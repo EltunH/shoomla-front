@@ -134,7 +134,9 @@ baxışdır; app-də tərəf tablarında «+» orada gizlidir.
 - c) prototip kimi («+» toast ilə görünür, yazmalar işləyir).
 
 Default: a (OQ-2 c, bütün tablara bir qayda).
-Tövsiyəm: a. «Bütün bağlar» yalnız baxışdır (sizin OQ-2 c). Vahidlər üçün istisna etsək, bir ekranda iki qayda olar və istifadəçi hansı tabda yaza biləcəyini təxmin etməli olar.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil (sizin OQ-2 c). Vahidlər üçün istisna etsək, bir ekranda iki qayda olar və istifadəçi hansı tabda yaza biləcəyini təxmin etməli olar.
+Mənbə: `docs/OWNER_QUESTIONS_2026-11-03.md:11` — «OQ-2 **c** (Bütün bağlar stays view-only)»; seçim `:175` — «View only in
+«Bütün bağlar» on every screen (the app today); writes after picking one farm.»
 Cavab:
 
 ### Q201 - [RCQ-RC1-4] Kataloqları kim yazır
@@ -200,7 +202,12 @@ kq, ha, müşahidə; tara P:11714) + istifadəçi vahidləri. Baza vahidin detal
 - c) baza sətirlər prototip kimi, saylar üçün backend uzun adı qısaltma ilə uyğunlaşdırır.
 
 Default: a (bir mənbə; saylar anbar sətirləri ilə uyğun gəlir).
-Tövsiyəm: a. Bir vahid siyahısı olsun: indi prototipdə baza vahidlər heç bir seçimdə yoxdur, saylar da düz çıxmır. Qeyd: bu seçim tara və anbar formalarındakı vahid siyahısına da toxunur, onları da canlı yoxlayacağam.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. Bir vahid siyahısı olsun: indi prototipdə baza vahidlər heç bir seçimdə yoxdur, saylar da düz çıxmır. Qeyd: bu seçim tara və anbar formalarındakı vahid siyahısına da toxunur, onları da canlı yoxlayacağam.
+Mənbə: `sources/uploads/agri/texniki-hesabat/03-modullar/3.10-registry.md:18` — «heç bir formada hardcode seçim
+yoxdur»; `:73` (R-25) — «hər formadakı select YALNIZ bu modulun (və 3.07 material kataloqunun) `aktiv` qeydlərindən
+qidalanır»; `:39` — sistemin statik datası «vahidlər (metr və `litr` daxil)». Kod hələ b ilə qurulub (Q204 açıq sayılıb):
+material və əməliyyat formalarının öz sabit siyahısı (`MaterialFormDialog.tsx:26`, `TaskTypeFormDialog.tsx:16`), tara
+forması (`src/mocks/handlers/tara.ts:839`), mock-da prototipin beş baza sətri (AN-203). Dəyişməlidir.
 Cavab:
 
 ### Q205 - [RCQ-RC1-8] Vahidin istifadə sayı hansı qaydayla
@@ -247,7 +254,15 @@ yazılır, iki sətir bir açarı bölüşür (P:16569; canlı `rc1-proto-1280-a
 - c) dəqiq eyni ad səssiz bağlanır, normallaşdırılmış eyni ad 409.
 
 Default: a (səssiz nəticə yoxdur, bir açarı bölüşən əkiz sətir yoxdur).
-Tövsiyəm: a. Səssiz bağlanma istifadəçiyə «saxlandı» kimi görünür, halbuki heç nə yazılmayıb. Bir açarı bölüşən iki sətir isə sonra söndürmədə qarışıqlıq yaradır.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil; bir düzəlişlə: backend-in cavabı 409 yox, 422 `VALIDATION` rule
+`3.10.5-unique`-dur. Səssiz bağlanma istifadəçiyə «saxlandı» kimi görünür, halbuki heç nə yazılmayıb. Bir açarı bölüşən iki sətir isə sonra söndürmədə qarışıqlıq yaradır.
+Mənbə: `sources/wiki/Decisions.md:22` (sahib 2026-10-18) — «kataloq dublikatında i/ı/İ/I və ə/e bir hərf — üçü də
+məntiq bütövlüyü (sərt blok)»; `sources/uploads/agri/code-sessions/PLAN-registry.md:30` (R-e) — unikallıq
+«`… WHERE deleted_at IS NULL`» (söndürülmüş sətir də sayılır, yalnız silinmiş yox), «Pozuntu → **422 `VALIDATION`, rule
+`3.10.5-unique`**», «R10:91 409 `DUPLICATE` deyir, CONV:172 isə `DUPLICATE`-i maaş möhürünə ayırır. CONV qalib gəlir».
+Backend açarı yalnız İ/I/ı-nı qatlayır, ə/e-ni yox (bilinən boşluq, AN-11). Kod 409 `DUPLICATE` qaytarır
+(`src/mocks/handlers/units.ts:36`) və formalar onu oxuyur: 422 rule `3.10.5-unique`-a keçməlidir (tərəf formasında
+olduğu kimi, `PartyFormDialog.tsx:39`).
 Cavab:
 
 ### Q208 - [RCQ-RC1-11] Vahidin adını dəyişəndə dublikat qaydası
@@ -262,7 +277,9 @@ dəyişdirilmədi (i/ı, ə/e, boşluq fərqi eyni ad sayılır).» (P:16452; t�
 - b) prototip kimi.
 
 Default: a (yaratma ilə bir qayda, mətn prototipdə hazırdır).
-Tövsiyəm: a. Yaratmanı yoxlayıb ad dəyişməni yoxlamamaq qapını arxadan açıq qoymaqdır. Mətn prototipdə hazırdır.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil (cavab kodu 409 yox, 422 rule `3.10.5-unique`, Q207). Yaratmanı yoxlayıb ad dəyişməni yoxlamamaq qapını arxadan açıq qoymaqdır. Mətn prototipdə hazırdır.
+Mənbə: `sources/uploads/agri/code-sessions/PLAN-registry.md:30` (R-e) — «PATCH-də rename toqquşması da 422
+verməlidir»; `sources/wiki/Decisions.md:22` — «kataloq dublikatında i/ı/İ/I və ə/e bir hərf … (sərt blok)».
 Cavab:
 
 ### Q209 - [RCQ-RC1-12] İstifadə olunan vahidin silinməsi
@@ -274,7 +291,11 @@ Prototip vahidin silinməsini heç vaxt bloklamır, yalnız xəbərdarlıq edir 
 - b) material kataloqu və ya anbar sətri işlədirsə blok.
 
 Default: a (köhnə qeydlər vahid mətnini saxlayır, silmə onları pozmur).
-Tövsiyəm: a. Köhnə qeydlər vahidi mətn kimi saxlayır, silmə onları pozmur. Blok yalnız qalığı olan materialda məntiqlidir (Q258).
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. Köhnə qeydlər vahidi mətn kimi saxlayır, silmə onları pozmur. Blok yalnız qalığı olan materialda məntiqlidir (Q258).
+Mənbə: `sources/uploads/agri/code-sessions/OWNER-QERARLAR.md:482` (B3, sizin 05.08 qərarınız) — «açıq balans → blok;
+balans sıfır, tarixçə var → xəbərdarlıq; heç istifadə olunmayıb → sərbəst silinir»; `sources/wiki/Backend
+Handoff.md:410` — «Silmə qaydası 3-pilləli (BÜTÜN kataloqlara şamil)»; `sources/wiki/log.md:2334` — istifadə sayı
+«material/vahid=anbar sətirləri».
 Cavab:
 
 ## RC2 «İtki səbəbləri»
@@ -290,7 +311,12 @@ Prototipdə cədvəl yalnız bağın açarını oxuyur (P:9740), ağac itkisi si
 - b) prototip kimi (iki açar).
 
 Default: a (bir sətrin bir aktivliyi olsun; «Bütün bağlar» yalnız baxışdır).
-Tövsiyəm: a. Bir sətrin iki aktivliyi olanda cədvəl «aktiv» deyir, seçim isə onu gizlədir. Bu, istifadəçinin görə bilmədiyi xətadır.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. Bir sətrin iki aktivliyi olanda cədvəl «aktiv» deyir, seçim isə onu gizlədir. Bu, istifadəçinin görə bilmədiyi xətadır.
+Mənbə: prototipin ümumi (bağsız) açarı yalnız «Bütün bağlar»da yazılır; orada yazma yoxdur
+(`docs/OWNER_QUESTIONS_2026-11-03.md:11`, OQ-2 c). Backend-də aktivlik hər bağın öz sətrindədir:
+`sources/uploads/agri/code-sessions/PLAN-registry.md:26` (R-a) — «Hər sətirdə `org_id` + `farm_id NOT NULL` var»,
+«Baza sortun deaktivi və yetişmə düzəlişi bağ-bağdır». İtki səbəbləri backend vault-da ayrıca kataloq kimi yoxdur; qayda
+digər kataloqlardan götürülüb.
 Cavab:
 
 ### Q211 - [RCQ-RC2-2] Yeni səbəbdə dublikat qaydası
@@ -308,7 +334,10 @@ toast açarı yandırmağı məsləhət görür (P:16566).
 - b) prototip kimi.
 
 Default: a (mətn onsuz da köhnəni yandırmağı deyir).
-Tövsiyəm: a. Prototipin öz mətni onsuz da «söndürülübsə açarla yandırın» deyir, yəni niyyət budur.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil (cavab kodu 409 yox, 422 rule `3.10.5-unique`, Q207). Prototipin öz mətni onsuz da «söndürülübsə açarla yandırın» deyir, yəni niyyət budur.
+Mənbə: `sources/uploads/agri/code-sessions/PLAN-registry.md:30` (R-e) — unikallıq «`… WHERE deleted_at IS NULL`»
+(söndürülmüş səbəb də tutulur); `sources/wiki/Decisions.md:22` — «kataloq dublikatında i/ı/İ/I və ə/e bir hərf …
+(sərt blok)». Kod 409 `DUPLICATE` qaytarır (`src/mocks/handlers/lossReasons.ts:53`): 422-yə keçməlidir.
 Cavab:
 
 ### Q212 - [RCQ-RC2-3] Yalnız hərf ölçüsünü dəyişən ad dəyişmə
@@ -322,7 +351,9 @@ Prototipdə «Dolu test» → «DOLU TEST» sətrin öz adı ilə bloklanır, to
 - b) prototip kimi.
 
 Default: a (sətir öz adı ilə toqquşmamalıdır).
-Tövsiyəm: a. Sətrin öz adı ilə toqquşması prototipin xətasıdır. Hərf düzəlişi ən çox lazım olan ad dəyişmədir.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. Sətrin öz adı ilə toqquşması prototipin xətasıdır. Hərf düzəlişi ən çox lazım olan ad dəyişmədir.
+Mənbə: `sources/uploads/agri/code-sessions/PLAN-registry.md:30` (R-e) — unikallıq canlı sətirlər arasında unikal
+indeksdir, «PATCH-də rename toqquşması da 422 verməlidir»: toqquşma başqa sətirlədir, sətir öz açarı ilə toqquşmur.
 Cavab:
 
 ### Q213 - [RCQ-RC2-4] Səbəbin silmə təsiri hansı bağlar üzrə
@@ -337,7 +368,9 @@ bağın eyni adlı səbəbi sayı şişirdir. Canlı: «Su basması test» üç�
 - b) prototip kimi bütün bağlar.
 
 Default: a (silinən sətir bu bağındır).
-Tövsiyəm: a. Silinən sətir bu bağındır; başqa bağın sayını göstərmək xəbərdarlığı yanlış ağırlaşdırır.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. Silinən sətir bu bağındır; başqa bağın sayını göstərmək xəbərdarlığı yanlış ağırlaşdırır.
+Mənbə: `sources/wiki/log.md:1396` (prototipin bağ-bağ klik-turu, 24.09, sahibin tapıntısı) — silmə qapısı «İndi yalnız
+silinən sətrin bağı» oxuyur, «Əlaqəli qeyd sayı da bağa süzülür».
 Cavab:
 
 ### Q214 - [RCQ-RC2-5] Köhnə («köhnə qeyd (bütün bağlar)») sətirlər
@@ -349,7 +382,9 @@ hər yerdən silinir (P:9669; canlı `rc2-proto-1280-legacy.txt`). Backend boş 
 - b) köhnə datanın importu üçün ayrıca KÖHNƏ mənbəyi saxlanılır.
 
 Default: a (backend boş başlayır, köhnə data yoxdur).
-Tövsiyəm: a. Backend boş başlayır, köhnə data yoxdur. Ayrıca KÖHNƏ mənbəyi heç vaxt doldurulmayacaq kod olardı.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. Backend boş başlayır, köhnə data yoxdur. Ayrıca KÖHNƏ mənbəyi heç vaxt doldurulmayacaq kod olardı.
+Mənbə: `sources/uploads/agri/texniki-hesabat/03-modullar/3.10-registry.md:39` — «yeni təşkilata **YALNIZ sistem-qorunan
+sətirlər** yazılır»; `:137` — «migrasiya yox (localStorage KÖÇMÜR)».
 Cavab:
 
 ### Q215 - [RCQ-RC2-6] Dublikat mesajının forması
@@ -378,7 +413,10 @@ redaktə etmək, söndürmək olmur; «Armud» adlı yeni məhsul dublikat kimi 
 - b) prototip kimi.
 
 Default: a (reyestrdə tapılmayan, söndürülə bilməyən məhsul çıxılmaz haldır).
-Tövsiyəm: a. Seçimdə olan, reyestrdə tapılmayan məhsulu söndürmək və ya düzəltmək mümkün deyil: çıxılmaz hal yaranır.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. Seçimdə olan, reyestrdə tapılmayan məhsulu söndürmək və ya düzəltmək mümkün deyil: çıxılmaz hal yaranır.
+Mənbə: `sources/uploads/agri/texniki-hesabat/03-modullar/3.10-registry.md:18` (R-25) — «kataloqlar reyestrdən
+qidalanır, qeydlərdən YOX»; `sources/wiki/Backend Handoff.md:407` — «Kvartal/əkmə/sort seçimləri CANLI
+productNames-dən».
 Cavab:
 
 ### Q217 - [RCQ-RC3-2] Bağ üzrə baza məhsullar
@@ -391,7 +429,9 @@ məxsusdur (f1-də Üzüm yoxdur, canlı `rc3-app-readers-sahib.txt`), backend b
 - b) üç baza sətri frontend özü əlavə edir.
 
 Default: a (hesablamanı backend edir, sizin qaydanız).
-Tövsiyəm: a. Sizin qayda: data və hesab backend-dədir. Frontend-in özündən sətir əlavə etməsi sonra backend datası ilə toqquşar.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. Sizin qayda: data və hesab backend-dədir. Frontend-in özündən sətir əlavə etməsi sonra backend datası ilə toqquşar.
+Mənbə: `sources/uploads/agri/code-sessions/PLAN-registry.md:26` (R-a) — «**Sistem sətirləri hər bağa kopyalanır** və
+`system_key` (EN UPPER_SNAKE kod) daşıyır»; `:29` (R-d) — «Seed `POST /v1/farms` anında yazılır».
 Cavab:
 
 ### Q218 - [RCQ-RC3-3] Məhsul formasından yeni kateqoriya
@@ -404,7 +444,10 @@ rədd edir (canlı `rc3-products-1280-prodcat.txt`).
 - b) prototip kimi.
 
 Default: a (bir kateqoriyanın iki yazılışı iki çip yaradır).
-Tövsiyəm: a. «meyve» və «Meyvə» iki çip olanda filtr yarıya bölünür və hesabatlar səhv sayır.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. «meyve» və «Meyvə» iki çip olanda filtr yarıya bölünür və hesabatlar səhv sayır.
+Mənbə: `sources/uploads/agri/texniki-hesabat/03-modullar/3.10-registry.md:93` — «məhsul kateqoriyasında dublikat 422
+yox — mövcuda yönəlir»; `sources/wiki/Backend Handoff.md:407` — «case-insensitive dublikat → mövcuda yönəlir»;
+`sources/wiki/Decisions.md:22` — «kataloq dublikatında i/ı/İ/I və ə/e bir hərf» («meyve» = «Meyvə»).
 Cavab:
 
 ### Q219 - [RCQ-RC3-4] Ad dəyişəndə dublikat yoxlaması yoxdur
@@ -418,7 +461,10 @@ Məhsul «QA-Fındıq» → «Alma» iki «Alma» sətri verdi (canlı `rc3-prod
 - b) prototip kimi.
 
 Default: a (bir adın iki sətri hər hesabatı bölür).
-Tövsiyəm: a. İki «Alma» sətri hər hesabatı və seçimi ikiyə bölür. Yaratma ilə eyni qayda olmalıdır.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil (məhsul üçün cavab kodu 409 yox, 422 rule `3.10.5-unique`, Q207; kateqoriyanın adını dəyişmə isə Q223-dədir). İki «Alma» sətri hər hesabatı və seçimi ikiyə bölür. Yaratma ilə eyni qayda olmalıdır.
+Mənbə: `sources/uploads/agri/code-sessions/PLAN-registry.md:30` (R-e) — «PATCH-də rename toqquşması da 422
+verməlidir»; `sources/wiki/Decisions.md:22` — «kataloq dublikatında … (sərt blok)». Kod 409 `DUPLICATE` qaytarır
+(`src/mocks/handlers/products.ts:47`): 422-yə keçməlidir.
 Cavab:
 
 ### Q220 - [RCQ-RC3-5] Söndürülmüş adla yeni məhsul
@@ -432,7 +478,9 @@ sətirləri buraxır (P:7959), yaratma yoxlaması onu işlədir (P:16578).
 - b) prototip kimi.
 
 Default: a (söndürülmüş qeydin yanında ikinci eyni adlı sətir yaranmasın).
-Tövsiyəm: a. Söndürülmüş qeydin yanında eyni adlı ikinci sətir sonra hansının əsl olduğunu bilinməz edir.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil (cavab kodu 422 rule `3.10.5-unique`, Q207). Söndürülmüş qeydin yanında eyni adlı ikinci sətir sonra hansının əsl olduğunu bilinməz edir.
+Mənbə: `sources/uploads/agri/code-sessions/PLAN-registry.md:30` (R-e) — unikallıq «`… WHERE deleted_at IS NULL`»:
+söndürülmüş, amma silinməmiş məhsul adı tutur.
 Cavab:
 
 ### Q221 - [RCQ-RC3-6] «Bütün bağlar»da kateqoriya yazmaları
@@ -447,7 +495,8 @@ Kateqoriyalar təşkilat üzrə ortaqdır; prototip «Bütün bağlar»da «Yeni
 - b) kateqoriyanın bağı olmadığı üçün orada icazəli.
 
 Default: a (bütün «Bütün bağlar» görünüşü üçün bir qayda).
-Tövsiyəm: a. Q200 ilə eyni. Kateqoriyanın bağı olmasa da, «Bütün bağlar» görünüşünün bir qaydası olmalıdır.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil (OQ-2 c, Q200). Kateqoriyanın bağı olmasa da, «Bütün bağlar» görünüşünün bir qaydası olmalıdır.
+Mənbə: `docs/OWNER_QUESTIONS_2026-11-03.md:11` — «OQ-2 **c** (Bütün bağlar stays view-only)».
 Cavab:
 
 ### Q222 - [RCQ-RC3-7] İstifadə olunan kateqoriyanın silinməsi
@@ -459,8 +508,15 @@ redaktəsində nə göründüyü yoxlanmayıb.
 - a) məhsullar işlədirkən blok («{n} məhsul»), əvəzinə ad dəyişmə.
 - b) prototip kimi.
 
-Default: a (silinəndən sonra çipin görünməsi xəta kimi görünür).
-Tövsiyəm: a. Silinmiş kateqoriyanın çipinin redaktəsiz qalması xəta kimi görünür. Blok + «adını dəyiş» təklifi daha təmizdir.
+Default: b (mənbə: sizin B3 qaydanız, aşağıda; əvvəl a idi).
+Tövsiyəm: b — mənbə cavablayır, açıq seçim deyil: istifadə olunan kateqoriya xəbərdarlıqla («{n} məhsul … tarixçə köhnə
+adla qalır») silinir, istifadəsiz olan sərbəst silinir; məhsullar kateqoriyanın id-sini saxlayır və silinmiş
+kateqoriyanın adını göstərir. Əvvəlki tövsiyə (a, blok) B3-ə zidd idi; RC3 a ilə qurulub, dəyişməlidir.
+Mənbə: `sources/uploads/agri/code-sessions/OWNER-QERARLAR.md:482` (B3) — «balans sıfır, tarixçə var → xəbərdarlıq;
+heç istifadə olunmayıb → sərbəst silinir»; `sources/wiki/Backend Handoff.md:410` — «Silmə qaydası 3-pilləli (BÜTÜN
+kataloqlara şamil)», «Backend: ID-əsaslı modeldə … soft-delete (R-25)». Diqqət: backend kodunda məhsul kateqoriyasının
+silmə və ad dəyişmə endpoint-i yoxdur (`sources/uploads/agri/code-sessions/PLAN-registry.md:37`, R-l: «Yalnız GET və POST
+var, çünki … kateqoriyanın rename/silmə əməliyyatı prototipdə yoxdur»; bugünkü prototipdə isə var): API ehtiyacıdır.
 Cavab:
 
 ### Q223 - [RCQ-RC3-8] Kateqoriya adının dəyişməsi bütün bağlara yayılır
@@ -500,7 +556,10 @@ rəng başqa (hash) rəngə keçdi (canlı `rc4-varieties-1280-extra.txt`). App 
 - c) yalnız bir ad (tam).
 
 Default: a (prototipin göstərdiyi iki mətn qalır, sızan ad başlanğıcı yoxlaması gedir, Q226).
-Tövsiyəm: a. App sortu id ilə saxlayır, prototipin ad başlanğıcı ilə bağlama qaydası isə Q226-dakı sızmanın səbəbidir. Tam ad və çip adı bir qeydin iki sahəsi olsun.
+Tövsiyəm: a — id ilə bağlama hissəsini mənbə cavablayır (açıq seçim deyil). App sortu id ilə saxlayır, prototipin ad başlanğıcı ilə bağlama qaydası isə Q226-dakı sızmanın səbəbidir. Tam ad və çip adı bir qeydin iki sahəsi olsun.
+Mənbə: `sources/uploads/agri/texniki-hesabat/03-modullar/3.10-registry.md:32` — «Prototipin `_varOff` ad-körpüsü
+ID-əsaslı backend-də LAZIMSIZDIR (R-25, 3.0.1 d)». Mənbədə sortun bir adı var (`ad*`); ikinci «çip adı» sahəsi
+(AN-218 `fullName`) mənbədə yoxdur, backend əlavəsidir (açıq qalır).
 Cavab:
 
 ### Q226 - [RCQ-RC4-2] Açarın başqa bağa sızması
@@ -512,7 +571,11 @@ Quba Bağında «Golden Delicious» söndürülməsi QA-SEZON-un Məhsullar tab�
 - b) prototip kimi.
 
 Default: a (prototipin xətası).
-Tövsiyəm: a. Bu, prototipin açıq xətasıdır: bir bağda söndürmə başqa bağın seçimini gizlədir.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. Bu, prototipin açıq xətasıdır: bir bağda söndürmə başqa bağın seçimini gizlədir.
+Mənbə: `sources/wiki/Decisions.md:14` (sahib 2026-10-25) — «QS-004 sortlar BAĞ-BAĞ»;
+`sources/uploads/agri/code-sessions/PLAN-registry.md:26` (R-a) — «Baza sortun deaktivi və yetişmə düzəlişi
+bağ-bağdır»; `sources/uploads/agri/texniki-hesabat/03-modullar/3.10-registry.md:32` — `_varOff` ad-körpüsü
+«LAZIMSIZDIR».
 Cavab:
 
 ### Q227 - [RCQ-RC4-3] Sortlarda «Bütün bağlar» yazmaları
@@ -527,7 +590,8 @@ redaktəni (ümumi açar, canlı B-22) və istifadəçi redaktəsini (bağ möh�
 - b) prototip kimi.
 
 Default: a (OQ-2 c, bütün tablara bir qayda).
-Tövsiyəm: a. Q200 ilə eyni. Prototipdə burada yazma bağ möhürünü itirir və sort başqa bağda peyda olur: canlı görülüb.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil (OQ-2 c, Q200). Prototipdə burada yazma bağ möhürünü itirir və sort başqa bağda peyda olur: canlı görülüb.
+Mənbə: `docs/OWNER_QUESTIONS_2026-11-03.md:11` — «OQ-2 **c** (Bütün bağlar stays view-only)».
 Cavab:
 
 ### Q228 - [RCQ-RC4-4] Rəngin əhatəsi
@@ -551,7 +615,10 @@ qayıdır (canlı B-18, B-19, `rc4-varieties-1280-base.txt`).
 - b) baza dəyərlər dəyişmir.
 
 Default: a (prototip belə işləyir, backend default dəyəri verir).
-Tövsiyəm: a. Prototip belə işləyir və iqlimə görə bağdan bağa fərq məntiqlidir.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. Prototip belə işləyir və iqlimə görə bağdan bağa fərq məntiqlidir.
+Mənbə: `sources/uploads/agri/texniki-hesabat/03-modullar/3.10-registry.md:76` — «yalnız `yetisme`/`saxlama` dəyişir
+(boş/baza-bərabər dəyər override kimi saxlanmır)»; `sources/uploads/agri/code-sessions/PLAN-registry.md:26` — «Baza
+sortun deaktivi və yetişmə düzəlişi bağ-bağdır».
 Cavab:
 
 ### Q230 - [RCQ-RC4-6] Yalnız əkmələrdə görünən sortlar və istifadə olunan sortun silinməsi
@@ -564,8 +631,16 @@ id-sini saxlayır (AN-33).
 - a) istifadə olunan sort silinmir (əvəzinə söndürülür); ad dəyişmə id ilə hər yerdə dəyişir; «əlavə» sətir yoxdur.
 - b) yumşaq silmə: sort yalnız baxış sətri kimi qalır.
 
-Default: a (app-də əkmə sortu id ilə saxlayır, «əlavə» sətrə ehtiyac qalmır).
-Tövsiyəm: a. App əkməni sort id-si ilə saxladığı üçün «əlavə» sətrə ehtiyac yoxdur; istifadə olunan sortu silmək əvəzinə söndürmək tarixçəni qoruyur.
+Default: b, mənbənin forması ilə (sizin B3 qaydanız, aşağıda; əvvəl a idi).
+Tövsiyəm: b — mənbə cavablayır, açıq seçim deyil: istifadə olunan istifadəçi sortu xəbərdarlıqla («{n} əkmə qeydi …
+tarixçə köhnə adla qalır») silinir (yumşaq silmə; tabda və seçimlərdə görünmür), əkmələr sortun id-sini saxlayır və
+onun adını göstərir; ad dəyişmə id ilə hər yerə çatır; «əlavə» sətir yoxdur. Əvvəlki tövsiyə (a, blok) B3-ə zidd idi;
+RC4 a ilə qurulub, dəyişməlidir.
+Mənbə: `sources/uploads/agri/code-sessions/OWNER-QERARLAR.md:482` (B3) — «balans sıfır, tarixçə var → xəbərdarlıq»;
+`sources/wiki/Backend Handoff.md:410` — «Silmə qaydası 3-pilləli (BÜTÜN kataloqlara şamil)»; `sources/wiki/log.md:2334`
+— istifadə sayı «sort=əkmələr»; `sources/uploads/agri/texniki-hesabat/03-modullar/3.10-registry.md:102` — «sortun
+"istifadədədir" nişanı (silmə modalında)»; `:98` — «istinadlar ID-səviyyədə qalır, FK ON DELETE davranışı = istinad
+qorunur»; `sources/uploads/agri/code-sessions/PLAN-registry.md:32` (R-g) — «Siyahı və GET silinmişi göstərmir».
 Cavab:
 
 ### Q231 - [RCQ-RC4-7] Sortun adını dəyişəndə dublikat yoxlaması yoxdur
@@ -578,7 +653,11 @@ Q208, Q219, Q264 ilə eyni cavab (ad dəyişəndə dublikat).
 - b) prototip kimi.
 
 Default: a (yaratma ilə bir qayda; bir adın iki sətri hesabatı bölür).
-Tövsiyəm: a. Q219 ilə eyni səbəb: iki «Fuji» sətri hesabatı bölür.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil (cavab kodu 409 yox, 422 rule `3.10.5-unique`, Q207). Q219 ilə eyni səbəb: iki «Fuji» sətri hesabatı bölür.
+Mənbə: `sources/uploads/agri/code-sessions/PLAN-registry.md:30` (R-e) — «Sortda + `product_id`», «PATCH-də rename
+toqquşması da 422 verməlidir»; `sources/uploads/agri/texniki-hesabat/03-modullar/3.10-registry.md:32` —
+«UNIQUE(org_id, product_id, ad)». Kod 409 `DUPLICATE` qaytarır (`src/mocks/handlers/varieties.ts:157`): 422-yə
+keçməlidir.
 Cavab:
 
 ### Q232 - [RCQ-RC4-8] Başqa məhsulda eyni ad
@@ -591,7 +670,9 @@ Sizin QS-005 a cavabınız (P:16600 şərhi): Armudda «Fuji» toastla «Fuji (a
 - b) sadə adlar, yalnız məhsul daxilində unikal.
 
 Default: a (sizin QS-005 cavabınız).
-Tövsiyəm: a. Bu sizin öz QS-005 cavabınızdır. Əkmə pəncərəsindəki «Digər sort…» da eyni qaydaya düşməlidir, yoxsa iki yol iki nəticə verər.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. Bu sizin öz QS-005 cavabınızdır. Əkmə pəncərəsindəki «Digər sort…» da eyni qaydaya düşməlidir, yoxsa iki yol iki nəticə verər.
+Mənbə: `sources/wiki/Decisions.md:14` — «QS-005 sort adı yalnız MƏHSUL daxilində unikal»; `sources/wiki/log.md:234` —
+«QS-005 — variant (a): eyni sort adı başqa məhsulda → avtomatik «Ad (məhsul)»».
 Cavab:
 
 ### Q233 - [RCQ-RC4-9] Sortlarda «İmport» / «İxrac»
@@ -677,7 +758,9 @@ yazır, `rc5-proto-1280-edit.txt`).
 - b) prototip kimi.
 
 Default: a (OQ-2 c, bütün tablara bir qayda).
-Tövsiyəm: a. Q200 ilə eyni. Prototipdə burada redaktə normanı səssizcə Quba Bağına yazır: canlı görülüb.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil (OQ-2 c, Q200). Prototipdə burada redaktə normanı səssizcə Quba Bağına yazır: canlı görülüb.
+Mənbə: `docs/OWNER_QUESTIONS_2026-11-03.md:11` — «OQ-2 **c** (Bütün bağlar stays view-only)»; prototipin öz yoxlama
+siyahısı `sources/wiki/Regression Checklist.md:241` (#128) — ««Bütün bağlar» → oxunuş mətn, input yox».
 Cavab:
 
 ### Q239 - [RCQ-RC5-4] «Fertiqasiya»nın statusu
@@ -690,7 +773,11 @@ Prototipdə işləyən kimi görünən açar var, amma seçimlərdə heç nəyi 
 - c) həqiqi açar.
 
 Default: a (heç nəyi dəyişməyən açar aldadıcıdır, şərh onu sistem işi sayır).
-Tövsiyəm: a. Heç nəyi dəyişməyən açar istifadəçini aldadır, prototipin öz şərhi də onu sistem işi sayır.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. Heç nəyi dəyişməyən açar istifadəçini aldadır, prototipin öz şərhi də onu sistem işi sayır.
+Mənbə: `sources/wiki/Backend Handoff.md:190` — «Fertiqasiya: ayrıca növ deyil — `fwList[].fert:true` (su qrupu +
+material). Köhnə «Fertiqasiya (suvarma+dərman)» növü yalnız tarixi qeydlərdə (`legacyTasks`), yeni seçimlərdə yoxdur.»
+Söndürüləcək seçim yoxdur, ona görə açar mənasızdır. (Backend vault-da bu sətrin sistem-qorunan olub-olmaması hələ ⏳:
+`3.10-registry.md:147`.)
 Cavab:
 
 ### Q240 - [RCQ-RC5-5] Material tələbi: redaktə forması və sətir açarı
@@ -702,7 +789,10 @@ formada «Tələb olunmur», sətirdə yenə «Tələb olunur»).
 - b) prototip kimi.
 
 Default: a (istifadəçinin son seçimi itməsin).
-Tövsiyəm: a. İstifadəçinin formada etdiyi son seçimin itməsi «saxladım, amma dəyişmədi» şikayəti yaradır.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. İstifadəçinin formada etdiyi son seçimin itməsi «saxladım, amma dəyişmədi» şikayəti yaradır.
+Mənbə: `sources/wiki/Regression Checklist.md:138` (#45 e) — modalda «Material tələbi»: «editdə cari dəyər göstərilir +
+köhnə userTaskCfg override-ı təmizlənir»; `sources/uploads/agri/texniki-hesabat/03-modullar/3.10-registry.md:29` —
+`needMat` iş növünün bir boolean sahəsidir (açar da, forma da onu yazır).
 Cavab:
 
 ### Q241 - [RCQ-RC5-6] Telefon
@@ -713,7 +803,10 @@ Prototipdə telefonda kart yoxdur, cədvəl üfüqi sürüşür (360 px içində
 - b) içində açar və norma olan telefon kartları.
 
 Default: a (prototip kimi; açar və norma cədvəldə qalır).
-Tövsiyəm: a. Normanı telefonda dəyişmək nadir haldır və adətən masa arxasında edilir. Telefon kartları əlavə slice və gate sətirləri deməkdir; lazım olsa sonra edərik.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. Normanı telefonda dəyişmək nadir haldır və adətən masa arxasında edilir. Telefon kartları əlavə slice və gate sətirləri deməkdir; lazım olsa sonra edərik.
+Mənbə: `sources/wiki/Regression Checklist.md:416` (#208) — «telefonda Reyestr (bütün tablar) və İstifadəçilər cədvəli
+sağa sürüşür; Status/Redaktə/Sil əlçatandır.» Qeyd: backend vault-un köhnə UX təsviri (`3.10-registry.md:113`, prototip
+07-15) telefonda «cədvəl → kart-list» deyir; prototip və onun yoxlama siyahısı daha yenidir.
 Cavab:
 
 ### Q242 - [RCQ-RC5-7] Müşahidə işinin detalı
@@ -725,7 +818,10 @@ Müşahidə işinin detalı «yazılmayıb — son 10 qeydin medianı işləyir�
 - b) prototip kimi.
 
 Default: a (müşahidə işinin norması yoxdur, cədvəl ilə detal eyni şeyi desin).
-Tövsiyəm: a. Müşahidə işinin norması yoxdur; detalın «median işləyir» deməsi yalandır.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. Müşahidə işinin norması yoxdur; detalın «median işləyir» deməsi yalandır.
+Mənbə: `sources/wiki/Regression Checklist.md:241` (#128) — «müşahidə işində «— müşahidə işi»»;
+`sources/uploads/agri/texniki-hesabat/03-modullar/3.06-field-work.md:78` (R-27) — median «ləğv/gözləyir/müşahidə
+sayılmır».
 Cavab:
 
 ### Q243 - [RCQ-RC5-8] Bannerdəki düymə adı
@@ -774,7 +870,10 @@ yaradılmadı.» toastı verir (canlı L-15 `rc5-proto-1280-add.txt`).
 - b) səssiz.
 
 Default: a (istifadəçi niyə heç nə əlavə olunmadığını görür).
-Tövsiyəm: a. Səssiz bağlanma istifadəçiyə «əlavə olundu» kimi görünür.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. Səssiz bağlanma istifadəçiyə «əlavə olundu» kimi görünür.
+Mənbə: `sources/uploads/agri/code-sessions/PLAN-registry.md:30` (R-e) — dəqiq eyni ad da, hərf fərqli ad da eyni unikal
+açarı pozur: hər ikisi 422 `3.10.5-unique` (409 yox; kod `src/mocks/handlers/taskTypes.ts:167` 409 `DUPLICATE` qaytarır,
+422-yə keçməlidir).
 Cavab:
 
 ### Q247 - [RCQ-RC5-12] Rədd olunan qeyddə «+ Yeni vahid» yenə yazılır
@@ -845,7 +944,9 @@ Prototipdə bu sətir tam formanı açır (P:14085); app-də indi «Tezliklə»d
 - b) sonra.
 
 Default: a (forma o vaxt olacaq; yeni «tezliklə» yoxdur).
-Tövsiyəm: a. Forma RC5-də onsuz da qurulur. «Tezliklə»ni saxlamağın bir səbəbi qalmır, audit də bunu boşluq kimi qeyd edib.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil (kimin əlavə etdiyi Q277-dədir). Forma RC5-də onsuz da qurulur. «Tezliklə»ni saxlamağın bir səbəbi qalmır, audit də bunu boşluq kimi qeyd edib.
+Mənbə: `sources/uploads/agri/texniki-hesabat/03-modullar/3.10-registry.md:115` — «Hər formadakı select-in sonunda **«+
+Yeni … əlavə et»** → bu modal kontekst-daxili açılır (2026-07-04).»
 Cavab:
 
 ## RC6 «Materiallar»
@@ -860,7 +961,10 @@ Forma adı bağın tara növləri ilə müqayisə edir (4 hərfdən uzun söz k�
 - b) app-in onsuz da oxuduğu tara siyahısından brauzerdə ipucu.
 
 Default: a (hesablayan backend-dir).
-Tövsiyəm: a. Sizin qayda: hesablayan backend-dir. Söz kökü qaydası da brauzerdə saxlanmalı olan qeyri-trivial məntiqdir.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. Sizin qayda: hesablayan backend-dir. Söz kökü qaydası da brauzerdə saxlanmalı olan qeyri-trivial məntiqdir.
+Mənbə: `sources/wiki/Backend Handoff.md:532` — «R-54a (21.10, sahib qərarı) İnventar ↔ tara oxşar ad: … amber + məcburi
+səbəb (≥3 hərf), audit diff-ə «⚠ … səbəb» yazılır; blok YOX»; qayda (söz kökü, ilk 5 hərf, ümumi sifətlər xaric) backend
+üçün təhvil sənədindədir.
 Cavab:
 
 ### Q253 - [RCQ-RC6-2] Rəqəm sahələri
@@ -874,7 +978,11 @@ Prototip rəqəm, «.» və «,» saxlayır (PHI-də «-» də, hər düymədə 
 - b) prototip kimi.
 
 Default: a (yazı səhvi rəqəmə çevrilməməlidir («1.2.3» → 123)).
-Tövsiyəm: a. «1.2.3»-ün 123 kimi saxlanması PHI-də təhlükəlidir: yığıma gözləmə müddəti səhv olar.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil; dəqiqləşmə: PHI tam gün sayıdır (onluq yox). «1.2.3»-ün 123 kimi saxlanması PHI-də təhlükəlidir: yığıma gözləmə müddəti səhv olar.
+Mənbə: `sources/wiki/Regression Checklist.md:441` (#230) — Reyestr formalarında «rəqəm sahəsində mənfi yox»;
+`sources/wiki/Decisions.md:14` — «QS-031 PHI «0» ayrıca saxlanır (≠ bilinmir), mənfi SƏRT blok»;
+`sources/uploads/agri/texniki-hesabat/03-modullar/3.07-materials.md:48` — `phi_gun` «int NULL». App-in PHI-də onluğu
+rədd edib-etmədiyi yoxlanmayıb.
 Cavab:
 
 ### Q254 - [RCQ-RC6-3] PHI 0 saxlanılır, detal yalnız «bəli» göstərir
@@ -885,7 +993,8 @@ PHI 0 saxlanılır, amma detal yalnız «bəli» yazır (canlı L-9: «Topaz tes
 - b) prototip kimi.
 
 Default: a (0 da dəyərdir, göstərilməlidir).
-Tövsiyəm: a. PHI 0 bir dəyərdir («gözləmə yoxdur»); onu boş ilə eyni göstərmək məlumatı gizlədir.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. PHI 0 bir dəyərdir («gözləmə yoxdur»); onu boş ilə eyni göstərmək məlumatı gizlədir.
+Mənbə: `sources/wiki/Decisions.md:14` (sahib 2026-10-25) — «QS-031 PHI «0» ayrıca saxlanır (≠ bilinmir)».
 Cavab:
 
 ### Q255 - [RCQ-RC6-4] Dəqiq eyni ad səssiz bağlanır, yazılış fərqi toast verir
@@ -899,7 +1008,11 @@ Dəqiq «Anker» səssiz bağlanır, «anker» ««Anker» artıq var — mövcu
 - b) prototip kimi.
 
 Default: a (Q246 ilə eyni).
-Tövsiyəm: a. Q246 ilə eyni.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. Q246 ilə eyni.
+Mənbə: `sources/wiki/Backend Handoff.md:214` (material) — «Dublikat: i/ı/İ/I, ə/e, boşluq/defis bir (`_nrmNm`); dublikat
+yazılanda MÖVCUD ad seçilir.» — dəqiq eyni ad da bu qaydaya düşür. Backend cavabı 422 rule `3.10.5-unique`
+(`sources/uploads/agri/code-sessions/PLAN-registry.md:30`); kod 409 `DUPLICATE` qaytarır
+(`src/mocks/handlers/materialsCatalog.ts:228`), 422-yə keçməlidir.
 Cavab:
 
 ### Q256 - [RCQ-RC6-5] Detalda rəqəm və vəziyyət formatı
@@ -938,7 +1051,10 @@ Prototip həmin adın qalığını bütün bağlarda sayır (kod P:9693), sətir
 - b) bütün bağlar (prototip kimi).
 
 Default: a (silinən sətir bu bağa məxsusdur).
-Tövsiyəm: a. Silinən sətir bu bağındır. Başqa bağın qalığı bu bağın material sətrini bloklamamalıdır.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. Silinən sətir bu bağındır. Başqa bağın qalığı bu bağın material sətrini bloklamamalıdır.
+Mənbə: `sources/uploads/agri/texniki-hesabat/03-modullar/3.07-materials.md:34` — «Material silinməsi: qalığı varsa
+və ya tingi canlı əkmədədirsə → 422 `3.7.5-stock`» (material sətri bağındır: `PLAN-materials.md:33` M-b, «`farm_id NOT
+NULL`»); `sources/wiki/log.md:1396` — silmə qapısı «İndi yalnız silinən sətrin bağı».
 Cavab:
 
 ### Q259 - [RCQ-RC6-8] Materiallarda «Bütün bağlar»
@@ -951,7 +1067,8 @@ Prototipdə orada açarlar, qələm və detalda «Sil» işlək qalır (canlı L
 - b) prototip kimi.
 
 Default: a (OQ-2 c, bütün tablara bir qayda).
-Tövsiyəm: a. Q200 ilə eyni.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil (OQ-2 c). Q200 ilə eyni.
+Mənbə: `docs/OWNER_QUESTIONS_2026-11-03.md:11` — «OQ-2 **c** (Bütün bağlar stays view-only)».
 Cavab:
 
 ### Q260 - [RCQ-RC6-9] Alış pəncərəsində «+ Yeni material əlavə et… (tam forma — vahid, doza, PHI)»
@@ -965,7 +1082,9 @@ Prototipdə alış formasının material seçimindəki bu sətir tam material fo
 - b) sonra.
 
 Default: a (forma o vaxt olacaq; yeni «tezliklə» yoxdur).
-Tövsiyəm: a. Q251 ilə eyni: forma RC6-da qurulur, «tezliklə» qalmasın.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. Q251 ilə eyni: forma RC6-da qurulur, «tezliklə» qalmasın.
+Mənbə: `sources/uploads/agri/texniki-hesabat/03-modullar/3.10-registry.md:115` — «Hər formadakı select-in sonunda **«+
+Yeni … əlavə et»** → bu modal kontekst-daxili açılır».
 Qeyd (2026-11-18): RC6 Q252 .. Q260-ı tövsiyə a ilə qurdu; alış pəncərəsində «Tezliklə» yoxdur, forma açılır, yeni və ya
 mövcud material alışa düşür. Vahid siyahısı (Q204) yenə formanın öz siyahısı + aktiv istifadəçi vahidləridir (RC5 kimi).
 Cavab:
@@ -983,7 +1102,9 @@ dəyişiklik yox (`rc7-proto-1280-edit.txt`).
 - c) Gəlir sətirlərində «Redaktə et» gizlənir.
 
 Default: a (forma göstərilir, səssiz heç nə etməmə prototipin xətasıdır).
-Tövsiyəm: a. Formanı göstərib heç nə etməmək ən pis variantdır; Xərc / Sərmayə ilə bir qayda olsun.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. Formanı göstərib heç nə etməmək ən pis variantdır; Xərc / Sərmayə ilə bir qayda olsun.
+Mənbə: `sources/uploads/agri/texniki-hesabat/03-modullar/3.10-registry.md:73` (R-25) — «rename backend-də AÇIQDIR və
+təhlükəsizdir»; `:60` — `/v1/fin-categories` PATCH, «sistem-qorunanlar toxunulmaz» (yalnız onlar; tip fərqi yoxdur).
 Cavab:
 
 ### Q262 - [RCQ-RC7-2] Sistem sətirləri
@@ -998,7 +1119,12 @@ Logistika, Yanacaq adlarını da yazır (P:8231, P:11691, P:12437, P:11351), bun
 - c) avtomatik yazılan digər kateqoriyalar da kilidlənir.
 
 Default: a (kilid sistem açarına bağlı olsun; istifadəçinin öz sətri adı eyni olsa da kilidlənməsin).
-Tövsiyəm: a. Kilid sistem açarına bağlı olmalıdır, ada yox. Yoxsa istifadəçinin «Əmək» adlı öz Gəlir sətri kilidlənir.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. Kilid sistem açarına bağlı olmalıdır, ada yox. Yoxsa istifadəçinin «Əmək» adlı öz Gəlir sətri kilidlənir.
+Mənbə: `sources/uploads/agri/code-sessions/PLAN-registry.md:28` (R-c) — «Kilidli sistem sətri deaktiv də edilə bilmir:
+`LABOUR` «Əmək», `ORCHARD_PLANTING_LABOUR` «Bağ salınma işçiliyi — podratçı», `HARVEST` «Məhsul yığımı». Kilidli siyahı
+`system_key` üzrə kod sabitidir.»; `sources/uploads/agri/texniki-hesabat/03-modullar/3.10-registry.md:154` — yanacaq
+sistem sətri `FUEL` «kilidli deyil»; `:158` — `MONTHLY_SALARY` da kilidlidir (tabda gizli sətir, Q281). Material alışı,
+Qablaşdırma, Logistika mənbədə sistem sətri deyil.
 Cavab:
 
 ### Q263 - [RCQ-RC7-3] Kanal
@@ -1032,6 +1158,9 @@ Mənbə (2026-11-18): `sources/uploads/agri/texniki-hesabat/03-modullar/3.10-reg
 adı tiplər arasında unikaldır** (prototip tip daxilində yoxlayır, PROTO:13747)». Bu, açıq seçim deyil, mənbə cavabıdır:
 bağın içində eyni ad heç bir tipdə ikinci dəfə yazılmır (Gəlir «Əmək» də rədd olunur, prototipdə yazılırdı). RC7 belə
 quruldu (AN-240); mətn mövcud sətrin tipini göstərir: ««əmək» (Xərc) artıq var.».
+Qeyd (2026-11-18, mənbə yoxlaması 2): backend cavabı 409 `DUPLICATE` yox, 422 `VALIDATION` rule `3.10.5-unique`-dur
+(`sources/uploads/agri/code-sessions/PLAN-registry.md:30`, R-e); mock 409 qaytarır (`src/mocks/handlers/finCategories.ts:60`),
+422-yə keçməlidir (Q207).
 Cavab:
 
 ### Q265 - [RCQ-RC7-5] Tez əlavədə mövcud adın başqa yazılışı
@@ -1102,7 +1231,9 @@ tiplərin qeydlərini adla + məhsulları sayır (P:9701: Yanacaq «6 maliyyə/m
 - b) iki düstur prototip kimi.
 
 Default: a (detal və silmə pəncərəsi eyni rəqəmi göstərsin).
-Tövsiyəm: a. Detalda 3, silmədə 6 göstərmək istifadəçini hansının düz olduğunu soruşmağa məcbur edir.
+Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil. Detalda 3, silmədə 6 göstərmək istifadəçini hansının düz olduğunu soruşmağa məcbur edir.
+Mənbə: `sources/wiki/log.md:1396` — silmə qapısı «İndi yalnız silinən sətrin bağı», «Əlaqəli qeyd sayı da bağa
+süzülür»; `sources/wiki/log.md:2334` — istifadə sayı «kateqoriya=maliyyə qeydləri».
 Cavab:
 
 ### Q270 - [RCQ-RC7-10] Mock / başlanğıc adlar
@@ -1120,6 +1251,10 @@ Tövsiyəm: a. Mock prototip adları ilə üst-üstə düşməsə parity yoxlama
 Qeyd (2026-11-18, mənbə yoxlaması): `3.10-registry.md:33` aylıq maaş recurring kateqoriyasını sistem-qorunan sətir
 sayır, ona görə «Aylıq maaş» silinmədi: mock-da gizli sistem sətri kimi qaldı (tabda və seçimlərdə görünmür). Ayrıca
 sual: Q281.
+Mənbə (Yanacaq hissəsi, 2026-11-18): `sources/uploads/agri/texniki-hesabat/03-modullar/3.10-registry.md:154` — «yeni
+sistem sətri **`FUEL`** «Fuel» (EXPENSE, sinif FUEL, kilidli deyil)» hər yeni bağa; Yanacaq baza XƏRC sətri olur — bu
+hissəni mənbə cavablayır. Eyni sətir «Bağın sistem kataloqu indi 21 maliyyə kateqoriyasıdır» deyir; mock-un siyahısı
+(16 + Yanacaq + gizli «Aylıq maaş») bu 21 ilə sətir-sətir müqayisə olunmayıb.
 Cavab:
 
 ## Qurarkən çıxan suallar
@@ -1185,9 +1320,16 @@ ekranlarında «—» olardı. Owner datasında kvartalı olan istifadəçi məh
 - b) prototip kimi silinir; backend silinmiş məhsulun adını köhnə qeydlər üçün saxlayır (hər qeyd cavabı məhsulun adını
   da qaytarmalıdır: yeni API ehtiyacı və bütün məhsul oxuyan ekranların dəyişməsi).
 
-Default: a.
-Tövsiyəm: a. Söndürmə məhsulu seçimlərdən onsuz da çıxarır və tarixçəni toxunulmaz saxlayır; b üçün bütün kvartal, əkmə
-və maliyyə ekranlarının məhsul adını başqa yerdən oxuması lazımdır, bu böyük işdir və hələ ehtiyac görünmür.
+Default: b (mənbə: sizin B3 qaydanız, aşağıda; əvvəl a idi).
+Tövsiyəm: b — mənbə cavablayır, açıq seçim deyil: istifadə olunan istifadəçi məhsulu xəbərdarlıqla («{n} kvartal/sort …
+tarixçə köhnə adla qalır») silinir (yumşaq silmə), istifadəsiz olan sərbəst silinir. Qeydlər məhsulun id-sini saxlayır;
+backend silinmiş sətri saxladığı üçün (soft-delete) onun adını qeyd cavablarında qaytarmalıdır (API ehtiyacı).
+Əvvəlki tövsiyə (a, blok) B3-ə zidd idi; RC3 a ilə qurulub, dəyişməlidir. Risk: canlı kvartalın məhsulu silinə bilir
+(prototip də belədir); bunu istəmirsinizsə, cavabda yazın.
+Mənbə: `sources/uploads/agri/code-sessions/OWNER-QERARLAR.md:482` (B3) — «balans sıfır, tarixçə var → xəbərdarlıq; heç
+istifadə olunmayıb → sərbəst silinir»; `sources/wiki/Backend Handoff.md:410` — «Silmə qaydası 3-pilləli (BÜTÜN
+kataloqlara şamil)», «soft-delete (R-25)»; `sources/uploads/agri/texniki-hesabat/03-modullar/3.10-registry.md:75` —
+«user əlavələri silinə bilər … tarixi istinadlar toxunulmaz»; `:98` — «istinadlar ID-səviyyədə qalır».
 Cavab:
 
 ### Q275 - [RC4] Əkmə pəncərəsində baza sortun tam adı yazılanda
@@ -1224,9 +1366,16 @@ silinmiş növün adı jurnal, tabel, ixrac və maliyyə ekranlarında «—» o
 - b) prototip kimi silinir; backend silinmiş növün adını köhnə sətirlər üçün saxlayır (hər iş sətri cavabı növün adını
   da qaytarmalıdır: yeni API ehtiyacı və növ adı oxuyan bütün ekranların dəyişməsi).
 
-Default: a.
-Tövsiyəm: a. Söndürmə növü seçimlərdən onsuz da çıxarır və tarixçəni toxunulmaz saxlayır; Q274 və Q230 ilə bir qayda
-olur. b üçün jurnal, tabel, ixrac və maliyyə ekranlarının növ adını başqa yerdən oxuması lazımdır.
+Default: b (mənbə: sizin B3 qaydanız, aşağıda; əvvəl a idi).
+Tövsiyəm: b — mənbə cavablayır, açıq seçim deyil: iş qeydi olan istifadəçi növü xəbərdarlıqla («{n} iş qeydi … tarixçə
+köhnə adla qalır») silinir, istifadəsiz olan sərbəst silinir. b-nin əsas xərci artıq ödənib: Q249 a (A2, AN-238) ilə
+iş sətri yazılan anın adını (`taskName`) saxlayır və jurnal, tabel, ixrac onu göstərir, ona görə silinmiş növün adı «—»
+olmur. Əvvəlki tövsiyə (a, blok) B3-ə zidd idi; RC5 a ilə qurulub, dəyişməlidir. Silinmiş növün vahid kilidi və seçimlər
+id ilə qalır.
+Mənbə: `sources/uploads/agri/code-sessions/OWNER-QERARLAR.md:482` (B3); `sources/wiki/Backend Handoff.md:410` — «Silmə
+qaydası 3-pilləli (BÜTÜN kataloqlara şamil)»; `sources/wiki/log.md:2334` — istifadə sayı «əməliyyat=iş qeydləri»;
+`sources/uploads/agri/texniki-hesabat/03-modullar/3.10-registry.md:73` — «tarixi jurnal sətirləri yazılma anındakı adı
+saxlayır». Eyni tipli işçi sualı Q305 də B3 ilə b-yə dəyişib (`docs/questions/registry-staff-settings-rs.md:180`).
 Cavab:
 
 ### Q278 - [RC6] Qalığı olmayan, amma qeydi olan materialın silinməsi
@@ -1243,9 +1392,17 @@ alış jurnalında, anbarda və maliyyədə «—» olardı.
 - b) prototip kimi silinir; backend silinmiş materialın adını köhnə qeydlər üçün saxlayır (yeni API ehtiyacı və material
   adı oxuyan bütün ekranların dəyişməsi).
 
-Default: a.
-Tövsiyəm: a. Q276 və Q274 ilə bir qayda: söndürmə materialı seçimlərdən onsuz da çıxarır, tarixçə toxunulmaz qalır.
-Qeyd: tövsiyə a ilə quruldu (`src/mocks/handlers/materialsCatalog.ts`, AN-236).
+Default: b (mənbə, aşağıda; əvvəl a idi).
+Tövsiyəm: b — mənbə cavablayır, açıq seçim deyil: material yalnız qalığı (anbarda / sahədə) varsa və ya tingi canlı
+əkmədədirsə bloklanır (Q258); qalığı sıfır, amma alış / partiya / sərf / silinmə qeydi olan material xəbərdarlıqla
+silinir (yumşaq silmə), qeydsiz olan sərbəst silinir. Qeydlər materialın id-sini saxlayır; backend silinmiş materialın
+adını qeyd cavablarında qaytarmalıdır (API ehtiyacı; jurnal sətirlərində ad məsələsi Q280). Əvvəlki tövsiyə (a)
+mənbəyə zidd idi; RC6 a ilə qurulub, dəyişməlidir.
+Mənbə: `sources/uploads/agri/texniki-hesabat/03-modullar/3.07-materials.md:34` — «Material silinməsi: qalığı varsa və ya
+tingi canlı əkmədədirsə → 422 `3.7.5-stock`» (blokun yeganə səbəbləri); `sources/uploads/agri/code-sessions/OWNER-QERARLAR.md:482`
+(B3) — «balans sıfır, tarixçə var → xəbərdarlıq»; `sources/wiki/log.md:2334` — istifadə sayı «material/vahid=anbar
+sətirləri»; `sources/wiki/Backend Handoff.md:410` — «BÜTÜN kataloqlara şamil».
+Qeyd: əvvəl tövsiyə a ilə quruldu (`src/mocks/handlers/materialsCatalog.ts`, AN-236).
 Cavab:
 
 ### Q279 - [RC6] «Hansı bitkinin tingi» seçimində hansı bitkilər
@@ -1276,9 +1433,17 @@ növ yaratmaq üçün vahid siyahısını da oxumalıdır (`GET /v1/units`).
   (AN-224).
 - b) Reyestr yazma hüququ olmayana bu sətir gizlidir.
 
-Default: a.
-Tövsiyəm: a. Q268 tövsiyəsi ilə eyni: Operator səhər planını yazarkən növ yoxdursa, işi dayandırmamalıdır. İcazəni
-backend yoxlayır; Reyestr tabı Operatora yenə görünmür.
+Default: b (mənbə, aşağıda; əvvəl a idi).
+Tövsiyəm: b — mənbə cavablayır: əməliyyat növünü Sahib və Menecer yaradır; Operator (və Reyestr yazma hüququ olmayan hər
+rol) plan pəncərəsində «+ Yeni əməliyyat növü… (tam forma)» sətrini görmür, backend Operatorun yaratmasına 403 verir;
+Operator vahid siyahısını yenə oxuyur (formalar üçün). Q268 ilə fərq: maliyyə kateqoriyalarında Mühasibə yazma
+hüququnu mənbə özü verir (`:60`), iş növlərində Operatora vermir. Əvvəlki tövsiyə (a) bu sətrə zidd idi; RC5 a ilə
+qurulub, dəyişməlidir. Diqqət: prototipdə yazma qapısı cari modula görədir (P:7579-7584) və sizin 17.10 qərarınız
+(`sources/wiki/Decisions.md:26`) bəzi ziddiyyətlərdə prototipi backend vault-dan üstün tutub; Operatorun növ yaratmasını
+istəyirsinizsə, a yazın (onda backend-də Operatora yaratma icazəsi lazımdır).
+Mənbə: `sources/uploads/agri/texniki-hesabat/03-modullar/3.10-registry.md:54` — `/v1/task-types` POST / PATCH / DELETE:
+Sahib «Y D S», Mühasib «—», Menecer «Y D», Aqronom «—», Operator «—», Baxış «—»; `:53` və qeyd ² `:68` — Operatora
+yalnız «Ekransız API oxusu — Sahə işləri/Anbar formalarının seçimləri üçün (task-types, worker-categories, units, …)».
 Qeyd (2026-11-18, mənbə yoxlaması): backend `3.10-registry.md:54` `/v1/task-types` yazısında Operatora «—» verir (yalnız
 oxu, qeyd ² `:68`). a bu sətirlə ziddir; app hələ a ilə qurulub (dəyişdirilməyib). Ya a üçün backend-də Operatora
 yaratma icazəsi lazımdır, ya da b. Cavabınızı gözləyir.
@@ -1330,9 +1495,15 @@ Sərmayə / Gəlir siyahılarında boş olardı.
   üçün status açarı ilə deaktiv edin.» yazır, «Sil» sönükdür; qeydsiz sətir sərbəst silinir.
 - b) prototip kimi silinir; backend silinmiş kateqoriyanın adını köhnə qeydlər üçün saxlayır.
 
-Default: a.
-Tövsiyəm: a. Q276 və Q278 ilə bir qayda; söndürmə seçimlərdən onsuz da çıxarır. Mənbədə (`3.10-registry.md:75`
-R-33) user əlavəsi silinə bilər, tarixi istinadlar toxunulmaz qalır; a bununla ziddir deyil, sadəcə daha sərtdir.
+Default: b (mənbə: sizin B3 qaydanız, aşağıda; əvvəl a idi).
+Tövsiyəm: b — mənbə cavablayır, açıq seçim deyil: qeydi olan istifadəçi kateqoriyası xəbərdarlıqla («{n} maliyyə qeydi …
+tarixçə köhnə adla qalır») silinir (yumşaq silmə), qeydsiz olan sərbəst silinir; qeydlər id-ni saxlayır, backend silinmiş
+kateqoriyanın adını qeyd cavablarında qaytarır (API ehtiyacı). Əvvəlki tövsiyə (a) «mənbə ilə zidd deyil, daha sərtdir»
+deyirdi; bu səhv idi: B3 tarixçəli sətir üçün bloku yox, xəbərdarlığı seçib. RC7 a ilə qurulub, dəyişməlidir.
+Mənbə: `sources/uploads/agri/code-sessions/OWNER-QERARLAR.md:482` (B3) — «balans sıfır, tarixçə var → xəbərdarlıq; heç
+istifadə olunmayıb → sərbəst silinir»; `sources/wiki/Backend Handoff.md:410` — «Silmə qaydası 3-pilləli (BÜTÜN
+kataloqlara şamil)»; `sources/wiki/log.md:2334` — istifadə sayı «kateqoriya=maliyyə qeydləri»;
+`sources/uploads/agri/texniki-hesabat/03-modullar/3.10-registry.md:75` (R-33) — «user əlavələri silinə bilər».
 Cavab:
 
 ## Əvvəlki sessiyalardan açıq suallar
