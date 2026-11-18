@@ -85,7 +85,9 @@ describe('RS1b create form', () => {
       within(dialog).getByText('Bu qeyd Quba Bağı bağına yazılacaq — işçilər bağ-bağ saxlanır.'),
     ).toBeTruthy();
     expect(kind()?.value).toBe('MONTHLY');
+    // S3 RS2b (Q307 a): «Günəmuzd» joins for a category writer and switches to the category form.
     expect([...(kind()?.options ?? [])].map((option) => option.text)).toEqual([
+      'Günəmuzd',
       'Aylıq maaşlı',
       'Sürücü',
     ]);

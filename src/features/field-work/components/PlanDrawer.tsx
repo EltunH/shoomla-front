@@ -18,7 +18,7 @@ import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { termVars, useFarmLockDates, useTerm, useWriteErrorText } from '@/features/farm-scope';
-import { catalogPermissions, TaskTypeFormDialog } from '@/features/registry';
+import { catalogPermissions, NewWorkerDialog, TaskTypeFormDialog } from '@/features/registry';
 import { isApiError } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useFieldError } from '@/shared/i18n';
@@ -214,6 +214,8 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
   const { farms, role } = useCurrentUser();
   // «+ Yeni əməliyyat növü…» only for the roles that write task types (3.10-registry.md:54; owner Q277 b).
   const canAddTask = catalogPermissions(role).canWrite;
+  // «+ Yeni işçi/kateqoriya…» only for the roles that write day-labour categories (3.10-registry.md:52; Q277 b, Q319 a).
+  const canAddCrew = catalogPermissions(role, 'workers').canWrite;
   const lockDate = useFarmLockDates([farmId])?.[0] ?? null;
   const fieldError = useFieldError();
   const create = useCreatePlanMutation(farmId);
@@ -238,6 +240,8 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
   const [formError, setFormError] = useState<string | null>(null);
   // The line whose task picker opened «Yeni əməliyyat növü» (P:14085; owner Q251 a, planned).
   const [taskFormLine, setTaskFormLine] = useState<number | null>(null);
+  // The crew line whose picker opened the worker form (P:14001, P:14026; owner Q319 a).
+  const [crewFormLine, setCrewFormLine] = useState<number | null>(null);
   // Save with an implement but no tractor moves the focus to the banner that says why (P:13990).
   const noTractorId = useId();
   // Ids of the per-line search pickers, so their hidden labels name them.
@@ -843,7 +847,14 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
                               options={categoryOptions}
                               placeholder={t('fieldWork.plan.categoryPlaceholder')}
                               emptyText={t('fieldWork.plan.noMatch')}
-                              add={{ fullLabel: t('fieldWork.plan.addCategory') }}
+                              add={
+                                canAddCrew
+                                  ? {
+                                      fullLabel: t('fieldWork.plan.addCategory'),
+                                      onFull: () => setCrewFormLine(index),
+                                    }
+                                  : undefined
+                              }
                               inputClassName={cn(cardControl, 'text-body')}
                             />
                           </div>
@@ -1294,6 +1305,17 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
           farmId={farmId}
           onClose={() => setTaskFormLine(null)}
           onSaved={(taskTypeId) => setLine(taskFormLine, { taskTypeId })}
+        />
+      )}
+      {crewFormLine !== null && (
+        // The registry worker form on «Günəmuzd»: the saved (or the existing) category goes into the line, a person
+        // saved through «Növ» makes it a named line (P:16547, P:16555; owner Q307 a, Q319 a).
+        <NewWorkerDialog
+          initialKind="DAILY"
+          farmId={farmId}
+          onClose={() => setCrewFormLine(null)}
+          onCategory={(categoryId) => setWorker(crewFormLine, { categoryId })}
+          onPerson={(id) => setWorker(crewFormLine, { kind: 'MONTHLY', staffIds: [id] })}
         />
       )}
     </Drawer>

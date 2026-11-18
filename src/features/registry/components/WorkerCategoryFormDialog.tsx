@@ -1,12 +1,302 @@
-import type { WorkerCategoryRow } from '../types';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
+import { useSelectedFarm } from '@/features/farm-scope';
+import { errorMessageKey } from '@/shared/api';
+import { cn } from '@/shared/lib/cn';
+import { Field, Input, Select, toast } from '@/shared/ui';
+import { useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
+import { workersSource } from '../api/workersApi';
+import { NAME_MAX, catalogDuplicateSchema } from '../schemas';
+import type { WorkerCategoryFields, WorkerCategoryRow } from '../types';
+import { isUniqueClash } from '../uniqueClash';
+import { WEEKDAYS, type Weekday } from '../workerText';
+import { CatalogFormModal } from './CatalogFormModal';
+
+const NAME_MIN = 2;
+const QEPIK = 100;
+
+export type WorkerKind = 'DAILY' | 'MONTHLY' | 'DRIVER';
+type Mode = 'GENERAL' | 'EVERY_N' | 'WEEKDAYS';
+
+/** Number fields keep digits, «.» and «,» only (P:16423): «abc» → '', «-5» → «5». */
+const amountFilter = (value: string) => value.replace(/[^\d.,]/g, '');
+const isAmount = (value: string) =>
+  /^\d+([.,]\d+)?$/.test(value) && Number(value.replace(',', '.')) > 0;
+const toQepik = (value: string) => Math.round(Number(value.replace(',', '.')) * QEPIK);
+const fromQepik = (value: number | null) => (value ? String(value / QEPIK) : '');
+/** «Neçə gündən bir»: a whole number 1..60 (owner Q316 a: «1,5» is an error, not every 1 day). */
+const isEveryDays = (value: string) =>
+  /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 60;
 
 type WorkerCategoryFormDialogProps = {
   row: WorkerCategoryRow | null;
   onClose: () => void;
   onDelete?: ((row: WorkerCategoryRow) => void) | undefined;
+  /** The orchard a new category belongs to (the plan drawer names its own); none = the selected one (P:16523). */
+  farmId?: string | undefined;
+  /** The saved category, or a duplicate's existing one, for the form that opened this one (owner Q319 a). */
+  onCreated?: ((id: string) => void) | undefined;
+  /** The staff kinds «Növ» offers (a create by a staff writer, owner Q307 a); picking one switches the form. */
+  onStaffKind?: ((kind: Exclude<WorkerKind, 'DAILY'>) => void) | undefined;
 };
 
-/** The day-labour category form is slice RS2b; until then the tab opens nothing. */
-export function WorkerCategoryFormDialog(_props: WorkerCategoryFormDialogProps) {
-  return null;
+/**
+ * «Yeni işçi kateqoriyası» / «Redaktə — işçi kateqoriyası» (P:16352, P:16364-16372, P:16490-16494, P:16551-16558): the
+ * worker form's day-labour variant. «Növ» is a create's only (owner Q307 a, 3.10-registry.md:77); name ≥ 2, the men's
+ * rate > 0, the women's optional; the pay schedule: general, every 1..60 whole days from a picked day (empty = today,
+ * Q315 a, Q316 a), or weekdays, at least one (Q317 a). The name is unique per orchard among categories and persons: the
+ * backend's 422 `3.10.5-unique` is a field error naming the existing one (Q318 a, :93); from the plan drawer an
+ * existing category goes into the line instead (P:16555, Q319 a).
+ */
+export function WorkerCategoryFormDialog({
+  row,
+  onClose,
+  onDelete,
+  farmId,
+  onCreated,
+  onStaffKind,
+}: WorkerCategoryFormDialogProps) {
+  const { t } = useTranslation();
+  const { farms } = useCurrentUser();
+  const selected = useSelectedFarm().farmId;
+  const targetFarm = row?.farmId ?? farmId ?? selected;
+  const farmName = row?.farmName ?? farms.find((farm) => farm.id === targetFarm)?.name ?? '';
+  const create = useCreateCatalogRow(workersSource);
+  const update = useUpdateCatalogRow(workersSource);
+  const schedule = row?.schedule ?? null;
+  const [name, setName] = useState(row?.name ?? '');
+  const [rate, setRate] = useState(fromQepik(row?.rate ?? null));
+  const [rateFemale, setRateFemale] = useState(fromQepik(row?.rateFemale ?? null));
+  const [mode, setMode] = useState<Mode>(schedule?.mode ?? 'GENERAL');
+  const [everyDays, setEveryDays] = useState(
+    schedule?.mode === 'EVERY_N' ? String(schedule.everyDays) : '',
+  );
+  const [startDate, setStartDate] = useState(
+    schedule?.mode === 'EVERY_N' ? schedule.startDate : '',
+  );
+  const [weekdays, setWeekdays] = useState<number[]>(
+    schedule?.mode === 'WEEKDAYS' ? schedule.weekdays : [],
+  );
+  const [nameError, setNameError] = useState<string>();
+
+  const everyDaysError =
+    mode === 'EVERY_N' && everyDays !== '' && !isEveryDays(everyDays)
+      ? t('registry.catalog.workers.form.everyDaysError')
+      : undefined;
+  const canSave =
+    name.trim().length >= NAME_MIN &&
+    targetFarm !== null &&
+    isAmount(rate) &&
+    (rateFemale === '' || isAmount(rateFemale)) &&
+    (mode !== 'EVERY_N' || isEveryDays(everyDays)) &&
+    (mode !== 'WEEKDAYS' || weekdays.length > 0);
+
+  const fields = (): Omit<WorkerCategoryFields, 'farmId'> => ({
+    name: name.trim(),
+    rate: toQepik(rate),
+    rateFemale: rateFemale ? toQepik(rateFemale) : null,
+    schedule:
+      mode === 'EVERY_N'
+        ? { mode, everyDays: Number(everyDays), startDate: startDate || null }
+        : mode === 'WEEKDAYS'
+          ? { mode, weekdays: weekdays.toSorted((a, b) => a - b) }
+          : null,
+  });
+
+  const handleError = (error: unknown) => {
+    if (isUniqueClash(error)) {
+      const existing = catalogDuplicateSchema.safeParse(error.details).data?.existing;
+      // From the plan drawer a live category goes into the line (P:16555, owner Q319 a).
+      if (!row && onCreated && existing?.id && existing.kind === 'CATEGORY' && existing.active) {
+        toast.error(t('registry.catalog.workers.form.existing', { name: existing.name }));
+        onCreated(existing.id);
+        onClose();
+        return;
+      }
+      setNameError(
+        t('registry.catalog.staff.form.duplicate', { name: existing?.name ?? name.trim() }),
+      );
+      return;
+    }
+    toast.error(t(errorMessageKey(error)));
+  };
+
+  const submit = () => {
+    if (row) {
+      return update.mutateAsync(
+        { id: row.id, body: { ...fields(), updatedAt: row.updatedAt } },
+        {
+          // «{name} yeniləndi» also for an unchanged save (P:16494).
+          onSuccess: (saved) => {
+            toast.success(t('registry.toast.updated', { name: saved.name }));
+            onClose();
+          },
+          onError: handleError,
+        },
+      );
+    }
+    if (!targetFarm) return;
+    return create.mutateAsync(
+      { farmId: targetFarm, ...fields() },
+      {
+        // A catalogue create toasts «Yadda saxlanıldı» (P:16555, owner Q203 a).
+        onSuccess: (saved) => {
+          toast.success(t('registry.catalog.saved'));
+          onCreated?.(saved.id);
+          onClose();
+        },
+        onError: handleError,
+      },
+    );
+  };
+
+  const amountInput = (
+    label: string,
+    placeholder: string,
+    value: string,
+    onChange: (value: string) => void,
+    required: boolean,
+  ) => (
+    <Field label={label} required={required} showOptional={!required}>
+      {(control) => (
+        <Input
+          {...control}
+          inputMode="decimal"
+          value={value}
+          onChange={(event) => onChange(amountFilter(event.target.value))}
+          placeholder={placeholder}
+        />
+      )}
+    </Field>
+  );
+  const f = (key: string) =>
+    t(`registry.catalog.workers.form.${key}` as 'registry.catalog.workers.form.name');
+
+  return (
+    <CatalogFormModal
+      title={t(row ? 'registry.catalog.editTitle.workers' : 'registry.catalog.newTitle.workers')}
+      isEdit={row !== null}
+      canSave={canSave}
+      onSubmit={submit}
+      onClose={onClose}
+      onDelete={row && onDelete ? () => onDelete(row) : undefined}
+    >
+      {/* Under the title (P:16899): 11px / 500 #64748b. */}
+      <p className="-mt-2 text-[11px] font-medium text-muted">
+        {t('registry.catalog.staff.form.farmNote', { farm: farmName })}
+      </p>
+      {!row && (
+        <Field label={t('registry.catalog.staff.form.kind')} required>
+          {(control) => (
+            <Select
+              {...control}
+              value="DAILY"
+              onChange={(event) => {
+                const next = event.target.value as WorkerKind;
+                if (next !== 'DAILY') onStaffKind?.(next);
+              }}
+            >
+              <option value="DAILY">{f('kindDaily')}</option>
+              {onStaffKind && (
+                <>
+                  <option value="MONTHLY">{t('registry.catalog.staff.form.kindMonthly')}</option>
+                  <option value="DRIVER">{t('registry.catalog.staff.form.kindDriver')}</option>
+                </>
+              )}
+            </Select>
+          )}
+        </Field>
+      )}
+      <Field label={f('name')} required error={nameError}>
+        {(control) => (
+          <Input
+            {...control}
+            value={name}
+            maxLength={NAME_MAX}
+            onChange={(event) => {
+              setName(event.target.value);
+              setNameError(undefined);
+            }}
+            placeholder={f('namePlaceholder')}
+          />
+        )}
+      </Field>
+      {amountInput(f('rate'), f('ratePlaceholder'), rate, setRate, true)}
+      {amountInput(f('rateFemale'), f('rateFemalePlaceholder'), rateFemale, setRateFemale, false)}
+      <Field label={f('schedule')} required>
+        {(control) => (
+          <Select
+            {...control}
+            value={mode}
+            onChange={(event) => setMode(event.target.value as Mode)}
+          >
+            {(['GENERAL', 'EVERY_N', 'WEEKDAYS'] as const).map((value) => (
+              <option key={value} value={value}>
+                {t(`registry.catalog.workers.form.scheduleMode.${value}`)}
+              </option>
+            ))}
+          </Select>
+        )}
+      </Field>
+      {mode === 'EVERY_N' && (
+        <>
+          <Field label={f('everyDays')} required error={everyDaysError}>
+            {(control) => (
+              <Input
+                {...control}
+                inputMode="numeric"
+                value={everyDays}
+                onChange={(event) => setEveryDays(amountFilter(event.target.value))}
+                placeholder={f('everyDaysPlaceholder')}
+              />
+            )}
+          </Field>
+          <Field label={f('startDate')} showOptional hint={f('startDateHint')}>
+            {(control) => (
+              <Input
+                {...control}
+                type="date"
+                value={startDate}
+                onChange={(event) => setStartDate(event.target.value)}
+                className="min-h-11"
+              />
+            )}
+          </Field>
+        </>
+      )}
+      {mode === 'WEEKDAYS' && (
+        // Chips (P:16372, P:4244): white, #64748b, border #e2e8f0, radius 8, padding 7px 11px, 12px / 600; on
+        // #f0fdf4 / #15803d / #16a34a. Required (owner Q317 a).
+        <fieldset aria-label={`${f('weekdays')} *`} className="flex flex-col gap-[6px]">
+          <legend className="mb-[6px] text-compact font-semibold text-ink-2">
+            {f('weekdays')} <span className="text-danger">*</span>
+          </legend>
+          <div className="flex flex-wrap gap-[6px]">
+            {WEEKDAYS.map((day: Weekday) => {
+              const isOn = weekdays.includes(day);
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  aria-pressed={isOn}
+                  onClick={() =>
+                    setWeekdays(isOn ? weekdays.filter((item) => item !== day) : [...weekdays, day])
+                  }
+                  className={cn(
+                    'cursor-pointer rounded-[8px] border px-[11px] py-[7px] text-label font-semibold pointer-coarse:min-h-11',
+                    isOn
+                      ? 'border-brand-600 bg-brand-50 text-brand-700'
+                      : 'border-border bg-surface text-muted',
+                  )}
+                >
+                  {t(`registry.catalog.workers.form.dayLong.${day}`)}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
+    </CatalogFormModal>
+  );
 }

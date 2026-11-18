@@ -22,6 +22,10 @@ type StaffFormDialogProps = {
   farmId?: string | undefined;
   /** The saved person, for the form that opened this one (owner Q310 a). */
   onCreated?: ((row: StaffRow) => void) | undefined;
+  /** The kind a create starts on (the category form's «Növ» switches here, owner Q307 a). */
+  initialKind?: Kind | undefined;
+  /** «Növ» offers «Günəmuzd» (a create by a category writer, Q307 a); picking it switches to the category form. */
+  onDaily?: (() => void) | undefined;
 };
 
 /** Number fields keep digits, «.» and «,» only (P:16423): «abc» → '', «-5» → «5». */
@@ -96,6 +100,8 @@ export function StaffFormDialog({
   onDelete,
   farmId,
   onCreated,
+  initialKind,
+  onDaily,
 }: StaffFormDialogProps) {
   const { t } = useTranslation();
   const { farms } = useCurrentUser();
@@ -104,12 +110,15 @@ export function StaffFormDialog({
   const farmName = row?.farmName ?? farms.find((farm) => farm.id === targetFarm)?.name ?? '';
   const create = useCreateCatalogRow(staffSource);
   const update = useUpdateCatalogRow(staffSource);
-  const [kind, setKind] = useState<Kind>(row?.isDriver ? 'DRIVER' : 'MONTHLY');
+  const [kind, setKind] = useState<Kind>(row?.isDriver ? 'DRIVER' : (initialKind ?? 'MONTHLY'));
   const [name, setName] = useState(row?.firstName ?? '');
   const [surname, setSurname] = useState(row?.surname ?? '');
   const [gender, setGender] = useState<StaffGender>(row?.gender ?? 'MALE');
   const [position, setPosition] = useState(row?.position ?? '');
-  const [payMode, setPayMode] = useState<StaffPayMode>(row?.payMode ?? 'MONTHLY');
+  // A driver starts on the day wage (P:16378), a monthly person is monthly.
+  const [payMode, setPayMode] = useState<StaffPayMode>(
+    row?.payMode ?? (initialKind === 'DRIVER' ? 'DAILY' : 'MONTHLY'),
+  );
   const [salary, setSalary] = useState(fromQepik(row?.salary ?? null));
   const [payday, setPayday] = useState(row?.payday ?? '');
   const [hourRate, setHourRate] = useState(fromQepik(row?.hourRate ?? null));
@@ -239,12 +248,19 @@ export function StaffFormDialog({
               {...control}
               value={kind}
               onChange={(event) => {
-                const next = event.target.value as Kind;
+                const next = event.target.value as Kind | 'DAILY';
+                if (next === 'DAILY') {
+                  onDaily?.();
+                  return;
+                }
                 setKind(next);
                 // A driver starts on the day wage (P:16378), a monthly person is monthly.
                 setPayMode(next === 'DRIVER' ? 'DAILY' : 'MONTHLY');
               }}
             >
+              {onDaily && (
+                <option value="DAILY">{t('registry.catalog.workers.form.kindDaily')}</option>
+              )}
               <option value="MONTHLY">{f('kindMonthly')}</option>
               <option value="DRIVER">{f('kindDriver')}</option>
             </Select>

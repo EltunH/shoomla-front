@@ -28,6 +28,7 @@ export {
   workersTab,
 } from './catalogTabs';
 export { TaskTypeFormDialog } from './components/TaskTypeFormDialog';
+export { NewWorkerDialog } from './components/WorkerForms';
 export { FinCategoryFormDialog } from './components/FinCategoryFormDialog';
 export { useQuickFinCategory } from './hooks/useQuickFinCategory';
 export { useNewStaff } from './hooks/useNewStaff';

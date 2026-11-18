@@ -37,8 +37,12 @@ const DELETERS: readonly Role[] = ['OWNER'];
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** A real calendar day (owner Q315 a): «2026-13-32» is refused. */
-const isRealDay = (value: string) =>
-  ISO_DAY.test(value) && new Date(`${value}T00:00:00Z`).toISOString().startsWith(value);
+const isRealDay = (value: string) => {
+  const date = new Date(`${value}T00:00:00Z`);
+  return (
+    ISO_DAY.test(value) && !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value)
+  );
+};
 const scheduleSchema = z
   .discriminatedUnion('mode', [
     z.object({

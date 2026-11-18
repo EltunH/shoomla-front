@@ -18,7 +18,6 @@ import { ProductDetail } from './components/ProductDetail';
 import { ProductFormDialog } from './components/ProductFormDialog';
 import { StaffBanner } from './components/StaffBanner';
 import { StaffDetail } from './components/StaffDetail';
-import { StaffFormDialog } from './components/StaffFormDialog';
 import { StaffKassaCell } from './components/StaffKassaCell';
 import { StaffStatusCell } from './components/StaffStatusCell';
 import { TaskBanner } from './components/TaskBanner';
@@ -32,7 +31,7 @@ import { VarietyColorCell } from './components/VarietyColorCell';
 import { VarietyDetail } from './components/VarietyDetail';
 import { VarietyFormDialog } from './components/VarietyFormDialog';
 import { WorkerBanner } from './components/WorkerBanner';
-import { WorkerCategoryFormDialog } from './components/WorkerCategoryFormDialog';
+import { StaffTabForm, WorkersTabForm } from './components/WorkerForms';
 import { WorkerDetail } from './components/WorkerDetail';
 import { workersSource } from './api/workersApi';
 import { workerFemaleText, workerKindText, workerRateText, workerScheduleText } from './workerText';
@@ -307,7 +306,7 @@ export const staffTab: CatalogTab<StaffRow, StaffFields> = {
   status: { Cell: StaffStatusCell, text: staffLeftText },
   Banner: StaffBanner,
   detail: { Body: StaffDetail, baseHint: () => '', wide: true },
-  Form: StaffFormDialog,
+  Form: StaffTabForm,
 };
 
 /**
@@ -346,7 +345,7 @@ export const workersTab: CatalogTab<WorkerCategoryRow, WorkerCategoryFields> = {
   ],
   Banner: WorkerBanner,
   detail: { Body: WorkerDetail, baseHint: () => '', wide: true },
-  Form: WorkerCategoryFormDialog,
+  Form: WorkersTabForm,
 };
 
 /** «Vahidlər» (P:7114-7116, P:9780): Vahid · Tip · Qısaltma; a user unit's «Tip» is «İstifadəçi əlavəsi». */
