@@ -53,6 +53,11 @@
 
 ## RESUME HERE (next session)
 
+Pre-gate check after RC7 (2026-11-18, HEAD `a186fc6`): full unit suite 1951/1951 (`npx vitest run`, exit 0), `npm run
+e2e` 42/42 by hand (reused the 5173 server). Owner rule this night: build on the recommendations, never stop until
+«dayan»; push and the group gate wait for the owner's answers. Next: RC question file checked against the vault
+(running), Q277 vault conflict fix, reader live checks, then group RS build on its recommendations.
+
 Vault fixes A1/A2; RC7 built (on recommendations, answers pending), 2026-11-18, not pushed, no gate. Part A (backend
 vault `3.10-registry.md` outranks recommendations): `fb5b31d` A1 only the Owner deletes RC1 .. RC6 catalogue rows
 (`:52-58`, footnote ¹ `:67` Menecer S = YOX; MSW 403 for a Manager DELETE / delete-impact; «Sil» and the product
