@@ -14,6 +14,8 @@ const base = `${env.apiBaseUrl}/v1/units`;
 // The Operator reads the list for the task form of the plan drawer (owner Q277 a, planned).
 const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER', 'OPERATOR'];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
+// Only the Owner deletes (backend vault 3.10-registry.md:61, footnote ¹: Menecer S = YOX, owner 2026-09-24 §10).
+const DELETERS: readonly Role[] = ['OWNER'];
 
 const createSchema = z.object({ name: z.string(), short: z.string() });
 const updateSchema = createSchema.partial().extend({
@@ -100,7 +102,7 @@ export const unitsHandlers = [
   }),
 
   http.delete(`${base}/:id`, ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = guard(request, DELETERS);
     if (denied) return denied;
     const current = findUnit(params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Unit not found');
@@ -119,7 +121,7 @@ export const unitsHandlers = [
 
   // Never blocked: records keep the unit as text (P:9697; owner Q209 a, planned).
   http.get(`${base}/:id/delete-impact`, ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = guard(request, DELETERS);
     if (denied) return denied;
     const current = findUnit(params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Unit not found');

@@ -18,6 +18,8 @@ const v1 = `${env.apiBaseUrl}/v1`;
 /** The catalogue is read with FINANCE READ (PMt:47) and written by the registry writers (owner Q201 a). */
 const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER'];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
+// Only the Owner deletes (backend vault 3.10-registry.md footnote ¹: Menecer S = YOX, owner 2026-09-24 §10).
+const DELETERS: readonly Role[] = ['OWNER'];
 
 const categorySchema = z.enum(['INVENTORY', 'AGROCHEMICAL', 'SEEDLING']);
 const doseUnitSchema = z.enum(['ML_PER_100L', 'G_PER_100L', 'L_PER_HA', 'KG_PER_HA']);
@@ -387,7 +389,7 @@ export const materialsCatalogHandlers = [
 
   // A user row without records (owner Q258 a: this orchard's stock; the Q276 a pattern: records keep it).
   http.delete(`${v1}/materials/catalog/:id`, ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = guard(request, DELETERS);
     if (denied) return denied;
     const current = findMaterial(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Material not found');
@@ -398,7 +400,7 @@ export const materialsCatalogHandlers = [
   }),
 
   http.get(`${v1}/materials/catalog/:id/delete-impact`, ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = guard(request, DELETERS);
     if (denied) return denied;
     const current = findMaterial(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Material not found');

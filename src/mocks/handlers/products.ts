@@ -22,6 +22,9 @@ const ALL_ROLES: readonly Role[] = [
   'OPERATOR',
 ];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
+// Only the Owner deletes a product or a category: the vault rule of the other catalogue tabs (3.10-registry.md
+// footnote ¹: Menecer S = YOX, owner 2026-09-24 §10; ³: the Accountant writes no other catalogue tab).
+const DELETERS: readonly Role[] = ['OWNER'];
 
 const fieldsSchema = z.object({
   name: z.string(),
@@ -246,7 +249,7 @@ export const productsHandlers = [
 
   // Removes this orchard's row; a product records hold is refused (owner Q274 a, planned).
   http.delete(`${v1}/products/:id`, ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = guard(request, DELETERS);
     if (denied) return denied;
     const current = findProduct(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Product not found');
@@ -257,7 +260,7 @@ export const productsHandlers = [
   }),
 
   http.get(`${v1}/products/:id/delete-impact`, ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = guard(request, DELETERS);
     if (denied) return denied;
     const current = findProduct(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Product not found');
@@ -332,7 +335,7 @@ export const productsHandlers = [
 
   // Refused while any product uses it (owner Q222 a, planned; the prototype never blocks, P:9664-9665).
   http.delete(`${v1}/product-categories/:id`, ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = guard(request, DELETERS);
     if (denied) return denied;
     const current = categoryOf(String(params.id));
     if (!current) return apiError(404, 'NOT_FOUND', 'Category not found');
@@ -343,7 +346,7 @@ export const productsHandlers = [
   }),
 
   http.get(`${v1}/product-categories/:id/delete-impact`, ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = guard(request, DELETERS);
     if (denied) return denied;
     const current = categoryOf(String(params.id));
     if (!current) return apiError(404, 'NOT_FOUND', 'Category not found');

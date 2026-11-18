@@ -12,6 +12,8 @@ import { nameKey } from './parties';
 const base = `${env.apiBaseUrl}/v1/loss-reasons`;
 const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER'];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
+// Only the Owner deletes (backend vault 3.10-registry.md footnote ¹: Menecer S = YOX, owner 2026-09-24 §10).
+const DELETERS: readonly Role[] = ['OWNER'];
 
 const createSchema = z.object({ farmId: z.string(), name: z.string() });
 const updateSchema = z.object({
@@ -129,7 +131,7 @@ export const lossReasonsHandlers = [
 
   // Removes this orchard's row only; the loss records keep the text (P:9669, P:13648).
   http.delete(`${base}/:id`, ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = guard(request, DELETERS);
     if (denied) return denied;
     const current = findReason(params.id);
     if (!current || !holdsFarm(request, current.farmId)) {
@@ -142,7 +144,7 @@ export const lossReasonsHandlers = [
 
   // Loss records of this orchard with that reason (owner Q213 a, planned; P:9698 counts every orchard); never blocks.
   http.get(`${base}/:id/delete-impact`, ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = guard(request, DELETERS);
     if (denied) return denied;
     const current = findReason(params.id);
     if (!current || !holdsFarm(request, current.farmId)) {

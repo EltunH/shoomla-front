@@ -37,10 +37,11 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
   const keeps = filter && selected ? (row: R) => filter.matches(row, selected) : undefined;
   const close = () => setDialog({ kind: 'closed' });
 
-  const roleCanWrite = catalogPermissions(role).canWrite;
+  const { canWrite: roleCanWrite, canDelete: roleCanDelete } = catalogPermissions(role);
   const isAllFarms = farm === null;
   // «Bütün bağlar» is view only on every catalogue tab, units too (owner OQ-2 c; Q200 a, planned).
   const canWrite = roleCanWrite && !isAllFarms;
+  const canDelete = roleCanDelete && canWrite;
   // A writer in «Bütün bağlar» still sees which rows are off, as text; a read role sees the base columns (P:9756).
   const writeMode: StatusMode = canWrite ? 'switch' : roleCanWrite ? 'text' : 'none';
   const statusMode = writeMode === 'none' && tab.statusForReaders ? 'text' : writeMode;
@@ -79,6 +80,7 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
           selected={selected}
           onSelect={setSelected}
           canWrite={canWrite}
+          canDelete={canDelete}
         />
       )}
       <Card>
@@ -107,7 +109,7 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
         <tab.Form
           row={dialog.row}
           onClose={close}
-          {...(dialog.withDelete
+          {...(dialog.withDelete && canDelete
             ? { onDelete: (row: R) => setDialog({ kind: 'delete', row }) }
             : {})}
         />
@@ -117,6 +119,7 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
           detail={tab.detail}
           row={dialog.row}
           canWrite={canWrite}
+          canDelete={canDelete}
           baseEdit={tab.baseEdit === true}
           onClose={close}
           onEdit={(row) => setDialog({ kind: 'edit', row, withDelete: false })}

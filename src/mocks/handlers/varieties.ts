@@ -21,6 +21,8 @@ const ALL_ROLES: readonly Role[] = [
   'OPERATOR',
 ];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
+// Only the Owner deletes (backend vault 3.10-registry.md:68, footnote ¹: Menecer S = YOX, owner 2026-09-24 §10).
+const DELETERS: readonly Role[] = ['OWNER'];
 /** The registry palette (P:9589): a colour write takes one of these. */
 export const VARIETY_PALETTE = [
   '#16a34a',
@@ -281,7 +283,7 @@ export const varietiesHandlers = [
 
   // Removes this orchard's user sort; a sort plantings hold is refused (owner Q230 a, planned).
   http.delete(`${v1}/varieties/:id`, ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = guard(request, DELETERS);
     if (denied) return denied;
     const current = findVariety(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Variety not found');
@@ -292,7 +294,7 @@ export const varietiesHandlers = [
   }),
 
   http.get(`${v1}/varieties/:id/delete-impact`, ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = guard(request, DELETERS);
     if (denied) return denied;
     const current = findVariety(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Variety not found');

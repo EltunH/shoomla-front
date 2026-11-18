@@ -14,6 +14,8 @@ type ProductCategoryChipsProps = {
   selected: string | null;
   onSelect: (value: string | null) => void;
   canWrite: boolean;
+  /** The × of a user chip: the Owner only (backend vault 3.10-registry.md footnote ¹, Menecer S = YOX). */
+  canDelete: boolean;
 };
 
 type Dialog =
@@ -37,6 +39,7 @@ export function ProductCategoryChips({
   selected,
   onSelect,
   canWrite,
+  canDelete,
 }: ProductCategoryChipsProps) {
   const { t } = useTranslation();
   const categories = useProductCategoriesQuery();
@@ -125,17 +128,19 @@ export function ProductCategoryChips({
                   >
                     <Pencil aria-hidden className="size-[11px]" />
                   </button>
-                  <button
-                    type="button"
-                    aria-label={t('registry.catalog.products.chips.deleteLabel', {
-                      name: chip.name,
-                    })}
-                    title={t('common.actions.delete')}
-                    onClick={() => setDialog({ kind: 'delete', row: user })}
-                    className="inline-flex h-5 items-center p-[2px] text-danger"
-                  >
-                    <X aria-hidden className="size-3" />
-                  </button>
+                  {canDelete && (
+                    <button
+                      type="button"
+                      aria-label={t('registry.catalog.products.chips.deleteLabel', {
+                        name: chip.name,
+                      })}
+                      title={t('common.actions.delete')}
+                      onClick={() => setDialog({ kind: 'delete', row: user })}
+                      className="inline-flex h-5 items-center p-[2px] text-danger"
+                    >
+                      <X aria-hidden className="size-3" />
+                    </button>
+                  )}
                 </>
               )}
             </span>

@@ -1,0 +1,5 @@
+units.detail[test].buttons: ["Bağla","Sil","Redaktə et"]
+units.pencil[test].buttons: ["Bağla","Yadda saxla","Ləğv et","Sil"]
+units.hScroll: false
+products.chip[Sirf test ucun].buttons: ["Adı dəyiş: Sirf test ucun","Sil: Sirf test ucun"]
+products.pencil[Fındıq].buttons: ["Bağla","Yadda saxla","Ləğv et","Sil"]

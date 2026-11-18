@@ -9,6 +9,8 @@ type CatalogDetailDialogProps<R extends CatalogRow, F> = {
   detail: NonNullable<CatalogTab<R, F>['detail']>;
   row: R;
   canWrite: boolean;
+  /** «Sil» of a user row: the Owner only (backend vault 3.10-registry.md footnote ¹, Menecer S = YOX). */
+  canDelete: boolean;
   /** A base row has «Redaktə et» (no «Sil») where the tab edits it (varieties, P:9921). */
   baseEdit: boolean;
   onClose: () => void;
@@ -56,6 +58,7 @@ export function CatalogDetailDialog<R extends CatalogRow, F>({
   detail,
   row,
   canWrite,
+  canDelete,
   baseEdit,
   onClose,
   onEdit,
@@ -76,7 +79,7 @@ export function CatalogDetailDialog<R extends CatalogRow, F>({
         hasButtons ? (
           <>
             <div className="flex w-full justify-end gap-[10px]">
-              {!isBase && (
+              {!isBase && canDelete && (
                 <Button
                   variant="dangerOutline"
                   className="px-4 py-[9px] text-danger"

@@ -203,6 +203,7 @@ export type CatalogTab<R extends CatalogRow, F> = {
       selected: string | null;
       onSelect: (value: string | null) => void;
       canWrite: boolean;
+      canDelete: boolean;
     }>;
     matches: (row: R, selected: string) => boolean;
   };

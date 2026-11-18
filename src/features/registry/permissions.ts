@@ -10,9 +10,12 @@ export function partyPermissions(role: Role) {
 }
 
 // UX only, `registry:catalog` (AN-207): the Owner and the Manager write the catalogue tabs, the Accountant and the
-// Viewer read them (the nav matrix and the prototype's Mühasib / Baxış = 1, P:7864-7869; owner Q201 a, planned).
+// Viewer read them (the nav matrix and the prototype's Mühasib / Baxış = 1, P:7864-7869; owner Q201 a). Only the Owner
+// deletes: backend vault 3.10-registry.md:57-64 «Y D S» / Menecer «Y D», footnote ¹ «Menecer S = YOX» (owner
+// 2026-09-24 §10); products and product categories follow the same rule.
 const CATALOG_WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
+const CATALOG_DELETERS: readonly Role[] = ['OWNER'];
 
 export function catalogPermissions(role: Role) {
-  return { canWrite: CATALOG_WRITERS.includes(role) };
+  return { canWrite: CATALOG_WRITERS.includes(role), canDelete: CATALOG_DELETERS.includes(role) };
 }

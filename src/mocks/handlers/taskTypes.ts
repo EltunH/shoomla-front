@@ -25,6 +25,8 @@ const READERS: readonly Role[] = [
 /** A field-work planner adds a task type from the plan drawer too (owner Q277 a, planned, as Q268 a). */
 const CREATORS: readonly Role[] = ['OWNER', 'MANAGER', 'OPERATOR'];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
+// Only the Owner deletes (backend vault 3.10-registry.md:59, footnote ¹: Menecer S = YOX, owner 2026-09-24 §10).
+const DELETERS: readonly Role[] = ['OWNER'];
 
 const groupSchema = z.enum(['GENERAL', 'IRRIGATION', 'SPRAY_FERT']);
 const newUnitSchema = z.object({ name: z.string(), short: z.string() }).nullable().optional();
@@ -327,7 +329,7 @@ export const taskTypesHandlers = [
   // A user row of the orchard; a task type work lines name is not deleted (owner Q276 a, planned: the lines show the
   // current name by id, Q249 b).
   http.delete(`${v1}/task-types/:id`, ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = guard(request, DELETERS);
     if (denied) return denied;
     const current = findTask(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Task type not found');
@@ -338,7 +340,7 @@ export const taskTypesHandlers = [
   }),
 
   http.get(`${v1}/task-types/:id/delete-impact`, ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = guard(request, DELETERS);
     if (denied) return denied;
     const current = findTask(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Task type not found');
