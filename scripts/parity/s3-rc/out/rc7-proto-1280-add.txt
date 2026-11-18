@@ -1,0 +1,25 @@
+A0 open: {"overlay":"rgba(15, 23, 42, 0.5) z80","box":"200,279 880x343 pad 0px 34px radius 16px","title":"Yeni maliyyə kateqoriyası|17px/700","text":["Yeni maliyyə kateqoriyası","Tip *","Xərc","Gəlir","Sərmayə","Ad *","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.","Əlavə et","Ləğv et"],"labels":["Tip *|12.5px/600","Ad *|12.5px/600"],"fields":["select=Xərc[Xərc/Gəlir/Sərmayə] 812x42","text=|məs. Sığorta|812x44|13.5px|10px|11px 13px|auto"],"buttons":["Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39","Ləğv et|rgb(255, 255, 255)|rgb(51, 65, 85)|pointer|88x39"],"chk":null}
+A0 focus after open: "BUTTON Yeni kateqoriya"
+A0 focus Tab1: "BUTTON Hamısı · 19"
+A0 focus Tab2: "BUTTON Gəlir · 3"
+A1 name «»: ["Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39","Ləğv et|rgb(255, 255, 255)|rgb(51, 65, 85)|pointer|88x39"]
+A1 name «S»: ["Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39","Ləğv et|rgb(255, 255, 255)|rgb(51, 65, 85)|pointer|88x39"]
+A1 name «  S  »: ["Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39","Ləğv et|rgb(255, 255, 255)|rgb(51, 65, 85)|pointer|88x39"]
+A1 name «Sı»: ["Əlavə et|rgb(22, 163, 74)|rgb(255, 255, 255)|pointer|91x39","Ləğv et|rgb(255, 255, 255)|rgb(51, 65, 85)|pointer|88x39"]
+A1 name «  Sı  »: ["Əlavə et|rgb(22, 163, 74)|rgb(255, 255, 255)|pointer|91x39","Ləğv et|rgb(255, 255, 255)|rgb(51, 65, 85)|pointer|88x39"]
+A1 name «12»: ["Əlavə et|rgb(22, 163, 74)|rgb(255, 255, 255)|pointer|91x39","Ləğv et|rgb(255, 255, 255)|rgb(51, 65, 85)|pointer|88x39"]
+A1 save «Sı» toasts: ["✓\nYadda saxlanıldı\n×"]
+A1 save «Sı» open: false
+A1 rows after «Sı»: ["QA-Sığorta{13px rgb(15, 23, 42)} / Xərc{13px rgb(71, 85, 105)}","dwawd{13px rgb(15, 23, 42)} / Gəlir{13px rgb(71, 85, 105)}","Sı{13px rgb(15, 23, 42)} / Xərc{13px rgb(71, 85, 105)}"]
+A2 dup Xərc «əmək»: {"toast":["✓\nYadda saxlanıldı\n×","✓\n«əmək» (Xərc) artıq var.\n×"],"open":true}
+A2 dup Xərc «E M E K»: {"toast":["✓\n«E M E K» (Xərc) artıq var.\n×"],"open":true}
+A2 dup Xərc «Yanacaq»: {"toast":["✓\n«E M E K» (Xərc) artıq var.\n×","✓\n«Yanacaq» (Xərc) artıq var.\n×"],"open":true}
+A2 dup Sərmayə «tikili (anbar, hasar…)»: {"toast":["✓\n«Yanacaq» (Xərc) artıq var.\n×","✓\n«tikili (anbar, hasar…)» (Sərmayə) artıq var.\n×"],"open":true}
+A2 dup Gəlir «Əmək»: {"toast":["✓\n«tikili (anbar, hasar…)» (Sərmayə) artıq var.\n×","✓\nYadda saxlanıldı\n×"],"open":false}
+A2 dup Gəlir «Kommunal»: {"toast":["✓\nYadda saxlanıldı\n×","✓\nYadda saxlanıldı\n×"],"open":false}
+A2 chips after: ["Hamısı · 22","Gəlir · 5","Xərc · 11","Sərmayə · 6"]
+A2 rows tail: ["dwawd{13px rgb(15, 23, 42)} ¦ Gəlir{13px rgb(71, 85, 105)} ¦ btn[Aktivdir|rgb(22, 163, 74)|40x22] ¦ btn[Redaktə et|rgb(255, 255, 255)|32x32]","Sı{13px rgb(15, 23, 42)} ¦ Xərc{13px rgb(71, 85, 105)} ¦ btn[Aktivdir|rgb(22, 163, 74)|40x22] ¦ btn[Redaktə et|rgb(255, 255, 255)|32x32]","Əmək{13px rgb(15, 23, 42)} ¦ Gəlir{13px rgb(71, 85, 105)} ¦ sistem qeydi — söndürülmür{13px rgb(71, 85, 105)} ¦ btn[Redaktə et|rgb(255, 255, 255)|32x32]","Kommunal{13px rgb(15, 23, 42)} ¦ Gəlir{13px rgb(71, 85, 105)} ¦ btn[Aktivdir|rgb(22, 163, 74)|40x22] ¦ btn[Redaktə et|rgb(255, 255, 255)|32x32]"]
+A3 open after Escape: true
+A3 open after outside click: true
+A4 dblclick toasts: ["✓\nYadda saxlanıldı\n×","✓\nYadda saxlanıldı\n×"]
+A4 rows named «Dbl test»: ["Dbl test{13px rgb(15, 23, 42)} / Xərc{13px rgb(71, 85, 105)}"]

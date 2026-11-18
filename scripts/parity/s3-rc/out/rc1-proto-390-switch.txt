@@ -1,0 +1,2 @@
+W unit options before: {"material":["ədəd","metr","kq","litr","dəst","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","+ Yeni vahid əlavə et"],"task":["cərgə","ədəd","metr","kq","ha","müşahidə","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","+ Yeni vahid əlavə et"]}
+W phone card has switch: 0

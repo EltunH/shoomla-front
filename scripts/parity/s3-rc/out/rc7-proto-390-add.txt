@@ -1,0 +1,118 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('main button.agri-btn').last()[22m
+[2m    - locator resolved to <button class="agri-btn" data-dc-tpl="182">…</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - <div class="agri-nav" data-dc-tpl="141" title="Bağlar & Torpaq">…</div> from <aside data-dc-tpl="139">…</aside> subtree intercepts pointer events[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+[2m    - element is visible, enabled and stable[22m
+[2m    - scrolling into view if needed[22m
+[2m    - done scrolling[22m
+[2m    - <div class="agri-nav" data-dc-tpl="141" title="Bağlar & Torpaq">…</div> from <aside data-dc-tpl="139">…</aside> subtree intercepts pointer events[22m
+[2m  2 × retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m      - waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - <button data-dc-tpl="86" class="agri-ghost">…</button> from <header data-dc-tpl="77">…</header> subtree intercepts pointer events[22m
+[2m  14 × retrying click action[22m
+[2m       - waiting 500ms[22m
+[2m       - waiting for element to be visible, enabled and stable[22m
+[2m       - element is visible, enabled and stable[22m
+[2m       - scrolling into view if needed[22m
+[2m       - done scrolling[22m
+[2m       - <div class="agri-nav" data-dc-tpl="141" title="Bağlar & Torpaq">…</div> from <aside data-dc-tpl="139">…</aside> subtree intercepts pointer events[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+[2m       - waiting for element to be visible, enabled and stable[22m
+[2m       - element is visible, enabled and stable[22m
+[2m       - scrolling into view if needed[22m
+[2m       - done scrolling[22m
+[2m       - <div class="agri-nav" data-dc-tpl="141" title="Bağlar & Torpaq">…</div> from <aside data-dc-tpl="139">…</aside> subtree intercepts pointer events[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+[2m       - waiting for element to be visible, enabled and stable[22m
+[2m       - element is visible, enabled and stable[22m
+[2m       - scrolling into view if needed[22m
+[2m       - done scrolling[22m
+[2m       - <button data-dc-tpl="86" class="agri-ghost">…</button> from <header data-dc-tpl="77">…</header> subtree intercepts pointer events[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+[2m       - waiting for element to be visible, enabled and stable[22m
+[2m       - element is visible, enabled and stable[22m
+[2m       - scrolling into view if needed[22m
+[2m       - done scrolling[22m
+[2m       - <button data-dc-tpl="86" class="agri-ghost">…</button> from <header data-dc-tpl="77">…</header> subtree intercepts pointer events[22m
+[2m  - retrying click action[22m
+[2m    - waiting 500ms[22m
+
+    at C:\Users\user\Desktop\Shoomla Front\scripts\parity\s3-rc\rc7-proto.mjs:97:21 {
+  log: [
+    "  - waiting for locator('main button.agri-btn').last()",
+    '    - locator resolved to <button class="agri-btn" data-dc-tpl="182">…</button>',
+    '  - attempting click action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is visible, enabled and stable',
+    '      - scrolling into view if needed',
+    '      - done scrolling',
+    '      - <div class="agri-nav" data-dc-tpl="141" title="Bağlar & Torpaq">…</div> from <aside data-dc-tpl="139">…</aside> subtree intercepts pointer events',
+    '    - retrying click action',
+    '    - waiting 20ms',
+    '    - waiting for element to be visible, enabled and stable',
+    '    - element is visible, enabled and stable',
+    '    - scrolling into view if needed',
+    '    - done scrolling',
+    '    - <div class="agri-nav" data-dc-tpl="141" title="Bağlar & Torpaq">…</div> from <aside data-dc-tpl="139">…</aside> subtree intercepts pointer events',
+    '  2 × retrying click action',
+    '      - waiting 100ms',
+    '      - waiting for element to be visible, enabled and stable',
+    '      - element is visible, enabled and stable',
+    '      - scrolling into view if needed',
+    '      - done scrolling',
+    '      - <button data-dc-tpl="86" class="agri-ghost">…</button> from <header data-dc-tpl="77">…</header> subtree intercepts pointer events',
+    '  14 × retrying click action',
+    '       - waiting 500ms',
+    '       - waiting for element to be visible, enabled and stable',
+    '       - element is visible, enabled and stable',
+    '       - scrolling into view if needed',
+    '       - done scrolling',
+    '       - <div class="agri-nav" data-dc-tpl="141" title="Bağlar & Torpaq">…</div> from <aside data-dc-tpl="139">…</aside> subtree intercepts pointer events',
+    '     - retrying click action',
+    '       - waiting 500ms',
+    '       - waiting for element to be visible, enabled and stable',
+    '       - element is visible, enabled and stable',
+    '       - scrolling into view if needed',
+    '       - done scrolling',
+    '       - <div class="agri-nav" data-dc-tpl="141" title="Bağlar & Torpaq">…</div> from <aside data-dc-tpl="139">…</aside> subtree intercepts pointer events',
+    '     - retrying click action',
+    '       - waiting 500ms',
+    '       - waiting for element to be visible, enabled and stable',
+    '       - element is visible, enabled and stable',
+    '       - scrolling into view if needed',
+    '       - done scrolling',
+    '       - <button data-dc-tpl="86" class="agri-ghost">…</button> from <header data-dc-tpl="77">…</header> subtree intercepts pointer events',
+    '     - retrying click action',
+    '       - waiting 500ms',
+    '       - waiting for element to be visible, enabled and stable',
+    '       - element is visible, enabled and stable',
+    '       - scrolling into view if needed',
+    '       - done scrolling',
+    '       - <button data-dc-tpl="86" class="agri-ghost">…</button> from <header data-dc-tpl="77">…</header> subtree intercepts pointer events',
+    '  - retrying click action',
+    '    - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.0

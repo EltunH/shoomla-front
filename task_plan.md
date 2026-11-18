@@ -670,7 +670,16 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      bundle 229.2 / 230 KB) instead of another budget raise. Cascade rows to close: audit D-7, D-8, D-9, F-15, the
      «tezliklə» links in `ExpenseDrawer.tsx`, `CapexDrawer.tsx`, `SalaryDialog.tsx`, import texts Q189 / Q193.
      Catalogues are read by every module: each slice brief lists every reader (grep) and the builder live-checks them
-     (memory `shared-type-widening`). Step 1 (inventories + live runs): pending.
+     (memory `shared-type-widening`). Slices (session 38, 2026-11-18; 7 slices, no split), one draft each in
+     `docs/inventory/drafts/`: RC1 catalogue frame (tab switch, shared table / phone cards, switch, detail and delete
+     frames with usage, roles, «Bütün bağlar» create toast) + Vahidlər `registry-catalog-frame-units-rc1.md`; RC2 İtki
+     səbəbləri `registry-catalog-losses-rc2.md`; RC3 Məhsullar + product category chips `registry-catalog-products-rc3.md`;
+     RC4 Sortlar `registry-catalog-varieties-rc4.md`; RC5 Əməliyyatlar (norm, material toggle, Q193 text)
+     `registry-catalog-tasks-rc5.md`; RC6 Materiallar (Q189 text) `registry-catalog-materials-rc6.md`; RC7 Maliyyə
+     kateqoriyaları + drawer quick add D-8 `registry-catalog-fincats-rc7.md`. Out of part 1: D-9 / F-15 /
+     `SalaryDialog` worker form (İşçilər, part 2), D-7 (Texnika). Live runs `scripts/parity/s3-rc/out/`.
+     Pre-step RC0: i18n texts per module (entry bundle), size before / after, own commit.
+     Step 1 (inventories + live runs): in_progress (four worker-deep agents, session 38).
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

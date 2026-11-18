@@ -1,0 +1,2 @@
+C purchase material options (Anker, Əlcək off): ["Material — Reyestrdən","×","Parsinka (stolba)","Məftil","Tros","Suvarma şlanqı","Gripler","Ana xətt turba","Test derman","Test damcisi","salam","+ Yeni material əlavə et… (tam forma — vahid, doza, PHI)"]
+C search «ank»: ["Material — Reyestrdən","×","+ Yeni material əlavə et… (tam forma — vahid, doza, PHI)"]

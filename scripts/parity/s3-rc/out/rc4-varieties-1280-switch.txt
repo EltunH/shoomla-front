@@ -1,0 +1,4 @@
+W Golden Delicious off (Quba): {"toast":["✓\nGolden Delicious — deaktiv edildi\n×"],"row":"[op 0.5] Golden Delicious ¦ Alma ¦ Payız ¦ 6-8 ¦ PAL[#16a34a] ¦ SW-off ¦ ED","st":{"userAudit":["Reyestr|deaktiv edildi|Sortlar: Golden Delicious · Quba Bağı","Giriş|giriş etdi|sahib@agroshefa.az","Giriş|giriş etdi|sahib@agroshefa.az"]},"off":["varieties|Golden Delicious|f1"]}
+W Quba Məhsullar Alma: "Alma ¦ Meyvə ¦ kq / ton ¦ Gala, Rozblov ¦ btn[Aktivdir|rgb(22, 163, 74)|40x22] ¦ "
+W QA-SEZON Məhsullar Alma (leak?): "Alma ¦ Meyvə ¦ kq / ton ¦ Fuji, Gala, Rozblov, QA-S Ağ Sinap ¦ btn[Aktivdir|rgb(22, 163, 74)|40x22] ¦ "
+W QA-SEZON Sortlar rows: ["Golden Delicious ¦ Alma ¦ Payız ¦ 6-8 ¦ PAL[#16a34a] ¦ SW-on ¦ ED","Fuji ¦ Alma ¦ Payız ¦ 7-9 ¦ PAL[#f59e0b] ¦ SW-on ¦ ED"]

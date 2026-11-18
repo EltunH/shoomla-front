@@ -1,0 +1,13 @@
+T detail «Alma»: {"box":"200,270 880x360|pad 0px 34px|rad 16px","text":["Alma","Kateqoriya","Meyvə","Vahid","kq / ton","Mənbə","baza qeydi","ƏLAQƏLI QEYDLƏR — CANLI","Sortlar","4 sort: Golden, Fuji, Gala, Rozblov","Kvartallar","15 kvartal bu məhsuldadır","Baza qeydidir — bu tabda baza redaktəsi «təmiz başlanğıc» işinə bağlıdır; deaktiv üçün cədvəldəki status açarı."],"fields":[],"buttons":[]}
+T «Alma» after Escape open: true
+T «Alma» after outside open: true
+T detail «Üzüm»: {"box":"200,270 880x360|pad 0px 34px|rad 16px","text":["Üzüm","Kateqoriya","Meyvə","Vahid","kq / ton","Mənbə","baza qeydi","ƏLAQƏLI QEYDLƏR — CANLI","Sortlar","2 sort: Mədrəsə, Bayanşirə","Kvartallar","2 kvartal bu məhsuldadır","Baza qeydidir — bu tabda baza redaktəsi «təmiz başlanğıc» işinə bağlıdır; deaktiv üçün cədvəldəki status açarı."],"fields":[],"buttons":[]}
+T «Üzüm» after Escape open: true
+T «Üzüm» after outside open: true
+T detail «Nar»: {"box":"200,270 880x360|pad 0px 34px|rad 16px","text":["Nar","Kateqoriya","Meyvə","Vahid","kq","Mənbə","baza qeydi","ƏLAQƏLI QEYDLƏR — CANLI","Sortlar","1 sort: Gülöyşə","Kvartallar","1 kvartal bu məhsuldadır","Baza qeydidir — bu tabda baza redaktəsi «təmiz başlanğıc» işinə bağlıdır; deaktiv üçün cədvəldəki status açarı."],"fields":[],"buttons":[]}
+T «Nar» after Escape open: true
+T «Nar» after outside open: true
+T detail «QA-Fındıq»: {"box":"200,260 880x381|pad 0px 34px|rad 16px","text":["QA-Fındıq","Kateqoriya","Meyvə","Vahid","kq","Mənbə","istifadəçi əlavəsi","ƏLAQƏLI QEYDLƏR — CANLI","Sortlar","sort yoxdur — Sortlar tabından əlavə edin","Kvartallar","istifadə yoxdur","Sil","Redaktə et"],"fields":[],"buttons":["Sil|rgb(255, 255, 255)|rgb(220, 38, 38)|pointer|70x36","Redaktə et|rgb(22, 163, 74)|rgb(255, 255, 255)|pointer|120x36"]}
+T «QA-Fındıq» after Escape open: true
+T «QA-Fındıq» after outside open: true
+T detail QA-Fındıq → Redaktə et: ["Redaktə — məhsul","Ad *"]

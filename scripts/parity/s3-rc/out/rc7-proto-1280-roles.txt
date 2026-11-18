@@ -1,0 +1,6 @@
+R muhasib: {"head":["Maliyyə kateqoriyaları","Reyestr · 19 qeyd","Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin.","Hamısı · 19"],"th":["KATEQORIYA","TIP"],"rows":["Məhsul satışı{13px rgb(15, 23, 42)} ¦ Gəlir{13px rgb(71, 85, 105)}","Xidmət{13px rgb(15, 23, 42)} ¦ Gəlir{13px rgb(71, 85, 105)}","Əməliyyat{13px rgb(15, 23, 42)} ¦ Xərc{13px rgb(71, 85, 105)}","QA-Sığorta{13px rgb(15, 23, 42)} ¦ Xərc{13px rgb(71, 85, 105)}","dwawd{13px rgb(15, 23, 42)} ¦ Gəlir{13px rgb(71, 85, 105)}"],"n":19,"primary":[],"chips":["Hamısı · 19","Gəlir · 3","Xərc · 10","Sərmayə · 6"]}
+R muhasib detail: []
+R baxis: {"head":["Maliyyə kateqoriyaları","Reyestr · 21 qeyd","Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin.","Hamısı · 21"],"th":["KATEQORIYA","TIP"],"rows":["Məhsul satışı{13px rgb(15, 23, 42)} ¦ Gəlir{13px rgb(71, 85, 105)}","Xidmət{13px rgb(15, 23, 42)} ¦ Gəlir{13px rgb(71, 85, 105)}","Əməliyyat{13px rgb(15, 23, 42)} ¦ Xərc{13px rgb(71, 85, 105)}","QA-S Hasar{13px rgb(15, 23, 42)} ¦ Sərmayə{13px rgb(71, 85, 105)}","Əmək{13px rgb(15, 23, 42)} ¦ Gəlir{13px rgb(71, 85, 105)}"],"n":21,"primary":[],"chips":["Hamısı · 21","Gəlir · 4","Xərc · 10","Sərmayə · 7"]}
+R baxis detail: []
+R operator: "no Reyestr nav"
+R aqronom: "no Reyestr nav"

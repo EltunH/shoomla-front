@@ -1,0 +1,15 @@
+xc0 value at open: "Əməliyyat"
+xc1 empty query: {"items":["Əməliyyat","Kommunal","Əmək","Təmir","Nəqliyyat","Qablaşdırma","Logistika","Material alışı","Yanacaq","Aylıq maaş"],"add":"+ Yeni kateqoriya əlavə et…\nTezliklə|disabled=true|title=Tezliklə|not-allowed","empty":false}
+xc2 query «Sı»: {"items":[],"add":"+ Yeni kateqoriya əlavə et…\nTezliklə|disabled=true|title=Tezliklə|not-allowed","empty":false}
+xc2 query «kommunal»: {"items":["Kommunal"],"add":null,"empty":false}
+xc2 query «Kommunal.»: {"items":[],"add":"+ Yeni kateqoriya əlavə et…\nTezliklə|disabled=true|title=Tezliklə|not-allowed","empty":false}
+xc2 query «zzzz»: {"items":[],"add":"+ Yeni kateqoriya əlavə et…\nTezliklə|disabled=true|title=Tezliklə|not-allowed","empty":false}
+sr0 value at open: ""
+sr1 empty query: {"items":["Quyu / su infrastrukturu","Torpaq işləri","Trellis quraşdırma — podratçı","Bağ salınma işçiliyi — podratçı","Texnika","Tikili"],"add":"+ Yeni kateqoriya əlavə et…\nTezliklə|disabled=true|title=Tezliklə|not-allowed","empty":false}
+sr2 query «Sı»: {"items":[],"add":"+ Yeni kateqoriya əlavə et…\nTezliklə|disabled=true|title=Tezliklə|not-allowed","empty":false}
+sr2 query «kommunal»: {"items":[],"add":"+ Yeni kateqoriya əlavə et…\nTezliklə|disabled=true|title=Tezliklə|not-allowed","empty":false}
+sr2 query «Kommunal.»: {"items":[],"add":"+ Yeni kateqoriya əlavə et…\nTezliklə|disabled=true|title=Tezliklə|not-allowed","empty":false}
+sr2 query «zzzz»: {"items":[],"add":"+ Yeni kateqoriya əlavə et…\nTezliklə|disabled=true|title=Tezliklə|not-allowed","empty":false}
+gi0 sale texts: ["Satış növü","Yerli","İxrac"]
+gi1 category options: ["— seçin","Xidmət / Digər gəlir","+ Yeni gəlir kateqoriyası… (disabled)"]
+reg0 sections: ["İdarə paneli","Bağlar & Torpaq","Əkmələr & Mövsümlər","Sahə işləri","Materiallar & Anbar","Maliyyə","Aqronomluq","Suvarma & Göllər","Texnika","Reyestr","Müştərilər","Təchizatçılar","Torpaq sahibləri","Xəbərdarlıqlar","Audit jurnalı","+994 12 555 10 20","+994 12 408 77 33","+994 70 100 22 88","012 345 67 89"]

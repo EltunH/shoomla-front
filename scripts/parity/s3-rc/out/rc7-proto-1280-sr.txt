@@ -1,0 +1,33 @@
+sr0 label: "Kateqoriya * — Reyestrdən"
+sr0 input: {"x":488,"y":290,"w":366,"h":38,"width":"366px","height":"38px","fontSize":"13.5px","borderRadius":"9px","padding":"10px 34px 10px 12px"}
+sr0 value at open: ""
+sr1 items empty query: ["Quyu / su infrastrukturu","Torpaq işləri (hamarlama, yol)","Trellis quraşdırma — podratçı","Bağ salınma işçiliyi — podratçı","Texnika (traktor, çiləyici…)","Tikili (anbar, hasar…)","+ Yeni kateqoriya əlavə et…"]
+sr2 query «S»: ["Quyu / su infrastrukturu","Trellis quraşdırma — podratçı","Bağ salınma işçiliyi — podratçı","Tikili (anbar, hasar…)","+ Yeni kateqoriya əlavə et…"]
+sr2 query «Sı»: ["+ «Sı» — yeni kateqoriya kimi əlavə et"]
+sr2 query «kommunal»: ["+ «kommunal» — yeni kateqoriya kimi əlavə et"]
+sr2 query «KOMMUNAL»: ["+ «KOMMUNAL» — yeni kateqoriya kimi əlavə et"]
+sr2 query «Kommunal.»: ["+ «Kommunal.» — yeni kateqoriya kimi əlavə et"]
+sr2 query «zzzz»: ["+ «zzzz» — yeni kateqoriya kimi əlavə et"]
+sr3 add row text: "+ «QA-Tez kat» — yeni kateqoriya kimi əlavə et"
+sr3 quick add new: {"toast":["✓\nYadda saxlanıldı\n×"],"value":"QA-Tez kat","modal":"Yeni sərmayə|17px/700"}
+sr4 dup query items: ["+ «Tikili (anbar, hasar…).» — yeni kateqoriya kimi əlavə et"]
+sr4 quick add dup «Tikili (anbar, hasar…).»: {"toast":[],"value":"Tikili (anbar, hasar…)."}
+sr4b query «qa-tez kat» items: ["QA-Tez kat"]
+sr5 add row text (empty): "+ Yeni kateqoriya əlavə et…"
+sr5 full form: {"overlay":"rgba(15, 23, 42, 0.5) z80","box":"430,317 420x266 pad 0px 34px radius 16px","title":"Yeni sərmayə kateqoriyası|17px/700","text":["Yeni sərmayə kateqoriyası","Ad *","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.","Əlavə et","Ləğv et"],"labels":["Ad *|12.5px/600"],"fields":["text=|məs. Hasar çəkilişi|352x44|13.5px|10px|11px 13px|auto"],"buttons":["Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39","Ləğv et|rgb(255, 255, 255)|rgb(51, 65, 85)|pointer|88x39"],"chk":null}
+sr5 focus: "BODY agri\nQuba Bağı\nEN\n25\nEŞ\nElçin "
+sr5 name «»: ["Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39","Ləğv et|rgb(255, 255, 255)|rgb(51, 65, 85)|pointer|88x39"]
+sr5 name «A»: ["Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39","Ləğv et|rgb(255, 255, 255)|rgb(51, 65, 85)|pointer|88x39"]
+sr5 name « A »: ["Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39","Ləğv et|rgb(255, 255, 255)|rgb(51, 65, 85)|pointer|88x39"]
+sr5 name «Ab»: ["Əlavə et|rgb(22, 163, 74)|rgb(255, 255, 255)|pointer|91x39","Ləğv et|rgb(255, 255, 255)|rgb(51, 65, 85)|pointer|88x39"]
+sr5 open after Escape: "Yeni sərmayə kateqoriyası|17px/700"
+sr5 open after outside click: "Yeni sərmayə kateqoriyası|17px/700"
+sr6 full form save: {"toast":["✓\nYadda saxlanıldı\n×"],"top":"Yeni sərmayə|17px/700","value":"QA-Tam sərmayə"}
+sr7 full form dup: {"toast":["✓\n«Tikili (anbar, hasar…)» artıq var — mövcud kateqoriya seçildi.\n×"],"top":"Yeni sərmayə|17px/700","value":"Tikili (anbar, hasar…)"}
+sr7b full form cancel: {"top":"Yeni sərmayə|17px/700","value":"Tikili (anbar, hasar…)"}
+sr8 registry after: {"chips":["Hamısı · 21","Gəlir · 3","Xərc · 10","Sərmayə · 8"],"rows":["Kommunal{13px rgb(15, 23, 42)} / Xərc{13px rgb(71, 85, 105)}","Tikili (anbar, hasar…){13px rgb(15, 23, 42)} / Sərmayə{13px rgb(71, 85, 105)}","QA-Tez kat{13px rgb(15, 23, 42)} / Sərmayə{13px rgb(71, 85, 105)}","QA-Tam sərmayə{13px rgb(15, 23, 42)} / Sərmayə{13px rgb(71, 85, 105)}"]}
+sr9 Bütün bağlar drawer farm: "f1"
+sr9 Bütün bağlar quick add: {"toast":["✓\nYadda saxlanıldı\n×"],"value":"QA-Hamı kat"}
+sr9 Bütün bağlar full form: "Yeni sərmayə kateqoriyası|17px/700"
+sr9 Bütün bağlar full save: {"toast":["!\nƏvvəl bağ seçin — kataloqlar bağa məxsusdur («Bütün bağlar» yalnız baxışdır).\n×"],"top":"Yeni sərmayə kateqoriyası|17px/700","value":"QA-Hamı kat"}
+sr9 registry in Test: ["QA-Hamı kat{13px rgb(15, 23, 42)} / Sərmayə{13px rgb(71, 85, 105)}"]

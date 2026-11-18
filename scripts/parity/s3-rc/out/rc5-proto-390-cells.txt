@@ -1,0 +1,5 @@
+tables: ["15,482 360x690 visible true rows 11"]
+Budama tds: ["15+156","171+131","302+186","487+186","674+219","893+215","1108+110"]
+ancestors overflow: ["TABLE ox auto cw 360 sw 1203","DIV ox auto cw 360 sw 360","DIV ox hidden cw 360 sw 360"]
+scroll attempt: "no scrollable ancestor"
+toggle hit test: "center 569,731 inViewport false hit MAIN false"

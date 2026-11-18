@@ -1,0 +1,30 @@
+A open: {"z":"80","box":"200,278 880x345","card":{"radius":"16px","padding":"0px 34px","bg":"rgb(255, 255, 255)"},"text":["Yeni vahid","Vahid adı *","Qısaltma *","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.","Əlavə et","Ləğv et"],"fields":["text=|ph=məs. Litr|max=120|mode=text|812x44|13.5px|rgb(226, 232, 240)|10px|11px 13px","text=|ph=məs. l|max=100000|mode=text|812x44|13.5px|rgb(226, 232, 240)|10px|11px 13px"],"buttons":["(icon)|rgba(0, 0, 0, 0)|rgb(148, 163, 184)|pointer|28x28|13.3333px/400|rgb(148, 163, 184)|7px|0px|disabled=false","Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39|14px/600|rgb(255, 255, 255)|9px|10px 18px|disabled=false","Ləğv et|rgb(255, 255, 255)|rgb(51, 65, 85)|pointer|88x39|14px/600|rgb(226, 232, 240)|9px|10px 18px|disabled=false"]}
+A texts: ["Yeni vahid|17px/700|rgb(15, 23, 42)|rgba(0, 0, 0, 0)|normal","Vahid adı|12.5px/600|rgb(51, 65, 85)|rgba(0, 0, 0, 0)|normal","*|12.5px/600|rgb(220, 38, 38)|rgba(0, 0, 0, 0)|normal","Qısaltma|12.5px/600|rgb(51, 65, 85)|rgba(0, 0, 0, 0)|normal","*|12.5px/600|rgb(220, 38, 38)|rgba(0, 0, 0, 0)|normal","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.|11.5px/400|rgb(148, 163, 184)|rgba(0, 0, 0, 0)|normal","Əlavə et|14px/600|rgb(255, 255, 255)|rgba(0, 0, 0, 0)|normal"]
+A focus at open: "BUTTON|Yeni vahid"
+A Tab order: ["INPUT|bu siyahıda axtar…","BUTTON|Aktivdir","BUTTON|Redaktə et","BUTTON|Aktivdir","BUTTON|Redaktə et","BUTTON|Aktivdir"]
+A gate «»/«»: "Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39|14px/600|rgb(255, 255, 255)|9px|10px 18px|disabled=false"
+A gate «L»/«»: "Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39|14px/600|rgb(255, 255, 255)|9px|10px 18px|disabled=false"
+A gate «Li»/«»: "Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39|14px/600|rgb(255, 255, 255)|9px|10px 18px|disabled=false"
+A gate «Li»/«l»: "Əlavə et|rgb(22, 163, 74)|rgb(255, 255, 255)|pointer|91x39|14px/600|rgb(255, 255, 255)|9px|10px 18px|disabled=false"
+A gate «  L  »/«l»: "Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39|14px/600|rgb(255, 255, 255)|9px|10px 18px|disabled=false"
+A gate «Litr»/« »: "Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39|14px/600|rgb(255, 255, 255)|9px|10px 18px|disabled=false"
+A gate «Litr»/«0»: "Əlavə et|rgb(22, 163, 74)|rgb(255, 255, 255)|pointer|91x39|14px/600|rgb(255, 255, 255)|9px|10px 18px|disabled=false"
+A gate «Litr»/«1,5»: "Əlavə et|rgb(22, 163, 74)|rgb(255, 255, 255)|pointer|91x39|14px/600|rgb(255, 255, 255)|9px|10px 18px|disabled=false"
+A gate «12»/«1»: "Əlavə et|rgb(22, 163, 74)|rgb(255, 255, 255)|pointer|91x39|14px/600|rgb(255, 255, 255)|9px|10px 18px|disabled=false"
+A grey click: {"open":true,"toast":[]}
+A name maxLength 130 typed: 120
+A after Escape open: true
+A after outside click open: true
+A dup «Kiloqram»: {"open":false,"toast":[],"rows":9,"last":["QA-S Yeşik","İstifadəçi əlavəsi","yşk"]}
+A dup «kiloqram»: {"open":false,"toast":[],"rows":9,"last":["QA-S Yeşik","İstifadəçi əlavəsi","yşk"]}
+A dup «KILOQRAM»: {"open":false,"toast":[],"rows":9,"last":["QA-S Yeşik","İstifadəçi əlavəsi","yşk"]}
+A dup «Kilo-qram»: {"open":false,"toast":[],"rows":9,"last":["QA-S Yeşik","İstifadəçi əlavəsi","yşk"]}
+A dup «ədəd»: {"open":false,"toast":[],"rows":9,"last":["QA-S Yeşik","İstifadəçi əlavəsi","yşk"]}
+A dup «test»: {"open":false,"toast":[],"rows":9,"last":["QA-S Yeşik","İstifadəçi əlavəsi","yşk"]}
+A dup «TEST»: {"open":false,"toast":["✓","Yadda saxlanıldı","×"],"rows":10,"last":["TEST","İstifadəçi əlavəsi","t"]}
+A dup «  test  »: {"open":false,"toast":[],"rows":10,"last":["TEST","İstifadəçi əlavəsi","t"]}
+A rows before dups: 9
+A add «Litr»/«l»: {"open":false,"toast":["✓","Yadda saxlanıldı","×"],"rows":11,"last":["Litr","İstifadəçi əlavəsi","l","btn[Aktivdir|rgb(22, 163, 74)|40x22]","btn[Redaktə et|rgb(255, 255, 255)|32x32]"],"head":["Vahidlər","Reyestr · 11 qeyd"]}
+A add «Litr»/«l»: {"open":false,"toast":[],"rows":11,"last":["Litr","İstifadəçi əlavəsi","l","btn[Aktivdir|rgb(22, 163, 74)|40x22]","btn[Redaktə et|rgb(255, 255, 255)|32x32]"],"head":["Vahidlər","Reyestr · 11 qeyd"]}
+A add «  Qab  »/«  q  »: {"open":false,"toast":["✓","Yadda saxlanıldı","×"],"rows":12,"last":["Qab","İstifadəçi əlavəsi","q","btn[Aktivdir|rgb(22, 163, 74)|40x22]","btn[Redaktə et|rgb(255, 255, 255)|32x32]"],"head":["Vahidlər","Reyestr · 12 qeyd"]}
+A double click: {"open":true,"toast":["✓","Yadda saxlanıldı","×"],"before":12,"after":13}

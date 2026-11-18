@@ -1,0 +1,6 @@
+NAV select: {"opts":["customers=Müştərilər","suppliers=Təchizatçılar","staff=İşçilər","products=Məhsullar","varieties=Sortlar","tasks=Əməliyyatlar","units=Vahidlər","losses=İtki səbəbləri","materials=Materiallar","workers=Günəmuzd kateqoriyaları","categories=Maliyyə kateqoriyaları","users=Sistem girişi & Rollar","config=Tənzimləmələr"],"box":{"x":62,"y":189,"w":314,"h":44,"fontSize":"14px","fontWeight":"600","color":"rgb(15, 23, 42)","borderTopColor":"rgb(226, 232, 240)","borderRadius":"10px","padding":"0px 12px","minHeight":"44px"},"label":{"x":14,"y":189,"w":362,"h":44,"fontSize":"12.5px","fontWeight":"600","color":"rgb(100, 116, 139)","gap":"10px","marginBottom":"14px"}}
+NAV select after units: {"value":"units","head":["Vahidlər","Reyestr · 9 qeyd"]}
+NAV role test@agroshefa.az Reyestr: true
+NAV role qa-baxis@qa.az Reyestr: true
+NAV role qa-operator@qa.az Reyestr: false
+NAV role qa-aqronom@qa.az Reyestr: false

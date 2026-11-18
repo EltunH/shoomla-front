@@ -1,0 +1,6 @@
+NAV url: "http://localhost:5173/registry/customers"
+NAV sub-nav: {"head":"TƏRƏFLƏR","items":["Müştərilər","Təchizatçılar","Torpaq sahibləri"]}
+ROUTE /registry/units: {"url":"http://localhost:5173/registry/customers","title":"Müştərilər"}
+ROUTE /registry/losses: {"url":"http://localhost:5173/registry/customers","title":"Müştərilər"}
+READER tara type button: "absent for this role"
+READER loss dialog reasons: ["Quruma","Məhsuldar deyil — çıxarıldı","Zərərverici / xəstəlik","Mexaniki zədə","Şaxta / dolu","+ Başqa səbəb…"]

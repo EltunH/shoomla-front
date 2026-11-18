@@ -1,0 +1,13 @@
+S «kilo»: {"n":1,"names":["Kiloqram"],"head":["Vahidlər","Reyestr · 9 qeyd"],"clear":true}
+S «KILO»: {"n":1,"names":["Kiloqram"],"head":["Vahidlər","Reyestr · 9 qeyd"],"clear":true}
+S «Kq»: {"n":1,"names":["Kiloqram"],"head":["Vahidlər","Reyestr · 9 qeyd"],"clear":true}
+S «çəki»: {"n":2,"names":["Kiloqram","Ton"],"head":["Vahidlər","Reyestr · 9 qeyd"],"clear":true}
+S «ÇƏKİ»: {"n":0,"names":[],"head":["Vahidlər","Reyestr · 9 qeyd"],"clear":true}
+S «İstifadəçi»: {"n":4,"names":["test","QA-Qutu","QA-S Ağac","QA-S Yeşik"],"head":["Vahidlər","Reyestr · 9 qeyd"],"clear":true}
+S «tst»: {"n":1,"names":["test"],"head":["Vahidlər","Reyestr · 9 qeyd"],"clear":true}
+S «zzzz»: {"n":0,"names":[],"head":["Vahidlər","Reyestr · 9 qeyd"],"clear":true}
+S «  »: {"n":9,"names":["Kiloqram","Ton","Ədəd","Hektar","Manat","test","QA-Qutu","QA-S Ağac","QA-S Yeşik"],"head":["Vahidlər","Reyestr · 9 qeyd"],"clear":false}
+S « test »: {"n":1,"names":["test"],"head":["Vahidlər","Reyestr · 9 qeyd"],"clear":true}
+S clear button: {"x":1161,"y":167,"w":72,"h":31,"fontSize":"12px","fontWeight":"600","color":"rgb(71, 85, 105)","borderTopColor":"rgb(226, 232, 240)","borderRadius":"9px","padding":"7px 12px"}
+S query kept on losses: {"value":"kilo","n":0}
+S after Təmizlə: {"value":"","n":9}

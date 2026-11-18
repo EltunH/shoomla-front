@@ -1,0 +1,10 @@
+G0 sale mode selects: ["Quba Bağı/Şamaxı Bağı/Test/QA-Bağ/qa-bağ/QA-SEZON/QA-SEZON-2"]
+G0 sale texts (channel / Satış növü): ["Satış növü","Yerli","İxrac"]
+G1 category options: ["— seçin","Xidmət","dwawd","+ Yeni gəlir kateqoriyası…"]
+G1 category select: {"x":24,"y":284,"w":165,"h":40,"width":"165px","height":"40px","fontSize":"13.5px","borderRadius":"9px","padding":"10px 12px"}
+G2 fincat from drawer: {"overlay":"rgba(15, 23, 42, 0.5) z80","box":"20,282 350x337 pad 0px 24px radius 16px","title":"Yeni maliyyə kateqoriyası|17px/700","text":["Yeni maliyyə kateqoriyası","Tip *","Xərc","Gəlir","Sərmayə","Ad *","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.","Əlavə et","Ləğv et"],"labels":["Tip *|12.5px/600","Ad *|12.5px/600"],"fields":["select=Gəlir[Xərc/Gəlir/Sərmayə] 302x42","text=|məs. Sığorta|302x44|13.5px|10px|11px 13px|auto"],"buttons":["Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39","Ləğv et|rgb(255, 255, 255)|rgb(51, 65, 85)|pointer|88x39"],"chk":null}
+G2 select value under the modal: ""
+G3 dup «xidmət»: {"toast":["✓\n«xidmət» (Gəlir) artıq var.\n×"],"top":"Yeni maliyyə kateqoriyası|17px/700"}
+G4 tip changed to Xərc, save: {"toast":["✓\nYadda saxlanıldı\n×"],"top":"Yeni gəlir|17px/700","value":"","options":["— seçin","Xidmət","dwawd","+ Yeni gəlir kateqoriyası…"]}
+G5 new Gəlir category: {"toast":[],"top":"Yeni gəlir|17px/700","value":"QA-Subsidiya","options":["— seçin","Xidmət","dwawd","QA-Subsidiya","+ Yeni gəlir kateqoriyası…"]}
+G6 cancel: select value: "QA-Subsidiya"

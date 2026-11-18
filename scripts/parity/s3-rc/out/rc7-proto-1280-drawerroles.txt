@@ -1,0 +1,6 @@
+M0 Mühasib create button: 1
+M1 items: ["+ «QA-Mühasib kat» — yeni kateqoriya kimi əlavə et"]
+M1 quick add: {"toast":["✓\nYadda saxlanıldı\n×"],"value":"QA-Mühasib kat"}
+M2 full form save: {"toast":[],"top":"Yeni məsrəf|17px/700","value":"QA-Mühasib tam"}
+M3 Mühasib registry after: ["QA-Mühasib kat{13px rgb(15, 23, 42)} / Xərc{13px rgb(71, 85, 105)}","QA-Mühasib tam{13px rgb(15, 23, 42)} / Xərc{13px rgb(71, 85, 105)}"]
+M4 Baxış «Yeni məsrəf»: 0
