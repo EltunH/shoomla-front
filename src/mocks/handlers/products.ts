@@ -232,7 +232,10 @@ export const productsHandlers = [
     const name = fields.name?.trim() ?? current.name;
     const bad = tooShort(name);
     if (bad) return bad;
-    const existing = productMatch(current.farmId, name, current.id);
+    // Only a write that names the product checks the name: a switch alone sends none, and a base product shares its
+    // name with the base rows of the other orchards.
+    const existing =
+      fields.name === undefined ? undefined : productMatch(current.farmId, name, current.id);
     if (existing) return duplicateError(existing);
     const touchesCategory = 'categoryId' in fields || 'newCategory' in fields;
     const category = touchesCategory ? categoryFor(fields) : { id: current.categoryId };

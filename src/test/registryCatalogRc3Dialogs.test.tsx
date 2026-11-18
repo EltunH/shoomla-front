@@ -376,6 +376,28 @@ describe('step 6: edit, detail and delete', () => {
     await waitFor(() => expect(rowOf(table, 'Nar')).toHaveClass('opacity-50'));
     expect(PRODUCTS.find((product) => product.id === 'prd-f1-nar')?.active).toBe(false);
   });
+
+  test('P-31 (pre-gate live run): a base product other orchards also hold («Alma», «Şaftalı») switches off and on in this orchard only', async () => {
+    const { user, table } = await openProducts();
+    for (const name of ['Alma', 'Şaftalı']) {
+      await user.click(within(rowOf(table, name)).getByRole('switch'));
+      const confirm = await screen.findByRole('dialog', {
+        name: t('registry.deactivate.title', { name }),
+      });
+      await user.click(
+        within(confirm).getByRole('button', { name: t('registry.deactivate.confirm') }),
+      );
+      expect(
+        await screen.findByText(t('registry.toast.deactivated', { name })),
+      ).toBeInTheDocument();
+      await waitFor(() => expect(rowOf(table, name)).toHaveClass('opacity-50'));
+    }
+    expect(PRODUCTS.find((product) => product.id === 'prd-f1-alma')?.active).toBe(false);
+    expect(PRODUCTS.find((product) => product.id === 'prd-f2-alma')?.active).toBe(true);
+    await user.click(within(rowOf(table, 'Alma')).getByRole('switch'));
+    await waitFor(() => expect(rowOf(table, 'Alma')).not.toHaveClass('opacity-50'));
+    expect(PRODUCTS.find((product) => product.id === 'prd-f1-alma')?.active).toBe(true);
+  });
 });
 
 describe('step 7: product categories', () => {
