@@ -100,6 +100,8 @@ const seedTaskTypes = (): TaskTypeRecord[] => [
 ];
 
 export const TASK_TYPES: TaskTypeRecord[] = seedTaskTypes();
+/** The seed names a seed line was written with (R-25, Q249 a): the reset of the lines runs before the task types'. */
+const SEED_TASK_NAMES = new Map(TASK_TYPES.map((item) => [item.id, item.name]));
 
 /** Back to the seed (mock reset): drops the task types a test or a session added, undoes registry edits. */
 export function resetTaskTypes() {
@@ -345,6 +347,7 @@ function entry(seed: EntrySeed): StoredWorkEntry {
     parcelId: seed.parcelId,
     parcelNo: Number(seed.parcelId.slice(-1)),
     taskTypeId: task(farmId, seed.task),
+    taskName: SEED_TASK_NAMES.get(task(farmId, seed.task)) ?? '',
     varietyIds: seed.varietyIds ?? [],
     rowRanges: null,
     planText: seed.planText,

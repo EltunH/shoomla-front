@@ -1658,7 +1658,14 @@ test('FW-07: a line planned with fertigation starts checked; off clears the mate
 
 const useTask = (docNo: string, key: string) => {
   db.workEntries = db.workEntries.map((entry) =>
-    entry.docNo === docNo ? { ...entry, taskTypeId: `tt-${entry.farmId}-${key}` } : entry,
+    entry.docNo === docNo
+      ? {
+          ...entry,
+          taskTypeId: `tt-${entry.farmId}-${key}`,
+          // A line written with that task stores its name (R-25, owner Q249 a).
+          taskName: TASK_TYPES.find((item) => item.id === `tt-${entry.farmId}-${key}`)!.name,
+        }
+      : entry,
   );
 };
 

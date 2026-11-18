@@ -34,7 +34,7 @@ type TaskTypeFormDialogProps = {
  * «Yeni əməliyyat növü» / «Redaktə — əməliyyat növü» (P:16353, P:16404-16432, P:16501-16510, P:16559-16565): name
  * (trimmed ≥ 2), unit (or «müşahidə» = observation, or a «+ Yeni vahid» with its short, both needed, P:16425), group,
  * material need, the norm for this orchard (validated by the backend, owner Q236 a). A task with completed lines keeps
- * its unit: the amber lock box (P:16404-16408, AN-227; by id, Q249 b). Every duplicate is the field error with the
+ * its unit: the amber lock box (P:16404-16408, AN-227; by id, Q249 a). Every duplicate is the field error with the
  * prototype text (Q246 a, Q248 a, Q215 a); a refused task writes no unit (Q247 a); «Sil» from the pencil (Q244 b).
  */
 export function TaskTypeFormDialog({

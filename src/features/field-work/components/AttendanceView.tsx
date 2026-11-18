@@ -494,8 +494,7 @@ function StaffMonthDialog({
           </span>
           <span className="flex-none text-compact font-semibold text-ink">{entry.docNo}</span>
           <span className="min-w-0 flex-1 text-compact text-ink-2">
-            {lookupsOf(entry.farmId).taskName(entry.taskTypeId)} —{' '}
-            {lookupsOf(entry.farmId).parcelName(entry.parcelId, entry.parcelNo)}
+            {entry.taskName} — {lookupsOf(entry.farmId).parcelName(entry.parcelId, entry.parcelNo)}
           </span>
           <ChevronRight aria-hidden className="size-[14px] flex-none text-disabled" />
         </button>

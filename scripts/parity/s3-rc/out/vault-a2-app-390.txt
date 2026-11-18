@@ -1,0 +1,5 @@
+registry.rows: ["Tor çəkmə X","Torpaq yumşaltma"]
+journal.lines: ["13.08.2026 Sİ-034 Tor çəkmə Üzüm bağı · 1-ci parsel Vasif Məmmədov 1 nəfər Aylıq maaşlı 1 nəfər aylıq Dolu toru 400 metr","12.08.2026 Sİ-033 Tor çəkmə Üzüm bağı · 1-ci parsel Vasif Məmmədov 1 nəfər Aylıq maaşlı 1 nəfər aylıq Dolu toru 400 metr"]
+journal.firstDoc: "Sİ-034"
+detail.title: "Sİ-034 · 13.08.2026 · Tor çəkmə tamamlandı"
+hScroll: false

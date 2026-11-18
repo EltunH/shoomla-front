@@ -28,7 +28,6 @@ import {
   VARIETIES,
   withCounts,
 } from '../plantings';
-import { TASK_TYPES } from '../fieldWork';
 import { FARMS, PRODUCTS } from '../fixtures';
 import { MATERIALS } from '../materials';
 import { apiError, noContent, ok, page } from '../respond';
@@ -389,7 +388,7 @@ function closeChecks(season: Season, farmId: string, endOn: string | null) {
       entries: pending.slice(0, 3).map((entry) => ({
         id: entry.id,
         docNo: entry.docNo,
-        taskName: TASK_TYPES.find((item) => item.id === entry.taskTypeId)?.name ?? '',
+        taskName: entry.taskName,
         businessDate: entry.businessDate,
       })),
     },

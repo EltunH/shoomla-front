@@ -326,8 +326,8 @@ export const taskTypesHandlers = [
     return ok(view(current, request));
   }),
 
-  // A user row of the orchard; a task type work lines name is not deleted (owner Q276 a, planned: the lines show the
-  // current name by id, Q249 b).
+  // A user row of the orchard; a task type work lines name is not deleted (owner Q276 a, planned; the lines keep the
+  // name they were written with, R-25, Q249 a).
   http.delete(`${v1}/task-types/:id`, ({ request, params }) => {
     const denied = guard(request, DELETERS);
     if (denied) return denied;

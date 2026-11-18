@@ -261,6 +261,7 @@ export function attendanceReport(
             docNo: entry.docNo,
             businessDate: entry.businessDate,
             taskTypeId: entry.taskTypeId,
+            taskName: entry.taskName,
             parcelId: entry.parcelId,
             parcelNo: entry.parcelNo,
           })),

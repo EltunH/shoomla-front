@@ -878,7 +878,8 @@ export function CompleteDialog({
 
   const meta = [
     entry.docNo,
-    taskType?.name ?? '—',
+    // The line's stored name (R-25, owner Q249 a); the rules of the form by id.
+    entry.taskName,
     lookups.parcelName(entry.parcelId, entry.parcelNo),
     entry.crewText,
   ].join(' · ');
@@ -1157,7 +1158,7 @@ export function CompleteDialog({
                   <TriangleAlert aria-hidden className="mt-px size-[14px] shrink-0 text-caution" />
                   {isFertSys
                     ? t('fieldWork.complete.fertSysGate')
-                    : t('fieldWork.complete.materialGate', { task: taskType?.name ?? '' })}
+                    : t('fieldWork.complete.materialGate', { task: entry.taskName })}
                 </p>
                 {/* No «Materialsız tamamla» for the system fertigation (P:4794 `cNoMatAllowed`). */}
                 {!isFertSys && (

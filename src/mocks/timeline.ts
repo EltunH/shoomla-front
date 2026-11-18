@@ -84,7 +84,8 @@ function events(parcel: Parcel): Event[] {
         date: entry.businessDate,
         who: null,
         docNo: entry.docNo,
-        workType: task?.name ?? '',
+        // The line's stored name (R-25, owner Q249 a); the harvest flag and the unit by id.
+        workType: entry.taskName,
         status: entry.status,
         isHarvest: task?.systemKey === 'HARVEST',
         actualMilli: entry.status === 'COMPLETED' ? entry.actualMilli : null,

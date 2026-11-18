@@ -3,7 +3,7 @@
 // (unit lock, rename), the switch and the delete. Built on the «Tövsiyəm» line of the open owner questions: Q236 a
 // (norm: empty or a number > 0), Q240 a (one material value per orchard, last write wins), Q242 a (observation detail),
 // Q244 b («Sil» inside the edit modal), Q245 a (the norm label once), Q246 a + Q248 a + Q215 a (every duplicate is the
-// field error), Q247 a (a refused task writes no unit), Q249 b (current name, lock by id), Q276 a (a used task type is
+// field error), Q247 a (a refused task writes no unit), Q249 a (lines keep the written name, lock by id; vault R-25), Q276 a (a used task type is
 // not deleted).
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
@@ -355,7 +355,7 @@ describe('step 7: edit, switch, delete', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
-  test('B-42 (Q249 b): rename + norm: the row and its norm follow; the lock stays (by id)', async () => {
+  test('B-42 (Q249 a): rename + norm: the row and its norm follow; the lock stays (by id)', async () => {
     const { user, table, name, norm, save } = await openEdit('Tor çəkmə', 'f2');
     await user.clear(name);
     await user.type(name, 'Tor çəkmə 2');

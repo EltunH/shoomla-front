@@ -808,7 +808,8 @@ export function workCsvRows(farms: readonly { id: string; name: string }[], isOn
         formatDate(entry.businessDate),
         farms.find((farm) => farm.id === entry.farmId)?.name ?? '',
         parcelText(entry),
-        task?.name ?? '',
+        // The stored name (R-25, owner Q249 a); the unit of the fact still by id.
+        entry.taskName,
         // An imported line stores «—» for the plan and for no crew (`plan:'—'`, `crew:'—'` P:9553-9554; gate IM G-2).
         entry.imported ? '—' : entry.planText,
         entry.status === 'PENDING'
@@ -1157,12 +1158,7 @@ export const fieldWorkHandlers = [
       wageTotal: money ? total : null,
       shares: money ? shares : null,
       lineTotals: money ? lineTotals : null,
-      machineBusy: machineBusy(
-        body.data.farmId,
-        units,
-        db.workEntries,
-        (id) => TASK_TYPES.find((item) => item.id === id)?.name ?? '',
-      ),
+      machineBusy: machineBusy(body.data.farmId, units, db.workEntries),
       // FW-12 (AN-52 extension): the day-over of the plan's day (P:7523-7529).
       dayOver: attendanceGate(body.data).dayOver,
       // AN-74: hand / machine re-entry per parcel line on the plan day (P:13937-13949).
@@ -1231,6 +1227,8 @@ export const fieldWorkHandlers = [
         parcelId: line.parcelId,
         parcelNo: parcelOf(line.parcelId, body.data.farmId)?.position ?? null,
         taskTypeId: line.taskTypeId,
+        // The name of the moment of writing (R-25, owner Q249 a, AN-238); `planViolation` checked the task.
+        taskName: taskOf(line.taskTypeId, body.data.farmId)?.name ?? '',
         varietyIds: line.varietyIds,
         rowRanges: line.rowRanges,
         planText: line.planText,
@@ -1859,6 +1857,7 @@ export const fieldWorkHandlers = [
           parcelId: write.parcel?.id ?? null,
           parcelNo: write.parcel?.position ?? null,
           taskTypeId: write.task.id,
+          taskName: write.task.name,
           varietyIds: [],
           rowRanges: null,
           // No plan (`plan '—'`, P:9554); the journal shows «—» for an empty plan.

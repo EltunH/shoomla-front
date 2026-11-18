@@ -1506,7 +1506,8 @@ const rangesText = (ranges: { fromRow: number; toRow: number }[] | null) =>
     : null;
 function wageNote(entry: WorkEntry) {
   const task = TASK_TYPES.find((type) => type.id === entry.taskTypeId);
-  const base = `Avto — ${entry.docNo} ${task?.name ?? ''} (${blockText(entry.parcelId)})`;
+  // The line's stored name (R-25, owner Q249 a); the unit by id.
+  const base = `Avto — ${entry.docNo} ${entry.taskName} (${blockText(entry.parcelId)})`;
   const piece = entry.payMode === 'PIECE' ? entry.piece : null;
   if (!piece || entry.pieceRate === null) return base;
   const rate = comma(entry.pieceRate / 100);
@@ -1535,7 +1536,7 @@ function wageNote(entry: WorkEntry) {
 const driverRecordId = (entry: WorkEntry) => `${entry.id}-driver`;
 function driverNote(entry: WorkEntry) {
   const pay = entry.driverPay;
-  const task = TASK_TYPES.find((type) => type.id === entry.taskTypeId)?.name ?? '';
+  const task = entry.taskName;
   // `_cDrvCalc` (P:15184): the hours raw with a dot, the rate in manat.
   const calc =
     pay?.mode === 'DAILY'
@@ -3901,7 +3902,7 @@ export const financeHandlers = [
       workSource: entry
         ? {
             docNo: entry.docNo,
-            taskName: TASK_TYPES.find((item) => item.id === entry.taskTypeId)?.name ?? '',
+            taskName: entry.taskName,
             // The line's block «Alma bağı · 1-ci kvartal» (`w.block`, P:16078).
             parcelLabel: blockText(entry.parcelId),
           }
@@ -5444,7 +5445,7 @@ export const financeHandlers = [
             id: entry.id,
             docNo: entry.docNo,
             businessDate: entry.businessDate,
-            taskName: TASK_TYPES.find((item) => item.id === entry.taskTypeId)?.name ?? '',
+            taskName: entry.taskName,
             headcount:
               entry.crew.reduce((sum, line) => sum + line.headcount, 0) + entry.staffIds.length,
             responsibleName: entry.responsibleName,

@@ -63,7 +63,6 @@ export function useFieldWorkLookups(farmId: string) {
       parcels.parcels.find((item) => item.id === parcelId)?.lakeId ?? null,
     people,
     taskType,
-    taskName: (id: string) => taskType(id)?.name ?? '—',
     category: (id: string) => categories.data?.find((item) => item.id === id),
     categoryName,
     personName,

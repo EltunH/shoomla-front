@@ -114,12 +114,7 @@ export function entryFuel(entryId: string, issues: FuelIssue[]): WorkEntry['fuel
 }
 
 /** Pending lines of the farm using the picked units, per unit: first 3 and how many more (R-58, AN-65). */
-export function machineBusy(
-  farmId: string,
-  unitIds: string[],
-  entries: WorkEntry[],
-  taskName: (taskTypeId: string) => string,
-) {
+export function machineBusy(farmId: string, unitIds: string[], entries: WorkEntry[]) {
   return unitIds.flatMap((unitId) => {
     const busy = entries
       .filter(
@@ -138,7 +133,8 @@ export function machineBusy(
         entries: busy.slice(0, 3).map((entry) => ({
           id: entry.id,
           docNo: entry.docNo,
-          taskTypeName: taskName(entry.taskTypeId),
+          // The line's stored name (R-25, owner Q249 a).
+          taskTypeName: entry.taskName,
           businessDate: entry.businessDate,
         })),
         more: Math.max(0, busy.length - 3),

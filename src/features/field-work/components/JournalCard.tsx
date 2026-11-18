@@ -120,7 +120,7 @@ export function JournalCard({
       !query ||
       [
         entry.docNo,
-        lookupsOf(entry.farmId).taskName(entry.taskTypeId),
+        entry.taskName,
         lookupsOf(entry.farmId).parcelName(entry.parcelId, entry.parcelNo),
         entry.crewText,
         entry.planText,
@@ -302,7 +302,8 @@ export function JournalCard({
                   const sub = [rowsText && t('fieldWork.rowsShort', { rows: rowsText }), varieties]
                     .filter(Boolean)
                     .join(' · ');
-                  const taskName = lookups.taskName(entry.taskTypeId);
+                  // The name the line was written with (R-25, owner Q249 a); the group by id.
+                  const taskName = entry.taskName;
                   // « · fertiqasiya» on an irrigation line, never on the legacy task (P:11043).
                   const taskType = lookups.taskType(entry.taskTypeId);
                   const task =

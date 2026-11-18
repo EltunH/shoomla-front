@@ -194,6 +194,11 @@ export const workEntrySchema = z.object({
   /** Parcel position snapshot at planning time (`parcel_no`, PF F-r): the label survives a renumber or delete. */
   parcelNo: z.number().int().nullable(),
   taskTypeId: z.string(),
+  /**
+   * The task type's name when the line was written (R-25, backend vault 3.10-registry.md:76; owner Q249 a, AN-238): a
+   * later rename leaves it. Every history reader shows it; the pickers, the unit and the rules go by `taskTypeId`.
+   */
+  taskName: z.string(),
   /** Several varieties per line is the prototype's (AN-56); the backend has one `varietyId`. */
   varietyIds: z.array(z.string()),
   rowRanges: z.array(rowRangeSchema).nullable(),
@@ -843,6 +848,8 @@ export const attendanceReportSchema = z.object({
           docNo: z.string(),
           businessDate: z.string(),
           taskTypeId: z.string(),
+          /** The line's stored task name (R-25, owner Q249 a, AN-238). */
+          taskName: z.string(),
           parcelId: z.string().nullable(),
           parcelNo: z.number().int().nullable(),
         }),

@@ -124,7 +124,8 @@ export function EntryDetailDialog({
       title={
         <span className="flex items-start justify-between gap-[10px]">
           <span>
-            {[entry.docNo, formatDate(entry.businessDate), taskType?.name ?? '—'].join(' · ')}
+            {/* The line's stored task name (R-25, owner Q249 a); the unit still by id. */}
+            {[entry.docNo, formatDate(entry.businessDate), entry.taskName].join(' · ')}
           </span>
           <Badge tone={STATUS_TONE[entry.status]}>{t(`fieldWork.status.${entry.status}`)}</Badge>
         </span>
