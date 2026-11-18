@@ -1,0 +1,5 @@
+P spaces: Təmizlə shown: 0
+P spaces: rows: 4
+P «Bakı»: Təmizlə: ["rgb(71, 85, 105)","12px","600",72,31]
+P after Təmizlə: {"value":"","rows":4}
+P select: ["customers",["customers","suppliers","landowners","units"]]

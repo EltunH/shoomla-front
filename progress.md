@@ -53,6 +53,22 @@
 
 ## RESUME HERE (next session)
 
+RC1 built (on recommendations, answers pending), 2026-11-18, not pushed, no gate: `b8ac450` bundle total 826 → 830 KB
+(own commit; measured 827.6 with RC1, +3.8 KB), `5ad5e9d` feat(registry) catalogue frame + «Vahidlər» (generic
+`CatalogTab` config in `src/features/registry/types.ts`, `CatalogView` / `CatalogList` / `CatalogActiveSwitch` /
+`CatalogDetailDialog` / `CatalogDeleteDialog` / `CatalogFormModal`, units `UnitDetail` / `UnitFormDialog`, mock
+`src/mocks/handlers/units.ts`), docs commit (inventory refs + AN-202 .. AN-209 + this entry). Built on Q198 a, Q199 a,
+Q200 a, Q201 a, Q202 a, Q203 a, Q205 a, Q206 b, Q207 a, Q208 a, Q209 a; Q204 deferred (pickers not rewired, I-59 and
+the tara reader). Tests: `src/test/registryCatalogRc1.test.tsx` 13 (seen red: 10 failed / 1 passed before the code;
+the «Təmizlə» test red alone before the `SearchInput` change), `registryCatalogRc1Dialogs.test.tsx` 16 (written after
+the dialog code: process slip; red shown by disabling the dialogs (13 failed) and the switch (2 failed), restored);
+with the party / shell / tara tests 168/168. Own live run `scripts/parity/s3-rc/rc1-app.mjs [width] [part]` →
+`scripts/parity/s3-rc/out/rc1-app-{1280,390}-{part}.txt` vs `rc1-proto-*`: equal after 8 fixes; residuals with reasons
+in the inventory «App after the build» (casing «VAHİD», seed 11 rows, planned answers, accepted app rules, shared Modal /
+ConfirmDialog spacing 2-18px, z 60). Party readers of the changed shared pieces live-checked
+(`out/rc1-app-{1280,390}-party-readers.txt`). e2e not run (group gate later). NEXT: owner answers in
+`docs/questions/registry-catalog-rc.md` (diff the «built on recommendation» notes), then RC2.
+
 SESSION 38 (2026-11-18): group RC (registry catalogue tabs, AR-02 part 1). Step 1 done `a6fdfad`: seven drafts in
 `docs/inventory/drafts/registry-catalog-*-rc{1..7}.md` (four worker-deep agents, live runs `scripts/parity/s3-rc/out/`,
 `check-inventory` ok). RC0 done: `fd3503d` each language a lazy chunk (entry 229.2 → 110.9 KB gzip, total 823.5 →

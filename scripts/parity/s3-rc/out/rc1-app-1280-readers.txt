@@ -1,0 +1,1 @@
+READER tara type unit options: ["ədəd","dəst","kq","litr","metr","cüt","+ Yeni vahid əlavə et…"]

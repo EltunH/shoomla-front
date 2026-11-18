@@ -1,0 +1,6 @@
+W confirm (app: owner rule 2026-10-29): {"z":"60","overlay":"rgba(15, 23, 42, 0.5)","box":"20,339 350x222","card":{"radius":"16px","padding":"16px 24px","bg":"rgb(255, 255, 255)"},"text":["«QA-Qutu» deaktiv edilsin?","Qeyd Reyestrdə qalır, amma heç bir seçimdə görünməyəcək. İstənilən vaxt yenidən aktiv edə bilərsiniz.","Ləğv et","Deaktiv et"],"fields":[],"buttons":["Ləğv et|rgb(255, 255, 255)|rgb(51, 65, 85)|pointer|88x39|14px/600|rgb(226, 232, 240)|9px|10px 18px|disabled=false","Deaktiv et|rgb(220, 38, 38)|rgb(255, 255, 255)|pointer|104x39|14px/600|rgb(255, 255, 255)|9px|10px 18px|disabled=false"]}
+W off: {"toast":["✓","QA-Qutu — deaktiv edildi","×"],"op":"0.6","title":"Deaktivdir — seçimlərdə görünmür","bg":"rgb(203, 213, 225)","knob":"2px"}
+W add same name while off: {"open":true,"error":["«QA-Qutu» adlı vahid artıq var — söndürülübsə açarla yandırın."],"toast":["✓","QA-Qutu — deaktiv edildi","×"]}
+W on: {"toast":["✓","QA-Qutu — deaktiv edildi","×","✓","QA-Qutu — aktivləşdirildi","×"],"op":"1","title":"Aktivdir"}
+W double click switch: {"toast":["✓","QA-Qutu — aktivləşdirildi","×"],"confirm":"«QA-Qutu» deaktiv edilsin?","title":"Aktivdir"}
+W phone card has switch: 0
