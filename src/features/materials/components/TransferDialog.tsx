@@ -7,6 +7,7 @@ import { useWriteErrorText } from '@/features/farm-scope';
 import { useCurrentUser } from '@/features/auth';
 import { MILLI, toScaled, useEmployeesQuery } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
+import { useNewStaff } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useFieldError } from '@/shared/i18n';
@@ -78,8 +79,7 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
     (data ?? [])
       .filter((person) => person.active)
       .map((person) => ({ value: person.id, label: person.name }));
-  // The staff module is not built: the full worker form shows «tezliklə» (Q17), like the purchase drawer.
-  const personAdd = { fullLabel: t('materials.purchaseForm.addPerson') };
+  const staff = useNewStaff();
 
   const hasQuantity = isQuantity(values.quantity);
   // No date yet: nothing to ask, the save just stays grey (`mtOk`, P:15275).
@@ -298,7 +298,9 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
                 options={options(receivers.data)}
                 placeholder={t('materials.purchaseForm.personPlaceholder')}
                 emptyText={t('materials.purchaseForm.noPerson')}
-                add={personAdd}
+                add={staff.add(values.toFarmId, (id) =>
+                  form.setValue('requestedById', id, { shouldDirty: true, shouldValidate: true }),
+                )}
               />
             )}
           </Field>
@@ -317,7 +319,9 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
                 options={options(senders.data)}
                 placeholder={t('materials.purchaseForm.personPlaceholder')}
                 emptyText={t('materials.purchaseForm.noPerson')}
-                add={personAdd}
+                add={staff.add(farmId, (id) =>
+                  form.setValue('handedOverById', id, { shouldDirty: true, shouldValidate: true }),
+                )}
               />
             )}
           </Field>
@@ -368,6 +372,7 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
           {t('materials.transfer.footNote')}
         </p>
       </form>
+      {staff.dialog}
     </Modal>
   );
 }

@@ -705,7 +705,45 @@
           "entriesNone": "qeyd yoxdur",
           "balance": "Balans",
           "balanceOwed": "{{amount}} — veriləcək"
-        }
+        },
+        "form": {
+          "farmNote": "Bu qeyd {{farm}} bağına yazılacaq — işçilər bağ-bağ saxlanır.",
+          "kind": "Növ",
+          "kindMonthly": "Aylıq maaşlı",
+          "kindDriver": "Sürücü",
+          "name": "Ad",
+          "namePlaceholder": "məs. Elnur",
+          "surname": "Soyad",
+          "surnamePlaceholder": "məs. Məmmədov",
+          "gender": "Cinsiyyət",
+          "position": "Vəzifə",
+          "positionPlaceholder": "məs. Suvarma operatoru",
+          "payMode": "Ödəniş rejimi",
+          "mode": {
+            "DAILY": "Günəmuzd (₼/gün)",
+            "HOURLY": "Saatlıq (motor-saat)",
+            "MONTHLY": "Aylıq maaş"
+          },
+          "hourRate": "Saatlıq tarif (₼/motor-saat)",
+          "hourRatePlaceholder": "məs. 8",
+          "dayRate": "Günəmuzd (₼/gün) — işlədiyi hər gün bir dəfə borc yazılır",
+          "dayRatePlaceholder": "məs. 40",
+          "salary": "Aylıq maaş (₼)",
+          "salaryPlaceholder": "məs. 800",
+          "payday": "Ödəniş günləri (ayın günü və ya ≤7 günlük aralıq)",
+          "paydayPlaceholder": "məs. 1-8 və ya 5",
+          "paydayError": {
+            "format": "Format: gün (5) və ya aralıq (1-8).",
+            "range": "Gün 1 ilə 31 arasında olmalıdır.",
+            "order": "Aralığın sonu əvvəlindən kiçik ola bilməz.",
+            "span": "Aralıq ən çox 1 həftə ola bilər (məs. 1-8)."
+          },
+          "hiredOn": "İşə giriş tarixi — boş = maaş uçotunun başlanğıc ayından sayılır",
+          "leftOn": "İşdən çıxma tarixi (çıxdığı ay maaş siyahısında qalır; ertəsi gündən seçimlərdə görünmür)",
+          "leftBeforeHire": "İşdən çıxma tarixi işə girişdən əvvəl ola bilməz.",
+          "duplicate": "«{{name}}» adı bu bağda artıq var (işçi və ya günəmuzd kateqoriyası)."
+        },
+        "addFull": "+ Yeni işçi əlavə et… (tam forma)"
       }
     }
   },
@@ -1790,7 +1828,6 @@
       "assignedBy": "Tapşırıq verən",
       "paidBy": "Ödəyən",
       "personPlaceholder": "işçi axtar…",
-      "addPerson": "+ Yeni işçi əlavə et… (tam forma)",
       "noMatch": "Tapılmadı.",
       "capexTitle": "Bağ salınma işidir → Sərmayə.",
       "capexText": "Bağ bar verənə qədərki quruluş işçiliyi (əkin, trellis) kapitallaşdırılır — maya dəyərinə girmir. İşarəsizdirsə haqq bu {{term}} üzrə «Əmək» məsrəfi kimi yazılır.",
@@ -2377,7 +2414,6 @@
       "noPerson": "Tapılmadı.",
       "noSupplier": "Uyğun tərəf tapılmadı.",
       "addMaterial": "+ Yeni material əlavə et… (tam forma — vahid, doza, PHI)",
-      "addPerson": "+ Yeni işçi əlavə et… (tam forma)",
       "addSupplier": "+ Yeni təchizatçı əlavə et… (tam forma)",
       "quickSupplier": "+ «{{name}}» — yeni təchizatçı kimi əlavə et",
       "advance": "Beh — qabaqcadan ödəniş (₼)",
@@ -2692,7 +2728,6 @@
         "assignedBy": "Tapşırıq verən",
         "paidBy": "Ödəyən",
         "personPlaceholder": "işçi axtar…",
-        "addPerson": "+ Yeni işçi əlavə et… (tam forma)",
         "savedCapex": "{{id}} yazıldı · {{docNo}} sərmayəyə düşdü",
         "savedCapexOwed": "{{id}} yazıldı · {{docNo}} sərmayəyə düşdü (nisyə → verəcək)",
         "expenseOpened": "Məsrəf formu açıldı — yoxlayıb saxlayın (avto-doldurulub).",
@@ -3316,7 +3351,6 @@
       "receivedBy": "Qəbul edən",
       "personPlaceholder": "işçi axtar…",
       "noPerson": "Tapılmadı.",
-      "addPerson": "+ Yeni işçi",
       "personsNote": "Sistemə yazan: {{name}} (profildən — iz). Ödənişi tapşıran qeydin tapşırıq verənindən fərqli ola bilər (öhdəlik təsdiqi ≠ ödəniş təsdiqi).",
       "overdraft": "{{farm}} kassasında qalıq {{amount}} — bundan artıq ödəmək olmaz.",
       "date": "Tarix",

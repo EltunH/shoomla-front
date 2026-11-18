@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { fromScaled, QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
+import { useNewStaff } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
@@ -11,7 +12,6 @@ import { useInFlight } from '@/shared/lib/useInFlight';
 import {
   Button,
   Callout,
-  ComingSoon,
   ErrorState,
   Field,
   ListSkeleton,
@@ -75,6 +75,7 @@ export function SalaryDialog({
   const save = useCalculateSalariesMutation();
   const rows = useMemo(() => list.data?.rows ?? [], [list.data]);
   const employees = useEmployeesQuery(farmId);
+  const staff = useNewStaff();
   const [drafts, setDrafts] = useState<Record<string, Partial<Draft>>>({});
   const [assignedById, setAssignedById] = useState('');
   const [executedById, setExecutedById] = useState('');
@@ -306,16 +307,17 @@ export function SalaryDialog({
               onPay={onPay}
             />
           ))}
-          {/* The employee form comes with the employee registry. */}
-          <ComingSoon className="mt-2 w-full">
+          {staff.canAdd && (
+            // The worker form «Aylıq maaşlı» over this dialog (P:4086-4088; audit F-15, S3 RS1b): a saved person joins
+            // the month's list (the staff write refreshes the salary reads).
             <button
               type="button"
-              disabled
-              className="w-full rounded-[10px] border border-dashed border-disabled bg-surface p-[10px] text-compact font-semibold text-ink-3"
+              onClick={() => staff.open(farmId)}
+              className="mt-2 w-full rounded-[10px] border border-dashed border-disabled bg-surface p-[10px] text-compact font-semibold text-ink-3 hover:bg-canvas"
             >
               {t('finance.salary.addStaff')}
             </button>
-          </ComingSoon>
+          )}
         </div>
       )}
       {picked.length > 0 && (
@@ -368,6 +370,7 @@ export function SalaryDialog({
           })}
         </p>
       )}
+      {staff.dialog}
     </Modal>
   );
 }

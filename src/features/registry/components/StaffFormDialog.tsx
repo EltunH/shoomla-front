@@ -1,12 +1,372 @@
-import type { StaffRow } from '../types';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
+import { useSelectedFarm } from '@/features/farm-scope';
+import { errorMessageKey, isApiError } from '@/shared/api';
+import { Field, Input, Select, toast } from '@/shared/ui';
+import { useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
+import { staffSource } from '../api/staffApi';
+import { NAME_MAX, catalogDuplicateSchema } from '../schemas';
+import type { StaffFields, StaffGender, StaffPayMode, StaffRow } from '../types';
+import { isUniqueClash } from '../uniqueClash';
+import { CatalogFormModal } from './CatalogFormModal';
+
+const NAME_MIN = 2;
+const QEPIK = 100;
 
 type StaffFormDialogProps = {
   row: StaffRow | null;
   onClose: () => void;
   onDelete?: ((row: StaffRow) => void) | undefined;
+  /** The orchard a new person belongs to (a cascade entry names its own); none = the selected one (P:16523). */
+  farmId?: string | undefined;
+  /** The saved person, for the form that opened this one (owner Q310 a). */
+  onCreated?: ((row: StaffRow) => void) | undefined;
 };
 
-/** The worker form, staff variant: slice RS1b (docs/inventory/drafts/registry-staff-form-rs1b.md). */
-export function StaffFormDialog(_props: StaffFormDialogProps) {
-  return null;
+/** Number fields keep digits, «.» and «,» only (P:16423): «abc» → '', «-5» → «5». */
+const amountFilter = (value: string) => value.replace(/[^\d.,]/g, '');
+const isAmount = (value: string) =>
+  /^\d+([.,]\d+)?$/.test(value) && Number(value.replace(',', '.')) > 0;
+const toQepik = (value: string) => Math.round(Number(value.replace(',', '.')) * QEPIK);
+const fromQepik = (value: number | null) => (value ? String(value / QEPIK) : '');
+
+/**
+ * `_pdClean` (P:16400): an en / em dash is «-», only digits and the first «-», each part at most 2 digits («a1–5x» →
+ * «1-5», «156-965» → «15-96»).
+ */
+function cleanPayday(raw: string) {
+  const text = raw.replace(/[–—]/g, '-').replace(/[^\d-]/g, '');
+  const dash = text.indexOf('-');
+  if (dash < 0) return text.slice(0, 2);
+  return `${text.slice(0, dash).slice(0, 2)}-${text
+    .slice(dash + 1)
+    .replace(/-/g, '')
+    .slice(0, 2)}`;
+}
+
+/** `_pdErr` (P:16401-16403): the input check the form shows while typing; the backend decides again (AN-246). */
+function paydayError(payday: string) {
+  if (!payday) return null;
+  const match = /^(\d{1,2})(?:-(\d{1,2}))?$/.exec(payday);
+  if (!match) return 'format';
+  const from = Number(match[1]);
+  const to = match[2] === undefined ? from : Number(match[2]);
+  if (from < 1 || from > 31 || to < 1 || to > 31) return 'range';
+  if (to < from) return 'order';
+  return to - from > 7 ? 'span' : null;
+}
+
+type Kind = 'MONTHLY' | 'DRIVER';
+type FormKey =
+  | 'kind'
+  | 'kindMonthly'
+  | 'kindDriver'
+  | 'name'
+  | 'namePlaceholder'
+  | 'surname'
+  | 'surnamePlaceholder'
+  | 'gender'
+  | 'position'
+  | 'positionPlaceholder'
+  | 'payMode'
+  | `mode.${StaffPayMode}`
+  | 'hourRate'
+  | 'hourRatePlaceholder'
+  | 'dayRate'
+  | 'dayRatePlaceholder'
+  | 'salary'
+  | 'salaryPlaceholder'
+  | 'payday'
+  | 'paydayPlaceholder'
+  | 'hiredOn'
+  | 'leftOn';
+
+/**
+ * «Yeni işçi» / «Redaktə — işçi» (P:16360-16384, P:16399-16435, P:16484-16489, P:16540-16550): the worker form's
+ * named-staff variant. The title follows the kind and «Növ» is a create's only (owner Q307 a; «Günəmuzd» joins with
+ * RS2b); a driver has no position and pays by the day, the hour or the month (AN-63); the monthly pay needs the salary
+ * and the pay days, the hire day is optional. A switched-off person's leave day is edited here, not before the hire day
+ * (Q306 b, 3.10-registry.md:158). The full name is unique per orchard among persons and day-labour categories: the
+ * backend's 422 `3.10.5-unique` is a field error naming the existing one (Q304 a, :93).
+ */
+export function StaffFormDialog({
+  row,
+  onClose,
+  onDelete,
+  farmId,
+  onCreated,
+}: StaffFormDialogProps) {
+  const { t } = useTranslation();
+  const { farms } = useCurrentUser();
+  const selected = useSelectedFarm().farmId;
+  const targetFarm = row?.farmId ?? farmId ?? selected;
+  const farmName = row?.farmName ?? farms.find((farm) => farm.id === targetFarm)?.name ?? '';
+  const create = useCreateCatalogRow(staffSource);
+  const update = useUpdateCatalogRow(staffSource);
+  const [kind, setKind] = useState<Kind>(row?.isDriver ? 'DRIVER' : 'MONTHLY');
+  const [name, setName] = useState(row?.firstName ?? '');
+  const [surname, setSurname] = useState(row?.surname ?? '');
+  const [gender, setGender] = useState<StaffGender>(row?.gender ?? 'MALE');
+  const [position, setPosition] = useState(row?.position ?? '');
+  const [payMode, setPayMode] = useState<StaffPayMode>(row?.payMode ?? 'MONTHLY');
+  const [salary, setSalary] = useState(fromQepik(row?.salary ?? null));
+  const [payday, setPayday] = useState(row?.payday ?? '');
+  const [hourRate, setHourRate] = useState(fromQepik(row?.hourRate ?? null));
+  const [dayRate, setDayRate] = useState(fromQepik(row?.dayRate ?? null));
+  const [hiredOn, setHiredOn] = useState(row?.hiredOn ?? '');
+  const [leftOn, setLeftOn] = useState(row?.leftOn ?? '');
+  const [nameError, setNameError] = useState<string>();
+  const [leftError, setLeftError] = useState<string>();
+
+  const isDriver = kind === 'DRIVER';
+  const isMonthly = payMode === 'MONTHLY';
+  // The leave day of a switched-off person only (Q306 b); an active one leaves through the switch.
+  const hasLeftOn = row !== null && !row.active;
+  const payError = paydayError(payday);
+  const orderError =
+    hasLeftOn && isMonthly && hiredOn && leftOn && leftOn < hiredOn
+      ? t('registry.catalog.staff.form.leftBeforeHire')
+      : undefined;
+  const canSave =
+    name.trim().length >= NAME_MIN &&
+    targetFarm !== null &&
+    (payMode === 'HOURLY' ? isAmount(hourRate) : true) &&
+    (payMode === 'DAILY' ? isAmount(dayRate) : true) &&
+    (isMonthly ? isAmount(salary) && payday.length > 0 && payError === null : true) &&
+    (!hasLeftOn || (leftOn !== '' && !orderError));
+
+  const fields = (): Omit<StaffFields, 'farmId' | 'isDriver'> => ({
+    name: name.trim(),
+    surname: surname.trim() || null,
+    gender,
+    position: isDriver ? null : position.trim() || null,
+    payMode,
+    salary: isMonthly ? toQepik(salary) : null,
+    payday: isMonthly ? payday : null,
+    hourRate: payMode === 'HOURLY' ? toQepik(hourRate) : null,
+    dayRate: payMode === 'DAILY' ? toQepik(dayRate) : null,
+    hiredOn: isMonthly ? hiredOn || null : null,
+  });
+
+  const handleError = (error: unknown) => {
+    if (isUniqueClash(error)) {
+      const existing = catalogDuplicateSchema.safeParse(error.details).data?.existing;
+      const typed = [name.trim(), surname.trim()].filter(Boolean).join(' ');
+      setNameError(t('registry.catalog.staff.form.duplicate', { name: existing?.name ?? typed }));
+      return;
+    }
+    if (isApiError(error) && error.rule === '3.10.5-left') {
+      setLeftError(t('registry.catalog.staff.leave.error'));
+      return;
+    }
+    toast.error(t(errorMessageKey(error)));
+  };
+
+  const submit = () => {
+    if (row) {
+      return update.mutateAsync(
+        {
+          id: row.id,
+          body: {
+            ...fields(),
+            updatedAt: row.updatedAt,
+            ...(hasLeftOn ? { active: false, leftOn } : {}),
+          },
+        },
+        {
+          // «{name} yeniləndi» also for an unchanged save (P:16489).
+          onSuccess: (saved) => {
+            toast.success(t('registry.toast.updated', { name: saved.name }));
+            onClose();
+          },
+          onError: handleError,
+        },
+      );
+    }
+    if (!targetFarm) return;
+    return create.mutateAsync(
+      { farmId: targetFarm, isDriver, ...fields() },
+      {
+        // A catalogue create toasts «Yadda saxlanıldı» (P:16550, owner Q203 a).
+        onSuccess: (saved) => {
+          toast.success(t('registry.catalog.saved'));
+          onCreated?.(saved);
+          onClose();
+        },
+        onError: handleError,
+      },
+    );
+  };
+
+  const amountField = (
+    label: string,
+    placeholder: string,
+    value: string,
+    onChange: (value: string) => void,
+  ) => (
+    <Field label={label} required>
+      {(control) => (
+        <Input
+          {...control}
+          inputMode="decimal"
+          value={value}
+          onChange={(event) => onChange(amountFilter(event.target.value))}
+          placeholder={placeholder}
+        />
+      )}
+    </Field>
+  );
+  const f = (key: FormKey) => t(`registry.catalog.staff.form.${key}`);
+
+  return (
+    <CatalogFormModal
+      title={t(row ? 'registry.catalog.editTitle.staff' : 'registry.catalog.newTitle.staff')}
+      isEdit={row !== null}
+      canSave={canSave}
+      onSubmit={submit}
+      onClose={onClose}
+      onDelete={row && onDelete ? () => onDelete(row) : undefined}
+    >
+      {/* Under the title (P:16899): 11px / 500 #64748b. */}
+      <p className="-mt-2 text-[11px] font-medium text-muted">
+        {t('registry.catalog.staff.form.farmNote', { farm: farmName })}
+      </p>
+      {!row && (
+        <Field label={f('kind')} required>
+          {(control) => (
+            <Select
+              {...control}
+              value={kind}
+              onChange={(event) => {
+                const next = event.target.value as Kind;
+                setKind(next);
+                // A driver starts on the day wage (P:16378), a monthly person is monthly.
+                setPayMode(next === 'DRIVER' ? 'DAILY' : 'MONTHLY');
+              }}
+            >
+              <option value="MONTHLY">{f('kindMonthly')}</option>
+              <option value="DRIVER">{f('kindDriver')}</option>
+            </Select>
+          )}
+        </Field>
+      )}
+      <Field label={f('name')} required error={nameError}>
+        {(control) => (
+          <Input
+            {...control}
+            value={name}
+            maxLength={NAME_MAX}
+            onChange={(event) => {
+              setName(event.target.value);
+              setNameError(undefined);
+            }}
+            placeholder={f('namePlaceholder')}
+          />
+        )}
+      </Field>
+      <Field label={f('surname')} showOptional>
+        {(control) => (
+          <Input
+            {...control}
+            value={surname}
+            maxLength={NAME_MAX}
+            onChange={(event) => {
+              setSurname(event.target.value);
+              setNameError(undefined);
+            }}
+            placeholder={f('surnamePlaceholder')}
+          />
+        )}
+      </Field>
+      <Field label={f('gender')} required>
+        {(control) => (
+          <Select
+            {...control}
+            value={gender}
+            onChange={(event) => setGender(event.target.value as StaffGender)}
+          >
+            <option value="MALE">{t('registry.catalog.staff.gender.MALE')}</option>
+            <option value="FEMALE">{t('registry.catalog.staff.gender.FEMALE')}</option>
+          </Select>
+        )}
+      </Field>
+      {isDriver ? (
+        <Field label={f('payMode')} required>
+          {(control) => (
+            <Select
+              {...control}
+              value={payMode}
+              onChange={(event) => setPayMode(event.target.value as StaffPayMode)}
+            >
+              <option value="DAILY">{f('mode.DAILY')}</option>
+              <option value="HOURLY">{f('mode.HOURLY')}</option>
+              <option value="MONTHLY">{f('mode.MONTHLY')}</option>
+            </Select>
+          )}
+        </Field>
+      ) : (
+        <Field label={f('position')} showOptional>
+          {(control) => (
+            <Input
+              {...control}
+              value={position}
+              onChange={(event) => setPosition(event.target.value)}
+              placeholder={f('positionPlaceholder')}
+            />
+          )}
+        </Field>
+      )}
+      {payMode === 'HOURLY' &&
+        amountField(f('hourRate'), f('hourRatePlaceholder'), hourRate, setHourRate)}
+      {payMode === 'DAILY' &&
+        amountField(f('dayRate'), f('dayRatePlaceholder'), dayRate, setDayRate)}
+      {isMonthly && (
+        <>
+          {amountField(f('salary'), f('salaryPlaceholder'), salary, setSalary)}
+          <Field
+            label={f('payday')}
+            required
+            error={payError ? t(`registry.catalog.staff.form.paydayError.${payError}`) : undefined}
+          >
+            {(control) => (
+              <Input
+                {...control}
+                value={payday}
+                onChange={(event) => setPayday(cleanPayday(event.target.value))}
+                placeholder={f('paydayPlaceholder')}
+              />
+            )}
+          </Field>
+          <Field label={f('hiredOn')} showOptional>
+            {(control) => (
+              <Input
+                {...control}
+                type="date"
+                value={hiredOn}
+                onChange={(event) => setHiredOn(event.target.value)}
+                className="min-h-11"
+              />
+            )}
+          </Field>
+        </>
+      )}
+      {hasLeftOn && (
+        <Field label={f('leftOn')} required error={orderError ?? leftError}>
+          {(control) => (
+            <Input
+              {...control}
+              type="date"
+              value={leftOn}
+              onChange={(event) => {
+                setLeftOn(event.target.value);
+                setLeftError(undefined);
+              }}
+              className="min-h-11"
+            />
+          )}
+        </Field>
+      )}
+    </CatalogFormModal>
+  );
 }

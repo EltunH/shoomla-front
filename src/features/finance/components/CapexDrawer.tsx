@@ -10,6 +10,7 @@ import {
   FinCategoryFormDialog,
   PartyFormDialog,
   usePartyPickerQuery,
+  useNewStaff,
   useQuickFinCategory,
 } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
@@ -92,6 +93,7 @@ export function CapexDrawer({
   const quickCategory = useQuickFinCategory(farmId, 'CAPEX', pickCategory);
   const suppliers = usePartyPickerQuery(farmId, 'SUPPLIER');
   const employees = useEmployeesQuery(farmId);
+  const staff = useNewStaff();
   const parcels = useActiveParcels(farmId);
   // The form's own orchard names the parcels and the texts, also under «Bütün bağlar» (owner Q128, F2f I-18 / I-19).
   const parcelLabel = useParcelLabel(farmId || undefined);
@@ -245,6 +247,8 @@ export function CapexDrawer({
     value: string,
     onChange: (id: string) => void,
     control: object,
+    // A new person has no kassa permission yet (P:9596): not put into the payer picker (owner Q310 a).
+    handOver = true,
   ) => (
     <SearchSelect
       {...control}
@@ -256,7 +260,15 @@ export function CapexDrawer({
       }}
       placeholder={t('finance.payment.personPlaceholder')}
       emptyText={t('finance.payment.noPerson')}
-      add={{ fullLabel: t('finance.payment.addPerson') }}
+      add={staff.add(
+        farmId,
+        handOver
+          ? (id) => {
+              onChange(id);
+              touch();
+            }
+          : undefined,
+      )}
       inputClassName="px-3 py-[10px]"
     />
   );
@@ -508,7 +520,7 @@ export function CapexDrawer({
               required
               error={errors.paidById}
             >
-              {(control) => personPicker(payerOptions, paidById, setPaidById, control)}
+              {(control) => personPicker(payerOptions, paidById, setPaidById, control, false)}
             </Field>
           )}
         </div>
@@ -555,6 +567,7 @@ export function CapexDrawer({
           drawer={{ kind: 'CAPEX', farmId, onSaved: pickCategory }}
         />
       )}
+      {staff.dialog}
     </Drawer>
   );
 }

@@ -4,6 +4,7 @@ import { useCurrentUser } from '@/features/auth';
 import { termVars, useTerm, useWriteErrorText } from '@/features/farm-scope';
 import { QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
+import { useNewStaff } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
@@ -159,7 +160,7 @@ export function CashOperationDrawer({
   }
   // «Açılış qalığı» belongs to a kassa without one: another kassa drops it back to the default operation.
   if (op === 'OPENING' && accounts.data && !canOpen) setOp('TRANSFER');
-  const personAdd = { fullLabel: t('finance.payment.addPerson') };
+  const staff = useNewStaff();
 
   const previewBody: CashOperationPreviewRequest | null =
     farmId && (!isTransfer || counterFarmId)
@@ -286,7 +287,10 @@ export function CashOperationDrawer({
       }}
       placeholder={t('finance.payment.personPlaceholder')}
       emptyText={t('finance.payment.noPerson')}
-      add={personAdd}
+      add={staff.add(farmId || kassaFarm, (id) => {
+        onChange(id);
+        touch();
+      })}
       inputClassName="px-3 py-[10px]"
     />
   );
@@ -586,6 +590,7 @@ export function CashOperationDrawer({
           </Field>
         )}
       </form>
+      {staff.dialog}
     </Drawer>
   );
 }

@@ -11,6 +11,7 @@ import {
   MaterialFormDialog,
   PartyFormDialog,
   useCreatePartyMutation,
+  useNewStaff,
   usePartyPickerQuery,
 } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
@@ -273,7 +274,7 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
     label: party.name,
   }));
   // The worker and material full forms belong to modules not built yet: their rows show «tezliklə» (Q17).
-  const personAdd = { fullLabel: t('materials.purchaseForm.addPerson') };
+  const staff = useNewStaff();
   // Prototype `_addParty` (P:15307): a typed name becomes a supplier of the farm with only its name.
   const quickSupplier = (name: string) =>
     quickAdd.run(() =>
@@ -429,7 +430,12 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
                     options={personOptions}
                     placeholder={t('materials.purchaseForm.personPlaceholder')}
                     emptyText={t('materials.purchaseForm.noPerson')}
-                    add={personAdd}
+                    add={staff.add(farmId, (id) =>
+                      form.setValue('assignedById', id, {
+                        shouldDirty: true,
+                        shouldValidate: true,
+                      }),
+                    )}
                     inputClassName="px-3 py-[10px]"
                   />
                 )}
@@ -449,7 +455,7 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
                       options={payerOptions}
                       placeholder={t('materials.purchaseForm.personPlaceholder')}
                       emptyText={t('materials.purchaseForm.noPerson')}
-                      add={personAdd}
+                      add={staff.add(farmId)}
                       inputClassName="px-3 py-[10px]"
                     />
                   )}
@@ -634,6 +640,7 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
           }
         />
       )}
+      {staff.dialog}
     </Drawer>
   );
 }

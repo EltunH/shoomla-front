@@ -1,0 +1,40 @@
+A form: {"box":"20,20 350x860","text":["Yeni işçi","Bu qeyd Quba Bağı bağına yazılacaq — işçilər bağ-bağ saxlanır.","Növ *","Aylıq maaşlı","Sürücü","Ad *","Soyad (istəyə bağlı)","Cinsiyyət *","Kişi","Qadın","Vəzifə (istəyə bağlı)","Aylıq maaş (₼) *","Ödəniş günləri (ayın günü və ya ≤7 günlük aralıq) *","İşə giriş tarixi — boş = maaş uçotunun başlanğıc ayından sayılır (istəyə bağlı)","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.","Əlavə et","Ləğv et"],"fields":["select=MONTHLY[Aylıq maaşlı/Sürücü]|302x42","text=|ph=məs. Elnur|max=120|mode=|302x44|13.5px","text=|ph=məs. Məmmədov|max=120|mode=|302x44|13.5px","select=MALE[Kişi/Qadın]|302x42","text=|ph=məs. Suvarma operatoru|max=-1|mode=|302x44|13.5px","text=|ph=məs. 800|max=-1|mode=decimal|302x44|13.5px","text=|ph=məs. 1-8 və ya 5|max=-1|mode=|302x44|13.5px","date=|ph=|max=-1|mode=|302x44|13.5px"],"buttons":["Bağla|rgba(0, 0, 0, 0)|pointer|on|28x28","Əlavə et|rgb(203, 213, 225)|not-allowed|disabled|91x39","Ləğv et|rgb(255, 255, 255)|pointer|on|88x39"]}
+A note style: "11px/500|rgb(100, 116, 139)"
+A salary «-5»: "5"
+A salary «abc»: ""
+A salary «12.5»: "12.5"
+A salary «1,5»: "1,5"
+A name «Q» save: "grey rgb(203, 213, 225)"
+A name « Q » save: "grey rgb(203, 213, 225)"
+A name «QA» save: "green rgb(36, 167, 86)"
+A payday «32»: ["32",["Gün 1 ilə 31 arasında olmalıdır."],"grey rgb(191, 210, 215)"]
+A payday «9-3»: ["9-3",["Aralığın sonu əvvəlindən kiçik ola bilməz."],"grey rgb(203, 213, 225)"]
+A payday «1-12»: ["1-12",["Aralıq ən çox 1 həftə ola bilər (məs. 1-8)."],"grey rgb(203, 213, 225)"]
+A payday «1-9»: ["1-9",["Aralıq ən çox 1 həftə ola bilər (məs. 1-8)."],"grey rgb(203, 213, 225)"]
+A payday «1-»: ["1-",["Format: gün (5) və ya aralıq (1-8)."],"grey rgb(203, 213, 225)"]
+A payday «a1–5x»: ["1-5",[],"green rgb(28, 165, 79)"]
+A payday «156-965»: ["15-96",["Gün 1 ilə 31 arasında olmalıdır."],"grey rgb(202, 213, 224)"]
+A payday «05»: ["05",[],"green rgb(36, 167, 86)"]
+A payday «1-8»: ["1-8",[],"green rgb(22, 163, 74)"]
+A payday «»: ["",[],"grey rgb(189, 209, 213)"]
+A driver form: {"box":"20,101 350x698","text":["Yeni işçi","Bu qeyd Quba Bağı bağına yazılacaq — işçilər bağ-bağ saxlanır.","Növ *","Aylıq maaşlı","Sürücü","Ad *","Soyad (istəyə bağlı)","Cinsiyyət *","Kişi","Qadın","Ödəniş rejimi *","Günəmuzd (₼/gün)","Saatlıq (motor-saat)","Aylıq maaş","Günəmuzd (₼/gün) — işlədiyi hər gün bir dəfə borc yazılır *","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.","Əlavə et","Ləğv et"],"fields":["select=DRIVER[Aylıq maaşlı/Sürücü]|302x42","text=QA|ph=məs. Elnur|max=120|mode=|302x44|13.5px","text=|ph=məs. Məmmədov|max=120|mode=|302x44|13.5px","select=MALE[Kişi/Qadın]|302x42","select=DAILY[Günəmuzd (₼/gün)/Saatlıq (motor-saat)/Aylıq maaş]|302x42","text=|ph=məs. 40|max=-1|mode=decimal|302x44|13.5px"],"buttons":["Bağla|rgba(0, 0, 0, 0)|pointer|on|28x28","Əlavə et|rgb(203, 213, 225)|not-allowed|disabled|91x39","Ləğv et|rgb(255, 255, 255)|pointer|on|88x39"]}
+A driver hourly fields: ["select=DRIVER[Aylıq maaşlı/Sürücü]|302x42","text=QA|ph=məs. Elnur|max=120|mode=|302x44|13.5px","text=|ph=məs. Məmmədov|max=120|mode=|302x44|13.5px","select=MALE[Kişi/Qadın]|302x42","select=HOURLY[Günəmuzd (₼/gün)/Saatlıq (motor-saat)/Aylıq maaş]|302x42","text=|ph=məs. 8|max=-1|mode=decimal|302x44|13.5px"]
+A driver monthly fields: ["select=DRIVER[Aylıq maaşlı/Sürücü]|302x42","text=QA|ph=məs. Elnur|max=120|mode=|302x44|13.5px","text=|ph=məs. Məmmədov|max=120|mode=|302x44|13.5px","select=MALE[Kişi/Qadın]|302x42","select=MONTHLY[Günəmuzd (₼/gün)/Saatlıq (motor-saat)/Aylıq maaş]|302x42","text=800|ph=məs. 800|max=-1|mode=decimal|302x44|13.5px","text=|ph=məs. 1-8 və ya 5|max=-1|mode=|302x44|13.5px","date=|ph=|max=-1|mode=|302x44|13.5px"]
+A save toast: ["✓","Yadda saxlanıldı","×"]
+A new row: "QA-RS Birinci\n— · Kişi · Quba Bağı · 800 ₼/ay · 1-5 · İcazə yoxdur\nAktiv\nRedaktə"
+A duplicate: [["«QA-RS Birinci» adı bu bağda artıq var (işçi və ya günəmuzd kateqoriyası)."],"Yeni işçi"]
+E Elnur edit: {"box":"20,108 350x684","text":["Redaktə — işçi","Bu qeyd Quba Bağı bağına yazılacaq — işçilər bağ-bağ saxlanır.","Ad *","Soyad (istəyə bağlı)","Cinsiyyət *","Kişi","Qadın","Ödəniş rejimi *","Günəmuzd (₼/gün)","Saatlıq (motor-saat)","Aylıq maaş","Saatlıq tarif (₼/motor-saat) *","Köhnə qeydlər dəyişdirilmir (kağız-dəftər prinsipi) — onlarda əvvəlki ad yazılı qalır. Amma ad dəyişsə də hesabat, balans və qalıqda köhnə və yeni ad BİR sətirdə toplanır (tərəf, maliyyə kateqoriyası, material, sort).","Yadda saxla","Ləğv et","Sil"],"fields":["text=Elnur|ph=məs. Elnur|max=120|mode=|302x44|13.5px","text=Məmmədov|ph=məs. Məmmədov|max=120|mode=|302x44|13.5px","select=MALE[Kişi/Qadın]|302x42","select=HOURLY[Günəmuzd (₼/gün)/Saatlıq (motor-saat)/Aylıq maaş]|302x42","text=8|ph=məs. 8|max=-1|mode=decimal|302x44|13.5px"],"buttons":["Bağla|rgba(0, 0, 0, 0)|pointer|on|28x28","Yadda saxla|rgb(22, 163, 74)|pointer|on|117x39","Ləğv et|rgb(255, 255, 255)|pointer|on|88x39","Sil|rgb(255, 255, 255)|pointer|on|45x39"]}
+E unchanged save toast: ["✓","Elnur Məmmədov yeniləndi","×"]
+E Nərmin edit: {"box":"20,20 350x860","text":["Redaktə — işçi","Bu qeyd Şamaxı Bağı bağına yazılacaq — işçilər bağ-bağ saxlanır.","Ad *","Soyad (istəyə bağlı)","Cinsiyyət *","Kişi","Qadın","Vəzifə (istəyə bağlı)","Aylıq maaş (₼) *","Ödəniş günləri (ayın günü və ya ≤7 günlük aralıq) *","İşə giriş tarixi — boş = maaş uçotunun başlanğıc ayından sayılır (istəyə bağlı)","İşdən çıxma tarixi (çıxdığı ay maaş siyahısında qalır; ertəsi gündən seçimlərdə görünmür) *","Köhnə qeydlər dəyişdirilmir (kağız-dəftər prinsipi) — onlarda əvvəlki ad yazılı qalır. Amma ad dəyişsə də hesabat, balans və qalıqda köhnə və yeni ad BİR sətirdə toplanır (tərəf, maliyyə kateqoriyası, material, sort).","Yadda saxla","Ləğv et","Sil"],"fields":["text=Nərmin|ph=məs. Elnur|max=120|mode=|302x44|13.5px","text=Testova|ph=məs. Məmmədov|max=120|mode=|302x44|13.5px","select=FEMALE[Kişi/Qadın]|302x42","text=|ph=məs. Suvarma operatoru|max=-1|mode=|302x44|13.5px","text=500|ph=məs. 800|max=-1|mode=decimal|302x44|13.5px","text=5|ph=məs. 1-8 və ya 5|max=-1|mode=|302x44|13.5px","date=|ph=|max=-1|mode=|302x44|13.5px","date=2026-10-17|ph=|max=-1|mode=|302x44|13.5px"],"buttons":["Bağla|rgba(0, 0, 0, 0)|pointer|on|28x28","Yadda saxla|rgb(22, 163, 74)|pointer|on|117x39","Ləğv et|rgb(255, 255, 255)|pointer|on|88x39","Sil|rgb(255, 255, 255)|pointer|on|45x39"]}
+E leave before hire: [["İşdən çıxma tarixi işə girişdən əvvəl ola bilməz."],"grey rgb(203, 213, 225)"]
+H Test Bağı card: ["Aylıq maaşlar","Aylıq maaşlı işçi hələ yoxdur — «İşçi əlavə et» ilə yaradın; qeydlər Reyestr → İşçilər tabında saxlanır.","İşçi əlavə et"]
+H add button: "103x35|rgb(255, 255, 255)|rgb(226, 232, 240)|9px|9px 15px|12.5px/600|rgb(51, 65, 85)"
+H form: ["Yeni işçi","Bu qeyd Test Bağı bağına yazılacaq — işçilər bağ-bağ saxlanır.","Növ *","Aylıq maaşlı"]
+H card after: ["Aylıq maaşlar","1 aylıq işçi · 2026-11: 0 hesablanıb, 1 qalır","Maaş hesabla"]
+H dialog row: "302x37|dashed rgb(203, 213, 225)|12.5px/600|rgb(71, 85, 105)"
+H form over dialog: ["Yeni işçi",2]
+H after cancel: "Noyabr 2026 maaşları"
+H picker add row: "+ Yeni işçi əlavə et… (tam forma)|rgb(21, 128, 61)|700|false"
+H picker form: ["Yeni işçi","Bu qeyd Quba Bağı bağına yazılacaq — işçilər bağ-bağ saxlanır."]
+H picker toast: ["✓","Yadda saxlanıldı","×"]
+H picker value: "Murad Əsədov"

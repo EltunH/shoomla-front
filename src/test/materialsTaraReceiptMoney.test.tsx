@@ -149,13 +149,13 @@ test('I-4, I-7, I-8: supplier, «Tapşırıq verən» and «Ödəyən» lists wi
   const people = EMPLOYEES.filter((person) => person.farmId === 'f1' && person.active);
   expect(await options(user, form, /^Tapşırıq verən/)).toEqual([
     ...people.map(staffName),
-    // the worker form lives in the registry, not built: «Tezliklə», as in the finance forms
-    '+ Yeni işçi əlavə et… (tam forma) Tezliklə',
+    // the registry worker form (S3 RS1b, owner Q310 a / Q311 a)
+    '+ Yeni işçi əlavə et… (tam forma)',
   ]);
   expect(await options(user, form, /^Ödəyən/)).toEqual([
     ...people.filter((person) => person.canPayOut !== false).map(staffName),
-    // the worker form lives in the registry, not built: «Tezliklə», as in the finance forms
-    '+ Yeni işçi əlavə et… (tam forma) Tezliklə',
+    // the registry worker form (S3 RS1b, owner Q310 a / Q311 a)
+    '+ Yeni işçi əlavə et… (tam forma)',
   ]);
   // the full supplier form opens from the add row
   const box = form.getByRole('combobox', { name: /^Təchizatçı/ });

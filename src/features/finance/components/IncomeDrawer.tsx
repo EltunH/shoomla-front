@@ -12,7 +12,12 @@ import {
   useActiveParcels,
   usePlantingsByParcel,
 } from '@/features/plantings';
-import { FinCategoryFormDialog, PartyFormDialog, usePartyPickerQuery } from '@/features/registry';
+import {
+  FinCategoryFormDialog,
+  PartyFormDialog,
+  useNewStaff,
+  usePartyPickerQuery,
+} from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
@@ -192,6 +197,7 @@ export function IncomeDrawer({
   const categories = useFinanceCategoriesQuery(farmId, 'OTHER_INCOME');
   const customers = usePartyPickerQuery(farmId, 'CUSTOMER');
   const employees = useEmployeesQuery(farmId);
+  const staff = useNewStaff();
   const parcels = useActiveParcels(farmId);
   const plantings = usePlantingsByParcel(farmId);
   const balance = useProductBalanceQuery(farmId);
@@ -1042,7 +1048,7 @@ export function IncomeDrawer({
                   }}
                   placeholder={t('finance.payment.personPlaceholder')}
                   emptyText={t('finance.payment.noPerson')}
-                  add={{ fullLabel: t('finance.payment.addPerson') }}
+                  add={staff.add(farmId)}
                   inputClassName="px-3 py-[10px]"
                 />
                 <p className="mt-1 text-caption text-subtle">
@@ -1126,6 +1132,7 @@ export function IncomeDrawer({
           }}
         />
       )}
+      {staff.dialog}
     </Drawer>
   );
 }

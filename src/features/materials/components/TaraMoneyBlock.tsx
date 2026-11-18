@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useEmployeesQuery } from '@/features/field-work';
-import { PartyFormDialog, usePartyPickerQuery } from '@/features/registry';
+import { PartyFormDialog, useNewStaff, usePartyPickerQuery } from '@/features/registry';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
 import { Field, Input, SearchSelect, Switch } from '@/shared/ui';
@@ -84,10 +84,13 @@ export function AlisMoneyBlock({
   const auto = value ? String(value / 100) : '';
   // The field shows the receipt value until a figure is typed; a cleared field falls back to it on leaving (P:11632).
   const shown = isFocused ? money.amount : money.amount || auto;
-  const personAdd = { fullLabel: t('materials.tara.money.addPerson') };
-  // The worker form lives in the registry and is not built: the add row is «tezliklə», as in the finance forms.
+  const staff = useNewStaff();
   const person =
-    (key: 'assignedById' | 'paidById', options: { value: string; label: string }[]) =>
+    (
+      key: 'assignedById' | 'paidById',
+      options: { value: string; label: string }[],
+      handOver = true,
+    ) =>
     (control: object) => (
       <SearchSelect
         {...control}
@@ -98,7 +101,7 @@ export function AlisMoneyBlock({
         onChange={(id) => onChange({ [key]: id })}
         placeholder={t('materials.tara.money.personPlaceholder')}
         emptyText={t('materials.tara.move.noPlace')}
-        add={personAdd}
+        add={staff.add(farmId, handOver ? (id) => onChange({ [key]: id }) : undefined)}
       />
     );
 
@@ -197,7 +200,11 @@ export function AlisMoneyBlock({
         </Field>
         {money.payment === 'PAID' && (
           <Field label={t('materials.tara.money.paidBy')} required size="compact">
-            {person('paidById', toOptions(active.filter((item) => item.canPayOut !== false)))}
+            {person(
+              'paidById',
+              toOptions(active.filter((item) => item.canPayOut !== false)),
+              false,
+            )}
           </Field>
         )}
       </div>
@@ -213,6 +220,7 @@ export function AlisMoneyBlock({
           onSaved={(party) => onChange({ partyId: party.id })}
         />
       )}
+      {staff.dialog}
     </>
   );
 }

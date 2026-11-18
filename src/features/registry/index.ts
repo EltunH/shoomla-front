@@ -29,6 +29,7 @@ export {
 export { TaskTypeFormDialog } from './components/TaskTypeFormDialog';
 export { FinCategoryFormDialog } from './components/FinCategoryFormDialog';
 export { useQuickFinCategory } from './hooks/useQuickFinCategory';
+export { useNewStaff } from './hooks/useNewStaff';
 export { MaterialFormDialog } from './components/MaterialFormDialog';
 export { catalogKeys } from './api/catalogApi';
 export { catalogPermissions } from './permissions';

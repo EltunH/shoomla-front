@@ -2,9 +2,10 @@ import { Users } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { todayIso } from '@/features/plantings';
+import { useNewStaff } from '@/features/registry';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
-import { ComingSoon, ErrorState, Select } from '@/shared/ui';
+import { ErrorState, Select } from '@/shared/ui';
 import { useExpenseSummaryQuery, useSalaryMonthQuery } from '../api/useFinanceQueries';
 import type { PaymentPayee } from '../types';
 import { PaymentDialog } from './PaymentDialog';
@@ -78,6 +79,7 @@ export function SalaryBanner({ farmId, canWrite }: { farmId: string | null; canW
   const noStaff = data?.staffCount === 0;
   const [isOpen, setIsOpen] = useState(false);
   const [payee, setPayee] = useState<PaymentPayee | null>(null);
+  const staff = useNewStaff();
 
   return (
     <section className="rounded-card border border-border bg-surface px-[18px] py-[15px]">
@@ -100,17 +102,15 @@ export function SalaryBanner({ farmId, canWrite }: { farmId: string | null; canW
                 : ' '}
           </p>
         </div>
-        {canWrite && data && noStaff && (
-          // The employee form comes with the employee registry.
-          <ComingSoon className="flex-none">
-            <button
-              type="button"
-              disabled
-              className="rounded-control border border-border bg-surface px-[15px] py-[9px] text-compact leading-[normal] font-semibold text-ink-2"
-            >
-              {t('finance.expenses.addStaff')}
-            </button>
-          </ComingSoon>
+        {staff.canAdd && farmId !== null && data && noStaff && (
+          // The worker form «Aylıq maaşlı» for this orchard (P:1756-1761, P:12054; audit F-15, S3 RS1b).
+          <button
+            type="button"
+            onClick={() => staff.open(farmId)}
+            className="flex-none rounded-control border border-border bg-surface px-[15px] py-[9px] text-compact leading-[normal] font-semibold text-ink-2 hover:bg-canvas"
+          >
+            {t('finance.expenses.addStaff')}
+          </button>
         )}
         {canWrite && data && !noStaff && (
           <button
@@ -138,6 +138,7 @@ export function SalaryBanner({ farmId, canWrite }: { farmId: string | null; canW
         />
       )}
       {payee && <PaymentDialog payee={payee} onClose={() => setPayee(null)} />}
+      {staff.dialog}
     </section>
   );
 }

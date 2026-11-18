@@ -5,6 +5,7 @@ import { useCurrentUser } from '@/features/auth';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { fromScaled, QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
+import { useNewStaff } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
@@ -189,7 +190,7 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
     .filter((person) => person.active)
     .map((person) => ({ value: person.id, label: person.name }));
   // The full worker form belongs to a module not built yet: the add row shows «tezliklə» (Q17).
-  const personAdd = { fullLabel: t('finance.payment.addPerson') };
+  const staff = useNewStaff();
   // Oldest first, like the allocator closes them (P:15824).
   const rows = (party.data?.items ?? []).toSorted((a, b) =>
     a.businessDate.localeCompare(b.businessDate),
@@ -367,7 +368,7 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
                   onChange={(id) => change({ assignedById: id })}
                   placeholder={t('finance.payment.personPlaceholder')}
                   emptyText={t('finance.payment.noPerson')}
-                  add={personAdd}
+                  add={staff.add(payee.farmId, (id) => change({ assignedById: id }))}
                   inputClassName="px-3 py-[10px]"
                 />
               )}
@@ -387,7 +388,7 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
                 onChange={(id) => change({ executedById: id })}
                 placeholder={t('finance.payment.personPlaceholder')}
                 emptyText={t('finance.payment.noPerson')}
-                add={personAdd}
+                add={staff.add(payee.farmId, (id) => change({ executedById: id }))}
                 inputClassName="px-3 py-[10px]"
               />
             )}
@@ -440,6 +441,7 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
           </Field>
         </div>
       </form>
+      {staff.dialog}
     </Modal>
   );
 }

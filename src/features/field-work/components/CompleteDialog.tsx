@@ -17,6 +17,7 @@ import {
 import { useFieldArray, useForm, useWatch, type Path } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 import { termVars, useTerm } from '@/features/farm-scope';
+import { useNewStaff } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useFieldError } from '@/shared/i18n';
@@ -893,7 +894,7 @@ export function CompleteDialog({
   }));
   const varietyOptions = planted.map((id) => ({ value: id, label: lookups.varietyName(id) }));
   const batchOptions = spendable.map((item) => ({ value: item.id, label: batchLabel(item) }));
-  const personAdd = { fullLabel: t('fieldWork.complete.addPerson') };
+  const staff = useNewStaff();
 
   return (
     <Modal
@@ -1647,7 +1648,12 @@ export function CompleteDialog({
                         options={personOptions}
                         placeholder={t('fieldWork.complete.personPlaceholder')}
                         emptyText={t('fieldWork.complete.noMatch')}
-                        add={personAdd}
+                        add={staff.add(entry.farmId, (id) =>
+                          form.setValue('assignedById', id, {
+                            shouldDirty: true,
+                            shouldValidate: true,
+                          }),
+                        )}
                         inputClassName="text-compact"
                       />
                     )}
@@ -1668,7 +1674,12 @@ export function CompleteDialog({
                           options={personOptions}
                           placeholder={t('fieldWork.complete.personPlaceholder')}
                           emptyText={t('fieldWork.complete.noMatch')}
-                          add={personAdd}
+                          add={staff.add(entry.farmId, (id) =>
+                            form.setValue('paidById', id, {
+                              shouldDirty: true,
+                              shouldValidate: true,
+                            }),
+                          )}
                           inputClassName="text-compact"
                         />
                       )}
@@ -1833,6 +1844,7 @@ export function CompleteDialog({
         )}
         <p className="-mt-1 text-[11px] text-subtle">{t('fieldWork.complete.factNote')}</p>
       </form>
+      {staff.dialog}
     </Modal>
   );
 }

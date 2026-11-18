@@ -4483,7 +4483,7 @@ export const financeHandlers = [
   http.get(`${v1}/finance/salaries`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
-    const scoped = farmsOf(request);
+    const scoped = heldFarmsOf(request);
     if (!scoped) return outOfScope();
     const month = params(request).get('month') ?? todayIso().slice(0, 7);
     const farmIds = scoped.map((farm) => farm.id);
@@ -4503,7 +4503,7 @@ export const financeHandlers = [
   http.post(`${v1}/finance/salaries/preview`, async ({ request }) => {
     const denied = guard(request, WRITERS);
     if (denied) return denied;
-    const scoped = farmsOf(request);
+    const scoped = heldFarmsOf(request);
     if (!scoped) return outOfScope();
     const body = salaryPreviewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -4518,7 +4518,7 @@ export const financeHandlers = [
   http.post(`${v1}/finance/salaries/calculate`, async ({ request }) => {
     const denied = guard(request, WRITERS);
     if (denied) return denied;
-    const scoped = farmsOf(request);
+    const scoped = heldFarmsOf(request);
     if (!scoped) return outOfScope();
     const body = salaryBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));

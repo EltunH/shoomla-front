@@ -21,6 +21,7 @@ import {
   FinCategoryFormDialog,
   PartyFormDialog,
   usePartyPickerQuery,
+  useNewStaff,
   useQuickFinCategory,
 } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
@@ -370,7 +371,7 @@ export function ExpenseDrawer({
     distinctVarietyIds(membersOf(value).flatMap((parcel) => plantings.plantingsOf(parcel.id))).map(
       (id) => ({ value: id, label: plantings.varietyName(id) }),
     );
-  const personAdd = { fullLabel: t('finance.payment.addPerson') };
+  const staff = useNewStaff();
 
   function pickParty(id: string) {
     setPartyId(id);
@@ -458,6 +459,8 @@ export function ExpenseDrawer({
     value: string,
     onChange: (id: string) => void,
     control: object,
+    // A new person has no kassa permission yet (P:9596): not put into the payer picker (owner Q310 a).
+    handOver = true,
   ) => (
     <SearchSelect
       {...control}
@@ -469,7 +472,15 @@ export function ExpenseDrawer({
       }}
       placeholder={t('finance.payment.personPlaceholder')}
       emptyText={t('finance.payment.noPerson')}
-      add={personAdd}
+      add={staff.add(
+        farmId,
+        handOver
+          ? (id) => {
+              onChange(id);
+              touch();
+            }
+          : undefined,
+      )}
       inputClassName="px-3 py-[10px]"
     />
   );
@@ -911,7 +922,7 @@ export function ExpenseDrawer({
                   required
                   error={errors.paidById}
                 >
-                  {(control) => personPicker(payerOptions, paidById, setPaidById, control)}
+                  {(control) => personPicker(payerOptions, paidById, setPaidById, control, false)}
                 </Field>
               )}
             </div>
@@ -1011,6 +1022,7 @@ export function ExpenseDrawer({
           drawer={{ kind: 'EXPENSE', farmId, onSaved: pickCategory }}
         />
       )}
+      {staff.dialog}
     </Drawer>
   );
 }
