@@ -79,7 +79,9 @@ widening shared types (nullable `receivedOn`, `parcelId`), so a slice that widen
 screens that read it; gate scripts run one at a time (writing files into the repo reloads the dev server and resets the
 MSW data; no `page.goto` mid-run; failures via `lib.mjs` `mswUse`). Group gate cost: 49 + 19 min for five inventories.
 
-NEXT: nothing in progress. The owner picks the next group, e.g. the Q139 a finance mock scope, or the catalogue tabs
+NEXT (owner 2026-11-18): group RC, registry catalogue tabs AR-02 part 1 (`task_plan.md` group RC); start with
+«Group run order» step 1 (inventories + prototype live runs), the i18n per-module pre-step, then one question file.
+Was: nothing in progress. The owner picks the next group, e.g. the Q139 a finance mock scope, or the catalogue tabs
 AR-02 (Reyestr Materiallar / Əməliyyat növləri, which the Q189 / Q193 texts point to). Start with «Group run order»
 step 1.
 

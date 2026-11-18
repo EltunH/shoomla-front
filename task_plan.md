@@ -662,6 +662,15 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      Step 1 (inventories + prototype live runs): Status: complete (session 36, five drafts, 115 element rows, 159
      behaviour rows). Step 2 question file `docs/questions/import-im.md` (Q160 .. Q179): answered 2026-11-17 (Q165 b and
      Q166 b differ from the defaults, the rest default). Step 3 build: complete 2026-11-17 (IM1a `eab6511`, IM1b `5f3d1ae`, IM2 `eba7bb0`, IM3 `b952a92`, IM4 `9636eed` budget + `fd7eb29`). Step 4: complete 2026-11-17 (full unit 1661/1661, e2e 42/42 by hand; gate `docs/inventory/gates/registry-import-im.md` round 1 fail 49 min, fixes `a0652e8` / `2a3dc98` + owner Q196 b widened; round 2 pass 19 min; five inventories in `docs/inventory/` complete). Group IM COMPLETE; pushed `c7deb2f` (verify 1669/1669, e2e 42/42), wiki ingest done; next group: owner picks (Q139 a finance mock scope, or catalogue tabs AR-02).
+   - Next group (owner 2026-11-18 session 37, «A reyestr vacib yerdi, dəqiqliklə, səhvsiz»): RC, registry catalogue
+     tabs, audit AR-02 part 1: Məhsullar, Sortlar, Əməliyyatlar, Materiallar, Vahidlər, İtki səbəbləri, Maliyyə
+     kateqoriyaları (maps `wiki/prototype/Registry Catalog Logic.md`, `Registry Catalog 2 Logic.md`); part 2 later
+     (İşçilər, Günəmuzd kateqoriyaları, Sistem girişi & Rollar, Tənzimləmələr: `Registry Staff Logic.md`,
+     `Registry Users Logic.md`, `Registry Settings Logic.md`). Pre-step proposed: i18n texts loaded per module (entry
+     bundle 229.2 / 230 KB) instead of another budget raise. Cascade rows to close: audit D-7, D-8, D-9, F-15, the
+     «tezliklə» links in `ExpenseDrawer.tsx`, `CapexDrawer.tsx`, `SalaryDialog.tsx`, import texts Q189 / Q193.
+     Catalogues are read by every module: each slice brief lists every reader (grep) and the builder live-checks them
+     (memory `shared-type-widening`). Step 1 (inventories + live runs): pending.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
