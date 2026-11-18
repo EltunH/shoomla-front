@@ -53,6 +53,29 @@
 
 ## RESUME HERE (next session)
 
+RC5 built (on recommendations, answers pending), 2026-11-18, not pushed, no gate: `c1418dc` bundle total 838 → 845 KB
+(own commit; 842.2 KB with RC5; 836.1 KB at `9e0d330` is the RC4 handoff figure, not re-measured), `7d79a3e`
+feat(registry) «Əməliyyatlar» (`tasksTab` in `src/features/registry/catalogTabs.ts`, `TaskTypeFormDialog`,
+`TaskTypeDetail`, `TaskMaterialCell`, `TaskNormCell`, `TaskBanner`, `api/tasksApi.ts`; mock
+`src/mocks/handlers/taskTypes.ts` now serves `GET /v1/task-types` (moved from `handlers/fieldWork.ts`) plus POST,
+PATCH, DELETE, delete-impact; `TASK_TYPES` in `src/mocks/fieldWork.ts` is a `TaskTypeRecord[]` with `updatedAt`,
+`norm`, base rows in every orchard f1 .. f5 in the prototype order with «Parsinka basdırma», a `systemKey` on every base
+row, user tasks «Kölgələmə toru» / «Baxış işi» (Quba) and «Tor çəkmə» / «Torpaq yumşaltma» (Şamaxı), two completed
+August «Tor çəkmə» lines Sİ-033 / Sİ-034 (`docSequence` 34), `resetTaskTypes()` in `resetMockDb`; the complete
+preview's norm check reads the hand norm before the median; the Operator reads `GET /v1/units`). Frame changes: `cells`
+(was `cell`; varieties moved), `Banner`, `lockedStatus`, `detailFromName`, `phoneTable`, `detail.wide`, the action `Th`
+`relative` (sr-only label inside the phone scroller), the blocked delete text for tasks. Plan drawer «+ Yeni əməliyyat
+növü… (tam forma)» opens the form and puts the saved or duplicate task into the line (Q251 a; «Tezliklə» gone). Built
+on Q236 .. Q251 (Q243 b, Q244 b, Q249 b; Q250 a: import / export deferred) and frame Q200 a, Q201 a, Q202 a, Q215 a;
+new Q276 (a used task type is not deleted) and Q277 (a planner adds from the drawer). AN-224 .. AN-229 filed. Tests:
+`registryCatalogRc5.test.tsx` 33 (32 red first; B-53 a regression check), `registryCatalogRc5Dialogs.test.tsx` 31 (all
+red first; 4 test bugs fixed after the code: confirm role), `registryCatalogRc5Readers.test.tsx` 6 (5 red first; one
+regression check); RC1 .. RC5 192/192; reader files 66 / 1097 green. Own live run `scripts/parity/s3-rc/rc5-app.mjs
+[width] [part]` → `out/rc5-app-{1280,390}-{part}.txt` vs `rc5-proto-*`: equal apart from answer-dependent rows, mock
+seed data and RC1 frame residuals (inventory «Build»); fixed in the run: page side scroll at 390 (sr-only header).
+Process note: `schemas.ts` was appended with a heredoc and three small files patched with an inline Python heredoc
+(rule 9). e2e not run (group gate later). NEXT: owner answers (Q236 .. Q251, Q276, Q277), RC6.
+
 RC4 built (on recommendations, answers pending), 2026-11-18, not pushed, no gate: `24aa331` bundle total 834 → 838 KB
 (own commit; 832.8 KB at `e0cdcda`, 836.2 KB with RC4), `2e2862c` feat(registry) «Sortlar» (`varietiesTab` in
 `src/features/registry/catalogTabs.ts`, `VarietyFormDialog`, `VarietyDetail`, `VarietyColorCell`, `api/varietiesApi.ts`;

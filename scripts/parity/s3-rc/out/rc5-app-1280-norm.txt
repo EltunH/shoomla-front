@@ -1,0 +1,22 @@
+N Budama before: ["","yoxdur — median işləyir"]
+N focus + Tab (no typing): {"toast":[]}
+N enter «0»: {"value":"0","ph":"yoxdur — median işləyir","invalid":"true","error":"Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5).","toast":[]}
+N enter «.»: {"value":".","ph":"yoxdur — median işləyir","invalid":"true","error":"Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5).","toast":[]}
+N enter «,»: {"value":",","ph":"yoxdur — median işləyir","invalid":"true","error":"Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5).","toast":[]}
+N enter «-3»: {"value":"-3","ph":"yoxdur — median işləyir","invalid":"true","error":"Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5).","toast":[]}
+N enter «-»: {"value":"-","ph":"yoxdur — median işləyir","invalid":"true","error":"Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5).","toast":[]}
+N enter «abc»: {"value":"abc","ph":"yoxdur — median işləyir","invalid":"true","error":"Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5).","toast":[]}
+N enter «12abc»: {"value":"12abc","ph":"yoxdur — median işləyir","invalid":"true","error":"Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5).","toast":[]}
+N enter «1,5»: {"value":"1,5","ph":"yoxdur — median işləyir","invalid":"false","error":null,"toast":["✓","Yadda saxlanıldı","×"]}
+N enter «1.5»: {"value":"1,5","ph":"yoxdur — median işləyir","invalid":"false","error":null,"toast":["✓","Yadda saxlanıldı","×"]}
+N enter «  »: {"value":"","ph":"yoxdur — median işləyir","invalid":"false","error":null,"toast":["✓","Yadda saxlanıldı","×"]}
+N enter «400»: {"value":"400","ph":"yoxdur — median işləyir","invalid":"false","error":null,"toast":["✓","Yadda saxlanıldı","×"]}
+N enter «400»: {"value":"400","ph":"yoxdur — median işləyir","invalid":"false","error":null,"toast":[]}
+N type «7» per key (no save): {"value":"4007","toast":[]}
+N Escape in input: {"toast":[],"value":"400"}
+N all norm cells: ["Dərmanlama → input[|digər bağdan: 25 cərgə]","Suvarma → input[|yoxdur — median işləyir]","Fertiqasiya → input[|yoxdur — median işləyir]","Budama → input[400|yoxdur — median işləyir]","Gübrələmə → input[|yoxdur — median işləyir]","Parsinka basdırma → input[|digər bağdan: 150 ədəd]","İplə bağlama → input[|yoxdur — median işləyir]","Ot biçini → input[|yoxdur — median işləyir]","Məhsul yığımı → input[|yoxdur — median işləyir]","Scouting → — müşahidə işi (kəmiyyətsiz)","Kölgələmə toru → input[400|yoxdur — median işləyir]","Baxış işi → — müşahidə işi (kəmiyyətsiz)"]
+N toggle before: "Tələb olunmur"
+N toggle click: {"toast":["✓","Yadda saxlanıldı","×"],"label":"Tələb olunur","style":{"box":"671,549 113x26","backgroundColor":"rgb(240, 253, 244)","color":"rgb(21, 128, 61)","borderTopColor":"rgb(22, 163, 74)"}}
+N toggle dblclick: {"toast":["✓","Yadda saxlanıldı","×"],"label":"Tələb olunmur"}
+N Quba Budama before switch: "Budama ¦ Adi iş ¦ cərgə ¦ btn[Tələb olunmur] ¦ input[400|yoxdur — median işləyir] ¦ switch ¦ "
+N Şamaxı rows: ["Dərmanlama ¦ Dərman-gübrə ¦ cərgə ¦ həmişə (dərman-gübrə) ¦ input[25|yoxdur — median işləyir] ¦ switch ¦ ","Suvarma ¦ Suvarma ¦ cərgə ¦ btn[Tələb olunmur] ¦ input[|yoxdur — median işləyir] ¦ switch ¦ ","Fertiqasiya ¦ Suvarma ¦ cərgə ¦ btn[Tələb olunmur] ¦ input[|yoxdur — median işləyir] ¦ sistem qeydi — söndürülmür ¦ ","Budama ¦ Adi iş ¦ cərgə ¦ btn[Tələb olunmur] ¦ input[|digər bağdan: 400 cərgə] ¦ switch ¦ ","Gübrələmə ¦ Dərman-gübrə ¦ cərgə ¦ həmişə (dərman-gübrə) ¦ input[|yoxdur — median işləyir] ¦ switch ¦ ","Parsinka basdırma ¦ Adi iş ¦ ədəd ¦ btn[Tələb olunur] ¦ input[150|yoxdur — median işləyir] ¦ switch ¦ ","İplə bağlama ¦ Adi iş ¦ metr ¦ btn[Tələb olunur] ¦ input[|yoxdur — median işləyir] ¦ switch ¦ ","Ot biçini ¦ Adi iş ¦ cərgə ¦ btn[Tələb olunmur] ¦ input[|yoxdur — median işləyir] ¦ switch ¦ ","Məhsul yığımı ¦ Adi iş ¦ kq ¦ btn[Tələb olunmur] ¦ input[|yoxdur — median işləyir] ¦ sistem qeydi — söndürülmür ¦ ","Scouting ¦ Adi iş ¦ müşahidə (kəmiyyətsiz) ¦ btn[Tələb olunmur] ¦ — müşahidə işi (kəmiyyətsiz) ¦ switch ¦ ","Tor çəkmə ¦ Adi iş ¦ metr ¦ btn[Tələb olunur] ¦ input[400|yoxdur — median işləyir] ¦ switch ¦ pencil","Torpaq yumşaltma ¦ Adi iş ¦ ha ¦ btn[Tələb olunmur] ¦ input[1,5|yoxdur — median işləyir] ¦ switch ¦ pencil"]

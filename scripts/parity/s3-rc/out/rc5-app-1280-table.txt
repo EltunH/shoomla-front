@@ -1,0 +1,32 @@
+T view: {"head":["Əməliyyatlar","Reyestr · 12 qeyd"],"th":["ƏMƏLİYYAT","QRUP","VAHİD","MATERİAL TƏLƏBİ","NORMA — ADAMBAŞI/GÜN","STATUS","ƏMƏLİYYATLAR"],"rowCount":12,"rows":["Dərmanlama ¦ Dərman-gübrə ¦ cərgə ¦ həmişə (dərman-gübrə) ¦ input[|digər bağdan: 25 cərgə] ¦ switch ¦ ","Suvarma ¦ Suvarma ¦ cərgə ¦ btn[Tələb olunmur] ¦ input[|yoxdur — median işləyir] ¦ switch ¦ ","Fertiqasiya ¦ Suvarma ¦ cərgə ¦ btn[Tələb olunmur] ¦ input[|yoxdur — median işləyir] ¦ sistem qeydi — söndürülmür ¦ ","Budama ¦ Adi iş ¦ cərgə ¦ btn[Tələb olunmur] ¦ input[|yoxdur — median işləyir] ¦ switch ¦ ","Gübrələmə ¦ Dərman-gübrə ¦ cərgə ¦ həmişə (dərman-gübrə) ¦ input[|yoxdur — median işləyir] ¦ switch ¦ ","Parsinka basdırma ¦ Adi iş ¦ ədəd ¦ btn[Tələb olunur] ¦ input[|digər bağdan: 150 ədəd] ¦ switch ¦ ","İplə bağlama ¦ Adi iş ¦ metr ¦ btn[Tələb olunur] ¦ input[|yoxdur — median işləyir] ¦ switch ¦ ","Ot biçini ¦ Adi iş ¦ cərgə ¦ btn[Tələb olunmur] ¦ input[|yoxdur — median işləyir] ¦ switch ¦ ","Məhsul yığımı ¦ Adi iş ¦ kq ¦ btn[Tələb olunmur] ¦ input[|yoxdur — median işləyir] ¦ sistem qeydi — söndürülmür ¦ ","Scouting ¦ Adi iş ¦ müşahidə (kəmiyyətsiz) ¦ btn[Tələb olunmur] ¦ — müşahidə işi (kəmiyyətsiz) ¦ switch ¦ ","Kölgələmə toru ¦ Dərman-gübrə ¦ metr ¦ həmişə (dərman-gübrə) ¦ input[400|yoxdur — median işləyir] ¦ switch ¦ pencil","Baxış işi ¦ Adi iş ¦ müşahidə (kəmiyyətsiz) ¦ btn[Tələb olunmur] ¦ — müşahidə işi (kəmiyyətsiz) ¦ switch ¦ pencil"],"cards":0}
+T primary: "Yeni əməliyyat"
+T banner box: {"box":"266,154 984x76","backgroundColor":"rgb(248, 250, 252)","borderTopColor":"rgb(238, 242, 246)","borderRadius":"10px","padding":"10px 13px","marginBottom":"12px","gap":"8px"}
+T banner text: {"box":"302,165 934x54","fontSize":"12px","color":"rgb(100, 116, 139)","lineHeight":"18px"}
+T banner text verbatim: "Yeni iş növü üçün yuxarıdakı «+ Yeni əməliyyat» düyməsindən istifadə edin — material tələbi isə hər sətirdəki açarla dəyişir.\nNorma necə hesablanır: adambaşı/gün = işin həcmi ÷ işləyən nəfər sayı. Xana boşdursa, bu bağda bu iş növünün son 10 qeydinin medianı (ortanc dəyəri) işləyir. Kişi və qadın üçün norma eynidir — fərq yalnız gündəlik haqdadır."
+T banner b: {"box":"302,184 140x15","color":"rgb(51, 65, 85)","fontWeight":"700"}
+T banner icon: {"box":"280,166 14x14","color":"rgb(148, 163, 184)","width":"14px","height":"14px","marginTop":"1px"}
+T th: {"box":"267,299 132x39","fontSize":"11.5px","color":"rgb(148, 163, 184)","fontWeight":"600","padding":"12px 20px","textTransform":"uppercase","letterSpacing":"0.46px","cursor":"pointer"}
+T th last (empty) cursor: {"box":"1177,299 72x39","cursor":"auto"}
+T Budama row: {"box":"267,532 982x67","borderTopColor":"rgb(241, 245, 249)","height":"67px"}
+T Budama td0: {"box":"267,532 132x67","color":"rgb(15, 23, 42)","fontWeight":"600","fontSize":"13px","padding":"13px 20px","cursor":"pointer"}
+T Budama td1: {"box":"399,532 107x67","color":"rgb(71, 85, 105)","fontSize":"13px","padding":"13px 20px","cursor":"auto"}
+T Budama toggle: {"box":"671,545 123x40","fontSize":"11.5px","fontWeight":"700","borderRadius":"8px","padding":"5px 11px","borderTopColor":"rgb(226, 232, 240)","backgroundColor":"rgb(255, 255, 255)","color":"rgb(148, 163, 184)","gap":"6px"}
+T Budama toggle icon: {"box":"683,559 12x12","width":"12px","height":"12px"}
+T Budama input: {"box":"833,549 172x33","fontSize":"12.5px","borderTopColor":"rgb(226, 232, 240)","borderRadius":"8px","padding":"8px 10px","maxWidth":"240px","color":"rgb(15, 23, 42)","width":"172.094px"}
+T Budama input attrs: ["text","tnum","",null]
+T Budama switch: {"box":"1045,553 40x22","width":"40px","height":"22px","backgroundColor":"rgb(22, 163, 74)","borderRadius":"11px"}
+T Budama switch title: "Aktivdir"
+T Dərmanlama material text: {"box":"651,338 163x60","color":"rgb(71, 85, 105)","fontSize":"13px"}
+T Məhsul yığımı status: {"box":"1025,846 152x67","color":"rgb(71, 85, 105)","fontSize":"13px"}
+T Fertiqasiya status (Q239 a): "sistem qeydi — söndürülmür"
+T Scouting norm: {"box":"813,913 212x67","color":"rgb(71, 85, 105)","fontSize":"13px"}
+T Budama hover bg: "rgb(248, 250, 252)"
+T Budama off confirm: ["«Budama» deaktiv edilsin?","Qeyd Reyestrdə qalır, amma heç bir seçimdə görünməyəcək. İstənilən vaxt yenidən aktiv edə bilərsiniz.","Ləğv et","Deaktiv et"]
+T Budama off: {"toast":["✓","Budama — deaktiv edildi","×"],"op":"0.5","title":"Deaktivdir — seçimlərdə görünmür"}
+T Budama on: {"toast":["✓","Budama — deaktiv edildi","×","✓","Budama — aktivləşdirildi","×"],"op":"1"}
+T sort Vahid asc: ["Dərmanlama·cərgə","Suvarma·cərgə","Fertiqasiya·cərgə","Budama·cərgə","Gübrələmə·cərgə","Ot biçini·cərgə","Parsinka basdırma·ədəd","Məhsul yığımı·kq","İplə bağlama·metr","Kölgələmə toru·metr","Scouting·müşahidə (kəmiyyətsiz)","Baxış işi·müşahidə (kəmiyyətsiz)"]
+T search «cərgə»: {"n":6,"rows":["Dərmanlama","Suvarma","Fertiqasiya","Budama","Gübrələmə","Ot biçini"]}
+T search «tələb olunur»: {"n":0,"rows":[]}
+T search «dərman»: {"n":3,"rows":["Dərmanlama","Gübrələmə","Kölgələmə toru"]}
+T search «zzz»: {"n":0,"rows":[]}
+X action cell buttons (Q244 b): ["Redaktə et: Kölgələmə toru|32x32|rgb(226, 232, 240)"]

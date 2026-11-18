@@ -1183,6 +1183,42 @@ Tövsiyəm: a. İstifadəçi eyni sortu nəzərdə tutur; xəta onu siyahıya qa
 yaratma cavabında «mövcud sort» halıdır (AN-219-a əlavə).
 Cavab:
 
+### Q276 - [RC5] İş qeydi olan əməliyyat növünün silinməsi
+
+RC5 qurularkən çıxıb (2026-11-18). Q274 (məhsul) və Q230 (sort) ilə eyni tipdir. Prototip istifadəçi əməliyyat növünün
+silinməsini heç vaxt bloklamır: «Bu qeydlə bağlı 2 iş qeydi var — silinsə tarixçə köhnə adla qalır» yazır və silir
+(P:9696, P:9671; canlı L-11 `rc5-proto-1280-actcell.txt`), çünki prototipin iş sətirləri növün adını mətn kimi saxlayır.
+App-də iş sətirləri növü adla yox, id ilə saxlayır (`src/mocks/fieldWork.ts` `taskTypeId`,
+`src/features/field-work/hooks/useFieldWorkLookups.ts` `taskName`) və Q249 b tövsiyəsi ilə cari adı göstərir:
+silinmiş növün adı jurnal, tabel, ixrac və maliyyə ekranlarında «—» olardı. Mock-da Şamaxı Bağının «Tor çəkmə» növünün
+2 tamamlanmış sətri bu haldır.
+
+- a) iş qeydi onu işlədirkən silinmir: pəncərə «Tor çəkmə 2 iş qeydində istifadə olunur — silinmir. Seçimlərdən
+  çıxarmaq üçün status açarı ilə deaktiv edin.» yazır, «Sil» sönükdür; istifadəsiz növ sərbəst silinir.
+- b) prototip kimi silinir; backend silinmiş növün adını köhnə sətirlər üçün saxlayır (hər iş sətri cavabı növün adını
+  da qaytarmalıdır: yeni API ehtiyacı və növ adı oxuyan bütün ekranların dəyişməsi).
+
+Default: a.
+Tövsiyəm: a. Söndürmə növü seçimlərdən onsuz da çıxarır və tarixçəni toxunulmaz saxlayır; Q274 və Q230 ilə bir qayda
+olur. b üçün jurnal, tabel, ixrac və maliyyə ekranlarının növ adını başqa yerdən oxuması lazımdır.
+Cavab:
+
+### Q277 - [RC5] Reyestr hüququ olmayan planlayıcının plan pəncərəsindən yeni əməliyyat növü
+
+RC5 qurularkən çıxıb (2026-11-18). Q268 (maliyyə drawer-i) ilə eyni mövzudur. Prototipdə plan pəncərəsinin «+ Yeni
+əməliyyat növü… (tam forma)» sətri planı açan hər kəsə görünür (P:14085). App-də planı Sahib, Menecer və Operator açır
+(`src/features/field-work/permissions.ts:4`), Reyestri isə yalnız Sahib və Menecer yazır (Q201 a). Operator bu sətirlə
+növ yaratmaq üçün vahid siyahısını da oxumalıdır (`GET /v1/units`).
+
+- a) planlayıcılar (Operator da) drawer-dən növ əlavə edir, icazəni backend verir; Operator vahid siyahısını oxuyur
+  (AN-224).
+- b) Reyestr yazma hüququ olmayana bu sətir gizlidir.
+
+Default: a.
+Tövsiyəm: a. Q268 tövsiyəsi ilə eyni: Operator səhər planını yazarkən növ yoxdursa, işi dayandırmamalıdır. İcazəni
+backend yoxlayır; Reyestr tabı Operatora yenə görünmür.
+Cavab:
+
 ## Əvvəlki sessiyalardan açıq suallar
 
 Bunlar `MORNING_QUESTIONS.md`-dədir və cavabsızdır; burada da cavablaya bilərsiniz.
@@ -1291,5 +1327,7 @@ Cavab:
 | Q268      | RCQ-RC7-8  | registry-catalog-fincats-rc7.md     |
 | Q269      | RCQ-RC7-9  | registry-catalog-fincats-rc7.md     |
 | Q270      | RCQ-RC7-10 | registry-catalog-fincats-rc7.md     |
+| Q276      | (RC5)      | registry-catalog-tasks-rc5.md       |
+| Q277      | (RC5)      | registry-catalog-tasks-rc5.md       |
 | Q180      | (IM1a)     | MORNING_QUESTIONS.md                |
 | Q181      | (IM1a)     | MORNING_QUESTIONS.md                |
