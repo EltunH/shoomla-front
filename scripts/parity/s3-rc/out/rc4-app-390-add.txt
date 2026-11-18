@@ -1,0 +1,20 @@
+A open: {"box":"20,203 350x495|pad 16px 24px|rad 16px","text":["Yeni sort","Sort adı *","Məhsul *","Alma","Şaftalı","Nar","Armud","Fındıq","Yetişmə (istəyə bağlı)","Saxlama (ay) (istəyə bağlı)","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.","Əlavə et","Ləğv et"],"fields":["text=|məs. Qırmızı Aport|max 120|302x44|rgb(226, 232, 240)|rgb(255, 255, 255)|13.5px","select=Alma[Alma/Şaftalı/Nar/Armud/Fındıq]|302x42|rgb(226, 232, 240)|rgb(255, 255, 255)|13.5px","text=|məs. Payız|max -1|302x44|rgb(226, 232, 240)|rgb(255, 255, 255)|13.5px","text=|məs. 4-6|max -1|302x44|rgb(226, 232, 240)|rgb(255, 255, 255)|13.5px"],"buttons":["Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39|disabled=true","Ləğv et|rgb(255, 255, 255)|rgb(51, 65, 85)|pointer|88x39|disabled=false"],"error":[]}
+A name «»: "Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39|disabled=true"
+A name «Q»: "Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39|disabled=true"
+A name « Q »: "Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39|disabled=true"
+A name «Qı»: "Əlavə et|rgb(22, 163, 74)|rgb(255, 255, 255)|pointer|91x39|disabled=false"
+A name «   »: "Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39|disabled=true"
+A Tab x3 focus: "INPUT|məs. 4-6"
+A Escape open: false
+A dup «golden delicious» on Alma: {"open":true,"error":["«golden delicious» adlı sort bu məhsulda artıq var — dublikat yaradılmadı."],"toast":[],"rows":[]}
+A dup «GOLDEN-DELICIOUS» on Alma: {"open":true,"error":["«GOLDEN-DELICIOUS» adlı sort bu məhsulda artıq var — dublikat yaradılmadı."],"toast":[],"rows":[]}
+A dup «Golden» on Alma: {"open":true,"error":["«Golden» adlı sort bu məhsulda artıq var — dublikat yaradılmadı."],"toast":[],"rows":[]}
+A dup «gulöyşe» on Nar: {"open":true,"error":["«gulöyşe» adlı sort bu məhsulda artıq var — dublikat yaradılmadı."],"toast":[],"rows":[]}
+A dup «Fuji» on Alma: {"open":true,"error":["«Fuji» adlı sort bu məhsulda artıq var — dublikat yaradılmadı."],"toast":[],"rows":[]}
+A «Fuji» on Armud: {"open":false,"error":null,"toast":["✓","«Fuji» adı başqa məhsulda var — sort «Fuji (armud)» kimi yazıldı (hesablar qarışmasın).","×","✓","Yadda saxlanıldı","×"],"rows":[]}
+A «fuji» on Armud again: {"open":true,"error":["«fuji (armud)» adlı sort bu məhsulda artıq var — dublikat yaradılmadı."],"toast":["✓","«Fuji» adı başqa məhsulda var — sort «Fuji (armud)» kimi yazıldı (hesablar qarışmasın).","×","✓","Yadda saxlanıldı","×"],"rows":[]}
+A «Konfrans» on Şaftalı: {"open":false,"error":null,"toast":["✓","«Konfrans» adı başqa məhsulda var — sort «Konfrans (şaftalı)» kimi yazıldı (hesablar qarışmasın).","×","✓","Yadda saxlanıldı","×"],"rows":[]}
+A «Gala» on Fındıq: {"open":false,"error":null,"toast":["✓","«Gala» adı başqa məhsulda var — sort «Gala (fındıq)» kimi yazıldı (hesablar qarışmasın).","×","✓","Yadda saxlanıldı","×"],"rows":[]}
+A valid «  Qızıl Əhmədi  » ripen «  Payız » keep «4,5»: {"open":false,"error":null,"toast":["✓","Yadda saxlanıldı","×"],"rows":[]}
+A «Sarı Aport» keep «-3» double click: {"open":false,"error":null,"toast":["✓","Yadda saxlanıldı","×","✓","Yadda saxlanıldı","×"],"rows":[]}
+A Məhsullar Sortlar after adds: ["Alma ¦ Meyvə ¦ kq / ton ¦ Golden, Fuji, Gala, Rozblov, Qızıl Əhmədi, Sa…","Şaftalı ¦ Meyvə ¦ — ¦ Cresthaven, Redhaven, Elegant Lady, Konfrans…","Nar ¦ Meyvə ¦ kq ¦ Gülöyşə","Armud ¦ Meyvə ¦ — ¦ Konfrans, Fuji (armud)","Fındıq ¦ Meyvə ¦ kq ¦ Gala (fındıq)"]

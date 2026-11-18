@@ -1,0 +1,27 @@
+     × V-12, B-2, B-3 (Q228 a): a swatch saves the colour, toasts «Yadda saxlanıldı», moves the ring; the same colour again saves again
+     × V-12, B-5 (Q228 a): a double click writes once; the colour reaches every held orchard’s sort of that name only
+     × V-18, V-19, B-7, B-17: «Yeni sort»: fields, the orchard’s live products (no «Heyva»), default «Alma»; the gate
+     × V-20, B-8 (Q215 a): «golden delicious» on Alma is the product’s sort: the modal stays with the field error
+     × V-20, B-8 (Q215 a): «GOLDEN-DELICIOUS» on Alma is the product’s sort: the modal stays with the field error
+     × V-20, B-8 (Q215 a): «Golden» on Alma is the product’s sort: the modal stays with the field error
+     × V-20, B-8 (Q215 a): «gulöyşe» on Nar is the product’s sort: the modal stays with the field error
+     × V-21, B-9, B-10 (Q232 a): «Fuji» on Armud is saved «Fuji (armud)» with the note toast; «fuji» there again is refused
+     × V-28, B-19: the base detail says «override» while ripen / keep differ; the seed values again clear it
+     × V-25 (Q231 a): user edit: four fields and «Sil»; a rename onto the product’s «Fuji» is refused; a rename and a product change save
+     × V-27, B-26: a user sort no planting holds is deleted freely from its detail
+     × B-32: a read role’s detail has no buttons
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+TestingLibraryElementError: Unable to find an element with the text: Yadda saxlanıldı. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+TestingLibraryElementError: Unable to find an element with the text: Yadda saxlanıldı. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+AssertionError: expected [ 'Alma', 'Şaftalı', 'Nar', …(3) ] to deeply equal [ 'Alma', 'Şaftalı', 'Nar', …(2) ]
+TestingLibraryElementError: Unable to find an element with the text: «golden delicious» adlı sort bu məhsulda artıq var — dublikat yaradılmadı.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+TestingLibraryElementError: Unable to find an element with the text: «GOLDEN-DELICIOUS» adlı sort bu məhsulda artıq var — dublikat yaradılmadı.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+TestingLibraryElementError: Unable to find an element with the text: «Golden» adlı sort bu məhsulda artıq var — dublikat yaradılmadı.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+TestingLibraryElementError: Unable to find an element with the text: «gulöyşe» adlı sort bu məhsulda artıq var — dublikat yaradılmadı.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+TestingLibraryElementError: Unable to find an element with the text: «Fuji» adı başqa məhsulda var — sort «Fuji (armud)» kimi yazıldı (hesablar qarışmasın).. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+Error: [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+TestingLibraryElementError: Unable to find an element with the text: «Fuji» adlı qeyd artıq var — ad dəyişdirilmədi (i/ı, ə/e, boşluq fərqi eyni ad sayılır).. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+Error: [2mexpect([22m[31melement[39m[2m).toHaveTextContent()[22m
+AssertionError: expected <button type="button" …(1)>…(1)</button> to be null
+      Tests  12 failed | 6 passed (18)

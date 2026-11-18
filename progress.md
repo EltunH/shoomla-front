@@ -53,6 +53,31 @@
 
 ## RESUME HERE (next session)
 
+RC4 built (on recommendations, answers pending), 2026-11-18, not pushed, no gate: `24aa331` bundle total 834 → 838 KB
+(own commit; 832.8 KB at `e0cdcda`, 836.2 KB with RC4), `2e2862c` feat(registry) «Sortlar» (`varietiesTab` in
+`src/features/registry/catalogTabs.ts`, `VarietyFormDialog`, `VarietyDetail`, `VarietyColorCell`, `api/varietiesApi.ts`;
+mock `src/mocks/handlers/varieties.ts` now serves `GET/POST /v1/varieties` (moved from `handlers/plantings.ts`) plus
+PATCH, PUT color, DELETE, delete-impact, usage; `VARIETIES` in `src/mocks/plantings.ts` gains `systemKey`, `fullName`,
+`ripen`, `keep`, `updatedAt` over `BASE_VARIETIES`, `resetVarieties()` reseeds). Frame changes: optional non-text
+`cell` (palette), `baseEdit` (base pencil and detail «Redaktə et», no «Sil», hint under the buttons),
+`statusForReaders`; `@/shared/api/queryRoots` gains plantings / field-work / finance roots (a variety write refreshes
+them and the products tab). Drawer «Digər sort…» follows the suffix rule and toasts it (Q232 a). Built on Q225 .. Q235
+(Q233 b: import / export deferred) and frame Q200 a, Q201 a, Q202 a, Q215 a, Q271 a, Q273 a; new Q275 (typed full
+name of a base sort in the drawer). AN-218 .. AN-223 filed. Tests: `registryCatalogRc4.test.tsx` 12 (all red first),
+`registryCatalogRc4Dialogs.test.tsx` 19 (written after the components: 5 red first, the 13 first-run greens checked by
+mutation, 12 went red, `out/rc4-dialogs-mutation-run.txt`), `registryCatalogRc4Readers.test.tsx` 3 (R-c red first;
+R-a / R-b red under the invalidation mutation); RC1 .. RC4 122/122; variety reader files 29 / 568 green. Own live run
+`scripts/parity/s3-rc/rc4-app.mjs [width] [part]` → `out/rc4-app-{1280,390}-{part}.txt` vs `rc4-varieties-*`: equal
+apart from answer-dependent rows and RC1 frame residuals (inventory «Build»); one difference found and fixed (the base
+hint now under «Redaktə et», P:4213-4220). e2e not run (group gate later). NEXT: owner answers (Q225 .. Q235, Q275), RC5.
+
+RC3 fixes A1 / A2, 2026-11-18, not pushed: `1253cad` fix(registry) import cycle: the land key root moved to
+`src/shared/api/queryRoots.ts` (land and registry both read it); a boundaries policy in `.oxlintrc.json` forbids the
+registry to import any feature but auth and farm-scope (it failed on `productsApi.ts:2` before the fix). `e0cdcda`
+fix(registry) orchard term (Q128): the product detail «{{Term}}» / «{{n}} {{term}} bu məhsuldadır» and the blocked
+delete «{{n}} {{term}}/sort qeydində» carry the selected orchard's term (base term in «Bütün bağlar»); tests red first
+(own-term f4 «Sahə», Parsel f2, teskilat@), live `out/rc3-app-{1280,390}-terms.txt`.
+
 RC3 built (on recommendations, answers pending), 2026-11-18, not pushed, no gate: `e90737f` bundle total 830 → 834 KB
 (own commit; 828.9 KB with the RC3 paths stashed, 831.5 KB with them), `542e273` feat(registry) «Məhsullar»
 (`productsTab` in `src/features/registry/catalogTabs.ts`, `ProductFormDialog`, `ProductDetail`,

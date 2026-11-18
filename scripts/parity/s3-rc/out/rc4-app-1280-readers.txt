@@ -1,0 +1,3 @@
+X Kvartallar purple segments before: 0
+X Kvartallar purple segments after the Fuji pick: 2
+X drawer sort options after Gala off: ["Golden","Fuji","Rozblov","Digər sort…"]

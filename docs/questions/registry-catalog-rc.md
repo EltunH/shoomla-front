@@ -1166,6 +1166,23 @@ Tövsiyəm: a. Söndürmə məhsulu seçimlərdən onsuz da çıxarır və tarix
 və maliyyə ekranlarının məhsul adını başqa yerdən oxuması lazımdır, bu böyük işdir və hələ ehtiyac görünmür.
 Cavab:
 
+### Q275 - [RC4] Əkmə pəncərəsində baza sortun tam adı yazılanda
+
+RC4 qurularkən çıxıb (2026-11-18). Q225 a tövsiyəsi ilə baza sortun iki adı var: reyestrdə tam ad («Golden Delicious»),
+seçimlərdə və əkmələrdə çip adı («Golden»). Əkmə pəncərəsində «Digər sort…» ilə «Golden Delicious» yazılanda pəncərə
+siyahıdakı «Golden»i tanımır (yalnız çip adı ilə müqayisə edir, `src/features/plantings/components/PlantingDrawer.tsx`
+`resolveName`), backend isə bu adı Almanın sortu sayıb 409 qaytarır; sahədə «bu sort artıq var» xətası çıxır və əkmə
+yazılmır (`src/mocks/handlers/varieties.ts` `sameProductMatch`). Prototipdə bu yol yoxlanmayıb (prototip çip adları ilə
+işləyir, P:13284).
+
+- a) backend tam adı da tanıyır və mövcud sortun id-sini qaytarır: əkmə «Golden» ilə yazılır, xəta yoxdur.
+- b) belə qalsın: sahədə «sort artıq var» xətası, istifadəçi siyahıdan «Golden»i seçir.
+
+Default: b (indi qurulan).
+Tövsiyəm: a. İstifadəçi eyni sortu nəzərdə tutur; xəta onu siyahıya qaytarır, amma niyəsini demir. Backend üçün bu yalnız
+yaratma cavabında «mövcud sort» halıdır (AN-219-a əlavə).
+Cavab:
+
 ## Əvvəlki sessiyalardan açıq suallar
 
 Bunlar `MORNING_QUESTIONS.md`-dədir və cavabsızdır; burada da cavablaya bilərsiniz.
