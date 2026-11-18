@@ -1147,6 +1147,25 @@ Tövsiyəm: a. «Bütün bağlar» yalnız baxışdır və status orada informas
 deməkdir, hələ ehtiyac görünmür.
 Cavab:
 
+### Q274 - [RC3] Kvartal və ya sortu olan məhsulun silinməsi
+
+RC3 qurularkən çıxıb (2026-11-18). Prototip istifadəçi məhsulunun silinməsini heç vaxt bloklamır: «Bu qeydlə bağlı {n}
+kvartal/sort var — silinsə tarixçə köhnə adla qalır» yazır və silir (P:9699, P:9672), çünki prototipin qeydləri məhsulun
+adını saxlayır. App-də kvartal, sort, əkmə və mövsüm məhsulu adla yox, id ilə saxlayır (`src/mocks/fixtures.ts`
+`productId`, `src/features/land/hooks/useProductName.ts:4-7`): silinmiş məhsulun adı bütün kvartal, əkmə və maliyyə
+ekranlarında «—» olardı. Owner datasında kvartalı olan istifadəçi məhsulu yoxdur (B-26 canlı yoxlanmayıb); mock-da
+«Gilas» (sezon@, 8 kvartal) bu haldır.
+
+- a) kvartal və ya sort onu işlədirkən silinmir: pəncərə «Gilas 8 kvartal/sortda istifadə olunur — silinmir. Seçimlərdən
+  çıxarmaq üçün status açarı ilə deaktiv edin.» yazır, «Sil» sönükdür; istifadəsiz məhsul sərbəst silinir.
+- b) prototip kimi silinir; backend silinmiş məhsulun adını köhnə qeydlər üçün saxlayır (hər qeyd cavabı məhsulun adını
+  da qaytarmalıdır: yeni API ehtiyacı və bütün məhsul oxuyan ekranların dəyişməsi).
+
+Default: a.
+Tövsiyəm: a. Söndürmə məhsulu seçimlərdən onsuz da çıxarır və tarixçəni toxunulmaz saxlayır; b üçün bütün kvartal, əkmə
+və maliyyə ekranlarının məhsul adını başqa yerdən oxuması lazımdır, bu böyük işdir və hələ ehtiyac görünmür.
+Cavab:
+
 ## Əvvəlki sessiyalardan açıq suallar
 
 Bunlar `MORNING_QUESTIONS.md`-dədir və cavabsızdır; burada da cavablaya bilərsiniz.

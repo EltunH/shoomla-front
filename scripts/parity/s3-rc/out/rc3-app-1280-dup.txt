@@ -1,0 +1,11 @@
+D «alma»: {"open":true,"error":["«alma» adlı məhsul artıq var."],"toast":[]}
+D «ALMA»: {"open":true,"error":["«ALMA» adlı məhsul artıq var."],"toast":[]}
+D «Armud»: {"open":true,"error":["«Armud» adlı məhsul artıq var."],"toast":[]}
+D «şaftalı»: {"open":true,"error":["«şaftalı» adlı məhsul artıq var."],"toast":[]}
+D «saftali»: {"open":true,"error":["«saftali» adlı məhsul artıq var."],"toast":[]}
+D «fındıq»: {"open":true,"error":["«fındıq» adlı məhsul artıq var."],"toast":[]}
+D «Fin-diq»: {"open":true,"error":["«Fin-diq» adlı məhsul artıq var."],"toast":[]}
+D «Nar »: {"open":true,"error":["«Nar» adlı məhsul artıq var."],"toast":[]}
+D «üzüm»: {"open":true,"error":["«üzüm» adlı məhsul artıq var."],"toast":[]}
+D «heyva»: {"open":true,"error":["«heyva» adlı məhsul artıq var (söndürülübsə açarla yandırın)."],"toast":[]}
+D «Gilas» (another orchard’s product): {"open":false,"toast":["✓","Yadda saxlanıldı","×"],"rows":["Gilas ¦ Meyvə ¦ — ¦ — ¦ btn[Aktivdir|rgb(22, 163, 74)|40x22] ¦ btn[Redaktə et|rgb(255, 255, 255)|32x32]"]}

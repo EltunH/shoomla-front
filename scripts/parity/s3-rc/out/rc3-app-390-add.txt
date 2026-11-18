@@ -1,0 +1,21 @@
+A open: {"box":"20,242 350x416|pad 16px 24px|rad 16px","text":["Yeni məhsul","Ad *","Kateqoriya *","Meyvə","Tumlu meyvə","Çəyirdəkli meyvə","Giləmeyvə","Qərzəkli","Sitrus","Üzüm","Tərəvəz","Dənli","Digər","Sirf test ucun","+ Yeni kateqoriya əlavə et","Vahid (istəyə bağlı)","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.","Əlavə et","Ləğv et"],"fields":["text=|məs. Fındıq|max 120|302x44|rgb(226, 232, 240)|rgb(255, 255, 255)|13.5px","select=Meyvə[Meyvə/Tumlu meyvə/Çəyirdəkli meyvə/Giləmeyvə/Qərzəkli/Sitrus/Üzüm/Tərəvəz/Dənli/Digər/Sirf test ucun/+ Yeni kateqoriya əlavə et]|302x42|rgb(226, 232, 240)|rgb(255, 255, 255)|13.5px","text=|məs. kq / ton|max -1|302x44|rgb(226, 232, 240)|rgb(255, 255, 255)|13.5px"],"buttons":["Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39|disabled=true","Ləğv et|rgb(255, 255, 255)|rgb(51, 65, 85)|pointer|88x39|disabled=false"],"error":[]}
+A Tab x2 focus: "INPUT|məs. kq / ton"
+A name «»: "Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39|disabled=true"
+A name «A»: "Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39|disabled=true"
+A name « A »: "Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39|disabled=true"
+A name «Al»: "Əlavə et|rgb(28, 165, 79)|rgb(255, 255, 255)|pointer|91x39|disabled=false"
+A name «12»: "Əlavə et|rgb(22, 163, 74)|rgb(255, 255, 255)|pointer|91x39|disabled=false"
+A name «   »: "Əlavə et|rgb(197, 211, 220)|rgb(255, 255, 255)|not-allowed|91x39|disabled=true"
+A new cat open: {"box":"20,218 350x464|pad 16px 24px|rad 16px","text":["Yeni məhsul","Ad *","Kateqoriya *","Meyvə","Tumlu meyvə","Çəyirdəkli meyvə","Giləmeyvə","Qərzəkli","Sitrus","Üzüm","Tərəvəz","Dənli","Digər","Sirf test ucun","+ Yeni kateqoriya əlavə et","Vahid (istəyə bağlı)","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.","Əlavə et","Ləğv et"],"fields":["text=   |məs. Fındıq|max 120|302x44|rgb(74, 222, 128)|rgb(255, 255, 255)|13.5px","select=+ Yeni kateqoriya əlavə et[Meyvə/Tumlu meyvə/Çəyirdəkli meyvə/Giləmeyvə/Qərzəkli/Sitrus/Üzüm/Tərəvəz/Dənli/Digər/Sirf test ucun/+ Yeni kateqoriya əlavə et]|302x42|rgb(226, 232, 240)|rgb(255, 255, 255)|13.5px","text=|yeni kateqoriya adı — məs. Sitrus|max 120|302x40|rgb(134, 239, 172)|rgb(240, 253, 244)|13px","text=|məs. kq / ton|max -1|302x44|rgb(226, 232, 240)|rgb(255, 255, 255)|13.5px"],"buttons":["Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39|disabled=true","Ləğv et|rgb(255, 255, 255)|rgb(51, 65, 85)|pointer|88x39|disabled=false"],"error":[]}
+A new cat «»: "Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39|disabled=true"
+A new cat «S»: "Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39|disabled=true"
+A new cat « S »: "Əlavə et|rgb(203, 213, 225)|rgb(255, 255, 255)|not-allowed|91x39|disabled=true"
+A new cat «Si»: "Əlavə et|rgb(28, 165, 79)|rgb(255, 255, 255)|pointer|91x39|disabled=false"
+A Escape open: false
+A valid «  Fındıq2  » unit «  kq  »: {"open":false,"error":null,"toast":["✓","Yadda saxlanıldı","×"],"rows":[]}
+A «Limon» new cat «MEYVƏ»: {"open":false,"error":null,"toast":["✓","Yadda saxlanıldı","×","✓","Yadda saxlanıldı","×"],"rows":[]}
+A «Portağal» new cat «meyve»: {"open":false,"error":null,"toast":["✓","Yadda saxlanıldı","×","✓","Yadda saxlanıldı","×","✓","Yadda saxlanıldı","×"],"rows":[]}
+A «Heyva2» new cat «sitrus»: {"open":false,"error":null,"toast":["✓","Yadda saxlanıldı","×","✓","Yadda saxlanıldı","×","✓","Yadda saxlanıldı","×"],"rows":[]}
+A «Banan» new cat «Tropik»: {"open":false,"error":null,"toast":["✓","Yadda saxlanıldı","×","✓","Yadda saxlanıldı","×","✓","Kateqoriya əlavə olundu: Tropik","×","✓","Yadda saxlanıldı","×"],"rows":[]}
+A chips: ["Hamısı · 11","Meyvə · 9","Sitrus · 1","Tropik · 1","Adı dəyiş — bütün məhsullara yayılır","Sil","Sirf test ucun · 0","Adı dəyiş — bütün məhsullara yayılır","Sil","Yeni kateqoriya"]
+A «Ərik» double click: {"open":false,"modal":null,"toast":["✓","Kateqoriya əlavə olundu: Tropik","×","✓","Yadda saxlanıldı","×","✓","Yadda saxlanıldı","×"],"rows":[]}

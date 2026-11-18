@@ -53,6 +53,25 @@
 
 ## RESUME HERE (next session)
 
+RC3 built (on recommendations, answers pending), 2026-11-18, not pushed, no gate: `e90737f` bundle total 830 → 834 KB
+(own commit; 828.9 KB with the RC3 paths stashed, 831.5 KB with them), `542e273` feat(registry) «Məhsullar»
+(`productsTab` in `src/features/registry/catalogTabs.ts`, `ProductFormDialog`, `ProductDetail`,
+`ProductCategoryChips`, `ProductCategoryFormDialog`, `api/productsApi.ts`; mock `src/mocks/handlers/products.ts` now
+serves `GET /v1/products` (moved from `handlers/land.ts`) plus the writes and `/v1/product-categories`; `PRODUCTS` in
+`src/mocks/fixtures.ts` is one mutable array with `resetProducts()`, categories seed `src/mocks/productCategories.ts`).
+Frame changes: `CatalogTab.filter` (chip strip narrowing rows and the subtitle count), source `invalidates` (product
+writes refresh `landKeys.all` and the categories; category writes the products), `catalogDeleteImpactSchema.blocked`
+(dialog says why, «Sil» grey); RC1 + RC2 tests re-run green (RC1 I-4 widened: the phone select lists `products`).
+Shared type: land `productSchema.active`; pickers leave off products out (StepPlace, PlantingDrawer, purchase options
+mock), live-checked at 1280 and 390. Built on Q216 .. Q224 a (frame Q200 a, Q201 a, Q202 a, Q215 a, Q271 a, Q273 a);
+new Q274 (a product kvartals / sorts hold by id is not deleted; the prototype's delete keeping names on records is
+deferred) in `docs/questions/registry-catalog-rc.md`. AN-214 .. AN-217 filed. Tests seen red first (33 failing):
+`registryCatalogRc3.test.tsx` 12, `registryCatalogRc3Dialogs.test.tsx` 18, `registryCatalogRc3Readers.test.tsx` 4,
+then 34/34 green; catalogue files 85/85. Own live run `scripts/parity/s3-rc/rc3-app.mjs [width] [part]` →
+`out/rc3-app-{1280,390}-{part}.txt` vs `rc3-products-*`: equal apart from answer-dependent rows and RC1 frame residuals
+(inventory «Build»); two differences found and fixed (chip pencil / × 15 → 20 high; a category created from the product
+form lacked its pencil until reload). e2e not run (group gate later). NEXT: owner answers (Q216 .. Q224, Q274), RC4.
+
 RC2 built (on recommendations, answers pending), 2026-11-18, not pushed, no gate: `f9776f6` feat(registry) «İtki
 səbəbləri» on the RC1 frame (`lossesTab` in `src/features/registry/catalogTabs.ts`, `LossReasonFormDialog`,
 `api/lossReasonsApi.ts`, mock `src/mocks/handlers/lossReasons.ts` + seed `src/mocks/lossReasons.ts`, five base reasons
