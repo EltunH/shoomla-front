@@ -1098,6 +1098,24 @@ Default: a (mock prototipin adları ilə müqayisə oluna bilsin).
 Tövsiyəm: a. Mock prototip adları ilə üst-üstə düşməsə parity yoxlaması hər dəfə saxta fərq göstərir.
 Cavab:
 
+## Qurarkən çıxan suallar
+
+### Q271 - [RC1] Telefon kartında aktivlik switch-i
+
+RC1 qurularkən çıxıb (2026-11-18). Prototipdə telefonda vahid kartında switch yoxdur, yalnız «Aktiv» / «Deaktiv»
+yazısı və «Redaktə» var (canlı `rc1-proto-390-switch.txt`: 0). App kartda switch saxlayıb, çünki reyestrin tərəf
+kartlarında (Müştərilər və s.) switch artıq var (`src/features/registry/components/PartyCardList.tsx:65`). Builder bunu
+«qəbul olunmuş qayda G-25» adlandırıb, amma G-25 başqa ekrana (Əkmələr paneli) aiddir: bu qərarın sahibdən gələn mənbəyi
+tapılmadı.
+
+- a) kartda switch qalsın (reyestrin bütün kartları eyni olsun; söndürmə yenə təsdiqlə).
+- b) prototip kimi: kartda yalnız yazı, söndürmək üçün «Redaktə».
+
+Default: a.
+Tövsiyəm: a. Telefonda söndürmə üçün redaktəyə girmək bir addım artıqdır, tərəf kartları ilə eyni nümunə də daha az kod
+deməkdir. Prototipdən fərq budur ki, sizin təsdiqiniz lazımdır.
+Cavab:
+
 ## Əvvəlki sessiyalardan açıq suallar
 
 Bunlar `MORNING_QUESTIONS.md`-dədir və cavabsızdır; burada da cavablaya bilərsiniz.

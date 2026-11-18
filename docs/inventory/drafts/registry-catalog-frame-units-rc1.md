@@ -80,7 +80,7 @@ Differences left, with reason:
   (Q202 a; prototype keeps «kilo» on İtki səbəbləri).
 - Accepted app rules: deactivate asks a confirm (owner rule 2026-10-29); Escape / outside click close the detail and the
   add / edit modals (owner OQ-18 / OQ-24); focus goes to the first field and is trapped; the switch stays on a phone card
-  (G-25).
+  (Q271, built on recommendation a; the earlier «G-25» citation was wrong: that G-25 is the plantings panel gate).
 - Shared frames, not changed in RC1 (they would move every dialog of the app): modal overlay z 60 vs 80 / 85; a detail
   without buttons is 7px (base, 1280), 16-18px (read role) taller, a user detail 2px, «Silinsin?» 6px (the shared Modal /
   ConfirmDialog body spacing); switch knob shadow rgba(15,23,42,.25) vs rgba(0,0,0,.25); first sub-nav head 2px higher
