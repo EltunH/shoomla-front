@@ -690,7 +690,9 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      RC7 `5ecc0de` / `83c4c57`. Pre-gate: unit 1951/1951, e2e 42/42 at `a186fc6`. Vault check of the question file
      `784ce74`: Q222, Q230, Q274, Q276, Q278, Q282 → b (warn + soft delete, owner B3), Q277 → b (no Operator write),
      duplicates 422 `3.10.5-unique` not 409, Q204 no hard-coded unit lists. Step 3b «RCV vault conformance» slice:
-     pending (after the reader live checks). Then: diff the owner's answers, fix differing rows, group gate(s). Not pushed.
+     complete 2026-11-19 (`46f9e79` Q277 b, `293cd5b` 422 unique, `35aeafa` Tailwind scan, `7c57449` Q204 a,
+     `03f59a2` B3 delete; RC tests 296/296, e2e 42/42, live `out/rcv-live-*.txt`; new questions Q345 .. Q347). Then:
+     diff the owner's answers, fix differing rows, group gate(s). Not pushed.
    - Group RS (registry part 2, audit AR-02 part 2; step 1 by a parallel agent, session 38, 2026-11-18, while RC6 is
      built in `src/`): İşçilər, Günəmuzd kateqoriyaları, Sistem girişi & Rollar, Tənzimləmələr (maps
      `wiki/prototype/Registry Staff Logic.md`, `Registry Catalog 2 Logic.md` §2, `Registry Users Logic.md`,

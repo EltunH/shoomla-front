@@ -389,3 +389,10 @@ measured live on the app side: detail, delete, switch, roles and «Bütün bağl
 - G5 toast: the stack already held an identical «Yadda saxlanıldı», so a new one could not be told apart.
 - The `chan` form geometry (unreachable without editing prototype state).
 - Toast lifetime and the delete of a base row (base rows have no delete in the prototype).
+
+## RCV vault conformance (2026-11-19, task_plan Step 3b)
+
+Rows whose answer changed with the vault check (`784ce74`); tests named, live `scripts/parity/s3-rc/out/rcv-live-*.txt`.
+
+- M-3, M-4: a clash is 422 rule `3.10.5-unique` (the backend's code, no longer 409): built (RC7 M-3, M-4; RCV U-1, U-2).
+- X-4: a used row warns «Bu qeydlə bağlı {n} maliyyə/məhsul qeydi var …» and is soft-deleted; records keep its name (Məsrəf detail title): built (Q282 b; RCV D-5).

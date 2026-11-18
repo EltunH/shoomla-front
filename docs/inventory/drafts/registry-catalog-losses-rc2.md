@@ -265,3 +265,9 @@ readers), outputs `scripts/parity/s3-rc/out/rc2-app-{1280,390}-{part}.txt`, comp
   without a kind). App party form: an inline field error from the 409 (`src/features/registry/components/PartyFormDialog.tsx:80`). Choices: (a) inline
   field error with the prototype text; (b) error toast with the prototype text. Default (a): the app's form pattern,
   the text stays verbatim.
+
+## RCV vault conformance (2026-11-19, task_plan Step 3b)
+
+Rows whose answer changed with the vault check (`784ce74`); tests named, live `scripts/parity/s3-rc/out/rcv-live-*.txt`.
+
+- I-14, I-17: a name clash is 422 rule `3.10.5-unique`, a base-row rename 422 VALIDATION (3.10-registry.md:93-95): built (`registryCatalogRcvUnique` U-1 .. U-3).

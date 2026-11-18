@@ -389,3 +389,11 @@ AN-new-RC3-5 → AN-217.
 - RCQ-RC3-9 «Vahid» is free text. Context: placeholder «məs. kq / ton», any text (P:16342), not linked to «Vahidlər»
   (RC1). Choices: a) free text as the prototype; b) a select from «Vahidlər». Default: a (the base rows carry «kq /
   ton», which is not one unit).
+
+## RCV vault conformance (2026-11-19, task_plan Step 3b)
+
+Rows whose answer changed with the vault check (`784ce74`); tests named, live `scripts/parity/s3-rc/out/rcv-live-*.txt`.
+
+- Product delete (P-24): a product kvartals or sorts use warns «Bu qeydlə bağlı {n} kvartal/sort var …» and is soft-deleted; kvartals keep the name (land lookup `includeDeleted=true`): built (Q274 b; RC3 P-24, Q128; RCV D-3; live «U1 land keeps name»).
+- Category delete (P-28): a used category warns «Bu qeydlə bağlı {n} məhsul var …» and is soft-deleted; products keep its name: built (Q222 b; RC3 P-28; RCV D-1).
+- Product duplicate: 422 rule `3.10.5-unique` (Q219 a, Q220 a): built. Category duplicate stays 409 with the field error (vault :93 «422 yox — mövcuda yönəlir»): open question Q345.

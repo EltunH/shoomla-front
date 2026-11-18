@@ -387,3 +387,10 @@ Bayanşirə `active: false`), f4 Golden, Fuji; no ripen / keep / `systemKey`; co
   silinmə bloklanır.» although base sorts have no delete and no debt (P:9924, live). Choices: a) a sort-specific hint
   «Baza sortudur — ad kilidlidir, yetişmə və saxlama redaktə olunur; deaktiv üçün status açarı.» (text to confirm);
   b) the prototype text. Default: a.
+
+## RCV vault conformance (2026-11-19, task_plan Step 3b)
+
+Rows whose answer changed with the vault check (`784ce74`); tests named, live `scripts/parity/s3-rc/out/rcv-live-*.txt`.
+
+- V-27: a sort plantings hold warns «Bu qeydlə bağlı {n} əkmə qeydi var …» and is soft-deleted; plantings keep its id, lookups its name: built (Q230 b; RC4 V-27; RCV D-2).
+- V-20, V-25: a clash is 422 rule `3.10.5-unique` (Q231 a); the planting drawer «Digər sort…» maps it to «Bu məhsulda bu adda sort artıq var»: built (RC4 readers RCV-3).

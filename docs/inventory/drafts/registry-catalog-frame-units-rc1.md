@@ -452,3 +452,12 @@ base row), short, systemKey | null, active, updatedAt }`; `POST /v1/units { name
 - RCQ-RC1-12 Delete of a used unit. Prototype: never blocked, warn only (P:9697); materials with stock are blocked
   (P:9692-9694). Choices: (a) warn as the prototype (records keep the unit string); (b) block while a material
   catalogue row or a stock row uses it. Default (a).
+
+## RCV vault conformance (2026-11-19, task_plan Step 3b)
+
+Rows whose answer changed with the vault check (`784ce74`); tests named, live `scripts/parity/s3-rc/out/rcv-live-*.txt`.
+
+- I-44: the system rows are the pickers' units (ədəd · Say · əd, metr · — · metr, kq · Çəki · kq, litr · — · L, dəst · Say · dəst, cərgə · — · cərgə, ha · Sahə · ha, t · Çəki · t, ₼ · Pul · ₼), then the user rows: built (Q204 a; names, shorts and kinds Q346). Test `registryCatalogRc1` I-43.
+- I-54, I-56: a name clash is 422 rule `3.10.5-unique` (3.10-registry.md:93), the field error unchanged: built (`registryCatalogRcvUnique` U-1, U-2; RC1 dialogs I-54, I-56).
+- I-59 and the deferred unit pickers row (Q204): built, every unit picker (material, task type, tara type) reads the active catalogue rows (Q204 a; RC5 I-30, RC6 I-8 and RCV-4, tara I-1).
+- Delete frame: a used row warns and is soft-deleted on every catalogue (owner B3); only a material blocks (stock, planted seedling).

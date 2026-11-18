@@ -480,3 +480,13 @@ the legacy one; it lacks «Parsinka basdırma» (ədəd, material on) and has `n
 - Registry import / export of tasks (I-53): not driven in this run (header buttons seen by the map's live check).
 - Effect of a switched-off task on the prototype plan picker: code only (P:13968); RC6 drove the material picker case.
 - Aqronom on Reyestr: code only (P:7878); Operator seen (no nav).
+
+## RCV vault conformance (2026-11-19, task_plan Step 3b)
+
+Rows whose answer changed with the vault check (`784ce74`); tests named, live `scripts/parity/s3-rc/out/rcv-live-*.txt`.
+
+- Delete (B-46): a task with work lines warns «Bu qeydlə bağlı {n} iş qeydi var …» and is soft-deleted; the journal keeps the stored name: built (Q276 b; RC5 B-46; RCV D-4; live «U1 journal keeps name» 2 → 2).
+- I-31: unit options = the active system units, «müşahidə», the active user units: built (Q204 a; RC5 I-30).
+- I-36: a clash is 422 rule `3.10.5-unique`: built (RCV U-1).
+- I-55: the plan drawer «+ Yeni əməliyyat növü… (tam forma)» only for the task-type writers (Owner, Manager); the Operator gets 403: built (Q277 b, 3.10-registry.md:54; RC5 readers; live «U2 operator» addRow 0).
+- CompleteDialog material for «Kölgələmə toru» (Dərman-gübrə group, stored flag off): unchanged, the prototype's `taskNeedMat` returns true for the `dg` group first (P:7631); the registry shows «həmişə».

@@ -53,6 +53,20 @@
 
 ## RESUME HERE (next session)
 
+RCV vault conformance slice (2026-11-19, task_plan Step 3b complete, not pushed, no gate). Commits: `46f9e79` Q277 b
+(the Operator gets 403 on a task-type create and no plan drawer quick add); `293cd5b` a catalogue name clash is 422
+rule `3.10.5-unique` (units, loss reasons, products, varieties, task types, materials, finance categories; base /
+system writes 422; readers through `isUniqueClash`; product categories keep 409, Q345); `35aeafa` Tailwind scans
+`src/` only (`source('..')`; built CSS keeps every src class, drops 59 docs-only ones, 81194 → 76335 bytes;
+`rcv-reload-check.mjs` on its own Vite: 4 reloads before, 0 after; the shared 5173 server needs a restart to pick it
+up); `7c57449` Q204 a one unit catalogue (system rows ədəd, metr, kq, litr, dəst, cərgə, ha, t, ₼; material, task type,
+tara pickers read the active rows; Q346); `03f59a2` B3 delete on every catalogue (used → warning + soft delete
+`db.deleted`, free → removed, material stock / planted seedling → 422 `3.7.5-stock`, Q347; land products, planting
+sorts, field-work task types read `includeDeleted=true`). Unit 5 (CompleteDialog material for «Kölgələmə toru»): no
+change, the prototype's `taskNeedMat` returns true for the `dg` group first (P:7631) and the registry shows «həmişə».
+Tests: RC files + tara 296/296, e2e 42/42, live 1280 / 390 `scripts/parity/s3-rc/out/rcv-live-*.txt` (no RELOAD).
+Next: owner answers (Q345 .. Q347 new), then the RC group gate.
+
 RC pre-gate reader checks (2026-11-19, not pushed, no gate). Live runs at 1280 / 390 on the 5173 server, scripts
 `scripts/parity/s3-rc/rcx-*.mjs` (shared `rcx-lib.mjs`), outputs `out/rcx-*.txt`. Two defects fixed red-first:
 `7b220aa` fix(registry) a base product other orchards hold («Alma», «Şaftalı», «Armud») could not be switched off (PATCH

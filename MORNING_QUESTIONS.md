@@ -1541,3 +1541,36 @@ proto|app [width]`).
   The prototype has no own-term orchard in your data to compare. Choices: a) keep it; b) also accept the base word
   «kvartal». Default: a.
 - Cavab (owner 2026-11-17, chat): b, wider: the word in the term position is not checked (own term, «kvartal», «parsel» or any word); the place is shown in the orchard's own term.
+
+### Q345 - RCV: «Yeni kateqoriya» with a name that already exists
+
+- Added 2026-11-19 (slice RCV unit 3). Every other catalogue now answers a name clash with 422 rule `3.10.5-unique`
+  (`3.10-registry.md:93`). For product categories the same line says «məhsul kateqoriyasında dublikat 422 yox — mövcuda
+  yönəlir» (`Backend Handoff.md:407` too). The product form already picks the existing category (Q218 a). The stand-alone
+  «Yeni kateqoriya» / rename form still answers 409 `DUPLICATE` and keeps the modal with ««{ad}» kateqoriyası artıq
+  var.» (built, Q215 a / Q219 a). Choices: a) keep it (the field error; only the code differs from the other tabs);
+  b) the backend returns the existing category and the form closes with a toast «{ad} artıq var — o seçildi»;
+  c) the same 422 rule as the other tabs. Default: a (nothing changes; the vault line is about the product form).
+- Cavab:
+
+### Q346 - RCV: names, shorts and kinds of the system units
+
+- Added 2026-11-19 (slice RCV unit 4, Q204 a). The system rows of «Vahidlər» are now the pickers' units, named as the
+  records store them: ədəd · əd · Say, metr · metr · —, kq · kq · Çəki, litr · L · —, dəst · dəst · Say, cərgə · cərgə · —,
+  ha · ha · Sahə, t · t · Çəki, ₼ · ₼ · Pul (`src/mocks/units.ts`). The prototype gives the shorts and kinds of kq, t, əd,
+  ha, ₼ only (P:7114-7116, as «Kiloqram», «Ton», «Ədəd», «Hektar», «Manat»); metr, litr, dəst, cərgə have no prototype
+  short or kind, so the short repeats the name (litr keeps «L», the stock lines' short) and the kind shows «—». The
+  long names are gone from the tab. Every picker shows all active units, ₼ and ha in the material form too. A new
+  unit from the tara form (name only) gets its name as the short. Choices: a) keep it; b) long names in the tab
+  («Kiloqram» …) with the short in the pickers (the records would then store the short); c) your own list.
+  Default: a.
+- Cavab:
+
+### Q347 - RCV: a seedling in a live planting blocks the delete
+
+- Added 2026-11-19 (slice RCV unit 1, Q278 b, `3.07-materials.md:34`). A seedling material whose saplings a live
+  planting took is not deleted. The prototype has no such block, so the text is new: «Material silinmir — tingi canlı
+  əkmədədir. Hələlik status açarı ilə deaktiv edə bilərsiniz — seçimlərdə görünməz, tarixçə qalır.» The mock has no
+  planting → batch link, so it reads «a NEW planting of the seedling's product on an active kvartal of the orchard»;
+  the backend links the takes (AN-236). Choices: a) keep the text; b) your own text. Default: a.
+- Cavab:

@@ -370,3 +370,12 @@ base flag, no inactive row, minimum only on f2 Topaz.
 - Registry import / export of materials (I-40), the minimum-stock alert (P:14705) and the PHI / re-entry readers in
   field work (P:14680-14706, P:15039-15075): not driven in this run.
 - The second modal after a double click on «Əlavə et» was not identified for materials (RC5 L-16 showed a detail).
+
+## RCV vault conformance (2026-11-19, task_plan Step 3b)
+
+Rows whose answer changed with the vault check (`784ce74`); tests named, live `scripts/parity/s3-rc/out/rcv-live-*.txt`.
+
+- I-9: unit options = the active catalogue rows (Q204 a): built (RC6 I-8, RCV-4).
+- I-32: stock blocks with the quantity, DELETE 422 `3.7.5-stock`: built (RC6 I-32; RCV D-6; live «U1 material stock»).
+- I-33: records without stock warn «Bu qeydlə bağlı {n} anbar sətri var …» and soft-delete (Q278 b): built (RC6 I-33; RCV D-7). A seedling in a live planting blocks with the new text (3.07-materials.md:34; Q347): built (RC6 RCV-1; RCV D-8).
+- Create / rename clash: 422 rule `3.10.5-unique`: built (RCV U-1).
