@@ -26,6 +26,8 @@ type CatalogListProps<R extends CatalogRow, F> = {
   tab: CatalogTab<R, F>;
   query: ReturnType<typeof useCatalogListQuery<R, F>>;
   search: string;
+  /** The chip strip's narrowing (products' category); none = every row. */
+  filter?: ((row: R) => boolean) | undefined;
   statusMode: StatusMode;
   /** Opens the detail; none on a tab without one (losses, P:10026): plain text cells, a click opens nothing. */
   onOpen?: ((row: R) => void) | undefined;
@@ -48,6 +50,7 @@ export function CatalogList<R extends CatalogRow, F>({
   tab,
   query,
   search,
+  filter,
   statusMode,
   onOpen,
   onEdit,
@@ -78,11 +81,12 @@ export function CatalogList<R extends CatalogRow, F>({
         );
   const cellsOf = (row: R) => columns.map((column) => truncate(column.text(row)));
   const needle = search.trim().toLowerCase();
+  const kept = filter ? query.data.filter(filter) : query.data;
   const found = needle
-    ? query.data.filter((row) =>
+    ? kept.filter((row) =>
         [...cellsOf(row), statusText(row)].join(' ').toLowerCase().includes(needle),
       )
-    : query.data;
+    : kept;
   const active = sort?.tab === tab.segment ? sort : null;
   const sortIndex = columns.findIndex((column) => column.id === active?.column);
   // The status column (switch or text) compares as '' like the prototype's switch cell (P:10056).
@@ -108,7 +112,7 @@ export function CatalogList<R extends CatalogRow, F>({
       <div className="p-4">
         <EmptyState
           icon={<Rows3 aria-hidden className="size-[22px]" />}
-          title={t(needle ? 'registry.noMatches' : 'registry.empty')}
+          title={t(needle || filter ? 'registry.noMatches' : 'registry.empty')}
         />
       </div>
     );

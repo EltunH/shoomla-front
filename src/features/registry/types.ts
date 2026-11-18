@@ -1,3 +1,4 @@
+import type { QueryKey } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import type { ComponentType } from 'react';
 import type { z } from 'zod';
@@ -9,6 +10,8 @@ import type {
   partyFormSchema,
   partySchema,
   partyTypeSchema,
+  productCategorySchema,
+  productRowSchema,
   unitSchema,
 } from './schemas';
 
@@ -51,6 +54,24 @@ export type LossReason = z.infer<typeof lossReasonSchema>;
 /** A new loss reason belongs to the orchard of the add (P:16523, AN-210); a rename sends only the name. */
 export type LossReasonFields = { farmId: string; name: string };
 
+export type ProductRow = z.infer<typeof productRowSchema>;
+export type ProductCategory = z.infer<typeof productCategorySchema>;
+
+/**
+ * What the product form sends (AN-214): a picked category id, or a typed new name the backend matches by the folded
+ * name or creates (owner Q218 a, planned); the unit trimmed, empty = null. A new product belongs to the chosen orchard.
+ */
+export type ProductFields = {
+  farmId: string;
+  name: string;
+  categoryId: string | null;
+  newCategory: string | null;
+  unit: string | null;
+};
+
+/** A product category form sends only the name (AN-216). */
+export type ProductCategoryFields = { name: string };
+
 /** What every catalogue row has (AN-202): a base row carries its `systemKey` (AN-136); `active` drives the pickers. */
 export type CatalogRow = {
   id: string;
@@ -74,7 +95,22 @@ export type CatalogTab<R extends CatalogRow, F> = {
   /** A base row has the status switch too (losses, P:10048); units' base rows have no status. Never a pencil. */
   baseSwitch: boolean;
   api: CatalogApi<R, F>;
+  /** Other reads a write of this tab changes (the products: the pickers' product list). */
+  invalidates?: readonly QueryKey[];
   columns: (t: TFunction) => CatalogColumn<R>[];
+  /**
+   * A chip strip over the list (products: the categories, P:2738-2749): it narrows the rows and the subtitle count to
+   * the picked value; `matches` says which rows a value keeps. None = no strip.
+   */
+  filter?: {
+    Strip: ComponentType<{
+      rows: R[];
+      selected: string | null;
+      onSelect: (value: string | null) => void;
+      canWrite: boolean;
+    }>;
+    matches: (row: R, selected: string) => boolean;
+  };
   /**
    * The detail: its body (the tab's rows and its «Əlaqəli qeydlər — canlı» block, P:9895-9903) and the hint under a
    * base row. None = not a detail tab (`_detailTabs`, P:10026): the cells are plain text and a click opens nothing.

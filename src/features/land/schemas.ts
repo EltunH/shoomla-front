@@ -337,6 +337,11 @@ export const productSchema = z.object({
   name: z.string(),
   /** Default productive life in years (PLANTINGS_SPEC 6 `GET /v1/products`); null = none set. */
   lifespanYears: z.number().int().nullable(),
+  /**
+   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-136, AN-214): switched off in «Reyestr › Məhsullar». A picker leaves it
+   * out (P:7957-7959); a record that holds it keeps its name.
+   */
+  active: z.boolean(),
 });
 export const lakeSchema = z.object({
   id: z.string(),

@@ -293,22 +293,31 @@
     "catalog": {
       "tabs": {
         "units": "Units",
-        "losses": "Loss reasons"
+        "losses": "Loss reasons",
+        "products": "Products",
+        "prodcat": "Product categories"
       },
       "newTitle": {
         "units": "New unit",
-        "losses": "New loss reason"
+        "losses": "New loss reason",
+        "products": "New product",
+        "prodcat": "Product category"
       },
       "editTitle": {
         "units": "Edit — unit",
-        "losses": "Edit — loss reason"
+        "losses": "Edit — loss reason",
+        "products": "Edit — product",
+        "prodcat": "Edit — product category"
       },
       "impact": {
         "units": "stock lines",
-        "losses": "loss records"
+        "losses": "loss records",
+        "products": "kvartal/sort",
+        "prodcat": "product"
       },
       "baseHint": {
-        "units": "Base record — the name and the short form are fixed by the system."
+        "units": "Base record — the name and the short form are fixed by the system.",
+        "products": "A base record — editing base records on this tab belongs to the «clean start» work; to deactivate, use the status switch in the table."
       },
       "cardsLabel": "List records",
       "statusText": {
@@ -349,7 +358,8 @@
       },
       "primary": {
         "units": "New unit",
-        "losses": "New reason"
+        "losses": "New reason",
+        "products": "New product"
       },
       "losses": {
         "columns": {
@@ -366,6 +376,47 @@
         },
         "duplicate": "The reason «{{name}}» already exists (if it is switched off, turn it on with the switch).",
         "renameDuplicate": "The reason «{{name}}» already exists."
+      },
+      "blocked": {
+        "products": "{{name}} is used in {{n}} kvartal/sort — not deleted. Use the status switch to take it out of the pickers.",
+        "prodcat": "This category has {{n}} product(s) — not deleted. Rename it or move the products to another category."
+      },
+      "products": {
+        "columns": {
+          "name": "Product",
+          "category": "Category",
+          "unit": "Unit",
+          "sorts": "Sorts"
+        },
+        "form": {
+          "name": "Name",
+          "namePlaceholder": "e.g. Hazelnut",
+          "unitPlaceholder": "e.g. kg / t",
+          "newCategoryOption": "+ Add a new category",
+          "newCategoryPlaceholder": "new category name — e.g. Citrus"
+        },
+        "related": {
+          "sorts": "{{n}} sort(s): {{names}}",
+          "noSorts": "no sorts — add them on the Sorts tab",
+          "parcels": "Kvartals",
+          "parcelCount": "{{n}} kvartal(s) with this product"
+        },
+        "chips": {
+          "caption": "Categories",
+          "all": "All",
+          "chip": "{{name}} · {{n}}",
+          "renameLabel": "Rename: {{name}}",
+          "renameTitle": "Rename — applies to every product",
+          "deleteLabel": "Delete: {{name}}",
+          "add": "New category"
+        },
+        "duplicate": "A product named «{{name}}» already exists.",
+        "duplicateOff": "A product named «{{name}}» already exists (if it is switched off, turn it on with the switch).",
+        "categoryAdded": "Category added: {{name}}"
+      },
+      "prodcat": {
+        "namePlaceholder": "e.g. Citrus",
+        "duplicate": "The category «{{name}}» already exists."
       }
     }
   },

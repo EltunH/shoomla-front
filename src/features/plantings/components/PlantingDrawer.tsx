@@ -816,10 +816,14 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
                 clearable={false}
                 compact
                 repick
-                options={(products.data ?? []).map((product) => ({
-                  value: product.id,
-                  label: product.name,
-                }))}
+                // A product switched off in the registry leaves the picker (P:13282, AN-136); an edited planting
+                // keeps its own.
+                options={(products.data ?? [])
+                  .filter((product) => product.active || product.id === productId)
+                  .map((product) => ({
+                    value: product.id,
+                    label: product.name,
+                  }))}
                 onPicked={pickProduct}
                 placeholder={t('plantings.drawer.productPlaceholder')}
                 emptyText={t('plantings.drawer.noMatch')}

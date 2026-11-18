@@ -294,27 +294,81 @@ export function seedParties(): Party[] {
 // Orchards & Land seed (docs/design/LAND_SPEC.md section 6), backend units: cm, m². Derived figures are added by
 // the mock (mocks/land.ts) the way the backend derives them in SQL.
 
-export const PRODUCTS: Product[] = [
-  { id: 'prd-f1-alma', farmId: 'f1', name: 'Alma', lifespanYears: 25 },
-  { id: 'prd-f1-saftali', farmId: 'f1', name: 'Şaftalı', lifespanYears: 18 },
+/**
+ * A stored product of one orchard (AN-214): its category row (organisation-wide, AN-216), the free unit text (owner
+ * Q224 a, planned), `systemKey` for a base product (AN-136: switched, never renamed or deleted).
+ */
+export type ProductRecord = Product & {
+  categoryId: string;
+  unit: string | null;
+  systemKey: string | null;
+  updatedAt: string;
+};
+
+type ProductSeed = [
+  id: string,
+  farmId: string,
+  name: string,
+  lifespanYears: number | null,
+  systemKey: string | null,
+  categoryId: string,
+  unit: string | null,
+  active?: boolean,
+];
+
+// Base rows carry the prototype's category and unit (P:7090-7094: Alma, Üzüm «kq / ton», Nar «kq»); Armud and
+// Şaftalı, the prototype's row-less base products (owner Q216 a, planned), have no unit in the prototype: «—».
+const PRODUCT_SEED: ProductSeed[] = [
+  ['prd-f1-alma', 'f1', 'Alma', 25, 'alma', 'pc-fruit', 'kq / ton'],
+  ['prd-f1-saftali', 'f1', 'Şaftalı', 18, 'saftali', 'pc-fruit', null],
   // No parcel grows these yet: the planting drawer «Məhsul» list of the owner data (Nar, Armud) and a product with no
   // variety, which the drawer answers with «Digər sort…» (P:13282, A3-PD).
-  { id: 'prd-f1-nar', farmId: 'f1', name: 'Nar', lifespanYears: 20 },
-  { id: 'prd-f1-armud', farmId: 'f1', name: 'Armud', lifespanYears: 25 },
-  { id: 'prd-f1-findiq', farmId: 'f1', name: 'Fındıq', lifespanYears: 25 },
-  { id: 'prd-f2-uzum', farmId: 'f2', name: 'Üzüm', lifespanYears: 30 },
+  ['prd-f1-nar', 'f1', 'Nar', 20, 'nar', 'pc-fruit', 'kq'],
+  ['prd-f1-armud', 'f1', 'Armud', 25, 'armud', 'pc-fruit', null],
+  // The owner data's user product «QA-Fındıq» (P:7092: Meyvə, kq): free to delete (no sort, no kvartal).
+  ['prd-f1-findiq', 'f1', 'Fındıq', 25, null, 'pc-fruit', 'kq'],
+  // A switched-off user product (S3 RC3 seed S-1): the dimmed row, the «Deaktiv» card; no picker shows it.
+  ['prd-f1-heyva', 'f1', 'Heyva', null, null, 'pc-fruit', null, false],
+  ['prd-f2-uzum', 'f2', 'Üzüm', 30, 'uzum', 'pc-fruit', 'kq / ton'],
   // Same name as on f1, so a «Bağ» change in the wizard can keep the fruit (P:13067, I-143).
-  { id: 'prd-f2-alma', farmId: 'f2', name: 'Alma', lifespanYears: 25 },
-  // sezon@ orchards (S3 B12b): QA-SEZON's six fruit groups in its order, and «Böyük Bağ».
-  { id: 'prd-f4-alma', farmId: 'f4', name: 'Alma', lifespanYears: 25 },
-  { id: 'prd-f4-armud', farmId: 'f4', name: 'Armud', lifespanYears: 25 },
-  { id: 'prd-f4-gilas', farmId: 'f4', name: 'Gilas', lifespanYears: 20 },
-  { id: 'prd-f4-saftali', farmId: 'f4', name: 'Şaftalı', lifespanYears: 18 },
-  { id: 'prd-f4-qoz', farmId: 'f4', name: 'Qoz-fındıq', lifespanYears: 40 },
-  { id: 'prd-f4-albali', farmId: 'f4', name: 'Albalı', lifespanYears: 20 },
-  { id: 'prd-f5-alma', farmId: 'f5', name: 'Alma', lifespanYears: 25 },
-  { id: 'prd-f5-armud', farmId: 'f5', name: 'Armud', lifespanYears: 25 },
+  ['prd-f2-alma', 'f2', 'Alma', 25, 'alma', 'pc-fruit', 'kq / ton'],
+  // sezon@ orchards (S3 B12b): QA-SEZON's six fruit groups in its order, and «Böyük Bağ». Gilas, Qoz-fındıq, Albalı are
+  // the owner data's user products (live `rc3-products-1280-allfarms.txt`).
+  ['prd-f4-alma', 'f4', 'Alma', 25, 'alma', 'pc-fruit', 'kq / ton'],
+  ['prd-f4-armud', 'f4', 'Armud', 25, 'armud', 'pc-fruit', null],
+  ['prd-f4-gilas', 'f4', 'Gilas', 20, null, 'pc-stone', 'kq / ton'],
+  ['prd-f4-saftali', 'f4', 'Şaftalı', 18, 'saftali', 'pc-fruit', null],
+  ['prd-f4-qoz', 'f4', 'Qoz-fındıq', 40, null, 'pc-nut', 'kq / ton'],
+  ['prd-f4-albali', 'f4', 'Albalı', 20, null, 'pc-stone', 'kq / ton'],
+  ['prd-f5-alma', 'f5', 'Alma', 25, 'alma', 'pc-fruit', 'kq / ton'],
+  ['prd-f5-armud', 'f5', 'Armud', 25, 'armud', 'pc-fruit', null],
 ];
+
+const seedProducts = (): ProductRecord[] =>
+  PRODUCT_SEED.map(
+    ([id, farmId, name, lifespanYears, systemKey, categoryId, unit, active = true]) => ({
+      id,
+      farmId,
+      name,
+      lifespanYears,
+      active,
+      systemKey,
+      categoryId,
+      unit,
+      updatedAt: STAMP,
+    }),
+  );
+
+/**
+ * Products of every orchard. One array, changed in place by the registry writes (S3 RC3), so every mock reader that
+ * looks a product up by id sees a rename or a switch, like the backend's join.
+ */
+export const PRODUCTS: ProductRecord[] = seedProducts();
+
+/** Back to the seed (mock reset). */
+export function resetProducts() {
+  PRODUCTS.splice(0, PRODUCTS.length, ...seedProducts());
+}
 
 /** sezon@ group sizes per product (S3 B12b seed S-2 .. S-4), in list order. */
 const SEASON_GROUPS: [farmId: string, productId: string, count: number][] = [

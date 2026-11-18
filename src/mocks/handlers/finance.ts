@@ -5096,7 +5096,8 @@ export const financeHandlers = [
         )
         .map((item) => item.varietyId),
     );
-    const products = PRODUCTS.filter((item) => isPurchase || item.farmId === farmId)
+    // A purchase lists only products on in the registry (P:12329, AN-136).
+    const products = PRODUCTS.filter((item) => (isPurchase ? item.active : item.farmId === farmId))
       .map((product) => ({
         name: product.name,
         varieties: VARIETIES.filter(

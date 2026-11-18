@@ -700,16 +700,6 @@ export const landHandlers = [
     return ok(next);
   }),
 
-  http.get(`${v1}/products`, ({ request }) => {
-    const denied = guard(request, ALL_ROLES);
-    if (denied) return denied;
-    const farmId = farmIdOf(request);
-    return paged(
-      PRODUCTS.filter((product) => product.farmId === farmId),
-      request,
-    );
-  }),
-
   // Lakes are managed in the irrigation module (LAND_SPEC L-52); the seed is the one the water fact uses.
   http.get(`${v1}/lakes`, ({ request }) => {
     const denied = guard(request, READERS);

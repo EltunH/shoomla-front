@@ -3,6 +3,7 @@ import type { Transfer } from '@/features/materials';
 import type { Party } from '@/features/registry';
 import {
   FARM_SETTINGS,
+  resetProducts,
   seedFarmSettings,
   seedParcels,
   seedParties,
@@ -26,6 +27,7 @@ import {
 import { seedDisposals, seedPurchases, seedStockBatches } from './materials';
 import { seedRegUnits, seedTaraMoves, seedTaraTypes } from './tara';
 import { seedLossReasons } from './lossReasons';
+import { seedProductCategories } from './productCategories';
 import { seedUnits } from './units';
 import type { ManualWriteOff, ShipmentClosure } from './finance';
 import {
@@ -146,6 +148,8 @@ export const db = {
   regUnits: seedRegUnits(),
   /** «Reyestr › Vahidlər» catalogue rows (AN-203, S3 RC1); the tara form still reads `regUnits` until owner Q204. */
   units: seedUnits(),
+  /** «Reyestr › Məhsullar» product categories, organisation-wide (AN-216, S3 RC3); the products are `PRODUCTS`. */
+  productCategories: seedProductCategories(),
 };
 
 export type FieldMaterial = {
@@ -289,6 +293,8 @@ export function resetMockDb() {
   db.taraMoves = seedTaraMoves();
   db.regUnits = seedRegUnits();
   db.units = seedUnits();
+  resetProducts();
+  db.productCategories = seedProductCategories();
   Object.assign(FARM_SETTINGS, seedFarmSettings());
 }
 

@@ -31,6 +31,10 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
   // A per-orchard tab lists the chosen orchard, or the «Bütün bağlar» merge (AN-5); units are organisation-wide.
   const query = useCatalogListQuery(tab, tab.perFarm ? (farm?.id ?? null) : null);
   const [dialog, setDialog] = useState<Dialog<R>>({ kind: 'closed' });
+  // The chip strip's value (products: a category id); the rows and the subtitle count follow it (P:9821).
+  const [selected, setSelected] = useState<string | null>(null);
+  const { filter } = tab;
+  const keeps = filter && selected ? (row: R) => filter.matches(row, selected) : undefined;
   const close = () => setDialog({ kind: 'closed' });
 
   const roleCanWrite = catalogPermissions(role).canWrite;
@@ -39,7 +43,7 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
   const canWrite = roleCanWrite && !isAllFarms;
   // A writer in «Bütün bağlar» still sees which rows are off, as text; a read role sees the base columns (P:9756).
   const statusMode: StatusMode = canWrite ? 'switch' : roleCanWrite ? 'text' : 'none';
-  const total = query.data?.length;
+  const total = keeps ? query.data?.filter(keeps).length : query.data?.length;
   const label = t(`registry.catalog.tabs.${tab.segment}`);
 
   return (
@@ -67,6 +71,14 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
           <Trans i18nKey="registry.allFarmsBanner" components={{ strong: <strong /> }} />
         </Callout>
       )}
+      {filter && query.data && (
+        <filter.Strip
+          rows={query.data}
+          selected={selected}
+          onSelect={setSelected}
+          canWrite={canWrite}
+        />
+      )}
       <Card>
         <div className="border-b border-divider px-4 py-[11px]">
           <SearchInput
@@ -80,6 +92,7 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
           tab={tab}
           query={query}
           search={search}
+          filter={keeps}
           statusMode={statusMode}
           {...(tab.detail ? { onOpen: (row: R) => setDialog({ kind: 'detail', row }) } : {})}
           onEdit={(row) => setDialog({ kind: 'edit', row, withDelete: true })}

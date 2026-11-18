@@ -2,11 +2,11 @@ import { useQuery } from '@tanstack/react-query';
 import { Trans, useTranslation } from 'react-i18next';
 import { errorMessageKey } from '@/shared/api';
 import { Callout, ConfirmDialog, ErrorState, Skeleton, toast } from '@/shared/ui';
-import { catalogKeys, useDeleteCatalogRow } from '../api/catalogApi';
-import type { CatalogRow, CatalogTab } from '../types';
+import { catalogKeys, useDeleteCatalogRow, type CatalogSource } from '../api/catalogApi';
+import type { CatalogRow } from '../types';
 
 type CatalogDeleteDialogProps<R extends CatalogRow, F> = {
-  tab: CatalogTab<R, F>;
+  tab: CatalogSource<R, F>;
   row: R;
   /** The tab label of the lead «{name} — {label} siyahısından silinəcək.» (P:9703-9704). */
   label: string;
@@ -16,7 +16,9 @@ type CatalogDeleteDialogProps<R extends CatalogRow, F> = {
 /**
  * «Silinsin?» of a catalogue row (P:4106-4143, P:9644-9704). The backend's impact (AN-204), read when it opens, picks
  * the warning with the count of records that keep the old name, or «sərbəst silinir» (P:17107-17110); a unit delete is
- * never blocked (P:9697; owner Q209 a, planned). Escape and an outside click keep it (P:4108).
+ * never blocked (P:9697; owner Q209 a, planned). A row the backend refuses to delete while records use it (`blocked`:
+ * a product, owner Q274 a; a product category, Q222 a; both planned) says why and keeps «Sil» off. Escape and an outside
+ * click keep it (P:4108).
  */
 export function CatalogDeleteDialog<R extends CatalogRow, F>({
   tab,
@@ -32,6 +34,7 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
     staleTime: 0,
   });
   const linked = impact.data?.linkedCount ?? 0;
+  const blocked = impact.data?.blocked === true;
 
   const handleConfirm = () =>
     remove.mutateAsync(row.id, {
@@ -52,7 +55,7 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
       isPending={remove.isPending}
       dismissible={false}
       // Unknown impact (loading, failed): nothing to confirm yet.
-      isBlocked={!impact.data}
+      isBlocked={!impact.data || blocked}
     >
       <p>
         <Trans
@@ -65,6 +68,14 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
         <ErrorState error={impact.error} onRetry={() => void impact.refetch()} />
       ) : !impact.data ? (
         <Skeleton className="h-5" />
+      ) : blocked ? (
+        <Callout tone="danger" className="leading-[1.55]">
+          {/* Only the product and product-category backends block (AN-214, AN-216). */}
+          {t(`registry.catalog.blocked.${tab.segment as 'products' | 'prodcat'}`, {
+            n: linked,
+            name: row.name,
+          })}
+        </Callout>
       ) : linked > 0 ? (
         <Callout tone="warning" iconClassName="text-warning-accent" className="leading-[1.55]">
           {t('registry.delete.warn', {

@@ -293,22 +293,31 @@
     "catalog": {
       "tabs": {
         "units": "Vahidlər",
-        "losses": "İtki səbəbləri"
+        "losses": "İtki səbəbləri",
+        "products": "Məhsullar",
+        "prodcat": "Məhsul kateqoriyaları"
       },
       "newTitle": {
         "units": "Yeni vahid",
-        "losses": "Yeni itki səbəbi"
+        "losses": "Yeni itki səbəbi",
+        "products": "Yeni məhsul",
+        "prodcat": "Məhsul kateqoriyası"
       },
       "editTitle": {
         "units": "Redaktə — vahid",
-        "losses": "Redaktə — itki səbəbi"
+        "losses": "Redaktə — itki səbəbi",
+        "products": "Redaktə — məhsul",
+        "prodcat": "Redaktə — Məhsul kateqoriyası"
       },
       "impact": {
         "units": "anbar sətri",
-        "losses": "itki qeydi"
+        "losses": "itki qeydi",
+        "products": "kvartal/sort",
+        "prodcat": "məhsul"
       },
       "baseHint": {
-        "units": "Baza qeydidir — ad və qısaltma sistemə bağlıdır."
+        "units": "Baza qeydidir — ad və qısaltma sistemə bağlıdır.",
+        "products": "Baza qeydidir — bu tabda baza redaktəsi «təmiz başlanğıc» işinə bağlıdır; deaktiv üçün cədvəldəki status açarı."
       },
       "cardsLabel": "Siyahının qeydləri",
       "statusText": {
@@ -349,7 +358,8 @@
       },
       "primary": {
         "units": "Yeni vahid",
-        "losses": "Yeni səbəb"
+        "losses": "Yeni səbəb",
+        "products": "Yeni məhsul"
       },
       "losses": {
         "columns": {
@@ -366,6 +376,47 @@
         },
         "duplicate": "«{{name}}» səbəbi artıq var (söndürülübsə açarla yandırın).",
         "renameDuplicate": "«{{name}}» səbəbi artıq var."
+      },
+      "blocked": {
+        "products": "{{name}} {{n}} kvartal/sortda istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin.",
+        "prodcat": "Bu kateqoriyada {{n}} məhsul var — silinmir. Adını dəyişin və ya məhsulları başqa kateqoriyaya keçirin."
+      },
+      "products": {
+        "columns": {
+          "name": "Məhsul",
+          "category": "Kateqoriya",
+          "unit": "Vahid",
+          "sorts": "Sortlar"
+        },
+        "form": {
+          "name": "Ad",
+          "namePlaceholder": "məs. Fındıq",
+          "unitPlaceholder": "məs. kq / ton",
+          "newCategoryOption": "+ Yeni kateqoriya əlavə et",
+          "newCategoryPlaceholder": "yeni kateqoriya adı — məs. Sitrus"
+        },
+        "related": {
+          "sorts": "{{n}} sort: {{names}}",
+          "noSorts": "sort yoxdur — Sortlar tabından əlavə edin",
+          "parcels": "Kvartallar",
+          "parcelCount": "{{n}} kvartal bu məhsuldadır"
+        },
+        "chips": {
+          "caption": "Kateqoriyalar",
+          "all": "Hamısı",
+          "chip": "{{name}} · {{n}}",
+          "renameLabel": "Adı dəyiş: {{name}}",
+          "renameTitle": "Adı dəyiş — bütün məhsullara yayılır",
+          "deleteLabel": "Sil: {{name}}",
+          "add": "Yeni kateqoriya"
+        },
+        "duplicate": "«{{name}}» adlı məhsul artıq var.",
+        "duplicateOff": "«{{name}}» adlı məhsul artıq var (söndürülübsə açarla yandırın).",
+        "categoryAdded": "Kateqoriya əlavə olundu: {{name}}"
+      },
+      "prodcat": {
+        "namePlaceholder": "məs. Sitrus",
+        "duplicate": "«{{name}}» kateqoriyası artıq var."
       }
     }
   },

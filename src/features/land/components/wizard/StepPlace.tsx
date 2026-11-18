@@ -44,8 +44,12 @@ export function StepPlace({ form, parcel, placeLabel, farmName, preview }: StepP
   const position = useWatch({ control: form.control, name: 'position' });
   const productName = products.data?.find((product) => product.id === productId)?.name;
   const { errors } = form.formState;
-  const firstProductId = products.data?.[0]?.id;
-  const productOptions = (products.data ?? []).map((product) => ({
+  // A product switched off in «Reyestr › Məhsullar» leaves the picker (P:12901, AN-136); the kept value stays.
+  const pickable = (products.data ?? []).filter(
+    (product) => product.active || product.id === productId,
+  );
+  const firstProductId = pickable[0]?.id;
+  const productOptions = pickable.map((product) => ({
     value: product.id,
     label: product.name,
   }));

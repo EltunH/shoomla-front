@@ -151,8 +151,46 @@ export const lossReasonSchema = z.object({
   updatedAt: z.string(),
 });
 
-/** The records a catalogue delete leaves with the old name (AN-204): units count stock lines (owner Q205 a, planned). */
-export const catalogDeleteImpactSchema = z.object({ linkedCount: z.number().int() });
+/**
+ * A product category of «Reyestr › Məhsullar» (AN-216), organisation-wide (P:16329-16330): the ten base rows
+ * (`systemKey`) and the user ones; no switch (the chips have none), so always active.
+ */
+export const productCategorySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  systemKey: z.string().nullable(),
+  active: z.boolean(),
+  updatedAt: z.string(),
+});
+
+/**
+ * One product row of «Reyestr › Məhsullar» (AN-214): a row of `GET /v1/products?farmId`, the same list the pickers
+ * read (owner Q216 a, Q217 a, planned); no `farmId` = the «Bütün bağlar» merge by name. `varietyNames` = the live
+ * sorts of the orchard, switched-off ones left out (the backend's rule, P:7973).
+ */
+export const productRowSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  category: z.object({ id: z.string(), name: z.string() }),
+  unit: z.string().nullable(),
+  systemKey: z.string().nullable(),
+  active: z.boolean(),
+  updatedAt: z.string(),
+  varietyNames: z.array(z.string()),
+});
+
+/** «Əlaqəli qeydlər — canlı» of a product (AN-215): kvartals of that product name in every orchard (P:9906). */
+export const productUsageSchema = z.object({ parcels: z.number().int() });
+
+/**
+ * The records a catalogue delete leaves with the old name (AN-204): units count stock lines (owner Q205 a, planned).
+ * `blocked`: the backend refuses the delete while records use the row (a product, owner Q274 a; a product category,
+ * Q222 a; both planned); the count names them.
+ */
+export const catalogDeleteImpactSchema = z.object({
+  linkedCount: z.number().int(),
+  blocked: z.boolean().optional(),
+});
 
 /** «Əlaqəli qeydlər — canlı» of a unit (AN-205): stock lines of every orchard by name or short (Q205 a, planned). */
 export const unitUsageSchema = z.object({ stockLines: z.number().int() });

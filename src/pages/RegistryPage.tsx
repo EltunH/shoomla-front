@@ -4,6 +4,7 @@ import {
   PartiesView,
   lossesTab,
   partyTypeFromSegment,
+  productsTab,
   unitsTab,
 } from '@/features/registry';
 import { ROUTES } from '@/shared/config/routes';
@@ -11,6 +12,7 @@ import { ROUTES } from '@/shared/config/routes';
 export function RegistryPage() {
   const { tab } = useParams();
   // key: a different section is a different screen (resets dialogs and search).
+  if (tab === productsTab.segment) return <CatalogView key={tab} tab={productsTab} />;
   if (tab === unitsTab.segment) return <CatalogView key={tab} tab={unitsTab} />;
   if (tab === lossesTab.segment) return <CatalogView key={tab} tab={lossesTab} />;
   const type = partyTypeFromSegment(tab);

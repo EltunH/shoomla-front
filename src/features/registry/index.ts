@@ -4,6 +4,8 @@ export type {
   LossReason,
   Party,
   PartyType,
+  ProductCategory,
+  ProductRow,
   Unit,
   UpdatePartyRequest,
 } from './types';
@@ -14,6 +16,6 @@ export { partyKeys } from './api/partiesApi';
 export { useCreatePartyMutation } from './api/usePartyMutations';
 export { usePartyPickerQuery } from './api/usePartyPickerQuery';
 export { CatalogView } from './components/CatalogView';
-export { lossesTab, unitsTab } from './catalogTabs';
+export { lossesTab, productsTab, unitsTab } from './catalogTabs';
 export { catalogKeys } from './api/catalogApi';
 export { useLossReasonPickerQuery } from './api/lossReasonsApi';

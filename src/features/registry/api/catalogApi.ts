@@ -1,19 +1,22 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiCommand, apiRequest } from '@/shared/api';
 import type { CatalogTabSegment } from '@/shared/config/routes';
 import { catalogDeleteImpactSchema } from '../schemas';
 import type { CatalogRow, CatalogTab } from '../types';
 
+/** A catalogue list: a tab's, or one a tab owns without a route (`prodcat`: the product categories of the chips). */
+export type CatalogSegment = CatalogTabSegment | 'prodcat';
+
 export const catalogKeys = {
   all: ['catalog'] as const,
-  tab: (segment: CatalogTabSegment) => [...catalogKeys.all, segment] as const,
+  tab: (segment: CatalogSegment) => [...catalogKeys.all, segment] as const,
   /** `farmId` null: an organisation-wide tab (units) or the «Bütün bağlar» merge of a per-orchard tab. */
-  list: (segment: CatalogTabSegment, farmId: string | null) =>
+  list: (segment: CatalogSegment, farmId: string | null) =>
     [...catalogKeys.tab(segment), 'list', farmId] as const,
-  usage: (segment: CatalogTabSegment, id: string) =>
+  usage: (segment: CatalogSegment, id: string) =>
     [...catalogKeys.tab(segment), 'usage', id] as const,
-  deleteImpact: (segment: CatalogTabSegment, id: string) =>
+  deleteImpact: (segment: CatalogSegment, id: string) =>
     [...catalogKeys.tab(segment), 'delete-impact', id] as const,
 };
 
@@ -45,8 +48,14 @@ export function catalogApi<R extends CatalogRow, F>(path: string, schema: z.ZodT
 
 export type CatalogApi<R extends CatalogRow, F> = ReturnType<typeof catalogApi<R, F>>;
 
-/** The part of a tab config the data hooks need (a tab's own form reads it without the whole config). */
-type CatalogSource<R extends CatalogRow, F> = Pick<CatalogTab<R, F>, 'segment' | 'api'>;
+/**
+ * The part of a tab config the data hooks need (a tab's own form reads it without the whole config); `invalidates`:
+ * other reads a write of this list changes (the product pickers read the products, a category rename the product rows).
+ */
+export type CatalogSource<R extends CatalogRow, F> = Pick<CatalogTab<R, F>, 'api'> & {
+  segment: CatalogSegment;
+  invalidates?: readonly QueryKey[];
+};
 
 export function useCatalogListQuery<R extends CatalogRow, F>(
   tab: CatalogSource<R, F>,
@@ -58,18 +67,26 @@ export function useCatalogListQuery<R extends CatalogRow, F>(
   });
 }
 
-function useInvalidateCatalog(segment: CatalogTabSegment) {
+function useInvalidateCatalog({
+  segment,
+  invalidates = [],
+}: Pick<CatalogSource<CatalogRow, unknown>, 'segment' | 'invalidates'>) {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: catalogKeys.tab(segment) });
+  return () =>
+    Promise.all(
+      [catalogKeys.tab(segment), ...invalidates].map((queryKey) =>
+        queryClient.invalidateQueries({ queryKey }),
+      ),
+    );
 }
 
 export function useCreateCatalogRow<R extends CatalogRow, F>(tab: CatalogSource<R, F>) {
-  const invalidate = useInvalidateCatalog(tab.segment);
+  const invalidate = useInvalidateCatalog(tab);
   return useMutation({ mutationFn: (body: F) => tab.api.create(body), onSuccess: invalidate });
 }
 
 export function useUpdateCatalogRow<R extends CatalogRow, F>(tab: CatalogSource<R, F>) {
-  const invalidate = useInvalidateCatalog(tab.segment);
+  const invalidate = useInvalidateCatalog(tab);
   return useMutation({
     mutationFn: ({ id, body }: { id: string; body: CatalogPatch<F> }) => tab.api.update(id, body),
     // Also after a failure: a 409 STALE_UPDATE means the list is out of date.
@@ -78,6 +95,6 @@ export function useUpdateCatalogRow<R extends CatalogRow, F>(tab: CatalogSource<
 }
 
 export function useDeleteCatalogRow<R extends CatalogRow, F>(tab: CatalogSource<R, F>) {
-  const invalidate = useInvalidateCatalog(tab.segment);
+  const invalidate = useInvalidateCatalog(tab);
   return useMutation({ mutationFn: (id: string) => tab.api.remove(id), onSuccess: invalidate });
 }
