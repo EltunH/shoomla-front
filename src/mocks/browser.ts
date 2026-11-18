@@ -1,8 +1,10 @@
 import { setupWorker } from 'msw/browser';
 import { db } from './db';
 import { event } from './finance';
-import { handlers } from './handlers';
 
+// The handlers load as their own chunk (the mock data stays here): one mock chunk had outgrown the 245 KB chunk budget
+// (S3 RC6). Top-level await: `worker` is ready when this module's import resolves (src/main.tsx, the parity scripts).
+const { handlers } = await import('./handlers');
 export const worker = setupWorker(...handlers);
 
 /**
