@@ -51,6 +51,7 @@ export const CATALOG_TABS = [
   { segment: 'materials' },
   { segment: 'units' },
   { segment: 'losses' },
+  { segment: 'categories' },
 ] as const;
 export type CatalogTabSegment = (typeof CATALOG_TABS)[number]['segment'];
 

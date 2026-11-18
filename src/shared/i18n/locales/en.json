@@ -298,7 +298,8 @@
         "prodcat": "Product categories",
         "varieties": "Varieties",
         "tasks": "Operations",
-        "materials": "Materials"
+        "materials": "Materials",
+        "categories": "Finance categories"
       },
       "newTitle": {
         "units": "New unit",
@@ -307,7 +308,8 @@
         "prodcat": "Product category",
         "varieties": "New variety",
         "tasks": "New task type",
-        "materials": "New material"
+        "materials": "New material",
+        "categories": "New finance category"
       },
       "editTitle": {
         "units": "Edit — unit",
@@ -325,14 +327,16 @@
         "prodcat": "product",
         "varieties": "planting record(s)",
         "tasks": "work entry",
-        "materials": "stock line"
+        "materials": "stock line",
+        "categories": "finance / product record(s)"
       },
       "baseHint": {
         "units": "Base record — the name and the short form are fixed by the system.",
         "products": "A base record — editing base records on this tab belongs to the «clean start» work; to deactivate, use the status switch in the table.",
         "varieties": "A base variety — the name is locked, ripening and storage can be edited; to deactivate, use the status switch.",
         "tasks": "Base record — base edits on this tab belong to the «clean start» work; use the status switch in the table to deactivate.",
-        "materials": "Base record — base edits on this tab belong to the «clean start» work; use the status switch in the table to deactivate."
+        "materials": "Base record — base edits on this tab belong to the «clean start» work; use the status switch in the table to deactivate.",
+        "categories": "Base record — base edits on this tab belong to the «clean start» work; use the status switch in the table to deactivate."
       },
       "cardsLabel": "List records",
       "statusText": {
@@ -377,7 +381,8 @@
         "products": "New product",
         "varieties": "New variety",
         "tasks": "New operation",
-        "materials": "New material"
+        "materials": "New material",
+        "categories": "New category"
       },
       "materials": {
         "columns": {
@@ -472,7 +477,8 @@
         "varieties": "{{name}} is used in {{n}} planting record(s) — not deleted. Use the status switch to take it out of the pickers.",
         "tasks": "{{name}} is used in {{n}} work entries — not deleted. Deactivate it with the status switch to remove it from the pickers.",
         "materials": "{{name}} is used in {{n}} stock / purchase record(s) — not deleted. Deactivate it with the status switch to remove it from the pickers.",
-        "materialStock": "The material is not deleted — {{qty}} left (in stock / in the field). First bring the stock to zero (use, loss or stocktake). For now you can deactivate it with the status switch — it leaves the pickers, the stock and the history stay."
+        "materialStock": "The material is not deleted — {{qty}} left (in stock / in the field). First bring the stock to zero (use, loss or stocktake). For now you can deactivate it with the status switch — it leaves the pickers, the stock and the history stay.",
+        "categories": "{{name}} is used in {{n}} finance record(s) — not deleted. Deactivate it with the status switch to remove it from the pickers."
       },
       "products": {
         "columns": {
@@ -537,6 +543,45 @@
         },
         "duplicate": "A variety «{{name}}» already exists for this product — no duplicate was created.",
         "renamed": "The name «{{name}}» exists under another product — the variety was saved as «{{final}}» (so the figures do not mix)."
+      },
+      "categories": {
+        "columns": {
+          "name": "Category",
+          "kind": "Type"
+        },
+        "kind": {
+          "INCOME": "Income",
+          "EXPENSE": "Expense",
+          "CAPEX": "Investment"
+        },
+        "chips": {
+          "all": "All",
+          "chip": "{{name}} · {{n}}"
+        },
+        "systemRow": "system record — not switched off",
+        "newTitle": {
+          "EXPENSE": "New expense category",
+          "CAPEX": "New investment category"
+        },
+        "editTitle": {
+          "INCOME": "Edit — finance category",
+          "EXPENSE": "Edit — expense category",
+          "CAPEX": "Edit — investment category"
+        },
+        "form": {
+          "name": "Name",
+          "placeholder": {
+            "EXPENSE": "e.g. Insurance",
+            "CAPEX": "e.g. Fencing"
+          }
+        },
+        "duplicate": "«{{name}}» ({{kind}}) already exists.",
+        "drawerDuplicate": "«{{name}}» already exists — the existing category is selected.",
+        "related": {
+          "records": "Records",
+          "count": "{{n}} record(s) · {{sum}}",
+          "none": "no records"
+        }
       },
       "tasks": {
         "banner": "Use the «+ New operation» button above for a new task type — the material need changes with the switch on each row.<br/><strong>How the norm is calculated:</strong> per person per day = the volume of work ÷ the number of workers. When the cell is empty, the median of the last 10 entries of this task type in this orchard is used. The norm is the same for men and women — only the day wage differs.",

@@ -17,6 +17,7 @@ export { useCreatePartyMutation } from './api/usePartyMutations';
 export { usePartyPickerQuery } from './api/usePartyPickerQuery';
 export { CatalogView } from './components/CatalogView';
 export {
+  finCategoriesTab,
   lossesTab,
   materialsTab,
   productsTab,

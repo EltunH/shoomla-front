@@ -70,6 +70,7 @@ describe('step 1: nav and route', () => {
       'units',
       'losses',
       'materials',
+      'categories',
     ]);
     await user.selectOptions(select, 'units');
     await waitFor(() => expect(router.state.location.pathname).toBe(unitsPath));

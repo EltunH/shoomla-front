@@ -220,7 +220,8 @@ test('I-7 (B-31): the switch turns a material off after the confirm', async () =
 test('Q199 a: the phone section picker lists «Materiallar» after «İtki səbəbləri»', async () => {
   await openMaterials();
   const select = screen.getByLabelText<HTMLSelectElement>(t('registry.sectionSelect'));
-  expect([...select.options].map((option) => option.text).slice(-3)).toEqual([
+  // RC7 «Maliyyə kateqoriyaları» follows last.
+  expect([...select.options].map((option) => option.text).slice(-4, -1)).toEqual([
     'Vahidlər',
     'İtki səbəbləri',
     'Materiallar',

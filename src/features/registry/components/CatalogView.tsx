@@ -37,7 +37,10 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
   const keeps = filter && selected ? (row: R) => filter.matches(row, selected) : undefined;
   const close = () => setDialog({ kind: 'closed' });
 
-  const { canWrite: roleCanWrite, canDelete: roleCanDelete } = catalogPermissions(role);
+  const { canWrite: roleCanWrite, canDelete: roleCanDelete } = catalogPermissions(
+    role,
+    tab.segment,
+  );
   const isAllFarms = farm === null;
   // «Bütün bağlar» is view only on every catalogue tab, units too (owner OQ-2 c; Q200 a, planned).
   const canWrite = roleCanWrite && !isAllFarms;

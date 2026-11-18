@@ -1,10 +1,14 @@
 import type { TFunction } from 'i18next';
+import { finCategoriesSource } from './api/finCategoriesApi';
 import { lossReasonsSource } from './api/lossReasonsApi';
 import { materialsSource } from './api/materialsApi';
 import { productsSource } from './api/productsApi';
 import { tasksSource } from './api/tasksApi';
 import { unitsSource } from './api/unitsApi';
 import { varietiesSource } from './api/varietiesApi';
+import { FinCategoryChips } from './components/FinCategoryChips';
+import { FinCategoryDetail } from './components/FinCategoryDetail';
+import { FinCategoryFormDialog } from './components/FinCategoryFormDialog';
 import { LossReasonFormDialog } from './components/LossReasonFormDialog';
 import { MaterialDetail } from './components/MaterialDetail';
 import { MaterialFormDialog } from './components/MaterialFormDialog';
@@ -23,6 +27,8 @@ import { VarietyDetail } from './components/VarietyDetail';
 import { VarietyFormDialog } from './components/VarietyFormDialog';
 import type {
   CatalogTab,
+  FinCategoryFields,
+  FinCategoryRow,
   LossReason,
   LossReasonFields,
   MaterialFields,
@@ -205,6 +211,37 @@ export const materialsTab: CatalogTab<MaterialRow, MaterialFields> = {
     wide: true,
   },
   Form: MaterialFormDialog,
+};
+
+/**
+ * «Maliyyə kateqoriyaları» (P:7130-7134, P:9763-9771): Kateqoriya · Tip per orchard, base rows then user rows, no Kanal
+ * (owner Q263 a); the tip chips narrow it (P:2733-2737); every row has the switch, a system row the text «sistem qeydi —
+ * söndürülmür» (Q262 a), a user row the pencil (P:9720); the Accountant writes and deletes too (vault 3.10-registry.md
+ * :60, Q268 a); no status for a read role (P:9756).
+ */
+export const finCategoriesTab: CatalogTab<FinCategoryRow, FinCategoryFields> = {
+  ...finCategoriesSource,
+  perFarm: true,
+  baseSwitch: true,
+  columns: (t: TFunction) => [
+    {
+      id: 'name',
+      label: t('registry.catalog.categories.columns.name'),
+      text: (row) => row.name,
+    },
+    {
+      id: 'kind',
+      label: t('registry.catalog.categories.columns.kind'),
+      text: (row) => t(`registry.catalog.categories.kind.${row.kind}`),
+    },
+  ],
+  filter: { Strip: FinCategoryChips, matches: (row, kind) => row.kind === kind },
+  lockedStatus: (row, t) => (row.statusLocked ? t('registry.catalog.categories.systemRow') : null),
+  detail: {
+    Body: FinCategoryDetail,
+    baseHint: (t: TFunction) => t('registry.catalog.baseHint.categories'),
+  },
+  Form: FinCategoryFormDialog,
 };
 
 /** «Vahidlər» (P:7114-7116, P:9780): Vahid · Tip · Qısaltma; a user unit's «Tip» is «İstifadəçi əlavəsi». */

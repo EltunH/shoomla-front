@@ -343,3 +343,38 @@ export const materialClearsSchema = z.object({
 export const taskTypeDuplicateSchema = z.object({
   existing: z.object({ id: z.string(), name: z.string(), active: z.boolean() }),
 });
+
+/** The tips of «Maliyyə kateqoriyaları» (P:7130-7134): «Kanal» is hidden since 12.A (owner Q263 a). */
+export const finCategoryKindSchema = z.enum(['INCOME', 'EXPENSE', 'CAPEX']);
+
+/**
+ * A finance category row (AN-239): one orchard's (`farmId` null in the «Bütün bağlar» merge); a base row carries its
+ * `systemKey`; `statusLocked` = a system-protected row the switch never turns off (owner Q262 a, vault 3.10-registry
+ * .md:33).
+ */
+export const finCategoryRowSchema = z.object({
+  id: z.string(),
+  farmId: z.string().nullable(),
+  name: z.string(),
+  kind: finCategoryKindSchema,
+  systemKey: z.string().nullable(),
+  statusLocked: z.boolean(),
+  active: z.boolean(),
+  updatedAt: z.string(),
+});
+
+/** «Qeydlər» of the detail (AN-243, owner Q269 a): the orchard's live records of the category, amount in qepik. */
+export const finCategoryUsageSchema = z.object({
+  recordCount: z.number().int(),
+  amount: z.number().int(),
+});
+
+/** 409 DUPLICATE of a finance category write: the existing row (vault 3.10-registry.md:93, any tip). */
+export const finCategoryDuplicateSchema = z.object({
+  existing: z.object({
+    id: z.string(),
+    name: z.string(),
+    kind: z.enum(['INCOME', 'EXPENSE', 'CAPEX', 'CHANNEL', 'SYSTEM']),
+    active: z.boolean(),
+  }),
+});

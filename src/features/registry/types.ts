@@ -6,6 +6,8 @@ import type { TermVars } from '@/features/farm-scope';
 import type { CatalogTabSegment } from '@/shared/config/routes';
 import type { CatalogApi } from './api/catalogApi';
 import type {
+  finCategoryKindSchema,
+  finCategoryRowSchema,
   legalFormSchema,
   lossReasonSchema,
   materialCategorySchema,
@@ -137,6 +139,12 @@ export type MaterialFields = {
   similarReason: string | null;
   confirmClear: boolean;
 };
+
+export type FinCategoryRow = z.infer<typeof finCategoryRowSchema>;
+export type FinCategoryKind = z.infer<typeof finCategoryKindSchema>;
+
+/** A new finance category belongs to the orchard of the form and its tip (AN-240); a rename sends only the name. */
+export type FinCategoryFields = { farmId: string; kind: FinCategoryKind; name: string };
 
 /** What every catalogue row has (AN-202): a base row carries its `systemKey` (AN-136); `active` drives the pickers. */
 export type CatalogRow = {

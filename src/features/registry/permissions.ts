@@ -1,4 +1,5 @@
 import type { Role } from '@/features/auth';
+import type { CatalogSegment } from './api/catalogApi';
 
 // UX only, mirrors backend RBAC for `registry:parties` (PLAN-registry): OWNER full, ACCOUNTANT create/update/void,
 // MANAGER create/update, VIEWER read. The prototype's "Mühasib = view only" is superseded (REGISTRY_SPEC G-17).
@@ -16,6 +17,11 @@ export function partyPermissions(role: Role) {
 const CATALOG_WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 const CATALOG_DELETERS: readonly Role[] = ['OWNER'];
 
-export function catalogPermissions(role: Role) {
+/**
+ * «Maliyyə kateqoriyaları» follows the parties' rights (vault 3.10-registry.md:60, footnote ³ :69, owner D26①): the
+ * Accountant creates, edits and deletes too (Q268 a).
+ */
+export function catalogPermissions(role: Role, segment?: CatalogSegment) {
+  if (segment === 'categories') return partyPermissions(role);
   return { canWrite: CATALOG_WRITERS.includes(role), canDelete: CATALOG_DELETERS.includes(role) };
 }

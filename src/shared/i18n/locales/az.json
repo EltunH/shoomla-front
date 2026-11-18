@@ -298,7 +298,8 @@
         "prodcat": "Məhsul kateqoriyaları",
         "varieties": "Sortlar",
         "tasks": "Əməliyyatlar",
-        "materials": "Materiallar"
+        "materials": "Materiallar",
+        "categories": "Maliyyə kateqoriyaları"
       },
       "newTitle": {
         "units": "Yeni vahid",
@@ -307,7 +308,8 @@
         "prodcat": "Məhsul kateqoriyası",
         "varieties": "Yeni sort",
         "tasks": "Yeni əməliyyat növü",
-        "materials": "Yeni material"
+        "materials": "Yeni material",
+        "categories": "Yeni maliyyə kateqoriyası"
       },
       "editTitle": {
         "units": "Redaktə — vahid",
@@ -325,14 +327,16 @@
         "prodcat": "məhsul",
         "varieties": "əkmə qeydi",
         "tasks": "iş qeydi",
-        "materials": "anbar sətri"
+        "materials": "anbar sətri",
+        "categories": "maliyyə/məhsul qeydi"
       },
       "baseHint": {
         "units": "Baza qeydidir — ad və qısaltma sistemə bağlıdır.",
         "products": "Baza qeydidir — bu tabda baza redaktəsi «təmiz başlanğıc» işinə bağlıdır; deaktiv üçün cədvəldəki status açarı.",
         "varieties": "Baza sortudur — ad kilidlidir, yetişmə və saxlama redaktə olunur; deaktiv üçün status açarı.",
         "tasks": "Baza qeydidir — bu tabda baza redaktəsi «təmiz başlanğıc» işinə bağlıdır; deaktiv üçün cədvəldəki status açarı.",
-        "materials": "Baza qeydidir — bu tabda baza redaktəsi «təmiz başlanğıc» işinə bağlıdır; deaktiv üçün cədvəldəki status açarı."
+        "materials": "Baza qeydidir — bu tabda baza redaktəsi «təmiz başlanğıc» işinə bağlıdır; deaktiv üçün cədvəldəki status açarı.",
+        "categories": "Baza qeydidir — bu tabda baza redaktəsi «təmiz başlanğıc» işinə bağlıdır; deaktiv üçün cədvəldəki status açarı."
       },
       "cardsLabel": "Siyahının qeydləri",
       "statusText": {
@@ -377,7 +381,8 @@
         "products": "Yeni məhsul",
         "varieties": "Yeni sort",
         "tasks": "Yeni əməliyyat",
-        "materials": "Yeni material"
+        "materials": "Yeni material",
+        "categories": "Yeni kateqoriya"
       },
       "materials": {
         "columns": {
@@ -472,7 +477,8 @@
         "varieties": "{{name}} {{n}} əkmə qeydində istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin.",
         "tasks": "{{name}} {{n}} iş qeydində istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin.",
         "materials": "{{name}} {{n}} anbar/alış qeydində istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin.",
-        "materialStock": "Material silinmir — {{qty}} qalıq (anbarda/sahədə). Əvvəl qalığı sıfırlayın (sərf, ziyan və ya sayım ilə). Hələlik status açarı ilə deaktiv edə bilərsiniz — seçimlərdə görünməz, qalıq və tarixçə qalır."
+        "materialStock": "Material silinmir — {{qty}} qalıq (anbarda/sahədə). Əvvəl qalığı sıfırlayın (sərf, ziyan və ya sayım ilə). Hələlik status açarı ilə deaktiv edə bilərsiniz — seçimlərdə görünməz, qalıq və tarixçə qalır.",
+        "categories": "{{name}} {{n}} maliyyə qeydində istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin."
       },
       "products": {
         "columns": {
@@ -537,6 +543,45 @@
         },
         "duplicate": "«{{name}}» adlı sort bu məhsulda artıq var — dublikat yaradılmadı.",
         "renamed": "«{{name}}» adı başqa məhsulda var — sort «{{final}}» kimi yazıldı (hesablar qarışmasın)."
+      },
+      "categories": {
+        "columns": {
+          "name": "Kateqoriya",
+          "kind": "Tip"
+        },
+        "kind": {
+          "INCOME": "Gəlir",
+          "EXPENSE": "Xərc",
+          "CAPEX": "Sərmayə"
+        },
+        "chips": {
+          "all": "Hamısı",
+          "chip": "{{name}} · {{n}}"
+        },
+        "systemRow": "sistem qeydi — söndürülmür",
+        "newTitle": {
+          "EXPENSE": "Yeni xərc kateqoriyası",
+          "CAPEX": "Yeni sərmayə kateqoriyası"
+        },
+        "editTitle": {
+          "INCOME": "Redaktə — maliyyə kateqoriyası",
+          "EXPENSE": "Redaktə — xərc kateqoriyası",
+          "CAPEX": "Redaktə — sərmayə kateqoriyası"
+        },
+        "form": {
+          "name": "Ad",
+          "placeholder": {
+            "EXPENSE": "məs. Sığorta",
+            "CAPEX": "məs. Hasar çəkilişi"
+          }
+        },
+        "duplicate": "«{{name}}» ({{kind}}) artıq var.",
+        "drawerDuplicate": "«{{name}}» artıq var — mövcud kateqoriya seçildi.",
+        "related": {
+          "records": "Qeydlər",
+          "count": "{{n}} qeyd · {{sum}}",
+          "none": "qeyd yoxdur"
+        }
       },
       "tasks": {
         "banner": "Yeni iş növü üçün yuxarıdakı «+ Yeni əməliyyat» düyməsindən istifadə edin — material tələbi isə hər sətirdəki açarla dəyişir.<br/><strong>Norma necə hesablanır:</strong> adambaşı/gün = işin həcmi ÷ işləyən nəfər sayı. Xana boşdursa, bu bağda bu iş növünün son 10 qeydinin medianı (ortanc dəyəri) işləyir. Kişi və qadın üçün norma eynidir — fərq yalnız gündəlik haqdadır.",

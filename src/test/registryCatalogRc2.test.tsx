@@ -70,7 +70,8 @@ describe('step 1: nav and route', () => {
       .getAllByRole('link')
       .filter((link) => link.getAttribute('href')?.startsWith('/registry/'))
       .map((link) => link.textContent);
-    expect(links.slice(-3)).toEqual(['Materiallar', 'Vahidlər', 'İtki səbəbləri']);
+    // RC7 «Maliyyə kateqoriyaları» follows last.
+    expect(links.slice(-4, -1)).toEqual(['Materiallar', 'Vahidlər', 'İtki səbəbləri']);
     const link = within(nav).getByRole('link', { name: 'İtki səbəbləri' });
     expect(link).toHaveAttribute('href', lossesPath);
     expect(link).toHaveAttribute('aria-current', 'page');
@@ -81,7 +82,7 @@ describe('step 1: nav and route', () => {
     const { user, router } = renderApp(ROUTES.registryTab('units'));
     const select = await screen.findByLabelText(t('registry.sectionSelect'));
     expect(
-      [...(select as HTMLSelectElement).options].map((option) => option.value).slice(-3),
+      [...(select as HTMLSelectElement).options].map((option) => option.value).slice(-4, -1),
     ).toEqual(['units', 'losses', 'materials']);
     await user.selectOptions(select, 'losses');
     await waitFor(() => expect(router.state.location.pathname).toBe(lossesPath));

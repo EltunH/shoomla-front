@@ -52,7 +52,8 @@ describe('step 1: nav and route', () => {
       .getAllByRole('link')
       .filter((link) => link.getAttribute('href')?.startsWith('/registry/'))
       .map((link) => link.textContent);
-    expect(links.slice(-6)).toEqual([
+    // RC7 «Maliyyə kateqoriyaları» follows last.
+    expect(links.slice(-7, -1)).toEqual([
       'Məhsullar',
       'Sortlar',
       'Əməliyyatlar',
@@ -82,7 +83,7 @@ describe('step 1: nav and route', () => {
     renderApp(productsPath);
     const select = await screen.findByLabelText(t('registry.sectionSelect'));
     expect(
-      [...(select as HTMLSelectElement).options].map((option) => option.value).slice(-6),
+      [...(select as HTMLSelectElement).options].map((option) => option.value).slice(-7, -1),
     ).toEqual(['products', 'varieties', 'tasks', 'units', 'losses', 'materials']);
   });
 });

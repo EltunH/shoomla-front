@@ -9,9 +9,12 @@ import {
 } from '@/shared/config/routes';
 import { Select } from '@/shared/ui';
 
-/** `registryTabs` (P:7137) puts Vahidlər and İtki səbəbləri before Materiallar; the sidebar groups them after it. */
-const PHONE_LAST: readonly CatalogTabSegment[] = ['materials'];
-const phoneRank = (segment: CatalogTabSegment) => Number(PHONE_LAST.includes(segment));
+/**
+ * `registryTabs` (P:7137) puts Vahidlər and İtki səbəbləri before Materiallar, then Maliyyə kateqoriyaları; the sidebar
+ * groups them after it.
+ */
+const PHONE_LAST: readonly CatalogTabSegment[] = ['materials', 'categories'];
+const phoneRank = (segment: CatalogTabSegment) => PHONE_LAST.indexOf(segment) + 1;
 
 /**
  * Phone section picker («Bölmə», prototype L2639): label inline left of the select; desktop uses the sidebar. Options in

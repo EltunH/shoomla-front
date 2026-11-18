@@ -1,6 +1,7 @@
 import { Navigate, useParams } from 'react-router';
 import {
   CatalogView,
+  finCategoriesTab,
   PartiesView,
   lossesTab,
   materialsTab,
@@ -21,6 +22,7 @@ export function RegistryPage() {
   if (tab === materialsTab.segment) return <CatalogView key={tab} tab={materialsTab} />;
   if (tab === unitsTab.segment) return <CatalogView key={tab} tab={unitsTab} />;
   if (tab === lossesTab.segment) return <CatalogView key={tab} tab={lossesTab} />;
+  if (tab === finCategoriesTab.segment) return <CatalogView key={tab} tab={finCategoriesTab} />;
   const type = partyTypeFromSegment(tab);
   if (!type) return <Navigate to={ROUTES.registryTab('customers')} replace />;
   return <PartiesView key={type} type={type} />;

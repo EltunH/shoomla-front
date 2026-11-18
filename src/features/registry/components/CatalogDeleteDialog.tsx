@@ -80,7 +80,7 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
                 qty: formatQuantity(impact.data.stock.milli, impact.data.stock.unit),
               })
             : t(
-                `registry.catalog.blocked.${tab.segment as 'products' | 'prodcat' | 'varieties' | 'tasks' | 'materials'}`,
+                `registry.catalog.blocked.${tab.segment as 'products' | 'prodcat' | 'varieties' | 'tasks' | 'materials' | 'categories'}`,
                 {
                   ...terms,
                   n: linked,
