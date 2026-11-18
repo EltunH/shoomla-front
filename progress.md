@@ -53,6 +53,22 @@
 
 ## RESUME HERE (next session)
 
+Vault fixes A1/A2; RC7 built (on recommendations, answers pending), 2026-11-18, not pushed, no gate. Part A (backend
+vault `3.10-registry.md` outranks recommendations): `fb5b31d` A1 only the Owner deletes RC1 .. RC6 catalogue rows
+(`:52-58`, footnote ¹ `:67` Menecer S = YOX; MSW 403 for a Manager DELETE / delete-impact; «Sil» and the product
+category × hidden; live `out/vault-a1-app-*`); `2976468` A2 work lines keep the task name they were written with
+(R-25 `:73`, Q249 a; `WorkEntry.taskName`, AN-238; journal, detail, complete / cancel, attendance, export, timeline,
+finance notes; live `out/vault-a2-app-*`); `3756a59` vault line citations corrected; `340588e` Q201 / Q249 / Q268
+«Mənbə:» lines, Q277 source conflict noted (Operator has no task-type write, `:54`; app unchanged), Q280 new (R-25 for
+sort / product / material names in lines, not built). Part B RC7 «Maliyyə kateqoriyaları» + drawer quick add (audit
+D-8): `e7a4c96` MSW `/v1/fin-categories` + seed (16 prototype names + Yanacaq base, «Aylıq maaş» hidden system row,
+Q281), one name per orchard across the tips (vault `:93`); `5ecc0de` the tab (chips, system rows, `fincat` form,
+per-tip edit, detail «Qeydlər», rights per vault `:60`: the Accountant writes and deletes); `88bde9c` bundle total
+855 → 858 KB (855.3 KB measured); `83c4c57` Məsrəf / Sərmayə quick add + full form, Gəlir `fincat` (tip fixed); the
+«tezliklə» rows of the three drawers are gone; `d40ff63` live-run fix (system row phone card). AN-239 .. AN-244, Q281,
+Q282 filed. Inventory `registry-catalog-fincats-rc7.md` «Build» section (Status stays draft). Next: owner answers on
+Q261 .. Q282, then the group RC gate (RC1 .. RC7 in one brief), one `npm run e2e`, push, wiki ingest.
+
 Q275 a; RC6 built (on recommendations, answers pending), 2026-11-18, not pushed, no gate. `62aba18` fix(plantings) Q275
 a: the planting drawer «Digər sort…» sends `reuseExisting: true`; a name an active sort of the product answers to
 («Golden Delicious» = «Golden») is that sort, the planting is written with it, silently as a listed match; the

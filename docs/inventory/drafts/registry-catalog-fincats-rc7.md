@@ -328,6 +328,52 @@ EXPENSE · CAPEX · CHANNEL · SYSTEM), isUser, active, systemKey|null}`, base r
   purchase (P:11351). (a) mock = the 16 prototype names; Yanacaq a base EXPENSE row (the fuel flow writes it, AN-new-RC7-6);
   drop «Aylıq maaş» (no reader); (b) mock as it is.
 
+## Build (2026-11-18, commits e7a4c96, 5ecc0de, 83c4c57, d40ff63)
+
+Built on the «Tövsiyəm» of Q261 .. Q270 (all a; answers pending) and the backend vault where it answers (Q264: one
+name per orchard across the tips, `3.10-registry.md:93`; Q268: rights `:60`; Q270 / Q281: «Aylıq maaş» kept hidden,
+`:33`). The proposed AN-new-RC7-1 .. 6 are AN-239 .. AN-244 in `docs/API_NEEDS.md`. Status per row (the element table
+above keeps the step-1 status; this list is the build status):
+
+| rows                    | status                                        | ref                                                                                                                                                                                                                                     |
+| ----------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T-1                     | built                                         | `src/shared/config/routes.ts` `CATALOG_TABS`, `RegistrySectionSelect.tsx` `PHONE_LAST`                                                                                                                                                  |
+| T-2, T-5, T-10, T-13    | built (frame RC1)                             | `src/features/registry/catalogTabs.ts` `finCategoriesTab`; rights by the vault (`permissions.ts`): the Accountant writes and deletes, the Manager writes without «Sil» (Q268 a source answer; the prototype's Mühasib reads only, B-20) |
+| T-3, T-4                | built (Q270, Q263, built on recommendation a) | `src/mocks/finance.ts` seed, AN-239 / AN-244                                                                                                                                                                                            |
+| T-6, T-7                | built                                         | `src/features/registry/components/FinCategoryChips.tsx`                                                                                                                                                                                 |
+| T-8                     | built (Q262, built on recommendation a)       | `finCategoriesTab.lockedStatus`, AN-239 `statusLocked`                                                                                                                                                                                  |
+| T-9, T-12               | built (frame RC1, Q273 a)                     | AN-241 switch, AN-239 merge                                                                                                                                                                                                             |
+| T-11                    | built                                         | `CatalogList.tsx` card line adds the lock text (d40ff63)                                                                                                                                                                                |
+| M-1, M-2, M-5           | built                                         | `FinCategoryFormDialog.tsx`; the audit text of M-5 not mocked (AN-240)                                                                                                                                                                  |
+| M-3, M-4                | built (Q264 a, source answer vault :93)       | AN-240: any tip refuses; the field error names the existing tip (Q215 a frame)                                                                                                                                                          |
+| M-6, M-7, M-9           | built                                         | `FinCategoryFormDialog.tsx` drawer mode and per-tip titles                                                                                                                                                                              |
+| M-10                    | built (Q261, built on recommendation a)       | AN-241 rename of a Gəlir row                                                                                                                                                                                                            |
+| M-11, M-12              | built (Q264 a, source answer)                 | AN-240 / AN-241 refuse                                                                                                                                                                                                                  |
+| M-8, X-6, D-15, D-16    | n-a                                           | as above                                                                                                                                                                                                                                |
+| M-13                    | frame                                         | the app closes on Escape / outside (RC1 I-29, owner OQ-18 / OQ-24)                                                                                                                                                                      |
+| X-1, X-2                | built (Q269, built on recommendation a)       | `FinCategoryDetail.tsx`, AN-243                                                                                                                                                                                                         |
+| X-3, X-5                | built (frame RC1)                             |                                                                                                                                                                                                                                         |
+| X-4                     | built (Q282, built on recommendation a)       | a used row is blocked, an unused one «sərbəst silinir» (AN-241)                                                                                                                                                                         |
+| D-1, D-2, D-11, D-14    | built                                         | as above; D-14 the pickers list active rows only (AN-239)                                                                                                                                                                               |
+| D-3, D-4, D-6, D-7, D-8 | built                                         | `useQuickFinCategory.ts`, `ExpenseDrawer.tsx`, `CapexDrawer.tsx`                                                                                                                                                                        |
+| D-5                     | built (Q265, built on recommendation a)       | `useQuickFinCategory.ts`                                                                                                                                                                                                                |
+| D-9                     | built (Q267, built on recommendation a)       | `IncomeDrawer.tsx` `NEW_CATEGORY`: `fincat` with the tip fixed, 420 card                                                                                                                                                                |
+| D-10                    | n-a (Q267 a)                                  | the tip cannot change there                                                                                                                                                                                                             |
+| D-12                    | built (Q266, built on recommendation a)       | the drawer's orchard; not live-checked in «Bütün bağlar»                                                                                                                                                                                |
+| D-13                    | built (Q268 a, source answer)                 | AN-242                                                                                                                                                                                                                                  |
+
+Tests (seen red first, then green): `src/test/registryCatalogRc7.test.tsx` (12, backend), `registryCatalogRc7Tab.test
+.tsx` (12, tab; T-11 added after the live run, red first), `registryCatalogRc7Drawers.test.tsx` (8, drawers; B-25 was
+green before: the exact-match rule existed). Own live run: `rc7-app.mjs` parts `tab`, `add`, `forms` at 1280 / 390
+(`out/rc7-app-{1280,390}-*`). Equal to the prototype: chip strip (positions, colours, sizes), headers style, row count,
+system cell, switch, pencil, chip filtering (1280 and 390), the `fincat` card 880×343 and its fields 812×42 / 812×44, the
+save gate, the `xcat` / `srcat` cards 420×266 at 430,317 (390: 350×260), placeholders, the Məsrəf «Sı» quick row.
+Remaining differences, with reasons: header «ƏMƏLİYYATLAR» and the dotted «İ» of the uppercase headers (frame RC1);
+chip radius computed 3.3e7px vs 999px (same look, `rounded-full`); modal body padding (frame Modal); the duplicate as a
+field error, not a toast (Q215 a frame); Escape / outside click close (frame, OQ-18 / OQ-24); phone card 340×90 vs
+340×88 (frame RC1 card, not investigated); the Gəlir drawer `fincat` 420×266 without Tip vs 880×343 (Q267 a). Not
+measured live on the app side: detail, delete, switch, roles and «Bütün bağlar» parts (tests only).
+
 ## Not this group (evidence)
 
 - D-7 «Texnika» picker «+ Yeni texnika əlavə et…» (`docs/AUDIT_2026-11-03.md:342`, P:15798, P:16800; live xc5 drawer

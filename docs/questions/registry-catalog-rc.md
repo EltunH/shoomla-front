@@ -1028,6 +1028,10 @@ yaratma (canlı: ikinci sönük «Kommunal», `rc7-proto-1280-switch.txt`) keçi
 
 Default: a (yaratma və ad dəyişmə üçün bir qayda; iki eyni adlı sətir hesabatı bölür).
 Tövsiyəm: a. Q208, Q207 ilə bir qayda.
+Mənbə (2026-11-18): `sources/uploads/agri/texniki-hesabat/03-modullar/3.10-registry.md:93`: «**maliyyə kateqoriyası
+adı tiplər arasında unikaldır** (prototip tip daxilində yoxlayır, PROTO:13747)». Bu, açıq seçim deyil, mənbə cavabıdır:
+bağın içində eyni ad heç bir tipdə ikinci dəfə yazılmır (Gəlir «Əmək» də rədd olunur, prototipdə yazılırdı). RC7 belə
+quruldu (AN-240); mətn mövcud sətrin tipini göstərir: ««əmək» (Xərc) artıq var.».
 Cavab:
 
 ### Q265 - [RCQ-RC7-5] Tez əlavədə mövcud adın başqa yazılışı
@@ -1113,6 +1117,9 @@ yanacaq alışı onu yazır (P:11351).
 
 Default: a (mock prototipin adları ilə müqayisə oluna bilsin).
 Tövsiyəm: a. Mock prototip adları ilə üst-üstə düşməsə parity yoxlaması hər dəfə saxta fərq göstərir.
+Qeyd (2026-11-18, mənbə yoxlaması): `3.10-registry.md:33` aylıq maaş recurring kateqoriyasını sistem-qorunan sətir
+sayır, ona görə «Aylıq maaş» silinmədi: mock-da gizli sistem sətri kimi qaldı (tabda və seçimlərdə görünmür). Ayrıca
+sual: Q281.
 Cavab:
 
 ## Qurarkən çıxan suallar
@@ -1292,6 +1299,40 @@ Bunlar id ilə saxlanır və adı dəyişsə jurnalda yeni ad görünür. Vahid 
 Default: a (R-25 mətni bütün «tarixi jurnal sətirləri» deyir, kataloq ayırmır).
 Tövsiyəm: a, ayrıca slice kimi. Mənbə ümumi qaydadır, ancaq hansı oxucuların «jurnal sətri» sayıldığı (məs. kvartal
 detalındakı məhsul adı) aydın deyil, ona görə bu hissə indi qurulmayıb.
+Cavab:
+
+### Q281 - [RC7] «Aylıq maaş» və digər sistem maliyyə kateqoriyaları
+
+RC7 qurularkən çıxıb (2026-11-18). Q270 a «Aylıq maaş»-ı çıxarmağı deyir (`src/`-də oxuyanı yoxdur, grep). Backend isə
+`3.10-registry.md:33`-də sistem-qorunanları sayır: «Əmək», «Bağ salınma işçiliyi — podratçı», «İcarə haqqı», aylıq
+maaş recurring kateqoriyası, sayım-fərqi (adjustment), disposal/itki; yeni təşkilata yalnız bunlar yazılır (`:39`).
+Prototipin tabında (P:7130-7134) və Məsrəf seçimində bunlardan yalnız ilk ikisi var.
+
+- a) mənbədəki sistem sətirləri backend-də qalır, tabda və seçimlərdə görünmür (avtomatik axınlar yazır); «Əmək» və
+  «Bağ salınma işçiliyi — podratçı» prototip kimi tabda «sistem qeydi — söndürülmür» ilə görünür.
+- b) hamısı tabda görünür, kilidli.
+- c) «Aylıq maaş» tam çıxır (Q270 a mətni kimi).
+
+Default: a.
+Tövsiyəm: a. Mənbə bu sətirləri sistem datası sayır, prototip isə onları göstərmir; a ikisinə də uyğundur. Mock-da
+«Aylıq maaş» belə quruldu; «İcarə haqqı», sayım-fərqi və disposal sətirləri mock-da yoxdur (AN-244).
+Cavab:
+
+### Q282 - [RC7] Qeydi olan maliyyə kateqoriyasının silinməsi
+
+RC7 qurularkən çıxıb (2026-11-18). Q276 (əməliyyat növü), Q278 (material), Q274 (məhsul), Q230 (sort) ilə eyni tipdir.
+Prototip istifadəçi kateqoriyasının silinməsini heç vaxt bloklamır: «Bu qeydlə bağlı 6 maliyyə/məhsul qeydi var —
+silinsə tarixçə köhnə adla qalır» yazır və silir (P:9701, canlı `rc7-proto-1280-delete.txt`). App-də qeydlər
+kateqoriyanı id ilə saxlayır (`src/mocks/handlers/finance.ts` `categoryId`), silinmiş kateqoriyanın adı Məsrəf /
+Sərmayə / Gəlir siyahılarında boş olardı.
+
+- a) qeydi olan sətir silinmir: pəncərə «{ad} {n} maliyyə qeydində istifadə olunur — silinmir. Seçimlərdən çıxarmaq
+  üçün status açarı ilə deaktiv edin.» yazır, «Sil» sönükdür; qeydsiz sətir sərbəst silinir.
+- b) prototip kimi silinir; backend silinmiş kateqoriyanın adını köhnə qeydlər üçün saxlayır.
+
+Default: a.
+Tövsiyəm: a. Q276 və Q278 ilə bir qayda; söndürmə seçimlərdən onsuz da çıxarır. Mənbədə (`3.10-registry.md:75`
+R-33) user əlavəsi silinə bilər, tarixi istinadlar toxunulmaz qalır; a bununla ziddir deyil, sadəcə daha sərtdir.
 Cavab:
 
 ## Əvvəlki sessiyalardan açıq suallar
