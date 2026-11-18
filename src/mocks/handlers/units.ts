@@ -11,7 +11,7 @@ import { nameKey } from './parties';
 
 // Mock of «Reyestr › Vahidlər» (AN-203 .. AN-207, planned on owner Q201 / Q205 / Q207 / Q208 / Q209 «Tövsiyəm»).
 const base = `${env.apiBaseUrl}/v1/units`;
-// The Operator reads the list for the task form of the plan drawer (owner Q277 a, planned).
+// The Operator reads the list for the field-work and stock forms (3.10-registry.md:56, footnote ² :68).
 const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER', 'OPERATOR'];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 // Only the Owner deletes (backend vault 3.10-registry.md:56, footnote ¹: Menecer S = YOX, owner 2026-09-24 §10).

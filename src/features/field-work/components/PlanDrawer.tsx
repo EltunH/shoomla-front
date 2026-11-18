@@ -18,7 +18,7 @@ import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { termVars, useFarmLockDates, useTerm, useWriteErrorText } from '@/features/farm-scope';
-import { TaskTypeFormDialog } from '@/features/registry';
+import { catalogPermissions, TaskTypeFormDialog } from '@/features/registry';
 import { isApiError } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useFieldError } from '@/shared/i18n';
@@ -211,7 +211,9 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
   const term = termVars(useTerm(farmId));
   const writeErrorText = useWriteErrorText();
   const saveId = useId();
-  const { farms } = useCurrentUser();
+  const { farms, role } = useCurrentUser();
+  // «+ Yeni əməliyyat növü…» only for the roles that write task types (3.10-registry.md:54; owner Q277 b).
+  const canAddTask = catalogPermissions(role).canWrite;
   const lockDate = useFarmLockDates([farmId])?.[0] ?? null;
   const fieldError = useFieldError();
   const create = useCreatePlanMutation(farmId);
@@ -1089,10 +1091,14 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
                           options={taskOptions}
                           placeholder={t('fieldWork.plan.taskPlaceholder')}
                           emptyText={t('fieldWork.plan.noMatch')}
-                          add={{
-                            fullLabel: t('fieldWork.plan.addTask'),
-                            onFull: () => setTaskFormLine(index),
-                          }}
+                          add={
+                            canAddTask
+                              ? {
+                                  fullLabel: t('fieldWork.plan.addTask'),
+                                  onFull: () => setTaskFormLine(index),
+                                }
+                              : undefined
+                          }
                           inputClassName={cardControl}
                         />
                       </div>

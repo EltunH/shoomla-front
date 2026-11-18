@@ -1,6 +1,6 @@
 // S3 RC5 readers (inventory docs/inventory/drafts/registry-catalog-tasks-rc5.md «Readers»): the plan drawer's
 // «+ Yeni əməliyyat növü… (tam forma)» opens the registry form and puts the saved (or the duplicate's existing) task into
-// the line (owner Q251 a, planned; a planner may add from the drawer, Q277 a), and the complete preview's below-norm
+// the line (owner Q251 a, planned; only the registry writers see the row, Q277 b), and the complete preview's below-norm
 // check reads the registry hand norm: own → another orchard's → the median (P:15125-15136, AN-225). Regression checks
 // (green before RC5, kept so the registry writes stay visible to field work): a switched-off task leaves the picker.
 import { screen, waitFor, within } from '@testing-library/react';
@@ -85,23 +85,30 @@ describe('plan drawer «+ Yeni əməliyyat növü… (tam forma)» (Q251 a)', ()
     await waitFor(() => expect(taskPicker()).toHaveValue('Budama'));
   });
 
-  test('Q277 a: the Operator (a planner without the registry) adds from the drawer too', async () => {
+  test('Q277 b: the Operator (a planner without the registry) sees no «+ Yeni əməliyyat növü» row', async () => {
     const { user, drawer, taskPicker } = await openDrawer('operator@shoomla.az');
     await user.click(taskPicker());
-    await user.click(
-      await within(drawer).findByRole('button', { name: t('fieldWork.plan.addTask') }),
-    );
-    const dialog = await screen.findByRole('dialog', { name: 'Yeni əməliyyat növü' });
-    await waitFor(() =>
-      expect(
-        [...within(dialog).getByLabelText<HTMLSelectElement>(/^Vahid/).options].map(
-          (option) => option.text,
-        ),
-      ).toContain('test'),
-    );
-    await user.type(within(dialog).getByLabelText(/^Ad/), 'Operator işi');
-    await user.click(within(dialog).getByRole('button', { name: t('common.actions.add') }));
-    await waitFor(() => expect(taskPicker()).toHaveValue('Operator işi'));
+    expect(await within(drawer).findByRole('option', { name: 'Budama' })).toBeInTheDocument();
+    expect(within(drawer).queryByRole('button', { name: t('fieldWork.plan.addTask') })).toBeNull();
+  });
+
+  test('Q277 b: the backend answers 403 to an Operator task-type create (3.10-registry.md:54)', async () => {
+    const operator = USERS.find((user) => user.email === 'operator@shoomla.az')!;
+    const response = await fetch(`${v1}/task-types`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${issueSession(operator.id).accessToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        farmId: 'f1',
+        name: 'Operator işi',
+        unit: null,
+        group: 'GENERAL',
+        needsMaterial: false,
+      }),
+    });
+    expect(response.status).toBe(403);
   });
 
   test('regression: a task switched off in the registry leaves the plan picker', async () => {

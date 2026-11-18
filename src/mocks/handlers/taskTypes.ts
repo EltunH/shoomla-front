@@ -22,8 +22,8 @@ const READERS: readonly Role[] = [
   'VIEWER',
   'AGRONOMIST',
 ];
-/** A field-work planner adds a task type from the plan drawer too (owner Q277 a, planned, as Q268 a). */
-const CREATORS: readonly Role[] = ['OWNER', 'MANAGER', 'OPERATOR'];
+// Only the Owner and the Manager create or edit a task type, from the registry or the plan drawer (3.10-registry.md:54:
+// Operator «—»; owner Q277 b): the Operator reads the list only (footnote ² :68).
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 // Only the Owner deletes (backend vault 3.10-registry.md:54, footnote ¹: Menecer S = YOX, owner 2026-09-24 §10).
 const DELETERS: readonly Role[] = ['OWNER'];
@@ -227,7 +227,7 @@ export const taskTypesHandlers = [
   // «Yeni əməliyyat növü» (P:16559-16565): the task and its «+ Yeni vahid» in one write; observation = unit null, no
   // norm; the folded name of any row of the orchard is a 409 with the existing row (Q246 a).
   http.post(`${v1}/task-types`, async ({ request }) => {
-    const denied = guard(request, CREATORS);
+    const denied = guard(request, WRITERS);
     if (denied) return denied;
     const body = createSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
