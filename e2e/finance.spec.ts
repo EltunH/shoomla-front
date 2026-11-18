@@ -88,7 +88,7 @@ test('owner records an investment and the initial capital', async ({ page }) => 
     await drawer.getByRole('combobox', { name: label }).fill(query);
     await drawer.getByRole('option', { name: option }).click();
   };
-  await pick(/^Kateqoriya/, 'tikili', /^Tikili$/);
+  await pick(/^Kateqoriya/, 'tikili', /^Tikili \(anbar, hasar…\)$/);
   await pick(/^Obyekt/, '2-ci', /^Alma bağı · 2-ci/);
   await drawer.getByRole('textbox', { name: /^Məbləğ/ }).fill('750');
   await pick(/^Tapşırıq verən/, 'elşən', /^Elşən Quliyev$/);

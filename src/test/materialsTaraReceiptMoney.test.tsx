@@ -321,10 +321,7 @@ test('I-16: the Gəlir drawer saved writes the receipt and the income together',
   const dialog = await screen.findByRole('dialog', { name: 'Yeni gəlir' });
   const drawer = within(dialog);
   await user.type(drawer.getByLabelText(/^Tarix/), todayIso());
-  await user.selectOptions(
-    drawer.getByRole('combobox', { name: /^Kateqoriya/ }),
-    'Xidmət / Digər gəlir',
-  );
+  await user.selectOptions(drawer.getByRole('combobox', { name: /^Kateqoriya/ }), 'Xidmət');
   await pick(user, drawer, /^Qəbul edən/, 'Elşən Quliyev');
   const incomeSave = drawer.getByRole('button', { name: t('finance.incomeForm.save') });
   await waitFor(() => expect(incomeSave).toBeEnabled());
@@ -392,10 +389,7 @@ test('G-1, G-2: after the Gəlir save the tara lists re-read, so the next pendin
   await user.click(save(form));
   const drawer = within(await screen.findByRole('dialog', { name: 'Yeni gəlir' }));
   await user.type(drawer.getByLabelText(/^Tarix/), todayIso());
-  await user.selectOptions(
-    drawer.getByRole('combobox', { name: /^Kateqoriya/ }),
-    'Xidmət / Digər gəlir',
-  );
+  await user.selectOptions(drawer.getByRole('combobox', { name: /^Kateqoriya/ }), 'Xidmət');
   await pick(user, drawer, /^Qəbul edən/, 'Elşən Quliyev');
   const incomeSave = drawer.getByRole('button', { name: t('finance.incomeForm.save') });
   await waitFor(() => expect(incomeSave).toBeEnabled());

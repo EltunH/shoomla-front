@@ -1477,6 +1477,17 @@ type ExpenseMockRow = {
   createdAt: string;
 };
 
+/**
+ * The live records of one orchard under a category (AN-243, owner Q269 a, planned): the registry detail «Qeydlər» and
+ * the delete impact read the same count; void records are out.
+ */
+export function categoryUsage(categoryId: string, farmId: string) {
+  const live = expenseRows([farmId]).filter(
+    (row) => row.categoryId === categoryId && row.state !== 'VOID',
+  );
+  return { recordCount: live.length, amount: live.reduce((sum, row) => sum + row.amount, 0) };
+}
+
 const categoryName = (id: string) =>
   FINANCE_CATEGORIES.find((category) => category.id === id)?.name ?? '';
 const partyTypeOf = (id: string | null) =>
@@ -4444,6 +4455,8 @@ export const financeHandlers = [
       FINANCE_CATEGORIES.filter(
         (category) =>
           scoped.some((farm) => farm.id === category.farmId) &&
+          // A switched-off row leaves the pickers only (R-25/B7, D-14); the registry writes reach them (AN-239).
+          category.active &&
           (!kind || category.kind === (isOther ? 'INCOME' : kind)) &&
           !(isOther && category.id.endsWith('-crop-sales')),
       ).map(({ id, farmId, name }) => ({ id, farmId, name })),

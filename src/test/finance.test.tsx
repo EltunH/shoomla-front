@@ -2154,9 +2154,9 @@ test('Sərmayə drawer: capex categories only, no «Köhnə qeyd», owed needs a
   };
   const category = drawer.getByRole('combobox', { name: /^Kateqoriya/ });
   await user.click(category);
-  expect(await drawer.findByRole('option', { name: 'Tikili' })).toBeVisible();
+  expect(await drawer.findByRole('option', { name: 'Tikili (anbar, hasar…)' })).toBeVisible();
   expect(drawer.queryByRole('option', { name: 'Kommunal' })).toBeNull();
-  await pick(/^Kateqoriya/, 'Tikili', /^Tikili$/);
+  await pick(/^Kateqoriya/, 'Tikili', /^Tikili \(anbar, hasar…\)$/);
   await pick(/^Obyekt/, 'Alma', /^Alma bağı — Kvartal: hamısı/);
   await user.type(drawer.getByRole('textbox', { name: /^Məbləğ/ }), '1500');
   await user.click(drawer.getByRole('button', { name: t('finance.expenseForm.pay.OWED') }));
@@ -2470,7 +2470,7 @@ test('other income goes apart: no product fields, its own categories, its own ca
   expect(drawer.queryByRole('option', { name: 'Məhsul satışı' })).toBeNull();
   await user.selectOptions(
     drawer.getByRole('combobox', { name: /^Kateqoriya/ }),
-    await drawer.findByRole('option', { name: 'Xidmət / Digər gəlir' }),
+    await drawer.findByRole('option', { name: 'Xidmət' }),
   );
   await user.type(drawer.getByRole('textbox', { name: /^Məbləğ/ }), '75');
   await pick(/^Müştəri/, 'Bakı', /^Bakı Marketləri ASC$/);

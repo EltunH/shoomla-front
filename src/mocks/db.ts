@@ -29,7 +29,7 @@ import { seedRegUnits, seedTaraMoves, seedTaraTypes } from './tara';
 import { seedLossReasons } from './lossReasons';
 import { seedProductCategories } from './productCategories';
 import { seedUnits } from './units';
-import type { ManualWriteOff, ShipmentClosure } from './finance';
+import { resetFinanceCategories, type ManualWriteOff, type ShipmentClosure } from './finance';
 import {
   seedLosses,
   seedMaturityOverrides,
@@ -296,6 +296,7 @@ export function resetMockDb() {
   db.regUnits = seedRegUnits();
   db.units = seedUnits();
   resetTaskTypes();
+  resetFinanceCategories();
   resetProducts();
   db.productCategories = seedProductCategories();
   Object.assign(FARM_SETTINGS, seedFarmSettings());

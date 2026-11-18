@@ -2,6 +2,7 @@ import { authHandlers } from './handlers/auth';
 import { exportHandlers } from './handlers/exports';
 import { farmSettingsHandlers } from './handlers/farmSettings';
 import { fieldWorkHandlers } from './handlers/fieldWork';
+import { finCategoriesHandlers } from './handlers/finCategories';
 import { financeHandlers } from './handlers/finance';
 import { landHandlers } from './handlers/land';
 import { lossReasonsHandlers } from './handlers/lossReasons';
@@ -29,6 +30,7 @@ export const handlers = [
   ...varietiesHandlers,
   ...taskTypesHandlers,
   ...materialsCatalogHandlers,
+  ...finCategoriesHandlers,
   ...plantingsHandlers,
   ...fieldWorkHandlers,
   ...materialsHandlers,

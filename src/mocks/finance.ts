@@ -6,38 +6,99 @@ import { materialOf, seedPurchases } from './materials';
 // Finance seed and the backend's derived kassa (PLAN-finance FN-c `farm_cash_balances`; FINANCE_SPEC section 7),
 // reproduced for the mock only. App code renders the API figures. Ids and amounts are (inferred) mock data.
 
-/** SYSTEM: written by the backend only (a lot purchase), never offered in a picker. */
+/** SYSTEM: written by the backend only (a lot purchase, the monthly salary), never in a picker or the registry tab. */
 type CategoryKind = 'EXPENSE' | 'CAPEX' | 'INCOME' | 'CHANNEL' | 'SYSTEM';
 
-/** Finance categories per farm (registry «Maliyyə kateqoriyaları», PRg:58); `fc-{farm}-{key}`. */
-const CATEGORY_SEED: [key: string, name: string, kind: CategoryKind][] = [
+/**
+ * A finance category of one orchard (registry «Maliyyə kateqoriyaları», AN-239): a base row carries its `systemKey`;
+ * `statusLocked` = a system-protected row the switch never turns off (Q262 a, vault 3.10-registry.md:33).
+ */
+export type FinanceCategoryRecord = {
+  id: string;
+  farmId: string;
+  name: string;
+  kind: CategoryKind;
+  systemKey: string | null;
+  statusLocked: boolean;
+  active: boolean;
+  updatedAt: string;
+};
+
+/**
+ * Base rows per orchard, `fc-{farm}-{key}`: the 16 of the prototype in its order (P:7130-7134; owner Q270 a, planned),
+ * then Yanacaq (the fuel flow writes it, Q270 a), the channels (hidden since 12.A, Q263 a) and the system rows. «Aylıq
+ * maaş» stays as a system row (vault 3.10-registry.md:33 lists the monthly salary category as system-protected; Q281).
+ */
+const CATEGORY_SEED: [key: string, name: string, kind: CategoryKind, locked?: true][] = [
+  ['crop-sales', 'Məhsul satışı', 'INCOME'],
+  ['services', 'Xidmət', 'INCOME'],
   ['operations', 'Əməliyyat', 'EXPENSE'],
   ['utilities', 'Kommunal', 'EXPENSE'],
-  ['labour', 'Əmək', 'EXPENSE'],
+  ['labour', 'Əmək', 'EXPENSE', true],
   ['repairs', 'Təmir', 'EXPENSE'],
   ['transport', 'Nəqliyyat', 'EXPENSE'],
   ['packaging', 'Qablaşdırma', 'EXPENSE'],
   ['logistics', 'Logistika', 'EXPENSE'],
   ['material-purchase', 'Material alışı', 'EXPENSE'],
-  ['fuel', 'Yanacaq', 'EXPENSE'],
-  ['monthly-salary', 'Aylıq maaş', 'EXPENSE'],
   ['well-water', 'Quyu / su infrastrukturu', 'CAPEX'],
-  ['earthworks', 'Torpaq işləri', 'CAPEX'],
+  ['earthworks', 'Torpaq işləri (hamarlama, yol)', 'CAPEX'],
   ['trellis-install', 'Trellis quraşdırma — podratçı', 'CAPEX'],
-  ['orchard-planting-labour', 'Bağ salınma işçiliyi — podratçı', 'CAPEX'],
-  ['machinery', 'Texnika', 'CAPEX'],
-  ['buildings', 'Tikili', 'CAPEX'],
-  ['crop-sales', 'Məhsul satışı', 'INCOME'],
-  ['services', 'Xidmət / Digər gəlir', 'INCOME'],
+  ['orchard-planting-labour', 'Bağ salınma işçiliyi — podratçı', 'CAPEX', true],
+  ['machinery', 'Texnika (traktor, çiləyici…)', 'CAPEX'],
+  ['buildings', 'Tikili (anbar, hasar…)', 'CAPEX'],
+  ['fuel', 'Yanacaq', 'EXPENSE'],
   ['season', 'Mövsüm', 'CHANNEL'],
   ['off-season', 'Mövsümdənkənar', 'CHANNEL'],
   ['export', 'İxrac', 'CHANNEL'],
-  ['trade-goods', 'Alınmış məhsul (ticarət malı)', 'SYSTEM'],
+  ['monthly-salary', 'Aylıq maaş', 'SYSTEM', true],
+  ['trade-goods', 'Alınmış məhsul (ticarət malı)', 'SYSTEM', true],
 ];
 
-export const FINANCE_CATEGORIES = FARMS.flatMap(({ id: farmId }) =>
-  CATEGORY_SEED.map(([key, name, kind]) => ({ id: `fc-${farmId}-${key}`, farmId, name, kind })),
-);
+/** User rows like the owner data (Quba: QA-Sığorta, dwawd, a hidden channel); Şamaxı: one switched off. */
+const USER_CATEGORY_SEED: [
+  id: string,
+  farmId: string,
+  name: string,
+  kind: CategoryKind,
+  active: boolean,
+][] = [
+  ['fc-f1-u-qa-sigorta', 'f1', 'QA-Sığorta', 'EXPENSE', true],
+  ['fc-f1-u-dwawd', 'f1', 'dwawd', 'INCOME', true],
+  ['fc-f1-u-qa-kanal', 'f1', 'QA-Yerli Kanal', 'CHANNEL', true],
+  ['fc-f2-u-qa-sigorta', 'f2', 'QA-S Sığorta', 'EXPENSE', false],
+];
+
+const seedFinanceCategories = (): FinanceCategoryRecord[] => [
+  ...FARMS.flatMap(({ id: farmId }) =>
+    CATEGORY_SEED.map(([key, name, kind, locked]) => ({
+      id: `fc-${farmId}-${key}`,
+      farmId,
+      name,
+      kind,
+      systemKey: key.toUpperCase().replaceAll('-', '_'),
+      statusLocked: locked === true,
+      active: true,
+      updatedAt: STAMP,
+    })),
+  ),
+  ...USER_CATEGORY_SEED.map(([id, farmId, name, kind, active]) => ({
+    id,
+    farmId,
+    name,
+    kind,
+    systemKey: null,
+    statusLocked: false,
+    active,
+    updatedAt: STAMP,
+  })),
+];
+
+export const FINANCE_CATEGORIES: FinanceCategoryRecord[] = seedFinanceCategories();
+
+/** Back to the seed (mock reset): the same array, as the handlers hold it. */
+export function resetFinanceCategories() {
+  FINANCE_CATEGORIES.splice(0, FINANCE_CATEGORIES.length, ...seedFinanceCategories());
+}
 
 /** A manual Ziyan record (P:13675-13690); MATERIAL moved stock to unusable (FIFO), MACHINERY names a machine. */
 export type ManualWriteOff = {

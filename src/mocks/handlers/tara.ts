@@ -705,6 +705,10 @@ export function writeTaraMove(request: Request, body: TaraMoveBody) {
         farmId,
         name: `Tara — ${type.name}`,
         kind: 'SYSTEM',
+        systemKey: 'TARA',
+        statusLocked: true,
+        active: true,
+        updatedAt: new Date().toISOString(),
       });
     }
     capexDocNo = nextFinanceDocNo('SR');
