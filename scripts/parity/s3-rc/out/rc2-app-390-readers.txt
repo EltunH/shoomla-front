@@ -1,0 +1,2 @@
+READER after off «Mexaniki zədə» + rename «Külək 2»: {"opts":["Quruma","Məhsuldar deyil — çıxarıldı","Zərərverici / xəstəlik","Şaxta / dolu","Külək 2","+ Başqa səbəb…"],"value":"Quruma","saved":null}
+READER after delete «Külək 2»: ["Quruma","Məhsuldar deyil — çıxarıldı","Zərərverici / xəstəlik","Şaxta / dolu","+ Başqa səbəb…"]

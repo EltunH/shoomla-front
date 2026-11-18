@@ -53,6 +53,24 @@
 
 ## RESUME HERE (next session)
 
+RC2 built (on recommendations, answers pending), 2026-11-18, not pushed, no gate: `f9776f6` feat(registry) «İtki
+səbəbləri» on the RC1 frame (`lossesTab` in `src/features/registry/catalogTabs.ts`, `LossReasonFormDialog`,
+`api/lossReasonsApi.ts`, mock `src/mocks/handlers/lossReasons.ts` + seed `src/mocks/lossReasons.ts`, five base reasons
+per orchard f1 .. f5). Frame changes: per-orchard list query (`farmId`), `baseSwitch`, optional `detail {Body,
+baseHint}` (no detail = plain cells, plain card head), `CatalogFormModal width`; RC1 tests re-run 28/28 (one RC1
+assertion widened: the phone select now ends with «losses»). Reader rewired: the tree-loss dialog reads the catalogue
+query (active rows), the old plantings loss-reason read is removed, a typed reason reuses a folded match (Q211 a) and
+refreshes the tab. Built on Q210 a, Q211 a, Q212 a, Q213 a, Q214 a, Q215 a (frame Q200 a, Q201 a, Q202 a, Q271 a); new
+Q272 (typed match of an off reason stays off) and Q273 (merged status in «Bütün bağlar») in
+`docs/questions/registry-catalog-rc.md`. AN-210 .. AN-213 filed. Tests seen red first: `registryCatalogRc2.test.tsx`
+11/11 red (route redirected to customers, select ended with «units»), then 11/11 green; `registryCatalogRc2Dialogs.test.tsx`
+12/12 red (no «Yeni itki səbəbi» / «Redaktə — itki səbəbi» dialog, no switch toast, the picker stayed disabled), then
+12/12 green; with RC1, plantings, land, finance and registry party tests 351/351 and 150/150. Own live run
+`scripts/parity/s3-rc/rc2-app.mjs [width] [part]` → `out/rc2-app-{1280,390}-{part}.txt` vs `rc2-proto-*`: equal apart
+from answer-dependent rows and RC1 frame residuals (inventory «App after the build»); tree-loss reader live-checked at
+1280 and 390 (switch, rename, delete, typed reason). Bundle total 828.9/830 KB (no raise). e2e not run (group gate
+later). NEXT: owner answers (Q210 .. Q215, Q271 .. Q273), then RC3.
+
 RC1 built (on recommendations, answers pending), 2026-11-18, not pushed, no gate: `b8ac450` bundle total 826 → 830 KB
 (own commit; measured 827.6 with RC1, +3.8 KB), `5ad5e9d` feat(registry) catalogue frame + «Vahidlər» (generic
 `CatalogTab` config in `src/features/registry/types.ts`, `CatalogView` / `CatalogList` / `CatalogActiveSwitch` /

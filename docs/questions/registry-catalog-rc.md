@@ -1116,6 +1116,37 @@ Tövsiyəm: a. Telefonda söndürmə üçün redaktəyə girmək bir addım art�
 deməkdir. Prototipdən fərq budur ki, sizin təsdiqiniz lazımdır.
 Cavab:
 
+### Q272 - [RC2] Ağac itkisində yazılan səbəb söndürülmüş səbəbə uyğun gələndə
+
+RC2 qurularkən çıxıb (2026-11-18). Q211 a tövsiyəsi ilə ağac itkisi pəncərəsində «+ Başqa səbəb…» ilə yazılan ad
+(məs. «dolu») kataloqdakı səbəblə normallaşdırılmış adla eyni çıxanda yeni sətir yaranmır, itki qeydi kataloqdakı adla
+(«Dolu») yazılır (`src/mocks/handlers/plantings.ts:772`). Həmin səbəb söndürülübsə, o sönük qalır. Prototip yalnız aktiv
+səbəblərlə böyük-kiçik hərf fərqsiz müqayisə edir və sönük olanın yanında əkiz yaradır (P:13650).
+
+- a) sönük qalsın: qeyd onun adı ilə yazılır, seçim siyahısına qayıtmır (Reyestrdə açarla yandırılır).
+- b) avtomatik yandırılsın: istifadəçi onu yenidən işlədib, siyahıya qayıtsın.
+
+Default: a.
+Tövsiyəm: a. Söndürməni Reyestrdə kimsə bilərəkdən edib; itki pəncərəsindən səssiz yandırmaq o qərarı geri alır və bunu
+heç kim görmür.
+Cavab:
+
+### Q273 - [RC2] «Bütün bağlar»da birləşmiş səbəbin statusu
+
+RC2 qurularkən çıxıb (2026-11-18). Q210 a ilə hər bağın sətrinin öz aktivliyi var; «Bütün bağlar» isə adla birləşmiş bir
+sətir göstərir (P:7647-7648, P:9779) və status mətn kimi çıxır (Q200 a). Bir bağda sönük, digərində aktiv olan səbəb üçün
+bir söz seçilməlidir. Qurulan: hər hansı bağda aktivdirsə «aktiv», hamısında sönükdürsə «deaktiv»
+(`src/mocks/handlers/lossReasons.ts:29`).
+
+- a) belə qalsın (hər hansı bağda aktiv = «aktiv»).
+- b) bağların sayı ilə: «aktiv (1/2 bağ)».
+- c) yalnız hamısında aktivdirsə «aktiv».
+
+Default: a.
+Tövsiyəm: a. «Bütün bağlar» yalnız baxışdır və status orada informasiyadır; say göstərmək yeni mətn və backend sahəsi
+deməkdir, hələ ehtiyac görünmür.
+Cavab:
+
 ## Əvvəlki sessiyalardan açıq suallar
 
 Bunlar `MORNING_QUESTIONS.md`-dədir və cavabsızdır; burada da cavablaya bilərsiniz.
