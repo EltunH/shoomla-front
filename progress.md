@@ -53,6 +53,28 @@
 
 ## RESUME HERE (next session)
 
+Q275 a; RC6 built (on recommendations, answers pending), 2026-11-18, not pushed, no gate. `62aba18` fix(plantings) Q275
+a: the planting drawer «Digər sort…» sends `reuseExisting: true`; a name an active sort of the product answers to
+(«Golden Delicious» = «Golden») is that sort, the planting is written with it, silently as a listed match; the
+registry «Yeni sort» keeps the 409 (AN-219 addition; test R-d red first, live `out/rc4-app-{1280,390}-drawer.txt`).
+`125b282` bundle total 845 → 855 KB (own commit; 842.3 KB at `62aba18`, 849.1 KB with RC6, 852.7 KB after the split).
+`9f7d075` perf(mocks): `src/mocks/browser.ts` imports the handlers dynamically (top-level await, `worker` export kept):
+largest chunk 246.3 → 200.6 KB (now `plantings-*.js`); the reported entry is 63.5 KB because React moved to a
+preloaded `jsx-runtime` chunk (first load unchanged). `d2f1cc0` feat(registry) «Materiallar» (`materialsTab`,
+`MaterialFormDialog` (exported; the purchase drawer opens it, Q260 a), `MaterialDetail`, `materialPrep.ts`,
+`api/materialsApi.ts`; mock `src/mocks/handlers/materialsCatalog.ts` serves `GET /v1/materials/catalog` (moved from
+`handlers/materials.ts`, widened) plus preview, POST, PATCH, DELETE, delete-impact; `MATERIALS` reseeded per test
+(`resetMaterials()` first in `resetMockDb`), base rows with `systemKey` / `level`, f1 seeds Əlcək and Mis kuporosu (off,
+PHI 0); `queryRoots.materials`; the stock import refuses an off material). Frame changes: `columns(t, terms)` (the land
+term in «Səviyyə», Q128), the delete impact `stock` (the block names the quantity), the phone «Bölmə» puts
+`materials` after `losses` (Q199 a). Built on Q252 .. Q260 a, Q207 a, Q208 a, Q247 a, the Q276 a pattern; Q204 not
+built on (the form's units + active user units, as RC5); new Q278, Q279; Q189 closed. AN-230 .. AN-237 filed. Tests:
+`registryCatalogRc6.test.tsx` 13, `…Rc6Dialogs` 17, `…Rc6Readers` 5, all red first (inventory «Build»); RC1 .. RC5 nav
+lists and `materials.test.tsx` updated. Own live run `scripts/parity/s3-rc/rc6-app.mjs [width] [part]` →
+`out/rc6-app-{1280,390}-*.txt` vs `rc6-proto-*`: equal apart from answer-dependent rows, mock seed and RC1 frame
+residuals (Escape closes modals; the tall card stops at the viewport). Files written only with Write / Edit. e2e not run
+(group gate later). NEXT: owner answers (Q252 .. Q260, Q275 .. Q279), RC7.
+
 RC5 built (on recommendations, answers pending), 2026-11-18, not pushed, no gate: `c1418dc` bundle total 838 → 845 KB
 (own commit; 842.2 KB with RC5; 836.1 KB at `9e0d330` is the RC4 handoff figure, not re-measured), `7d79a3e`
 feat(registry) «Əməliyyatlar» (`tasksTab` in `src/features/registry/catalogTabs.ts`, `TaskTypeFormDialog`,

@@ -1483,6 +1483,8 @@ proto|app [width]`).
   does not have yet (catalogue tabs come with AR-02, OQ-1 a). Built: the prototype texts. Choices: a) keep them (the tab
   comes later); b) a text without the tab until then. Default: a.
 - Cavab (owner 2026-11-17, chat): a.
+- Closed 2026-11-18 (S3 RC6, `d2f1cc0`): the tab «Reyestr → Materiallar» exists, so both texts point to a real place;
+  the import also refuses a switched-off material as «kataloqda yoxdur» (`regMaterials`, P:9479).
 
 ### Q190 - IM3: the info note under Q160 b
 

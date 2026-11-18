@@ -1,0 +1,4 @@
+C Anker off: ["✓","Anker — deaktiv edildi","×"]
+C purchase material options (Anker, Mis kuporosu off): ["Parsinka (stolba)","Məftil","Tros","Suvarma şlanqı","Gripler","Ana xətt turba (160-lıq)","Topaz 100 EC","Bordo qarışığı","Karbamid","Alma tingi (M9)","Əlcək"]
+C add row: "+ Yeni material əlavə et… (tam forma — vahid, doza, PHI)|disabled=false"
+C search «ank»: []

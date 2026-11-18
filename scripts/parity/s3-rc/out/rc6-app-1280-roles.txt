@@ -1,0 +1,4 @@
+R muhasib@shoomla.az view: {"th":["MATERİAL","VAHİD","SƏVİYYƏ"],"rowCount":13,"primary":0}
+R muhasib@shoomla.az detail buttons: []
+R baxis@shoomla.az view: {"th":["MATERİAL","VAHİD","SƏVİYYƏ"],"rowCount":13,"primary":0}
+R baxis@shoomla.az detail buttons: []

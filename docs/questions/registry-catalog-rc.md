@@ -955,6 +955,8 @@ Prototipdə alış formasının material seçimindəki bu sətir tam material fo
 
 Default: a (forma o vaxt olacaq; yeni «tezliklə» yoxdur).
 Tövsiyəm: a. Q251 ilə eyni: forma RC6-da qurulur, «tezliklə» qalmasın.
+Qeyd (2026-11-18): RC6 Q252 .. Q260-ı tövsiyə a ilə qurdu; alış pəncərəsində «Tezliklə» yoxdur, forma açılır, yeni və ya
+mövcud material alışa düşür. Vahid siyahısı (Q204) yenə formanın öz siyahısı + aktiv istifadəçi vahidləridir (RC5 kimi).
 Cavab:
 
 ## RC7 «Maliyyə kateqoriyaları» və drawer-lər
@@ -1203,6 +1205,42 @@ silinmiş növün adı jurnal, tabel, ixrac və maliyyə ekranlarında «—» o
 Default: a.
 Tövsiyəm: a. Söndürmə növü seçimlərdən onsuz da çıxarır və tarixçəni toxunulmaz saxlayır; Q274 və Q230 ilə bir qayda
 olur. b üçün jurnal, tabel, ixrac və maliyyə ekranlarının növ adını başqa yerdən oxuması lazımdır.
+Cavab:
+
+### Q278 - [RC6] Qalığı olmayan, amma qeydi olan materialın silinməsi
+
+RC6 qurularkən çıxıb (2026-11-18). Q276 (əməliyyat növü), Q274 (məhsul) ilə eyni tipdir. Prototip yalnız qalığı
+(anbarda / sahədə) olan materialı bloklayır; qalığı sıfır olan, amma partiyası, sahə qeydi və ya silinmə qeydi olan
+materialı «Bu qeydlə bağlı {n} anbar sətri var — silinsə tarixçə köhnə adla qalır» yazıb silir (P:9691, wiki
+`Registry Catalog 2 Logic.md` §1.3), çünki prototipin qeydləri materialın adını saxlayır. App-də alış, partiya və
+silinmə qeydləri materialı adla yox, id ilə saxlayır (`src/mocks/materials.ts` `materialId`): silinmiş materialın adı
+alış jurnalında, anbarda və maliyyədə «—» olardı.
+
+- a) qeydi olan material silinmir: pəncərə «{ad} {n} anbar/alış qeydində istifadə olunur — silinmir. Seçimlərdən
+  çıxarmaq üçün status açarı ilə deaktiv edin.» yazır, «Sil» sönükdür; qeydsiz material sərbəst silinir.
+- b) prototip kimi silinir; backend silinmiş materialın adını köhnə qeydlər üçün saxlayır (yeni API ehtiyacı və material
+  adı oxuyan bütün ekranların dəyişməsi).
+
+Default: a.
+Tövsiyəm: a. Q276 və Q274 ilə bir qayda: söndürmə materialı seçimlərdən onsuz da çıxarır, tarixçə toxunulmaz qalır.
+Qeyd: tövsiyə a ilə quruldu (`src/mocks/handlers/materialsCatalog.ts`, AN-236).
+Cavab:
+
+### Q279 - [RC6] «Hansı bitkinin tingi» seçimində hansı bitkilər
+
+RC6 qurularkən çıxıb (2026-11-18). Prototip Ting kateqoriyasında bütün bağların kvartallarındakı məhsulları və əlavə
+olaraq Alma, Üzüm, Şaftalı yazır (canlı: Alma, Şaftalı, Üzüm, Nar, Armud, Gilas, Albalı, Qoz-fındıq; wiki
+`Registry Catalog 2 Logic.md` §1.2). App-də məhsullar bir siyahıdır (Q216 a, RC3 «Məhsullar» tabı) və əkmə NEW anbardan
+tingi məhsulun id-si ilə tapır (`src/mocks/materials.ts` `productId`).
+
+- a) bu bağın aktiv məhsulları («Məhsullar» tabından; Quba: Alma, Şaftalı, Nar, Armud, Fındıq); ting məhsulun id-si ilə
+  yazılır.
+- b) prototip kimi: bütün bağların kvartal məhsulları + Alma, Üzüm, Şaftalı (backend siyahısı, yeni API ehtiyacı).
+
+Default: a.
+Tövsiyəm: a. Ting əkmədə bu bağın məhsuluna bağlanır; başqa bağın məhsulu burada seçilsə, əkmə onu tapmaz. Bir məhsul
+siyahısı (Q216 a) ilə yeni API lazım deyil.
+Qeyd: tövsiyə a ilə quruldu (`src/features/registry/components/MaterialFormDialog.tsx`).
 Cavab:
 
 ### Q277 - [RC5] Reyestr hüququ olmayan planlayıcının plan pəncərəsindən yeni əməliyyat növü
