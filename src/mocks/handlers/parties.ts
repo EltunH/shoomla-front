@@ -44,7 +44,7 @@ const updateSchema = fieldsSchema.partial().extend({
  * Owner rule (Q9, 2026-10-27; prototype `_nrmNm` L7638): diacritics stripped, ə→e, ı→i, spaces and punctuation
  * ignored, so «Aaf Meyvə MMC» = «Aaf Meyve MMC». The backend still uses catalogue_name_key() (docs/API_NEEDS.md AN-11).
  */
-const nameKey = (name: string) =>
+export const nameKey = (name: string) =>
   name
     .toLowerCase()
     .normalize('NFD')

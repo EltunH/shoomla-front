@@ -6,7 +6,7 @@ import { canSee, useCurrentUser, useLogoutMutation } from '@/features/auth';
 import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { LoadingLabel } from '@/shared/ui';
-import { MODULE_PATHS, MODULES, PARTY_TABS, ROUTES } from '@/shared/config/routes';
+import { CATALOG_TABS, MODULE_PATHS, MODULES, PARTY_TABS, ROUTES } from '@/shared/config/routes';
 import { NAV_ICONS } from './navItems';
 
 const itemClasses = ({ isActive }: { isActive: boolean }) =>
@@ -17,26 +17,40 @@ const itemClasses = ({ isActive }: { isActive: boolean }) =>
       : 'font-medium text-ink-3 hover:bg-brand-50 hover:text-brand-700',
   );
 
+const subItemClasses = ({ isActive }: { isActive: boolean }) =>
+  cn(
+    'block rounded-lg px-[10px] py-[7px] text-compact max-md:py-[11px]',
+    isActive ? 'bg-brand-50 font-bold text-brand-700' : 'font-medium text-ink-3 hover:bg-canvas',
+  );
+
+// Group head: 10px / 700, padding 8px 8px 2px (P:251); the column has 1px gaps (items 30px apart, live 1280).
+const groupHeadClasses =
+  'px-2 pt-2 pb-[2px] text-[10px] font-bold tracking-[0.06em] text-subtle uppercase';
+
 function RegistrySubNav({ onNavigate }: { onNavigate: () => void }) {
   const { t } = useTranslation();
   return (
-    <div className="mt-0.5 mb-2 ms-[22px] border-s border-border ps-[10px]">
-      <p className="px-[10px] pt-1 pb-1 text-[10px] font-bold tracking-[0.06em] text-subtle uppercase">
-        {t('registry.groups.parties')}
-      </p>
+    <div className="mt-0.5 mb-2 ms-[22px] flex flex-col gap-px border-s border-border ps-[10px]">
+      <p className={groupHeadClasses}>{t('registry.groups.parties')}</p>
       {PARTY_TABS.map((tab) => (
         <NavLink
           key={tab.segment}
           to={ROUTES.registryTab(tab.segment)}
           onClick={onNavigate}
-          className={({ isActive }) =>
-            cn(
-              'block rounded-lg px-[10px] py-[7px] text-compact max-md:py-[11px]',
-              isActive ? 'bg-brand-50 font-bold text-brand-700' : 'text-ink-3 hover:bg-canvas',
-            )
-          }
+          className={subItemClasses}
         >
           {t(`registry.tabs.${tab.type}`)}
+        </NavLink>
+      ))}
+      <p className={groupHeadClasses}>{t('registry.groups.catalog')}</p>
+      {CATALOG_TABS.map((tab) => (
+        <NavLink
+          key={tab.segment}
+          to={ROUTES.registryTab(tab.segment)}
+          onClick={onNavigate}
+          className={subItemClasses}
+        >
+          {t(`registry.catalog.tabs.${tab.segment}`)}
         </NavLink>
       ))}
     </div>

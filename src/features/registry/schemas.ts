@@ -121,3 +121,31 @@ export const partyFormSchema = z.object({
   // Note and address have no length limit (owner rule 19.10, REGISTRY_SPEC.md 2.7).
   note: z.string().trim(),
 });
+
+// Registry catalogue (group RC). NOT IN BACKEND YET: one row shape for every catalogue tab (AN-202), the units
+// catalogue (AN-203), the delete impact (AN-204), the detail usage (AN-205), the duplicate rule (AN-206).
+
+/** A base unit's measure (P:7114-7116: Çəki, Say, Sahə, Pul); null = a user unit («İstifadəçi əlavəsi»). */
+export const unitKindSchema = z.enum(['WEIGHT', 'COUNT', 'AREA', 'MONEY']);
+
+/** One unit of «Reyestr › Vahidlər», shared by every orchard (P:7645); `systemKey` marks a base row (AN-136). */
+export const unitSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  kind: unitKindSchema.nullable(),
+  short: z.string().nullable(),
+  systemKey: z.string().nullable(),
+  active: z.boolean(),
+  updatedAt: z.string(),
+});
+
+/** The records a catalogue delete leaves with the old name (AN-204): units count stock lines (owner Q205 a, planned). */
+export const catalogDeleteImpactSchema = z.object({ linkedCount: z.number().int() });
+
+/** «Əlaqəli qeydlər — canlı» of a unit (AN-205): stock lines of every orchard by name or short (Q205 a, planned). */
+export const unitUsageSchema = z.object({ stockLines: z.number().int() });
+
+/** 409 DUPLICATE of a catalogue create / rename (AN-206): the row whose folded name is taken. */
+export const catalogDuplicateSchema = z.object({
+  existing: z.object({ name: z.string(), active: z.boolean() }),
+});

@@ -41,9 +41,15 @@ export const PARTY_TABS = [
 ] as const;
 export type PartyTabSegment = (typeof PARTY_TABS)[number]['segment'];
 
+// Registry «Kataloq» sections that are built (owner Q198 a, planned: only built tabs are listed). The other catalogue
+// tabs join in the sidebar order Məhsullar, Sortlar, Əməliyyatlar, Materiallar, Vahidlər, İtki səbəbləri, Maliyyə
+// kateqoriyaları (P:8614) as their slices land (RC2 .. RC7).
+export const CATALOG_TABS = [{ segment: 'units' }] as const;
+export type CatalogTabSegment = (typeof CATALOG_TABS)[number]['segment'];
+
 export const ROUTES = {
   login: '/login',
   forgotPassword: '/forgot-password',
-  registryTab: (tab: PartyTabSegment) => `${MODULE_PATHS.registry}/${tab}`,
+  registryTab: (tab: PartyTabSegment | CatalogTabSegment) => `${MODULE_PATHS.registry}/${tab}`,
   parcel: (parcelId: string) => `${MODULE_PATHS.orchards}/${encodeURIComponent(parcelId)}`,
 } as const;

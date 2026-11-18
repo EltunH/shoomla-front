@@ -25,6 +25,7 @@ import {
 } from './finance';
 import { seedDisposals, seedPurchases, seedStockBatches } from './materials';
 import { seedRegUnits, seedTaraMoves, seedTaraTypes } from './tara';
+import { seedUnits } from './units';
 import type { ManualWriteOff, ShipmentClosure } from './finance';
 import {
   seedLossReasons,
@@ -143,6 +144,8 @@ export const db = {
   taraMoves: seedTaraMoves(),
   /** «Reyestr → Vahidlər» user units (AN-136); the tara type form adds to it (P:11727-11728). */
   regUnits: seedRegUnits(),
+  /** «Reyestr › Vahidlər» catalogue rows (AN-203, S3 RC1); the tara form still reads `regUnits` until owner Q204. */
+  units: seedUnits(),
 };
 
 export type FieldMaterial = {
@@ -285,6 +288,7 @@ export function resetMockDb() {
   db.taraTypes = seedTaraTypes();
   db.taraMoves = seedTaraMoves();
   db.regUnits = seedRegUnits();
+  db.units = seedUnits();
   Object.assign(FARM_SETTINGS, seedFarmSettings());
 }
 

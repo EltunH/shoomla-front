@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { useCurrentUser } from '@/features/auth';
+import { PARTY_TABS } from '@/shared/config/routes';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { saveText } from '@/shared/lib/saveText';
@@ -105,7 +106,9 @@ export function PartiesView({ type }: { type: PartyType }) {
           </>
         }
       />
-      <RegistrySectionSelect type={type} />
+      <RegistrySectionSelect
+        segment={PARTY_TABS.find((tab) => tab.type === type)?.segment ?? 'customers'}
+      />
       {isViewOnlyRole && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
       {/* «Bütün bağlar» is view only: the merged list of every orchard (owner OQ-2 c, P:2682-2687). */}
       {farm === null && (

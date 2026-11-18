@@ -1,0 +1,233 @@
+import { Pencil, Rows3 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { cn } from '@/shared/lib/cn';
+import {
+  Button,
+  EmptyState,
+  ErrorState,
+  IconButton,
+  ListSkeleton,
+  Table,
+  TableHead,
+  Td,
+  Th,
+  Tr,
+} from '@/shared/ui';
+import type { useCatalogListQuery } from '../api/catalogApi';
+import { cardLine, compareCells, truncate } from '../partyFields';
+import { useRegistrySortStore } from '../store/useRegistrySortStore';
+import type { CatalogRow, CatalogTab } from '../types';
+import { CatalogActiveSwitch } from './CatalogActiveSwitch';
+
+/** switch: a writer's list (Status switch + pencil); text: «aktiv» / «deaktiv» (writer in «Bütün bağlar»); none: read role. */
+export type StatusMode = 'switch' | 'text' | 'none';
+
+type CatalogListProps<R extends CatalogRow, F> = {
+  tab: CatalogTab<R, F>;
+  query: ReturnType<typeof useCatalogListQuery<R, F>>;
+  search: string;
+  statusMode: StatusMode;
+  onOpen: (row: R) => void;
+  onEdit: (row: R) => void;
+};
+
+/**
+ * The catalogue list: loading, error and empty states, then the table (desktop) or the cards (phone). The whole list is
+ * loaded; the search filters it like the prototype (P:17104: the lower-cased joined cell texts contain the trimmed
+ * lower-cased query, no İ/I folding) and the sort is the Registry's one column sort (P:9755-9760, P:10054-10059).
+ */
+export function CatalogList<R extends CatalogRow, F>({
+  tab,
+  query,
+  search,
+  statusMode,
+  onOpen,
+  onEdit,
+}: CatalogListProps<R, F>) {
+  const { t } = useTranslation();
+  const { sort, setSort } = useRegistrySortStore();
+
+  if (query.isPending) return <ListSkeleton />;
+  if (query.isError) {
+    return (
+      <div className="p-4">
+        <ErrorState error={query.error} onRetry={() => void query.refetch()} />
+      </div>
+    );
+  }
+
+  const columns = tab.columns(t);
+  // A base row has no status at all (P:10048); the text mode reads like the prototype's level-1 cell (P:9747).
+  const statusText = (row: R) =>
+    statusMode !== 'text' || row.systemKey
+      ? ''
+      : t(
+          row.active
+            ? 'registry.catalog.statusText.active'
+            : 'registry.catalog.statusText.inactive',
+        );
+  const cellsOf = (row: R) => columns.map((column) => truncate(column.text(row)));
+  const needle = search.trim().toLowerCase();
+  const found = needle
+    ? query.data.filter((row) =>
+        [...cellsOf(row), statusText(row)].join(' ').toLowerCase().includes(needle),
+      )
+    : query.data;
+  const active = sort?.tab === tab.segment ? sort : null;
+  const sortIndex = columns.findIndex((column) => column.id === active?.column);
+  // The status column (switch or text) compares as '' like the prototype's switch cell (P:10056).
+  const rows =
+    active && sortIndex >= 0
+      ? found.toSorted(
+          (a, b) =>
+            (active.dir === 'desc' ? -1 : 1) *
+            compareCells(cellsOf(a)[sortIndex] ?? '', cellsOf(b)[sortIndex] ?? ''),
+        )
+      : found;
+  // Unsorted → asc → desc → off (P:9760).
+  const onSort = (column: string) =>
+    setSort(
+      active?.column !== column
+        ? { tab: tab.segment, column, dir: 'asc' }
+        : active.dir === 'asc'
+          ? { tab: tab.segment, column, dir: 'desc' }
+          : null,
+    );
+  if (rows.length === 0) {
+    return (
+      <div className="p-4">
+        <EmptyState
+          icon={<Rows3 aria-hidden className="size-[22px]" />}
+          title={t(needle ? 'registry.noMatches' : 'registry.empty')}
+        />
+      </div>
+    );
+  }
+
+  const isWritable = (row: R) => statusMode === 'switch' && row.systemKey === null;
+  const isDimmed = (row: R) => statusMode === 'switch' && !row.active;
+  // A labelled header sorts on click; « ↑» / « ↓» after the label; the whole cell is the target (P:2835, P:9759).
+  const head = (id: string, label: string) => (
+    <Th
+      key={id}
+      className="relative cursor-pointer select-none"
+      aria-sort={
+        active?.column === id ? (active.dir === 'asc' ? 'ascending' : 'descending') : undefined
+      }
+    >
+      <button
+        type="button"
+        onClick={() => onSort(id)}
+        className="cursor-pointer uppercase select-none after:absolute after:inset-0"
+      >
+        {label}
+        {active?.column === id && (active.dir === 'asc' ? ' ↑' : ' ↓')}
+      </button>
+    </Th>
+  );
+
+  return (
+    <>
+      <div className="hidden md:block">
+        <Table>
+          <TableHead>
+            <tr>
+              {columns.map((column) => head(column.id, column.label))}
+              {statusMode !== 'none' && head('status', t('registry.columns.status'))}
+              {statusMode === 'switch' && (
+                <Th>
+                  <span className="sr-only">{t('registry.columns.actions')}</span>
+                </Th>
+              )}
+            </tr>
+          </TableHead>
+          <tbody>
+            {rows.map((row) => (
+              <Tr key={row.id} isDimmed={isDimmed(row)}>
+                {cellsOf(row).map((text, index) => (
+                  // Every text cell opens the detail (P:10026-10029); the first one holds the keyboard target, whose
+                  // click bubbles to its cell.
+                  <Td
+                    key={columns[index]?.id}
+                    className={cn('cursor-pointer', index === 0 && 'font-semibold text-ink')}
+                    onClick={() => onOpen(row)}
+                  >
+                    {index === 0 ? (
+                      <button type="button" className="text-start">
+                        {text}
+                      </button>
+                    ) : (
+                      text
+                    )}
+                  </Td>
+                ))}
+                {statusMode === 'text' && <Td>{statusText(row)}</Td>}
+                {statusMode === 'switch' && (
+                  <Td>{isWritable(row) && <CatalogActiveSwitch tab={tab} row={row} />}</Td>
+                )}
+                {statusMode === 'switch' && (
+                  <Td>
+                    {isWritable(row) && (
+                      <IconButton
+                        variant="row"
+                        size="sm"
+                        label={`${t('common.actions.edit')}: ${row.name}`}
+                        title={t('common.actions.edit')}
+                        icon={<Pencil className="size-[13px]" />}
+                        onClick={() => onEdit(row)}
+                      />
+                    )}
+                  </Td>
+                )}
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
+      </div>
+      <div className="md:hidden">
+        {/* Phone cards (< 820, P:2833, P:10066-10068); the app keeps the switch on a writable card (G-25). */}
+        <ul aria-label={t('registry.catalog.cardsLabel')} className="flex flex-col gap-2 p-[10px]">
+          {rows.map((row) => {
+            const [name = '', ...rest] = cellsOf(row);
+            const details = cardLine(rest);
+            return (
+              <li
+                key={row.id}
+                className={cn(
+                  'flex flex-col gap-2 rounded-card-sm border border-border bg-surface px-[14px] py-3',
+                  isDimmed(row) && 'opacity-60',
+                )}
+              >
+                <button type="button" onClick={() => onOpen(row)} className="min-w-0 text-start">
+                  <span className="block text-input font-bold text-ink">{name}</span>
+                  {details && <span className="mt-0.5 block text-label text-muted">{details}</span>}
+                </button>
+                <div className="flex items-center gap-3">
+                  {/* Status pill (P:10067-10068): 11.5px / 700, #15803d on #f0fdf4, off #94a3b8 on #f1f5f9. */}
+                  <span
+                    className={cn(
+                      'rounded-full px-[10px] py-[3px] text-badge font-bold',
+                      row.active ? 'bg-brand-50 text-brand-700' : 'bg-divider text-subtle',
+                    )}
+                  >
+                    {t(row.active ? 'common.status.active' : 'common.status.inactive')}
+                  </span>
+                  {isWritable(row) && <CatalogActiveSwitch tab={tab} row={row} />}
+                  {isWritable(row) && (
+                    <Button
+                      variant="secondary"
+                      className="ms-auto min-h-11 px-[14px] text-body"
+                      onClick={() => onEdit(row)}
+                    >
+                      {t('registry.cardEdit')}
+                    </Button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </>
+  );
+}

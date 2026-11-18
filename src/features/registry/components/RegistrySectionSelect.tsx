@@ -1,32 +1,54 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { PARTY_TABS, ROUTES } from '@/shared/config/routes';
+import {
+  CATALOG_TABS,
+  PARTY_TABS,
+  ROUTES,
+  type CatalogTabSegment,
+  type PartyTabSegment,
+} from '@/shared/config/routes';
 import { Select } from '@/shared/ui';
-import type { PartyType } from '../types';
 
-/** Phone section picker («Bölmə», prototype L2639): label inline left of the select; desktop uses the sidebar. */
-export function RegistrySectionSelect({ type }: { type: PartyType }) {
+/**
+ * Phone section picker («Bölmə», prototype L2639): label inline left of the select; desktop uses the sidebar. Options in
+ * the prototype `registryTabs` order (P:7136-7139, owner Q199 a, planned): the parties, then the catalogue tabs.
+ */
+export function RegistrySectionSelect({
+  segment,
+}: {
+  segment: PartyTabSegment | CatalogTabSegment;
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const current = PARTY_TABS.find((tab) => tab.type === type)?.segment;
+  const options = [
+    ...PARTY_TABS.map((tab) => ({
+      segment: tab.segment,
+      label: t(`registry.tabs.${tab.type}`),
+    })),
+    ...CATALOG_TABS.map((tab) => ({
+      segment: tab.segment,
+      label: t(`registry.catalog.tabs.${tab.segment}`),
+    })),
+  ];
 
   return (
-    <div className="mb-4 flex items-center gap-3 md:hidden">
-      <label htmlFor="registry-section" className="text-label font-semibold text-muted">
+    // Measured at 390 (P:2680): label 12.5px / 600, gap 10, 14px below; select 44 high, padding 0 12px.
+    <div className="mb-[14px] flex items-center gap-[10px] md:hidden">
+      <label htmlFor="registry-section" className="text-compact font-semibold text-muted">
         {t('registry.sectionSelect')}
       </label>
       <Select
         id="registry-section"
-        value={current}
+        value={segment}
         onChange={(event) => {
-          const tab = PARTY_TABS.find((item) => item.segment === event.target.value);
+          const tab = options.find((item) => item.segment === event.target.value);
           if (tab) void navigate(ROUTES.registryTab(tab.segment));
         }}
-        className="min-h-11 flex-1 text-input font-semibold"
+        className="min-h-11 flex-1 px-3 py-0 text-input font-semibold"
       >
-        {PARTY_TABS.map((tab) => (
+        {options.map((tab) => (
           <option key={tab.segment} value={tab.segment}>
-            {t(`registry.tabs.${tab.type}`)}
+            {tab.label}
           </option>
         ))}
       </Select>

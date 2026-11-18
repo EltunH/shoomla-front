@@ -1,5 +1,15 @@
+import type { TFunction } from 'i18next';
+import type { ComponentType } from 'react';
 import type { z } from 'zod';
-import type { legalFormSchema, partyFormSchema, partySchema, partyTypeSchema } from './schemas';
+import type { CatalogTabSegment } from '@/shared/config/routes';
+import type { CatalogApi } from './api/catalogApi';
+import type {
+  legalFormSchema,
+  partyFormSchema,
+  partySchema,
+  partyTypeSchema,
+  unitSchema,
+} from './schemas';
 
 export type PartyType = z.infer<typeof partyTypeSchema>;
 export type LegalForm = z.infer<typeof legalFormSchema>;
@@ -28,4 +38,37 @@ export type UpdatePartyRequest = Partial<PartyFields> & {
   /** Optimistic lock: the backend answers 409 STALE_UPDATE when the row changed since this value. */
   updatedAt: string;
   active?: boolean;
+};
+
+export type Unit = z.infer<typeof unitSchema>;
+
+/** The fields a unit form sends (AN-203); both trimmed. */
+export type UnitFields = { name: string; short: string };
+
+/** What every catalogue row has (AN-202): a base row carries its `systemKey` (AN-136); `active` drives the pickers. */
+export type CatalogRow = {
+  id: string;
+  name: string;
+  systemKey: string | null;
+  active: boolean;
+  updatedAt: string;
+};
+
+/** One text column of a catalogue list: the shown text is what the search, the sort and the phone card read. */
+export type CatalogColumn<R> = { id: string; label: string; text: (row: R) => string };
+
+/**
+ * One catalogue tab on the shared frame (list, search, sort, status, detail, delete, add / edit): RC1 builds «Vahidlər»;
+ * the other catalogue tabs (RC2 .. RC7) add their own config. `F` = the fields the tab's form sends.
+ */
+export type CatalogTab<R extends CatalogRow, F> = {
+  segment: CatalogTabSegment;
+  /** A per-orchard catalogue gets the «Bütün bağlar» banner (P:2682-2687); units are organisation-wide (P:7645). */
+  perFarm: boolean;
+  api: CatalogApi<R, F>;
+  columns: (t: TFunction) => CatalogColumn<R>[];
+  /** The detail body: the tab's rows and its «Əlaqəli qeydlər — canlı» block (P:9895-9903). */
+  Detail: ComponentType<{ row: R }>;
+  /** The add / edit modal; `onDelete` only when opened from the row pencil (P:9725, P:16758). */
+  Form: ComponentType<{ row: R | null; onClose: () => void; onDelete?: (row: R) => void }>;
 };

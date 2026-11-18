@@ -1,0 +1,93 @@
+import { Info } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useInFlight } from '@/shared/lib/useInFlight';
+import { Button, Modal } from '@/shared/ui';
+
+type CatalogFormModalProps = {
+  title: string;
+  isEdit: boolean;
+  /** The tab's input gate (P:16424-16435): until it passes the save is grey and inert. */
+  canSave: boolean;
+  /** The request; return its promise so the save stays busy (one request at a time, owner rule 2026-11-09). */
+  onSubmit: () => unknown;
+  onClose: () => void;
+  /** Only from the row pencil (P:9725): «Sil» at the end of the button row (P:4259 `margin-left:auto; order:3`). */
+  onDelete?: (() => void) | undefined;
+  children: ReactNode;
+};
+
+/**
+ * The add / edit frame of every catalogue tab (prototype `catAdd`, P:4226-4264): fields, the create note or the amber
+ * edit note, then «Əlavə et» / «Yadda saxla», «Ləğv et» and on an edit from the pencil «Sil».
+ */
+export function CatalogFormModal({
+  title,
+  isEdit,
+  canSave,
+  onSubmit,
+  onClose,
+  onDelete,
+  children,
+}: CatalogFormModalProps) {
+  const { t } = useTranslation();
+  const inFlight = useInFlight();
+  return (
+    <Modal
+      open
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      width="wide"
+      title={title}
+      footer={
+        <>
+          <Button
+            type="submit"
+            form="catalog-form"
+            size="lg"
+            disabled={!canSave}
+            loading={inFlight.pending}
+          >
+            {t(isEdit ? 'common.actions.save' : 'common.actions.add')}
+          </Button>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
+            {t('common.actions.cancel')}
+          </Button>
+          {onDelete && (
+            <Button
+              variant="dangerOutline"
+              // #dc2626 like the prototype's «Sil» (P:4259), not the shared outline's #b91c1c.
+              className="ms-auto px-[14px] py-[10px] text-danger"
+              onClick={onDelete}
+              disabled={inFlight.pending}
+            >
+              {t('common.actions.delete')}
+            </Button>
+          )}
+        </>
+      }
+    >
+      <form
+        id="catalog-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (canSave) inFlight.run(onSubmit);
+        }}
+        noValidate
+        className="flex flex-col gap-[14px]"
+      >
+        {children}
+        {isEdit ? (
+          // Amber edit note (P:4255): info icon 13px #b45309, 11.5px #92400e, radius 9, padding 9px 12px, gap 7.
+          <div className="flex items-start gap-[7px] rounded-control border border-warning-border bg-warning-tint px-3 py-[9px]">
+            <Info aria-hidden className="mt-px size-[13px] shrink-0 text-warning" />
+            <span className="text-badge leading-normal text-warning-strong">
+              {t('registry.form.editNote')}
+            </span>
+          </div>
+        ) : (
+          <p className="text-badge text-subtle">{t('registry.form.createNote')}</p>
+        )}
+      </form>
+    </Modal>
+  );
+}

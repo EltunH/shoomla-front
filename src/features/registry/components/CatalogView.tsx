@@ -1,0 +1,113 @@
+import { Plus } from 'lucide-react';
+import { useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
+import { useCurrentUser } from '@/features/auth';
+import { useSelectedFarm } from '@/features/farm-scope';
+import { Button, Callout, Card, PageHeader, SearchInput } from '@/shared/ui';
+import { useCatalogListQuery } from '../api/catalogApi';
+import { catalogPermissions } from '../permissions';
+import type { CatalogRow, CatalogTab } from '../types';
+import { CatalogDeleteDialog } from './CatalogDeleteDialog';
+import { CatalogDetailDialog } from './CatalogDetailDialog';
+import { CatalogList, type StatusMode } from './CatalogList';
+import { RegistrySectionSelect } from './RegistrySectionSelect';
+
+type Dialog<R> =
+  | { kind: 'closed' }
+  | { kind: 'create' }
+  /** `withDelete`: opened from the row pencil, whose modal carries «Sil» (P:9725); the detail's «Redaktə et» not. */
+  | { kind: 'edit'; row: R; withDelete: boolean }
+  | { kind: 'detail'; row: R }
+  | { kind: 'delete'; row: R };
+
+/** One Registry catalogue tab on the shared frame (P:2675-2839, P:16755-16791). */
+export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<R, F> }) {
+  const { t } = useTranslation();
+  const { role } = useCurrentUser();
+  const { farm } = useSelectedFarm();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const search = searchParams.get('q') ?? '';
+  const query = useCatalogListQuery(tab);
+  const [dialog, setDialog] = useState<Dialog<R>>({ kind: 'closed' });
+  const close = () => setDialog({ kind: 'closed' });
+
+  const roleCanWrite = catalogPermissions(role).canWrite;
+  const isAllFarms = farm === null;
+  // «Bütün bağlar» is view only on every catalogue tab, units too (owner OQ-2 c; Q200 a, planned).
+  const canWrite = roleCanWrite && !isAllFarms;
+  // A writer in «Bütün bağlar» still sees which rows are off, as text; a read role sees the base columns (P:9756).
+  const statusMode: StatusMode = canWrite ? 'switch' : roleCanWrite ? 'text' : 'none';
+  const total = query.data?.length;
+  const label = t(`registry.catalog.tabs.${tab.segment}`);
+
+  return (
+    <>
+      <PageHeader
+        title={label}
+        {...(total === undefined ? {} : { subtitle: t('registry.subtitle', { count: total }) })}
+        actions={
+          canWrite && (
+            <Button size="page" onClick={() => setDialog({ kind: 'create' })}>
+              <Plus aria-hidden className="size-[15px]" />
+              {t(`registry.catalog.newTitle.${tab.segment}`)}
+            </Button>
+          )
+        }
+      />
+      <RegistrySectionSelect segment={tab.segment} />
+      {!roleCanWrite && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
+      {isAllFarms && tab.perFarm && (
+        // Banner frame P:2683-2686, as on the party tabs.
+        <Callout
+          className="mb-3 border-[#eef2f6] text-label leading-[18px]"
+          iconClassName="text-subtle"
+        >
+          <Trans i18nKey="registry.allFarmsBanner" components={{ strong: <strong /> }} />
+        </Callout>
+      )}
+      <Card>
+        <div className="border-b border-divider px-4 py-[11px]">
+          <SearchInput
+            value={search}
+            onChange={(value) => setSearchParams(value ? { q: value } : {}, { replace: true })}
+            label={t('registry.searchLabel')}
+            placeholder={t('registry.searchPlaceholder')}
+          />
+        </div>
+        <CatalogList
+          tab={tab}
+          query={query}
+          search={search}
+          statusMode={statusMode}
+          onOpen={(row) => setDialog({ kind: 'detail', row })}
+          onEdit={(row) => setDialog({ kind: 'edit', row, withDelete: true })}
+        />
+      </Card>
+
+      {dialog.kind === 'create' && <tab.Form row={null} onClose={close} />}
+      {dialog.kind === 'edit' && (
+        <tab.Form
+          row={dialog.row}
+          onClose={close}
+          {...(dialog.withDelete
+            ? { onDelete: (row: R) => setDialog({ kind: 'delete', row }) }
+            : {})}
+        />
+      )}
+      {dialog.kind === 'detail' && (
+        <CatalogDetailDialog
+          tab={tab}
+          row={dialog.row}
+          canWrite={canWrite}
+          onClose={close}
+          onEdit={(row) => setDialog({ kind: 'edit', row, withDelete: false })}
+          onDelete={(row) => setDialog({ kind: 'delete', row })}
+        />
+      )}
+      {dialog.kind === 'delete' && (
+        <CatalogDeleteDialog tab={tab} row={dialog.row} label={label} onClose={close} />
+      )}
+    </>
+  );
+}

@@ -137,7 +137,8 @@
     "subtitle": "Reyestr · {{count}} qeyd",
     "sectionSelect": "Bölmə",
     "groups": {
-      "parties": "Tərəflər"
+      "parties": "Tərəflər",
+      "catalog": "Kataloq"
     },
     "tabs": {
       "CUSTOMER": "Müştərilər",
@@ -288,7 +289,61 @@
       "noneShort": "yoxdur"
     },
     "allFarmsBanner": "<strong>Bütün bağlar — yalnız baxış.</strong> Bu siyahı hər bağın öz qeydlərindən birləşib. Əlavə etmək, redaktə və ya import üçün yuxarıdan bağ seçin.",
-    "nameWithFarm": "{{name}} · {{farm}}"
+    "nameWithFarm": "{{name}} · {{farm}}",
+    "catalog": {
+      "tabs": {
+        "units": "Vahidlər"
+      },
+      "newTitle": {
+        "units": "Yeni vahid"
+      },
+      "editTitle": {
+        "units": "Redaktə — vahid"
+      },
+      "impact": {
+        "units": "anbar sətri"
+      },
+      "baseHint": {
+        "units": "Baza qeydidir — ad və qısaltma sistemə bağlıdır."
+      },
+      "cardsLabel": "Siyahının qeydləri",
+      "statusText": {
+        "active": "aktiv",
+        "inactive": "deaktiv"
+      },
+      "saved": "Yadda saxlanıldı",
+      "renameDuplicate": "«{{name}}» adlı qeyd artıq var — ad dəyişdirilmədi (i/ı, ə/e, boşluq fərqi eyni ad sayılır).",
+      "source": {
+        "base": "baza qeydi"
+      },
+      "units": {
+        "columns": {
+          "name": "Vahid",
+          "kind": "Tip",
+          "short": "Qısaltma"
+        },
+        "kind": {
+          "WEIGHT": "Çəki",
+          "COUNT": "Say",
+          "AREA": "Sahə",
+          "MONEY": "Pul",
+          "USER": "İstifadəçi əlavəsi"
+        },
+        "form": {
+          "name": "Vahid adı",
+          "short": "Qısaltma",
+          "namePlaceholder": "məs. Litr",
+          "shortPlaceholder": "məs. l"
+        },
+        "related": {
+          "stock": "Anbar sətirlərində",
+          "stockCount": "{{n}} sətir",
+          "none": "istifadə yoxdur"
+        },
+        "duplicate": "«{{name}}» adlı vahid artıq var.",
+        "duplicateOff": "«{{name}}» adlı vahid artıq var — söndürülübsə açarla yandırın."
+      }
+    }
   },
   "farm": {
     "terms": {

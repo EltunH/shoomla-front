@@ -1,11 +1,12 @@
 import { Navigate, useParams } from 'react-router';
-import { PartiesView, partyTypeFromSegment } from '@/features/registry';
+import { CatalogView, PartiesView, partyTypeFromSegment, unitsTab } from '@/features/registry';
 import { ROUTES } from '@/shared/config/routes';
 
 export function RegistryPage() {
   const { tab } = useParams();
+  // key: a different section is a different screen (resets dialogs and search).
+  if (tab === unitsTab.segment) return <CatalogView key={tab} tab={unitsTab} />;
   const type = partyTypeFromSegment(tab);
   if (!type) return <Navigate to={ROUTES.registryTab('customers')} replace />;
-  // key: a different section is a different screen (resets dialogs and search).
   return <PartiesView key={type} type={type} />;
 }

@@ -137,7 +137,8 @@
     "subtitle": "Registry · {{count}} records",
     "sectionSelect": "Section",
     "groups": {
-      "parties": "Parties"
+      "parties": "Parties",
+      "catalog": "Catalogue"
     },
     "tabs": {
       "CUSTOMER": "Customers",
@@ -288,7 +289,61 @@
       "noneShort": "none"
     },
     "allFarmsBanner": "<strong>All orchards — view only.</strong> This list merges every orchard's own records. To add, edit or import, pick an orchard above.",
-    "nameWithFarm": "{{name}} · {{farm}}"
+    "nameWithFarm": "{{name}} · {{farm}}",
+    "catalog": {
+      "tabs": {
+        "units": "Units"
+      },
+      "newTitle": {
+        "units": "New unit"
+      },
+      "editTitle": {
+        "units": "Edit — unit"
+      },
+      "impact": {
+        "units": "stock lines"
+      },
+      "baseHint": {
+        "units": "Base record — the name and the short form are fixed by the system."
+      },
+      "cardsLabel": "List records",
+      "statusText": {
+        "active": "active",
+        "inactive": "inactive"
+      },
+      "saved": "Saved",
+      "renameDuplicate": "A record named «{{name}}» already exists — the name was not changed (i/ı, ə/e and spaces count as the same name).",
+      "source": {
+        "base": "base record"
+      },
+      "units": {
+        "columns": {
+          "name": "Unit",
+          "kind": "Type",
+          "short": "Short form"
+        },
+        "kind": {
+          "WEIGHT": "Weight",
+          "COUNT": "Count",
+          "AREA": "Area",
+          "MONEY": "Money",
+          "USER": "Added by a user"
+        },
+        "form": {
+          "name": "Unit name",
+          "short": "Short form",
+          "namePlaceholder": "e.g. Litre",
+          "shortPlaceholder": "e.g. l"
+        },
+        "related": {
+          "stock": "In stock lines",
+          "stockCount": "{{n}} lines",
+          "none": "not used"
+        },
+        "duplicate": "A unit named «{{name}}» already exists.",
+        "duplicateOff": "A unit named «{{name}}» already exists — if it is switched off, turn it on with the switch."
+      }
+    }
   },
   "farm": {
     "terms": {
