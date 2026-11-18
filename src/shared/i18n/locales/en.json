@@ -3439,6 +3439,7 @@
       "noParty": "No matching party.",
       "addParty": "+ Add a new supplier… (full form)",
       "quickParty": "+ «{{name}}» — add as a new supplier",
+      "quickCategory": "+ «{{name}}» — add as a new category",
       "partyNeeded": "A party is required for «to pay».",
       "scope": "Expense scope",
       "scopeFarm": "Whole-orchard expense",

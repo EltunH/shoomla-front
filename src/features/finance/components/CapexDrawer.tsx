@@ -6,7 +6,12 @@ import { termVars, useTerm, useWriteErrorText } from '@/features/farm-scope';
 import { QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
 import { useParcelLabel, useProductName } from '@/features/land';
 import { todayIso, useActiveParcels } from '@/features/plantings';
-import { PartyFormDialog, usePartyPickerQuery } from '@/features/registry';
+import {
+  FinCategoryFormDialog,
+  PartyFormDialog,
+  usePartyPickerQuery,
+  useQuickFinCategory,
+} from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useDebouncedBody, isFreshAnswer } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
@@ -75,9 +80,16 @@ export function CapexDrawer({
   const [note, setNote] = useState('');
   const [errors, setErrors] = useState<Errors>({});
   const [isAddingParty, setIsAddingParty] = useState(false);
+  const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [overdraftFor, setOverdraftFor] = useState<string | null>(null);
 
   const categories = useFinanceCategoriesQuery(farmId, 'CAPEX');
+  const pickCategory = (id: string) => {
+    setCategoryId(id);
+    setErrors({});
+  };
+  // The registry's quick add and `srcat` form (P:15857-15863, P:16349; audit D-8): the drawer's orchard (Q266 a).
+  const quickCategory = useQuickFinCategory(farmId, 'CAPEX', pickCategory);
   const suppliers = usePartyPickerQuery(farmId, 'SUPPLIER');
   const employees = useEmployeesQuery(farmId);
   const parcels = useActiveParcels(farmId);
@@ -371,8 +383,13 @@ export function CapexDrawer({
                 }}
                 placeholder={t('finance.capexForm.categoryPlaceholder')}
                 emptyText={t('finance.expenseForm.noCategory')}
-                // The finance category form belongs to the registry, not built yet: «tezliklə».
-                add={{ fullLabel: t('finance.expenseForm.addCategory') }}
+                add={{
+                  fullLabel: t('finance.expenseForm.addCategory'),
+                  onFull: () => setIsAddingCategory(true),
+                  quickLabel: (name) => t('finance.expenseForm.quickCategory', { name }),
+                  onQuick: quickCategory.add,
+                }}
+                loading={quickCategory.isPending}
                 inputClassName="px-3 py-[10px]"
               />
             )}
@@ -529,6 +546,13 @@ export function CapexDrawer({
           canDelete={false}
           onDelete={() => undefined}
           onSaved={(party) => pickParty(party.id)}
+        />
+      )}
+      {isAddingCategory && (
+        <FinCategoryFormDialog
+          row={null}
+          onClose={() => setIsAddingCategory(false)}
+          drawer={{ kind: 'CAPEX', farmId, onSaved: pickCategory }}
         />
       )}
     </Drawer>

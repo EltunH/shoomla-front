@@ -26,6 +26,8 @@ export {
   varietiesTab,
 } from './catalogTabs';
 export { TaskTypeFormDialog } from './components/TaskTypeFormDialog';
+export { FinCategoryFormDialog } from './components/FinCategoryFormDialog';
+export { useQuickFinCategory } from './hooks/useQuickFinCategory';
 export { MaterialFormDialog } from './components/MaterialFormDialog';
 export { catalogKeys } from './api/catalogApi';
 export { useLossReasonPickerQuery } from './api/lossReasonsApi';

@@ -12,7 +12,7 @@ import {
   useActiveParcels,
   usePlantingsByParcel,
 } from '@/features/plantings';
-import { PartyFormDialog, usePartyPickerQuery } from '@/features/registry';
+import { FinCategoryFormDialog, PartyFormDialog, usePartyPickerQuery } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
@@ -76,6 +76,8 @@ const lotVarietyOf = (key: string) => {
 };
 /** The `sortKey` of «Digər məhsul…» (P:15336): a free name, out of the cost price. */
 const OTHER_PRODUCT = 'other';
+/** The «+ Yeni gəlir kateqoriyası…» option of the category select (P:15526). */
+const NEW_CATEGORY = '__new-category';
 
 type Errors = Partial<
   Record<
@@ -184,6 +186,7 @@ export function IncomeDrawer({
   const [note, setNote] = useState(tara?.note ?? '');
   const [errors, setErrors] = useState<Errors>({});
   const [isAddingParty, setIsAddingParty] = useState(false);
+  const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [lots, setLots] = useState<LotState>(NO_LOTS);
 
   const categories = useFinanceCategoriesQuery(farmId, 'OTHER_INCOME');
@@ -593,6 +596,11 @@ export function IncomeDrawer({
                   {...control}
                   value={categoryId}
                   onChange={(event) => {
+                    // The last option opens the registry's `fincat` form, Tip fixed to Gəlir (P:15526; Q267 a).
+                    if (event.target.value === NEW_CATEGORY) {
+                      setIsAddingCategory(true);
+                      return;
+                    }
                     setCategoryId(event.target.value);
                     touch();
                   }}
@@ -604,8 +612,7 @@ export function IncomeDrawer({
                       {category.name}
                     </option>
                   ))}
-                  {/* The finance category form belongs to the registry, not built yet. */}
-                  <option disabled>{t('finance.incomeForm.categoryAdd')}</option>
+                  <option value={NEW_CATEGORY}>{t('finance.incomeForm.categoryAdd')}</option>
                 </Select>
               )}
             </Field>
@@ -1103,6 +1110,20 @@ export function IncomeDrawer({
           canDelete={false}
           onDelete={() => undefined}
           onSaved={(party) => pickParty(party.id)}
+        />
+      )}
+      {isAddingCategory && (
+        <FinCategoryFormDialog
+          row={null}
+          onClose={() => setIsAddingCategory(false)}
+          drawer={{
+            kind: 'INCOME',
+            farmId,
+            onSaved: (id) => {
+              setCategoryId(id);
+              setErrors({});
+            },
+          }}
         />
       )}
     </Drawer>

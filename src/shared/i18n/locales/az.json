@@ -3439,6 +3439,7 @@
       "noParty": "Uyğun tərəf tapılmadı.",
       "addParty": "+ Yeni təchizatçı əlavə et… (tam forma)",
       "quickParty": "+ «{{name}}» — yeni təchizatçı kimi əlavə et",
+      "quickCategory": "+ «{{name}}» — yeni kateqoriya kimi əlavə et",
       "partyNeeded": "«Veriləcək»də tərəf məcburidir.",
       "scope": "Xərcin əhatəsi",
       "scopeFarm": "Ümumi bağ xərci",

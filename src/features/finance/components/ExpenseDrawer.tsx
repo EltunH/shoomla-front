@@ -17,7 +17,12 @@ import {
   useArchivedParcels,
   usePlantingsByParcel,
 } from '@/features/plantings';
-import { PartyFormDialog, usePartyPickerQuery } from '@/features/registry';
+import {
+  FinCategoryFormDialog,
+  PartyFormDialog,
+  usePartyPickerQuery,
+  useQuickFinCategory,
+} from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
@@ -178,9 +183,16 @@ export function ExpenseDrawer({
   };
   const [errors, setErrors] = useState<Errors>({});
   const [isAddingParty, setIsAddingParty] = useState(false);
+  const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [overdraftFor, setOverdraftFor] = useState<string | null>(null);
 
   const categories = useFinanceCategoriesQuery(farmId, 'EXPENSE');
+  const pickCategory = (id: string) => {
+    setCategoryId(id);
+    setErrors({});
+  };
+  // The registry's quick add and `xcat` form (P:15484-15487, P:16348; audit D-8): the drawer's orchard (Q266 a).
+  const quickCategory = useQuickFinCategory(farmId, 'EXPENSE', pickCategory);
   const suppliers = usePartyPickerQuery(farmId, 'SUPPLIER');
   const landowners = usePartyPickerQuery(farmId, 'LANDOWNER');
   const quickSupplier = useQuickParty(farmId, 'SUPPLIER', pickParty);
@@ -577,8 +589,13 @@ export function ExpenseDrawer({
                 }}
                 placeholder={t('finance.expenseForm.categoryPlaceholder')}
                 emptyText={t('finance.expenseForm.noCategory')}
-                // The finance category form belongs to the registry, not built yet: «tezliklə».
-                add={{ fullLabel: t('finance.expenseForm.addCategory') }}
+                add={{
+                  fullLabel: t('finance.expenseForm.addCategory'),
+                  onFull: () => setIsAddingCategory(true),
+                  quickLabel: (name) => t('finance.expenseForm.quickCategory', { name }),
+                  onQuick: quickCategory.add,
+                }}
+                loading={quickCategory.isPending}
                 inputClassName="px-3 py-[10px]"
               />
             )}
@@ -985,6 +1002,13 @@ export function ExpenseDrawer({
           canDelete={false}
           onDelete={() => undefined}
           onSaved={(party) => pickParty(party.id)}
+        />
+      )}
+      {isAddingCategory && (
+        <FinCategoryFormDialog
+          row={null}
+          onClose={() => setIsAddingCategory(false)}
+          drawer={{ kind: 'EXPENSE', farmId, onSaved: pickCategory }}
         />
       )}
     </Drawer>
