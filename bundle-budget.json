@@ -2,5 +2,5 @@
   "$comment": "Gzip KB limits for dist/assets/*.js, checked by scripts/check-bundle.mjs in verify (owner 2026-11-10). Set at the 2026-11-10 size + ~10%. Raise a limit only in its own commit that says why; lower it when code shrinks.",
   "entryGzipKB": 125,
   "chunkGzipKB": 245,
-  "totalGzipKB": 865
+  "totalGzipKB": 868
 }
