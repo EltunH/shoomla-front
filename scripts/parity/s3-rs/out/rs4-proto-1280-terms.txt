@@ -1,0 +1,10 @@
+TE before: {"text":["2-ci səviyyənin adı","Bütün başlıq və formalarda işlənir — hazır seçimi bas və ya öz adını yaz.","Kvartal","Parsel","default: Kvartal"],"inputs":["Kvartal"],"ok":0,"active":["Kvartal"]}
+TE chip Parsel: {"row":{"text":["2-ci səviyyənin adı","Bütün başlıq və formalarda işlənir — hazır seçimi bas və ya öz adını yaz.","Kvartal","Parsel","default: Kvartal"],"inputs":["Parsel"],"ok":0,"active":["Parsel"]},"toast":["✓","Yadda saxlanıldı","×"],"stored":{"l2":"Parsel","l3":"Seksiya"},"audit":"Reyestr · dəyişiklik · avto-qeyd: terminology, tənzimləmə"}
+TE chip Parsel again: {"toast":["✓","Yadda saxlanıldı","×"],"audit":"Reyestr · dəyişiklik · avto-qeyd: terminology, tənzimləmə"}
+TE land page with Parsel: ["Bağlar, parsellar və onların sahəsi","Parsel əlavə et","Parsel","Parsel","KVARTAL","8 parsel · 21,3 ha · 18 262 ağac"]
+TE typed «Sahə» (not saved yet): {"row":{"text":["2-ci səviyyənin adı","Bütün başlıq və formalarda işlənir — hazır seçimi bas və ya öz adını yaz.","Kvartal","Parsel","default: Kvartal"],"inputs":["Sahə"],"ok":1,"active":["Yadda saxla"]},"sectionTitles":["Kvartal başlanğıc nöqtəsi","Kvartal","Parsel","default: Kvartal"]}
+TE blur «Sahə»: {"toast":["✓","Yadda saxlanıldı","×"],"stored":{"l2":"Sahə","l3":"Seksiya"},"audit":"Reyestr · dəyişiklik · avto-qeyd: terminology, tənzimləmə"}
+TE blur blank → base: {"value":"Kvartal","stored":{"l2":"Kvartal","l3":"Seksiya"},"toast":["✓","Yadda saxlanıldı","×"]}
+TE l3 chip Blok: {"row":{"text":["3-cü səviyyənin adı","Boş qalsa «Seksiya» işlənir.","Seksiya","Blok","default: Seksiya"],"inputs":["Blok"],"ok":0,"active":["Blok"]},"stored":{"l2":"Kvartal","l3":"Blok"}}
+TE l3 empty + ✓: {"value":"Seksiya","stored":{"l2":"Kvartal","l3":"Seksiya"},"toast":["✓","Yadda saxlanıldı","×","✓","Yadda saxlanıldı","×"]}
+TE Şamaxı Bağı l2 row (one terminology for every orchard?): {"text":["2-ci səviyyənin adı","Bütün başlıq və formalarda işlənir — hazır seçimi bas və ya öz adını yaz.","Kvartal","Parsel","default: Kvartal"],"inputs":["Kvartal"],"ok":0,"active":["Kvartal"]}

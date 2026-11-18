@@ -1,0 +1,10 @@
+PCT Quba before: {"dose":"20","norm":"20"}
+PCT Quba dose «15»: {"shown":"15","F":{"f1":"15"},"audit":"Tənzimləmələr · dəyişdirildi · Doza kənarlaşma həddi — Quba Bağı: 20 → 15","toast":["✓","Yadda saxlanıldı","×"]}
+PCT Quba dose «»: {"shown":"20","F":{"f1":""},"audit":"Tənzimləmələr · dəyişdirildi · Doza kənarlaşma həddi — Quba Bağı: 15 → 20","toast":["✓","Yadda saxlanıldı","×"]}
+PCT Quba dose «abc»: {"shown":"abc","F":{"f1":"abc"},"audit":"Tənzimləmələr · dəyişdirildi · Doza kənarlaşma həddi — Quba Bağı: 20 → abc","toast":["✓","Yadda saxlanıldı","×","✓","Yadda saxlanıldı","×"]}
+PCT Quba dose «0»: {"shown":"0","F":{"f1":"0"},"audit":"Tənzimləmələr · dəyişdirildi · Doza kənarlaşma həddi — Quba Bağı: abc → 0","toast":["✓","Yadda saxlanıldı","×","✓","Yadda saxlanıldı","×"]}
+PCT Quba dose «-5»: {"shown":"-5","F":{"f1":"-5"},"audit":"Tənzimləmələr · dəyişdirildi · Doza kənarlaşma həddi — Quba Bağı: 0 → -5","toast":["✓","Yadda saxlanıldı","×","✓","Yadda saxlanıldı","×","✓","Yadda saxlanıldı","×"]}
+PCT Şamaxı dose: "20"
+PCT all-farms dose shown: "15"
+PCT all-farms dose «25»: {"F":{"f1":"25","f2":"25","uf1783079223500":"25","uf1786880248260":"25","uf1792578860352":"25","uf1792578915586":"25","uf1792578918311":"25"},"audit":"Tənzimləmələr · dəyişdirildi · Doza kənarlaşma həddi — bütün bağlar: 15 → 25"}
+PCT Quba after all-farms write: "25"

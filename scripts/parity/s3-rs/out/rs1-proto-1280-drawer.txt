@@ -1,0 +1,6 @@
+H Məsrəf primary: "Yeni məsrəf"
+H drawer full-form rows before opening a picker: 0
+H drawer picker inputs: ["işçi axtar…","işçi axtar…"]
+H picker 0 has full-form row: "+ Yeni işçi əlavə et… (tam forma)|rgb(21, 128, 61)|700"
+H picker 0 → modal: {"box":"200,38 880x825","title":["Yeni işçi kateqoriyası","Bu qeyd Quba Bağı bağına yazılacaq — işçilər bağ-bağ saxlanır.","Növ *"],"fields":["select=Aylıq maaşlı[Günəmuzd/Aylıq maaşlı/Sürücü]|812x42","text=|ph=məs. Elnur|max=120|mode=text|812x44|13.5px|rgb(226, 232, 240)","text=|ph=məs. Məmmədov|max=100000|mode=text|812x44|13.5px|rgb(226, 232, 240)","select=Kişi[Kişi/Qadın]|812x42","text=|ph=məs. Suvarma operatoru|max=100000|mode=text|812x44|13.5px|rgb(226, 232, 240)","text=|ph=məs. 800|max=100000|mode=decimal|812x44|13.5px|rgb(226, 232, 240)","text=|ph=məs. 1-8 və ya 5|max=100000|mode=text|812x44|13.5px|rgb(226, 232, 240)","date=|ph=|max=-1|mode=|812x44|13.5px|rgb(226, 232, 240)"]}
+H picker 0 saved: toast / picker value: [["✓","Yadda saxlanıldı","×"],""]
