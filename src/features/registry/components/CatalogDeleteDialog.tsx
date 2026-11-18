@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Trans, useTranslation } from 'react-i18next';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { errorMessageKey } from '@/shared/api';
 import { Callout, ConfirmDialog, ErrorState, Skeleton, toast } from '@/shared/ui';
 import { catalogKeys, useDeleteCatalogRow, type CatalogSource } from '../api/catalogApi';
@@ -18,7 +19,7 @@ type CatalogDeleteDialogProps<R extends CatalogRow, F> = {
  * the warning with the count of records that keep the old name, or «sərbəst silinir» (P:17107-17110); a unit delete is
  * never blocked (P:9697; owner Q209 a, planned). A row the backend refuses to delete while records use it (`blocked`:
  * a product, owner Q274 a; a product category, Q222 a; both planned) says why and keeps «Sil» off. Escape and an outside
- * click keep it (P:4108).
+ * click keep it (P:4108). A text naming the land level carries the selected orchard's own term (owner Q128).
  */
 export function CatalogDeleteDialog<R extends CatalogRow, F>({
   tab,
@@ -27,6 +28,7 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
   onClose,
 }: CatalogDeleteDialogProps<R, F>) {
   const { t } = useTranslation();
+  const terms = termVars(useTerm());
   const remove = useDeleteCatalogRow(tab);
   const impact = useQuery({
     queryKey: catalogKeys.deleteImpact(tab.segment, row.id),
@@ -72,6 +74,7 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
         <Callout tone="danger" className="leading-[1.55]">
           {/* Only the product and product-category backends block (AN-214, AN-216). */}
           {t(`registry.catalog.blocked.${tab.segment as 'products' | 'prodcat'}`, {
+            ...terms,
             n: linked,
             name: row.name,
           })}
@@ -80,7 +83,7 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
         <Callout tone="warning" iconClassName="text-warning-accent" className="leading-[1.55]">
           {t('registry.delete.warn', {
             n: linked,
-            what: t(`registry.catalog.impact.${tab.segment}`),
+            what: t(`registry.catalog.impact.${tab.segment}`, terms),
           })}
         </Callout>
       ) : (

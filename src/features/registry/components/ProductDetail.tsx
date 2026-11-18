@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { ErrorState, Skeleton } from '@/shared/ui';
 import { catalogKeys } from '../api/catalogApi';
 import { productsSource } from '../api/productsApi';
@@ -8,10 +9,12 @@ import { CatalogDetailRow, CatalogRelations } from './CatalogDetailDialog';
 
 /**
  * Detail body of a product (P:9904-9908): «Kateqoriya», «Vahid», «Mənbə»; «Əlaqəli qeydlər — canlı»: the row's live
- * sorts and the kvartals of that product in every orchard, the backend's count (AN-215), read again on each open.
+ * sorts and the kvartals of that product in every orchard, the backend's count (AN-215), read again on each open. The
+ * count is named in the selected orchard's own term (owner Q128; «Bütün bağlar»: the base term).
  */
 export function ProductDetail({ row }: { row: ProductRow }) {
   const { t } = useTranslation();
+  const terms = termVars(useTerm());
   const usage = useQuery({
     queryKey: catalogKeys.usage('products', row.id),
     queryFn: ({ signal }) => productsSource.api.usage(row.id, signal),
@@ -48,12 +51,12 @@ export function ProductDetail({ row }: { row: ProductRow }) {
                   : t('registry.catalog.products.related.noSorts'),
             },
             {
-              label: t('registry.catalog.products.related.parcels'),
+              label: t('registry.catalog.products.related.parcels', terms),
               value:
                 parcels === undefined ? (
                   <Skeleton className="h-4 w-24" />
                 ) : parcels > 0 ? (
-                  t('registry.catalog.products.related.parcelCount', { n: parcels })
+                  t('registry.catalog.products.related.parcelCount', { ...terms, n: parcels })
                 ) : (
                   t('registry.catalog.units.related.none')
                 ),

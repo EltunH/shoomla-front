@@ -312,7 +312,7 @@
       "impact": {
         "units": "stock lines",
         "losses": "loss records",
-        "products": "kvartal/sort",
+        "products": "{{term}}/sort",
         "prodcat": "product"
       },
       "baseHint": {
@@ -378,7 +378,7 @@
         "renameDuplicate": "The reason «{{name}}» already exists."
       },
       "blocked": {
-        "products": "{{name}} is used in {{n}} kvartal/sort — not deleted. Use the status switch to take it out of the pickers.",
+        "products": "{{name}} is used in {{n}} {{term}}/sort records — not deleted. Use the status switch to take it out of the pickers.",
         "prodcat": "This category has {{n}} product(s) — not deleted. Rename it or move the products to another category."
       },
       "products": {
@@ -398,8 +398,8 @@
         "related": {
           "sorts": "{{n}} sort(s): {{names}}",
           "noSorts": "no sorts — add them on the Sorts tab",
-          "parcels": "Kvartals",
-          "parcelCount": "{{n}} kvartal(s) with this product"
+          "parcels": "{{Term}}",
+          "parcelCount": "{{n}} {{term}} with this product"
         },
         "chips": {
           "caption": "Categories",

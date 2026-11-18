@@ -9,7 +9,7 @@ import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { db } from '@/mocks/db';
-import { PRODUCTS } from '@/mocks/fixtures';
+import { FARM_SETTINGS, PRODUCTS } from '@/mocks/fixtures';
 import { env } from '@/shared/config/env';
 import { ROUTES } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
@@ -279,7 +279,7 @@ describe('step 6: edit, detail and delete', () => {
     expect(kvartals).toBeGreaterThan(0);
     await waitFor(() =>
       expect(detail).toHaveTextContent(
-        `KateqoriyaMeyvəVahidkq / tonMənbəbaza qeydi${t('registry.related.title')}Sortlar4 sort: Golden, Fuji, Gala, RozblovKvartallar${String(kvartals)} kvartal bu məhsuldadır`,
+        `KateqoriyaMeyvəVahidkq / tonMənbəbaza qeydi${t('registry.related.title')}Sortlar4 sort: Golden, Fuji, Gala, RozblovKvartal${String(kvartals)} kvartal bu məhsuldadır`,
       ),
     );
     expect(
@@ -298,7 +298,7 @@ describe('step 6: edit, detail and delete', () => {
     await waitFor(() =>
       expect(detail).toHaveTextContent(
         'Mənbəistifadəçi əlavəsi' +
-          `${t('registry.related.title')}Sortlarsort yoxdur — Sortlar tabından əlavə edinKvartallaristifadə yoxdur`,
+          `${t('registry.related.title')}Sortlarsort yoxdur — Sortlar tabından əlavə edinKvartalistifadə yoxdur`,
       ),
     );
     await user.click(within(detail).getByRole('button', { name: t('common.actions.delete') }));
@@ -321,11 +321,44 @@ describe('step 6: edit, detail and delete', () => {
     await user.click(within(form).getByRole('button', { name: t('common.actions.delete') }));
     const confirm = await screen.findByRole('dialog', { name: t('registry.delete.title') });
     expect(
-      await within(confirm).findByText(/Gilas \d+ kvartal\/sortda istifadə olunur — silinmir\./),
+      await within(confirm).findByText(
+        /Gilas \d+ kvartal\/sort qeydində istifadə olunur — silinmir\./,
+      ),
     ).toBeInTheDocument();
     expect(
       within(confirm).getByRole('button', { name: t('common.actions.delete') }),
     ).toBeDisabled();
+  });
+
+  // Owner Q128: a text with the land term carries the selected orchard's own term, no case ending after it.
+  test('Q128: on an orchard with its own term the blocked text names it (lower-cased, no case ending)', async () => {
+    FARM_SETTINGS.f4!.terminologyL2 = 'Sahə';
+    useFarmScopeStore.setState({ selection: 'f4' });
+    const { user, table } = await openProducts('sezon@shoomla.az');
+    await user.click(within(rowOf(table, 'Gilas')).getByRole('button', { name: /Redaktə et/ }));
+    const form = await screen.findByRole('dialog', { name: 'Redaktə — məhsul' });
+    await user.click(within(form).getByRole('button', { name: t('common.actions.delete') }));
+    const confirm = await screen.findByRole('dialog', { name: t('registry.delete.title') });
+    expect(
+      await within(confirm).findByText(
+        /Gilas \d+ sahə\/sort qeydində istifadə olunur — silinmir\./,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  test('Q128: on a «Parsel» orchard the «Alma» detail counts parsels of every orchard', async () => {
+    useFarmScopeStore.setState({ selection: 'f2' });
+    const { user, table } = await openProducts();
+    await user.click(within(rowOf(table, 'Alma')).getByRole('button', { name: 'Alma' }));
+    const detail = await screen.findByRole('dialog', { name: 'Alma' });
+    await waitFor(() => expect(detail).toHaveTextContent(/Parsel\d+ parsel bu məhsuldadır/));
+  });
+
+  test('Q128: under «Bütün bağlar» the «Alma» detail uses the base term', async () => {
+    const { user, table } = await openProducts('teskilat@shoomla.az');
+    await user.click(within(rowOf(table, 'Alma')).getByRole('button', { name: 'Alma' }));
+    const detail = await screen.findByRole('dialog', { name: 'Alma' });
+    await waitFor(() => expect(detail).toHaveTextContent(/Kvartal\d+ kvartal bu məhsuldadır/));
   });
 
   test('P-31, P-32: switching a base product off is confirmed and dims the row', async () => {

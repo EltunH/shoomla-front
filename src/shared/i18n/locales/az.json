@@ -312,7 +312,7 @@
       "impact": {
         "units": "anbar sətri",
         "losses": "itki qeydi",
-        "products": "kvartal/sort",
+        "products": "{{term}}/sort",
         "prodcat": "məhsul"
       },
       "baseHint": {
@@ -378,7 +378,7 @@
         "renameDuplicate": "«{{name}}» səbəbi artıq var."
       },
       "blocked": {
-        "products": "{{name}} {{n}} kvartal/sortda istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin.",
+        "products": "{{name}} {{n}} {{term}}/sort qeydində istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin.",
         "prodcat": "Bu kateqoriyada {{n}} məhsul var — silinmir. Adını dəyişin və ya məhsulları başqa kateqoriyaya keçirin."
       },
       "products": {
@@ -398,8 +398,8 @@
         "related": {
           "sorts": "{{n}} sort: {{names}}",
           "noSorts": "sort yoxdur — Sortlar tabından əlavə edin",
-          "parcels": "Kvartallar",
-          "parcelCount": "{{n}} kvartal bu məhsuldadır"
+          "parcels": "{{Term}}",
+          "parcelCount": "{{n}} {{term}} bu məhsuldadır"
         },
         "chips": {
           "caption": "Kateqoriyalar",
