@@ -133,6 +133,39 @@
     "globalSearch": "Search: customer, {{Term}}, document no.…"
   },
   "registry": {
+    "kassa": {
+      "title": "Cash permission",
+      "hint": "Cash permission — who may pay out / take in money",
+      "lead": "A person with the permission can be picked as the payer or the receiver. A person without it is not shown in those lists. Old records are not affected.",
+      "OUT": "Pays out",
+      "IN": "Takes in",
+      "noteUser": "Only system users can be picked as the sender of an inter-orchard transfer — this person can send from an orchard where they have «Pays out».",
+      "noteStaff": "This person is staff (not a system user) — not offered as the sender of an inter-orchard transfer.",
+      "close": "Close",
+      "granted": {
+        "OUT": "{{name}} — {{farm}}: pay-out permission granted",
+        "IN": "{{name}} — {{farm}}: take-in permission granted"
+      },
+      "revoked": {
+        "OUT": "{{name}} — {{farm}}: pay-out permission taken away",
+        "IN": "{{name}} — {{farm}}: take-in permission taken away"
+      },
+      "revokeAsk": {
+        "OUT": "{{name}} — {{farm}}: take away the pay-out permission?",
+        "IN": "{{name}} — {{farm}}: take away the take-in permission?"
+      },
+      "revokeText": "A person without the permission is not shown in those lists. Old records are not affected.",
+      "revokeConfirm": "Take it away",
+      "summary": {
+        "owner": "Owner — everywhere",
+        "none": "No permission",
+        "both": "pays out, takes in",
+        "out": "pays out",
+        "in": "takes in",
+        "lock": "period lock",
+        "farm": "{{farm}}: {{text}}"
+      }
+    },
     "title": "Registry",
     "subtitle": "Registry · {{count}} records",
     "sectionSelect": "Section",
@@ -682,12 +715,6 @@
           "DAILY": "daily (from the work entry)"
         },
         "left": "Left · {{date}}",
-        "kassa": {
-          "none": "No permission",
-          "both": "pays out, takes in",
-          "out": "pays out",
-          "in": "takes in"
-        },
         "activeHint": "Active — switching off takes them out of the pickers, history and balance stay",
         "inactiveHint": "Inactive — not shown in the pickers; click → activate",
         "leave": {

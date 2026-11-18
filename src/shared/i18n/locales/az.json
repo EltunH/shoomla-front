@@ -133,6 +133,39 @@
     "globalSearch": "Axtarış: müştəri, {{term}}, sənəd №…"
   },
   "registry": {
+    "kassa": {
+      "title": "Kassa icazəsi",
+      "hint": "Kassa icazəsi — kim pul verə / qəbul edə bilər",
+      "lead": "İcazəsi olan şəxs pul verən və ya qəbul edən kimi seçilə bilər. İcazəsi olmayan həmin siyahılarda görünmür. Köhnə qeydlərə təsir etmir.",
+      "OUT": "Pul verir",
+      "IN": "Pul qəbul edir",
+      "noteUser": "Bağlararası köçürmədə pul göndərən kimi yalnız sistem istifadəçiləri seçilir — bu şəxs «Pul verir» icazəsi olan bağdan göndərə bilər.",
+      "noteStaff": "Bu şəxs işçidir (sistem istifadəçisi deyil) — bağlararası köçürmədə pul göndərən kimi seçilmir.",
+      "close": "Bağla",
+      "granted": {
+        "OUT": "{{name}} — {{farm}}: pul vermə icazəsi verildi",
+        "IN": "{{name}} — {{farm}}: pul qəbulu icazəsi verildi"
+      },
+      "revoked": {
+        "OUT": "{{name}} — {{farm}}: pul vermə icazəsi alındı",
+        "IN": "{{name}} — {{farm}}: pul qəbulu icazəsi alındı"
+      },
+      "revokeAsk": {
+        "OUT": "{{name}} — {{farm}}: pul vermə icazəsi alınsın?",
+        "IN": "{{name}} — {{farm}}: pul qəbulu icazəsi alınsın?"
+      },
+      "revokeText": "İcazəsi olmayan şəxs həmin siyahılarda görünmür. Köhnə qeydlərə təsir etmir.",
+      "revokeConfirm": "İcazəni al",
+      "summary": {
+        "owner": "Sahib — hər yerdə",
+        "none": "İcazə yoxdur",
+        "both": "verir, qəbul edir",
+        "out": "verir",
+        "in": "qəbul edir",
+        "lock": "dövr kilidi",
+        "farm": "{{farm}}: {{text}}"
+      }
+    },
     "title": "Reyestr",
     "subtitle": "Reyestr · {{count}} qeyd",
     "sectionSelect": "Bölmə",
@@ -682,12 +715,6 @@
           "DAILY": "günəmuzd (iş qeydindən)"
         },
         "left": "İşdən çıxıb · {{date}}",
-        "kassa": {
-          "none": "İcazə yoxdur",
-          "both": "verir, qəbul edir",
-          "out": "verir",
-          "in": "qəbul edir"
-        },
         "activeHint": "Aktivdir — söndürsən seçimlərdən çıxar, tarixçə və balans qalar",
         "inactiveHint": "Deaktivdir — seçim siyahılarında görünmür; klik → aktivləşdir",
         "leave": {

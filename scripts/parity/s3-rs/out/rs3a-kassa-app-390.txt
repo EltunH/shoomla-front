@@ -1,0 +1,2 @@
+P cards: ["Elşən Quliyev | Briqadir · Kişi · Quba Bağı · 800 ₼/ay · 1-5 · verir, qəbul edir | Aktiv | Redaktə","Rauf Hüseynov | Bağban · Kişi · Quba Bağı · 800 ₼/ay · 1-5 · verir | Aktiv | Redaktə","Elnur Məmmədov | Sürücü · Kişi · Quba Bağı · 8 ₼/motor-saat · saatlıq (iş qeydindən) · İcazə yoxdur | Aktiv | Redaktə","Kamran Əliyev | Sürücü · Kişi · Quba Bağı · 40 ₼/gün · günəmuzd (iş qeydindən) · İcazə yoxdur | Aktiv | Redaktə"]
+P sideways scroll: false

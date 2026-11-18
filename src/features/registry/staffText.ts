@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 import { formatDate, formatMoney } from '@/shared/lib/format';
+import { kassaSummary, type KassaFarm } from './kassaText';
 import type { StaffRow } from './types';
 
 // The «İşçilər» cell texts (P:9776, P:10048): formatting of the backend's fields only, the app money format (owner
@@ -34,15 +35,16 @@ export const staffLeftText = (row: StaffRow, t: TFunction) =>
     ? t('registry.catalog.staff.left', { date: formatDate(row.leftOn) })
     : null;
 
+/** A staff person's one orchard kassa (P:9595: «staff → their farm»), the flags of AN-91 / AN-116. */
+export const staffKassaFarms = (row: StaffRow): KassaFarm[] => [
+  {
+    farmId: row.farmId,
+    farmName: row.farmName,
+    canPayOut: row.canPayOut === true,
+    canReceive: row.canReceive === true,
+  },
+];
+
 /** «Kassa icazəsi» summary (P:9596-9602): who may pay out of / take money into the orchard kassa (AN-91, AN-116). */
-export function staffKassaText(row: StaffRow, t: TFunction) {
-  const key =
-    row.canPayOut && row.canReceive
-      ? 'both'
-      : row.canPayOut
-        ? 'out'
-        : row.canReceive
-          ? 'in'
-          : 'none';
-  return t(`registry.catalog.staff.kassa.${key}`);
-}
+export const staffKassaText = (row: StaffRow, t: TFunction) =>
+  kassaSummary({ farms: staffKassaFarms(row) }, t);
