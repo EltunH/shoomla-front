@@ -1,4 +1,5 @@
-@import 'tailwindcss';
+/* Scan src/ only: a write under docs/, wiki/, scripts/parity/out reloaded the dev page and reset the MSW data. */
+@import 'tailwindcss' source('..');
 
 /*
  * Design tokens. Values come from the prototype (docs/design/TOKENS.md); components use these names only,
