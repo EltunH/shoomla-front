@@ -16,6 +16,7 @@ import {
 import type { MaterialCategory, MaterialDoseUnit, MaterialRow } from '../types';
 import { prepParts } from '../materialPrep';
 import { CatalogFormModal } from './CatalogFormModal';
+import { isUniqueClash } from '../uniqueClash';
 
 const NAME_MIN = 2;
 const REASON_MIN = 3;
@@ -168,10 +169,9 @@ export function MaterialFormDialog({
       setClearing(prepParts(row, t).join(' · '));
       return;
     }
-    const duplicate =
-      error.code === 'DUPLICATE'
-        ? taskTypeDuplicateSchema.safeParse(error.details).data
-        : undefined;
+    const duplicate = isUniqueClash(error)
+      ? taskTypeDuplicateSchema.safeParse(error.details).data
+      : undefined;
     if (!duplicate) {
       toast.error(t(errorMessageKey(error)));
       return;

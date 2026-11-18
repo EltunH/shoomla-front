@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelectedFarm } from '@/features/farm-scope';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { errorMessageKey } from '@/shared/api';
 import { Field, Input, Select, toast } from '@/shared/ui';
 import { useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
 import { finCategoriesSource } from '../api/finCategoriesApi';
 import { finCategoryDuplicateSchema, NAME_MAX } from '../schemas';
 import type { FinCategoryKind, FinCategoryRow } from '../types';
 import { CatalogFormModal } from './CatalogFormModal';
+import { isUniqueClash } from '../uniqueClash';
 
 const NAME_MIN = 2;
 /** The `fincat` Tip select order (P:16346): Xərc first, the default. */
@@ -57,10 +58,9 @@ export function FinCategoryFormDialog({
   const placeholderKind = !hasKindField && kind === 'CAPEX' ? 'CAPEX' : 'EXPENSE';
 
   const handleError = (typed: string) => (error: unknown) => {
-    const duplicate =
-      isApiError(error) && error.code === 'DUPLICATE'
-        ? finCategoryDuplicateSchema.safeParse(error.details).data
-        : undefined;
+    const duplicate = isUniqueClash(error)
+      ? finCategoryDuplicateSchema.safeParse(error.details).data
+      : undefined;
     if (!duplicate) {
       toast.error(t(errorMessageKey(error)));
       return;

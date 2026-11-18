@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { errorMessageKey } from '@/shared/api';
 import { Field, Input, toast } from '@/shared/ui';
 import { useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
 import { unitsSource } from '../api/unitsApi';
 import { NAME_MAX, catalogDuplicateSchema } from '../schemas';
 import type { Unit } from '../types';
 import { CatalogFormModal } from './CatalogFormModal';
+import { isUniqueClash } from '../uniqueClash';
 
 const NAME_MIN = 2;
 
@@ -31,10 +32,9 @@ export function UnitFormDialog({ row, onClose, onDelete }: UnitFormDialogProps) 
   const canSave = name.trim().length >= NAME_MIN && short.trim().length >= 1;
 
   const handleError = (error: unknown) => {
-    const existing =
-      isApiError(error) && error.code === 'DUPLICATE'
-        ? catalogDuplicateSchema.safeParse(error.details).data?.existing
-        : undefined;
+    const existing = isUniqueClash(error)
+      ? catalogDuplicateSchema.safeParse(error.details).data?.existing
+      : undefined;
     if (!existing) {
       toast.error(t(errorMessageKey(error)));
       return;

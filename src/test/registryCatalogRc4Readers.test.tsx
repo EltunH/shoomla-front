@@ -144,3 +144,28 @@ test('R-d (Q275, built on recommendation a): the drawer «Digər sort…» «Gol
   expect(db.plantings).toHaveLength(planted + 1);
   expect(db.plantings.at(-1)?.varietyId).toBe(golden.id);
 });
+
+test('RCV-3 (Q231 a, 3.10-registry.md:93): «Digər sort…» with a switched-off sort name is the 422 3.10.5-unique field error', async () => {
+  signInAs('sahib@shoomla.az');
+  const golden = VARIETIES.find(
+    (item) => item.farmId === 'f1' && item.systemKey === 'golden',
+  ) as (typeof VARIETIES)[number];
+  golden.active = false;
+  const planted = db.plantings.length;
+  const { user } = renderApp(MODULE_PATHS.plantings);
+  await screen.findByRole('heading', { name: t('plantings.list.title', BASE_TERMS) });
+  await user.click(screen.getByRole('button', { name: t('plantings.add') }));
+  const drawer = await screen.findByRole('dialog', { name: d('newTitle') });
+  await pick(user, drawer, d('parcel'), 'Alma bağı · 3-cü kvartal');
+  await pick(user, drawer, d('product'), 'Alma');
+  await pick(user, drawer, d('variety'), d('otherVariety'));
+  await user.type(within(drawer).getByPlaceholderText(d('customVarietyPlaceholder')), 'Golden');
+  await user.type(within(drawer).getByLabelText(d('fromRow')), '43');
+  await user.type(within(drawer).getByLabelText(d('toRow')), '44');
+  await user.type(within(drawer).getByLabelText(d('treesPerRow')), '5');
+  const save = within(drawer).getByRole('button', { name: d('create') });
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(save);
+  expect(await within(drawer).findByText(d('errors.varietyExists'))).toBeInTheDocument();
+  expect(db.plantings).toHaveLength(planted);
+});

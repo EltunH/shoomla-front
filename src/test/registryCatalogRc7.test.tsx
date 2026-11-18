@@ -124,7 +124,7 @@ describe('step 1: writes (AN-240 .. AN-242)', () => {
     }
   });
 
-  test('M-3, M-4 (vault :93, Q264 a): a folded name of any tip of the orchard, on or off, is 409 with the row', async () => {
+  test('M-3, M-4 (vault :93, Q264 a): a folded name of any tip of the orchard, on or off, is 422 3.10.5-unique with the row (RCV)', async () => {
     for (const [name, kind] of [
       ['əmək', 'EXPENSE'],
       ['E M E K', 'EXPENSE'],
@@ -132,15 +132,15 @@ describe('step 1: writes (AN-240 .. AN-242)', () => {
       ['kommunal', 'CAPEX'],
     ]) {
       const answer = await owner('POST', '/fin-categories', { farmId: 'f1', kind, name });
-      expect(answer.status).toBe(409);
-      expect(answer.error?.code).toBe('DUPLICATE');
+      expect(answer.status).toBe(422);
+      expect(answer.error?.code).toBe('VALIDATION');
     }
     const off = await owner('POST', '/fin-categories', {
       farmId: 'f2',
       kind: 'EXPENSE',
       name: 'qa-s sığorta',
     });
-    expect(off.status).toBe(409);
+    expect(off.status).toBe(422);
     expect((off as { error?: { details?: unknown } }).error).toMatchObject({
       details: { existing: { name: 'QA-S Sığorta', kind: 'EXPENSE', active: false } },
     });
@@ -159,13 +159,13 @@ describe('step 1: writes (AN-240 .. AN-242)', () => {
       name: 'KOMMUNAL',
       updatedAt: sigorta.updatedAt,
     });
-    expect(dup.error?.code).toBe('DUPLICATE');
+    expect(dup.error?.code).toBe('VALIDATION');
     const base = await byName('Kommunal');
     const locked = await owner('PATCH', `/fin-categories/${base.id}`, {
       name: 'Kommunal 2',
       updatedAt: base.updatedAt,
     });
-    expect(locked.error?.code).toBe('LOCKED');
+    expect(locked.error?.code).toBe('VALIDATION');
     const stale = await owner('PATCH', `/fin-categories/${sigorta.id}`, {
       name: 'QA-Sığorta 2',
       updatedAt: '2000-01-01T00:00:00.000Z',
@@ -185,7 +185,7 @@ describe('step 1: writes (AN-240 .. AN-242)', () => {
       active: false,
       updatedAt: emek.updatedAt,
     });
-    expect(refused.error?.code).toBe('LOCKED');
+    expect(refused.error?.code).toBe('VALIDATION');
   });
 
   test('D-14: the pickers list the active rows of the kind, user rows too, the renamed base names', async () => {
@@ -235,7 +235,7 @@ describe('step 1: usage and delete (AN-243, Q269 a, Q282 a)', () => {
     });
   });
 
-  test('X-4, X-5: delete: the Manager 403, a base row 409, an unused user row by the Accountant 204', async () => {
+  test('X-4, X-5: delete: the Manager 403, a base row 422 (RCV), an unused user row by the Accountant 204', async () => {
     const sigorta = await byName('QA-Sığorta');
     expect(
       (await send('menecer@shoomla.az', 'DELETE', `/fin-categories/${sigorta.id}`)).status,
@@ -245,7 +245,7 @@ describe('step 1: usage and delete (AN-243, Q269 a, Q282 a)', () => {
     ).data;
     expect(impact).toEqual({ linkedCount: 0, blocked: false });
     const base = await byName('Kommunal');
-    expect((await owner('DELETE', `/fin-categories/${base.id}`)).status).toBe(409);
+    expect((await owner('DELETE', `/fin-categories/${base.id}`)).status).toBe(422);
     expect(
       (await send('muhasib@shoomla.az', 'DELETE', `/fin-categories/${sigorta.id}`)).status,
     ).toBe(204);

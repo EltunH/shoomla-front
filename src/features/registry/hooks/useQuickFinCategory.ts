@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { errorMessageKey } from '@/shared/api';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { toast } from '@/shared/ui';
 import { useCreateCatalogRow } from '../api/catalogApi';
 import { finCategoriesSource } from '../api/finCategoriesApi';
 import { finCategoryDuplicateSchema } from '../schemas';
 import type { FinCategoryKind } from '../types';
+import { isUniqueClash } from '../uniqueClash';
 
 /**
  * The quick add «+ «{q}» — yeni kateqoriya kimi əlavə et» of a finance drawer's category picker (P:15484-15487): writes a
@@ -33,10 +34,9 @@ export function useQuickFinCategory(
               onPicked(saved.id);
             },
             onError: (error) => {
-              const existing =
-                isApiError(error) && error.code === 'DUPLICATE'
-                  ? finCategoryDuplicateSchema.safeParse(error.details).data?.existing
-                  : undefined;
+              const existing = isUniqueClash(error)
+                ? finCategoryDuplicateSchema.safeParse(error.details).data?.existing
+                : undefined;
               if (existing?.kind === kind && existing.active) {
                 toast.error(
                   t('registry.catalog.categories.drawerDuplicate', { name: existing.name }),

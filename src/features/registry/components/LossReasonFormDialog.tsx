@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelectedFarm } from '@/features/farm-scope';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { errorMessageKey } from '@/shared/api';
 import { Field, Input, toast } from '@/shared/ui';
 import { useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
 import { lossReasonsSource } from '../api/lossReasonsApi';
 import { NAME_MAX } from '../schemas';
 import type { LossReason } from '../types';
 import { CatalogFormModal } from './CatalogFormModal';
+import { isUniqueClash } from '../uniqueClash';
 
 const NAME_MIN = 2;
 
@@ -33,7 +34,7 @@ export function LossReasonFormDialog({ row, onClose, onDelete }: LossReasonFormD
   const canSave = name.trim().length >= NAME_MIN && (row !== null || farmId !== null);
 
   const handleError = (typed: string) => (error: unknown) => {
-    if (!isApiError(error) || error.code !== 'DUPLICATE') {
+    if (!isUniqueClash(error)) {
       toast.error(t(errorMessageKey(error)));
       return;
     }

@@ -31,4 +31,5 @@ export { useQuickFinCategory } from './hooks/useQuickFinCategory';
 export { MaterialFormDialog } from './components/MaterialFormDialog';
 export { catalogKeys } from './api/catalogApi';
 export { catalogPermissions } from './permissions';
+export { isUniqueClash } from './uniqueClash';
 export { useLossReasonPickerQuery } from './api/lossReasonsApi';

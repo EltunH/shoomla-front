@@ -33,7 +33,8 @@ const duplicateOf = (name: string, exceptId?: string) =>
   db.units.find((unit) => unit.id !== exceptId && nameKey(unit.name) === nameKey(name));
 
 const duplicateError = (existing: Unit) =>
-  apiError(409, 'DUPLICATE', 'Unit name exists', {
+  apiError(422, 'VALIDATION', 'Unit name exists', {
+    rule: '3.10.5-unique',
     details: { field: 'name', existing: { name: existing.name, active: existing.active } },
   });
 
@@ -80,7 +81,7 @@ export const unitsHandlers = [
     const current = findUnit(params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Unit not found');
     // A base unit is fixed: no rename, no switch, no delete (P:10048; owner Q206 b, planned).
-    if (current.systemKey) return apiError(409, 'LOCKED', 'Base unit');
+    if (current.systemKey) return apiError(422, 'VALIDATION', 'Base unit');
     if (current.updatedAt !== body.data.updatedAt) {
       return apiError(409, 'STALE_UPDATE', 'Unit was changed by someone else');
     }
@@ -106,7 +107,7 @@ export const unitsHandlers = [
     if (denied) return denied;
     const current = findUnit(params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Unit not found');
-    if (current.systemKey) return apiError(409, 'LOCKED', 'Base unit');
+    if (current.systemKey) return apiError(422, 'VALIDATION', 'Base unit');
     db.units = db.units.filter((unit) => unit.id !== current.id);
     return noContent();
   }),

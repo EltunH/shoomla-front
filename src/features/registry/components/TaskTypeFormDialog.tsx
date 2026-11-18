@@ -2,7 +2,7 @@ import { Lock } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelectedFarm } from '@/features/farm-scope';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { errorMessageKey } from '@/shared/api';
 import { Field, Input, Select, toast } from '@/shared/ui';
 import { useCatalogListQuery, useUpdateCatalogRow } from '../api/catalogApi';
 import { isNormError, tasksSource, useCreateTaskType } from '../api/tasksApi';
@@ -10,6 +10,7 @@ import { unitsSource } from '../api/unitsApi';
 import { NAME_MAX, taskTypeDuplicateSchema } from '../schemas';
 import type { TaskGroup, TaskTypeRow } from '../types';
 import { CatalogFormModal } from './CatalogFormModal';
+import { isUniqueClash } from '../uniqueClash';
 
 const NAME_MIN = 2;
 /** The form's own unit list (P:16334): then the active user units, then «+ Yeni vahid əlavə et». */
@@ -93,10 +94,9 @@ export function TaskTypeFormDialog({
       setNormError(t('registry.catalog.tasks.norm.invalid'));
       return;
     }
-    const duplicate =
-      isApiError(error) && error.code === 'DUPLICATE'
-        ? taskTypeDuplicateSchema.safeParse(error.details).data
-        : undefined;
+    const duplicate = isUniqueClash(error)
+      ? taskTypeDuplicateSchema.safeParse(error.details).data
+      : undefined;
     if (!duplicate) {
       toast.error(t(errorMessageKey(error)));
       return;

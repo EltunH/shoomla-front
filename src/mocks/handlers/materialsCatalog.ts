@@ -225,7 +225,8 @@ const duplicateOf = (farmId: string, name: string, except?: MaterialSeed) =>
       item.farmId === farmId && item.id !== except?.id && nameKey(item.name) === nameKey(name),
   );
 const duplicateError = (existing: MaterialSeed) =>
-  apiError(409, 'DUPLICATE', 'Material name exists', {
+  apiError(422, 'VALIDATION', 'Material name exists', {
+    rule: '3.10.5-unique',
     details: {
       field: 'name',
       existing: { id: existing.id, name: existing.name, active: existing.active ?? true },
@@ -354,7 +355,7 @@ export const materialsCatalogHandlers = [
       });
       return ok(view(current));
     }
-    if (current.systemKey) return apiError(409, 'LOCKED', 'Base material');
+    if (current.systemKey) return apiError(422, 'VALIDATION', 'Base material');
     const name = typed.trim();
     if (name.length < 2) {
       return apiError(422, 'VALIDATION', 'Name too short', { details: { field: 'name' } });
@@ -393,7 +394,7 @@ export const materialsCatalogHandlers = [
     if (denied) return denied;
     const current = findMaterial(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Material not found');
-    if (current.systemKey) return apiError(409, 'LOCKED', 'Base material');
+    if (current.systemKey) return apiError(422, 'VALIDATION', 'Base material');
     if (recordsOf(current).recordCount > 0) return apiError(409, 'LOCKED', 'Material in use');
     MATERIALS.splice(MATERIALS.indexOf(current), 1);
     return noContent();

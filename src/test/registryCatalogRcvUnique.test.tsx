@@ -1,0 +1,166 @@
+// RCV unit 3 (vault conformance, task_plan Step 3b): a catalogue name clash is 422 `VALIDATION` rule `3.10.5-unique`,
+// not 409 `DUPLICATE` (3.10-registry.md:93, PLAN-registry R-e; owner Q207 .. Q264 «Tövsiyəm»), on a create and on a
+// rename; a write the system rows refuse is 422 too (3.10-registry.md:94-95). Product categories keep their own rule
+// (:93 «422 yox — mövcuda yönəlir», MORNING_QUESTIONS). The readers' field errors stay covered by the RC1 .. RC7
+// dialog tests (I-54 and the like), which read the new answer.
+import { USERS } from '@/mocks/fixtures';
+import { issueSession } from '@/mocks/session';
+import { env } from '@/shared/config/env';
+
+const v1 = `${env.apiBaseUrl}/v1`;
+
+type Answer = {
+  status: number;
+  data: unknown;
+  error?: {
+    code: string;
+    rule?: string;
+    details?: { field?: string; existing?: { name: string } };
+  };
+};
+
+async function owner(method: string, path: string, body?: unknown): Promise<Answer> {
+  const user = USERS.find((item) => item.email === 'sahib@shoomla.az')!;
+  const response = await fetch(`${v1}${path}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${issueSession(user.id).accessToken}`,
+      'Content-Type': 'application/json',
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+  const text = await response.text();
+  const json = text ? (JSON.parse(text) as Omit<Answer, 'status'>) : { data: null };
+  return { status: response.status, data: json.data, error: json.error };
+}
+
+type Row = { id: string; name: string; updatedAt: string; systemKey?: string | null };
+const rows = async (path: string) => (await owner('GET', path)).data as Row[];
+const userRow = async (path: string) => (await rows(path)).find((row) => !row.systemKey)!;
+const baseRow = async (path: string) => (await rows(path)).find((row) => row.systemKey)!;
+
+function expectUnique(answer: Answer, existing: string) {
+  expect(answer.status).toBe(422);
+  expect(answer.error?.code).toBe('VALIDATION');
+  expect(answer.error?.rule).toBe('3.10.5-unique');
+  expect(answer.error?.details?.field).toBe('name');
+  expect(answer.error?.details?.existing?.name).toBe(existing);
+}
+
+describe('RCV-3 a name clash is 422 rule 3.10.5-unique (3.10-registry.md:93)', () => {
+  test('U-1 create: units, loss reasons, products, varieties, task types, materials, finance categories', async () => {
+    const unit = (await rows('/units'))[0]!;
+    expectUnique(await owner('POST', '/units', { name: unit.name, short: 'zz' }), unit.name);
+
+    const reason = (await rows('/loss-reasons?farmId=f1'))[0]!;
+    expectUnique(
+      await owner('POST', '/loss-reasons', { farmId: 'f1', name: reason.name }),
+      reason.name,
+    );
+
+    const product = (await rows('/products?farmId=f1'))[0]!;
+    expectUnique(
+      await owner('POST', '/products', {
+        farmId: 'f1',
+        name: product.name,
+        categoryId: null,
+        newCategory: null,
+        unit: null,
+      }),
+      product.name,
+    );
+
+    const variety = (await rows('/varieties?farmId=f1'))[0] as Row & { productId: string };
+    const clash = await owner('POST', '/varieties', {
+      farmId: 'f1',
+      productId: variety.productId,
+      name: variety.name,
+      ripen: null,
+      keep: null,
+    });
+    expect(clash.status).toBe(422);
+    expect(clash.error?.rule).toBe('3.10.5-unique');
+
+    const task = (await rows('/task-types?farmId=f1'))[0]!;
+    expectUnique(
+      await owner('POST', '/task-types', {
+        farmId: 'f1',
+        name: task.name,
+        unit: null,
+        group: 'GENERAL',
+        needsMaterial: false,
+      }),
+      task.name,
+    );
+
+    const material = (await rows('/materials/catalog?farmId=f1'))[0]!;
+    expectUnique(
+      await owner('POST', '/materials/catalog', {
+        farmId: 'f1',
+        name: material.name,
+        unit: 'ədəd',
+        category: 'INVENTORY',
+      }),
+      material.name,
+    );
+
+    const category = (await rows('/fin-categories?farmId=f1'))[0]!;
+    expectUnique(
+      await owner('POST', '/fin-categories', {
+        farmId: 'f1',
+        kind: 'EXPENSE',
+        name: category.name,
+      }),
+      category.name,
+    );
+  });
+
+  test('U-2 rename: a user row renamed to another row name is the same 422', async () => {
+    const created = await owner('POST', '/loss-reasons', { farmId: 'f1', name: 'RCV səbəb' });
+    const fresh = created.data as Row;
+    const other = (await rows('/loss-reasons?farmId=f1'))[0]!;
+    expectUnique(
+      await owner('PATCH', `/loss-reasons/${fresh.id}`, {
+        name: other.name,
+        updatedAt: fresh.updatedAt,
+      }),
+      other.name,
+    );
+    const category = await userRow('/fin-categories?farmId=f1');
+    const kommunal = (await rows('/fin-categories?farmId=f1')).find(
+      (row) => row.name === 'Kommunal',
+    )!;
+    expectUnique(
+      await owner('PATCH', `/fin-categories/${category.id}`, {
+        name: 'KOMMUNAL',
+        updatedAt: category.updatedAt,
+      }),
+      kommunal.name,
+    );
+  });
+
+  test('U-3 a base / system row refuses a rename or a delete with 422 VALIDATION (3.10-registry.md:94-95)', async () => {
+    const unit = await baseRow('/units');
+    for (const answer of [
+      await owner('PATCH', `/units/${unit.id}`, { name: 'Başqa', updatedAt: unit.updatedAt }),
+      await owner('DELETE', `/units/${unit.id}`),
+    ]) {
+      expect(answer.status).toBe(422);
+      expect(answer.error?.code).toBe('VALIDATION');
+    }
+    for (const path of ['/products', '/task-types', '/fin-categories', '/loss-reasons']) {
+      const base = await baseRow(`${path}?farmId=f1`);
+      const removed = await owner('DELETE', `${path}/${base.id}`);
+      expect(removed.status, path).toBe(422);
+      expect(removed.error?.code, path).toBe('VALIDATION');
+    }
+    const kommunal = (await rows('/fin-categories?farmId=f1')).find(
+      (row) => row.name === 'Kommunal',
+    )!;
+    const renamed = await owner('PATCH', `/fin-categories/${kommunal.id}`, {
+      name: 'Kommunal 2',
+      updatedAt: kommunal.updatedAt,
+    });
+    expect(renamed.status).toBe(422);
+  });
+});

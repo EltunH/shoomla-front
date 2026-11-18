@@ -164,7 +164,8 @@ const duplicateOf = (farmId: string, name: string, except?: TaskTypeRecord) =>
       item.farmId === farmId && item.id !== except?.id && nameKey(item.name) === nameKey(name),
   );
 const duplicateError = (existing: TaskTypeRecord) =>
-  apiError(409, 'DUPLICATE', 'Task type name exists', {
+  apiError(422, 'VALIDATION', 'Task type name exists', {
+    rule: '3.10.5-unique',
     details: {
       field: 'name',
       existing: { id: existing.id, name: existing.name, active: existing.active },
@@ -288,9 +289,9 @@ export const taskTypesHandlers = [
       body.data.unit !== undefined ||
       body.data.newUnit ||
       group !== undefined;
-    if (isBase && touchesFields) return apiError(409, 'LOCKED', 'Base task type');
+    if (isBase && touchesFields) return apiError(422, 'VALIDATION', 'Base task type');
     if (active === false && LOCKED_TASK_KEYS.includes(current.systemKey ?? '')) {
-      return apiError(409, 'LOCKED', 'System task type');
+      return apiError(422, 'VALIDATION', 'System task type');
     }
     const name = typed?.trim() ?? current.name;
     if (name.length < 2) {
@@ -333,7 +334,7 @@ export const taskTypesHandlers = [
     if (denied) return denied;
     const current = findTask(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Task type not found');
-    if (current.systemKey) return apiError(409, 'LOCKED', 'Base task type');
+    if (current.systemKey) return apiError(422, 'VALIDATION', 'Base task type');
     if (linesOf([current.id]).length > 0) return apiError(409, 'LOCKED', 'Task type in use');
     TASK_TYPES.splice(TASK_TYPES.indexOf(current), 1);
     return noContent();

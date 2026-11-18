@@ -43,10 +43,15 @@ const nextStamp = (current: string) =>
   new Date(Math.max(Date.now(), Date.parse(current) + 1)).toISOString();
 const tooShort = (name: string) =>
   name.length < 2 ? apiError(422, 'VALIDATION', 'Name too short') : null;
+const clashDetails = (existing: { name: string; active: boolean }) => ({
+  details: { field: 'name', existing: { name: existing.name, active: existing.active } },
+});
+// A product name clash is 422 rule 3.10.5-unique (3.10-registry.md:93, owner Q219 a / Q220 a). A category keeps 409
+// DUPLICATE: the vault answers «422 yox — mövcuda yönəlir» there (:93), its form is an open question (MORNING_QUESTIONS).
 const duplicateError = (existing: { name: string; active: boolean }) =>
-  apiError(409, 'DUPLICATE', 'Name exists', {
-    details: { field: 'name', existing: { name: existing.name, active: existing.active } },
-  });
+  apiError(422, 'VALIDATION', 'Name exists', { rule: '3.10.5-unique', ...clashDetails(existing) });
+const categoryDuplicateError = (existing: { name: string; active: boolean }) =>
+  apiError(409, 'DUPLICATE', 'Name exists', clashDetails(existing));
 
 /** Live sorts of a product (P:7973): its varieties in their order, switched-off ones left out. */
 const varietyNamesOf = (productId: string) =>
@@ -227,7 +232,7 @@ export const productsHandlers = [
     const { active, updatedAt: _stamp, ...fields } = body.data;
     // A base product is switched, never renamed or edited (P:9724, P:10049).
     if (current.systemKey && Object.keys(fields).length > 0) {
-      return apiError(409, 'LOCKED', 'Base product');
+      return apiError(422, 'VALIDATION', 'Base product');
     }
     const name = fields.name?.trim() ?? current.name;
     const bad = tooShort(name);
@@ -256,7 +261,7 @@ export const productsHandlers = [
     if (denied) return denied;
     const current = findProduct(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Product not found');
-    if (current.systemKey) return apiError(409, 'LOCKED', 'Base product');
+    if (current.systemKey) return apiError(422, 'VALIDATION', 'Base product');
     if (linkedToProduct(current) > 0) return apiError(409, 'LOCKED', 'Product in use');
     PRODUCTS.splice(PRODUCTS.indexOf(current), 1);
     return noContent();
@@ -302,7 +307,7 @@ export const productsHandlers = [
     const bad = tooShort(name);
     if (bad) return bad;
     const existing = categoryMatch(name);
-    if (existing) return duplicateError(existing);
+    if (existing) return categoryDuplicateError(existing);
     const created: ProductCategory = {
       id: `pc-${crypto.randomUUID()}`,
       name,
@@ -325,12 +330,12 @@ export const productsHandlers = [
     if (current.updatedAt !== body.data.updatedAt) {
       return apiError(409, 'STALE_UPDATE', 'Category was changed by someone else');
     }
-    if (current.systemKey) return apiError(409, 'LOCKED', 'Base category');
+    if (current.systemKey) return apiError(422, 'VALIDATION', 'Base category');
     const name = body.data.name.trim();
     const bad = tooShort(name);
     if (bad) return bad;
     const existing = categoryMatch(name, current.id);
-    if (existing) return duplicateError(existing);
+    if (existing) return categoryDuplicateError(existing);
     const next = { ...current, name, updatedAt: nextStamp(current.updatedAt) };
     db.productCategories = db.productCategories.map((item) => (item.id === next.id ? next : item));
     return ok(next);
@@ -342,7 +347,7 @@ export const productsHandlers = [
     if (denied) return denied;
     const current = categoryOf(String(params.id));
     if (!current) return apiError(404, 'NOT_FOUND', 'Category not found');
-    if (current.systemKey) return apiError(409, 'LOCKED', 'Base category');
+    if (current.systemKey) return apiError(422, 'VALIDATION', 'Base category');
     if (productsOfCategory(current.id) > 0) return apiError(409, 'LOCKED', 'Category in use');
     db.productCategories = db.productCategories.filter((item) => item.id !== current.id);
     return noContent();

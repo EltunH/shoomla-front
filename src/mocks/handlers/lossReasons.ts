@@ -50,7 +50,8 @@ export const lossReasonMatch = (farmId: string, name: string, exceptId?: string)
   );
 
 const duplicateError = (existing: LossReasonRow) =>
-  apiError(409, 'DUPLICATE', 'Loss reason exists', {
+  apiError(422, 'VALIDATION', 'Loss reason exists', {
+    rule: '3.10.5-unique',
     details: { field: 'name', existing: { name: existing.name, active: existing.active } },
   });
 
@@ -114,7 +115,8 @@ export const lossReasonsHandlers = [
     }
     const name = body.data.name?.trim() ?? current.name;
     // A base reason is switched, never renamed (P:9724, P:10049).
-    if (current.systemKey && name !== current.name) return apiError(409, 'LOCKED', 'Base reason');
+    if (current.systemKey && name !== current.name)
+      return apiError(422, 'VALIDATION', 'Base reason');
     const bad = tooShort(name);
     if (bad) return bad;
     const existing = lossReasonMatch(current.farmId, name, current.id);
@@ -137,7 +139,7 @@ export const lossReasonsHandlers = [
     if (!current || !holdsFarm(request, current.farmId)) {
       return apiError(404, 'NOT_FOUND', 'Loss reason not found');
     }
-    if (current.systemKey) return apiError(409, 'LOCKED', 'Base reason');
+    if (current.systemKey) return apiError(422, 'VALIDATION', 'Base reason');
     db.lossReasons = db.lossReasons.filter((reason) => reason.id !== current.id);
     return noContent();
   }),

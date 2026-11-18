@@ -57,7 +57,8 @@ const duplicateOf = (farmId: string, name: string, exceptId?: string) =>
   );
 
 const duplicateError = (existing: FinanceCategoryRecord) =>
-  apiError(409, 'DUPLICATE', 'Finance category exists', {
+  apiError(422, 'VALIDATION', 'Finance category exists', {
+    rule: '3.10.5-unique',
     details: {
       field: 'name',
       existing: {
@@ -127,9 +128,9 @@ export const finCategoriesHandlers = [
     const current = findRow(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Finance category not found');
     const renames = body.data.name !== undefined && body.data.name.trim() !== current.name;
-    if (renames && current.systemKey) return apiError(409, 'LOCKED', 'Base category');
+    if (renames && current.systemKey) return apiError(422, 'VALIDATION', 'Base category');
     if (body.data.active === false && current.statusLocked) {
-      return apiError(409, 'LOCKED', 'System category');
+      return apiError(422, 'VALIDATION', 'System category');
     }
     if (current.updatedAt !== body.data.updatedAt) {
       return apiError(409, 'STALE_UPDATE', 'Finance category was changed by someone else');
@@ -153,7 +154,7 @@ export const finCategoriesHandlers = [
     if (denied) return denied;
     const current = findRow(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Finance category not found');
-    if (current.systemKey) return apiError(409, 'LOCKED', 'Base category');
+    if (current.systemKey) return apiError(422, 'VALIDATION', 'Base category');
     if (categoryUsage(current.id, current.farmId).recordCount > 0) {
       return apiError(409, 'LOCKED', 'Finance category in use');
     }

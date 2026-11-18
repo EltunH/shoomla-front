@@ -2,7 +2,7 @@ import { Lock } from 'lucide-react';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useSelectedFarm } from '@/features/farm-scope';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { errorMessageKey } from '@/shared/api';
 import { Field, Input, Select, toast } from '@/shared/ui';
 import { useCatalogListQuery, useUpdateCatalogRow } from '../api/catalogApi';
 import { productsSource } from '../api/productsApi';
@@ -10,6 +10,7 @@ import { useCreateVariety, varietiesSource } from '../api/varietiesApi';
 import { NAME_MAX, varietyDuplicateSchema } from '../schemas';
 import type { VarietyRow } from '../types';
 import { CatalogFormModal } from './CatalogFormModal';
+import { isUniqueClash } from '../uniqueClash';
 
 const NAME_MIN = 2;
 
@@ -48,10 +49,9 @@ export function VarietyFormDialog({ row, onClose, onDelete }: VarietyFormDialogP
   const texts = { ripen: ripen.trim() || null, keep: keep.trim() || null };
 
   const handleError = (error: unknown) => {
-    const duplicate =
-      isApiError(error) && error.code === 'DUPLICATE'
-        ? varietyDuplicateSchema.safeParse(error.details).data
-        : undefined;
+    const duplicate = isUniqueClash(error)
+      ? varietyDuplicateSchema.safeParse(error.details).data
+      : undefined;
     if (!duplicate) {
       toast.error(t(errorMessageKey(error)));
       return;

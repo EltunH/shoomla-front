@@ -154,7 +154,8 @@ const tooShort = (name: string) =>
     ? apiError(422, 'VALIDATION', 'Name too short', { details: { field: 'name' } })
     : null;
 const duplicateError = (existing: { name: string; active: boolean }, attempted: string) =>
-  apiError(409, 'DUPLICATE', 'Variety name exists for this product', {
+  apiError(422, 'VALIDATION', 'Variety name exists for this product', {
+    rule: '3.10.5-unique',
     details: { field: 'name', existing, attempted },
   });
 
@@ -238,7 +239,7 @@ export const varietiesHandlers = [
     const { active, name: typedName, productId, ripen, keep } = body.data;
     const seed = baseOf(current);
     if (seed && (typedName !== undefined || productId !== undefined)) {
-      return apiError(409, 'LOCKED', 'Base variety');
+      return apiError(422, 'VALIDATION', 'Base variety');
     }
     const name = typedName?.trim() ?? current.name;
     const bad = tooShort(name);
@@ -287,7 +288,7 @@ export const varietiesHandlers = [
     if (denied) return denied;
     const current = findVariety(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Variety not found');
-    if (current.systemKey) return apiError(409, 'LOCKED', 'Base variety');
+    if (current.systemKey) return apiError(422, 'VALIDATION', 'Base variety');
     if (plantingsOf(current).length > 0) return apiError(409, 'LOCKED', 'Variety in use');
     VARIETIES.splice(VARIETIES.indexOf(current), 1);
     return noContent();

@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelectedFarm } from '@/features/farm-scope';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { errorMessageKey } from '@/shared/api';
 import { Field, Input, Select, toast } from '@/shared/ui';
 import { useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
 import { productsSource, useProductCategoriesQuery } from '../api/productsApi';
 import { NAME_MAX, catalogDuplicateSchema } from '../schemas';
 import type { ProductRow } from '../types';
 import { CatalogFormModal } from './CatalogFormModal';
+import { isUniqueClash } from '../uniqueClash';
 
 const NAME_MIN = 2;
 /** The select's «+ Yeni kateqoriya əlavə et» option (P:16415). */
@@ -48,10 +49,9 @@ export function ProductFormDialog({ row, onClose, onDelete }: ProductFormDialogP
     (row !== null || farmId !== null);
 
   const handleError = (typed: string) => (error: unknown) => {
-    const existing =
-      isApiError(error) && error.code === 'DUPLICATE'
-        ? catalogDuplicateSchema.safeParse(error.details).data?.existing
-        : undefined;
+    const existing = isUniqueClash(error)
+      ? catalogDuplicateSchema.safeParse(error.details).data?.existing
+      : undefined;
     if (!existing) {
       toast.error(t(errorMessageKey(error)));
       return;

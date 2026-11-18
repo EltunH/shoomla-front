@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { termVars, useSelectedFarm, useTerm } from '@/features/farm-scope';
 import { useParcelLabel, useProductName, useProductsQuery, type Parcel } from '@/features/land';
+import { isUniqueClash } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useFieldError, VALIDATION_KEYS } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
@@ -521,12 +522,10 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
       setCreatedVarieties((list) => [...list, created]);
       return created.id;
     } catch (error) {
-      if (isApiError(error) && (error.code === 'DUPLICATE' || error.field === 'name')) {
+      if (isApiError(error) && error.field === 'name') {
         form.setError(field, {
           message: t(
-            error.code === 'DUPLICATE'
-              ? 'plantings.drawer.errors.varietyExists'
-              : errorMessageKey(error),
+            isUniqueClash(error) ? 'plantings.drawer.errors.varietyExists' : errorMessageKey(error),
           ),
         });
       } else handleError(error);
