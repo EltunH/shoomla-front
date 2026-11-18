@@ -1,5 +1,5 @@
 import { materialKeys } from '@/features/materials';
-import { apiAllPages, apiPage, apiRequest, signalOption } from '@/shared/api';
+import { apiAllPages, apiPage, apiRequest, queryRoots, signalOption } from '@/shared/api';
 import {
   attendanceDaySchema,
   attendanceReportSchema,
@@ -54,7 +54,7 @@ function journalQuery(farmId: string | null, filters: JournalFilters): Record<st
 }
 
 export const fieldWorkKeys = {
-  all: ['field-work'] as const,
+  all: queryRoots.fieldWork,
   farm: (farmId: string) => [...fieldWorkKeys.all, farmId] as const,
   journal: (farmId: string | null, filters: JournalFilters) =>
     [...fieldWorkKeys.farm(farmId ?? ALL_FARMS_KEY), 'journal', filters] as const,

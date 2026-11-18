@@ -295,29 +295,34 @@
         "units": "Units",
         "losses": "Loss reasons",
         "products": "Products",
-        "prodcat": "Product categories"
+        "prodcat": "Product categories",
+        "varieties": "Varieties"
       },
       "newTitle": {
         "units": "New unit",
         "losses": "New loss reason",
         "products": "New product",
-        "prodcat": "Product category"
+        "prodcat": "Product category",
+        "varieties": "New variety"
       },
       "editTitle": {
         "units": "Edit — unit",
         "losses": "Edit — loss reason",
         "products": "Edit — product",
-        "prodcat": "Edit — product category"
+        "prodcat": "Edit — product category",
+        "varieties": "Edit — variety"
       },
       "impact": {
         "units": "stock lines",
         "losses": "loss records",
         "products": "{{term}}/sort",
-        "prodcat": "product"
+        "prodcat": "product",
+        "varieties": "planting record(s)"
       },
       "baseHint": {
         "units": "Base record — the name and the short form are fixed by the system.",
-        "products": "A base record — editing base records on this tab belongs to the «clean start» work; to deactivate, use the status switch in the table."
+        "products": "A base record — editing base records on this tab belongs to the «clean start» work; to deactivate, use the status switch in the table.",
+        "varieties": "A base variety — the name is locked, ripening and storage can be edited; to deactivate, use the status switch."
       },
       "cardsLabel": "List records",
       "statusText": {
@@ -359,7 +364,8 @@
       "primary": {
         "units": "New unit",
         "losses": "New reason",
-        "products": "New product"
+        "products": "New product",
+        "varieties": "New variety"
       },
       "losses": {
         "columns": {
@@ -379,7 +385,8 @@
       },
       "blocked": {
         "products": "{{name}} is used in {{n}} {{term}}/sort records — not deleted. Use the status switch to take it out of the pickers.",
-        "prodcat": "This category has {{n}} product(s) — not deleted. Rename it or move the products to another category."
+        "prodcat": "This category has {{n}} product(s) — not deleted. Rename it or move the products to another category.",
+        "varieties": "{{name}} is used in {{n}} planting record(s) — not deleted. Use the status switch to take it out of the pickers."
       },
       "products": {
         "columns": {
@@ -417,6 +424,33 @@
       "prodcat": {
         "namePlaceholder": "e.g. Citrus",
         "duplicate": "The category «{{name}}» already exists."
+      },
+      "varieties": {
+        "columns": {
+          "name": "Variety",
+          "product": "Product",
+          "ripen": "Ripening",
+          "keep": "Storage (months)",
+          "color": "Colour"
+        },
+        "form": {
+          "name": "Variety name",
+          "namePlaceholder": "e.g. Red Aport",
+          "ripenPlaceholder": "e.g. Autumn",
+          "keepPlaceholder": "e.g. 4-6"
+        },
+        "lock": "<strong>{{name}} · {{product}}</strong> — a base variety: the name and product do not change (colour, chip and history are tied to the name). Only ripening / storage can be edited.",
+        "palette": "Colour: {{name}}",
+        "source": {
+          "overridden": "base record · ripening/storage overridden"
+        },
+        "related": {
+          "plantings": "Planting records",
+          "plantingCount": "{{n}} record(s) · {{k}} {{term}}",
+          "none": "no plantings"
+        },
+        "duplicate": "A variety «{{name}}» already exists for this product — no duplicate was created.",
+        "renamed": "The name «{{name}}» exists under another product — the variety was saved as «{{final}}» (so the figures do not mix)."
       }
     }
   },

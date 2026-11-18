@@ -502,6 +502,15 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
     if (listed) return listed.id;
     try {
       const created = await createVariety.mutateAsync({ productId: productIdOf, name: trimmed });
+      // A name of another product's sort is saved suffixed, as in «Reyestr › Sortlar» (owner Q232 a, P:16604).
+      if (created.renamedFrom) {
+        toast.success(
+          t('registry.catalog.varieties.renamed', {
+            name: created.renamedFrom,
+            final: created.name,
+          }),
+        );
+      }
       setCreatedVarieties((list) => [...list, created]);
       return created.id;
     } catch (error) {

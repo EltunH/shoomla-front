@@ -7,10 +7,10 @@ import { useSelectedFarm } from '@/features/farm-scope';
 import { Button, Callout, Card, PageHeader, SearchInput } from '@/shared/ui';
 import { useCatalogListQuery } from '../api/catalogApi';
 import { catalogPermissions } from '../permissions';
-import type { CatalogRow, CatalogTab } from '../types';
+import type { CatalogRow, CatalogTab, StatusMode } from '../types';
 import { CatalogDeleteDialog } from './CatalogDeleteDialog';
 import { CatalogDetailDialog } from './CatalogDetailDialog';
-import { CatalogList, type StatusMode } from './CatalogList';
+import { CatalogList } from './CatalogList';
 import { RegistrySectionSelect } from './RegistrySectionSelect';
 
 type Dialog<R> =
@@ -42,7 +42,8 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
   // «Bütün bağlar» is view only on every catalogue tab, units too (owner OQ-2 c; Q200 a, planned).
   const canWrite = roleCanWrite && !isAllFarms;
   // A writer in «Bütün bağlar» still sees which rows are off, as text; a read role sees the base columns (P:9756).
-  const statusMode: StatusMode = canWrite ? 'switch' : roleCanWrite ? 'text' : 'none';
+  const writeMode: StatusMode = canWrite ? 'switch' : roleCanWrite ? 'text' : 'none';
+  const statusMode = writeMode === 'none' && tab.statusForReaders ? 'text' : writeMode;
   const total = keeps ? query.data?.filter(keeps).length : query.data?.length;
   const label = t(`registry.catalog.tabs.${tab.segment}`);
 
@@ -94,6 +95,7 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
           search={search}
           filter={keeps}
           statusMode={statusMode}
+          cellMode={writeMode}
           {...(tab.detail ? { onOpen: (row: R) => setDialog({ kind: 'detail', row }) } : {})}
           onEdit={(row) => setDialog({ kind: 'edit', row, withDelete: true })}
         />
@@ -114,6 +116,7 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
           detail={tab.detail}
           row={dialog.row}
           canWrite={canWrite}
+          baseEdit={tab.baseEdit === true}
           onClose={close}
           onEdit={(row) => setDialog({ kind: 'edit', row, withDelete: false })}
           onDelete={(row) => setDialog({ kind: 'delete', row })}

@@ -46,6 +46,7 @@ export type PartyTabSegment = (typeof PARTY_TABS)[number]['segment'];
 // kateqoriyaları (P:8614) as their slices land (RC2 .. RC7).
 export const CATALOG_TABS = [
   { segment: 'products' },
+  { segment: 'varieties' },
   { segment: 'units' },
   { segment: 'losses' },
 ] as const;

@@ -67,7 +67,8 @@ export function useCatalogListQuery<R extends CatalogRow, F>(
   });
 }
 
-function useInvalidateCatalog({
+/** Refreshes the tab's lists and the other reads its writes change (`invalidates`). */
+export function useInvalidateCatalog({
   segment,
   invalidates = [],
 }: Pick<CatalogSource<CatalogRow, unknown>, 'segment' | 'invalidates'>) {

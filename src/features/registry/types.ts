@@ -13,6 +13,7 @@ import type {
   productCategorySchema,
   productRowSchema,
   unitSchema,
+  varietyRowSchema,
 } from './schemas';
 
 export type PartyType = z.infer<typeof partyTypeSchema>;
@@ -69,6 +70,20 @@ export type ProductFields = {
   unit: string | null;
 };
 
+export type VarietyRow = z.infer<typeof varietyRowSchema>;
+
+/**
+ * What the variety form sends (AN-219, AN-220): a new sort belongs to the chosen orchard; a base sort's edit sends only
+ * ripen / keep (free text, owner Q234 a; empty = null = the base default, Q229 a).
+ */
+export type VarietyFields = {
+  farmId: string;
+  productId: string;
+  name: string;
+  ripen: string | null;
+  keep: string | null;
+};
+
 /** A product category form sends only the name (AN-216). */
 export type ProductCategoryFields = { name: string };
 
@@ -81,6 +96,9 @@ export type CatalogRow = {
   updatedAt: string;
 };
 
+/** switch: a writer's list (Status switch + pencil); text: «aktiv» / «deaktiv» (writer in «Bütün bağlar»); none: read role. */
+export type StatusMode = 'switch' | 'text' | 'none';
+
 /** One text column of a catalogue list: the shown text is what the search, the sort and the phone card read. */
 export type CatalogColumn<R> = { id: string; label: string; text: (row: R) => string };
 
@@ -92,12 +110,28 @@ export type CatalogTab<R extends CatalogRow, F> = {
   segment: CatalogTabSegment;
   /** A per-orchard catalogue gets the «Bütün bağlar» banner (P:2682-2687); units are organisation-wide (P:7645). */
   perFarm: boolean;
-  /** A base row has the status switch too (losses, P:10048); units' base rows have no status. Never a pencil. */
+  /** A base row has the status switch too (losses, P:10048); units' base rows have no status. */
   baseSwitch: boolean;
+  /**
+   * A base row has the pencil too, an edit without «Sil» (varieties: ripen / keep, P:9730-9731); its detail then has
+   * «Redaktə et». None = a base row is never edited.
+   */
+  baseEdit?: boolean;
+  /** The status shows as text to a read role too (varieties' fixed column list, P:9756); none = no status column. */
+  statusForReaders?: boolean;
   api: CatalogApi<R, F>;
   /** Other reads a write of this tab changes (the products: the pickers' product list). */
   invalidates?: readonly QueryKey[];
   columns: (t: TFunction) => CatalogColumn<R>[];
+  /**
+   * A non-text column after the text ones (varieties: «Rəng», P:9756); `mode` is the list's write mode (a palette for a
+   * writer, a dot in «Bütün bağlar», nothing for a read role, P:10036). Its header sorts nothing (an empty cell text).
+   */
+  cell?: {
+    id: string;
+    label: (t: TFunction) => string;
+    Cell: ComponentType<{ row: R; mode: StatusMode }>;
+  };
   /**
    * A chip strip over the list (products: the categories, P:2738-2749): it narrows the rows and the subtitle count to
    * the picked value; `matches` says which rows a value keeps. None = no strip.

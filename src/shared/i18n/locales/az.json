@@ -295,29 +295,34 @@
         "units": "Vahidlər",
         "losses": "İtki səbəbləri",
         "products": "Məhsullar",
-        "prodcat": "Məhsul kateqoriyaları"
+        "prodcat": "Məhsul kateqoriyaları",
+        "varieties": "Sortlar"
       },
       "newTitle": {
         "units": "Yeni vahid",
         "losses": "Yeni itki səbəbi",
         "products": "Yeni məhsul",
-        "prodcat": "Məhsul kateqoriyası"
+        "prodcat": "Məhsul kateqoriyası",
+        "varieties": "Yeni sort"
       },
       "editTitle": {
         "units": "Redaktə — vahid",
         "losses": "Redaktə — itki səbəbi",
         "products": "Redaktə — məhsul",
-        "prodcat": "Redaktə — Məhsul kateqoriyası"
+        "prodcat": "Redaktə — Məhsul kateqoriyası",
+        "varieties": "Redaktə — sort"
       },
       "impact": {
         "units": "anbar sətri",
         "losses": "itki qeydi",
         "products": "{{term}}/sort",
-        "prodcat": "məhsul"
+        "prodcat": "məhsul",
+        "varieties": "əkmə qeydi"
       },
       "baseHint": {
         "units": "Baza qeydidir — ad və qısaltma sistemə bağlıdır.",
-        "products": "Baza qeydidir — bu tabda baza redaktəsi «təmiz başlanğıc» işinə bağlıdır; deaktiv üçün cədvəldəki status açarı."
+        "products": "Baza qeydidir — bu tabda baza redaktəsi «təmiz başlanğıc» işinə bağlıdır; deaktiv üçün cədvəldəki status açarı.",
+        "varieties": "Baza sortudur — ad kilidlidir, yetişmə və saxlama redaktə olunur; deaktiv üçün status açarı."
       },
       "cardsLabel": "Siyahının qeydləri",
       "statusText": {
@@ -359,7 +364,8 @@
       "primary": {
         "units": "Yeni vahid",
         "losses": "Yeni səbəb",
-        "products": "Yeni məhsul"
+        "products": "Yeni məhsul",
+        "varieties": "Yeni sort"
       },
       "losses": {
         "columns": {
@@ -379,7 +385,8 @@
       },
       "blocked": {
         "products": "{{name}} {{n}} {{term}}/sort qeydində istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin.",
-        "prodcat": "Bu kateqoriyada {{n}} məhsul var — silinmir. Adını dəyişin və ya məhsulları başqa kateqoriyaya keçirin."
+        "prodcat": "Bu kateqoriyada {{n}} məhsul var — silinmir. Adını dəyişin və ya məhsulları başqa kateqoriyaya keçirin.",
+        "varieties": "{{name}} {{n}} əkmə qeydində istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin."
       },
       "products": {
         "columns": {
@@ -417,6 +424,33 @@
       "prodcat": {
         "namePlaceholder": "məs. Sitrus",
         "duplicate": "«{{name}}» kateqoriyası artıq var."
+      },
+      "varieties": {
+        "columns": {
+          "name": "Sort",
+          "product": "Məhsul",
+          "ripen": "Yetişmə",
+          "keep": "Saxlama (ay)",
+          "color": "Rəng"
+        },
+        "form": {
+          "name": "Sort adı",
+          "namePlaceholder": "məs. Qırmızı Aport",
+          "ripenPlaceholder": "məs. Payız",
+          "keepPlaceholder": "məs. 4-6"
+        },
+        "lock": "<strong>{{name}} · {{product}}</strong> — baza sortudur: ad və məhsul dəyişmir (rəng, çip və tarixçə ada bağlıdır). Yalnız yetişmə/saxlama redaktə olunur.",
+        "palette": "Rəng: {{name}}",
+        "source": {
+          "overridden": "baza qeydi · yetişmə/saxlama override edilib"
+        },
+        "related": {
+          "plantings": "Əkmə qeydləri",
+          "plantingCount": "{{n}} qeyd · {{k}} {{term}}",
+          "none": "əkmə yoxdur"
+        },
+        "duplicate": "«{{name}}» adlı sort bu məhsulda artıq var — dublikat yaradılmadı.",
+        "renamed": "«{{name}}» adı başqa məhsulda var — sort «{{final}}» kimi yazıldı (hesablar qarışmasın)."
       }
     }
   },

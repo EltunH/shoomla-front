@@ -16,11 +16,8 @@ import {
 import type { useCatalogListQuery } from '../api/catalogApi';
 import { cardLine, compareCells, truncate } from '../partyFields';
 import { useRegistrySortStore } from '../store/useRegistrySortStore';
-import type { CatalogRow, CatalogTab } from '../types';
+import type { CatalogRow, CatalogTab, StatusMode } from '../types';
 import { CatalogActiveSwitch } from './CatalogActiveSwitch';
-
-/** switch: a writer's list (Status switch + pencil); text: «aktiv» / «deaktiv» (writer in «Bütün bağlar»); none: read role. */
-export type StatusMode = 'switch' | 'text' | 'none';
 
 type CatalogListProps<R extends CatalogRow, F> = {
   tab: CatalogTab<R, F>;
@@ -29,6 +26,8 @@ type CatalogListProps<R extends CatalogRow, F> = {
   /** The chip strip's narrowing (products' category); none = every row. */
   filter?: ((row: R) => boolean) | undefined;
   statusMode: StatusMode;
+  /** The write mode of the tab's own cell (varieties' palette): the status mode before a read role's status text. */
+  cellMode: StatusMode;
   /** Opens the detail; none on a tab without one (losses, P:10026): plain text cells, a click opens nothing. */
   onOpen?: ((row: R) => void) | undefined;
   onEdit: (row: R) => void;
@@ -52,6 +51,7 @@ export function CatalogList<R extends CatalogRow, F>({
   search,
   filter,
   statusMode,
+  cellMode,
   onOpen,
   onEdit,
 }: CatalogListProps<R, F>) {
@@ -119,8 +119,9 @@ export function CatalogList<R extends CatalogRow, F>({
   }
 
   const hasSwitch = (row: R) => statusMode === 'switch' && hasStatus(row);
-  // The pencil is a user row's only (P:10049).
-  const isWritable = (row: R) => statusMode === 'switch' && row.systemKey === null;
+  // The pencil is a user row's only (P:10049), a base row's too where the tab edits it (varieties, P:9730).
+  const isWritable = (row: R) =>
+    statusMode === 'switch' && (row.systemKey === null || tab.baseEdit === true);
   const isDimmed = (row: R) => statusMode === 'switch' && !row.active;
   // A labelled header sorts on click; « ↑» / « ↓» after the label; the whole cell is the target (P:2835, P:9759).
   const head = (id: string, label: string) => (
@@ -149,6 +150,7 @@ export function CatalogList<R extends CatalogRow, F>({
           <TableHead>
             <tr>
               {columns.map((column) => head(column.id, column.label))}
+              {tab.cell && head(tab.cell.id, tab.cell.label(t))}
               {statusMode !== 'none' && head('status', t('registry.columns.status'))}
               {statusMode === 'switch' && (
                 <Th>
@@ -180,6 +182,11 @@ export function CatalogList<R extends CatalogRow, F>({
                   ) : (
                     <Td key={columns[index]?.id}>{text}</Td>
                   ),
+                )}
+                {tab.cell && (
+                  <Td>
+                    <tab.cell.Cell row={row} mode={cellMode} />
+                  </Td>
                 )}
                 {statusMode === 'text' && <Td>{statusText(row)}</Td>}
                 {statusMode === 'switch' && (

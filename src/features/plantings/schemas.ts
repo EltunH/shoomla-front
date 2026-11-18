@@ -18,6 +18,11 @@ export const varietySchema = z.object({
   color: z.string().nullable().default(null),
 });
 
+/** `POST /v1/varieties`: the created variety; `renamedFrom` = the typed name the backend suffixed (AN-219, Q232 a). */
+export const createdVarietySchema = varietySchema.extend({
+  renamedFrom: z.string().nullable().default(null),
+});
+
 export const rowRangeSchema = z.object({
   fromRow: z.number().int(),
   toRow: z.number().int(),

@@ -4,4 +4,7 @@
  */
 export const queryRoots = {
   land: ['land'],
+  plantings: ['plantings'],
+  fieldWork: ['field-work'],
+  finance: ['finance'],
 } as const;

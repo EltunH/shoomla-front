@@ -55,7 +55,13 @@ export function useCreateVarietyMutation(farmId: string) {
   return useMutation({
     mutationFn: (body: Omit<CreateVarietyRequest, 'farmId'>) =>
       plantingsApi.createVariety({ ...body, farmId }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: plantingKeys.varieties(farmId) }),
+    // The registry «Sortlar» lists it too (S3 RC4).
+    onSuccess: () =>
+      Promise.all(
+        [plantingKeys.varieties(farmId), catalogKeys.tab('varieties')].map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      ),
   });
 }
 

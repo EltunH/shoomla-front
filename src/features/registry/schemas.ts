@@ -199,3 +199,44 @@ export const unitUsageSchema = z.object({ stockLines: z.number().int() });
 export const catalogDuplicateSchema = z.object({
   existing: z.object({ name: z.string(), active: z.boolean() }),
 });
+
+/**
+ * One variety row of «Reyestr › Sortlar» (AN-218): a row of `GET /v1/varieties?farmId`, the list the planting pickers
+ * read (their `name` is the chip name «Golden»); no `farmId` = the «Bütün bağlar» merge by name. A base sort
+ * (`systemKey`) may carry its registry name (`fullName` «Golden Delicious», owner Q225 a, planned): the row shows it.
+ * `ripen` / `keep` are this orchard's (over the base defaults, `overridden`, Q229 a); `color` is one of the palette or
+ * another colour (AN-40). The row's `name` is the shown name, `chipName` the readers' one.
+ */
+const varietyFields = {
+  id: z.string(),
+  name: z.string(),
+  fullName: z.string().nullable(),
+  product: z.object({ id: z.string(), name: z.string() }),
+  ripen: z.string().nullable(),
+  keep: z.string().nullable(),
+  overridden: z.boolean(),
+  color: z.string().nullable(),
+  systemKey: z.string().nullable(),
+  active: z.boolean(),
+  updatedAt: z.string(),
+};
+const asVarietyRow = <T extends { name: string; fullName: string | null }>({
+  fullName,
+  ...row
+}: T) => ({ ...row, name: fullName ?? row.name, chipName: row.name });
+
+export const varietyRowSchema = z.object(varietyFields).transform(asVarietyRow);
+
+/** A created variety (AN-219): `renamedFrom` = the typed name when the backend added «({product})» (Q232 a). */
+export const varietyCreatedSchema = z
+  .object({ ...varietyFields, renamedFrom: z.string().nullable() })
+  .transform(asVarietyRow);
+
+/** «Əkmə qeydləri» of a variety (AN-221): its plantings and their kvartals, by id (P:9879-9881). */
+export const varietyUsageSchema = z.object({
+  plantings: z.number().int(),
+  parcels: z.number().int(),
+});
+
+/** 409 DUPLICATE of a variety write (AN-219): `attempted` = the name tried, suffixed when it was (P:16604). */
+export const varietyDuplicateSchema = catalogDuplicateSchema.extend({ attempted: z.string() });

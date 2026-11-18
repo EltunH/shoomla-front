@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { apiCommand, apiPage, apiRequest, signalOption } from '@/shared/api';
+import { apiCommand, apiPage, apiRequest, queryRoots, signalOption } from '@/shared/api';
 import {
   balanceListSchema,
   balancesTodaySchema,
@@ -96,7 +96,7 @@ export const LONG_LIST_FIRST = 100;
 export const CASHBOOK_LIMIT = 25;
 
 export const financeKeys = {
-  all: ['finance'] as const,
+  all: queryRoots.finance,
   farm: (farmId: FarmScope) => [...financeKeys.all, farmId] as const,
   cash: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'cash'] as const,
   cashbook: (farmId: FarmScope, filters: CashbookFilters) =>

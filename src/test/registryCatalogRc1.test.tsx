@@ -65,6 +65,7 @@ describe('step 1: nav and route', () => {
       'suppliers',
       'landowners',
       'products',
+      'varieties',
       'units',
       'losses',
     ]);

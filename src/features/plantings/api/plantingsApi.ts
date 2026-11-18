@@ -1,4 +1,4 @@
-import { apiAllPages, apiCommand, apiRequest, signalOption } from '@/shared/api';
+import { apiAllPages, apiCommand, apiRequest, queryRoots, signalOption } from '@/shared/api';
 import { z } from 'zod';
 import {
   deleteCheckSchema,
@@ -14,6 +14,7 @@ import {
   seasonSchema,
   seasonStatusDetailSchema,
   closeChecksSchema,
+  createdVarietySchema,
   varietySchema,
 } from '../schemas';
 import type {
@@ -35,7 +36,7 @@ import type {
 const id = (value: string) => encodeURIComponent(value);
 
 export const plantingKeys = {
-  all: ['plantings'] as const,
+  all: queryRoots.plantings,
   // The farm is part of every key, so switching orchard refetches instead of showing another farm's plantings.
   farm: (farmId: string) => [...plantingKeys.all, farmId] as const,
   list: (farmId: string) => [...plantingKeys.farm(farmId), 'list'] as const,
@@ -131,9 +132,12 @@ export const plantingsApi = {
       body,
       ...signalOption(signal),
     }),
-  /** Registry 3.10 `POST /v1/varieties`: the drawer «Digər sort…» (AN-33). */
+  /**
+   * Registry 3.10 `POST /v1/varieties`: the drawer «Digər sort…» (AN-33). A name of another product's sort comes back
+   * suffixed «{name} ({product})» with `renamedFrom` (AN-219, owner Q232 a: the registry's rule).
+   */
   createVariety: (body: CreateVarietyRequest) =>
-    apiRequest('/varieties', varietySchema, { method: 'POST', body }),
+    apiRequest('/varieties', createdVarietySchema, { method: 'POST', body }),
   create: (body: CreatePlantingRequest) =>
     apiRequest('/plantings', plantingSchema, { method: 'POST', body }),
   update: (plantingId: string, body: UpdatePlantingRequest) =>
