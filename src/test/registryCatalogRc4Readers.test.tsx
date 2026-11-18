@@ -4,6 +4,7 @@
 // (owner Q232 a: one create rule for both ways).
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
+import { db } from '@/mocks/db';
 import { VARIETIES } from '@/mocks/plantings';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
@@ -110,4 +111,36 @@ test('R-c (Q232 a, R-1): the drawer «Digər sort…» «Fuji» on Armud is save
   expect(
     VARIETIES.find((item) => item.productId === 'prd-f1-armud' && item.name === 'Fuji (armud)'),
   ).toBeTruthy();
+});
+
+test('R-d (Q275, built on recommendation a): the drawer «Digər sort…» «Golden Delicious» on Alma is planted as «Golden», no error', async () => {
+  signInAs('sahib@shoomla.az');
+  const golden = VARIETIES.find(
+    (item) => item.farmId === 'f1' && item.systemKey === 'golden',
+  ) as (typeof VARIETIES)[number];
+  const sorts = VARIETIES.length;
+  const planted = db.plantings.length;
+  const { user } = renderApp(MODULE_PATHS.plantings);
+  await screen.findByRole('heading', { name: t('plantings.list.title', BASE_TERMS) });
+  await user.click(screen.getByRole('button', { name: t('plantings.add') }));
+  const drawer = await screen.findByRole('dialog', { name: d('newTitle') });
+  await pick(user, drawer, d('parcel'), 'Alma bağı · 3-cü kvartal');
+  await pick(user, drawer, d('product'), 'Alma');
+  await pick(user, drawer, d('variety'), d('otherVariety'));
+  await user.type(
+    within(drawer).getByPlaceholderText(d('customVarietyPlaceholder')),
+    'Golden Delicious',
+  );
+  // Rows 1-2 already hold Golden (the backend's overlap check would refuse them, as for the listed «Golden»).
+  await user.type(within(drawer).getByLabelText(d('fromRow')), '43');
+  await user.type(within(drawer).getByLabelText(d('toRow')), '44');
+  await user.type(within(drawer).getByLabelText(d('treesPerRow')), '5');
+  const save = within(drawer).getByRole('button', { name: d('create') });
+  await waitFor(() => expect(save).toBeEnabled());
+  await user.click(save);
+  expect(await screen.findByText(d('saved'))).toBeInTheDocument();
+  expect(screen.queryByText(d('errors.varietyExists'))).toBeNull();
+  expect(VARIETIES).toHaveLength(sorts);
+  expect(db.plantings).toHaveLength(planted + 1);
+  expect(db.plantings.at(-1)?.varietyId).toBe(golden.id);
 });

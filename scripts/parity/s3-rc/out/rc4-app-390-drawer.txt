@@ -1,0 +1,5 @@
+D «Golden» on the plantings page before: 3
+D drawer box: "390x900"
+D after save: {"open":false,"error":null,"toast":["✓","Yadda saxlanıldı","×"]}
+D «Golden» on the plantings page after: 3
+D registry rows / cards with «Golden»: ["Golden DeliciousAlmaPayız6-8","Golden Delicious Alma · Payız · 6-8 Aktiv Redaktə"]

@@ -1,7 +1,7 @@
 // Group RC slice RC4 («Sortlar», registry tab `varieties`), app side (MSW mock, `npx vite` on 5173). Counterpart of
 // rc4-varieties.mjs: the same parts and tags where the app has the state, the same measures (view with the palette
 // cell, rows as cell kinds, modal geometry, texts, toasts). Parts: view, palette, add, base, user, switch, detail,
-// allfarms, ro, readers. No «extra» part: sorts seen only in plantings do not exist in the app (owner Q230 a, planned).
+// allfarms, ro, readers, drawer (Q275 a: the planting drawer «Digər sort…» with a base sort's full name). No «extra» part: sorts seen only in plantings do not exist in the app (owner Q230 a, planned).
 // Each part logs in on a fresh context; inside a part only clicks, no goto (a reload resets the MSW data).
 // Answer-dependent rows differ on purpose: the orchard's own backend list (Q217 a pattern: Quba has 9 base sorts, no
 // Williams / Mədrəsə / Bayanşirə), the 409 field error instead of a toast (Q215 a), the rename check (Q231 a), a used
@@ -171,6 +171,30 @@ try {
     const sel = dlg(p).getByLabel(/^Sort/).first();
     await sel.click().catch(() => {}); await wait(p, 300);
     show('X drawer sort options after Gala off', await p.evaluate(() => [...document.querySelectorAll('[role="listbox"] [role="option"]')].map((o) => o.textContent)));
+  }
+
+  if (on('drawer')) {
+    // Q275 a: «Golden Delicious» typed in «Digər sort…» on Alma is the base sort «Golden»; the planting is written with it.
+    const p = await openApp(browser, '/plantings', width, 900, 'sahib@shoomla.az');
+    await wait(p, 1200);
+    const count = () => p.evaluate(() => (document.querySelector('main').innerText.match(/Golden/g) ?? []).length);
+    show('D «Golden» on the plantings page before', await count());
+    await p.getByRole('button', { name: 'Yeni əkmə' }).first().click(); await wait(p, 800);
+    const pickIn = async (label, option) => { await dlg(p).getByLabel(label).first().click(); await wait(p, 300); await p.getByRole('option', { name: option, exact: true }).click(); await wait(p, 400); };
+    await pickIn(/^Kvartal/, 'Alma bağı · 3-cü kvartal');
+    await pickIn(/^Məhsul/, 'Alma');
+    await pickIn(/^Sort\s*\*?$/, 'Digər sort…');
+    await dlg(p).getByPlaceholder('Sortun adını yazın — məs. Qırmızı Gala').fill('Golden Delicious');
+    await dlg(p).getByLabel('başlanğıc', { exact: true }).fill('43');
+    await dlg(p).getByLabel('son', { exact: true }).fill('44');
+    await dlg(p).getByLabel('ağac/cərgə', { exact: true }).fill('5'); await wait(p, 900);
+    show('D drawer box', await dlg(p).evaluate((e) => { const b = e.getBoundingClientRect(); return `${Math.round(b.width)}x${Math.round(b.height)}`; }));
+    await clearToasts(p);
+    await dlg(p).getByRole('button', { name: 'Əkməni yarat' }).click(); await wait(p, 1500);
+    show('D after save', { open: Boolean(await modal(p)), error: (await modal(p))?.error ?? null, toast: await toasts(p) });
+    show('D «Golden» on the plantings page after', await count());
+    await navTo(p, '/registry'); await tab(p, 'varieties');
+    show('D registry rows / cards with «Golden»', await p.evaluate(() => [...document.querySelectorAll('main table tbody tr, main ul[aria-label] > li')].map((r) => r.innerText.replace(/\s+/g, ' ').trim()).filter((t) => /Golden/.test(t))));
   }
 
   if (on('add')) {

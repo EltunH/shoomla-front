@@ -102,8 +102,16 @@ export type PlantingPreviewRequest = {
   }[];
 };
 
-/** A farm variety typed in the planting drawer («Digər sort…», AN-33, inferred shape). */
-export type CreateVarietyRequest = { farmId: string; productId: string; name: string };
+/**
+ * A farm variety typed in the planting drawer («Digər sort…», AN-33, inferred shape). `reuseExisting`: a name an active
+ * sort of that product answers to (chip or full name) comes back as that sort instead of a 409 (AN-219, owner Q275 a).
+ */
+export type CreateVarietyRequest = {
+  farmId: string;
+  productId: string;
+  name: string;
+  reuseExisting?: boolean;
+};
 
 export type UpdatePlantingRequest = PlantingFields & {
   farmId: string;

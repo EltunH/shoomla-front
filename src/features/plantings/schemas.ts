@@ -18,9 +18,13 @@ export const varietySchema = z.object({
   color: z.string().nullable().default(null),
 });
 
-/** `POST /v1/varieties`: the created variety; `renamedFrom` = the typed name the backend suffixed (AN-219, Q232 a). */
+/**
+ * `POST /v1/varieties`: the created variety; `renamedFrom` = the typed name the backend suffixed (AN-219, Q232 a);
+ * `existing` = an active sort the name already answers to, nothing created (`reuseExisting`, Q275 a).
+ */
 export const createdVarietySchema = varietySchema.extend({
   renamedFrom: z.string().nullable().default(null),
+  existing: z.boolean().default(false),
 });
 
 export const rowRangeSchema = z.object({

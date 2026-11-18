@@ -44,6 +44,7 @@ const createSchema = z.object({
   name: z.string(),
   ripen: text,
   keep: text,
+  reuseExisting: z.boolean().optional(),
 });
 const updateSchema = z.object({
   updatedAt: z.string(),
@@ -191,6 +192,18 @@ export const varietiesHandlers = [
     const typed = body.data.name.trim();
     const bad = tooShort(typed);
     if (bad) return bad;
+    // The planting drawer (Q275 a): a name an active sort of this product answers to (chip or full name) is that sort.
+    if (body.data.reuseExisting) {
+      const key = nameKey(typed);
+      const own = VARIETIES.find(
+        (item) =>
+          item.farmId === farmId &&
+          item.productId === productId &&
+          item.active &&
+          keysOf(item).includes(key),
+      );
+      if (own) return ok({ ...view(own), renamedFrom: null, existing: true });
+    }
     const same = sameProductMatch(farmId, productId, typed);
     if (same) return duplicateError(same, typed);
     const renamed = otherProductTaken(farmId, productId, typed);

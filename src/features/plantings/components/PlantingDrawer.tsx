@@ -501,7 +501,14 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
     );
     if (listed) return listed.id;
     try {
-      const created = await createVariety.mutateAsync({ productId: productIdOf, name: trimmed });
+      // A name the list does not show but a sort answers to («Golden Delicious» = «Golden») is that sort (Q275 a): as
+      // the listed match above, it is taken silently.
+      const created = await createVariety.mutateAsync({
+        productId: productIdOf,
+        name: trimmed,
+        reuseExisting: true,
+      });
+      if (created.existing) return created.id;
       // A name of another product's sort is saved suffixed, as in «Reyestr › Sortlar» (owner Q232 a, P:16604).
       if (created.renamedFrom) {
         toast.success(

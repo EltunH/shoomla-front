@@ -1181,6 +1181,8 @@ işləyir, P:13284).
 Default: b (indi qurulan).
 Tövsiyəm: a. İstifadəçi eyni sortu nəzərdə tutur; xəta onu siyahıya qaytarır, amma niyəsini demir. Backend üçün bu yalnız
 yaratma cavabında «mövcud sort» halıdır (AN-219-a əlavə).
+Qeyd (2026-11-18): tövsiyə a ilə quruldu. Pəncərə «Golden Delicious» yazılanda əkməni «Golden» ilə yazır, xəta və toast
+yoxdur (siyahıdakı adın seçilməsi kimi səssiz); Reyestrdəki «Yeni sort» formasında eyni ad yenə 409 verir.
 Cavab:
 
 ### Q276 - [RC5] İş qeydi olan əməliyyat növünün silinməsi
