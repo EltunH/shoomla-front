@@ -88,6 +88,7 @@ Qrup qaydası bir slice üçün ~15-20 sətir istəyir. Draft-larda element sət
 
 Default: a (~300 sətirlik gate iki raunda sığmaz; RC1 çərçivəsi ortaqdır, üstündə dörd tab da qurulmazdan əvvəl gate-dən
 keçməlidir).
+Tövsiyəm: a. Bir gate 310 sətri iki raundda tuta bilməz (IM 115 sətirdə 68 dəqiqə çəkdi). RC1 çərçivəsi qalan altı tabın təməlidir: onun səhvini gate-də erkən tutmaq hər tabda təkrar düzəlişdən ucuzdur.
 Cavab:
 
 ## RC1 Çərçivə və «Vahidlər»
@@ -103,6 +104,7 @@ kateqoriyaları, Sistem girişi & Rollar, Tənzimləmələr hissə 2-dədir.
 - c) hamısı görünsün, hissə 2 bəndləri müştərilərə yönəlsin.
 
 Default: a (ölü keçid yoxdur, AN-siz «tezliklə» yoxdur).
+Tövsiyəm: a. «Tezliklə» səhifəsi üçün AN lazımdır, yönləndirmə isə istifadəçini aldadır. Hissə 2 gələndə bəndlər sadəcə əlavə olunur.
 Cavab:
 
 ### Q199 - [RCQ-RC1-2] Telefonda «Bölmə» seçiminin sırası
@@ -114,6 +116,7 @@ Materiallardan əvvəl; P:7136-7139, canlı 390 `rc1-proto-390-nav.txt`), kompü
 - b) kompüter menyusunun qrup sırası.
 
 Default: a (ölçülmüş prototip ilə eyni).
+Tövsiyəm: a. Ölçülmüş prototip sırasıdır, app-də tərəf tablarının indiki sırası da pozulmur.
 Cavab:
 
 ### Q200 - [RCQ-RC1-3] «Bütün bağlar»da kataloq tabları
@@ -131,6 +134,7 @@ baxışdır; app-də tərəf tablarında «+» orada gizlidir.
 - c) prototip kimi («+» toast ilə görünür, yazmalar işləyir).
 
 Default: a (OQ-2 c, bütün tablara bir qayda).
+Tövsiyəm: a. «Bütün bağlar» yalnız baxışdır (sizin OQ-2 c). Vahidlər üçün istisna etsək, bir ekranda iki qayda olar və istifadəçi hansı tabda yaza biləcəyini təxmin etməli olar.
 Cavab:
 
 ### Q201 - [RCQ-RC1-4] Kataloqları kim yazır
@@ -147,6 +151,7 @@ Aqronom və Operator yoxdur (`src/features/auth/permissions.ts:16-23`); tərəfl
 - c) yalnız Sahib.
 
 Default: a (matris və prototip eyni şeyi deyir).
+Tövsiyəm: a. App-in rol matrisi ilə prototip eyni şeyi deyir. Mühasibin drawer-dən kateqoriya əlavəsi ayrıca Q268-dədir.
 Cavab:
 
 ### Q202 - [RCQ-RC1-5] Kataloq siyahılarında axtarış və səhifələmə
@@ -161,6 +166,7 @@ sıfırlanır.
 - c) server axtarışı + səhifələmə.
 
 Default: a (Reyestr içində bir davranış; siyahılar onlarla sətirdir).
+Tövsiyəm: a. Kataloqlar onlarla sətirdir, server axtarışı və səhifələmə artıq koddur. Axtarış sözünün tablar arasında daşınması prototipdə də çaşdırır.
 Cavab:
 
 ### Q203 - [RCQ-RC1-6] Yeni kataloq qeydinin toast mətni
@@ -172,6 +178,7 @@ yazır.
 - b) tərəflərin mətni bütün Reyestr əlavələri üçün.
 
 Default: a (prototiplə eyni; kataloq yenidir).
+Tövsiyəm: a. Kataloq yeni ekrandır, prototip mətni ilə gedir. Tərəflərin mətnini dəyişmək bu qrupun işi deyil.
 Cavab:
 
 ### Q204 - [RCQ-RC1-7] Baza vahidlər və seçim siyahılarındakı vahidlər
@@ -187,6 +194,7 @@ kq, ha, müşahidə; tara P:11714) + istifadəçi vahidləri. Baza vahidin detal
 - c) baza sətirlər prototip kimi, saylar üçün backend uzun adı qısaltma ilə uyğunlaşdırır.
 
 Default: a (bir mənbə; saylar anbar sətirləri ilə uyğun gəlir).
+Tövsiyəm: a. Bir vahid siyahısı olsun: indi prototipdə baza vahidlər heç bir seçimdə yoxdur, saylar da düz çıxmır. Qeyd: bu seçim tara və anbar formalarındakı vahid siyahısına da toxunur, onları da canlı yoxlayacağam.
 Cavab:
 
 ### Q205 - [RCQ-RC1-8] Vahidin istifadə sayı hansı qaydayla
@@ -200,6 +208,7 @@ bütün bağları yalnız adla sayır («8 anbar sətri»; canlı `rc1-proto-128
 - b) prototip kimi (iki qayda).
 
 Default: a (vahidlər ortaqdır; iki yerdə iki fərqli rəqəm çaşdırır).
+Tövsiyəm: a. Vahidlər bütün bağlara ortaqdır; detal ilə silmə pəncərəsinin iki fərqli rəqəm göstərməsi etibarı azaldır.
 Cavab:
 
 ### Q206 - [RCQ-RC1-9] Baza vahidin detalındakı izah
@@ -214,6 +223,7 @@ Prototip baza vahidin detalında «Baza qeydidir — bu tabda baza redaktəsi «
 - c) izah yoxdur.
 
 Default: a (siz dəyişənə qədər hərfi-hərfinə).
+Tövsiyəm: b (defaultdan fərqli). İndiki mətn baza vahiddə olmayan status açarından danışır, istifadəçi onu axtaracaq. Q235-də sortun eyni tipli səhv mətnini də düzəldirik, ikisi bir qayda olsun.
 Cavab:
 
 ### Q207 - [RCQ-RC1-10] Yeni vahiddə dublikat qaydası
@@ -231,6 +241,7 @@ yazılır, iki sətir bir açarı bölüşür (P:16569; canlı `rc1-proto-1280-a
 - c) dəqiq eyni ad səssiz bağlanır, normallaşdırılmış eyni ad 409.
 
 Default: a (səssiz nəticə yoxdur, bir açarı bölüşən əkiz sətir yoxdur).
+Tövsiyəm: a. Səssiz bağlanma istifadəçiyə «saxlandı» kimi görünür, halbuki heç nə yazılmayıb. Bir açarı bölüşən iki sətir isə sonra söndürmədə qarışıqlıq yaradır.
 Cavab:
 
 ### Q208 - [RCQ-RC1-11] Vahidin adını dəyişəndə dublikat qaydası
@@ -245,6 +256,7 @@ dəyişdirilmədi (i/ı, ə/e, boşluq fərqi eyni ad sayılır).» (P:16452; t�
 - b) prototip kimi.
 
 Default: a (yaratma ilə bir qayda, mətn prototipdə hazırdır).
+Tövsiyəm: a. Yaratmanı yoxlayıb ad dəyişməni yoxlamamaq qapını arxadan açıq qoymaqdır. Mətn prototipdə hazırdır.
 Cavab:
 
 ### Q209 - [RCQ-RC1-12] İstifadə olunan vahidin silinməsi
@@ -256,6 +268,7 @@ Prototip vahidin silinməsini heç vaxt bloklamır, yalnız xəbərdarlıq edir 
 - b) material kataloqu və ya anbar sətri işlədirsə blok.
 
 Default: a (köhnə qeydlər vahid mətnini saxlayır, silmə onları pozmur).
+Tövsiyəm: a. Köhnə qeydlər vahidi mətn kimi saxlayır, silmə onları pozmur. Blok yalnız qalığı olan materialda məntiqlidir (Q258).
 Cavab:
 
 ## RC2 «İtki səbəbləri»
@@ -271,6 +284,7 @@ Prototipdə cədvəl yalnız bağın açarını oxuyur (P:9740), ağac itkisi si
 - b) prototip kimi (iki açar).
 
 Default: a (bir sətrin bir aktivliyi olsun; «Bütün bağlar» yalnız baxışdır).
+Tövsiyəm: a. Bir sətrin iki aktivliyi olanda cədvəl «aktiv» deyir, seçim isə onu gizlədir. Bu, istifadəçinin görə bilmədiyi xətadır.
 Cavab:
 
 ### Q211 - [RCQ-RC2-2] Yeni səbəbdə dublikat qaydası
@@ -288,6 +302,7 @@ toast açarı yandırmağı məsləhət görür (P:16566).
 - b) prototip kimi.
 
 Default: a (mətn onsuz da köhnəni yandırmağı deyir).
+Tövsiyəm: a. Prototipin öz mətni onsuz da «söndürülübsə açarla yandırın» deyir, yəni niyyət budur.
 Cavab:
 
 ### Q212 - [RCQ-RC2-3] Yalnız hərf ölçüsünü dəyişən ad dəyişmə
@@ -301,6 +316,7 @@ Prototipdə «Dolu test» → «DOLU TEST» sətrin öz adı ilə bloklanır, to
 - b) prototip kimi.
 
 Default: a (sətir öz adı ilə toqquşmamalıdır).
+Tövsiyəm: a. Sətrin öz adı ilə toqquşması prototipin xətasıdır. Hərf düzəlişi ən çox lazım olan ad dəyişmədir.
 Cavab:
 
 ### Q213 - [RCQ-RC2-4] Səbəbin silmə təsiri hansı bağlar üzrə
@@ -315,6 +331,7 @@ bağın eyni adlı səbəbi sayı şişirdir. Canlı: «Su basması test» üç�
 - b) prototip kimi bütün bağlar.
 
 Default: a (silinən sətir bu bağındır).
+Tövsiyəm: a. Silinən sətir bu bağındır; başqa bağın sayını göstərmək xəbərdarlığı yanlış ağırlaşdırır.
 Cavab:
 
 ### Q214 - [RCQ-RC2-5] Köhnə («köhnə qeyd (bütün bağlar)») sətirlər
@@ -326,6 +343,7 @@ hər yerdən silinir (P:9669; canlı `rc2-proto-1280-legacy.txt`). Backend boş 
 - b) köhnə datanın importu üçün ayrıca KÖHNƏ mənbəyi saxlanılır.
 
 Default: a (backend boş başlayır, köhnə data yoxdur).
+Tövsiyəm: a. Backend boş başlayır, köhnə data yoxdur. Ayrıca KÖHNƏ mənbəyi heç vaxt doldurulmayacaq kod olardı.
 Cavab:
 
 ### Q215 - [RCQ-RC2-6] Dublikat mesajının forması
@@ -339,6 +357,7 @@ altında xəta kimi çıxır (`src/features/registry/components/PartyFormDialog.
 - b) xəta toastı, prototipin mətni ilə.
 
 Default: a (app-in forma qaydası; mətn hərfi-hərfinə qalır).
+Tövsiyəm: a. App-in bütün formalarında 409 sahənin altında çıxır. Mətn hərfi-hərfinə qalır, yalnız yeri dəyişir.
 Cavab:
 
 ## RC3 «Məhsullar»
@@ -353,6 +372,7 @@ redaktə etmək, söndürmək olmur; «Armud» adlı yeni məhsul dublikat kimi 
 - b) prototip kimi.
 
 Default: a (reyestrdə tapılmayan, söndürülə bilməyən məhsul çıxılmaz haldır).
+Tövsiyəm: a. Seçimdə olan, reyestrdə tapılmayan məhsulu söndürmək və ya düzəltmək mümkün deyil: çıxılmaz hal yaranır.
 Cavab:
 
 ### Q217 - [RCQ-RC3-2] Bağ üzrə baza məhsullar
@@ -365,6 +385,7 @@ məxsusdur (f1-də Üzüm yoxdur, canlı `rc3-app-readers-sahib.txt`), backend b
 - b) üç baza sətri frontend özü əlavə edir.
 
 Default: a (hesablamanı backend edir, sizin qaydanız).
+Tövsiyəm: a. Sizin qayda: data və hesab backend-dədir. Frontend-in özündən sətir əlavə etməsi sonra backend datası ilə toqquşar.
 Cavab:
 
 ### Q218 - [RCQ-RC3-3] Məhsul formasından yeni kateqoriya
@@ -377,6 +398,7 @@ rədd edir (canlı `rc3-products-1280-prodcat.txt`).
 - b) prototip kimi.
 
 Default: a (bir kateqoriyanın iki yazılışı iki çip yaradır).
+Tövsiyəm: a. «meyve» və «Meyvə» iki çip olanda filtr yarıya bölünür və hesabatlar səhv sayır.
 Cavab:
 
 ### Q219 - [RCQ-RC3-4] Ad dəyişəndə dublikat yoxlaması yoxdur
@@ -390,6 +412,7 @@ Məhsul «QA-Fındıq» → «Alma» iki «Alma» sətri verdi (canlı `rc3-prod
 - b) prototip kimi.
 
 Default: a (bir adın iki sətri hər hesabatı bölür).
+Tövsiyəm: a. İki «Alma» sətri hər hesabatı və seçimi ikiyə bölür. Yaratma ilə eyni qayda olmalıdır.
 Cavab:
 
 ### Q220 - [RCQ-RC3-5] Söndürülmüş adla yeni məhsul
@@ -403,6 +426,7 @@ sətirləri buraxır (P:7959), yaratma yoxlaması onu işlədir (P:16578).
 - b) prototip kimi.
 
 Default: a (söndürülmüş qeydin yanında ikinci eyni adlı sətir yaranmasın).
+Tövsiyəm: a. Söndürülmüş qeydin yanında eyni adlı ikinci sətir sonra hansının əsl olduğunu bilinməz edir.
 Cavab:
 
 ### Q221 - [RCQ-RC3-6] «Bütün bağlar»da kateqoriya yazmaları
@@ -417,6 +441,7 @@ Kateqoriyalar təşkilat üzrə ortaqdır; prototip «Bütün bağlar»da «Yeni
 - b) kateqoriyanın bağı olmadığı üçün orada icazəli.
 
 Default: a (bütün «Bütün bağlar» görünüşü üçün bir qayda).
+Tövsiyəm: a. Q200 ilə eyni. Kateqoriyanın bağı olmasa da, «Bütün bağlar» görünüşünün bir qaydası olmalıdır.
 Cavab:
 
 ### Q222 - [RCQ-RC3-7] İstifadə olunan kateqoriyanın silinməsi
@@ -429,6 +454,7 @@ redaktəsində nə göründüyü yoxlanmayıb.
 - b) prototip kimi.
 
 Default: a (silinəndən sonra çipin görünməsi xəta kimi görünür).
+Tövsiyəm: a. Silinmiş kateqoriyanın çipinin redaktəsiz qalması xəta kimi görünür. Blok + «adını dəyiş» təklifi daha təmizdir.
 Cavab:
 
 ### Q223 - [RCQ-RC3-8] Kateqoriya adının dəyişməsi bütün bağlara yayılır
@@ -440,6 +466,7 @@ canlı `rc3-products-1280-spread.txt`); qələmin başlığı «Adı dəyiş —
 - b) bağ üzrə.
 
 Default: a (kateqoriyalar onsuz da bağa məxsus deyil, qələmin başlığı da bunu deyir).
+Tövsiyəm: a. Kateqoriyalar bağa məxsus deyil, qələmin başlığı da bunu açıq deyir.
 Cavab:
 
 ### Q224 - [RCQ-RC3-9] Məhsulun «Vahid» sahəsi sərbəst mətndir
@@ -450,6 +477,7 @@ Yer tutucu «məs. kq / ton», istənilən mətn (P:16342), «Vahidlər» tabı 
 - b) «Vahidlər»dən seçim.
 
 Default: a (baza sətirlərdə «kq / ton» yazılıb, bu bir vahid deyil).
+Tövsiyəm: a. Baza dəyər «kq / ton» bir vahid deyil, iki vahidi göstərən izahdır. Seçimə çevirmək sizin datanızı pozardı.
 Cavab:
 
 ## RC4 «Sortlar»
@@ -466,6 +494,7 @@ rəng başqa (hash) rəngə keçdi (canlı `rc4-varieties-1280-extra.txt`). App 
 - c) yalnız bir ad (tam).
 
 Default: a (prototipin göstərdiyi iki mətn qalır, sızan ad başlanğıcı yoxlaması gedir, Q226).
+Tövsiyəm: a. App sortu id ilə saxlayır, prototipin ad başlanğıcı ilə bağlama qaydası isə Q226-dakı sızmanın səbəbidir. Tam ad və çip adı bir qeydin iki sahəsi olsun.
 Cavab:
 
 ### Q226 - [RCQ-RC4-2] Açarın başqa bağa sızması
@@ -477,6 +506,7 @@ Quba Bağında «Golden Delicious» söndürülməsi QA-SEZON-un Məhsullar tab�
 - b) prototip kimi.
 
 Default: a (prototipin xətası).
+Tövsiyəm: a. Bu, prototipin açıq xətasıdır: bir bağda söndürmə başqa bağın seçimini gizlədir.
 Cavab:
 
 ### Q227 - [RCQ-RC4-3] Sortlarda «Bütün bağlar» yazmaları
@@ -491,6 +521,7 @@ redaktəni (ümumi açar, canlı B-22) və istifadəçi redaktəsini (bağ möh�
 - b) prototip kimi.
 
 Default: a (OQ-2 c, bütün tablara bir qayda).
+Tövsiyəm: a. Q200 ilə eyni. Prototipdə burada yazma bağ möhürünü itirir və sort başqa bağda peyda olur: canlı görülüb.
 Cavab:
 
 ### Q228 - [RCQ-RC4-4] Rəngin əhatəsi
@@ -502,6 +533,7 @@ Quba-nın seçimini göstərir). App-də sort qeydləri bağa məxsusdur (`farmI
 - b) bağ üzrə.
 
 Default: a («Bütün bağlar» görünüşlərində bir sortun bir rəngi olur).
+Tövsiyəm: a. Bir sortun «Bütün bağlar»da iki rəngi olsa xəritə və cərgə görünüşü oxunmaz olar.
 Cavab:
 
 ### Q229 - [RCQ-RC4-5] Baza sortun yetişmə / saxlaması bağ üzrə
@@ -513,6 +545,7 @@ qayıdır (canlı B-18, B-19, `rc4-varieties-1280-base.txt`).
 - b) baza dəyərlər dəyişmir.
 
 Default: a (prototip belə işləyir, backend default dəyəri verir).
+Tövsiyəm: a. Prototip belə işləyir və iqlimə görə bağdan bağa fərq məntiqlidir.
 Cavab:
 
 ### Q230 - [RCQ-RC4-6] Yalnız əkmələrdə görünən sortlar və istifadə olunan sortun silinməsi
@@ -526,6 +559,7 @@ id-sini saxlayır (AN-33).
 - b) yumşaq silmə: sort yalnız baxış sətri kimi qalır.
 
 Default: a (app-də əkmə sortu id ilə saxlayır, «əlavə» sətrə ehtiyac qalmır).
+Tövsiyəm: a. App əkməni sort id-si ilə saxladığı üçün «əlavə» sətrə ehtiyac yoxdur; istifadə olunan sortu silmək əvəzinə söndürmək tarixçəni qoruyur.
 Cavab:
 
 ### Q231 - [RCQ-RC4-7] Sortun adını dəyişəndə dublikat yoxlaması yoxdur
@@ -538,6 +572,7 @@ Q208, Q219, Q264 ilə eyni cavab (ad dəyişəndə dublikat).
 - b) prototip kimi.
 
 Default: a (yaratma ilə bir qayda; bir adın iki sətri hesabatı bölür).
+Tövsiyəm: a. Q219 ilə eyni səbəb: iki «Fuji» sətri hesabatı bölür.
 Cavab:
 
 ### Q232 - [RCQ-RC4-8] Başqa məhsulda eyni ad
@@ -550,6 +585,7 @@ Sizin QS-005 a cavabınız (P:16600 şərhi): Armudda «Fuji» toastla «Fuji (a
 - b) sadə adlar, yalnız məhsul daxilində unikal.
 
 Default: a (sizin QS-005 cavabınız).
+Tövsiyəm: a. Bu sizin öz QS-005 cavabınızdır. Əkmə pəncərəsindəki «Digər sort…» da eyni qaydaya düşməlidir, yoxsa iki yol iki nəticə verər.
 Cavab:
 
 ### Q233 - [RCQ-RC4-9] Sortlarda «İmport» / «İxrac»
@@ -563,6 +599,7 @@ cavabınız: kataloq importları öz tabları ilə birlikdə gəlir (`docs/quest
 - b) qrupdan sonra ayrıca slice.
 
 Default: b (ixrac / import qaydaları öz davranış cədvəlini istəyir; Q250-dəki sonrakı import slice-ı ilə birləşə bilər).
+Tövsiyəm: b. Import / ixrac öz davranış cədvəli və gate-i olan ayrıca işdir. Q250 ilə birlikdə bir slice olsun.
 Cavab:
 
 ### Q234 - [RCQ-RC4-10] Yetişmə və saxlama sərbəst mətndir
@@ -576,6 +613,7 @@ aralıqlar var («6-8»).
 - b) saxlama iki tam ədəd (ay: -dan / -dək), yetişmə mövsüm seçimi.
 
 Default: a (başlanğıc data aralıq mətnləridir («6-8»), prototip də belədir).
+Tövsiyəm: a. Sizin data aralıq mətnləridir («6-8», «Payız»). Rəqəmə çevirmək mövcud dəyərləri sındırar, qazancı azdır.
 Cavab:
 
 ### Q235 - [RCQ-RC4-11] Baza sortun detalındakı izah
@@ -590,6 +628,7 @@ Baza sortun detalı «Silinsə surəti auditdə qalır; açıq borc varsa silinm
 - b) prototipin mətni.
 
 Default: a (indiki mətn baza sortda olmayan silmə və borcdan danışır).
+Tövsiyəm: a. İndiki mətn baza sortda olmayan silmə və borcdan danışır. Q206 ilə birlikdə düzəldilsin.
 Cavab:
 
 ## RC5 «Əməliyyatlar»
@@ -606,6 +645,7 @@ və «.» norma yoxdur sayılır, «12abc» 12 kimi.
 - c) 0 və ya böyük rəqəm, 0 = «norma yoxdur».
 
 Default: a (xəritədə «sahib yalnız rəqəmi təsdiq etsin» qeydi var; yazı səhvi norma olmamalıdır).
+Tövsiyəm: a. Norma «Sahə işləri»ndə norma altı hesabına girir. «12abc» kimi yazı səhvinin səssiz 12 olması səhv hesab deməkdir.
 Cavab:
 
 ### Q237 - [RCQ-RC5-2] Norma nə vaxt saxlanılır
@@ -616,6 +656,7 @@ Prototipdə hər dəyişiklik toastlı saxlamadır («25» yazmaq = 2 saxlama, c
 - b) hər düymə vuruşunda (gecikmə ilə).
 
 Default: a (sorğu düymələri qaydası, toast seli yoxdur).
+Tövsiyəm: a. Hər düymədə saxlama «25» yazanda iki sorğu və iki toast deməkdir. Sizin «sorğu düyməsi» qaydanıza da uyğun gəlmir.
 Cavab:
 
 ### Q238 - [RCQ-RC5-3] Bu tabda «Bütün bağlar»
@@ -630,6 +671,7 @@ yazır, `rc5-proto-1280-edit.txt`).
 - b) prototip kimi.
 
 Default: a (OQ-2 c, bütün tablara bir qayda).
+Tövsiyəm: a. Q200 ilə eyni. Prototipdə burada redaktə normanı səssizcə Quba Bağına yazır: canlı görülüb.
 Cavab:
 
 ### Q239 - [RCQ-RC5-4] «Fertiqasiya»nın statusu
@@ -642,6 +684,7 @@ Prototipdə işləyən kimi görünən açar var, amma seçimlərdə heç nəyi 
 - c) həqiqi açar.
 
 Default: a (heç nəyi dəyişməyən açar aldadıcıdır, şərh onu sistem işi sayır).
+Tövsiyəm: a. Heç nəyi dəyişməyən açar istifadəçini aldadır, prototipin öz şərhi də onu sistem işi sayır.
 Cavab:
 
 ### Q240 - [RCQ-RC5-5] Material tələbi: redaktə forması və sətir açarı
@@ -653,6 +696,7 @@ formada «Tələb olunmur», sətirdə yenə «Tələb olunur»).
 - b) prototip kimi.
 
 Default: a (istifadəçinin son seçimi itməsin).
+Tövsiyəm: a. İstifadəçinin formada etdiyi son seçimin itməsi «saxladım, amma dəyişmədi» şikayəti yaradır.
 Cavab:
 
 ### Q241 - [RCQ-RC5-6] Telefon
@@ -663,6 +707,7 @@ Prototipdə telefonda kart yoxdur, cədvəl üfüqi sürüşür (360 px içində
 - b) içində açar və norma olan telefon kartları.
 
 Default: a (prototip kimi; açar və norma cədvəldə qalır).
+Tövsiyəm: a. Normanı telefonda dəyişmək nadir haldır və adətən masa arxasında edilir. Telefon kartları əlavə slice və gate sətirləri deməkdir; lazım olsa sonra edərik.
 Cavab:
 
 ### Q242 - [RCQ-RC5-7] Müşahidə işinin detalı
@@ -674,6 +719,7 @@ Müşahidə işinin detalı «yazılmayıb — son 10 qeydin medianı işləyir�
 - b) prototip kimi.
 
 Default: a (müşahidə işinin norması yoxdur, cədvəl ilə detal eyni şeyi desin).
+Tövsiyəm: a. Müşahidə işinin norması yoxdur; detalın «median işləyir» deməsi yalandır.
 Cavab:
 
 ### Q243 - [RCQ-RC5-8] Bannerdəki düymə adı
@@ -684,6 +730,7 @@ Banner «+ Yeni qeyd» deyir, düymə isə «Yeni əməliyyat»dır (P:2691, P:1
 - b) «+ Yeni əməliyyat».
 
 Default: a (prototipin mətni).
+Tövsiyəm: b (defaultdan fərqli). Banner istifadəçini «+ Yeni qeyd» düyməsini axtarmağa göndərir, belə düymə yoxdur. Bir sözlük düzəliş çaşqınlığı aradan qaldırır.
 Cavab:
 
 ### Q244 - [RCQ-RC5-9] Sətir düymələri
@@ -695,6 +742,7 @@ tablarından fərqli olaraq (qələm, «Sil» redaktə pəncərəsinin içində)
 - b) RC1 nümunəsi.
 
 Default: a (prototip).
+Tövsiyəm: b (defaultdan fərqli). Yeddi tabın altısında «Sil» redaktə pəncərəsinin içindədir. Bir tabda fərqli yer əzbər yaradır, ayrıca kod və gate sətri tələb edir. Silmə hər iki halda təsdiq pəncərəsindən keçir.
 Cavab:
 
 ### Q245 - [RCQ-RC5-10] Norma etiketində «(istəyə bağlı)» iki dəfə
@@ -706,6 +754,7 @@ Etiket «Norma — adambaşı/gün (bu bağ üçün, istəyə bağlı) (istəyə
 - b) hərfi-hərfinə.
 
 Default: a (iki dəfə yazılmış söz yazı səhvidir).
+Tövsiyəm: a. İki dəfə yazılmış söz yazı səhvidir.
 Cavab:
 
 ### Q246 - [RCQ-RC5-11] Dəqiq eyni adla yaratma səssiz bağlanır
@@ -719,6 +768,7 @@ yaradılmadı.» toastı verir (canlı L-15 `rc5-proto-1280-add.txt`).
 - b) səssiz.
 
 Default: a (istifadəçi niyə heç nə əlavə olunmadığını görür).
+Tövsiyəm: a. Səssiz bağlanma istifadəçiyə «əlavə olundu» kimi görünür.
 Cavab:
 
 ### Q247 - [RCQ-RC5-12] Rədd olunan qeyddə «+ Yeni vahid» yenə yazılır
@@ -731,6 +781,7 @@ Cavab:
 - b) prototip kimi.
 
 Default: a (rədd olunan əməliyyatın yan təsiri qalmasın).
+Tövsiyəm: a. Rədd olunan qeydin yan təsiri qalmamalıdır; yoxsa Vahidlər tabında heç kimin istəmədiyi sətirlər yığılır.
 Cavab:
 
 ### Q248 - [RCQ-RC5-13] Rədd toastları uğur işarəsi ilə
@@ -743,6 +794,7 @@ Q215 ilə əlaqəlidir (dublikat mesajının forması).
 - b) prototip kimi.
 
 Default: a (rədd xəbəri uğur kimi görünməməlidir).
+Tövsiyəm: a. Rədd xəbəri uğur işarəsi ilə çıxanda istifadəçi onu oxumadan keçir.
 Cavab:
 
 ### Q249 - [RCQ-RC5-14] Ad dəyişmə və köhnə iş sətirləri
@@ -755,6 +807,7 @@ Prototipdə sətirlər köhnə ad mətnini saxlayır, ona görə adı dəyişmi�
 - c) prototip kimi.
 
 Default: a (redaktə qeydi P:4255: «onlarda əvvəlki ad yazılı qalır»).
+Tövsiyəm: b (defaultdan fərqli). App sətirləri artıq id ilə saxlayır və cari adı göstərir. Ad dəyişmə adətən yazı səhvinin düzəlişidir, köhnə səhv adın jurnalda qalması fayda vermir. a seçilsə, jurnal, ixrac və hesabatlarda ad surəti saxlamaq üçün backend dəyişikliyi lazımdır. Vahid kilidi hər iki halda id-ə görədir.
 Cavab:
 
 ### Q250 - [RCQ-RC5-15] Bu tab üçün Reyestr «İmport» / «İxrac»
@@ -768,6 +821,7 @@ saxlanıb, Q193 mətni onu adlandırır.
 - b) RC5-in içində.
 
 Default: a (RC5 bir bölmə olaraq qalır).
+Tövsiyəm: a. Q233 ilə birlikdə ayrıca import slice-ı olsun.
 Cavab:
 
 ### Q251 - [RCQ-RC5-16] Plan pəncərəsində «+ Yeni əməliyyat növü… (tam forma)»
@@ -780,6 +834,7 @@ Prototipdə bu sətir tam formanı açır (P:14085); app-də indi «Tezliklə»d
 - b) sonra.
 
 Default: a (forma o vaxt olacaq; yeni «tezliklə» yoxdur).
+Tövsiyəm: a. Forma RC5-də onsuz da qurulur. «Tezliklə»ni saxlamağın bir səbəbi qalmır, audit də bunu boşluq kimi qeyd edib.
 Cavab:
 
 ## RC6 «Materiallar»
@@ -794,6 +849,7 @@ Forma adı bağın tara növləri ilə müqayisə edir (4 hərfdən uzun söz k�
 - b) app-in onsuz da oxuduğu tara siyahısından brauzerdə ipucu.
 
 Default: a (hesablayan backend-dir).
+Tövsiyəm: a. Sizin qayda: hesablayan backend-dir. Söz kökü qaydası da brauzerdə saxlanmalı olan qeyri-trivial məntiqdir.
 Cavab:
 
 ### Q253 - [RCQ-RC6-2] Rəqəm sahələri
@@ -807,6 +863,7 @@ Prototip rəqəm, «.» və «,» saxlayır (PHI-də «-» də, hər düymədə 
 - b) prototip kimi.
 
 Default: a (yazı səhvi rəqəmə çevrilməməlidir («1.2.3» → 123)).
+Tövsiyəm: a. «1.2.3»-ün 123 kimi saxlanması PHI-də təhlükəlidir: yığıma gözləmə müddəti səhv olar.
 Cavab:
 
 ### Q254 - [RCQ-RC6-3] PHI 0 saxlanılır, detal yalnız «bəli» göstərir
@@ -817,6 +874,7 @@ PHI 0 saxlanılır, amma detal yalnız «bəli» yazır (canlı L-9: «Topaz tes
 - b) prototip kimi.
 
 Default: a (0 da dəyərdir, göstərilməlidir).
+Tövsiyəm: a. PHI 0 bir dəyərdir («gözləmə yoxdur»); onu boş ilə eyni göstərmək məlumatı gizlədir.
 Cavab:
 
 ### Q255 - [RCQ-RC6-4] Dəqiq eyni ad səssiz bağlanır, yazılış fərqi toast verir
@@ -830,6 +888,7 @@ Dəqiq «Anker» səssiz bağlanır, «anker» ««Anker» artıq var — mövcu
 - b) prototip kimi.
 
 Default: a (Q246 ilə eyni).
+Tövsiyəm: a. Q246 ilə eyni.
 Cavab:
 
 ### Q256 - [RCQ-RC6-5] Detalda rəqəm və vəziyyət formatı
@@ -842,6 +901,7 @@ silmə pəncərəsi isə «34,16» (canlı `rc6-proto-1280-delete.txt`).
 - b) prototip kimi.
 
 Default: a (app-in qalan rəqəmləri ilə eyni format).
+Tövsiyəm: a. App-in qalan ekranlarında «34,16» və «Anbarda» yazılır. Bir ekranda «34.16» və «sahede» görünməsi texniki açar sızmasıdır.
 Cavab:
 
 ### Q257 - [RCQ-RC6-6] Redaktədə kateqoriya dəyişəndə dəyərlər səssiz silinir
@@ -853,6 +913,7 @@ Gübrə-dərmanı İnventara çevirmək PHI, sahəyə çıxış və doza dəyər
 - b) prototip kimi.
 
 Default: a (sizin qayda: silən hərəkətlər təsdiqlə).
+Tövsiyəm: a. Sizin qayda: silən hərəkət təsdiqlə. PHI və doza dəyərinin səssiz itməsi təhlükəlidir.
 Cavab:
 
 ### Q258 - [RCQ-RC6-7] Silməni bloklayan qalıq hansı bağlar üzrə
@@ -866,6 +927,7 @@ Prototip həmin adın qalığını bütün bağlarda sayır (kod P:9693), sətir
 - b) bütün bağlar (prototip kimi).
 
 Default: a (silinən sətir bu bağa məxsusdur).
+Tövsiyəm: a. Silinən sətir bu bağındır. Başqa bağın qalığı bu bağın material sətrini bloklamamalıdır.
 Cavab:
 
 ### Q259 - [RCQ-RC6-8] Materiallarda «Bütün bağlar»
@@ -878,6 +940,7 @@ Prototipdə orada açarlar, qələm və detalda «Sil» işlək qalır (canlı L
 - b) prototip kimi.
 
 Default: a (OQ-2 c, bütün tablara bir qayda).
+Tövsiyəm: a. Q200 ilə eyni.
 Cavab:
 
 ### Q260 - [RCQ-RC6-9] Alış pəncərəsində «+ Yeni material əlavə et… (tam forma — vahid, doza, PHI)»
@@ -891,6 +954,7 @@ Prototipdə alış formasının material seçimindəki bu sətir tam material fo
 - b) sonra.
 
 Default: a (forma o vaxt olacaq; yeni «tezliklə» yoxdur).
+Tövsiyəm: a. Q251 ilə eyni: forma RC6-da qurulur, «tezliklə» qalmasın.
 Cavab:
 
 ## RC7 «Maliyyə kateqoriyaları» və drawer-lər
@@ -906,6 +970,7 @@ dəyişiklik yox (`rc7-proto-1280-edit.txt`).
 - c) Gəlir sətirlərində «Redaktə et» gizlənir.
 
 Default: a (forma göstərilir, səssiz heç nə etməmə prototipin xətasıdır).
+Tövsiyəm: a. Formanı göstərib heç nə etməmək ən pis variantdır; Xərc / Sərmayə ilə bir qayda olsun.
 Cavab:
 
 ### Q262 - [RCQ-RC7-2] Sistem sətirləri
@@ -920,6 +985,7 @@ Logistika, Yanacaq adlarını da yazır (P:8231, P:11691, P:12437, P:11351), bun
 - c) avtomatik yazılan digər kateqoriyalar da kilidlənir.
 
 Default: a (kilid sistem açarına bağlı olsun; istifadəçinin öz sətri adı eyni olsa da kilidlənməsin).
+Tövsiyəm: a. Kilid sistem açarına bağlı olmalıdır, ada yox. Yoxsa istifadəçinin «Əmək» adlı öz Gəlir sətri kilidlənir.
 Cavab:
 
 ### Q263 - [RCQ-RC7-3] Kanal
@@ -931,6 +997,7 @@ rejimində yalnız «Satış növü» Yerli / İxrac, `rc7-proto-1280-gi.txt`); 
 - b) Kanal sətirləri `chan` forması və ixrac işarəsi ilə göstərilir.
 
 Default: a (sizin 12.A qərarınız).
+Tövsiyəm: a. Sizin 12.A qərarınız kanalı satış formasından çıxarıb.
 Cavab:
 
 ### Q264 - [RCQ-RC7-4] Prototipin buraxdığı dublikatlar
@@ -947,6 +1014,7 @@ yaratma (canlı: ikinci sönük «Kommunal», `rc7-proto-1280-switch.txt`) keçi
 - b) prototip kimi.
 
 Default: a (yaratma və ad dəyişmə üçün bir qayda; iki eyni adlı sətir hesabatı bölür).
+Tövsiyəm: a. Q208, Q207 ilə bir qayda.
 Cavab:
 
 ### Q265 - [RCQ-RC7-5] Tez əlavədə mövcud adın başqa yazılışı
@@ -958,6 +1026,7 @@ Prototipdə «Kommunal.» → heç nə yazılmır, toast yoxdur, yazılmış mə
 - b) prototip kimi.
 
 Default: a (qeyd reyestrdə olmayan adla yazılmasın).
+Tövsiyəm: a. Yoxsa qeyd reyestrdə olmayan bir adla yazılır və hesabatda ayrıca sətir kimi çıxır.
 Cavab:
 
 ### Q266 - [RCQ-RC7-6] «Bütün bağlar»da drawer-dən əlavə
@@ -971,6 +1040,7 @@ Prototipdə tez əlavə bağsız sətir yazır və o hər bağda görünür (can
 - c) prototip kimi.
 
 Default: a (yazı həmişə bir bağa düşür, tərəfin tez əlavəsi kimi).
+Tövsiyəm: a. Yazı həmişə drawer-də seçilmiş bağa düşür, tərəflərin tez əlavəsi kimi. Bağsız sətrin hər bağda peyda olması prototipin xətasıdır.
 Cavab:
 
 ### Q267 - [RCQ-RC7-7] Gəlir pəncərəsindən açılan formada Tip
@@ -982,6 +1052,7 @@ siyahıda olmayan dəyərlə qalır («— seçin»; canlı G4 `rc7-proto-1280-g
 - b) prototip kimi.
 
 Default: a (Gəlir pəncərəsindən yazılan Xərc sətri o pəncərənin seçimində görünmür).
+Tövsiyəm: a. Gəlir pəncərəsindən Xərc sətri yazmaq mənasızdır: o sətir həmin pəncərənin seçimində görünmür.
 Cavab:
 
 ### Q268 - [RCQ-RC7-8] Reyestr yazma hüququ olmayan rolun drawer-dən əlavəsi
@@ -995,6 +1066,7 @@ Prototipdə Mühasib (Reyestr 1, Maliyyə yazma) Məsrəf pəncərəsindən kate
 - b) Reyestr yazma hüququ olmayana əlavə sətirləri gizli.
 
 Default: a (maliyyə yazan işini dayandırmadan kateqoriya əlavə edir, icazəni backend yoxlayır).
+Tövsiyəm: a. Mühasib xərc yazarkən kateqoriya yoxdursa, işi dayandırmamalıdır. İcazəni backend yoxlayır.
 Cavab:
 
 ### Q269 - [RCQ-RC7-9] Bir istifadə sayı
@@ -1009,6 +1081,7 @@ tiplərin qeydlərini adla + məhsulları sayır (P:9701: Yanacaq «6 maliyyə/m
 - b) iki düstur prototip kimi.
 
 Default: a (detal və silmə pəncərəsi eyni rəqəmi göstərsin).
+Tövsiyəm: a. Detalda 3, silmədə 6 göstərmək istifadəçini hansının düz olduğunu soruşmağa məcbur edir.
 Cavab:
 
 ### Q270 - [RCQ-RC7-10] Mock / başlanğıc adlar
@@ -1022,6 +1095,7 @@ yanacaq alışı onu yazır (P:11351).
 - b) mock olduğu kimi.
 
 Default: a (mock prototipin adları ilə müqayisə oluna bilsin).
+Tövsiyəm: a. Mock prototip adları ilə üst-üstə düşməsə parity yoxlaması hər dəfə saxta fərq göstərir.
 Cavab:
 
 ## Əvvəlki sessiyalardan açıq suallar
@@ -1038,6 +1112,7 @@ Faylı yoxlayın və ya cədvəli kopyalayıb yapışdırın.», yapışdırılm
 - b) öz mətniniz.
 
 Default: a.
+Tövsiyəm: a. Mətn səbəbi və çıxış yolunu (kopyala-yapışdır) deyir; daha yaxşısına ehtiyac görmürəm.
 Cavab:
 
 ### Q181 - IM1a: müştəri şablonunda iki «Hüquqi» nümunə
@@ -1050,6 +1125,7 @@ də «Hüquqi» yazır və «Fiziki» nümunəsi yoxdur.
 - b) şəxs və «Fiziki» ilə üçüncü sətir əlavə olunsun (adı siz verirsiniz).
 
 Default: a.
+Tövsiyəm: a. Faylınızdakı hər iki nümunə həqiqətən şirkətdir. «Fiziki» nümunəsini istəsəniz adı siz verin, uydurma ad yazmaram.
 Cavab:
 
 ## Q-nömrəsi və draft uyğunluğu
