@@ -297,7 +297,8 @@
         "products": "Products",
         "prodcat": "Product categories",
         "varieties": "Varieties",
-        "tasks": "Operations"
+        "tasks": "Operations",
+        "materials": "Materials"
       },
       "newTitle": {
         "units": "New unit",
@@ -305,7 +306,8 @@
         "products": "New product",
         "prodcat": "Product category",
         "varieties": "New variety",
-        "tasks": "New task type"
+        "tasks": "New task type",
+        "materials": "New material"
       },
       "editTitle": {
         "units": "Edit — unit",
@@ -313,7 +315,8 @@
         "products": "Edit — product",
         "prodcat": "Edit — product category",
         "varieties": "Edit — variety",
-        "tasks": "Edit — task type"
+        "tasks": "Edit — task type",
+        "materials": "Edit — material"
       },
       "impact": {
         "units": "stock lines",
@@ -321,13 +324,15 @@
         "products": "{{term}}/sort",
         "prodcat": "product",
         "varieties": "planting record(s)",
-        "tasks": "work entry"
+        "tasks": "work entry",
+        "materials": "stock line"
       },
       "baseHint": {
         "units": "Base record — the name and the short form are fixed by the system.",
         "products": "A base record — editing base records on this tab belongs to the «clean start» work; to deactivate, use the status switch in the table.",
         "varieties": "A base variety — the name is locked, ripening and storage can be edited; to deactivate, use the status switch.",
-        "tasks": "Base record — base edits on this tab belong to the «clean start» work; use the status switch in the table to deactivate."
+        "tasks": "Base record — base edits on this tab belong to the «clean start» work; use the status switch in the table to deactivate.",
+        "materials": "Base record — base edits on this tab belong to the «clean start» work; use the status switch in the table to deactivate."
       },
       "cardsLabel": "List records",
       "statusText": {
@@ -371,7 +376,79 @@
         "losses": "New reason",
         "products": "New product",
         "varieties": "New variety",
-        "tasks": "New operation"
+        "tasks": "New operation",
+        "materials": "New material"
+      },
+      "materials": {
+        "columns": {
+          "name": "Material",
+          "unit": "Unit",
+          "level": "Level"
+        },
+        "level": {
+          "ROW": "Row",
+          "PARCEL": "{{Term}}"
+        },
+        "userLevel": "user added",
+        "category": {
+          "INVENTORY": "Inventory",
+          "AGROCHEMICAL": "Fertiliser / chemical",
+          "SEEDLING": "Seedling"
+        },
+        "form": {
+          "name": "Name",
+          "namePlaceholder": "e.g. Drip pipe",
+          "unit": "Unit",
+          "category": "Category",
+          "crop": "Seedling of which crop",
+          "phi": "PHI — wait before harvest (days)",
+          "phiPlaceholder": "e.g. 14; empty if unknown",
+          "reEntryHand": "Field re-entry — hand work (days)",
+          "reEntryHandPlaceholder": "e.g. 7; pruning, thinning, tying — from the label",
+          "reEntryMachine": "Field re-entry — machine work (days)",
+          "reEntryMachinePlaceholder": "e.g. 3; work with machinery — from the label",
+          "wash": "Irrigation — wait before sprinkler irrigation (hours)",
+          "washPlaceholder": "e.g. 6; drip irrigation is not counted",
+          "doseNorm": "Dose norm (label)",
+          "doseNormPlaceholder": "e.g. 30; empty if unknown",
+          "doseUnit": "Dose unit",
+          "minStock": "Minimum stock",
+          "minStockPlaceholder": "below this level Alerts get a signal — empty = not tracked",
+          "reason": "Reason",
+          "reasonPlaceholder": "reason (e.g. a new batch for sale)"
+        },
+        "phiNegative": "PHI cannot be negative — write 0 or a positive number of days (QS-031).",
+        "numberError": "The number in «{{label}}» could not be read or is negative: «{{raw}}». Correct it or leave it empty.",
+        "numberLabel": {
+          "phi": "PHI",
+          "reEntryHand": "Field re-entry — hand",
+          "reEntryMachine": "Field re-entry — machine",
+          "wash": "Irrigation wait",
+          "doseNorm": "Dose norm",
+          "minStock": "Minimum stock"
+        },
+        "taraWarning": "«{{tara}}» already exists as a tara type. If it is the same item it will be valued in two places (Tara + Stock). A crate in circulation → Tara; sold or consumed → Inventory. Write a reason to continue.",
+        "duplicate": "«{{name}}» already exists — the existing material was picked.",
+        "duplicateOff": "A material named «{{name}}» already exists — it is switched off, turn it on with the status switch.",
+        "clear": {
+          "title": "Clear the values?",
+          "body": "With the category «{{category}}» these values are cleared: {{list}}.",
+          "confirm": "Clear and save"
+        },
+        "detail": {
+          "prep": "Chemical / fertiliser",
+          "prepYes": "yes",
+          "phi": "PHI {{n}} days",
+          "hand": "hand work {{n}} days",
+          "machine": "machine work {{n}} days",
+          "wash": "irrigation {{n}} hours",
+          "dose": "dose {{n}} {{unit}}",
+          "minStock": "Minimum stock",
+          "batches": "Batches",
+          "batchCount": "{{n}} lines · total {{qty}}",
+          "batchesNone": "not in stock",
+          "states": "State split"
+        }
       },
       "losses": {
         "columns": {
@@ -393,7 +470,9 @@
         "products": "{{name}} is used in {{n}} {{term}}/sort records — not deleted. Use the status switch to take it out of the pickers.",
         "prodcat": "This category has {{n}} product(s) — not deleted. Rename it or move the products to another category.",
         "varieties": "{{name}} is used in {{n}} planting record(s) — not deleted. Use the status switch to take it out of the pickers.",
-        "tasks": "{{name}} is used in {{n}} work entries — not deleted. Deactivate it with the status switch to remove it from the pickers."
+        "tasks": "{{name}} is used in {{n}} work entries — not deleted. Deactivate it with the status switch to remove it from the pickers.",
+        "materials": "{{name}} is used in {{n}} stock / purchase record(s) — not deleted. Deactivate it with the status switch to remove it from the pickers.",
+        "materialStock": "The material is not deleted — {{qty}} left (in stock / in the field). First bring the stock to zero (use, loss or stocktake). For now you can deactivate it with the status switch — it leaves the pickers, the stock and the history stay."
       },
       "products": {
         "columns": {

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Trans, useTranslation } from 'react-i18next';
 import { termVars, useTerm } from '@/features/farm-scope';
 import { errorMessageKey } from '@/shared/api';
+import { formatQuantity } from '@/shared/lib/format';
 import { Callout, ConfirmDialog, ErrorState, Skeleton, toast } from '@/shared/ui';
 import { catalogKeys, useDeleteCatalogRow, type CatalogSource } from '../api/catalogApi';
 import type { CatalogRow } from '../types';
@@ -72,15 +73,20 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
         <Skeleton className="h-5" />
       ) : blocked ? (
         <Callout tone="danger" className="leading-[1.55]">
-          {/* Only the product, product-category, variety and task-type backends block (AN-214, AN-216, AN-221, AN-228). */}
-          {t(
-            `registry.catalog.blocked.${tab.segment as 'products' | 'prodcat' | 'varieties' | 'tasks'}`,
-            {
-              ...terms,
-              n: linked,
-              name: row.name,
-            },
-          )}
+          {/* Only the product, product-category, variety, task-type and material backends block (AN-214, AN-216,
+          AN-221, AN-228, AN-236); a material's stock left names its quantity (P:9693, owner Q258 a). */}
+          {impact.data.stock
+            ? t('registry.catalog.blocked.materialStock', {
+                qty: formatQuantity(impact.data.stock.milli, impact.data.stock.unit),
+              })
+            : t(
+                `registry.catalog.blocked.${tab.segment as 'products' | 'prodcat' | 'varieties' | 'tasks' | 'materials'}`,
+                {
+                  ...terms,
+                  n: linked,
+                  name: row.name,
+                },
+              )}
         </Callout>
       ) : linked > 0 ? (
         <Callout tone="warning" iconClassName="text-warning-accent" className="leading-[1.55]">

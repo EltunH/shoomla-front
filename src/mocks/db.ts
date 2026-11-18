@@ -24,7 +24,7 @@ import {
   seedStorageLots,
   type Payment,
 } from './finance';
-import { seedDisposals, seedPurchases, seedStockBatches } from './materials';
+import { resetMaterials, seedDisposals, seedPurchases, seedStockBatches } from './materials';
 import { seedRegUnits, seedTaraMoves, seedTaraTypes } from './tara';
 import { seedLossReasons } from './lossReasons';
 import { seedProductCategories } from './productCategories';
@@ -249,6 +249,8 @@ function seedFieldMaterials(): FieldMaterial[] {
 }
 
 export function resetMockDb() {
+  // First: the purchase, batch and disposal seeds read the catalogue.
+  resetMaterials();
   db.parties = seedParties();
   db.parcels = seedParcels().map(withFigures);
   db.parcelHistory = seedHistory();

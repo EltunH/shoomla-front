@@ -3,6 +3,7 @@ import {
   CatalogView,
   PartiesView,
   lossesTab,
+  materialsTab,
   partyTypeFromSegment,
   productsTab,
   tasksTab,
@@ -17,6 +18,7 @@ export function RegistryPage() {
   if (tab === productsTab.segment) return <CatalogView key={tab} tab={productsTab} />;
   if (tab === varietiesTab.segment) return <CatalogView key={tab} tab={varietiesTab} />;
   if (tab === tasksTab.segment) return <CatalogView key={tab} tab={tasksTab} />;
+  if (tab === materialsTab.segment) return <CatalogView key={tab} tab={materialsTab} />;
   if (tab === unitsTab.segment) return <CatalogView key={tab} tab={unitsTab} />;
   if (tab === lossesTab.segment) return <CatalogView key={tab} tab={lossesTab} />;
   const type = partyTypeFromSegment(tab);

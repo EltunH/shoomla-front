@@ -190,6 +190,8 @@ export const productUsageSchema = z.object({ parcels: z.number().int() });
 export const catalogDeleteImpactSchema = z.object({
   linkedCount: z.number().int(),
   blocked: z.boolean().optional(),
+  /** A material's stock left in its orchard, unit × 1000 (AN-236, owner Q258 a): the block names it. */
+  stock: z.object({ milli: z.number().int(), unit: z.string() }).nullable().optional(),
 });
 
 /** «Əlaqəli qeydlər — canlı» of a unit (AN-205): stock lines of every orchard by name or short (Q205 a, planned). */
@@ -274,6 +276,67 @@ export const taskTypeRowSchema = z.object({
 /** A created task type (AN-224): `createdUnit` = the «+ Yeni vahid» written with it (owner Q247 a). */
 export const taskTypeCreatedSchema = taskTypeRowSchema.extend({
   createdUnit: z.object({ name: z.string(), short: z.string() }).nullable(),
+});
+
+export const materialCategorySchema = z.enum(['INVENTORY', 'AGROCHEMICAL', 'SEEDLING']);
+export const materialDoseUnitSchema = z.enum([
+  'ML_PER_100L',
+  'G_PER_100L',
+  'L_PER_HA',
+  'KG_PER_HA',
+]);
+
+/**
+ * One material row of «Reyestr › Materiallar» (AN-230): a row of `GET /v1/materials/catalog?farmId`, the list the
+ * purchase drawer reads (active rows); no `farmId` = the «Bütün bağlar» merge by name. A base row carries its «Səviyyə»
+ * (`level`: the land level and a note, P:7117-7119); the category (AN-79), the crop of a seedling, the prep values
+ * (AN-72, AN-74; PHI 0 kept, owner Q254 a), the dose (AN-232) and the minimum are in their own units; `stock` = the
+ * orchard's records per state and their quantity, unit × 1000 (AN-235).
+ */
+export const materialRowSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  unit: z.string(),
+  systemKey: z.string().nullable(),
+  active: z.boolean(),
+  updatedAt: z.string(),
+  level: z.object({ scope: z.enum(['ROW', 'PARCEL']), note: z.string().nullable() }).nullable(),
+  category: materialCategorySchema,
+  crop: z.object({ id: z.string(), name: z.string() }).nullable(),
+  phiDays: z.number().nullable(),
+  reEntryHandDays: z.number().nullable(),
+  reEntryMachineDays: z.number().nullable(),
+  washHours: z.number().nullable(),
+  dose: z.object({ norm: z.number(), unit: materialDoseUnitSchema }).nullable(),
+  minStock: z.number().nullable(),
+  stock: z.object({
+    batchCount: z.number().int(),
+    totalMilli: z.number().int(),
+    states: z.object({
+      IN_FIELD: z.number().int(),
+      IN_STOCK: z.number().int(),
+      UNUSABLE: z.number().int(),
+    }),
+  }),
+});
+
+/** A created material (AN-231): `createdUnit` = the «+ Yeni vahid» written with it (owner Q247 a). */
+export const materialCreatedSchema = materialRowSchema.extend({
+  createdUnit: z.object({ name: z.string(), short: z.string() }).nullable(),
+});
+
+/** The tara type a new inventory name looks like (AN-233, owner Q252 a); null = none. */
+export const materialPreviewSchema = z.object({ similarTara: z.string().nullable() });
+
+/** 422 on a number field (AN-232, owner Q253 a): the field and the text that did not read. */
+export const materialNumberErrorSchema = z.object({
+  field: z.enum(['phi', 'reEntryHand', 'reEntryMachine', 'wash', 'doseNorm', 'minStock']),
+  raw: z.string(),
+});
+
+/** 409 LOCKED `material-category-clears` (AN-234, owner Q257 a): the stored prep values a category change clears. */
+export const materialClearsSchema = z.object({
+  fields: z.array(z.enum(['phi', 'reEntryHand', 'reEntryMachine', 'wash', 'doseNorm'])),
 });
 
 /** 409 DUPLICATE of a task type write: the existing row with its id (the plan drawer picks it, P:16562). */

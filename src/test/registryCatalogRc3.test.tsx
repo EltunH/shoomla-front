@@ -52,10 +52,11 @@ describe('step 1: nav and route', () => {
       .getAllByRole('link')
       .filter((link) => link.getAttribute('href')?.startsWith('/registry/'))
       .map((link) => link.textContent);
-    expect(links.slice(-5)).toEqual([
+    expect(links.slice(-6)).toEqual([
       'Məhsullar',
       'Sortlar',
       'Əməliyyatlar',
+      'Materiallar',
       'Vahidlər',
       'İtki səbəbləri',
     ]);
@@ -81,8 +82,8 @@ describe('step 1: nav and route', () => {
     renderApp(productsPath);
     const select = await screen.findByLabelText(t('registry.sectionSelect'));
     expect(
-      [...(select as HTMLSelectElement).options].map((option) => option.value).slice(-5),
-    ).toEqual(['products', 'varieties', 'tasks', 'units', 'losses']);
+      [...(select as HTMLSelectElement).options].map((option) => option.value).slice(-6),
+    ).toEqual(['products', 'varieties', 'tasks', 'units', 'losses', 'materials']);
   });
 });
 

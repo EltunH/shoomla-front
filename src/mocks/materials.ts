@@ -16,7 +16,7 @@ import { MACHINES } from './machinery';
 // (PLAN-materials M-h, M-k; PLAN-field-work F-i, F-k; MATERIALS_SPEC section 7), reproduced for the mock only. App
 // code renders the API figures.
 
-type MaterialSeed = {
+export type MaterialSeed = {
   id: string;
   farmId: string;
   name: string;
@@ -35,89 +35,129 @@ type MaterialSeed = {
   reEntryHandDays?: number;
   reEntryMachineDays?: number;
   washHours?: number;
+  /** A base row (AN-136, S3 RC6): its key and the «Səviyyə» the backend answers (P:7117-7119); none = a user row. */
+  systemKey?: string;
+  level?: { scope: 'ROW' | 'PARCEL'; note: string | null };
+  /** Per orchard row (AN-136); absent = on. */
+  active?: boolean;
+  updatedAt?: string;
 };
 
 // Topaz waiting times as the prototype's registry form placeholders (P:16183-16186), not label data.
 const TOPAZ_WAITS = { phiDays: 14, reEntryHandDays: 7, reEntryMachineDays: 3, washHours: 6 };
 
-// The 7 system materials the backend seeds per new farm (PMt:34), names from the prototype seed (P:7919-7930).
-const SYSTEM_MATERIALS: [key: string, name: string, unit: string][] = [
-  ['post', 'Parsinka (stolba)', 'ədəd'],
-  ['anchor', 'Anker', 'ədəd'],
-  ['wire', 'Məftil', 'metr'],
-  ['cable', 'Tros', 'metr'],
-  ['hose', 'Suvarma şlanqı', 'metr'],
-  ['gripple', 'Gripler', 'ədəd'],
-  ['mainline', 'Ana xətt turba (160-lıq)', 'metr'],
+// The 7 system materials the backend seeds per new farm (PMt:34), names from the prototype seed (P:7919-7930), with
+// the registry «Səviyyə» (P:7117-7119: the land level and its note; S3 RC6, AN-230).
+type Level = NonNullable<MaterialSeed['level']>;
+const SYSTEM_MATERIALS: [key: string, name: string, unit: string, level: Level][] = [
+  ['post', 'Parsinka (stolba)', 'ədəd', { scope: 'ROW', note: '10 m-ə bir' }],
+  ['anchor', 'Anker', 'ədəd', { scope: 'ROW', note: '2 × seksiya' }],
+  ['wire', 'Məftil', 'metr', { scope: 'ROW', note: '2→7 sıra' }],
+  ['cable', 'Tros', 'metr', { scope: 'ROW', note: null }],
+  ['hose', 'Suvarma şlanqı', 'metr', { scope: 'ROW', note: null }],
+  ['gripple', 'Gripler', 'ədəd', { scope: 'ROW', note: 'məftil sırası × seksiya' }],
+  ['mainline', 'Ana xətt turba (160-lıq)', 'metr', { scope: 'PARCEL', note: null }],
 ];
 
-export const MATERIALS: MaterialSeed[] = [
-  {
-    id: 'mat-f1-topaz',
-    farmId: 'f1',
-    name: 'Topaz 100 EC',
-    unit: 'L',
-    category: 'AGROCHEMICAL',
-    dose: { unit: 'ML_PER_100L', normMilli: 40_000 },
-    ...TOPAZ_WAITS,
-  },
-  {
-    id: 'mat-f1-bordo',
-    farmId: 'f1',
-    name: 'Bordo qarışığı',
-    unit: 'kq',
-    category: 'AGROCHEMICAL',
-    dose: { unit: 'KG_PER_HA', normMilli: 3_000 },
-  },
-  {
-    id: 'mat-f1-urea',
-    farmId: 'f1',
-    name: 'Karbamid',
-    unit: 'kq',
-    category: 'AGROCHEMICAL',
-    dose: null,
-  },
-  {
-    id: 'mat-f1-seedling',
-    farmId: 'f1',
-    name: 'Alma tingi (M9)',
-    unit: 'ədəd',
-    category: 'SEEDLING',
-    dose: null,
-    isSeedling: true,
-    productId: 'prd-f1-alma',
-  },
-  {
-    id: 'mat-f2-topaz',
-    farmId: 'f2',
-    name: 'Topaz 100 EC',
-    unit: 'L',
-    category: 'AGROCHEMICAL',
-    // (mock) a minimum above the stock, so one row is `belowMinimum`.
-    minStockMilli: 2_000,
-    dose: { unit: 'ML_PER_100L', normMilli: 40_000 },
-    ...TOPAZ_WAITS,
-  },
-  // Seed S-1 (S3 F1c): one material of Sezon Bağı, so the season orchards' stock reads have a row.
-  {
-    id: 'mat-f4-urea',
-    farmId: 'f4',
-    name: 'Karbamid',
-    unit: 'kq',
-    category: 'AGROCHEMICAL',
-    dose: null,
-  },
-  ...FARMS.flatMap(({ id: farmId }) =>
-    SYSTEM_MATERIALS.map(([key, name, unit]): MaterialSeed => ({
-      id: `mat-${farmId}-${key}`,
-      farmId,
-      name,
-      unit,
-      category: 'INVENTORY',
+export const MATERIALS: MaterialSeed[] = seedMaterials();
+
+/** The catalogue is a registry list too (S3 RC6): reset after every test like the other mock tables. */
+export function resetMaterials() {
+  MATERIALS.splice(0, MATERIALS.length, ...seedMaterials());
+}
+
+function seedMaterials(): MaterialSeed[] {
+  return [
+    {
+      id: 'mat-f1-topaz',
+      farmId: 'f1',
+      name: 'Topaz 100 EC',
+      unit: 'L',
+      category: 'AGROCHEMICAL',
+      dose: { unit: 'ML_PER_100L', normMilli: 40_000 },
+      ...TOPAZ_WAITS,
+    },
+    {
+      id: 'mat-f1-bordo',
+      farmId: 'f1',
+      name: 'Bordo qarışığı',
+      unit: 'kq',
+      category: 'AGROCHEMICAL',
+      dose: { unit: 'KG_PER_HA', normMilli: 3_000 },
+    },
+    {
+      id: 'mat-f1-urea',
+      farmId: 'f1',
+      name: 'Karbamid',
+      unit: 'kq',
+      category: 'AGROCHEMICAL',
       dose: null,
-    })),
-  ),
-];
+    },
+    {
+      id: 'mat-f1-seedling',
+      farmId: 'f1',
+      name: 'Alma tingi (M9)',
+      unit: 'ədəd',
+      category: 'SEEDLING',
+      dose: null,
+      isSeedling: true,
+      productId: 'prd-f1-alma',
+    },
+    // Seed S-2 / S-3 (S3 RC6): an inventory row with a minimum and no records (free delete), and a switched-off prep row
+    // with PHI 0 and no records (the purchase picker and the stock import leave it out).
+    {
+      id: 'mat-f1-glove',
+      farmId: 'f1',
+      name: 'Əlcək',
+      unit: 'ədəd',
+      category: 'INVENTORY',
+      minStockMilli: 10_000,
+      dose: null,
+    },
+    {
+      id: 'mat-f1-copper',
+      farmId: 'f1',
+      name: 'Mis kuporosu',
+      unit: 'kq',
+      category: 'AGROCHEMICAL',
+      dose: null,
+      phiDays: 0,
+      active: false,
+    },
+    {
+      id: 'mat-f2-topaz',
+      farmId: 'f2',
+      name: 'Topaz 100 EC',
+      unit: 'L',
+      category: 'AGROCHEMICAL',
+      // (mock) a minimum above the stock, so one row is `belowMinimum`.
+      minStockMilli: 2_000,
+      dose: { unit: 'ML_PER_100L', normMilli: 40_000 },
+      ...TOPAZ_WAITS,
+    },
+    // Seed S-1 (S3 F1c): one material of Sezon Bağı, so the season orchards' stock reads have a row.
+    {
+      id: 'mat-f4-urea',
+      farmId: 'f4',
+      name: 'Karbamid',
+      unit: 'kq',
+      category: 'AGROCHEMICAL',
+      dose: null,
+    },
+    ...FARMS.flatMap(({ id: farmId }) =>
+      SYSTEM_MATERIALS.map(([key, name, unit, level]): MaterialSeed => ({
+        id: `mat-${farmId}-${key}`,
+        farmId,
+        name,
+        unit,
+        category: 'INVENTORY',
+        dose: null,
+        systemKey: key,
+        level,
+      })),
+    ),
+  ];
+}
 
 export const materialOf = (id: string) => MATERIALS.find((item) => item.id === id);
 

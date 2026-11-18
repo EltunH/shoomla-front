@@ -7,7 +7,12 @@ import { useWriteErrorText } from '@/features/farm-scope';
 import { useCurrentUser } from '@/features/auth';
 import { MILLI, QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
-import { PartyFormDialog, useCreatePartyMutation, usePartyPickerQuery } from '@/features/registry';
+import {
+  MaterialFormDialog,
+  PartyFormDialog,
+  useCreatePartyMutation,
+  usePartyPickerQuery,
+} from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useFieldError } from '@/shared/i18n';
@@ -144,6 +149,7 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
   const suppliers = usePartyPickerQuery(farmId, 'SUPPLIER');
   const createParty = useCreatePartyMutation(farmId);
   const [isAddingSupplier, setIsAddingSupplier] = useState(false);
+  const [isAddingMaterial, setIsAddingMaterial] = useState(false);
   const [idempotencyKeys] = useState(() => new Map<string, string>());
   // The 409 text belongs to the form it answered: any change that reaches the preview hides it.
   const [formError, setFormError] = useState<{ text: string; previewJson: string } | null>(null);
@@ -344,7 +350,10 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
               options={materialOptions}
               placeholder={t('materials.purchaseForm.materialPlaceholder')}
               emptyText={t('materials.purchaseForm.noMaterial')}
-              add={{ fullLabel: t('materials.purchaseForm.addMaterial') }}
+              add={{
+                fullLabel: t('materials.purchaseForm.addMaterial'),
+                onFull: () => setIsAddingMaterial(true),
+              }}
             />
           )}
         </Field>
@@ -608,6 +617,21 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
           canDelete={false}
           onDelete={() => undefined}
           onSaved={(party) => pickSupplier(party.id)}
+        />
+      )}
+      {isAddingMaterial && (
+        // The registry «Yeni material»: the saved material, or a duplicate's existing one, goes into the purchase
+        // (P:16158-16159, P:16539; owner Q260 a, Q255 a, planned).
+        <MaterialFormDialog
+          row={null}
+          farmId={farmId}
+          onClose={() => setIsAddingMaterial(false)}
+          onSaved={(id) =>
+            form.setValue('materialId', id, {
+              shouldDirty: true,
+              shouldValidate: form.formState.isSubmitted,
+            })
+          }
         />
       )}
     </Drawer>

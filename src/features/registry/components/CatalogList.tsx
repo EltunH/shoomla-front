@@ -1,5 +1,6 @@
 import { Pencil, Rows3 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { termVars, useTerm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import {
   Button,
@@ -56,6 +57,7 @@ export function CatalogList<R extends CatalogRow, F>({
   onEdit,
 }: CatalogListProps<R, F>) {
   const { t } = useTranslation();
+  const terms = termVars(useTerm());
   const { sort, setSort } = useRegistrySortStore();
 
   if (query.isPending) return <ListSkeleton />;
@@ -67,7 +69,7 @@ export function CatalogList<R extends CatalogRow, F>({
     );
   }
 
-  const columns = tab.columns(t);
+  const columns = tab.columns(t, terms);
   // A base unit has no status at all, a base loss reason has its switch (P:10048); the text mode reads like the
   // prototype's level-1 cell (P:9747).
   const hasStatus = (row: R) => row.systemKey === null || tab.baseSwitch;

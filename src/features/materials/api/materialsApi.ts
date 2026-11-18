@@ -1,4 +1,4 @@
-import { apiAllPages, apiRequest, signalOption } from '@/shared/api';
+import { apiAllPages, apiRequest, queryRoots, signalOption } from '@/shared/api';
 import {
   catalogMaterialSchema,
   disposalSchema,
@@ -54,7 +54,8 @@ function batchQuery(farmId: FarmScope, filters: BatchFilters): Record<string, st
 }
 
 export const materialKeys = {
-  all: ['materials'] as const,
+  // The registry «Materiallar» refreshes it after a catalogue write (S3 RC6).
+  all: queryRoots.materials,
   farm: (farmId: FarmScope) => [...materialKeys.all, farmId] as const,
   catalog: (farmId: string) => [...materialKeys.farm(farmId), 'catalog'] as const,
   stock: (farmId: FarmScope) => [...materialKeys.farm(farmId), 'stock'] as const,

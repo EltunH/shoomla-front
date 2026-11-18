@@ -9,6 +9,10 @@ import {
 } from '@/shared/config/routes';
 import { Select } from '@/shared/ui';
 
+/** `registryTabs` (P:7137) puts Vahidlər and İtki səbəbləri before Materiallar; the sidebar groups them after it. */
+const PHONE_LAST: readonly CatalogTabSegment[] = ['materials'];
+const phoneRank = (segment: CatalogTabSegment) => Number(PHONE_LAST.includes(segment));
+
 /**
  * Phone section picker («Bölmə», prototype L2639): label inline left of the select; desktop uses the sidebar. Options in
  * the prototype `registryTabs` order (P:7136-7139, owner Q199 a, planned): the parties, then the catalogue tabs.
@@ -28,7 +32,7 @@ export function RegistrySectionSelect({
     ...CATALOG_TABS.map((tab) => ({
       segment: tab.segment,
       label: t(`registry.catalog.tabs.${tab.segment}`),
-    })),
+    })).toSorted((a, b) => phoneRank(a.segment) - phoneRank(b.segment)),
   ];
 
   return (

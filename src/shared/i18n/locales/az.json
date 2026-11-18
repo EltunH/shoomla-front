@@ -297,7 +297,8 @@
         "products": "Məhsullar",
         "prodcat": "Məhsul kateqoriyaları",
         "varieties": "Sortlar",
-        "tasks": "Əməliyyatlar"
+        "tasks": "Əməliyyatlar",
+        "materials": "Materiallar"
       },
       "newTitle": {
         "units": "Yeni vahid",
@@ -305,7 +306,8 @@
         "products": "Yeni məhsul",
         "prodcat": "Məhsul kateqoriyası",
         "varieties": "Yeni sort",
-        "tasks": "Yeni əməliyyat növü"
+        "tasks": "Yeni əməliyyat növü",
+        "materials": "Yeni material"
       },
       "editTitle": {
         "units": "Redaktə — vahid",
@@ -313,7 +315,8 @@
         "products": "Redaktə — məhsul",
         "prodcat": "Redaktə — Məhsul kateqoriyası",
         "varieties": "Redaktə — sort",
-        "tasks": "Redaktə — əməliyyat növü"
+        "tasks": "Redaktə — əməliyyat növü",
+        "materials": "Redaktə — material"
       },
       "impact": {
         "units": "anbar sətri",
@@ -321,13 +324,15 @@
         "products": "{{term}}/sort",
         "prodcat": "məhsul",
         "varieties": "əkmə qeydi",
-        "tasks": "iş qeydi"
+        "tasks": "iş qeydi",
+        "materials": "anbar sətri"
       },
       "baseHint": {
         "units": "Baza qeydidir — ad və qısaltma sistemə bağlıdır.",
         "products": "Baza qeydidir — bu tabda baza redaktəsi «təmiz başlanğıc» işinə bağlıdır; deaktiv üçün cədvəldəki status açarı.",
         "varieties": "Baza sortudur — ad kilidlidir, yetişmə və saxlama redaktə olunur; deaktiv üçün status açarı.",
-        "tasks": "Baza qeydidir — bu tabda baza redaktəsi «təmiz başlanğıc» işinə bağlıdır; deaktiv üçün cədvəldəki status açarı."
+        "tasks": "Baza qeydidir — bu tabda baza redaktəsi «təmiz başlanğıc» işinə bağlıdır; deaktiv üçün cədvəldəki status açarı.",
+        "materials": "Baza qeydidir — bu tabda baza redaktəsi «təmiz başlanğıc» işinə bağlıdır; deaktiv üçün cədvəldəki status açarı."
       },
       "cardsLabel": "Siyahının qeydləri",
       "statusText": {
@@ -371,7 +376,79 @@
         "losses": "Yeni səbəb",
         "products": "Yeni məhsul",
         "varieties": "Yeni sort",
-        "tasks": "Yeni əməliyyat"
+        "tasks": "Yeni əməliyyat",
+        "materials": "Yeni material"
+      },
+      "materials": {
+        "columns": {
+          "name": "Material",
+          "unit": "Vahid",
+          "level": "Səviyyə"
+        },
+        "level": {
+          "ROW": "Cərgə",
+          "PARCEL": "{{Term}}"
+        },
+        "userLevel": "istifadəçi əlavəsi",
+        "category": {
+          "INVENTORY": "İnventar",
+          "AGROCHEMICAL": "Gübrə-dərman",
+          "SEEDLING": "Ting"
+        },
+        "form": {
+          "name": "Ad",
+          "namePlaceholder": "məs. Damcı borusu",
+          "unit": "Vahid",
+          "category": "Kateqoriya",
+          "crop": "Hansı bitkinin tingi",
+          "phi": "PHI — yığıma gözləmə (gün)",
+          "phiPlaceholder": "məs. 14; bilinmirsə boş",
+          "reEntryHand": "Sahəyə çıxış — əl işləri (gün)",
+          "reEntryHandPlaceholder": "məs. 7; budama, seyreltmə, bağlama — etiketdən",
+          "reEntryMachine": "Sahəyə çıxış — maşınla işlər (gün)",
+          "reEntryMachinePlaceholder": "məs. 3; texnika seçilmiş işlər — etiketdən",
+          "wash": "Suvarma — yağış tipli suvarmaya gözləmə (saat)",
+          "washPlaceholder": "məs. 6; damcı suvarmada nəzərə alınmır",
+          "doseNorm": "Doza norması (etiket)",
+          "doseNormPlaceholder": "məs. 30; bilinmirsə boş",
+          "doseUnit": "Doza vahidi",
+          "minStock": "Minimum anbar qalığı",
+          "minStockPlaceholder": "bu həddən aşağı düşəndə Xəbərdarlıqlara siqnal — boş = izlənmir",
+          "reason": "Səbəb",
+          "reasonPlaceholder": "səbəb (məs. satış üçün yeni partiya)"
+        },
+        "phiNegative": "PHI mənfi ola bilməz — 0 və ya müsbət gün yazın (QS-031).",
+        "numberError": "«{{label}}» sahəsində rəqəm anlaşılmadı və ya mənfidir: «{{raw}}». Düzəldin və ya boş buraxın.",
+        "numberLabel": {
+          "phi": "PHI",
+          "reEntryHand": "Sahəyə çıxış — əl",
+          "reEntryMachine": "Sahəyə çıxış — maşın",
+          "wash": "Suvarma gözləməsi",
+          "doseNorm": "Doza norması",
+          "minStock": "Minimum qalıq"
+        },
+        "taraWarning": "«{{tara}}» tara növü kimi artıq var. Eyni əşyadırsa, iki yerdə dəyərləndiriləcək (Tara + Anbar). Dövriyyədə olan yeşik → Tara; satılan və ya istehlak olunan → İnventar. Davam etmək üçün səbəb yazın.",
+        "duplicate": "«{{name}}» artıq var — mövcud material seçildi.",
+        "duplicateOff": "«{{name}}» adlı material artıq var — söndürülüb, status açarı ilə yandırın.",
+        "clear": {
+          "title": "Dəyərlər silinsin?",
+          "body": "Kateqoriya «{{category}}» olanda bu dəyərlər silinəcək: {{list}}.",
+          "confirm": "Sil və saxla"
+        },
+        "detail": {
+          "prep": "Dərman / gübrə",
+          "prepYes": "bəli",
+          "phi": "PHI {{n}} gün",
+          "hand": "əl işi {{n}} gün",
+          "machine": "maşın işi {{n}} gün",
+          "wash": "suvarma {{n}} saat",
+          "dose": "doza {{n}} {{unit}}",
+          "minStock": "Minimum qalıq",
+          "batches": "Partiyalar",
+          "batchCount": "{{n}} sətir · cəm {{qty}}",
+          "batchesNone": "anbarda yoxdur",
+          "states": "Vəziyyət bölgüsü"
+        }
       },
       "losses": {
         "columns": {
@@ -393,7 +470,9 @@
         "products": "{{name}} {{n}} {{term}}/sort qeydində istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin.",
         "prodcat": "Bu kateqoriyada {{n}} məhsul var — silinmir. Adını dəyişin və ya məhsulları başqa kateqoriyaya keçirin.",
         "varieties": "{{name}} {{n}} əkmə qeydində istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin.",
-        "tasks": "{{name}} {{n}} iş qeydində istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin."
+        "tasks": "{{name}} {{n}} iş qeydində istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin.",
+        "materials": "{{name}} {{n}} anbar/alış qeydində istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin.",
+        "materialStock": "Material silinmir — {{qty}} qalıq (anbarda/sahədə). Əvvəl qalığı sıfırlayın (sərf, ziyan və ya sayım ilə). Hələlik status açarı ilə deaktiv edə bilərsiniz — seçimlərdə görünməz, qalıq və tarixçə qalır."
       },
       "products": {
         "columns": {

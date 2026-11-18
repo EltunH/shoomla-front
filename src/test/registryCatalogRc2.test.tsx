@@ -70,19 +70,19 @@ describe('step 1: nav and route', () => {
       .getAllByRole('link')
       .filter((link) => link.getAttribute('href')?.startsWith('/registry/'))
       .map((link) => link.textContent);
-    expect(links.slice(-2)).toEqual(['Vahidlər', 'İtki səbəbləri']);
+    expect(links.slice(-3)).toEqual(['Materiallar', 'Vahidlər', 'İtki səbəbləri']);
     const link = within(nav).getByRole('link', { name: 'İtki səbəbləri' });
     expect(link).toHaveAttribute('href', lossesPath);
     expect(link).toHaveAttribute('aria-current', 'page');
   });
 
-  test('I-1: the phone «Bölmə» select ends with «Vahidlər», «İtki səbəbləri» (registryTabs order)', async () => {
+  test('I-1: the phone «Bölmə» select lists «Vahidlər», «İtki səbəbləri» before «Materiallar» (registryTabs order)', async () => {
     signInAs('sahib@shoomla.az');
     const { user, router } = renderApp(ROUTES.registryTab('units'));
     const select = await screen.findByLabelText(t('registry.sectionSelect'));
     expect(
-      [...(select as HTMLSelectElement).options].map((option) => option.value).slice(-2),
-    ).toEqual(['units', 'losses']);
+      [...(select as HTMLSelectElement).options].map((option) => option.value).slice(-3),
+    ).toEqual(['units', 'losses', 'materials']);
     await user.selectOptions(select, 'losses');
     await waitFor(() => expect(router.state.location.pathname).toBe(lossesPath));
   });

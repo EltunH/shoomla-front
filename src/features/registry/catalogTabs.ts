@@ -1,10 +1,13 @@
 import type { TFunction } from 'i18next';
 import { lossReasonsSource } from './api/lossReasonsApi';
+import { materialsSource } from './api/materialsApi';
 import { productsSource } from './api/productsApi';
 import { tasksSource } from './api/tasksApi';
 import { unitsSource } from './api/unitsApi';
 import { varietiesSource } from './api/varietiesApi';
 import { LossReasonFormDialog } from './components/LossReasonFormDialog';
+import { MaterialDetail } from './components/MaterialDetail';
+import { MaterialFormDialog } from './components/MaterialFormDialog';
 import { ProductCategoryChips } from './components/ProductCategoryChips';
 import { ProductDetail } from './components/ProductDetail';
 import { ProductFormDialog } from './components/ProductFormDialog';
@@ -22,6 +25,8 @@ import type {
   CatalogTab,
   LossReason,
   LossReasonFields,
+  MaterialFields,
+  MaterialRow,
   ProductFields,
   ProductRow,
   TaskTypeFields,
@@ -168,6 +173,38 @@ export const tasksTab: CatalogTab<TaskTypeRow, TaskTypeFields> = {
     wide: true,
   },
   Form: TaskTypeFormDialog,
+};
+
+/**
+ * «Materiallar» (P:7117-7119, P:9772, P:9864-9872): Material · Vahid · Səviyyə per orchard, the rows of the one material
+ * list the purchase drawer reads (AN-230); a base row's «Səviyyə» is its land level (the orchard's own term, owner
+ * Q128) and note, a user row's «istifadəçi əlavəsi»; every row has the switch, a user row the pencil (P:10048-10052);
+ * no status for a read role (P:9756); «Bütün bağlar» view only (Q259 a).
+ */
+export const materialsTab: CatalogTab<MaterialRow, MaterialFields> = {
+  ...materialsSource,
+  perFarm: true,
+  baseSwitch: true,
+  columns: (t: TFunction, terms) => [
+    { id: 'name', label: t('registry.catalog.materials.columns.name'), text: (row) => row.name },
+    { id: 'unit', label: t('registry.catalog.materials.columns.unit'), text: (row) => row.unit },
+    {
+      id: 'level',
+      label: t('registry.catalog.materials.columns.level'),
+      text: ({ level }) =>
+        level
+          ? [t(`registry.catalog.materials.level.${level.scope}`, terms), level.note]
+              .filter(Boolean)
+              .join(' · ')
+          : t('registry.catalog.materials.userLevel'),
+    },
+  ],
+  detail: {
+    Body: MaterialDetail,
+    baseHint: (t: TFunction) => t('registry.catalog.baseHint.materials'),
+    wide: true,
+  },
+  Form: MaterialFormDialog,
 };
 
 /** «Vahidlər» (P:7114-7116, P:9780): Vahid · Tip · Qısaltma; a user unit's «Tip» is «İstifadəçi əlavəsi». */

@@ -2,11 +2,15 @@ import type { QueryKey } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import type { ComponentType } from 'react';
 import type { z } from 'zod';
+import type { TermVars } from '@/features/farm-scope';
 import type { CatalogTabSegment } from '@/shared/config/routes';
 import type { CatalogApi } from './api/catalogApi';
 import type {
   legalFormSchema,
   lossReasonSchema,
+  materialCategorySchema,
+  materialDoseUnitSchema,
+  materialRowSchema,
   partyFormSchema,
   partySchema,
   partyTypeSchema,
@@ -107,6 +111,33 @@ export type TaskTypeFields = {
   norm: string | null;
 };
 
+export type MaterialRow = z.infer<typeof materialRowSchema>;
+export type MaterialCategory = z.infer<typeof materialCategorySchema>;
+export type MaterialDoseUnit = z.infer<typeof materialDoseUnitSchema>;
+
+/**
+ * What the material form sends (AN-231, AN-232): a new material belongs to the orchard of the form; a «+ Yeni vahid»
+ * goes with it (owner Q247 a); the numbers as typed, read by the backend (owner Q253 a; empty = none); the reason for a
+ * tara-like name (Q252 a). An edit leaves out `farmId` / `similarReason` and may confirm the clearing (Q257 a).
+ */
+export type MaterialFields = {
+  farmId: string;
+  name: string;
+  unit: string | null;
+  newUnit: { name: string; short: string } | null;
+  category: MaterialCategory;
+  cropId: string | null;
+  phi: string | null;
+  reEntryHand: string | null;
+  reEntryMachine: string | null;
+  wash: string | null;
+  doseNorm: string | null;
+  doseUnit: MaterialDoseUnit | null;
+  minStock: string | null;
+  similarReason: string | null;
+  confirmClear: boolean;
+};
+
 /** What every catalogue row has (AN-202): a base row carries its `systemKey` (AN-136); `active` drives the pickers. */
 export type CatalogRow = {
   id: string;
@@ -142,7 +173,8 @@ export type CatalogTab<R extends CatalogRow, F> = {
   api: CatalogApi<R, F>;
   /** Other reads a write of this tab changes (the products: the pickers' product list). */
   invalidates?: readonly QueryKey[];
-  columns: (t: TFunction) => CatalogColumn<R>[];
+  /** `terms`: the selected orchard's land terms, for a text naming the land level (materials' «Səviyyə», owner Q128). */
+  columns: (t: TFunction, terms: TermVars) => CatalogColumn<R>[];
   /**
    * Non-text columns after the text ones (varieties: «Rəng», P:9756; tasks: «Material tələbi», «Norma», P:9942-9956);
    * `mode` is the list's write mode (a control for a writer, text in «Bütün bağlar», a read role's text, P:10036,

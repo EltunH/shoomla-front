@@ -48,6 +48,7 @@ export const CATALOG_TABS = [
   { segment: 'products' },
   { segment: 'varieties' },
   { segment: 'tasks' },
+  { segment: 'materials' },
   { segment: 'units' },
   { segment: 'losses' },
 ] as const;

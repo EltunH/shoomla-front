@@ -502,15 +502,15 @@ test('purchase drawer: pickers search like the prototype; a typed supplier is ad
   await user.type(material, 'meft');
   expect(await drawer.findByRole('option', { name: 'Məftil' })).toBeVisible();
   expect(drawer.queryByRole('option', { name: 'Topaz 100 EC' })).toBeNull();
-  // The material full form lives in the registry catalogue tab, not built yet: «tezliklə».
+  // The material full form is the registry «Yeni material» (S3 RC6, owner Q260 a; tested in registryCatalogRc6Readers).
   expect(
     drawer.getByRole('button', {
       name: new RegExp(escapeRegExp(t('materials.purchaseForm.addMaterial'))),
     }),
-  ).toBeDisabled();
+  ).toBeEnabled();
   await user.clear(material);
   await user.type(material, 'zzzz');
-  expect(drawer.getByRole('button', { name: /Yeni material/ })).toBeDisabled();
+  expect(drawer.getByRole('button', { name: /Yeni material/ })).toBeEnabled();
 
   const supplier = field('materials.purchaseForm.supplier');
   await user.click(supplier);

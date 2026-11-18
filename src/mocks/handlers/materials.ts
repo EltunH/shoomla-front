@@ -609,7 +609,8 @@ export function importNumber(cell: string, scale: number) {
  */
 function planStockImport({ farmId, rows }: ImportBody) {
   const isClosed = isLocked(farmId, todayIso());
-  const catalogue = MATERIALS.filter((item) => item.farmId === farmId);
+  // A switched-off material is not in the catalogue the import matches (`regMaterials`, P:9479; S3 RC6 R-9).
+  const catalogue = MATERIALS.filter((item) => item.farmId === farmId && item.active !== false);
   const seen = new Set<string>();
   const planned = rows.map((row) => {
     const [name, qtyCell, priceCell, note] = [row.material, row.qty, row.price, row.note].map(
@@ -663,24 +664,7 @@ function planStockImport({ farmId, rows }: ImportBody) {
 }
 
 export const materialsHandlers = [
-  // Catalogue read (PMt:47: Operator and Aqronom are a FORM_SELECT_GAP); every seeded material is active.
-  http.get(`${v1}/materials/catalog`, ({ request }) => {
-    const denied = guard(request, FINANCE_READERS);
-    if (denied) return denied;
-    const farmId = params(request).get('farmId');
-    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
-    return paged(
-      MATERIALS.filter((item) => item.farmId === farmId).map(({ id, name, unit }) => ({
-        id,
-        farmId,
-        name,
-        unit,
-        active: true,
-      })),
-      request,
-    );
-  }),
-
+  // The catalogue read is the registry's (`./materialsCatalog`, S3 RC6).
   http.get(`${v1}/materials/stock`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;

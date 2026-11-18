@@ -828,7 +828,7 @@ const simRoots = (name: string) =>
     .split(/[^a-z0-9]+/)
     .filter((word) => word.length >= 4 && !SIM_STOP.has(word))
     .map((word) => word.slice(0, 5));
-const isSimilar = (a: string, b: string) => {
+export const isSimilar = (a: string, b: string) => {
   const roots = new Set(simRoots(b));
   return simRoots(a).some((root) => roots.has(root));
 };
