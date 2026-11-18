@@ -1618,3 +1618,43 @@ proto|app [width]`).
   into the line as a named line (like a person saved through «Növ»); c) as the prototype (close, nothing written).
   Default: a.
 - Cavab:
+
+### Q352 - RS3a: the new texts of «Sistem girişi & Rollar»
+
+- Added 2026-11-19 (slice RS3a, Q329 a «Tövsiyəm»: the demo sentences go, the real flow comes; Q332 a: a generic text
+  for a taken e-mail, «mətni siz təsdiqləyin»). Built with these texts, none from the prototype: banner «Yeni
+  istifadəçi «Yeni istifadəçi» ilə yaradılır: e-poçtuna dəvət linki gedir, parolu özü təyin edir.» (for «… «+ Yeni
+  qeyd» ilə yaradılır və e-poçtu ilə girir — MVP-də parolsuz demo, real parol backend-də (R-21).», P:2709); footer
+  «Rollar sabitdir (altı rol); giriş nəzarətini backend icra edir.» (for «Rollar hazırda görünüş səviyyəsindədir —
+  həqiqi giriş nəzarəti (auth + icra) backend mərhələsində qurulacaq (R-21).», P:2719); create toast «{ad} əlavə
+  edildi — dəvət linki {e-poçt} ünvanına göndərildi» (prototype «Yadda saxlanıldı»); taken e-mail «Bu e-poçtla hesab
+  yaratmaq olmur — başqa e-poçt yazın.»; taken name «Bu adda istifadəçi artıq var — adı fərqləndirin.»; deactivate
+  confirm «Hesab silinmir: giriş bağlanır, şəxs seçim siyahılarından çıxır. İstənilən vaxt yenidən aktiv edə
+  bilərsiniz.»; take-away confirms «{ad} — {bağ}: pul vermə icazəsi alınsın?» / «{ad} — dövr kilidi həvaləsi
+  alınsın?»; the locked line «Hesab {vaxt}-dək kilidlidir (5 uğursuz giriş).»; reset / resend / unlock toasts.
+  Choices: a) keep them; b) your wording (write it here). Default: a.
+- Cavab:
+
+### Q353 - RS3a: «Qeyd (istəyə bağlı)» on a user account
+
+- Added 2026-11-19 (slice RS3a). The prototype form has a free note (P:16343), shown under the e-mail cut at 45
+  (P:10077, live U7); the backend `users` table has no such field (3.02-users.md:30-41). Built: the note is kept
+  (AN-261, mocked). Choices: a) keep it (the backend adds a field); b) drop it from the form and the row. Default: a.
+- Cavab:
+
+### Q354 - RS3a: the scope of a new user starts at «Bütün bağlar»
+
+- Added 2026-11-19 (slice RS3a, Q325 a: «Bütün bağlar» or several orchards). The prototype's scope select starts at
+  «Bütün bağlar» and writes it when untouched (P:16332, live F6); the backend has no default rule for the scope, only
+  «role seçilmədən submit deaktiv» for the role (04-rollar-rbac.md:197, Q331 a). Built: «Bütün bağlar» is ticked on a
+  create, untick it to pick orchards. Choices: a) keep it (prototype); b) nothing ticked, the save waits for a choice
+  (the same reason as Q331: a silent wide scope). Default: a.
+- Cavab:
+
+### Q355 - RS3a: «Son giriş» column of the users table
+
+- Added 2026-11-19 (slice RS3a). The backend's UX flow names a «Son giriş» column and the row actions for the desktop
+  table (3.02-users.md:120, SRS §11.1; `last_login_at` :39); the prototype table has none (P:2712-2717, live U2). Built
+  as the prototype (no column); the actions sit in the edit (Q323 b). Choices: a) keep it; b) add «Son giriş» (needs
+  `lastLoginAt` on the row, AN-260). Default: a.
+- Cavab:

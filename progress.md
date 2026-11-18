@@ -53,6 +53,23 @@
 
 ## RESUME HERE (next session)
 
+Group RS slice RS3a (2026-11-19, not pushed, no gate; owner rule: build on every «Tövsiyəm», answers pending). Two
+steps as the draft says (Q300 a split: the kassa modal is RS-A, the users half RS-B). Commits: `90ab49c` step 1
+«Kassa icazəsi» modal from the İşçilər list (Sahib: the kassa cell is a button, others text, Q327 a; per orchard «Pul
+verir» / «Pul qəbul edir», granting one click, taking away confirmed, Q328 b; `PUT /v1/cash-permissions` mock, R-53);
+`99c3182` budget 868 → 878 (875.1 measured); `3ea9e16` step 2 «Sistem girişi & Rollar» users tab (Sahib only, Q322 a;
+four statuses + invite + unlock / reset / resend, Q323 b; switch and pencil on every row but one's own, Q324 a;
+multi-orchard scope, Q325 a; employee link from the backend, Q326 a; texts Q329 a → Q352; lock delegation in the kassa
+modal and the delegate's forward-only lock in Finance, Q330 a; six roles none preselected, Q331 a; e-mail format,
+generic taken text, unique name, e-mail read-only on edit, Q332 a; the phone staff card's kassa button (P:10067);
+`/v1/users` mock in `src/mocks/handlers/users.ts`, account records in `src/mocks/users.ts`; login refuses deactivated
+/ locked / invited accounts; the AN-259 .. AN-266 rows of `docs/API_NEEDS.md` landed in this commit through the
+pre-commit hook). Inventory stays in `docs/inventory/drafts/registry-users-rs3a.md` with a «Build» section (31 built,
+1 n-a). Q352 .. Q355. Tests: `registryKassaRs3a` 13, `registryUsersRs3a` 40; full unit suite 2108/2108; `npm run e2e`
+42/42 at `3ea9e16`. Live `scripts/parity/s3-rs/rs3a-{kassa,users}-app.mjs` at 1280 / 390 (`out/rs3a-*-app-*.txt`). Next:
+RS3b (role matrix), RS4a, RS4b, then the RS gate(s) after the owner's answers. Open: system users in the person
+pickers (AN-265, not built: the pickers read employees only); the Sahib's notice of a delegate's lock change (AN-107).
+
 Group RS slices RS2a + RS2b and the RS1 test gaps (2026-11-19, not pushed, no gate; owner rule: build on every
 «Tövsiyəm», answers pending). Commits: `40c3d78` budget 865 → 868 (865.2 measured); `3dc31a9` RS2a «Günəmuzd
 kateqoriyaları» tab (sub-nav «İşçilər» group, phone select between Materiallar and Maliyyə kateqoriyaları, columns

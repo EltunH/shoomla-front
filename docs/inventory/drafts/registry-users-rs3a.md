@@ -1,6 +1,6 @@
 # Inventory: registry - «Sistem girişi & Rollar» users part: users table, user form, deactivation, «İşçi qeydi» link, «Kassa icazəsi» cell + modal with the period-lock delegation, «Sistem» sub-nav head (group RS, slice RS3a, audit AR-02 part 2)
 
-Status: draft (2026-11-18: inventory + prototype live runs, group RS step 1; nothing built)
+Status: draft (2026-11-18: inventory + prototype live runs, group RS step 1; 2026-11-19: built, see «Build»; gate pending)
 Scope: group RS (registry part 2: İşçilər, Günəmuzd kateqoriyaları, Sistem girişi & Rollar, Tənzimləmələr), slice RS3a:
 the users half of the tab `registryTab==='users'` for audit AR-02 (`docs/AUDIT_2026-11-03.md:170`): the «Sistem» group
 head and item in the sidebar sub-nav / phone «Bölmə» select, the tab header, the info banner, the «İstifadəçilər» card
@@ -365,10 +365,96 @@ name, email, role, allFarms, farmIds` (scope labels), `status` (aktiv · deaktiv
   name, role, scope only, 3.02-users.md:64), so «unique on edit» applies to the name. Name uniqueness is not a backend
   rule (API need if a).
 
+## Build (2026-11-19, commits 90ab49c step 1 kassa, 99c3182 budget, 3ea9e16 step 2 users; gate pending, not pushed)
+
+Built in two steps (Q300 a split: the kassa modal belongs to RS-A because the İşçilər list opens it; the users half
+to RS-B), on the «Tövsiyəm» line of owner Q322 a (the tab for the Sahib only, source answer `3.02-users.md:57`,
+`:119`), Q323 b (four derived statuses `:102`, the invite `:62`, `:84`, unlock / reset link / resend invite in the edit
+`:67-69`, `:123`), Q324 a (every row but the signed-in user's own; last active Sahib 409 `LAST_OWNER` `:77`), Q325 a
+(«Bütün bağlar» or several orchards `:93`), Q326 a (the backend links the employee), Q327 a, Q328 b (taking a
+permission away is confirmed, also the lock delegation), Q329 a (texts in Q352), Q330 a (lock delegation now, R-54
+`sources/wiki/Backend Handoff.md:304`), Q331 a (six roles, none preselected, `04-rollar-rbac.md:197`), Q332 a with its
+two source fixes (a taken e-mail answers a generic text `:91`; the e-mail is not editable `:64`; the name unique on
+create and edit, AN-263), Q335 a (role order Operator, Aqronom, Baxış, Mühasib, Menecer, Sahib). Kassa rule R-53
+(`Backend Handoff.md:302`: person × orchard × direction, default none, the Sahib always, only the Sahib changes it);
+six fixed roles and no role editor (owner Dəq 5 a, `sources/uploads/agri/code-sessions/OWNER-QERARLAR.md:803`); the
+users endpoints are the Sahib's only (`3.02-users.md:59-70`); the kassa itself is the orchard (`3.09-accounts.md:24`,
+no separate account table). The proposed AN-new-RS3-1 .. 7 are AN-259 .. AN-266 in `docs/API_NEEDS.md` (5 → AN-259
+the kassa write; 1 → AN-260 the row; note → AN-261; 4 → AN-262; name rule → AN-263; 2, 3, 6 → AN-264 writes and
+account actions; picker join → AN-265; 7 → AN-266 audit; AN-107 extended).
+
+Mock seed (S-1 .. S-4): the demo logins keep their roles and scopes; three accounts are added that cannot sign in:
+«Elşən Quliyev» (Operator, Quba Bağı, locked for ten minutes after the reset, linked to the staff person emp-f1-1,
+a 63-letter note, «Pul verir» on Quba), «Səbuhi Nəsirov» (Menecer, Quba Bağı · Şamaxı Bağı, deactivated), «Aysel
+Quliyeva» (Mühasib, «Bütün bağlar», invite pending); «Leyla Məmmədova» (muhasib@) pays and takes in on Quba. The
+organisation is a mock id (`src/mocks/users.ts` `orgId`): sahib@ sees the nine accounts of f1 / f2.
+
+| row  | status                         | ref                                                                                                                                   |
+| ---- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| I-1  | built (Q322 a)                 | `src/app/layout/SidebarNav.tsx:77` «Sistem» head + item for the Sahib only; `src/shared/config/routes.ts` `SYSTEM_TABS`               |
+| I-2  | built (Q322 a)                 | `RegistrySectionSelect.tsx`: last option, Sahib only                                                                                  |
+| I-3  | built (Q322 a)                 | `src/pages/RegistryPage.tsx:24`; another role's URL goes to the customers; `GET /v1/users` 403 for them                               |
+| I-4  | built                          | `UsersView.tsx` header: title, «Reyestr · Sistem», «Yeni istifadəçi»; no search, no list frame                                        |
+| I-5  | built (Q329 a)                 | the İşçilər note box; «Yeni istifadəçi» for «+ Yeni qeyd», the demo sentence replaced by the invite flow (wording Q352)               |
+| I-6  | built                          | card head 15 / 600 15px 20px; th 11 / 600 10px 20px / 10px 12px; td 11px 20px / 11px 12px; row 55 high (live)                         |
+| I-7  | built (AN-260)                 | `usersApi.ts` `useUsersQuery` (all pages, 20 / 100); rows in the backend order                                                        |
+| I-8  | built (AN-261 note)            | avatar initials, name, e-mail, note cut at 45 + «…» (max 260)                                                                         |
+| I-9  | built                          | role pill with `shell.roles.*`                                                                                                        |
+| I-10 | built (Q325 a)                 | «Bütün bağlar» or the scope orchards joined « · »                                                                                     |
+| I-11 | built (Q323 b, Q324 a)         | `UserStatusCell.tsx`: own row the badge; other rows the switch, plus «kilidli» / «dəvət gözləyir» beside it                           |
+| I-12 | built (owner confirm rule)     | off asks «{name} deaktiv edilsin?», on one click; prototype toasts and titles; row not dimmed; one request at a time                  |
+| I-13 | built; pickers api-need AN-265 | mock login / refresh refuse a deactivated, locked or invited account (generic 401, 3.01 `:51`, `:90`); sessions revoked               |
+| I-14 | built (Q324 a)                 | pencil on every row but the signed-in user's own                                                                                      |
+| I-15 | n-a                            | no delete anywhere (`3.02-users.md:80`); the edit has no «Sil»                                                                        |
+| I-16 | built                          | `kassaText.ts` `kassaSummary` (users and staff): «Sahib — hər yerdə», «Quba: …» with more than one orchard, «dövr kilidi»             |
+| I-17 | built (Q327 a)                 | Sahib row toast; staff cell plain text for anyone but the Sahib and in «Bütün bağlar»; the users tab is the Sahib's only              |
+| I-18 | built                          | `KassaPermissionDialog.tsx`: wallet tile, title + name, lead, overlay .42, 880 from 960 px, «Bağla»                                   |
+| I-19 | built                          | a box per orchard: a staff person's own, a user's scope orchards (all for «Bütün bağlar»)                                             |
+| I-20 | built (Q328 b)                 | grant one click, take away asks; toasts as the prototype; one request at a time; `PUT /v1/cash-permissions` (AN-259)                  |
+| I-21 | built                          | staff / system-user note                                                                                                              |
+| I-22 | built (Q330 a); notice AN-107  | `UserKassaCell.tsx` lock box (grant one click, take away asks); `PeriodLockDialog.tsx:60`, `:78` delegate forward only; mock 403 R-54 |
+| I-23 | built staff; users AN-265      | a staff flag change reaches every picker (`canPayOut` / `canReceive`, field work and finance queries refreshed); users not in pickers |
+| I-24 | built (Q329 a)                 | footer: the first sentence replaced (wording Q352), the kassa and lock sentences verbatim                                             |
+| I-25 | built (Q326 a, AN-262)         | «qeydə bax» from the backend's `employee` → orchard selected, `/registry/staff?open={id}` opens the detail (`CatalogView.tsx:41`)     |
+| I-26 | built (Q322 a)                 | primary for the Sahib (the only one on the tab)                                                                                       |
+| I-27 | built (Q325 a, Q331 a, Q335 a) | `UserFormDialog.tsx`: Ad Soyad (120), E-poçt, Rol «— seçin —» + six roles Sahib last, «Bütün bağlar» or orchard boxes, Qeyd (Q353)    |
+| I-28 | built                          | gate: name trimmed ≥ 2, e-mail ≥ 2 on a create, a role, a scope                                                                       |
+| I-29 | built (Q332 a, AN-263)         | real e-mail format (field error, nothing sent); taken e-mail generic field error; taken folded name field error                       |
+| I-30 | built (Q323 b)                 | one POST; toast «{name} əlavə edildi — dəvət linki {email} ünvanına göndərildi»; the row «dəvət gözləyir»                             |
+| I-31 | built (Q332 a, Q323 b)         | e-mail read-only; name unique; «{name} yeniləndi»; «Reset linki göndər» / «Kilidi aç» (+ until) / «Dəvəti yenidən göndər»             |
+| I-32 | built                          | catalogue form frame (Escape / outside close: RC1 I-29 residual)                                                                      |
+
+Counts: 31 built (I-13, I-22, I-23 with an open backend part), 1 n-a. Also built: the phone staff card shows the kassa
+summary at its top end as the prototype's `bal` (P:10067-10068, `catalogTabs.ts` `cardAside`), so the Sahib opens the
+modal on a phone; the RS1a card had it as line text.
+
+Tests: `src/test/registryKassaRs3a.test.tsx` 13 (step 1; seen red with a stub summary and before the cell button:
+«Unable to find … role "button" and name "Kassa icazəsi — kim pul verə / qəbul edə bilər"», «expected '' to be
+'verir'», the mock rules «[MSW] … without a matching request handler»; the card test red with `cardAside` off),
+`src/test/registryUsersRs3a.test.tsx` 40 (step 2; seen red against a stub: 37 failed, «Unable to find role="table"
+and name "İstifadəçilər"» ×29, «Cannot set properties of undefined (setting 'lockManager')», «expected [ 422,
+undefined ] to deeply equal [ 422, 'R-53-farm' ]», «fetch failed»; the three non-Sahib redirect tests passed already as
+guards). Stale nav assertions updated for the «Sistem» item: RC1 .. RC7, RS1a, RS2a tests. Full unit suite 2108 /
+2108, `npm run e2e` 42 / 42 at `3ea9e16`. Live
+`scripts/parity/s3-rs/rs3a-kassa-app.mjs` and `rs3a-users-app.mjs` at 1280 / 390 (`out/rs3a-*-app-{1280,390}.txt`).
+
+Differences left (live, app vs prototype): Escape and an outside click close the form and the kassa modal (RC1 I-29
+residual, owner OQ-18 / OQ-24); the modal overlay z 60 and no card shadow (shared frame); the form opens with focus on
+the close button (frame); double clicks write once (owner request-button rule; prototype twice); the deactivation asks
+first (owner rule); the role label «Operator» (app roles; the prototype's custom roles are n-a under six fixed roles,
+Q331 / Q333); new accounts show «dəvət gözləyir» (Q323 b); the e-mail is read-only on edit and names are unique
+(Q332 a); scope by boxes, not one select (Q325 a); the phone staff card's kassa button keeps the cell style
+(12.5 / 600, green or grey) where the prototype `bal` is 14 / 700 #0f172a; the demo accounts differ from the owner
+data (mock seed).
+
 ## Not verified live
 
 - The sign-in refusal toast text of a deactivated account (P:16722): the audit row was seen, the toast was not seen on
-  the login screen (L-15).
+  the login screen (L-15). App: the generic 401 text of 3.01 (`:90`); the app login screen with a deactivated account
+  was not driven live (API tests only).
+- The lock delegate's dialog in Finance (no read-only notice, a later day saves, a pull back blocked): unit test only.
+- A staff kassa change reaching a finance drawer's payer list: API-level test only (the pickers already read the
+  flags).
 - A signed-in user whose own e-mail is changed (map §3: the session keeps going but `currentUserName` no longer finds
   the account): not driven.
 - A person with two farms in scope through a farm label (only «Bütün bağlar» = 7 farms and one-farm scopes seen).

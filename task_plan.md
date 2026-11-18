@@ -714,6 +714,10 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      `docs/questions/registry-staff-settings-rs.md` (Q300 split proposal RS-A = RS1a, RS1b, RS2a, RS2b + RS3a kassa /
      RS-B = RS3a users, RS3b, RS4a, RS4b; Q301 .. Q344; Q278 .. Q299 left free for RC6 / RC7): Status: written, owner
      answers pending. Step 3 waits for group RC (RC6, RC7, gate) to finish.
+     Build on the «Tövsiyəm» lines (owner rule, answers pending; no gate, not pushed), 2026-11-19: RS-A: RS1a built
+     (`dfba61a`), RS1b built (`f478ced`), RS2a built (`3dc31a9`), RS2b built (`17273f7`), RS3a kassa modal built
+     (`90ab49c`); RS-B: RS3a users built (`99c3182` budget, `3ea9e16`), RS3b, RS4a, RS4b pending. Build status per row
+     in each draft's «Build» section; AN-245 .. AN-266, Q348 .. Q355.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
