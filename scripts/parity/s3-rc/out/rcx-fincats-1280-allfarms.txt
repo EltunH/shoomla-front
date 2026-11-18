@@ -1,0 +1,11 @@
+B tab: {"primary":0,"switches":0,"pencils":0,"lines":["Maliyyə kateqoriyaları","Reyestr · 20 qeyd","Bütün bağlar — yalnız baxış. Bu siyahı hər bağın öz qeydlərindən birləşib. Əlavə etmək, redaktə və ya import üçün yuxarıdan bağ seçin.","Hamısı · 20","Gəlir · 3","Xərc · 11","Sərmayə · 6","KATEQORİYA\tTİP\tSTATUS"]}
+B Məsrəf button: {"count":1,"disabled":false}
+B Məsrəf picker add row: "+ «QA-Bütün» — yeni kateqoriya kimi əlavə et|disabled=false|title=null"
+B Məsrəf drawer farm field: ["Bağ","Quba Bağı","Şamaxı Bağı","Ümumi bağ xərci"]
+B Məsrəf farm select before: "Quba Bağı"
+B Məsrəf quick add on Şamaxı: {"toast":["✓","Yadda saxlanıldı","×"],"value":"QA-Bütün"}
+B Sərmayə button: {"count":1,"disabled":false}
+B Sərmayə picker add row: "+ «QA-Bütün» — yeni kateqoriya kimi əlavə et|disabled=false|title=null"
+B Sərmayə drawer farm field: ["Bağ","Quba Bağı","Şamaxı Bağı","Kassa — bağa bağlıdır"]
+B registry Şamaxı Bağı has «QA-Bütün»: true
+B registry Quba Bağı has «QA-Bütün»: false

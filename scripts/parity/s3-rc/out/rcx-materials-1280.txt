@@ -1,0 +1,13 @@
+K Gübrə-dərman add card: {"box":"200,20 880x860","maxHeight":"860px","scrollers":["div.-mx-1.flex-1.px-1 client 719 scroll 830"],"viewport":"1280x900"}
+W0 before wizard step: "Addım 4 / 4 · Alma bağı · 4-cü kvartal — Quba Bağı"
+W0 before datalist: ["Parsinka (stolba)","Anker","Məftil","Tros","Suvarma şlanqı","Gripler","Ana xətt turba (160-lıq)","Topaz 100 EC","Bordo qarışığı","Karbamid","Alma tingi (M9)","Əlcək"]
+P0 before Sİ-026 complete dialog waits: ["PHI XƏBƏRDARLIĞI: «Topaz 100 EC» 21.10.2026-də bu kvartal sahəsinə vurulub, gözləmə 14 gündür — təhlükəsiz yığım 04.11.2026-dən başlayır. Səbəb yazın — qeydə mane olmur; satış/ixrac üçün qalıq (MRL) riskidir."]
+P0 before Sİ-028 complete dialog waits: ["SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI: «Topaz 100 EC» 21.10.2026-də bu kvartal sahəsinə vurulub, əl işləri üçün çıxış müddəti 7 gündür — iş 28.10.2026-dən təhlükəsizdir. Səbəb yazın (məs. qoruyucu geyimlə) — qeydə mane olmur."]
+W1 «Bordo qarışığı» off: {"confirm":"«Bordo qarışığı» deaktiv edilsin? | Qeyd Reyestrdə qalır, amma heç bir seçimdə görünməyəcək. İstənilən vaxt yenidən aktiv edə bilərsiniz. | Ləğv et | Deaktiv et","title":"Deaktivdir — seçimlərdə görünmür","toast":["✓","Bordo qarışığı — deaktiv edildi","×"],"dialogLeft":null}
+W1 rename «Karbamid X»: ["✓","Karbamid X yeniləndi","×"]
+P1 Topaz PHI 3, hand 2: ["✓","Topaz 100 EC yeniləndi","×"]
+W2 after wizard step: "Addım 4 / 4 · Alma bağı · 4-cü kvartal — Quba Bağı"
+W2 after datalist: ["Parsinka (stolba)","Anker","Məftil","Tros","Suvarma şlanqı","Gripler","Ana xətt turba (160-lıq)","Topaz 100 EC","Karbamid X","Alma tingi (M9)","Əlcək"]
+P2 after Sİ-026 complete dialog waits: []
+P2 after Sİ-028 complete dialog waits: []
+alive: true

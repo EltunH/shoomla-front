@@ -1,0 +1,10 @@
+farm: "Quba Bağı"
+P0 before own: ["— məhsul seç","Alma","Şaftalı"]
+P0 before purchase: ["— məhsul seç","Alma","Armud","Nar","Şaftalı","Üzüm"]
+S rows: ["Alma","Şaftalı","Nar","Armud","Fındıq","Heyva","Alma","Aktiv","","Şaftalı","Aktiv","","Nar","Aktiv","","Armud","Aktiv","","Fındıq","Aktiv","","Heyva","Deaktiv",""]
+S «Nar» off: {"confirm":"«Nar» deaktiv edilsin? | Qeyd Reyestrdə qalır, amma heç bir seçimdə görünməyəcək. İstənilən vaxt yenidən aktiv edə bilərsiniz. | Ləğv et | Deaktiv et","title":"Deaktivdir — seçimlərdə görünmür","toast":["✓","Nar — deaktiv edildi","×"],"dialogLeft":null}
+S «Şaftalı» off: {"confirm":"«Şaftalı» deaktiv edilsin? | Qeyd Reyestrdə qalır, amma heç bir seçimdə görünməyəcək. İstənilən vaxt yenidən aktiv edə bilərsiniz. | Ləğv et | Deaktiv et","title":"Deaktivdir — seçimlərdə görünmür","toast":["✓","Şaftalı — deaktiv edildi","×"],"dialogLeft":null}
+S «Armud» off: {"confirm":"«Armud» deaktiv edilsin? | Qeyd Reyestrdə qalır, amma heç bir seçimdə görünməyəcək. İstənilən vaxt yenidən aktiv edə bilərsiniz. | Ləğv et | Deaktiv et","title":"Deaktivdir — seçimlərdə görünmür","toast":["✓","Armud — deaktiv edildi","×"],"dialogLeft":null}
+P1 after Nar, Şaftalı, Armud off in Quba own: ["— məhsul seç","Alma","Şaftalı"]
+P1 after Nar, Şaftalı, Armud off in Quba purchase: ["— məhsul seç","Alma","Üzüm"]
+alive: true

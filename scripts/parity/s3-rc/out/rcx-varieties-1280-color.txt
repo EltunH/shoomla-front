@@ -1,0 +1,13 @@
+C0 before Kvartallar list: {"n":0,"where":[]}
+C0 before Əkmələr: {"n":1,"where":["span|2-ci kvartal Golden · Gala 3,96 ha 6 000 ağac cava"]}
+C1 pick toast: ["✓","Yadda saxlanıldı","×"]
+C2 Quba after the pick Kvartallar list: {"n":8,"where":["span|"]}
+C2 Quba after the pick Əkmələr: {"n":2,"where":["span|2-ci kvartal Golden · Gala 3,96 ha 6 000 ağac cava","span|Golden 15 Mart 2018 · 4 480 · 1–9, 11–19, 21–29, 3"]}
+C3 2-ci kvartal page: {"n":44,"where":["span|Cərgə 1 Golden 300 m · × 100 ağac","span|Cərgə 2 Golden 300 m · × 100 ağac","span|Cərgə 3 Golden 300 m · × 100 ağac","span|Cərgə 4 Golden 300 m · × 100 ağac","span|Cərgə 5 Golden 300 m · × 100 ağac","span|Cərgə 6 Golden 300 m · × 100 ağac","span|Cərgə 7 Golden 300 m · × 100 ağac","span|Cərgə 8 Golden 300 m · × 100 ağac","span|Cərgə 9 Golden 300 m · × 100 ağac","span|Cərgə 10 Golden 300 m · × 100 ağac","span|Cərgə 11 Golden 300 m · × 100 ağac","span|Cərgə 12 Golden 300 m · × 100 ağac"]}
+C3 2-ci kvartal page, a Golden row picked: {"n":45,"where":["span|Cərgə 1 Golden 300 m · × 100 ağac","span|Cərgə 2 Golden 300 m · × 100 ağac","span|Cərgə 3 Golden 300 m · × 100 ağac","span|Cərgə 4 Golden 300 m · × 100 ağac","span|Cərgə 5 Golden 300 m · × 100 ağac","span|Cərgə 6 Golden 300 m · × 100 ağac","span|Cərgə 7 Golden 300 m · × 100 ağac","span|Cərgə 8 Golden 300 m · × 100 ağac","span|Cərgə 9 Golden 300 m · × 100 ağac","span|Cərgə 10 Golden 300 m · × 100 ağac","span|Cərgə 11 Golden 300 m · × 100 ağac","span|Cərgə 12 Golden 300 m · × 100 ağac"]}
+C4 Şamaxı Kvartallar list: {"n":2,"where":["span|"]}
+C4 Şamaxı Əkmələr: {"n":1,"where":["span|1-ci parsel Golden 1,44 ha 1 350 ağac cavan · 2027"]}
+C5 Bütün bağlar Kvartallar list: {"n":10,"where":["span|"]}
+C5 Bütün bağlar Əkmələr: {"n":3,"where":["span|2-ci kvartal Golden · Gala 3,96 ha 6 000 ağac cava","span|1-ci parsel Golden 1,44 ha 1 350 ağac cavan · 2027","span|Golden 15 Mart 2018 · 4 480 · 1–9, 11–19, 21–29, 3"]}
+C6 Bütün bağlar registry Golden row: ["Golden Delicious\tAlma\tPayız\t6-8\t\taktiv"]
+C6 Bütün bağlar registry purple: {"n":2,"where":["span|Golden Delicious Alma Payız 6-8 aktiv","span|Mədrəsə Üzüm Payız — aktiv"]}

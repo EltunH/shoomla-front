@@ -53,6 +53,33 @@
 
 ## RESUME HERE (next session)
 
+RC pre-gate reader checks (2026-11-19, not pushed, no gate). Live runs at 1280 / 390 on the 5173 server, scripts
+`scripts/parity/s3-rc/rcx-*.mjs` (shared `rcx-lib.mjs`), outputs `out/rcx-*.txt`. Two defects fixed red-first:
+`7b220aa` fix(registry) a base product other orchards hold («Alma», «Şaftalı», «Armud») could not be switched off (PATCH
+`{active}` ran the name check and hit the other orchard's base row: 409, generic error toast; test P-31 in
+`registryCatalogRc3Dialogs`); `0f36182` fix(finance) the lot form «Alış» product list kept a switched-off product
+(product writes did not refresh the finance reads; the mock merged active products of every orchard, other organisations
+too) - now the user's orchards' names less the ones off in this orchard (P:12329, P:7634-7636; test R-3 in
+`registryCatalogRc3Readers`, both parts seen red alone). Checked with no defect: RC2 history readers keep the stored
+reason after off / rename / a typed «dolu» stored «Dolu» (Əkmələr Tarixçə, parcel timeline, row card, Ziyan row and
+detail); RC3 phone edit / chip pencil / delete; RC4 palette pick reaches the Kvartallar band, Əkmələr panel, row list,
+Şamaxı and «Bütün bağlar», a renamed user sort shows its new name everywhere (by id); RC5 / A2 journal, complete dialog
+(hand norm 400 metr read by id after rename + off), detail, Məsrəf auto line and its work source keep «Kölgələmə
+toru»; RC6 wizard datalist drops an off material and shows a rename, Topaz PHI / hand re-entry edits reach the complete
+dialogs; RC7 detail / switch / free delete / roles (muhasib deletes, menecer not, baxis reads), «Bütün bağlar» view
+only, the drawer quick add writes to the drawer's «Bağ» (Q266 a), Məsrəf / Sərmayə / Gəlir / expense detail show the
+renamed category. Gübrə-dərman card: app 880×860 = the 900 viewport cap, inner scroll 719 → 830 (+111 = 971, the
+prototype height; 390: 860 + 120 = 980): frame residual, no change. Phone base card 90 vs 88: the card switch row is 22
+high (switch 40×22, Q271 a) vs the prototype's 20 high badge row (`out/rcx-card-390.txt`). Mutation check of the RC1 /
+RC4 dialog tests: 35 / 35 went red under a mutation (`out/rc-dialog-mutation.txt`). Q282 test and delete-block checks
+skipped (lead: Q282 / Q222 / Q230 / Q274 / Q276 / Q278 flipped to b, delete rebuilt in a later slice). Not verified
+live: attendance (no attendance day with the line), exports, fwj import, season close open-work list (code reads the
+stored `taskName`), dose norm edit, MayaExplain (the test expense is outside the Maya scope; mock joins by id),
+«Bütün bağlar» merged colour with two different colours (unreachable: Q228 a and the prototype keep one colour per
+name). Tooling: `@tailwindcss/vite` sends a full reload when any scanned repo file changes (docs, `out/*.txt`), which
+resets the MSW data mid-run; write run output outside the repo and watch for «RELOAD» (`rcx-lib.mjs`,
+`rcx-reload-probe.mjs`).
+
 Pre-gate check after RC7 (2026-11-18, HEAD `a186fc6`): full unit suite 1951/1951 (`npx vitest run`, exit 0), `npm run
 e2e` 42/42 by hand (reused the 5173 server). Owner rule this night: build on the recommendations, never stop until
 «dayan»; push and the group gate wait for the owner's answers. Next: RC question file checked against the vault

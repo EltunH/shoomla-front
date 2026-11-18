@@ -1,0 +1,14 @@
+S1 Məsrəf with «QA-Sığorta»: {"toast":["✓","MS-062 — məsrəf qeyd olundu","×"],"open":0,"issues":[]}
+  quick add «QA-Kapital»: ["✓","Yadda saxlanıldı","×"]
+S2 Sərmayə with quick-added «QA-Kapital»: {"toast":["✓","SR-003 — sərmayə qeyd olundu","×"],"open":0,"issues":[]}
+S3 Gəlir with «dwawd»: {"toast":["✓","GS-008 — gəlir qeyd olundu","×"],"open":0,"invalid":[]}
+R0 rename «QA-Sığorta» → «QA-Sığorta X»: ["✓","QA-Sığorta X yeniləndi","×"]
+R0 rename «QA-Kapital» → «QA-Kapital X»: ["✓","QA-Kapital X yeniləndi","×"]
+R0 rename «dwawd» → «dwawd X»: ["✓","dwawd X yeniləndi","×"]
+R1 Məsrəf rows: ["QA-Sığorta X","QA-Sığorta X"]
+R1 Məsrəf filter options: ["QA-Sığorta X"]
+R2 expense detail: ["MS-062 · QA-Sığorta X"]
+R3 Sərmayə rows: ["QA-Kapital X","QA-Kapital X"]
+R4 Gəlir cards: ["dwawd X — Bakı Marketləri ASC"]
+R5 Maya page lines: ["PUL HARA GEDİB — kateqoriya üzrə, seçimə tabe · bara bas → altında həmin kateqoriyanın qeydləri"]
+alive: true

@@ -1,0 +1,20 @@
+A add «Dolu»: ["✓","Yadda saxlanıldı","×"]
+A add «Dolu test»: ["✓","Yadda saxlanıldı","×"]
+L1 loss «Dolu test»: {"options":["Quruma","Məhsuldar deyil — çıxarıldı","Zərərverici / xəstəlik","Mexaniki zədə","Şaxta / dolu","Dolu","Dolu test","+ Başqa səbəb…"],"toast":["✓","Yadda saxlanıldı","×"],"open":0}
+L2 loss typed «dolu»: {"options":["Quruma","Məhsuldar deyil — çıxarıldı","Zərərverici / xəstəlik","Mexaniki zədə","Şaxta / dolu","Dolu","Dolu test","+ Başqa səbəb…"],"toast":["✓","Yadda saxlanıldı","×"],"open":0}
+L3 loss «Mexaniki zədə»: {"options":["Quruma","Məhsuldar deyil — çıxarıldı","Zərərverici / xəstəlik","Mexaniki zədə","Şaxta / dolu","Dolu","Dolu test","+ Başqa səbəb…"],"toast":["✓","Yadda saxlanıldı","×"],"open":0}
+C0 catalogue after the losses: ["İtki səbəbləri","Reyestr · 7 qeyd","Yeni səbəb","Bölmə","Müştərilər","Təchizatçılar","Torpaq sahibləri","Məhsullar","Sortlar","Əməliyyatlar","Vahidlər","İtki səbəbləri","Materiallar","Maliyyə kateqoriyaları","Quruma","baza","Aktiv","Məhsuldar deyil — çıxarıldı","baza","Aktiv","Zərərverici / xəstəlik","baza","Aktiv","Mexaniki zədə","baza","Aktiv","Şaxta / dolu","baza","Aktiv","Dolu","istifadəçi əlavəsi","Aktiv","Redaktə","Dolu test","istifadəçi əlavəsi","Aktiv","Redaktə"]
+C1 «Dolu» off: {"title":"Deaktivdir — seçimlərdə görünmür","toast":["✓","Dolu — deaktiv edildi","×"]}
+C1 «Mexaniki zədə» off: {"title":"Deaktivdir — seçimlərdə görünmür","toast":["✓","Mexaniki zədə — deaktiv edildi","×"]}
+C2 rename toast: ["✓","Dolu testi yeniləndi","×"]
+C3 catalogue: ["Mexaniki zədə","Şaxta / dolu","Dolu","Dolu testi"]
+R0 loss dialog reasons: ["Quruma","Məhsuldar deyil — çıxarıldı","Zərərverici / xəstəlik","Şaxta / dolu","Dolu testi","+ Başqa səbəb…"]
+R1 plantings history: ["1 ağac · Dolu test","1 ağac · Dolu","1 ağac · Mexaniki zədə","20 ağac · Şaxta / dolu"]
+R2 parcel url: "http://localhost:5173/orchards/f1k1"
+R2 parcel timeline: ["cərgə 62 · Dolu test","cərgə 62 · Dolu","cərgə 62 · Mexaniki zədə","cərgə 10 · Şaxta / dolu"]
+R3 rows with a loss: ["Cərgə 10 | Rozblov | 210 m · × 50 ağac · −20 itki","Cərgə 60 | boş · əvvəl Fuji | 210 m · × 0 ağac · −70 itki","Cərgə 61 | boş · əvvəl Fuji | 210 m · × 0 ağac · −70 itki","Cərgə 62 | Fuji | 210 m · × 57 ağac · −13 itki"]
+R3 row card losses: ["−20 Rozblov · Şaxta / dolu · 2 Aprel 2026\nYenidən əkin","−150 Fuji — cərgə 60–62 üzrə bölünüb · Quruma · 22 İyul 2026\nYenidən əkin","−1 Fuji · Dolu test · 18 Noyabr 2026\nYenidən əkin","−1 Fuji · Dolu · 18 Noyabr 2026\nYenidən əkin","−1 Fuji · Mexaniki zədə · 18 Noyabr 2026\nYenidən əkin"]
+R4 finance Ziyan rows: ["Mexaniki zədə","Dolu","Dolu test","Şaxta / dolu"]
+R5 Ziyan detail: ["Dolu test"]
+alive: true
+toasts left: []

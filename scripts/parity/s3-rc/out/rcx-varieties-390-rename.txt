@@ -1,0 +1,8 @@
+N0 planting with «Qızıl Əhmədi»: ["✓","Yadda saxlanıldı","×"]
+N1 rename toast: ["✓","Qızıl Əhmədi 2 yeniləndi","×"]
+N2 Əkmələr: ["Qızıl Əhmədi 2"]
+N3 Kvartallar list: ["Alma · Golden, Fuji, Qızıl Əhmədi 2"]
+N4 3-cü kvartal page: ["Golden, Fuji, Qızıl Əhmədi 2","Fuji, Qızıl Əhmədi 2","Fuji, Qızıl Əhmədi 2"]
+N4 row card: ["Golden, Fuji, Qızıl Əhmədi 2","Fuji, Qızıl Əhmədi 2","Fuji, Qızıl Əhmədi 2","Qızıl Əhmədi 2","Qızıl Əhmədi 2","Qızıl Əhmədi 2"]
+N5 field-work plan drawer text: []
+alive: true
