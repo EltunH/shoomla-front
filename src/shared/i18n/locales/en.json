@@ -296,33 +296,38 @@
         "losses": "Loss reasons",
         "products": "Products",
         "prodcat": "Product categories",
-        "varieties": "Varieties"
+        "varieties": "Varieties",
+        "tasks": "Operations"
       },
       "newTitle": {
         "units": "New unit",
         "losses": "New loss reason",
         "products": "New product",
         "prodcat": "Product category",
-        "varieties": "New variety"
+        "varieties": "New variety",
+        "tasks": "New task type"
       },
       "editTitle": {
         "units": "Edit — unit",
         "losses": "Edit — loss reason",
         "products": "Edit — product",
         "prodcat": "Edit — product category",
-        "varieties": "Edit — variety"
+        "varieties": "Edit — variety",
+        "tasks": "Edit — task type"
       },
       "impact": {
         "units": "stock lines",
         "losses": "loss records",
         "products": "{{term}}/sort",
         "prodcat": "product",
-        "varieties": "planting record(s)"
+        "varieties": "planting record(s)",
+        "tasks": "work entry"
       },
       "baseHint": {
         "units": "Base record — the name and the short form are fixed by the system.",
         "products": "A base record — editing base records on this tab belongs to the «clean start» work; to deactivate, use the status switch in the table.",
-        "varieties": "A base variety — the name is locked, ripening and storage can be edited; to deactivate, use the status switch."
+        "varieties": "A base variety — the name is locked, ripening and storage can be edited; to deactivate, use the status switch.",
+        "tasks": "Base record — base edits on this tab belong to the «clean start» work; use the status switch in the table to deactivate."
       },
       "cardsLabel": "List records",
       "statusText": {
@@ -365,7 +370,8 @@
         "units": "New unit",
         "losses": "New reason",
         "products": "New product",
-        "varieties": "New variety"
+        "varieties": "New variety",
+        "tasks": "New operation"
       },
       "losses": {
         "columns": {
@@ -386,7 +392,8 @@
       "blocked": {
         "products": "{{name}} is used in {{n}} {{term}}/sort records — not deleted. Use the status switch to take it out of the pickers.",
         "prodcat": "This category has {{n}} product(s) — not deleted. Rename it or move the products to another category.",
-        "varieties": "{{name}} is used in {{n}} planting record(s) — not deleted. Use the status switch to take it out of the pickers."
+        "varieties": "{{name}} is used in {{n}} planting record(s) — not deleted. Use the status switch to take it out of the pickers.",
+        "tasks": "{{name}} is used in {{n}} work entries — not deleted. Deactivate it with the status switch to remove it from the pickers."
       },
       "products": {
         "columns": {
@@ -451,6 +458,74 @@
         },
         "duplicate": "A variety «{{name}}» already exists for this product — no duplicate was created.",
         "renamed": "The name «{{name}}» exists under another product — the variety was saved as «{{final}}» (so the figures do not mix)."
+      },
+      "tasks": {
+        "banner": "Use the «+ New operation» button above for a new task type — the material need changes with the switch on each row.<br/><strong>How the norm is calculated:</strong> per person per day = the volume of work ÷ the number of workers. When the cell is empty, the median of the last 10 entries of this task type in this orchard is used. The norm is the same for men and women — only the day wage differs.",
+        "columns": {
+          "name": "Operation",
+          "group": "Group",
+          "unit": "Unit",
+          "material": "Material need",
+          "norm": "Norm — per person/day"
+        },
+        "group": {
+          "GENERAL": "General work",
+          "IRRIGATION": "Irrigation",
+          "SPRAY_FERT": "Spray-fertiliser"
+        },
+        "observation": "observation (no quantity)",
+        "material": {
+          "always": "always (spray-fertiliser)",
+          "on": "needed",
+          "off": "not needed",
+          "toggleOn": "Needed",
+          "toggleOff": "Not needed",
+          "label": "Material need: {{name}}"
+        },
+        "norm": {
+          "label": "Norm — per person/day: {{name}}",
+          "value": "{{value}} {{unit}}",
+          "inherited": "from another orchard: {{value}} {{unit}}",
+          "none": "none — the median is used",
+          "observation": "— observation work (no quantity)",
+          "byFarm": "{{farm}}: {{value}} {{unit}}",
+          "allFarmsNone": "— (choose an orchard — edited per orchard)",
+          "invalid": "The norm must be a number greater than 0 (e.g. 400 or 1.5)."
+        },
+        "systemRow": "system record — not switched off",
+        "detail": {
+          "norm": "Norm — per person/day",
+          "normManual": "{{value}} {{unit}} — set by hand (registry)",
+          "normNone": "not set — the median of the last 10 entries is used",
+          "normAllFarms": "choose an orchard — the norm is per orchard",
+          "median": "Median of the last 10 entries",
+          "medianValue": "{{value}} {{unit}} · {{n}} entries",
+          "medianNone": "not calculated — ≥5 completed entries needed",
+          "how": "How it is calculated",
+          "howText": "per person/day = the volume of work ÷ the number of workers; median — the middle value of the last 10 entries of this task type in this orchard. Men and women are NOT separated — the day wage differs by gender, the norm is the same.",
+          "entries": "Work entries",
+          "entryCount": "{{n}} entries",
+          "entriesNone": "no entries"
+        },
+        "form": {
+          "name": "Name",
+          "namePlaceholder": "e.g. Shade net installation",
+          "unit": "Unit",
+          "unitObservation": "observation",
+          "unitNew": "+ Add a new unit",
+          "newUnitName": "New unit name",
+          "newUnitNamePlaceholder": "new unit name — e.g. bundle",
+          "newUnitShort": "Short form",
+          "newUnitShortPlaceholder": "short form * — e.g. bdl",
+          "group": "Group — what the form asks",
+          "material": "Material need",
+          "norm": "Norm — per person/day (for this orchard)",
+          "normPlaceholder": "e.g. 400 — when empty, the median of recent work is used",
+          "unitLock": "{{unit}} — not changed: this type has {{n}} completed work entries (old facts, the norm and the pay are in this unit). Create a new task type if another unit is needed."
+        },
+        "duplicate": "A task type named «{{name}}» already exists — no new one was created.",
+        "renameDuplicate": "A task type with this name already exists — the name was not changed.",
+        "unitAdded": "Unit added: {{name}} ({{short}})"
       }
     }
   },

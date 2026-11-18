@@ -72,6 +72,7 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
           <Trans i18nKey="registry.allFarmsBanner" components={{ strong: <strong /> }} />
         </Callout>
       )}
+      {tab.Banner && <tab.Banner />}
       {filter && query.data && (
         <filter.Strip
           rows={query.data}

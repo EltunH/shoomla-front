@@ -18,6 +18,7 @@ import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { termVars, useFarmLockDates, useTerm, useWriteErrorText } from '@/features/farm-scope';
+import { TaskTypeFormDialog } from '@/features/registry';
 import { isApiError } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useFieldError } from '@/shared/i18n';
@@ -233,6 +234,8 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
   // The day-over reason (P:5237): outside the form values, so it never goes to the preview.
   const [dayOverReason, setDayOverReason] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
+  // The line whose task picker opened «Yeni əməliyyat növü» (P:14085; owner Q251 a, planned).
+  const [taskFormLine, setTaskFormLine] = useState<number | null>(null);
   // Save with an implement but no tractor moves the focus to the banner that says why (P:13990).
   const noTractorId = useId();
   // Ids of the per-line search pickers, so their hidden labels name them.
@@ -1086,7 +1089,10 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
                           options={taskOptions}
                           placeholder={t('fieldWork.plan.taskPlaceholder')}
                           emptyText={t('fieldWork.plan.noMatch')}
-                          add={{ fullLabel: t('fieldWork.plan.addTask') }}
+                          add={{
+                            fullLabel: t('fieldWork.plan.addTask'),
+                            onFull: () => setTaskFormLine(index),
+                          }}
                           inputClassName={cardControl}
                         />
                       </div>
@@ -1275,6 +1281,15 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
           <span>{t('fieldWork.plan.info')}</span>
         </p>
       </form>
+      {taskFormLine !== null && (
+        // The registry form; the saved task, or the duplicate's existing one, goes into the line (P:16562-16564).
+        <TaskTypeFormDialog
+          row={null}
+          farmId={farmId}
+          onClose={() => setTaskFormLine(null)}
+          onSaved={(taskTypeId) => setLine(taskFormLine, { taskTypeId })}
+        />
+      )}
     </Drawer>
   );
 }

@@ -70,7 +70,7 @@ export function CatalogDetailDialog<R extends CatalogRow, F>({
     <Modal
       open
       onOpenChange={(open) => !open && onClose()}
-      width={hasButtons || isBase ? 'wide' : 'detail'}
+      width={hasButtons || isBase || detail.wide ? 'wide' : 'detail'}
       title={row.name}
       footer={
         hasButtons ? (

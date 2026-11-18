@@ -1,12 +1,18 @@
 import type { TFunction } from 'i18next';
 import { lossReasonsSource } from './api/lossReasonsApi';
 import { productsSource } from './api/productsApi';
+import { tasksSource } from './api/tasksApi';
 import { unitsSource } from './api/unitsApi';
 import { varietiesSource } from './api/varietiesApi';
 import { LossReasonFormDialog } from './components/LossReasonFormDialog';
 import { ProductCategoryChips } from './components/ProductCategoryChips';
 import { ProductDetail } from './components/ProductDetail';
 import { ProductFormDialog } from './components/ProductFormDialog';
+import { TaskBanner } from './components/TaskBanner';
+import { TaskMaterialCell } from './components/TaskMaterialCell';
+import { TaskNormCell } from './components/TaskNormCell';
+import { TaskTypeDetail } from './components/TaskTypeDetail';
+import { TaskTypeFormDialog } from './components/TaskTypeFormDialog';
 import { UnitDetail } from './components/UnitDetail';
 import { UnitFormDialog } from './components/UnitFormDialog';
 import { VarietyColorCell } from './components/VarietyColorCell';
@@ -18,6 +24,8 @@ import type {
   LossReasonFields,
   ProductFields,
   ProductRow,
+  TaskTypeFields,
+  TaskTypeRow,
   Unit,
   UnitFields,
   VarietyFields,
@@ -100,16 +108,66 @@ export const varietiesTab: CatalogTab<VarietyRow, VarietyFields> = {
       text: (variety) => variety.keep ?? '—',
     },
   ],
-  cell: {
-    id: 'color',
-    label: (t: TFunction) => t('registry.catalog.varieties.columns.color'),
-    Cell: VarietyColorCell,
-  },
+  cells: [
+    {
+      id: 'color',
+      label: (t: TFunction) => t('registry.catalog.varieties.columns.color'),
+      Cell: VarietyColorCell,
+    },
+  ],
   detail: {
     Body: VarietyDetail,
     baseHint: (t: TFunction) => t('registry.catalog.baseHint.varieties'),
   },
   Form: VarietyFormDialog,
+};
+
+/**
+ * «Əməliyyatlar» (P:2688-2693, P:7602-7636, P:9939-9958): Əməliyyat · Qrup · Vahid · Material tələbi · Norma for every
+ * role (P:9756); the base task types of the orchard, then its user ones (AN-224); the material toggle and the norm input
+ * per orchard (owner Q236 a, Q237 a, Q240 a), the system rows as text (Q239 a), only the name opens the detail
+ * (P:9941), the table at every width (Q241 a), the RC1 row actions (Q244 b), «Bütün bağlar» view only (Q238 a).
+ */
+export const tasksTab: CatalogTab<TaskTypeRow, TaskTypeFields> = {
+  ...tasksSource,
+  perFarm: true,
+  baseSwitch: true,
+  statusForReaders: true,
+  detailFromName: true,
+  phoneTable: true,
+  columns: (t: TFunction) => [
+    { id: 'name', label: t('registry.catalog.tasks.columns.name'), text: (task) => task.name },
+    {
+      id: 'group',
+      label: t('registry.catalog.tasks.columns.group'),
+      text: (task) => t(`registry.catalog.tasks.group.${task.group}`),
+    },
+    {
+      id: 'unit',
+      label: t('registry.catalog.tasks.columns.unit'),
+      text: (task) => task.unit ?? t('registry.catalog.tasks.observation'),
+    },
+  ],
+  cells: [
+    {
+      id: 'material',
+      label: (t: TFunction) => t('registry.catalog.tasks.columns.material'),
+      Cell: TaskMaterialCell,
+    },
+    {
+      id: 'norm',
+      label: (t: TFunction) => t('registry.catalog.tasks.columns.norm'),
+      Cell: TaskNormCell,
+    },
+  ],
+  Banner: TaskBanner,
+  lockedStatus: (task, t) => (task.statusLocked ? t('registry.catalog.tasks.systemRow') : null),
+  detail: {
+    Body: TaskTypeDetail,
+    baseHint: (t: TFunction) => t('registry.catalog.baseHint.tasks'),
+    wide: true,
+  },
+  Form: TaskTypeFormDialog,
 };
 
 /** «Vahidlər» (P:7114-7116, P:9780): Vahid · Tip · Qısaltma; a user unit's «Tip» is «İstifadəçi əlavəsi». */

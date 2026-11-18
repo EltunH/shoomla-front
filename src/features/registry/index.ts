@@ -16,6 +16,7 @@ export { partyKeys } from './api/partiesApi';
 export { useCreatePartyMutation } from './api/usePartyMutations';
 export { usePartyPickerQuery } from './api/usePartyPickerQuery';
 export { CatalogView } from './components/CatalogView';
-export { lossesTab, productsTab, unitsTab, varietiesTab } from './catalogTabs';
+export { lossesTab, productsTab, tasksTab, unitsTab, varietiesTab } from './catalogTabs';
+export { TaskTypeFormDialog } from './components/TaskTypeFormDialog';
 export { catalogKeys } from './api/catalogApi';
 export { useLossReasonPickerQuery } from './api/lossReasonsApi';

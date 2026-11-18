@@ -71,14 +71,17 @@ export function CatalogList<R extends CatalogRow, F>({
   // A base unit has no status at all, a base loss reason has its switch (P:10048); the text mode reads like the
   // prototype's level-1 cell (P:9747).
   const hasStatus = (row: R) => row.systemKey === null || tab.baseSwitch;
+  // A system row says why it has no switch, to every role (tasks' «sistem qeydi — söndürülmür», P:9744).
+  const lockedText = (row: R) => (statusMode === 'none' ? null : tab.lockedStatus?.(row, t));
   const statusText = (row: R) =>
-    statusMode !== 'text' || !hasStatus(row)
+    lockedText(row) ??
+    (statusMode !== 'text' || !hasStatus(row)
       ? ''
       : t(
           row.active
             ? 'registry.catalog.statusText.active'
             : 'registry.catalog.statusText.inactive',
-        );
+        ));
   const cellsOf = (row: R) => columns.map((column) => truncate(column.text(row)));
   const needle = search.trim().toLowerCase();
   const kept = filter ? query.data.filter(filter) : query.data;
@@ -118,7 +121,7 @@ export function CatalogList<R extends CatalogRow, F>({
     );
   }
 
-  const hasSwitch = (row: R) => statusMode === 'switch' && hasStatus(row);
+  const hasSwitch = (row: R) => statusMode === 'switch' && hasStatus(row) && !lockedText(row);
   // The pencil is a user row's only (P:10049), a base row's too where the tab edits it (varieties, P:9730).
   const isWritable = (row: R) =>
     statusMode === 'switch' && (row.systemKey === null || tab.baseEdit === true);
@@ -143,74 +146,82 @@ export function CatalogList<R extends CatalogRow, F>({
     </Th>
   );
 
+  // Every text cell opens the detail (P:10026-10029), or only the name (tasks, P:9941); the first one holds the keyboard
+  // target, whose click bubbles to its cell. A tab without a detail keeps plain 400 #475569 cells.
+  const opensFrom = (index: number) => onOpen && (index === 0 || !tab.detailFromName);
+  const table = (
+    <Table>
+      <TableHead>
+        <tr>
+          {columns.map((column) => head(column.id, column.label))}
+          {tab.cells?.map((cell) => head(cell.id, cell.label(t)))}
+          {statusMode !== 'none' && head('status', t('registry.columns.status'))}
+          {statusMode === 'switch' && (
+            // `relative`: the sr-only label stays inside the sideways scroller on a phone (tasks, P:10066).
+            <Th className="relative">
+              <span className="sr-only">{t('registry.columns.actions')}</span>
+            </Th>
+          )}
+        </tr>
+      </TableHead>
+      <tbody>
+        {rows.map((row) => (
+          <Tr key={row.id} isDimmed={isDimmed(row)}>
+            {cellsOf(row).map((text, index) =>
+              opensFrom(index) ? (
+                <Td
+                  key={columns[index]?.id}
+                  className={cn('cursor-pointer', index === 0 && 'font-semibold text-ink')}
+                  onClick={() => onOpen?.(row)}
+                >
+                  {index === 0 ? (
+                    <button type="button" className="text-start">
+                      {text}
+                    </button>
+                  ) : (
+                    text
+                  )}
+                </Td>
+              ) : (
+                <Td key={columns[index]?.id}>{text}</Td>
+              ),
+            )}
+            {tab.cells?.map((cell) => (
+              <Td key={cell.id}>
+                <cell.Cell row={row} mode={cellMode} />
+              </Td>
+            ))}
+            {statusMode === 'text' && <Td>{statusText(row)}</Td>}
+            {statusMode === 'switch' && (
+              <Td>
+                {hasSwitch(row) ? <CatalogActiveSwitch tab={tab} row={row} /> : lockedText(row)}
+              </Td>
+            )}
+            {statusMode === 'switch' && (
+              <Td>
+                {isWritable(row) && (
+                  <IconButton
+                    variant="row"
+                    size="sm"
+                    label={`${t('common.actions.edit')}: ${row.name}`}
+                    title={t('common.actions.edit')}
+                    icon={<Pencil className="size-[13px]" />}
+                    onClick={() => onEdit(row)}
+                  />
+                )}
+              </Td>
+            )}
+          </Tr>
+        ))}
+      </tbody>
+    </Table>
+  );
+  // The tasks table at every width (P:10066): the shared Table scrolls sideways inside the card.
+  if (tab.phoneTable) return table;
+
   return (
     <>
-      <div className="hidden md:block">
-        <Table>
-          <TableHead>
-            <tr>
-              {columns.map((column) => head(column.id, column.label))}
-              {tab.cell && head(tab.cell.id, tab.cell.label(t))}
-              {statusMode !== 'none' && head('status', t('registry.columns.status'))}
-              {statusMode === 'switch' && (
-                <Th>
-                  <span className="sr-only">{t('registry.columns.actions')}</span>
-                </Th>
-              )}
-            </tr>
-          </TableHead>
-          <tbody>
-            {rows.map((row) => (
-              <Tr key={row.id} isDimmed={isDimmed(row)}>
-                {cellsOf(row).map((text, index) =>
-                  // Every text cell opens the detail (P:10026-10029); the first one holds the keyboard target, whose
-                  // click bubbles to its cell. A tab without a detail keeps plain 400 #475569 cells.
-                  onOpen ? (
-                    <Td
-                      key={columns[index]?.id}
-                      className={cn('cursor-pointer', index === 0 && 'font-semibold text-ink')}
-                      onClick={() => onOpen(row)}
-                    >
-                      {index === 0 ? (
-                        <button type="button" className="text-start">
-                          {text}
-                        </button>
-                      ) : (
-                        text
-                      )}
-                    </Td>
-                  ) : (
-                    <Td key={columns[index]?.id}>{text}</Td>
-                  ),
-                )}
-                {tab.cell && (
-                  <Td>
-                    <tab.cell.Cell row={row} mode={cellMode} />
-                  </Td>
-                )}
-                {statusMode === 'text' && <Td>{statusText(row)}</Td>}
-                {statusMode === 'switch' && (
-                  <Td>{hasSwitch(row) && <CatalogActiveSwitch tab={tab} row={row} />}</Td>
-                )}
-                {statusMode === 'switch' && (
-                  <Td>
-                    {isWritable(row) && (
-                      <IconButton
-                        variant="row"
-                        size="sm"
-                        label={`${t('common.actions.edit')}: ${row.name}`}
-                        title={t('common.actions.edit')}
-                        icon={<Pencil className="size-[13px]" />}
-                        onClick={() => onEdit(row)}
-                      />
-                    )}
-                  </Td>
-                )}
-              </Tr>
-            ))}
-          </tbody>
-        </Table>
-      </div>
+      <div className="hidden md:block">{table}</div>
       <div className="md:hidden">
         {/* Phone cards (< 820, P:2833, P:10066-10068); the app keeps the switch on a writable card (G-25). */}
         <ul aria-label={t('registry.catalog.cardsLabel')} className="flex flex-col gap-2 p-[10px]">

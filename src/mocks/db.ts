@@ -14,7 +14,7 @@ import {
 import { parcelFigures } from './land';
 import { createdNote } from './parcelNotes';
 import { seedAttendanceDays } from './attendance';
-import { seedWorkEntries } from './fieldWork';
+import { resetTaskTypes, seedWorkEntries } from './fieldWork';
 import { seedFuelIssues } from './machinery';
 import {
   seedCashOperations,
@@ -118,7 +118,7 @@ export const db = {
   wageAuthors: new Map<string, string>(),
   /** Last `Sİ-` number issued (the seed uses Sİ-001..018). */
   // The highest seed «Sİ-n», so a new line never repeats one (FW-01 gate G-11).
-  docSequence: 32,
+  docSequence: 34,
   /** Fuel issues `YN-` (W5b); balances are purchases − issues (machinery.ts). */
   fuelIssues: seedFuelIssues(),
   /** Last `YN-` number issued (the seed uses YN-001). */
@@ -277,7 +277,7 @@ export function resetMockDb() {
   db.transfers = [];
   db.taskPieceRates.clear();
   db.wageAuthors.clear();
-  db.docSequence = 32;
+  db.docSequence = 34;
   db.fuelIssues = seedFuelIssues();
   db.fuelSequence = 1;
   db.mayaForecasts.clear();
@@ -293,6 +293,7 @@ export function resetMockDb() {
   db.taraMoves = seedTaraMoves();
   db.regUnits = seedRegUnits();
   db.units = seedUnits();
+  resetTaskTypes();
   resetProducts();
   db.productCategories = seedProductCategories();
   Object.assign(FARM_SETTINGS, seedFarmSettings());

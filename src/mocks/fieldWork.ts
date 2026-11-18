@@ -14,7 +14,7 @@ type TaskSeed = [
   group: TaskType['group'],
 ];
 
-// Prototype base task types (P:7493); HARVEST is the system key of «Məhsul yığımı» (PF F-h).
+// Prototype base task types in the `taskDefs` order (P:7602-7616); the material need of the base list (P:7610).
 const TASKS: TaskSeed[] = [
   ['spray', 'Dərmanlama', 'cərgə', true, 'SPRAY_FERT'],
   ['irrigate', 'Suvarma', 'cərgə', false, 'IRRIGATION'],
@@ -24,33 +24,87 @@ const TASKS: TaskSeed[] = [
   ['fertigate', 'Fertiqasiya (suvarma+dərman)', 'cərgə', false, 'IRRIGATION'],
   ['prune', 'Budama', 'cərgə', false, 'GENERAL'],
   ['fertilize', 'Gübrələmə', 'cərgə', true, 'SPRAY_FERT'],
+  ['bury', 'Parsinka basdırma', 'ədəd', true, 'GENERAL'],
+  ['tie', 'İplə bağlama', 'metr', true, 'GENERAL'],
   ['mow', 'Ot biçini', 'cərgə', false, 'GENERAL'],
-  ['tie', 'İplə bağlama', 'metr', false, 'GENERAL'],
   ['harvest', 'Məhsul yığımı', 'kq', false, 'GENERAL'],
   ['scout', 'Scouting', null, false, 'GENERAL'],
 ];
 
-/** Catalogue keys the frontend reads (AN-143, inferred): the harvest, the system fertigation and the legacy one. */
+/**
+ * Every base row's key (AN-136: a base catalogue row is never renamed or deleted); the frontend reads HARVEST and the
+ * two fertigation keys (AN-143, inferred). HARVEST and FERTIGATION are not switched off (owner Q239 a, planned).
+ */
 const SYSTEM_KEYS: Record<string, string> = {
-  harvest: 'HARVEST',
+  spray: 'SPRAY',
+  irrigate: 'IRRIGATION',
   fertigation: 'FERTIGATION',
   fertigate: 'LEGACY_FERTIGATION',
+  prune: 'PRUNING',
+  fertilize: 'FERTILIZE',
+  bury: 'BURY',
+  tie: 'TIE',
+  mow: 'MOW',
+  harvest: 'HARVEST',
+  scout: 'SCOUTING',
 };
+export const LOCKED_TASK_KEYS: readonly string[] = ['HARVEST', 'FERTIGATION'];
 
-export const TASK_TYPES: TaskType[] = FARMS.flatMap((farmId) =>
-  TASKS.map(([key, name, unit, needsMaterial, group]) => ({
-    id: `tt-${farmId}-${key}`,
-    farmId,
-    name,
-    unit,
-    needsMaterial,
-    systemKey: SYSTEM_KEYS[key] ?? null,
-    group,
-    pieceRate: null,
-    pieceUnit: null,
-    active: true,
-  })),
-);
+/**
+ * A task type as the mock backend stores it (RC5, AN-224 .. AN-227): one row per orchard with its own `active`,
+ * `needsMaterial` (owner Q240 a) and hand norm per head and day (`norm`, null = none: the median works; Q236 a).
+ */
+export type TaskTypeRecord = TaskType & { updatedAt: string; norm: number | null };
+
+/** Base task types in every orchard (B-49: an empty orchard still lists them). */
+const TASK_FARMS = ['f1', 'f2', 'f3', 'f4', 'f5'] as const;
+const SEED_STAMP = '2026-10-01T08:00:00.000Z';
+/** Hand norms of the seed (S-3): Şamaxı's own values, read by Quba as «digər bağdan» (P:9951). */
+const SEED_NORMS: Record<string, number> = { 'tt-f2-spray': 25, 'tt-f2-bury': 150 };
+
+const taskRecord = (
+  farmId: string,
+  key: string,
+  [name, unit, needsMaterial, group]: [string, string | null, boolean, TaskType['group']],
+  systemKey: string | null,
+  norm: number | null = null,
+): TaskTypeRecord => ({
+  id: `tt-${farmId}-${key}`,
+  farmId,
+  name,
+  unit,
+  needsMaterial,
+  systemKey,
+  group,
+  pieceRate: null,
+  pieceUnit: null,
+  active: true,
+  updatedAt: SEED_STAMP,
+  norm,
+});
+
+/**
+ * User task types (S-2): Quba's dg task with its own norm and an observation task (both unused: free delete); Şamaxı's
+ * «Tor çəkmə» with two completed lines (unit lock, delete refused) and «Torpaq yumşaltma» with a decimal norm.
+ */
+const seedTaskTypes = (): TaskTypeRecord[] => [
+  ...TASK_FARMS.flatMap((farmId) =>
+    TASKS.map(([key, ...fields]) =>
+      taskRecord(farmId, key, fields, SYSTEM_KEYS[key] ?? null, SEED_NORMS[`tt-${farmId}-${key}`]),
+    ),
+  ),
+  taskRecord('f1', 'u-shade', ['Kölgələmə toru', 'metr', false, 'SPRAY_FERT'], null, 400),
+  taskRecord('f1', 'u-look', ['Baxış işi', null, false, 'GENERAL'], null),
+  taskRecord('f2', 'u-net', ['Tor çəkmə', 'metr', true, 'GENERAL'], null, 400),
+  taskRecord('f2', 'u-loosen', ['Torpaq yumşaltma', 'ha', false, 'GENERAL'], null, 1.5),
+];
+
+export const TASK_TYPES: TaskTypeRecord[] = seedTaskTypes();
+
+/** Back to the seed (mock reset): drops the task types a test or a session added, undoes registry edits. */
+export function resetTaskTypes() {
+  TASK_TYPES.splice(0, TASK_TYPES.length, ...seedTaskTypes());
+}
 
 // Registry «Günəmuzd kateqoriyaları» (P:7036); rates in qepik.
 const CATEGORIES: [key: string, name: string, rate: number][] = [
@@ -768,5 +822,22 @@ export function seedWorkEntries(): StoredWorkEntry[] {
       // f2 has a tractor but no fuel tank: the complete modal shows the no-tank note. Monthly driver: no pay box.
       machine: { machineId: 'mc-f2-mtz892', driverId: 'emp-f2-2' },
     }),
+    // RC5 S-2: two completed lines of the user task «Tor çəkmə» (registry unit lock, delete refused, owner Q276 a);
+    // August, monthly staff only (no day wage), outside the journal's default range.
+    ...['2026-08-12', '2026-08-13'].map((date, index) =>
+      entry({
+        id: `we-net-${String(index + 1)}`,
+        planId: `wp-net-${String(index + 1)}`,
+        docNo: `Sİ-0${String(33 + index)}`,
+        date,
+        farmId: 'f2',
+        parcelId: 'f2k1',
+        task: 'u-net',
+        staffIds: ['emp-f2-1'],
+        planText: 'Dolu toru',
+        status: 'COMPLETED',
+        actualMilli: 400_000,
+      }),
+    ),
   ];
 }

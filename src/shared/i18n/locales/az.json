@@ -296,33 +296,38 @@
         "losses": "İtki səbəbləri",
         "products": "Məhsullar",
         "prodcat": "Məhsul kateqoriyaları",
-        "varieties": "Sortlar"
+        "varieties": "Sortlar",
+        "tasks": "Əməliyyatlar"
       },
       "newTitle": {
         "units": "Yeni vahid",
         "losses": "Yeni itki səbəbi",
         "products": "Yeni məhsul",
         "prodcat": "Məhsul kateqoriyası",
-        "varieties": "Yeni sort"
+        "varieties": "Yeni sort",
+        "tasks": "Yeni əməliyyat növü"
       },
       "editTitle": {
         "units": "Redaktə — vahid",
         "losses": "Redaktə — itki səbəbi",
         "products": "Redaktə — məhsul",
         "prodcat": "Redaktə — Məhsul kateqoriyası",
-        "varieties": "Redaktə — sort"
+        "varieties": "Redaktə — sort",
+        "tasks": "Redaktə — əməliyyat növü"
       },
       "impact": {
         "units": "anbar sətri",
         "losses": "itki qeydi",
         "products": "{{term}}/sort",
         "prodcat": "məhsul",
-        "varieties": "əkmə qeydi"
+        "varieties": "əkmə qeydi",
+        "tasks": "iş qeydi"
       },
       "baseHint": {
         "units": "Baza qeydidir — ad və qısaltma sistemə bağlıdır.",
         "products": "Baza qeydidir — bu tabda baza redaktəsi «təmiz başlanğıc» işinə bağlıdır; deaktiv üçün cədvəldəki status açarı.",
-        "varieties": "Baza sortudur — ad kilidlidir, yetişmə və saxlama redaktə olunur; deaktiv üçün status açarı."
+        "varieties": "Baza sortudur — ad kilidlidir, yetişmə və saxlama redaktə olunur; deaktiv üçün status açarı.",
+        "tasks": "Baza qeydidir — bu tabda baza redaktəsi «təmiz başlanğıc» işinə bağlıdır; deaktiv üçün cədvəldəki status açarı."
       },
       "cardsLabel": "Siyahının qeydləri",
       "statusText": {
@@ -365,7 +370,8 @@
         "units": "Yeni vahid",
         "losses": "Yeni səbəb",
         "products": "Yeni məhsul",
-        "varieties": "Yeni sort"
+        "varieties": "Yeni sort",
+        "tasks": "Yeni əməliyyat"
       },
       "losses": {
         "columns": {
@@ -386,7 +392,8 @@
       "blocked": {
         "products": "{{name}} {{n}} {{term}}/sort qeydində istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin.",
         "prodcat": "Bu kateqoriyada {{n}} məhsul var — silinmir. Adını dəyişin və ya məhsulları başqa kateqoriyaya keçirin.",
-        "varieties": "{{name}} {{n}} əkmə qeydində istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin."
+        "varieties": "{{name}} {{n}} əkmə qeydində istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin.",
+        "tasks": "{{name}} {{n}} iş qeydində istifadə olunur — silinmir. Seçimlərdən çıxarmaq üçün status açarı ilə deaktiv edin."
       },
       "products": {
         "columns": {
@@ -451,6 +458,74 @@
         },
         "duplicate": "«{{name}}» adlı sort bu məhsulda artıq var — dublikat yaradılmadı.",
         "renamed": "«{{name}}» adı başqa məhsulda var — sort «{{final}}» kimi yazıldı (hesablar qarışmasın)."
+      },
+      "tasks": {
+        "banner": "Yeni iş növü üçün yuxarıdakı «+ Yeni əməliyyat» düyməsindən istifadə edin — material tələbi isə hər sətirdəki açarla dəyişir.<br/><strong>Norma necə hesablanır:</strong> adambaşı/gün = işin həcmi ÷ işləyən nəfər sayı. Xana boşdursa, bu bağda bu iş növünün son 10 qeydinin medianı (ortanc dəyəri) işləyir. Kişi və qadın üçün norma eynidir — fərq yalnız gündəlik haqdadır.",
+        "columns": {
+          "name": "Əməliyyat",
+          "group": "Qrup",
+          "unit": "Vahid",
+          "material": "Material tələbi",
+          "norm": "Norma — adambaşı/gün"
+        },
+        "group": {
+          "GENERAL": "Adi iş",
+          "IRRIGATION": "Suvarma",
+          "SPRAY_FERT": "Dərman-gübrə"
+        },
+        "observation": "müşahidə (kəmiyyətsiz)",
+        "material": {
+          "always": "həmişə (dərman-gübrə)",
+          "on": "tələb olunur",
+          "off": "tələb olunmur",
+          "toggleOn": "Tələb olunur",
+          "toggleOff": "Tələb olunmur",
+          "label": "Material tələbi: {{name}}"
+        },
+        "norm": {
+          "label": "Norma — adambaşı/gün: {{name}}",
+          "value": "{{value}} {{unit}}",
+          "inherited": "digər bağdan: {{value}} {{unit}}",
+          "none": "yoxdur — median işləyir",
+          "observation": "— müşahidə işi (kəmiyyətsiz)",
+          "byFarm": "{{farm}}: {{value}} {{unit}}",
+          "allFarmsNone": "— (bağ seçin — redaktə bağ-bağdır)",
+          "invalid": "Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5)."
+        },
+        "systemRow": "sistem qeydi — söndürülmür",
+        "detail": {
+          "norm": "Norma — adambaşı/gün",
+          "normManual": "{{value}} {{unit}} — əl ilə (reyestr)",
+          "normNone": "yazılmayıb — son 10 qeydin medianı işləyir",
+          "normAllFarms": "bağ seçin — norma bağ-bağdır",
+          "median": "Son 10 qeydin medianı",
+          "medianValue": "{{value}} {{unit}} · {{n}} qeyd",
+          "medianNone": "hesablanmır — ≥5 tamamlanmış qeyd lazımdır",
+          "how": "Necə hesablanır",
+          "howText": "adambaşı/gün = işin həcmi ÷ işləyən nəfər sayı; median — bu bağda bu iş növünün son 10 qeydinin ortanc dəyəri. Kişi və qadın AYRILMIR — gündəlik haqq cinsə görə fərqlidir, norma eynidir.",
+          "entries": "İş qeydləri",
+          "entryCount": "{{n}} qeyd",
+          "entriesNone": "qeyd yoxdur"
+        },
+        "form": {
+          "name": "Ad",
+          "namePlaceholder": "məs. Kölgələmə toru çəkilməsi",
+          "unit": "Vahid",
+          "unitObservation": "müşahidə",
+          "unitNew": "+ Yeni vahid əlavə et",
+          "newUnitName": "Yeni vahid adı",
+          "newUnitNamePlaceholder": "yeni vahid adı — məs. bağlama",
+          "newUnitShort": "Qısaltma",
+          "newUnitShortPlaceholder": "qısaltma * — məs. bğl",
+          "group": "Qrup — formada nə soruşulur",
+          "material": "Material tələbi",
+          "norm": "Norma — adambaşı/gün (bu bağ üçün)",
+          "normPlaceholder": "məs. 400 — boşdursa son işlərin medianı işləyir",
+          "unitLock": "{{unit}} — dəyişmir: bu növdə {{n}} tamamlanmış iş var (köhnə faktlar, norma və haqq bu vahiddədir). Başqa vahid lazımdırsa, yeni iş növü yaradın."
+        },
+        "duplicate": "«{{name}}» adlı əməliyyat növü artıq var — yenisi yaradılmadı.",
+        "renameDuplicate": "Bu adda əməliyyat növü artıq var — ad dəyişilmədi.",
+        "unitAdded": "Vahid əlavə olundu: {{name}} ({{short}})"
       }
     }
   },

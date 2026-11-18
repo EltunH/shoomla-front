@@ -11,7 +11,8 @@ import { nameKey } from './parties';
 
 // Mock of «Reyestr › Vahidlər» (AN-203 .. AN-207, planned on owner Q201 / Q205 / Q207 / Q208 / Q209 «Tövsiyəm»).
 const base = `${env.apiBaseUrl}/v1/units`;
-const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER'];
+// The Operator reads the list for the task form of the plan drawer (owner Q277 a, planned).
+const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER', 'OPERATOR'];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 
 const createSchema = z.object({ name: z.string(), short: z.string() });

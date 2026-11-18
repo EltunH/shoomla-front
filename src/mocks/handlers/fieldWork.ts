@@ -569,38 +569,63 @@ const perHead = (entry: Pick<WorkEntry, 'crew' | 'staffIds'>, actualMilli: numbe
   return heads > 0 ? Math.floor(actualMilli / heads) : 0;
 };
 
-/** Norm check (R-27, PF F-j): median of the last 10 completed lines of the same task; < 5 samples = no check. */
-function normCheck(entry: WorkEntry, actualMilli: number) {
-  const samples = db.workEntries
+/** Per-head outputs (unit × 1000, ascending) of the last 10 completed lines of a task on an orchard (R-27). */
+export function medianSamples(farmId: string, taskTypeId: string) {
+  return db.workEntries
     .filter(
       (item) =>
         item.status === 'COMPLETED' &&
-        item.farmId === entry.farmId &&
-        item.taskTypeId === entry.taskTypeId &&
+        item.farmId === farmId &&
+        item.taskTypeId === taskTypeId &&
         (item.actualMilli ?? 0) > 0,
     )
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .slice(0, 10)
     .map((item) => perHead(item, item.actualMilli ?? 0))
     .sort((a, b) => a - b);
-  if (samples.length < 5) return null;
+}
+
+/**
+ * The registry hand norm of a line's task (P:15125-15130, AN-225): the orchard's own value, else the first other
+ * orchard's of the same task name; unit × 1000.
+ */
+function handNormMilli(entry: WorkEntry) {
+  const own = TASK_TYPES.find((item) => item.id === entry.taskTypeId);
+  if (!own || own.unit === null) return null;
+  const source =
+    (own.norm ?? 0) > 0
+      ? own
+      : TASK_TYPES.find((item) => item.name === own.name && (item.norm ?? 0) > 0);
+  return source?.norm ? Math.round(source.norm * 1000) : null;
+}
+
+/**
+ * Norm check (R-27, PF F-j, P:15125-15136): the registry hand norm (own, then another orchard's), else the median of
+ * the last 10 completed lines of the same task; < 5 samples and no hand norm = no check.
+ */
+function normCheck(entry: WorkEntry, actualMilli: number) {
+  const samples = medianSamples(entry.farmId, entry.taskTypeId);
+  const manual = handNormMilli(entry);
+  if (manual === null && samples.length < 5) return null;
   const middle = Math.floor(samples.length / 2);
   const median =
-    samples.length % 2
+    manual ??
+    (samples.length % 2
       ? (samples[middle] ?? 0)
-      : Math.floor(((samples[middle - 1] ?? 0) + (samples[middle] ?? 0)) / 2);
+      : Math.floor(((samples[middle - 1] ?? 0) + (samples[middle] ?? 0)) / 2));
   const actualPerHeadMilli = perHead(entry, actualMilli);
   return {
     belowNorm: actualPerHeadMilli * 5 < median * 4,
     medianMilli: median,
     actualPerHeadMilli,
-    sampleCount: samples.length,
+    sampleCount: manual === null ? samples.length : 0,
+    source: manual === null ? ('MEDIAN' as const) : ('MANUAL' as const),
   };
 }
 
 /**
  * The below-norm figures stored with the reason (P:15242 `normaAlti`, AN-163, inferred): totals over the heads, the
- * shortfall never negative, its % of the norm (0 when the norm is 0). The mock has no hand-set norm: always the median.
+ * shortfall never negative, its % of the norm (0 when the norm is 0); the norm's source (hand norm or median, AN-225).
  */
 function belowNormOf(
   entry: WorkEntry,
@@ -623,7 +648,7 @@ function belowNormOf(
     actualTotalMilli: heads > 0 ? actualMilli : 0,
     shortfallMilli: heads > 0 ? Math.max(0, normTotalMilli - actualMilli) : perHeadShort,
     shortfallPct: norm.medianMilli > 0 ? Math.round((perHeadShort * 100) / norm.medianMilli) : 0,
-    source: 'MEDIAN',
+    source: norm.source,
     sampleCount: norm.sampleCount,
   };
 }
@@ -982,23 +1007,8 @@ function planJournalImport({ farmId, rows }: ImportBody) {
   return { planned, counts: { ...counts, writable: counts.error > 0 ? 0 : counts.new } };
 }
 
+// `GET /v1/task-types` (with the registry fields) lives in ./taskTypes (RC5, AN-224).
 export const fieldWorkHandlers = [
-  http.get(`${v1}/task-types`, ({ request }) => {
-    const denied = guard(request, READERS);
-    if (denied) return denied;
-    return paged(
-      TASK_TYPES.filter((item) => item.farmId === farmIdOf(request)).map((item) => {
-        const remembered = db.taskPieceRates.get(item.id);
-        return {
-          ...item,
-          pieceRate: seesMoney(request) ? (remembered?.rate ?? null) : null,
-          pieceUnit: remembered?.unit ?? null,
-        };
-      }),
-      request,
-    );
-  }),
-
   http.get(`${v1}/worker-categories`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;

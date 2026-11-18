@@ -240,3 +240,43 @@ export const varietyUsageSchema = z.object({
 
 /** 409 DUPLICATE of a variety write (AN-219): `attempted` = the name tried, suffixed when it was (P:16604). */
 export const varietyDuplicateSchema = catalogDuplicateSchema.extend({ attempted: z.string() });
+
+/** A task type's group: what the field-work forms ask (P:7615, P:10853; AN-49). */
+export const taskGroupSchema = z.enum(['GENERAL', 'IRRIGATION', 'SPRAY_FERT']);
+
+/**
+ * One task type row of «Reyestr › Əməliyyatlar» (AN-224): a row of `GET /v1/task-types?farmId`, the list field work
+ * reads too (it strips the registry fields); no `farmId` = the «Bütün bağlar» merge by name. `unit` null = an
+ * observation task; `needsMaterial` is this orchard's effective value (a «Dərman-gübrə» group always, P:7631);
+ * `statusLocked`: a system row that is never switched off (HARVEST, FERTIGATION; owner Q239 a, planned). The hand norm
+ * per head and day is this orchard's (`norm`), else another held orchard's (`inheritedNorm`); in the merge each
+ * orchard's (`normByFarm`, AN-225). `median` of the last 10 completed lines (AN-226), `entryCount` = non-cancelled work
+ * lines, `completedCount` = completed + partial ones (the unit lock, AN-227).
+ */
+export const taskTypeRowSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  unit: z.string().nullable(),
+  group: taskGroupSchema,
+  needsMaterial: z.boolean(),
+  systemKey: z.string().nullable(),
+  active: z.boolean(),
+  updatedAt: z.string(),
+  statusLocked: z.boolean(),
+  norm: z.number().nullable(),
+  inheritedNorm: z.object({ value: z.number(), farmName: z.string() }).nullable(),
+  normByFarm: z.array(z.object({ farmName: z.string(), value: z.number() })),
+  median: z.object({ value: z.number(), count: z.number().int() }).nullable(),
+  entryCount: z.number().int(),
+  completedCount: z.number().int(),
+});
+
+/** A created task type (AN-224): `createdUnit` = the «+ Yeni vahid» written with it (owner Q247 a). */
+export const taskTypeCreatedSchema = taskTypeRowSchema.extend({
+  createdUnit: z.object({ name: z.string(), short: z.string() }).nullable(),
+});
+
+/** 409 DUPLICATE of a task type write: the existing row with its id (the plan drawer picks it, P:16562). */
+export const taskTypeDuplicateSchema = z.object({
+  existing: z.object({ id: z.string(), name: z.string(), active: z.boolean() }),
+});

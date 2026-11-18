@@ -72,12 +72,15 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
         <Skeleton className="h-5" />
       ) : blocked ? (
         <Callout tone="danger" className="leading-[1.55]">
-          {/* Only the product, product-category and variety backends block (AN-214, AN-216, AN-221). */}
-          {t(`registry.catalog.blocked.${tab.segment as 'products' | 'prodcat' | 'varieties'}`, {
-            ...terms,
-            n: linked,
-            name: row.name,
-          })}
+          {/* Only the product, product-category, variety and task-type backends block (AN-214, AN-216, AN-221, AN-228). */}
+          {t(
+            `registry.catalog.blocked.${tab.segment as 'products' | 'prodcat' | 'varieties' | 'tasks'}`,
+            {
+              ...terms,
+              n: linked,
+              name: row.name,
+            },
+          )}
         </Callout>
       ) : linked > 0 ? (
         <Callout tone="warning" iconClassName="text-warning-accent" className="leading-[1.55]">

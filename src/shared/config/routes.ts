@@ -47,6 +47,7 @@ export type PartyTabSegment = (typeof PARTY_TABS)[number]['segment'];
 export const CATALOG_TABS = [
   { segment: 'products' },
   { segment: 'varieties' },
+  { segment: 'tasks' },
   { segment: 'units' },
   { segment: 'losses' },
 ] as const;

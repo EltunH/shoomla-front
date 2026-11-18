@@ -52,7 +52,13 @@ describe('step 1: nav and route', () => {
       .getAllByRole('link')
       .filter((link) => link.getAttribute('href')?.startsWith('/registry/'))
       .map((link) => link.textContent);
-    expect(links.slice(-4)).toEqual(['Məhsullar', 'Sortlar', 'Vahidlər', 'İtki səbəbləri']);
+    expect(links.slice(-5)).toEqual([
+      'Məhsullar',
+      'Sortlar',
+      'Əməliyyatlar',
+      'Vahidlər',
+      'İtki səbəbləri',
+    ]);
     expect(within(nav).getByRole('link', { name: 'Məhsullar' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -75,8 +81,8 @@ describe('step 1: nav and route', () => {
     renderApp(productsPath);
     const select = await screen.findByLabelText(t('registry.sectionSelect'));
     expect(
-      [...(select as HTMLSelectElement).options].map((option) => option.value).slice(-4),
-    ).toEqual(['products', 'varieties', 'units', 'losses']);
+      [...(select as HTMLSelectElement).options].map((option) => option.value).slice(-5),
+    ).toEqual(['products', 'varieties', 'tasks', 'units', 'losses']);
   });
 });
 

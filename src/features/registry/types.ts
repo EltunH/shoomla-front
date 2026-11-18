@@ -12,6 +12,8 @@ import type {
   partyTypeSchema,
   productCategorySchema,
   productRowSchema,
+  taskGroupSchema,
+  taskTypeRowSchema,
   unitSchema,
   varietyRowSchema,
 } from './schemas';
@@ -87,6 +89,24 @@ export type VarietyFields = {
 /** A product category form sends only the name (AN-216). */
 export type ProductCategoryFields = { name: string };
 
+export type TaskTypeRow = z.infer<typeof taskTypeRowSchema>;
+export type TaskGroup = z.infer<typeof taskGroupSchema>;
+
+/**
+ * What the task type writes send (AN-224, AN-225): the form's fields (a new task belongs to the orchard of the form; a
+ * «+ Yeni vahid» goes with the task, owner Q247 a; `unit` null = observation), the row toggle's `needsMaterial` and the
+ * norm cell's text, validated by the backend (owner Q236 a; empty = none).
+ */
+export type TaskTypeFields = {
+  farmId: string;
+  name: string;
+  unit: string | null;
+  newUnit: { name: string; short: string } | null;
+  group: TaskGroup;
+  needsMaterial: boolean;
+  norm: string | null;
+};
+
 /** What every catalogue row has (AN-202): a base row carries its `systemKey` (AN-136); `active` drives the pickers. */
 export type CatalogRow = {
   id: string;
@@ -124,14 +144,23 @@ export type CatalogTab<R extends CatalogRow, F> = {
   invalidates?: readonly QueryKey[];
   columns: (t: TFunction) => CatalogColumn<R>[];
   /**
-   * A non-text column after the text ones (varieties: «Rəng», P:9756); `mode` is the list's write mode (a palette for a
-   * writer, a dot in «Bütün bağlar», nothing for a read role, P:10036). Its header sorts nothing (an empty cell text).
+   * Non-text columns after the text ones (varieties: «Rəng», P:9756; tasks: «Material tələbi», «Norma», P:9942-9956);
+   * `mode` is the list's write mode (a control for a writer, text in «Bütün bağlar», a read role's text, P:10036,
+   * P:9949). Their headers sort nothing (an empty cell text).
    */
-  cell?: {
+  cells?: {
     id: string;
     label: (t: TFunction) => string;
     Cell: ComponentType<{ row: R; mode: StatusMode }>;
-  };
+  }[];
+  /** A note over the list (tasks: how the norm works, P:2688-2693), after the «Bütün bağlar» banner, every role. */
+  Banner?: ComponentType;
+  /** The status cell of a row that is never switched off (tasks' system rows, P:9744); none = the switch / text. */
+  lockedStatus?: (row: R, t: TFunction) => string | null;
+  /** Only the name cell opens the detail (tasks, P:9941); default: every text cell (P:10026-10029). */
+  detailFromName?: boolean;
+  /** The table stays at every width, scrolling sideways, no phone cards (tasks, P:10066; owner Q241 a, planned). */
+  phoneTable?: boolean;
   /**
    * A chip strip over the list (products: the categories, P:2738-2749): it narrows the rows and the subtitle count to
    * the picked value; `matches` says which rows a value keeps. None = no strip.
@@ -149,7 +178,12 @@ export type CatalogTab<R extends CatalogRow, F> = {
    * The detail: its body (the tab's rows and its «Əlaqəli qeydlər — canlı» block, P:9895-9903) and the hint under a
    * base row. None = not a detail tab (`_detailTabs`, P:10026): the cells are plain text and a click opens nothing.
    */
-  detail?: { Body: ComponentType<{ row: R }>; baseHint: (t: TFunction) => string };
+  detail?: {
+    Body: ComponentType<{ row: R }>;
+    baseHint: (t: TFunction) => string;
+    /** A body of five or more rows keeps the 880 card for a read role too (tasks, P:4229). */
+    wide?: boolean;
+  };
   /** The add / edit modal; `onDelete` only when opened from the row pencil (P:9725, P:16758). */
   Form: ComponentType<{ row: R | null; onClose: () => void; onDelete?: (row: R) => void }>;
 };
