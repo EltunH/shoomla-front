@@ -53,3 +53,10 @@ export const loginFormSchema = z.object({
 export const forgotPasswordFormSchema = z.object({
   email: z.email({ error: VALIDATION_KEYS.email }),
 });
+
+/**
+ * The router state the login and forgot screens hand each other: the redirect origin (`from`, RequireAuth) and the
+ * e-mail typed on the login form (`resetEmail || email`, P:16739; audit AR-25).
+ */
+const authStateSchema = z.object({ from: z.string().optional(), email: z.string().optional() });
+export const authStateOf = (state: unknown) => authStateSchema.safeParse(state).data ?? {};

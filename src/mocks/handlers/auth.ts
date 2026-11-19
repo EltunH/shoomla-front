@@ -4,7 +4,7 @@ import { env } from '@/shared/config/env';
 import { MOCK_PASSWORD, USERS } from '../fixtures';
 import { apiError, noContent, ok } from '../respond';
 import { issueSession, refreshCookie, userFromRequest } from '../session';
-import { ACCOUNTS, canSignIn } from '../users';
+import { ACCOUNTS } from '../users';
 
 const base = `${env.apiBaseUrl}/v1/auth`;
 
@@ -16,10 +16,16 @@ export const authHandlers = [
     if (!body.success) return apiError(422, 'VALIDATION', 'email and password are required');
     const email = body.data.email.trim().toLowerCase();
     const user = USERS.find((candidate) => candidate.email === email);
-    // Same generic 401 for an unknown e-mail, a wrong password, a deactivated or locked account and an invite not yet
-    // accepted (3.1.4 q1, 3.01 login order; S3 RS3a).
-    if (!user || body.data.password !== MOCK_PASSWORD || !canSignIn(user.id)) {
+    const meta = user ? ACCOUNTS[user.id] : undefined;
+    const isLocked = meta?.lockedUntil != null && meta.lockedUntil > new Date().toISOString();
+    // Same generic 401 for an unknown e-mail, a wrong password, a locked account (owner Q430 a) and an invite not yet
+    // accepted (no password yet) (3.1.4 q1, 3.01 login order; S3 RS3a): nothing tells whether the e-mail exists.
+    if (!user || !meta || isLocked || meta.invitePending || body.data.password !== MOCK_PASSWORD) {
       return apiError(401, 'UNAUTHORIZED', 'Invalid credentials');
+    }
+    // After a correct password a deactivated account says so (owner OQ-7 a; NOT IN BACKEND YET, AN-AU-2).
+    if (!meta.active) {
+      return apiError(403, 'FORBIDDEN', 'Account deactivated', { rule: '3.1-deactivated' });
     }
     return ok(issueSession(user.id));
   }),

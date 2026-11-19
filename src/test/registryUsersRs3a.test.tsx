@@ -246,7 +246,8 @@ describe('RS3a status switch (I-12, I-13; owner confirm rule)', () => {
         within(rowOf(table, 'Tural Quliyev')).getByRole('switch').getAttribute('aria-checked'),
       ).toBe('false'),
     );
-    expect(await login('menecer@shoomla.az')).toBe(401);
+    // After the right password a deactivated account is told so (owner OQ-7 a, AU4; AN-AU-2).
+    expect(await login('menecer@shoomla.az')).toBe(403);
   });
 
   test('on is one click; a double click sends one request', async () => {
@@ -641,8 +642,8 @@ describe('RS3a mock rules (3.02-users.md, AN-260 .. AN-266)', () => {
     expect(email.status).toBe(422);
   });
 
-  test('sign-in: deactivated, locked and invited accounts get the generic 401; deactivation ends the session', async () => {
-    expect(await login('sebuhi@shoomla.az')).toBe(401);
+  test('sign-in: locked and invited accounts get the generic 401, a deactivated one its 403 (OQ-7 a, AU4); deactivation ends the session', async () => {
+    expect(await login('sebuhi@shoomla.az')).toBe(403);
     expect(await login('elsen@shoomla.az')).toBe(401);
     expect(await login('aysel@shoomla.az')).toBe(401);
     const manager = USERS.find((item) => item.email === 'menecer@shoomla.az')!;

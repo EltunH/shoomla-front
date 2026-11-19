@@ -3,21 +3,22 @@ import { ArrowLeft, MailCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { errorMessageKey } from '@/shared/api';
 import { ROUTES } from '@/shared/config/routes';
 import { useFieldError } from '@/shared/i18n';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Field, Input, LoadingLabel } from '@/shared/ui';
 import { useForgotPasswordMutation } from '../api/useForgotPasswordMutation';
-import { forgotPasswordFormSchema } from '../schemas';
+import { authStateOf, forgotPasswordFormSchema } from '../schemas';
 import type { ForgotPasswordForm } from '../types';
 
-function BackToLogin() {
+function BackToLogin({ state }: { state: ReturnType<typeof authStateOf> }) {
   const { t } = useTranslation();
   return (
     <Link
       to={ROUTES.login}
+      state={state}
       className="inline-flex items-center gap-1.5 text-body font-semibold text-muted hover:text-ink-2"
     >
       <ArrowLeft aria-hidden className="size-[15px]" />
@@ -35,9 +36,11 @@ export function ForgotPasswordFlow() {
   const fieldError = useFieldError();
   const forgot = useForgotPasswordMutation();
   const [sentTo, setSentTo] = useState<string | null>(null);
+  // The login e-mail comes in and goes back with «Girişə qayıt», so the next visit is filled again (P:16739).
+  const state = authStateOf(useLocation().state);
   const form = useForm<ForgotPasswordForm>({
     resolver: zodResolver(forgotPasswordFormSchema),
-    defaultValues: { email: '' },
+    defaultValues: { email: state.email ?? '' },
   });
 
   // One request at a time for the form and the resend (owner rule 2026-11-09).
@@ -63,7 +66,9 @@ export function ForgotPasswordFlow() {
           />
         </p>
         <Button asChild size="block" className="mt-6">
-          <Link to={ROUTES.login}>{t('auth.backToLogin')}</Link>
+          <Link to={ROUTES.login} state={state}>
+            {t('auth.backToLogin')}
+          </Link>
         </Button>
         <p className="mt-[14px] text-body text-muted">
           {t('auth.sentNoLink')}{' '}
@@ -91,7 +96,7 @@ export function ForgotPasswordFlow() {
     >
       {/* Spacing as measured on the prototype: 18 / 6 / 26 / 22px. */}
       <div className="mb-[18px] flex">
-        <BackToLogin />
+        <BackToLogin state={state} />
       </div>
       <h1 className="text-auth-title font-bold tracking-[-0.02em] text-ink">
         {t('auth.forgotTitle')}

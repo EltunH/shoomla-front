@@ -80,6 +80,7 @@
     "forgotLink": "Forgot your password?",
     "submit": "Sign in",
     "invalidCredentials": "Incorrect e-mail or password.",
+    "deactivated": "This account has been deactivated — sign-in is closed. Contact the owner.",
     "forgotTitle": "Reset your password",
     "forgotText": "Enter your e-mail address — we will send you a reset link.",
     "sendLink": "Send reset link",

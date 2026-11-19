@@ -1,0 +1,23 @@
+P-1 forgot from «qa@shoomla.az»: {"path":"/forgot-password","title":"Parolu bərpa et","box":null,"email":"qa@shoomla.az","toasts":[]}
+P-2 back to login: {"path":"/login","title":"Daxil olun","box":null,"email":"qa@shoomla.az","toasts":[]}
+P-2 forgot again: {"path":"/forgot-password","title":"Parolu bərpa et","box":null,"email":"qa@shoomla.az","toasts":[]}
+P-8 sent (double click): {"posts":1,"path":"/forgot-password","title":"E-poçt göndərildi","box":null,"email":null,"toasts":[],"text":["E-poçt göndərildi","Bərpa linki qa@shoomla.az ünvanına göndərildi. Gələnlər qutunuzu yoxlayın."]}
+P-3 resend (Q428 a): {"posts":2,"title":"E-poçt göndərildi"}
+P-7 back from sent: {"path":"/login","title":"Daxil olun","box":null,"email":"qa@shoomla.az","toasts":[]}
+L-3 deactivated, right password: {"path":"/login","title":"Daxil olun","box":{"text":"Bu hesab deaktiv edilib — giriş bağlıdır. Sahiblə əlaqə saxlayın.","border":"rgb(254, 202, 202)"},"email":"sebuhi@shoomla.az","toasts":[]}
+L-5 deactivated, wrong password: {"path":"/login","title":"Daxil olun","box":{"text":"E-poçt və ya parol yanlışdır.","border":"rgb(254, 202, 202)"},"email":"sebuhi@shoomla.az","toasts":[]}
+L-1 unknown e-mail: {"path":"/login","title":"Daxil olun","box":{"text":"E-poçt və ya parol yanlışdır.","border":"rgb(254, 202, 202)"},"email":"yox@shoomla.az","toasts":[]}
+L-2 wrong password: {"path":"/login","title":"Daxil olun","box":{"text":"E-poçt və ya parol yanlışdır.","border":"rgb(254, 202, 202)"},"email":"sahib@shoomla.az","toasts":[]}
+L-6 locked, right password: {"path":"/login","title":"Daxil olun","box":{"text":"E-poçt və ya parol yanlışdır.","border":"rgb(254, 202, 202)"},"email":"elsen@shoomla.az","toasts":[]}
+L-7 invite pending: {"path":"/login","title":"Daxil olun","box":{"text":"E-poçt və ya parol yanlışdır.","border":"rgb(254, 202, 202)"},"email":"aysel@shoomla.az","toasts":[]}
+D sahib@: {"path":"/","h1":"İdarə paneli"}
+D muhasib@: {"path":"/","h1":"İdarə paneli"}
+D menecer@: {"path":"/","h1":"İdarə paneli"}
+D aqronom@: {"path":"/orchards","h1":"Bağlar & Torpaq"}
+D operator@: {"path":"/field-work","h1":"Sahə işləri"}
+D baxis@: {"path":"/","h1":"İdarə paneli"}
+D yeni@: {"path":"/","h1":"İdarə paneli"}
+D sezon@: {"path":"/","h1":"İdarə paneli"}
+D sezonbaxis@: {"path":"/","h1":"İdarə paneli"}
+D teskilat@: {"path":"/","h1":"İdarə paneli"}
+D bos@: {"path":"/","h1":"İdarə paneli"}

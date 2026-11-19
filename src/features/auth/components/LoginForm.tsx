@@ -1,14 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { ROUTES } from '@/shared/config/routes';
 import { useFieldError } from '@/shared/i18n';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Field, Input } from '@/shared/ui';
 import { useLoginMutation } from '../api/useLoginMutation';
-import { loginFormSchema } from '../schemas';
+import { authStateOf, loginFormSchema } from '../schemas';
 import type { CurrentUser, LoginForm as LoginFormValues } from '../types';
 
 type LoginFormProps = {
@@ -17,9 +17,13 @@ type LoginFormProps = {
   isBusy?: boolean;
 };
 
-// One generic message for every credential failure: the backend never says which part was wrong (3.1.4 q1).
+// One generic message for every credential failure: the backend never says which part was wrong (3.1.4 q1). After a
+// correct password a deactivated account has its own (owner OQ-7 a, P:16722; 403 rule AN-AU-2), in the same box (Q429 a).
 function loginErrorKey(error: unknown) {
   if (isApiError(error) && error.status === 401) return 'auth.invalidCredentials' as const;
+  if (isApiError(error) && error.code === 'FORBIDDEN' && error.rule === '3.1-deactivated') {
+    return 'auth.deactivated' as const;
+  }
   return errorMessageKey(error);
 }
 
@@ -27,11 +31,14 @@ export function LoginForm({ onSuccess, isBusy = false }: LoginFormProps) {
   const { t } = useTranslation();
   const fieldError = useFieldError();
   const login = useLoginMutation();
+  const state = authStateOf(useLocation().state);
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginFormSchema),
-    defaultValues: { email: '', password: '', rememberMe: true },
+    // Back from «Parolu bərpa et» with the e-mail typed here (P:16739).
+    defaultValues: { email: state.email ?? '', password: '', rememberMe: true },
   });
   const { errors } = form.formState;
+  const email = useWatch({ control: form.control, name: 'email' });
   // One request at a time (owner rule 2026-11-09): taken at the submit, before the async validation.
   const inFlight = useInFlight();
 
@@ -88,6 +95,8 @@ export function LoginForm({ onSuccess, isBusy = false }: LoginFormProps) {
       <div className="mt-[14px] flex justify-end">
         <Link
           to={ROUTES.forgotPassword}
+          // The forgot form opens with this e-mail (`resetEmail || email`, P:16739; audit AR-25).
+          state={{ ...state, email }}
           className="text-body font-semibold text-brand-600 hover:text-brand-700"
         >
           {t('auth.forgotLink')}

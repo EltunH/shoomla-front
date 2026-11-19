@@ -75,14 +75,6 @@ export function metaOf(userId: string) {
   return meta;
 }
 
-/** May this account sign in now (3.01 login order: active, then the lockout; an invite not yet accepted has no password). */
-export function canSignIn(userId: string) {
-  const meta = ACCOUNTS[userId];
-  if (!meta) return false;
-  const isLocked = meta.lockedUntil !== null && meta.lockedUntil > new Date().toISOString();
-  return meta.active && !meta.invitePending && !isLocked;
-}
-
 /** The accounts of the same organisation, in the seed / creation order. */
 export const orgUsers = (userId: string) => {
   const orgId = ACCOUNTS[userId]?.orgId;
