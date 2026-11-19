@@ -3176,7 +3176,8 @@
         "action": "Yeni lot"
       },
       "write-offs": {
-        "label": "Ziyan"
+        "label": "Ziyan",
+        "action": "Yeni"
       }
     },
     "cash": {
@@ -3253,6 +3254,7 @@
       "note": "Qeyd",
       "status": "Status",
       "void": "LƏĞV EDİLİB — {{reason}}",
+      "voidNoReason": "LƏĞV EDİLİB",
       "kinds": {
         "SALE": {
           "title": "Satış — nağd mədaxil",
@@ -3521,7 +3523,6 @@
       "csvTitle": "Ziyan jurnalını CSV kimi yüklə — filtrə tabedir"
     },
     "writeOffForm": {
-      "new": "Yeni qeyd",
       "title": "Ziyan qeydi",
       "date": "Tarix",
       "category": "Kateqoriya",
@@ -4103,9 +4104,9 @@
       },
       "subtitle": "{{farms}} · məsrəf (Əmək)",
       "howItWorks": "ⓘ necə işləyir",
-      "info": "Maaş işçinin öz bağının kassasına bağlıdır: «Ödənildi» kassadan çıxır, «Veriləcək» borc olur (Kassa → «Ödə» ilə bağlanır). Avans avtomatik çıxılır. Məbləği yalnız bu ay üçün dəyişə bilərsiniz, kart dəyişmir.",
+      "info": "Maaş işçinin öz bağının kassasına bağlıdır: «Ödənildi» kassadan çıxır, «Veriləcək» borc olur (Kassa → «Ödə» ilə bağlanır). Avans avtomatik çıxılır. Məbləği yalnız bu ay üçün dəyişə bilərsiniz — kart dəyişmir, səbəb məcburidir. Eyni ay ikinci dəfə hesablanmır. Ümumi bağ xərcidir — mayaya çəki payı ilə bölünür.",
       "month": "Ay",
-      "early": "Bu ay hələ bitməyib — maaşı əvvəlcədən yazırsınız. Səbəb məcburidir (məs. işçi tezdən gedir, avansı maaşa çevirmək).",
+      "early": "{{month}} {{year}} hələ bitməyib — maaşı əvvəlcədən yazırsınız. Səbəb məcburidir (məs. işçi tezdən gedir, avansı maaşa çevirmək).",
       "earlyReason": "Səbəb (məcburi)",
       "sub": "{{position}} · ödəniş: {{payday}}",
       "cardChanged": "kartda {{card}} · dəyişib",

@@ -536,6 +536,8 @@ function LineDialog({
       open
       onOpenChange={(open) => !open && onClose()}
       width="large"
+      // Five or more children in the prototype card: 880px from 960px up (P:59, audit Y-6).
+      grows
       variant="list"
       title={`${record.docNo} · ${record.description}`}
       footer={

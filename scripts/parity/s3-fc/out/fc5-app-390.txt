@@ -1,0 +1,17 @@
+B-3 margin before: {"text":"Xalis marja | 1 665,39 ₼","boxBg":"rgb(240, 253, 244)","boxBorder":"rgb(220, 252, 231)","labelColor":"rgb(21, 128, 61)","figureColor":"rgb(21, 128, 61)"}
+B-1 margin after a 100 000 kq × 0,01 ₼ Fuji sale: {"text":"Xalis marja | −36 228,61 ₼","boxBg":"rgb(254, 242, 242)","boxBorder":"rgb(254, 202, 202)","labelColor":"rgb(220, 38, 38)","figureColor":"rgb(220, 38, 38)"}
+B-5 info: "Maaş işçinin öz bağının kassasına bağlıdır: «Ödənildi» kassadan çıxır, «Veriləcək» borc olur (Kassa → «Ödə» ilə bağlanır). Avans avtomatik çıxılır. Məbləği yalnız bu ay üçün dəyişə bilərsiniz — kart dəyişmir, səbəb məcburidir. Eyni ay ikinci dəfə hesablanmır. Ümumi bağ xərcidir — mayaya çəki payı ilə bölünür."
+B-6 early (this month): "Noyabr 2026 hələ bitməyib — maaşı əvvəlcədən yazırsınız. Səbəb məcburidir (məs. işçi tezdən gedir, avansı maaşa çevirmək)."
+B-8 early (future month): "Dekabr 2026 hələ bitməyib — maaşı əvvəlcədən yazırsınız. Səbəb məcburidir (məs. işçi tezdən gedir, avansı maaşa çevirmək)."
+B-7 early (past month): null
+B-5 dialog box: "350x859"
+B-11 line detail: {"title":"MS-030 · Əmək (avto — iş haqqı)","box":"350x551"}
+B-14 header buttons: ["Quba Bağı","EN","İxrac","Yeni"]
+B-12/13 PRODUCE journal-only note: true
+B-12/13 OTHER journal-only note: true
+B-12/13 MATERIAL journal-only note: false
+B-12/13 MACHINERY journal-only note: false
+B-12/13 INFRASTRUCTURE journal-only note: false
+B-15 Baxış «Yeni»: 0
+B-16 Məsrəf status: ["Status — hamısı","veriləcək","qismən","ödənilib","ləğv","köhnə qeyd"]
+B-16 Sərmayə status: ["Status — hamısı","veriləcək","qismən","ödənilib","ləğv","köhnə qeyd (ödəniş izlənmir)"]

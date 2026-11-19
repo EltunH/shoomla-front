@@ -69,7 +69,12 @@ export function MovementDialog({ row, onClose }: { row: CashbookRow; onClose: ()
     [t('finance.movement.note'), row.note],
     [
       t('finance.movement.status'),
-      isVoid ? t('finance.movement.void', { reason: row.voidReason ?? '' }) : null,
+      // « — {reason}» only when there is one (P:9391).
+      isVoid
+        ? row.voidReason
+          ? t('finance.movement.void', { reason: row.voidReason })
+          : t('finance.movement.voidNoReason')
+        : null,
     ],
   ];
   return (

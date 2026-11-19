@@ -150,7 +150,9 @@ describe('Ziyan record form (I-11 .. I-18, I-20)', () => {
     signInAs('sahib@shoomla.az');
     const view = renderApp(`${MODULE_PATHS.finance}?tab=write-offs`);
     await screen.findByText(t('finance.writeOffs.note'));
-    await view.user.click(screen.getByRole('button', { name: t('finance.writeOffForm.new') }));
+    await view.user.click(
+      screen.getByRole('button', { name: t('finance.tabs.write-offs.action') }),
+    );
     const dialog = within(
       await screen.findByRole('dialog', { name: t('finance.writeOffForm.title') }),
     );
@@ -344,7 +346,9 @@ test('en locale: the Şamaxı Ziyan form and the row card take the term as typed
     useFarmScopeStore.setState({ selection: 'f2' });
     signInAs('sahib@shoomla.az');
     const { user } = renderApp(`${MODULE_PATHS.finance}?tab=write-offs`);
-    await user.click(await screen.findByRole('button', { name: t('finance.writeOffForm.new') }));
+    await user.click(
+      await screen.findByRole('button', { name: t('finance.tabs.write-offs.action') }),
+    );
     const dialog = within(
       await screen.findByRole('dialog', { name: t('finance.writeOffForm.title') }),
     );

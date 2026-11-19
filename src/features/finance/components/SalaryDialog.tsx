@@ -279,7 +279,13 @@ export function SalaryDialog({
       {isEarly && picked.length > 0 && (
         <div className="my-2 flex flex-col gap-2 rounded-control border border-warning-border bg-warning-tint px-3 py-[10px]">
           <p className="text-label leading-normal font-semibold text-warning-strong">
-            {t('finance.salary.early')}
+            {/* The dialog's month, «Noyabr 2026 hələ bitməyib» (P:17027). */}
+            {t('finance.salary.early', {
+              month: t(
+                `finance.salary.months.m${month.slice(5, 7)}` as 'finance.salary.months.m01',
+              ),
+              year: month.slice(0, 4),
+            })}
           </p>
           <input
             value={earlyReason}

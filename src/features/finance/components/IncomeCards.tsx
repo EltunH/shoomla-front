@@ -66,6 +66,7 @@ export function SalesSummaryCard({
   };
   const denominator = summary?.denominator;
   const writeOffs = summary?.writeOffs;
+  const isLoss = (summary?.margin ?? 0) < 0;
   return (
     <section className={cn(CARD, 'p-[18px]')}>
       <h2 className={cn(TITLE, 'mb-[14px]')}>
@@ -100,11 +101,21 @@ export function SalesSummaryCard({
           <span aria-hidden className="text-base font-bold text-disabled">
             =
           </span>
-          <div className="ms-auto rounded-[10px] border border-brand-100 bg-brand-50 px-4 py-2">
-            <div className="text-[11px] font-semibold text-brand-700">
+          {/* A negative margin is red (owner OQ-4 a; the prototype keeps it green, P:1453). */}
+          <div
+            className={cn(
+              'ms-auto rounded-[10px] border px-4 py-2',
+              isLoss ? 'border-danger-border bg-danger-tint' : 'border-brand-100 bg-brand-50',
+            )}
+          >
+            <div
+              className={cn('text-[11px] font-semibold', isLoss ? 'text-danger' : 'text-brand-700')}
+            >
               {t('finance.income.margin')}
             </div>
-            <div className={cn(FIGURE, 'text-brand-700')}>{money(summary?.margin)}</div>
+            <div className={cn(FIGURE, isLoss ? 'text-danger' : 'text-brand-700')}>
+              {money(summary?.margin)}
+            </div>
           </div>
         </div>
       )}

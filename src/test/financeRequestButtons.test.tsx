@@ -668,7 +668,7 @@ describe('S4 request buttons (finance)', () => {
   test('RB-53: the Ziyan record «Qeyd et» sends one POST, busy, «İmtina» locked meanwhile', async () => {
     const posts = recordRequests('POST', /\/v1\/finance\/write-offs$/);
     const { user } = await openWriteOffs();
-    await user.click(screen.getByRole('button', { name: t('finance.writeOffForm.new') }));
+    await user.click(screen.getByRole('button', { name: t('finance.tabs.write-offs.action') }));
     const title = t('finance.writeOffForm.title');
     const dialog = within(await screen.findByRole('dialog', { name: title }));
     const parcel = dialog.getByRole('combobox', { name: /^Kvartal/ });

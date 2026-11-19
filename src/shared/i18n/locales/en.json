@@ -3176,7 +3176,8 @@
         "action": "New lot"
       },
       "write-offs": {
-        "label": "Losses"
+        "label": "Losses",
+        "action": "New"
       }
     },
     "cash": {
@@ -3253,6 +3254,7 @@
       "note": "Note",
       "status": "Status",
       "void": "VOIDED — {{reason}}",
+      "voidNoReason": "VOIDED",
       "kinds": {
         "SALE": {
           "title": "Sale — cash in",
@@ -3521,7 +3523,6 @@
       "csvTitle": "Download the loss journal as CSV — follows the filters"
     },
     "writeOffForm": {
-      "new": "New record",
       "title": "Loss record",
       "date": "Date",
       "category": "Category",
@@ -4103,9 +4104,9 @@
       },
       "subtitle": "{{farms}} · expense (Labour)",
       "howItWorks": "ⓘ how it works",
-      "info": "A salary belongs to the kassa of the employee's own farm: «Paid» leaves the kassa, «To pay» becomes a debt (closed in Kassa with «Pay»). An advance is taken off automatically. You can change the amount for this month only; the card stays.",
+      "info": "A salary belongs to the kassa of the employee's own farm: «Paid» leaves the kassa, «To pay» becomes a debt (closed in Kassa with «Pay»). An advance is taken off automatically. You can change the amount for this month only: the card stays, a reason is required. The same month is not calculated twice. It is a whole-farm cost: it goes into the cost price by weight share.",
       "month": "Month",
-      "early": "This month has not ended: you are recording the salary early. A reason is required (for example the employee leaves soon, or an advance becomes salary).",
+      "early": "{{month}} {{year}} has not ended: you are recording the salary early. A reason is required (for example the employee leaves soon, or an advance becomes salary).",
       "earlyReason": "Reason (required)",
       "sub": "{{position}} · pay day: {{payday}}",
       "cardChanged": "card {{card}} · changed",

@@ -41,8 +41,8 @@ const PRIMARY = {
   capex: 'finance.tabs.capex.action',
   shipments: 'finance.tabs.shipments.action',
   'storage-lots': 'finance.tabs.storage-lots.action',
-  // «+ Yeni qeyd» opens the Ziyan modal (P:16432; the label is the empty text's, P:13607).
-  'write-offs': 'finance.writeOffForm.new',
+  // «Yeni» opens the Ziyan modal: `actionMap.maliyye` has no ziyan entry (P:8684, P:16758, audit F2-09).
+  'write-offs': 'finance.tabs.write-offs.action',
 } as const satisfies Record<FinanceTab, string | null>;
 
 /** Sub-tabs whose header form is built (FINANCE_SPEC 8): the others show «tezliklə». */

@@ -3605,7 +3605,7 @@ test('Ziyan: a written value opens again and an empty field clears it', async ()
 // F12 «+ Yeni qeyd» (17p-3, AN-110 mocked).
 const openRecord = async () => {
   const view = await openWriteOffs();
-  await view.user.click(screen.getByRole('button', { name: t('finance.writeOffForm.new') }));
+  await view.user.click(screen.getByRole('button', { name: t('finance.tabs.write-offs.action') }));
   const dialog = within(
     await screen.findByRole('dialog', { name: t('finance.writeOffForm.title') }),
   );

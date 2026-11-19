@@ -16,7 +16,7 @@ async function openRecord() {
   signInAs('sahib@shoomla.az');
   const view = renderApp(`${MODULE_PATHS.finance}?tab=write-offs`);
   await screen.findByText(t('finance.writeOffs.note'));
-  await view.user.click(screen.getByRole('button', { name: t('finance.writeOffForm.new') }));
+  await view.user.click(screen.getByRole('button', { name: t('finance.tabs.write-offs.action') }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Ziyan qeydi' }));
   fireEvent.change(dialog.getByRole('combobox', { name: 'Kateqoriya' }), {
     target: { value: 'MATERIAL' },

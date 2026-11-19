@@ -441,7 +441,8 @@ export function WriteOffRecordDialog({
           {t('finance.writeOffForm.infraHint', terms)}
         </p>
       )}
-      {!isMaterial && (
+      {/* `zyNotMat` (P:16918): Məhsul and Digər only; Texnika and İnfrastruktur have their own notes. */}
+      {!isMaterial && !isMachinery && category !== 'INFRASTRUCTURE' && (
         <p className="mb-3 text-badge leading-normal text-subtle">
           {t('finance.writeOffForm.journalOnly')}
         </p>
