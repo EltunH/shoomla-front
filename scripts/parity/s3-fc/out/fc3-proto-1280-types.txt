@@ -1,0 +1,15 @@
+T Gəlir initial: {"value":"fin","hint":"Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa) — Quba Bağı (yuxarıda seçilmiş bağ) · 168 sətir. «İxrac et» faylı yükləyir."}
+T options: ["ziyan=Ziyan jurnalı (filtrə tabe)","fin=Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa)","fw=Sahə işləri jurnalı","maya=Maya dəyəri cədvəli","mayaiz=Maya izahatı (qeyd-qeyd)","audit=Audit jurnalı","anbar=Anbar balansı (materiallar + istinad bayrağı)","cilame=Çiləmə jurnalı (dərman/gübrə işləri — sertifikasiya)","kvartal=Kvartallar (sahə, ağac, sort, torpaq sahibi, icarə)","tabel=Davamiyyət tabeli (seçilmiş ay)"]
+T drawer: {"box":"560x900","text":["Hesabat ixracı","Sistem mövcud datadan hesabatı özü çıxarır","Hesabat tipi","Ziyan jurnalı (filtrə tabe)","Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa)","Sahə işləri jurnalı","Maya dəyəri cədvəli","Maya izahatı (qeyd-qeyd)","Audit jurnalı","Anbar balansı (materiallar + istinad bayrağı)","Çiləmə jurnalı (dərman/gübrə işləri — sertifikasiya)","Kvartallar (sahə, ağac, sort, torpaq sahibi, icarə)","Davamiyyət tabeli (seçilmiş ay)","Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa) — Quba Bağı (yuxarıda seçilmiş bağ) · 168 sətir. «İxrac et» faylı yükləyir.","Fayl CSV UTF-8 (BOM) formatındadır — Excel birbaşa açır. Native .xlsx generasiyası backend mərhələsindədir.","Ləğv et","İxrac et"]}
+T hint fin: "Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa) — Quba Bağı (yuxarıda seçilmiş bağ) · 168 sətir. «İxrac et» faylı yükləyir."
+T hint maya: "Maya dəyəri cədvəli — Quba Bağı (yuxarıda seçilmiş bağ) · 6 sətir. «İxrac et» faylı yükləyir."
+T hint mayaiz: "Maya izahatı (qeyd-qeyd) — Quba Bağı (yuxarıda seçilmiş bağ) · 134 sətir. «İxrac et» faylı yükləyir."
+T hint audit: "Audit jurnalı — Quba Bağı (yuxarıda seçilmiş bağ) · 1882 sətir. «İxrac et» faylı yükləyir."
+T Escape keeps the drawer: true
+T Məsrəf initial: {"value":"fin","hint":"Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa) — Quba Bağı (yuxarıda seçilmiş bağ) · 168 sətir. «İxrac et» faylı yükləyir."}
+T Kassa initial: {"value":"fin","hint":"Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa) — Quba Bağı (yuxarıda seçilmiş bağ) · 168 sətir. «İxrac et» faylı yükləyir."}
+T Sərmayə initial: {"value":"fin","hint":"Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa) — Quba Bağı (yuxarıda seçilmiş bağ) · 168 sətir. «İxrac et» faylı yükləyir."}
+T Maya initial: {"value":"maya","hint":"Maya dəyəri cədvəli — Quba Bağı (yuxarıda seçilmiş bağ) · 6 sətir. «İxrac et» faylı yükləyir."}
+T Ziyan initial: {"value":"ziyan","hint":"Ziyan jurnalı (filtrə tabe) — Quba Bağı (yuxarıda seçilmiş bağ) · 12 sətir. «İxrac et» faylı yükləyir."}
+T Göndərmələr initial: {"value":"fin","hint":"Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa) — Quba Bağı (yuxarıda seçilmiş bağ) · 168 sətir. «İxrac et» faylı yükləyir."}
+T Saxlama lotları initial: {"value":"fin","hint":"Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa) — Quba Bağı (yuxarıda seçilmiş bağ) · 168 sətir. «İxrac et» faylı yükləyir."}

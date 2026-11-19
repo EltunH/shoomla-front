@@ -1,0 +1,8 @@
+R0 Mühasib MS-116 opened: true
+R1 Mühasib edit box: {"box":"812x103","value":"2026-10-26","inputBox":"136x35","buttons":[],"lines":["Məbləğ, tərəf və kateqoriya dəyişmir — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın)."],"red":[]}
+R2 Mühasib toasts after save: ["✓\nYadda saxlanıldı\n×","✓\nTarix yeniləndi: 01.10.2026\n×"]
+R3 Mühasib lines after save: ["MS-116 · Əmək","Tərəf","Bəxtiyar Vahabzadə","Yaranma tarixi","01.10.2026 · Elçin Şəfa","Qeydin məbləği"]
+R0 QA-S Baxış MS-094 opened: true
+R1 QA-S Baxış edit box: {"box":"812x103","value":"2026-10-21","inputBox":"136x35","buttons":[],"lines":["Məbləğ, tərəf və kateqoriya dəyişmir — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın)."],"red":[]}
+R2 QA-S Baxış toasts after save: ["!\nRolunuz bu modulda YALNIZ BAXIR — dəyişiklik yazılmadı.\n×","✓\nTarix yeniləndi: 01.10.2026\n×"]
+R3 QA-S Baxış lines after save: ["MS-094 · Əmək","Tərəf","QA-S Nərgiz Əliyeva","Yaranma tarixi","21.10.2026 · Elçin Şəfa","Qeydin məbləği"]

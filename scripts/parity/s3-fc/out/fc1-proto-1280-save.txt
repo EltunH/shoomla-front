@@ -1,0 +1,5 @@
+S0 MS-116 lines: ["MS-116 · Əmək","Tərəf","Bəxtiyar Vahabzadə","Yaranma tarixi","26.10.2026 · Elçin Şəfa","Qeydin məbləği","600 ₼","Status"]
+S1 2026-10-20: {"box":"812x103","value":"2026-10-20","inputBox":"136x35","buttons":["Tarixi saxla|rgb(22, 163, 74)|pointer|97x33"],"lines":["Məbləğ, tərəf və kateqoriya dəyişmir — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın)."],"red":[]}
+S2 toasts after a double click: ["✓\nYadda saxlanıldı\n×","✓\nTarix yeniləndi: 20.10.2026\n×"]
+S3 modal after save: {"edit":{"box":"812x103","value":"2026-10-20","inputBox":"136x35","buttons":[],"lines":["Məbləğ, tərəf və kateqoriya dəyişmir — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın)."],"red":[]},"lines":["MS-116 · Əmək","Tərəf","Bəxtiyar Vahabzadə","Yaranma tarixi","20.10.2026 · Elçin Şəfa","Qeydin məbləği","600 ₼","Status"]}
+S4 list row after save: "Bəxtiyar Vahabzadə · MS-116 20.10.2026 Əmək Sentyabr 2026 maaşı — Quba Bağı · qeyd: 2026-09 aylıq maaşı · Fəhlə · avto-hazırlandı, təsdiq: Elçin Şəfa veriləcək 600 ₼ Ödə"

@@ -1,0 +1,13 @@
+E0 sale ok, tara off: save: {"x":1107,"y":843,"w":125,"h":39,"backgroundColor":"rgb(22, 163, 74)","cursor":"pointer"}
+E1 tara on, qty empty: save: {"x":1107,"y":843,"w":125,"h":39,"backgroundColor":"rgb(203, 213, 225)","cursor":"not-allowed"}
+E2 qty «0»: {"qty":"0","bal":"anbarda: 20anbarda: 20","msgs":[],"save":{"x":1107,"y":843,"w":125,"h":39,"backgroundColor":"rgb(203, 213, 225)","cursor":"not-allowed"}}
+E2 qty «-1»: {"qty":"-1","bal":"anbarda: 20anbarda: 20","msgs":[],"save":{"x":1107,"y":843,"w":125,"h":39,"backgroundColor":"rgb(203, 213, 225)","cursor":"not-allowed"}}
+E2 qty «2.5»: {"qty":"2.5","bal":"anbarda: 20anbarda: 20","msgs":[],"save":{"x":1107,"y":843,"w":125,"h":39,"backgroundColor":"rgb(22, 163, 74)","cursor":"pointer"}}
+E2 qty «20»: {"qty":"20","bal":"anbarda: 20anbarda: 20","msgs":[],"save":{"x":1107,"y":843,"w":125,"h":39,"backgroundColor":"rgb(22, 163, 74)","cursor":"pointer"}}
+E2 qty «21»: {"qty":"21","bal":"anbarda: 20anbarda: 20","msgs":["Anbarda bu qədər yoxdur.|rgb(220, 38, 38)|11px"],"save":{"x":1107,"y":843,"w":125,"h":39,"backgroundColor":"rgb(203, 213, 225)","cursor":"not-allowed"}}
+E2 qty «99999»: {"qty":"99999","bal":"anbarda: 20anbarda: 20","msgs":["Anbarda bu qədər yoxdur.|rgb(220, 38, 38)|11px"],"save":{"x":1107,"y":843,"w":125,"h":39,"backgroundColor":"rgb(203, 213, 225)","cursor":"not-allowed"}}
+E3 type «Plastik yeşik»: "anbarda: 20anbarda: 20"
+E3 type «Taxta palet»: "anbarda: 1anbarda: 1"
+E3 type «Bim»: "anbarda: 535anbarda: 535"
+E3 type «dwadsaw»: "anbarda: 0anbarda: 0"
+E4 Qayıtmır on a type without a price: ["Kataloqda qiymət yoxdur — maya sətri yazılmayacaq; növə qiymət verin.|rgb(180, 83, 9)|10.5px","«Qayıdır» → adi göndərmə (geri gözlənilir). «Qayıtmır» (export yeşiyi) → dəyəri avto Məsrəfə (Qablaşdırma) yazılır — mayaya girir, kassaya toxunmur (pulu alışda çıxıb).|rgb(148, 163, 184)|10.5px"]
