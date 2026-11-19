@@ -56,7 +56,8 @@ export function StorageLotForm({
   onClose,
   onCreated,
 }: {
-  activeFarmId: string | null;
+  /** The orchard picked in the header: a write needs one («Bütün bağlar» is view only, OQ-2 c). */
+  activeFarmId: string;
   onClose: () => void;
   onCreated: (lot: { id: string; docNo: string; product: string }) => void;
 }) {
@@ -67,7 +68,7 @@ export function StorageLotForm({
   const [clientUuid] = useState(() => crypto.randomUUID());
   const [isPurchase, setIsPurchase] = useState(false);
   const [date, setDate] = useState(todayIso());
-  const [farmId, setFarmId] = useState(activeFarmId ?? user.farms[0]?.id ?? '');
+  const [farmId, setFarmId] = useState(activeFarmId);
   const [product, setProduct] = useState('');
   const [lines, setLines] = useState<Line[]>(() => [newLine()]);
   const [overReason, setOverReason] = useState('');

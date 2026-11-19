@@ -1,7 +1,9 @@
 # BW7 - «Bütün bağlar» is view only in Maliyyə too (OQ-2 c) - inventory and behaviour table
 
-Status: draft (2026-11-19, written while BW3 / BW5 were being built; not built, no tests yet). Group BW has no gate
-(`task_plan.md:781`); the builder's own live run stays.
+Status: built (BW7, 2026-11-19; defaults Q478 a, Q479 a, new Q480 a; build table at the end). Group BW has no gate
+(`task_plan.md:781`); the builder's own live run is `scripts/parity/s3-bw/bw7-app.mjs` (out: `bw7-app-1280.txt`,
+`bw7-app-390.txt`, the app before the change in `bw7-app-before-1280.txt`) and `bw7-proto.mjs` (out:
+`bw7-proto-1280.txt`).
 
 Line numbers in `src/` were read on 2026-11-19 from the working tree while another agent was editing `src/`: grep again
 before editing. «Hidden today» below is read from the code, not checked live in this draft.
@@ -181,3 +183,57 @@ bağlar» opens the drawer on a concrete farm with its types». Other finance te
   owner chose «c (the app today)», so it stays as built.
 - `financePermissions(` is called role-only 18 times in 15 files of `src/features/finance/components` (grep); a per-site
   `&& farmId !== null` would repeat the condition at each (the reason for code path 1).
+
+## Live check before the build (2026-11-19)
+
+- Prototype (`out/bw7-proto-1280.txt`, owner data, Sahib, «Bütün bağlar»): it writes there as the draft says: Gəlir
+  «Yeni gəlir»; Məsrəf «Yeni məsrəf», «Maaş hesabla», 15 «Ödə»; Kassa «Kassa əməliyyatı», «Təsdiqlə», 20 «Ödə»,
+  «Ödəniş al», 7 «Kassanı say», 7 «Ödənişi ləğv et»; Sərmayə 1 «Ödə»; Göndərmələr / Saxlama lotları / Ziyan their
+  «Yeni…»; Maya none; no «Bütün bağlar» notice on any tab; «Yeni gəlir» opens on Quba Bağı (P:16623). The lock chip
+  was not reached by the script; P:16107, P:16128-16129 re-read from the source. These rows stay overruled by OQ-2 c.
+- App before (`out/bw7-app-before-1280.txt`, teskilat@ / bos@ / muhasib@ under «Bütün bağlar»): every write the table
+  lists was open (primaries, row ×, «Ödə» / «Ödəniş al», «Kassanı say», «Təsdiqlə», load / lot «+ Xərc əlavə et» and
+  «Yekunlaşdır», the lock dialog's date and «Saxla»); «Dəyiş» (W-17) and «+ İlkin qalıq» (W-11) already hidden, «Maaş
+  hesabla» disabled (W-12); menecer@ had 4 + 9 wage «Ödə». As the draft says.
+- Corrections: A-20 «role banner» is not there: Maliyyə shows no read-only callout to baxis@ on any farm (before and
+  after; the prototype has `roBannerHas`, P:16791). Pre-existing, not part of BW7, left as found.
+
+## Build (BW7, 2026-11-19)
+
+| #          | result            | where                                                                                                                                                                                                                                                                                                       |
+| ---------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| W-1        | built (OQ-2 c)    | `permissions.ts` `useFinancePermissions()` (every write flag off under «Bütün bağlar»); `FinanceView.tsx` reads it                                                                                                                                                                                          |
+| W-2        | n-a               | pre-existing dead code in `FinanceView.tsx` (the `!LIVE.has(tab)` primary; every primary tab is in `LIVE`): not touched                                                                                                                                                                                     |
+| W-3        | built             | the prefill gate reads `permissions.canWrite`, now farm aware: no drawer under «Bütün bağlar»; test A-17                                                                                                                                                                                                    |
+| W-4        | built (Q479 a)    | `PeriodLockDialog.tsx`: under «Bütün bağlar» no date row, no «Saxla»; `finance.lockDialog.pickFarm` (az / en) for the Sahib and a delegate, `notOwner` for the others; `isAll` starts false; test A-15                                                                                                      |
+| W-5, W-6   | built             | `canCount` / `onReturn` come from the hook; tests A-4, A-22                                                                                                                                                                                                                                                 |
+| W-7        | built             | `CashbookCard.tsx` hook                                                                                                                                                                                                                                                                                     |
+| W-8        | built             | `TodaySection.tsx` hook                                                                                                                                                                                                                                                                                     |
+| W-9        | built             | `BalanceBits.tsx` `PayButton` hook (`canWrite`, `canPayWages`); tests A-5, A-7, A-18                                                                                                                                                                                                                        |
+| W-10       | built             | `NisyeDetailDialog.tsx` hook; test A-6                                                                                                                                                                                                                                                                      |
+| W-11       | built (unchanged) | `OpeningBalanceDialog.tsx` already needs one farm                                                                                                                                                                                                                                                           |
+| W-12       | built (unchanged) | «Maaş hesabla» stays disabled with `finance.salary.pickFarm` (`ExpenseView` keeps the role rights); test A-7                                                                                                                                                                                                |
+| W-13       | built (unchanged) | `ExpenseCards.tsx` already needs one farm                                                                                                                                                                                                                                                                   |
+| W-14       | built             | `ExpenseTable.tsx` hook; the purchase void needs one farm too; tests A-7, A-9, A-10                                                                                                                                                                                                                         |
+| W-15       | built             | `IncomeCards.tsx` hook; test A-9                                                                                                                                                                                                                                                                            |
+| W-16       | built (unchanged) | `ExpenseDetailDialog.tsx` reads the hook instead of its own `!isAllFarms`                                                                                                                                                                                                                                   |
+| W-17       | built (unchanged) | `CapexCards.tsx` already needs one farm                                                                                                                                                                                                                                                                     |
+| W-18       | built             | `CostPriceView.tsx` hook; test A-11                                                                                                                                                                                                                                                                         |
+| W-19..W-21 | built             | `ShipmentCard.tsx` hook (add cost, reminder input, close / reopen); test A-12                                                                                                                                                                                                                               |
+| W-22, W-23 | built             | `StorageLotDialog.tsx` hook; tests A-13, A-22                                                                                                                                                                                                                                                               |
+| W-24       | built             | `WriteOffsView` `canWrite` from `FinanceView`; tests A-14, A-22                                                                                                                                                                                                                                             |
+| W-25       | built             | reached only through W-14                                                                                                                                                                                                                                                                                   |
+| W-26       | built (removed)   | `CashOperationDrawer.tsx` free mode («Haradan» / «Haraya», the kassa select, keys `finance.cashOp.from`, `.to`, `.ops.TRANSFER.descAll` az + en) and the `?? farms[0]` fallbacks of the Məsrəf, Gəlir, Sərmayə, lot and Ziyan forms; `activeFarmId: string`; `FinanceView` mounts a drawer only with a farm |
+| A-1, A-2   | built (Q478 a)    | `finance.allFarmsNotice` (az / en) under the tab strip for the finance writers; tests A-1 (8 tabs), A-19, A-21                                                                                                                                                                                              |
+| A-3, A-22  | built             | one farm brings every write back; tests A-3, A-22 (4); live «Sezon Bağı»                                                                                                                                                                                                                                    |
+| A-4..A-14  | built             | tests A-4 .. A-14 (A-8 = the existing FC1 test, re-run green)                                                                                                                                                                                                                                               |
+| A-15, A-16 | built (Q479 a)    | tests A-15, A-16                                                                                                                                                                                                                                                                                            |
+| A-17       | built             | test A-17                                                                                                                                                                                                                                                                                                   |
+| A-18       | built (Q480 a)    | no wage «Ödə»; the Manager sees no notice (writers only)                                                                                                                                                                                                                                                    |
+| A-19..A-21 | built             | tests A-19, A-20, A-21; the A-20 «role banner» is not there (see corrections)                                                                                                                                                                                                                               |
+| A-23       | built             | live 390: «İxrac» alone in the header, 83x34; notice 362x78 (land 362x78, materials 362x60 with a shorter text), 12.5px, same colours; no page overflow on any tab                                                                                                                                          |
+
+Older tests moved to the new rule, same intent: `financeIncomeTaraFc2` B-21, `finance.test.tsx` (bağlararası «Bütün
+bağlar» part, `openLoad` on the load's orchard), `financeRequestButtons` RB-45, `financeTermF2f` I-12 and the two
+drawer-term cases (now Şamaxı screen with Quba picked), `financeWeightsTonsFc4` W-12, `materialsTaraCount` I-18 (the
+`taraCount` entry reached through the history).

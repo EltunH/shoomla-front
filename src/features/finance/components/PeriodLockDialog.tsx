@@ -40,7 +40,7 @@ function lastMonthEnd(today: string) {
 }
 
 type PeriodLockDialogProps = {
-  /** The selected farm; null = «Bütün bağlar», where the lock is set for every farm (P:15899). */
+  /** The selected farm; null = «Bütün bağlar», where the dialog only reads each farm's lock (Q479 a, BW7). */
   farmId: string | null;
   onClose: () => void;
 };
@@ -51,7 +51,9 @@ type PeriodLockDialogProps = {
  * R52-Q1). Moving the lock forward is free; pulling it back or clearing it opens a closed period and needs a reason.
  * The Sahib saves (S16:166), and a delegate moves it forward (R-54, owner Q330 a, mocked AN-107); the other readers
  * see the dates and a notice. The Sahib's notice of a delegate's change is the backend's (AN-107); the open items
- * before the save come from the mocked dry run (AN-107).
+ * before the save come from the mocked dry run (AN-107). Under «Bütün bağlar» nobody writes (OQ-2 c, owner Q479 a; the
+ * prototype sets every farm there, P:16107): each farm's lock is read, the writer is sent to pick one farm, where
+ * «Bütün bağlara eyni» still sets all of them.
  */
 export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
   const { t } = useTranslation();
@@ -59,7 +61,8 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
   const isOwner = financePermissions(role).canLock;
   // A delegate the Sahib named (R-54, AN-107; set in Reyestr › Sistem girişi & Rollar › Kassa icazəsi) moves the lock
   // forward only; opening a closed period and clearing stay the Sahib's.
-  const canLock = isOwner || lockManager === true;
+  const isAllFarms = farmId === null;
+  const canLock = !isAllFarms && (isOwner || lockManager === true);
   const settings = useFarmSettingsList(farms.map((farm) => farm.id));
   const setLock = useSetLockDateMutation();
   const queryClient = useQueryClient();
@@ -71,7 +74,7 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
     : farms.reduce((latest, farm) => (lockOf(farm.id) > latest ? lockOf(farm.id) : latest), '');
   const [draft, setDraft] = useState<string | null>(null);
   const [reason, setReason] = useState('');
-  const [isAll, setIsAll] = useState(farmId === null);
+  const [isAll, setIsAll] = useState(false);
   const value = draft ?? shownLock;
   const targets = isAll || !farmId ? farms.map((farm) => farm.id) : [farmId];
   const isValidDay = ISO_DAY.test(value);
@@ -196,14 +199,16 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
           >
             {t('finance.lockDialog.close')}
           </Button>
-          <Button
-            onClick={() => inFlight.run(save)}
-            disabled={!canSave}
-            loading={inFlight.pending}
-            className={cn(FOOTER_BUTTON, 'bg-warning font-bold hover:bg-warning-strong')}
-          >
-            {t('finance.lockDialog.save')}
-          </Button>
+          {!isAllFarms && (
+            <Button
+              onClick={() => inFlight.run(save)}
+              disabled={!canSave}
+              loading={inFlight.pending}
+              className={cn(FOOTER_BUTTON, 'bg-warning font-bold hover:bg-warning-strong')}
+            >
+              {t('finance.lockDialog.save')}
+            </Button>
+          )}
         </>
       }
     >
@@ -239,31 +244,33 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
           </button>
         </div>
       )}
-      <div className="mb-[10px] flex flex-wrap items-center gap-[9px]">
-        <Input
-          type="date"
-          aria-label={t('finance.lockDialog.date')}
-          value={value}
-          onChange={(event) => setDraft(event.target.value)}
-          className="min-h-0 w-auto rounded-control px-[11px] py-[9px] text-body"
-        />
-        <button
-          type="button"
-          onClick={() => setDraft(lastMonthEnd(todayIso()))}
-          className={cn(GHOST, 'border-border text-ink-3')}
-        >
-          {t('finance.lockDialog.lastMonthEnd')}
-        </button>
-        {isOwner && shownLock !== '' && (
+      {!isAllFarms && (
+        <div className="mb-[10px] flex flex-wrap items-center gap-[9px]">
+          <Input
+            type="date"
+            aria-label={t('finance.lockDialog.date')}
+            value={value}
+            onChange={(event) => setDraft(event.target.value)}
+            className="min-h-0 w-auto rounded-control px-[11px] py-[9px] text-body"
+          />
           <button
             type="button"
-            onClick={() => setDraft('')}
-            className={cn(GHOST, 'border-danger-border text-danger-strong')}
+            onClick={() => setDraft(lastMonthEnd(todayIso()))}
+            className={cn(GHOST, 'border-border text-ink-3')}
           >
-            {t('finance.lockDialog.clear')}
+            {t('finance.lockDialog.lastMonthEnd')}
           </button>
-        )}
-      </div>
+          {isOwner && shownLock !== '' && (
+            <button
+              type="button"
+              onClick={() => setDraft('')}
+              className={cn(GHOST, 'border-danger-border text-danger-strong')}
+            >
+              {t('finance.lockDialog.clear')}
+            </button>
+          )}
+        </div>
+      )}
       {openParts.length > 0 && (
         <p className={cn(NOTE, 'border-warning-border bg-warning-tint text-warning-strong')}>
           {t('finance.lockDialog.open', { list: openParts.join(' · ') })}
@@ -271,7 +278,11 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
       )}
       {!canLock && (
         <p className={cn(NOTE, 'border-warning-border bg-warning-tint text-warning')}>
-          {t('finance.lockDialog.notOwner')}
+          {t(
+            isAllFarms && (isOwner || lockManager === true)
+              ? 'finance.lockDialog.pickFarm'
+              : 'finance.lockDialog.notOwner',
+          )}
         </p>
       )}
       {isBackBlocked && (

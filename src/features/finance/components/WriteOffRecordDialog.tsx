@@ -52,7 +52,8 @@ export function WriteOffRecordDialog({
   activeFarmId,
   onClose,
 }: {
-  activeFarmId: string | null;
+  /** The orchard picked in the header: a write needs one («Bütün bağlar» is view only, OQ-2 c). */
+  activeFarmId: string;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -62,7 +63,7 @@ export function WriteOffRecordDialog({
   const [clientUuid] = useState(() => crypto.randomUUID());
   const [date, setDate] = useState(todayIso());
   const [category, setCategory] = useState<ManualWriteOffCategory>('PRODUCE');
-  const [farmId, setFarmId] = useState(activeFarmId ?? farms[0]?.id ?? '');
+  const [farmId, setFarmId] = useState(activeFarmId);
   const [parcelId, setParcelId] = useState('');
   const [materialId, setMaterialId] = useState('');
   const [machineId, setMachineId] = useState('');

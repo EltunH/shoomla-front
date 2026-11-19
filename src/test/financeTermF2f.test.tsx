@@ -2,7 +2,6 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
-import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { FARM_SETTINGS } from '@/mocks/fixtures';
 import { MODULE_PATHS } from '@/shared/config/routes';
@@ -203,7 +202,8 @@ test('free text «Sahə Lotu» on Quba: I-9 «bütün sahə lotu üzrə» and th
 });
 
 test('the Şamaxı load GS-003 «+ Xərc əlavə et»: the shipment hint «… ona görə parsel bölgüsü də yoxdur» (I-12)', async () => {
-  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  // The load's own orchard: «+ Xərc əlavə et» is a write, «Bütün bağlar» is view only (OQ-2 c, BW7).
+  useFarmScopeStore.setState({ selection: 'f2' });
   signInAs('sahib@shoomla.az');
   const { user } = renderApp(`${MODULE_PATHS.finance}?tab=shipments`);
   await user.click(
@@ -250,23 +250,26 @@ describe('Sərmayə drawer (I-14 .. I-18)', () => {
     expect(drawer.getByPlaceholderText('məs. 3 270 ağac, damla xətti 4 parsel')).toBeVisible();
   });
 
-  test('«Bütün bağlar»: the drawer keeps its «Bağ» orchard term (Şamaxı picked: «parsel»)', async () => {
-    const { user, drawer } = await openCapex(ALL_FARMS);
-    fireEvent.change(drawer.getByRole('combobox', { name: /^Bağ/ }), { target: { value: 'f2' } });
+  // «Bütün bağlar» opens no drawer since BW7 (OQ-2 c): the drawer's own «Bağ» term is checked the other way round.
+  test('Şamaxı screen, «Bağ» = Quba: the drawer takes Quba’s «Kvartal»', async () => {
+    const { user, drawer } = await openCapex('f2');
+    fireEvent.change(drawer.getByRole('combobox', { name: /^Bağ/ }), { target: { value: 'f1' } });
     const object = drawer.getByRole('combobox', { name: /^Obyekt/ });
-    await waitFor(() => expect(object).toHaveAttribute('placeholder', 'obyekt/parsel axtar…'));
-    expect(await optionsOf(user, object)).toContain('Şamaxı Bağı — Parsel: hamısı (4)');
+    await waitFor(() => expect(object).toHaveAttribute('placeholder', 'obyekt/kvartal axtar…'));
+    expect((await optionsOf(user, object)).join(' ')).not.toMatch(/parsel/i);
   });
 });
 
-test('«Bütün bağlar», expense «Bağ» = Şamaxı: «Parsel» (I-19)', async () => {
-  const { dialog, drawer } = await openExpense(ALL_FARMS, 'f2');
+// I-19 was «Bütün bağlar», «Bağ» = Şamaxı; that drawer no longer opens there (OQ-2 c, BW7): the screen's orchard and
+// the drawer's differ the other way round instead.
+test('Şamaxı screen, expense «Bağ» = Quba: «Kvartal» (I-19)', async () => {
+  const { dialog, drawer } = await openExpense('f2', 'f1');
   await waitFor(() =>
     expect(subtitle(dialog)).toBe(
-      'Parsel bölgüsü maya dəyərinə gedir; «veriləcək» təchizatçı borcu yaradır',
+      'Kvartal bölgüsü maya dəyərinə gedir; «veriləcək» təchizatçı borcu yaradır',
     ),
   );
-  expect(drawer.getByRole('button', { name: 'Parsel üzrə bölgü' })).toBeVisible();
+  expect(drawer.getByRole('button', { name: 'Kvartal üzrə bölgü' })).toBeVisible();
 });
 
 test('en locale: the Şamaxı drawer takes the term as typed (I-20)', async () => {

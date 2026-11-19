@@ -17,9 +17,8 @@ import { useWriteErrorText } from '@/features/farm-scope';
 import { isApiError } from '@/shared/api';
 import { Button, ConfirmDialog, ErrorState, Input, ListSkeleton, Modal, toast } from '@/shared/ui';
 import { useStorageLotCloseMutation } from '../api/useFinanceMutations';
-import { useCurrentUser } from '@/features/auth';
 import { useStorageLotQuery } from '../api/useFinanceQueries';
-import { financePermissions } from '../permissions';
+import { useFinancePermissions } from '../permissions';
 import { costLineRow, lotLocationText, perKgText } from '../records';
 import type { ExpenseLinkState, StorageLotCard, StorageLotRow } from '../types';
 
@@ -90,7 +89,7 @@ export function StorageLotDialog({
 
 function LotBody({ lot }: { lot: StorageLotCard }) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
+  const { canWrite } = useFinancePermissions();
   const navigate = useNavigate();
   const isClosed = lot.status === 'CLOSED';
   const kg = formatKg(lot.quantityGram);
@@ -202,7 +201,7 @@ function LotBody({ lot }: { lot: StorageLotCard }) {
       tone: 'text-ink',
     },
   ];
-  const canAddCost = !isClosed && financePermissions(role).canWrite;
+  const canAddCost = !isClosed && canWrite;
 
   return (
     <>
@@ -387,9 +386,9 @@ const REOPEN_REASON = 3;
 /** «Yenidən aç (səbəblə)» / «Yekunlaşdır» (P:4317-4318), Sahib only (R-42), each through its confirm (P:4376-4410). */
 function LotActions({ lot }: { lot: StorageLotCard }) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
+  const { canCloseLot } = useFinancePermissions();
   const [asking, setAsking] = useState<'close' | 'reopen' | null>(null);
-  if (!financePermissions(role).canCloseLot) return null;
+  if (!canCloseLot) return null;
   const isClosed = lot.status === 'CLOSED';
   return (
     <>

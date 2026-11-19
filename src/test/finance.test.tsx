@@ -650,14 +650,16 @@ test('bağlararası: NET per pair with the gross once money came back; «Qaytar�
   expect(out.getByRole('combobox', { name: t('finance.cashOp.otherFarm') })).toHaveValue('f1');
   cleanup();
 
-  // «Bütün bağlar»: «Haradan» is the debtor, «Haraya» the creditor.
+  // «Bütün bağlar» is view only (OQ-2 c, BW7): the pair is read there, «Qaytar» needs one orchard.
   useFarmScopeStore.setState({ selection: ALL_FARMS });
   const all = await openCashOf('Quba Bağı');
   await all.user.click(sectionCard(t('finance.balances.receivableInterFarm')));
-  await all.user.click(await screen.findByRole('button', { name: t('finance.interFarm.return') }));
-  const both = within(await screen.findByRole('dialog'));
-  expect(both.getByRole('combobox', { name: t('finance.cashOp.from') })).toHaveValue('f2');
-  expect(both.getByRole('combobox', { name: t('finance.cashOp.to') })).toHaveValue('f1');
+  expect(
+    await screen.findByText(
+      t('finance.interFarm.owes', { debtor: 'Şamaxı Bağı', creditor: 'Quba Bağı' }),
+    ),
+  ).toBeVisible();
+  expect(screen.queryByRole('button', { name: t('finance.interFarm.return') })).toBeNull();
 });
 
 test('bağlararası: readers see the debts without «Qaytar»', async () => {
@@ -3776,7 +3778,8 @@ test('Göndərmələr: the header «Yeni satış (göndərmə)» opens the Gəli
 // Load card in F6 (FINANCE_SPEC 2.6, 17q-2, AN-112 mocked).
 async function openLoad(docNo: string, email = 'sahib@shoomla.az') {
   signInAs(email);
-  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  // The load's own orchard: the card's writes need one, «Bütün bağlar» is view only (OQ-2 c, BW7).
+  useFarmScopeStore.setState({ selection: docNo === 'GS-003' ? 'f2' : 'f1' });
   const view = renderApp(`${MODULE_PATHS.finance}?tab=shipments`);
   await view.user.click(
     await screen.findByRole('button', { name: t('finance.shipments.openOf', { docNo }) }),

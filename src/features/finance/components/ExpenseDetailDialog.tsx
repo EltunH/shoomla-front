@@ -2,15 +2,14 @@ import { Info, Receipt } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCurrentUser } from '@/features/auth';
-import { useSelectedFarm, useWriteErrorText } from '@/features/farm-scope';
+import { useWriteErrorText } from '@/features/farm-scope';
 import { isApiError } from '@/shared/api';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, ErrorState, ListSkeleton, Modal, toast } from '@/shared/ui';
 import { useSetBusinessDateMutation } from '../api/useFinanceMutations';
 import { useExpenseDetailQuery } from '../api/useFinanceQueries';
-import { financePermissions } from '../permissions';
+import { useFinancePermissions } from '../permissions';
 import type { ExpenseDetail, ExpenseRow } from '../types';
 import { ShipmentActions, ShipmentCard } from './ShipmentCard';
 
@@ -71,9 +70,8 @@ export function ExpenseDetailDialog({
 
 function DetailBody({ data }: { data: ExpenseDetail }) {
   const { t } = useTranslation();
-  const { canWrite } = financePermissions(useCurrentUser().role);
-  const { isAllFarms } = useSelectedFarm();
-  const canFixDate = canWrite && !isAllFarms;
+  // «Bütün bağlar» is view only (Q372 a, OQ-2 c): the hook turns the write off there.
+  const { canWrite: canFixDate } = useFinancePermissions();
   const isDebt = data.state === 'OWED' || data.state === 'PARTIAL' || data.state === 'SETTLED';
   const isPaid = data.state === 'PAID';
   const lines: [string, ReactNode][] = [

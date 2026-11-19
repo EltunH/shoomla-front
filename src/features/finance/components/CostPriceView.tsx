@@ -11,7 +11,7 @@ import { cn } from '@/shared/lib/cn';
 import { formatDate, formatKg, formatManat, formatMoney, formatPerKg } from '@/shared/lib/format';
 import { Callout, ErrorState, ListSkeleton, Select } from '@/shared/ui';
 import { useMayaOverviewQuery } from '../api/useFinanceQueries';
-import { financePermissions } from '../permissions';
+import { useFinancePermissions } from '../permissions';
 import { EMPTY_MAYA_FILTERS, MAYA_PAGE } from '../records';
 import { useMayaSeasonViewStore } from '../store/useMayaSeasonViewStore';
 import type { MayaFilters, MayaFruit, MayaOverview, MayaParcel } from '../types';
@@ -376,7 +376,7 @@ function ParcelTable({
   onExplain: (parcelId: string, varietyId: string) => void;
 }) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
+  const { canWrite } = useFinancePermissions();
   const [isForecast, setIsForecast] = useState(false);
   // Here and not in the row: unsaved figures outlive a filter, a sort and the toggle (P:12046).
   const [drafts, setDrafts] = useState<Record<string, ForecastDraft>>({});
@@ -494,7 +494,7 @@ function ParcelTable({
               parcel={parcel}
               grid={grid}
               isForecast={isForecast}
-              canWrite={financePermissions(role).canWrite}
+              canWrite={canWrite}
               draft={drafts[parcel.parcelId]}
               onDraft={(draft) =>
                 setDrafts((current) => ({ ...current, [parcel.parcelId]: draft }))

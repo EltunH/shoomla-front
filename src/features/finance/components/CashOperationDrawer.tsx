@@ -49,8 +49,8 @@ const FORM_FIELD: Record<string, keyof Errors> = {
 
 /**
  * F4 «Kassa əməliyyatı» (FINANCE_SPEC 3.4, P:5993-6044, logic P:15707-15745): transfer between farms, owner withdrawal,
- * other cash in / out, and the farm's opening (Q52 a). With a farm picked above, the kassa is that farm's; a transfer
- * then asks the direction and the other farm. In «Bütün bağlar» the kassas are picked. The balances are
+ * other cash in / out, and the farm's opening (Q52 a). The kassa is the farm picked above («Bütün bağlar» is view only,
+ * OQ-2 c, BW7); a transfer asks the direction and the other farm. The balances are
  * `/accounts/cash`; the overdraft is the backend's preview answer (AN-96). `POST /v1/cash-operations` (FN-3).
  */
 export function CashOperationDrawer({
@@ -58,8 +58,8 @@ export function CashOperationDrawer({
   initial,
   onClose,
 }: {
-  /** null = «Bütün bağlar». */
-  activeFarmId: string | null;
+  /** The orchard picked in the header: its kassa. */
+  activeFarmId: string;
   /** A prefill, like the Məsrəf drawer's «Sahibkar qoyuluşu yaz» (P:15606): amount in manat as typed. */
   initial?: {
     op: CashOperationKind;
@@ -84,8 +84,6 @@ export function CashOperationDrawer({
   const [other, setOther] = useState(
     (initial?.from === activeFarmId ? initial.to : initial?.from) ?? '',
   );
-  const [from, setFrom] = useState(initial?.from ?? user.farms[0]?.id ?? '');
-  const [to, setTo] = useState(initial?.to ?? '');
   const [debt, setDebt] = useState(true);
   const [amount, setAmount] = useState(initial?.amount ?? '');
   const [date, setDate] = useState(initial?.date ?? todayIso());
@@ -96,17 +94,10 @@ export function CashOperationDrawer({
   const [errors, setErrors] = useState<Errors>({});
   const [overdraftFor, setOverdraftFor] = useState<string | null>(null);
 
-  const isLocked = activeFarmId !== null;
   const isTransfer = op === 'TRANSFER';
   // The kassa the money leaves (or, for money in, enters) and, for a transfer, the receiving one.
-  const farmId = isTransfer
-    ? isLocked
-      ? isIncoming
-        ? other
-        : activeFarmId
-      : from
-    : (activeFarmId ?? from);
-  const counterFarmId = isTransfer ? (isLocked ? (isIncoming ? activeFarmId : other) : to) : '';
+  const farmId = isTransfer && isIncoming ? other : activeFarmId;
+  const counterFarmId = isTransfer ? (isIncoming ? activeFarmId : other) : '';
   // The kassa orchard's term (owner Q128).
   const terms = termVars(useTerm(farmId || undefined));
   const isOut = OUT_OPS.includes(op);
@@ -131,13 +122,12 @@ export function CashOperationDrawer({
       amount: balance === undefined ? '…' : formatMoney(balance),
     });
   };
-  const kassaFarm = activeFarmId ?? from;
-  const canOpen = farms.some((farm) => farm.farmId === kassaFarm && !farm.hasOpening);
+  const canOpen = farms.some((farm) => farm.farmId === activeFarmId && !farm.hasOpening);
   const ops = canOpen ? [...OPS, 'OPENING' as const] : OPS;
 
   // The payer (or receiver) is at the kassa the money leaves (or enters); a transfer may be ordered from either farm.
-  const sourceEmployees = useEmployeesQuery(farmId || kassaFarm);
-  const counterEmployees = useEmployeesQuery(counterFarmId || farmId || kassaFarm);
+  const sourceEmployees = useEmployeesQuery(farmId || activeFarmId);
+  const counterEmployees = useEmployeesQuery(counterFarmId || farmId || activeFarmId);
   const toOptions = (people: { id: string; name: string; active: boolean }[]) =>
     people
       .filter((person) => person.active)
@@ -293,7 +283,7 @@ export function CashOperationDrawer({
       }}
       placeholder={t('finance.payment.personPlaceholder')}
       emptyText={t('finance.payment.noPerson')}
-      add={staff.add(farmId || kassaFarm, (id) => {
+      add={staff.add(farmId || activeFarmId, (id) => {
         onChange(id);
         touch();
       })}
@@ -363,18 +353,14 @@ export function CashOperationDrawer({
               </Select>
               <p className="mt-1.5 rounded-lg border border-divider bg-canvas px-[11px] py-2 text-badge leading-[1.55] text-muted">
                 {op === 'TRANSFER'
-                  ? isLocked
-                    ? t('finance.cashOp.ops.TRANSFER.descActive', {
-                        farm: nameOf(activeFarmId),
-                      })
-                    : t('finance.cashOp.ops.TRANSFER.descAll')
+                  ? t('finance.cashOp.ops.TRANSFER.descActive', { farm: nameOf(activeFarmId) })
                   : t(`finance.cashOp.ops.${op}.desc`, terms)}
               </p>
             </div>
           )}
         </Field>
 
-        {isTransfer && isLocked && (
+        {isTransfer && (
           <div className="flex flex-col gap-3">
             <div>
               <span className="mb-1.5 block text-label font-semibold text-ink-2">
@@ -419,30 +405,6 @@ export function CashOperationDrawer({
             </Field>
           </div>
         )}
-        {isTransfer && !isLocked && (
-          <div className="grid grid-cols-2 gap-3">
-            <Field label={t('finance.cashOp.from')} size="compact">
-              {(control) => (
-                <div>
-                  {farmSelect(control, from, (id) => {
-                    setFrom(id);
-                    // «Haradan» onto the «Haraya» farm: the target is asked again.
-                    if (id === to) setTo('');
-                  })}
-                  {from && <p className={SUB}>{balanceLine(from)}</p>}
-                </div>
-              )}
-            </Field>
-            <Field label={t('finance.cashOp.to')} size="compact" error={errors.other}>
-              {(control) => (
-                <div>
-                  {farmSelect(control, to, setTo, from)}
-                  {to && <p className={SUB}>{balanceLine(to)}</p>}
-                </div>
-              )}
-            </Field>
-          </div>
-        )}
         {isTransfer && (
           // The prototype's checkbox keeps the browser's 13px box (P:6011).
           <label className="flex cursor-pointer items-center gap-2 md:-mb-1">
@@ -459,7 +421,7 @@ export function CashOperationDrawer({
           </label>
         )}
 
-        {!isTransfer && isLocked && (
+        {!isTransfer && (
           <div>
             <span className="mb-1.5 block text-label font-semibold text-ink-2">
               {t('finance.payment.kassa')}{' '}
@@ -468,17 +430,6 @@ export function CashOperationDrawer({
             <div className={BOX}>{kassaBox(activeFarmId)}</div>
           </div>
         )}
-        {!isTransfer && !isLocked && (
-          <Field label={t('finance.payment.kassa')} size="compact">
-            {(control) => (
-              <div>
-                {farmSelect(control, from, setFrom)}
-                {from && <p className={SUB}>{balanceLine(from)}</p>}
-              </div>
-            )}
-          </Field>
-        )}
-
         {(op === 'CASH_IN' || op === 'CASH_OUT') && (
           <Field
             label={t('finance.cashOp.counterparty')}

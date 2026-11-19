@@ -2,12 +2,11 @@ import type { TFunction } from 'i18next';
 import { useState } from 'react';
 import { HandCoins, Receipt, Scale, Tags, TriangleAlert, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useCurrentUser } from '@/features/auth';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatKg, formatMoney, formatPerKg, formatTons } from '@/shared/lib/format';
 import { ErrorState, ListSkeleton } from '@/shared/ui';
 import { useOtherIncomeQuery, useProductBalanceQuery } from '../api/useFinanceQueries';
-import { financePermissions } from '../permissions';
+import { useFinancePermissions } from '../permissions';
 import type { IncomeSummary, SaleRow } from '../types';
 import { VoidExpenseDialog } from './VoidExpenseDialog';
 
@@ -217,8 +216,7 @@ export function ChannelsCard({ summary }: { summary: IncomeSummary | undefined }
 /** «Xidmət / Digər gəlir» (FINANCE_SPEC 2.1 item 3, P:1438-1457): only when rows exist (AN-97). */
 export function OtherIncomeCard({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
-  const { canWrite } = financePermissions(role);
+  const { canWrite } = useFinancePermissions();
   const other = useOtherIncomeQuery(farmId);
   const [voiding, setVoiding] = useState<SaleRow | null>(null);
   const rows = other.data?.items ?? [];

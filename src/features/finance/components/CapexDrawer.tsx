@@ -59,8 +59,8 @@ export function CapexDrawer({
   onClose,
   onTopUp,
 }: {
-  /** null = «Bütün bağlar»: the user's first farm. */
-  activeFarmId: string | null;
+  /** The orchard picked in the header: a write needs one («Bütün bağlar» is view only, OQ-2 c). */
+  activeFarmId: string;
   onClose: () => void;
   onTopUp: (topUp: TopUp) => void;
 }) {
@@ -69,7 +69,7 @@ export function CapexDrawer({
   const user = useCurrentUser();
   const save = useCreateExpenseMutation();
   const [clientUuid] = useState(() => crypto.randomUUID());
-  const [farmId, setFarmId] = useState(activeFarmId ?? user.farms[0]?.id ?? '');
+  const [farmId, setFarmId] = useState(activeFarmId);
   const [date, setDate] = useState(todayIso());
   const [categoryId, setCategoryId] = useState('');
   const [object, setObject] = useState('');
@@ -95,7 +95,7 @@ export function CapexDrawer({
   const employees = useEmployeesQuery(farmId);
   const staff = useNewStaff();
   const parcels = useActiveParcels(farmId);
-  // The form's own orchard names the parcels and the texts, also under «Bütün bağlar» (owner Q128, F2f I-18 / I-19).
+  // The form's own orchard names the parcels and the texts, also when it is not the header's (owner Q128, F2f I-18 / I-19).
   const parcelLabel = useParcelLabel(farmId || undefined);
   const terms = termVars(useTerm(farmId || undefined));
   const productName = useProductName(farmId);

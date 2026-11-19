@@ -3,12 +3,13 @@ import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
+import { useSelectedFarm } from '@/features/farm-scope';
 import { materialPermissions } from '@/features/materials';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { Badge } from '@/shared/ui';
 import { EXPENSE_MORE } from '../api/financeApi';
-import { financePermissions } from '../permissions';
+import { useFinancePermissions } from '../permissions';
 import { RECORD_TH, STATE_TONE } from '../records';
 import type { ExpenseList, ExpenseRow } from '../types';
 import { PayButton } from './BalanceBits';
@@ -175,8 +176,10 @@ export function ExpenseRowActions({
 }) {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
-  const { canWrite } = financePermissions(role);
-  const canVoidPurchase = materialPermissions(role).canWrite;
+  const { canWrite } = useFinancePermissions();
+  const { isAllFarms } = useSelectedFarm();
+  // A purchase is voided in its orchard too (OQ-2 c).
+  const canVoidPurchase = materialPermissions(role).canWrite && !isAllFarms;
   const canVoid =
     row.state !== 'VOID' &&
     row.source !== 'FIELD_WORK' &&

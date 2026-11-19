@@ -276,18 +276,18 @@ test('I-14: in «Bütün bağlar» the trash asks for one farm first', async () 
   expect(screen.queryByRole('dialog')).toBeNull();
 });
 
-test('I-18: «Sayıma keç» in «Bütün bağlar» asks for a farm outside the render (gate G-4)', async () => {
+// The finance void that writes the «Sayıma keç» entry is a one-orchard write since BW7 (OQ-2 c); the entry still reaches
+// Materiallar under «Bütün bağlar» through the history (Back / Forward after a farm switch).
+test('I-18: the «Sayıma keç» entry in «Bütün bağlar» asks for a farm outside the render (gate G-4)', async () => {
   const errors: string[] = [];
   const spy = vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => {
     errors.push(args.map(String).join(' '));
   });
-  tieSr001();
   signInAs('sahib@shoomla.az');
   useFarmScopeStore.getState().select(ALL_FARMS);
-  const { user } = renderApp(`${MODULE_PATHS.finance}?tab=capex`);
-  await voidRecord(user, 'SR-001');
-  const stale = within(await screen.findByRole('dialog', { name: 'Say balansı köhnə qaldı' }));
-  await user.click(stale.getByRole('button', { name: 'Sayıma keç' }));
+  const { router } = renderApp(`${MODULE_PATHS.finance}?tab=capex`);
+  await screen.findByRole('button', { name: t('finance.export') });
+  await act(() => router.navigate(MODULE_PATHS.materials, { state: { taraCount: true } }));
   expect(await screen.findByRole('alert')).toHaveTextContent(t('materials.tara.needFarm'));
   expect(screen.queryByRole('dialog', { name: COUNT })).toBeNull();
   spy.mockRestore();

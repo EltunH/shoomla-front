@@ -1,10 +1,9 @@
 import { Clock, Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useCurrentUser } from '@/features/auth';
 import { formatDate, formatDateTime, formatMoney, formatWeight } from '@/shared/lib/format';
 import { Button, ErrorState, ListSkeleton, Modal } from '@/shared/ui';
 import { useExpenseDetailQuery } from '../api/useFinanceQueries';
-import { financePermissions } from '../permissions';
+import { useFinancePermissions } from '../permissions';
 import type { ExpenseDetail } from '../types';
 
 /**
@@ -25,10 +24,10 @@ export function NisyeDetailDialog({
   onPay: (sale: ExpenseDetail) => void;
 }) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
+  const { canWrite } = useFinancePermissions();
   const detail = useExpenseDetailQuery(saleId);
   const data = detail.data;
-  const canPay = financePermissions(role).canWrite && (data?.remaining ?? 0) > 0;
+  const canPay = canWrite && (data?.remaining ?? 0) > 0;
 
   return (
     <Modal

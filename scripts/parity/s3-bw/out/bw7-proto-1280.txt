@@ -1,0 +1,11 @@
+header farm: "Bütün bağlar"
+Gəlir: {"writes":{"Yeni gəlir":1},"notice":false}
+Məsrəf: {"writes":{"Yeni məsrəf":1,"Maaş hesabla":1,"Ödə":15},"notice":false}
+Kassa: {"writes":{"Kassa əməliyyatı":1,"Təsdiqlə":1,"Ödə":20,"Ödəniş al":1,"Kassanı say":7,"Ödənişi ləğv et":7},"notice":false}
+Maya: {"writes":{},"notice":false}
+Sərmayə: {"writes":{"Ödə":1},"notice":false}
+Göndərmələr: {"writes":{"Yeni satış (göndərmə)":1},"notice":false}
+Saxlama lotları: {"writes":{"Yeni lot":1},"notice":false}
+Ziyan: {"writes":{"Yeni":1},"notice":false}
+Yeni gəlir drawer selects: ["Yerli + İxrac","Ödəniş — hamısı","Status — hamısı","Quba Bağı"]
+lock dialog: {"dates":0,"buttons":[]}

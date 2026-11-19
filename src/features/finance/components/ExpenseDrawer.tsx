@@ -120,8 +120,8 @@ export function ExpenseDrawer({
   onClose,
   onTopUp,
 }: {
-  /** null = «Bütün bağlar»: the user's first farm. */
-  activeFarmId: string | null;
+  /** The orchard picked in the header: a write needs one («Bütün bağlar» is view only, OQ-2 c). */
+  activeFarmId: string;
   /** «+ Xərc əlavə et» of a load or lot card: its farm, the Logistika category and the target linked (P:16015, P:12267). */
   link?: ExpenseLink | undefined;
   onClose: () => void;
@@ -132,7 +132,7 @@ export function ExpenseDrawer({
   const user = useCurrentUser();
   const save = useCreateExpenseMutation();
   const [clientUuid] = useState(() => crypto.randomUUID());
-  const [farmId, setFarmId] = useState(link?.farmId ?? activeFarmId ?? user.farms[0]?.id ?? '');
+  const [farmId, setFarmId] = useState(link?.farmId ?? activeFarmId);
   const [date, setDate] = useState(todayIso());
   // null = the backend's first category, like the prototype's «Əməliyyat» default (P:16436).
   const [categoryId, setCategoryId] = useState<string | null>(link?.categoryId ?? null);
@@ -194,7 +194,7 @@ export function ExpenseDrawer({
   const parcels = useActiveParcels(farmId);
   const archivedParcels = useArchivedParcels(farmId);
   const plantings = usePlantingsByParcel(farmId);
-  // The form's own orchard names the parcels and the texts, also under «Bütün bağlar» (owner Q128, F2f I-18 / I-19).
+  // The form's own orchard names the parcels and the texts, also when it is not the header's (owner Q128, F2f I-18 / I-19).
   const parcelLabel = useParcelLabel(farmId || undefined);
   const terms = termVars(useTerm(farmId || undefined));
   const productName = useProductName(farmId);

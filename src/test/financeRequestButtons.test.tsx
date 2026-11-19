@@ -1,6 +1,5 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
-import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { db } from '@/mocks/db';
 import { MODULE_PATHS } from '@/shared/config/routes';
@@ -464,7 +463,8 @@ describe('S4 request buttons (finance)', () => {
   test('RB-45: closing a load, the confirm «Təsdiqlə» sends one POST, busy meanwhile', async () => {
     const posts = recordRequests('POST', /\/v1\/finance\/shipments\/[^/]+\/close$/);
     signInAs('sahib@shoomla.az');
-    useFarmScopeStore.setState({ selection: ALL_FARMS });
+    // The load's own orchard: closing is a write, «Bütün bağlar» is view only (OQ-2 c, BW7).
+    useFarmScopeStore.setState({ selection: 'f1' });
     const { user } = renderApp(`${MODULE_PATHS.finance}?tab=shipments`);
     await user.click(
       await screen.findByRole('button', {

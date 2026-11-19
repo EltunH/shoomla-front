@@ -114,7 +114,8 @@ test('W-14: the Gəlir table «Miqdar» shows tons from 1 000 kq, kq below', asy
 
 test('W-12: the Məsrəf drawer chips of a load and a lot carry the weight in tons', async () => {
   signInAs('sahib@shoomla.az');
-  useFarmScopeStore.setState({ selection: ALL_FARMS });
+  // The load's own orchard: «+ Xərc əlavə et» is a write, «Bütün bağlar» is view only (OQ-2 c, BW7).
+  useFarmScopeStore.setState({ selection: 'f1' });
   const { user } = renderApp(`${MODULE_PATHS.finance}?tab=shipments`);
   await user.click(
     await screen.findByRole('button', { name: t('finance.shipments.openOf', { docNo: 'GS-002' }) }),

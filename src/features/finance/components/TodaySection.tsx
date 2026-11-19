@@ -2,11 +2,10 @@ import { ArrowDownLeft, ArrowUpRight, Check, type LucideIcon } from 'lucide-reac
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatMoney } from '@/shared/lib/format';
-import { useCurrentUser } from '@/features/auth';
 import { todayIso } from '@/features/plantings';
 import { ErrorState, ListSkeleton } from '@/shared/ui';
 import { useBalancesTodayQuery } from '../api/useFinanceQueries';
-import { financePermissions } from '../permissions';
+import { useFinancePermissions } from '../permissions';
 import type { BalancesToday, DueRow, PaymentPayee } from '../types';
 import { DueChip, PayButton, TypeChip } from './BalanceBits';
 import { PaymentDialog } from './PaymentDialog';
@@ -91,7 +90,7 @@ function DueCard({
   const { t } = useTranslation();
   // Gate G-1: the salary rows are SALARIES READ (Sahib, Mühasib; AN-126), so «Təsdiqlə» needs finance write, like the
   // Məsrəf banner (OQ-25 a).
-  const { canWrite } = financePermissions(useCurrentUser().role);
+  const { canWrite } = useFinancePermissions();
   const [salary, setSalary] = useState<{ farmId: string; month: string } | null>(null);
   const [payee, setPayee] = useState<PaymentPayee | null>(null);
   return (

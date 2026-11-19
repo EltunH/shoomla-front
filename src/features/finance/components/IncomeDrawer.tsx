@@ -150,8 +150,8 @@ export function IncomeDrawer({
   tara,
   onClose,
 }: {
-  /** null = «Bütün bağlar»: the user's first farm. */
-  activeFarmId: string | null;
+  /** The orchard picked in the header: a write needs one («Bütün bağlar» is view only, OQ-2 c). */
+  activeFarmId: string;
   /**
    * A pending «qaldı» tara receipt (P:11663-11670): «Xidmət / Digər gəlir» with the value, the party and the note; the
    * save writes the receipt with the income (P:15713-15725), closing without a save writes neither (P:8486-8490).
@@ -165,7 +165,7 @@ export function IncomeDrawer({
   const save = useCreateIncomeMutation();
   const [clientUuid] = useState(() => crypto.randomUUID());
   const [isSale, setIsSale] = useState(!tara);
-  const [farmId, setFarmId] = useState(tara?.farmId ?? activeFarmId ?? user.farms[0]?.id ?? '');
+  const [farmId, setFarmId] = useState(tara?.farmId ?? activeFarmId);
   // The tara income opens without a date, like the prototype (owner Q92 a).
   const [date, setDate] = useState(tara ? '' : todayIso());
   const [categoryId, setCategoryId] = useState('');

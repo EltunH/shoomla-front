@@ -2,7 +2,6 @@ import { Truck } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { useCurrentUser } from '@/features/auth';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { isApiError } from '@/shared/api';
@@ -14,7 +13,7 @@ import {
   useShipmentCloseMutation,
 } from '../api/useFinanceMutations';
 import { useShipmentCardQuery } from '../api/useFinanceQueries';
-import { financePermissions } from '../permissions';
+import { useFinancePermissions } from '../permissions';
 import { costLineRow, perKgText, percentText, signedMoney } from '../records';
 import type { ShipmentCard as Card, ExpenseLinkState } from '../types';
 
@@ -51,7 +50,7 @@ function useShipmentErrorText() {
  */
 export function ShipmentCard({ id }: { id: string }) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
+  const { canWrite } = useFinancePermissions();
   const navigate = useNavigate();
   const card = useShipmentCardQuery(id);
   if (card.isError) return <ErrorState error={card.error} onRetry={() => void card.refetch()} />;
@@ -116,7 +115,7 @@ export function ShipmentCard({ id }: { id: string }) {
           {data.destination &&
             ` → ${[data.destination.country, data.destination.market].filter(Boolean).join(' · ')}`}
         </span>
-        {!data.closed && financePermissions(role).canWrite && (
+        {!data.closed && canWrite && (
           <button
             type="button"
             // The Məsrəf tab with its drawer for this load (P:16014): the record detail closes with the tab.
@@ -212,7 +211,7 @@ export function ShipmentCard({ id }: { id: string }) {
 /** «Xatırlatma: N gün …» (P:3423): saved on leaving the field, like the prototype; writers only. */
 function ReminderLine({ card }: { card: Card }) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
+  const { canWrite } = useFinancePermissions();
   const errorText = useShipmentErrorText();
   const save = useSetShipmentReminderMutation();
   const [draft, setDraft] = useState(String(card.reminderDays));
@@ -247,7 +246,7 @@ function ReminderLine({ card }: { card: Card }) {
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={commit}
-        disabled={!financePermissions(role).canWrite || save.isPending}
+        disabled={!canWrite || save.isPending}
         aria-label={t('finance.shipments.card.reminderLabel')}
         className="min-h-11 w-[78px] rounded-control border border-brand-200 bg-surface px-[10px] py-2 text-body text-ink outline-none tnum focus-visible:border-brand-400 disabled:bg-canvas disabled:text-muted"
       />
@@ -265,11 +264,11 @@ function ReminderLine({ card }: { card: Card }) {
  */
 export function ShipmentActions({ id }: { id: string }) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
+  const { canCloseShipment } = useFinancePermissions();
   const card = useShipmentCardQuery(id);
   const [asking, setAsking] = useState<'close' | 'reopen' | null>(null);
   const data = card.data;
-  if (!financePermissions(role).canCloseShipment || !data) return null;
+  if (!canCloseShipment || !data) return null;
   return (
     <>
       {data.closed ? (

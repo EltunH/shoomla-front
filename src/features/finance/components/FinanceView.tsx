@@ -6,8 +6,8 @@ import { useCurrentUser } from '@/features/auth';
 import { useFarmLockDates, useSelectedFarm } from '@/features/farm-scope';
 import { formatDate } from '@/shared/lib/format';
 import { ExportDrawer } from '@/features/exports';
-import { Button, ComingSoon, PageHeader } from '@/shared/ui';
-import { financePermissions } from '../permissions';
+import { Button, Callout, ComingSoon, PageHeader } from '@/shared/ui';
+import { financePermissions, useFinancePermissions } from '../permissions';
 import { toFinanceTab, type FinanceTab } from '../tabs';
 import { CashOperationDrawer } from './CashOperationDrawer';
 import { CapexDrawer } from './CapexDrawer';
@@ -93,7 +93,10 @@ export function FinanceView() {
   const { t } = useTranslation();
   const { role, farms } = useCurrentUser();
   const { farmId } = useSelectedFarm();
-  const permissions = financePermissions(role);
+  // «Bütün bağlar» is view only (OQ-2 c, BW7): every write here, in the tabs and in the cards needs one orchard.
+  const permissions = useFinancePermissions();
+  // Not in the prototype (it writes there, P:16623-16645): why a finance writer finds no write (Q478 a; as Materiallar).
+  const isAllFarmsWriter = farmId === null && financePermissions(role).canWrite;
   const [params, setParams] = useSearchParams();
   const tab = toFinanceTab(params.get('tab'));
   const primary = PRIMARY[tab];
@@ -271,8 +274,14 @@ export function FinanceView() {
         />
       )}
       {isLockOpen && <PeriodLockDialog farmId={farmId} onClose={() => setIsLockOpen(false)} />}
+      {isAllFarmsWriter && (
+        <Callout tone="info" className="mb-[14px]">
+          {t('finance.allFarmsNotice')}
+        </Callout>
+      )}
       {body}
-      {drawer?.kind === 'cash' && (
+      {/* The drawers open from writes, which need one orchard (OQ-2 c): `farmId` is set whenever one is open. */}
+      {drawer?.kind === 'cash' && farmId !== null && (
         <CashOperationDrawer
           // The top-up is for the expense's farm: its kassa is the one shown.
           activeFarmId={drawer.topUp?.farmId ?? farmId}
@@ -301,7 +310,7 @@ export function FinanceView() {
           onClose={() => setDrawer(null)}
         />
       )}
-      {drawer?.kind === 'expense' && (
+      {drawer?.kind === 'expense' && farmId !== null && (
         <ExpenseDrawer
           activeFarmId={farmId}
           link={drawer.link}
@@ -315,7 +324,7 @@ export function FinanceView() {
           onTopUp={(topUp) => setDrawer({ kind: 'cash', topUp })}
         />
       )}
-      {drawer?.kind === 'lot' && (
+      {drawer?.kind === 'lot' && farmId !== null && (
         <StorageLotForm
           activeFarmId={farmId}
           onClose={() => setDrawer(null)}
@@ -331,10 +340,10 @@ export function FinanceView() {
           onClose={() => setCreatedLot(null)}
         />
       )}
-      {drawer?.kind === 'writeOff' && (
+      {drawer?.kind === 'writeOff' && farmId !== null && (
         <WriteOffRecordDialog activeFarmId={farmId} onClose={() => setDrawer(null)} />
       )}
-      {drawer?.kind === 'income' && (
+      {drawer?.kind === 'income' && farmId !== null && (
         <IncomeDrawer
           activeFarmId={farmId}
           tara={drawer.tara}
@@ -347,7 +356,7 @@ export function FinanceView() {
           }}
         />
       )}
-      {drawer?.kind === 'capex' && (
+      {drawer?.kind === 'capex' && farmId !== null && (
         <CapexDrawer
           activeFarmId={farmId}
           onClose={() => setDrawer(null)}

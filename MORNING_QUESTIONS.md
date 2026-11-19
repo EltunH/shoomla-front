@@ -2031,7 +2031,7 @@ proto|app [width]`).
   Maliyyə write controls under «Bütün bağlar» (about 20 are open today, `FinanceView.tsx:244` and others); the prototype
   writes there. Land, field work and materials show a notice. Choices: a) the same kind of notice on every Maliyyə tab,
   for writers only; b) no notice. Default: a.
-- Tövsiyəm: a (same as Q109 / Q407 b). Built: not yet (BW7 builds the default).
+- Tövsiyəm: a (same as Q109 / Q407 b). Built: a (BW7, 2026-11-19).
 - Cavab:
 
 ### Q479 - BW7: the period lock dialog under «Bütün bağlar»
@@ -2039,5 +2039,16 @@ proto|app [width]`).
 - Added 2026-11-19 (BW7 draft Q-BW7-2). The prototype sets one lock date for every farm from «Bütün bağlar» (P:16107);
   the same write stays reachable from one farm through «Bütün bağlara eyni» (P:16128-16129). Choices: a) read only
   under «Bütün bağlar»; b) keep the all-farm write there (an organisation-wide month close). Default: a.
-- Tövsiyəm: a (OQ-2 c; nothing is lost). Built: not yet (BW7 builds the default).
+- Tövsiyəm: a (OQ-2 c; nothing is lost). Built: a (BW7, 2026-11-19).
+- Cavab:
+
+### Q480 - BW7: the «Bütün bağlar» notice in Maliyyə for the Manager
+
+- Added 2026-11-19 (built in BW7, `docs/inventory/drafts/bw7-all-farms-finance.md`). Q478 a shows the notice to the
+  finance writers (Sahib, Mühasib, as `materials.allFarmsNotice`). The Manager writes one thing in Maliyyə, the wage and
+  employee-debt «Ödə» (AC-7, `src/features/finance/permissions.ts`), which BW7 also hides under «Bütün bağlar»; he sees
+  no reason for it. Choices: a) writers only, as built (the notice names income, expense and kassa writes the Manager
+  never has); b) the Manager sees the same notice too; c) a Manager-only text about the wage «Ödə». Default: a.
+- Tövsiyəm: a (the Manager's wage rows are one orchard's anyway; a text naming writes he lacks would mislead). Built: a
+  (BW7, 2026-11-19).
 - Cavab:

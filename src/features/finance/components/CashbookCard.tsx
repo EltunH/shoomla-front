@@ -1,13 +1,12 @@
 import { BookOpen, Info, Wallet, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCurrentUser } from '@/features/auth';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { Card, ErrorState, ListSkeleton } from '@/shared/ui';
 import { useCashbookQuery, useCashbookSummaryQuery } from '../api/useFinanceQueries';
-import { financePermissions } from '../permissions';
+import { useFinancePermissions } from '../permissions';
 import type { CashbookKind, CashbookRow } from '../types';
 import { MovementDialog } from './MovementDialog';
 import { VoidMovementDialog } from './VoidMovementDialog';
@@ -41,7 +40,7 @@ export function CashbookCard({ farmId }: { farmId: string | null }) {
   const [open, setOpen] = useState<CashbookRow | null>(null);
   const [voiding, setVoiding] = useState<CashbookRow | null>(null);
   // Voids are Sahib and Mühasib (FN-5); a Menecer wage receipt is voided by them too (backend RBAC).
-  const { canWrite } = financePermissions(useCurrentUser().role);
+  const { canWrite } = useFinancePermissions();
   const q = useDebouncedValue(search.trim(), 300);
   const book = useCashbookQuery(farmId, { q, kind });
   const sum = useCashbookSummaryQuery(farmId, { q, kind });

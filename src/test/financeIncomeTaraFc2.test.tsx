@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http } from 'msw';
 import { createSessionBridge } from '@/features/auth';
@@ -272,8 +272,15 @@ test('B-18: a refused save (422 over the balance) keeps the drawer and its lines
   expect(counts()[0]).toHaveValue(2);
 });
 
-test('B-21: «Bütün bağlar» opens the drawer on a concrete farm with its types', async () => {
+// «Bütün bağlar» is view only since BW7 (OQ-2 c): no «Yeni gəlir» there; the drawer opens on the orchard picked.
+test('B-21: «Bütün bağlar» has no «Yeni gəlir»; on Quba the drawer has a concrete farm with its types', async () => {
   useFarmScopeStore.setState({ selection: ALL_FARMS });
+  signInAs('sahib@shoomla.az');
+  renderApp(MODULE_PATHS.finance);
+  await screen.findByText(t('finance.income.summaryTitle'));
+  expect(screen.queryByRole('button', { name: t('finance.tabs.income.action') })).toBeNull();
+  cleanup();
+  useFarmScopeStore.setState({ selection: 'f1' });
   const { user, taraSwitch, types } = await openDrawer();
   await user.click(taraSwitch());
   await waitFor(() => expect(types()[0]).toHaveDisplayValue('Plastik yeşik'));

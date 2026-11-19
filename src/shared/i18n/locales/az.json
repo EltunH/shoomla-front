@@ -3146,6 +3146,7 @@
     "lock": "Dövr kilidi",
     "lockedUntil": "Kilid: {{date}}",
     "lockPerFarm": "Kilid: bağ-bağ",
+    "allFarmsNotice": "Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Gəlir, məsrəf, kassa əməliyyatı, ödəniş və digər yazılar üçün yuxarıdan bir bağ seçin.",
     "lockTitle": "Dövr kilidi — bağlanmış aya qeyd yazılmır",
     "lockDialog": {
       "title": "Dövr kilidi",
@@ -3165,6 +3166,7 @@
       "openPlans": "{{n}} gözləyən plan (Tamamla və ya ləğv et)",
       "openBatches": "{{n}} qiymətsiz material partiyası (Toplu qiymət ver)",
       "notOwner": "Dövr kilidini yalnız Sahib və ona həvalə edilən şəxs dəyişə bilər — sizin yalnız baxış hüququnuz var.",
+      "pickFarm": "Bütün bağlar seçilib — burada hər bağın kilidi yalnız göstərilir. Kilidi dəyişmək üçün yuxarıdan bir bağ seçin; orada «Bütün bağlara eyni» hamısına birdən qoyur.",
       "backBlocked": "Seçilən tarix hazırkı kiliddən əvvəldir — bu, bağlı dövrü açmaq deməkdir. Bunu yalnız Sahib edə bilər.",
       "reason": "Səbəb",
       "reasonHint": "— bağlı dövr açılır",
@@ -3734,8 +3736,7 @@
       "ops": {
         "TRANSFER": {
           "label": "Bağlararası köçürmə",
-          "descActive": "Aktiv bağ: {{farm}}. «Pul gətir» — digər bağ bu kassaya pul verir və onun alacağı yaranır; «pul göndər» — əksi. Pul qayıdanda əks istiqamətli köçürmə ilə bağlanır.",
-          "descAll": "Real pul bir kassadan o birinə keçir. «Borc münasibəti» işarəlidirsə, alan bağ verən bağa verəcəkli olur — pul gələndə əks köçürmə ilə bağlanır."
+          "descActive": "Aktiv bağ: {{farm}}. «Pul gətir» — digər bağ bu kassaya pul verir və onun alacağı yaranır; «pul göndər» — əksi. Pul qayıdanda əks istiqamətli köçürmə ilə bağlanır."
         },
         "OWNER_WITHDRAWAL": {
           "label": "Sahibkar çıxışı",
@@ -3763,8 +3764,6 @@
       "send": "Pul göndər — digər bağa",
       "otherFarm": "Digər bağ",
       "pickFarm": "— bağ seçin *",
-      "from": "Haradan",
-      "to": "Haraya",
       "debt": "Borc münasibəti yaradır",
       "debtHint": "— alan bağ verəcəkli olur (bağlar-arası alacaq/verəcək)",
       "counterparty": "Tərəf",

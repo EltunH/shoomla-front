@@ -1,9 +1,8 @@
 import { AlarmClock, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCurrentUser } from '@/features/auth';
 import { cn } from '@/shared/lib/cn';
-import { financePermissions } from '../permissions';
+import { useFinancePermissions } from '../permissions';
 import type { BalancePartyType, PaymentPayee } from '../types';
 import { PaymentDialog } from './PaymentDialog';
 
@@ -78,9 +77,8 @@ export function PayButton({
   look?: keyof typeof PAY_LOOK;
 }) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
   const [isOpen, setIsOpen] = useState(false);
-  const can = financePermissions(role);
+  const can = useFinancePermissions();
   const isWage = payee.partyType === 'WORKER';
   const isPayroll = isWage || payee.partyType === 'EMPLOYEE';
   if (!(can.canWrite || (can.canPayWages && isPayroll))) return null;
