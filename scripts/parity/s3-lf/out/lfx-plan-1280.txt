@@ -1,0 +1,22 @@
+W-1 after pick: {"kv":"Üzüm bağı · 1-ci parsel","machines":["— texnika istifadə olunmur","Belarus MTZ-892 (Traktor)"]}
+W-1 drivers: ["— sürücü seçilməyib","Tural Həsənov · aylıq maaşlı"]
+W-1 toasts: ["✓","İş qeydi yaradıldı — Sİ-035","×"]
+R-1 Quba rows with Sİ-035: []
+R-1 Quba row buttons: []
+R-1 Quba «Yeni iş qeydi»: 1
+R-2 Şamaxı rows with Sİ-035: ["19.11.2026 Sİ-035 Budama Üzüm bağı · 1-ci parsel Həmyəlidən gələnlər 4 nəfər 100 ₼ 4×25 ₼ — — gözləyir Tamamla"]
+R-2 Şamaxı row buttons: ["Tamamla","Sİ-035 — ətraflı bax","Sİ-035 — səhər planını ləğv et"]
+R-2 Şamaxı «Yeni iş qeydi»: 1
+R-3 all rows with Sİ-035: ["19.11.2026 Sİ-035 Budama Üzüm bağı · 1-ci parsel Həmyəlidən gələnlər 4 nəfər 100 ₼ 4×25 ₼ — — gözləyir Tamamla"]
+R-3 all row buttons: ["Tamamla","Sİ-035 — ətraflı bax","Sİ-035 — səhər planını ləğv et"]
+R-3 all «Yeni iş qeydi»: 0
+R-4 all «Davamiyyət yaz»: 1
+W-2 toasts: ["✓","İş tamamlandı","×"]
+R-5 Şamaxı Məsrəf Sİ-035: ["Üzüm bağı · 1-ci kvartal: 100 ₼ · qeyd: Avto — Sİ-035 Budama (Üzüm bağı · 1-ci kvartal) · tapşırıq verən və ödəyən: Elçin Şəfa"]
+R-5 Quba Məsrəf Sİ-035: []
+R-6 Əkmələr buttons: ["İdarə et ›"]
+R-6 Sezonlar panel writes: ["Bağla","▸ Arxiv: 1 bağlı sezon"]
+R-6 land buttons: []
+R-6 land detail buttons: []
+R-6 materials buttons: []
+alive: true

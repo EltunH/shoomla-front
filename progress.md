@@ -53,6 +53,34 @@
 
 ## RESUME HERE (next session)
 
+LF pre-gate reader checks (2026-11-19, not pushed, no gate). Live runs at 1280 / 390 on the 5173 server of the screens
+outside each LF slice that read what it changed, scripts `scripts/parity/s3-lf/lfx-*.mjs` (shared `lfx-lib.mjs` on top
+of `s3-fc/fcx-lib.mjs`; `lfx-probe.mjs` reads a dialog's controls), outputs `out/lfx-*.txt`, no RELOAD. No defect
+found, so no fix commit. LF1: after Quba → Parsel / Blok and Şamaxı → Kvartal / Seksiya every client term reader
+follows its orchard: Əkmələr list, «Yeni əkmə» drawer (blok names, «Cərgələr (parsel: 84 cərgə)»), the plan drawer
+and its «Bağ» switch to the other orchard (labels, placeholders), «Tamamla», detail, Materiallar, Məsrəf drawer, the
+kvartal export hint / header, header search, Tənzimləmələr chips; «Bütün bağlar» the base term (Q137 a) with each
+orchard's group in its own; no raw «{{…}}»; reading roles see plain text. Literal «kvartal» stays only in server-made
+names (finance block names, materials places: Q148 a) and typed plan text; the season close dialog and the import
+modal texts were not read with a toggled term live (code: `useTerm`; tests `plantingsTermF2a` I-3). LF2: a new
+planting on f2k4 (+100), a loss (-10), its void, a replant (+5), the planting delete and a season close each move (or
+keep) the land KPI, ledger row, summaries, «Ölçü», «Bütün bağlar» KPI 41 873 and the kvartal CSV «Ağac (əkilmiş)» at
+once; Aqronom reads the same figures (390: the phone «+ Əkmə» and delete steps not reached by the script, same
+hooks). LF3: a plan of today with the MTZ-82 and Elnur as driver counts nothing while pending; after «Tamamla» his row
+«1 gün işdə · 1 iş», the day row «İşdə — daimi (fakt): Elnur Məmmədov» and «gəlib · işdə»; attendance without him
+gives «işdə (davamiyyət yazılmayıb)»; the tabel CSV follows the attendance record only (P:14259); salary line and
+«Maaş hesabla» unchanged; a completed line has no cancel; the Operator sheet reads the seed. LF4: a plan for Şamaxı
+from Quba (MTZ-892, Tural) is in the Şamaxı and «Bütün bağlar» journals only, its «Tamamla» writes the Məsrəf auto line
+in Şamaxı only; the mock refuses a foreign category (`3.10.5-fk`); plans carry no material, so no reservation reader;
+«Bütün bağlar» has no «Yeni iş qeydi», Əkmələr / land / Materiallar no write button. LF5: the chip is the sum of the
+group counts on every category card; Şamaxı «Anker» 0 → «0 qeyd», «Sayım» only, not in the «Tamamla» batch picker;
+Sayım +5 → «1 yer · Transfer · Sayım · 5 ədəd», bulk meta «Şamaxı Bağı anbarı · 5 ədəd», picker «Anker — 5 ədəd ·
+qiymətsiz»; Quba → Şamaxı «Parsinka» 100 → bulk «Quba Bağı anbarı · 1365» / «Şamaxı Bağı anbarı · 100» (Karbamid
+refused: not in the Şamaxı catalogue); the store rows have no write-off (the write-off is on field records). New
+question Q407 (the other field-work writes under «Bütün bağlar» after Q397 b; built a, default b). Tests: land /
+plantings / fieldWork / attendance / materials 64 files 1052 / 1052; full unit 2298 / 2298 (151 files); `npm run e2e`
+42 / 42 (5173 server). Next: as below (owner answers Q391 .. Q407, then the one LF group gate).
+
 Group LF step 3, slices LF3, LF4 and LF5 built (2026-11-19, not pushed, no gate; built on the «Tövsiyəm» lines, owner
 answers to Q391 .. Q406 pending): all five LF slices are built. LF3 `f7c8bad` feat(field-work): the staff sheet counts
 the driver of a completed line's machine (days, lines, the month calendar's «işdə (davamiyyət yazılmayıb)» cell, the

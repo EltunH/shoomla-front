@@ -1,0 +1,17 @@
+T-0 land: ["Bağlar, parsel siyahısı və sahələr","Parsel əlavə et","Parsel"]
+plantings buttons: []
+season close FAILED: TimeoutError: locator.click: Timeout 30000ms exceeded.
+import title: ["İmport — Sahə işləri jurnalı — «köhnə qeyd» kimi","CSV faylı seçin və ya Excel-dən sütunları kopyalayıb yapışdırın; yazmazdan əvvəl hamısı yoxlanır","Nümunə şablon (CSV)"]
+import text: {"words":[]}
+materials state buttons: ["Sahədə işlək Sahəyə qoyulub, istifadədədir 13","Anbarda Alınıb, hələ sahəyə çıxmayıb 6","Yararsız Qırılıb / korlanıb 1"]
+materials Sahədə: {"words":["Yararsız kimi işarələnməyən material sistemdə mövcud görünür — anbar yoxlamasında uyğunsuzluq yaranar. Anbara baxılarkən parsel səviyyəsi yetərlidir; konkret cərgədə onun tam material siyahısı görünür."]}
+all header search: ["Axtarış: müştəri, kvartal, sənəd №…"]
+Şamaxı header search: ["Axtarış: müştəri, parsel, sənəd №…"]
+dialog left: 0
+alive: true
+muhasib@shoomla.az toggle buttons: 0
+muhasib@shoomla.az toggle text: "TERMİNOLOGİYA | Kvartal | Seksiya"
+baxis@shoomla.az toggle buttons: 0
+baxis@shoomla.az toggle text: "TERMİNOLOGİYA | Kvartal | Seksiya"
+aqronom@shoomla.az toggle buttons: 0
+aqronom@shoomla.az toggle text: "TERMİNOLOGİYA | Kvartal | Seksiya"

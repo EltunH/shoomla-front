@@ -1,0 +1,62 @@
+T-0 Quba Kvartal→: ["✓","Yadda saxlanıldı","×"]
+T-0 Quba Seksiya→: ["✓","Yadda saxlanıldı","×","✓","Yadda saxlanıldı","×"]
+T-0 Şamaxı Parsel→: ["✓","Yadda saxlanıldı","×"]
+T-0 Şamaxı Blok→: ["✓","Yadda saxlanıldı","×","✓","Yadda saxlanıldı","×"]
+T-0 Quba land: ["Bağlar, parsel siyahısı və sahələr","Parsel əlavə et","Parsel","Blok","PARSEL","4 parsel · 11,1 ha · 15 446 ağac"]
+Quba plantings: {"words":["4 parsel","Parsel siyahısı","Parsel və ya sort axtar","1-ci parsel","2-ci parsel","3-cü parsel"]}
+Quba plantings attrs: ["Axtar: parsel, sort…"]
+Quba planting drawer text: {"words":["Parsel","1-ci blok (105 m)","2-ci blok (105 m)","Adi hal — bütün cərgə boyu. Sort yalnız bir blok hissəsində fərqlidirsə, onu burada seçin; bölgü cərgə detalında görünəcək.","Cərgələr (parsel: 84 cərgə)","Parsel qeydindən — həndəsə buradan gəlir, burada dəyişilmir","— parsel həndəsəsindən"]}
+Quba planting drawer attrs: ["parsel axtar…","Bütün cərgə boyu / 1-ci blok (105 m) / 2-ci blok (105 m)"]
+Quba season close FAILED: TimeoutError: locator.click: Timeout 30000ms exceeded.
+Quba journal: {"words":["Parsel: hamısı","Alma bağı · 1-ci parsel","Alma bağı · 2-ci parsel","Alma bağı · 3-cü parsel","Şaftalı bağı · 1-ci parsel","TARİX / SƏNƏD\tİŞ\tPARSEL\tBRİQADA / İŞÇİ\tSƏHƏR: PLAN\tAXŞAM: FAKT\tSTATUS\tƏMƏLİYYAT","Topaz, bütün kvartal\t—","Damcı suvarma, bütün kvartal\t—","3×25 + 2×30 ₼ · cəmi 135 ₼ ÷ 2 parsel","Topaz, bütün kvartal\t29 cərgə"]}
+Quba journal attrs: ["axtar: sənəd №, iş, parsel, briqada…","Parsel: hamısı","Parsel: hamısı / Alma bağı · 1-ci parsel / Alma bağı · 2-ci parsel","Alma bağı · 1-ci parsel","Alma bağı · 3-cü parsel","Alma bağı · 2-ci parsel","Şaftalı bağı · 1-ci parsel"]
+Quba header search: ["Axtarış: müştəri, parsel, sənəd №…"]
+Quba plan drawer text: {"words":["Parsel","— hər parsel: əməliyyat + plan","parsel seçin","Parsel əlavə et"]}
+Quba plan drawer attrs: ["parsel axtar…","Parsel sətrini sil","cərgə — məs. 1-10 (boş = bütün parsel)"]
+Quba plan drawer «Bağ» Şamaxı Bağı text: {"words":["Kvartal","— hər kvartal: əməliyyat + plan","kvartal seçin","Kvartal əlavə et"]}
+Quba plan drawer «Bağ» Şamaxı Bağı attrs: ["kvartal axtar…","Kvartal sətrini sil","cərgə — məs. 1-10 (boş = bütün kvartal)"]
+Quba complete text: {"words":["Sİ-015 · Budama · Alma bağı · 1-ci parsel · Həmyəlidən gələnlər 3 nəfər","Bütün parsel · 84 cərgə"]}
+Quba complete attrs: ["Faktı tam ölçü ilə doldur: bütün parsel və ya hədəf cərgələr"]
+Quba detail text: {"words":["Alma bağı · 1-ci parsel"]}
+Quba detail attrs: []
+Quba import text: {"words":[]}
+Quba import attrs: []
+Quba materials Anbarda: {"words":["Yararsız kimi işarələnməyən material sistemdə mövcud görünür — anbar yoxlamasında uyğunsuzluq yaranar. Anbara baxılarkən parsel səviyyəsi yetərlidir; konkret cərgədə onun tam material siyahısı görünür."]}
+Quba materials Sahədə: {"words":["Yararsız kimi işarələnməyən material sistemdə mövcud görünür — anbar yoxlamasında uyğunsuzluq yaranar. Anbara baxılarkən parsel səviyyəsi yetərlidir; konkret cərgədə onun tam material siyahısı görünür."]}
+Quba Məsrəf list: ["Şaftalı bağı · 1-ci kvartal: 50 ₼ · qeyd: Avto — Sİ-001 Budama (Şaftalı bağı · 1-ci kvartal) · tapşırıq verən: Elşən Quliyev","Şaftalı bağı · 1-ci kvartal: 50 ₼ · qeyd: Avto — Sİ-002 Budama (Şaftalı bağı · 1-ci kvartal) · tapşırıq verən: Elşən Quliyev","Şaftalı bağı · 1-ci kvartal: 50 ₼ · qeyd: Avto — Sİ-003 Budama (Şaftalı bağı · 1-ci kvartal) · tapşırıq verən: Elşən Quliyev","Şaftalı bağı · 1-ci kvartal: 50 ₼ · qeyd: Avto — Sİ-004 Budama (Şaftalı bağı · 1-ci kvartal) · tapşırıq verən: Elşən Quliyev","Şaftalı bağı · 1-ci kvartal: 50 ₼ · qeyd: Avto — Sİ-005 Budama (Şaftalı bağı · 1-ci kvartal) · tapşırıq verən: Elşən Quliyev","Alma bağı · 2-ci kvartal: 50 ₼ · qeyd: Avto — Sİ-017 Suvarma (Alma bağı · 2-ci kvartal) · tapşırıq verən: Elşən Quliyev"]
+Quba Məsrəf drawer text: {"words":["Parsel bölgüsü maya dəyərinə gedir; «veriləcək» təchizatçı borcu yaradır","Parsel üzrə bölgü","Parsel üzrə yazılan xərc sort mayasına gedir; kommunal, aylıq işçi kimi ümumi xərclər bağ səviyyəsində qalır."]}
+Quba Məsrəf drawer attrs: []
+Quba export kvartal: {"options":10,"hint":"Parsel siyahısı (sahə, ağac, sort, torpaq sahibi, icarə) — Quba Bağı (yuxarıda seçilmiş bağ) · 4 sətir. «İxrac et» faylı yükləyir.","head":"\"Bağ\";\"Parsel\";\"Məhsul\";\"Sahə (ha)\";\"Cərgə\";\"Ağac (əkilmiş)\";\"Tutum (ağac)\";\"Sortlar\";\"Suvarma\";\"İstifadə\";\"Torpaq sahibi\";\"Müqavilə sahəsi (ha)\";\"İcarə haqqı (₼/ha)\";\"Status\"","row1":"\"Quba Bağı\";\"1-ci parsel\";\"Alma\";\"3,88\";\"84\";\"5710\";\"5880\";\"Golden, Fuji, Rozblov\";\"Damla\";\"Mülkiyyət\";\"\";\"\";\"\";\"aktiv\""}
+settings chips: ["2-ci səviyyənin adı: Kvartal / Parsel*","3-cü səviyyənin adı: Seksiya / Blok*"]
+Şamaxı plantings: {"words":["3 kvartal","Kvartal siyahısı","Kvartal və ya sort axtar","1-ci kvartal","2-ci kvartal"]}
+Şamaxı plantings attrs: ["Axtar: kvartal, sort…"]
+Şamaxı planting drawer text: {"words":["Kvartal","1-ci seksiya (110 m)","2-ci seksiya (95 m)","Adi hal — bütün cərgə boyu. Sort yalnız bir seksiya hissəsində fərqlidirsə, onu burada seçin; bölgü cərgə detalında görünəcək.","Cərgələr (kvartal: 130 cərgə)","Kvartal qeydindən — həndəsə buradan gəlir, burada dəyişilmir","— kvartal həndəsəsindən"]}
+Şamaxı planting drawer attrs: ["kvartal axtar…","Bütün cərgə boyu / 1-ci seksiya (110 m) / 2-ci seksiya (95 m)"]
+Şamaxı season close FAILED: TimeoutError: locator.click: Timeout 30000ms exceeded.
+Şamaxı journal: {"words":["Kvartal: hamısı","Üzüm bağı · 1-ci kvartal","TARİX / SƏNƏD\tİŞ\tKVARTAL\tBRİQADA / İŞÇİ\tSƏHƏR: PLAN\tAXŞAM: FAKT\tSTATUS\tƏMƏLİYYAT","Topaz, bütün kvartal\t20 cərgə"]}
+Şamaxı journal attrs: ["axtar: sənəd №, iş, kvartal, briqada…","Kvartal: hamısı","Kvartal: hamısı / Üzüm bağı · 1-ci kvartal","Üzüm bağı · 1-ci kvartal"]
+Şamaxı header search: ["Axtarış: müştəri, kvartal, sənəd №…"]
+Şamaxı plan drawer text: {"words":["Kvartal","— hər kvartal: əməliyyat + plan","kvartal seçin","Kvartal əlavə et"]}
+Şamaxı plan drawer attrs: ["kvartal axtar…","Kvartal sətrini sil","cərgə — məs. 1-10 (boş = bütün kvartal)"]
+Şamaxı plan drawer «Bağ» Quba Bağı text: {"words":["Parsel","— hər parsel: əməliyyat + plan","parsel seçin","Parsel əlavə et"]}
+Şamaxı plan drawer «Bağ» Quba Bağı attrs: ["parsel axtar…","Parsel sətrini sil","cərgə — məs. 1-10 (boş = bütün parsel)"]
+Şamaxı complete text: {"words":["Sİ-013 · Budama · Üzüm bağı · 1-ci kvartal · Göylərdən 5 nəfər","Bütün kvartal · 130 cərgə","Bağ salınma işidir → Sərmayə. Bağ bar verənə qədərki quruluş işçiliyi (əkin, trellis) kapitallaşdırılır — maya dəyərinə girmir. İşarəsizdirsə haqq bu kvartal üzrə «Əmək» məsrəfi kimi yazılır.","SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI: «Topaz 100 EC» 25.10.2026-də bu kvartal sahəsinə vurulub, maşınla işləri üçün çıxış müddəti 3 gündür — iş 28.10.2026-dən təhlükəsizdir. Səbəb yazın (məs. qoruyucu geyimlə) — qeydə mane olmur."]}
+Şamaxı complete attrs: ["Faktı tam ölçü ilə doldur: bütün kvartal və ya hədəf cərgələr"]
+Şamaxı detail text: {"words":["Üzüm bağı · 1-ci kvartal"]}
+Şamaxı detail attrs: []
+Şamaxı import text: {"words":[]}
+Şamaxı import attrs: []
+Şamaxı materials Anbarda: {"words":["Yararsız kimi işarələnməyən material sistemdə mövcud görünür — anbar yoxlamasında uyğunsuzluq yaranar. Anbara baxılarkən kvartal səviyyəsi yetərlidir; konkret cərgədə onun tam material siyahısı görünür."]}
+Şamaxı materials Sahədə: {"words":["Yararsız kimi işarələnməyən material sistemdə mövcud görünür — anbar yoxlamasında uyğunsuzluq yaranar. Anbara baxılarkən kvartal səviyyəsi yetərlidir; konkret cərgədə onun tam material siyahısı görünür."]}
+Şamaxı Məsrəf list: ["Üzüm bağı · 1-ci kvartal: 60 ₼ · qeyd: Avto — Sİ-030 Dərmanlama (Üzüm bağı · 1-ci kvartal) · tapşırıq verən: Elşən Quliyev"]
+Şamaxı Məsrəf drawer text: {"words":["Kvartal bölgüsü maya dəyərinə gedir; «veriləcək» təchizatçı borcu yaradır","Kvartal üzrə bölgü","Kvartal üzrə yazılan xərc sort mayasına gedir; kommunal, aylıq işçi kimi ümumi xərclər bağ səviyyəsində qalır."]}
+Şamaxı Məsrəf drawer attrs: []
+Şamaxı export kvartal: {"options":10,"hint":"Kvartal siyahısı (sahə, ağac, sort, torpaq sahibi, icarə) — Şamaxı Bağı (yuxarıda seçilmiş bağ) · 4 sətir. «İxrac et» faylı yükləyir.","head":"\"Bağ\";\"Kvartal\";\"Məhsul\";\"Sahə (ha)\";\"Cərgə\";\"Ağac (əkilmiş)\";\"Tutum (ağac)\";\"Sortlar\";\"Suvarma\";\"İstifadə\";\"Torpaq sahibi\";\"Müqavilə sahəsi (ha)\";\"İcarə haqqı (₼/ha)\";\"Status\"","row1":"\"Şamaxı Bağı\";\"1-ci kvartal\";\"Üzüm\";\"5,33\";\"130\";\"17680\";\"17680\";\"Mədrəsə\";\"Damla\";\"İcarə\";\"Şamaxı Bələdiyyəsi\";\"5,6\";\"95\";\"aktiv\""}
+all land: ["Bağlar, kvartal siyahısı və sahələr","Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin.","Kvartal","KVARTAL","4 parsel · 11,1 ha · 15 446 ağac","3 parsel · 9,7 ha · 14 526 ağac","1-ci parsel","2-ci parsel","3-cü parsel","1 parsel · 1,4 ha · 920 ağac"]
+all plantings: {"words":["7 kvartal","Kvartal siyahısı","Kvartal və ya sort axtar","1-ci parsel","2-ci parsel","3-cü parsel","1-ci kvartal","2-ci kvartal"]}
+all journal: {"words":["Kvartal: hamısı","Alma bağı · 1-ci parsel","Alma bağı · 2-ci parsel","Alma bağı · 3-cü parsel","Şaftalı bağı · 1-ci parsel","Üzüm bağı · 1-ci kvartal","TARİX / SƏNƏD\tİŞ\tKVARTAL\tBRİQADA / İŞÇİ\tSƏHƏR: PLAN\tAXŞAM: FAKT\tSTATUS\tƏMƏLİYYAT","Topaz, bütün kvartal\t—","Damcı suvarma, bütün kvartal\t—","Topaz, bütün kvartal\t20 cərgə","3×25 + 2×30 ₼ · cəmi 135 ₼ ÷ 2 parsel","Topaz, bütün kvartal\t29 cərgə"]}
+all journal attrs: ["axtar: sənəd №, iş, kvartal, briqada…","Kvartal: hamısı","Kvartal: hamısı / Alma bağı · 1-ci parsel / Alma bağı · 2-ci parsel","Alma bağı · 1-ci parsel","Alma bağı · 3-cü parsel","Üzüm bağı · 1-ci kvartal","Alma bağı · 2-ci parsel","Şaftalı bağı · 1-ci parsel"]
+all new plan button: 0
+all materials: {"words":["Yararsız kimi işarələnməyən material sistemdə mövcud görünür — anbar yoxlamasında uyğunsuzluq yaranar. Anbara baxılarkən kvartal səviyyəsi yetərlidir; konkret cərgədə onun tam material siyahısı görünür."]}
+all export kvartal: {"hint":"Kvartal siyahısı (sahə, ağac, sort, torpaq sahibi, icarə) — bütün bağlar · 8 sətir. «İxrac et» faylı yükləyir.","head":"\"Bağ\";\"Kvartal\";\"Məhsul\";\"Sahə (ha)\";\"Cərgə\";\"Ağac (əkilmiş)\";\"Tutum (ağac)\";\"Sortlar\";\"Suvarma\";\"İstifadə\";\"Torpaq sahibi\";\"Müqavilə sahəsi (ha)\";\"İcarə haqqı (₼/ha)\";\"Status\"","row1":"\"Quba Bağı\";\"1-ci parsel\";\"Alma\";\"3,88\";\"84\";\"5710\";\"5880\";\"Golden, Fuji, Rozblov\";\"Damla\";\"Mülkiyyət\";\"\";\"\";\"\";\"aktiv\"","rowŞ":"\"Şamaxı Bağı\";\"1-ci kvartal\";\"Üzüm\";\"5,33\";\"130\";\"17680\";\"17680\";\"Mədrəsə\";\"Damla\";\"İcarə\";\"Şamaxı Bələdiyyəsi\";\"5,6\";\"95\";\"aktiv\""}
+alive: true

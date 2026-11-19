@@ -1,0 +1,54 @@
+R-0 Şamaxı KPI trees: "Ümumi ağac |  | 26 422"
+R-0 Şamaxı 2-ci parsel: ["2-ci parsel | Üzüm · Bayanşirə | İcarə (pai) | 96 cərgə | 2.2 ha | 7 392 ağac","2-ci parsel | Alma · — | Mülkiyyət | 20 cərgə | 0.6 ha | 0 ağac | tutum ≈800"]
+R-0 Şamaxı summaries: ["4 parsel · 9,6 ha · 26 422 ağac","2 parsel · 7,5 ha · 25 072 ağac","2 parsel · 2,1 ha · 1 350 ağac"]
+R-0 f2k4 Ölçü: "0,6 ha · 0 ağac · tutum ≈800 · 20 cərgə"
+R-0 Quba KPI trees: "Ümumi ağac |  | 15 446"
+R-0 Quba 1-ci kvartal: ["1-ci kvartal | Alma · Golden, Fuji, Rozblov | Mülkiyyət | 84 cərgə | 3.9 ha | 5 710 ağac | tutum ≈5 880","1-ci kvartal | Şaftalı · Cresthaven, Redhaven | Mülkiyyət | 40 cərgə | 1.4 ha | 920 ağac"]
+R-0 Quba summaries: ["4 kvartal · 11,1 ha · 15 446 ağac","3 kvartal · 9,7 ha · 14 526 ağac","1 kvartal · 1,4 ha · 920 ağac"]
+R-0 f1k1 Ölçü: "3,9 ha · 5 710 ağac · tutum ≈5 880 · 84 cərgə"
+W-1 new planting f2k4 FAILED: TimeoutError: locator.click: Timeout 30000ms exceeded.
+R-1 Şamaxı KPI trees: "Ümumi ağac |  | 26 422"
+R-1 Şamaxı 2-ci parsel: ["2-ci parsel | Üzüm · Bayanşirə | İcarə (pai) | 96 cərgə | 2.2 ha | 7 392 ağac","2-ci parsel | Alma · — | Mülkiyyət | 20 cərgə | 0.6 ha | 0 ağac | tutum ≈800"]
+R-1 Şamaxı summaries: ["4 parsel · 9,6 ha · 26 422 ağac","2 parsel · 7,5 ha · 25 072 ağac","2 parsel · 2,1 ha · 1 350 ağac"]
+R-1 f2k4 Ölçü: "0,6 ha · 0 ağac · tutum ≈800 · 20 cərgə"
+W-2 toasts: ["✓","Yadda saxlanıldı","×"]
+W-2 toasts: ["✓","Yadda saxlanıldı","×"]
+R-2 Quba KPI trees: "Ümumi ağac |  | 15 436"
+R-2 Quba 1-ci kvartal: ["1-ci kvartal | Alma · Golden, Fuji, Rozblov | Mülkiyyət | 84 cərgə | 3.9 ha | 5 700 ağac | tutum ≈5 880","1-ci kvartal | Şaftalı · Cresthaven, Redhaven | Mülkiyyət | 40 cərgə | 1.4 ha | 920 ağac"]
+R-2 Quba summaries: ["4 kvartal · 11,1 ha · 15 436 ağac","3 kvartal · 9,7 ha · 14 516 ağac","1 kvartal · 1,4 ha · 920 ağac"]
+R-2 f1k1 Ölçü: "3,9 ha · 5 700 ağac · tutum ≈5 880 · 84 cərgə"
+W-3 history buttons: ["Yenidən əkin","Yanlış yazılmış itki qeydini sil — canlı say geri qayıdır, audit izi qalır","Bu itkinin yerinə eyni sortla yenidən əkin — köhnə qeyd tarixçədə qalır"]
+W-3 toasts: ["✓","Yadda saxlanıldı","×"]
+W-3 toasts: ["✓","Yadda saxlanıldı","×"]
+R-3 Quba KPI trees: "Ümumi ağac |  | 15 446"
+R-3 Quba 1-ci kvartal: ["1-ci kvartal | Alma · Golden, Fuji, Rozblov | Mülkiyyət | 84 cərgə | 3.9 ha | 5 710 ağac | tutum ≈5 880","1-ci kvartal | Şaftalı · Cresthaven, Redhaven | Mülkiyyət | 40 cərgə | 1.4 ha | 920 ağac"]
+R-3 Quba summaries: ["4 kvartal · 11,1 ha · 15 446 ağac","3 kvartal · 9,7 ha · 14 526 ağac","1 kvartal · 1,4 ha · 920 ağac"]
+R-3 f1k1 Ölçü: "3,9 ha · 5 710 ağac · tutum ≈5 880 · 84 cərgə"
+W-4 dialog: ["Fuji — yenidən əkin","Alma bağı · 1-ci kvartal · cərgə 60–62 · çıxarılan: 150 ağac (Quruma, 22 İyul 2026)","Əkilən ağac sayı","maksimum 140 ağac (boş yer)","Əkin tarixi *","İtki qeydi tarixçədə qalır — üstünə «yeri doldurulub» yazılır. Yeni əkmə ayrıca qeyd kimi Əkmələr siyahısına düşür (yaş: 1 — ting); cərgə canlı sayı və xəritə avtomatik yenilənir.","İmtina","Əkildi qeyd et"]
+W-4 toasts: ["✓","Yenidən əkin yazıldı — cərgə xəritəsi yeniləndi","×"]
+W-4 toasts: ["✓","Yenidən əkin yazıldı — cərgə xəritəsi yeniləndi","×"]
+R-4 Quba KPI trees: "Ümumi ağac |  | 15 451"
+R-4 Quba 1-ci kvartal: ["1-ci kvartal | Alma · Golden, Fuji, Rozblov | Mülkiyyət | 84 cərgə | 3.9 ha | 5 715 ağac | tutum ≈5 880","1-ci kvartal | Şaftalı · Cresthaven, Redhaven | Mülkiyyət | 40 cərgə | 1.4 ha | 920 ağac"]
+R-4 Quba summaries: ["4 kvartal · 11,1 ha · 15 451 ağac","3 kvartal · 9,7 ha · 14 531 ağac","1 kvartal · 1,4 ha · 920 ağac"]
+R-4 f1k1 Ölçü: "3,9 ha · 5 715 ağac · tutum ≈5 880 · 84 cərgə"
+W-5 delete f2k4 planting FAILED: TimeoutError: locator.click: Timeout 30000ms exceeded.
+R-5 Şamaxı KPI trees: "Ümumi ağac |  | 26 422"
+R-5 Şamaxı 2-ci parsel: ["2-ci parsel | Üzüm · Bayanşirə | İcarə (pai) | 96 cərgə | 2.2 ha | 7 392 ağac","2-ci parsel | Alma · — | Mülkiyyət | 20 cərgə | 0.6 ha | 0 ağac | tutum ≈800"]
+R-5 Şamaxı summaries: ["4 parsel · 9,6 ha · 26 422 ağac","2 parsel · 7,5 ha · 25 072 ağac","2 parsel · 2,1 ha · 1 350 ağac"]
+R-5 f2k4 Ölçü: "0,6 ha · 0 ağac · tutum ≈800 · 20 cərgə"
+W-6 dialog terms: {"words":["Yığım faktı var — 6 t · yığımsız kvartal üzrə 2 168 ₼ xərc qalır (mayaya girmir)"]}
+W-6 toasts: ["✓","Sezon bağlandı","×"]
+W-6 toasts: ["✓","Sezon bağlandı","×"]
+R-6 Quba KPI trees: "Ümumi ağac |  | 15 451"
+R-6 Quba 1-ci kvartal: ["1-ci kvartal | Alma · Golden, Fuji, Rozblov | Mülkiyyət | 84 cərgə | 3.9 ha | 5 715 ağac | tutum ≈5 880","1-ci kvartal | Şaftalı · Cresthaven, Redhaven | Mülkiyyət | 40 cərgə | 1.4 ha | 920 ağac"]
+R-6 Quba summaries: ["4 kvartal · 11,1 ha · 15 451 ağac","3 kvartal · 9,7 ha · 14 531 ağac","1 kvartal · 1,4 ha · 920 ağac"]
+R-6 f1k1 Ölçü: "3,9 ha · 5 715 ağac · tutum ≈5 880 · 84 cərgə"
+R-7 all KPI trees: "Ümumi ağac |  | 41 873"
+R-7 all summaries: ["4 kvartal · 11,1 ha · 15 451 ağac","3 kvartal · 9,7 ha · 14 531 ağac","1 kvartal · 1,4 ha · 920 ağac","4 parsel · 9,6 ha · 26 422 ağac"]
+R-7 csv head: "\"Bağ\";\"Kvartal\";\"Məhsul\";\"Sahə (ha)\";\"Cərgə\";\"Ağac (əkilmiş)\";\"Tutum (ağac)\";\"Sortlar\";\"Suvarma\";\"İstifadə\";\"Torpaq sahibi\";\"Müqavilə sahəsi (ha)\";\"İcarə haqqı (₼/ha)\";\"Status\""
+R-7 csv f1k1 / f2k4: ["\"Quba Bağı\";\"1-ci kvartal\";\"Alma\";\"3,88\";\"84\";\"5715\";\"5880\";\"Golden, Fuji, Rozblov\";\"Damla\";\"Mülkiyyət\";\"\";\"\";\"\";\"aktiv\"","\"Şamaxı Bağı\";\"2-ci parsel\";\"Üzüm\";\"2,21\";\"96\";\"7392\";\"7392\";\"Bayanşirə\";\"Damla\";\"İcarə (pai)\";\"Vüqar Nəsibov\";\"\";\"\";\"aktiv\"","\"Şamaxı Bağı\";\"2-ci parsel\";\"Alma\";\"0,64\";\"20\";\"0\";\"800\";\"\";\"Damla\";\"Mülkiyyət\";\"\";\"\";\"\";\"aktiv\""]
+R-7 all plantings trees: ["5 715 ağac","6 000 ağac","2 816 ağac","1 350 ağac","920 ağac","17 680 ağac","7 392 ağac"]
+alive: true
+R-8 aqronom KPI trees: "Ümumi ağac |  | 15 446"
+R-8 aqronom f1k1: ["1-ci kvartal | Alma · Golden, Fuji, Rozblov | Mülkiyyət | 84 cərgə | 3.9 ha | 5 710 ağac | tutum ≈5 880","1-ci kvartal | Şaftalı · Cresthaven, Redhaven | Mülkiyyət | 40 cərgə | 1.4 ha | 920 ağac"]
+R-8 aqronom f1k1 Ölçü: "3,9 ha · 5 710 ağac · tutum ≈5 880 · 84 cərgə"

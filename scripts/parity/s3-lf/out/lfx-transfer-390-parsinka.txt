@@ -1,0 +1,9 @@
+W-1 ^İstəyən options: ["Vasif Məmmədov","Tural Həsənov"]
+W-1 ^İstəyən value: "Vasif Məmmədov"
+W-1 ^Təhvil verən options: ["Elşən Quliyev","Rauf Hüseynov","Elnur Məmmədov","Kamran Əliyev"]
+W-1 ^Təhvil verən value: "Elşən Quliyev"
+W-1 toasts: ["✓","Transfer edildi","×"]
+R-1 Quba bulk: ["Karbamid | Quba Bağı anbarı · 50 kq | ₼/kq","Parsinka (stolba) | Quba Bağı anbarı · 1365 ədəd | ₼/ədəd"]
+R-2 Şamaxı bulk: ["Parsinka (stolba) | Şamaxı Bağı anbarı · 100 ədəd | ₼/ədəd"]
+R-2 Şamaxı search: ["9 qeyd · Alət, ehtiyat hissə, trellis, suvarma","1 qeyd · Gübrə, pestisid, herbisid (PHI)","0 qeyd · Əkin materialı","Sahəyə qoyulub, istifadədədir","3 material qeydinin alış qiyməti yoxdur — maya dəyərində iştirak etmir","1 qeyd","1 qeyd","100 ədəd"]
+alive: true

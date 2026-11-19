@@ -1826,3 +1826,19 @@ proto|app [width]`).
   backend sends one line «{orchard} anbarı · 0» for a 0 row and counts it (AN-276), so the row reads «1 yer» and the head
   counts it as the prototype. Default: a.
 - Cavab:
+
+### Q407 - LF pre-gate: the other field-work writes under «Bütün bağlar» after Q397 b
+
+- Added 2026-11-19 (LF pre-gate reader checks, item 4). Q397 b (built in LF4) takes «Yeni iş qeydi» out of «Bütün
+  bağlar» because of OQ-2 c («Bütün bağlar» is view only). Every other screen follows OQ-2 c: Əkmələr, land list and
+  kvartal detail, Materiallar show no write button there (live `scripts/parity/s3-lf/out/lfx-plan-1280.txt` R-6). Sahə
+  işləri still writes there: the merged journal rows keep «Tamamla» and «səhər planını ləğv et» (FW-01a I-5, P:1397-1415,
+  `src/features/field-work/components/FieldWorkView.tsx:249-250`), the entry detail keeps the water fact and the PHI
+  mark, and the attendance tab keeps «Davamiyyət yaz» with a «Bağ» select (FW-01b I-3, P:1228-1232, `AttendanceView.tsx:146`);
+  live: R-3 row buttons «Tamamla», «Sİ-035 — səhər planını ləğv et», R-4 «Davamiyyət yaz» 1. The prototype offers all of
+  them. Nothing is written to a wrong orchard (each takes the row's or the picked orchard). Choices: a) keep them as
+  built (Q397 named the new plan only); b) OQ-2 c for the whole screen: no row write, no water / PHI write and no
+  «Davamiyyət yaz» under «Bütün bağlar», the user picks an orchard in the header first. Built: a (no code changed).
+  Default: b [Subyektiv] (OQ-2 c is the owner's own rule and Q397 b's reason; a leaves Sahə işləri the only screen that
+  writes under «Bütün bağlar»).
+- Cavab:
