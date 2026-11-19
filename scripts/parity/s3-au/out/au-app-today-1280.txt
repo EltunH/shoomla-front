@@ -1,0 +1,39 @@
+T row 1 cells: ["Bakı Marketləri ASC|cursor auto","Hüquqi|cursor auto","+994 12 555 10 20|cursor auto","—|cursor auto","—|cursor auto","—|cursor auto","12 100 ₼|cursor auto","|cursor auto","|cursor auto"]
+T click cell 0 «Bakı Marketləri ASC» 142x59: {"dialog":null,"head":"Müştərilər / Reyestr · 4 qeyd"}
+T click cell 1 «Hüquqi» 84x59: {"dialog":null,"head":"Müştərilər / Reyestr · 4 qeyd"}
+T click cell 2 «+994 12 555 10 20» 157x59: {"dialog":null,"head":"Müştərilər / Reyestr · 4 qeyd"}
+T click cell 3 «—» 84x59: {"dialog":null,"head":"Müştərilər / Reyestr · 4 qeyd"}
+T click cell 4 «—» 117x59: {"dialog":null,"head":"Müştərilər / Reyestr · 4 qeyd"}
+T click cell 5 «—» 89x59: {"dialog":null,"head":"Müştərilər / Reyestr · 4 qeyd"}
+T click cell 6 «12 100 ₼» 149x59: {"dialog":null,"head":"Müştərilər / Reyestr · 4 qeyd"}
+T click cell 7 «» 88x59: {"dialog":null,"head":"Müştərilər / Reyestr · 4 qeyd"}
+T click cell 8 «» 72x59: {"dialog":null,"head":"Müştərilər / Reyestr · 4 qeyd"}
+T click the name text itself: {"dialog":["Bakı Marketləri ASC","Tip"]}
+F customers open: {"box":"880x704","text":["Yeni müştəri","Ad *","Növ (istəyə bağlı)","—","Fiziki","Hüquqi","Telefon (istəyə bağlı)","Ünvan (istəyə bağlı)","VÖEN / rekvizit (istəyə bağlı)","Qeyd (istəyə bağlı)","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.","Əlavə et","Ləğv et"],"inputs":["input:text=|ph=məs. Rəşad Fermer|max=120","select:select-one=|ph=|max=undefined","input:tel=|ph=məs. +994 50 123 45 67|max=20","input:text=|ph=şəhər / rayon, küçə, bina…|max=-1","input:text=|ph=rəsmi qeydiyyat varsa|max=-1","textarea:textarea=|ph=sərbəst qeyd|max=-1"]}
+G name «» save disabled: true
+G name «a» save disabled: false
+G name «  a  » save disabled: false
+G name «ab» save disabled: false
+G submit at «a»: {"dialog":["Ad *","Ən azı 2 simvol yazın","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur."],"toasts":["Ən azı 2 simvol yazın"]}
+H phone «+994 (50) abc-12 x34»: "+994 (50) abc-12 x34"
+H phone «050.123.45.67»: "050.123.45.67"
+H submit with letters: {"errors":["Telefon (istəyə bağlı)","Telefonda yalnız rəqəm, +, boşluq, mötərizə və tire ola bilər"],"toasts":["Telefonda yalnız rəqəm, +, boşluq, mötərizə və tire ola bilər"]}
+D duplicate «bakı  marketləri asc»: {"open":true,"errors":["Bu bağda bu adda qeyd artıq var."],"toasts":["Bu bağda bu adda qeyd artıq var."]}
+X cross-type «agrokimya mmc» (a supplier): {"open":true,"errors":["Bu bağda bu adda qeyd artıq var."],"toasts":["Bu bağda bu adda qeyd artıq var."]}
+E after Escape open: false
+F suppliers open: {"box":"880x706","text":["Yeni təchizatçı","Ad *","Kateqoriya (istəyə bağlı)","Telefon (istəyə bağlı)","Ünvan (istəyə bağlı)","VÖEN / rekvizit (istəyə bağlı)","Qeyd (istəyə bağlı)","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.","Əlavə et","Ləğv et"],"inputs":["input:text=|ph=məs. AqroTing MMC|max=120","input:text=|ph=məs. Gübrə, Ting, Nəqliyyat…|max=-1","input:tel=|ph=məs. +994 50 123 45 67|max=20","input:text=|ph=şəhər / rayon, küçə, bina…|max=-1","input:text=|ph=rəsmi qeydiyyat varsa|max=-1","textarea:textarea=|ph=sərbəst qeyd|max=-1"]}
+F landowners open: {"box":"880x627","text":["Yeni torpaq sahibi","Ad *","Telefon (istəyə bağlı)","Ünvan (istəyə bağlı)","VÖEN / rekvizit (istəyə bağlı)","Qeyd (istəyə bağlı)","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.","Əlavə et","Ləğv et"],"inputs":["input:text=|ph=məs. Rəşid Məmmədov və ya Quba Bələdiyyəsi|max=120","input:tel=|ph=məs. +994 50 123 45 67|max=20","input:text=|ph=şəhər / rayon, küçə, bina…|max=-1","input:text=|ph=rəsmi qeydiyyat varsa|max=-1","textarea:textarea=|ph=sərbəst qeyd|max=-1"]}
+S button: "Quba Bağı 147x33"
+S menu: {"box":"248x161 at y 52","rows":["Bütün bağlar | Təşkilat :: 49h checked false bg rgba(0, 0, 0, 0)","Quba Bağı | Bağ :: 49h checked true bg rgb(240, 253, 244)","Şamaxı Bağı | Bağ :: 49h checked false bg rgba(0, 0, 0, 0)"]}
+S after Escape open: false
+Q search box: "Axtarış: müştəri, kvartal, sənəd №… | disabled true | wrapper title Tezliklə"
+R Operator menu: ["Quba Bağı | Bağ"]
+P forgot after login e-mail: {"url":"/forgot-password","value":"","placeholder":"ad@sirket.az"}
+P send empty: ["E-poçt ünvanınızı daxil edin — bərpa linkini göndərəcəyik.","E-poçt","E-poçt ünvanı düzgün deyil"]
+P sent: ["E-poçt göndərildi","Bərpa linki menecer@shoomla.az ünvanına göndərildi. Gələnlər qutunuzu yoxlayın.","Girişə qayıt","Link gəlmədi? Yenidən göndər"]
+P «Yenidən göndər»: {"url":"/forgot-password","lines":["E-poçt göndərildi","Bərpa linki menecer@shoomla.az ünvanına göndərildi. Gələnlər qutunuzu yoxlayın.","Link gəlmədi? Yenidən göndər"]}
+L unknown e-mail: {"url":"/login","callout":["E-poçt və ya parol yanlışdır."],"toasts":[]}
+L wrong password: {"url":"/login","callout":["E-poçt və ya parol yanlışdır."],"toasts":[]}
+L deactivated sebuhi@ (right password): {"url":"/login","callout":["E-poçt və ya parol yanlışdır."],"toasts":[]}
+L locked elsen@ (right password): {"url":"/login","callout":["E-poçt və ya parol yanlışdır."],"toasts":[]}
+L invite pending aysel@: {"url":"/login","callout":["E-poçt və ya parol yanlışdır."],"toasts":[]}
