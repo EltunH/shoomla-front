@@ -1509,3 +1509,16 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - Tests `fieldWorkNamesBw2a` 5 (seen red); suites field work + attendance + registry 898 / 898, finance + materials
   618 / 618. Inventory `docs/inventory/drafts/bw2-names.md`. Live run pending (with BW2b). No gate.
 
+## [2026-11-19] build | BW2b plantings + land names on the record, BW3 .. BW5 drafts
+- `60bc400` feat(plantings): owner Q450 a, BR-22, AN-280 widened. Kvartal and season records carry `productName`, the
+  planting `varietyName`, work-line `names` also cover `varietyIds` and the harvest split. `useProductName` and
+  `usePlantingsByParcel.varietyName` read the stored name first (pickers stay on the live list); `/v1/products` and
+  `/v1/varieties` drop `includeDeleted`; mock `listed()` answers 422 to it. Registry D-2 .. D-4, RS1a S-22, RS2a and RC3
+  R-5 assert the record name.
+- Tests `plantingsLandNamesBw2b` 14 (12 seen red); full unit run 159 files 2373 / 2373. Live run
+  `scripts/parity/s3-bw/bw2-app.mjs` (BW2a + BW2b readers, 1280 / 390, deleted product and sort): names shown, no
+  overflow. Bundle 893.4 / 894 KB gzip. New owner question Q463 (rename: old records keep the old name, built a,
+  recommended b). No gate.
+- Drafts for the next slices: `docs/inventory/drafts/bw3-tara.md` (T-1 .. T-25), `bw4-manager-defaults.md`
+  (M-1 .. M-20; found `TermToggle.tsx:59` reads land permissions for a settings write), `bw5-subicare.md` (S-1 .. S-18);
+  their questions Q464 .. Q472 in `MORNING_QUESTIONS.md` with defaults.

@@ -10,6 +10,12 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-19, BW2b): plantings and land records carry names.** [[Orchards and Land]] kvartals and
+[[Plantings and Seasons]] seasons / plantings store the product and sort name they were written with (owner Q450 a,
+AN-280 in [[API Needs]]); no `includeDeleted` anywhere. NEXT: BW3a tara (draft `docs/inventory/drafts/bw3-tara.md`),
+BW4, BW5 (drafts ready, questions Q464 .. Q472 with defaults), then BW6 .. BW8; details in repo `progress.md`
+«RESUME HERE».
+
 **Latest (2026-11-19, BW2a): field-work records carry names.** [[Field Work]] lines (`taskUnit`, `names`), attendance
 days and the monthly sheet (`names`) name the catalogue rows they point at (owner Q450 a, AN-280 in [[API Needs]]); the
 app no longer sends `includeDeleted` for task types, worker categories, staff. NEXT: BW2b (plantings + land, product /

@@ -532,3 +532,11 @@ Back to [[index]].
   product while product names load (G-3, older bug: same-key React warnings).
 - Open nit: `LossDialog` reads the selected orchard's label; unreachable under «Bütün bağlar» (view only, OQ-2 c).
 - Inventories (complete) in repo `docs/inventory/`: `plantings-term-list-f2a.md`, `plantings-term-drawer-f2b.md`. Gate `docs/inventory/gates/term-f2.md` (one group gate, see [[log]]).
+
+## Names on the record (BW2b, 2026-11-19)
+
+Owner Q450 a, AN-280: a season carries `productName`, a planting `varietyName`; work lines name their sorts. The app no longer asks for deleted products or sorts (`includeDeleted`, the backend
+answers 422); `useProductName(farmId)(productId, stored?)` and `usePlantingsByParcel(farmId).varietyName(varietyId,
+stored?)` read the record's name first, then the live list, then «—». Pickers stay on the live list. A rename leaves
+the old name on records written before (R-25; owner question Q463 open, recommended: kvartals and seasons follow the
+current name). Tests `src/test/plantingsLandNamesBw2b.test.tsx`.

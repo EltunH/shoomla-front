@@ -53,6 +53,24 @@
 
 ## RESUME HERE (next session)
 
+Session 2026-11-19 (BW2b). BW2b `60bc400` feat(plantings), not pushed until this sync (no gate): kvartal / season
+`productName`, planting `varietyName`, work-line `names` cover sorts (AN-280 widened); `useProductName(farmId)(id,
+stored?)` and `varietyName(id, stored?)` read the record first, pickers stay on the list; `landApi` / `plantingsApi` drop
+`includeDeleted`; mock `listed()` answers 422 to it. Inventory `docs/inventory/drafts/bw2-names.md` N-9 .. N-21 with a
+stored-vs-list table per call site. Tests `plantingsLandNamesBw2b` 14 (12 seen red), full unit run 2373 / 2373 (agent
+run), my re-run of BW2b + RcvDelete + RC3 27 / 27. Live run of BW2a + BW2b readers done: `scripts/parity/s3-bw/bw2-app.mjs`
+-> `out/bw2-app.txt`, 1280 / 390, names shown, no overflow, only console error the script's own 422 probe. Q463 filed
+(rename keeps the old name; built a, recommended b). Bundle 893.4 / 894 KB gzip: next slice may hit the limit (raise
+only in its own commit). Known gap: a Capex / Expense product group of a deleted product reads «—» (picker).
+
+Drafts ready (docs only): `docs/inventory/drafts/bw3-tara.md` (BW3a remove the automatic tara expense T-1 .. T-18,
+BW3b deposit to the kassa T-19 .. T-23), `bw4-manager-defaults.md` (M-1 .. M-20; bug `TermToggle.tsx:59` reads
+`landPermissions` for a settings PATCH), `bw5-subicare.md` (S-1 .. S-18, one-line change `TenureFields.tsx:14-15`).
+Their questions Q464 .. Q472 in `MORNING_QUESTIONS.md`, defaults built. Prototype facts in the drafts are read from
+source, not live: live-check each before its build. src line numbers in the drafts predate BW2b: re-grep.
+
+NEXT: BW3a, BW4, BW5, then BW3b (needs Q467 answers or its defaults), BW6 .. BW8.
+
 Session 2026-11-19 (BW2a). BW2a `ed82fe4` feat(field-work), committed and pushed with this sync (no gate): owner
 Q450 a, AN-280, BR-22. Work lines carry `taskUnit` and `names` (id -> name of crew categories and monthly staff),
 attendance days and the monthly sheet carry `names`; the mock stores them at write time (`recordNames`, `taskUnitOf` in

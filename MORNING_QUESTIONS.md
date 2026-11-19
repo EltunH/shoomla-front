@@ -1901,3 +1901,86 @@ proto|app [width]`).
   group header and new kvartals of one product can read two names). Built: a (`useProductName` reads the stored name
   first; b is a one-line order change in `useProductName` for the parcel and season readers plus R-5 back).
 - Cavab:
+
+### Q464 - BW3: the «Qayıtmır» tara line in the sale form: which figure, if any?
+
+- Added 2026-11-19 (slice BW3 draft `docs/inventory/drafts/bw3-tara.md` Q-BW3-1, owner Q453 b / Z-07 b). The prototype
+  shows «Dəyəri mayaya yazılacaq: 9 ₼ (Qablaşdırma …)» (P:15697), qty × catalogue price. Under Z-07 b the sale moves the
+  batch's residual value into maya (`3.07-tara.md:248`), which only the backend knows (`recheck-2026-11-19.md:103`).
+  Choices: a) the text without a figure; b) the backend's residual value from a sale preview (api-need, «—» until it
+  exists); c) keep qty × price labelled «kataloq qiyməti ilə». Default: a.
+- Tövsiyəm: a (no figure the backend does not give). Built: not yet (BW3a builds the default).
+- Cavab:
+
+### Q465 - BW3: tara depreciation in the mock maya
+
+- Added 2026-11-19 (BW3 draft Q-BW3-2). The backend writes monthly depreciation and the sale residual into the season
+  maya as TARA (`docs/backend/w9/cmp-finance.md:62`); the mock has no value batches, so after BW3 the mock maya shows no
+  tara line. Choices: a) not modelled in BW3, an API need names the maya line; b) model batches and depreciation in the
+  mock now (a slice of its own). Default: a.
+- Tövsiyəm: a. Built: not yet (BW3a builds the default).
+- Cavab:
+
+### Q466 - BW3: the tara purchase money toggle text («mayaya düşmür»)
+
+- Added 2026-11-19 (BW3 draft Q-BW3-3). The built text says «SƏRMAYƏ (kapital, mayaya düşmür) … xərcə yalnız itki/əskik
+  (ziyan) və satışla gedən tara düşür» (P:11787, az `:3030`); Z-07 b says the purchase value reaches maya by monthly
+  depreciation and nothing leaves as an expense with a sale. Choices: a) rewrite the text to Z-07 b; b) keep the
+  prototype text. Default: a.
+- Tövsiyəm: a. Built: not yet (BW3a builds the default).
+- Cavab:
+
+### Q467 - BW3b: the tara deposit in the kassa (owner Q460 a)
+
+- Added 2026-11-19 (BW3 draft Q-BW3-4). The prototype only tracks the deposit (P:6242); Q460 a makes it money, and no
+  source says (a) who takes / pays the cash, (b) which roles may write it, (c) what happens when a deposit paid back
+  exceeds the kassa, (d) how the kassa journal names the row. Defaults: (a) one person field «Qəbul edən» / «Ödəyən»
+  from the people with that kassa permission, shown when a deposit is typed; (b) the deposit field only for roles that
+  write finance (Menecer writes the receipt without it); (c) the backend's R-01 refusal shown as the field error;
+  (d) «Tara depoziti — {TA-id} · {tərəf}». All of it an API need under BR-50.
+- Tövsiyəm: the defaults. Built: not yet (BW3b, after BW3a).
+- Cavab:
+
+### Q468 - BW4: the read-only callout for the Manager in Tənzimləmələr
+
+- Added 2026-11-19 (BW4 draft `docs/inventory/drafts/bw4-manager-defaults.md` Q-BW4-1, owner Q340 b / W8-26).
+  `common.readOnlyRole` says «Bu modulda rolunuz yalnız baxışdır …»; the Manager writes the other Registry tabs, so «bu
+  modulda» is wrong for him. Choices: a) a settings-only text «Tənzimləmələri Sahib yazır; Sahib bu bağda sizə aça
+  bilər. Dəyişiklik lazımdırsa Sahibə müraciət edin.»; b) keep the common text. Default: a.
+- Tövsiyəm: a. Built: not yet (BW4 builds the default).
+- Cavab:
+
+### Q469 - BW4: how the Manager sees the locked salary and pay day
+
+- Added 2026-11-19 (BW4 draft Q-BW4-2). No source names the state (the prototype has no Manager role, P:7858).
+  Choices: a) disabled inputs with the stored value and one hint «Maaşı və ödəniş gününü Sahib və ya Mühasib dəyişir.»;
+  b) plain text rows; c) hide both fields. Default: a.
+- Tövsiyəm: a (the form keeps its layout; the Manager may read money). Built: not yet (BW4 builds the default).
+- Cavab:
+
+### Q470 - BW4: back-dated hire / leave / return day for the Manager
+
+- Added 2026-11-19 (BW4 draft Q-BW4-3). The backend refuses them (`docs/backend/w9/cmp-registry.md:59`); the vault line
+  that defines «back-dated» was not found (not verified). Choices: a) the app sends and shows the refusal as the field
+  error, no date rule in the app; b) the date inputs take `min = today` for the Manager. Default: a.
+- Tövsiyəm: a (the rule lives in the backend). Built: not yet (BW4 builds the default).
+- Cavab:
+
+### Q471 - BW5: which direction «Subicarə» means
+
+- Added 2026-11-19 (BW5 draft `docs/inventory/drafts/bw5-subicare.md` Q-BW5-1, owner Z-21.1 a). The question put to the
+  owner described it as «icarəyə götürdüyün torpağı başqasına vermək» (`SUALLAR-2026-11-04.md:240`); the vault says we
+  are the sublessee and leasing out is out of scope (`3.04-tenure.md:59`), and the backend kept that
+  (`DIZAYN-UYGUNSUZLUQLAR-2026-11-03.md:189`). The money flow is opposite. Choices: a) vault reading: we took the land
+  from a lessee, the fee is our cost, the form is the İcarə form; b) we lease our leased land out (income, no field work
+  on it, a backend change). Default: a.
+- Tövsiyəm: a (matches the backend; b needs a new money flow). Built: not yet (BW5 builds the default).
+- Cavab:
+
+### Q472 - BW5: the counterparty label on «Subicarə»
+
+- Added 2026-11-19 (BW5 draft Q-BW5-2). The field says «Torpaq sahibi», while on a sublease the counterparty is the
+  first lessee (`3.04-tenure.md:59`), still picked from «Torpaq sahibləri» (`:125`). Choices: a) keep «Torpaq sahibi»;
+  b) on Subicarə only, label «İcarəyə verən» with the same list. Default: a.
+- Tövsiyəm: b (the label then says who the person is; one new text, same list). Built: not yet (BW5 builds the default).
+- Cavab:

@@ -778,7 +778,7 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      «Müzakirə» section), Z-20 owner notice UI, irrigation module (Z-25 b, needs a logic map), AU pre-gate reader checks.
      Progress: BW0 built (`0dafe8d`, 72 requests); BW1 built (`06ec792`, Z-18 note on nine forms, new Q462); BW2 reader
      map `docs/inventory/drafts/bw2-readers.md`; BW2a field work built (`ed82fe4`, AN-280, names on the record);
-     BW2b plantings + land next. No gate. Status: in_progress.
+     BW2b plantings + land built (`60bc400`, Q463 new); drafts BW3 / BW4 / BW5 in `docs/inventory/drafts/`, questions Q464 .. Q472. No gate. Status: in_progress.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

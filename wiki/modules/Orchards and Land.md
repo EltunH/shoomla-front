@@ -258,6 +258,14 @@ gaps L-1..L-56, prototype lines `P:n`), product page
 | Mock | `src/mocks/handlers/land.ts`, `src/mocks/handlers/tenure.ts`, `src/mocks/land.ts` (geometry + rules), `src/mocks/tenure.ts` (tenure rules), seeds in `src/mocks/fixtures.ts`, `withFigures` in `src/mocks/db.ts` |
 | Tests | `src/test/land.test.tsx`, `e2e/land.spec.ts` |
 
+## Names on the record (BW2b, 2026-11-19)
+
+Owner Q450 a, AN-280: a kvartal record carries `productName`. The app no longer asks for deleted products or sorts (`includeDeleted`, the backend
+answers 422); `useProductName(farmId)(productId, stored?)` and `usePlantingsByParcel(farmId).varietyName(varietyId,
+stored?)` read the record's name first, then the live list, then «—». Pickers stay on the live list. A rename leaves
+the old name on records written before (R-25; owner question Q463 open, recommended: kvartals and seasons follow the
+current name). Tests `src/test/plantingsLandNamesBw2b.test.tsx`.
+
 Source: the paths above.
 
 ## Routes
