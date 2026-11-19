@@ -15,7 +15,7 @@ import { usePartyPickerQuery } from '@/features/registry';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
-import { formatKg, formatMoney } from '@/shared/lib/format';
+import { formatKg, formatMoney, formatWeight } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import {
   Button,
@@ -547,7 +547,10 @@ function LotLines({
         </button>
         {figures && figures.totalGram > 0 && (
           <span className="ms-auto text-label font-bold text-brand-700 tnum">
-            {t('finance.lotForm.total', { total: formatKg(figures.totalGram) })}
+            {/* `qtyKgStr` (P:12376): tons from 1 000 kq (owner OQ-15), two kq decimals below. */}
+            {t('finance.lotForm.total', {
+              total: formatWeight(figures.totalGram, { exactKg: true }),
+            })}
           </span>
         )}
       </div>

@@ -4258,11 +4258,11 @@ test('lot card «+ Xərc əlavə et»: the Məsrəf drawer links the lot, a seco
     drawer.getByRole('combobox', { name: t('finance.expenseForm.lotAdd') }),
     'lot-002',
   );
-  // LT-001 300 kq, LT-002 500 kq: the backend's 37,5% / 62,5% of 100 ₼.
+  // LT-001 300 kq, LT-002 1 500 kq (S3 FC4 seed): the backend's 16,7% / 83,3% of 100 ₼.
   expect(
     await drawer.findByText(
       t('finance.expenseForm.lotSplit', {
-        split: `LT-001 — 37,5% (${money(3_750)}) · LT-002 — 62,5% (${money(6_250)})`,
+        split: `LT-001 — 16,7% (${money(1_667)}) · LT-002 — 83,3% (${money(8_333)})`,
       }),
     ),
   ).toBeVisible();

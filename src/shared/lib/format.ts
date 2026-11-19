@@ -77,9 +77,18 @@ export function formatTons(gram: number): string {
   return `${toPrototypeStyle(upToTwoDecimalsFormat, gram / 1_000_000)}${NBSP}t`;
 }
 
-/** Weight as farmers read it (owner OQ-15): tons from 1 000 kq («13,1 t», «1 250 t»), kilograms below. */
-export function formatWeight(gram: number): string {
-  return gram >= 1000 * GRAM_PER_KG ? formatTons(gram) : formatKg(gram);
+/**
+ * Weight as farmers read it (owner OQ-15): tons from 1 000 kq («13,1 t», «1 250 t»), kilograms below. `exactKg` keeps
+ * up to two kq decimals below 1 000 kq («2,5 kq»): the lot and load cells, which take any kg (`qtyKgStr`, P:8212).
+ */
+export function formatWeight(
+  gram: number,
+  { exactKg = false }: { exactKg?: boolean } = {},
+): string {
+  if (gram >= 1000 * GRAM_PER_KG) return formatTons(gram);
+  return exactKg
+    ? `${toPrototypeStyle(upToTwoDecimalsFormat, gram / GRAM_PER_KG)}${NBSP}kq`
+    : formatKg(gram);
 }
 
 /** A value × 10 from the API with one decimal, e.g. 81 -> «8,1» (t/ha). */

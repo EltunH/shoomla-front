@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatKg, formatKgExact, formatMoney } from '@/shared/lib/format';
+import { formatDate, formatMoney, formatWeight } from '@/shared/lib/format';
 import { ErrorState, Input, ListSkeleton } from '@/shared/ui';
 import { useStorageLotsQuery } from '../api/useFinanceQueries';
 import { lotLocationText, perKgText } from '../records';
@@ -141,11 +141,12 @@ function LotLine({ row, onOpen }: { row: StorageLotRow; onOpen: () => void }) {
       </td>
       <td className={cn(TD, 'text-ink-3')}>{lotLocationText(t, row.location)}</td>
       <td className={cn(TD, 'text-end whitespace-nowrap text-ink-3')}>
-        {formatKg(row.quantityGram)}
+        {/* `qtyKgStr` (P:12396): tons from 1 000 kq (owner OQ-15), two kq decimals below. */}
+        {formatWeight(row.quantityGram, { exactKg: true })}
       </td>
       <td className={cn(TD, 'text-end font-bold whitespace-nowrap text-ink')}>
         {/* A sale may take any kq: the rest keeps its decimals (`qtyKgStr`, P:12396). */}
-        {formatKgExact(Math.max(0, row.remainingGram))}
+        {formatWeight(Math.max(0, row.remainingGram), { exactKg: true })}
       </td>
       <td className={cn(TD, 'text-end font-bold whitespace-nowrap text-warning')}>
         {row.isComplete

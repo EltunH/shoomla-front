@@ -1,7 +1,7 @@
 import { Truck, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { termVars, useTerm } from '@/features/farm-scope';
-import { formatDate, formatKg, formatMoney } from '@/shared/lib/format';
+import { formatDate, formatMoney, formatWeight } from '@/shared/lib/format';
 import { Select } from '@/shared/ui';
 import { useShipmentsQuery } from '../api/useFinanceQueries';
 import { percentText } from '../records';
@@ -49,7 +49,8 @@ export function ShipmentLinks({
       load.docNo,
       formatDate(load.businessDate),
       load.partyName ?? '—',
-      formatKg(load.quantityGram),
+      // `qtyKgStr` (P:15814, P:15816): tons from 1 000 kq (owner OQ-15).
+      formatWeight(load.quantityGram, { exactKg: true }),
     ].join(' · ');
   const loadOf = (id: string) =>
     shares?.find((item) => item.id === id) ?? rows.find((item) => item.id === id);

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatKg, formatMoney } from '@/shared/lib/format';
+import { formatDate, formatMoney, formatWeight } from '@/shared/lib/format';
 import { ErrorState, Input, ListSkeleton, Select } from '@/shared/ui';
 import { SHIPMENT_PAGE } from '../api/financeApi';
 import { useShipmentsQuery } from '../api/useFinanceQueries';
@@ -224,7 +224,10 @@ function ShipmentLine({ row, onOpen }: { row: ShipmentRow; onOpen: () => void })
       </td>
       <td className="px-2 py-[9px] text-compact font-semibold text-ink">{row.partyName ?? '—'}</td>
       <td className="px-2 py-[9px] text-compact text-ink-3">{row.product}</td>
-      <td className={cn(TD, 'text-end whitespace-nowrap')}>{formatKg(row.quantityGram)}</td>
+      {/* `qtyKgStr` (P:12512): tons from 1 000 kq (owner OQ-15). */}
+      <td className={cn(TD, 'text-end whitespace-nowrap')}>
+        {formatWeight(row.quantityGram, { exactKg: true })}
+      </td>
       <td className={cn(TD, 'text-end whitespace-nowrap')}>{formatMoney(row.revenue)}</td>
       <td className={cn(TD, 'text-end font-semibold whitespace-nowrap text-warning')}>{full}</td>
       <td className="py-[9px] pe-0.5 ps-2 text-end whitespace-nowrap tnum">

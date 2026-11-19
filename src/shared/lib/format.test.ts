@@ -8,6 +8,7 @@ import {
   formatNumber,
   formatOrdinalAz,
   formatPerKg,
+  formatWeight,
 } from './format';
 
 describe('formatMoney', () => {
@@ -56,6 +57,31 @@ describe('harvest and unit cost', () => {
   test('formats grams as whole kilograms', () => {
     expect(formatKg(5_000_000)).toBe('5 000 kq');
     expect(formatKg(1499)).toBe('1 kq');
+  });
+
+  // S3 FC4 (owner OQ-15, `qtyKgStr` P:8212): the lot and load cells keep two kq decimals below 1 000 kq, tons above.
+  test.each([
+    [0, '0 kq'],
+    [2_500, '2,5 kq'],
+    [999_000, '999 kq'],
+    [999_994, '999,99 kq'],
+    [1_000_000, '1 t'],
+    [1_234_567, '1,23 t'],
+    [1_500_000, '1,5 t'],
+    [999_999_000, '1 000 t'],
+    [100_000_000, '100 t'],
+    [95_000_000, '95 t'],
+  ])('formatWeight %i with exact kq -> %s', (gram, expected) => {
+    expect(formatWeight(gram, { exactKg: true }).replace(/ /g, ' ')).toBe(expected);
+  });
+
+  // Every other reader (income, plantings, nisyə, party balance, close season) keeps whole kq below 1 000 kq.
+  test.each([
+    [2_500, '3 kq'],
+    [999_994, '1 000 kq'],
+    [1_234_567, '1,23 t'],
+  ])('formatWeight %i default -> %s', (gram, expected) => {
+    expect(formatWeight(gram).replace(/ /g, ' ')).toBe(expected);
   });
 
   test('formats costPerKgE4 with four decimals', () => {

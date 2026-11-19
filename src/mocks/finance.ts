@@ -261,7 +261,8 @@ export const seedStorageLots = (): StorageLot[] => [
     farmId: 'f1',
     businessDate: '2026-10-05',
     product: 'Alma',
-    lines: [{ varietyName: 'Golden', quantityGram: 500_000, unitPrice: null }],
+    // From 1 000 kq a lot shows tons (S3 FC4, owner OQ-15): 1,5 t.
+    lines: [{ varietyName: 'Golden', quantityGram: 1_500_000, unitPrice: null }],
     isPurchase: false,
     location: { kind: 'OWN' },
     warnDays: 90,

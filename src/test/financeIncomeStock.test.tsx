@@ -30,7 +30,7 @@ async function openDrawer() {
 }
 
 // Mock seed, Quba Bağı: Golden harvested 3 500 kq, sold 3 200 kq; Fuji harvested 1 000 kq, sold 0; own open lots of
-// Golden LT-001 300 kq + LT-002 500 kq (src/mocks/finance.ts).
+// Golden LT-001 300 kq + LT-002 1 500 kq (src/mocks/finance.ts, raised from 500 kq in S3 FC4).
 const lotPart = (inLots: number, free: number) =>
   plain(t('finance.incomeForm.stockLots', { inLots: formatKg(inLots), free: formatKg(free) }));
 
@@ -39,10 +39,10 @@ test('I-1, I-3, I-4: a sort with own open lots adds « — bunun {n} kq-ı açı
   await pick(/^Məhsul & sort/, 'Golden', /^Golden — Alma/);
   await waitFor(async () =>
     expect(await stockLine()).toBe(
-      `Bu sezon: yığılıb ${kg(3_500_000)} · satılıb ${kg(3_200_000)} · qalıq ${kg(300_000)}${lotPart(800_000, 0)}`,
+      `Bu sezon: yığılıb ${kg(3_500_000)} · satılıb ${kg(3_200_000)} · qalıq ${kg(300_000)}${lotPart(1_800_000, 0)}`,
     ),
   );
-  expect(lotPart(800_000, 0)).toBe(' — bunun 800 kq-ı açıq lotlardadır (sərbəst 0 kq)');
+  expect(lotPart(1_800_000, 0)).toBe(' — bunun 1 800 kq-ı açıq lotlardadır (sərbəst 0 kq)');
 });
 
 test('I-2: a sort without open own lots has no lot part', async () => {

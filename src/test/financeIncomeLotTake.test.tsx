@@ -13,7 +13,8 @@ import { recordRequests } from './requests';
 // S3 B8a (audit D-1, plan 17r-4): the sale lot block «Lotdan götür» of «Yeni gəlir» (inventory
 // docs/inventory/drafts/finance-income-lot-take.md, maps wiki/prototype/Finance Income Drawer Logic.md §3, Finance
 // Lots Logic.md §6.1). Mock seed, Quba Bağı: Golden harvested 3 500 kq, sold 3 200 kq (remainder 300 kq); own open
-// lots of Golden LT-001 300 kq (20.07.2026, Quba Soyuducu MMC — kənar) and LT-002 500 kq (05.10.2026, own).
+// lots of Golden LT-001 300 kq (20.07.2026, Quba Soyuducu MMC — kənar) and LT-002 1 500 kq (05.10.2026, own; S3 FC4
+// raised it from 500 kq so a lot reaches tons).
 const t = i18n.t.bind(i18n);
 const f = (key: string, options: Record<string, unknown> = {}) =>
   t(`finance.incomeForm.lots.${key}` as never, options as never) as unknown as string;
@@ -78,13 +79,13 @@ test('I-1, I-2, I-4, I-6, I-11: an open lot of the sort → the hint; the switch
       .map((item) => plain(item.textContent)),
   ).toEqual([
     f('pick'),
-    `LT-002 · 05.10.2026 · Quba Bağı — öz · Golden qalıq ${kg(500_000)}`,
+    `LT-002 · 05.10.2026 · Quba Bağı — öz · Golden qalıq ${kg(1_500_000)}`,
     `LT-001 · 20.07.2026 · Quba Soyuducu MMC — kənar · Golden qalıq ${kg(300_000)}`,
   ]);
   expect(select).toHaveValue('lot-002');
   // No sale quantity yet: the line kq stays empty (live B1).
   expect(lotQty(drawer, 1)).toHaveValue('');
-  expect(text()).toContain(plain(f('left', { left: formatKg(500_000) })));
+  expect(text()).toContain(plain(f('left', { left: formatKg(1_500_000) })));
   expect(text()).toContain(plain(f('help')));
 });
 
@@ -109,7 +110,8 @@ test('I-8, I-9, I-10: the backend checks the lines: over the lot, over the sale,
     expect(text()).toContain(plain(f('sumOver', { sum: formatKg(60_000), qty: formatKg(50_000) }))),
   );
   expect(text()).not.toContain(plain(f('lineOver')));
-  await type(new RegExp(`^${f('lineQty', { n: 1 })}`), '600');
+  // Over LT-002's 1 500 kq.
+  await type(new RegExp(`^${f('lineQty', { n: 1 })}`), '1600');
   await waitFor(() => expect(text()).toContain(plain(f('lineOver'))));
   expect(drawer.getByRole('button', { name: t('finance.incomeForm.save') })).toBeDisabled();
 });
@@ -156,7 +158,7 @@ test('I-15, I-16, I-19: a valid sale sends `lotTake`; the lot remainder drops by
   const lots = await financeApi.storageLots('f1', { status: 'OPEN', q: '' });
   expect(lots.rows.find((row) => row.docNo === 'LT-002')).toMatchObject({
     soldGram: 20_000,
-    remainingGram: 480_000,
+    remainingGram: 1_480_000,
   });
 });
 
@@ -376,8 +378,8 @@ test('G-2: a lot rest with decimals stays exact in the options, «qalıq:» and 
   const { user, drawer, pick, text } = await openDrawer();
   await pick(/^Məhsul & sort/, 'Golden', /^Golden — Alma/);
   await user.click(await lotSwitch(drawer));
-  expect(text()).toContain('qalıq: 497,5 kq');
-  expect(text()).toContain('bunun 797,5 kq-ı');
+  expect(text()).toContain('qalıq: 1 497,5 kq');
+  expect(text()).toContain('bunun 1 797,5 kq-ı');
 });
 
 test('G-3: a lot-only sort puts the first purchase lot back when its last line is removed', async () => {
@@ -449,17 +451,18 @@ test('G-18: the lot list and the lot card keep a decimal remainder (P:12396, P:1
     isExport: false,
     partyId: party.id,
     phiReason: 'Yalnız şirəyə gedir',
-    lotTake: [{ lotId: 'lot-002', quantityGram: 2_500 }],
+    // LT-001 (300 kq) keeps the rest below 1 000 kq, where the cells keep two kq decimals (S3 FC4).
+    lotTake: [{ lotId: 'lot-001', quantityGram: 2_500 }],
   });
   const view = renderApp(`${MODULE_PATHS.finance}?tab=storage-lots`);
-  const row = (await screen.findByText('LT-002')).closest('tr')!;
-  expect(plain(row.textContent)).toContain('497,5 kq');
+  const row = (await screen.findByText('LT-001')).closest('tr')!;
+  expect(plain(row.textContent)).toContain('297,5 kq');
   await view.user.click(
-    within(row).getByRole('button', { name: t('finance.lots.openOf', { docNo: 'LT-002' }) }),
+    within(row).getByRole('button', { name: t('finance.lots.openOf', { docNo: 'LT-001' }) }),
   );
-  const card = await screen.findByRole('dialog', { name: /^LT-002 · / });
-  expect(plain(card.textContent)).toContain('497,5 kq');
+  const card = await screen.findByRole('dialog', { name: /^LT-001 · / });
+  expect(plain(card.textContent)).toContain('297,5 kq');
   expect(plain(card.textContent)).toContain(
-    plain(t('finance.lots.leftDetail', { sold: '2,5 kq', all: formatKg(500_000) })),
+    plain(t('finance.lots.leftDetail', { sold: '2,5 kq', all: formatKg(300_000) })),
   );
 });

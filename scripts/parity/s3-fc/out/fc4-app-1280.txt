@@ -1,0 +1,22 @@
+W-1/W-2 LT-002 row: ["LT-002","05.10.2026","Alma — Golden","Quba Bağı — öz","1,5 t","1,5 t","609,60 ₼","0,4064","45 gün","açıq"]
+W-1/W-2 LT-001 row: ["LT-001","20.07.2026","Alma — Golden","Quba Soyuducu MMC — kənar","300 kq","300 kq","121,92 ₼","0,4064","122 gün","açıq"]
+W-1 scrollWidth: 1280
+W-3/W-4 card QALIQ: ["SORT-SORT QALIQ — satış lotdan götürdükcə azalır","QALIQ","1 500 kq","1 500 kq","İstehsal — Golden","1 500 kq × 0,4064 ₼/kq — canlı sort-maya","QALIQ","satılıb 0 kq / 1,5 t","1,5 t"]
+W-3 card box: "700x791"
+W-12 lot chip: ["LT-002 · 05.10.2026 · Alma · 1,5 t","LT-001 · 20.07.2026 · Alma · Quba Soyuducu MMC — kənar"]
+W-8 2,5: "Cəmi: 2,5 kq"
+W-8 999: "Cəmi: 999 kq"
+W-8 999,994: "Cəmi: 999,99 kq"
+W-8 1000: "Cəmi: 1 t"
+W-8 1500: "Cəmi: 1,5 t"
+W-8 1234,567: "Cəmi: 1,23 t"
+W-8 999999: "Cəmi: 1 000 t"
+W-8 scrollWidth: 1280
+W-10 GS-002 row: ["GS-002 · 25.09.2026 55 gündür açıqdır · hədd 30","Aaf Meyvə MMC","Alma — Golden","2 t","1 500 ₼","1 012,80 ₼","+487,20 ₼ marja 32,5%"]
+W-10 GS-001 row: ["GS-001 · 20.09.2026 60 gündür açıqdır · hədd 30","Bakı Marketləri ASC","Alma — Golden","1,2 t","960 ₼","607,68 ₼","+352,32 ₼ marja 36,7%"]
+W-10 GS-004 row: ["GS-004 · 10.08.2026 101 gündür açıqdır · hədd 30","—","Armud","300 kq","210 ₼","—","— maya natamam"]
+W-10 scrollWidth: 1280
+W-11 card rows: ["+ Xərc əlavə et","2 000 kq × 0,4064 ₼/kq — canlı sort-maya","SATIŞ","2 000 kq × 0,75 ₼/kq"]
+W-12 load chip: ["GS-002 · 25.09.2026 · Aaf Meyvə MMC · 2 t","GS-001 · 20.09.2026 · Bakı Marketləri ASC · 1,2 t","GS-004 · 10.08.2026 · — · 300 kq"]
+W-14 stock line: "Bu sezon: yığılıb 3 500 kq · satılıb 3 200 kq · qalıq 300 kq — bunun 1 800 kq-ı açıq lotlardadır (sərbəst 0 kq)"
+W-14 lot options: ["— lot seç","LT-002 · 05.10.2026 · Quba Bağı — öz · Golden qalıq 1 500 kq","LT-001 · 20.07.2026 · Quba Soyuducu MMC — kənar · Golden qalıq 300 kq"]

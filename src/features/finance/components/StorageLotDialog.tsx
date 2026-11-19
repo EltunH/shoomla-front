@@ -8,9 +8,9 @@ import {
   formatDate,
   formatDateTime,
   formatKg,
-  formatKgExact,
   formatMoney,
   formatPerKg,
+  formatWeight,
 } from '@/shared/lib/format';
 import { useState } from 'react';
 import { useWriteErrorText } from '@/features/farm-scope';
@@ -193,11 +193,11 @@ function LotBody({ lot }: { lot: StorageLotCard }) {
       key: 'left',
       label: t('finance.lots.left'),
       detail: t('finance.lots.leftDetail', {
-        // Sold and left keep their decimals (P:12426, P:12435).
-        sold: formatKgExact(Math.max(0, lot.soldGram)),
-        all: kg,
+        // `qtyKgStr` (P:12435): tons from 1 000 kq (owner OQ-15), sold and left keep two kq decimals below.
+        sold: formatWeight(Math.max(0, lot.soldGram), { exactKg: true }),
+        all: formatWeight(lot.quantityGram, { exactKg: true }),
       }),
-      value: formatKgExact(Math.max(0, lot.remainingGram)),
+      value: formatWeight(Math.max(0, lot.remainingGram), { exactKg: true }),
       perKg: '',
       tone: 'text-ink',
     },

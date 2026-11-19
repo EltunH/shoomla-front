@@ -1,6 +1,6 @@
 import { Archive, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { formatDate, formatKg, formatMoney } from '@/shared/lib/format';
+import { formatDate, formatMoney, formatWeight } from '@/shared/lib/format';
 import type { TermVars } from '@/features/farm-scope';
 import { Select } from '@/shared/ui';
 import { lotLocationText, percentText } from '../records';
@@ -39,7 +39,13 @@ export function LotLinks({
   const { t } = useTranslation();
   const rows = open ?? [];
   const label = (lot: Pick<Share, 'docNo' | 'businessDate' | 'product' | 'quantityGram'>) =>
-    [lot.docNo, formatDate(lot.businessDate), lot.product, formatKg(lot.quantityGram)].join(' · ');
+    // `qtyKgStr` (P:15828): tons from 1 000 kq (owner OQ-15).
+    [
+      lot.docNo,
+      formatDate(lot.businessDate),
+      lot.product,
+      formatWeight(lot.quantityGram, { exactKg: true }),
+    ].join(' · ');
   const lotOf = (id: string) =>
     shares?.find((item) => item.id === id) ?? rows.find((item) => item.id === id);
   const chipText = (id: string) => {
