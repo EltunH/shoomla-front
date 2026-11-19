@@ -1878,13 +1878,16 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
 
   // A second wage record of a line, cancelled (seed `voidedWage`, prototype Sİ-092 MS-105 «ləğv»): listed as void.
   const voidedLabour = labour.flatMap((row): ExpenseMockRow[] => {
-    const voided = db.workEntries.find((entry) => entry.id === row.sourceId)?.voidedWage;
-    return voided
+    const entry = db.workEntries.find((item) => item.id === row.sourceId);
+    const voided = entry?.voidedWage;
+    return entry && voided
       ? [
           {
             ...row,
             id: `${row.id}-void`,
             docNo: voided.docNo,
+            // A record of its own: a date fix of the live wage (AN-108) leaves it on the work day.
+            businessDate: entry.businessDate,
             ...settled('VOID'),
             voidReason: voided.voidReason,
           },

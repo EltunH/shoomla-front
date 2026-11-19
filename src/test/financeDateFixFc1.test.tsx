@@ -383,4 +383,16 @@ describe('mock PATCH /v1/finance/events/{id}/business-date', () => {
       '2026-10-03',
     );
   });
+
+  // FC pre-gate reader check (fcx-date wage, 2026-11-19): the fix is the record's own, its void twin keeps its day.
+  test('a wage record date fix leaves its void twin MS-061 on the work day', async () => {
+    as('sahib@shoomla.az');
+    const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;
+    const before = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 200);
+    const wage = before.items.find((row) => row.docNo === 'MS-037')!;
+    await financeApi.setBusinessDate(wage.id, '2026-10-01');
+    const after = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 200);
+    expect(after.items.find((row) => row.docNo === 'MS-037')?.businessDate).toBe('2026-10-01');
+    expect(after.items.find((row) => row.docNo === 'MS-061')?.businessDate).toBe('2026-10-18');
+  });
 });
