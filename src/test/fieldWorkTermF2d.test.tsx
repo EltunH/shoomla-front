@@ -307,8 +307,21 @@ test('I-13: the entry detail of an irrigation without water names the entry orch
   });
 });
 
-test('I-19: «Bütün bağlar» completes a Şamaxı line with the Şamaxı term, not the base term', async () => {
-  const { dialog } = await openComplete(ALL_FARMS, 'Sİ-013');
+test('I-19 (Q407 b): «Bütün bağlar» offers no «Tamamla»; Şamaxı completes its line in its own term', async () => {
+  const { user } = await openJournal(ALL_FARMS);
+  expect(
+    within(await rowOf('Sİ-013')).queryByRole('button', { name: t('fieldWork.journal.complete') }),
+  ).not.toBeInTheDocument();
+  useFarmScopeStore.setState({ selection: 'f2' });
+  const complete = await waitFor(
+    () =>
+      within(screen.getByText('Sİ-013').closest('tr')!).getByRole('button', {
+        name: t('fieldWork.journal.complete'),
+      }),
+    { timeout: 5000 },
+  );
+  await user.click(complete);
+  const dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
   expect(await textOf(dialog, /^SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI/)).toContain(
     'bu parsel sahəsinə vurulub',
   );

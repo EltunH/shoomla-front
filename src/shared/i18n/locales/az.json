@@ -1861,6 +1861,7 @@
   },
   "fieldWork": {
     "subtitle": "İşçi + briqadir plan→fakt; tamamlanan iş aqronomik jurnala düşür",
+    "allFarmsNotice": "Bütün bağlar seçilib — hər bağın qeydləri bir siyahıda, yalnız baxış. İş planlamaq, tamamlamaq, ləğv etmək və davamiyyət yazmaq üçün yuxarıdan bir bağ seçin.",
     "import": {
       "label": "İmport",
       "button": "CSV faylından və ya Excel-dən yapışdırmaqla gətir",
@@ -2397,7 +2398,6 @@
       "todayEmptyView": "Bu gün hələ yazılmayıb",
       "todayNobody": "Bu gün: heç kim gəlməyib (boş gün) — {{who}}",
       "todayFilled": "Bu gün: {{staff}} daimi · {{crews}} günəmuzd — {{who}}",
-      "farm": "Bağ",
       "pendingBadge": "{{count}} təsdiq gözləyir",
       "write": "Davamiyyət yaz",
       "dialogTitle": "Günlük davamiyyət",

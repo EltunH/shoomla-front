@@ -1,7 +1,6 @@
 import { ChevronRight, ClipboardPen, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { useCurrentUser } from '@/features/auth';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { Button, ErrorState, ListSkeleton, Modal } from '@/shared/ui';
@@ -51,11 +50,9 @@ export function AttendanceView({
   onOpenEntry,
 }: AttendanceViewProps) {
   const { t } = useTranslation();
-  const { farms } = useCurrentUser();
-  // The dialog farm `attFarm` (P:14554): the header farm, or under «Bütün bağlar» the one last picked in the dialog
-  // (kept after a save, a cancel, a tab or header change, P:14595, P:14614), else the first in scope.
-  const attFarm =
-    farmId ?? (view.farm && farmIds.includes(view.farm) ? view.farm : (farmIds[0] ?? ''));
+  // The today card farm `attFarm` (P:14554): the header farm, under «Bütün bağlar» the first in scope. The dialog and
+  // its «Bağ» select are not offered there (owner Q407 b, OQ-2 c; P:1228-1232, P:14615).
+  const attFarm = farmId ?? farmIds[0] ?? '';
   const lookups = lookupsOf(attFarm);
   // Under «Bütün bağlar» the sheet names categories and staff of every orchard.
   const scopeLookups = (farmId ? [farmId] : farmIds).map(lookupsOf);
@@ -191,8 +188,6 @@ export function AttendanceView({
       {isDialogOpen && records && (
         <AttendanceDialog
           farmId={attFarm}
-          farmOptions={farmId ? [] : farms.filter((farm) => farmIds.includes(farm.id))}
-          onFarmChange={(farm) => onView({ farm })}
           lookups={lookups}
           records={records}
           today={today}

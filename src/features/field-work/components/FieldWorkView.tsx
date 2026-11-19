@@ -324,7 +324,23 @@ export function FieldWorkView() {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
   const { farm, farmId, farms } = useSelectedFarm();
-  const permissions = fieldWorkPermissions(role);
+  const rolePermissions = fieldWorkPermissions(role);
+  // «Bütün bağlar» is view only (OQ-2 c, owner Q407 b, as Q397 b): no row «Tamamla» or cancel, no water fact or PHI
+  // resolve, no «Davamiyyət yaz»; the user picks an orchard in the header first (the prototype writes there,
+  // P:1397-1415, P:1175, P:1228-1232).
+  const permissions = farmId
+    ? rolePermissions
+    : {
+        ...rolePermissions,
+        canPlan: false,
+        canComplete: false,
+        canCancel: false,
+        canWriteWater: false,
+        canResolvePhi: false,
+        canSetWage: false,
+        canWriteAttendance: false,
+        canApproveAttendance: false,
+      };
   const [isPlanOpen, setPlanOpen] = useState(false);
   const [isExportOpen, setExportOpen] = useState(false);
   const [isImportOpen, setImportOpen] = useState(false);
@@ -335,7 +351,7 @@ export function FieldWorkView() {
   const tab: Tab = journalView.tab;
   const setTab = (next: Tab) => setJournalView({ tab: next });
   const canPlan = permissions.canPlan;
-  const isViewOnly = moduleAccess(role, 'fieldWork') === 'view' || !permissions.canPlan;
+  const isViewOnly = moduleAccess(role, 'fieldWork') === 'view' || !rolePermissions.canPlan;
 
   return (
     <>
@@ -380,6 +396,12 @@ export function FieldWorkView() {
         }
       />
       {isViewOnly && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
+      {/* Not in the prototype: why a writer finds no write here (Q407 b; as Materiallar and the land list). */}
+      {farmId === null && !isViewOnly && (
+        <Callout tone="info" className="mb-[14px]">
+          {t('fieldWork.allFarmsNotice')}
+        </Callout>
+      )}
       <div className="mb-[14px] inline-flex overflow-hidden rounded-[10px] border border-border bg-surface">
         <button
           type="button"

@@ -1861,6 +1861,7 @@
   },
   "fieldWork": {
     "subtitle": "Workers + foreman plan→actual; completed work goes to the agronomy journal",
+    "allFarmsNotice": "All orchards are selected — every orchard's records in one list, view only. To plan, complete or cancel work or to record attendance, choose one orchard at the top.",
     "import": {
       "label": "Import",
       "button": "Bring in from a CSV file or by pasting from Excel",
@@ -2397,7 +2398,6 @@
       "todayEmptyView": "Not recorded today yet",
       "todayNobody": "Today: nobody came (empty day) — {{who}}",
       "todayFilled": "Today: {{staff}} staff · {{crews}} day workers — {{who}}",
-      "farm": "Orchard",
       "pendingBadge": "{{count}} awaiting approval",
       "write": "Record attendance",
       "dialogTitle": "Daily attendance",
