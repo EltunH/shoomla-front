@@ -142,7 +142,13 @@ export function CashOperationDrawer({
     people
       .filter((person) => person.active)
       .map((person) => ({ value: person.id, label: person.name }));
-  const executorOptions = toOptions(sourceEmployees.data ?? []);
+  // «Ödəyən» needs the kassa-out permission, «Qəbul edən» the kassa-in one (R-53, P:16178-16179); the flags are the
+  // backend's (AN-91, AN-116).
+  const executorOptions = toOptions(
+    (sourceEmployees.data ?? []).filter((person) =>
+      isIn ? person.canReceive !== false : person.canPayOut !== false,
+    ),
+  );
   const orderOptions = [
     ...new Map(
       toOptions([...(sourceEmployees.data ?? []), ...(counterEmployees.data ?? [])]).map(

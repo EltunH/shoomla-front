@@ -186,9 +186,17 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
     });
   };
 
-  const personOptions = (employees.data ?? [])
-    .filter((person) => person.active)
-    .map((person) => ({ value: person.id, label: person.name }));
+  const toOptions = (people: typeof employees.data) =>
+    (people ?? [])
+      .filter((person) => person.active)
+      .map((person) => ({ value: person.id, label: person.name }));
+  const personOptions = toOptions(employees.data);
+  // «Ödəyən» needs the kassa-out permission, «Qəbul edən» the kassa-in one (R-53, P:16182); the backend's flags.
+  const executorOptions = toOptions(
+    employees.data?.filter((person) =>
+      isOut ? person.canPayOut !== false : person.canReceive !== false,
+    ),
+  );
   // The full worker form belongs to a module not built yet: the add row shows «tezliklə» (Q17).
   const staff = useNewStaff();
   // Oldest first, like the allocator closes them (P:15824).
@@ -383,7 +391,7 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
             {(control) => (
               <SearchSelect
                 {...control}
-                options={personOptions}
+                options={executorOptions}
                 value={values.executedById}
                 onChange={(id) => change({ executedById: id })}
                 placeholder={t('finance.payment.personPlaceholder')}

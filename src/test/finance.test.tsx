@@ -850,7 +850,8 @@ test('F1: «Ödəniş al» in the nisyə detail pays that sale; a view role has 
   await pick(
     user,
     pay.getByRole('combobox', { name: new RegExp(t('finance.payment.receivedBy')) }),
-    'Rauf Hüseynov',
+    // The receiver needs the kassa-in permission (R-53, P:16182): on Quba only Elşən Quliyev has it.
+    'Elşən Quliyev',
   );
   const save = pay.getByRole('button', { name: t('finance.payment.save') });
   await waitFor(() => expect(save).toBeEnabled());
