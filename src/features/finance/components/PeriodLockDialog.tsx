@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { Lock } from 'lucide-react';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
@@ -13,6 +14,7 @@ import { cn } from '@/shared/lib/cn';
 import { formatDate } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Input, Modal, Skeleton, toast } from '@/shared/ui';
+import { financeKeys } from '../api/financeApi';
 import { financePermissions } from '../permissions';
 
 /** The prototype's pull-back reason minimum (P:15911); the backend asks ≥ 3 (S16:166), AN-107. */
@@ -60,6 +62,7 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
   const canLock = isOwner || lockManager === true;
   const settings = useFarmSettingsList(farms.map((farm) => farm.id));
   const setLock = useSetLockDateMutation();
+  const queryClient = useQueryClient();
   const lockOf = (id: string) =>
     settings?.[farms.findIndex((farm) => farm.id === id)]?.lockDate ?? '';
   // «Bütün bağlar» shows the latest lock of the farms, like the prototype's `lockIso('all')` (P:7765).
@@ -147,6 +150,8 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
       },
       {
         onSuccess: () => {
+          // The record details carry the lock for «TARİXİ DÜZƏLT» (`dateFix`, AN-108).
+          void queryClient.invalidateQueries({ queryKey: financeKeys.expenseDetails });
           toast.success(
             value
               ? t('finance.lockDialog.done', { scope, date: formatDate(value) })

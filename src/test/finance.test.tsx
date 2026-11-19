@@ -1504,8 +1504,8 @@ test('Məsrəf detail: state, remaining and payments from the backend; labour sh
   ).toBeVisible();
   expect(dialog.getByText(money(70_000))).toBeVisible();
   expect(dialog.getByText(/^ÖD-001 · 20\.10\.2026/)).toBeVisible();
-  // The date fix has no endpoint yet (AN-108).
-  expect(dialog.getByLabelText(t('finance.expenseDetail.editTitle'))).toBeDisabled();
+  // The date fix works (AN-108, FC1): financeDateFixFc1.test.tsx.
+  expect(dialog.getByLabelText(t('finance.expenseDetail.editTitle'))).toBeEnabled();
   // The footer «Bağla» (the header × has the same name).
   const close = dialog.getAllByRole('button', { name: t('common.actions.close') }).at(-1);
   if (!close) throw new Error('no close button');
@@ -1518,7 +1518,7 @@ test('Məsrəf detail: state, remaining and payments from the backend; labour sh
   expect(await labour.findByText(t('finance.expenseDetail.workersTitle'))).toBeVisible();
   // Wage record detail (F3 gate G-10): every record that is not void takes the date block (`fdCanEdit` P:16090), the
   // note line «Qeyd» (P:16061), the source names the work line's block (P:16078).
-  expect(labour.getByLabelText(t('finance.expenseDetail.editTitle'))).toBeDisabled();
+  expect(labour.getByLabelText(t('finance.expenseDetail.editTitle'))).toBeEnabled();
   expect(labour.queryByText(t('finance.expenseDetail.noEdit'))).toBeNull();
   expect(labour.getByText('Avto — Sİ-001 Budama (Şaftalı bağı · 1-ci kvartal)')).toBeVisible();
   expect(labour.getByText(/Sİ-001 · Budama · Şaftalı bağı · 1-ci kvartal/)).toBeVisible();
@@ -4978,7 +4978,7 @@ test('Məsrəf: the driver-pay record is a row with its note, and a crew wage na
   expect(detail.note).toBe(
     'Avto — sürücü haqqı: 6.5 motor-saat × 8 ₼/saat · Sİ-007 (Məhsul yığımı)',
   );
-  expect(detail.editable).toBe(true);
+  expect(detail.dateFix).not.toBeNull();
   expect(detail.workers.length).toBeGreaterThan(0);
   // The Maya row links to it.
   const none = { parcelId: '', varietyId: '', type: '', q: '', categoryId: '' } as const;

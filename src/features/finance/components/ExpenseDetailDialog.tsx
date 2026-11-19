@@ -1,10 +1,16 @@
 import { Info, Receipt } from 'lucide-react';
 import type { TFunction } from 'i18next';
-import type { ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
+import { useSelectedFarm, useWriteErrorText } from '@/features/farm-scope';
+import { isApiError } from '@/shared/api';
 import { formatDate, formatMoney } from '@/shared/lib/format';
-import { Button, ComingSoon, ErrorState, ListSkeleton, Modal } from '@/shared/ui';
+import { useInFlight } from '@/shared/lib/useInFlight';
+import { Button, ErrorState, ListSkeleton, Modal, toast } from '@/shared/ui';
+import { useSetBusinessDateMutation } from '../api/useFinanceMutations';
 import { useExpenseDetailQuery } from '../api/useFinanceQueries';
+import { financePermissions } from '../permissions';
 import type { ExpenseDetail, ExpenseRow } from '../types';
 import { ShipmentActions, ShipmentCard } from './ShipmentCard';
 
@@ -15,8 +21,8 @@ const BLOCK_TITLE = 'mb-[7px] text-[11px] font-bold tracking-[0.03em] text-subtl
 /**
  * F6 «{№} · {kateqoriya}» (FINANCE_SPEC 3.10, P:3355-3443, logic P:15830-15877): what the record booked, its state,
  * what payments closed (named or by FIFO) and what is left, its payments, and the crew of a labour row. Everything is
- * `GET /v1/finance/events/{id}` (AN-95). The date fix has no endpoint yet (AN-108): shown, disabled. A sale that is a
- * load adds its card and, for the Sahib, the closing (17q-2, AN-112).
+ * `GET /v1/finance/events/{id}` (AN-95); the date fix is `PATCH …/business-date` (AN-108). A sale that is a load adds
+ * its card and, for the Sahib, the closing (17q-2, AN-112).
  */
 export function ExpenseDetailDialog({
   row,
@@ -65,6 +71,9 @@ export function ExpenseDetailDialog({
 
 function DetailBody({ data }: { data: ExpenseDetail }) {
   const { t } = useTranslation();
+  const { canWrite } = financePermissions(useCurrentUser().role);
+  const { isAllFarms } = useSelectedFarm();
+  const canFixDate = canWrite && !isAllFarms;
   const isDebt = data.state === 'OWED' || data.state === 'PARTIAL' || data.state === 'SETTLED';
   const isPaid = data.state === 'PAID';
   const lines: [string, ReactNode][] = [
@@ -116,23 +125,9 @@ function DetailBody({ data }: { data: ExpenseDetail }) {
           </div>
         ))}
       </dl>
-      {data.editable ? (
-        <div className={BLOCK}>
-          <div className={BLOCK_TITLE}>{t('finance.expenseDetail.editTitle')}</div>
-          {/* PATCH …/business-date is not built (AN-108). */}
-          <ComingSoon>
-            <input
-              type="date"
-              value={data.businessDate}
-              disabled
-              aria-label={t('finance.expenseDetail.editTitle')}
-              className="rounded-control border border-border bg-surface px-[10px] py-2 text-compact text-ink"
-            />
-          </ComingSoon>
-          <p className="mt-[7px] text-caption leading-normal text-subtle">
-            {t('finance.expenseDetail.editHint')}
-          </p>
-        </div>
+      {data.dateFix ? (
+        // Writers only, and not under «Bütün bağlar» (owner Q372 a, OQ-2 c); the backend refuses the rest.
+        canFixDate && <DateFix data={data} limits={data.dateFix} />
       ) : (
         <p className="mt-3 text-caption leading-normal text-subtle">
           {t('finance.expenseDetail.noEdit')}
@@ -211,6 +206,99 @@ function DetailBody({ data }: { data: ExpenseDetail }) {
         </p>
       )}
     </>
+  );
+}
+
+/**
+ * «TARİXİ DÜZƏLT» (P:3454-3464, logic P:16092-16104; AN-108): «Tarixi saxla» shows for a non-empty draft that differs
+ * from the stored date. The lock line (the old or the new date on or before the farm lock) comes before the payment
+ * line (the new date after the earliest payment that names the record); both dates are the backend's `dateFix`, the
+ * backend repeats the check. A refused draft greys the button (disabled, unlike the prototype's dead pointer).
+ */
+function DateFix({
+  data,
+  limits,
+}: {
+  data: ExpenseDetail;
+  limits: NonNullable<ExpenseDetail['dateFix']>;
+}) {
+  const { t } = useTranslation();
+  const writeErrorText = useWriteErrorText();
+  const mutation = useSetBusinessDateMutation();
+  const inFlight = useInFlight();
+  const errorId = useId();
+  const [draft, setDraft] = useState<string | null>(null);
+  const isDirty = draft !== null && draft !== '' && draft !== data.businessDate;
+  const { lockedThrough, latestAllowed } = limits;
+  const refusal = !isDirty
+    ? null
+    : lockedThrough !== null && (draft <= lockedThrough || data.businessDate <= lockedThrough)
+      ? t('finance.expenseDetail.editLocked', { date: formatDate(lockedThrough) })
+      : latestAllowed !== null && draft > latestAllowed
+        ? t('finance.expenseDetail.editAfterPayment', { date: formatDate(latestAllowed) })
+        : null;
+
+  // A payment that named the record meanwhile: the backend's 422 carries its date.
+  const refusalText = (error: unknown) => {
+    if (!isApiError(error) || error.rule !== 'date-after-payment') return null;
+    const { details } = error;
+    const date =
+      typeof details === 'object' && details !== null && 'paymentDate' in details
+        ? details.paymentDate
+        : null;
+    return typeof date === 'string'
+      ? t('finance.expenseDetail.editAfterPayment', { date: formatDate(date) })
+      : null;
+  };
+  const submit = () => {
+    if (!isDirty || refusal) return;
+    return mutation.mutateAsync(
+      { id: data.id, businessDate: draft },
+      {
+        onSuccess: (detail) => {
+          setDraft(null);
+          // One toast (owner Q371 a), not the prototype's «Yadda saxlanıldı» before it.
+          toast.success(
+            t('finance.expenseDetail.editDone', { date: formatDate(detail.businessDate) }),
+          );
+        },
+        onError: (error) => toast.error(refusalText(error) ?? writeErrorText(error)),
+      },
+    );
+  };
+
+  return (
+    <div className={BLOCK}>
+      <div className={BLOCK_TITLE}>{t('finance.expenseDetail.editTitle')}</div>
+      <div className="flex flex-wrap items-center gap-[9px]">
+        <input
+          type="date"
+          value={draft ?? data.businessDate}
+          onChange={(event) => setDraft(event.target.value)}
+          aria-label={t('finance.expenseDetail.editTitle')}
+          aria-describedby={refusal ? errorId : undefined}
+          className="rounded-control border border-border bg-surface px-[10px] py-2 text-compact text-ink"
+        />
+        {isDirty && (
+          <Button
+            className="px-[14px] py-[9px] text-compact font-bold"
+            onClick={() => inFlight.run(submit)}
+            disabled={refusal !== null}
+            loading={inFlight.pending}
+          >
+            {t('finance.expenseDetail.editSave')}
+          </Button>
+        )}
+      </div>
+      {refusal && (
+        <p id={errorId} className="mt-[7px] text-badge leading-normal text-danger-strong">
+          {refusal}
+        </p>
+      )}
+      <p className="mt-[7px] text-caption leading-normal text-subtle">
+        {t('finance.expenseDetail.editHint')}
+      </p>
+    </div>
   );
 }
 

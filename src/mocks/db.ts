@@ -123,6 +123,8 @@ export const db = {
   taskPieceRates: new Map<string, { rate: number; unit: 'WORK' | 'TREE' }>(),
   /** Work entry id -> the user who completed it, the author of its wage record (P:15187). */
   wageAuthors: new Map<string, string>(),
+  /** Wage / driver record id -> its own date after a date fix (AN-108); else the work line's day. */
+  wageDates: new Map<string, string>(),
   /** Last `Sİ-` number issued (the seed uses Sİ-001..018). */
   // The highest seed «Sİ-n», so a new line never repeats one (FW-01 gate G-11).
   docSequence: 34,
@@ -289,6 +291,7 @@ export function resetMockDb() {
   db.transfers = [];
   db.taskPieceRates.clear();
   db.wageAuthors.clear();
+  db.wageDates.clear();
   db.docSequence = 34;
   db.fuelIssues = seedFuelIssues();
   db.fuelSequence = 1;

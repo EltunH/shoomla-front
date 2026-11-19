@@ -244,6 +244,26 @@ export function useCancelCashOperationMutation() {
  * F7 from a Məsrəf row: a typed-in or salary event goes to `/finance/events/{id}/cancel`, a purchase row to the
  * purchase void (its batch leaves the stock too, so the materials reads refresh).
  */
+/**
+ * «Tarixi saxla» (AN-108): the record's date moves every list, kassa, Maya and party read. A refusal refetches the
+ * detail, so the lock or payment line shows the backend's current figure.
+ */
+export function useSetBusinessDateMutation() {
+  const refresh = useFinanceRefresh();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, businessDate }: { id: string; businessDate: string }) =>
+      financeApi.setBusinessDate(id, businessDate),
+    // The answer is the detail: the open dialog shows the new date before the refetch lands.
+    onSuccess: (detail, { id }) => queryClient.setQueryData(financeKeys.expenseDetail(id), detail),
+    onSettled: (_data, error, { id }) =>
+      Promise.all([
+        refresh(error),
+        error && queryClient.invalidateQueries({ queryKey: financeKeys.expenseDetail(id) }),
+      ]),
+  });
+}
+
 export function useVoidExpenseMutation() {
   const refresh = useFinanceRefresh();
   const queryClient = useQueryClient();

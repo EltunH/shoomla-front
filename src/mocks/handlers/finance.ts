@@ -493,7 +493,7 @@ export function wageRows(farmIds: string[], today: string) {
           // Named by its finance record and «{category} · {note}», the note «Avto — {Sİ} {task} ({kvartal})»
           // (P:15192, P:16034; F3 gate G-9).
           docNo: entry.wageDocNo ?? entry.docNo,
-          businessDate: entry.businessDate,
+          businessDate: wageDateOf(entry.id, entry),
           dueDate: category.schedule
             ? addDays(entry.businessDate, WAGE_PERIOD_DAYS)
             : generalDue(entry.businessDate, category.farmId),
@@ -608,6 +608,7 @@ const paymentPreviewBody = z.object({
   recordId: z.string().optional(),
 });
 const cancelBody = z.object({ reason: z.string() });
+const businessDateBody = z.object({ businessDate: z.iso.date() });
 
 type Payee = { id: string; kind: Payment['partyKind']; farmId: string };
 
@@ -1580,6 +1581,9 @@ function wageNote(entry: WorkEntry) {
 
 /** The driver-pay record of a line (P:15196-15200): its id and note «Avto — sürücü haqqı: {calc} · {Sİ} ({task})». */
 const driverRecordId = (entry: WorkEntry) => `${entry.id}-driver`;
+/** A wage or driver record's date: its own after a date fix (AN-108), else the work line's day. */
+const wageDateOf = (recordId: string, entry: WorkEntry) =>
+  db.wageDates.get(recordId) ?? entry.businessDate;
 function driverNote(entry: WorkEntry) {
   const pay = entry.driverPay;
   const task = entry.taskName;
@@ -1789,7 +1793,7 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
         docNo: entry.wageDocNo ?? entry.docNo,
         source: 'FIELD_WORK',
         sourceId: entry.id,
-        businessDate: entry.businessDate,
+        businessDate: wageDateOf(entry.id, entry),
         categoryId: labourCategory,
         categoryName: categoryName(labourCategory),
         partyId: category?.id ?? null,
@@ -1841,7 +1845,7 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
         docNo: entry.driverPay?.financeDocNo ?? entry.docNo,
         source: 'FIELD_WORK',
         sourceId: entry.id,
-        businessDate: entry.businessDate,
+        businessDate: wageDateOf(id, entry),
         categoryId: labourCategory,
         categoryName: categoryName(labourCategory),
         partyId: entry.driverId,
@@ -2729,7 +2733,7 @@ const wageEvents = (farmIds: string[]) =>
           categoryId: `fc-${entry.farmId}-labour`,
           amount,
           payment: entry.wageStatus === 'PAID' ? 'PAID' : 'OWED',
-          businessDate: entry.businessDate,
+          businessDate: wageDateOf(entry.id, entry),
           note: wageNote(entry),
           assignedById: entry.assignedById,
           paidById: entry.paidById,
@@ -2752,7 +2756,7 @@ const wageEvents = (farmIds: string[]) =>
           categoryId: `fc-${entry.farmId}-labour`,
           amount: driver.amount ?? 0,
           payment: 'OWED',
-          businessDate: entry.businessDate,
+          businessDate: wageDateOf(driverRecordId(entry), entry),
           assignedById: entry.assignedById,
           lines: wageLines(entry, driver.amount ?? 0),
         });
@@ -3768,6 +3772,157 @@ const openingBody = z.object({
 const OPENING_TYPES = { IN: ['CUSTOMER'], OUT: ['SUPPLIER', 'LANDOWNER'] } as const;
 const openingRow = (row: OpeningBalance) => ({ ...row, partyName: partyName(row.partyId) ?? '' });
 
+/**
+ * The date fix limits of a record (AN-108 extension, inferred), null when it takes none: every finance record that
+ * is not void, auto wage rows and sales too (`fdCanEdit` P:16090, D-19); a purchase is not a finance record
+ * (P:3465-3467). `lockedThrough` is the farm lock (R-52), `latestAllowed` the earliest live outgoing payment that names
+ * the record (`fdMinPay` P:16095).
+ */
+function dateFixOf(row: ExpenseMockRow) {
+  if (row.source === 'PURCHASE' || row.state === 'VOID') return null;
+  const paidOn = db.payments
+    .filter(
+      (payment) =>
+        payment.status !== 'VOID' &&
+        payment.direction === 'OUT' &&
+        payment.targets.includes(row.id),
+    )
+    .map((payment) => payment.businessDate)
+    .toSorted();
+  return {
+    lockedThrough: FARM_SETTINGS[row.farmId]?.lockDate ?? null,
+    latestAllowed: paidOn[0] ?? null,
+  };
+}
+
+/** FN-4 `GET /v1/finance/events/{id}` (S8:55) for any Məsrəf row, auto rows included; field names AN-95 (inferred). */
+function detailOf(request: Request, id: string) {
+  const scoped = farmsOf(request);
+  if (!scoped) return outOfScope();
+  const row = expenseRows(scoped.map((farm) => farm.id)).find((item) => item.id === id);
+  if (!row) return apiError(404, 'NOT_FOUND', 'No such record');
+  const event = db.financeEvents.find((item) => item.id === row.id);
+  const purchase = db.purchases.find((item) => item.id === row.sourceId);
+  const entry = db.workEntries.find((item) => item.id === row.sourceId);
+  const isDebt = row.state === 'OWED' || row.state === 'PARTIAL' || row.state === 'SETTLED';
+  const targeted = db.payments.filter(
+    (payment) => payment.status !== 'VOID' && payment.targets.includes(row.id),
+  );
+  // The beh of a nisyə sale is its automatic receipt «Beh — GS-n» (R-37); the prototype reads the same note (P:12773).
+  const isBeh = (payment: Payment) => /beh/i.test(payment.note ?? '');
+  const paid = isDebt ? row.amount - row.remaining : row.state === 'PAID' ? row.amount : 0;
+  const advancePaid = Math.min(
+    paid,
+    targeted.filter(isBeh).reduce((sum, payment) => sum + payment.amount, 0),
+  );
+  const targetedPaid = Math.min(
+    paid - advancePaid,
+    targeted.filter((payment) => !isBeh(payment)).reduce((sum, payment) => sum + payment.amount, 0),
+  );
+  const dueDate = event?.dueDate ?? purchase?.dueDate ?? null;
+  const today = todayIso();
+  const machine = MACHINES.find((item) => item.id === event?.machineId)?.name ?? null;
+  return ok({
+    id: row.id,
+    kind: row.kind,
+    docNo: row.docNo,
+    source: row.source,
+    title:
+      row.source === 'PURCHASE'
+        ? (materialOf(purchase?.materialId ?? '')?.name ?? '')
+        : (event?.product ?? row.categoryName),
+    partyName: row.partyName,
+    businessDate: row.businessDate,
+    amount: row.amount,
+    state: row.state,
+    paidVia:
+      purchase && (purchase.payMethod === 'CASH' || purchase.payMethod === 'BANK_TRANSFER')
+        ? purchase.payMethod
+        : null,
+    machineName: machine,
+    // A wage record keeps the work line's note «Avto — Sİ-n …» (P:15192, P:16061).
+    note: entry
+      ? row.id === driverRecordId(entry)
+        ? driverNote(entry)
+        : wageNote(entry)
+      : (event?.note ?? null),
+    assignedByName: row.assignedByName,
+    paidByName: row.paidByName,
+    dueDate,
+    overdueDays:
+      isDebt && row.remaining > 0 && dueDate !== null && dueDate < today
+        ? daysSince(dueDate, today)
+        : null,
+    paid,
+    targetedPaid,
+    advancePaid,
+    generalPaid: isDebt ? paid - targetedPaid - advancePaid : 0,
+    remaining: row.remaining,
+    payments: targeted.map((payment) => ({
+      id: payment.id,
+      docNo: payment.docNo,
+      businessDate: payment.businessDate,
+      amount: payment.amount,
+      farmName: farmName(payment.farmId),
+      assignedByName: personName(payment.assignedById),
+      executedByName: personName(payment.executedById),
+      note: payment.note,
+      isAdvance: isBeh(payment),
+    })),
+    farmName: farmName(row.farmId),
+    quantityGram: event?.quantityGram ?? null,
+    unitPrice:
+      event?.quantityGram && event.quantityGram > 0
+        ? Math.round((event.amount * 1000) / event.quantityGram)
+        : null,
+    destination: event?.isExport && event.dest ? event.dest : null,
+    // «Lotdan götürülüb» (P:12782, AN-111): the lots the sale took.
+    lotTakes: (event?.lotTake ?? []).map((take) => ({
+      docNo: db.storageLots.find((lot) => lot.id === take.lotId)?.docNo ?? '',
+      sortName: take.varietyName,
+      quantityGram: take.quantityGram,
+    })),
+    // A wage record is written by the user who completed the line (P:15187); the seed's lines by the Sahib, like the
+    // finance seed (wage detail gate G-1).
+    createdByName: entry
+      ? wageRecorder(entry)
+      : (USERS.find((user) => user.id === event?.createdById)?.name ?? null),
+    createdAt: event?.createdAt ?? purchase?.createdAt ?? row.businessDate,
+    workers: [
+      ...(entry?.crew ?? []).map((line) => ({
+        name: WORKER_CATEGORIES.find((item) => item.id === line.categoryId)?.name ?? '',
+        headcount: line.headcount,
+        rate: line.rate,
+        gender: line.gender,
+        monthly: false,
+      })),
+      // The line's monthly staff, one group «İşçi — {n} nəfər · aylıq maaşlı» (P:16076).
+      ...(entry?.staffIds.length
+        ? [
+            {
+              name: 'İşçi',
+              headcount: entry.staffIds.length,
+              rate: null,
+              gender: null,
+              monthly: true,
+            },
+          ]
+        : []),
+    ],
+    workSource: entry
+      ? {
+          docNo: entry.docNo,
+          taskName: entry.taskName,
+          // The line's block «Alma bağı · 1-ci kvartal» (`w.block`, P:16078).
+          parcelLabel: blockText(entry.parcelId),
+        }
+      : null,
+    // A live sale with a weight is a load: its card is `/finance/shipments/{id}` (AN-112).
+    isShipment: row.kind === 'INCOME' && row.state !== 'VOID' && (event?.quantityGram ?? 0) > 0,
+    dateFix: dateFixOf(row),
+  });
+}
+
 export const financeHandlers = [
   // AN-167 (inferred paths): «+ İlkin qalıq» list of one farm, newest first.
   http.get(`${v1}/parties/opening-balances`, ({ request }) => {
@@ -3844,139 +3999,45 @@ export const financeHandlers = [
     return ok(openingRow(voided));
   }),
 
-  // FN-4 `GET /v1/finance/events/{id}` (S8:55) for any Məsrəf row, auto rows included; field names AN-95 (inferred).
   http.get(`${v1}/finance/events/:id`, ({ request, params: path }) => {
     const denied = guard(request, READERS);
+    if (denied) return denied;
+    return detailOf(request, String(path.id));
+  }),
+  // AN-108 extension (inferred): the record date fix. Old and new date under R-52 (423), not after the earliest
+  // outgoing payment that names the record (422 rule `date-after-payment`, `fdMinPay` P:16095); amount, party and category
+  // stay. The backend writes the audit row «Maliyyə · tarix dəyişdi · {doc}: {old} → {new}» (P:16102); the mock has no
+  // audit store.
+  http.patch(`${v1}/finance/events/:id/business-date`, async ({ request, params: path }) => {
+    const denied = guard(request, WRITERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
     const row = expenseRows(scoped.map((farm) => farm.id)).find((item) => item.id === path.id);
     if (!row) return apiError(404, 'NOT_FOUND', 'No such record');
-    const event = db.financeEvents.find((item) => item.id === row.id);
-    const purchase = db.purchases.find((item) => item.id === row.sourceId);
-    const entry = db.workEntries.find((item) => item.id === row.sourceId);
-    const isDebt = row.state === 'OWED' || row.state === 'PARTIAL' || row.state === 'SETTLED';
-    const targeted = db.payments.filter(
-      (payment) => payment.status !== 'VOID' && payment.targets.includes(row.id),
-    );
-    // The beh of a nisyə sale is its automatic receipt «Beh — GS-n» (R-37); the prototype reads the same note (P:12773).
-    const isBeh = (payment: Payment) => /beh/i.test(payment.note ?? '');
-    const paid = isDebt ? row.amount - row.remaining : row.state === 'PAID' ? row.amount : 0;
-    const advancePaid = Math.min(
-      paid,
-      targeted.filter(isBeh).reduce((sum, payment) => sum + payment.amount, 0),
-    );
-    const targetedPaid = Math.min(
-      paid - advancePaid,
-      targeted
-        .filter((payment) => !isBeh(payment))
-        .reduce((sum, payment) => sum + payment.amount, 0),
-    );
-    const dueDate = event?.dueDate ?? purchase?.dueDate ?? null;
-    const today = todayIso();
-    const machine = MACHINES.find((item) => item.id === event?.machineId)?.name ?? null;
-    return ok({
-      id: row.id,
-      kind: row.kind,
-      docNo: row.docNo,
-      source: row.source,
-      title:
-        row.source === 'PURCHASE'
-          ? (materialOf(purchase?.materialId ?? '')?.name ?? '')
-          : (event?.product ?? row.categoryName),
-      partyName: row.partyName,
-      businessDate: row.businessDate,
-      amount: row.amount,
-      state: row.state,
-      paidVia:
-        purchase && (purchase.payMethod === 'CASH' || purchase.payMethod === 'BANK_TRANSFER')
-          ? purchase.payMethod
-          : null,
-      machineName: machine,
-      // A wage record keeps the work line's note «Avto — Sİ-n …» (P:15192, P:16061).
-      note: entry
-        ? row.id === driverRecordId(entry)
-          ? driverNote(entry)
-          : wageNote(entry)
-        : (event?.note ?? null),
-      assignedByName: row.assignedByName,
-      paidByName: row.paidByName,
-      dueDate,
-      overdueDays:
-        isDebt && row.remaining > 0 && dueDate !== null && dueDate < today
-          ? daysSince(dueDate, today)
-          : null,
-      paid,
-      targetedPaid,
-      advancePaid,
-      generalPaid: isDebt ? paid - targetedPaid - advancePaid : 0,
-      remaining: row.remaining,
-      payments: targeted.map((payment) => ({
-        id: payment.id,
-        docNo: payment.docNo,
-        businessDate: payment.businessDate,
-        amount: payment.amount,
-        farmName: farmName(payment.farmId),
-        assignedByName: personName(payment.assignedById),
-        executedByName: personName(payment.executedById),
-        note: payment.note,
-        isAdvance: isBeh(payment),
-      })),
-      farmName: farmName(row.farmId),
-      quantityGram: event?.quantityGram ?? null,
-      unitPrice:
-        event?.quantityGram && event.quantityGram > 0
-          ? Math.round((event.amount * 1000) / event.quantityGram)
-          : null,
-      destination: event?.isExport && event.dest ? event.dest : null,
-      // «Lotdan götürülüb» (P:12782, AN-111): the lots the sale took.
-      lotTakes: (event?.lotTake ?? []).map((take) => ({
-        docNo: db.storageLots.find((lot) => lot.id === take.lotId)?.docNo ?? '',
-        sortName: take.varietyName,
-        quantityGram: take.quantityGram,
-      })),
-      // A wage record is written by the user who completed the line (P:15187); the seed's lines by the Sahib, like the
-      // finance seed (wage detail gate G-1).
-      createdByName: entry
-        ? wageRecorder(entry)
-        : (USERS.find((user) => user.id === event?.createdById)?.name ?? null),
-      createdAt: event?.createdAt ?? purchase?.createdAt ?? row.businessDate,
-      workers: [
-        ...(entry?.crew ?? []).map((line) => ({
-          name: WORKER_CATEGORIES.find((item) => item.id === line.categoryId)?.name ?? '',
-          headcount: line.headcount,
-          rate: line.rate,
-          gender: line.gender,
-          monthly: false,
-        })),
-        // The line's monthly staff, one group «İşçi — {n} nəfər · aylıq maaşlı» (P:16076).
-        ...(entry?.staffIds.length
-          ? [
-              {
-                name: 'İşçi',
-                headcount: entry.staffIds.length,
-                rate: null,
-                gender: null,
-                monthly: true,
-              },
-            ]
-          : []),
-      ],
-      workSource: entry
-        ? {
-            docNo: entry.docNo,
-            taskName: entry.taskName,
-            // The line's block «Alma bağı · 1-ci kvartal» (`w.block`, P:16078).
-            parcelLabel: blockText(entry.parcelId),
-          }
-        : null,
-      // A live sale with a weight is a load: its card is `/finance/shipments/{id}` (AN-112).
-      isShipment: row.kind === 'INCOME' && row.state !== 'VOID' && (event?.quantityGram ?? 0) > 0,
-      // Every finance record that is not void takes a date fix, auto wage rows and sales too (`fdCanEdit` P:16090,
-      // D-19); a purchase is not a finance record (P:3465-3467). The endpoint is AN-108.
-      editable:
-        ['MANUAL', 'SALARY', 'FIELD_WORK', 'SALE'].includes(row.source) && row.state !== 'VOID',
-    });
+    const body = businessDateBody.safeParse(await request.json());
+    if (!body.success) return fieldError('businessDate');
+    const limits = dateFixOf(row);
+    if (!limits) {
+      return apiError(422, 'VALIDATION', 'This record takes no date fix', { rule: 'no-date-fix' });
+    }
+    const { businessDate } = body.data;
+    if (businessDate === row.businessDate) return detailOf(request, row.id);
+    if (isLocked(row.farmId, row.businessDate)) return locked([row.farmId], row.businessDate);
+    if (isLocked(row.farmId, businessDate)) return locked([row.farmId], businessDate);
+    if (limits.latestAllowed !== null && businessDate > limits.latestAllowed) {
+      return apiError(422, 'VALIDATION', 'The new date is after a payment of the record', {
+        rule: 'date-after-payment',
+        details: { field: 'businessDate', paymentDate: limits.latestAllowed },
+      });
+    }
+    if (row.source === 'FIELD_WORK') db.wageDates.set(row.id, businessDate);
+    else {
+      db.financeEvents = db.financeEvents.map((item) =>
+        item.id === row.id ? { ...item, businessDate } : item,
+      );
+    }
+    return detailOf(request, row.id);
   }),
   // AN-96 (inferred path): the line Σ, the kassa and overdraft, the late-season gate and the line row checks.
   http.post(`${v1}/finance/events/preview`, async ({ request }) => {

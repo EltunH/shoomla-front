@@ -1,0 +1,8 @@
+B-1 box: {"dialog":"350x660","box":"302x134","boxBg":"rgb(248, 250, 252)","input":"136x35","value":"2026-09-15","disabledInput":false,"button":null,"error":null,"hint":"Məbləğ, tərəf və kateqoriya dəyişmir — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın)."}
+B-22 button: null
+B-2 same date: {"value":"2026-09-15","button":null,"error":null}
+B-3 empty: {"value":"","button":null,"error":null}
+B-4 later date: {"value":"2026-09-20","button":{"size":"97x33","bg":"rgb(22, 163, 74)","cursor":"pointer","font":"12.5px / 700","disabled":false},"error":null}
+B-6 earlier date: {"value":"2026-09-01","button":{"size":"97x33","bg":"rgb(22, 163, 74)","cursor":"pointer","font":"12.5px / 700","disabled":false},"error":null}
+B-7 far future: {"value":"2099-01-01","button":{"size":"97x33","bg":"rgb(22, 163, 74)","cursor":"pointer","font":"12.5px / 700","disabled":false},"error":null}
+B-15 dialogs after Escape: 0

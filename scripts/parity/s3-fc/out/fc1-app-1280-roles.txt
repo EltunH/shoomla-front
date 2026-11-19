@@ -1,0 +1,8 @@
+Sahib MS-002: {"dialog":"880x599","box":"812x102","boxBg":"rgb(248, 250, 252)","input":"136x35","value":"2026-09-15","disabledInput":false,"button":null,"error":null,"hint":"Məbləğ, tərəf və kateqoriya dəyişmir — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın)."}
+B-17 MS-006: {"box":null,"noEdit":true}
+B-18 MS-021: {"dialog":"880x696","box":"812x102","boxBg":"rgb(248, 250, 252)","input":"136x35","value":"2026-10-01","disabledInput":false,"button":null,"error":null,"hint":"Məbləğ, tərəf və kateqoriya dəyişmir — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın)."}
+B-18 GS-001: {"dialog":"880x860","box":"812x102","boxBg":"rgb(248, 250, 252)","input":"136x35","value":"2026-09-20","disabledInput":false,"button":null,"error":null,"hint":"Məbləğ, tərəf və kateqoriya dəyişmir — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın)."}
+B-21 all farms MS-002: {"box":null,"noEdit":false}
+Mühasib MS-002: {"dialog":"880x599","box":"812x102","boxBg":"rgb(248, 250, 252)","input":"136x35","value":"2026-09-15","disabledInput":false,"button":null,"error":null,"hint":"Məbləğ, tərəf və kateqoriya dəyişmir — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın)."}
+Baxış MS-002: {"box":null,"noEdit":false}
+Menecer MS-002: {"box":null,"noEdit":false}

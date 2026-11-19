@@ -160,7 +160,8 @@ export const financeKeys = {
   capexSummary: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'capex-summary'] as const,
   categories: (farmId: FarmScope, kind: FinanceKind | 'INCOME' | 'OTHER_INCOME') =>
     [...financeKeys.farm(farmId), 'categories', kind] as const,
-  expenseDetail: (id: string) => [...financeKeys.all, 'expense-detail', id] as const,
+  expenseDetails: [...queryRoots.finance, 'expense-detail'] as const,
+  expenseDetail: (id: string) => [...financeKeys.expenseDetails, id] as const,
   shipmentCard: (id: string) => [...financeKeys.all, 'shipment-card', id] as const,
   storageLots: (farmId: FarmScope, filters: StorageLotFilters) =>
     [...financeKeys.farm(farmId), 'storage-lots', filters] as const,
@@ -606,6 +607,12 @@ export const financeApi = {
       expenseDetailSchema,
       signalOption(signal),
     ),
+  /** AN-108 (inferred): 423 R-52 on the old or new date, 422 rule `date-after-payment`; answers the detail. */
+  setBusinessDate: (id: string, businessDate: string) =>
+    apiRequest(`/finance/events/${encodeURIComponent(id)}/business-date`, expenseDetailSchema, {
+      method: 'PATCH',
+      body: { businessDate },
+    }),
   /** AN-126 (inferred path). */
   salaryPreview: (body: SalaryPreviewRequest, signal?: AbortSignal) =>
     apiRequest('/finance/salaries/preview', salaryPreviewSchema, {

@@ -1323,8 +1323,14 @@ export const expenseDetailSchema = z.object({
   workSource: z
     .object({ docNo: z.string(), taskName: z.string(), parcelLabel: z.string().nullable() })
     .nullable(),
-  /** A typed-in record that is not void: the date fix block shows (D-19; its endpoint is AN-108). */
-  editable: z.boolean(),
+  /**
+   * «TARİXİ DÜZƏLT» (AN-108 extension, inferred): a finance record that is not void takes a date fix (`fdCanEdit`
+   * P:16090, D-19); null for a void record or a purchase. Backend figures for the two refusal lines: the farm lock
+   * (R-52, old and new date) and the earliest outgoing payment that names this record (the new date may not be later).
+   */
+  dateFix: z
+    .object({ lockedThrough: z.string().nullable(), latestAllowed: z.string().nullable() })
+    .nullable(),
 });
 
 /** Answer of an event cancel / purchase void (FN-5, PMt:41); (inferred). */
