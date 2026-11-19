@@ -53,6 +53,24 @@
 
 ## RESUME HERE (next session)
 
+LF6 and group AU step 3, slices AU1 .. AU4 built (2026-11-19, not pushed, no gate; built on the «Tövsiyəm» lines,
+owner answers pending). LF6 `13b2903` fix(field-work): «Bütün bağlar» Sahə işləri is view only (Q407 b): no row
+«Tamamla» / cancel, no detail «Tamamla» / water / PHI write, no «Davamiyyət yaz» (the dialog «Bağ» select and the kept
+dialog farm removed), the notice `fieldWork.allFarmsNotice` for a writer; FW-01a I-5 / I-9, FW-01b I-1 / I-3 / I-6 / I-7,
+F2d I-19 updated; live `scripts/parity/s3-lf/out/lf6-app-*.txt`. AU1 `ec7cd87`: every party text cell (1280) and the
+whole card (390) open the detail, the phone link, balance, status, actions, «Redaktə» and the switch do not. AU2
+`52b1b34` (bundle 890 -> 894 KB `84f6eef`): save from 2 trimmed characters, phone filter, own placeholders, a used name
+as the prototype (Q422 a) on AN-278 `details.existing`; readers live: Registry, Tara «alış», land wizard. AU3 `2ebacf5`:
+one-line switcher rows, «Yeni bağ yarat» for the Sahib / Menecer of every orchard (Q426 a), the «Yeni bağ» form, a save
+selects the orchard and opens its empty land page, used name and 422 `R-51` (Q425 a) in the form; mock `POST /farms`
+(org limit = seed + 1); readers live on the new orchard: land, Əkmələr, Sahə işləri, Materiallar, Maliyyə,
+Tənzimləmələr, Müştərilər, «Bütün bağlar» land. AU4 `bf65487`: forgot form filled from the login e-mail and given back,
+the deactivated text after the right password (AN-279, Q429 a), the generic text for every other refusal (pinned by a
+seven-case test), the demo logins sign in. `4d58c69` names AN-278 / AN-279 in the comments. New questions Q435 (used
+orchard name, built a), Q436 (pickers' inline add with a used name, not built). Tests: full unit 2345 / 2345 (156
+files), `npm run e2e` 42 / 42. Next: the owner's answers to Q391 .. Q407 and Q421 .. Q436, then the LF group gate and
+the AU1 .. AU4 group gate (neither run), one push; AU5 (search) later (Q421 b).
+
 LF pre-gate reader checks (2026-11-19, not pushed, no gate). Live runs at 1280 / 390 on the 5173 server of the screens
 outside each LF slice that read what it changed, scripts `scripts/parity/s3-lf/lfx-*.mjs` (shared `lfx-lib.mjs` on top
 of `s3-fc/fcx-lib.mjs`; `lfx-probe.mjs` reads a dialog's controls), outputs `out/lfx-*.txt`, no RELOAD. No defect

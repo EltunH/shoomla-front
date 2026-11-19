@@ -64,3 +64,23 @@ detail with it); the rest of the row / card is a mouse target only, so no nested
 
 - B-3 on the link itself (a click would start a `tel:` call in the browser) and B-13 (double click) on both sides.
 - The app «Bütün bağlar» list (RP3) after the change: only the Quba list was opened today.
+
+## Build (2026-11-19, commit ec7cd87)
+
+Final status: O-1 .. O-12 `built` (12 of 12). Refs as planned: `PartyTable.tsx` (every text cell `onClick` +
+`cursor-pointer`, the phone link `stopPropagation`; the name button keeps the keyboard path, its click bubbles),
+`PartyCardList.tsx` (the card `li` is the target; «Redaktə» and the switch wrapper stop the click, the switch's confirm
+too, since its portal bubbles through React). O-12 is checked with the Viewer `baxis@`: the app's Mühasib writes parties
+(`src/features/registry/permissions.ts:6`, gate G-17), so it is not a read-only role here.
+
+Tests: `src/test/registryPartyOpenAu1.test.tsx` (10). Seen red on the old components (swapped in from HEAD): B-1 .. B-4,
+O-7, B-13, B-8, B-10, B-11, O-12 «Bütün bağlar» (7 failing); B-3 (the link), B-5 / B-6 (balance, status, action) and
+B-9 / O-10 («Redaktə», switch) are guards that passed before. B-13 in jsdom uses two clicks without a pointerdown: a
+`user.dblClick` presses on the cell under the open modal and closes it, a browser presses on the overlay (live
+«T double click»: one detail).
+
+Live `scripts/parity/s3-au/au1-app.mjs`, out `au1-app-1280.txt` / `au1-app-390.txt`: 1280 the six text cells `cursor
+pointer` open the detail, balance / status / action cells `auto` open nothing, Enter on the name opens it; Torpaq
+sahibləri, «Bütün bağlar» Təchizatçılar and the Viewer the same; 390 the card (`cursor pointer`) opens from the name, the
+sub line, the balance, the status pill and the empty bottom; «Redaktə» opens only the edit form, the switch only its
+confirm, «Ləğv et» there leaves no dialog. Not run: the `tel:` link click itself (it dials).

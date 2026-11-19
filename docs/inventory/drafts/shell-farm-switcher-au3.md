@@ -79,3 +79,32 @@ Element rows: 22.
 - The save at full limit from an already open form (P:8641: closes the form, opens the licence modal): code read only.
 - The app side of every N row (not built). The app menu at 1280 sits 7 px higher than the prototype (S-6): measured
   once, cause read from the code, not compared at other heights.
+
+## Build (2026-11-19, commit 2ebacf5)
+
+Owner answers built on «Tövsiyəm»: Q423 a, Q424 a, Q425 a, Q426 a, Q427 a. Final status: S-1 `built` (one line); S-2,
+S-4 `built` (Q423 a: «Təşkilat» and the checked tint stay); S-3 `built` (Q424 a: one dot colour); S-5, S-6, S-8, S-10
+`built`; S-7, S-9 `n-a`; N-1, N-2 (Q426 a), N-4 .. N-8, N-10, N-12 (Q425 a) `built`; N-9 `api-need` AN-155 (built on the
+mock); N-11 `api-need` AN-155 (a used name is refused under the field, owner Q435; the prototype creates a second «Quba
+Bağı»: that bug is not copied); N-3 `deferred` (N1 a, Q427). Counts: 17 built, 2 api-need, 1 deferred, 2 n-a (22).
+
+Refs: `src/features/farm-scope/components/FarmSwitcher.tsx` (one-line `Option`, «Yeni bağ yarat» `DropdownMenu.Item` for
+`canSelectAll` ∧ Sahib / Menecer), `FarmCreateDialog.tsx` (Modal `confirm` + `grows`, trees tile, two inputs, note,
+`useInFlight`, R-51 callout, name field error), `src/features/farm-scope/api/farms.ts` (`POST /farms`, then every query
+read again: `/auth/me` and the «Bütün bağlar» reads), mock `src/mocks/handlers/land.ts` `POST /farms` (403 for a scoped
+or other role, 422 name, 422 `R-51` at `FARM_LIMITS`, the farm added to the organisation's unscoped users: the demo
+organisation through `FARMS`, reset first in `resetMockDb`; default settings row).
+
+Tests: `src/test/shellFarmCreateAu3.test.tsx` (10, all seen red first: «expected [ '', 'Quba BağıBağ' ] to deeply equal
+[ '', 'Quba Bağı', 'Bağ' ]», no «Yeni bağ yarat» item for the Sahib, no form).
+
+Live `scripts/parity/s3-au/au3-app.mjs`, out `au3-app-1280.txt` / `au3-app-390.txt`: rows 34 h; the form 880 × 354 at 1280
+(prototype 880 × 338), 350 × 352 at 390 (prototype 350 × 336); gate grey at «A», « A », green at «AB»; «İmtina» then
+reopen: empty; «quba bağı» «Bu adda bağ artıq var.» under the field; from «Bütün bağlar» « AU Xaçmaz Bağı » + « Xaçmaz
+rayonu », double click: one POST, «Yadda saxlanıldı», label «AU Xaçmaz Bağı», `/orchards` «Bu bağda hələ kvartal yoxdur»,
+menu with the new row. Readers on the new orchard: Əkmələr (0 KPIs), Sahə işləri, Materiallar («0 qeyd»), Maliyyə (Gəlir
+tab), Tənzimləmələr (defaults: «Kvartal» / «Seksiya», pay period), Müştərilər («0 qeyd»): no error; «Bütün bağlar» land
+KPI «Bağ 2» (counts orchards with an active parcel, `bagIdsL` P:10596, so the empty new orchard is not counted, as the
+prototype). The second new orchard: the limit text in the form. Menecer sees the item; Mühasib and Operator do not.
+Differences left: the «Yeni bağ yarat» row 34 h (prototype 35 h, its border-top line); the menu at y 52 at 1280
+(prototype 59, S-6, pre-existing); the form 16 px taller than the prototype's (cause not measured).

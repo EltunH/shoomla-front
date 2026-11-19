@@ -1842,5 +1842,32 @@ proto|app [width]`).
   Default: b [Subyektiv] (OQ-2 c is the owner's own rule and Q397 b's reason; a leaves Sahə işləri the only screen that
   writes under «Bütün bağlar»).
 - Tövsiyəm: b (same reason as the default). Built as slice LF6 on 2026-11-19 under the owner's 2026-11-18 rule (build
-  on the recommendation, revert on the owner's answer).
+  on the recommendation, revert on the owner's answer): commit 13b2903; a writer reads the notice «Bütün bağlar seçilib —
+  hər bağın qeydləri bir siyahıda, yalnız baxış. …» (not in the prototype, as Materiallar and the land list); the
+  attendance dialog's «Bağ» select is removed (unreachable). Revert to a = that commit.
+- Cavab:
+
+### Q435 - AU3: a «Yeni bağ» with a name the organisation already has
+
+- Added 2026-11-19 (slice AU3). The prototype creates a second orchard named «quba bağı» next to «Quba Bağı», no check
+  (P:8641-8646; live `scripts/parity/s3-au/out/au3-proto-1280.txt` D). The backend has no name rule for a farm
+  (`sources/uploads/agri/texniki-hesabat/03-modullar/3.03-land.md:26`, `:39`). Two orchards with one name read the same
+  in the switcher and in every «Bütün bağlar» list. Choices: a) refuse a used name in the organisation (case and the
+  letters ə/e, ı/i folded as Q9 a): the form says «Bu adda bağ artıq var.» under the field and stays open (a backend
+  422 on `name`, AN-155 addition); b) allow it as the prototype. Default: a.
+- Tövsiyəm: a (the task said not to copy this prototype bug; the switcher shows only the name). Built: a (mock
+  `src/mocks/handlers/land.ts` `POST /farms`, live `au3-app-1280.txt` D).
+- Cavab:
+
+### Q436 - AU2: the pickers' inline add with a used party name
+
+- Added 2026-11-19 (slice AU2). After Q422 a the full party form («+ Yeni … əlavə et… (tam forma)») selects the existing
+  party of the same type and hands it to the drawer. The inline add of the Gəlir, Məsrəf, Sərmayə and Saxlama lotu
+  pickers («+ «{ad}» — yeni təchizatçı / müştəri kimi əlavə et», `src/features/finance/hooks/useQuickParty.ts`) still ends
+  a used name with the generic error toast «Xəta baş verdi. Yenidən cəhd edin.» (code read, not run live). It is reached
+  when the typed spelling is folded to an existing name (e.g. «aaf meyve mmc» for «Aaf Meyvə MMC»). Choices: a) the same
+  answers as the full form (same type: the existing party picked with «… artıq var — mövcud {növ} seçildi.»; another
+  type: the clash toast), on AN-278; b) as now. Default: a.
+- Tövsiyəm: a (one rule for both adds; the generic error says nothing). Built: b (outside the AU2 rows; a small slice
+  of its own: `useQuickParty` reads `partyDuplicateSchema`).
 - Cavab:

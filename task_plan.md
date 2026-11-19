@@ -746,8 +746,21 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      staff month 560 / 880 and the coloured legend, «Tamamla» note; AN-275, Q395 a, new Q404), LF4 built (`65081b2`,
      «Bağ» picks the orchard and resets its lines, «Bütün bağlar» without «Yeni iş qeydi», info line bold; Q396 a,
      Q397 b, new Q405), LF5 built (`0c74496`, search chip and counts, «Anbarda» at 0, the batch place; AN-276,
-     AN-277, Q398 a, Q399 a, Q400 a, new Q406). All five LF slices built. Next: the owner's answers to Q391 .. Q406,
-     then the one group gate (not run). Status: in_progress.
+     AN-277, Q398 a, Q399 a, Q400 a, new Q406). All five LF slices built. LF6 built (`13b2903`, pre-gate reader
+     item 4: «Bütün bağlar» Sahə işləri view only, no row «Tamamla» / cancel, no water / PHI write, no «Davamiyyət yaz»,
+     the notice; Q407 b). Next: the owner's answers to Q391 .. Q407, then the one group gate (not run).
+     Status: in_progress.
+   - Group AU (registry parties leftovers, farm switcher, auth / shell, 2026-11-19): AU1 AR-07 / AR-08, AU2 AR-12 ..
+     AR-15, AU3 AR-19 / AR-01 form, AU4 AR-25 / AR-26, AU5 AR-17. Step 1 drafts + prototype live runs
+     (`docs/inventory/drafts/*-au[1-5].md`, `scripts/parity/s3-au/`, `63733b1`) and step 2 question file
+     `docs/questions/auth-shell-au.md` (Q421 .. Q434): complete. Step 3 build on the «Tövsiyəm» lines (owner answers
+     pending; no gate, not pushed): AU1 built (`ec7cd87`, every text cell and the whole card open the detail), AU2 built
+     (`52b1b34`, gate 2 characters, phone filter, own placeholders, duplicates as the prototype on AN-278; Q422 a; bundle
+     890 -> 894 KB `84f6eef`), AU3 built (`2ebacf5`, one-line rows, «Yeni bağ» form, R-51 and used name in the form;
+     AN-155; Q423 a .. Q427 a), AU4 built (`bf65487`, forgot from the login e-mail, deactivated text after the right
+     password, generic text for the rest; AN-279; Q428 a .. Q431 a); AN numbers in code `4d58c69`. New questions Q435
+     (built a), Q436 (not built). AU5 (global search) later with its own group and gate (Q421 b). Next: the owner's
+     answers to Q421 .. Q436, then the one group gate AU1 .. AU4 (not run). Status: in_progress.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

@@ -85,3 +85,33 @@ Element rows: 20.
 - Whether a switched-off party's name counts as a duplicate on the backend: the prototype's pool leaves it out, so it
   creates a second record (map `:125-126`, code read); `3.10-registry.md:93` says «canlı sətirlər arasında» (live rows),
   which may or may not include an inactive row. Left to the backend (AN-11).
+
+## Build (2026-11-19, commit 52b1b34; bundle raise 84f6eef)
+
+Owner Q422 a («Tövsiyəm»). Final status: F-1 .. F-11 `built`; F-12, F-13, F-14, F-16, F-17 `built` (Q422 a, on the
+mock's AN-278 answer); F-15 `api-need` AN-278 (the backend's one 422 must name the holder; the mock has one holder per
+name, so the order is not testable on it); F-18, F-19 `built`; F-20 `n-a` (OQ-18 / OQ-24). Counts: 18 built, 1 api-need,
+1 n-a (20). AN-AU-1 is filed as AN-278 (`docs/API_NEEDS.md`).
+
+Refs: `src/features/registry/components/PartyFormDialog.tsx` (gate `trim().length >= NAME_MIN`, the phone `onChange`
+drops `PHONE_DROP`, per-type placeholders, `handleError` with `partyDuplicateSchema`; without `details.existing` the old
+field error stays), `src/features/registry/schemas.ts` (`partyDuplicateSchema`, `PHONE_DROP`), `src/mocks/handlers/parties.ts`
+(`duplicateError(holder)`), az / en `registry.form.*`. `onSaved` takes `{id, name}`: every reader uses only the id. The
+clash example names the form's own type («(müştəri)», «(təchizatçı)», «(torpaq sahibi)», Q422 a).
+
+Tests: `src/test/registryPartyFormAu2.test.tsx` (13). Seen red before the code: the gate (create, edit), the phone filter,
+the placeholders (on HEAD's form and locales: «expected 'məs. +994 50 123 45 67' … 'məs. +994 12 555 00 11'»), both
+same-type duplicates, both clashes, both renames, the land wizard pick (11); the double click and the same-name save
+passed before. `registry.test.tsx` two duplicate tests now expect the Q422 a texts. jsdom does not apply `maxLength`:
+the 26-character cut is checked live only.
+
+Live `scripts/parity/s3-au/au2-app.mjs`, out `au2-app-1280.txt` / `au2-app-390.txt`: gate grey `#cbd5e1` not-allowed at
+«», «a», « a », green `#16a34a` at «ab», « a b »; 130 → 120; phone typed «+994 (50) abc-12 x34» → «+994 (50) -12 34»,
+«050.123.45.67» → «0501234567», «50a1b» → «501», 26 digits → 20, an inserted paste «+994 abc 12 …» → «+994 12 345 67 8»;
+the three types' placeholders; «bakı marketləri asc», «Aaf Meyve MMC», «AGROKIMYA MMC» select the existing party with
+the toast, close, 4 → 4 rows; the two clashes and the two renames keep the form with the prototype texts; the same name
+saves; a double click one POST. Readers: the Tara «alış» supplier («box pak mmc» → «Box Pak MMC» in the field) and the
+land wizard landowner («quba belediyyesi» → «Quba Bələdiyyəsi» in the select) at both widths. Not live-checked: the Gəlir,
+Məsrəf, Sərmayə and Alış drawers' full-form readers (same `onSaved(party.id)` code, read). Not changed: the pickers'
+inline add «+ «{ad}» — yeni … kimi əlavə et» (`src/features/finance/hooks/useQuickParty.ts`) still shows the generic
+error on a used name (Q436).

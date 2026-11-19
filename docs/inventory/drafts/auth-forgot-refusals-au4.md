@@ -72,3 +72,30 @@ Element rows: 16.
   hesab …», P:16722, P:16727) was not read from the audit screen (the line filter cut it).
 - The 15 s frozen sign-out (P:8391) and a support session: Phase SA, not run.
 - The app side after the build: AN-AU-2 must be mocked first (`src/mocks/handlers/auth.ts:19-23` answers 401 for all).
+
+## Build (2026-11-19, commit bf65487)
+
+Owner answers built on «Tövsiyəm»: Q428 a, Q429 a, Q430 a, Q431 a. Final status: P-1, P-2 `built` (router state
+`authStateOf`: the login e-mail goes to the forgot form and back with «Girişə qayıt» on both screens; the redirect
+origin `from` rides along); P-3 `built` (Q428 a, resend in place); P-4, P-5, P-6 `n-a`; P-7, P-8 `built`; L-1, L-2, L-5,
+L-7 `n-a` (the one generic text, built); L-3 `api-need` AN-279 (built on the mock); L-4 `built` (Q429 a, the red box);
+L-6 `built` (Q430 a, the generic text kept); L-8 `deferred` (Q431, Phase SA). Counts: 7 built, 7 n-a, 1 api-need,
+1 deferred (16). AN-AU-2 is filed as AN-279 (`docs/API_NEEDS.md`).
+
+Refs: `src/features/auth/components/LoginForm.tsx` (`loginErrorKey`: 401 → generic, 403 `3.1-deactivated` →
+`auth.deactivated`; e-mail default from the state; the forgot link carries it), `ForgotPasswordFlow.tsx`,
+`src/features/auth/schemas.ts` (`authStateOf`), mock `src/mocks/handlers/auth.ts` (locked, invite pending, wrong password
+→ 401; then inactive → 403), `canSignIn` removed (unused).
+
+Tests: `src/test/authRefusalsAu4.test.tsx` (8). Seen red first: P-1, P-2 («expected element to have value
+qa@shoomla.az»), P-3 (no sent screen: the empty forgot field), L-3 («expected 'E-poçt və ya parol yanlışdır.' to be 'Bu
+hesab deaktiv edilib …'»). The generic-refusal pin (seven cases: unknown e-mail with and without the right password, an
+existing e-mail with a wrong password, deactivated with a wrong password, locked with and without the right password,
+invite pending: the same text, the login page, no other alert), the eleven demo logins, the empty prefill and the network
+error passed before (guards). `registryUsersRs3a.test.tsx`: the two sign-in checks of a deactivated account expect 403.
+
+Live `scripts/parity/s3-au/au4-app.mjs`, out `au4-app-1280.txt` / `au4-app-390.txt`: forgot from «qa@shoomla.az» filled,
+emptied → back → login still «qa@shoomla.az» → forgot filled again; a double click on «Bərpa linki göndər» one POST,
+«Yenidən göndər» a second, the sent screen stays; back from the sent screen the login e-mail kept; `sebuhi@` + demo1234
+«Bu hesab deaktiv edilib — giriş bağlıdır. Sahiblə əlaqə saxlayın.» in the red box (border `rgb(254, 202, 202)`), every
+other case «E-poçt və ya parol yanlışdır.», no toast; the eleven demo logins land on their module at both widths.
