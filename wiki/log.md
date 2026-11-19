@@ -1483,3 +1483,8 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
     a shared type must live-check the other screens that read it.
   - Gate scripts run one at a time: writing files into the repo reloads the dev server and resets the MSW data; no
     `page.goto` mid-run (in-app navigation only); failures injected through `lib.mjs` `mswUse`.
+
+## [2026-11-19] analysis | Real backend w9 compared, owner answers
+- Zami backend `w9` read-only comparison: `docs/backend/w9/` (213 conflicts; re-checked against owner sections 48 .. 52, which replaced the prototype-canon rule).
+- Backend vault re-copied into `sources/uploads/agri/`; owner answers `docs/questions/backend-w9.md`; open questions merged into `docs/questions/OPEN-2026-11-19.md` (95).
+- Next: `task_plan.md` Group BW.

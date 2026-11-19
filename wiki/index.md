@@ -10,6 +10,14 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-19): real backend (Zami `w9`) compared; owner answered the backend questions.** Reports
+`docs/backend/w9/` (213 conflicts, re-checked against the owner's sections 48 .. 52, which replaced the «prototype
+canon» rule), whole backend vault re-copied into `sources/uploads/agri/`. Owner answers `docs/questions/backend-w9.md`
+(codegen from `openapi.json`, full role editor now, Z-18 names, Z-07 b tara, drop `includeDeleted`, ...). Open
+questions: one file `docs/questions/OPEN-2026-11-19.md` (95). Built but not gated: RC, RS, FC, LF, AU1 .. AU4. NEXT:
+`task_plan.md` Group BW (BW0 .. BW8); details in repo `progress.md` «RESUME HERE».
+
+### Earlier
 **Latest (2026-11-17, session 37): group IM import trio COMPLETE (AR-16, M-04, FW-14).** The shared [[ImportModal]]
 (paste / CSV / `.xlsx`, mapping, backend dry run, all-or-nothing save, owner Q160 b) in the registry with a landowner
 import and the party «İxrac» ([[Registry]]), the opening stock import `anb` ([[Materials and Stock]]) and the journal

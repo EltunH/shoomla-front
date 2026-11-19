@@ -762,6 +762,22 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      (built a), Q436 (not built). AU5 (global search) later with its own group and gate (Q421 b). Next: the owner's
      answers to Q421 .. Q436, then the one group gate AU1 .. AU4 (not run). Status: in_progress.
 
+   - Group BW (backend alignment, 2026-11-19; owner answers `docs/questions/backend-w9.md`, reports
+     `docs/backend/w9/`): slices that need no further owner answer, one commit each, test-first, own live run:
+     BW0 `docs/backend/w9/BACKEND_REQUESTS.md` for the backend developer (Q443 a: Q455 list + every «backend changes»
+     row of the recheck, English, each with its source line); BW1 names Z-18 (Q451 b): the mock dedup folds only case and
+     İ/I/ı, «ə/e», spaces, punctuation give an «oxşar ad var» warning, not a block (RC Q207 .. Q264 group, Q422, Q435,
+     Q436); BW2 drop `includeDeleted` (Q450 a): history readers take the name from the record snapshot, mock records carry
+     names; BW3 tara (Q453 b, Z-07 b): remove the automatic tara -> «Qablaşdırma» expense of the Gəlir tara block (FC2)
+     and the tara receipt «satış» Məsrəf prefill; the category and manual expenses stay; BW4 Q340 b / W8-26 defaults:
+     Manager does not write farm settings or salary amounts by default; BW5 «Subicarə» visible again (Z-21.1 a); BW6
+     password-set page `/parol-teyin-et?token=` (Q457 a, `POST /v1/auth/reset-password`); BW7 «Bütün bağlar» write
+     buttons still open in Maliyyə (`FinanceView.tsx:244`, OQ-2 c); BW8 codegen from `openapi.json` (Q441 a, Q442 b):
+     generator choice and the common layer first (envelope, error `details[]`, `clientUuid`, `farmId` incl. `all`,
+     pages, no undeclared keys), then module by module. Larger, after BW8 starts: role editor (Q458 b, design in the
+     «Müzakirə» section), Z-20 owner notice UI, irrigation module (Z-25 b, needs a logic map), AU pre-gate reader checks.
+     Status: pending.
+
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
 Status: complete 2026-11-07 (49 new map pages, 51 in all, audit P:line coverage check clean; wiki log 2026-11-07). Was: (owner 2026-11-06: «ümumiyyətlə hamısını elə edək, əkmələrdən sonrakı modullarda da xəritənin

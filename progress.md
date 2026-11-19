@@ -53,6 +53,31 @@
 
 ## RESUME HERE (next session)
 
+Session 2026-11-19 (late): the real backend arrived and the owner answered the backend questions. Nothing in `src/`
+changed since AU1 .. AU4 (`98ad452`). State:
+
+- Backend: `Zami` repo, branch `w9` (head `15faf63`), compared read-only: `docs/backend/w9/README.md`, five
+  `cmp-*.md` (213 conflicts), `recheck-2026-11-19.md` (44 verdicts changed after the owner's sections 48 .. 52).
+- Owner section 48 (2026-11-03) replaced the «prototype + wiki canon over the vault» rule (`Decisions.md:26`):
+  code and vault stay unless an item is answered in section 49 / `code-sessions/DIZAYN-UYGUNSUZLUQLAR-2026-11-03.md`.
+  The whole backend vault was re-copied into `sources/uploads/agri/` (`256757a`, 146 files changed, 66 new).
+- Owner answers: `docs/questions/backend-w9.md` Q441 .. Q461 + «Müzakirə 2026-11-19": codegen from `openapi.json`
+  and start now with the common part (Q441 a, Q442 b), backend request doc (Q443 a), refresh token httpOnly cookie
+  (Q444 a), `farmId=all` (Q446 a), full role editor now (Q458 b: roles created / deleted, a user's role per farm,
+  per-farm module levels Görmür / Baxır / Tam + extra toggles, Sahib fixed, a role in use cannot be deleted, new farm
+  from prototype defaults + copy, Baxır includes export), system rows English + az/en label map (Q449 a), deleted
+  names from record snapshots, drop `includeDeleted` (Q450 a), Z-18 names (Q451 b), Z-07 b tara into maya and only the
+  automatic tara -> «Qablaşdırma» paths go (Q453 b; the category stays), Q454 b, password-set page (Q457 a), archive
+  reason (Q459 a), tara deposit goes to the kassa (Q460 a), Operator cancels (Q461 a), forms show «—» until a backend
+  preview exists.
+- Open questions: ONE file `docs/questions/OPEN-2026-11-19.md` (95 open, each with a recommendation; resolved ones in
+  its last table). The five group files point to it.
+- Not pushed before this session's sync push; gates of RC, RS, FC, LF, AU still wait (`task_plan.md` Group BW).
+
+NEXT: `task_plan.md` «Group BW» slices that need no owner answer, in that order (BW0 .. BW8).
+
+## Earlier (2026-11-19, AU)
+
 LF6 and group AU step 3, slices AU1 .. AU4 built (2026-11-19, not pushed, no gate; built on the «Tövsiyəm» lines,
 owner answers pending). LF6 `13b2903` fix(field-work): «Bütün bağlar» Sahə işləri is view only (Q407 b): no row
 «Tamamla» / cancel, no detail «Tamamla» / water / PHI write, no «Davamiyyət yaz» (the dialog «Bağ» select and the kept
