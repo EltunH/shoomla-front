@@ -1,6 +1,6 @@
 import { ChevronRight, ClipboardPen, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
@@ -268,7 +268,9 @@ function ReportCards({
               {row.name}
             </span>
             <span className="flex-none text-[11.5px] text-subtle">
-              {row.position ?? t('fieldWork.detail.monthly')}
+              {row.isDriver
+                ? t('fieldWork.attendance.driver')
+                : (row.position ?? t('fieldWork.detail.monthly'))}
             </span>
             {row.cameDays > 0 && (
               <span className="flex-none text-[11.5px] text-info tnum">
@@ -450,7 +452,9 @@ function StaffMonthDialog({
     <Modal
       open
       onOpenChange={(open) => !open && onClose()}
-      width="large"
+      // 560 below 960 px, min(880px, 92vw) from it (P:1339 `max-width:560px`, CSS P:57-59: nine children).
+      width="lot"
+      grows
       variant="confirm"
       title={staff.name}
       description={t('fieldWork.attendance.staffMonthNote')}
@@ -466,7 +470,8 @@ function StaffMonthDialog({
             key={cell.day}
             role="img"
             aria-label={`${String(cell.day)}: ${t(`fieldWork.attendance.cell.${cell.kind}`)}`}
-            title={t(`fieldWork.attendance.cell.${cell.kind}`)}
+            // An empty day's title is «—» (P:14645); the label keeps the words for a screen reader.
+            title={cell.kind === 'none' ? '—' : t(`fieldWork.attendance.cell.${cell.kind}`)}
             className={cn(
               'flex size-8 flex-none items-center justify-center rounded-[8px] text-[11px] font-bold tnum',
               cellClass[cell.kind],
@@ -476,8 +481,15 @@ function StaffMonthDialog({
           </span>
         ))}
       </div>
-      <p className="mb-3 text-caption leading-[1.6] text-subtle">
-        {t('fieldWork.attendance.legend')}
+      <p className="mb-3 text-caption leading-[1.6] whitespace-pre-wrap text-subtle">
+        <Trans
+          i18nKey="fieldWork.attendance.legend"
+          components={{
+            both: <span aria-hidden className="font-bold text-brand-600" />,
+            came: <span aria-hidden className="font-bold text-aging-mid" />,
+            worked: <span aria-hidden className="font-bold text-worked-mark" />,
+          }}
+        />
       </p>
       {staff.entries.length === 0 && (
         <p className="py-2 text-compact text-muted">{t('fieldWork.attendance.staffEmpty')}</p>

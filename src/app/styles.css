@@ -108,6 +108,8 @@
   --color-warning-ring: #fcd34d;
   --color-worked: #4338ca;
   --color-worked-soft: #e0e7ff;
+  /* The staff month legend's «worked only» square (P:1345). */
+  --color-worked-mark: #6366f1;
   /* Materials «Ting» store category accent (P:7949). */
   --color-seedling: #84cc16;
 

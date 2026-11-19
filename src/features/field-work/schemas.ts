@@ -841,7 +841,12 @@ export const attendanceReportSchema = z.object({
       staffId: z.string(),
       name: z.string(),
       position: z.string().nullable(),
-      /** Distinct days with a completed line (one day with 3 lines = 1 day) and the number of lines. */
+      /** A driver shows «Sürücü» instead of the position (P:14539, AN-275). */
+      isDriver: z.boolean(),
+      /**
+       * Distinct days with a completed line as attendee or driver (one day with 3 lines = 1 day) and the number of
+       * lines, each once per person (owner Q395 a, AN-275).
+       */
       workDays: z.number().int(),
       workCount: z.number().int(),
       cameDays: z.number().int(),

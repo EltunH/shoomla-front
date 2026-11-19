@@ -230,16 +230,23 @@ export function attendanceReport(
     });
   }
 
+  // A person works on a completed line as an attendee or as the driver of its machine (P:14533-14540, AN-275); one
+  // line counts once per person even when both (owner Q395 a; the prototype counts it twice). The day rows read the
+  // same set, so a driver who came and drove is not unassigned (Q404).
+  const worksOn = (entry: WorkEntry, id: string) =>
+    entry.attendeeIds.includes(id) || entry.driverId === id;
   const workedStaff = (date: string) =>
     new Set(
-      done.filter((entry) => entry.businessDate === date).flatMap((entry) => entry.attendeeIds),
+      done
+        .filter((entry) => entry.businessDate === date)
+        .flatMap((entry) => [...entry.attendeeIds, ...(entry.driverId ? [entry.driverId] : [])]),
     );
 
   // Every live person of the scope: a leaver or a switched-off person keeps the row (P:14533-14540, only the dialog
   // picker drops them); a deleted one leaves (B3).
   const staff = EMPLOYEES.filter((item) => farmIds.includes(item.farmId) && isLive(item)).map(
     (person) => {
-      const mine = done.filter((entry) => entry.attendeeIds.includes(person.id));
+      const mine = done.filter((entry) => worksOn(entry, person.id));
       const workedDays = new Set(mine.map((entry) => entry.businessDate));
       const cameDays = new Set(
         records.filter((item) => item.staffIds.includes(person.id)).map((item) => item.day),
@@ -249,6 +256,7 @@ export function attendanceReport(
         staffId: person.id,
         name: staffName(person),
         position: person.position,
+        isDriver: person.isDriver,
         workDays: workedDays.size,
         workCount: mine.length,
         cameDays: cameDays.size,

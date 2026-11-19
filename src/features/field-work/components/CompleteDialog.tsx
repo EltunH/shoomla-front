@@ -7,6 +7,7 @@ import {
   Droplets,
   Eye,
   Gauge,
+  Info,
   ListOrdered,
   Maximize,
   Plus,
@@ -1852,7 +1853,10 @@ export function CompleteDialog({
             {t('fieldWork.observationNote')}
           </p>
         )}
-        <p className="-mt-1 text-[11px] text-subtle">{t('fieldWork.complete.factNote')}</p>
+        <p className="-mt-1 flex items-start gap-[7px] text-[11px] text-subtle">
+          <Info aria-hidden className="mt-px size-[13px] shrink-0" />
+          {t('fieldWork.complete.factNote')}
+        </p>
       </form>
       {staff.dialog}
     </Modal>
