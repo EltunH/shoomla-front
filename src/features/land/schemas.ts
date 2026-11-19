@@ -560,7 +560,7 @@ export const parcelFormSchema = z
     sections: z.array(z.object({ length: z.string() })).max(ARRAY_MAX),
     sectionGap: optionalMetres,
     materialNote: z.string().trim().max(TEXT_MAX),
-    // Tenure (step 1). SUBLEASE awaits owner confirmation (LAND_SPEC L-10): kept only if already stored.
+    // Tenure (step 1): all four kinds are offered (owner Z-21.1 a, BW5).
     tenure: tenureTypeSchema,
     ownerPartyId: z.string(),
     // Lease values are checked only off «Mülkiyyət» (below): hidden inputs never block step 1 (P:13057).

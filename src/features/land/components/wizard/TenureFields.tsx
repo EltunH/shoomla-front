@@ -11,21 +11,20 @@ import { PANEL_INPUT, SmallField } from './SmallField';
 
 type FormProps = { form: UseFormReturn<ParcelFormValues> };
 
-// Prototype offers three kinds (P:12733); SUBLEASE is shown only for a parcel that already has it (L-10).
-const OFFERED: readonly TenureType[] = ['OWNED', 'LEASE', 'SHARE_LEASE'];
+// The prototype offers three kinds (P:12903); «Subicarə» is offered too (owner Z-21.1 a, BW5): we are the sublessee, the
+// İcarə form and money flow (3.04-tenure.md:59, owner Q471 a).
+const OFFERED: readonly TenureType[] = ['OWNED', 'LEASE', 'SHARE_LEASE', 'SUBLEASE'];
 /** Option value of «+ Yeni torpaq sahibi…» (P:13078): opens the Registry form instead of picking. */
 const NEW_OWNER = '__new';
 
 /** «Mülkiyyət» select, next to «Suvarma» in the step-1 grid; no asterisk, like the prototype (P:5406). */
 export function TenureSelect({ form }: FormProps) {
   const { t } = useTranslation();
-  const tenure = useWatch({ control: form.control, name: 'tenure' });
-  const kinds = OFFERED.includes(tenure) ? OFFERED : [...OFFERED, tenure];
   return (
     <Field label={t('land.wizard.tenure')} size="large">
       {(control) => (
         <Select {...control} {...form.register('tenure', { deps: ['leaseEnd'] })}>
-          {kinds.map((kind) => (
+          {OFFERED.map((kind) => (
             <option key={kind} value={kind}>
               {t(`land.tenure.types.${kind}`)}
             </option>

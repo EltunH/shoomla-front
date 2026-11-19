@@ -1,6 +1,6 @@
 # BW5 - «Subicarə» offered again on the kvartal tenure (Z-21.1 a) - inventory and behaviour table
 
-Status: draft (2026-11-19, written while BW2b was being built; not built, no tests yet). Group BW has no gate
+Status: built 2026-11-19 (S-1 .. S-18, defaults Q471 a, Q472 a; see «BW5 build» below). Group BW has no gate
 (`task_plan.md:781`); the builder's own live run stays.
 
 Line numbers in `src/` were read on 2026-11-19 from the working tree while another agent was editing `src/`: grep again
@@ -86,6 +86,42 @@ before editing.
   prototype.
 - App (`npx vite`) at 1280 and 390: sahib@shoomla.az on Quba Bağı (S-1 .. S-15), muhasib@ / aqronom@ / baxis@ (S-16),
   teskilat@shoomla.az (S-17).
+
+## BW5 build (2026-11-19)
+
+Prototype live check (owner data, `scripts/parity/s3-bw/bw5-proto.mjs`, `out/bw5-proto-{1280,390}.txt`): the select
+offers three kinds, default «Mülkiyyət» (P:12903 confirmed); «İcarə» and «İcarə (pai)» show «Torpaq sahibi *» and the
+«İCARƏ ŞƏRTLƏRİ» panel (Haqq, Müqavilə sahəsi, Ödəniş qrafiki İllik / Rüblük, başlayır, bitir); select 774,383 458 × 43
+and panel 304,668 928 × 237 at 1280, 24,638 342 × 43 and 24,976 342 × 237 at 390. Corrections to the table: S-2 the
+prototype panel has no «Müqavilə №» (the app's İcarə panel has «Müqavilə nömrəsi», pre-existing, same 237 px height);
+S-6 a new kvartal carries its tenure in `POST /v1/parcels` (`useSaveParcel`), `PATCH …/tenure` is the edit (S-11, S-12).
+
+| #    | status | reference                                                                                                                              |
+| ---- | ------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| S-1  | built  | `src/features/land/components/wizard/TenureFields.tsx` `OFFERED` four kinds; test landSubicareBw5 S-1; live 1280 / 390 = prototype box |
+| S-2  | built  | owner + panel already lease-generic; test S-2; live panel 928 × 237 (1280) / 342 × 237 (390), same as İcarə                            |
+| S-3  | built  | test S-3; live «Bu sahə məcburidir» after Tab                                                                                          |
+| S-4  | built  | `src/features/land/schemas.ts` lease checks; test S-4                                                                                  |
+| S-5  | built  | test S-5                                                                                                                               |
+| S-6  | built  | create with `tenure: SUBLEASE` (POST); test S-6; live created                                                                          |
+| S-7  | built  | test S-7; live «Subicarə — Quba Bələdiyyəsi», «120 ₼/ha/il · illik ≈ 360 ₼ (müqavilə 3 ha) · Rüblük · …»                               |
+| S-8  | built  | test S-8 (green before: reader)                                                                                                        |
+| S-9  | built  | test S-9; live badge 11px / 600 rgb(3, 105, 161) on rgb(224, 242, 254), as İcarə                                                       |
+| S-10 | built  | test S-10 (`ownedPercent` falls)                                                                                                       |
+| S-11 | built  | test S-11 (the «keep the stored kind» branch it used is removed)                                                                       |
+| S-12 | built  | test S-12                                                                                                                              |
+| S-13 | built  | test S-2 (İllik / Rüblük only)                                                                                                         |
+| S-14 | built  | test landKvartalExport «BW5 S-14»                                                                                                      |
+| S-15 | built  | test S-1 (en «Sublease»)                                                                                                               |
+| S-16 | built  | test S-16; live muhasib@ reads the type and terms, no «Redaktə»                                                                        |
+| S-17 | built  | live: teskilat@ «Bütün bağlar» opens the same wizard with the four kinds (pre-existing write path, no new one from BW5)                |
+| S-18 | built  | live 390: select 342 wide, «Subicarə» not clipped, no page overflow                                                                    |
+
+Tests seen red before the code: S-1, S-2 + S-13, S-3, S-4 + S-5, S-6 + S-7, S-12 (6 of 10); S-8, S-9 + S-10, S-11, S-16 and
+the export S-14 were green before (the readers were lease-generic). Pre-existing, not from BW5: at 390 the lease panel sits
+3 px lower than the prototype's (979 vs 976) on İcarə too. Docs updated: `docs/design/LAND_SPEC.md` (L-10, tenure rows),
+`docs/inventory/land-parcel-wizard.md` I-30; the wiki pages (`wiki/domain/Glossary.md:56`, `wiki/modules/Orchards and
+Land.md:568`) wait for the wiki ingest.
 
 ## Open questions (filed in MORNING_QUESTIONS.md as Q464 .. Q472)
 

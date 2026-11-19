@@ -243,3 +243,22 @@ test('B-15: a double click on «İxrac et» asks for one file', async () => {
   await waitFor(() => expect(screen.queryByRole('dialog', { name: DRAWER })).toBeNull());
   expect(files).toHaveLength(1);
 });
+
+test('BW5 S-14 (owner Z-21.1 a): a «Subicarə» kvartal writes «Subicarə», its owner, contract area and fee', async () => {
+  db.tenures.set('f1k1', {
+    tenure: 'SUBLEASE',
+    ownerPartyId: 'pty-l-01',
+    leaseFee: 12_000,
+    leaseAreaM2: 30_000,
+    leasePay: 'QUARTERLY',
+    contractNo: null,
+    leaseStart: '2021-03-01',
+    leaseEnd: '2031-03-01',
+    updatedAt: '2026-11-19T08:00:00.000Z',
+  });
+  const view = await openLand();
+  const { lines } = await download(await openExport(view), view.user);
+  expect(lines[1]).toBe(
+    '"Quba Bağı";"1-ci kvartal";"Alma";"3,88";"84";"5710";"5880";"Golden, Fuji, Rozblov";"Damla";"Subicarə";"Quba Bələdiyyəsi";"3";"120";"aktiv"',
+  );
+});

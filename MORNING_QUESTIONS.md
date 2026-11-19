@@ -1974,7 +1974,7 @@ proto|app [width]`).
   (`DIZAYN-UYGUNSUZLUQLAR-2026-11-03.md:189`). The money flow is opposite. Choices: a) vault reading: we took the land
   from a lessee, the fee is our cost, the form is the İcarə form; b) we lease our leased land out (income, no field work
   on it, a backend change). Default: a.
-- Tövsiyəm: a (matches the backend; b needs a new money flow). Built: not yet (BW5 builds the default).
+- Tövsiyəm: a (matches the backend; b needs a new money flow). Built: a (BW5, 2026-11-19).
 - Cavab:
 
 ### Q472 - BW5: the counterparty label on «Subicarə»
@@ -1982,5 +1982,5 @@ proto|app [width]`).
 - Added 2026-11-19 (BW5 draft Q-BW5-2). The field says «Torpaq sahibi», while on a sublease the counterparty is the
   first lessee (`3.04-tenure.md:59`), still picked from «Torpaq sahibləri» (`:125`). Choices: a) keep «Torpaq sahibi»;
   b) on Subicarə only, label «İcarəyə verən» with the same list. Default: a.
-- Tövsiyəm: b (the label then says who the person is; one new text, same list). Built: not yet (BW5 builds the default).
+- Tövsiyəm: b (the label then says who the person is; one new text, same list). Built: a (BW5, 2026-11-19: «Torpaq sahibi»).
 - Cavab:
