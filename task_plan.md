@@ -720,7 +720,15 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      editor «tezliklə» / deferred by owner Dəq 5 a), RS4a settings tab built (`cde0198` budget, `1d2136f`), RS4b pay
      settings + salary start month built (`2f1ff5c`). All eight RS slices built; Status: gate pending the owner's
      answers (Q300 .. Q344, Q348 .. Q360). Build status per row in each draft's «Build» section; AN-245 .. AN-273,
-     Q348 .. Q360.
+     Q348 .. Q360. Pre-gate reader checks 2026-11-19: three defects fixed test-first (`f0edf06` attendance keeps
+     leavers, `038dc39` kassa / payment payers need the kassa permission R-53, `e32de2f` complete wage payer), full
+     unit 2163/2163, e2e 42/42 (`56780db`).
+   - Group FC (picked by Claude 2026-11-19 under the owner's 2026-11-18 rule «sonrakı qrupu özün təyin elə»; status
+     pass `docs/inventory/drafts/A4-open-2026-11-19.md` `7284a44`, candidate 1): finance features and nits. FC1 M-13
+     «TARİXİ DÜZƏLT» (OQ-1 a), FC2 D-10 Gəlir tara block, FC3 F-16 / Y-10 exports `fin` / `maya` / `mayaiz`, FC4
+     F2-07 tons in lots and shipments (OQ-15), FC5 nits (F-9, F-13, F-14, F-6, C-2, C-3, M-21, Y-6, F2-03, F2-09,
+     D-18, M-17). Step 1 inventories + prototype live runs (`docs/inventory/drafts/finance-*-fc*.md`,
+     `scripts/parity/s3-fc/`) and step 2 question file `docs/questions/finance-fc.md` (from Q371): in_progress.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
