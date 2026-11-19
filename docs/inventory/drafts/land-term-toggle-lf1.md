@@ -81,6 +81,53 @@ placeholder). The gate brief names: land list + detail, Tənzimləmələr, one p
 
 ## Not verified
 
-- The Manager on the mock (no live Manager run today; `menecer@` exists, `CLAUDE.md` demo logins).
+- The Manager on the mock (no live Manager run today; `menecer@` exists, `CLAUDE.md` demo logins). Closed in the build:
+  `lf1-app-1280.txt` «B-11 menecer» (two live buttons).
 - Whether a stored «Kvartal» (string) and a stored null behave the same on the backend (3.16:73 says blank → base; the
   mock stores the chip string).
+
+## Build (2026-11-19, commit 1335f48)
+
+Built on the «Tövsiyəm» lines: Q392 a, Q393 a (owner answers pending; no gate, not pushed). Final status per element
+row: built 14 (T-1 .. T-6, T-9 .. T-10, T-12 .. T-15, T-17, T-19), api-need 4 (T-7, T-8, T-18 AN-270; T-16 AN-271; the
+mock carries them), n-a 2 (T-11, T-20), coming-soon 0, deferred 0. The table above keeps the draft statuses; the code
+per row:
+
+| id   | final           | where                                                                                                                                                                                |
+| ---- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| T-1  | built           | `LandView.tsx` renders `<TermToggle farmId>` on the list only; the detail is its own route (live B-8 «detail toggle: null»)                                                          |
+| T-2  | built           | `TermToggle.tsx` label unchanged (live 10.5px / 700 rgb(148, 163, 184))                                                                                                              |
+| T-3  | built           | enabled `<button>`, no `ComingSoon`; live 78×26, white, border rgb(226, 232, 240), radius 8, 11.5px / 700 rgb(51, 65, 85), pointer                                                   |
+| T-4  | built           | as T-3, 82×26                                                                                                                                                                        |
+| T-5  | built           | `title={t('land.termToggleTitle')}` «Bölgənizdə fərqli deyilirsə — dəyişin» (az + en)                                                                                                |
+| T-6  | built           | `useTerm()` (stored or base, blank = base)                                                                                                                                           |
+| T-7  | api-need AN-270 | click → `useUpdateFarmSettingsMutation` (the RS4a mutation) `{terminologyL2: name === base ? alt : base}`; base / alt from `farm.terms.level2` / `registry.settings.rows.level2.alt` |
+| T-8  | api-need AN-270 | as T-7 for `terminologyL3` («Seksiya» ↔ «Blok»)                                                                                                                                      |
+| T-9  | built           | `toast.success(t('registry.settings.saved'))` «Yadda saxlanıldı»                                                                                                                     |
+| T-10 | built           | the mutation invalidates every query (`farmSettings.ts:144-147`); live: subtitle, «Parsel əlavə et», KPI, summaries, row labels, detail «2 blok»                                     |
+| T-11 | n-a             | app texts follow Q128                                                                                                                                                                |
+| T-12 | built           | one setting: live «settings chips: Kvartal / Parsel*», test T-12                                                                                                                     |
+| T-13 | built           | per orchard (N5 a): `TermToggle` writes `farmId` of the selection; live B-9 (Şamaxı «Parsel» → «Kvartal», Quba keeps «Parsel / Blok»)                                                |
+| T-14 | built (Q392 a)  | `farmId === null`: the text `registry.settings.allFarms` «Bağ seçin — hər bağın öz dəyəri» in place of the buttons                                                                   |
+| T-15 | built (Q393 a)  | a non-writer (`landPermissions(role).canWrite` false: Mühasib, Baxış, Aqronom) sees the two names as text, no button                                                                 |
+| T-16 | api-need AN-271 | writers Sahib and Menecer (`landPermissions`, the same two as `canWriteSettings`, Q340 a); Operator has no land module (live B-12)                                                   |
+| T-17 | built           | one `useInFlight` for the row: both buttons disabled, `aria-busy`, spinner icon while the PATCH runs; a double click writes once                                                     |
+| T-18 | api-need AN-270 | failure: `toast.error(t(errorMessageKey(…)))`, names unchanged; 409: «Qeyd başqa istifadəçi tərəfindən dəyişdirilib …», every read refetched                                         |
+| T-19 | built           | live 390: 78×26 / 82×26 in a 362 row                                                                                                                                                 |
+| T-20 | n-a             | stale comment deleted with the change                                                                                                                                                |
+
+Behaviour table rows → result: B-1, B-2, B-4 .. B-7, B-9 built (test + live); B-3 one write (T-17); B-8 no toggle on
+the detail; B-10 Q392 a; B-11 Q393 a; B-12 no land nav for the Operator; B-13 T-18; B-14 n-a; B-15 live 390.
+
+Tests (seen red first, 14 of 14 failing before the code): `src/test/landTermToggleLf1.test.tsx`.
+
+Live (`node scripts/parity/s3-lf/lf1-app.mjs {1280|390}`; `scripts/parity/s3-lf/out/lf1-app-1280.txt`, `-390.txt`):
+every row above; readers after the toggle on Quba («Parsel / Blok»): land list and detail, Əkmələr («4 parsel»,
+«Parsel siyahısı», «Parsel və ya sort axtar», row labels), Sahə işləri («Parsel: hamısı», «PARSEL» header, journal
+labels), Materiallar (the note «parsel səviyyəsi»), the header search placeholder «Axtarış: müştəri, parsel, sənəd №…»
+on every screen, Tənzimləmələr (labels and chips). İdarə paneli is the placeholder page «Bu modul növbəti mərhələdə
+qurulacaq.» (no term reader beyond the header). The Sahə işləri plan text «Topaz, bütün kvartal» is the seed's typed
+`planText`, not a term reader (n-a).
+
+Differences left: the live «B-1 while pending» read came after the mock answered (150 ms), so the busy state is
+verified by the test only; the readers' «Bütün bağlar» text is plain 11.5px / 700 (no prototype state to compare).

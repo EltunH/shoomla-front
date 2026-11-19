@@ -1774,3 +1774,22 @@ proto|app [width]`).
   The mock's seasons have no negative margin, so it is not reachable today. Not built. Choices: a) red when negative,
   as F-9 (one class on the figure); b) keep it green as the prototype. Default: a.
 - Cavab:
+
+### Q402 - LF2: where «tutum ≈N» sits in the ledger row
+
+- Added 2026-11-19 (slice LF2, built on Q394 b). The ledger «Ağac» column is 84 px (prototype grid P:10865); «5 710»
+  and «tutum ≈5 880» do not fit side by side. The app puts the capacity on a second line under the live number, right
+  aligned, 10.5px / 600 #94a3b8; the row stays 53 px high (cell 84 × 30, `scripts/parity/s3-lf/out/lf2-app-1280.txt`).
+  The phone card has room: the capacity is one more chip after «5 710 ağac». Built: a. Choices: a) a second line in
+  the cell; b) widen the column so both sit on one line (the other columns get narrower); c) the capacity only as the
+  cell's title (hover). Default: a.
+- Cavab:
+
+### Q403 - LF2: the tree KPI label «Ümumi ağac» replaces «Ağac (tutum)» (Q119 a)
+
+- Added 2026-11-19 (slice LF2). Owner Q119 a chose the KPI label «Ağac (tutum)» (and the same ledger header) while the
+  figure was the capacity. Since LF2 the figure is the planted live trees (N4 a, Q394 b), so «(tutum)» would mislabel
+  it; the app uses the prototype's «Ümumi ağac» (P:759-775) and the header «Ağac» (P:777-817). «Ümumi ağac» (10
+  characters) is shorter than «Ağac (tutum)» (12); the KPI row height Q119 a protected was not measured in LF2. Built: a.
+  Choices: a) «Ümumi ağac» / «Ağac»; b) «Canlı ağac» / «Canlı ağac»; c) your own words. Default: a.
+- Cavab:

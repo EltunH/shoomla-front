@@ -67,5 +67,61 @@ with the hint, detail «3,9 ha · tutum 5 880 ağac · 84 cərgə»; 390 cards �
 
 ## Not verified
 
-- B-10 live (a loss on a kvartal and the figures after it) on both sides.
-- Whether the land mock rollup already excludes archived parcels from `treeCount` (code not re-read today).
+- B-10 live (a loss on a kvartal and the figures after it) on both sides. Closed on the app side in the build (a void
+  on the row card, `lf2-app-1280.txt` «B-10»); the prototype side stays not run.
+- Whether the land mock rollup already excludes archived parcels from `treeCount` (code not re-read today). Closed in
+  the build: `rollupOf` and the group totals filter `status === 'ACTIVE'` (`src/mocks/handlers/land.ts`), test L-13.
+
+## Build (2026-11-19, commit ccdb575)
+
+Built on the «Tövsiyəm» line of Q394 b (owner answer pending; no gate, not pushed): live trees everywhere; a grey
+«tutum ≈N» in the ledger row, the phone card and the detail «Ölçü» when live < round(capacity × 0.98); the KPI and the
+summaries live only; the KPI hint removed. The backend sends the figures and the flag: AN-274 (replaces the draft's
+AN-new-LF-1), mocked. Final status per element row: built 5 (L-1, L-3, L-4, L-12, L-15), api-need 10 (L-2, L-5 ..
+L-11, L-13, L-14; AN-274 with AN-13 / AN-22, the mock carries them), n-a 1 (L-16), coming-soon 0, deferred 0. The
+table above keeps the draft statuses; the code per row:
+
+| id   | final           | where                                                                                                                                       |
+| ---- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| L-1  | built           | `LandKpis.tsx` label `land.kpi.trees` «Ümumi ağac» / «Total trees» (was `land.kpi.capacity`, Q119 a; see Q403)                              |
+| L-2  | api-need AN-274 | value `treesBreakable(rollup.liveTreeCount)`; `farmRollupSchema.liveTreeCount`; mock `rollupOf` sums `treeFiguresOf` over active parcels    |
+| L-3  | built (Q394 b)  | the hint and `land.capacityHint` removed (also the ledger header title); `KpiCard` loses its last `hint` caller, the prop goes              |
+| L-4  | built           | `ParcelTable.tsx` header `land.columns.trees` «Ağac», no title                                                                              |
+| L-5  | api-need AN-274 | cell `formatNumber(parcel.liveTreeCount)`; under it `land.capacityApprox` «tutum ≈{cap}» 10.5px / 600 #94a3b8 when `isBelowCapacity` (Q402) |
+| L-6  | api-need AN-274 | `OrchardSummary.tsx` reads `liveTreeCount` (no more capacity labelled «ağac»)                                                               |
+| L-7  | api-need AN-274 | group totals `parcelGroupTotalsSchema.liveTreeCount`; mock `/parcels/groups`                                                                |
+| L-8  | api-need AN-274 | `ParcelCardList.tsx` chip `land.treesCount` «{live} ağac» 700 #15803d, then «tutum ≈{cap}» #94a3b8 when `isBelowCapacity`                   |
+| L-9  | api-need AN-274 | `ParcelAttributes.tsx` `land.detail.sizeValue` / `sizeValueCapacity`                                                                        |
+| L-10 | api-need AN-274 | the flag `isBelowCapacity` from the backend (mock `treeFiguresOf`: live < round(cap × 0.98)); the app compares nothing                      |
+| L-11 | api-need AN-274 | «0 ağac» for 0 live (never «—»; «—» only when the field is missing)                                                                         |
+| L-12 | built           | `formatNumber`                                                                                                                              |
+| L-13 | api-need AN-274 | archived parcels out of the rollup and the group totals (test L-13)                                                                         |
+| L-14 | api-need AN-22  | org rollup `liveTreeCount` over every orchard of the user; sections per orchard (test L-14)                                                 |
+| L-15 | built (Q394 b)  | capacity in the row, the card and the detail only, with the 98 % rule                                                                       |
+| L-16 | n-a             | wizard / planting previews keep the preview capacity                                                                                        |
+
+Also changed: a planting write (new, edit, loss, move, void, replant) invalidates `landKeys.farm(farmId)` (was
+`landKeys.parcels(farmId)`), so the orchard rollup (KPI, orchard summary) follows a loss; the mock's tree geometry
+counts no trees for a tree spacing of 0 (was `Infinity`, which broke the land read of `landDetailCellsA` B-4); the
+kvartal CSV «Ağac (əkilmiş)» reads the same `treeFiguresOf`.
+
+Behaviour table rows → app mock result (seed differs from the owner data, so the figures are not the prototype's):
+B-1 Quba KPI «Ümumi ağac 15 446», summaries «4 kvartal · 11,1 ha · 15 446 ağac», «3 kvartal · 9,7 ha · 14 526 ağac»,
+«1 kvartal · 1,4 ha · 920 ağac»; B-2 rows «5 710 / tutum ≈5 880», «6 000», «2 816», «920»; B-3 f1k2 «4,0 ha · 6 000 ağac
+· 60 cərgə»; B-4 f1k1 «3,9 ha · 5 710 ağac · tutum ≈5 880 · 84 cərgə», f2k3 «1,4 ha · 1 350 ağac · tutum ≈1 800 · 30
+cərgə»; B-5 f2k4 «0,6 ha · 0 ağac · tutum ≈800 · 20 cərgə»; B-6 capacity 0 and no planting: no capacity part (test);
+B-7 Test «0»; B-8 «Bütün bağlar» 41 868 (42 018 after the B-10 void in the live run); B-9 390 cards «5 710 ağac · tutum
+≈5 880», «6 000 ağac»; B-10 void of the 150 Fuji loss on f1k1: detail «5 860 ağac» without capacity, KPI 15 596, summary
+15 596, row without «tutum», Əkmələr row «5 860 ağac» (same figure); B-11 unchanged (`ErrorState`, landAllOrchards
+B-17); B-12 Aqronom, Mühasib, Baxış the same figures (test, live Aqronom).
+
+Tests (seen red first, 18 of 18 failing before the code; the B-10 UI test failed again with the old invalidation key):
+`src/test/landLiveTreesLf2.test.tsx`. Updated readers' tests to the live figures: `land.test.tsx`,
+`landAllOrchards.test.tsx`, `landAqronomReads.test.tsx`, `landEmptyCard.test.tsx` (header key), `landKpiNarrow.test.tsx`
+(label, sahib@ for the thousands), `landListTotals.test.tsx`.
+
+Live (`node scripts/parity/s3-lf/lf2-app.mjs {1280|390}`; `out/lf2-app-1280.txt`, `-390.txt`): every row above at both
+widths; ledger rows stay 53 px high with the capacity line (cell 84 × 30), phone cards stay 362 × 107.
+
+Differences left: the ledger row and the phone card carry «tutum ≈N» where the prototype shows only the live figure
+(owner Q394 b, app choice); in the 84 px ledger column the capacity sits on a second line under the number (Q402).

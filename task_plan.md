@@ -737,6 +737,13 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      C-2 / C-3 as built by Q376 a / Q377 a / Q378 a; D-18 wiki fixed). All five FC slices built; new question Q384;
      not pushed. Next: the owner's answers to Q371 .. Q378 and Q379 .. Q384, then the one group gate (not run).
      Status: in_progress.
+   - Group LF (land, field-work and materials leftovers, 2026-11-19): LF1 LND-13 terminology toggle, LF2 LND-11 live
+     trees, LF3 FW-15 / FW-16 / FW-20, LF4 FW-22, LF5 M-10 / M-11 / M-12 / M-17. Step 1 inventories + prototype live
+     runs (`docs/inventory/drafts/*-lf*.md`, `scripts/parity/s3-lf/`) and step 2 question file
+     `docs/questions/leftovers-lf.md` (Q391 .. Q401): complete (`c2e3a84`). Step 3 build on the «Tövsiyəm» lines (owner
+     answers pending; no gate, not pushed): LF1 built (`1335f48`, toggle writes the RS4a setting, Q392 a, Q393 a), LF2
+     built (`ccdb575`, live trees, AN-274, Q394 b); new questions Q402, Q403. Next: LF3 .. LF5, then the owner's
+     answers and the one group gate. Status: in_progress.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

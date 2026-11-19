@@ -53,6 +53,23 @@
 
 ## RESUME HERE (next session)
 
+Group LF step 3, slices LF1 and LF2 built (2026-11-19, not pushed, no gate; built on the «Tövsiyəm» lines, owner
+answers to Q391 .. Q401 pending). LF1 `1335f48` feat(land): the «TERMİNOLOGİYA» buttons write the selected orchard's
+level name through the RS4a mutation (`useUpdateFarmSettingsMutation`, one PATCH, no second write path): Kvartal ↔
+Parsel, Seksiya ↔ Blok, a custom name back to the base; toast «Yadda saxlanıldı», error / 409 toasts, one write per
+click (`useInFlight`, both buttons busy); «Bütün bağlar» the text «Bağ seçin — hər bağın öz dəyəri» (Q392 a); reading
+roles the names as text (Q393 a). Readers checked live after a toggle: land list / detail, Əkmələr, Sahə işləri,
+Materiallar, header search, Tənzimləmələr chips; Şamaxı keeps its own term (`out/lf1-app-1280.txt`, `-390.txt`). LF2
+`ccdb575` feat(land): the land tree figures are the planted live trees (AN-274 mocked: `liveTreeCount` on the farm /
+org rollups and group totals, `liveTreeCount` + `isBelowCapacity` on every parcel read, `treeFiguresOf` in
+`src/mocks/plantings.ts`): KPI «Ümumi ağac», header «Ağac», summaries live only, a grey «tutum ≈N» in the ledger row,
+phone card and detail «Ölçü» when live < round(capacity × 0.98) (Q394 b); a planting write now invalidates
+`landKeys.farm` (the rollup followed no loss before); mock tree geometry counts 0 trees for spacing 0 (was Infinity);
+`KpiCard.hint` removed (no caller left). Live `out/lf2-app-1280.txt`, `-390.txt` (incl. a loss void on the row card:
+KPI 15 446 → 15 596). New questions Q402 (ledger capacity line), Q403 (KPI label replaces Q119 a); AN-274. Tests
+14 + 18 new, seen red first; full unit 2271 / 2271; `npm run e2e` 42 / 42 (5173 server). Next: LF3 .. LF5 (drafts in
+`docs/inventory/drafts/`), then the owner's answers and the one LF group gate.
+
 FC pre-gate reader checks (2026-11-19, not pushed, no gate). Live runs at 1280 / 390 on the 5173 server of the
 screens outside each FC slice that read what it changed, scripts `scripts/parity/s3-fc/fcx-*.mjs` (shared
 `fcx-lib.mjs` on top of `s3-rs/rsx-lib.mjs`), outputs `out/fcx-*.txt` (`fcx-date-1280-wage-before.txt` = before the
