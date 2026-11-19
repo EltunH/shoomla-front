@@ -53,6 +53,20 @@
 
 ## RESUME HERE (next session)
 
+Session 2026-11-20 (owner: never stop, questions to MORNING_QUESTIONS from Q481 with «Tövsiyəm» + «Built»):
+
+- Push done: `3e94e4f` on origin (pre-push 2447 / 2447 unit, 42 e2e). The first push failed on two date-bound tests, both
+  failing alone too (not flaky): BW5 S-8 counted +10 days in UTC (one day short before 04:00 Baku), field work G-1's fixed
+  `from` equalled the default range start on 2026-11-20. Fixed in the tests (`3e94e4f`); the app was right.
+- BW8 started: backend clone `w9` head `82533ed` (newer than the reports' `15faf63`); `api/openapi.json` vendored with
+  `api/SOURCE.md` (sha256); draft `docs/inventory/drafts/bw8-codegen.md` (generator openapi-typescript, ADR 0003; common
+  layer table C-1 .. C-15; module order). BW8a (tooling, errors, mock contract guard + drift ratchet, `farmId=all`) given
+  to a worker-deep agent.
+- Backend re-checks in drafts: BW6 (`reset-password` answers 200 `{passwordSet}`, 422 `details.requirements[]`, policy
+  min 8 only in `.env.example`); BW3b (the backend has no tara deposit at all: built on the mock with the BR-50 shape).
+- Role editor (Q458 b + Müzakirə 1a .. 1f) inventory draft given to a docs-only agent:
+  `docs/inventory/drafts/registry-role-editor-re.md`.
+
 Session 2026-11-19 (BW3a .. BW7, stopped by the owner after BW7). Built and committed, no gate, pushed with this sync:
 
 - BW3a `9dee912` feat(finance): no automatic tara «Qablaşdırma» expense (Q453 b, Q464 a, Q465 a, Q466 a, AN-281).

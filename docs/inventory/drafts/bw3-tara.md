@@ -1,5 +1,10 @@
 # BW3 - tara without the automatic «Qablaşdırma» expense, deposit to the kassa - inventory and behaviour table
 
+Backend re-check 2026-11-20 (clone `w9` `82533ed`, openapi): `POST /v1/tara-moves/ships` and `/returns` take
+`CreateTaraPartyMoveRequestDTO {clientUuid, farmId, typeId, businessDate, quantityMilli, partyId, reason?}`: no deposit
+field, no kassa booking, no open-deposit read. BW3b is therefore built on the mock with the BR-50 shape; the deposit
+keys are contract drift (BW8a `src/mocks/contractDrift.ts`, tagged BR-50) until the backend adds them.
+
 Status: BW3a built 2026-11-19 (T-1 .. T-18, defaults Q464 a, Q465 a, Q466 a; see «BW3a build» below); BW3b (T-19 ..
 T-23) draft, waits for Q467. Gate: group BW has no gate (`task_plan.md:781` «No gate»); the builder's own live run stays.
 

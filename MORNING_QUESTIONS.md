@@ -2052,3 +2052,106 @@ proto|app [width]`).
 - Tövsiyəm: a (the Manager's wage rows are one orchard's anyway; a text naming writes he lacks would mislead). Built: a
   (BW7, 2026-11-19).
 - Cavab:
+
+## Rol redaktoru (Q458 b, Müzakirə 1a .. 1f) — 2026-11-20
+
+Mənbə: `docs/inventory/drafts/registry-role-editor-re.md` (RE1 .. RE5, 92 sətir; prototip sahibin datası ilə canlı
+yoxlanıb, 1280 / 390). Hamısında «Built: hələ yox» — RE slice-ları bu cavablarla (və ya tövsiyə ilə) qurulacaq.
+
+### Q481 - «Bütün bağlar» seçiləndə rol matrisi
+
+- Kontekst: siz matrisi bağ-bağ istədiniz (1b); prototipdə matris bütün bağlar üçün birdir (P:10114, canlı: Quba-da
+  dəyişəndə Şamaxı-da da dəyişir).
+- a) «Bütün bağlar»da matris yox, qeyd «Rol icazələrini dəyişmək üçün yuxarıda bağ seçin», düymələr sönük;
+  b) bütün bağların matrisi alt-alta, yalnız baxış; c) kartın içində ayrıca bağ seçimi.
+- Tövsiyəm: a (BW7 qaydası kimi: «Bütün bağlar»da heç nə yazılmır, səhv bağı dəyişmək riski yoxdur). Built: hələ yox.
+- Cavab:
+
+### Q482 - Yeni rol: adı təşkilat üzrə, icazələri bağ üzrə
+
+- Kontekst: prototipdə rollar bir siyahıdır (`userRoles`, P:7858).
+- a) Rol bir dəfə yaranır, hər bağda görünür, hər yerdə «Görmür» ilə başlayır; silinəndə hamısından silinir;
+  b) rol yalnız yaradıldığı bağda olur.
+- Tövsiyəm: a (istifadəçiyə bağ-bağ rol verəndə eyni rol bir neçə bağda lazımdır). Built: hələ yox.
+- Cavab:
+
+### Q483 - «Əlavə icazə»lər hansı modulun altında
+
+- Kontekst: 1a yeddi əlavə icazəni sayır, modulunu demir.
+- a) Sahə işləri: günlük haqqı, planı ləğv, PHI; Maliyyə: pul məbləğləri, dövrü bağlamaq; Reyestr: maaş; «silə bilər»
+  silmə olan hər modulda; b) yeddisi bir blokda «Əlavə icazələr» siyahının altında.
+- Tövsiyəm: a (hər biri dəyişdirdiyi ekranın modulunun yanında; PHI prototipdə sahə işi detalındadır P:15306).
+  Built: hələ yox.
+- Cavab:
+
+### Q484 - Modul «Tam» deyilsə əlavə icazə
+
+- Kontekst: prototip qeydi «Tam = əlavə/redaktə daxil» (P:4152).
+- a) sönük və bağlı, modul Tam-dan aşağı düşəndə backend onları bağlayır; b) səviyyədən asılı deyil (Baxır + «silə
+  bilər»); c) Tam-dan aşağıda gizli.
+- Tövsiyəm: a (yazma hüququ olmadan silmə ziddiyyətdir; sönük göstərmək Sahibə nəyin olduğunu göstərir). Built: hələ yox.
+- Cavab:
+
+### Q485 - Hansı rollar silinə bilər
+
+- Kontekst: siz Sahib rolunu qorudunuz (1c). Prototip Operator və Aqronomu da qoruyur, «Baxış»ı silməyə imkan verir
+  (canlı R8). Backend bəzi qaydaları rol koduna bağlayır (Operator maaşı R-21, R-63 pul).
+- a) Sahibdən başqa istənilən rol (istifadəçisi yoxdursa); b) prototip kimi (Sahib, Operator, Aqronom qorunur);
+  c) yalnız Sahibin yaratdığı rollar; beş sistem rolu qalır, amma icazələri redaktə olunur.
+- Tövsiyəm: c [Subyektiv] (Operator silinsə briqadir qaydaları rolsuz qalır; cavablarınızda bunu istəyən yoxdur).
+  Built: hələ yox.
+- Cavab:
+
+### Q486 - İstifadəçi formasında bağ-bağ rol
+
+- a) «Bütün bağlar» seçilsə bir rol hamısına (gələcək bağlara da); əks halda hər seçilən bağ üçün ayrıca sətir və rol;
+  Sahib yalnız təşkilat üzrə; b) həmişə bağ-bağ sətir, «Bütün bağlar» qısayolu yox.
+- Tövsiyəm: a (adi halda forma bugünkü kimi qalır, Q325 a / Q331 a dəyişmir). Built: hələ yox.
+- Cavab:
+
+### Q487 - İstifadəçilər cədvəlində «Rol» sütunu
+
+- a) başlıqdakı bağdakı rol; «Bütün bağlar»da «Menecer · Quba Bağı, Baxış · Şamaxı Bağı» (eynidirsə bir); b) həmişə tam
+  bağ-bağ siyahı.
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
+
+### Q488 - «Pul məbləğlərini görür» və Maliyyə səviyyəsi
+
+- Kontekst: prototipdə pul = Maliyyə ≥ Baxır (P:7871); siz onu ayrıca düymə etdiniz (1a).
+- a) ayrıca düymə, default yalnız Maliyyə ≥ Baxır olan yerdə açıq; Maliyyə «Görmür» + pul açıq = başqa modullarda
+  məbləğləri görür (məs. Operator sürücünün haqqını, BR-20); b) düymə yalnız Maliyyə ≥ Baxır olanda işləyir.
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
+
+### Q489 - «Dövrü bağlaya bilər» və şəxsi səlahiyyət
+
+- Kontekst: şəxs üzrə «Dövr kilidini idarə edir» artıq var (P:4411-4443; backend `period-lock-delegate`).
+- a) ikisi də qalır: rol düyməsi (default bağlı) o roldakı hamıya, şəxsi səlahiyyət bir nəfərə; ikisi də kilidi yalnız
+  irəli çəkir, açmaq Sahibdədir; b) yalnız rol düyməsi; c) yalnız şəxsi səlahiyyət.
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
+
+### Q490 - Rol bəzi və ya bütün bağlarda heç nə görmürsə giriş
+
+- a) heç bir bağda heç nə görmürsə giriş rədd olunur (prototip mətni P:16731); bəzi bağlarda görürsə daxil olur,
+  başlıqda yalnız o bağlar; b) bir bağ boşdursa da rədd.
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
+
+### Q491 - Menecerin default icazələri
+
+- Kontekst: Q448 qeydiniz «Menecerin default-u prototipdəki kimi», amma prototipdə Menecer rolu yoxdur (P:7858). App-də
+  Menecer hər modulu görür (Q3), backend-də Maliyyə və Aqronomluq yalnız baxış, tənzimləmələr Sahibdədir (BW4, Q340 b).
+- a) Q3 səviyyələri (hər yerdə Tam), PHI açıq, maaş / dövr bağlamaq bağlı, Tənzimləmələr Sahib açana qədər bağlı;
+  b) backend-in indiki hüquqları; c) Menecer sütununu siz yazırsınız.
+- Tövsiyəm: a (Q3 sizin cavabınızdır). Built: hələ yox.
+- Cavab:
+
+### Q492 - Dəyişiklik daxil olmuş istifadəçiyə nə vaxt çatır
+
+- Kontekst: prototipdə dərhal (bir brauzer, P:8586).
+- a) növbəti səhifə yüklənməsində, bağ dəyişəndə, pəncərəyə qayıdanda və hər 403-dən sonra; b) hər sessiyaya push
+  kanalı (websocket).
+- Tövsiyəm: a (backend-də push kanalı yoxdur). Built: hələ yox.
+- Cavab:

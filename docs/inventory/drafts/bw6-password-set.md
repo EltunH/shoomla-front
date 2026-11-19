@@ -7,6 +7,21 @@ Line numbers in `src/` were read on 2026-11-19 from the working tree while anoth
 before editing. The backend repo (`Zami`, branch `w9`, head `15faf63`) is not on this machine: every backend fact below
 is copied from the w9 comparison reports, not re-read in the backend code.
 
+## Backend facts re-read in the code (2026-11-20, clone of `w9` head `82533ed`; these win over the rows below)
+
+- Link: `account-mail.service.ts:49` `${APP_PUBLIC_URL}/parol-teyin-et?token=${encodeURIComponent(token)}` (confirmed).
+- `POST /v1/auth/reset-password` body `ResetPasswordRequestDTO {token, password}` (both required). Success is **200**
+  `{data: {passwordSet: true}, meta}` (openapi `PasswordSetResponseDTO`), not 204: the mock answers 200 with that body.
+- Refusals: 401 `UNAUTHORIZED` message «The link is invalid or has expired» for a missing, used, expired or wrongly
+  signed token (`password-reset.service.ts:150-155`, `:230-231`); 422 `VALIDATION` «Password does not meet the policy»
+  with `details: {requirements: [...]}` (`password.service.ts:45-68`), no `field` key. The policy is checked before the
+  token, so a refused password does not spend the link. Requirement strings: `at least N characters`, `at most 72
+bytes` (an «ə» is two bytes), `at least one letter`, `at least one digit`.
+- Policy is env-configured (`auth.config.ts:52-54`); `.env.example:68-70` has min 8, letter false, digit false (= vault
+  Dəq 3). P-15 therefore shows the 422 under «Yeni parol» by mapping `details.requirements` (72 bytes -> «Parol çox
+  uzundur», letter / digit -> their own texts) instead of `ApiError.field`.
+- Success revokes every live session of the user (openapi description, §3.1.4 №6): no sign-in after the save (Q-BW6-3 a).
+
 ## Source decisions
 
 - Owner Q457 a (`docs/questions/backend-w9.md:326-338`): «Dəvət olunmuş istifadəçinin parol səhifəsi» is built «Q442-dəki
