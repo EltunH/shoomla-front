@@ -1532,3 +1532,15 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   live `bw5-app.mjs`: tenure select equal to the prototype at both widths.
 - Drafts `docs/inventory/drafts/bw6-password-set.md` (P-1 .. P-24), `bw7-all-farms-finance.md` (W-1 .. W-26, A-1 ..
   A-23); questions Q473 .. Q479. No gate.
+
+## [2026-11-19] build | BW4 Manager defaults, BW7 Maliyyə view only under «Bütün bağlar»
+- `e750c82` feat(registry): owner Q340 b / W8-26. Settings write = Sahib only (`canWriteSettings`), salary and pay day =
+  Sahib and Mühasib (`canWriteSalary`); `TermToggle` read the land permission for a settings write (bug, fixed); the
+  Manager's staff form shows salary / pay day disabled with a hint (Q469 a), back-dated day refusals under the field
+  (Q470 a, AN-282); settings read-only text for every reader (Q468 a). Tests `registryManagerBw4` 20 (10 seen red),
+  registry + land 1077 green; live `bw4-app.mjs` 1280 / 390.
+- `fd2fde3` feat(finance): owner OQ-2 c. `useFinancePermissions()` turns every Maliyyə write off under «Bütün bağlar»;
+  notice `finance.allFarmsNotice` for writers (Q478 a, same box as land / materials); lock dialog read only there
+  (Q479 a); the drawers' all-farms branches removed. Tests `financeAllFarmsBw7` 29 (23 seen red), finance + materials
+  661 green; live `bw7-app.mjs`: zero write controls on 8 tabs for `teskilat@` / `bos@`. New Q480 (notice for the
+  Manager too, built a). No gate.

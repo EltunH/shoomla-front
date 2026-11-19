@@ -10,6 +10,11 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-19, BW2b .. BW7): group BW slices built, no gate.** BW2b names on plantings / land records, BW3a no
+automatic tara packaging expense, BW5 «Subicarə», BW4 Manager defaults, BW7 Maliyyə view only under «Bütün bağlar».
+Open for the owner: Q463 .. Q480 in repo `MORNING_QUESTIONS.md` (defaults built). NEXT: BW3b deposit (Q467), BW6
+password page (draft ready), BW8 codegen; details in repo `progress.md` «RESUME HERE».
+
 **Latest (2026-11-19, BW2b): plantings and land records carry names.** [[Orchards and Land]] kvartals and
 [[Plantings and Seasons]] seasons / plantings store the product and sort name they were written with (owner Q450 a,
 AN-280 in [[API Needs]]); no `includeDeleted` anywhere. NEXT: BW3a tara (draft `docs/inventory/drafts/bw3-tara.md`),

@@ -53,6 +53,25 @@
 
 ## RESUME HERE (next session)
 
+Session 2026-11-19 (BW3a .. BW7, stopped by the owner after BW7). Built and committed, no gate, pushed with this sync:
+
+- BW3a `9dee912` feat(finance): no automatic tara «Qablaşdırma» expense (Q453 b, Q464 a, Q465 a, Q466 a, AN-281).
+  `financeTaraBw3a` 14 (10 red first); finance + materials 655 / 655; live `scripts/parity/s3-bw/bw3a-app.mjs`.
+- BW5 `23e173c` feat(land): «Subicarə» offered again (Z-21.1 a, Q471 a, Q472 a). `landSubicareBw5` 10 (6 red first);
+  land 443 / 443; live `bw5-app.mjs`.
+- BW4 `e750c82` feat(registry): Manager does not write settings or salary (Q340 b, Q468 .. Q470 a, AN-282; TermToggle
+  permission bug fixed). `registryManagerBw4` 20 (10 red first); registry + land 1077; live `bw4-app.mjs`.
+- BW7 `fd2fde3` feat(finance): Maliyyə view only under «Bütün bağlar» (OQ-2 c, Q478 a, Q479 a, new Q480).
+  `financeAllFarmsBw7` 29 (23 red first); finance + materials 661; live `bw7-app.mjs`.
+- My re-runs: BW3a + BW5 24 / 24, BW4 + BW7 49 / 49. Flaky once under load, green on rerun: land RB-12, `registry.test`
+  R1 (watch them). Bundle 892.7 / 894 KB gzip.
+- Drafts ready, not built: `docs/inventory/drafts/bw6-password-set.md` (Q473 .. Q477), BW3b part of `bw3-tara.md`
+  (T-19 .. T-23, Q467). Known pre-existing gaps: Maliyyə shows no read-only callout to Baxış (BW7 A-20); at 390 the
+  load-card table scrolls in its own box.
+
+NEXT: BW6 password page, BW3b deposit (Q467 defaults unless answered), BW8 codegen (Q441 a, Q442 b); then the role
+editor (Q458 b), Z-20, AU pre-gate readers; group gate for BW with RC / RS / FC / LF / AU.
+
 Session 2026-11-19 (BW2b). BW2b `60bc400` feat(plantings), not pushed until this sync (no gate): kvartal / season
 `productName`, planting `varietyName`, work-line `names` cover sorts (AN-280 widened); `useProductName(farmId)(id,
 stored?)` and `varietyName(id, stored?)` read the record first, pickers stay on the list; `landApi` / `plantingsApi` drop

@@ -359,3 +359,9 @@ Related: [[Auth and Shell]], [[Orchards and Land]], [[Roles and Permissions]], [
 - Loss reasons: backend key, no note (not in the vault list). Orchard and user names keep the old fold (not
   catalogues, Q435). The drawer pickers' quick add keeps the prototype search fold: Q462 open.
 
+## Manager defaults (BW4, 2026-11-19)
+
+Owner Q340 b / W8-26: the Manager reads farm settings (Sahib writes, `canWriteSettings`) and does not change salary or
+pay day (`canWriteSalary` = Sahib, Mühasib): the staff form keeps the fields disabled with a hint (Q469 a); a back-dated
+hire / leave day comes back as the backend's 403 `3.10.5-pending-salary` under the field (Q470 a, AN-282). The
+settings read-only text is its own (Q468 a). Tests `src/test/registryManagerBw4.test.tsx`.

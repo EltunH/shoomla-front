@@ -574,3 +574,12 @@ sale preview has no tara value; a satış tara receipt has no money toggle and o
 category and manual expenses stay. The B11d2 notes above about `{taraExpense}` and the satış toggle are superseded.
 Commit `9dee912`; tests `src/test/financeTaraBw3a.test.tsx`; inventory `docs/inventory/drafts/bw3-tara.md`. The tara
 deposit in the kassa (Q460 a, BW3b) is not built yet (Q467).
+
+## «Bütün bağlar» is view only (BW7, 2026-11-19)
+
+Owner OQ-2 c: `useFinancePermissions()` (`src/features/finance/permissions.ts`) is the role rights and `false` for every
+write flag while «Bütün bağlar» is selected; `TaraReceiptForm` (materials) and the salary banner stay role-only. Writers
+see `finance.allFarmsNotice` (Q478 a; Q480 asks about the Manager); the period lock dialog is read only there (Q479 a),
+the all-farm lock stays reachable from one farm («Bütün bağlara eyni»). Drawers take one `activeFarmId`; the
+cash-operation free mode and the `?? farms[0]` fallbacks are gone. The prototype writes under «Bütün bağlar»; the owner
+answer wins. Tests `src/test/financeAllFarmsBw7.test.tsx`.
