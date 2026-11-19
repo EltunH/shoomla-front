@@ -1,0 +1,31 @@
+C card: ["Bakı Marketləri ASC","Hüquqi · +994 12 555 10 20","12 100 ₼","Aktiv","Redaktə"]
+C card cursor: "pointer"
+C click name 340x112: {"dialogs":["Bakı Marketləri ASC | Tip"],"url":"/registry/customers"}
+C click sub line 340x112: {"dialogs":["Bakı Marketləri ASC | Tip"],"url":"/registry/customers"}
+C click balance (right) 340x112: {"dialogs":["Bakı Marketləri ASC | Tip"],"url":"/registry/customers"}
+C click status badge 340x112: {"dialogs":["Bakı Marketləri ASC | Tip"],"url":"/registry/customers"}
+C click empty middle of the bottom row 340x112: {"dialogs":["Bakı Marketləri ASC | Tip"],"url":"/registry/customers"}
+C «Redaktə»: ["Redaktə — müştəri | Ad *"]
+C switch: ["«Bakı Marketləri ASC» deaktiv edilsin? | Qeyd Reyestrdə qalır, amma heç bir seçimdə görünməyəcək. İstənilən vaxt yenidən aktiv edə bilərsiniz."]
+C after the confirm «Ləğv et»: []
+L card: ["Quba Bələdiyyəsi","Quba rayonu · icarə müqaviləsi 2031-ə qədər","Aktiv","Redaktə"]
+L card cursor: "pointer"
+L click name 340x112: {"dialogs":["Quba Bələdiyyəsi | Tip"],"url":"/registry/landowners"}
+L click sub line 340x112: {"dialogs":["Quba Bələdiyyəsi | Tip"],"url":"/registry/landowners"}
+L click balance (right) 340x112: {"dialogs":["Quba Bələdiyyəsi | Tip"],"url":"/registry/landowners"}
+L click status badge 340x112: {"dialogs":["Quba Bələdiyyəsi | Tip"],"url":"/registry/landowners"}
+L click empty middle of the bottom row 340x112: {"dialogs":["Quba Bələdiyyəsi | Tip"],"url":"/registry/landowners"}
+A card: ["AgroKimya MMC · Quba Bağı","Dərman/gübrə · +994 12 447 00 12","−6 390 ₼","Aktiv"]
+A card cursor: "pointer"
+A click name 340x88: {"dialogs":["AgroKimya MMC | Tip"],"url":"/registry/suppliers"}
+A click sub line 340x88: {"dialogs":["AgroKimya MMC | Tip"],"url":"/registry/suppliers"}
+A click balance (right) 340x88: {"dialogs":["AgroKimya MMC | Tip"],"url":"/registry/suppliers"}
+A click status badge 340x88: {"dialogs":["AgroKimya MMC | Tip"],"url":"/registry/suppliers"}
+A click empty middle of the bottom row 340x88: {"dialogs":["AgroKimya MMC | Tip"],"url":"/registry/suppliers"}
+R card: ["Bakı Marketləri ASC","Hüquqi · +994 12 555 10 20","12 100 ₼","Aktiv"]
+R card cursor: "pointer"
+R click name 340x88: {"dialogs":["Bakı Marketləri ASC | Tip"],"url":"/registry/customers"}
+R click sub line 340x88: {"dialogs":["Bakı Marketləri ASC | Tip"],"url":"/registry/customers"}
+R click balance (right) 340x88: {"dialogs":["Bakı Marketləri ASC | Tip"],"url":"/registry/customers"}
+R click status badge 340x88: {"dialogs":["Bakı Marketləri ASC | Tip"],"url":"/registry/customers"}
+R click empty middle of the bottom row 340x88: {"dialogs":["Bakı Marketləri ASC | Tip"],"url":"/registry/customers"}

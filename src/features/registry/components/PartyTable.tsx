@@ -71,60 +71,78 @@ export function PartyTable({
         </tr>
       </TableHead>
       <tbody>
-        {parties.map((party) => (
-          // Only an actionable list dims an inactive row (P:10053): not «Bütün bağlar», not a read-only role.
-          <Tr key={party.id} isDimmed={canWrite && !party.active}>
-            <Td className="min-w-[130px]">
-              <button
-                type="button"
-                onClick={() => onOpen(party)}
-                className="text-start font-semibold text-ink hover:underline"
-                // The name is cut at 45 like every text cell (P:9792); the prototype gives it no title.
-              >
-                {truncate(nameOf(party))}
-              </button>
-            </Td>
-            {type === 'CUSTOMER' && <Td>{t(`registry.legalForm.${party.legalForm ?? 'none'}`)}</Td>}
-            {type === 'SUPPLIER' && (
-              <Td title={party.category ?? undefined}>{truncate(party.category)}</Td>
-            )}
-            <Td className="whitespace-nowrap">
-              {party.phone ? (
-                <a
-                  href={telHref(party.phone)}
-                  title={t('registry.call')}
-                  className="text-info hover:underline"
+        {parties.map((party) => {
+          // Every text cell opens the detail (`_pdCell`, P:9792-9799; audit AR-08); the balance, status and action
+          // cells do not (P:9783-9788). A mouse target only: the name button is the keyboard path, its click bubbles.
+          const open = () => onOpen(party);
+          return (
+            // Only an actionable list dims an inactive row (P:10053): not «Bütün bağlar», not a read-only role.
+            <Tr key={party.id} isDimmed={canWrite && !party.active}>
+              <Td onClick={open} className="min-w-[130px] cursor-pointer">
+                <button
+                  type="button"
+                  className="text-start font-semibold text-ink hover:underline"
+                  // The name is cut at 45 like every text cell (P:9792); the prototype gives it no title.
                 >
-                  {party.phone}
-                </a>
-              ) : (
-                '—'
+                  {truncate(nameOf(party))}
+                </button>
+              </Td>
+              {type === 'CUSTOMER' && (
+                <Td onClick={open} className="cursor-pointer">
+                  {t(`registry.legalForm.${party.legalForm ?? 'none'}`)}
+                </Td>
               )}
-            </Td>
-            <Td title={party.address ?? undefined}>{truncate(party.address)}</Td>
-            <Td title={party.taxId ?? undefined}>{truncate(party.taxId)}</Td>
-            <Td title={party.note ?? undefined}>{truncate(party.note)}</Td>
-            <Td align="end">
-              <PartyBalance balance={party.balance} isLink />
-            </Td>
-            {canWrite && (
-              <Td>
-                <PartyActiveSwitch party={party} />
+              {type === 'SUPPLIER' && (
+                <Td onClick={open} className="cursor-pointer" title={party.category ?? undefined}>
+                  {truncate(party.category)}
+                </Td>
+              )}
+              <Td onClick={open} className="cursor-pointer whitespace-nowrap">
+                {party.phone ? (
+                  <a
+                    href={telHref(party.phone)}
+                    title={t('registry.call')}
+                    className="text-info hover:underline"
+                    // The link dials; the rest of the cell opens the detail (`stopP`, P:9795-9796).
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    {party.phone}
+                  </a>
+                ) : (
+                  '—'
+                )}
               </Td>
-            )}
-            {canWrite && (
-              <Td>
-                <IconButton
-                  variant="row"
-                  size="sm"
-                  label={`${t('common.actions.edit')}: ${party.name}`}
-                  icon={<Pencil className="size-[13px]" />}
-                  onClick={() => onEdit(party)}
-                />
+              <Td onClick={open} className="cursor-pointer" title={party.address ?? undefined}>
+                {truncate(party.address)}
               </Td>
-            )}
-          </Tr>
-        ))}
+              <Td onClick={open} className="cursor-pointer" title={party.taxId ?? undefined}>
+                {truncate(party.taxId)}
+              </Td>
+              <Td onClick={open} className="cursor-pointer" title={party.note ?? undefined}>
+                {truncate(party.note)}
+              </Td>
+              <Td align="end">
+                <PartyBalance balance={party.balance} isLink />
+              </Td>
+              {canWrite && (
+                <Td>
+                  <PartyActiveSwitch party={party} />
+                </Td>
+              )}
+              {canWrite && (
+                <Td>
+                  <IconButton
+                    variant="row"
+                    size="sm"
+                    label={`${t('common.actions.edit')}: ${party.name}`}
+                    icon={<Pencil className="size-[13px]" />}
+                    onClick={() => onEdit(party)}
+                  />
+                </Td>
+              )}
+            </Tr>
+          );
+        })}
       </tbody>
     </Table>
   );

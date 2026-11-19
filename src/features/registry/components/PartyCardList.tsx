@@ -36,16 +36,20 @@ export function PartyCardList({ parties, canWrite, nameOf, onOpen, onEdit }: Par
           party.note,
         ]);
         return (
+          // A click anywhere on the card opens the detail, the balance and the status pill too (`rc.open`, P:2833;
+          // audit AR-07). A mouse target only: the name button is the keyboard path, its click bubbles.
+          // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
           <li
             key={party.id}
+            onClick={() => onOpen(party)}
             className={cn(
-              'flex flex-col gap-2 rounded-card-sm border border-border bg-surface px-[14px] py-3',
+              'flex cursor-pointer flex-col gap-2 rounded-card-sm border border-border bg-surface px-[14px] py-3',
               // Dimmed only in an actionable list, like the table (P:10053, P:10067-10068; gate G-12).
               canWrite && !party.active && 'opacity-60',
             )}
           >
             <div className="flex items-start justify-between gap-3">
-              <button type="button" onClick={() => onOpen(party)} className="min-w-0 text-start">
+              <button type="button" className="min-w-0 text-start">
                 <span className="block text-input font-bold text-ink" title={nameOf(party)}>
                   {truncate(nameOf(party))}
                 </span>
@@ -62,12 +66,22 @@ export function PartyCardList({ parties, canWrite, nameOf, onOpen, onEdit }: Par
               <Badge tone={party.active ? 'success' : 'neutral'}>
                 {t(party.active ? 'common.status.active' : 'common.status.inactive')}
               </Badge>
-              {canWrite && <PartyActiveSwitch party={party} />}
+              {canWrite && (
+                // The switch and its confirm (a portal, its clicks bubble through React) do not open the detail.
+                // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+                <span className="contents" onClick={(event) => event.stopPropagation()}>
+                  <PartyActiveSwitch party={party} />
+                </span>
+              )}
               {canWrite && (
                 <Button
                   variant="secondary"
                   className="ms-auto min-h-11 px-[14px] text-body"
-                  onClick={() => onEdit(party)}
+                  // «Redaktə» opens the edit form only (`stopPropagation`, P:10068).
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onEdit(party);
+                  }}
                 >
                   {t('registry.cardEdit')}
                 </Button>
