@@ -1841,4 +1841,6 @@ proto|app [width]`).
   «Davamiyyət yaz» under «Bütün bağlar», the user picks an orchard in the header first. Built: a (no code changed).
   Default: b [Subyektiv] (OQ-2 c is the owner's own rule and Q397 b's reason; a leaves Sahə işləri the only screen that
   writes under «Bütün bağlar»).
+- Tövsiyəm: b (same reason as the default). Built as slice LF6 on 2026-11-19 under the owner's 2026-11-18 rule (build
+  on the recommendation, revert on the owner's answer).
 - Cavab:
