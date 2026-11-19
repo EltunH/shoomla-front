@@ -345,3 +345,17 @@ Source: `src/test/registry.test.tsx`, `e2e/registry.spec.ts`, `playwright.config
 
 Related: [[Auth and Shell]], [[Orchards and Land]], [[Roles and Permissions]], [[Business Rules]], [[UI Patterns]],
 [[index]].
+
+## Catalogue names (BW1, 2026-11-19, owner Z-18 / Q451 b)
+
+- Unique key = backend `catalogue_name_key`: only letter case and i / ı / I / İ fold (vault `3.10-registry.md:95`,
+  backend `FoldCatalogueNames.ts:28`); the mock `nameKey` in `src/mocks/names.ts`. «Kələm» and «Kelem» are two names.
+- Similar names (the prototype `_nrmNm` fold, P:7747: ə/e, ö/o, ü/u, ç/c, ş/s, ğ/g, spaces, punctuation): every
+  catalogue list answers `?similarTo=` with the live rows that only look alike (never the equal one, that is the 422).
+  The unit, product, variety, task type, material, finance category, employee (full name), worker category and party
+  forms show the amber note «Oxşar ad var: «X». Eyni şeydirsə, mövcudu istifadə edin.» under the name
+  (`src/features/registry/api/useSimilarNames.ts`, `components/SimilarNameNote.tsx`); the save stays on. No request
+  under 2 characters or without an orchard («Bütün bağlar»).
+- Loss reasons: backend key, no note (not in the vault list). Orchard and user names keep the old fold (not
+  catalogues, Q435). The drawer pickers' quick add keeps the prototype search fold: Q462 open.
+

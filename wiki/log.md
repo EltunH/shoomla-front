@@ -1488,3 +1488,17 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - Zami backend `w9` read-only comparison: `docs/backend/w9/` (213 conflicts; re-checked against owner sections 48 .. 52, which replaced the prototype-canon rule).
 - Backend vault re-copied into `sources/uploads/agri/`; owner answers `docs/questions/backend-w9.md`; open questions merged into `docs/questions/OPEN-2026-11-19.md` (95).
 - Next: `task_plan.md` Group BW.
+
+## [2026-11-19] build | Group BW: BW0 backend requests, BW1 catalogue names Z-18
+
+- BW0 `0dafe8d`: `docs/backend/w9/BACKEND_REQUESTS.md`, 72 requests (BR-01 .. BR-72) for the backend developer
+  (Q443 a), each with the owner decision and source; BR-35 / BR-36 (parcel / planting delete cascade) are priority.
+- BW1 `06ec792`: mock unique key = backend `catalogue_name_key` (case + i/I/ı only, `src/mocks/names.ts`); every
+  catalogue list answers `?similarTo=` (vault `3.10-registry.md:95`); the nine registry forms show the amber «Oxşar ad
+  var: «X». Eyni şeydirsə, mövcudu istifadə edin.» note under the name (`useSimilarNames`, `SimilarNameNote`), the save
+  stays on. Orchard and user names keep the old fold. A clashing quick finance category refetches before it picks
+  (D-5). Picker quick add stays on the prototype fold: Q462 (MORNING_QUESTIONS). Live `scripts/parity/s3-bw/out/bw1-app.txt`:
+  18 / 18 notes at 1280 / 390 (gap 6 px, left edge = input), capitals give no note. Tests: registry + import +
+  finance 65 files 991 / 991; full unit run by the test agent before the D-5 fix 2280 + 1. No gate, not pushed yet.
+- BW2 reader map (input for the next slice): `docs/inventory/drafts/bw2-readers.md`.
+

@@ -776,7 +776,8 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      generator choice and the common layer first (envelope, error `details[]`, `clientUuid`, `farmId` incl. `all`,
      pages, no undeclared keys), then module by module. Larger, after BW8 starts: role editor (Q458 b, design in the
      «Müzakirə» section), Z-20 owner notice UI, irrigation module (Z-25 b, needs a logic map), AU pre-gate reader checks.
-     Status: pending.
+     Progress: BW0 built (`0dafe8d`, 72 requests); BW1 built (`06ec792`, Z-18 note on nine forms, new Q462); BW2 reader
+     map `docs/inventory/drafts/bw2-readers.md` (not started). No gate. Status: in_progress.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

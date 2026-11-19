@@ -53,6 +53,31 @@
 
 ## RESUME HERE (next session)
 
+Session 2026-11-19 (BW start). Group BW, slices BW0 and BW1 built and committed (no gate; the push of this sync runs
+the full verify + e2e in the pre-push hook):
+
+- BW0 `0dafe8d` docs(backend): `docs/backend/w9/BACKEND_REQUESTS.md`, 72 requests BR-01 .. BR-72, English, each with
+  «Owner decision» and «Source»; BR-35 / BR-36 priority (delete cascade = data loss); a section «Rows not turned into
+  requests» (land #15, #22, #32, #34, M24, finance #6, Y-14, F24 / M20, core #4, registry #24). Backend paths copied
+  from the reports, not re-checked in the Zami repo.
+- BW1 `06ec792` feat(registry): Z-18 names. Mock unique key = backend (case + i/I/ı, `src/mocks/names.ts`);
+  `listed()` and the party / unit / finance category lists answer `?similarTo=`; the nine registry forms show the amber
+  «Oxşar ad var» note (`useSimilarNames`, `SimilarNameNote`); orchard / user names keep the old fold; renamed duplicate
+  text without «ə/e»; `useQuickFinCategory` refetches the finance lists before it picks a clashing row (D-5, a real bug
+  the new rule exposed). 20 older tests moved from ə/e variants to case / İ-I variants (same intent), the import B-7 row
+  «Aaf Meyve MMC» is now YENİ. Inventory `docs/inventory/drafts/registry-names-bw1.md`; tests
+  `src/test/registryNamesBw1.test.tsx` (9, seen red); live `scripts/parity/s3-bw/bw1-app.mjs` -> `out/bw1-app.txt`
+  (18 / 18 notes at 1280 / 390, gap 6 px, left edge equal, no overflow; capitals: no note). New question Q462 (picker
+  quick add on the prototype fold, built c). Tests: registry + import + finance 65 files 991 / 991.
+- BW2 prepared, not started: reader map `docs/inventory/drafts/bw2-readers.md`. Most records have no name field
+  (planting `varietyId`, parcel / season `productId`, crew `categoryId`, `staffIds`): each needs a snapshot field (AN-n)
+  and the mock records carry it; split BW2 by module (field work; plantings + land).
+
+NEXT: BW2 (by module), then BW3 tara, BW4 Menecer defaults, BW5 «Subicarə», BW6 `/parol-teyin-et`, BW7 «Bütün
+bağlar» write buttons in Maliyyə, BW8 codegen. Group gate for BW at the end (with RC / RS / FC / LF / AU still waiting).
+
+## Earlier (2026-11-19, backend)
+
 Session 2026-11-19 (late): the real backend arrived and the owner answered the backend questions. Nothing in `src/`
 changed since AU1 .. AU4 (`98ad452`). State:
 
