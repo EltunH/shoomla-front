@@ -17,6 +17,8 @@ import type { MaterialCategory, MaterialDoseUnit, MaterialRow } from '../types';
 import { prepParts } from '../materialPrep';
 import { CatalogFormModal } from './CatalogFormModal';
 import { isUniqueClash } from '../uniqueClash';
+import { useSimilarNames } from '../api/useSimilarNames';
+import { SimilarNameNote } from './SimilarNameNote';
 
 const NAME_MIN = 2;
 const REASON_MIN = 3;
@@ -72,6 +74,7 @@ export function MaterialFormDialog({
   const create = useCreateMaterial();
   const update = useUpdateCatalogRow(materialsSource);
   const [name, setName] = useState(row?.name ?? '');
+  const similarNames = useSimilarNames('/materials/catalog', farmId, name, row?.id);
   const [unit, setUnit] = useState(row?.unit ?? 'ədəd');
   const [newName, setNewName] = useState('');
   const [newShort, setNewShort] = useState('');
@@ -254,16 +257,19 @@ export function MaterialFormDialog({
       >
         <Field label={form('name')} required error={nameError}>
           {(control) => (
-            <Input
-              {...control}
-              value={name}
-              onChange={(event) => {
-                setName(event.target.value);
-                setNameError(undefined);
-              }}
-              maxLength={NAME_MAX}
-              placeholder={form('namePlaceholder')}
-            />
+            <>
+              <Input
+                {...control}
+                value={name}
+                onChange={(event) => {
+                  setName(event.target.value);
+                  setNameError(undefined);
+                }}
+                maxLength={NAME_MAX}
+                placeholder={form('namePlaceholder')}
+              />
+              <SimilarNameNote names={similarNames} />
+            </>
           )}
         </Field>
         <div>

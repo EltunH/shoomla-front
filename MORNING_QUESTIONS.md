@@ -1871,3 +1871,16 @@ proto|app [width]`).
 - Tövsiyəm: a (one rule for both adds; the generic error says nothing). Built: b (outside the AU2 rows; a small slice
   of its own: `useQuickParty` reads `partyDuplicateSchema`).
 - Cavab:
+
+### Q462 - BW1: the pickers' «+ «{ad}» — yeni … kimi əlavə et» with a name that only looks like an existing one
+
+- Added 2026-11-19 (slice BW1, owner Z-18 / Q451 b). The registry forms now follow Z-18: «Kelem» next to «Kələm» is
+  saved with the amber «Oxşar ad var: «Kələm»…» note (vault `3.10-registry.md:95`). The search pickers still hide the
+  quick add when the typed text equals an option under the prototype search fold (`src/shared/ui/SearchSelect.tsx:45-47`,
+  `:85-87`, P:7660: case, İ/I/ı and ə/e). So «Kelem» cannot be added from a drawer picker; the full form can.
+  Choices: a) the quick add shows for every name that is not equal under the backend key (case, İ/I/ı), without the
+  note (one rule with the backend); b) a) plus the amber note inside the picker list; c) as now (the picker stays
+  stricter than the backend). Default: c.
+- Tövsiyəm: b (Z-18 wants the warning wherever a similar name is created; c only blocks names the backend accepts).
+  Built: c (`SearchSelect` is shared by every picker; a slice of its own with Q436).
+- Cavab:

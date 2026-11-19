@@ -14,7 +14,7 @@ import {
 import { apiError, noContent, ok, page } from '../respond';
 import { guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
 import { categoryBalance } from './finance';
-import { nameKey } from './parties';
+import { nameKey } from '../names';
 
 // Mock of `/v1/worker-categories` (S3 RS2, AN-253 .. AN-256), planned on the «Tövsiyəm» line of owner Q312 .. Q320 and
 // the backend vault 3.10-registry.md: rights :51-52 (read: Sahib, Mühasib, Menecer, Baxış, Operator's form read without

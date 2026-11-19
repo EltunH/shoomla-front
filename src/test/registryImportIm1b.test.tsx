@@ -90,7 +90,7 @@ test('B-1 .. B-6, I-2 .. I-5, I-7 .. I-11, I-14: the rules, counts, badges, the 
     // The form's 20-character phone limit (src/features/registry/schemas.ts PHONE_MAX).
     '17 XƏTA Uzun tel · +994 50 123 45 67 89 00 11 — telefon düzgün deyil: +994 50 123 45 67 89 00 11',
     '18 YENİ Ödənişli Alıcı · Bakı · 1401234567 · qeyd',
-    // In-file duplicates are folded as the form's name rule: ə/ı/i and dots do not count (owner Q168 a).
+    // In-file duplicates are folded as the form's name rule: case and ı / i do not count (owner Q168 a, Z-18).
     '19 YENİ Baki Yeni Alıcı',
     '20 XƏTA Bakı Yenı Alıcı — faylda təkrar ad',
   ]);
@@ -119,11 +119,12 @@ test('B-7 .. B-9 (Q160 b, Q168 a): an existing name of the same type is DƏYİŞ
       'Quba Bələdiyyəsi;;',
     ].join('\n'),
   );
-  await counts(dialog, '0 yeni · 4 dəyişiksiz (ötürülür) · 2 xəta');
+  await counts(dialog, '1 yeni · 3 dəyişiksiz (ötürülür) · 2 xəta');
   expect(rows(dialog)).toEqual([
-    // Folded as the form's name rule (owner Q9): case, ə / e and ı / i do not count.
+    // Folded as the backend name key (Z-18, 3.10-registry.md:95): case and ı / i do not count.
     '2 DƏYİŞİKSİZ BAKI MARKETLƏRİ ASC · Bakı, Nizami küç. · 1401234567',
-    '3 DƏYİŞİKSİZ Aaf Meyve MMC · Hüquqi',
+    // ə / e is another name now: «Aaf Meyvə MMC» exists, «Aaf Meyve MMC» is new.
+    '3 YENİ Aaf Meyve MMC · Hüquqi',
     '4 DƏYİŞİKSİZ Araz Market ASC',
     // A deactivated party still holds its name.
     '5 DƏYİŞİKSİZ Fermer Kooperativi · x',

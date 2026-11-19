@@ -11,6 +11,8 @@ import { NAME_MAX, varietyDuplicateSchema } from '../schemas';
 import type { VarietyRow } from '../types';
 import { CatalogFormModal } from './CatalogFormModal';
 import { isUniqueClash } from '../uniqueClash';
+import { useSimilarNames } from '../api/useSimilarNames';
+import { SimilarNameNote } from './SimilarNameNote';
 
 const NAME_MIN = 2;
 
@@ -36,6 +38,7 @@ export function VarietyFormDialog({ row, onClose, onDelete }: VarietyFormDialogP
   const update = useUpdateCatalogRow(varietiesSource);
   const isBase = row?.systemKey != null;
   const [name, setName] = useState(row?.name ?? '');
+  const similar = useSimilarNames('/varieties', farmId, name, row?.id);
   const [choice, setChoice] = useState(row?.product.id ?? '');
   const [ripen, setRipen] = useState(row?.ripen ?? '');
   const [keep, setKeep] = useState(row?.keep ?? '');
@@ -127,16 +130,19 @@ export function VarietyFormDialog({ row, onClose, onDelete }: VarietyFormDialogP
         <>
           <Field label={t('registry.catalog.varieties.form.name')} required error={nameError}>
             {(control) => (
-              <Input
-                {...control}
-                value={name}
-                onChange={(event) => {
-                  setName(event.target.value);
-                  setNameError(undefined);
-                }}
-                maxLength={NAME_MAX}
-                placeholder={t('registry.catalog.varieties.form.namePlaceholder')}
-              />
+              <>
+                <Input
+                  {...control}
+                  value={name}
+                  onChange={(event) => {
+                    setName(event.target.value);
+                    setNameError(undefined);
+                  }}
+                  maxLength={NAME_MAX}
+                  placeholder={t('registry.catalog.varieties.form.namePlaceholder')}
+                />
+                <SimilarNameNote names={similar} />
+              </>
             )}
           </Field>
           <Field label={t('registry.catalog.varieties.columns.product')} required>

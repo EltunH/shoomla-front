@@ -13,6 +13,7 @@ import {
 import type { UserEvent } from '@testing-library/user-event';
 import i18n from 'i18next';
 import { FINANCE_CATEGORIES } from '@/mocks/finance';
+import { STAMP } from '@/mocks/fixtures';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { recordRequests } from './requests';
@@ -70,16 +71,30 @@ describe('Məsrəf drawer (D-1 .. D-7)', () => {
 
   test('D-5 (Q265 a, B-26): another spelling of an existing name picks it with the toast, writes nothing', async () => {
     const { user, drawer } = await openDrawer('opex');
-    await typeIn(user, drawer, 'Kommunal.');
+    // The backend key folds only case and i / ı (Z-18), which the picker already treats as an exact match (B-25), so
+    // the existing row is one another writer saved after the picker loaded: the quick add still offers it.
+    FINANCE_CATEGORIES.push({
+      id: 'fc-f1-u-qa-gec',
+      farmId: 'f1',
+      name: 'QA-Gec yazı',
+      kind: 'EXPENSE',
+      systemKey: null,
+      statusLocked: false,
+      active: true,
+      updatedAt: STAMP,
+    });
+    await typeIn(user, drawer, 'QA-GEC YAZI');
     await user.click(
-      await drawer.findByRole('button', { name: '+ «Kommunal.» — yeni kateqoriya kimi əlavə et' }),
+      await drawer.findByRole('button', {
+        name: '+ «QA-GEC YAZI» — yeni kateqoriya kimi əlavə et',
+      }),
     );
     expect(
-      await screen.findByText('«Kommunal» artıq var — mövcud kateqoriya seçildi.'),
+      await screen.findByText('«QA-Gec yazı» artıq var — mövcud kateqoriya seçildi.'),
     ).toBeInTheDocument();
-    await waitFor(() => expect(category(drawer)).toHaveValue('Kommunal'));
+    await waitFor(() => expect(category(drawer)).toHaveValue('QA-Gec yazı'));
     expect(
-      FINANCE_CATEGORIES.filter((row) => row.farmId === 'f1' && /^Kommunal/.test(row.name)),
+      FINANCE_CATEGORIES.filter((row) => row.farmId === 'f1' && /^QA-Gec/i.test(row.name)),
     ).toHaveLength(1);
   });
 

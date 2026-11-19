@@ -9,7 +9,7 @@ import { MATERIALS, type MaterialSeed } from '../materials';
 import { VARIETIES } from '../plantings';
 import { apiError, noContent, ok, page } from '../respond';
 import { guard, heldFarmsOf, holdsFarm } from '../session';
-import { nameKey } from './parties';
+import { nameKey } from '../names';
 import { isSimilar } from './tara';
 
 // Mock of «Reyestr › Materiallar» (AN-230 .. AN-237), planned on the «Tövsiyəm» line of owner Q252 .. Q260, Q278, Q279.

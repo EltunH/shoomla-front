@@ -7,7 +7,7 @@ import { PRODUCTS } from '../fixtures';
 import { BASE_VARIETIES, VARIETIES, userVariety, type VarietyRecord } from '../plantings';
 import { apiError, noContent, ok, page } from '../respond';
 import { guard, heldFarmsOf, holdsFarm } from '../session';
-import { nameKey } from './parties';
+import { nameKey } from '../names';
 
 // Mock of «Reyestr › Sortlar» (AN-218 .. AN-222), planned on the «Tövsiyəm» line of owner Q225 .. Q235. `GET
 // /v1/varieties` is the one variety list: the registry tab and every planting picker read it (by id, owner Q230 a).
@@ -176,7 +176,7 @@ export const varietiesHandlers = [
     const asked = new URL(request.url).searchParams.get('farmId');
     if (asked) {
       const rows = ordered(VARIETIES.filter((item) => item.farmId === asked));
-      return paged(listed(request, rows).map(view), request);
+      return paged(listed(request, rows, shownName).map(view), request);
     }
     const held = new Set((heldFarmsOf(request) ?? []).map((farm) => farm.id));
     return paged(

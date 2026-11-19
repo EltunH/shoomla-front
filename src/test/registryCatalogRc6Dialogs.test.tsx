@@ -343,7 +343,7 @@ test('I-24 (Q208 a): a rename onto another material stays on the field', async (
   await user.click(save);
   expect(
     await within(dialog).findByText(
-      '«Anker» adlı qeyd artıq var — ad dəyişdirilmədi (i/ı, ə/e, boşluq fərqi eyni ad sayılır).',
+      '«Anker» adlı qeyd artıq var — ad dəyişdirilmədi (hərf ölçüsü və i/ı fərqi eyni ad sayılır).',
     ),
   ).toBeInTheDocument();
 });

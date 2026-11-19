@@ -9,7 +9,7 @@ import { MACHINES } from '../machinery';
 import { apiError, noContent, ok, page } from '../respond';
 import { guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
 import { employeeBalance } from './finance';
-import { nameKey } from './parties';
+import { nameKey } from '../names';
 
 // Mock of `/v1/employees` (S3 RS1, AN-245 .. AN-249), planned on the «Tövsiyəm» line of owner Q301 .. Q311 and the
 // backend vault 3.10-registry.md: rights :50 (Sahib Y D S, Mühasib Y D S³, Menecer Y D; Operator reads the name list
@@ -177,7 +177,7 @@ export const employeesHandlers = [
     if (!farms) return apiError(403, 'FORBIDDEN', 'Farm not held');
     const rows = farms.flatMap((farm) => EMPLOYEES.filter((item) => item.farmId === farm.id));
     return paged(
-      listed(request, rows).map((person) => view(person, request)),
+      listed(request, rows, staffName).map((person) => view(person, request)),
       request,
     );
   }),

@@ -8,7 +8,7 @@ import { LOCKED_TASK_KEYS, TASK_TYPES, type TaskTypeRecord } from '../fieldWork'
 import { apiError, noContent, ok, page } from '../respond';
 import { guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
 import { medianSamples } from './fieldWork';
-import { nameKey } from './parties';
+import { nameKey } from '../names';
 
 // Mock of «Reyestr › Əməliyyatlar» (AN-224 .. AN-228), planned on the «Tövsiyəm» line of owner Q236 .. Q251, Q276,
 // Q277. `GET /v1/task-types` stays the one task-type list: field work reads it (pickers, journal, complete) and the

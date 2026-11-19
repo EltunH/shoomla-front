@@ -12,6 +12,8 @@ import type { WorkerCategoryFields, WorkerCategoryRow } from '../types';
 import { isUniqueClash } from '../uniqueClash';
 import { WEEKDAYS, type Weekday } from '../workerText';
 import { CatalogFormModal } from './CatalogFormModal';
+import { useSimilarNames } from '../api/useSimilarNames';
+import { SimilarNameNote } from './SimilarNameNote';
 
 const NAME_MIN = 2;
 const QEPIK = 100;
@@ -66,6 +68,7 @@ export function WorkerCategoryFormDialog({
   const update = useUpdateCatalogRow(workersSource);
   const schedule = row?.schedule ?? null;
   const [name, setName] = useState(row?.name ?? '');
+  const similar = useSimilarNames('/worker-categories', targetFarm, name, row?.id);
   const [rate, setRate] = useState(fromQepik(row?.rate ?? null));
   const [rateFemale, setRateFemale] = useState(fromQepik(row?.rateFemale ?? null));
   const [mode, setMode] = useState<Mode>(schedule?.mode ?? 'GENERAL');
@@ -210,16 +213,19 @@ export function WorkerCategoryFormDialog({
       )}
       <Field label={f('name')} required error={nameError}>
         {(control) => (
-          <Input
-            {...control}
-            value={name}
-            maxLength={NAME_MAX}
-            onChange={(event) => {
-              setName(event.target.value);
-              setNameError(undefined);
-            }}
-            placeholder={f('namePlaceholder')}
-          />
+          <>
+            <Input
+              {...control}
+              value={name}
+              maxLength={NAME_MAX}
+              onChange={(event) => {
+                setName(event.target.value);
+                setNameError(undefined);
+              }}
+              placeholder={f('namePlaceholder')}
+            />
+            <SimilarNameNote names={similar} />
+          </>
         )}
       </Field>
       {amountInput(f('rate'), f('ratePlaceholder'), rate, setRate, true)}

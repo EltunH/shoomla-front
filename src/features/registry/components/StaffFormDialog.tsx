@@ -10,6 +10,8 @@ import { NAME_MAX, catalogDuplicateSchema } from '../schemas';
 import type { StaffFields, StaffGender, StaffPayMode, StaffRow } from '../types';
 import { isUniqueClash } from '../uniqueClash';
 import { CatalogFormModal } from './CatalogFormModal';
+import { useSimilarNames } from '../api/useSimilarNames';
+import { SimilarNameNote } from './SimilarNameNote';
 
 const NAME_MIN = 2;
 const QEPIK = 100;
@@ -113,6 +115,12 @@ export function StaffFormDialog({
   const [kind, setKind] = useState<Kind>(row?.isDriver ? 'DRIVER' : (initialKind ?? 'MONTHLY'));
   const [name, setName] = useState(row?.firstName ?? '');
   const [surname, setSurname] = useState(row?.surname ?? '');
+  const similar = useSimilarNames(
+    '/employees',
+    targetFarm,
+    [name.trim(), surname.trim()].filter(Boolean).join(' '),
+    row?.id,
+  );
   const [gender, setGender] = useState<StaffGender>(row?.gender ?? 'MALE');
   const [position, setPosition] = useState(row?.position ?? '');
   // A driver starts on the day wage (P:16378), a monthly person is monthly.
@@ -269,16 +277,19 @@ export function StaffFormDialog({
       )}
       <Field label={f('name')} required error={nameError}>
         {(control) => (
-          <Input
-            {...control}
-            value={name}
-            maxLength={NAME_MAX}
-            onChange={(event) => {
-              setName(event.target.value);
-              setNameError(undefined);
-            }}
-            placeholder={f('namePlaceholder')}
-          />
+          <>
+            <Input
+              {...control}
+              value={name}
+              maxLength={NAME_MAX}
+              onChange={(event) => {
+                setName(event.target.value);
+                setNameError(undefined);
+              }}
+              placeholder={f('namePlaceholder')}
+            />
+            <SimilarNameNote names={similar} />
+          </>
         )}
       </Field>
       <Field label={f('surname')} showOptional>

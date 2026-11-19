@@ -11,6 +11,8 @@ import { NAME_MAX, taskTypeDuplicateSchema } from '../schemas';
 import type { TaskGroup, TaskTypeRow } from '../types';
 import { CatalogFormModal } from './CatalogFormModal';
 import { isUniqueClash } from '../uniqueClash';
+import { useSimilarNames } from '../api/useSimilarNames';
+import { SimilarNameNote } from './SimilarNameNote';
 
 const NAME_MIN = 2;
 const OBSERVATION = '__observation';
@@ -51,6 +53,7 @@ export function TaskTypeFormDialog({
   const update = useUpdateCatalogRow(tasksSource);
   const isLocked = row !== null && row.completedCount > 0;
   const [name, setName] = useState(row?.name ?? '');
+  const similar = useSimilarNames('/task-types', farmId, name, row?.id);
   const [unit, setUnit] = useState<string>(row ? (row.unit ?? OBSERVATION) : 'cərgə');
   const [newName, setNewName] = useState('');
   const [newShort, setNewShort] = useState('');
@@ -154,16 +157,19 @@ export function TaskTypeFormDialog({
     >
       <Field label={t('registry.catalog.tasks.form.name')} required error={nameError}>
         {(control) => (
-          <Input
-            {...control}
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value);
-              setNameError(undefined);
-            }}
-            maxLength={NAME_MAX}
-            placeholder={t('registry.catalog.tasks.form.namePlaceholder')}
-          />
+          <>
+            <Input
+              {...control}
+              value={name}
+              onChange={(event) => {
+                setName(event.target.value);
+                setNameError(undefined);
+              }}
+              maxLength={NAME_MAX}
+              placeholder={t('registry.catalog.tasks.form.namePlaceholder')}
+            />
+            <SimilarNameNote names={similar} />
+          </>
         )}
       </Field>
       {isLocked ? (

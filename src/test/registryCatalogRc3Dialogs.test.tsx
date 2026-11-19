@@ -154,13 +154,13 @@ describe('step 5: add', () => {
     await waitFor(() => expect(category.options.length).toBe(CATEGORY_OPTIONS.length));
     await user.type(name, 'Limon');
     await user.selectOptions(category, '+ Yeni kateqoriya əlavə et');
-    await user.type(within(dialog).getByPlaceholderText(/yeni kateqoriya adı/), 'meyve');
+    await user.type(within(dialog).getByPlaceholderText(/yeni kateqoriya adı/), 'MEYVƏ');
     await user.click(add);
     expect(await screen.findByText('Yadda saxlanıldı')).toBeInTheDocument();
     await waitFor(() => expect(cellsOf(table, 'Limon')).toEqual(['Limon', 'Meyvə', '—', '—']));
     expect(screen.queryByText(/Kateqoriya əlavə olundu/)).toBeNull();
-    expect(db.productCategories.filter((item) => item.name.toLowerCase() === 'meyve')).toHaveLength(
-      0,
+    expect(db.productCategories.filter((item) => item.name.toLowerCase() === 'meyvə')).toHaveLength(
+      1,
     );
 
     await user.click(screen.getByRole('button', { name: 'Yeni məhsul' }));
@@ -191,7 +191,7 @@ describe('step 5: add', () => {
       ['alma', '«alma» adlı məhsul artıq var.'],
       ['ALMA', '«ALMA» adlı məhsul artıq var.'],
       ['Nar ', '«Nar» adlı məhsul artıq var.'],
-      ['saftali', '«saftali» adlı məhsul artıq var.'],
+      ['ŞAFTALI', '«ŞAFTALI» adlı məhsul artıq var.'],
       ['fındıq', '«fındıq» adlı məhsul artıq var.'],
       // A base product the orchard has no row of (the prototype's «Armud», B-10).
       ['üzüm', '«üzüm» adlı məhsul artıq var.'],
@@ -254,7 +254,7 @@ describe('step 6: edit, detail and delete', () => {
     await user.click(save);
     expect(
       await within(form).findByText(
-        '«Alma» adlı qeyd artıq var — ad dəyişdirilmədi (i/ı, ə/e, boşluq fərqi eyni ad sayılır).',
+        '«Alma» adlı qeyd artıq var — ad dəyişdirilmədi (hərf ölçüsü və i/ı fərqi eyni ad sayılır).',
       ),
     ).toBeInTheDocument();
     await user.clear(name);
@@ -448,7 +448,7 @@ describe('step 7: product categories', () => {
   test('P-26 (Q215 a): a folded duplicate of any category keeps the modal with the field error naming the existing one', async () => {
     const { user, dialog, name, add } = await openCategoryCreate();
     for (const [typed, existing] of [
-      ['meyve', 'Meyvə'],
+      ['MEYVƏ', 'Meyvə'],
       ['SIRF TEST UCUN', 'Sirf test ucun'],
       ['Üzüm', 'Üzüm'],
     ] as const) {
@@ -484,7 +484,7 @@ describe('step 7: product categories', () => {
     await user.click(save);
     expect(
       await within(form).findByText(
-        '«Meyvə» adlı qeyd artıq var — ad dəyişdirilmədi (i/ı, ə/e, boşluq fərqi eyni ad sayılır).',
+        '«Meyvə» adlı qeyd artıq var — ad dəyişdirilmədi (hərf ölçüsü və i/ı fərqi eyni ad sayılır).',
       ),
     ).toBeInTheDocument();
     await user.clear(name);

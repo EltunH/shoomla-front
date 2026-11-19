@@ -215,8 +215,8 @@ describe('step 6: create', () => {
     ['budama', 'Budama'],
     ['Budama', 'Budama'],
     ['İplə Bağlama', 'İplə bağlama'],
-    ['iple baglama', 'İplə bağlama'],
-    ['Ot-biçini', 'Ot biçini'],
+    ['IPLƏ BAĞLAMA', 'İplə bağlama'],
+    ['OT BİÇİNİ', 'Ot biçini'],
     ['MƏHSUL YIĞIMI', 'Məhsul yığımı'],
   ])(
     'I-36, I-37 (Q246 a, Q248 a): «%s» is refused as the field error naming «%s»; the modal stays',

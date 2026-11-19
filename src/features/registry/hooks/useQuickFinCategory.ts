@@ -1,5 +1,6 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { errorMessageKey } from '@/shared/api';
+import { errorMessageKey, queryRoots } from '@/shared/api';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { toast } from '@/shared/ui';
 import { useCreateCatalogRow } from '../api/catalogApi';
@@ -12,7 +13,8 @@ import { isUniqueClash } from '../uniqueClash';
  * The quick add «+ «{q}» — yeni kateqoriya kimi əlavə et» of a finance drawer's category picker (P:15484-15487): writes a
  * row of that tip to the drawer's orchard (owner Q266 a), toasts «Yadda saxlanıldı» and hands the id to the picker; a
  * name the orchard already has in another spelling picks the existing row with the full form's toast (Q265 a,
- * P:16533) while the picker lists it, else the error toast. One request at a time (owner rule 2026-11-09).
+ * P:16533) once the picker's list is fetched again (the row may be another writer's, not in the drawer's list yet),
+ * else the error toast. One request at a time (owner rule 2026-11-09).
  */
 export function useQuickFinCategory(
   farmId: string,
@@ -20,6 +22,7 @@ export function useQuickFinCategory(
   onPicked: (id: string) => void,
 ) {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const create = useCreateCatalogRow(finCategoriesSource);
   const inFlight = useInFlight();
   return {
@@ -41,7 +44,9 @@ export function useQuickFinCategory(
                 toast.error(
                   t('registry.catalog.categories.drawerDuplicate', { name: existing.name }),
                 );
-                onPicked(existing.id);
+                void queryClient
+                  .invalidateQueries({ queryKey: queryRoots.finance })
+                  .then(() => onPicked(existing.id));
                 return;
               }
               toast.error(

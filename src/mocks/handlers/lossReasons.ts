@@ -6,7 +6,7 @@ import { db } from '../db';
 import type { LossReasonRow } from '../lossReasons';
 import { apiError, noContent, ok } from '../respond';
 import { guard, heldFarmsOf, holdsFarm } from '../session';
-import { nameKey } from './parties';
+import { nameKey } from '../names';
 
 // Mock of «Reyestr › İtki səbəbləri» (AN-210 .. AN-213, planned on owner Q210 .. Q215 «Tövsiyəm»).
 const base = `${env.apiBaseUrl}/v1/loss-reasons`;

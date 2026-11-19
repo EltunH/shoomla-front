@@ -38,7 +38,7 @@ import { guard, userFromRequest } from '../session';
 import { tenureBodySchema, tenureCard, tenureViolation } from '../tenure';
 import { parcelTimeline } from '../timeline';
 import { ACCOUNTS, orgUsers } from '../users';
-import { nameKey } from './parties';
+import { similarKey } from '../names';
 
 const farmCreateSchema = z.object({
   name: z.string().trim().min(1),
@@ -430,7 +430,7 @@ export const landHandlers = [
     const orgFarms = [
       ...new Map(org.flatMap((user) => user.farms).map((farm) => [farm.id, farm])).values(),
     ];
-    if (orgFarms.some((farm) => nameKey(farm.name) === nameKey(name))) {
+    if (orgFarms.some((farm) => similarKey(farm.name) === similarKey(name))) {
       return apiError(422, 'VALIDATION', 'Farm name already exists', {
         details: { field: 'name' },
       });

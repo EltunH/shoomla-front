@@ -375,7 +375,7 @@
       },
       "duplicateSelected": "«{{name}}» already exists — the existing {{type}} was selected.",
       "clash": "«{{name}}» already exists in this orchard as a {{type}} — one name on two parties would mix their balances. Type a different name (e.g. «{{typed}} ({{own}})»).",
-      "renameDuplicate": "A record named «{{name}}» already exists — the name was not changed (i/ı, ə/e and spaces count as the same name).",
+      "renameDuplicate": "A record named «{{name}}» already exists — the name was not changed (letter case and i/ı count as the same name).",
       "renameClash": "«{{name}}» already exists in this orchard as a {{type}} — the name was not changed.",
       "createNote": "The record goes straight into the Registry and is selected in the form automatically.",
       "editNote": "Old records are not changed (paper-ledger principle) — they keep the previous name. Even after a rename, reports, balances and stock gather the old and new name in ONE line (party, finance category, material, variety).",
@@ -506,7 +506,8 @@
         "inactive": "inactive"
       },
       "saved": "Saved",
-      "renameDuplicate": "A record named «{{name}}» already exists — the name was not changed (i/ı, ə/e and spaces count as the same name).",
+      "renameDuplicate": "A record named «{{name}}» already exists — the name was not changed (letter case and i/ı count as the same name).",
+      "similarName": "A similar name exists: {{names}}. If it is the same thing, use the existing one.",
       "source": {
         "base": "base record"
       },

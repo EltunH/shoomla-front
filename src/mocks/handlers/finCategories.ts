@@ -7,7 +7,7 @@ import { FINANCE_CATEGORIES, type FinanceCategoryRecord } from '../finance';
 import { apiError, noContent, ok } from '../respond';
 import { guard, heldFarmsOf, holdsFarm } from '../session';
 import { categoryUsage } from './finance';
-import { nameKey } from './parties';
+import { nameKey, similarTo } from '../names';
 
 // Mock of «Reyestr › Maliyyə kateqoriyaları» (AN-239 .. AN-244), planned on owner Q261 .. Q270 «Tövsiyəm» and the
 // backend vault 3.10-registry.md: rights :59-60 (Sahib Y D S, Mühasib Y D S³, Menecer Y D; no screen for Aqronom /
@@ -98,7 +98,13 @@ export const finCategoriesHandlers = [
     const farms = heldFarmsOf(request);
     if (!farms) return apiError(403, 'FORBIDDEN', 'Farm not held');
     const rows = tabRows(new Set(farms.map((farm) => farm.id)));
-    const asked = new URL(request.url).searchParams.get('farmId');
+    const params = new URL(request.url).searchParams;
+    const asked = params.get('farmId');
+    const typed = params.get('similarTo');
+    if (typed !== null) {
+      const own = rows.filter((row) => row.farmId === asked);
+      return ok(similarTo(own, typed, (row) => row.name));
+    }
     return ok(asked ? ordered(rows) : merged(rows));
   }),
 

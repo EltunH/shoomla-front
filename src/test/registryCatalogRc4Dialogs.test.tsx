@@ -163,9 +163,9 @@ describe('step 5: add', () => {
 
   test.each([
     ['golden delicious', 'Alma'],
-    ['GOLDEN-DELICIOUS', 'Alma'],
+    ['GOLDEN DELICIOUS', 'Alma'],
     ['Golden', 'Alma'],
-    ['gulöyşe', 'Nar'],
+    ['GÜLÖYŞƏ', 'Nar'],
   ])(
     'V-20, B-8 (Q215 a): «%s» on %s is the product’s sort: the modal stays with the field error',
     async (typed, productName) => {

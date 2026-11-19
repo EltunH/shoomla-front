@@ -154,10 +154,10 @@ test('a name used by another party type in the same orchard is a duplicate too (
   await findTable();
   await user.click(screen.getByRole('button', { name: t('registry.form.newTitle.SUPPLIER') }));
   const dialog = await screen.findByRole('dialog');
-  // «Aaf Meyvə MMC» exists as a customer; diacritics and case are ignored.
+  // «Aaf Meyvə MMC» exists as a customer; letter case is ignored (the backend key, Z-17 / Z-18).
   await user.type(
     within(dialog).getByLabelText(t('registry.form.name'), { exact: false }),
-    'aaf meyve mmc',
+    'AAF MEYVƏ MMC',
   );
   await user.click(within(dialog).getByRole('button', { name: t('common.actions.add') }));
 
@@ -167,7 +167,7 @@ test('a name used by another party type in the same orchard is a duplicate too (
       t('registry.form.clash', {
         name: 'Aaf Meyvə MMC',
         type: t('registry.form.typeLower.CUSTOMER'),
-        typed: 'aaf meyve mmc',
+        typed: 'AAF MEYVƏ MMC',
         own: t('registry.form.typeLower.SUPPLIER'),
       }),
     ),

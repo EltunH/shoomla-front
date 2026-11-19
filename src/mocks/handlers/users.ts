@@ -8,7 +8,7 @@ import { USERS } from '../fixtures';
 import { apiError, noContent, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
 import { ACCOUNTS, metaOf, orgUsers, type AccountMeta } from '../users';
-import { nameKey } from './parties';
+import { similarKey } from '../names';
 
 // Mock of `/v1/users` (S3 RS3a, AN-260 .. AN-266; backend vault 3.02-users.md :57-70, 10 endpoints, every one the
 // Sahib's, others 403), planned on the «Tövsiyəm» line of owner Q322 .. Q332: an invite instead of a password (:62,
@@ -127,7 +127,7 @@ const nameTaken = (request: Request, name: string, exceptId?: string) => {
   const caller = userFromRequest(request);
   return caller
     ? orgUsers(caller.id).some(
-        (user) => user.id !== exceptId && nameKey(user.name) === nameKey(name),
+        (user) => user.id !== exceptId && similarKey(user.name) === similarKey(name),
       )
     : false;
 };

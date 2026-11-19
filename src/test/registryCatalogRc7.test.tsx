@@ -127,7 +127,7 @@ describe('step 1: writes (AN-240 .. AN-242)', () => {
   test('M-3, M-4 (vault :93, Q264 a): a folded name of any tip of the orchard, on or off, is 422 3.10.5-unique with the row (RCV)', async () => {
     for (const [name, kind] of [
       ['əmək', 'EXPENSE'],
-      ['E M E K', 'EXPENSE'],
+      ['ƏMƏK', 'EXPENSE'],
       ['Əmək', 'INCOME'],
       ['kommunal', 'CAPEX'],
     ]) {

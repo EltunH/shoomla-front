@@ -212,7 +212,7 @@ describe('step 4: add and edit', () => {
     await user.type(short, 'x');
     for (const [typed, text] of [
       ['KQ', '«kq» adlı vahid artıq var.'],
-      ['Də-st', '«dəst» adlı vahid artıq var.'],
+      ['DƏST', '«dəst» adlı vahid artıq var.'],
       ['TEST', '«test» adlı vahid artıq var.'],
       ['bağlama', '«Bağlama» adlı vahid artıq var — söndürülübsə açarla yandırın.'],
     ] as const) {
@@ -270,7 +270,7 @@ describe('step 4: add and edit', () => {
     await user.click(save);
     expect(
       await within(form).findByText(
-        '«kq» adlı qeyd artıq var — ad dəyişdirilmədi (i/ı, ə/e, boşluq fərqi eyni ad sayılır).',
+        '«kq» adlı qeyd artıq var — ad dəyişdirilmədi (hərf ölçüsü və i/ı fərqi eyni ad sayılır).',
       ),
     ).toBeInTheDocument();
     await user.clear(name);

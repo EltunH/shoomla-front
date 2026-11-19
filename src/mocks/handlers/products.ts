@@ -8,7 +8,7 @@ import { PRODUCTS, type ProductRecord } from '../fixtures';
 import { VARIETIES } from '../plantings';
 import { apiError, noContent, ok, page } from '../respond';
 import { guard, heldFarmsOf, holdsFarm } from '../session';
-import { nameKey } from './parties';
+import { nameKey } from '../names';
 
 // Mock of «Reyestr › Məhsullar» and its product categories (AN-214 .. AN-217), planned on the «Tövsiyəm» line of owner
 // Q216 .. Q224 and Q274. `GET /v1/products` is the one product list: the registry tab and every picker read it.

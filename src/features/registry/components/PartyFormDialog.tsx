@@ -17,6 +17,8 @@ import {
 } from '../schemas';
 import type { Party, PartyFormValues, PartyType } from '../types';
 import { isUniqueClash } from '../uniqueClash';
+import { useSimilarNames } from '../api/useSimilarNames';
+import { SimilarNameNote } from './SimilarNameNote';
 
 type PartyFormDialogProps = {
   open: boolean;
@@ -83,7 +85,9 @@ export function PartyFormDialog({
   const { errors } = form.formState;
   const phone = form.register('phone');
   // Grey and inert until the trimmed name has 2 characters, on create and edit (P:16430).
-  const hasName = useWatch({ control: form.control, name: 'name' }).trim().length >= NAME_MIN;
+  const nameValue = useWatch({ control: form.control, name: 'name' });
+  const hasName = nameValue.trim().length >= NAME_MIN;
+  const similar = useSimilarNames('/parties', farmId, nameValue, party?.id);
   const showOptional = true;
   const typeLower = (of: PartyType) => t(`registry.form.typeLower.${of}`);
 
@@ -201,12 +205,15 @@ export function PartyFormDialog({
       >
         <Field label={t('registry.form.name')} required error={fieldError(errors.name)}>
           {(control) => (
-            <Input
-              {...control}
-              {...form.register('name')}
-              maxLength={NAME_MAX}
-              placeholder={t(`registry.form.namePlaceholder.${type}`)}
-            />
+            <>
+              <Input
+                {...control}
+                {...form.register('name')}
+                maxLength={NAME_MAX}
+                placeholder={t(`registry.form.namePlaceholder.${type}`)}
+              />
+              <SimilarNameNote names={similar} />
+            </>
           )}
         </Field>
         {type === 'CUSTOMER' && (

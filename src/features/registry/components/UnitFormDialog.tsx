@@ -8,6 +8,8 @@ import { NAME_MAX, catalogDuplicateSchema } from '../schemas';
 import type { Unit } from '../types';
 import { CatalogFormModal } from './CatalogFormModal';
 import { isUniqueClash } from '../uniqueClash';
+import { useSimilarNames } from '../api/useSimilarNames';
+import { SimilarNameNote } from './SimilarNameNote';
 
 const NAME_MIN = 2;
 
@@ -27,6 +29,7 @@ export function UnitFormDialog({ row, onClose, onDelete }: UnitFormDialogProps) 
   const create = useCreateCatalogRow(unitsSource);
   const update = useUpdateCatalogRow(unitsSource);
   const [name, setName] = useState(row?.name ?? '');
+  const similar = useSimilarNames('/units', undefined, name, row?.id);
   const [short, setShort] = useState(row?.short ?? '');
   const [nameError, setNameError] = useState<string>();
   const canSave = name.trim().length >= NAME_MIN && short.trim().length >= 1;
@@ -89,16 +92,19 @@ export function UnitFormDialog({ row, onClose, onDelete }: UnitFormDialogProps) 
     >
       <Field label={t('registry.catalog.units.form.name')} required error={nameError}>
         {(control) => (
-          <Input
-            {...control}
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value);
-              setNameError(undefined);
-            }}
-            maxLength={NAME_MAX}
-            placeholder={t('registry.catalog.units.form.namePlaceholder')}
-          />
+          <>
+            <Input
+              {...control}
+              value={name}
+              onChange={(event) => {
+                setName(event.target.value);
+                setNameError(undefined);
+              }}
+              maxLength={NAME_MAX}
+              placeholder={t('registry.catalog.units.form.namePlaceholder')}
+            />
+            <SimilarNameNote names={similar} />
+          </>
         )}
       </Field>
       <Field label={t('registry.catalog.units.form.short')} required>

@@ -15,6 +15,7 @@ import {
 } from './fixtures';
 import { parcelFigures } from './land';
 import { createdNote } from './parcelNotes';
+import { similarTo } from './names';
 import { seedAttendanceDays } from './attendance';
 import {
   resetEmployees,
@@ -331,11 +332,22 @@ export function softDelete(row: { id: string; active?: boolean }) {
   row.active = false;
 }
 
-/** A registry list: the live rows; `includeDeleted=true` (name lookups) adds the soft-deleted ones, switched off. */
-export const listed = <T extends { id: string }>(request: Request, rows: T[]) =>
-  new URL(request.url).searchParams.get('includeDeleted') === 'true'
+/**
+ * A registry list: the live rows; `includeDeleted=true` (name lookups) adds the soft-deleted ones, switched off;
+ * `similarTo` keeps the live rows whose name only looks like it (Z-18, 3.10-registry.md:95).
+ */
+export function listed<T extends { id: string }>(
+  request: Request,
+  rows: T[],
+  nameOf: (row: T) => string = (row) => (row as T & { name: string }).name,
+) {
+  const params = new URL(request.url).searchParams;
+  const typed = params.get('similarTo');
+  if (typed !== null) return similarTo(rows.filter(isLive), typed, nameOf);
+  return params.get('includeDeleted') === 'true'
     ? rows.toSorted((a, b) => Number(!isLive(a)) - Number(!isLive(b)))
     : rows.filter(isLive);
+}
 
 export function replaceParty(next: Party) {
   db.parties = db.parties.map((party) => (party.id === next.id ? next : party));

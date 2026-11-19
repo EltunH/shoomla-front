@@ -9,6 +9,8 @@ import { NAME_MAX, catalogDuplicateSchema } from '../schemas';
 import type { ProductRow } from '../types';
 import { CatalogFormModal } from './CatalogFormModal';
 import { isUniqueClash } from '../uniqueClash';
+import { useSimilarNames } from '../api/useSimilarNames';
+import { SimilarNameNote } from './SimilarNameNote';
 
 const NAME_MIN = 2;
 /** The select's «+ Yeni kateqoriya əlavə et» option (P:16415). */
@@ -35,6 +37,7 @@ export function ProductFormDialog({ row, onClose, onDelete }: ProductFormDialogP
   const create = useCreateCatalogRow(productsSource);
   const update = useUpdateCatalogRow(productsSource);
   const [name, setName] = useState(row?.name ?? '');
+  const similar = useSimilarNames('/products', farmId, name, row?.id);
   const [choice, setChoice] = useState(row?.category.id ?? '');
   const [fresh, setFresh] = useState('');
   const [unit, setUnit] = useState(row?.unit ?? '');
@@ -124,16 +127,19 @@ export function ProductFormDialog({ row, onClose, onDelete }: ProductFormDialogP
     >
       <Field label={t('registry.catalog.products.form.name')} required error={nameError}>
         {(control) => (
-          <Input
-            {...control}
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value);
-              setNameError(undefined);
-            }}
-            maxLength={NAME_MAX}
-            placeholder={t('registry.catalog.products.form.namePlaceholder')}
-          />
+          <>
+            <Input
+              {...control}
+              value={name}
+              onChange={(event) => {
+                setName(event.target.value);
+                setNameError(undefined);
+              }}
+              maxLength={NAME_MAX}
+              placeholder={t('registry.catalog.products.form.namePlaceholder')}
+            />
+            <SimilarNameNote names={similar} />
+          </>
         )}
       </Field>
       <Field label={t('registry.catalog.products.columns.category')} required>

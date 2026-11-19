@@ -3,11 +3,11 @@ import { z } from 'zod';
 import type { Role } from '@/features/auth';
 import type { Unit } from '@/features/registry';
 import { env } from '@/shared/config/env';
-import { db } from '../db';
+import { db, listed } from '../db';
 import { MATERIALS } from '../materials';
 import { apiError, noContent, ok } from '../respond';
 import { guard } from '../session';
-import { nameKey } from './parties';
+import { nameKey } from '../names';
 
 // Mock of «Reyestr › Vahidlər» (AN-203 .. AN-207, planned on owner Q201 / Q205 / Q207 / Q208 / Q209 «Tövsiyəm»).
 const base = `${env.apiBaseUrl}/v1/units`;
@@ -47,7 +47,7 @@ const invalid = (name: string, short: string) =>
 const findUnit = (id: unknown) => db.units.find((unit) => unit.id === id);
 
 export const unitsHandlers = [
-  http.get(base, ({ request }) => guard(request, READERS) ?? ok(db.units)),
+  http.get(base, ({ request }) => guard(request, READERS) ?? ok(listed(request, db.units))),
 
   http.post(base, async ({ request }) => {
     const denied = guard(request, WRITERS);

@@ -183,7 +183,7 @@ describe('step 2: add and edit', () => {
     // Q264 a: the materials' rename text with the existing row's name (P:16452).
     expect(
       await within(form).findByText(
-        '«Kommunal» adlı qeyd artıq var — ad dəyişdirilmədi (i/ı, ə/e, boşluq fərqi eyni ad sayılır).',
+        '«Kommunal» adlı qeyd artıq var — ad dəyişdirilmədi (hərf ölçüsü və i/ı fərqi eyni ad sayılır).',
       ),
     ).toBeInTheDocument();
     await user.clear(name);

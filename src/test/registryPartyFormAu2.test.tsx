@@ -113,7 +113,7 @@ test('F-6 .. F-9: each type shows its own phone, address and note placeholders',
 test('B-10, B-11 (F-12, Q422 a): a same-type name selects the existing customer, closes, writes nothing', async () => {
   const before = partiesOf('CUSTOMER');
   const { user, name, save } = await openNew('customers');
-  await user.type(name, 'Aaf Meyve MMC');
+  await user.type(name, 'aaf meyvə mmc');
   await user.click(save);
   expect(
     await screen.findByText(
@@ -248,7 +248,7 @@ test('F-13 (Q422 a): the land wizard quick add with a used landowner name picks 
   const dialog = await screen.findByRole('dialog', { name: t('registry.form.newTitle.LANDOWNER') });
   await user.type(
     within(dialog).getByLabelText(t('registry.form.name'), { exact: false }),
-    'quba belediyyesi',
+    'QUBA BƏLƏDIYYƏSI',
   );
   await user.click(within(dialog).getByRole('button', { name: t('common.actions.add') }));
   await waitFor(() => expect(owner()).toHaveDisplayValue('Quba Bələdiyyəsi'));

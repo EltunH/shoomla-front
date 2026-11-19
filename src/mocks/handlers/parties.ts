@@ -7,6 +7,7 @@ import { env } from '@/shared/config/env';
 import { db, replaceParty } from '../db';
 import { activeOpenings, allocate, partyItems } from '../finance';
 import { USERS } from '../fixtures';
+import { nameKey, similarTo } from '../names';
 import { apiError, noContent, ok, page } from '../respond';
 import { guard, heldFarmsOf, holdsFarm } from '../session';
 import { csvText, formulaSafe } from './exports';
@@ -40,20 +41,7 @@ const updateSchema = fieldsSchema.partial().extend({
   active: z.boolean().optional(),
 });
 
-/**
- * Owner rule (Q9, 2026-10-27; prototype `_nrmNm` L7638): diacritics stripped, ə→e, ı→i, spaces and punctuation
- * ignored, so «Aaf Meyvə MMC» = «Aaf Meyve MMC». The backend still uses catalogue_name_key() (docs/API_NEEDS.md AN-11).
- */
-export const nameKey = (name: string) =>
-  name
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .replace(/ə/g, 'e')
-    .replace(/ı/g, 'i')
-    .replace(/[^a-z0-9]+/g, '');
-
-// Unique per orchard across all party types (owner rule Q9), not per (orchard, type) as the backend does today.
+// Unique per orchard across all party types (Z-17, 3.10-registry.md:95), on the backend key (Z-18).
 function duplicateOf(candidate: Pick<Party, 'farmId' | 'name'>, exceptId?: string) {
   return db.parties.find(
     (party) =>
@@ -365,6 +353,8 @@ export const partiesHandlers = [
       // `sort=name` (AN-7, the landowner pickers); none: the creation order, also across orchards in «Bütün bağlar»
       // (a new party comes last; gate R1 G-6, gate RP G-14, P:9789-9806).
       .toSorted((a, b) => (params.get('sort') === 'name' ? a.name.localeCompare(b.name, 'az') : 0));
+    const typed = params.get('similarTo');
+    if (typed !== null) return ok(similarTo(rows, typed, (party) => party.name).map(served));
     const start = (pageNumber - 1) * limit;
     return page(rows.slice(start, start + limit).map(served), {
       page: pageNumber,

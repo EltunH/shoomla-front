@@ -9,6 +9,8 @@ import { finCategoryDuplicateSchema, NAME_MAX } from '../schemas';
 import type { FinCategoryKind, FinCategoryRow } from '../types';
 import { CatalogFormModal } from './CatalogFormModal';
 import { isUniqueClash } from '../uniqueClash';
+import { useSimilarNames } from '../api/useSimilarNames';
+import { SimilarNameNote } from './SimilarNameNote';
 
 const NAME_MIN = 2;
 /** The `fincat` Tip select order (P:16346): Xərc first, the default. */
@@ -45,6 +47,7 @@ export function FinCategoryFormDialog({
   const update = useUpdateCatalogRow(finCategoriesSource);
   const [kind, setKind] = useState<FinCategoryKind>(row?.kind ?? drawer?.kind ?? 'EXPENSE');
   const [name, setName] = useState(row?.name ?? '');
+  const similar = useSimilarNames('/fin-categories', row?.farmId ?? farmId, name, row?.id);
   const [nameError, setNameError] = useState<string>();
   const hasKindField = row === null && drawer === undefined;
   const canSave = name.trim().length >= NAME_MIN && (row !== null || farmId !== null);
@@ -151,16 +154,19 @@ export function FinCategoryFormDialog({
       )}
       <Field label={t('registry.catalog.categories.form.name')} required error={nameError}>
         {(control) => (
-          <Input
-            {...control}
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value);
-              setNameError(undefined);
-            }}
-            maxLength={NAME_MAX}
-            placeholder={t(`registry.catalog.categories.form.placeholder.${placeholderKind}`)}
-          />
+          <>
+            <Input
+              {...control}
+              value={name}
+              onChange={(event) => {
+                setName(event.target.value);
+                setNameError(undefined);
+              }}
+              maxLength={NAME_MAX}
+              placeholder={t(`registry.catalog.categories.form.placeholder.${placeholderKind}`)}
+            />
+            <SimilarNameNote names={similar} />
+          </>
         )}
       </Field>
     </CatalogFormModal>
