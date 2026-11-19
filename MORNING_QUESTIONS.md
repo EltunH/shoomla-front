@@ -1984,3 +1984,60 @@ proto|app [width]`).
   b) on Subicarə only, label «İcarəyə verən» with the same list. Default: a.
 - Tövsiyəm: b (the label then says who the person is; one new text, same list). Built: a (BW5, 2026-11-19: «Torpaq sahibi»).
 - Cavab:
+
+### Q473 - BW6: one password-set page for the invite and the reset?
+
+- Added 2026-11-19 (BW6 draft `docs/inventory/drafts/bw6-password-set.md` Q-BW6-1, owner Q457 a). The link carries only
+  `token`, the endpoint is one (`POST /v1/auth/reset-password`, BR-03), nothing tells the page which kind it is; the
+  prototype has no such screen (auth screens P:107-155 only). Choices: a) one neutral page «Yeni parol təyin edin»;
+  b) the backend tells the kind and an invite gets «Xoş gəldiniz» text (backend change, new AN). Default: a.
+- Tövsiyəm: a (no backend change). Built: not yet (BW6 builds the default).
+- Cavab:
+
+### Q474 - BW6: the minimum password length in the form
+
+- Added 2026-11-19 (BW6 draft Q-BW6-2). The backend decides (min 8, vault `3.01-auth.md:57`) and refuses with 422.
+  Choices: a) hint «Ən azı 8 simvol» and an input check before sending, the backend stays the authority; b) hint only;
+  c) neither. Default: a.
+- Tövsiyəm: a. Built: not yet (BW6 builds the default).
+- Cavab:
+
+### Q475 - BW6: what follows a successful password set
+
+- Added 2026-11-19 (BW6 draft Q-BW6-3). Choices: a) a result tile «Parol təyin edildi» with «Daxil ol» -> `/login`, like
+  the «E-poçt göndərildi» tile (P:147-155); b) straight to `/login` with a toast; c) signed in at once (needs a session
+  from the backend; the vault revokes sessions instead, `3.01-auth.md:58`). Default: a.
+- Tövsiyəm: a. Built: not yet (BW6 builds the default).
+- Cavab:
+
+### Q476 - BW6: the text for a refused link
+
+- Added 2026-11-19 (BW6 draft Q-BW6-4). The refusal is one 401 (`3.01-auth.md:68`); whether a reason comes with it is not
+  verified. Choices: a) one text for every refusal with «Yeni bərpa linki istə» and «Girişə qayıt» and a line asking the
+  Sahib to resend an invite; b) separate texts for expired / used / unknown (needs a backend reason, new AN). Default: a.
+- Tövsiyəm: a. Built: not yet (BW6 builds the default).
+- Cavab:
+
+### Q477 - BW6: a second «Parolu təkrarla» field
+
+- Added 2026-11-19 (BW6 draft Q-BW6-5). Choices: a) «Yeni parol» + «Parolu təkrarla»; b) one field with a show / hide
+  eye. Default: a.
+- Tövsiyəm: a [Subyektiv]. Built: not yet (BW6 builds the default).
+- Cavab:
+
+### Q478 - BW7: a notice for finance writers under «Bütün bağlar»
+
+- Added 2026-11-19 (BW7 draft `docs/inventory/drafts/bw7-all-farms-finance.md` Q-BW7-1, owner OQ-2 c). BW7 hides the
+  Maliyyə write controls under «Bütün bağlar» (about 20 are open today, `FinanceView.tsx:244` and others); the prototype
+  writes there. Land, field work and materials show a notice. Choices: a) the same kind of notice on every Maliyyə tab,
+  for writers only; b) no notice. Default: a.
+- Tövsiyəm: a (same as Q109 / Q407 b). Built: not yet (BW7 builds the default).
+- Cavab:
+
+### Q479 - BW7: the period lock dialog under «Bütün bağlar»
+
+- Added 2026-11-19 (BW7 draft Q-BW7-2). The prototype sets one lock date for every farm from «Bütün bağlar» (P:16107);
+  the same write stays reachable from one farm through «Bütün bağlara eyni» (P:16128-16129). Choices: a) read only
+  under «Bütün bağlar»; b) keep the all-farm write there (an organisation-wide month close). Default: a.
+- Tövsiyəm: a (OQ-2 c; nothing is lost). Built: not yet (BW7 builds the default).
+- Cavab:
