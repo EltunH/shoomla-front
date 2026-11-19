@@ -564,3 +564,13 @@ forecast).
   under «Bütün bağlar» (AN-192, mocked for Ziyan); server-written names with the term: AN-193 (not mocked).
 - Inventories (complete) in repo `docs/inventory/`: `materials-term-writeoff-f2e.md`, `finance-term-expense-f2f.md`, `finance-term-maya-f2g1.md`,
   `finance-term-maya-f2g2.md`. Gate `docs/inventory/gates/term-f2.md` (one group gate, see [[log]]).
+
+## Tara without an automatic packaging expense (BW3a, 2026-11-19)
+
+Owner Q453 b (Z-07 b): tara reaches the season maya through depreciation and the sale residual, written by the backend
+(AN-281, not mocked, Q465 a). The Gəlir sale tara block no longer prices «Qayıtmır» lines (text only, Q464 a); the
+sale preview has no tara value; a satış tara receipt has no money toggle and opens no Məsrəf drawer (the router state
+`{taraExpense}` and `ExpenseDrawer` `tara` are gone); the alış toggle text follows Z-07 b (Q466 a). The «Qablaşdırma»
+category and manual expenses stay. The B11d2 notes above about `{taraExpense}` and the satış toggle are superseded.
+Commit `9dee912`; tests `src/test/financeTaraBw3a.test.tsx`; inventory `docs/inventory/drafts/bw3-tara.md`. The tara
+deposit in the kassa (Q460 a, BW3b) is not built yet (Q467).

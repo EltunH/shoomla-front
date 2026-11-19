@@ -649,3 +649,10 @@ Source: `src/test/land.test.tsx`, `e2e/land.spec.ts`.
 
 Related: [[Registry]], [[Plantings and Seasons]], [[Field Work]], [[Auth and Shell]], [[Business Rules]],
 [[Roles and Permissions]], [[Design System]], [[index]].
+
+## «Subicarə» offered again (BW5, 2026-11-19)
+
+Owner Z-21.1 a: the wizard and the tenure edit offer all four kinds again (`TenureFields.tsx` `OFFERED`); «Subicarə»
+uses the İcarə form and badge colours, we are the sublessee and the fee is our cost (Q471 a, vault `3.04-tenure.md:59`),
+the counterparty label stays «Torpaq sahibi» (Q472 a; recommended b «İcarəyə verən»). The «SUBLEASE not offered» note
+above (L-10) is superseded. Commit `23e173c`; tests `src/test/landSubicareBw5.test.tsx`.

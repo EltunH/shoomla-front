@@ -1522,3 +1522,13 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - Drafts for the next slices: `docs/inventory/drafts/bw3-tara.md` (T-1 .. T-25), `bw4-manager-defaults.md`
   (M-1 .. M-20; found `TermToggle.tsx:59` reads land permissions for a settings write), `bw5-subicare.md` (S-1 .. S-18);
   their questions Q464 .. Q472 in `MORNING_QUESTIONS.md` with defaults.
+
+## [2026-11-19] build | BW3a tara expense removed, BW5 Subicarə, drafts BW6 / BW7
+- `9dee912` feat(finance): owner Q453 b. No automatic «Qablaşdırma» expense from the sale tara block or the satış tara
+  receipt; orphaned code removed; texts per Q464 a / Q466 a; AN-281 (tara in maya, not mocked). Tests
+  `financeTaraBw3a` 14 (10 seen red), finance + materials 655 / 655; live `scripts/parity/s3-bw/bw3a-app.mjs` 1280 / 390
+  (tara block equal to the prototype at 1280; the 390 gap of 34 px predates BW3a).
+- `23e173c` feat(land): owner Z-21.1 a, «Subicarə» offered again. Tests `landSubicareBw5` 10 (6 seen red), land 443 / 443;
+  live `bw5-app.mjs`: tenure select equal to the prototype at both widths.
+- Drafts `docs/inventory/drafts/bw6-password-set.md` (P-1 .. P-24), `bw7-all-farms-finance.md` (W-1 .. W-26, A-1 ..
+  A-23); questions Q473 .. Q479. No gate.
