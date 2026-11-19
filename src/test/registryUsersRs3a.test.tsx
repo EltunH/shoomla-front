@@ -246,7 +246,7 @@ describe('RS3a status switch (I-12, I-13; owner confirm rule)', () => {
         within(rowOf(table, 'Tural Quliyev')).getByRole('switch').getAttribute('aria-checked'),
       ).toBe('false'),
     );
-    // After the right password a deactivated account is told so (owner OQ-7 a, AU4; AN-AU-2).
+    // After the right password a deactivated account is told so (owner OQ-7 a, AU4; AN-279).
     expect(await login('menecer@shoomla.az')).toBe(403);
   });
 

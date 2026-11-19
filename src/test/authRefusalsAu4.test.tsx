@@ -3,7 +3,7 @@
 // way home (P:16739); a deactivated account gets its own text after a correct password only (owner OQ-7 a, P:16722),
 // in the red box above the fields (Q429 a); every other refusal (unknown e-mail, wrong password, locked, invite not
 // accepted, deactivated with a wrong password) keeps the one generic text, so the form never tells whether an e-mail
-// exists (Q430 a). The backend's 403 `rule: '3.1-deactivated'` is AN-AU-2 in docs/API_NEEDS.md.
+// exists (Q430 a). The backend's 403 `rule: '3.1-deactivated'` is AN-279 in docs/API_NEEDS.md.
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';

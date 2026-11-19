@@ -23,7 +23,7 @@ export const authHandlers = [
     if (!user || !meta || isLocked || meta.invitePending || body.data.password !== MOCK_PASSWORD) {
       return apiError(401, 'UNAUTHORIZED', 'Invalid credentials');
     }
-    // After a correct password a deactivated account says so (owner OQ-7 a; NOT IN BACKEND YET, AN-AU-2).
+    // After a correct password a deactivated account says so (owner OQ-7 a; NOT IN BACKEND YET, AN-279).
     if (!meta.active) {
       return apiError(403, 'FORBIDDEN', 'Account deactivated', { rule: '3.1-deactivated' });
     }

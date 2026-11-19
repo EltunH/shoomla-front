@@ -106,7 +106,7 @@ export const partyExportFileSchema = z.object({
 });
 
 /**
- * The party that already holds the name, in the 422 `3.10.5-unique` answer (NOT IN BACKEND YET, AN-AU-1): a same-type
+ * The party that already holds the name, in the 422 `3.10.5-unique` answer (NOT IN BACKEND YET, AN-278): a same-type
  * hit is selected, another type is a clash (owner Q422 a, P:16525-16531).
  */
 export const partyDuplicateSchema = z.object({

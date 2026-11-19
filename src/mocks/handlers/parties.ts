@@ -63,7 +63,7 @@ function duplicateOf(candidate: Pick<Party, 'farmId' | 'name'>, exceptId?: strin
   );
 }
 
-// AN-AU-1: the answer names the party that holds the name, so the form tells a same-type duplicate (select it) from a
+// AN-278: the answer names the party that holds the name, so the form tells a same-type duplicate (select it) from a
 // clash with another type (owner Q422 a, P:16525-16531).
 const duplicateError = ({ id, name, type }: Party) =>
   apiError(422, 'VALIDATION', 'Name already exists', {

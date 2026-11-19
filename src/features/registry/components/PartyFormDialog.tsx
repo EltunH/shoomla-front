@@ -56,7 +56,7 @@ function applyServerError(
   return true;
 }
 
-/** The party holding the name, when the 422 names it (AN-AU-1). */
+/** The party holding the name, when the 422 names it (AN-278). */
 const duplicateOf = (error: unknown) =>
   isUniqueClash(error) ? partyDuplicateSchema.safeParse(error.details).data?.existing : undefined;
 
