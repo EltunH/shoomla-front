@@ -26,6 +26,40 @@ export const farmSettingsSchema = z.object({
   defaultStartPoint: z.string().nullish(),
 });
 
+export const payPeriodSchema = z.enum(['WEEKLY', 'BIWEEKLY', 'MONTHLY']);
+
+/**
+ * The «Tənzimləmələr» values (S3 RS4a / RS4b). NOT IN BACKEND YET (AN-269): GET answers each as the backend reads it
+ * (stored, else the default) plus `defaults` for the placeholders; (inferred) names, `fuelTolPct` from 3.10-registry.md:153.
+ */
+const settingValuesSchema = z.object({
+  defaultStartPoint: z.string(),
+  defaultRowSpacingCm: z.number().int(),
+  dosePct: z.number().int(),
+  normPct: z.number().int(),
+  leaseWarnDays: z.number().int(),
+  taraWarnDays: z.number().int(),
+  fuelTolPct: z.number(),
+  lotWarnDays: z.number().int(),
+  belowNormWindowDays: z.number().int(),
+  payPeriod: payPeriodSchema,
+  payDay: z.number().int(),
+});
+
+export const farmSettingsFullSchema = farmSettingsSchema.extend({
+  ...settingValuesSchema.shape,
+  updatedAt: z.string(),
+  defaults: settingValuesSchema,
+  /** Written once by the Sahib (AN-109, AN-273); null = not set yet. */
+  salaryStart: z.object({ month: z.string(), setByName: z.string(), setAt: z.string() }).nullable(),
+});
+export type FarmSettingsFull = z.infer<typeof farmSettingsFullSchema>;
+/** A PATCH body: the changed fields, null = back to the default (owner Q337 a). */
+export type FarmSettingsPatch = Partial<{
+  [key in keyof z.infer<typeof settingValuesSchema> | 'terminologyL2' | 'terminologyL3']:
+    FarmSettingsFull[key] | null;
+}>;
+
 /** Work the lock would freeze unfinished (S16:169, R52-Q4): a warning only, never a block. */
 export const lockOpenItemsSchema = z.object({
   pendingWorkRows: z.number().int(),
@@ -58,6 +92,7 @@ export type LockDateRequest = {
 export const farmSettingsKeys = {
   all: ['farm-settings'] as const,
   detail: (farmId: string) => [...farmSettingsKeys.all, farmId] as const,
+  full: (farmId: string) => [...farmSettingsKeys.all, 'full', farmId] as const,
   lockPreview: (farmIds: readonly string[], lockDate: string) =>
     [...farmSettingsKeys.all, 'lock-preview', farmIds, lockDate] as const,
 };
@@ -70,6 +105,47 @@ const settingsQuery = (farmId: string) => ({
 
 export function useFarmSettingsQuery(farmId: string | null) {
   return useQuery({ ...settingsQuery(farmId ?? ''), enabled: farmId !== null });
+}
+
+/** Every setting of one orchard (the «Tənzimləmələr» tab). */
+export function useFarmSettingsFullQuery(farmId: string | null) {
+  return useQuery({
+    queryKey: farmSettingsKeys.full(farmId ?? ''),
+    queryFn: ({ signal }) =>
+      apiRequest('/farm-settings', farmSettingsFullSchema, {
+        query: { farmId: farmId ?? '' },
+        signal,
+      }),
+    enabled: farmId !== null,
+  });
+}
+
+/**
+ * `PATCH /v1/farm-settings` (3.16-cross-cutting.md:58, AN-270). A setting feeds figures all over the app (terms, the
+ * complete dialog's limits, the lease banner, tara warnings, lot defaults, wage due dates), each derived by the
+ * backend: every cached read is refetched after a save or a 409.
+ */
+export function useUpdateFarmSettingsMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      farmId,
+      updatedAt,
+      patch,
+    }: {
+      farmId: string;
+      updatedAt: string;
+      patch: FarmSettingsPatch;
+    }) =>
+      apiRequest('/farm-settings', farmSettingsFullSchema, {
+        method: 'PATCH',
+        body: { farmId, updatedAt, ...patch },
+      }),
+    onSettled: (_data, error) =>
+      !error || (isApiError(error) && error.status === 409)
+        ? queryClient.invalidateQueries()
+        : undefined,
+  });
 }
 
 type FarmSettings = z.infer<typeof farmSettingsSchema>;

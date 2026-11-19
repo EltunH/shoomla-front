@@ -17,6 +17,11 @@ export function partyPermissions(role: Role) {
 const CATALOG_WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 const CATALOG_DELETERS: readonly Role[] = ['OWNER'];
 
+// UX only, «Tənzimləmələr» (S3 RS4a): the Sahib and the Manager write, the Accountant and the Viewer read (owner Q340 a,
+// 04-rollar-rbac.md:141-146); the backend PATCH still has the Manager `RBAC_PENDING` (3.16-cross-cutting.md:105, AN-271).
+const SETTINGS_WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
+export const canWriteSettings = (role: Role) => SETTINGS_WRITERS.includes(role);
+
 /**
  * «Maliyyə kateqoriyaları» and «İşçilər» follow the parties' rights (vault 3.10-registry.md:60, :50, footnote ³ :69,
  * owner D26①): the Accountant creates, edits and deletes too (Q268 a, Q301 a), the Manager without delete.

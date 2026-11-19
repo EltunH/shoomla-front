@@ -187,7 +187,8 @@
     },
     "system": {
       "tabs": {
-        "users": "Sign-in & roles"
+        "users": "Sign-in & roles",
+        "config": "Settings"
       }
     },
     "users": {
@@ -927,6 +928,83 @@
           },
           "existing": "«{{name}}» already exists — the existing category was picked."
         }
+      }
+    },
+    "settings": {
+      "subtitle": "Registry · System",
+      "sections": {
+        "land": "Orchard & land defaults",
+        "agro": "Agronomy control limits",
+        "pay": "Labour & pay",
+        "alerts": "Alert thresholds"
+      },
+      "allFarms": "Pick an orchard — each orchard has its own value",
+      "save": "Save",
+      "saveField": "Save: {{label}}",
+      "saved": "Saved",
+      "picked": "{{label}}: {{option}}",
+      "defaultHint": "default: {{name}}",
+      "customName": "type your own name…",
+      "errors": {
+        "atLeastOne": "Enter a whole number of 1 or more.",
+        "range": "Enter a whole number from {{min}} to {{max}}.",
+        "metres": "Enter a number above 0 (at most 2 decimals).",
+        "percent": "Enter a number from 0 to 100."
+      },
+      "rows": {
+        "startPoint": {
+          "label": "{{Term}} start point",
+          "description": "Filled into the new {{term}} form; existing {{term}} records are not touched.",
+          "placeholder": "e.g. village side"
+        },
+        "rowSpacing": {
+          "label": "Row spacing (m)",
+          "description": "Starting value of the new {{term}} form."
+        },
+        "level2": {
+          "label": "Name of level 2",
+          "description": "Used in every title and form — pick a preset or type your own name.",
+          "alt": "Parsel"
+        },
+        "level3": {
+          "label": "Name of level 3",
+          "description": "Left blank, «Seksiya» is used.",
+          "alt": "Blok"
+        },
+        "dose": {
+          "label": "Dose deviation limit (±%)",
+          "description": "When the actual dose departs from the label norm by more than this, a reason is required (the record is not blocked). Each orchard has its own limit — pick the orchard above."
+        },
+        "norm": {
+          "label": "Norm deviation limit (%)",
+          "description": "When output per head is this far below the norm, a reason is required. Norm: Registry → Tasks."
+        },
+        "lease": {
+          "label": "Lease expiry warning (days)",
+          "description": "An alert lights up when this many days are left until the lease ends."
+        },
+        "tara": {
+          "label": "Tara away warning (days)",
+          "description": "An alert lights up when tara sent to a party has not come back for more than this many days."
+        },
+        "fuel": {
+          "label": "Fuel count tolerance (%)",
+          "description": "An alert lights up when a tank count differs from the expected amount by more than this percentage (the difference is booked as a FIFO loss)."
+        },
+        "lot": {
+          "label": "Storage lot warning (days) — DEFAULT",
+          "description": "Only the starting value of a NEW lot form — each lot keeps its own limit (set when it is opened); a later change does not touch old lots (R-45)."
+        },
+        "window": {
+          "label": "Below-norm alert window",
+          "description": "The period of below-norm work alerts — the same as the picker on the Alerts tab."
+        }
+      },
+      "windowOptions": {
+        "1": "Today",
+        "7": "Last 7 days",
+        "30": "Last 30 days",
+        "0": "All"
       }
     }
   },

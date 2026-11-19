@@ -24,7 +24,7 @@ import { agronomyOf } from '../agronomy';
 import { phiOf, reEntryOf } from '../phi';
 import { piecePay } from '../piece';
 import { seasonGates } from '../seasonGates';
-import { FARM_SETTINGS, LAKES, PRODUCTS, USERS } from '../fixtures';
+import { FARM_SETTINGS, LAKES, PRODUCTS, settingOf, USERS } from '../fixtures';
 import { VARIETIES } from '../plantings';
 import { apiError, ok, page } from '../respond';
 import { isLocked, locked, workEntryFinanceRecords } from './finance';
@@ -559,7 +559,7 @@ function afterLockViolation(body: z.infer<typeof planBody>) {
 }
 
 /** Head count of an entry (R-27: includes named monthly staff). */
-const headsOf = (entry: Pick<WorkEntry, 'crew' | 'staffIds'>) =>
+export const headsOf = (entry: Pick<WorkEntry, 'crew' | 'staffIds'>) =>
   entry.crew.reduce((sum, line) => sum + line.headcount, 0) + entry.staffIds.length;
 
 /** Output per head of an entry, unit × 1000. */
@@ -602,7 +602,7 @@ function handNormMilli(entry: WorkEntry) {
  * Norm check (R-27, PF F-j, P:15125-15136): the registry hand norm (own, then another orchard's), else the median of
  * the last 10 completed lines of the same task; < 5 samples and no hand norm = no check.
  */
-function normCheck(entry: WorkEntry, actualMilli: number) {
+export function normCheck(entry: WorkEntry, actualMilli: number) {
   const samples = medianSamples(entry.farmId, entry.taskTypeId);
   const manual = handNormMilli(entry);
   if (manual === null && samples.length < 5) return null;
@@ -614,7 +614,8 @@ function normCheck(entry: WorkEntry, actualMilli: number) {
       : Math.floor(((samples[middle - 1] ?? 0) + (samples[middle] ?? 0)) / 2));
   const actualPerHeadMilli = perHead(entry, actualMilli);
   return {
-    belowNorm: actualPerHeadMilli * 5 < median * 4,
+    // More than the orchard's «Norma kənarlaşma həddi» below the norm (default 20 %: × 5 < × 4).
+    belowNorm: actualPerHeadMilli * 100 < median * (100 - settingOf(entry.farmId, 'normPct')),
     medianMilli: median,
     actualPerHeadMilli,
     sampleCount: manual === null ? samples.length : 0,
@@ -692,6 +693,7 @@ function materialFigures(
         tankCount,
         areaM2,
         areaScope: rowsCovered > 0 ? 'ROWS' : 'PARCEL',
+        farmId: entry.farmId,
       })
     : null;
   return { invalid, takes, stockShort, dose };

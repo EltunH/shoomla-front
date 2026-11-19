@@ -1,0 +1,55 @@
+L title / subtitle: ["Tənzimləmələr","Reyestr · Sistem"]
+L header buttons: 0
+L banner: 0
+L cards: ["Bağ & Torpaq defaultları|14 362x589|rgb(226, 232, 240)|14px","Aqro nəzarət hədləri|14 362x333|rgb(226, 232, 240)|14px","Xəbərdarlıq hədləri|14 362x754|rgb(226, 232, 240)|14px"]
+L card gap: [14,14]
+L head: "Bağ & Torpaq defaultları|16px/400|rgb(15, 23, 42)|rgba(0, 0, 0, 0)|13px 20px|0px|rgb(241, 245, 249)|15,199 360x44"
+L head title: "Bağ & Torpaq defaultları|14px/700|rgb(15, 23, 42)|rgba(0, 0, 0, 0)|0px|0px|rgb(15, 23, 42)|60,212 164x17"
+L row: "Kvartal başlanğıc nöqtəsi / Yeni kvartal formasına avto düşür|16px/400|rgb(15, 23, 42)|rgba(0, 0, 0, 0)|14px 20px|0px|rgb(248, 250, 252)|15,243 360x136"
+L row label / desc: ["Kvartal başlanğıc nöqtəsi|13px/600|rgb(15, 23, 42)|rgba(0, 0, 0, 0)|0px|0px|rgb(15, 23, 42)|35,257 320x16","Yeni kvartal formasına avto düşür; mövcud kvartal qeydlərinə|11.5px/400|rgb(148, 163, 184)|rgba(0, 0, 0, 0)|0px|0px|rgb(148, 163, 184)|35,276 320x35"]
+L rows: ["Kvartal başlanğıc nöqtəsi|136|ctl x 35","Cərgə arası məsafə (m)|118|ctl x 35","2-ci səviyyənin adı|154|ctl x 35","3-cü səviyyənin adı|135|ctl x 35","Doza kənarlaşma həddi (±%)|153|ctl x 35","Norma kənarlaşma həddi (%)|135|ctl x 35","İcarə bitmə xəbərdarlığı (gün)|136|ctl x 35","Kənar tara xəbərdarlığı (gün)|136|ctl x 35","Saxlama lotu xəbərdarlığı (gün) — DEFAULT|153|ctl x 35","Norma-altı siqnal pəncərəsi|132|ctl x 35"]
+L inputs: ["Kvartal başlanğıc nöqtəsi=«Kənd tərəfi» ph «məs. kənd tərəfi» 240x33 12.5px r8px 8px 10px dis=false tnum=true","Cərgə arası məsafə (m)=«2,2» ph «2,2» 240x33 12.5px r8px 8px 10px dis=false tnum=true","2-ci səviyyənin adı=«Kvartal» ph «öz adını yaz…» 150x33 12.5px r8px 8px 10px dis=false tnum=false","3-cü səviyyənin adı=«Seksiya» ph «öz adını yaz…» 150x33 12.5px r8px 8px 10px dis=false tnum=false","Doza kənarlaşma həddi (±%)=«20» ph «20» 240x33 12.5px r8px 8px 10px dis=false tnum=true","Norma kənarlaşma həddi (%)=«20» ph «20» 240x33 12.5px r8px 8px 10px dis=false tnum=true","İcarə bitmə xəbərdarlığı (gün)=«180» ph «180» 240x33 12.5px r8px 8px 10px dis=false tnum=true","Kənar tara xəbərdarlığı (gün)=«30» ph «30» 240x33 12.5px r8px 8px 10px dis=false tnum=true","Yanacaq sayım toleransı (%)=«2» ph «» 240x33 12.5px r8px 8px 10px dis=true tnum=true","Saxlama lotu xəbərdarlığı (gün) — DEFAULT=«90» ph «» 240x33 12.5px r8px 8px 10px dis=false tnum=true"]
+L segments: ["2-ci səviyyənin adı: Kvartal* 64x28 rgb(22, 163, 74) dis=false · Parsel 59x28 rgb(255, 255, 255) dis=false","3-cü səviyyənin adı: Seksiya* 68x28 rgb(22, 163, 74) dis=false · Blok 48x28 rgb(255, 255, 255) dis=false","Norma-altı siqnal pəncərəsi: Bu gün 63x28 rgb(255, 255, 255) dis=true · Son 7 gün* 79x28 rgb(22, 163, 74) dis=true · Son 30 gün 88x28 rgb(255, 255, 255) dis=true · Hamısı 62x28 rgb(255, 255, 255) dis=true"]
+L hints: ["default: Kvartal","default: Seksiya"]
+L tezliklə wrappers: 2
+L page width / scroll: [390,390]
+I dirty ✓: "|16px/400|rgb(255, 255, 255)|rgb(22, 163, 74)|0px|8px|rgb(255, 255, 255)|245,878 30x30"
+I 200 blur toast: ["✓","Yadda saxlanıldı","×"]
+I 200 value / ✓ / patches: ["200",0,1]
+I focus + Tab ×2: toasts / patches: [[],1]
+I same value: toasts / patches: [[],1]
+I «0»: error / invalid / patches: ["1 və ya daha böyük tam ədəd yazın.","true",1]
+I «-3»: error / invalid / patches: ["1 və ya daha böyük tam ədəd yazın.","true",1]
+I «abc»: error / invalid / patches: ["1 və ya daha böyük tam ədəd yazın.","true",1]
+I «12.5»: error / invalid / patches: ["1 və ya daha böyük tam ədəd yazın.","true",1]
+I «1,5»: error / invalid / patches: ["1 və ya daha böyük tam ədəd yazın.","true",1]
+I Enter toast: ["✓","Yadda saxlanıldı","×"]
+I Enter value / patches: ["150",2]
+I empty placeholder: "180"
+I empty + ✓ dblclick: value / patches / toasts: ["180",3,["✓","Yadda saxlanıldı","×"]]
+I Escape: value / ✓ / patches: ["190",1,3]
+I row «0»: value / error / patches: ["0","0-dan böyük rəqəm yazın (ən çox 2 onluq).",4]
+I row «2,255»: value / error / patches: ["2,255","0-dan böyük rəqəm yazın (ən çox 2 onluq).",4]
+I row «3.8»: value / error / patches: ["3,8",null,5]
+I Doza kənarlaşma həddi (±%) «1001»: value / error / patches: ["1001","1–1000 arası tam ədəd yazın.",5]
+I Doza kənarlaşma həddi (±%) «15»: value / error / patches: ["15",null,6]
+I Norma kənarlaşma həddi (%) «100»: value / error / patches: ["100","1–99 arası tam ədəd yazın.",6]
+I Norma kənarlaşma həddi (%) «99»: value / error / patches: ["99",null,7]
+I Şamaxı dose / norm / lease: ["20","20","180"]
+T chip Parsel toast: ["✓","Yadda saxlanıldı","×"]
+T labels: ["Parsel başlanğıc nöqtəsi","Cərgə arası məsafə (m)"]
+T same chip again: toasts: []
+T land page: ["Bağlar & Torpaq","Bağlar, parsel siyahısı və sahələr","Parsel əlavə et"]
+T typed Sahə: input / start label: ["Sahə","Sahə başlanğıc nöqtəsi"]
+T blank: input / pressed: ["Kvartal",["Kvartal"]]
+T level 3 Blok: pressed: ["Blok"]
+T level 3 empty + ✓: value: "Seksiya"
+R wizard prefill: ["rowSpacing=«3,5»","startPoint=«Çay tərəfi»"]
+Ro Mühasib banner: 1
+Ro Mühasib inputs / chips: [0,0]
+Ro Mühasib controls: ["Kvartal başlanğıc nöqtəsi: Kənd tərəfi","Cərgə arası məsafə (m): 2,2","2-ci səviyyənin adı: Kvartal +  + default: Kvartal","3-cü səviyyənin adı: Seksiya +  + default: Seksiya","Doza kənarlaşma həddi (±%): 20","Norma kənarlaşma həddi (%): 20","İcarə bitmə xəbərdarlığı (gün): 180","Kənar tara xəbərdarlığı (gün): 30","Yanacaq sayım toleransı (%): 2","Saxlama lotu xəbərdarlığı (gün) — DEFAULT: 90","Norma-altı siqnal pəncərəsi: Son 7 gün"]
+Ro Mühasib sub-nav Sistem: ["Maliyyə kateqoriyaları","Tənzimləmələr"]
+Ro Menecer inputs / banner: [10,0]
+Ro Menecer save toast: ["✓","Yadda saxlanıldı","×"]
+A inputs / chips: [0,0]
+A rows: ["Kvartal başlanğıc nöqtəsi: Bağ seçin — hər bağın öz dəyəri","Cərgə arası məsafə (m): Bağ seçin — hər bağın öz dəyəri","2-ci səviyyənin adı: Bağ seçin — hər bağın öz dəyəri","3-cü səviyyənin adı: Bağ seçin — hər bağın öz dəyəri","Doza kənarlaşma həddi (±%): Bağ seçin — hər bağın öz dəyəri","Norma kənarlaşma həddi (%): Bağ seçin — hər bağın öz dəyəri","İcarə bitmə xəbərdarlığı (gün): Bağ seçin — hər bağın öz dəyəri","Kənar tara xəbərdarlığı (gün): Bağ seçin — hər bağın öz dəyəri","Yanacaq sayım toleransı (%): Bağ seçin — hər bağın öz dəyəri","Saxlama lotu xəbərdarlığı (gün) — DEFAULT: Bağ seçin — hər bağın öz dəyəri","Norma-altı siqnal pəncərəsi: Bağ seçin — hər bağın öz dəyəri"]

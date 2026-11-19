@@ -1,13 +1,12 @@
 import { z } from 'zod';
 import { leasePaySchema, tenureTypeSchema, type ParcelTenure } from '@/features/land';
 import { db } from './db';
-import type { TenureSeed } from './fixtures';
+import { settingOf, type TenureSeed } from './fixtures';
 import { apiError } from './respond';
 
 // Backend 3.04 rules for the tenure segment (S4:53, S4:67-75, S4:125, PM:159-161), reproduced for the mock only.
 
 const MAX_FEE = 45_000_000;
-const EXPIRING_DAYS = 180;
 const DAY_MS = 86_400_000;
 
 export const tenureBodySchema = z.object({
@@ -65,7 +64,10 @@ export function tenureCard(parcelId: string, today = new Date()): ParcelTenure {
   if (!row.leaseEnd) return row;
   const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
   const remainingDays = Math.round((Date.parse(row.leaseEnd) - todayUtc) / DAY_MS);
-  const banner = remainingDays < 0 ? 'EXPIRED' : remainingDays < EXPIRING_DAYS ? 'EXPIRING' : null;
+  // «İcarə bitmə xəbərdarlığı» of the parcel's orchard (owner D-09, `Backlog arxivi.md:281`; AN-272).
+  const farmId = db.parcels.find((parcel) => parcel.id === parcelId)?.farmId ?? '';
+  const warnDays = settingOf(farmId, 'leaseWarnDays');
+  const banner = remainingDays < 0 ? 'EXPIRED' : remainingDays < warnDays ? 'EXPIRING' : null;
   return { ...row, remainingDays, banner };
 }
 

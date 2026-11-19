@@ -187,7 +187,8 @@
     },
     "system": {
       "tabs": {
-        "users": "Sistem girişi & Rollar"
+        "users": "Sistem girişi & Rollar",
+        "config": "Tənzimləmələr"
       }
     },
     "users": {
@@ -927,6 +928,83 @@
           },
           "existing": "«{{name}}» artıq var — mövcud kateqoriya seçildi."
         }
+      }
+    },
+    "settings": {
+      "subtitle": "Reyestr · Sistem",
+      "sections": {
+        "land": "Bağ & Torpaq defaultları",
+        "agro": "Aqro nəzarət hədləri",
+        "pay": "Əmək & Ödəniş",
+        "alerts": "Xəbərdarlıq hədləri"
+      },
+      "allFarms": "Bağ seçin — hər bağın öz dəyəri",
+      "save": "Yadda saxla",
+      "saveField": "Yadda saxla: {{label}}",
+      "saved": "Yadda saxlanıldı",
+      "picked": "{{label}}: {{option}}",
+      "defaultHint": "default: {{name}}",
+      "customName": "öz adını yaz…",
+      "errors": {
+        "atLeastOne": "1 və ya daha böyük tam ədəd yazın.",
+        "range": "{{min}}–{{max}} arası tam ədəd yazın.",
+        "metres": "0-dan böyük rəqəm yazın (ən çox 2 onluq).",
+        "percent": "0–100 arası rəqəm yazın."
+      },
+      "rows": {
+        "startPoint": {
+          "label": "{{Term}} başlanğıc nöqtəsi",
+          "description": "Yeni {{term}} formasına avto düşür; mövcud {{term}} qeydlərinə toxunmur.",
+          "placeholder": "məs. kənd tərəfi"
+        },
+        "rowSpacing": {
+          "label": "Cərgə arası məsafə (m)",
+          "description": "Yeni {{term}} formasının başlanğıc dəyəri."
+        },
+        "level2": {
+          "label": "2-ci səviyyənin adı",
+          "description": "Bütün başlıq və formalarda işlənir — hazır seçimi bas və ya öz adını yaz.",
+          "alt": "Parsel"
+        },
+        "level3": {
+          "label": "3-cü səviyyənin adı",
+          "description": "Boş qalsa «Seksiya» işlənir.",
+          "alt": "Blok"
+        },
+        "dose": {
+          "label": "Doza kənarlaşma həddi (±%)",
+          "description": "Faktiki doza etiket normasından bu qədər kənara çıxanda səbəb yazmaq məcburidir (qeyd bloklanmır). Hər bağın öz həddi var — yuxarıdan bağı seçin."
+        },
+        "norm": {
+          "label": "Norma kənarlaşma həddi (%)",
+          "description": "Adambaşı məhsuldarlıq normadan bu qədər aşağı olanda səbəb məcburidir. Norma: Reyestr → Əməliyyatlar."
+        },
+        "lease": {
+          "label": "İcarə bitmə xəbərdarlığı (gün)",
+          "description": "İcarənin bitməsinə bu qədər gün qalanda Xəbərdarlıqlarda siqnal yanır."
+        },
+        "tara": {
+          "label": "Kənar tara xəbərdarlığı (gün)",
+          "description": "Tərəfə göndərilən tara bu qədər gündən çox qayıtmayanda Xəbərdarlıqlarda siqnal yanır."
+        },
+        "fuel": {
+          "label": "Yanacaq sayım toleransı (%)",
+          "description": "Çən sayımında fakt ilə gözlənilən arasındakı fərq bu faizdən böyük olanda Xəbərdarlıqlarda siqnal yanır (fərq dəyəri FIFO ilə itki sayılır)."
+        },
+        "lot": {
+          "label": "Saxlama lotu xəbərdarlığı (gün) — DEFAULT",
+          "description": "Yalnız YENİ lot formasının ilkin dəyəridir — hər lot öz həddini daşıyır (lot açılanda yazılır); konfiqin sonrakı dəyişməsi köhnə lotlara toxunmur (R-45)."
+        },
+        "window": {
+          "label": "Norma-altı siqnal pəncərəsi",
+          "description": "Norma-altı iş siqnallarının baxılan dövrü — Xəbərdarlıqlar tabındakı seçici ilə eynidir."
+        }
+      },
+      "windowOptions": {
+        "1": "Bu gün",
+        "7": "Son 7 gün",
+        "30": "Son 30 gün",
+        "0": "Hamısı"
       }
     }
   },

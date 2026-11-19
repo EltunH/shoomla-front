@@ -1,0 +1,302 @@
+import { Bell, Sprout, Trees, type LucideIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
+import {
+  termVars,
+  useFarmSettingsFullQuery,
+  useSelectedFarm,
+  useTerm,
+  useUpdateFarmSettingsMutation,
+  type FarmSettingsFull,
+  type FarmSettingsPatch,
+} from '@/features/farm-scope';
+import { formatMetres, formatUpTo } from '@/shared/lib/format';
+import { Callout, Card, ComingSoon, ErrorState, ListSkeleton, PageHeader } from '@/shared/ui';
+import { canWriteSettings } from '../permissions';
+import { RegistrySectionSelect } from './RegistrySectionSelect';
+import {
+  OptionSegment,
+  SettingHint,
+  SettingRow,
+  SettingText,
+  TermSetting,
+  TypedSetting,
+  type Parsed,
+} from './SettingControls';
+
+/** Whole number in [min, max]; blank = the default (owner Q337 a). */
+const wholeIn =
+  (min: number, max: number, error: string) =>
+  (typed: string): Parsed<number> => {
+    const text = typed.trim();
+    if (!text) return { value: null };
+    const value = Number(text);
+    return /^\d+$/.test(text) && value >= min && value <= max ? { value } : { error };
+  };
+/** A decimal with a comma or a dot, at most `digits` decimals, in (min, max]. */
+const decimalIn =
+  (digits: number, isValid: (value: number) => boolean, error: string) =>
+  (typed: string): Parsed<number> => {
+    const text = typed.trim().replace(',', '.');
+    if (!text) return { value: null };
+    const value = Number(text);
+    return new RegExp(`^\\d+(\\.\\d{1,${digits}})?$`).test(text) && isValid(value)
+      ? { value }
+      : { error };
+  };
+
+const WINDOWS = [1, 7, 30, 0] as const;
+type RowKey =
+  | 'startPoint'
+  | 'rowSpacing'
+  | 'level2'
+  | 'level3'
+  | 'dose'
+  | 'norm'
+  | 'lease'
+  | 'tara'
+  | 'fuel'
+  | 'lot'
+  | 'window';
+
+function Section({
+  icon: Icon,
+  title,
+  children,
+}: {
+  icon: LucideIcon;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    // Section card P:2781-2784: head padding 13px 20px, bottom border #f1f5f9, gap 9, icon 16 #16a34a, title 14 / 700.
+    <Card>
+      <div className="flex items-center gap-[9px] border-b border-divider px-5 py-[13px]">
+        <Icon aria-hidden className="size-4 text-brand-600" />
+        <h2 className="text-[14px] font-bold text-ink">{title}</h2>
+      </div>
+      {children}
+    </Card>
+  );
+}
+
+/**
+ * Reyestr › «Tənzimləmələr» (P:2750-2826, P:9959-10024; S3 RS4a): one column of section cards, no list, no search, no
+ * primary (live L-1). Every setting is the selected orchard's (owner §30, 3.16-cross-cutting.md:43); «Bütün bağlar»
+ * is view only, each row asks for an orchard (owner Q336 a). The Sahib and the Manager write, the Accountant and the
+ * Viewer read (Q340 a); every value, default and the readers' figures come from the backend.
+ */
+export function SettingsView() {
+  const { t } = useTranslation();
+  const { role } = useCurrentUser();
+  const { farmId } = useSelectedFarm();
+  const query = useFarmSettingsFullQuery(farmId);
+  const canWrite = canWriteSettings(role);
+
+  return (
+    <>
+      <PageHeader
+        title={t('registry.system.tabs.config')}
+        subtitle={t('registry.settings.subtitle')}
+      />
+      <RegistrySectionSelect segment="config" />
+      {!canWrite && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
+      {farmId === null ? (
+        <SettingsSections data={null} canWrite={false} />
+      ) : query.isPending ? (
+        <ListSkeleton />
+      ) : query.isError ? (
+        <ErrorState error={query.error} onRetry={() => void query.refetch()} />
+      ) : (
+        <SettingsSections data={query.data} farmId={farmId} canWrite={canWrite} />
+      )}
+    </>
+  );
+}
+
+function SettingsSections({
+  data,
+  farmId = null,
+  canWrite,
+}: {
+  /** null = «Bütün bağlar». */
+  data: FarmSettingsFull | null;
+  farmId?: string | null;
+  canWrite: boolean;
+}) {
+  const { t } = useTranslation();
+  const terms = useTerm(farmId ?? undefined);
+  const vars = termVars(terms);
+  const mutation = useUpdateFarmSettingsMutation();
+  const row = (key: RowKey) => ({
+    label: t(`registry.settings.rows.${key}.label`, vars),
+    description: t(`registry.settings.rows.${key}.description`, vars),
+  });
+  const save = (patch: FarmSettingsPatch) =>
+    data && farmId
+      ? mutation.mutateAsync({ farmId, updatedAt: data.updatedAt, patch })
+      : Promise.resolve();
+  const allFarms = <SettingText>{t('registry.settings.allFarms')}</SettingText>;
+
+  /** A typed row: the input for a writer, its text for a reader, the orchard prompt in «Bütün bağlar». */
+  const typed = <K extends keyof FarmSettingsPatch>(
+    key: RowKey,
+    field: K,
+    format: (value: NonNullable<FarmSettingsFull[K]>) => string,
+    parse: (typed: string) => Parsed<NonNullable<FarmSettingsPatch[K]>>,
+    {
+      placeholder,
+      disabled = false,
+    }: { placeholder?: string | undefined; disabled?: boolean } = {},
+  ) => {
+    const { label, description } = row(key);
+    const value = data?.[field] as NonNullable<FarmSettingsFull[K]> | undefined;
+    let control: ReactNode = allFarms;
+    if (data && value !== undefined) {
+      control = canWrite ? (
+        <TypedSetting
+          label={label}
+          text={format(value)}
+          placeholder={placeholder}
+          disabled={disabled}
+          parse={parse}
+          isUnchanged={(next) => next === value}
+          onSave={(next) => save({ [field]: next })}
+        />
+      ) : (
+        <SettingText>{format(value) || '—'}</SettingText>
+      );
+    }
+    return (
+      <SettingRow key={key} label={label} description={description}>
+        {control}
+      </SettingRow>
+    );
+  };
+
+  const termRow = (
+    key: 'level2' | 'level3',
+    field: 'terminologyL2' | 'terminologyL3',
+    base: string,
+  ) => {
+    const { label, description } = row(key);
+    const name = data?.[field]?.trim() || base;
+    return (
+      <SettingRow label={label} description={description}>
+        {!data ? (
+          allFarms
+        ) : canWrite ? (
+          <TermSetting
+            label={label}
+            base={base}
+            alt={t(`registry.settings.rows.${key}.alt`)}
+            stored={data[field]}
+            onSave={(next) => save({ [field]: next })}
+          />
+        ) : (
+          <>
+            <SettingText>{name}</SettingText>
+            <SettingHint>{t('registry.settings.defaultHint', { name: base })}</SettingHint>
+          </>
+        )}
+      </SettingRow>
+    );
+  };
+
+  const whole = (min: number) =>
+    wholeIn(min, Number.MAX_SAFE_INTEGER, t('registry.settings.errors.atLeastOne'));
+  const range = (min: number, max: number) =>
+    wholeIn(min, max, t('registry.settings.errors.range', { min, max }));
+  const windowOptions = WINDOWS.map((value) => ({
+    value,
+    label: t(`registry.settings.windowOptions.${value}`),
+  }));
+  const windowRow = row('window');
+  const fuelRow = typed(
+    'fuel',
+    'fuelTolPct',
+    (value) => formatUpTo(value, 2),
+    decimalIn(2, (value) => value <= 100, t('registry.settings.errors.percent')),
+    { disabled: true },
+  );
+
+  return (
+    // One column, gap 14 (P:2751-2753); no section nav (P:10063).
+    <div className="flex flex-col gap-[14px]">
+      <Section icon={Trees} title={t('registry.settings.sections.land')}>
+        {typed(
+          'startPoint',
+          'defaultStartPoint',
+          (value) => value,
+          (text) => ({ value: text.trim() || null }),
+          {
+            placeholder: t('registry.settings.rows.startPoint.placeholder'),
+          },
+        )}
+        {typed(
+          'rowSpacing',
+          'defaultRowSpacingCm',
+          formatMetres,
+          (text) => {
+            const parsed = decimalIn(
+              2,
+              (value) => value > 0,
+              t('registry.settings.errors.metres'),
+            )(text);
+            return 'value' in parsed && parsed.value !== null
+              ? { value: Math.round(parsed.value * 100) }
+              : parsed;
+          },
+          { placeholder: data ? formatMetres(data.defaults.defaultRowSpacingCm) : undefined },
+        )}
+        {termRow('level2', 'terminologyL2', t('farm.terms.level2'))}
+        {termRow('level3', 'terminologyL3', t('farm.terms.level3'))}
+      </Section>
+      <Section icon={Sprout} title={t('registry.settings.sections.agro')}>
+        {typed('dose', 'dosePct', String, range(1, 1000), {
+          placeholder: data ? String(data.defaults.dosePct) : undefined,
+        })}
+        {typed('norm', 'normPct', String, range(1, 99), {
+          placeholder: data ? String(data.defaults.normPct) : undefined,
+        })}
+      </Section>
+      <Section icon={Bell} title={t('registry.settings.sections.alerts')}>
+        {typed('lease', 'leaseWarnDays', String, whole(1), {
+          placeholder: data ? String(data.defaults.leaseWarnDays) : undefined,
+        })}
+        {typed('tara', 'taraWarnDays', String, whole(1), {
+          placeholder: data ? String(data.defaults.taraWarnDays) : undefined,
+        })}
+        {canWrite && data ? (
+          // Q339 b, Q17: the fuel tolerance waits for Texnika (no reader yet); stored by the backend (fuelTolPct).
+          <ComingSoon className="block">{fuelRow}</ComingSoon>
+        ) : (
+          fuelRow
+        )}
+        {typed('lot', 'lotWarnDays', String, whole(1))}
+        <SettingRow label={windowRow.label} description={windowRow.description}>
+          {!data ? (
+            allFarms
+          ) : canWrite ? (
+            // Q339 b, Q17: the below-norm window waits for Xəbərdarlıqlar (no reader yet).
+            <ComingSoon>
+              <OptionSegment
+                label={windowRow.label}
+                options={windowOptions}
+                value={data.belowNormWindowDays}
+                disabled
+                onPick={() => undefined}
+              />
+            </ComingSoon>
+          ) : (
+            <SettingText>
+              {windowOptions.find((option) => option.value === data.belowNormWindowDays)?.label ??
+                '—'}
+            </SettingText>
+          )}
+        </SettingRow>
+      </Section>
+    </div>
+  );
+}

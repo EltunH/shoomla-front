@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
 import { db } from '../db';
-import { FARM_SETTINGS } from '../fixtures';
+import { FARM_SETTINGS, SETTING_DEFAULTS, settingOf, type SettingKey } from '../fixtures';
 import { apiError, ok } from '../respond';
 import { userFromRequest } from '../session';
 import { ACCOUNTS } from '../users';
@@ -17,6 +17,41 @@ const lockBodySchema = z.object({
 });
 
 const previewBodySchema = z.object({ farmIds: z.array(z.string()), lockDate: z.string() });
+
+const whole = (min: number, max = Number.MAX_SAFE_INTEGER) => z.number().int().min(min).max(max);
+/**
+ * `PATCH /v1/farm-settings` (3.16-cross-cutting.md:58, AN-270): one or more fields, null = back to the default (owner
+ * Q337 a). Ranges: dose 1-1000, norm 1-99 (:147), row space > 0 (:89), fuel 0-100 (3.10-registry.md:153); the day
+ * fields whole ≥ 1 (Q337 a, no source range); the start point and the names free text, blank = default / base name.
+ */
+const patchFields = {
+  terminologyL2: z.string().nullable(),
+  terminologyL3: z.string().nullable(),
+  defaultStartPoint: z.string().nullable(),
+  defaultRowSpacingCm: whole(1).nullable(),
+  dosePct: whole(1, 1000).nullable(),
+  normPct: whole(1, 99).nullable(),
+  leaseWarnDays: whole(1).nullable(),
+  taraWarnDays: whole(1).nullable(),
+  lotWarnDays: whole(1).nullable(),
+  fuelTolPct: z.number().min(0).max(100).nullable(),
+  belowNormWindowDays: z
+    .union([z.literal(0), z.literal(1), z.literal(7), z.literal(30)])
+    .nullable(),
+  payPeriod: z.enum(['WEEKLY', 'BIWEEKLY', 'MONTHLY']).nullable(),
+  payDay: whole(0, 6).nullable(),
+};
+type PatchKey = keyof typeof patchFields;
+
+/** GET answer: every setting as the backend reads it (stored, else the default) and the defaults themselves. */
+export function settingsResponse(farmId: string) {
+  const row = FARM_SETTINGS[farmId];
+  if (!row) return null;
+  const effective = Object.fromEntries(
+    (Object.keys(SETTING_DEFAULTS) as SettingKey[]).map((key) => [key, settingOf(farmId, key)]),
+  );
+  return { ...row, ...effective, defaults: SETTING_DEFAULTS };
+}
 
 /** Server reason minimum for a pull back or a clear (S16:166); the prototype's 5 is AN-107. */
 const MIN_REASON = 3;
@@ -57,8 +92,39 @@ export const farmSettingsHandlers = [
   http.get(`${env.apiBaseUrl}/v1/farm-settings`, ({ request }) => {
     if (!userFromRequest(request)) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
     const farmId = new URL(request.url).searchParams.get('farmId') ?? '';
-    const settings = FARM_SETTINGS[farmId];
+    const settings = settingsResponse(farmId);
     return settings ? ok(settings) : apiError(404, 'NOT_FOUND', 'Farm not found');
+  }),
+
+  // 3.16:58, :89-94: Sahib and Menecer (owner Q340 a; the backend code still has Menecer `RBAC_PENDING`, AN-271),
+  // optimistic lock, per-field validation; a value equal to the stored one changes nothing (no audit, 3.16:75).
+  http.patch(`${env.apiBaseUrl}/v1/farm-settings`, async ({ request }) => {
+    const user = userFromRequest(request);
+    if (!user) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
+    if (user.role !== 'OWNER' && user.role !== 'MANAGER')
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Settings are written by the owner and the manager');
+    const body = (await request.json()) as Record<string, unknown>;
+    const farmId = typeof body.farmId === 'string' ? body.farmId : '';
+    const current = FARM_SETTINGS[farmId];
+    if (!current) return apiError(404, 'NOT_FOUND', 'Farm not found');
+    if (!inScope(request, farmId)) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm out of scope');
+    if (body.updatedAt !== current.updatedAt)
+      return apiError(409, 'STALE_UPDATE', 'Settings changed meanwhile', { rule: '3.0.4' });
+    const next = { ...current };
+    for (const key of Object.keys(body)) {
+      if (key === 'farmId' || key === 'updatedAt') continue;
+      // An unknown key (the lock date, a typo) is refused like the backend's whitelist (3.16.4 q.4).
+      if (!Object.hasOwn(patchFields, key)) return validation('3.16.5', key);
+      const parsed = patchFields[key as PatchKey].safeParse(body[key]);
+      if (!parsed.success) return validation('3.16.5', key);
+      const value = typeof parsed.data === 'string' ? parsed.data.trim() || null : parsed.data;
+      Object.assign(next, { [key]: value });
+    }
+    const changed = (Object.keys(next) as (keyof typeof next)[]).some(
+      (key) => next[key] !== current[key],
+    );
+    if (changed) FARM_SETTINGS[farmId] = { ...next, updatedAt: new Date().toISOString() };
+    return ok(settingsResponse(farmId));
   }),
 
   // AN-107: the open items before the save (the backend gives them only after it, R52-Q4).

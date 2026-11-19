@@ -44,8 +44,8 @@ describe('step 2: nav and list', () => {
     expect(link).toHaveAttribute('href', path);
     const select = await screen.findByLabelText(t('registry.sectionSelect'));
     expect(
-      // The Sahib's RS3a «Sistem girişi & Rollar» closes the list.
-      [...(select as HTMLSelectElement).options].map((option) => option.value).slice(-4, -1),
+      // The Sahib's RS3a «Sistem girişi & Rollar» and RS4a «Tənzimləmələr» close the list.
+      [...(select as HTMLSelectElement).options].map((option) => option.value).slice(-5, -2),
     ).toEqual(['materials', 'workers', 'categories']);
     await user.selectOptions(select, 'categories');
     await waitFor(() => expect(router.state.location.pathname).toBe(path));

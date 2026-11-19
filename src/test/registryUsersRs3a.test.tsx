@@ -81,15 +81,16 @@ describe('RS3a nav and access (I-1 .. I-3, Q322 a)', () => {
       within(nav).getByRole('link', { name: 'Sistem girişi & Rollar' }).getAttribute('href'),
     ).toBe(usersPath);
     const select = screen.getByLabelText<HTMLSelectElement>('Bölmə');
-    expect([...select.options].map((option) => option.text).slice(-2)).toEqual([
+    expect([...select.options].map((option) => option.text).slice(-3)).toEqual([
       'Maliyyə kateqoriyaları',
       'Sistem girişi & Rollar',
+      'Tənzimləmələr',
     ]);
     expect(select.value).toBe('users');
   });
 
   test.each(['muhasib@shoomla.az', 'menecer@shoomla.az', 'baxis@shoomla.az'])(
-    '%s: no «Sistem» in the sub-nav or the select; the URL goes to the customers',
+    '%s: no «Sistem girişi & Rollar» in the sub-nav or the select; the URL goes to the customers',
     async (email) => {
       signInAs(email);
       const { router } = renderApp(usersPath);

@@ -141,14 +141,56 @@ export function resetUsers() {
 
 export const STAMP = '2026-09-24T08:00:00.000Z';
 
+export type PayPeriod = 'WEEKLY' | 'BIWEEKLY' | 'MONTHLY';
+
+/**
+ * The backend's value of a setting nobody wrote (3.16-cross-cutting.md:44-45, prototype state P:6963): what GET answers
+ * for a null column and what a PATCH null goes back to (owner Q337 a). AN-269.
+ */
+export const SETTING_DEFAULTS = {
+  defaultStartPoint: 'Kənd tərəfi',
+  defaultRowSpacingCm: 220,
+  dosePct: 20,
+  normPct: 20,
+  leaseWarnDays: 180,
+  taraWarnDays: 30,
+  fuelTolPct: 2,
+  lotWarnDays: 90,
+  belowNormWindowDays: 7,
+  payPeriod: 'WEEKLY' as PayPeriod,
+  // Friday (P:7802 `cfgPayDay` else 5); 0 = Sunday.
+  payDay: 5,
+};
+export type SettingKey = keyof typeof SETTING_DEFAULTS;
+
 type FarmSettingsSeed = {
   terminologyL2: string | null;
   terminologyL3: string | null;
   lockDate: string | null;
   updatedAt: string;
-  /** Kvartal wizard defaults, Registry → Tənzimləmələr (AN-23); prototype base values 2.2 m and «Kənd tərəfi». */
-  defaultRowSpacingCm: number | null;
-  defaultStartPoint: string | null;
+  /** Salary start month, written once by the Sahib (AN-109, AN-273); null = not set. */
+  salaryStart: { month: string; setByName: string; setAt: string } | null;
+} & {
+  /** Registry → Tənzimləmələr (AN-23, AN-269): null = the default above. */
+  [key in SettingKey]: (typeof SETTING_DEFAULTS)[key] | null;
+};
+
+/** A setting of one orchard as the backend reads it: the stored value, else the default. */
+export function settingOf<K extends SettingKey>(farmId: string, key: K) {
+  return FARM_SETTINGS[farmId]?.[key] ?? SETTING_DEFAULTS[key];
+}
+
+const UNSET = {
+  dosePct: null,
+  normPct: null,
+  leaseWarnDays: null,
+  taraWarnDays: null,
+  fuelTolPct: null,
+  lotWarnDays: null,
+  belowNormWindowDays: null,
+  payPeriod: null,
+  payDay: null,
+  salaryStart: null,
 };
 
 /**
@@ -161,14 +203,18 @@ export const seedFarmSettings = (): Record<string, FarmSettingsSeed> => ({
     terminologyL3: null,
     lockDate: null,
     updatedAt: STAMP,
+    ...UNSET,
     defaultRowSpacingCm: 220,
     defaultStartPoint: 'Kənd tərəfi',
+    // The «Bu gün» salary groups start here (AN-109); Şamaxı has none, so its row shows the month input.
+    salaryStart: { month: '2026-10', setByName: 'Elçin Şəfa', setAt: '2026-10-26T10:25:00.000Z' },
   },
   f2: {
     terminologyL2: 'Parsel',
     terminologyL3: 'Blok',
     lockDate: null,
     updatedAt: STAMP,
+    ...UNSET,
     defaultRowSpacingCm: 200,
     defaultStartPoint: 'Yol tərəfi',
   },
@@ -177,6 +223,7 @@ export const seedFarmSettings = (): Record<string, FarmSettingsSeed> => ({
     terminologyL3: null,
     lockDate: null,
     updatedAt: STAMP,
+    ...UNSET,
     defaultRowSpacingCm: 220,
     defaultStartPoint: 'Kənd tərəfi',
   },
@@ -185,6 +232,7 @@ export const seedFarmSettings = (): Record<string, FarmSettingsSeed> => ({
     terminologyL3: null,
     lockDate: null,
     updatedAt: STAMP,
+    ...UNSET,
     defaultRowSpacingCm: 400,
     defaultStartPoint: 'Kənd tərəfi',
   },
@@ -193,6 +241,7 @@ export const seedFarmSettings = (): Record<string, FarmSettingsSeed> => ({
     terminologyL3: 'Blok',
     lockDate: null,
     updatedAt: STAMP,
+    ...UNSET,
     defaultRowSpacingCm: 400,
     defaultStartPoint: 'Yol tərəfi',
   },

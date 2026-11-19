@@ -6,7 +6,7 @@ import { db } from '../db';
 import { FINANCE_CATEGORIES, type FinanceEvent } from '../finance';
 import { nextFinanceDocNo } from '../financeDocNo';
 import { EMPLOYEES } from '../fieldWork';
-import { FARMS } from '../fixtures';
+import { FARMS, settingOf } from '../fixtures';
 import { apiError, ok } from '../respond';
 import { guard, seesMoney, userFromRequest } from '../session';
 import { isLocked, locked, WRITERS as FINANCE_WRITERS } from './finance';
@@ -56,8 +56,12 @@ function locationCount(farmIds: string[]) {
   return farms.length + parties.length;
 }
 
-/** `cfgTaraDays` (P:6963, P:11462): a party holding tara longer than this is flagged; the setting is AN-90 too. */
-const TARA_DAYS = 30;
+/**
+ * `cfgTaraDays` (P:6963, P:11462): a party holding tara longer than the orchard's «Kənar tara xəbərdarlığı» is flagged
+ * (AN-90); over several orchards («Bütün bağlar») the smallest of them.
+ */
+const taraDays = (farmIds: readonly string[]) =>
+  Math.min(...farmIds.map((farmId) => settingOf(farmId, 'taraWarnDays')));
 /** Whole days from `iso` to today (local midnight); negative → none (P:11542). */
 const ageOf = (iso: string | null) => {
   if (!iso) return null;
@@ -103,7 +107,7 @@ function balanceRows(farmIds: string[], money: boolean, isAllFarms: boolean) {
           unit: type.unit,
           qtyMilli,
           ageDays: age,
-          isWarn: (age ?? 0) > TARA_DAYS,
+          isWarn: (age ?? 0) > taraDays(farmIds),
           batchCount: batches.length,
           batches: batches.map((batch) => ({ ...batch, ageDays: ageOf(batch.date) })),
         };
@@ -126,7 +130,7 @@ function balanceRows(farmIds: string[], money: boolean, isAllFarms: boolean) {
           : [],
       ageDays: oldest,
       ageTypeCount: ages.length,
-      isWarn: (oldest ?? 0) > TARA_DAYS,
+      isWarn: (oldest ?? 0) > taraDays(farmIds),
       // R-63: no money for a role without finance read (owner Q88 a).
       deposit: money && deposit > 0 ? deposit : null,
       totalMilli: items.reduce((sum, item) => sum + item.qtyMilli, 0),
@@ -171,7 +175,7 @@ function typePlaces(typeId: string, farmIds: string[], isAllFarms: boolean) {
             ? farmIds.filter((farm) => calc.ownAt(loc, typeId, [farm]) > 4).map(farmName)
             : [],
         ageDays: age,
-        isWarn: (age ?? 0) > TARA_DAYS,
+        isWarn: (age ?? 0) > taraDays(farmIds),
         qtyMilli,
       };
     })

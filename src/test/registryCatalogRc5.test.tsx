@@ -78,8 +78,8 @@ describe('step 1: nav, route, banner', () => {
       .getAllByRole('link')
       .filter((link) => link.getAttribute('href')?.startsWith('/registry/'))
       .map((link) => link.textContent);
-    // RC7 «Maliyyə kateqoriyaları» follows, then the Sahib's RS3a «Sistem girişi & Rollar».
-    expect(links.slice(-8, -2)).toEqual([
+    // RC7 «Maliyyə kateqoriyaları» follows, then the Sahib's RS3a «Sistem girişi & Rollar», then RS4a «Tənzimləmələr».
+    expect(links.slice(-9, -3)).toEqual([
       'Məhsullar',
       'Sortlar',
       'Əməliyyatlar',
@@ -107,7 +107,7 @@ describe('step 1: nav, route, banner', () => {
     renderApp(tasksPath);
     const select = await screen.findByLabelText(t('registry.sectionSelect'));
     expect(
-      [...(select as HTMLSelectElement).options].map((option) => option.value).slice(-9, -3),
+      [...(select as HTMLSelectElement).options].map((option) => option.value).slice(-10, -4),
     ).toEqual(['products', 'varieties', 'tasks', 'units', 'losses', 'materials']);
   });
 

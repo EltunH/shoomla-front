@@ -9,7 +9,7 @@ import type {
   StockRow,
   StockSummary,
 } from '@/features/materials';
-import { FARMS, STAMP } from './fixtures';
+import { FARMS, settingOf, STAMP } from './fixtures';
 import { MACHINES } from './machinery';
 
 // Material catalogue, purchases, stock batches, disposals and the backend's stock and dose computations
@@ -584,7 +584,6 @@ export function allocate(
   return { takes, stockShort };
 }
 
-const DOSE_THRESHOLD_PCT = 20;
 const PER_100L: readonly DoseUnit[] = ['ML_PER_100L', 'G_PER_100L'];
 const UNIT_OF_HA_NORM: Partial<Record<DoseUnit, string>> = { L_PER_HA: 'L', KG_PER_HA: 'kq' };
 const pctOff = (actual: number, norm: number) => Math.round(((actual - norm) * 100) / norm);
@@ -597,9 +596,12 @@ export function doseCheck(
     tankCount: number;
     areaM2: number;
     areaScope: 'ROWS' | 'PARCEL';
+    /** The orchard whose «Doza kənarlaşma həddi» applies (R-36, AN-272). */
+    farmId: string;
   },
 ) {
-  const { solutionMilli, tankCount, areaM2, areaScope } = options;
+  const { solutionMilli, tankCount, areaM2, areaScope, farmId } = options;
+  const thresholdPct = settingOf(farmId, 'dosePct');
   const rows = lines.map((line): DoseRow => {
     const material = materialOf(line.materialId);
     const base: DoseRow = {
@@ -631,7 +633,7 @@ export function doseCheck(
       const deviationPct = pctOff(actualMilli, dose.normMilli);
       return {
         ...base,
-        check: Math.abs(deviationPct) > DOSE_THRESHOLD_PCT ? 'DEVIATION' : 'OK',
+        check: Math.abs(deviationPct) > thresholdPct ? 'DEVIATION' : 'OK',
         actualMilli,
         deviationPct,
       };
@@ -642,7 +644,7 @@ export function doseCheck(
     const deviationPct = pctOff(actualMilli, dose.normMilli);
     return {
       ...base,
-      check: Math.abs(deviationPct) > DOSE_THRESHOLD_PCT ? 'DEVIATION' : 'OK',
+      check: Math.abs(deviationPct) > thresholdPct ? 'DEVIATION' : 'OK',
       actualMilli,
       deviationPct,
       areaHaMilli: Math.round(areaM2 / 10),
@@ -651,7 +653,7 @@ export function doseCheck(
     };
   });
   return {
-    thresholdPct: DOSE_THRESHOLD_PCT,
+    thresholdPct,
     deviation: rows.some((row) => row.check === 'DEVIATION' || row.check === 'OVER_SOLUTION'),
     rows,
   };

@@ -42,7 +42,7 @@ import {
   type PartyItem,
   type Payment,
 } from '../finance';
-import { FARM_SETTINGS, FARMS, PRODUCTS, STAMP, USERS } from '../fixtures';
+import { FARM_SETTINGS, FARMS, PRODUCTS, settingOf, STAMP, USERS } from '../fixtures';
 import { parcelFigures } from '../land';
 import { MACHINES } from '../machinery';
 import { lineValue, materialOf } from '../materials';
@@ -5157,8 +5157,8 @@ export const financeHandlers = [
       merged.set(item.name, new Set([...(merged.get(item.name) ?? []), ...item.varieties]));
     }
     return ok({
-      // The settings' default (P:12142 `cfgLotDays`); the mock has no setting, so the prototype's 90.
-      defaultWarnDays: 90,
+      // The orchard's «Saxlama lotu xəbərdarlığı» (P:12142 `cfgLotDays`, AN-111).
+      defaultWarnDays: settingOf(farmId, 'lotWarnDays'),
       products: [...merged.entries()]
         .map(([name, varieties]) => ({ name, varieties: [...varieties].toSorted() }))
         .toSorted((a, b) => a.name.localeCompare(b.name, 'az')),

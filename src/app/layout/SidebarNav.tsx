@@ -13,7 +13,7 @@ import {
   PARTY_TABS,
   ROUTES,
   STAFF_TABS,
-  SYSTEM_TABS,
+  systemTabsFor,
 } from '@/shared/config/routes';
 import { NAV_ICONS } from './navItems';
 
@@ -73,22 +73,21 @@ function RegistrySubNav({ onNavigate }: { onNavigate: () => void }) {
           {t(`registry.catalog.tabs.${tab.segment}`)}
         </NavLink>
       ))}
-      {/* «Sistem» (P:8613): the Sahib's only, other roles get no item (3.02-users.md:57, owner Q322 a). */}
-      {role === 'OWNER' && (
-        <>
-          <p className={groupHeadClasses}>{t('registry.groups.system')}</p>
-          {SYSTEM_TABS.map((tab) => (
-            <NavLink
-              key={tab.segment}
-              to={ROUTES.registryTab(tab.segment)}
-              onClick={onNavigate}
-              className={subItemClasses}
-            >
-              {t(`registry.system.tabs.${tab.segment}`)}
-            </NavLink>
-          ))}
-        </>
-      )}
+      {/* «Sistem» (P:8613): «Sistem girişi & Rollar» the Sahib's only (3.02-users.md:57, owner Q322 a), «Tənzimləmələr»
+          every Registry reader (owner Q340 a). */}
+      <>
+        <p className={groupHeadClasses}>{t('registry.groups.system')}</p>
+        {systemTabsFor(role === 'OWNER').map((tab) => (
+          <NavLink
+            key={tab.segment}
+            to={ROUTES.registryTab(tab.segment)}
+            onClick={onNavigate}
+            className={subItemClasses}
+          >
+            {t(`registry.system.tabs.${tab.segment}`)}
+          </NavLink>
+        ))}
+      </>
     </div>
   );
 }
