@@ -13,7 +13,6 @@ import type { MaterialBatch } from '../types';
 
 type BulkPriceDialogProps = {
   farmId: string;
-  farmName: string;
   onClose: () => void;
 };
 
@@ -24,7 +23,7 @@ const UNPRICED = { unpriced: true } as const;
  * backend's unpriced batches, spent ones included (owner Q46 a); the lock flag is the backend's (AN-88). A late price
  * moves no money, it only enters maya (PMt:43).
  */
-export function BulkPriceDialog({ farmId, farmName, onClose }: BulkPriceDialogProps) {
+export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
   const { t } = useTranslation();
   const batches = useBatchesQuery(farmId, UNPRICED);
   const save = usePriceOverridesMutation(farmId);
@@ -118,7 +117,8 @@ export function BulkPriceDialog({ farmId, farmName, onClose }: BulkPriceDialogPr
                 </div>
                 <div className="tnum text-[11px] text-subtle">
                   {t('materials.bulkPrice.meta', {
-                    place: t('materials.bulkPrice.store', { farm: farmName }),
+                    // The record's place as the backend sends it (P:11947, AN-277).
+                    place: batch.place,
                     qty:
                       batch.inStockMilli > 0
                         ? rawQuantity(batch.inStockMilli, batch.unit)

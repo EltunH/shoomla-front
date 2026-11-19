@@ -363,7 +363,7 @@ export function seedStockBatches(): BatchRow[] {
     const purchase = purchases[index];
     if (!purchase || purchase.status === 'VOID') return [];
     return [toBatch(purchase, seed.inStockMilli, seed.unusableMilli ?? 0)];
-  }).concat(SEASON_BATCH);
+  }).concat(SEASON_BATCH, SPENT_BATCH);
 }
 
 /**
@@ -384,6 +384,28 @@ const SEASON_BATCH: BatchRow = {
   // (mock) the backend names no document for a stocktake batch (as `stocktakeBatches`).
   docNo: 'st-f4-1',
   unitPrice: null,
+  source: 'STOCKTAKE',
+  unusableMilli: 0,
+};
+
+/**
+ * (mock, S3 LF5) Şamaxı «Anker» counted in and then all used: a material at 0 that has had a batch, so «Anbarda» lists
+ * it with «Sayım» (owner Q399 a, the owner data's «QA-Boru · Sayım · 0 metr»). A priced stocktake batch: no purchase,
+ * finance record, `MA-` number or bulk-price row moves.
+ */
+const SPENT_BATCH: BatchRow = {
+  id: 'bt-f2-anchor',
+  farmId: 'f2',
+  materialId: 'mat-f2-anchor',
+  materialName: 'Anker',
+  unit: 'ədəd',
+  receivedOn: '2026-09-15',
+  inStockMilli: 0,
+  effectivePrice: 300,
+  unpriced: false,
+  isSeedling: false,
+  docNo: 'st-f2-1',
+  unitPrice: 300,
   source: 'STOCKTAKE',
   unusableMilli: 0,
 };
@@ -432,6 +454,8 @@ export function stockRows(farmId: string, batches: BatchRow[]): StockRow[] {
       unit: material.unit,
       category: material.category,
       inStockMilli,
+      // A batch ever received, spent ones too (AN-276, owner Q399 a).
+      hasBatches: own.length > 0,
       unusableMilli: own.reduce((sum, batch) => sum + batch.unusableMilli, 0),
       valueInStock: live.reduce(
         (sum, batch) =>

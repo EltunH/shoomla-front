@@ -14,6 +14,8 @@ export type StockLine = {
   price: string;
   qty: string;
   orphan?: FieldOrphan;
+  /** Text the search reads besides the label and the price, not shown (a batch's place, AN-277). */
+  match?: string;
 };
 
 /** A material row of a state group: the backend total and the backend lines under it. */
@@ -36,7 +38,7 @@ type StockGroupProps = {
   tileClassName: string;
   label: string;
   description: string;
-  /** «{N} qeyd» from the summary; null while a search narrows the rows (the backend has no figure for that). */
+  /** «{N} qeyd»: the summary's count, while searching the lines shown (owner Q398 a); null = no figure. */
   count: number | null;
   rows: StockMaterialRow[];
   /** Row buttons «Transfer» / «Sayım» (Anbarda group, writers, P:2944-2947). */

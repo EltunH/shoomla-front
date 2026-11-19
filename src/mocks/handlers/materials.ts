@@ -968,7 +968,12 @@ export const materialsHandlers = [
         .filter((item) => state !== 'IN_STOCK' || item.inStockMilli > 0)
         .filter((item) => state !== 'UNUSABLE' || item.unusableMilli > 0)
         // The store category (AN-79) rides with each batch: the fertigation list and its default line read it.
-        .map((item) => ({ ...item, category: materialOf(item.materialId)?.category ?? null }))
+        .map((item) => ({
+          ...item,
+          category: materialOf(item.materialId)?.category ?? null,
+          // A batch lies in its orchard's store (AN-277); field rows are AN-172.
+          place: `${farmsOf(request).find((farm) => farm.id === item.farmId)?.name ?? ''} anbarı`,
+        }))
         .map((item) =>
           money ? item : { ...item, effectivePrice: null, unitPrice: null, unpriced: false },
         ),

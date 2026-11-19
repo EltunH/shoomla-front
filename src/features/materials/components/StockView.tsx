@@ -22,7 +22,7 @@ import { useCurrentUser } from '@/features/auth';
 import { termVars, useTerm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
-import { EmptyState, ErrorState, ListSkeleton } from '@/shared/ui';
+import { ErrorState, ListSkeleton } from '@/shared/ui';
 import {
   useBatchesQuery,
   useDisposalsQuery,
@@ -225,6 +225,8 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
             : t('materials.stock.line', { name: batch.docNo, date: formatDate(batch.receivedOn) }),
         price: priceText(batch.effectivePrice, batch.unit),
         qty: formatQuantity(batch.inStockMilli, batch.unit),
+        // The search reads the record's place too, «{orchard} anbarı» (P:10282, AN-277).
+        match: batch.place,
       }));
   // P:2996-2998, P:13866: a move's place is its reason and its price the unit price; a Ziyan line names its source
   // and has no price (AN-166). One row per line as the backend returns it (owner Q40 a, gate G-2).
@@ -248,14 +250,16 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
       }));
 
   // Search is the prototype's client filter (P:10127): the stock read has no text parameter (PMt:42, AN-80). A
-  // material stays with all its lines when its name, farm or any line matches.
+  // material stays with all its lines when its name, farm or any line matches. Only spaces is no search (P:10226).
   const query = searchKey(search.trim());
   const matches = (row: StockMaterialRow) =>
     !query ||
     searchKey(
-      [row.name, row.farmName ?? '', ...row.lines.flatMap((line) => [line.label, line.price])].join(
-        ' ',
-      ),
+      [
+        row.name,
+        row.farmName ?? '',
+        ...row.lines.flatMap((line) => [line.label, line.price, line.match ?? '']),
+      ].join(' '),
     ).includes(query);
   // «Sahədə işlək» (AN-87, P:2981-2998): the backend merges the places and sums them (owner Q40); the page formats.
   // Field material and trees are inventar (P:11117), and the group is left out for Gübrə-dərman / Ting.
@@ -293,7 +297,8 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
     .map((state) => {
       if (state === 'IN_FIELD') return { state, rows: fieldGroupRows().filter(matches) };
       const rows = stock.data
-        .filter((row) => (state === 'IN_STOCK' ? row.inStockMilli : row.unusableMilli) > 0)
+        // «Anbarda» keeps a material at 0 that has had a batch, so a count can start (P:10282, owner Q399 a, AN-276).
+        .filter((row) => (state === 'IN_STOCK' ? row.hasBatches : row.unusableMilli > 0))
         .filter((row) => !category || row.category === category)
         .map((row): StockMaterialRow => ({
           id: row.materialId,
@@ -310,6 +315,11 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
     });
   // Like the prototype, a search hides the groups it leaves empty (P:10153).
   const shownGroups = query ? groups.filter((group) => group.rows.length > 0) : groups;
+  // While searching, «{n} qeyd» counts the lines shown, and the chip their sum (P:2967-2968, P:2976, P:10307; owner
+  // Q398 a): a count of the rows on the screen, not a business figure. Without a search the summary's counts.
+  const shownLines = (rows: StockMaterialRow[]) =>
+    rows.reduce((sum, row) => sum + row.lines.length, 0);
+  const searchCount = shownGroups.reduce((sum, group) => sum + shownLines(group.rows), 0);
   const unpricedCount = figures.unpricedBatchCount ?? 0;
   // The banner counts the field too (P:11941-11943, AN-172); a backend without it falls back to the strip's count.
   const pricelessCount = figures.pricelessCount ?? unpricedCount;
@@ -317,23 +327,25 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
   const counting = countOpenedOn
     ? (stockById.get(countOpenedOn.materialId) ?? countOpenedOn)
     : null;
-  // Row buttons of «Anbarda» (P:10146-10147): Sayım for one farm; Transfer with another farm to send to, not saplings
-  // (they leave by planting).
+  // Row buttons of «Anbarda» (P:10146-10147): Sayım for one farm, also at 0; Transfer with another farm to send to and
+  // stock to send (P:10302), not saplings (they leave by planting).
   const stockActions = (row: StockMaterialRow) => {
     const material = stockById.get(row.id);
     return (
       <>
-        {farms.length > 1 && material?.category !== 'SEEDLING' && (
-          <button
-            type="button"
-            title={t('materials.stock.transferTip')}
-            onClick={() => setTransferring(material ?? null)}
-            className={cn(ROW_BUTTON, 'text-info')}
-          >
-            <ArrowRightLeft aria-hidden className="size-[13px]" />
-            {t('materials.stock.transfer')}
-          </button>
-        )}
+        {farms.length > 1 &&
+          material?.category !== 'SEEDLING' &&
+          (material?.inStockMilli ?? 0) > 0 && (
+            <button
+              type="button"
+              title={t('materials.stock.transferTip')}
+              onClick={() => setTransferring(material ?? null)}
+              className={cn(ROW_BUTTON, 'text-info')}
+            >
+              <ArrowRightLeft aria-hidden className="size-[13px]" />
+              {t('materials.stock.transfer')}
+            </button>
+          )}
         <button
           type="button"
           title={t('materials.stock.countHint')}
@@ -505,11 +517,7 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
             />
           )}
           {isPricing && farmId && (
-            <BulkPriceDialog
-              farmId={farmId}
-              farmName={farms.find((farm) => farm.id === farmId)?.name ?? ''}
-              onClose={() => setIsPricing(false)}
-            />
+            <BulkPriceDialog farmId={farmId} onClose={() => setIsPricing(false)} />
           )}
 
           <div className="mb-4 flex flex-wrap items-center gap-[10px] rounded-card-sm border border-border bg-surface px-[14px] py-[10px] focus-within:border-brand-400">
@@ -524,7 +532,15 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
               )}
               className="min-w-[180px] flex-1 bg-transparent text-body text-ink outline-none placeholder:text-subtle"
             />
-            {search && (
+            {query && (
+              <span
+                data-testid="stock-search-count"
+                className="flex-none rounded-[7px] bg-brand-100 px-[10px] py-1 text-[11.5px] font-bold text-brand-700 tnum"
+              >
+                {t('materials.stock.records', { count: searchCount })}
+              </span>
+            )}
+            {query && (
               <button
                 type="button"
                 onClick={() => setSearch('')}
@@ -536,35 +552,30 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
             )}
           </div>
 
-          {shownGroups.length === 0 ? (
-            <div className="mb-4">
-              <EmptyState title={t('materials.stock.noMatch')} />
-            </div>
-          ) : (
-            shownGroups.map(({ state, rows }) => {
-              const { icon: Icon, accent } = STATES[state];
-              return (
-                <StockGroup
-                  key={state}
-                  icon={<Icon aria-hidden className="size-[18px]" />}
-                  tileClassName={accent.tile}
-                  label={t(`materials.stock.states.${state}.label`)}
-                  description={t(`materials.stock.states.${state}.description`)}
-                  count={query ? null : (stateCounts?.[state] ?? null)}
-                  rows={rows}
-                  renderActions={
-                    state === 'IN_STOCK' && canWrite && farmId ? stockActions : undefined
-                  }
-                  // The orphan pills: writers with one farm (P:2996, P:10146).
-                  onOrphan={
-                    state === 'IN_FIELD' && canWrite && farmId
-                      ? (orphan, action) => setMoving({ orphan, action })
-                      : undefined
-                  }
-                />
-              );
-            })
-          )}
+          {/* No hit: only the «0 qeyd» chip, no group and no other text (P:10307, owner Q398 a). */}
+          {shownGroups.map(({ state, rows }) => {
+            const { icon: Icon, accent } = STATES[state];
+            return (
+              <StockGroup
+                key={state}
+                icon={<Icon aria-hidden className="size-[18px]" />}
+                tileClassName={accent.tile}
+                label={t(`materials.stock.states.${state}.label`)}
+                description={t(`materials.stock.states.${state}.description`)}
+                count={query ? shownLines(rows) : (stateCounts?.[state] ?? null)}
+                rows={rows}
+                renderActions={
+                  state === 'IN_STOCK' && canWrite && farmId ? stockActions : undefined
+                }
+                // The orphan pills: writers with one farm (P:2996, P:10146).
+                onOrphan={
+                  state === 'IN_FIELD' && canWrite && farmId
+                    ? (orphan, action) => setMoving({ orphan, action })
+                    : undefined
+                }
+              />
+            );
+          })}
 
           {moving && farmId && (
             <FieldOrphanDialog

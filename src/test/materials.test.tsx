@@ -355,12 +355,14 @@ test('search filters the loaded rows on the client and hides the groups it empti
   expect(stockGroup.getByRole('button', { name: /Topaz 100 EC/ })).toBeVisible();
   expect(stockGroup.queryByRole('button', { name: /Bordo/ })).not.toBeInTheDocument();
   expect(groupHeading('UNUSABLE')).not.toBeInTheDocument();
-  // The backend has no count for a search, so the group count is not shown.
-  expect(stockGroup.queryByText(/qeyd$/)).not.toBeInTheDocument();
+  // While searching the group counts the lines shown: Topaz's two batches (owner Q398 a, LF5).
+  expect(stockGroup.getByText('2 qeyd')).toBeVisible();
 
   await user.clear(search);
   await user.type(search, 'xyz-yoxdur');
-  expect(screen.getByText(t('materials.stock.noMatch'))).toBeVisible();
+  // No hit: only the chip «0 qeyd» (P:10307, Q398 a).
+  expect(screen.getByTestId('stock-search-count')).toHaveTextContent('0 qeyd');
+  expect(groupHeading('IN_STOCK')).not.toBeInTheDocument();
 
   await user.click(screen.getByRole('button', { name: t('common.actions.clear') }));
   expect(search).toHaveValue('');
@@ -642,10 +644,8 @@ test('bulk price: the backend list, a typed price saved, the banner count from t
   if (!urea) throw new Error('seed Karbamid batch missing');
   expect(
     dialog.getByText(
-      t('materials.bulkPrice.meta', {
-        place: t('materials.bulkPrice.store', { farm: 'Quba Bağı' }),
-        qty: '50 kq',
-      }),
+      // The place is the batch's own, sent by the backend (AN-277, LF5).
+      t('materials.bulkPrice.meta', { place: 'Quba Bağı anbarı', qty: '50 kq' }),
     ),
   ).toBeVisible();
   const save = dialog.getByRole('button', { name: t('materials.bulkPrice.save') });
@@ -680,6 +680,7 @@ test('bulk price: a spent batch shows 0 and a locked one blocks the save with no
         isSeedling: false,
         unitPrice: null,
         source: 'PURCHASE',
+        place: 'Quba Bağı anbarı',
         unusableMilli: 0,
       };
       return page(
@@ -704,7 +705,7 @@ test('bulk price: a spent batch shows 0 and a locked one blocks the save with no
   expect(
     dialog.getByText(
       t('materials.bulkPrice.meta', {
-        place: t('materials.bulkPrice.store', { farm: 'Quba Bağı' }),
+        place: 'Quba Bağı anbarı',
         qty: t('materials.bulkPrice.spent', { qty: '0 kq' }),
       }),
     ),

@@ -61,6 +61,11 @@ export const stockRowSchema = z.object({
   unit: z.string(),
   category: materialCategorySchema,
   inStockMilli: z.number().int(),
+  /**
+   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-276): the material has had a stock batch (spent ones too), so «Anbarda»
+   * lists it at 0 for a count (P:10282, owner Q399 a); a catalogue material never received is not listed.
+   */
+  hasBatches: z.boolean(),
   unusableMilli: z.number().int(),
   /** Qepik, priced batches only (PMt:36). */
   valueInStock: money,
@@ -200,6 +205,11 @@ export const materialBatchSchema = z.object({
    * import row, «köhnə qeyd» without a document, `docNo` = its place «{orchard} anbarı» (AN-200, S3 IM3).
    */
   source: z.enum(['PURCHASE', 'STOCKTAKE', 'TRANSFER', 'FIELD', 'IMPORT']),
+  /**
+   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-277): the record's place as the prototype writes it, «{orchard} anbarı» for
+   * a store batch (P:10282 `loc`): the bulk-price meta line (P:4028, P:11947) and the stock search read it.
+   */
+  place: z.string(),
   unusableMilli: z.number().int(),
   /**
    * NOT IN BACKEND YET (docs/API_NEEDS.md AN-88): the work entry that spent this unpriced batch in a locked period
