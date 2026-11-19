@@ -1793,3 +1793,36 @@ proto|app [width]`).
   characters) is shorter than «Ağac (tutum)» (12); the KPI row height Q119 a protected was not measured in LF2. Built: a.
   Choices: a) «Ümumi ağac» / «Ağac»; b) «Canlı ağac» / «Canlı ağac»; c) your own words. Default: a.
 - Cavab:
+
+### Q404 - LF3: a driver who came and drove, on the «Günlük tabel» day row
+
+- Added 2026-11-19 (slice LF3, built on Q395 a). Since LF3 the «Daimi işçilər» row counts a driver's day as worked, so
+  a driver who came and drove is not «təyinatsız» there (P:14533-14540). The prototype's day row reads the attendees
+  only: «İşdə — daimi (fakt)» leaves the driver out (P:1327) and the warning «gəlib, iş faktında yoxdur — daimi: …»
+  names him (P:1329), so the same day would read «worked» on his row and «came, not at work» on the day row. Built: a
+  (the mock's day rows read the same attendee-or-driver set; live 20.10 «İşdə — daimi (fakt): Elnur Məmmədov»,
+  `scripts/parity/s3-lf/out/lf3-app-1280.txt`; AN-275). Choices: a) the day row lists the driver at work and never as
+  unassigned, as his row; b) the prototype: the day row reads the attendee chips only. Default: a.
+- Cavab:
+
+### Q405 - LF4: what a «Bağ» change keeps in the plan drawer
+
+- Added 2026-11-19 (slice LF4, built on Q396 a). Q396 a names the kvartal, task, plan, machine, implement, driver and
+  worker lines. The drawer also holds the responsible person (the orchard's staff, P:13813), the piece rates (per task
+  type of the orchard), the date and the pay mode. Built: a (`src/features/field-work/components/PlanDrawer.tsx`
+  `planDefaults`; test `fieldWorkPlanFarmLf4.test.tsx` P-4 .. P-8). Choices: a) the responsible person goes back to
+  the signed-in user and the piece rates empty (both are the orchard's), the date and the pay mode stay (the plan's,
+  the prototype keeps them too, P:14122); b) everything back to the drawer's first values, the date to today too.
+  Default: a.
+- Cavab:
+
+### Q406 - LF5: the «Anbarda» row of a material at 0
+
+- Added 2026-11-19 (slice LF5, built on Q399 a). The prototype's 0 row keeps its location row at 0, so it reads «Ting
+  (nar) · 1 yer · Sayım · 0 ədəd» and the group head counts that record (P:2976, P:2984; live
+  `scripts/parity/s3-lf/out/lf5-proto-1280-groups.txt`: Quba «Anbarda 14 qeyd» with the 0 row). Q399 a puts no spent
+  batch under the app's row, so it reads «Anker · 0 yer · Sayım · 0 ədəd» and the head «2 qeyd» (the backend's count of
+  batches with stock) does not count it (Şamaxı live `out/lf5-app-1280.txt`). Built: a. Choices: a) as built; b) the
+  backend sends one line «{orchard} anbarı · 0» for a 0 row and counts it (AN-276), so the row reads «1 yer» and the head
+  counts it as the prototype. Default: a.
+- Cavab:

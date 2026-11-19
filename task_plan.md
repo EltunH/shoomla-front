@@ -742,8 +742,12 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      runs (`docs/inventory/drafts/*-lf*.md`, `scripts/parity/s3-lf/`) and step 2 question file
      `docs/questions/leftovers-lf.md` (Q391 .. Q401): complete (`c2e3a84`). Step 3 build on the «Tövsiyəm» lines (owner
      answers pending; no gate, not pushed): LF1 built (`1335f48`, toggle writes the RS4a setting, Q392 a, Q393 a), LF2
-     built (`ccdb575`, live trees, AN-274, Q394 b); new questions Q402, Q403. Next: LF3 .. LF5, then the owner's
-     answers and the one group gate. Status: in_progress.
+     built (`ccdb575`, live trees, AN-274, Q394 b); new questions Q402, Q403. LF3 built (`f7c8bad`, driver days,
+     staff month 560 / 880 and the coloured legend, «Tamamla» note; AN-275, Q395 a, new Q404), LF4 built (`65081b2`,
+     «Bağ» picks the orchard and resets its lines, «Bütün bağlar» without «Yeni iş qeydi», info line bold; Q396 a,
+     Q397 b, new Q405), LF5 built (`0c74496`, search chip and counts, «Anbarda» at 0, the batch place; AN-276,
+     AN-277, Q398 a, Q399 a, Q400 a, new Q406). All five LF slices built. Next: the owner's answers to Q391 .. Q406,
+     then the one group gate (not run). Status: in_progress.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

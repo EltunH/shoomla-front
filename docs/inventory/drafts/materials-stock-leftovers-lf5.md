@@ -84,5 +84,62 @@ callout and «İxrac» only.
 ## Not verified
 
 - The state-group counts while searching in the prototype today (the script read the category cards); the map's live
-  «8 / 6 / 2» (2026-11-06) is the source.
-- R-2 in the app today; S-9 in the app today.
+  «8 / 6 / 2» (2026-11-06) is the source. Closed 2026-11-19 before the build: `scripts/parity/s3-lf/lf5-proto-groups.mjs`
+  reads the group heads (13px / 600 «{n} qeyd» of the group cards), `out/lf5-proto-1280-groups.txt`: Quba no query
+  «Sahədə işlək 52 · Anbarda 14 · Yararsız 4 qeyd»; «parsinka» chip 16 = 8 + 6 + 2 (one material row per group);
+  «anbarı» 11 (Anbarda only); «7» 5; «zzz» chip 0, no group; «Bütün bağlar» «parsinka» 18 = 9 + 7 + 2.
+- R-2 in the app today; S-9 in the app today. R-2 closed in the build: Baxış banner, «İxrac» only (`lf5-app-1280.txt`);
+  S-9 not measured live (the cards read the summary, `StockView.tsx` category cards, no search input).
+
+## Build (2026-11-19, commit 0c74496)
+
+Built on the «Tövsiyəm» lines of Q398 a and Q399 a (owner answers pending; no gate, not pushed); Q400 a source-answered
+(n-a). The backend sends `hasBatches` on a stock row (AN-276, replaces AN-new-LF-4) and `place` on a batch (AN-277,
+replaces AN-new-LF-3), mocked; seed: Şamaxı «Anker» counted in and all used (a priced stocktake batch at 0, no
+purchase, finance record or bulk-price row). New question Q406 (the 0 row reads «0 yer» and the head does not count
+it, built a). Final status per element row: built 11 (S-1 .. S-6, S-9, Z-2, Z-5, K-2, K-3), api-need 6 (S-7 AN-277,
+Z-1 AN-276, Z-3 AN-276, Z-4 AN-78, K-1 AN-277, K-4 AN-172), n-a 5 (S-8, R-1 Q400 a, R-2, R-3, K-5), coming-soon 0,
+deferred 0. The table above keeps the draft statuses; the code per row:
+
+| id  | final           | where                                                                                                                                                                                     |
+| --- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S-1 | built (Q398 a)  | `StockView.tsx:537` chip «{N} qeyd» #dcfce7 / #15803d, radius 7, padding 4px 10px, 11.5px / 700, `tnum` (live)                                                                            |
+| S-2 | built (Q398 a)  | N = Σ the lines shown (`searchCount`, `StockView.tsx:322`); Quba «parsinka» 2, «anbarı» 6, «7» 1 (seed, not the owner data's 16 / 11 / 5)                                                 |
+| S-3 | built (Q398 a)  | `StockView.tsx:565` the head counts the group's shown lines while searching, the summary's count without                                                                                  |
+| S-4 | built (Q398 a)  | «zzz» / «0,5»: chip «0 qeyd», no group; «Axtarışa uyğun material tapılmadı.» removed (key `materials.stock.noMatch` gone)                                                                 |
+| S-5 | built           | only spaces: no chip, no «Təmizlə», summary counts (the clear button reads the trimmed query)                                                                                             |
+| S-6 | built           | «Təmizlə» empties the input, the chip goes (live B-8)                                                                                                                                     |
+| S-7 | api-need AN-277 | the search reads `batch.place` (`match`, `StockView.tsx:229`): «anbarı» finds the five store materials                                                                                    |
+| S-8 | n-a             | «PARSİNKA» finds the rows (`searchKey`), a prototype defect not copied                                                                                                                    |
+| S-9 | built           | the category cards read the summary, not the search                                                                                                                                       |
+| Z-1 | api-need AN-276 | `StockView.tsx:301` «Anbarda» lists `hasBatches` rows: Şamaxı «Anker · 0 yer · Sayım · 0 ədəd»                                                                                            |
+| Z-2 | built           | `StockView.tsx:338` «Transfer» only with stock left; «Sayım» at 0                                                                                                                         |
+| Z-3 | api-need AN-276 | a catalogue material never received (Şamaxı «Tros») is not listed (mock `stockRows` `hasBatches`)                                                                                         |
+| Z-4 | api-need AN-78  | the head without a search is the backend count (Şamaxı «2 qeyd», the 0 row not counted; Q406)                                                                                             |
+| Z-5 | built (Q399 a)  | no spent batch under a 0 row (the batches read with `state=IN_STOCK`); Q406                                                                                                               |
+| R-1 | n-a             | Q400 a: Operator banner, «İxrac» only (live)                                                                                                                                              |
+| R-2 | n-a             | IM3 rule: Baxış banner, «İxrac» only (live)                                                                                                                                               |
+| R-3 | n-a             | `3.07-materials.md:142`                                                                                                                                                                   |
+| K-1 | api-need AN-277 | `BulkPriceDialog.tsx:121` `batch.place` as sent: «Quba Bağı anbarı · 50 kq»; a sent «Nar · 1-ci kvartal» shows as is (test); key `materials.bulkPrice.store` and the `farmName` prop gone |
+| K-2 | built           | `rawQuantity` «1465 ədəd»                                                                                                                                                                 |
+| K-3 | built           | unchanged                                                                                                                                                                                 |
+| K-4 | api-need AN-172 | the field rows in the bulk list wait for AN-172                                                                                                                                           |
+| K-5 | n-a             | OQ-2 c                                                                                                                                                                                    |
+
+Behaviour table rows → app mock result: B-1 Quba «Sahədə işlək 13 · Anbarda 6 · Yararsız 1 qeyd», no chip; B-2 / B-3
+«parsinka» chip «2 qeyd» twice, «Anbarda 1 qeyd · Yararsız 1 qeyd» (the mock's field group has no Parsinka); B-4
+«zzz» «0 qeyd», no group; B-5 «0,5» «0 qeyd»; B-6 «7» «1 qeyd»; B-7 spaces no chip, no «Təmizlə»; B-8 cleared; B-9
+«Bütün bağlar» «parsinka» «2 qeyd»; B-10 Şamaxı «Anker 0 ədəd» with «Sayım» only; B-11 Quba has no 0 material in the
+seed; B-12 Operator and Baxış banner, «İxrac»; B-13 520 × 328 «Karbamid · Quba Bağı anbarı · 50 kq», «Parsinka (stolba)
+· Quba Bağı anbarı · 1465 ədəd»; B-14 Şamaxı has no unpriced batch (no banner, no button); B-15 unchanged.
+
+Tests (seen red first, 7 of 8; the store-place guard «Quba Bağı anbarı» passed before, the frontend composed the same
+text): `src/test/materialsStockLf5.test.tsx`; `materials.test.tsx` search (group count «2 qeyd», no-hit chip) and the
+two bulk-price meta rows follow Q398 a and the sent place. Readers of the changed shapes: the stock rows
+(`WriteOffRecordDialog` reads `useStockQuery`; finance tests green), the batches read (field-work complete modal
+`stockBatchSchema` takes a subset; fieldWork tests green). Live (`node scripts/parity/s3-lf/lf5-app.mjs {1280|390}`;
+`out/lf5-app-1280.txt`, `-390.txt`).
+
+Differences left: the app's lines are batches (Q40 a), so its counts are not the prototype's merged records; the 0 row
+reads «0 yer» and is not in the head count (Q406); field rows in the bulk list (AN-172); the 390 search bar wrap with
+the chip not measured for a horizontal scroll.

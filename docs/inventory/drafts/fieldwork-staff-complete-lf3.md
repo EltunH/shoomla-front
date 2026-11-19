@@ -69,6 +69,58 @@ Təsdiqlənəndə iş maya dəyəri / AKEA jurnalına düşür.»
 
 ## Not verified
 
-- B-9 (entry click from the modal) on both sides today.
-- The 600-959 px card width (A-9) on both sides.
-- A driver day in the app: the mock has no completed entry with a driver in the current month (not searched).
+- B-9 (entry click from the modal) on both sides today. Closed on the app side in the build (Elnur → Sİ-007 opens the
+  detail, `lf3-app-1280.txt` «B-9»); the prototype side stays not run.
+- The 600-959 px card width (A-9) on both sides. Still not measured live; the app class is `max-w-[560px]` below 960
+  (test A-8 A-9).
+- A driver day in the app: the mock has no completed entry with a driver in the current month (not searched). Closed:
+  October has one (Sİ-007 on 20.10, driver Elnur Məmmədov), the build reads 2026-10.
+
+## Build (2026-11-19, commit f7c8bad)
+
+Built on the «Tövsiyəm» line of Q395 a (owner answer pending; no gate, not pushed): the driver of a completed line's
+machine works that day; one line once per person (the prototype's double count of A-4 not copied). The backend sends
+the figures and `isDriver`: AN-275 (replaces the draft's AN-new-LF-2), mocked. New question Q404 (the day row reads the
+same set, built a). Final status per element row: built 10 (A-1, A-8 .. A-12, A-14, C-1 .. C-3), api-need 6 (A-2 ..
+A-7, AN-275 with AN-60 / AN-63, the mock carries them), n-a 1 (A-13), coming-soon 0, deferred 0. The table above keeps
+the draft statuses; the code per row:
+
+| id   | final           | where                                                                                                                             |
+| ---- | --------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| A-1  | built           | `AttendanceView.tsx:254` `fieldWork.attendance.staffNote`, the P:1292 text in az, en translated                                   |
+| A-2  | api-need AN-275 | `AttendanceView.tsx:271` `isDriver` → `fieldWork.attendance.driver` «Sürücü», else `position`, else «aylıq maaşlı»                |
+| A-3  | api-need AN-275 | mock `src/mocks/attendance.ts:236` `worksOn` (attendee or `driverId`); Elnur Oct «1 gün işdə», no «gəlib»                         |
+| A-4  | api-need AN-275 | «· 1 iş»; attendee + driver on one line counts once (Q395 a, test A-4)                                                            |
+| A-5  | api-need AN-275 | `unassignedDays` from the same worked days (test A-5); the day row too (Q404)                                                     |
+| A-6  | api-need AN-275 | `days[]` worked-only cell #e0e7ff / #4338ca «işdə (davamiyyət yazılmayıb)» (live Elnur day 20)                                    |
+| A-7  | api-need AN-275 | `entries` include the driven lines: «20.10.2026 Sİ-007 Məhsul yığımı — Alma bağı · 1-ci kvartal»                                  |
+| A-8  | built           | `AttendanceView.tsx:456` `width="lot"` + `grows`: 880 × 329 at 1280 (`Modal.tsx` `GROWS`)                                         |
+| A-9  | built           | `max-w-[560px]` below 960; 350 × 419 at 390                                                                                       |
+| A-10 | built           | `AttendanceView.tsx:486` `Trans` `fieldWork.attendance.legend`, the P:1345 text, 10.5px / line 1.6 #94a3b8, mb 12, 3 spaces apart |
+| A-11 | built           | squares `font-bold` #16a34a (`brand-600`), #f59e0b (`aging-mid`), #6366f1 (new token `worked-mark`), `aria-hidden`                |
+| A-12 | built           | `AttendanceView.tsx:474` empty cell title «—» (P:14645); its label keeps «{day}: qeyd yox» for a screen reader                    |
+| A-13 | n-a             | OQ-24 / OQ-18: Escape closes (live «after Escape open false»)                                                                     |
+| A-14 | built           | the Operator reads the same sub line and rows (test A-14, live B-11)                                                              |
+| C-1  | built           | `CompleteDialog.tsx:1858` `fieldWork.complete.factNote` with «material sərfi birbaşa anbardan çıxır,» (az, en)                    |
+| C-2  | built           | `CompleteDialog.tsx:1857` `Info` 13, gap 7, 11px #94a3b8 (live «lucide-info 13»)                                                  |
+| C-3  | built           | unconditional (every task kind)                                                                                                   |
+
+Readers of the attendance report checked after the driver change: the staff rows, the staff month modal and its line
+click, the «Günlük tabel» day rows (Q404, live 20.10). The tabel CSV (`tabelCsvRows`) reads the attendance records only
+(P:14259-14263), not the report: unchanged. Salary month, «Maaş hesabla» and the Kassa crew chips read the plan's
+`staffIds` and the finance records, not `attendeeIds` / the report (`src/mocks/handlers/finance.ts:2832`, `:4020`,
+`:5959`; grep of `attendeeIds` and `attendanceReport`): unchanged. Tests: `attendance*`, `fieldWork*`, `finance*` green.
+
+Behaviour table rows → app mock result (seed differs from the owner data): B-1 Oct rows «Elşən Quliyev · Briqadir · 2
+gün gəlib · 1 gün işdə · · 1 iş · 1 gün təyinatsız», «Rauf Hüseynov · Bağban · 1 gün gəlib · 1 gün işdə · · 1 iş»,
+«Elnur Məmmədov · Sürücü · 1 gün işdə · · 1 iş», «Kamran Əliyev · Sürücü · 0 gün işdə · · 0 iş» (was «aylıq maaşlı»);
+B-2 (August, a driver with came days) has no August seed: the came-and-drove case is the mock test A-5; B-3 Elşən 880 × 329, cells 22 #16a34a, 25 #fef3c7; B-4 Elnur cell
+20 #e0e7ff, one row Sİ-007; B-5 Escape closes (OQ-24); B-6 «Bağla»; B-7 390: 350 × 419; B-8 unchanged; B-9 the detail
+opens; B-10 footer with the clause and the icon; B-11 Operator the same; B-12 unchanged.
+
+Tests (seen red first, 9 of 11; the A-4 «counts once» and «a pending line counts nothing» guards passed before, the
+attendee-only count already gave them): `src/test/fieldWorkStaffLf3.test.tsx`. Live (`node
+scripts/parity/s3-lf/lf3-app.mjs {1280|390}`; `out/lf3-app-1280.txt`, `-390.txt`).
+
+Differences left: the card's side padding below 960 is the frame's 24px (prototype 22, P:1339); the modal height differs
+with the seed (one line against four).

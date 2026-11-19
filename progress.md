@@ -53,6 +53,29 @@
 
 ## RESUME HERE (next session)
 
+Group LF step 3, slices LF3, LF4 and LF5 built (2026-11-19, not pushed, no gate; built on the «Tövsiyəm» lines, owner
+answers to Q391 .. Q406 pending): all five LF slices are built. LF3 `f7c8bad` feat(field-work): the staff sheet counts
+the driver of a completed line's machine (days, lines, the month calendar's «işdə (davamiyyət yazılmayıb)» cell, the
+line rows; one line once per person, Q395 a), position «Sürücü» from `isDriver`, the P:1292 sub line; the day rows read
+the same set (Q404); staff month modal 560 / 880 from 960 (`width="lot"` + `grows`), legend in the prototype words with
+three coloured squares (token `worked-mark` #6366f1), empty cell title «—»; «Tamamla» foot note with «material sərfi
+birbaşa anbardan çıxır,» and the `info` icon. AN-275 (mock `src/mocks/attendance.ts`). Readers checked: staff rows,
+month modal, day rows, line click; tabel CSV, salary, «Maaş hesabla», Kassa read no report / attendee data. LF4
+`65081b2` feat(field-work): the plan drawer «Bağ» picks one of the user's orchards and reads it (catalogues via
+`useFieldWorkLookups`, term, lock date, machines, create mutation); a change resets the lines, machine block, workers,
+responsible and piece rates, keeps date and pay mode (Q396 a, Q405); «Bütün bağlar» has no «Yeni iş qeydi» (Q397 b:
+FW-01 inventory I-6 now n-a, F2c I-16 and its test rewritten); info line and multi-kvartal note bold. A plan saved for
+Şamaxı from Quba is in Şamaxı's journal only (live Sİ-035). LF5 `0c74496` feat(materials): the search chip «N qeyd» and
+the group counts are the shown lines (Q398 a), no-hit text removed, spaces = no search; «Anbarda» lists a material at 0
+that has had a batch with «Sayım», no «Transfer» (Q399 a, AN-276 `hasBatches`, seed Şamaxı «Anker»); every batch carries
+its `place` (AN-277): the bulk-price meta shows it as sent, the search matches it. The prototype group counts were
+re-measured live (`scripts/parity/s3-lf/lf5-proto-groups.mjs`, Quba «parsinka» 8 / 6 / 2). New questions Q404 .. Q406
+in `MORNING_QUESTIONS.md`. Live outputs `scripts/parity/s3-lf/out/lf3-app-*`, `lf4-app-*`, `lf5-app-*`. Bundle 889.3 /
+890 KB. Tests: LF3 11, LF4 8, LF5 8 new (red first except the guards named in the drafts' Build sections); full unit
+2298 / 2298 (151 files); `npm run e2e` 42 / 42 (5173 server). Next: the owner's answers to Q391 .. Q406 (`docs/questions/leftovers-lf.md`,
+`MORNING_QUESTIONS.md` Q402 .. Q406), then the one LF group gate (every draft's «Build» section is its brief), one
+push, the wiki ingest.
+
 Group LF step 3, slices LF1 and LF2 built (2026-11-19, not pushed, no gate; built on the «Tövsiyəm» lines, owner
 answers to Q391 .. Q401 pending). LF1 `1335f48` feat(land): the «TERMİNOLOGİYA» buttons write the selected orchard's
 level name through the RS4a mutation (`useUpdateFarmSettingsMutation`, one PATCH, no second write path): Kvartal ↔

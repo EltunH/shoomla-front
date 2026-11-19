@@ -70,3 +70,52 @@ Draft convention as LF1. Element rows: 16.
 - B-10 and a save on the changed orchard on both sides (no write in this step).
 - What the prototype does with a machine-bound aqreqat after a change to an orchard with machines (only Quba has
   machines in the owner data; the aqreqat select vanished with the machine block on Şamaxı, live F1).
+- B-10 and the save closed on the app side in the build (`lf4-app-1280.txt` B-10, B-11); the prototype side stays not
+  run.
+
+## Build (2026-11-19, commit 65081b2)
+
+Built on the «Tövsiyəm» lines of Q396 a and Q397 b (owner answers pending; no gate, not pushed). Q397 b takes back
+FW-01's «Yeni iş qeydi» under «Bütün bağlar»: `docs/inventory/fieldwork-all-farms-journal.md` I-6 is now `n-a` (Q397
+b), `docs/inventory/fieldwork-term-plan-f2c.md` I-16 tests the term of the orchard picked in «Bağ» (teskilat@ f5 → f4)
+instead of the first orchard of «Bütün bağlar»; `src/test/fieldWorkTermF2c.test.tsx` I-16 rewritten, three of its note
+finders follow the bold split. New question Q405 (what a change keeps, built a). No new API need: the create already
+takes `farmId`, the drawer reads the picked orchard's catalogues with `useFieldWorkLookups`. Final status per element
+row: built 14 (P-1 .. P-10, P-12, P-14 .. P-16), n-a 2 (P-11 OQ-32 a, P-13 Q397 b), api-need 0, coming-soon 0,
+deferred 0. The table above keeps the draft statuses; the code per row:
+
+| id   | final          | where                                                                                                                                              |
+| ---- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P-1  | built          | `PlanDrawer.tsx:653` an enabled `Select` (`pickFarm`)                                                                                              |
+| P-2  | built          | options `useCurrentUser().farms`: Sahib «Quba Bağı / Şamaxı Bağı», Operator «Quba Bağı» (test, live B-6)                                           |
+| P-3  | built          | opens on the header orchard (`FieldWorkView.tsx:308`); «Bütün bağlar» has no drawer (P-13)                                                         |
+| P-4  | built          | `PlanDrawer.tsx:79` `planDefaults`: one line on the orchard's first kvartal, task and plan empty («Üzüm bağı · 1-ci parsel»)                       |
+| P-5  | built (Q396 a) | machine, implement and driver cleared; Şamaxı's list «Belarus MTZ-892»                                                                             |
+| P-6  | built (Q396 a) | one worker line, the orchard's first category, 4 men (P:13788); responsible = the signed-in user, piece rates empty, date and pay mode kept (Q405) |
+| P-7  | built          | `useTerm(farmId)` of the picked orchard: «Parsel əlavə et» on Şamaxı (owner Q128)                                                                  |
+| P-8  | built          | lock date, machines, catalogues, the create mutation of the picked orchard; once more when its catalogues load (`refill`, `useEffectEvent`)        |
+| P-9  | built          | `pickFarm` returns on the same value (live B-3: the typed plan stays)                                                                              |
+| P-10 | built          | saved Sİ-035 for Şamaxı from Quba: not in the Quba journal, in Şamaxı's (live B-11, test P-10)                                                     |
+| P-11 | n-a            | OQ-32 a                                                                                                                                            |
+| P-12 | built          | `canPlan` unchanged: Aqronom and Baxış no button (live B-8)                                                                                        |
+| P-13 | n-a            | owner Q397 b (OQ-2 c): `FieldWorkView.tsx:373` `canPlan && farmId`; live «Bütün bağlar» header «İxrac» only                                        |
+| P-14 | built          | `PlanDrawer.tsx:1355` `Trans` `fieldWork.plan.info` with three `<strong>` 700 (live)                                                               |
+| P-15 | built          | “Tamamla” as P:5358 (en “Complete”)                                                                                                                |
+| P-16 | built          | `PlanDrawer.tsx:1327` `Trans` multi note: «2 parsel üzrə» and «50 ₼» bold inside the Q128 text                                                     |
+
+Behaviour table rows → app mock result: B-1 drawer 1024 × 900, «Bağ» f1 enabled, two options, machine «— texnika
+istifadə olunmur / Belarus MTZ-82 (Traktor)»; B-2 after MTZ-82 + Çiləyici + driver Elnur + 7 heads + «Ot biçini» /
+«Tam sahə», «Bağ» → Şamaxı: kvartal «Üzüm bağı · 1-ci parsel», task and plan empty, machine «» with MTZ-892, no
+implement, no driver, «Həmyəlidən gələnlər» 4, date kept; B-3 the same orchard again keeps a typed plan; B-4 OQ-32 a;
+B-5 «Bütün bağlar» no «Yeni iş qeydi»; B-6 Operator one option; B-7 n-a in the mock (no QA-SEZON operator); B-8
+Aqronom no button; B-9 three bold parts; B-10 = B-2; B-11 save → toast «İş qeydi yaradıldı — Sİ-035», Şamaxı journal
+row «19.11.2026 Sİ-035 Ot biçini Üzüm bağı · 1-ci parsel …», Quba 0; a failed save keeps the plan's error handling;
+B-12 n-a.
+
+Tests (seen red first, 6 of 8; the Operator one-option and the same-orchard guards passed before, the disabled one
+option already gave them): `src/test/fieldWorkPlanFarmLf4.test.tsx`. Live (`node scripts/parity/s3-lf/lf4-app.mjs
+{1280|390}`; `out/lf4-app-1280.txt`, `-390.txt`).
+
+Differences left: the prototype keeps the implement, driver and workers on a change (Q396 a resets them); «Bütün
+bağlar» offers no plan (Q397 b); the first open of an orchard whose catalogues are not cached shows empty pickers for
+the load time, then fills them (not measured; the mock answers at once).
