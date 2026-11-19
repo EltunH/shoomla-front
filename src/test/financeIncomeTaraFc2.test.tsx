@@ -12,18 +12,15 @@ import { taraCalc } from '@/mocks/tara';
 import { configureApiAuth } from '@/shared/api';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
-import { formatMoney } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
 import { recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
 
 // S3 group FC, slice FC2 (docs/inventory/drafts/finance-income-tara-fc2.md): the sale's tara block in «Yeni gəlir»
-// (audit D-10): lines with the farm's types, «Qayıdır» / «Qayıtmır», the farm balance, the value line (owner Q373 a), the
-// save gate, and the save: one TA receipt per line and one automatic «Qablaşdırma» expense for the priced non-returning
-// lines (3.08-finance.md:185). Balances, values and the over check are the sale preview's (AN-122 extension).
+// (audit D-10): lines with the farm's types, «Qayıdır» / «Qayıtmır», the farm balance, the residual line (owner Q373 a,
+// Q464 a), the save gate, and the save: one TA receipt per line and no expense (owner Q453 b, BW3a). Balances and the
+// over check are the sale preview's (AN-122 extension).
 const t = i18n.t.bind(i18n);
-const plain = (text: string | null | undefined) => (text ?? '').replace(/[  ]/g, ' ');
-const money = (qepik: number) => plain(formatMoney(qepik));
 const farmBalance = (typeId: string, farmId = 'f1') =>
   taraCalc(db.taraMoves, db.taraTypes).balanceOf(`f:${farmId}`, typeId) / 1000;
 
@@ -106,21 +103,19 @@ test('B-2, B-3, B-4, B-5: the count gates the save; over the balance «Anbarda b
   }
 });
 
-test('B-6, B-7 (Q373 a), B-8: «Qayıtmır» shows the backend value once a count is typed; an unpriced type says so', async () => {
+test('B-6, B-7 (Q373 a, Q464 a), B-8: «Qayıtmır» shows the residual line once a count is typed; an unpriced type says so', async () => {
   db.taraTypes = db.taraTypes.map((type) =>
     type.id === 'tt-f1-bim' ? { ...type, price: null } : type,
   );
   const { user, drawer, taraSwitch, counts, types } = await openDrawer();
   await user.click(taraSwitch());
   await user.click(drawer.getByRole('button', { name: t('finance.incomeForm.taraNoReturn') }));
-  // No count yet: no value line and no false «no price» (Plastik yeşik is 3 ₼).
+  // No count yet: no residual line and no false «no price» (Plastik yeşik is 3 ₼).
   await new Promise((resolve) => setTimeout(resolve, 600));
-  expect(drawer.queryByText(/^Dəyəri mayaya yazılacaq/)).toBeNull();
+  expect(drawer.queryByText(t('finance.incomeForm.taraResidual'))).toBeNull();
   expect(drawer.queryByText(t('finance.incomeForm.taraNoPrice'))).toBeNull();
   setCount(counts()[0]!, '3');
-  expect(
-    await drawer.findByText(t('finance.incomeForm.taraValue', { amount: money(900) })),
-  ).toBeVisible();
+  expect(await drawer.findByText(t('finance.incomeForm.taraResidual'))).toBeVisible();
   await user.selectOptions(types()[0]!, 'Bim');
   expect(await drawer.findByText(t('finance.incomeForm.taraNoPrice'))).toBeVisible();
   // Back to «Qayıdır»: no line.
@@ -195,12 +190,13 @@ test('B-15: «Xidmət / Digər gəlir» has no tara block', async () => {
   expect(drawer.queryByRole('switch', { name: t('finance.incomeForm.tara') })).toBeNull();
 });
 
-test('B-16, B-17: one save on a double click: TA gonder + TA satis, the auto «Qablaşdırma» retro expense linked to the sale', async () => {
+test('B-16, B-17: one save on a double click: TA gonder + TA satis, no expense record (owner Q453 b)', async () => {
   const posts = recordRequests('POST', /\/v1\/finance\/sales$/);
   const { user, drawer, taraSwitch, types, counts, save, fillSale } = await openDrawer();
   const box = farmBalance('tt-f1-box');
   const pallet = farmBalance('tt-f1-pallet');
   const moves = db.taraMoves.length;
+  const records = db.financeEvents.length;
   await fillSale();
   await user.click(taraSwitch());
   setCount(counts()[0]!, '2');
@@ -210,9 +206,7 @@ test('B-16, B-17: one save on a double click: TA gonder + TA satis, the auto «Q
   await user.click(
     drawer.getAllByRole('button', { name: t('finance.incomeForm.taraNoReturn') })[1]!,
   );
-  expect(
-    await drawer.findByText(t('finance.incomeForm.taraValue', { amount: money(1500) })),
-  ).toBeVisible();
+  expect(await drawer.findByText(t('finance.incomeForm.taraResidual'))).toBeVisible();
   await waitFor(() => expect(save()).toBeEnabled());
   await slowDoubleClick(save());
   expect(await screen.findByText('GS-007 — gəlir qeyd olundu')).toBeVisible();
@@ -239,17 +233,9 @@ test('B-16, B-17: one save on a double click: TA gonder + TA satis, the auto «Q
   ]);
   expect(farmBalance('tt-f1-box')).toBe(box - 2);
   expect(farmBalance('tt-f1-pallet')).toBe(pallet - 1);
-  const expense = db.financeEvents.find(
-    (item) => item.kind === 'EXPENSE' && item.shipmentIds?.includes(sale.id),
-  );
-  expect(expense).toMatchObject({
-    categoryId: 'fc-f1-packaging',
-    amount: 1500,
-    payment: 'RETRO',
-    partyId: sale.partyId,
-    businessDate: sale.businessDate,
-    note: `Export tarası — 1 Taxta palet (${written[1]!.id}) · satış: GS-007`,
-  });
+  // The sale is the only new record: no «Qablaşdırma» expense for the non-returning line.
+  expect(db.financeEvents).toHaveLength(records + 1);
+  expect(db.financeEvents.some((item) => item.shipmentIds?.includes(sale.id))).toBe(false);
 });
 
 // FC pre-gate reader check (fcx-tara, 2026-11-19): Materiallar › Tara read before the sale kept «bağda 43» after it.
@@ -308,7 +294,7 @@ describe('mock sale preview and save with tara lines', () => {
     configureApiAuth(createSessionBridge(() => undefined));
   });
 
-  test('preview: the farm types with balances, per line the balance, the cumulative over check and the value', async () => {
+  test('preview: the farm types with balances, per line the balance, the cumulative over check and the price flag', async () => {
     const box = farmBalance('tt-f1-box') * 1000;
     const preview = await financeApi.incomePreview({
       ...sale,
@@ -325,15 +311,10 @@ describe('mock sale preview and save with tara lines', () => {
     ]);
     expect(preview.tara?.types[0]?.inFarmMilli).toBe(box);
     expect(preview.tara?.lines).toEqual([
-      { balanceMilli: box, isOver: false, hasPrice: true, value: null },
+      { balanceMilli: box, isOver: false, hasPrice: true },
       // The same type twice: the second passes the balance (no negative balance, 3.07-materials.md:243).
-      { balanceMilli: box, isOver: true, hasPrice: true, value: 300 },
-      {
-        balanceMilli: farmBalance('tt-f1-pallet') * 1000,
-        isOver: false,
-        hasPrice: true,
-        value: 3000,
-      },
+      { balanceMilli: box, isOver: true, hasPrice: true },
+      { balanceMilli: farmBalance('tt-f1-pallet') * 1000, isOver: false, hasPrice: true },
     ]);
     // Other income: no tara.
     expect(
@@ -365,7 +346,7 @@ describe('mock sale preview and save with tara lines', () => {
     expect(db.taraMoves).toHaveLength(moves);
   });
 
-  test('save: returning lines only write no expense; the receipt detail names the auto expense of a non-returning one', async () => {
+  test('save: returning and non-returning lines write no expense (owner Q453 b)', async () => {
     const party = db.parties.find((item) => item.name === 'Bakı Marketləri ASC')!;
     const events = db.financeEvents.length;
     await financeApi.createIncome({
@@ -383,20 +364,7 @@ describe('mock sale preview and save with tara lines', () => {
       clientUuid: crypto.randomUUID(),
       taraLines: [{ typeId: 'tt-f1-pallet', quantityMilli: 1000, returns: false }],
     });
-    const expense = db.financeEvents.find((item) =>
-      item.note?.startsWith('Export tarası — 1 Taxta palet'),
-    )!;
-    expect(expense.amount).toBe(1500);
-    // The kassa: a retro record does not move it.
-    const kassa = (
-      await financeApi.expenses(
-        'f1',
-        'EXPENSE',
-        'ALL',
-        { q: '', from: '', to: '', state: null, categoryIds: '' },
-        200,
-      )
-    ).items.find((row) => row.id === expense.id);
-    expect(kassa?.state).toBe('RETRO');
+    expect(db.financeEvents).toHaveLength(events + 2);
+    expect(db.financeEvents.some((item) => item.note?.startsWith('Export tarası'))).toBe(false);
   });
 });

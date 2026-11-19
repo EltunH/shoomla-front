@@ -19,7 +19,6 @@ import type {
   shipmentCardSchema,
   shipmentFiguresSchema,
   expenseLinkStateSchema,
-  taraExpenseStateSchema,
   taraIncomeStateSchema,
   storageLotCardSchema,
   storageLotOptionsSchema,
@@ -211,8 +210,6 @@ export type StorageLotRequest = Omit<StorageLotPreviewRequest, 'payment'> & {
 export type StorageLotFilters = { status: StorageLotStatus | null; q: string };
 export type ExpenseLinkState = z.infer<typeof expenseLinkStateSchema>;
 export type ExpenseLink = ExpenseLinkState['expenseFor'];
-export type TaraExpenseState = z.infer<typeof taraExpenseStateSchema>;
-export type TaraExpensePrefill = TaraExpenseState['taraExpense'];
 export type TaraIncomeState = z.infer<typeof taraIncomeStateSchema>;
 export type TaraIncomePending = TaraIncomeState['taraIncome'];
 export type ShipmentStatus = z.infer<typeof shipmentStatusSchema>;
@@ -367,8 +364,8 @@ export type IncomePreviewRequest = {
   /** A sort not grown on the farm, sold only from its open purchase lots (instead of `varietyId`). */
   lotVariety?: { product: string; name: string };
   /**
-   * The tara that went with the load (P:15711-15724, AN-90): the backend writes one `TA-` receipt per line with the
-   * sale (`gonder` when it returns, else `satis`) and one retro «Qablaşdırma» expense for the priced non-returning ones.
+   * The tara that went with the load (P:15711-15720, AN-90): the backend writes one `TA-` receipt per line with the
+   * sale (`gonder` when it returns, else `satis`) and no expense record (owner Q453 b, BR-54).
    */
   taraLines?: { typeId: string; quantityMilli: number; returns: boolean }[];
 };

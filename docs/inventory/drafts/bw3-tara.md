@@ -1,7 +1,7 @@
 # BW3 - tara without the automatic «Qablaşdırma» expense, deposit to the kassa - inventory and behaviour table
 
-Status: draft (2026-11-19, written while BW2b was being built; not built, no tests yet). Gate: group BW has no gate
-(`task_plan.md:781` «No gate»); the builder's own live run stays.
+Status: BW3a built 2026-11-19 (T-1 .. T-18, defaults Q464 a, Q465 a, Q466 a; see «BW3a build» below); BW3b (T-19 ..
+T-23) draft, waits for Q467. Gate: group BW has no gate (`task_plan.md:781` «No gate»); the builder's own live run stays.
 
 Line numbers in `src/` were read on 2026-11-19 from the working tree while another agent was editing `src/`: grep again
 before editing.
@@ -117,6 +117,41 @@ Deposit (Q460 a):
 Tests that change (seen red after the change, then rewritten): `src/test/financeIncomeTaraFc2.test.tsx:198-246`
 (B-16 / B-17 assert the expense), `src/test/materialsTaraReceiptMoney.test.tsx:25`, `:231-305`, `:409-420` (I-11, I-12,
 I-18 satış toggle), `src/test/materialsTaraJournal.test.tsx:327-352` (G-9 seed link, G-17 void).
+
+## BW3a build (2026-11-19)
+
+Prototype live check (owner data, `scripts/parity/s3-bw/out/bw3a-proto-*.txt`): every P:line cited above confirmed live
+(P:5908 / P:15697 «Dəyəri mayaya yazılacaq: 9 ₼ (Qablaşdırma …)», P:5912 help, P:11783 satış toggle 528 × 74, P:11787
+alış text, P:11606 «Mayaya yazılıb — MS-055» on the sale-made TA-016, the save writing «MS-120 … Export tarası — 1 Taxta
+palet (TA-035) · satış: GS-041»). No table row contradicted. Note: in the owner data TA-006 is a «Qayıtma»; the app seed's
+TA-006 is the satış receipt (T-13 reads the app seed). Prototype tara box at 1280: 744 × 170 (on) / 187 (Qayıtmır 3) /
+232 (two rows); at 390: 342 × 219 / 249.
+
+| #    | status   | reference                                                                                                                                                                        |
+| ---- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T-1  | built    | `src/features/finance/components/IncomeDrawer.tsx` residual line `finance.incomeForm.taraResidual` (az + en); test financeTaraBw3a T-1; live 1280 714 × 13, 390 312 × 26         |
+| T-2  | built    | same line only with a count (`taraMilli(line.qty) > 0`); test T-2                                                                                                                |
+| T-3  | built    | no-price line kept (`!answer.hasPrice`); test T-3                                                                                                                                |
+| T-4  | built    | `finance.incomeForm.taraHelp` rewritten (az + en); test T-4                                                                                                                      |
+| T-5  | built    | `src/mocks/handlers/finance.ts` `writeSaleTara` receipts only; schema `tara.lines[].value` dropped; test T-5; live «Export tarası» search empty                                  |
+| T-6  | api-need | AN-281 (Q465 a: tara depreciation / residual not modelled in the mock maya); test T-6 (maya explain unchanged by the save)                                                       |
+| T-7  | built    | load card: «İstehsal» only (live sale detail at 1280 / 390); test T-7                                                                                                            |
+| T-8  | built    | one POST on a double click (live 1); test T-8                                                                                                                                    |
+| T-9  | built    | FC2 B-18 re-run green                                                                                                                                                            |
+| T-10 | built    | `src/features/materials/components/TaraReceiptForm.tsx` toggle and `link` for qaldı only; test T-10, materialsTaraReceiptMoney I-11; live 640 × 678 (proto 764 − toggle 74 − 12) |
+| T-11 | built    | qaldı unchanged; B11d2 I-13 .. I-17 re-run green; live text = P:11783 second branch                                                                                              |
+| T-12 | built    | test T-12, materialsTaraReceiptMoney I-18                                                                                                                                        |
+| T-13 | built    | `src/mocks/handlers/tara.ts` `moneyRecord` qaldı only, `src/features/materials/api/taraApi.ts` `moneyRecord {docNo}`; test T-13, journal G-9                                     |
+| T-14 | built    | journal G-9 (qaldı) and G-17 (voided income, now on TA-014) green                                                                                                                |
+| T-15 | built    | seed MS-002 note «Karton qutu və etiketlər — avqust» (`src/mocks/finance.ts`); test T-15; count tests I-17 / I-18 moved to SR-001 tied to TA-001                                 |
+| T-16 | built    | category unchanged; test T-16 (sahib@, muhasib@); live muhasib@ category list has «Qablaşdırma»                                                                                  |
+| T-17 | built    | `taraExpenseStateSchema`, `TaraExpenseState`, FinanceView branch and ExpenseDrawer `tara` deleted; test T-17                                                                     |
+| T-18 | built    | `materials.tara.move.moneyToggle` rewritten (az + en); test T-18, materialsTaraReceiptMoney I-1                                                                                  |
+
+Tests seen red before the code: T-1, T-4, T-5 + T-8, T-6 + T-7, T-10, T-12, T-13, T-15, T-17, T-18 (10 of 14); T-2, T-3,
+T-16 × 2 were green before (guards of what stays). Pre-existing, not from BW3a: at 390 the load card table scrolls inside
+its `overflow-x-auto` box (520 / 274), the «Hara» input scrolls its own text (172 / 145); the shipment line kind `TARA`
+(`schemas.ts`, `records.ts`) has no producer (dead branch, mentioned, not deleted).
 
 ## Slices
 

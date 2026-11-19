@@ -2244,7 +2244,7 @@ function journalCheck(farmId: string, product: string, quantityGram: number) {
 /**
  * The sale's tara block (P:15561-15565, P:15688-15699): the active types of the sale's farm with their farm balance;
  * per line its balance, over it (lines of one type add up: no negative balance, 3.07-materials.md:243, where the
- * prototype checks each row alone), and what a priced non-returning line books (qty × the type price).
+ * prototype checks each row alone) and a priced type. No value: a non-returning line books nothing (owner Q453 b).
  */
 function saleTara(data: IncomePreviewData) {
   const calc = taraCalc(db.taraMoves, db.taraTypes);
@@ -2261,15 +2261,13 @@ function saleTara(data: IncomePreviewData) {
     lines: (data.taraLines ?? []).map((line) => {
       const type = types.find((item) => item.id === line.typeId);
       const qty = Math.max(0, line.quantityMilli);
-      if (!type) return { balanceMilli: null, isOver: qty > 0, hasPrice: false, value: null };
+      if (!type) return { balanceMilli: null, isOver: qty > 0, hasPrice: false };
       const sum = (taken.get(type.id) ?? 0) + qty;
       taken.set(type.id, sum);
-      const price = type.price ?? 0;
       return {
         balanceMilli: balanceOf(type.id),
         isOver: sum > balanceOf(type.id) + 4,
-        hasPrice: price > 0,
-        value: !line.returns && price > 0 && qty > 0 ? Math.round((qty * price) / 1000) : null,
+        hasPrice: (type.price ?? 0) > 0,
       };
     }),
   };
@@ -2497,20 +2495,16 @@ function recordIncome(request: Request, data: IncomeData, isSale: boolean) {
 }
 
 /**
- * The sale's tara (P:15711-15724), checked by `incomeViolation`: one receipt per line from the sale's farm to the
- * customer on the sale date, `gonder` when it returns, else `satis` «… · qayıtmır»; the priced non-returning lines book
- * one automatic «Qablaşdırma» expense (3.08-finance.md:185): retro, so the kassa does not move (the money left at the
- * tara purchase), into the sale's load cost (`gsLinks`, the shipment link) and out of the sort maya (3.08:179).
+ * The sale's tara (P:15711-15720), checked by `incomeViolation`: one receipt per line from the sale's farm to the
+ * customer on the sale date, `gonder` when it returns, else `satis` «… · qayıtmır». No expense record: tara that leaves
+ * with a sale reaches maya by depreciation and its residual value (owner Q453 b, Z-07 b, BR-54; not modelled, Q465 a).
  */
 function writeSaleTara(request: Request, data: IncomeData, sale: FinanceEvent) {
   const party = partyName(sale.partyId) ?? '';
-  const lines = saleTara(data).lines;
-  const packed: string[] = [];
-  let value = 0;
-  (data.taraLines ?? []).forEach((line, index) => {
+  (data.taraLines ?? []).forEach((line) => {
     const type = db.taraTypes.find((item) => item.id === line.typeId);
     if (!type) return;
-    const { id } = writeTaraMove(request, {
+    writeTaraMove(request, {
       farmId: sale.farmId,
       kind: line.returns ? 'gonder' : 'satis',
       typeId: type.id,
@@ -2521,30 +2515,7 @@ function writeSaleTara(request: Request, data: IncomeData, sale: FinanceEvent) {
       date: sale.businessDate,
       note: `Satış yükü ilə — ${sale.docNo}${line.returns ? '' : ' · qayıtmır'}`,
     });
-    const lineValue = lines[index]?.value ?? 0;
-    if (lineValue > 0) {
-      value += lineValue;
-      packed.push(`${decimal(line.quantityMilli, 1000)} ${type.name} (${id})`);
-    }
   });
-  if (value === 0) return;
-  db.financeEvents = [
-    financeEvent({
-      farmId: sale.farmId,
-      docNo: nextFinanceDocNo('MS'),
-      kind: 'EXPENSE',
-      categoryId: `fc-${sale.farmId}-packaging`,
-      amount: value,
-      payment: 'RETRO',
-      partyId: sale.partyId,
-      businessDate: sale.businessDate,
-      note: `Export tarası — ${packed.join(', ')} · satış: ${sale.docNo}`,
-      shipmentIds: [sale.id],
-      createdAt: new Date().toISOString(),
-      createdById: userFromRequest(request)?.id ?? null,
-    }),
-    ...db.financeEvents,
-  ];
 }
 
 const perKgE4 = (cost: number, gram: number) =>
@@ -3578,7 +3549,7 @@ const SHIP_REMINDER_DAYS = 30;
  * (live, N5) + its linked expenses, an expense over several loads shared by weight (P:12309). No variety cost price =
  * incomplete: the known part stays, no net. A closed load keeps the figures of its closing (P:12339, P:16031); age and
  * reminder stay live. A lot sale costs its lots at their sort maya (F2-01); the season is the crop season of the earliest
- * live lot or the sale (P:12511). Not modelled: unreturned tara (AN-90).
+ * live lot or the sale (P:12511). No tara line: the backend's shipment figures exclude tara (owner Q453 b).
  */
 function shipmentCards(farmIds: string[]) {
   const today = todayIso();

@@ -150,7 +150,9 @@ test('I-14 .. I-17: a row opens «Tara qəbzi — {id}» with the backend value;
   await user.click(dialog.getByRole('button', { name: 'Bağla' }));
   await user.click(await rowOf('TA-006'));
   dialog = within(await screen.findByRole('dialog', { name: 'Tara qəbzi — TA-006' }));
-  expect(pairs()).toContain('Pul qeydiMayaya yazılıb — MS-002');
+  // satış writes no money record (owner Q453 b, BW3a T-13): the value stays, no «Pul qeydi» row.
+  expect(pairs()).toContain('Dəyər (kataloq qiyməti ilə)30 ₼');
+  expect(pairs().some((pair) => pair.startsWith('Pul qeydi'))).toBe(false);
   await user.click(dialog.getByRole('button', { name: 'Bağla' }));
   await user.click(await rowOf('TA-014'));
   dialog = within(await screen.findByRole('dialog', { name: 'Tara qəbzi — TA-014' }));
@@ -249,7 +251,8 @@ test('G-5, G-6: the receipt detail uses the sectioned card; the key never shrink
   const box = await screen.findByRole('dialog', { name: 'Tara qəbzi — TA-006' });
   // The header strip has its own 22px sides (P:6430); the card frame is checked by the round 2 test.
   expect(box.firstElementChild).toHaveClass('px-[22px]');
-  expect(within(box).getByText('Pul qeydi')).toHaveClass('flex-none');
+  // The longest key since satış lost its «Pul qeydi» row (owner Q453 b, BW3a).
+  expect(within(box).getByText('Dəyər (kataloq qiyməti ilə)')).toHaveClass('flex-none');
 });
 
 test('G-8: the seed has a transfer back: the «Qaytarma» chip and «Qaytarma (bağlararası)»', async () => {
@@ -324,29 +327,40 @@ test('G-5, G-21: the sectioned card keeps the card rules: 26px 34px from 960 px,
   expect(box.firstElementChild).toHaveClass('pb-[10px]');
 });
 
-test('G-9: the seed links TA-006 to its packaging expense MS-002', async () => {
+test('G-9 (owner Q453 b, BW3a T-13): the satış receipt TA-006 has its value and no «Pul qeydi» row', async () => {
   const { user } = await openTara();
   const card = await journal();
   await user.click(
     (await card.findAllByRole('row')).find((item) => item.textContent.startsWith('TA-006'))!,
   );
   const dialog = within(await screen.findByRole('dialog', { name: 'Tara qəbzi — TA-006' }));
-  expect(await dialog.findByText('Mayaya yazılıb — MS-002')).toBeVisible();
+  expect(await dialog.findByText('Dəyər (kataloq qiyməti ilə)')).toBeVisible();
+  expect(dialog.queryByText('Pul qeydi')).toBeNull();
 });
 
 test('G-17: a voided money record is no link (P:8209 `finAct`)', async () => {
-  db.financeEvents = db.financeEvents.map((event) =>
-    event.docNo === 'MS-002' ? { ...event, status: 'VOID' as const } : event,
-  );
+  // The qaldı receipt TA-014 with its income, the income voided (the satış expense of the seed is gone, owner Q453 b).
+  const template = db.financeEvents.find((event) => event.kind === 'INCOME')!;
+  db.financeEvents = [
+    ...db.financeEvents,
+    {
+      ...template,
+      id: 'fe-tara',
+      docNo: 'GS-777',
+      farmId: 'f1',
+      note: 'Tara onlarda qaldı — 1 Taxta palet (TA-014)',
+      status: 'VOID' as const,
+    },
+  ];
   const { user } = await openTara();
   const card = await journal();
   await user.click(
-    (await card.findAllByRole('row')).find((item) => item.textContent.startsWith('TA-006'))!,
+    (await card.findAllByRole('row')).find((item) => item.textContent.startsWith('TA-014'))!,
   );
-  const dialog = within(await screen.findByRole('dialog', { name: 'Tara qəbzi — TA-006' }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Tara qəbzi — TA-014' }));
   expect(
     await dialog.findByText(
-      'YAZILMAYIB — yuxarıdakı dəyər yalnız məlumatdır (açılan formda imtina edilib)',
+      'YAZILMAYIB — yuxarıdakı dəyər yalnız məlumatdır (açılan formda imtina edilib; istəsəniz Gəlir → Xidmət/Digər ilə yazın)',
     ),
   ).toBeVisible();
 });

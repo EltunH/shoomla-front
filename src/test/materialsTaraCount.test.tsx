@@ -12,7 +12,7 @@ import { BASE_TERMS } from './terms';
 
 // S3 B11e1 (audit M-02, AN-90): «Tara sayımı», the type delete and «Say balansı köhnə qaldı» (inventory
 // docs/inventory/materials-tara-count.md, map wiki/prototype/Materials Tara Modals Logic.md §5, §7, §8). Mock seed
-// on Quba Bağı: Plastik yeşik first active type; MS-002 names its receipt «(TA-006)».
+// on Quba Bağı: Plastik yeşik first active type; the void tests tie SR-001 to the alış receipt TA-001.
 const t = i18n.t.bind(i18n);
 const plain = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, ' ').trim();
 const INTRO =
@@ -214,11 +214,9 @@ test('I-14, I-15, I-16: delete — a type with receipts is refused, one without 
   );
 });
 
-test('I-17, I-18: voiding MS-002 (tied to TA-006) shows «Say balansı köhnə qaldı»; «Sayıma keç» opens the count', async () => {
-  signInAs('sahib@shoomla.az');
-  const { user } = renderApp(`${MODULE_PATHS.finance}?tab=opex`);
+async function voidRecord(user: UserEvent, docNo: string) {
   await user.click(
-    await screen.findByRole('button', { name: t('finance.expenses.voidOf', { docNo: 'MS-002' }) }),
+    await screen.findByRole('button', { name: t('finance.expenses.voidOf', { docNo }) }),
   );
   const dialog = within(
     await screen.findByRole('dialog', { name: t('finance.voidPayment.title') }),
@@ -228,37 +226,41 @@ test('I-17, I-18: voiding MS-002 (tied to TA-006) shows «Say balansı köhnə q
     'səhv',
   );
   await user.click(dialog.getByRole('button', { name: t('finance.voidPayment.confirm') }));
+}
+/**
+ * A record tied to a tara receipt: the alış Sərmayə names its receipt (`handlers/tara.ts`, «Tara alışı — … (TA-NNN)»).
+ * Since BW3a no Məsrəf is tied to one (owner Q453 b): SR-001 is tied to the alış TA-001 here.
+ */
+function tieSr001() {
+  db.financeEvents = db.financeEvents.map((event) =>
+    event.docNo === 'SR-001' ? { ...event, note: 'Tara alışı — 100 ədəd (TA-001)' } : event,
+  );
+}
+const STALE =
+  'SR-001 pul qeydi TA-001 tara qəbzinə bağlı idi. Ləğv yalnız PULU geri götürdü — say balansı dəyişmədi (iki ayrı sənəd). Alış özü səhv idisə, sayımla balansı da düzəldin.';
+
+test('I-17, I-18: voiding SR-001 (tied to TA-001) shows «Say balansı köhnə qaldı»; «Sayıma keç» opens the count', async () => {
+  tieSr001();
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(`${MODULE_PATHS.finance}?tab=capex`);
+  await voidRecord(user, 'SR-001');
   const stale = within(await screen.findByRole('dialog', { name: 'Say balansı köhnə qaldı' }));
-  expect(
-    stale.getByText(
-      'MS-002 pul qeydi TA-006 tara qəbzinə bağlı idi. Ləğv yalnız PULU geri götürdü — say balansı dəyişmədi (iki ayrı sənəd). Alış özü səhv idisə, sayımla balansı da düzəldin.',
-    ),
-  ).toBeVisible();
+  expect(stale.getByText(STALE)).toBeVisible();
   await user.click(stale.getByRole('button', { name: 'Sayıma keç' }));
   expect(await screen.findByRole('dialog', { name: COUNT })).toBeVisible();
   expect(await screen.findByText(INTRO)).toBeVisible();
 });
 
 test('I-17: «Aydındır» closes it; a void of a record without a receipt shows nothing', async () => {
+  tieSr001();
   signInAs('sahib@shoomla.az');
-  const { user } = renderApp(`${MODULE_PATHS.finance}?tab=opex`);
-  for (const docNo of ['MS-001', 'MS-002']) {
-    await user.click(
-      await screen.findByRole('button', { name: t('finance.expenses.voidOf', { docNo }) }),
-    );
-    const dialog = within(
-      await screen.findByRole('dialog', { name: t('finance.voidPayment.title') }),
-    );
-    await user.type(
-      dialog.getByRole('textbox', { name: t('finance.voidPayment.reasonLabel') }),
-      'səhv',
-    );
-    await user.click(dialog.getByRole('button', { name: t('finance.voidPayment.confirm') }));
-    expect(await screen.findByText(t('finance.voidExpense.done', { docNo }))).toBeVisible();
-    if (docNo === 'MS-001') {
-      expect(screen.queryByRole('dialog', { name: 'Say balansı köhnə qaldı' })).toBeNull();
-    }
-  }
+  const { user, router } = renderApp(`${MODULE_PATHS.finance}?tab=opex`);
+  await voidRecord(user, 'MS-001');
+  expect(await screen.findByText(t('finance.voidExpense.done', { docNo: 'MS-001' }))).toBeVisible();
+  expect(screen.queryByRole('dialog', { name: 'Say balansı köhnə qaldı' })).toBeNull();
+  await act(() => router.navigate(`${MODULE_PATHS.finance}?tab=capex`));
+  await voidRecord(user, 'SR-001');
+  expect(await screen.findByText(t('finance.voidExpense.done', { docNo: 'SR-001' }))).toBeVisible();
   const stale = within(await screen.findByRole('dialog', { name: 'Say balansı köhnə qaldı' }));
   await user.click(stale.getByRole('button', { name: 'Aydındır' }));
   expect(screen.queryByRole('dialog', { name: 'Say balansı köhnə qaldı' })).toBeNull();
@@ -279,20 +281,11 @@ test('I-18: «Sayıma keç» in «Bütün bağlar» asks for a farm outside the 
   const spy = vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => {
     errors.push(args.map(String).join(' '));
   });
+  tieSr001();
   signInAs('sahib@shoomla.az');
   useFarmScopeStore.getState().select(ALL_FARMS);
-  const { user } = renderApp(`${MODULE_PATHS.finance}?tab=opex`);
-  await user.click(
-    await screen.findByRole('button', { name: t('finance.expenses.voidOf', { docNo: 'MS-002' }) }),
-  );
-  const dialog = within(
-    await screen.findByRole('dialog', { name: t('finance.voidPayment.title') }),
-  );
-  await user.type(
-    dialog.getByRole('textbox', { name: t('finance.voidPayment.reasonLabel') }),
-    'səhv',
-  );
-  await user.click(dialog.getByRole('button', { name: t('finance.voidPayment.confirm') }));
+  const { user } = renderApp(`${MODULE_PATHS.finance}?tab=capex`);
+  await voidRecord(user, 'SR-001');
   const stale = within(await screen.findByRole('dialog', { name: 'Say balansı köhnə qaldı' }));
   await user.click(stale.getByRole('button', { name: 'Sayıma keç' }));
   expect(await screen.findByRole('alert')).toHaveTextContent(t('materials.tara.needFarm'));

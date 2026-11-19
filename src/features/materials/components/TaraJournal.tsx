@@ -86,17 +86,8 @@ function ReceiptDialog({ id, onClose }: { id: string; onClose: () => void }) {
               [
                 t('materials.tara.receipt.money'),
                 data.moneyRecord.docNo
-                  ? t(
-                      data.moneyRecord.kind === 'INCOME'
-                        ? 'materials.tara.receipt.moneyIncome'
-                        : 'materials.tara.receipt.moneyExpense',
-                      { docNo: data.moneyRecord.docNo },
-                    )
-                  : t(
-                      data.kind === 'qaldi'
-                        ? 'materials.tara.receipt.moneyNoneLeft'
-                        : 'materials.tara.receipt.moneyNone',
-                    ),
+                  ? t('materials.tara.receipt.moneyIncome', { docNo: data.moneyRecord.docNo })
+                  : t('materials.tara.receipt.moneyNoneLeft'),
               ],
             ] as [string, string][])
           : []),

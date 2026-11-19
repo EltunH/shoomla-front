@@ -5,11 +5,7 @@ import { useNavigate } from 'react-router';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { MILLI, QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
 import { useCurrentUser } from '@/features/auth';
-import {
-  financePermissions,
-  type TaraExpenseState,
-  type TaraIncomeState,
-} from '@/features/finance';
+import { financePermissions, type TaraIncomeState } from '@/features/finance';
 import { todayIso } from '@/features/plantings';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
@@ -55,8 +51,8 @@ export type TaraMovePrefill = {
 };
 
 /**
- * `finOn`: the alış money toggle (P:11632, default on); `maya`: the one flag of the satış maya and the qaldı income
- * toggles (`maya !== false`, P:11663, P:11691), kept over a kind change like every other field (P:11620).
+ * `finOn`: the alış money toggle (P:11632, default on); `maya`: the qaldı income toggle (`maya !== false`, P:11663), kept
+ * over a kind change like every other field (P:11620). satış has no toggle: no expense for tara (owner Q453 b).
  */
 type FormState = TaraMovePrefill &
   TaraMoneyState & {
@@ -182,8 +178,9 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
         ? positive(form.amount, QEPIK_PER_MANAT)
         : (data?.value ?? 0)
       : 0;
-  // satış / qaldı with a value and the toggle on open the Məsrəf / Gəlir drawer (P:11663, P:11691).
-  const link = canMoney && form.maya && data?.value ? data.moneyLink : null;
+  // qaldı with a value and the toggle on opens the Gəlir drawer (P:11663).
+  const link =
+    canMoney && form.kind === 'qaldi' && form.maya && data?.value ? data.moneyLink : null;
 
   const failed = data ? firstError(form, qtyMilli, moneyQepik, data, fromList, toList) : null;
   const error = failed && t(`materials.tara.move.errors.${failed.key}`, failed.values);
@@ -228,7 +225,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
     const noteValues = { qty: taraRaw(qtyMilli), name: data.type?.name ?? '' };
     // qaldı with the income toggle: nothing is written here; the Gəlir drawer writes the receipt with the income
     // (P:11663-11670, P:15713-15725).
-    if (form.kind === 'qaldi' && link) {
+    if (link) {
       toast.success(t('materials.tara.money.incomeOpened'));
       onClose();
       void navigate(`${MODULE_PATHS.finance}?tab=income`, {
@@ -263,22 +260,6 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
                 ),
           );
           onClose();
-          // satış with the maya toggle: the receipt is written, then the Məsrəf drawer opens prefilled (P:11691).
-          if (form.kind === 'satis' && link) {
-            toast.success(t('materials.tara.money.expenseOpened'));
-            void navigate(`${MODULE_PATHS.finance}?tab=opex`, {
-              state: {
-                taraExpense: {
-                  farmId: homeFarm,
-                  date: form.date,
-                  categoryId: link.categoryId,
-                  party: link.party,
-                  amount: data.value ?? 0,
-                  note: t('materials.tara.money.expenseNote', { ...noteValues, id: created.id }),
-                },
-              } satisfies TaraExpenseState,
-            });
-          }
         },
         (failure: unknown) => toast.error(writeErrorText(failure)),
       ),
@@ -490,14 +471,9 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
               )}
             </>
           )}
-          {canMoney && (form.kind === 'satis' || form.kind === 'qaldi') && data.value ? (
+          {canMoney && form.kind === 'qaldi' && data.value ? (
             <MoneyToggleRow
-              text={t(
-                form.kind === 'satis'
-                  ? 'materials.tara.move.mayaToggle'
-                  : 'materials.tara.move.incomeToggle',
-                { amount: formatMoney(data.value) },
-              )}
+              text={t('materials.tara.move.incomeToggle', { amount: formatMoney(data.value) })}
               checked={form.maya}
               onChange={(maya) => set({ maya })}
             />

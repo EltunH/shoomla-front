@@ -1909,7 +1909,7 @@ proto|app [width]`).
   batch's residual value into maya (`3.07-tara.md:248`), which only the backend knows (`recheck-2026-11-19.md:103`).
   Choices: a) the text without a figure; b) the backend's residual value from a sale preview (api-need, «—» until it
   exists); c) keep qty × price labelled «kataloq qiyməti ilə». Default: a.
-- Tövsiyəm: a (no figure the backend does not give). Built: not yet (BW3a builds the default).
+- Tövsiyəm: a (no figure the backend does not give). Built: a (BW3a, 2026-11-19: «Qalıq dəyəri amortizasiya ilə mayaya düşür — ayrıca xərc yazılmır, kassaya toxunmur.»).
 - Cavab:
 
 ### Q465 - BW3: tara depreciation in the mock maya
@@ -1918,7 +1918,7 @@ proto|app [width]`).
   maya as TARA (`docs/backend/w9/cmp-finance.md:62`); the mock has no value batches, so after BW3 the mock maya shows no
   tara line. Choices: a) not modelled in BW3, an API need names the maya line; b) model batches and depreciation in the
   mock now (a slice of its own). Default: a.
-- Tövsiyəm: a. Built: not yet (BW3a builds the default).
+- Tövsiyəm: a. Built: a (BW3a, 2026-11-19; AN-281).
 - Cavab:
 
 ### Q466 - BW3: the tara purchase money toggle text («mayaya düşmür»)
@@ -1927,7 +1927,7 @@ proto|app [width]`).
   (ziyan) və satışla gedən tara düşür» (P:11787, az `:3030`); Z-07 b says the purchase value reaches maya by monthly
   depreciation and nothing leaves as an expense with a sale. Choices: a) rewrite the text to Z-07 b; b) keep the
   prototype text. Default: a.
-- Tövsiyəm: a. Built: not yet (BW3a builds the default).
+- Tövsiyəm: a. Built: a (BW3a, 2026-11-19).
 - Cavab:
 
 ### Q467 - BW3b: the tara deposit in the kassa (owner Q460 a)

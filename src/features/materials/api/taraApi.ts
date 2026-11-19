@@ -169,10 +169,8 @@ const receiptsSchema = z.object({
 const receiptDetailSchema = receiptRowSchema.extend({
   /** |qty| × the type's price, qepik; null without a price or money (a count: the difference). */
   value: z.number().int().nullable(),
-  /** `qaldi` / `satis` with a value: the money record it needs, `docNo` null when none was written. */
-  moneyRecord: z
-    .object({ kind: z.enum(['INCOME', 'EXPENSE']), docNo: z.string().nullable() })
-    .nullable(),
+  /** `qaldi` with a value: its income record, `docNo` null when none was written (satış has none, owner Q453 b). */
+  moneyRecord: z.object({ docNo: z.string().nullable() }).nullable(),
   who: z.string().nullable(),
   createdAt: z.string().nullable(),
 });
@@ -249,15 +247,13 @@ const movePreviewSchema = z.object({
   openDeposit: z.number().int().nullable(),
   depositOver: z.boolean(),
   /**
-   * satış / qaldı with a value (S3 B11d2): what the Məsrəf or Gəlir drawer is prefilled with (P:11667, P:11691) — the
-   * number the next receipt gets (the pending «qaldı» note names it), the «Hara» (satış) or «Haradan» (qaldı) party as a
-   * registry party (null when none matches) and, for satış, the farm's «Qablaşdırma» expense category.
+   * qaldı with a value (S3 B11d2): what the Gəlir drawer is prefilled with (P:11667) — the number the next receipt gets
+   * (the pending note names it) and the «Haradan» party as a registry party (null when none matches).
    */
   moneyLink: z
     .object({
       nextId: z.string(),
       party: z.object({ id: z.string(), name: z.string() }).nullable(),
-      categoryId: z.string().nullable(),
     })
     .nullable(),
 });

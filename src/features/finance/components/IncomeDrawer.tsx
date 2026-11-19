@@ -143,7 +143,7 @@ function phiText(phi: NonNullable<IncomePreview['phi']>, isExport: boolean, t: T
  * F1 «Yeni gəlir» (FINANCE_SPEC 3.1, P:5664-5832, logic P:15340-15500): a product sale or income without a product, paid,
  * on credit (due date, beh) or an old record. The amount, the stock line, the PHI gate and the due and beh checks are
  * the backend's preview (AN-96, AN-122); the lot block «Lotdan götür» is R-43 (AN-111); the tara block's types,
- * balances and values too (AN-90), the save writes its receipts and the «Qablaşdırma» expense.
+ * balances too (AN-90), the save writes its receipts and no expense (owner Q453 b).
  */
 export function IncomeDrawer({
   activeFarmId,
@@ -1219,17 +1219,18 @@ export function IncomeDrawer({
                           {t('finance.incomeForm.taraOver')}
                         </p>
                       )}
-                      {/* «Qayıtmır»: the value once a count is typed, or no price (owner Q373 a). */}
+                      {/* «Qayıtmır»: the residual value line once a count is typed, or no price (owner Q373 a); no
+                          figure and no expense (owner Q453 b, Q464 a). */}
                       {!line.returns &&
                         line.typeId !== '' &&
                         answer &&
-                        (answer.value || !answer.hasPrice) && (
+                        (taraMilli(line.qty) > 0 || !answer.hasPrice) && (
                           <p className="mt-1 text-caption font-semibold text-warning">
-                            {answer.value
-                              ? t('finance.incomeForm.taraValue', {
-                                  amount: formatMoney(answer.value),
-                                })
-                              : t('finance.incomeForm.taraNoPrice')}
+                            {t(
+                              answer.hasPrice
+                                ? 'finance.incomeForm.taraResidual'
+                                : 'finance.incomeForm.taraNoPrice',
+                            )}
                           </p>
                         )}
                     </div>

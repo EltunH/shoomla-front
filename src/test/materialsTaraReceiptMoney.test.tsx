@@ -11,18 +11,17 @@ import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { BASE_TERMS } from './terms';
 
-// S3 B11d2 (audit M-02, AN-90): the money toggles of «Tara qəbzi» — the alış Sərmayə block, the satış maya toggle into a
-// prefilled Məsrəf drawer, the qaldı income toggle into a prefilled Gəlir drawer with the pending receipt — and owner
+// S3 B11d2 (audit M-02, AN-90): the money toggles of «Tara qəbzi» — the alış Sərmayə block, the qaldı income toggle into
+// a prefilled Gəlir drawer with the pending receipt (satış has no toggle since BW3a, owner Q453 b) — and owner
 // Q91 a (inventory docs/inventory/materials-tara-receipt-money.md, map wiki/prototype/Materials Tara Modals Logic.md
 // §4). Mock seed on Quba Bağı: Plastik yeşik 3 ₼, 43 in the store, 35 at «Bakı Marketləri ASC»; 34 receipts.
 const t = i18n.t.bind(i18n);
 const plain = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, ' ').trim();
 const INTRO =
   'Hərəkət yalnız qəbzlə («Yeni tara qəbzi» — yuxarı sağda) — düzəliş əks qəbzdir; sayımda cəmi yazırsınız, fərqi sistem tapır.';
+// Owner Q466 a (BW3a T-18): the alış value reaches maya by monthly depreciation (Z-07 b).
 const MONEY =
-  'Pul qeydi yazılsın — SƏRMAYƏ (kapital, mayaya düşmür). Uzunömürlü tara aktivdir; xərcə yalnız itki/əskik (ziyan) və satışla gedən tara düşür.';
-const MAYA = (amount: string) =>
-  `Yeşiyin dəyəri məhsul MAYASINA yazılsın (${amount}) — export tarasıdır: pulu ayrıca alınmır, meyvənin qiymətinin içindədir. Saxlayanda Məsrəf formu avto-dolu açılacaq (Qablaşdırma).`;
+  'Pul qeydi yazılsın — SƏRMAYƏ. Dəyəri hər ay amortizasiya ilə mayaya düşür; qırılan / əskik taranın qalığı Ziyana.';
 const INCOME = (amount: string) =>
   `Tara ayrıca SATILIB — dəyərini gəlir kimi yaz (${amount}). Saxlayanda Gəlir formu açılacaq (Xidmət/Digər).`;
 
@@ -228,54 +227,35 @@ test('I-10: alış on Nisyə with a due date: «(nisyə → verəcək)»; amount
   expect(db.financeEvents).toHaveLength(events);
 });
 
-test('I-11, I-12: satış with the maya toggle: the receipt, then the Məsrəf drawer prefilled', async () => {
+test('I-11, I-12 (owner Q453 b, BW3a T-10): satış with a value has no maya toggle and writes the receipt alone', async () => {
   const { user } = await openTara();
   const form = await openForm(user, 'satis');
-  // no value without a quantity: no toggle
-  expect(form.queryByRole('switch')).toBeNull();
   await setQty(user, form, '1');
   await pick(user, form, /^Hara\b/, 'Bakı Marketləri ASC');
-  expect(await findSw(form, MAYA('3 ₼'))).toBeChecked();
+  await waitFor(() => expect(form.getByTestId('tara-value')).toBeVisible());
+  expect(form.queryByRole('switch')).toBeNull();
+  const records = db.financeEvents.length;
   await waitFor(() => expect(save(form)).toBeEnabled());
   await user.click(save(form));
   expect(await screen.findByText('TA-035 yazıldı')).toBeVisible();
-  expect(
-    await screen.findByText('Məsrəf formu açıldı — yoxlayıb saxlayın (avto-doldurulub).'),
-  ).toBeVisible();
   expect(db.taraMoves.find((move) => move.id === 'TA-035')).toMatchObject({ kind: 'satis' });
-  const drawer = within(await screen.findByRole('dialog', { name: 'Yeni məsrəf' }));
-  await waitFor(() =>
-    expect(drawer.getByRole('combobox', { name: /^Kateqoriya/ })).toHaveValue('Qablaşdırma'),
-  );
-  expect(drawer.getByRole('combobox', { name: /^Tərəf/ })).toHaveValue('Bakı Marketləri ASC');
-  expect(drawer.getByRole('textbox', { name: /^Məbləğ/ })).toHaveValue('3');
-  expect(drawer.getByLabelText(/^Tarix/)).toHaveValue(todayIso());
-  expect(drawer.getByRole('textbox', { name: /^Qeyd/ })).toHaveValue(
-    'Export tarası — 1 Plastik yeşik (TA-035)',
-  );
-  expect(drawer.getByRole('button', { name: 'Ödənildi' })).toHaveAttribute('aria-pressed', 'true');
-  // closing it writes nothing more and says nothing
-  await user.click(drawer.getByRole('button', { name: t('common.actions.cancel') }));
-  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Yeni məsrəf' })).toBeNull());
-  expect(screen.queryByText(/YAZILMADI/)).toBeNull();
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(db.financeEvents).toHaveLength(records);
 });
 
-test('I-12, I-18: satış with the toggle off writes the receipt only; the flag is kept over a kind change', async () => {
+test('I-18 (BW3a T-12): the qaldı income flag is kept over a kind change through satış, which has no toggle', async () => {
   const { user } = await openTara();
-  const form = await openForm(user, 'satis');
+  const form = await openForm(user, 'qaldi');
+  await pick(user, form, /^Haradan/, 'Bakı Marketləri ASC');
   await setQty(user, form, '1');
-  await user.click(await findSw(form, MAYA('3 ₼')));
-  // qaldı shares the flag (`maya`): it is off there too
+  await user.click(await findSw(form, INCOME('3 ₼')));
+  await user.selectOptions(form.getByRole('combobox', { name: 'Qəbz növü' }), 'satis');
+  await pick(user, form, /^Hara\b/, 'Bakı Marketləri ASC');
+  await waitFor(() => expect(form.getByTestId('tara-value')).toBeVisible());
+  expect(form.queryByRole('switch')).toBeNull();
   await user.selectOptions(form.getByRole('combobox', { name: 'Qəbz növü' }), 'qaldi');
   await pick(user, form, /^Haradan/, 'Bakı Marketləri ASC');
   expect(await findSw(form, INCOME('3 ₼'))).not.toBeChecked();
-  await user.selectOptions(form.getByRole('combobox', { name: 'Qəbz növü' }), 'satis');
-  await pick(user, form, /^Hara\b/, 'Bakı Marketləri ASC');
-  await waitFor(() => expect(save(form)).toBeEnabled());
-  await user.click(save(form));
-  expect(await screen.findByText('TA-035 yazıldı')).toBeVisible();
-  expect(screen.queryByRole('dialog')).toBeNull();
-  expect(screen.queryByText(/Məsrəf formu açıldı/)).toBeNull();
 });
 
 test('I-13, I-14, I-15: qaldı with the income toggle: nothing written, the Gəlir drawer; closing it writes nothing', async () => {
@@ -335,10 +315,7 @@ test('I-16: the Gəlir drawer saved writes the receipt and the income together',
   const income = db.financeEvents.find((event) => (event.note ?? '').includes('(TA-035)'));
   expect(income).toMatchObject({ kind: 'INCOME', amount: 300, partyId: 'pty-c-01' });
   // the receipt detail «Pul qeydi» finds it (P:11600-11606)
-  expect((await taraApi.receipt('TA-035')).moneyRecord).toEqual({
-    kind: 'INCOME',
-    docNo: income!.docNo,
-  });
+  expect((await taraApi.receipt('TA-035')).moneyRecord).toEqual({ docNo: income!.docNo });
   // no «yazılmadı» toast on the way out
   expect(screen.queryByText(/YAZILMADI/)).toBeNull();
 });

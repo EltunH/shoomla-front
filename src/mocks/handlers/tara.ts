@@ -357,17 +357,16 @@ function receiptDetail(move: TaraMove, money: boolean) {
   return {
     ...receiptRow(move, money),
     value: money && value > 0 ? value : null,
-    // The money record whose note names the receipt «({id})» (P:11600-11606): income for qaldi, expense for satis.
+    // The income whose note names a qaldı receipt «({id})» (P:11600-11606); satış writes none (owner Q453 b).
     moneyRecord:
-      money && value > 0 && (move.kind === 'qaldi' || move.kind === 'satis')
+      money && value > 0 && move.kind === 'qaldi'
         ? {
-            kind: move.kind === 'qaldi' ? ('INCOME' as const) : ('EXPENSE' as const),
             docNo:
               db.financeEvents.find(
                 (event) =>
                   // A voided record is no link (`finAct`, P:8209, gate B11c G-17).
                   event.status !== 'VOID' &&
-                  event.kind === (move.kind === 'qaldi' ? 'INCOME' : 'EXPENSE') &&
+                  event.kind === 'INCOME' &&
                   (event.note ?? '').includes(`(${move.id})`),
               )?.docNo ?? null,
           }
@@ -524,26 +523,16 @@ function movePreview(draft: Draft, request: Request) {
         FARMS.map((farm) => farm.id),
       )
     : null;
-  // satış / qaldı with a value (S3 B11d2): the Məsrəf / Gəlir drawer prefill — the next number, the party, «Qablaşdırma».
-  const isLinked = value > 0 && (draft.kind === 'satis' || draft.kind === 'qaldi');
-  const partyLoc = draft.kind === 'satis' ? draft.to : draft.from;
-  const moneyLink = isLinked
-    ? {
-        nextId: nextMoveId(),
-        party: partyLoc?.startsWith('p:')
-          ? partyByName(
-              partyLoc.slice(2),
-              homeFarm,
-              draft.kind === 'satis' ? ['SUPPLIER', 'LANDOWNER'] : ['CUSTOMER'],
-            )
-          : null,
-        categoryId:
-          draft.kind === 'satis'
-            ? (FINANCE_CATEGORIES.find((item) => item.id === `fc-${homeFarm}-packaging`)?.id ??
-              null)
+  // qaldı with a value (S3 B11d2): the Gəlir drawer prefill — the next number and the party. satış: none (owner Q453 b).
+  const moneyLink =
+    value > 0 && draft.kind === 'qaldi'
+      ? {
+          nextId: nextMoveId(),
+          party: draft.from?.startsWith('p:')
+            ? partyByName(draft.from.slice(2), homeFarm, ['CUSTOMER'])
             : null,
-      }
-    : null;
+        }
+      : null;
   return {
     types,
     type: found ? shape(found) : null,

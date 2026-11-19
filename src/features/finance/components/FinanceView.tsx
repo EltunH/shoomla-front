@@ -26,9 +26,9 @@ import { ShipmentsView } from './ShipmentsView';
 import { StorageLotDialog } from './StorageLotDialog';
 import { StorageLotForm } from './StorageLotForm';
 import { StorageLotsView } from './StorageLotsView';
-import { expenseLinkStateSchema, taraExpenseStateSchema, taraIncomeStateSchema } from '../schemas';
+import { expenseLinkStateSchema, taraIncomeStateSchema } from '../schemas';
 import type { TopUp } from './MoneyFormNotes';
-import type { ExpenseLink, InterFarmPair, TaraExpensePrefill, TaraIncomePending } from '../types';
+import type { ExpenseLink, InterFarmPair, TaraIncomePending } from '../types';
 import { fromScaled, QEPIK_PER_MANAT } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
 
@@ -100,7 +100,7 @@ export function FinanceView() {
   // One drawer at a time: «Sahibkar qoyuluşu yaz» swaps the money drawer for a prefilled kassa one (P:15606).
   const [drawer, setDrawer] = useState<
     | { kind: 'cash'; topUp?: TopUp; returnOf?: InterFarmPair }
-    | { kind: 'expense'; link?: ExpenseLink; tara?: TaraExpensePrefill }
+    | { kind: 'expense'; link?: ExpenseLink }
     | { kind: 'capex' }
     | { kind: 'income'; tara?: TaraIncomePending }
     | { kind: 'writeOff' }
@@ -123,23 +123,17 @@ export function FinanceView() {
   const navigate = useNavigate();
   // A «Tara qəbzi» arrives from another module: its prefill is read on the first render too (S3 B11d2).
   const [seenKey, setSeenKey] = useState<string | null>(() =>
-    taraExpenseStateSchema.safeParse(location.state).success ||
-    taraIncomeStateSchema.safeParse(location.state).success
-      ? null
-      : location.key,
+    taraIncomeStateSchema.safeParse(location.state).success ? null : location.key,
   );
   if (location.key !== seenKey) {
     setSeenKey(location.key);
     const link = expenseLinkStateSchema.safeParse(location.state);
-    // A «Tara qəbzi» satış or qaldı hands its prefill here (P:11667, P:11691; S3 B11d2).
-    const taraExpense = taraExpenseStateSchema.safeParse(location.state);
+    // A «Tara qəbzi» qaldı hands its prefill here (P:11667; S3 B11d2). Its satış opens no Məsrəf (owner Q453 b).
     const taraIncome = taraIncomeStateSchema.safeParse(location.state);
     if (link.success && permissions.canWrite) {
       setDrawer({ kind: 'expense', link: link.data.expenseFor });
       // A just-created lot's card lives here, not in the tab: it closes with the move to Məsrəf.
       setCreatedLot(null);
-    } else if (taraExpense.success && permissions.canWrite) {
-      setDrawer({ kind: 'expense', tara: taraExpense.data.taraExpense });
     } else if (taraIncome.success && permissions.canWrite) {
       setDrawer({ kind: 'income', tara: taraIncome.data.taraIncome });
     }
@@ -311,11 +305,10 @@ export function FinanceView() {
         <ExpenseDrawer
           activeFarmId={farmId}
           link={drawer.link}
-          tara={drawer.tara}
           onClose={() => {
             setDrawer(null);
             // The target stays in the history entry: Back / Forward must not open it again.
-            if (drawer.link || drawer.tara) {
+            if (drawer.link) {
               void navigate({ search: location.search }, { replace: true, state: null });
             }
           }}

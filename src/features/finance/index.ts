@@ -15,7 +15,6 @@ export type {
   ManualWriteOffCategory,
   ShipmentCard,
   ShipmentFigures,
-  TaraExpenseState,
   TaraIncomeState,
   WriteOffRow,
 } from './types';
