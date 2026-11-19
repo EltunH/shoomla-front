@@ -245,6 +245,18 @@
         "resend": "Dəvəti yenidən göndər"
       }
     },
+    "roles": {
+      "card": "Rol – icazə matrisi",
+      "legend": "· görmür  ·  <view>◐</view> baxır (yalnız oxu)  ·  <full>✓</full> tam — Sahib sütunu kilidlidir",
+      "module": "Modul",
+      "edit": "Rolun icazələrini redaktə et",
+      "add": "Yeni rol",
+      "levels": {
+        "NONE": "görmür",
+        "VIEW": "baxır (yalnız oxu)",
+        "FULL": "tam"
+      }
+    },
     "tabs": {
       "CUSTOMER": "Müştərilər",
       "SUPPLIER": "Təchizatçılar",

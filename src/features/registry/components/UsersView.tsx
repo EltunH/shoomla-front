@@ -21,6 +21,7 @@ import {
 } from '@/shared/ui';
 import { useUsersQuery, type UserRow } from '../api/usersApi';
 import { RegistrySectionSelect } from './RegistrySectionSelect';
+import { RoleMatrixCard } from './RoleMatrixCard';
 import { UserFormDialog } from './UserFormDialog';
 import { UserKassaCell } from './UserKassaCell';
 import { UserStatusCell } from './UserStatusCell';
@@ -44,7 +45,7 @@ type Dialog = { kind: 'closed' } | { kind: 'create' } | { kind: 'edit'; row: Use
  * Reyestr › «Sistem girişi & Rollar», the users half (P:2706-2720, P:10070-10089; S3 RS3a): the Sahib's only (owner
  * Q322 a, 3.02-users.md:57, :119). No search and no list frame (live L-1); the table scrolls sideways inside the card
  * on a phone (live L-21). Every figure is the backend's (status, scope, kassa flags, the employee link). The role
- * matrix is slice RS3b.
+ * matrix below it is `RoleMatrixCard` (slice RS3b).
  */
 export function UsersView() {
   const { t } = useTranslation();
@@ -191,6 +192,7 @@ export function UsersView() {
           {t('registry.users.footer')}
         </p>
       </Card>
+      <RoleMatrixCard />
       {dialog.kind === 'create' && <UserFormDialog row={null} onClose={close} />}
       {dialog.kind === 'edit' && (
         // The live row: an account action (unlock) changes its status and token while the form is open.

@@ -12,17 +12,9 @@ import {
   type UserAction,
   type UserRow,
 } from '../api/usersApi';
+import { ROLE_ORDER } from '../roleOrder';
 import { CatalogFormModal } from './CatalogFormModal';
 
-/** The role select (owner Q335 a, Q331 a): the prototype order, the two app roles it lacks after it, Sahib last. */
-const ROLE_ORDER: readonly Role[] = [
-  'OPERATOR',
-  'AGRONOMIST',
-  'VIEWER',
-  'ACCOUNTANT',
-  'MANAGER',
-  'OWNER',
-];
 const NAME_MIN = 2;
 const NAME_MAX = 120;
 /** A real e-mail shape (owner Q332 a): a pure input check; the backend's format and uniqueness decide. */

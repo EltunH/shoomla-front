@@ -245,6 +245,18 @@
         "resend": "Send the invite again"
       }
     },
+    "roles": {
+      "card": "Role – permission matrix",
+      "legend": "· no access  ·  <view>◐</view> view (read only)  ·  <full>✓</full> full — the Owner column is locked",
+      "module": "Module",
+      "edit": "Edit the role's permissions",
+      "add": "New role",
+      "levels": {
+        "NONE": "no access",
+        "VIEW": "view (read only)",
+        "FULL": "full"
+      }
+    },
     "tabs": {
       "CUSTOMER": "Customers",
       "SUPPLIER": "Suppliers",
