@@ -17,10 +17,17 @@ export function partyPermissions(role: Role) {
 const CATALOG_WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 const CATALOG_DELETERS: readonly Role[] = ['OWNER'];
 
-// UX only, «Tənzimləmələr» (S3 RS4a): the Sahib and the Manager write, the Accountant and the Viewer read (owner Q340 a,
-// 04-rollar-rbac.md:141-146); the backend PATCH still has the Manager `RBAC_PENDING` (3.16-cross-cutting.md:105, AN-271).
-const SETTINGS_WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
+// UX only, «Tənzimləmələr» (S3 RS4a, BW4): by default only the Sahib writes; the Manager, the Accountant and the
+// Viewer read (owner Q340 b, ⑧ sources/wiki/Decisions.md:22; the backend PATCH is owner only). The Sahib opening it to
+// the Manager per orchard is the role editor (Q458 b, AN-12, AN-271).
+const SETTINGS_WRITERS: readonly Role[] = ['OWNER'];
 export const canWriteSettings = (role: Role) => SETTINGS_WRITERS.includes(role);
+
+// UX only, a person's salary amount, pay day and the move into or out of monthly pay (W8-26, OWNER-QERARLAR-2.md:359;
+// vault `finance:salary-amounts`): the Sahib and the Accountant; the Manager keeps the rest of the staff edit and the
+// create with a salary (04-rollar-rbac.md:104). The backend refuses the Manager with 403 `3.10.5-pending-salary`.
+const SALARY_WRITERS: readonly Role[] = ['OWNER', 'ACCOUNTANT'];
+export const canWriteSalary = (role: Role) => SALARY_WRITERS.includes(role);
 
 /**
  * «Maliyyə kateqoriyaları» and «İşçilər» follow the parties' rights (vault 3.10-registry.md:60, :50, footnote ³ :69,

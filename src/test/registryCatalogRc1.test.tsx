@@ -82,7 +82,7 @@ describe('step 1: nav and route', () => {
       'categories',
       // S3 RS3a: the Sahib's «Sistem girişi & Rollar» last (P:7137, owner Q322 a).
       'users',
-      // S3 RS4a: «Tənzimləmələr» for every Registry reader (owner Q340 a).
+      // S3 RS4a: «Tənzimləmələr» for every Registry reader (owner Q340 b).
       'config',
     ]);
     await user.selectOptions(select, 'units');

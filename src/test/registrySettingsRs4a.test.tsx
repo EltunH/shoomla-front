@@ -2,7 +2,7 @@
 // frame, the save mechanics and the sections «Bağ & Torpaq defaultları», «Aqro nəzarət hədləri», «Xəbərdarlıq
 // hədləri». Built on the «Tövsiyəm» line of owner Q336 a («Bütün bağlar» view only, «Bağ seçin — hər bağın öz
 // dəyəri»), Q337 a (per-field input rules, empty = the default), Q338 a (save on blur / Enter / ✓ only on a change),
-// Q339 b (fuel and window disabled «tezliklə»), Q340 a (Sahib and Menecer write, Mühasib and Baxış read), Q341 a (the
+// Q339 b (fuel and window disabled «tezliklə»), Q340 b (BW4: the Sahib writes, Menecer, Mühasib and Baxış read), Q341 a (the
 // chosen option as text). Every setting is per orchard (owner §30, 3.16-cross-cutting.md:43); the backend validates
 // and derives every reader's figure (3.16:58, :89-94).
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
@@ -93,9 +93,9 @@ describe('RS4a tab and frame (S-1 .. S-5, S-13, S-14)', () => {
     expect(within(select).getAllByRole('option').at(-1)?.textContent).toBe('Tənzimləmələr');
   });
 
-  test('Mühasib reads: banner, no inputs, values as text, the chosen window as text (Q340 a, Q341 a)', async () => {
+  test('Mühasib reads: banner, no inputs, values as text, the chosen window as text (Q340 b, Q341 a)', async () => {
     await openSettings('muhasib@shoomla.az');
-    expect(screen.getByText(t('common.readOnlyRole'))).toBeTruthy();
+    expect(screen.getByText(t('registry.settings.readOnly'))).toBeTruthy();
     expect(screen.queryAllByRole('textbox')).toHaveLength(0);
     expect(screen.queryAllByRole('button', { pressed: true })).toHaveLength(0);
     expect(screen.getByText('Kənd tərəfi')).toBeTruthy();
@@ -105,10 +105,10 @@ describe('RS4a tab and frame (S-1 .. S-5, S-13, S-14)', () => {
     expect(screen.getByText('default: Kvartal')).toBeTruthy();
   });
 
-  test('Menecer writes (Q340 a)', async () => {
+  test('Menecer reads by default (Q340 b, BW4)', async () => {
     await openSettings('menecer@shoomla.az');
-    expect(field(LEASE)).toBeTruthy();
-    expect(screen.queryByText(t('common.readOnlyRole'))).toBeNull();
+    expect(screen.queryByRole('textbox', { name: LEASE })).toBeNull();
+    expect(screen.getByText(t('registry.settings.readOnly'))).toBeTruthy();
   });
 
   test('«Bütün bağlar» is view only: every row «Bağ seçin — hər bağın öz dəyəri» (Q336 a)', async () => {
@@ -301,10 +301,13 @@ describe('RS4a mock backend (AN-269 .. AN-272)', () => {
     });
   });
 
-  test('PATCH: Sahib and Menecer only, the token, every field rule, null = default', async () => {
+  test('PATCH: the Sahib only (Q340 b, BW4), the token, every field rule, null = default', async () => {
     const updatedAt = FARM_SETTINGS.f1!.updatedAt;
     expect(
       (await patch('muhasib@shoomla.az', { farmId: 'f1', updatedAt, leaseWarnDays: 9 })).status,
+    ).toBe(403);
+    expect(
+      (await patch('menecer@shoomla.az', { farmId: 'f1', updatedAt, leaseWarnDays: 9 })).status,
     ).toBe(403);
     expect(
       (await patch('sahib@shoomla.az', { farmId: 'f1', updatedAt: 'x', leaseWarnDays: 9 })).status,
@@ -324,7 +327,7 @@ describe('RS4a mock backend (AN-269 .. AN-272)', () => {
       const result = await patch('sahib@shoomla.az', { farmId: 'f1', updatedAt, [key]: value });
       expect([key, result.status, result.json.error?.details?.field]).toEqual([key, 422, key]);
     }
-    const saved = await patch('menecer@shoomla.az', { farmId: 'f1', updatedAt, normPct: 30 });
+    const saved = await patch('sahib@shoomla.az', { farmId: 'f1', updatedAt, normPct: 30 });
     expect(saved.status).toBe(200);
     expect(saved.json.data).toMatchObject({ normPct: 30 });
     const back = await patch('sahib@shoomla.az', {

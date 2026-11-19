@@ -51,6 +51,26 @@ const updateSchema = z
 
 type Fields = z.infer<z.ZodObject<typeof fields>>;
 
+/**
+ * W8-26 (OWNER-QERARLAR-2.md:359; backend docs/backend/w9/cmp-registry.md:59, BW4): the Manager may not change a
+ * person's salary or pay day, move them into or out of monthly pay, or write a back-dated hire or leave day (mock
+ * reading of «back-dated»: before today; owner Q470 a). A value sent back unchanged is not a change.
+ */
+function managerSalaryChange(
+  current: EmployeeRecord,
+  merged: Fields,
+  hiredOn: string | null | undefined,
+  leftOn: string | undefined,
+) {
+  const changed = (next: unknown, stored: unknown) => next !== undefined && next !== stored;
+  const monthly = merged.payMode === 'MONTHLY';
+  if (monthly !== (current.payMode === 'MONTHLY')) return true;
+  if (monthly && (changed(merged.salary, current.salary) || changed(merged.payday, current.payday)))
+    return true;
+  if (changed(hiredOn, current.hiredOn) && hiredOn && hiredOn < todayIso()) return true;
+  return leftOn !== undefined && leftOn < todayIso();
+}
+
 const nextStamp = (current: string) =>
   new Date(Math.max(Date.now(), Date.parse(current) + 1)).toISOString();
 const fieldError = (field: string, message: string, rule?: string) =>
@@ -247,6 +267,19 @@ export const employeesHandlers = [
       dayRate: patch.dayRate === undefined ? current.dayRate : patch.dayRate,
       hiredOn: patch.hiredOn === undefined ? current.hiredOn : patch.hiredOn,
     };
+    if (
+      userFromRequest(request)?.role === 'MANAGER' &&
+      managerSalaryChange(
+        current,
+        merged,
+        patch.hiredOn,
+        active === false ? askedLeftOn : undefined,
+      )
+    ) {
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Salary fields are the salary roles', {
+        rule: '3.10.5-pending-salary',
+      });
+    }
     const name = merged.name.trim();
     const surname = merged.surname?.trim() || null;
     if (name.length < 2) return fieldError('name', 'Name too short');

@@ -19,7 +19,8 @@ const today = () => {
  * «İşçilər» status (P:9617-9622, P:10048): the switch with the prototype titles and, for a leaver, «İşdən çıxıb ·
  * {day}». Switching off is leaving (backend 3.10-registry.md:50, :158; owner Q306 b): the confirm (owner rule
  * 2026-10-29) asks the leave day, empty = the orchard's today, a later day or one before the hire day is refused on
- * the field (422 `3.10.5-left`). Switching on is one click and clears the day. One request at a time (2026-11-09).
+ * the field (422 `3.10.5-left`), and so is a back-dated day the backend refuses the Manager (403
+ * `3.10.5-pending-salary`, BW4 Q470 a). Switching on is one click and clears the day. One request at a time (2026-11-09).
  */
 export function StaffStatusCell({ row }: { row: StaffRow }) {
   const { t } = useTranslation();
@@ -48,6 +49,10 @@ export function StaffStatusCell({ row }: { row: StaffRow }) {
         onError: (error) => {
           if (isApiError(error) && error.rule === '3.10.5-left') {
             setLeftError(t('registry.catalog.staff.leave.error'));
+            return;
+          }
+          if (!active && isApiError(error) && error.rule === '3.10.5-pending-salary') {
+            setLeftError(t(errorMessageKey(error)));
             return;
           }
           toast.error(t(errorMessageKey(error)));

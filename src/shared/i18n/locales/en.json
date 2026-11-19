@@ -894,6 +894,7 @@
           "hiredOn": "Hire date — empty = counted from the salary start month",
           "leftOn": "Leaving date (stays in the salary list of the month they leave; not in the pickers from the next day)",
           "leftBeforeHire": "The leaving date cannot be before the hire date.",
+          "salaryLocked": "The Owner or the Accountant changes the salary and the pay day.",
           "duplicate": "«{{name}}» already exists in this orchard (an employee or a day-labour category)."
         },
         "addFull": "+ Add a new employee… (full form)"
@@ -976,6 +977,7 @@
         "alerts": "Alert thresholds"
       },
       "allFarms": "Pick an orchard — each orchard has its own value",
+      "readOnly": "The Owner writes the settings; the Owner can open them to you on this orchard. Ask the Owner if a change is needed.",
       "save": "Save",
       "saveField": "Save: {{label}}",
       "saved": "Saved",

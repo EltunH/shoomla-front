@@ -6,6 +6,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { Field, Input, Select, toast } from '@/shared/ui';
 import { useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
 import { staffSource } from '../api/staffApi';
+import { canWriteSalary } from '../permissions';
 import { NAME_MAX, catalogDuplicateSchema } from '../schemas';
 import type { StaffFields, StaffGender, StaffPayMode, StaffRow } from '../types';
 import { isUniqueClash } from '../uniqueClash';
@@ -85,6 +86,7 @@ type FormKey =
   | 'salaryPlaceholder'
   | 'payday'
   | 'paydayPlaceholder'
+  | 'salaryLocked'
   | 'hiredOn'
   | 'leftOn';
 
@@ -94,7 +96,10 @@ type FormKey =
  * RS2b); a driver has no position and pays by the day, the hour or the month (AN-63); the monthly pay needs the salary
  * and the pay days, the hire day is optional. A switched-off person's leave day is edited here, not before the hire day
  * (Q306 b, 3.10-registry.md:158). The full name is unique per orchard among persons and day-labour categories: the
- * backend's 422 `3.10.5-unique` is a field error naming the existing one (Q304 a, :93).
+ * backend's 422 `3.10.5-unique` is a field error naming the existing one (Q304 a, :93). On an edit the salary, the pay
+ * day and the move into or out of monthly pay are the Sahib's and the Mühasib's (W8-26, BW4): the Manager sees them
+ * disabled with one hint (Q469 a); a back-dated day the backend refuses him (403 `3.10.5-pending-salary`) shows on its
+ * date field (Q470 a, no date rule here).
  */
 export function StaffFormDialog({
   row,
@@ -106,7 +111,7 @@ export function StaffFormDialog({
   onDaily,
 }: StaffFormDialogProps) {
   const { t } = useTranslation();
-  const { farms } = useCurrentUser();
+  const { farms, role } = useCurrentUser();
   const selected = useSelectedFarm().farmId;
   const targetFarm = row?.farmId ?? farmId ?? selected;
   const farmName = row?.farmName ?? farms.find((farm) => farm.id === targetFarm)?.name ?? '';
@@ -135,9 +140,12 @@ export function StaffFormDialog({
   const [leftOn, setLeftOn] = useState(row?.leftOn ?? '');
   const [nameError, setNameError] = useState<string>();
   const [leftError, setLeftError] = useState<string>();
+  const [hireError, setHireError] = useState<string>();
 
   const isDriver = kind === 'DRIVER';
   const isMonthly = payMode === 'MONTHLY';
+  // The Manager's edit: salary, pay day and the monthly switch stay as stored (a create is the Registry create right).
+  const lockPay = row !== null && !canWriteSalary(role);
   // The leave day of a switched-off person only (Q306 b); an active one leaves through the switch.
   const hasLeftOn = row !== null && !row.active;
   const payError = paydayError(payday);
@@ -176,6 +184,17 @@ export function StaffFormDialog({
     if (isApiError(error) && error.rule === '3.10.5-left') {
       setLeftError(t('registry.catalog.staff.leave.error'));
       return;
+    }
+    // A back-dated hire or leave day of the Manager (the backend names no field: the changed day carries it).
+    if (isApiError(error) && error.rule === '3.10.5-pending-salary' && row) {
+      if (hiredOn !== (row.hiredOn ?? '')) {
+        setHireError(t(errorMessageKey(error)));
+        return;
+      }
+      if (hasLeftOn && leftOn !== (row.leftOn ?? '')) {
+        setLeftError(t(errorMessageKey(error)));
+        return;
+      }
     }
     toast.error(t(errorMessageKey(error)));
   };
@@ -221,12 +240,14 @@ export function StaffFormDialog({
     placeholder: string,
     value: string,
     onChange: (value: string) => void,
+    { disabled = false, hint }: { disabled?: boolean; hint?: string } = {},
   ) => (
-    <Field label={label} required>
+    <Field label={label} required {...(hint ? { hint } : {})}>
       {(control) => (
         <Input
           {...control}
           inputMode="decimal"
+          disabled={disabled}
           value={value}
           onChange={(event) => onChange(amountFilter(event.target.value))}
           placeholder={placeholder}
@@ -324,11 +345,14 @@ export function StaffFormDialog({
             <Select
               {...control}
               value={payMode}
+              disabled={lockPay && row.payMode === 'MONTHLY'}
               onChange={(event) => setPayMode(event.target.value as StaffPayMode)}
             >
               <option value="DAILY">{f('mode.DAILY')}</option>
               <option value="HOURLY">{f('mode.HOURLY')}</option>
-              <option value="MONTHLY">{f('mode.MONTHLY')}</option>
+              {!(lockPay && row.payMode !== 'MONTHLY') && (
+                <option value="MONTHLY">{f('mode.MONTHLY')}</option>
+              )}
             </Select>
           )}
         </Field>
@@ -350,7 +374,10 @@ export function StaffFormDialog({
         amountField(f('dayRate'), f('dayRatePlaceholder'), dayRate, setDayRate)}
       {isMonthly && (
         <>
-          {amountField(f('salary'), f('salaryPlaceholder'), salary, setSalary)}
+          {amountField(f('salary'), f('salaryPlaceholder'), salary, setSalary, {
+            disabled: lockPay,
+            hint: lockPay ? f('salaryLocked') : '',
+          })}
           <Field
             label={f('payday')}
             required
@@ -360,18 +387,22 @@ export function StaffFormDialog({
               <Input
                 {...control}
                 value={payday}
+                disabled={lockPay}
                 onChange={(event) => setPayday(cleanPayday(event.target.value))}
                 placeholder={f('paydayPlaceholder')}
               />
             )}
           </Field>
-          <Field label={f('hiredOn')} showOptional>
+          <Field label={f('hiredOn')} showOptional error={hireError}>
             {(control) => (
               <Input
                 {...control}
                 type="date"
                 value={hiredOn}
-                onChange={(event) => setHiredOn(event.target.value)}
+                onChange={(event) => {
+                  setHiredOn(event.target.value);
+                  setHireError(undefined);
+                }}
                 className="min-h-11"
               />
             )}

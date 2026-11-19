@@ -74,7 +74,7 @@ function RegistrySubNav({ onNavigate }: { onNavigate: () => void }) {
         </NavLink>
       ))}
       {/* «Sistem» (P:8613): «Sistem girişi & Rollar» the Sahib's only (3.02-users.md:57, owner Q322 a), «Tənzimləmələr»
-          every Registry reader (owner Q340 a). */}
+          every Registry reader (owner Q340 b). */}
       <>
         <p className={groupHeadClasses}>{t('registry.groups.system')}</p>
         {systemTabsFor(role === 'OWNER').map((tab) => (

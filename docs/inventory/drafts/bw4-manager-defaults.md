@@ -1,7 +1,8 @@
 # BW4 - Manager defaults: no farm settings write, no salary amount change (Q340 b, W8-26) - inventory and behaviour table
 
-Status: draft (2026-11-19, written while BW2b was being built; not built, no tests yet). Group BW has no gate
-(`task_plan.md:781`); the builder's own live run stays.
+Status: built (BW4, 2026-11-19; defaults Q468 a, Q469 a, Q470 a; build table at the end). Group BW has no gate
+(`task_plan.md:781`); the builder's own live run is `scripts/parity/s3-bw/bw4-app.mjs` (out: `bw4-app-1280.txt`,
+`bw4-app-390.txt`, and `bw4-app-before-1280.txt` = the app before the change).
 
 Line numbers in `src/` were read on 2026-11-19 from the working tree while another agent was editing `src/`: grep again
 before editing.
@@ -137,3 +138,44 @@ Tests that flip (red after the change, then rewritten): `src/test/registrySettin
   «D») vs ⑧ `Decisions.md:22` and Q340 b; the backend code follows ⑧ (owner only).
 - `task_plan.md:772-773` calls it «Q340 b»; `src/` and the RS4a / LF1 drafts still say «Q340 a»
   (`docs/inventory/drafts/registry-settings-rs4a.md:302-308`, `docs/questions/leftovers-lf.md:88`, `:268`).
+
+## Live check before the build (2026-11-19)
+
+- Prototype facts re-read from the source (no live run: the prototype has no Menecer to log in as): `roleNamesAll`
+  P:7858, `_rolePermDefault` P:7864-7869 (an unnamed role gets 0), new role «default: heç nə görmür» P:16592, the
+  «Baxır» read mode P:10060-10061 (`_canWriteReg` P:9746), the staff form P:16379 / P:16382 / P:16383, the salary start
+  «yalnız Sahib, bir dəfə» P:14661. All as the draft says.
+- App before the change (`out/bw4-app-before-1280.txt`): menecer@ had 10 settings inputs and 5 pressed chips, the term
+  buttons, the salary / pay day enabled, all three pay modes; a back-dated leave day was written. As the draft says.
+- Corrections: M-11 has a seed person: Tural Həsənov, a driver on monthly pay on Şamaxı (`src/mocks/fieldWork.ts`
+  `emp-f2-2`); no person has to be created first. M-19 is confirmed live: in «Bütün bağlar» the İşçilər list has no
+  «Yeni işçi», pencil or switch for the Manager (before and after).
+
+## Build (BW4, 2026-11-19)
+
+| #    | result                          | where                                                                                                                                                                         |
+| ---- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M-1  | built (Q340 b, Q468 a)          | `registry/permissions.ts` `canWriteSettings` OWNER; `SettingsView.tsx` callout `registry.settings.readOnly` for every reader (az / en)                                        |
+| M-2  | built (unchanged)               | `SalaryStartRow.tsx` (Owner only before); test M-2                                                                                                                            |
+| M-3  | built (unchanged)               | RS4a tests re-run; test M-3                                                                                                                                                   |
+| M-4  | built (Q468 a)                  | the Mühasib and the Baxış see the same settings text (RS4a «Mühasib reads» moved to the new key)                                                                              |
+| M-5  | built                           | «Bütün bağlar»: the text and every row's prompt; test M-5                                                                                                                     |
+| M-6  | built                           | mock `farmSettings.ts` PATCH OWNER only (403 `FORBIDDEN_SCOPE`); test M-6, RS4a mock test                                                                                     |
+| M-7  | built (bug fixed)               | `TermToggle.tsx` reads `canWriteSettings` (was `landPermissions`); test M-7, LF1 «Menecer reads»                                                                              |
+| M-8  | built (unchanged)               | LF1 writer tests re-run                                                                                                                                                       |
+| M-9  | built (W8-26, Q469 a)           | `StaffFormDialog.tsx` `lockPay`: salary and pay day disabled, hint `registry.catalog.staff.form.salaryLocked` (az / en)                                                       |
+| M-10 | built                           | the stored salary and pay day are sent back unchanged; mock passes them; test M-10                                                                                            |
+| M-11 | built                           | pay-mode select disabled on «Aylıq maaş»; test M-11 (Tural Həsənov, Şamaxı)                                                                                                   |
+| M-12 | built                           | «Aylıq maaş» left out of the select for a non-monthly driver; day / hour rate editable; test M-12                                                                             |
+| M-13 | built (unchanged)               | a create keeps every field (`lockPay` only on an edit); test M-13                                                                                                             |
+| M-14 | built (unchanged)               | `canWriteSalary` OWNER, ACCOUNTANT; tests M-14                                                                                                                                |
+| M-15 | built (Q470 a), api-need AN-282 | `StaffStatusCell.tsx` and `StaffFormDialog.tsx` show 403 `3.10.5-pending-salary` under the changed date field; mock: «back-dated» = before today (mock reading, not verified) |
+| M-16 | built                           | mock `employees.ts` `managerSalaryChange`: 403 `FORBIDDEN_SCOPE` rule `3.10.5-pending-salary`, no `details`; test M-16                                                        |
+| M-17 | built                           | an unchanged value, a rate change, a hire day of today pass; test M-17                                                                                                        |
+| M-18 | built (unchanged)               | `finance/permissions.ts` untouched; `finance.test.tsx` re-run                                                                                                                 |
+| M-19 | built (unchanged)               | live: no write control in «Bütün bağlar» (`bw4-app-*.txt` M-19)                                                                                                               |
+| M-20 | built                           | live 390: callout 362x60, form fields 302 wide (same as the Sahib's), no page overflow, no dialog scroll                                                                      |
+
+Older tests moved to Q340 b (same intent): `registrySettingsRs4a.test.tsx` «Menecer writes» → «Menecer reads by default»,
+«Mühasib reads» reads the new text, the mock PATCH test refuses the Manager and saves as the Sahib;
+`landTermToggleLf1.test.tsx` «Menecer writes too» → «Menecer reads the names as text by default».

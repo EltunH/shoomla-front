@@ -63,7 +63,7 @@ export type StaffTabSegment = (typeof STAFF_TABS)[number]['segment'];
 export type RegistryListSegment = CatalogTabSegment | StaffTabSegment;
 
 // Registry «Sistem» group (P:8613-8614, S3 RS3a): «Sistem girişi & Rollar», the Sahib's only (3.02-users.md:57, :119,
-// owner Q322 a); «Tənzimləmələr» (S3 RS4a) for every role that sees the Registry (owner Q340 a, 04-rollar-rbac.md:141-146).
+// owner Q322 a); «Tənzimləmələr» (S3 RS4a) for every role that sees the Registry (owner Q340 b; only the Sahib writes).
 export const SYSTEM_TABS = [
   { segment: 'users', ownerOnly: true },
   { segment: 'config', ownerOnly: false },

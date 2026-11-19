@@ -327,7 +327,8 @@ Built on the «Tövsiyəm» line of owner Q336 a («Bütün bağlar» view only:
 source OQ-2 c, `docs/OWNER_QUESTIONS_2026-11-03.md:11`), Q337 a (per-field rules from
 `sources/uploads/agri/texniki-hesabat/03-modullar/3.16-cross-cutting.md:89-91`, `:105` and `3.10-registry.md:153`),
 Q338 a (save on blur / Enter / ✓ only on a change; `3.10-registry.md:117`, audit field diff `3.16:58`), Q339 b (fuel
-and window disabled «tezliklə»), Q340 a (Sahib and Menecer write, Mühasib and Baxış read; `04-rollar-rbac.md:141-146`)
+and window disabled «tezliklə»), Q340 a (Sahib and Menecer write, Mühasib and Baxış read; `04-rollar-rbac.md:141-146`; changed to Q340 b by BW4,
+2026-11-19: the Sahib alone writes, every other reader sees `registry.settings.readOnly`, Q468 a)
 and Q341 a (a reader sees the chosen option). Settings per orchard: owner §30 (`3.16-cross-cutting.md:43`,
 `OWNER-QERARLAR-2.md` §30). The proposed AN-new-RS4-1 .. -5 are AN-269 (read), AN-270 (write), AN-272 (readers),
 AN-271 (Manager write); AN-new-RS4-6 is not needed (Q336 a). Texts: the start point and row spacing rows carry the
@@ -347,7 +348,7 @@ unhandled PATCH, and `expected 20 to be 35` for the dose limit reader). Live `sc
 
 | row  | status                       | ref                                                                                                                         |
 | ---- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| S-1  | built (Q340 a)               | `routes.ts` `systemTabsFor`, `SidebarNav.tsx`, `RegistrySectionSelect.tsx` (last option), `RegistryPage.tsx` `config`       |
+| S-1  | built (Q340 b)               | `routes.ts` `systemTabsFor`, `SidebarNav.tsx`, `RegistrySectionSelect.tsx` (last option), `RegistryPage.tsx` `config`       |
 | S-2  | built                        | `SettingsView.tsx` `PageHeader` without actions; no list card, no search (live L title / header buttons 0)                  |
 | S-3  | built                        | one column gap 14 (live 14, 14); order Bağ & Torpaq, Aqro, Əmək (RS4b), Xəbərdarlıq; no storage card (RS4b Q344 a)          |
 | S-4  | built                        | `Card` radius 14 border #e2e8f0; head 13px 20px #f1f5f9 gap 9; icons `Trees`, `Sprout`, `Wallet`, `Bell` 16 #16a34a         |
@@ -360,7 +361,7 @@ unhandled PATCH, and `expected 20 to be 35` for the dose limit reader). Live `sc
 | S-11 | built (Q337 a)               | empty = null = the default shown at once (live «» + ✓ → «180»)                                                              |
 | S-12 | built (Q341 a)               | reader: `SettingText` 13 / 600 #334155, level hints kept, the window as «Son 7 gün»                                         |
 | S-13 | built                        | `Callout` `common.readOnlyRole`                                                                                             |
-| S-14 | built (Q340 a, AN-271)       | `permissions.ts` `canWriteSettings` OWNER, MANAGER; mock PATCH 403 others                                                   |
+| S-14 | built (Q340 b, AN-271)       | `permissions.ts` `canWriteSettings` OWNER (BW4); mock PATCH 403 others                                                      |
 | S-15 | built (Q138 a, Q128)         | «{Term} başlanğıc nöqtəsi», placeholder «məs. kənd tərəfi»; live «Parsel / Sahə başlanğıc nöqtəsi» after the rename         |
 | S-16 | built                        | metres with a comma or a dot, at most 2 decimals, stored as cm (`defaultRowSpacingCm`); shown «2,2» (Q359)                  |
 | S-17 | built                        | `TermSetting` chips Kvartal / Parsel + input 150 «öz adını yaz…»                                                            |

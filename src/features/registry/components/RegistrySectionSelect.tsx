@@ -23,7 +23,7 @@ const phoneRank = (segment: RegistryListSegment) => PHONE_LAST.indexOf(segment) 
 /**
  * Phone section picker («Bölmə», prototype L2639): label inline left of the select; desktop uses the sidebar. Options in
  * the prototype `registryTabs` order (P:7136-7139, owner Q199 a, planned): the parties, «İşçilər», then the catalogue
- * tabs, then for the Sahib «Sistem girişi & Rollar» (P:7137, owner Q322 a) and «Tənzimləmələr» last (owner Q340 a).
+ * tabs, then for the Sahib «Sistem girişi & Rollar» (P:7137, owner Q322 a) and «Tənzimləmələr» last (owner Q340 b).
  */
 export function RegistrySectionSelect({
   segment,

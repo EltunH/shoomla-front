@@ -1,6 +1,7 @@
 import { Loader2, Repeat2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
+import { canWriteSettings } from '@/features/registry';
 import {
   useFarmSettingsQuery,
   useTerm,
@@ -10,7 +11,6 @@ import {
 import { errorMessageKey } from '@/shared/api';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { toast } from '@/shared/ui';
-import { landPermissions } from '../permissions';
 
 const TEXT = 'text-badge font-bold text-ink-2';
 
@@ -18,7 +18,8 @@ const TEXT = 'text-badge font-bold text-ink-2';
  * Terminology switch above the KPI row (P:489-495, P:8840-8843): each button writes the orchard's level name, the
  * same setting as Reyestr › Tənzimləmələr (one PATCH, AN-270); the base name goes to the alternative, any other name
  * back to the base. Per orchard (owner N5 a); «Bütün bağlar» names no orchard to write (Q392 a), a reading role sees
- * the names as text (Q393 a). The land writers are the settings writers, Sahib and Menecer (Q340 a).
+ * the names as text (Q393 a). It writes a setting, so it follows the settings right: by default the Sahib only
+ * (Q340 b, BW4).
  */
 export function TermToggle({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
@@ -56,7 +57,7 @@ export function TermToggle({ farmId }: { farmId: string | null }) {
   let controls;
   if (farmId === null) {
     controls = <span className={TEXT}>{t('registry.settings.allFarms')}</span>;
-  } else if (!landPermissions(role).canWrite) {
+  } else if (!canWriteSettings(role)) {
     // Keyed by level: tenants may give both levels the same name.
     controls = levels.map(({ field, name }) => (
       <span key={field} className={TEXT}>

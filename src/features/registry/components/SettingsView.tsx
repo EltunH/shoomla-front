@@ -92,8 +92,9 @@ function Section({
 /**
  * Reyestr › «Tənzimləmələr» (P:2750-2826, P:9959-10024; S3 RS4a): one column of section cards, no list, no search, no
  * primary (live L-1). Every setting is the selected orchard's (owner §30, 3.16-cross-cutting.md:43); «Bütün bağlar»
- * is view only, each row asks for an orchard (owner Q336 a). The Sahib and the Manager write, the Accountant and the
- * Viewer read (Q340 a); every value, default and the readers' figures come from the backend.
+ * is view only, each row asks for an orchard (owner Q336 a). By default only the Sahib writes; every other reader sees
+ * the values as text under a settings-only note (Q340 b, BW4 Q468 a); every value, default and the readers' figures
+ * come from the backend.
  */
 export function SettingsView() {
   const { t } = useTranslation();
@@ -109,7 +110,7 @@ export function SettingsView() {
         subtitle={t('registry.settings.subtitle')}
       />
       <RegistrySectionSelect segment="config" />
-      {!canWrite && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
+      {!canWrite && <Callout className="mb-[14px]">{t('registry.settings.readOnly')}</Callout>}
       {farmId === null ? (
         <SettingsSections data={null} canWrite={false} isOwner={false} />
       ) : query.isPending ? (

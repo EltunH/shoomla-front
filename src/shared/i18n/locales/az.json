@@ -894,6 +894,7 @@
           "hiredOn": "İşə giriş tarixi — boş = maaş uçotunun başlanğıc ayından sayılır",
           "leftOn": "İşdən çıxma tarixi (çıxdığı ay maaş siyahısında qalır; ertəsi gündən seçimlərdə görünmür)",
           "leftBeforeHire": "İşdən çıxma tarixi işə girişdən əvvəl ola bilməz.",
+          "salaryLocked": "Maaşı və ödəniş gününü Sahib və ya Mühasib dəyişir.",
           "duplicate": "«{{name}}» adı bu bağda artıq var (işçi və ya günəmuzd kateqoriyası)."
         },
         "addFull": "+ Yeni işçi əlavə et… (tam forma)"
@@ -976,6 +977,7 @@
         "alerts": "Xəbərdarlıq hədləri"
       },
       "allFarms": "Bağ seçin — hər bağın öz dəyəri",
+      "readOnly": "Tənzimləmələri Sahib yazır; Sahib bu bağda sizə aça bilər. Dəyişiklik lazımdırsa Sahibə müraciət edin.",
       "save": "Yadda saxla",
       "saveField": "Yadda saxla: {{label}}",
       "saved": "Yadda saxlanıldı",

@@ -1947,7 +1947,7 @@ proto|app [width]`).
   `common.readOnlyRole` says «Bu modulda rolunuz yalnız baxışdır …»; the Manager writes the other Registry tabs, so «bu
   modulda» is wrong for him. Choices: a) a settings-only text «Tənzimləmələri Sahib yazır; Sahib bu bağda sizə aça
   bilər. Dəyişiklik lazımdırsa Sahibə müraciət edin.»; b) keep the common text. Default: a.
-- Tövsiyəm: a. Built: not yet (BW4 builds the default).
+- Tövsiyəm: a. Built: a (BW4, 2026-11-19).
 - Cavab:
 
 ### Q469 - BW4: how the Manager sees the locked salary and pay day
@@ -1955,7 +1955,7 @@ proto|app [width]`).
 - Added 2026-11-19 (BW4 draft Q-BW4-2). No source names the state (the prototype has no Manager role, P:7858).
   Choices: a) disabled inputs with the stored value and one hint «Maaşı və ödəniş gününü Sahib və ya Mühasib dəyişir.»;
   b) plain text rows; c) hide both fields. Default: a.
-- Tövsiyəm: a (the form keeps its layout; the Manager may read money). Built: not yet (BW4 builds the default).
+- Tövsiyəm: a (the form keeps its layout; the Manager may read money). Built: a (BW4, 2026-11-19).
 - Cavab:
 
 ### Q470 - BW4: back-dated hire / leave / return day for the Manager
@@ -1963,7 +1963,7 @@ proto|app [width]`).
 - Added 2026-11-19 (BW4 draft Q-BW4-3). The backend refuses them (`docs/backend/w9/cmp-registry.md:59`); the vault line
   that defines «back-dated» was not found (not verified). Choices: a) the app sends and shows the refusal as the field
   error, no date rule in the app; b) the date inputs take `min = today` for the Manager. Default: a.
-- Tövsiyəm: a (the rule lives in the backend). Built: not yet (BW4 builds the default).
+- Tövsiyəm: a (the rule lives in the backend). Built: a (BW4, 2026-11-19).
 - Cavab:
 
 ### Q471 - BW5: which direction «Subicarə» means

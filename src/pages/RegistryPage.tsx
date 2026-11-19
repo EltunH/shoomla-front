@@ -23,7 +23,7 @@ export function RegistryPage() {
   const { role } = useCurrentUser();
   // «Sistem girişi & Rollar» is the Sahib's only; another role's URL goes to the customers (owner Q322 a).
   if (tab === 'users' && role === 'OWNER') return <UsersView />;
-  // «Tənzimləmələr» for every role that sees the Registry (owner Q340 a); the view decides who writes.
+  // «Tənzimləmələr» for every role that sees the Registry (owner Q340 b); the view decides who writes.
   if (tab === 'config') return <SettingsView />;
   // key: a different section is a different screen (resets dialogs and search).
   if (tab === staffTab.segment) return <CatalogView key={tab} tab={staffTab} />;

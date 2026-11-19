@@ -102,13 +102,13 @@ export const farmSettingsHandlers = [
     return settings ? ok(settings) : apiError(404, 'NOT_FOUND', 'Farm not found');
   }),
 
-  // 3.16:58, :89-94: Sahib and Menecer (owner Q340 a; the backend code still has Menecer `RBAC_PENDING`, AN-271),
+  // 3.16:58, :89-94: the Sahib only by default (owner Q340 b, BW4; the backend PATCH is owner only, AN-271),
   // optimistic lock, per-field validation; a value equal to the stored one changes nothing (no audit, 3.16:75).
   http.patch(`${env.apiBaseUrl}/v1/farm-settings`, async ({ request }) => {
     const user = userFromRequest(request);
     if (!user) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
-    if (user.role !== 'OWNER' && user.role !== 'MANAGER')
-      return apiError(403, 'FORBIDDEN_SCOPE', 'Settings are written by the owner and the manager');
+    if (user.role !== 'OWNER')
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Settings are written by the owner');
     const body = (await request.json()) as Record<string, unknown>;
     const farmId = typeof body.farmId === 'string' ? body.farmId : '';
     const current = FARM_SETTINGS[farmId];

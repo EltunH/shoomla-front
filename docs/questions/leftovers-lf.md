@@ -86,7 +86,7 @@ Cavab:
 Prototipdə bu rollar düymələri görür, klikdə «Rolunuz bu modulda YALNIZ BAXIR — dəyişiklik yazılmadı.» toastı çıxır, ad
 dəyişmir (P:7579-7585; canlı R: qa-baxis, qa-aqronom, qa-muhasib, test@). App-də bu rollar üçün səhifənin başında «Bu
 modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib.» banneri var. Yazanlar Sahib və Menecerdir (Q340 a, mənbə
-cavablayır); Operatorun Torpaq modulu yoxdur.
+cavablayır; BW4 2026-11-19: Q340 b — default yalnız Sahib yazır); Operatorun Torpaq modulu yoxdur.
 
 - a) oxuyan rola iki ad düyməsiz, sadə mətn kimi (Tənzimləmələrdə oxuyan rol kimi, Q341 a).
 - b) düymələr görünür, amma sönük (basılmır).
@@ -265,7 +265,7 @@ Cavab:
 
 ## Mənbə cavab verdiyi üçün soruşulmayanlar
 
-- LF1: termini Sahib və Menecer yazır (Q340 a); xüsusi ad klikdə baza ada qayıdır (P:8841); boş ad = baza ad
+- LF1: termini Sahib və Menecer yazır (Q340 a; BW4 2026-11-19: Q340 b — yalnız Sahib); xüsusi ad klikdə baza ada qayıdır (P:8841); boş ad = baza ad
   (`3.16-cross-cutting.md:73`); alınmayan yazı və köhnə versiya (409) Tənzimləmələr kimi idarə olunur.
 - LF3: ay pəncərəsi 960 px-dən 880 en (P:57-59), izah rəngli kvadratlarla (P:1345); «Tamamla» alt qeydi tam mətn və `info`
   işarəsi ilə (P:4966); Escape pəncərəni bağlayır (sizin OQ-24).

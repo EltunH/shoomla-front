@@ -2,7 +2,7 @@
 // «TERMİNOLOGİYA» buttons on the land list write the orchard's level name, the same setting Reyestr › Tənzimləmələr
 // writes (RS4a, one PATCH /v1/farm-settings). Built on the «Tövsiyəm» lines: Q392 a («Bütün bağlar»: the text «Bağ
 // seçin — hər bağın öz dəyəri», nothing written), Q393 a (reading roles: the two names as plain text, no buttons);
-// owner N5 a (per orchard), Q340 a (Sahib and Menecer write), «request buttons busy» (one write per click).
+// owner N5 a (per orchard), Q340 b (BW4: the Sahib writes by default), «request buttons busy» (one write per click).
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
@@ -122,10 +122,11 @@ describe('LF1 writer (T-3 .. T-10, B-1, B-2, B-4)', () => {
     expect(bodies).toHaveLength(1);
   });
 
-  test('Menecer writes too (Q340 a)', async () => {
-    const { user } = open('menecer@shoomla.az');
-    await user.click(await termButton('Kvartal'));
-    expect(await termButton('Parsel')).toBeInTheDocument();
+  test('Menecer reads the names as text by default (Q340 b, BW4)', async () => {
+    open('menecer@shoomla.az');
+    const row = await toggleRow();
+    expect(within(row).queryAllByRole('button')).toHaveLength(0);
+    expect(within(row).getByText('Kvartal')).toBeInTheDocument();
   });
 });
 
