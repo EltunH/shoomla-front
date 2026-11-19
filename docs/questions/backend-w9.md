@@ -38,7 +38,7 @@ Tövsiyəm: a. Backend kontraktı artıq yazılıb və testlərlə bağlanıb; 2
 fərqidir və codegen onları bir dəfəyə bağlayır. b backend-in bütün testlərini yenidən yazdırar. Sizin §48 qərarınız
 («kod indiki halında qalır», `OWNER-QERARLAR-2.md:284`) da a-nı dəstəkləyir. [Əminəm]
 Mənbə: `CLAUDE.md` (repo) «API shapes», `docs/backend/w9/README.md` «Root causes».
-Cavab:
+Cavab:a
 
 ### Q442 - Hansı hissədən başlayaq
 
@@ -48,7 +48,7 @@ Cavab:
 
 Default: b
 Tövsiyəm: b. Ümumi hissədə backend-in dediyi faktdır, onu dəyişmək lazım gəlməyəcək; gözləmək boş vaxtdır. [Ehtimal]
-Cavab:
+Cavab:b
 
 ### Q443 - Backend developer-ə tələb siyahısı
 
@@ -60,7 +60,7 @@ Bu fayldakı «backend dəyişsin» cavablarınız toplanıb backend developer �
 
 Default: a
 Tövsiyəm: a.
-Cavab:
+Cavab:a
 
 ---
 
@@ -81,7 +81,7 @@ Default: a
 Tövsiyəm: a. httpOnly cookie-ni brauzerdəki skript oxuya bilmir, XSS ilə oğurlanmır; gövdədəki token JavaScript-in
 əlindədir. [Əminəm]
 Mənbə: `docs/backend/w9/cmp-core.md` sətir 1.
-Cavab:
+Cavab:a
 
 ### Q445 - Backend repo-suna commit olunmuş `.env` faylları
 
@@ -93,7 +93,7 @@ Bu qərar deyil, iş siyahısıdır: backend developer açarların hamısını d
 
 - a) Developer-ə deyəcəm.
 
-Cavab:
+Cavab:a
 
 ---
 
@@ -113,7 +113,7 @@ Default: a
 Tövsiyəm: a. Sizin OQ-2 c qərarınız «Bütün bağlar»ı bütün modullarda istəyir; b «rəqəmi backend hesablayır»
 qaydasını pozur. [Əminəm]
 Mənbə: `cmp-core.md` sətir 2, `cmp-finance.md` sətir 1, `cmp-fieldwork.md` F1 / M16.
-Cavab:
+Cavab:a
 
 ### Q447 - Rollar: kim nəyi görür (Q356-nın backend tərəfi) — mənbə qismən cavablayır
 
@@ -144,7 +144,7 @@ sizin heç bir cavabınıza zidd deyil və maya yoxlamasında lazımdır; Menece
 bağ-bağ dəyişdirilə bilər, ona görə default səhv olsa belə Sahib düzəldir. [Ehtimal]
 Mənbə: `cmp-core.md` sətir 20, `cmp-land.md` sətir 28 / 35, `cmp-fieldwork.md` F22 / F23; açıq Q356;
 `OWNER-QERARLAR-2.md:305`, `:315`, `:316`.
-Cavab:
+Cavab:Bax sahib her bagda isdediyi rola isdediyi icazeni vere biler. Yeni bu customize olunan bir seydir. Her baginda rol ve icazeleri ferqli ola biler
 
 ### Q448 - Menecer bağ tənzimləmələrini yaza bilsin? (default)
 
@@ -162,7 +162,7 @@ Tövsiyəm: b [Subyektiv]. Bu, sizin öz ⑧ cavabınızdır və backend-in indi
 ilə Sahib istədiyi bağda bir kliklə açır. a seçilsə app dəyişmir, backend xanasını açır. Maaş başlanğıc ayı hər halda
 yalnız Sahibdə qalır.
 Mənbə: `cmp-core.md` sətir 16; `OWNER-QERARLAR-2.md:305`.
-Cavab:
+Cavab:![alt text](image.png) bax eger sekli gore bilirsense goressenki bu prototipden bir numunedir burda isdenilen rola isdenilen icazeni vermek olur
 
 ### Q449 - Sistem sətirlərinin adları (vahid, itki səbəbi, kateqoriya)
 
@@ -176,7 +176,7 @@ olduğu kimi göstərir. Real backend-lə baza sətirləri ingiliscə görünəc
 Default: a
 Tövsiyəm: a. Vault-un öz qaydasıdır və ərəb bazarı (RTL) üçün də lazımdır: ad bir dildə donmur. [Əminəm]
 Mənbə: `cmp-registry.md` sətir 6.
-Cavab:
+Cavab:a
 
 ### Q450 - Silinmiş kataloq sətrinin adı köhnə qeydlərdə necə görünsün
 
@@ -192,7 +192,7 @@ Default: a
 Tövsiyəm: a. Vault-un qaydasıdır, ad tarixçədə dəyişmir və kataloq silinsə də qeyd düz qalır. Bunun üçün backend iş
 qeydinə ad sütunu əlavə etməlidir (aşağıda Q455). [Əminəm]
 Mənbə: `cmp-registry.md` sətir 3, `cmp-fieldwork.md` F6, `cmp-land.md` sətir 3.
-Cavab:
+Cavab:a
 
 ### Q451 - Ad müqayisəsində «ə/e» fərqi — mənbə cavablayır
 
@@ -209,7 +209,7 @@ Default: b
 Tövsiyəm: b — mənbə cavablayır, açıq seçim deyil (Z-18 sonrakı cavabdır). App düzəlir: mock-dan geniş qatlama
 çıxır, formalara «oxşar ad var» xəbərdarlığı gəlir.
 Mənbə: `cmp-registry.md` sətir 8, 16.
-Cavab:
+Cavab:b
 
 ### Q452 - Backend-in istinad etdiyi «OQ2 §49» qərarları — mənbə cavablayır
 
@@ -228,7 +228,7 @@ backend onu hələ qurmayıb.
 
 Default: a
 Tövsiyəm: a — mənbə cavablayır, açıq seçim deyil.
-Cavab:
+Cavab:qerarlarin coxu frontda verilib bunlari daha aciq desen deyerem ne nece olmalidir
 
 ---
 
@@ -251,7 +251,7 @@ Tövsiyəm: b — mənbə cavablayır, açıq seçim deyil. App-də «Qablaşdı
 deyir, ona görə satış formasındakı tara sətirləri qala bilər, əgər backend onları satışla birlikdə qəbul edərsə
 (indi ayrıca sorğudur) — bu Q455-ə düşür.
 Mənbə: `cmp-finance.md` sətir 15, `cmp-fieldwork.md` M10.
-Cavab:
+Cavab:b
 
 ### Q454 - Maaş xərcinin tarixi — mənbə cavablayır
 
@@ -267,7 +267,7 @@ son günü, cari ay üçün bu gün), həm də bizim mock (`handlers/finance.ts:
 Default: b
 Tövsiyəm: b — mənbə cavablayır, açıq seçim deyil. Heç bir tərəf dəyişmir.
 Mənbə: `cmp-finance.md` sətir 24.
-Cavab:
+Cavab:b
 
 ### Q455 - Backend-dən mütləq istəniləcək qaydalar (sizin qərarlarınızdan və vault-dan)
 
@@ -304,7 +304,7 @@ Tövsiyəm: a. Hər biri ya sizin cavabınızdır, ya vault-un öz qaydasıdır;
 soruşulur); «kvartal arxivinə səbəb» maddəsi də Q459-a keçdi. [Əminəm]
 Mənbə: `cmp-land.md` sətir 6 / 14 / 21, `cmp-fieldwork.md` F14 / F16 / F20 / M4 / M6, `cmp-finance.md` sətir 13 / 20 /
 38 / 39, `cmp-registry.md` sətir 4.
-Cavab:
+Cavab: a bir seyi deimki butun hesablamalar backendde olmalidir front endde demek olarki hecne hesablanmali deil sadece data gonderilir ve cavab alinir
 
 ### Q456 - Operator günlük qiyməti dəyişə bilsin? (default)
 
@@ -321,7 +321,7 @@ Default: b
 Tövsiyəm: b [Subyektiv]. Operator pul məbləğlərini görmür (R-63); görmədiyi qiyməti dəyişməsi default kimi
 ziddiyyətdir. İstisna günlər üçün Sahib həmin bağda açır. Qərar sizindirsə, a yazın.
 Mənbə: `cmp-fieldwork.md` F30.
-Cavab:
+Cavab:b
 
 ### Q457 - Dəvət olunmuş istifadəçinin parol səhifəsi
 
@@ -335,7 +335,7 @@ Bu backend qərarı deyil, frontend-in çatışmayan işidir. Qərar yalnız sı
 
 Default: a
 Tövsiyəm: a.
-Cavab:
+Cavab:a
 
 ---
 
@@ -358,7 +358,7 @@ Tövsiyəm: a. Cavabınızın tələb etdiyi budur (briqadirin, aqronomun nə ed
 həm backend-də, həm app-də hər icazə yoxlamasını dəyişdirir və cavabınızda adı keçmir. Backend-də iş böyükdür:
 bağ-bağ matris və çağıranın icazələri (AN-12). [Ehtimal]
 Mənbə: `cmp-core.md` sətir 19 / 21; `docs/questions/registry-staff-settings-rs.md` Q333.
-Cavab:
+Cavab:b bu vacib meseledir bu tam olmasa proyekti hec kese vere bilmerik axi o ozunden rol yaradib sile bilmese daha ne oldu?
 
 ### Q459 - Kvartal arxivinə səbəb, kim, nə vaxt
 
@@ -374,7 +374,7 @@ Default: a
 Tövsiyəm: a [Subyektiv]. Arxiv kvartalı hesabatlardan çıxarır; səbəb olmasa bir il sonra niyə çıxarıldığı bilinmir.
 Backend-ə bir sahədir.
 Mənbə: `cmp-land.md` sətir 13.
-Cavab:
+Cavab:a
 
 ### Q460 - Tara depoziti
 
@@ -390,7 +390,7 @@ Default: c
 Tövsiyəm: c [Subyektiv]. Tara mayası və qalıq Z-07 ilə həll olunub; depozit yalnız izlənən məbləğdir və pula
 toxunmur, ilk pilotda əsas deyil. Real işdə alıcıdan depozit alırsınızsa, a yazın.
 Mənbə: `cmp-fieldwork.md` M5.
-Cavab:
+Cavab:a
 
 ### Q461 - Operator gözləyən planı ləğv edə bilsin? (default)
 
@@ -406,4 +406,28 @@ Default: a
 Tövsiyəm: a [Subyektiv]. Gözləyən plan pul və anbar hərəkəti yaratmayıb (yanacaqlı plan backend-də onsuz da
 bloklanır), səhər planı yazan briqadir səhvini özü düzəldə bilsin. b seçilsə app-də Operatorun düyməsi gizlənir.
 Mənbə: `cmp-fieldwork.md` F21.
-Cavab:
+Cavab:a
+
+---
+
+## Müzakirə 2026-11-19 (sahibin söhbətdəki cavabları)
+
+Rol redaktoru (Q447, Q448, Q456, Q458 b) — sahib bütün tövsiyələri seçdi:
+
+- 1a. Modul səviyyəsi (Görmür / Baxır / Tam, prototip pəncərəsi kimi) + hər modulun altında «əlavə icazə»
+  düymələri: günlük haqqı dəyişə bilər (Z-13), pul məbləğlərini görür (R-63), silə bilər, maaşı dəyişə bilər
+  (W8-26), planı ləğv edə bilər, PHI-ni bağlaya bilər, dövrü bağlaya bilər.
+- 1b. İstifadəçinin rolu bağa görə təyin olunur (bir bağda Menecer, başqasında Baxış ola bilər).
+- 1c. Sahib rolu dəyişdirilmir və silinmir.
+- 1d. İstifadəçisi olan rol silinmir: say göstərilir, əvvəl istifadəçilər başqa rola keçirilir.
+- 1e. Yeni bağ prototipin default icazələri ilə başlayır + «başqa bağdan köçür».
+- 1f. «Baxır» ixracı da əhatə edir; pulu görməyən rol maliyyə ixracını almır (R-63).
+- Q448: tənzimləmələr Reyestr-in içindədir; Menecerin default-u prototipdəki kimi.
+
+Q452: Z-04 a, Z-07 b, Z-18, Z-20 b, Z-29 b təsdiqləndi. Z-07 üzrə qeyd: «Qablaşdırma» kateqoriyası qalır (karton,
+etiket və s. əl ilə yazılan xərclər); yalnız tara dəyərini avtomatik «Qablaşdırma» kimi yazan yollar çıxır.
+
+Q455 qeydi (preview-lar backend-də hazır olana qədər): a — formada rəqəm yerinə «—», forma saxlanır, rəqəmi
+saxlanandan sonra backend hesablayır.
+
+Q460 a: tara depoziti kassaya pul kimi düşür (alıcıdan alınan / qaytarılan pul).
