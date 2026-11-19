@@ -2,6 +2,7 @@ import i18n from 'i18next';
 import type { AttendanceDay, AttendanceReport, WorkEntry } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
 import { formatDate } from '@/shared/lib/format';
+import { isLive } from './db';
 import { EMPLOYEES, staffName, staffNameOf, WORKER_CATEGORIES } from './fieldWork';
 
 // N2 attendance days and the monthly sheet, reproduced for the mock only (PF F-11, F-s..F-u; prototype joins
@@ -234,7 +235,9 @@ export function attendanceReport(
       done.filter((entry) => entry.businessDate === date).flatMap((entry) => entry.attendeeIds),
     );
 
-  const staff = EMPLOYEES.filter((item) => farmIds.includes(item.farmId) && item.active).map(
+  // Every live person of the scope: a leaver or a switched-off person keeps the row (P:14533-14540, only the dialog
+  // picker drops them); a deleted one leaves (B3).
+  const staff = EMPLOYEES.filter((item) => farmIds.includes(item.farmId) && isLive(item)).map(
     (person) => {
       const mine = done.filter((entry) => entry.attendeeIds.includes(person.id));
       const workedDays = new Set(mine.map((entry) => entry.businessDate));
