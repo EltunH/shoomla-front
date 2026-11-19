@@ -14,7 +14,14 @@ import {
   type WriteOffRow,
 } from '@/features/finance';
 import { env } from '@/shared/config/env';
-import { formatMoney, formatOrdinalAz } from '@/shared/lib/format';
+import {
+  formatDate,
+  formatKg,
+  formatManat,
+  formatMoney,
+  formatOrdinalAz,
+  formatPerKg,
+} from '@/shared/lib/format';
 import { nextFinanceDocNo } from '../financeDocNo';
 import { db, isLive, type FieldMaterial } from '../db';
 import type { StorageLot } from '../finance';
@@ -4027,6 +4034,239 @@ function detailOf(request: Request, id: string) {
     isShipment: row.kind === 'INCOME' && row.state !== 'VOID' && (event?.quantityGram ?? 0) > 0,
     dateFix: dateFixOf(row),
   });
+}
+
+// AN-115 (inferred): the finance files of the export drawer, built from the same rows the screens read (S3 FC3).
+/** `mny` with a comma (P:7850, P:14267): whole manat as is, else two decimals, no grouping: 12550 -> «125,50». */
+const csvAmount = (qepik: number) =>
+  qepik % 100 === 0 ? String(qepik / 100) : (qepik / 100).toFixed(2).replace('.', ',');
+const CSV_KIND = { EXPENSE: 'Məsrəf', CAPEX: 'Sərmayə', INCOME: 'Gəlir' } as const;
+/** The kassa operation as the app names it (the prototype writes its raw `op` code, P:14273). */
+const CSV_CASH_OP: Record<CashOperation['op'], string> = {
+  OPENING: 'Açılış qalığı',
+  CASH_IN: 'Mədaxil (digər)',
+  CASH_OUT: 'Məxaric (digər)',
+  OWNER_WITHDRAWAL: 'Sahibkar çıxışı',
+  TRANSFER: 'Bağlararası köçürmə',
+  COUNT: 'Kassa sayımı',
+};
+/** A sale's payment as the Gəlir table shows it (`finance.income.pay`; the prototype writes its raw `pay`). */
+const CSV_SALE_PAY = { PAID: 'ödənilib', OWED: 'nisyə', RETRO: 'köhnə qeyd' } as const;
+
+/** What a void record was booked as: its own payment, so the column reads as the prototype's `_xSt` (P:14266). */
+function voidedState(row: ExpenseMockRow): ExpenseState {
+  const event = db.financeEvents.find((item) => item.id === row.id);
+  if (event) return event.payment === 'OWED' ? 'OWED' : event.payment;
+  const purchase = db.purchases.find((item) => item.id === row.sourceId);
+  if (purchase)
+    return purchase.isRetro ? 'RETRO' : purchase.payMethod === 'CREDIT' ? 'OWED' : 'PAID';
+  return 'OWED';
+}
+/** «Ödəniş» of a Məsrəf / Sərmayə row from the FIFO allocation (`_xSt`, P:14266, AN-93). */
+function csvPayState(row: ExpenseMockRow) {
+  const state = row.state === 'VOID' ? voidedState(row) : row.state;
+  if (state === 'RETRO') return 'köhnə qeyd';
+  if (state === 'PARTIAL') return `qismən (qalıq ${csvAmount(row.remaining)})`;
+  return state === 'OWED' ? 'veriləcək' : 'ödənildi';
+}
+
+/** «Qeyd» of a Məsrəf / Sərmayə row: the record's note, a purchase its «{qty unit} × {price} ₼» (P:14273-14274). */
+function csvNote(row: ExpenseMockRow) {
+  if (row.source === 'PURCHASE') {
+    const purchase = db.purchases.find((item) => item.id === row.sourceId);
+    const material = materialOf(purchase?.materialId ?? '');
+    return purchase
+      ? `${decimal(purchase.quantityMilli, 1000)} ${material?.unit ?? ''} × ${csvAmount(purchase.unitPrice ?? 0)} ₼`
+      : '';
+  }
+  if (row.source === 'FIELD_WORK') {
+    const entry = db.workEntries.find((item) => item.id === row.sourceId);
+    if (!entry) return '';
+    return row.id === driverRecordId(entry) ? driverNote(entry) : wageNote(entry);
+  }
+  return db.financeEvents.find((item) => item.id === row.id)?.note ?? '';
+}
+
+/**
+ * `fin` (P:14265-14278): every finance record of the farms incl. void (Gəlir, Məsrəf, Sərmayə, Kassa), every purchase
+ * «Anbar alışı · {type}», every payment receipt incl. void «Ödəniş — alınan / verilən»; newest first.
+ */
+export function financeCsvRows(farmIds: string[]): string[][] {
+  const rows: { day: string; cells: string[] }[] = [];
+  for (const row of expenseRows(farmIds)) {
+    const status = row.state === 'VOID' ? 'ləğv' : 'aktiv';
+    if (row.kind === 'INCOME') {
+      const sale = saleRow(row);
+      rows.push({
+        day: row.businessDate,
+        cells: [
+          row.docNo ?? '',
+          CSV_KIND.INCOME,
+          formatDate(row.businessDate),
+          row.farmName,
+          sale.product ?? row.categoryName,
+          row.partyName ?? '',
+          csvAmount(row.amount),
+          CSV_SALE_PAY[sale.payment],
+          status,
+          sale.note ?? '',
+        ],
+      });
+      continue;
+    }
+    const purchase = row.source === 'PURCHASE';
+    rows.push({
+      day: row.businessDate,
+      cells: [
+        row.docNo ?? '',
+        purchase ? `Anbar alışı · ${CSV_KIND[row.kind]}` : CSV_KIND[row.kind],
+        formatDate(row.businessDate),
+        row.farmName,
+        purchase
+          ? (materialOf(db.purchases.find((item) => item.id === row.sourceId)?.materialId ?? '')
+              ?.name ?? '')
+          : row.categoryName,
+        row.partyName ?? '',
+        csvAmount(row.amount),
+        csvPayState(row),
+        status,
+        csvNote(row),
+      ],
+    });
+  }
+  for (const item of db.cashOperations.filter((op) => farmIds.includes(op.farmId))) {
+    rows.push({
+      day: item.businessDate,
+      cells: [
+        item.docNo,
+        'Kassa',
+        formatDate(item.businessDate),
+        farmName(item.farmId),
+        CSV_CASH_OP[item.op],
+        item.counterparty ?? '',
+        csvAmount(Math.abs(item.amount)),
+        '—',
+        item.status === 'VOID' ? 'ləğv' : 'aktiv',
+        item.note ?? '',
+      ],
+    });
+  }
+  const docOf = (id: string) => expenseRows(farmIds).find((row) => row.id === id)?.docNo ?? id;
+  for (const item of db.payments.filter((payment) => farmIds.includes(payment.farmId))) {
+    rows.push({
+      day: item.businessDate,
+      cells: [
+        item.docNo,
+        item.direction === 'IN' ? 'Ödəniş — alınan' : 'Ödəniş — verilən',
+        formatDate(item.businessDate),
+        farmName(item.farmId),
+        item.targets.length > 0
+          ? `qeyd ${item.targets.map(docOf).join(', ')}`
+          : 'ümumi (köhnədən yeniyə)',
+        payeeName(item),
+        csvAmount(item.amount),
+        '—',
+        item.status === 'VOID' ? 'ləğv' : 'aktiv',
+        item.note ?? '',
+      ],
+    });
+  }
+  return [
+    [
+      'Sənəd',
+      'Növ',
+      'Tarix',
+      'Bağ',
+      'Kateqoriya/Məhsul',
+      'Tərəf',
+      'Məbləğ (₼)',
+      'Ödəniş',
+      'Status',
+      'Qeyd',
+    ],
+    // A stable sort: one day keeps the records, then purchases, then payments (P:14277).
+    ...rows.toSorted((a, b) => b.day.localeCompare(a.day)).map((row) => row.cells),
+  ];
+}
+
+/**
+ * `maya` (P:14250): one row per kvartal · sort of the Maya table with the strings the screen shows; under «Bütün
+ * bağlar» each row starts with its orchard (owner Q374 a: kvartal names repeat across orchards).
+ */
+export function mayaCsvRows(farmIds: string[], withFarm: boolean): string[][] {
+  const head = ['Kvartal', 'Sort', 'Yığım', 'Hədəfli xərc', 'Ortaq pay', 'Cəmi', 'Maya'];
+  const parcels = mayaOverview(farmIds).parcels.toSorted(
+    (a, b) =>
+      (withFarm ? farmName(a.farmId).localeCompare(farmName(b.farmId), 'az') : 0) ||
+      a.name.localeCompare(b.name, 'az', { numeric: true }),
+  );
+  const body = parcels.flatMap((parcel) =>
+    parcel.varieties.map((row) => [
+      ...(withFarm ? [farmName(parcel.farmId)] : []),
+      parcel.name,
+      row.name,
+      formatKg(row.harvestGram),
+      formatManat(row.direct),
+      formatManat(row.share),
+      row.deferred > 0
+        ? `${formatManat(row.total)} · −${formatManat(row.deferred)} növbəti sezona`
+        : formatManat(row.total),
+      row.costPerKgE4 === null ? '— yığım yoxdur' : formatPerKg(row.costPerKgE4),
+    ]),
+  );
+  return [[...(withFarm ? ['Bağ'] : []), ...head], ...body];
+}
+
+const CSV_SPLIT: Record<string, string> = {
+  TARGETED: 'hədəfli',
+  SHARED: 'ortaq — çəki payı',
+  FARM: 'ümumi bağ — çəki payı',
+} satisfies Record<MayaSplitType, string>;
+
+/**
+ * `mayaiz` (P:14251): every split line of Xərc-izahat, not the screen filter; the share with a decimal comma, the
+ * record total as the screen; under «Bütün bağlar» each row starts with its orchard (owner Q374 a).
+ */
+export function mayaExplainCsvRows(farmIds: string[], withFarm: boolean): string[][] {
+  const head = [
+    'Tarix',
+    'Sənəd',
+    'Kvartal',
+    'Sort',
+    'Tip',
+    'Təsvir',
+    'Tərəf',
+    'Verən/Ödəyən',
+    'Pay (₼)',
+    'Qeydin cəmi',
+  ];
+  const records = mayaRecords(mayaFiltered(farmIds, new URLSearchParams()));
+  const body = records.flatMap((record) =>
+    record.lines.map((line) => [
+      ...(withFarm ? [farmName(line.farmId)] : []),
+      formatDate(record.businessDate),
+      record.docNo,
+      line.parcelName,
+      line.varietyName,
+      // `tipFull` (P:12549): the tip and its percent, unless targeted or the whole record.
+      line.type !== 'TARGETED' && line.sharePercent < 99.95
+        ? `${CSV_SPLIT[line.type] ?? ''} ${String(line.sharePercent).replace('.', ',')}%`
+        : (CSV_SPLIT[line.type] ?? ''),
+      record.description,
+      record.partyName ?? '—',
+      record.assignedByName || record.paidByName
+        ? [
+            `verən: ${record.assignedByName ?? '—'}`,
+            record.paidByName ? `ödəyən: ${record.paidByName}` : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')
+        : '',
+      decimal(line.amount, 100),
+      formatMoney(record.fullAmount),
+    ]),
+  );
+  return [[...(withFarm ? ['Bağ'] : []), ...head], ...body];
 }
 
 export const financeHandlers = [

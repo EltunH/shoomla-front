@@ -100,10 +100,11 @@ test('I-9: another type is not built yet: its note and a disabled «İxrac et»'
   const { user } = await openJournal();
   await user.click(csvButton());
   const drawer = within(await screen.findByRole('dialog', { name: 'Hesabat ixracı' }));
-  await user.selectOptions(drawer.getByRole('combobox', { name: 'Hesabat tipi' }), 'fin');
+  // `fin` is built since S3 FC3: the audit journal still waits for its module.
+  await user.selectOptions(drawer.getByRole('combobox', { name: 'Hesabat tipi' }), 'audit');
   expect(drawer.getByRole('button', { name: 'İxrac et' })).toBeDisabled();
   expect(
-    drawer.getByText('Bu hesabat tipi hələ qurulmayıb — backend ixracı gözlənilir (AN-115).'),
+    drawer.getByText('Bu hesabat tipi hələ qurulmayıb — backend ixracı gözlənilir (AN-174).'),
   ).toBeVisible();
 });
 

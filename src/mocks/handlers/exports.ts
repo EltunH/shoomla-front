@@ -6,7 +6,15 @@ import { apiError, ok } from '../respond';
 import { guard, heldFarmsOf, seesMoney } from '../session';
 import { canSee, roleSchema } from '@/features/auth';
 import { EXPORT_TYPES } from '@/features/exports';
-import { filterWriteOffs, outOfScope, params, writeOffRows } from './finance';
+import {
+  filterWriteOffs,
+  financeCsvRows,
+  mayaCsvRows,
+  mayaExplainCsvRows,
+  outOfScope,
+  params,
+  writeOffRows,
+} from './finance';
 import { tabelCsvRows } from '../attendance';
 import { db } from '../db';
 import { workCsvRows } from './fieldWork';
@@ -16,8 +24,8 @@ import { stockCsvRows } from './materials';
 const v1 = `${env.apiBaseUrl}/v1`;
 
 // AN-115 (inferred paths): the export drawer's files, built by the backend from its own data. `ziyan` (S3 B3, audit
-// F2-10), `anbar` (S3 B10a, AN-89), `fw` (S3 B20a, AN-144), `tabel` (S3 B20b, AN-164) and `kvartal` (S3 B20c, AN-156)
-// are mocked; the other types answer 501 until their slices (AN-115, AN-174, AN-175).
+// F2-10), `anbar` (S3 B10a, AN-89), `fw` (S3 B20a, AN-144), `tabel` (S3 B20b, AN-164), `kvartal` (S3 B20c, AN-156)
+// and `fin` / `maya` / `mayaiz` (S3 FC3, AN-115) are mocked; `audit` and `cilame` answer 501 (AN-174, AN-175).
 /**
  * Who reads each file: the roles that read the type's module (owner Q131 b, replaces gate B10a G-1: the prototype gives
  * every type without money to every role, P:14231-14232). An unknown type reads as a finance one.
@@ -83,6 +91,9 @@ function ziyanRows(request: Request, farmIds: string[]) {
 
 const NAMES: Record<string, string> = {
   ziyan: 'ziyan',
+  fin: 'maliyye',
+  maya: 'maya-deyeri',
+  mayaiz: 'maya-izahat',
   fw: 'sahe-isleri',
   anbar: 'anbar',
   tabel: 'davamiyyet-tabeli',
@@ -93,6 +104,7 @@ export const csvText = (rows: readonly string[][]) =>
   `﻿${rows.map((line) => line.map(quote).join(';')).join('\r\n')}`;
 /** AN-195: a cell that a spreadsheet would read as a formula gets a leading «'» (the party file, owner Q169 a). */
 export const formulaSafe = (value: string) => (/^[=+\-@\t\r]/.test(value) ? `'${value}` : value);
+const safeRow = (row: string[]) => row.map(formulaSafe);
 
 function rowsOf(request: Request) {
   const scoped = heldFarmsOf(request);
@@ -109,6 +121,13 @@ function rowsOf(request: Request) {
   if (type === 'tabel') {
     const month = params(request).get('month') || todayIso().slice(0, 7);
     return { type, rows: tabelCsvRows(scoped, db.attendanceDays, month) };
+  }
+  // The money files (S3 FC3, AN-115): only finance readers get here (`readersOf`), all of them with money (R-63).
+  const allFarms = !params(request).has('farmId');
+  if (type === 'fin') return { type, rows: financeCsvRows(farmIds).map(safeRow) };
+  if (type === 'maya') return { type, rows: mayaCsvRows(farmIds, allFarms).map(safeRow) };
+  if (type === 'mayaiz') {
+    return { type, rows: mayaExplainCsvRows(farmIds, allFarms).map(safeRow) };
   }
   if (type !== 'ziyan') {
     return { error: apiError(501, 'UNKNOWN', `Export ${type} is not built yet`) };
