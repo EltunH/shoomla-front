@@ -366,6 +366,11 @@ export type IncomePreviewRequest = {
   lotSource?: 'OWN' | 'LOT';
   /** A sort not grown on the farm, sold only from its open purchase lots (instead of `varietyId`). */
   lotVariety?: { product: string; name: string };
+  /**
+   * The tara that went with the load (P:15711-15724, AN-90): the backend writes one `TA-` receipt per line with the
+   * sale (`gonder` when it returns, else `satis`) and one retro «Qablaşdırma» expense for the priced non-returning ones.
+   */
+  taraLines?: { typeId: string; quantityMilli: number; returns: boolean }[];
 };
 /**
  * `POST /v1/finance/sales` (SL-3, PSl:16-31), or `/finance/other-income` (`categoryId`, AN-97). `isExport`, `dest`,

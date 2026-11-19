@@ -18,6 +18,7 @@ import { formatMoney, formatOrdinalAz } from '@/shared/lib/format';
 import { nextFinanceDocNo } from '../financeDocNo';
 import { db, isLive, type FieldMaterial } from '../db';
 import type { StorageLot } from '../finance';
+import { taraCalc } from '../tara';
 import {
   crewText,
   EMPLOYEES,
@@ -1136,6 +1137,10 @@ const incomePreviewBody = z.object({
   lotSource: z.enum(['OWN', 'LOT']).nullish(),
   // A sort not grown on the farm, sold only from its open purchase lots (P:15502-15515, R-43).
   lotVariety: z.object({ product: z.string(), name: z.string() }).nullish(),
+  // The tara that went with the load (P:15711-15724, AN-90 / AN-122 extension, inferred).
+  taraLines: z
+    .array(z.object({ typeId: z.string(), quantityMilli: z.number().int(), returns: z.boolean() }))
+    .nullish(),
 });
 const incomeBody = incomePreviewBody.extend({
   categoryId: z.string().nullish(),
@@ -2222,6 +2227,40 @@ function journalCheck(farmId: string, product: string, quantityGram: number) {
 }
 
 /** AN-96 for F1: the amount in SQL (PSl:25), the stock line, PHI, the due date and beh checks. */
+/**
+ * The sale's tara block (P:15561-15565, P:15688-15699): the active types of the sale's farm with their farm balance;
+ * per line its balance, over it (lines of one type add up: no negative balance, 3.07-materials.md:243, where the
+ * prototype checks each row alone), and what a priced non-returning line books (qty × the type price).
+ */
+function saleTara(data: IncomePreviewData) {
+  const calc = taraCalc(db.taraMoves, db.taraTypes);
+  const types = db.taraTypes.filter((type) => type.active && type.farmId === data.farmId);
+  const balanceOf = (typeId: string) => calc.balanceOf(`f:${data.farmId}`, typeId);
+  const taken = new Map<string, number>();
+  return {
+    types: types.map((type) => ({
+      id: type.id,
+      name: type.name,
+      unit: type.unit,
+      inFarmMilli: balanceOf(type.id),
+    })),
+    lines: (data.taraLines ?? []).map((line) => {
+      const type = types.find((item) => item.id === line.typeId);
+      const qty = Math.max(0, line.quantityMilli);
+      if (!type) return { balanceMilli: null, isOver: qty > 0, hasPrice: false, value: null };
+      const sum = (taken.get(type.id) ?? 0) + qty;
+      taken.set(type.id, sum);
+      const price = type.price ?? 0;
+      return {
+        balanceMilli: balanceOf(type.id),
+        isOver: sum > balanceOf(type.id) + 4,
+        hasPrice: price > 0,
+        value: !line.returns && price > 0 && qty > 0 ? Math.round((qty * price) / 1000) : null,
+      };
+    }),
+  };
+}
+
 function incomePreview(data: IncomePreviewData) {
   const { farmId, varietyId, quantityGram = 0, price = 0 } = data;
   const isSale = data.amount === undefined;
@@ -2272,6 +2311,7 @@ function incomePreview(data: IncomePreviewData) {
     phi: varietyId && quantityGram > 0 ? phiOfSale(farmId, varietyId, quantityGram) : null,
     journal: varietyId && quantityGram > 0 ? journalCheck(farmId, product, quantityGram) : null,
     lots,
+    tara: isSale ? saleTara(data) : null,
     dueBeforeSale: isBeforeSale,
     dueLateDays: isLate && data.dueDate ? Math.max(1, daysSince(data.dueDate, today)) : null,
     advanceOver: isOwed && (data.advance ?? 0) > 0 && amount > 0 && (data.advance ?? 0) >= amount,
@@ -2312,6 +2352,20 @@ function incomeViolation(request: Request, data: IncomeData, isSale: boolean) {
     if (preview.advanceOver) return fieldError('advance', 'R-37');
   }
   if (preview.phi && textOf(data.phiReason).length < 5) return fieldError('phiReason', 'AN-98');
+  // Tara lines (P:15565): every line a type of the farm, a count, within the farm balance (R-54, no negative balance).
+  if (
+    isSale &&
+    preview.tara?.lines.some(
+      (line, index) =>
+        line.balanceMilli === null ||
+        line.isOver ||
+        (data.taraLines?.[index]?.quantityMilli ?? 0) <= 0,
+    )
+  ) {
+    return fieldError('taraLines', 'R-54');
+  }
+  // The receipts go to the customer (P:15716): no customer, no tara.
+  if (isSale && data.taraLines?.length && !party) return fieldError('partyId');
   if (lotViolation(data, preview.lots)) return fieldError('lotTake', 'R-43');
   const takesCash = data.payment === 'PAID' || (data.advance ?? 0) > 0;
   if (data.payment !== 'RETRO' && takesCash) {
@@ -2424,7 +2478,59 @@ function recordIncome(request: Request, data: IncomeData, isSale: boolean) {
       return receipt;
     }
   }
+  if (isSale && data.taraLines?.length) writeSaleTara(request, data, record);
   return ok(record, 201);
+}
+
+/**
+ * The sale's tara (P:15711-15724), checked by `incomeViolation`: one receipt per line from the sale's farm to the
+ * customer on the sale date, `gonder` when it returns, else `satis` «… · qayıtmır»; the priced non-returning lines book
+ * one automatic «Qablaşdırma» expense (3.08-finance.md:185): retro, so the kassa does not move (the money left at the
+ * tara purchase), into the sale's load cost (`gsLinks`, the shipment link) and out of the sort maya (3.08:179).
+ */
+function writeSaleTara(request: Request, data: IncomeData, sale: FinanceEvent) {
+  const party = partyName(sale.partyId) ?? '';
+  const lines = saleTara(data).lines;
+  const packed: string[] = [];
+  let value = 0;
+  (data.taraLines ?? []).forEach((line, index) => {
+    const type = db.taraTypes.find((item) => item.id === line.typeId);
+    if (!type) return;
+    const { id } = writeTaraMove(request, {
+      farmId: sale.farmId,
+      kind: line.returns ? 'gonder' : 'satis',
+      typeId: type.id,
+      qtyMilli: line.quantityMilli,
+      from: `f:${sale.farmId}`,
+      to: `p:${party}`,
+      depositQepik: null,
+      date: sale.businessDate,
+      note: `Satış yükü ilə — ${sale.docNo}${line.returns ? '' : ' · qayıtmır'}`,
+    });
+    const lineValue = lines[index]?.value ?? 0;
+    if (lineValue > 0) {
+      value += lineValue;
+      packed.push(`${decimal(line.quantityMilli, 1000)} ${type.name} (${id})`);
+    }
+  });
+  if (value === 0) return;
+  db.financeEvents = [
+    financeEvent({
+      farmId: sale.farmId,
+      docNo: nextFinanceDocNo('MS'),
+      kind: 'EXPENSE',
+      categoryId: `fc-${sale.farmId}-packaging`,
+      amount: value,
+      payment: 'RETRO',
+      partyId: sale.partyId,
+      businessDate: sale.businessDate,
+      note: `Export tarası — ${packed.join(', ')} · satış: ${sale.docNo}`,
+      shipmentIds: [sale.id],
+      createdAt: new Date().toISOString(),
+      createdById: userFromRequest(request)?.id ?? null,
+    }),
+    ...db.financeEvents,
+  ];
 }
 
 const perKgE4 = (cost: number, gram: number) =>

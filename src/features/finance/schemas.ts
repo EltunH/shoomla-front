@@ -947,6 +947,34 @@ export const incomePreviewSchema = z.object({
       ),
     })
     .nullable(),
+  /**
+   * The sale's tara block (P:15561-15565, P:15688-15699; AN-90 / AN-122 extension, inferred), null for other income: the
+   * active tara types of the sale's farm with their farm balance (milli-units), and one answer per sent `taraLines`
+   * line: the type's balance (null = no such type), over it (the lines of one type add up, no negative balance), a
+   * priced type, and the cost a non-returning line books as «Qablaşdırma» (qəpik; null when it returns, has no price or
+   * no count).
+   */
+  tara: z
+    .object({
+      types: z.array(
+        z.object({
+          id: z.string(),
+          name: z.string(),
+          unit: z.string(),
+          inFarmMilli: z.number().int(),
+        }),
+      ),
+      lines: z.array(
+        z.object({
+          balanceMilli: z.number().int().nullable(),
+          isOver: z.boolean(),
+          hasPrice: z.boolean(),
+          value: z.number().int().nullable(),
+        }),
+      ),
+    })
+    .nullable()
+    .default(null),
   dueBeforeSale: z.boolean(),
   /** A due date already past (allowed with a reason, QS-057): how late it starts. */
   dueLateDays: z.number().int().nullable(),

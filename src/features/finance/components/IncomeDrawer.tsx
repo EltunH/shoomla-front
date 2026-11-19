@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import { CircleAlert, Scale, ShieldAlert, TriangleAlert } from 'lucide-react';
+import { CircleAlert, Plus, Scale, ShieldAlert, TriangleAlert, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
@@ -26,20 +26,11 @@ import {
   formatKg,
   formatKgExact,
   formatMoney,
+  formatNumber,
   formatWeight,
 } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import {
-  Button,
-  Callout,
-  ComingSoon,
-  Drawer,
-  Field,
-  Input,
-  SearchSelect,
-  Select,
-  toast,
-} from '@/shared/ui';
+import { Button, Callout, Drawer, Field, Input, SearchSelect, Select, toast } from '@/shared/ui';
 import { useCreateIncomeMutation } from '../api/useFinanceMutations';
 import {
   useFinanceCategoriesQuery,
@@ -83,6 +74,12 @@ const lotVarietyOf = (key: string) => {
 const OTHER_PRODUCT = 'other';
 /** The «+ Yeni gəlir kateqoriyası…» option of the category select (P:15526). */
 const NEW_CATEGORY = '__new-category';
+/** A tara line of the sale (P:15688-15699): an empty type is the farm's first, «Qayıdır» by default. */
+type TaraLine = { typeId: string; qty: string; returns: boolean };
+const NEW_TARA_LINE: TaraLine = { typeId: '', qty: '', returns: true };
+const MILLI = 1000;
+/** A tara count in milli-units; decimals pass like the prototype and the tara receipt (P:5899). */
+const taraMilli = (qty: string) => (isDecimal(qty) ? toScaled(qty, MILLI) : 0);
 
 type Errors = Partial<
   Record<
@@ -145,8 +142,8 @@ function phiText(phi: NonNullable<IncomePreview['phi']>, isExport: boolean, t: T
 /**
  * F1 «Yeni gəlir» (FINANCE_SPEC 3.1, P:5664-5832, logic P:15340-15500): a product sale or income without a product, paid,
  * on credit (due date, beh) or an old record. The amount, the stock line, the PHI gate and the due and beh checks are
- * the backend's preview (AN-96, AN-122); the lot block «Lotdan götür» is R-43 (AN-111); the tara toggle is «tezliklə»
- * (AN-90).
+ * the backend's preview (AN-96, AN-122); the lot block «Lotdan götür» is R-43 (AN-111); the tara block's types,
+ * balances and values too (AN-90), the save writes its receipts and the «Qablaşdırma» expense.
  */
 export function IncomeDrawer({
   activeFarmId,
@@ -193,6 +190,8 @@ export function IncomeDrawer({
   const [isAddingParty, setIsAddingParty] = useState(false);
   const [isAddingCategory, setIsAddingCategory] = useState(false);
   const [lots, setLots] = useState<LotState>(NO_LOTS);
+  const [isTaraOn, setIsTaraOn] = useState(false);
+  const [taraLines, setTaraLines] = useState<TaraLine[]>([]);
 
   const categories = useFinanceCategoriesQuery(farmId, 'OTHER_INCOME');
   const customers = usePartyPickerQuery(farmId, 'CUSTOMER');
@@ -224,6 +223,15 @@ export function IncomeDrawer({
   // The last lot block the backend answered for this sort (its own query state is below; this one decides the body).
   const [lastLots, setLastLots] = useState<IncomePreview['lots']>(null);
   const lotState = lotStateFor(lastLots, lots, gram);
+  // The farm's tara types from the last answer for this farm; a line without one of them shows the first (P:15698).
+  const [lastTara, setLastTara] = useState<IncomePreview['tara']>(null);
+  const taraTypes = lastTara?.types ?? [];
+  const shownTara = taraLines.map((line) => ({
+    ...line,
+    typeId: taraTypes.some((type) => type.id === line.typeId)
+      ? line.typeId
+      : (taraTypes[0]?.id ?? ''),
+  }));
   const saleFields: Partial<IncomePreviewRequest> = isSale
     ? {
         ...(productKey && !isOtherProduct && !lotVariety ? { varietyId: productKey } : {}),
@@ -241,6 +249,15 @@ export function IncomeDrawer({
             }
           : {}),
         ...(lotState.source ? { lotSource: lotState.source } : {}),
+        ...(isTaraOn
+          ? {
+              taraLines: shownTara.map((line) => ({
+                typeId: line.typeId,
+                quantityMilli: taraMilli(line.qty),
+                returns: line.returns,
+              })),
+            }
+          : {}),
       }
     : { amount: otherAmount };
   const previewBody: IncomePreviewRequest | null =
@@ -263,6 +280,8 @@ export function IncomeDrawer({
   // Kept for the next render's body (React's «information from previous renders»): a lot-only sort's first line.
   const answeredLots = shown?.lots ?? null;
   if (answeredLots !== lastLots) setLastLots(answeredLots);
+  const answeredTara = shown?.tara ?? null;
+  if (answeredTara !== lastTara) setLastTara(answeredTara);
   const stock = shown?.stock ?? null;
   const phi = shown?.phi ?? null;
   const dueLateDays = shown?.dueLateDays ?? null;
@@ -289,6 +308,16 @@ export function IncomeDrawer({
     (figures.dueLateDays === null || dueReason.trim().length >= MIN_REASON) &&
     (figures.phi === null || phiReason.trim().length >= MIN_REASON) &&
     (!isSale || isLotOk(figures.lots, lotState, lineGram)) &&
+    // Tara (`giTaraOk2` P:15565): off, or every line a type and a count the backend finds within the farm balance.
+    (!isSale ||
+      !isTaraOn ||
+      (shownTara.length > 0 &&
+        shownTara.every(
+          (line, index) =>
+            line.typeId !== '' &&
+            taraMilli(line.qty) > 0 &&
+            figures.tara?.lines[index]?.isOver === false,
+        ))) &&
     !save.isPending;
 
   const toOptions = (people: { id: string; name: string }[]) =>
@@ -380,6 +409,12 @@ export function IncomeDrawer({
         : null;
 
   const handleError = (error: Error) => {
+    // The farm balance moved meanwhile (R-54): the fresh answer marks the line, the lines stay.
+    if (isApiError(error) && error.field === 'taraLines') {
+      void preview.refetch();
+      toast.error(t('finance.incomeForm.taraRefused'));
+      return;
+    }
     if (isApiError(error) && error.field && PREVIEW_FIELDS.has(error.field)) {
       // The form was answered for an older state (another sale moved the batches): show the fresh gate.
       void preview.refetch();
@@ -536,6 +571,8 @@ export function IncomeDrawer({
                   setProductName('');
                   setPhiReason('');
                   setLots(NO_LOTS);
+                  // Tara types are per farm (P:15563): the lines start again with the new farm's first type.
+                  setTaraLines(isTaraOn ? [NEW_TARA_LINE] : []);
                   setPartyId('');
                   setReceivedById('');
                   touch();
@@ -1070,24 +1107,144 @@ export function IncomeDrawer({
         )}
 
         {isSale && (
-          // Tara is not built (AN-90): the toggle waits «tezliklə», like every element without a backend (Q17).
-          <ComingSoon className="block">
-            <div className="rounded-[10px] border border-border bg-canvas px-[14px] py-3">
-              <button
-                type="button"
-                disabled
-                className="flex w-full items-start gap-[10px] text-start text-compact leading-[1.45] font-semibold text-ink-2"
+          // The tara that went with the load (P:5883-5914): its balances and values are the preview's (AN-90, AN-122).
+          <div className="rounded-[10px] border border-border bg-canvas px-[14px] py-3">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={isTaraOn}
+              onClick={() => {
+                // On again keeps the lines; with none, one fresh line (`giTaraTgl` P:15700).
+                if (!isTaraOn && taraLines.length === 0) setTaraLines([NEW_TARA_LINE]);
+                setIsTaraOn(!isTaraOn);
+              }}
+              className="flex w-full items-start gap-[10px] text-start text-compact leading-[1.45] font-semibold text-ink-2"
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  'mt-px flex h-5 w-9 flex-none items-center rounded-[10px] p-0.5 transition-colors',
+                  isTaraOn ? 'justify-end bg-brand-600' : 'bg-disabled',
+                )}
               >
-                <span
-                  aria-hidden
-                  className="mt-px flex h-[18px] w-8 flex-none items-center rounded-full bg-disabled p-0.5"
+                <span className="size-4 rounded-full bg-white" />
+              </span>
+              {t('finance.incomeForm.tara')}
+            </button>
+            {isTaraOn && (
+              <>
+                {lastTara && taraTypes.length === 0 && (
+                  <p className="mt-2 text-badge font-semibold text-warning">
+                    {t('finance.incomeForm.taraNoTypes')}
+                  </p>
+                )}
+                {shownTara.map((line, index) => {
+                  const answer = lastTara?.lines[index];
+                  const balance = taraTypes.find((type) => type.id === line.typeId)?.inFarmMilli;
+                  const change = (patch: Partial<TaraLine>) =>
+                    setTaraLines(
+                      shownTara.map((item, at) => (at === index ? { ...item, ...patch } : item)),
+                    );
+                  return (
+                    <div key={index}>
+                      <div className="mt-[10px] flex flex-wrap items-center gap-2 md:flex-nowrap">
+                        <select
+                          aria-label={t('finance.incomeForm.taraType')}
+                          value={line.typeId}
+                          onChange={(event) => change({ typeId: event.target.value })}
+                          className="min-w-0 flex-1 rounded-control border border-border bg-surface px-[10px] py-2 text-compact text-ink"
+                        >
+                          {taraTypes.map((type) => (
+                            <option key={type.id} value={type.id}>
+                              {type.name}
+                            </option>
+                          ))}
+                        </select>
+                        <input
+                          type="number"
+                          min={0}
+                          aria-label={t('finance.incomeForm.taraQty')}
+                          placeholder={t('finance.incomeForm.taraQtyPlaceholder')}
+                          value={line.qty}
+                          onChange={(event) => change({ qty: event.target.value })}
+                          className="w-[78px] flex-none rounded-control border border-border bg-surface px-[10px] py-2 text-compact text-ink tnum"
+                        />
+                        <span className="inline-flex flex-none overflow-hidden rounded-lg border border-border bg-surface">
+                          {([true, false] as const).map((returns) => (
+                            <button
+                              key={String(returns)}
+                              type="button"
+                              aria-pressed={line.returns === returns}
+                              onClick={() => change({ returns })}
+                              className={cn(
+                                'px-[10px] py-[7px] text-[11px] font-bold',
+                                line.returns !== returns
+                                  ? 'bg-surface text-muted'
+                                  : returns
+                                    ? 'bg-brand-600 text-white'
+                                    : 'bg-warning text-white',
+                              )}
+                            >
+                              {t(
+                                returns
+                                  ? 'finance.incomeForm.taraReturns'
+                                  : 'finance.incomeForm.taraNoReturn',
+                              )}
+                            </button>
+                          ))}
+                        </span>
+                        <span className="w-[90px] flex-none text-badge font-bold text-ink-2 tnum">
+                          {balance === undefined
+                            ? ''
+                            : t('finance.incomeForm.taraBalance', {
+                                qty: formatNumber(balance / MILLI),
+                              })}
+                        </span>
+                        <button
+                          type="button"
+                          title={t('finance.incomeForm.taraRemove')}
+                          aria-label={t('finance.incomeForm.taraRemove')}
+                          onClick={() => setTaraLines(shownTara.filter((_, at) => at !== index))}
+                          className="inline-flex flex-none rounded-lg border border-border bg-surface px-2 py-1.5"
+                        >
+                          <X aria-hidden className="size-3 text-muted" />
+                        </button>
+                      </div>
+                      {answer?.isOver && (
+                        <p className="mt-1 text-[11px] font-semibold text-danger">
+                          {t('finance.incomeForm.taraOver')}
+                        </p>
+                      )}
+                      {/* «Qayıtmır»: the value once a count is typed, or no price (owner Q373 a). */}
+                      {!line.returns &&
+                        line.typeId !== '' &&
+                        answer &&
+                        (answer.value || !answer.hasPrice) && (
+                          <p className="mt-1 text-caption font-semibold text-warning">
+                            {answer.value
+                              ? t('finance.incomeForm.taraValue', {
+                                  amount: formatMoney(answer.value),
+                                })
+                              : t('finance.incomeForm.taraNoPrice')}
+                          </p>
+                        )}
+                    </div>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => setTaraLines([...shownTara, NEW_TARA_LINE])}
+                  className="mt-[10px] inline-flex items-center gap-[5px] rounded-lg border border-border bg-surface px-[11px] py-1.5 text-badge font-semibold text-ink-2"
                 >
-                  <span className="size-3.5 rounded-full bg-white" />
-                </span>
-                {t('finance.incomeForm.tara')}
-              </button>
-            </div>
-          </ComingSoon>
+                  <Plus aria-hidden className="size-3" />
+                  {t('finance.incomeForm.taraAdd')}
+                </button>
+                <p className="mt-2 text-caption leading-normal text-subtle">
+                  {t('finance.incomeForm.taraHelp')}
+                </p>
+              </>
+            )}
+          </div>
         )}
 
         <Field
