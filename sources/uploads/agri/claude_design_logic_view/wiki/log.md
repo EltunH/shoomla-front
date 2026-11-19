@@ -1,9 +1,1505 @@
 ---
 type: log
-updated: 2026-09-23
+updated: 2026-10-21
 tags: [log]
 ---
 # Build log
+
+## [2026-11-03 · 1] docs | Task 22 zay — sual sənədi (Word)
+- `hesabat/Zay məhsul - suallar - 2026-11-03.docx`: 5 bölmə · 13 sual — zayın tərifi, taleyi, qiymət %, normal zay %, ayrılma vaxtı, sort/kvartal izi, ölçü, siniflər · ★ maya A/B/C rəqəmli cədvəllə (tövsiyə B: əlavə məhsul, satışı xərci azaldır) · atılan zay ↔ Ziyan · kim yazır · hesabat istəkləri. Sahib doldurur (lazımsa sahədə).
+
+## [2026-10-30 · 2] rebuild | MOBİL ×4 — 4a + R-07g
+- Skelet ×2 2 501 431 bayt · tpl JSON round-trip ✓ · logic === DC ✓ · parse ✓ · `_deferFP` + `chartCumG` içində ✓ · support.js eyni · bundle telefon + iphone (2,6 MB). Sahib telefona köçürür.
+- Wiki: Backlog 30.10 (növbə, Aqronom 2-ci tur, v2 əlavələri: R-07g CSV, 4b kassa xətti, ildə iki əkin) · Decisions 30.10 · Handoff R-07g · log 30.10·1–2.
+
+## [2026-10-30 · 1] feat | Dashboard 4a (12 ay) · R-07g yığımdan sonrakı xərc → gələn sezon
+- **4a:** «Gəlir və xərc · 2026» — üst panel ilin əvvəlindən cəm xətləri (gəlir/xərc, «Ay: gəlir xərci keçdi» işarəsi yalnız keçid olanda), alt panel 12 ay xərc sütunu; gələcək aylar boz; cari ay qalın; mobil (M): yalnız ən böyük ayın yazısı. Ox addımı [1,1.5,2,2.5,3,4,5,6,8,10]. Test datası: 0/6k/12k/18k, xalis −8 562,50 ₼, 375px daşma yox. Köhnə 1b mobil sətir görünüşü çıxdı (12 ay sətir kimi uzun idi).
+- **R-07g:** `_kvL/_kvPL` logları (tarix, məbləğ, sort, sahə?) · `_fldR` (Qablaşdırma/Logistika/srcFw yığım → saxla) · sort sətrində `def` çıxılır · `_deferFP` → `_gate.carry` → bağlamada `carryOut` · növbəti sezonda `_carryIn` birbaşa xərc · reopen silir. UI: Sezonlar sort xərci «· −X növbəti sezona» / «· +X keçən sezondan»; maya kvartal sətri «Cəm» eyni; bağlama pəncərəsində ✓ sətir.
+- **Real dataya təsir (gözlənilən):** Quba · Alma — Golden/Rozblov (bitdi 25.09) 845→430 ₼, hər biri −415 ₼ növbəti sezona; Fuji (bitməyib) 1 141 dəyişmədi; sezon cəmi 2 933 → 2 102 ₼.
+- **E2E (JS, istifadəçi preview, snapshot→bərpa 552 328 bayt ✓, qa qeydi 0):** f1k1-ə 30.10 tarixli Əməliyyat 900 + Logistika 600 (sortsuz) → Fuji +500 · Golden/Rozblov +200 və təxirə +300 ✓ (dəqiq) · bağlama pəncərəsi «1 431 ₼ keçəcək» ✓ · bağla → carryOut {f1k1|Golden:715,48, f1k1|Rozblov:715,48} ✓ · yeni sezon Golden/Rozblov 715 ₼ «+715 keçən sezondan» ✓ · yenidən aç → carryOut yox, 3 002 ₼ geri ✓.
+- Məhdudiyyət: maya-izahat CSV ötürülən hissəni ayrıca sətir kimi göstərmir (v2 adayı).
+- ⏳ MOBİL ×4: kanonik dəyişdi — növbəti batch.
+
+## [2026-10-29 · 6] ui | Dashboard qrafikləri — təklif 1b + 2b (sahib: «1 və 2 xəşuma gəldi, 3 lazƒ±m deyil»)
+- Təklif səhifəsi: `hesabat/Qrafik redizayn təklifi - 2026-10-29.dc.html` (diagram-design repo-su müzakirə olundu: birbaşa istifadə olunmur — statik diaqram alətidir; qaydaları götürüldü). 3a/3b rədd.
+- **Aylıq gəlir/xərc:** sütun üstündə məbləğ (k-format) · ₼ oxu + 4 şəbəkə xətti («nice» addım) · ayın altında xalis (+ yaşıl / − qırmızı) · başlıqda 6 ayın xalisi · 210→180px. Mobil (`chartMob`): ay = sətir (üfüqi gəlir/xərc zolaqları + xalis), 44px.
+- **Yığım faktı:** bir rəng #16a34a · pay % · başlıqda cəm (`seasonYieldTotal`). `_syColors` artıq istifadə olunmur (zərərsiz qalıq).
+- QA (JS, istifadəçi preview, data yazısı YOX): masaüstü mətn tərkibi ✓ (0–8k ox, 6 ay, xalis −8 562,50 ₼) · yığım 120 kq, 46/42/4/4/4%, 5 bar eyni rəng ✓ · mobil 375px: 6 sətir × 44px, daşma yox ✓ · DOM 673.
+- Qeyd: başlıqdakı xalis = son 6 ay (yuxarıdakı illək kartlardan fərqli ola bilər — etiketdə «son 6 ay»).
+- ⏳ MOBİL ×4: kanonik dəyişdi — növbəti batch.
+
+## [2026-10-29 · 5] qa+rebuild | #257 A-rejim rol turu PASS · MOBİL ×4 rebuild
+- **#257 (JS-skript, istifadəçi preview):** snapshot sessionStorage `__qa2910U/P` (548 545 / 6 117) → A sessiyası (Nicat, support) → reload: banner ✓, müştəri auditi +1 «dəstək girişi» `who:'Shoomla dəstək (Nicat Həsənov)'`, `rol:'Shoomla dəstək'`, saImp ✓ · Bağlar & Torpaq → Kvartal→Parsel: audit +1 «avto-qeyd: terminology» eyni möhürlə ✓ · «Sessiyanı bitir» → session null, platforma imp_end ✓ · bayt-dəqiq bərpa (eqU/eqP) → reload → 548 545, audit 1 848, terminologiya Kvartal ✓. Snapshot açarları `''` (alət silməyə icazə vermir).
+- **MOBİL ×4:** skelet ×2 2 492 845 bayt (tpl 987 728 + logic 1 387 946) — tpl JSON round-trip ✓ · logic === DC ✓ · parse ✓ · `_saImpExt` içində ✓ · support.js eyni · bundle ×2 (telefon, iphone) 2,6 MB. **Sahib `agri-mobil-telefon.html`-i telefona yenidən köçürməlidir.**
+- Qalan: aqronom 2-ci tur cavabı · donma məlumatı (sahibdən) · real istifadə.
+
+## [2026-10-29 · 4] docs | Aqronom cavabları (1-ci tur, WhatsApp) analizi + 2-ci tur sənədi
+- Cavablardan qəbul edilən (aqronom təsdiqi gözlənilir): çən qarışığı bəli · fərqli icra = amber + səbəb · müşahidə həftədə 1–2, foto məcburi · sabit siyahı (16 ad) · mövsüm planı var, plandankənar tövsiyə işarələnir + müəllif məsuliyyəti · telefon + kompüter.
+- Cavabsız/natamam: 13 preparat cədvəli (ad·doza·PHI) · 7a–d PHI qaydası · 14a doza % · 3 nəticə qeydi · 6 fazalar · 1b, 4b–c, 9, 10a/d/e, 11, 12 internet. Siyahıda alma qurdu və mənənə yoxdur.
+- Sənəd: `hesabat/Aqronoma suallar - 2-ci tur - 2026-10-29.docx` (5 bölmə: təsdiq · ★ 6 sual + 15 sətirlik preparat cədvəli · siyahı/faza yoxlaması · istəyə bağlı · hazırlıq meyarları). Sahib aqronoma göndərir.
+
+## [2026-10-29 · 3] feature | Sessiya uzatma «+15 dəq» (sahib: «uzatma düyməsi olsun»)
+- Səbəb: 30 dəq limiti qalır (unudulmuş sessiya riski), amma iş yarımçıq qalmasın. Qayda: hər klik +15 dəq, cəmi başlanğıcdan ən çox **120 dəq**; limitdə amber toast «yeni səbəblə yeni sessiya açın». Hər uzatma platforma auditinə `imp_extend` («+15 dəq · cəmi N dəq»); müştəri auditinə yazılmır.
+- Yer: Super Admin sessiya banneri + kanonik faylda narıncı pill (`_saImpExt`, eyni qayda). `imp_expire` detalı «30 dəqiqə doldu» → «vaxt doldu».
+- QA (skript, bayt-dəqiq bərpa 4 989 bayt, reload sonrası session yox): düymə 44px ✓ · 1-ci klik +15 dəq, audit +1 imp_extend ✓ · 2-ci klik limitdə +0, audit +0, toast ✓. Kanonik tərəf: parse-assert PASS, canlı klik #257 turu ilə birgə.
+- ⏳ MOBİL ×4: kanonik yenidən dəyişdi — növbəti batch.
+
+## [2026-10-29 · 2] build | MOBİL ×4 REBUILD — 28.10·8/·9 yığını
+- Kanonikdən: tpl 987 492 (dəyişməyib, köhnə ilə ===) + logic əvəz olundu → `agri-mobil.html` + `safari-src` 2 491 666 bayt ×2 (round-trip tpl/logic PASS) · iphone + telefon bundle 2,6 MB · support.js root ilə eyni · yükləmədə konsol xətası 0.
+- Qalan: #257 A-rejim klik turu · donma ölçüsü (sahibdən tab/vaxt məlumatı gözlənilir) · tarif qiymətləri.
+
+## [2026-10-29 · 1] perf+handoff | «tab yenə donur» ölçüsü + sessiya sonu
+- Ölçü (sahibin tabında, Super Admin): DOM 446 · 8 s boş dayanmada long task 0, max boşluq 115 ms, mutasiya 0 · kliklər (Müştərilər, Profil, Aktivlik, Audit, axtarış, İcmal) 7–14 ms · localStorage 660 KB · heap 9 MB. → **Super Admin səhifəsi donmur.** Ehtimal mənbə: brauzer tabının özü — redaktor/söhbət paneli (çox uzun sessiya) və ya eyni anda açıq kanonik fayl (2,5 MB). Yeni sessiya bunu yoxlayacaq.
+- **NÖVBƏTİ SESSİYA — buradan başla:**
+  1. Donma: sahibdən hansı tab (Super Admin / müştəri paneli / redaktorun özü) + nə vaxt (boş / klikdə / sessiyada) — ölç: DOM, long task, `performance.now()` boşluqları. Kanonik faylda sessiyasız `_saIv` 15 s-də heç nə etmir (yoxlanılmalı).
+  2. **MOBİL ×4 rebuild** — kanonik 28.10·8 və ·9-da dəyişib (render fix, «bitir HH:MM», bitir → Super Admin-ə qayıdış). Resept: `<x-dc>` arası tpl → `__tplRaw` JSON (\u003c), `text/x-dc` logic əvəz, round-trip assert, 2 skelet + super_inline_html ×2.
+  3. A rejimi rol fix (`rol:'Shoomla dəstək'`) təkrar klik turu (#257).
+  4. Açıq sahib qərarı: tarif qiymətləri («hələlik qalsın»).
+
+## [2026-10-28 · 9] fix | «Müştəri panelini aç» → «preview token required»
+- Səbəb: yeni tab (window.open) preview tokenini (URL query) itirirdi. Fix: keçid EYNİ tabda, cari `location.search` saxlanılır (`agri FMS.dc.html?<token>#saImp=<id>`); düymə adı «Müştəri panelinə keç». Kanonikdə «Sessiyanı bitir» → avtomatik Super Admin-ə qayıdır.
+- QA (real klik, bayt-dəqiq bərpa): keçid ✓ token saxlandı ✓ banner «B — səssiz · bitir 16:12» ✓ bitir → Super Admin İcmal, session null ✓.
+
+## [2026-10-28 · 8] perf+ux | Sahib: «bu tab dəhşət donur» + «niyə bağa keçmir»
+- **Donma:** Super Admin sessiya taymeri hər saniyə BÜTÜN paneli yenidən çəkirdi; kanonik fayl sessiyada hər 15 s BÜTÜN tətbiqi (forceUpdate). Fix: panel — geri sayım öz-özünə yenilənən kiçik element (`Component.cd()`), səhifə yenidən çəkilmir (yoxlama: 3 s-də main mutasiyası 0, taymer 25:50→25:48 ✓); kanonik — yalnız sessiya vəziyyəti dəyişəndə render, banner «qalan ~N dəq» → «bitir HH:MM».
+- **«Bağa keçmir»:** sessiya DEMO müştəridə idi (Zaqatala) — demo müştərinin real paneli yoxdur. Bannerə izah əlavə olundu; keçid yalnız REAL (AgroŞəfa).
+- ⏳ MOBİL ×4 rebuild (kanonik dəyişdi) — növbəti batch.
+
+## [2026-10-28 · 7] meta | Wiki tam sinxron (sahib)
+- Yeni: [[Super Admin]] modul səhifəsi. Yeniləndi: index (28.10 STATUS + link) · Product Overview · Audit Log · Users and Roles · Glossary (5 termin) · Regression Checklist #255–260 · Roadmap · Decisions 28.10 · Backend Handoff «PLATFORMA» · Backlog.
+
+## [2026-10-28 · 6] feature | SUPER ADMIN M3b — kanonik faylda sessiya inteqrasiyası
+- `agri FMS.dc.html`: `_saImp/_saPlat/_saImpRoute/_saImpEnd` + persistUser-də TƏK çağırış (`patch=this._saImpRoute(patch,_st0)` — rol möhüründən əvvəl). Mount: `#saImp=<id>` → sessionStorage `saImpId`, URL təmizlənir; etibarlı sessiyada Sahib kimi açılır; A-da «dəstək girişi» müştəri auditinə. Narıncı çərçivə + aşağıda «Sessiyanı bitir» pill. Sessiya bitəndə/vaxtı dolanda (15 s yoxlama) çıxışa qayıdır.
+- A: yeni audit sətirlərinin `who` = «Shoomla dəstək (admin)» + `saImp` id. B: yeni sətirlər müştəri auditindən çıxarılır → `saPlatform.v1` audit `imp_change`. Sessiyasız davranış DƏYİŞMƏYİB (hook null qaytarır).
+- Panel: «Müştəri panelini aç» → `agri FMS.dc.html#saImp=<id>` · audit süzgəcinə «Səssiz dəyişikliklər».
+- ✅ QA 28.10 (real UI klikləri, snapshot → bayt-dəqiq bərpa ✓): B — avto-giriş ✓, banner ✓, hash təmizləndi ✓, müştəri auditi 1846→1846 ✓, platforma +1 imp_change ✓, «Sessiyanı bitir» → session null + imp_end ✓. A — səbəbsiz başlatma BLOK ✓, giriş sətri «Shoomla dəstək (admin)» +1 ✓, çıxış +1 möhürlü ✓. Tapıntı: A sətirlərində rol «Sahib» qalırdı → `rol:'Shoomla dəstək'` (fix).
+- ✅ B data-yazı turu (28.10): Bağlar & Torpaq → terminologiya «Kvartal→Parsel» — data dəyişdi ✓, müştəri auditi 1846→1846 ✓, platforma +1 imp_change («avto-qeyd: terminology») ✓. Bayt-dəqiq bərpa ✓.
+- ✅ Backend Handoff: «PLATFORMA / SUPER ADMIN» bölməsi (varlıqlar + P-01…P-10).
+- ✅ Dondurma (sahib 28.10: «giriş tam bağlanır, lisenziya lazımdır yazsın»): kanonikdə `_saFrozen()` — login ekranında qırmızı «Hesabınız dondurulub · lisenziya tələb olunur» kartı + səbəb; giriş BLOK + audit «⛔ giriş cəhdi · hesab dondurulub»; açıq sessiya 15 s-də çıxışa; dəstək sessiyası (A/B) keçir. QA: kart ✓ səbəb ✓ blok ✓ audit +1 ✓ bayt-dəqiq bərpa ✓. Tarif qiymətləri — sahib: «hələlik qalsın».
+- ✅ **MOBİL ×4 (28.10):** skelet ×2 (`agri-mobil.html` = `agri-mobil-safari-src.html`) 2 491 433 bayt (tpl 987 492 + logic 1 386 785) — tpl JSON round-trip ✓ · logic === DC ✓ · parse ✓ · `_saImpRoute`/`_saFrozen`/`saImpOn` içində ✓ · support.js eyni · bundle ×2 (telefon + iphone, 2,6 MB) · load ERR 0. Sahib `agri-mobil-telefon.html`-i telefona yenidən köçürməlidir. Qeyd: Super Admin ayrı fayldır — mobil paketə girmir (eyni brauzer yaddaşı lazımdır).
+- **Super Admin mərhələsi bağlandı.** Açıq: tarif qiymətləri (sahib: «hələlik qalsın»).
+
+## [2026-10-28 · 5] feature | SUPER ADMIN — tam panel (M2–M5 bir paketdə; sahib: «əməlli başlı, funksional»)
+- `Super Admin.dc.html` yenidən quruldu: sol menyu (mobil: üfüqi zolaq) · İcmal (7 KPI, «Diqqət tələb edir» xəbərdarlıqları, məhsul sahə barları, məhsul cədvəli) · Müştərilər (axtarış, status/risk çipləri, məhsul süzgəci, 6 sıralama, səhifələnmə 10, CSV) · Profil (7 tab: xülasə, bağlar, istifadəçilər, aktivlik, lisenziya, daxili qeydlər, platforma tarixçəsi) · Lisenziya & tarif (Başlanğıc 49/1 · Standart 119/3 · Pro 249/5, +30 ₼/bağ; R-51 SƏRT BLOK) · Sessiyalar (A/B, 30 dəq taymer, banner) · Super adminlər (əlavə, rol, deaktiv; son Owner + özünü qoruma) · Platforma auditi (süzgəc, «yalnız səssiz», səhifələnmə 25, CSV).
+- Yaddaş: YENİ açar `saPlatform.v1` (admins, current, tov, notes, session, audit — prepend). `agriUserData.v1` yalnız oxunur. Real müştərinin limiti read-only (M4: kanonik fayl).
+- Rollar: Owner hər şey · Dəstək (profil, giriş, qeyd) · Analitik (yalnız İcmal, adlar maskalı).
+- **Açıq:** M3b — kanonik faylda sessiya bannerı + A/B audit yönləndirməsi (persistUser, audit sayı yoxlaması ilə).
+
+## [2026-10-28 · 4] feature | SUPER ADMIN M1 — `Super Admin.dc.html` İcmal (sahib təsdiqi «təsdiq»)
+- Yeni fayl (CLAUDE.md istisna 2). İcmal: 6 KPI · məhsul üzrə cədvəl (mobil: kart) · müştəri siyahısı · «DEMO daxil» açarı. Real tenant (AgroŞəfa) `agriUserData.v1`-dən canlı (yalnız oxu, storage hadisəsində yenilənir); 6 demo tenant (7 məhsul) kodda.
+- Hesab: sahə = Σ cərgə×uzunluq×cərgə arası (yaddaşdakı kvartallar; koddakı baza kvartallar daxil DEYİL) · əkilmiş = əkmə cərgələri × cərgə payı · yığım = tamamlanmış sortSplit · satış = ləğvsiz gəlir.
+- **Növbəti:** M2 — Müştərilər siyahısı (axtarış/süzgəc/səhifələnmə) + Müştəri profili.
+
+## [2026-10-28 · 3] research+plan | SUPER ADMIN — araşdırma + plan qaralaması
+- Plan: `hesabat/Super Admin planı - 2026-10-28.md` (P1–P6, M1–M6, v1/v2). Sahib təsdiq formu açıqdır — kod YOX.
+- **Növbəti addım:** sahib cavabı → planı yenilə → M1 (demo tenant + İcmal).
+- Sahib qərarları: ayrıca fayl · 3 rol · 6 demo müştəri (7 məhsul) · 2 giriş düyməsi: A auditli / B səssiz (müştəri auditinə heç nə, platforma auditinə hamısı, səbəb yox). Plan §6a yeniləndi; yekun «təsdiq» gözlənilir.
+
+## [2026-10-28 · 2] decision | Sahib: SUPER ADMIN paneli — növbəti sessiyanın mövzusu
+- Tetik sözü «super admin». Ardıcıllıq: web araşdırma → plan → sahib təsdiqi → kod. Detal: [[Backlog]] «SUPER ADMIN» bloku.
+
+## [2026-10-28 · 1] decision+ui | Backlog §4 qərarları (sahib)
+- Bağ-limit ☑ «indiki kimi» · Nisyə kartı ☑ (07.10·3-də çıxarılıb, köhnə bənd) · Perf + xırda nit-lər → v2 · domen shoomla.az alınıb, TM sahibdə · S2d — yer göstərildi, rəy gözlənilir.
+- Kod: əkmə sətrində itki/köçürmə ayrıldı («− N itki · M köçürülüb», `L.moved`) · jurnal maaş alt-sətri «÷ N kvartal» → «÷ N sətir». Mobil ×4 — mərhələ sonu.
+
+## [2026-10-27 · 4] rebuild | MOBİL ×4 (27.10 dəyişiklikləri: anbar ilkin qalıq importu · kvartal/tabel CSV · ilkin borc qalığı)
+Skelet ×2 (`agri-mobil.html` = `agri-mobil-safari-src.html`) 2 484 786 bayt (tpl 986 066 + logic 1 381 703) — tpl JSON round-trip ✓ · logic === DC ✓ · parse ✓ · support.js eyni · bundle ×2 (telefon, iphone) 2,6 MB. **Sahib `mobil/agri-mobil-telefon.html`-i telefona yenidən köçürməlidir.**
+
+## [2026-10-27 · 3] feature | Tərəflərin İLKİN BORC QALIĞI (`userOpenBal`) — sahib: «kodla»
+**Model:** `{id, farm, party, dir:'in'|'out', amount, date, note, who, when, status?:'ləğv', cancelReason, cancelBy, cancelWhen}`. Kassa, gəlir, xərc və maya DƏYİŞMİR — yalnız tərəf balansı. `dir:'in'` (müştəri bizə borcludur) → `seed0ByPF`-ə (FIFO-da ən köhnə, «Ödəniş al» əvvəl onu örtür; detalda «Əvvəlki (açılış) qalıq») · `dir:'out'` (biz təchizatçıya / torpaq sahibinə borcluyuq) → balans −, `_debtAlloc`-da `ob:id` ən köhnə. Ödəniş minimum tarixi ilkin qalıq tarixindən. Persist + load + setState əlavə.
+**UI:** Kassa & Balanslar → «Alacaq — kənar» və «Verəcək — kənar» başlığında «+ İlkin qalıq» (yalnız yazma icazəli + pul görən rol, bağ seçilmiş). Modal: istiqamət · tərəf (Reyestrdən) · məbləğ · tarix (≤ bu gün, kilid) · qeyd; bir bağda tərəf+istiqamət üçün bir aktiv qeyd (təkrar → amber blok); siyahı + «Ləğv» (səbəb ≥3, amber: ödəniş varsa avans kimi qalır). Audit hər yazı/ləğvdə.
+**JS-test (istifadəçi preview, QA-SEZON; snapshot → bayt-dəqiq bərpa 547 461 → reload ✓):** Bazar 500 «bizə borcludur» → balans +500, kassa 20 110 dəyişmədi ✓ · təkrar → blok ✓ · gələcək tarix → blok ✓ · Tara Zavodu 300 «biz borcluyuq» → −300, kassa dəyişmədi ✓ · userFin dəyişmədi, audit +2 ✓ · «Ödəniş al» 200 (max 500, min tarix 27.10) → kassa 20 310 ✓, borc 300 ✓ · «Ödə» 300 → kassa 20 010 ✓, balans 0 ✓ · ləğv: səbəb «ab» bloklu, səbəblə → Bazar balansı −200 (alınmış 200 avans kimi qalır) ✓ · JS-ERR 0 · DOM 1 157.
+**Qeyd:** preview yavaşdır — eval ≤10 s limitinə görə test 1–3 addımlıq hissələrlə aparıldı; snapshot sessionStorage-da.
+**Qalır:** MOBİL ×4 batch · import (ilkin qalıq CSV) — sahib istəsə.
+
+## [2026-10-27 · 2] feature | Anbar ilkin qalıq importu · Kvartallar CSV · Davamiyyət tabeli CSV ([[Decisions]] 27.10)
+**Kod:** `_impCfg.anb` — «Köhnə qeyd» alışı ilə eyni qeyd (`buy:null`; kassa/borc/məsrəf yox; tarixsiz → FIFO-da ən köhnə), material kataloqdan məcburi, kilid bu günə görə, dublikat (`imp`+ad+qty0+qiymət) → dəyişiksiz; İmport düyməsi Materiallar başlığında yalnız `canSeeMoney` rolda · modal izah mətni növə görə (`impInfoStr`) · `exOpts` + «kvartal», «tabel»; Bağlar & Torpaq başlığında İxrac; Sahə işləri Davamiyyət tabında İxrac → tabel.
+**JS-test (istifadəçi preview, QA-SEZON):** snapshot 547 333 → 5 sətir: 2 yeni · 3 xəta (kataloqda yox / təkrar / miqdar 0) ✓ · yazı: Parsinka 12,5 × 3,40, Anker 4 qiymətsiz, `buy:null`, anbarda görünür ✓ · userFin/userPays dəyişmədi ✓ · audit +1 ✓ · təkrar import «2 dəyişiksiz» ✓ · kvartal CSV 39 sətir, tabel (2026-10) 7 sətir, tərkib ✓ · JS-ERR 0 · bərpa bayt-dəqiq (547 333), reload, yenə EQ ✓.
+**⚠ Test intizamı dərsi:** ilk test skripti eval limitini (10 s) keçdi və bərpadan ƏVVƏL kəsildi — test datası ~1 dəqiqə yaddaşda qaldı (548 065), dərhal bərpa edildi. Snapshot səhifə yaddaşında idi, itmədi. Bundan sonra: snapshot sessionStorage-a, test 3–4 s-lik hissələrlə.
+**Qeyd:** «ədəd» vahidli materiala kəsr miqdar (12,5) qəbul olunur — UI forması ilə eyni davranış, toxunulmadı.
+**Qalır:** MOBİL ×4 batch (mərhələ sonunda) · tərəflərin ilkin borc qalığı — sahibə izah verildi (aşağıda).
+
+## [2026-10-27 · 1] meta | Backlog təmizliyi · gələcək ay maaşı (artıq var) · import/ixrac tövsiyəsi
+- **Backlog:** 400 sətir → 5 qrup (★ tamamlanma · sona qalan · sahibin əl işləri · sahib qərarı · real istifadə) + arayış (v2 / Backend / qaydalar / məhdudiyyətlər). Köhnə bölmələr [[Backlog arxivi]] → «⤓ 27.10 arxivi» (olduğu kimi, silinmədi). 15.10 bug 1–3 → 16.10·4 B1–B3 ilə bağlandığı yoxlandı.
+- **Gələcək ay maaşı:** kod dəyişmədi — 26.10·5-dən bəri seçilmiş ay ≥ bu ay olanda amber zolaq + məcburi səbəb var (`salEarly`, qeyd və auditdə «AY BİTMƏMİŞ»). MS-066 (16.08) bu qaydadan əvvəl yazılıb. 26.10·4 tapıntısı bağlandı.
+- **İmport/ixrac — indiki vəziyyət:** İmport: Sahə işləri + Reyestr 6 tab. İxrac: Sahə işləri · Anbar · Maliyyə (fin/ziyan/maya) · Reyestr 6 tab · Audit · Çiləmə jurnalı. Tövsiyə sahibə verildi, cavab gözlənilir.
+
+## [2026-10-26 · 12] meta | Sessiya sonu — wiki yeniləndi
+Sahib: «bütün dəyişiklikləri wiki-yə yaz». Yazıldı: Backlog «▶ YENİ SESSİYA BURADAN» (26.10 axşam yekunu + növbəti sessiya sırası) · index 26.10 STATUS · Decisions 26.10 (axşam) · Regression Checklist #236–250 · log 26.10·8–12. Kod son vəziyyət: avans toastı + `stop` fix; MOBİL ×4 aktualdır.
+
+## [2026-10-26 · 11] decision | Aqronom — sual verilmir (sahib)
+Sahib: «aqronom barədə heç nə sual vermə, o məlumat gələndə sənə verəcəm». Hazırlanmış meyar forması bağlandı, cavab alınmadı. Aqronom bölməsi sahib məlumat gətirənə qədər gözləmədədir; layihə bu bənd bağlanmadan BİTMİR (CLAUDE.md).
+
+## [2026-10-26 · 10] fix+rebuild | Sahib cavabları (addım 4) · avans toastı · gizli `stop` regressiyası · MOBİL ×4
+**Sahib cavabları:** Suvarma & Göllər 19.10 qəbul meyarları TƏSDİQ → bölmə ☑ (★ tamamlanma şərtinin 1-ci bəndi bağlandı) · S9 GlobalGAP su qatı → **v2** · köhnə <44px toolbar/filtr/ikon → toxunulmur (telefonda `pointer:coarse` onsuz da ≥44) · avans toastı → düzəlt · Quba iyul maaşları MS-111/112 → bilərəkdən, düzdür · Task 22 zay → sahib: «ətraflı soruşarsan, axırda edərik» (sona qaldı).
+**Kod:** `salarySave` toastı — qismən say yalnız real qalıq borc qalanda; avansla tam bağlanan ayrıca: «2 maaş qeydi yaradıldı (2026-09) · 1 qismən ödəniş · 1 avansla bağlandı» (JS-test PASS, snapshot `__qa2610c` → bayt-dəqiq bərpa 547 333, reload ✓).
+**Tapıntı + fix:** renderVals sonunda `stop` handleri 20.10-dan bəri `//` şərhin içində idi (26.10·5 ilə eyni sinif) → modal kartlarında `onClick="{{ stop }}"` boş idi. Şərh `/* */`-ə çevrildi, `stop` ayrıca sətirdə. Bütün logic `//`-dən sonra açar skanı: qalan 15 hit — hamısı mətn şərhi.
+**MOBİL ×4:** skelet ×2 (`agri-mobil.html` = `agri-mobil-safari-src.html`) 2 463 571 bayt (tpl 978 491 + logic 1 368 998) — tpl JSON round-trip ✓ · logic === DC ✓ · parse ✓ · support.js eyni · bundle ×2 (telefon, iphone) 2,5 MB. **Sahib `mobil/agri-mobil-telefon.html`-i telefona yenidən köçürməlidir.**
+
+## [2026-10-26 · 9] qa | Suvarma & Göllər — yekun 7 addım turu PASS (JS-skript) · kod dəyişmədi
+Snapshot `sessionStorage.__qa2610b` (547 333) → test → bayt-dəqiq bərpa → reload → bərabər (audit 1 839) → snapshot boşaldıldı. Bağ QA-SEZON.
+1. Qrafik «2 gündən bir · 2 saat» (Alma 1-ci, bu gündən) → önizləmə «26.10, 28.10, 30.10, 01.11 …» ✓.
+2. Sətirdə «Bu gün suvarma günü» + Xəbərdarlıqda «Alma bağı · 1-ci kvartal — bu gün suvarma günüdür» ✓.
+3. «Suvarıldı» (workGo) + Göl Şimal → xəbərdarlıq itdi, sətir «Bu gün suvarılıb», Jurnalda «26.10 · Suvarma · 2 saat · QA-S Göl Şimal · Elçin Şəfa» ✓.
+4. Armud 1-ci (23.10-dan, 25.10 buraxılıb) → «Gecikib: 25.10.2026 suvarma günü idi» + xəbərdarlıq «suvarma gecikib» ✓.
+5. Fertiqasiya (Alma 2-ci): saatsız → blok «neçə saat … məcburi» ✓ · gübrəsiz → blok ✓ · 2 saat + 5 kq → tamamlandı, qrafik «Bu gün suvarılıb», xəbərdarlıq itdi, Jurnalda Sİ-096 2 saat, Göl Şimal 18,5 → 20,5 saat ✓.
+6. Sonlandırma: səbəb «ab» (<3) → dəyişmir ✓ · «QA sezon bitdi» → status ended, audit «qrafik sonlandırıldı … səbəb», xəbərdarlıq itdi ✓.
+7. Telefon 390px: Qrafik / Jurnal / Göllər tabları + yeni qrafik, suvarma yaz, sonlandır pəncərələri — üfüqi daşma yox ✓.
+**Bölmə statusu:** tur PASS, amma bölmə ☑ deyil — 19.10 qəbul sənədi hələ «sahibin təsdiqini gözləyir» + S9 GlobalGAP sualı açıq (CLAUDE.md: «tam forma» meyarları sahiblə yazılı razılaşdırılır).
+
+## [2026-10-26 · 8] qa | REQRESSİYA (Backlog «YENİ SESSİYA» addım 1) — PASS · kod dəyişmədi
+Üsul: JS-skript (`hesabat/qa-harness.js`), istifadəçi preview-u, bağ QA-SEZON. Snapshot `sessionStorage.__qa2610` (547 333 bayt, girişdən ƏVVƏL) → test → bayt-dəqiq bərpa → reload → yenə bərabər (547 333, audit 1 839) → snapshot boşaldıldı (alət açarı silməyə icazə vermədi; `''` yazıldı, tab bağlananda gedir).
+- **Avto-hazırlanma:** başlanğıc ayı 2026-08 (audit «dəyişməz») → Avq n10 · 7 580,50 · ödəniş günü 01.09 ✓ · Sen n6 (4 qeydli düşdü) ✓ · Okt yoxdur (ay bitməyib) ✓ · işə giriş (Sen 10) → Sen-ə düşür, giriş Okt → Sen-ə düşmür, çıxış 15.08 → Sen-ə düşmür ✓ (yalnız yaddaşda setState, persist yox).
+- **Kassa → Bu gün:** maaş sətirləri ayrıca («Avqust 2026 maaşları · 10 işçi · gecikib 55 gün · hesaba düşməyib — əvvəl təsdiq»), cəmə DÜŞMÜR (5 885 = sətirlər cəmi) ✓ · Vəli «2 ay maaş (Avq, Sen)» 1 400 ✓.
+- **Pəncərə 1a (Avq):** 700 (kart 800) səbəbsiz → blok, səbəblə açıq ✓ · borc / qismən 300 / söndürülmüş · cəm «6 630,50 · kassadan 5 280,50 · borca 1 350» ✓ · saxla → 9 qeyd + ÖD-075 300 hədəfli, kassa 20 110 → 14 829,50 ✓ (dəqiq) · audit +10 ✓.
+- **Hesablanmış ay:** Əli «700 ₼ · kartda 800 → bu ay 700 · səbəb» ✓ · Nərgiz «QİSMƏN — qalıq 400» ✓ · Sen-də «əvvəlki aylardan qalıq: 950 (Avqust)» / «400 (Avqust)» ✓ · «Ödə» → max 400, MS-122 hədəfli → «ödənilib — ödənişlə bağlanıb», kassa −400 ✓.
+- **Bitməmiş ay (Okt):** amber mətn + səbəbsiz blok, səbəblə MS-129, qeyddə və auditdə «AY BİTMƏMİŞ — səbəb» ✓.
+- **Avans:** ümumi ÖD 200 → balans +200 → Sen Leyla «avans 200 çıxılır · kassadan 550» (QS-045 defolt 550 ✓) · cəm «avansdan: 200» ✓ · saxla → kassa −550, balans 0, «ödənilib — ödənişlə bağlanıb» ✓.
+- `finScopeStr` «Avqust 2026 maaşı · kartda 800 ₼ — QA-SEZON» ✓ · `_nqF` format («4 280,50 ₼») ✓ · QS-049: boş «növbəti» → hədəf 1 500 qaldı ✓.
+- **Qısa tur:** Sahə işi gündəlik Tamamla «haqq verildi» kassa −40 ✓ · işə görə (ağac, 2 ₼) 12 600 ağac → MS-132 25 200 borc ✓ · davamiyyət yoxdursa / adam-gün çoxdursa blok ✓ · Satış nağd +15 ✓, nisyə GS-042 qalıq 20 ✓, PHI səbəbsiz blok ✓, qalıqdan çox — amber, mane olmur ✓ · Ziyan material 1 kq → anbarda 200 → 199 ✓. Suvarma addım 3-də (yekun tur).
+- **Tapıntı (aşağı, kosmetik):** avansla TAM bağlanan maaşda toast «1 qismən ödəniş» deyir — status düzgün («ödənilib»). Sahib qərarı ilə düzəldilir.
+
+## [2026-10-26 · 7] meta | Sessiya sonu — növbəti sessiya planı Backlog-da
+Sahib: «hər şeyi wiki-yə yaz, yeni sessiyada Aqronom meyarları olmadan qalan bütün işi bitirək». **Növbəti addım:** [[Backlog]] → «YENİ SESSİYA BURADAN» 1→6 (reqressiya → checklist → Suvarma yekun turu → qərar formu → mobil ×4 → Shoomla yalnız istəyəndə). Context doldu — yeni sessiya.
+
+## [2026-10-26 · 6] ui | Maaş qeydlərində AY görünür + Kassa → Bu gün işçi sətrində «N ay maaş (Avq, Sen)»
+Sahib: «Elnur/Bəxtiyar/Nərmin 2 dəfə yazılıb — birləşməlidir?» → **birləşmir** (hər ayın ödəniş günü/gecikməsi, qismən/avans bağlanması, məbləğ düzəlişi, maya ayı ayrıdır); problem görünüş idi: hamısı 26.10 15:40-da təsdiqlənib, Təsvirdə ay yox idi.
+**Kod:** `finScopeStr` — `sal` qeydində «Avqust 2026 maaşı [· kartda X] — Bağ» · Bu gün `_tdOut` maaş aylarını yığır → «2 ay maaş (Avq, Sen)». Bu gün artıq tərəf üzrə bir sətir idi (Elnur 1 600 · Bəxtiyar 1 200 · Nərmin 1 000 ✓).
+**JS:** MS-113 «Avqust 2026 maaşı — Quba Bağı», MS-116 «Sentyabr…», MS-119 «Oktyabr 2026 maaşı · kartda 400 ₼ — QA-Bağ» ✓ · Məsrəf cədvəli DOM ✓ · JS-ERR 0 · EQ true.
+**Sahibə sual (açıq):** Quba iyul maaşları (MS-111/112) da 26.10-da yazılıb — niyyət idimi?
+
+## [2026-10-26 · 5] feature+fix | Maaş: əvvəlki aylardan qalıq sətri + bitməmiş ay amber/səbəb · REGRESSİYA düzəldi
+Sahib: «elə» (26.10·4 təklifləri).
+**Kod:** hər işçi sətrində (gözləyən və hesablanmış) amber «əvvəlki aylardan qalıq: 250 ₼ (Sentyabr 2026)» + «Ödə» → hədəfli ödəniş modalı ən köhnə açıq maaş qeydi ilə (FIFO örtüyü çıxılır) · seçilmiş ay bitməyibsə (ay ≥ bu ay) amber zolaq «… hələ bitməyib — əvvəlcədən yazırsınız» + məcburi səbəb; qeyd mətni və audit «AY BİTMƏMİŞ — səbəb».
+**⚠ Regressiya (26.10·4 öz səhvim):** `salaryStr` sətrinə qoyduğum `//` şərhi eyni sətirdəki `amtN, pN, isPart, cardAmt…` açarlarını şərhə çevirmişdi → parse OK, amma `amtN` undefined → seçilən 0, «Təsdiqlə» bloklu. ~1 saat aktiv idi; bu müddətdə yeni maaş yazılmayıb (MS-119 ondan əvvəl). Düzəliş: `/* */`. **Dərs:** obyekt literalında sətir-sonu `//` qoyulmur; parse-assert kifayət deyil — dəyər yoxlaması da lazımdır.
+**JS-yoxlama:** QA-Aygün Okt: «250 ₼ · kartda 400 → bu ay 250 · Test ucundur» + «qalıq 250 (Sentyabr 2026)» ✓ · «Ödə» → MS-066, max 250 ✓ · Noyabr: 9 seçilib, zolaq ✓, səbəbsiz bloklu ✓, səbəblə saxlandı, note+audit ✓ · Sentyabr (bitib): zolaq yox ✓ · məbləğ 100 → indi ödənilən 100, səbəb tələb ✓ · JS-ERR 0 · EQ true, reload.
+
+## [2026-10-26 · 4] fix | Maaş pəncərəsi: hesablanmış ayda QEYDİN məbləği (kart yox) + «kartda X → bu ay Y · səbəb»
+Sahib tapıntısı (QA-Aygün, Oktyabr 250 «ödənildi», səbəb «Test ucundur»): pəncərə 400 göstərirdi → `salaryStr` hesablanmış ayda `ex.amount`, alt sətir `cardAmt`/`amtWhy`-dən. JS: «250 ₼ · kartda 400 ₼ → bu ay 250 ₼ · Test ucundur» ✓, EQ true.
+**«Hələ 250 borc» — səhv DEYİL:** borc Oktyabrdan yox, **Sentyabr** maaşından (MS-066, 400, qismən 150 → qalıq 250). 17.08-dəki 270 ₼ ödəniş (ÖD-062) ləğv edilib («rgdy»), ona görə borc bağlanmayıb. Oktyabr MS-119 «ödənildi» — düzgün.
+**Tapıntı (sahib qərarı gözləyir):** MS-066 Sentyabr maaşı **16.08-də** (ay başlamamış) yazılıb — gələcək ay üçün maaş hesablamaq bloklanmır.
+
+## [2026-10-26 · 3] ui | Maaş pəncərəsi 1a «Kompakt sətir» (sahib seçimi) + ayrıca təsdiq pəncərəsi ləğv — TƏK yol
+Sahib: «dizayn çox qarışıq» → 3 variant (1a kompakt / 1b cədvəl / 1c iki addım, müvəqqəti fayl — seçimdən sonra silindi) → **1a**.
+**Kod:** başlıq «Oktyabr 2026 maaşları · bağ · ⓘ necə işləyir» (5 sətirlik izah gizləndi) · hər işçi bir sətir: ☑ (44px) · ad + alt sətir (dəyişibsə amber «kartda X · dəyişib») · məbləğ inputu (fərqdə amber çərçivə) · «Ödənildi | Veriləcək» seqmenti · altında yalnız lazım olanda: səbəb (məcburi), avans sətri, «qismən ödə ›» → «indi ödənilən», xəta · kassa çipi sətirlərdən çıxdı → altda bir dəfə «X kassası qalıq» · düymə «Təsdiqlə».
+**Səhv düzəldi (sahib skrinşotu):** məbləğ dəyişəndə «indi ödənilən» köhnə qalırdı (600 > 400 qırmızı xəta) → onAmt payNow-u sıfırlayır; qismən yalnız açıq olanda tətbiq olunur.
+**Sadələşdirmə:** 26.10·1-2 ayrıca təsdiq pəncərəsi (`salAppAsk`, `_salApprove`) SİLİNDİ — zəng və Kassa → Bu gün → «Təsdiqlə» indi maaş pəncərəsini həmin ayla açır. Səbəb: iki pəncərə = iki fərqli qayda riski; maaş pəncərəsində avans/qismən/kassa yoxlaması artıq var idi.
+**JS-yoxlama:** Bu gün → Sentyabr → pəncərə «Sentyabr 2026 maaşları», 6 gözləyən ✓ · 750→400: «kartda 750 · dəyişib», indi ödənilən 400, səbəbsiz bloklu ✓ · qismən 150 → «qalıq 250 borc» ✓ · Veriləcək seqmenti ✓ · saxla: 6 qeyd, rec 400/cardAmt 750/paid:false + hədəfli ÖD 150 ✓ · Sentyabr Bu gün-dən çıxdı ✓ · hədəflər ≥44px ✓ · JS-ERR 0 · DOM 1 114 · EQ true, reload. Vizual baxış (Quba, 3 işçi) ✓.
+
+## [2026-10-26 · 2] feature | Bu ayın maaş məbləği əl ilə (təsdiq pəncərəsi + maaş pəncərəsi) — kart dəyişmir, fərqdə səbəb məcburi
+Sahib: «əllə düzəliş edib bu ayın maaşını dəyişə bilir, hə?» → yoxlama: **YOX idi** (26.10·1 cavabım səhv idi — maaş pəncərəsində məbləğ kartdan gəlirdi, yalnız «indi ödənilən» dəyişirdi; qeyd detalında yalnız tarix). Sahib təklifi təsdiqlədi.
+**Kod:** təsdiq pəncərəsi — hər işçi sətrində məbləğ inputu (defolt kart; «kartda X» alt sətri), fərqdə amber «Səbəb (məcburi)» inputu, canlı cəm + çatışmayan say, düymə səbəbsiz bloklu · `_salApprove(fid,m,draft)` · maaş pəncərəsi — «Bu ayın məbləği (₼)» (44px) + fərqdə səbəb; `salaryOk` səbəbsiz/0 məbləğdə false · qeyddə `cardAmt`, `amtWhy`, qeyd mətni «kartda 750 → 493,55 (səbəb)», audit «kartdan fərqli: …».
+**JS-yoxlama:** Sentyabr təsdiqi — Leyla 750 → 493,55: cəm 4 280,50 → 4 024,05 ✓, səbəbsiz saxlanmadı ✓, səbəblə: qeyd 493,55 / cardAmt 750 / paid:false ✓, audit ✓, kart 750 qaldı ✓ · Maaş pəncərəsi (Avqust) — 800 → 400: «indi ödənilən» defolt 400 ✓, səbəbsiz bloklu ✓, səbəblə qeyd 400 / cardAmt 800 ✓ · JS-ERR 0 · DOM 1 027 · EQ true, səhifə dərhal yeniləndi.
+**Qalır:** təsdiqlənmiş qeydin məbləği hələ də yalnız «Ləğv + yenidən» ilə dəyişir (FIFO/maya zənciri — 28.08 qərarı).
+
+## [2026-10-26 · 1] feature | Maaş AVTO-hazırlanır → insan TƏSDİQ edir (25.10·12 siqnalını əvəz edir) + Kassa «Verəcəyik — bu gün»də maaş sətri
+Sahib: «hər ay ne hesablasın» → tövsiyə qəbul: 1) təsdiqli variant, 2) qeyd ay SONUNDA hazırlanır.
+**Səbəb (aylıq qeyd niyə qalır):** borc hansı aya aiddir · avans/qismən ödəniş bağlanması · maaş artımı keçmiş ayları dəyişməsin · maya/aylıq mənfəət · ay ortası giriş/çıxış. Əl ilə hesablama yox — sistem hazırlayır.
+**Kod:** `_salPending()` (sinif metodu) — başlanğıc ayından (`userSalStart`), işə giriş ayından, çıxdığı ay daxil; ay BİTİBSƏ (m < bu ay) qeydi olmayan aylıq işçilər bağ × ay qrupu · `_salApprove(fid,m)` — qrup üçün MS-№ «veriləcək» qeydləri (`salAuto:1`, tam kart məbləği), 1 audit sətri · Zəng: «Avqust 2026 maaşları hazırdır — təsdiq gözləyir · N işçi · X ₼», ödəniş günü keçib → qırmızı, əks halda amber; klik → təsdiq pəncərəsi (işçi siyahısı, «Hamısını təsdiqlə» / «Düzəliş et» → maaş pəncərəsi həmin ayla) · Kassa → Bu gün → «Verəcəyik»: ödəniş günü gəlmiş/keçmiş təsdiqsiz qrup amber sətir «Maaş · təsdiq gözləyir» + «Təsdiqlə» (44px); **cəmə DÜŞMÜR** (sənəd yoxdur — ikiqat sayılmasın), təsdiqdən sonra adi işçi sətirləri kimi «Ödə» ilə gəlir.
+**Əlavə düzəliş:** `_nqF` qəpikli məbləği «13465.5 ₼» yazırdı → `fmt` («13 465,50 ₼»).
+**JS-yoxlama (tərkib):** QA-SEZON, başlanğıc 2026-08: Avqust 10 işçi 7 580,50 · Sentyabr 6 işçi 4 280,50 (25.10·12 əl cəmi ilə eyni) · Oktyabr yox (ay bitməyib) ✓ · Bu gün cəmi təsdiqdən əvvəl 5 885 (dəyişmədi) ✓ · təsdiq: +10 qeyd, hamısı paid:false, sal.month 2026-08, +1 audit; Avqust zəngdən/Bu gün-dən çıxdı, Sentyabr qaldı ✓ · JS-ERR 0 · DOM 310 · EQ true, səhifə dərhal yeniləndi.
+**Açıq (v2-yə):** ay ortası giriş/çıxışda maaş tam yazılır (proporsional deyil) — «Düzəliş et» ilə dəyişdirilir.
+
+## [2026-10-25 · 12] feature | Hesablanmamış aylıq maaş siqnalı (zəng) + maaş uçotu başlanğıc ayı (bir dəfə, dəyişməz) + işə giriş tarixi
+Sahib qərarları: əvvəlcədən xəbərdarlıq YOX · başlanğıc ayı bir dəfə yazılır · çıxdığı ay son maaş daxildir · yalnız zəng · hər bağın öz ayı · işə giriş tarixi (tövsiyələr qəbul).
+**Düzəliş (əvvəlki təhlil):** hesablanmış, amma ödənməmiş maaş zəngə ARTIQ düşürdü (balans sətri «ödəniş gecikib N gün»). Boşluq yalnız «heç hesablanmayıb» idi.
+**Kod:** `userSalStart {fid:{month,who,when}}` (persist+load) · Tənzimləmələr → Əmək & Ödəniş: «Maaş uçotunun başlanğıc ayı» — yalnız Sahib, ay seçimi → təsdiq pəncərəsi → yazılandan sonra yalnız oxunur («Sentyabr 2026-dən · kim · nə vaxt»), audit «(dəyişməz)» · işçi formasında «İşə giriş tarixi» (`hiredOn`, istəyə bağlı; çıxış < giriş → blok) · Xəbərdarlıqlar: bağ × ay sətri «Avqust 2026 maaşı hesablanmayıb — N işçi · X ₼», ödəniş günü (növbəti ayın N-i) bu gün → amber, keçib → qırmızı; klik maaş pəncərəsini həmin ayla açır · başlanğıc ayı yazılmayıb → amber · ödəniş günü boş aylıq işçi → amber. Sərt blok yoxdur.
+**JS-yoxlama (tərkib):** QA-SEZON, başlanğıc 2026-08: Avqust 10 işçi · 7 580,50 ✓ (əl cəmi), Sentyabr 6 işçi · 4 280,50 ✓ (Leyla/Samir/Tural/Aynur/Elvin/Günel — qeydsizlər, Aynur çıxdığı ay daxil) · Oktyabr yox (ödəniş günü noyabrda) ✓ · təsdiq axını: yaddaşa yazıldı + audit ✓, sonra sahə yalnız mətn ✓ · ay xanası 44px ✓ · JS-ERR 0 · DOM 538 · EQ true (539 809), səhifə dərhal yeniləndi.
+**Real data:** başlanğıc ayı heç bir bağa YAZILMAYIB — sahib özü yazmalıdır.
+
+## [2026-10-25 · 11] fix | Maaş cəm sətri: avansdan bağlanan hissə ayrıca — «avansdan: X», «borca» yalnız real borc
+Sahib: «davam» (25.10·10 tapıntısı). **Kod:** `_salAdvN` = seçilmiş «ödənildi» sətirlərində min(avans, maaş − indi ödənilən); «borca» = cəm − kassadan − avansdan. Səbəb: kassir «borca 200» görüb işçiyə əlavə ödəyə bilərdi.
+**JS-yoxlama (yaddaşa yazı yoxdur — avans yalnız state-də, giriş auditi bərpa ilə geri):** Əli 800, avans 200 → «indi kassadan: 600 ₼ · avansdan: 200 ₼» ✓ · indi 300 → «300 · avansdan 200 · borca 300» ✓ · + Vəli 950 veriləcək → «1 750 · 600 · avansdan 200 · borca 950» ✓ · DOM 735 · EQ true (539 809), səhifə dərhal yeniləndi.
+**Qeyd (test üsulu):** giriş özü audit yazır (`_sesAud`) — snapshot GİRİŞDƏN ƏVVƏL götürülməlidir.
+
+## [2026-10-25 · 10] qa | QS-045 · QS-049 canlı yazı testi — PASS (snapshot → yazı → bayt-dəqiq bərpa → dərhal reload)
+Snapshot yalnız səhifə yaddaşında (storage açarı yaradılmadı). **QS-045:** QA-S Əli Həsənov-a test avansı 200 ₼ (ÖD-QA45) → maaş pəncərəsi (10.2026): «indi ödənilən» defolt **600** (800 − 200) ✓, izah «Avans 200 ₼ maaşdan çıxılır … qalan 200 ₼ avansdan bağlanır — status «ödənilib»» ✓ → yalnız Əli seçilib saxlandı: MS-111 800 ₼ (tam məbləğ, R-07) + hədəfli ÖD-076 600 ₼ → sətir «MS-111 · ödənilib — ödənişlə bağlanıb» ✓. **QS-049:** Belarus MTZ-82 (növbəti baxım 3 250) → baxım, «Növbəti» boş → hədəf **3 250 qalır** ✓, qeyddə nextH null ✓; ikinci baxım 3 500 yazıldı → 3 500 ✓.
+**Tapıntı [kiçik UX]:** maaş pəncərəsinin cəm sətri avans halında «… indi kassadan: 600 ₼ · borca: 200 ₼» yazır — 200 borca yox, avansdan bağlanır (sətir izahı düzgündür, cəm sətri yox). Düzəliş sahib qərarı ilə.
+**Bərpa: EQ true (539 809 = 539 809), ÖD-QA45 / QA-49 qeydləri yoxdur, MTZ 3 250, audit 1 818, səhifə dərhal yeniləndi.**
+
+## [2026-10-25 · 9] fix | QS-040 ikinci yarı: tabel gün sətrində «artıq yazılıb» siqnalı
+**Kod:** Davamiyyət → gün sətri günəmuzdu artıq cəm üzrə deyil, KATEQORİYA (briqada) üzrə müqayisə edir. Qrup qeydi (groupId) bir dəfə sayılır, `_dayOverOf` ilə eyni qayda. İşə yazılan > gələn → ayrıca amber blok: «Artıq yazılıb — X: gəlib 6, iş qeydlərində 7 adam-gün (+1)…». Gələn > yazılan → «N nəfər işsiz» yalnız həmin kateqoriya üçün. Köhnə «×1,5-dən çox» həddi çıxdı. Səbəb: +1 adam-gün = 1 gündəlik haqq; köhnə hədd 6 nəfərlik briqadada 9-a qədər səssiz qalırdı.
+**JS-yoxlama:** QA-SEZON 21.10 → «Dəvəçi briqadası: gəlib 6, iş qeydlərində 7 adam-gün (+1)» ✓ (ekranda 1 blok) · həmin gün yalançı günəmuzd «işsiz» artıq yoxdur, yalnız daimi işçilər ✓ · JS-ERR 0 · yaddaş bayt-dəqiq (Δ 0) ✓ · DOM 520.
+**Qeyd:** tabel yalnız tamamlandı/yarımçıq qeydləri sayır, iş formasındakı `_dayOverOf` isə bütün ləğvsiz qeydləri. Planlı iş tabeldə görünmür, formada sayılır. Bu, qəsdən belədir: forma gələcək ikiqat yazının qarşısını alır, tabel isə faktı göstərir.
+
+## [2026-10-25 · 8] perf | F paketi: QS-034 · QS-062 · QS-064 səhifələndi (ümumi büdcə); QS-014 toxunulmadı
+**Kod:** yeni köməkçi `_pgBudget(lens,keys,over,def,budget)` — qruplu siyahıda hər qrup defolt ≤def sətir, CƏMİ ≤budget; büdcə 3-dən az qalanda qrup yalnız başlıq + «Göstər — N» (1/5 kimi qırıq dilim yox); «daha çox» yalnız həmin qrupu +25 açır. Səbəb: əvvəlki «qrup başına 25» qrup sayı ilə xətti artırdı (10 kateqoriya → 250 sətir ≈ 8 000 DOM).
+- **QS-034** Bağlar & Torpaq reyestri: qrup 10 / cəmi 25 (`lgOver`), masaüstü + mobil düymə (44px). Qrup başlığındakı kvartal/ha/ağac TAM qalır.
+- **QS-064** Maliyyə → Xərc: kateqoriya 10 / cəmi 25 (`xpOver`; köhnə `xpLimit` çıxdı). Borc sətirləri əvvəlki kimi qrupun başında.
+- **QS-062** Maya → «Kvartallar üzrə»: ilk 20 + «Daha 20» (`myKvLim`); sort/məhsul süzgəci dəyişəndə sıfırlanır; say «N kvartal» bütün siyahı üzrə.
+**JS-yoxlama (QA-SEZON):** Bağlar 1 584 → **1 201** · «Bütün bağlar» 2 027 → **1 369** · Xərc 1 718 → **1 105** · Maya 1 759 → **1 439** (hamısını açanda 1 759, gözlənilən) · «daha çox» kliki sətir artırır ✓ · mobil 390px: 1 132 / 1 099 / 1 433, <44px 0 ✓ · JS-ERR 0 · yaddaşa yazı yoxdur (yalnız QA.go giriş auditi +1).
+**QS-014** (120 cərgəli kvartal səhifəsi 1 432) — həddən aşağıdır, toxunulmadı.
+**Açıq:** Xərc süzgəcləri dəyişəndə `xpOver` sıfırlanmır (zərərsiz). Mobil ×4 batch rebuild mərhələ sonunda.
+
+## [2026-10-25 · 7] fix | QS-005 — variant (a): eyni sort adı başqa məhsulda → avtomatik «Ad (məhsul)»
+Sahib seçimi (a). **Kod:** sort əlavəsində dublikat yalnız EYNİ məhsulda (sərt rədd); ad başqa məhsulda varsa `«Ad (məhsul)»` kimi yazılır + toast izahı; fərqləndirilmiş ad da artıq varsa rədd. Səbəb: stok/yığım/satış/maya açarları `bağ|sort` — eyni ad iki məhsulda olsa hesablar qarışardı.
+**JS-test (snapshot → yazı → bayt-dəqiq bərpa → dərhal reload; snapshot yaddaşda dəyişəndə idi, açar yaradılmadı):** Albalı «QA-S Napoleon» → «QA-S Napoleon (albalı)» ✓ · təkrar → rədd ✓ · Gilas «QA-S Napoleon» → rədd ✓ · bərpadan sonra 539 041 bayt, test sortu yox ✓.
+
+## [2026-10-25 · 6] fix | E paketi — sahib cavabları tətbiq olundu (QS-004/010/011/022/028/029/031/063/065); QS-005 SAXLANILDI (risk); QS-017 → v2; QS-038/042 → qəbul meyarları
+**Kod:** QS-004 Reyestr → Sortlar və CSV: əkmələrdən gələn sortlar yalnız aktiv bağın kvartallarından · QS-010 aqreqat formasında «Çiləyici baraban tutumu (L)» (saxlama yolu artıq hər iki növdə `tankL` yazırdı) · QS-011 yeni kvartalda torpaq sahibi defolt BOŞ · QS-022/065 `_rolePermDefault`: Aqronom + Bağlar & Torpaq / Sahə işləri baxır · Mühasib Maliyyə tam, digər əsas modullar baxır · yeni sabit «Baxış» rolu (hamısı baxır); mövcud açıq icazələrə birdəfəlik miqrasiya `_rolePerm25Mig` (audit «QS-022 sahib qərarı 25.10: …», təkrar işləmir) · QS-028 qiymətsiz material banneri yalnız aktiv bağ (`matVisible`) · QS-029 `_kassaMinFrom(fid,iso)` — tarixli kassa axını; keçmiş tarixli nağd/köçürmə alış həmin gündən sonra kassanı mənfiyə salırsa SƏRT blok + izah («Köhnə qeyd» yolu göstərilir) · QS-031 PHI «0» saxlanır (≠ boş), «-» yazılanda toast + Saxla passiv · QS-063 Maya → Proqnoz: bağ × məhsul sətri «gözlənilən gəlir · faktiki satış · %».
+**JS-yoxlama:** miqrasiya auditi ✓ (Mühasib·Maliyyə 2, Aqronom 1/1, Baxış 1) · PHI −3 → passiv, 0 və 14 → aktiv ✓ · 10.02 nağd 250 ₼ → blok, «ən aşağı qalıq −150 ₼» ✓ · proqnoz «Alma: 18 000 · faktiki 10 900 · 61%» ✓ · banner 11 → 6 ✓ · QA-SEZON sortlarında QA-Aport yox ✓ · yaddaş: test addımları yazısız ✓ (miqrasiya yükləmədə 1 audit sətri yazdı — sahib qərarının tətbiqi).
+**QS-005 SAXLANILDI:** eyni sort adı iki məhsulda olsa, kod çox yerdə `bağ|sort` açarı ilə işləyir (stok/yığım/satış/maya `_stk`, `_farmSort`, `prodOfSort` ilk tapılanı qaytarır) — eyni bağda Gilas «Napoleon» və Albalı «Napoleon» yığımı/satışı QARIŞAR. Sahibə alternativ: avtomatik fərqləndirici ad («Napoleon (albalı)») və ya bütün açarların `bağ|məhsul|sort`-a köçürülməsi (böyük iş).
+
+## [2026-10-25 · 5] fix | D paketi: QS-040 günün adam-günü (sahib: «davam» — amber + məcburi səbəb)
+**Kod:** `_dayOverOf(of)` — eyni gün + bağ, ləğvsiz iş qeydləri (qrup bir dəfə sayılır) + yeni iş, kateqoriya üzrə > davamiyyətdə gələnlər → iş formasında amber blok + səbəb ≥5; səbəbsiz «Saxla» toast ilə dayanır; səbəb iş qeydində `dayOverReason`. Tək işin öz həddi (köhnə N2 sərt qapısı) dəyişmədi.
+**JS-yoxlama:** QA-SEZON 21.10 (Dəvəçi 6 gəlib, 7 artıq yazılıb) + 1 nəfər → «7 + 1 = 8, gəlib 6» amber ✓ · 0 nəfər → yox ✓ · səbəbsiz saxla → toast, qeyd 0 ✓ · yaddaş bayt-dəqiq ✓. **Qalıb:** tabel gün sətrində «artıq yazılıb» siqnalı (QS-040-ın ikinci yarısı) — ayrıca kiçik iş.
+
+## [2026-10-25 · 4] fix | C paketi: QS-054 · QS-056 · QS-060 (sahib: «razıyam» — amber + səbəb, blok yox)
+**Kod:** QS-054 lot formasında (öz yığımı, alış lotu xaric) sətir miqdarı sərbəst qalıqdan (yığılıb − satılıb − açıq lotlar) çoxdursa amber blok + MƏCBURİ səbəb ≥5 (`overReason` lot qeydində + auditdə «⚠ yığımdan çox — səbəb»). QS-056 satış formasında öz-lot hissəsi daxil cəmi satış > yığım → amber (Xəbərdarlıqlarla eyni; alış lotu xaric; yazıya mane olmur). QS-060 sezon bağlama pəncərəsinə 5-ci yoxlama: son tarixdən sonrakı lotsuz satışlar (GS-№ siyahısı) → amber → mövcud məcburi səbəb.
+**JS-yoxlama (yazısız, dry):** lot Golden 99 999 → səbəb tələb, düymə passiv ✓ · səbəb yazıldı → aktiv ✓ · satış 5 000 LT-010-dan → «yığımdan 6 000 kq ÇOXDUR» amber, yazı mümkün ✓ · Gilas bağlama (son 31.08) → «GS-034 · 12.09 — yeni sezona düşəcək» ✓ · yaddaş bayt-dəqiq ✓. Qeyd: QA-SEZON-da Golden üçün 10 kq lot da səbəb istəyir — LT-010 (99 999) sərbəst qalığı sıfırlayıb; bu test datasıdır, düzgün davranışdır.
+
+## [2026-10-25 · 3] fix | B paketi: QS-045 · QS-049 · QS-061 · QS-023 (+QS-024) · QS-025
+Sahib: «davam». **Kod:** QS-045 maaşda «İndi ödənilən» defoltu = maaş − avans (əvvəl tam maaş göstərirdi, hesab isə avansı çıxırdı) · QS-049 «Növbəti baxım» boş qalanda köhnə hədəf QALIR · QS-061 dövr kilidində «qiymətsiz partiya» yalnız anbarda + ağac/ləğv xaric · QS-023 ödəyən/qəbul edən/tapşıran siyahılarına sistem istifadəçiləri (`allSysUsers`, deaktivlər xaric) daxil oldu — əvvəl yalnız 3 baza login + işçilər idi (2 yer: `_persOptsFor`, `_fuPersOpts`) · QS-024 mədaxil auditində «qəbul edən» · QS-025 bağlararası köçürmədə «Digər bağ» / «Haraya» defolt boş + «— bağ seçin *» (seçilməsə yazı yoxdur, mövcud `ksOk` qaydası).
+**JS-yoxlama:** Sərmayə ödəyən siyahısında «QA-S Mühasib Aysel» ✓ · köçürmə formasında ilk seçim «— bağ seçin *» (hər iki select) ✓ · QA-SEZON kilid sayı 23 → 0 ✓ · yaddaş bayt-dəqiq dəyişməyib ✓. QS-045/049: kod səviyyəsində (canlı yazı testi snapshot tələb edir — mərhələ sonu reqressiyasında).
+
+## [2026-10-25 · 2] fix | QS-071 kəsr cərgə SƏRT blok · QS-037 işə görə defolt vahid = cərgə; §2 düzəliş sırası təklif edildi
+Sahib: «cərgə tam ədəd olmalıdır — doğrudur» + «sıranı sən de, ona uyğun hərəkət edək». **Kod:** Tamamlamada vahid «cərgə» olanda kəsr fakt → sərt blok (mövcud `cRowsOver` yolu: qırmızı mətn + düymə passiv + toast); «hər işçiyə ayrıca»da kəsr cərgə də blok. QS-037: `opPieceTasks` cərgə işində seçim sırası ['cərgə','ağac'] → defolt işin öz vahidi; «ağac» yalnız açıq seçimlə. **JS-yoxlama:** «4.7» və «4,7» → blok + toast, status «gözləyir» qalır ✓ · «4» → keçir ✓ · yeni işə görə formasında Dərmanlama defolt «cərgə» ✓ · yaddaş bayt-dəqiq dəyişməyib ✓ (test qeydi yalnız yaddaşda, geri götürüldü).
+**Sıra (təklif, [[Backlog]]):** A ☑ QS-037 + kəsr cərgə → B pul UI defoltları QS-045, 049, 061, 023, 025 → C yığım–lot–satış QS-054 → 056 → 060 → D QS-040 (adam-gün cəmi) → E sahib sualları (15, bir forma) → F miqyas paketi (QS-014/034/062/064).
+
+## [2026-10-25 · 1] fix | QS-066/067/068 (ortaq _matInKv) · QS-069 · QS-070 · QS-071 (qismən) bağlandı; QS-072 sahib qərarı: briqada adına qalır
+Sahib: «təsdiq edirəm». **Kod:** `_matInKv(m,kvId)` (matVisible yanında) — əvvəl `kvId`; `loc` mətni yalnız kvId-siz köhnə qeyddə və yalnız `matFarmOf(m)===kv.farm` olanda. 3 yer (kvQtyFor parsinka, cərgə detalı kvMatRecs, ziyan sahədən siyahısı) köməkçiyə keçdi; layihədə başqa loc-ad bağlanması qalmadı (skan). QS-069: iş detalı kvartalı əvvəl `e.kvId`, sonra ad + bağ ilə tapır. QS-070: «Əldə olan pul» / «Olacaq pul» mənfi olanda ağ kart + qırmızı rəqəm. QS-071: Maya kq minlik boşluğu (3 yer) · işə görə qeydində «5000×0,3» vergül.
+**JS-yoxlama (QA-DƏQİQ tərkib):** 79 sahədəki qeyd × bütün kvartallar — bağ sızması 0 · köhnə/yeni fərq YALNIZ silinmə (+0): QA Alma 1-ci −[4,6,7,9,10], QA Alma 2/3/4-cü, QA Şaftalı 2/3-cü kvartallarından Quba qeydləri çıxdı; **əks istiqamət də var idi:** Quba Alma 1-ci QA-nın 6 qeydini sayırdı (parsinka planı Qubada da az çıxırdı). Parsinka planı QA Alma 2/3/4 = 1 360 / 1 900 / 980 ✓ (gözlənilən). «Olacaq pul» −4 025 ₼: fon ağ, rəqəm #dc2626 ✓. DOM 576.
+**QS-072:** sahib — «pulu briqadir alıb briqadaya paylayır, şəxs-şəxs mənasızdır» → indiki model düzgündür, dəyişiklik yox ([[Decisions]]).
+**Açıq qalır:** QS-071 «4.7 cərgə» — kəsr cərgə bloklanmır (sahib qərarı: sərt blok / amber). Mobil ×4 batch rebuild mərhələ sonunda.
+
+## [2026-10-21 · 31] decision | Sahib: «bütün dəyişiklikləri wiki-yə yaz, düzəlişə birisi gün (23.10) baxacağıq»
+QA-DƏQİQ yekunu + QS-066…072 + təklif olunan düzəliş sırası [[Backlog]] başına yazıldı (sahib qərarı gözlənilir). Kod dəyişməyib. Test datası (QA-SEZON) yaddaşda qalır.
+
+## [2026-10-21 · 30] qa | QA-DƏQİQ addım 3 (vizual): QS-070 (mənfi «Olacaq pul» yaşıl), QS-071 (rəqəm formatı), QS-072 (hər işçiyə rejimində borc briqada adına)
+8 skrinşot (6 masaüstü, 2 mobil); panel rəqəmləri data ilə ✓. Kod dəyişməyib, yaddaşa yazı yoxdur.
+
+## [2026-10-21 · 29] qa | QA-DƏQİQ addım 1–2: QS-067 (parsinka planı başqa bağdan azalır), QS-068 (ziyan formasında f1 partiyası), QS-069 (gizli); tərkib invariantı — sızma yalnız QS-066 yerində
+Kod dəyişməyib, yaddaşa yazı yoxdur. Növbəti: addım 3 (skrinşotlu baxış).
+
+## [2026-10-21 · 28] decision | Sahib: «dəqiqlik lazımdır mənə» → QA-DƏQİQ
+QS-066 skriptdən yan keçdi (nəticə yoxlanırdı, ekran tərkibi yox). Qərar: (1) «adla bağlanma» sinif skanı (namizədlər 7689, 10556, 12929, 14948), (2) tərkib invariantı — hər ekranda qeyd aktiv bağa aiddir, (3) əsas ekranlara bir dəfəlik skrinşotlu baxış. CLAUDE.md QA qaydasına əlavə. Kod dəyişməyib. Növbəti sessiya: `hesabat/QA-SEZON - gediş.md` → «NÖVBƏTİ SESSİYA — QA-DƏQİQ».
+
+## [2026-10-21 · 27] qa | QS-066 YÜKSƏK — kvartal materialları başqa bağdan qarışır (sahib skrinşotu)
+QA-SEZON · Alma 1-ci cərgə detalında Məftil/Tros/Gripler/Anker iki dəfə: Quba Bağının baza qeydləri (id 4/6/7/9/10, f1) + kvartalın öz qeydləri. Səbəb: `kvMatRecs` (10556) və parsinka norması (7689) qeydi `loc` mətni ilə bağlayır, bağ yoxlanmır. Kod dəyişməyib (sahib: düzəliş sonra). Yekun hesabat yeniləndi: yüksək 2.
+
+## [2026-10-21 · 26] qa | QA-SEZON M8 Yekun ✓ — QA-SEZON BİTDİ
+18 ekran/rejim ölçüldü (Sahib, masaüstü): klik maks. 203 ms · renderVals 22–47 ms · DOM > 1 500 olan 6 ekran/rejim (ən ağırı «Bütün bağlar»: Bağlar 2 027, Məsrəf 2 064) — QS-034/062/064 sinfi. Yaddaş 536 758 bayt (~0,55 MB) · audit 1 795 · JS-ERR 0. Yekun: `hesabat/QA-SEZON - yekun hesabat.md` — 64 tapıntı (açıq 60: yüksək 1 · orta 24 · aşağı ~23 · sual 15). Kod dəyişməyib (sahib: «hələ düzəliş yox, yalnız QA»). Növbəti: sahib düzəliş sırasını seçir.
+
+## [2026-10-21 · 25] qa | QA-SEZON M7 Rol turu ✓ · QS-064, QS-065
+JS-skript (rol = `setState({email})`): Operator / Aqronom / Mühasib / Baxış — view-qapısı ✓ · pul maskası ✓ (Operator yalnız günəmuzd haqqı, Aqronom ₼ 0) · Baxışda yazı düyməsi 0, satış + ödəniş + 2 birbaşa yazı BLOK, audit +4 «rədd edildi» · bağ əhatəsi f1/«all» qaytarılır ✓ · mobil 9 ekran ✓. Tapıntı: QS-064 Xərc tabı DOM 1 718–2 355 · QS-065 sual (Mühasib Maliyyədə «baxır»). Ölçü: 536 630 bayt · audit 1 794 · JS-ERR 0. Kod dəyişməyib. Növbəti: M8 Yekun.
+
+## [2026-10-21 · 24] qa | QA-SEZON M6 Sezon bağlanışı ✓ · QS-060…063
+JS-skript: meyvə mayası + ±20% amber (MS-110 ilə Golden +23% / Fuji −30%) ✓ · proqnoz 18 000 ₼ ✓ · 8 CSV ekranla tutuşdu ✓ (çiləmə jurnalı 5 sətir) · Gilas sezonu 31.08 bağlandı · dövr kilidi 31.08: 4 yazı + 1 ləğv blok ✓, səbəbli açıldı. Tapıntı: QS-060 sezon bağlanandan sonrakı lotsuz satış yeni sezona düşür (xəbərdarlıq yox) · QS-061 kilid «23 qiymətsiz partiya» yalançı (ağac + infrastruktur) · QS-062 Maya DOM 1 714 · QS-063 sual (proqnoz vs fakt gəlir). Ölçü: 535 453 bayt · audit 1 787 · mobil ✓. Kod dəyişməyib. Növbəti: M7 Rol turu.
+
+## [2026-10-21 · 23] fix | QS-057 bağlandı (sahib: «lazımdırsa icazə verilsin, yoxsa datanı köçürə bilmərik»)
+Nisyə ödəniş tarixi: < satış tarixi → sərt blok · keçmiş amma ≥ satış tarixi → amber + məcburi səbəb ≥5 (`giDueLate`, `dueLateReason`, audit). Səbəb: dəftərdən köçürülən vaxtı keçmiş borc uydurma gələcək tarixlə yazılsaydı gecikmə siqnalı yaranmazdı. JS test: 4 ssenari PASS · GS-040 → «Gecikmiş alacaq — nisyə» ✓ · reload sonrası JS-ERR 0 · mobil 390px ✓. Mobil ×4 batch rebuild mərhələ sonunda.
+
+## [2026-10-21 · 22] qa | QA-SEZON M5 Satış ✓ · QS-056…059
+JS-skript (harness: `QA.sale/payIn/shipClose`): GS-031…039 — nağd, nisyə, beh (ÖD-071), ixrac + tara (avto MS-109 160 ₼), PHI/MRL ixrac, lotdan qarışıq FIFO (LT-009), LT-010-dan 5 t, Williams > yığım amber, köhnə qeyd; ödəniş al hədəfli/ümumi/artıq (ÖD-072…074); GS-034 göndərmə bağlandı. Kassa 2 310 → 20 110 ✓. Tapıntı: QS-052 satışa yayılır (hər Golden/Fuji satışında yalançı PHI səbəbi) · QS-056 lotdan satış > yığım formada səssiz · QS-057 sual (gecikmiş alacaq retro yazılmır) · QS-058/059 aşağı. Ölçü: 531 320 bayt · audit 1 771 · rv 28 ms · mobil ✓. Kod dəyişməyib. Növbəti: M6.
+
+## [2026-10-21 · 21] fix | QS-053 bağlandı (sahib: «təsdiq edirəm»)
+`confirmFinalize`: status ≠ «gözləyir» → toast + modal bağlanır; 400 ms `_cfLock` (drawerSave nümunəsi). JS test: ikiqat çağırış → 1 haqq qeydi (Sİ-094 / MS-107) ✓ · tamamlanmışa təkrar → blok ✓ · blok → səbəbli təkrar cəhd (Sİ-095) ✓. Audit 1 752. Mobil ×4 batch rebuild mərhələ sonunda (qayda 21.09).
+
+## [2026-10-21 · 20] qa | QA-SEZON M4 Yığım ✓ · QS-052…055 · QS-053 YÜKSƏK
+JS-skript: çox sortlu yığım (Sİ-089…093), PHI səbəb + «Partiya həll edildi», «yığım bitdi» → təkrar yığım səbəbi, lot LT-009/010 + bağlama avto-ziyan + yenidən açma (R-42). **QS-053:** `confirmFinalize` status/kilid qoruyucusuz → ikiqat çağırışda işçi haqqı 2 dəfə (artefakt MS-103/105 UI ilə ləğv). Orta: QS-052 (yığımdan sonrakı dərman PHI verir), QS-054 (lot yığımı yoxlamır, 99 999 kq → 21 608 ₼ ziyan). Ölçü: 516 116 bayt · audit 1 748 · rv 41 ms. Mobil ✓. Kod dəyişməyib. Növbəti: M5 Satış.
+
+## [2026-10-21 · 19] qa-data | Köhnə snapshot `__qaBak1021` silindi (sahib: «heç nəyə təsir etməyəcəksə sil»)
+Yoxlama: kodda istinad yoxdur, 21.10·7 test surəti. Sahib konsoldan sildi. Sonra: açarlar `shoomlaDemo.v1` + `agriUserData.v1` · localStorage 943 916 → 532 123 bayt · audit 1 728 (toxunulmayıb ✓).
+
+## [2026-10-21 · 18] qa | QA-SEZON M3 ✓ · QS-046…051
+JS-skript: alış nağd/nisyə (MA-022/023, kassa bloku) · transfer TR-004 (FIFO, borc 120 ₼) · material silmə bloku (qalıqlı blok, qalıqsız silindi) · yanacaq (çən, alış, verilmə + Sİ, kənar, sayım) · texnika baxımı · Məsrəf ümumi + kvartal/sort/cərgə bölgüsü (MS-098/099) · kassa sayımı (KS-021/022) · ziyan + son 14 gün. Kassa QA-SEZON 2 310. Mobil 390px ✓. Ölçü: 503 206 bayt · audit 1 728 · rv 27 ms. Kod dəyişməyib. Orta: QS-047 (çən tutumu yoxlanmır), QS-049 (baxım hədəfi boş xana ilə silinir). Növbəti: M4 Yığım.
+
+## [2026-10-21 · 17] qa | QA-SEZON M3 davamı (yarımçıq) · QS-039…045
+JS-skript: Aqronom AQ-007…010 (bloklar 3, gecikmə → iş → avto «icra olunub», doza səbəbi, təkrar/təsirli, görülüb) · fertiqasiya Sİ-087 (su + doza −96%) · davamiyyət (pəncərə bloku, retro avto-təsdiq, iş ↔ davamiyyət bloku) · REI plan amber + tamamlama səbəbi · Suvarma modulu (qrafik/jurnal/ləğv/sonlandır/Təkrarla/Sil, göl saatı 16,5 ✓) · maaş (kassa bloku, qismən, veriləcək, avans çıxma, işdən çıxma). Kassa QA-SEZON 3 155,50. Ölçü: 490 967 bayt · audit 1 704 · rv 25 ms. Kod dəyişməyib. Diqqət: QS-040 (adam-gün cəmlənmir) və QS-045 (avanslı maaş xanası) — pul. Növbəti: alış/transfer/material silmə.
+
+## [2026-10-21 · 16] qa | QA-SEZON M3 başladı (yarımçıq) · QS-037 YÜKSƏK, QS-038
+Harness: `QA.op` / `QA.done` / `QA.fw`. 11 iş qeydi (Sİ-075…084, 1 qrup) — günəmuzd (kişi/qadın), aylıq, işə görə briqada / hər işçiyə, texnika+sürücü, materiallı/materialsız, müşahidə, suvarma; 7 blok PASS. **QS-037:** cərgə işində ödəniş vahidi defolt «ağac» → Ot biçini 15 200 ₼ kassadan verildi, siqnal yox. QS-038: suvarma 0 m³. Kod dəyişməyib. Qalan M3 siyahısı gediş faylında.
+
+## [2026-10-21 · 15] qa | QA-SEZON M2 Əkin ✓ · QS-035, QS-036
+JS-skript (`QA.plant/loss/lossUndo/kvDel`): 12 retro əkmə + 1 yeni (ting 2 000 → 80 ✓) + tozlandırıcı · 4 blok ssenarisi PASS · itki 2 + ləğv 1 + köçürmə 1 ✓ · boş kvartal silindi, əkməli kvartal arxivə ✓. Tapıntı: QS-035, QS-036 (hər ikisi aşağı). Ölçü: 456 375 bayt · audit 1 645 · Bağlar & Torpaq DOM 1 584 · rv 82 ms. Kod dəyişməyib. Növbəti: M3.
+
+## [2026-10-21 · 14] qa-infra | QA köməkçisi `hesabat/qa-harness.js` + funksiya xəritəsi (sahib: token qənaəti)
+`QA.*`: go · m (ölçü) · mobile (390px) · kv · plant · loss / köçürmə · lossUndo · kvDel · mat · buy. Yükləmə sətri və M2 xəritəsi (addım → köməkçi → kod sətri → state) gediş faylının başında. Smoke ✓ (yazısız: 40 kv, handler-lər var, rv 21 ms). Kod dəyişməyib. ⚠ Prompt qaydası «QA zamanı kod düzəldilmir» — 21.10·11 (sahib təsdiqi ilə) və 21.10·13 «Borclar» fix (təsdiqsiz, mənim səhvim) bu qaydadan kənara çıxıb.
+
+## [2026-10-21 · 13] qa+fix | QA-SEZON M1 mobil tur ✓ (JS, 390px iframe) + İdarə paneli «Borclar» daşması düzəldi
+Üsul: istifadəçi preview-da 390×844 iframe, login `setState({loggedIn:true})` ilə (yaddaşa yazı YOX — storage qoruyucusu ana səhifəni yeniləməsin; ilk cəhddə iframe «Daxil ol» audit yazdı → ana səhifə yeniləndi, audit +1, zərərsiz). Masaüstü brauzerdə `pointer:coarse` qaydaları işləmir → həmin 3 qayda iframe-ə əl ilə yeridildi (telefonu təqlid). 12 modul (40 kvartal datası ilə): toxunma hədəfi <44px **0** ✓ · üfüqi daşma yalnız **İdarə paneli** (430 > 381 px — «Borclar» sütunu: grid `1fr` = minmax(auto) uzun sətrə görə genişlənirdi). Fix: `blocksRow`/`borcGrid` → `minmax(0,1fr)` + sütuna `min-width:0` (masaüstü nisbəti eyni). Təkrar: QA-SEZON və «Bütün bağlar» 381 = 381 ✓. DOM mobil: Bağlar & Torpaq 1 526 · Audit 1 457 · Xəbərdarlıqlar 1 041 (QS-034, M2-dən sonra). Növbəti: **M2**.
+
+## [2026-10-21 · 12] qa | QA-SEZON pillə 25 → 40 kvartal ✓ (ölçü) · QS-034
+JS-skript (`kvForm` → `kvMatSkip` → addım 4 → `drawerSave`), bağ QA-SEZON, hamısı Mülkiyyət, materialsız. 30 yeni kvartal (60–150 cərgə; 6 məhsul) → **40 kvartal / 3 250 cərgə**. Nömrələmə məhsul daxilində avto ✓ (Alma 4…11-ci). Yaratma 1,6 → 2,7 s/kvartal (yavaş artır). Ölçü pillə 25 / 40: `agriUserData.v1` 437 639 / 447 524 bayt (+~660 bayt/kvartal) · localStorage cəmi 0,88 / 0,89 MB (yedək daxil) · audit 1 606 / 1 621 · renderVals 32 ms · DOM: İdarə paneli 495 · **Bağlar & Torpaq 1 204 / 1 624 ⚠ (QS-034)** · kvartal 120 cərgə 1 432 · Xəbərdarlıqlar 792 / 1 047 · Əkmələr 995 · Əməliyyatlar 374 · üfüqi daşma yox. Sahib qeydi: yedək açarı problem deyil (5 MB limitin ~18 %-i). **Sahib qərarı: QS-034-ə hələlik toxunulmur, M2-dən sonra yenidən ölçülür.** Növbəti: mobil tur (M1 sonu, JS: ≤480px daşma/hədəf) → M2. Kontekst dolanda yeni sessiyada davam.
+
+## [2026-10-21 · 11] ui+qa | Texnika «Redaktə» (QS-033, sahib: «1-cini elə») + QA-SEZON M1.11 sürücü ↔ texnika ✓
+Tapıntı: sürücü yalnız yaratmada seçilirdi, redaktə yox idi [Əminəm]. Kod: özügedən texnika detalında «Redaktə» → eyni modal redaktə rejimində. Dəyişən: sürücü · növbəti baxım · norma L/saat · müayinə · çiləyici tutumu. Dəyişməyən (amortizasiya/motor-saat tarixçəsi qorunsun): ad, sinif, növ, alış ili/qiyməti, ömür, başlanğıc sayğac. Audit «redaktə» — sahə: köhnə → yeni; dəyişiklik yoxdursa yazılmır. Sürücü siyahısı texnikanın öz bağından. Keçmiş iş qeydləri öz sürücüsünü saxlayır.
+QA (JS, real QA-SEZON datası): MTZ-1 → Kamran · MTZ-2 → Fərid · GAZ → Kamran · Kombayn → Fərid ✓ · alış qiyməti/sayğac toxunulmadı ✓ · boş redaktə → audit yox ✓ · MTZ-1 norma 5 + müayinə 01.11.2026 → audit düzgün ✓. Audit 1 584 → 1 590 (+1 giriş +5 redaktə) · DOM Texnika 481. ⚠ `__qaBak1021` hələ qalır. Növbəti: pillə 25/40 + ölçülər.
+
+## [2026-10-21 · 10] ui | İnventar ↔ tara oxşar ad: amber + məcburi səbəb (sahib: «et»)
+Sahib qərarı (21.10·9 sualına): qadağa yox, bağlantı v2 — xəbərdarlıq. Səbəb: ad uyğunlaşdırması etibarlı deyil (sərt blok ya buraxar, ya səhv bloklayar); iki modulun hesab modeli fərqlidir (FIFO partiya vs say/depozit/amortizasiya). Kod: `_simNm` (ortaq ≥4 hərfli söz, kök = ilk 5 hərf, ümumi sifətlər xaric) · Tara → «Tara növü» (yeni) İnventar materialına oxşar → amber + səbəb ≥3 hərf, auditdə «⚠ … səbəb» · Reyestr → yeni İnventar materialı tara növünə oxşar → eyni (Gübrə-dərman/Ting-də yox) · tara formasına qayda sətri. QA (JS, snapshot→bərpa bayt-dəqiq ✓): tara oxşar → boz düymə/blok/səbəb «ab» boz/səbəblə yazıldı + audit ✓ · material oxşar → blok + audit ✓, dərmanda xəbərdarlıq yox ✓ · `_simNm`: qayçı/qayçısı ✓, yeşik/yeşiklər ✓, damcı borusu↔plastik yeşik yox ✓, metal↔metal yox ✓. Məhdudiyyət: 3 hərfli sözlər («Bel») tutulmur. v2: Alışda «Tara» seçiləndə birbaşa Tara modulu.
+
+## [2026-10-21 · 9] qa | QA-SEZON M1.10 tara ilkin qalıq ✓
+JS-skript (`taraOpenType` → `ttSave`), bağ QA-SEZON: 4 tara növü — Plastik yeşik 400×3,50 · Karton qutu 1000×0,80 · Taxta yeşik 150×6 · Paletka (ilkin yox) 12 ₼. Qəbz TA-029…031 `sayim ilkin:1` ✓. Blok ✓: ilkin 50 qiymətsiz · ilkin −5 · dublikat «qa-s PLASTİK…». UI: «Bizdə 1550 · 3 növ» ✓, cədvəl say/qiymət ✓ (dəyər 3 100 ₼ — əl hesabı). Audit +4 (1575) · `agriUserData.v1` 425 417 bayt · DOM Tara 559. Sual (tapıntı deyil, [Ehtimal]): «QA-S Yeşik» həm İnventar materialı (Anbar dəyəri), həm tara növü ola bilir → eyni əşya iki yerdə dəyərləndirilə bilər — sahib qərarı lazım. Skript zamanı səhifə özü login ekranına qayıtdı (səbəb aydın deyil; data itməyib ✓). Kod dəyişməyib. Növbəti: sürücü↔texnika.
+
+## [2026-10-21 · 8] qa | QA-SEZON M1.9 yığcam təkrar ✓ (sahib seçimi: ~12 material + ~15 partiya)
+Reyestr: 12 QA-S material (5 dərman PHI/REI/doza · 2 gübrə · 2 ting · 4 inventar), JS-skriptlə `caSave`. Alış 16 ssenari (`drawerSave`): 11 yazıldı (2 nağd · 2 köçürmə · 1 keçmiş tarixli nağd · 4 nisyə: dueDate var/yox, beh 100 · 2 köhnə qeyd) + 1 yararsız · 4 blok ✓ (overdraft · beh=cəmi · keçmiş due · təchizatçısız nisyə). Tutuşdurma: kassa 25 000 → **22 715 ✓** · anbar **13 721 ₼ ✓** · nisyə 10 860 − beh 100 = verəcək **10 760 ✓** · audit 1 543→1 569 (+1 giriş +12 reyestr +12 alış +1 beh ÖD ✓) · localStorage 423 166 bayt.
+Tapıntı təkrarı: **QS-027 qalır** (köhnə qeyd alışında `buy:null` → tarix 10.03, Tip «Sərmayə», təchizatçı itir; qeydin tarixi YOXDUR → FIFO sırası təxmini) · **QS-029 qalır** (15.01 nağd alış qəbul olundu; kassa 01.03-də açılıb → 15.01-də tarixi qalıq −150) · **QS-031: «-3» indi XƏTA ilə bloklanır ✓ (16.10 fix); PHI «0» hələ də itir** (`phi:undefined` — «0 gün» ilə «yazılmayıb» fərqlənmir). Skript artefaktı: «QA-S Ting Gilas Gisela» crop seçilmədən yazıldı → «Alma» (UI-da select ilk dəyəri göstərir — bug deyil [Ehtimal]) → ☑ redaktə ilə «Gilas»-a düzəldildi (sahib icazəsi, audit). Kod dəyişməyib. ⚠ Yedək açarı `__qaBak1021` (~411 KB) qalıb — sahib icazə verdi, amma sistem silməni bloklayır — sahib əllə silməlidir (DevTools → Application → Local Storage). Növbəti: tara ilkin qalıq.
+
+## [2026-10-21 · 7] insident | QA-SEZON M1.9 datası yaddaşdan İTİB
+Sessiya başında yoxlama: Anbar «0 qiymətli partiya», Gübrə-dərman 0 qeyd, QA-S material 0. `agriUserData.v1` 411 654 bayt (M1.9 sonu 450 920 idi) · audit 1 542 (1 628 idi) = M1.8 sonu 1 539 + 3 «giriş etdi» (15:17 · 15:19 · 15:24). Səbəb [Ehtimal]: M1.9-dan ƏVVƏL açılmış başqa səhifə (login ekranında qalan tab) «Daxil ol» ilə öz köhnə yaddaşını bütöv yazdı — `persistUser` bütün state-i yazır, digər tabın yazısını yoxlamır [Əminəm, kod 7429–7431]. Yedək yoxdur (`uploads/test.json` köhnədir). M1.1–M1.8 qalıb. Bu sessiyada data dəyişməyib (snapshot → bayt-dəqiq bərpa → reload). Sahib qərarı (21.10·7): başqa açıq tab yoxdur (preview paneli də ayrıca səhifədir — ehtimal mənbə) → **storage hadisəsi qoruyucusu əlavə edildi**: başqa səhifə `agriUserData.v1` yazanda bu səhifə avtomatik yenilənir. **QA üsulu dəyişdi:** hibrid (skrinşotlu klik turu) ləğv, yalnız JS-skript (CLAUDE.md). Növbəti: M1.9 skriptlə yenidən qurulur (köhnə partiya siyahısı sənədlənməyib → yeni rəqəmlər, tutuşdurma yenidən).
+
+## [2026-10-21 · 6] qa | QA-SEZON M1.9 ilkin anbar ✓
+Reyestr: 32 QA-S material (11 dərman PHI/REI/doza · 6 gübrə · 5 ting · 11 inventar/tara) + 1 sınaq · Alış 55 partiya (27 köhnə qeyd · 23 nisyə · 5 nağd) → Anbar 46 528 ₼ ✓ · kassa 23 960 ✓ · verəcək 30 672 ✓. Tapıntı QS-027…032 (əsas: QS-027 köhnə qeyd alışında tarix/Tip/təchizatçı itir → FIFO; QS-029 keçmiş tarixli nağd alış tarixi mənfi qalıq yaradır; QS-031 PHI 0 itir, «-3»→3). Kod dəyişməyib. Audit 1 540→1 628 · localStorage 479 837 bayt · DOM Anbar 1 254. Növbəti: tara ilkin qalıq.
+
+## [2026-10-21 · 5] qa | QA-SEZON M1 davamı (yarımçıq)
+İcarə şərtləri 4 kvartal (hesab ✓, amber/qırmızı ✓) · maliyyə kat. 5 (biri «Əmək» Gəlir — QS-018) · kassa icazəsi 3 nəfər · istifadəçi 4 + rol «QA-S Baxış» · ilkin sərmayə 250 000 (köhnə qeyd) · KS-019 +60 000 · SR-007 (borc 18 500) · SR-008 (25 000) · ÖD-066 (10 000 hədəfli) → kassa 25 000 ✓. Yeni tapıntı QS-016…026 (əsas: QS-023 — sistem istifadəçisinin kassa icazəsi ödəniş formasında işləmir; QS-020 tək-bağ əhatəsi). QS-012 bağlandı. Kod dəyişməyib. Audit 1 497→1 539 · localStorage 440 187 bayt. Növbəti: ilkin anbar.
+
+## [2026-10-21 · 4] qa | QA-SEZON M1 — qurulum (yarımçıq, davamı növbəti sessiyada)
+Bağlar QA-SEZON `uf1792578915586` + QA-SEZON-2 `uf1792578918311` (bağ limiti 4→7 UI lisenziya açarı ilə, audit) · məhsul/sort (6 məhsul) · iş növləri + normalar · vahid · 7 günəmuzd · 10 aylıq + 2 sürücü · 8 alıcı / 5 təchizatçı / 3 torpaq sahibi · 6 texnika · 3 göl · 10 kvartal. Tapıntılar QS-001…014 (`hesabat/QA-SEZON - tapıntılar.md`); səhvən yaranan «qa-bağ» bağı (QS-001). Yaddaş 0,43 MB · audit 1 496 · JS-ERR 0. Gedış: `hesabat/QA-SEZON - gediş.md` → «QALIR (M1)».
+
+## [2026-10-21 · 3] qa-data | Köhnə test datası SİLİNDİ (sahib: «əvvəlki test datasını sil») + QA-SEZON hazırlığı
+Silindi (yalnız sənədli test qeydləri): bağ `ufqa50` + 50 kvartal `qa50k*` + 2 göl `qa50g*` + 50 qrafik + 693 jurnal · Sİ-075…Sİ-091 (17, `qaSeed`) · MS-080…MS-091 (12, `qaSeed`) · davamiyyət `qaAtt20`. Toxunulmadı: «Test» və «QA-Bağ» bağları (24.09 qərarı — sıfırlamaya qədər qalır), real suvarma qrafiki/jurnalı (1 + 2), audit. Nəticə: 559 448 → **370 932** bayt, audit 1 413 = 1 413, qalıq iz 0, səhifə yeniləndi. Yedək: `sessionStorage.__qaDelPre` (tab bağlananda silinir).
+QA-SEZON sahib qərarları: yeni bağ «QA-SEZON» yaradılır, real dataya toxunulmur · ölçü pillə-pillə (10 → 25 → 40 kvartal, hər pillədə yaddaş + DOM) · Aqronom tapıntıları «spesifikasiyaya sual» kimi · Product Overview M8-də yenilənir.
+
+## [2026-10-21 · 2] ui | Sahə işləri jurnalında PHI nişanı + süzgəc (sahib: «hamısını elə, baxaq»)
+Tapıntı: «norma altı» və «doza kənarı» çipləri jurnalda və süzgəcdə ARTIQ var idi, yalnız PHI detalda gizli idi. İndi status altında amber **⚠ PHI** (üstündə izah, klik → detal); həll ediləndən sonra boz «PHI · həll edildi». Status süzgəcinə «PHI pozulmuş» əlavə olundu. Tamamlamada PHI xəbərdarlığı + məcburi səbəb əvvəldən var idi (`cPhiWarn`).
+**Test datası (⚠ silinməli, `qaSeed:1`):** Sİ-091 (20.10, Alma 1-ci kv, yığım 20 kq Fuji) — PHI + norma altı + doza kənarı birlikdə; Sİ-085-dən klonlanıb, audit yazılmayıb.
+**Klik tur:** ① Sahə işləri → Sİ-085 sətrində amber «PHI» ② üstünə gəl → mesaj ③ klik → detal açılır ④ Sahib «Partiya həll edildi» → çip boz ⑤ status süzgəci «PHI pozulmuş» → yalnız həmin qeydlər.
+
+## [2026-10-21 · 1] fix | Modal fon kliki + «Yeni iş qeydi» çökməsi (sahib skrinşotu)
+- **Çökmə:** 20.10·10 F14 «Ləğv et → qaralama sil» `opForm:null` qoyurdu; render `of.farm` oxuyanda `Cannot read properties of null (reading 'farm')` — səhifə ağ qalırdı. İndi bağlananda TƏZƏ boş forma qurulur (bağ saxlanır, bugünkü tarix) + `of` üçün null-qoruyucu.
+- **Fon kliki:** 74 modal/drawer-in fonuna klik artıq pəncərəni BAĞLAMIR (yarımçıq forma itmirdi deyə — sahib istəyi). Bağlamaq yalnız «×» / «Bağla» / «Ləğv et» ilə.
+Yoxlama: forma aç → fona klik (açıq qalır) → «Ləğv et» → yenidən aç: xəta yox, JS-ERR 0.
+
+## [2026-10-20 · 11] qa-data | Sahə işləri TEST qeydləri qaytarıldı (sahib: «baxım, deyəndə silərsən») — ⚠ SİLİNMƏLİDİR
+16 iş qeydi Sİ-075…Sİ-090 (`qaSeed:1`, id `qaV*`, plan «QA-V…»): V1 dərmanlama+texnika+aqreqat · V2 gübrələmə 2 kvartal (biri ləğv) · V3 fertiqasiya · V4 işə görə ₼/cərgə · V5 fakt 0 · V15 hər işçiyə ayrıca · V6 parsinka · V7 materialsız · V8 ot biçini · V9 yığım 2 sort + PHI · V10 scouting yarımçıq · V13 aylıqlar (20.10) · V14 sürücü · V16/V17 gözləyən (Tamamla sınamaq üçün). 12 Məsrəf qeydi MS-* (`qaSeed:1`) + davamiyyət 20.10 (`qaAtt20`). Audit YAZILMAYIB; anbar qalığı azalmayıb (material sətirləri yalnız qeyddədir). Snapshot `sessionStorage.__qaSeedSnap` (541 267).
+**Silmə:** fwList / userFin / userAttendance-dan `qaSeed` işarəlilərini süzmək.
+
+## [2026-10-20 · 10] fix | Sahə işləri QA tapıntıları düzəldi (sahib: «razıyam, düzəlt hər şeyi»)
+- **F8** Onluq xanalar vergül qəbul edir (`type=text inputmode=decimal`, `_pnum`): fakt, sort kq, sərf, məhlul L, çən, ağac sayı, bölgü miqdarı, motor-saat, yanacaq, işə görə qiymət, işçi tarifi (13 xana). Telefonda rəqəm klaviaturası.
+- **F6** Fertiqasiyada material siyahısı yalnız gübrə/dərman (`matCatOf==='gubre'`); boş anbar mətni ayrıca. **F5** Fertiqasiyada «Materialsız tamamla» gizli, qapı mətni «suya qatılan gübrə/dərman məcburi».
+- **F1** 0 nəfərlik boş işçi sətri qeydə düşmür. **F2** Aylığa keçəndə seçilmiş işçi adı (Reyestrdə varsa) qalır.
+- **F9** Qiymət vergüllə «1,5 ₼». **F10** «İşi tamamla» rəngi: yığım-bitdi səbəbi, bağlı sezon səbəbi, suvarma saatı da nəzərə alınır. **F11** Müşahidə: «Müşahidə yarımçıq qeyd edildi / tamamlandı». **F12** Səhər formu səssiz blokda toast səbəbi deyir (sort×cərgə, cərgə, işçi).
+- **F13** Tabel: işə yazılan günəmuzd adam-gün gələnlərin 1,5 qatından çoxdursa amber «haqq təkrar sayıla bilər». **F14** Formada «Ləğv et» / bağla → qaralama silinir.
+Yoxlama: Sİ-090 Tamamla «12,5» → 288 ağac × 0,3 = 86,40 ₼; JS-ERR 0.
+
+## [2026-10-20 · 9] qa | Sahə işləri — BÜTÜN variantlar klik turu (snapshot → test → bayt-dəqiq bərpa)
+Snapshot `sessionStorage.__qaSI` (541 139, demo suvarma datası daxil). 14 variant real kliklə:
+- **V1 Dərmanlama** + texnika + aqreqat · material 2 L · məhlul/çən · tövsiyəsiz səbəb · motor-saat/yanacaq · verildi → MS-080 100 ₼ ✓
+- **V2 Gübrələmə 2 kvartal** (qadın 3×20) → 60 ₼ ÷ 2 = 30/30 ✓ · materialsız + səbəb · veriləcək borc ✓
+- **V3 Fertiqasiya** — saatsız blok ✓ · materialsız blok ✓ · fakt > cərgə sayı blok ✓ · göl+2 saat+material → tamamlandı ✓
+- **V4 Budama işə görə ₼/cərgə** 20 × 1,5 = 30 ₼ ✓ · qiymət yaddaşı (yeni qeyddə 1,5 + vahid avto) ✓
+- **V5 işə görə fakt 0** → pulsuz bağlandı ✓ + norma altı səbəbi ✓
+- **V6 Parsinka** 40 ədəd anbardan ✓ · **V7 İplə bağlama** metr, materialsız, borc ✓ · **V8 Ot biçini** «Bütün kvartal · 65 cərgə» (boş cərgələr daxil) ✓
+- **V9 Məhsul yığımı** Fuji 120 + Golden 80 = 200 kq ✓ · PHI xəbərdarlığı (V1 dərmanından, 14 gün) + səbəb ✓ · «yığım bitdi» sort səbəbi ✓
+- **V10 Scouting** nəticəsiz blok ✓ → yarımçıq ✓ · **V11 Ləğv** səbəbsiz boz → səbəblə ləğv, audit ✓ · **V12 sort×cərgə** «Fuji 1–5-də yoxdur» blok ✓
+- **V13 aylıq maaşlı bu gün**: davamiyyətsiz blok ✓ → davamiyyət yazıldı → günəmuzd 4 nəfər davamiyyətdə yoxdur blok ✓ → aylıqlarla saxlandı, haqq yox, iştirak çipi avto ✓
+- **V14 texnika + sürücü** 2,5 m-saat × 2 ₼ = 5 ₼ ayrıca borc (MS-090) ✓
+**TAPINTILAR:** F1 boş aylıq sətir (0 nəfər) silinmir, qeydə «+ Daimi briqada» kimi düşür · F2 «Aylıq maaşlı»ya keçəndə seçilmiş ad silinir · F5 Fertiqasiyada «Materialsız tamamla» görünür (blok var, seçim lazımsız) · **F6 Fertiqasiyada istənilən material seçilir, defolt ilk anbar maddəsi (Parsinka)** · **F8 vergüllü rəqəm səssizcə BOŞ qalır: işə görə qiymət, motor-saat (type=number)** · F9 «1.5 ₼» nöqtə ilə · F10 «yığım bitdi» səbəbi boşkən düymə yaşıl · F11 yarımçıq bağlananda toast «İş tamamlandı» · F12 sort×cərgə blokunda toast yoxdur · F13 [sual] tabel 19.10: «gəldi 4 kişi» — «işdə 40 adam-gün» (10 ayrı qeyd eyni briqada) · F14 [sual] formada «Ləğv et»dən sonra qaralama qalır (V12 sortu V13-ə keçdi).
+**Bərpa: EQ true (541 139 = 541 139), audit 1400, QA qeydləri yoxdur, səhifə yeniləndi.**
+
+## [2026-10-20 · 8] ui | Suvarma: süzgəc + bitmiş qrafik (Təkrarla / Sil) + Göllər eni (sahib)
+- **Süzgəc** (Qrafik + Jurnal, ortaq): axtarış (kvartal · məsul · qeyd · göl · səbəb) · meyvə bağı (Alma bağı…) · tarix aralığı · «Təmizlə». Jurnalda süzgəc cəmi «Süzgəc: N suvarma · X saat». Xəbərdarlıqlar süzgəcdən asılı DEYİL.
+- **Qrafik statusu:** Aktiv (defolt) · Bitmiş · Hamısı — «Müddəti bitib» və «Sonlandırılıb» defolt gizli. Bitmiş sətirdə **Təkrarla** (eyni kvartal/qayda/saat, bu gündən, əvvəlki müddət qədər — formada dəyişilə bilər) və **Sil** (təsdiq pəncərəsi; `status:'archived'` — siyahıdan çıxır, jurnal qeydləri və saatlar qalır, audit «qrafik silindi»). Kvartal sırası rəqəmlə (1, 2 … 10).
+- **Göllər** tabı eni = Qrafik/Jurnal (1281 px ölçüldü); «Yeni göl» 44 px.
+Yoxlama (demo bağ): Bitmiş + Gilas → 12 qrafik; Jurnal Alma · 10–12.08 → 21 suvarma · 47 saat; DOM 630; JS-ERR 0.
+
+## [2026-10-20 · 7] qa-data | DEMO suvarma datası (sahib: «görünüşə baxım, sonra silərik») — ⚠ SİLİNMƏLİDİR
+Bağ `ufqa50` «Demo — Böyük Bağ (50 kv)»: 50 kvartal `qa50k1…50` (Alma 18 · Armud 10 · Gilas 12 · Şaftalı 10), 2 göl `qa50g1/g2`, 50 qrafik `qa50p*` (01–03.08 → 31.08; 5-i 20.08-də sonlandırılıb), 693 jurnal qeydi `qa50l*` (avqust; ~5% buraxılmış, ~7% bir gün gec, 25 ləğvli). Audit yazılmayıb (birbaşa yaddaş). Sessiya snapshotu `sessionStorage.__qa50snap` (368 567).
+**Silmə:** userFarms/userKvartals/userGoller/userIrrPlans/userIrrLog-dan `qa50`/`ufqa50` prefiksliləri süzmək (real qeydlər toxunulmur). Jurnal DOM 717 ✓.
+
+## [2026-10-20 · 6] fix | Detal: hər ödəniş ayrıca + aylıq işdə «Günəmuzd 0 ₼» yox
+«KİM» blokunda işə bağlı hər Məsrəf qeydi ayrıca: «İş haqqı · 480 ₼» / «Sürücü haqqı · 4 ₼» — kimə · verildi (ödəyən) / borc · MS-№. Hamısı aylıq maaşlıdırsa günəmuzd cəmi gizli, «Aylıq maaşlı — günəmuzd haqqı hesablanmır» görünür.
+
+## [2026-10-20 · 5] change | «Fertiqasiya» SİSTEM iş növü + detalda işçi bloku birləşdi (sahib)
+- **Fertiqasiya** (`sysTasks`): Sahə işlərində seçilir; su qrupu (göl + saat MƏCBURİ, Suvarma qrafikində «suvarılıb», Jurnal) + material MƏCBURİ — «Materialsız tamamla» bu növdə keçmir (toast: «gübrəsiz suvarma Suvarma bölməsində yazılır»); «Suya gübrə qatılıb» açarı bu növdə gizli (həmişə açıq). Reyestrdə söndürülə bilməz (`regOff` false); baza növüdür — silinmir, adı dəyişmir. Köhnə «Suvarma + material» və «Fertiqasiya (suvarma+dərman)» qeydləri toxunulmaz.
+- **Detal:** yuxarıdakı «İŞÇİLƏR» bloku ÇIXDI; «KİM» blokunun altında tam enli **«İcra edənlər»** — hər sətir: ad · N nəfər · Kişi/Qadın · işə görə | X ₼/gün | aylıq maaşlı · məbləğ. Günəmuzd işdə «Günəmuzd haqqı» cəmi qalır.
+**Klik tur:** ① Yeni iş qeydi → iş növü «Fert» → «Fertiqasiya» ② Tamamla → material sətri məcburi, «Suya gübrə qatılıb» açarı yoxdur ③ materialsız → toast ④ saat boş → toast ⑤ tamamlandıqdan sonra Suvarma qrafiki «Bu gün suvarılıb» ⑥ Reyestr → Əməliyyatlar → Fertiqasiya söndürülmür ⑦ detal → «İcra edənlər» (cinslə), yuxarıda işçi bloku yoxdur.
+
+## [2026-10-20 · 4] ui | İş detalı: «KİM» bloku + «Davam et» banneri ÇIXDI (sahib)
+Yeni blok (hər iş növü): **Məsul şəxs** (`resp`) · **İcra edən** (işçilər/briqada) · **Səhər yazan** + vaxt (audit «yaradıldı») · **Tamamlayan** + vaxt (audit «tamamlandı») · haqq varsa **Tapşırıq verən** + **Ödəyən** (bağlı Məsrəf qeydindən; borcdursa «hələ ödənilməyib · MS-№»). İşə görə blokundakı «tapşıran» təkrarı çıxdı. «Bu iş yeni günün qeydi kimi davam etdirilə bilər» banneri + «Davam et» düyməsi detaldan silindi (məntiq kodda qalır, çağırılmır). Real Sİ-073 ilə yoxlandı, JS-ERR 0.
+**Tapıntı (sahibə sual):** Sahə işlərində «Fertiqasiya» iş növü YOXDUR. Səbəb: köhnə model «Fertiqasiya = Suvarma + material» idi (`legacyTasks`), 19.10·41-də «Suvarma» Sahə işlərindən çıxanda fertiqasiyanın giriş yolu da itdi — 19.10·42 qərarı («fertiqasiya Sahə işlərində qalır») kodda pozulub.
+**Klik tur:** ① Sahə işləri → tamamlanmış iş → 👁 ② «KİM» bloku: məsul, icra edən, yazan, tamamlayan ③ haqlı işdə tapşırıq verən + ödəyən ④ aşağıda «Davam et» banneri yoxdur.
+
+## [2026-10-20 · 3] ui | İş detalında İŞƏ GÖRƏ ÖDƏNİŞ bloku (sahib: «detal pəncərəsində bütün detal yazılmalıdır — oxunaqlı»)
+Əvvəl detal işə görə işdə «4 nəfər × 0 ₼/gün · 0 ₼ · Günəmuzd haqqı 0 ₼» göstərirdi. İndi: işçi sətri «4 nəfər · işə görə», günəmuzd sətri gizli; yeni blok — 2 sütunlu kartlar: **Ağac başı qiymət** (0,30 ₼) · **Görülən iş (fakt)** · **Budanan cərgələr** (unikal say + «cərgə 1-10, 20-24») · **Ödənilən ağac** (əl ilə dəyişdirilibsə «hesablanan 1 050»); «Hər işçiyə ayrıca» siyahısı (ad · miqdar · ₼); yaşıl alt zolaq **Ümumi iş haqqı** + düstur («1 040 ağac × 0,30 ₼»); altında bağlı Məsrəf qeydi (MS-№ · verildi / veriləcək borc · tapşıran). Gözləyən işdə: qiymət + plan cərgələr + «Tamamlamada hesablanır». Fix: TDZ (`dPiece` elan sırası) — test zamanı tutuldu, real dataya yazı olmayıb (bərpa EQ, 366 112).
+**Klik tur:** ① Sahə işləri → işə görə tamamlanmış iş → 👁 ② «İŞƏ GÖRƏ ÖDƏNİŞ»: qiymət, fakt, cərgələr, ağac ③ «Hər işçiyə ayrıca» varsa adlar + məbləğ ④ alt zolaqda cəm və düstur ⑤ MS-№ sətri ⑥ gözləyən işə görə işdə «Tamamlamada hesablanır» ⑦ telefonda kartlar bir sütuna düşür.
+
+## [2026-10-20 · 2] fix | Reqressiya №2 tapıntıları (sahib: «qalan şeyləri elə»)
+- **T1** Tamamla fakt xanası: sətir `flex-wrap` — input+vahid öz qrupunda (min 160px, 44px), «Plan qədər/Bütün kvartal» düymələri ayrıca, telefonda alt sətrə keçir.
+- **T5 (sahib qaydası):** işə görə ödənişdə **fakt > 0 → haqq MÜTLƏQ > 0** (sərt blok + qırmızı mətn + toast); fakt 0 → pulsuz bağlana bilər. «Hər işçiyə ayrıca»da boş sətir də düyməni boz edir.
+- **T4** «İşi tamamla» düymə rəngi blok şərtləri ilə uyğunlaşdı (cərgə aşımı, 0 ₼, boş bölgü sətri).
+- **T3** Jurnal: işə görə sətri «İşə görə · 0,3 ₼/ağac»; tamamlanandan sonra ödənilən məbləğ + miqdar + «N işçiyə ayrıca»; kvartal altında ödənilən cərgələr.
+- **T2 QƏRAR (sahib):** səhər formunda tək aralıq qalır; xəta mətni çoxlu aralığın Tamamlamada yazıldığını deyir.
+- **T6** Suvarma «Yeni qrafik / Suvarma yaz / Suvarıldı / Sonlandır» 40 → 44px.
+- **T8** Suvarma «Neçə saat» (qrafik + yazı) `type=number` → mətn + `inputmode=decimal` (`_pnum` vergülü qəbul edir). Səbəb: rəqəm xanası brauzer dilinə görə «1,5»-i səssizcə boş sayırdı.
+- **T7 QƏRAR (sahib):** yığımsız sortun xərci meyvə mayasında QALIR.
+**Klik tur:** ① telefon görünüşü → Sahə işləri → Tamamla: fakt xanası tam enlidir, «Bütün kvartal» alt sətirdə ② işə görə işdə fakt 10, ağac sayı 0 → qırmızı «haqq 0 ₼ ola bilməz», düymə boz, basanda toast ③ fakt 0 → tamamlanır ④ tamamlanmış işə görə sətri jurnalda məbləğ + «₼/ağac» ⑤ Suvarma → Yeni qrafik → saat «1,5» → önizləmə görünür ⑥ telefonda Suvarma düymələri 44px.
+
+## [2026-10-20 · 1] qa | REQRESSİYA №2 — N4 · Suvarma gecikmə/ləğv · Ziyan · N1 · N3 · mobil (snapshot → test → BAYT-DƏQİQ bərpa)
+Snapshot `sessionStorage.__qa2010` (365 728). Sahib təsdiqi: «tövsiyə etdiyin kimi» (N4 əvvəl).
+**PASS:** N4 — iş növü qiyməti avto 0,3 ₼/ağac ✓; Tamamlamada cərgə «1-2 4-6 8-12 12-25» → **23** unikal cərgə / 1610 ağac (dəqiq) ✓ (19.10·36-dakı «24» nümunəsi səhv idi — 12 bir dəfə sayılır); əl ilə 1600 → amber + «Hesablanana qaytar» ✓; «Hər işçiyə ayrıca» Əli 1000 + Vəli 600 = 480 ₼ ✓; yaddaş: `pieceTreesCalc 1610 / Manual 1600 / pieceSplit`, MS-079 480 ₼ `paid:false`, audit üstünə (+3) ✓ · Ziyan — kvartal seçiləndə son 14 gün işləri + Məsul (Sİ-074 → Rəşad Hüseynov) ✓ · Suvarma — keçmiş başlanğıclı qrafik (14.10, 2 gündən bir) → «Gecikib: 18.10.2026…», başlıq «1 gecikmə», 🔔 +1 ✓; 18.10 tarixli yazı gecikməni bağladı ✓; ləğv → sətir xətli «LƏĞV — səbəb», il cəmi 6·5,5 → 5·4 saat, «Gecikib» geri qayıtdı ✓ · N1 Texnika tarixçəsi 2 iş · 8,5 saat · 30 L → 3,53 L/saat ✓ · N3 Alma 1 687 ₼ ÷ 15 kq = 112,41; Fuji +29%, Golden −24% ✓ · mobil Suvarma qrafiki — daşma yox ✓.
+**TAPINTILAR (düzəliş sahib qərarı ilə):**
+- **T1 [kritik, mobil]** Tamamla → «Axşam: faktiki kəmiyyət» xanası telefonda **31 px** en (vahid + «Bütün kvartal» düyməsi sıxışdırır) — əsas xana görünmür.
+- **T2 [funksional]** Səhər formunda (və Xərc bölgüsündə) cərgə yalnız TƏK aralıq qəbul edir (`_opRowsBadOf`, `xcRowsBadOf`); «1-2,4-6» → qırmızı blok. Çoxlu aralıq yalnız Tamamlamada. Aşağı axın (fakt avto-doldurma 14417, /ha sahə 14595, sort×cərgə 13626, Məsrəf `lines.rows`) da tək aralıq fərz edir.
+- **T3 [UX]** Jurnalda işə görə sətri «0 ₼ · 4×0 ₼» göstərir; tamamlanandan sonra da «cərgə 1-25» (ödənilən cərgələr fərqli idi).
+- **T4 [UX]** «İşi tamamla» düyməsi boz rəngdə görünür, amma aktivdir (ödəniş bölməsi doldurulanda).
+- **T5 [risk]** «Hər işçiyə ayrıca» cəmi 0 olanda Tamamla aktivdir → haqq 0 ₼ ilə bağlana bilər (yalnız amber).
+- **T6 [mobil]** Suvarma «Yeni qrafik/Suvarıldı/Sonlandır» 40 px (qayda ≥44).
+- **T7 [sual]** N3: yığımı olmayan sortun xərci (Gala 100 ₼, 0 kq) meyvə mayasına daxildir → 112,4 (Gala-sız 105,8).
+- **T8 [kiçik]** Suvarma «Neçə saat» `type=number` — vergüllü «1,5» bəzi brauzerlərdə boş qalır.
+**Bərpa: EQ true (365 728 = 365 728), audit 1382, Sİ-075/MS-079/QA qrafiki yoxdur, səhifə dərhal yeniləndi.** `__qa2010` sessionStorage-dadır (tab bağlananda silinir; localStorage-a yazılmayıb). Qalan: N2 İlkin sərmayə turu.
+
+## [2026-10-19 · 46] meta | Sessiya bağlanışı — 20.10-a
+Sahib: «dəyişiklikləri wiki-yə yaz, sabah davam edək». Yazıldı: Backlog «▶ 20.10 — BURADAN BAŞLA» · Decisions 19.10 (meyvə mayası, baxım bloku, texnika kartı) · Suvarma qəbul meyarları sənədi (təsdiqli). Real data toxunulmayıb (reqressiya bərpası EQ true). Kanonik = `agri FMS.dc.html`; `mobil/` 19.10 dəyişikliklərindən GERİDƏDİR.
+
+## [2026-10-19 · 45] qa | REQRESSİYA №1 — Suvarma yekun klik turu (snapshot → test → BAYT-DƏQİQ bərpa)
+Snapshot `sessionStorage.__qa1910b` (365 728 bayt). Real kliklər (iframe, Sahib): ① menyu «Suvarma & Göllər» açılır, başlıq+3 tab ✓ ② Yeni qrafik (Alma 1-ci kv · 2 gündən bir · 2 saat · bu gün) → toast, sətir ✓; həmin gün sahibin öz suvarması olduğu üçün çip «Bu gün suvarılıb», başlıq «suvarma günü yoxdur» — DÜZGÜN ✓ ③ Jurnal → «Suvarma yaz» → Alma 1-ci kv · 1,5 saat → saxla → il cəmi 4 → **5,5 saat**, 5 → 6 iş ✓ ④ «Ləğv» → səbəbsiz düymə boz ✓ → «QA test» → ləğv edildi ✓ ⑤ Qrafik → «Sonlandır» → səbəb → çip «Sonlandırılıb» + «Sonlandırdı: … · səbəb» + toast «xəbərdarlıq çıxmayacaq» ✓. **Bərpa: EQ true (365 728 = 365 728), QA qrafiki yoxdur, səhifə dərhal yeniləndi.** JS-ERR 0. Qeyd: sessionStorage test açarı tab bağlananda özü silinir (localStorage-a yazılmayıb).
+Qalan: N1–N4 turları (Texnika · Sərmayə · Maya · İşə görə Tamamla) · gecikmə vəziyyəti (ertəsi gün — tarix simulyasiyası lazımdır) · mobil ≤480px · Mobil ×4.
+
+## [2026-10-19 · 44] decision+code | Suvarma qəbul meyarları TƏSDİQLƏNDİ + suvarma qeydinin səbəbli ləğvi
+Sahib S1–S8 hamısını təsdiqlədi, yekun klik turu qəbul şərtidir, GlobalGAP «bilmirəm hələ» (S9 şərti açıq). Ləğv v1: Jurnalda modul suvarması sətrində «Ləğv» → səbəb* → `cancelled {who,when,reason}`; sətir xətli + «LƏĞV — səbəb» qalır; il cəmi, qrafik «suvarılıb», göl saatı, ikiqat-yazı yoxlaması ləğvliləri saymır; audit «suvarma ləğv edildi». Köhnə Sahə işi suvarmaları Sahə işlərindən ləğv olunur.
+
+## [2026-10-19 · 43] code | «Suvarıldı» modalında ikiqat yazı xəbərdarlığı (sahib: «əlavə et»)
+Seçilən gün + kvartala artıq tamamlanmış fertiqasiya/suvarma Sahə işi və ya modul suvarması varsa amber: «Bu gün bu kvartala artıq yazılıb: Sİ-075 Fertiqasiya, 2 saat … — yenə yazırsınız? Saat iki dəfə sayılacaq.» Blok yoxdur.
+
+## [2026-10-19 · 42] change | Fertiqasiya: Sahə işlərində qalır, Tamamlamada SAAT MƏCBURİ (sahib)
+Müzakirə nəticəsi: fertiqasiya = gübrə qeydi (anbar, maya, doza, tövsiyə zənciri, sertifikasiya) → Sahə işləri; Suvarma bölməsi onu oxuyur (qrafik «suvarılıb», jurnal, göl saatı). Saat yazılmadan Tamamla bloklanır (toast + qırmızı ulduz). Sahib: «fertiqasiyanı əvvəlcədən planlaşdırmayacaqlar» → «planlı gübrəli suvarma» ipucu təklifi LƏĞV.
+
+## [2026-10-19 · 41] change | «Suvarma» iş növü Sahə işlərindən ÇIXDI (sahib: «çıxsın»)
+Yeni iş qeydinin iş növü siyahısında «Suvarma» yoxdur (köhnə qeydlər toxunulmaz, oxunur; Reyestrdə qalır). «Fertiqasiya» qalır (material sərfi). Sahib: «suvarma adətən bir klapanı açmaqla olur» → suvarma qeydində əmək haqqı OLMAYACAQ (qərar).
+
+## [2026-10-19 · 40] change | Suvarma MODULUN ÖZÜNDƏ yazılır (sahib: «Sahə işlərində açılmamalıdır — ayrıca bölmə dedik»)
+Qrafikdə «İş qeydi yaz» (Sahə işi formunu açırdı) → **«Suvarıldı»** (bu gün və gecikmədə): kiçik modal — kvartal (qrafikdən sabit) · tarix (bu gün; gələcək olmaz) · saat (qrafikdən avto) · göl (istəyə bağlı, bağın gölləri) · məsul* (defolt siz) · qeyd. Jurnal tabında «+ Suvarma yaz» (kvartal seçilir). Yeni yaddaş `userIrrLog` (persist+load). Qrafik «suvarılıb»/«gecikib», Jurnal, göl «bu il saat» həm yeni qeydləri, həm köhnə Sahə işi suvarmalarını sayır (tarixçə itmir). Audit «suvarma yazıldı». Əmək haqqı/material bu qeyddə YOXDUR.
+Açıq sual (sahibə): Sahə işlərindəki «Suvarma»/«Fertiqasiya» iş növləri qalsın? (fertiqasiya material sərfi iş qeydindən keçir); suvarma qeydinin ləğvi hələ yoxdur.
+
+## [2026-10-19 · 39] fix | N5 düzəlişləri (verifier)
+TDZ çöküşü (N5 bloku `fwList`-i elan olunmamış oxuyurdu → bütün tətbiq ağ) — `s.fwList||this.fieldWork` ilə düzəldi, yaddaşa yazı olmayıb. Göl kartında «Suvarır» sətrindəki «bu sezon X m³» çıxdı; Bağlar & Torpaq → kvartal «Bu sezon su» m³ · m³/ha → **saat** (klik → Jurnal tabı). Modula başlıq + alt sətir əlavə olundu.
+
+## [2026-10-19 · 38] code | ☐ N5 Suvarma & Göllər modulu (★ tamamlanma şərti)
+Menyu «Göllər» → **«Suvarma & Göllər»**; 3 tab: **Suvarma qrafiki** (defolt) · **Jurnal** · **Göllər**.
+- **Qrafik** (`userIrrPlans` — persist+load əlavə): kvartal · N gündən bir · saat · başlama · bitmə? · qeyd; önizləmə «Suvarma günləri: …». Status çipi: «Bu gün suvarma günü» (amber) / «Bu gün suvarılıb» (yaşıl — həmin gün o kvartala Suvarma işi tamamlanıb) / «Növbəti: tarix» / «Başlayır» / «Müddəti bitib» / «Sonlandırılıb». Əvvəlki suvarma günündən bu günə qədər iş yoxdursa «Gecikib». «İş qeydi yaz» → Sahə işi formu kvartal + Suvarma ilə açılır. **Sonlandır**: səbəb məcburi, audit, sonra xəbərdarlıq yox; başqası sonlandırıbsa yaradana 7 gün Xəbərdarlıq. 4 rol yarada bilir (göl yazı icazəsi `lkCanW` ilə).
+- **Xəbərdarlıqlar:** kateqoriya «Suvarma» — bu günün suvarma günləri + gecikmələr; köhnə göl səviyyə/qalıq siqnalları ÇIXDI.
+- **Jurnal:** bütün suvarma işləri (tarix · Sİ · kvartal · göl · saat · məsul), il cəmi (iş sayı + saat), 30-luq səhifə.
+- **Göllər:** kart sadələşdi — ad/status/bağ · həcm (məlumat) · mənbə · suvardığı kvartallar · **bu il suvarma saatı**. Gizləndi (data silinmədi): nasos, qalıq/itki/«neçə gün çatar», səviyyə, doldurma, son qeydlər, «Suvarma yaz/Doldurma/Səviyyə» düymələri; göl formunda nasos və aşağı-səviyyə xanaları.
+- **Tamamla (suvarma):** «Həcm (m³)» bölməsi çıxdı — yalnız göl + saat; m³ xəbərdarlıqları çıxdı.
+**Klik tur:** ① menyu «Suvarma & Göllər» → Qrafik ② «Yeni qrafik» → Alma 1-ci kv · 2 · 2 saat · bu gün · bitmə boş → önizləmə günləri → yarat ③ sətir «Bu gün suvarma günü» + 🔔 Xəbərdarlıqlarda «Suvarma» ④ «İş qeydi yaz» → form kvartal+Suvarma ilə → saxla → Tamamla (saat 2) → Qrafik «Bu gün suvarılıb», xəbərdarlıq itir ⑤ Jurnal → iş görünür, il cəmi ⑥ Göllər → «Bu il suvarma 2 saat» (göl seçilibsə) ⑦ «Sonlandır» → səbəbsiz boz → «havalar düzəldi» → sonlandırılır, xəbərdarlıq yox ⑧ telefonda tablar sarınır.
+⚠ B1–B11 qəbul meyarları bu modelə görə yenidən yazılmalıdır (sahib təsdiqi).
+
+## [2026-10-19 · 37] ui | Tamamlamada işə görə qiymət xanası → yalnız oxunur (sahib: «işi başladanda qiymət yazırıq, tamamlamada lazım deyil»)
+
+## [2026-10-19 · 36] fix | Cərgə yazılışı (sahib: «1-2 4-6 8-12 12-25» yazıla bilmirdi)
+Parser bütün boşluqları silirdi → «1-24-68-…» pozulurdu, səssizcə təxminə düşürdü. İndi ayırıcı: vergül / boşluq / «;»; «1 - 5» də olar; tərs aralıq (5-1) düzəlir; təkrar cərgə BİR dəfə sayılır (8-12 + 12-25 → 12 bir dəfə). Səhv yazılışda amber izah (««x» anlaşılmadı», «kvartalda 84 cərgə var») + nümunə. Nümunə: 2+3+5+14 = 24 cərgə → fakt 10 ilə fərq ⚠.
+
+## [2026-10-19 · 35] change | Ağac sayı əl ilə dəyişilə bilər + «Cərgələr» İSTƏYƏ BAĞLI (sahib + araşdırma)
+Tamamla → İŞƏ GÖRƏ: «Ödəniləcək ağac sayı» xanası (avto hesablanan dəyərlə dolur, dəyişilə bilər: 700 → 698); dəyişdiriləndə amber «əl ilə dəyişdirilib — hesablanan 700» + «Hesablanana qaytar»; qeyddə `pieceTreesCalc` + `pieceTreesManual` (iz). Cərgə dəyişəndə əl dəyəri sıfırlanır.
+**«Cərgələr» lazımdırmı — QƏRAR: saxlanır, amma istəyə bağlı.** Araşdırma: Hectre (pruning/thinning) işçiyə CƏRGƏ təyin edir + «Trees for Row» əl ilə düzəldilir; Croptracker işi «cərgəyə qədər» yazır; piece-rate qeydində vahid + yer (blok/cərgə) tələb olunur. Səbəb: (1) cərgə nömrəsi dəqiq ağac sayı verir (cərgələr fərqli uzunluqdadır — orta təxmin səhv edir); (2) hansı cərgənin kim tərəfindən budandığı izi — ziyan/keyfiyyət yoxlaması (N4b məsul şəxs) üçün; (3) amma məcburi etmək briqadirə sürtünmədir — ağac sayı onsuz da əl ilə düzəldilir.
+
+## [2026-10-19 · 34] change | İşə görə: ÖDƏNİŞ VAHİDİ ≠ İŞ VAHİDİ (sahib: «budamada qiymət ağac başına, iş cərgə ilə yazılır — konflikt»)
+Səhər formunda cərgə ilə ölçülən işdə qiymətin yanında seçim «₼ / ağac | ₼ / cərgə» (defolt ağac; iş növü üçün yadda qalır — `userTaskPieceU`); qeyddə `pieceUnit`. Tamamlamada «İş görülən cərgələr» xanası (iş qeydinin cərgələri avto; «1-25» / «1-10,15-20»): **dəqiq** ağac sayı kvartalın hər cərgəsinin öz ağacından (`rowTreesOfN` — cərgə qrupları/tpr nəzərə alınır), yaşıl; cərgə nömrəsi yoxdursa fakt × orta cərgə-ağacı «təxmini», amber; yazılan cərgə sayı ≠ fakt → amber ⚠. Haqq = ağac × qiymət; «hər işçiyə ayrıca» miqdarları ağacla, cəm ağacla müqayisə olunur. Əlavə: qiymət xanasının placeholder-i «0,30» → «qiymət» (dəyər kimi görünürdü, sahib qırmızı mesajı səhv saydı); alt cəm «Günəmuzd haqqı 100 ₼» işə görə rejimində → «İş haqqı · Tamamlamada».
+
+## [2026-10-19 · 33] code | ☐ N4 İşə görə ödəniş + Məsul şəxs
+**İşə görə:** iş qeydi formunda İşçilər kartında «Ödəniş: Günəmuzd | İşə görə» (qarışıq yox). İşə görə → hər iş növü üçün «₼ / vahid» xanası (iş növünün son qiyməti `userTaskPiece`-dən avto, dəyişilə bilər; saxlananda yadda qalır); işçi sətirlərində gündəlik qiymət gizlənir («işə görə ödənilir»). Müşahidə işi işə görə olmaz (blok). Qeyd: `payMode:'piece'`, `pieceRate`; `pay` rate=0. **Tamamla:** yaşıl «İŞƏ GÖRƏ ÖDƏNİŞ» bloku — qiymət (dəyişilə bilər) + «Briqadaya ümumi» (fakt × qiymət, adambaşı göstərilir) | «Hər işçiyə ayrıca» (ad + miqdar sətirləri, aylıq adlar avto-dolur; cəm ≠ fakt → amber). Haqq = miqdar × qiymət (groupN payı tətbiq olunmur); avto Məsrəf qeydinin qeydində bölgü yazılır; iş qeydinə `pieceQty`, `pieceSplit`. Maya axını eynidir.
+**Məsul şəxs:** iş qeydi formunda məcburi select (defolt = yazan; sistem istifadəçiləri + bağın işçiləri) → `resp`. **Ziyan** formunda kvartal seçiləndə «Bu kvartalda son 14 gündə görülən işlər» — tarix · Sİ · briqada · Məsul (köhnə qeydlərdə «məsul yazılmayıb»).
+⚠ Məhdudiyyət [Ehtimal]: «hər işçiyə ayrıca»da borc TƏK qeyddə (briqada adına) yaranır — şəxs-şəxs borc izlənmir; lazımdırsa v2.
+**Klik tur:** ① Sahə işləri → Yeni iş qeydi → «Məsul şəxs» = siz (dəyiş) ② iş növü Budama → «İşə görə» → 0,30 ₼/ağac ③ saxla ④ Tamamla → fakt 100 → «Fakt 100 ağac × 0,3 = 30 ₼» → haqq 30 ₼ ⑤ «Hər işçiyə ayrıca» → Əli 60, Vəli 40 → cəmi 30 ₼; 50 yazsan amber ⑥ Məsrəf → avto qeyd 30 ₼, qeyddə bölgü ⑦ yeni iş qeydində Budama seçəndə 0,30 avto ⑧ Ziyan → + Yeni → həmin kvartal → son işlər + Məsul.
+
+## [2026-10-19 · 32] ui | Maya «Diqqət» bloku YIĞCAM (sahib: «çox gözə batır»)
+Defolt bağlı: tək ağ sətir «Maya hesabında diqqət tələb edən N məqam · Göstər» (amber fon yox); klik → köhnə siyahı açılır (`mayaAttnOpen`). Sahib: Proqnoz düyməsinin üst-üstə düşməsi «qalsın».
+
+## [2026-10-19 · 31] ui | Meyvə mayası başlığındakı (i) izah düyməsi + açılan panel ÇIXDI (sahib: «bu qədər info lazım deyil, səhifə onsuz da qarışıqdır»)
+
+## [2026-10-19 · 30] code | ☐ N3 Meyvə mayası ƏSAS (sahib 19.10)
+Maliyyə → Maya → yaşıl blok «Bağ üzrə meyvə mayası»: hər sətir = bağ × meyvə (Alma, Şaftalı…), maya = Σ sort xərci ÷ Σ sort kq (çəkili orta, eyni sezon hovuzu), satış = çəkili orta satış qiyməti, marja. Klik → sortlar açılır (köhnə sort sətirləri, klik → xərc-izahat süzgəci — dəyişmədi). Sort mayası meyvə ortasından ±20%-dən çox fərqlənirsə amber «+35% ortadan»; meyvə sətrində «N sort ortadan … fərqlənir». Cədvəl → div-grid (min 640px, mobil üfüqi scroll-wrapper). Hesab mühərrikinə toxunulmayıb — yalnız qruplaşdırma.
+**Klik tur:** ① Maliyyə → Maya → yaşıl blok başlığı «meyvə mayası» ② «Alma» sətri: yığım, xərc, maya ₼/kq ③ klik → Fuji/Golden… açılır, ox 90° ④ sort sətrinə klik → aşağıda xərc-izahat həmin sorta süzülür ⑤ fərqli sortda amber nişan ⑥ «Bütün bağlar» → sətir altında bağ adı ⑦ telefonda cədvəl üfüqi sürüşür.
+
+## [2026-10-19 · 29] ui | Ümumi məsrəf — sezon çipləri → İL seçimi (sahib)
+Açılan siyahı: datada olan illər + cari il (azalan) + «Bütün illər»; defolt cari il; təqvim ili. Alt sətir «2026 il · işçilik…». 19.10·28-in sezon məntiqi çıxdı.
+
+## [2026-10-19 · 28] ui | Məsrəf: «Maya dəyəri» keçid kartı ÇIXDI + «Ümumi məsrəf» sezon seçimli
+Sahib: «maya onsuz da yuxarıda ayrıca tabdır» → keçid kartı silindi. Sual: «ümumi məsrəf bu sezonundur? keçən sezona necə baxım?» — CAVAB: əvvəl BÜTÜN dövrlərin cəmi idi (sezonsuz). İndi kartda öz seçimi: **Bu sezon** (defolt, bağın `userSeasonStart`-ından, yoxdursa 1 yanvar) · **Keçən sezon** (bir il əvvəlki başlanğıcdan bu sezon başlanğıcının bir gün əvvəlinədək) · **Hamısı**; alt sətir dövrü yazır. Siyahı filtrinə toxunmur (Veriləcəklər köhnə sezonda da görünməlidir). [Ehtimal] sezon bağ səviyyəsində bir tarixdir; məhsul-sezonları fərqlidirsə, kart bağ tarixini götürür.
+
+## [2026-10-19 · 27] ui | «İllik məsrəf» kartı Sərmayədən → Məsrəfə (sahib: «istifadəçi ümumi məsrəfi görmək üçün sərmayəyə girməli deyil»)
+Sərmayə tabından çıxdı; Məsrəf tabının başında «Ümumi məsrəf (təkrarlanan)» kartı (eyni `mesrefTotalStr`, bağ süzgəcli). Məsrəfdə əvvəl ümumi cəm kartı YOX idi.
+
+## [2026-10-19 · 26] change | N2 YENİDƏN: İlkin sərmayə = TƏK RƏQƏM (sahib: «heç nə qeyd olunmamalıdır, sadəcə bir inputa rəqəm; bu boyda sidebar lazım deyil») + «Bütün bağ» seçimi
+- 19.10·25 «Köhnə qeyd» düyməsi formadan ÇIXDI (məntiq qalır, istifadə olunmur). Yerinə Sərmayə səhifəsində ilk kart **«İlkin sərmayə»**: «Dəyiş» → yerində input → Saxla/Enter (Esc ləğv). `userFarmCapital {bağId: ₼}` (persist + load açarları əlavə olundu — 22.09 dərsi). Yalnız Sahib dəyişir, «Bütün bağlar»da cəm göstərilir, dəyişmək olmur. Audit «ilkin sərmayə: köhnə → yeni». Kassa/borc/maya toxunulmur.
+- «Ümumi sərmayə» kartı → «Qeyd olunan sərmayə» + alt sətir «ilkin ilə cəmi X». İdarə panelindəki Sərmayə kartı = ilkin + qeydlər.
+- **Bug fix (sahib №1):** obyekt siyahısında «bağ — bütün kvartallar» əlifba sırası ilə ortaya düşürdü (görünmürdü) → `kvOptsSorted` boş dəyərli seçimi HƏMİŞƏ başa qoyur (bütün kvartal seçimlərində). Etiket: «Bütün bağ — Quba Bağı».
+**Klik tur:** ① Maliyyə → Sərmayə → ilk kart «İlkin sərmayə · yazılmayıb» → «Dəyiş» ② 2000000 → Saxla → «2 000 000 ₼», toast ③ Kassa qalığı dəyişməyib ④ Audit → «ilkin sərmayə» sətri ⑤ «Bütün bağlar» → cəm, «Dəyiş» yoxdur ⑥ «Sərmayə əlavə et» → Obyekt → siyahının başında «Bütün bağ — Quba Bağı».
+
+## [2026-10-19 · 25] code | ☐ N2 Tarixi sərmayə — «Köhnə qeyd»
+Maliyyə → Sərmayə → «Sərmayə əlavə et» → Ödəniş: **Ödənildi · Veriləcək · Köhnə qeyd** (3-cü yeni). Köhnə qeyd = `retro:1` (Məsrəfdəki mövcud pattern): kassa bloku YOX, kassa/borc hesablarına girmir, mayaya girmir (sərmayə onsuz da girmir), Sərmayə siyahısında «köhnə qeyd» statusu ilə, cəmdə görünür. Tapşıran/ödəyən soruşulmur; **qeyd məcburi** (≥3 hərf), tarix məcburi; audit «yaradıldı». Boz izah bloku formada.
+**Klik tur:** ① Maliyyə → Daha çox → Sərmayə → «Sərmayə əlavə et» ② kateqoriya seç, məbləğ 2 000 000 ③ «Köhnə qeyd» → boz izah çıxır, kassa qırmızı bloku YOXDUR, tapşıran/ödəyən gizlənir ④ qeyd boş → düymə boz; «2018–2025 bağ salınması» yaz → yaşıl ⑤ saxla → siyahıda «köhnə qeyd» çipi, cəm +2 000 000 ⑥ Kassa & Balanslar → qalıq DƏYİŞMƏYİB, Veriləcəkdə yoxdur ⑦ telefonda 3 düymə sarınır.
+
+## [2026-10-19 · 24] ui | Baxım siyahısı: «Baxım anında» + «Növbəti baxım» sütunları (sahib: «baxımın olacağı saatı göstərməli deyil?»)
+Sağdakı rəqəm baxım ANINDAKI sayğac idi (etiketsiz → çaşqınlıq). İndi başlıq sətri + 2 sütun. Yeni qeydlərdə `nextH` servis sətrinə də yazılır (əvvəl yalnız texnikada saxlanırdı → tarixçə itirdi); köhnə qeydlərdə audit diff-dən («növbəti X h») oxunur, yoxdursa «—».
+
+## [2026-10-19 · 23] change | Baxım bloku DARALDI (sahib dəqiqləşdirməsi: «2 və ya daha çox baxım yazıla bilər, biri 3500, o biri 3400 — fərqli işlər»)
+19.10·22-nin ①②③ ardıcıllıq yoxlamaları ÇIXDI. Qalan sərt blok: sayğac boş/0 olmaz · **növbəti baxım > max(yazılan sayğac, texnikanın cari motor-saatı)** (sahibin əsl istəyi: «indiki 3208-dirsə növbəti baxım 3100 ola bilməz»).
+
+## [2026-10-19 · 22] code | Baxım sayğacı ardıcıllığı — SƏRT BLOK (sahib: «mümkün olmasın»)
+«Baxım yaz»da sayğac: ① əvvəlki (tarixcə ≤) baxımın sayğacından az OLA BİLMƏZ ② sonrakı tarixli baxımın sayğacından çox ola bilməz (retro qeyd) ③ bugünkü/gələcək tarixdə texnikanın cari motor-saatından az ola bilməz ④ boş/0 olmaz ⑤ növbəti baxım saatı sayğacdan böyük olmalıdır. Qırmızı izah modalda, «Baxımı yaz» boz. Sahib 1: 610 L Sİ-siz verilmə «necədirsə qalsın».
+⚠ Mövcud data ziddiyyəti (toxunulmadı): MTZ-82 18.07 baxımı 3 276,7 saat, 19.10 baxımı 3 208,5 saat; cari sayğac 3 208,5 < 18.07 rəqəmi → başlanğıc sayğac (baseHours 3200) və ya 18.07 qeydi səhvdir. Blok yeni qeydlərdə işləyir.
+**Klik tur:** Texnika → MTZ-82 → «Baxım yaz» → sayğac 2500 → qırmızı «3 276,7 saatdan az ola bilməz…», düymə boz ② növbəti baxım 3000 (sayğacdan az) → qırmızı ③ düzgün dəyər → düymə yaşıl.
+
+## [2026-10-19 · 21] fix | L/saat — litr və saat CÜT sayılır (verifier tapıntısı)
+YN-003 (600 L) və YN-011 (10 L) mövcud olmayan Sİ-yə (`1783521244864-0`) bağlıdır → litr sayılırdı, saat yox (640 ÷ 8,5 = 75,29). İndi Sİ üzrə litr yalnız həmin işin saatı tapılanda düşür → 30 L ÷ 8,5 = 3,53 L/saat. `_mxFuelInfo` (norma xəbərdarlığı) da düzəldi. ⚠ Data tapıntısı: 610 L verilmə silinmiş/olmayan işə bağlıdır — sahibə deyildi.
+
+## [2026-10-19 · 20] fix | Növbəti baxım «təyin olunmayıb» + Xərclər/Dəyər tam en (sahib skrinşotu)
+① Saxlama düz idi (data: MTZ-82 nextServiceH 3276) — 19.10·19 kodunun öz bugu: KPI və başlıq `m.nextServiceH`-i sətir obyektindən oxuyurdu (orada yox idi) → `_nextH` əlavə olundu. İndi: «67,5 saat qalıb · hədəf 3 276 saat» + zolaq. ② Xərclər və Dəyər tabları Baxım kimi tam enli çərçivəli siyahı (560px limit çıxdı), sətir ≥44px, «Cəmi»/«Qalıq dəyər» boz fonla.
+
+## [2026-10-19 · 19] ui+fix | Texnika kart detalı REDİZAYN (sahib skrinşotu: «daha aydın, qarışıq olmasın, senior dizayner necə edərdi»)
+Araşdırma (fleet UI praktikası): üstdə 3–5 əsas göstərici, qalan detal tələbatla (drill-down); semantik rəng. İcra: 3 bərabər kart (İstifadə/Xərclər/Dəyər) + alt sətir → **4 KPI plitəsi** (Motor-saat · Növbəti baxım «X saat qalıb» + irəliləyiş zolağı · Yanacaq L/saat vs norma · Xərc/saat) + **tablar** İş tarixçəsi (defolt) · Xərclər · Baxım (siyahı) · Dəyər. Təkrarlar çıxdı («növbəti baxım» 3 yerdə idi). Tarixçə desktopda sütunlu cədvəl (Tarix·İş·Kvartal·Sürücü·Saat·Yanacaq), mobil kart. Rəqəmlər AZ formatı (3 208,5). «Sil» ayrı, kiçik qırmızı mətn düyməsi (əsas əməllərlə yanaşı deyil). Aqreqatda 3 plitə (İş saatı · Xərclər · Qalıq dəyər).
+**BUG FIX:** L/saat bütün verilmə litrini işə bağlı saatlara bölürdü (MTZ-82: 680 L ÷ 8,5 = 80 L/saat; real ~3,5). İndi yalnız Sİ-bağlı litr ÷ həmin işlərin saatı (Handoff §N3 spec-inə uyğun). Xərc/saat <20 qeydli saatda amber «hələ dəqiq deyil».
+
+## [2026-10-19 · 18] code | ☐ N1 Texnika iş tarixçəsi
+Texnika → kart aç → «İş tarixçəsi» bölməsi (Dəyər kartlarının altında). Mənbə: `fwList` (machineId VƏ ya aqreqatId = bu texnika, ləğvsiz) — yeni data yoxdur. Sətir: iş · kvartal · tarix · Sİ-№ · sürücü · (aqreqatda) traktor · saat · litr (`fuelL`). Gözləyən iş amber «gözləyir», cəmə girmir. Süzgəc: Son 30 gün / Bu il / Hamısı (`mxHistPer`); 20-lik səhifə «Daha 20 göstər» (`mxHistLim`). Yalnız açıq kartda hesablanır (DOM qaydası).
+**Klik tur:** ① Texnika → Özügedən → maşın kartına klik → «İş tarixçəsi» görünür, başlıqda «N iş · X saat · Y L» ② «Son 30 gün» → siyahı daralır ③ texnikasız dövr → «iş qeydi yoxdur» mətni ④ Aqreqat tabı → aqreqat kartı → sətirdə «traktor: …» ⑤ 20+ iş varsa «Daha 20 göstər» ⑥ telefonda (≤480px) sətirlər sarınır, üfüqi daşma yoxdur.
+
+## [2026-10-19 · 17] plan | Yeni paket N1–N5 (sahib təsdiqi) → [[Backlog]] «19.10 axşam»
+Sahib 7 tapşırıq verdi, sual forması cavablandı, plan təsdiqləndi («hər şey uyğundur, başla»). Sıra: kiçiklər əvvəl.
+
+## [2026-10-19 · 16] meta | Sessiya bağlanışı — 20.10+-a
+Sahib: «hələlik heç nəyə ehtiyac yoxdur, bütün dəyişiklikləri wiki-yə yaz, yeni sessiyada davam edək». Yazıldı: Backlog «▶ 20.10+ — BURADAN BAŞLA» · Decisions 19.10 (genişləndi) · Backend Handoff «⭐ 19.10 əlavələri» · index status · Regression #218–235. Brauzer: real data 358 422 bayt (KS-018 + torpaq sahibi miqrasiyası daxil); `sessionStorage.__qa1910snap` test açarı sessiya bağlananda özü silinir (localStorage-a yazılmayıb). Kanonik = `agri FMS.dc.html`; mobil/ ×4 sinxron.
+
+## [2026-10-19 · 15] revert | Görünüş düyməsi QAYITDI · cərgə qrupları LƏĞV (sahib)
+① Sahib: «iş bitəndə mən deyərəm, silərik» → 🖥/📱 düyməsi geri qaytarıldı (19.10·14-dən əvvəlki kimi). Backlog-a: layihə sonunda sahibin əmri ilə silinəcək. ② Sahib: «demək olar hər cərgədə tozlandırıcı olur — qrup etməyə imkan verməyəcək, əvvəl necə idisə elə olsun» → qruplaşdırma və səhifələmə çıxdı, cərgə siyahısı 19.10·12-dən əvvəlki kimi (bütün cərgələr bir siyahıda). Səbəb haqlıdır: qrup açarı sort etiketidir, tozlandırıcılı cərgə «Golden, Gala» kimi fərqli etiket alır → real bağda qrup 1–2 cərgəlik olardı. Nəticə: kvartal səhifəsində DOM ~1 244–1 388, klik ~150 ms — performans borcu AÇIQ qalır (həll variantları: cərgə sətrini sadələşdirmək 8 → 4 element, və ya renderVals-ı bölmələrə ayırmaq). Data bərpa ✓. MOBİL ×4 yeniləndi.
+
+## [2026-10-19 · 14] ui+perf | Görünüş düyməsi çıxdı · cərgələr səhifə yox, QRUP (sahib)
+① Başlıqdakı 🖥/📱 (masaüstü/mobil önizləmə) düyməsi silindi — sahib: «lazım deyil, yer tutur». Görünüş yalnız ekran eninə görə (≤820 px mobil). ② Sahib: «25-25 bölmə pisdir» → səhifələmə LƏĞV. Yeni: ardıcıl eyni cərgələr (sort + uzunluq + ağac + status eyni) bir sətir — «Cərgə 1–9 · Golden · 9 cərgə · 210 m · × 75 ağac» + ox; qrupa klik → cərgə-cərgə açılır (sol xəttlə içəri), tək cərgə birbaşa seçilir; seçilmiş cərgənin qrupu avtomatik açıq; altda «84 cərgə · 14 qrup». Bütün cərgələr bir siyahıdadır. Ölçü (1-ci kvartal): DOM 570 (əvvəl 1 388), qrup açma 80 ms, cərgə seçimi ~110 ms (əvvəl 150–166). Data bərpa ✓. MOBİL ×4 yeniləndi.
+
+## [2026-10-19 · 13] qa+docs | Kiçik qalan işlər
+① Forma qaydası audit: şablonda telefon inputu yalnız Reyestr formasındadır (tel ✓); `maxLength` heç yerdə qalmayıb — 37 qeyd/səbəb sahəsi limitsiz; `type=number` inputların hamısında `min` var; mətn-rəqəm (decimal) sahələri `nn()` ilə oxunur (mənfi → 0). Qeyd: formalardakı qeyd sahələri tək sətirlidir (limitsiz, amma uzun mətn görünmür) — sahib istəsə textarea-ya keçirilir. ② Regression Checklist: #218–235 (18–19.10 turları), updated 19.10.
+
+## [2026-10-19 · 12] perf | «Bu tab çox donur» — Bağlar & Torpaq kvartal səhifəsi
+Ölçü (qayda: əvvəl DOM): 1 388 element, renderVals 25–40 ms, amma klik 150–166 ms (long task 155). Bölgü: «Cərgələr → sort» 84 cərgə × 8 = 672 element (səhifənin yarısı) hər klikdə yenidən çəkilirdi; lucide 4 ms, layout 5 ms — günahsız. Fix: cərgə siyahısı 25-lik səhifə («Cərgə 1–25 / 84», Əvvəlki/Növbəti; seçilmiş cərgənin səhifəsi avtomatik; kvartal dəyişəndə sıfırlanır). Nəticə: DOM 1 388 → 653–925, klik 150–166 → 75–100 ms. Qalan ~50 ms bütün bölmələrdə sabitdir (Göllər 496 DOM-da da 50 ms) — runtime + böyük şablon xərci; daha da azaltmaq renderVals-ı bölmələrə görə bölməyi tələb edir (böyük refaktor, sahib qərarı). Data bərpa ✓. MOBİL ×4 yenidən quruldu (2 316 470 bayt, round-trip ✓, parse ✓, bundle ×2).
+
+## [2026-10-19 · 11] rebuild | MOBİL ×4 — 18–19.10 bütün yığını
+Skelet ×2 (`agri-mobil.html` = `agri-mobil-safari-src.html`) 2 314 792 bayt (tpl 932 865 + logic 1 271 210) — tpl JSON round-trip ✓ · logic === DC ✓ · parse ✓ · yeni identifikatorlar (kcSave, landOwnersOf, _partyNameClash, userForecastPrice, tlChips, cilame, _loMig, matMoneyShow, caretDeg) içində · support.js eyni. Bundle ×2 (telefon, iphone) 2,4 MB — açılır, JS xətası 0, giriş ekranı «4 bağ · 12 modul». **Sahib `mobil/agri-mobil-telefon.html`-i telefona yenidən köçürməlidir.**
+
+## [2026-10-19 · 10] code | ☐ 10 Kvartalın tam tarixçəsi
+Bağlar & Torpaq → kvartal → «Tarixçə» (açılır blok) indi bir zaman xətti: struktur (yaradıldı/redaktə/arxiv) · əkmələr (sort, cərgə, ağac) · itkilər (cərgə, səbəb, «yeri doldurulub») · sahə işləri (Sİ-№ · növ · status · fakt/plan · briqada · sərf olunan material; yığım narıncı, ləğv boz). Yeni → köhnə. Süzgəc: Hamısı / Sahə işləri / Əkmə & itki / Struktur (sayla). Səhifələmə: 15 + «Daha çox göstər (N qalıb)». Klik (1-ci kvartal): 21 hadisə (15 iş · 5 əkmə/itki · 1 struktur) ✓ · süzgəc ✓ · «Daha çox» 6 qalıbdan sonra yox olur ✓ · DOM 1 268–1 326 (hədəf ≤1 500 ✓). Yalnız oxuma — data yazılmır. v2 təklifi: maliyyə qeydləri (kvartal bölgüsü) və material qeydləri də xəttə.
+
+## [2026-10-19 · 9] code | ☐ 11 Gözlənilən qiymət → gözlənilən gəlir
+Maliyyə → Maya dəyəri → «Proqnoz»: «Gözlənilən» xanasında ton × **₼/kq** (yeni input, yalnız rəqəm/vergül), yeni sütun «Gözlənilən gəlir» = ton × 1000 × qiymət + alt sətirdə «marja = gəlir − sezon xərci» (müsbət yaşıl, mənfi amber); tonu var, qiyməti yoxdursa «qiymət yazın». Yaddaş: `userForecastPrice {kvId: '1,20'}` (persist üçlüyü: state default + yükləmə + persistUser ✓); qiymət yalnız ton olanda saxlanır; silmə ikisini də silir. Audit: «… → 20 t · qiymət 1,20 ₼/kq → gözlənilən gəlir 24 000 ₼». Klik (1-ci kvartal, xərc 1 408,65): 20 t × 1,20 → 24 000 ₼ · marja +22 591,35 ✓ · audit ✓. Data bərpa ✓. Pul görünüşü: Maya Maliyyə tabındadır — Operatora gizli.
+
+## [2026-10-19 · 8] change | Torpaq sahibi AYRI TİP + forma qaydaları (sahib 5 bənd)
+Sahib: «torpaq sahibi təchizatçıda görünməsin, ayrı tipdir» · «Test həm təchizatçı, həm torpaq sahibi olsa qarışıqlıq» · «kateqoriya niyə var» · «qeyd limitli olmamalıdır» · «telefon tipli olsun, rəqəm mənfi olmasın — bunu mən deməməliyəm». ① `userRegParties.tip='Torpaq sahibi'` (19.10·6-dakı «Təchizatçı + kateqoriya» modeli LƏĞV); Təchizatçılar siyahısında görünmür; Torpaq sahibləri cədvəlində Kateqoriya sütunu yoxdur; ayrıca forma (Ad · Telefon · Ünvan · VÖEN · Qeyd). Balans: ledger-də nisyə məsrəf/ödəniş tərəfi torpaq sahibidirsə tip «Torpaq sahibi». Məsrəf formasında tərəf seçimində torpaq sahibləri də var (icarə haqqı). ② Ad bağda TƏK tərəfə məxsusdur: Müştəri/Təchizatçı/Torpaq sahibi arasında eyni ad yaradılmır və ad dəyişdirilmir (sərt blok — balans ad|bağ açarı ilə aparılır, məntiq bütövlüyü). ③ Reyestr formalarında: telefon `type=tel` + yalnız rəqəm/+/boşluq/()-; «num» sahələri yalnız rəqəm/vergül/nöqtə (mənfi yox); Qeyd = textarea, LİMİTSİZ; ad ≤120. Əvvəl bütün mətn sahələri (qeyd daxil) 90 simvol idi — başqa limit tapılmadı (yalnız import ad ≤90). 3 `type=number` inputa min əlavə edildi (anbar miqdar/qiymət ≥0, texnika alış ili ≥1950). ④ Miqrasiya `_loMig` (birdəfəlik, audit «Sistem · tip dəyişdi»): real datada «dsfersefewdfw» Təchizatçı → Torpaq sahibi. Klik: Test adı → qırmızı toast, yazı yox ✓ · telefon «abc» süzüldü ✓ · 600 simvol qeyd saxlandı ✓ · Təchizatçılarda görünmür ✓ · kvartal seçimində ✓. Test datası bərpa, miqrasiya qaldı (audit 1336).
+
+## [2026-10-19 · 7] code | ☐ 12 Çiləmə jurnalı ixracı (sahib: «təklif etdiyin kimi»)
+İxrac → «Çiləmə jurnalı (dərman/gübrə işləri — sertifikasiya)». Mənbə: tamamlanmış `taskGroup==='dg'` işləri, hər PREPARAT bir sətir (inventar/ting sərfi düşmür — ilk versiyada parsinka düşürdü, düzəldi). Sütunlar: sənəd · tarix · bağ · kvartal · sort · iş · preparat · miqdar · vahid · işçi məhlul · etiket norması · PHI · təhlükəsiz yığım (iş günü + PHI) · sahəyə çıxış əl/maşın · texnika·sürücü · briqada · AQ-№ · doza kənarı·səbəb · qeyd. ₼ sütunu yoxdur (Operatora da açıqdır). Kataloqda PHI/REI boşdursa sütun boş — data sahibdən. Klik (Bütün bağlar): Sİ-047 · QA-Dərman · 5 litr · 100 L · 100 ml/100L · PHI 14 · 30.08.2026 · «4900% · səbəb» ✓. Data bərpa ✓.
+
+## [2026-10-19 · 6] code | ☐ 9 Torpaq sahibləri (sahib: «Reyestrdə tərəflərdə yoxdur axı»)
+Qərar [Ehtimal — sahib təsdiqi gözlənilir]: torpaq sahibi = **Təchizatçı, Kateqoriya «Torpaq sahibi»** — icarə haqqı ona verəcəkdir, balans/ödəniş/borc/deaktiv/silmə mexanizmi hazırdır; ayrıca tip 20+ yerdə budaq tələb edərdi. Reyestr → Tərəflər → **«Torpaq sahibləri»** (yan menyu + Reyestr naviqasiyası) = təchizatçıların süzülmüş görünüşü; başlıq və düymə «Torpaq sahibləri / Yeni torpaq sahibi», forma Kateqoriyanı «Torpaq sahibi» ilə doldurur. Kvartal formasında «Torpaq sahibi» sərbəst mətn → seçim (bağın torpaq sahibləri + «+ Yeni torpaq sahibi…»; köhnə mətn «(köhnə mətn — Reyestrdə yoxdur)» kimi görünür, toxunulmur). Klik: Reyestrdən «QA Test Bələdiyyəsi» → siyahıda ✓; kvartal redaktəsində seçimlər: köhnə «Quba Bələdiyyəsi» + QA ✓; formadan «+ Yeni» → modal → «QA İkinci Sahib» seçildi ✓. Saxlama edilmədi, data bərpa ✓. Ağ ekran insidenti: viewTitle-da artıq «)» — sintaksis xətası 1 dəqiqə içində düzəldi, parse-assert əlavə edildi.
+
+## [2026-10-19 · 5] ui | Kassa sayımı fərq rəngi (sahib skrinşotu)
+Əskik — amber (olduğu kimi), artıq — yaşıl, uyğun — yaşıl. **Qeyd:** sahib real data-da KS-018 sayımı yazıb (6 800 ₼, əskik −0,50) — test bərpaları buna toxunmadı (yeni snapshot ondan sonra götürüldü).
+
+## [2026-10-19 · 4] code | ☐ 8 Kassa sayımı
+Maliyyə → Kassa kartında «Kassanı say» (yalnız Sahib + Maliyyə «tam» icazəli rol) + «son sayım: tarix · fərq». Modal: sistem qalığı · sayılan məbləğ · canlı fərq (artıq/əskik); fərq ≠ 0 → səbəb məcburi (≥5). Yazı: `userFin` kind:'kassa', op:'sayim', dir in/out, amount=|fərq|, counted, sysBal, KS-№; ledger qalığı sayılana bərabərləşir, mayaya girmir; kilid yoxlanır (bu günün tarixi). Fərq 0 olanda da qeyd yazılır (amount 0, uzlaşma sübutu). Kassa kitabında «Kassa sayımı — əskik/artıq çıxdı · sayılan …». Klik (snapshot → bərpa): 6 800,50 → 6 750 yazıldı → səbəbsiz «Sayımı qeyd et» yazmadı ✓ · səbəblə KS-018, qalıq 6 750 ✓, audit ✓, kart «son sayım: 19.10.2026 · −50,50» ✓. Yan fix: kassa kitabında onluq «−50.5 ₼» → fmt (vergül).
+
+## [2026-10-19 · 3] fix | removeChild — dinamik lucide oxları sabit SVG-yə
+Əkmələr sətir oxu (p.caret), Bağlar sətir/kart oxu (r.caret), Anbar material oxu (m.caret), kvartal tarixçəsi oxu — `<i data-lucide="{{ … }}">` → inline SVG + rotate (26.09 Xərc-izahat fix-i ilə eyni sinif). Stres: desktop 18 + mobil 47 klik (kvartal ↔ sort ↔ tab) — xəta 0. Kök səbəb [Ehtimal]: lucide `<i>`-ni `<svg>` ilə əvəzləyir, React köhnə qovşağı silməyə çalışır. Qalan dinamik ikonlar (nav, KPI, xəbərdarlıq) toggle olmur — risk aşağı; təkrarlanarsa eyni üsul.
+
+## [2026-10-19 · 2] fix | Pul maskası — Operator CSV sızması + Anbar
+Rol-rol yoxlama (Rəşad · Operator): menyu yalnız Sahə işləri / Anbar (baxış) / Göllər; Texnika və transfer düyməsi görünmür (transfer/Texnika qiyməti üçün risk yoxdur). **Ciddi tapıntı:** İxrac pəncərəsi Operatora Maliyyə / Maya / Maya izahatı / Audit CSV-sini verirdi (default Maliyyə). Düzəldi: `canSeeMoney` yoxdursa bu 4 seçim çıxır; Anbar və Ziyan CSV-dən ₼ sütunları atılır. Anbarda «Anbar dəyəri» zolağı, «qiymətsiz partiya» banneri gizli; axtarış qiymətlə uyğunlaşmır, placeholder «material və ya yerə görə». Klik (Operator): zolaq ✗, banner ✗, ixrac seçimləri = Ziyan · Sahə işləri · Anbar ✓.
+
+## [2026-10-19 · 1] qa | Canlı klik: əkmə silmə bloku + itki ləğvi — PASS
+① Quba · Alma 1-ci kvartal · Golden → Sil: qırmızı blok (10 iş qeydi: Sİ-071, 068, 067…), «Sil» basılır → yazı yox (bayt eyni) ✓. Tapıntı + fix: blokda amber «4 mövsüm … siyahıdan çıxacaq» ziddiyyət yaradırdı → blokda gizli; «Sil» blokda boz (cursor not-allowed); yol mətni düzəldi: «Bağlar & Torpaq → kvartal → Sil → «Arxivə göndər»» (köhnə «→ Arxiv» düyməsi mövcud deyil). ② 2-ci kvartal · Cərgə 3 · «−1 Fuji · Mexaniki zədə» → zibil ikonu → səbəbsiz: toast, yazı yox ✓ · «abc»: yazı yox ✓ · səbəblə: itki 3→2, audit «itki ləğv edildi · səbəb…» ✓, Fuji ×1→×2, kvartal 6 001→6 002 ✓. Data bərpa: 355 960 bayt, audit 1327 (hər testdən sonra bayt-dəqiq + reload). Qeyd: kvartal kartında «Sil» düyməsinin «Ölçü» üstünə düşməsi skrinşot alətinin artefaktıdır (DOM ölçüsü düzgün).
+
+## [2026-10-18 · 27] meta | Sessiya bağlanışı — 19.10-a
+Sahib: «bütün dəyişiklikləri wiki-yə yaz». Yazıldı: Backlog «▶ 19.10 — BURADAN BAŞLA» (növbəti: verifier nəticəsi → ☐ 8, 9, 11, 10, 12 → zəif nöqtələr → MOBİL ×4) · Backend Handoff «⭐ 18.10 əlavələri» (yeni açarlar + 13 qayda) · Decisions 18.10 (①–⑫ + PHI/FIFO + işdən çıxma). Brauzer: real data 355 832 bayt; `sessionStorage.__qa1810snap/meta` test açarları sessiya bağlananda özü silinir (localStorage-a yazılmayıb). MOBİL ×4 — 18.10 dəyişiklikləri hələ `mobil/`-də yoxdur.
+
+## [2026-10-18 · 26] code | ☐ 14 (2–4/4) itki ləğvi · icarə sahəsi · Aylıq/Subicarə
+① İtki silmə → «İtki qeydi ləğv edilsin?», səbəb məcburi (≥5), audit «itki ləğv edildi · səbəb»; canlı say geri qayıdır (köhnə mexanizm). ② Kvartal formasında «Müqavilə sahəsi (ha)» (`leaseHa`); detalda «illik ≈ 420 ₼ (müqavilə 3,5 ha)» + amber «müqavilədəki 3,5 ha sistemin 3,96 ha-sından fərqlidir» ✓ (test). ③ Ödəniş qrafikində «Aylıq» yoxdur (köhnə qeyddə «Aylıq (köhnə — artıq seçilmir)»); «Subicarə» icarə tiplərində onsuz da yox idi. İtki ləğvi canlı kliklə yoxlanmadı (parse ✓) — verifier. Bərpa bayt-dəqiq ✓ (355 832). JS 0.
+
+## [2026-10-18 · 25] code | ☐ 14 (1/4) iş qeydi olan əkmə silinmir
+Əkmə silmə pəncərəsində: əkmə tarixindən sonra kvartalda ləğvsiz iş qeydi varsa (yığımda sort uyğun) qırmızı blok + «kvartalı arxivə keçirin»; Sil basılsa da yazı yoxdur (ikinci qapı). İndiki datada simulyasiya: 6 əkmənin hamısında 1–10 iş qeydi tapılır → hamısı bloklanır. UI-da pəncərə canlı açılmadı (dar önizləmədə əkmə sətri tapılmadı) — verifier yoxlayacaq. Test zamanı bir dəfə «removeChild» çöküşü göründü (Əkmələrdə sətirə klik); reload-dan sonra təkrarlanmadı [Ehtimal: köhnə lucide+React münaqişəsi] — Backlog-a. Data bərpa ✓ (355 704). Qalır: ağac itkisinin ləğvi · icarə ha amber · Aylıq/Subicarə.
+
+## [2026-10-18 · 24] code | ☐ 13 Operator pul görmür · Aqronom xəbərdarlıqları görür
+Sahib: a + «istədiyim vaxt dəyişə biləyəm». Birdəfəlik miqrasiya (`userOpMoneyMask`): Operator · Maliyyə baxır → görmür + audit («Sistem»). Sahib matrisdən yenidən açdı → reload-dan sonra 1 qaldı (miqrasiya təkrarlanmır) ✓. `canSeeMoney()` = Sahib və ya Maliyyə icazəsi: Anbar kartları/qiymət/dəyər, Xəbərdarlıqların Maliyyə sətirləri, yanacaq itki dəyəri gizli. Aqronom default «Xəbərdarlıqlar: baxır» (Maliyyə · 0, ₼ yox) ✓. Klik: kamran → nav-da Maliyyə yox, Anbarda ₼ 0 ✓ · Sahə işlərində günəmuzd haqqı görünür (qərara uyğun) ✓ · zaur (Aqronom) → Xəbərdarlıqlar 21 siqnal, Maliyyə 0 ✓. **Real data dəyişdi (qərar):** Operator Maliyyə → görmür, audit +1 (1325). Testlərdən sonra bərpa bayt-dəqiq ✓ (355 704). JS 0.
+
+## [2026-10-18 · 23] code | ☐ 7k köçürmə ləğvi scope · ☐ 7l lotdan satışın sezonu
+① Maliyyə ləğvində bağlararası kassa/anbar köçürməsi (kassa ≠ kassaTo) üçün hər iki bağ istifadəçinin scope-unda olmalıdır — sərt blok. Klik: KS-017 üçün UI-da ləğv düyməsi heç bir rolda yoxdur (Operator test icazəsi ilə də) — blok ikinci qapı kimi qalır; birbaşa canlı sınaq mümkün olmadı [Ehtimal]. ② Göndərmələrdə satışın sezonu: lotdan → lotun tarixi, lotsuz → satış tarixi. **Gizli bug tapıldı və düzəldi:** sezon açarı satış etiketi ilə («Fuji alma») axtarılırdı, sezon isə bitki üzrədir («Alma») → həmişə virtual sezon, satış ili. İndi sort→bitki. Klik (test: 2025 bağlı sezon, LT-001 tarixi 2025-09-01): «Sezon 2025» seçimi yarandı, GS-015/016 orada, GS-030 yox ✓. Bərpa bayt-dəqiq ✓ → reload. JS 0.
+
+## [2026-10-18 · 22] change | 7g geri alındı — Operator tarifi dəyişə bilər (sahib)
+Xana hər kəs üçün açıq, saxlama qapısı çıxdı. Kateqoriya tarifindən fərqlənəndə yaradılma auditinə «tarif kateqoriyadan fərqli — Həmyəlidən gələnlər: 25 → 30 ₼/gün» (blok/səbəb yox). Klik: kamran → 30 ₼ ilə Sİ-074 yazıldı, audit ✓. Bərpa bayt-dəqiq ✓ → reload.
+
+## [2026-10-18 · 21] code | ☐ 7j material silmə bloku
+Reyestr → Materiallar → Sil: anbarda/sahədə qalığı olan materialda qırmızı blok («Material silinmir — 34,16 litr qalıq… qalığı sıfırlayın və ya deaktiv edin»), «Sil» boz, basılanda heç nə olmur. **Planla fərq:** «canlı əkmədə ting» yoxlaması yazılmadı — əkmə qeydi material adını saxlamır, ağac sayı əkmədən törəyir, ting adının silinməsi ağaclara toxunmur (risk yoxdur). Klik: Test derman → blok ✓, Reyestrdə qaldı ✓. Bərpa bayt-dəqiq ✓ → reload. JS 0.
+
+## [2026-10-18 · 20] code | ☐ 7i doza kənarı sezon açıq olduqca
+Xəbərdarlıqlarda doza kənarı yalnız işin sezonu açıq olanda; sezon bağlanınca düşür, iş detalında qeyd qalır. Norma altı 7 günlük pəncərədə (dəyişmədi). Sahə işləri süzgəcində «Doza kənarı» artıq var idi (istənilən tarix aralığı). Klik (QA-Bağ, Sİ-047): açıq sezonda xəbərdarlıq ✓ · sezon bağlanıb (test) → yox ✓ · süzgəc + tarix 01.01-dən → Sİ-047 görünür ✓. Bərpa bayt-dəqiq ✓ → reload. JS 0.
+
+## [2026-10-18 · 19] code | ☐ 7g Operator tarifi dəyişmir
+Yeni iş formasında Operator üçün «₼/gün» xanası yalnız oxunan mətn (title: tarif Reyestrdən); onRate Operator üçün işləmir; saxlamada Operator yazısında tarif həmişə kateqoriyadan (kişi/qadın) — ikinci qapı. opSave-də `ws` surətə keçdi (state mutasiyası olmasın). Klik: kamran (Operator) → «25» mətn, input yox ✓ · Sahib → input 25 ✓. Bərpa bayt-dəqiq ✓ (giriş auditi də geri) → reload. JS 0.
+
+## [2026-10-18 · 18] code | ☐ 7f sərt bloklar — silinmiş/deaktiv tərəf · yanacaqlı gözləyən iş
+Maliyyə ləğvi: sənəd tərəf BALANSINA təsir edirsə (nisyə qeyd / ödəniş; nağd qeyd yox) və tərəf deaktivdirsə (açar `tab|ad` və `tab|ad|bağ`) ya Reyestrdən silinibsə (auditdə «silindi» + reyestrdə yoxdur) → qırmızı blok, yol göstərilir. Sahə işi ləğvi: gözləyən işə yanacaq verilibsə (siId) → blok, «tamamlayın (fakt 0)». Klik (test): Sİ-070 + YN 5 L → blok ✓ · QA-T18 deaktiv → blok ✓ · QA-T18 silinmiş → blok ✓ · MS-078 (canlı işçi) → ləğv olunur ✓. **Test zamanı tapıldı:** `regPartiesOf` maliyyə qeydlərindəki adları da qatır — «canlı» yoxlaması reyestrin özünə keçirildi. Bərpa bayt-dəqiq ✓ → reload. JS 0.
+
+## [2026-10-18 · 17] code | ☐ 7e haqq işin günü ilə
+Tamamlamada avto əmək haqqı, sürücü haqqı və yanacaq verilməsi `_cWorkIso` = işin tarixi (gələcək tarixli plan bu gün tamamlanırsa — bu gün). Klik (test): Sİ-071 (14.10 Ot biçini) 18.10-da tamamlandı → MS-079 50 ₼ tarixi 2026-10-14 ✓. Bərpa bayt-dəqiq ✓ (354 023) → reload. JS 0.
+
+## [2026-10-18 · 16] code | ☐ 7d dublikat (i/ı/İ/I, ə/e) + CSV «Fərq» sütunu
+28 dublikat yoxlaması `_nrmNm` ilə (maliyyə kat., itki səbəbi, məhsul, sort, göl, rol, istifadəçi, tara, material, günəmuzd, tərəf). **Gizli bug tapıldı və düzəldi:** dublikat ad yazılanda yeni qeyd yaranmırdı, amma formaya YAZILAN variant düşürdü («aaf meyve mmc» ≠ «Aaf Meyvə MMC») → balans iki ada bölünərdi; indi mövcud ad seçilir + toast (müştəri, təchizatçı, kateqoriya, material, günəmuzd, tərəf seçimi). Ad dəyişəndə başqa mövcud ada → SƏRT BLOK. Seçim axtarışı (mkSel) i/ı/İ/I və ə/e fərqini nezərə almır. Sahə işləri CSV-dən boş «Fərq» sütunu çıxdı. **Öz səhvim:** toplu regex bir yerdə ifadəni səhv bürdü (aylıq işçi dublikatı) — 28 yerin haması gözdən keçirildi, düzəldi. Klik: «aaf meyve mmc» əlavə → yeni tərəf yox, formada «Aaf Meyvə MMC» ✓; axtarışda «aaf meyve» tapır ✓. Bərpa bayt-dəqiq ✓ (353 895) → reload. JS 0.
+
+## [2026-10-18 · 15] code | ☐ 7b Toplu qiymət kilidi · ☐ 7c material FIFO alış tarixi ilə
+① Toplu qiymətdə bağlı dövrdə sərf olunmuş partiya sətrində «KİLİDLİ: bağlı dövrdə sərf olunub (Sİ-№ · tarix)»; saxlamada SƏRT BLOK (heç nə yazılmır). Klik (test: Quba kilidi 17.10, Test derman qiymətsiz): sətir kilidli ✓, saxla → qırmızı toast, audit 0, override yox ✓. ② `_rawMaterials`: partiyalar alış tarixi ilə sabit sıralanır (tarixsiz əvvəl) — bütün FIFO istehlakçıları bu sıranı oxuyur. Klik (test: QA-FIFO 10.10 əvvəl, 01.09 sonra yazıldı) → transferdə «FIFO (ƏN KÖHNƏ ƏVVƏL)» 01.09 partiyası (5 ₼) ✓. Real datada sırasız alış yoxdur — mövcud rəqəmlər dəyişmir. Yan fix: 7 yerdə miqdar onluğu vergül («34,16 litr»). Bərpa bayt-dəqiq ✓ (353 895) → reload. JS 0.
+
+## [2026-10-18 · 14] fix | PHI satış xəbərdarlığı — FIFO aralığı + «həll edildi» (sahib: a + b)
+Sahib: «hər satışda xəbərdarlıq bezdirər»; mənim ilk nümunəm səhv idi (köhnə 100 t satılana qədər də xəbərdarlıq verirdi — sahib tutdu). Düzəldi: ① sortun bu sezon yığımları tarix sırası ilə aralıqlara (kq) düzülür, satışlar da ardıcıl; xəbərdarlıq YALNIZ bu satışın aralığı PHI partiyasının aralığına düşəndə (mətndə hər iki aralıq). ② Yığım detalında Sahib üçün «Partiya həll edildi» (səbəb ≥5, audit, «Geri al»). Klik (test: Sİ-065 Cresthaven 50–55 kq): 20 kq → xəbərdarlıq yox ✓ · 52 kq → var ✓ · həll edildi → 52 kq xəbərdarlıq yox ✓, audit ✓. Bərpa bayt-dəqiq ✓ (353 767) → reload. JS 0. Qeyd: satış yığımı üstələyəndə (Golden: 5 kq yığım, 1 516 kq satış) artıq satış FIFO-da yer tapmır → xəbərdarlıq yox; bu, «məxrəc şübhəlidir» siqnalı ilə artıq görünür.
+
+## [2026-10-18 · 13] code | ☐ 7 PHI satışda — amber + məcburi səbəb
+Gəlir forması: eyni bağ + sortun açıq sezonda phiKen-li tamamlanmış yığımı varsa amber blok + səbəb xanası (≥5 simvol, olmasa «Gəliri qeyd et» boz); ixracda MRL mətni; yalnız alış lotundan satış yoxlanmır. Qeyddə `phiKen {reason, export, hv}` + auditdə «⚠ PHI pozulmuş yığım (İXRAC): Sİ-035 · səbəb». Klik (test: Sİ-035-ə phiKen): Golden yerli → xəbərdarlıq ✓ · İxrac → MRL mətni ✓ · səbəblə saxlanıldı, qeyd + audit ✓. Test zamanı diaqnostika log-u əlavə edilib silindi. Bərpa bayt-dəqiq ✓ (353 767) → reload. JS 0.
+
+## [2026-10-18 · 12] fix | 2 zəif nöqtə bağlandı (sahib təsdiqi)
+① Planda sahəyə çıxış: gözləyən dərman işinin preparatı Aqronom tövsiyəsindən. Klik (test qeydi: 20.10 Dərmanlama ← AQ-006, Test derman reiH 7) → 21.10 Budama planında «20.10-da vurulması planlaşdırılıb (… · AQ-006) — 27.10-dən təhlükəsizdir» ✓. ② İş növü redaktəsində vahid sahəsi kilidli izahla (QA-Tor çəkmə: «metr — dəyişmir: 2 tamamlanmış iş») ✓; işsiz növdə (QA-Baxış işi) seçim açıq ✓. Bərpa bayt-dəqiq ✓ (353 767) → reload. JS 0.
+
+## [2026-10-18 · 11] code | ☐ 5 vahid bloku · ☐ 6 planda sahəyə çıxış
+⑤ İş növü redaktəsində vahid dəyişəndə tamamlanmış/yarımçıq iş varsa SƏRT BLOK (qırmızı toast, yazı yox). Klik (QA-Bağ, QA-Tor çəkmə): metr → ədəd → «2 tamamlanmış iş var — vahid dəyişmir», vahid metr qaldı, audit 0 ✓. ⑥ Yeni iş formasında (plan) kvartala vurulmuş dərmanın reiH/reiM müddəti pozulursa amber sətir (blok yox; səbəb tamamlamada). Klik: Test derman reiH=7 (test) → Alma 3-cü kvartal · Budama · 18.10 → «17.10-da vurulub, əl işləri 7 gün — 24.10-dən təhlükəsizdir» ✓; traktor seçiləndə (reiM boş) xəbərdarlıq yox ✓. Bərpa bayt-dəqiq ✓ (353 639) → reload. Zəif nöqtə 2 yeni → Backlog.
+
+## [2026-10-18 · 10] fix | Zəif nöqtələr bağlandı (3)
+① Giriş/çıxış toast-u: `_silent` — girişdən sonra toast yoxdur ✓. ② Vergül onluq: mny/qtyKgStr + 15 hektar/₼·kq yeri + ton — Gəlir 6,41 t · 1,14 · 1,20 ₼/kq, Bağlar 21,3 ha ✓; Yeni gəlir forması inputları boş/30 (pozulmayıb) ✓. ③ Davamiyyət təsdiqi — prototipdə anlayış yoxdur, kodsuz bağlandı (səbəb Backlog-da). Yoxlama yazısız (real data oxundu), JS 0.
+
+## [2026-10-18 · 9] ui | İşçilər siyahısında işdən çıxma görünür (sahib skrinşotu)
+Nərmin (real data, sahib 17.10 yazdı) siyahıda digərləri kimi görünürdü. İndi: status sütununda «İşdən çıxıb · 17.10.2026» (açar yox), sətir opacity .5, detalda «İşdən çıxma tarixi · seçimlərdə görünmür». Yoxlama sahibin real datasında, yazısız ✓. JS 0.
+
+## [2026-10-18 · 8] fix | İşdən çıxma — tarix inputu + seçimlərdən çıxır · zəif nöqtələr
+Sahib: tarix input date olsun; çıxıbsa seçimlərdə görünməsin; zəif nöqtələr atlanmasın. Formada `date` sahə tipi (agri-dinp) · `regOff('workers')` leftOn < bu gün → bütün işçi seçimlərindən düşür. Klik: Elnur 15.09 → iş formasında Elnur 0, Bəxtiyar/Nərmin 1 ✓; redaktədə tarix geri dolur ✓. **Bug tapıldı və düzəldi:** aylıq işçi redaktəsi hər dəfə yalançı ad dəyişikliyi yazırdı (audit + userRenames). Kilid: yanacaq/tara/davamiyyət/transfer/import qeydin bağı ilə. Başlıq «Reyestr · Sistem». **Öz səhvim:** regOff-a sətir-ortası `//` şərh qoydum → logic class yüklənmədi (ağ ekran), log-dan tutuldu, `/* */` ilə düzəldi; data toxunulmayıb (hash eyni). Backlog-da «Zəif nöqtələr — izlənir» siyahısı açıldı. Bərpa bayt-dəqiq ✓ (351 373) → reload.
+
+## [2026-10-18 · 7] code | ☐ 3 avans maaşdan · ☐ 4 işdən çıxma tarixi
+③ Maaş pəncərəsi işçinin bu bağdakı avansını (müsbət balans) görür: default «indi ödənilən» = maaş − avans, qalanı FIFO allokatoru avansla bağlayır; izah «Avans 200 ₼ maaşdan çıxılır · İndi 400 ₼ kassadan · qalan 200 ₼ avansdan — ödənilib»; auditdə «avansdan çıxılır». Klik: test avansı 200 → MS-079 600 = ÖD 400 + avans → «ödənilib — ödənişlə bağlanıb» ✓. ④ Aylıq maaşlı işçi redaktəsində «İşdən çıxma tarixi» (`leftOn`, gg.aa.iiii yoxlaması, audit); maaş siyahısı: çıxdığı ay və əvvəl qalır (deaktiv olsa da), sonra düşür. Klik: Elnur 15.09 → oktyabr yox, sentyabr var ✓. Qalır: leftOn-dan sonra işçi seçim siyahılarında hələ görünür (deaktiv etmək ayrıca). Bərpa bayt-dəqiq ✓ (351 245) → reload.
+
+## [2026-10-18 · 6] code | ☐ 1 (+7a) kilid bağ-bağ · ☐ 2 norma/doza faizi bağ-bağ
+① `cfgLockByFarm {farm: iso}` — xəritə yoxdursa köhnə `cfgLockDate` hamasına; `lockIso(f)`/`lockBad(d,f)` — 15 çağırış yerinə qeydin bağı verildi (verilməyən yerdə aktiv bağ, «Bütün bağlar» = ən sərt). Pəncərədə: bağ-bağ cəri kilid siyahısı · «Yalnız X / Bütün bağlara eyni (N)» · açıq işlər amber (gözləyən plan + qiymətsiz partiya; Quba 30.09 → «26 qiymətsiz partiya») · audit «dövr kilidi · Quba Bağı: — → 30.09.2026» · çip «Kilid: bağ-bağ». 7a: gözləyən (materialsız) işin ləğvi kiliddən keçir. ② `pctOf(key,f)` + `cfgDozaPctF/cfgNormPctF` — Tənzimləmələrdə aktiv bağa yazılır, «Bütün bağlar» = hamasına; Tamamlamada işin bağının həddi. Klik: Quba doza 15 → xəritə {f1:15}, qlobal 20, Şamaxı 20 ✓, audit ✓. Hər testdən sonra bərpa bayt-dəqiq ✓ (351 245) → reload. Nit: Tənzimləmələr başlığında «Reyestr · 0 qeyd». MOBİL ×4 — mərhələ sonu.
+
+## [2026-10-18 · 5] decision | Yoxlama sessiyası bağlandı
+Sahib: A24/material silmə/A14 tövsiyə ilə (☐ 7i–7k) · A10 = a (☐ 7l: lotdan satış lotun sezonuna). A10 kodla bağlandı (`seasonAt` satış tarixi ilə), test lazım olmadı. Növbəti: kod 1–7l.
+
+## [2026-10-18 · 4] qa | Yoxlama hissə 4 (kod) + Reyestr icazəsi
+Sahib: Reyestr/Tənzimləmələr/Rollar icazəsi indiki kimi (rol matrisi), kod dəyişmir; risk yoxlandı — rol matrisini yalnız Sahib dəyişir ✓. A13 ☐ 7g. Kod oxunuşu: A24 fərq (doza kənarı pəncərəsiz) · A28 uyğun · material silmə boşluq (əkmə/qalıq bloklamır) · A14 fərq [Ehtimal] · A10 açıq. Yazı yoxdur.
+
+## [2026-10-18 · 3] qa | Yoxlama hissə 2–3 + sahib qərarları
+Sahib: A3 icazə · A4/FIFO/dublikat → kod (☐ 7a–7d) · A16 haqq planın günü (☐ 7e) · A17/A18 sərt blok (☐ 7f) · A27 müştəri məcburi qalır. Klik: A22 ✓ · net-0 ✓ (6 485 = 6 485) · A29 ✓ · A25 fərq (baxış rolu davamiyyəti görür) · A13 fərq (Operator tarifi dəyişə bilir). Mühasib nav-ında Tənzimləmələr görünür. Bərpa bayt-dəqiq ✓ → reload ✓ (350 092 / 1287). Qalır: A10, A14, A24, A28, material silmə.
+
+## [2026-10-18 · 2] qa | Backend vault yoxlamaları — kod + data oxunuşu (hissə 1)
+Sahib tövsiyələri qəbul etdi (icra sırası, icarə ha fərqi amber). Kodla bağlandı: A3 fərq (gözləyən iş ləğvi də kilidlə bloklanır) · A4 boşluq (Toplu qiymət kilidi yoxlamır) · A8 uyğun · FIFO: yanacaq tarixlə ✓, material yazılış sırası ilə ✗ · CSV «Fərq» sütunu həmişə boş · dublikat yoxlaması yalnız iş növündə i/ı/İ/I-ni tutur · net-0 uyğun [Ehtimal]. 13 bənd klik testinə qaldı. Yazı yoxdur, data toxunulmayıb (350 092 / 1287). → `hesabat/Backend vault - yoxlama sessiyası - 2026-10-18.md`.
+
+## [2026-10-18 · 1] decision | Backend vault sual forması cavablandı
+12 sual: v1 = kassa sayımı, torpaq sahibi tərəf, kvartal tarixçəsi, gözlənilən gəlir, çiləmə jurnalı ixracı · v2 = 8 bənd · rədd = WhatsApp, verəcəyin yaşı, aylıq anbar sayımı · 9 qayda (Operator pul maskası, Tənzimləmələr yalnız Sahib, əkmə yalnız arxiv, itki ləğvi, icarə müqavilə ha, Aylıq/Subicarə çıxır və s.). → [[Decisions]] 18.10, [[Backlog]] ☐ 8–14. Kod dəyişmədi.
+
+## [2026-10-17 · 12] meta | Sessiya bağlanışı — backend vault analizi bitdi, suallar 18.10-a
+Sahib formanı cavablamadı: «sabah edək, hər şeyi wiki-yə yaz, sabah ilk iş bu olsun». Yazıldı: `hesabat/Backend vault analizi - SAHİB SUALLARI (18.10 ilk iş).md` (12 sual, default-larla) · Backlog «▶ 18.10 İLK İŞ» (suallar → test sessiyası → kod → wiki qaydaları) · Decisions 17.10 (4 ziddiyyət, 6 funksiya, Shoomla/AI). Kod bu sessiyada: 17.10·1–6 (fix-lər + mobil ×4); analiz zamanı kod dəyişmədi. Brauzer: real data bərpa olunub (349 836 bayt, audit 1285); `sessionStorage.__qa1710snap/meta` test açarları sessiya bağlananda öz-özünə silinir (localStorage-a yazılmayıb). `__snapB0610` hələ localStorage-dadır (sahib qərarı).
+
+## [2026-10-17 · 11] research | Backend vault — Hissə 6 + yekun sual forması
+`_konvensiya`, KOD-QERARLARI, MVP-1 audit, oyun-xəritə planı oxundu. Əsas: backend «SRS tərəfi qalanlar»ı kanon sayır (kassa sayımı, aylıq anbar sayımı, torpaq sahibi = tərəf, icarə 4 tip, retro tavanı) — bizim wiki-də hər biri üçün qərar yoxdur; ad müqayisəsində i/ı/İ/I bir hərf (prototipdə yoxlanmalı); unikallıq qaydaları wiki-yə yazılmalı. Hissə 2–6 sualları bir formada sahibə göndərildi. → `hesabat/Backend vault analizi - Hissə 6 …`.
+
+## [2026-10-17 · 10] research | Backend vault — Hissə 5: rəqiblər (SoftFarm, LiteFarm)
+17.06 rəqib araşdırması bağçılıq gözü ilə süzüldü: götür — kvartalın tam tarixçəsi (data var, v1) · gözlənilən qiymət → gözlənilən gəlir (kiçik, v1) · illik plan/büdcə + plan↔fakt (v2) · çiləmə sertifikasiya jurnalı ixrac üçün · hava inteqrasiyası · oflayn iş qeydi (frontend tələbi) · yardım düyməsi. Götürülmür: NDVI/VRA, GPS telemetriya, kadastr API, heyvandarlıq. İrad: rəqib araşdırması köhnədir, prototipin üstünlükləri marketinq üçün yazılmayıb. → `hesabat/Backend vault analizi - Hissə 5 - rəqiblər - 2026-10-17.md`.
+
+## [2026-10-17 · 9] research | Backend vault — Hissə 2b (anbar/maliyyə/kassa) + 2c (qalan modullar); sahib qərarları wiki-yə
+Sahib 4 ziddiyyəti bağladı (Decisions 17.10: kilid bağ-bağ · yığımsız sezon prototip kimi · maaş tarixi prototip kimi · norma/doza faizi bağ-bağ) + 6 funksiya Backlog-a (☐ 1–7). 2b: kassa sayımı (backend `cash_counts`, prototipdə yox) · ümidsiz borc · verəcəyin yaşı · FEFO · çox vahid · FIFO sırası alış tarixi ilə (prototip massiv sırası — yoxlanmalı). 2c: Operator pul maskası · «Torpaq sahibləri» reyestri · icarə xatırlatması · sahə işləri CSV-də köhnə «Fərq» sütunu (yoxlanmalı) · REI siqnalında prototip qabaqdadır. Sahib suallarının yekun forması analiz sonunda (sahib: b). → `hesabat/Backend vault analizi - Hissə 2b|2c …`.
+
+## [2026-10-17 · 8] research | Backend vault — Hissə 2: owner qərarları §30–§44 ↔ prototip
+Sahib: prototip + bizim wiki KANONDUR; backend sonra bizim wiki-ni götürüb uyğunlaşacaq. OWNER-QERARLAR-2 + 3.06 oxundu: 30 qərar müqayisə olundu — 4 ziddiyyət (dövr kilidi bağ-bağ ↔ qlobal; yığımsız sezon Ziyan ↔ «—»; maaş tarixi ayın son günü ↔ bu gün; norma/doza faizi bağ-bağ ↔ qlobal), 14 «yoxlanmalı», prototipə əlavə namizədləri (kilid açıq-iş sayı, avans maaşdan çıxılır, işdən çıxma tarixi, vahid dəyişmə qadağası, REI planda amber, phi_mode ixrac bloku). Brend Shoomla qəti + AI planı (§39) bizim wiki-də yoxdur. → `hesabat/Backend vault analizi - Hissə 2 - owner qərarları - 2026-10-17.md`.
+
+## [2026-10-17 · 7] research | Backend vault (Obsidian «agri») analizi — Hissə 1
+Sahib backend developerin vault-unu yüklədi (`uploads/agri/`). Oxundu: CLAUDE, NOW, index, ACIQ-SUALLAR, project-overview, mvp-roadmap, lint-09-23, SESSION-STATE, PLAN-mvp2, 3.03, 3.11. Əsas tapıntı: backend prototipin **23.09** surətinə bağlıdır (`claude_design_logic_view/`); 24.09–17.10 dəyişiklikləri (strukturlu Aqronom, Göllər B1–B8, REI gün əl/maşın, çox-sortlu iş, fertiqasiya modeli, ödəniş günləri) backend-də yoxdur; yığımsız sezon üzrə owner cavabları ziddir (prototip Ziyan ↔ backend Q5 c). → `hesabat/Backend vault analizi - Hissə 1 - 2026-10-17.md`. Kod dəyişmədi.
+
+## [2026-10-17 · 6] fix + rebuild | Mərhələ 3 hissə 2 fix-ləri (sahib: «dediklərini elə») · MOBİL ×4
+① CSV (Maliyyə): aktiv bağa tabe («Bütün bağlar» → hamısı; modalda hansı bağ yazılır) · Ödəniş sütunu canlı (`_debtAlloc`: ödənildi / qismən (qalıq) / veriləcək) · anbar alışları («Anbar alışı · Məsrəf/Sərmayə») və ÖD qəbzləri (alınan/verilən) daxil · tarixə görə azalan. Yoxlama: QA-Bağ 40 sətir, yalnız QA-Bağ; Məsrəf cəmi CSV = ekran 2 223 ₼; MS-066 «qismən (qalıq 250)» = ekran. ② «İş qeydinə çevir» işçi default-u bağın öz kateqoriyasından (QA-Bağ → QA-Fəhlə · 30 ₼) ✓. ③ Telefon başlığı: söz-loqo gizli, bağ adı 84 px, ikinci cihaz düyməsi yığıldı, gap 6 → 403/403 ✓, zəng + avatar görünür. ④ Aqronom formasında preparat altında «PHI N gün · sahəyə çıxış əl/maşın · suvarma gözləməsi» (yazılmayıbsa deyir) ✓. ⑤ Dövr kilidi bir toast ✓ · sezon bağlamada 0 ₼ halında düzgün mətn · jurnal default aralığında köhnə «gözləyir» qeydləri də görünür · Ödə/Maaş pəncərəsində Sahib üçün tapşıran/ödəyən default özü. Geri götürülən nit: «kilid blokunda Ödə pəncərəsi bağlanır» — yanlış (test köməkçisi toast-u modal sandı; kod bağlamır). Bərpa bayt-dəqiq ✓ (349 964), JS 0. MOBİL ×4: skelet ×2 2 241 737 bayt — tpl round-trip ✓ · logic === DC ✓ · parse ✓ · yeni identifikatorlar ✓ · support.js eyni; bundle ×2 (2,3 MB) açılır, JS 0. Sahib `mobil/agri-mobil-telefon.html`-i telefona yenidən köçürməlidir. Qeyd (yeni, düzəldilmədi): Gəlir tabında «0.49 t», «1.53 ₼/kq» — nöqtəli onluq.
+
+## [2026-10-17 · 5] qa | Mərhələ 3 hissə 2 — YEKUN (Mühasib işləri Sahiblə, sezon, Aqronom, telefon)
+Maaş → qismən ödəniş (FIFO) → kassa → dövr kilidi → kilidli tarix bloku PASS; sezon bağlama PASS; Aqronom tövsiyə PASS. Tapıntılar: CSV ekrandan fərqli (status köhnə, anbar alışı və ÖD qəbzləri yox, bütün bağlar) · «İş qeydinə çevir» işçi default-u Quba kateqoriyası (sərt kod) · telefon başlığı 484/403 · Aqronom PHI/REI görmür · kassa uzlaşdırması yoxdur. → `hesabat/QA v2 - Merhele 3 - hesabat (hissə 2) - 2026-10-17.md`. Kod dəyişmədi; bərpa bayt-dəqiq ✓ (349 836, audit 1285), JS 0.
+
+## [2026-10-17 · 4] fix | Sərmayə siyahısı — anbar alışı sətirləri (sahib skrinşotu)
+Anbar alışı (MA-…) sətirlərində tarix yalnız il idi, tərəf «—», sənəd № yox, status çipi yox; sıra «əvvəl SR, sonra MA» idi. İndi: tam tarix · tərəf · MA-№ · status (nağd → ödənilib, nisyə → veriləcək/qismən/ödənilib `_debtAlloc['mat:id']`) · siyahı tarixə görə azalan (MA-012 17.10 üstdə). Tarix süzgəci alış sətirlərini də tutur (əvvəl tarixsiz idi — süzgəcdə itirdi). Status süzgəcində «təsdiqlənmiş» çıxdı (ödəniş statusu deyil; yalnız ödənişi izlənməyən köhnə qeyd varsa «köhnə qeyd» kimi görünür). Yoxlandı: real datada 9 sətir, JS 0, yazı yoxdur.
+
+## [2026-10-17 · 3] fix | Mərhələ 3 hissə 1 bug-ları (sahib: «bugları düzəlt»)
+① İdarə paneli Alacaq: bütün müsbət balanslar (təchizatçıya artıq ödəniş də) — Kassa ilə eyni (Quba: 6 030 + 6 485 = 12 515 ✓); etiketlər «kənar tərəflər». ② Maya/lot/göndərmə ₼/kq — vergül onluq (18 yer); Maya tabında təkrar «+ İxrac» düyməsi çıxdı. ③ Yeni iş qeydində iş növü BOŞ başlayır (5 default yeri, Aqronom «İş qeydinə çevir» strukturlusuz da); seçilməsə qırmızı toast, yazı yoxdur. ④ Baxış rejimi: üstdə «rolunuz yalnız baxışdır» zolağı; gizləndi — Maaş hesabla, Məsrəf «Ödə» çipləri, Aqronomluq (Tövsiyə yaz / İş qeydinə çevir / Görülüb / nəticə), Texnika əlavə. ⑤ Eyni toast 1,5 s ərzində təkrar çıxmır. Sahib qərarı: Mühasib hüququ test datasıdır, dəyişmir. Aqronom girişi `aqronom@agroshefa.az` (Zaur Əliyev) — yaza və qiymətləndirə bilir ✓. Klik tur: ①②③④ PASS (Mühasib: Maliyyə/Kassa/Aqronomluq/Bağlar/Texnika — yazı düyməsi 0), JS 0, audit dəyişmədi, bərpa bayt-dəqiq ✓ (348 823). MOBİL ×4 — mərhələ sonunda.
+
+## [2026-10-17 · 2] qa | Mərhələ 3 hissə 1 (sahib: «təsdiq gözləmədən keç») + doza mesajı litrlə + AQ-006 nəticəsi silindi
+Doza kənarı mesajı: «bu sahəyə tövsiyə ilə X L lazımdır, yazılıb Y L». AQ-006 «təkrar lazımdır» nəticəsi silindi (sahib göstərişi; audit +1 → 1276). Mərhələ 3: Sahib (pul/borc, maya, gecikmiş tövsiyə), Briqadir (davamiyyət → plan → Tamamla), Mühasib (maaş — rol baxışdır, bloklandı); Aqronom istifadəçisi yoxdur. Əsas: panel Alacaq 0 ↔ Kassa 6 030 bug · Maya tabı nöqtəli 4 onluq (reqressiya) · iş növü default «Parsinka» riski · baxış rejimində yazı düymələri aktiv. → `hesabat/QA v2 - Merhele 3 - hesabat (hissə 1) - 2026-10-17.md`. Bərpa bayt-dəqiq ✓ (348 168), JS 0. Kod dəyişikliyi yalnız 17.10·1–2 fix-ləri.
+
+## [2026-10-17 · 1] fix | Sahib tapıntıları (5 skrinşot): toast növü · davamiyyət banneri · «Təkrar lazımdır» · Aqronomluq axtarışı
+Sessiya əvvəli: 16.10·17 Reyestr vizual yoxlaması verifier-ə verildi; data kompüterdə 345 KB, audit 1268. ① `_toastKind`: bloklanan əməliyyat mesajları (23 yer: «deyil», «yoxdur;», «olunmur», «silinmir», «yalnız Sahib/bu gün/öz», «Əvvəl …») yaşıl əvəzinə qırmızı. ② Davamiyyət: pəncərədən kənar tarixdə amber «DÜZƏLİŞ kimi yazılacaq» əvəzinə qırmızı «yalnız baxmaq olar, saxlanmır». ③ «Təkrar lazımdır»: nəticə yalnız təkrar tövsiyə yazılanda saxlanır (`agEvalPend`), eval-a `repeat: AQ-№`, audit həmin anda; × / Ləğv → heç nə yazılmır. ④ Aqronomluq: siyahı üstündə axtarış (AQ-№, hədəf, mətn, preparat, kvartal, status, tarix). Doza sualı (AQ-006 → 4 L / 1,84 ha = 2,17 L/ha, +117%) — kod düzgün, izah sahibə verildi. Parse ✓. MOBİL ×4 — mərhələ sonunda.
+
+## [2026-10-16 · 18] meta | Mərhələ 3 başlamadı — data bu cihazda yoxdur
+Sahib telefondan girib; brauzer yaddaşı cihaza bağlıdır → burada yalnız ilkin 3,6 KB (audit 2). Real data (339 KB, audit 1223) sahibin kompüterindədir. Heç nə yazılmadı/silinmədi. Sabah kompüterdən davam: Mərhələ 3 (İstifadəçi) — `hesabat/QA v2 - Merhele 3 - Istifadeci - 2026-10-15.md`. Əvvəl verifier nəticəsi (Reyestr bütün bölmələr) yoxlanacaq.
+
+## [2026-10-16 · 17] ui | Reyestr: yumşaq SVG ox + yeni üslub BÜTÜN bölmələrdə (sahib)
+Ox: 16 px SVG chevron, boz dairəvi fonda, 0.32 s cubic-bezier fırlanma; alt siyahı keçidi eyni əyri. Bütün bölmələrdə: sətirdə yalnız «Redaktə», «Sil» redaktə pəncərəsinin içində (qırmızı); başlıq = bölmə adı + «Reyestr · N qeyd»; konkret əsas düymə; telefonda kart (Tənzimləmələr, Giriş & Rollar, Əməliyyatlar xaric — onların öz görünüşü var). Bütün sütunlar görünür. Viewport bu dəfə əlçatmaz idi — vizual yoxlama verifier-ə verildi. Parse ✓, mobil skelet yeniləndi.
+
+## [2026-10-16 · 16] ui | Reyestr menyusu — açılan siyahı (ox + yumşaq keçid) · bütün sütunlar geri (sahib)
+Menyuda «Reyestr»in sağında ▾ ox; Reyestrdə ikən kliklə aç/bağla (grid-template-rows 0.28 s keçid, ox 180° fırlanır); başqa bölmədən klik → Reyestrə keçir və açılır. Müştərilər/Təchizatçılar: Ad · Növ · Telefon · Ünvan · VÖEN · Qeyd · Balans · Status — hamısı görünür (sahib: «heç bir sütun yığışdırılmasın»); telefon bir sətir; balans sağa; «Sil» redaktə pəncərəsində; başlıq + «Yeni müştəri» qaldı. JS 0. Bundle-lar sonrakı sessiyada yenilənməlidir (quota).
+
+## [2026-10-16 · 15] ui | Reyestr cədvəli səliqəyə salındı — Müştərilər/Təchizatçılar (sahib «hamısını et»)
+Sütunlar: Ad (altında növ · telefon) · Balans (sağa) · Status · Redaktə; ünvan/VÖEN/qeyd «Ətraflı bax»da. Sətirdə «Sil» yoxdur — redaktə pəncərəsinin içində (qırmızı, solda). Başlıq: bölmə adı («Müştərilər»), alt sətir «Reyestr · N qeyd»; əsas düymə konkret («Yeni müştəri» …). Telefonda kart (ad, növ·telefon, balans, Aktiv/Deaktiv, «Redaktə»). Sətir hover artıq var idi. Sabit başlıq — cədvəl üfüqi scroll qabında olduğu üçün işləmir, tətbiq edilmədi. Qalan 11 bölmə köhnə cədvəldədir (sahib baxışından sonra). JS 0, bərpa ✓.
+
+## [2026-10-16 · 14] ui | Reyestr bölmələri əsas sol menyuda, «Reyestr»in altında (sahib)
+Reyestr açıq olanda menyuda alt siyahı: qrup başlıqları (Tərəflər · İşçilər · Kataloq · Sistem) + 13 bölmə, aktiv yaşıl; menyu yığılanda gizlənir; telefonda menyu çekmecəsində də var. Səhifə içindəki sol panel çıxarıldı (cədvəl tam en). Telefonda «Bölmə» seçim qutusu qaldı. JS 0, bərpa ✓, MOBİL ×4 yeniləndi.
+
+## [2026-10-16 · 13] ui | Reyestr — solda şaquli bölmə siyahısı (Təklif 1, sahibə göstərilir) + «[object Object]» toast fix
+Masaüstü: 220 px sol panel, qrup başlıqları (Tərəflər · İşçilər · Kataloq · Sistem) klik tələb etmir, 13 bölmənin hamısı görünür, aktiv yaşıl fon + sol xətt; sağda cədvəl. Telefon: «Bölmə» seçim qutusu. Əsas: NN/g vertical nav, SKY UX vertical tabs. Toast: tərəf adı obyekt xanasından (`_cellName`). Təklif 2 (cədvəl səliqəsi) sahib qərarını gözləyir. JS 0, bərpa ✓.
+
+## [2026-10-16 · 12] ui | Toast react-toastify üslubunda · Reyestr qrupları geri alındı (sahib)
+Toast: sağ-yuxarı yığın (maks 4), növ mətndən — xəta qırmızı «!» 6 s, xəbərdarlıq amber, uğur yaşıl «✓» 4 s; sol rəng xətti, «×», alt irəliləmə zolağı, klikdə bağlanır (`_fireToast(msg, kind?)` — köhnə çağırışlar dəyişmədi). Reyestr: 4-qrup görünüşü bəyənilmədi → 13 düz tab qaytarıldı. Öz səhvim yenə: tab sətrinə şərhi sətir ortasına qoydum — tab adları boş göründü, skrinşotda tutuldu, `/* */` ilə düzəldi. MOBİL ×4 yeniləndi.
+
+## [2026-10-16 · 11] ui | Mərhələ 2 təklifləri tətbiq olundu (sahib: «hamısı, səbəbi düzgündürsə»)
+«Əkili sahə» (Əkmələr KPI) · briqada adı yeni qeydlərdə kateqoriya adları («Həmyəlidən gələnlər + Qonaqkənddən · 56 nəfər»; köhnə qeydlər dəyişmir) · İdarə paneli: pul kartları yuxarı · Maliyyə: Gəlir · Məsrəf · Kassa · Maya + «Daha çox» · Reyestr: 4 qrup (Tərəflər · İşçilər · Kataloq · Sistem) · başlıq: ad/rol dar ekranda avatar title-ında, bağ adı bir sətir · pul formatı vergül onluq + bölünməz boşluq · norma-altı dövr seçicisi yalnız «Sahə» süzgəcində · əsas düymələr bir sətir, Anbar düyməsi «Alış» · Tamamla: xəta yalnız cəhddən sonra, üfüqi sürüşmə bağlandı · Bağlar alt başlığı sadə dil. **Tətbiq olunmadı (D1 — telefonda jurnal kartları):** Əməliyyat sütunu artıq `position:sticky` — «Tamamla» sürüşmədə də görünür; əsaslandırma zəiflədi, yeni element olardı. JS 0, bərpa bayt-dəqiq. MOBİL ×4 yeniləndi (2 218 903 ×2 + bundle ×2).
+
+## [2026-10-16 · 10] ux | QA v2 Mərhələ 2 — hissə 2b + YEKUN
+7 ekran əlavə (Materiallar, Xəbərdarlıqlar, Reyestr, Tamamla, Bağlar, Aqronomluq, Texnika). Sahib: Maliyyə gündəlik tabları = Gəlir · Məsrəf · Kassa · Maya. Top-10 dəyişiklik, 3 sual. Kod dəyişmədi, bərpa 339 561. Hesabat: `hesabat/QA v2 - Merhele 2 - Dizayner - YEKUN - 2026-10-16.md`.
+
+## [2026-10-16 · 9] ux | QA v2 Mərhələ 2 (Dizayner) — hissə 2a
+4 ekran (İdarə paneli, Sahə işləri, Kassa, Əkmələr) dar masaüstü + telefon. Əsas təkliflər: pul kartları yuxarı · telefonda jurnal kart siyahısı · başlıq ad/rol avatar menyusuna · vahid onluq ayırıcı · Maliyyə tabları 4 + «Daha çox» · düymə yazıları sığsın. Kod dəyişmədi, data bərpa olundu. Hesabat: `hesabat/QA v2 - Merhele 2 - Dizayner - hesabat 2a - 2026-10-16.md`. Qalan 2b: 8 ekran + formalar.
+
+## [2026-10-16 · 8] rebuild | MOBİL ×4 — Mərhələ 1 sonu (bütün 16.10 fix-ləri)
+Skelet ×2 (`agri-mobil.html` = `agri-mobil-safari-src.html`) 2 216 192 bayt (tpl 911 919 + logic) — tpl JSON round-trip ✓ · logic === DC ✓ · parse ✓ · yeni identifikatorlar (formFarms, _salDueOf, ndCanPay, cDoneBad, expenseGroupsP, matCanWrite, loginFarmsStr) içində · support.js eyni. Bundle ×2 (telefon, iphone) 2,3 MB — açılır, JS 0, giriş ekranında «4 bağ · 12 modul». Sahib `mobil/agri-mobil-telefon.html`-i telefona yenidən köçürməlidir.
+
+## [2026-10-16 · 7] data | Günəmuzd kateqoriyaları T44 Dəstə, Budama ustası, Yığım fəhləsi → yalnız Quba (sahib)
+Şamaxı/Test/QA-Bağ surətləri (9 sətir) silindi — heç bir qeyddə işlənməmişdi (fwList, davamiyyət, maliyyə yoxlandı). Audit +1 (1222 → 1223). Reyestr → Günəmuzd tabı da bağa görə süzülür (baza yalnız Quba + işlətmiş bağ): QA-Bağ = QA-Fəhlə, Şamaxı = boş.
+
+## [2026-10-16 · 6] fix | Maaş ödəniş günü — növbəti ay (sahib: B)
+`_salDueOf`: oktyabr maaşı → 10 noyabr. Yoxlama: sentyabr maaşı (MS-066) «gecikib 6 gün», yeni oktyabr maaşı gecikmə siyahısına düşmür. Bərpa bayt-dəqiq.
+
+## [2026-10-16 · 5] fix | Sahib cavabları (12 sual) + risklər R1–R10
+S1 kanal istisnası · S3 maaş ödəniş günü (Bu gün + siqnal) · S4 sahəyə çıxış/suvarma siqnalı · S5 köçürmə yaşı · S6 bitdi sortu amber · S7 günəmuzd/işçi bağa məxsus · S8 «Yeni satış (göndərmə)» · S9 «son hərəkət» · S11 giriş mətni canlı + audit demo izahı + Checklist #26/#27 · R1 Audit 50 / Məsrəf 25 (DOM 2 533 → 1 383, 2 441 → 1 558) · R3 dərman default · R4 göl sırası · R6 tara «Aktiv» · R7 toast mətnləri · R8 «bütün bağlar» → bağ adı · R9 import növ/telefon · R10 «Məni xatırla» çıxdı. R5 yanacaq tarixi — artıq oxunuşda ISO-ya çevrilir (06.10 fix), dəyişiklik lazım olmadı. Hamısı real kliklə yoxlandı, JS 0. Öz səhvim: 2 yerdə şərhi sətrin ortasına qoymuşdum (göl sırası, audit səhifəsi) — skan tutdu, düzəldi. Checklist #203–#217. Bərpa bayt-dəqiq 339 492 (verifierin girişi +1 audit). MOBİL ×4 — mərhələ sonu.
+
+## [2026-10-16 · 4] fix | QA v2 Mərhələ 1 — 10 bug fix (B1–B10)
+Sahib: «sualları saxla, qalan bugları fix elə». B1 bağ əhatəsi formada + saxlama qapısı · B2 ödəniş min-tarixi açıq nisyədən · B3 nisyə pəncərəsində hədəfli «Ödəniş al» · B4 Yeni əkmə/iş qeydi aktiv bağla · B5 Damla istisnası şərhdən çıxdı · B6 izahat çox-sortda `splitBySorts` · B7 Reyestr mobil scroll · B8 baxır rədd toast + düymələr gizli · B9 rəqəm validasiyası (material, göl) · B10 əkmə cərgələri. Hamısı real kliklə yoxlandı, JS 0; öz səhvim (lkSave-də sətir-ortası şərh) test zamanı tutuldu və düzəldi, bütün faylda skan 0. Bərpa bayt-dəqiq 339 364 / audit 1219. Sənəd: `hesabat/QA v2 - Merhele 1 - bug fix + klik tur - 2026-10-16.md`. MOBİL ×4 — mərhələ sonu.
+
+## [2026-10-16 · 3] qa | QA v2 Mərhələ 1 — hissə 1g (30.09–11.10 işləri + rollar)
+Real kliklə, QA-Bağ. Yeni **bug**: Damla kvartalında suvarma xəbərdarlığı (sətir-ortası `//` ~13874) · Operator bağ əhatəsindən kənara (Quba) yazır · Xərc-izahat çox-sortlu işi çəki ilə, maya cədvəli ağac sayı ilə bölür · PHI/göl həcmi «abc», göl səviyyəsi «−5» səssiz qəbul · Tara sayımında baxır rədd + «Yadda saxlanıldı» · əkmə detalında «Cərgələr —». 4 risk, 4 sual. Göllər-matris sualı geri götürüldü. Bərpa bayt-dəqiq 339 364, audit 1219. Kod dəyişmədi.
+
+## [2026-10-16 · 2] qa | QA v2 Mərhələ 1 — hissə 1f (Checklist qalanı)
+Sahib qaydası (16.10): yalnız test, heç nə düzəldilmir; fix və suallar test bitəndən sonra. #1 #2 #10 #13b #14 #16 #17 #18 #20–#25 #28 PASS · #19 qismən. Yeni: **bug** Reyestr cədvəlləri telefonda `overflow-x:hidden` (Status/Redaktə/Sil əlçatmaz) · **bug** iş qeydi formunda kvartal başqa bağdan («f1k1») · risk: başqa bağın işçiləri seçimdə · 2 nit, 3 sual. Bərpa bayt-dəqiq 339 364 → reload, audit 1219. Kod dəyişmədi. Detal: gediş hesabatı «Hissə 1f».
+
+## [2026-10-16 · 1] meta | QA v2 sessiya bağlanışı
+Mərhələ 1 hissə 1a–1e yekunu Backlog-a köçürüldü («NÖVBƏTİ SESSİYA (16.10+)»): 4 bug, 5 risk/nit, 6 sahib sualı, qalan iş siyahısı və işləyən test texnikası. Kod dəyişmədi; real data bayt-dəqiq (339 364).
+
+## [2026-10-15 · 6] qa | QA v2 Mərhələ 1 — hissə 1e (#9 qalan, #27)
+**BUG/REQRESSİYA:** gəlir nisyəsində hədəfli «Ödəniş al» yoxdur (nisyə pəncərəsində yalnız «Bağla»), izah mətni isə onu göstərir — ehtimal 07.10 «Nisyə — qeyd-qeyd» kartının çıxarılması. Ümumi ödənişlə örtülmüş nisyənin ləğvi F-S3 üzrə keçir ✓. #27: tövsiyə + audit ✓, maliyyə yox ✓, axtarış görünür amma rol filtrli (sual). Göllər Operator/Aqronom nav-ında, matrisdə yox (sual). Bərpa bayt-dəqiq → reload ✓. Kod dəyişmədi.
+
+## [2026-10-15 · 5] qa | QA v2 Mərhələ 1 — hissə 1d
+Davamiyyət yaz ✓ · davamiyyətdən çox işçi blok ✓ · #15 Sİ plan ✓ · #196 ✓ · #16 materialsız ✓. #26 Operator: nav-da Maliyyə (matris icazəsi) + Göllər (matrisdə yox) — sual. Baxır rejimində «Toplu qiymət» yazısı bloklanır + audit ✓, amma bildiriş «Yadda saxlanıldı» (risk, Ehtimal). Bərpa bayt-dəqiq → reload ✓. Kod dəyişmədi.
+
+## [2026-10-15 · 4] qa | QA v2 Mərhələ 1 — hissə 1c (#12, #13, #15)
+#12 PASS · #13a/#13c PASS · #13b icra olunmadı (boş cərgə yoxdur) · #15 N2 davamiyyət qapısı düzgün bloklayır. **BUG:** «+ Yeni əkmə» və «Yeni iş qeydi» aktiv bağ əvəzinə Quba Bağını açır (`plantForm` ilkin `farm:'f1'`, başlıq düyməsi sıfırlamır). Audit +1 ✓. Bərpa bayt-dəqiq → reload ✓. Kod dəyişmədi.
+
+## [2026-10-15 · 3] qa | QA v2 Mərhələ 1 — hissə 1b (Checklist #3–#11)
+QA-Bağ-da real kliklə: #3 #4 #5 #6 #7 #8 #11 PASS. **#9 REQRESSİYA:** ümumi «Ödəniş al»da min-tarix köhnə (ödənmiş) nisyədən götürülür → ödəniş açıq borcdan əvvəlki tarixlə yazılır (kod ~8628, gəlir sətrində `_debtAlloc` şərti yoxdur). Ödəniş ləğvi borcu açır ✓. Nit: boz düyməyə klikdə izah yoxdur. Suallar: giriş «2 bağ» (4 var), Alacaq «son ödəniş» etiketi. Audit hər yazıda +1 ✓. Bərpa bayt-dəqiq (339 364) → reload ✓. Kod dəyişmədi.
+
+## [2026-10-15 · 2] qa | QA v2 Mərhələ 1 — hissə 1a smoke
+12 ekran × masaüstü/telefon: JS xətası 0. DOM: Audit 2 533 (>1 500, risk), qalanı ≤1 080. Telefon önizləməsində başlıq 469>403 (zəng/avatar kəsilir; ehtimal prototip toggle-ı). Suallar: «11 modul» vs nav 12 · audit 1226 vs yaddaş 1220. **14.10 «39 px düymə» tapıntısı geri götürüldü** — pointer:coarse qaydası var, ölçü yanlış mühitdə alınıb. Bərpa bayt-dəqiq (339 364) → reload ✓; snapshot sessionStorage-da (localStorage-a yazılmadı). Hesabat: `hesabat/QA v2 - Merhele 1 - hesabat -gedis- - 2026-10-15.md`.
+
+## [2026-10-15 · 1] meta | QA promptu v2 (QA · Dizayner · İstifadəçi)
+`hesabat/QA promptu v2 - QA Dizayner Istifadeci - 2026-10-15.md` (+ 3 ayrı fayl `hesabat/QA v2 - Merhele 1|2|3 - …`) — köhnə 2 promptu (uploads/, toxunulmadı) əvəz edir. Yeniləndi: Checklist #1–202, R-01…R-61, 16.08 sonrası kod cədvəli (sezon, lot, bağ-bağ reyestr, kassa icazəsi, arxiv, Göllər v1, Aqronom v1, iş qrupları, PHI/reiH/reiM/wash, ödəniş günləri), CLAUDE.md test intizamı (snapshot yaddaşa yazılmır, bərpa → reload, audit +1), DOM ≤1 500, 18 bug sinfi. Yeni: Mərhələ 3 — rol-rol real iş günü (sahib, briqadir, aqronom, mühasib).
+
+## [2026-10-14 · 1] test | Ödəniş günləri — klik tur real kliklə (kanonik)
+Tur: giriş → Reyestr → İşçilər → Yeni qeyd → Aylıq maaşlı (Ad, maaş 800). Nəticə 8/9 PASS: «156-965» → «15-96» + «Gün 1 ilə 31 arasında» ✓ · «1-8» → xəta yox, «Əlavə et» yaşıl ✓ · «1-9» → «Aralıq ən çox 1 həftə…» + düymə boz, klik heç nə etmir ✓ · «8-3» → «sonu əvvəlindən kiçik» ✓ · «abc5» → «5» ✓ · «0» → 1–31 xətası ✓ · «25-31» OK ✓ · «5» OK ✓. **Tapıntı (mobil):** modal düymələri 39 px (<44 qaydası); xəta mətni düymələrin altında qalır, görmək üçün scroll lazımdır. Qeyd yazılmadı (Ləğv et); `agriUserData.v1` dəyişmişdi (giriş/görünüş) → bayt-dəqiq bərpa ✓ → reload ✓; localStorage-a snapshot açarı yazılmadı.
+
+## [2026-10-13 · 1] meta | Sessiya bağlanışı — qərarlar wiki-yə
+Sahib: demo saxlanılır, iş kanonikdə davam edir. Yazıldı: [[Decisions]] 13.10 (demo statusu + sinxron qaydası), 11.10 (demo data məntiqi, ödəniş günləri). [[Backlog]] «▶ NÖVBƏTİ SESSİYA» — 6 bəndlik sıra. Kod dəyişikliyi yoxdur.
+
+## [2026-10-12 · 1] marketing | Shoomla Demo — post üçün data dəqiqləşməsi (yalnız demo fayl)
+Jurnal: «· demo» fakt mətnindən çıxdı; import qeydlərində `noWage:1` → əmək haqqı sütunu/detal sətri gizli (əmək xərci 3 MS qeydindədir — 3 475 ₼; jurnalda 25 ₼ ilə hesablasaq 3 625 ₼ olardı, uyğunsuzluq). İşçi sətirləri kateqoriyaya bağlandı (A → Yığımçı, B → Fəhlə, Kişi). Davamiyyət: 19 gün (15.09–07.10), say = jurnal. Sİ-028 07.10 norma altı (8 nəfər, 4 100 kq, səbəb «Yağış…»), `cfgNaPeriod:0` (Hamısı) — kart tarixdən asılı olmadan görünür. Sİ-029 gözləyən plan — `demoToday`: hər açılışda bu günün tarixi. Tara: növ + TA-001…004; yeşik alışı Anbardan Taraya köçdü (SR-001 sərmayə 1 200 ₼, MA-002 silindi — ikiqat sayılmasın). GS-002: beh 2 400 + nisyə 4 000 (30.10). Kartlar: Əldə 6 805 · Olacaq 10 805 · Mənfəət 12 005 ₼.
+
+## [2026-10-11 · 4] marketing | Shoomla Demo.dc.html — Instagram üçün demo nüsxə (sahib təsdiqi)
+Kanonik fayla və `agriUserData.v1`-ə toxunulmayıb. Nüsxədə: ad/loqo Shoomla (1c işarəsi `brend/shoomla/svg`), təşkilat «Nümunə təsərrüfat», istifadəçi «Bağ sahibi» (BS), giriş demo@shoomla.az; bütün base demo seed-lər boşaldıldı (2 bağ, satışlar, anbar, jurnal, reyestr sətirləri, baseTaskDefs); yaddaş açarı `shoomlaDemo.v1`; daxili `_demoSeedStr` (7 reyestr/jurnal + 27 Sİ + 2 alış + 3 əmək + 2 satış). «Prototip» nişanı (telefon önizləməsində çərçivə içində) → toxunuş = demo datanı sıfırla. Uyğunlaşdırmalar: kvartal həndəsəsi (40 cərgə × 150 m, 3,5×1,2 m), sort əkmələri 2019; 20 000 kq satış 2 sorta bölündü (12 000 Golden Delicious + 8 000 Qızıl Əhmədi, 0,80 ₼/kq); Mis oksixlorid və yeşik = anbar alışı (Məsrəf); briqada A/B jurnalda sərbəst mətn, əmək 0 ₼ (import «köhnə qeyd» semantikası), əmək xərci 3 maliyyə qeydindədir. Yoxlama (mobil): İdarə paneli, Sahə işləri (jurnal + davamiyyət), Maya dəyəri, Materiallar — qadağan söz 0, konsol xətası 0; maya 0,0501 ₼/kq, marja 14 998 ₼, kassa 10 805 ₼.
+
+## [2026-10-11 · 3] wiki | 4 konsept səhifəsi + scope dəqiqləşməsi (sahib təsdiqi)
+Yeni: [[PHI and Waiting Periods]] · [[Season Model]] · [[Tara]] · [[Shipments and Storage Lots]] — mənbə Decisions + Backend Handoff (yeni qayda yoxdur, yalnız toplama). Scope qeydi: [[WIKI-SCHEMA]], [[Product Overview]], [[Decisions]] 11.10. Index Concepts + Glossary linkləri yeniləndi.
+
+## [2026-10-11 · 2] lint | Wiki sağlamlıq yoxlaması
+45 səhifə yoxlandı. Düzəldildi: 7 qırıq link (Plan B / Görüş — tire fərqi, «Materials and Stock (module)») · 4 yetim + 6 index-də olmayan səhifə → index «Research» və «Meta» bölmələri · ziddiyyətlər: [[Sales Channels]] (12.A kanal çıxdı), [[Product Overview]] (nav 12, Maliyyə 8 alt-tab, Aqronom rolu), [[Aqronomluq]] (07.07 → v1 A1–A8), [[WIKI-SCHEMA]] (dil: faktiki AZ). [[Glossary]]-ə 16 termin. Açıq (sahib): scope qaydası «soyuducu kənarda» ↔ Saxlama lotları; ayrıca konsept səhifələri (PHI, Sezon modeli, Tara, Göndərmə/Lot) yaradılsınmı.
+
+## [2026-10-11 · 1] fix | Aylıq maaşlı işçi — «Ödəniş günləri» validasiyası
+Sahib skrinşotu: «156-965», «12-65» qəbul olunurdu. İndi: yalnız rəqəm + bir tire yazılır (hər hissə ≤2 rəqəm, «–» avtomatik «-»); qəbul: tək gün (5) və ya aralıq a-b, 1≤a≤b≤31, b−a≤7 (məs. 1-8). Səhvdə qırmızı izah, «Əlavə et» bağlı. Məhdudiyyət: ay keçidli aralıq (28-3) qəbul olunmur; köhnə sərbəst mətnli qeydlər redaktədə düzəldilməlidir. Fayl: `caDefFields` payday tipi, `_pdClean/_pdErr`, `caOk`, şablon err sətri.
+
+## [2026-10-10 · 1] brand | Shoomla loqosu — 4 variant → sahib seçimi 1c «Kvartallar» · brend dəsti
+- Sessiya əvvəli: wiki + layihə analizi, hesabat sahibə verildi (kod dəyişmədi; 08.10-dan iş yox idi).
+- Sahib tapşırığı: «Shoomla» (= agri FMS məhsulunun adı) üçün hər yerdə işləyən loqo. Sahib cavabları (forma): işarə + yazı · ciddi/peşəkar + təbii + müasir texnoloji · yaşıl tonlar · istifadə: telefon ikonu, veb başlıq, çap, qutu etiketi, sosial.
+- **Variantlar** (`Shoomla Loqo.dc.html`, Tur 1; işarə komponenti `Shoomla Mark.dc.html`): 1a Cərgələr (Sora) · 1b Yarpaq + nöqtə (Manrope) · 1c Kvartallar (Space Grotesk) · 1d S-dövr (Outfit). Hər biri ağ fon / ikon / 48·32·16 px / tünd / tək rəng sınağı + «niyə belə» + zəif tərəf.
+- **Seçim: 1c** (mənim tövsiyəm də idi). Səbəb: işarə məhsulun öz modelidir (bağ → kvartallar, yuxarıdan plan), bir sahə yarpaqdır (data + canlı bitki); kvadrat forma ikonu doldurur; 16 px-də 4 variantdan ən oxunaqlısı.
+- **Brend dəsti** `brend/shoomla/` (25 fayl): svg/ — işarə (rəngli/ağ/qara), üfüqi loqo (rəngli/ağ/qara), şaquli loqo (rəngli/ağ), ikon (yuvarlaq/kvadrat) · png/ — ikon 1024/512/192, apple-touch 180, play-store 512, favicon 48/32/16, işarə 1024 (rəngli/ağ), loqo 2000 (rəngli/ağ/qara), sosial avatar 1080, örtük 1500×500. Yazı ƏYRİYƏ çevrilib (Space Grotesk 600, OFL) — şrift quraşdırmadan eyni görünür. Qaydalar səhifənin Tur 2 bölməsində (rənglər, boş sahə, minimum ölçü, hansı fayl harada).
+- **Rənglər:** #15803d əsas · #65a30d yarpaq (ağ fonda) · #bef264 yarpaq (tünd fonda) · #14532d tünd fon · #0f172a yazı — proqramın mövcud yaşılı.
+- Yoxlanmadı: şaquli SVG şəkil baxıcısında açılmadı (kod təmiz, brauzerdə açılmalıdır [ehtimal]). `agri FMS.dc.html`-ə loqo QOŞULMAYIB (sahib qərarı). «Shoomla» əmtəə nişanı / domen yoxlanmayıb.
+
+## [2026-10-08 · 8] meta | Sessiya sonu — wiki yeniləndi
+- index: 08.10 status · Backlog: «NÖVBƏTİ SESSİYA (09.10+)» (sahibdən gözlənilənlər · canlı yoxlanmamış 3 bənd · köhnə kiçik işlər) · Decisions: 08.10 qərarları (fertiqasiya, iş qrupu, çox-sort, Task 20 amber, çıxış günlə, çən sahələri, sort siyahısı) · Backend Handoff §1c (grp, fert, sorts, sort bölgüsü R-61, preparat gözləmələri R-60/R-62) · task sənədi: Task 18 və 20 ☑ klik turları ilə.
+- Kod: `agri FMS.dc.html` (08.10·1–7). Mobil ×4 aktualdır (08.10·7). Bütün testlər snapshot → bayt-dəqiq bərpa ilə; real dataya toxunulmadı. Test nüsxə açarları yalnız sessionStorage-dadır (__snap0810*, __maya0810) — tab bağlananda silinir.
+
+## [2026-10-08 · 7] feat + rebuild | Sahəyə çıxış GÜNLƏ, əl / maşın ayrı (sahib: a) · MOBİL ×4
+- Səbəb: AZ bazarındakı preparatların çoxu rus nümunəli etiketdir — «əl işləri üçün çıxış 7 gün, mexanikləşdirilmiş 3 gün» [ehtimal; sahib etiketdə yoxlayacaq]. Etiketdən birbaşa köçürülür, iş qeydi də gün dəqiqliyindədir.
+- Reyestr → Gübrə-dərman: `reiH` (əl işləri, gün) + `reiM` (maşınla işlər, gün) + `wash` (suvarma, saat — qalır). Tamamla: iş qeydində texnika seçilibsə `reiM`, yoxsa `reiH`; mesaj «SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI … əl/maşınla işləri üçün N gün». 08.10·6-dakı `rei` (saat) sahəsi əvəz olundu (real datada yox idi — test bərpa olunmuşdu).
+- **MOBİL ×4:** skelet ×2 (`agri-mobil.html` = `agri-mobil-safari-src.html`) 2 200 406 bayt (tpl 909 947 + logic) — tpl JSON round-trip ✓ · logic parse ✓ · yeni identifikatorlar (fwSortsOf, splitBySorts, taskGroup, cDozaTankShow, agSortOptsM, reiH, _cIntWarn, cPhiReasonPh) ✓ · bundle ×2 (telefon / iphone) 2,3 MB. Telefon faylı açıldı: giriş → Sahə işləri (qrup filtri ✓) → Yeni iş qeydi (sort düyməsi ✓), üfüqi daşma yox. ≤480px ayrıca ölçülmədi (yeni elementlər flex-wrap / 100% en).
+- Storage bərpa 336 110. Sahib `mobil/agri-mobil-telefon.html`-i telefona yenidən köçürməlidir.
+
+## [2026-10-08 · 6] ui+feat+qa | Sort seçimi açılan siyahı (aylıq işçi kimi) · Task 20 ☑ (sahib: a + amber)
+- **Sort:** Yeni iş qeydi sətrində və Aqronom «Yeni tövsiyə»də çiplər → düymə «Sort: Fuji, Golden» + açılan siyahı (✓ ilə çoxlu seçim, «Bütün sortlar (bütün kvartal)», «Bağla») — aylıq işçi seçimi ilə eyni nümunə (`opSortDdI`, `agSortDd`).
+- **Task 20:** Reyestr → Materiallar → Gübrə-dərman: PHI (gün) yanında **İşçi girişi (saat, `rei`)** və **Suvarma (saat, `wash`)**. Tamamla: adi qrupun əl işi (budama, seyreltmə…) REI bitmədən → amber «İŞÇİ GİRİŞİ XƏBƏRDARLIĞI» + məcburi səbəb; su qrupu (yağış tipli; kvartal «Damla/damcı»dırsa yoxlanmır) → «SUVARMA XƏBƏRDARLIĞI». Gün dəqiqliyi: son gün = vurma + ceil(saat/24). PHI ilə eyni blok və `phiKen` saxlanışı; auditdə «gözləmə müddəti pozuldu». Gübrə intervalı YOX (etiket praktikasında yoxdur).
+- **Klik tur (özüm, 6/6 PASS):** ① sort düyməsi → siyahı → Fuji + Golden ✓, düymə «Sort: Fuji, Golden», cərgə xanası gizləndi ② Aqronomda eyni ③ Test derman → İşçi girişi 12, Suvarma 6 saxlandı ④ Dərmanlama Sİ-071 (04.10, Test derman 1 L) → Budama Sİ-072 (04.10) Tamamla: «İŞÇİ GİRİŞİ … 05.10-dən təhlükəsizdir» ⑤ səbəbsiz → qalır «gözləyir»; səbəb → tamamlandı, `phiKen.reason`, audit ✓ ⑥ Suvarma Sİ-073 (Alma 1 = Damla) → xəbərdarlıq YOX (qayda üzrə). Yağış tipli kvartalda suvarma xəbərdarlığı — kod izi (REI ilə eyni yol). Storage bayt-dəqiq bərpa 335 854 + reload. Mobil ×4-də YOXDUR.
+
+## [2026-10-08 · 5] feat+qa | Bir iş qeydi — BİR NEÇƏ SORT (sahib təsdiqi) · material sərfi sorta hədəfli
+- Səbəb (sahib): iki ayrı sətir = iki Tamamla. Yoxlandı: əmək iki dəfə YAZILMIRDI (wageShare), amma 50/50 bərabər bölünürdü (sort ölçüsünə baxmadan).
+- **Model:** `fwList[].sorts:[…]` (≥2 sort; 1 sort köhnə kimi `sort`). `fwSortsOf(w)` · `sortTreesIn(kvId)` (əkmələrin canlı ağacı − itki + rowSorts-un eid-siz qalığı) · `splitBySorts(kvId,sorts,amt)` qəpik dəqiq, son pay qalıq.
+- **Forma:** Yeni iş qeydi → sort çipləri «Bütün sortlar» + kvartalın sortları (çoxlu seçim). ≥2 sortda cərgə xanası gizlənir + izah «əmək və material ağac sayına görə bölünür».
+- **Əmək:** Tamamla → avto Məsrəf/sürücü qeydinin `lines` hər sort üçün ayrıca (ağac payı). **Material:** maya-da işin sortuna hədəfli (`_addKvCost(kv, amt, sort)`; əvvəl HƏMİŞƏ ortaq hovuza düşürdü — real datada sortlu+materiallı qeyd 0 idi, rəqəm dəyişmədi).
+- Aqronom «İş qeydinə çevir»: artıq BİR sətir + `sorts` (08.10·3-dəki sort-sətir bölgüsü ləğv). Jurnal/detal «Fuji, Golden»; «Davam» sortları ötürür.
+- **Yoxlama:** Maya dəyəri tabının mətni dəyişiklikdən əvvəl/sonra EYNİ (3 336 simvol). Klik tur (özüm, 5/5 PASS): çiplər ✓ → Fuji (cərgə xanası var) → + Golden (cərgə yox, izah var) → saxla Sİ-071 `sorts:[Fuji,Golden]`, jurnalda «Fuji, Golden» → Tamamla 100 ₼ → lines Fuji 19,08 + Golden 80,92 = 100,00. Storage bayt-dəqiq bərpa 335 726 + reload. Mobil ×4-də YOXDUR.
+
+## [2026-10-08 · 4] ui+qa | Fertiqasiyada çən sahələri gizləndi (sahib: «bəli») · Task 20 qərarı: amber + səbəb
+- Tamamla → Doza yoxlaması: fertiqasiya açarı yanılı olanda «İşçi məhlul», «Çən sayı», çən doldurma sırası və baraban təklifi GİZLİ; yerinə mavi izah «çən yoxdur … doza hektara görə (sərf ÷ sahə = L/ha)». Dərmanlamada dəyişmədi (`cDozaTankShow = !cFert`).
+- Klik tur (özüm, 3/3 PASS): yeni Suvarma + işarə → Sİ-071 `fert:true` → Tamamla: Doza bloku var, çən sahələri yox, izah var → açarı söndür: Doza bloku yox. Storage bayt-dəqiq bərpa 335 598 + reload.
+- **Task 20 (sahib 08.10): amber + məcburi səbəb** (sərt blok yox). Qalan sual: 4 interval tərkibi (aşağıda cavaba görə).
+- Sahib iddiası «iki sətir = 100 ₼ iki dəfə» yoxlandı: YANLIŞ — `opSave` əməyi sətirlərə bölür (`wageShare`, qəpik dəqiq), Tamamla payı yazır. Real zəiflik: bərabər bölgü (sortun ölçüsünə baxmır) + iki dəfə Tamamla.
+
+## [2026-10-08 · 3] ui+qa | Aqronom sortu — bir neçə sort seçimi (sahib: «həm Fuji, həm Golden»)
+- Sort select → çiplər: «Bütün kvartal» + kvartalın sortları, çoxlu seçim. `userAgroTasks[].sorts:[…]` (hamısı seçilsə və ya heç biri — bütün kvartal, sahə yazılmır); köhnə tək `sort` oxunur.
+- «İş qeydinə çevir»: hər sort AYRICA sətir (eyni kvartal, eyni iş növü) → hər biri öz Sİ-№-si, maya düz sorta düşür; əmək sətirlər arasında bölünür (mövcud çox-sətir qaydası). Kartda «· Fuji, Golden».
+- Klik tur (özüm, 4/4 PASS): çiplər defolt «Bütün kvartal» ✓ → Fuji + Golden ✓ → AQ-007 `sorts:[Fuji,Golden]`, kartda «Fuji, Golden» → İş qeydinə çevir → 2 sətir (Fuji / Golden). Storage bayt-dəqiq bərpa 335 470 + reload.
+
+## [2026-10-08 · 2] feat+qa | Aqronom tövsiyəsində SORT · yeni iş formasında «fertiqasiya» işarəsi (sahib skrinşotları)
+- **Sort:** Yeni tövsiyə → kvartal seçiləndə «Sort (boş = bütün kvartal)» (kvartalın əkmə/cərgə sortlarından). `userAgroTasks[].sort`; kartda «… · 1-ci kvartal · Golden»; «İş qeydinə çevir» sətrə sort ötürür; «Təkrar» sortu saxlayır. Kvartal/bağ dəyişəndə sort sıfırlanır.
+- **Fertiqasiya işarəsi:** Yeni iş qeydi → iş növü su qrupundadırsa sətirdə «Suya gübrə / dərman qatılacaq (fertiqasiya)» (`opForm.kvartals[].fert` → `fwList[].fert`). Jurnalda gözləyən iş də «Suvarma · fertiqasiya». Tamamla-da açar bu dəyərlə açılır.
+- **Klik tur (özüm, 6/6 PASS):** ① Yeni tövsiyə → Alma 1-ci kv → Sort: Fuji/Rozblov/Golden ② Golden + fertiqasiya → AQ-007, kartda «· Golden» ③ İş qeydinə çevir → kvartal, Suvarma, sort Golden, işarə yanılı ④ iş növü Budama → işarə yox; Suvarma → var ⑤ işarə söndür/yandır işləyir ⑥ saxla (04.10) → Sİ-071 «Suvarma · fertiqasiya … Golden», `fert:true`.
+- Sahib sualı (cavab verildi, qərar gözlənir): «İşçi məhlul» = çəndəki su+preparat cəmi (L), /100L doza üçündür; fertiqasiyada mənasızdır → fertiqasiyada gizlətmək təklifi.
+- Storage: snapshot → bayt-dəqiq bərpa 335 342 + reload. Parse ✓. Mobil ×4-də YOXDUR.
+
+## [2026-10-08 · 1] feat+qa | Task 18 — fertiqasiya = Suvarma + material · iş növünə QRUP (Adi / Suvarma / Dərman-gübrə) (sahib: B + «3 qrup» təsdiqi)
+- Səbəb (sahib): suvarma/fertiqasiya/dərmanlama/gübrələmə qarışıq idi. Araşdırma: farmOS (activity vs input log), Agrivi (irrigation kateqoriyası + bir tapşırıqda su+gübrə), Agromanager N-fert (onlarda suvarma hadisəsi yoxdur). Qərar: 3 ayrı bölmə YOX — bir jurnal, qrup formanı idarə edir.
+- **Qrup:** `taskGroup(name)` — baza: Suvarma→su · Dərmanlama/Gübrələmə→dg · qalanları adi; user iş növündə `userTasks[].grp` (modalda «Qrup» seçimi); grp-siz köhnə user növü addan tanınır. `_isIrrType` = qrup su (əvvəl ad regex-i idi — ad dəyişəndə su bloku itirdi).
+- **dg = material HƏMİŞƏ məcburi** (`taskNeedMat` dg-də true; Reyestr sütunu «həmişə (dərman-gübrə)», toggle yoxdur).
+- **Suvarma Tamamla:** su blokundan əvvəl açar «Suya gübrə / dərman qatılıb (fertiqasiya)» → material bloku + qapı + doza yoxlaması; söndürəndə yazılmış sərf təmizlənir. Saxlanış `fwList[].fert:true`; jurnalda «Suvarma · fertiqasiya», auditdə «· fertiqasiya».
+- **Fertiqasiya növü:** yeni formada/Reyestrdə görünmür (`legacyTasks`); köhnə qeyd varsa su qrupu + açar defolt açıq. Real datada 0 qeyd idi.
+- **Aqronom:** üsul «fertiqasiya» → «İş qeydinə çevir» Suvarma + `fert` (əvvəl ad uyğunsuzluğundan Dərmanlama açılırdı — bug).
+- **Jurnal:** «Bütün iş qrupları / Adi işlər / Suvarma / Dərman-gübrə» filtri (mövcud select üslubu — toolbar dolu olduğu üçün çip yox). **Göllər:** düymə «Suvarma yaz».
+- **Klik tur (özüm real kliklə, 7/7 PASS):** ① Reyestr → Əməliyyatlar: «Qrup» sütunu, Dərmanlama/Gübrələmə «həmişə», Fertiqasiya sətri yox ② Yeni iş qeydi → iş növü siyahısında Fertiqasiya yox ③ jurnal filtri: Suvarma 3 + Adi 4 + Dərman-gübrə 0 = 7/7 ④ Suvarma (Sİ-070) → Tamamla: açar söndürülü, material bloku yox → yandır: material + qapı + doza → söndür: yox olur ⑤ material 2 əd + 2 saat (80 m³) → tamamla: bir qeyddə `fert:true` + su + sərf, haqq bir dəfə ⑥ AQ-006 (fertiqasiya) → İş qeydinə çevir → Suvarma, Tamamla-da açar ARTIQ yanılı ⑦ Göllər → «Suvarma yaz».
+- Qeyd: N2 davamiyyət qapısı (bu gün davamiyyətsiz iş yazılmır) — test 04.10 tarixi ilə keçdi; dəyişikliklə əlaqəsi yoxdur.
+- Storage: snapshot → bayt-dəqiq bərpa 334 255 (audit 1196) + reload. Parse ✓. Mobil ×4-də YOXDUR.
+
+## [2026-10-07 · 13] meta | Sessiya sonu — wiki yeniləndi
+- index: 07.10 status · Backlog: «NÖVBƏTİ SESSİYA (08.10+)» (P4 18 → 20 · mobil rebuild · açıq kiçik işlər · sahibə qeydlər) · Decisions: 07.10 qərarları (Task 1, 3, 6, 17, Kassa kartları) · Regression Checklist #198–202 · araşdırma [[Araşdırma - Bağ intensivliyi 2026-10-07]].
+- Kod: `agri FMS.dc.html` (07.10·1–12). Mobil ×4: 07.10·9-a qədər; 07.10·10–12 YOXDUR. Storage test öncəsi ilə bayt-dəqiq (333 999); test açarları sessionStorage-dadır (__snap0710*, __snapT6 — tab bağlananda silinir).
+
+## [2026-10-07 · 12] qa+fix | Task 6 — Test bağında REAL klik tur (sahib tapşırığı) · 1 fix
+- Test bağında real kliklə: 2 kvartal yaradıldı (sehrbaz: 5 × 20 və 4 × 20, materialsız) → 1-ci kv-a Golden əkməsi cərgə 1–5 (100 ağac, bar ili 2028) → Əkmələr → Golden → «İtki / köçür» → «Başqa yerə köçürmə» → 10 ağac · köhnə cərgə 5 (~20 ağac göstərdi) · Hara: siyahıda YALNIZ Test bağının 2-ci kvartalı ✓ · yeni cərgə 1 → toast «10 ağac köçürüldü» ✓.
+- **FIX (tur tapdı):** Əkmələr siyahısında kvartal ağac sayı + «Ağac» KPI itki/köçürməni çıxmırdı (1-ci kv 100 qalır, cəm 110). İndi `treesLive` = əkilən − itki: 1-ci kv 90 · 2-ci kv 10 · cəm 100 ✓, reload-dan sonra da ✓. Bağlar & Torpaq: 1-ci kv «90 ağac · tutum ≈100», cərgə 5 «× 10 ağac» ✓. Ziyan jurnalı: 0 qeyd (köçürmə düşmür) ✓. Audit: «ağac köçürüldü … ziyan deyil, maya köçmür» + 2 yaradılma sətri; 1194 → 1199, əvəzlənmədi ✓.
+- **Diqqət (sahibə):** fix bütün bağlara aiddir — Quba-da Əkmələr «Ağac» KPI və kvartal sayları indi köhnə itkiləri də çıxır (rəqəm azalacaq; düzgündür).
+- **Qalan kiçik nöqsan:** cərgə xəritəsində köçən ağac «−10 itki» yazılır (köçürmə/itki ayrılmır) — sonra.
+- Storage bayt-dəqiq bərpa 333 999 + reload. Parse ✓. Mobil ×4-də yoxdur.
+
+## [2026-10-07 · 11] feat+qa | Task 6 — ağacı başqa yerə köçürmə (sahib: 1A nadir · maya KÖÇMÜR)
+- Əkmə detalı → «İtki / köçür» (əvvəl «İtki yaz») → modalda seçim «İtki (ziyan)» / «Başqa yerə köçürmə». Köçürmədə: köçən say · tarix · Hara (eyni bağın arxivsiz kvartalları) · yeni yerdə cərgə (tək / aralıq, kvartal cərgələri içində) · köhnə yerdə cərgə (istəyə bağlı).
+- Saxlanış: `userLosses` {reason:'Köçürüldü', moved:{kvId, ekmeId}} (köhnə əkmədə −N) + `userEkmeler` yeni qeyd eyni sort, plantYear/treeAge köhnədən (bar ili dəyişmir), `movedFrom`. Ziyan jurnalı və ziyan kartları `moved`-i saymır. Maya köçmür — sonrakı xərc yeni kvartala (sahib qərarı). Audit «ağac köçürüldü».
+- Klik tur (özüm): Golden 3 ağac 1-ci kv → 2-ci kv cərgə 2 → toast «3 ağac köçürüldü» ✓ · loss + yeni əkmə + audit ✓ · 2-ci kv 6 002 → 6 005 ✓ · Ziyan jurnalında yoxdur (2 ağac itkisi qeydi əvvəlki kimi) ✓ · audit artdı, əvəzlənmədi ✓. Storage bayt-dəqiq bərpa 333 871 + reload. Parse ✓.
+- **Tapıntı (köhnə davranış, toxunulmadı):** Əkmələr siyahısında kvartal ağac sayı və «Ağac» KPI itkini çıxmır (1-ci kv 6 205 qaldı; əkmə səviyyəsində «hazırda» düzgün azalır). Adi itkidə də belədir [ehtimal] — sahibə sual.
+- Mobil ×4-də yoxdur (növbəti rebuild).
+
+## [2026-10-07 · 10] P4 | Task 2 (izah, kod yox) · Task 3 (izah sətri)
+- **2:** cərgə uzunluğu fiziki ölçüdür; tozlandırıcı ya ağacın yerini tutur, ya aralıq kiçilir; sistemdə ikinci sort kimi yazılır (imkan var). Sual aqronoma: «tozlandırıcı ağacın yerini tutur, yoxsa ayrıca?».
+- **3:** Reyestr → Əməliyyatlar → iş növü detalı → «Necə hesablanır» sətri (həcm ÷ nəfər · son 10 qeydin medianı · cins ayrılmır). Cins üzrə norma yalnız məhsuldarlıq fərqi təsdiqlənsə. Parse ✓.
+- Mobil ×4-də bu sətir YOXDUR (növbəti rebuild). Növbəti: Task 6 (ağac köçürmə) — 2 sual.
+
+## [2026-10-07 · 9] rebuild+qa | MOBİL ×4 (06.10·12 → 07.10·8 yığını) + ≤480px
+- Skelet ×2 (`agri-mobil.html` = `agri-mobil-safari-src.html`): ~2,18 MB (tpl 903 KB + logic 1,16 MB); tpl JSON round-trip ✓ · parse ✓ · yeni identifikatorlar (mxRowsV, _psPatch, tdOutRows, mxAddLbl, myProdVal) içində ✓ · support.js eyni. Bundle ×2 (telefon / iphone) 2,3 MB.
+- ≤480px (telefon önizləməsi ~410px): Texnika siyahı + detal · Texnika modalı · Kassa «Bu gün» · Maya dəyəri · Reyestr Günəmuzd — üfüqi daşma 0 (başlıq sətri istisna).
+- **FIX:** Texnika modalında 2 sütunlu grid (1fr 1fr) + «yeni növ» inputu dar ekranda daşırdı → `repeat(auto-fit,minmax(min(100%,150px),1fr))` + `min-width:0`.
+- Sahib `mobil/agri-mobil-telefon.html`-i telefona yenidən köçürməlidir.
+- Növbəti: P4 (2, 3, 6, 18, 20) — sahib: «təsdiq gözləmədən keç».
+
+## [2026-10-07 · 8] feat | Task 1 — intensivlik BAĞLANDI (sahib: «qlobala çıxacağıq» + bar ili A)
+- Səbəb (sahib): sinif adları/hədləri ölkəyə bağlıdır (AZ DSK: alma 650/1250; Avstraliya 2500+). Neytral rəqəm — sıxlıq (ağac/ha) — qalır.
+- UI: kvartal sehrbazı «İNTENSİVLİK» + əl seçimi → «SIXLIQ ~N ağac/ha» + «bar ili: əkmədən sonra 3-cü il (Sezonlar-da dəyişir)» · kvartal detalı «Sıxlıq · bar ili: ~1515 ağac/ha · bar ili: 2020» · Tənzimləmələr: 400/1500 hədləri çıxdı.
+- Pul: `kvMatureDefault` artıq sinifdən asılı deyil — hamısı əkmə ili + 2 (A). Yoxlama: user alma kvartallarının hamısı ≥1333 ağac/ha idi (köhnə qaydada da 3-cü il), `userKvMature` boş → maya/sərmayə DƏYİŞMƏDİ [baza demo kvartallar üçün ehtimal]. Bar ili Sezonlar → «məhsuldarlıq ili» ilə (yalnız Sahib) düzəlir — mövcud axın.
+- Data toxunulmadı: köhnə `kv.intensity`, `cfgIntens1/2` yaddaşda qalır, oxunmur (`kvIntensOf` funksiyası zərərsiz qalır). Parse ✓. Yaddaşa yazı yoxdur.
+- v2 (qlobal): ölkə/meyvə üzrə bar ili defoltu — [[Araşdırma - Bağ intensivliyi 2026-10-07]].
+
+## [2026-10-07 · 7] research | Task 1 intensivlik — sahib: A + B, «yarı-intensiv nədir bilmirəm, Azərbaycanda araşdır»
+- Tapıntı: DSK rəsmi təsnifatı (7-kt göstərişi, 2020) — sinif MEYVƏ NÖVÜNƏ görə (alma 650 / 1250; nar 450 / 833 …). Kodda bütün meyvələrə 400 / 1500 — uyğunsuz. Bar ili rəsmi: ənənəvi 7–8, intensiv 3–7 (calaqaltıdan asılı), super 2–3; kodda ənənəvi 5. «Yarı-intensiv» rəsmi təsnifatda yoxdur.
+- Sənəd: [[Araşdırma - Bağ intensivliyi 2026-10-07]] (cədvəl + 4 sahibkar sualı + təklif). Kod dəyişmədi — sahib təsdiqi gözlənilir.
+
+## [2026-10-07 · 6] ui | Texnika (sahib skrinşotu): detal 3 qrupa · «əlavə et» yuxarı-sağa
+- Detal: etiket solda / dəyər ekranın o biri ucunda idi (oxunmurdu) → 3 qrup kartı (grid, ≥230px): **İstifadə** (motor-saat + iş qeydindən artım, sürücü, yanacaq sərfi, müayinə, növbəti baxım) · **Xərclər** (yanacaq + litr, təmir, digər, xərc/saat) · **Dəyər** (alış ili, qiyməti, ömür, amortizasiya/il, yığılmış, qalıq). Birləşik mətnlər («2026 · alış 45 000 · ömür 10 il») ayrı sətirlərə bölündü. Aqreqatda yanacaq və xərc/saat gizli.
+- «+ Özügedən / Aqreqat əlavə et» tab sırasının sağında yaşıl düymə (Yanacaq tabında və boş vəziyyətdə gizli — boşda mərkəz düyməsi qalır). Aşağıdakı düymə silindi.
+- Yoxlama: Belarus MTZ-82 + Test aqreqati açıldı ✓. Parse ✓. Yaddaşa yazı yoxdur.
+
+## [2026-10-07 · 5] ui | Task 17 — sahib: Variant A + düymə qısa və tab-a görə
+- Variant B (kiçik kart) və sınaq seçicisi silindi (`mxView` yoxdur). Siyahı (A) qaldı.
+- «Texnika əlavə et» tam enli qırıq düymə → yığcam yaşıl düymə: Özügedən tabında «+ Özügedən əlavə et», Aqreqat tabında «+ Aqreqat əlavə et» (boş vəziyyət düyməsi də). Modal başlığı Sinif seçiminə görə: «Yeni özügedən texnika» / «Yeni aqreqat».
+- Klik tur (özüm): ① Texnika → Özügedən · 2 → 2 sətir, altda «+ Özügedən əlavə et» ✓ ② Aqreqat tabı → «+ Aqreqat əlavə et» → modal «Yeni aqreqat», Sinif = Aqreqat ✓ ③ sətrə klik → detal + Baxım yaz / Xərc yaz / Sil ✓. Yaddaşa yazı yoxdur. Parse ✓.
+- Tapıntı (köhnə, toxunulmadı): dar önizləmədə (~680px) texnika modalında üfüqi scroll zolağı görünür — mobil batch-də ≤480px yoxlanacaq.
+
+## [2026-10-07 · 4] ui (wip) | Task 17 — Texnika: Özügedən / Aqreqat ayrı tab + yığcam görünüş, 2 variant (sahib: A + B)
+- Task 16 artıq qismən həll idi (Texnika ayrıca menyu bölməsidir) — sahibə deyildi.
+- Tablar: «Özügedən · N» · «Aqreqat · N» · «Yanacaq» (köhnə `mxTab:'texnika'` = Özügedən, yeni 'aqr'). «+ Texnika əlavə et» Aqreqat tabında növü aqreqat açır.
+- Variant A (siyahı): hər texnika bir sətir — ad · növ/model/bağ/sürücü · Motor-saat · Növbəti baxım (vaxtıdırsa sarı) · Xərc/saat; klik → tam detal + Baxım yaz / Xərc yaz / Sil. Variant B (kiçik kart): 230px+ grid, eyni 3 rəqəm, klik → detal. Aqreqatda Motor-saat → «Təmir / baxım», Xərc/saat → «Qalıq dəyər».
+- Müvəqqəti seçici «Görünüş (sınaq — birini seçin)» (`mxView`) — sahib seçəndən sonra biri silinir. `mxRows` (xəbərdarlıqlar) dəyişmədi; şablon `mxRowsV` (tab süzgəcli) oxuyur. Parse ✓. Yaddaşa yazı yoxdur (yalnız baxış).
+
+## [2026-10-07 · 3] ui | Sahib («tövsiyə etdiyini elə»): Kassa & Balanslar — «Nisyə — qeyd-qeyd» kartı ÇIXDI · bağlararası kartları 0-da boz/yığcam
+- Səbəb: vaxtı çatan nisyə «Bu gün → Alacağıq»da, qeyd-qeyd tərkib «Alacaq — kənar» → 👁 detalında — kart təkrar idi. `kbSec:'nisye'` (İdarə paneli «Gecikmiş alacaq — nisyə» keçidi) → 'today'. Template bloku zərərsiz qalır (`kbNisye=false`), `nisyeRows` hesabı da (detal üçün).
+- Bağlararası kartı 0 olanda: kiçik padding, boz fon, qırıq çərçivə, 14px boz rəqəm; klik işləyir. Yoxlama (Quba): «Verəcək — bağlararası 0 ₼» boz ✓, «Alacaq — bağlararası 6 485» adi ✓. Parse ✓.
+- Qeyd: bu testdə snapshot götürülmədi; yeganə yazı giriş zamanı tətbiqin öz «Yadda saxlanıldı» yazısıdır (data dəyişikliyi yoxdur) [ehtimal].
+
+## [2026-10-07 · 2] ui | Sahib (07.10): Maya → «Kvartallar üzrə» məhsul çipləri → SELECT · Reyestr Günəmuzd cədvəlinə «Ödəniş qrafiki» sütunu
+- **Select:** «Hamısı / Alma bağı / Nar bağı …» çipləri açılan siyahı oldu (sahib: 20 bağ olsa yan-yana sığmaz). State eyni (`myProdFilter`). Yoxlama: Nar bağı → «1 kvartal» ✓.
+- **Sütun:** Reyestr → Günəmuzd kateqoriyaları → «Ödəniş qrafiki» (`_payCatLbl`, qrafiksizdə «ümumi»). Yoxlama ✓.
+- **Sual (sahib):** «Verəcək — bağlararası» və «Nisyə — qeyd-qeyd» kartları nəyə lazımdır — izah verildi, qərar gözlənilir.
+- Storage bayt-dəqiq bərpa 331 428 + reload · parse ✓. Mobil ×4 — mərhələ sonu.
+
+## [2026-10-07 · 1] feat+qa | Task 24 + 21 UI — kateqoriya qrafiki · «Bu gün» (Verəcəyik + Alacağıq) · ödəniş günü siqnalı
+- **24 ①:** Reyestr → Günəmuzd kateqoriyası pəncərəsi (yeni + redaktə, baza kateqoriya da): «Ödəniş qrafiki» Ümumi / Hər N gündən bir (+ ilk ödəniş günü, boşsa bu gün; N 1–60) / Həftə günləri (multi, ən azı 1). `_psPrefill` / `_psPatch` → `cfgPayCat['ad|bağ']`; ad dəyişəndə açar köçür; Ümumi seçiləndə açar silinir. Audit diff: «ödəniş qrafiki: köhnə → yeni».
+- **21 ②:** Kassa & Balanslar → ilk kart «Bu gün» (DEFOLT bölmə — mənim qərarım, səbəb: sahib «səhər bir ekranda»). Verəcəyik = açıq xərc/sərmayə qeydləri (due, işçidə kateqoriya qrafiki) + nisyə material alışları, due ≤ bu gün; FIFO örtükləri çıxılır, məbləğ tərəf balansı ilə məhdud. Alacağıq = açıq nisyə qeydləri, due ≤ bu gün. Sətirdə «bu gün» / «gecikib N gün», «Ödə» / «Ödəniş al». «Nisyə — qeyd-qeyd» kartı qaldı.
+- **③:** «BU GÜN işçi ödəniş günüdür» (İdarə paneli kartı + Xəbərdarlıqlar) indi bu günə düşən işçi qeydlərindən (kateqoriya qrafiki; qrafiksiz kateqoriya ümumi qrafiklə), adlarla; klik → «Bu gün».
+- **Klik tur (özüm, 7/7 PASS):** Həmyəlidən → hər 10 gün · 07.10 → audit diff ✓ · Bu gün sətri «bu gün» + qrafik adı ✓ · panel kartı + zəng 21→22 ✓ · redaktədə prefill ✓ · Həftə günləri boş → toast ✓ · Cümə → kart itdi (çərşənbə), zəng 22→21 ✓ · reload → `{m:'w',days:[5]}` ✓. Audit sayı 1174 → 1178 (əvəzlənmədi). Storage bayt-dəqiq bərpa 331 300 + reload. Parse ✓.
+- **Qeyd:** Reyestr cədvəlində qrafik sütunu YOXDUR (yalnız pəncərədə görünür) — sahib istəsə əlavə olunur. Tərəf-səviyyəli D-19 «BU GÜN ödəniş günüdür (verəcək)» siqnalı işçi üçün əlavə sətir verə bilər (köhnə davranış).
+- ⏳ Mobil ×4 — 06.10·12–13 + 07.10·1 hələ mobil/-də YOXDUR (mərhələ sonu).
+
+## [2026-10-06 · 13] meta | Sessiya sonu — wiki yeniləndi
+- Decisions: 06.10 axşam 7 qərar (Task 24/21 cavabları, 12.A, 4.A, P2 cavabları, cərgə həddi, «suallar bir-bir») · index: 06.10 axşam status · Backend Handoff §1b (06.10 sahələri + R-56…R-58 + persist dərsi) · Backlog: sahib işləri (audit yoxlaması, Nisyə kartı sualı, «Görüldü» təkrarı, snapshot silmə, telefon köçürmə) · Regression Checklist #193–197.
+- Kiçik fix: kvartal «Sahədəki materiallar» oxu dinamik ikon adı idi (#192 qadağası) → statik ikon + rotate. İlk cəhddə sətir-ortası `//` şərhi qalan sətri söndürdü (parse ERR — #190 dərsi təkrarlandı), `/* */` ilə düzəldi, parse ✓. Mobil ×4-də bu fix YOXDUR (növbəti rebuild-ə).
+
+## [2026-10-06 · 12] wip | Task 24 + 21 — sahib cavabları + mühərrik (UI YARIMÇIQ)
+- Sahib (bir-bir): 24 qrup = günəmuzd kateqoriyası (A) · aylıq maaş ayrıca (A) · qrafik «hər N gündən bir» VƏ «həftə günü», kateqoriyada seçilir (C) · bayram/istirahət nəzərə alınmır (A) · 21 «Bu gün» tabında Verəcəyik + Alacağıq (A).
+- KODDA: `cfgPayCat['ad|bağ']` = {m:'n',n,start} | {m:'w',days} · `_payCatDue` · `_payCatsOfRec` (Sİ-nin günəmuzd sətirlərindən) · `_payCatOfParty` · `paySchedDueOf(iso,party,rec)` kateqoriya qrafikini üstün tutur · `paySchedLbl(party,farm)`.
+- **FIX:** `cfgPayPeriod/cfgPayDay/cfgPayOv` və `userMachNov` HEÇ persist olunmurdu (reload-da defolt) → builder + loader. **FIX (kritik):** `mxAddNov` audit massivini 1 sətirlə ƏVƏZ edirdi (persistUser qaydası) → `...userAudit`.
+- **QALIR (növbəti sessiya):** ① Reyestr → Günəmuzd kateqoriyası modalında «Ödəniş qrafiki» sahələri (Ümumi / Hər N gün + başlanğıc / Həftə günləri multi) + saxlanış (`cfgPayCat`, ad dəyişəndə açar köçür) ② Kassa & Balanslar → «Bu gün» kartı: Verəcəyik (`_dueOutMap` ≤ bu gün, İşçi + təchizatçı) + Alacağıq (`_dueInMap` ≤ bu gün) ③ «BU GÜN işçi ödəniş günüdür» siqnalı kateqoriya qrafikinə keçsin ④ klik tur + mobil.
+
+## [2026-10-06 · 11] rebuild+qa | MOBİL ×4 (06.10·8–10 yığını)
+- Skelet ×2 (`agri-mobil.html` = `agri-mobil-safari-src.html`): 2 151 171 bayt (tpl 893 752 + logic 1 151 465); tpl JSON round-trip ✓ · logic parse ✓ · yeni identifikatorlar (lossReasonsOf, opMachBusyStr, woMaya, userAlertSeen, cRowsOver, giLocalStyle, kvMatItems, drvDay) içində ✓ · support.js eyni ✓. Bundle ×2 (telefon / iphone) 2,2 MB.
+- ≤480px (telefon önizləməsi 403px): İtki səbəbləri · Xəbərdarlıqlar · kvartal «Sahədəki materiallar» · Gəlir · Gəlir forması · Sürücü forması — üfüqi daşma 0 (scroll-wrapper və başlıq istisna).
+- Sahib `mobil/agri-mobil-telefon.html`-i telefona yenidən köçürməlidir.
+
+## [2026-10-06 · 10] feat | Sahib qərarları: 4.A Sürücü ayrıca növ · 12.A «Kanal» çıxdı
+- **4.A:** Reyestr → İşçilər → Növ: Günəmuzd / Aylıq maaşlı / **Sürücü** (əvvəl «Aylıq maaşlı» içində quş idi). Sürücüdə Vəzifə yoxdur; Ödəniş rejimi: ₼/gün (defolt) · motor-saat · aylıq. Saxlanış eyni (`userStaff.isDriver`), redaktədə köhnə sürücülər «Sürücü» kimi açılır. Yoxlama: «Test Sürücü0610 · günəmuzd 40 ₼/gün» iş formasının Sürücü siyahısında ✓. Qeyd: «QA-Samir Sürücülü» adsız günəmuzd KATEQORİYASIDIR — sürücü deyil, olduğu kimi qaldı.
+- **12.A:** Kanal anlayışı çıxdı — Reyestr baza «Kanal» sətirləri (Sezon / Sezon sonu / İxrac), çip, Tip seçimi; gəlir formasında kanal seçimi → **«Satış növü: Yerli / İxrac»** (`isExport`; İxracda «Təyinat — HARA» məcburi, R-44 qorunur). Gəlir cədvəli sütunu, filtr və «Satış kanalları» kartı → Yerli / İxrac. Köhnə qeydlərdə `channel` qalır (kağız-dəftər, detalda «Kanal (köhnə qeyd)»); köhnə «İxrac» kanallı satışlar İxrac sayılır. Yoxlama ✓. Storage bayt-dəqiq bərpa 330 742 + reload.
+- Backend Handoff: `userFin[].isExport` (gəlir), `channel` köhnəlmiş sahə.
+
+## [2026-10-06 · 9] fix | Sahib turu (06.10 axşam, 7 skrinşot) — 4 fix + 3 müzakirə
+- **Cərgə faktı:** 60 cərgəlik kvartalda 2500 yazmaq olurdu → `cRowsOver` SƏRT blok (məntiq bütövlüyü) + qırmızı sətir; hədəf cərgə varsa onların sayı. Köhnə Sİ-069 «61 cərgə» qeydi olduğu kimi qalır (kağız-dəftər).
+- **Yanacaq (sahib: «15 L yazdım, çəndən azalmadı»):** Tamamlamadan gələn verilmə tarixi dd.mm.yyyy idi → `fuelCalc` sıralamasında ən əvvələ düşürdü: FIFO 0 ₼, sonrakı 27.08 sayımı qalığı əzirdi. Fix: `fuelCalc` tarixi ISO-ya normallaşdırır + yeni yazı ISO. Yoxlama: Əsas çən 90 → 75 L, YN-013 FIFO 19.50 ₼.
+- **Task 9:** düymələr yalnız cərgə detalında idi (sahib görməyib) → kvartal kartında «Sahədəki materiallar · N qeyd» (açılan) + «Anbara qaytar» / «Yararsız».
+- **Task 26:** «göstər» rejimi indi YALNIZ görülənləri, əks rejim yalnız görülməyənləri göstərir; başlıq «N «görüldü» siqnal» · «← Aktiv siqnallara qayıt». Persist + reload ✓. Sahibin əvvəlki 7 «görüldü»sü yaddaşda yox idi — səbəb dəqiq bilinmir [təxmin: köhnə açıq səhifə yaddaşı].
+- **Müzakirəyə (sahib):** Task 12 «Satış kanalı» məntiqi · Task 8 sürücü — günəmuzd kateqoriyası adında «Sürücülü» + yuxarıda «sürücü seçilməyib» · Yeni tövsiyə formasının izahı.
+- Storage: snapshot → bayt-dəqiq bərpa 328 372 + reload ✓.
+
+## [2026-10-06 · 8] feat+qa | P2 tasklar (4, 7, 8, 9, 10, 12, 13, 26) + keçilməmiş Aqronom klik addımları + yükləmə fix
+- Sahib forması (06.10): 4 hər işdə ayrıca · 7 boz standart · 8 A, gündəlik + motor-saat · 9 hər dəfə soruşulsun ziyan/maya · 10 bağ-bağ · 12 bəli · 13 yoxla · 26 istisna yox.
+- **12:** «Kanal» → «Satış kanalı» (çip, izah sətri, gəlir forması/filtr/sütun); daxili tip açarı 'Kanal' qalır. **7:** artıq var (placeholder, dəyər yazılmır) — kod yox.
+- **13:** səbəb — çənsiz bağda yanacaq sahəsi səssiz gizlənirdi (`confirmFuelNoTank` hesablanırdı, şablonda yox idi) → izah bloku.
+- **10:** Reyestr → «İtki səbəbləri» (`registry.losses` baza 5 + `userLossReasons` {name,farm}; köhnə mətn sətirləri ümumi) · açar/redaktə/sil · `_catTab`-a daxil (bağ-bağ söndürmə) · `lossReasonsOf(farm)` itki formasını qidalandırır · askLoss defolt 'Quruma' çıxdı (söndürülə bilər).
+- **4:** iş formasında texnika/aqreqat «gözləyir» işdədirsə amber (`opMachBusyStr`), blok yox.
+- **9:** cərgə detalında user material sətrinə «Anbara qaytar» / «Yararsız» (mövcud matRetAsk/matZyAsk modalları, `src:'kv'`) · yararsızda məcburi seçim Ziyan / Maya · Maya = `userMaterials[].woMaya{kvId,date,val}` → `_addKvCost` + izahat sətri «Yararsız material» (pul hərəkəti yox; cavan kvartalda sərmayəyə) · Ziyan = userZiyan kvId ilə.
+- **8:** sürücü payMode 'daily' + `dayRate` · Tamamlamada gündə BİR dəfə borc (`userFin[].drvDay`) · maaş siyahısı/davamiyyətdən kənar.
+- **26:** `userAlertSeen` {açar: tarix}; açar = kateqoriya|ikon|rəqəmsiz başlıq · «Görüldü»/«Geri qaytar» · gizlənənlər toggle · zəng sayı görülməmişləri sayır · həll olunub itən açarlar növbəti yazıda təmizlənir.
+- **FIX (yan tapıntı):** yükləmə validatoru `userLossReasons`-ı HEÇ oxumurdu, `userAgTargets` massivini `_O` ilə atırdı → reload-da itirdi. İndi `_A` + tip süzgəci. Snapshot-da hər ikisi boş idi — real itki yox.
+- **Klik turlar (özüm, real kliklə + state fixture):** 10 4/4 · 26 3/3 · 4 2/2 · 13 1/1 · 8 3/3 · 9 5/5 (maya izahatı f1k1-də fixture ilə) · 12 ✓. **B (Aqronom):** tövsiyəsiz dərmanlama səbəbsiz → toast, səbəblə → `agNoRec` + audit ✓ (köhnə harness problemi: siyahıdakı «Tamamla» düyməsi formanı sıfırlayırdı) · PHI 14 günlük test preparatı → yığımda PHI xəbərdarlığı, səbəbsiz blok, səbəblə `phiKen` + audit ✓ · 10 gün əvvəl icra olunmuş tövsiyə → «AQ-990 — nəticə qiymətləndirilməyib (10 gün)» ✓.
+- Storage: snapshot → bayt-dəqiq bərpa 318 063 + reload ✓. `__snapB0610` açarını silmək alınmadı — sahib «Brauzer yaddaşı» kartından silir.
+- Backend Handoff-a gözləyən yeni sahələr (+06.10·7 siyahısı): `userLossReasons[].{name,farm}`, `userMaterials[].woMaya`, `userStaff[].{payMode:'daily',dayRate}`, `userFin[].drvDay`, `userAlertSeen`.
+- ⏳ Mobil ×4 — 06.10·8 dəyişiklikləri hələ mobil/-də YOXDUR (mərhələ sonu).
+
+## [2026-10-06 · 7] meta | Sessiya sonu — wiki yeniləndi
+- Backlog: «NÖVBƏTİ SESSİYA (07.10+)» — ★ sahibdən Aqronom + Göllər məlumatları gözlənilir (gələndə: qaralama ilə tutuşdur → düzəlt → şərti bəndlər → qəbul → yekun tur) · Decisions: 06.10 beş qərar · index: 06.10 status. Kod: `agri FMS.dc.html` (06.10·1–6). Mobil ×4 aktual (06.10·6). Storage test öncəsi ilə bayt-dəqiq (317 931); snapshot açarı boşdır. Backend Handoff-a yeni sahələr hələ yazılmayıb: `userRegWorkerEdits`, `userAgTargets`, `userAgroTasks[].{docNo,target,mats,method,due,eval}`, `fwList[].{agId,agDiff,agNoRec,phiKen}`, `dozaKen.src` — qəbul meyarları təsdiqlənəndən sonra bir dəfə (sxem hələ dəyişə bilər).
+
+## [2026-10-06 · 6] feat | AQRONOM v1 · Hissə 2 — plan↔fakt · nəticə · hədəf siyahısı · tövsiyəsiz dərmanlama · PHI səbəbi (qaralama A3 · A5 · A6 · A7 · A8) + MOBİL ×4
+- **A3:** tövsiyədən gələn işdə doza müqayisəsi TÖVSİYƏ dozası ilə («fakt 0.26 vs tövsiyə 2 L/ha · 3.88 ha (−87%)»), kataloq norması yalnız tövsiyəsiz işdə · ±hədd (Tənzimləmə, defolt 20%) keçəndə mövcud amber + məcburi səbəb (`dozaKen.src`) · preparat fərqi (tövsiyədə var, sərfdə yox / əlavə preparat) → amber + səbəb (`fwList[].agDiff`) · tövsiyə kartında «Fakt: Sİ-№: preparat sərf → L/ha (%) · səbəblər».
+- **A5:** icra olunmuş tövsiyədə (Aqronom + Sahib) «Təsirli oldu» / «Təkrar lazımdır» (`rec.eval`, audit «nəticə») · «Təkrar» yeni tövsiyə formasını hazır açır (kvartal · hədəf · preparat · doza · vacib · «Təkrar: AQ-№») · icradan ≥5 gün keçib qiymətləndirilməyibsə kartda amber + Xəbərdarlıqlar «Aqronom».
+- **A6:** «Başqa (yaz)» hədəfi saxlananda `userAgTargets` siyahısına düşür (persist+load, audit «hədəf siyahısı»), növbəti formada seçilir. Reyestr tabı YOX (sadə siyahı kifayətdir — sahib istəsə v2).
+- **A7:** Dərmanlama/çiləmə tövsiyəsiz tamamlananda amber «aqronom tövsiyəsi olmadan» + məcburi səbəb (`agNoRec`), blok yox.
+- **A8:** «yarımçıq» çiləmə PHI-yə 26.09-dan düşür (yoxlandı) · PHI keçmədən yığım tamamlananda səbəb indi MƏCBURİDİR (`phiKen`), auditdə «PHI keçmədən yığım: …». Gün sayımı qaydası (7b) cavab gözləyir — indiki: çiləmə günü + N.
+- **Forma:** eyni preparat iki sətirdə → saxlama bloku + izah.
+- **Klik tur (özüm):** dublikat → düymə boz ✓ · «Başqa» hədəf → növbəti formada siyahıda ✓ · tövsiyədən iş → tamamlamada «vs tövsiyə 2 L/ha» + preparat fərqi amber ✓ (preparat seçiləndə itir) · doza −87% → səbəb məcburi → tamamlandı ✓ · kartda «Fakt: … (−87%) · doza səbəbi» ✓ · «Təkrar lazımdır» → AQ-007 hazır doldurulmuş, «Təkrar: AQ-006» ✓ · tövsiyəsiz Dərmanlama → amber + səbəbsiz «tövsiyəsiz dərmanlama üçün səbəb yazın» toast ✓. **Keçilmədi:** tövsiyəsiz işin səbəblə saxlanması (test zamanı «Tapşırıq verən» seçimi harness ilə alınmadı — eyni save sətri AQ-006 işində işlədi) · PHI səbəbi (kataloqda PHI-li preparat yoxdur) · ≥5 gün qiymətləndirmə xəbərdarlığı (tarix lazımdır). Storage bayt-dəqiq bərpa 317 931 + reload.
+- **MOBİL ×4:** skelet ×2 2 129 957 bayt (tpl 888 478 + logic 1 136 002), round-trip ✓ · parse ✓ · bundle ×2 2,2 MB.
+- **Aqronom v1 məcburi A1–A8 kodda ☑.** Qalır: sahib/aqronom qəbulu · real preparat siyahısı (13b) · hədəf adları (5) · PHI gün qaydası (7a/7b) · şərti A9–A12.
+
+## [2026-10-06 · 5] feat | AQRONOM v1 · Hissə 1 — strukturlu tövsiyə + ID bağlantısı + gecikmə (qaralama A1 · A2 · A4; sahib: «tövsiyə ilə qur»)
+- **A1 forma:** Bağ · Kvartal* · Hədəf* (siyahı [tövsiyə]: Alma meyvə qurdu, Unlu şeh, Qotur, Yarpaq biti, Gənə, Monilioz, Mildiu, Qidalanma çatışmazlığı, Alaq otu + «Başqa (yaz)») · Preparat+doza+vahid* (kataloqdan «Gübrə-dərman» kateqoriyası; «+ preparat» = çən qarışığı; kataloqda doza norması varsa avto) · Üsul (çiləmə / fertiqasiya / kök altı) · Son icra tarixi (defolt +5 gün; keçmişdədirsə amber) · Prioritet · Qeyd. Çatmayan sahələr qırmızı «Doldurun: …». Sort seçimi YOXDUR (hələ — kvartal səviyyəsi).
+- **A2 ID:** hər tövsiyə `AQ-№` (köhnə 5 qeydə yaradılış sırası ilə AQ-001…005 göstərilir, yazılmır). «İş qeydinə çevir» → Dərmanlama (fertiqasiyada Fertiqasiya, varsa) + plan «Aqronom tövsiyəsi AQ-№: hədəf · preparat doza · üsul» + `fwList[].agId` + auditdə «· tövsiyə AQ-№». Status TÖRƏYİR (yazılmır): açıq → «iş qeydində: Sİ-…» (çevir düyməsi gizlənir) → iş tamamlanan/yarımçıq olanda «icra olunub», açıq sayından çıxır. İş ləğv olunsa tövsiyə yenə açıqdır. «Görülüb» (əl ilə) qalır.
+- **A4 gecikmə:** son tarix keçən açıq / iş qeydində olan tövsiyə — kart sarı çərçivə + «Gecikib N gün», siyahının başına çıxır, başlıqda «N gecikmiş» (aqronom öz səhifəsində görür) · Xəbərdarlıqlar: yeni kateqoriya «Aqronom» → klik Aqronomluq.
+- **Köhnə qeydlər:** yalnız mətnli tövsiyələr əvvəlki kimi görünür və əvvəlki kimi işə çevrilir. Miqrasiya yoxdur.
+- **İş düymələri ≥44px (06.10·4):** `@media(pointer:coarse){button{min-height:44px}}` — toxunuş cihazında bütün düymələr; masaüstü dəyişmir (input/select/ikon üçün qayda 22.09-dan var idi — dünkü ölçü masaüstü görünüşdə idi).
+- **Klik tur (özüm, 8/8 PASS):** ① Aqronomluq → «+ Tövsiyə yaz» → boş formada «Doldurun: kvartal, hədəf, preparat», düymə boz ② 1-ci kvartal · Unlu şeh · Test derman 2 L/ha · çiləmə → saxla → kart AQ-006 (köhnələr AQ-001…005) ③ «İş qeydinə çevir» → forma: Dərmanlama + «Aqronom tövsiyəsi AQ-006: …» → saxla → Sİ-069 ④ kart «iş qeydində» + «İş qeydində: Sİ-069 · gözləyir», çevir düyməsi yox ⑤ Sİ-069 tamamla → kart «icra olunub», Açıq 5→4 ⑥ son tarix 01.10 ilə tövsiyə («Başqa» hədəf + 2 preparat) → formada amber, kart sarı «Gecikib 5 gün», başlıqda «1 gecikmiş» ⑦ Xəbərdarlıqlar → «Aqronom · 1» → klik Aqronomluq açır ⑧ Audit: tövsiyə (AQ-№ · hədəf · preparat · son tarix) + Sİ yaradıldı «· tövsiyə AQ-006». Storage bayt-dəqiq 317 803 + reload.
+- **Tapıntı (kiçik):** eyni preparat iki sətrdə seçilə bilir («Test derman + Test derman») — Hissə 2-də xəbərdarlıq. Kataloqda yalnız 1 Gübrə-dərman material var — real preparat siyahısı (sual 13b) lazımdır.
+- **Qalır (Hissə 2):** A3 plan ↔ fakt (doza fərqi ±20% + səbəb) · A5 nəticəni qiymətləndir · A6 hədəf siyahısı Reyestrə · A7 tövsiyəsiz dərmanlama amber · A8 PHI yarımçıq. Mobil ×4 — Hissə 2-dən sonra.
+
+## [2026-10-06 · 3] rebuild+qa | MOBİL ×4 (01.10 + 02.10 + 06.10 yığını) + rollar + ≤480px
+- Skelet ×2 (`agri-mobil.html` = `agri-mobil-safari-src.html`): 2 105 838 bayt (tpl 878 467 + logic 1 123 013); tpl JSON round-trip ✓ · logic === DC ✓ · parse ✓ · yeni identifikatorlar (`_wkRates`, `userRegWorkerEdits`, `dwSave`, `lkDelGo`, `waterStrOf`) içində · support.js eyni. Bundle ×2 (iphone/telefon) 2,2 MB.
+- **≤480px (telefon önizləməsi, ~403px):** Göllər · Sahə işləri · Bağlar & Torpaq · Reyestr · Maliyyə · Xəbərdarlıqlar — üfüqi daşma 0 (başlıq sətri istisna: önizləmədə cihaz düyməsi görünür, real telefonda yoxdur). **FIX:** Göl kartında «Bütün qeydlər» və qeyd «Ləğv» düymələri 36 → 44px.
+- **Köhnə borc (dəyişmədi, sahib qərarı):** toolbar (İmport/İxrac 36px), filtr inputları (31–35px), cədvəl ikon-düymələri (32px) 44px-dən kiçikdir — bütün modullarda, 02.10-dan əvvəlki kod.
+- **Rollar:** Operator (Rəşad) — menyu Sahə işləri · Materiallar · Maliyyə · Göllər; Göllərdə + Yeni göl / Suvarma / Doldurma / Səviyyə / Redaktə var, «Sil / Arxiv» YOX ✓ · Aqronom (Zaur) — menyu Aqronomluq · Göllər; Göllərdə heç bir yazı düyməsi yox (baxır) ✓.
+- Storage: snapshot → bayt-dəqiq bərpa 317 803 + reload + snapshot boşaldıldı.
+
+## [2026-10-06 · 2] feat | Sahib (06.10): Reyestr → Günəmuzd kateqoriyaları — «Daimi briqada» çıxdı · Kişi/Qadın qiyməti ayrıca · göl «Suvarır» faktiki · statik suvarma kartları silindi
+- **Daimi briqada:** baza sətri silindi (aylıq maaşlılar İşçilər tabındadır). Köhnə iş qeydlərində ad qalır (kağız-dəftər).
+- **Kişi / Qadın:** cədvəldə «Nümunə» əvəzinə «Kişi» + «Qadın» sütunları (qadın boşdursa «kişi qiyməti»). Baza kateqoriyalarına (Həmyəlidən, Qonaqkənddən, Göylərdən, Alətli işçi) da qələm: ad kilidli, yalnız iki qiymət → `userRegWorkerEdits{ad:{rate,rateF}}` (persist+load) + audit «kişi X → Y · qadın X → Y». `_wkRates(ad,bağ)` — iş formasında Kişi/Qadın seçəndə qiymət həm baza, həm istifadəçi kateqoriyasından avto düşür (əvvəl yalnız istifadəçi kateqoriyası).
+- **Göl «Suvarır»:** bağlı kvartallar ∪ faktiki suvarılan kvartallar (göl qeydləri + Sahə işi su faktı, ləğvsiz).
+- **Bağlar & Torpaq:** statik «Damla / Su çəni / Kanal» kartları silindi (template; `irrigationTypes` massivi zərərsiz qalır).
+- **Klik tur:** ① Reyestr → Günəmuzd kateqoriyaları → «Daimi briqada» YOXDUR, sütunlar Kişi · Qadın ② Həmyəlidən gələnlər → qələm → ad xanası yoxdur, kişi 25 · qadın 20 → Yadda saxla → sətirdə «25 ₼/gün · 20 ₼/gün», audit ③ Sahə işləri → Yeni iş → Həmyəlidən gələnlər → «Qadın» → 20 ₼ · «Kişi» → 25 ₼ ④ Göllər → Testtttt → Suvarır-da «Alma bağı · 1-ci kvartal — bu sezon 60 m³» ⑤ Bağlar & Torpaq → Göllər & Suvarma altında Damla/Su çəni/Kanal kartları yoxdur. Özüm keçdim: 5/5 PASS. Storage bayt-dəqiq bərpa 316 738 + reload.
+- Qərar (sahib 06.10): tamamlanmış Sahə işinin ləğvi YOXDUR (qəsdən) — su səhvi «Su faktını düzəlt» ilə.
+
+## [2026-10-06 · 1] qa+fix | 02.10 klik turları (15 · 16 · 17 · 18) — özüm real kliklə: 22/23 PASS · 1 fix · 1 addım keçilə bilmir
+- **16 suvarma tək qapı (8):** ① Göl → «Suvarma» → forma: kvartal + Suvarma + «Göldən suvarma — QA-Göl» ✓ ② Tamamla → göl avto, «4 saat × 40 = 160 m³» ✓ ③ göl kartı «Suvarma · Sİ-069 · 160 m³», qalıq 6 720→6 560 ✓ ④ kvartal «Bu sezon su» +160 ✓ ⑤ «Göl yoxdur» 2 saat · 30 m³ → kvartal +30, göllər dəyişmədi ✓ ⑥ **KEÇİLƏ BİLMİR:** tamamlanmış Sahə işinin UI-da ləğvi yoxdur (× yalnız gözləyən işdə) → «ləğvdə su çıxır» yolu yalnız kodda var ⑦ Səviyyə pəncərəsi: yalnız Doldurma/Səviyyə ✓ ⑧ Dərmanlama tamamlamada Su bloku yox ✓.
+- **17 su sətri (6/6):** jurnalda sarı «Su yazılmayıb» → detal → «Su faktını yaz» → 4 saat → 160 m³ → mavi sətir · göl/kvartal yeniləndi · audit ✓.
+- **18 düzəliş səbəbi (3/3):** düzəlişdə amber + səbəb xanası, səbəbsiz düymə boz və klik heç nə etmir · səbəblə 4→3 saat, audit «… → … · səbəb: klik tur testi» · ilk yazıda səbəb xanası yoxdur ✓.
+- **15 arxiv/sil (6/6):** qeydli göl → arxiv (səbəb məcburi) · arxivdə kvartal su tarixçəsi qalır · Geri qaytar · qeydsiz göl tam silinir · Bağlar & Torpaq blokunda yalnız real göllər · kvartal sehrbazında real göllər ✓.
+- **FIX (tur zamanı tapıldı):** göl silmə yalnız `userLakeMoves`-u sayırdı, Sahə işlərindəki su faktlarını yox. 02.10·16-dan suvarma əsasən Sahə işindən yazılır → yalnız Sahə işi suvarması olan göl «qeydsiz» sayılıb TAM silinərdi, su faktları yetim qalardı. İndi say = göl qeydləri + `fwList[].water.lakeId`. Yoxlama: QA-Göl 5 → 7.
+- **Tapıntılar (kod dəyişmədi, sahib qərarı):** ① Göl kartının «Suvarır» siyahısı yalnız bağlı kvartalları göstərir — Sİ-068 Testtttt-dən 1-ci kvartala 60 m³ verib, kartda bu kvartal görünmür (qalıqda sayılır); kvartal detalında «Su mənbəyi» də yalnız QA-Göl ② kvartal sehrbazında «Su mənbəyi» = «seçilməyib», detalda isə «QA-Göl» (göl tərəfdən bağlıdır) ③ Bağlar & Torpaq → «Göllər & Suvarma» blokunun altında statik suvarma üsulu kartları (Damla / Su çəni / Kanal — «Taxıl üçün») — demo mətn kimi görünür ④ Göl → «Suvarma» axını yeni gündə davamiyyət yazılmayıbsa saxlanmır (mövcud qayda, toast izah edir).
+- Storage: snapshot (sessionStorage) → bayt-dəqiq bərpa 315 524 + reload + snapshot boşaldıldı. Desktop görünüş; ≤480px Mobil batch-də.
+
+## [2026-10-02 · 19] meta | Sessiya sonu — wiki yeniləndi
+- Backlog: «NÖVBƏTİ SESSİYA (03.10)» + Göllər tamamlanma şərti ◐ · Decisions: 02.10 dörd qərar. Kod: `agri FMS.dc.html` (02.10·1–18). Mobil ×4 köhnədir. Storage test öncəsi ilə bayt-dəqiq (309 581, 02.10·14 turdan sonra); test açarı yoxdur.
+
+## [2026-10-02 · 18] rule | Su faktının sonradan düzəldilməsi (sahib: «nə tövsiyə edirsənsə»)
+- Boş su faktını yazmaq — səbəbsiz (yeni məlumat). Yazılmış su faktını dəyişmək — amber izah + **səbəb məcburi** (≥3 hərf), audit «köhnə → yeni · səbəb: …». Rol məhdudiyyəti YOX (yazı icazəsi olan hər kəs; briqadir öz səhvini düzəldir — iz kifayətdir). Bağlı dövrdə düymə gizli (mövcud). Su haqqı mayaya girəndə dövr kilidi avtomatik tətbiq olunur.
+- Klik tur: ① su yazılmış iş → detal → «Su faktını düzəlt» → sarı izah + səbəb xanası; səbəbsiz «Yadda saxla» boz ② səbəb yaz → saxla → Audit «su faktı: … → … · səbəb: …» ③ su yazılmamış iş → «Su faktını yaz» → səbəb xanası YOXDUR.
+
+## [2026-10-02 · 17] ui | Su faktı Sahə işlərində də görünür + sonradan yazılır (sahib: «suvarmaya yalnız Göllərdən baxmalıyam?» — xeyr)
+- **Jurnal:** «Axşam: fakt» sütununda faktın altında mavi «Su: <göl> · 4 saat · 160 m³»; suvarma/fertiqasiya tamamlanıb, su yazılmayıbsa sarı «Su yazılmayıb».
+- **Detal pəncərəsi:** fakt qutularının altında su sətri + «Su faktını yaz / düzəlt» (yazı icazəsi olan, dövr kilidi xaricində): göl (və ya «göl yoxdur») · saat · həcm (nasos sərfi varsa avto) → saxla → audit «su faktı: köhnə → yeni». Köhnə (02.10 əvvəli) suvarmalara — məs. Sİ-068 — su sonradan əlavə olunur.
+- **Klik tur:** ① Sahə işləri → Sİ-068 sətrində «84 cərgə» altında sarı «Su yazılmayıb» ② göz ikonu → detalda sarı su sətri + «Su faktını yaz» ③ göl seç · 4 saat → (nasos varsa) «4 × 40 = 160 m³» → Yadda saxla → sətir mavi «Su: … · 160 m³» ④ jurnal sətrində də mavi ⑤ Göllər → göl kartında Sİ-068 suvarması, qalıq azalıb ⑥ Audit → «Sahə işləri · su faktı».
+
+## [2026-10-02 · 16] feat | SUVARMA TƏK QAPI = Sahə işləri (sahib: A + «göl yoxdur» seçimi)
+- **Problem (sahib):** suvarma iki yerdə yazılırdı — Sahə işləri «Suvarma/Fertiqasiya» (əmək, maya) və Göllər «Suvarma» (m³) → ikiqat yazı, uyğunsuzluq.
+- **İndi:** «İşi tamamla» pəncərəsində (iş növü adında «suvarma» və ya «fertiqasiya» varsa) mavi «Su» bloku: Göl (bağın gölləri; bu kvartalı suvaran avto seçilir) və ya «Göl yoxdur (su çəni / kanal)» · Neçə saat · Həcm (nasos sərfi varsa «saat × sərf» avto, yoxsa sayğacdan m³). Boşdursa/həcmsizdirsə amber izah, blok yox. Fakt `fwList[].water {lakeId|null, kvId, hours, m3, m3Mode, pump}` · audit sətrinə «· su: …».
+- **Göllər tərəfi:** göl kartı + kvartal «Bu sezon su» + qalıq + xəbərdarlıq Sahə işi faktını OXUYUR (Sİ-№ ilə); Sahə işi ləğv olunsa su da çıxır. Göl kartındakı «Suvarma» düyməsi Sahə işi formasını açır (göl kvartalı + «Suvarma» + plan mətni hazır). Göl qeydi pəncərəsində yalnız Doldurma və Səviyyə. Göldən yazılmış köhnə suvarma qeydləri (test) oxunur, ləğv oluna bilir.
+- **Klik tur:** ① Göllər → göl kartında «Suvarma» → Sahə işləri formasında kvartal + «Suvarma» + «Göldən suvarma — …» → saxla ② Sahə işləri → bu iş → «İşi tamamla» → mavi «Su» bloku, göl avto seçilib → 4 saat → «4 × 40 = 160 m³» → tamamla ③ Göllər → kartda «Son qeydlər: Suvarma · Sİ-xxx · … · 160 m³», qalıq 160 azalıb ④ Bağlar & Torpaq → kvartal → «Bu sezon su» 160 m³ ⑤ Göl seçimində «Göl yoxdur» + 2 saat + 30 m³ → kvartalda su artır, heç bir gölün qalığı dəyişmir ⑥ Sahə işini ləğv et → göl və kvartaldan su çıxır ⑦ Göl kartında «Səviyyə» pəncərəsində yalnız Doldurma/Səviyyə çipləri ⑧ «Dərmanlama» işini tamamla → Su bloku YOXDUR.
+
+## [2026-10-02 · 15] feat | Göllər: silmə/arxiv + demo göllər çıxdı (sahib: «təklif etdiklərini elə»)
+- **Sil / Arxiv** (göl redaktə pəncərəsində, yalnız Sahib): qeydi olan göl → ARXİV (səbəb məcburi; siyahıdan, kvartal su mənbəyi seçimindən, xəbərdarlıqlardan çıxır; kvartalların su tarixçəsi qalır) · qeydsiz göl → tam silinir · Göllər bölməsinin altında «Arxiv göllər (N)» + «Geri qaytar» (Sahib) · audit: arxivə göndərildi / silindi / arxivdən qaytarıldı.
+- **Demo göllər:** Bağlar & Torpaq → «Göllər & Suvarma» bloku indi REAL göllərdən (ad · status · həcm · qalıq zolağı · mənbə · kvartallar); boşdursa izah sətri. Kvartal sehrbazının «Su mənbəyi» seçimi real göllərdən (bağa görə). Kvartal detalında demo «Göl №1» artıq yazılmır. Köhnə kvartallarda demo `waterSrc:'g1'` dəyəri qalır, sadəcə göstərilmir.
+- **Sizin iş:** Göllər → «QA-Göl» → Redaktə → «Sil / Arxiv» → səbəb «test gölü» → Arxivə göndər (4 test qeydi var → arxiv).
+- **Klik tur:** ① Göllər → istənilən göl → Redaktə → solda qırmızı «Sil / Arxiv» (Sahibdə) ② qeydli gölün pəncərəsində «arxivə gedir» izahı + səbəbsiz düymə boz ③ arxivlə → kart itir, altda «▸ Arxiv göllər (1)» → aç → «Geri qaytar» ④ qeydsiz yeni göl → «Sil» → tam silinir ⑤ Bağlar & Torpaq → Göllər & Suvarma blokunda yalnız real göllər, «78%» demo kartları yoxdur ⑥ kvartal → Redaktə → Su mənbəyi siyahısında real göllər.
+
+## [2026-10-02 · 14] qa | Göllər v1 klik turu — özüm real kliklə: 9/9 PASS · 2 fix · sənəd sahibə
+- Sənəd: `hesabat/Klik-tur Göllər v1 - 2026-10-02.dc.html` (hər addım: klik → görməlisən → nəticə + skrinşot `screenshots/goller-tur/`).
+- **FIX 1:** formada ard-arda seçimlər (mənbə/kvartal) köhnə state ilə bir-birini silirdi → `lkSetF/lmSetF` + çip toggle-ları funksional setState. **FIX 2:** mənbəsiz göldə boş başlıq → «yazılmayıb». + bütün göl inputlarına `min-width:0` (dar ekranda grid daşmasının qarşısı).
+- **Sahibə 2 sual:** ① göl silmə yoxdur (Reyestr tabı çıxdı) — yaddaşda verifier-dən qalmış «QA-Göl» + 4 qeyd var; təklif: Sahib · qeydli göl → arxiv ② Bağlar & Torpaq demo göl kartları + kvartal detalında demo «Göl №1» real göllə yan-yana.
+- Keçilmədi: Operator/Aqronom rolu, ≤480px. Storage: snapshot → bayt-dəqiq bərpa (309 581) + reload.
+
+## [2026-10-02 · 13] feat | GÖLLƏR v1 · Hissə 5 — aşağı səviyyə xəbərdarlığı + «neçə gün çatar» (qaralama B8)
+- **Hədd göl kartındadır** (formada «Aşağı səviyyə xəbərdarlığı %», defolt 30; lotun warnDays nümunəsi — hər gölün öz həddi). Audit diff-də «hədd X% → Y%».
+- **Kartda:** qalıq < hədd → amber «Səviyyə həddən aşağıdır: N% · hədd X%»; zolaq rəngi həddən asılı (aşağı qırmızı, hədd+15-ə qədər sarı) · «Bu sürətlə ≈ N gün çatar» = qalıq ÷ son 14 günün orta suvarması (yalnız həcmli suvarma).
+- **Xəbərdarlıqlar:** yeni kateqoriya «Göllər» · ① səviyyə həddən aşağı (+ neçə gün çatar) ② son ölçüdən 7 gündən çox keçib (yalnız ən azı bir ölçü olan göldə — boş göllər lenti doldurmur). Status «Plan»/«Tikilir» göllər siqnal vermir. Klik → Göllər.
+- **Klik tur:** ① göl redaktə → hədd 30 ② Səviyyə 60 sm (dərinlik 3 m → 20%) → kartda amber «20% · hədd 30%», zolaq qırmızı ③ Xəbərdarlıqlar → «Göllər · 1» çipi → «… su səviyyəsi aşağıdır» → klik Göllər açır ④ 4 saat × 40 suvarma → «≈ N gün çatar» ⑤ hədd 15 → amber itir ⑥ statusu Plan → siqnal itir ⑦ ≤480px.
+- **Göllər v1 məcburi bəndləri (B1–B7) kodda ☑.** Şərti B8 (hədd) ☑ indi; B9 su haqqı · B10 göl xərcləri · B11 GlobalGAP — sahib cavabı gözləyir.
+
+## [2026-10-02 · 12] feat | GÖLLƏR v1 · Hissə 4 — kvartal üzrə su (qaralama B6)
+- **Bağlar & Torpaq → kvartal detalı:** «Su mənbəyi» indi real göllərdən (gölün kvartal siyahısı + köhnə sehrbaz əlaqəsi `waterSrc`; demo göl adı yalnız real uyğunluq yoxdursa) · yeni «Bu sezon su»: m³ · m³/ha (kvartal sahəsi) + «N suvarma · X saat · sezon dd.mm.yyyy-dən» (+ həcmsiz suvarma sayı). Klik → Göllər bölməsi. Sezon = bağ + məhsulun açıq sezonunun başlanğıcı.
+- **Göl kartı → Suvarır:** hər kvartalın yanında «bu sezon X m³».
+- **Footing:** hər iki rəqəm EYNİ `userLakeMoves` suvarma qeydlərindən (ləğvsiz) yığılır → göl tərəfi = kvartal tərəfi.
+- **Klik tur:** ① Göllər → göl (1-ci kvartal bağlı) → Suvarma 4 saat × 40 = 160 m³ ② göl kartında «Alma bağı · 1-ci kvartal — bu sezon 160 m³» ③ Bağlar & Torpaq → 1-ci kvartal → «Su mənbəyi: <göl adı>» + «Bu sezon su: 160 m³ · X m³/ha · 1 suvarma · 4 saat» ④ yazıya klik → Göllər açılır ⑤ suvarmanı ləğv et → kvartal detalında blok itir ⑥ ≤480px.
+
+## [2026-10-02 · 11] feat | GÖLLƏR v1 · Hissə 3 — təxmini qalıq + itki (qaralama B5) + həcmsiz suvarma boşluğu (sahib təsdiqi)
+- **Qalıq:** son səviyyə ölçüsü m³-ə çevrilir (% → həcm × %; sm → həcm × sm ÷ dərinlik — göl düzbucaqlı fərz edilir [ehtimal]) + ondan SONRAKI doldurmalar − suvarmalar. Kartda «≈ X m³ · N%» + zolaq (<20% qırmızı, <40% sarı) + izah sətri. Ölçü/həcm/dərinlik yoxdursa nə lazım olduğu yazılır. Mənfi və ya həcmdən çox → amber «qeydlər ölçü ilə uyğun deyil».
+- **İtki:** son iki ölçü arası gözlənilən − faktiki = itki (buxarlanma + sızma + qeydsiz suvarma), gündəlik orta ilə; mənfidirsə «qeydsiz giriş (yağış / yazılmamış doldurma)».
+- **Zəif nöqtə (həcmsiz suvarma):** ① suvarma formasında nasos sərfi yoxdursa xana çıxır → həcm «saat × sərf» ilə hesablanır və sərf göl kartına yazılır (audit «nasos — → X, suvarma formasından») ② kartda amber «N suvarmada həcm yoxdur — qalıq dəqiq deyil». Məcburi həcm RƏDD (sərt blok yox qaydası).
+- **Klik tur:** ① həcm 12 000, dərinlik 3 m göl → «Qalıq üçün ilk səviyyə ölçüsünü yazın» ② Səviyyə 180 sm → «≈ 7 200 m³ · 60%» ③ Doldurma 500 → 7 700 ④ Suvarma 4 saat × 40 → 7 540, izahda «+ doldurma 500 − suvarma 160» ⑤ Səviyyə 170 sm → yeni qalıq 6 800 + «itki: 740 m³ · N gündə» ⑥ nasossuz göldə suvarma → formada «Nasos sərfi» xanası → 30 yaz · 2 saat → «2 × 30 = 60 m³» → saxla → kartda nasos 30 m³/saat ⑦ nasossuz, sərf yazmadan suvarma → kartda amber «1 suvarmada həcm yoxdur» ⑧ suvarmanı ləğv et → qalıq geri qayıdır ⑨ ≤480px.
+
+## [2026-10-02 · 10] feat | GÖLLƏR v1 · Hissə 2 — doldurma · səviyyə ölçüsü · suvarma qeydləri (qaralama B2–B4)
+- **Data:** yeni `userLakeMoves[]` {id GL…, lakeId, kind fill|level|irr, date, who, when, note; fill: m3, src · level: lvl, unit sm|%, pct (sm + dərinlik varsa) · irr: kvId, hours, m3, m3Mode calc|meter, pump}. persist + load + avto-audit etiketi əlavə olundu.
+- **Kartda:** 3 düymə (Suvarma · Doldurma · Səviyyə, 44px) · «Son ölçü: X sm · N gün əvvəl» (ölçü yoxdursa və ya >7 gün → amber) · son 3 qeyd · «Bütün qeydlər (N)» → 20-lik səhifələmə + «Ləğv» (Sahib və ya müəllif; səbəb məcburi; qeyd silinmir, xətli qalır).
+- **Forma (telefonda 1 ekran):** növ çipləri (Suvarma/Doldurma/Səviyyə) · tarix (gələcək → amber, blok yox) · **Suvarma:** kvartal (gölün kvartalları; 1 dənədirsə avto) · saat* · həcm: nasos sərfi varsa «saat × sərf» canlı hesab, yoxsa «sayğacdan m³»; həcmsiz suvarma amber ilə yazılır · **Doldurma:** m³* + haradan (gölün mənbələri) · **Səviyyə:** sm (reyka) və ya % · sm + göl dərinliyi → «≈ N%». Audit modul «Göllər».
+- **Qəsdən yoxdur:** dövr kilidi (pul yoxdur — kilid Maliyyə + sahə işi əhatəsindədir) · qalıq hesabı (Hissə 3).
+- **Klik tur:** ① Göllər → kartda «Səviyyə hələ ölçülməyib» (sarı) + 3 düymə ② Suvarma → kvartal seç · 4 saat → (nasos 40) «4 × 40 = 160 m³» → saxla → «Son qeydlər»də «Suvarma · bu gün · … · 4 saat · 160 m³ (saat × sərf)» ③ nasossuz göldə Suvarma → «Sayğacdan» xanası; boş saxla → amber «həcm yoxdur», yazılır ④ Doldurma 500 m³ · Kanal → qeyd ⑤ Səviyyə 180 sm (dərinlik 3 m) → «≈ 60%» → kartda «Son ölçü: 180 sm · bu gün» (sarı itir) ⑥ saatsız/kvartalsız saxla → qırmızı səbəb mətni ⑦ «Bütün qeydlər (3)» → Ləğv → səbəbsiz düymə sönük → səbəblə → xətli + «ləğv: …» ⑧ Audit: suvarma / doldurma / səviyyə ölçüsü / ləğv edildi ⑨ reload → qeydlər qalır ⑩ ≤480px: 3 düymə bir sırada, forma daşmır.
+
+## [2026-10-02 · 9] ui | Reyestr → «Göllər» tabı çıxarıldı (sahib: ayrıca Göllər bölməsi var). Səbəb: eyni `userGoller` datasına iki giriş qapısı idi — redaktə tək yerdə (Göllər bölməsi). Data/kod məntiqi qalır (tab sadəcə siyahıdan çıxıb). Klik tur: Reyestr → tab sırasında «Göllər» yoxdur; Göllər bölməsində göllər eynidir.
+
+## [2026-10-02 · 8] feat | GÖLLƏR v1 · Hissə 1 — ayrıca «Göllər» bölməsi + göl kartı (qaralama B1; sahib: «başla», cavablar gəlməyib → tövsiyə ilə)
+- **Nav:** «Göllər» (Aqronomluq-dan sonra; A11-A, 05.08 qərarı). İcazə defoltu: Operator tam (A10 tövsiyəsi: suvarmaçı/briqadir yazır), Aqronom baxır. Səhifə başlığındakı ümumi «+» bu bölmədə gizlidir.
+- **Kart:** ad · bağ («Bütün bağlar»da) · status · Həcm (m³; ölçülərdən hesablanıbsa «en × uzunluq × dərinlik») · Nasos sərfi (m³/saat) · Mənbə çipləri · Suvarır (kvartallar) · qeyd · Redaktə. Boş vəziyyət kartı.
+- **Forma (yeni/redaktə):** Ad* (bağ daxilində təkrar ad blok) · Bağ · Status (Aktiv/Tikilir/Plan) · Necə dolur (çox seçim: Kanal/çay · Quyu · Yağış/qar · Başqa göldən) · Həcm: «m³ yazıram» və ya «ölçülərdən» (canlı = m³) · həcm yoxdursa amber izah (blok yox) · Nasos sərfi · kvartal çipləri (bağın aktiv kvartalları) · Qeyd. Hamısı 44px. Audit modul «Göllər» (yaradıldı / redaktə + nə dəyişdi).
+- **Data:** `userGoller` (Reyestr R1 ilə EYNİ massiv) + yeni sahələr `id, src[], vol, dims, pump`; `source` mətni çiplərdən yığılır → Reyestr cədvəli işləməyə davam edir. Köhnə sətirlər (id-siz) ad ilə tanınır, ilk redaktədə id alır. Miqrasiya YOXDUR (yükləmədə yaddaşa yazı yoxdur). Suvarır = `kvIds` ∪ kvartal sehrbazındakı `waterSrc`.
+- **Toxunulmayan:** Bağlar & Torpaq → «Göllər & Suvarma» demo kartları (4 demo göl) qalır, başlığa «Göllər bölməsi →» keçidi əlavə olundu. Demo göllər yeni bölmədə görünmür (yalnız real göllər).
+- **Klik tur:** ① sol menyu → «Göllər» → boş vəziyyət (və ya mövcud Reyestr gölləri) ② «+ Yeni göl» → Ad «Test göl» · Kanal/çay + Yağış · «Ölçülərdən» 50 × 80 × 3 → «= 12 000 m³» · nasos 40 · 1-ci kvartal → Yadda saxla ③ kartda 12 000 m³ · 50 × 80 × 3 m · 40 m³/saat · 2 mənbə çipi · «Alma bağı · 1-ci kvartal» ④ Redaktə → ad boşalt → Yadda saxla sönük; eyni bağda mövcud adı yaz → qırmızı xəta ⑤ həcmi sil → amber izah, saxlamaq olur → kartda «yazılmayıb» sarı ⑥ Audit jurnalı → «Göllər · yaradıldı / redaktə» ⑦ Reyestr → Göllər tabında eyni göl, mənbə «Kanal / çay + Yağış / qar» ⑧ Operator rolu: menyuda Göllər var, yaza bilir; Aqronom: baxır, «+ Yeni göl» yoxdur ⑨ ≤480px: kartlar tək sütun, forma üfüqi daşmır.
+
+## [2026-10-02 · 7] docs | Aqronom + Göllər qəbul meyarı QARALAMASI yazıldı (tamamlanma şərti)
+- `hesabat/Qəbul meyarları QARALAMA - Aqronom və Göllər - 2026-10-02.md`: hər bölmə üçün v1 məcburi (yoxlana bilən cümlə) · şərti (cavab №) · v2 · yekun klik-tur ssenarisi. Əsas: 25.09 sual sənədləri (cavabsız) + N9 + araşdırma. Kod dəyişmədi. Sahib ✓/✗ gözlənilir.
+
+## [2026-10-02 · 6] ui | Maya düsturu — ⓘ KLİKLƏ açılır, × və ya ⓘ ilə bağlanır (sahib: desktopda da belə olsun; mobil-də hover yoxdur). «Bağ üzrə sort mayası» başlığı, 44px hədəf. Klik tur: ⓘ bas → başlıq altında düstur → × bas → bağlanır.
+
+## [2026-10-02 · 5] ui | Maya düsturu ipucu kimi qaytarıldı (sahib: «qaytarmaq istəyirsənsə qaytar»): «Bağ üzrə sort mayası» başlığında ⓘ + mouse üstündə düstur; «Kvartallar üzrə» → MAYA sütun başlığında eyni ipucu. Ekranda əlavə sətir yoxdur. Klik tur: başlığın üstünə mouse gətir → düstur görünür.
+
+## [2026-10-02 · 4] ui | «ⓘ Necə hesablanır» bloku silindi (sahib: «lazım deyil»). Maya düsturu və sezon izahı ekranda göstərilmir; JS dəyərləri (mayaHow*) istifadəsiz qalır, zərərsiz. Klik tur: Maya dəyəri → «Diqqət» kartından sonra birbaşa «Bağ üzrə sort mayası».
+
+## [2026-10-02 · 3] ui | Maya dəyəri: «Diqqət (N)» kartı + Proqnoz cədvələ köçdü (sahib formu: hər ikisində 1-ci variant)
+- **Xəbərdarlıqlar:** 3 rəngli banner (Məxrəc · Cavan kvartallar · Yığımsız kvartallar) → bir «Diqqət · N» kartı, hər problem 1 sətir (başlıq + rəqəm) + «Ətraflı ▸» (tam mətn klikdə). Yalnız Məxrəc amber (rəqəmi yanlışlaşdırır), qalan ikisi neytral (izahdır). Səbəb: Adobe Spectrum — eyni anda çox banner göstərilmir; alert blindness. 2 boz izah sətri (#94a3b8, kontrast ~2,6:1 < 4,5) → «ⓘ Necə hesablanır ▸» (açılanda #334155).
+- **Proqnoz:** ayrıca blok silindi → «Kvartallar üzrə» başlığında «Proqnoz · N» düyməsi; basanda cədvələ «Gözlənilən (t)» + «Proqnoz maya» sütunları və bənövşəyi izah sətri əlavə olunur. Bağ filtri/sıralama ortaqdır. Xananı boşaldıb Saxla = silinir (audit, köhnə məntiq). Xana klikində sətir açılmır (stopPropagation). `userForecast` modeli dəyişmədi; düymə vəziyyəti saxlanmır (hər girişdə bağlı).
+- **Klik tur:** ① Maya dəyəri → yuxarıda bir «Diqqət · 3» kartı, 3 qısa sətir; Məxrəc sarı, digərləri ağ ② «Ətraflı ▸» → tam mətn açılır, «Bağla ▴» bağlayır ③ «Necə hesablanır ▸» → 2 izah tünd rəngdə ④ Proqnoz bloku YOXDUR ⑤ «Kvartallar üzrə» → «Proqnoz» → 2 bənövşəyi sütun; Alma bağı · 1-ci kvartal 15 t görünür ⑥ Nar bağı · 1-ci kvartal xanasına 2 yaz (sətir açılmamalı) → Saxla → proqnoz maya çıxır, düymə «Proqnoz · 2» ⑦ xananı boşalt → Saxla → silinir, «Proqnoz · 1» ⑧ «Proqnoz» yenidən bas → sütunlar gizlənir ⑨ ≤480px: kart sətirləri sarılır, cədvəl üfüqi scroll.
+
+## [2026-10-02 · 2] ui | Proqnoz bloku — yalnız doldurulmuş kvartallar (sahib: variant C)
+- Səbəb (sahib): 40 kvartalda hər biri boş input sətri olardı. İndi sətir yalnız proqnozu olan və ya yeni əlavə olunan kvartalda görünür; başlıqda «N / M kvartal» + «+ Proqnoz əlavə et» seçimi (qalan kvartallar, ad · xərc). Proqnoz yoxdursa blok bir başlıq sətridir. Sətirdə × — saxlanmış proqnozu silir (audit), saxlanmamışı sadəcə gizlədir. Data modeli (`userForecast`) dəyişmədi.
+- **Klik tur:** ① Maya dəyəri → Proqnoz başlığında «1 / 5 kvartal», cədvəldə yalnız Alma bağı · 1-ci kvartal (15 t) ② «+ Proqnoz əlavə et» → Nar bağı · 1-ci kvartal → yeni boş sətir ③ 2 yaz → Saxla → «2 / 5», seçimdən Nar çıxır ④ × → sətir itir, «1 / 5», Auditdə «Nar bağı · 1-ci kvartal: gözlənilən məhsul → silindi» ⑤ ≤480px: başlıq sarılır, cədvəl üfüqi scroll-wrapper-dədir.
+
+## [2026-10-02 · 1] ui | Maya dəyəri tabından «Göndərmələr — partiya mayası» cədvəli çıxarıldı (sahib)
+- Səbəb: eyni cədvəl 01.10-dan ayrıca «Göndərmələr» tabında var (filtr + səhifələmə ilə). Maya tabında təkrar idi və səhifələnmədən bütün sətirləri çəkirdi (DOM). 35 sətir markup silindi; `shipRows` hesabı qalır (Göndərmələr tabı istifadə edir). Data/maya toxunulmadı. Mobil ×4 — mərhələ sonunda.
+- **Klik tur:** ① Maliyyə → Maya dəyəri → «Bağ üzrə sort mayası» cədvəlindən sonra sarı «Göndərmələr» bloku YOXDUR, birbaşa Proqnoz bloku gəlir ② Maliyyə → Göndərmələr → eyni sətirlər (GS-030…) Tam maya / Net mənfəət ilə görünür.
+
+## [2026-10-01 · 13] meta | Sessiya sonu — wiki yeniləndi
+- Backlog: «NÖVBƏTİ SESSİYA (02.10)» başlanğıc nöqtəsi yazıldı (22 · qaralama · qalan P2 · sahib yoxlamaları) · Decisions: 01.10 sahib qərarları bloku. Kod: `agri FMS.dc.html` — Task 19, 23, 27, 28 (yoxlama), Göndərmələr bölməsi, 29/14 (artıq var), 15 + 15b. Mobil ×4 hələ köhnədir. Storage 303 229, test açarı yoxdur.
+
+## [2026-10-01 · 12] feat+qa | Task 15b — material kateqoriyası KATALOQDAN (sahib: «addan seçməsin»)
+- **Kod:** Reyestr material formasında «Kateqoriya *» (İnventar / Gübrə-dərman / Ting) — köhnə «Dərman/gübrə» quş işarəsini əvəz edir (Gübrə-dərman → PHI/doza sahələri açılır) · Ting seçiləndə «Hansı bitkinin tingi *» · `userRegMats.cat/crop` · `matCatOf`: əvvəl kataloq, yalnız kateqoriyasız köhnə/baza sətirlərdə addan təxmin (`_matCatGuess`) · alışda ting partiyasına `crop` kataloqdan yazılır.
+- **Tapılan əlavə səhv:** istifadəçinin aldığı ting partiyasında `crop` YOX idi → Əkmə forması onu heç vaxt görmürdü (yalnız demo «Ting (alma)» görünürdü). Düzəldi.
+- **Test:** «QA Golden 2 yaş» (adında «ting» yox) → Ting/Alma · Anbarda Ting 4→5 qeyd · Əkmə ting siyahısında 50 ✓ · tamamlama sərfində YOX ✓ · storage bayt-dəqiq 303 229 + reload.
+- **Qalır:** baza (sistem) kataloq sətirləri redaktə olunmur → onlarda addan təxmin qalır (hamısı düzgün adlıdır). Köhnə istifadəçi materialları: kateqoriya boşdursa Reyestrdə redaktə → seçmək lazımdır.
+
+## [2026-10-01 · 11] qa+fix | Task 29 · 14 · 15
+- **Task 29 (tabel aylara):** ARTIQ VAR — Sahə işləri → «Davamiyyət tabeli»: ay seçimi (`davAy`, defolt cari ay), bütün sayğaclar ayla süzülür. Kod dəyişmədi.
+- **Task 14 (tamamlamada çox material):** ARTIQ VAR — «İşi tamamla» → Material sərfi → «+ material» (hər sətir öz partiyası, siyahı ən köhnədən). Yalnız Reyestrdə «material tələbi» açıq iş növlərində görünür. Test: QA saxta qeyd (yaddaşa yazılmadı) → 2 sətir ✓.
+- **Task 15 (ting/inventar):** 2 boşluq tapıldı və düzəldi: ① tamamlamada ting sərf kimi seçilə bilirdi (ağac sayı artmadan xərc mayaya düşərdi) → çıxarıldı; ② Əkmə forması tingi yalnız «Ting…» adı ilə tanıyırdı, anbar isə «calaq/şitil»i də ting sayırdı → hər ikisi `matCatOf` ilə eyni qayda. Test: tamamlama siyahısında Ting yox, Parsinka var ✓ · storage bayt-dəqiq 301 816 + reload.
+- **Qalan risk [Ehtimal]:** kateqoriya addan törəyir — adında açar söz olmayan ting (məs. «Golden 2 yaş») İnventar sayılar. v2: alışda kateqoriya seçimi.
+
+## [2026-10-01 · 10] plan | Task 22 (zay məhsul) — 02.10-a saxlanıldı
+- Sahib sualları sahədə dəqiqləşdirəcək: ① zay satılır/atılır ② sort+kvartal bilinirmi ③ nə vaxt ayrılır (yığım/çeşidləmə/saxlama) ④ normal ildə zay faizi. Cavabdan sonra 2 variant rəqəmli nümunə ilə.
+
+## [2026-10-01 · 9] qa | Task 28 — Quba → Test 12 parsinka (TR-003, 26.09) yoxlaması · PASS, kod dəyişmədi
+- Pul: kassaya DÜŞMÜR (kind:anbar, kassa jurnalında yoxdur) ✓ · Anbar: Quba partiyasından 12 çıxdı (matDeltas), Test anbarında 12 ədəd «7 ₼/ədəd» yarandı ✓ · Borc: 12×7 = 84 ₼, «Test → Quba» borclu; Balanslar → Bağlararası: Test Qubaya net 85 ₼ (84 + KS-017 1 ₼) ✓ · Audit sətri var ✓ · Maya: transfer anında heç bir bağın mayasına düşmür; Test-də sərf/quraşdırma olanda Test-in mayasına (sərmayə tipi) — sahib qərarı «borc» ilə uyğun.
+- Qeyd: mənbə partiya (#3) qiymətsiz görünür, amma dəyər 7 ₼ `matPriceOf`-dan gəlir (qiymət düzəlişi) — gözlənilən.
+- Borc hələ qaytarılmayıb (TR-003 açıq). Storage toxunulmadı (yalnız oxu), 301 816.
+
+## [2026-10-01 · 8] ui | Göndərmələr: sezon filtri + oxunaqlı başlıq (sahib)
+- Filtr sırasına «Bütün sezonlar / Sezon YYYY» seçimi (defolt hamısı). Sezon = satış tarixinin düşdüyü bağ+məhsul sezonunun başlanğıc ili (`seasonAt`); sezon qeydi yoxdursa satış ili. Açıq/Sonlandırılmış sayğacları və cəm sezona görə.
+- Boz izah mətni silindi; yerinə 3 rəqəm kartı: Göndərmə · Gəlir · Net mənfəət (+ «N tam-mayalı · M natamam»).
+- Test: Quba → «Sezon 2026», kartlar 16 / 7 288.50 / −590 157.02 · storage bayt-dəqiq + reload.
+
+## [2026-10-01 · 7] feat+qa | Göndərmələr ayrıca bölmə + xatırlatma günü (sahib: hamısı təsdiq)
+- **Kod:** Maliyyə → yeni tab «Göndərmələr» (Maya dəyəri ilə Saxlama lotları arasında); blok Gəlir-dən köçdü · Açıq / Sonlandırılmış / Hamısı (defolt Açıq, sayğaclı) + axtarış (sənəd/alıcı/məhsul) + 20 sətir/səhifə «Daha çox» · cəm filtrə görə · «+ Yeni gəlir» bu tabda gəlir formasını açır.
+- **Xatırlatma günü (lotun warnDays nümunəsi):** Yeni gəlir formasında «Göndərmə xatırlatması (gün)» (defolt 30, `rec.shipWarnDays`) · partiya kartında dəyişmək olur (`userShipWarn{id:gün}`, blur-da yazılır + audit) · hədd keçəndə sətirdə amber «N gündür açıqdır · hədd X» · Xəbərdarlıqlar: ≤3 ayrıca, çox olanda BİR yığım siqnalı. Köhnə satışlarda (sahə yox) 30 gün.
+- **Test:** 27 göndərmə → səhifə 20 + «7 qalıb» · GS-030 hədd 30→5 (audit) → «7 gündür açıqdır · hədd 5» · sonlandır → Açıq 26 / Sonlandırılmış 1 · axtarış «Aaf» → 6 · xəbərdarlıq Quba: «14 göndərmə xatırlatma həddini keçib» · DOM 679 · storage bayt-dəqiq 301 542 + reload.
+- **Tapıntı:** mövcud datada 25 göndərmə artıq 30 günü keçib (iyul–avqust test satışları) → yığım siqnalı edildi ki, lent dolmasın.
+
+## [2026-10-01 · 6] ui | Task 27: düymə «Göndərməni sonlandır» adı ilə pəncərənin sağ-aşağısına, «Bağla»-nın yanına (lot kimi); «Yenidən aç» da ora. Mətnlər «bağlandı»→«sonlandırıldı». Sahib sualı: Göndərmələr cədvəli böyüyəcək — filtr/səhifələmə təklif edildi, təsdiq gözlənir.
+
+## [2026-10-01 · 5] feat+qa | Task 27 İCRA — göndərməni bağlamaq (donmuş partiya kartı) · klik tur 8/9
+- Sahib: «satdın, çatdı, bitdi — niyə açıq qalsın?» (Maliyyə → Gəlir → Göndərmələr). Lot bağlama artıq var idi.
+- **Kod:** `userShipClosed{saleId:{who,when,w,full,net,pct,rows,tot}}` (persist+load) · partiya kartında «Göndərməni bağla» / «Yenidən aç» (yalnız Sahib; açmada səbəb məcburi) · bağlı kart və Göndərmələr cədvəli DONMUŞ snapshot-dan · «+ Xərc əlavə et» gizli · məsrəf formasında bağlı göndərmə seçimdən çıxır + saxlama bloku · natamam mayalı yük bağlanmır · audit.
+- **Test:** GS-030 bağla → snapshot 32/+16 · cədvəldə «bağlı» · seçimdən çıxdı · səbəbsiz açma blok · səbəblə açıldı · renderVals ✓ · storage bayt-dəqiq 299 438 + reload. Klik tur 8/9: 7-ci bənd (bağlı göndərməyə xərc saxlama bloku) yalnız kodda yoxlandı, 9-cu (natamam mayalı yük) canlı keçilmədi.
+
+## [2026-10-01 · 4] feat+qa | Task 23 İCRA — tara ilkin qalığı + amortizasiya mayaya · klik tur 7/8
+- **Kod:** tara növündə `life` (il, defolt 5) + «İlkin qalıq (say)» (yalnız qəbzsiz növdə; varsa qiymət MƏCBURİ) → `sayim` qəbzi `ilkin:1`, pul qeydi yoxdur · `taraAmort` getter: partiyalar (alış / ilkin / müsbət sayım) × növ qiyməti ÷ (ömür×12) hər ay; itki/satış/qaldı/əskik sayım FIFO azaldır; köçürmə partiyanı qəbul edən bağa daşıyır · maya: `_addPool(farm, AAAA-AA-15, amt)` (hektar payı) · izahat: «Tara amortizasiyası» sətirləri (TAM-AAAA-AA).
+- **Test:** T23-Bim 120×12 ₼ Quba → TA-029 · maliyyə eyni · izahatda 10 amortizasiya sətri · renderVals 4 görünüş ✓ · storage bayt-dəqiq 298 882 + reload.
+- **Qalır (v2):** itki ziyanı tam qiymətlə (amortizasiya çıxılmır) · köhnə qiymətsiz növlər amortizasiyasız.
+- **Diqqət (sahibə):** mövcud qiymətli tara növləri üçün amortizasiya İNDİDƏN mayada görünür → maya rəqəmləri artdı (gözlənilən).
+
+## [2026-10-01 · 3b] decision | Sahib formu: Task 19 ①–④ təsdiq · bağ (ferma) silmə LAZIM DEYİL · Task 27 «qalıq ziyan + bağla» · Task 28 BORC (alan bağ qaytarır)
+- Task 27 tapıntısı: lot bağlama (qalıq→ziyan) ARTIQ VAR (Saxlama lotu → Lotu yekunlaşdır, yalnız Sahib). Sahibin qeydi ehtimal «Maya → Göndərmələr — partiya mayası» cədvəlinədir — orada bağlama yoxdur. Dəqiqləşdirmə soruşulur.
+
+## [2026-10-01 · 3] decision | Task 23 — qayıdan tara AMORTİZASİYA ilə mayaya (sahib: A)
+- Sahib sualı: «tara alınırsa mayaya girməlidir, sərmayə olmamalıdır?». Cavab: qismən haqlıdır — indi qayıdan taranın dəyəri mayaya heç vaxt düşmür (12.08 «amortizasiya v1-ə girmir» boşluğu). Amma bütöv alış mayaya yox: çox dövrlü qayıdan qab PP&E-dir, ömrü üzrə amortizasiya (KPMG IAS 2.3(b) · IFRIC 2008 · CAS-9 istifadə sayına bölgü).
+- **QƏRAR A:** birdəfəlik tara → dərhal maya (var) · qayıdan tara → alış SƏRMAYƏ qalır + tara növündə «ömür (il)» (defolt 5) → hər sezon alış÷ömür bağın mayasına · itki → qalıq dəyər ziyan · ilkin qalıq SAY + QİYMƏT.
+- Decisions-a yazılır; kod Task 23 icrasında.
+
+## [2026-10-01 · 2] fix | Task 19: yeni kvartal silinmirdi (sahib skrinşotu — Nar bağı)
+- **Səbəb (01.10·1 mənim kodum):** kvartal sehrbazının öz quraşdırma materialları (Anker, Məftil, Tros, Suvarma şlanqı, Gripler — `state:sahede`, `price:'—'`) «bağlı qeyd» sayılırdı → boş kvartal arxivə yönləndirilirdi.
+- **Fix:** bu materiallar kvartalın tərkibidir, sayılmır və kvartalla birgə silinir (köhnə davranış). Yoxlama: Nar 1-ci kv → «Kvartalı sil?» qırmızı · tam silmə. Sahib özü silir (real data). Storage bayt-dəqiq 298 882 + reload.
+- **Düzəliş:** Task 19 sahibin «bəli»si ilə yox, TÖVSİYƏLƏRLƏ qurulub — sahib suallara hələ cavab verməyib (01.10). Təsdiq soruşulur.
+
+## [2026-10-01 · 1] feat+qa | Task 19 İCRA — kvartal arxivi + klik tur 8/9 PASS (1 keçilmədi)
+- **Sahib qərarları (01.10):** P1 suallarının hamısına «bəli» · Task 22 AYRICA (araşdırma, əlavə sual riski) · işçinin öz pulundan ödəməsi (işçiyə borc) — hələlik SAXLANIR, task deyil · Aqronom/Göllər qəbul meyarı qaralaması yazılır (söhbət gözlənilir).
+- **Tapıntı:** bağ (ferma) silmə UI-da yoxdur; risk yalnız kvartal silməsində idi.
+- **Kod:** `userKvArchive{id:{who,when,iso,reason}}` (persist + load) · `kvArch/kvArchAfter` · silmə modalı: bağlı qeyd (əkmə/iş/material/maliyyə) varsa → arxiv, səbəb məcburi (amber), yoxdursa köhnə tam silmə · arxiv kvartal Bağlar & Torpaq siyahısından, KPI/sahədən, «əkməsiz kvartal» amberindən, yeni qeyd seçimlərindən çıxır (`kvOptsSorted(arr,cur)` cari dəyəri saxlayır) · `this.kvartals` dəyişmir → maya/hesabat eyni · arxiv tarixindən sonrakı qrup xərci arxiv kvartala bölünmür · «Arxiv kvartallar (N)» bloku, «Geri qaytar» yalnız Sahib · audit «arxivə göndərildi / arxivdən qaytarıldı».
+- **Test:** klik tur 8/9 PASS, 9 (boş kvartalın tam silinməsi) canlı keçilmədi + qeyri-Sahib rolunda «Geri qaytar» gizlənməsi yoxlanmadı (task sənədində) · maya 24 açar hash eyni · renderVals 5 görünüş ✓ · storage bayt-dəqiq 296 615 + reload, snapshot JS dəyişənində idi (açar yaradılmadı).
+- MOBİL ×4 — mərhələ sonunda (Task 5/25/11/19).
+
+## [2026-09-30 · 6] docs | GÜN YEKUNU — sahib qeydləri: 3 task bağlandı (5 · 25 · 11)
+- **Plan:** sahibin 29 qeydi → `hesabat/Sahib qeydləri - 29 task - 2026-09-30.md` (hər qeyd = task: növ · prioritet · indi · edirik · etmirik · suallar). Sıra P1 → P2 → P3 → P4, hamısına baxılır.
+- **☑ Task 5** kassa icazəsi (şəxs × bağ × verir/qəbul, default yox) — klik tur 12/12. **☑ Task 25** dövr kilidi həvaləsi — 10/10. **☑ Task 11** ad dəyişikliyi xəritəsi — 7/7. Təfsilat 30.09·1–5.
+- **Yan fixlər:** Audit jurnalı səhifələndi (donma səbəbi) · çıxışda modallar bağlanır · Mühasib «yalnız baxır» həvalə yazısını bloklayırdı · İstifadəçilər izah mətni.
+- **Qaydalar CLAUDE.md-yə:** hər bitən taskda klik tur + özüm real kliklərlə keçib hesabat · testdən əvvəl iframe reload · bərpadan sonra dərhal reload.
+- **Sabah:** Task 19 (suallar verilib, cavab gözlənilir) → Backlog «NÖVBƏTİ SESSİYA (01.10)».
+- Storage yekun: 295 482 bayt (bu günün test öncəsi ilə eyni), test açarı yox. MOBİL ×4 hələ yenilənməyib (mərhələ sonu).
+
+## [2026-09-30 · 5] feat+qa | Task 11 İCRA — ad dəyişikliyi xəritəsi + klik tur 7/7 PASS
+- Kod: `_alMap/aliasOf/_alRec/_alStrip/userMatsA` · finList/finPaysAll/ekmeler/materials/taraCalc oxunuşu çevrilir, əsl ad `r._al`-da · **persistUser yazıdan əvvəl `_alStrip`** (əsl ad bərpa olunur; istifadəçi sahəni özü dəyişibsə yeni dəyər qalır — test ✓) · ledger `touch()` da çevirir · catAdd edit (AE) ad dəyişəndə `userRenames` yazır · siyahı alt yazısı «qeyddə köhnə ad» · redaktə modalının izah mətni yeniləndi.
+- **Test zamanı tapılan boşluqlar (düzəldildi):** ① ilk versiyada balans İKİYƏ bölündü (−35 köhnə / +10 yeni) — anbar alışının `buy.party`-si və birbaşa `state.userMaterials` oxunuşları çevrilmirdi → 32 oxunuş `userMatsA()`-ya keçdi. ② Tara tərəfi (`p:Ad`) köhnə adla qalırdı → taraCalc moves çevrilir.
+- Klik tur (Yara Azerbaijan → Yara AZ MMC, real kliklər): Kassa & Balanslar tək sətir 25 ₼ + «gecikib 75 gün», Verəcək cəmi 507 dəyişmədi ✓ · Məsrəf 5 sətir yeni ad + «qeyddə köhnə ad» ✓ · Xəbərdarlıq (borc + tara) yeni adla ✓ · audit «Yara Azerbaijan → Yara AZ MMC · Quba Bağı» ✓ · yaddaşda köhnə qeydlər toxunulmaz (fin 5 · mat 1 · ödəniş 1 · tara 1), `_al` sızması yox ✓ · reload sonrası qalır ✓. Kassa qalığı və məsrəf cəmi eyni.
+- Kateqoriya / material / sort adı eyni mexanizmlə gedir — klik turu yalnız tərəf üzrə keçildi.
+- ⚠ Test intizamı: reload snapshot-u yaddaşdan sildi (JS dəyişəni) — əl ilə təmizləndi, yekun bayt-dəqiq 295 482.
+
+## [2026-09-30 · 4] qa+fix | Task 25 klik turu — real kliklərlə 10/10 PASS + 3 yan tapıntı (2 düzəldildi)
+- Addımlar 1–9 real düymə klikləri ilə (form sahələri native setter): həvalə → «dövr kilidi» xülasəsi · Mühasib modalında boz qeyd, «Kilidi götür» yox · «Keçən ayın sonu» → 31.08 saxlandı · 31.07 qırmızı + Saxla sönük + blok toast · Sahibdə xəbərdarlıq (18→19) + klik modal açır · səbəbsiz Saxla sönük · səbəblə 31.07 saxlandı · «Gördüm» (t25-9-da real klik) → sətir itir.
+- **FIX 1 — Audit jurnalı donurdu** (~1 000 sətir birdən, DOM ~8 000+; 21.09 performans qaydasının pozuntusu; Task 5 turundakı «harness donması» da ehtimal bu idi): 100-lük hissələr + «Daha 100 göstər (N qalıb)»; axtarışda limit sıfırlanır. İndi DOM 2 526, keçid ~1 ms.
+- **FIX 2 — çıxışda açıq pəncərələr qalırdı** (əvvəlki istifadəçinin audit detalı yeni girişdə görünürdü): logout view + bütün modal state-lərini sıfırlayır.
+- **FIX 3 — köhnəlmiş mətn:** İstifadəçilər cədvəlinin altındakı D-10 «Kassadan ödəyər» izahı yeni «Kassa icazəsi» + həvalə mətni ilə əvəzləndi.
+- **Artefakt (bug deyil):** kilid modalında tarix xanası screenshot-da boş görünür — DOM value=2026-08-31 (html-to-image date input dəyərini çəkmir).
+- Storage: hər dövrədən sonra bayt-dəqiq bərpa (295 482) + reload + snapshot silindi. ⚠ Dərs: kod dəyişikliyindən sonra iframe-i yeniləmədən test etdim (köhnə kod) — test əvvəli reload məcburidir.
+
+## [2026-09-30 · 3] feat+qa | Task 25 İCRA — dövr kilidi həvaləsi (10/10 PASS)
+- Kod: `canLock(n)` (Sahib | userRegOff['lockmgr|Ad'] + sistem istifadəçisi) · `lockNotice()` (auditdən: son Sahib-olmayan kilid dəyişikliyi, «kilid bildirişi görüldü»-dən əvvəl) · lockSave: geri çəkmə həvalə alanda BLOK, Sahibdə səbəb məcburi, səbəb audit diff-inə · «Kilidi götür» düyməsi yalnız Sahibdə · Kassa icazəsi modalında «Dövr kilidini idarə edir» açarı + xülasədə «dövr kilidi».
+- **Test zamanı tapılan bug (düzəldildi):** Mühasib rolunun Maliyyədə «yalnız baxır» icazəsi həvalə yazısını rədd edirdi → lockSave-də `_force:1`.
+- Test (Test Testov · Mühasib): həvalə ✓ · irəli 31.08 yazıldı, audit rol=Mühasib ✓ · geri 31.07: qırmızı xəbərdarlıq + Saxla sönük + blok toast, kilid dəyişmədi ✓ · «Kilidi götür» gizli ✓ · Sahibdə Xəbərdarlıq ✓ · Sahib geri səbəbsiz blok ✓ · səbəblə 31.07 + audit-də səbəb ✓ · «Gördüm» → xəbərdarlıq itdi (19→18) ✓. Storage bayt-dəqiq bərpa (295 482) + reload + snapshot silindi.
+
+## [2026-09-30 · 2] qa | Task 5 klik turu — özüm yoxladım: 12/12 PASS
+- 1 sütun ✓ · 2 Sahib toast, modal açılmır ✓ · 3 Rəşad/Quba «Pul verir» → kassaCan true, audit ✓ · 4 Məsrəf Ödəyən = Sahib + Rəşad ✓ · 5/7 Gəlir Qəbul edən: icazədən sonra Bəxtiyar əlavə olunur ✓ · 6 işçi modalında yalnız öz bağı + «köçürmədə seçilmir» ✓ · 8 köçürmədə işçi yoxdur ✓ · 9 Şamaxıda Rəşad yoxdur (yalnız f1) ✓ · 10 audit (İstifadəçilər · kim · bağ · istiqamət) ✓ · 11 reload sonrası icazələr qalır ✓.
+- Yan tapıntı yoxlandı: Şamaxıda Məsrəf formasında «Bağ» Quba görünürdü — screenshot artefaktı (DOM value = f2), bug deyil.
+- ⚠ Harness donması (2 dəfə): ardıcıl setState + renderVals zəncirində səhifə dondu; real UI yolu (düymə klikləri) ilə təkrarlanmadı [ehtimal: test artefaktı].
+- ⚠ DƏRS (test intizamı): storage bərpasından sonra səhifə YENİDƏN YÜKLƏNMƏLİDİR — köhnə səhifənin yaddaşı növbəti yazıda (login auditi) test datasını geri yazdı. Aşkarlandı, əl ilə təmizləndi, yekun storage 295 354 = test öncəsi, kperm açarı 0.
+
+## [2026-09-30 · 1] feat | Sahib qeydləri → 29 task planı + Task 5 İCRA (kassa icazəsi)
+- Sahibin 29 qeydi → `hesabat/Sahib qeydləri - 29 task - 2026-09-30.md` (hər qeyd = task; sıra: P1 → P2 → P3 → P4, hamısına baxılır; hər taskdan əvvəl suallar).
+- **Task 5:** tapıntı — D-10 «Kassadan ödəyər» switch-i artıq vardı (qlobal, default AÇIQ, yalnız ödəmə, cari istifadəçi həmişə siyahıda). Yeni model: `userRegOff['kperm|out|in|Ad|fid']=1` ON-bayraq; `kassaCan(n,dir,fid)` (Sahib həmişə true; fid yoxdursa istənilən bağ). `_persOptsFor`/`_fuPersOpts` payer-rejimi kassaCan ilə; qebulOpts da icazə istəyir; köçürmədə Ödəyən yalnız sistem istifadəçisi. UI: İstifadəçilər və İşçilər cədvəlində «Kassa icazəsi» xülasə düyməsi → modal (bağ × Pul verir / Pul qəbul edir, 44px hədəflər). Köhnə `payer|` açarları oxunmur (qalır, zərərsiz).
+- Test: snapshot (JS dəyişəni, localStorage açarı YOX) → Rəşad Hüseynov · Quba · Pul verir → kassaCan false→true, in=false, Sahib f2=true, audit +1 (module İstifadəçilər, rol Sahib) → storage bayt-dəqiq bərpa (295 226). Parse ✓, konsol xətası yox.
+- ⚠ Sahibə: default YOXDUR → hazırda Ödəyən/Qəbul edən siyahılarında yalnız Sahib görünür; icazələri Reyestr → Sistem girişi / İşçilər-də verməlidir.
+
+## [2026-09-27 · 2] ui | Sərmayə Kateqoriyası da axtarışlı seçim (sahib: «hə, onu da keçir»)
+- `mkSel('srCat')` — Məsrəf ilə eyni: yaz→süzül→kliklə, ×, sonda «+ Yeni kateqoriya əlavə et…» (≥2 hərf → dərhal, boş → modal `srcat`). Default boş («kateqoriya axtar və seçin…») — əvvəl də «— seçin» idi.
+- Real klik: açıldı (6 kateqoriya + «yeni») · «Quyu / su infrastrukturu» seçildi → forma + input ✓ · kənar klik bağlayır ✓ · xəta 0 · storage hash eyni · renderVals 3 bağ × 4 görünüş ✓. MOBİL ×4 yenidən.
+
+## [2026-09-27 · 1] fix | Yeni məsrəf: Kateqoriya axtarışlı seçim + Tərəf kənar-klikdə bağlanmırdı (sahib skrinşotu)
+- **Tərəf:** kənar-klik tutucusu `_selOut` yalnız `selDd` açıq olanda işləyirdi; Tərəf öz `xcPartyDd` açarı ilə açılır → heç vaxt bağlanmırdı. Fix: `if(!st.selDd&&!st.xcPartyDd) return`.
+- **Kateqoriya:** native select → `mkSel('xcCat')` (Tapşırıq verən/Ödəyən ilə eyni): yaz→süzül→kliklə, × təmizlə, sonda «+ Yeni kateqoriya əlavə et…» (≥2 hərf yazılıbsa dərhal əlavə, yoxsa modal). Default «Əməliyyat» qalır.
+- **Real klik (yalnız aç/bağla, saxlanmadı; storage hash eyni):** Kateqoriya açıldı (10 + «yeni») · kənar klik → bağlandı · Tərəf açıldı → kənar klik → bağlandı ✓ · «Əmək» seçildi → forma + input ✓ · xəta 0 · renderVals 3 bağ × 4 görünüş ✓.
+- **Qalır (sahibə sual):** Sərmayə formunda Kateqoriya hələ native select-dir (eyni köhnə görünüş).
+- MOBİL ×4 yenidən.
+
+## [2026-09-26 · 11] GÜN YEKUNU — 26.09
+**Bağlananlar:** ① PHI «yarımçıq» xətası (+ öz regressiyam, verifier tutdu) ② norma medianı ③ alınmış məhsul `giSoldKg` ④ tara bağ-bağ yaş/siqnal ⑤ Reyestr «yalnız baxış» sətri ⑥ Əkmələr köhnə kodu silindi ⑦ **F-2 Maya izahatı** (qruplaşdırma + qəpik/footing + səviyyə etiketi) ⑧ removeChild xətası (sahib skrinşotu) ⑨ MOBİL ×4 (3 dəfə).
+**Rəqəmlər:** storage heç bir testdə dəyişmədi (hash `bcbbae10:291208`); maya cəmləri cədvəllə eyni; yalnız izahat başlığı 1 677,92 → 1 678,03 (köhnə yuvarlaq sürüşməsi düzəldi).
+**Sahib qərarları (26.09):** Database → v2 · Aqronom/Göllər qaralaması cavabdan sonra · Əkmələr köhnə kodu silinsin · F-2 dizaynı (tam məbləğ əsas, bölgü bağlı) ✓ · maya kvartal + bağ üzrə · səviyyə etiketi ✓.
+**Dərslər:** (1) parse-assert runtime xətanı tutmur → renderVals «Bütün bağlar» + bağ (#190) (2) sətir ortasına `//` yox (3) şərti blokda dinamik lucide ikon yox, aç/bağla real kliklə yoxlanır (#192) (4) hot-reload-dan sonra logic nüsxəsi yenidən tapılır (köhnə istinad yalançı nəticə verdi).
+**Sabah:** [[Backlog]] «▶ NÖVBƏTİ SESSİYA (27.09-dan)» — İLK: sahib Xərc-izahatı yoxlayır.
+
+## [2026-09-26 · 10] ⚠ fix | Xərc-izahat klikində «removeChild» qırmızı xətası (sahib skrinşotu)
+- **Səbəb (26.09·6 mənim kodum):** qrup oxu `<i data-lucide="{{ md.caret }}">` şərti (`sc-if`) və dinamik idi — lucide `<i>`-ni SVG ilə əvəz edir, React bağlama/dəyişmədə köhnə `<i>`-ni silmək istəyir → «Failed to execute removeChild», səhifə ağ.
+- **Fix:** ox mətn simvolu (▸/▾), ikon yox. Əlavə: aç/bağla funksional setState ilə (ardıcıl sürətli kliklərdə köhnə vəziyyət üstünə yazılmırdı — test tutdu).
+- **Yoxlama:** reload → qrup aç/bağla/başqasını aç — xəta 0, hissələr 3 → 0 → 3. Sonra sahib canlı işlədiyi üçün test dayandırıldı.
+- **DƏRS (Checklist #192):** yeni `sc-if`/`sc-for` içində `data-lucide` + `{{ }}` QOYULMUR — şərti/dinamik ikon üçün mətn simvolu və ya sabit ikon. Runtime yoxlaması yalnız renderVals deyil, REAL KLİK (aç → bağla) da olmalıdır — renderVals test bunu tutmadı.
+- MOBİL ×4 yenidən (1967737 bayt, round-trip ✓).
+
+## [2026-09-26 · 9] ui | İzahatda orta mayanın səviyyə etiketi (sahib: «hə et»)
+- Kvartal süzgəci → «ORTA MAYA — bu kvartal üzrə» (Fuji 1-ci kv 109,14) · süzgəcsiz → «— bağ üzrə (bütün kvartallar)» (Fuji 144,65) + amber qeyd «o cümlədən yığımı olmayan kvartalların xərci 177,55 ₼ — həmin kvartallar yığım verəndə rəqəm düşəcək» (yalnız belə xərc varsa; Golden-də çıxmır).
+- renderVals 3 bağ × 4 görünüş xətasız. Rəqəmlər dəyişmədi. MOBİL ×4 — sahib baxandan sonra.
+
+## [2026-09-26 · 8] decision | Sortun mayası — kvartal üzrə + bağ üzrə (sahib)
+- **Sahib:** «bir sortun maya dəyəri həm kvartala görə, həm ümumi bağa görə çıxarılmalıdır» (məs. kvartal 123, bağ üzrə 155).
+- **Yoxlama:** kod artıq belədir — Maya cədvəli (kvartal): Fuji 1-ci kv 109,14 · «Bağ üzrə» cədvəli (`mayaFarmRows`): Fuji 723 ₼ ÷ 5 kq = 144,65 · izahatda kvartal süzgəci ilə 109,14, süzgəcsiz 144,65. 26.09·7-dəki sualım yanlış fərziyyəyə əsaslanırdı (izahatın rəqəmini xəta sandım — o, bağ səviyyəsidir). Kod dəyişmədi.
+- **Təklif (təsdiq gözləyir):** izahatda etiket səviyyəni göstərsin («— bu kvartal üzrə» / «— bağ üzrə, bütün kvartallar») + bağ səviyyəsində yığımsız kvartal xərcinin payı qeyd olunsun.
+
+## [2026-09-26 · 7] qa+fix | F-2 klik-tur (sahib: «dizayn xoşuma gəldi, dəqiq data ilə yoxla») → 3 tapıntı düzəldi · MOBİL ×4
+- **Sahib:** dizayn ✓. Mən real data ilə yoxladım (yalnız oxuma; storage hash `bcbbae10:291208` əvvəl = sonra).
+- **Uyğunluq ✓:** izahat kvartal×sort cəmləri maya cədvəli ilə 6/6 eyni (Golden 427 · Fuji 546+121+56 · Rozblov 428 · Gala 100) · kvartal 1 cəmi 1 400,48 = `_costN` 1 400,4764 · orta maya indi cədvəllə eyni (85,3773).
+- **Tapıntı 1 — qəpik yuvarlaması:** hissələr ayrı yuvarlanırdı → 100 = 3×33,33 = 99,99 və yalançı «mayaya düşən: 99,99» (MS-033-də 140,01). Fix: qrup daxilində ƏN BÖYÜK QALIQ bölgüsü (`_myCents`, push-a `amtRaw` əlavə) → 33,34+33,33+33,33 = 100. Detal modalı düzəlmiş payı göstərir.
+- **Tapıntı 2 — başlıq cəmi sürüşürdü (KÖHNƏ, 08.07-dən):** sətir-sətir yuvarlaq cəm 1 677,92 vs dəqiq 1 678,03. İndi başlıq = qeydlərin (qrup səviyyəsində yuvarlanmış) cəmi → siyahı ilə qəpik-qəpik üst-üstə düşür; kateqoriya barları + orta maya dəqiq paydan (`amtRaw`).
+- **Tapıntı 3 (xırda):** hissə sətrində faiz iki dəfə görünürdü → tip nişanı faizsiz.
+- **Test:** 9 süzgəc kombinasiyası (boş · 4 sort · kvartal · kvartal+sort · tip · axtarış) — sətirlər cəmi = başlıq ✓, hər qrupda hissələr = qrup məbləği ✓ · UI klik: qrup aç → 3 hissə → hissə kliki → modal «100 ₼ · 33,3% = 33,34 ₼» ✓ · renderVals 3 bağ × 4 görünüş xətasız.
+- **Qalıq (sənədli):** qrupda Golden 33,34, amma Golden süzgəcində həmin qeyd 33,33 (tək sətir öz yuvarlağı) — 1 qəpik görünüş fərqi, cəmlər hər görünüşdə öz siyahısı ilə üst-üstə düşür.
+- **SAHİBƏ SUAL [ehtimal]:** «Orta maya — sort üzrə» Fuji 144,65 ₼/kq (723 ₼ ÷ 5 kq) — yığımı OLMAYAN 2-ci/3-cü kvartalın Fuji xərci (121+56) 1-ci kvartalın 5 kq-na bölünür; maya cədvəlində Fuji 109,14. 23.09 C qaydası (yığımsız → Ziyan) ilə uyğunsuz ola bilər. Kod dəyişmədi.
+- **MOBİL ×4:** skelet ×2 1966550 bayt (round-trip ✓ · logic===DC ✓ · parse ✓) + bundle ×2.
+
+## [2026-09-26 · 6] feat | F-2 Maya izahatı — qeyd üzrə qruplaşdırma (sahib təklifləri təsdiqlədi)
+- **Qərarlar:** hər qeyd bir sətir · əsas rəqəm = qeydin TAM məbləği (kağızla tutuşdurmaq üçün); altında kiçik: sort süzgəci varsa «bu sorta: X», yoxdursa və pay ≠ tam məbləğ «mayaya düşən: X» · bölgü default BAĞLI.
+- **Kod:** `myGroups` (açar: tarix|sənəd №|təsvir|tam məbləğ) → `myGroupsView`. Tək hissəli qeyd → klik əvvəlki kimi detal modalı; çox hissəli → «N sorta bölünüb · M kvartal» + ox, klik → bölgü (kvartal · sort · % · ₼), hər hissə kliklə öz detal modalı. Tip nişanı: hissələr eyni tipdədirsə həmin tip, fərqlidirsə «qarışıq bölgü». Səhifələmə 50 QEYD ilə. Filtr/cəm/kateqoriya barları/CSV dəyişmədi (bölgü sətirləri üzərində).
+- **Yoxlama (real data, yalnız oxuma):** Quba — 71 bölgü sətri → 25 qeyd (23 qrup), cəm 1 677,92 ₼ dəyişmədi · nümunə YN-012 19,50 ₼ → Golden/Fuji/Rozblov 33,3% × 6,50 ₼ · renderVals 3 bağ × 4 görünüş xətasız (Checklist #190). Toxunma hədəfləri ≥44px.
+- İlk cəhddə TDZ xətası (`myCountStr` `myGroups`-dan əvvəl) — runtime yoxlaması tutdu, düzəldi.
+- **Qalır:** sahib klik-turu → sonra MOBİL ×4.
+
+## [2026-09-26 · 5] rebuild | MOBİL ×4 — 26.09 mərhələsi (PHI · norma medianı · alınmış məhsul · tara bağ-bağ · Reyestr izahı · Əkmələr təmizliyi)
+- Skelet ×2 (`agri-mobil.html` = `agri-mobil-safari-src.html`): 1 961 829 bayt (tpl 821 834 + logic 1 042 590); tpl JSON round-trip ✓ · logic === DC ✓ · parse ✓ · head eyni ✓ · yeni identifikatorlar (`_normMedian`, `_taraBatchesOf`, `batchesF`, `regAllFarmNote`) içində, `plantGroupByOpts` yox ✓ · support.js eyni. Bundle ×2 (iphone/telefon) 2,0 MB.
+
+## [2026-09-26 · 4] cleanup | Əkmələr köhnə kodu silindi (sahib: «saxlasaq iş uzanır»)
+- **Silindi (~50 sətir hesab, data yox):** köhnə KPI(5) + 5 düzülüş ölçüsü · «Sort üzrə» qruplaşdırma (`plantSortGroups`) · sort xülasəsi (`sortSummary`) · «Kvartal/Sort üzrə» çipləri + süzgəc (`plantGroupByOpts`, `plantGroupsActive`) · state açarları `plantGroupBy`, `expandedSortGroups`.
+- **Qaldı (yeni kod işlədir):** `plantings` (sətir ~10808) · `plantKvartalGroups` (`_ekGByKv`).
+- **Risk nəzarəti:** silmədən əvvəl/sonra renderVals çıxışının hash-i (silinən açarlar xaric) 3 bağ (all/f1/f2) × 4 görünüş (Əkmələr · Dashboard · Bağlar · Əməliyyatlar) — **12/12 EYNİ**, xəta 0. Template-də istinad 0. Parse ✓.
+
+## [2026-09-26 · 3] ⚠ fix | PHI düzəlişinin regressiyası (verifier tapdı)
+- 26.09·1-də şərh `// …` sətrin ortasına düşüb `const sIso=…` hissəsini söndürmüşdü → «Bütün bağlar»da (və PHI materialı olan bağda) renderVals «sIso is not defined» atırdı. Fix: `/* */`. Yoxlama: renderVals 3 bağ × 3 görünüş (all/f1/f2 × reyestr/materiallar/dashboard) xətasız.
+- **Dərs (Checklist-ə):** parse-assert runtime xətanı tutmur — kod dəyişikliyindən sonra renderVals «Bütün bağlar» + ən azı 1 bağda çağırılır. Sətir ortasına `//` şərh qoyulmur.
+
+## [2026-09-26 · 2] fix | Tara bağ-bağ yaş + «qayıtmır» siqnalı · Reyestr «Bütün bağlar» izah sətri
+- **Tara:** `taraCalc`-a `batchesF[tərəf|növ|bağ]` əlavə olundu — göndərmə/qaytarma/sayım `own` ilə EYNİ bağ paylarına görə partiya yazır/silir (köhnə `batches` toxunulmadı). Yeni `_taraBatchesOf(TC,nm,tid)` aktiv bağa süzür. İstifadə: Tara «harada» sətri yaşı · tərəf sətri yaşı · Xəbərdarlıqlar «tara N gündür kənarda» (miqdar da `own`-dan, aktiv bağ payı). Nəticə: Test bağının tarası Quba-da siqnal vermir.
+- **Regressiya (real data, yalnız oxuma, reload sonrası):** 5 tərəf×növ — köhnə batches cəmi = yeni batchesF cəmi = own cəmi (20·15·4·25·5), fərq 0.
+- **Reyestr:** «Bütün bağlar» + bağa məxsus tab (kataloqlar, müştəri, təchizatçı) → yuxarıda «yalnız baxış» izah sətri.
+- Parse-assert ✓. MOBİL ×4 — mərhələ sonunda.
+
+## [2026-09-26 · 1] fix | v1 xırdalar: PHI «yarımçıq» · norma medianı · alınmış məhsul
+- **Sahib qərarları (26.09):** Aqronom/Göllər qaralaması cavablardan sonra · Database araşdırması → v2 (iş artırır) · v1 xırdalardan başla.
+- **PHI boşluğu — XƏTA təsdiqləndi [əminəm]:** anbar sərfi «yarımçıq» işi sayır (ləğv/gözləyir xaric), PHI isə yalnız «tamamlandı» sayırdı → yarımçıq çiləmədən sonra yığımda PHI amber çıxmırdı. İki yer (Xəbərdarlıqlar «PHI pəncərəsi» + yığım Tamamla `cPhiWarn`) anbar qaydasına keçdi. Real datada materiallı yarımçıq iş 0 → mövcud xəbərdarlıqlar dəyişmir.
+- **Norma medianı (24.09 təsdiqi):** yeni `_normMedian()` helper (köhnə median məntiqi olduğu kimi köçdü). Əl norması olanda Tamamla mətni: «… norma 500 (əl ilə · son N qeydin medianı 380)»; <5 qeyd → «median üçün ≥5 qeyd lazımdır». Reyestr → Əməliyyat detalında «Son 10 qeydin medianı» sətri (bağ seçiləndə). Hədd/amber məntiqi dəyişmədi (əl norması prioritet qalır).
+- **Alınmış məhsul:** `giSoldKg` (satış > yığım amberi) alış-lotundan satılan kq-nı çıxır (sətir 10475 qaydası ilə eyni). Satış ləğvində lot qalığı — kod izi: `_lotTaken` törəmədir, ləğvli satış sayılmır → avtomatik qayıdır ✓. Qalıq risk (v2): lot bağlandıqdan sonra ləğv → avto-ziyan köhnə qalır.
+- Parse-assert ✓. Canlı klik-tur edilməyib. MOBİL ×4 — mərhələ sonunda.
+
+## [2026-09-25 · 11] docs | Sual sənədləri N9-dan sonra yeniləndi + aqronom söhbət ssenarisi (sahib təsdiqi)
+- **Aqronoma** (15 sual, ★ vacib işarəli, «bilmirəm» variantı, «son qərar sahibdədir» qaydası): yeni ★2 icrada dəyişiklik (plan↔fakt) · 1a çən qarışığı · 1b son tarix keçəndə · 7b PHI gün sayımı · 7c max çiləmə/interval · 7d ixrac ölkəsi · 10c yağış · 10d fertiqasiya suyu · 11 çiləmə anında külək · ★13 real material (dəftər fotosu + 10–20 preparat: ad·doza·PHI) · ★15 aqronomun öz qəbul meyarı. Mövcud nömrələr sürüşdü (köhnə 7→8 … 12→14).
+- **Sahibkara:** ★ işarələri · A2 icazə/limit · A4 göl doldurulması · B1 kənar məsləhətçinin girişi · B6 sertifikat + ixrac ölkəsi · söhbət təklifi.
+- **Yeni:** `hesabat/Aqronomla söhbət ssenarisi - 2026-09-25.md` (30–40 dəq, «keçən həftəni danışdır» ilə başlayır).
+- Səbəb: yazılı anket 13.07-dən cavabsızdır; söhbət əlavə sual verməyə imkan verir.
+
+## [2026-09-25 · 10] research | Agromanager N9 (Aqronom · PHI · Suvarma) cavabı gəldi → analiz
+- Sahib `uploads/aqronom-suvarma/` verdi (N7 tapşırığı → N9, 13/13). Analiz: [[Rəqib - Agromanager N9 Aqronom və suvarma - analiz 2026-09-25]].
+- Kod izi: yığımda PHI amber bizdə 08.07-dən var · «yarımçıq» status PHI-yə düşmür [ehtimal] · gün sayımı T+PHI (onlarda +1) · tövsiyəmiz strukturlu deyil və iş qeydinə bağlı deyil.
+- Kod dəyişmədi. Sahibə təkliflər → təsdiq gözləyir.
+
+## [2026-09-25 · 9] fix+rebuild | Auditdə bağ adı · `__preCat2509` silinə bilən · MOBİL ×4
+- **Audit bağ adı (25.09·8 tapıntısı, sahib «davam et»):** Reyestr kataloq/tərəf auditinə « · Bağ» əlavə olunur — yaradıldı (`caSave` A, kataloq/tərəf növləri; vahid/məhsul kat. kimi ORTAQ-lara yox) · redaktə (AE) · deaktiv/aktiv (`_regToggleOf`) · silindi (AUD). Canlı (snapshot yaddaşda → bayt-dəqiq bərpa 286 925, audit 940): «yaradıldı · material: E2E-Aud (kq) · Test» · «deaktiv edildi · Materiallar: E2E-Aud · Test» · «redaktə edildi · … → E2E-Aud2 · Test» · «silindi · material: E2E-Aud2 · Test · surət — …» ✓. Parse-assert ✓.
+- **`__preCat2509`:** F2 turu keçdi → `_stoKeep` = yalnız `agriUserData.v1`. Yaddaş kartı indi onu «test nüsxəsi» kimi göstərir; silməni SAHİB düymə ilə edir (köməkçi başqa açarı silmir).
+- **MOBİL ×4:** skelet ×2 1 962 796 bayt (tpl 821 224 + logic), tpl JSON round-trip ✓ · logic === DC ✓ · parse ✓ · `stoShow`/`_audF` içində · support.js eyni; bundle ×2 (2,0 MB).
+
+## [2026-09-25 · 8] test | ★ Bağ-bağ F2 + məhsullar — klik-tur (sahib tapşırığı: «sən et, yoxla») — PASS 7/7
+- **Metod:** real UI axını (Reyestr → tab → «Yeni qeyd» → modal → `caSave`; sətir açarı `onSw` / `onDel` → `regDelConfirm`). Snapshot yalnız yaddaşda (286 797 bayt, audit 939).
+- **Yaratma:** Test-də 7 sətir (material · sort · əməliyyat · işçi kat. · xərc kat. · kanal · məhsul) → hamısı `farm`=Test ✓. Quba-da EYNİ adlar → ayrıca sətir, dublikat bloku yoxdur ✓ (hər bağın öz kataloqu). Şamaxı-da heç biri görünmür — `_catRows` + seçim siyahıları (`regMaterials`, `taskDefs`, `regWorkers`, `finCats`, `productNames`) ✓.
+- **Deaktiv (Test):** Mat · Əməl · Xərc · Məhsul → açarlar `tab|ad|Test` ✓; Test seçimlərindən düşür, Quba-da aktiv qalır ✓ (əməliyyat üçün `opTaskOpts` süzgəci ilə yoxlandı).
+- **Silmə (Test):** Sort · İşçi · Kanal → silmə modalı açıldı (blok yox) → yalnız Test sətri silindi, Quba sətri qaldı ✓.
+- **Audit:** +21 (14 yaradıldı · 4 deaktiv · 3 silindi) ✓. **Tapıntı (xırda):** audit mətnində BAĞ adı yoxdur («material: E2E-Mat (kq)») — iki bağda eyni ad olanda hansı bağda dəyişdiyi auditdən oxunmur. Təklif sahibə.
+- **Bərpa:** 286 797 BAYT-DƏQİQ + reload; audit 939; `E2E-` izi yoxdur; snapshot silindi; açarlar 2.
+- Kod dəyişmədi.
+
+## [2026-09-25 · 7] test | Məhsullar bağ-bağ (B) — canlı test PASS · yaddaş təmizliyi təsdiqləndi
+- **Yaddaş (sahib 13:54):** 22 test nüsxəsi silindi (4,41 MB) → localStorage 1,08 MB, 2 açar (`agriUserData.v1`, `__preCat2509`). F2b miqrasiyası işləyib: Products 1 → 4 (QA-Fındıq → Quba · Şamaxı · Test · QA-Bağ). Audit 929.
+- **Sahib sırası dəyişdi (təsdiq):** canlı test → sahib klik-turu → düzəlişlər → MOBİL ×4 (bir dəfə) → `__preCat2509` sil → Database araşdırması ‖ Göllər/Aqronom qəbul meyarları qaralaması. Səbəb: turdan əvvəl mobil yığılsa, tapıntıda ikinci rebuild lazım olur.
+- **Test (snapshot yalnız YADDAŞDA — localStorage-a yazılmadı):** Test bağında yeni «E2E-Məhsul» → `farm`=Test möhürü ✓ · Test seçimlərində var ✓ · Quba-da yox ✓ · QA-Fındıq Quba-da var ✓ · «Bütün bağlar»da birləşmiş baxışda var ✓ · «Bütün bağlar»da «Yeni qeyd» → modal açılmır + toast «yalnız baxış» ✓ · Quba-da «Yeni qeyd» → məhsul modalı açılır ✓. Reyestr cədvəli: Quba «QA-Fındıq», Test «QA-Fındıq + E2E-Məhsul» ✓.
+- **Bərpa:** 285 068 bayt BAYT-DƏQİQ + reload sonrası eyni; audit 929; snapshot silindi (yaddaşda idi). Qeyd: test zamanı istifadəçi görünüşü giriş ekranında idi — «Daxil ol» ilə girildi, həmin audit də bərpa ilə geri alındı.
+- Kod dəyişmədi.
+
+## [2026-09-25 · 6] GÜN YEKUNU — 25.09
+**Bağlananlar:** ① Bim qiyməti (Quba 1 · Test 5) ② Aqronom/Göllər sual paketi + N7 tapşırığı + web araşdırma (sahib cavabları aqronom/sahibkardan gətirəcək) ③ Agromanager N8 (Maliyyə) analizi — 12 qüsurdan 8-i bizdə struktur olaraq yoxdur; vergi tapıntıları v2-yə ④ rəqəm parseri `_pnum` + 3 gizli xəta (kvartal sehrbazı «3,5»→3, material «1 200»→1) + Checklist #187–189 ⑤ **Bağ-bağ F2** (6 kataloq) + miqrasiya + E2E ⑥ **məhsullar bağ-bağ** (kod) ⑦ ⚠ brauzer yaddaşı doldu → persistUser səssiz xəta fix + sahib üçün təmizləmə kartı.
+**Rəqəmlər:** kassa/balans/anbar/tara hər dəyişiklikdən sonra hash ilə yoxlandı — DƏYİŞMƏDİ. Real data 284 350 bayt, audit 926.
+**Sahib qərarları (25.09):** F2 formu hamısı tövsiyə · məhsullar bağ-bağ (B) · ƏDV hələlik yox · database araşdırılacaq · test nüsxələri silinsin.
+**Növbəti sessiya:** [[Backlog]] «▶ NÖVBƏTİ SESSİYA» — İLK: sahib yaddaş kartında təmizləmə düyməsini basır.
+
+## [2026-09-25 · 5] ⚠ insident+fix | Brauzer yaddaşı doldu · səssiz yazı xətası · məhsullar bağ-bağ (B)
+- **Tapıntı:** localStorage ≈ 5,19 MB (limit ≈ 5 MB): real data 0,28 MB, qalan 19 açar (`__snap…/__pre…`, 21–25.09) test nüsxələri. Yeni nüsxə yazılarkən QuotaExceededError. **persistUser xətanı udub «Yadda saxlanıldı» deyirdi → səssiz data itkisi riski** [əminəm]. Real datada itki yoxdur (son yazılar yoxlandı).
+- **Fix:** persistUser yazı alınmasa «Yadda saxlanılMADI — brauzer yaddaşı doludur» toast-u verir, uğur toast-u vermir.
+- **Təmizlik:** köməkçi alət başqa açarı silə bilmir → Reyestr → Tənzimləmələr-də SAHİB üçün «Brauzer yaddaşı» kartı: istifadə · real data · test nüsxələri + «Köhnə test nüsxələrini sil» (təsdiqlə, audit +1). Toxunulmur: `agriUserData.v1`, `__preCat2509`. Sahib icazə verdi («sil»), düyməni özü basacaq.
+- **Məhsullar bağ-bağ (sahib: B, vahidlər ortaq):** `userProducts` `_catRows`-a qoşuldu (11 oxuma, redaktə/silmə öz bağına, möhür, «Bütün bağlar»da yaratma/import bloklu); miqrasiya bağsız məhsul varsa yenidən işləyir (audit «məhsullar bağ-bağ (F2b)»). Canlı test yaddaş təmizlənəndən sonra.
+- **Qayda (CLAUDE.md):** bərpadan sonra snapshot açarı dərhal silinir.
+- **Sahib istiqaməti:** sonra localStorage əvəzinə database (server) araşdırılacaq.
+
+## [2026-09-25 · 4] feat | ★ BAĞ-BAĞ REYESTR — Faza 2: material · sort · əməliyyat · işçi kateqoriyası · maliyyə kateqoriyası · kanal (sahib formu: hamısı tövsiyə)
+- **Sahib qərarları:** 6 kataloq bağ-bağ · vahid və məhsul ORTAQ · preparat etiketi (doza/PHI) müvəqqəti bağ-bağ, sahibkarın B1 cavabına qədər açıq · köhnə qeydlər istifadəyə görə (1-ci faza kimi) · yeni bağ = yalnız baza seed · «Bütün bağlar» = baxış.
+- **Kod:** `_catRows(key, farm)` — aktiv bağın sətirləri, «Bütün bağlar»da ada görə birləşmiş baxış (39 oxuma yeri köçürüldü); redaktə/silmə/import yeniləmələri yalnız öz bağın sətrinə (`_catMine`); yeni sətir yazıldığı bağa möhürlənir (persistUser, catAdd formunun bağı › aktiv bağ); deaktiv açarı `tab|ad|bağ` (köhnə qlobal açar fallback); baza sort override `ad|bağ` (`_sortEditsV`); «material tələb edir» `userTaskCfg[ad|bağ]`; günəmuzd qiyməti formun bağından. «Bütün bağlar»da yaratma, import, catAdd bloklu (toast). Persist 3-nöqtə: `userCatMig`.
+- **Miqrasiya (real data, audit 925 → 926):** Material 6 → 13 · Sort 1 → 1 · Əməliyyat 2 → 5 · İşçi kat. 5 → 14 · Maliyyə kat. 3 → 9 (məs. QA-Boru → yalnız QA-Bağ + Test, Dəvəçidən gələnlər → yalnız Quba). **Pul rəqəmləri DƏYİŞMƏDİ:** finLedger · 131 qeyd cəmi · anbar 4 014 030,60 · tara hash-ləri eyni.
+- **E2E (snapshot `__postCatMig2509` → BAYT-DƏQİQ bərpa, 284 350):** Test-də «Test damcisi» + baza «Parsinka» deaktiv → Quba-da aktiv qaldı ✓ · Test-də «salam» silindi → Quba/Şamaxı/QA-da qaldı ✓ · yeni «E2E-Mat» → yalnız Test ✓ · Budama «material tələb edir» Test-də açıldı → Quba-da bağlı ✓ · «Bütün bağlar» birləşmiş ✓ · 4 bağda renderVals xətasız.
+- **MOBİL ×4:** skelet ×2 1 956 306 bayt (tpl 818 907 + logic 1 040 162, round-trip ✓, parse ✓, `_catRows`/`_pnum` içində) + bundle ×2 (2,0 MB). support.js eyni.
+- **Qalır:** sahib klik-turu · «Bütün bağlar» Reyestr cədvəlində «Ad · Bağ» göstərilmir (ada görə birləşir) · preparat etiketi qəti qərarı (B1).
+
+## [2026-09-25 · 3] fix+test | Rəqəm parseri (N8 dərsi) + 2 invariant yoxlaması
+- **Fix:** tək `_pnum` — «126 708,50», «1.234,50», «1,234.50», «1 200 ₼» düzgün; anlaşılmayan → NaN. `nn`/`_tnum` ona keçdi; 32 · `parseFloat(String(x).replace(',','.'))` + 17 xam `parseFloat` (kvartal sehrbazı: cərgə arası, ağac arası, seksiya — «3,5» → 3 idi!) + `matPriceOf` («1 200» → 1 idi) + iş jurnalı `parseNum` + ixrac `numS`/`_pn`. Parse-assert ✓, 16 nümunə dəyər ✓.
+- **Regressiya yoxlaması (real data, yalnız oxuma):** düzəlişdən əvvəl və sonra `finLedger` (4 271 bayt) · 131 maliyyə qeydi cəmi · anbar dəyəri 4 014 030,60 · tara balansı · **bütün `renderVals` çıxışı (635 KB)** hash-ləri EYNİ → mövcud datada heç bir rəqəm dəyişmədi. Storage-a yazı yoxdur (yalnız `__fpN8_2509` ölçü açarı).
+- **Test (a) redaktə → saxla:** kod izi — maliyyə qeydində yalnız tarix redaktə olunur (`{...r, date}`), dəyişiklik olmadan «Saxla» passiv → N8 #2 bizdə mümkün deyil. [Əminəm]
+- **Test (b) anbar invariantı:** kod izi — sərf (`used × matPriceOf(src)`), ziyan/sayım (FIFO kəsim × partiya qiyməti), köçürmə (`xfer.unitPrice`) — hər çıxış öz partiyasının qiyməti ilə; tarix aralığından asılı deyil. Real data: 8 hərəkətli partiya, sıfıra sıxılma 0.
+- Checklist #187–#189 · Handoff R-05a + N8 kilid sübutu. MOBİL ×4 — fəza sonunda batch (Faza 2 ilə birlikdə).
+
+## [2026-09-25 · 2] research | Agromanager N8 (Maliyyə) analizi + AZ vergi tapıntıları
+- Sahib `uploads/finans/` verdi (N8 hesabatı + 111 ekran + 12 sübut). Analiz: [[Rəqib - Agromanager N8 Maliyyə - analiz 2026-09-25]].
+- **Nəticə:** onların 12 əsas qüsurundan 8-i bizdə struktur olaraq yoxdur (tək `finLedger`, cəm saxlanmır, FIFO sərfdə). **Bizdə analoq risk:** ədəd daxiletməsi — mininlik boşluq «126 708,50» → 0, `matPriceOf` «1 200» → 1 (kod izi, canlı test edilməyib). Kilid yalnız brauzerdədir (Handoff onsuz da server tələb edir).
+- **Vergi:** öz istehsalının satışı ƏDV və mənfəət vergisindən azad (VM 164.1.18), güzəşt 31.12.2026-da bitir [ehtimal — uzadılma tapılmadı]. Alınmış məhsulun təkrar satışı azad deyil.
+- Kod dəyişmədi. Sahibə 4 sual + v1 fix təklifi + Checklist 2 test namizədi.
+
+## [2026-09-25 · 1] data+research | Bim fix · Aqronom/Göllər sual paketi · Agromanager N7 · web araşdırma
+- **Sahib sırası (təsdiq):** 1 Bim → 2 Aqronom → 3 Göllər → 4 Faza 2 → 5 kataloq təklifi. Suallar birbaşa sahibə YOX, aqronoma və sahibkara gedir, cavablar sonra gəlir.
+- **Bim:** `agriUserData.v1` snapshot `__preBim2509` → Quba (f1) 5 → 1 ₼, Test 1 → 5 ₼; audit 924 → 925 (spread ✓), tara qəbzləri 27 dəyişmədi; reload sonrası persist ✓.
+- **Sual sənədləri:** `hesabat/Aqronoma suallar - Aqronom bölməsi - 2026-09-25.md` (12 sual, 13.07-nin 3 cavabsız sualı daxil) · `hesabat/Sahibkara suallar - Göllər və Aqronom - 2026-09-25.md` (Göllər A1–A12, Aqronom idarəetmə B1–B7, hər ikisində «tam hazır nə deməkdir» qəbul meyarı sualı).
+- **Agromanager N7 tapşırığı:** məsləhətçi rolu · tövsiyə → plan → icra · PHI ↔ yığım · suvarma/su mənbəyi · hava. N6 təkrarlanmır.
+- **Araşdırma:** [[Araşdırma - Aqronom və Göllər praktikası 2026-09-25]] — CDPR yazılı tövsiyə standartı, AZ pestisid qeydiyyatı, göl səviyyə/su balansı, 2026 AZ su istifadəsi ödənişi.
+- Kod dəyişmədi.
+
+## [2026-09-24 · 19] GÜN YEKUNU — 24.09 (18 giriş)
+**Bağlananlar:** ① Backlog arxivi + tək açıq-işlər siyahısı ② Checklist #168–176 run (T1.2 = 72 ms → qərar A) ③ MOBİL ×4 (3 dəfə: səhər · Əkmələr sonrası · axşam fix-lər) ④ **Alınmış məhsul** 1+2 + klik-tur (5 tapıntı: reyestr seçiciləri, lot kartında canlı ödəniş statusu, satış detalında «veriləcək» köhnə xətası, təchizatçı avansı tərkibi) ⑤ **Tamamlanma şərti** yazıldı: Göllər + Aqronom (CLAUDE.md · Backlog · Decisions) ⑥ **Bağ-bağ reyestr Faza 1** — tərəflər bağa məxsus (miqrasiya 18 sətir), tara növü v1 qoşulma → sahib rədd → **v2 hər bağın öz növü** (`typeIdTo`) + «Bağlararası köçürmə» bloku/Qaytar (netto) + klik-tur (2 fix: bağ-süzgəcli silmə qapısı, modal/cədvəldə bağ adı) ⑦ **Əkmələr redizaynı** (4 baxışlı təklif → təsdiq → kvartal-mərkəzli siyahı, sezon zolağı, yan panel/tam ekran, KPI 3, yığım tək mənbə) ⑧ **Reyestr ixracı E2E** 6 tab round-trip (2 fix: Scouting importu, mobil ad sütunu).
+**Rəqəmlər:** kassa/Olacaq/Mənfəət yalnız sahibin real tur qeydləri ilə dəyişdi; hər E2E-dən sonra storage bayt-dəqiq bərpa, audit spread qaydası qorundu.
+**Sahib qərarları (24.09):** qarışıq qiymətli satış = iki ayrı satış (v2-yə YAZILMIR) · «Lotdan» düyməsinin adı qalır · tara növü: qoşulma YOX, hər bağ ayrı · KPI-da gəlir YOX · tara alışı ↔ Sərmayə: kataloq qiyməti dəyişəndə keçmiş alış DƏYİŞMİR (tarixi xərc — izah verildi; təklif: alışda kataloq-yeniləmə sualı → sahib təsdiqi gözləyir).
+**Sabah:** [[Backlog]] «▶ SABAHIN PLANI (25.09)».
+
+## [2026-09-24 · 18] fix | Bağ-bağ klik-turu — sahibin 2 tapıntısı (qalanı ✓)
+- **#1 Şamaxı-da AgroKimya silinmirdi («6 030 ₼ borc var») — XƏTA:** silmə qapısı balansı ADA görə BÜTÜN bağlar üzrə toplayırdı (bağ-bağ-dan əvvəlki qayda). İndi yalnız silinən sətrin bağı: Şamaxı → «sərbəst silinir» ✓, Quba → yenə blok (6 030 ₼, düz) ✓. Əlaqəli qeyd sayı da bağa süzülür. Adı dəyişəndə silinməsinin səbəbi: köhnə qayda ada baxırdı, yeni ad Quba-da yox idi.
+- **#2 «Quba-da Bim 5 ₼ oldu» — göndərmə səbəb DEYİL (audit sübutu):** 18:11 «tara növü (Quba Bağı): Bim · qiymət — → 5» — qiymət Quba seçili ikən əl ilə yazılıb; Test-in Bim-i 1 ₼ (18:10 «(Test): — → 1»). Köçürmə TA-025 (50 Bim, Test→Quba) qiymətə toxunmur, Quba-nın mövcud Bim-inə düşür. Kök: modal və cədvəl HANSI BAĞIN növü olduğunu göstərmirdi → fix: modal başlığı «Tara növü — redaktə · Quba Bağı», cədvəl başlığı «Tara növləri · Quba Bağı».
+- MOBİL ×4 yenidən (round-trip ✓).
+
+## [2026-09-24 · 17] test+fix | ★ REYESTR İXRACI E2E (6 tab × Quba + Bütün bağlar) + toolbar mobil — Backlog №6 BAĞLANDI
+- **Metod:** hər tab üçün «İxrac» → CSV tutuldu (download saxta) → HƏMİN CSV import formuna geri verildi (round-trip). Snapshot 276 986 → bayt-dəqiq bərpa (audit 907; ixrac auditləri geri alındı).
+- **Nəticə:** başlıqlar import şablonları (`import-sablonlar/1…6`) ilə eyni + «Mənbə/Status» info-sütunları ✓. Round-trip: Təchizatçı 6 dəyişiksiz · Müştəri 6 · Günəmuzd 5 baza + 5 · Material 7 baza + 6 · Sort 12 baza + 1 · Əməliyyat **1 «yeni» — XƏTA**. «Bütün bağlar»da tərəf ixracı «əlavə · Bağ» ilə (Bakı Marketləri 2 sətir: Quba + Test) ✓.
+- **Fix №1:** import «Scouting»u yeni sayırdı — müşahidə işinin vahidi null → `taskDefs[nm]` falsy; indi `hasOwnProperty`. Təkrar: «0 yeni · 10 baza · 2 dəyişiksiz» ✓.
+- **Fix №2 (mobil):** Reyestr cədvəlində ad sütunu hərf-hərf sınırdı (`overflow-wrap:anywhere`) → `break-word` + ad sütunu min 130px. Toolbar (İmport · İxrac · + Yeni qeyd) telefonda bir sətirdə, üfüqi daşma yox ✓.
+- **Əkmələr mobil (redizayn yoxlaması):** detal tam ekran + «‹ Kvartallar» ✓; kvartal sətrində tək qalan ox (›) telefonda gizləndi; KPI başlığı kəsilmir.
+- MOBİL ×4 yenidən: 1 949 446 ×2 (round-trip ✓) + bundle ×2.
+
+## [2026-09-24 · 16] rebuild | MOBİL ×4 — Əkmələr redizaynı + bağ-bağ F1 + tara v2 + alınmış məhsul 2
+- Sahib Əkmələr turu: «əla alınıb» ✓.
+- Skelet ×2 (`agri-mobil.html` = `agri-mobil-safari-src.html`): 1 949 188 bayt (tpl 818 844 + logic 1 033 133); tpl JSON round-trip ✓ · logic parse ✓ · yeni identifikatorlar (ekKvGroups, taraXIn, regPartiesOf) içində ✓. Bundle ×2 (iphone/telefon) 2,0 MB. support.js eyni (69 134). Yükləmə: konsol xətası 0.
+
+## [2026-09-24 · 15] feat | ★ ƏKMƏLƏR TABI REDİZAYNI (sahib: «təsdiq», KPI-da gəlir YOX)
+- Təklif sənədi: `hesabat/Ekmeler redizayn teklifi - 2026-09-24` (4 baxış: dizayner · developer · istifadəçi · QA).
+- **Quruluş:** KPI 5 → 3 (Sahə · Ağac · Bu sezon yığım «mayaya girən + cavan ayrıca») · Sezonlar → yuxarıda zolaq (məhsul · tarix · N/M sort bitdi) + «İdarə et» (3a görünüşü olduğu kimi açılır) · siyahının vahidi KVARTAL (məhsul başlıqları altında: sortlar · sahə · ağac · status məhsuldar/cavan·il · yığım) · əkməsi olmayan kvartal sətirdə «+ Əkmə» (ayrıca amber blok çıxdı) · «Kvartal üzrə / Sort üzrə» çipləri çıxdı (axtarış qaldı).
+- **Detal:** masaüstündə sağ panel (siyahı yerində qalır), telefonda tam ekran + «‹ Kvartallar». Bölmələr: Sortlar (əkmə sətri → açılır: tarix/yaş/ağac/sahə/cərgə/ömür + Redaktə · İtki yaz · Sil) · Cərgə xəritəsi (+ «Bağlar & Torpaqda aç») · Tarixçə (mövsümlər + itkilər). «+ Əkmə bu kvartala» (kvartal hazır dolur).
+- **Tək mənbə:** kvartal/KPI/sort yığımı `_kvHarv` — Sezonlar ilə eyni qayda; eyni sortun ikinci əkməsində yığım təkrar göstərilmir. Canlı: Alma 1-ci 15 kq · Şaftalı 2-ci «+5 kq cavan» · 3-cü «+100 kq cavan» · KPI 15 kq + 105 cavan (23.09 «0 vs 100» çaşqınlığının kökü bağlandı).
+- Rəqəm/data dəyişmədi (storage uzunluğu eyni); DOM 387 (panel açıq 511). Parse ✓. Köhnə kart markupu və plantGroupBy kodu qaldı (istifadəsiz; təmizlik ayrıca).
+- **Qalır:** sahib klik-turu · MOBİL ×4 batch (indi yığılmalıdır) · Checklist #168–176 Sezonlar yeni yerdə.
+
+## [2026-09-24 · 14] feat | Tara — «Bağlararası köçürmə» bloku + Qaytar (sahib istəyi)
+- Tara tabında yeni blok: **«Başqa bağdan köçürülüb — bizdədir»** (növ · miqdar · «X-dan köçürülüb» · **Qaytar**) və **«Bizim tara başqa bağdadır»** (məlumat). Hesab NETTO: cüt (A·növ ↔ B·növ) üzrə A→B +, B→A −; geri köçürmə avtomatik qaytarma sayılır — Quba-da «Test-dən köçürülüb» YAZILMIR (məs. Bim 80 gedib 80 qayıdıb → heç yerdə görünmür).
+- «Qaytar» → köçürmə formu dolu (qalıq qədər, qəbul edən = sahib bağın ÖZ növü `typeIdTo`, ad sonradan dəyişibsə belə); qəbz `ret:1` → jurnalda «Qaytarma». Qaytar düyməsi yalnız konkret bağda (Bütün bağlar = baxış).
+- E2E (snapshot → bayt-dəqiq bərpa): Test «Plastik yeşik 30 · Quba-dan» → Qaytar 10 → Test 20, Quba «bizim tara Test-də 20», Quba qalığı +10; jurnal «Qaytarma» ✓.
+
+## [2026-09-24 · 13] fix | Tara növü v2 — hər bağın ÖZ növü (sahib: «qoşulma xoşuma gəlmədi, hər bağ ayrı-ayrıdır»)
+- **Model:** növ `farm` daşıyır (tək bağ); eyni ad başqa bağda ayrı növ — ad/vahid/qiymət müstəqil, kilid və «qoşuldu» yoxdur. Köçürmə `f:A→f:B`: `typeIdTo` = B-nin eyni adlı növü, yoxdursa göndərənin ad/vahid/qiyməti ilə B-də yeni növ + audit. `taraCalc`: qəbul tərəfi `typeIdTo||typeId`. Formalarda növ siyahısı qəbzin bağına görə (qəbz/sayım/satış).
+- **Miqrasiya (real data, audit +1):** ortaq 3 növ bölündü — Plastik yeşik → Quba (köhnə id) + Test · Bim → Quba + Test · dwadsaw → 4 bağ; köçürmə qəbzləri TA-012/020/021 `typeIdTo` ilə yenidən yazıldı; qəbz sayı 20 dəyişmədi. Balans: Quba Plastik 0 · Test Plastik 30 · Quba Bim 480 (əvvəlki kimi).
+- **E2E (snapshot 275 091 → bayt-dəqiq bərpa + reload → miqrasiya təmiz):** Test «palet» 2 ₼/ədəd + Quba «palet» 3 ₼/dəst → iki ayrı növ ✓ · Test-də ad → «palet 2m», Quba «palet» qaldı ✓ · Taxta palet Quba→Şamaxı → Şamaxı-da yeni «Taxta palet» 15 ₼, qalıq 1 ✓ · Mənfəət/Xalis mövqe dəyişmədi ✓ · parse ✓.
+- **Məhdudiyyət (sənədli):** tərəfdən başqa bağa qaytarma (tara A-nındır, B-yə gəlir) — B-nin növündə qalıq görünmür; yol: A-ya qaytar + köçür.
+
+## [2026-09-24 · 12] feat | ★ BAĞ-BAĞ REYESTR — Faza 1: tərəflər + tara növləri (sahib formu: hamısı tövsiyə)
+- **Tərəflər:** hər sətir `farm` daşıyır; `regPartiesOf(tip, bağ)` — seçicilər formanın bağı ilə (Gəlir, Məsrəf, Sərmayə, Anbar alışı, Lot alışı, tara); Reyestr aktiv bağın tərəflərini göstərir, «Bütün bağlar»da «Ad · Bağ» + yalnız baxış (+Yeni gizli, yaratma/import toast ilə bloklu); redaktə/silmə/deaktiv yalnız həmin bağın sətrinə; balans xanası sətrin bağına görə.
+- **Tara növləri:** `farms:{bağ:{price,off,note}}` qoşulma modeli (kimlik/ad/vahid ortaq — qəbzlər typeId ilə, balans/sahiblik toxunulmaz); qiymət qəbzin bağ tərəfindən oxunur; paylaşılan növün adı/vahidi dəyişmir; eyni adla yaratma = qoşulma; silmə = bu bağdan ayırma; köçürmə/qayıtma qəbul edən bağa göndərənin qiyməti ilə avto qoşur + audit.
+- **Miqrasiya (real data, bir dəfəlik, audit +1 «miqrasiya»):** 11 baza + 7 əlavə tərəf → **18 bağ-sətri** (istifadəyə görə; məs. AgroKimya yalnız Quba; «Test» təchizatçısı işlənmədiyi üçün 4 bağa). Tara: Plastik yeşik → Quba+Test · Taxta palet → Quba · Bim → Quba+Test · QA-Bim → QA-Bağ · «dwadsaw» (işlənməyib) → 4 bağ. Persist 3-nöqtə: `userPartyMig`.
+- **E2E (snapshot 272 596 → BAYT-DƏQİQ bərpa + reload → miqrasiya yenidən təmiz keçdi, audit 901→902, qəbz 20):** Şamaxı-da AgroKimya yaradıldı (Quba telefonu dəyişmədi) · f2 redaktə yalnız f2 · «Bütün bağlar»da yaratma bloklu · f2 Məsrəf seçicisi [Test, AgroKimya] · Test-də Plastik yeşik 3→4 (Quba 3 qaldı) · paylaşılan ad dəyişikliyi bloklu · Test-də «taxta palet» → mövcud növə qoşuldu (12 ₼) · f2-də yeni növ Quba-da görünmür · Taxta palet Quba→Şamaxı köçürmə → Şamaxı-ya 15 ₼ ilə avto qoşuldu + audit · «Bütün bağlar»da qiymət «bağa görə» · Mənfəət/Xalis mövqe DƏYİŞMƏDİ (−3 050,50 / 42 446,50). Parse ✓.
+- **Qalır:** sahib klik-turu · Faza 2 kataloqlar · «Bütün bağlar»da Reyestr üçün izah sətri (indi yalnız toast) · data sıfırlananda miqrasiya yenidən işləyəcək (baza demo tərəflər bütün bağlara düşər — gözlənilən).
+
+## [2026-09-24 · 11] qa | Alınmış məhsul klik-turu BAĞLANDI
+- Sahib: qalan addımlar ✓ («hər şey qaydasında»). Modul bağlandı (Backlog №3 ☑). Növbəti: Bağ-bağ reyestr (tara növləri daxil) — əvvəl dizayn sualları sahibə.
+
+## [2026-09-24 · 10] fix | Alacaq detalı — təchizatçı avansı üçün ayrıca tərkib (sahib: «avansdan çıxıldı harda qeyd olunur?»)
+- Problem: Alacaqdakı təchizatçı (bizim avansımız) müştəri şablonu ilə açılırdı — «Müştəri», «Alınmış ödənişlər 70 ₼» (yalnız geri alınan) → avansın haradan gəldiyi görünmürdü.
+- Fix: tərəf Müştəri deyilsə modal: Verdiyimiz ödənişlər (+N qəbz) − Geri aldığımız − Nisyə alışlar (avansdan çıxılıb) = **QALAN AVANS**; altında hər nisyə alış «avansdan örtülüb ✓ / qismən / açıq» + klik → qeyd detalı. Müştəri modalı dəyişmədi.
+- Canlı (AgroKimya): 6 490 − 70 − 390 = 6 030 ₼ ✓ (MS-077 80 · SR-003 300 · MS-011 10 — hamısı örtülüb).
+- Sahib qərarları: qarışıq qiymətli satış = iki ayrı satış (v2-yə YAZILMIR) · «Lotdan» düyməsinin adı qalır.
+
+## [2026-09-24 · 9] fix | Alınmış məhsul klik-turu — sahibin 4 tapıntısı + 1 sual
+- **#1 Satıcı/Tapşıran/Ödəyən reyestrdən deyildi** (datalist + sərbəst input) → Məsrəf forması ilə eyni seçici (`mkSel`: selLfP təchizatçı reyestri + «yeni təchizatçı» · selLfT/selLfO işçi reyestri). Səbəb: əllə yazılan ad ledger-də ayrı tərəf yarada bilərdi.
+- **#2 «AgroKimya-ya nisyə borc görünmür» — XƏTA DEYİL:** ad düz yazılmışdı (tərəf eynidir); AgroKimya-ya əvvəlki ödənişlər (ÖD-001 6 400 və s.) borclardan çoxdur → tərəf **Alacaq**dadır (6 110 → 6 030 ₼). Nisyə 80 ₼ avansdan çıxıldı — ledger qaydası (FIFO).
+- **#3 Lot kartında ödəniş statusu aydın deyildi** → ayrıca «Ödəniş» sətri, CANLI: NAĞD / NİSYƏ — veriləcək X · qismən · «bağlanıb: əvvəlki ödəniş/avans örtür (veriləcək 0)» + son tarix.
+- **#4 Nağd satış detalında «veriləcək» — KÖHNƏ XƏTA (bütün satışlarda):** status `paid` sahəsindən oxunurdu, satış isə `pay` saxlayır → gəlir üçün: «ödənilib — nağd satış, kassaya girib» / «alınacaq (nisyə)» / «alınıb — ödənişlə bağlanıb» / «qismən alınıb» / köhnə qeyd.
+- **#5 sual (qarışıq satış, fərqli qiymət):** cavab söhbətdə; kod dəyişmədi.
+- Canlı yoxlama (sahib datası, yazı yoxdur): LT-008 kartı «NİSYƏ — bağlanıb…» ✓ · GS-030 «ödənilib — nağd satış» ✓ · seçicilər 13 təchizatçı / 10 işçi ✓.
+
+## [2026-09-24 · 8] decision | ★ Tamamlanma şərti: Göllər + Aqronom bölmələri
+- Sahib: bu iki bölmə tam formada düzəlməsə layihə tamamlanmır. Yazıldı: CLAUDE.md (hər sessiyada oxunur) · [[Backlog]] ən yuxarı bölmə · [[Decisions]]. Qəbul meyarları hələ razılaşdırılmayıb.
+
+## [2026-09-24 · 7] feat+test | ★ ALINMIŞ MƏHSUL — 2-ci hissə (satış) + lot kartında mənbə · klik-tur hazır
+- **Satış formu (sahib formu 24.09):** sort bağda ƏKİLMİRSƏ və açıq alış lotu varsa → sort siyahıya «· alış lotu (bağda əkilmir)» ilə düşür, lot MƏCBURİ, «Lotdan götür» açarı gizli, lot sətri avto dolur; lot cəmi < miqdar → **SƏRT blok** (səbəb: öz yığımı yoxdur → lotsuz hissənin mayası/D4 məxrəci boş qalardı — maya bütövlüyü). Sort əkilirsə və açıq ALIŞ lotu varsa → «Öz yığımı / Lotdan» seçimi MƏCBURİ (səssiz default alınmış malı öz yığımının qalığından düşərdi). Sort/bağ dəyişəndə seçim və lot sətirləri sıfırlanır. Lot sətri telefonda iki sıraya düşür (flex-wrap), seçim düymələri 44px.
+- **Qalıq düzəlişləri:** alış lotunun qalığı və alış lotundan satış öz yığımının «sərbəst» qalığını azaltmır (satış formunda «açıq lotlardadır» sətri + lot formunda `_lotSoldMap/_lotOpenRem`); əkilməyən sortda «yığılıb 0 kq» sətri gizli; «satış yığımdan artıq» amberi yalnız lotsuz hissəni sayır.
+- **Lot:** siyahıda «ALIŞ» nişanı · kartda «Mənbə: ALIŞ — tərəf · MS-№ · məbləğ · nağd/nisyə (son …)» + «Alan bağ» · cədvəldə «Alış — sort · kq × ₼/kq — alış qiyməti».
+- **E2E (snapshot 269 113 → BAYT-DƏQİQ bərpa + reload; audit 893):** QA-Aport 200×0,90 nağd → kassa −180, Mənfəət sabit · satış 150×1,50 lotdan (avto) → kassa +225, **Mənfəət +90** (−3 156,50 → −3 066,50), lot qalığı 50 · 60 kq → sərt blok ✓ · Golden 100×0,80 nisyə (kassa sabit; AgroKimya avansı borcu örtür → Xalis mövqe sabit — ledger qaydası) · Golden satışında seçimsiz boz ✓, «Lotdan» avto 40 ✓, «Öz yığımı» lotTake [] ✓, sort dəyişəndə sıfır ✓ · 40×1,20 lotdan → **Mənfəət +16**; Golden öz yığımı qalıq sətri DƏYİŞMƏDİ ✓ · kart mətnləri ✓ · audit hər yazıda +1.
+- Klik-tur: `hesabat/Klik-tur Alınmış məhsul - 2026-09-24.dc.html` (9 addım, ~15 dəq).
+- **Qalır (kiçik):** `giSoldKg` (məhsul səviyyə yumşaq yoxlama) keçmiş alış-lot satışlarını da sayır — yalnız amber, blok yox · satış ləğvində lot qalığının qayıtması kod izi ilə (`_lotTaken` ləğvi saymır), canlı yoxlanmayıb · MOBİL rebuild (batch).
+- Wiki gigiyena: «24.09 · 1» girişi xronoloji yerinə (günün sonuna) köçürüldü.
+
+## [2026-09-24 · 6] feat | ★ ALINMIŞ MƏHSUL (ticarət malı) — 1-ci hissə: lot «Mənbə: Alış» (sahib formu: hamısı tövsiyə)
+- **Sahib qərarları:** giriş = Lotlar → «Yeni lot»da Mənbə seçimi · qiymət sort sətrində ₼/kq · **Mənfəətə satıldıqca** (IAS 2) · sort reyestrdən · satışda: sort bağda yoxdursa lot MƏCBURİ, varsa «Öz yığımı / Lot» · lot alan bağa.
+- **Kod:** lot `src:'alis'`, `lines[].price`, `buyFin` → atomar xərc qeydi (MS-№, cat «Alınmış məhsul (ticarət malı)», `lotBuy`, nağd/nisyə+dueDate, tapşıran/ödəyən, kassa overdraft bloku R-01). `lotBuy` qeydi istehsal hovuzundan + izahat cədvəlindən çıxır (fuelStock pattern-i); Mənfəətdə alış xərci YOX, əvəzinə satılan kq × alış ₼/kq (`_lotCogs`). Lot mayası = alış ₼/kq + lot xərcləri (`_lotProdKg`). `_stk` (D4 məxrəci / qapı) alış lotundan satışı öz yığımı ilə müqayisə etmir. Formada məhsul = bütün reyestr, sort = reyestrdən (bağda olmayan da).
+- **E2E (snapshot 269 113 → bayt-dəqiq bərpa + reload):** Alma·Golden 100 kq × 0,80 → LT-007 (alis) + MS-076 80 ₼ nağd · kassa 126 708,50 → 126 628,50 · Olacaq −80 · **Mənfəət dəyişmədi** (−3 156,50) · maya ₼/kq sətirləri eyni · audit +1.
+- **QALIR (2-ci hissə):** satış formasında «sort bağda yoxdursa lot məcburi / varsa seçim» · lot kartında mənbə nişanı · MOBİL rebuild (Əkmələr redizaynı ilə batch).
+
+## [2026-09-24 · 5] rebuild | MOBİL ×4 (21.09-dan bəri ilk) — sezon B/C/C-4/D + UI 3a + tara sahibliyi + №103
+- Skelet ×2 (`agri-mobil.html` = `agri-mobil-safari-src.html`): 1 901 552 bayt (tpl 808 306 + logic 997 349); tpl JSON round-trip ✓ · logic parse ✓ · head DC ilə eyni ✓ · yeni kod identifikatorları içində ✓. Bundle ×2 (iphone/telefon) 2,0 MB. support.js eyni (69 134). `src.html` köhnə artefakt — toxunulmadı.
+- Növbəti rebuild: Əkmələr redizaynından sonra.
+
+## [2026-09-24 · 4] test+fix | Checklist run — 2-ci hissə (snapshot 269 113 → BAYT-DƏQİQ bərpa + reload)
+- **№103 fix (sahib: «reyestr sözünü götür»):** Anbar → Texnika kartında «57 500 ₼ · reyestr» → «57 500 ₼» (klik davranışı — filtr — dəyişmədi).
+- **#170 PASS:** Alma bağlı ikən Məsrəf formasında 01.08 → amber «BAĞLI sezona düşür (Alma 08.07–23.09)»; bu günə keçəndə itir. **#175 PASS:** «+ lota bağla» siyahısında yalnız Quba lotu (LT-001); QA-Bağ lotu əl ilə bağlananda xcLotBad=true. **#173 PASS:** Şaftalı 3-cü məhsuldarlıq ili 2028 (avto) → 2026 → cavan=false, localStorage-a düşdü, audit +1.
+- **Operator davamiyyəti — kod izi PASS [ehtimal]:** Tamamla-da işçi seçimi (confirmStaffOpts) və yazı (attendees) rol şərtinə bağlı deyil; Operatorun Sahə işlərində tam icazəsi var. Canlı Operator girişi ilə yoxlanmayıb.
+- **Nəticəsiz (datada şərait yoxdur):** №55 — AgroKimya-nın 2 borcu ayrılmış (FIFO ilə örtülüb) → Ödə-modalında sətir 0; kod izi: «Seç» məbləği seçilmişlərin qalıq cəmi ilə doldurur. #172 — Şamaxı·Üzüm-də sezon obyekti yoxdur (21.09 qərarı) → bağlama qapısı açılmır. №51a — fixture tələb edir.
+- Audit: arada sahibin öz girişi (12:36) yazılıb — real data, saxlanıldı.
+
+## [2026-09-24 · 3] test | Checklist run — 1-ci hissə (sahibin canlı önizləməsində, snapshot → BAYT-DƏQİQ bərpa 268 985 / audit 892)
+- **T1.2 ölçmə → QƏRAR A (olduğu kimi qalır):** Gəlir→Maya keçidi **72 ms** (ilk rəngləmə), ən uzun longtask 52 ms; DOM Maya 1 973 · Əkmələr 1 010 (mobil 946). 21.09-da 1 023 ms idi — runtime per-node xərci kəskin azalıb. Telefon 3–5× yavaş olsa belə ≤ ~0,3 s. Mobil görünüşdə üfüqi daşma 0 (Maya, Əkmələr) → #176 daşma hissəsi PASS.
+- **#168 PASS:** Quba·Alma bağlandı → Dashboard hero DƏYİŞMƏDİ (126 708,50 / 42 353,50 / −3 156,50); Şaftalı kvartal rəqəmləri sabit (cavan 664 / 249, yığımsız 402); yenidən açma → Maya ₼/kq sətirləri bayt-bayt geri. Qeyd: Şaftalının məhsuldar sort mayası sətri yoxdur (bütün yığımlı Şaftalı kvartalları cavandır) — sort-səviyyə müqayisə bu datada boşdur.
+- **#169 PASS:** son<başlanğıc (2000-01-01) → heç nə yazılmadı · bağlama → növbəti sezon ertəsi gün (24.09) avto · audit +1 hər addımda (892→893→894, spread ✓).
+- **#174 PASS:** Cresthaven 01.08–31.08 → persist ✓ · 15.07 kənar=true · 10.08 kənar=false · audit +2.
+- **QA №33 PASS:** minDate-dən əvvəl tarix → payDateBad + mesaj, yazı bloklu. **№110 köhnəlib** — 17.08-də düzəldilib (kartda sürücü sətri var). **№103 [izah]:** Anbar → Texnika kartındakı «57 500 ₼ · reyestr» klikdə FİLTR açır (matCat), naviqasiya etmir — içində «reyestrə keçid» sətirləri var; etiket çaşdırıcı ola bilər → sahibə sual.
+- **QALIB (2-ci hissə):** №55 Ödə-modalı işarə→məbləğ · №51a (fixture) · Operator davamiyyəti · #170 · #171 · #172 · #173 · #175.
+- Harness dərsi: `eval_js_user_view` 10 s limiti — uzun ssenari arxa planda `window.__x`-ə yazır, sonra oxunur; reload `__app` istinadını itirir (yenidən fiber ilə tapılır). Bərpadan sonra in-memory state üçün reload MƏCBURİDİR.
+
+## [2026-09-24 · 2] wiki | Backlog arxivləndi + sahib qərarları (F-2 · norma · C-bəndləri)
+- `Backlog.md` 558 → ~70 sətir: cari plan + mövzu üzrə TƏK «AÇIQ İŞLƏR» siyahısı (v1 · sahib gözləyir · Checklist-ə daxil · v2 · Backend · qaydalar · sənədli məhdudiyyətlər). 93 ☐/◐ işarəsi tək-tək yoxlandı; köhnəlmişlər (iş görülüb, işarə qalıb) arxivdə. `Backlog arxivi.md` = köhnə bölmələrin BAYT-DƏQİQ surəti (80 916 simvol), heç nə silinmədi.
+- Sahib: QA «GÖZ» 4 bəndi + №110 və Operator davamiyyəti Checklist run-a · **F-2 çaşdırır** → qeyd üzrə qruplaşdırma v1 · median — web araşdırması (ölçülmüş / tarixi / rəhbər-təyinli norma): bizim sistem artıq rəhbər-norma → miras → median sırasındadır; v1 = əl normasının yanında median göstərilsin, v2 = sort/mövsüm üzrə median.
+
+## [2026-09-24 · 1] fix | Tara: tərəfdəki taranın SAHİBİ bağdır (sahib bug-raportu, 3 ekran) + yeni sıra
+- **Sahib sırası dəyişdi (təsdiqli):** Checklist → Mobil ×4 → Alınmış məhsul → Əkmələr redizaynı → Bağ-bağ reyestr (+tara növləri, MƏCBURİ) → Reyestr ixracı → QA bağları (SİLİNMİR, sonda data sıfırlanır). T1.2: Checklist run-da ölçülür (telefon >2 s → C, yoxsa A). Backlog arxivi: açıq bəndlər siyahısı sahibə təsdiqə.
+- **Bug:** Tara növləri siyahısı «Plastik yeşik 45», modal 75, QA-Bim Quba-da 15. Kök: `p:Tərəf` balansı heç bir bağa aid deyildi (13.08 #6 «bağ-aqnostik» qərarı) + modal filtrə baxmırdı. Web (SAP returnable packaging: plant × partner hesabı) + 23.09 «hər bağ ayrıca biznes» qərarı → sahiblik bağa.
+- **Kod:** `taraCalc.own['p:X'][farm][type]` + `depOwn` — göndərmə göndərən bağa yazılır; qaytarma əvvəl qəbul edən bağın payından, sonra digərlərindən (kənar hal: başqa bağa qaytarma = köçürmə); tərəfdə sayım + → ən çox payı olan bağa. UI (növ siyahısı «bağda X · kənarda Y», modal «…-nın tarası» + «Digər bağlarda», balans sətirləri, depozit, «Bütün bağlar»da «X-dan» mənbəyi) scoped `_tBalS/_tDepS`; **forma validasiyası fiziki cəmlə qalır** (taraBalOf). Data dəyişmədi.
+- Gözlənilən (real qəbzlərdən): Quba — plastik 45 (0+45), QA-Bim 0, başlıq «Kənarda 54 — 3 tərəfdə». Parse-assert PASS.
+- Qalan (kiçik): «qayıtmır» siqnalı bağa süzülmür · tərəfdə yaş (gün) bağlara bölünmür.
 
 ## [2026-09-23 · 8] GÜN YEKUNU — sezon modeli B · C · C-4 · D + UI 3a · wiki tam sinxron
 **Bugün (7 giriş):** ① səhər hesabatı + 22.09 test son tarixi silindi + CLAUDE.md qaydası «HƏR mövqenin səbəbi» ② sezon UI wireframe (1a→2a) ③ **B** — sezon-şüurlu hesab (hər qeyd öz sezonuna) + Sezonlar + bağla/yenidən aç/arxiv + gec qeyd amberi ④ sahib turu 5 tapıntı (lot↔bağ, «yarımçıq» açıq deyil, kvartal adları, Maya başlığı, «bütün kvartal» faktı) ⑤ **C** — hektar açarı, məcburi artıq sərf mayada (C-2 dəyişdi), yığımsız sezon → Ziyan ⑥ **C-4** — cavan kvartal = sərmayə (web araşdırma: IAS 16, calaqaltı/şaftalı normaları) ⑦ **D** — sort yığım pəncərəsi ⑧ Sezonlar UI **3a** (oxunan cədvəl + sətir pəncərəsi). Qərarlar: bağ-bağ reyestr — yeni bağ yalnız baza datası, tərəflər də bağ-bağ.
@@ -1411,8 +2907,8 @@ QALAN SİNXRON: [[Field Work]] və [[Decisions]] səhifələrinə bu blok köç�
   satış yığımı üstələyir −200 kq» — istifadəçinin öz canlı satış qeydindən!), stok kartı 3 sətir, JS-ERR 0.
   iPhone təsdiqi istifadəçidə qalır (Backlog №3 ◐).
 - **Wiki dərin sinxron (№4 ☑):** [[Cost Price]] (Maya alt-tabı zənciri + «canlı bölgü» köhnəlmiş cümləsi
-  düzəldildi), [[Income]] (Task 1 + qeyd-görünmə), [[Registry]] (PHI + B7 switch + F-1), [[Plan B — detallı
-  icra planı]] status drifti (W-sinfi) düzəldildi.
+  düzəldildi), [[Income]] (Task 1 + qeyd-görünmə), [[Registry]] (PHI + B7 switch + F-1), [[Plan B - detallı icra planı]]
+   status drifti (W-sinfi) düzəldildi.
 
 ## [2026-07-09] feat | Task 1 — məhsul qalığı (TÖRƏMƏ, sahib təsdiqli): forma sətri + Gəlir kartı + Xəbərdarlıq siqnalı
 Sahib 4 suala cavab verdi: sezon-əsaslı (maya ilə eyni, seasonStartOf) · «Digər məhsul» HİSABA GİRMİR ·
@@ -1604,7 +3100,7 @@ Sabahın planı (Backlog 07-08) 1–3 bitdi. `agri FMS.dc.html`:
   `aktiv` bayrağı sxemdə, sistem qeydləri deaktiv olunmur. Sortlarda switch prototipdə QƏSDƏN yoxdur.
 
 ## [2026-07-07] feat | PLAN B icrası — 2-ci dəstə: B8+B4+B7+B9+B2 → PAKET TAM BAĞLANDI (10/10)
-`agri FMS.dc.html` (spec: [[Plan B — detallı icra planı]]):
+`agri FMS.dc.html` (spec: [[Plan B - detallı icra planı]]):
 - **B8**: İstifadəçilər & Rollar nav-dan çıxdı → Reyestrə «İstifadəçilər & Rollar» tabı (cədvəl + rol matrisi,
   mobildə üfüqi sürüşən + R-21 qeydi).
 - **B4**: Gəlir+Məsrəf+Sərmayə+Kassa → TƏK «Maliyyə» nav (finTab alt-tabları). Bütün keçidlər yeniləndi:
@@ -1628,7 +3124,7 @@ Sabahın planı (Backlog 07-08) 1–3 bitdi. `agri FMS.dc.html`:
 Qeyd: köhnə audit qeydləri retro zənginləşdirilməyib (uydurma olardı) — yalnız göstəriş tərcüməsi (f1→ad).
 
 ## [2026-07-07] feat | PLAN B icrası — 1-ci dəstə: B3+B10+B6+B5+B1 (5/10)
-`agri FMS.dc.html` (detallı spec: [[Plan B — detallı icra planı]]):
+`agri FMS.dc.html` (detallı spec: [[Plan B - detallı icra planı]]):
 - **B3**: Sahə işlərində 3 işçi-tipi info kartı silindi; jurnal yuxarı qalxdı.
 - **B10**: «göz» (detala bax) düyməsi — Sahə işləri jurnalı (hər sətir), Məsrəf sətirləri, Sərmayə sətirləri
   (finId/buyMatId → finDetail — Sərmayədən detal İLK DƏFƏ açılır). Mavi 26px ikon; sətrə-klik qalır.

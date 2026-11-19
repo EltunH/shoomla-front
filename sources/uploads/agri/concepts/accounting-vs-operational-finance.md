@@ -3,7 +3,7 @@ title: "Accounting vs Operational Finance (mühasibat ≠ əməliyyat maliyyəsi
 type: concept
 status: active
 created: 2026-05-19
-updated: 2026-09-23
+updated: 2026-10-20
 sources:
   - "[[sources/2026-05-18-session-prd-review]]"
   - "[[sources/2026-05-18-fms-prd-techspec]]"
@@ -71,7 +71,7 @@ PRD-nin Finance moduluna görə (5-ci modul):
 1. **ƏDV statusu**: müştəri ƏDV ödəyicisidir? Sadələşdirilmiş vergi rejimindədir? Kənd təsərrüfatı üçün vergi güzəştləri var (dəqiqləşdirmə lazım).
 2. ~~**Hansı səviyyə lazımdır**: operational finance kifayət edir, yoxsa tam accounting (ikitərəfli yazılış)?~~ → **bağlanıb:** operational finance, double-entry YOX ([[decisions/0009-finance-cost-model]], 2026-07-03).
 3. **Müştəri/təchizatçı borc-alacaq**: nə qədər detallı? → **kanonda həll:** (party, bağ)-scoped derived balanslar, nisyə FIFO, ödəniş həyat dövrü R-24 — [[texniki-hesabat/03-modullar/3.09-accounts]] (LINT 2026-09-23).
-4. **İşçi avans/cərimə**: PRD-də HR-da "Deductions (advances, fines)" var amma `worker_advances` cədvəli yox. Avans verilirsə harada yazılır?
+4. **İşçi avans/cərimə**: PRD-də HR-da "Deductions (advances, fines)" var amma `worker_advances` cədvəli yox. Avans verilirsə harada yazılır? → **✅ owner [[code-sessions/OWNER-QERARLAR-2]] §34 Q6 a (2026-10-06):** avans işçiyə ÖD- ödənişidir (borcdan artığı = avans, `employee_balances` mənfi), maaşdan avtomatik çıxılır; ayrıca tutulma növü yoxdur, cərimə = maaş məbləğini dəyişib qeyd yazmaq (Q3 a); `worker_advances` cədvəli yoxdur (LINT 2026-10-20).
 
 Tam siyahı: [[syntheses/open-questions]].
 

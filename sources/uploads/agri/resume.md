@@ -3,7 +3,7 @@ title: "agri — Layihə fazası / RESUME (dizayn qərarlarının tarixçəsi)"
 type: resume
 status: active
 created: 2026-07-04
-updated: 2026-10-14
+updated: 2026-10-20
 tags: [resume, handoff, state, moc]
 ---
 
@@ -17,6 +17,7 @@ tags: [resume, handoff, state, moc]
 > ⚡ **2026-09-23 — OWNER CAVAB VƏRƏQİ DOLDURULDU ([[code-sessions/OWNER-QERARLAR]]) + VAULT LINT ([[syntheses/lint-2026-09-23-design-view]]).** D26① cavablandı (Mühasib Reyestrdə: kontragent/torpaq sahibi/maliyyə kateqoriyası/İşçilər — yarat, düzəlt, sil; silmə audit-də) → **Həftə 3 `registry` bloku açıldı**; B5 **reyestrlər bağ-bağ** (yeni bağ yalnız sistemin statik datası ilə); auth dəyərləri (access 1 saat, sessiya 3 gün mütləq, dəvət 72 saat, parol min 8, 2FA yox); superadmin müştəri org-unda yaza bilər (P4, audit `PLATFORM`). **⚠ ⚡#35 yenidən açıqdır** — owner rolların sonradan Sahib tərəfindən dəyişdirilməsini istəyir, dizaynda bu artıq var (Reyestr → «Sistem girişi & Rollar»). → **✅ 2026-09-24 Dəq 5 = a — MVP-1-də 6 rol + kod-sabit default-lar, Sahib redaktəsi MVP-1-dən sonra ([[code-sessions/OWNER-QERARLAR]] §8)**. Kanon yeniləmələri (ACIQ, ADR, CONVENTIONS) main sessiyadadır.
 > ⚡ **2026-09-22 — SUPERADMIN QURULDU ([[decisions/0016-platform-admin]]).** Owner qərarları 1a·2a·3b·4b: platforma admini ayrıca cədvəldə, CLI ilə yaranır, bütün müştəriləri görür (3b — müddətli dəstək girişi rədd edildi), org + Sahibi o yaradır (N1 yenidən formalaşdı). Kod `platform-admin` branch-ındadır (10 commit, push YOX); açıq qərarlar [[ACIQ-SUALLAR]] §P (P2 2FA ən vacibi).
 > **2026-10-14:** MVP-1 + MVP-2 backend ✅ (`main` `62ba099`) — qalan frontend, hosting, Brevo → [[syntheses/mvp-roadmap]], [[NOW]].
+> ★ **Layihənin tamamlanma şərti (owner 2026-09-24, dizayn `claude_design_logic_view/wiki/Decisions.md:102`):** Göllər və Aqronom bölmələri tam formada olmadan layihə bitmiş sayılmır. Suvarma & Göllər — dizaynda ✅ TAM qəbul olunub (2026-10-26, Decisions.md:528–530; yeni model: ayrıca modul, ölçü saat); Aqronom — ⏳ owner məlumat gətirəcək. Backend-də hər ikisi hələ yoxdur → [[code-sessions/DIZAYN-UYGUNSUZLUQLAR-2026-11-03]] Y-01, Z-25, Z-28 (LINT 2026-11-03).
 >
 > Qısa vəziyyət (~~2026-08-19~~ → yeniləndi 2026-09-23, mənbə [[code-sessions/SESSION-STATE]]): Həftə 1 ✅ · Həftə 2 çıxtısı (M1) ✅ · superadmin P.1–P.10 ✅ (09-22) · B.21 ✅ (09-22) · ~~B.20 `bootstrap:owner`~~ → ADR-0016 ilə əvəzləndi · **Faza B: yalnız B.18 `GET /v1/roles` qalıb** (D26 ① cavablandı 09-23). **22 canlı endpoint**, 13 migration. Qrafik ~4 həftə geridə; **növbəti = Həftə 3 `registry`**. Push/merge owner-dədir.
 
@@ -137,7 +138,7 @@ Tam siyahı: [[srs/00-index]] registr (32 maddə). Qruplar:
 - **Şüurlu deferred:** sezon-kilidi · bağlararası material transferi · org allokasiya · maker-checker/foto · pai tam modeli · lease_contracts entity · kadastr.
 
 ## Yan mövzular (kod-öncəsi deyil)
-- **App adı — qərar YOX** (owner 2026-09-23 C8: «onda qalsın» — indi lazım deyil). Soomla/Shoomla/**Kəndçi rədd** (səbəblər: Unity SDK / Joomla+türkcə "şum" / "kəndçi"=kinayəli). Tövsiyə: **Novbar** (ilk-meyvə, premium) və ya **Bağban**. İstifadəçi bəzi adları bəyəndi. Trademark/domain clearance lazımdır. → [[concepts/app-name-research]]
+- ~~**App adı — qərar YOX** (owner 2026-09-23 C8: «onda qalsın» — indi lazım deyil). Soomla/Shoomla/**Kəndçi rədd** (səbəblər: Unity SDK / Joomla+türkcə "şum" / "kəndçi"=kinayəli). Tövsiyə: **Novbar** (ilk-meyvə, premium) və ya **Bağban**. İstifadəçi bəzi adları bəyəndi. Trademark/domain clearance lazımdır.~~ → ✅ **Məhsulun adı Shoomla** — owner 2026-10-10 [[code-sessions/OWNER-QERARLAR-2]] §39 (qəti; `shoomla.az`) və 2026-10-19 §45 (kodda `f0acb73`) (LINT 2026-10-20). → [[concepts/app-name-research]]
 - **Onboarding/marketing** — təxirə (self-service qeydiyyat vs manual provisioning + məlumat-saytı strategiyası).
 - **Multi-currency · map kitabxanası (MapLibre vs Leaflet)** — sonra.
 - **Köhnə ADR reconcile:** 0003 (generic domain), 0005 (soyuducu) hələ prototiplə ziddiyyətdə — supersede olunmalı.

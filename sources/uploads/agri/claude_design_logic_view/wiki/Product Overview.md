@@ -1,9 +1,13 @@
 ---
 type: overview
-updated: 2026-07-08
+updated: 2026-10-28
 tags: [overview]
 ---
 # Product Overview
+
+> **28.10:** ikinci məhsul səthi — **[[Super Admin]]** (`Super Admin.dc.html`, platforma operatoru üçün): bütün müştərilərin statistikası, lisenziya/tarif, A/B dəstək girişi, dondurma, platforma auditi. Müştəri tətbiqi (`agri FMS.dc.html`) dəstək sessiyasını tanıyır və dondurulmuş hesabda girişi bağlayır.
+
+> **11.10 aktuallaşdırma (lint):** nav artıq **12** bəndədir — **Göllər** ayrıca bölmədir (02.10, [[Water Management]]). Maliyyə **8** alt-tabdır: Gəlir · Məsrəf · Sərmayə · Kassa & Balanslar · Maya dəyəri · Göndərmələr · Saxlama lotları · Ziyan ([[Damage Journal]]). Aqronom rolu yalnız Aqronomluq deyil — nav-ı [[Aqronomluq]] səhifəsindədir. Aşağıdakı «Two orchards» demo datadır; 22.09-dan təmiz başlanğıc (demo maliyyə qatı söndürülüb, [[Decisions]] 22.09). Satış kanalı 06.10-da çıxıb ([[Sales Channels]]).
 
 **agri** is a multi-orchard, single-organization **farm-management** web app for **AgroŞəfa MMC**
 (Azerbaijan, AZN ₼). Built as a single Design Component (`agri FMS.dc.html`). Primary language
@@ -12,6 +16,8 @@ Azerbaijani, with an AZ/EN toggle. Mobile-first (JS-driven `isMobile`; off-canva
 ## Scope
 MVP covers the **orchard / planting (bağ/əkin)** side only. Cold storage, sorting and post-harvest
 logistics are deferred — see [[Decisions]].
+
+> **Scope dəqiqləşməsi (sahib təsdiqi 11.10):** Maliyyədəki «Saxlama lotları» (N8) və tara uçotu soyuducu/çeşidləmə **idarəetmə** modulu deyil — yalnız saxlama, çeşidləmə və tara xərclərinin maya dəyərinə yığılmasıdır və scope daxilindədir. Soyuducu yer/kamera/temperatur idarəsi kənarda qalır. → [[Shipments and Storage Lots]]
 
 ## Two orchards (demo)
 - **Quba Bağı** — a **multi-fruit** bağ: **alma** (Golden, Fuji, Gala, Rozblov — 3 kvartal) + **şaftalı**

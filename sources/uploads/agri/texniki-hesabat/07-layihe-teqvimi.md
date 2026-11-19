@@ -3,7 +3,7 @@ title: "agri FMS — Texniki Hesabat — 7. Layihə Təqvimi"
 type: texniki-hesabat
 status: draft
 created: 2026-07-16
-updated: 2026-09-23
+updated: 2026-10-20
 tags: [texniki-hesabat, teqvim, plan, faz, milestone, risk, karpathy]
 ---
 
@@ -11,7 +11,7 @@ tags: [texniki-hesabat, teqvim, plan, faz, milestone, risk, karpathy]
 
 > Mənbə: [[decisions/0011-build-conventions]] §4 (karpathy intizamı) · [[texniki-hesabat/08-inkisaf-prosesi]] (metodologiya §8.1, test §8.4, DoD §8.7 — burada TƏKRARLANMIR, istinad olunur) · [[texniki-hesabat/_konvensiya]] §0.5 (nisbi həftələr; aqro-modullar nüvədən sonra) · [[texniki-hesabat/03-modullar/3.00-evrensel-qaydalar]] + 3.01–3.16 modul faylları (məzmun mənbəyi) · [[syntheses/demo-vs-srs-2026-07-16]] (zaman xətti: "backend MVP ≤2–3 ay" hədəfi).
 
-**Çərçivə.** Komanda: 1 backend+devops developer (layihə sahibi) + 1 frontend developer; kod böyük ölçüdə LLM ilə yazılır; Scrum tətbiq olunmur — iterasiya vahidi karpathy task-dır ([[texniki-hesabat/08-inkisaf-prosesi]] §8.1). Təqvim **nisbi həftələrlə** verilir (owner qərarı, [[texniki-hesabat/_konvensiya]] §0.5): "Həftə N" = tam-vaxt iş həftəsi; konkret tarix bu sənədə yazılmır. Yeni modullar (`agronomy` · `machinery` · `alerts`) owner qərarı ilə **nüvədən sonrakı fazadadır** (⚡SRS-v2 #1/#25 spesifikasiyaları hazırdır — 3.11–3.13).
+**Çərçivə.** Komanda: 1 backend+devops developer (layihə sahibi) + 1 frontend developer (**A4 bölgüsü — owner [[code-sessions/OWNER-QERARLAR-2]] §46, 2026-10-19:** frontend developer əsas ekranları, Claude ayrı modulları və testləri yazır); kod böyük ölçüdə LLM ilə yazılır; Scrum tətbiq olunmur — iterasiya vahidi karpathy task-dır ([[texniki-hesabat/08-inkisaf-prosesi]] §8.1). Təqvim **nisbi həftələrlə** verilir (owner qərarı, [[texniki-hesabat/_konvensiya]] §0.5): "Həftə N" = tam-vaxt iş həftəsi; konkret tarix bu sənədə yazılmır. Yeni modullar (`agronomy` · `machinery` · `alerts`) owner qərarı ilə **nüvədən sonrakı fazadadır** (⚡SRS-v2 #1/#25 spesifikasiyaları hazırdır — 3.11–3.13).
 
 ---
 
@@ -19,8 +19,9 @@ tags: [texniki-hesabat, teqvim, plan, faz, milestone, risk, karpathy]
 
 > **⚡SRS-v3 — FAKTİKİ VƏZİYYƏT VƏ MVP-1 KƏSİYİ (LINT 2026-09-23; aşağıdakı plan mətni dəyişdirilməyib):**
 > - **MVP-1 = 7 modul** (owner 2026-08-11, [[resume]] «MVP-1 kəsiyi»): `auth` → `registry` → `land` → `plantings` → `field-work` → `materials` → `finance` (Məsrəf + per-bağ kassa). **MVP-2:** `accounts` (aging) · `agronomy` · `machinery` · `alerts` · `dashboard` · `tenure` · `audit` ekranı · `users` ekranı.
-> - **Faktiki irəliləyiş ([[code-sessions/SESSION-STATE]], 2026-09-22):** kod fazası 2026-08-17-də başlayıb; **Həftə 1 + Həftə 2** (Faza 0 · A · B 19/22) **2026-08-16…19** bitib; **superadmin** (platforma admini, [[decisions/0016-platform-admin]]) P.1–P.10 **2026-09-22** bitib (branch, push/merge owner qərarıdır); B.21 guard rədd sətirləri 2026-09-22; canlı endpoint 22; Faza B-də yalnız B.18 qalıb. Təqvim **~4 həftə geridədir** (Həftə 3 `registry` ~08-25 planlanmışdı). **Növbəti: Həftə 3 `registry`** — bloker D26① owner tərəfindən 2026-09-23 cavablandı ([[code-sessions/OWNER-QERARLAR]]).
-> - **⏳ Yenidən sıralama lazımdır:** aşağıdakı 18 həftəlik plan hələ 15 modulu ardıcıl sadalayır (MVP-2 modulları Faz 3–5-də); MVP-1 kəsiyinə uyğun yenidən sıralanmalıdır.
+> - **Faktiki irəliləyiş (LINT 2026-10-20, repo `main` = `df6364b`):** MVP-1 (7 modul + idxal, 2026-09-26) və MVP-2 backend W0–W6 (2026-10-14, `62ba099`) bitib; R-52 dövr kilidi `f1f6e9a`; Shoomla adı `f0acb73` və migration düzəlişi `df6364b` (2026-10-19). Növbəti dalğa — **deploy-a hazırlıq** (owner §46); frontend — birlikdə (§46). Faktiki sıra §7.2 cədvəlində və [[syntheses/mvp-roadmap]]-dədir.
+> - ~~**Faktiki irəliləyiş ([[code-sessions/SESSION-STATE]], 2026-09-22):** kod fazası 2026-08-17-də başlayıb; **Həftə 1 + Həftə 2** (Faza 0 · A · B 19/22) **2026-08-16…19** bitib; **superadmin** (platforma admini, [[decisions/0016-platform-admin]]) P.1–P.10 **2026-09-22** bitib (branch, push/merge owner qərarıdır); B.21 guard rədd sətirləri 2026-09-22; canlı endpoint 22; Faza B-də yalnız B.18 qalıb. Təqvim **~4 həftə geridədir** (Həftə 3 `registry` ~08-25 planlanmışdı). **Növbəti: Həftə 3 `registry`** — bloker D26① owner tərəfindən 2026-09-23 cavablandı ([[code-sessions/OWNER-QERARLAR]]).~~
+> - ~~**⏳ Yenidən sıralama lazımdır:** aşağıdakı 18 həftəlik plan hələ 15 modulu ardıcıl sadalayır (MVP-2 modulları Faz 3–5-də); MVP-1 kəsiyinə uyğun yenidən sıralanmalıdır.~~ → ✅ **əvəzləndi** (LINT 2026-10-20): faktiki sıra [[syntheses/mvp-roadmap]]-dədir (MVP-1 → MVP-2 W0–W6), icra tarixləri §7.2 cədvəlində; 18 həftəlik plan tarixçə kimi qalır.
 > - Plan mətnindəki köhnəlmiş fərziyyələr (plan yenidən yazılanda düzəlir): Həftə 1-də RLS artıq Faz 0-dadır ([[decisions/0012-rls-faz0]]) və `TenantContext` əvəzinə sorğu-başına transaction + `SET LOCAL` ([[decisions/0014-tenant-context-propagation]]); Redis cache + BullMQ var ([[decisions/0013-redis-cache-queue]]); runtime Node 24 + yarn 4.14.1 ([[CONVENTIONS]] K-17); commit üslubu Conventional Commits deyil — indiki üslub qalır (owner 2026-09-23 §6 bənd 13); zərf sahəsi `requestId` ([[CONVENTIONS]] K-10); Həftə 12-dəki «season-close snapshot» → snapshot YOX, sezon `(bağ, məhsul)` əl ilə bağlanır (prototip 22.09, Handoff R-07a…R-07f); Həftə 16 p95 ≤ 300 ms artıq rəsmi büdcədir (C3, 2026-09-23) və auth dəyərləri təsdiqlənib (C1a/C1b/F2, 2026-09-23); production deploy/backup owner-in öz işidir (§5, 2026-09-23); frontend-i sonra owner-in dostu yazır, backend öndə gedir (A4, 2026-09-23) — «Çərçivə»dəki paralel frontend developer fərziyyəsi köhnəlib.
 > - Prototipdə 08–09.2026-da əlavə olunan backend səthləri (davamiyyət qapısı, tara, partiya mayası, saxlama lotu, yanacaq, dövr kilidi R-52, bağ-lisenziya R-50/R-51, sezon modeli, S6 idxal) planda yoxdur → [[texniki-hesabat/_konvensiya]] «⚡SRS-v3 — 2026-08-05 → 2026-09-23 deltası».
 
@@ -58,7 +59,16 @@ tags: [texniki-hesabat, teqvim, plan, faz, milestone, risk, karpathy]
 > | H9–10 Sahə işləri I–II | ✅ | 2026-09-25 → 26 | maliyyədən **əvvəl**; «Əmək» maliyyə hadisəsi maliyyə ilə sonradan bağlandı |
 > | H11 Kassalar | qismən | 2026-09-26 | per-bağ kassa + cashbook var; netting, maaş, ÖD- — MVP-2 |
 > | — (planda yox) | ✅ İdxal B4 `0fc8573` | 2026-09-26 | owner B4 (09-23) ilə əlavə |
-> | H12–18 | başlanmayıb | — | — |
+> | MVP-2 W0–W2 (satış GS-, `farm_settings`, aging, audit ekranı) | ✅ `05f93e9` … `d2359f8` | 2026-09-30 | plan H8/H11/H15-in hissələri |
+> | MVP-2 W3a aqronomluq | ✅ `783f12c` | 2026-10-05 | plan H13 |
+> | MVP-2 W3b icarə (`tenure`) | ✅ `a71c98b` | 2026-10-06 | plan H5-də idi |
+> | MVP-2 W4b maya + sezon | ✅ `43ab4d2` | 2026-10-06 | plan H12 (maya views) |
+> | MVP-2 W4a aylıq maaş MW- | ✅ `55e641b` | 2026-10-07 | plan H11 |
+> | MVP-2 W5a texnika · W5b yanacaq | ✅ `547e97b` · `4b3e266` | 2026-10-08 · 10-10 | plan H13 |
+> | R-52 dövr kilidi | ✅ `f1f6e9a` | 2026-10-12 | planda yox (prototip 28.08) |
+> | MVP-2 W6a xəbərdarlıqlar · W6b dashboard | ✅ `6811724` · `62ba099` | 2026-10-13 · 10-14 | plan H12/H14 |
+> | Shoomla adı · migration düzəlişi | ✅ `f0acb73` · `df6364b` | 2026-10-19 | owner §45 |
+> | ~~H12–18 · başlanmayıb~~ → H15–18 (E2E, deploy bərkitməsi, UAT) | başlanmayıb | — | növbəti dalğa: deploy-a hazırlıq (owner §46); LINT 2026-10-20 |
 
 
 Hər bullet = bir (bəzən bir neçə) **karpathy task-ının başlığı**, modul prefiksi ilə; hər task icradan əvvəl "nə edilir / necə yoxlanılır / done kriteriyası" formatında açılır (7.3; ADR-0011 §4). Aşağıdakı iki öhdəlik **hər həftəyə şamildir**, hər həftədə təkrar yazılmır:

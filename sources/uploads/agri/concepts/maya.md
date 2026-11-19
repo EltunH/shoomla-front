@@ -3,7 +3,7 @@ title: "Maya (məhsulun maya dəyəri)"
 type: concept
 status: active
 created: 2026-09-24
-updated: 2026-09-24
+updated: 2026-10-20
 sources:
   - "[[texniki-hesabat/03-modullar/3.08-finance]]"
   - "[[decisions/0009-finance-cost-model]]"
@@ -26,6 +26,8 @@ tags: [finance, maya, cost, mvp-1]
 ---
 
 # Maya
+
+> ⚠ **Dizayn ↔ kod fərqləri (LINT 2026-11-03):** [[code-sessions/DIZAYN-UYGUNSUZLUQLAR-2026-11-03]] Z-01, Z-04, Z-05, Z-07, Y-04. Owner cavabına qədər bu səhifə (kod) qüvvədədir — OWNER-QERARLAR-2 §48.
 
 > **TL;DR:** Maya bir sortun ₼/kq dəyəridir: `(bağ, məhsul)` sezonunda o sorta düşən təsdiqlənmiş Məsrəf (qəpik) ÷ o sortun yığım çəkisi. İki səviyyədə hesablanır (kvartal-sort, bağ-sort), heç yerdə saxlanmır. Sərmayə, Ziyan və amortizasiya mayaya girmir.
 
@@ -84,14 +86,14 @@ Yalnız təsdiqlənmiş (CONFIRMED) Məsrəf sayılır; ləğvli sətir cəmə g
 - **Yenidən açma:** Sahib + səbəb + audit; yalnız son bağlı sezon, sonrakı sezon silinir ([[texniki-hesabat/03-modullar/3.08-finance|3.08]] §3.8.2).
 - **Bağlı sezona gec qeyd:** amber + məcburi səbəb; səbəbsizə server 422 qaytarır ([[texniki-hesabat/03-modullar/3.08-finance|3.08]] §3.8.4 q.21; [[claude_design_logic_view/wiki/Backend Handoff|Handoff]] R-07f).
 - **Yığımdan əvvəl maya göstərilmir** — fakt yoxdursa «—»; plan yield maya hesabında işlənmir ([[texniki-hesabat/_konvensiya|_konvensiya]] ⚡#21; [[texniki-hesabat/03-modullar/3.08-finance|3.08]] §3.8.4 q.8; [[texniki-hesabat/03-modullar/3.05-plantings|3.05]] §3.5.4 q.9).
-- **0 kq ilə bağlanan sezonun xərci → avto Ziyan** (IAS 2.13); yenidən açma bu Ziyanı silir ([[texniki-hesabat/03-modullar/3.08-finance|3.08]] §3.8.4 q.5, R-07d; [[claude_design_logic_view/wiki/Backend Handoff|Handoff]] R-07d). Sortun sezon tarixi yoxdur, yalnız yığım pəncərəsi siqnalı `userSortWin` ([[texniki-hesabat/03-modullar/3.08-finance|3.08]] §3.8.4 q.21).
+- ~~**0 kq ilə bağlanan sezonun xərci → avto Ziyan** (IAS 2.13); yenidən açma bu Ziyanı silir~~ → **owner [[code-sessions/OWNER-QERARLAR-2]] §34 Q5 c (2026-10-06):** yığımsız sezonun mayası «—», «Ziyan» adı/bayrağı yoxdur; Ziyan jurnalı gələndə yenidən baxılır (kod `CreateMayaFunctions`, `SeasonCloseCheck.NO_HARVEST`; LINT 2026-10-20) ([[texniki-hesabat/03-modullar/3.08-finance|3.08]] §3.8.4 q.5, R-07d; [[claude_design_logic_view/wiki/Backend Handoff|Handoff]] R-07d). Sortun sezon tarixi yoxdur, yalnız yığım pəncərəsi siqnalı `userSortWin` ([[texniki-hesabat/03-modullar/3.08-finance|3.08]] §3.8.4 q.21).
 - **Geriyə doğru yenidən hesab avtomatikdir** (heç nə saxlanmır): sezon sərhədi dəyişikliyi (Q8), `price_overrides`, retro qeyd, bağlı sezona gec qeyd ([[texniki-hesabat/03-modullar/3.08-finance|3.08]] §3.8.4 q.21; [[texniki-hesabat/03-modullar/3.07-materials|3.07]] §3.7.4 q.2; [[texniki-hesabat/03-modullar/3.05-plantings|3.05]] §3.5.4 q.9). `leaseFee` dəyişməsi keçmiş qeydləri dəyişmir ([[texniki-hesabat/03-modullar/3.04-tenure|3.04]] §3.4.4 q.10).
 - **Dövr kilidi ≠ sezon:** R-52 `cfgLockDate` pul dövrünü bağlayır, sezon maya dövrüdür ([[texniki-hesabat/03-modullar/3.08-finance|3.08]] §3.8.4 q.21).
 
 ## 5. Yuvarlaqlaşdırma və bölgü
 
 - **K-04:** pul `bigint` qəpik, çəki `gram` integer, float qadağan; bölgü largest-remainder (cəm dəyişmir); hesablanan dərəcə (₼/kq) 4 onluq, yalnız real məbləğə vurulanda yuvarlaqlanır ([[CONVENTIONS]] K-04; [[decisions/0009-finance-cost-model|ADR-0009]] §Əlavə qərarlar).
-- **Tətbiq olunan qayda (əsl largest-remainder):** (1) hər pay = floor(cəm × wᵢ / Σw); (2) qalan qəpiklər ən böyük kəsr qalığına bir-bir verilir; (3) kəsrlər bərabərdirsə sətir sırası həll edir — birinci sətir əvvəl. Bərabər bölgüdə wᵢ = 1: 100 ÷ 6 → 17·17·17·17·16·16 ([[texniki-hesabat/03-modullar/3.00-evrensel-qaydalar|3.00]] §3.0.1(e)); 125 ÷ 2 → 63 + 62 ([[decisions/0009-finance-cost-model|ADR-0009]] §Əlavə qərarlar).
+- **Tətbiq olunan qayda (əsl largest-remainder):** (1) hər pay = floor(cəm × wᵢ / Σw); (2) qalan qəpiklər ən böyük kəsr qalığına bir-bir verilir; (3) kəsrlər bərabərdirsə sətir sırası həll edir — birinci sətir əvvəl (**maya bölgüsündə kod:** bərabərlikdə kiçik kvartal id-si, sonra kiçik sort id-si — `CreateMayaFunctions`; LINT 2026-10-20). Bərabər bölgüdə wᵢ = 1: 100 ÷ 6 → 17·17·17·17·16·16 ([[texniki-hesabat/03-modullar/3.00-evrensel-qaydalar|3.00]] §3.0.1(e)); 125 ÷ 2 → 63 + 62 ([[decisions/0009-finance-cost-model|ADR-0009]] §Əlavə qərarlar).
 - Payları server hesablayır, client-in göndərdiyi paylar nəzərə alınmır ([[texniki-hesabat/03-modullar/3.08-finance|3.08]] §3.8.5). Xərc izahatı ilə panel arasında qəpik fərqi yalnız yuvarlaqlaşdırmadandır ([[texniki-hesabat/03-modullar/3.08-finance|3.08]] §3.8.6).
 
 > ✅ **LINT 2026-09-24:** spec-dəki köhnə təsvir («ilk N−1 = round(cəm/N), sonuncu = qalıq» — 5 ÷ 8-də mənfi pay verirdi) 3.00 §3.0.1(e), 3.06 q.4, 3.04 q.6 (rüblük icarə) və ADR-0009-da yuxarıdakı qayda ilə əvəzləndi; bərabərlikdə əlavə qəpik **birinci sətrə** gedir (ADR-0009 nümunəsi 125 ÷ 2 → 63 + 62). Çəkili bölgü (ha, gram) eyni qaydadır — [[code-sessions/OWNER-QERARLAR|OWNER-QERARLAR]] §9.
@@ -111,18 +113,18 @@ Yalnız təsdiqlənmiş (CONFIRMED) Məsrəf sayılır; ləğvli sətir cəmə g
 ## 7. Açıq suallar (mənbədə ⏳ / açıq işarəli)
 
 - ⏳ **Faiz-məxrəc (yığımdan əvvəl):** aqronom cavabı gözlənilir ([[texniki-hesabat/03-modullar/3.08-finance|3.08]] §3.8.4 q.8, §3.8.9 ⚡#21).
-- ⏳ **№49 blend maya:** Gəlir xülasəsində canlı blend ↔ blend qadağası; müvəqqəti: per-sort çəkili, blend göstərilmir ([[texniki-hesabat/03-modullar/3.08-finance|3.08]] §3.8.4 q.7, §3.8.9).
-- ⏳ **Sezon entity-si:** cədvəl dizaynı, sütun adları, endpoint path-ları, Mühasib hüququ ([[texniki-hesabat/03-modullar/3.08-finance|3.08]] §3.8.2, §3.8.3).
-- ⚠ **Z3 «məcburi artıq sərf» tərifi:** 22.09 «fiziki əhatəyə görə qonşu məhsula düşən pay» ↔ 23.09 «doza normadan artıq» ([[texniki-hesabat/03-modullar/3.08-finance|3.08]] §3.8.4 q.5; [[syntheses/lint-2026-09-23-design-view|LINT 09-23]] §3 Z3).
+- ~~⏳~~ ✅ **№49 blend maya** (owner §34 Q12 a: ümumi orta maya göstərilmir, marja sort-sort; LINT 2026-10-20) — köhnə mətn: Gəlir xülasəsində canlı blend ↔ blend qadağası; müvəqqəti: per-sort çəkili, blend göstərilmir ([[texniki-hesabat/03-modullar/3.08-finance|3.08]] §3.8.4 q.7, §3.8.9).
+- ~~⏳~~ ✅ **Sezon entity-si** (W4b `43ab4d2`; LINT 2026-10-20): cədvəl `seasons` (`farm_id`, `product_id`, `start_on`, `end_on`, `status OPEN·CLOSED`), `GET /v1/seasons`, `POST /v1/seasons/{id}/close` · `/reopen`, `PATCH /v1/seasons/{id}`; Mühasibin hüququ yoxdur — yalnız Sahib (§34 Q13 a). Köhnə sual: cədvəl dizaynı, sütun adları, endpoint path-ları, Mühasib hüququ ([[texniki-hesabat/03-modullar/3.08-finance|3.08]] §3.8.2, §3.8.3).
+- ~~⚠~~ ✅ **Z3 «məcburi artıq sərf» tərifi** — owner §34 Q11 a: 23.09 mənası (doza normadan artıq), həmin məhsulun mayasında, izahatda ayrı növ (kod `overNorm`; LINT 2026-10-20). Köhnə ziddiyyət: 22.09 «fiziki əhatəyə görə qonşu məhsula düşən pay» ↔ 23.09 «doza normadan artıq» ([[texniki-hesabat/03-modullar/3.08-finance|3.08]] §3.8.4 q.5; [[syntheses/lint-2026-09-23-design-view|LINT 09-23]] §3 Z3).
 - **Z7:** əkmənin «Mövsüm»ü `(əkmə, il)` ↔ sezon `(bağ, məhsul)` — əvəzləmə yoxsa paralel görünüş, mənbə demir ([[decisions/0004-crop-season-first-class|ADR-0004]] §Düzəliş 2026-09-23; [[texniki-hesabat/03-modullar/3.05-plantings|3.05]] §3.5.2).
 - ⏳ **Spec-i yazılmayanlar:** proqnoz maya (D-12, `userForecast`), alınmış məhsulun (ticarət malı) mayası, Ziyan və N8 lot cədvəlləri ([[texniki-hesabat/03-modullar/3.08-finance|3.08]] §3.8.9 «⚡SRS-v3 göstəricilər»); Ziyan ↔ «Sərmayə itkisi» münasibəti ([[texniki-hesabat/03-modullar/3.07-materials|3.07]] §3.7.4 q.8); icarədə müqavilə sahəsi override-ı #21 ([[texniki-hesabat/03-modullar/3.04-tenure|3.04]] §3.4.4 q.5).
 
-**Mənbədə yazılmayanlar** (⏳ işarəsi yoxdur; bu səhifənin tapdığı boşluqlar — golden testdən əvvəl bağlanmalıdır):
-- Hektar bölgüsündə cavan kvartal məxrəcdə qalır (payı Sərmayəyə gedir), yoxsa çıxarılır?
-- Sezonu olan, amma 0 kq yığılan kvartalın hektar payı hara gedir (sezonda başqa kvartalların yığımı var)?
-- Sorta yazılan xərcin sortu 0 kq veribsə, xərc hara gedir? Sortsuz, yalnız cərgəyə yazılan xərc sortlara necə bölünür?
-- «Sətir sırası» hansı açarla müəyyənləşir (kvartal `kv_pos`? sort adı? yaranma vaxtı?); ₼/kq-nın 4 onluğa yuvarlaqlaşdırma üsulu; hektar hansı tarixdəki sahəyə görə götürülür?
-- Hektar və çəki bölgüsü iki ayrı largest-remainder addımıdır, yoxsa bir birləşik pay?
+**Mənbədə yazılmayanlar** (⏳ işarəsi yoxdur; bu səhifənin tapdığı boşluqlar — golden testdən əvvəl bağlanmalıdır) → **✅ LINT 2026-10-20: W4b kodu cavab verir** (`main` `43ab4d2`; `CreateMayaFunctions` şərhi, golden `maya-golden.spec`, 3.08 «Kodda» W4b):
+- Hektar bölgüsündə cavan kvartal məxrəcdə qalır (payı Sərmayəyə gedir), yoxsa çıxarılır? → **məxrəcdə qalır**, hektar payını alır, payı Sərmayəyə («cavan bağ qoyuluşu») gedir.
+- Sezonu olan, amma 0 kq yığılan kvartalın hektar payı hara gedir (sezonda başqa kvartalların yığımı var)? → **təyin olunmamış qalır** (yığımsız kvartal öz payını saxlayır; panelin «təyin olunmamış» hissəsi).
+- Sorta yazılan xərcin sortu 0 kq veribsə, xərc hara gedir? Sortsuz, yalnız cərgəyə yazılan xərc sortlara necə bölünür? → sorta adlı xərc o sortda qalır (yığım yoxdursa vahid maya «—»); sortsuz xərc kvartalın sortlarına orada yığılan çəki ilə bölünür — cərgə hədəfi sortu daraltmır ⏳ (3.08 W4b «Kodda»).
+- «Sətir sırası» hansı açarla müəyyənləşir (kvartal `kv_pos`? sort adı? yaranma vaxtı?); ₼/kq-nın 4 onluğa yuvarlaqlaşdırma üsulu; hektar hansı tarixdəki sahəyə görə götürülür? → bərabərlikdə kiçik kvartal id, sonra kiçik sort id; ₼/kq-ın on mində biri, yarım yuxarı (`maya_rate_e4`); hektar — kvartalların **indiki** sahəsi (tarixçə yoxdur, owner §34 «indilik olar ⏳»).
+- Hektar və çəki bölgüsü iki ayrı largest-remainder addımıdır, yoxsa bir birləşik pay? → **iki ayrı addım** (əvvəl məhsullar/kvartallar arası hektar, sonra kvartal daxilində sortlar arası çəki).
 
 ## 8. Nümunə (uydurma rəqəmlər)
 

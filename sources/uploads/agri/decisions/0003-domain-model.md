@@ -1,9 +1,9 @@
 ---
-title: "ADR-0003 — Domain model: konfiqurasiya edilə bilən land hierarchy, konkret cədvəllər"
+title: "ADR-0003 — Domain model: konfiqurasiya edilə bilən land hierarchy, konkret cədvəllər (⚠ bax Düzəliş)"
 type: decision
 status: active
 created: 2026-05-19
-updated: 2026-09-23
+updated: 2026-10-20
 decided: 2026-05-18
 sources:
   - "[[sources/2026-05-18-session-prd-review]]"

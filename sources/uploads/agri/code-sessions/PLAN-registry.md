@@ -1,7 +1,7 @@
 ---
 project: agri-api
 created: 2026-09-24
-status: bitdi (R-1…R-21) — 2026-09-24; branch `registry` push/merge gözləyir (OWNER-YOXLAMA)
+status: bitdi (R-1…R-21) — 2026-09-24; ~~branch `registry` push/merge gözləyir (OWNER-YOXLAMA)~~ → ✅ main 3c929de 2026-09-25 (LINT 2026-10-20)
 branch: "registry (main 37c8033-dən, push YOX)"
 tags: [plan, registry, catalog, tenancy, rbac, seed]
 ---

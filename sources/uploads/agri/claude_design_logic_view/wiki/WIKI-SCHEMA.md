@@ -5,7 +5,7 @@ This is an **LLM-maintained knowledge base** for the **agri** farm-management pr
 You (the LLM) own this wiki; the human curates and asks questions.
 
 ## Conventions
-- **Language:** wiki pages are written in **English**. Azerbaijani domain terms are kept verbatim
+- **Language (11.10 düzəliş):** ilk səhifələr (concepts/, modules/, Decisions-in köhnə hissəsi) **English** yazılıb; iyul 2026-dan bəri yeni məzmun **Azərbaycan dilindədir** və belə davam edir (sahib, 11.10). Köhnə ingiliscə səhifələr tərcümə olunmur — yeniləndikcə AZ bloklar əlavə olunur. Original rule: Azerbaijani domain terms are kept verbatim
   (e.g. *kvartal*, *cərgə*, *sərmayə*, *məsrəf*, *nisyə*) with an English gloss on first use.
 - **Reply language:** when talking to the user, answer in **Azerbaijani**.
 - **Links:** connect pages with `[[Wikilinks]]` (Obsidian style). Every page links to its neighbours.
@@ -32,3 +32,5 @@ You (the LLM) own this wiki; the human curates and asks questions.
 ## Scope guardrail
 MVP = **orchard/planting (bağ/əkin) only**. Cold storage (soyuducu), sorting (çeşidləmə) and
 post-harvest logistics are **out of scope** (deferred). Do not reintroduce them as modules.
+
+> **Scope dəqiqləşməsi (sahib təsdiqi 11.10):** Maliyyədəki «Saxlama lotları» (N8) və tara uçotu soyuducu/çeşidləmə **idarəetmə** modulu deyil — yalnız saxlama, çeşidləmə və tara xərclərinin maya dəyərinə yığılmasıdır və scope daxilindədir. Soyuducu yer/kamera/temperatur idarəsi kənarda qalır. → [[Shipments and Storage Lots]]

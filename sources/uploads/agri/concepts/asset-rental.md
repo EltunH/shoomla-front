@@ -3,7 +3,7 @@ title: "Asset Rental (soyuducu/anbar/torpaq/texnika kirayəsi)"
 type: concept
 status: stale
 created: 2026-05-19
-updated: 2026-09-23
+updated: 2026-10-20
 sources:
   - "[[sources/2026-05-18-fm-architecture-research]]"
   - "[[sources/2026-05-20-product-spec-pack]]"
@@ -18,6 +18,8 @@ tags: [domain-model, rental, facility]
 > Generik kirayə primitivi. ~~MVP-də soyuducu otağı kirayəsi üçün,~~ gələcəkdə anbar/torpaq/texnika/istixana/emal xətti üçün.
 
 ## Generic adlandırma niyə vacib
+
+> ⚠ **LINT 2026-10-20 (repo `main` = `df6364b`):** kodda generik kirayə primitivi yoxdur. Torpaq icarəsi `parcel_tenures`-dədir (`tenure` modulu, biz icarəçiyik — 3.04), texnika `machines`-dədir (`machinery`, sahiblik, kirayə yox); N8 saxlama lotu da kodda yoxdur. Aşağıdakı siyahı gələcək üçün ideyadır.
 
 **❌ Yox**: `Cold Storage Rent Module`
 **✅ Bəli**: `Asset Rental / Facility Rental Module`

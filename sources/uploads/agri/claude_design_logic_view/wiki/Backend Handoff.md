@@ -174,13 +174,61 @@ backend-də **ID ilə** qurulmalıdır (R-25; prototip ad-əsaslıdır — renam
 | tank_sayı | int? | doza təsdiqi / çiləmə kalibrləməsi |
 | doza_kənarlaşma_səbəbi | str? | doza etiket normasından kənara çıxanda MƏCBURİ (amber; BLOK YOX — sahib qərarı 2026-07-10; UI İCRA 2026-07-15 — R-36) |
 
+## 1b. 06.10.2026 əlavələri (qəbul meyarlarından sonra §1a-ya köçürüləcək — sxem hələ dəyişə bilər)
+- **Aqronom (06.10·5–6):** `userAgroTasks[].{docNo, target, mats[{name,dose,unit}], method, due, eval}` · `userAgTargets[str]` · `fwList[].{agId, agDiff, agNoRec, phiKen}` · `dozaKen.src`.
+- **İtki səbəbləri (Task 10):** `userLossReasons[{name, farm}]` (köhnə mətn sətirləri = ümumi) · söndürmə `userRegOff['losses|ad|bağ']`.
+- **Yararsız material (Task 9):** `userMaterials[].woMaya{kvId, date, val}` — pul hərəkətsiz, kvartal mayasına (cavan kvartalda sərmayəyə); ziyan variantı `userZiyan` `kvId` ilə.
+- **Sürücü (Task 8, 4.A):** `userStaff[].{isDriver, payMode:'daily'|'hourly'|'monthly', dayRate, hourRate}` · avto borc `userFin[].drvDay` (gündə bir dəfə — server unikal açar: sürücü + gün).
+- **Xəbərdarlıq (Task 26):** `userAlertSeen{açar: tarix}` — açar = kateqoriya|ikon|rəqəmsiz başlıq; istifadəçi-səviyyəli olmalıdır (serverdə user-id ilə).
+- **Gəlir (12.A):** `userFin[gelir].isExport` (İxrac → `dest` məcburi, R-44); `channel` KÖHNƏLMİŞ sahə — yalnız oxunur.
+- **Ödəniş qrafiki (Task 24):** `cfgPayCat['kateqoriya|bağ'] = {m:'n', n, start} | {m:'w', days[0–6]}`; due = Sİ-nin günəmuzd sətirlərindəki kateqoriyaların ən erkən növbəti günü; qrafiksiz → `cfgPayOv[tərəf]` → `cfgPayPeriod/cfgPayDay`.
+- **Yeni qaydalar:** R-56 cərgə faktı ≤ kvartal (hədəf) cərgə sayı — sərt · R-57 yanacaq hərəkəti tarixi ISO saxlanır (dd.mm.yyyy FIFO sırasını pozurdu) · R-58 məşğul texnika başqa işə — xəbərdarlıq, blok yox.
+- **Persist dərsi (06.10):** prototipdə yaddaş açarları əl ilə siyahılanırdı → 5 açar yazılmırdı/oxunmurdu. Server sxemi açıq miqrasiya ilə; hər yeni sahə üçün yazma + oxuma testi.
+
+## 1c. 08.10.2026 əlavələri
+- **İş növü qrupu:** `userTasks[].grp` ∈ {adi, su, dg}; baza: Suvarma→su, Dərmanlama/Gübrələmə→dg, qalan→adi; grp-siz köhnə user növü addan tanınır (server miqrasiyada sabitləsin). **R-60** dg qrupunda material sərfi məcburidir (yalnız səbəblə materialsız). Su bloku qrupa bağlıdır (əvvəl ad regex-i idi).
+- **Fertiqasiya:** ayrıca növ deyil — `fwList[].fert:true` (su qrupu + material). Köhnə «Fertiqasiya (suvarma+dərman)» növü yalnız tarixi qeydlərdə (`legacyTasks`), yeni seçimlərdə yoxdur. `opForm.kvartals[].fert` → qeydə.
+- **Çox-sortlu iş qeydi:** `fwList[].sorts:[str]` (≥2; 1 sort köhnə kimi `sort`); `rows` çox-sortda yazılmır. **R-61** əmək (`userFin.lines`) və material sərfi (maya) sortlar arasında CANLI AĞAC SAYI ilə bölünür (əkmə cərgə ağacları − itki + rowSorts qalığı), qəpik dəqiq, son pay qalıq; ağac 0 → bərabər. Material maya-da işin sortuna hədəflidir (əvvəl ortaq hovuz idi).
+- **Aqronom:** `userAgroTasks[].sorts:[str]?` (hamısı/heç biri = bütün kvartal, yazılmır); «İş qeydinə çevir» bir sətir + sorts.
+- **Preparat gözləmələri:** `userRegMats[].{phi (gün), reiH (gün, əl işləri), reiM (gün, maşınla — işdə texnika seçilibsə), wash (saat, yağış tipli suvarma; kvartal irrigation «Damla/damcı» → yoxlanmır)}`. **R-62** pozuntu = amber + məcburi səbəb (`fwList[].phiKen{reason,msg}`), blok yox; son gün = vurma tarixi + gün (wash: ceil(saat/24)).
+
 ## 2. Qayda kataloqu
+## ⭐ 19.10.2026 əlavələri (mənbə: [[Decisions]] 19.10, [[log]] 19.10·1–15)
+**Yeni/dəyişən açarlar:** `userFin[].kind:'kassa', op:'sayim', dir:'in'|'out', amount=|fərq|, counted, sysBal` (kassa sayımı) · `userRegParties[].tip:'Torpaq sahibi'` (Kateqoriya sahəsi yoxdur; köhnə «Təchizatçı + nov:'Torpaq sahibi'» miqrasiya ilə köçür) · `kvartal.owner` = torpaq sahibinin adı (köhnə sərbəst mətn toxunulmaz) · `userForecastPrice {kvId: '₼/kq'}` (yalnız `userForecast` tonu olanda).
+**Qaydalar (server təkrar icra edir):**
+- R-60 Kassa sayımı: fərq ≠ 0 → səbəb məcburi; qeyd qalığı sayılan məbləğə bərabərləşdirir; maya/mənfəətə girmir; kilidli dövrdə blok; yalnız Sahib və Maliyyə «tam» icazəli rol.
+- R-61 Tərəf adı bağda TƏK tipə məxsusdur (Müştəri / Təchizatçı / Torpaq sahibi; `_nrmNm` normallaşdırması) — yaratma və ad dəyişmədə sərt blok. Səbəb: balans (ad, bağ) açarı ilə aparılır.
+- R-62 Torpaq sahibinə nisyə məsrəf/ödəniş — balans tipi «Torpaq sahibi».
+- R-63 Pul görməyən rol (Maliyyə icazəsi 0) ixracda maliyyə/maya/audit fayllarını ala bilməz; digər ixraclardan ₼ sütunları çıxarılır.
+- R-64 Forma sahələri: telefon yalnız rəqəm/+/boşluq/()-; rəqəm sahələri mənfi qəbul etmir; qeyd/səbəb mətnləri LİMİTSİZ (server də kəsməməlidir).
+- Çiləmə jurnalı ixracı: tamamlanmış dərman-gübrə işlərinin preparat sətirləri (inventar/ting yox); təhlükəsiz yığım = iş tarixi + PHI.
+
+## ⭐ 18.10.2026 əlavələri (backend vault ↔ prototip uz laşması; mənbə: [[Decisions]] 18.10, [[log]] 18.10·6–26)
+**Yeni/dəyişən açarlar:** `cfgLockByFarm {farmId: iso}` (köhnə `cfgLockDate` xəritə yoxdursa hamısına) · `cfgDozaPctF`/`cfgNormPctF {farmId: %}` (qlobal fallback) · `userStaff[].leftOn` (iso) · `fwList[].phiDone {reason,who,when}` · `userFin[gelir].phiKen {reason, export, hv[]}` · `userKvartals[].leaseHa` · `userOpMoneyMask` (birdəfəlik miqrasiya bayrağı).
+**Qaydalar (server təkrar icra edir):**
+- Kilid bağ-bağ; hər yazı QEYDİN bağının kilidinə baxır (transfer: hər iki bağ). Gözləyən (materialsız) işin ləğvi kiliddən keçir. Toplu qiymət: bağlı dövrdə sərf olunmuş partiyaya — sərt blok.
+- Avans: maaş hesablanarkən işçinin bağdakı müsbət balansı default ödənişdən çıxılır, FIFO allokator bağlayır.
+- İşdən çıxma: çıxdığı ay maaş siyahısında, `leftOn < bu gün` → bütün işçi seçimlərindən düşür.
+- Tamamlanmış işi olan iş növünün vahidi dəyişmir (sərt). REI planda amber (gözləyən dərman işinin preparatı tövsiyədən).
+- PHI pozulmuş yığımın satışı: ixracda da BLOK YOX — amber + məcburi səbəb; FIFO aralığı (sortun sezon yığımları tarix sırası ilə, satışlar ardıcıl) PHI partiyasına düşəndə; alış lotundan satış yoxlanmır; `phiDone` olan yığım yoxlanmır.
+- Material FIFO = alış tarixi (sabit sort). Dublikat: i/ı/İ/I, ə/e, boşluq/defis bir (`_nrmNm`); dublikat yazılanda MÖVCUD ad seçilir.
+- Haqq (günəmuzd/sürücü/yanacaq) işin günü ilə (gələcək plan bu gün tamamlanırsa — bu gün).
+- Sərt bloklar: silinmiş/deaktiv tərəfin BALANSINA təsir edən sənədin ləğvi · yanacaq verilmiş gözləyən işin ləğvi · bağlararası köçürmə ləğvi scope-da iki bağ yoxdursa · qalığı olan materialın silinməsi · iş qeydi olan əkmənin silinməsi (arxiv yolu).
+- Operator tarifi dəyişir; kateqoriyadan fərq auditdə. Pul görünməsi = Sahib və ya rolda Maliyyə icazəsi (`canSeeMoney`); Operator default görmür, Sahib matrisdən açır. Aqronom: Xəbərdarlıqlar baxır (Maliyyə sətirləri gizli).
+- Doza kənarı Xəbərdarlıqda sezon açıq olduqca; norma altı 7 gün; qeyd ömürlük.
+- Satışın sezonu: lotdan → lotun tarixi; lotsuz → satış tarixi; sezon açarı sort→bitki.
+- İcarə: illik = haqq × müqavilə ha (yoxdursa sistem); fərq >2% amber. «Aylıq» icarə ödənişi yeni seçimdə yoxdur.
+- İtki düzəlişi = ləğv (səbəb + audit), sonra yenisi.
+- Davamiyyət təsdiqi prototipdə YOXDUR (kilid «açıq işlər» sayında yoxdur) — backend §41-də varsa server tərəfdə qalır.
+
 ## ⭐ BİZNES QAYDASI — bağ sayı = lisenziya (17.08; axın kodlandı 28.08)
 - **Bağ yaratmaq lisenziya hüququdur:** hər yeni bağ = yeni biznes = əlavə ödəniş. Müştəriyə verilmiş limit qədər bağ yaradıla bilər (`farmLimit: N` — lisenziya parametri, MÜŞTƏRİ HESABI səviyyəsində saxlanılır). Limit dolanda «Yeni bağ yarat» satış-nöqtəsinə çevrilir (əlaqə + açar daxiletməsi). Prototip axını 28.08-də kodlandı — aşağıdakı R-50/R-51 server qaydalarıdır.
 - **R-50 Lisenziya açarı SERVER-də yoxlanılır və MÜŞTƏRİYƏ BAĞLIDIR:** açar satış anında konkret müştəri hesabına (tenant-id) bağlanır — başqa hesabda ümumiyyətlə TANINMIR («düzgün açar, amma sənin deyil» halı yoxdur; cavab: «açar bu hesaba aid deyil»). Açar BİRDƏFƏLİKDİR: server istifadə anını (kim · nə vaxt · köhnə limit → yeni limit) qeyd edir; təkrar istifadə hər hansı hesabda RƏDD olunur. Prototipdəki format-yoxlama (AGRI-XXXX-N) və localStorage `userUsedKeys` siyahısı YALNIZ NÜMAYİŞDİR — müdafiə xətti deyil (baş qayda: client yoxlaması UX-dır). DƏLƏDUZLUQ SSENARİSİ (sahib, 28.08): müştəri açarla limiti artırıb açarı dostuna ötürür — dostun hesabında açar tanınmamalıdır.
 - **R-51 Limit aktiv bağ sayından az ola bilməz:** endirmə açarı/əməliyyatı yalnız `yeniLimit ≥ aktiv bağ sayı` halında qəbul edilir; əks haldə əvvəl bağ bağlanmalı/silinməlidir. Limit dəyişikliyi həmişə auditə düşür (kim · açar · köhnə→yeni).
 
 ## ⭐ DÖVR KİLİDİ (28.08 — prototipdə tam əhatə ilə kodlandı)
+> **25.09 sübut (Agromanager N8):** onlarda «ödənildi, geri qaytarılmaz» əmək haqqı vərəqəsi `Edit/{id}` URL-i ilə açıldı və məbləği səssizcə dəyişdi — kilid yalnız UI-da idi. Bizim bütün kilidlər (R-52, R-01, ləğv) serverdə yazma anında yoxlanmalıdır; birbaşa API çağırışı UI yolundan güclü olmamalıdır.
+> **R-05a Rəqəm daxiletməsi (25.09):** server də prototipin `_pnum` qaydasını təkrarlayır (vergül/nöqtə onluq, mininlik boşluq/ayırıcı); anlaşılmayan dəyər 0-a çevrilmir, **xəta** qaytarılır. Səbəb: N8-də «12,5» → 125 və «1234.5» → 0 səssiz çevrildi.
 - **R-52 Dövr kilidi SERVER-də təkrar icra olunur:** `cfgLockDate` (ISO tarix; boş = kilid yox) və əvvəli bağlı dövrdür. Effektiv tarixi ≤ kilid olan HƏR yazı RƏDD edilir: yeni qeyd (gəlir · məsrəf · sərmayə · ödəniş · kassa · anbar alışı/transferi · yanacaq · tara · ziyan · davamiyyət · sahə işi), mövcud qeydin tarix dəyişimi (hər iki uç: köhnə VƏ yeni tarix), ləğv/void, bağlı-dövr tarixli gözləyən işin tamamlanması (sərf/yığım o dövrün mayasını dəyişir). Kilidi yalnız Sahib qoyur/götürür; hər dəyişiklik auditə (kim · köhnə→yeni). Sənaye paraleli: NetSuite/QuickBooks closing date; geələcək düzəlişlər bağlı dövrə yox, CARİ dövrə yazılır (Business Central prinsipi).
 
 **Pul:**
@@ -198,6 +246,7 @@ backend-də **ID ilə** qurulmalıdır (R-25; prototip ad-əsaslıdır — renam
 - **R-07c Məcburi artıq sərf** (doza normadan artıq) məhsulun mayasına daxildir (IAS 2 normal itki), izahatda ayrıca tip ilə.
 - **R-07d Yığımsız sezon** (0 kq) bağlananda xərc avto Ziyan qeydi; yenidən açma silir.
 - **R-07e Cavan kvartal = sərmayə (IAS 16):** `userKvMature{kvId:il}` və ya default (ən erkən əkmə ili + N−1; Alma intensiv 3 / ənənəvi 5, Şaftalı 3, digər 3); baxılan sezonun başlanğıc ili < il → kvartalın bütün xərci sort mayasına girmir, «cavan bağ qoyuluşu» (törəmə, pul hərəkəti yox). v2: çoxillik cəm + amortizasiya.
+- **R-07g Yığımdan sonrakı xərc (30.10):** `sortDone[sort]=D` olan sortda `date > D` VƏ sahə tipli xərc (Qablaşdırma/Logistika/tara amort./yığım işinin sərfi+`srcFw` əməyi XARİC) o sorta düşən hissəsi (birbaşa + kvartal hovuzunun kq payı + bağ hovuzunun ha→kq payı) bu sezon mayasından ÇIXIR; bağlanmada `carryOut{"kvId|sort":₼}` sezon sətrinə yazılır, növbəti sezonda həmin kvartal·sorta birbaşa xərc (ikinci dəfə ötürülmür); reopen silir. Yığımsız sezonun Ziyan məbləği (R-07d) ötürülən hissəsiz hesablanır.
 - **R-07f Sort yığım pəncərəsi:** `userSortWin{"bağ|sort":{from:MM-DD,to:MM-DD}}` — yalnız siqnal (kənar yığım amber), sezon sərhədi DEYİL. Bağlı sezona gec qeyd: amber + səbəb məcburi (server: 422 səbəbsiz).
 - **R-41a əlavə:** xərc yalnız ÖZ bağının lotuna bağlana bilər (başqa bağ → 422).
 - **R-08 Sərf mənbə partiyasının qiyməti ilə** qiymətləndirilir (default götürmə = ən köhnə partiya, FIFO); qiymətsiz mənbədən sərf susqun 0 deyil — «maya NATAMAMDIR» xəbərdarlığı + Toplu qiymət yolu.
@@ -249,6 +298,12 @@ backend-də **ID ilə** qurulmalıdır (R-25; prototip ad-əsaslıdır — renam
 - **R-37 Beh — nisyədə avans (icra 2026-07-17, S2c; sahib istəyi):** satış VƏ alış nisyəsində opsional «Beh»: qeyd TAM məbləğlə borc yazılır + beh AVTO HƏDƏFLİ ÖD (satışda dir=in · recId=satış; alışda dir=out · recId='mat:…') dərhal kassaya işləyir → qeyd «qismən ödənilib», qalıq nisyədə (F-N6 rezerv modeli — beh MƏHZ öz qeydini örtür, FIFO pozulmur). Validasiya (server təkrarı): 0 < beh < qeyd məbləği (beh ≥ məbləğ → 422 «nağd seçin»); alışda beh ≤ kassa qalığı (R-01); beh > 0 → satışda «Qəbul edən», alışda «Ödəyən» (D-10 siyahısı) MƏCBURİ (R-26). Ləğv zənciri: əvvəl ÖD, sonra qeyd (R-24 pariteti); beh-li qeydin birbaşa ləğvi amber xəbərdarlıqla keçir (F-S3 — pul avansa çevrilir).
 
 - **R-38 İşçi ödəniş qrafiki (icra 2026-07-17, S2d; sahib təsdiqi):** işçi/briqada borclarına due QEYD-QEYD YAZILMIR — qrafikdən TÖRƏYİR: konfiq dövr (həftəlik / 2 həftəlik / aylıq) + gün (default Cümə); due = qeyd tarixindən sonrakı ilk qrafik günü. Tərəf-səviyyəli override (`cfgPayOv[party]`, defolta qayıdanda silinir, audit izi). Bundan avto törəyənlər: gecikmə çipləri · «BU GÜN işçi ödəniş günüdür» siqnalı (yalnız həmin gün) · tarix-aralığı cəmləri. Aylıq maaşlılara TƏSİR ETMİR (öz ay mexanizmi).
+
+- **R-53 Kassa icazəsi (30.09, Task 5; D-10-u ƏVƏZ EDİR):** icazə = (şəxs, bağ, istiqamət out|in), default YOX; Sahib rolu həmişə. Pul-çıxan qeyddə «ödəyən», pul-girən qeyddə «qəbul edən» icazəsizdirsə 403. Bağlararası köçürmədə göndərən yalnız sistem istifadəçisi (işçi qeydi → 422). İcazəni yalnız Sahib dəyişir; audit. Prototip açarı: `userRegOff['kperm|out|Ad|f1']=1` → server: `kassa_permissions(person_id, farm_id, dir)` — ad yox, ID (Task 11).
+
+- **R-54 Dövr kilidi həvaləsi (30.09, Task 25; R-52-yə əlavə):** `lock_managers(person_id)` — yalnız Sahib təyin edir. Həvalə alan: yeni kilid > köhnə kilid olmalıdır (əks halda 403); kilidi geri çəkmək / boşaltmaq yalnız Sahib + `reason` (≥5) məcburi (422). Həvalə alanın dəyişikliyi Sahibə bildiriş (oxunmamış → Xəbərdarlıq). Modul RBAC «yalnız baxır» olsa da həvalə yazısı keçir.
+
+- **R-55 Reyestr istinadı ID ilə (30.09, Task 11):** serverdə qeydlər tərəf/kateqoriya/material/sort-a `*_id` ilə bağlanır; qeyddə yazılma anındakı ad `*_name_snapshot` kimi saxlanır (kağız-dəftər). Hesabat ID üzrə toplayır. Prototipdəki `userRenames` {k, farm, o, n} miqrasiyada ad→ID xəritəsi kimi istifadə olunur (zəncir: o→n→n2).
 
 - **R-39 Sürücü əməyi (icra 2026-07-17/18):** texnika işçisi = İşçi qeydində `isDriver` + `payMode` (aylıq / saatlıq) + `hourRate` (₼/motor-saat). İş qeydində özügedən texnika seçiləndə `driver` (default təhkimatdan, dəyişdirilə bilər). Tamamlada saatlıq sürücü → motor-saat × hourRate = AYRICA əmək borc qeydi (party=sürücü, wkr, paid:false, due R-38 qrafikindən); aylıq sürücüdə motor-saat yalnız sayğac ölçüsü. **F-R2 (18.07):** fəhlə + sürücü avto-qeydlərinin sənəd №-ləri UNİKAL və ardıcıl olmalıdır (server: nömrələmə tranzaksiya içində, əvvəlki qeyd sayılmaqla). Saatlıq sürücü aylıq-maaş və davamiyyət axınlarından ÇIXARILIR.
 
@@ -468,6 +523,14 @@ izah mətnləri ilə uyuşdurulsun.
 - **Audit:** bütün YN əməliyyatları module:'Yanacaq'.
 **v2 namizədləri (Backlog):** iş-növü səviyyəli norma · sürücü qənaət-kəsimi · YN-ləğv · jurnal qruplaşdırması · FIFO/orta-çəkili metod konfiqi (⚠ yalnız KEÇİD TARİXİ ilə — retro yenidən-hesablama qadağandır).
 
+## ⭐ BAĞ-BAĞ REYESTR — Faza 1 (24.09.2026, icra olunub): tərəflər + tara növləri
+- **R-53 Tərəf BAĞA məxsusdur:** `userRegParties[{name, tip, farm, …}]` — (tip, ad, bağ) unikaldır; eyni ad iki bağda = İKİ AYRI tərəf (rekvizit, deaktivlik, borc ayrı; ledger onsuz da `party|farm` açarlıdır). Deaktiv açarı `customers|Ad|bağ`. Seçicilər FORMANIN bağına görə süzülür (satış → gi.farm, məsrəf → xc.farm, lot alışı → lot bağı). «Bütün bağlar» = YALNIZ BAXIŞ (yaratma/redaktə/import 403); siyahıda «Ad · Bağ». Yeni bağ tərəfsiz başlayır (tərəf baza data deyil — 23.09).
+- **R-54 Tara növü TƏK BAĞA məxsusdur (v2, sahib 24.09: «hər bağ ayrı-ayrıdır»):** `userTaraTypes[{id, name, unit, price, off?, note?, farm}]` — eyni ad başqa bağda AYRI növdür (ad, vahid, qiymət müstəqil; qoşulma/kilid YOX). Köçürmə qəbzi `f:A → f:B`: `typeId` = A-nın növü, `typeIdTo` = B-nin növü; B-də eyni adlı (registr/boşluq fərqsiz) növ varsa ona düşür, yoxsa göndərənin ad/vahid/qiyməti ilə B-də YENİ növ yaranır + audit «yaradıldı (avto)». Balans: qəbul tərəfi `typeIdTo||typeId`. Məhdudiyyət: tərəfdən BAŞQA bağa qaytarma (p:X → f:B, tara A-nındır) — B-nin növündə qalıq 0 görünür (əvvəl A-ya qaytar + köçür).
+- **Miqrasiya (bir dəfəlik, `userPartyMig=1`):** köhnə qlobal tərəf → İSTİFADƏYƏ görə bağa; ortaq tara növü → hər bağa AYRI növ (ən çox işlədən bağ köhnə id-ni saxlayır, qəbzlər öz bağının növünə yazılır) (maliyyə qeydləri, ödənişlər, anbar alışı, lot, balans, tara qəbzləri); heç yerdə işlənməyən → bütün mövcud bağlara. Baza (demo) tərəflər materializə olunur. Audit: 1 sətir «miqrasiya».
+- **Faza 2 (sonra):** material, sort, əməliyyat, işçi kateqoriyası, maliyyə kateqoriyası, kanal.
+
+- **R-54a (21.10, sahib qərarı) İnventar ↔ tara oxşar ad:** yeni tara növü İnventar materialına (və əksinə) oxşayırsa — amber + məcburi səbəb (≥3 hərf), audit diff-ə «⚠ … səbəb» yazılır; blok YOX (ad uyğunlaşdırması etibarsızdır). Oxşarlıq: ortaq ≥4 hərfli söz, kök = ilk 5 hərf, ümumi sifətlər (tara/plastik/metal/taxta/beton/böyük/kiçik/yeni/köhnə) xaric. v2: Alışda «Tara» → birbaşa tara qəbzi.
+
 ## N1 — Tara uçotu (12.08.2026, icra olunub)
 **Varlıqlar:**
 - `userTaraTypes` (reyestr-CRUD, seed yox): { id:'tt<ts>', name, unit (Vahidlər kataloqundan), price (₼/vahid, opsional — itki/maya dəyəri), note, off? }. Qəbzli növ silinmir → deaktiv.
@@ -501,3 +564,28 @@ izah mətnləri ilə uyuşdurulsun.
 **UI-runtime q eydi (yalnız prototip):** köhnə runtime kontrollu date-input görüntüsünü dondururdu — lot tarixi «sərbəst» input + didUpdate sinxronu ilə həll olundu; DIGƏR tarix sahələri eyni riski daşıyır (MOBİL rebuild-də düzəlməli). Serverə aid deyil.
 
 Bağlantılar: [[Roadmap]] · [[Decisions]] · [[Regression Checklist]] · [[Finance Model]] · [[Cost Price]] · [[Materials and Stock]] · [[Land Hierarchy]] · [[Field Work and Brigadier]]
+
+## 2026-10-27 — İlkin borc qalığı (`userOpenBal`)
+- Sxem: `{id, farm, party, dir:'in'|'out', amount, date, note?, who, when, status?:'ləğv', cancelReason?, cancelBy?, cancelWhen?}`. Unikal: (farm, party, dir) üzrə bir aktiv qeyd.
+- Qayda: kassa/gəlir/xərc/maya hesablarına GİRMİR; yalnız tərəf ledger-i. AR tərəfdə açılış seed-i (FIFO ilk), AP tərəfdə ən köhnə borc (`ob:id`). Ödəniş tarixi ≥ ilkin qalıq tarixi. Dəyişiklik yoxdur — ləğv + yeni qeyd (audit).
+- Anbar ilkin qalığı importu: `userMaterials` qeydi `buy:null, imp:1, qty0` («Köhnə qeyd» alışı ilə eyni).
+
+## ⭐ PLATFORMA / SUPER ADMIN (28.10.2026 — prototip: `Super Admin.dc.html`; plan: `hesabat/Super Admin planı - 2026-10-28.md`)
+**Prototip həddi:** bütün axın eyni brauzerdə localStorage ilə işləyir (`saPlatform.v1` + real tenant `agriUserData.v1` YALNIZ OXU). Aşağıdakıların HAMISI serverdə icra olunmalıdır — client qapıları UX-dır.
+**Varlıqlar:**
+- `platform_admins` {id, name, email, role ∈ owner|support|analyst, active, created} — müştəri istifadəçilərindən AYRI cədvəl, ayrıca auth (ayrı domen/route) + MFA məcburi.
+- `tenant_commercial` {tenant_id, status ∈ aktiv|sınaq|dondurulub, status_reason, plan ∈ start|std|pro, farm_limit, start, expiry} — platformanın öz datası (müştəri datası deyil). Tarif: Başlanğıc 49₼/1 bağ · Standart 119₼/3 · Pro 249₼/5; artıq hər bağ +30₼/ay (qiymətlər sahib təsdiqi gözləyir). Aylıq = 0, status ≠ aktiv.
+- `tenant_notes` {tenant_id, text, admin_id, ts} — müştəriyə görünmür.
+- `impersonation_sessions` {id, tenant_id, admin_id, mode ∈ A|B, reason, start, exp (=start+30 dəq), ended_at, end_code ∈ imp_end|imp_expire}.
+- `platform_audit` (append-only, UPDATE/DELETE YOX) {id, ts, admin_id, admin_name, role, action, tenant_id?, mode?, reason?, detail}. action: login · imp_start · imp_end · imp_expire · imp_change · lic · status · note · admin_add · admin_role · admin_state · export.
+**Qaydalar (server təkrar icra edir):**
+- **P-01 Rol qapısı:** owner — hamısı; support — müştəri siyahısı/profili, impersonation, qeyd; analyst — yalnız aqreqat statistika, müştəri adları MASKALI. Qapı API-də (403 RBAC), menyu gizlətməsi kifayət deyil.
+- **P-02 Son Owner qorunur:** son aktiv owner deaktiv edilə / rolu endirilə bilməz; admin özünü deaktiv edə bilməz (409).
+- **P-03 Impersonation:** bir admin üçün eyni anda 1 aktiv sessiya; 30 dəq sonra token avtomatik bitir; admin dəyişəndə/çıxanda sessiya bağlanır. Token qısa ömürlü, tenant_id + session_id daşıyır; client `#saImp=` hash-i prototip əvəzidir.
+- **P-04 A (auditli):** reason ≥10 simvol MƏCBURİ (422); girişin özü + sessiya ərzində HƏR mutasiya tenant auditinə `who='Shoomla dəstək (admin)'`, `rol='Shoomla dəstək'`, `saImp=session_id` ilə yazılır.
+- **P-05 B (səssiz, sahib qərarı 28.10):** reason TƏLƏB OLUNMUR; tenant auditinə HEÇ NƏ yazılmır; giriş + hər mutasiya `platform_audit`-ə `imp_change` kimi (modul · əməliyyat · diff). ⚠ Qeydlərin `who/createdBy` sahələrində tenant sahibinin adı görünür — mübahisədə yeganə həqiqət mənbəyi platform_audit-dir. Hüquqi qeyd: müqavilədə/istifadə şərtlərində bu giriş növü üçün bənd lazımdır (AZ «Fərdi məlumatlar» qanunu — yazılı razılıq).
+- **P-06 Lisenziya:** dəyişiklik səbəb ≥5 (422); R-51 — farm_limit < aktiv bağ → 409 (SƏRT BLOK); dəyişiklik diff-i (tarif/limit/bitmə/aylıq) audit-ə.
+- **P-07 Dondurma:** səbəb ≥5; dondurulmuş tenant aylıq gəlirə girmir; data silinmir. **Sahib qərarı 28.10: tenantın BÜTÜN istifadəçiləri üçün giriş TAM bağlanır** (login → 403 + «lisenziya tələb olunur» mesajı; açıq sessiyalar ləğv olunur; cəhd tenant auditinə). Platforma dəstək sessiyası keçir.
+- **P-08 Xəbərdarlıqlar (törəmə):** bitib (expiry<bu gün) · ≤30 gün qalıb · ≥14 gün aktivlik yox · farms ≥ limit.
+- **P-09 Statistika:** aqreqatlar tenant datasından törəyir (sahə = Σ cərgə×uzunluq×cərgə arası; yığım = tamamlanmış yığım sortSplit; satış = ləğvsiz gəlir). Benchmark müştərilərə göstəriləcəksə — ≥3 tenant həddi (v2).
+- **P-10 İxrac:** CSV ixracı özü audit-ə düşür.

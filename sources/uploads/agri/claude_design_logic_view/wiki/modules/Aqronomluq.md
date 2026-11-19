@@ -1,12 +1,14 @@
 ---
 type: module
-updated: 2026-07-07
+updated: 2026-10-11
 tags: [module, agronomy]
 ---
 # Aqronomluq (Agronomy)
 
 **2026-07-07-də əlavə olundu** ([[Backlog]] A8). Aqronom = **3-cü rol** (login: `aqronom@agroshefa.az` →
 Zaur Əliyev). Nav: «Aqronomluq» — sahib/müdür VƏ aqronom görür; Operator görmür.
+
+> **11.10 qeyd (lint):** aşağıdakı «Axın» 07.07 vəziyyətidir (sərbəst mətn + prioritet). **06.10-dan v1 A1–A8 kodda:** strukturlu tövsiyə (hədəf · preparat + doza · üsul · son tarix), AQ-№, iş qeydinə ID ilə bağlantı + avto «icra olunub», gecikmə, plan↔fakt, nəticə/təkrar, tövsiyəsiz dərmanlama + PHI səbəbi; 08.10-dan tövsiyədə sort(lar). Ətraflı: [[log]] 06.10, 08.10 · [[Decisions]]. ★ Tamamlanma şərti: «tam forma» qəbul meyarı sahib/aqronom təsdiqini gözləyir ([[Backlog]]).
 
 ## Rol modeli
 - **Aqronom nav-ı**: Aqronomluq · Sahə işləri · Bağlar & Torpaq · Əkmələr · Materiallar (baxış) — maliyyə

@@ -1,6 +1,6 @@
 ---
 title: index
-updated: 2026-10-10
+updated: 2026-11-03
 ---
 
 # agri vault — kataloq
@@ -8,17 +8,19 @@ updated: 2026-10-10
 > Bu fayl bütün wiki səhifələrinin kataloqudur. Hər ingest/LINT-də güncəllənir.
 > Bax: [[CLAUDE]] (şema).
 >
-> ▶️ **HARDA QALMIŞIQ? [[NOW]]** (≤3 KB, hər sessiyada hook ilə avtomatik yüklənir) → kod işləyirsənsə [[code-sessions/SESSION-STATE]], layihə fazası [[resume]]. Son owner cavabları: [[code-sessions/OWNER-QERARLAR]] (2026-09-23; §8 dəqiqləşdirmələri 2026-09-24). Son LINT: [[syntheses/lint-2026-09-26-conventions]] (CONVENTIONS ↔ repo; əvvəlki: [[syntheses/lint-2026-09-24]], [[syntheses/lint-2026-09-23-design-view]]).
+> ▶️ **HARDA QALMIŞIQ? [[NOW]]** (≤3 KB, hər sessiyada hook ilə avtomatik yüklənir) → kod işləyirsənsə [[code-sessions/SESSION-STATE]], layihə fazası [[resume]]. Son owner cavabları: [[code-sessions/OWNER-QERARLAR-2]] §46 (2026-10-19; §1–§26 arxivi [[code-sessions/OWNER-QERARLAR]]). Məhsulun adı **Shoomla** (§39, §45); ilk müştəri — Şamaxıda hazır bağ, məhsul hazır olandan sonra ödənişsiz pilot (§39). Repo `main` = `df6364b` (2026-10-19). Son LINT: dizayn sinxronu 2026-11-03 ([[log]], [[code-sessions/DIZAYN-UYGUNSUZLUQLAR-2026-11-03]]) · vault təmizliyi 2026-10-20 · [[syntheses/lint-2026-09-26-conventions]] (CONVENTIONS ↔ repo; əvvəlki: [[syntheses/lint-2026-09-24]], [[syntheses/lint-2026-09-23-design-view]]).
 
 ## Statistika (2026-09-24)
 
-- Mənbələr (sources): 75 · Varlıqlar (entities): 2 · Kavramlar (concepts): 17
+- Mənbələr (sources): 75 · Varlıqlar (entities): 2 · Kavramlar (concepts): 21 (+4 LINT 2026-11-03)
 - Qərarlar (decisions): 18 (ADR 0000–0016 + 2026-07-03 Q&A)
 - Sentezlər (syntheses): 14 fayl (design-delta 4 alt-faylı və 2026-09-23 + 2026-09-24 + 2026-09-26 LINT daxil)
 - Texniki hesabat: 9 bölmə + 18 modul faylı + `_konvensiya` · SRS: 12 (köhnəlib)
 - Dizayn/prototip mənbəyi: `claude_design_logic_view/` (toxunulmaz mənbə)
 
 ---
+
+> ⚡ **Performans borcları (K-19):** [[code-sessions/PERFORMANS-BORCLARI]] — optimizasiya sualında bura bax.
 
 ## 🚀 Hardan başlayım?
 
@@ -32,11 +34,12 @@ updated: 2026-10-10
 | Kod qaydaları | [[CONVENTIONS]] |
 | **Backend spec (kanon)** | [[texniki-hesabat/00-uz-mundericat]] · arbitraj/kanon faktlar: [[texniki-hesabat/_konvensiya]] |
 | Rollar və icazələr | [[texniki-hesabat/04-rollar-rbac]] (⚡#35 bağlandı 2026-09-24: Dəq 5 = a — MVP-1-də kodda default-lar, Sahibin dəyişdirməsi MVP-1-dən sonra · [[code-sessions/OWNER-QERARLAR]] §8) |
-| MVP-də nə var, sıra | [[syntheses/mvp-roadmap]] (MVP-1 = 7 modul) · MVP-1 backend audit-i [[syntheses/mvp1-backend-audit-2026-09-30]] · arxitektura code review [[syntheses/code-review-2026-10-01]] → düzəliş planı [[code-sessions/PLAN-review-fixes]] (Dalğa 1–2 bitdi, branch `review-fixes`) · MVP-2 planı [[code-sessions/PLAN-mvp2]] |
+| MVP-də nə var, sıra | [[syntheses/mvp-roadmap]] (MVP-1 = 7 modul) · MVP-1 backend audit-i [[syntheses/mvp1-backend-audit-2026-09-30]] · arxitektura code review [[syntheses/code-review-2026-10-01]] → düzəliş planı [[code-sessions/PLAN-review-fixes]] (Dalğa 1–3 bitdi, `main`-də; ~~branch `review-fixes`~~) · MVP-2 planı [[code-sessions/PLAN-mvp2]] (W0–W6 ✅ `main` `62ba099`, 2026-10-14; LINT 2026-10-20) |
 | Data modeli | [[texniki-hesabat/03-modullar/3.17-er-hub]] · terminlər və kod adları: [[concepts/glossary]] · maya: [[concepts/maya]] |
 | Prototip ↔ spec deltaları | [[syntheses/demo-vs-srs-2026-07-16]] → [[syntheses/design-delta-2026-08-10/00-MASTER]] (§8 = 09-23 statusu) → [[syntheses/lint-2026-09-23-design-view]] |
 | Hansı qərarlar verilib (ADR) | aşağıda «Decisions» |
 | PRD ilə araşdırma arasında ziddiyyət (May, statuslu) | [[syntheses/prd-vs-research-contradictions]] |
+| İlk müştəri / pilot · məhsul adı | Şamaxıda hazır bağ — məhsul hazır olandan sonra ödənişsiz pilot · ad **Shoomla** ([[code-sessions/OWNER-QERARLAR-2]] §39, §45) |
 | Rəqiblər | [[syntheses/softfarm-competitor-analysis]] · [[entities/orgs/softfarm]] · [[entities/orgs/litefarm]] · Agromanager (prototip araşdırması: `claude_design_logic_view/wiki/research/`) |
 | Maliyyə referansları (gələcək tam mühasibat üçün) | [[concepts/accounting-vs-operational-finance]] · [[concepts/chart-of-accounts]] · [[concepts/odoo-accounting-model]] · [[concepts/odoo-accounting-workflow]] · [[concepts/financial-ratios]] |
 
@@ -55,17 +58,20 @@ updated: 2026-10-10
 | [[code-sessions/OWNER-QERARLAR]] | Owner cavab vərəqi §1–§26 (2026-09-23…26) — arxiv, bölmə-bölmə oxunur |
 | [[code-sessions/OWNER-QERARLAR-2]] | Owner qərarları §27-dən (2026-09-26): kod üslubu pilotu, relation sınağı |
 | [[code-sessions/W4-SUALLAR]] | MVP-2 W4 (aylıq maaş MW- + maya / mövsüm bağlama): 13 owner sualı (5 bloklayan), soruşulmayanlar mənbə ilə, ziddiyyətlər, plan qaralaması (2026-10-06) |
-| [[code-sessions/PLAN-style]] | Canon + literal→sabit (`TABLE_X`, `ROUTES`, tiplər, SQL enum parametri) — bütün modullarda bitdi (2026-09-26, branch `style-constants`, commit yoxdur); relation sınağı; «Nəticə» cədvəli |
+| [[code-sessions/PLAN-style]] | Canon + literal→sabit (`TABLE_X`, `ROUTES`, tiplər, SQL enum parametri) — bütün modullarda bitdi (2026-09-26, ~~branch `style-constants`, commit yoxdur~~ → ✅ `main` `3714cbd`); relation sınağı; «Nəticə» cədvəli |
 | [[code-sessions/OWNER-YOXLAMA]] | Owner-in baxacağı/qərar verəcəyi işlər |
+| [[code-sessions/SUALLAR-2026-11-04]] | **Owner cavab səhifəsi (sadə dil):** 30 sual (a = indiki, b = dizayn) + 16 yeni funksiya; texniki detal sətir aşağıda |
+| [[code-sessions/DIZAYN-UYGUNSUZLUQLAR-2026-11-03]] | **Owner yoxlaması:** dizayn (09-23…11-03) ↔ vault/kod — 30 ziddiyyət (Z) + 16 yeni dizayn qərarı (Y), hər birində «Cavabın:»; qayda §48 (kod qalır) |
+| [[code-sessions/PLAN-deploy]] | Deploy-a hazırlıq (branch `deploy-readiness`, 2026-10-20-dən, aktiv): §46/§47 — Claude repoda yazır və lokal test edir, server/DNS/sirlər owner-dədir; runbook `agri-api/docs/runbook.md` |
 | [[code-sessions/PLAN-superadmin]] · [[code-sessions/PLAN-B21]] · [[code-sessions/PLAN-ad-trim]] · [[code-sessions/PLAN-owner-0923]] | Tamamlanmış kod planları (09-22 … 09-24) |
 | [[code-sessions/PLAN-farms]] | Tamamlanmış kod planı (2026-09-24, `main`-də): `farms` cədvəli, `farm_limit`, D27/D30, U3 |
 | [[code-sessions/PLAN-registry]] | Faza R — bitdi (2026-09-24, `main`-də, A12 push 2026-09-25): 9 bağ-bağ kataloq, seed, R-33 silmə, 8 RBAC subyekti; «Nəticə» + 3.10 sinxron siyahısı |
-| [[code-sessions/PLAN-p6]] | P6 — bitdi (2026-09-25, branch `p6`, merge A13 gözləyir): superadmin org-giriş tokeni ilə müştəri org-una OWNER kimi daxil olur, yazılar `PLATFORM`; variantlar, premortem, «Nəticə» |
+| [[code-sessions/PLAN-p6]] | P6 — bitdi (2026-09-25, ~~branch `p6`, merge A13 gözləyir~~ → ✅ `main` `4d8efbb`): superadmin org-giriş tokeni ilə müştəri org-una OWNER kimi daxil olur, yazılar `PLATFORM`; variantlar, premortem, «Nəticə» |
 | [[code-sessions/PLAN-owner-0924]] | Tamamlanmış kod planı (2026-09-24, `main`-də): parol qaydası (Dəq 3), superadmin `.env` bootstrap, login audit, `GET /v1/roles` |
 | [[code-sessions/PLAN-D16]] | D16 statik adlar ingiliscə — bitdi, `main`-ə birləşib və push olunub (2026-09-24) |
 | [[code-sessions/PLAN-land]] | Həftə 4 `land` — bitdi (2026-09-25, `main`-də, A14 push): kvartal (`parcel`), göl (`lake`), həndəsə SQL funksiyaları, bağ cəmləri; «Nəticə» cədvəli |
 | [[code-sessions/PLAN-plantings]] | Həftə 5 `plantings` — bitdi (2026-09-25, `main`-də — A15 push `fa9b15a`): əkmə CRUD, R-15 + carve, itki bölgüsü, yenidən əkin, impact-gate 423, standart ömür, sezonlar; «Nəticə» cədvəli |
-| [[code-sessions/PLAN-materials]] · [[code-sessions/PLAN-field-work]] · [[code-sessions/PLAN-finance]] · [[code-sessions/PLAN-import]] · [[code-sessions/PLAN-closeout]] · [[code-sessions/PLAN-accounts]] · [[code-sessions/PLAN-sales]] · [[code-sessions/CAVAB-GOZLEYIR]] (owner-in cavab vərəqi) | Həftə 6 `materials` — bitdi (2026-09-25, branch `materials`, 16 commit, merge/push A17 gözləyir; «Nəticə» cədvəli): kataloq + 7 sistem materialı + litr, alış `MA-` + ləğv, partiya + append-only ledger, FIFO, toplu qiymət, yararsız, tək-addım sayım, «yeni əkin»də ting; M-1…M-16 |
+| [[code-sessions/PLAN-materials]] · [[code-sessions/PLAN-field-work]] · [[code-sessions/PLAN-finance]] · [[code-sessions/PLAN-import]] · [[code-sessions/PLAN-closeout]] · [[code-sessions/PLAN-accounts]] · [[code-sessions/PLAN-sales]] · [[code-sessions/CAVAB-GOZLEYIR]] (owner-in cavab vərəqi) | Həftə 6 `materials` — bitdi (2026-09-25, ~~branch `materials`, 16 commit, merge/push A17 gözləyir~~ → ✅ `main` `0747659`; «Nəticə» cədvəli): kataloq + 7 sistem materialı + litr, alış `MA-` + ləğv, partiya + append-only ledger, FIFO, toplu qiymət, yararsız, tək-addım sayım, «yeni əkin»də ting; M-1…M-16 |
 | [[log]] | Zaman damğalı olay qeydi (ingest / query / lint, append-only) |
 | `code-sessions/Sessions/` | Sessiya arxivi — SESSION-STATE snapshot-ları: [[code-sessions/Sessions/2026-08-17-1359\|08-17 13:59]] · [[code-sessions/Sessions/2026-08-17-1445\|14:45]] · [[code-sessions/Sessions/2026-08-17-1620\|16:20]] · [[code-sessions/Sessions/2026-08-17-1805\|18:05]] · [[code-sessions/Sessions/2026-08-17-1930\|19:30]] · [[code-sessions/Sessions/2026-08-17-1945\|19:45]] · [[code-sessions/Sessions/2026-08-18-1145\|08-18 11:45]] · [[code-sessions/Sessions/2026-08-18-1320\|13:20]] · [[code-sessions/Sessions/2026-08-18-1605\|16:05]] · [[code-sessions/Sessions/2026-08-18-1740\|17:40]] · [[code-sessions/Sessions/2026-08-19-0940\|08-19 09:40]] · [[code-sessions/Sessions/2026-08-19-1620\|16:20]] · [[code-sessions/Sessions/2026-08-19-1705\|17:05]] · [[code-sessions/Sessions/2026-08-19-1810\|18:10]] · [[code-sessions/Sessions/2026-08-19-1840\|18:40]] · [[code-sessions/Sessions/2026-09-22-1603\|09-22 16:03]] · [[code-sessions/Sessions/2026-09-22-1840\|18:40]] · [[code-sessions/Sessions/2026-09-23-2134\|09-23 21:34]] · [[code-sessions/Sessions/2026-09-24-1142\|09-24 11:42]] · [[code-sessions/Sessions/2026-09-24-1225\|12:25]] · [[code-sessions/Sessions/2026-09-24-1425\|14:25]] · [[code-sessions/Sessions/2026-09-24-1426\|14:26]] · [[code-sessions/Sessions/2026-09-24-1632\|16:32]] · [[code-sessions/Sessions/2026-09-24-1737\|17:37]] · [[code-sessions/Sessions/2026-09-24-1806\|18:06]] · [[code-sessions/Sessions/2026-09-24-1816\|18:16]] · [[code-sessions/Sessions/2026-09-24-2154\|21:54]] · [[code-sessions/Sessions/2026-09-25-0114\|09-25 01:14]] · [[code-sessions/Sessions/2026-09-25-0258\|02:58]] · [[code-sessions/Sessions/2026-09-25-1313\|13:13]] · [[code-sessions/Sessions/2026-09-25-1318\|13:18]] · [[code-sessions/Sessions/2026-09-25-1340\|13:40]] · [[code-sessions/Sessions/2026-09-25-1633\|16:33]] · [[code-sessions/Sessions/2026-09-25-1711\|17:11]] · [[code-sessions/Sessions/2026-09-25-2011\|20:11]] · [[code-sessions/Sessions/2026-09-26-0335\|09-26 03:35]] · [[code-sessions/Sessions/2026-09-26-0515\|05:15]] · [[code-sessions/Sessions/2026-09-26-0639\|06:39]] · [[code-sessions/Sessions/2026-09-26-0837\|08:37]] · [[code-sessions/Sessions/2026-09-26-0919\|09:19]] · [[code-sessions/Sessions/2026-09-30-1726\|09-30 17:26]] · [[code-sessions/Sessions/2026-09-30-1952\|19:52]] · [[code-sessions/Sessions/2026-09-30-2032\|20:32]] · [[code-sessions/Sessions/2026-10-01-2023\|10-01 20:23]] · [[code-sessions/Sessions/2026-10-02-1531\|10-02 15:31]] · [[code-sessions/Sessions/2026-10-02-1550\|15:50]] · [[code-sessions/Sessions/2026-10-02-1901\|19:01]] · [[code-sessions/Sessions/2026-10-02-1925\|19:25]] · [[code-sessions/Sessions/2026-10-05-1921\|10-05 19:21]] · [[code-sessions/Sessions/2026-10-06-2027\|10-06 20:27]] · [[code-sessions/Sessions/2026-10-07-1552\|10-07 15:52]] · [[code-sessions/Sessions/2026-10-07-1814\|18:14]] · [[code-sessions/Sessions/2026-10-08-1948\|10-08 19:48]] · [[code-sessions/Sessions/2026-10-10-1036\|10-10 10:36]] · [[code-sessions/Sessions/2026-10-10-1411\|14:11]] · [[code-sessions/Sessions/2026-10-11-1821\|10-11 18:21]] · [[code-sessions/Sessions/2026-10-12-1814\|10-12 18:14]] · [[code-sessions/Sessions/2026-10-14-1309\|10-14 13:09]] |
 
@@ -267,6 +273,10 @@ _(müştəri səhifəsi hələ yoxdur — müştəri müsahibəsi №1: Səlahə
 |---|---|
 | [[concepts/glossary]] | **Lüğət:** AZ termin ↔ ingilis kod adı (D16) ↔ tərif ↔ kanon bölmə (2026-09-24) |
 | [[concepts/maya]] | **Maya** (₼/kq): nə girir, nə girmir, sezon, bölgü qaydası, nümunə — cari kanon xülasəsi (2026-09-24) |
+| [[concepts/tara]] | Tara (qayıdan qablaşdırma): TA- qəbzləri, Sərmayə, Ziyan; backend-də yoxdur (2026-11-03) |
+| [[concepts/phi-ve-gozleme-muddetleri]] | PHI / REI: `phi_days`, `rei_hours`, R-30, `phi_mode` warn\|block (2026-11-03) |
+| [[concepts/dovr-kilidi]] | Dövr kilidi R-52: bağ-bağ `lock_date`, 423 `LOCKED`, nə qorunur (2026-11-03) |
+| [[concepts/gonderme-ve-saxlama-lotu]] | Göndərmə və saxlama lotu (LT-, R-40…R-45); backend-də yoxdur (2026-11-03) |
 | [[concepts/land-hierarchy]] | Torpaq iyerarxiyası (cari: Bağ→Meyvə→Kvartal→Seksiya→Cərgə→Ağac) + SoftFarm/LiteFarm dəlilləri |
 | [[concepts/crop-season]] | Sezon (cari: `(bağ, məhsul)`, 2026-09-22/23) + rəqib dəlilləri |
 | [[concepts/asset-rental]] | Generic rental modulu — MVP-də yoxdur (təxirdə) |
@@ -303,7 +313,7 @@ ADR formatında qərarlar.
 | [[decisions/0009-finance-cost-model]] | Event spine + consumption-allocation, double-entry yox (⚠ WAC/snapshot/çəki bəndləri köhnəlib — LINT §4) |
 | [[decisions/0010-spatial-postgis]] | PostGIS (map UI sonra, substruktur indi) |
 | [[decisions/0011-build-conventions]] | Maliyyə SQL views-da, DB-audit, offline-ready, karpathy |
-| [[decisions/0012-rls-faz0]] | RLS Faz 0-da məcburi + `agri_app` NOSUPERUSER/NOBYPASSRLS |
+| [[decisions/0012-rls-faz0]] | RLS Faz 0-da məcburi + app rolu (`shoomla_app`, §45; əvvəl `agri_app`) NOSUPERUSER/NOBYPASSRLS |
 | [[decisions/0013-redis-cache-queue]] | Cache və queue ayrı Redis instansiyalarında |
 | [[decisions/0014-tenant-context-propagation]] | Sorğu-başına transaction + `SET LOCAL`; ALS rədd |
 | [[decisions/0015-authorization-principal-per-request]] | Rol/scope hər sorğuda DB-dən |
@@ -335,7 +345,7 @@ ADR formatında qərarlar.
 
 ## Dizayn / prototip mənbəyi (`claude_design_logic_view/`) — toxunulmaz
 
-Kanonik prototip `agri FMS.dc.html` (tək nüsxə, 21.09) · prototip wiki: [[claude_design_logic_view/wiki/index]] · [[claude_design_logic_view/wiki/Decisions]] · [[claude_design_logic_view/wiki/log]] · [[claude_design_logic_view/wiki/Backend Handoff]] · [[claude_design_logic_view/wiki/Backlog]] · tarixli hesabatlar `hesabat/` · idxal şablonları `import-sablonlar/` · mobil build-lər `mobil/`.
+Kanonik prototip `agri FMS.dc.html` (tək nüsxə, 21.09) · prototip wiki: [[claude_design_logic_view/wiki/index]] · [[claude_design_logic_view/wiki/Decisions]] · [[claude_design_logic_view/wiki/log]] · [[claude_design_logic_view/wiki/Backend Handoff]] · [[claude_design_logic_view/wiki/Backlog]] · tarixli hesabatlar `hesabat/` · idxal şablonları `import-sablonlar/` · mobil build-lər `mobil/`. · Shoomla brend faylları `brend/shoomla/` (svg, png) · son sinxron: LINT 2026-11-03 → [[code-sessions/DIZAYN-UYGUNSUZLUQLAR-2026-11-03]] (köhnə vault nüsxəsi `uploads/agri/` silindi, backup `~/Documents/Obsidian/.backups/`).
 
 ---
 

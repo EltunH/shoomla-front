@@ -1,9 +1,11 @@
 ---
 type: module
-updated: 2026-07-22
+updated: 2026-09-24
 tags: [module, planting]
 ---
 # Plantings & Seasons (Əkmələr & Mövsümlər)
+
+> **2026-09-24 — REDİZAYN (sahib təsdiqi):** Əkmələr tabı kvartal-mərkəzlidir: KPI 3 (Sahə · Ağac · Bu sezon yığım «mayaya girən + cavan ayrıca») → sezon zolağı (məhsul · tarix · N/M sort bitdi · «İdarə et» = Sezonlar 3a) → Kvartallar (məhsul başlıqları; sortlar · sahə · ağac · status məhsuldar/cavan·il · yığım; əkməsiz kvartalda «+ Əkmə») → detal: masaüstündə sağ panel, telefonda tam ekran + «‹ Kvartallar»; bölmələr Sortlar (Redaktə · İtki yaz · Sil) · Cərgə xəritəsi · Tarixçə. Yığım bütün yerlərdə `_kvHarv` (Sezonlar ilə eyni). State: `ekKvSel`, `ekTab`, `ekSzOpen`. → [[log]] 24.09·15.
 
 > **2026-07-21/22 — S4: cərgədə çoxsortluluq (D-01 v2) + ağac itkisi v3–v8 (D-11):**
 > - **Çoxsort hər yerdə:** dolu cərgəyə FƏRQLİ sort əl «ağac/cərgə» sayı ilə ƏLAVƏ yazılır (tozlayıcı 1:16 /

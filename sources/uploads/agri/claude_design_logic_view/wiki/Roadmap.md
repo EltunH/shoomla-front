@@ -5,6 +5,8 @@ tags: [roadmap, meta]
 ---
 # Roadmap — təsdiqlənmiş fazalar (2026-07-05)
 
+> **28.10 əlavə:** Platforma / Super Admin v1 prototipdə ([[Super Admin]]). Server mərhələsində: tenant izolyasiyası, ayrı admin auth + MFA, impersonation token, platform_audit (P-01…P-10, [[Backend Handoff]]). Müştərilərə benchmark (≥3 tenant) — v2.
+
 > **Trayektoriya (istifadəçi cavabları ilə təsdiqlənib):** prototip bitəndən sonra MƏNTİQ backend
 > developer-ə verilir, o yazmağa başlayır — hədəf **ən gec 2-3 ay**. Prototipin son məhsulu = işlək demo +
 > backend üçün qayda/məntiq sənədi. Prototipdə reala yaxın TEST datası yazılacaq; real istifadə

@@ -1,9 +1,9 @@
 ---
-title: "ADR-0014 — Tenant kontekstinin ötürülməsi: sorğu-başına transaction + batched SET LOCAL"
+title: "ADR-0014 — Tenant kontekstinin ötürülməsi: sorğu-başına transaction + batched SET LOCAL (⚠ bax Düzəliş)"
 type: decision
 status: active
 created: 2026-08-16
-updated: 2026-08-16
+updated: 2026-10-20
 decided: 2026-08-16
 sources:
   - "[[decisions/0012-rls-faz0]] — «TenantContext transaction başında SET LOCAL app.current_org yazır»"
@@ -105,3 +105,9 @@ Qaydalar:
 
 - Ölçmə real yük altında (droplet, şəbəkə üzərindən DB) təkrarlanır və tenancy xərci p95 büdcəsinin **5%-ni** keçirsə.
 - Bağlantı hovuzu paralellik darboğazına çevrilirsə — həll transaction-dan imtina deyil, hovuz ölçüsü + sorğu müddətinin qısaldılmasıdır.
+
+## Düzəliş 2026-10-20
+
+> LINT 2026-10-20: başlıqdakı «batched SET LOCAL» köhnəlib — yeni qərar yoxdur, yalnız mətnin içindəki geri alma bir yerə yığılır.
+
+- **Batched forma 2026-08-17 geri alındı:** `queryRunner.startTransaction()` + ayrıca `SET LOCAL` (Decision qayda 2, üstündən xətt; [[code-sessions/KOD-QERARLARI]] «`startTransaction()` + `SET LOCAL`» — xam `BEGIN` save-i erkən COMMIT etdirirdi, ALINMADI №23). Sorğu-başına bir transaction və `orgId` adi arqument qaydaları dəyişmir.

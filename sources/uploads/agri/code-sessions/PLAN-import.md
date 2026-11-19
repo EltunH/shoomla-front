@@ -1,7 +1,7 @@
 ---
 project: agri-api
 created: 2026-09-26
-status: plan — owner §18 default-ları ilə
+status: bitdi (IM-1…IM-5) — ✅ main 0fc8573 2026-09-26 (LINT 2026-10-20); plan owner §18 default-ları ilə
 tags: [plan, import, csv, parties, employees, opening-balances]
 ---
 

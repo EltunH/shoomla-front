@@ -3,7 +3,7 @@ title: "Lüğət — domen terminləri və kod adları"
 type: concept
 status: active
 created: 2026-09-24
-updated: 2026-09-24
+updated: 2026-10-20
 sources:
   - "[[CONVENTIONS]]"
   - "[[code-sessions/OWNER-QERARLAR]]"
@@ -13,6 +13,8 @@ tags: [glossary, naming, d16, domain]
 ---
 
 # Lüğət — domen terminləri və kod adları
+
+> ⚠ **Dizayn ↔ kod fərqləri (LINT 2026-11-03):** [[code-sessions/DIZAYN-UYGUNSUZLUQLAR-2026-11-03]] Z-20, Z-26, Z-29, Z-30. Owner cavabına qədər bu səhifə (kod) qüvvədədir — OWNER-QERARLAR-2 §48.
 
 > Hər domen termini üçün dörd məlumat: UI-dakı azərbaycanca adı, koddakı ingilis adı, bir cümləlik tərifi və spec-də əsas harada yazıldığı. **D16 qaydası** ([[CONVENTIONS]] K-14.4): DB, kod və API-də bütün statik adlar ingiliscədir, domen terminləri də. Azərbaycanca yalnız UI-da (i18n) görünür. Enum dəyərləri `UPPER_SNAKE` yazılır (K-14.5).
 
@@ -37,7 +39,7 @@ Spec-də hələ azərbaycanca qalan sütun və enum adları (`kvartal_id`, `tip`
 | Audit jurnalı | ✅ `audit_entries` (`actor_role`, aktor `USER · SYSTEM · PLATFORM`) | Append-only dəyişiklik jurnalı | [[texniki-hesabat/03-modullar/3.15-audit]] |
 | Sənəd nömrəsi (Sİ-, MA-, GS-, MS-, SR-, KS-, ÖD-, TR-, MW-) | ✅ `doc_sequences` · enum `doc_series` (ASCII kodlar) | Sənəd seriyası sayğacı. `Sİ-`/`ÖD-` UI prefiksi kimi qalır (D17) | [[texniki-hesabat/03-modullar/3.16-cross-cutting]] |
 | Tənzimləmələr | 📄 `farm_settings` | Bağ konfiqurasiyası, bağ-bağ (owner 2026-09-30) (norma həddi, PHI rejimi, səviyyə adları …) | 3.16 |
-| Dövr kilidi | 📄 `farm_settings.lock_date` (prototipdə `cfgLockDate`; kodda — branch `r52-period-lock`, 2026-10-10) | Bu tarix və ondan əvvəlki günlərə pula təsir edən yazı 423 `LOCKED` `R-52` alır; qoyan/götürən yalnız Sahib (`PUT /v1/farm-settings/lock-date`) | 3.16 §3.16.10 |
+| Dövr kilidi | 📄 `farm_settings.lock_date` (prototipdə `cfgLockDate`; kodda — branch `r52-period-lock`, 2026-10-10) | Bu tarix və ondan əvvəlki günlərə pula təsir edən yazı 423 `LOCKED` `R-52` alır; qoyan/götürən/geri çəkən yalnız Sahib (`PUT /v1/farm-settings/lock-date`); Sahib şəxsə həvalə edə bilər (`users.period_lock_delegate`) — həvalə alan yalnız **irəli** çəkir (`PUT /v1/farm-settings/lock-date/forward`), Sahib bildiriş və `period_lock_changed` siqnalı alır (OQ2 §49 Z-20 b, W9 T-9.2) | 3.16 §3.16.10 |
 
 ## Torpaq və əkin
 
@@ -46,11 +48,11 @@ Spec-də hələ azərbaycanca qalan sütun və enum adları (`kvartal_id`, `tip`
 | Bağ | ✅ `farms` · `farm_id` · enum `farm_status` `ACTIVE · ARCHIVED` | Təşkilatın bir təsərrüfatı. Kassa, reyestr və sezon bağ-bağ aparılır. Bağ silinmir, yalnız arxivə keçir | [[texniki-hesabat/03-modullar/3.03-land]] |
 | Meyvə (məhsul) | 📄 `products` · `product_id` | Meyvə növü (alma, şaftalı …). Kvartalın meyvəsidir; «Meyvə» iyerarxiyada törəmə ad qatıdır | 3.03, [[texniki-hesabat/03-modullar/3.10-registry]] |
 | **Kvartal** (UI sinonimi: «Parsel») | 🔶 **`parcels`** · `parcel_id` (spec-də hələ `kvartals`) | Bağın bir meyvə əkilən hissəsi. Cərgə aralığı, ağac arası və su mənbəyi burada saxlanır | 3.03, [[code-sessions/OWNER-QERARLAR]] §9 |
-| **Seksiya** (UI sinonimi: «Blok») | 🔶 **`sections`** (spec-də `seksiyalar` jsonb) | Kvartalın **istəyə bağlı** alt bölgüsü; bölmək məcburi deyil | 3.03, OWNER-QERARLAR §9 |
-| Kvartal meta (mülkiyyət/icarə) | 🔶 `parcel_meta` (K-14.1 nümunəsi; spec-də `kvartal_meta`) | Kvartala 1:1 bağlı mülkiyyət/icarə sətri | [[texniki-hesabat/03-modullar/3.04-tenure]] |
-| Mülkiyyət · İcarə · İcarə (pai) · Subicarə | 💡 `OWNED · LEASED · LEASED_SHARE · SUBLEASED` | Kvartala sahiblik növü; icarə haqqı Məsrəfdir və mayaya girir | 3.04 |
-| İcarə ödənişi: İllik · Rüblük | 💡 `ANNUAL · QUARTERLY` | Gözlənilən ödəniş cədvəli (sistem ödənişi özü yaratmır) | 3.04 q.6 |
-| Cərgə | 💡 `rows` (spec-də `row_intervals` / `row_ranges` int4range) | Kvartal daxilində ağac cərgəsi | 3.03, [[texniki-hesabat/03-modullar/3.05-plantings]] |
+| **Seksiya** (UI sinonimi: «Blok») | ✅ ayrıca cədvəl yoxdur: `parcels.section_lengths_cm` (int[]) + `section_gap_cm`; əkmədə `sectionIndex` 1-dən (~~🔶 `sections`~~; spec-də `seksiyalar` jsonb; LINT 2026-10-20) | Kvartalın **istəyə bağlı** alt bölgüsü; bölmək məcburi deyil | 3.03, OWNER-QERARLAR §9 |
+| Kvartal meta (mülkiyyət/icarə) | ✅ **`parcel_tenures`** (~~🔶 `parcel_meta`~~; spec-də `kvartal_meta`; LINT 2026-10-20) | Kvartala 1:1 bağlı mülkiyyət/icarə sətri | [[texniki-hesabat/03-modullar/3.04-tenure]] |
+| Mülkiyyət · İcarə · İcarə (pai) · Subicarə | ✅ `OWNED · LEASE · SHARE_LEASE · SUBLEASE` (enum `tenure_type`; ~~💡 `LEASED · LEASED_SHARE · SUBLEASED`~~; LINT 2026-10-20) | Kvartala sahiblik növü; icarə haqqı Məsrəfdir və mayaya girir | 3.04 |
+| İcarə ödənişi: İllik · Rüblük | ✅ `ANNUAL · QUARTERLY` (enum `lease_pay_schedule`; LINT 2026-10-20) | Gözlənilən ödəniş cədvəli (sistem ödənişi özü yaratmır) | 3.04 q.6 |
+| Cərgə | ✅ ayrıca `rows` cədvəli yoxdur: kvartalda `parcels.row_groups jsonb` (eyni ölçülü cərgə qrupları), əkmədə `row_ranges jsonb [{fromRow,toRow}]` (~~💡 `rows`~~; spec-də `row_intervals` / `row_ranges` int4range; LINT 2026-10-20) | Kvartal daxilində ağac cərgəsi | 3.03, [[texniki-hesabat/03-modullar/3.05-plantings]] |
 | Ağac | 💡 `trees` | İyerarxiyanın ən aşağı səviyyəsi | 3.03 |
 | Göl | 📄 `lakes` | Su mənbəyi (real reyestr) | 3.03 |
 | Sort | 📄 `varieties` · `sort_id` → 💡 `variety_id` | Meyvə sortu (Golden, Starking …). Mayanın açarıdır | 3.10 |

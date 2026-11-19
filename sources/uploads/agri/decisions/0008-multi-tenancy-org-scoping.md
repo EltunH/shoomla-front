@@ -1,9 +1,9 @@
 ---
-title: "ADR-0008 — Multi-tenancy: shared-schema org-scoping, RLS deferred"
+title: "ADR-0008 — Multi-tenancy: shared-schema org-scoping, RLS deferred (⚠ bax Düzəliş)"
 type: decision
 status: active
 created: 2026-07-03
-updated: 2026-07-03
+updated: 2026-10-20
 decided: 2026-07-03
 extends: "[[decisions/0006-multi-farm-single-tenant]]"
 sources:
@@ -45,3 +45,11 @@ agri SaaS kimi planlaşdırılır, amma ilk deploy tək müştəriyə (AgroŞəf
 ## Revisit when
 - Tenant #2..N yaxınlaşır / compliance-residency izolyasiya tələbi → RLS-i indi aktivləşdir, lazımsa db-per-tenant.
 - Prototipdə raw-SQL/reporting sorğuları repository-ni bypass edirsə → RLS-i defer-dən çıxar, indiyə çək.
+
+## Düzəliş 2026-10-20
+
+> LINT 2026-10-20: başlıqdakı «RLS deferred» köhnəlib; mətn tarixçə kimi saxlanılır, burada yalnız mövcud qeydlər bir yerə yığılır (yeni qərar yoxdur).
+
+- **RLS deferred deyil** — RLS hər tenant cədvəlinin ilk migration-ındadır ([[decisions/0012-rls-faz0]], owner 2026-08-11) — yuxarıdakı ⚡ banner.
+- **Choke point** request-scoped `TenantContext` deyil, `TenantTransactionService.run(orgId, …)` ([[decisions/0014-tenant-context-propagation]], owner 2026-08-16) — Decision bəndindəki üstündən xətt.
+- İlk müştəri adı (AgroŞəfa) və «tək droplet» fərziyyəsi o vaxtın kontekstidir; hosting qərarı açıqdır (A2).

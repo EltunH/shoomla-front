@@ -3,7 +3,7 @@ title: "ADR-0004 — Crop Season first-class entity"
 type: decision
 status: active
 created: 2026-05-19
-updated: 2026-09-23
+updated: 2026-10-20
 decided: 2026-05-18
 sources:
   - "[[sources/2026-05-18-session-prd-review]]"
@@ -74,5 +74,5 @@ Bütün əməliyyatlar (harvests, treatments, costs) `crop_season_id`-yə bağl�
 > ADR tarixi qeyddir — orijinal mətn saxlanılır; köhnəlmiş sətirlər yuxarıda ~~üstündən xətt~~ ilə işarələnib.
 
 - **Sezonun açarı `(bağ, məhsul)`-dur**, kvartal + il deyil: sətir {start, end|null, status open/closed}; bağlama **əl ilə** (yığımın bitməsi yalnız amber təklifdir); yenidən açma = Sahib + səbəb + audit; hər qeyd tarixinə görə öz sezonuna düşür, bağlı sezona düşən gec qeyd məcburi səbəb tələb edir (server səbəbsizi 422 ilə rədd edir); sort səviyyəsində sezon tarixi yoxdur (yalnız yığım pəncərəsi — siqnal); snapshot yoxdur. Mənbə: prototip 2026-09-21…23, Handoff R-07a…R-07f → [[texniki-hesabat/_konvensiya]] «⚡SRS-v3» bölməsi, [[syntheses/lint-2026-09-23-design-view]] §4.
-- **Açıq (Z7):** əkmənin «Mövsüm» görünüşü (əkmə, il; planlaşdırılıb / davam edir / tamamlandı — [[texniki-hesabat/03-modullar/3.05-plantings]]) bu sezonla əvəz olunur, yoxsa paralel görünüşdür — mənbə demir ([[syntheses/lint-2026-09-23-design-view]] §3 Z7).
+- ~~**Açıq (Z7):**~~ **✅ Z7 bağlandı — owner [[code-sessions/OWNER-QERARLAR]] §12 Q1 (2026-09-25):** əkmə-il «Mövsüm»ü yazılmır, yeganə sezon `(bağ, məhsul)`-dur və kvartalla açılır (kod `seasons`, migration `CreateSeasons`; LINT 2026-10-20). Köhnə sual: əkmənin «Mövsüm» görünüşü (əkmə, il; planlaşdırılıb / davam edir / tamamlandı — [[texniki-hesabat/03-modullar/3.05-plantings]]) bu sezonla əvəz olunur, yoxsa paralel görünüşdür — mənbə demir ([[syntheses/lint-2026-09-23-design-view]] §3 Z7).
 - «Crop Season ayrıca first-class entity» prinsipi qüvvədədir. Maya/snapshot tərəfi → [[decisions/0009-finance-cost-model]] «Düzəliş 2026-09-23».

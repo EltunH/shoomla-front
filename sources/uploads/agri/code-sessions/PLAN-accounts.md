@@ -1,8 +1,8 @@
 ---
 title: "PLAN — accounts minimumu (ÖD- ödəniş + tərəf balansları)"
 type: plan
-status: active
-updated: 2026-09-26
+status: bitdi (AC-1…AC-10) — ✅ main 6c1ee31 2026-09-26 (LINT 2026-10-20)
+updated: 2026-10-20
 tags: [plan, k-18, accounts, 3.09]
 ---
 

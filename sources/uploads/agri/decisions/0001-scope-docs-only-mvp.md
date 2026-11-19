@@ -1,16 +1,16 @@
 ---
-title: "ADR-0001 — Scope: docs-only MVP, AZ ilk, sonra çox-ölkəli"
+title: "ADR-0001 — Scope: docs-only MVP, AZ ilk, sonra çox-ölkəli (⚠ bax Düzəliş)"
 type: decision
 status: active
 created: 2026-05-19
-updated: 2026-09-23
+updated: 2026-10-20
 decided: 2026-05-18
 sources:
   - "[[sources/2026-05-18-session-prd-review]]"
 tags: [scope, mvp, jurisdiction]
 ---
 
-# ADR-0001 — Scope: docs-only MVP, AZ ilk, sonra çox-ölkəli
+# ADR-0001 — Scope: docs-only MVP, AZ ilk, sonra çox-ölkəli (⚠ bax Düzəliş)
 
 > Tək cümlə: **~~İndi yalnız sənəd yazırıq (kod sonra),~~ → bax Düzəliş 2026-09-23; MVP səviyyəsi, real müştəri var, Azərbaycan yurisdiksiyası, sonra çox-ölkəli.**
 

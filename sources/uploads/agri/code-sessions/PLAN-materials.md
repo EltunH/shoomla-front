@@ -1,7 +1,7 @@
 ---
 project: agri-api
 created: 2026-09-25
-status: bitdi (M-1…M-16, M-5b) — 2026-09-25; branch `materials`, merge/push owner icazəsi gözləyir (OWNER-YOXLAMA A17)
+status: bitdi (M-1…M-16, M-5b) — 2026-09-25; ~~branch `materials`, merge/push owner icazəsi gözləyir (OWNER-YOXLAMA A17)~~ → ✅ main 0747659 2026-09-25 (LINT 2026-10-20)
 branch: "materials (main fa9b15a-dən, 16 commit)"
 tags: [plan, materials, batches, fifo, stocktake, disposal, seedlings]
 ---

@@ -1,6 +1,6 @@
 ---
 type: checklist
-updated: 2026-09-23
+updated: 2026-10-19
 tags: [qa, regression, meta]
 ---
 # Regression Checklist v3 — fill-save-verify every form
@@ -75,7 +75,7 @@ tags: [qa, regression, meta]
 > **KÖHNƏLMİŞ işarələr (16.08 MASTER auditi):** #45(g) — users/goller «Yeni qeyd» artıq U1/R1 (05.08) ilə legİtimdir (gözlənti köhnəlib) · #58 · #60 · #75 (mənbədə onsuz da KÖHNƏLDİ işarəli) · #84 — inline formul #100 redizaynında qəsdən silinib (tərkib modalı əvəz edir).
 
 ### Core finance (Maliyyə tək tabdır — B4)
-1. **Login** — owner → `view=dashboard`, KPI grid renders; login stat says «11 modul».
+1. **Login** — owner → `view=dashboard`, KPI grid renders; giriş ekranında say CANLI: «N bağ · N modul» (16.10: 4 bağ · 12 modul).
 2. **Maliyyə alt-tabları (B4)** — `view=maliyye` + `finTab` ∈ {gelir, xerc, sermaye, odenisler}: all four render, header «+ Yeni» opens the right drawer per tab; sigCards/axtarış keçidləri maliyyə tabına düşür.
 3. **Gəlir — nağd** — sort from live plantings, 100 kq × 1.5 ₼, «Qəbul edən» seçilib (R-26 v4: nağd girişdə məcburi) → GS-№ record (amount 150), kassa +, drawer closes, toast.
 4. **Gəlir — nisyə (A6)** — «Nisyə (borc)»: gözlənilən ödəniş tarixi MƏCBURİ; keçmiş tarix → qırmızı blok; valid → `dueDate` saxlanır.
@@ -110,8 +110,8 @@ tags: [qa, regression, meta]
 25. **Axtarış + tərs aralıq** — «parsinka» → aqreqasiyalı hitlər; work-journal AND audit date filters with from > to → red «Aralıq tərsdir» chip.
 
 ### Rollar
-26. **Operator** — login resad@ → nav = Sahə işləri + Materiallar & Anbar only, first screen Sahə işləri, purchase & Sayım buttons hidden, Tamamla has no wage step (auto «veriləcək», tapşıran soruşulmur).
-27. **Aqronom (A8)** — login aqronom@ → nav YALNIZ Aqronomluq, ilk ekran Aqronomluq, qlobal axtarış gizli, maliyyə görünmür; tövsiyə yaz → audit «tövsiyə»; sahib girişində «İş qeydinə çevir»/«Görülüb» görünür.
+26. **Operator** — login resad@ → nav = rol matrisinə uyğun (16.10: Sahə işləri ✓ · Materiallar ◐ · Maliyyə ◐ · Göllər ✓); formalarda bağ seçimi yalnız əhatədəki bağ(lar) (B1); baxır modulda yazı düymələri gizli, rədd → «YALNIZ BAXIR» toast (B8); first screen Sahə işləri, purchase & Sayım buttons hidden, Tamamla has no wage step (auto «veriləcək», tapşıran soruşulmur).
+27. **Aqronom (A8)** — login aqronom@ → nav Aqronomluq + Göllər ◐ (matris, 16.10), ilk ekran Aqronomluq, qlobal axtarış GÖRÜNÜR amma rol filtrlidir (maliyyə nəticəsi 0), maliyyə görünmür; tövsiyə yaz → audit «tövsiyə»; sahib girişində «İş qeydinə çevir»/«Görülüb» görünür.
 28. **Texnika (A7)** — texnika əlavə et (aktiv bağa stamp) → iş qeydində seçilir → Tamamlamada motor-saat → sayğac = başlanğıc + Σ saat; sayğac ≥ hədəf → «BAXIM VAXTIDIR» amber; Məsrəfdə texnika seçimi → kartda yanacaq/təmir cəmi.
 
 ### v3 əlavələri (2026-07-09)
@@ -372,6 +372,105 @@ Scripted raund (2026-08 BOŞ ayında): input 200/600 → amber hint → save →
 - **#174 — Sort yığım pəncərəsi (D):** pəncərə persist olunur (reload); pəncərədən kənar yığım → Status sütununda amber; pəncərə bitib və işarə yoxdursa təklif (avto işarə YOX).
 - **#175 — Lot ↔ bağ:** Məsrəf formasında yalnız formadakı bağın lotları; başqa bağın lotu bağlıdırsa qırmızı + yazılmır.
 - **#176 — Sezonlar UI (3a):** sort sətri inputsuz, sətrə klik → sort pəncərəsi; Kvartallar/Arxiv bağlı sətir; telefonda üfüqi daşma yox.
+- **#177 — Alış lotu:** Mənbə: Alış → atomar MS-№ (nağd → kassa −, nisyə → verəcək); Mənfəət alış anında DƏYİŞMİR; siyahıda «ALIŞ» nişanı; kartda mənbə + «Alış — sort · alış qiyməti».
+- **#178 — Əkilməyən sortun satışı:** sort siyahıda «alış lotu (bağda əkilmir)»; lot məcburi, açar gizli, sətir avto; lot cəmi < miqdar → SƏRT blok; Mənfəət += satış − kq × alış ₼/kq.
+- **#179 — Əkilən sort + açıq alış lotu:** «Öz yığımı / Lotdan» seçimi məcburi (seçimsiz saxla boz); «Lotdan» avto sətir; lotdan satış öz yığımının qalıq/D4 sətrini dəyişmir; sort dəyişəndə seçim sıfırlanır.
+- **#180 — Sərbəst qalıq:** alış lotunun qalığı və ondan satış öz yığımının «sərbəst» qalığına (satış və lot formu) girmir.
+- **#181 — Tərəf bağ-bağ:** f2-də «AgroKimya MMC» yaratmaq f1-in eyni adlı tərəfinə toxunmur (telefon ayrı); f2 Məsrəf formunda yalnız f2 təchizatçıları; «Bütün bağlar»da «+ Yeni» gizli, yaratma bloklu, siyahı «Ad · Bağ».
+- **#182 — Tara növü bağ-bağ (v2):** Test-də «palet» 2 ₼ + Quba-da «palet» 3 ₼ (başqa vahid) → İKİ ayrı növ; Test-də ad dəyişmək Quba-ya toxunmur; «Bütün bağlar»da «Ad · Bağ».
+- **#183 — Köçürmədə qəbul edən bağın növü:** Quba → Şamaxı köçürmə, Şamaxı-da eyni ad yoxdursa göndərənin qiyməti ilə Şamaxı-nın YENİ növü + audit «yaradıldı (avto)»; növbəti köçürmə həmin növə düşür; Quba qalığı −, Şamaxı +.
+- **#185 — Bağlararası köçürmə bloku:** netto (gedən − geri gələn); geri köçürmə qaytarma sayılır, qarşı bağda «köçürülüb» yaranmır; «Qaytar» sahib bağın öz növünə yazır, jurnalda «Qaytarma».
+- **#186 — Əkmələr (redizayn):** KPI 3; kvartal sətri yığımı = Sezonlar/KPI ilə eyni (cavan ayrıca «+N kq cavan»); əkməsiz kvartal «+ Əkmə» kvartalı hazır doldurur; detal masaüstündə sağ panel, telefonda tam ekran + geri; Sortlar/Cərgə/Tarixçə; Redaktə/İtki/Sil köhnə axınları açır; «İdarə et» Sezonlar 3a-nı açır.
+- **#187 — Rəqəm parseri (N8 dərsi, 25.09):** `_pnum` — «126 708,50» → 126708.5 · «1.234,50» / «1,234.50» → 1234.5 · «12,5» = «12.5» = 12.5 · «1 200 ₼» → 1200 · «abc»/boş → NaN (nn → 0, forma bloklanır) · mənfi → nn 0 (A3). Material qiyməti «1 200 ₼/kq» → 1200 (əvvəl 1). Kvartal sehrbazı (cərgə arası, ağac arası, seksiya uzunluğu) «3,5» → 3.5 (əvvəl parseFloat → 3).
+- **#188 — Redaktə edib dəyişmədən saxla = bayt-dəqiq:** Maliyyə qeydində yalnız tarix redaktə olunur (məbləğ toxunulmur), «Saxla» dəyişiklik olmadan aktiv deyil. Reyestr/tara redaktəsi xam dəyəri doldurur (`String(t.price)`), göstərilən yuvarlaq dəyəri yox.
+- **#189 — Anbar dəyəri invariantı:** hər partiya: ilk miqdar × qiymət = qalıq × qiymət + Σ sərf × həmin partiyanın qiyməti + Σ ziyan/sayım kəsimi × qiymət + köçürmə (qiymət daşınır, `xfer.unitPrice`). Qiymət hesabatın tarix aralığından ASILI DEYİL. Heç bir partiyada qalıq sıfırın altına sıxılmır (`Math.max(0,…)` kəsimi = dəyər itkisi) — 25.09 real datada 0 hal.
+- **#184 — Miqrasiya:** qlobal tərəf/növ istifadəyə görə bağa; kassa/Olacaq/Mənfəət DƏYİŞMİR; qəbz sayı dəyişmir; audit +1.
 - **#167 — mobil toxunma hədəfi:** `@media(pointer:coarse)` ilə input/select `min-height:44px` — telefonda tarix/seçim sahələri ≥44px; **masaüstündə dəyişmir** (35px sıxlığı qalır).
 
 Links: [[Backlog]] · [[Roadmap]] · [[Backend Handoff]]
+
+### 26.09 əlavəsi
+190. **Kod dəyişikliyindən sonra runtime yoxlaması** — parse-assert-dən əlavə renderVals «Bütün bağlar» + ən azı 1 bağ × (reyestr · materiallar · dashboard) xətasız (26.09·3: sətir-ortası `//` şərhi `sIso`-nu söndürmüşdü, parse keçirdi).
+191. **Maya izahatı footing** — hər süzgəcdə siyahıdakı qeyd məbləğlərinin cəmi = başlıq cəmi (qəpik-dəqiq); açılan qrupda hissələr cəmi = qrup məbləği; kvartal×sort cəmi = maya cədvəli (26.09·7).
+192. **Şərti/dinamik ikon qadağası** — `sc-if`/`sc-for` ilə açılıb-bağlanan blokda `data-lucide="{{ … }}"` yoxdur (lucide <i>→svg əvəzi React removeChild xətası verir, 26.09·10); yeni aç/bağla UI real kliklə aç → bağla → başqasını aç yoxlanır.
+
+### 06.10 əlavəsi
+193. **Persist round-trip** — hər yeni yaddaş açarı üçün: yaz → səhifəni yenilə → dəyər yerindədir (06.10: userLossReasons, userAgTargets, cfgPayPeriod/Day/Ov, userMachNov heç saxlanmırdı/oxunmurdu). Yükləmə validatorunda massiv açarı `_A`, obyekt `_O`.
+194. **Audit sayı** — hər yeni `persistUser` çağırışından sonra audit sayı +1 (06.10: `mxAddNov` auditi 1 sətirlə əvəz edirdi).
+195. **Tarix formatı** — yeni yazılan hər hərəkət tarixi ISO (YYYY-MM-DD); dd.mm.yyyy sıralamanı pozur (06.10: yanacaq verilməsi FIFO 0 ₼, sayım qalığı üstələyirdi).
+196. **Cərgə faktı həddi** — cərgə vahidli işdə fakt > kvartal (hədəf) cərgə sayı → saxlanmır, qırmızı izah.
+197. **Klik turu düymənin REAL yerindən** — test zamanı state ilə açılan ekran yox, sahibin gedəcəyi yol (06.10: kvartal material düymələri yalnız cərgə detalında idi, sahib tapmadı).
+198. **persistUser açarı əvəz edir** — cfgPayCat kimi obyekt açarlarında həmişə `{ ...(s.cfgPayCat||{}) }` üzərində dəyiş (07.10 _psPatch).
+199. **Görünən say = canlı say** — ağac sayı göstərən hər yerdə əkilən − itki/köçürmə (`lossOf`); 07.10 Əkmələr siyahısı əkilən sayı göstərirdi.
+200. **Köçürmə ziyan deyil** — `userLosses[].moved` Ziyan jurnalına və ziyan kartlarına düşmür.
+201. **Dar ekranda grid** — 2 sütunlu form grid-i `minmax(0,1fr)` / `auto-fit,minmax(min(100%,Npx),1fr)` + input `min-width:0` (07.10 texnika modalı daşırdı).
+202. **İzah görünən yerdə** — «necə hesablanır» kimi izah klikləmədən görünən yerdə olsun (07.10: detal modalında idi, sahib tapmadı).
+
+
+### 16.10 əlavəsi — QA v2 Mərhələ 1 fix-ləri
+203. **Bağ əhatəsi formada (B1)** — əhatəli istifadəçi: iş/əkmə/kvartal/göl/lot/ziyan/maliyyə/transfer formalarında bağ seçimi yalnız əhatədəki bağ; iş qeydi saxlamasında kənar bağ → blok toast.
+204. **Damla/kanal istisnası (B5/S1)** — dərmandan sonra eyni gün Suvarma: kvartal Damla və ya Kanal → «SUVARMA XƏBƏRDARLIĞI» YOX; Su çəni → var.
+205. **İzahat = cədvəl çox-sortda (B6)** — iki sortlu iş + sərf: Xərc-izahat sətri «hədəfli», sort payları ağac sayı ilə, «Orta maya» = sort-maya cədvəli.
+206. **Baxır rədd (B8)** — baxır modulda yazı cəhdi: toast «YALNIZ BAXIR — dəyişiklik yazılmadı», audit «rədd edildi»; tara Sayım/Tara növü/Toplu qiymət/«Aktiv» düymələri gizli.
+207. **Rəqəm NaN/mənfi (B9)** — material PHI/rei/wash/doza/min, göl həcm/ölçü/nasos/hədd, göl səviyyəsi: «abc» və mənfi → xəta, yazılmır; «12 000» → 12000.
+208. **Mobil cədvəl (B7)** — telefonda Reyestr (bütün tablar) və İstifadəçilər cədvəli sağa sürüşür; Status/Redaktə/Sil əlçatandır.
+209. **Ödəniş min-tarixi + hədəfli (B2/B3)** — ümumi «Ödəniş al» min = ən köhnə AÇIQ nisyə; nisyə pəncərəsində «Ödəniş al» → ÖD `recNo` = həmin GS.
+210. **Yeni əkmə/iş qeydi aktiv bağla (B4)** — başlıqdan açılan forma: bağ = aktiv bağ, kvartal həmin bağın; işçi default-u həmin bağın kateqoriyası.
+211. **Bağa məxsus işçi (S7/R2)** — iş qeydində işçi/kateqoriya siyahısı: yalnız bu bağın işçiləri; baza kateqoriyalar yalnız Quba-da və onları işlətmiş bağda.
+212. **Maaş ödəniş günü (S3)** — veriləcək maaş: ödəniş günü (işçinin «Ödəniş günləri»nin ilk günü, maaş ayından SONRAKI ayda — oktyabr maaşı → 10 noyabr) keçibsə «Verəcəyik — bu gün»də və Xəbərdarlıqda «gecikib N gün».
+213. **Sahəyə çıxış/suvarma siqnalı (S4)** — dərmandan sonra Xəbərdarlıqlarda «sahəyə çıxış məhduddur (əl/maşın)» və (damla/kanal deyilsə) «suvarma gözləməsi» + son gün.
+214. **Köçürmə yaşı (S5)** — məhsuldar kvartaldan boş kvartala köçürmə → hədəf kvartal da məhsuldar (əl ili yoxdursa).
+215. **Bitdi sortuna yığım (S6)** — «yığım bitdi» işarəli sort yığımda → amber + səbəb məcburi, `doneKen` yazılır.
+216. **Səhifələmə (R1)** — Audit 50-lik, Məsrəf 25-lik hissələr; DOM ≤ ~1 500.
+217. **Göl qalığı (R4)** — eyni gündə suvarma → ölçü: suvarma ikinci dəfə çıxılmır; itki hesabı tutumla kəsilir.
+
+
+### 18–19.10 əlavəsi — v1 kod işləri ☐ 1–14 + 19.10 fix-ləri
+218. **Kilid bağ-bağ (☐ 1)** — bir bağı kilidlə: həmin bağın kilidli tarixinə yazı bloklanır, digər bağ açıqdır; kilidli GÖZLƏYƏN işin ləğvi icazəlidir, tamamlanmış iş bloklu.
+219. **Toplu qiymət kilidi (☐ 7b)** — bağlı dövrdə sərf olunmuş partiyaya qiymət → «KİLİDLİ» sətir + sərt blok.
+220. **Dublikat ad (☐ 7d)** — «QOZ-FINDIQ» ↔ «Qoz-fındıq», «İ/ı/I/i», «ə/e» eyni ad sayılır — yeni qeyd yaranmır, mövcud seçilir.
+221. **Haqq işin günü ilə (☐ 7e)** — keçmiş tarixli işi bu gün tamamla: avto haqq/yanacaq işin tarixinə yazılır.
+222. **PHI satışda (☐ 7)** — açıq sezonda phiKen-li yığımdan sonra satış: amber + səbəb (≥5), ixracda MRL mətni; FIFO aralığı keçəndə xəbərdarlıq düşür; «həll edildi» bir dəfəlik.
+223. **Operator pul görmür (☐ 13, 19.10·2)** — Operator: menyuda Maliyyə yox; Anbar dəyəri zolağı və qiymətsiz-partiya banneri yox; axtarış qiymətlə tapmır; İxracda yalnız Ziyan · Sahə işləri · Anbar · Çiləmə jurnalı, Anbar/Ziyan CSV-də ₼ sütunu yox.
+224. **Əkmə silmə bloku (☐ 14, 19.10·1)** — iş qeydi olan əkmə → qırmızı blok, amber «mövsüm» qeydi GİZLİ, «Sil» boz, basanda yazı yox.
+225. **İtki ləğvi (☐ 14)** — cərgə detalı → itki → zibil: səbəbsiz/qısa → yazı yox; səbəblə → itki silinir, canlı say qayıdır, audit «itki ləğv edildi».
+226. **İcarə müqavilə ha (☐ 14)** — müqavilə sahəsi ≠ sistem sahəsi >2% → kartda amber; illik ≈ haqq × müqavilə ha.
+227. **Kassa sayımı (☐ 8)** — Kassa kartı → «Kassanı say»: fərq ≠ 0 → səbəb məcburi; saxla → qalıq = sayılan, kart «son sayım», kassa kitabında «Kassa sayımı …»; əskik amber, artıq yaşıl; Operator düyməni görmür.
+228. **Torpaq sahibi ayrı tip (☐ 9, 19.10·8)** — Reyestr → Torpaq sahibləri: forma Ad/Telefon/Ünvan/VÖEN/Qeyd (Kateqoriya yox); Təchizatçılarda GÖRÜNMÜR; kvartal formasında seçim + «+ Yeni torpaq sahibi…»; köhnə mətn «(köhnə mətn)» kimi.
+229. **Ad bir tərəfə məxsus (19.10·8)** — bağda «Test» təchizatçıdırsa eyni adla torpaq sahibi/müştəri yaradılmır və ad dəyişdirilmir → qırmızı toast.
+230. **Forma qaydası (19.10·8)** — Reyestr formalarında telefon `type=tel` (hərf süzülür), Qeyd çoxsətirli və limitsiz (600+ simvol saxlanır), rəqəm sahəsində mənfi yox.
+231. **Çiləmə jurnalı (☐ 12)** — İxrac → Çiləmə jurnalı: yalnız tamamlanmış dərman-gübrə işlərinin PREPARATLARI (inventar/parsinka yox); PHI, təhlükəsiz yığım tarixi, doza kənarı səbəbi.
+232. **Gözlənilən gəlir (☐ 11)** — Maya → Proqnoz: ton × ₼/kq → «Gözlənilən gəlir» + marja (gəlir − sezon xərci); reload-dan sonra qiymət qalır.
+233. **Kvartal tarixçəsi (☐ 10)** — kvartal → Tarixçə: struktur + əkmə + itki + sahə işləri bir xətdə, süzgəc sayları, 15-lik «Daha çox»; DOM ≤1 500.
+234. **Cərgə siyahısı (19.10·15)** — kvartalda bütün cərgələr bir siyahıda (qrup/səhifə YOX — sahib: tozlandırıcılar qrupu pozur); klik → detal.
+235. **removeChild (19.10·3)** — Əkmələr/Bağlar/Anbar-da sətir oxlarını sürətli aç-bağla (30+ klik) → konsol xətası 0.
+
+### 20–26.10 əlavəsi — QA-SEZON fix-ləri + aylıq maaş modeli (26.10·8 reqressiyada hamısı PASS)
+236. **Bağlararası material (QS-066/067/068)** — kvartal detalı, parsinka planı, Ziyan «sahədən» siyahısı YALNIZ aktiv bağın partiyalarını göstərir (`_matInKv`: əvvəl `kvId`, `loc` yalnız köhnə qeyddə + bağ möhürü). Eyni adlı kvartal başqa bağda olanda yoxla.
+237. **İşə görə defolt vahid = cərgə (QS-037)** — ağac seçiləndə haqq ağac sayından (məs. 90 c × 140 = 12 600 × 2 ₼ = 25 200 borc); kəsr cərgə SƏRT blok (QS-071).
+238. **Davamiyyət qapısı (QS-040)** — davamiyyət yoxdursa iş qeydi bloklu; günün adam-günü davamiyyətdən çoxdursa amber + məcburi səbəb; tabel gün sətrində «artıq yazılıb».
+239. **Pul UI defoltları (B paketi)** — avansda «indi ödənilən» = maaş − avans (QS-045) · baxımda boş «növbəti» köhnə hədəfi SİLMİR (QS-049) · kilid sayı (QS-061) · qəbul edən/ödəyən tərs deyil (QS-023) · köçürmədə defolt bağ (QS-025).
+240. **Yığım/sezon amber (C paketi QS-054/056/060)** — blok yox, amber + səbəb.
+241. **Səhifələnmə (F: QS-034/062/064)** — böyük siyahılarda DOM ≤ ~1 500.
+242. **Maaş başlanğıc ayı** — Reyestr → Tənzimləmələr → Əmək & Ödəniş: yalnız Sahib, bir dəfə, sonra dəyişmir (audit «dəyişməz»); yazılmayan bağ üçün zəngdə amber siqnal.
+243. **Maaş avto-hazırlanma `_salPending`** — bitmiş aylar (başlanğıcdan, işə giriş ayından, çıxış ayına qədər) qeydi olmayan aylıq işçilər bağ × ay qrupunda; cari ay DÜŞMÜR; ödəniş günü = növbəti ayın ilk «Ödəniş günü».
+244. **Kassa → Bu gün maaş sətri** — «Avqust 2026 maaşları · N işçi · hesaba düşməyib — əvvəl təsdiq», Verəcəyik CƏMİNƏ DÜŞMÜR; işçi sətrində «2 ay maaş (Avq, Sen)».
+245. **Maaş pəncərəsi 1a** — bu ayın məbləği əl ilə (kart dəyişmir), fərqdə səbəb məcburi · Ödənildi / Veriləcək / «qismən ödə ›» · cəm «indi kassadan · avansdan · borca» · kassa çatmırsa blok · kassa dəqiq azalır.
+246. **Hesablanmış ay** — sətirdə QEYDİN məbləği + «kartda X → bu ay Y · səbəb»; qismən → «QİSMƏN — qalıq N» + «Ödə».
+247. **Əvvəlki ay qalığı** — sonrakı ayda amber «əvvəlki aylardan qalıq: N (Ay)» + «Ödə» → ən köhnə açıq maaş qeydinə hədəfli ödəniş, max = qalıq; sonra «ödənilib — ödənişlə bağlanıb».
+248. **Bitməmiş ay** — amber mətn + səbəb məcburi; qeyd qeydində və auditdə «AY BİTMƏMİŞ — səbəb».
+249. **Avans** — işçiyə ümumi ödəniş (müsbət balans) → maaşda «avans X çıxılır · kassadan Y»; saxlamadan sonra balans 0, qeyd bağlı. (Kosmetik: toast «qismən» deyir — açıq.)
+250. **Maaş qeydində ay** — `finScopeStr`: «Avqust 2026 maaşı · kartda 800 ₼ — Bağ».
+251. **Anbar ilkin qalıq importu (27.10)** — Materiallar & Anbar → başlıqda İmport (yalnız pul görən rol) → «Anbar ilkin qalığı»: Material* · Miqdar* · Qiymət · Qeyd. Kataloqda olmayan material / miqdar 0 / faylda təkrar → XƏTA; ad böyük-kiçik hərf fərqi ilə tanınır. Yazı: `buy:null`, `imp:1`, `qty0`, state anbarda, aktiv bağ — userFin/userPays DƏYİŞMİR, audit +1 (Materiallar & Anbar). Təkrar import → «dəyişiksiz». Bağ seçilməyibsə blok.
+252. **Kvartallar CSV (27.10)** — Bağlar & Torpaq → İxrac → 14 sütun (Bağ…Status), ağac = əkilmiş, tutum ayrıca; Operatorda «İcarə haqqı (₼/ha)» sütunu düşür.
+253. **Davamiyyət tabeli CSV (27.10)** — Sahə işləri → Davamiyyət tabeli → İxrac = «tabel» (Jurnal tabında «fw»); seçilmiş ay (`davAy`), hər gün × aylıq işçi / günəmuzd kateqoriyası bir sətir, status «təsdiq gözləyir / qüvvədə».
+254. **İlkin borc qalığı (27.10)** — «+ İlkin qalıq» (Alacaq/Verəcək başlığı): yazı kassanı DƏYİŞMİR, balans ± məbləğ; təkrar (bağ+tərəf+istiqamət) və gələcək tarix bloklu; «Ödəniş al» max = qalıq, min tarix = ilkin qalıq tarixi, kassa +; «Ödə» kassa −; ləğv səbəbsiz bloklu, ödəniş varsa avans qalır; audit hər addımda; userFin dəyişmir.
+
+### Super Admin (28.10)
+255. **B səssiz giriş** — Super Admin → AgroŞəfa → Profilə daxil ol → B → başlat → «Müştəri panelini aç»: avto-giriş, narıncı çərçivə, hash təmizlənir; müştəri auditi sayı DƏYİŞMİR.
+256. **B data yazısı** — sessiyada istənilən dəyişiklik (məs. terminologiya): data dəyişir, müştəri auditi +0, `saPlatform.v1` audit +1 `imp_change`.
+257. **A auditli giriş** — səbəbsiz başlatma BLOK; səbəblə: müştəri auditinə «Shoomla dəstək (admin) · dəstək girişi» (+1); sonrakı yazılar +1, `rol='Shoomla dəstək'`.
+258. **Sessiyanı bitir** — müştəri panelindəki düymə: `session=null`, audit `imp_end`, giriş ekranı.
+259. **Dondurma** — status «Dondurulub» → giriş ekranında qırmızı kart + səbəb; «Daxil ol» BLOK; müştəri auditi «⛔ giriş cəhdi» +1.
+260. **Admin qoruması** — son aktiv Owner deaktiv/rol endirmə BLOK; özünü deaktiv BLOK; Analitik yalnız İcmal, adlar maskalı.
+261. **Sessiya uzatma** — banner «+15 dəq» (Super Admin + müştəri paneli): exp +15, platforma auditi `imp_extend` +1; cəmi 120 dəq-də +0 və amber toast; müştəri auditi +0.

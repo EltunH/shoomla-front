@@ -3,7 +3,7 @@ title: "ADR-0012 — RLS-i deferred-dən Faz 0-a keçir (row-level security hər
 type: decision
 status: active
 created: 2026-08-11
-updated: 2026-08-11
+updated: 2026-10-19
 decided: 2026-08-11
 sources:
   - "[[decisions/0008-multi-tenancy-org-scoping]] (supersede olunan bənd: RLS deferred)"
@@ -70,7 +70,7 @@ Debug sürtünməsi ölçülə bilən şəkildə inkişaf sürətini aşağı sa
 ## Düzəliş 2026-10-01 — migrator API-də yoxdur; prod-da NOSUPERUSER (review H5)
 
 - **Kod (owner [[code-sessions/OWNER-QERARLAR-2]] §31 «yalnız kod»):** API prosesi `DATABASE_MIGRATION_*` olmadan başlayır və onlarsız deploy olunmalıdır; migrator kimi yalnız migration CLI, superadmin bootstrap-ı və testlər qoşulur (`buildDataSourceOptions(env, 'migration')` onlarsız xəta verir).
-- **Hostinq tələbi (owner-in işi, kodla yoxlanmır):** dev/CI compose-da migrator `POSTGRES_USER`-dir, yəni **superuser + BYPASSRLS** ([[syntheses/code-review-2026-10-01]] H5). Prod-da sxem sahibi superuser olmamalıdır — ayrıca bootstrap superuser, `agri_migrator` NOSUPERUSER. Səbəb: sxem sahibinin parolu sızsa, superuser həm RLS-i, həm `COPY … TO PROGRAM` ilə serveri verir.
+- **Hostinq tələbi (owner-in işi, kodla yoxlanmır):** dev/CI compose-da migrator `POSTGRES_USER`-dir, yəni **superuser + BYPASSRLS** ([[syntheses/code-review-2026-10-01]] H5). Prod-da sxem sahibi superuser olmamalıdır — ayrıca bootstrap superuser, `shoomla_migrator` NOSUPERUSER. Səbəb: sxem sahibinin parolu sızsa, superuser həm RLS-i, həm `COPY … TO PROGRAM` ilə serveri verir.
 - Qeyd: test helper-i `test/support/truncate-cascade.ts` `session_replication_role`-u işlədir, bu superuser tələb edir — test mühiti dev/CI compose-dur, prod deyil.
 
 ## Düzəliş 2026-10-02 — RLS altında axtarış: `audit_search_page` (owner [[code-sessions/OWNER-QERARLAR-2]] §32)

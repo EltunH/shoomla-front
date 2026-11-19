@@ -1,16 +1,16 @@
 ---
-title: "ADR-0006 — Multi-farm, single-tenant"
+title: "ADR-0006 — Multi-farm, single-tenant (⚠ bax Düzəliş)"
 type: decision
 status: active
 created: 2026-05-19
-updated: 2026-09-23
+updated: 2026-10-20
 decided: 2026-05-18
 sources:
   - "[[sources/2026-05-18-session-prd-review]]"
 tags: [architecture, multi-tenant, multi-farm]
 ---
 
-# ADR-0006 — Multi-farm, single-tenant
+# ADR-0006 — Multi-farm, single-tenant (⚠ bax Düzəliş)
 
 > Tək cümlə: **Bir təşkilatın bir neçə farm-ı var (Quba, Şamaxı kimi). ~~Multi-tenant SaaS DEYİL.~~** → bax Düzəliş 2026-09-23
 

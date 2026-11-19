@@ -200,5 +200,3 @@ Yanacaq (N3) ilə eyni sinifdə: **rəqibdə hadisə-səviyyəli suvarma uçotu 
 - **Tərcümə tələsi (vacib):** AZ interfeysi `Bemesting` və `Fertigatie`-ni eyni sözə («Gübrələmə»), `Irrigatie` və `Beregening`-i eyni cümləyə («Suvarma mümkündürmü?») çevirir. Ayırd etmək üçün `data-testid` və `name` atributlarına söykənilib.
 
 Ekranlar: `agromanager-screens-fert/` (3 fayl)
-
-

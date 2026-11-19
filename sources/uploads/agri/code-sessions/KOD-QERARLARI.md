@@ -144,3 +144,28 @@ Owner cavabları: [[OWNER-QERARLAR-2]] §31. Mənbə: [[syntheses/code-review-20
 - **2026-10-09 · W5b delta review M-1:** bağlı yanacaq verilişi olan PENDING iş sətri olan kvartalın silinməsi 422 (kvartal əvvəl kilidlənir) — owner §37 «bağlı yanacaqlı sətrin ləğvi qadağan» qərarını qoruyur; əks halda sətir nə tamamlanır (silinmiş kvartal), nə ləğv olunur (rədd: silinmiş kvartalda ləğvə/tamamlamaya icazə — §37-ni və ya kvartal qaydasını pozur).
 - **2026-10-11 · R-52 review (koordinator):** böyük hərfli UUID kilidi yan keçirdi (security HIGH) → **bütün UUID girişləri bir yerdə kiçik hərfə salınır** + `PeriodLockService` sətir tapılmasa defekt atır (`?? null` yox; rədd: yalnız kilid xidmətində normallaşdırmaq — kassa transferi kimi başqa yerlərdə eyni kök qalırdı) · `openItems` kilidlərdən əvvəl sayılır · saat qurşağı dəyişikliyi `lock_date ≥ yeni bu gün` olarsa 422 `R-52-date` · ayar sətri olmayan bağ: `today()/values()` default yox, defekt · deploy ardıcıllığı stop → migrate → start (prod yoxdur, tək instance; trigger yox) · Postgres 22008/22007 → 422 · integration `testTimeout` 30 s (bir suite tək 4.0–8.4 s; AppModule açılışı — K-19 büdcəsi deyil, harness limiti) · setter aclığı (insider DoS, low): əvvəl deterministik ölçmə, dizayn dəyişikliyi yalnız sübutdan sonra · platforma admini orq daxilində OWNER kimi kilidi dəyişə bilir — ADR-0016 dizaynı, audit aktoru düzgündür, saxlanır.
 - **2026-10-11 · R-52 setter aclığı — sübut olundu, dizayn dəyişir:** 5+ davamlı yazıçıda `PUT /lock-date` heç vaxt `FOR NO KEY UPDATE` almır (yeni `FOR SHARE` gözləyən UPDATE-i ötür) → 30 s `statement_timeout` 503 (20 yazıçı 6/6, 5 yazıçı 3/3; 1–2 yazıçıda 21–277 ms). Qərar: **ədalətli advisory lock** (`pg_advisory_xact_lock_shared` yazılarda, `pg_advisory_xact_lock` setter-də, bağ id sırası, sabit namespace açarı) — heavyweight lock növbəsi FIFO-dur. Rədd: «bilinən limit» (aktiv bağda Sahib ayı bağlaya bilməz) · setter-də retry (aclığı həll etmir).
+
+## W6 alerts + dashboard (2026-10-12…14)
+
+Qərar · səbəb · rədd edilən alternativ. Mənbə: [[PLAN-mvp2]] «W6a — icra planı» D1–D8, «W6b — icra planı» Db1–Db6, review bölmələri; owner [[OWNER-QERARLAR-2]] §40, §42–§44. Spec qərar reyestrləri: 3.13.10.6, 3.14.10.4.
+- **Siqnallar saxlanmır, cache yoxdur** — oxu anında törəyir, bir request = bir transaction (K-07 qadağan zona, K-19.4). Rədd: saxlanan sayğac (K-19.4 ②) — owner §42 və §44-də iki dəfə rədd edildi.
+- **Hər ailənin SQL-i sahib modulundadır** (D5: machinery, field-work, materials, plantings, tenure, finance); `alerts` yalnız çağırır və birləşdirir — tək mənbə. Rədd: alerts-də ikinci düstur.
+- **Dashboard-un cədvəli və repo-su yoxdur** (W6b) — hər rəqəm sahib modulun ixrac etdiyi metoddan, zolaq `AlertService.signalsFor(codes)`. Rədd: dashboard-da ayrı SQL (bərabərlik testləri onu tutur).
+- **`LEASE_WARNING_DAYS` sabiti → `farm_settings.lease_warn_days`** (D1, default 180, 1…366), W6a.2-də — iki oxuyanı bir dəfə dəyişsin. Rədd: W6a.1-də silmək (iki dəfə dəyişiklik).
+- **Doza pəncərəsi = norma-altı pəncərəsi** (D3, owner §40 Q2 = a) — bir `p_window_from` arqumenti.
+- **Summary açarları camelCase** (D7: `byCategory: {finance, …}`, `bySeverity: {red, amber}`) — K-14.1/14.3 > texniki-hesabat. Rədd: spec-in böyük hərfli açarları.
+- **`debt_*_out` vaxtı mənbə sətrindən** (D6: `material_purchases.due_date` / `fuel_moves.due_date`); tarixsiz nisyə siqnal vermir. Rədd: xərc formasına tarix əlavə etmək (owner §40 Q1).
+- **Db1 — `farmId=all`-da bir tarix:** ən tez yeni günə keçən bağın günü (owner §43). Rədd: hər bağın öz pəncərəsi (eyni ayın iki adı).
+- **Db3 — Baxış «Davamiyyət — cari ay»ı görmür** (matris xanası `ATTENDANCE` = NONE, RBAC_PENDING; owner §43). Rədd: spec 3.14-ün göstərməsi.
+- **M2 — zolaq yalnız 3 kodu oxuyur:** `machinery_signals` = `machine_card_signals` ∪ `fuel_tank_signals`, `field_work_signals` = norma hissəsi ∪ qalan (`SplitStripSignals`); `signals.all` p95 247–308 → 112–143 ms. Rədd: bütün ailəni hesablayıb süzmək.
+- **K-19 yüklü hostda:** büdcə sakit hostda ödənir; spec sərt qalır, tavan qaldırılmır; real serverdə (A2) yenidən ölçülür (owner §42, §44). Rədd: tavanı qaldırmaq, istisna, saxlanan sayğac.
+
+## Məhsul adı Shoomla (2026-10-19, owner [[OWNER-QERARLAR-2]] §45, `f0acb73`)
+
+- **İnfra, konfiq, istifadəçiyə görünən mətn, JWT auditoriyaları, metadata açarları `shoomla`-ya keçdi** — owner adı qəti seçdi (§39, §45). Rədd edilən alternativ qeyd olunmayıb.
+- **Tətbiq olunmuş migration-lar dəyişmir** (K-09; SQL ada bağlı deyil, rol `DATABASE_USER` env-dən), qovluq adları `agri-api`, vault `agri`, git remote, tarixi ölçmə qeydləri `agri` qalır. Rədd: toplu dəyişdirmə (§45: tətbiq olunmuş migration K-09 ilə dəyişməzdir, qalanı tarixçədir).
+- **Köhnə `agri/…` tokenləri rədd olunur** — auditoriya dəyişdi, prod yoxdur, təsiri yoxdur (§45).
+
+## Migration-lar hər biri öz transaction-ında (2026-10-19, `df6364b`, ALINMADI №107)
+
+- **`migrationsTransactionMode: 'each'`** (`database.config.ts`, app/CLI/roundtrip/globalSetup bir factory) — `ALTER TYPE … ADD VALUE` ilə əlavə olunan enum dəyəri eyni transaction-da işlədilə bilmir (55P04: `AddSales` `INCOME` ↔ `CreateFarmMonthTotals`); boş bazada 125 migration geri-irəli keçdi, `'all'` mutasiyası yenə 55P04. Rədd: əl ilə `-t each` bayrağı (SESSION-STATE №107: «artıq lazım deyil» — konfiq hər giriş yoluna eyni tətbiq olunur).

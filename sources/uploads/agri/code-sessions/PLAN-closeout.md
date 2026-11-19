@@ -1,8 +1,8 @@
 ---
 title: "PLAN — MVP-1 bağlanışı (idxaldan sonra)"
 type: plan
-status: active
-updated: 2026-09-26
+status: bitdi — ✅ main c5182e1 + 07a2a45 (closeout-2) 2026-09-26 (LINT 2026-10-20)
+updated: 2026-10-20
 tags: [plan, k-18, k-19, lint]
 ---
 

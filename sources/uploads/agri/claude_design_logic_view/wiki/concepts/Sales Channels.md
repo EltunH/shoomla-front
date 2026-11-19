@@ -1,9 +1,11 @@
 ---
 type: concept
-updated: 2026-06-29
+updated: 2026-10-11
 tags: [concept, sales]
 ---
 # Sales Channels
+
+> **⚠ KÖHNƏLİB (06.10, [[Decisions]] 12.A):** «Kanal» anlayışı çıxıb — Sezon / Sezon sonu / İxrac satış yolu deyil, dövr və bazar idi. Əvəzi: satış formasında **Satış növü: Yerli / İxrac** (`isExport`); İxracda Təyinat məcburidir (R-44). Köhnə qeydlərdə `channel` qalır. Aşağıdakı mətn tarixi arayışdır.
 
 Orchard income is **event-based** (per sale), not monthly. Harvest is annual, so income clusters and is
 either sold at harvest or spread out. Three channels (demo prices):

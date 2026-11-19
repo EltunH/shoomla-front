@@ -1,9 +1,11 @@
 ---
 type: module
-updated: 2026-07-09
+updated: 2026-09-24
 tags: [module, finance, sales]
 ---
 # Income (Gəlir)
+
+> **2026-09-24 — ALINMIŞ MƏHSUL (ticarət malı):** lot «Mənbə: Alış» (MS-№ atomar, nağd/nisyə, reyestrdən satıcı/tapşıran/ödəyən); Mənfəətə satıldıqca (satılan kq × alış ₼/kq). Satışda: sort bağda əkilmirsə lot MƏCBURİ (qalıq çatmırsa sərt blok); əkilirsə və açıq alış lotu varsa «Öz yığımı / Lotdan» seçimi məcburi. Qarışıq qiymət = iki satış. Satış detalında status `pay`-dan (köhnə «veriləcək» xətası düzəldi). → [[log]] 24.09·6–10.
 
 > **2026-07-09 — MƏHSUL QALIĞI (Task 1, törəmə — stok modeli YOXDUR):** (1) satış formasında sort seçiləndə
 > canlı «Bu sezon: yığılıb / satılıb / qalıq» sətri; miqdar qalıqdan çox olduqda amber izah — SAVE BLOKLANMIR;

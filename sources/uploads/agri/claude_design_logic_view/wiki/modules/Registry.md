@@ -1,9 +1,13 @@
 ---
 type: module
-updated: 2026-07-14
+updated: 2026-09-25
 tags: [module, master-data]
 ---
 # Registry (Reyestr)
+
+> **2026-09-25 — BAĞ-BAĞ Faza 2 (+ F2b məhsullar):** material · sort · əməliyyat · işçi kateqoriyası · maliyyə kateqoriyası · kanal · **məhsul** sətri `farm` daşıyır; **vahid ORTAQ**. Oxuma `_catRows(key, bağ)` (aktiv bağ; «Bütün bağlar» = ada görə birləşmiş baxış), yazı `_catMine` (yalnız öz bağın sətri), yeni sətir yazıldığı bağa möhürlənir (persistUser). Deaktiv açarı `tab|ad|bağ` (köhnə qlobal açar fallback — baza seed hər bağda ayrıca söndürülür); baza sort override `userRegSortEdits['ad|bağ']`; «material tələb edir» `userTaskCfg['ad|bağ']`. «Bütün bağlar»da +Yeni / import / catAdd bloklu. Miqrasiya `userCatMig=1` (istifadəyə görə, işlənməyən → bütün bağlara); məhsul üçün bağsız sətir qalıbsa yenidən işləyir. Preparat etiketi (doza/PHI) müvəqqəti bağ-bağ — B1 cavabı ilə qəti. → [[log]] 25.09·4–5, [[Decisions]] 25.09.
+
+> **2026-09-24 — BAĞ-BAĞ Faza 1:** Müştəri/Təchizatçı sətri `farm` daşıyır (`regPartiesOf(tip,bağ)`); eyni ad iki bağda = iki ayrı tərəf; «Bütün bağlar» = yalnız baxış («Ad · Bağ», +Yeni/import bloklu); deaktiv açarı `tab|Ad|bağ`; silmə qapısı yalnız həmin bağın borcuna baxır. Miqrasiya `userPartyMig=1` (istifadəyə görə). İxrac round-trip 6 tab ✓. → [[Backend Handoff]] R-53, [[log]] 24.09·12, ·17–18.
 
 > **2026-07-15 — Doza sahələri (R-36):** material kataloqu modalında **«Dərman / gübrə (preparat)» quş işarəsi** —
 > seçiləndə opsional **PHI + «Doza norması (etiket)» + «Doza vahidi»** (ml/100L · q/100L · l/ha · kq/ha) açılır
@@ -69,10 +73,14 @@ Tamamlasında amber PHI xəbərdarlığı doğurur (blok yox) — [[Backend Hand
 Master data, tabbed: **Müştərilər, Təchizatçılar, Məhsullar, Sortlar, Vahidlər, Materiallar,
 İşçi kateqoriyaları, Göllər, Kateqoriyalar, Tənzimləmələr**.
 
-- **Materiallar** tab = the **material catalog** feeding the [[Materials and Stock (module)]] intake form.
+- **Materiallar** tab = the **material catalog** feeding the [[Materials and Stock Module]] intake form.
 - **İşçi kateqoriyaları** tab = worker-source categories (Həmyəlidən gələnlər, Qonaqkənddən, Göylərdən,
   Daimi briqada, Alətli işçi…) feeding the **worker select** in the [[Field Work]] entry form.
 - **Tənzimləmələr** = live config (2026-07-14): **default** quarter start point + **default** row spacing
   (both feed the kvartal wizard; per-kvartal values live on each kvartal), **doza deviation limit ±%**
   (2026-07-15, R-36) and level names incl. free-text
   ([[Terminology Config]]).
+
+
+## 30.09 — Ad dəyişikliyi xəritəsi (Task 11)
+Tərəf / maliyyə kateqoriyası·kanal / material / sort adı redaktədə dəyişəndə `userRenames` {k, farm, o, n} yazılır. Köhnə qeydlər dəyişmir (kağız-dəftər); oxunuşda indiki ada çevrilir → balans, hesabat, xəbərdarlıq, anbar, tara BİR sətirdə. Siyahıda boz «qeyddə köhnə ad: …». Yazıdan əvvəl əsl ad bərpa olunur (`_alStrip`). → [[Decisions]] 30.09, [[Backend Handoff]] R-55.

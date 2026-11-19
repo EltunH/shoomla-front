@@ -1,7 +1,7 @@
 ---
 project: agri-api
 created: 2026-09-25
-status: bitdi (P-1…P-15, S-1, S-2) — 2026-09-25; branch `plantings`, merge/push owner icazəsi gözləyir (OWNER-YOXLAMA A15)
+status: bitdi (P-1…P-15, S-1, S-2) — 2026-09-25; ~~branch `plantings`, merge/push owner icazəsi gözləyir (OWNER-YOXLAMA A15)~~ → ✅ main fa9b15a 2026-09-25 (LINT 2026-10-20)
 branch: "plantings (main 59b9f77-dən)"
 tags: [plan, plantings, parcel, impact-gate, losses]
 ---
@@ -110,4 +110,4 @@ Hər task: typecheck · lint · hədəfli spec (`^Tests:` sətri oxunur) · muta
 | P-15 | `fa9b15a` | `yarn test` 0 — 262 + 1629 · 44/44 reversibility · OpenAPI = kod | — |
 
 **Owner-ə deyilməli architect qərarları (mənbə yox idi və ya prototipdən sapma):** P-g2 (sayı yazılmış seksiya qeydi əlavə olunur, bölünmür) · itkili və ya yeri doldurulmuş əkmənin kvartal cərgəsi kəsilmir (423 blok) · P-s «bu gün» = Asia/Baku · sezon açılışı jurnala düşür · yenidən əkin yaşı default 1 (PROTO:11449) · itki cərgə aralığı ≤ 10 000 (⏳ provisional).
-**Açıq qalan:** 3.05 «Hələ yoxdur» siyahısı ([[texniki-hesabat/03-modullar/3.05-plantings]] «✅ Kodda») · ölçülməmiş iki K-19 nöqtəsi (yuxarıda).
+**Açıq qalan:** 3.05 «Hələ yoxdur» siyahısı ([[texniki-hesabat/03-modullar/3.05-plantings]] «✅ Kodda») · ölçülməmiş iki K-19 nöqtəsi (yuxarıda). → **LINT 2026-10-20:** «Hələ yoxdur»-un sezon bağlama/yenidən açma və mövsüm gəliri hissəsi ✅ W4b `43ab4d2`, «Yeni əkin» + ting ✅ materials `0747659` (3.05 yeniləndi); qalanı 3.05-dədir.

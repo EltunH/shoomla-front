@@ -1,7 +1,7 @@
 ---
 project: agri-api
 created: 2026-09-25
-status: bitdi 2026-09-25 (T-1…T-7) — branch p6, push YOX
+status: bitdi 2026-09-25 (T-1…T-7) — ~~branch p6, push YOX~~ → ✅ main 4d8efbb 2026-09-25 (LINT 2026-10-20)
 branch: "p6 = main 3c929de + 7 commit, push YOX"
 tags: [plan, platform, superadmin, auth, p6]
 ---

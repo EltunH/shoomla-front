@@ -1,9 +1,9 @@
 ---
-title: "PLAN — MVP-2 backend (layihə, sıra owner qərarı gözləyir)"
+title: "PLAN — MVP-2 backend (✅ W0–W6 bitdi, main 62ba099)"
 type: plan
-status: draft
+status: bitdi (W0–W6 + R-52) — ✅ main 62ba099 2026-10-14 (LINT 2026-10-20)
 created: 2026-09-30
-updated: 2026-10-10
+updated: 2026-10-20
 tags: [plan, mvp-2, backend, k-18]
 ---
 
@@ -60,7 +60,7 @@ Hər sətir: **nə edilir · necə yoxlanılır · done nədir** (CONVENTIONS K-
 | M1.3a | norma/doza həddi bağın ayarından (`WorkCompletionService`, `norma`) | `norm_pct 5` bağında 9/baş səbəb tələb edir, 20-də yox; `dose_pct 70` +60 % keçir; mutasiya | ✅ 2 test, 3 mutasiya qırmızı; sabitlər silindi |
 | M1.3b | «bu gün» bağın qurşağından: `FarmSettingsService.today` (13 çağırış, 6 təkrar repo metodu silindi), `lockParcel` və mövsüm SQL-i | Kiritimati (UTC+14) və UTC−12 bağları — günləri hər an fərqlidir; mövcud paket | ⏳ testlər işləyir |
 | M1.4 | Sənədlər: ziddiyyətlərin təmizlənməsi (bağ-bağ) | oxu | ✅ 13 fayl, siyahı [[code-sessions/OWNER-QERARLAR-2]] §30-da |
-| M0.4b | Kassa jurnalı `q`: sətrə `description` (tərəf adı · kateqoriya · qeyd) + `q` = sənəd № · təsvir · tarix · məbləğ (prototip №65) | HTTP + mutasiya | ✅ 2026-10-05 branch `cash-q` `43bba30` + `3caea4a` + review düzəlişi `e98d384` + `1a49533` + delta düzəlişi `aec567c` + `2edddde` (merge olunmayıb; owner §33: həcm < 5 000/bağ/il → indekssiz): 16 HTTP, 45 mutasiya qırmızı; q prototipə yaxın (növ adı, sortun məhsulu, material, ÖD adamları); nağd alış `what = PURCHASE`, ÖD adamları `description`-da, adlar kataloq sətri başına qatlanır, səhifə açarla seçilir. 22 000-də DB p50 sözlə 71–95 ms (əvvəl 100–130), servis p95 ≤ 147 ms; 110 000-də sözlə 222–314 ms — həcm artarsa K-19.2 forması; aşağıda alt-tasklar |
+| M0.4b | Kassa jurnalı `q`: sətrə `description` (tərəf adı · kateqoriya · qeyd) + `q` = sənəd № · təsvir · tarix · məbləğ (prototip №65) | HTTP + mutasiya | ✅ 2026-10-05 branch `cash-q` `43bba30` + `3caea4a` + review düzəlişi `e98d384` + `1a49533` + delta düzəlişi `aec567c` + `2edddde` (~~merge olunmayıb~~ → ✅ merge `2edddde` 2026-10-05; owner §33: həcm < 5 000/bağ/il → indekssiz): 16 HTTP, 45 mutasiya qırmızı; q prototipə yaxın (növ adı, sortun məhsulu, material, ÖD adamları); nağd alış `what = PURCHASE`, ÖD adamları `description`-da, adlar kataloq sətri başına qatlanır, səhifə açarla seçilir. 22 000-də DB p50 sözlə 71–95 ms (əvvəl 100–130), servis p95 ≤ 147 ms; 110 000-də sözlə 222–314 ms — həcm artarsa K-19.2 forması; aşağıda alt-tasklar |
 
 Hər alt-taskdan sonra: yalnız toxunulan spec-lər + mutasiya; tam `yarn test` dalğanın sonunda bir dəfə (owner 2026-09-30).
 
@@ -260,7 +260,7 @@ Axtarış (`search`) filtri izahatda yoxdur ⏳ (sətirlər səhifələnir, klie
 | W4b.8 | `PATCH /v1/seasons/{id}` tarixlər | HTTP: ilk sezonun başlanğıcı, bağlı sezonun sonu + növbəti sürüşür, rəddlər, token 409, golden rəqəmin tarixlə dəyişməsi | mutasiya qırmızı |
 | W4b.9 | EXPLAIN + ölçmə (sintetik bağ, app rolu + RLS), OpenAPI + diff, 3.08 «Kodda», `module-ownership` cütləri, K-08 kənarı, SESSION-STATE, tam `yarn test` + `yarn test:cost`, dev `migration:run` | rəqəm + büdcə payı; `^Tests:` | hesabat (push/merge yox — owner review edir) |
 
-### W4b — icra nəticəsi (2026-10-06, `w4b-maya`, push/merge YOX)
+### W4b — icra nəticəsi (2026-10-06, `w4b-maya`, ~~push/merge YOX~~ → ✅ merge `43ab4d2` 2026-10-06)
 
 | # | Commit | Sübut (nə sübut olunub) | Mutasiyalar (hamısı qırmızı) |
 |---|---|---|---|
@@ -360,7 +360,7 @@ Tam `yarn test`: unit 428 + integration 3286 (154 suite) yaşıl. `yarn test:cos
 
 ## W5 — machinery + yanacaq (plan) — ✅ W5a `547e97b` (2026-10-08), W5b `4b3e266` (2026-10-10)
 
-**Status:** plan + spec yazıldı 2026-10-07 (kod yoxdur). **Spec:** [[texniki-hesabat/03-modullar/3.12-machinery]] §3.12.10 (entity · endpoint · qayda M-1…M-15, F-1…F-19 · validasiya · SQL · kilid · maya · siqnallar · qərar reyestri · ziddiyyətlər). **Mənbə:** 3.12.1–3.12.9 · Handoff §N3 R-46…R-49 (`Backend Handoff.md:454-469`), §1a :140 (D-06), :253 (R-39) · `hesabat/N3 Yanacaq analiz - 2026-08-18.md` §8–§11 · prototip `agri FMS.dc.html` · delta B12/B14 · 3.06 q.18 · 3.07 · 3.08 :25 · 3.13 · 04 :76/:90 · CONVENTIONS K-04/K-05/K-08/K-19/K-20 · repo `main` = `55e641b`. **İki dalğa:** W5a (texnika nüvəsi, branch `w5a-machinery`) əvvəl, W5b (yanacaq, branch `w5b-fuel`) sonra — W5b W5a-nın `machines`, `work_entries.machine_id` və `machine_cost_class`-ına söykənir.
+**Status:** plan + spec yazıldı 2026-10-07 (~~kod yoxdur~~ → ✅ W5a merge `547e97b` 2026-10-08, W5b `4b3e266` 2026-10-10; LINT 2026-10-20). **Spec:** [[texniki-hesabat/03-modullar/3.12-machinery]] §3.12.10 (entity · endpoint · qayda M-1…M-15, F-1…F-19 · validasiya · SQL · kilid · maya · siqnallar · qərar reyestri · ziddiyyətlər). **Mənbə:** 3.12.1–3.12.9 · Handoff §N3 R-46…R-49 (`Backend Handoff.md:454-469`), §1a :140 (D-06), :253 (R-39) · `hesabat/N3 Yanacaq analiz - 2026-08-18.md` §8–§11 · prototip `agri FMS.dc.html` · delta B12/B14 · 3.06 q.18 · 3.07 · 3.08 :25 · 3.13 · 04 :76/:90 · CONVENTIONS K-04/K-05/K-08/K-19/K-20 · repo `main` = `55e641b`. **İki dalğa:** W5a (texnika nüvəsi, branch `w5a-machinery`) əvvəl, W5b (yanacaq, branch `w5b-fuel`) sonra — W5b W5a-nın `machines`, `work_entries.machine_id` və `machine_cost_class`-ına söykənir.
 
 ### Model (qısa; tam → 3.12.10)
 
@@ -411,7 +411,7 @@ Hər alt-taskın **gate**-i: ① yeni cədvəldə migration + RLS + `test/tenanc
 | W5a.8 | `machinery_signals` (texnika hissəsi: `machine_service_due`, `machine_inspection_due`) — W6 oxuyacaq | SQL testi golden üzərində | mutasiya qırmızı |
 | W5a.9 | K-19: sintetik bağ (nümunə həcm: 50 kart, 5 il, 40 000 texnikalı iş sətri, 10 000 texnikalı MS-), app rolu + RLS, `EXPLAIN (ANALYZE, BUFFERS)`; OpenAPI + diff; 3.12/3.06/3.08/3.10 «Kodda»; CONVENTIONS K-08 (texnika kənarı) + K-20.9 (vault nüsxəsi eyni); `module-ownership` cütləri; tam `yarn test` + `test:cost`; dev `migration:run`; SESSION-STATE | siyahı / detal p95 mütləq ms + 300 ms büdcəsində payı | hesabat; review → merge (owner qaydası) |
 
-### W5a — icra nəticəsi (2026-10-08, branch `w5a-machinery`, push/merge YOX, review gözləyir)
+### W5a — icra nəticəsi (2026-10-08, branch `w5a-machinery`, ~~push/merge YOX, review gözləyir~~ → ✅ merge `547e97b` 2026-10-08)
 
 `343a1db` W5a.1 · `c474746` W5a.2 · `f1d6866` W5a.3 · `e0cc04e` W5a.4 · `c7af792` W5a.5 · `a9c1a20` W5a.6 · `0b376f1` W5a.7 · `5f18943` W5a.8 · W5a.9 (cost spec, CONVENTIONS K-08 + K-20.9, «Kodda»). Hər task-da mutasiyalar qırmızı (commit mətnlərində testin adı ilə). **Ziddiyyət (owner-ə):** golden W1 = 80 000 bir sətirdə ↔ M-8 sətir başına ≤ 24 000 — tavan qaldı, W5a golden-ı W1-i 4 × 20 000 yazır (cəmlər eyni); W5b L/h golden-ı (I1 ↔ W1) bu cavabı gözləyir. K-19 (load ~2): reyestr 20 p95 16 ms (5.3 %), 50 — 49 ms (16.3 %), kart 4.4 ms (1.5 %), options 4.8 ms, jurnal 2.4 ms; `machine_figures` 20 kart 10.4 ms (index-only scan-lar).
 
@@ -463,7 +463,7 @@ Task-task W5b.1→12, hər task öz commit(lər)i; gate hər commit-dən əvvəl
 - **`recordFromSource`** verilən `categoryKey` bağda yoxdursa throw edir (hər çağırıcı üçün — yoxluq defektdir, qeyd (a)); tam suite ilə yoxlanır.
 - Dəyər funksiyaları (F-4 `V(x)`, F-9 artıq, F-12 qayıdış) saf TS BigInt helper-ləri (W5b.2 xassə testi); `stock_line_value` SQL-dən (qiymətli alış, son alış qiyməti).
 
-### W5b — icra nəticəsi (2026-10-09, branch `w5b-fuel`, push/merge YOX, review gözləyir)
+### W5b — icra nəticəsi (2026-10-09, branch `w5b-fuel`, ~~push/merge YOX, review gözləyir~~ → ✅ merge `4b3e266` 2026-10-10)
 
 W5b.1 `573364d` · .2 `b2ec896` · .3 `63dfbcf` · .4 `5aa2375` · .5 `d94f860` · .6 `dbf4fab` (2026-10-08; 2026-10-09 yoxlandı: spec-lər yaşıl, task başına bir mutasiya qırmızı) · .7 `3d5c636` qayıdış + `/fuel/external-debts` + borclu tərəf silinmir · .8 `e3768b9` Tamamlada yanacaq · .9 `ade7f27` maya FUEL · .10 `2c27c4e` kart yanacağı, L/h, siqnallar · .11 `6d26123` yarışlar + lock-cycle · .12 `6990d61` K-19 cost spec, `ab01afe` CONVENTIONS K-08/K-20.9 (birinci commit `600cfd4` çökmədə boş obyekt kimi yazıldı, koordinator bərpa etdi). Mutasiyalar və rəqəmlər commit mətnlərində. W5b.13 owner §36 Q4 ilə çıxıb.
 **Maya golden — W5b.9-da koddan əvvəl əl ilə + tam ədəd skripti ilə hesablandı** (yuxarıdakı «Maya» bəndinin davamı; `maya-golden.spec` «the fuel branch»): alma bağ-ümumi 74 004 + 27 193 + 21 129 = 122 326 → K1 43 688 · K2 21 844 · K3 32 766 · K5 24 028 · K1 hovuzu 43 688 + 30 002 + 8 000 + 138 600 = 220 290 → Golden 165 218 (bərabərlik aşağı sort id-sinə) · Fuji 55 072 · hüceyrələr K1 Golden 165 218 (5 507) · K1 Fuji 76 071 (7 607) · K2 Golden 40 344 (2 017) · K3 gənc 47 766 · K5 təyinatsız 24 028 · bağ Golden 205 562 (4 111) · şaftalı K4 54 633 (1 366) · sezon 305 661, bar Fuel 173 978 · Irrigation 80 619 · Repairs 33 565 · Labour 8 000 · material 9 499. W4b rəqəmləri dəyişmir (yanacaq onlardan sonra əlavə olunur).
@@ -483,7 +483,7 @@ Yalnız biznes sualları; texniki qərarlar 3.12.10.11-də ✅ səbəbi ilə. Ca
 
 ## R-52 — dövr kilidi (plan)
 
-**Status:** plan + spec yazıldı 2026-10-10 (kod yoxdur). **Sıra:** owner §34 Q10 + §40 ([[OWNER-QERARLAR-2]]:149, :216) — W6-dan **əvvəl**. **Spec:** [[texniki-hesabat/03-modullar/3.16-cross-cutting]] §3.16.10 (model · endpoint · guard · 29 qorunan yol file:line ilə · əhatə xarici · kilid sırası · xəta kodları · K-19 · qərar reyestri R52-D1…D20 · ziddiyyətlər). **Mənbə:** Handoff R-52 (`Backend Handoff.md:183-184`) · prototip log 28.08·6–·7 · 3.16:131 · 3.06/3.07/3.08/3.09/3.12/3.04 R-52 sətirləri · CONVENTIONS K-08/K-19/K-20.6 · repo `main` = `0c0eb6c`. **Branch:** `r52-period-lock`.
+**Status:** plan + spec yazıldı 2026-10-10 (~~kod yoxdur~~ → ✅ R-52 merge `f1f6e9a` 2026-10-12; LINT 2026-10-20). **Sıra:** owner §34 Q10 + §40 ([[OWNER-QERARLAR-2]]:149, :216) — W6-dan **əvvəl**. **Spec:** [[texniki-hesabat/03-modullar/3.16-cross-cutting]] §3.16.10 (model · endpoint · guard · 29 qorunan yol file:line ilə · əhatə xarici · kilid sırası · xəta kodları · K-19 · qərar reyestri R52-D1…D20 · ziddiyyətlər). **Mənbə:** Handoff R-52 (`Backend Handoff.md:183-184`) · prototip log 28.08·6–·7 · 3.16:131 · 3.06/3.07/3.08/3.09/3.12/3.04 R-52 sətirləri · CONVENTIONS K-08/K-19/K-20.6 · repo `main` = `0c0eb6c`. **Branch:** `r52-period-lock`.
 
 **Model (qısa):** `farm_settings.lock_date date NULL` (bağ-bağ; boş = kilid yox; tarix ≤ kilid → **423 `LOCKED` `rule: R-52`**); hər bağın ayar sətri həmişə var (backfill + bağ yaradılanda); `PUT /v1/farm-settings/lock-date` yalnız Sahib (`SettingsSubject.PERIOD_LOCK`), `lockDate` < bağın bu günü (422 `R-52-date`), geri çəkmə/götürmə səbəblə (422 `R-52-reason`), audit `period_locked`/`period_unlocked`; `PeriodLockService.assertOpen` hər qorunan transaction-ın **ilk kilidi** (`farm_settings` `FOR SHARE`, bağ id sırası). **Yeni cədvəl yoxdur** → RLS siyasəti və `tenant-resource.registry.ts` dəyişmir (sütun RLS-li cədvəldədir; 2-org batareyası yaşıl qalmalıdır).
 
@@ -534,7 +534,7 @@ Sıra R52.1 → R52.12, hər task öz commit-i (gate: typecheck · lint · unit 
 - **R52.3/3c cavab:** spec `FarmSettingsResponseDTO` deyir, Q4 = a `openItems` əlavə edir, Q1 = a bir neçə bağ → cavab `{ farms: [FarmSettingsResponseDTO + openItems] }` (bağ id sırası).
 - **Postgres davranışlarının ön yoxlaması** (psql/node, 2026-10-10, R52.5-dən əvvəl): ① READ COMMITTED-də `FOR SHARE` gözləmədən sonra yeni commit olunmuş dəyəri qaytarır — təsdiq; ② gözləyən UPDATE varkən yeni `FOR SHARE` dərhal verilir (0 ms) və köhnə dəyəri oxuyur, setter bütün paylaşan kilidlər bitənə qədər gözləyir — təsdiq (nəticə: setter yazı axınında gecikə bilər; sıra düzgündür — köhnə dəyəri oxuyan yazı setter-dən əvvəl commit olunur). Formal sübut R52.5 testləridir.
 
-### R-52 — icra nəticəsi (agent, 2026-10-10, branch `r52-period-lock`; push/merge YOX, review gözləyir)
+### R-52 — icra nəticəsi (agent, 2026-10-10, branch `r52-period-lock`; ~~push/merge YOX, review gözləyir~~ → ✅ merge `f1f6e9a` 2026-10-12)
 
 | Task | Commit | Sübut (mutasiya → qırmızı) |
 |---|---|---|
@@ -576,7 +576,7 @@ Yalnız biznes sualları; texniki qərarlar 3.16 §3.16.10.9-dadır. Format `Ask
 
 ## W6 — alerts + dashboard (plan)
 
-**Status:** plan + spec yazıldı 2026-10-10 (kod yoxdur). **Spec:** [[texniki-hesabat/03-modullar/3.13-alerts]] §3.13.10 (endpoint · 23 kodluq kataloq · validasiya · SQL · K-19 · qərar reyestri · ziddiyyətlər) və [[texniki-hesabat/03-modullar/3.14-dashboard]] §3.14.10. Repo `main` = `0c0eb6c`. **İki dalğa:** W6a (alerts, branch `w6a-alerts`) əvvəl, W6b (dashboard, branch `w6b-dashboard`, W6a merge olunandan sonra) — dashboard zolağı alerts hesablamasını çağırır (3.13 q.2).
+**Status:** plan + spec yazıldı 2026-10-10 (~~kod yoxdur~~ → ✅ W6a merge `6811724` 2026-10-13, W6b `62ba099` 2026-10-14; LINT 2026-10-20). **Spec:** [[texniki-hesabat/03-modullar/3.13-alerts]] §3.13.10 (endpoint · 23 kodluq kataloq · validasiya · SQL · K-19 · qərar reyestri · ziddiyyətlər) və [[texniki-hesabat/03-modullar/3.14-dashboard]] §3.14.10. Repo `main` = `0c0eb6c`. **İki dalğa:** W6a (alerts, branch `w6a-alerts`) əvvəl, W6b (dashboard, branch `w6b-dashboard`, W6a merge olunandan sonra) — dashboard zolağı alerts hesablamasını çağırır (3.13 q.2).
 
 **Yeni cədvəl yoxdur** (siqnallar törəmədir; yalnız W6-Q3 = b olsa `alert_dismissals`). Yeni SQL obyektləri sahib modulda: `field_work_signals` (field-work), `materials_signals` (materials), `parcel_unplanted_rows` (plantings), `lease_state` + siqnal sorğusu (tenure), `farm_month_totals` (finance); bir sütun `farm_settings.lease_warn_days`. Ümumi forma: hər ailə bütün bağlar üçün bir statement (`unnest($farmIds, $todays, …) CROSS JOIN LATERAL f(...)`), bağın günü və ayarı `FarmSettingsService.valuesMany`-dən (K-20.6, K-19.2).
 
@@ -653,7 +653,7 @@ Sıra W6a.1 → .2 → .3 → .4 → .5 → .5b → .6 → .7 (W6a.8 çıxır �
 - **D8 — `farmId=all` hərf** (W6a.6): qlobal pipe `farmId`-i UUID kimi kiçik hərfə salır, guard da `ALL`-u `all` sayır — hər yazılış eyni işləyir.
 - **D6 — `debt_*_out` vaxtı** mənbə sətrindən: `financial_events.source_module/source_id` → `material_purchases.due_date` (cüt var) / `fuel_moves.due_date` (yeni cüt `finance → fuel_moves`, commit-də səbəbi); tarixsiz nisyə borcu siqnal vermir (3.13.9 ⚡#13, qəbul edilib).
 
-### W6a — icra nəticəsi (agent, 2026-10-12, branch `w6a-alerts`; push/merge YOX, koordinatorun review-u gözləyir)
+### W6a — icra nəticəsi (agent, 2026-10-12, branch `w6a-alerts`; ~~push/merge YOX, koordinatorun review-u gözləyir~~ → ✅ merge `6811724` 2026-10-13)
 
 | Task | Commit | Sübut (mutasiya → qırmızı) |
 |---|---|---|
@@ -721,7 +721,7 @@ Modul `dashboard` (`src/modules/dashboard/`): controller + service, cədvəli v�
 - **Db5 — `employeeDebt.employeeCount`** = balansı müsbət işçilərin sayı, `wageRowCount` = açıq haqq sətirlərinin sayı; `on` = `amount > 0`.
 - **Db6 — bağsız org / scope** (icrada, W6b.2): yeni org-un ilk ekranı — pul 0, `year` null, `months` [], `attendanceMonth.month` null (heç bir bağın qurşağı yoxdur; defolt qurşaq bağa aiddir, R52-D3).
 
-### W6b — icra nəticəsi (agent, 2026-10-13 16:09, əsas qovluq, branch `w6b-dashboard`, 8 commit `main` `6811724`-dən; push/merge YOX, review agentləri işlədilmədi — koordinator)
+### W6b — icra nəticəsi (agent, 2026-10-13 16:09, əsas qovluq, branch `w6b-dashboard`, 8 commit `main` `6811724`-dən; ~~push/merge YOX~~ → ✅ merge `62ba099` 2026-10-14; review agentləri işlədilmədi — koordinator)
 
 | Task | Commit | Sübut (mutasiya → qırmızı) |
 |---|---|---|

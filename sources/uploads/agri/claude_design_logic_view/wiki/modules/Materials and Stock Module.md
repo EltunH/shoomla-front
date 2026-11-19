@@ -1,9 +1,11 @@
 ---
 type: module
-updated: 2026-07-10
+updated: 2026-09-24
 tags: [module, inventory]
 ---
 # Materials & Stock (Materiallar & Anbar)
+
+> **2026-09-24 — TARA bağ-bağ (v2):** növ tək bağa məxsus (`t.farm`), eyni ad başqa bağda ayrı növ; köçürmədə `typeIdTo` = qəbul edənin eyni adlı növü, yoxdursa göndərənin qiyməti ilə yeni + audit. «Bağlararası köçürmə» bloku (netto; geri köçürmə = qaytarma) + «Qaytar». Modal/cədvəl bağ adını göstərir. Alış tarixi xərcdir — kataloq qiyməti dəyişəndə SR dəyişmir. → [[Backend Handoff]] R-54, [[log]] 24.09·13–14, ·18.
 
 > **2026-07-10 — «silinmiş cərgəyə istinad» nişanı (F-4, sahib qərarı):** kvartal redaktəsində cərgə sayı
 > azaldılanda kəsilmiş cərgəyə istinadlı «sahədə» qeydləri QALIR (kağız-dəftər) — indi belə loc-sətirlərində

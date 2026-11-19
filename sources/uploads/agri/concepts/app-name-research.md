@@ -1,13 +1,15 @@
 ---
-title: "App adı — araşdırma & vetting (qərar YOX)"
+title: "App adı — araşdırma & vetting (⚠ qərar: Shoomla, §39/§45)"
 type: reference
-status: open
+status: stale
 created: 2026-07-04
-updated: 2026-09-23
+updated: 2026-10-20
 tags: [branding, naming, research]
 ---
 
 # App adı — araşdırma
+
+> ✅ **Qərar verildi (LINT 2026-10-20):** məhsulun adı **Shoomla** — owner 2026-10-10 [[code-sessions/OWNER-QERARLAR-2]] §39 («qəti», domen `shoomla.az`) və 2026-10-19 §45 (kodda `main` `f0acb73`). Owner qərarı aşağıdakı «Shoomla ❌» tövsiyəsini əvəz edir; bu səhifə tarixi araşdırmadır.
 
 > Çox-agentli vetting (tur 1: 2026-07-04, tur 2: 2026-07-18). **Qərar verilməyib.** (**LINT 2026-09-23:** owner C8 «onda qalsın» — brend adı indi lazım deyil, backend-i bloklamır; qərar hələ açıqdır — [[code-sessions/OWNER-QERARLAR]] C8.) Bu **signal-səviyyəli**-dir — rəsmi trademark clearance (AzPatent/Turkpatent) + authoritative WHOIS + AZ/TR/RU ana-dilli panel LAZIMDIR.
 
@@ -33,7 +35,7 @@ Ad namizədlərinin ölüm oxu **"real söz vs uydurma" DEYİL — TEZLİKdir**:
 
 ## Rədd (proposed)
 - **Soomla** ❌ — SOOMLA = mobil monetization SDK (indi Unity); soomla.com Unity-nin.
-- **Shoomla** ❌ — Joomla toqquşması; türkcə "şum"=uğursuz; AZ "şumla" oyunu romanizasiyada itir.
+- ~~**Shoomla** ❌ — Joomla toqquşması; türkcə "şum"=uğursuz; AZ "şumla" oyunu romanizasiyada itir.~~ → ✅ owner qərarı: **Shoomla** (§39, §45; LINT 2026-10-20) — bu rədd əsaslandırması qəbul olunmayıb.
 - **Kəndçi** ❌ — kinayəli "kobud kəndli" (peşəkar deyil); türkcə "kentçi"=şəhərli (əksi); ə yazıla bilmir.
 
 ## Vetted namizədlər (hamısı zəif/rədd — sərt adversarial vetting)

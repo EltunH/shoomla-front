@@ -1,7 +1,7 @@
 ---
 project: agri-api
 created: 2026-09-22
-updated: 2026-09-25
+updated: 2026-10-20
 tags: [owner, yoxlama, xatirlatma]
 ---
 
@@ -13,6 +13,30 @@ tags: [owner, yoxlama, xatirlatma]
 > Bitəni `[x]` et və tarix yaz — silmə (tarixçə qalsın).
 > Mənbələr: [[SESSION-STATE]] · [[ACIQ-SUALLAR]] · [[PLAN-superadmin]] · [[PLAN-B21]].
 
+## Açıq qərarlar (owner) — LINT 2026-10-20
+
+> Hook bu `- [ ]` sətirlərini hər sessiyada yükləyir. Hər sətir: nə · harada yazılıb. Cavab gələndə `[x]` + tarix + § (silmə).
+
+- [ ] **Dizayn ↔ kod uyğunsuzluqları** — sadə suallar: [[code-sessions/SUALLAR-2026-11-04]] (30 ziddiyyət + 16 yeni dizayn qərarı; «Cavabın:» sətirlərini doldur) — [[code-sessions/DIZAYN-UYGUNSUZLUQLAR-2026-11-03]] · [[OWNER-QERARLAR-2]] §48
+- [ ] **D31 `APP_PUBLIC_URL`** real dəyəri (deploy-dan əvvəl) — dizaynda domen `shoomla.az` alınıb (28.10) → [[code-sessions/DIZAYN-UYGUNSUZLUQLAR-2026-11-03]] Y-15 — [[ACIQ-SUALLAR]] D31 · [[SESSION-STATE]] «Açıq suallar»
+- [ ] **A2 hosting** paketi/büdcə (K-19 real serverdə ölçülür, §44) — [[ACIQ-SUALLAR]] arxiv 2026-09-23 · [[OWNER-QERARLAR-2]] §44
+- [ ] **Backup siyasəti** (saxlama müddəti, bərpa məşqi; §46 deploy dalğasına daxildir) — [[ACIQ-SUALLAR]] arxiv A2
+- [ ] **⑥ Biznes məbləğ tavanları** (`leaseFee` ≤ 45 000 000 ⏳, Məsrəf yalnız 2^53−1) — [[SESSION-STATE]] «Növbəti addımlar» · 3.12 · 3.04
+- [ ] **W3b tenure:** Operator kartı görsünmü (#24; kodda 403) — [[SESSION-STATE]] «Açıq suallar» · 3.04 «Kodda»
+- [ ] **W3b tenure xırdaları:** Subicarə tipi · «Aylıq» ödəniş · CSV EN başlıqlar · `contractNo` ≤ 200 · ilk müqavilə ili — 3.04 «Açıq maddələr» / «Kodda»
+- [ ] **C11 W4b maya/sezon** qalan bəndləri (yetkinlik ili override-ı, «bitməmiş sort» törəmə …) — [[ACIQ-SUALLAR]] C11
+- [ ] **RBAC_PENDING — 14 boş xana** (Aqronom 6 kataloq, Operator/Baxış tabel …) — repo `src/modules/auth/models/rbac/rbac-matrix.ts:319`
+- [ ] **Redis/BullMQ:** app tərəfini qur, yoxsa ADR-0013-ə düzəliş (kodda Redis app tərəfi yoxdur) — [[decisions/0013-redis-cache-queue]] · [[SESSION-STATE]]
+- [ ] **Superadmin lockout qoruması** (tək superadminin kilidlənməsi/itirilməsi) — 2026-10-19 audit; vault-da ayrıca səhifəsi yoxdur
+- [ ] **Düzəliş (correction) sənədi** — səhv qeydin ləğvdən başqa düzəliş yolu — 2026-10-19 audit; vault-da ayrıca səhifəsi yoxdur
+- [ ] **№46** «Bütün bağlar» cəmində bağlararası netləşmə — 3.09 «Açıq maddələr» (:142)
+- [ ] **Q7 bad-debt / write-off** siyasəti — 3.09 «Açıq maddələr» (:147)
+- [ ] **HARD_CAP_RETRO** (retro günlük balans hard-cap; kodda sabit var, işlədilmir) — 3.08:111 · repo `error-code.constant.ts:14`
+- [ ] **Spec başlıqlarında «agri FMS»** → «Shoomla FMS» olsunmu? (default: qalsın) — [[OWNER-QERARLAR-2]] §45 «Qeyd»
+- [x] **A4 frontend** — ✅ 2026-10-19 [[OWNER-QERARLAR-2]] §46: birlikdə (frontend developer əsas ekranlar, Claude ayrı modullar + testlər)
+- [x] **Qeydi olan kvartal/əkmənin silinməsi** — ✅ 2026-10-19 §46: yox, yalnız arxiv (yeni iş: land, plantings)
+- [x] **Bank vs kassa** — ✅ 2026-10-19 §46: hər bağa bank hesabı, kassa ayrı (yeni iş: finance)
+
 ## A. Baxıb test ediləcək
 
 - [x] **A20 (2026-09-26, bu sessiyanın git icazəsi ilə): sahə işləri Hissə A `main`-də — ff `0747659..cb5f454` + push.** 16 commit: plan/jurnal/ləğv/tamamla, yığım, anbar sərfi, norma, doza, tabel, Operator kataloq oxuları, golden. `yarn test` 0 (289 + 2267), 58/58 reversibility. **Bil:** [[PLAN-field-work]] «Owner-ə deyilməli» 7 sapma + §16 default-lar koda getdi.
@@ -22,7 +46,7 @@ tags: [owner, yoxlama, xatirlatma]
 - [x] **A31 — ✅ 2026-09-26 cavablandı (default-lar qəbul, [[OWNER-QERARLAR-2]] §29) — BÜTÜN açıq suallar bir səhifədə (2026-09-26):** [[CAVAB-GOZLEYIR]] — §16–§25, hər birinin kodda işləyən default-u və mənim texniki qərarlarım. Cavabı orada «Cavabın:» sətrinə yaz; yeni sessiya oradan oxuyur.
 - [x] **A30 — ✅ 2026-09-26 cavablandı (default-lar qəbul, [[OWNER-QERARLAR-2]] §29) — accounts-dan sonra, 1 sual (2026-09-26):** [[OWNER-QERARLAR]] §25 (default: satış minimumu GS-; alternativ MW- maaş). Frontend (A4/§23 Q1) yenə əsas bloklayıcıdır.
 - [x] **A29 — ✅ 2026-09-26 cavablandı (default-lar qəbul, [[OWNER-QERARLAR-2]] §29) — accounts minimumu, 4 sual (2026-09-26):** [[OWNER-QERARLAR]] §24 (Q1 haqq borcunun ödəyicisi · Q2 bir ÖD çox hədəf · Q3 FIFO ilə örtülən borcun ləğvi · Q4 Menecer). Default-larla davam edirəm ([[PLAN-accounts]]).
-- [x] **A28 — (Q2 ✅ = a, 2026-09-26; **Q1 ✅ 2026-10-05: Claude yazacaq, dizayn bitəndən sonra — [[OWNER-QERARLAR-2]] §33**) — MVP-1-dən sonra, 2 sual (2026-09-26):** [[OWNER-QERARLAR]] §23 (Q1 frontend-i kim yazır — A4 · Q2 backend-də növbəti: default `accounts` minimumu). **Frontend və hosting olmadan heç bir bağ keçə bilməz.**
+- [x] **A28 — (Q2 ✅ = a, 2026-09-26; **~~Q1 ✅ 2026-10-05: Claude yazacaq, dizayn bitəndən sonra — [[OWNER-QERARLAR-2]] §33~~ → §46 (2026-10-19): birlikdə**) — MVP-1-dən sonra, 2 sual (2026-09-26):** [[OWNER-QERARLAR]] §23 (Q1 frontend-i kim yazır — A4 · Q2 backend-də növbəti: default `accounts` minimumu). **Frontend və hosting olmadan heç bir bağ keçə bilməz.**
 - [x] **A27 — ✅ 2026-09-26 cavablandı (default-lar qəbul, [[OWNER-QERARLAR-2]] §29) — silinmiş ting materialı, 1 sual (2026-09-26):** [[OWNER-QERARLAR]] §22 (canlı əkmədə tingi olan material silinsinmi?). Default (a — silinmir, 422) kodda.
 - [x] **A26 — ✅ 2026-09-26 cavablandı (default-lar qəbul, [[OWNER-QERARLAR-2]] §29) — köçürmənin ləğvi, 1 sual (2026-09-26):** [[OWNER-QERARLAR]] §21 (spec «ləğv olunmur» deyir, kod ləğv edir — hansı qalsın?). Default (kodun davranışı) qüvvədə.
 - [x] **A25 — ✅ 2026-09-26 cavablandı (default-lar qəbul, [[OWNER-QERARLAR-2]] §29) — açılış borcu, 2 sual (2026-09-26):** [[OWNER-QERARLAR]] §20 (Q1 səhv açılış borcunu düzəltmə yolu · Q2 açılış borcu olan tərəfin silinməsi). Default-lar (MVP-2-yə qədər) kodda.

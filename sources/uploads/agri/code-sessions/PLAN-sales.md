@@ -1,8 +1,8 @@
 ---
 title: "PLAN — satış minimumu (GS-)"
 type: plan
-status: active
-updated: 2026-09-26
+status: bitdi (SL-1…SL-5) — ✅ main 05f93e9 2026-09-30 (LINT 2026-10-20)
+updated: 2026-10-20
 tags: [plan, k-18, finance, 3.08, sales]
 ---
 

@@ -3,7 +3,7 @@ title: "ADR-0016 — Platforma admini (superadmin): təşkilatlardan kənar ayr�
 type: decision
 status: active
 created: 2026-09-22
-updated: 2026-09-25
+updated: 2026-10-20
 decided: 2026-09-22
 sources:
   - "owner, 2026-09-22 (kod sessiyası): 1a · 2a · 3b · 4b — [[code-sessions/PLAN-superadmin]]"
@@ -17,6 +17,8 @@ tags: [platform, auth, security, rls, multi-tenancy, decision]
 ---
 
 # ADR-0016 — Platforma admini (superadmin)
+
+> ⚠ **Dizayn ↔ kod fərqləri (LINT 2026-11-03):** [[code-sessions/DIZAYN-UYGUNSUZLUQLAR-2026-11-03]] Z-30. Owner cavabına qədər bu səhifə (kod) qüvvədədir — OWNER-QERARLAR-2 §48.
 
 ## Status
 
@@ -39,14 +41,14 @@ Mövcud məhdudiyyət: RLS `app.current_org` GUC-u ilə işləyir, app rolu hər
 2. **Yalnız CLI yaradır** (`yarn bootstrap:superadmin`, migrator rolu, parol terminalda gizli daxil edilir). App rolunun
    bu cədvəldə yalnız SELECT və 4 sütunda UPDATE hüququ var (kilid sayğacı, kilid vaxtı, son giriş, `updated_at`) —
    ələ keçirilmiş API prosesi belə yeni superadmin yarada, parolunu və ya e-poçtunu dəyişə bilməz.
-3. **Ayrıca login və token**: öz auditoriyası (`agri/platform`) və öz imza açarı (`AUTH_PLATFORM_ACCESS_SECRET`).
+3. **Ayrıca login və token**: öz auditoriyası (`shoomla/platform`) və öz imza açarı (`AUTH_PLATFORM_ACCESS_SECRET`).
    Tenant tokeni platforma route-unu, platforma tokeni tenant route-unu açmır. Principal hər sorğuda DB-dən (ADR-0015
    məntiqi): deaktiv superadmin növbəti sorğuda 401 alır. Refresh token yoxdur — sessiya access TTL qədərdir.
 4. **Org daxilində iş həmin org-a bağlı adi tenant transaction-ındadır.** Org yaradılması da belədir: transaction yeni
    org id-yə bağlanır və `organizations` policy-sinin `WITH CHECK (id = current_org)` şərti ödənir. Org id `clientUuid`-dən
    UUIDv5 ilə törəyir — təkrar sorğu eyni org-a düşür (3.0.5 idempotentlik), cross-org axtarış lazım gəlmir.
 5. **Yeganə cross-org oxunuş — org siyahısı və statistika** — `SECURITY DEFINER` funksiyadır (login resolver-in
-   formasında). **RLS istisnası 1 → 2.** Funksiyanı yalnız platform modulu çağırır; bunu test tutur.
+   formasında). **RLS istisnası 1 → 2.** (→ 2026-10-02-dən 3, bax Düzəliş 2026-10-20) Funksiyanı yalnız platform modulu çağırır; bunu test tutur.
 6. **Audit aktoru üç növdür** (2a): `USER` · `SYSTEM` · `PLATFORM`. Superadminin müştəri org-undakı hər yazısı həmin
    org-un jurnalına `PLATFORM` aktoru ilə düşür.
 7. **Sahibin dəvət linki superadminə cavabda qaytarılır** — N1-in «linki stdout-a ver» kanalı platforma API-sinə
@@ -68,7 +70,7 @@ RLS modeli dəyişmir — org daxilində hər sorğu yenə bir org-a bağlıdır
 **Qəbul edilən xərc (owner 3b ilə bilərəkdən):**
 - Superadminin tək parolu bütün müştərilərin datasını açır. Kompensasiya: ayrıca açar, DB qrantları, 5/15 kilid,
   IP throttle, per-request principal. **İkifaktorlu giriş yoxdur** ~~(ACIQ P2 — tövsiyə olunur)~~ → owner P2 c (2026-09-23): 2FA olmayacaq, bax Düzəliş 2026-09-23.
-- RLS istisnası iki olur.
+- RLS istisnası iki olur (→ 2026-10-02-dən üç, bax Düzəliş 2026-10-20).
 - `CreateOrganizations` migration şərhindəki «org yaratmaq migration/seed işidir, API yox» iddiası artıq doğru deyil
   (tətbiq olunmuş migration redaktə olunmur, K-09 — qeyd buradadır).
 - Auditin müştəri ekranı hələlik yoxdur; bu, srs §12.1-in «Sahib/Mühasib/Menecer/Baxış = O İ» qaydasından owner
@@ -149,7 +151,7 @@ owner-siz sorğu `ValidateNested`-dən keçib servisdə 500 verirdi.
 
 **Owner:** P6 «org-a daxil ol» tenant sessiyası (§6 b.11); «yalnız-oxuma» P4 b + Dəq 4 ilə düşdü; planı təsdiqlədi və **dayandırılmış org-a giriş olmasın** dedi (2026-09-25, AskUserQuestion). Texniki forma architect qərarıdır → [[code-sessions/PLAN-p6]].
 
-- **Üçüncü token:** `POST /v1/platform/organizations/:orgId/session` (`@PlatformOnly`) org-giriş tokeni verir: **platforma açarı** ilə imzalanır, auditoriyası **`agri/platform-org`**-dur, claim-ləri `sub = platformAdminId` və `orgId`-dir. Refresh yoxdur, TTL access TTL-idir. Tenant açarı sızsa belə bu token saxtalaşdırıla bilmir. Platforma tokeni ilə açar ortaqdır, ona görə ikisini auditoriya ayırır: hər biri o birinin qapısında 401 alır (test).
+- **Üçüncü token:** `POST /v1/platform/organizations/:orgId/session` (`@PlatformOnly`) org-giriş tokeni verir: **platforma açarı** ilə imzalanır, auditoriyası **`shoomla/platform-org`**-dur, claim-ləri `sub = platformAdminId` və `orgId`-dir. Refresh yoxdur, TTL access TTL-idir. Tenant açarı sızsa belə bu token saxtalaşdırıla bilmir. Platforma tokeni ilə açar ortaqdır, ona görə ikisini auditoriya ayırır: hər biri o birinin qapısında 401 alır (test).
 - **K-03 pozulmur:** org yenə imzalı claim-dən gəlir, klient parametrindən yox. §K-03 istisnası (`:orgId` yalnız `@PlatformOnly`-də) genişlənmir.
 - **Tenant route-larında principal:** rol `OWNER`, `allFarms`, `userId: null`, audit aktoru `PLATFORM`. `AuthenticationGuard` üzv tokeni uğursuz olanda giriş tokenini yoxlayır. Hər sorğuda tək SQL işləyir: admin aktivdir və org `ACTIVE`-dir; biri pozulsa, növbəti sorğuda 401.
 - **Aktor principal-da bir dəfə qurulur** (`principal.actor`). 32 yazıcı onu işlədir; `created_by` platforma yazısında `NULL` olur. Superadmin Sahib sayılmır: son Sahibi endirmək yenə 409 `LAST_OWNER`.
@@ -158,3 +160,10 @@ owner-siz sorğu `ValidateNested`-dən keçib servisdə 500 verirdi.
 - **Ölçmə (K-19, 200 növbəli run, load 1.6 / 8 nüvə):** giriş principal-ının oxunuşu p95 **0.717 ms**-dir (üzvdə 1.16 ms). Guard-ın token yoxlaması giriş tokenində orta 0.220 ms, üzv tokenində 0.157 ms-dir (+0.063 ms; bu fərqi hər rədd edilən token də ödəyir). Cəmi p95 büdcəsinin **0.31%-i**.
 - **İcra** (`agri-api` branch `p6`): `17a6744` token · `ee61091` `principal.actor` · `1542251` guard · `ccaaeb4` endpoint · `11f93da` HTTP izolyasiyası · `fde1815` PLATFORM jurnalı. Hər addımda mutasiya qırmızı verdi; cədvəl: [[code-sessions/PLAN-p6]] «Nəticə».
 - **Revisit:** platforma cross-org funksiyalarının sayı dəyişmədi (hələ 1; giriş tokeni cross-org oxunuş deyil, bir org-un öz transaction-ıdır).
+
+## Düzəliş 2026-10-20 — SECURITY DEFINER sayı
+
+> LINT 2026-10-20 (repo `main` = `df6364b`). «RLS istisnası 1 → 2» yazıldığı vaxt doğru idi; 2026-10-02-dən üçüncü funksiya var.
+
+- Kodda **3 SECURITY DEFINER** funksiya: №1 `auth_resolve_login` (login), №2 `platform_organization_summaries` (platforma org siyahısı — yeganə cross-org oxunuş), №3 `audit_search_page` (2026-10-02, owner [[code-sessions/OWNER-QERARLAR-2]] §32, [[decisions/0012-rls-faz0]] «Düzəliş 2026-10-02») — org-u `app.current_org`-dan oxuyur, cross-org deyil.
+- «Revisit: platforma cross-org funksiyalarının sayı» sayğacı yalnız cross-org funksiyaları sayır — hələ **1**.

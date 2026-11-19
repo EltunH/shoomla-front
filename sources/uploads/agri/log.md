@@ -479,7 +479,7 @@ note: "Append-only. Hər giriş `## [YYYY-MM-DD] <op> | <qisa>` formatındadır 
 
 - Source: [[raw/transcripts/2026-06-17-softfarm-command-center-overview]] + [[sources/2026-06-17-softfarm-command-center-overview]].
 - Əsasən sintez (4 sektor recap). YENİ: **AI təbii-dil sorğusu** sənədlər üzərində ("2024 vaxtı keçmiş müqavilələr" → ani); provayderlər **Sentinel/NASA, METOS/Davis, Wialon/John Deere Operations Center, AgroTrek (OTA xəritə→konsol)**; **yield prediction** (moisture+temp+orbital); master-map; real-time planned-vs-actual finance.
-- ⚠ AI NL query = post-MVP namizəd (agri datası strukturlu olsa LLM query layer). Provayderlər Q19-a əlavə.
+- ⚠ AI NL query = post-MVP namizəd (agri datası strukturlu olsa LLM query layer). *(→ LINT 2026-10-20: owner 2026-10-10 [[code-sessions/OWNER-QERARLAR-2]] §39 — məhsulda AI olacaq: aqronom köməkçisi, təbii dildə sual/hesabat, sənəddən data çıxarma)* Provayderlər Q19-a əlavə.
 - Cross: [[entities/orgs/softfarm]] (command-center bloku), [[syntheses/open-questions]] Q19 (provayderlər+AI), [[concepts/api-architecture-conventions]].
 - index.md: stats (55 sources).
 
@@ -487,7 +487,7 @@ note: "Append-only. Hər giriş `## [YYYY-MM-DD] <op> | <qisa>` formatındadır 
 
 - Bütün ~30 SoftFarm source-undan filed-back sintez: **adopt / maybe / skip** agri MVP üçün + per-source modul xəritəsi.
 - ✅ Adopt: operational-finance təsdiqi, **perennial plantings**, **lease/rent accounting**, doc lifecycle (status+audit), inputs=inventory, field aggregation hub, land geometry (multipolygon/versiyalı kontur).
-- ❌ Skip (post-MVP/scope-dan kənar): livestock, precision-ag (NDVI/cartogram/VRA/20|20), GPS/telematik, dövlət reyestri, native mobil, public SaaS/billing, AI NL query.
+- ❌ Skip (post-MVP/scope-dan kənar): livestock, precision-ag (NDVI/cartogram/VRA/20|20), GPS/telematik, dövlət reyestri, native mobil, public SaaS/billing, AI NL query. *(→ LINT 2026-10-20: «AI NL query» skip-i owner §39 ilə əvəzləndi)*
 - index.md: syntheses 5→6, naviqasiya cədvəlinə 2 sətir (SoftFarm analiz + entity).
 - ⚠ Sessiya sonu — istifadəçi digər sessiyaya keçir. Açıq suallar bağlanmadı (qaydaya uyğun).
 
@@ -673,3 +673,57 @@ note: "Append-only. Hər giriş `## [YYYY-MM-DD] <op> | <qisa>` formatındadır 
 
 - [[sources/2026-10-10-waretrack-strategy-game-ui]]: post/cavablar fxtwitter ilə (x.com 402), video 73 kadr 1 fps + 21 s 4 fps; müəllif təsdiqi: React + R3F, «just Opus», data simulyasiya.
 - [[syntheses/game-like-orchard-map-plan]] (draft): domen xəritəsi bağ → kvartal → cərgə → ağac, F0–F3, ⚠ ziddiyyət ADR-0010 («xəritə UI sonrakı feature») və OWNER-QERARLAR-2 §33 (frontend dizayndan sonra); 4 owner sualı.
+
+## [2026-10-10] decision | R-52 sırası və W6 sualları → [[code-sessions/OWNER-QERARLAR-2]] §40, §41
+
+- §40: R-52 W6-dan əvvəl (§34 Q10 təsdiqi); təchizatçı borcu xəbərdarlığı MA- + YN- nisyə alışlarına; «gördüm/gizlət» yox; doza pəncərəsi = norma-altı pəncərəsi.
+- §41: hər bağın öz kilid tarixi + «hamısına eyni»; bağlı ayda gec qiymət yox (aç → yaz → bağla); PENDING planın ləğvi EXEMPT; kilid qoyanda açıq işlərin sayı.
+
+## [2026-10-12] code | R-52 dövr kilidi `main`-də — merge `f1f6e9a` → [[texniki-hesabat/03-modullar/3.16-cross-cutting]] §3.16.10
+
+- `r52-period-lock` ff-merge 2026-10-12 (`0c0eb6c..f1f6e9a`, 41 commit — `git rev-list --count`): `farm_settings.lock_date`, `PUT /v1/farm-settings/lock-date`, qorunan yazılarda 423 `LOCKED` `rule: R-52`, ədalətli advisory dövr kilidi (`de9c2c5`, LOW-3), UUID kiçik hərf qlobal (security HIGH düzəlişi).
+- Review: code xhigh + security → düzəlişlər → delta review; icra qeydləri və ölçmələr 3.16 §3.16.10.11, qərarlar [[code-sessions/KOD-QERARLARI]] (2026-10-11 bəndləri). Snapshot: [[code-sessions/Sessions/2026-10-12-1814]].
+
+## [2026-10-13] code | W6a xəbərdarlıqlar `main`-də — merge `6811724` → [[texniki-hesabat/03-modullar/3.13-alerts]] §3.13.10
+
+- `w6a-alerts` ff-merge 2026-10-13 (`f1f6e9a..6811724`, 31 commit): `GET /v1/alerts` + `/summary`, 23 kodluq kataloq, hər ailə sahib modulun SQL-ində, `farm_settings.lease_warn_days`; cədvəl və cache yoxdur.
+- Review: code xhigh + security high, sonra delta high/medium — crit/high/med yox, low/nit düzəldi. Owner §42: yüklü hostda K-19 ehtiyat tavanı keçmir — merge, spec sərt qalır. Plan/nəticə: [[code-sessions/PLAN-mvp2]] «W6a».
+
+## [2026-10-14] code | W6b dashboard `main`-də — merge `62ba099` → [[texniki-hesabat/03-modullar/3.14-dashboard]] §3.14.10
+
+- `w6b-dashboard` ff-merge 2026-10-14 (`6811724..62ba099`, 17 commit): 5 GET (`summary`, `monthly-chart`, `season-yield`, `signals`, `recent-operations`), hər rəqəm sahib modulun ixrac etdiyi metoddan; review M2 — zolaq yalnız 3 ailəni SQL hissələri ilə oxuyur (`signals.all` p95 247–308 → 112–143 ms).
+- Owner §43: Db3 Baxış davamiyyət kartını görmür (matris) · Db1 `all` bir tarix. Owner §44: yüklü hostda `alerts-cost` büdcəni keçdi → serverə (A2) qədər gözlə, büdcə sakit hostda ödənir. MVP-2 W0–W6 bitdi. Snapshot: [[code-sessions/Sessions/2026-10-14-1309]].
+
+## [2026-10-19] decision | məhsul adı Shoomla → [[code-sessions/OWNER-QERARLAR-2]] §45
+
+- Owner: məhsul **Shoomla** adı ilə çıxır; K-17 «`agri-api` müvəqqəti texniki ad» bağlandı (brend §39-da 2026-10-10 qəti seçilmişdi).
+
+## [2026-10-19] code | Shoomla adı kodda — merge `f0acb73`
+
+- `rename-shoomla` ff-merge 2026-10-19 (`62ba099..f0acb73`, 8 commit): compose/konteyner/volume `shoomla-…`, DB `shoomla`/`shoomla_test`, rollar `shoomla_app`/`shoomla_migrator`, paket `shoomla-api`, e-poçt mətnləri, OpenAPI «Shoomla FMS API», JWT auditoriyaları `shoomla/…`, metadata `shoomla:…`, CONVENTIONS K-17. Tətbiq olunmuş migration-lar, qovluq adları, vault və tarixi qeydlər `agri` qalır (§45).
+
+## [2026-10-19] code | migration-lar hər biri öz transaction-ında — merge `df6364b` (55P04)
+
+- Boş bazada `yarn migration:run` və CI roundtrip `CreateFarmMonthTotals1790384900000`-da düşürdü: `unsafe use of new value "INCOME" of enum type fin_event_kind` (**55P04**) — `AddSales` `ALTER TYPE … ADD VALUE`, `farm_month_totals` eyni transaction-da həmin dəyəri oxuyur; CI `aaba7ec`-dən qırmızı idi.
+- Düzəliş: `database.config.ts` `migrationsTransactionMode: 'each'` (app, CLI, roundtrip, globalSetup bir factory) → boş bazada roundtrip 125 migration geri-irəli; `'all'` mutasiyası yenə 55P04. Ətraflı: [[code-sessions/SESSION-STATE]] ALINMADI №107.
+
+## [2026-10-19] decision | vault audit-dən sonra → [[code-sessions/OWNER-QERARLAR-2]] §46
+
+- A4 frontend: **birlikdə** (frontend developer əsas ekranlar, Claude ayrı modullar + testlər) · qeydi olan kvartal/əkmə yalnız arxivlənir · hər bağa bank hesabı (kassa ayrı) · növbəti dalğa deploy-a hazırlıq.
+
+## [2026-10-20] lint | vault təmizliyi (5 hissəli read-only audit 2026-10-19-un icrası) → ~50 səhifə
+
+- Köhnə merge statusları repo `git reflog` merge-ləri ilə düzəldi (spec 3.03–3.16 «Kodda», PLAN-lar, CAVAB-GOZLEYIR, mvp-roadmap, index, 07); cavablanmış ⏳-lar bağlandı (§12, §30, §34, §36, §41); ziddiyyətlər (ADR-0009 valyuta/`payment_application`/Ziyan, ADR-0016 SECURITY DEFINER sayı, `farm_settings`, `lease_warn_days`, glossary adları, 3.17 kod adları) repo/owner qərarı ilə düzəldi — köhnə mətn ~~üstündən xətt~~ ilə qalır.
+- Brend Shoomla (§39/§45), frontend A4 (§46) uyğunlaşdırıldı; qırıq link `Sessions/2026-10-10--1036` 5 faylda düzəldi; boş `Untitled.canvas` silindi; [[code-sessions/OWNER-YOXLAMA]] «Açıq qərarlar» əlavə olundu.
+
+## [2026-11-03] lint | claude_design_logic_view (09-23 → 11-03) → vault · owner §48 → [[code-sessions/DIZAYN-UYGUNSUZLUQLAR-2026-11-03]]
+
+- **Mexaniki yoxlama (skript, `raw/` və dizayn `uploads/` xaric):** qırıq `[[link]]` — 0 (52 namizədin hamısı `raw/`-dakı mövcud fayllardır); yetim səhifə — 0 (yalnız dizayn `hesabat/` sənədləri link almır, onlar mənbədir və index-də qovluq kimi göstərilib); index-də olmayan səhifə — `code-sessions/PLAN-deploy` → əlavə olundu.
+- **Dizayn deltası (3 paralel read-only analiz, əsas iddialar mənbə ilə yoxlanıb):** dizayn wiki log-unda 09-23-dən sonra 320 yazı var + yeni hesabatlar (Backend vault analizi 10-17, Suvarma qəbul meyarları 10-19, Super Admin planı 10-28). Nəticə: 30 ziddiyyət (Z) + 16 dizayn qərarı backend-də yoxdur (Y). Owner qaydası §48: **kod və vault qalır**, hər bənd owner yoxlamasına → [[code-sessions/DIZAYN-UYGUNSUZLUQLAR-2026-11-03]]. 18 spec/ADR/concept faylının başına işarə qoyuldu.
+- **Düzəlişlər:** vault daxili ziddiyyət 3.14 «yığımsız sezon → avto Ziyan» ↔ ADR-0009/§34 Q5 c — 3.14 kodla uyğunlaşdı (~~üstündən xətt~~); tamamlanma şərti (owner 09-24) [[resume]] + [[syntheses/mvp-roadmap]]-ə; yeni kavram səhifələri [[concepts/tara]], [[concepts/phi-ve-gozleme-muddetleri]], [[concepts/dovr-kilidi]], [[concepts/gonderme-ve-saxlama-lotu]]; brend qovluğu index-də; OWNER-YOXLAMA, CAVAB-GOZLEYIR, OWNER-QERARLAR-2 §48.
+- **Silindi (owner icazəsi ilə):** `claude_design_logic_view/uploads/agri/` — vault-un 2026-10-14 tarixli nüsxəsi (229 MB, 898 .md). Eyni adlı səhifələr (NOW, index, CLAUDE) linkləri və axtarışı qarışdırırdı; dizayn sənədlərində yalnız mətn kimi adı çəkilir. Backup: `~/Documents/Obsidian/.backups/agri-design-uploads-agri-snapshot-2026-10-14.tar.gz` + `agri-vault-2026-11-03-prelint.tar.gz`.
+- **Toxunulmadı:** `raw/`, dizayn qovluğunun qalan hissəsi, kod.
+
+## [2026-11-04] lint | DIZAYN-UYGUNSUZLUQLAR sadə dildə yenidən yazıldı (hər sualda nümunə + a=kod / b=dizayn); Z-07 tara mənbələrlə araşdırıldı (IAS 16/2, IFRIC AP4A, taxes.gov.az); Z-15 «son ödəmə tarixi» kimi düzəldildi
+
+## [2026-11-04] query | owner sualları sadə dildə yeni səhifəyə → filed: code-sessions/SUALLAR-2026-11-04.md (köhnə səhifə Obsidian buferi ilə iki dəfə üstələndi); prototip datası agri-data-2026-11-03.json oxundu (46 kvartaldan 41-i QA/test) — Z-09, Z-14, Z-26 tövsiyələrinə təsir etdi

@@ -421,7 +421,7 @@ Təsdiq? (bəli / dəyişiklik: …)
 Prototip tək HTML fayldır və data brauzerdə saxlanılır; kimsə onu bu API üzərində yenidən yazmalıdır.
 D31 (dəvət linkinin ünvanı) bundan asılıdır.
 
-**✍️ CAVAB:** bu projede isleyen dostum. sonradan yazilacaq yeni heleki backend onde gedecek.
+**✍️ CAVAB:** bu projede isleyen dostum. sonradan yazilacaq yeni heleki backend onde gedecek. *(→ LINT 2026-10-20: əvəzləndi — [[code-sessions/OWNER-QERARLAR-2]] §46: **birlikdə** — komandadakı frontend developer əsas ekranları, Claude ayrı modulları və testləri yazır)*
 
 ### C8 — Brend adı (Novbar / Bağban / başqa) — backend-i bloklamır, tələsik deyil 🧑
 
@@ -529,7 +529,7 @@ umumiyyetle bu suallarin cavabini yeniden yoxlamaq ucun "/home/patriot/Documents
 | D26②–⑥                   | default + sonra Sahib dəyişə bilsin | Default-lar tövsiyə kimi. **Rolların Sahib tərəfindən dəyişdirilməsi** dizayn qovluğunda yoxlanır — 2026-08-10 qərarı (⚡#35: «6 statik rol, matris kodda») ilə ziddiyyət təşkil edir. → ✅ Dəq 5 = a (2026-09-24). |
 | C3                       | bəli                                | p95 ≤ 300 ms rəsmi büdcədir.                                                                                                                                                                                        |
 | Hüquq · A2 · backup · A3 | deploy səndədir                     | Claude deploy/hostinq/backup-a **qarışmır**; bu hissələr sənə aiddir.                                                                                                                                               |
-| A4 · C8                  | dostun, sonra · qalsın              | Backend öndə gedir.                                                                                                                                                                                                 |
+| A4 · C8                  | ~~dostun, sonra · qalsın~~ → A4 §46 birlikdə · C8 Shoomla (§39, §45) | Backend öndə gedir.                                                                                                                                                                                                 |
 | §6                       | 2-dən başqa hamısı                  | 1, 3–15 icra olunur. **Bax dəqiqləşdirmə 3.**                                                                                                                                                                       |
 | AGENTS.md                | lazımdırsa                          | Claude yalnız işini sürətləndirərsə yeniləyəcək.                                                                                                                                                                    |
 
@@ -980,7 +980,7 @@ Plan: [[code-sessions/PLAN-materials]] (M-1…M-16) — «Owner-ə deyilməli» 
 - a) Owner/komanda ayrıca yazır (API + OpenAPI hazırdır).
 - b) Claude `agri-web/` qovluğunda yazsın (Figma MVP dizaynı əsasında) — ayrıca plan və stack qərarı lazımdır.
 
-**✍️ CAVAB:** a
+**✍️ CAVAB:** ~~a~~ → əvəzləndi: [[code-sessions/OWNER-QERARLAR-2]] §33 (2026-10-05, «Claude yazacaq»), sonra **§46 (2026-10-19): **birlikdə** — komandadakı frontend developer əsas ekranları, Claude ayrı modulları və testləri yazır** (LINT 2026-10-20)
 
 **Q2 — Backend-də növbəti iş?**
 - a) **`accounts` minimumu:** ÖD- ödəniş (təchizatçıya borc, veriləcək xərc/haqq ödənişi, müştəridən alınan), tərəf balansları (açılış borcu daxil), R-01 ödəniş çıxışında. Aging, netting, maaş (MW-) — sonra. **(default — planlaşdırmaya başlayıram)**
