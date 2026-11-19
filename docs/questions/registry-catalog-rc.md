@@ -1,5 +1,7 @@
 # Sahibə suallar: qrup RC (Reyestr kataloq tabları, AR-02 hissə 1)
 
+> **2026-11-19: bu faylı cavablamayın.** Açıq qalan suallar yenidən yoxlanıb və bir faylda toplanıb: `docs/questions/OPEN-2026-11-19.md`. Həll olunanlar orada cədvəldədir.
+
 Yazılıb: 2026-11-18, sessiya 38 («Group run order», repo `CLAUDE.md`). Cavabları yalnız bu faylda gözləyirəm.
 
 Necə cavablamalı: hər sualın altındakı «Cavab:» sətrinə hərf (a / b / c) və ya öz sözlərinizi yazın. Boş qalan sətir =

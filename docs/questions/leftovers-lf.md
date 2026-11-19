@@ -1,5 +1,7 @@
 # Sahibə suallar: qrup LF (Torpaq, Sahə işləri və Materiallarda qalan işlər)
 
+> **2026-11-19: bu faylı cavablamayın.** Açıq qalan suallar yenidən yoxlanıb və bir faylda toplanıb: `docs/questions/OPEN-2026-11-19.md`. Həll olunanlar orada cədvəldədir.
+
 Yazılıb: 2026-11-19 («Group run order», addım 2, repo `CLAUDE.md`). Cavabları yalnız bu faylda gözləyirəm.
 
 Nömrələr Q391-dən başlayır: son sual Q384 idi (`MORNING_QUESTIONS.md:1757`), başqa sessiya bu arada yeni sual əlavə

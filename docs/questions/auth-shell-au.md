@@ -1,5 +1,7 @@
 # Sahibə suallar: qrup AU (Reyestr tərəflərində qalanlar, bağ seçicisi, giriş və başlıq)
 
+> **2026-11-19: bu faylı cavablamayın.** Açıq qalan suallar yenidən yoxlanıb və bir faylda toplanıb: `docs/questions/OPEN-2026-11-19.md`. Həll olunanlar orada cədvəldədir.
+
 Yazılıb: 2026-11-19 («Group run order», addım 2, repo `CLAUDE.md`). Cavabları yalnız bu faylda gözləyirəm.
 
 Nömrələr Q421-dən başlayır: son sual Q406 idi (`MORNING_QUESTIONS.md:1819`), başqa sessiya bu arada Q407 .. Q420

@@ -1,5 +1,7 @@
 # Sahibə suallar: qrup FC (Maliyyə: yarımçıq qalan funksiyalar və xırda fərqlər)
 
+> **2026-11-19: bu faylı cavablamayın.** Açıq qalan suallar yenidən yoxlanıb və bir faylda toplanıb: `docs/questions/OPEN-2026-11-19.md`. Həll olunanlar orada cədvəldədir.
+
 Yazılıb: 2026-11-19 («Group run order», addım 2, repo `CLAUDE.md`). Cavabları yalnız bu faylda gözləyirəm.
 
 Nömrələr Q371-dən başlayır: son sual Q360 idi (`MORNING_QUESTIONS.md`), başqa sessiya bu arada yeni sual əlavə edə

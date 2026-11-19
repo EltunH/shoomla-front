@@ -1,5 +1,7 @@
 # Sahibə suallar: qrup RS (Reyestr hissə 2: İşçilər, Günəmuzd kateqoriyaları, Sistem girişi & Rollar, Tənzimləmələr; AR-02 hissə 2)
 
+> **2026-11-19: bu faylı cavablamayın.** Açıq qalan suallar yenidən yoxlanıb və bir faylda toplanıb: `docs/questions/OPEN-2026-11-19.md`. Həll olunanlar orada cədvəldədir.
+
 Yazılıb: 2026-11-18, sessiya 38 («Group run order», addım 2, repo `CLAUDE.md`). Cavabları yalnız bu faylda gözləyirəm.
 
 Nömrələr Q300-dən başlayır: RC6 / RC7 qurularkən yeni suallar Q278-dən sonrakı nömrələri ala bilər, toqquşma olmasın
