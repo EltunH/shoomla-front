@@ -888,10 +888,20 @@ export function CompleteDialog({
   const attendeeChoices = lookups.employees.filter(
     (person) => person.payMode !== 'HOURLY' && person.payMode !== 'DAILY',
   );
-  const personOptions = lookups.people.map((person) => ({
+  const toOption = (person: (typeof lookups.people)[number]) => ({
     value: person.id,
     label: person.isMe ? t('fieldWork.me', { name: person.name }) : person.name,
-  }));
+  });
+  const personOptions = lookups.people.map(toOption);
+  // «Ödəyən»: only staff with the kassa-out permission (R-53, P:15427, P:16186; the backend's flag, AN-91). The
+  // signed-in user stays: the app has no flag for system users yet (AN-265).
+  const payerOptions = lookups.people
+    .filter(
+      (person) =>
+        person.isMe ||
+        lookups.employees.some((item) => item.id === person.id && item.canPayOut !== false),
+    )
+    .map(toOption);
   const varietyOptions = planted.map((id) => ({ value: id, label: lookups.varietyName(id) }));
   const batchOptions = spendable.map((item) => ({ value: item.id, label: batchLabel(item) }));
   const staff = useNewStaff();
@@ -1671,7 +1681,7 @@ export function CompleteDialog({
                           {...control}
                           control={form.control}
                           name="paidById"
-                          options={personOptions}
+                          options={payerOptions}
                           placeholder={t('fieldWork.complete.personPlaceholder')}
                           emptyText={t('fieldWork.complete.noMatch')}
                           add={staff.add(entry.farmId, (id) =>

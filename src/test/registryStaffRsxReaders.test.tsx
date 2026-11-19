@@ -94,3 +94,22 @@ test('RSX-1: the attendance sheet keeps a leaver and a switched-off person, drop
   expect(within(card).getByRole('button', { name: /Tural Həsənov/ })).toBeInTheDocument();
   expect(within(card).queryByRole('button', { name: /Vasif Məmmədov/ })).toBeNull();
 });
+
+test('RSX-3: «Tamamla» lists as the wage «Ödəyən» only people who may pay, the signed-in Sahib first (P:16186, P:15427)', async () => {
+  useFarmScopeStore.setState({ selection: 'f1' });
+  signInAs('sahib@shoomla.az');
+  const { user } = renderApp(MODULE_PATHS.fieldWork);
+  await screen.findByRole('heading', { name: t('fieldWork.journal.title') });
+  const row = (await screen.findByText('Sİ-011')).closest('tr')!;
+  await user.click(within(row).getByRole('button', { name: t('fieldWork.journal.complete') }));
+  const host = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
+  const me = t('fieldWork.me', { name: 'Elçin Şəfa' });
+  expect(await optionsOf(user, host, startsWith(t('fieldWork.complete.paidBy')))).toEqual([
+    me,
+    'Elşən Quliyev',
+    'Rauf Hüseynov',
+  ]);
+  expect(await optionsOf(user, host, startsWith(t('fieldWork.complete.assignedBy')))).toEqual(
+    expect.arrayContaining([me, 'Kamran Əliyev']),
+  );
+});
