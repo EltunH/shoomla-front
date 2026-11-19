@@ -137,3 +137,59 @@ a type without a price.
 
 The void of a tara sale (what happens to its receipts), the sale detail lines for tara (none seen), the PHI / lot
 blocks together with tara, Menecer.
+
+## Build (2026-11-19, commit 45ef699; bundle budget 93073de)
+
+Final status per element row: built 4 (T-1, T-19, T-20, T-22), api-need 18 (T-2 .. T-18, T-21: AN-90 / AN-122, the
+mock carries them), coming-soon 0, deferred 0, n-a 0. Code: `src/features/finance/components/IncomeDrawer.tsx` (block
+from the `role="switch"` button, gate in `canSave`, the farm reset, the `taraLines` 422), preview schema `tara`
+(`src/features/finance/schemas.ts`), request `taraLines` (`types.ts`), mock `saleTara` / `writeSaleTara` and the
+`taraLines` check in `incomeViolation` (`src/mocks/handlers/finance.ts`). Finance reads no materials tara query: types,
+balances, the over check and the values are the sale preview's (boundary `taraApi.ts:3`; lint green).
+
+| id   | final           | note                                                                                                       |
+| ---- | --------------- | ---------------------------------------------------------------------------------------------------------- |
+| T-1  | built           | box reused, `ComingSoon` removed; 744 × 47 off (prototype 744 × 47)                                        |
+| T-2  | api-need AN-90  | switch 36 × 20 #16a34a / #cbd5e1, `aria-checked`; the whole row is the button                              |
+| T-3  | api-need AN-90  | on → one line; on again keeps the lines, with none a fresh line (`giTaraTgl` P:15700)                      |
+| T-4  | api-need AN-90  | amber line once the preview answers an empty type list                                                     |
+| T-5  | api-need AN-90  | native select of the farm's active types                                                                   |
+| T-6  | api-need AN-90  | `type=number min=0` 78 wide «say»; decimals pass                                                           |
+| T-7  | api-need AN-90  | «Qayıdır» #16a34a / «Qayıtmır» #b45309, 11px / 700, `aria-pressed`                                         |
+| T-8  | api-need AN-90  | «anbarda: N» from `tara.types[].inFarmMilli`                                                               |
+| T-9  | api-need AN-90  | × «Sətri sil» (`aria-label`, `title`)                                                                      |
+| T-10 | api-need AN-90  | «Anbarda bu qədər yoxdur.» 11px / 600 #dc2626 from `lines[].isOver`; lines of one type add up (owner Q380) |
+| T-11 | api-need AN-122 | value line 10.5px / 600 #b45309 from `lines[].value`, only with a count (Q373 a)                           |
+| T-12 | api-need AN-122 | no-price line for an unpriced type only (Q373 a)                                                           |
+| T-13 | api-need AN-90  | «Tara sətri»                                                                                               |
+| T-14 | api-need AN-90  | help text                                                                                                  |
+| T-15 | api-need AN-122 | gate: off, or ≥ 1 line, each a type, a count > 0 and not over; the backend repeats (422 `taraLines`)       |
+| T-16 | api-need AN-90  | mock: one receipt per line, `gonder` / `satis`, farm → customer, sale date, the note                       |
+| T-17 | api-need AN-90  | mock: one retro «Qablaşdırma» expense, party the customer, `shipmentIds [sale]`, note with the TA ids      |
+| T-18 | api-need AN-90  | audit rows are the backend's (the mock has no audit store)                                                 |
+| T-19 | built           | toast «{GS} — gəlir qeyd olundu» reused                                                                    |
+| T-20 | built           | `isSale` reused                                                                                            |
+| T-21 | api-need AN-90  | a farm change starts the lines again with that farm's first type                                           |
+| T-22 | built           | writers only, reused                                                                                       |
+
+Tests (seen red first): `src/test/financeIncomeTaraFc2.test.tsx` 13 tests (B-1 .. B-18, B-21 and the mock rules).
+
+Live (`node scripts/parity/s3-fc/fc2-app.mjs {1280|390} block`, `1280 save`; `scripts/parity/s3-fc/out/fc2-app-*.txt`):
+on → «Plastik yeşik», options «Plastik yeşik, Taxta palet, Bim», «anbarda: 43», «Qayıdır» green; '' / 0 grey; 99999 the
+over line; «Qayıtmır» without a count no line; 3 → «Dəyəri mayaya yazılacaq: 9 ₼ …»; Taxta palet «anbarda: 11», 45 ₼;
+two rows, × on both (switch on, grey), off / on → one fresh row; Şamaxı Bağı «Plastik yeşik, Bim» «anbarda: 50»;
+«Xidmət / Digər gəlir» no switch. 390: box 342 × 80 off (prototype 342 × 80), on 342 × 253 with the row wrapped (owner
+Q382), no sideways scroll. Save (Fuji 10 × 2, Bakı Marketləri, 2 Plastik yeşik + 1 Taxta palet «Qayıtmır»): one POST,
+toast «GS-008 — gəlir qeyd olundu», drawer closed, GS-008 first row.
+
+Readers checked live: Məsrəf MS-062 «19.11.2026 Qablaşdırma … qeyd: Export tarası — 1 Taxta palet (TA-036) · satış:
+GS-008 köhnə qeyd 15 ₼», no «Ödə»; Kassa no MS-062 row (the sale's own +20 ₼ only); the sale's load card lists «MS-062 ·
+Qablaşdırma»; Tara balances Quba 681, Bakı 37 (+2), types «Plastik yeşik bağda 41 · kənarda 37», «Taxta palet bağda 10 ·
+kənarda 8»; journal TA-036 «Satışla çıxış … Satış yükü ilə — GS-008 · qayıtmır», TA-035 «Göndərmə …»; receipt detail
+TA-036 «Dəyər 15 ₼», «Pul qeydi Mayaya yazılıb — MS-062»; the void of MS-062 → «Say balansı köhnə qaldı … TA-036»; the
+void of GS-008 → the receipts stay (the prototype case not verified).
+
+Left: Escape closes the drawer (owner OQ-18); the 390 row wraps (Q382); the Məsrəf row text of a load-linked expense
+is the generic «Ümumi bağ xərci — …», not the prototype «Göndərmə xərci — GS · satışın partiya kartına düşür» (Q383,
+every load cost, not this block). Not verified live: tara amortisation in Maya and the «qayıtmır» alert age after the
+sale, the PHI / lot blocks together with tara, Mühasib and Baxış (reused gates, unit tests elsewhere).

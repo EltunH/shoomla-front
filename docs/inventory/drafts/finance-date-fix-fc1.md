@@ -133,3 +133,52 @@ MS-002 voidable, purchases seeded).
 The labour-row and fuel-stock records with the box (no such record opened); the audit row text in the prototype Audit
 module (read from P:16102 only); Menecer (no Menecer role in the prototype, `Finance Tabs Logic.md` §4); the app Modal's
 Escape behaviour for this dialog today.
+
+## Build (2026-11-19, commit 571724a)
+
+Final status per element row: built 5 (D-1, D-2, D-3, D-10, D-14), api-need AN-108 13 (D-4 .. D-9, D-11 .. D-13,
+D-15 .. D-18; the mock carries them), coming-soon 0, deferred 0, n-a 0. The table above keeps the draft statuses; the
+code per row:
+
+| id   | final           | where                                                                                                                                                    |
+| ---- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D-1  | built           | `src/features/finance/components/ExpenseDetailDialog.tsx` `DateFix` (reuses `BLOCK`, `BLOCK_TITLE`)                                                      |
+| D-2  | built           | mock `dateFixOf` (`src/mocks/handlers/finance.ts:3887`): null for a void record or a purchase; schema `dateFix` replaces `editable`                      |
+| D-3  | built           | `ExpenseDetailDialog.tsx` no-edit text when `dateFix` is null                                                                                            |
+| D-4  | api-need AN-108 | `DateFix` controlled input (draft, starts at the record date)                                                                                            |
+| D-5  | api-need AN-108 | `DateFix` `isDirty`: non-empty and different                                                                                                             |
+| D-6  | api-need AN-108 | `Button` disabled (#cbd5e1, `cursor:not-allowed`) on a refusal                                                                                           |
+| D-7  | api-need AN-108 | lock line from `dateFix.lockedThrough` (old or new date); `PeriodLockDialog` refetches the details after a lock save                                     |
+| D-8  | api-need AN-108 | payment line from `dateFix.latestAllowed`; lock line first                                                                                               |
+| D-9  | api-need AN-108 | no future check, no FIFO check (owner Q379: outgoing payments only)                                                                                      |
+| D-10 | built           | hint reused                                                                                                                                              |
+| D-11 | api-need AN-108 | mock `PATCH …/business-date` (`finance.ts:4117`): event date, or `db.wageDates` for a wage / driver record; audit is the backend's (no mock audit store) |
+| D-12 | api-need AN-108 | one toast «Tarix yeniləndi: {dmy}» (Q371 a)                                                                                                              |
+| D-13 | api-need AN-108 | the answer is the detail (`setQueryData`), the draft resets                                                                                              |
+| D-14 | built           | «Bağla» drops the draft; Escape and an outside click close the dialog (owner OQ-18, app rule; the prototype keeps it)                                    |
+| D-15 | api-need AN-108 | box for `financePermissions().canWrite` only (Q372 a); the mock guards WRITERS (403)                                                                     |
+| D-16 | api-need AN-108 | no box under «Bütün bağlar» (`useSelectedFarm().isAllFarms`, Q372 a, OQ-2 c)                                                                             |
+| D-17 | api-need AN-108 | `useSetBusinessDateMutation` invalidates every finance read and the party reads                                                                          |
+| D-18 | api-need AN-108 | 390: card 350, box 302 × 134 (the prototype's figures)                                                                                                   |
+
+Tests (seen red first): `src/test/financeDateFixFc1.test.tsx` 16 tests (B-1 .. B-22 and the mock rules); updated
+`src/test/finance.test.tsx` (the input is enabled, `dateFix` instead of `editable`).
+
+Live (`node scripts/parity/s3-fc/fc1-app.mjs {1280|390} base`, `1280 flow`, `1280 readers`, `1280 roles`; outputs
+`scripts/parity/s3-fc/out/fc1-app-*.txt`): MS-002 detail 880 × 599, box 812 × 102, input 136 × 35 «2026-09-15», no
+button untouched / after Tab / same date / empty; a changed date «Tarixi saxla» 97 × 33 #16a34a 12.5px / 700; 2099 green;
+after the payment ÖD-005 (20.10.2026) 2026-10-21 → the payment line 11.5px #b91c1c and a disabled #cbd5e1 button, the
+payment day green; lock 20.09.2026 → the lock line (also over the payment line); a double click → one PATCH, one toast
+«Tarix yeniləndi: 01.10.2026», the modal stays with «01.10.2026 · Elçin Şəfa»; 390: card 350, box 302 × 134.
+Readers: Məsrəf row MS-001 «01.10.2026», Kassa journal «01.10.2026 Məsrəf — Kommunal · MS-001», party detail «1 200 ₼ ·
+01.09.2026», Gəlir row GS-001 «05.10.2026», Sərmayə row SR-001 «06.10.2026», reopen shows the stored date. Roles:
+Mühasib box; Baxış, Menecer and «Bütün bağlar» no box; MS-006 (void) the no-edit text; MS-021 (wage) and GS-001 (sale)
+the box.
+
+Found by the live run and fixed with a red test: a lock saved in the session left the record details with the old
+`dateFix` (MS-002 showed no lock line) → the lock dialog now refetches the details.
+
+Left: Escape closes the dialog (owner OQ-18, app rule); the grey button is disabled, not a dead pointer (app rule);
+Maya explain «Tarix» checked by the mock test (MS-060 driver record), not found in the three Maya explain lines opened
+live (not verified live); the shipment card and the period lock dialog's open-works check not opened after a date fix
+(not verified live).

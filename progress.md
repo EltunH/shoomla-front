@@ -53,6 +53,20 @@
 
 ## RESUME HERE (next session)
 
+Group FC step 3, slices FC1 and FC2 built (2026-11-19, not pushed, no gate). FC1 `571724a` feat(finance): «TARİXİ
+DÜZƏLT» works on the mock: `PATCH /v1/finance/events/{id}/business-date` (AN-108 extension in `docs/API_NEEDS.md`),
+the detail's `dateFix {lockedThrough, latestAllowed}` drives the lock line (old or new date) before the payment line
+(earliest outgoing named payment, Q379), one toast (Q371 a), writers only and no box under «Bütün bağlar» (Q372 a); a
+wage / driver record keeps its own date (`db.wageDates`); the live run found a stale lock in the open details, fixed
+red-first (the lock dialog refetches the details). FC2 `45ef699` feat(finance): the Gəlir drawer tara block (switch,
+lines, «Qayıdır» / «Qayıtmır», «anbarda», value line with a count only, Q373 a; the over check adds the lines of one
+type, Q380) from the sale preview `tara` (AN-122 / AN-90 extension; finance reads no materials tara query); the sale
+writes the TA receipts and the retro «Qablaşdırma» expense linked to the load. Budget `93073de` 885 -> 890 KB. Tests
+`src/test/financeDateFixFc1.test.tsx` (16), `src/test/financeIncomeTaraFc2.test.tsx` (13); live outputs
+`scripts/parity/s3-fc/out/fc1-app-*.txt`, `fc2-app-*.txt`; each draft's «Build» section has the final row status.
+Questions Q379 .. Q383 in `MORNING_QUESTIONS.md` (Q383: the Məsrəf text of load-linked expenses, a later slice). Next:
+FC3 exports, FC4 tons, FC5 nits, then the one group gate.
+
 RS pre-gate reader checks (2026-11-19, not pushed, no gate). Live runs at 1280 / 390 on the 5173 server of the
 screens outside the registry that read what RS writes, scripts `scripts/parity/s3-rs/rsx-*.mjs` (shared `rsx-lib.mjs`
 on top of `s3-rc/rcx-lib.mjs`), outputs `out/rsx-*.txt` (`*-prefix.txt` = before the fixes), no RELOAD. Three

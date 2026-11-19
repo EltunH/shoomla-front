@@ -728,7 +728,10 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      «TARİXİ DÜZƏLT» (OQ-1 a), FC2 D-10 Gəlir tara block, FC3 F-16 / Y-10 exports `fin` / `maya` / `mayaiz`, FC4
      F2-07 tons in lots and shipments (OQ-15), FC5 nits (F-9, F-13, F-14, F-6, C-2, C-3, M-21, Y-6, F2-03, F2-09,
      D-18, M-17). Step 1 inventories + prototype live runs (`docs/inventory/drafts/finance-*-fc*.md`,
-     `scripts/parity/s3-fc/`) and step 2 question file `docs/questions/finance-fc.md` (from Q371): in_progress.
+     `scripts/parity/s3-fc/`) and step 2 question file `docs/questions/finance-fc.md` (from Q371): complete. Step 3
+     build: FC1 built (`571724a`, date fix on the mock, AN-108 extension, Q371 a / Q372 a), FC2 built (`45ef699`,
+     tara block, AN-122 / AN-90 extension, Q373 a; budget `93073de` 885 -> 890 KB); new questions Q379 .. Q383 in
+     `MORNING_QUESTIONS.md`; FC3, FC4, FC5 pending; group gate after FC5 (not run). Status: in_progress.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

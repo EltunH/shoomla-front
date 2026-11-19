@@ -1707,3 +1707,49 @@ proto|app [width]`).
   back (B-31). Built: a. Choices: a) keep the typed value with the error; b) put the stored value back and show the
   error. Default: a.
 - Cavab:
+
+### Q379 - FC1: the date fix limit reads outgoing payments only
+
+- Added 2026-11-19 (slice FC1). The prototype refuses a new date after the earliest OUTGOING payment that names the
+  record (`fdMinPay`, `p.dir==='out'`, P:16095); a sale's incoming payments (its beh, a named «Ödəniş al») set no
+  limit. AN-108 says «not after the earliest targeted payment» without a direction. Built: a (the mock's
+  `dateFix.latestAllowed` reads outgoing payments). Choices: a) as the prototype, outgoing only; b) every named
+  payment, so a sale cannot move after its beh or collection. Default: a.
+- Cavab:
+
+### Q380 - FC2: lines of one tara type add up against the farm balance
+
+- Added 2026-11-19 (slice FC2). The prototype checks each tara row alone against the farm balance (P:15565, P:15691):
+  two rows of 30 «Plastik yeşik» with 43 in the farm both pass and the balance goes to −17. The backend blocks a
+  negative balance («mənfi yazı BLOK», `3.07-materials.md:243`). Built: a (the preview adds the rows of one type and
+  marks the row that passes the balance «Anbarda bu qədər yoxdur.»). Choices: a) keep; b) as the prototype, row by row
+  (the backend would still refuse the save). Default: a.
+- Cavab:
+
+### Q381 - FC2: the text when the backend refuses the tara lines
+
+- Added 2026-11-19 (slice FC2). The prototype has no refused save (local data). When the balance moved meanwhile the
+  app shows the toast «Tara anbarda çatmır — sətirləri yoxlayın, qalıq yeniləndi.», asks the preview again (the row
+  gets «Anbarda bu qədər yoxdur.») and keeps the drawer and its lines. Built: a. Choices: a) keep the text; b) your
+  wording (write it in «Cavab»). Default: a.
+- Cavab:
+
+### Q382 - FC2: the tara row on a phone
+
+- Added 2026-11-19 (slice FC2). At 390 px the prototype row stays on one line (type, count 78, the two buttons,
+  «anbarda» 90, ×: 351 px of fixed parts in a 312 px row), so the type select shrinks to nothing
+  (`out/fc2-proto-390-block.txt` box 342 × 219). The app wraps the row on a phone: the select keeps a readable width
+  and the rest goes to a second line (box 342 × 253, no sideways scroll, `out/fc2-app-390-block.txt`). Built: a.
+  Choices: a) keep the wrap; b) one line as the prototype. Default: a.
+- Cavab:
+
+### Q383 - FC2: the Məsrəf row text of an expense linked to a load
+
+- Added 2026-11-19 (slice FC2, found in the live run). The prototype lists the automatic tara expense as «Göndərmə
+  xərci — GS-041 · satışın partiya kartına düşür · qeyd: Export tarası — …» (live T-8). The app lists every
+  load-linked expense (`shipmentIds`, this one and the ones «+ Xərc əlavə et» writes) with the generic scope «Ümumi bağ
+  xərci — Quba Bağı · qeyd: …» (`out/fc2-app-1280-save.txt`); the load card itself shows it («MS-062 · Qablaşdırma»).
+  Not built in FC2 (it is the Məsrəf list text of every load cost, not the tara block). Choices: a) a later slice
+  builds the prototype text for load-linked rows (the backend's description, AN-93); b) keep the generic text.
+  Default: a.
+- Cavab:
