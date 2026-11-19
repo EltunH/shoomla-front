@@ -12,7 +12,15 @@ import {
 import { env } from '@/shared/config/env';
 import { formatOrdinalAz } from '@/shared/lib/format';
 import { db, withFigures } from '../db';
-import { FARM_SETTINGS, LAKES, PRODUCTS, USERS } from '../fixtures';
+import {
+  FARM_LIMITS,
+  FARM_SETTINGS,
+  FARMS,
+  LAKES,
+  newFarmSettings,
+  PRODUCTS,
+  USERS,
+} from '../fixtures';
 import { groupSectionCounts, parcelRows, parcelRuleViolation } from '../land';
 import { applyImpact, parcelImpact } from '../parcelImpact';
 import { createdNote, editNote, renumberNote } from '../parcelNotes';
@@ -29,6 +37,13 @@ import { apiError, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
 import { tenureBodySchema, tenureCard, tenureViolation } from '../tenure';
 import { parcelTimeline } from '../timeline';
+import { ACCOUNTS, orgUsers } from '../users';
+import { nameKey } from './parties';
+
+const farmCreateSchema = z.object({
+  name: z.string().trim().min(1),
+  location: z.string().nullish(),
+});
 
 const timelineGroupSchema = z.enum(['ALL', 'FIELD_WORK', 'PLANTING', 'STRUCTURE']);
 
@@ -398,6 +413,39 @@ export const landHandlers = [
     );
     if (!farm) return apiError(404, 'NOT_FOUND', 'Farm not found');
     return ok({ id: farm.id, name: farm.name, ...rollupOf([farm.id]) });
+  }),
+
+  // «Yeni bağ» (3.03-land.md:39 S M, U3 a user who holds every orchard; AN-155). The organisation's farm limit is a 422
+  // `R-51` (3.03:136; mock limits in FARM_LIMITS); a used name in the organisation a 422 on `name` (AN-155 addition: the
+  // prototype creates a second «Quba Bağı», P:8641-8646). Every user of the organisation who holds all orchards gets it.
+  http.post(`${v1}/farms`, async ({ request }) => {
+    const denied = guard(request, WRITERS);
+    if (denied) return denied;
+    const creator = userFromRequest(request);
+    if (!creator || creator.farmIds.length > 0) return apiError(403, 'FORBIDDEN', 'forbidden_farm');
+    const body = farmCreateSchema.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const name = body.data.name.trim();
+    const org = orgUsers(creator.id);
+    const orgFarms = [
+      ...new Map(org.flatMap((user) => user.farms).map((farm) => [farm.id, farm])).values(),
+    ];
+    if (orgFarms.some((farm) => nameKey(farm.name) === nameKey(name))) {
+      return apiError(422, 'VALIDATION', 'Farm name already exists', {
+        details: { field: 'name' },
+      });
+    }
+    const limit = FARM_LIMITS[ACCOUNTS[creator.id]?.orgId ?? ''] ?? 1;
+    if (orgFarms.filter((farm) => farm.status === 'ACTIVE').length >= limit) {
+      return apiError(422, 'VALIDATION', 'Farm limit reached', { rule: 'R-51' });
+    }
+    const farm = { id: `f-${crypto.randomUUID()}`, name, status: 'ACTIVE' as const };
+    const holders = org.filter((user) => user.farmIds.length === 0);
+    // The demo organisation's users share FARMS, which the finance, plantings and Tara mocks read too.
+    if (holders.some((user) => user.farms === FARMS)) FARMS.push(farm);
+    for (const user of holders) if (user.farms !== FARMS) user.farms = [...user.farms, farm];
+    FARM_SETTINGS[farm.id] = { ...newFarmSettings(), updatedAt: new Date().toISOString() };
+    return ok({ ...farm, location: body.data.location?.trim() || null }, 201);
   }),
 
   http.get(`${v1}/parcels`, ({ request }) => {

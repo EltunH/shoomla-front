@@ -1,0 +1,122 @@
+import { Trees } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import { errorMessageKey, isApiError } from '@/shared/api';
+import { MODULE_PATHS } from '@/shared/config/routes';
+import { useInFlight } from '@/shared/lib/useInFlight';
+import { Button, Callout, Field, Input, Modal, toast } from '@/shared/ui';
+import { useCreateFarmMutation } from '../api/farms';
+import { useFarmScopeStore } from '../store/useFarmScopeStore';
+
+const NAME_MIN = 2;
+
+/**
+ * «Yeni bağ» (P:6819-6837, P:8636-8646): the name (2 trimmed characters) and an optional region. A save selects the new
+ * orchard and opens Bağlar & Torpaq on its empty state. The backend refuses a used name and the full farm limit
+ * (422 `R-51`, owner Q425 a): both stay in the form. The licence counter is Phase SA (owner N1 a, Q427).
+ */
+export function FarmCreateDialog({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const select = useFarmScopeStore((state) => state.select);
+  const create = useCreateFarmMutation();
+  const inFlight = useInFlight();
+  const [name, setName] = useState('');
+  const [region, setRegion] = useState('');
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [limitError, setLimitError] = useState(false);
+  const canSave = name.trim().length >= NAME_MIN;
+
+  const save = () =>
+    inFlight.run(() =>
+      create.mutateAsync(
+        { name: name.trim(), location: region.trim() || null },
+        {
+          onSuccess: (farm) => {
+            select(farm.id);
+            void navigate(MODULE_PATHS.orchards);
+            toast.success(t('shell.farmCreate.saved'));
+            onClose();
+          },
+          onError: (error) => {
+            if (isApiError(error) && error.code === 'VALIDATION' && error.rule === 'R-51') {
+              setLimitError(true);
+            } else if (isApiError(error) && error.code === 'VALIDATION' && error.field === 'name') {
+              setNameError(t('shell.farmCreate.duplicate'));
+            } else {
+              toast.error(t(errorMessageKey(error)));
+            }
+          },
+        },
+      ),
+    );
+
+  return (
+    <Modal
+      open
+      onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      variant="confirm"
+      grows
+      title={t('shell.farmCreate.title')}
+      icon={
+        <span className="flex size-[38px] flex-none items-center justify-center rounded-[10px] bg-brand-50">
+          <Trees aria-hidden className="size-[18px] text-brand-600" />
+        </span>
+      }
+      footer={
+        <>
+          <Button variant="secondary" size="lg" onClick={onClose} disabled={inFlight.pending}>
+            {t('shell.farmCreate.cancel')}
+          </Button>
+          <Button
+            type="submit"
+            form="farm-create-form"
+            size="lg"
+            disabled={!canSave}
+            loading={inFlight.pending}
+          >
+            {t('shell.farmCreate.save')}
+          </Button>
+        </>
+      }
+    >
+      <form
+        id="farm-create-form"
+        noValidate
+        className="flex flex-col gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (canSave) save();
+        }}
+      >
+        {limitError && <Callout tone="danger">{t('shell.farmCreate.limit')}</Callout>}
+        <Field label={t('shell.farmCreate.name')} error={nameError ?? undefined}>
+          {(control) => (
+            <Input
+              {...control}
+              value={name}
+              onChange={(event) => {
+                setName(event.target.value);
+                setNameError(null);
+                setLimitError(false);
+              }}
+              placeholder={t('shell.farmCreate.namePlaceholder')}
+            />
+          )}
+        </Field>
+        <Field label={t('shell.farmCreate.region')} showOptional>
+          {(control) => (
+            <Input
+              {...control}
+              value={region}
+              onChange={(event) => setRegion(event.target.value)}
+              placeholder={t('shell.farmCreate.regionPlaceholder')}
+            />
+          )}
+        </Field>
+        <p className="text-[11.5px] leading-normal text-subtle">{t('shell.farmCreate.note')}</p>
+      </form>
+    </Modal>
+  );
+}

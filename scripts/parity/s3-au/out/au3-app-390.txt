@@ -1,0 +1,22 @@
+M: {"box":"248x154 at y 56","rows":["Bütün bağlar | Təşkilat :: 34h","Quba Bağı | Bağ :: 34h","Şamaxı Bağı | Bağ :: 34h","Yeni bağ yarat :: 34h"]}
+F open: {"box":"350x352","text":["Yeni bağ","Bağın adı","Bölgə (istəyə bağlı)","Bağ yaradılandan sonra ilk kvartalı torpaq səhifəsindəki bələdçi ilə əlavə edəcəksiniz.","İmtina","Bağı yarat"],"inputs":["|ph=məs. Xaçmaz Bağı","|ph=məs. Xaçmaz rayonu"],"save":"disabled rgb(203, 213, 225)"}
+F name «A»: "disabled rgb(203, 213, 225)"
+F name « A »: "disabled rgb(203, 213, 225)"
+F name «AB»: "enabled rgb(22, 163, 74)"
+F name « A B »: "enabled rgb(22, 163, 74)"
+F reopened inputs: ["|ph=məs. Xaçmaz Bağı","|ph=məs. Xaçmaz rayonu"]
+D: {"form":["Yeni bağ","Bağın adı","Bu adda bağ artıq var.","Bölgə (istəyə bağlı)","Bağ yaradılandan sonra ilk kvartalı torpaq səhifəsindəki bələdçi ilə əlavə edəcəksiniz.","İmtina","Bağı yarat"],"toasts":[]}
+S: {"posts":1,"toasts":["✓","Yadda saxlanıldı","×"],"label":"AU Xaçmaz Bağı","path":"/orchards","main":["Bağlar & Torpaq","Bağlar, kvartal siyahısı və sahələr","Filtr","İxrac","Kvartal əlavə et","TERMİNOLOGİYA","Kvartal","Seksiya"]}
+S menu: {"box":"248x188 at y 56","rows":["Bütün bağlar | Təşkilat :: 34h","Quba Bağı | Bağ :: 34h","Şamaxı Bağı | Bağ :: 34h","AU Xaçmaz Bağı | Bağ :: 34h","Yeni bağ yarat :: 34h"]}
+R land: {"lines":["Bağlar & Torpaq","Bağlar, kvartal siyahısı və sahələr","Filtr","İxrac","Kvartal əlavə et","TERMİNOLOGİYA","Kvartal","Seksiya","Bu bağda hələ kvartal yoxdur","Başlamaq üçün ilk kvartal qeydini yaradın: yer və meyvə → cərgələr → seksiya → materiallar. Sonra əkmələri qeyd edib sahə işlərinə keçə bilərsiniz."],"errors":[]}
+R plantings: {"lines":["Əkmələr & Mövsümlər","Çoxillik əkmələr və illik məhsul mövsümləri","Yeni əkmə","Əkili sahə","0,0 ha","0 kvartal","Ağac","0","0 sort","Bu sezon yığım"],"errors":[]}
+R field work: {"lines":["Sahə işləri","İşçi + briqadir plan→fakt; tamamlanan iş aqronomik jurnala düşür","İmport","İxrac","Yeni iş qeydi","Jurnal","Davamiyyət tabeli","Sahə işləri jurnalı","— briqadir səhər (plan) → axşam (fakt); tamamlanan iş əməliyyat kimi qeyd olunur","Tarix:"],"errors":[]}
+R materials: {"lines":["Materiallar & Anbar","3 vəziyyətli material inventarı: sahədə / anbarda / yararsız","İmport","İxrac","Alış","Anbar","Tara","İnventar","0 qeyd · Alət, ehtiyat hissə, trellis, suvarma","—"],"errors":[]}
+R finance: {"lines":["Maliyyə","Yerli / İxrac satış və məhsul gəliri","İxrac","Yeni gəlir","Gəlir","Məsrəf","Kassa","Maya","Daha çox ▾","Dövr kilidi","Satış xülasəsi (təsdiqlənmiş)","Satış gəliri"],"errors":[]}
+R settings: {"lines":["Tənzimləmələr","Reyestr · Sistem","Bölmə","Müştərilər","Təchizatçılar","Torpaq sahibləri","İşçilər","Məhsullar","Sortlar","Əməliyyatlar","Vahidlər","İtki səbəbləri","Materiallar","Günəmuzd kateqoriyaları","Maliyyə kateqoriyaları","Sistem girişi & Rollar","Tənzimləmələr","Bağ & Torpaq defaultları","Kvartal başlanğıc nöqtəsi","Yeni kvartal formasına avto düşür; mövcud kvartal qeydlərinə toxunmur.","Cərgə arası məsafə (m)","Yeni kvartal formasının başlanğıc dəyəri.","2-ci səviyyənin adı","Bütün başlıq və formalarda işlənir — hazır seçimi bas və ya öz adını yaz.","Kvartal","Parsel","default: Kvartal","3-cü səviyyənin adı","Boş qalsa «Seksiya» işlənir.","Seksiya"],"errors":[]}
+R registry customers: {"lines":["Müştərilər","Reyestr · 0 qeyd","İmport","İxrac","Yeni müştəri","Bölmə","Müştərilər","Təchizatçılar","Torpaq sahibləri","İşçilər"],"errors":[]}
+A land: ["Bağlar & Torpaq","Bağlar, kvartal siyahısı və sahələr","Filtr","İxrac","Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin.","TERMİNOLOGİYA","Bağ seçin — hər bağın öz dəyəri","Bağ","2","Kvartal","8","Ümumi sahə","20,7 ha","Ümumi ağac","41 868","Mülkiyyət / İcarə"]
+L: {"form":["Yeni bağ","Bağ limitiniz dolub — əlavə bağ üçün Shoomla ilə əlaqə saxlayın.","Bağın adı","Bölgə (istəyə bağlı)","Bağ yaradılandan sonra ilk kvartalı torpaq səhifəsindəki bələdçi ilə əlavə edəcəksiniz.","İmtina","Bağı yarat"],"toasts":[]}
+W menecer@shoomla.az: {"box":"248x154 at y 56","rows":["Bütün bağlar | Təşkilat :: 34h","Quba Bağı | Bağ :: 34h","Şamaxı Bağı | Bağ :: 34h","Yeni bağ yarat :: 34h"]}
+W muhasib@shoomla.az: {"box":"248x116 at y 56","rows":["Bütün bağlar | Təşkilat :: 34h","Quba Bağı | Bağ :: 34h","Şamaxı Bağı | Bağ :: 34h"]}
+W operator@shoomla.az: {"box":"248x48 at y 56","rows":["Quba Bağı | Bağ :: 34h"]}

@@ -6,10 +6,22 @@ import type { Party } from '@/features/registry';
 
 export const MOCK_PASSWORD = 'demo1234';
 
-export const FARMS = [
+export const FARMS: CurrentUser['farms'] = [
   { id: 'f1', name: 'Quba Bağı', status: 'ACTIVE' },
   { id: 'f2', name: 'Şamaxı Bağı', status: 'ACTIVE' },
-] satisfies CurrentUser['farms'];
+];
+
+/** Drops the orchards a «Yeni bağ» added to the demo organisation (AU3); first in `resetMockDb`, the seeds read FARMS. */
+export function resetFarms() {
+  FARMS.splice(2);
+}
+
+/** Mock farm limits per organisation (R-51, 3.03-land.md:136): one more than the seed, so the limit is reachable. */
+export const FARM_LIMITS: Record<string, number> = {
+  'org-main': 3,
+  'org-test': 2,
+  'org-season': 3,
+};
 
 const allFarms = { farmIds: [], farms: FARMS };
 
@@ -192,6 +204,16 @@ const UNSET = {
   payDay: null,
   salaryStart: null,
 };
+
+/** A new orchard's settings (AU3): nothing stored, every value its default, the base terms. */
+export const newFarmSettings = (): Omit<FarmSettingsSeed, 'updatedAt'> => ({
+  terminologyL2: null,
+  terminologyL3: null,
+  lockDate: null,
+  ...UNSET,
+  defaultRowSpacingCm: null,
+  defaultStartPoint: null,
+});
 
 /**
  * Per-farm settings (3.16). No farm starts locked: the seed's September records stay voidable for the demo and the

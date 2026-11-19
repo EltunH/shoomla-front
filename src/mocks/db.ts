@@ -3,6 +3,7 @@ import type { Transfer } from '@/features/materials';
 import type { Party } from '@/features/registry';
 import {
   FARM_SETTINGS,
+  resetFarms,
   resetProducts,
   resetUsers,
   seedFarmSettings,
@@ -261,6 +262,8 @@ function seedFieldMaterials(): FieldMaterial[] {
 }
 
 export function resetMockDb() {
+  // Before every seed that reads FARMS: a «Yeni bağ» of the last test goes (AU3).
+  resetFarms();
   // First: the purchase, batch and disposal seeds read the catalogue.
   resetMaterials();
   db.parties = seedParties();
