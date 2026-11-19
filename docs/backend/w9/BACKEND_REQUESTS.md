@@ -1,0 +1,887 @@
+# Backend requests from the owner (w9, 2026-11-19)
+
+For: the backend developer of `Zami`, branch `w9` (head `15faf63`). From: the frontend repo (`shoomla-front`, branch
+`feat/finance-17i`), written for the owner, who sends it (Q443 a).
+
+This is every change the owner asks the backend to make. It collects the owner's answers of 2026-11-19
+(`docs/questions/backend-w9.md`, Q441 .. Q461 and the section «Müzakirə 2026-11-19») and the rows of the five conflict
+reports in `docs/backend/w9/` (213 rows) whose verdict is «the backend changes», after the re-check against the owner
+sections §46, §48 .. §52 (`docs/backend/w9/recheck-2026-11-19.md`).
+
+Ground rules:
+
+- **Owner decisions are final.** Each item names its decision: Q-n / OQ-n (frontend question files), Z-n / Y-n
+  (`DIZAYN-UYGUNSUZLUQLAR-2026-11-03.md` / `SUALLAR-2026-11-04.md`), § (`OWNER-QERARLAR-2.md`).
+- **The frontend computes nothing.** Every figure, total and preview comes from the backend; the frontend only sends
+  data and shows the answer (owner, Q455 note, `backend-w9.md:307`). Where a figure is missing, the request is for the
+  backend to send it, never for the frontend to add it up.
+- **The frontend adopts the backend contract** (Q441 a): it generates its types from `openapi.json`, sends
+  `clientUuid`, sends only declared keys and adopts the backend's field names, enums, envelope and error codes. Those
+  differences are frontend work and are not listed here. Rows where only the frontend changes, or nothing changes, are
+  left out.
+- **Owner confirmation (Q452):** the §49 decisions the backend cites are the owner's: Z-04 a, Z-07 b, Z-18, Z-20 b,
+  Z-29 b (`backend-w9.md:427-428`). «D14» is the backend's own plan id, not an owner decision (`backend-w9.md:221`).
+
+How to read the references:
+
+- `cmp-*.md:N`, `recheck-2026-11-19.md:N`, `README.md:N` are files in `docs/backend/w9/` of the frontend repo;
+  `backend-w9.md:N` is `docs/questions/backend-w9.md`. «row N» / «F n» / «M n» is the row id in that report.
+- «Q455-n» in the index is item n of the owner's list Q455 (`backend-w9.md:277-296`).
+- Backend paths (`parcel.service.ts:318-359`, `rbac-matrix.ts:235`, ...) are copied as the reports wrote them; they
+  were read on head `15faf63` and not re-checked for this document.
+- Vault references (`3.03-land.md:66`, `OWNER-QERARLAR-2.md:268`, `Backend Handoff.md:537`, ...) are the backend vault
+  and the design wiki as copied into the frontend repo under `sources/`.
+- Endpoint and field names appear only where a source names them. A path written as «frontend path» is the one the
+  frontend mock uses today; the backend may choose its own name for it.
+
+## 1. Security and auth
+
+### BR-01 Rotate the committed secrets (priority: security)
+
+Backend commit `15faf63` («addd env files») adds `.env` and `.env.develop` with JWT secrets, database passwords, the
+SMTP key and the super admin password. Rotate every one of these secrets, remove both files from git and put them back
+in `.gitignore`. The repo is private, but the values stay in the git history, so removing the files is not enough:
+the secrets must change. The frontend did not read the values.
+
+- Owner decision: Q445 a.
+- Source: `backend-w9.md:86-96`; `README.md:48-51`.
+
+### BR-02 Refresh token in an httpOnly cookie
+
+Today login and refresh return `{accessToken, refreshToken, expiresIn}` in the body, refresh and logout require
+`refreshToken` in the body, and CORS has no credentials («no cookie is set»). Requested: the refresh token travels only
+as an httpOnly cookie (Set-Cookie on login and refresh, cleared on logout); refresh and logout take no body; CORS
+answers `Access-Control-Allow-Credentials: true` with the exact origin; the cookie flow gets CSRF protection (AN-194).
+The frontend already sends login, refresh and logout with `credentials: 'include'`. Without this change the browser
+rejects the credentialed answer, so nobody can sign in against the real backend.
+
+- Owner decision: Q444 a (AN-1, owner 2026-10-27).
+- Source: `cmp-core.md:13` row 1; `session-response.dto.ts:7-16`, `refresh-token-request.dto.ts:11-16`,
+  `auth.controller.ts:57,74`, `src/common/helper/cors.helper.ts:11,18`; vault `3.01-auth.md:59` (storage left open).
+
+### BR-03 Password-set page: confirm the contract
+
+The frontend builds the `/parol-teyin-et?token=` page that the invite and the reset mails link to (Q457 a). Please
+confirm the contract it will call: `POST /v1/auth/reset-password {token, password}` sets the password for both an
+invite and a reset, and the mail link stays `${APP_PUBLIC_URL}/parol-teyin-et?token=`. Report any change before the
+frontend slice ships. No backend change is expected.
+
+- Owner decision: Q457 a.
+- Source: `cmp-core.md:22` row 10; `account-mail.service.ts:49`, `auth.controller.ts:92-104`; vault
+  `3.01-auth.md:47`.
+
+### BR-04 Deactivated account: specific refusal after a correct password
+
+Today an inactive or locked account is refused before the password check with the generic 401
+(`auth.service.ts:82`; a suspended organisation the same, `:75`). The owner wants the sign-in screen to say that the
+account is deactivated once the password is correct (AN-279). Requested: check the password first, then the account
+state, and answer 403 with the existing code `FORBIDDEN_SCOPE` and a rule (the frontend reads rule `3.1-deactivated`).
+AN-279 asks for no new error code.
+
+- Owner decision: OQ-7 a (`docs/OWNER_QUESTIONS_2026-11-03.md:270-284`).
+- Source: `cmp-core.md:20` row 8; `recheck-2026-11-19.md:118`; vault `3.01-auth.md:51` (the current generic 401).
+
+## 2. Cross-cutting
+
+No envelope or error-code change is requested: the frontend adopts the `{data, meta}` / `{error}` envelope, the K-10
+code registry, the 422 `details` array and the strict whitelist (`cmp-core.md:16-19` rows 4-7).
+
+### BR-05 `farmId=all` on every read
+
+Today 95 GET routes require `farmId` as a uuid and only 10 accept `farmId=all` (alerts ×2, dashboard ×5,
+`farm-settings/initial-investment`, `finance/salaries/pending`, `finance/payroll-today`). The owner wants «Bütün
+bağlar» (all orchards of the caller, view only) in every module. Requested: accept the backend's own `farmId=all`
+(`FarmOrAllQueryDTO`, guard `farm-scope.guard.ts:51-58`) on every list and read, scoped to the caller's farms. Rows of
+an all-farms answer carry `farmId`, and `farmName` where the screen shows it (stock, batches, tara, machines); every
+total across farms is a backend figure. The frontend will send `all` instead of leaving `farmId` out. Named gaps: work
+entries (F1), attendance days (F25), finance cash / balances / events / maya (finance row 1), materials stock /
+batches / disposals / tara (M16; owner Q47 b overrides the vault LINT `3.07-materials.md:142`), the machines mirror
+(F36, AN-176), catalogues and parties (registry row 4, AN-5), damage-journal rows without `farmId` (AN-192).
+
+- Owner decision: Q446 a; OQ-2 c, Q47 b.
+- Source: `cmp-core.md:14` row 2 (`src/common/models/farm-page-query.dto.ts:9-13`,
+  `src/common/models/farm-or-all-query.dto.ts:10-19`); `cmp-finance.md:48` row 1; `cmp-fieldwork.md:41` F1, `:65`
+  F25, `:76` F36, `:97` M16; `cmp-registry.md:38` row 4; `cmp-finance.md:134` (AN-192); `recheck-2026-11-19.md:121`.
+
+### BR-06 Per-farm terminology in the farm settings
+
+The spec gives each farm its own terms for the land levels (kvartal / parsel, seksiya / blok); the backend has no
+terminology field anywhere. Requested: add the L2 and L3 terms (the frontend reads them as `terminologyL2`,
+`terminologyL3`) to the farm settings read and PATCH, and use the farm's term in server texts that name a kvartal
+(AN-191, AN-193; for the kvartal export see BR-09).
+
+- Owner decision: Q455 item 2; Q128, Q132 b.
+- Source: `cmp-core.md:15` row 3; `cmp-land.md:26` row 6, `:84` (AN-191, AN-193); vault
+  `3.16-cross-cutting.md:27`, `:29`, `:42`, `3.03-land.md:69`.
+
+### BR-07 Farm settings: wizard defaults from the spec
+
+The spec's `farm_settings` has `cfg_start_point` and `cfg_row_space`; the backend read and PATCH lack them (AN-23).
+Add both. The other settings the frontend reads (tara and lot warning days, below-norm window, who / when of the
+salary start) stay open API needs; details: see `cmp-core.md` row 16 (AN-269, AN-270, AN-271).
+
+- Owner decision: none beyond the vault spec (the backend is behind `3.16-cross-cutting.md:27`).
+- Source: `cmp-core.md:28` row 16, `:82` (AN-23); `cmp-land.md:84` (AN-23).
+
+### BR-08 Calculation previews for every form
+
+The owner's rule: the backend calculates every figure a form shows before save (overdraft, remainder, head count,
+wage split, stock shortfall, dose, busy machine, fuel balance, PHI / REI / season gates, amounts). None of the
+previews exists. Until they exist the frontend shows «—» in place of the figure, keeps the form usable and lets the
+backend compute on save (Müzakirə). Previews the frontend calls today (frontend paths):
+
+- Finance: `/payments/preview`, `/cash-operations/preview`, `/cash-counts/preview`, `/finance/events/preview`,
+  `/finance/sales/preview`, `/finance/salaries/preview`, `/finance/storage-lots/preview`,
+  `/finance/write-offs/preview`, `/finance/maya/forecast/preview` (AN-96, AN-122, AN-126).
+- Period lock: `/farm-settings/lock-date/preview` (part of AN-107; open items before save).
+- Field work: `POST /work-entries/preview`, `POST /work-entries/{id}/complete-preview` (AN-52, AN-57, AN-61, AN-65,
+  AN-66, AN-70, AN-71). Today only `GET /v1/work-entries/norma` and the after-create `dayOver` / `reiWarnings` exist.
+- Materials and tara: `/purchases/preview`, `/stocktakes/preview`, `/stock-transfers/preview`,
+  `/tara/receipts/preview`, `/tara/counts/preview`, `/tara/types/preview`, `/materials/catalog/preview` (AN-81, AN-85,
+  AN-86, AN-90, AN-233).
+- Land and plantings: `POST /parcels/preview` (AN-15), planting preview (AN-26), the season close checks before save
+  `GET /seasons/{id}/close-checks` (AN-140; the backend's four checks stay as they are).
+
+- Owner decision: Q455 item 4 and the owner's note «all calculations in the backend» (`backend-w9.md:307`), Müzakirə
+  (`backend-w9.md:430-431`); AN-96.
+- Source: `cmp-finance.md:85` row 38; `cmp-core.md:27` row 15; `cmp-fieldwork.md:56` F16, `:106` M25;
+  `cmp-land.md:25` row 5, `:84` (AN-26); `recheck-2026-11-19.md:85` (land row 25).
+
+### BR-09 Exports, «Baxır» includes export, R-63
+
+Today the backend exports only `/v1/parcels/export`, `/v1/tenure/lease-register/export` and
+`/v1/attendance-days/export` (CSV). Requested:
+
+- Finance exports (frontend `type=fin|maya|mayaiz|ziyan|audit`). The vault names `POST /v1/finance/export`
+  (`3.08-finance.md:71`), the frontend calls `GET /exports?type=...`: agree one path (AN-115).
+- R-63: a role that does not see money gets no finance export (no `R-63` in `BE/src` today).
+- The «Baxır» (view) level of a module includes its export (Müzakirə 1f).
+- Stock CSV `GET /v1/exports?type=anbar` (`3.07-materials.md:155`, AN-89); the field-work journal export «fw»
+  (AN-144); the monthly tabel as a sheet (AN-164; the attendance CSV has daily records, not the sheet); the parties
+  export (AN-199).
+- Kvartal export: the header uses the farm's term (BR-06) and the cell the label «1-ci kvartal», not the bare
+  `position` (`parcel-export-csv.helper.ts:12-14`, `:46`).
+
+- Owner decision: Q455 item 7 (R-63, Y-14, `DIZAYN-UYGUNSUZLUQLAR-2026-11-03.md:278`); Müzakirə 1f; Q132 b.
+- Source: `cmp-finance.md:86` row 39; `cmp-core.md:40` row 28; `cmp-fieldwork.md:75` F35, `:115` M34;
+  `cmp-land.md:50` row 30; `cmp-registry.md:113` (AN-199); `recheck-2026-11-19.md:206` (Y-12).
+
+## 3. Roles and permissions
+
+### BR-10 Role editor: per farm, editable, custom roles
+
+Today `GET /v1/roles` is owner only, one static matrix for the whole organisation, with no write. The owner wants the
+full editor now (Reyestr › Sistem və rollar):
+
+- Each farm has its own role matrix; the Sahib edits it.
+- Roles can be created and deleted (Q458 b).
+- Per role and module a level: Görmür / Baxır / Tam (none / view / full), as in the prototype window (Müzakirə 1a).
+- Under each module, extra toggles: may change the day rate (Z-13), sees money amounts (R-63), may delete, may change
+  salary (W8-26), may cancel a plan, may resolve a PHI, may close the period (Müzakirə 1a).
+- The Sahib role cannot be changed or deleted (1c).
+- A role that has users cannot be deleted: the refusal gives the user count, and the users are moved to another role
+  first (1d).
+- The API returns and accepts the level and the toggles; the frontend will not derive a level from the backend's 42
+  subjects × actions (AN-267, Q356).
+
+Endpoint names are the backend's choice; none is named in the sources.
+
+- Owner decision: Q447, Q448, Q458 b, Müzakirə 1a, 1c, 1d; Z-13 / Z-24 (`SUALLAR-2026-11-04.md:169`, `:280`) with
+  «hamısı indi» (`SUALLAR-2026-11-04.md:387`), which replace Dəq 5 a (`OWNER-QERARLAR.md:803`).
+- Source: `cmp-core.md:31` row 19 (`role.controller.ts:21`), `:32` row 20; `recheck-2026-11-19.md:71-72`,
+  `:128-135`; `backend-w9.md:344-361`, `:413-425`.
+
+### BR-11 A user's role is set per farm
+
+Today a user has one role and a scope `{allFarms, farmIds}`. Requested: the role is set per farm (for example Menecer
+on one farm and Baxış on another).
+
+- Owner decision: Müzakirə 1b.
+- Source: `cmp-core.md:24` row 12; `backend-w9.md:420`.
+
+### BR-12 New farm: default matrix and «copy from another farm»
+
+A new farm starts with the prototype's default matrix, and the Sahib can copy the matrix of another farm. The
+defaults the owner named are BR-14 .. BR-20; the Menecer's default for writing the farm settings is the prototype's
+(Q448 note). The Mühasib and Menecer defaults beyond that (backend: Mühasib reads Plantings and Field work with export;
+Menecer reads Finance and Agronomy only) are not fixed in these sources; details: see `backend-w9.md:131-147`.
+
+- Owner decision: Müzakirə 1e, Q448 (`backend-w9.md:423`, `:425`).
+- Source: `backend-w9.md:413-425`; `cmp-core.md:32` row 20.
+
+### BR-13 The caller's effective permissions from the API
+
+`/me` carries only `role`, and `/v1/roles` is owner only, so a non-owner cannot learn what it may do and the frontend
+copies the matrix by hand. Requested: the caller's effective permissions per farm (levels and toggles of BR-10), on
+`/me` or a caller endpoint (AN-12, AN-207, AN-250, AN-258).
+
+- Owner decision: Q455 item 5; Z-13.
+- Source: `cmp-core.md:33` row 21; `recheck-2026-11-19.md:73`.
+
+### BR-14 Default: Aqronom reads land and field work
+
+Z-24 default list: the Aqronom views Bağlar & Torpaq and Sahə işləri (no money), sees the PHI / dose / below-norm
+alerts; on Göllər the Operator has full rights and the Aqronom views. Today AGRONOMIST has `LAND` NONE (only
+`PARCEL_LIST` READ), `FIELD_WORK` NONE and `ALERTS` NONE (`rbac-matrix.ts:235`, `:245`, `:261`); land reads answer 403
+(`land/parcels.spec.ts:593`, `:962`). Also open the catalogue reads the field-work view and its pickers need (today
+RBAC_PENDING, `rbac-matrix.ts:241-248`). Employees and the Reyestr tabs stay closed for the Aqronom (backend right).
+
+- Owner decision: Z-24 (`OWNER-QERARLAR-2.md:316`; list `DIZAYN-UYGUNSUZLUQLAR-2026-11-03.md:206`).
+- Source: `cmp-core.md:32` row 20; `cmp-land.md:48` row 28; `cmp-fieldwork.md:62` F22; `cmp-registry.md:63` row 29;
+  `recheck-2026-11-19.md:72`, `:79`, `:87`, `:94`.
+
+### BR-15 Default: attendance reads
+
+Baxış reads attendance (the days and the monthly tabel); the Aqronom reads them; the Operator reads the tabel without
+`earned` (AN-186, AN-187). Today VIEWER has `ATTENDANCE_DAYS` and `ATTENDANCE` NONE (`rbac-matrix.ts:328-329`),
+OPERATOR `ATTENDANCE` NONE (`:289`), AGRONOMIST both NONE (`:246-247`), listed as RBAC_PENDING (`:388-397`).
+
+- Owner decision: Z-23 b (`SUALLAR-2026-11-04.md:268`, `OWNER-QERARLAR-2.md:315`), Z-24; Q121 a.
+- Source: `cmp-fieldwork.md:63` F23; `recheck-2026-11-19.md:95`.
+
+### BR-16 Default: the Menecer resolves a PHI harvest
+
+Sahib and Menecer resolve a PHI harvest. Today `PHI_RESOLUTION` is NONE for MANAGER (`rbac-matrix.ts:121`, `:207`;
+test `work-entries-phi.spec.ts:207-209`).
+
+- Owner decision: Q37 b; Q455 item 9.
+- Source: `cmp-fieldwork.md:60` F20.
+
+### BR-17 Default: the Operator cancels its farm's pending plan
+
+Default: the Operator may cancel a PENDING plan of its own farm; the fuel / 409 rules stay as they are; the Sahib can
+close the toggle «may cancel a plan» per farm (BR-10). Today cancel needs FIELD_WORK `VOID`, which the Operator lacks
+(`work-entry.controller.ts:117`, `:123`; `rbac-matrix.ts:288`; test `work-entries-cancel.spec.ts:115-120`).
+
+- Owner decision: Q461 a.
+- Source: `cmp-fieldwork.md:61` F21; `recheck-2026-11-19.md:93`; `backend-w9.md:395-409`.
+
+### BR-18 Default: the Operator does not change the day rate
+
+Default off, as the backend has it today (422 `3.6.4-rate`, `create-work-plan-request.dto.ts:74-85`). Keep it as the
+default and make it the per-farm toggle «may change the day rate» of BR-10, so the Sahib can open it on a farm.
+
+- Owner decision: Q456 b; Z-13 (`SUALLAR-2026-11-04.md:162-169`).
+- Source: `cmp-fieldwork.md:70` F30; `recheck-2026-11-19.md:96`; `backend-w9.md:309-324`.
+
+### BR-19 Default: the Operator does not plan piece pay
+
+The Operator cannot plan «İşə görə» (PIECE). Today the backend accepts a PIECE plan from the Operator without rates
+and applies the remembered rates (`create-work-plan-request.dto.ts:258`). Refuse PIECE from the Operator by default.
+
+- Owner decision: Q24 (`MORNING_QUESTIONS.md:322-331`).
+- Source: `cmp-fieldwork.md:69` F29.
+
+### BR-20 The Operator sees the driver pay amount
+
+The Operator sees the driver's pay amount (not the rate) on a completed line. Today `driverWage?` is left out for a
+role without the finance read (`work-entry-response.dto.ts:341-346`). The pay mode and the finance document number
+stay AN-64.
+
+- Owner decision: Q27 b (`MORNING_QUESTIONS.md:349-355`).
+- Source: `cmp-fieldwork.md:68` F28.
+
+## 4. Catalogue and registry
+
+### BR-21 Units: one list for the whole organisation
+
+Today units are seeded and listed per farm (`registry-seed.constant.ts:18-40`). The owner wants one unit list for all
+farms. Product categories stay per farm.
+
+- Owner decision: Z-19 b (`OWNER-QERARLAR-2.md:311`, `SUALLAR-2026-11-04.md:222-227`); Q455 item 6.
+- Source: `cmp-registry.md:38` row 4; `recheck-2026-11-19.md:75`, `:141-142`.
+
+### BR-22 Records keep the name they were written with (no `includeDeleted`)
+
+The frontend stops sending `includeDeleted`. Requested instead: every record that names a catalogue row returns the
+name the row had when the record was written (R-25, R-55), so a deleted or renamed row still reads right in old
+records. Switched-off (not deleted) rows stay in the lists (Q276 b); the backend already lists them unless
+`active=true`. The work-line task name is BR-43. For the other records (for example product and variety names on old
+plantings): details: see `cmp-land.md` row 3 and `cmp-registry.md` row 3.
+
+- Owner decision: Q450 a; Q276 b.
+- Source: `cmp-registry.md:37` row 3; `cmp-land.md:23` row 3; `cmp-fieldwork.md:46` F6; vault
+  `3.10-registry.md:73`, `:75`; `Backend Handoff.md:306` (R-55).
+
+### BR-23 Keep: the name key and the «oxşar ad var» warning
+
+No change. Keep the unique key that folds only İ/I/ı (`1790264641000-FoldCatalogueNames.ts:28`) and the `?similarTo=`
+warning (`1790385700000-CatalogueSimilarKey.ts:28`): «Kələm» and «Kelem» are two names, a similar name is a warning,
+not a block. The same holds for imports (registry row 16) and tara types (no `similarReason`, M8).
+
+- Owner decision: Q451 b; Z-18 (`SUALLAR-2026-11-04.md:213-220`, `OWNER-QERARLAR-2.md:310`).
+- Source: `cmp-registry.md:42` row 8, `:50` row 16; `recheck-2026-11-19.md:76-77`, `:101`.
+
+### BR-24 Keep: system rows in English with `systemKey`
+
+No change. Base rows stay stored in English and the UI shows them through its own az / en map keyed by `systemKey`
+(D16). Please keep the keys stable: the frontend's labels depend on them.
+
+- Owner decision: Q449 a.
+- Source: `cmp-registry.md:40` row 6; `unit-response.dto.ts:10-13`, `registry-seed.constant.ts:19,128,197`; vault
+  `3.10-registry.md:155`.
+
+### BR-25 Delete impact (B3) for every catalogue row and party
+
+No delete-impact read exists for any catalogue or for parties. B3: an open balance blocks; zero balance with history
+warns; a row never used is deleted freely. Requested: a read per catalogue row and per party that returns the linked
+record count and the balance / stock that decide block or warning (frontend path
+`GET /v1/{catalogue}/{id}/delete-impact`, shape `{linkedCount, blocked?, stock?, balance?}`). For a day-labour
+(worker) category, apply the B3 open-balance block, or state that the wage balance is not kept per category. The unit
+delete keeps «warn, never block» and needs only the count (AN-204, AN-205).
+
+- Owner decision: Q455 item 8; B3 (`OWNER-QERARLAR.md:482`).
+- Source: `cmp-registry.md:43` row 9, `:44` row 10, `:67` row 33; vault `3.10-registry.md:157`.
+
+### BR-26 The duplicate answer carries the existing row
+
+422 `3.10.5-unique` comes with no details, so the forms cannot offer the existing party or category. Add
+`details.existing {id, name, active[, type]}` (AN-206, AN-212, AN-278).
+
+- Owner decision: Q422 a, Q319 a.
+- Source: `cmp-registry.md:41` row 7 (`unit.service.ts:246-249`, `party.service.ts:224-227`,
+  `fin-category.service.ts:209-212`, `employee.service.ts:656-659`, `worker-category.service.ts:273-276`).
+
+### BR-27 Landowner import
+
+`partyType` takes only SUPPLIER or CUSTOMER (`import-request.dto.ts:24-26`). Accept LANDOWNER with the landowner
+fields.
+
+- Owner decision: Q165 b.
+- Source: `cmp-registry.md:48` row 14.
+
+### BR-28 Customer import: «Növ» goes to `legalForm`
+
+The customer «Növ» column (Fiziki / Hüquqi) maps to `legalForm`; other values are refused. Today «Növ» is stored in
+`category` for both templates with no check (`party-import.service.ts:48,77`; `party.repo.ts:109`;
+`import.controller.ts:40`).
+
+- Owner decision: Q167 a.
+- Source: `cmp-registry.md:49` row 15.
+
+### BR-29 Hand norm per farm and the task-type figures
+
+The spec puts the orchard's hand norm (`userTaskNorm`) before the median (R-27) and marks it «Hələ yoxdur». Today the
+norm is the median only (`field-work.constant.ts:136-144`) and the stored below-norm record has no source
+(`below-norm.type.ts:6-12`). Add the per-farm hand norm on task types, use it first in the below-norm check and store
+which source applied (MANUAL / MEDIAN), with the heads and totals; send the median and the counts on the task-type row
+(AN-225, AN-226, AN-227).
+
+- Owner decision: none beyond the vault spec (`3.10-registry.md:146`, `:157`; the re-check cites `:148`, `:161`).
+- Source: `cmp-registry.md:56` row 22; `cmp-fieldwork.md:57` F17; `recheck-2026-11-19.md:120`.
+
+### BR-30 Registry row figures
+
+Send the figures the registry rows show; the frontend does not count them: counts, `varietyNames`, `farmName` and
+balance on catalogue rows (registry row 5), the party summary and source (AN-3), the stock on the material catalogue
+row (AN-235).
+
+- Owner decision: Q455 note (all calculations in the backend).
+- Source: `cmp-registry.md:39` row 5, `:112` (AN-3), `:121` (AN-235).
+
+### BR-31 FERTIGATION task type locked
+
+Add FERTIGATION to `LOCKED_SYSTEM_KEYS` (task types have HARVEST only, `registry.constant.ts:53-56`). The row also
+allows dropping the rule on the frontend; the owner's answer stands.
+
+- Owner decision: Q239 a.
+- Source: `cmp-registry.md:57` row 23.
+
+### BR-32 One name space for staff and day-labour categories
+
+A category name equal to a live person's full name is refused, and the other way round (AN-247, AN-255). Today each
+table checks only its own unique index (`worker-category.service.ts:31,80-83`; `employee.service.ts:656-659`).
+
+- Owner decision: Q304 a, Q318 a.
+- Source: `cmp-registry.md:60` row 26.
+
+### BR-33 Product category rename
+
+The owner's Q223 a renames a product category. The backend and the vault allow GET and POST only
+(`product-category.controller.ts:30,47`; vault `3.10-registry.md:63`). Add the rename, or the owner withdraws Q223 a.
+
+- Owner decision: Q223 a.
+- Source: `cmp-registry.md:52` row 18.
+
+### BR-34 Varieties: name across products, free-text ripening, colour
+
+- A name taken under another product is saved with the suffix «({product})» and returned with `renamedFrom`
+  (Q232 a). Today the same name is accepted as typed (unique per org, farm, product, name, `variety.service.ts:24`).
+- Ripening and keeping as free text (Q234 a). Today `ripening` is an enum and `storageMonthsMin/Max` are integers.
+- Variety colour (frontend path `PUT /varieties/{id}/color`, AN-222, AN-40): no endpoint.
+
+The rows allow a frontend alternative for the first two (a suffix before POST, the enum in the form); the owner's
+answers stand unless the owner withdraws them.
+
+- Owner decision: Q232 a, Q234 a.
+- Source: `cmp-registry.md:53` row 19, `:54` row 20; `cmp-land.md:84` (AN-40).
+
+## 5. Land
+
+### BR-35 PRIORITY (data loss): a kvartal with records is archived, never deleted
+
+Today `DELETE` on a parcel soft-deletes it and **cascades its plantings and their losses** (`impact.removeAllOn`,
+`parcel.service.ts:318-359`, line 339); only a pending fuel-issued work row blocks (422 `3.3.5-fuel`). This loses
+data. Owner §46: a kvartal with records (work, harvest, expense) is not deleted, only archived; one without records
+is deleted as before. The links the report names are plantings, work, material and finance. Requested: refuse the
+delete of a linked parcel (409 or 422) with the counts per link kind, so the frontend offers «archive» instead; give
+those counts on a read before the delete as well (frontend path `GET /parcels/{id}/links`, AN-17). The vault spec
+still describes the cascade (`3.03-land.md:66`, `:68`).
+
+- Owner decision: §46 (`OWNER-QERARLAR-2.md:268`); Q455 item 1.
+- Source: `cmp-land.md:34` row 14; `recheck-2026-11-19.md:82`; `DIZAYN-UYGUNSUZLUQLAR-2026-11-03.md:287`;
+  `backend-w9.md:277-280`.
+
+### BR-36 PRIORITY (data loss): a planting with records is archived, never deleted
+
+Today a planting `DELETE` has no work-entry or harvest guard (`planting.service.ts:273-279`). Owner §46: a planting
+with records is not deleted, only archived. Add the guard, the check read the frontend calls (frontend path
+`GET /plantings/{id}/delete-check`, AN-39) and an archive for such a planting.
+
+- Owner decision: §46 (`OWNER-QERARLAR-2.md:268`); Q455 item 1; OQ-14 a.
+- Source: `cmp-land.md:41` row 21; `recheck-2026-11-19.md:83`; vault `3.05-plantings.md:52`, `:142`, `:144`.
+
+### BR-37 Archive: reason required, who and when kept
+
+`UpdateParcelRequestDTO` has `status` but no reason, so `archiveReason` is a 422 and the app cannot archive at all;
+who / when / why are not stored (`parcel.service.ts:286`). Requested: a reason (≥ 3 letters) is required on archive
+(`archiveReason`), and the parcel read returns when, by whom and why it was archived (frontend schema
+`archivedAt/By/Reason`).
+
+- Owner decision: Q459 a.
+- Source: `cmp-land.md:33` row 13; `recheck-2026-11-19.md:81`; `wiki/prototype/Land Tenure Archive Logic.md:81-87`.
+
+### BR-38 Pai (share lease): fee and pay schedule
+
+Today SHARE_LEASE refuses a fee and a schedule (422, rule `3.4.4-1`) and the lease register shows no fee for it.
+Accept the fee and the pay schedule on SHARE_LEASE and show them in the register (AN-129).
+
+- Owner decision: OQ-8 a (`docs/OWNER_QUESTIONS_2026-11-03.md:293-315`); Q455 item 9.
+- Source: `cmp-land.md:32` row 12; `recheck-2026-11-19.md:119`; vault S4:53 (the current rule, as cited in the row).
+
+### BR-39 Land reads and figures not built
+
+- Parcel list `status=ACTIVE|ARCHIVED` filter (AN-16); today the list mixes both and `status` is a 422.
+- `rowLengthCm` on the parcel (AN-138).
+- Live trees: `liveTreeCount` and `isBelowCapacity` on the parcel list and card, `liveTreeCount` on the farm and
+  groups (AN-13, AN-274; owner Q394 b). The backend has the SQL (`farm_planting_trees`) but sends only capacity.
+- Farm KPI: `liveTreeCount`, `orchardCount`, `ownedPercent`, `leasedPercent` (AN-158).
+- Reads the frontend calls with no route (frontend paths): `/farms/rollup` and `/parcels/groups` (AN-22, AN-177),
+  `/parcels/variety-finder` and `/parcels/{id}/row-list` (AN-19), `/parcels/{id}/rows/{n}` (AN-188),
+  `/parcels/{id}/timeline` (AN-183).
+- Harvest windows per variety, «ready N / M» and the out-of-window count (AN-141); the «yığım bitdi» marks exist.
+- Other open land needs: AN-24, AN-27, AN-28, AN-29, AN-30, AN-34, AN-35, AN-41, AN-42, AN-127, AN-132, AN-134,
+  AN-153, AN-180, AN-181, AN-190; details: see `cmp-land.md:84`.
+
+- Owner decision: Q394 b (live trees); the rest are prototype features under the Q455 rule (the backend computes).
+- Source: `cmp-land.md:21` row 1, `:22` row 2, `:24` row 4, `:25` row 5, `:44` row 24, `:49` row 29, `:84`.
+
+### BR-40 Row group length left empty: derive it
+
+An empty row-group length means «auto»: the spec derives it as trees per row × tree gap. Today
+`ParcelRowGroupDTO.lengthCm` is required (`@IsInt @Min(1)`, `create-parcel-request.dto.ts:46-50`), so a group with
+only trees per row typed is a 422. Accept `lengthCm: null` and derive it on the server (AN-21); the frontend may not
+compute it.
+
+- Owner decision: none beyond the vault spec (`3.03-land.md:61`) and the Q455 rule.
+- Source: `cmp-land.md:28` row 8.
+
+### BR-41 Wizard step 4 (trellis) and the «Sahədə işlək» stock state
+
+The wizard's step 4 sends `trellis` on `POST /parcels`; the backend has no `trellis` («step 4 comes later»,
+`create-parcel-request.dto.ts:65`), so it is a 422 when sent (AN-128). The material state «Sahədə işlək» (IN_FIELD),
+the field return / write-off and the field-material reads come with the same flow on the backend
+(`stock-state.enum.ts:1-5`; AN-87, AN-182, AN-189; frontend paths `GET /materials/field`,
+`GET /parcels/{id}/field-records`, `/parcels/{id}/rows/{n}/materials`, `/parcels/{id}/field-materials`). Build the
+trellis step and the IN_FIELD state.
+
+- Owner decision: none beyond the vault spec (`3.03-land.md:67`, `:111`; `3.07-materials.md:16`, `:31`, which place
+  IN_FIELD with the trellis flow); «hamısı indi» (`SUALLAR-2026-11-04.md:387`).
+- Source: `cmp-land.md:29` row 9; `cmp-fieldwork.md:112` M31; `cmp-finance.md:87` row 40.
+
+### BR-42 Void a wrong loss with a reason
+
+`DELETE /v1/plantings/{id}/losses/{lossId}` accepts no reason. The prototype asks for one when a wrong loss is
+cancelled (AN-38). Add a required reason (the frontend will send `farmId` in the query as the backend wants).
+
+- Owner decision: none named; prototype feature (AN-38).
+- Source: `cmp-land.md:39` row 19.
+
+## 6. Field work
+
+### BR-43 Work line keeps the task name it was written with
+
+The work entry stores only `taskTypeId` (`work-entry.entity.ts:45`); there is no task-name column. Add a task name
+snapshot on the plan and import write and return it on every work-line read (the frontend reads `taskName`), so a
+renamed or deleted task type still reads right in the journal (AN-238).
+
+- Owner decision: Q455 item 3; Q249 a; Q450 a.
+- Source: `cmp-fieldwork.md:54` F14; vault `3.10-registry.md:73` (R-25).
+
+### BR-44 Journal filters
+
+The journal list accepts `from, to, parcelId, taskTypeId, group, status, belowNorm, doseDeviation`. Add: keep the
+pending lines regardless of the date filter (`keepPending`, AN-50), the PHI-only filter (`phi`, AN-72) and a
+several-parcel filter (`parcelIds`, AN-150). The journal order stays the backend's (no change).
+
+- Owner decision: none named; prototype features (AN-50, AN-72, AN-150).
+- Source: `cmp-fieldwork.md:42` F2; `recheck-2026-11-19.md:90` (F3 order: backend right).
+
+### BR-45 Fertigation stays in field work: hours, lake, fertiliser
+
+Fertigation stays in Sahə işləri, and on it hours, lake and fertiliser are required. Today the plan body has no
+`fertigation` key and the completion has no `water` (both a 422), and there is no `PUT .../water` or lake options read
+the Operator can use. Requested: the fertigation flag on a plan line (AN-142, AN-143); on completing a fertigation
+line the water fact `{lakeId, hoursMilli}` (AN-68) with the fertiliser; the lake options read for the Operator
+(AN-69). The plain «Suvarma» task leaves Sahə işləri (BR-46). Until then the frontend stops sending the keys.
+
+- Owner decision: Z-25 b (`OWNER-QERARLAR-2.md:317`; `DIZAYN-UYGUNSUZLUQLAR-2026-11-03.md:213`); Q455 item 12.
+- Source: `cmp-fieldwork.md:51` F11, `:55` F15, `:71` F31; `recheck-2026-11-19.md:91-92`, `:97`.
+
+### BR-46 «Suvarma & Göllər» as its own module
+
+Irrigation is its own module, kept by the hour, with no wage; Sahə işləri has no «Suvarma» task type. Göllər: the
+Operator has full rights, the Aqronom views (BR-14). Build the module on the backend (the irrigation water fact and
+the lake reads it needs).
+
+- Owner decision: Z-25 b (`DIZAYN-UYGUNSUZLUQLAR-2026-11-03.md:213`, `SUALLAR-2026-11-04.md:284-294`); Y-01
+  (`DIZAYN-UYGUNSUZLUQLAR-2026-11-03.md:265`); Q455 item 12.
+- Source: `recheck-2026-11-19.md:92`, `:97`, `:161-167`, `:200`.
+
+### BR-47 Attendance and the monthly tabel
+
+- Attendance day list: a `status` filter (days waiting for the Sahib, `status=PENDING`; AN-60). Today only `from` and
+  `to` are accepted. The all-farms view is BR-05.
+- Monthly tabel: the «came vs worked» join with the attendance days and the idle / over gaps per day are backend
+  figures; today the read has worked days only, with no join (AN-60).
+- A driver of a completed line's machine is «at work» that day on the tabel, counted once per line (AN-275). Today the
+  tabel has no driver and a DAILY / HOURLY driver is refused as an attendee.
+
+- Owner decision: Q395 a (driver days; default, `leftovers-lf.md:8-9`); the rest are prototype features (AN-60).
+- Source: `cmp-fieldwork.md:65` F25, `:66` F26, `:67` F27 (`work-completion.service.ts:175-180`).
+
+### BR-48 Work-line fields still missing
+
+The frontend maps what the backend has and joins names from catalogues it already reads. Still missing on the list
+row or detail: the crew and the line total on the list row (AN-58), `crewText` (AN-190), created by / completed by and
+the finance records (AN-162), `fullSize` (AN-54), the fuel `value` (FIFO value, null for the Operator, AN-67), the
+wage document number and piece amounts per line (AN-145). Other open field-work needs (AN-146 decimal head count and
+the rest): details: see `cmp-fieldwork.md:155`.
+
+- Owner decision: none named beyond the Q455 rule (values are backend figures).
+- Source: `cmp-fieldwork.md:53` F13, `:73` F33, `:155`.
+
+### BR-49 Journal import of old records
+
+The frontend built the «köhnə qeyd» journal import (`POST /imports/work-entries {farmId, dryRun, rows}`, AN-201);
+the backend imports only parties, employees, opening balances and opening stock. Add it, all or nothing like the other
+imports, or tell the frontend to hide it.
+
+- Owner decision: Q160 b (all or nothing).
+- Source: `cmp-fieldwork.md:74` F34.
+
+## 7. Materials and tara
+
+### BR-50 Tara deposit, booked to the kassa
+
+When tara is shipped to a party, a deposit amount is written; a return cannot take back more than the open deposit.
+The owner adds: the deposit is real money and posts to the kassa (taken from or paid back to the buyer). The backend
+has no deposit. Requested: a deposit amount on ship and return, the open deposit per party, the over-return refusal,
+and the kassa entry.
+
+- Owner decision: Q460 a; Müzakirə (`backend-w9.md:433`).
+- Source: `cmp-fieldwork.md:86` M5; `recheck-2026-11-19.md:99`; `Backend Handoff.md:537`, `:539`.
+
+### BR-51 Tara «onlarda qaldı» goes to Gəlir
+
+Tara that stays with the party («qaldı») is booked as income, the party balance and the income record in one commit.
+The backend kind enum notes it as not built (`tara-move-kind.enum.ts:2-4`). Add the kind.
+
+- Owner decision: Q455 item 10; vault `3.07-materials.md:248`.
+- Source: `cmp-fieldwork.md:85` M4; `recheck-2026-11-19.md:98`; `Backend Handoff.md:539`, `:549`.
+
+### BR-52 Tara age and the «qayıtmır» signal
+
+Per party, FIFO by batch: how many days the oldest open tara has been out, and an amber «qayıtmır» signal after the
+farm's `cfgTaraDays` (default 30). Today balances are flat and the batches are value batches per farm, with no party
+age and no setting.
+
+- Owner decision: Q455 item 10; vault `3.07-materials.md:248`.
+- Source: `cmp-fieldwork.md:87` M6; `recheck-2026-11-19.md:100`; `Backend Handoff.md:538`, `:541`.
+
+### BR-53 Sale and tara in one document
+
+The spec says «satış + tara bir sənəddə»: the tara lines of a sale are written with the sale. Today tara leaves by a
+separate `POST /v1/tara-moves/sales`. Accept the tara lines with the sale.
+
+- Owner decision: Q455 item 10; Q453 b; vault `3.07-materials.md:248`.
+- Source: `cmp-fieldwork.md:91` M10; `cmp-finance.md:61` row 14, `:62` row 15; `recheck-2026-11-19.md:102`, `:105`.
+
+### BR-54 Keep: no automatic «Qablaşdırma» expense for tara
+
+No change. Tara that leaves with a sale writes no expense record; its value reaches maya by depreciation / residual
+value (`tara-move.controller.ts:92-104`, `ShareTaraToMaya.ts:4-15`), and a tara loss or count shortfall is valued at
+the residual (M11). The «Qablaşdırma» category stays for hand-written expenses (carton, labels); only the automatic
+tara expense is gone, and the frontend removes its own.
+
+- Owner decision: Q453 b; Z-07 b (`SUALLAR-2026-11-04.md:80-96`, `OWNER-QERARLAR-2.md:299`); Müzakirə
+  (`backend-w9.md:427-428`).
+- Source: `cmp-finance.md:62` row 15; `cmp-fieldwork.md:91` M10, `:92` M11; `recheck-2026-11-19.md:102-103`.
+
+### BR-55 Tara reads and figures
+
+Reads the frontend needs that the backend lacks (AN-90): the totals of the balance screen (`inFarmMilli`,
+`outsideMilli`, `partyCount`; the frontend groups the flat rows but does not add them up); the places of a type; the
+inter-farm net per farm pair with the return link (`returnMilli`, «Qaytar»); the receipt detail; journal text search
+`q` and the party / type names; the counts on the tara type row (`inFarmMilli`, `outMilli`, `hasReceipts`).
+
+- Owner decision: Q455 note (all calculations in the backend).
+- Source: `cmp-fieldwork.md:82` M1, `:88` M7, `:89` M8, `:95` M14, `:96` M15.
+
+### BR-56 Materials figures and fields
+
+- `hasBatches` on the stock row, so a never-received material is not listed (AN-276; owner Q399 a).
+- The stock summary cards, value strip and unpriced counts (AN-78, AN-172).
+- On batches: `place` (AN-277), the effective price after a late price, `lockedBy` (AN-88).
+- On disposals: `origin`, `parcelName` and the unit price (AN-166).
+- On the material catalogue: `category` (AN-79), `level`, the stock (AN-230, AN-235).
+- One name for the retro flag: the purchase answer says `retro`, the tara move says `isRetro`.
+- Other open materials needs: details: see `cmp-fieldwork.md:156`.
+
+- Owner decision: Q399 a (stock list); the rest under the Q455 rule.
+- Source: `cmp-fieldwork.md:99` M18, `:100` M19, `:102` M21, `:103` M22, `:104` M23, `:109` M28, `:113` M32, `:156`.
+
+### BR-57 Stock transfer between farms (R-34)
+
+The frontend built the transfer (TR-, requested by / handed over by, FIFO lines, the debt between farms; frontend path
+`POST /stock-transfers`); the backend has no path and the batch source has no TRANSFER (AN-86). The vault marks it as
+not built yet; build it.
+
+- Owner decision: none beyond the vault spec (R-34, `3.07-materials.md:95-100`, `:148`, `:167`); «hamısı indi».
+- Source: `cmp-fieldwork.md:111` M30.
+
+## 8. Finance
+
+### BR-58 Change the date of a money record
+
+There is no endpoint that changes the business date of a money record (FC1). The vault says the old and the new date
+are both checked in one `assertOpen` when it comes; R-52 covers a date change. Add it (AN-108).
+
+- Owner decision: Q455 item 7.
+- Source: `cmp-finance.md:60` row 13; vault `3.08-finance.md:190`; `Backend Handoff.md:232`.
+
+### BR-59 Own-harvest storage lot (N8), close and reopen
+
+The backend has purchase lots only (`LotSource.PURCHASE`) and no close / reopen. Z-04 a is about the sale season of
+old produce, not lots; the own-harvest lot is in the spec. Requested: own-harvest lots, close and reopen (Sahib), the
+remainder to Ziyan, and the expense `lotLinks` (AN-111).
+
+- Owner decision: Q455 item 11; vault `3.08-finance.md:180`, `:186` (N8, R-40 .. R-45).
+- Source: `cmp-finance.md:67` row 20; `recheck-2026-11-19.md:107`.
+
+### BR-60 Expense lines: object group and links
+
+An expense line may carry an object group (AN-120, AN-170), links to shipments (N5 `gsLinks`, AN-112) and links to
+lots (N8 `lotLinks`, AN-111). The backend has none of them (a 422 when sent).
+
+- Owner decision: none beyond the vault spec (`3.08-finance.md:179`, `:180`).
+- Source: `cmp-finance.md:57` row 10.
+
+### BR-61 Shipments: list, figures and links
+
+The backend has the card, close, reopen and reminder (Y-09). Still missing: the shipment list and its figures, and on
+the card the N5 links, the tara lines and the lot lines (AN-112, AN-171).
+
+- Owner decision: Y-09 (`DIZAYN-UYGUNSUZLUQLAR-2026-11-03.md:273`); vault `3.08-finance.md:179` (N5).
+- Source: `cmp-finance.md:68` row 21; `recheck-2026-11-19.md:122`.
+
+### BR-62 Summaries, «Bu gün» and kassa totals
+
+The frontend may not add up money. Requested from the backend: «Bu gün» (`/balances/today`, AN-103), the balances
+summary with aging and filters (AN-104), the finance and capex summaries (AN-94), inter-farm balances (AN-102), the
+kassa total across farms (AN-117) and `hasOpening` per farm (AN-106).
+
+- Owner decision: Q455 note (all calculations in the backend).
+- Source: `cmp-finance.md:49` row 2, `:63` row 16.
+
+### BR-63 Finance lists: filters and names
+
+The frontend sends only declared filters; it asks for the missing ones: events `q`, `group`, `state`, joined names,
+the derived `paymentState` and `remaining` (AN-93), detail names (AN-95), cashbook `kind`, summary and void ids
+(AN-105), cash-operation void id and counterparty (AN-119), sales list filters (AN-121), the receipt link (AN-169).
+
+- Owner decision: none named; the rows keep these as open API needs.
+- Source: `cmp-finance.md:50` row 3, `:58` row 11, `:110-131`.
+
+### BR-64 Maya: overview, filters, carry
+
+- Maya overview farm × fruit (AN-123); explain filters by type, search and category, and grouping (AN-114, AN-124;
+  vault `3.08-finance.md:64` `tip?, search?`); the archived-season list (AN-173).
+- Deferred and carried-in cost per variety (AN-135): the Y-04 carry (R-07g) is not built
+  (`AddNoHarvestDamage.ts:131`).
+- Income summary farm totals (AN-100).
+
+- Owner decision: Y-04 (`DIZAYN-UYGUNSUZLUQLAR-2026-11-03.md:268`); the rest under the Q455 rule.
+- Source: `cmp-finance.md:81` row 34, `:83` row 36; `cmp-land.md:47` row 27; `recheck-2026-11-19.md:202`.
+
+### BR-65 Other income («Xidmət / Digər gəlir»)
+
+Events accept only `EXPENSE` and `CAPEX`; there is no other-income write (AN-97).
+
+- Owner decision: none beyond the vault spec (`3.08-finance.md:87` «Digər mədaxil»).
+- Source: `cmp-finance.md:84` row 37.
+
+### BR-66 Ziyan: value later, MATERIAL category
+
+The backend's damage entries are ahead of the frontend (season without harvest, tara losses). Still missing: setting
+the value later (AN-110) and the manual category MATERIAL.
+
+- Owner decision: none named; the row keeps them as open API needs.
+- Source: `cmp-finance.md:66` row 19.
+
+### BR-67 Sale: beh and the shipment reminder at create
+
+The sale write has no beh (advance, AN-99) and no shipment reminder at create; both are a 422 when sent.
+
+- Owner decision: none named; the row keeps them as open API needs.
+- Source: `cmp-finance.md:61` row 14.
+
+### BR-68 Cash count void
+
+The frontend voids a count through `/cash-operations/{id}/cancel` with op `COUNT`; the backend has no void for counts.
+Add one, or confirm that a count cannot be voided so the frontend hides the action.
+
+- Owner decision: none named.
+- Source: `cmp-finance.md:56` row 9.
+
+### BR-69 Monthly salary drafts (Y-02)
+
+After a month ends a salary draft is prepared and a person confirms it; the start month is set once; `hiredOn` counts;
+an unconfirmed salary does not reach the balance. Not built in the backend (no citation found).
+
+- Owner decision: Y-02 (`DIZAYN-UYGUNSUZLUQLAR-2026-11-03.md:266`); «hamısı indi» (`SUALLAR-2026-11-04.md:387`).
+- Source: `recheck-2026-11-19.md:50`, `:201`.
+
+### BR-70 Keep: the salary cost date
+
+No change. Salary is the cost of the worked month (the month's last day; today for a running month), with the early
+month allowed with a reason.
+
+- Owner decision: Q454 b; Z-02 a, Z-03 b (`SUALLAR-2026-11-04.md:41-55`).
+- Source: `cmp-finance.md:71` row 24; `recheck-2026-11-19.md:108`; `salary-month.helper.ts:12`.
+
+## 9. Other
+
+### BR-71 Users list fields
+
+The users list needs the farm names, the per-farm cash summary, the user note (AN-261) and the link between a user and
+an employee (AN-262) (AN-260).
+
+- Owner decision: none named; the row keeps them as open API needs.
+- Source: `cmp-core.md:23` row 11, `:84-85`.
+
+### BR-72 Global search
+
+There is no global search read (AN-25).
+
+- Owner decision: none named.
+- Source: `cmp-core.md:82`.
+
+## Rows not turned into requests
+
+These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
+them without the backend.
+
+- Section re-target on a parcel edit (land row 15, AN-18): the spec re-targets, the backend blocks; the row asks the
+  owner whether blocking is acceptable. No answer in the sources.
+- Per-range variety / date / age on a planting (land row 22, AN-137): either the backend splits or the frontend posts
+  one planting per group; needs the owner's word on atomicity.
+- Agronomist recommendations as data and the agronomy reason on completion (land row 34, F15 `agronomyReason`,
+  AN-75): Z-28, nothing changes until the owner brings the data (`recheck-2026-11-19.md:89`).
+- Orchard name uniqueness (land row 32, Q435 open).
+- Purchase beh (M24): the vault says not yet (MVP-2); the frontend hides the field.
+- Crew wage payment by category (finance row 6): the backend pays named wage events; an owner question only if paying
+  by category must stay.
+- Task group names (Y-14: two groups Adi / Dərman-gübrə; backend GENERAL / WATER / CHEMICAL; frontend GENERAL /
+  IRRIGATION / SPRAY_FERT): with Z-25 b the irrigation group leaves Sahə işləri; no decision on the names.
+- Attendance day writer / approver names (F24) and the batch `state` filter (M20): the frontend joins the names and
+  filters `inStockMilli > 0` itself.
+- `sort` on lists (core row 4, registry row 12, AN-7): the frontend stops sending it; creation order stays AN-7.
+- Manager pay-schedule rights (registry row 24): covered by the per-farm toggles of BR-10.
+
+## Index
+
+| BR    | title                                           | owner decision                     |
+| ----- | ----------------------------------------------- | ---------------------------------- |
+| BR-01 | Rotate the committed secrets (priority)         | Q445 a                             |
+| BR-02 | Refresh token in an httpOnly cookie             | Q444 a                             |
+| BR-03 | Password-set page: confirm the contract         | Q457 a                             |
+| BR-04 | Deactivated account refusal after the password  | OQ-7 a                             |
+| BR-05 | `farmId=all` on every read                      | Q446 a, OQ-2 c, Q47 b              |
+| BR-06 | Per-farm terminology in farm settings           | Q455-2, Q128, Q132 b               |
+| BR-07 | Farm settings: wizard defaults                  | vault spec                         |
+| BR-08 | Calculation previews for every form             | Q455-4, Q455 note, AN-96           |
+| BR-09 | Exports, «Baxır» includes export, R-63          | Q455-7, Müzakirə 1f, Q132 b        |
+| BR-10 | Role editor: per farm, editable, custom roles   | Q447, Q448, Q458 b, Müzakirə 1a-1d |
+| BR-11 | A user's role is set per farm                   | Müzakirə 1b                        |
+| BR-12 | New farm: default matrix, copy from a farm      | Müzakirə 1e, Q448                  |
+| BR-13 | The caller's effective permissions              | Q455-5, Z-13                       |
+| BR-14 | Default: Aqronom reads land and field work      | Z-24                               |
+| BR-15 | Default: attendance reads                       | Z-23 b, Z-24, Q121 a               |
+| BR-16 | Default: Menecer resolves a PHI harvest         | Q37 b, Q455-9                      |
+| BR-17 | Default: Operator cancels a pending plan        | Q461 a                             |
+| BR-18 | Default: Operator does not change the day rate  | Q456 b, Z-13                       |
+| BR-19 | Default: Operator does not plan piece pay       | Q24                                |
+| BR-20 | Operator sees the driver pay amount             | Q27 b                              |
+| BR-21 | Units: one list for the organisation            | Z-19 b, Q455-6                     |
+| BR-22 | Records keep their written name                 | Q450 a, Q276 b                     |
+| BR-23 | Keep: name key and similar-name warning         | Q451 b, Z-18                       |
+| BR-24 | Keep: system rows in English with `systemKey`   | Q449 a                             |
+| BR-25 | Delete impact (B3) for catalogues and parties   | Q455-8, B3                         |
+| BR-26 | Duplicate answer carries the existing row       | Q422 a, Q319 a                     |
+| BR-27 | Landowner import                                | Q165 b                             |
+| BR-28 | Customer import: «Növ» to `legalForm`           | Q167 a                             |
+| BR-29 | Hand norm per farm, task-type figures           | vault spec                         |
+| BR-30 | Registry row figures                            | Q455 note                          |
+| BR-31 | FERTIGATION task type locked                    | Q239 a                             |
+| BR-32 | One name space for staff and categories         | Q304 a, Q318 a                     |
+| BR-33 | Product category rename                         | Q223 a                             |
+| BR-34 | Varieties: cross-product name, ripening, colour | Q232 a, Q234 a                     |
+| BR-35 | PRIORITY: kvartal with records is archived      | §46, Q455-1                        |
+| BR-36 | PRIORITY: planting with records is archived     | §46, Q455-1, OQ-14 a               |
+| BR-37 | Archive: reason required, who and when          | Q459 a                             |
+| BR-38 | Pai (share lease): fee and pay schedule         | OQ-8 a, Q455-9                     |
+| BR-39 | Land reads and figures not built                | Q394 b, Q455 note                  |
+| BR-40 | Row group length left empty: derive it          | vault spec                         |
+| BR-41 | Trellis step and the IN_FIELD stock state       | vault spec                         |
+| BR-42 | Void a wrong loss with a reason                 | prototype (AN-38)                  |
+| BR-43 | Work line keeps its task name                   | Q455-3, Q249 a, Q450 a             |
+| BR-44 | Journal filters                                 | prototype (AN-50, AN-72, AN-150)   |
+| BR-45 | Fertigation: hours, lake, fertiliser            | Z-25 b, Q455-12                    |
+| BR-46 | «Suvarma & Göllər» as its own module            | Z-25 b, Y-01, Q455-12              |
+| BR-47 | Attendance and the monthly tabel                | Q395 a, AN-60                      |
+| BR-48 | Work-line fields still missing                  | Q455 note                          |
+| BR-49 | Journal import of old records                   | Q160 b                             |
+| BR-50 | Tara deposit, booked to the kassa               | Q460 a                             |
+| BR-51 | Tara «qaldı» goes to Gəlir                      | Q455-10                            |
+| BR-52 | Tara age and the «qayıtmır» signal              | Q455-10                            |
+| BR-53 | Sale and tara in one document                   | Q455-10, Q453 b                    |
+| BR-54 | Keep: no automatic tara expense                 | Q453 b, Z-07 b                     |
+| BR-55 | Tara reads and figures                          | Q455 note                          |
+| BR-56 | Materials figures and fields                    | Q399 a, Q455 note                  |
+| BR-57 | Stock transfer between farms (R-34)             | vault spec                         |
+| BR-58 | Change the date of a money record               | Q455-7                             |
+| BR-59 | Own-harvest storage lot (N8)                    | Q455-11                            |
+| BR-60 | Expense lines: object group and links           | vault spec                         |
+| BR-61 | Shipments: list, figures, links                 | Y-09, vault spec                   |
+| BR-62 | Summaries, «Bu gün», kassa totals               | Q455 note                          |
+| BR-63 | Finance lists: filters and names                | open API needs                     |
+| BR-64 | Maya: overview, filters, carry                  | Y-04, Q455 note                    |
+| BR-65 | Other income                                    | vault spec                         |
+| BR-66 | Ziyan: value later, MATERIAL category           | open API needs                     |
+| BR-67 | Sale: beh and reminder at create                | open API needs                     |
+| BR-68 | Cash count void                                 | none named                         |
+| BR-69 | Monthly salary drafts                           | Y-02                               |
+| BR-70 | Keep: the salary cost date                      | Q454 b, Z-02 a                     |
+| BR-71 | Users list fields                               | open API needs                     |
+| BR-72 | Global search                                   | none named                         |
