@@ -5,6 +5,7 @@ import { createSessionBridge } from '@/features/auth';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { financeApi } from '@/features/finance/api/financeApi';
+import { taraKeys } from '@/features/materials/api/taraApi';
 import { db } from '@/mocks/db';
 import { apiError } from '@/mocks/respond';
 import { taraCalc } from '@/mocks/tara';
@@ -249,6 +250,20 @@ test('B-16, B-17: one save on a double click: TA gonder + TA satis, the auto «Q
     businessDate: sale.businessDate,
     note: `Export tarası — 1 Taxta palet (${written[1]!.id}) · satış: GS-007`,
   });
+});
+
+// FC pre-gate reader check (fcx-tara, 2026-11-19): Materiallar › Tara read before the sale kept «bağda 43» after it.
+test('a sale with tara lines marks the cached Tara reads stale (balances, journal)', async () => {
+  const { user, taraSwitch, counts, save, fillSale, queryClient } = await openDrawer();
+  const balances = taraKeys.balances('f1');
+  queryClient.setQueryData(balances, []);
+  await fillSale();
+  await user.click(taraSwitch());
+  setCount(counts()[0]!, '2');
+  await waitFor(() => expect(save()).toBeEnabled());
+  await user.click(save());
+  expect(await screen.findByText('GS-007 — gəlir qeyd olundu')).toBeVisible();
+  await waitFor(() => expect(queryClient.getQueryState(balances)?.isInvalidated).toBe(true));
 });
 
 test('B-18: a refused save (422 over the balance) keeps the drawer and its lines, shows the error', async () => {

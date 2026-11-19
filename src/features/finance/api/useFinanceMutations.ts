@@ -181,9 +181,11 @@ export function useCreateIncomeMutation() {
     onSettled: (_data, error, body) =>
       Promise.all([
         refresh(error),
-        // A pending «qaldı» tara receipt was written too (S3 B11d2, gate G-1 / G-2): every tara list and the form
-        // preview (its next `TA-` number) re-read.
-        !error && body.taraMove && queryClient.invalidateQueries({ queryKey: materialKeys.all }),
+        // A pending «qaldı» tara receipt (S3 B11d2, gate G-1 / G-2) or the sale's tara lines (S3 FC2) were written
+        // too: every tara list and the form preview (its next `TA-` number) re-read.
+        !error &&
+          (body.taraMove || body.taraLines?.length) &&
+          queryClient.invalidateQueries({ queryKey: materialKeys.all }),
       ]),
   });
 }
