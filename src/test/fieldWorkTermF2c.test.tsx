@@ -113,7 +113,8 @@ test('Şamaxı («Parsel»): I-1 .. I-10 name «parsel», no «kvartal» word in
   ).toBeInTheDocument();
   // I-9 / I-10: a second line; the Sahib sees money, so the note carries the preview share once it is in.
   await user.click(within(drawer).getByRole('button', { name: 'Parsel əlavə et' }));
-  const note = await within(drawer).findByText(/^Eyni briqada 2 parsel üzrə işləyir — /);
+  // The count and the share are bold since LF4 (P:5354): the span's own text starts the line.
+  const note = await within(drawer).findByText(/^Eyni briqada/);
   await waitFor(() =>
     expect(plain(note.textContent)).toMatch(
       /^Eyni briqada 2 parsel üzrə işləyir — günəmuzd haqqı onlar arasında bərabər bölünür( \(hər parsel üzrə ≈ [\d,]+ ₼\))?\. Hər parsel jurnalda ayrıca sətir olur\.$/,
@@ -128,7 +129,7 @@ test('Şamaxı («Parsel»): I-1 .. I-10 name «parsel», no «kvartal» word in
 test('I-9: a role without money reads the note without the share', async () => {
   const { user, drawer } = await openDrawer('f1', 'operator@shoomla.az');
   await user.click(await within(drawer).findByRole('button', { name: 'Kvartal əlavə et' }));
-  expect(plain((await within(drawer).findByText(/^Eyni briqada 2 /)).textContent)).toBe(
+  expect(plain((await within(drawer).findByText(/^Eyni briqada/)).textContent)).toBe(
     'Eyni briqada 2 kvartal üzrə işləyir — günəmuzd haqqı onlar arasında bərabər bölünür. Hər kvartal jurnalda ayrıca sətir olur.',
   );
 });
@@ -137,7 +138,7 @@ test('I-10: the money note with the share (Quba)', async () => {
   const { user, drawer } = await openDrawer('f1');
   await user.click(await within(drawer).findByRole('button', { name: 'Kvartal əlavə et' }));
   await waitFor(() =>
-    expect(plain(within(drawer).getByText(/^Eyni briqada 2 /).textContent)).toMatch(
+    expect(plain(within(drawer).getByText(/^Eyni briqada/).textContent)).toMatch(
       /^Eyni briqada 2 kvartal üzrə işləyir — günəmuzd haqqı onlar arasında bərabər bölünür \(hər kvartal üzrə ≈ [\d,]+ ₼\)\. Hər kvartal jurnalda ayrıca sətir olur\.$/,
     ),
   );
@@ -223,11 +224,21 @@ test.each([
   expect(plain((await within(drawer).findByText(shape)).textContent)).toBe(text);
 });
 
-test('I-16: «Bütün bağlar» plans for the first orchard in scope and takes its term, not the base term', async () => {
+// Owner Q397 b (group LF, LF4) takes «Yeni iş qeydi» out of «Bütün bağlar» (OQ-2 c); the drawer's «Bağ» picks the
+// orchard instead (Q396 a), and the texts follow the picked one.
+test('I-16: «Bütün bağlar» has no «Yeni iş qeydi»; the orchard picked in «Bağ» gives its term, not the base term', async () => {
   const term = FARM_SETTINGS.f4!.terminologyL2;
   FARM_SETTINGS.f4!.terminologyL2 = 'Zolaq';
   try {
-    const { drawer } = await openDrawer(ALL_FARMS, 'teskilat@shoomla.az');
+    useFarmScopeStore.setState({ selection: ALL_FARMS });
+    signInAs('teskilat@shoomla.az');
+    const { user } = renderApp(MODULE_PATHS.fieldWork);
+    await screen.findByRole('heading', { name: t('fieldWork.journal.title') });
+    expect(screen.queryByRole('button', { name: t('fieldWork.add') })).not.toBeInTheDocument();
+    useFarmScopeStore.setState({ selection: 'f5' });
+    await user.click(await screen.findByRole('button', { name: t('fieldWork.add') }));
+    const drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
+    await user.selectOptions(within(drawer).getByLabelText(t('fieldWork.plan.farm')), 'f4');
     expect(await cardTexts(drawer)).toMatchObject({
       heading: 'Zolaq',
       placeholder: 'zolaq axtar…',

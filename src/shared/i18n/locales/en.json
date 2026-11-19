@@ -2351,9 +2351,9 @@
       "planText": "Morning plan — what will be done (description)",
       "planTextObs": "Observation task — what will be checked",
       "addParcel": "Add {{Term}}",
-      "multiParcel": "The same brigade, {{Term}}: {{count}} — the day wage is split equally between them. Each {{Term}} becomes its own journal line.",
-      "multiParcelShare": "The same brigade, {{Term}}: {{count}} — the day wage is split equally between them (≈ {{share}} per {{Term}}). Each {{Term}} becomes its own journal line.",
-      "info": "The evening actual — how much work was done and how much of which material was used — is entered with the journal's «Complete» button when the work ends; use leaves stock directly.",
+      "multiParcel": "The same brigade, <b>{{Term}}: {{count}}</b> — the day wage is split equally between them. Each {{Term}} becomes its own journal line.",
+      "multiParcelShare": "The same brigade, <b>{{Term}}: {{count}}</b> — the day wage is split equally between them (≈ <b>{{share}}</b> per {{Term}}). Each {{Term}} becomes its own journal line.",
+      "info": "The evening actual — <b>how much work was done</b> and <b>how much of which material was used</b> — is entered with the journal's <b>“Complete”</b> button when the work ends; use leaves stock directly.",
       "errors": {
         "driverInStaff": "The driver is also listed as monthly staff — one person cannot be counted twice. Remove them from the worker line or pick another driver.",
         "harvestBeforePlanting": "A harvest cannot be dated before the first planting on this {{Term}}.",

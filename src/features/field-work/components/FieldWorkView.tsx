@@ -236,8 +236,6 @@ function FieldWorkBody({
   const [completeOf, setCompleteOf] = useState<WorkEntry | null>(null);
   const [cancelOf, setCancelOf] = useState<WorkEntry | null>(null);
   const [detailOfId, setDetailId] = useState<{ id: string; farmId: string } | null>(null);
-  // «Yeni iş qeydi» under «Bütün bağlar» plans for a concrete orchard: the first in scope (P:16653-16655).
-  const planFarmId = farmId ?? farmIds[0] ?? '';
 
   return (
     <>
@@ -306,13 +304,9 @@ function FieldWorkBody({
           onClose={() => setCancelOf(null)}
         />
       )}
-      {isPlanOpen && (
-        <PlanDrawer
-          farmId={planFarmId}
-          lookups={lookupsOf(planFarmId)}
-          seesMoney={permissions.seesMoney}
-          onClose={onPlanClose}
-        />
+      {/* Opened from a concrete orchard only (owner Q397 b, OQ-2 c); its «Bağ» may pick another one (Q396 a). */}
+      {isPlanOpen && farmId && (
+        <PlanDrawer farmId={farmId} seesMoney={permissions.seesMoney} onClose={onPlanClose} />
       )}
     </>
   );
@@ -340,7 +334,6 @@ export function FieldWorkView() {
   const journalView = view ?? defaultJournalView();
   const tab: Tab = journalView.tab;
   const setTab = (next: Tab) => setJournalView({ tab: next });
-  // «Bütün bağlar» plans for the first orchard in scope (P:16653-16655, FW-01).
   const canPlan = permissions.canPlan;
   const isViewOnly = moduleAccess(role, 'fieldWork') === 'view' || !permissions.canPlan;
 
@@ -375,7 +368,9 @@ export function FieldWorkView() {
               <FileOutput aria-hidden className="size-[15px]" />
               {t('fieldWork.export')}
             </Button>
-            {canPlan && (
+            {/* «Bütün bağlar» is view only: a plan starts from an orchard picked in the header (owner Q397 b, OQ-2 c;
+                the prototype plans for the first orchard there, P:16653-16655). */}
+            {canPlan && farmId && (
               <Button size="page" onClick={() => setPlanOpen(true)}>
                 <Plus aria-hidden className="size-[15px]" />
                 {t('fieldWork.add')}

@@ -2351,9 +2351,9 @@
       "planText": "Səhər planı — nə görüləcək (təsvir)",
       "planTextObs": "Müşahidə tapşırığı — nə yoxlanılacaq",
       "addParcel": "{{Term}} əlavə et",
-      "multiParcel": "Eyni briqada {{count}} {{term}} üzrə işləyir — günəmuzd haqqı onlar arasında bərabər bölünür. Hər {{term}} jurnalda ayrıca sətir olur.",
-      "multiParcelShare": "Eyni briqada {{count}} {{term}} üzrə işləyir — günəmuzd haqqı onlar arasında bərabər bölünür (hər {{term}} üzrə ≈ {{share}}). Hər {{term}} jurnalda ayrıca sətir olur.",
-      "info": "Axşam faktı — nə qədər iş görüldü və hansı materialdan nə qədər işləndi — iş bitəndə jurnaldakı «Tamamla» düyməsi ilə daxil edilir; sərf birbaşa anbardan çıxır.",
+      "multiParcel": "Eyni briqada <b>{{count}} {{term}} üzrə</b> işləyir — günəmuzd haqqı onlar arasında bərabər bölünür. Hər {{term}} jurnalda ayrıca sətir olur.",
+      "multiParcelShare": "Eyni briqada <b>{{count}} {{term}} üzrə</b> işləyir — günəmuzd haqqı onlar arasında bərabər bölünür (hər {{term}} üzrə ≈ <b>{{share}}</b>). Hər {{term}} jurnalda ayrıca sətir olur.",
+      "info": "Axşam faktı — <b>nə qədər iş görüldü</b> və <b>hansı materialdan nə qədər işləndi</b> — iş bitəndə jurnaldakı <b>“Tamamla”</b> düyməsi ilə daxil edilir; sərf birbaşa anbardan çıxır.",
       "errors": {
         "driverInStaff": "Sürücü həm də aylıq işçi kimi yazılıb — bir nəfər iki dəfə sayıla bilməz. Onu işçi sətrindən çıxarın və ya başqa sürücü seçin.",
         "harvestBeforePlanting": "Yığım bu {{term}} üzrə ilk əkindən əvvəlki tarixə yazıla bilməz.",

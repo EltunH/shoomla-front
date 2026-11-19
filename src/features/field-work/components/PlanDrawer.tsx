@@ -13,9 +13,9 @@ import {
   X,
 } from 'lucide-react';
 import type { ParseKeys } from 'i18next';
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useId, useMemo, useRef, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { termVars, useFarmLockDates, useTerm, useWriteErrorText } from '@/features/farm-scope';
 import { catalogPermissions, NewWorkerDialog, TaskTypeFormDialog } from '@/features/registry';
@@ -45,14 +45,14 @@ import {
   toRowRanges,
   toScaled,
 } from '../format';
-import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
+import { useFieldWorkLookups, type FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import { isDecimal, planFormSchema } from '../schemas';
 import type { PlanDayOver, PlanFormValues, PlanRequest, TaskType } from '../types';
 import { MachineFields } from './MachineFields';
 
 type PlanDrawerProps = {
+  /** The header orchard: the drawer opens on it; «Bağ» may pick another of the user's orchards. */
   farmId: string;
-  lookups: FieldWorkLookups;
   /** Rates, line totals and the day wage are shown only to roles with finance read (PF F-12). */
   seesMoney: boolean;
   onClose: () => void;
@@ -69,6 +69,38 @@ const emptyLine = (parcelId: string): LineValues => ({
   rows: '',
   planText: '',
   fertigation: false,
+});
+
+/**
+ * The drawer's values for an orchard: the prototype default brigade of 4 men of its first category (P:13788, D-03) and
+ * one line on its first kvartal. A «Bağ» change starts from them again but keeps the plan's date and pay mode (owner
+ * Q396 a); `lookups` is null while the new orchard's catalogues load.
+ */
+const planDefaults = (
+  farmId: string,
+  meId: string,
+  lookups: FieldWorkLookups | null,
+  kept: Pick<PlanFormValues, 'date' | 'payMode'>,
+): PlanFormValues => ({
+  farmId,
+  payMode: kept.payMode,
+  pieceRates: {},
+  date: kept.date,
+  machineId: '',
+  implementId: '',
+  driverId: '',
+  responsibleId: meId,
+  workers: [
+    {
+      kind: 'DAILY',
+      categoryId: lookups?.categories[0]?.id ?? '',
+      headcount: '4',
+      gender: 'MALE',
+      rate: '',
+      staffIds: [],
+    },
+  ],
+  lines: [emptyLine(lookups?.parcels[0]?.id ?? '')],
 });
 
 // The attendance gate's answer (N2, FW-12, inferred): which case and its figures.
@@ -205,8 +237,11 @@ function toRequest(
  * F1 «Yeni əməliyyat» (FIELD_WORK_SPEC 3.1), iteration 1. Head count, line totals, day wage and per-parcel share come
  * from `POST /v1/work-entries/preview` (AN-52); nothing is summed here.
  */
-export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerProps) {
+export function PlanDrawer({ farmId: entryFarmId, seesMoney, onClose }: PlanDrawerProps) {
   const { t } = useTranslation();
+  // «Bağ» picks the orchard the plan is for (P:5216, audit FW-22): everything below reads the chosen one (P:14122).
+  const [farmId, setFarmId] = useState(entryFarmId);
+  const lookups = useFieldWorkLookups(farmId);
   // The drawer's own orchard names its land level, also under «Bütün bağlar» (owner Q128, gate G-4).
   const term = termVars(useTerm(farmId));
   const writeErrorText = useWriteErrorText();
@@ -253,29 +288,33 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
 
   const form = useForm<PlanFormValues>({
     resolver: zodResolver(planFormSchema),
-    defaultValues: {
-      farmId,
-      payMode: 'DAILY',
-      pieceRates: {},
-      date: today,
-      machineId: '',
-      implementId: '',
-      driverId: '',
-      responsibleId: lookups.me.id,
-      // Prototype default brigade: 4 people of the first category, men (P:13788, D-03).
-      workers: [
-        {
-          kind: 'DAILY',
-          categoryId: lookups.categories[0]?.id ?? '',
-          headcount: '4',
-          gender: 'MALE',
-          rate: '',
-          staffIds: [],
-        },
-      ],
-      lines: [emptyLine(lookups.parcels[0]?.id ?? '')],
-    },
+    defaultValues: planDefaults(farmId, lookups.me.id, lookups, { date: today, payMode: 'DAILY' }),
   });
+  // Another orchard: its kvartal, machines, drivers, categories and staff are its own (3.10-registry.md:18, OQ-10 a),
+  // so the lines start again from its defaults (owner Q396 a). Once more when its catalogues have loaded.
+  const refill = useRef(false);
+  const resetToFarm = (next: string, loaded: FieldWorkLookups | null) => {
+    const { date, payMode } = form.getValues();
+    form.reset(planDefaults(next, lookups.me.id, loaded, { date, payMode }));
+  };
+  const refillLoaded = useEffectEvent(() => resetToFarm(farmId, lookups));
+  const isLoaded = !lookups.isPending;
+  useEffect(() => {
+    if (!isLoaded || !refill.current) return;
+    refill.current = false;
+    refillLoaded();
+  }, [isLoaded, farmId]);
+  const pickFarm = (next: string) => {
+    // The same orchard again changes nothing.
+    if (next === farmId) return;
+    resetToFarm(next, null);
+    refill.current = true;
+    setDayOverReason('');
+    setFormError(null);
+    setNamesOpen(null);
+    setSortsOpen(null);
+    setFarmId(next);
+  };
   const workers = useFieldArray({ control: form.control, name: 'workers' });
   const lines = useFieldArray({ control: form.control, name: 'lines' });
   const values = useWatch({ control: form.control }) as PlanFormValues;
@@ -344,7 +383,6 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
     return total === undefined ? '—' : formatMoney(total);
   };
 
-  const farmName = lookups.me.farms.find((farm) => farm.id === farmId)?.name ?? '';
   // The day-over follows the date and the brigade only (P:7523-7529): kept while the task or plan text refetches,
   // gone at once on another date, farm or brigade, or without a request.
   const dayOverKey = (body: PlanRequest | null) =>
@@ -606,8 +644,17 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
         <div className="grid grid-cols-2 gap-3">
           <Field label={t('fieldWork.plan.farm')} size="compact">
             {(control) => (
-              <Select {...control} value={farmId} disabled onChange={() => undefined}>
-                <option value={farmId}>{farmName}</option>
+              // The orchards of the user's scope (`formFarms`, P:13961); the Operator has his one.
+              <Select
+                {...control}
+                value={farmId}
+                onChange={(event) => pickFarm(event.target.value)}
+              >
+                {farms.map((farm) => (
+                  <option key={farm.id} value={farm.id}>
+                    {farm.name}
+                  </option>
+                ))}
               </Select>
             )}
           </Field>
@@ -1272,14 +1319,21 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
             {lines.fields.length > 1 && (
               <p className="mt-[11px] flex items-start gap-[7px] border-t border-border pt-[11px] text-[11.5px] text-brand-800">
                 <Split aria-hidden className="mt-px size-[14px] shrink-0 text-brand-600" />
+                {/* The count and the share in bold (P:5354). */}
                 <span>
-                  {seesMoney && shares?.[0] !== undefined
-                    ? t('fieldWork.plan.multiParcelShare', {
-                        ...term,
-                        count: lines.fields.length,
-                        share: formatMoney(shares[0]),
-                      })
-                    : t('fieldWork.plan.multiParcel', { ...term, count: lines.fields.length })}
+                  <Trans
+                    i18nKey={
+                      seesMoney && shares?.[0] !== undefined
+                        ? 'fieldWork.plan.multiParcelShare'
+                        : 'fieldWork.plan.multiParcel'
+                    }
+                    values={{
+                      ...term,
+                      count: lines.fields.length,
+                      share: shares?.[0] === undefined ? '' : formatMoney(shares[0]),
+                    }}
+                    components={{ b: <strong className="font-bold" /> }}
+                  />
                 </span>
               </p>
             )}
@@ -1295,7 +1349,13 @@ export function PlanDrawer({ farmId, lookups, seesMoney, onClose }: PlanDrawerPr
 
         <p className="flex items-start gap-[7px] rounded-control border border-brand-100 bg-brand-50 px-[11px] py-[9px] text-[11.5px] text-brand-800">
           <Info aria-hidden className="mt-px size-[14px] shrink-0 text-brand-600" />
-          <span>{t('fieldWork.plan.info')}</span>
+          {/* Three bold parts (P:5358). */}
+          <span>
+            <Trans
+              i18nKey="fieldWork.plan.info"
+              components={{ b: <strong className="font-bold" /> }}
+            />
+          </span>
         </p>
       </form>
       {taskFormLine !== null && (
