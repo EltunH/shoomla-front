@@ -1763,3 +1763,14 @@ proto|app [width]`).
   («Anbar transferi», P:15474 `op:'transfer'`) «Köçürmə»; a sale «ödənilib» / «nisyə» / «köhnə qeyd» (the Gəlir
   table's words). Built: a. Choices: a) the screen words; b) the prototype codes. Default: a.
 - Cavab:
+
+### Q385 - FC5: a negative «Mənfəət» on the Əkmə season card
+
+- Added 2026-11-19 (FC pre-gate reader check, item 6). Owner OQ-4 a made a negative Gəlir «Xalis marja» red (F-9,
+  built in FC5). The other margins already follow their sign: Göndərmələr net and the load card «NET MƏNFƏƏT» red
+  (prototype `#dc2626`, P:16220), the Maya ₼/kq margin red, the Maya forecast «marja −…» amber (prototype `#b45309`,
+  P:12225). The Əkmə card season history «Mənfəət» is always green in the prototype (`color:#15803d`, P:1179) and in
+  the app (`src/features/plantings/components/PlantingHistory.tsx:63`), a negative value too, the same slip as F-9.
+  The mock's seasons have no negative margin, so it is not reachable today. Not built. Choices: a) red when negative,
+  as F-9 (one class on the figure); b) keep it green as the prototype. Default: a.
+- Cavab:

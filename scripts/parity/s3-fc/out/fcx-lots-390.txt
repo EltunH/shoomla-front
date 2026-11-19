@@ -1,0 +1,13 @@
+L-1 Gəlir lines: ["Ziyan — bu il: 0 ₼ · 3 qeyd · məlumat üçün — mənfəətə/mayaya daxil deyil · Ətraflı bax →","qalıq 1 000 kq","Quba Bağı · Golden","qalıq 300 kq","Alma — Golden","Alma — Golden","Alma — Golden"]
+L-1 drawer stock: ["Bu sezon: yığılıb 3 500 kq · satılıb 3 200 kq · qalıq 300 kq — bunun 1 800 kq-ı açıq lotlardadır (sərbəst 0 kq)","Bu sortdan 2 AÇIQ saxlama lotu var (LT-002, LT-001). Məhsul lotdadırsa «Lotdan götür»ü açın — maya lotdan gəlsin, qalıq lotdan düşsün. Açmasanız satış lota TOXUNMUR (bağdan birbaşa satış).","Lotdan götür (saxlama lotu) — maya lotdan gəlir, qalıq lotdan düşür (R-43)"]
+L-1 lot options: []
+L-2 rows: ["LT-002 05.10.2026 Alma — Golden Quba Bağı — öz 1,5 t 1,5 t 609,60 ₼ 0,4064 45 gün açıq","LT-001 20.07.2026 Alma — Golden Quba Soyuducu MMC — kənar 300 kq 300 kq 121,92 ₼ 0,4064 122 gün açıq"]
+L-3 card: ["SORT-SORT QALIQ — satış lotdan götürdükcə azalır","QALIQ","₼/KQ","1 500 kq","0 kq","1 500 kq","+ Xərc əlavə et","₼/KQ","1 500 kq × 0,4064 ₼/kq — canlı sort-maya","609,60 ₼","609,60 ₼","QALIQ","satılıb 0 kq / 1,5 t","1,5 t"]
+L-3 close dialog: ["Bağlanandan sonra bu lota XƏRC yazmaq və ondan SATIŞ etmək OLMAZ; yalnız Sahib səbəblə yenidən aça bilər. Qalıq Golden 1 500 kq avto-ZİYAN jurnalına yazılacaq (dəyər ~609,60 ₼ — lot mayası ilə) — maya hovuzuna girmir, kassaya toxunmur; lot yenidən açılsa bu sətir silinir."]
+L-3 close toasts: ["✓","LT-002 yekunlaşdı — qalıq Ziyan jurnalına düşdü","×"]
+L-3 rows after close: ["LT-002 05.10.2026 Alma — Golden Quba Bağı — öz 1,5 t 1,5 t 609,60 ₼ 0,4064 — YEKUN"]
+L-4 Ziyan top rows: []
+L-4 Gəlir Ziyan card: ["Ziyan — bu il: 609,60 ₼ · 4 qeyd · məlumat üçün — mənfəətə/mayaya daxil deyil · Ətraflı bax →"]
+L-5 rows: ["GS-002 · 25.09.2026 55 gündür açıqdır · hədd 30 Aaf Meyvə MMC Alma — Golden 2 t 1 500 ₼ 1 012,80 ₼ +487,20 ₼ marja 32,5%","GS-001 · 20.09.2026 60 gündür açıqdır · hədd 30 Bakı Marketləri ASC Alma — Golden 1,2 t 960 ₼ 607,68 ₼ +352,32 ₼ marja 36,7%","GS-004 · 10.08.2026 101 gündür açıqdır · hədd 30 — Armud 300 kq 210 ₼ — — maya natamam"]
+L-6 rows: ["LT-002 05.10.2026 Alma — Golden Quba Bağı — öz 1,5 t 1,5 t 609,60 ₼ 0,4064 — YEKUN","LT-001 20.07.2026 Alma — Golden Quba Soyuducu MMC — kənar 300 kq 300 kq 121,92 ₼ 0,4064 122 gün açıq"]
+alive: true

@@ -1,0 +1,5 @@
+G-1 journal: ["~2 t, Golden\t—","~1 t, Golden\t—","~1 t, Fuji\t—","500 kq, Golden\t500 kq (Golden 500 kq)","4 t\t4 t (Golden 3 t, Fuji 1 t)"]
+G-2 plantings: ["10 t","mayaya girən · +120 kq cavan","4,1 t","+120 kq cavan","1,9 t","4 t"]
+G-3 movement: ["Nisyə satış · Alma — Golden — 2 t × 0,75 ₼/kq"]
+G-4 party: ["Alma — Golden · GS-002 · 2 t"]
+alive: true

@@ -53,6 +53,31 @@
 
 ## RESUME HERE (next session)
 
+FC pre-gate reader checks (2026-11-19, not pushed, no gate). Live runs at 1280 / 390 on the 5173 server of the
+screens outside each FC slice that read what it changed, scripts `scripts/parity/s3-fc/fcx-*.mjs` (shared
+`fcx-lib.mjs` on top of `s3-rs/rsx-lib.mjs`), outputs `out/fcx-*.txt` (`fcx-date-1280-wage-before.txt` = before the
+fixes), no RELOAD. Four defects fixed red-first: `513a9fe` fix(finance) a wage record date fix moved its void twin
+MS-061 too (FCX-1, `financeDateFixFc1.test.tsx`); `88cd303` fix(finance) the wage due day stayed on the work line's
+day after a date fix («Qonaqkənddən ödəniş gecikib 25 gün» → 42 after MS-037 → 01.10; prototype
+`paySchedDueOf(r.date)` P:9248), FCX-2; `5fc9b16` fix(finance) a sale with tara lines left the cached Materiallar ›
+Tara reads stale (balances, types, journal; only `taraMove` refreshed them), FCX-3 (`financeIncomeTaraFc2.test.tsx`);
+`23bd503` fix(finance) the Gəlir table «Miqdar» is a `qtyKgStr` cell (P:8224, P:1543): «2 t», «1,2 t» (the FC4 draft
+W-14 had taken income as done), FCX-4 (`financeWeightsTonsFc4.test.tsx`). Checked with no defect: FC1 Məsrəf period
+filter and «Ümumi məsrəf» by year, Kassa journal, payable / receivable rows and party detail, Maya explain «Tarix» and
+`mayaiz`, Göndərmələr row age and load card, Gəlir / Sərmayə rows, `fin` row dates, field-work journal keeps 18.10
+for Sİ-017; FC2 Tara page (after the fix), «Bütün bağlar» Tara, buyer row, sale void (kassa line gone, receipts stay
+as the prototype); FC4 lot list, LT-002 card, close dialog and its auto Ziyan row (609,60 ₼, «Golden 1500 kq» as
+P:12448), «Ziyan — bu il», Göndərmələr, drawer stock line; `formatWeight` default callers (journal, Əkmələr, kassa
+receipt, party detail) unchanged; FC3 every tab's first type, hint rows = file rows for `fin` / `maya` / `mayaiz` per
+role (sahib, muhasib, menecer, baxis, one farm and «Bütün bağlar»), aqronom offered no money type; FC5 negative
+margin red on Gəlir, load row and card, Maya ₼/kq; forecast amber (P:12225); Ziyan «Yeni» for Sahib and Mühasib,
+none for Menecer (not a finance writer) and Baxış. New question Q385 (Əkmə season «Mənfəət» negative colour; not
+built). Not verified live: a salary record date fix (code: the month comes from the note), a lot-linked cost date
+on the lot card (code: event date), the period lock open-items (they read work rows and batches, not record dates).
+Seed note: own lots LT-001 + LT-002 1 800 kq against 300 kq Golden left (was 800 against 300 before FC4). Finance /
+exports / materials tests 651 / 651, full unit suite 2239 / 2239, `npm run e2e` 42 / 42 (5173 server), HEAD
+`23bd503`. Next: as below (owner answers Q371 .. Q385, then the FC group gate).
+
 Group FC step 3, slices FC3, FC4 and FC5 built (2026-11-19, not pushed, no gate): all five FC slices are built.
 FC3 `6dba261` feat(finance) + `26cb335` fix(finance): the export drawer's `fin`, `maya`, `mayaiz` files on the mock
 (AN-115 extension in `docs/API_NEEDS.md`): `fin` every finance record incl. void, purchases «Anbar alışı · {type}»,
