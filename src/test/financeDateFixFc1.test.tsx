@@ -395,4 +395,21 @@ describe('mock PATCH /v1/finance/events/{id}/business-date', () => {
     expect(after.items.find((row) => row.docNo === 'MS-037')?.businessDate).toBe('2026-10-01');
     expect(after.items.find((row) => row.docNo === 'MS-061')?.businessDate).toBe('2026-10-18');
   });
+
+  // The wage's pay day follows the record date (`paySchedDueOf(r.date, …)`, P:9248), not the work line's day.
+  test('a wage record date fix moves its due day: the crew balance is late from the new date', async () => {
+    as('sahib@shoomla.az');
+    const crew = async () =>
+      (await financeApi.balances('f1', { side: 'PAYABLE' })).items.find(
+        (row) => row.partyId === 'wc-f1-qonaqkend',
+      );
+    // MS-037 (Sİ-017, 18.10) due 25.10, Sİ-018 (19.10) due 26.10: 5 days late on 30.10.
+    expect((await crew())?.overdueDays).toBe(5);
+    const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;
+    const rows = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 200);
+    const wage = rows.items.find((row) => row.docNo === 'MS-037')!;
+    await financeApi.setBusinessDate(wage.id, '2026-10-01');
+    // Its own schedule (the mock's 7 days, AN-254): due 08.10, 22 days late.
+    expect((await crew())?.overdueDays).toBe(22);
+  });
 });

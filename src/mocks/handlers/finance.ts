@@ -495,22 +495,26 @@ export function wageRows(farmIds: string[], today: string) {
     (category) => {
       const booked: PartyItem[] = payable
         .filter((entry) => entry.crew[0]?.categoryId === category.id)
-        .map((entry) => ({
-          id: entry.id,
-          kind: 'WAGE' as const,
-          // Named by its finance record and «{category} · {note}», the note «Avto — {Sİ} {task} ({kvartal})»
-          // (P:15192, P:16034; F3 gate G-9).
-          docNo: entry.wageDocNo ?? entry.docNo,
-          businessDate: wageDateOf(entry.id, entry),
-          dueDate: category.schedule
-            ? addDays(entry.businessDate, WAGE_PERIOD_DAYS)
-            : generalDue(entry.businessDate, category.farmId),
-          // The breakdown cuts the note at 64 (P:16027).
-          description: `${categoryName(`fc-${entry.farmId}-${entry.isCapex ? 'orchard-planting-labour' : 'labour'}`)} · ${wageNote(entry).slice(0, 64)}`,
-          quantityGram: null,
-          amount: -(entry.wageShare ?? 0),
-          remaining: -(entry.wageShare ?? 0),
-        }))
+        .map((entry) => {
+          // The record's date (its own after a date fix, AN-108) sets its pay day (`paySchedDueOf(r.date)`, P:9248).
+          const day = wageDateOf(entry.id, entry);
+          return {
+            id: entry.id,
+            kind: 'WAGE' as const,
+            // Named by its finance record and «{category} · {note}», the note «Avto — {Sİ} {task} ({kvartal})»
+            // (P:15192, P:16034; F3 gate G-9).
+            docNo: entry.wageDocNo ?? entry.docNo,
+            businessDate: day,
+            dueDate: category.schedule
+              ? addDays(day, WAGE_PERIOD_DAYS)
+              : generalDue(day, category.farmId),
+            // The breakdown cuts the note at 64 (P:16027).
+            description: `${categoryName(`fc-${entry.farmId}-${entry.isCapex ? 'orchard-planting-labour' : 'labour'}`)} · ${wageNote(entry).slice(0, 64)}`,
+            quantityGram: null,
+            amount: -(entry.wageShare ?? 0),
+            remaining: -(entry.wageShare ?? 0),
+          };
+        })
         .toSorted((a, b) => a.businessDate.localeCompare(b.businessDate));
       if (booked.length === 0) return [];
       const paid = paymentsOf(category.id, category.farmId);
