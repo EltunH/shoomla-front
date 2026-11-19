@@ -1658,3 +1658,26 @@ proto|app [width]`).
   as the prototype (no column); the actions sit in the edit (Q323 b). Choices: a) keep it; b) add «Son giriş» (needs
   `lastLoginAt` on the row, AN-260). Default: a.
 - Cavab:
+
+### Q356 - RS3b: the matrix shows the app's nav levels, the backend table differs in places
+
+- Added 2026-11-19 (slice RS3b, Q333 a: a read-only matrix from `GET /v1/roles`). The mock answers the levels the
+  app's nav and write gates use today (`src/features/auth/permissions.ts:16-25`: the prototype defaults plus owner Q3
+  «Menecer = Sahib», FW-19 «Aqronom sees Sahə işləri», Q39 a «Operator Materiallar baxır»). Read in three levels, the
+  backend table (`sources/uploads/agri/texniki-hesabat/04-rollar-rbac.md:67-79`, action letters) differs: Mühasib
+  Əkmələr and Sahə işləri «O İ» (app görmür); Menecer Maliyyə, Aqronomluq, Xəbərdarlıqlar, Audit «O» (app tam); Aqronom
+  only Aqronomluq (app also Bağlar, Sahə işləri, Suvarma, Xəbərdarlıqlar baxır); the backend has no «Suvarma & Göllər»
+  row. Built: a) the matrix shows what the mock sends, the app's levels, until the backend sends `/v1/roles` (AN-267);
+  then its answer decides both the matrix and the nav (AN-12). Choices: a) keep it; b) change the app's nav and the mock
+  now to the backend table for the cells with no owner answer (Mühasib Əkmələr / Sahə işləri «baxır»). Default: a
+  (recommendation a: the backend is the source; changing the nav now is a separate slice with its own readers).
+- Cavab:
+
+### Q357 - RS3b: sticky headers of the matrix on a phone
+
+- Added 2026-11-19 (slice RS3b). The backend UX note asks for «horizontal-scroll wrapper, sticky başlıqlar (SRS
+  §11.4)» on mobile (`sources/uploads/agri/texniki-hesabat/03-modullar/3.02-users.md:121`); the prototype matrix only
+  scrolls sideways inside the card (P:2727, live `rs3-proto-390-scroll.txt`). Built as the prototype (the table scrolls
+  in the card, no sticky column or header). Choices: a) keep it; b) a sticky «Modul» column while the roles scroll.
+  Default: a.
+- Cavab:

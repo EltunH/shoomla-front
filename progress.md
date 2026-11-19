@@ -53,6 +53,20 @@
 
 ## RESUME HERE (next session)
 
+Group RS slice RS3b (2026-11-19, not pushed, no gate; owner rule: build on every «Tövsiyəm», answers pending). Commit
+`d1747b9` «Rol – icazə matrisi» below the users card of «Sistem girişi & Rollar» (Sahib only, Q322 a): six fixed
+roles in the Q335 a order (Sahib, Operator, Aqronom, Baxış, Mühasib, Menecer; `src/features/registry/roleOrder.ts`,
+shared with the user form) × the 12 nav modules, ✓ / ◐ / · with the tooltips, read-only; legend without the stale
+click clause (Q334 a); column pencils and «Yeni rol» disabled «tezliklə» (Q333 a, Q17), the role modal / «Rolu sil» /
+role form deferred by owner Dəq 5 a (OWNER-QERARLAR.md:803, AN-268). Levels from `GET /v1/roles` (`rolesApi.ts`,
+AN-267), mocked in `src/mocks/handlers/roles.ts` from the nav's own `moduleAccess` (Sahib only, 403 others). Inventory
+stays in `docs/inventory/drafts/registry-roles-rs3b.md` with a «Build» section (8 built, 2 coming-soon, 9 deferred,
+2 n-a). AN-267, AN-268; Q356 (the backend table differs from the app's nav levels in places), Q357 (sticky phone
+headers). Tests: `registryRolesRs3b` 10 (seen red: 10 failed); registry + auth files 552/552; full unit suite
+2118/2118; `npm run e2e` 42/42 at `d1747b9`. Bundle total 876.3 / 878 KB (no budget change). Live
+`scripts/parity/s3-rs/rs3b-roles-app.mjs` at 1280 / 390 (`out/rs3b-roles-app-*.txt`). Next: RS4a, RS4b, then the RS
+gate(s) after the owner's answers.
+
 Group RS slice RS3a (2026-11-19, not pushed, no gate; owner rule: build on every «Tövsiyəm», answers pending). Two
 steps as the draft says (Q300 a split: the kassa modal is RS-A, the users half RS-B). Commits: `90ab49c` step 1
 «Kassa icazəsi» modal from the İşçilər list (Sahib: the kassa cell is a button, others text, Q327 a; per orchard «Pul

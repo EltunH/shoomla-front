@@ -1,6 +1,7 @@
 # Inventory: registry - «Sistem girişi & Rollar» roles part: role × module matrix, role modal «Rol icazələri — {role}», «Yeni rol», «Rolu sil» (group RS, slice RS3b, audit AR-02 part 2)
 
-Status: draft (2026-11-18: inventory + prototype live runs, group RS step 1; nothing built)
+Status: draft (2026-11-18: inventory + prototype live runs, group RS step 1; 2026-11-19: built on the «Tövsiyəm» lines,
+see «Build»; gate pending)
 Scope: group RS, slice RS3b: the «Rol – icazə matrisi» card of the tab `registryTab==='users'` for audit AR-02
 (`docs/AUDIT_2026-11-03.md:170`) and AR-31 (`:292`): the matrix (columns, rows, marks, tooltips, legend), the column
 pencils and the role modal (segment per module, used note, «Rolu sil» ask / confirm), «Yeni rol» (form, duplicates,
@@ -187,6 +188,69 @@ P:7871 (Maliyyə level > 0 sees money); sign-in landing and refusal P:16727-1673
   Baxış, Mühasib, Menecer; b) Sahib, Menecer, Mühasib, Aqronom, Operator, Baxış (Menecer next to Sahib, Q3 «Menecer =
   Sahib»); c) the enum order. Default a (closest to the measured prototype, where Mühasib already stands after Baxış;
   the same order goes into the user form's role select, Sahib last there, RS3a RSQ-RS3a-10).
+
+## Build (2026-11-19, commit d1747b9; gate pending, not pushed)
+
+Built on the «Tövsiyəm» line of owner Q333 a (source answer: owner Dəq 5 a, `sources/uploads/agri/code-sessions/OWNER-QERARLAR.md:803`
+«Kodda default-lar; Sahibin dəyişdirməsi MVP-1-dən sonra»; `sources/uploads/agri/texniki-hesabat/03-modullar/3.02-users.md:34`
+«6 statik enum, roles-CRUD YOX», `:70` `GET /v1/roles` read-only and the Sahib's only, `:121` «mənbə `/v1/roles`;
+redaktə YOX»; `sources/uploads/agri/texniki-hesabat/04-rollar-rbac.md:27-28` no permission tables, «matris redaktə
+olunmur»; Q17 `MORNING_QUESTIONS.md:251` a prototype element without a backend is shown disabled «tezliklə»), Q334 a
+(legend without the stale click clause) and Q335 a (columns Sahib, Operator, Aqronom, Baxış, Mühasib, Menecer; the
+order is `src/features/registry/roleOrder.ts`, shared with the RS3a user form). The tab is the Sahib's only (RS3a
+Q322 a), so the card is the Sahib's only too. The proposed AN-new-RS3-8 is AN-268; the `GET /v1/roles` shape is AN-267
+(AN-12 stays the current user's effective permissions); AN-new-RS3-9 (role labels) is folded into AN-268, because only
+a custom role needs its name from the API (the six fixed roles keep `shell.roles.*`).
+
+Mock seed (S-1): `src/mocks/handlers/roles.ts` `GET /v1/roles` answers each role with a level per nav module from the
+same `moduleAccess` the nav uses (`src/features/auth/permissions.ts:16-25`), so matrix and nav agree; 403 for every
+other role. S-2 (a user per role) is RS3a's seed (Menecer, Mühasib, Operator, Aqronom, Baxış accounts in
+`src/mocks/users.ts`); the matrix columns do not depend on it.
+
+| row  | status                                   | ref                                                                                                                                         |
+| ---- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| J-1  | built (Q334 a)                           | `RoleMatrixCard.tsx`: card radius 14, head 15 / 600 padding 15px 20px gap 10 wrap, legend 11.5 #94a3b8 with ◐ #d97706 / ✓ #16a34a           |
+| J-2  | built                                    | `Table` `min-w-[520px]` in the card's scroller; header #f8fafc; «Modul» 11.5 / 600 upper case 12px 20px; role th 12px 6px centred           |
+| J-3  | built (Q335 a, AN-267)                   | columns = the roles `GET /v1/roles` sends, Sahib first, then `ROLE_ORDER`; labels `shell.roles.*`                                           |
+| J-4  | built                                    | rows = `MODULES` (the 12 nav modules) with `shell.nav.*`, a row header 13 / 500 #334155, padding 11px 20px                                  |
+| J-5  | built (AN-267)                           | ✓ / ◐ / · 15 / 700 centred padding 12px 0, colours as the prototype; tooltip «{role} · {module}: tam \| baxır (yalnız oxu) \| görmür»       |
+| J-6  | built (AN-12, AN-267; Q356)              | `rolesApi.ts`: an exhaustive record per role (a missing module is a contract error); no frontend formula                                    |
+| J-7  | n-a                                      | cells are plain cells, no handler (P:10094-10095)                                                                                           |
+| J-8  | built (Q322 a)                           | the tab and `GET /v1/roles` are the Sahib's only (3.02-users.md:57, :70); others never reach the card, the API answers 403                  |
+| J-9  | coming-soon (AN-268, Q333 a)             | a pencil 12 px #64748b after each non-Sahib label, disabled in `ComingSoon` («Tezliklə»), aria-label «Rolun icazələrini redaktə et: {role}» |
+| J-10 | deferred (owner Dəq 5 a; Q333 a; AN-268) | role modal: after MVP-1 (OWNER-QERARLAR.md:803)                                                                                             |
+| J-11 | deferred (owner Dəq 5 a; Q333 a; AN-268) | the module segments                                                                                                                         |
+| J-12 | deferred (owner Dəq 5 a; Q333 a; AN-268) | pick and its effect on nav / write gates                                                                                                    |
+| J-13 | deferred (owner Dəq 5 a; Q333 a; AN-268) | used note (custom roles only)                                                                                                               |
+| J-14 | deferred (owner Dəq 5 a; Q333 a; AN-268) | «Rolu sil» and its ask row (no custom roles, 3.02-users.md:34)                                                                              |
+| J-15 | deferred (owner Dəq 5 a; Q333 a; AN-268) | delete confirm                                                                                                                              |
+| J-16 | coming-soon (AN-268, Q333 a)             | «Yeni rol» `Button` secondary sm (12 / 600, 7px 13px, radius 9, `plus` 13) at the head's end, disabled in `ComingSoon`                      |
+| J-17 | deferred (owner Dəq 5 a; Q333 a; AN-268) | role form                                                                                                                                   |
+| J-18 | deferred (owner Dəq 5 a; Q333 a; AN-268) | duplicate name                                                                                                                              |
+| J-19 | deferred (owner Dəq 5 a; Q333 a; AN-268) | create and the new column                                                                                                                   |
+| J-20 | n-a                                      | unchanged: unreachable with the six fixed roles                                                                                             |
+| J-21 | built (reuse; AN-12)                     | `moduleAccess` / `canSee` unchanged; the matrix reads the same levels through the mock                                                      |
+
+Counts: 8 built, 2 coming-soon, 9 deferred, 2 n-a (21).
+
+Behaviour rows: B-1 built (live 982 at 1280; 390: the table 621 wide in a 360 scroller, the page 390); B-2 built
+(tooltips); B-3 built as n-a (a click changes nothing, live); B-4 built (no pencil, ✓ from the backend); B-5 .. B-16
+deferred with J-10 .. J-19 (the entry points are disabled); B-17 n-a (the tab is the Sahib's only, Q322 a; the API 403
+is tested); B-18 n-a (no segment); B-19 built (the read error with a retry); B-20 built (the same matrix with «Bütün
+bağlar»).
+
+Tests: `src/test/registryRolesRs3b.test.tsx` 10, seen red before the code (10 failed: «Unable to find role="table" and
+name "Rol – icazə matrisi"» ×7, «Unable to find role="heading" and name "Rol – icazə matrisi"» ×1, the two mock-rule
+tests «TypeError: fetch failed … [MSW] … without a matching request handler»). Live
+`scripts/parity/s3-rs/rs3b-roles-app.mjs` at 1280 (parts matrix, allfarms) and 390 (matrix):
+`out/rs3b-roles-app-{1280,390}.txt`.
+
+Differences left (live, app vs prototype): the columns are the six app roles (Menecer added, no custom roles, Q335 a,
+Q333 a) and the levels are the app's nav levels (AN-267, Q356), not the owner data's `cfgRolePerms`; the legend clause
+dropped (Q334 a); the pencils and «Yeni rol» are disabled «tezliklə» (grey text #94a3b8 for «Yeni rol», no hover) where
+the prototype opens the editor (Q333 a); the header row 39 high (prototype 41); the az upper case «SAHİB» (the users
+table does the same); the Operator label «Operator» (app role name); no sticky header on a phone (prototype has none;
+the backend UX note asks for one, Q357).
 
 ## Not verified live
 
