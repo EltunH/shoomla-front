@@ -53,6 +53,24 @@
 
 ## RESUME HERE (next session)
 
+Group FC step 3, slices FC3, FC4 and FC5 built (2026-11-19, not pushed, no gate): all five FC slices are built.
+FC3 `6dba261` feat(finance) + `26cb335` fix(finance): the export drawer's `fin`, `maya`, `mayaiz` files on the mock
+(AN-115 extension in `docs/API_NEEDS.md`): `fin` every finance record incl. void, purchases «Anbar alışı · {type}»,
+payment receipts, valued materials transfers «Anbar transferi», newest first, «Ödəniş» from the FIFO state; `maya`
+the Maya table rows with the screen strings; `mayaiz` every Xərc-izahat line; «Bütün bağlar» `maya` / `mayaiz` with a
+«Bağ» column (Q374 a), Baxış gets the file (Q375 a), `audit` stays AN-174. FC4 `0d1e61d` feat(finance): tons from
+1 000 kq on the lot list, lot card «QALIQ», lot form «Cəmi», Göndərmələr «Çəki» and the Məsrəf drawer chips through
+`formatWeight(gram, { exactKg: true })` (two kq decimals below 1 000 kq; every other reader unchanged); seed LT-002
+1 500 kq. FC5 `5521bf8` fix(finance): negative margin red (OQ-4 a), salary info and early texts (P:4058, P:17027),
+«LƏĞV EDİLİB» without a reason, Maya line detail 880, journal-only note for Məhsul / Digər, Ziyan header «Yeni»;
+F-6 / C-2 / C-3 as built (Q376 a, Q377 a, Q378 a); D-18 `wiki/modules/Finance.md:254` rewritten from a live run; salary
+map P:lines fixed. Tests `src/test/financeExportsFc3.test.tsx` (13), `financeWeightsTonsFc4.test.tsx` (6) +
+`src/shared/lib/format.test.ts`, `financeNitsFc5.test.tsx` (11); live outputs `scripts/parity/s3-fc/out/fc3-app-*`,
+`fc4-app-*`, `fc5-app-*`, `fc5-proto-1280-lots.txt`; each draft's «Build» section has the final row status. Bundle
+888 / 890 KB. Full unit suite 2235 / 2235 (`npx vitest run` at `26cb335`), `npm run e2e` 42 / 42 by hand (5173 server). New question Q384 (`fin` writes words, not the prototype's codes). Next: the owner's answers to Q371 ..
+Q384 (diff the files), fix the rows that differ, then the one FC group gate (the drafts' «Gate» line:
+`docs/inventory/gates/finance-fc.md`), one push, one wiki ingest.
+
 Group FC step 3, slices FC1 and FC2 built (2026-11-19, not pushed, no gate). FC1 `571724a` feat(finance): «TARİXİ
 DÜZƏLT» works on the mock: `PATCH /v1/finance/events/{id}/business-date` (AN-108 extension in `docs/API_NEEDS.md`),
 the detail's `dateFix {lockedThrough, latestAllowed}` drives the lock line (old or new date) before the payment line

@@ -92,3 +92,50 @@ soruşulmayanlar»).
 
 The expense drawer shipment option list (the link select did not open in the script; map live 2026-11-07 covers the
 chip), the alerts line «qalıq {qtyKgStr}» (P:14719, alerts module not built: n-a for this slice).
+
+## Build (2026-11-19, commit 0d1e61d)
+
+Final status per element row: built 14 (W-1 .. W-14), api-need 0, coming-soon 0, deferred 0, n-a 0. One formatter:
+`formatWeight(gram, { exactKg })` (`src/shared/lib/format.ts`): tons from 1 000 kq as before, below it `exactKg` keeps
+up to two kq decimals (`qtyKgStr` P:8212), the default stays whole kq. The lot and load cells pass `exactKg: true`;
+`formatKgExact` (three decimals) leaves the lot screens and stays in the Gəlir drawer stock line and lot block.
+Mock seed: LT-002 Golden 1 500 kq (was 500 kq, `src/mocks/finance.ts`), so a lot reaches tons (Definition of done 5).
+
+| id   | final | note                                                                                                                       |
+| ---- | ----- | -------------------------------------------------------------------------------------------------------------------------- |
+| W-1  | built | `StorageLotsView.tsx` İlkin: LT-002 «1,5 t», LT-001 «300 kq»                                                               |
+| W-2  | built | Qalıq: LT-002 «1,5 t»; a 2,5 kq sale leaves LT-001 «297,5 kq» (G-18, now on LT-001)                                        |
+| W-3  | built | `StorageLotDialog.tsx` «satılıb 0 kq / 1,5 t»                                                                              |
+| W-4  | built | «QALIQ» value «1,5 t»                                                                                                      |
+| W-5  | built | sort table stays «1 500 kq» (grouped, app rule)                                                                            |
+| W-6  | built | «İstehsal — Golden» detail «1 500 kq × 0,4064 ₼/kq — canlı sort-maya» stays kq (`costLineRow` keeps `formatKg`)            |
+| W-7  | built | close remainder stays kq (unchanged code)                                                                                  |
+| W-8  | built | `StorageLotForm.tsx` «Cəmi»: 2,5 → «2,5 kq», 999,994 → «999,99 kq», 1000 → «1 t», 1234,567 → «1,23 t», 999999 → «1 000 t»  |
+| W-9  | built | «sərbəst …» stays kq (unchanged code)                                                                                      |
+| W-10 | built | `ShipmentsView.tsx` «Çəki»: GS-002 «2 t», GS-001 «1,2 t», GS-004 «300 kq»                                                  |
+| W-11 | built | load card rows «2 000 kq × …» stay kq                                                                                      |
+| W-12 | built | chips `ShipmentLinks.tsx` «GS-002 · 25.09.2026 · Aaf Meyvə MMC · 2 t», `LotLinks.tsx` «LT-002 · 05.10.2026 · Alma · 1,5 t» |
+| W-13 | built | unit tests B-1 .. B-9 on `formatWeight(…, { exactKg: true })`                                                              |
+| W-14 | built | readers: every other `formatWeight` caller passes no option (grep below); unit test of the default                         |
+
+Readers checked (grep of `formatWeight(` on 2026-11-19): `src/features/field-work/fact.ts:7`, `:38`;
+`IncomeDrawer.tsx:406-407`; `MovementDialog.tsx:18`; `NisyeDetailDialog.tsx:87`, `:102`; `PartyBalanceDialog.tsx:106`;
+`CloseSeasonDialog.tsx:40`, `:90`, `:109-110`; `ParcelPlantingPanel.tsx:391`; `PlantingKpis.tsx:76`, `:81`;
+`SeasonsPanel.tsx:63`, `:310`, `:423`, `:428`; `src/features/plantings/format.ts:82-83`: none passes `exactKg`, so their
+output is unchanged (default branch unchanged; unit test «2 500 g → 3 kq», «999 994 g → 1 000 kq»; the field-work,
+plantings, season-close and finance suites green). Readers of the LT-002 seed change, live: Gəlir drawer stock line
+«… qalıq 300 kq — bunun 1 800 kq-ı açıq lotlardadır (sərbəst 0 kq)», lot options «LT-002 … Golden qalıq 1 500 kq»; tests
+updated to the new figures: `financeIncomeLotTake.test.tsx` (I-1, I-8 over the lot at 1 600 kq, I-15, G-2, G-18),
+`financeIncomeStock.test.tsx` I-1, `finance.test.tsx` lot split 16,7% / 83,3%.
+
+Tests (seen red first): `src/shared/lib/format.test.ts` (B-1 .. B-9: `expected '3 kq' to be '2,5 kq'`, `expected
+'1 000 kq' to be '999,99 kq'`), `src/test/financeWeightsTonsFc4.test.tsx` 6 tests (W-1 `ArrayContaining ["1,5 t"]`,
+W-10 `to include '2 t'`, W-12 chips not found; W-3 «satılıb 0 kq / 1,5 t» and W-8 «Cəmi: 2,5 kq» re-seen red by putting
+the old cell back).
+
+Live (`node scripts/parity/s3-fc/fc4-app.mjs {1280|390}`, `scripts/parity/s3-fc/out/fc4-app-*.txt`): every value above
+at both widths; no sideways scroll on the lot list, lot form and shipments (scroll width 1280 / 390).
+
+Left: «1 000 t» grouped where the prototype writes «1000 t» (owner OQ-15). Not verified live: the expense drawer
+shipment option list of the prototype (as in «Not verified live» above); the Gəlir drawer lot options keep «qalıq {n}
+kq» (`formatKgExact`, not a `qtyKgStr` cell of this draft).

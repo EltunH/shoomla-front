@@ -1753,3 +1753,13 @@ proto|app [width]`).
   builds the prototype text for load-linked rows (the backend's description, AN-93); b) keep the generic text.
   Default: a.
 - Cavab:
+
+### Q384 - FC3: the `fin` file names a kassa operation and a sale payment in words
+
+- Added 2026-11-19 (slice FC3). The prototype writes its raw codes into the finance CSV: a kassa row's «Kateqoriya»
+  is the operation code (`r.op`, e.g. «transfer», «sayim», P:14273) and a sale's «Ödəniş» is the payment code
+  (`r.pay`, «nagd» / «borc», P:14273). The app's mock writes the screen words: «Mədaxil (digər)», «Məxaric (digər)»,
+  «Bağlararası köçürmə», «Sahibkar çıxışı», «Açılış qalığı», «Kassa sayımı», a valued materials transfer
+  («Anbar transferi», P:15474 `op:'transfer'`) «Köçürmə»; a sale «ödənilib» / «nisyə» / «köhnə qeyd» (the Gəlir
+  table's words). Built: a. Choices: a) the screen words; b) the prototype codes. Default: a.
+- Cavab:

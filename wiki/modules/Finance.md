@@ -251,8 +251,10 @@ purchases, stocktake shortages and the [[Field Work]] wages already write financ
   (blocks the save). R-41a: linking lots clears loads and back. A linked cost is farm-level: scope switch and machine
   hidden, and linking a lot resets the split and the machine (deviation: the prototype keeps both hidden in its state and
   saves a hidden machine, P:15669). 422 `lot-link` / `lot-closed`; a 422 `ship-closed` / `lot-closed` now refreshes the
-  finance reads. Parity: no demo lots in the prototype (`s.userLots`), so checked by the inline styles and app
-  screenshots 1280 / 390 (no page overflow). Review high: 4 findings, 4 fixed. 259 tests, 2417 i18n keys, e2e finance
+  finance reads. Parity at the time: checked by the inline styles and app screenshots 1280 / 390 (no page overflow);
+  the note «no demo lots in the prototype» was wrong (audit D-18): the owner data has lots in `s.userLots` (Quba Bağı
+  LT-008, LT-007, LT-001 «3 t / 1,3 t»; «Bütün bağlar» up to LT-010), seen live 2026-11-19
+  (`scripts/parity/s3-fc/out/fc5-proto-1280-lots.txt`, group FC slice FC5). Review high: 4 findings, 4 fixed. 259 tests, 2417 i18n keys, e2e finance
   10/10.
 - **17r-3a done (repo 232ef5b)**: on the lot card the Sahib (`canCloseLot`) has «Yekunlaşdır» (dark) or «Yenidən aç
   (səbəblə)» (amber), P:4317-4318; both through [[ConfirmDialog]] `tone="primary"` (Lock / LockOpen tile, «LT-n ·

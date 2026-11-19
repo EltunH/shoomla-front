@@ -731,7 +731,12 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      `scripts/parity/s3-fc/`) and step 2 question file `docs/questions/finance-fc.md` (from Q371): complete. Step 3
      build: FC1 built (`571724a`, date fix on the mock, AN-108 extension, Q371 a / Q372 a), FC2 built (`45ef699`,
      tara block, AN-122 / AN-90 extension, Q373 a; budget `93073de` 885 -> 890 KB); new questions Q379 .. Q383 in
-     `MORNING_QUESTIONS.md`; FC3, FC4, FC5 pending; group gate after FC5 (not run). Status: in_progress.
+     `MORNING_QUESTIONS.md`; FC3 built (`6dba261` + `26cb335`, files `fin` / `maya` / `mayaiz` on the mock, AN-115,
+     Q374 a, Q375 a; `audit` stays AN-174), FC4 built (`0d1e61d`, `formatWeight(…, { exactKg })` on the lot / load
+     cells, LT-002 seed 1 500 kq), FC5 built (`5521bf8`, F-9 red margin, F-13, F-14, M-21, Y-6, F2-03, F2-09; F-6 /
+     C-2 / C-3 as built by Q376 a / Q377 a / Q378 a; D-18 wiki fixed). All five FC slices built; new question Q384;
+     not pushed. Next: the owner's answers to Q371 .. Q378 and Q379 .. Q384, then the one group gate (not run).
+     Status: in_progress.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

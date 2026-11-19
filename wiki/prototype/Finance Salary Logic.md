@@ -1,6 +1,6 @@
 ---
 type: prototype
-updated: 2026-11-06
+updated: 2026-11-19
 tags: [prototype, finance, salary, logic-map]
 ---
 # Finance monthly salary - prototype logic map
@@ -12,7 +12,7 @@ slice reads this page, not the prototype code; the live check stays. Every line 
 after a new owner export.
 
 Covered: markup P:4042-4104; logic P:7900-7922 (`_salDueOf`, `_salPending`), P:10009-10014 (start month setting),
-P:11957-12079, P:16875-16877, values P:17026, pickers P:16169-16170. Only referenced: the banner on Məsrəf ([[Finance
+P:11957-12079, P:16875-16877, values P:17026-17027, pickers P:16169-16170. Only referenced: the banner on Məsrəf ([[Finance
 Expenses Logic]] §3), «Bu gün» salary rows ([[Finance Kassa Logic]] §3), the payment modal ([[Finance Payment Logic]]),
 the worker form (Registry), FIFO statuses ([[Finance Expenses Logic]] §1), alerts (`_salSig` P:14661, Xəbərdarlıqlar).
 
@@ -53,8 +53,8 @@ gün» salary row opens it on that group's month (P:9261).
 | sub | P:4053 | 12px `#64748b` | «{farms of the listed staff joined «, »} · məsrəf (Əmək)» + link «ⓘ necə işləyir» (`#15803d` / 600) |
 | month | P:4055 | `type=month`, min-height 44, 12.5px / 600, radius 8 | change → month (empty → this month) and clears the draft |
 | close | P:4056 | 44×44, icon `x` 16px `#94a3b8` | `salaryOpen:false` |
-| info | P:4059 | 12px `#475569` on `#f8fafc` radius 9 | «Maaş işçinin öz bağının kassasına bağlıdır: «Ödənildi» kassadan çıxır, «Veriləcək» borc olur (Kassa → «Ödə» ilə bağlanır). Avans avtomatik çıxılır. Məbləği yalnız bu ay üçün dəyişə bilərsiniz — kart dəyişmir, səbəb məcburidir. Eyni ay ikinci dəfə hesablanmır. Ümumi bağ xərcidir — mayaya çəki payı ilə bölünür.» |
-| early month | P:4060, P:17026 | amber box; 12px / 600 `#92400e`; input placeholder «Səbəb (məcburi)», border `#f59e0b` when missing else `#fde68a` | month ≥ this month and some row selected: «{Ay YYYY} hələ bitməyib — maaşı əvvəlcədən yazırsınız. Səbəb məcburidir (məs. işçi tezdən gedir, avansı maaşa çevirmək).» (audit F-14: the month name, not «Bu ay») |
+| info | P:4058 | 12px `#475569` on `#f8fafc` radius 9 | «Maaş işçinin öz bağının kassasına bağlıdır: «Ödənildi» kassadan çıxır, «Veriləcək» borc olur (Kassa → «Ödə» ilə bağlanır). Avans avtomatik çıxılır. Məbləği yalnız bu ay üçün dəyişə bilərsiniz — kart dəyişmir, səbəb məcburidir. Eyni ay ikinci dəfə hesablanmır. Ümumi bağ xərcidir — mayaya çəki payı ilə bölünür.» |
+| early month | P:4059, P:17027 | amber box; 12px / 600 `#92400e`; input placeholder «Səbəb (məcburi)», border `#f59e0b` when missing else `#fde68a` | month ≥ this month and some row selected: «{Ay YYYY} hələ bitməyib — maaşı əvvəlcədən yazırsınız. Səbəb məcburidir (məs. işçi tezdən gedir, avansı maaşa çevirmək).» (audit F-14: the month name, not «Bu ay») |
 | rows | P:4062-4092 | per staff, padding 11px 0, border-bottom `#f1f5f9` | §3 |
 | «+ İşçi əlavə et (aylıq maaşlı)» | P:4093 | dashed `#cbd5e1` radius 10, 12.5px / 600 `#475569` | worker form `{kind:'worker', ptype:'Aylıq maaşlı'}` |
 | persons | P:4095-4100 | grid `1fr 1fr` gap 12; `mkSel('salT')` / `mkSel('salO')` «işçi axtar…» | «Tapşırıq verən *» when any row is selected; «Ödəyən *» when some selected row pays now > 0; lists without a farm filter (`_persCtx` null), «Ödəyən» with kassa-out permission on any farm |

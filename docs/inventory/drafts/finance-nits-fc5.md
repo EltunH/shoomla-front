@@ -84,3 +84,42 @@ new FC5 prototype script (every row is a fixed text, a fixed colour or a width t
 The negative-margin colour in the prototype (owner data margin −892 286,50 ₼ green: audit 2026-11-03 measurement, not
 re-opened today); the salary dialog for a past or future month in the prototype; a void movement with no reason in
 either app.
+
+## Build (2026-11-19, commit 5521bf8; docs in the group's docs commit)
+
+Final status per element row: built 11 (N-1 .. N-11), n-a 1 (N-12, docs), api-need 0, coming-soon 0, deferred 0.
+
+| id   | final | note                                                                                                                                                                                                                         |
+| ---- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| N-1  | built | `IncomeCards.tsx`: margin < 0 → box `border-danger-border bg-danger-tint`, label and figure `text-danger`; 0, positive and «—» stay green                                                                                    |
+| N-2  | built | no seed change: the backend's margin goes negative once the cost of the sold weight passes the sales; reachable by a write (live: a Fuji sale 100 000 kq × 0,01 ₼ → «−36 228,61 ₼»; test: a 50 000 ₼ Golden-targeted Məsrəf) |
+| N-3  | built | `finance.salary.info` = P:4058 text (az; en the same sense)                                                                                                                                                                  |
+| N-4  | built | `finance.salary.early` «{{month}} {{year}} hələ bitməyib — …» with the dialog month (P:17027)                                                                                                                                |
+| N-5  | built | as built, no «təsdiqlənmiş» (owner Q376 a)                                                                                                                                                                                   |
+| N-6  | built | as built, «köhnə qeyd (ödəniş izlənmir)» always (Q377 a)                                                                                                                                                                     |
+| N-7  | built | as built, «Bu filtrə uyğun qeyd yoxdur» on the three tables (Q378 a)                                                                                                                                                         |
+| N-8  | built | `MovementDialog.tsx`: `finance.movement.voidNoReason` «LƏĞV EDİLİB» without a reason                                                                                                                                         |
+| N-9  | built | `MayaExplain.tsx` line detail `grows`: 880 at 1280 and 960, 520 at 959, 350 at 390 (live)                                                                                                                                    |
+| N-10 | built | `WriteOffRecordDialog.tsx`: note only when not Material, Texnika, İnfrastruktur                                                                                                                                              |
+| N-11 | built | `FinanceView.tsx` header key `finance.tabs.write-offs.action` «Yeni» / «New»; `writeOffForm.new` (now unused) removed from az / en, five tests click the header key                                                          |
+| N-12 | n-a   | `wiki/modules/Finance.md:254` rewritten from a live prototype run (`out/fc5-proto-1280-lots.txt`: Quba LT-008, LT-007, LT-001 «3 t / 1,3 t»; «Bütün bağlar» up to LT-010); `wiki/log.md:458` stays (append-only log)         |
+
+Map P:lines fixed: `wiki/prototype/Finance Salary Logic.md` info P:4059 → P:4058, early box P:4060 → P:4059 and
+P:17026 → P:17027, values P:17026 → P:17026-17027. Seen but not fixed (not in this draft's list, checked by `sed` on
+2026-11-19): the same map's card P:4051 (file P:4050), month P:4055 (P:4054), close P:4056 (P:4055) and persons
+P:4095-4100 (file P:4091-…) look shifted too; a map lint should re-read that table.
+
+Tests (seen red first): `src/test/financeNitsFc5.test.tsx` 11 tests. Red: B-1 `toHaveClass("border-danger-border
+bg-danger-tint")`, B-5 info text not found, B-6 «Noyabr 2026 hələ bitməyib — …» not found, B-10 «LƏĞV EDİLİB» not found,
+B-11 `expected '… max-w-[520px]' to contain 'lg:w-[min(880px,92vw)]'`, B-14 no button «Yeni», B-12 `expected <p …> to be
+null` (re-seen red with the old condition put back). Green from the start (guards of unchanged behaviour): B-2 .. B-4,
+B-9, B-15, B-16.
+
+Live (`node scripts/parity/s3-fc/fc5-app.mjs {1280|390|960|959}`, `scripts/parity/s3-fc/out/fc5-app-*.txt`): margin
+«1 665,39 ₼» rgb(240,253,244) / rgb(21,128,61), after the loss sale «−36 228,61 ₼» rgb(254,242,242) / rgb(220,38,38);
+info and early texts as above, past month no box; line detail 880 × 483 (1280, 960), 520 × 478 (959), 350 × 551 (390);
+Ziyan header «İxrac», «Yeni»; note on PRODUCE / OTHER only; Baxış no «Yeni»; status lists unchanged.
+
+Left: none in the rows. Not verified live: a void movement with no reason (the app's void needs a reason of 3+ chars,
+so only legacy or backend data has none; covered by the test); the prototype's negative-margin colour (audit
+measurement only).

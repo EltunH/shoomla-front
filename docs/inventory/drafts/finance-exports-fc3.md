@@ -105,3 +105,44 @@ A farm with no finance rows (Test Bağı) for the «0 sətir» state; void recor
 
 Outside click on the drawer; a farm with no finance rows (every owner farm has rows); the money column drop for a role
 without money (no such finance reader exists); the exact FIFO «qismən (qalıq X)» cells (read from P:14266 only).
+
+## Build (2026-11-19, commits 6dba261, 26cb335)
+
+Final status per element row: built 7 (E-1, E-2, E-3, E-9, E-14, E-15, E-16, reused), api-need AN-115 8 (E-4 .. E-8,
+E-10, E-11, E-13: the mock carries them), coming-soon AN-174 1 (E-12), deferred 0, n-a 0. Code: `BUILT_EXPORTS` gets
+`fin`, `maya`, `mayaiz` (`src/features/exports/api/exportsApi.ts`); the mock builds the rows from the rows the screens
+read: `financeCsvRows`, `mayaCsvRows`, `mayaExplainCsvRows` (`src/mocks/handlers/finance.ts`), wired in
+`src/mocks/handlers/exports.ts` (file names `maliyye`, `maya-deyeri`, `maya-izahat`, every cell `formulaSafe`). No
+frontend formula: the drawer is unchanged.
+
+| id   | final           | note                                                                                                                                                                                             |
+| ---- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| E-1  | built           | initial `fin` on Gəlir, Məsrəf, Kassa, Sərmayə, Göndərmələr, Saxlama lotları; `maya` on Maya (live)                                                                                              |
+| E-2  | built           | 560 wide at 1280, full width at 390, Escape keeps it                                                                                                                                             |
+| E-3  | built           | Mühasib 7 types, Baxış 10, Operator 4 (Q131 b, as before)                                                                                                                                        |
+| E-4  | api-need AN-115 | hint «… — Quba Bağı (yuxarıda seçilmiş bağ) · 45 sətir.» / «— bütün bağlar · 52 sətir.»                                                                                                          |
+| E-5  | api-need AN-115 | events, purchases, field-work wage and driver rows, kassa ops incl. void, payment receipts incl. void, valued materials transfers «Anbar transferi» (26cb335); newest first, stable within a day |
+| E-6  | api-need AN-115 | columns as P:14277; amount `mny` with a comma; «Ödəniş» from the FIFO state, a void row its booked state; kassa / transfer / payment «—»; kassa op and sale payment in the screen words (Q384)   |
+| E-7  | api-need AN-115 | one row per kvartal × sort, cells equal the Maya table cells (test compares them); kvartal name is the app's term text («Alma bağı · Kvartal 1»)                                                 |
+| E-8  | api-need AN-115 | every split line (26 on Quba), tip with its percent unless targeted or whole, «verən: … · ödəyən: …», share with a comma, record total `formatMoney`                                             |
+| E-9  | built           | BOM, `;`, CRLF, quoted; toast, drawer closes                                                                                                                                                     |
+| E-10 | api-need AN-115 | the audit line is the backend's (no audit store in the mock)                                                                                                                                     |
+| E-11 | api-need AN-115 | Baxış: file + «CSV yükləndi» (Q375 a)                                                                                                                                                            |
+| E-12 | coming-soon     | «… gözlənilir (AN-174).», «İxrac et» disabled                                                                                                                                                    |
+| E-13 | api-need AN-115 | «Bütün bağlar» `fin` with each row's Bağ; `maya` / `mayaiz` start with «Bağ» (Q374 a)                                                                                                            |
+| E-14 | built           | file 500 → «Fayl hazırlanmadı — yenidən cəhd edin.», drawer stays (test)                                                                                                                         |
+| E-15 | built           | slow double click → one request (test)                                                                                                                                                           |
+| E-16 | built           | type change re-counts (live hints per type)                                                                                                                                                      |
+
+Tests (seen red first): `src/test/financeExportsFc3.test.tsx` 13 tests (B-1 .. B-16 and the transfer row); red: 11 of 12
+failed on the missing hint (`Unable to find … · \d+ sətir\.`), the transfer test on `.toMatch() … got undefined`.
+`src/test/financeZiyanExport.test.tsx` I-9 now checks the not-built text on `audit` (AN-174).
+
+Live (`node scripts/parity/s3-fc/fc3-app.mjs {1280|390} files`, `1280 allfarms`, `1280 roles`;
+`scripts/parity/s3-fc/out/fc3-app-*.txt`): Quba `fin` 45 rows, `maya` 3, `mayaiz` 26; «Bütün bağlar» `fin` 52, `maya`
+3 and `mayaiz` 26 with «Bağ» (Şamaxı Bağı has no maya rows in the mock); Mühasib and Baxış file + toast; yeni@ «Test
+Bağı · 0 sətir», head only; 390 drawer 390 wide, no sideways scroll. Counts differ from the prototype's 168 / 6 / 134
+because the data differ (mock seed against the owner's data), not the rule.
+
+Left: kassa op and sale payment words instead of the prototype codes (Q384); the audit line (backend). Not verified
+live: outside click; the money column drop for a role without money (no such finance reader).
