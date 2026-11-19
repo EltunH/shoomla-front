@@ -1,5 +1,9 @@
 # Backend w9 vs frontend - conflict index (2026-11-19)
 
+> Re-checked: `recheck-2026-11-19.md`. The «prototype + design wiki are canon» basis (`sources/wiki/Decisions.md:26`)
+> used below was replaced by the owner's §48 / §49 (`OWNER-QERARLAR-2.md:280-344`: the code and vault spec stay, each
+> mismatch answered item by item); 29 verdicts changed, 13 settled, and «Recommendation» 2-3 below are superseded there.
+
 Backend: `https://github.com/Bekaring-Development/Zami.git`, branch `w9`, head `15faf63` (2026-11-19), NestJS,
 `openapi.json` 190 paths. Frontend: branch `feat/finance-17i`, head `98ad452`. Read-only comparison: the backend was
 not built or run, no test was run on either side, `.env` values were not read. Five domain reports in this folder;
