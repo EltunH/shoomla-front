@@ -1,0 +1,4 @@
+C Tamamla buttons: 1
+C complete modal head: ["İşi tamamla — axşam faktı","Sİ-203 · Suvarma · Alma bağı · 1-ci kvartal · Daimi briqada 1 nəfər","Səhər planı"]
+C footer note: ["Fakt yalnız kəmiyyət xanasından götürülür — qeyd mətnindəki rəqəmlər nəzərə alınmır. Təsdiqlənəndə material sərfi birbaşa anbardan çıxır, iş maya dəyəri / AKEA jurnalına düşür."]
+C footer note style: {"font":"11px rgb(148, 163, 184)","gap":"7px","icon":"info"}

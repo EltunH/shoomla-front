@@ -1,0 +1,86 @@
+# Inventory: land - «TERMİNOLOGİYA» toggle on the orchard list (group LF, slice LF1, audit LND-13 toggle part)
+
+Status: draft
+Scope: group LF (land, field-work and materials leftovers), slice LF1, audit LND-13 (`docs/AUDIT_2026-11-03.md:191`), the
+toggle part only (the sort finder is built: B14a `fb13628`, B14b `3eb7136`, B14c `81b3799`). The two level-name buttons
+above the land KPIs stop being «Tezliklə» and write the orchard's level name, the same setting that Registry ›
+Tənzimləmələr writes since RS4a (`1d2136f`, `src/features/registry/components/SettingsView.tsx:197-223`, `:300-301`).
+Not here: the Tənzimləmələr rows themselves (RS4a, draft, gate pending), the texts that read the term (built in F1 / F2,
+owner Q128, Q146 c; re-checked live below as readers of the changed setting).
+Prototype: P:486-495 (markup), P:8823-8843 (logic: `tt`, `termToggle`), P:7572-7585 (`persistUser`, toast, view-role
+gate), P:10830 (`landShowCards`), P:9987-9992 (`_cfgTerm`, the same `terminology` value).
+Map: `wiki/prototype/Land Orchards Logic.md` §3 (`:69-82`), §1 roles (`:44-55`), Live checks (`:276`, `:286`);
+`wiki/prototype/Registry Settings Logic.md` `:47`, `:67-68`, `:114`. Every P:line above was confirmed in
+`sources/agri FMS.dc.html` on 2026-11-19 (P:489-494 markup, P:8840-8843 logic).
+Gate: docs/inventory/gates/leftovers-lf.md (one group gate, repo `CLAUDE.md` «Group run order»)
+API: AN-269 (settings read, terminology per orchard), AN-270 (settings PATCH, `terminologyL2 / L3`, null = base name),
+AN-271 (Manager write still `RBAC_PENDING`). Backend: `sources/uploads/agri/texniki-hesabat/03-modullar/3.16-cross-cutting.md:40`
+(GET every role), `:41` (PATCH Sahib, Menecer ⏳), `:73` (blank = back to the base name), `:147` (terminology not yet a
+column); `3.03-land.md:69` (relabel is UI only, API field names do not change).
+Owner answers used: N5 a «the term is set per farm» (`MORNING_QUESTIONS.md:85`); Q340 a «Sahib and Menecer write,
+Mühasib and Baxış read» (`docs/questions/registry-staff-settings-rs.md:731-746`, «mənbə cavablayır»; RS answers pending);
+Q338 a «save only when the value changes» (`:694-707`); OQ-2 c «Bütün bağlar view only» (`docs/OWNER_QUESTIONS_2026-11-03.md:11`);
+owner rule «request buttons busy» (memory, 2026-11-09). Open: Q392, Q393 (`docs/questions/leftovers-lf.md`).
+Live: `scripts/parity/s3-lf/out/lf1-proto-1280-base.txt`, `-settings.txt`, `-farms.txt`, `-roles.txt`,
+`lf1-proto-390-base.txt`; app today `lf-app-today-1280.txt`, `-390.txt` (rows «LND-13 …», «viewer toggle»).
+
+Draft convention (as the RS drafts): the first five columns are the guard's; `status` / `ref` are the planned final
+status and the file the slice changes (current line); the column `now / plan` says what the app does today and what
+the slice does. Element rows: 20.
+
+| id   | element                                                                                                                                         | prototype                  | status   | ref                                                                 | now / plan                                                                                                                                                  |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- | -------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T-1  | Row only on the list (not on the kvartal detail), also on an empty orchard; right-aligned, gap 8, margin-bottom 10                              | P:489-490, P:10830         | built    | src/features/land/components/LandView.tsx:43                        | now: rendered by `LandView`, the detail is its own route; live proto B5 «detail: toggle row null», F «Test» (empty orchard) shows it. plan: reuse           |
+| T-2  | Label «TERMİNOLOGİYA» 10.5px / 700 #94a3b8, letter-spacing .03em                                                                                | P:491                      | built    | src/features/land/components/TermToggle.tsx:12                      | now: same; plan: reuse                                                                                                                                      |
+| T-3  | Level-2 button: white, border #e2e8f0, radius 8, padding 5px 10px, 11.5px / 700 #334155, icon `repeat-2` 11 #94a3b8, 78×26, pointer             | P:492                      | built    | src/features/land/components/TermToggle.tsx:18-25                   | now: same box (app 78×26) but `disabled` inside `ComingSoon` (title «Tezliklə»); plan: enabled button                                                       |
+| T-4  | Level-3 button, same style, 82×26                                                                                                               | P:493                      | built    | src/features/land/components/TermToggle.tsx:18-25                   | as T-3                                                                                                                                                      |
+| T-5  | Title on both buttons «Bölgənizdə fərqli deyilirsə — dəyişin»                                                                                   | P:492-493                  | built    | src/features/land/components/TermToggle.tsx:17                      | now: the `ComingSoon` title «Tezliklə»; plan: new key in az + en                                                                                            |
+| T-6  | Button text = the stored name of the level (raw, a custom name too: «Sahə»)                                                                     | P:8840 `l2:term.l2`        | built    | src/features/land/components/TermToggle.tsx:9                       | now: `useTerm` (stored or the base name, `useTerm.ts:31-32`); plan: reuse                                                                                   |
+| T-7  | Level-2 click: «Kvartal» → «Parsel»; any other name («Parsel», a custom «Sahə») → «Kvartal»                                                     | P:8841                     | api-need | AN-270                                                              | now: disabled; plan: PATCH `terminologyL2` of the selected orchard; base / alt from `farm.terms.level2` / `registry.settings.rows.level2.alt`               |
+| T-8  | Level-3 click: «Seksiya» → «Blok»; any other name → «Seksiya»                                                                                   | P:8842                     | api-need | AN-270                                                              | as T-7 for `terminologyL3`                                                                                                                                  |
+| T-9  | Toast «Yadda saxlanıldı» after the write                                                                                                        | P:7572                     | built    | src/features/registry/components/SettingControls.tsx:298            | plan: the same toast key `registry.settings.saved` as the Tənzimləmələr chip                                                                                |
+| T-10 | Every term text of the screen renames at once: subtitle, «{Term} əlavə et», KPI label, orchard / group summaries, row labels                    | P:8829-8836                | built    | src/features/farm-scope/hooks/useTerm.ts:17-23                      | now: renames when the setting changes (RS4a, `farmSettings.ts:144-147` invalidates every query); plan: re-check live, 61 `useTerm` readers (grep)           |
+| T-11 | Static texts not renamed in the prototype: ledger header «KVARTAL», «SEKSİYA BÖLGÜSÜ», empty-orchard card                                       | P:8836, live F «Test»      | n-a      | owner Q128 (texts carry the term; app header `ParcelTable.tsx:152`) | app texts follow the owner's Q128 rule, not the prototype's partial `T()` wrapping; nothing to build                                                        |
+| T-12 | Same value as Tənzimləmələr: a land click changes the Tənzimləmələr chips, a Tənzimləmələr name shows on the land buttons                       | P:8842, P:9987-9992        | built    | src/features/registry/components/SettingsView.tsx:197-223           | live proto S1, S2; plan: one setting, both screens read `useFarmSettingsQuery`                                                                              |
+| T-13 | Per orchard: switching the orchard shows that orchard's names                                                                                   | prototype global, live F   | deferred | N5 a (`MORNING_QUESTIONS.md:85`)                                    | the prototype has one user-wide value (live F: «Parsel» on Quba, Şamaxı, Test, «Bütün bağlar»); the owner chose per farm                                    |
+| T-14 | «Bütün bağlar»                                                                                                                                  | live F «Bütün bağlar»      | deferred | Q392 (open)                                                         | prototype: the global buttons, writable; app: no orchard to write (OQ-2 c) — question Q392                                                                  |
+| T-15 | View roles (Mühasib, Baxış, Aqronom): buttons shown, a click → toast «Rolunuz bu modulda YALNIZ BAXIR — dəyişiklik yazılmadı.», nothing changes | P:7579-7585, live R        | deferred | Q393 (open)                                                         | now: disabled for every role; plan by Q393                                                                                                                  |
+| T-16 | Writers: Sahib and Menecer (Q340 a); Operator has no land module                                                                                | P:7864-7869, live R        | api-need | AN-271                                                              | `canWriteSettings` (`registry/permissions.ts:20-23`); land writers are the same two (`land/permissions.ts:3-9`); live proto: qa-operator no land nav        |
+| T-17 | Double click                                                                                                                                    | live B3 (two writes, back) | built    | owner rule «request buttons busy» (2026-11-09)                      | prototype writes twice and ends where it started; app: disabled while the PATCH runs, one write (as `TermSetting` `useInFlight`, `SettingControls.tsx:285`) |
+| T-18 | Failed write: error toast, names unchanged; 409 (stale `updatedAt`): every settings read refetched, conflict toast                              | none (no failure)          | api-need | AN-270                                                              | as the Tənzimləmələr rows (`farmSettings.ts:144-147`, `errorMessageKey`)                                                                                    |
+| T-19 | Phone 390: same row and sizes (78×26 / 82×26)                                                                                                   | live 390 B0                | built    | src/features/land/components/TermToggle.tsx:11                      | app 390: 78×26 / 82×26 (`lf-app-today-390.txt`); plan: reuse                                                                                                |
+| T-20 | Stale comment «Writes need the settings PATCH (L-36), so disabled (Q17)»                                                                        | -                          | n-a      | src/features/land/components/TermToggle.tsx:6                       | delete with the change (A4 2026-11-19 §1 LND-13)                                                                                                            |
+
+## Behaviour table
+
+| row  | input / action                                             | prototype result                                                                                                                             | P:line / live                   |
+| ---- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| B-1  | Sahib, Quba, level 2 «Kvartal», click                      | «Parsel»; toast «Yadda saxlanıldı»; subtitle «Bağlar, parsellar …», «Parsel əlavə et», KPI «Parsel», «8 parsel · 21,3 ha · …», «1-ci parsel» | P:8841; lf1 B1                  |
+| B-2  | same button again («Parsel»)                               | «Kvartal», toast again                                                                                                                       | P:8841; lf1 B2                  |
+| B-3  | double click on «Kvartal»                                  | two writes, ends «Kvartal» (one toast visible)                                                                                               | lf1 B3; app: one write (T-17)   |
+| B-4  | level 3 «Seksiya», click                                   | «Blok», toast; detail «2 blok · 105 + 105 m»                                                                                                 | P:8842; lf1 B4, B5              |
+| B-5  | custom name «Sahə» typed in Tənzimləmələr                  | land button «Sahə», texts «Sahə əlavə et», «8 sahə · …»                                                                                      | P:9987-9992; lf1 S2             |
+| B-6  | click on the custom «Sahə»                                 | «Kvartal» (the custom name is replaced)                                                                                                      | P:8841; lf1 S2                  |
+| B-7  | blank name (spaces) in Tənzimləmələr                       | the base name «Kvartal»                                                                                                                      | P:8829; lf1 S3; backend 3.16:73 |
+| B-8  | open a kvartal                                             | no toggle on the detail                                                                                                                      | P:10830; lf1 B5                 |
+| B-9  | another orchard (Şamaxı, Test) after B-1                   | prototype: «Parsel» everywhere (one value); app: that orchard's own name (N5 a)                                                              | lf1 F; N5 a                     |
+| B-10 | «Bütün bağlar»                                             | prototype: the same buttons, writable                                                                                                        | lf1 F; app Q392                 |
+| B-11 | qa-baxis / qa-aqronom / qa-muhasib / test@ (Mühasib) click | toast «Rolunuz bu modulda YALNIZ BAXIR — dəyişiklik yazılmadı.», labels stay                                                                 | P:7580-7581; lf1 R; app Q393    |
+| B-12 | qa-operator                                                | no «Bağlar & Torpaq» nav                                                                                                                     | P:7865; lf1 R                   |
+| B-13 | failed PATCH / 409                                         | n-a in the prototype                                                                                                                         | app T-18                        |
+| B-14 | Escape, outside click, focus + Tab                         | n-a: plain buttons, no popover, no input                                                                                                     | P:492-493                       |
+| B-15 | 390                                                        | same row, 78×26 / 82×26                                                                                                                      | lf1-proto-390-base B0           |
+
+## Readers to re-check live after the change (shared setting)
+
+The PATCH invalidates every query (`src/features/farm-scope/api/farmSettings.ts:144-147`), so every `useTerm` reader of the
+orchard re-renders: 61 files (grep `useTerm` in `src`, 2026-11-19), among them land (`LandKpis`, `OrchardSummary`,
+`ParcelTable`, `ParcelDetailView`, `ParcelRowCard`, `DeleteParcelDialog`), plantings, field-work (`PlanDrawer`,
+`CompleteDialog`, `JournalCard`), finance (Maya, Ziyan, Məsrəf, Sərmayə, Kassa drawers), exports, `TopBar` (search
+placeholder). The gate brief names: land list + detail, Tənzimləmələr, one plantings panel, the plan drawer, the Maya tab.
+
+## Not verified
+
+- The Manager on the mock (no live Manager run today; `menecer@` exists, `CLAUDE.md` demo logins).
+- Whether a stored «Kvartal» (string) and a stored null behave the same on the backend (3.16:73 says blank → base; the
+  mock stores the chip string).

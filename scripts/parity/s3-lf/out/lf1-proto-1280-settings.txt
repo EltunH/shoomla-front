@@ -1,0 +1,8 @@
+S0 land l2 → Parsel: ["Parsel","Seksiya"]
+S1 settings term rows: [["SPAN","Kvartal","40x14","","11.5px","700","rgb(100, 116, 139)","rgba(0, 0, 0, 0)"],["SPAN","Parsel","35x14","","11.5px","700","rgb(255, 255, 255)","rgba(0, 0, 0, 0)"],["SPAN","Seksiya","44x14","","11.5px","700","rgb(255, 255, 255)","rgba(0, 0, 0, 0)"],["SPAN","Blok","24x14","","11.5px","700","rgb(100, 116, 139)","rgba(0, 0, 0, 0)"]]
+S1 settings term inputs: ["Parsel","Seksiya"]
+S2 custom «Sahə» toasts: ["✓\nYadda saxlanıldı\n×","✓\nYadda saxlanıldı\n×"]
+S2 land toggle with «Sahə»: ["Sahə","Seksiya"]
+S2 land texts with «Sahə»: ["Bağlar & Torpaq","Bağlar, sahəlar və onların sahəsi","Sahə əlavə et","Sahə","Seksiya","Bağ","Sahə","Ümumi sahə","Ümumi ağac","KVARTAL","SAHƏ","AĞAC","Quba Bağı","8 sahə · 21,3 ha · 18 262 ağac","ALMA BAĞI","4 sahə · 9,8 ha · 15 322 ağac","1-ci sahə","2-ci sahə"]
+S2 click on «Sahə»: {"toasts":["✓\nYadda saxlanıldı\n×"],"labels":["Kvartal","Seksiya"]}
+S3 blank name → land toggle: ["Kvartal","Seksiya"]

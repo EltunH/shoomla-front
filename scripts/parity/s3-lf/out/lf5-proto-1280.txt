@@ -1,0 +1,34 @@
+S0 no query: {"chip":[],"heads":[]}
+S0 placeholder: "material, yer və ya qiymətə görə axtar…"
+S «parsinka»: {"chip":["16 qeyd|rgb(220, 252, 231)|rgb(21, 128, 61)|11.5px|700","16 qeyd|rgba(0, 0, 0, 0)|rgb(21, 128, 61)|11.5px|700","× Təmizlə|rgb(255, 255, 255)|rgb(71, 85, 105)|12px|600"],"heads":[]}
+S «PARSİNKA»: {"chip":["0 qeyd|rgb(220, 252, 231)|rgb(21, 128, 61)|11.5px|700","0 qeyd|rgba(0, 0, 0, 0)|rgb(21, 128, 61)|11.5px|700","× Təmizlə|rgb(255, 255, 255)|rgb(71, 85, 105)|12px|600"],"heads":[]}
+S «anbarı»: {"chip":["11 qeyd|rgb(220, 252, 231)|rgb(21, 128, 61)|11.5px|700","11 qeyd|rgba(0, 0, 0, 0)|rgb(21, 128, 61)|11.5px|700","× Təmizlə|rgb(255, 255, 255)|rgb(71, 85, 105)|12px|600"],"heads":[]}
+S «zzz»: {"chip":["0 qeyd|rgb(220, 252, 231)|rgb(21, 128, 61)|11.5px|700","0 qeyd|rgba(0, 0, 0, 0)|rgb(21, 128, 61)|11.5px|700","× Təmizlə|rgb(255, 255, 255)|rgb(71, 85, 105)|12px|600"],"heads":[]}
+S «0,5»: {"chip":["0 qeyd|rgb(220, 252, 231)|rgb(21, 128, 61)|11.5px|700","0 qeyd|rgba(0, 0, 0, 0)|rgb(21, 128, 61)|11.5px|700","× Təmizlə|rgb(255, 255, 255)|rgb(71, 85, 105)|12px|600"],"heads":[]}
+S «0.8»: {"chip":["0 qeyd|rgb(220, 252, 231)|rgb(21, 128, 61)|11.5px|700","0 qeyd|rgba(0, 0, 0, 0)|rgb(21, 128, 61)|11.5px|700","× Təmizlə|rgb(255, 255, 255)|rgb(71, 85, 105)|12px|600"],"heads":[]}
+S «7»: {"chip":["5 qeyd|rgb(220, 252, 231)|rgb(21, 128, 61)|11.5px|700","5 qeyd|rgba(0, 0, 0, 0)|rgb(21, 128, 61)|11.5px|700","× Təmizlə|rgb(255, 255, 255)|rgb(71, 85, 105)|12px|600"],"heads":[]}
+S «   »: {"chip":[],"heads":[]}
+S «parsinka»: {"chip":["16 qeyd|rgb(220, 252, 231)|rgb(21, 128, 61)|11.5px|700","16 qeyd|rgba(0, 0, 0, 0)|rgb(21, 128, 61)|11.5px|700","× Təmizlə|rgb(255, 255, 255)|rgb(71, 85, 105)|12px|600"],"heads":[]}
+S after «× Təmizlə»: {"value":"","chip":[],"heads":[]}
+S «Bütün bağlar» «parsinka»: {"chip":["18 qeyd|rgb(220, 252, 231)|rgb(21, 128, 61)|11.5px|700","18 qeyd|rgba(0, 0, 0, 0)|rgb(21, 128, 61)|11.5px|700","× Təmizlə|rgb(255, 255, 255)|rgb(71, 85, 105)|12px|600"],"heads":[]}
+Z Test zero rows: ["Sayım","0 metr"]
+Z Test groups: []
+Z Quba Bağı zero rows: ["Sayım","0 ədəd"]
+Z Quba Bağı groups: []
+Z Şamaxı Bağı zero rows: []
+Z Şamaxı Bağı groups: []
+Z Quba Ting lines: ["Anbarda","Alınıb, hələ sahəyə çıxmayıb","4","Yararsız","Qırılıb / korlanıb","0","5 material qeydinin alış qiyməti yoxdur — maya dəyərində iştirak etmir","Toplu qiymət ver","Anbarda","Alınıb, hələ sahəyə çıxmayıb","4 qeyd","Ting (alma)","1 yer","Sayım","920 ədəd","Ting (armud)","1 yer","Sayım","300 ədəd","Ting (şaftalı)","1 yer","Sayım","150 ədəd","Ting (nar)","1 yer","Sayım","0 ədəd","Yararsız","Qırılıb / korlanıb","0 qeyd"]
+R kamran@agroshefa.az materials nav: true
+R kamran@agroshefa.az banner: ["Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin."]
+R kamran@agroshefa.az header buttons: ["İxrac"]
+R qa-operator@qa.az materials nav: true
+R qa-operator@qa.az banner: ["Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin."]
+R qa-operator@qa.az header buttons: ["İxrac"]
+R qa-baxis@qa.az materials nav: true
+R qa-baxis@qa.az banner: ["Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin."]
+R qa-baxis@qa.az header buttons: ["İmport","İxrac"]
+R test@agroshefa.az materials nav: false
+R qa-aqronom@qa.az materials nav: false
+B Quba Bağı dialog: {"box":"520x511","text":["Toplu qiymət — qiymətsiz qeydlər","Retro qiymətdir — pul hərəkəti yaratmır, yalnız maya dəyəri hesabına girir. Yeni alışlar öz formasında qiymətlə yazılır.","Anker","Nar · 1-ci kvartal · 2 ədəd","₼/ədəd","Məftil","Nar · 1-ci kvartal · 6 metr","₼/metr","Tros","Nar · 1-ci kvartal · 3 metr","₼/metr","Suvarma şlanqı","Nar · 1-ci kvartal · 3 metr","₼/metr","Gripler","Nar · 1-ci kvartal · 2 ədəd","₼/ədəd","Bağla","Qiymətləri yadda saxla"]}
+B Şamaxı Bağı: "no «Toplu qiymət ver»"
+B Bütün bağlar dialog: {"box":"520x765","text":["Toplu qiymət — qiymətsiz qeydlər","Retro qiymətdir — pul hərəkəti yaratmır, yalnız maya dəyəri hesabına girir. Yeni alışlar öz formasında qiymətlə yazılır.","Anker","Nar · 1-ci kvartal · 2 ədəd","₼/ədəd","Məftil","Nar · 1-ci kvartal · 6 metr","₼/metr","Tros","Nar · 1-ci kvartal · 3 metr","₼/metr","Suvarma şlanqı","Nar · 1-ci kvartal · 3 metr","₼/metr","Gripler","Nar · 1-ci kvartal · 2 ədəd","₼/ədəd","Parsinka (stolba)","Alma · 1-ci kvartal · 1500 ədəd","₼/ədəd","Anker","Alma · 1-ci kvartal · 180 ədəd","₼/ədəd","Məftil","Alma · 1-ci kvartal · 30240 metr","₼/metr","Tros","Alma · 1-ci kvartal · 15120 metr","₼/metr","Suvarma şlanqı","Alma · 1-ci kvartal · 15120 metr","₼/metr","Gripler","Alma · 1-ci kvartal · 180 ədəd","₼/ədəd","Bağla","Qiymətləri yadda saxla"]}

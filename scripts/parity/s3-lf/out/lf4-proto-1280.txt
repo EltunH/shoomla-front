@@ -1,0 +1,19 @@
+F0 drawer: {"box":"1024x900","head":["Yeni əməliyyat","Briqadir səhər planı → axşam faktı; işçilər ayrı-ayrı qiymətlə"],"selects":["f1 | Quba Bağı / Şamaxı Bağı / Test / QA-Bağ / qa-bağ / QA-SEZON / QA-SEZON-2"," | — texnika istifadə olunmur / Belarus MTZ-82 (Traktor) / dwadwwq (Traktor)"," | — aqreqat yoxdur / Test aqreqati (Qoşqu)"]}
+F0 farm select: {"disabled":false,"value":"f1","options":["f1=Quba Bağı","f2=Şamaxı Bağı","uf1783079223500=Test","uf1786880248260=QA-Bağ","uf1792578860352=qa-bağ","uf1792578915586=QA-SEZON","uf1792578918311=QA-SEZON-2"]}
+F0 info line: {"text":"Axşam faktı — nə qədər iş görüldü və hansı materialdan nə qədər işləndi — iş bitəndə jurnaldakı “Tamamla” düyməsi ilə daxil edilir; sərf birbaşa anbardan çıxır.","html":"Axşam faktı — <b data-dc-tpl=\"6299\">nə qədər iş görüldü</b> və <b data-dc-tpl=\"6300\">hansı materialdan nə qədər işləndi</b> — iş bitəndə jurnaldakı <b data-dc-tpl=\"6301\">“Tamamla”</b> düyməsi ilə daxil edilir; sərf birbaşa anbardan çıxır.","bold":["nə qədər iş görüldü|700","hansı materialdan nə qədər işləndi|700","“Tamamla”|700"]}
+F1 selects before the change: ["0: f1 | Quba Bağı / Şamaxı Bağı / Test / QA-Bağ / qa-bağ / QA-SEZON","1:  | — texnika istifadə olunmur / Belarus MTZ-82 (Traktor) / dwadwwq (Traktor)","2:  | — aqreqat yoxdur / Test aqreqati (Qoşqu)","3: Elçin Şəfa | Elçin Şəfa (siz) / Rəşad Hüseynov / Zaur Əliyev / Test Testov / Kamran Vəliyev / QA-İstifadəçi"]
+F1 after «Bağ» → f2: {"selects":["f2 | Quba Bağı / Şamaxı Bağı / Test / QA-Bağ / qa-bağ / QA-SEZON / QA-SEZON-2","Elçin Şəfa | Elçin Şəfa (siz) / Rəşad Hüseynov / Zaur Əliyev / Test Testov / Kamran Vəliyev / QA-İstifadəçi / QA-S Mühasib Aysel / QA-S Aqronom Orxan / QA-S Operator Vüsal / QA-S Baxış Nigar / Abbas Zamanov"],"text":["Bağ","Quba Bağı","Şamaxı Bağı","Test","QA-Bağ","qa-bağ","QA-SEZON","QA-SEZON-2","Tarix *","Məsul şəxs * — işin üstündə duran (briqadir)","Elçin Şəfa (siz)","Rəşad Hüseynov","Zaur Əliyev","Test Testov","Kamran Vəliyev","QA-İstifadəçi","QA-S Mühasib Aysel","QA-S Aqronom Orxan","QA-S Operator Vüsal","QA-S Baxış Nigar","Abbas Zamanov","İşçilər","— hər işçinin öz gündəlik qiyməti","Ödəniş:","Günəmuzd","İşə görə","nəfər","Günəmuzd","Aylıq maaşlı","Kişi"]}
+F2 same orchard again: ["f2 | Quba Bağı / Şamaxı Bağı / Test / QA-Bağ / qa-bağ / QA-SEZON / QA-SEZON-2","Elçin Şəfa | Elçin Şəfa (siz) / Rəşad Hüseynov / Zaur Əliyev / Test Testov / Kamran Vəliyev / QA-İstifadəçi / QA-S Mühasib Aysel / QA-S Aqronom Orxan / QA-S Operator Vüsal / QA-S Baxış Nigar / Abbas Zamanov"]
+F3 after Escape open: true
+A «Yeni iş qeydi» buttons: 1
+A farm select: {"disabled":false,"value":"f1","options":["f1=Quba Bağı","f2=Şamaxı Bağı","uf1783079223500=Test","uf1786880248260=QA-Bağ","uf1792578860352=qa-bağ","uf1792578915586=QA-SEZON","uf1792578918311=QA-SEZON-2"]}
+R kamran@agroshefa.az fw nav: true
+R kamran@agroshefa.az «Yeni iş qeydi»: 1
+R kamran@agroshefa.az farm select: {"disabled":false,"value":"f1","options":["f1=Quba Bağı"]}
+R qa-operator@qa.az fw nav: true
+R qa-operator@qa.az «Yeni iş qeydi»: 1
+R qa-operator@qa.az farm select: {"disabled":false,"value":"uf1792578915586","options":["uf1792578915586=QA-SEZON"]}
+R qa-aqronom@qa.az fw nav: true
+R qa-aqronom@qa.az «Yeni iş qeydi»: 0
+R qa-baxis@qa.az fw nav: true
+R qa-baxis@qa.az «Yeni iş qeydi»: 0

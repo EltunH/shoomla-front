@@ -1,0 +1,7 @@
+F0 Quba l2 → : ["Parsel","Seksiya"]
+F Şamaxı Bağı toggle: ["Parsel","Seksiya"]
+F Şamaxı Bağı texts: ["Bağlar & Torpaq","Bağlar, parsellar və onların sahəsi","Parsel əlavə et","Parsel","Seksiya","Bağ","Parsel","Ümumi sahə"]
+F Test toggle: ["Parsel","Seksiya"]
+F Test texts: ["Bağlar & Torpaq","Bağlar, parsellar və onların sahəsi","Parsel əlavə et","Parsel","Seksiya","Bu bağda hələ kvartal yoxdur","Başlamaq üçün ilk kvartalı yaradın: yer və meyvə → cərgələr → seksiya → materiallar. Sonra əkmələri qeyd edib sahə işlərinə keçə bilərsiniz.","İlk kvartalı yarat"]
+F Bütün bağlar toggle: ["Parsel","Seksiya"]
+F Bütün bağlar texts: ["Bağlar & Torpaq","Bağlar, parsellar və onların sahəsi","Parsel əlavə et","Parsel","Seksiya","Bağ","Parsel","Ümumi sahə"]
