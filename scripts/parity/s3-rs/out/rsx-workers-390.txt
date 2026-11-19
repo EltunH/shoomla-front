@@ -1,0 +1,20 @@
+H0 journal: ["Həmyəlidən gələnlər 3 nəfər","Alətli işçi 2 nəfər","Həmyəlidən gələnlər 4 nəfər","Qonaqkənddən 2 nəfər","Həmyəlidən gələnlər 2 nəfər","Həmyəlidən gələnlər + Göylərdən · 5 nəfər","Həmyəlidən gələnlər 8 nəfər"]
+H0 tabel: ["Gəldi (davamiyyət): Elnur Məmmədov, Elşən Quliyev, Kamran Əliyev, Rauf Hüseynov · Alətli işçi — kişi × 20 · Göylərdən — kişi × 20 · Həmyəlidən gələnlər — kişi ×","gəlib, iş faktında yoxdur — daimi: Elnur Məmmədov, Elşən Quliyev, Kamran Əliyev, Rauf Hüseynov · günəmuzd — Alətli işçi: gəlib 20, işə yazılıb 0 — 20 nəfər işsi"]
+H0 Kassa: ["Həmyəlidən gələnlər","Qonaqkənddən","Alətli işçi"]
+W1 create «QA Kat»: {"toast":["✓","Yadda saxlanıldı","×"],"errors":[]}
+W2 rename: ["✓","QA Kateq yeniləndi","×"]
+W3 person name clash: {"toast":[],"errors":["«Elşən Quliyev» adı bu bağda artıq var (işçi və ya günəmuzd kateqoriyası)."]}
+W4 Göylərdən off: {"confirm":"«Göylərdən» deaktiv edilsin? | Qeyd Reyestrdə qalır, amma heç bir seçimdə görünməyəcək. İstənilən vaxt yenidən aktiv edə bilərsiniz. | Ləğv et | Deaktiv et","title":"Deaktivdir — seçimlərdə görünmür","toast":["✓","Göylərdən — deaktiv edildi","×"],"dialogLeft":null}
+W5 delete dialog: ["Silinsin?","Qonaqkənddən — Günəmuzd kateqoriyaları siyahısından silinəcək.","Açıq balans var: −100 ₼ — borc bağlanmamış qeyd silinmir. Əvvəl Kassa & Balanslarda hesabı bağlayın, sonra silin. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.","Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.","Ləğv et","Sil"]
+W5 «Sil» enabled: false
+W5 overlays: ["Silinsin? | Qonaqkənddən — Günəmuzd kateq"]
+W5 after Escape: ["Silinsin? | Qonaqkənddən — Günəmuzd kateq"]
+W5 after «Ləğv et»: []
+W5 still open: []
+W6 list: ["Həmyəlidən gələnlər","Qonaqkənddən","Göylərdən","Alətli işçi","Yığım fəhləsi","QA Kateq"]
+P plan crew picker: ["Həmyəlidən gələnlər","Qonaqkənddən","Alətli işçi","QA Kateq"]
+P attendance day-wage selects: ["kateqoriya seçin / Həmyəlidən gələnlər / Qonaqkənddən / Alətli işçi / QA Kateq","kateqoriya seçin / Həmyəlidən gələnlər / Qonaqkənddən / Alətli işçi / QA Kateq","kateqoriya seçin / Həmyəlidən gələnlər / Qonaqkənddən / Alətli işçi / QA Kateq","kateqoriya seçin / Həmyəlidən gələnlər / Qonaqkənddən / Alətli işçi / QA Kateq"]
+H1 journal: ["Həmyəlidən gələnlər 3 nəfər","Alətli işçi 2 nəfər","Həmyəlidən gələnlər 4 nəfər","Qonaqkənddən 2 nəfər","Həmyəlidən gələnlər 2 nəfər","Həmyəlidən gələnlər + Göylərdən · 5 nəfər","Həmyəlidən gələnlər 8 nəfər"]
+H1 tabel: ["Gəldi (davamiyyət): Elnur Məmmədov, Elşən Quliyev, Kamran Əliyev, Rauf Hüseynov · Alətli işçi — kişi × 20 · Göylərdən — kişi × 20 · Həmyəlidən gələnlər — kişi ×","gəlib, iş faktında yoxdur — daimi: Elnur Məmmədov, Elşən Quliyev, Kamran Əliyev, Rauf Hüseynov · günəmuzd — Alətli işçi: gəlib 20, işə yazılıb 0 — 20 nəfər işsi"]
+H1 Kassa: ["Həmyəlidən gələnlər","Qonaqkənddən","Alətli işçi"]
+alive: true

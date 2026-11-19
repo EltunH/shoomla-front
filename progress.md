@@ -53,6 +53,35 @@
 
 ## RESUME HERE (next session)
 
+RS pre-gate reader checks (2026-11-19, not pushed, no gate). Live runs at 1280 / 390 on the 5173 server of the
+screens outside the registry that read what RS writes, scripts `scripts/parity/s3-rs/rsx-*.mjs` (shared `rsx-lib.mjs`
+on top of `s3-rc/rcx-lib.mjs`), outputs `out/rsx-*.txt` (`*-prefix.txt` = before the fixes), no RELOAD. Three
+defects fixed red-first (test file `src/test/registryStaffRsxReaders.test.tsx`): `f0edf06` fix(field-work) the
+Davamiyyət tabeli staff card dropped a leaver and a switched-off person (mock filtered `active`; the prototype lists
+every staff person, P:14533-14540, map live 2026-11-06: «Nərmin Testova» left 17.10 still listed; a deleted one
+leaves), RSX-1; `038dc39` fix(finance) «Kassa əməliyyatı» «Ödəyən» / «Qəbul edən» and the payment dialog «Ödəyən» /
+«Qəbul edən» offered people without the kassa permission (R-53, P:15427-15428, P:16178-16179, P:16182), RSX-2 (the
+nisyə payment test now picks Elşən, the Quba person who may take in); `e32de2f` fix(field-work) «Tamamla» wage
+«Ödəyən» the same (odeyenOpts P:16186; the signed-in user stays, AN-265), RSX-3. Checked with no defect: RS1 create /
+rename / switch-off with the leave day / soft delete reach every picker read live (Məsrəf, salary dialog, Sərmayə,
+Kassa, Gəlir drawers, plan drawer «Məsul şəxs», «Tamamla» people and attendees); history keeps the stored names
+(journal and detail «Elşən Quliyev, Rauf Hüseynov», Məsrəf detail «Elnur Məmmədov», tabel day line); leaver month
+AN-252 (Şamaxı 2026-10 Nərmin in, 2026-11 out; Tural off today in 2026-11, out in 2026-12); Menecer no «Sil», Mühasib
+writes and deletes. RS2 create / rename / off / blocked delete (Qonaqkənddən −100 ₼, Escape keeps it by design
+P:4108) reach the plan crew picker and the «Davamiyyət yaz» day-wage selects; the person name clash is a field error
+(Q304 a); journal / tabel / Kassa chips keep the names. RS3a kassa grant / take-away reach every payer / receiver list
+(Məsrəf, salary, Sərmayə, Gəlir, Kassa transfer and medaxil, «Tamamla»); users: role / scope change (Zaur → Baxış,
+Şamaxı only: header orchard and role, 12 modules), a deactivated and an invited account are refused at the login
+screen («E-poçt və ya parol yanlışdır.»), the lock delegate (Leyla) gets the editable «Dövr kilidi» dialog. RS3b: the
+matrix cells equal each demo role's nav at 1280 and 390 (menecer 12, muhasib 8, aqronom 5, operator 3, baxis 12;
+Q356 backend-table differences unchanged). RS4: the term «Sahə» renames İdarə paneli, Torpaq, Əkmələr, Sahə işləri,
+Materiallar texts (left: stored seed `planText` «bütün kvartal» and the server-made Məsrəf line names, Q148 a /
+AN-193); tara days 1 adds the «20 gündür kənarda» warn mark; lot days 7 is the «Yeni lot» default. Not verified live:
+the complete dialog dose / norm limits after a save, the lease banner, the materials «Alış» / tara / transfer payer
+pickers (code filters `active` / `canPayOut`; the purchase drawer showed no person picker in the run), the soft delete
+of a used zero-balance category, the attendance dialog staff checkboxes (code `AttendanceDialog.tsx:119`). Full unit
+suite 2163 / 2163 (`npx vitest run`, exit 0); `npm run e2e` 42 / 42 by hand (reused the 5173 server), HEAD `e32de2f`.
+
 Group RS slices RS4a and RS4b (2026-11-19, not pushed, no gate; owner rule: build on every «Tövsiyəm», answers
 pending). All eight RS slices are built; next: the owner's answers (Q300 .. Q344, Q348 .. Q360), diff them, fix the
 rows that differ, then the RS group gate(s). Commits: `cde0198` budget 878 → 885 (881.2 measured with RS4a; the view

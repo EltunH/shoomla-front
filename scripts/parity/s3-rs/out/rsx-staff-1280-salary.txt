@@ -1,0 +1,5 @@
+M Tural off: ["✓","Tural Həsənov — deaktiv edildi","×"]
+M card: ["2 aylıq işçi · 2026-11: 0 hesablanıb, 2 qalır"]
+M 2026-10: ["Vasif Məmmədov","Tural Həsənov","Nərmin Testova"]
+M 2026-11: ["Vasif Məmmədov","Tural Həsənov"]
+M 2026-12: ["Vasif Məmmədov"]
