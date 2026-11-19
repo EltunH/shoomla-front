@@ -96,6 +96,22 @@ test('W-10, W-11: Göndərmələr «Çəki» shows tons from 1 000 kq; the load 
   expect(card.queryByText(/^2 t × /, { normalizer: plain })).toBeNull();
 });
 
+// FC pre-gate reader check (fcx-date sale, 2026-11-19): the Gəlir table «Miqdar» is a `qtyKgStr` cell too (P:8224,
+// P:1543), the FC4 draft's W-14 read it as already in tons.
+test('W-14: the Gəlir table «Miqdar» shows tons from 1 000 kq, kq below', async () => {
+  signInAs('sahib@shoomla.az');
+  renderApp(MODULE_PATHS.finance);
+  const row = async (docNo: string) =>
+    cellsOf(
+      (
+        await screen.findByRole('button', { name: t('finance.expenses.viewOf', { docNo }) })
+      ).closest('tr')!,
+    );
+  expect(await row('GS-002')).toContain('2 t');
+  expect(await row('GS-001')).toContain('1,2 t');
+  expect(await row('GS-004')).toContain('300 kq');
+});
+
 test('W-12: the Məsrəf drawer chips of a load and a lot carry the weight in tons', async () => {
   signInAs('sahib@shoomla.az');
   useFarmScopeStore.setState({ selection: ALL_FARMS });

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatKg, formatMoney } from '@/shared/lib/format';
+import { formatDate, formatMoney, formatWeight } from '@/shared/lib/format';
 import { Badge, ErrorState, Input, ListSkeleton, Select } from '@/shared/ui';
 import { LONG_LIST_FIRST, EXPENSE_MORE } from '../api/financeApi';
 import { useIncomeSummaryQuery, useSalesQuery } from '../api/useFinanceQueries';
@@ -280,7 +280,8 @@ function SaleLine({
         <span className="block truncate text-caption text-subtle tnum">{lot}</span>
       </td>
       <td className={cn('px-2 py-[10px] text-compact whitespace-nowrap text-ink-3 tnum', strike)}>
-        {row.quantityGram === null ? '—' : formatKg(row.quantityGram)}
+        {/* `qtyKgStr` (P:8224, P:1543): tons from 1 000 kq (owner OQ-15), two kq decimals below. */}
+        {row.quantityGram === null ? '—' : formatWeight(row.quantityGram, { exactKg: true })}
       </td>
       <td className={cn('px-2 py-[10px] text-compact whitespace-nowrap text-ink-3 tnum', strike)}>
         {row.unitPrice === null
