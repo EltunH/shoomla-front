@@ -55,7 +55,7 @@ Owner: «tək land modulu yox, bütün modullar o cür yazılmalıdır» · «CA
 | §28 relation | **a** — yalnız bir oxunuşa lazım olanda; JoinColumn bütöv kompozit FK üzrə |
 | §16–§22, §24, §25, §23 Q2 (arxiv [[code-sessions/OWNER-QERARLAR]]) | **a — kodda işləyən default-lar qalır** — ~~§16 Q2/Q4/Q5/Q6 üçün~~ owner 2026-09-30 bunu düzəltdi: onların yazılı cavabları (b/a/b/b) tətbiq olunur → §30 |
 | CAVAB-GOZLEYIR §8 (Claude-un texniki qərarları) | qəbul |
-| **§23 Q1 — frontend-i kim yazır (A4)** | **açıq qalır** — default yoxdur, bu cavab onu bağlamır |
+| **§23 Q1 — frontend-i kim yazır (A4)** | ~~**açıq qalır** — default yoxdur, bu cavab onu bağlamır~~ → §33 (2026-10-05) → **§46 (2026-10-19): birlikdə** (LINT 2026-10-20) |
 
 ## 30. 2026-09-30 — MVP-1 audit-dən çıxan cavablar — ✅
 
@@ -119,7 +119,7 @@ Sual verildi, owner cavab verdi (AskUserQuestion).
 | `main`-ə tam birləşmiş 7 lokal + 2 remote branch | **Lokal + remote sil** | `git branch -d` 7 branch, `git push origin --delete sales review-fixes`; indi yalnız `main` (2026-10-05) |
 | Növbəti işin sırası | **Flake → W3a** | Hər biri `main`-dən ayrılan yeni branch-də |
 | `audit-list-cost.spec` flake-i (yüklü maşında 75 ms tavanı aşır) | **Ayrıca script** | Cost spec-lər `yarn test:cost`-a çıxır, yüksüz tək işləyir, CI-də ayrıca addım; ms tavanları dəyişmir |
-| §23 Q1 — frontend-i kim yazır | **Claude yazacaq, amma dizayn işi hələ gedir** | `agri-web/` hələ başlanmır; dizayn bitəndə ayrıca plan + texnologiya seçimi |
+| §23 Q1 — frontend-i kim yazır | ~~**Claude yazacaq, amma dizayn işi hələ gedir**~~ → **§46 (2026-10-19): **birlikdə** — komandadakı frontend developer əsas ekranları, Claude ayrı modulları və testləri yazır** | `agri-web/` hələ başlanmır; dizayn bitəndə ayrıca plan + texnologiya seçimi (LINT 2026-10-20) |
 | W3a — Aqronom tövsiyə formasında kvartalı haradan seçir (`LandSubject.PARCEL_LIST` = yox idi; 3.11.9 ⏳) | **«PARCEL_LIST READ ver»** (owner 2026-10-05) | Aqronom yalnız `GET /v1/parcels` siyahısını oxuyur; Land nav, kart, tarixçə, cərgələr bağlı qalır; başqa heç nə açılmır (`rbac-matrix.ts`, `parcels.spec`) |
 | `8dee72e` push | **Push et** | `origin/main` = `8dee72e` |
 | W3a (`4c21e10` + `783f12c`) | **Merge + push** | ff-merge, `origin/main` = `783f12c`, branch silindi |
@@ -194,7 +194,7 @@ Texniki qərarlar (24 bənd) → [[texniki-hesabat/03-modullar/3.12-machinery]] 
 |---|---|
 | Məhsulun adı | **Shoomla — qəti.** Domen `shoomla.az`, şirkət maili `orxan@shoomla.az`. Landing canlıdır (`www.shoomla.az`, AZ/EN, məxfilik siyasəti, demo formu → Brevo, `info@shoomla.az`); DNS Cloudflare-də, domen online.az-dan; mail Zoho |
 | Hüquqi forma | **Fərdi sahibkar (VÖEN)**, MMC yox; qeydiyyat **20.08.2024** |
-| Komanda | 2 nəfər: backend + devops (owner) · frontend developer |
+| Komanda | 2 nəfər: backend + devops (owner) · frontend developer (frontend bölgüsü → §46: birlikdə) |
 | İlk müştəri | Şamaxıda hazır bağ — məhsul hazır olandan sonra **ödənişsiz pilot** |
 | Məhsulda AI (Claude API) | **Olacaq:** ① AI aqronom köməkçisi · ② təbii dildə sual/hesabat (ferma datası üzərində) · ③ qaimə/sənəddən data çıxarma. Development-də Claude Code |
 | Bəyan edilən ölkələr | Azərbaycan + BƏƏ, Polşa, Ukrayna. **Rusiya yox** |
@@ -209,7 +209,7 @@ Texniki qərarlar (24 bənd) → [[texniki-hesabat/03-modullar/3.12-machinery]] 
 
 **Müraciət göndərildi: 2026-10-10** (Console org «Shoomla», `orxan@shoomla.az`; founded Aug 2024, Not yet raised, AI xərci 81-100%). Səhifə: «up to 72 hours» ərzində qərar. Qeyd: Team + $1K təklifi müraciət günü «over capacity» idi.
 
-Açıq: ad qərarını [[concepts/app-name-research]] və [[resume]]-də, AI qərarını [[log]]-dakı «scope-dan kənar» qeydinə qarşı düzəlt; Şamaxı pilotunu [[index]]-ə əlavə et.
+~~Açıq:~~ ✅ LINT 2026-10-20 icra olundu: ad qərarını [[concepts/app-name-research]] və [[resume]]-də, AI qərarını [[log]]-dakı «scope-dan kənar» qeydinə qarşı düzəlt; Şamaxı pilotunu [[index]]-ə əlavə et.
 
 ## 40. 2026-10-10 — W6 sualları + R-52 sırası — ✅
 
@@ -247,3 +247,116 @@ Açıq: ad qərarını [[concepts/app-name-research]] və [[resume]]-də, AI qə
 | Sual | Cavab | Kodda |
 |---|---|---|
 | Post-split `alerts-cost`: yük 2.1→3.0-da `list.all` p95 363 ms, `summary.all` p95 318 ms (büdcə 300 ms özü keçildi); yük 2.09→1.61-də 201 / 180 ms; EXPLAIN planları split-dən əvvəlki ilə eyni | **Serverə qədər gözlə** — §42 qalır, şərti dəqiqləşir: büdcə **sakit hostda** ödənir; hosting (A2) qurulanda real serverdə ölçülür, keçərsə owner qərarı ilə optimizasiya; saxlanan sayğac (K-19.4 ②) indi yox | `main` = `62ba099`; CONVENTIONS K-20.10 rəqəmləri |
+
+## 45. 2026-10-19 — Məhsul adı Shoomla — ✅
+
+| Sual | Cavab | Kodda |
+|---|---|---|
+| Məhsul hansı adla çıxır? | **Shoomla** (owner 2026-10-19, açıq qərar). K-17-dəki «`agri-api` müvəqqəti texniki ad» bağlandı | ~~branch `rename-shoomla`~~ → ✅ merge `f0acb73` (2026-10-19, `main`); CONVENTIONS K-17 sətri |
+| Əhatə | Compose layihəsi/konteyner/volume `shoomla-…`; DB `shoomla` / `shoomla_test`, rollar `shoomla_app` / `shoomla_migrator` (`.env.example` + lokal `.env`, parollar dəyişmədi); `applicationName` `shoomla-api` / `shoomla-migrator`; paket `shoomla-api` («Shoomla FMS backend API»); e-poçt «Shoomla — hesabınız yaradıldı» / «Shoomla sistemində…» / «Shoomla — parolun bərpası» (qalan mətn eyni); OpenAPI «Shoomla FMS API»; CSV `shoomla-lease-register-<gün>.csv`; JWT auditoriyaları `shoomla/access` · `/refresh` · `/reset` · `/platform` · `/platform-org`; metadata açarları `shoomla:…`; test ünvanları `@shoomla.test` | 3.01, 3.04, ADR-0012/0016 sətirləri, SESSION-STATE «Mühit» |
+| Mühit | Dev DB və Redis (owner: boşdur) silinə bilərdi — silindi: `agri-postgres`, `agri-redis-cache`, `agri-redis-queue` + `agri_agri-pgdata`, `agri_agri-redis-queue-data`; ad toqquşması üçün köhnə, əlaqəsiz `shoomla-postgres` (postgres:16) və onun anonim volume-u da silindi. Yeni konteynerlər compose ilə qaldırıldı | — |
+| Nə `agri` qalır, niyə | Tətbiq olunmuş migration-lar (K-09, dəyişməz; SQL ada bağlı deyil: rol `DATABASE_USER` env-dən gəlir, `agri` yalnız şərhdədir); prototip faylı `agri FMS.dc.html` (real fayl adı); qovluq adları `agri-api`, `~/Documents/Projects/agri`, vault `agri`; git remote; tarixi ölçmə qeydləri (`agri_test`-də ölçüldü) və sessiya jurnalları — tarixçədir, toplu dəyişdirilmir | — |
+| Köhnə tokenlər | Auditoriya dəyişdiyi üçün əvvəl verilmiş `agri/…` tokenləri rədd olunur — prod olmadığı üçün təsiri yoxdur | — |
+
+**Qeyd (LINT 2026-10-20):** vault-da tarixi/spec başlıqlarındakı məhsul adı «agri FMS» (`texniki-hesabat/*` title-ları, `resume`, prototip faylı `agri FMS.dc.html`) toplu dəyişdirilmir — owner istəyənə qədər qalır. **Owner-ə sual:** spec başlıqları da «Shoomla FMS» olsun? (default: qalsın)
+
+## 46. 2026-10-19 — Vault audit-dan sonrakı qərarlar — ✅
+
+| Sual | Cavab | Nə edilir |
+|---|---|---|
+| A4: frontend-i kim yazır (5 səhifədə 5 fərqli cavab idi) | **Birlikdə** — komandadakı frontend developer əsas ekranları yazır, Claude ayrı modulları və testləri yazır | OWNER-QERARLAR §A4, §29, §33, §39, ACIQ-SUALLAR:59, 07:16 bu cavaba uyğunlaşdırılır |
+| Qeydi (iş, yığım, xərc) olan kvartal / əkmə silinsinmi | **Yox — yalnız arxivlə**; qeydi olmayanlar əvvəlki kimi silinir | yeni iş: arxiv statusu + silmə qorunması (land, plantings) |
+| Bank köçürməsi kassadan çıxılır | **Hər bağa bank hesabı** — kassa və bank ayrı, bank köçürməsi kassanı dəyişmir, bankın öz balansı | yeni iş: bank hesabı (finance/accounts), R-01 overdraft yalnız kassada |
+| Pilotdan əvvəl nə edilir | **Deploy-a hazırlıq**: Dockerfile, backup + bərpa məşqi, monitorinq/alert, real Brevo + SPF/DKIM, prod konfiqi | növbəti dalğa; mühasib ixracı, onboarding idxalı, PHI/kassa sayımı hələlik seçilməyib |
+
+## 47. 2026-10-20 — Deploy-a hazırlıq: bölgü, Postgres, ünvan — ✅
+
+| Sual | Cavab | Nə edilir |
+|---|---|---|
+| İş bölgüsü (2026-09-23 «hosting/deploy/backup owner-in işidir» qərarını dəqiqləşdirir) | **Claude repo-da yazır və lokalda sınayır; server, DNS, sirlər və serverdə işə salmaq owner-dədir** | Dockerfile, prod compose, reverse proxy/TLS, backup + bərpa skriptləri, runbook, prod env şablonu — branch `deploy-readiness` |
+| Postgres harada | **Droplet-də, docker-də** (ADR-0007) — gündəlik `pg_dump` serverdən kənar yaddaşa + bərpa məşqi; PITR yoxdur | managed Postgres rədd |
+| Ünvan (D31) | **app + api subdomenləri** — `APP_PUBLIC_URL=https://app.<domen>`, API `https://api.<domen>`; domen owner-dən (prod env-də dəyişən) | CORS / link konfiqi buna görə |
+
+## 48. 2026-11-03 — Dizayn ↔ kod ziddiyyətlərində qayda — ✅
+
+| Sual | Cavab | Nə edilir |
+|---|---|---|
+| Dizayn sessiyasında 17.10-da «prototip + dizayn wiki KANONDUR, backend sonra uyğunlaşır» deyildi (`claude_design_logic_view/wiki/Decisions.md:26`). Bu, vault iyerarxiyasını (OWNER-QERARLAR > ADR > CONVENTIONS > spec; [[texniki-hesabat/_konvensiya]] §0 b.6) tərsinə çevirir. Hansı qayda keçərlidir? | **Kod (və vault spec-i) indiki halında qalır.** Bütün uyğunsuzluqlar əlaqəli fayla yazılır, owner hər birinə ayrıca baxıb geri dönüş verir | [[code-sessions/DIZAYN-UYGUNSUZLUQLAR-2026-11-03]] — Z-01…Z-30 (ziddiyyət), Y-01…Y-16 (dizaynda var, backend-də yoxdur). Spec fayllarının başına işarə qoyulub. Owner cavabına qədər heç bir bənd koda və ya spec-ə köçürülmür |
+
+
+## 49. 2026-11-04 — Dizayn ↔ kod suallarına cavablar (§48-in davamı) — ✅
+
+Mənbə: [[code-sessions/SUALLAR-2026-11-04]] (owner cavabları) · texniki detal [[code-sessions/DIZAYN-UYGUNSUZLUQLAR-2026-11-03]]. **a** = kod qalır, **b** = dizayna keçilir. Owner: «hamısı indi», deploy işi istisna (owner özü), Y15 (domen) deploy-a aiddir, Y16 (zay) və Z-28 (aqronom tövsiyəsi) owner məlumatını gözləyir.
+
+| # | Mövzu | Cavab |
+|---|---|---|
+| Z-01 | Yığımsız sezonun xərci | **b** — avtomatik Ziyan |
+| Z-02 | Aylıq maaşın ayı | a |
+| Z-03 | Bitməmiş ayın maaşı | **b** — amber + səbəb ilə icazə |
+| Z-04 | Köhnə məhsulun satış sezonu | a |
+| Z-05 | Meyvə üzrə orta maya | **b** — bağ × meyvə orta maya əsas rəqəm, sortlar detal |
+| Z-06 | Keçmiş tarixli nağd çıxış | **b** — aradakı hər gün yoxlanır, mənfi gün → blok; sahib əvvəl həmin günə (və ya bir neçə gün əvvələ) mədaxil yazır, sonra xərci |
+| Z-07 | Tara amortizasiyası | **b** — alış ÷ ömür hər sezon mayaya; qırılanda qalıq Ziyan; yeni tara yeni Sərmayə; pay sortlara **yığılan kq** ilə |
+| Z-08 | Kvartalda yararsız material | a — həmişə Ziyan |
+| Z-09 | Məhsuldar il | **b** — bütün bağlar əkmə ili + 2 default, Sahib kvartal üçün dəyişir |
+| Z-10 | Dashboard qrafiki | **b** + aylıq **gəlir də ayrıca sütun** (12 ay, təqvim ili, kumulyativ gəlir/xərc xətləri, aylıq gəlir + xərc sütunları) |
+| Z-11 | PHI pozulmuş satış | **b** — blok seçimi silinir, həmişə amber + səbəb |
+| Z-12 | Doza xəbərdarlığının müddəti | təklif: müddət sezon bağlanana qədər; «Görüldü» sonra |
+| Z-13 | Operator günəmuzd tarifini dəyişə bilərmi | **rol icazələri bağ-bağ fərdiləşdirilir** (Reyestr › Sistem və rollar) — hər sahib özü seçir |
+| Z-14 | Nağd satışda alıcı | **b** — məcburi |
+| Z-15 | Nisyədə keçmiş son ödəmə tarixi | **b** — satışdan sonrakı keçmiş tarix amber + səbəb, satışdan əvvəlki blok |
+| Z-16 | Növbəti baxım < cari sayğac | **b** — blok |
+| Z-17 | Eyni ad həm müştəri, həm təchizatçı | **b** — blok |
+| Z-18 | ə/e kataloqda | təklif: a + «oxşar ad var» xəbərdarlığı |
+| Z-19 | Vahidlər | **b** — org səviyyəsində ümumi |
+| Z-20 | Dövr kilidinin həvaləsi | **b** — Sahib həvalə edir, həvalə alan yalnız irəli çəkir, Sahibə xəbər |
+| Z-21 | İcarə | 1 a (Subicarə qalır) · 2 a (Aylıq qalır) · 3 **b** (haqq müqavilədəki ha ilə) |
+| Z-22 | Məni xatırla | a |
+| Z-23 | Baxış rolu davamiyyəti | **b** — görür |
+| Z-24 | Aqronom/Operator görünüşü | Z-13 kimi — **rol icazələri fərdiləşdirilir**; dizayndakı siyahı default |
+| Z-25 | Suvarma & Göllər | **b** — ayrıca modul, saatla, qrafik + jurnal, əmək haqqı yox; fertiqasiya Sahə işlərində |
+| Z-26 | REI | **b** — əl işi və maşın işi ayrı |
+| Z-27 | Bir iş qeydi bir neçə sort | **b** — xərc sortlara **hektar** payı ilə bölünür (ağac sayı yox) |
+| Z-28 | Aqronom tövsiyəsi | owner məlumat gətirəcək |
+| Z-29 | Satış kanalı | **b** — «Yerli / İxrac», ixracda ölkə məcburi |
+| Z-30.1 | Admin rolları | a — tək admin |
+| Z-30.2 | Səssiz giriş | **iki rejim:** normal giriş (müştəri auditində görünür) + səssiz giriş (müştəri görmür, yalnız platforma jurnalı) |
+| Z-30.3 | Dondurulmuş müştəriyə giriş | **b** — girir və dəyişə bilir |
+| Z-30.4 | Admin sessiyası | b — 30 dəq, ≤120 dəq |
+| Z-30.5 | Platforma jurnalı | b |
+| Z-30.6 | MFA | a — yoxdur |
+| Z-30.7 | Audit etiketi | b — «Shoomla dəstək» |
+| Y1–Y14 | Dizaynın yeni funksiyaları | **indi** (Y1 təsdiq; Y15 deploy — owner; Y16 gözləyir) |
+
+**Qeyd (Claude):** Z-30.2 səssiz rejim və Z-30.6 MFA-sız admin hesabı təhlükəsizlik baxımından risklidir (bax DIZAYN-UYGUNSUZLUQLAR Z-30); owner qərarıdır, qəbul olunub. Səssiz girişin müştəri müqaviləsində (ToS) açıqlanması hüquqi tövsiyədir — dizaynın özü də «hüquqi bənd lazımdır» yazıb (DH:586).
+
+### §49 əlavə — W4 (2026-11-07)
+
+| # | Mövzu | Cavab |
+|---|---|---|
+| W4-5 | Gec tamamlanan çiləmənin PHI-si Sahibin artıq «həll edildi» qoyduğu yığımı örtür | **yenidən açılır** — çiləmənin Tamamlası `phiReason` istəyir (R-30), yığım yeni çiləməni adlayan yeni flag alır, «həll edildi» silinir (`phi_resolved_*` → null), həmin yığımdan satış yenə səbəb istəyir; flag və silinən həll ayrıca jurnalda. Qüvvədə olan (həll edilməmiş) flag olduğu kimi qalır. Kod: `design-sync` W4 review item 5; spec 3.06 #12 |
+| W4-6 | Gec çiləmə flag etdiyi yığımdan **artıq təsdiqlənmiş satışlar** | **dəyişmir** (pul/sənəd toxunulmur), amma hər biri amber xəbərdarlıq «PHI müddətində yığılmış məhsul satılıb» (`phi_sold`, Sahə) alır və çiləmənin jurnalı onları adlayır. Kod: yığımın flag-ında `soldSales`; siqnal satış təsdiqli və Sahib yığımı «həll edildi» etməyib qaldıqca görünür (müddət — işçinin default-u, owner təsdiqləməlidir). Kod: `design-sync` W4 review round 4 |
+
+### §49 əlavə — W6 (2026-11-08)
+
+| # | Mövzu | Cavab |
+|---|---|---|
+| W6-1 | Səhv TA- tara alışının ləğvi (DD:95 «səhv alış = ləğv + yenidən yaz») | **yalnız pul, prototip kimi** (P:16312–16315, sahib 12.08): TA- alışının pul/Sərmayə (CAPEX) qeydi — nağd da, nisyə də — maliyyənin adi ləğvi ilə (`POST /v1/finance/events/{id}/cancel`, səbəb + audit) ləğv olunur; TA- qəbzi, onun dəyər partiyası və say **toxunulmur** (iki ayrı sənəd). Amortizasiya say düzəlib çıxana qədər davam edir; say sayımla düzəldilir, əskiyin qalığı Ziyana düşür. Qəbzin özünün ləğvi yoxdur (düzəliş əks qəbzlə, P:11585). Kod: `design-sync` W6; spec 3.07 «Tara uçotu», [[concepts/tara]] |
+
+## 50. 2026-11-16 — W8-51: «Bu gün» işçi maaş borcları yavaşlığı — ✅
+
+- **Cavab b:** belə qalsın; işçi maaş borcu üçün örtük cədvəli (ADR-0009 düzəlişi) indi edilmir. Deploy-dan əvvəl real serverdə ölçülür (§44).
+- **Qeyd tələbi:** borc wikidə saxlanır — [[code-sessions/PERFORMANS-BORCLARI]] (P-1); optimizasiya soruşulanda bu siyahı da cavaba daxil edilir.
+- Kontekst: 600 işçi × 34 ay, p50/p95 352.8/379.1 ms (büdcə 300); səbəb R-24 bölgüsünün (§31) bütün tarixçəni oxuması.
+
+## 51. 2026-11-16 — Alerts siyahısı yavaşlığı (T-8.3g g6) — ✅
+
+- **Cavab:** borc kimi qeyd et, merge et. Alerts `list.all` 160–212 ms (hədəf 150) → [[code-sessions/PERFORMANS-BORCLARI]] P-2; texnika/fieldWork proyeksiyası indi edilmir, deploy-dan əvvəl real serverdə ölçülür (§44).
+- T-8.3a–e, T-8.3g (g1–g4 + review), T-8.5 merge olunur; **T-8.3f (haqq siqnalları) gözləyir** — W8-50 a qüvvədədir.
+
+## 52. 2026-11-17 — W8-26, defaults, agent siyasəti — ✅
+
+- **W8-26:** işçinin maaş məbləğini default olaraq Menecer dəyişə bilməz (yalnız maaş rolları — Sahib, Mühasib); amma bu sonradan icazə ilə açıla bilməlidir (ayrıca RBAC xanası, matrisdə dəyişdirilə bilən). Maaş günü artıq maaş rollarınadır.
+- **Qalan W8 sualları:** default-larla davam; qərardan əvvəl həmişə araşdır və faktlara əsaslan; cavab tapılmasa sualı saxla, owner soruşanda soruş.
+- **Növbəti iş:** a — W8-in qalanını planner yoxlasın, sonra W9. Deploy owner tərəfindən sonra; domen alınıb (owner-dədir).
+- **Agent siyasəti:** kod review-ları Opus 5.5 high; Fable 5.2 yalnız plan qurmaq və mühakimə tələb edən yerlərdə (token xərci).
