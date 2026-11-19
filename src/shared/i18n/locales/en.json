@@ -1424,6 +1424,7 @@
       "noHit": "This variety is not in the selected orchard."
     },
     "terminology": "Terminology",
+    "termToggleTitle": "If your region calls it something else, change it",
     "impact": {
       "title": "Warning: the rows being cut have planted trees",
       "intro": "Below is what happens to each planting. Press «I agree» and the change is saved and the plantings are adjusted (all written to the Audit log). Press «Go back» and nothing changes.",

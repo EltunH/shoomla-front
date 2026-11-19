@@ -40,7 +40,7 @@ export function LandView() {
           {t('land.allFarmsViewOnly', termVars(terms))}
         </Callout>
       )}
-      <TermToggle />
+      <TermToggle farmId={farmId} />
       <ParcelList
         kpis={
           <>

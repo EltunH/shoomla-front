@@ -1424,6 +1424,7 @@
       "noHit": "Bu sort seçilmiş bağda tapılmadı."
     },
     "terminology": "Terminologiya",
+    "termToggleTitle": "Bölgənizdə fərqli deyilirsə — dəyişin",
     "impact": {
       "title": "Diqqət: kəsilən cərgələrdə əkilmiş ağaclar var",
       "intro": "Aşağıda hər əkməyə nə olacağı yazılıb. «Razıyam» bassanız, dəyişiklik yadda saxlanacaq və əkmələr buna uyğunlaşdırılacaq (hamısı Audit jurnalına yazılır). «Geri qayıt» bassanız heç nə dəyişməyəcək.",
