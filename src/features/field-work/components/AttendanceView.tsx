@@ -72,9 +72,12 @@ export function AttendanceView({
   // A pending day stays approvable after it leaves the 4-day window (PF F-u has no window).
   const pending = useAttendanceDaysQuery(farmId, '', '', true, 'PENDING');
   const report = useAttendanceReportQuery(farmId, month);
+  // The sheet names its staff and categories itself, deleted ones too (owner Q450 a, AN-280).
+  const named = report.data?.names;
   const label = (categoryId: string) =>
-    firstKnown(scopeLookups.map((item) => item.categoryName(categoryId)));
-  const personName = (id: string) => firstKnown(scopeLookups.map((item) => item.personName(id)));
+    firstKnown(scopeLookups.map((item) => item.categoryName(categoryId, named)));
+  const personName = (id: string) =>
+    firstKnown(scopeLookups.map((item) => item.personName(id, named)));
   const genderLabel = (gender: 'MALE' | 'FEMALE' | null) =>
     gender ? t(`fieldWork.gender.${gender}`) : t('fieldWork.attendance.noGender');
   // Sorted by the prototype key «{cat}|{gender}» with `.sort()` (P:14630-14634; FW-01b G-3, gate R2-1).

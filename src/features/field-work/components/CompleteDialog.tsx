@@ -130,7 +130,7 @@ export function CompleteDialog({
   const complete = useCompleteMutation(farmId);
   const taskType = lookups.taskType(entry.taskTypeId);
   const isHarvest = taskType?.systemKey === 'HARVEST';
-  const isObservation = taskType?.unit === null;
+  const isObservation = lookups.taskUnit(entry) === null;
   // Water fact for the irrigation group (Suvarma, fertigation), never for an observation (P:14750, AN-68).
   const isIrrigation = needsWaterFact(entry, taskType);
   // «Suya gübrə / dərman qatılıb (fertiqasiya)» is the evening fact of an irrigation line whose task does not always
@@ -450,7 +450,7 @@ export function CompleteDialog({
           days: reEntry.days,
           mode: t(`fieldWork.reEntry.mode.${reEntry.kind}`),
         });
-  const unit = taskType?.unit ?? null;
+  const unit = lookups.taskUnit(entry);
   // «tam ölçü» fill (AN-54); the whole-rows / rows-in-parcel block is the preview's answer (QS-071, P:14705-14710).
   const fullSize = entry.fullSize;
   const rowsCheck = isCurrent ? (shown?.rows ?? null) : null;

@@ -36,20 +36,28 @@ export function useFieldWorkLookups(farmId: string) {
     });
   };
   const taskType = (id: string) => taskTypes.data?.find((item) => item.id === id);
+  /** The line's unit: its task's, or the one stored on the line once the task was deleted (AN-280). */
+  const taskUnit = (entry: { taskTypeId: string; taskUnit: string | null }) => {
+    const type = taskType(entry.taskTypeId);
+    return type ? type.unit : entry.taskUnit;
+  };
   const employeeList = (employees.data ?? []).filter((item) => item.active);
   /** «Məsul şəxs», «Tapşırıq verən», «Ödəyən»: the signed-in user first, then the farm's staff (P:13813). */
   const people = [
     { id: me.id, name: me.name, isMe: true },
     ...employeeList.map((item) => ({ id: item.id, name: item.name, isMe: false })),
   ];
-  // A switched-off or deleted person keeps their name on old lines (S3 RS1: the lookup has them, the pickers not).
-  const personName = (id: string | null) =>
+  // A record names its rows itself (R-25, owner Q450 a, AN-280): a deleted row is no longer listed. A record without
+  // the name falls back to the list, which keeps switched-off rows (the pickers read `active`).
+  const personName = (id: string | null, names?: Record<string, string>) =>
     id
-      ? (people.find((person) => person.id === id)?.name ??
+      ? (names?.[id] ??
+        people.find((person) => person.id === id)?.name ??
         employees.data?.find((person) => person.id === id)?.name ??
         '—')
       : '—';
-  const categoryName = (id: string) => categories.data?.find((item) => item.id === id)?.name ?? '—';
+  const categoryName = (id: string, names?: Record<string, string>) =>
+    names?.[id] ?? categories.data?.find((item) => item.id === id)?.name ?? '—';
   /** Varieties planted on the parcel (the only ones a line or a harvest split may name, S6:74). */
   const plantedVarieties = (parcelId: string | null) =>
     parcelId === null ? [] : distinctVarietyIds(plantings.plantingsOf(parcelId));
@@ -68,6 +76,7 @@ export function useFieldWorkLookups(farmId: string) {
       parcels.parcels.find((item) => item.id === parcelId)?.lakeId ?? null,
     people,
     taskType,
+    taskUnit,
     category: (id: string) => categories.data?.find((item) => item.id === id),
     categoryName,
     personName,

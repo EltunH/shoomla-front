@@ -349,6 +349,22 @@ export function staffNameOf(id: string | null | undefined) {
   return person ? staffName(person) : null;
 }
 
+/**
+ * The names a record stores for the categories and staff it points at, taken when it is written (R-25; owner Q450 a,
+ * AN-280): a later rename or delete leaves them.
+ */
+export function recordNames(categoryIds: readonly string[], staffIds: readonly string[]) {
+  const names: Record<string, string> = {};
+  for (const id of categoryIds)
+    names[id] = WORKER_CATEGORIES.find((item) => item.id === id)?.name ?? '—';
+  for (const id of staffIds) names[id] = staffNameOf(id) ?? '—';
+  return names;
+}
+
+/** The task's unit stored on a line when it is written (AN-280). */
+export const taskUnitOf = (taskTypeId: string) =>
+  TASK_TYPES.find((item) => item.id === taskTypeId)?.unit ?? null;
+
 const task = (farmId: string, key: string) => `tt-${farmId}-${key}`;
 const category = (farmId: string, key: string) => `wc-${farmId}-${key}`;
 
@@ -493,6 +509,7 @@ function entry(seed: EntrySeed): StoredWorkEntry {
     parcelNo: Number(seed.parcelId.slice(-1)),
     taskTypeId: task(farmId, seed.task),
     taskName: SEED_TASK_NAMES.get(task(farmId, seed.task)) ?? '',
+    taskUnit: taskUnitOf(task(farmId, seed.task)),
     varietyIds: seed.varietyIds ?? [],
     rowRanges: null,
     planText: seed.planText,
@@ -510,6 +527,10 @@ function entry(seed: EntrySeed): StoredWorkEntry {
       total: seed.piece ? null : line.headcount * crewRate(line),
     })),
     staffIds: seed.staffIds ?? [],
+    names: recordNames(
+      crew.map((line) => line.categoryId),
+      seed.staffIds ?? [],
+    ),
     crewText: entryCrewText({ crew, staffIds: seed.staffIds ?? [] }),
     planLineCount: lines,
     wageTotal: hasDayWage ? wageTotal : null,

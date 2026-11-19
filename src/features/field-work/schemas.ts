@@ -124,6 +124,13 @@ export const lakeOptionSchema = z.object({ id: z.string(), name: z.string() });
 
 const rowRangeSchema = z.object({ fromRow: z.number().int(), toRow: z.number().int() });
 
+/**
+ * NOT IN BACKEND YET (docs/API_NEEDS.md AN-280, owner Q450 a, BR-22): the names of the catalogue rows a record points
+ * at (crew categories, monthly staff), by id, as the row was named when the record was written (R-25). A deleted row
+ * is never listed again, so history reads its name here; the pickers read the live lists.
+ */
+export const recordNamesSchema = z.record(z.string(), z.string());
+
 export const crewLineSchema = z.object({
   categoryId: z.string(),
   headcount: z.number().int(),
@@ -207,6 +214,8 @@ export const workEntrySchema = z.object({
    * later rename leaves it. Every history reader shows it; the pickers, the unit and the rules go by `taskTypeId`.
    */
   taskName: z.string(),
+  /** The task's unit when the line was written (null = observation); read when the task was deleted (AN-280). */
+  taskUnit: z.string().nullable(),
   /** Several varieties per line is the prototype's (AN-56); the backend has one `varietyId`. */
   varietyIds: z.array(z.string()),
   rowRanges: z.array(rowRangeSchema).nullable(),
@@ -238,6 +247,8 @@ export const workEntrySchema = z.object({
     .nullable(),
   crew: z.array(crewLineSchema),
   staffIds: z.array(z.string()),
+  /** Names of the crew categories and the staff of the line (AN-280). */
+  names: recordNamesSchema,
   /** The stored crew text (`w.crew`, P:14185; AN-190): «{name} {n} nəfər» or «{A} + {B} · {n} nəfər», '' with none. */
   crewText: z.string(),
   /** The day-over reason of the plan (P:14185, FW-12); null without a day-over. */
@@ -807,6 +818,8 @@ export const attendanceDaySchema = z.object({
   day: z.string(),
   staffIds: z.array(z.string()),
   crews: z.array(attendanceCrewSchema),
+  /** Names of the day's staff and crew categories (AN-280). */
+  names: recordNamesSchema,
   note: z.string().nullable(),
   status: attendanceStatusSchema,
   updatedByName: z.string(),
@@ -836,6 +849,8 @@ const categoryGapSchema = z.object({
  */
 export const attendanceReportSchema = z.object({
   month: z.string(),
+  /** Names of every staff id and category id the report names (AN-280). */
+  names: recordNamesSchema,
   staff: z.array(
     z.object({
       staffId: z.string(),

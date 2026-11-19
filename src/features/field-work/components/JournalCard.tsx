@@ -111,7 +111,7 @@ export function JournalCard({
   const factOf = (entry: WorkEntry) =>
     factText(
       entry,
-      lookupsOf(entry.farmId).taskType(entry.taskTypeId)?.unit ?? null,
+      lookupsOf(entry.farmId).taskUnit(entry),
       lookupsOf(entry.farmId).varietyName,
       t,
     );
@@ -357,10 +357,7 @@ export function JournalCard({
                       </td>
                       <td className="px-2 py-[10px] align-top text-label text-ink-3">
                         {entry.crewText}
-                        <WageLines
-                          entry={entry}
-                          workUnit={lookups.taskType(entry.taskTypeId)?.unit ?? null}
-                        />
+                        <WageLines entry={entry} workUnit={lookups.taskUnit(entry)} />
                       </td>
                       <td className="px-2 py-[10px] align-top text-label text-ink-3">
                         {entry.planText || '—'}

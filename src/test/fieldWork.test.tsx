@@ -2039,6 +2039,7 @@ const attendanceOf = (
   day,
   staffIds,
   crews: crews.map((crew) => ({ ...crew, gender: 'MALE' as const })),
+  names: {},
   note: null,
   status: 'CONFIRMED' as const,
   updatedByName: 'Elçin Şəfa',

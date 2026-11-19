@@ -125,6 +125,7 @@ test('the Sahib approves a pending day from the dialog', async () => {
       day,
       staffIds: ['emp-f1-1'],
       crews: [],
+      names: {},
       note: null,
       status: 'PENDING',
       updatedByName: 'Rəşad Hüseynov',
@@ -247,6 +248,7 @@ const record = (day: string, status: 'PENDING' | 'CONFIRMED') => ({
   day,
   staffIds: ['emp-f1-1'],
   crews: [],
+  names: {},
   note: null,
   status,
   updatedByName: 'Rəşad Hüseynov',
@@ -550,6 +552,17 @@ test('FW-01b nits: crews sort by the key «{cat}|{gender}», idle lists by categ
   WORKER_CATEGORIES.find((item) => item.id === 'wc-f1-goyler')!.name = 'Göy';
   WORKER_CATEGORIES.find((item) => item.id === 'wc-f1-hemyeli')!.name = 'Göylər';
   WORKER_CATEGORIES.find((item) => item.id === 'wc-f1-aletli')!.name = 'Zəmi';
+  // Records keep the name they were written with (owner Q450 a, AN-280): these are written under the new names.
+  const [days, entries] = [db.attendanceDays, db.workEntries];
+  const renamed = (stored: Record<string, string>) =>
+    Object.fromEntries(
+      Object.entries(stored).map(([id, name]) => [
+        id,
+        WORKER_CATEGORIES.find((item) => item.id === id)?.name ?? name,
+      ]),
+    );
+  db.attendanceDays = days.map((item) => ({ ...item, names: renamed(item.names) }));
+  db.workEntries = entries.map((item) => ({ ...item, names: renamed(item.names) }));
   try {
     await openAttendance('sahib@shoomla.az');
     const dayCard = (
@@ -572,6 +585,7 @@ test('FW-01b nits: crews sort by the key «{cat}|{gender}», idle lists by categ
     expect(order).toEqual([...order].sort((a, b) => a - b));
   } finally {
     for (const item of WORKER_CATEGORIES) item.name = names.get(item.id)!;
+    [db.attendanceDays, db.workEntries] = [days, entries];
   }
 });
 
@@ -601,6 +615,7 @@ describe('S4 request buttons', () => {
         day,
         staffIds: ['emp-f1-1'],
         crews: [],
+        names: {},
         note: null,
         status: 'PENDING',
         updatedByName: 'Rəşad Hüseynov',

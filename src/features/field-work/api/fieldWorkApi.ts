@@ -94,21 +94,14 @@ export const fieldWorkApi = {
       query: { farmId },
       ...signalOption(signal),
     }),
-  // With the soft-deleted types (switched off): work lines keep them (AN-224, owner Q276 b); pickers read `active`.
+  // Live rows, switched-off ones included (pickers read `active`); a deleted row's name comes from the record that
+  // names it (owner Q450 a, AN-280).
   taskTypes: (farmId: string, signal?: AbortSignal) =>
-    apiAllPages('/task-types', taskTypeSchema, { farmId, includeDeleted: 'true' }, signal),
-  // With the soft-deleted categories (switched off): old lines keep their names (S3 RS2a, B3); pickers read `active`.
+    apiAllPages('/task-types', taskTypeSchema, { farmId }, signal),
   workerCategories: (farmId: string, signal?: AbortSignal) =>
-    apiAllPages(
-      '/worker-categories',
-      workerCategorySchema,
-      { farmId, includeDeleted: 'true' },
-      signal,
-    ),
-  // With the soft-deleted staff (switched off): old lines and records keep their names (S3 RS1, B3); pickers read
-  // `active`.
+    apiAllPages('/worker-categories', workerCategorySchema, { farmId }, signal),
   employees: (farmId: string, signal?: AbortSignal) =>
-    apiAllPages('/employees', employeeSchema, { farmId, includeDeleted: 'true' }, signal),
+    apiAllPages('/employees', employeeSchema, { farmId }, signal),
   /** Batches in stock (PLAN-materials M-k); `state` is an (inferred) parameter name (3.07 table). */
   stockBatches: (farmId: string, signal?: AbortSignal) =>
     apiAllPages('/materials/batches', stockBatchSchema, { farmId, state: 'IN_STOCK' }, signal),

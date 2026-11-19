@@ -3,7 +3,7 @@ import type { AttendanceDay, AttendanceReport, WorkEntry } from '@/features/fiel
 import { todayIso } from '@/features/plantings';
 import { formatDate } from '@/shared/lib/format';
 import { isLive } from './db';
-import { EMPLOYEES, staffName, staffNameOf, WORKER_CATEGORIES } from './fieldWork';
+import { EMPLOYEES, recordNames, staffName, staffNameOf, WORKER_CATEGORIES } from './fieldWork';
 
 // N2 attendance days and the monthly sheet, reproduced for the mock only (PF F-11, F-s..F-u; prototype joins
 // P:14340-14458, AN-60). App code never computes these figures.
@@ -23,6 +23,10 @@ function day(
     day: date,
     staffIds,
     crews,
+    names: recordNames(
+      crews.map((crew) => crew.categoryId),
+      staffIds,
+    ),
     note: null,
     status,
     updatedByName,
@@ -326,8 +330,14 @@ export function attendanceReport(
     };
   });
 
+  // Every staff and category id the sheet names, by the name its records stored (AN-280).
+  const named = [...done, ...records].reduce<Record<string, string>>(
+    (all, item) => ({ ...all, ...item.names }),
+    {},
+  );
   return {
     month,
+    names: named,
     staff: staff.sort((a, b) => b.workDays - a.workDays),
     crews: crewRows.map((row) => ({ ...row, earned: seesMoney ? row.earned : null })),
     days: reportDays,

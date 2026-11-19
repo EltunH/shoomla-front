@@ -12,10 +12,12 @@ import {
   crewRate,
   EMPLOYEES,
   splitEvenly,
+  recordNames,
   staffNameOf,
   type StoredWorkEntry,
   entryCrewText,
   TASK_TYPES,
+  taskUnitOf,
   WORKER_CATEGORIES,
 } from '../fieldWork';
 import { entryFuel, machineBusy, MACHINES, tankBalance, tankOf, tankOptions } from '../machinery';
@@ -1212,6 +1214,7 @@ export const fieldWorkHandlers = [
         taskTypeId: line.taskTypeId,
         // The name of the moment of writing (R-25, owner Q249 a, AN-238); `planViolation` checked the task.
         taskName: taskOf(line.taskTypeId, body.data.farmId)?.name ?? '',
+        taskUnit: taskUnitOf(line.taskTypeId),
         varietyIds: line.varietyIds,
         rowRanges: line.rowRanges,
         planText: line.planText,
@@ -1231,6 +1234,10 @@ export const fieldWorkHandlers = [
           total: isPiece ? null : (lineTotals[workerIndex] ?? 0),
         })),
         staffIds: body.data.staffIds,
+        names: recordNames(
+          body.data.workers.map((worker) => worker.categoryId),
+          body.data.staffIds,
+        ),
         crewText: entryCrewText({
           crew: body.data.workers.map((worker) => ({
             categoryId: worker.categoryId,
@@ -1751,6 +1758,10 @@ export const fieldWorkHandlers = [
       day,
       staffIds: [...body.data.staffIds].sort(),
       crews: body.data.crews,
+      names: recordNames(
+        body.data.crews.map((crew) => crew.categoryId),
+        body.data.staffIds,
+      ),
       note: body.data.note?.trim() || null,
       status,
       updatedByName: user?.name ?? '—',
@@ -1841,6 +1852,7 @@ export const fieldWorkHandlers = [
           parcelNo: write.parcel?.position ?? null,
           taskTypeId: write.task.id,
           taskName: write.task.name,
+          taskUnit: taskUnitOf(write.task.id),
           varietyIds: [],
           rowRanges: null,
           // No plan (`plan '—'`, P:9554); the journal shows «—» for an empty plan.
@@ -1856,6 +1868,7 @@ export const fieldWorkHandlers = [
           // The crew is the file's text, no category and no wage (P:9553; «köhnə qeyd», no money).
           crew: [],
           staffIds: [],
+          names: {},
           crewText: write.crewText,
           importedCrew: write.importedCrew,
           dayOverReason: null,

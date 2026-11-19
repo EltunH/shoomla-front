@@ -46,8 +46,7 @@ export function EntryDetailDialog({
         (mutation.state.variables as { entry?: { id: string } } | undefined)?.entry?.id ===
         entry.id,
     }) > 0;
-  const taskType = lookups.taskType(entry.taskTypeId);
-  const unit = taskType?.unit ?? null;
+  const unit = lookups.taskUnit(entry);
   const rows = formatRows(entry.rowRanges);
   const varieties = entry.varietyIds.map(lookups.varietyName).join(', ');
   const place = [
@@ -172,7 +171,7 @@ export function EntryDetailDialog({
           {entry.crew.map((line, index) => (
             <div key={index} className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
               <span className="min-w-0 flex-[1_1_180px] text-[13.5px] font-bold text-ink">
-                {lookups.categoryName(line.categoryId)}
+                {lookups.categoryName(line.categoryId, entry.names)}
               </span>
               <span className="text-compact text-ink-3 tnum">
                 {[
@@ -204,7 +203,7 @@ export function EntryDetailDialog({
           {entry.staffIds.length > 0 && (
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
               <span className="min-w-0 flex-[1_1_180px] text-[13.5px] font-bold text-ink">
-                {entry.staffIds.map((id) => lookups.personName(id)).join(', ')}
+                {entry.staffIds.map((id) => lookups.personName(id, entry.names)).join(', ')}
               </span>
               <span className="text-compact text-ink-3 tnum">
                 {t('fieldWork.people', { count: entry.staffIds.length })} ·{' '}
