@@ -1502,3 +1502,10 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   finance 65 files 991 / 991; full unit run by the test agent before the D-5 fix 2280 + 1. No gate, not pushed yet.
 - BW2 reader map (input for the next slice): `docs/inventory/drafts/bw2-readers.md`.
 
+## [2026-11-19] build | BW2a field-work names on the record
+- `ed82fe4` feat(field-work): owner Q450 a, BR-22, AN-280. Work lines carry `taskUnit` and `names` (crew categories,
+  monthly staff), attendance days and the monthly sheet carry `names`; the mock stores them at write time (R-25). The
+  three field-work catalogue reads drop `includeDeleted`; lookups read the record first, then the live list.
+- Tests `fieldWorkNamesBw2a` 5 (seen red); suites field work + attendance + registry 898 / 898, finance + materials
+  618 / 618. Inventory `docs/inventory/drafts/bw2-names.md`. Live run pending (with BW2b). No gate.
+

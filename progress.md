@@ -53,6 +53,27 @@
 
 ## RESUME HERE (next session)
 
+Session 2026-11-19 (BW2a). BW2a `ed82fe4` feat(field-work), committed and pushed with this sync (no gate): owner
+Q450 a, AN-280, BR-22. Work lines carry `taskUnit` and `names` (id -> name of crew categories and monthly staff),
+attendance days and the monthly sheet carry `names`; the mock stores them at write time (`recordNames`, `taskUnitOf` in
+`src/mocks/fieldWork.ts`). `fieldWorkApi` task types / worker categories / employees send no `includeDeleted`;
+`useFieldWorkLookups` `personName(id, names)` / `categoryName(id, names)` read the record first, then the list, and
+`taskUnit(entry)` falls back to the line's unit when the task is gone (EntryDetailDialog, JournalCard, CompleteDialog,
+AttendanceView). Inventory + behaviour table `docs/inventory/drafts/bw2-names.md` (N-1 .. N-8). Tests
+`src/test/fieldWorkNamesBw2a.test.tsx` 5 (N-3 / N-4 seen red after the API drop, N-2 / N-5 red before the mock);
+`attendance.test` FW-01b nits writes its records under the renamed categories (R-25); field work + attendance +
+registry 898 / 898, finance + materials 618 / 618. NOT done: the own live run at 1280 / 390 (data-only change, no
+layout; do it together with BW2b), wiki module page line.
+
+NEXT: BW2b plantings + land. Design chosen for BW2a, keep it: record-first names. Parcel / season records get
+`productName`, planting `varietyName`, work entry `names` also covers `varietyIds` and harvest `varietyId`
+(AN-280 widened or a new AN-281). `useProductName(farmId)` -> `(productId, stored?)`; 29 call sites
+(`grep -rn "productName(" src/features`), pickers (`SortFinder` hit, Capex / Expense `id`, PlantingDrawer form
+`productId`) stay on the list. `usePlantingsByParcel` `varietyName` record-first. Then `landApi.ts:151` and
+`plantingsApi.ts:83` drop `includeDeleted`, mock `listed()` answers 422 to it (catches stragglers), the registry tests
+D-1 / D-3 / D-4 (`registryCatalogRcvDelete`), RS1a (`registryStaffRs1a.test.tsx:331`), RS2a (`:236`) assert the record
+name instead. Then the live run of BW2a + BW2b readers, BW3 .. BW8.
+
 Session 2026-11-19 (BW start). Group BW, slices BW0 and BW1 built and committed (no gate; the push of this sync runs
 the full verify + e2e in the pre-push hook):
 

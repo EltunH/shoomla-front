@@ -721,3 +721,11 @@ Q191 .. Q196 (Q191 .. Q195 a, Q196 b widened).
   `src/features/land/hooks/useParcelLabel.ts`), as the prototype `_w2l` P:8829-8832.
 - Tests `src/test/fieldWorkImportIm4.test.tsx` (seen red first). Inventory (complete) in repo `docs/inventory/`:
   `fieldwork-import-fwj-im4.md`. Gate `docs/inventory/gates/registry-import-im.md` (one group gate, see [[log]]).
+
+## Names on the record (BW2a, 2026-11-19)
+
+Owner Q450 a, AN-280: a work line carries `taskUnit` and `names` (id -> name of its crew categories and monthly staff),
+an attendance day and the monthly sheet carry `names`. The app no longer asks for deleted catalogue rows
+(`includeDeleted`); `useFieldWorkLookups` reads the record's name first, then the live list (switched-off rows stay
+listed, the pickers filter `active`). Tests `src/test/fieldWorkNamesBw2a.test.tsx`.
+

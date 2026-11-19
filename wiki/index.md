@@ -10,6 +10,11 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-19, BW2a): field-work records carry names.** [[Field Work]] lines (`taskUnit`, `names`), attendance
+days and the monthly sheet (`names`) name the catalogue rows they point at (owner Q450 a, AN-280 in [[API Needs]]); the
+app no longer sends `includeDeleted` for task types, worker categories, staff. NEXT: BW2b (plantings + land, product /
+variety names), then BW3 .. BW8; details in repo `progress.md` «RESUME HERE».
+
 **Latest (2026-11-19, later): Group BW started.** BW0 backend request doc (`docs/backend/w9/BACKEND_REQUESTS.md`,
 72 items) and BW1 catalogue names Z-18 ([[Registry]]: «oxşar ad var» note, backend unique key) built and committed,
 no gate. NEXT: BW2 (drop `includeDeleted`, names from the record; reader map `docs/inventory/drafts/bw2-readers.md`,
