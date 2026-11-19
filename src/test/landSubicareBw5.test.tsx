@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import i18n, { type ParseKeys } from 'i18next';
+import { addDaysIso, todayIso } from '@/features/field-work/format';
 import { landApi } from '@/features/land/api/landApi';
 import { db } from '@/mocks/db';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
@@ -133,7 +134,8 @@ test('S-6, S-7: a created «Subicarə» kvartal: POST with tenure SUBLEASE, deta
 });
 
 test('S-8: a «Subicarə» kvartal near its end shows the expiry notice as İcarə', async () => {
-  const soon = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
+  // Local calendar days, as the notice counts them: a UTC date was one day short before 04:00 in Baku.
+  const soon = addDaysIso(todayIso(), 10);
   sublease('f1k1', soon);
   signInAs('sahib@shoomla.az');
   renderApp(ROUTES.parcel('f1k1'));
