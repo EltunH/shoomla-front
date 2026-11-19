@@ -1060,18 +1060,17 @@
     "allFarmsViewOnly": "Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. {{Term}} əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin.",
     "kpi": {
       "area": "Ümumi sahə",
-      "capacity": "Ağac (tutum)",
+      "trees": "Ümumi ağac",
       "hectares": "{{value}} ha",
       "orchards": "Bağ",
       "tenure": "Mülkiyyət / İcarə",
       "tenureSplit": "Mülkiyyət {{owned}}% · İcarə {{leased}}%"
     },
-    "capacityHint": "Tutum — cərgə uzunluğu və ağac arasına görə. Əkilmiş ağac sayı Əkmələr modulu ilə gələcək.",
     "columns": {
       "product": "Meyvə · Sort",
       "rows": "Cərgə",
       "area": "Sahə (ha)",
-      "capacity": "Ağac (tutum)",
+      "trees": "Ağac",
       "irrigation": "Suvarma",
       "tenure": "Mülkiyyət"
     },
@@ -1101,7 +1100,8 @@
     },
     "detail": {
       "size": "Ölçü",
-      "sizeValue": "{{area}} ha · tutum {{trees}} ağac · {{rows}} cərgə",
+      "sizeValue": "{{area}} ha · {{trees}} ağac · {{rows}} cərgə",
+      "sizeValueCapacity": "{{area}} ha · {{trees}} ağac · tutum ≈{{capacity}} · {{rows}} cərgə",
       "division": "Bölgü",
       "noSections": "{{Term3}} bölgüsü yoxdur",
       "sectionsValue": "{{count}} {{term}} · {{lengths}} m",
@@ -1375,7 +1375,8 @@
       "locked": "Bu dəyişiklik əkilmiş cərgələrə toxunur — hələlik belə redaktə edilə bilməz. Əvvəl əkmələri dəyişin."
     },
     "rowsCount": "{{value}} cərgə",
-    "capacityCount": "tutum {{value}} ağac",
+    "treesCount": "{{value}} ağac",
+    "capacityApprox": "tutum ≈{{value}}",
     "orchardSummary": "{{count}} {{term}} · {{area}} ha · {{trees}} ağac",
     "tenure": {
       "types": {

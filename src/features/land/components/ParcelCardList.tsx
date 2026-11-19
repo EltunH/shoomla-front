@@ -38,9 +38,17 @@ function CardBody({ parcel, productName }: { parcel: Parcel; productName: string
         <TenureBadge tenure={parcel.tenure} />
         <span>{t('land.rowsCount', { value: formatNumber(parcel.rowCount) })}</span>
         <span>{t('land.kpi.hectares', { value: areaHaRaw(parcel.areaM2) })}</span>
+        {/* Live trees (P:819-851, AN-274); the capacity next to them when the kvartal is not full (owner Q394 b). */}
         <span className="font-bold text-brand-700">
-          {t('land.capacityCount', { value: formatNumber(parcel.treeCount) })}
+          {t('land.treesCount', {
+            value: parcel.liveTreeCount === undefined ? '—' : formatNumber(parcel.liveTreeCount),
+          })}
         </span>
+        {parcel.isBelowCapacity && (
+          <span className="text-subtle">
+            {t('land.capacityApprox', { value: formatNumber(parcel.treeCount) })}
+          </span>
+        )}
       </span>
     </>
   );

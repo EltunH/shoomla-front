@@ -24,7 +24,10 @@ function segmentsOf(lengthCm: number, sectionLengthsCm: number[] | null) {
 
 function groupFigures(group: RowGroup, geometry: Geometry) {
   const pieces = segmentsOf(group.lengthCm, geometry.sectionLengthsCm);
-  const sectionTrees = pieces.map((piece) => Math.round(piece / geometry.treeSpacingCm));
+  // No tree spacing (density null, AN-127): no tree count, not an endless one (a land read must stay a whole number).
+  const sectionTrees = pieces.map((piece) =>
+    geometry.treeSpacingCm > 0 ? Math.round(piece / geometry.treeSpacingCm) : 0,
+  );
   const treesPerRow = group.treesPerRow ?? sectionTrees.reduce((sum, trees) => sum + trees, 0);
   // The gap between sections is not planted but is land (LAND_SPEC 3.1 step 3).
   const landLengthCm = group.lengthCm + geometry.sectionGapCm * Math.max(0, pieces.length - 1);

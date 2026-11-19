@@ -22,8 +22,8 @@ import {
   parcelRowDetail,
   parcelRowList,
   parcelVarietyOverlay,
+  treeFiguresOf,
   varietyFinder,
-  withCounts,
 } from '../plantings';
 import { apiError, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
@@ -260,7 +260,12 @@ function paged(rows: unknown[], request: Request) {
   return page(rows.slice(start, start + limit), { page: pageNumber, limit, total: rows.length });
 }
 
-/** Rollup figures over the active parcels of the given orchards (AN-158, AN-22). */
+/** Live trees and the capacity flag of a parcel (AN-274). */
+const treeFigures = (parcel: Parcel) => treeFiguresOf(parcel, db.plantings, db.losses);
+const liveTreesOf = (parcels: Parcel[]) =>
+  parcels.reduce((sum, parcel) => sum + treeFigures(parcel).liveTreeCount, 0);
+
+/** Rollup figures over the active parcels of the given orchards (AN-158, AN-22, AN-274). */
 function rollupOf(farmIds: string[]) {
   const active = db.parcels.filter((p) => farmIds.includes(p.farmId) && p.status === 'ACTIVE');
   const areaM2 = active.reduce((sum, parcel) => sum + parcel.areaM2, 0);
@@ -273,6 +278,7 @@ function rollupOf(farmIds: string[]) {
     parcelCount: active.length,
     areaM2,
     treeCount: active.reduce((sum, parcel) => sum + parcel.treeCount, 0),
+    liveTreeCount: liveTreesOf(active),
     // Orchards with at least one active parcel (`bagIdsL`, P:10596).
     orchardCount: new Set(active.map((parcel) => parcel.farmId)).size,
     ownedPercent,
@@ -354,11 +360,7 @@ export function kvartalCsv(
             decimal(Number((parcel.areaM2 / 10_000).toFixed(2))),
             // A kvartal with no row writes a blank cell (`kv.rows || ''`, P:14256; gate G-16).
             parcel.rowCount ? String(parcel.rowCount) : '',
-            String(
-              db.plantings
-                .filter((record) => record.parcelId === parcel.id)
-                .reduce((sum, record) => sum + withCounts(record, parcel, db.losses).liveCount, 0),
-            ),
+            String(treeFigures(parcel).liveTreeCount),
             String(parcel.treeCount),
             (parcelVarietyOverlay(parcel, db.plantings, db.losses).liveVarieties ?? []).join(', '),
             parcel.irrigation ? az(`land.irrigation.${parcel.irrigation}`) : '',
@@ -412,6 +414,7 @@ export const landHandlers = [
       rows.map((parcel) => ({
         ...withTenure(parcel),
         ...parcelVarietyOverlay(parcel, db.plantings, db.losses),
+        ...treeFigures(parcel),
       })),
       request,
     );
@@ -435,6 +438,7 @@ export const landHandlers = [
           parcelCount: parcels.length,
           areaM2: parcels.reduce((sum, parcel) => sum + parcel.areaM2, 0),
           treeCount: parcels.reduce((sum, parcel) => sum + parcel.treeCount, 0),
+          liveTreeCount: liveTreesOf(parcels),
         })),
     );
   }),
@@ -474,7 +478,7 @@ export const landHandlers = [
         ? db.parcels.find((item) => item.id === params.id && own.includes(item.farmId))
         : findParcel(params.id, farmId);
     return parcel
-      ? ok({ ...withTenure(parcel), ...parcelDetail(parcel) })
+      ? ok({ ...withTenure(parcel), ...parcelDetail(parcel), ...treeFigures(parcel) })
       : apiError(404, 'NOT_FOUND', 'Parcel not found');
   }),
 

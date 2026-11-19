@@ -25,9 +25,9 @@ test('lists the parcels of the selected orchard grouped by fruit, with backend f
   expect(within(table).getByRole('link', { name: '3-cü kvartal' })).toBeInTheDocument();
   // Şamaxı Bağı (f2) grows grapes; nothing of it belongs to the first orchard's list.
   expect(within(table).queryByText('Üzüm bağı')).not.toBeInTheDocument();
-  // KPI row comes from the farm rollup: 4 parcels, 11,1 ha, 15 616 trees capacity.
+  // KPI row comes from the farm rollup: 4 parcels, 11,1 ha, 15 446 planted live trees (S3 LF2).
   expect(await screen.findByText('11,1 ha')).toBeInTheDocument();
-  expect(screen.getByText('15 616')).toBeInTheDocument();
+  expect(screen.getByText('15 446')).toBeInTheDocument();
 });
 
 type User = ReturnType<typeof renderApp>['user'];
@@ -379,7 +379,7 @@ test('the parcel detail shows attributes and one line per row', async () => {
   renderApp(ROUTES.parcel('f1k1'));
 
   expect(await screen.findByRole('heading', { name: /1-ci kvartal · Alma/ })).toBeInTheDocument();
-  expect(screen.getByText('3,9 ha · tutum 5 880 ağac · 84 cərgə')).toBeInTheDocument();
+  expect(screen.getByText('3,9 ha · 5 710 ağac · tutum ≈5 880 · 84 cərgə')).toBeInTheDocument();
   expect(await screen.findAllByTestId('row-line')).toHaveLength(84);
 });
 

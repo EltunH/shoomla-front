@@ -200,9 +200,11 @@ export function ParcelAttributes({
           <Attribute label={t('land.detail.varieties')}>{varieties}</Attribute>
         )}
         <Attribute label={t('land.detail.size')}>
-          {t('land.detail.sizeValue', {
+          {/* Live trees, the capacity only when the kvartal is not full (P:10680, AN-274). */}
+          {t(parcel.isBelowCapacity ? 'land.detail.sizeValueCapacity' : 'land.detail.sizeValue', {
             area: formatHectares(parcel.areaM2),
-            trees: formatNumber(parcel.treeCount),
+            trees: parcel.liveTreeCount === undefined ? '—' : formatNumber(parcel.liveTreeCount),
+            capacity: formatNumber(parcel.treeCount),
             rows: formatNumber(parcel.rowCount),
           })}
         </Attribute>

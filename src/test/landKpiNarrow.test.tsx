@@ -8,27 +8,24 @@ import { renderApp, signInAs } from './renderApp';
 const t = i18n.t.bind(i18n);
 
 test('gate G-2: the tree KPI value has a breaking space between the thousands', async () => {
-  signInAs('sezon@shoomla.az');
+  signInAs('sahib@shoomla.az');
   renderApp(MODULE_PATHS.orchards);
   // The label renders before the land data: wait for the value, or a loaded machine reads the empty card (flaky under
   // the pre-push load, session 33).
-  await screen.findByText('25 080');
-  // The ledger column header has the same words (owner Q119 a): the KPI label is the one outside the table.
-  const label = (await screen.findAllByText(t('land.kpi.capacity'))).find(
-    (element) => !element.closest('[role="table"]'),
-  );
-  const value = label?.closest('div')?.parentElement?.querySelector('p');
-  expect(value?.textContent).toBe('25 080');
+  await screen.findByText('15 446');
+  const label = await screen.findByText(t('land.kpi.trees'));
+  const value = label.closest('div')?.parentElement?.querySelector('p');
+  expect(value?.textContent).toBe('15 446');
 });
 
-// Owner Q119 a / Q105 c (2026-11-14, docs/inventory/drafts/land-kpi-label.md): the shorter KPI label keeps the KPI row
-// at the prototype height in the narrow bands; the «tutum» explanation stays in the hint.
-test('Q119 a B-1, B-2: the tree KPI label is «Ağac (tutum)» / «Trees (capacity)»', async () => {
-  signInAs('sezon@shoomla.az');
+// Was owner Q119 a «Ağac (tutum)» while the figure was the capacity; since S3 LF2 the figure is the planted live trees
+// (owner N4 a, Q394 b), so the label is the prototype's «Ümumi ağac» (P:759-775) and the ledger header «Ağac».
+test('LF2 L-1: the tree KPI label is «Ümumi ağac» / «Total trees», the ledger header «Ağac»', async () => {
+  signInAs('sahib@shoomla.az');
   renderApp(MODULE_PATHS.orchards);
-  await screen.findByText('25 080');
-  // Two on the page: the KPI card and the ledger column header (same words, owner choice).
-  expect(screen.getAllByText('Ağac (tutum)')).toHaveLength(2);
-  expect(screen.queryByText('Ümumi ağac (tutum)')).not.toBeInTheDocument();
-  expect(i18n.getFixedT('en')('land.kpi.capacity')).toBe('Trees (capacity)');
+  await screen.findByText('15 446');
+  expect(screen.getAllByText('Ümumi ağac')).toHaveLength(1);
+  expect(screen.getByRole('columnheader', { name: 'Ağac' })).toBeInTheDocument();
+  expect(screen.queryByText('Ağac (tutum)')).not.toBeInTheDocument();
+  expect(i18n.getFixedT('en')('land.kpi.trees')).toBe('Total trees');
 });

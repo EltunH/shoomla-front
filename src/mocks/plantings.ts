@@ -897,6 +897,18 @@ export function withCounts(
 }
 
 /**
+ * NOT IN BACKEND YET (AN-13, AN-274): the land reads' tree figures of a parcel. Live trees = every planting's trees
+ * minus its losses and moves (`ekmeTreesOf`, P:7979-7981); the parcel is below its capacity when live <
+ * round(capacity × 0.98) (P:10680), the rule that shows «tutum ≈N» next to the live figure (owner Q394 b).
+ */
+export function treeFiguresOf(parcel: Parcel, records: PlantingRecord[], losses: PlantingLoss[]) {
+  const liveTreeCount = records
+    .filter((record) => record.parcelId === parcel.id)
+    .reduce((sum, record) => sum + withCounts(record, parcel, losses).liveCount, 0);
+  return { liveTreeCount, isBelowCapacity: liveTreeCount < Math.round(parcel.treeCount * 0.98) };
+}
+
+/**
  * The land list's «Meyvə · Sort» cell and variety band (AN-41, AN-40, AN-19; P:10595, P:10869-10871): sort names of
  * the plantings that still have live trees, in record order (creation order; owner Q101 open, default a), each name once;
  * and the band, where each planting in record order paints its rows in its sort colour (later ones over earlier ones, dead plantings too), rows without a

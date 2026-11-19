@@ -38,7 +38,7 @@ test('B-2, B-11: Şamaxı Bağı splits 22 / 78 and its group totals use the wor
   expect(await screen.findByText('Mülkiyyət 22% · İcarə 78%')).toBeInTheDocument();
   const table = await findTable();
   expect(await within(table).findByText('2 parsel · 7,5 ha · 25 072 ağac')).toBeInTheDocument();
-  expect(within(table).getByText('2 parsel · 2,1 ha · 2 600 ağac')).toBeInTheDocument();
+  expect(within(table).getByText('2 parsel · 2,1 ha · 1 350 ağac')).toBeInTheDocument();
 });
 
 test('B-3: an orchard with no parcel shows a zero KPI row and 0 / 100, not an error', async () => {
@@ -71,6 +71,7 @@ test('B-4: an all-owned orchard prints the backend 100 / 0 as given', async () =
           parcelCount: 4,
           areaM2: 111_200,
           treeCount: 15_616,
+          liveTreeCount: 15_446,
           orchardCount: 1,
           ownedPercent: 100,
           leasedPercent: 0,
@@ -88,18 +89,18 @@ test('B-10: Quba fruit group headers carry the backend group totals', async () =
   signInAs('sahib@shoomla.az');
   renderApp(MODULE_PATHS.orchards);
   const table = await findTable();
-  expect(await within(table).findByText('3 kvartal · 9,7 ha · 14 696 ağac')).toBeInTheDocument();
+  expect(await within(table).findByText('3 kvartal · 9,7 ha · 14 526 ağac')).toBeInTheDocument();
   expect(within(table).getByText('1 kvartal · 1,4 ha · 920 ağac')).toBeInTheDocument();
   // The orchard summary stays beside the orchard name.
-  expect(within(table).getByText('4 kvartal · 11,1 ha · 15 616 ağac')).toBeInTheDocument();
+  expect(within(table).getByText('4 kvartal · 11,1 ha · 15 446 ağac')).toBeInTheDocument();
 });
 
 test('B-7: Aqronom sees the group totals, the KPI row and the orchard summary (owner LND-27)', async () => {
   signInAs('aqronom@shoomla.az');
   renderApp(MODULE_PATHS.orchards);
   const table = await findTable();
-  expect(await within(table).findByText('3 kvartal · 9,7 ha · 14 696 ağac')).toBeInTheDocument();
-  expect(await within(table).findByText('4 kvartal · 11,1 ha · 15 616 ağac')).toBeInTheDocument();
+  expect(await within(table).findByText('3 kvartal · 9,7 ha · 14 526 ağac')).toBeInTheDocument();
+  expect(await within(table).findByText('4 kvartal · 11,1 ha · 15 446 ağac')).toBeInTheDocument();
   expect(await screen.findByText('Mülkiyyət 48% · İcarə 52%')).toBeInTheDocument();
 });
 
@@ -124,6 +125,6 @@ test('B-26: a failed group totals read leaves the headers without a summary and 
   const table = await findTable();
   expect(within(table).getByRole('link', { name: '3-cü kvartal' })).toBeInTheDocument();
   // The orchard summary (rollup) arrives; the group summaries never do.
-  expect(await within(table).findByText('4 kvartal · 11,1 ha · 15 616 ağac')).toBeInTheDocument();
+  expect(await within(table).findByText('4 kvartal · 11,1 ha · 15 446 ağac')).toBeInTheDocument();
   expect(within(table).queryByText(/3 kvartal · /)).not.toBeInTheDocument();
 });

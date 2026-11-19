@@ -87,7 +87,7 @@ test('B-7, B-8, B-9: desktop shows the ledger header only after the KPI row; pho
     t('land.columns.tenure'),
     t('land.columns.rows'),
     t('land.columns.area'),
-    t('land.columns.capacity'),
+    t('land.columns.trees'),
     t('land.columns.irrigation'),
     t('common.actions.open'),
   ]);

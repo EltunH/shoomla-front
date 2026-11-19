@@ -3,11 +3,12 @@ import { useTerm } from '@/features/farm-scope';
 import { formatHectares, formatNumber } from '@/shared/lib/format';
 import type { FarmRollup } from '../types';
 
-type Totals = Pick<FarmRollup, 'parcelCount' | 'areaM2' | 'treeCount'>;
+type Totals = Pick<FarmRollup, 'parcelCount' | 'areaM2' | 'liveTreeCount'>;
 
 /**
- * «4 kvartal · 11,1 ha · 15 616 ağac» from backend totals (the orchard rollup or a fruit group's totals, AN-22);
- * nothing while they are missing. Group headers are uppercase and spaced; the summary resets both (P:793).
+ * «4 kvartal · 11,1 ha · 15 446 ağac» from backend totals (the orchard rollup or a fruit group's totals, AN-22): the
+ * planted live trees (AN-274, P:10900), never the capacity; nothing while they are missing. Group headers are
+ * uppercase and spaced; the summary resets both (P:793).
  */
 export function OrchardSummary({
   rollup,
@@ -30,7 +31,7 @@ export function OrchardSummary({
         count: rollup.parcelCount,
         term: level2.toLocaleLowerCase('az'),
         area: formatHectares(rollup.areaM2),
-        trees: formatNumber(rollup.treeCount),
+        trees: formatNumber(rollup.liveTreeCount),
       })}
     </span>
   );

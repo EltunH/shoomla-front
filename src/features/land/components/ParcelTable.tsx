@@ -20,8 +20,7 @@ import { VarietyBand } from './VarietyBand';
 const GRID =
   'grid grid-cols-[minmax(150px,1.5fr)_minmax(150px,1.6fr)_104px_60px_66px_84px_110px_20px] items-center gap-[10px] px-4 py-[11px]';
 const TH = 'min-w-0 text-caption font-bold tracking-[0.04em] text-subtle uppercase';
-// Right-aligned labels stay on one line; «Ağac (tutum)» (owner Q13) is a few px wider than its 84px track, so it runs
-// into the gap on the start side and keeps its end edge on the numbers, as the prototype's «Ağac» does.
+// Right-aligned labels stay on one line and keep their end edge on the numbers (P:806-808).
 const TH_END = `${TH} flex justify-end whitespace-nowrap`;
 const NUM = 'text-end text-body tnum';
 const NAME = 'truncate text-control font-bold text-ink';
@@ -107,8 +106,14 @@ function OrchardRows({ section, isFirst, onMore }: OrchardRowsProps) {
               <span role="cell" className={`${NUM} font-semibold text-ink`}>
                 {areaHaRaw(parcel.areaM2)}
               </span>
+              {/* Live trees (P:808, AN-274); under them the capacity when the kvartal is not full (owner Q394 b). */}
               <span role="cell" className={`${NUM} font-bold text-brand-700`}>
-                {formatNumber(parcel.treeCount)}
+                {parcel.liveTreeCount === undefined ? '—' : formatNumber(parcel.liveTreeCount)}
+                {parcel.isBelowCapacity && (
+                  <span className="block text-caption font-semibold whitespace-nowrap text-subtle">
+                    {t('land.capacityApprox', { value: formatNumber(parcel.treeCount) })}
+                  </span>
+                )}
               </span>
               <span role="cell" className="truncate text-label text-muted">
                 {t(`land.irrigation.${parcel.irrigation ?? 'none'}`)}
@@ -163,8 +168,8 @@ export function ParcelTable({ sections, onMore }: LedgerProps) {
           <span role="columnheader" className={TH_END}>
             {t('land.columns.area')}
           </span>
-          <span role="columnheader" className={TH_END} title={t('land.capacityHint')}>
-            {t('land.columns.capacity')}
+          <span role="columnheader" className={TH_END}>
+            {t('land.columns.trees')}
           </span>
           <span role="columnheader" className={TH}>
             {t('land.columns.irrigation')}

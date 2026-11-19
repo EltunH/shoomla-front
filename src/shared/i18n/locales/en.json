@@ -1060,18 +1060,17 @@
     "allFarmsViewOnly": "All orchards are selected — the total of every orchard, view only. To add or change a {{Term}}, choose one orchard at the top.",
     "kpi": {
       "area": "Total area",
-      "capacity": "Trees (capacity)",
+      "trees": "Total trees",
       "hectares": "{{value}} ha",
       "orchards": "Orchards",
       "tenure": "Owned / Leased",
       "tenureSplit": "Owned {{owned}}% · Leased {{leased}}%"
     },
-    "capacityHint": "Capacity is based on row length and tree spacing. Planted tree counts will come with the Plantings module.",
     "columns": {
       "product": "Fruit · Variety",
       "rows": "Rows",
       "area": "Area (ha)",
-      "capacity": "Trees (cap.)",
+      "trees": "Trees",
       "irrigation": "Irrigation",
       "tenure": "Tenure"
     },
@@ -1101,7 +1100,8 @@
     },
     "detail": {
       "size": "Size",
-      "sizeValue": "{{area}} ha · capacity {{trees}} trees · {{rows}} rows",
+      "sizeValue": "{{area}} ha · {{trees}} trees · {{rows}} rows",
+      "sizeValueCapacity": "{{area}} ha · {{trees}} trees · capacity ≈{{capacity}} · {{rows}} rows",
       "division": "Division",
       "noSections": "No {{Term3}} split",
       "sectionsValue": "{{count}} {{term}} · {{lengths}} m",
@@ -1375,7 +1375,8 @@
       "locked": "This change affects planted rows and cannot be made yet. Change the plantings first."
     },
     "rowsCount": "{{value}} rows",
-    "capacityCount": "capacity {{value}} trees",
+    "treesCount": "{{value}} trees",
+    "capacityApprox": "capacity ≈{{value}}",
     "orchardSummary": "{{count}} {{term}} · {{area}} ha · {{trees}} trees",
     "tenure": {
       "types": {

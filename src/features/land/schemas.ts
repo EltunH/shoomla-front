@@ -36,6 +36,13 @@ export const parcelSchema = z.object({
   areaM2: z.number().int(),
   /** Derived: geometric capacity, recorded treesPerRow overriding; NOT planted trees (LAND_SPEC L-5). */
   treeCount: z.number().int(),
+  /**
+   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-13, AN-274): list and single parcel reads, the planted live trees
+   * (plantings minus losses and moves, P:7979-7981) and whether they are under the capacity (live < round(capacity ×
+   * 0.98), P:10680; owner Q394 b shows «tutum ≈N» then). (inferred)
+   */
+  liveTreeCount: z.number().int().optional(),
+  isBelowCapacity: z.boolean().optional(),
   /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-14): total rows; the frontend must not sum rowGroups itself. */
   rowCount: z.number().int(),
   /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-138): the longest row, cm (prototype `rowLenOf`, P:7226). */
@@ -99,6 +106,8 @@ export const farmRollupSchema = z.object({
   parcelCount: z.number().int(),
   areaM2: z.number().int(),
   treeCount: z.number().int(),
+  /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-13, AN-274): planted live trees of the active parcels. (inferred) */
+  liveTreeCount: z.number().int(),
   /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-158): orchards in scope with an active parcel, KPI «Bağ». (inferred) */
   orchardCount: z.number().int(),
   /** NOT IN BACKEND YET (AN-158): owned share of the active area, whole percent; 0 when the area is 0. (inferred) */
@@ -119,6 +128,8 @@ export const parcelGroupTotalsSchema = z.object({
   parcelCount: z.number().int(),
   areaM2: z.number().int(),
   treeCount: z.number().int(),
+  /** NOT IN BACKEND YET (AN-274): planted live trees of the group. (inferred) */
+  liveTreeCount: z.number().int(),
 });
 
 /**

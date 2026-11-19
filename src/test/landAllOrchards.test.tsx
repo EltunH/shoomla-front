@@ -55,8 +55,8 @@ test('B-1: the KPI row is the organisation rollup; a writer sees the view-only n
 test('B-2, B-3, B-9: one section per orchard with its own word, summary and group lines', async () => {
   openAll('sahib@shoomla.az');
   const table = await findTable();
-  expect(await within(table).findByText('4 kvartal · 11,1 ha · 15 616 ağac')).toBeInTheDocument();
-  expect(await within(table).findByText('4 parsel · 9,6 ha · 27 672 ağac')).toBeInTheDocument();
+  expect(await within(table).findByText('4 kvartal · 11,1 ha · 15 446 ağac')).toBeInTheDocument();
+  expect(await within(table).findByText('4 parsel · 9,6 ha · 26 422 ağac')).toBeInTheDocument();
   const heads = within(table).getAllByRole('rowheader');
   expect(heads.map((head) => head.textContent)).toEqual([
     expect.stringMatching(/^Quba BağıAlma · Şaftalı/),
@@ -88,7 +88,7 @@ test('B-4: an orchard whose kvartals are all archived has no section and is not 
   for (const parcel of db.parcels) if (parcel.farmId === 'f2') parcel.status = 'ARCHIVED';
   openAll('sahib@shoomla.az');
   const table = await findTable();
-  expect(await within(table).findByText('4 kvartal · 11,1 ha · 15 616 ağac')).toBeInTheDocument();
+  expect(await within(table).findByText('4 kvartal · 11,1 ha · 15 446 ağac')).toBeInTheDocument();
   expect(within(table).getAllByRole('rowheader')).toHaveLength(1);
   expect(await kpiValue('Bağ')).toBe('1');
 });
@@ -270,7 +270,7 @@ test.each([
   isDown = false;
   await userEvent.click(retry);
   const table = await findTable();
-  expect(await within(table).findByText('4 parsel · 9,6 ha · 27 672 ağac')).toBeInTheDocument();
+  expect(await within(table).findByText('4 parsel · 9,6 ha · 26 422 ağac')).toBeInTheDocument();
   expect(within(table).getByText('Üzüm bağı')).toBeInTheDocument();
 });
 

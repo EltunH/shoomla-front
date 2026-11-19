@@ -34,8 +34,8 @@ test('B-1: Aqronom gets the banner, the KPI row, the orchard summary, the group 
   expect(await screen.findByText('Mülkiyyət 48% · İcarə 52%')).toBeInTheDocument();
   expect(screen.getByText(t('common.readOnlyRole'))).toBeInTheDocument();
   const table = await findTable();
-  expect(await within(table).findByText('4 kvartal · 11,1 ha · 15 616 ağac')).toBeInTheDocument();
-  expect(within(table).getByText('3 kvartal · 9,7 ha · 14 696 ağac')).toBeInTheDocument();
+  expect(await within(table).findByText('4 kvartal · 11,1 ha · 15 446 ağac')).toBeInTheDocument();
+  expect(within(table).getByText('3 kvartal · 9,7 ha · 14 526 ağac')).toBeInTheDocument();
   expect(await screen.findByText(t('land.lakes.title'))).toBeInTheDocument();
   expect(screen.getByRole('link', { name: t('land.lakes.link') })).toBeInTheDocument();
 });
@@ -131,7 +131,7 @@ test('B-9: on a phone the cards are links with the caret', async () => {
 test('B-10: under «Bütün bağlar» the KPI row, the orchard summaries and the links are there', async () => {
   open(MODULE_PATHS.orchards, AQRONOM, 'all');
   const table = await findTable();
-  expect(await within(table).findByText('4 kvartal · 11,1 ha · 15 616 ağac')).toBeInTheDocument();
+  expect(await within(table).findByText('4 kvartal · 11,1 ha · 15 446 ağac')).toBeInTheDocument();
   expect(await screen.findByText(t('land.kpi.tenure'))).toBeInTheDocument();
   expect(within(table).getAllByRole('link', { name: '1-ci parsel' }).length).toBeGreaterThan(0);
 });
