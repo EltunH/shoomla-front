@@ -141,6 +141,28 @@ test('B-4: the purchase and sale rows name their kind and payment like the proto
   );
 });
 
+test('B-4: a valued materials transfer is an «Anbar transferi» row of the sending farm (P:14273, P:15474)', async () => {
+  const material = db.stockBatches.find((item) => item.farmId === 'f1')!;
+  db.transfers.push({
+    id: 'tr-fc3',
+    docNo: 'TR-901',
+    fromFarmId: 'f1',
+    toFarmId: 'f2',
+    materialId: material.materialId,
+    quantityMilli: 2_500,
+    businessDate: '2026-10-21',
+    lines: [],
+    value: 4_550,
+    debt: 4_550,
+    createdAt: '2026-10-21T10:00:00Z',
+  });
+  const { drawer } = await openDrawer('sahib@shoomla.az');
+  const file = await download(drawer);
+  expect(file.lines.find((line) => line.startsWith('"TR-901";'))).toMatch(
+    /^"TR-901";"Anbar transferi";"21\.10\.2026";"Quba Bağı";"Köçürmə";"";"45,50";"—";"aktiv";"2,5 \S+ .+"$/,
+  );
+});
+
 test('B-2, B-5: `maya` on the Maya tab is the kvartal × sort table with the screen strings', async () => {
   const { drawer, type, user } = await openDrawer('sahib@shoomla.az', 'cost-price');
   expect(type).toHaveValue('maya');

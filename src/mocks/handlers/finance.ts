@@ -4088,8 +4088,8 @@ function csvNote(row: ExpenseMockRow) {
 }
 
 /**
- * `fin` (P:14265-14278): every finance record of the farms incl. void (Gəlir, Məsrəf, Sərmayə, Kassa), every purchase
- * «Anbar alışı · {type}», every payment receipt incl. void «Ödəniş — alınan / verilən»; newest first.
+ * `fin` (P:14265-14278): every finance record of the farms incl. void (Gəlir, Məsrəf, Sərmayə, Kassa, Anbar transferi),
+ * every purchase «Anbar alışı · {type}», every payment receipt incl. void «Ödəniş — alınan / verilən»; newest first.
  */
 export function financeCsvRows(farmIds: string[]): string[][] {
   const rows: { day: string; cells: string[] }[] = [];
@@ -4148,6 +4148,27 @@ export function financeCsvRows(farmIds: string[]): string[][] {
         '—',
         item.status === 'VOID' ? 'ləğv' : 'aktiv',
         item.note ?? '',
+      ],
+    });
+  }
+  // A valued materials transfer is the sending farm's «Anbar transferi» (kind `anbar`, P:15474): no kassa move.
+  for (const item of db.transfers.filter(
+    (row) => farmIds.includes(row.fromFarmId) && (row.value ?? 0) > 0,
+  )) {
+    const material = materialOf(item.materialId);
+    rows.push({
+      day: item.businessDate,
+      cells: [
+        item.docNo,
+        'Anbar transferi',
+        formatDate(item.businessDate),
+        farmName(item.fromFarmId),
+        'Köçürmə',
+        '',
+        csvAmount(item.value ?? 0),
+        '—',
+        'aktiv',
+        `${decimal(item.quantityMilli, 1000)} ${material?.unit ?? ''} ${material?.name ?? ''}`,
       ],
     });
   }
