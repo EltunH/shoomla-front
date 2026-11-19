@@ -320,3 +320,76 @@ no case ending (owner Q128, Q138 a, `docs/questions/followups-f1.md:48`); «Büt
 - The prototype readers' fall-backs for «abc» / «-3» (code P:10678, P:14739, P:11275, P:12312 only).
 - Level names being one value for every orchard: code (P:6963, P:9987); the live run reset the name before switching
   orchard, so Şamaxı's «Kvartal» proves nothing.
+
+## Build (2026-11-19, commits cde0198 budget, 1d2136f; gate pending, not pushed)
+
+Built on the «Tövsiyəm» line of owner Q336 a («Bütün bağlar» view only: every row «Bağ seçin — hər bağın öz dəyəri»;
+source OQ-2 c, `docs/OWNER_QUESTIONS_2026-11-03.md:11`), Q337 a (per-field rules from
+`sources/uploads/agri/texniki-hesabat/03-modullar/3.16-cross-cutting.md:89-91`, `:105` and `3.10-registry.md:153`),
+Q338 a (save on blur / Enter / ✓ only on a change; `3.10-registry.md:117`, audit field diff `3.16:58`), Q339 b (fuel
+and window disabled «tezliklə»), Q340 a (Sahib and Menecer write, Mühasib and Baxış read; `04-rollar-rbac.md:141-146`)
+and Q341 a (a reader sees the chosen option). Settings per orchard: owner §30 (`3.16-cross-cutting.md:43`,
+`OWNER-QERARLAR-2.md` §30). The proposed AN-new-RS4-1 .. -5 are AN-269 (read), AN-270 (write), AN-272 (readers),
+AN-271 (Manager write); AN-new-RS4-6 is not needed (Q336 a). Texts: the start point and row spacing rows carry the
+orchard's term with no case ending (Q128, Q138 a: «Yeni {term} formasına avto düşür; mövcud {term} qeydlərinə
+toxunmur.»), the dose text drops the «Bütün bağlar» clause (Q336 a); both filed as Q358.
+
+Mock seed: `src/mocks/fixtures.ts` `SETTING_DEFAULTS` (the prototype defaults: Kənd tərəfi, 220 cm, 20, 20, 180, 30,
+2, 90, window 7, weekly, Friday) and `settingOf`; every orchard starts with the new keys null (= default), f2 keeps
+«Parsel» / «Blok» / «Yol tərəfi» / 200 cm; the other states are reached by the PATCH (tests and live runs). No seed
+value was changed for f1 / f2 so the other modules' figures stay (dose 15 / lease 90 of the draft's seed note not
+seeded; reachable through the tab).
+
+Tests: `src/test/registrySettingsRs4a.test.tsx` 28 (seen red: 28 failed before the code; the UI rows on the missing
+heading, the mock rows on `expected { terminologyL2: null, …(5) } to match object { dosePct: 20, …}`, the MSW
+unhandled PATCH, and `expected 20 to be 35` for the dose limit reader). Live `scripts/parity/s3-rs/rs4a-app.mjs` at
+1280 / 390 (`out/rs4a-app-*.txt`).
+
+| row  | status                       | ref                                                                                                                         |
+| ---- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| S-1  | built (Q340 a)               | `routes.ts` `systemTabsFor`, `SidebarNav.tsx`, `RegistrySectionSelect.tsx` (last option), `RegistryPage.tsx` `config`       |
+| S-2  | built                        | `SettingsView.tsx` `PageHeader` without actions; no list card, no search (live L title / header buttons 0)                  |
+| S-3  | built                        | one column gap 14 (live 14, 14); order Bağ & Torpaq, Aqro, Əmək (RS4b), Xəbərdarlıq; no storage card (RS4b Q344 a)          |
+| S-4  | built                        | `Card` radius 14 border #e2e8f0; head 13px 20px #f1f5f9 gap 9; icons `Trees`, `Sprout`, `Wallet`, `Bell` 16 #16a34a         |
+| S-5  | built                        | `SettingControls.tsx` `SettingRow`: label 13 / 600, description 11.5 #94a3b8 max 460, control min 240 max 420; wraps at 390 |
+| S-6  | built (Q337 a, AN-270)       | `TypedSetting`: 240×33, 12.5px, radius 8, padding 8px 10px, `tnum`; placeholder = the backend default (none for fuel, lot)  |
+| S-7  | built                        | `SaveCheck` 30×30 #16a34a radius 8, busy spinner while the request runs, gone after the save                                |
+| S-8  | built                        | level hints «default: Kvartal» / «default: Seksiya» 10.5 / 600 #cbd5e1; «defolta qaytar» is dead code in the prototype      |
+| S-9  | built (Q338 a)               | blur, Enter or ✓ saves a change once, toast «Yadda saxlanıldı»; the ✓ keeps the focus (one save)                            |
+| S-10 | built (Q338 a)               | focus + Tab and the same value send nothing (live: patches unchanged, no toast)                                             |
+| S-11 | built (Q337 a)               | empty = null = the default shown at once (live «» + ✓ → «180»)                                                              |
+| S-12 | built (Q341 a)               | reader: `SettingText` 13 / 600 #334155, level hints kept, the window as «Son 7 gün»                                         |
+| S-13 | built                        | `Callout` `common.readOnlyRole`                                                                                             |
+| S-14 | built (Q340 a, AN-271)       | `permissions.ts` `canWriteSettings` OWNER, MANAGER; mock PATCH 403 others                                                   |
+| S-15 | built (Q138 a, Q128)         | «{Term} başlanğıc nöqtəsi», placeholder «məs. kənd tərəfi»; live «Parsel / Sahə başlanğıc nöqtəsi» after the rename         |
+| S-16 | built                        | metres with a comma or a dot, at most 2 decimals, stored as cm (`defaultRowSpacingCm`); shown «2,2» (Q359)                  |
+| S-17 | built                        | `TermSetting` chips Kvartal / Parsel + input 150 «öz adını yaz…»                                                            |
+| S-18 | built (Q338 a)               | chip saves at once, the same chip sends nothing; typed name trimmed, blank = base; titles rename after the save             |
+| S-19 | built                        | Seksiya / Blok, «Boş qalsa «Seksiya» işlənir.»                                                                              |
+| S-20 | built (Q336 a, Q358)         | dose 1-1000 whole; text without the «Bütün bağlar» clause                                                                   |
+| S-21 | built                        | norm 1-99 whole                                                                                                             |
+| S-22 | built (AN-269)               | the orchard's value from GET (stored, else the default); live Şamaxı keeps 20 after Quba «15»                               |
+| S-23 | deferred (OQ-2 c; Q336 a)    | «Bütün bağlar»: every row «Bağ seçin — hər bağın öz dəyəri», no input (live A rows)                                         |
+| S-24 | built (AN-272)               | lease days whole ≥ 1; the mock lease banner reads it (`src/mocks/tenure.ts`)                                                |
+| S-25 | built (AN-90, AN-272)        | tara days whole ≥ 1; the mock `isWarn` reads it (`src/mocks/handlers/tara.ts` `taraDays`)                                   |
+| S-26 | coming-soon (Q339 b, AN-272) | input disabled in `ComingSoon`, value «2» from the backend                                                                  |
+| S-27 | built (AN-111, AN-272)       | lot days whole ≥ 1, no placeholder; the lot options' `defaultWarnDays` reads it                                             |
+| S-28 | coming-soon (Q339 b, AN-272) | segment disabled in `ComingSoon`, «Son 7 gün» on                                                                            |
+| S-29 | built                        | `OptionSetting`: the current option sends nothing, else PATCH + toast «{label}: {option}» (used by RS4b)                    |
+| S-30 | built                        | `OptionSegment` border #e2e8f0 radius 9, 7px 12px 11.5 / 700, on #16a34a white, 28 high                                     |
+| S-31 | built (owner §30)            | every row per orchard                                                                                                       |
+| S-32 | built                        | 390: rows wrap, control at x 35, no sideways scroll (live 390 / 390)                                                        |
+| S-33 | api-need (AN-270)            | the backend writes the audit field diff; the mock keeps no audit log                                                        |
+
+Counts: 29 built, 2 coming-soon, 1 deferred, 1 api-need (33).
+
+Readers re-checked after a save: live (1280 and 390) the level name renames the land page title and the «Parsel əlavə
+et» button and the settings labels; the start point and row spacing prefill the new kvartal form («Çay tərəfi»,
+«3,5»); Şamaxı's dose / norm / lease stay at their own value after Quba's change. In the mock tests: the complete
+dialog's dose limit (`doseCheck` `thresholdPct`), the below-norm check (`normCheck` at 5 %), the lease banner
+(`tenureCard`), the lot form default (`GET /v1/finance/storage-lots/options`) and the tara warning (`GET
+/v1/tara/balances`). Not re-checked live: the complete dialog, the tara page and the lot form on screen.
+
+Differences left (live vs `rs4-proto-*`): row spacing shows «2,2» with a comma (prototype «3.8» / «2.2» as typed;
+Q359); rows are 65 / 83 high against 67 / 100 (shorter dose text, Q358); the prototype saves '' / «0» / «abc» and
+audits every blur (Q337 a, Q338 a); Enter saves (Q338 a); a failed save keeps the typed value with the error (Q360).

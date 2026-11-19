@@ -53,6 +53,24 @@
 
 ## RESUME HERE (next session)
 
+Group RS slices RS4a and RS4b (2026-11-19, not pushed, no gate; owner rule: build on every «Tövsiyəm», answers
+pending). All eight RS slices are built; next: the owner's answers (Q300 .. Q344, Q348 .. Q360), diff them, fix the
+rows that differ, then the RS group gate(s). Commits: `cde0198` budget 878 → 885 (881.2 measured with RS4a; the view
+already lives in the lazy RegistryPage chunk, the limit is the sum of every chunk); `1d2136f` RS4a «Tənzimləmələr»
+(`/registry/config`, «Sistem» item for every Registry reader, the users tab stays the Sahib's; sections «Bağ & Torpaq
+defaultları», «Aqro nəzarət hədləri», «Xəbərdarlıq hədləri» per orchard; save on blur / Enter / ✓ only on a change,
+Q338 a; per-field rules and empty = default, Q337 a; fuel and window «tezliklə», Q339 b; Sahib and Menecer write,
+Q340 a; readers see values, Q341 a; «Bütün bağlar» «Bağ seçin — hər bağın öz dəyəri», Q336 a); `2f1ff5c` RS4b
+«Əmək & Ödəniş» (pay period, pay day, the salary start month written once by the Sahib, not after this month, Q342 a,
+cleared on an orchard switch, Q343 a; no «Brauzer yaddaşı» card, Q344 a). Mock: GET `/v1/farm-settings` with every
+value and `defaults`, PATCH with the rules, PUT `/salary-start`; the lease banner, tara warning, lot default, dose
+limit, below-norm check, wage due dates (general schedule, P:7799-7807) and the «Bu gün» salary groups read the
+orchard's settings (AN-269 .. AN-273). Drafts keep their «Build» sections (RS4a 29 built, 2 coming-soon, 1 deferred,
+1 api-need; RS4b 19 built, 1 api-need, 3 n-a). Questions Q358 .. Q360. Tests: `registrySettingsRs4a` 28 and
+`registrySettingsPayRs4b` 13 (both seen red first); full unit suite 2159/2159; `npm run e2e` 42/42 at `2f1ff5c`.
+Bundle 883 / 885 KB. Live `scripts/parity/s3-rs/rs4a-app.mjs`, `rs4b-app.mjs` at 1280 / 390 (`out/rs4a-app-*.txt`,
+`out/rs4b-app-*.txt`).
+
 Group RS slice RS3b (2026-11-19, not pushed, no gate; owner rule: build on every «Tövsiyəm», answers pending). Commit
 `d1747b9` «Rol – icazə matrisi» below the users card of «Sistem girişi & Rollar» (Sahib only, Q322 a): six fixed
 roles in the Q335 a order (Sahib, Operator, Aqronom, Baxış, Mühasib, Menecer; `src/features/registry/roleOrder.ts`,

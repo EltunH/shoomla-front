@@ -1681,3 +1681,29 @@ proto|app [width]`).
   in the card, no sticky column or header). Choices: a) keep it; b) a sticky «Modul» column while the roles scroll.
   Default: a.
 - Cavab:
+
+### Q358 - RS4a: texts of the start point, row spacing and dose rows
+
+- Added 2026-11-19 (slice RS4a). The prototype says «Yeni kvartal formasına avto düşür; mövcud kvartallara toxunmur.»
+  and «Yeni kvartal formasının başlanğıc dəyəri.» (P:9998-9999), and the dose row ends «… «Bütün bağlar»da yazılan
+  dəyər hamısına tətbiq olunur.» (P:10004). The app carries the orchard's term without a case ending (Q128, Q138 a), so
+  «mövcud kvartallara» became «mövcud {term} qeydlərinə toxunmur.»; and «Bütün bağlar» is view only (Q336 a), so the
+  dose text drops that clause. Built: a. Choices: a) keep these texts; b) other wording (write it in «Cavab»).
+  Default: a.
+- Cavab:
+
+### Q359 - RS4a: row spacing shown with a decimal comma
+
+- Added 2026-11-19 (slice RS4a). The prototype input shows the value as typed («3.8», placeholder «2.2», P:9999,
+  live `rs4-proto-1280-layout.txt`); the app stores whole cm (`defaultRowSpacingCm`, AN-23) and shows metres in the
+  app's number format, «2,2» / «3,8», like the kvartal form (`formatMetres`). Typing accepts a comma or a dot. Built: a.
+  Choices: a) keep the comma; b) show a dot as the prototype. Default: a.
+- Cavab:
+
+### Q360 - RS4a: a failed settings save keeps the typed value
+
+- Added 2026-11-19 (slice RS4a). The prototype has no failed save (local data). The app keeps the typed value with
+  the error under the field and the ✓ enabled, so a retry is one click; the draft proposed putting the stored value
+  back (B-31). Built: a. Choices: a) keep the typed value with the error; b) put the stored value back and show the
+  error. Default: a.
+- Cavab:

@@ -182,3 +182,60 @@ read-only option rows show the chosen option (RSQ-RS4-6 of RS4a).
 - The alert P:14661 (Xəbərdarlıqlar page not opened).
 - A double click on «Təsdiq edirəm» (code P:16877 only).
 - The salary dialog's months before the start month in the app (not run; the lead runs the app).
+
+## Build (2026-11-19, commit 2f1ff5c; gate pending, not pushed)
+
+Built on the «Tövsiyəm» line of owner Q341 a (readers see «Həftəlik», «C.»), Q342 a (not after the current month,
+written once: owner 25.10 `sources/wiki/log.md:204`, `sources/wiki/Regression Checklist.md:455` «yalnız Sahib, bir
+dəfə»), Q343 a (the typed month is cleared on an orchard switch: the row is keyed by the orchard) and Q344 a (no
+«Brauzer yaddaşı» card); the frame, the option save and the roles are RS4a. AN-new-RS4-4 is AN-273; the pay period /
+day read and write are AN-269 / AN-270, their readers AN-272.
+
+Mock: `PUT /v1/farm-settings/salary-start` (Sahib only, 409 when set, 422 after the current month or a bad month); the
+«Bu gün» salary groups start at the orchard's stored `salaryStart` (the fixed `SALARY_START` map is gone); f1 keeps
+the mock's 2026-10 with «Elçin Şəfa · 26.10.2026 14:25» (the owner data has 2026-07: not changed, the finance seed and
+tests rest on October), f2 has none. Wage lines of a category without its own schedule are due on the orchard's
+general schedule (`generalDue`, P:7799-7807) and the crew chip carries its period; a category schedule still dates
++7 days (AN-254). `src/test/finance.test.tsx` overdue chip 22 → 28 days (the crew's oldest line is due the Friday after
+its Thursday).
+
+Tests: `src/test/registrySettingsPayRs4b.test.tsx` 13 (seen red: 13 failed before the code; the UI rows on the missing
+heading, the PUT on the MSW unhandled request, the salary groups on `expected false to be true`, the due dates on
+`wageRows is not a function`). Live `scripts/parity/s3-rs/rs4b-app.mjs` at 1280 / 390 (`out/rs4b-app-*.txt`).
+
+| row  | status                    | ref                                                                                                                  |
+| ---- | ------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| P-1  | built                     | `SettingsView.tsx` third card «Əmək & Ödəniş», icon `Wallet` (live heads order)                                      |
+| P-2  | built (AN-269)            | `optionRow('payPeriod')` Həftəlik / 2 həftəlik / Aylıq, per orchard                                                  |
+| P-3  | built (AN-270)            | toast «İşçi ödəniş dövrü: 2 həftəlik»; the same chip sends nothing                                                   |
+| P-4  | built (AN-269)            | B.e 1 .. Ş. 6, B. 0                                                                                                  |
+| P-5  | built                     | toast «İşçi ödəniş günü: B.»; Sunday stored 0                                                                        |
+| P-6  | built                     | description verbatim P:10009                                                                                         |
+| P-7  | built                     | «Bütün bağlar»: «Bağ seçin — hər bağın öz ayı»                                                                       |
+| P-8  | built (AN-273)            | «{Ay} {YYYY}-dən · {setByName} · {setAt}» + «dəyişdirilmir»                                                          |
+| P-9  | built                     | not Sahib, no month: «yazılmayıb — yalnız Sahib yazır» (live Menecer on Şamaxı)                                      |
+| P-10 | built (Q342 a)            | `SalaryStartRow.tsx` `type=month` 170×44 `max` = this month; «Təsdiqlə…» 93×44 #cbd5e1 not-allowed → #16a34a pointer |
+| P-11 | built                     | the button is disabled while empty (live: no dialog)                                                                 |
+| P-12 | built                     | `ConfirmDialog` width `salaryStart` 440 (P:4043), the text verbatim; the app frame adds the icon tile (242 high)     |
+| P-13 | built                     | «Geri» (`cancelLabel`) closes, nothing sent, the month stays                                                         |
+| P-14 | built (RC1 I-29)          | Escape and an outside click close (the app modal frame); the prototype keeps it open                                 |
+| P-15 | built (AN-273)            | PUT once (double click sends one), toast «Maaş uçotu Avqust 2026-dən başlayır», the row turns into the text          |
+| P-16 | built (AN-273)            | a 409 shows its error and refetches the row (code; no test drives the 409 from the UI)                               |
+| P-17 | built (Q342 a)            | a month after this one: the button off and «Cari aydan sonrakı ay seçilə bilməz.»; the backend 422                   |
+| P-18 | built (Q343 a)            | `SalaryStartRow` keyed by the orchard: the input is empty after a switch (live «»)                                   |
+| P-19 | built (Q341 a)            | Mühasib: «Həftəlik», «C.», the month text                                                                            |
+| P-20 | api-need (AN-109, AN-272) | the alert waits for Xəbərdarlıqlar; the hire-date label is RS1's                                                     |
+| P-21 | n-a (Q344 a)              | prototype tooling: its own localStorage                                                                              |
+| P-22 | n-a (Q344 a)              | prototype tooling                                                                                                    |
+| P-23 | n-a                       | browser storage quota; a failed request shows its error                                                              |
+
+Counts: 19 built, 1 api-need, 3 n-a (23).
+
+Readers re-checked after a save (live, 1280 and 390): the period pick changes the Kassa crew chips to «qrafik: 2
+həftəlik» and, after «Aylıq», «qrafik: aylıq (ay sonu)» (a category with its own schedule keeps «həftəlik», AN-254);
+the start month Avqust 2026 on Şamaxı brings its «Avqust / Sentyabr / Oktyabr 2026 maaşları · 3 işçi» groups into
+Kassa «Bu gün». In the mock tests: the due dates of the general schedule (monthly = the month's last day, weekly = the
+pay weekday within 7 days). Not re-checked: the salary dialog's months (`SalaryDialog.tsx`), the staff form label.
+
+Differences left: the confirm is 242 high with the app's icon tile and 39-high buttons (prototype 187 / 44); Escape
+and an outside click close it (app frame); the seed month is Oktyabr, the owner data İyul.
