@@ -170,7 +170,7 @@ function ratesOf(rate: number, rateFemale: number | null | undefined) {
 
 export const workerCategoriesHandlers = [
   // The orchard's categories in registry order; no `farmId` = every held orchard («Bütün bağlar», AN-5); the crew
-  // pickers read the same rows (`active`, `kind`), name lookups add the soft-deleted ones (`includeDeleted=true`).
+  // pickers read the same rows (`active`, `kind`); a deleted one is not listed, records keep its name (Q450 a).
   http.get(`${v1}/worker-categories`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;

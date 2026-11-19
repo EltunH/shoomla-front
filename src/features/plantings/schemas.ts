@@ -38,6 +38,11 @@ export const plantingSchema = z.object({
   id: z.string(),
   parcelId: z.string(),
   varietyId: z.string(),
+  /**
+   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-280, owner Q450 a): the variety's name when the planting was written
+   * (R-25); a deleted variety is no longer listed, so every reader of the planting shows this one. (inferred)
+   */
+  varietyName: z.string().nullable().optional(),
   /** 1-based; null = the whole row. */
   sectionIndex: z.number().int().nullable(),
   rowRanges: z.array(rowRangeSchema),
@@ -254,6 +259,8 @@ export const seasonSchema = z.object({
   id: z.string(),
   farmId: z.string(),
   productId: z.string(),
+  /** NOT IN BACKEND YET (AN-280): the product's name when the season was written (R-25). (inferred) */
+  productName: z.string().nullable().optional(),
   startOn: z.string(),
   endOn: z.string().nullable(),
   status: seasonStatusSchema,

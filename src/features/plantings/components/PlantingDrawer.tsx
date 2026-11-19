@@ -400,11 +400,23 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
   );
 
   const parcel = parcels.find((item) => item.id === parcelId);
-  const productVarieties = (varieties.data ?? []).filter(
+  const productVarieties: Pick<Variety, 'id' | 'name'>[] = (varieties.data ?? []).filter(
     (item) =>
       item.productId === productId &&
       (item.active || (isEdit && item.id === target.planting.varietyId)),
   );
+  // A deleted sort is no longer listed (owner Q450 a): an edited planting keeps its own under the stored name (AN-280).
+  if (
+    isEdit &&
+    varieties.data &&
+    productId === parcel?.productId &&
+    !varieties.data.some((item) => item.id === target.planting.varietyId)
+  ) {
+    productVarieties.push({
+      id: target.planting.varietyId,
+      name: target.planting.varietyName ?? '—',
+    });
+  }
 
   // After a «Bağ» change: that orchard's first parcel, its product and first variety once they are read (P:13449).
   useEffect(() => {
@@ -659,7 +671,7 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
     .map((item) => ({
       value: item.id,
       label: t('plantings.drawer.parcelOption', {
-        product: productName(item.productId),
+        product: productName(item.productId, item.productName),
         label: parcelLabel(item),
       }),
     }))

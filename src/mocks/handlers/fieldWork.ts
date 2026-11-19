@@ -1237,6 +1237,7 @@ export const fieldWorkHandlers = [
         names: recordNames(
           body.data.workers.map((worker) => worker.categoryId),
           body.data.staffIds,
+          line.varietyIds,
         ),
         crewText: entryCrewText({
           crew: body.data.workers.map((worker) => ({
@@ -1550,6 +1551,15 @@ export const fieldWorkHandlers = [
       status: isObservation ? (body.data.outcome ?? 'COMPLETED') : 'COMPLETED',
       actualMilli: isObservation ? null : (fact ?? null),
       harvest: isHarvest ? (body.data.harvest ?? []) : [],
+      // The split's sorts are named as they are when the fact is written (AN-280, R-25).
+      names: {
+        ...found.names,
+        ...recordNames(
+          [],
+          [],
+          (isHarvest ? (body.data.harvest ?? []) : []).map((row) => row.varietyId),
+        ),
+      },
       materials: figures.takes.map((take) => {
         const batch = db.stockBatches.find((item) => item.id === take.batchId);
         return { ...take, materialName: batch?.materialName ?? '', unit: batch?.unit ?? '' };

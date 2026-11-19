@@ -234,7 +234,7 @@ function ParcelMaturity({
                 <span className="flex-[1_1_150px] font-semibold">
                   {parcel
                     ? t('plantings.season.parcels.name', {
-                        product: productName(parcel.productId),
+                        product: productName(parcel.productId, parcel.productName),
                         label: parcelLabel(parcel),
                       })
                     : '—'}
@@ -597,7 +597,10 @@ function FarmSeasonBlocks({ farmId, farmName, canManage }: SeasonFarm & { canMan
   }
   const open = seasons.data.filter((season) => season.status === 'OPEN');
   const labelOf = (season: Season) =>
-    t('plantings.season.label', { farm: farmName, product: productName(season.productId) });
+    t('plantings.season.label', {
+      farm: farmName,
+      product: productName(season.productId, season.productName),
+    });
   const reopenNext = reopening && open.find((item) => item.productId === reopening.productId);
 
   return (
@@ -607,7 +610,7 @@ function FarmSeasonBlocks({ farmId, farmName, canManage }: SeasonFarm & { canMan
           key={season.id}
           farmId={farmId}
           label={labelOf(season)}
-          product={productName(season.productId)}
+          product={productName(season.productId, season.productName)}
           season={season}
           closed={seasons.data
             .filter((item) => item.status === 'CLOSED' && item.productId === season.productId)

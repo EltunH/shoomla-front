@@ -361,7 +361,7 @@ export function ExpenseDrawer({
     ...parcels.parcels.map((parcel) => ({
       value: parcel.id,
       label: t('fieldWork.parcelName', {
-        product: productName(parcel.productId),
+        product: productName(parcel.productId, parcel.productName),
         label: parcelLabel(parcel),
       }),
     })),

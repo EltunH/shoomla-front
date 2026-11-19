@@ -93,7 +93,7 @@ export function WriteOffRecordDialog({
     const parcel = parcels.parcels.find((item) => item.id === id);
     return parcel
       ? t('fieldWork.parcelName', {
-          product: productName(parcel.productId),
+          product: productName(parcel.productId, parcel.productName),
           label: parcelLabel(parcel),
         })
       : '';

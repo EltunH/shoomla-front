@@ -153,7 +153,7 @@ function ParcelDetail({
 }: ParcelDetailProps) {
   const { t } = useTranslation();
   const label = useParcelLabel(parcel.farmId)(parcel);
-  const product = useProductName(parcel.farmId)(parcel.productId);
+  const product = useProductName(parcel.farmId)(parcel.productId, parcel.productName);
   const tenure = useParcelTenureQuery(parcel.farmId, parcel.id);
   const [dialog, setDialog] = useState<Dialog>('none');
   const { row } = useSelectedRow(parcel.rowCount);

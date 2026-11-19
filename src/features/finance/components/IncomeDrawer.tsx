@@ -341,7 +341,11 @@ export function IncomeDrawer({
       parcels.parcels.flatMap((parcel) =>
         distinctVarietyIds(plantings.plantingsOf(parcel.id)).map((id) => [
           id,
-          { id, name: plantings.varietyName(id), product: productNameOf(parcel.productId) },
+          {
+            id,
+            name: plantings.varietyName(id),
+            product: productNameOf(parcel.productId, parcel.productName),
+          },
         ]),
       ),
     ).values(),

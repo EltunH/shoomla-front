@@ -52,7 +52,9 @@ function OrchardRows({ section, isFirst, onMore }: OrchardRowsProps) {
             <Trees aria-hidden className="size-4 shrink-0 text-brand-600" />
             <span className="text-control font-extrabold text-brand-700">{section.farmName}</span>
             <span className="text-badge text-subtle">
-              {section.groups.map((group) => productName(group.productId)).join(' · ')}
+              {section.groups
+                .map((group) => productName(group.productId, group.parcels[0]?.productName))
+                .join(' · ')}
             </span>
             <OrchardSummary rollup={section.rollup} orchardId={section.farmId} />
           </span>
@@ -71,7 +73,9 @@ function OrchardRows({ section, isFirst, onMore }: OrchardRowsProps) {
               className="flex items-center gap-[9px] text-badge font-bold tracking-[0.05em] text-ink-2 uppercase"
             >
               <Sprout aria-hidden className="size-[15px] shrink-0 text-muted" />
-              {t('land.group', { product: productName(group.productId) })}
+              {t('land.group', {
+                product: productName(group.productId, group.parcels[0]?.productName),
+              })}
               <OrchardSummary
                 rollup={section.groupTotals(group.productId)}
                 orchardId={section.farmId}
@@ -92,7 +96,9 @@ function OrchardRows({ section, isFirst, onMore }: OrchardRowsProps) {
               {/* «{fruit} ·» grey, then the live sorts (AN-41), one line; the variety band under it (P:801-803). */}
               <span role="cell" className="min-w-0">
                 <span className="block truncate text-label text-ink-3">
-                  <span className="text-subtle">{productName(parcel.productId)} ·</span>{' '}
+                  <span className="text-subtle">
+                    {productName(parcel.productId, parcel.productName)} ·
+                  </span>{' '}
                   {parcel.liveVarieties?.length ? parcel.liveVarieties.join(', ') : '—'}
                 </span>
                 <VarietyBand runs={parcel.varietyBand} className="mt-[5px] h-[7px]" />

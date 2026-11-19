@@ -232,10 +232,15 @@ describe('RS2a delete (B3)', () => {
     ).toBeTruthy();
     await user.click(within(dialog).getByRole('button', { name: 'Sil' }));
     await waitFor(() => expect(rowOf(table, used.name)).toBeUndefined());
-    const lookup = (
-      await send('sahib@shoomla.az', 'GET', '/worker-categories?farmId=f1&includeDeleted=true')
-    ).data as { id: string; active: boolean }[];
-    expect(lookup.find((row) => row.id === used.id)?.active).toBe(false);
+    // Never listed again; the lines keep the name (owner Q450 a, AN-280), `includeDeleted` is 422.
+    expect(
+      (await send('sahib@shoomla.az', 'GET', '/worker-categories?farmId=f1&includeDeleted=true'))
+        .status,
+    ).toBe(422);
+    const named = db.workEntries.filter((entry) =>
+      entry.crew.some((line) => line.categoryId === used.id),
+    );
+    for (const entry of named) expect(entry.names[used.id]).toBe(used.name);
   });
 
   test('BL-14: a category with an open wage balance blocks with the amount, «Sil» off', async () => {

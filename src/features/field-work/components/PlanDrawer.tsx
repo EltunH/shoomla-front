@@ -1196,7 +1196,7 @@ export function PlanDrawer({ farmId: entryFarmId, seesMoney, onClose }: PlanDraw
                         >
                           {t('fieldWork.plan.varieties', {
                             list: chosen.length
-                              ? chosen.map(lookups.varietyName).join(', ')
+                              ? chosen.map((id) => lookups.varietyName(id)).join(', ')
                               : t('fieldWork.plan.allVarieties'),
                           })}
                         </button>

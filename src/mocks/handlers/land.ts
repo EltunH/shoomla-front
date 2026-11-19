@@ -632,6 +632,8 @@ export const landHandlers = [
     const now = new Date().toISOString();
     const created = withFigures({
       ...fields,
+      // The product's name of the moment of writing (R-25, AN-280); a later rename or delete leaves it.
+      productName: product.name,
       rowGroups,
       id: `prc-${crypto.randomUUID()}`,
       position,

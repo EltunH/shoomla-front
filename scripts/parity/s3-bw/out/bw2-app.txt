@@ -1,0 +1,20 @@
+1280 setup: {"product":201,"productError":null,"parcel":201,"sort":201,"planting":201,"plantingVarietyName":"BW2 Sort","deletedSort":204,"deletedProduct":204,"productListed":false,"sortListed":false,"includeDeleted":422}
+1280 land: {"headers":["Alma bağı","Şaftalı bağı","BW2 Meyvə bağı"],"dashGroup":false,"bw2Row":true,"scrollWidth":1280,"clientWidth":1280,"overflow":false}
+1280 land detail: {"breadcrumbHasName":true,"dash":false,"scrollWidth":1280,"clientWidth":1280,"overflow":false}
+1280 plantings list: {"headings":["Alma","BW2 Meyvə","Şaftalı"],"seasons":["Quba Bağı · Alma · 01.01.2026 → açıq","Quba Bağı · Şaftalı · 01.01.2026 → açıq"],"bw2SortShown":true,"scrollWidth":1280,"clientWidth":1280,"overflow":false}
+1280 plantings panel: {"panel":1,"title":"BW2 Meyvə · 1-ci kvartal","rowShowsSort":true,"rowMapSegments":1,"scrollWidth":1280,"clientWidth":1280,"overflow":false}
+1280 seasons panel: {"open":1,"sortRows":["Fuji","Gala— təyin edin● davam edir","Golden","Rozblov","Cresthaven","Redhaven"],"dashRow":false,"scrollWidth":1280,"clientWidth":1280,"overflow":false}
+1280 journal: {"Sİ-007":"20.10.2026 Sİ-007 Məhsul yığımı Alma bağı · 1-ci kvartal Həmyəlidən gələnlər 8 nəfər 200 ₼ 8×25 ₼ 4 t 4 t (Golden 3 t, Fuji 1 t) tamamlandı norma altı","Sİ-024":"24.10.2026 Sİ-024 Məhsul yığımı Alma bağı · 1-ci kvartal Fuji Həmyəlidən gələnlər 4 nəfər 80 ₼ 4×20 ₼ ~1 t, Fuji — gözləyir Tamamla","Sİ-008":"22.10.2026 Sİ-008 İplə bağlama Alma bağı · 1-ci kvartal Elşən Quliyev + Rauf Hüseynov · 2 nəfər Aylıq maaşlı 2 nəfər aylıq 2 cərgə 420 metr tamamlandı","scrollWidth":1280,"clientWidth":1280,"overflow":false}
+1280 entry detail Sİ-007: {"fact":"4 t (Golden 3 t, Fuji 1 t)","crew":true,"dialogOverflow":false,"scrollWidth":1280,"clientWidth":1280,"overflow":false}
+1280 attendance: {"hasElsen":true,"hasOver":true,"dashName":false,"scrollWidth":1280,"clientWidth":1280,"overflow":false}
+1280 console errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
+390 setup: {"product":201,"productError":null,"parcel":201,"sort":201,"planting":201,"plantingVarietyName":"BW2 Sort","deletedSort":204,"deletedProduct":204,"productListed":false,"sortListed":false,"includeDeleted":422}
+390 land: {"headers":["Alma bağı","Şaftalı bağı","BW2 Meyvə bağı"],"dashGroup":false,"bw2Row":true,"scrollWidth":390,"clientWidth":390,"overflow":false}
+390 land detail: {"breadcrumbHasName":true,"dash":false,"scrollWidth":390,"clientWidth":390,"overflow":false}
+390 plantings list: {"headings":["Alma","BW2 Meyvə","Şaftalı"],"seasons":["Quba Bağı · Alma · 01.01.2026 → açıq","Quba Bağı · Şaftalı · 01.01.2026 → açıq"],"bw2SortShown":true,"scrollWidth":390,"clientWidth":390,"overflow":false}
+390 plantings panel: {"panel":1,"title":"‹ Kvartal siyahısı","rowShowsSort":true,"rowMapSegments":1,"scrollWidth":390,"clientWidth":390,"overflow":false}
+390 seasons panel: {"open":1,"sortRows":["Fuji","Gala— təyin edin● davam edir","Golden","Rozblov","Cresthaven","Redhaven"],"dashRow":false,"scrollWidth":390,"clientWidth":390,"overflow":false}
+390 journal: {"Sİ-007":"20.10.2026 Sİ-007 Məhsul yığımı Alma bağı · 1-ci kvartal Həmyəlidən gələnlər 8 nəfər 200 ₼ 8×25 ₼ 4 t 4 t (Golden 3 t, Fuji 1 t) tamamlandı norma altı","Sİ-024":"24.10.2026 Sİ-024 Məhsul yığımı Alma bağı · 1-ci kvartal Fuji Həmyəlidən gələnlər 4 nəfər 80 ₼ 4×20 ₼ ~1 t, Fuji — gözləyir Tamamla","Sİ-008":"22.10.2026 Sİ-008 İplə bağlama Alma bağı · 1-ci kvartal Elşən Quliyev + Rauf Hüseynov · 2 nəfər Aylıq maaşlı 2 nəfər aylıq 2 cərgə 420 metr tamamlandı","scrollWidth":390,"clientWidth":390,"overflow":false}
+390 entry detail Sİ-007: {"fact":"4 t (Golden 3 t, Fuji 1 t)","crew":true,"dialogOverflow":false,"scrollWidth":390,"clientWidth":390,"overflow":false}
+390 attendance: {"hasElsen":true,"hasOver":true,"dashName":false,"scrollWidth":390,"clientWidth":390,"overflow":false}
+390 console errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]

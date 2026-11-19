@@ -2,8 +2,8 @@
 // Backend Handoff.md:410 «BÜTÜN kataloqlara şamil»): an open balance / stock blocks; a used row (records, zero balance)
 // warns with the count and is soft-deleted (R-33: the list and the pickers lose it, the records keep its id and name); a
 // row nothing uses is deleted freely. Owner Q222, Q230, Q274, Q276, Q278, Q282 «Tövsiyəm» b; a material blocks only on
-// stock or a seedling in a live planting (3.07-materials.md:34). Name lookups read the soft-deleted rows with
-// `includeDeleted=true` (switched off there), the registry lists never (PLAN-registry R-g).
+// stock or a seedling in a live planting (3.07-materials.md:34). A soft-deleted row is never listed again; the records
+// keep its name (owner Q450 a, AN-280), and `includeDeleted` is 422 (S3 BW2b).
 import { db } from '@/mocks/db';
 import { TASK_TYPES } from '@/mocks/fieldWork';
 import { PRODUCTS, USERS } from '@/mocks/fixtures';
@@ -45,28 +45,30 @@ describe('RCV-1 B3: a used row warns and is soft-deleted', () => {
     expect((await owner('DELETE', `/product-categories/${sirf.id}`)).status).toBe(404);
   });
 
-  test('D-2 (Q230 b): a used sort: impact count, soft delete, the planting keeps its id and the lookup its name', async () => {
+  test('D-2 (Q230 b, Q450 a): a used sort: impact count, soft delete, the planting keeps its id and name', async () => {
     const aport = userVariety('f1', 'prd-f1-alma', 'Aport');
     VARIETIES.push(aport);
     const seed = db.plantings.find((planting) => planting.varietyId === 'var-f1-gala')!;
-    db.plantings.push({ ...seed, id: 'planting-aport', varietyId: aport.id });
+    db.plantings.push({ ...seed, id: 'planting-aport', varietyId: aport.id, varietyName: 'Aport' });
     expect((await owner('GET', `/varieties/${aport.id}/delete-impact`)).data).toEqual({
       linkedCount: 1,
       blocked: false,
     });
     expect((await owner('DELETE', `/varieties/${aport.id}`)).status).toBe(204);
     expect(await names('sahib@shoomla.az', '/varieties?farmId=f1')).not.toContain('Aport');
-    const lookup = (await owner('GET', '/varieties?farmId=f1&includeDeleted=true')).data as Row[];
-    expect(lookup.find((row) => row.id === aport.id)).toMatchObject({
-      name: 'Aport',
-      active: false,
+    expect((await owner('GET', '/varieties?farmId=f1&includeDeleted=true')).status).toBe(422);
+    const plantings = (await owner('GET', '/plantings?farmId=f1')).data as {
+      id: string;
+      varietyId: string;
+      varietyName: string;
+    }[];
+    expect(plantings.find((planting) => planting.id === 'planting-aport')).toMatchObject({
+      varietyId: aport.id,
+      varietyName: 'Aport',
     });
-    expect(db.plantings.find((planting) => planting.id === 'planting-aport')?.varietyId).toBe(
-      aport.id,
-    );
   });
 
-  test('D-3 (Q274 b): a product kvartals use: impact count, soft delete, kept for the name lookup', async () => {
+  test('D-3 (Q274 b, Q450 a): a product kvartals use: impact count, soft delete, the kvartals keep its name', async () => {
     const gilas = PRODUCTS.find((product) => product.id === 'prd-f4-gilas')!;
     const impact = (await send('sezon@shoomla.az', 'GET', `/products/${gilas.id}/delete-impact`))
       .data as { linkedCount: number; blocked: boolean };
@@ -74,17 +76,19 @@ describe('RCV-1 B3: a used row warns and is soft-deleted', () => {
     expect(impact.linkedCount).toBeGreaterThan(0);
     expect((await send('sezon@shoomla.az', 'DELETE', `/products/${gilas.id}`)).status).toBe(204);
     expect(await names('sezon@shoomla.az', '/products?farmId=f4')).not.toContain('Gilas');
-    const lookup = (
-      await send('sezon@shoomla.az', 'GET', '/products?farmId=f4&includeDeleted=true')
-    ).data as Row[];
-    expect(lookup.find((row) => row.id === gilas.id)).toMatchObject({
-      name: 'Gilas',
-      active: false,
-    });
-    expect(db.parcels.some((parcel) => parcel.productId === gilas.id)).toBe(true);
+    expect(
+      (await send('sezon@shoomla.az', 'GET', '/products?farmId=f4&includeDeleted=true')).status,
+    ).toBe(422);
+    const parcels = (await send('sezon@shoomla.az', 'GET', '/parcels?farmId=f4')).data as {
+      productId: string;
+      productName: string;
+    }[];
+    const kept = parcels.filter((parcel) => parcel.productId === gilas.id);
+    expect(kept.length).toBeGreaterThan(0);
+    for (const parcel of kept) expect(parcel.productName).toBe('Gilas');
   });
 
-  test('D-4 (Q276 b): a task with work lines: impact count, soft delete, kept for the field-work lookup', async () => {
+  test('D-4 (Q276 b, Q450 a): a task with work lines: impact count, soft delete, the lines keep its name', async () => {
     const net = TASK_TYPES.find((item) => item.farmId === 'f2' && item.name === 'Tor çəkmə')!;
     expect((await owner('GET', `/task-types/${net.id}/delete-impact`)).data).toEqual({
       linkedCount: 2,
@@ -92,11 +96,10 @@ describe('RCV-1 B3: a used row warns and is soft-deleted', () => {
     });
     expect((await owner('DELETE', `/task-types/${net.id}`)).status).toBe(204);
     expect(await names('sahib@shoomla.az', '/task-types?farmId=f2')).not.toContain('Tor çəkmə');
-    const lookup = (await owner('GET', '/task-types?farmId=f2&includeDeleted=true')).data as Row[];
-    expect(lookup.find((row) => row.id === net.id)).toMatchObject({
-      name: 'Tor çəkmə',
-      active: false,
-    });
+    expect((await owner('GET', '/task-types?farmId=f2&includeDeleted=true')).status).toBe(422);
+    const lines = db.workEntries.filter((entry) => entry.taskTypeId === net.id);
+    expect(lines).toHaveLength(2);
+    for (const line of lines) expect(line.taskName).toBe('Tor çəkmə');
   });
 
   test('D-5 (Q282 b): a finance category with records: impact count, soft delete, the record keeps its name', async () => {

@@ -6,6 +6,7 @@
 // OWNER-QERARLAR.md:482 (Q305 b).
 import { screen, waitFor, within } from '@testing-library/react';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { db } from '@/mocks/db';
 import { EMPLOYEES } from '@/mocks/fieldWork';
 import { USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
@@ -323,16 +324,15 @@ describe('RS1a delete (B3, Q305 b)', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Sil' }));
     expect(await screen.findByText('Elnur Məmmədov silindi')).toBeTruthy();
     await waitFor(() => expect(rowOf(table, 'Elnur Məmmədov')).toBeUndefined());
-    // Soft delete: still in the store, switched off, for the old lines' names.
+    // Soft delete: switched off and never listed again; the old lines keep the name (owner Q450 a, AN-280).
     expect(EMPLOYEES.find((item) => item.id === 'emp-f1-3')?.active).toBe(false);
-    const lookup = await send(
-      'sahib@shoomla.az',
-      'GET',
-      '/employees?farmId=f1&includeDeleted=true',
-    );
-    expect((lookup.data as { id: string; name: string }[]).map((row) => row.id)).toContain(
-      'emp-f1-3',
-    );
+    expect(
+      (await send('sahib@shoomla.az', 'GET', '/employees?farmId=f1&includeDeleted=true')).status,
+    ).toBe(422);
+    // Elnur is the driver of the two lines, which store his name (`driverName`).
+    const lines = db.workEntries.filter((entry) => entry.driverId === 'emp-f1-3');
+    expect(lines).toHaveLength(2);
+    for (const line of lines) expect(line.driverName).toBe('Elnur Məmmədov');
   });
 
   test('S-22: a person nothing names is «sərbəst silinir» and removed', async () => {

@@ -471,6 +471,13 @@ const seedProducts = (): ProductRecord[] =>
  */
 export const PRODUCTS: ProductRecord[] = seedProducts();
 
+/**
+ * A seed product's name, which the seed parcels and seasons store (AN-280, R-25). Read from the seed, not PRODUCTS: the
+ * mock reset reseeds the parcels before it resets the products, after a test may have renamed one.
+ */
+export const seedProductName = (id: string) =>
+  PRODUCT_SEED.find(([productId]) => productId === id)?.[2] ?? null;
+
 /** Back to the seed (mock reset). */
 export function resetProducts() {
   PRODUCTS.splice(0, PRODUCTS.length, ...seedProducts());
@@ -534,6 +541,7 @@ function parcelSeed(
     status: 'ACTIVE',
     createdAt: STAMP,
     updatedAt: STAMP,
+    productName: seedProductName(seed.productId),
     ...seed,
   };
 }

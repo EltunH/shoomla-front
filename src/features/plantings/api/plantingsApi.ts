@@ -78,9 +78,9 @@ export const plantingsApi = {
     }),
   seasons: (farmId: string, signal?: AbortSignal) =>
     apiAllPages('/seasons', seasonSchema, { farmId }, signal),
-  // With the soft-deleted sorts (switched off): plantings keep their names (AN-218, owner Q230 b); pickers read `active`.
+  // Live and switched-off sorts; a deleted one is no longer listed, plantings keep its name (AN-280, owner Q450 a).
   varieties: (farmId: string, signal?: AbortSignal) =>
-    apiAllPages('/varieties', varietySchema, { farmId, includeDeleted: 'true' }, signal),
+    apiAllPages('/varieties', varietySchema, { farmId }, signal),
   summary: (farmId: string, signal?: AbortSignal) =>
     apiAllPages('/plantings/parcel-summary', parcelPlantingSummarySchema, { farmId }, signal),
   kpis: (farmId: string | null, signal?: AbortSignal) =>

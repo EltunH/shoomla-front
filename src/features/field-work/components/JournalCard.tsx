@@ -298,7 +298,9 @@ export function JournalCard({
                   const isPending = entry.status === 'PENDING';
                   const isCancelled = entry.status === 'CANCELLED';
                   const rowsText = formatRows(entry.rowRanges);
-                  const varieties = entry.varietyIds.map(lookups.varietyName).join(', ');
+                  const varieties = entry.varietyIds
+                    .map((id) => lookups.varietyName(id, entry.names[id]))
+                    .join(', ');
                   const sub = [rowsText && t('fieldWork.rowsShort', { rows: rowsText }), varieties]
                     .filter(Boolean)
                     .join(' · ');

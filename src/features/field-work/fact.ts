@@ -15,7 +15,7 @@ const amount = (milli: number, unit: string | null) =>
 export function factText(
   entry: WorkEntry,
   unit: string | null,
-  varietyName: (varietyId: string) => string,
+  varietyName: (varietyId: string, stored?: string | null) => string,
   t: TFunction,
 ): string {
   if (entry.status === 'CANCELLED') {
@@ -35,7 +35,7 @@ export function factText(
   if (entry.actualMilli === null && !note && entry.imported) return t('fieldWork.import.oldRecord');
   if (entry.actualMilli === null) return isDone && note ? note : '—';
   const split = entry.harvest.length
-    ? ` (${entry.harvest.map((row) => `${varietyName(row.varietyId)} ${formatWeight(row.quantityGram)}`).join(', ')})`
+    ? ` (${entry.harvest.map((row) => `${varietyName(row.varietyId, entry.names[row.varietyId])} ${formatWeight(row.quantityGram)}`).join(', ')})`
     : '';
   return `${amount(entry.actualMilli, unit)}${split}${note ? ` · ${note}` : ''}`;
 }

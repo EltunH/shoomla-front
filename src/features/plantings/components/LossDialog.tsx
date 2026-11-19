@@ -193,7 +193,7 @@ export function LossDialog({
   });
 
   const parcelValue = t('plantings.lossDialog.parcelValue', {
-    product: productName(parcel.productId),
+    product: productName(parcel.productId, parcel.productName),
     label: parcelLabel(parcel),
   });
   const section =
@@ -347,7 +347,7 @@ export function LossDialog({
                     {moveTargets.map((item) => (
                       <option key={item.id} value={item.id}>
                         {t('plantings.lossDialog.targetOption', {
-                          product: productName(item.productId),
+                          product: productName(item.productId, item.productName),
                           label: parcelLabel(item),
                         })}
                       </option>
@@ -375,7 +375,7 @@ export function LossDialog({
               <p className="text-badge leading-normal font-semibold text-info">
                 {t('plantings.lossDialog.targetHint', {
                   parcel: t('plantings.lossDialog.parcelValue', {
-                    product: productName(target.productId),
+                    product: productName(target.productId, target.productName),
                     label: parcelLabel(target),
                   }),
                   rows: target.rowCount,

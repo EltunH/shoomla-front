@@ -48,7 +48,9 @@ export function EntryDetailDialog({
     }) > 0;
   const unit = lookups.taskUnit(entry);
   const rows = formatRows(entry.rowRanges);
-  const varieties = entry.varietyIds.map(lookups.varietyName).join(', ');
+  const varieties = entry.varietyIds
+    .map((id) => lookups.varietyName(id, entry.names[id]))
+    .join(', ');
   const place = [
     lookups.parcelName(entry.parcelId, entry.parcelNo),
     rows && t('fieldWork.rowsShort', { rows }),

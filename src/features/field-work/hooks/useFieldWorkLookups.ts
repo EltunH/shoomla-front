@@ -31,7 +31,7 @@ export function useFieldWorkLookups(farmId: string) {
     // An archived parcel is no longer in the active list: the line keeps its position snapshot (PF F-r).
     if (!parcel) return parcelLabel({ position: parcelNo });
     return t('fieldWork.parcelName', {
-      product: productName(parcel.productId),
+      product: productName(parcel.productId, parcel.productName),
       label: parcelLabel(parcel),
     });
   };

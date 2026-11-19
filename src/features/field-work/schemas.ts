@@ -126,7 +126,7 @@ const rowRangeSchema = z.object({ fromRow: z.number().int(), toRow: z.number().i
 
 /**
  * NOT IN BACKEND YET (docs/API_NEEDS.md AN-280, owner Q450 a, BR-22): the names of the catalogue rows a record points
- * at (crew categories, monthly staff), by id, as the row was named when the record was written (R-25). A deleted row
+ * at (crew categories, monthly staff, sorts), by id, as the row was named when the record was written (R-25). A deleted row
  * is never listed again, so history reads its name here; the pickers read the live lists.
  */
 export const recordNamesSchema = z.record(z.string(), z.string());
@@ -247,7 +247,7 @@ export const workEntrySchema = z.object({
     .nullable(),
   crew: z.array(crewLineSchema),
   staffIds: z.array(z.string()),
-  /** Names of the crew categories and the staff of the line (AN-280). */
+  /** Names of the crew categories, the staff and the sorts (`varietyIds`, harvest split) of the line (AN-280). */
   names: recordNamesSchema,
   /** The stored crew text (`w.crew`, P:14185; AN-190): «{name} {n} nəfər» or «{A} + {B} · {n} nəfər», '' with none. */
   crewText: z.string(),

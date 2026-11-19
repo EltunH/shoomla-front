@@ -56,7 +56,7 @@ type ParcelGroupsProps = {
   farmName?: string;
   parcels: Parcel[];
   plantingsOf: (parcelId: string) => Planting[];
-  varietyName: (varietyId: string) => string;
+  varietyName: (varietyId: string, stored?: string | null) => string;
   /** Live trees, maturity and harvest per parcel (AN-13, AN-30, AN-44); undefined while loading or failed. */
   summaryOf: (parcelId: string) => ParcelPlantingSummary | undefined;
   search: string;
@@ -91,14 +91,14 @@ export function ParcelGroups({
   const productName = useProductName(farmId);
 
   const rows = parcels.map((parcel) => {
-    const names = distinctVarietyIds(plantingsOf(parcel.id)).map(varietyName);
+    const names = distinctVarietyIds(plantingsOf(parcel.id)).map((id) => varietyName(id));
     const varieties = names.length ? names.join(' · ') : t('plantings.list.noPlanting');
     return {
       parcel,
       names,
       varieties,
       label: parcelLabel(parcel),
-      product: productName(parcel.productId),
+      product: productName(parcel.productId, parcel.productName),
     };
   });
   // Product name, then parcel name with numbers in order (P:16681); the backend order is the catalogue's.
@@ -112,12 +112,12 @@ export function ParcelGroups({
         a.label.localeCompare(b.label, 'az', { numeric: true }),
     );
   // Group consecutive rows of one product.
-  const groups: { productId: string; rows: typeof visible }[] = [];
+  const groups: { productId: string; product: string; rows: typeof visible }[] = [];
   for (const row of visible) {
     if (onlyProduct !== undefined && row.product !== onlyProduct) continue;
     const last = groups.at(-1);
     if (last?.productId === row.parcel.productId) last.rows.push(row);
-    else groups.push({ productId: row.parcel.productId, rows: [row] });
+    else groups.push({ productId: row.parcel.productId, product: row.product, rows: [row] });
   }
 
   return (
@@ -130,8 +130,8 @@ export function ParcelGroups({
       )}
       {groups.map((group) => {
         const title = farmName
-          ? t('plantings.list.farmGroup', { farm: farmName, product: productName(group.productId) })
-          : productName(group.productId);
+          ? t('plantings.list.farmGroup', { farm: farmName, product: group.product })
+          : group.product;
         return (
           <section key={group.productId} aria-label={title}>
             <h3 className="border-t border-divider bg-canvas px-4 py-[7px] text-caption font-extrabold tracking-[0.06em] text-brand-700 uppercase">

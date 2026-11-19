@@ -16,6 +16,6 @@ export function ParcelVarieties({
 }) {
   const data = usePlantingsByParcel(farmId);
   if (data.isPending || data.error) return '—';
-  const names = distinctVarietyIds(data.plantingsOf(parcelId)).map(data.varietyName);
+  const names = distinctVarietyIds(data.plantingsOf(parcelId)).map((id) => data.varietyName(id));
   return names.length ? names.join(', ') : emptyText;
 }

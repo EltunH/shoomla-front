@@ -83,7 +83,9 @@ function OrchardCards({ section, isFirst, onMore }: OrchardCardsProps) {
             className={`m-0.5 mb-[9px] ${index > 0 ? 'mt-5' : ''} flex items-center gap-2 rounded-lg bg-hairline px-3 py-2 text-badge font-bold tracking-[0.05em] text-ink-2 uppercase`}
           >
             <Sprout aria-hidden className="size-[15px] shrink-0 text-muted" />
-            {t('land.group', { product: productName(group.productId) })}
+            {t('land.group', {
+              product: productName(group.productId, group.parcels[0]?.productName),
+            })}
             <OrchardSummary
               rollup={section.groupTotals(group.productId)}
               orchardId={section.farmId}
@@ -94,7 +96,10 @@ function OrchardCards({ section, isFirst, onMore }: OrchardCardsProps) {
             {group.shown.map((parcel) => (
               <li key={parcel.id}>
                 <Link to={ROUTES.parcel(parcel.id)} className={CARD}>
-                  <CardBody parcel={parcel} productName={productName(parcel.productId)} />
+                  <CardBody
+                    parcel={parcel}
+                    productName={productName(parcel.productId, parcel.productName)}
+                  />
                 </Link>
               </li>
             ))}

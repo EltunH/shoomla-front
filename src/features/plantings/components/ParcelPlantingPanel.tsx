@@ -27,7 +27,7 @@ type ParcelPlantingPanelProps = {
   plantings: Planting[];
   /** Header figures of the parcel (AN-13, AN-30, AN-44); undefined while loading. */
   summary: ParcelPlantingSummary | undefined;
-  varietyName: (varietyId: string) => string;
+  varietyName: (varietyId: string, stored?: string | null) => string;
   varietyColor: (varietyId: string) => string;
   tab: PanelTab;
   onTab: (tab: PanelTab) => void;
@@ -244,7 +244,7 @@ function RowMap({
 }: {
   parcel: Parcel;
   plantings: Planting[];
-  varietyName: (varietyId: string) => string;
+  varietyName: (varietyId: string, stored?: string | null) => string;
   varietyColor: (varietyId: string) => string;
 }) {
   const { t } = useTranslation();
@@ -301,7 +301,7 @@ function RowMap({
             style={{ background: varietyColor(planting.varietyId) }}
           />
           <span className="flex-none text-label font-semibold text-ink-3">
-            {varietyName(planting.varietyId)}
+            {varietyName(planting.varietyId, planting.varietyName)}
           </span>
           <span className="text-[11px] text-subtle tnum">
             {t('plantings.rowMap.legend', {
@@ -377,7 +377,7 @@ export function ParcelPlantingPanel({
   const terms = termVars(useTerm(farmId));
   const listTerms = termVars(useTerm());
   const productName = useProductName(farmId);
-  const product = productName(parcel.productId);
+  const product = productName(parcel.productId, parcel.productName);
   const area = t('land.kpi.hectares', { value: formatHectares(parcel.areaM2, { digits: 2 }) });
   const title = t('plantings.panel.title', { product, label: parcelLabel(parcel) });
   const hasPlanting = plantings.length > 0;
@@ -448,7 +448,7 @@ export function ParcelPlantingPanel({
             <PlantingRow
               key={planting.id}
               planting={planting}
-              name={varietyName(planting.varietyId)}
+              name={varietyName(planting.varietyId, planting.varietyName)}
               color={varietyColor(planting.varietyId)}
               productName={product}
               terms={terms}

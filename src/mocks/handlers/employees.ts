@@ -169,7 +169,7 @@ const findPerson = (request: Request, id: unknown) =>
 
 export const employeesHandlers = [
   // The orchard's staff in registry order; no `farmId` = every held orchard («Bütün bağlar», AN-5); the pickers read
-  // the same rows (`active`), name lookups add the soft-deleted ones (`includeDeleted=true`).
+  // the same rows (`active`); a deleted person is not listed, records keep the name (`includeDeleted` is 422, Q450 a).
   http.get(`${v1}/employees`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;

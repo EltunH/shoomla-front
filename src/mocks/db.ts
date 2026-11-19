@@ -16,6 +16,7 @@ import {
 import { parcelFigures } from './land';
 import { createdNote } from './parcelNotes';
 import { similarTo } from './names';
+import { apiError } from './respond';
 import { seedAttendanceDays } from './attendance';
 import {
   resetEmployees,
@@ -333,8 +334,9 @@ export function softDelete(row: { id: string; active?: boolean }) {
 }
 
 /**
- * A registry list: the live rows; `includeDeleted=true` (name lookups) adds the soft-deleted ones, switched off;
- * `similarTo` keeps the live rows whose name only looks like it (Z-18, 3.10-registry.md:95).
+ * A registry list: the live rows (switched-off ones included, `active: false`); a deleted row is never listed, records
+ * keep its name (owner Q450 a, AN-280), so `includeDeleted` is 422 like the backend's. `similarTo` keeps the live rows
+ * whose name only looks like it (Z-18, 3.10-registry.md:95).
  */
 export function listed<T extends { id: string }>(
   request: Request,
@@ -342,11 +344,15 @@ export function listed<T extends { id: string }>(
   nameOf: (row: T) => string = (row) => (row as T & { name: string }).name,
 ) {
   const params = new URL(request.url).searchParams;
+  // MSW answers with a Response thrown by a handler (msw `RequestHandler.run`), so every list caller gets the 422.
+  if (params.has('includeDeleted'))
+    // oxlint-disable-next-line typescript/only-throw-error
+    throw apiError(422, 'VALIDATION', 'includeDeleted is not supported', {
+      details: { field: 'includeDeleted' },
+    });
   const typed = params.get('similarTo');
   if (typed !== null) return similarTo(rows.filter(isLive), typed, nameOf);
-  return params.get('includeDeleted') === 'true'
-    ? rows.toSorted((a, b) => Number(!isLive(a)) - Number(!isLive(b)))
-    : rows.filter(isLive);
+  return rows.filter(isLive);
 }
 
 export function replaceParty(next: Party) {

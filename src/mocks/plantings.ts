@@ -13,7 +13,7 @@ import type {
   SeasonStatusDetail,
   Variety,
 } from '@/features/plantings';
-import { PRODUCTS, STAMP } from './fixtures';
+import { PRODUCTS, seedProductName, STAMP } from './fixtures';
 import { parcelRows } from './land';
 
 // What the backend computes in SQL (planting_tree_count, live = recorded - losses; PP:45, PP:70) and its R-15 /
@@ -192,6 +192,16 @@ const seedVarieties = (): VarietyRecord[] => [
 
 export const VARIETIES: VarietyRecord[] = seedVarieties();
 
+/**
+ * A seed sort's name, which the seed plantings store (AN-280, R-25). Read from the seed, not VARIETIES: the mock reset
+ * reseeds the plantings before it resets the sorts, after a test may have renamed one.
+ */
+const seedVarietyName = (id: string) =>
+  seedVarieties().find((item) => item.id === id)?.name ?? null;
+
+/** The sort's name a record stores when it is written (AN-280, R-25): a later rename or delete leaves it. */
+export const varietyNameOf = (id: string) => VARIETIES.find((item) => item.id === id)?.name ?? null;
+
 /** Back to the seed (mock reset): drops the varieties a test or a session added, undoes registry edits. */
 export function resetVarieties() {
   VARIETIES.splice(0, VARIETIES.length, ...seedVarieties());
@@ -227,6 +237,7 @@ function seed(
     id,
     parcelId,
     varietyId,
+    varietyName: seedVarietyName(varietyId),
     sectionIndex,
     rowRanges,
     plantDate,
@@ -353,6 +364,7 @@ export function seedSeasons(): Season[] {
     id,
     farmId,
     productId,
+    productName: seedProductName(productId),
     startOn,
     endOn,
     status: endOn ? 'CLOSED' : 'OPEN',

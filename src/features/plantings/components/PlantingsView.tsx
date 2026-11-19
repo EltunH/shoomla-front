@@ -119,6 +119,10 @@ function OrchardPlantings({
     replantFor && selected
       ? data.plantingsOf(selected.id).find((planting) => planting.id === replantFor.plantingId)
       : undefined;
+  const voidPlanting =
+    voidFor && selected
+      ? data.plantingsOf(selected.id).find((planting) => planting.id === voidFor.plantingId)
+      : undefined;
 
   if (data.isPending) return <ListSkeleton rows={5} />;
   if (data.error) return <ErrorState error={data.error} onRetry={data.retry} />;
@@ -178,7 +182,7 @@ function OrchardPlantings({
           farmId={farmId}
           planting={lossFor}
           parcel={selected}
-          varietyName={data.varietyName(lossFor.varietyId)}
+          varietyName={data.varietyName(lossFor.varietyId, lossFor.varietyName)}
           // Archived parcels take no new trees (P:13615, backend R-f).
           moveTargets={data.parcels.filter(
             (parcel) => parcel.id !== selected.id && parcel.status === 'ACTIVE',
@@ -191,9 +195,9 @@ function OrchardPlantings({
           farmId={farmId}
           farmName={farmName}
           planting={deleteFor}
-          varietyName={data.varietyName(deleteFor.varietyId)}
+          varietyName={data.varietyName(deleteFor.varietyId, deleteFor.varietyName)}
           parcelName={t('plantings.deleteDialog.parcel', {
-            product: productName(selected.productId),
+            product: productName(selected.productId, selected.productName),
             label: parcelLabel(selected),
           })}
           onClose={() => setDeleteFor(null)}
@@ -203,9 +207,9 @@ function OrchardPlantings({
         <ReplantDialog
           farmId={farmId}
           loss={replantFor}
-          varietyName={data.varietyName(replantPlanting.varietyId)}
+          varietyName={data.varietyName(replantPlanting.varietyId, replantPlanting.varietyName)}
           parcelName={t('plantings.drawer.parcelOption', {
-            product: productName(selected.productId),
+            product: productName(selected.productId, selected.productName),
             label: parcelLabel(selected),
           })}
           onClose={() => setReplantFor(null)}
@@ -215,10 +219,7 @@ function OrchardPlantings({
         <LossVoidDialog
           farmId={farmId}
           loss={voidFor}
-          varietyName={data.varietyName(
-            data.plantingsOf(selected.id).find((planting) => planting.id === voidFor.plantingId)
-              ?.varietyId ?? '',
-          )}
+          varietyName={data.varietyName(voidPlanting?.varietyId ?? '', voidPlanting?.varietyName)}
           onClose={() => setVoidFor(null)}
         />
       )}
@@ -316,10 +317,10 @@ function useMergedGroups(farms: Farm[], search: string) {
     const parcelLabel = parcelLabelOf(t, termsOf(settings?.[farmIndex], t).level2);
     return [...(parcels[farmIndex]?.data ?? []), ...(archived[farmIndex]?.data ?? [])].flatMap(
       (parcel) => {
-        const productName = productNames.get(parcel.productId) ?? '—';
+        const productName = parcel.productName ?? productNames.get(parcel.productId) ?? '—';
         const names = (plantings[farmIndex]?.data ?? [])
           .filter((planting) => planting.parcelId === parcel.id)
-          .map((planting) => varietyNames.get(planting.varietyId) ?? '');
+          .map((planting) => planting.varietyName ?? varietyNames.get(planting.varietyId) ?? '');
         const varieties = names.length
           ? [...new Set(names)].join(' · ')
           : t('plantings.list.noPlanting');

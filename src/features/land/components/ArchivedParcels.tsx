@@ -73,7 +73,7 @@ function ArchivedRow({ parcel, farmName, canWrite, showNoRestore }: ArchivedRowP
   const { t } = useTranslation();
   const label = useParcelLabel(parcel.farmId)(parcel);
   const productName = useProductName(parcel.farmId);
-  const name = `${t('land.group', { product: productName(parcel.productId) })} · ${label}`;
+  const name = `${t('land.group', { product: productName(parcel.productId, parcel.productName) })} · ${label}`;
   return (
     <li
       data-testid="archived-row"

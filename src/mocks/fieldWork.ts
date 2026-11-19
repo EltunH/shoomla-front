@@ -1,5 +1,6 @@
 import type { TaskType, WorkEntry, WorkerCategory } from '@/features/field-work';
 import { MACHINES } from './machinery';
+import { varietyNameOf } from './plantings';
 
 // Field-work catalogues, journal seed and the backend's computations (wage split, norm median), reproduced for the
 // mock only. App code never does this: it renders the API figures (FIELD_WORK_SPEC section 7).
@@ -350,14 +351,19 @@ export function staffNameOf(id: string | null | undefined) {
 }
 
 /**
- * The names a record stores for the categories and staff it points at, taken when it is written (R-25; owner Q450 a,
- * AN-280): a later rename or delete leaves them.
+ * The names a record stores for the categories, staff and sorts it points at, taken when it is written (R-25; owner
+ * Q450 a, AN-280): a later rename or delete leaves them.
  */
-export function recordNames(categoryIds: readonly string[], staffIds: readonly string[]) {
+export function recordNames(
+  categoryIds: readonly string[],
+  staffIds: readonly string[],
+  varietyIds: readonly string[] = [],
+) {
   const names: Record<string, string> = {};
   for (const id of categoryIds)
     names[id] = WORKER_CATEGORIES.find((item) => item.id === id)?.name ?? '—';
   for (const id of staffIds) names[id] = staffNameOf(id) ?? '—';
+  for (const id of varietyIds) names[id] = varietyNameOf(id) ?? '—';
   return names;
 }
 
@@ -530,6 +536,7 @@ function entry(seed: EntrySeed): StoredWorkEntry {
     names: recordNames(
       crew.map((line) => line.categoryId),
       seed.staffIds ?? [],
+      [...(seed.varietyIds ?? []), ...(seed.harvest ?? []).map((row) => row.varietyId)],
     ),
     crewText: entryCrewText({ crew, staffIds: seed.staffIds ?? [] }),
     planLineCount: lines,

@@ -19,7 +19,7 @@ function SeasonCard({ farmId, farmName, season }: SeasonFarm & { season: Season 
       <p className="truncate text-compact font-bold text-ink tnum">
         {t('plantings.season.open', {
           farm: farmName,
-          product: productName(season.productId),
+          product: productName(season.productId, season.productName),
           start: formatDate(season.startOn),
         })}
       </p>

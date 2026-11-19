@@ -26,6 +26,7 @@ import {
   setHarvestDone,
   windowKey,
   VARIETIES,
+  varietyNameOf,
   withCounts,
 } from '../plantings';
 import { FARMS, PRODUCTS } from '../fixtures';
@@ -662,6 +663,8 @@ export const plantingsHandlers = [
     const created = split.groups.map((group) => ({
       ...fields,
       ...group,
+      // The sort's name of the moment of writing (R-25, AN-280).
+      varietyName: varietyNameOf(group.varietyId),
       id: `pl-${crypto.randomUUID()}`,
       lifespanDefault: LIFESPAN_DEFAULTS[productId] ?? null,
       createdAt: now,
@@ -710,16 +713,23 @@ export const plantingsHandlers = [
     const [firstGroup, ...rest] = split.groups;
     const stamp = new Date(Math.max(Date.now(), Date.parse(updatedAt) + 1)).toISOString();
     // An empty lifespan keeps the edited planting's own one; split-off groups take the default (P:13481, AN-137).
+    const nextVarietyId = firstGroup?.varietyId ?? fields.varietyId;
     const next = {
       ...found.record,
       ...fields,
       ...firstGroup,
+      // A kept sort keeps its stored name (R-25); a changed one is named as it is now (AN-280).
+      varietyName:
+        nextVarietyId === found.record.varietyId
+          ? found.record.varietyName
+          : varietyNameOf(nextVarietyId),
       lifespanYears: firstGroup?.lifespanYears ?? found.record.lifespanYears,
       updatedAt: stamp,
     };
     const added = rest.map((group) => ({
       ...next,
       ...group,
+      varietyName: varietyNameOf(group.varietyId),
       id: `pl-${crypto.randomUUID()}`,
       mode: 'RETROSPECTIVE' as const,
       createdAt: stamp,
@@ -1012,6 +1022,9 @@ export const plantingsHandlers = [
     // The next season opens the day after the end (PM:239).
     const next = {
       ...season,
+      // A new record: the product's name of today (R-25, AN-280).
+      productName:
+        PRODUCTS.find((item) => item.id === season.productId)?.name ?? season.productName,
       id: `sz-${crypto.randomUUID()}`,
       startOn: nextDay(endOn),
       endOn: null,

@@ -1884,3 +1884,20 @@ proto|app [width]`).
 - Tövsiyəm: b (Z-18 wants the warning wherever a similar name is created; c only blocks names the backend accepts).
   Built: c (`SearchSelect` is shared by every picker; a slice of its own with Q436).
 - Cavab:
+
+### Q463 - BW2b: a product or sort renamed in the registry: do the kvartals, seasons and plantings written before keep the old name?
+
+- Added 2026-11-19 (slice BW2b, owner Q450 a, BR-22). Records now store the catalogue name they were written with
+  (R-25, R-55 `Backend Handoff.md:306` «yazılma anındakı ad ... kağız-dəftər»; BR-22 «a deleted or renamed row still
+  reads right in old records»). BW2b applies it to the kvartal (`productName`), the season (`productName`) and the
+  planting (`varietyName`) too, so a rename of «Gilas» to «Albalı-Gilas» leaves «Gilas bağı» on the land list and the
+  plantings list for every kvartal written before; a kvartal added after it carries the new name, and a group header
+  reads its first kvartal. Before BW2b the RC3 rule was «show the new name after a rename (ids)» (RC3 inventory R-4,
+  test R-5, which BW2b changed). Choices: a) every record keeps its written name (as built); b) the kvartal and the
+  season (registry-like rows that live on) show the product's current name while it exists and the stored one only
+  after the product is deleted; plantings, work lines and finance records keep their written name (history); c) a
+  rename also rewrites the stored names (backend migration on rename). Default: a.
+- Tövsiyəm: b (a typo fix in «Məhsullar» should reach the land list; a kvartal is not a history line, and with a the
+  group header and new kvartals of one product can read two names). Built: a (`useProductName` reads the stored name
+  first; b is a one-line order change in `useProductName` for the parcel and season readers plus R-5 back).
+- Cavab:

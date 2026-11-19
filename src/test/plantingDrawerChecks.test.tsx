@@ -273,6 +273,8 @@ test('G-1: on edit the planting never weighs against itself in «mövcud» (AN-2
       ...db.plantings.find((item) => item.id === 'e1')!,
       id: 'gala-test',
       varietyId: 'var-f1-gala',
+      // A Gala record names its sort (AN-280): the copied e1 record names Golden.
+      varietyName: 'Gala',
       rowRanges: [{ fromRow: 6, toRow: 9, treesPerRow: 3 }],
     },
   ];

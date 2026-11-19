@@ -12,11 +12,22 @@ export function usePlantingsByParcel(farmId: string) {
     byParcel.set(planting.parcelId, [...(byParcel.get(planting.parcelId) ?? []), planting]);
   }
   const varieties = new Map((varietiesQuery.data ?? []).map((item) => [item.id, item]));
+  // The name the orchard's plantings stored for each sort (R-25, AN-280): a deleted sort is no longer listed.
+  const plantedNames = new Map<string, string>();
+  for (const planting of plantingsQuery.data ?? []) {
+    if (planting.varietyName && !plantedNames.has(planting.varietyId))
+      plantedNames.set(planting.varietyId, planting.varietyName);
+  }
   const queries = [plantingsQuery, varietiesQuery];
 
   return {
     plantingsOf: (parcelId: string) => byParcel.get(parcelId) ?? [],
-    varietyName: (varietyId: string) => varieties.get(varietyId)?.name ?? '—',
+    /**
+     * The name stored on the record (`stored`: a planting's, a work line's), else the one the orchard's plantings
+     * stored for the sort, else the list (live and switched-off rows), else «—».
+     */
+    varietyName: (varietyId: string, stored?: string | null) =>
+      stored ?? plantedNames.get(varietyId) ?? varieties.get(varietyId)?.name ?? '—',
     /** Variety colour (AN-40); grey like the prototype's «boş» when the backend has none. */
     varietyColor: (varietyId: string) => varieties.get(varietyId)?.color ?? 'var(--color-disabled)',
     isPending: queries.some((query) => query.isPending),
