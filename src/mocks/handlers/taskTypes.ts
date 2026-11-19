@@ -6,7 +6,7 @@ import { env } from '@/shared/config/env';
 import { db, isLive, listed, softDelete } from '../db';
 import { LOCKED_TASK_KEYS, TASK_TYPES, type TaskTypeRecord } from '../fieldWork';
 import { apiError, noContent, ok, page } from '../respond';
-import { guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
+import { askedFarmId, guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
 import { medianSamples } from './fieldWork';
 import { nameKey } from '../names';
 
@@ -209,7 +209,7 @@ export const taskTypesHandlers = [
   http.get(`${v1}/task-types`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
-    const asked = new URL(request.url).searchParams.get('farmId');
+    const asked = askedFarmId(request);
     if (asked) {
       return paged(
         listed(request, ordered(TASK_TYPES.filter((item) => item.farmId === asked))).map((row) =>

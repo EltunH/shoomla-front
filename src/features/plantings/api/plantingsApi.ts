@@ -1,4 +1,11 @@
-import { apiAllPages, apiCommand, apiRequest, queryRoots, signalOption } from '@/shared/api';
+import {
+  apiAllPages,
+  apiCommand,
+  apiRequest,
+  farmScopeQuery,
+  queryRoots,
+  signalOption,
+} from '@/shared/api';
 import { z } from 'zod';
 import {
   deleteCheckSchema,
@@ -85,7 +92,7 @@ export const plantingsApi = {
     apiAllPages('/plantings/parcel-summary', parcelPlantingSummarySchema, { farmId }, signal),
   kpis: (farmId: string | null, signal?: AbortSignal) =>
     apiRequest('/plantings/kpis', plantingKpisSchema, {
-      query: farmId ? { farmId } : {},
+      query: farmScopeQuery(farmId),
       ...signalOption(signal),
     }),
   plantingSeasons: (farmId: string, plantingId: string, signal?: AbortSignal) =>

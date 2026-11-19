@@ -8,7 +8,7 @@ import { nextFinanceDocNo } from '../financeDocNo';
 import { EMPLOYEES } from '../fieldWork';
 import { FARMS, settingOf } from '../fixtures';
 import { apiError, ok } from '../respond';
-import { guard, seesMoney, userFromRequest } from '../session';
+import { askedFarmId, guard, seesMoney, userFromRequest } from '../session';
 import { isLocked, locked, WRITERS as FINANCE_WRITERS } from './finance';
 import { MATERIALS } from '../materials';
 import { taraCalc, type TaraLocation, type TaraMove, type TaraType } from '../tara';
@@ -990,7 +990,7 @@ export const taraHandlers = [
     return ok(
       transfers(
         farmsOf(request).map((farm) => farm.id),
-        new URL(request.url).searchParams.get('farmId'),
+        askedFarmId(request),
       ),
     );
   }),
@@ -998,7 +998,7 @@ export const taraHandlers = [
   http.get(`${v1}/tara/balances`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
-    const isAllFarms = !new URL(request.url).searchParams.get('farmId');
+    const isAllFarms = !askedFarmId(request);
     return ok(
       balanceRows(
         farmsOf(request).map((farm) => farm.id),
@@ -1013,7 +1013,7 @@ export const taraHandlers = [
     if (denied) return denied;
     const type = db.taraTypes.find((item) => item.id === params.id);
     if (!type) return apiError(404, 'NOT_FOUND', 'Tara type not found');
-    const isAllFarms = !new URL(request.url).searchParams.get('farmId');
+    const isAllFarms = !askedFarmId(request);
     return ok(
       typePlaces(
         type.id,
@@ -1027,7 +1027,7 @@ export const taraHandlers = [
     const denied = guard(request, READERS);
     if (denied) return denied;
     // A farm outside the user scope is refused (gate B11c G-20).
-    const asked = new URL(request.url).searchParams.get('farmId');
+    const asked = askedFarmId(request);
     if (asked && !scopeOf(request).includes(asked)) {
       return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
     }

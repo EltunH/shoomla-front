@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { apiPage, apiRequest, queryRoots } from '@/shared/api';
+import { apiPage, apiRequest, farmScopeQuery, queryRoots } from '@/shared/api';
 import { productCategorySchema, productRowSchema, productUsageSchema } from '../schemas';
 import type { ProductCategory, ProductCategoryFields, ProductFields, ProductRow } from '../types';
 import { catalogApi, catalogKeys } from './catalogApi';
@@ -22,7 +22,7 @@ export const productsSource = {
     list: async (farmId: string | null, signal?: AbortSignal) =>
       (
         await apiPage('/products', productRowSchema, {
-          query: { ...(farmId ? { farmId } : {}), limit: LIST_LIMIT },
+          query: { ...farmScopeQuery(farmId), limit: LIST_LIMIT },
           ...(signal ? { signal } : {}),
         })
       ).items,

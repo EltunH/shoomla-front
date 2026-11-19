@@ -7,7 +7,7 @@ import { db, isLive, listed, softDelete } from '../db';
 import { PRODUCTS, type ProductRecord } from '../fixtures';
 import { VARIETIES } from '../plantings';
 import { apiError, noContent, ok, page } from '../respond';
-import { guard, heldFarmsOf, holdsFarm } from '../session';
+import { askedFarmId, guard, heldFarmsOf, holdsFarm } from '../session';
 import { nameKey } from '../names';
 
 // Mock of «Reyestr › Məhsullar» and its product categories (AN-214 .. AN-217), planned on the «Tövsiyəm» line of owner
@@ -185,7 +185,7 @@ export const productsHandlers = [
   http.get(`${v1}/products`, ({ request }) => {
     const denied = guard(request, ALL_ROLES);
     if (denied) return denied;
-    const asked = new URL(request.url).searchParams.get('farmId');
+    const asked = askedFarmId(request);
     if (asked) {
       return paged(
         listed(request, ordered(PRODUCTS.filter((product) => product.farmId === asked))).map(view),

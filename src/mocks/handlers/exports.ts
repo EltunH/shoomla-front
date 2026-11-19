@@ -3,7 +3,7 @@ import { todayIso } from '@/features/plantings';
 import { formatDate } from '@/shared/lib/format';
 import { env } from '@/shared/config/env';
 import { apiError, ok } from '../respond';
-import { guard, heldFarmsOf, seesMoney } from '../session';
+import { askedFarmId, guard, heldFarmsOf, seesMoney } from '../session';
 import { canSee, roleSchema } from '@/features/auth';
 import { EXPORT_TYPES } from '@/features/exports';
 import {
@@ -112,10 +112,10 @@ function rowsOf(request: Request) {
   const type = params(request).get('type') ?? '';
   const farmIds = scoped.map((farm) => farm.id);
   if (type === 'anbar') return { type, rows: stockCsvRows(scoped, seesMoney(request)) };
-  if (type === 'fw') return { type, rows: workCsvRows(scoped, params(request).has('farmId')) };
+  if (type === 'fw') return { type, rows: workCsvRows(scoped, askedFarmId(request) !== null) };
   // The name carries the orchard's term (owner Q132 b), so the backend gives it with the rows.
   if (type === 'kvartal') {
-    return { type, ...kvartalCsv(scoped, params(request).has('farmId'), seesMoney(request)) };
+    return { type, ...kvartalCsv(scoped, askedFarmId(request) !== null, seesMoney(request)) };
   }
   // The sheet month the screen shows, else this month (`s.davAy || today`, P:14259).
   if (type === 'tabel') {
@@ -123,7 +123,7 @@ function rowsOf(request: Request) {
     return { type, rows: tabelCsvRows(scoped, db.attendanceDays, month) };
   }
   // The money files (S3 FC3, AN-115): only finance readers get here (`readersOf`), all of them with money (R-63).
-  const allFarms = !params(request).has('farmId');
+  const allFarms = askedFarmId(request) === null;
   if (type === 'fin') return { type, rows: financeCsvRows(farmIds).map(safeRow) };
   if (type === 'maya') return { type, rows: mayaCsvRows(farmIds, allFarms).map(safeRow) };
   if (type === 'mayaiz') {

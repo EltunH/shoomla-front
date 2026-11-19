@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { z } from 'zod';
-import { apiCommand, apiRequest } from '@/shared/api';
+import { apiCommand, apiRequest, farmScopeQuery } from '@/shared/api';
 import type { RegistryListSegment } from '@/shared/config/routes';
 import { catalogDeleteImpactSchema } from '../schemas';
 import type { CatalogRow, CatalogTab } from '../types';
@@ -25,16 +25,21 @@ type CatalogPatch<F> = { updatedAt: string } & ({ active: boolean } | Partial<F>
 
 /**
  * One catalogue endpoint family (AN-202): the whole list (small, unpaged; owner Q202 a, planned), of one orchard on a
- * per-orchard tab (`farmId`; none = the «Bütün bağlar» merge, AN-5), create, a PATCH for fields or the active flag with
- * the optimistic lock, delete and its impact (AN-204); a row id names one orchard's row. `F` = the form fields.
+ * per-orchard tab (`farmId`; null = the «Bütün bağlar» merge, `farmId=all`, AN-5, owner Q446 a) or of the organisation
+ * (`scope` 'organisation': units, no `farmId`), create, a PATCH for fields or the active flag with the optimistic lock,
+ * delete and its impact (AN-204); a row id names one orchard's row. `F` = the form fields.
  */
-export function catalogApi<R extends CatalogRow, F>(path: string, schema: z.ZodType<R>) {
+export function catalogApi<R extends CatalogRow, F>(
+  path: string,
+  schema: z.ZodType<R>,
+  scope: 'farm' | 'organisation' = 'farm',
+) {
   const one = (id: string) => `${path}/${encodeURIComponent(id)}`;
   return {
     one,
     list: (farmId: string | null, signal?: AbortSignal) =>
       apiRequest(path, z.array(schema), {
-        ...(farmId ? { query: { farmId } } : {}),
+        ...(scope === 'farm' ? { query: farmScopeQuery(farmId) } : {}),
         ...(signal ? { signal } : {}),
       }),
     create: (body: F) => apiRequest(path, schema, { method: 'POST', body }),

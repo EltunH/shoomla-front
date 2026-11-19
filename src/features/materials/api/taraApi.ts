@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { financeKeys } from '@/features/finance';
-import { apiAllPages, apiCommand, apiRequest } from '@/shared/api';
+import { apiAllPages, apiCommand, apiRequest, farmScopeQuery } from '@/shared/api';
 import { materialKeys } from './materialsApi';
 
 type FarmScope = string | null;
@@ -346,8 +346,6 @@ export type TaraReceiptFilters = {
   limit: number;
 };
 
-const farmQuery = (farmId: FarmScope): Record<string, string> => (farmId ? { farmId } : {});
-
 export const taraKeys = {
   types: (farmId: FarmScope) => [...materialKeys.farm(farmId), 'tara', 'types'] as const,
   summary: (farmId: FarmScope) => [...materialKeys.farm(farmId), 'tara', 'summary'] as const,
@@ -362,31 +360,31 @@ export const taraKeys = {
 
 export const taraApi = {
   types: (farmId: FarmScope, signal?: AbortSignal) =>
-    apiAllPages('/tara/types', taraTypeSchema, farmQuery(farmId), signal),
+    apiAllPages('/tara/types', taraTypeSchema, farmScopeQuery(farmId), signal),
   summary: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/tara/summary', taraSummarySchema, {
-      query: farmQuery(farmId),
+      query: farmScopeQuery(farmId),
       ...(signal ? { signal } : {}),
     }),
   balances: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/tara/balances', balanceSchema, {
-      query: farmQuery(farmId),
+      query: farmScopeQuery(farmId),
       ...(signal ? { signal } : {}),
     }),
   places: (farmId: FarmScope, typeId: string, signal?: AbortSignal) =>
     apiRequest(`/tara/types/${encodeURIComponent(typeId)}/places`, placesSchema, {
-      query: farmQuery(farmId),
+      query: farmScopeQuery(farmId),
       ...(signal ? { signal } : {}),
     }),
   transfers: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/tara/transfers', transfersSchema, {
-      query: farmQuery(farmId),
+      query: farmScopeQuery(farmId),
       ...(signal ? { signal } : {}),
     }),
   receipts: (farmId: FarmScope, filters: TaraReceiptFilters, signal?: AbortSignal) =>
     apiRequest('/tara/receipts', receiptsSchema, {
       query: {
-        ...farmQuery(farmId),
+        ...farmScopeQuery(farmId),
         ...Object.fromEntries(
           Object.entries({ ...filters, q: filters.q.trim() }).filter(([, value]) => value !== ''),
         ),

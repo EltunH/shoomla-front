@@ -1,4 +1,4 @@
-import { apiAllPages, queryRoots } from '@/shared/api';
+import { apiAllPages, farmScopeQuery, queryRoots } from '@/shared/api';
 import { workerCategoryRowSchema } from '../schemas';
 import type { WorkerCategoryFields, WorkerCategoryRow } from '../types';
 import { catalogApi } from './catalogApi';
@@ -19,6 +19,6 @@ export const workersSource = {
   api: {
     ...api,
     list: (farmId: string | null, signal?: AbortSignal) =>
-      apiAllPages('/worker-categories', workerCategoryRowSchema, farmId ? { farmId } : {}, signal),
+      apiAllPages('/worker-categories', workerCategoryRowSchema, farmScopeQuery(farmId), signal),
   },
 } as const;

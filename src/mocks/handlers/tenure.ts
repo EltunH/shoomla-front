@@ -4,7 +4,7 @@ import type { Role } from '@/features/auth';
 import { env } from '@/shared/config/env';
 import { db } from '../db';
 import { apiError, ok } from '../respond';
-import { guard } from '../session';
+import { askedFarmId, guard } from '../session';
 import { leaseSchedule, tenureBodySchema, tenureCard, tenureViolation } from '../tenure';
 
 // Mock of /v1/parcels/{id}/tenure and /lease-schedule (backend 3.04, PM:149-163).
@@ -19,7 +19,7 @@ function parcelOf(id: unknown, farmId: string | null) {
   return db.parcels.find((parcel) => parcel.id === id && parcel.farmId === farmId);
 }
 
-const farmIdOf = (request: Request) => new URL(request.url).searchParams.get('farmId');
+const farmIdOf = askedFarmId;
 
 export const tenureHandlers = [
   http.get(`${v1}/parcels/:id/tenure`, ({ request, params }) => {

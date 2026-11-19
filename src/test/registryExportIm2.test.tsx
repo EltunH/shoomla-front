@@ -164,7 +164,8 @@ test('B-7, I-13: «Bütün bağlar»: every held orchard in the stored order, th
   const { button, user } = await openTab();
   await user.click(button);
   const file = await savedFile();
-  expect(new URL(requests[0] ?? '').searchParams.has('farmId')).toBe(false);
+  // «Bütün bağlar» is `farmId=all` on the wire (BW8a, owner Q446 a).
+  expect(new URL(requests[0] ?? '').searchParams.get('farmId')).toBe('all');
   expect(file.name).toBe('agri-reyestr-customers-2026-11-17.csv');
   expect(file.lines).toEqual([
     HEAD,

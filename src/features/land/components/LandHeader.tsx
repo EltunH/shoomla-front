@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { canSee, useCurrentUser } from '@/features/auth';
 import { ExportDrawer } from '@/features/exports';
 import { termVars, useSelectedFarm, useTerm } from '@/features/farm-scope';
+import { farmScopeQuery } from '@/shared/api';
 import { Button, PageHeader } from '@/shared/ui';
 import { cn } from '@/shared/lib/cn';
 import { useSortFinderStore } from '../store/useSortFinderStore';
@@ -74,7 +75,7 @@ export function LandHeader({ onCreate }: LandHeaderProps) {
         <ExportDrawer
           initialType="kvartal"
           farmName={farm?.name ?? null}
-          query={farmId ? { farmId } : {}}
+          query={farmScopeQuery(farmId)}
           seesMoney={canSee(role, 'finance')}
           onClose={() => setExportOpen(false)}
         />

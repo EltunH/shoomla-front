@@ -8,7 +8,7 @@ import { PRODUCTS, STAMP } from '../fixtures';
 import { MATERIALS, type MaterialSeed } from '../materials';
 import { VARIETIES } from '../plantings';
 import { apiError, noContent, ok, page } from '../respond';
-import { guard, heldFarmsOf, holdsFarm } from '../session';
+import { askedFarmId, guard, heldFarmsOf, holdsFarm } from '../session';
 import { nameKey } from '../names';
 import { isSimilar } from './tara';
 
@@ -292,7 +292,7 @@ export const materialsCatalogHandlers = [
   http.get(`${v1}/materials/catalog`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
-    const asked = new URL(request.url).searchParams.get('farmId');
+    const asked = askedFarmId(request);
     if (asked) {
       const rows = ordered(MATERIALS.filter((item) => item.farmId === asked));
       return paged(listed(request, rows).map(view), request);

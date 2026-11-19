@@ -1,4 +1,5 @@
 import type { CurrentUser, Role } from '@/features/auth';
+import { ALL_FARMS_ID } from '@/shared/api';
 import { apiError } from './respond';
 import { db } from './db';
 import { USERS } from './fixtures';
@@ -45,11 +46,20 @@ export function userFromRequest(request: Request): CurrentUser | null {
 }
 
 /**
+ * The farm a read asks for; null = «Bütün bağlar», sent as `farmId=all` (owner Q446 a) or, by the older calls, left
+ * out. Every mock read takes its `farmId` from here.
+ */
+export function askedFarmId(request: Request): string | null {
+  const farmId = new URL(request.url).searchParams.get('farmId');
+  return farmId === ALL_FARMS_ID ? null : farmId;
+}
+
+/**
  * The orchards a read covers (AN-92 / AN-117): the asked `farmId` when the user holds it, else null (403 or empty);
  * none asked («Bütün bağlar», owner Q47 b) = every orchard the user holds (`user.farms`, the season orchards too).
  */
 export function heldFarmsOf(request: Request) {
-  const farmId = new URL(request.url).searchParams.get('farmId');
+  const farmId = askedFarmId(request);
   const own = userFromRequest(request)?.farms ?? [];
   if (!farmId) return own;
   const asked = own.filter((farm) => farm.id === farmId);

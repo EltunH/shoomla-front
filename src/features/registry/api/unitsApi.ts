@@ -4,7 +4,7 @@ import type { Unit, UnitFields } from '../types';
 import { catalogApi } from './catalogApi';
 
 /** «Reyestr › Vahidlər» (AN-203): one organisation-wide list, no `farmId` (P:7645, P:9780). */
-const api = catalogApi<Unit, UnitFields>('/units', unitSchema);
+const api = catalogApi<Unit, UnitFields>('/units', unitSchema, 'organisation');
 
 export const unitsSource = {
   segment: 'units',

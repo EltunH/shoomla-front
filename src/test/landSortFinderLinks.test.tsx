@@ -17,7 +17,7 @@ import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
 // S3 B14b (docs/inventory/land-sort-finder-links.md): the sort finder hit as a link, the panel on the kvartal detail,
-// «Bütün bağlar» (the read without `farmId`, AN-22), the archived hit, words, roles, keyboard.
+// «Bütün bağlar» (the read with `farmId=all`, AN-22, BW8a), the archived hit, words, roles, keyboard.
 const t = i18n.t.bind(i18n);
 const v1 = `${env.apiBaseUrl}/v1`;
 const FINDER = `${v1}/parcels/variety-finder`;
@@ -186,7 +186,7 @@ test('B-13: an archived hit clicked on a detail shows the list, panel and sort k
   expect(await filtr('Filtr: Cresthaven')).toBeInTheDocument();
 });
 
-test('B-14: «Bütün bağlar» reads the sorts of every orchard once, without `farmId`, one chip per name', async () => {
+test('B-14: «Bütün bağlar» reads the sorts of every orchard once, with `farmId=all` (BW8a, Q446 a), one chip per name', async () => {
   const asked: string[] = [];
   server.use(
     http.get(FINDER, ({ request }) => {
@@ -211,7 +211,7 @@ test('B-14: «Bütün bağlar» reads the sorts of every orchard once, without `
     'Mədrəsə',
     'Bayanşirə',
   ]);
-  expect(asked).toEqual(['']);
+  expect(asked).toEqual(['?farmId=all']);
   // Above the KPI row, as under one orchard.
   expect(before(root, await screen.findByTestId('tenure-own'))).toBe(true);
 });

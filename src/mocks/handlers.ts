@@ -1,3 +1,4 @@
+import { contractGuard } from './contractGuard';
 import { authHandlers } from './handlers/auth';
 import { cashPermissionsHandlers } from './handlers/cashPermissions';
 import { exportHandlers } from './handlers/exports';
@@ -23,7 +24,9 @@ import { usersHandlers } from './handlers/users';
 import { varietiesHandlers } from './handlers/varieties';
 
 // Mock backend, one module per feature. Swapped for the real agri-api via VITE_API_MOCKING=false.
+// The contract guard comes first: it refuses what the backend's validation pipe refuses, else falls through.
 export const handlers = [
+  contractGuard,
   ...authHandlers,
   ...farmSettingsHandlers,
   ...landHandlers,

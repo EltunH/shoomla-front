@@ -4,6 +4,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { useFarmLockDates, useSelectedFarm } from '@/features/farm-scope';
+import { farmScopeQuery } from '@/shared/api';
 import { formatDate } from '@/shared/lib/format';
 import { ExportDrawer } from '@/features/exports';
 import { Button, Callout, ComingSoon, PageHeader } from '@/shared/ui';
@@ -268,7 +269,7 @@ export function FinanceView() {
         <ExportDrawer
           initialType={tab === 'cost-price' ? 'maya' : 'fin'}
           farmName={farms.find((farm) => farm.id === farmId)?.name ?? null}
-          query={farmId ? { farmId } : {}}
+          query={farmScopeQuery(farmId)}
           seesMoney
           onClose={() => setIsExportOpen(false)}
         />

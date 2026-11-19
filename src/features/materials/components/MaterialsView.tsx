@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { ExportDrawer } from '@/features/exports';
 import { useSelectedFarm } from '@/features/farm-scope';
+import { farmScopeQuery } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { MILLI } from '@/features/field-work';
 import { Button, Callout, PageHeader, toast } from '@/shared/ui';
@@ -244,7 +245,7 @@ export function MaterialsView() {
           initialType="anbar"
           farmName={farm?.name ?? null}
           // The file lists every record of the scope: no category, state or search filter (P:7521, P:14266).
-          query={farmId ? { farmId } : {}}
+          query={farmScopeQuery(farmId)}
           seesMoney={permissions.seesMoney}
           onClose={() => setIsExportOpen(false)}
         />

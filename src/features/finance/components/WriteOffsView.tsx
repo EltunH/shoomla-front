@@ -1,6 +1,7 @@
 import { Download, Info, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { farmScopeQuery } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney, formatNumber } from '@/shared/lib/format';
@@ -297,7 +298,7 @@ export function WriteOffsView({
         <ExportDrawer
           initialType="ziyan"
           farmName={farmId ? (farms.find((farm) => farm.id === farmId)?.name ?? null) : null}
-          query={farmId ? { farmId } : {}}
+          query={farmScopeQuery(farmId)}
           // Only the Ziyan journal follows the screen filters (P:14232, gate G-9).
           typeQuery={{
             ziyan: {

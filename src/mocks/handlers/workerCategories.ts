@@ -12,7 +12,7 @@ import {
   type WorkerCategoryRecord,
 } from '../fieldWork';
 import { apiError, noContent, ok, page } from '../respond';
-import { guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
+import { askedFarmId, guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
 import { categoryBalance } from './finance';
 import { nameKey } from '../names';
 
@@ -174,7 +174,7 @@ export const workerCategoriesHandlers = [
   http.get(`${v1}/worker-categories`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
-    const asked = new URL(request.url).searchParams.get('farmId');
+    const asked = askedFarmId(request);
     const farms = asked ? [asked] : (heldFarmsOf(request) ?? []).map((farm) => farm.id);
     const rows = farms.flatMap((farmId) =>
       WORKER_CATEGORIES.filter((item) => item.farmId === farmId),

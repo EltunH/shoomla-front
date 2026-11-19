@@ -1,5 +1,12 @@
 import { materialKeys } from '@/features/materials';
-import { apiAllPages, apiPage, apiRequest, queryRoots, signalOption } from '@/shared/api';
+import {
+  apiAllPages,
+  apiPage,
+  apiRequest,
+  farmScopeQuery,
+  queryRoots,
+  signalOption,
+} from '@/shared/api';
 import {
   attendanceDaySchema,
   attendanceReportSchema,
@@ -36,12 +43,15 @@ export type JournalImportRequest = {
 };
 
 /** Filter query: empty values are left out; the two flag statuses are the backend's boolean filters. */
-/** «Bütün bağlar» journal: no `farmId`, the backend lists every orchard in the user's scope (AN-150, inferred). */
+/** «Bütün bağlar» journal: `farmId=all`, the backend lists every orchard in the user's scope (AN-150, owner Q446 a). */
 export const ALL_FARMS_KEY = '*all';
 
 function journalQuery(farmId: string | null, filters: JournalFilters): Record<string, string> {
-  const query: Record<string, string> = { from: filters.from, to: filters.to };
-  if (farmId) query.farmId = farmId;
+  const query: Record<string, string> = {
+    ...farmScopeQuery(farmId),
+    from: filters.from,
+    to: filters.to,
+  };
   // One kvartal name may stand for a kvartal on several orchards (P:11009): its ids, comma-separated (AN-150).
   if (filters.parcelId) query.parcelIds = filters.parcelId;
   if (filters.group) query.group = filters.group;
@@ -83,7 +93,7 @@ export const fieldWorkApi = {
   total: async (farmId: string | null, signal?: AbortSignal) =>
     (
       await apiPage('/work-entries', workEntrySchema, {
-        query: { ...(farmId ? { farmId } : {}), page: 1, limit: 1 },
+        query: { ...farmScopeQuery(farmId), page: 1, limit: 1 },
         ...signalOption(signal),
       })
     ).meta.total,
@@ -165,7 +175,7 @@ export const fieldWorkApi = {
       '/attendance-days',
       attendanceDaySchema,
       {
-        ...(farmId ? { farmId } : {}),
+        ...farmScopeQuery(farmId),
         ...(from ? { from } : {}),
         ...(to ? { to } : {}),
         ...(status ? { status } : {}),
@@ -179,10 +189,10 @@ export const fieldWorkApi = {
       method: 'POST',
       body: { farmId },
     }),
-  /** No `farmId`: one sheet over every orchard in scope, a day of several orchards one row (AN-151, inferred). */
+  /** `farmId=all`: one sheet over every orchard in scope, a day of several orchards one row (AN-151, inferred). */
   attendanceReport: (farmId: string | null, month: string, signal?: AbortSignal) =>
     apiRequest('/work-entries/attendance', attendanceReportSchema, {
-      query: farmId ? { farmId, month } : { month },
+      query: { ...farmScopeQuery(farmId), month },
       ...signalOption(signal),
     }),
   /** AN-201: the backend checks every journal import row and writes nothing. */

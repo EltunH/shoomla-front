@@ -156,7 +156,8 @@ test('I-11: «Bütün bağlar» lists every farm with its name', async () => {
   expect(
     await drawer.findByText(new RegExp(`— bütün bağlar · ${String(count)} sətir\\.`)),
   ).toBeVisible();
-  expect(previews.at(-1)).not.toContain('farmId');
+  // «Bütün bağlar» is `farmId=all` on the wire (BW8a, owner Q446 a).
+  expect(new URL(previews.at(-1) ?? '').searchParams.get('farmId')).toBe('all');
   const lines = await download(drawer, user);
   const farms = new Set(lines.slice(1).map((line) => line.split(';')[2]));
   expect(farms.size).toBeGreaterThan(1);

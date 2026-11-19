@@ -19,7 +19,8 @@
     "sources",
     "playwright-report",
     "test-results",
-    "scripts/parity/*/**"
+    "scripts/parity/*/**",
+    "src/**/*.gen.ts"
   ],
   "rules": {
     "constructor-super": "error",

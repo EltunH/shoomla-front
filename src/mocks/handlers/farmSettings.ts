@@ -5,7 +5,7 @@ import { env } from '@/shared/config/env';
 import { db } from '../db';
 import { FARM_SETTINGS, SETTING_DEFAULTS, settingOf, type SettingKey } from '../fixtures';
 import { apiError, ok } from '../respond';
-import { userFromRequest } from '../session';
+import { askedFarmId, userFromRequest } from '../session';
 import { ACCOUNTS } from '../users';
 
 const lockBodySchema = z.object({
@@ -97,7 +97,7 @@ const inScope = (request: Request, farmId: string) => {
 export const farmSettingsHandlers = [
   http.get(`${env.apiBaseUrl}/v1/farm-settings`, ({ request }) => {
     if (!userFromRequest(request)) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
-    const farmId = new URL(request.url).searchParams.get('farmId') ?? '';
+    const farmId = askedFarmId(request) ?? '';
     const settings = settingsResponse(farmId);
     return settings ? ok(settings) : apiError(404, 'NOT_FOUND', 'Farm not found');
   }),

@@ -5,7 +5,7 @@ import { moduleAccess, useCurrentUser } from '@/features/auth';
 import { ExportDrawer } from '@/features/exports';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
-import { errorMessageKey } from '@/shared/api';
+import { errorMessageKey, farmScopeQuery } from '@/shared/api';
 import { Button, Callout, ErrorState, ListSkeleton, PageHeader, toast } from '@/shared/ui';
 import { useEntryQuery } from '../api/useFieldWorkQueries';
 import { useFieldWorkLookups, type FieldWorkLookups } from '../hooks/useFieldWorkLookups';
@@ -443,7 +443,7 @@ export function FieldWorkView() {
           initialType={tab === 'attendance' ? 'tabel' : 'fw'}
           farmName={farm?.name ?? null}
           // The journal file lists every line of the scope: no date, kvartal, status, group or search (P:11005, P:14249).
-          query={farmId ? { farmId } : {}}
+          query={farmScopeQuery(farmId)}
           // The tabel file is the month the sheet shows, kept across the tabs, else this month (`davAy`, P:14259).
           typeQuery={{ tabel: { month: journalView.attendance.month ?? todayIso().slice(0, 7) } }}
           seesMoney={permissions.seesMoney}

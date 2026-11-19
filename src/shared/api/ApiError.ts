@@ -1,6 +1,8 @@
-// Error codes from the backend registry (CONVENTIONS K-10) plus two client-side codes:
-// NETWORK (no response) and CONTRACT (response did not match the expected schema).
+// Error codes from the backend registry (CONVENTIONS K-10, openapi `ApiErrorCode`) plus two client-side codes:
+// NETWORK (no response) and CONTRACT (response did not match the expected schema). FORBIDDEN is not in the backend
+// registry (its 403 is FORBIDDEN_SCOPE); it stays until the module slices (BW8b ..) move the login form and the mocks.
 export const API_ERROR_CODES = [
+  'BAD_REQUEST',
   'VALIDATION',
   'UNAUTHORIZED',
   'FORBIDDEN',
@@ -16,6 +18,7 @@ export const API_ERROR_CODES = [
   'LOCKED',
   'RATE_LIMITED',
   'UNAVAILABLE',
+  'INTERNAL',
   'NETWORK',
   'CONTRACT',
   'UNKNOWN',
@@ -49,9 +52,12 @@ export class ApiError extends Error {
     this.requestId = init.requestId;
   }
 
-  /** The form field the backend blamed (`details.field`), if any. */
+  /**
+   * The form field the backend blamed, if any: `details.field` of a domain refusal, or the first entry of a DTO
+   * validation failure `details: [{field, constraints}]` (BE:src/app.module.ts:51-57).
+   */
   get field(): string | undefined {
-    const { details } = this;
+    const details: unknown = Array.isArray(this.details) ? this.details[0] : this.details;
     if (typeof details !== 'object' || details === null || !('field' in details)) return undefined;
     return typeof details.field === 'string' ? details.field : undefined;
   }

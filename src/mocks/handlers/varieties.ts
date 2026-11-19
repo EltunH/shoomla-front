@@ -6,7 +6,7 @@ import { db, isLive, listed, softDelete } from '../db';
 import { PRODUCTS } from '../fixtures';
 import { BASE_VARIETIES, VARIETIES, userVariety, type VarietyRecord } from '../plantings';
 import { apiError, noContent, ok, page } from '../respond';
-import { guard, heldFarmsOf, holdsFarm } from '../session';
+import { askedFarmId, guard, heldFarmsOf, holdsFarm } from '../session';
 import { nameKey } from '../names';
 
 // Mock of «Reyestr › Sortlar» (AN-218 .. AN-222), planned on the «Tövsiyəm» line of owner Q225 .. Q235. `GET
@@ -173,7 +173,7 @@ export const varietiesHandlers = [
   http.get(`${v1}/varieties`, ({ request }) => {
     const denied = guard(request, ALL_ROLES);
     if (denied) return denied;
-    const asked = new URL(request.url).searchParams.get('farmId');
+    const asked = askedFarmId(request);
     if (asked) {
       const rows = ordered(VARIETIES.filter((item) => item.farmId === asked));
       return paged(listed(request, rows, shownName).map(view), request);

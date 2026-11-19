@@ -24,7 +24,7 @@ import { FARMS, PRODUCTS } from '../fixtures';
 import { parcelFigures, parcelRows } from '../land';
 import { MACHINES } from '../machinery';
 import { VARIETIES, withCounts } from '../plantings';
-import { guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
+import { askedFarmId, guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
 
 // Mock of /v1/materials, /v1/purchases and /v1/stock-disposals following backend 3.07 / PLAN-materials
 // (MATERIALS_SPEC section 4), plus the stock summary and purchase preview the backend does not have yet (AN-78,
@@ -668,7 +668,7 @@ export const materialsHandlers = [
   http.get(`${v1}/materials/stock`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
-    const isAllFarms = !params(request).get('farmId');
+    const isAllFarms = !askedFarmId(request);
     const money = seesMoney(request);
     return paged(
       farmsOf(request).flatMap((farm) =>
@@ -686,7 +686,7 @@ export const materialsHandlers = [
   http.get(`${v1}/materials/field`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
-    const isAllFarms = !params(request).get('farmId');
+    const isAllFarms = !askedFarmId(request);
     const money = seesMoney(request);
     const farms = farmsOf(request);
     return paged(
@@ -920,7 +920,7 @@ export const materialsHandlers = [
     if (denied) return denied;
     const farmIds = farmsOf(request).map((farm) => farm.id);
     const summary = stockSummary(
-      params(request).get('farmId'),
+      askedFarmId(request),
       farmIds,
       db.stockBatches,
       db.disposals,
@@ -1005,7 +1005,7 @@ export const materialsHandlers = [
     const denied = guard(request, FINANCE_READERS);
     if (denied) return denied;
     const query = params(request);
-    const farmId = query.get('farmId');
+    const farmId = askedFarmId(request);
     if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
     const materialId = query.get('materialId');
     const status = query.get('status');

@@ -4,6 +4,7 @@ import {
   apiCommand,
   apiPage,
   apiRequest,
+  farmScopeQuery,
   queryRoots,
   signalOption,
 } from '@/shared/api';
@@ -109,7 +110,7 @@ export const landApi = {
    */
   varietyFinder: (farmId: string | null, variety: string | null, signal?: AbortSignal) =>
     apiRequest('/parcels/variety-finder', varietyFinderSchema, {
-      query: { ...(farmId !== null && { farmId }), ...(variety !== null && { variety }) },
+      query: { ...farmScopeQuery(farmId), ...(variety !== null && { variety }) },
       ...signalOption(signal),
     }),
   /** Every page at once, for reads over several orchards («Bütün bağlar»). */
@@ -118,7 +119,7 @@ export const landApi = {
   /** `farmId` null: any orchard of the user («Bütün bağlar», AN-22). NOT IN BACKEND YET, mocked in MSW. */
   parcel: (farmId: string | null, parcelId: string, signal?: AbortSignal) =>
     apiRequest(`/parcels/${id(parcelId)}`, parcelSchema, {
-      query: farmId === null ? {} : { farmId },
+      query: farmScopeQuery(farmId),
       ...signalOption(signal),
     }),
   /** Rows card, one line per row (AN-19). NOT IN BACKEND YET, mocked in MSW. */

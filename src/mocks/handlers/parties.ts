@@ -9,7 +9,7 @@ import { activeOpenings, allocate, partyItems } from '../finance';
 import { USERS } from '../fixtures';
 import { nameKey, similarTo } from '../names';
 import { apiError, noContent, ok, page } from '../respond';
-import { guard, heldFarmsOf, holdsFarm } from '../session';
+import { askedFarmId, guard, heldFarmsOf, holdsFarm } from '../session';
 import { csvText, formulaSafe } from './exports';
 
 // Mock of /v1/parties following backend 3.10 / PLAN-registry rules, so the UI meets the real error paths.
@@ -306,7 +306,7 @@ export const partiesHandlers = [
   http.get(`${base}/:id/summary`, ({ request, params }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
-    const farmId = new URL(request.url).searchParams.get('farmId');
+    const farmId = askedFarmId(request);
     const party = db.parties.find((item) => item.id === params.id && item.farmId === farmId);
     if (!party) return apiError(404, 'NOT_FOUND', 'Party not found');
     return ok(summaryOf(party));
@@ -315,7 +315,7 @@ export const partiesHandlers = [
   http.get(`${base}/:id/delete-impact`, ({ request, params }) => {
     const denied = guard(request, DELETERS);
     if (denied) return denied;
-    const farmId = new URL(request.url).searchParams.get('farmId');
+    const farmId = askedFarmId(request);
     const party = db.parties.find((item) => item.id === params.id && item.farmId === farmId);
     if (!party) return apiError(404, 'NOT_FOUND', 'Party not found');
     return ok(impactOf(party));
@@ -329,7 +329,7 @@ export const partiesHandlers = [
       params.get('type') === 'LANDOWNER' ? [...READERS, 'AGRONOMIST'] : READERS,
     );
     if (denied) return denied;
-    const farmId = params.get('farmId');
+    const farmId = askedFarmId(request);
     // No farm = «Bütün bağlar»: every orchard the user holds (AN-5, P:9627, P:9803).
     const asked = USERS.flatMap((user) => user.farms).find((farm) => farm.id === farmId);
     const farms = farmId ? (asked ? [asked] : []) : (heldFarmsOf(request) ?? []);
@@ -422,7 +422,7 @@ export const partiesHandlers = [
   http.delete(`${base}/:id`, ({ request, params }) => {
     const denied = guard(request, DELETERS);
     if (denied) return denied;
-    const farmId = new URL(request.url).searchParams.get('farmId');
+    const farmId = askedFarmId(request);
     const current = db.parties.find((party) => party.id === params.id && party.farmId === farmId);
     if (!current) return apiError(404, 'NOT_FOUND', 'Party not found');
     const { balance } = ledgerOf(current);

@@ -1,4 +1,4 @@
-import { apiAllPages, apiRequest, queryRoots, signalOption } from '@/shared/api';
+import { apiAllPages, apiRequest, farmScopeQuery, queryRoots, signalOption } from '@/shared/api';
 import {
   catalogMaterialSchema,
   disposalSchema,
@@ -43,10 +43,8 @@ export type StockImportRequest = {
 /** The kvartal detail's move of any record (AN-182). */
 export type FieldMoveExtra = { source?: 'PARCEL'; mode?: 'ZIYAN' | 'MAYA' };
 
-const farmQuery = (farmId: FarmScope): Record<string, string> => (farmId ? { farmId } : {});
-
 function batchQuery(farmId: FarmScope, filters: BatchFilters): Record<string, string> {
-  const query = farmQuery(farmId);
+  const query: Record<string, string> = farmScopeQuery(farmId);
   if (filters.materialId) query.materialId = filters.materialId;
   if (filters.unpriced) query.unpriced = 'true';
   if (filters.state) query.state = filters.state;
@@ -79,10 +77,10 @@ export const materialsApi = {
   catalog: (farmId: string, signal?: AbortSignal) =>
     apiAllPages('/materials/catalog', catalogMaterialSchema, { farmId }, signal),
   stock: (farmId: FarmScope, signal?: AbortSignal) =>
-    apiAllPages('/materials/stock', stockRowSchema, farmQuery(farmId), signal),
+    apiAllPages('/materials/stock', stockRowSchema, farmScopeQuery(farmId), signal),
   /** «Sahədə işlək» records (AN-87, inferred path). */
   field: (farmId: FarmScope, signal?: AbortSignal) =>
-    apiAllPages('/materials/field', fieldRowSchema, farmQuery(farmId), signal),
+    apiAllPages('/materials/field', fieldRowSchema, farmScopeQuery(farmId), signal),
   /** The field records of one kvartal (AN-182, inferred path). */
   parcelField: (parcelId: string, signal?: AbortSignal) =>
     apiAllPages(
@@ -117,16 +115,16 @@ export const materialsApi = {
   /** Card and strip figures (AN-78, inferred path). */
   summary: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/materials/stock-summary', stockSummarySchema, {
-      query: farmQuery(farmId),
+      query: farmScopeQuery(farmId),
       ...signalOption(signal),
     }),
   batches: (farmId: FarmScope, filters: BatchFilters, signal?: AbortSignal) =>
     apiAllPages('/materials/batches', materialBatchSchema, batchQuery(farmId, filters), signal),
   disposals: (farmId: FarmScope, signal?: AbortSignal) =>
-    apiAllPages('/stock-disposals', disposalSchema, farmQuery(farmId), signal),
+    apiAllPages('/stock-disposals', disposalSchema, farmScopeQuery(farmId), signal),
   /** The machinery register rows of the mirror (AN-176, inferred path). */
   machines: (farmId: FarmScope, signal?: AbortSignal) =>
-    apiAllPages('/machines', machineMirrorSchema, farmQuery(farmId), signal),
+    apiAllPages('/machines', machineMirrorSchema, farmScopeQuery(farmId), signal),
   previewPurchase: (body: PurchasePreviewRequest, signal?: AbortSignal) =>
     apiRequest('/purchases/preview', purchasePreviewSchema, {
       method: 'POST',

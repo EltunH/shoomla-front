@@ -6,6 +6,8 @@ public/mockServiceWorker.js
 playwright-report
 test-results
 SHOOMLA_FRONTEND_PROMPT.md
+# Vendored backend contract, byte-identical to the backend copy (sha256 in api/SOURCE.md)
+api/openapi.json
 
 # Obsidian vault in wiki/: hand-formatted tables and wikilinks
 wiki/

@@ -56,7 +56,7 @@ import { MACHINES } from '../machinery';
 import { lineValue, materialOf } from '../materials';
 import { harvestDoneOn, VARIETIES, withCounts } from '../plantings';
 import { apiError, noContent, ok, page } from '../respond';
-import { guard, heldFarmsOf, holdsFarm, userFromRequest } from '../session';
+import { askedFarmId, guard, heldFarmsOf, holdsFarm, userFromRequest } from '../session';
 import { taraMoveBody, taraMoveRefusal, writeTaraMove } from './tara';
 
 // Mock of the finance reads (PLAN-finance FN-8, 3.09 S9:170-177; FINANCE_SPEC section 4). Names beyond the quoted
@@ -87,7 +87,7 @@ const withDoc = (text: string, docNo: string | null) => (docNo ? `${text} · ${d
  * outside the scope (403 `FORBIDDEN_SCOPE`).
  */
 function farmsOf(request: Request) {
-  const farmId = params(request).get('farmId');
+  const farmId = askedFarmId(request);
   const scope = userFromRequest(request)?.farmIds ?? [];
   const inScope = (id: string) => scope.length === 0 || scope.includes(id);
   if (farmId) return inScope(farmId) ? FARMS.filter((farm) => farm.id === farmId) : null;
@@ -4273,7 +4273,7 @@ export const financeHandlers = [
   http.get(`${v1}/parties/opening-balances`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
-    const farmId = params(request).get('farmId') ?? '';
+    const farmId = askedFarmId(request) ?? '';
     if (!inUserScope(request, farmId)) return outOfScope();
     const rows = db.openingBalances
       .filter((row) => row.farmId === farmId)
@@ -5087,7 +5087,7 @@ export const financeHandlers = [
       lastCount: lastCount(farm.id),
       hasOpening: hasOpening(farm.id),
     }));
-    const isAllFarms = !params(request).get('farmId');
+    const isAllFarms = !askedFarmId(request);
     return ok({
       farms,
       total: isAllFarms ? farms.reduce((sum, farm) => sum + farm.balance, 0) : null,
@@ -5267,7 +5267,7 @@ export const financeHandlers = [
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
-    const farmId = params(request).get('farmId');
+    const farmId = askedFarmId(request);
     const found = balanceRows(scoped.map((farm) => farm.id)).find(
       (item) => item.partyId === path.partyId && (!farmId || item.farmId === farmId),
     );
@@ -5558,7 +5558,7 @@ export const financeHandlers = [
     const denied = guard(request, WRITERS);
     if (denied) return denied;
     const query = params(request);
-    const farmId = query.get('farmId') ?? '';
+    const farmId = askedFarmId(request) ?? '';
     if (!inUserScope(request, farmId)) return outOfScope();
     const isPurchase = query.get('isPurchase') === 'true';
     const planted = new Set(

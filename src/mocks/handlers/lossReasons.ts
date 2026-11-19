@@ -5,7 +5,7 @@ import { env } from '@/shared/config/env';
 import { db } from '../db';
 import type { LossReasonRow } from '../lossReasons';
 import { apiError, noContent, ok } from '../respond';
-import { guard, heldFarmsOf, holdsFarm } from '../session';
+import { askedFarmId, guard, heldFarmsOf, holdsFarm } from '../session';
 import { nameKey } from '../names';
 
 // Mock of «Reyestr › İtki səbəbləri» (AN-210 .. AN-213, planned on owner Q210 .. Q215 «Tövsiyəm»).
@@ -74,7 +74,7 @@ export const lossReasonsHandlers = [
     if (!farms) return apiError(403, 'FORBIDDEN', 'Farm not held');
     const ids = new Set(farms.map((farm) => farm.id));
     const rows = db.lossReasons.filter((reason) => ids.has(reason.farmId));
-    const asked = new URL(request.url).searchParams.get('farmId');
+    const asked = askedFarmId(request);
     return ok((asked ? rows : merged(rows)).map(view));
   }),
 

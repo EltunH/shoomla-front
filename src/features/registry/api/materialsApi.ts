@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { apiAllPages, apiRequest, queryRoots } from '@/shared/api';
+import { apiAllPages, apiRequest, farmScopeQuery, queryRoots } from '@/shared/api';
 import { materialCreatedSchema, materialPreviewSchema, materialRowSchema } from '../schemas';
 import type { MaterialCategory, MaterialFields, MaterialRow } from '../types';
 import { catalogApi, catalogKeys, useInvalidateCatalog } from './catalogApi';
@@ -18,7 +18,7 @@ export const materialsSource = {
   api: {
     ...api,
     list: (farmId: string | null, signal?: AbortSignal) =>
-      apiAllPages('/materials/catalog', materialRowSchema, farmId ? { farmId } : {}, signal),
+      apiAllPages('/materials/catalog', materialRowSchema, farmScopeQuery(farmId), signal),
     /** The created row with the «+ Yeni vahid» written with it (owner Q247 a). */
     create: (body: MaterialFields) =>
       apiRequest('/materials/catalog', materialCreatedSchema, { method: 'POST', body }),

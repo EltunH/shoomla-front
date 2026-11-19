@@ -30,7 +30,7 @@ import { FARM_SETTINGS, LAKES, PRODUCTS, settingOf, USERS } from '../fixtures';
 import { VARIETIES } from '../plantings';
 import { apiError, ok, page } from '../respond';
 import { isLocked, locked, workEntryFinanceRecords } from './finance';
-import { guard, holdsFarm, seesMoney, userFromRequest } from '../session';
+import { askedFarmId, guard, holdsFarm, seesMoney, userFromRequest } from '../session';
 import { importNumber } from './materials';
 import { nextFinanceDocNo } from '../financeDocNo';
 
@@ -273,7 +273,7 @@ function localDay(offset = 0) {
 }
 
 const params = (request: Request) => new URL(request.url).searchParams;
-const farmIdOf = (request: Request) => params(request).get('farmId');
+const farmIdOf = askedFarmId;
 /** No `farmId`: every orchard in the user's scope («Bütün bağlar», AN-150 / AN-151, inferred). */
 const scopeOf = (request: Request) => {
   const farmId = farmIdOf(request);
@@ -1670,7 +1670,7 @@ export const fieldWorkHandlers = [
   http.delete(`${v1}/work-entries/:id/phi-resolution`, ({ request, params: route }) => {
     const denied = guard(request, MANAGERS);
     if (denied) return denied;
-    const found = findEntry(route.id, params(request).get('farmId'));
+    const found = findEntry(route.id, askedFarmId(request));
     if (!found?.phi) return apiError(404, 'NOT_FOUND', 'No PHI harvest');
     if (!found.phi.resolved) return apiError(409, 'STALE_UPDATE', 'Not resolved');
     const updated = { ...found, phi: { ...found.phi, resolved: null } };

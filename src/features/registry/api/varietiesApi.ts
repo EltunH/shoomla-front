@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { apiAllPages, apiRequest, queryRoots } from '@/shared/api';
+import { apiAllPages, apiRequest, farmScopeQuery, queryRoots } from '@/shared/api';
 import { varietyCreatedSchema, varietyRowSchema, varietyUsageSchema } from '../schemas';
 import type { VarietyFields, VarietyRow } from '../types';
 import { catalogApi, catalogKeys, useInvalidateCatalog } from './catalogApi';
@@ -24,7 +24,7 @@ export const varietiesSource = {
   api: {
     ...api,
     list: (farmId: string | null, signal?: AbortSignal) =>
-      apiAllPages('/varieties', varietyRowSchema, farmId ? { farmId } : {}, signal),
+      apiAllPages('/varieties', varietyRowSchema, farmScopeQuery(farmId), signal),
     /** A name taken under another product comes back suffixed with `renamedFrom` (AN-219, owner Q232 a). */
     create: (body: VarietyFields) =>
       apiRequest('/varieties', varietyCreatedSchema, { method: 'POST', body }),

@@ -1,4 +1,4 @@
-import { apiCommand, apiPage, apiRequest } from '@/shared/api';
+import { apiCommand, apiPage, apiRequest, farmScopeQuery } from '@/shared/api';
 import {
   partyDeleteImpactSchema,
   partyExportFileSchema,
@@ -46,7 +46,7 @@ export const partiesApi = {
   ) =>
     apiPage('/parties', partySchema, {
       query: {
-        ...(farmId ? { farmId } : {}),
+        ...farmScopeQuery(farmId),
         type: filter.type,
         q: filter.q,
         page,
@@ -82,10 +82,10 @@ export const partiesApi = {
       method: 'POST',
       body: { ...body, dryRun: false },
     }),
-  /** AN-199: the tab's party list as a CSV file; `farmId` null = «Bütün bağlar», every orchard of the user. */
+  /** AN-199: the tab's party list as a CSV file; `farmId` null = «Bütün bağlar» (`farmId=all`), every orchard of the user. */
   exportFile: (type: PartyType, farmId: string | null) =>
     apiRequest('/parties/export', partyExportFileSchema, {
-      query: { type, ...(farmId ? { farmId } : {}) },
+      query: { type, ...farmScopeQuery(farmId) },
     }),
   remove: (id: string, farmId: string) =>
     apiCommand(`/parties/${encodeURIComponent(id)}`, { method: 'DELETE', query: { farmId } }),

@@ -5,7 +5,7 @@ import { env } from '@/shared/config/env';
 import { isLive, softDelete } from '../db';
 import { FINANCE_CATEGORIES, type FinanceCategoryRecord } from '../finance';
 import { apiError, noContent, ok } from '../respond';
-import { guard, heldFarmsOf, holdsFarm } from '../session';
+import { askedFarmId, guard, heldFarmsOf, holdsFarm } from '../session';
 import { categoryUsage } from './finance';
 import { nameKey, similarTo } from '../names';
 
@@ -99,7 +99,7 @@ export const finCategoriesHandlers = [
     if (!farms) return apiError(403, 'FORBIDDEN', 'Farm not held');
     const rows = tabRows(new Set(farms.map((farm) => farm.id)));
     const params = new URL(request.url).searchParams;
-    const asked = params.get('farmId');
+    const asked = askedFarmId(request);
     const typed = params.get('similarTo');
     if (typed !== null) {
       const own = rows.filter((row) => row.farmId === asked);

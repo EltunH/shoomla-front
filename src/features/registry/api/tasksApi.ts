@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { apiAllPages, apiRequest, isApiError, queryRoots } from '@/shared/api';
+import { apiAllPages, apiRequest, farmScopeQuery, isApiError, queryRoots } from '@/shared/api';
 import { taskTypeCreatedSchema, taskTypeRowSchema } from '../schemas';
 import type { TaskTypeFields, TaskTypeRow } from '../types';
 import { catalogApi, catalogKeys, useInvalidateCatalog } from './catalogApi';
@@ -19,9 +19,9 @@ export const tasksSource = {
   api: {
     ...api,
     list: async (farmId: string | null, signal?: AbortSignal) =>
-      (
-        await apiAllPages('/task-types', taskTypeRowSchema, farmId ? { farmId } : {}, signal)
-      ).filter((row) => row.systemKey !== 'LEGACY_FERTIGATION'),
+      (await apiAllPages('/task-types', taskTypeRowSchema, farmScopeQuery(farmId), signal)).filter(
+        (row) => row.systemKey !== 'LEGACY_FERTIGATION',
+      ),
     /** The created row with the «+ Yeni vahid» written with it (owner Q247 a). */
     create: (body: TaskTypeFields) =>
       apiRequest('/task-types', taskTypeCreatedSchema, { method: 'POST', body }),

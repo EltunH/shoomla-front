@@ -34,7 +34,7 @@ import {
   varietyFinder,
 } from '../plantings';
 import { apiError, ok, page } from '../respond';
-import { guard, userFromRequest } from '../session';
+import { askedFarmId, guard, userFromRequest } from '../session';
 import { tenureBodySchema, tenureCard, tenureViolation } from '../tenure';
 import { parcelTimeline } from '../timeline';
 import { ACCOUNTS, orgUsers } from '../users';
@@ -260,7 +260,7 @@ function addHistory(
   db.parcelHistory.set(parcelId, [entry, ...(db.parcelHistory.get(parcelId) ?? [])]);
 }
 
-const farmIdOf = (request: Request) => new URL(request.url).searchParams.get('farmId');
+const farmIdOf = askedFarmId;
 const pageParams = (request: Request) => {
   const params = new URL(request.url).searchParams;
   return {

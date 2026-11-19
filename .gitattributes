@@ -1,0 +1,2 @@
+# Vendored backend contract: no line-ending conversion, so a checkout stays byte-identical (sha256 in api/SOURCE.md).
+api/openapi.json -text

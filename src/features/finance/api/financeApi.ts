@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import { apiCommand, apiPage, apiRequest, queryRoots, signalOption } from '@/shared/api';
+import {
+  apiCommand,
+  apiPage,
+  apiRequest,
+  farmScopeQuery,
+  queryRoots,
+  signalOption,
+} from '@/shared/api';
 import {
   balanceListSchema,
   balancesTodaySchema,
@@ -77,10 +84,8 @@ import type {
   SaleSort,
 } from '../types';
 
-/** Farm of the request; null = «Bütün bağlar»: no `farmId`, every farm of the user's scope (AN-117). */
+/** Farm of the request; null = «Bütün bağlar»: `farmId=all`, every farm of the user's scope (AN-117, owner Q446 a). */
 type FarmScope = string | null;
-
-const farmQuery = (farmId: FarmScope): Record<string, string> => (farmId ? { farmId } : {});
 
 /** Göndərmələr shows 20 loads a page (P:12356). */
 export const SHIPMENT_PAGE = 20;
@@ -193,7 +198,7 @@ function saleQuery(filters: SaleFilters, sort: SaleSort): Record<string, string>
 
 /** Only the set filters go out; `side` always. */
 function balanceQuery(farmId: FarmScope, filters: BalanceFilters): Record<string, string> {
-  const query: Record<string, string> = { ...farmQuery(farmId), side: filters.side };
+  const query: Record<string, string> = { ...farmScopeQuery(farmId), side: filters.side };
   if (filters.bucket) query.bucket = filters.bucket;
   if (filters.type) query.type = filters.type;
   if (filters.sort) query.sort = filters.sort;
@@ -211,7 +216,7 @@ function expenseQuery(
   limit: number,
 ): Record<string, string> {
   const query: Record<string, string> = {
-    ...farmQuery(farmId),
+    ...farmScopeQuery(farmId),
     kind,
     group,
     limit: String(limit),
@@ -231,7 +236,7 @@ const mayaQuery = (
   filters: Record<string, string>,
   seasons: readonly string[],
 ) => ({
-  ...farmQuery(farmId),
+  ...farmScopeQuery(farmId),
   ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value)),
   ...(seasons.length ? { season: seasons.join(',') } : {}),
 });
@@ -239,13 +244,13 @@ const mayaQuery = (
 export const financeApi = {
   cash: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/accounts/cash', cashAccountsSchema, {
-      query: farmQuery(farmId),
+      query: farmScopeQuery(farmId),
       ...signalOption(signal),
     }),
   cashbook: (farmId: FarmScope, filters: CashbookFilters, signal?: AbortSignal) =>
     apiPage('/accounts/cashbook', cashbookRowSchema, {
       query: {
-        ...farmQuery(farmId),
+        ...farmScopeQuery(farmId),
         ...(filters.q ? { q: filters.q } : {}),
         ...(filters.kind ? { kind: filters.kind } : {}),
         limit: String(CASHBOOK_LIMIT),
@@ -256,7 +261,7 @@ export const financeApi = {
   cashbookSummary: (farmId: FarmScope, filters: CashbookFilters, signal?: AbortSignal) =>
     apiRequest('/accounts/cashbook/summary', cashbookSummarySchema, {
       query: {
-        ...farmQuery(farmId),
+        ...farmScopeQuery(farmId),
         ...(filters.q ? { q: filters.q } : {}),
         ...(filters.kind ? { kind: filters.kind } : {}),
       },
@@ -266,7 +271,7 @@ export const financeApi = {
   writeOffs: (farmId: FarmScope, filters: WriteOffFilters, signal?: AbortSignal) =>
     apiRequest('/finance/write-offs', writeOffJournalSchema, {
       query: {
-        ...farmQuery(farmId),
+        ...farmScopeQuery(farmId),
         ...(filters.category ? { category: filters.category } : {}),
         ...(filters.q ? { q: filters.q } : {}),
         ...(filters.from ? { from: filters.from } : {}),
@@ -278,7 +283,7 @@ export const financeApi = {
   shipments: (farmId: FarmScope, filters: ShipmentFilters, limit: number, signal?: AbortSignal) =>
     apiRequest('/finance/shipments', shipmentListSchema, {
       query: {
-        ...farmQuery(farmId),
+        ...farmScopeQuery(farmId),
         status: filters.status,
         ...(filters.season ? { season: filters.season } : {}),
         ...(filters.q ? { q: filters.q } : {}),
@@ -290,7 +295,7 @@ export const financeApi = {
   storageLots: (farmId: FarmScope, filters: StorageLotFilters, signal?: AbortSignal) =>
     apiRequest('/finance/storage-lots', storageLotListSchema, {
       query: {
-        ...farmQuery(farmId),
+        ...farmScopeQuery(farmId),
         ...(filters.status ? { status: filters.status } : {}),
         ...(filters.q ? { q: filters.q } : {}),
       },
@@ -380,19 +385,19 @@ export const financeApi = {
   /** Inter-farm NET debts (AN-102, inferred path). */
   interFarm: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/inter-farm', interFarmSchema, {
-      query: farmQuery(farmId),
+      query: farmScopeQuery(farmId),
       ...signalOption(signal),
     }),
   /** Section totals and receivable aging (AN-104, inferred path). */
   balanceSummary: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/balances/summary', balanceSummarySchema, {
-      query: farmQuery(farmId),
+      query: farmScopeQuery(farmId),
       ...signalOption(signal),
     }),
   /** «Bu gün» lists (AN-103, inferred path). */
   balancesToday: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/balances/today', balancesTodaySchema, {
-      query: farmQuery(farmId),
+      query: farmScopeQuery(farmId),
       ...signalOption(signal),
     }),
   balances: (farmId: FarmScope, filters: BalanceFilters, signal?: AbortSignal) =>
@@ -481,7 +486,7 @@ export const financeApi = {
   /** «Ümumi məsrəf» per calendar year, `year` = «all» for every year (AN-94, inferred path). */
   expenseSummary: (farmId: FarmScope, year: string, signal?: AbortSignal) =>
     apiRequest('/finance/summary', expenseSummarySchema, {
-      query: { ...farmQuery(farmId), kind: 'EXPENSE', year },
+      query: { ...farmScopeQuery(farmId), kind: 'EXPENSE', year },
       ...signalOption(signal),
     }),
   /** AN-123 (inferred path); `seasons` AN-173. */
@@ -546,13 +551,13 @@ export const financeApi = {
   /** «Satış xülasəsi» and the Yerli / İxrac cards (W4b, S8:208; AN-100). */
   incomeSummary: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/finance/income-summary', incomeSummarySchema, {
-      query: farmQuery(farmId),
+      query: farmScopeQuery(farmId),
       ...signalOption(signal),
     }),
   /** «Məhsul qalığı — bu sezon» (W4b, S8:208; AN-100). */
   productBalance: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/finance/product-balance', productBalanceSchema, {
-      query: farmQuery(farmId),
+      query: farmScopeQuery(farmId),
       ...signalOption(signal),
     }),
   /** Sales (`group=SALES`) or income without a product (`group=OTHER`, AN-97) of `kind INCOME` (S8:54, AN-93). */
@@ -566,7 +571,7 @@ export const financeApi = {
   ) =>
     apiRequest('/finance/events', saleListSchema, {
       query: {
-        ...farmQuery(farmId),
+        ...farmScopeQuery(farmId),
         kind: 'INCOME',
         group,
         limit: String(limit),
@@ -577,7 +582,7 @@ export const financeApi = {
   /** Sərmayə cards and category filter (AN-94, AN-113, inferred path). */
   capexSummary: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/finance/capex-summary', capexSummarySchema, {
-      query: farmQuery(farmId),
+      query: farmScopeQuery(farmId),
       ...signalOption(signal),
     }),
   /** «İlkin sərmayə» of one farm (AN-113, inferred path). */
@@ -592,13 +597,13 @@ export const financeApi = {
     signal?: AbortSignal,
   ) =>
     apiRequest('/finance/categories', z.array(financeCategorySchema), {
-      query: { ...farmQuery(farmId), kind },
+      query: { ...farmScopeQuery(farmId), kind },
       ...signalOption(signal),
     }),
   /** W4a `GET /v1/finance/salaries` (S8:215); the banner's counts are (inferred). */
   salaries: (farmId: FarmScope, month: string, signal?: AbortSignal) =>
     apiRequest('/finance/salaries', salaryMonthSchema, {
-      query: { ...farmQuery(farmId), month },
+      query: { ...farmScopeQuery(farmId), month },
       ...signalOption(signal),
     }),
   expenseDetail: (id: string, signal?: AbortSignal) =>

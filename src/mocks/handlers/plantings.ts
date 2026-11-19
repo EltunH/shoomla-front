@@ -32,7 +32,7 @@ import {
 import { FARMS, PRODUCTS } from '../fixtures';
 import { MATERIALS } from '../materials';
 import { apiError, noContent, ok, page } from '../respond';
-import { guard, userFromRequest } from '../session';
+import { askedFarmId, guard, userFromRequest } from '../session';
 import { lossReasonMatch } from './lossReasons';
 
 // Mock of /v1/plantings, /v1/seasons following backend 3.05 / PLAN-plantings (PLANTINGS_SPEC section 4); /v1/varieties
@@ -162,7 +162,7 @@ const EMPTY_CHECKS = {
   clip: [],
 };
 
-const farmIdOf = (request: Request) => new URL(request.url).searchParams.get('farmId');
+const farmIdOf = askedFarmId;
 // The farm's day (Asia/Baku, CONVENTIONS K-16); the browser's local day stands in for it, as in the forms.
 const today = () => {
   const now = new Date();
