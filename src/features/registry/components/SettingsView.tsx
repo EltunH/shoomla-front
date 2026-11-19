@@ -1,4 +1,4 @@
-import { Bell, Sprout, Trees, type LucideIcon } from 'lucide-react';
+import { Bell, Sprout, Trees, Wallet, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
@@ -15,8 +15,10 @@ import { formatMetres, formatUpTo } from '@/shared/lib/format';
 import { Callout, Card, ComingSoon, ErrorState, ListSkeleton, PageHeader } from '@/shared/ui';
 import { canWriteSettings } from '../permissions';
 import { RegistrySectionSelect } from './RegistrySectionSelect';
+import { SalaryStartRow } from './SalaryStartRow';
 import {
   OptionSegment,
+  OptionSetting,
   SettingHint,
   SettingRow,
   SettingText,
@@ -58,7 +60,13 @@ type RowKey =
   | 'tara'
   | 'fuel'
   | 'lot'
-  | 'window';
+  | 'window'
+  | 'payPeriod'
+  | 'payDay';
+
+const PAY_PERIODS = ['WEEKLY', 'BIWEEKLY', 'MONTHLY'] as const;
+// Monday first, Sunday (0) last (P:10015).
+const PAY_DAYS = [1, 2, 3, 4, 5, 6, 0] as const;
 
 function Section({
   icon: Icon,
@@ -90,7 +98,7 @@ function Section({
 export function SettingsView() {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
-  const { farmId } = useSelectedFarm();
+  const { farm, farmId } = useSelectedFarm();
   const query = useFarmSettingsFullQuery(farmId);
   const canWrite = canWriteSettings(role);
 
@@ -103,13 +111,19 @@ export function SettingsView() {
       <RegistrySectionSelect segment="config" />
       {!canWrite && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
       {farmId === null ? (
-        <SettingsSections data={null} canWrite={false} />
+        <SettingsSections data={null} canWrite={false} isOwner={false} />
       ) : query.isPending ? (
         <ListSkeleton />
       ) : query.isError ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       ) : (
-        <SettingsSections data={query.data} farmId={farmId} canWrite={canWrite} />
+        <SettingsSections
+          data={query.data}
+          farmId={farmId}
+          farmName={farm?.name ?? ''}
+          canWrite={canWrite}
+          isOwner={role === 'OWNER'}
+        />
       )}
     </>
   );
@@ -118,12 +132,17 @@ export function SettingsView() {
 function SettingsSections({
   data,
   farmId = null,
+  farmName = '',
   canWrite,
+  isOwner,
 }: {
   /** null = «Bütün bağlar». */
   data: FarmSettingsFull | null;
   farmId?: string | null;
+  farmName?: string;
   canWrite: boolean;
+  /** The salary start month is the Sahib's only (Regression Checklist.md:455). */
+  isOwner: boolean;
 }) {
   const { t } = useTranslation();
   const terms = useTerm(farmId ?? undefined);
@@ -212,6 +231,34 @@ function SettingsSections({
     value,
     label: t(`registry.settings.windowOptions.${value}`),
   }));
+  /** An option row: the segment for a writer, the chosen label for a reader (owner Q341 a). */
+  const optionRow = <V extends string | number>(
+    key: 'payPeriod' | 'payDay',
+    options: readonly { value: V; label: string }[],
+    value: V | undefined,
+    toastLabel: string,
+  ) => {
+    const { label, description } = row(key);
+    return (
+      <SettingRow label={label} description={description}>
+        {value === undefined ? (
+          allFarms
+        ) : canWrite ? (
+          <OptionSetting
+            label={label}
+            toastLabel={toastLabel}
+            options={options}
+            value={value}
+            onSave={(next) => save({ [key]: next })}
+          />
+        ) : (
+          <SettingText>
+            {options.find((option) => option.value === value)?.label ?? '—'}
+          </SettingText>
+        )}
+      </SettingRow>
+    );
+  };
   const windowRow = row('window');
   const fuelRow = typed(
     'fuel',
@@ -260,6 +307,30 @@ function SettingsSections({
         {typed('norm', 'normPct', String, range(1, 99), {
           placeholder: data ? String(data.defaults.normPct) : undefined,
         })}
+      </Section>
+      <Section icon={Wallet} title={t('registry.settings.sections.pay')}>
+        {optionRow(
+          'payPeriod',
+          PAY_PERIODS.map((value) => ({
+            value,
+            label: t(`registry.settings.payPeriods.${value}`),
+          })),
+          data?.payPeriod,
+          t('registry.settings.rows.payPeriod.label'),
+        )}
+        <SalaryStartRow
+          key={farmId ?? 'all'}
+          data={data}
+          farmId={farmId}
+          farmName={farmName}
+          isOwner={isOwner}
+        />
+        {optionRow(
+          'payDay',
+          PAY_DAYS.map((value) => ({ value, label: t(`registry.settings.payDays.${value}`) })),
+          data?.payDay,
+          t('registry.settings.rows.payDay.toast'),
+        )}
       </Section>
       <Section icon={Bell} title={t('registry.settings.sections.alerts')}>
         {typed('lease', 'leaseWarnDays', String, whole(1), {

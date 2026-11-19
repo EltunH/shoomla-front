@@ -998,6 +998,19 @@
         "window": {
           "label": "Below-norm alert window",
           "description": "The period of below-norm work alerts — the same as the picker on the Alerts tab."
+        },
+        "payPeriod": {
+          "label": "Worker pay period",
+          "description": "The pay day of day-wage debts follows this schedule; the crew exception is in Cash & Balances."
+        },
+        "salaryStart": {
+          "label": "Salary accounting start month",
+          "description": "Written once, never changed. From this month on, salaries are prepared at every month end and wait for your approval; earlier months are not touched. Each orchard has its own month — pick the orchard above."
+        },
+        "payDay": {
+          "label": "Pay day (weekly period)",
+          "description": "The weekday the money is paid; in a monthly period the last day of the month is used.",
+          "toast": "Worker pay day"
         }
       },
       "windowOptions": {
@@ -1005,6 +1018,33 @@
         "7": "Last 7 days",
         "30": "Last 30 days",
         "0": "All"
+      },
+      "payPeriods": {
+        "WEEKLY": "Weekly",
+        "BIWEEKLY": "Every 2 weeks",
+        "MONTHLY": "Monthly"
+      },
+      "payDays": {
+        "1": "Mon",
+        "2": "Tue",
+        "3": "Wed",
+        "4": "Thu",
+        "5": "Fri",
+        "6": "Sat",
+        "0": "Sun"
+      },
+      "salaryStart": {
+        "allFarms": "Pick an orchard — each orchard has its own month",
+        "set": "From {{month}} {{year}} · {{who}} · {{when}}",
+        "locked": "not changeable",
+        "ownerOnly": "not set — only the owner writes it",
+        "ask": "Confirm…",
+        "future": "A month after the current one cannot be chosen.",
+        "title": "Salary accounting start month",
+        "text": "{{farm}}: salary accounting starts from {{month}} {{year}}. Earlier months will never be checked. The date CANNOT be changed later.",
+        "back": "Back",
+        "confirm": "I confirm",
+        "done": "Salary accounting starts from {{month}} {{year}}"
       }
     }
   },

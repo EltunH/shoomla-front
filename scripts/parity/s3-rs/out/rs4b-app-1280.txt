@@ -1,0 +1,29 @@
+L card: "266 984x293"
+L heads order: ["Bağ & Torpaq defaultları","Aqro nəzarət hədləri","Əmək & Ödəniş","Xəbərdarlıq hədləri"]
+L rows: ["İşçi ödəniş dövrü|83: Həftəlik + 2 həftəlik + Aylıq","Maaş uçotunun başlanğıc ayı|100: Oktyabr 2026-dən · Elçin Şəfa · 26.10.2026 14:25 +  + dəyişdirilmir","Ödəniş günü (həftəlik dövrdə)|64: B.e + Ç.a + Ç. + C.a + C. + Ş. + B."]
+L segments: ["İşçi ödəniş dövrü: Həftəlik* 68x28 · 2 həftəlik 76x28 · Aylıq 52x28","Ödəniş günü (həftəlik dövrdə): B.e 42x28 · Ç.a 43x28 · Ç. 36x28 · C.a 43x28 · C.* 36x28 · Ş. 35x28 · B. 35x28"]
+L storage card: 0
+L page width / scroll: [1280,1280]
+S period toast: ["✓","İşçi ödəniş dövrü: 2 həftəlik","×"]
+S period pressed: ["2 həftəlik"]
+S same period again: toasts: []
+S day toast: ["✓","İşçi ödəniş günü: B.","×"]
+S day pressed: ["B."]
+S balances cycle chips: ["8 qeyd · qrafik: 2 həftəlik","2 qeyd · qrafik: həftəlik","1 qeyd · qrafik: 2 həftəlik"]
+S balances cycle chips after Aylıq: ["8 qeyd · qrafik: aylıq (ay sonu)","2 qeyd · qrafik: həftəlik","1 qeyd · qrafik: aylıq (ay sonu)"]
+M Quba row: "Maaş uçotunun başlanğıc ayı|100: Oktyabr 2026-dən · Elçin Şəfa · 26.10.2026 14:25 +  + dəyişdirilmir"
+M Şamaxı input / ask: ["|170x44|13px/400|rgb(15, 23, 42)|rgb(255, 255, 255)|default|r8px","Təsdiqlə…|93x44|12.5px/700|rgb(255, 255, 255)|rgb(203, 213, 225)|not-allowed|r8px",true]
+M empty ask click: dialogs: 0
+M 2026-08 ask: ["Təsdiqlə…|93x44|12.5px/700|rgb(255, 255, 255)|rgb(22, 163, 74)|pointer|r8px",false]
+M dialog: "420,329 440x242|Maaş uçotunun başlanğıc ayı / Şamaxı Bağı: maaş uçotu Avqust 2026-dən başlayır. Bundan əvvəlki aylar heç vaxt yoxlanmayacaq. Tarix sonra DƏYİŞDİRİLMİR. / Geri / Təsdiq edirəm"
+M dialog buttons: ["Geri 66x39 rgb(255, 255, 255)","Təsdiq edirəm 133x39 rgb(22, 163, 74)"]
+M Escape: dialogs / input: [0,"2026-08"]
+M Geri: dialogs / input / row: [0,"2026-08","Maaş uçotunun başlanğıc ayı|100: Təsdiqlə…"]
+M 2099-12: ask disabled / error: [true,["Cari aydan sonrakı ay seçilə bilməz."]]
+M switch back: input: ""
+M confirm toast: ["✓","Maaş uçotu Avqust 2026-dən başlayır","×"]
+M after confirm: dialogs / row: [0,"Maaş uçotunun başlanğıc ayı|100: Avqust 2026-dən · Elçin Şəfa · 19.11.2026 04:55 +  + dəyişdirilmir"]
+M Bu gün salary lines: ["Avqust 2026 maaşları · 3 işçi","Maaş · təsdiq gözləyir","Sentyabr 2026 maaşları · 3 işçi","Maaş · təsdiq gözləyir","Oktyabr 2026 maaşları · 3 işçi","Maaş · təsdiq gözləyir"]
+Ro Mühasib rows: ["İşçi ödəniş dövrü|83: Həftəlik","Maaş uçotunun başlanğıc ayı|100: Oktyabr 2026-dən · Elçin Şəfa · 26.10.2026 14:25 +  + dəyişdirilmir","Ödəniş günü (həftəlik dövrdə)|64: C."]
+Ro Menecer Şamaxı rows: ["İşçi ödəniş dövrü|83: Həftəlik + 2 həftəlik + Aylıq","Maaş uçotunun başlanğıc ayı|100: yazılmayıb — yalnız Sahib yazır","Ödəniş günü (həftəlik dövrdə)|64: B.e + Ç.a + Ç. + C.a + C. + Ş. + B."]
+A rows: ["İşçi ödəniş dövrü|83: Bağ seçin — hər bağın öz dəyəri","Maaş uçotunun başlanğıc ayı|100: Bağ seçin — hər bağın öz ayı","Ödəniş günü (həftəlik dövrdə)|64: Bağ seçin — hər bağın öz dəyəri"]

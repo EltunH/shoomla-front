@@ -1374,7 +1374,8 @@ test('Məsrəf: year total, salary banner, Veriləcəklər and both groups are t
   expect(
     debts.getByText(t('finance.expenses.debtAmountCount', { amount: money(46_500), count: 8 })),
   ).toBeVisible();
-  expect(debts.getByText(t('finance.balances.late', { count: 22 }))).toBeVisible();
+  // The crew's oldest open line is due on the orchard's pay day, the next Friday (weekly, RS4b P:7799-7807).
+  expect(debts.getByText(t('finance.balances.late', { count: 28 }))).toBeVisible();
   await user.click(
     debts.getByRole('button', {
       // The accessible name keeps the no-break space of the amount.

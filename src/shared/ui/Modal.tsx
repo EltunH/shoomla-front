@@ -40,6 +40,8 @@ const WIDTHS = {
   // Tara ««{name}» silinsin?» (P:6464).
   taraDelete: 'max-w-[380px]',
   wide: 'max-w-[420px] lg:w-[min(880px,92vw)] lg:max-w-[min(880px,92vw)]',
+  // «Maaş uçotunun başlanğıc ayı» confirm (P:4043 `max-width:440px`).
+  salaryStart: 'max-w-[440px]',
 } as const;
 
 /** The prototype widens a card with five or more children to min(880px, 92vw) from 960px up (L59). */

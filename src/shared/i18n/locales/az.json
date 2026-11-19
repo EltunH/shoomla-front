@@ -998,6 +998,19 @@
         "window": {
           "label": "Norma-altı siqnal pəncərəsi",
           "description": "Norma-altı iş siqnallarının baxılan dövrü — Xəbərdarlıqlar tabındakı seçici ilə eynidir."
+        },
+        "payPeriod": {
+          "label": "İşçi ödəniş dövrü",
+          "description": "Günəmuzd borcunun ödəniş günü bu qrafikdən törəyir; briqada istisnası Kassa & Balanslardadır."
+        },
+        "salaryStart": {
+          "label": "Maaş uçotunun başlanğıc ayı",
+          "description": "Bir dəfə yazılır, sonra dəyişmir. Maaşlar bu aydan etibarən hər ay sonu avtomatik hazırlanır və təsdiqinizi gözləyir; əvvəlki aylara toxunulmur. Hər bağın öz ayı var — yuxarıdan bağı seçin."
+        },
+        "payDay": {
+          "label": "Ödəniş günü (həftəlik dövrdə)",
+          "description": "Pulun verildiyi həftə günü; aylıq dövrdə ayın son günü götürülür.",
+          "toast": "İşçi ödəniş günü"
         }
       },
       "windowOptions": {
@@ -1005,6 +1018,33 @@
         "7": "Son 7 gün",
         "30": "Son 30 gün",
         "0": "Hamısı"
+      },
+      "payPeriods": {
+        "WEEKLY": "Həftəlik",
+        "BIWEEKLY": "2 həftəlik",
+        "MONTHLY": "Aylıq"
+      },
+      "payDays": {
+        "1": "B.e",
+        "2": "Ç.a",
+        "3": "Ç.",
+        "4": "C.a",
+        "5": "C.",
+        "6": "Ş.",
+        "0": "B."
+      },
+      "salaryStart": {
+        "allFarms": "Bağ seçin — hər bağın öz ayı",
+        "set": "{{month}} {{year}}-dən · {{who}} · {{when}}",
+        "locked": "dəyişdirilmir",
+        "ownerOnly": "yazılmayıb — yalnız Sahib yazır",
+        "ask": "Təsdiqlə…",
+        "future": "Cari aydan sonrakı ay seçilə bilməz.",
+        "title": "Maaş uçotunun başlanğıc ayı",
+        "text": "{{farm}}: maaş uçotu {{month}} {{year}}-dən başlayır. Bundan əvvəlki aylar heç vaxt yoxlanmayacaq. Tarix sonra DƏYİŞDİRİLMİR.",
+        "back": "Geri",
+        "confirm": "Təsdiq edirəm",
+        "done": "Maaş uçotu {{month}} {{year}}-dən başlayır"
       }
     }
   },

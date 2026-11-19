@@ -148,6 +148,23 @@ export function useUpdateFarmSettingsMutation() {
   });
 }
 
+/**
+ * `PUT /v1/farm-settings/salary-start` (NOT IN BACKEND YET, AN-273): the Sahib writes an orchard's start month once
+ * (409 when it has one, 422 after the current month, owner Q342 a); the salary months follow it, so every read is
+ * refetched, also after a 409.
+ */
+export function useSetSalaryStartMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { farmId: string; month: string }) =>
+      apiRequest('/farm-settings/salary-start', farmSettingsFullSchema, { method: 'PUT', body }),
+    onSettled: (_data, error) =>
+      !error || (isApiError(error) && error.status === 409)
+        ? queryClient.invalidateQueries()
+        : undefined,
+  });
+}
+
 type FarmSettings = z.infer<typeof farmSettingsSchema>;
 type SettingsResult = { data?: FarmSettings | undefined; isError: boolean };
 

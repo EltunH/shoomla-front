@@ -12,6 +12,8 @@ type ConfirmDialogProps = {
   title: string;
   children: ReactNode;
   confirmLabel: string;
+  /** The ghost button's text; «Ləğv et» by default (the salary start month says «Geri», P:4046). */
+  cancelLabel?: string;
   /** Return the request's promise (`mutateAsync`) so the button stays busy until it settles. */
   onConfirm: () => unknown;
   isPending?: boolean;
@@ -21,6 +23,8 @@ type ConfirmDialogProps = {
   icon?: ReactNode;
   /** `primary` for a confirm that restores rather than removes (e.g. back from the archive). */
   tone?: 'danger' | 'primary';
+  /** The card width; `wide` by default (the confirm frame). */
+  width?: 'wide' | 'salaryStart';
   /** false: Escape and an outside click keep it open, like a prototype dialog without an overlay handler. */
   dismissible?: boolean;
 };
@@ -37,12 +41,14 @@ export function ConfirmDialog({
   title,
   children,
   confirmLabel,
+  cancelLabel,
   onConfirm,
   isPending = false,
   isBlocked = false,
   icon,
   tone = 'danger',
   dismissible = true,
+  width = 'wide',
 }: ConfirmDialogProps) {
   const { t } = useTranslation();
   const TileIcon = tone === 'danger' ? Trash2 : Check;
@@ -53,7 +59,7 @@ export function ConfirmDialog({
       open={open}
       onOpenChange={(next) => !busy && onOpenChange(next)}
       dismissible={dismissible}
-      width="wide"
+      width={width}
       variant="confirm"
       title={title}
       icon={
@@ -69,7 +75,7 @@ export function ConfirmDialog({
       footer={
         <>
           <Button variant="secondary" size="lg" onClick={() => onOpenChange(false)} disabled={busy}>
-            {t('common.actions.cancel')}
+            {cancelLabel ?? t('common.actions.cancel')}
           </Button>
           <Button
             variant={tone}

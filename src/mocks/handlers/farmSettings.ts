@@ -18,6 +18,12 @@ const lockBodySchema = z.object({
 
 const previewBodySchema = z.object({ farmIds: z.array(z.string()), lockDate: z.string() });
 
+/** `PUT /v1/farm-settings/salary-start` body (AN-273): a real `YYYY-MM`. */
+const salaryStartSchema = z.object({
+  farmId: z.string(),
+  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+});
+
 const whole = (min: number, max = Number.MAX_SAFE_INTEGER) => z.number().int().min(min).max(max);
 /**
  * `PATCH /v1/farm-settings` (3.16-cross-cutting.md:58, AN-270): one or more fields, null = back to the default (owner
@@ -124,6 +130,32 @@ export const farmSettingsHandlers = [
       (key) => next[key] !== current[key],
     );
     if (changed) FARM_SETTINGS[farmId] = { ...next, updatedAt: new Date().toISOString() };
+    return ok(settingsResponse(farmId));
+  }),
+
+  // AN-273: the salary start month, the Sahib's only, written once (owner 25.10, `sources/wiki/log.md:204`; Regression
+  // Checklist.md:455 «yalnız Sahib, bir dəfə»), not after the orchard's current month (owner Q342 a).
+  http.put(`${env.apiBaseUrl}/v1/farm-settings/salary-start`, async ({ request }) => {
+    const user = userFromRequest(request);
+    if (!user) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
+    if (user.role !== 'OWNER') return apiError(403, 'FORBIDDEN_SCOPE', 'Only the owner sets it');
+    const body = salaryStartSchema.safeParse(await request.json());
+    if (!body.success) return validation('3.16.5', 'month');
+    const { farmId, month } = body.data;
+    const current = FARM_SETTINGS[farmId];
+    if (!current) return apiError(404, 'NOT_FOUND', 'Farm not found');
+    if (!inScope(request, farmId)) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm out of scope');
+    if (current.salaryStart)
+      return apiError(409, 'DUPLICATE', 'The start month is set already', {
+        rule: 'AN-109',
+      });
+    if (month > todayIso().slice(0, 7)) return validation('Q342', 'month');
+    const stamp = new Date().toISOString();
+    FARM_SETTINGS[farmId] = {
+      ...current,
+      salaryStart: { month, setByName: user.name, setAt: stamp },
+      updatedAt: stamp,
+    };
     return ok(settingsResponse(farmId));
   }),
 

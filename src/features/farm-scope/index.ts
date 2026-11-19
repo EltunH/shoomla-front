@@ -3,6 +3,7 @@ export {
   type FarmSettingsFull,
   type FarmSettingsPatch,
   useFarmSettingsFullQuery,
+  useSetSalaryStartMutation,
   useUpdateFarmSettingsMutation,
   useFarmLockDates,
   useFarmSettingsList,

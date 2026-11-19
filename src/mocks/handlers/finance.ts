@@ -443,16 +443,38 @@ function lastMovement(items: PartyItem[], paid: Payment[]) {
   return days.at(-1) ?? null;
 }
 
-/** (mock) R-38 pay schedule: weekly, due 7 days after the work day; the backend reads the category's schedule (AN-103). */
+/** (mock) A category with its own pay schedule (AN-254) is still dated 7 days after the work day. */
 const WAGE_PERIOD_DAYS = 7;
 const addDays = (date: string, days: number) =>
   new Date(Date.parse(date) + days * DAY_MS).toISOString().slice(0, 10);
 
 /**
+ * Due day of a wage line under the orchard's general schedule of «Tənzimləmələr» (R-38, `paySchedDueOf` P:7799-7807;
+ * AN-103, AN-272): weekly = the next pay weekday on or after the work day; 2-weekly = that day, a week later in an odd
+ * week of the year; monthly = the month's last day.
+ */
+function generalDue(day: string, farmId: string) {
+  const period = settingOf(farmId, 'payPeriod');
+  const date = new Date(`${day}T12:00:00Z`);
+  if (period === 'MONTHLY') {
+    return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0))
+      .toISOString()
+      .slice(0, 10);
+  }
+  const due = new Date(date);
+  due.setUTCDate(date.getUTCDate() + ((settingOf(farmId, 'payDay') - date.getUTCDay() + 7) % 7));
+  const week = Math.floor(
+    (due.getTime() - Date.UTC(due.getUTCFullYear(), 0, 1, 12)) / (7 * DAY_MS),
+  );
+  if (period === 'BIWEEKLY' && week % 2 === 1) due.setUTCDate(due.getUTCDate() + 7);
+  return due.toISOString().slice(0, 10);
+}
+
+/**
  * Wage debts per worker category (`/v1/balances/wages`, W2): completed day-wage lines left «veriləcək» (PAYABLE).
  * Piece-pay amounts join with the Məsrəf auto rows in 17g.
  */
-function wageRows(farmIds: string[], today: string) {
+export function wageRows(farmIds: string[], today: string) {
   const payable = db.workEntries.filter(
     (entry) =>
       farmIds.includes(entry.farmId) &&
@@ -472,7 +494,9 @@ function wageRows(farmIds: string[], today: string) {
           // (P:15192, P:16034; F3 gate G-9).
           docNo: entry.wageDocNo ?? entry.docNo,
           businessDate: entry.businessDate,
-          dueDate: addDays(entry.businessDate, WAGE_PERIOD_DAYS),
+          dueDate: category.schedule
+            ? addDays(entry.businessDate, WAGE_PERIOD_DAYS)
+            : generalDue(entry.businessDate, category.farmId),
           // The breakdown cuts the note at 64 (P:16027).
           description: `${categoryName(`fc-${entry.farmId}-${entry.isCapex ? 'orchard-planting-labour' : 'labour'}`)} · ${wageNote(entry).slice(0, 64)}`,
           quantityGram: null,
@@ -502,8 +526,14 @@ function wageRows(farmIds: string[], today: string) {
           ageBucket: bucketOf(open[0]?.businessDate ?? today, today),
           overdueDays: overdue.length > 0 ? Math.max(...overdue) : null,
           schedule: {
-            period: 'WEEKLY' as const,
-            nextDue: nextDue ?? addDays(today, WAGE_PERIOD_DAYS),
+            period: category.schedule
+              ? ('WEEKLY' as const)
+              : settingOf(category.farmId, 'payPeriod'),
+            nextDue:
+              nextDue ??
+              (category.schedule
+                ? addDays(today, WAGE_PERIOD_DAYS)
+                : generalDue(today, category.farmId)),
           },
           items,
           paid,
@@ -2439,8 +2469,6 @@ const salaryStaff = (farmIds: string[], month: string) =>
 const isSalaryOf = (item: FinanceEvent, personId: string) =>
   item.docNo.startsWith('MW-') && item.status !== 'VOID' && item.partyId === personId;
 
-/** (mock) The salary start month per farm (`userSalStart`, set once in Tənzimləmələr; AN-109). Şamaxı has none. */
-const SALARY_START: Record<string, string> = { f1: '2026-10' };
 const nextMonth = (month: string) => {
   const [year, number] = month.split('-').map(Number) as [number, number];
   return number === 12 ? `${year + 1}-01` : `${year}-${String(number + 1).padStart(2, '0')}`;
@@ -2458,7 +2486,8 @@ function salaryGroups(farmIds: string[]) {
     .flatMap((farmId) => {
       const out = [];
       for (
-        let month = SALARY_START[farmId];
+        // The orchard's start month, written once in «Tənzimləmələr» (`userSalStart`, AN-109, AN-273).
+        let month = FARM_SETTINGS[farmId]?.salaryStart?.month;
         month && month < today.slice(0, 7);
         month = nextMonth(month)
       ) {
