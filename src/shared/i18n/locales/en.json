@@ -337,10 +337,31 @@
         "LANDOWNER": "e.g. Rashid Mammadov or Guba Municipality"
       },
       "categoryPlaceholder": "e.g. Fertiliser, Saplings, Transport…",
-      "phonePlaceholder": "e.g. +994 50 123 45 67",
-      "addressPlaceholder": "city / district, street, building…",
+      "phonePlaceholder": {
+        "CUSTOMER": "e.g. +994 50 123 45 67",
+        "SUPPLIER": "e.g. +994 12 555 00 11",
+        "LANDOWNER": "e.g. +994 50 123 45 67"
+      },
+      "addressPlaceholder": {
+        "CUSTOMER": "city / district, street, building…",
+        "SUPPLIER": "city / district, street, building…",
+        "LANDOWNER": "city / district, village…"
+      },
       "taxIdPlaceholder": "if officially registered",
-      "notePlaceholder": "free note",
+      "notePlaceholder": {
+        "CUSTOMER": "free note",
+        "SUPPLIER": "free note",
+        "LANDOWNER": "free note — contract terms, when to call…"
+      },
+      "typeLower": {
+        "CUSTOMER": "customer",
+        "SUPPLIER": "supplier",
+        "LANDOWNER": "landowner"
+      },
+      "duplicateSelected": "«{{name}}» already exists — the existing {{type}} was selected.",
+      "clash": "«{{name}}» already exists in this orchard as a {{type}} — one name on two parties would mix their balances. Type a different name (e.g. «{{typed}} ({{own}})»).",
+      "renameDuplicate": "A record named «{{name}}» already exists — the name was not changed (i/ı, ə/e and spaces count as the same name).",
+      "renameClash": "«{{name}}» already exists in this orchard as a {{type}} — the name was not changed.",
       "createNote": "The record goes straight into the Registry and is selected in the form automatically.",
       "editNote": "Old records are not changed (paper-ledger principle) — they keep the previous name. Even after a rename, reports, balances and stock gather the old and new name in ONE line (party, finance category, material, variety).",
       "duplicateName": "A record with this name already exists in this orchard."

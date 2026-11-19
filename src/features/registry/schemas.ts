@@ -105,8 +105,18 @@ export const partyExportFileSchema = z.object({
   rowCount: z.number().int(),
 });
 
+/**
+ * The party that already holds the name, in the 422 `3.10.5-unique` answer (NOT IN BACKEND YET, AN-AU-1): a same-type
+ * hit is selected, another type is a clash (owner Q422 a, P:16525-16531).
+ */
+export const partyDuplicateSchema = z.object({
+  existing: z.object({ id: z.string(), name: z.string(), type: partyTypeSchema }),
+});
+
+/** Characters the phone field keeps while typing (P:16423); the form schema checks the same set. */
+export const PHONE_DROP = /[^\d+\s()-]/g;
 const PHONE_PATTERN = /^[\d+\s()-]*$/;
-const NAME_MIN = 2;
+export const NAME_MIN = 2;
 export const NAME_MAX = 120;
 export const PHONE_MAX = 20;
 

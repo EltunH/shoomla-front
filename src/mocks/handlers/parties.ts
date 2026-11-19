@@ -55,7 +55,7 @@ export const nameKey = (name: string) =>
 
 // Unique per orchard across all party types (owner rule Q9), not per (orchard, type) as the backend does today.
 function duplicateOf(candidate: Pick<Party, 'farmId' | 'name'>, exceptId?: string) {
-  return db.parties.some(
+  return db.parties.find(
     (party) =>
       party.id !== exceptId &&
       party.farmId === candidate.farmId &&
@@ -63,10 +63,12 @@ function duplicateOf(candidate: Pick<Party, 'farmId' | 'name'>, exceptId?: strin
   );
 }
 
-const duplicateError = () =>
+// AN-AU-1: the answer names the party that holds the name, so the form tells a same-type duplicate (select it) from a
+// clash with another type (owner Q422 a, P:16525-16531).
+const duplicateError = ({ id, name, type }: Party) =>
   apiError(422, 'VALIDATION', 'Name already exists', {
     rule: '3.10.5-unique',
-    details: { field: 'name' },
+    details: { field: 'name', existing: { id, name, type } },
   });
 
 function matches(party: Party, q: string, farmName: string | null) {
@@ -380,7 +382,8 @@ export const partiesHandlers = [
     const existingId = db.createdByClient.get(body.data.clientUuid);
     const existing = db.parties.find((party) => party.id === existingId);
     if (existing) return ok(existing, 201); // idempotent retry (3.0.5)
-    if (duplicateOf(body.data)) return duplicateError();
+    const holder = duplicateOf(body.data);
+    if (holder) return duplicateError(holder);
 
     const now = new Date().toISOString();
     const { clientUuid, ...fields } = body.data;
@@ -420,7 +423,8 @@ export const partiesHandlers = [
     const { farmId, updatedAt, ...changes } = body.data;
     const next: Party = { ...current, ...changes, farmId, updatedAt: new Date().toISOString() };
     if (updatedAt === next.updatedAt) next.updatedAt = new Date(Date.now() + 1).toISOString();
-    if (changes.name !== undefined && duplicateOf(next, current.id)) return duplicateError();
+    const holder = changes.name === undefined ? undefined : duplicateOf(next, current.id);
+    if (holder) return duplicateError(holder);
     replaceParty(next);
     return ok(served(next));
   }),

@@ -48,7 +48,7 @@ test('creates a customer and shows it in the list', async () => {
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
-test('a duplicate name from the backend is shown on the name field', async () => {
+test('a duplicate name from the backend selects the existing party (owner Q422 a, AU2)', async () => {
   signInAs('sahib@shoomla.az');
   const { user } = renderApp(customersPath);
   await findTable();
@@ -61,7 +61,14 @@ test('a duplicate name from the backend is shown on the name field', async () =>
   );
   await user.click(within(dialog).getByRole('button', { name: t('common.actions.add') }));
 
-  expect(await within(dialog).findByText(t('registry.form.duplicateName'))).toBeInTheDocument();
+  expect(
+    await screen.findByText(
+      t('registry.form.duplicateSelected', {
+        name: 'Bakı Marketləri ASC',
+        type: t('registry.form.typeLower.CUSTOMER'),
+      }),
+    ),
+  ).toBeInTheDocument();
 });
 
 test('a party with an open balance cannot be deleted', async () => {
@@ -154,7 +161,18 @@ test('a name used by another party type in the same orchard is a duplicate too (
   );
   await user.click(within(dialog).getByRole('button', { name: t('common.actions.add') }));
 
-  expect(await within(dialog).findByText(t('registry.form.duplicateName'))).toBeInTheDocument();
+  // Another type's name: the clash text, the form stays open (owner Q422 a, AU2).
+  expect(
+    await screen.findByText(
+      t('registry.form.clash', {
+        name: 'Aaf Meyvə MMC',
+        type: t('registry.form.typeLower.CUSTOMER'),
+        typed: 'aaf meyve mmc',
+        own: t('registry.form.typeLower.SUPPLIER'),
+      }),
+    ),
+  ).toBeInTheDocument();
+  expect(dialog).toBeInTheDocument();
 });
 
 // R1 (audit AR-04, AR-05, AR-06; maps wiki/prototype/Registry Logic.md «Sort», Registry Parties Logic.md §2-§3).

@@ -7,8 +7,16 @@ import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Field, Input, Modal, Select, Textarea, toast } from '@/shared/ui';
 import { useCreatePartyMutation, useUpdatePartyMutation } from '../api/usePartyMutations';
 import { toFormValues, toPartyFields } from '../partyFields';
-import { NAME_MAX, PHONE_MAX, partyFormSchema } from '../schemas';
+import {
+  NAME_MAX,
+  NAME_MIN,
+  PHONE_DROP,
+  PHONE_MAX,
+  partyDuplicateSchema,
+  partyFormSchema,
+} from '../schemas';
 import type { Party, PartyFormValues, PartyType } from '../types';
+import { isUniqueClash } from '../uniqueClash';
 
 type PartyFormDialogProps = {
   open: boolean;
@@ -19,8 +27,11 @@ type PartyFormDialogProps = {
   party: Party | null;
   canDelete: boolean;
   onDelete: (party: Party) => void;
-  /** Another module's picker takes the saved party (purchase drawer «+ Yeni təchizatçı», P:16323). */
-  onSaved?: (party: Party) => void;
+  /**
+   * Another module's picker takes the saved party (purchase drawer «+ Yeni təchizatçı», P:16323), or the existing one
+   * of a same-type duplicate (P:16527, P:16529; owner Q422 a).
+   */
+  onSaved?: (party: Pick<Party, 'id' | 'name'>) => void;
 };
 
 const FORM_FIELDS = new Set<string>(Object.keys(partyFormSchema.shape));
@@ -45,6 +56,10 @@ function applyServerError(
   return true;
 }
 
+/** The party holding the name, when the 422 names it (AN-AU-1). */
+const duplicateOf = (error: unknown) =>
+  isUniqueClash(error) ? partyDuplicateSchema.safeParse(error.details).data?.existing : undefined;
+
 /** Create/edit form (prototype catAdd modal, REGISTRY_SPEC.md 2.7); a centred card on every width (Modal). */
 export function PartyFormDialog({
   open,
@@ -66,8 +81,11 @@ export function PartyFormDialog({
     values: toFormValues(party),
   });
   const { errors } = form.formState;
-  const hasName = useWatch({ control: form.control, name: 'name' }).trim() !== '';
+  const phone = form.register('phone');
+  // Grey and inert until the trimmed name has 2 characters, on create and edit (P:16430).
+  const hasName = useWatch({ control: form.control, name: 'name' }).trim().length >= NAME_MIN;
   const showOptional = true;
+  const typeLower = (of: PartyType) => t(`registry.form.typeLower.${of}`);
 
   const handleSuccess = (saved: Party) => {
     toast.success(
@@ -77,6 +95,38 @@ export function PartyFormDialog({
     onOpenChange(false);
   };
   const handleError = (error: unknown) => {
+    const existing = duplicateOf(error);
+    if (existing) {
+      // The prototype's answers (owner Q422 a): the form stays open on a clash or a rename (P:16447-16472, P:16525).
+      if (party) {
+        toast.error(
+          existing.type === type
+            ? t('registry.form.renameDuplicate', { name: existing.name })
+            : t('registry.form.renameClash', {
+                name: existing.name,
+                type: typeLower(existing.type),
+              }),
+        );
+      } else if (existing.type === type) {
+        // Nothing written: the existing party is the answer and lands in the caller's picker (P:16526-16531).
+        toast.success(
+          t('registry.form.duplicateSelected', { name: existing.name, type: typeLower(type) }),
+        );
+        onSaved?.(existing);
+        onOpenChange(false);
+      } else {
+        toast.error(
+          t('registry.form.clash', {
+            name: existing.name,
+            type: typeLower(existing.type),
+            typed: form.getValues('name').trim(),
+            // The example names the form's own type (Q422 a; the prototype always writes «(torpaq)»).
+            own: typeLower(type),
+          }),
+        );
+      }
+      return;
+    }
     if (!applyServerError(error, form.setError, t('registry.form.duplicateName'))) {
       toast.error(t(errorMessageKey(error)));
     }
@@ -193,11 +243,16 @@ export function PartyFormDialog({
           {(control) => (
             <Input
               {...control}
-              {...form.register('phone')}
+              {...phone}
+              // Every other character is dropped while typing and on paste (P:16423).
+              onChange={(event) => {
+                event.target.value = event.target.value.replace(PHONE_DROP, '');
+                void phone.onChange(event);
+              }}
               type="tel"
               inputMode="tel"
               maxLength={PHONE_MAX}
-              placeholder={t('registry.form.phonePlaceholder')}
+              placeholder={t(`registry.form.phonePlaceholder.${type}`)}
             />
           )}
         </Field>
@@ -210,7 +265,7 @@ export function PartyFormDialog({
             <Input
               {...control}
               {...form.register('address')}
-              placeholder={t('registry.form.addressPlaceholder')}
+              placeholder={t(`registry.form.addressPlaceholder.${type}`)}
             />
           )}
         </Field>
@@ -236,7 +291,7 @@ export function PartyFormDialog({
             <Textarea
               {...control}
               {...form.register('note')}
-              placeholder={t('registry.form.notePlaceholder')}
+              placeholder={t(`registry.form.notePlaceholder.${type}`)}
             />
           )}
         </Field>

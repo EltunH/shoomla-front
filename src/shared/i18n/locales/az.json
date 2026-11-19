@@ -337,10 +337,31 @@
         "LANDOWNER": "məs. Rəşid Məmmədov və ya Quba Bələdiyyəsi"
       },
       "categoryPlaceholder": "məs. Gübrə, Ting, Nəqliyyat…",
-      "phonePlaceholder": "məs. +994 50 123 45 67",
-      "addressPlaceholder": "şəhər / rayon, küçə, bina…",
+      "phonePlaceholder": {
+        "CUSTOMER": "məs. +994 50 123 45 67",
+        "SUPPLIER": "məs. +994 12 555 00 11",
+        "LANDOWNER": "məs. +994 50 123 45 67"
+      },
+      "addressPlaceholder": {
+        "CUSTOMER": "şəhər / rayon, küçə, bina…",
+        "SUPPLIER": "şəhər / rayon, küçə, bina…",
+        "LANDOWNER": "şəhər / rayon, kənd…"
+      },
       "taxIdPlaceholder": "rəsmi qeydiyyat varsa",
-      "notePlaceholder": "sərbəst qeyd",
+      "notePlaceholder": {
+        "CUSTOMER": "sərbəst qeyd",
+        "SUPPLIER": "sərbəst qeyd",
+        "LANDOWNER": "sərbəst qeyd — müqavilə şərtləri, əlaqə vaxtı…"
+      },
+      "typeLower": {
+        "CUSTOMER": "müştəri",
+        "SUPPLIER": "təchizatçı",
+        "LANDOWNER": "torpaq sahibi"
+      },
+      "duplicateSelected": "«{{name}}» artıq var — mövcud {{type}} seçildi.",
+      "clash": "«{{name}}» bu bağda artıq {{type}} kimi var — eyni ad iki tərəfdə balansı qarışdırar. Fərqli ad yazın (məs. «{{typed}} ({{own}})»).",
+      "renameDuplicate": "«{{name}}» adlı qeyd artıq var — ad dəyişdirilmədi (i/ı, ə/e, boşluq fərqi eyni ad sayılır).",
+      "renameClash": "«{{name}}» bu bağda artıq {{type}} kimi var — ad dəyişdirilmədi.",
       "createNote": "Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.",
       "editNote": "Köhnə qeydlər dəyişdirilmir (kağız-dəftər prinsipi) — onlarda əvvəlki ad yazılı qalır. Amma ad dəyişsə də hesabat, balans və qalıqda köhnə və yeni ad BİR sətirdə toplanır (tərəf, maliyyə kateqoriyası, material, sort).",
       "duplicateName": "Bu bağda bu adda qeyd artıq var."
