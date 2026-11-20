@@ -1,6 +1,6 @@
 # BW8b - Registry catalogues move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20). BW8b1 and BW8b2 built 2026-11-20 (see «BW8b1», «BW8b2» below); BW8b3 .. BW8b5 not built. Written while another agent was
+Status: draft (2026-11-20). BW8b1, BW8b2 and BW8b3 built 2026-11-20 (see «BW8b1» .. «BW8b3» below); BW8b4, BW8b5 not built. Written while another agent was
 editing `src/`: every `src/` line number below was read on 2026-11-20 from the working tree (with
 `src/features/registry/api/materialsApi.ts` and `src/features/materials/api/materialsApi.ts` modified and uncommitted);
 grep again before editing.
@@ -536,6 +536,40 @@ the English UI (or the reverse) is not caught by the Q498 check (only the UI lan
 | B2-20 | kvartal wizard product picker gets openapi-shaped rows           | `landApi.products` parses (its schema is a DTO subset, `land/schemas.ts:350-361`); `systemKey: 'APPLE'` shows «Alma»                                            | Q449 a; D-1                                                 | B2-20 |
 
 ### BW8b3 - varieties and fin categories (18 rows; drift #1, #7, #9 .. #11, #23 .. #25, #48, #49, #51, #72 .. #74, #76)
+
+**Built 2026-11-20 (BW8b3):** all 18 rows, tests `src/test/registryCatalogBW8b3.test.tsx` (test name = row id, plus
+Q498 a, Q499 a, RCV-3 and the products' «Sortlar» join; 24 of 28 red first, B3-2, B3-10, B3-15 and the join already
+held), live run `scripts/parity/s3-bw/bw8b3-app.mjs` (outputs `scripts/parity/s3-bw/out/bw8b3-app-*.txt`). Owner
+questions on their «Tövsiyəm»: Q493 a (no «(məhsul)» suffix, OPEN Q232 b; ripening as the season, storage as two whole
+months, resolved Q234 b), Q494 a (the colour, usage and delete-impact routes stay called: their 404 is the error toast /
+«—» / the plain confirm), Q498 a (a typed base label is refused by the app: the variety form under the same product by
+the registry or the chip label, the planting drawer «Digər sort…» when the matching listed sort is switched off, the
+finance category form), Q499 a (no override marker; «Mənbə» reads «baza qeydi»); new Q506 (az text of the backend's
+TARA category, default «Tara»). Drift removed: #9, #23, #48, #49, #51, #72, #73, #74; re-tagged `pending`: #10, #11,
+#24, #25, #76 (#1, #7 went in BW8b1). Labels: `systemLabels.ts` `varietyName` / `varietyChipName`
+(`registry.system.varieties.<KEY>.name|chip`, owner Q225 a), `finCategoryName` (`registry.system.fincat.<KEY>`); base
+rows first in the map's order, then user rows by `createdAt`. Varieties: the row is `VarietyResponseDTO` (+ the mock's
+BR-34 `color`); the tab joins the orchard's products (`varietiesSource.api.list`; `api.rows` is the raw list the
+products' «Sortlar» join reads by `productId`, chip labels at render); the form has a season select and two whole-month
+fields (both or neither, low <= high, whole and >= 0: field errors, no request); a base sort's edit sends only `ripening`
+and the two months; a detail-less 3.10.5-unique is the field error with the typed name. Planting readers:
+`useVarietiesQuery` names a base sort by its chip label (`select`, it follows the UI language), the «Bütün bağlar» list
+too; the drawer matches its own list by the chip or the registry label (no `reuseExisting`) and posts `{clientUuid,
+farmId, productId, name}` (one retry key per typed sort). Finance categories: the row is `FinCategoryResponseDTO`
+(`type`, `locked`, `machineCostClass`); a CHANNEL row never reaches the tab (owner Q263 a); the form and the drawer quick
+add send `type`; a detail-less 3.10.5-unique names the typed text (`registry.catalog.categories.taken`). Mock: the
+varieties answer the backend keys and English names (`varietyApiName`; the records keep the chip name the other mocks
+join on, D-1) and each record holds its own season / storage; 3.10.5-storage, 3.10.5-system, 3.10.5-fk, R-33, the
+`clientUuid` retry, DELETE 200 with the row. The finance categories answer English names (the records keep the az names
+`/finance/categories` reads, D-1), a SYSTEM record as EXPENSE, `locked` by the backend's three keys (PURCHASED_GOODS is
+not locked), a CHANNEL row only for `?type=CHANNEL`, the tara mock's per-type TARA rows left out (D-1); 3.10.5-channel,
+3.10.5-system, R-33, the `clientUuid` retry, DELETE 200 with the row.
+Deviations: the mock varieties list keeps its seed order (the planting pickers read it as sent; the backend orders by
+name, the registry tab orders itself); the English names of the base sorts and finance categories are this mock's own
+except GOLDEN_DELICIOUS «Golden Delicious» and LABOUR «Labour» (openapi examples; the backend seed file was not
+re-opened); `machineCostClass` is null on every mock row; the Q498 check is not in the finance drawer quick add (its
+picker reads `/finance/categories`, BW8j); the drift entries were removed after the code change, not before (verify
+step 1): the wire tests assert the openapi key sets with the entries gone.
 
 | #     | input / action                                                       | expected result                                                                                                                                                                                     | source                                                          | test  |
 | ----- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ----- |

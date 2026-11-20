@@ -2170,7 +2170,8 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
 - a) OPEN cavabları qalır: BR-31 və BR-34-ün şəkilçi / sərbəst mətn hissəsi geri götürülür, BR-33 «bağ üzrə ad dəyişmə +
   silmə» olur; b) BR mətni qalır (app kilidi, şəkilçini saxlayır; real backend-də bu yazılar 422 alır); c) bənd-bənd.
 - Tövsiyəm: a (dördündən üçündə vault və backend artıq razıdır; yalnız kateqoriya ad dəyişmə / silmə yeni işdir).
-  Built: a (BW8b2, 2026-11-20; kateqoriyalar bağ üzrə, ad dəyişmə / silmə yolları `pending`).
+  Built: a (BW8b2, 2026-11-20; kateqoriyalar bağ üzrə, ad dəyişmə / silmə yolları `pending`). Built: a (BW8b3,
+  2026-11-20; sort şəkilçisi yoxdur, yetişmə mövsüm seçimi, saxlama iki tam ay).
 - Cavab:
 
 ### Q494 - Backend tələbi açıq ikən app nə edir
@@ -2180,7 +2181,8 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   (422).
 - a) yollar çağırılmağa davam edir, mock cavab verir; cavab yoxdursa «—», təsirsiz silmədə sadə təsdiq, əl norması
   yalnız oxunur «—»; b) belə idarə elementləri BR gələnə qədər «tezliklə»; c) oxu üçün a, yazı üçün b.
-- Tövsiyəm: a (Q455 qeydinizdəki qayda: «—», forma işləyir, heç nə səssiz itmir). Built: a (BW8b1, BW8b2, 2026-11-20).
+- Tövsiyəm: a (Q455 qeydinizdəki qayda: «—», forma işləyir, heç nə səssiz itmir). Built: a (BW8b1, BW8b2, BW8b3,
+  2026-11-20).
 - Cavab:
 
 ### Q495 - İş növü və material formasında «+ Yeni vahid»
@@ -2213,7 +2215,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   edir, ona görə «Quruma» və ya «kq» adlı ikinci sətir xəbərdarlıqsız yaranır.
 - a) AN-285: backend label cədvəlini də yoxlasın; gələnə qədər app yazılan adı öz label xəritəsi ilə yoxlayıb xəta
   göstərir; b) yalnız app yoxlaması, həmişəlik; c) icazə verilir.
-- Tövsiyəm: a. Built: a (BW8b2, 2026-11-20).
+- Tövsiyəm: a. Built: a (BW8b2, 2026-11-20). Built: a (BW8b3, 2026-11-20; sortlar və maliyyə kateqoriyaları).
 - Cavab:
 
 ### Q499 - Sistem sortunda «bağ üzrə dəyişdirilib» işarəsi
@@ -2221,7 +2223,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
 - Kontekst: app baza dəyərlərindən fərqlənən sistem sortunu işarələyir (Q229 a); backend hər bağ üçün öz sətrini
   saxlayır, baza nüsxəsi yoxdur.
 - a) işarə çıxır, mənbə «Baza» göstərilir; b) app seed dəyərlərini öz label xəritəsində saxlayıb müqayisə edir.
-- Tövsiyəm: a (b backend datası üzərində frontend qaydasıdır). Built: hələ yox.
+- Tövsiyəm: a (b backend datası üzərində frontend qaydasıdır). Built: a (BW8b3, 2026-11-20).
 - Cavab:
 
 ### Q500 - Bundle limitinə mock chunk-ları daxil olsun?
@@ -2234,6 +2236,17 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   b) indiki kimi: hər böyümədə ayrıca commit-lə limit qaldırılır.
 - Tövsiyəm: a (limit istifadəçinin yüklədiyini qorumaq üçündür; mock-un böyüməsi real böyüməni gizlədir). Built: b
   (dəyişməyib — limit qaydası sizindir).
+- Cavab:
+
+### Q506 - Backend-in TARA maliyyə kateqoriyasının Azərbaycanca adı
+
+- Kontekst: backend bir sistem kateqoriyası yaradır, `TARA` «Returnable packaging» (Sərmayə; draft bölmə 5, backend
+  seed). App sistem sətirlərini öz label xəritəsi ilə göstərir (Q449 a); prototipdə tək «Tara» kateqoriyası yoxdur,
+  tara alışı hər növ üçün «Tara — {növ}» yazır (P:11683). Mock bu sətri yaratmır (tara mock-unun öz sətirləri qalır,
+  D-1), real backend-də isə sətir siyahıda görünəcək.
+- a) «Tara»; b) «Dövriyyə tarası»; c) başqa ad (yazın).
+- Tövsiyəm: a (prototipin «Tara — {növ}» mətninin ümumi hissəsi). Default: a. Built: a (BW8b3, 2026-11-20,
+  `registry.system.fincat.TARA`).
 - Cavab:
 
 ## Z-20 kilid həvaləsi və Sahib bildirişi — 2026-11-20
