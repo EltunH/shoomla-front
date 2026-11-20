@@ -92,9 +92,12 @@ shared reads, `MODULE_OF` path map, record-farm lookup by id, Finance read-only 
 re-read after 403. RE group + wiki pushed (`c36024b`, `d66ed44`; pre-push verify green, e2e 42). BW8e1 built
 `b21ca7f` `3128f87` (parcel / farm reads on the contract; contractBW8e1 21, 17 red; full 3003; e2e 42; BW8e drift 19 -> 9:
 #2 removed, #3 #7 #8 #10 pending BR-39, #1 #4 #5 #9 pending Q527 a, #19 to BW8f; session re-ran BW8e1 + flipped land
-tests 60/60). Next: BW8e2 (first concern `leaseAreaM2` -> `contractAreaM2` incl. nested create `tenure`, guard does not
-see nested keys so the test checks the body; `ownerName` join; Q523 a share fee 422 `3.4.4-1` needs an i18n key), BW8e3,
-BW8e4 (never a hard parcel delete without backend zero counts), BW8f.., BW8g.., BW8h.., BW8j.., then the BW group gate.
+tests 60/60). BW8e1 pushed `64f4e9e` (first push attempt failed in pre-push, output lost; verify re-run green 3003 and the retry
+passed verify + e2e 42: treated as a flake). BW8e2 built `fd07e00` `08ed45a` (tenure card, schedule, write; contractBW8e2
+36, 28 red; full 3037/3039 with C1-19 fixed after and registry R1 a load flake; e2e 42; drift BW8e 9 -> 7; Agronomist
+landowner read now 403 because the card sends `ownerName` (draft §6, E2-2); bug fixed: wizard saved no tenure-only edit
+(stale `dirtyFields`); Q581 a; session re-ran 5 files 134/134). Bundle 927.8 / 929. Next: BW8e3 (bundle headroom 1.2 KB;
+create body `trellis` / null drift #16 #17; nested `tenure` errors come back only as `field: 'tenure'`), BW8e4 (never a hard parcel delete without backend zero counts), BW8f.., BW8g.., BW8h.., BW8j.., then the BW group gate.
 Dead code seen: `useAllParcelsQuery` has no caller. Known:
 `useQuickParty` new `clientUuid` per call; `useSimilarNames` 30 s cache keeps an empty answer for a typed name.
 

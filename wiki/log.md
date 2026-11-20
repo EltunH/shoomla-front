@@ -1611,3 +1611,9 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - [[Orchards and Land]] list / detail / archive / «Bütün bağlar» read `GET /v1/parcels` with `farmId, page, limit` only
   (no `status`), farm schema = `FarmResponseDTO` (`b21ca7f`, `3128f87`). Missing area shows «—». Drift BW8e 19 -> 9
   (BR-39 / Q527 a routes `pending`, maturity to BW8f). Tests contractBW8e1 21, full 3003, e2e 42; bundle 926.9 / 929.
+
+## [2026-11-21] build | BW8e2: tenure on the contract
+- [[Orchards and Land]] tenure card, payment schedule and tenure write on the backend contract (`fd07e00`, `08ed45a`):
+  `contractAreaM2` (was `leaseAreaM2`), landowner name from `ownerName` (no `/parties` join; Agronomist's landowner read
+  now 403), field errors for `3.10.5-fk`, `3.4.5-owner`, `3.4.5-period`, `3.4.4-1`; wizard tenure-only edits now save.
+  Q523 a, Q581 a built. Tests contractBW8e2 36, full 3037 + 2 explained, e2e 42; bundle 927.8 / 929.

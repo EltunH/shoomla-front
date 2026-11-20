@@ -10,6 +10,10 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-21, session 2): BW8e2 done (tenure card, payment schedule and tenure write on the backend contract,
+`contractAreaM2`, `ownerName`; BW8e drift 9 -> 7).** NEXT: BW8e3, BW8e4, BW8f .., BW8g .., BW8h .., BW8j .., then the
+BW group gate; exact steps in repo `progress.md` «RESUME HERE».
+
 **Latest (2026-11-21, session 2): BW8e1 done (parcel and farm reads on the backend contract, no `status` query; BW8e
 drift 19 -> 9).** NEXT: BW8e2 (tenure fields `contractAreaM2`, `ownerName`), BW8e3, BW8e4, BW8f .., BW8g .., BW8h ..,
 BW8j .., then the BW group gate; exact steps in repo `progress.md` «RESUME HERE».
