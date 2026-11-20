@@ -8,12 +8,14 @@ import { apiError, ok } from '../respond';
 import {
   addCustomRole,
   allowedOn,
+  copyMatrix,
   customRoles,
   nextToken,
   removeCustomRole,
   roleAudit,
   roleMatrixOf,
   roleToggleAudit,
+  rolesHeld,
   type MockCustomRole,
   type MockRoleLevel,
 } from '../roles';
@@ -85,8 +87,10 @@ function orgOf(request: Request) {
 const viewRole = (role: MockCustomRole, callerId: string) => ({
   id: role.id,
   name: role.name,
-  userCount: orgUsers(callerId).filter((user) => user.role === role.id).length,
+  userCount: orgUsers(callerId).filter((user) => rolesHeld(user).includes(role.id)).length,
 });
+
+const copySchema = z.object({ sourceFarmId: z.string(), farmId: z.string() });
 
 const stale = () =>
   apiError(409, 'STALE_UPDATE', 'The role was changed meanwhile', { rule: '3.0.4' });
@@ -167,6 +171,23 @@ export const rolesHandlers = [
       return ok(row);
     },
   ),
+
+  // «Başqa bağdan köçür» (group RE4, Müzakirə 1e; AN-311, pending BR-12): `{sourceFarmId, farmId}`, both the Sahib's
+  // farms and not the same one → the target farm's matrix with the source's levels and toggles, the Sahib row kept.
+  http.post(`${env.apiBaseUrl}/v1/roles/copy`, async ({ request }) => {
+    const denied = guard(request, ['OWNER']);
+    if (denied) return denied;
+    const body = copySchema.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { sourceFarmId, farmId } = body.data;
+    if (!holdsFarm(request, sourceFarmId) || !holdsFarm(request, farmId))
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Farm out of scope');
+    if (sourceFarmId === farmId)
+      return apiError(422, 'VALIDATION', 'Validation failed', {
+        details: [{ field: 'sourceFarmId', constraints: ['sourceFarmId must differ from farmId'] }],
+      });
+    return ok(copyMatrix(sourceFarmId, farmId));
+  }),
 
   // The organisation's created roles, in creation order, with their user count (group RE3, owner Q482 a; AN-310).
   http.get(customV1, ({ request }) => {

@@ -247,6 +247,26 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'pending',
     note: '«Rolu sil» of an unused created role (RE3, Müzakirə 1d, owner Q485 c): BR-10 (AN-310)',
   },
+  {
+    op: 'POST /v1/roles/copy',
+    kind: 'route',
+    slice: 'pending',
+    note: '«Başqa bağdan köçür»: a farm’s matrix from another farm (RE4, Müzakirə 1e): BR-12 (AN-311)',
+  },
+  {
+    op: 'POST /v1/users',
+    key: 'farmRoles',
+    kind: 'body',
+    slice: 'pending',
+    note: 'a role per farm when the roles differ (RE4, Müzakirə 1b, owner Q486 a): BR-11 (AN-312)',
+  },
+  {
+    op: 'PATCH /v1/users/{id}',
+    key: 'farmRoles',
+    kind: 'body',
+    slice: 'pending',
+    note: 'a role per farm when the roles differ (RE4, Müzakirə 1b, owner Q486 a): BR-11 (AN-312)',
+  },
   // BW8e: land / tenure
   {
     op: 'GET /v1/lakes/options',

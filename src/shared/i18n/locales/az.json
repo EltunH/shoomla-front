@@ -460,7 +460,8 @@
         "lockedUntil": "Hesab {{time}}-dək kilidlidir (5 uğursuz giriş).",
         "reset": "Reset linki göndər",
         "unlock": "Kilidi aç",
-        "resend": "Dəvəti yenidən göndər"
+        "resend": "Dəvəti yenidən göndər",
+        "farmRole": "{{farm}} — rol"
       }
     },
     "roles": {
@@ -503,7 +504,12 @@
       "deleteConfirm": "Bəli, sil",
       "deleted": "{{role}} rolu silindi",
       "usedNote_one": "Bu rolda {{count}} istifadəçi var — rol silinə bilməz (əvvəl istifadəçilərin rolunu dəyişin).",
-      "usedNote_other": "Bu rolda {{count}} istifadəçi var — rol silinə bilməz (əvvəl istifadəçilərin rolunu dəyişin)."
+      "usedNote_other": "Bu rolda {{count}} istifadəçi var — rol silinə bilməz (əvvəl istifadəçilərin rolunu dəyişin).",
+      "copy": "Başqa bağdan köçür",
+      "copyFrom": "Hansı bağdan?",
+      "copyPick": "— bağ seçin —",
+      "copyText": "{{source}} bağının bütün rol icazələri {{target}} bağına köçürülür; {{target}} bağındakı indiki icazələr əvəz olunur.",
+      "copyConfirm": "Köçür"
     },
     "tabs": {
       "CUSTOMER": "Müştərilər",

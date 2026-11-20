@@ -1,6 +1,6 @@
 import { moduleAccess, roleSchema, type Role } from '@/features/auth';
 import { MODULES, type ModuleId } from '@/shared/config/routes';
-import { USERS, type MockRoleId } from './fixtures';
+import { USERS, type MockRoleId, type MockUser } from './fixtures';
 import { ACCOUNTS } from './users';
 
 // Mock store of the per-farm role matrix (group RE, owner Q458 b, Müzakirə 2026-11-19 1b; AN-308, AN-309, pending
@@ -169,6 +169,50 @@ export function removeCustomRole(role: MockCustomRole) {
   customRoleAudit.push({ action: 'deleted', name: role.name });
 }
 
+/** «Başqa bağdan köçür» (Müzakirə 1e; AN-311, pending BR-12): the source farm and the farm it was copied to, as data. */
+export const roleCopyAudit: { sourceFarmId: string; farmId: string }[] = [];
+
+/**
+ * The source farm's levels and toggles onto every role of the target farm but the Sahib's, all or nothing; each copied
+ * row gets a new token (3.0.4). Answers the target's matrix.
+ */
+export function copyMatrix(sourceFarmId: string, farmId: string) {
+  const source = roleMatrixOf(sourceFarmId);
+  const rows = roleMatrixOf(farmId).map((row) => {
+    const from = source.find((item) => item.role === row.role);
+    if (row.role === 'OWNER' || !from) return row;
+    return {
+      ...row,
+      updatedAt: nextToken(row.updatedAt),
+      modules: { ...from.modules },
+      toggles: from.toggles.map((toggle) => ({ ...toggle })),
+    };
+  });
+  matrices.set(farmId, rows);
+  roleCopyAudit.push({ sourceFarmId, farmId });
+  return rows;
+}
+
+/** The user's role on a farm: its farm role when the roles differ per farm (RE4, owner Q486 a), else its role. */
+export const roleOn = (user: MockUser, farmId: string) =>
+  user.farmRoles?.find((item) => item.farmId === farmId)?.role ?? user.role;
+
+/** Every role the user holds on any farm (the backend's user count, Müzakirə 1d). */
+export const rolesHeld = (user: MockUser) =>
+  user.farmRoles?.map((item) => item.role) ?? [user.role];
+
+/** Whether the user's role on the farm sees a module (P:16727-16732, owner Q490 a); the Sahib sees every one. */
+export function seesAModule(user: MockUser, farmId: string) {
+  const role = roleOn(user, farmId);
+  if (role === 'OWNER') return true;
+  const row = roleMatrixOf(farmId).find((item) => item.role === role);
+  return row !== undefined && Object.values(row.modules).some((level) => level !== 'NONE');
+}
+
+/** A created role's name; null for a system role (the app labels it). */
+export const customRoleName = (role: MockRoleId) =>
+  customRoles.find((item) => item.id === role)?.name ?? null;
+
 /** A token later than the last one, even within one millisecond. */
 export const nextToken = (previous: string) =>
   new Date(Math.max(Date.now(), Date.parse(previous) + 1)).toISOString();
@@ -179,4 +223,5 @@ export function resetRoles() {
   roleToggleAudit.length = 0;
   customRoles.length = 0;
   customRoleAudit.length = 0;
+  roleCopyAudit.length = 0;
 }

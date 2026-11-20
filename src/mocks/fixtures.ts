@@ -1,4 +1,4 @@
-import type { CurrentUser } from '@/features/auth';
+import type { CurrentUser, Role } from '@/features/auth';
 import type { Parcel, ParcelTenure, Product } from '@/features/land';
 import type { Party } from '@/features/registry';
 
@@ -51,15 +51,23 @@ const SEASON_FARMS = [
  * deactivated manager over two orchards, an accountant whose invite is pending.
  */
 /** A system role code or the id of a role the Sahib created (group RE3, owner Q482 a; AN-310, pending BR-10). */
-export type MockRoleId = CurrentUser['role'] | `role-${string}`;
+export type MockRoleId = Role | `role-${string}`;
 
 /**
  * A mock account in the session shape; the delegate flag and the organisation live in `ACCOUNTS` (users.ts), and `/me`
- * adds them with `allFarms` (an empty `farmIds`). Its role may be a custom one (RE3); such an account does not sign in
- * yet (RE4 / RE5).
+ * adds them with `allFarms` (an empty `farmIds`). Its role may be a custom one (RE3); such an account signs in once its
+ * role sees a module on one of its farms (RE4-14), its data endpoints wait for RE5.
  */
-export type MockUser = Omit<CurrentUser, 'periodLockDelegate' | 'orgId' | 'allFarms' | 'role'> & {
+export type MockUser = Omit<
+  CurrentUser,
+  'periodLockDelegate' | 'orgId' | 'allFarms' | 'role' | 'roleName'
+> & {
   role: MockRoleId;
+  /**
+   * The role on each scope farm when the roles differ per farm (group RE4, Müzakirə 2026-11-19 1b, owner Q486 a; AN-312,
+   * pending BR-11); absent = `role` on every farm.
+   */
+  farmRoles?: { farmId: string; role: MockRoleId }[] | undefined;
 };
 
 const seedUsers = (): MockUser[] => [

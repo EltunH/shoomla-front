@@ -42,14 +42,22 @@ export const hasSystemRole = (user: MockUser): user is MockUser & { role: Role }
   (roleSchema.options as readonly string[]).includes(user.role);
 
 /**
- * The user behind the request's bearer token, or null (-> 401). An account the Sahib moved to a role he created has no
- * session yet (group RE3; the prototype refuses a role that sees no module, P:16727-16732): RE4 / RE5 open it.
+ * The account behind the request's bearer token, whatever its role, or null. An account of a role the Sahib created
+ * signs in once its role sees a module (group RE4, RE4-14; P:16727-16732) and reads `/me`.
  */
-export function userFromRequest(request: Request): (MockUser & { role: Role }) | null {
+export function accountFromRequest(request: Request): MockUser | null {
   const header = request.headers.get('Authorization') ?? '';
   const token = header.replace(/^Bearer /, '');
   const userId = db.tokens.get(token);
-  const user = USERS.find((candidate) => candidate.id === userId);
+  return USERS.find((candidate) => candidate.id === userId) ?? null;
+}
+
+/**
+ * The account behind the token when it holds a system role, else null. The data endpoints still decide by the system
+ * role; a created role's levels reach them in RE5 (RE5-18), until then `guard` answers it 403.
+ */
+export function userFromRequest(request: Request): (MockUser & { role: Role }) | null {
+  const user = accountFromRequest(request);
   return user && hasSystemRole(user) ? user : null;
 }
 
@@ -80,9 +88,9 @@ export const holdsFarm = (request: Request, farmId: string) =>
 
 /** 401 without a session, 403 when the role is not allowed; null = go ahead. */
 export function guard(request: Request, allowed: readonly Role[]) {
+  if (!accountFromRequest(request)) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
   const user = userFromRequest(request);
-  if (!user) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
-  if (!allowed.includes(user.role)) return apiError(403, 'FORBIDDEN', 'Role not allowed');
+  if (!user || !allowed.includes(user.role)) return apiError(403, 'FORBIDDEN', 'Role not allowed');
   return null;
 }
 

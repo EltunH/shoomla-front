@@ -4,6 +4,7 @@ import {
   AuthLayout,
   LoginForm,
   landingModule,
+  roleLabelOf,
   useIsLoggingOut,
   useLogoutMutation,
   useSessionStore,
@@ -32,7 +33,7 @@ export function LoginPage() {
     // A role without any module may not sign in: the prototype's toast, the session ends (P:16730-16731, AR-28).
     if (!landing) {
       // Green like the prototype's `_toastKind` makes this text (P:7538, gate AR-28 G-1).
-      toast.success(t('auth.noModule', { role: t(`shell.roles.${user.role}`) }));
+      toast.success(t('auth.noModule', { role: roleLabelOf(user, t) }));
       // No session for the refused user at all (P:16731, gate G-6); the request still revokes the cookie.
       useSessionStore.getState().endSession();
       logout.mutate();

@@ -9,6 +9,7 @@ import { useCustomRolesQuery } from '../api/rolesApi';
 import {
   useCreateUser,
   useUpdateUser,
+  roleOnFarm,
   useUserAction,
   type UserAction,
   type UserRow,
@@ -30,8 +31,10 @@ type FieldErrors = { name?: string; email?: string };
  * openapi `scope`. A real e-mail format; a taken e-mail answers rule `3.2.5-email` with no field and a generic text
  * that names no account (:91); the DTO's own e-mail check answers `details[{field: 'email'}]`; a taken name is the
  * mock's AN-263 extra (Q332 a). The roles the Sahib created follow the system roles, «Sahib» last (P:16331, live R13;
- * group RE3, owner Q482 a). The note is not a backend field (AN-261, owner Q519 a): never sent. The edit carries
- * the account actions of the backend flow (Q323 b, :123): reset link, unlock, resend invite. No delete (:80).
+ * group RE3, owner Q482 a). Without «Bütün bağlar» each picked orchard has its own role (group RE4, Müzakirə 1b, owner
+ * Q486 a), sent as `farmRoles` when they differ (AN-312). The note is not a backend field (AN-261, owner Q519 a):
+ * never sent. The edit carries the account actions of the backend flow (Q323 b, :123): reset link, unlock, resend
+ * invite. No delete (:80).
  */
 export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose: () => void }) {
   const { t } = useTranslation();
@@ -45,12 +48,29 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
   // The prototype's scope select starts at «Bütün bağlar» (P:16332).
   const [allFarms, setAllFarms] = useState(row?.allFarms ?? true);
   const [farmIds, setFarmIds] = useState<string[]>(row && !row.allFarms ? (row.farmIds ?? []) : []);
+  // The role per picked farm (group RE4, Müzakirə 1b, owner Q486 a): a farm ticked later starts at the first picked
+  // farm's role, else at the role picked above (the user's own picks; Q331 a still preselects nothing; Q577 a).
+  const [farmRoles, setFarmRoles] = useState<Record<string, string>>(() =>
+    row && !row.allFarms
+      ? Object.fromEntries((row.farmIds ?? []).map((id) => [id, roleOnFarm(row, id) ?? '']))
+      : {},
+  );
   const [errors, setErrors] = useState<FieldErrors>({});
+  // The picked farms in the session's order, each with its role.
+  const picked = farms
+    .filter((farm) => farmIds.includes(farm.id))
+    .map((farm) => ({ farm, role: farmRoles[farm.id] ?? '' }));
   const canSave =
     name.trim().length >= NAME_MIN &&
     (row !== null || email.trim().length >= 2) &&
-    role !== '' &&
-    (allFarms || farmIds.length > 0);
+    (allFarms ? role !== '' : picked.length > 0 && picked.every((item) => item.role !== ''));
+  // The Sahib is organisation-wide (Müzakirə 1c): picked for a farm, the user covers every farm (RE4-10).
+  const pickFarmRole = (farmId: string, value: string) => {
+    if (value === 'OWNER') {
+      setRole(value);
+      setAllFarms(true);
+    } else setFarmRoles((current) => ({ ...current, [farmId]: value }));
+  };
 
   const handleError = (error: unknown) => {
     if (!isApiError(error)) toast.error(t(errorMessageKey(error)));
@@ -64,14 +84,19 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
   };
 
   const submit = () => {
-    if (role === '') return undefined;
-    const fields = {
-      name: name.trim(),
-      role,
-      scope: allFarms
-        ? { allFarms }
-        : { allFarms, farmIds: farms.map((farm) => farm.id).filter((id) => farmIds.includes(id)) },
-    };
+    if (!canSave) return undefined;
+    const roles = picked.map((item) => item.role);
+    // `farmRoles` only when the farms' roles differ; `role` is then the first farm's (AN-312).
+    const fields = allFarms
+      ? { name: name.trim(), role, scope: { allFarms } }
+      : {
+          name: name.trim(),
+          role: roles[0] ?? '',
+          scope: { allFarms, farmIds: picked.map((item) => item.farm.id) },
+          ...(new Set(roles).size > 1
+            ? { farmRoles: picked.map((item) => ({ farmId: item.farm.id, role: item.role })) }
+            : {}),
+        };
     if (row) {
       return update.mutateAsync(
         { id: row.id, body: { ...fields, updatedAt: row.updatedAt } },
@@ -102,6 +127,24 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
       },
     );
   };
+
+  // The system roles, the created ones, «Sahib» last (P:16331, live R13; group RE3, owner Q482 a).
+  const roleOptions = (
+    <>
+      <option value="">{t('registry.users.form.rolePick')}</option>
+      {ROLE_ORDER.filter((item) => item !== 'OWNER').map((item) => (
+        <option key={item} value={item}>
+          {t(`shell.roles.${item}`)}
+        </option>
+      ))}
+      {custom.data?.map((item) => (
+        <option key={item.id} value={item.id}>
+          {item.name}
+        </option>
+      ))}
+      <option value="OWNER">{t('shell.roles.OWNER')}</option>
+    </>
+  );
 
   return (
     <CatalogFormModal
@@ -140,24 +183,15 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
           />
         )}
       </Field>
-      <Field label={t('registry.users.form.role')} required>
-        {(control) => (
-          <Select {...control} value={role} onChange={(event) => setRole(event.target.value)}>
-            <option value="">{t('registry.users.form.rolePick')}</option>
-            {ROLE_ORDER.filter((item) => item !== 'OWNER').map((item) => (
-              <option key={item} value={item}>
-                {t(`shell.roles.${item}`)}
-              </option>
-            ))}
-            {custom.data?.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-            <option value="OWNER">{t('shell.roles.OWNER')}</option>
-          </Select>
-        )}
-      </Field>
+      {allFarms && (
+        <Field label={t('registry.users.form.role')} required>
+          {(control) => (
+            <Select {...control} value={role} onChange={(event) => setRole(event.target.value)}>
+              {roleOptions}
+            </Select>
+          )}
+        </Field>
+      )}
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-[6px] text-label font-semibold text-ink-2">
           {t('registry.users.form.scope')} <span className="text-danger">*</span>
@@ -166,6 +200,8 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
           <Checkbox
             label={t('registry.users.allFarms')}
             checked={allFarms}
+            // The Sahib covers every farm (Müzakirə 1c, RE4-10).
+            disabled={allFarms && role === 'OWNER'}
             onChange={(event) => setAllFarms(event.target.checked)}
           />
           {!allFarms &&
@@ -174,17 +210,40 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
                 key={farm.id}
                 label={farm.name}
                 checked={farmIds.includes(farm.id)}
-                onChange={(event) =>
+                onChange={(event) => {
+                  const { checked } = event.target;
                   setFarmIds((current) =>
-                    event.target.checked
-                      ? [...current, farm.id]
-                      : current.filter((id) => id !== farm.id),
-                  )
-                }
+                    checked ? [...current, farm.id] : current.filter((id) => id !== farm.id),
+                  );
+                  if (checked)
+                    setFarmRoles((current) => ({
+                      ...current,
+                      [farm.id]: current[farm.id] || picked[0]?.role || role,
+                    }));
+                }}
               />
             ))}
         </div>
       </fieldset>
+      {/* A role per picked farm (Müzakirə 1b, owner Q486 a): each one required. */}
+      {!allFarms &&
+        picked.map(({ farm, role: farmRole }) => (
+          <Field
+            key={farm.id}
+            label={t('registry.users.form.farmRole', { farm: farm.name })}
+            required
+          >
+            {(control) => (
+              <Select
+                {...control}
+                value={farmRole}
+                onChange={(event) => pickFarmRole(farm.id, event.target.value)}
+              >
+                {roleOptions}
+              </Select>
+            )}
+          </Field>
+        ))}
       <Field label={t('registry.users.form.note')} showOptional>
         {(control) => (
           // AN-261 (owner Q519 a): the backend keeps no user note; the mock's note shows, nothing is sent.

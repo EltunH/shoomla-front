@@ -1,4 +1,4 @@
-import { Pencil, Plus } from 'lucide-react';
+import { Copy, Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import type { Role } from '@/features/auth';
@@ -8,6 +8,7 @@ import { cn } from '@/shared/lib/cn';
 import { Button, Card, ErrorState, ListSkeleton, Table, TableHead, Td, Th, Tr } from '@/shared/ui';
 import { useCustomRolesQuery, useRoleLabel, useRolesQuery, type RoleLevel } from '../api/rolesApi';
 import { ROLE_ORDER } from '../roleOrder';
+import { CopyRolesDialog } from './CopyRolesDialog';
 import { NewRoleDialog } from './NewRoleDialog';
 import { RolePermissionsDialog } from './RolePermissionsDialog';
 
@@ -25,17 +26,20 @@ const MARK: Record<RoleLevel, { mark: string; className: string }> = {
  * header farm (Müzakirə 2026-11-19 1b; «Bütün bağlar» shows a note instead, owner Q481 a). The levels are the backend's
  * `GET /v1/roles?farmId=` (AN-308), never a frontend table. A column pencil opens the role modal (P:10096-10097; owner
  * Q458 b); the Sahib column has none (P:10096, Müzakirə 1c). The roles the Sahib created follow the system ones in
- * creation order (P:7858; group RE3, owner Q482 a): «Yeni rol» adds one (P:2725, P:16344), its modal deletes it. A cell
- * is not a control (P:10094-10095).
+ * creation order (P:7858; group RE3, owner Q482 a): «Yeni rol» adds one (P:2725, P:16344), its modal deletes it.
+ * «Başqa bağdan köçür» replaces the farm's matrix with another farm's (group RE4, Müzakirə 1e). A cell is not a control
+ * (P:10094-10095).
  */
 export function RoleMatrixCard() {
   const { t } = useTranslation();
-  const { farm, farmId } = useSelectedFarm();
+  const { farm, farmId, farms } = useSelectedFarm();
   const query = useRolesQuery(farmId);
   const custom = useCustomRolesQuery();
   const label = useRoleLabel();
   const [editing, setEditing] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const [copying, setCopying] = useState(false);
+  const active = farms.filter((item) => item.status === 'ACTIVE');
   const title = t('registry.roles.card');
 
   const body = () => {
@@ -135,18 +139,33 @@ export function RoleMatrixCard() {
             }}
           />
         </p>
-        {/* «Yeni rol» (P:2725, the Sahib's): a role of the organisation (owner Q482 a); under «Bütün bağlar» the
-            editor's actions wait for a farm (owner Q481 a, RE1-17). */}
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={!farm}
-          onClick={() => setCreating(true)}
-          className="ms-auto gap-[6px] px-[13px]"
-        >
-          <Plus aria-hidden className="size-[13px]" />
-          {t('registry.roles.add')}
-        </Button>
+        <div className="ms-auto flex flex-wrap gap-2">
+          {/* «Başqa bağdan köçür» (Müzakirə 1e, group RE4): only with another active farm to copy from. */}
+          {active.length > 1 && (
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={!farm}
+              onClick={() => setCopying(true)}
+              className="gap-[6px] px-[13px]"
+            >
+              <Copy aria-hidden className="size-[13px]" />
+              {t('registry.roles.copy')}
+            </Button>
+          )}
+          {/* «Yeni rol» (P:2725, the Sahib's): a role of the organisation (owner Q482 a); under «Bütün bağlar» the
+              editor's actions wait for a farm (owner Q481 a, RE1-17). */}
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={!farm}
+            onClick={() => setCreating(true)}
+            className="gap-[6px] px-[13px]"
+          >
+            <Plus aria-hidden className="size-[13px]" />
+            {t('registry.roles.add')}
+          </Button>
+        </div>
       </div>
       {body()}
       {farm && editingRow && (
@@ -160,6 +179,13 @@ export function RoleMatrixCard() {
         />
       )}
       {creating && <NewRoleDialog onClose={() => setCreating(false)} />}
+      {farm && copying && (
+        <CopyRolesDialog
+          farm={farm}
+          sources={active.filter((item) => item.id !== farm.id)}
+          onClose={() => setCopying(false)}
+        />
+      )}
     </Card>
   );
 }

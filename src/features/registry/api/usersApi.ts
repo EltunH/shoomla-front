@@ -4,8 +4,13 @@ import { apiAllPages, apiRequest, type ApiBody, type ApiSchemas } from '@/shared
 import { useClientUuid } from './catalogApi';
 import { invalidateCustomRoles } from './rolesApi';
 
+/** The role on each scope farm when the roles differ per farm (group RE4, owner Q486 a; AN-312, pending BR-11). */
+export type FarmRole = { farmId: string; role: string };
+
 /** BR-71 extras of the mock (Q494 a): the backend row has none of them yet. */
 type UserExtras = {
+  /** Absent when the user has `role` on every farm of its scope. */
+  farmRoles?: FarmRole[] | undefined;
   /** The linked İşçilər person and its orchard (AN-262, owner Q326 a). */
   employee?: { id: string; farmId: string } | null | undefined;
   /** The prototype's «Qeyd» (AN-261, owner Q519 a): shown when present, never sent. */
@@ -43,6 +48,7 @@ export const userRowSchema: z.ZodType<WithRoleId<ApiSchemas['UserResponseDTO']> 
     lastLoginAt: z.string().nullish(),
     inviteSentAt: z.string().nullish(),
     farmIds: z.array(z.string()).optional(),
+    farmRoles: z.array(z.object({ farmId: z.string(), role: z.string() })).optional(),
     employee: z.object({ id: z.string(), farmId: z.string() }).nullish(),
     note: z.string().nullish(),
     cash: z
@@ -73,8 +79,20 @@ export function scopeFarmsOf(
   }));
 }
 
-type CreateBody = WithRoleId<ApiBody<'/v1/users', 'post'>>;
-type UpdateBody = WithRoleId<ApiBody<'/v1/users/{id}', 'patch'>>;
+/** `role` is then the first farm's (the session role until RE5, AN-312). */
+type WithFarmRoles = { farmRoles?: FarmRole[] };
+type CreateBody = WithRoleId<ApiBody<'/v1/users', 'post'>> & WithFarmRoles;
+type UpdateBody = WithRoleId<ApiBody<'/v1/users/{id}', 'patch'>> & WithFarmRoles;
+
+/** The user's role on a farm: its farm role, else `role` when the farm is in its scope, else null (owner Q487 a). */
+export function roleOnFarm(
+  row: Pick<UserRow, 'allFarms' | 'farmIds' | 'farmRoles' | 'role'>,
+  farmId: string,
+) {
+  if (row.allFarms) return row.role;
+  if (!(row.farmIds ?? []).includes(farmId)) return null;
+  return row.farmRoles?.find((item) => item.farmId === farmId)?.role ?? row.role;
+}
 
 export const usersKeys = {
   all: ['users'] as const,

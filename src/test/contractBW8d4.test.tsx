@@ -391,7 +391,8 @@ describe('D4-5 .. D4-11 create', () => {
       'Briqadir; kassadan nağd verir, axşam hesabatını Sahibə göndərir',
       true,
     ]);
-    await user.selectOptions(within(dialog).getByLabelText(/^Rol/), 'VIEWER');
+    // A farm-scoped user has a role per farm (group RE4, Müzakirə 1b, owner Q486 a).
+    await user.selectOptions(within(dialog).getByLabelText(/^Quba Bağı — rol/), 'VIEWER');
     await user.click(within(dialog).getByRole('button', { name: 'Yadda saxla' }));
     await waitFor(() => expect(patches).toHaveLength(1));
     expect(patches[0]).not.toHaveProperty('note');
@@ -490,7 +491,9 @@ describe('D4-12 .. D4-14 edit', () => {
     const patches = bodiesOf('PATCH', /\/v1\/users\/u-op$/);
     const { dialog, user, table } = await openEdit('Rəşad Hüseynov');
     const token = ACCOUNTS['u-op']?.updatedAt;
-    await user.selectOptions(within(dialog).getByLabelText(/^Rol/), 'MANAGER');
+    // A farm-scoped user has a role per farm; Şamaxı ticked after starts at Quba's (group RE4, owner Q486 a, Q577 a),
+    // so one role on both farms keeps the openapi body.
+    await user.selectOptions(within(dialog).getByLabelText(/^Quba Bağı — rol/), 'MANAGER');
     await user.click(within(dialog).getByRole('checkbox', { name: 'Şamaxı Bağı' }));
     await user.click(within(dialog).getByRole('button', { name: 'Yadda saxla' }));
     expect(await screen.findByText('Rəşad Hüseynov yeniləndi')).toBeTruthy();

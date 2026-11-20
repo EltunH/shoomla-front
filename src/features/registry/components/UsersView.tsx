@@ -20,7 +20,7 @@ import {
   Tr,
 } from '@/shared/ui';
 import { useRoleLabel } from '../api/rolesApi';
-import { scopeFarmsOf, useUsersQuery, type UserRow } from '../api/usersApi';
+import { roleOnFarm, scopeFarmsOf, useUsersQuery, type UserRow } from '../api/usersApi';
 import { RegistrySectionSelect } from './RegistrySectionSelect';
 import { RoleMatrixCard } from './RoleMatrixCard';
 import { UserFormDialog } from './UserFormDialog';
@@ -42,6 +42,15 @@ const TD = 'px-3 py-[11px] align-middle first:ps-5 last:pe-5';
 
 type Dialog = { kind: 'closed' } | { kind: 'create' } | { kind: 'edit'; row: UserRow };
 
+/** Role pill P:10089: 11.5px / 600 #15803d on #f0fdf4, radius 999, padding 2px 10px. */
+function RolePill({ text }: { text: string }) {
+  return (
+    <span className="inline-block rounded-full bg-brand-50 px-[10px] py-[2px] text-badge font-semibold whitespace-nowrap text-brand-700">
+      {text}
+    </span>
+  );
+}
+
 /**
  * Reyestr › «Sistem girişi & Rollar», the users half (P:2706-2720, P:10070-10089; S3 RS3a): the Sahib's only (owner
  * Q322 a, 3.02-users.md:57, :119). No search and no list frame (live L-1); the table scrolls sideways inside the card
@@ -52,7 +61,7 @@ export function UsersView() {
   const { t } = useTranslation();
   const me = useCurrentUser();
   const navigate = useNavigate();
-  const { select: selectFarm } = useSelectedFarm();
+  const { farm, select: selectFarm } = useSelectedFarm();
   const query = useUsersQuery();
   const roleLabel = useRoleLabel();
   const [dialog, setDialog] = useState<Dialog>({ kind: 'closed' });
@@ -65,6 +74,28 @@ export function UsersView() {
       : scopeFarmsOf(row, me.farms)
           .map((farm) => farm.name)
           .join(' · ') || '—';
+  // The role on the header farm; under «Bütün bağlar» one pill per farm when the roles differ (group RE4, owner Q487 a).
+  const roleCell = (row: UserRow) => {
+    if (farm) {
+      const role = roleOnFarm(row, farm.id);
+      return role === null ? (
+        <span className="text-compact text-muted">—</span>
+      ) : (
+        <RolePill text={roleLabel(role)} />
+      );
+    }
+    if (!row.farmRoles) return <RolePill text={roleLabel(row.role)} />;
+    return (
+      <div className="flex flex-wrap gap-1">
+        {scopeFarmsOf(row, me.farms).map((item) => (
+          <RolePill
+            key={item.id}
+            text={`${roleLabel(roleOnFarm(row, item.id) ?? row.role)} · ${item.name}`}
+          />
+        ))}
+      </div>
+    );
+  };
   const openEmployee = (employee: NonNullable<UserRow['employee']>) => {
     selectFarm(employee.farmId);
     void navigate(`${ROUTES.registryTab('staff')}?open=${encodeURIComponent(employee.id)}`);
@@ -119,12 +150,7 @@ export function UsersView() {
                     </div>
                   </div>
                 </Td>
-                <Td className={TD}>
-                  {/* Role pill P:10089: 11.5px / 600 #15803d on #f0fdf4, radius 999, padding 2px 10px. */}
-                  <span className="inline-block rounded-full bg-brand-50 px-[10px] py-[2px] text-badge font-semibold whitespace-nowrap text-brand-700">
-                    {roleLabel(row.role)}
-                  </span>
-                </Td>
+                <Td className={TD}>{roleCell(row)}</Td>
                 <Td className={TD}>{scopeText(row)}</Td>
                 <Td className={TD}>
                   <UserStatusCell row={row} isOwn={isOwn} />

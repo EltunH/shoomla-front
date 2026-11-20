@@ -2,7 +2,7 @@ import { Lock, MapPin } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useWatch, type UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { useCurrentUser } from '@/features/auth';
+import { roleLabelOf, useCurrentUser } from '@/features/auth';
 import { termVars, useSelectedFarm, useTerm } from '@/features/farm-scope';
 import { useLakesQuery, useProductsQuery } from '@/features/land/api/useLandQueries';
 import { TEXT_MAX } from '@/features/land/schemas';
@@ -53,7 +53,7 @@ export function StepPlace({ form, parcel, placeLabel, farmName, preview }: StepP
     value: product.id,
     label: product.name,
   }));
-  const userStamp = `${user.name} · ${t(`shell.roles.${user.role}`)}`;
+  const userStamp = `${user.name} · ${roleLabelOf(user, t)}`;
   const positionCount = isEdit ? 0 : (preview?.positionCount ?? 0);
   const density = preview?.densityPerHa ?? null;
 

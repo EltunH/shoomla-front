@@ -485,6 +485,8 @@ describe('RE2 mock rules (AN-309; pending BR-10)', () => {
         'GET /v1/roles query farmId',
         'PUT /v1/roles/{id}/modules/{id} route',
         'PUT /v1/roles/{id}/modules/{id}/toggles/{id} route',
+        // RE4's copy from another farm (AN-311, BR-12).
+        'POST /v1/roles/copy route',
       ],
     );
     for (const entry of roleDrift) expect(entry.slice).toBe('pending');

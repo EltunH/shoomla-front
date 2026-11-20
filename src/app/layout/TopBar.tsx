@@ -1,7 +1,7 @@
 import { Bell, PanelLeft, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { canSee, useCurrentUser } from '@/features/auth';
+import { canSee, roleLabelOf, useCurrentUser } from '@/features/auth';
 import { FarmSwitcher, termVars, useTerm } from '@/features/farm-scope';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { ComingSoon, IconButton, LanguageToggle, Logo } from '@/shared/ui';
@@ -20,7 +20,7 @@ function initials(name: string) {
 export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const { t } = useTranslation();
   const user = useCurrentUser();
-  const roleLabel = t(`shell.roles.${user.role}`);
+  const roleLabel = roleLabelOf(user, t);
   // The selected orchard's term, the base one under «Bütün bağlar» (owner Q128, Q137 a).
   const terms = termVars(useTerm());
   const isCollapsed = useNavStore((state) => state.isCollapsed);

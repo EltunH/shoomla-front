@@ -6,8 +6,10 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { ROUTES } from '@/shared/config/routes';
 import { useFieldError } from '@/shared/i18n';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, Field, Input } from '@/shared/ui';
+import { z } from 'zod';
+import { Button, Callout, Field, Input, toast } from '@/shared/ui';
 import { useLoginMutation } from '../api/useLoginMutation';
+import { roleLabelOf } from '../permissions';
 import { authStateOf, loginFormSchema } from '../schemas';
 import type { CurrentUser, LoginForm as LoginFormValues } from '../types';
 
@@ -27,6 +29,19 @@ function loginErrorKey(error: unknown) {
   return errorMessageKey(error);
 }
 
+const noModuleSchema = z.object({
+  roles: z.array(z.object({ role: z.string(), name: z.string().nullable() })),
+});
+
+/**
+ * The roles of a refusal because they see no module on any farm (P:16727-16732; group RE4, owner Q490 a; AN-313), or
+ * null for any other answer.
+ */
+function noModuleRoles(error: unknown) {
+  if (!isApiError(error) || error.rule !== 'role-no-module') return null;
+  return noModuleSchema.safeParse(error.details).data?.roles ?? [];
+}
+
 export function LoginForm({ onSuccess, isBusy = false }: LoginFormProps) {
   const { t } = useTranslation();
   const fieldError = useFieldError();
@@ -44,7 +59,19 @@ export function LoginForm({ onSuccess, isBusy = false }: LoginFormProps) {
 
   const handleSubmit = form.handleSubmit((values) => {
     if (isBusy) return;
-    return login.mutateAsync(values, { onSuccess });
+    return login.mutateAsync(values, {
+      onSuccess,
+      onError: (error) => {
+        // The prototype's text in its green toast (P:16731, `_toastKind` P:7538), as the app's own refusal (AR-28).
+        const roles = noModuleRoles(error);
+        if (roles)
+          toast.success(
+            t('auth.noModule', {
+              role: roles.map((item) => item.name ?? roleLabelOf(item, t)).join('», «'),
+            }),
+          );
+      },
+    });
   });
 
   return (
@@ -63,7 +90,7 @@ export function LoginForm({ onSuccess, isBusy = false }: LoginFormProps) {
         </h1>
         <p className="mt-1.5 text-input text-muted">{t('auth.loginSubtitle')}</p>
       </div>
-      {login.isError && (
+      {login.isError && !noModuleRoles(login.error) && (
         <div className="mb-4">
           <Callout tone="danger">{t(loginErrorKey(login.error))}</Callout>
         </div>

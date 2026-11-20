@@ -460,7 +460,8 @@
         "lockedUntil": "The account is locked until {{time}} (5 failed sign-ins).",
         "reset": "Send a reset link",
         "unlock": "Unlock",
-        "resend": "Send the invite again"
+        "resend": "Send the invite again",
+        "farmRole": "{{farm}} — role"
       }
     },
     "roles": {
@@ -503,7 +504,12 @@
       "deleteConfirm": "Yes, delete",
       "deleted": "Role {{role}} deleted",
       "usedNote_one": "This role has {{count}} user — it cannot be deleted (change the users' role first).",
-      "usedNote_other": "This role has {{count}} users — it cannot be deleted (change the users' role first)."
+      "usedNote_other": "This role has {{count}} users — it cannot be deleted (change the users' role first).",
+      "copy": "Copy from another orchard",
+      "copyFrom": "From which orchard?",
+      "copyPick": "— pick an orchard —",
+      "copyText": "Every role permission of {{source}} is copied to {{target}}; the current permissions of {{target}} are replaced.",
+      "copyConfirm": "Copy"
     },
     "tabs": {
       "CUSTOMER": "Customers",

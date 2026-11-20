@@ -28,7 +28,14 @@ export const currentUserSchema = z.object({
   orgId: z.string(),
   name: z.string(),
   email: z.string(),
-  role: roleSchema,
+  /**
+   * A system role code (`roleSchema`) or the id of a role the Sahib created (group RE4, owner Q482 a; AN-310, AN-313):
+   * the app decides by the system codes until RE5 reads the caller's levels, so a created role gets nothing (least
+   * privilege, `hasRole` / `moduleAccess`).
+   */
+  role: z.string(),
+  /** A created role's name for the labels (AN-313, pending BR-11); absent for a system role. */
+  roleName: z.string().optional(),
   /** openapi `MeResponseDTO.allFarms`: every farm of the organisation; `farmIds` is then empty (BW8d4). */
   allFarms: z.boolean(),
   // Farm scope; empty when `allFarms` (BE me-response.dto.ts:52-56), so the readers' «empty = every farm» holds.

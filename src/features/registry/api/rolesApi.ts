@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
-import { roleSchema, type Role } from '@/features/auth';
+import { isSystemRole } from '@/features/auth';
 import { apiRequest, isApiError } from '@/shared/api';
 import { MODULES, type ModuleId } from '@/shared/config/routes';
 import { useClientUuid } from './catalogApi';
@@ -56,9 +56,6 @@ export const isRoleToggle = (key: string): key is RoleToggle =>
 
 const rolesKey = (farmId: string) => ['roles', farmId] as const;
 const customRolesKey = ['custom-roles'] as const;
-
-/** A system role code (labels `shell.roles.*`), not a created role's id. */
-export const isSystemRole = (role: string): role is Role => roleSchema.safeParse(role).success;
 
 /**
  * `GET /v1/custom-roles` (group RE3, owner Q482 a, «Tövsiyəm»): the roles the Sahib created, the organisation's, in
@@ -156,6 +153,23 @@ export function useRolesQuery(farmId: string | null) {
     queryFn: ({ signal }) =>
       apiRequest('/roles', z.array(roleRowSchema), { query: { farmId: farmId ?? '' }, signal }),
     enabled: farmId !== null,
+  });
+}
+
+/**
+ * «Başqa bağdan köçür» `POST /v1/roles/copy` `{sourceFarmId, farmId}` → the target farm's matrix (group RE4, Müzakirə
+ * 2026-11-19 1e; AN-311, pending BR-12): every role's levels and toggles from the source farm, all or nothing, the
+ * Sahib's row kept; the backend writes the audit row. The answer replaces the farm's matrix.
+ */
+export function useCopyRoles(farmId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (sourceFarmId: string) =>
+      apiRequest('/roles/copy', z.array(roleRowSchema), {
+        method: 'POST',
+        body: { sourceFarmId, farmId },
+      }),
+    onSuccess: (rows) => queryClient.setQueryData(rolesKey(farmId), rows),
   });
 }
 

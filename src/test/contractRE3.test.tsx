@@ -482,7 +482,7 @@ describe('RE3 mock rules (AN-310; pending BR-10)', () => {
     expect(unknown.status).toBe(422);
   });
 
-  test('a user of a custom role is refused at sign-in until RE4 / RE5 (prototype P:16727-16732)', async () => {
+  test('a user of a custom role that sees no module is refused at sign-in (prototype P:16727-16732)', async () => {
     const role = await createRole('QA Rol');
     await giveRole('Nigar Həsənova', role.id);
     const response = await fetch(`${v1}/auth/login`, {
@@ -491,7 +491,13 @@ describe('RE3 mock rules (AN-310; pending BR-10)', () => {
       body: JSON.stringify({ email: 'baxis@shoomla.az', password: 'demo1234' }),
     });
     expect(response.status).toBe(403);
-    expect((await send('baxis@shoomla.az', 'GET', '/auth/me')).status).toBe(401);
+    // RE4 (owner Q490 a, AN-313): the refusal is the roles' levels, not the account: `/me` names the role, and the
+    // data endpoints refuse it 403 until RE5.
+    expect((await send('baxis@shoomla.az', 'GET', '/auth/me')).data).toMatchObject({
+      role: role.id,
+      roleName: 'QA Rol',
+    });
+    expect((await send('baxis@shoomla.az', 'GET', '/custom-roles')).status).toBe(403);
   });
 
   test('the frontend-only routes are listed as pending drift (BR-10)', () => {

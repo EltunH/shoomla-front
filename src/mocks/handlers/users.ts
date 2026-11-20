@@ -4,7 +4,7 @@ import { roleSchema } from '@/features/auth';
 import { env } from '@/shared/config/env';
 import { db, isLive } from '../db';
 import { EMPLOYEES } from '../fieldWork';
-import { USERS, type MockUser } from '../fixtures';
+import { USERS, type MockRoleId, type MockUser } from '../fixtures';
 import { apiError, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
 import { ACCOUNTS, metaOf, orgUsers, type AccountMeta } from '../users';
@@ -25,18 +25,22 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const RESEND_INTERVAL_MS = 300_000;
 
 const scopeSchema = z.object({ allFarms: z.boolean(), farmIds: z.array(z.string()).optional() });
+/** A role per scope farm (group RE4, owner Q486 a; AN-312, pending BR-11): sent only when the roles differ. */
+const farmRolesSchema = z.array(z.object({ farmId: z.string(), role: z.string() })).optional();
 const createSchema = z.object({
   clientUuid: z.string(),
   name: z.string(),
   email: z.string(),
   role: z.string(),
   scope: scopeSchema,
+  farmRoles: farmRolesSchema,
 });
 const updateSchema = z.object({
   updatedAt: z.string(),
   name: z.string().optional(),
   role: z.string().optional(),
   scope: scopeSchema.optional(),
+  farmRoles: farmRolesSchema,
 });
 
 const fieldError = (field: string, rule: string, message: string) =>
@@ -92,6 +96,7 @@ function view(user: MockUser) {
     lastLoginAt: null,
     inviteSentAt: meta.inviteSentAt,
     ...(allFarms ? {} : { farmIds: user.farmIds }),
+    ...(user.farmRoles ? { farmRoles: user.farmRoles } : {}),
     employee: employeeOf(meta.employeeId),
     note: meta.note,
     // The Sahib role is always allowed (R-53): no rows to set.
@@ -158,6 +163,46 @@ function scopeOf(request: Request, scope: z.infer<typeof scopeSchema>) {
   return { farmIds: farms.map((farm) => farm.id), farms };
 }
 
+/**
+ * The role per farm of a farm scope (group RE4, Müzakirə 1b, owner Q486 a; AN-312): one entry per scope farm, each a
+ * role of the organisation, never the Sahib (organisation-wide, Müzakirə 1c), none with «Bütün bağlar». Answers the
+ * list in scope order (undefined when not sent).
+ */
+function farmRolesOf(
+  request: Request,
+  farmRoles: z.infer<typeof farmRolesSchema>,
+  farmIds: readonly string[],
+) {
+  if (!farmRoles) return undefined;
+  const asked = farmRoles.map((item) => item.farmId);
+  if (
+    farmIds.length === 0 ||
+    asked.length !== farmIds.length ||
+    farmIds.some((id) => !asked.includes(id))
+  )
+    return invalid('farmRoles', 'farmRoles must name every farm of the scope once');
+  const list: { farmId: string; role: MockRoleId }[] = [];
+  for (const farmId of farmIds) {
+    const role = roleOf(request, farmRoles.find((item) => item.farmId === farmId)?.role ?? '');
+    if (role instanceof Response) return role;
+    if (role === 'OWNER') return invalid('farmRoles', 'the owner role is organisation-wide');
+    list.push({ farmId, role });
+  }
+  return list;
+}
+
+/**
+ * The stored role fields: the farm roles only while they differ (else that one role on every farm); a write that names
+ * a role or a scope without farm roles drops them.
+ */
+function rolesToStore(role: MockRoleId, list: { farmId: string; role: MockRoleId }[] | undefined) {
+  const first = list?.[0];
+  if (!list || !first) return { role, farmRoles: undefined };
+  return new Set(list.map((item) => item.role)).size > 1
+    ? { role, farmRoles: list }
+    : { role: first.role, farmRoles: undefined };
+}
+
 /** A live account of the organisation with the same folded name (owner Q332 a, AN-263). */
 const nameTaken = (request: Request, name: string, exceptId?: string) => {
   const caller = userFromRequest(request);
@@ -216,6 +261,8 @@ export const usersHandlers = [
     if (role instanceof Response) return role;
     const scope = scopeOf(request, body.data.scope);
     if (scope instanceof Response) return scope;
+    const farmRoles = farmRolesOf(request, body.data.farmRoles, scope.farmIds);
+    if (farmRoles instanceof Response) return farmRoles;
     // Global uniqueness, the existing account not named, no field (BE user.service.ts:178-183).
     if (USERS.some((user) => user.email === email)) {
       return apiError(422, 'VALIDATION', 'An account could not be created with these details', {
@@ -227,7 +274,7 @@ export const usersHandlers = [
       id: `u-${crypto.randomUUID()}`,
       name,
       email,
-      role,
+      ...rolesToStore(role, farmRoles),
       ...scope,
     };
     USERS.push(created);
@@ -273,8 +320,16 @@ export const usersHandlers = [
         ? { farmIds: user.farmIds, farms: user.farms }
         : scopeOf(request, body.data.scope);
     if (scope instanceof Response) return scope;
+    const farmRoles = farmRolesOf(request, body.data.farmRoles, scope.farmIds);
+    if (farmRoles instanceof Response) return farmRoles;
     if (nameTaken(request, name, user.id)) return fieldError('name', '3.2.5-name', 'Name exists');
-    Object.assign(user, { name, role, ...scope });
+    // A write naming a role, a scope or farm roles sets them anew; a name-only edit keeps the farm roles.
+    const { role: sentRole, scope: sentScope, farmRoles: sentFarmRoles } = body.data;
+    const roles =
+      sentRole !== undefined || sentScope !== undefined || sentFarmRoles !== undefined
+        ? rolesToStore(role, farmRoles)
+        : { role: user.role, farmRoles: user.farmRoles };
+    Object.assign(user, { name, ...roles, ...scope });
     meta.updatedAt = nextStamp(meta.updatedAt);
     return ok(view(user));
   }),

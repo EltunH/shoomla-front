@@ -4,7 +4,8 @@ import { env } from '@/shared/config/env';
 import { db } from '../db';
 import { MOCK_PASSWORD, USERS } from '../fixtures';
 import { apiError, noContent, ok } from '../respond';
-import { hasSystemRole, issueSession, refreshCookie, userFromRequest } from '../session';
+import { customRoleName, roleOn, seesAModule } from '../roles';
+import { accountFromRequest, issueSession, refreshCookie } from '../session';
 import { ACCOUNTS, PASSWORD_LINKS } from '../users';
 
 const base = `${env.apiBaseUrl}/v1/auth`;
@@ -36,10 +37,14 @@ export const authHandlers = [
     if (!meta.active) {
       return apiError(403, 'FORBIDDEN', 'Account deactivated', { rule: '3.1-deactivated' });
     }
-    // A role the Sahib created sees no module yet (P:16727-16732, «heç bir modul icazəsi verilməyib»): refused until
-    // RE4 / RE5 read its levels (group RE3; the login shows the generic refusal meanwhile).
-    if (!hasSystemRole(user)) {
-      return apiError(403, 'FORBIDDEN', 'The role sees no module', { rule: 'role-no-module' });
+    // Refused only when the user's roles see no module on any of its farms (P:16727-16732, «heç bir modul icazəsi
+    // verilməyib»; group RE4, owner Q490 a; AN-313): the roles in the details, a created role with its name.
+    if (!user.farms.some((farm) => seesAModule(user, farm.id))) {
+      const roles = [...new Set(user.farms.map((farm) => roleOn(user, farm.id)))];
+      return apiError(403, 'FORBIDDEN', 'The roles see no module', {
+        rule: 'role-no-module',
+        details: { roles: roles.map((role) => ({ role, name: customRoleName(role) })) },
+      });
     }
     return ok(issueSession(user.id));
   }),
@@ -94,17 +99,25 @@ export const authHandlers = [
   }),
 
   // openapi `MeResponseDTO`: `periodLockDelegate` (Z-20) and the organisation from the account record, `allFarms` from
-  // the empty scope (BW8d4).
+  // the empty scope (BW8d4). Only the farms where the user's role sees a module (group RE4, owner Q490 a; AN-313); a
+  // created role adds its `roleName`.
   http.get(`${base}/me`, ({ request }) => {
-    const user = userFromRequest(request);
+    const user = accountFromRequest(request);
     const meta = user ? ACCOUNTS[user.id] : undefined;
-    return user && meta
-      ? ok({
-          ...user,
-          orgId: meta.orgId,
-          allFarms: user.farmIds.length === 0,
-          periodLockDelegate: meta.periodLockDelegate,
-        })
-      : apiError(401, 'UNAUTHORIZED', 'Not signed in');
+    if (!user || !meta) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
+    const farms = user.farms.filter((farm) => seesAModule(user, farm.id));
+    const roleName = customRoleName(user.role);
+    return ok({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      farmIds: user.farmIds.filter((id) => farms.some((farm) => farm.id === id)),
+      farms,
+      orgId: meta.orgId,
+      allFarms: user.farmIds.length === 0,
+      periodLockDelegate: meta.periodLockDelegate,
+      ...(roleName === null ? {} : { roleName }),
+    });
   }),
 ];

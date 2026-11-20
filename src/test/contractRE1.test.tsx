@@ -395,6 +395,8 @@ describe('RE1 mock rules (AN-308; pending BR-10)', () => {
         'PUT /v1/roles/{id}/modules/{id} route',
         // RE2's toggle write (AN-309).
         'PUT /v1/roles/{id}/modules/{id}/toggles/{id} route',
+        // RE4's copy from another farm (AN-311, BR-12).
+        'POST /v1/roles/copy route',
       ],
     );
     for (const entry of roleDrift) expect(entry.slice).toBe('pending');

@@ -4,7 +4,7 @@
 // but the signed-in user's own; last Sahib 409), Q325 a («Bütün bağlar» or several orchards), Q326 a (the backend links
 // the employee), Q328 b, Q329 a, Q330 a (lock delegation now), Q331 a (six roles, Sahib last, none preselected), Q332 a
 // with its two source fixes, Q335 a (role order), and the backend vault 3.02-users.md.
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
@@ -515,13 +515,19 @@ describe('RS3a user form: create (I-26 .. I-30, Q331 a, Q332 a)', () => {
       role: 'AGRONOMIST',
       scope: { allFarms: false, farmIds: ['f2'] },
     });
+    // The «Rol» column names the role on the header farm (group RE4, Müzakirə 1b, owner Q487 a): none on Quba, where
+    // the user does not work; Aqronom on Şamaxı.
     await waitFor(() =>
       expect(cellsOf(rowOf(table, 'QA Map İstifadəçi')).slice(1, 4)).toEqual([
-        'Aqronom',
+        '—',
         'Şamaxı Bağı',
         'dəvət gözləyir',
       ]),
     );
+    act(() => {
+      useFarmScopeStore.setState({ selection: 'f2' });
+    });
+    await waitFor(() => expect(cellsOf(rowOf(table, 'QA Map İstifadəçi'))[1]).toBe('Aqronom'));
     expect(await login('qamap@shoomla.az')).toBe(401);
   });
 });
