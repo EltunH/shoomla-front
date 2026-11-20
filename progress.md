@@ -102,7 +102,15 @@ contract; contractBW8e3 28, 20 red; full 3067; e2e 42; drift BW8e 7 -> 0, #6 #12
 pending; Q523 .. Q526 built; AN-292 seat movement; session re-ran 5 files 120/120). Real-backend note: step 4 material
 write has no backend route until BR-41, so every create shows the «materialı yazılmadı» toast there. Known, pre-existing:
 after delete the open detail re-reads the deleted parcel (5 x 404) before going to the list. Next: BW8e4 (wizard lake
-`active=true` must use mock `LAKES[].archived`, edit must still name an archived lake; E3-7 / E3-8), BW8e4 (never a hard parcel delete without backend zero counts), BW8f.., BW8g.., BW8h.., BW8j.., then the BW group gate.
+`active=true` must use mock `LAKES[].archived`, edit must still name an archived lake; E3-7 / E3-8). BW8e3 pushed
+`dd9b7bb` (first try: 3 desktop e2e timeouts under load, fieldWork :4 / :87, materials :38; alone 10/10; retry green).
+BW8e4 built `d96d0a1` `46c6eb9` (lakes on the contract, wizard `active=true`, edit keeps an archived lake's name;
+contractBW8e4 14, 6 red; full 3081; e2e 42 first run; bundle 929.8 / 932; Q582 a; AN-14 / 20 / 130 / 131 / 179 closed;
+session re-ran BW8e4 / BW8e3 / apiContractBw8a 67/67). BW8e GROUP DONE (no gate yet). Gate notes: record run printed no
+`kind: 'route'` lines although undeclared routes are called (not investigated: drift record evidence for routes
+unverified); field-work mock `/lakes/options` offers archived lakes (BW8g, with Q582 and `water`). Next: BW8f1 (#19
+`PUT /parcels/{id}/maturity` -> `PATCH /v1/seasons/{id}/parcels/{parcelId}` `{farmId, updatedAt, bearingYear}`; check
+`bearingYear` nullable for the reset), then (never a hard parcel delete without backend zero counts), BW8f.., BW8g.., BW8h.., BW8j.., then the BW group gate.
 Dead code seen: `useAllParcelsQuery` has no caller. Known:
 `useQuickParty` new `clientUuid` per call; `useSimilarNames` 30 s cache keeps an empty answer for a typed name.
 

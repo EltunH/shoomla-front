@@ -1623,3 +1623,8 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   edit, 423 impact dialog (clip list with one «Razıyam», blocks without it; seat move to AN-292), archive and delete
   (200 with the row, `3.3.5-fuel` toast) on the backend contract (`1c3be97` bundle 932, `d4d9bd6`, `8ac9068`). Q523 ..
   Q526 built. Tests contractBW8e3 28, full 3067, e2e 42; BW8e drift 0 (3 entries + trellis route pending BR).
+
+## [2026-11-21] build | BW8e4: lakes on the contract, BW8e group done
+- [[Orchards and Land]] lakes read the full `LakeResponseDTO`; the new kvartal wizard offers active lakes only
+  (`active=true`, R-25), edit keeps an archived lake's name (`d96d0a1`, `46c6eb9`). Q582 a; AN-14, AN-20, AN-130,
+  AN-131, AN-179 closed. Tests contractBW8e4 14, full 3081, e2e 42; bundle 929.8 / 932. Group BW8e done, gate pending.
