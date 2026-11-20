@@ -421,9 +421,13 @@
       "allFarms": "Bütün bağlar",
       "status": {
         "ACTIVE": "aktiv",
-        "DEACTIVATED": "deaktiv",
+        "INACTIVE": "deaktiv",
         "LOCKED": "kilidli",
-        "INVITED": "dəvət gözləyir"
+        "INVITE_PENDING": "dəvət gözləyir"
+      },
+      "errors": {
+        "inviteAccepted": "Dəvət artıq qəbul olunub — hesab parolunu özü təyin edib.",
+        "inactive": "Deaktiv hesaba link göndərilmir."
       },
       "activeHint": "Aktivdir — söndürsən girişi bağlanar (hesab silinmir)",
       "inactiveHint": "Hesab deaktivdir — giriş bağlıdır; klik → aktivləşdir",

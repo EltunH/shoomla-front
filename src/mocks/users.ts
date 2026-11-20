@@ -22,6 +22,10 @@ export type AccountMeta = {
   password?: string;
   /** Per orchard id: may pay out / take in (R-53); the Sahib role is always allowed and has no rows. */
   cash: Record<string, { out: boolean; in: boolean }>;
+  /** openapi `UserResponseDTO.inviteSentAt`: the last invite mail (the resend interval counts from it). */
+  inviteSentAt: string | null;
+  /** The list is newest first (BE user.repo `created_at DESC`). */
+  createdAt: string;
   updatedAt: string;
 };
 
@@ -35,33 +39,50 @@ const account = (orgId: string, extra: Partial<AccountMeta> = {}): AccountMeta =
   note: null,
   periodLockDelegate: false,
   cash: {},
+  inviteSentAt: null,
+  createdAt: SEEDED,
   updatedAt: SEEDED,
   ...extra,
 });
 
+/** The seed in creation order: each account one hour after the one before it, all before `SEEDED`. */
+const inSeedOrder = (accounts: Record<string, AccountMeta>) =>
+  Object.fromEntries(
+    Object.entries(accounts).map(([id, meta], index) => [
+      id,
+      {
+        ...meta,
+        createdAt: new Date(
+          Date.parse('2026-09-01T08:00:00.000Z') + index * 3_600_000,
+        ).toISOString(),
+      },
+    ]),
+  );
+
 // (mock, S3 RS3a seed S-1 / S-2) The accountant pays and takes money on Quba; the brigadier's login (linked to the
 // staff person emp-f1-1, a 63-letter note for the cut) pays on Quba and is locked out for ten minutes.
-const seedAccounts = (): Record<string, AccountMeta> => ({
-  'u-owner': account('org-main'),
-  'u-acc': account('org-main', { cash: { f1: { out: true, in: true } } }),
-  'u-man': account('org-main'),
-  'u-agr': account('org-main'),
-  'u-op': account('org-main'),
-  'u-view': account('org-main'),
-  'u-elsen': account('org-main', {
-    employeeId: 'emp-f1-1',
-    note: 'Briqadir; kassadan nağd verir, axşam hesabatını Sahibə göndərir',
-    lockedUntil: new Date(Date.now() + 10 * 60_000).toISOString(),
-    cash: { f1: { out: true, in: false } },
-  }),
-  'u-sebuhi': account('org-main', { active: false }),
-  'u-aysel': account('org-main', { invitePending: true }),
-  'u-new': account('org-test'),
-  'u-org-empty': account('org-test'),
-  'u-season': account('org-season'),
-  'u-season-view': account('org-season'),
-  'u-org': account('org-season'),
-});
+const seedAccounts = (): Record<string, AccountMeta> =>
+  inSeedOrder({
+    'u-owner': account('org-main'),
+    'u-acc': account('org-main', { cash: { f1: { out: true, in: true } } }),
+    'u-man': account('org-main'),
+    'u-agr': account('org-main'),
+    'u-op': account('org-main'),
+    'u-view': account('org-main'),
+    'u-elsen': account('org-main', {
+      employeeId: 'emp-f1-1',
+      note: 'Briqadir; kassadan nağd verir, axşam hesabatını Sahibə göndərir',
+      lockedUntil: new Date(Date.now() + 10 * 60_000).toISOString(),
+      cash: { f1: { out: true, in: false } },
+    }),
+    'u-sebuhi': account('org-main', { active: false }),
+    'u-aysel': account('org-main', { invitePending: true, inviteSentAt: SEEDED }),
+    'u-new': account('org-test'),
+    'u-org-empty': account('org-test'),
+    'u-season': account('org-season'),
+    'u-season-view': account('org-season'),
+    'u-org': account('org-season'),
+  });
 
 export const ACCOUNTS: Record<string, AccountMeta> = seedAccounts();
 

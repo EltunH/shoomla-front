@@ -210,56 +210,6 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'pending',
     note: 'below-norm signal window, sent alone in its row (owner Q515 a): AN-269',
   },
-  // BW8d: farm scope, settings, users
-  {
-    op: 'PATCH /v1/users/{id}',
-    key: 'allFarms',
-    kind: 'body',
-    slice: 'BW8d',
-    note: 'body key `allFarms` is not in the request DTO',
-  },
-  {
-    op: 'PATCH /v1/users/{id}',
-    key: 'email',
-    kind: 'body',
-    slice: 'BW8d',
-    note: 'body key `email` is not in the request DTO',
-  },
-  {
-    op: 'PATCH /v1/users/{id}',
-    key: 'farmIds',
-    kind: 'body',
-    slice: 'BW8d',
-    note: 'body key `farmIds` is not in the request DTO',
-  },
-  {
-    op: 'PATCH /v1/users/{id}',
-    key: 'note',
-    kind: 'body',
-    slice: 'BW8d',
-    note: 'body key `note` is not in the request DTO',
-  },
-  {
-    op: 'POST /v1/users',
-    key: 'allFarms',
-    kind: 'body',
-    slice: 'BW8d',
-    note: 'body key `allFarms` is not in the request DTO',
-  },
-  {
-    op: 'POST /v1/users',
-    key: 'farmIds',
-    kind: 'body',
-    slice: 'BW8d',
-    note: 'body key `farmIds` is not in the request DTO',
-  },
-  {
-    op: 'POST /v1/users',
-    key: 'note',
-    kind: 'body',
-    slice: 'BW8d',
-    note: 'body key `note` is not in the request DTO',
-  },
   // BW8e: land / tenure
   {
     op: 'GET /v1/lakes/options',

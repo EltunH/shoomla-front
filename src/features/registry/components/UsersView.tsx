@@ -19,7 +19,7 @@ import {
   Th,
   Tr,
 } from '@/shared/ui';
-import { useUsersQuery, type UserRow } from '../api/usersApi';
+import { scopeFarmsOf, useUsersQuery, type UserRow } from '../api/usersApi';
 import { RegistrySectionSelect } from './RegistrySectionSelect';
 import { RoleMatrixCard } from './RoleMatrixCard';
 import { UserFormDialog } from './UserFormDialog';
@@ -56,8 +56,13 @@ export function UsersView() {
   const [dialog, setDialog] = useState<Dialog>({ kind: 'closed' });
   const close = () => setDialog({ kind: 'closed' });
 
+  // The scope's names from the session orchards (openapi `farmIds`); an unknown orchard «—».
   const scopeText = (row: UserRow) =>
-    row.allFarms ? t('registry.users.allFarms') : row.farms.map((farm) => farm.name).join(' · ');
+    row.allFarms
+      ? t('registry.users.allFarms')
+      : scopeFarmsOf(row, me.farms)
+          .map((farm) => farm.name)
+          .join(' · ') || '—';
   const openEmployee = (employee: NonNullable<UserRow['employee']>) => {
     selectFarm(employee.farmId);
     void navigate(`${ROUTES.registryTab('staff')}?open=${encodeURIComponent(employee.id)}`);

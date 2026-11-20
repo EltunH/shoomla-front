@@ -1,12 +1,13 @@
 import { Ban } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
 import { errorMessageKey } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { ConfirmDialog, Switch, toast } from '@/shared/ui';
 import { useUserCashFarms } from '../api/cashPermissionsApi';
-import { useSetPeriodLockDelegate, type UserRow } from '../api/usersApi';
+import { scopeFarmsOf, useSetPeriodLockDelegate, type UserRow } from '../api/usersApi';
 import { kassaSummary } from '../kassaText';
 import { KassaPermissionDialog } from './KassaPermissionDialog';
 
@@ -106,9 +107,10 @@ export function UserKassaCell({ row }: { row: UserRow }) {
   );
 }
 
-/** The modal of a system user: one box per scope orchard, its flags read when it opens. */
+/** The modal of a system user: one box per scope orchard (names from the session), its flags read when it opens. */
 function UserKassaDialog({ row, onClose }: { row: UserRow; onClose: () => void }) {
-  const { farms, loading, failed } = useUserCashFarms(row.id, row.farms);
+  const session = useCurrentUser();
+  const { farms, loading, failed } = useUserCashFarms(row.id, scopeFarmsOf(row, session.farms));
   return (
     <KassaPermissionDialog
       personType="USER"

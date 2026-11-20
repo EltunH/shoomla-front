@@ -24,10 +24,14 @@ export const farmSummarySchema = z.object({
 
 export const currentUserSchema = z.object({
   id: z.string(),
+  /** openapi `MeResponseDTO.orgId`: parsed, no reader yet (BW8d4). */
+  orgId: z.string(),
   name: z.string(),
   email: z.string(),
   role: roleSchema,
-  // (inferred) Farm scope; empty = every farm of the organisation (3.01: "boş = bütün bağlar").
+  /** openapi `MeResponseDTO.allFarms`: every farm of the organisation; `farmIds` is then empty (BW8d4). */
+  allFarms: z.boolean(),
+  // Farm scope; empty when `allFarms` (BE me-response.dto.ts:52-56), so the readers' «empty = every farm» holds.
   farmIds: z.array(z.string()),
   farms: z.array(farmSummarySchema),
   /**

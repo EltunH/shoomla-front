@@ -4,7 +4,7 @@ import { useCurrentUser, type Role } from '@/features/auth';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { formatDateTime } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Checkbox, Field, Input, Select, Textarea, toast } from '@/shared/ui';
+import { Button, Checkbox, ComingSoon, Field, Input, Select, Textarea, toast } from '@/shared/ui';
 import {
   useCreateUser,
   useUpdateUser,
@@ -25,10 +25,11 @@ type FieldErrors = { name?: string; email?: string };
 /**
  * «Yeni istifadəçi» / «Redaktə — istifadəçi» (P:16343, P:16331-16332, P:16478-16480, P:16585-16590) on the catalogue
  * form frame. The backend's rules: name, e-mail (create only, not in the PATCH, 3.02-users.md:64), one of the six
- * roles with none preselected (Q331 a, 04-rollar-rbac.md:197), «Bütün bağlar» xor ≥ 1 orchard (Q325 a, :93). A real
- * e-mail format; a taken e-mail answers a generic text that names no account (:91); a taken name is a field error
- * (Q332 a, AN-263). The edit carries the account actions of the backend flow (Q323 b, :123): reset link, unlock,
- * resend invite. No delete (:80).
+ * roles with none preselected (Q331 a, 04-rollar-rbac.md:197), «Bütün bağlar» xor ≥ 1 orchard (Q325 a, :93), sent as
+ * openapi `scope`. A real e-mail format; a taken e-mail answers rule `3.2.5-email` with no field and a generic text
+ * that names no account (:91); the DTO's own e-mail check answers `details[{field: 'email'}]`; a taken name is the
+ * mock's AN-263 extra (Q332 a). The note is not a backend field (AN-261, owner Q519 a): never sent. The edit carries
+ * the account actions of the backend flow (Q323 b, :123): reset link, unlock, resend invite. No delete (:80).
  */
 export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose: () => void }) {
   const { t } = useTranslation();
@@ -40,10 +41,7 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
   const [role, setRole] = useState<Role | ''>(row?.role ?? '');
   // The prototype's scope select starts at «Bütün bağlar» (P:16332).
   const [allFarms, setAllFarms] = useState(row?.allFarms ?? true);
-  const [farmIds, setFarmIds] = useState<string[]>(
-    row && !row.allFarms ? row.farms.map((farm) => farm.id) : [],
-  );
-  const [note, setNote] = useState(row?.note ?? '');
+  const [farmIds, setFarmIds] = useState<string[]>(row && !row.allFarms ? (row.farmIds ?? []) : []);
   const [errors, setErrors] = useState<FieldErrors>({});
   const canSave =
     name.trim().length >= NAME_MIN &&
@@ -52,11 +50,13 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
     (allFarms || farmIds.length > 0);
 
   const handleError = (error: unknown) => {
-    const rule = isApiError(error) ? error.rule : undefined;
-    if (rule === '3.2.5-email') setErrors({ email: t('registry.users.form.emailTaken') });
-    else if (rule === '3.2.5-email-format')
+    if (!isApiError(error)) toast.error(t(errorMessageKey(error)));
+    // The backend names no field on a taken e-mail (BE user.service.ts:178-183): the rule decides.
+    else if (error.rule === '3.2.5-email')
+      setErrors({ email: t('registry.users.form.emailTaken') });
+    else if (error.code === 'VALIDATION' && error.field === 'email')
       setErrors({ email: t('registry.users.form.emailError') });
-    else if (rule === '3.2.5-name') setErrors({ name: t('registry.users.form.nameTaken') });
+    else if (error.rule === '3.2.5-name') setErrors({ name: t('registry.users.form.nameTaken') });
     else toast.error(t(errorMessageKey(error)));
   };
 
@@ -65,9 +65,9 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
     const fields = {
       name: name.trim(),
       role,
-      allFarms,
-      farmIds: allFarms ? [] : farms.map((farm) => farm.id).filter((id) => farmIds.includes(id)),
-      note: note.trim() || null,
+      scope: allFarms
+        ? { allFarms }
+        : { allFarms, farmIds: farms.map((farm) => farm.id).filter((id) => farmIds.includes(id)) },
     };
     if (row) {
       return update.mutateAsync(
@@ -182,18 +182,30 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
       </fieldset>
       <Field label={t('registry.users.form.note')} showOptional>
         {(control) => (
-          <Textarea
-            {...control}
-            rows={3}
-            value={note}
-            placeholder={t('registry.users.form.notePlaceholder')}
-            onChange={(event) => setNote(event.target.value)}
-          />
+          // AN-261 (owner Q519 a): the backend keeps no user note; the mock's note shows, nothing is sent.
+          <ComingSoon className="block">
+            <Textarea
+              {...control}
+              rows={3}
+              value={row?.note ?? ''}
+              disabled
+              placeholder={t('registry.users.form.notePlaceholder')}
+            />
+          </ComingSoon>
         )}
       </Field>
       {row && <AccountActions row={row} />}
     </CatalogFormModal>
   );
+}
+
+/** A link refused by its rule (BE user.service.ts:249-291): the invite accepted, the account deactivated. */
+function actionErrorKey(error: unknown) {
+  if (isApiError(error) && error.code === 'VALIDATION') {
+    if (error.rule === '3.2.4-9') return 'registry.users.errors.inviteAccepted';
+    if (error.rule === '3.2.5-inactive') return 'registry.users.errors.inactive';
+  }
+  return errorMessageKey(error);
 }
 
 /**
@@ -211,7 +223,7 @@ function AccountActions({ row }: { row: UserRow }) {
         { id: row.id, action: name },
         {
           onSuccess: () => toast.success(done),
-          onError: (error) => toast.error(t(errorMessageKey(error))),
+          onError: (error) => toast.error(t(actionErrorKey(error))),
         },
       ),
     );
@@ -230,7 +242,7 @@ function AccountActions({ row }: { row: UserRow }) {
       done: t('registry.users.toast.resetSent', { email: row.email }),
     });
   }
-  if (row.status === 'INVITED') {
+  if (row.status === 'INVITE_PENDING') {
     buttons.push({
       name: 'resend-invite',
       label: t('registry.users.form.resend'),

@@ -88,11 +88,18 @@ export const authHandlers = [
     });
   }),
 
+  // openapi `MeResponseDTO`: `periodLockDelegate` (Z-20) and the organisation from the account record, `allFarms` from
+  // the empty scope (BW8d4).
   http.get(`${base}/me`, ({ request }) => {
     const user = userFromRequest(request);
-    // `periodLockDelegate` (openapi `MeResponseDTO`, Z-20): the Sahib let this user move the period lock forward.
-    return user
-      ? ok({ ...user, periodLockDelegate: ACCOUNTS[user.id]?.periodLockDelegate === true })
+    const meta = user ? ACCOUNTS[user.id] : undefined;
+    return user && meta
+      ? ok({
+          ...user,
+          orgId: meta.orgId,
+          allFarms: user.farmIds.length === 0,
+          periodLockDelegate: meta.periodLockDelegate,
+        })
       : apiError(401, 'UNAUTHORIZED', 'Not signed in');
   }),
 ];

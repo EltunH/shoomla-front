@@ -421,9 +421,13 @@
       "allFarms": "All orchards",
       "status": {
         "ACTIVE": "active",
-        "DEACTIVATED": "inactive",
+        "INACTIVE": "inactive",
         "LOCKED": "locked",
-        "INVITED": "invite pending"
+        "INVITE_PENDING": "invite pending"
+      },
+      "errors": {
+        "inviteAccepted": "The invite has already been accepted — the account set its own password.",
+        "inactive": "No link is sent to a deactivated account."
       },
       "activeHint": "Active — switching off closes the sign-in (the account is not deleted)",
       "inactiveHint": "The account is inactive — sign-in is closed; click → activate",

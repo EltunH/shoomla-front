@@ -8,12 +8,12 @@ import { useUserAction, type UserRow } from '../api/usersApi';
 
 const TONES = {
   ACTIVE: 'success',
-  DEACTIVATED: 'neutral',
+  INACTIVE: 'neutral',
   LOCKED: 'pending',
-  INVITED: 'info',
+  INVITE_PENDING: 'info',
 } as const;
 
-/** The backend's four statuses (3.02-users.md:102, owner Q323 b) as the prototype badge (`statusBadge`, P:8345-8347). */
+/** The backend's four statuses (openapi `UserStatus`, 3.02-users.md:102, owner Q323 b) as the prototype badge (`statusBadge`, P:8345-8347). */
 export function UserStatusBadge({ status }: { status: UserRow['status'] }) {
   const { t } = useTranslation();
   return <Badge tone={TONES[status]}>{t(`registry.users.status.${status}`)}</Badge>;
@@ -31,7 +31,7 @@ export function UserStatusCell({ row, isOwn }: { row: UserRow; isOwn: boolean })
   const activate = useInFlight();
   const [isAsking, setAsking] = useState(false);
   if (isOwn) return <UserStatusBadge status={row.status} />;
-  const isActive = row.status !== 'DEACTIVATED';
+  const isActive = row.status !== 'INACTIVE';
 
   const save = (active: boolean) =>
     action.mutateAsync(
@@ -61,7 +61,7 @@ export function UserStatusCell({ row, isOwn }: { row: UserRow; isOwn: boolean })
         label={t('registry.toggleActive', { name: row.name })}
         title={t(isActive ? 'registry.users.activeHint' : 'registry.users.inactiveHint')}
       />
-      {(row.status === 'LOCKED' || row.status === 'INVITED') && (
+      {(row.status === 'LOCKED' || row.status === 'INVITE_PENDING') && (
         <UserStatusBadge status={row.status} />
       )}
       <ConfirmDialog

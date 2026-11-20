@@ -50,8 +50,11 @@ const SEASON_FARMS = [
  * last three (S3 RS3a seed S-1) cannot sign in: a locked operator linked to the staff person «Elşən Quliyev», a
  * deactivated manager over two orchards, an accountant whose invite is pending.
  */
-/** A mock account in the session shape; the delegate flag lives in `ACCOUNTS` (users.ts) and `/me` adds it. */
-export type MockUser = Omit<CurrentUser, 'periodLockDelegate'>;
+/**
+ * A mock account in the session shape; the delegate flag and the organisation live in `ACCOUNTS` (users.ts), and `/me`
+ * adds them with `allFarms` (an empty `farmIds`).
+ */
+export type MockUser = Omit<CurrentUser, 'periodLockDelegate' | 'orgId' | 'allFarms'>;
 
 const seedUsers = (): MockUser[] => [
   { id: 'u-owner', name: 'Elçin Şəfa', email: 'sahib@shoomla.az', role: 'OWNER', ...allFarms },

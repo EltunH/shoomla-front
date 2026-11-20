@@ -1,29 +1,43 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
-import { roleSchema, type Role } from '@/features/auth';
-import { apiAllPages, apiCommand, apiRequest, type ApiBody } from '@/shared/api';
+import { roleSchema } from '@/features/auth';
+import { apiAllPages, apiRequest, type ApiBody, type ApiSchemas } from '@/shared/api';
+import { useClientUuid } from './catalogApi';
+
+/** BR-71 extras of the mock (Q494 a): the backend row has none of them yet. */
+type UserExtras = {
+  /** The linked İşçilər person and its orchard (AN-262, owner Q326 a). */
+  employee?: { id: string; farmId: string } | null | undefined;
+  /** The prototype's «Qeyd» (AN-261, owner Q519 a): shown when present, never sent. */
+  note?: string | null | undefined;
+  /** The R-53 flags per scope orchard (Q520 a; the dialog reads `GET /v1/users/{id}/cash-permission`, BW8c4). */
+  cash?:
+    { farmId: string; farmName: string; canPayOut: boolean; canReceive: boolean }[] | undefined;
+};
 
 /**
- * «Sistem girişi & Rollar» users (backend 3.02-users.md :59-72, the Sahib's only): one row per account of the
- * organisation. `status` is the backend's derived value (:102, owner Q323 b); `farms` the scope's orchards with names
- * (every orchard for «Bütün bağlar»); `cash` the R-53 flags per scope orchard (AN-259, empty for a Sahib, always
- * allowed); `employee` the linked İşçilər person and its orchard (AN-262, owner Q326 a); `note` AN-261. NOT IN BACKEND YET as one row
- * shape (docs/API_NEEDS.md AN-260), names (inferred).
+ * «Sistem girişi & Rollar» users: openapi `UserResponseDTO` (the Sahib's only). `status` is the backend's derived
+ * value; the scope is `allFarms` or `farmIds` (names from the session orchards, `scopeFarmsOf`); `active`,
+ * `createdAt`, `lastLoginAt`, `inviteSentAt` are parsed and not shown.
  */
-export const userRowSchema = z.object({
+export const userRowSchema: z.ZodType<ApiSchemas['UserResponseDTO'] & UserExtras> = z.object({
   id: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
   name: z.string(),
   email: z.string(),
   role: roleSchema,
+  active: z.boolean(),
   allFarms: z.boolean(),
-  farms: z.array(z.object({ id: z.string(), name: z.string() })),
-  status: z.enum(['ACTIVE', 'DEACTIVATED', 'LOCKED', 'INVITED']),
-  lockedUntil: z.string().nullable(),
-  employee: z.object({ id: z.string(), farmId: z.string() }).nullable(),
-  note: z.string().nullable(),
-  /** Z-20: the Sahib let this person move the period lock forward (openapi `UserResponseDTO`). */
+  /** Z-20: the Sahib let this person move the period lock forward. */
   periodLockDelegate: z.boolean(),
-  // BR-71 extra (the backend has no per-row summary; the dialog reads `GET /v1/users/{id}/cash-permission`, BW8c4).
+  status: z.enum(['INACTIVE', 'LOCKED', 'INVITE_PENDING', 'ACTIVE']),
+  lockedUntil: z.string().nullish(),
+  lastLoginAt: z.string().nullish(),
+  inviteSentAt: z.string().nullish(),
+  farmIds: z.array(z.string()).optional(),
+  employee: z.object({ id: z.string(), farmId: z.string() }).nullish(),
+  note: z.string().nullish(),
   cash: z
     .array(
       z.object({
@@ -34,18 +48,26 @@ export const userRowSchema = z.object({
       }),
     )
     .optional(),
-  updatedAt: z.string(),
 });
 export type UserRow = z.infer<typeof userRowSchema>;
 
-/** The form's fields (3.02-users.md:92-93); the e-mail on a create only (:64). */
-export type UserFields = {
-  name: string;
-  role: Role;
-  allFarms: boolean;
-  farmIds: string[];
-  note: string | null;
-};
+/**
+ * The orchards of a row's scope with the session's names (the Sahib's `/me` lists every orchard of the organisation,
+ * archived ones too): every orchard for «Bütün bağlar»; an id the session lacks keeps «—».
+ */
+export function scopeFarmsOf(
+  row: Pick<UserRow, 'allFarms' | 'farmIds'>,
+  farms: readonly { id: string; name: string }[],
+) {
+  if (row.allFarms) return farms.map(({ id, name }) => ({ id, name }));
+  return (row.farmIds ?? []).map((id) => ({
+    id,
+    name: farms.find((farm) => farm.id === id)?.name ?? '—',
+  }));
+}
+
+type CreateBody = ApiBody<'/v1/users', 'post'>;
+type UpdateBody = ApiBody<'/v1/users/{id}', 'patch'>;
 
 export const usersKeys = {
   all: ['users'] as const,
@@ -70,21 +92,31 @@ function useUsersMutation<V, R>(mutationFn: (variables: V) => Promise<R>) {
   });
 }
 
-export const useCreateUser = () =>
-  useUsersMutation((body: UserFields & { email: string }) =>
-    apiRequest('/users', userRowSchema, { method: 'POST', body }),
-  );
+/** «Yeni istifadəçi»: one `clientUuid` per open form, sent again by a retry (openapi: the same account answers). */
+export function useCreateUser() {
+  const uuid = useClientUuid();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Omit<CreateBody, 'clientUuid'>) =>
+      apiRequest('/users', userRowSchema, {
+        method: 'POST',
+        body: { ...body, clientUuid: uuid.take() } satisfies CreateBody,
+      }),
+    onSuccess: () => uuid.done(),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: usersKeys.all }),
+  });
+}
 
 export const useUpdateUser = () =>
-  useUsersMutation(({ id, body }: { id: string; body: UserFields & { updatedAt: string } }) =>
+  useUsersMutation(({ id, body }: { id: string; body: UpdateBody }) =>
     apiRequest(one(id), userRowSchema, { method: 'PATCH', body }),
   );
 
-/** deactivate / activate / unlock answer the row; reset-password / resend-invite send an e-mail (204). */
+/** Every account action answers the row (openapi `UserResponseDTO`). */
 export type UserAction = 'deactivate' | 'activate' | 'unlock' | 'reset-password' | 'resend-invite';
 export const useUserAction = () =>
   useUsersMutation(({ id, action }: { id: string; action: UserAction }) =>
-    apiCommand(`${one(id)}/${action}`, { method: 'POST' }),
+    apiRequest(`${one(id)}/${action}`, userRowSchema, { method: 'POST' }),
   );
 
 type DelegateBody = ApiBody<'/v1/users/{id}/period-lock-delegate', 'put'>;

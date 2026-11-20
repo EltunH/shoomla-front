@@ -48,6 +48,10 @@ const login = (email: string) =>
     body: JSON.stringify({ email, password: MOCK_PASSWORD }),
   }).then((response) => response.status);
 
+/** The field of a DTO validation failure (`details[{field, constraints}]`, BE app.module.ts:51-57). */
+const detailsField = (details: unknown) =>
+  Array.isArray(details) ? (details[0] as { field?: string } | undefined)?.field : undefined;
+
 const cellsOf = (row: HTMLElement) =>
   within(row)
     .queryAllByRole('cell', { hidden: true })
@@ -128,6 +132,7 @@ describe('RS3a header, banner, footer (I-4, I-5, I-24, Q329 a)', () => {
 });
 
 describe('RS3a users table (I-6 .. I-11, I-16, I-25)', () => {
+  // BW8d4: the backend lists newest first (BE user.repo `created_at DESC`); the seed's last account is the newest.
   test('columns and the rows of the organisation in the backend order', async () => {
     const { table } = await openUsers();
     expect(
@@ -148,15 +153,15 @@ describe('RS3a users table (I-6 .. I-11, I-16, I-25)', () => {
       .slice(1)
       .map((tr) => tr.querySelector('td p')?.textContent);
     expect(names).toEqual([
-      'Elçin Şəfa',
-      'Leyla Məmmədova',
-      'Tural Quliyev',
-      'Zaur Əliyev',
-      'Rəşad Hüseynov',
-      'Nigar Həsənova',
-      'Elşən Quliyev',
-      'Səbuhi Nəsirov',
       'Aysel Quliyeva',
+      'Səbuhi Nəsirov',
+      'Elşən Quliyev',
+      'Nigar Həsənova',
+      'Rəşad Hüseynov',
+      'Zaur Əliyev',
+      'Tural Quliyev',
+      'Leyla Məmmədova',
+      'Elçin Şəfa',
     ]);
   });
 
@@ -494,7 +499,6 @@ describe('RS3a user form: create (I-26 .. I-30, Q331 a, Q332 a)', () => {
     await user.selectOptions(within(dialog).getByLabelText(/^Rol/), 'AGRONOMIST');
     await user.click(within(dialog).getByRole('checkbox', { name: 'Bütün bağlar' }));
     await user.click(within(dialog).getByRole('checkbox', { name: 'Şamaxı Bağı' }));
-    await user.type(within(dialog).getByLabelText(/^Qeyd/), 'sınaq');
     await slowDoubleClick(save);
     expect(
       await screen.findByText(
@@ -502,13 +506,14 @@ describe('RS3a user form: create (I-26 .. I-30, Q331 a, Q332 a)', () => {
       ),
     ).toBeTruthy();
     await waitFor(() => expect(bodies).toHaveLength(1));
+    // BW8d4: openapi `CreateUserRequestDTO` (scope nested, a `clientUuid`); the note is never sent (Q519 a).
+    expect((bodies[0] as { clientUuid?: string }).clientUuid).toMatch(/^[0-9a-f-]{36}$/);
     expect(bodies[0]).toEqual({
+      clientUuid: (bodies[0] as { clientUuid?: unknown }).clientUuid,
       name: 'QA Map İstifadəçi',
       email: 'qamap@shoomla.az',
       role: 'AGRONOMIST',
-      allFarms: false,
-      farmIds: ['f2'],
-      note: 'sınaq',
+      scope: { allFarms: false, farmIds: ['f2'] },
     });
     await waitFor(() =>
       expect(cellsOf(rowOf(table, 'QA Map İstifadəçi')).slice(1, 4)).toEqual([
@@ -607,30 +612,42 @@ describe('RS3a mock rules (3.02-users.md, AN-260 .. AN-266)', () => {
     }
   });
 
+  // BW8d4: the backend's answers (BE user.service.ts): the format is the DTO's `details[{field}]` without a rule, a
+  // taken e-mail names no field.
   test('create: format, role, scope and uniqueness answers; no account leaked', async () => {
-    const base = {
+    const base = () => ({
+      clientUuid: crypto.randomUUID(),
       name: 'QA',
       email: 'qa@shoomla.az',
       role: 'VIEWER',
-      allFarms: true,
-      farmIds: [],
-    };
-    const bad = await send('sahib@shoomla.az', 'POST', '/users', { ...base, email: 'ab@c' });
-    expect([bad.status, bad.error?.rule]).toEqual([422, '3.2.5-email-format']);
-    const noScope = await send('sahib@shoomla.az', 'POST', '/users', { ...base, allFarms: false });
+      scope: { allFarms: true },
+    });
+    const bad = await send('sahib@shoomla.az', 'POST', '/users', { ...base(), email: 'ab@c' });
+    expect([bad.status, bad.error?.rule, detailsField(bad.error?.details)]).toEqual([
+      422,
+      undefined,
+      'email',
+    ]);
+    const noScope = await send('sahib@shoomla.az', 'POST', '/users', {
+      ...base(),
+      scope: { allFarms: false },
+    });
     expect([noScope.status, noScope.error?.rule]).toEqual([422, '3.2.5-scope']);
-    const both = await send('sahib@shoomla.az', 'POST', '/users', { ...base, farmIds: ['f1'] });
+    const both = await send('sahib@shoomla.az', 'POST', '/users', {
+      ...base(),
+      scope: { allFarms: true, farmIds: ['f1'] },
+    });
     expect(both.error?.rule).toBe('3.2.5-scope');
     const taken = await send('sahib@shoomla.az', 'POST', '/users', {
-      ...base,
+      ...base(),
       email: 'Sezon@shoomla.az',
     });
     expect([taken.status, taken.error?.rule, taken.error?.details]).toEqual([
       422,
       '3.2.5-email',
-      { field: 'email' },
+      undefined,
     ]);
-    const noRole = await send('sahib@shoomla.az', 'POST', '/users', { ...base, role: undefined });
+    const noRole = await send('sahib@shoomla.az', 'POST', '/users', { ...base(), role: undefined });
     expect(noRole.status).toBe(422);
   });
 
