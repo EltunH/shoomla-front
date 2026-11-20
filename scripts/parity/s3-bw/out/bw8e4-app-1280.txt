@@ -1,0 +1,41 @@
+== width 1280 ==
+A lakes: ["lake-f1-1:on","lake-f1-2:off"]
+A card chips: ["Göl №1","Göl №2"]
+overflow list: {"page":false,"dialogScrollX":[]}
+A card requests: ["GET /v1/lakes?farmId=f1&page=1&limit=100","answer /v1/lakes rows=2 keys=active,capacity,createdAt,farmId,id,name,source,status,updatedAt active=true,false"]
+A card bad: []
+A create lake select: {"value":"","selected":"— seçilməyib","options":["— seçilməyib","Göl №1 (Kanal / çay)"]}
+overflow create: {"page":false,"dialogScrollX":[]}
+A create requests: ["GET /v1/parties?farmId=f1&type=LANDOWNER&active=true&page=1&limit=100","GET /v1/lakes?farmId=f1&active=true&page=1&limit=100","answer /v1/lakes rows=1 keys=active,capacity,createdAt,farmId,id,name,source,status,updatedAt active=true"]
+A create bad: []
+A edit f1k1 lake select: {"value":"lake-f1-1","selected":"Göl №1 (Kanal / çay)","options":["— seçilməyib","Göl №1 (Kanal / çay)"]}
+A edit requests: ["GET /v1/parcels/f1k1/field-records?page=1&limit=100","GET /v1/parcels/f1k1/tenure?farmId=f1"]
+A edit bad: []
+B lakes: ["lake-f1-1:off","lake-f1-2:on"]
+B edit f1k1 lake select: {"value":"lake-f1-1","selected":"Göl №1 (Kanal / çay)","options":["— seçilməyib","Göl №1 (Kanal / çay)","Göl №2 (Quyu / artezian)"]}
+overflow edit: {"page":false,"dialogScrollX":[]}
+B edit requests: ["GET /v1/lakes?farmId=f1&page=1&limit=100","answer /v1/lakes rows=2 keys=active,capacity,createdAt,farmId,id,name,source,status,updatedAt active=false,true","GET /v1/parcels/f1k1/field-records?page=1&limit=100","GET /v1/parcels/f1k1/tenure?farmId=f1","GET /v1/parties?farmId=f1&type=LANDOWNER&active=true&page=1&limit=100"]
+B edit bad: []
+B create lake select: {"value":"","selected":"— seçilməyib","options":["— seçilməyib","Göl №2 (Quyu / artezian)"]}
+B create requests: ["GET /v1/lakes?farmId=f1&active=true&page=1&limit=100","answer /v1/lakes rows=1 keys=active,capacity,createdAt,farmId,id,name,source,status,updatedAt active=true"]
+B create bad: []
+detail field block: "Sahədəki materiallar · 4 qeyd"
+row card materials: 4
+overflow row card: {"page":false,"dialogScrollX":[]}
+B materials requests: ["GET /v1/parcels/f1k1/rows/61/materials?page=1&limit=100"]
+B materials bad: []
+completion lake select: {"value":"lake-f1-1","selected":"Göl №1 — bu kvartal üzrə suvarma","options":["Göl №1 — bu kvartal üzrə suvarma","Göl №2","Göl yoxdur (su çəni / kanal)"]}
+overflow completion: {"page":false,"dialogScrollX":[]}
+B completion requests: ["GET /v1/lakes/options?farmId=f1"]
+B completion bad: []
+plantings heading: "Əkmələr & Mövsümlər"
+overflow plantings: {"page":false,"dialogScrollX":[]}
+B readers requests: []
+B readers bad: []
+aqronom card chips: ["Göl №1","Göl №2"]
+aqronom tenure cell: "İcarə — Quba Bələdiyyəsi"
+aqronom lease cell: "120 ₼/ha/il · illik ≈ 475 ₼ (sistem 3,96 ha) · İllik · müqavilə: 1 Mart 2021 → 1 Mart 2031"
+aqronom edit buttons: 0
+overflow aqronom detail: {"page":false,"dialogScrollX":[]}
+aqronom requests: ["GET /v1/parcels/f1k2/field-records?page=1&limit=100","GET /v1/parcels/f1k2/tenure?farmId=f1","GET /v1/parcels/f1k2/lease-schedule?farmId=f1"]
+aqronom bad: []

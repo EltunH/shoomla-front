@@ -13,10 +13,10 @@ import { lakesQueryOptions } from '../api/useLandQueries';
  */
 export function LakesCard({ farmIds }: { farmIds: string[] }) {
   const { t } = useTranslation();
-  const queries = useQueries({ queries: farmIds.map(lakesQueryOptions) });
+  const queries = useQueries({ queries: farmIds.map((farmId) => lakesQueryOptions(farmId)) });
   const failed = queries.filter((query) => query.isError);
   const isPending = queries.some((query) => query.isPending);
-  const lakes = queries.flatMap((query) => query.data?.items ?? []);
+  const lakes = queries.flatMap((query) => query.data ?? []);
 
   return (
     <Card className="mt-[18px]">

@@ -128,13 +128,14 @@ export function useProductsQuery(farmId: string) {
   return useQuery({ ...productsQueryOptions(farmId), select });
 }
 
-export const lakesQueryOptions = (farmId: string) => ({
-  queryKey: landKeys.lakes(farmId),
-  queryFn: ({ signal }: { signal: AbortSignal }) => landApi.lakes(farmId, signal),
+export const lakesQueryOptions = (farmId: string, activeOnly = false) => ({
+  queryKey: landKeys.lakes(farmId, activeOnly),
+  queryFn: ({ signal }: { signal: AbortSignal }) => landApi.lakes(farmId, activeOnly, signal),
 });
 
-export function useLakesQuery(farmId: string) {
-  return useQuery({ ...lakesQueryOptions(farmId), select: (page) => page.items });
+/** The orchard's lakes; `activeOnly`: only the ones a new parcel may name (R-25). */
+export function useLakesQuery(farmId: string, activeOnly: boolean) {
+  return useQuery(lakesQueryOptions(farmId, activeOnly));
 }
 
 /** Tenure card of a parcel (Mülkiyyət / İcarə). */

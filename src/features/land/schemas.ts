@@ -382,12 +382,18 @@ export const productSchema = z.object({
    */
   active: z.boolean(),
 });
-export const lakeSchema = z.object({
+/** `LakeResponseDTO` (BW8e4); `active` false = kept for history, offered to no new parcel (R-25). */
+export const lakeSchema: z.ZodType<ApiSchemas['LakeResponseDTO']> = z.object({
   id: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
   farmId: z.string(),
   name: z.string(),
-  /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-131): water source text, e.g. «Kanal / çay». (inferred) */
-  source: z.string().nullish(),
+  capacity: z.string().nullable(),
+  /** Water source text, e.g. «Kanal / çay» (AN-131). */
+  source: z.string().nullable(),
+  status: z.enum(['PLANNED', 'UNDER_CONSTRUCTION', 'ACTIVE']),
+  active: z.boolean(),
 });
 
 // ---- Wizard preview: POST /v1/parcels/preview. NOT IN BACKEND YET (docs/API_NEEDS.md AN-15, AN-127, AN-128). ----

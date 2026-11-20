@@ -38,7 +38,12 @@ export function StepPlace({ form, parcel, placeLabel, farmName, preview }: StepP
   const isEdit = parcel !== null;
   const farmId = useWatch({ control: form.control, name: 'farmId' });
   const products = useProductsQuery(farmId);
-  const lakes = useLakesQuery(farmId);
+  // A new kvartal is offered the active lakes (`active=true`, R-25); the edit reads every lake so a switched-off lake the
+  // kvartal holds keeps its name, and offers no other switched-off one (BW8e4).
+  const lakes = useLakesQuery(farmId, !isEdit);
+  const lakeOptions = (lakes.data ?? []).filter(
+    (lake) => lake.active || lake.id === parcel?.lakeId,
+  );
   const productId = useWatch({ control: form.control, name: 'productId' });
   const irrigation = useWatch({ control: form.control, name: 'irrigation' });
   const position = useWatch({ control: form.control, name: 'position' });
@@ -228,7 +233,7 @@ export function StepPlace({ form, parcel, placeLabel, farmName, preview }: StepP
         {(control) => (
           <Select {...control} {...form.register('lakeId')}>
             <option value="">{t('land.wizard.lakeNone')}</option>
-            {lakes.data?.map((lake) => (
+            {lakeOptions.map((lake) => (
               <option key={lake.id} value={lake.id}>
                 {lake.source ? `${lake.name} (${lake.source})` : lake.name}
               </option>

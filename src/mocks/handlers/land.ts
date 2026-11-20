@@ -19,6 +19,7 @@ import {
   LAKES,
   newFarmSettings,
   PRODUCTS,
+  STAMP,
   USERS,
 } from '../fixtures';
 import { groupSectionCounts, parcelRows, parcelRuleViolation } from '../land';
@@ -125,7 +126,8 @@ const createBody = z.object({
   treeSpacingCm: z.number().int().min(1),
   rowGroups: z.array(rowGroupBody).min(1).max(100),
   sectionLengthsCm: sectionsBody.optional(),
-  sectionGapCm: z.number().int().min(0),
+  // Optional with the backend's default 0 (openapi `CreateParcelRequestDTO`).
+  sectionGapCm: z.number().int().min(0).default(0),
   irrigation: irrigationSchema.optional(),
   lakeId: z.string().optional(),
   startPoint: z.string().trim().min(1).max(200),
@@ -899,12 +901,28 @@ export const landHandlers = [
     return ok(next);
   }),
 
-  // Lakes are managed in the irrigation module (LAND_SPEC L-52); the seed is the one the water fact uses.
+  // Lakes are managed in the irrigation module (LAND_SPEC L-52); the seed is the one the water fact uses. The answer is
+  // `LakeResponseDTO` (BW8e4); `active` filters by the mock's `archived` (a switched-off lake), left out = every lake.
   http.get(`${v1}/lakes`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
+    const active = new URL(request.url).searchParams.get('active');
     return paged(
-      LAKES.filter((lake) => lake.farmId === farmIdOf(request)),
+      LAKES.filter(
+        (lake) =>
+          lake.farmId === farmIdOf(request) &&
+          (active === null || String(!lake.archived) === active),
+      ).map((lake) => ({
+        id: lake.id,
+        createdAt: STAMP,
+        updatedAt: STAMP,
+        farmId: lake.farmId,
+        name: lake.name,
+        capacity: null,
+        source: lake.source,
+        status: 'ACTIVE',
+        active: !lake.archived,
+      })),
       request,
     );
   }),

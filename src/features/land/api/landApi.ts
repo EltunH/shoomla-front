@@ -82,7 +82,11 @@ export const landKeys = {
   leaseSchedule: (farmId: string, parcelId: string) =>
     [...landKeys.parcel(farmId, parcelId), 'lease-schedule'] as const,
   products: (farmId: string) => [...landKeys.farm(farmId), 'products'] as const,
-  lakes: (farmId: string) => [...landKeys.farm(farmId), 'lakes'] as const,
+  /** Every lake of the orchard; `activeOnly`: the ones a new parcel may name (R-25), under the same root. */
+  lakes: (farmId: string, activeOnly = false) =>
+    activeOnly
+      ? ([...landKeys.farm(farmId), 'lakes', 'active'] as const)
+      : ([...landKeys.farm(farmId), 'lakes'] as const),
   preview: (body: ParcelPreviewRequest) =>
     [...landKeys.farm(body.farmId), 'preview', body] as const,
 };
@@ -149,11 +153,9 @@ export const landApi = {
       query: { farmId, limit: LIST_LIMIT },
       ...signalOption(signal),
     }),
-  lakes: (farmId: string, signal?: AbortSignal) =>
-    apiPage('/lakes', lakeSchema, {
-      query: { farmId, limit: LIST_LIMIT },
-      ...signalOption(signal),
-    }),
+  /** Every page (BW8e4); `activeOnly` asks `active=true` (R-25), else switched-off lakes are listed too. */
+  lakes: (farmId: string, activeOnly: boolean, signal?: AbortSignal) =>
+    apiAllPages('/lakes', lakeSchema, { farmId, ...(activeOnly && { active: 'true' }) }, signal),
   tenure: (farmId: string, parcelId: string, signal?: AbortSignal) =>
     apiRequest(`/parcels/${id(parcelId)}/tenure`, parcelTenureSchema, {
       query: { farmId },
