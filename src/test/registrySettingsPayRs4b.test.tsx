@@ -241,9 +241,10 @@ describe('RS4b mock backend (AN-272, AN-273)', () => {
     );
     const saved = await putStart('sahib@shoomla.az', { farmId: 'f2', month: thisMonth() });
     expect(saved.status).toBe(200);
-    expect(saved.json.data?.salaryStart).toMatchObject({
-      month: thisMonth(),
-      setByName: 'Elçin Şəfa',
+    // BW8d1: the backend's `salaryStartMonth`, the who as the mock extra (AN-273).
+    expect(saved.json.data).toMatchObject({
+      salaryStartMonth: thisMonth(),
+      salaryStartSetByName: 'Elçin Şəfa',
     });
   });
 

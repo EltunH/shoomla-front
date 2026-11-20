@@ -158,9 +158,19 @@ function SettingsSections({
       ? mutation.mutateAsync({ farmId, updatedAt: data.updatedAt, patch })
       : Promise.resolve();
   const allFarms = <SettingText>{t('registry.settings.allFarms')}</SettingText>;
+  /** The defaults of the placeholders: a mock extra (AN-269), none on the backend's answer. */
+  const defaults = data?.defaults ?? undefined;
+  const shown = (value: number | undefined, format: (value: number) => string = String) =>
+    value === undefined ? undefined : format(value);
+  const notStored = (
+    // AN-269, BR-07: a setting the backend does not store yet shows «—» (owner Q494 a)
+    <ComingSoon>
+      <SettingText>—</SettingText>
+    </ComingSoon>
+  );
 
   /** A typed row: the input for a writer, its text for a reader, the orchard prompt in «Bütün bağlar». */
-  const typed = <K extends keyof FarmSettingsPatch>(
+  const typed = <K extends keyof FarmSettingsPatch & keyof FarmSettingsFull>(
     key: RowKey,
     field: K,
     format: (value: NonNullable<FarmSettingsFull[K]>) => string,
@@ -171,9 +181,12 @@ function SettingsSections({
     }: { placeholder?: string | undefined; disabled?: boolean } = {},
   ) => {
     const { label, description } = row(key);
-    const value = data?.[field] as NonNullable<FarmSettingsFull[K]> | undefined;
+    const stored = data?.[field];
+    const value = stored as NonNullable<FarmSettingsFull[K]>;
     let control: ReactNode = allFarms;
-    if (data && value !== undefined) {
+    if (data && stored == null) {
+      control = notStored;
+    } else if (data) {
       control = canWrite ? (
         <TypedSetting
           label={label}
@@ -211,7 +224,7 @@ function SettingsSections({
             label={label}
             base={base}
             alt={t(`registry.settings.rows.${key}.alt`)}
-            stored={data[field]}
+            stored={data[field] ?? null}
             onSave={(next) => save({ [field]: next })}
           />
         ) : (
@@ -296,17 +309,17 @@ function SettingsSections({
               ? { value: Math.round(parsed.value * 100) }
               : parsed;
           },
-          { placeholder: data ? formatMetres(data.defaults.defaultRowSpacingCm) : undefined },
+          { placeholder: shown(defaults?.defaultRowSpacingCm, formatMetres) },
         )}
         {termRow('level2', 'terminologyL2', t('farm.terms.level2'))}
         {termRow('level3', 'terminologyL3', t('farm.terms.level3'))}
       </Section>
       <Section icon={Sprout} title={t('registry.settings.sections.agro')}>
         {typed('dose', 'dosePct', String, range(1, 1000), {
-          placeholder: data ? String(data.defaults.dosePct) : undefined,
+          placeholder: shown(defaults?.dosePct),
         })}
         {typed('norm', 'normPct', String, range(1, 99), {
-          placeholder: data ? String(data.defaults.normPct) : undefined,
+          placeholder: shown(defaults?.normPct),
         })}
       </Section>
       <Section icon={Wallet} title={t('registry.settings.sections.pay')}>
@@ -316,7 +329,7 @@ function SettingsSections({
             value,
             label: t(`registry.settings.payPeriods.${value}`),
           })),
-          data?.payPeriod,
+          data?.wagePayPeriod,
           t('registry.settings.rows.payPeriod.label'),
         )}
         <SalaryStartRow
@@ -329,16 +342,16 @@ function SettingsSections({
         {optionRow(
           'payDay',
           PAY_DAYS.map((value) => ({ value, label: t(`registry.settings.payDays.${value}`) })),
-          data?.payDay,
+          data?.wagePayWeekday,
           t('registry.settings.rows.payDay.toast'),
         )}
       </Section>
       <Section icon={Bell} title={t('registry.settings.sections.alerts')}>
         {typed('lease', 'leaseWarnDays', String, whole(1), {
-          placeholder: data ? String(data.defaults.leaseWarnDays) : undefined,
+          placeholder: shown(defaults?.leaseWarnDays),
         })}
         {typed('tara', 'taraWarnDays', String, whole(1), {
-          placeholder: data ? String(data.defaults.taraWarnDays) : undefined,
+          placeholder: shown(defaults?.taraWarnDays),
         })}
         {canWrite && data ? (
           // Q339 b, Q17: the fuel tolerance waits for Texnika (no reader yet); stored by the backend (fuelTolPct).
@@ -350,6 +363,8 @@ function SettingsSections({
         <SettingRow label={windowRow.label} description={windowRow.description}>
           {!data ? (
             allFarms
+          ) : data.belowNormWindowDays == null ? (
+            notStored
           ) : canWrite ? (
             // Q339 b, Q17: the below-norm window waits for Xəbərdarlıqlar (no reader yet).
             <ComingSoon>

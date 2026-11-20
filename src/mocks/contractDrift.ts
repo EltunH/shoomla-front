@@ -155,6 +155,12 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'pending',
     note: 'delete impact of an employee (AN-249): BR-25',
   },
+  {
+    op: 'POST /v1/farm-settings/lock-date/preview',
+    kind: 'route',
+    slice: 'pending',
+    note: 'open items of a period lock before the save (AN-107): BR-08',
+  },
   // BW8d: farm scope, settings, users
   {
     op: 'PATCH /v1/farm-settings',
@@ -241,12 +247,6 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'body key `note` is not in the request DTO',
   },
   {
-    op: 'POST /v1/farm-settings/lock-date/preview',
-    kind: 'route',
-    slice: 'BW8d',
-    note: 'not in the contract',
-  },
-  {
     op: 'POST /v1/users',
     key: 'allFarms',
     kind: 'body',
@@ -266,12 +266,6 @@ export const contractDrift: readonly ContractDrift[] = [
     kind: 'body',
     slice: 'BW8d',
     note: 'body key `note` is not in the request DTO',
-  },
-  {
-    op: 'PUT /v1/farms/{id}/varieties/{id}/harvest-window',
-    kind: 'route',
-    slice: 'BW8d',
-    note: 'not in the contract',
   },
   {
     op: 'PUT /v1/users/{id}/lock-manager',
@@ -404,6 +398,12 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'not in the contract (AN-87)',
   },
   // BW8f: plantings
+  {
+    op: 'PUT /v1/farms/{id}/varieties/{id}/harvest-window',
+    kind: 'route',
+    slice: 'BW8f',
+    note: 'not in the contract (AN-141); a plantings call, re-tagged from BW8d by its path (D-d1, owner Q522 a)',
+  },
   {
     op: 'DELETE /v1/plantings/{id}/losses/{lossId}',
     key: 'farmId',

@@ -287,7 +287,9 @@ test('F9: other readers see the lock read-only; a stale lock answers 409 and the
   expect(screen.getByRole('dialog', { name: t('finance.lockDialog.title') })).toBeVisible();
 });
 
-test('F9: settings without a token still show the lock, but the dialog cannot save', async () => {
+// BW8d1: the token is required in `FarmSettingsResponseDTO` (openapi); an answer without it fails the read, so no lock
+// is claimed and the dialog, which could not save without it, is not offered.
+test('F9: settings without a token claim no lock and offer no dialog to save', async () => {
   server.use(
     http.get(`${env.apiBaseUrl}/v1/farm-settings`, ({ request }) => {
       const farmId = new URL(request.url).searchParams.get('farmId') ?? '';
@@ -295,16 +297,15 @@ test('F9: settings without a token still show the lock, but the dialog cannot sa
     }),
   );
   signInAs('sahib@shoomla.az');
-  const { user } = renderApp(MODULE_PATHS.finance);
+  renderApp(MODULE_PATHS.finance);
   await findHeading();
-  await user.click(
-    await strip().findByRole('button', { name: t('finance.lockedUntil', { date: '30.09.2026' }) }),
+  await waitFor(() =>
+    expect(strip().queryByRole('button', { name: t('finance.lock') })).toBeNull(),
   );
-  const dialog = within(await screen.findByRole('dialog', { name: t('finance.lockDialog.title') }));
-  fireEvent.change(dialog.getByLabelText(t('finance.lockDialog.date')), {
-    target: { value: '2026-10-15' },
-  });
-  expect(dialog.getByRole('button', { name: t('finance.lockDialog.save') })).toBeDisabled();
+  expect(
+    strip().queryByRole('button', { name: t('finance.lockedUntil', { date: '30.09.2026' }) }),
+  ).toBeNull();
+  expect(screen.queryByRole('dialog', { name: t('finance.lockDialog.title') })).toBeNull();
 });
 
 test('a money write into a closed period gets the lock toast with the farm and its date (one mapper)', async () => {

@@ -103,12 +103,14 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
     targets,
     canLock && isChanged && isValidDay && !isBack ? value : null,
   );
-  // Plans and batches like the prototype (P:15918); the backend's attendance days have no text there.
+  // Plans and batches like the prototype (P:16127); the backend's attendance days and unbooked salary months have no
+  // text there. A count the role does not read is null (`OpenItemsDTO`) and shows nothing.
   const open = preview.data?.openItems;
   const openParts = open
     ? [
-        open.pendingWorkRows > 0 && t('finance.lockDialog.openPlans', { n: open.pendingWorkRows }),
-        open.unpricedBatches > 0 &&
+        (open.pendingWorkRows ?? 0) > 0 &&
+          t('finance.lockDialog.openPlans', { n: open.pendingWorkRows }),
+        (open.unpricedBatches ?? 0) > 0 &&
           t('finance.lockDialog.openBatches', { n: open.unpricedBatches }),
       ].filter(Boolean)
     : [];

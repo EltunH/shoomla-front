@@ -2629,6 +2629,10 @@ function salaryGroups(farmIds: string[]) {
     .toSorted((a, b) => a.month.localeCompare(b.month));
 }
 
+/** One farm's pending salary months, oldest first (the lock's `unbookedSalaryMonths`, BE: as `/salaries/pending`). */
+export const pendingSalaryMonths = (farmId: string) =>
+  salaryGroups([farmId]).map((group) => group.month);
+
 /** The salary rows of F10 (S8:215); the employee is a party of the ledger from the first salary on. */
 function salaryRows(farmIds: string[], month: string) {
   const balances = balanceRows(farmIds);

@@ -48,15 +48,16 @@ export function SalaryStartRow({
   const control = () => {
     if (!data || !farmId)
       return <SettingText>{t('registry.settings.salaryStart.allFarms')}</SettingText>;
-    if (data.salaryStart) {
-      const { month, setByName, setAt } = data.salaryStart;
+    if (data.salaryStartMonth) {
+      // Who and when are a mock extra (AN-273): the backend keeps the month only, «—» without them (owner Q518 a).
+      const { salaryStartSetByName: setByName, salaryStartSetAt: setAt } = data;
       return (
         <>
           <SettingText>
             {t('registry.settings.salaryStart.set', {
-              ...monthText(month),
+              ...monthText(data.salaryStartMonth),
               who: setByName || '—',
-              when: formatDateTime(setAt),
+              when: setAt ? formatDateTime(setAt) : '—',
             })}
           </SettingText>
           <SettingHint>{t('registry.settings.salaryStart.locked')}</SettingHint>

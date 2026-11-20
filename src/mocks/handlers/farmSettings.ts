@@ -1,5 +1,6 @@
 import { http } from 'msw';
 import { z } from 'zod';
+import type { Role } from '@/features/auth';
 import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
 import { db } from '../db';
@@ -7,6 +8,7 @@ import { FARM_SETTINGS, SETTING_DEFAULTS, settingOf, type SettingKey } from '../
 import { apiError, ok } from '../respond';
 import { askedFarmId, userFromRequest } from '../session';
 import { ACCOUNTS } from '../users';
+import { pendingSalaryMonths } from './finance';
 
 const lockBodySchema = z.object({
   farmId: z.string(),
@@ -49,14 +51,47 @@ const patchFields = {
 };
 type PatchKey = keyof typeof patchFields;
 
-/** GET answer: every setting as the backend reads it (stored, else the default) and the defaults themselves. */
+/** The defaults under the backend's names (the wage schedule is `wagePayPeriod` / `wagePayWeekday`). */
+function defaultsAnswer() {
+  const { payPeriod, payDay, ...rest } = SETTING_DEFAULTS;
+  return { ...rest, wagePayPeriod: payPeriod, wagePayWeekday: payDay };
+}
+
+/**
+ * GET answer: `FarmSettingsResponseDTO` (api/openapi.json at 82533ed, BW8d1), every value as the backend reads it
+ * (stored, else the default), plus the extras the backend does not store yet (owner Q494 a): the level names (BR-06),
+ * the wizard defaults (BR-07), the tara / lot / below-norm days and `defaults` (AN-269), the salary start's who / when
+ * (AN-273). The mock keeps its own field names inside (`payPeriod`, `payDay`, `salaryStart`).
+ */
 export function settingsResponse(farmId: string) {
   const row = FARM_SETTINGS[farmId];
   if (!row) return null;
-  const effective = Object.fromEntries(
-    (Object.keys(SETTING_DEFAULTS) as SettingKey[]).map((key) => [key, settingOf(farmId, key)]),
-  );
-  return { ...row, ...effective, defaults: SETTING_DEFAULTS };
+  const value = <K extends SettingKey>(key: K) => settingOf(farmId, key);
+  return {
+    farmId,
+    timezone: 'Asia/Baku',
+    normPct: value('normPct'),
+    dosePct: value('dosePct'),
+    fuelTolPct: value('fuelTolPct'),
+    leaseWarnDays: value('leaseWarnDays'),
+    lockDate: row.lockDate,
+    salaryStartMonth: row.salaryStart?.month ?? null,
+    wagePayPeriod: value('payPeriod'),
+    wagePayWeekday: value('payDay'),
+    updatedAt: row.updatedAt,
+    // The owner's notice of a delegate's move is Z-20 (BW8d2); no farm has one yet, so every role reads null.
+    lockNotice: null,
+    terminologyL2: row.terminologyL2,
+    terminologyL3: row.terminologyL3,
+    defaultStartPoint: value('defaultStartPoint'),
+    defaultRowSpacingCm: value('defaultRowSpacingCm'),
+    taraWarnDays: value('taraWarnDays'),
+    lotWarnDays: value('lotWarnDays'),
+    belowNormWindowDays: value('belowNormWindowDays'),
+    defaults: defaultsAnswer(),
+    salaryStartSetByName: row.salaryStart?.setByName ?? null,
+    salaryStartSetAt: row.salaryStart?.setAt ?? null,
+  };
 }
 
 /** Server reason minimum for a pull back or a clear (S16:166); the prototype's 5 is AN-107. */
@@ -65,10 +100,49 @@ const MIN_REASON = 3;
 const validation = (rule: string, field: string) =>
   apiError(422, 'VALIDATION', `Invalid ${field}`, { rule, details: { field } });
 
-/** What a lock on `lockDate` leaves unfinished in the closed period (S16:169); zeros when the lock is cleared. */
-function openItems(farmId: string, lockDate: string | null) {
+/**
+ * Which open items a role reads (BE `openItemsSeenBy`, farm-settings.service.ts:534-542, from the matrix cells of field
+ * work, daily attendance, materials and salaries, BE rbac-matrix.ts:92-332); a count the role does not read is null.
+ */
+const SEES: Record<
+  Role,
+  { work: boolean; attendance: boolean; materials: boolean; salaries: boolean }
+> = {
+  OWNER: { work: true, attendance: true, materials: true, salaries: true },
+  ACCOUNTANT: { work: true, attendance: true, materials: true, salaries: true },
+  MANAGER: { work: true, attendance: true, materials: true, salaries: false },
+  AGRONOMIST: { work: false, attendance: false, materials: false, salaries: false },
+  OPERATOR: { work: true, attendance: true, materials: true, salaries: false },
+  VIEWER: { work: true, attendance: false, materials: true, salaries: false },
+};
+
+/** The last day of a `YYYY-MM` month. */
+const monthEnd = (month: string) => {
+  const [year = 0, number = 1] = month.split('-').map(Number);
+  return new Date(Date.UTC(year, number, 0)).toISOString().slice(0, 10);
+};
+
+/**
+ * What a lock on `lockDate` leaves unfinished in the closed period (S16:169, `OpenItemsDTO`); zeros when the lock is
+ * cleared; null for a count the role does not read.
+ */
+function openItems(farmId: string, lockDate: string | null, role: Role) {
+  const sees = SEES[role];
+  const counts = openCounts(farmId, lockDate);
+  return {
+    pendingWorkRows: sees.work ? counts.pendingWorkRows : null,
+    pendingAttendanceDays: sees.attendance ? counts.pendingAttendanceDays : null,
+    unpricedBatches: sees.materials ? counts.unpricedBatches : null,
+    unbookedSalaryMonths: sees.salaries ? counts.unbookedSalaryMonths : null,
+  };
+}
+
+function openCounts(farmId: string, lockDate: string | null) {
   const isClosed = (date: string) => lockDate !== null && date <= lockDate;
   return {
+    // A pending salary month is booked on its last day (openapi `OpenItemsDTO`).
+    unbookedSalaryMonths: pendingSalaryMonths(farmId).filter((month) => isClosed(monthEnd(month)))
+      .length,
     pendingWorkRows: db.workEntries.filter(
       (entry) =>
         entry.farmId === farmId && entry.status === 'PENDING' && isClosed(entry.businessDate),
@@ -160,17 +234,24 @@ export const farmSettingsHandlers = [
   }),
 
   // AN-107: the open items before the save (the backend gives them only after it, R52-Q4).
+  // BR-08 (drift entry `pending`): the answer has the backend's `OpenItemsDTO` shape, summed over the farms.
   http.post(`${env.apiBaseUrl}/v1/farm-settings/lock-date/preview`, async ({ request }) => {
-    if (!userFromRequest(request)) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
+    const user = userFromRequest(request);
+    if (!user) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
     const body = previewBodySchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', 'Invalid body');
     const { farmIds, lockDate } = body.data;
-    const items = farmIds.map((farmId) => openItems(farmId, lockDate));
+    const items = farmIds.map((farmId) => openItems(farmId, lockDate, user.role));
+    const sum = (key: keyof ReturnType<typeof openItems>) =>
+      items.some((item) => item[key] === null)
+        ? null
+        : items.reduce((total, item) => total + (item[key] ?? 0), 0);
     return ok({
       openItems: {
-        pendingWorkRows: items.reduce((sum, item) => sum + item.pendingWorkRows, 0),
-        pendingAttendanceDays: items.reduce((sum, item) => sum + item.pendingAttendanceDays, 0),
-        unpricedBatches: items.reduce((sum, item) => sum + item.unpricedBatches, 0),
+        pendingWorkRows: sum('pendingWorkRows'),
+        pendingAttendanceDays: sum('pendingAttendanceDays'),
+        unpricedBatches: sum('unpricedBatches'),
+        unbookedSalaryMonths: sum('unbookedSalaryMonths'),
       },
     });
   }),
@@ -223,7 +304,7 @@ export const farmSettingsHandlers = [
       const next =
         current.lockDate === lockDate ? current : { ...current, lockDate, updatedAt: stamp };
       FARM_SETTINGS[id] = next;
-      return [{ ...next, farmId: id, openItems: openItems(id, lockDate) }];
+      return [{ ...settingsResponse(id), openItems: openItems(id, lockDate, user.role) }];
     });
     return ok({ farms });
   }),

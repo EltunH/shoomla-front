@@ -6,75 +6,152 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { z } from 'zod';
-import { apiRequest, isApiError } from '@/shared/api';
+import { apiRequest, isApiError, type ApiSchemas } from '@/shared/api';
 
-// GET /v1/farm-settings (3.16, per farm). Terminology names are (inferred) from the columns terminology_l2 /
-// terminology_l3 and must be checked against openapi.json; `lockDate` is the R-52 period lock (S16:165, ISO day, null
-// = no lock); `updatedAt` is the concurrency token the lock PUT sends back (3.0.4, S16:166). It is optional here:
-// the schema also feeds the lock chip and the terminology, which must not fail if the real answer lacks it (not
-// confirmed against openapi.json); the lock modal then cannot save.
-export const farmSettingsSchema = z.object({
-  terminologyL2: z.string().nullable(),
-  terminologyL3: z.string().nullable(),
-  lockDate: z.string().nullish(),
-  updatedAt: z.string().nullish(),
-  /**
-   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-23): kvartal wizard defaults `cfg_row_space` / `cfg_start_point`
-   * (Registry → Tənzimləmələr). (inferred) names; null = the prototype base default.
-   */
+// `GET /v1/farm-settings` answers `FarmSettingsResponseDTO` (api/openapi.json at 82533ed, BW8d1). The settings the
+// backend does not store yet are mock extras (owner Q494 a), each optional here and absent on the real backend: the
+// level names (BR-06; absent = the base name), the kvartal wizard defaults (BR-07, AN-23; absent = the wizard's own
+// base), the tara / lot / below-norm days and the placeholders' `defaults` (AN-269), and who wrote the salary start
+// month and when (AN-273; absent = «—», owner Q518 a).
+type SettingsDto = ApiSchemas['FarmSettingsResponseDTO'];
+
+/** The level names (BR-06) and the kvartal wizard defaults (BR-07, AN-23): NOT IN BACKEND, mock extras. */
+type TermExtras = {
+  terminologyL2?: string | null;
+  terminologyL3?: string | null;
+  defaultRowSpacingCm?: number | null;
+  defaultStartPoint?: string | null;
+};
+const termExtras = {
+  terminologyL2: z.string().nullish(),
+  terminologyL3: z.string().nullish(),
   defaultRowSpacingCm: z.number().int().nullish(),
   defaultStartPoint: z.string().nullish(),
-});
+};
+
+/**
+ * What the lock chip, the terms, the kvartal wizard and the lock modal read of the settings: the R-52 lock day (null =
+ * no lock) and the token a lock PUT sends back (3.0.4).
+ */
+export const farmSettingsSchema: z.ZodType<
+  Pick<SettingsDto, 'lockDate' | 'updatedAt'> & TermExtras
+> = z.object({ lockDate: z.string().nullable(), updatedAt: z.string(), ...termExtras });
 
 export const payPeriodSchema = z.enum(['WEEKLY', 'BIWEEKLY', 'MONTHLY']);
 
-/**
- * The «Tənzimləmələr» values (S3 RS4a / RS4b). NOT IN BACKEND YET (AN-269): GET answers each as the backend reads it
- * (stored, else the default) plus `defaults` for the placeholders; (inferred) names, `fuelTolPct` from 3.10-registry.md:153.
- */
-const settingValuesSchema = z.object({
-  defaultStartPoint: z.string(),
-  defaultRowSpacingCm: z.number().int(),
-  dosePct: z.number().int(),
-  normPct: z.number().int(),
-  leaseWarnDays: z.number().int(),
-  taraWarnDays: z.number().int(),
-  fuelTolPct: z.number(),
-  lotWarnDays: z.number().int(),
-  belowNormWindowDays: z.number().int(),
-  payPeriod: payPeriodSchema,
-  payDay: z.number().int(),
+const lockNoticeSchema: z.ZodType<ApiSchemas['LockNoticeDTO']> = z.object({
+  byUserId: z.string(),
+  byName: z.string(),
+  at: z.string(),
+  oldDate: z.string().nullable(),
+  newDate: z.string(),
 });
 
-export const farmSettingsFullSchema = farmSettingsSchema.extend({
-  ...settingValuesSchema.shape,
+/** The «Tənzimləmələr» extras the backend does not store (AN-269, AN-273): mock only, absent = «—». */
+type FullExtras = TermExtras & {
+  taraWarnDays?: number | null;
+  lotWarnDays?: number | null;
+  belowNormWindowDays?: number | null;
+  /** The placeholders: each setting's value when nobody wrote it (AN-269, AN-290). */
+  defaults?: {
+    defaultRowSpacingCm?: number;
+    dosePct?: number;
+    normPct?: number;
+    leaseWarnDays?: number;
+    taraWarnDays?: number;
+  } | null;
+  salaryStartSetByName?: string | null;
+  salaryStartSetAt?: string | null;
+};
+
+/** Every setting of one orchard (the «Tənzimləmələr» tab, the PATCH and salary start answers). */
+export const farmSettingsFullSchema: z.ZodType<SettingsDto & FullExtras> = z.object({
+  farmId: z.string(),
+  timezone: z.string(),
+  normPct: z.number().int(),
+  dosePct: z.number().int(),
+  // An integer on the backend (0..100); the decimals of the mock's PATCH stay readable until BW8d3 (owner Q517).
+  fuelTolPct: z.number(),
+  leaseWarnDays: z.number().int(),
+  lockDate: z.string().nullable(),
+  salaryStartMonth: z.string().nullable(),
+  wagePayPeriod: payPeriodSchema,
+  wagePayWeekday: z.number().int(),
   updatedAt: z.string(),
-  defaults: settingValuesSchema,
-  /** Written once by the Sahib (AN-109, AN-273); null = not set yet. */
-  salaryStart: z.object({ month: z.string(), setByName: z.string(), setAt: z.string() }).nullable(),
+  lockNotice: lockNoticeSchema.nullable(),
+  ...termExtras,
+  taraWarnDays: z.number().int().nullish(),
+  lotWarnDays: z.number().int().nullish(),
+  belowNormWindowDays: z.number().int().nullish(),
+  defaults: z
+    .object({
+      defaultRowSpacingCm: z.number().int(),
+      dosePct: z.number().int(),
+      normPct: z.number().int(),
+      leaseWarnDays: z.number().int(),
+      taraWarnDays: z.number().int(),
+    })
+    .partial()
+    .nullish(),
+  salaryStartSetByName: z.string().nullish(),
+  salaryStartSetAt: z.string().nullish(),
 });
 export type FarmSettingsFull = z.infer<typeof farmSettingsFullSchema>;
-/** A PATCH body: the changed fields, null = back to the default (owner Q337 a). */
+
+/**
+ * A PATCH body as the app sends it today (BW8d3 moves it to `UpdateFarmSettingsRequestDTO`): the changed fields, null =
+ * back to the default (owner Q337 a).
+ */
 export type FarmSettingsPatch = Partial<{
-  [key in keyof z.infer<typeof settingValuesSchema> | 'terminologyL2' | 'terminologyL3']:
-    FarmSettingsFull[key] | null;
+  terminologyL2: string | null;
+  terminologyL3: string | null;
+  defaultStartPoint: string | null;
+  defaultRowSpacingCm: number | null;
+  dosePct: number | null;
+  normPct: number | null;
+  leaseWarnDays: number | null;
+  taraWarnDays: number | null;
+  fuelTolPct: number | null;
+  lotWarnDays: number | null;
+  belowNormWindowDays: number | null;
+  payPeriod: z.infer<typeof payPeriodSchema> | null;
+  payDay: number | null;
 }>;
 
-/** Work the lock would freeze unfinished (S16:169, R52-Q4): a warning only, never a block. */
-export const lockOpenItemsSchema = z.object({
-  pendingWorkRows: z.number().int(),
-  pendingAttendanceDays: z.number().int(),
-  unpricedBatches: z.number().int(),
-});
-
-/** `PUT /v1/farm-settings/lock-date` answer: every changed farm, in farm id order, with its open items (R52-Q4). */
-const lockDateResultSchema = z.object({
-  farms: z.array(farmSettingsSchema.extend({ farmId: z.string(), openItems: lockOpenItemsSchema })),
+/**
+ * Work the lock would freeze unfinished (S16:169, R52-Q4; openapi `OpenItemsDTO`): a warning only, never a block. A count
+ * the caller's role does not read is null (a delegate, Z-20 b).
+ */
+export const lockOpenItemsSchema: z.ZodType<ApiSchemas['OpenItemsDTO']> = z.object({
+  pendingWorkRows: z.number().int().nullable(),
+  pendingAttendanceDays: z.number().int().nullable(),
+  unpricedBatches: z.number().int().nullable(),
+  unbookedSalaryMonths: z.number().int().nullable(),
 });
 
 /**
- * Pre-save dry run of the open items over the picked farms, totals by the server (P:15913-15919). NOT IN BACKEND YET:
- * AN-107, mocked in MSW.
+ * `PUT /v1/farm-settings/lock-date` answer (`LockDateResponseDTO`): every changed farm, in farm id order, with its open
+ * items (R52-Q4); the app reads its lock day and token only.
+ */
+const lockDateResultSchema: z.ZodType<{
+  farms: Pick<
+    ApiSchemas['LockDateFarmResponseDTO'],
+    'farmId' | 'lockDate' | 'updatedAt' | 'openItems'
+  >[];
+}> = z.object({
+  farms: z.array(
+    z.object({
+      farmId: z.string(),
+      lockDate: z.string().nullable(),
+      updatedAt: z.string(),
+      openItems: lockOpenItemsSchema,
+    }),
+  ),
+});
+
+/**
+ * Pre-save dry run of the open items over the picked farms, totals by the server (P:16122-16127). NOT IN BACKEND YET:
+ * AN-107, BR-08 (drift entry `pending`, owner Q494 a), mocked in MSW with the `OpenItemsDTO` shape.
  */
 const lockPreviewSchema = z.object({ openItems: lockOpenItemsSchema });
 

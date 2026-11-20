@@ -24,7 +24,7 @@ export function useTerm(orchardId?: string): Terms {
 
 /** The terms of one orchard's settings (also for a list of several orchards, owner Q146 c); base while loading. */
 export const termsOf = (
-  data: { terminologyL2: string | null; terminologyL3: string | null } | null | undefined,
+  data: { terminologyL2?: string | null; terminologyL3?: string | null } | null | undefined,
   t: TFunction,
 ): Terms => ({
   // A blank name means «not named» (P:8829 `String(term.l2||'').trim()||'Kvartal'`).
