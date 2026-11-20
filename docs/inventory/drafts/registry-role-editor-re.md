@@ -299,6 +299,44 @@ prototype's 40×22 switch (#16a34a on / #cbd5e1 off) of the kassa modal (P:4411-
 | RE2-16 | toggle keys the app does not know (backend adds one later)                       | not shown; no crash (the schema keeps unknown keys out of the UI, the contract test logs it)                                                                                                                                                                                                               | Zod contract, AN-0 codegen later                              | RE2-16         |
 | RE2-17 | i18n                                                                             | toggle labels az + en; parity check                                                                                                                                                                                                                                                                        | repo `CLAUDE.md`                                              | i18n check     |
 
+### RE2 built (2026-11-20)
+
+Rows RE2-1 .. RE2-17 built on the «Tövsiyəm» of Q483 a, Q484 a, Q488 a, Q489 a (the role toggle; the person delegate
+unchanged) and Q491 a (the Menecer's toggles), tests `src/test/contractRE2.test.tsx` (18, seen red 18/18 on the code
+before, then green), live run `scripts/parity/s3-bw/re2-app.mjs` (`out/re2-app-{1280,390}.txt`). API: AN-309 (extends
+AN-308): each role row carries `toggles: [{module, key, on, requiresFull}]`; `PUT /v1/roles/{role}/modules/{module}/toggles/{key}`
+`{farmId, on, updatedAt}` → the role's row; the level write answers the row with the toggles the backend turned off below
+Tam (RE2-9). One `pending` drift entry (BR-10): route `PUT /v1/roles/{id}/modules/{id}/toggles/{id}`. The app keeps a
+string `key` and shows only the seven keys it has labels for (RE2-16). Mock: `TOGGLE_LAYOUT` (which module carries which
+toggle, Q483 a; «Silə bilər» under land, plantings, materials, finance and Reyestr, the modules the app deletes in),
+`DEFAULT_ON` (the «Toggle defaults» above, cut by the Tam rule), `roleToggleAudit`; a write toggle cannot go on below Tam
+(422), a level below Tam turns the module's write toggles off and audits each. Flipped, same intent: the RE1 drift-list test
+now lists the third role route; the RS3b J-6 fixture carries `toggles: []`.
+
+Live (app sahib@, Quba Bağı, Operator; prototype owner data, «Kassa icazəsi» of Kamran Vəliyev): every one of the 11
+toggle rows equals the prototype kassa switch row (P:4424) at 1280 and 390 in min-height 44, padding 8px 12px, border 1px
+#e2e8f0, radius 10, background, 13px / 600 #334155; the switch 40×22, radius 11, #cbd5e1 off / #16a34a on, knob 18×18;
+rows sit under their module row inside its width (796 wide at 1280, 286 at 390), no sideways scroll in the modal or the
+page; the body scrolls to «Audit jurnalı». One PUT per switch with the declared keys; Sahə işləri Tam → Baxır answered
+«Planı ləğv» and «Günlük haqqı» off + locked, back to Tam unlocked and off; the Operator column ✓ ◐ · unchanged after the
+toggle; Baxış: ten locked, money on; no 4xx, no console error. RE1's live script re-run: identical except the card height
+(678 → 774 at 1280, 696 → 774 at 390: the 86vh cap, the toggle rows make the body scroll).
+
+Deviations:
+
+- RE2-D1 No prototype for the toggles (P:4153-4159): the row and switch are the kassa row's (P:4424, P:9606), indented 16
+  px under the module row; a locked row has cursor not-allowed, the switch the app's disabled opacity .6 and the hint
+  «Tam səviyyəsində açılır» 11.5px #64748b under its label (row 48 high).
+- RE2-D2 The role modal now reaches its 86vh cap and scrolls (prototype 673 high without toggles); RE1-D2 unchanged.
+- RE2-D3 Switching a toggle off sends at once, no confirm (RE2-6), like a level pick down to «Görmür» (RE1); the kassa
+  modal asks first (Q328 b) because a person leaves payer lists, here the role editor's note says every pick is saved and
+  audited at once (P:4152).
+- RE2-D4 The Mühasib's Reyestr is Baxır (P:7867), so its «Maaşı dəyişə bilər» and Reyestr «Silə bilər» start off
+  (Q484 a), against the «Toggle defaults» line «Mühasib maaş on» and today's party / staff deletes: owner question Q575
+  (built a). RE5 must settle it before the gates read the toggles.
+- Not built in RE2: the effect of a toggle on a signed-in user (RE5: field work, finance, Reyestr and the deletes still
+  read the role lists of code path 4).
+
 ## RE3 - «Yeni rol» and «Rolu sil» (20 rows)
 
 | #      | input / action                                                          | expected result                                                                                                                                                                                                                                                                                  | source                                                            | test (planned)   |

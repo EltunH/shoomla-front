@@ -2082,7 +2082,8 @@ yoxlanıb, 1280 / 390). Hamısında «Built: hələ yox» — RE slice-ları bu 
 - a) Sahə işləri: günlük haqqı, planı ləğv, PHI; Maliyyə: pul məbləğləri, dövrü bağlamaq; Reyestr: maaş; «silə bilər»
   silmə olan hər modulda; b) yeddisi bir blokda «Əlavə icazələr» siyahının altında.
 - Tövsiyəm: a (hər biri dəyişdirdiyi ekranın modulunun yanında; PHI prototipdə sahə işi detalındadır P:15306).
-  Built: hələ yox.
+  Built: a (RE2, 2026-11-20): Sahə işləri üç düymə, Maliyyə pul / dövr / silmə, Reyestr maaş / silmə; «Silə bilər» həm
+  də Bağlar & Torpaq, Əkmələr, Materiallar altında (app-də silmə olan modullar). Hansı modulda nə olduğunu API deyir.
 - Cavab:
 
 ### Q484 - Modul «Tam» deyilsə əlavə icazə
@@ -2090,7 +2091,9 @@ yoxlanıb, 1280 / 390). Hamısında «Built: hələ yox» — RE slice-ları bu 
 - Kontekst: prototip qeydi «Tam = əlavə/redaktə daxil» (P:4152).
 - a) sönük və bağlı, modul Tam-dan aşağı düşəndə backend onları bağlayır; b) səviyyədən asılı deyil (Baxır + «silə
   bilər»); c) Tam-dan aşağıda gizli.
-- Tövsiyəm: a (yazma hüququ olmadan silmə ziddiyyətdir; sönük göstərmək Sahibə nəyin olduğunu göstərir). Built: hələ yox.
+- Tövsiyəm: a (yazma hüququ olmadan silmə ziddiyyətdir; sönük göstərmək Sahibə nəyin olduğunu göstərir). Built: a (RE2,
+  2026-11-20): Tam-dan aşağıda sönük və bağlı, altında «Tam səviyyəsində açılır»; mock səviyyə düşəndə onları bağlayır,
+  Tam-a qayıdanda bağlı qalır; «Pul məbləğlərini görür» bu qaydaya düşmür (Q488).
 - Cavab:
 
 ### Q485 - Hansı rollar silinə bilər
@@ -2122,7 +2125,8 @@ yoxlanıb, 1280 / 390). Hamısında «Built: hələ yox» — RE slice-ları bu 
 - Kontekst: prototipdə pul = Maliyyə ≥ Baxır (P:7871); siz onu ayrıca düymə etdiniz (1a).
 - a) ayrıca düymə, default yalnız Maliyyə ≥ Baxır olan yerdə açıq; Maliyyə «Görmür» + pul açıq = başqa modullarda
   məbləğləri görür (məs. Operator sürücünün haqqını, BR-20); b) düymə yalnız Maliyyə ≥ Baxır olanda işləyir.
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (RE2, 2026-11-20): Maliyyə «Görmür» olsa da düymə açıqdır; default Mühasib, Menecer, Baxış açıq,
+  Operator və Aqronom bağlı. Məbləğlərin gizlənməsi RE5-dədir.
 - Cavab:
 
 ### Q489 - «Dövrü bağlaya bilər» və şəxsi səlahiyyət
@@ -2130,7 +2134,8 @@ yoxlanıb, 1280 / 390). Hamısında «Built: hələ yox» — RE slice-ları bu 
 - Kontekst: şəxs üzrə «Dövr kilidini idarə edir» artıq var (P:4411-4443; backend `period-lock-delegate`).
 - a) ikisi də qalır: rol düyməsi (default bağlı) o roldakı hamıya, şəxsi səlahiyyət bir nəfərə; ikisi də kilidi yalnız
   irəli çəkir, açmaq Sahibdədir; b) yalnız rol düyməsi; c) yalnız şəxsi səlahiyyət.
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (RE2, 2026-11-20): rolda «Dövrü bağlaya bilər» düyməsi (default hamıda bağlı), «Kassa icazəsi»
+  pəncərəsindəki şəxsi səlahiyyət dəyişmədi; düymənin təsiri RE5-dədir.
 - Cavab:
 
 ### Q490 - Rol bəzi və ya bütün bağlarda heç nə görmürsə giriş
@@ -2147,7 +2152,9 @@ yoxlanıb, 1280 / 390). Hamısında «Built: hələ yox» — RE slice-ları bu 
 - a) Q3 səviyyələri (hər yerdə Tam), PHI açıq, maaş / dövr bağlamaq bağlı, Tənzimləmələr Sahib açana qədər bağlı;
   b) backend-in indiki hüquqları; c) Menecer sütununu siz yazırsınız.
 - Tövsiyəm: a (Q3 sizin cavabınızdır). Built: a (RE1, 2026-11-20): yalnız səviyyələr — mock-da yeni bağın Menecer sütunu
-  hər modulda Tam; əlavə icazələr (PHI, maaş, dövr, Tənzimləmələr) RE2 / RE5-də.
+  hər modulda Tam; əlavə icazələr (PHI, maaş, dövr, Tənzimləmələr) RE2 / RE5-də. Built: a (RE2, 2026-11-20): mock-da
+  Menecerin günlük haqqı, planı ləğv, PHI, pul və torpaq / əkmə / material silmə düymələri açıq; maaş, dövr, maliyyə və
+  Reyestr silmə bağlı. Tənzimləmələr RE5-dədir.
 - Cavab:
 
 ### Q492 - Dəyişiklik daxil olmuş istifadəçiyə nə vaxt çatır
@@ -3000,4 +3007,20 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - a) mock qaydanı saxlayır, backend-dən AN-263 qaydası istənir (indiki vəziyyət); b) adlar təkrarlana bilər: mock da
   eyni adı saxlayır (backend kimi), forma xətası olmur, Q332 a dəyişir.
 - Tövsiyəm: a (iki eyni adı Ödəyən / Qəbul edən seçimində ayırmaq olmur). Built: a (BW8d4, 2026-11-20).
+- Cavab:
+
+## RE2 rol redaktorunun əlavə icazələri — 2026-11-20
+
+### Q575 - Mühasibin Reyestr-də «Baxır» səviyyəsi ilə maaş və silmə düymələri
+
+- Kontekst: prototipdə Mühasibin Reyestr səviyyəsi «Baxır»dır (P:7867); app-də isə Mühasib bu gün tərəfləri, maliyyə
+  kateqoriyalarını və işçiləri yazır və silir (Q268 a, Q301 a, `registry/permissions.ts:7`) və maaşı dəyişir (W8-26).
+  Q484 a-ya görə yazma düymələri yalnız «Tam»da açılır, ona görə yeni bağda Mühasibin «Maaşı dəyişə bilər» və Reyestr
+  «Silə bilər» düymələri bağlı başlayır (qaralamanın «Toggle defaults» cədvəli isə maaşı açıq yazır). RE5 icazələri
+  API-dən oxuyanda Mühasib bu gün etdiyi maaş dəyişməsini və silmələri itirəcək.
+- a) indiki kimi: Reyestr «Baxır», iki düymə bağlı; Sahib istəsə Reyestr-i «Tam» edib açır; b) Mühasibin Reyestr default-u
+  «Tam» olur, maaş və silmə açıq (amma «Tam» Mühasibə kataloq yazmağı da verir, Q201 a ilə ziddir); c) maaş və Reyestr
+  silmə düymələri «Tam» qaydasından çıxır (pul düyməsi kimi), Mühasibdə açıq qalır.
+- Tövsiyəm: a (Q484 a-nın hərfi tətbiqi, qurulan budur; amma RE5-dən əvvəl cavab lazımdır, yoxsa Mühasib bu gün etdiyi
+  işləri itirir; c də ağlabatandır). Built: a (RE2, 2026-11-20).
 - Cavab:
