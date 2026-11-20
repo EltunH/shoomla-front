@@ -60,20 +60,24 @@ describe('RCV-3 a name clash is 422 rule 3.10.5-unique (3.10-registry.md:93)', (
     expect(unitClash.error?.rule).toBe('3.10.5-unique');
     expect(unitClash.error?.details).toBeUndefined();
 
+    // BW8b2: loss reasons and products take the openapi bodies (`clientUuid`; a product's category by id).
     const reason = (await rows('/loss-reasons?farmId=f1'))[0]!;
     expectUnique(
-      await owner('POST', '/loss-reasons', { farmId: 'f1', name: reason.name }),
+      await owner('POST', '/loss-reasons', {
+        clientUuid: crypto.randomUUID(),
+        farmId: 'f1',
+        name: reason.name,
+      }),
       reason.name,
     );
 
-    const product = (await rows('/products?farmId=f1'))[0]!;
+    const product = (await rows('/products?farmId=f1'))[0] as Row & { categoryId: string };
     expectUnique(
       await owner('POST', '/products', {
+        clientUuid: crypto.randomUUID(),
         farmId: 'f1',
         name: product.name,
-        categoryId: null,
-        newCategory: null,
-        unit: null,
+        categoryId: product.categoryId,
       }),
       product.name,
     );
@@ -124,11 +128,16 @@ describe('RCV-3 a name clash is 422 rule 3.10.5-unique (3.10-registry.md:93)', (
   });
 
   test('U-2 rename: a user row renamed to another row name is the same 422', async () => {
-    const created = await owner('POST', '/loss-reasons', { farmId: 'f1', name: 'RCV səbəb' });
+    const created = await owner('POST', '/loss-reasons', {
+      clientUuid: crypto.randomUUID(),
+      farmId: 'f1',
+      name: 'RCV səbəb',
+    });
     const fresh = created.data as Row;
     const other = (await rows('/loss-reasons?farmId=f1'))[0]!;
     expectUnique(
       await owner('PATCH', `/loss-reasons/${fresh.id}`, {
+        farmId: 'f1',
         name: other.name,
         updatedAt: fresh.updatedAt,
       }),

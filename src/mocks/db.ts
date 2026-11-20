@@ -163,7 +163,7 @@ export const db = {
   taraMoves: seedTaraMoves(),
   /** «Reyestr › Vahidlər» (AN-203, S3 RC1): the one unit catalogue; the tara type form adds to it (P:11727-11728). */
   units: seedUnits(),
-  /** «Reyestr › Məhsullar» product categories, organisation-wide (AN-216, S3 RC3); the products are `PRODUCTS`. */
+  /** «Reyestr › Məhsullar» product categories, per orchard (owner Q223 b, BW8b2); the products are `PRODUCTS`. */
   productCategories: seedProductCategories(),
 };
 

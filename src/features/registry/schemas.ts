@@ -158,43 +158,53 @@ export const unitSchema: z.ZodType<ApiSchemas['UnitResponseDTO']> = z.object({
 });
 
 /**
- * One reason of «Reyestr › İtki səbəbləri» (AN-210): a row of one orchard, or of the «Bütün bağlar» merge; a base row
- * (`systemKey`, P:7111-7112) is switchable but not renamed or deleted; `active` drives the tree-loss list (Q210 a).
+ * One reason of «Reyestr › İtki səbəbləri»: openapi `LossReasonResponseDTO` (BW8b2), a row of one orchard; a system row
+ * (`systemKey`, P:7111-7112) is stored in English and shown through the label map (owner Q449 a), switchable but never
+ * renamed or deleted; `active` drives the tree-loss list (Q210 a).
  */
-export const lossReasonSchema = z.object({
+export const lossReasonSchema: z.ZodType<ApiSchemas['LossReasonResponseDTO']> = z.object({
   id: z.string(),
-  name: z.string(),
-  systemKey: z.string().nullable(),
-  active: z.boolean(),
+  createdAt: z.string(),
   updatedAt: z.string(),
+  farmId: z.string(),
+  systemKey: z.string().nullable(),
+  name: z.string(),
+  active: z.boolean(),
 });
 
 /**
- * A product category of «Reyestr › Məhsullar» (AN-216), organisation-wide (P:16329-16330): the ten base rows
- * (`systemKey`) and the user ones; no switch (the chips have none), so always active.
+ * A product category of «Reyestr › Məhsullar»: openapi `ProductCategoryResponseDTO` (BW8b2), one orchard's row (owner
+ * Q223 b): the ten system rows (`systemKey`, shown through the label map) and the orchard's own. The backend row has no
+ * `active` (the chips have no switch); the catalogue frame's row needs one, so the parse marks every listed category
+ * live.
  */
-export const productCategorySchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  systemKey: z.string().nullable(),
-  active: z.boolean(),
-  updatedAt: z.string(),
-});
+export const productCategorySchema = z
+  .object({
+    id: z.string(),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+    farmId: z.string(),
+    systemKey: z.string().nullable(),
+    name: z.string(),
+  } satisfies Record<keyof ApiSchemas['ProductCategoryResponseDTO'], z.ZodType>)
+  .transform((row) => ({ ...row, active: true }));
 
 /**
- * One product row of «Reyestr › Məhsullar» (AN-214): a row of `GET /v1/products?farmId`, the same list the pickers
- * read (owner Q216 a, Q217 a, planned); no `farmId` = the «Bütün bağlar» merge by name. `varietyNames` = the live
- * sorts of the orchard, switched-off ones left out (the backend's rule, P:7973).
+ * One product row of «Reyestr › Məhsullar»: openapi `ProductResponseDTO` (BW8b2), the same list the pickers read (owner
+ * Q216 a, Q217 a); category and unit come by id (the tab joins them, Q224 b), a system product (`systemKey`) is stored
+ * in English and shown through the label map (Q449 a).
  */
-export const productRowSchema = z.object({
+export const productRowSchema: z.ZodType<ApiSchemas['ProductResponseDTO']> = z.object({
   id: z.string(),
-  name: z.string(),
-  category: z.object({ id: z.string(), name: z.string() }),
-  unit: z.string().nullable(),
-  systemKey: z.string().nullable(),
-  active: z.boolean(),
+  createdAt: z.string(),
   updatedAt: z.string(),
-  varietyNames: z.array(z.string()),
+  farmId: z.string(),
+  systemKey: z.string().nullable(),
+  name: z.string(),
+  categoryId: z.string(),
+  unitId: z.string().nullable(),
+  lifespanYears: z.number().int().nullable(),
+  active: z.boolean(),
 });
 
 /** «Əlaqəli qeydlər — canlı» of a product (AN-215): kvartals of that product name in every orchard (P:9906). */

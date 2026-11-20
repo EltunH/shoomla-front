@@ -33,12 +33,15 @@ const chipNames = async () =>
     .getAllByRole('button')
     .map((button) => button.getAttribute('aria-label') ?? button.textContent);
 
-/** Quba (f1) as the seed holds it: four base products, «Fındıq» (user) and «Heyva» (user, switched off). */
+/**
+ * Quba (f1) as the seed holds it: four base products, «Fındıq» (user) and «Heyva» (user, switched off). BW8b2: the
+ * system rows in the label map's order (AN-202), «Vahid» the short of the product's unit of «Vahidlər» (Q224 b).
+ */
 const QUBA = [
-  ['Alma', 'Meyvə', 'kq / ton', 'Golden, Fuji, Gala, Rozblov'],
+  ['Alma', 'Meyvə', 'kq', 'Golden, Fuji, Gala, Rozblov'],
+  ['Armud', 'Meyvə', '—', 'Konfrans'],
   ['Şaftalı', 'Meyvə', '—', 'Cresthaven, Redhaven, Elegant Lady'],
   ['Nar', 'Meyvə', 'kq', 'Gülöyşə'],
-  ['Armud', 'Meyvə', '—', 'Konfrans'],
   ['Fındıq', 'Meyvə', 'kq', '—'],
   ['Heyva', 'Meyvə', '—', '—'],
 ];
@@ -132,8 +135,8 @@ describe('step 2: list', () => {
     renderApp(productsPath);
     await waitFor(async () =>
       expect((await tableRows()).map((cells) => cells.slice(0, 4))).toEqual([
-        ['Üzüm', 'Meyvə', 'kq / ton', 'Mədrəsə'],
-        ['Alma', 'Meyvə', 'kq / ton', 'Golden'],
+        ['Alma', 'Meyvə', 'kq', 'Golden'],
+        ['Üzüm', 'Meyvə', 'kq', 'Mədrəsə'],
       ]),
     );
   });
@@ -231,12 +234,12 @@ describe('step 4: roles, «Bütün bağlar», phone', () => {
     renderApp(productsPath);
     await waitFor(async () =>
       expect((await tableRows()).map((cells) => cells.slice(0, 4))).toEqual([
-        ['Alma', 'Meyvə', 'kq / ton', 'Golden, Fuji'],
+        ['Alma', 'Meyvə', 'kq', 'Golden, Fuji'],
         ['Armud', 'Meyvə', '—', '—'],
         ['Şaftalı', 'Meyvə', '—', '—'],
-        ['Gilas', 'Çəyirdəkli meyvə', 'kq / ton', '—'],
-        ['Qoz-fındıq', 'Qərzəkli', 'kq / ton', '—'],
-        ['Albalı', 'Çəyirdəkli meyvə', 'kq / ton', '—'],
+        ['Gilas', 'Çəyirdəkli meyvə', 'kq', '—'],
+        ['Qoz-fındıq', 'Qərzəkli', 'kq', '—'],
+        ['Albalı', 'Çəyirdəkli meyvə', 'kq', '—'],
       ]),
     );
     expect((await tableRows())[0]?.[4]).toBe('aktiv');
@@ -256,7 +259,7 @@ describe('step 4: roles, «Bütün bağlar», phone', () => {
     const cards = await screen.findByRole('list', { name: t('registry.catalog.cardsLabel') });
     await waitFor(() => expect(within(cards).getAllByRole('listitem')).toHaveLength(6));
     const [alma, , , , findiq] = within(cards).getAllByRole('listitem');
-    expect(alma).toHaveTextContent('AlmaMeyvə · kq / ton · Golden, Fuji, Gala, Rozblov');
+    expect(alma).toHaveTextContent('AlmaMeyvə · kq · Golden, Fuji, Gala, Rozblov');
     expect(
       within(alma as HTMLElement).queryByRole('button', { name: t('registry.cardEdit') }),
     ).toBeNull();

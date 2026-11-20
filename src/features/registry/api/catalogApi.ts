@@ -68,7 +68,7 @@ export type CatalogApi<R extends CatalogRow, F> = ReturnType<typeof catalogApi<R
  * The part of a tab config the data hooks need (a tab's own form reads it without the whole config); `invalidates`:
  * other reads a write of this list changes (the product pickers read the products, a category rename the product rows).
  */
-export type CatalogSource<R extends CatalogRow, F> = Pick<CatalogTab<R, F>, 'api'> & {
+export type CatalogSource<R extends CatalogRow, F> = Pick<CatalogTab<R, F>, 'api' | 'name'> & {
   segment: CatalogSegment;
   invalidates?: readonly QueryKey[];
 };

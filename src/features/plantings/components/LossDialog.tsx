@@ -5,7 +5,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 import { termVars, useTerm } from '@/features/farm-scope';
 import { useParcelLabel, useProductName, type Parcel } from '@/features/land';
-import { useLossReasonPickerQuery } from '@/features/registry';
+import { lossReasonOption, useLossReasonPickerQuery } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatNumber, formatOrdinalAz } from '@/shared/lib/format';
@@ -92,7 +92,12 @@ export function LossDialog({
     targetRows,
   };
   const isMove = values.mode === 'MOVE';
-  const firstReason = reasons.data?.[0]?.name ?? '';
+  // A system reason by its label; the value is the text the loss stores (language-independent, BW8b2).
+  const reasonOptions = reasons.data?.map((item) => ({
+    id: item.id,
+    ...lossReasonOption(item, t),
+  }));
+  const firstReason = reasonOptions?.[0]?.value ?? '';
   const choice = reasonChoice || firstReason;
   const isCustom = choice === CUSTOM;
   const reason = (isCustom ? values.reason : choice).trim();
@@ -412,9 +417,9 @@ export function LossDialog({
                     );
                   }}
                 >
-                  {reasons.data?.map((item) => (
-                    <option key={item.id} value={item.name}>
-                      {item.name}
+                  {reasonOptions?.map((item) => (
+                    <option key={item.id} value={item.value}>
+                      {item.label}
                     </option>
                   ))}
                   <option value={CUSTOM}>{t('plantings.lossDialog.otherReason')}</option>

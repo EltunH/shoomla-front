@@ -6,6 +6,7 @@ import { errorMessageKey } from '@/shared/api';
 import { Field, Input, Select, toast } from '@/shared/ui';
 import { useCatalogListQuery, useUpdateCatalogRow } from '../api/catalogApi';
 import { productsSource } from '../api/productsApi';
+import { productName } from '../systemLabels';
 import { useCreateVariety, varietiesSource } from '../api/varietiesApi';
 import { NAME_MAX, varietyDuplicateSchema } from '../schemas';
 import type { VarietyRow } from '../types';
@@ -158,7 +159,7 @@ export function VarietyFormDialog({ row, onClose, onDelete }: VarietyFormDialogP
               >
                 {options.map((product) => (
                   <option key={product.id} value={product.id}>
-                    {product.name}
+                    {productName(product, t)}
                   </option>
                 ))}
               </Select>

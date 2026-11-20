@@ -102,3 +102,99 @@ export function systemFirst<R extends { systemKey: string | null; createdAt: str
 export const orderUnits = <R extends { systemKey: string | null; createdAt: string }>(
   rows: readonly R[],
 ) => systemFirst(rows, UNIT_KEYS);
+
+type Ordered = { systemKey: string | null; createdAt: string };
+type Named = { systemKey?: string | null; name: string };
+
+const keyIn = <K extends string>(keys: readonly K[], systemKey: string | null | undefined) =>
+  keys.find((key) => key === systemKey);
+
+/** The backend's system loss reasons (BE registry-seed.constant.ts:196-202) in the prototype's order (P:7111-7112). */
+const LOSS_KEYS = [
+  'DRIED_OUT',
+  'UNPRODUCTIVE_REMOVED',
+  'PEST_DISEASE',
+  'MECHANICAL_DAMAGE',
+  'FROST_HAIL',
+] as const;
+
+/** The name of a loss reason: a system row's label, else the stored name. */
+export function lossReasonName(reason: Named, t: TFunction) {
+  const key = keyIn(LOSS_KEYS, reason.systemKey);
+  return key ? t(`registry.system.losses.${key}`) : reason.name;
+}
+
+/**
+ * The reason text a tree loss still stores until BW8f sends `lossReasonId`: a system reason by the az name the records
+ * were written with before BW8b2 (never by its label, so the record does not follow the UI language), a user reason
+ * by its own name (the AU-fix rule of the unit texts).
+ */
+const LOSS_STORED: Record<(typeof LOSS_KEYS)[number], string> = {
+  DRIED_OUT: 'Quruma',
+  UNPRODUCTIVE_REMOVED: 'Məhsuldar deyil — çıxarıldı',
+  PEST_DISEASE: 'Zərərverici / xəstəlik',
+  MECHANICAL_DAMAGE: 'Mexaniki zədə',
+  FROST_HAIL: 'Şaxta / dolu',
+};
+
+/** A tree-loss reason picker's row: the stored text as the value, the label as the text. */
+export function lossReasonOption(reason: Named, t: TFunction) {
+  const key = keyIn(LOSS_KEYS, reason.systemKey);
+  return { value: key ? LOSS_STORED[key] : reason.name, label: lossReasonName(reason, t) };
+}
+
+export const orderLossReasons = <R extends Ordered>(rows: readonly R[]) =>
+  systemFirst(rows, LOSS_KEYS);
+
+/** The backend's system product categories (BE registry-seed.constant.ts:30-41) in the prototype's order (P:16329). */
+const CATEGORY_KEYS = [
+  'FRUIT',
+  'POME_FRUIT',
+  'STONE_FRUIT',
+  'BERRY',
+  'NUT',
+  'CITRUS',
+  'GRAPE',
+  'VEGETABLE',
+  'GRAIN',
+  'OTHER',
+] as const;
+
+export function productCategoryName(category: Named, t: TFunction) {
+  const key = keyIn(CATEGORY_KEYS, category.systemKey);
+  return key ? t(`registry.system.prodcat.${key}`) : category.name;
+}
+
+export const orderProductCategories = <R extends Ordered>(rows: readonly R[]) =>
+  systemFirst(rows, CATEGORY_KEYS);
+
+/**
+ * The chip of a category over the product list: a system category by its key, the orchard's own by its name, so the
+ * «Bütün bağlar» rows of every orchard share one chip per category (the rows hold each orchard's own category id).
+ */
+export const categoryChipKey = (category: { systemKey: string | null; name: string }) =>
+  category.systemKey === null ? `user:${category.name}` : `system:${category.systemKey}`;
+
+/** The backend's system products (BE registry-seed.constant.ts:61-65, owner Q216 a) in its seed order. */
+const PRODUCT_KEYS = ['APPLE', 'GRAPE', 'PEAR', 'PEACH', 'POMEGRANATE'] as const;
+
+export function productName(product: Named, t: TFunction) {
+  const key = keyIn(PRODUCT_KEYS, product.systemKey);
+  return key ? t(`registry.system.products.${key}`) : product.name;
+}
+
+export const orderProducts = <R extends Ordered>(rows: readonly R[]) =>
+  systemFirst(rows, PRODUCT_KEYS);
+
+/** The backend's unique key (case and i / ı / I / İ folded, owner Q451 b). */
+const fold = (name: string) => name.trim().replace(/[İIı]/g, 'i').toLowerCase();
+
+/**
+ * The system row a typed name equals by its shown label (owner Q498 a, until AN-285): the backend compares only the
+ * stored English name, so «Quruma» or «Alma» typed in az would meet no system row there; the app refuses it itself.
+ */
+export const systemLabelClash = <R extends { systemKey: string | null }>(
+  rows: readonly R[],
+  typed: string,
+  label: (row: R) => string,
+) => rows.find((row) => row.systemKey !== null && fold(label(row)) === fold(typed));

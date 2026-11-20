@@ -22,6 +22,7 @@ const down = () =>
 let next = 0;
 const userLossReason = (farmId: string, name: string, active = true) => ({
   id: `lr-test-${String((next += 1))}`,
+  createdAt: STAMP,
   farmId,
   name,
   systemKey: null,
@@ -115,7 +116,8 @@ async function lossDialogReasons(user: ReturnType<typeof renderApp>['user']) {
 }
 
 describe('step 4: add', () => {
-  test('I-11, I-12: «Yeni itki səbəbi»: one field, placeholder, max 120, create note, 420 card; the gate ≥ 2', async () => {
+  // BW8b2: the gate is 3 (openapi `CreateLossReasonRequestDTO.name` minLength 3, owner Q497 a; the prototype's 2).
+  test('I-11, I-12 (Q497 a): «Yeni itki səbəbi»: one field, placeholder, max 120, create note, 420 card; the gate ≥ 3', async () => {
     const { user, dialog, name, add } = await openCreate();
     expect(name).toHaveAttribute('placeholder', 'məs. Dolu');
     expect(name).toHaveAttribute('maxLength', '120');
@@ -129,8 +131,9 @@ describe('step 4: add', () => {
       ['D', false],
       [' D ', false],
       ['0', false],
-      ['Do', true],
-      ['12', true],
+      ['Do', false],
+      ['12', false],
+      ['Dol', true],
       ['1,5', true],
     ] as const) {
       await user.clear(name);
@@ -297,7 +300,9 @@ describe('step 6: status switch and the tree-loss reader', () => {
     );
     expect(await screen.findByText('Quruma — deaktiv edildi')).toBeInTheDocument();
     await waitFor(() => expect(rowOf(table, 'Quruma')).toHaveClass('opacity-50'));
-    expect(db.lossReasons.find((r) => r.farmId === 'f2' && r.name === 'Quruma')?.active).toBe(true);
+    expect(
+      db.lossReasons.find((r) => r.farmId === 'f2' && r.systemKey === 'DRIED_OUT')?.active,
+    ).toBe(true);
 
     await router.navigate(`${MODULE_PATHS.plantings}?parcel=f1k1`);
     const loss = await lossDialogReasons(user);

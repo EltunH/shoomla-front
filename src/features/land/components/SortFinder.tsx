@@ -2,6 +2,7 @@ import { useQueries } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { productName } from '@/features/registry';
 import { Link, NavigationType, useLocation, useNavigationType } from 'react-router';
 import { termVars, useFarmSettingsQuery, useTerm } from '@/features/farm-scope';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
@@ -109,10 +110,14 @@ export function SortFinder({ farmId, farms }: SortFinderProps) {
   // The fruit names are part of every hit label: a hit never reads «— bağı» while they are on their way.
   const hitReads = [found, ...products];
   const failedHits = hitReads.filter((query) => query.isError);
-  const productName = (hit: VarietyFinderHit) =>
+  const productOf = (hit: VarietyFinderHit) =>
     products
       .flatMap((query) => query.data?.items ?? [])
-      .find((product) => product.id === hit.productId)?.name ?? '—';
+      .find((product) => product.id === hit.productId);
+  const productText = (hit: VarietyFinderHit) => {
+    const product = productOf(hit);
+    return product ? productName(product, t) : '—';
+  };
   return (
     <section
       id={SORT_FINDER_ID}
@@ -185,7 +190,7 @@ export function SortFinder({ farmId, farms }: SortFinderProps) {
                 <li key={hit.parcelId}>
                   <Hit
                     hit={hit}
-                    product={productName(hit)}
+                    product={productText(hit)}
                     farmName={
                       farmId === null
                         ? (farms.find((farm) => farm.id === hit.farmId)?.name ?? '—')

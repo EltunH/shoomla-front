@@ -1,6 +1,9 @@
 import { keepPreviousData, skipToken, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import { productName } from '@/features/registry';
 import type { Page } from '@/shared/api';
-import type { ParcelPreviewRequest, ParcelStatus, TimelineGroup } from '../types';
+import type { ParcelPreviewRequest, ParcelStatus, Product, TimelineGroup } from '../types';
 import { landApi, landKeys } from './landApi';
 
 const nextPage = ({ meta }: Page<unknown>) =>
@@ -118,8 +121,15 @@ export const productsQueryOptions = (farmId: string) => ({
   queryFn: ({ signal }: { signal: AbortSignal }) => landApi.products(farmId, signal),
 });
 
+/** The orchard's products, a system product named by its label (owner Q449 a; it follows the UI language). */
 export function useProductsQuery(farmId: string) {
-  return useQuery({ ...productsQueryOptions(farmId), select: (page) => page.items });
+  const { t } = useTranslation();
+  const select = useCallback(
+    (page: Page<Product>) =>
+      page.items.map((product) => ({ ...product, name: productName(product, t) })),
+    [t],
+  );
+  return useQuery({ ...productsQueryOptions(farmId), select });
 }
 
 export const lakesQueryOptions = (farmId: string) => ({

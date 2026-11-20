@@ -23,6 +23,7 @@ export function CatalogActiveSwitch<R extends CatalogRow, F>({
   const update = useUpdateCatalogRow(tab);
   const [isAsking, setAsking] = useState(false);
   const activate = useInFlight();
+  const name = tab.name?.(row, t) ?? row.name;
 
   const save = (active: boolean) =>
     update.mutateAsync(
@@ -30,9 +31,7 @@ export function CatalogActiveSwitch<R extends CatalogRow, F>({
       {
         onSuccess: () => {
           toast.success(
-            t(active ? 'registry.toast.activated' : 'registry.toast.deactivated', {
-              name: row.name,
-            }),
+            t(active ? 'registry.toast.activated' : 'registry.toast.deactivated', { name }),
           );
           setAsking(false);
         },
@@ -48,13 +47,13 @@ export function CatalogActiveSwitch<R extends CatalogRow, F>({
           active ? activate.run(() => save(true)) : !activate.pending && setAsking(true)
         }
         loading={activate.pending || update.isPending}
-        label={t('registry.toggleActive', { name: row.name })}
+        label={t('registry.toggleActive', { name })}
         title={t(row.active ? 'registry.activeHint' : 'registry.inactiveHint')}
       />
       <ConfirmDialog
         open={isAsking}
         onOpenChange={setAsking}
-        title={t('registry.deactivate.title', { name: row.name })}
+        title={t('registry.deactivate.title', { name })}
         confirmLabel={t('registry.deactivate.confirm')}
         onConfirm={() => save(false)}
         isPending={update.isPending}

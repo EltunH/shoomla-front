@@ -126,7 +126,8 @@ test('I-11, I-12 (L-4; Q279): Ting asks the crop, Gübrə-dərman the six prep f
   const { user, category, crop, phi, hand, machine, wash, dose, doseUnit } = await openCreate();
   await user.selectOptions(category, 'Ting');
   await waitFor(() => expect(crop()).not.toBeNull());
-  expect(optionsOf(crop()!)).toEqual(['Alma', 'Şaftalı', 'Nar', 'Armud', 'Fındıq']);
+  // BW8b2: the products list orders system rows by the label map (AN-202).
+  expect(optionsOf(crop()!)).toEqual(['Alma', 'Armud', 'Şaftalı', 'Nar', 'Fındıq']);
   await user.selectOptions(category, 'Gübrə-dərman');
   expect(crop()).toBeNull();
   expect(phi()).toHaveAttribute('placeholder', 'məs. 14; bilinmirsə boş');

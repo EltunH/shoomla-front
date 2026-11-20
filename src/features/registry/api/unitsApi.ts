@@ -2,7 +2,7 @@ import { apiRequest } from '@/shared/api';
 import { unitSchema, unitUsageSchema } from '../schemas';
 import { orderUnits } from '../systemLabels';
 import type { Unit, UnitFields } from '../types';
-import { catalogApi } from './catalogApi';
+import { catalogApi, catalogKeys } from './catalogApi';
 
 /**
  * «Reyestr › Vahidlər» (openapi `/v1/units`): one organisation-wide list, no `farmId` (P:7645, P:9780); writes only by
@@ -13,6 +13,8 @@ const api = catalogApi<Unit, UnitFields>('/units', unitSchema, 'organisation');
 
 export const unitsSource = {
   segment: 'units',
+  // The product rows show a unit's short (BW8b2).
+  invalidates: [catalogKeys.tab('products')],
   api: {
     ...api,
     list: async (farmId: string | null, signal?: AbortSignal) =>

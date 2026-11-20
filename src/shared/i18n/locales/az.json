@@ -259,6 +259,32 @@
           "name": "Manat",
           "short": "₼"
         }
+      },
+      "losses": {
+        "DRIED_OUT": "Quruma",
+        "UNPRODUCTIVE_REMOVED": "Məhsuldar deyil — çıxarıldı",
+        "PEST_DISEASE": "Zərərverici / xəstəlik",
+        "MECHANICAL_DAMAGE": "Mexaniki zədə",
+        "FROST_HAIL": "Şaxta / dolu"
+      },
+      "prodcat": {
+        "FRUIT": "Meyvə",
+        "POME_FRUIT": "Tumlu meyvə",
+        "STONE_FRUIT": "Çəyirdəkli meyvə",
+        "BERRY": "Giləmeyvə",
+        "NUT": "Qərzəkli",
+        "CITRUS": "Sitrus",
+        "GRAPE": "Üzüm",
+        "VEGETABLE": "Tərəvəz",
+        "GRAIN": "Dənli",
+        "OTHER": "Digər"
+      },
+      "products": {
+        "APPLE": "Alma",
+        "GRAPE": "Üzüm",
+        "PEAR": "Armud",
+        "PEACH": "Şaftalı",
+        "POMEGRANATE": "Nar"
       }
     },
     "users": {
@@ -708,7 +734,6 @@
         "form": {
           "name": "Ad",
           "namePlaceholder": "məs. Fındıq",
-          "unitPlaceholder": "məs. kq / ton",
           "newCategoryOption": "+ Yeni kateqoriya əlavə et",
           "newCategoryPlaceholder": "yeni kateqoriya adı — məs. Sitrus"
         },
@@ -733,7 +758,7 @@
       },
       "prodcat": {
         "namePlaceholder": "məs. Sitrus",
-        "duplicate": "«{{name}}» kateqoriyası artıq var."
+        "existingPicked": "{{name}} artıq var — o seçildi"
       },
       "varieties": {
         "columns": {

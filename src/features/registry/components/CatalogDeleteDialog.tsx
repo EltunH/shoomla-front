@@ -33,6 +33,7 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
 }: CatalogDeleteDialogProps<R, F>) {
   const { t } = useTranslation();
   const terms = termVars(useTerm());
+  const name = tab.name?.(row, t) ?? row.name;
   const remove = useDeleteCatalogRow(tab);
   const impact = useQuery({
     queryKey: catalogKeys.deleteImpact(tab.segment, row.id),
@@ -48,7 +49,7 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
   const handleConfirm = () =>
     remove.mutateAsync(row.id, {
       onSuccess: () => {
-        toast.success(t('registry.toast.deleted', { name: row.name }));
+        toast.success(t('registry.toast.deleted', { name }));
         onClose();
       },
       onError: (error) => toast.error(t(errorMessageKey(error))),
@@ -69,7 +70,7 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
       <p>
         <Trans
           i18nKey="registry.delete.body"
-          values={{ name: row.name, list: label }}
+          values={{ name, list: label }}
           components={{ strong: <strong /> }}
         />
       </p>

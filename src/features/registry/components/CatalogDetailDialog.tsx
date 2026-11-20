@@ -7,6 +7,8 @@ import type { CatalogRow, CatalogTab } from '../types';
 
 type CatalogDetailDialogProps<R extends CatalogRow, F> = {
   detail: NonNullable<CatalogTab<R, F>['detail']>;
+  /** The tab's shown name of a row (a system row's label). */
+  name?: CatalogTab<R, F>['name'];
   row: R;
   canWrite: boolean;
   /** «Sil» of a user row: the Owner only (backend vault 3.10-registry.md footnote ¹, Menecer S = YOX). */
@@ -56,6 +58,7 @@ export function CatalogRelations({ rows }: { rows: { label: string; value: React
  */
 export function CatalogDetailDialog<R extends CatalogRow, F>({
   detail,
+  name,
   row,
   canWrite,
   canDelete,
@@ -74,7 +77,7 @@ export function CatalogDetailDialog<R extends CatalogRow, F>({
       open
       onOpenChange={(open) => !open && onClose()}
       width={hasButtons || isBase || detail.wide ? 'wide' : 'detail'}
-      title={detail.name?.(row, t) ?? row.name}
+      title={name?.(row, t) ?? row.name}
       footer={
         hasButtons ? (
           <>

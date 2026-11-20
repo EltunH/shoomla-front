@@ -44,6 +44,7 @@ let next = 0;
 /** A user reason of one orchard, as the backend stores it (no system key). */
 const userLossReason = (farmId: string, name: string, active = true) => ({
   id: `lr-test-${String((next += 1))}`,
+  createdAt: STAMP,
   farmId,
   name,
   systemKey: null,
@@ -248,7 +249,9 @@ describe('step 3: roles and «Bütün bağlar»', () => {
     db.lossReasons = [
       ...db.lossReasons.map((row) =>
         // «Mexaniki zədə» off in both orchards → «deaktiv»; «Quruma» off in Quba only → still «aktiv» in the merge.
-        row.name === 'Mexaniki zədə' || (row.name === 'Quruma' && row.farmId === 'f1')
+        // BW8b2: system rows by their backend key (the stored name is English).
+        row.systemKey === 'MECHANICAL_DAMAGE' ||
+        (row.systemKey === 'DRIED_OUT' && row.farmId === 'f1')
           ? { ...row, active: false }
           : row,
       ),

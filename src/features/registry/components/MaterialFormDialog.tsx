@@ -19,7 +19,7 @@ import { CatalogFormModal } from './CatalogFormModal';
 import { isUniqueClash } from '../uniqueClash';
 import { useSimilarNames } from '../api/useSimilarNames';
 import { SimilarNameNote } from './SimilarNameNote';
-import { storedUnitText, unitTextOption } from '../systemLabels';
+import { productName, storedUnitText, unitTextOption } from '../systemLabels';
 
 const NAME_MIN = 2;
 const REASON_MIN = 3;
@@ -349,7 +349,7 @@ export function MaterialFormDialog({
               >
                 {crops.map((product) => (
                   <option key={product.id} value={product.id}>
-                    {product.name}
+                    {productName(product, t)}
                   </option>
                 ))}
               </Select>

@@ -1,29 +1,52 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSelectedFarm } from '@/features/farm-scope';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { Field, Input, toast } from '@/shared/ui';
 import { useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
-import { productCategoriesSource } from '../api/productsApi';
+import { productCategoriesSource, useProductCategoriesQuery } from '../api/productsApi';
 import { NAME_MAX, catalogDuplicateSchema } from '../schemas';
+import { productCategoryName, systemLabelClash } from '../systemLabels';
 import type { ProductCategory } from '../types';
 import { CatalogFormModal } from './CatalogFormModal';
 
 const NAME_MIN = 2;
 
-type ProductCategoryFormDialogProps = { row: ProductCategory | null; onClose: () => void };
+type ProductCategoryFormDialogProps = {
+  row: ProductCategory | null;
+  onClose: () => void;
+  /** The category the save ended on: an existing one a create picked (Q345 b), or the renamed one. */
+  onPicked?: (category: ProductCategory) => void;
+};
 
 /**
  * «Məhsul kateqoriyası» / «Redaktə — Məhsul kateqoriyası» (P:16345, P:16360, P:16473, P:16576-16577): one field, trimmed
- * ≥ 2 (P:16430), the 420 card, no «Sil» (the chip × deletes). The backend refuses a folded name of any category on a
- * create and a rename (409 DUPLICATE, AN-216; owner Q219 a, planned): the modal stays with the field error (Q215 a;
- * the prototype toasted and closed). A rename reaches every product of the category (Q223 a).
+ * ≥ 2 (P:16430), the 420 card, no «Sil» (the chip × deletes). A new category belongs to the selected orchard (openapi
+ * `CreateProductCategoryRequestDTO`, owner Q223 b). A name the orchard already has returns that category (openapi,
+ * resolved Q345 b): the modal closes, its chip is picked, «{ad} artıq var — o seçildi»; a typed system label («Meyvə»)
+ * is the same pick without a request (Q498 a, the backend compares the English name only). A rename is not in the
+ * backend yet (BR-33): the app sends it, a 404 is the error toast; the mock still refuses a taken name (409 DUPLICATE),
+ * kept on the field (Q215 a).
  */
-export function ProductCategoryFormDialog({ row, onClose }: ProductCategoryFormDialogProps) {
+export function ProductCategoryFormDialog({
+  row,
+  onClose,
+  onPicked,
+}: ProductCategoryFormDialogProps) {
   const { t } = useTranslation();
+  const { farmId } = useSelectedFarm();
+  const categories = useProductCategoriesQuery(row?.farmId ?? farmId);
   const create = useCreateCatalogRow(productCategoriesSource);
   const update = useUpdateCatalogRow(productCategoriesSource);
   const [name, setName] = useState(row?.name ?? '');
   const [nameError, setNameError] = useState<string>();
+  const label = (item: ProductCategory) => productCategoryName(item, t);
+
+  const picked = (existing: ProductCategory) => {
+    toast.success(t('registry.catalog.prodcat.existingPicked', { name: label(existing) }));
+    onPicked?.(existing);
+    onClose();
+  };
 
   const handleError = (error: unknown) => {
     const existing =
@@ -34,41 +57,56 @@ export function ProductCategoryFormDialog({ row, onClose }: ProductCategoryFormD
       toast.error(t(errorMessageKey(error)));
       return;
     }
-    setNameError(
-      t(row ? 'registry.catalog.renameDuplicate' : 'registry.catalog.prodcat.duplicate', {
-        name: existing.name,
-      }),
-    );
+    setNameError(t('registry.catalog.renameDuplicate', { name: existing.name }));
   };
 
   const submit = () => {
-    const fields = { name: name.trim() };
+    const typed = name.trim();
+    const system = systemLabelClash(categories.data ?? [], typed, label);
     if (row) {
+      if (system) {
+        setNameError(t('registry.catalog.renameDuplicate', { name: label(system) }));
+        return;
+      }
       return update.mutateAsync(
-        { id: row.id, body: { ...fields, updatedAt: row.updatedAt } },
+        { id: row.id, body: { name: typed, updatedAt: row.updatedAt } },
         {
           onSuccess: (saved) => {
             toast.success(t('registry.toast.updated', { name: saved.name }));
+            onPicked?.(saved);
             onClose();
           },
           onError: handleError,
         },
       );
     }
-    return create.mutateAsync(fields, {
-      onSuccess: () => {
-        toast.success(t('registry.catalog.saved'));
-        onClose();
+    if (system) {
+      picked(system);
+      return;
+    }
+    if (!farmId) return;
+    const known = new Set(categories.data?.map((item) => item.id));
+    return create.mutateAsync(
+      { farmId, name: typed },
+      {
+        onSuccess: (saved) => {
+          if (known.has(saved.id)) {
+            picked(saved);
+            return;
+          }
+          toast.success(t('registry.catalog.saved'));
+          onClose();
+        },
+        onError: handleError,
       },
-      onError: handleError,
-    });
+    );
   };
 
   return (
     <CatalogFormModal
       title={t(row ? 'registry.catalog.editTitle.prodcat' : 'registry.catalog.newTitle.prodcat')}
       isEdit={row !== null}
-      canSave={name.trim().length >= NAME_MIN}
+      canSave={name.trim().length >= NAME_MIN && (row !== null || farmId !== null)}
       onSubmit={submit}
       onClose={onClose}
       width="compact"

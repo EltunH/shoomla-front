@@ -1,17 +1,29 @@
 import { useQuery } from '@tanstack/react-query';
 import { lossReasonSchema } from '../schemas';
+import { lossReasonName, orderLossReasons } from '../systemLabels';
 import type { LossReason, LossReasonFields } from '../types';
 import { catalogApi, catalogKeys } from './catalogApi';
 
-/** «Reyestr › İtki səbəbləri» (AN-210): the reasons of one orchard (P:7645-7648); no `farmId` = the merge (AN-5). */
+const api = catalogApi<LossReason, LossReasonFields>('/loss-reasons', lossReasonSchema);
+
+/**
+ * «Reyestr › İtki səbəbləri» (openapi `/v1/loss-reasons`, BW8b2): the reasons of one orchard (P:7645-7648), or the
+ * «Bütün bağlar» merge (`farmId=all`, AN-5). The backend orders by the stored name; the tab and the picker show the
+ * system rows first in the label map's order, then the orchard's own by creation (AN-202, Q202 a).
+ */
 export const lossReasonsSource = {
   segment: 'losses',
-  api: catalogApi<LossReason, LossReasonFields>('/loss-reasons', lossReasonSchema),
+  name: lossReasonName,
+  api: {
+    ...api,
+    list: async (farmId: string | null, signal?: AbortSignal) =>
+      orderLossReasons(await api.list(farmId, signal)),
+  },
 } as const;
 
 /**
  * The tree-loss reason list of an orchard (P:13606-13611): the same catalogue read as the tab, so a switch, rename,
- * delete or add there reaches it; a switched-off reason leaves it (one `active` per orchard row, owner Q210 a, planned).
+ * delete or add there reaches it; a switched-off reason leaves it (one `active` per orchard row, owner Q210 a).
  */
 export function useLossReasonPickerQuery(farmId: string) {
   return useQuery({

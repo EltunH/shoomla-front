@@ -10,7 +10,6 @@ import type {
   finCategoryKindSchema,
   finCategoryRowSchema,
   legalFormSchema,
-  lossReasonSchema,
   materialCategorySchema,
   materialDoseUnitSchema,
   materialRowSchema,
@@ -19,7 +18,6 @@ import type {
   partyTypeSchema,
   payScheduleSchema,
   productCategorySchema,
-  productRowSchema,
   staffRowSchema,
   taskGroupSchema,
   taskTypeRowSchema,
@@ -61,25 +59,32 @@ export type Unit = ApiSchemas['UnitResponseDTO'];
 /** The fields a unit form sends (openapi `CreateUnitRequestDTO`; the frame adds `clientUuid`); both trimmed. */
 export type UnitFields = Omit<ApiBody<'/v1/units', 'post'>, 'clientUuid'>;
 
-export type LossReason = z.infer<typeof lossReasonSchema>;
+export type LossReason = ApiSchemas['LossReasonResponseDTO'];
 
-/** A new loss reason belongs to the orchard of the add (P:16523, AN-210); a rename sends only the name. */
-export type LossReasonFields = { farmId: string; name: string };
+/**
+ * openapi `CreateLossReasonRequestDTO` (the frame adds `clientUuid`): a new reason belongs to the orchard of the add
+ * (P:16523); a rename sends only the name (the frame adds the row's orchard).
+ */
+export type LossReasonFields = Omit<ApiBody<'/v1/loss-reasons', 'post'>, 'clientUuid'>;
 
-export type ProductRow = z.infer<typeof productRowSchema>;
+/** A product category (openapi `ProductCategoryResponseDTO`) with the frame's `active` (always on, no switch). */
 export type ProductCategory = z.infer<typeof productCategorySchema>;
 
 /**
- * What the product form sends (AN-214): a picked category id, or a typed new name the backend matches by the folded
- * name or creates (owner Q218 a, planned); the unit trimmed, empty = null. A new product belongs to the chosen orchard.
+ * A product row: openapi `ProductResponseDTO`, and on the tab's list the rows its ids name (the orchard's category,
+ * the unit, the active sorts of the product: a lookup, nothing counted; Q494 a while BR-30 has no `varietyNames`).
  */
-export type ProductFields = {
-  farmId: string;
-  name: string;
-  categoryId: string | null;
-  newCategory: string | null;
-  unit: string | null;
+export type ProductRow = ApiSchemas['ProductResponseDTO'] & {
+  category?: ProductCategory | null;
+  unit?: Unit | null;
+  sorts?: string[];
 };
+
+/**
+ * What the product form sends (openapi `CreateProductRequestDTO`; the frame adds `clientUuid`): a category of the
+ * orchard (a typed new one is its own POST first, B2-15), a unit of «Vahidlər» or none (owner Q224 b).
+ */
+export type ProductFields = Omit<ApiBody<'/v1/products', 'post'>, 'clientUuid'>;
 
 export type VarietyRow = z.infer<typeof varietyRowSchema>;
 
@@ -95,8 +100,8 @@ export type VarietyFields = {
   keep: string | null;
 };
 
-/** A product category form sends only the name (AN-216). */
-export type ProductCategoryFields = { name: string };
+/** openapi `CreateProductCategoryRequestDTO` (the frame adds `clientUuid`); a rename (BR-33) sends the name. */
+export type ProductCategoryFields = Omit<ApiBody<'/v1/product-categories', 'post'>, 'clientUuid'>;
 
 export type TaskTypeRow = z.infer<typeof taskTypeRowSchema>;
 export type TaskGroup = z.infer<typeof taskGroupSchema>;
@@ -211,6 +216,11 @@ export type CatalogColumn<R> = { id: string; label: string; text: (row: R) => st
  */
 export type CatalogTab<R extends CatalogRow, F> = {
   segment: RegistryListSegment;
+  /**
+   * The shown name of a row (owner Q449 a): a system row's label; none = the stored name. The title of the detail, the
+   * switch's texts and toasts, the delete dialog and the row's pencil label read it.
+   */
+  name?: (row: R, t: TFunction) => string;
   /** A per-orchard catalogue gets the «Bütün bağlar» banner (P:2682-2687); units are organisation-wide (P:7645). */
   perFarm: boolean;
   /** A base row has the status switch too (losses, P:10048); units' base rows have no status. */
@@ -285,8 +295,6 @@ export type CatalogTab<R extends CatalogRow, F> = {
     baseHint: (t: TFunction) => string;
     /** A body of five or more rows keeps the 880 card for a read role too (tasks, P:4229). */
     wide?: boolean;
-    /** The title: a system row's label (owner Q449 a, units); none = the stored name. */
-    name?: (row: R, t: TFunction) => string;
   };
   /** The add / edit modal; `onDelete` only when opened from the row pencil (P:9725, P:16758). */
   Form: ComponentType<{

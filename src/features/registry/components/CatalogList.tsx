@@ -222,7 +222,7 @@ export function CatalogList<R extends CatalogRow, F>({
                   <IconButton
                     variant="row"
                     size="sm"
-                    label={`${t('common.actions.edit')}: ${row.name}`}
+                    label={`${t('common.actions.edit')}: ${tab.name?.(row, t) ?? row.name}`}
                     title={t('common.actions.edit')}
                     icon={<Pencil className="size-[13px]" />}
                     onClick={() => onEdit(row)}

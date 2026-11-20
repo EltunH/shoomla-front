@@ -26,7 +26,7 @@ async function send(email: string, method: string, path: string): Promise<Answer
   return { status: response.status, data: json.data, error: json.error };
 }
 const owner = (method: string, path: string) => send('sahib@shoomla.az', method, path);
-type Row = { id: string; name: string; active: boolean; category?: { name: string } };
+type Row = { id: string; name: string; active: boolean; categoryId?: string };
 const names = async (email: string, path: string) =>
   ((await send(email, 'GET', path)).data as Row[]).map((row) => row.name);
 
@@ -37,12 +37,15 @@ describe('RCV-1 B3: a used row warns and is soft-deleted', () => {
     findiq.categoryId = sirf.id;
     const impact = await owner('GET', `/product-categories/${sirf.id}/delete-impact`);
     expect(impact.data).toEqual({ linkedCount: 1, blocked: false });
-    expect((await owner('DELETE', `/product-categories/${sirf.id}`)).status).toBe(204);
-    expect(await names('sahib@shoomla.az', '/product-categories')).not.toContain('Sirf test ucun');
+    // BW8b2: a DELETE answers 200 with the row (openapi); categories per orchard (owner Q223 b); products hold the id.
+    expect((await owner('DELETE', `/product-categories/${sirf.id}?farmId=f1`)).status).toBe(200);
+    expect(await names('sahib@shoomla.az', '/product-categories?farmId=f1')).not.toContain(
+      'Sirf test ucun',
+    );
     const products = (await owner('GET', '/products?farmId=f1')).data as Row[];
-    expect(products.find((row) => row.name === 'Fındıq')?.category?.name).toBe('Sirf test ucun');
+    expect(products.find((row) => row.name === 'Fındıq')?.categoryId).toBe(sirf.id);
     // R-e: a soft-deleted name is free again.
-    expect((await owner('DELETE', `/product-categories/${sirf.id}`)).status).toBe(404);
+    expect((await owner('DELETE', `/product-categories/${sirf.id}?farmId=f1`)).status).toBe(404);
   });
 
   test('D-2 (Q230 b, Q450 a): a used sort: impact count, soft delete, the planting keeps its id and name', async () => {
@@ -76,7 +79,7 @@ describe('RCV-1 B3: a used row warns and is soft-deleted', () => {
     expect(impact.linkedCount).toBeGreaterThan(0);
     expect(
       (await send('sezon@shoomla.az', 'DELETE', `/products/${gilas.id}?farmId=f4`)).status,
-    ).toBe(204);
+    ).toBe(200);
     expect(await names('sezon@shoomla.az', '/products?farmId=f4')).not.toContain('Gilas');
     expect(
       (await send('sezon@shoomla.az', 'GET', '/products?farmId=f4&includeDeleted=true')).status,

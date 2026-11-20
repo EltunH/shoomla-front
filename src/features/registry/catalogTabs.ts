@@ -35,7 +35,15 @@ import { StaffTabForm, WorkersTabForm } from './components/WorkerForms';
 import { WorkerDetail } from './components/WorkerDetail';
 import { workersSource } from './api/workersApi';
 import { workerFemaleText, workerKindText, workerRateText, workerScheduleText } from './workerText';
-import { unitKind, unitName, unitShort } from './systemLabels';
+import {
+  categoryChipKey,
+  lossReasonName,
+  productCategoryName,
+  productName,
+  unitKind,
+  unitName,
+  unitShort,
+} from './systemLabels';
 import { staffLeftText, staffPayText, staffPositionText, staffScheduleText } from './staffText';
 import type {
   CatalogTab,
@@ -61,8 +69,9 @@ import type {
 
 /**
  * «Məhsullar» (P:7090-7094, P:9807-9821): Məhsul · Kateqoriya · Vahid · Sortlar per orchard, the rows of the one product
- * list (owner Q216 a, Q217 a, planned); every row has the switch, a user row the pencil (P:10047-10052); the category
- * chips narrow it (P:9814-9816); «Sortlar» is the backend's live list, «—» when empty (P:9808).
+ * list (owner Q216 a, Q217 a); every row has the switch, a user row the pencil (P:10047-10052); the category chips
+ * narrow it (P:9814-9816). A system row, category or unit by its label (owner Q449 a); «Vahid» the unit's short
+ * (Q224 b); «Sortlar» the product's active sorts, «—» when none (P:9808); an id the lists do not hold «—».
  */
 export const productsTab: CatalogTab<ProductRow, ProductFields> = {
   ...productsSource,
@@ -72,27 +81,28 @@ export const productsTab: CatalogTab<ProductRow, ProductFields> = {
     {
       id: 'name',
       label: t('registry.catalog.products.columns.name'),
-      text: (product) => product.name,
+      text: (product) => productName(product, t),
     },
     {
       id: 'category',
       label: t('registry.catalog.products.columns.category'),
-      text: (product) => product.category.name,
+      text: (product) => (product.category ? productCategoryName(product.category, t) : '—'),
     },
     {
       id: 'unit',
       label: t('registry.catalog.products.columns.unit'),
-      text: (product) => product.unit ?? '—',
+      text: (product) => (product.unit ? unitShort(product.unit, t) : '—'),
     },
     {
       id: 'sorts',
       label: t('registry.catalog.products.columns.sorts'),
-      text: (product) => product.varietyNames.join(', ') || '—',
+      text: (product) => product.sorts?.join(', ') || '—',
     },
   ],
   filter: {
     Strip: ProductCategoryChips,
-    matches: (product, categoryId) => product.category.id === categoryId,
+    matches: (product, chip) =>
+      product.category != null && categoryChipKey(product.category) === chip,
   },
   detail: {
     Body: ProductDetail,
@@ -370,10 +380,10 @@ export const unitsTab: CatalogTab<Unit, UnitFields> = {
       text: (unit) => unitShort(unit, t),
     },
   ],
+  name: unitName,
   detail: {
     Body: UnitDetail,
     baseHint: (t: TFunction) => t('registry.catalog.baseHint.units'),
-    name: unitName,
   },
   Form: UnitFormDialog,
 };
@@ -390,7 +400,7 @@ export const lossesTab: CatalogTab<LossReason, LossReasonFields> = {
     {
       id: 'name',
       label: t('registry.catalog.losses.columns.name'),
-      text: (reason) => reason.name,
+      text: (reason) => lossReasonName(reason, t),
     },
     {
       id: 'source',

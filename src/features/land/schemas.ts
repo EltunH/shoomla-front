@@ -347,9 +347,12 @@ export const parcelTimelineSchema = z.object({
   meta: pageMetaSchema,
 });
 
+/** A product of `GET /v1/products` (the fields the land and plantings readers use of openapi `ProductResponseDTO`). */
 export const productSchema = z.object({
   id: z.string(),
   farmId: z.string(),
+  /** A system product, stored in English: the readers show its label (owner Q449 a, BW8b2). */
+  systemKey: z.string().nullable(),
   name: z.string(),
   /** Default productive life in years (PLANTINGS_SPEC 6 `GET /v1/products`); null = none set. */
   lifespanYears: z.number().int().nullable(),

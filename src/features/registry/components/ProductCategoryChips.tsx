@@ -1,13 +1,15 @@
 import { Pencil, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSelectedFarm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { productCategoriesSource, useProductCategoriesQuery } from '../api/productsApi';
+import { categoryChipKey, productCategoryName } from '../systemLabels';
 import type { ProductCategory, ProductRow } from '../types';
 import { CatalogDeleteDialog } from './CatalogDeleteDialog';
 import { ProductCategoryFormDialog } from './ProductCategoryFormDialog';
 
-type Chip = { id: string; name: string; count: number; isUser: boolean };
+type Chip = { key: string; name: string; count: number; isUser: boolean };
 
 type ProductCategoryChipsProps = {
   rows: ProductRow[];
@@ -31,8 +33,9 @@ const chipClass = 'rounded-full border px-[13px] py-[6px] text-label font-bold';
  * The category strip over the product list (markup P:2738-2749, logic P:9811-9820): «Hamısı · {rows}», then each
  * category in the rows' first-seen order with its row count, then the user categories no row uses («· 0»). A chip
  * narrows the list, the same chip again or «Hamısı» clears. A writer gets the pencil and × on a user category and
- * «Yeni kateqoriya»; «Bütün bağlar» is view only (owner Q221 a, planned). The counts are the loaded rows' own (the
- * list is the orchard's whole list).
+ * «Yeni kateqoriya»; «Bütün bağlar» is view only (owner Q221 a). The counts are the loaded rows' own (the list is the
+ * orchard's whole list). Categories are per orchard (owner Q223 b): a chip is a system category's key or a user
+ * category's name (`categoryChipKey`), shown by its label (Q449 a).
  */
 export function ProductCategoryChips({
   rows,
@@ -42,28 +45,32 @@ export function ProductCategoryChips({
   canDelete,
 }: ProductCategoryChipsProps) {
   const { t } = useTranslation();
-  const categories = useProductCategoriesQuery();
+  const { farmId } = useSelectedFarm();
+  const categories = useProductCategoriesQuery(farmId);
   const [dialog, setDialog] = useState<Dialog>({ kind: 'closed' });
   const close = () => setDialog({ kind: 'closed' });
 
-  const userOf = (id: string) =>
-    categories.data?.find((item) => item.id === id && item.systemKey === null);
+  const userOf = (key: string) =>
+    categories.data?.find((item) => item.systemKey === null && categoryChipKey(item) === key);
   const chips: Chip[] = [];
-  for (const row of rows) {
-    const seen = chips.find((chip) => chip.id === row.category.id);
+  for (const { category } of rows) {
+    if (!category) continue;
+    const key = categoryChipKey(category);
+    const seen = chips.find((chip) => chip.key === key);
     if (seen) seen.count += 1;
     else {
       chips.push({
-        id: row.category.id,
-        name: row.category.name,
+        key,
+        name: productCategoryName(category, t),
         count: 1,
-        isUser: Boolean(userOf(row.category.id)),
+        isUser: category.systemKey === null,
       });
     }
   }
   for (const item of categories.data ?? []) {
-    if (item.systemKey === null && !chips.some((chip) => chip.id === item.id)) {
-      chips.push({ id: item.id, name: item.name, count: 0, isUser: true });
+    const key = categoryChipKey(item);
+    if (item.systemKey === null && !chips.some((chip) => chip.key === key)) {
+      chips.push({ key, name: item.name, count: 0, isUser: true });
     }
   }
 
@@ -106,13 +113,13 @@ export function ProductCategoryChips({
           () => onSelect(null),
         )}
         {chips.map((chip) => {
-          const user = canWrite && chip.isUser ? userOf(chip.id) : undefined;
+          const user = canWrite && chip.isUser ? userOf(chip.key) : undefined;
           return (
-            <span key={chip.id} className="inline-flex items-center gap-[2px]">
+            <span key={chip.key} className="inline-flex items-center gap-[2px]">
               {chipButton(
                 t('registry.catalog.products.chips.chip', { name: chip.name, n: chip.count }),
-                selected === chip.id,
-                () => onSelect(selected === chip.id ? null : chip.id),
+                selected === chip.key,
+                () => onSelect(selected === chip.key ? null : chip.key),
               )}
               {user && (
                 <>
@@ -161,8 +168,24 @@ export function ProductCategoryChips({
           </button>
         )}
       </div>
-      {dialog.kind === 'create' && <ProductCategoryFormDialog row={null} onClose={close} />}
-      {dialog.kind === 'edit' && <ProductCategoryFormDialog row={dialog.row} onClose={close} />}
+      {dialog.kind === 'create' && (
+        <ProductCategoryFormDialog
+          row={null}
+          onClose={close}
+          // Q345 b: a known name picks the existing category's chip.
+          onPicked={(category) => onSelect(categoryChipKey(category))}
+        />
+      )}
+      {dialog.kind === 'edit' && (
+        <ProductCategoryFormDialog
+          row={dialog.row}
+          onClose={close}
+          // A user category's chip is its name: a picked chip follows the rename.
+          onPicked={(saved) => {
+            if (selected === categoryChipKey(dialog.row)) onSelect(categoryChipKey(saved));
+          }}
+        />
+      )}
       {dialog.kind === 'delete' && (
         <CatalogDeleteDialog
           tab={productCategoriesSource}
@@ -170,7 +193,7 @@ export function ProductCategoryChips({
           label={t('registry.catalog.tabs.prodcat')}
           onClose={() => {
             // A deleted category's chip is gone and its filter would hide every row: back to «Hamısı».
-            if (selected === dialog.row.id) onSelect(null);
+            if (selected === categoryChipKey(dialog.row)) onSelect(null);
             close();
           }}
         />

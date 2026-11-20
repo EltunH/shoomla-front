@@ -89,7 +89,9 @@ describe('step 5: add', () => {
     const { user, dialog, name, category, unit, add } = await openCreate();
     expect(name).toHaveAttribute('placeholder', 'məs. Fındıq');
     expect(name).toHaveAttribute('maxLength', '120');
-    expect(unit).toHaveAttribute('placeholder', 'məs. kq / ton');
+    // BW8b2 (resolved Q224 b): the unit is a select of «Vahidlər», «—» first.
+    expect(unit.tagName).toBe('SELECT');
+    expect((unit as HTMLSelectElement).options[0]?.text).toBe('—');
     expect(within(dialog).getByText(t('registry.form.createNote'))).toBeInTheDocument();
     await waitFor(() =>
       expect([...category.options].map((option) => option.text)).toEqual(CATEGORY_OPTIONS),
@@ -134,7 +136,8 @@ describe('step 5: add', () => {
     const posts = recordRequests('POST', '/v1/products');
     const { user, table, name, unit, add } = await openCreate();
     await user.type(name, ' Limon ');
-    await user.type(unit, ' kq ');
+    await waitFor(() => expect((unit as HTMLSelectElement).options.length).toBeGreaterThan(1));
+    await user.selectOptions(unit, 'kq');
     await slowDoubleClick(add);
     expect(await screen.findByText('Yadda saxlanıldı')).toBeInTheDocument();
     expect(posts).toHaveLength(1);
@@ -142,7 +145,7 @@ describe('step 5: add', () => {
     await waitFor(() => expect(cellsOf(table, 'Limon')).toEqual(['Limon', 'Meyvə', 'kq', '—']));
     expect(PRODUCTS.find((product) => product.name === 'Limon')).toMatchObject({
       farmId: 'f1',
-      unit: 'kq',
+      unitId: 'unit-kilogram',
       systemKey: null,
       active: true,
     });
@@ -159,9 +162,8 @@ describe('step 5: add', () => {
     expect(await screen.findByText('Yadda saxlanıldı')).toBeInTheDocument();
     await waitFor(() => expect(cellsOf(table, 'Limon')).toEqual(['Limon', 'Meyvə', '—', '—']));
     expect(screen.queryByText(/Kateqoriya əlavə olundu/)).toBeNull();
-    expect(db.productCategories.filter((item) => item.name.toLowerCase() === 'meyvə')).toHaveLength(
-      1,
-    );
+    // No new category: the ten system rows and «Sirf test ucun» of Quba (BW8b2: per orchard, owner Q223 b).
+    expect(db.productCategories.filter((item) => item.farmId === 'f1')).toHaveLength(11);
 
     await user.click(screen.getByRole('button', { name: 'Yeni məhsul' }));
     const second = await screen.findByRole('dialog', { name: 'Yeni məhsul' });
@@ -193,8 +195,9 @@ describe('step 5: add', () => {
       ['Nar ', '«Nar» adlı məhsul artıq var.'],
       ['ŞAFTALI', '«ŞAFTALI» adlı məhsul artıq var.'],
       ['fındıq', '«fındıq» adlı məhsul artıq var.'],
-      // A base product the orchard has no row of (the prototype's «Armud», B-10).
-      ['üzüm', '«üzüm» adlı məhsul artıq var.'],
+      // A base product the orchard has no row of (the prototype's «Armud», B-10). BW8b2: by its stored English name;
+      // the backend seeds the five on every farm, where the app's label check refuses «üzüm» too (Q498 a).
+      ['grape', '«grape» adlı məhsul artıq var.'],
       ['heyva', '«heyva» adlı məhsul artıq var (söndürülübsə açarla yandırın).'],
     ] as const) {
       await user.clear(name);
@@ -231,12 +234,12 @@ describe('step 6: edit, detail and delete', () => {
   test('P-22, P-23: the pencil edit: prefilled, edit note, «Sil»; category «Sirf test ucun» + empty unit saves; unchanged save toasts', async () => {
     const { user, table, form, name, category, unit, save } = await openEdit('Fındıq');
     expect(name).toHaveValue('Fındıq');
-    expect(unit).toHaveValue('kq');
+    expect((unit as HTMLSelectElement).selectedOptions[0]?.text).toBe('kq');
     await waitFor(() => expect(category.selectedOptions[0]?.text).toBe('Meyvə'));
     expect(within(form).getByText(t('registry.form.editNote'))).toBeInTheDocument();
     expect(within(form).getByRole('button', { name: t('common.actions.delete') })).toBeVisible();
     await user.selectOptions(category, 'Sirf test ucun');
-    await user.clear(unit);
+    await user.selectOptions(unit, '—');
     await user.click(save);
     expect(
       await screen.findByText(t('registry.toast.updated', { name: 'Fındıq' })),
@@ -279,7 +282,7 @@ describe('step 6: edit, detail and delete', () => {
     expect(kvartals).toBeGreaterThan(0);
     await waitFor(() =>
       expect(detail).toHaveTextContent(
-        `KateqoriyaMeyvəVahidkq / tonMənbəbaza qeydi${t('registry.related.title')}Sortlar4 sort: Golden, Fuji, Gala, RozblovKvartal${String(kvartals)} kvartal bu məhsuldadır`,
+        `KateqoriyaMeyvəVahidkqMənbəbaza qeydi${t('registry.related.title')}Sortlar4 sort: Golden, Fuji, Gala, RozblovKvartal${String(kvartals)} kvartal bu məhsuldadır`,
       ),
     );
     expect(
@@ -445,30 +448,33 @@ describe('step 7: product categories', () => {
     expect(within(strip()).getByRole('button', { name: 'Sil: Tropik' })).toBeInTheDocument();
   });
 
-  test('P-26 (Q215 a): a folded duplicate of any category keeps the modal with the field error naming the existing one', async () => {
-    const { user, dialog, name, add } = await openCategoryCreate();
+  // BW8b2: resolved Q345 b replaces Q215 a here (a known name picks the existing category, openapi POST).
+  test('P-26 (Q345 b): a folded duplicate of a category picks that chip with «… artıq var — o seçildi»; nothing is added', async () => {
+    const { user } = await openProducts();
     for (const [typed, existing] of [
       ['MEYVƏ', 'Meyvə'],
       ['SIRF TEST UCUN', 'Sirf test ucun'],
       ['Üzüm', 'Üzüm'],
     ] as const) {
-      await user.clear(name);
-      await user.type(name, typed);
-      await user.click(add);
+      await user.click(within(strip()).getByRole('button', { name: 'Yeni kateqoriya' }));
+      const dialog = await screen.findByRole('dialog', { name: 'Məhsul kateqoriyası' });
+      await user.type(within(dialog).getByLabelText(/^Ad/), typed);
+      await user.click(within(dialog).getByRole('button', { name: t('common.actions.add') }));
       expect(
-        await within(dialog).findByText(`«${existing}» kateqoriyası artıq var.`),
+        await screen.findByText(t('registry.catalog.prodcat.existingPicked', { name: existing })),
       ).toBeInTheDocument();
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     }
-    expect(db.productCategories).toHaveLength(11);
+    expect(db.productCategories.filter((item) => item.farmId === 'f1')).toHaveLength(11);
   });
 
-  test('P-27 (Q219 a, Q223 a): the pencil renames the category of the products of every orchard; a rename onto a base name is refused', async () => {
-    const sirf = db.productCategories.find((item) => item.name === 'Sirf test ucun');
+  // BW8b2: categories are per orchard (owner Q223 b replaces Q223 a): the rename reaches this orchard's products only.
+  test('P-27 (Q219 a, Q223 b): the pencil renames the category of the orchard’s products; a rename onto a base name is refused', async () => {
     const shamakhi = PRODUCTS.find((product) => product.id === 'prd-f2-alma');
     const quba = PRODUCTS.find((product) => product.id === 'prd-f1-findiq');
-    if (!sirf || !shamakhi || !quba) throw new Error('seed');
-    shamakhi.categoryId = sirf.id;
-    quba.categoryId = sirf.id;
+    if (!shamakhi || !quba) throw new Error('seed');
+    shamakhi.categoryId = 'pc-f2-test';
+    quba.categoryId = 'pc-f1-test';
     useFarmScopeStore.setState({ selection: 'f2' });
     const { user, table } = await openProducts();
     await user.click(
@@ -497,11 +503,11 @@ describe('step 7: product categories', () => {
       await within(strip()).findByRole('button', { name: 'Test kateqoriya · 1' }),
     ).toBeInTheDocument();
     await waitFor(() =>
-      expect(cellsOf(table, 'Alma')).toEqual(['Alma', 'Test kateqoriya', 'kq / ton', 'Golden']),
+      expect(cellsOf(table, 'Alma')).toEqual(['Alma', 'Test kateqoriya', 'kq', 'Golden']),
     );
-    // Quba's product holds the same category row (P:16473: every orchard).
+    // Quba's category is its own row: it keeps its name.
     expect(db.productCategories.find((item) => item.id === quba.categoryId)?.name).toBe(
-      'Test kateqoriya',
+      'Sirf test ucun',
     );
   });
 

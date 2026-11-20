@@ -259,6 +259,32 @@
           "name": "Manat",
           "short": "₼"
         }
+      },
+      "losses": {
+        "DRIED_OUT": "Dried out",
+        "UNPRODUCTIVE_REMOVED": "Unproductive — removed",
+        "PEST_DISEASE": "Pest / disease",
+        "MECHANICAL_DAMAGE": "Mechanical damage",
+        "FROST_HAIL": "Frost / hail"
+      },
+      "prodcat": {
+        "FRUIT": "Fruit",
+        "POME_FRUIT": "Pome fruit",
+        "STONE_FRUIT": "Stone fruit",
+        "BERRY": "Berry",
+        "NUT": "Nut",
+        "CITRUS": "Citrus",
+        "GRAPE": "Grape",
+        "VEGETABLE": "Vegetable",
+        "GRAIN": "Grain",
+        "OTHER": "Other"
+      },
+      "products": {
+        "APPLE": "Apple",
+        "GRAPE": "Grape",
+        "PEAR": "Pear",
+        "PEACH": "Peach",
+        "POMEGRANATE": "Pomegranate"
       }
     },
     "users": {
@@ -708,7 +734,6 @@
         "form": {
           "name": "Name",
           "namePlaceholder": "e.g. Hazelnut",
-          "unitPlaceholder": "e.g. kg / t",
           "newCategoryOption": "+ Add a new category",
           "newCategoryPlaceholder": "new category name — e.g. Citrus"
         },
@@ -733,7 +758,7 @@
       },
       "prodcat": {
         "namePlaceholder": "e.g. Citrus",
-        "duplicate": "The category «{{name}}» already exists."
+        "existingPicked": "{{name}} already exists — it was selected"
       },
       "varieties": {
         "columns": {

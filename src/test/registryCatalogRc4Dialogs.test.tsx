@@ -140,11 +140,12 @@ describe('step 5: add', () => {
     const { user, dialog, name, product, ripen, keep, add } = await openCreate();
     expect(name).toHaveAttribute('placeholder', 'məs. Qırmızı Aport');
     expect(name).toHaveAttribute('maxLength', '120');
+    // BW8b2: the products list orders system rows by the label map (AN-202).
     expect([...product.options].map((option) => option.text)).toEqual([
       'Alma',
+      'Armud',
       'Şaftalı',
       'Nar',
-      'Armud',
       'Fındıq',
     ]);
     expect(product).toHaveDisplayValue('Alma');

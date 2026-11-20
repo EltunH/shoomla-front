@@ -144,6 +144,7 @@ async function openUnitEdit(name: string) {
 let next = 0;
 const userLossReason = (farmId: string, name: string) => ({
   id: `lr-bw8b1-${String((next += 1))}`,
+  createdAt: STAMP,
   farmId,
   name,
   systemKey: null,

@@ -129,6 +129,7 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
       {dialog.kind === 'detail' && tab.detail && (
         <CatalogDetailDialog
           detail={tab.detail}
+          name={tab.name}
           row={dialog.row}
           canWrite={canWrite}
           canDelete={canDelete}

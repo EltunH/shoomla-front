@@ -30,10 +30,11 @@ import {
   withCounts,
 } from '../plantings';
 import { FARMS, PRODUCTS } from '../fixtures';
+import { lossReasonText } from '../lossReasons';
 import { MATERIALS } from '../materials';
 import { apiError, noContent, ok, page } from '../respond';
 import { askedFarmId, guard, userFromRequest } from '../session';
-import { lossReasonMatch } from './lossReasons';
+import { lossReasonByText } from './lossReasons';
 
 // Mock of /v1/plantings, /v1/seasons following backend 3.05 / PLAN-plantings (PLANTINGS_SPEC section 4); /v1/varieties
 // is the registry's (`./varieties.ts`).
@@ -765,8 +766,8 @@ export const plantingsHandlers = [
     const { farmId, saveReason, ...typed } = body.data;
     // A typed reason reuses the catalogue reason with the same folded name, on or off (P:13650 compares the active
     // ones case-insensitively; owner Q211 a, planned: no twin), else it joins the orchard's catalogue.
-    const known = saveReason ? lossReasonMatch(farmId, typed.reason) : undefined;
-    const fields = { ...typed, reason: known?.name ?? typed.reason };
+    const known = saveReason ? lossReasonByText(farmId, typed.reason) : undefined;
+    const fields = { ...typed, reason: known ? lossReasonText(known) : typed.reason };
     db.losses = [
       ...db.losses,
       {
@@ -784,11 +785,12 @@ export const plantingsHandlers = [
         ...db.lossReasons,
         {
           id: `lr-${crypto.randomUUID()}`,
-          farmId,
-          name: fields.reason,
-          systemKey: null,
-          active: true,
+          createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
+          farmId,
+          systemKey: null,
+          name: fields.reason,
+          active: true,
         },
       ];
     }

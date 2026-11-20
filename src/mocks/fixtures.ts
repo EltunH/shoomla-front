@@ -401,13 +401,16 @@ export function seedParties(): Party[] {
 // the mock (mocks/land.ts) the way the backend derives them in SQL.
 
 /**
- * A stored product of one orchard (AN-214): its category row (organisation-wide, AN-216), the free unit text (owner
- * Q224 a, planned), `systemKey` for a base product (AN-136: switched, never renamed or deleted).
+ * A stored product of one orchard (openapi `ProductResponseDTO`, BW8b2): its category of the same orchard (owner Q223 b)
+ * and unit of «Vahidlər» (Q224 b) by id, `systemKey` for a system product (switched, never renamed or deleted). `name`
+ * is the az text the other mock records name it by (land, plantings, finance, field work keep it until their own BW8
+ * slices, decision D-1); the registry endpoint answers a system product's English name (`productApiName`).
  */
 export type ProductRecord = Product & {
   categoryId: string;
-  unit: string | null;
+  unitId: string | null;
   systemKey: string | null;
+  createdAt: string;
   updatedAt: string;
 };
 
@@ -417,50 +420,69 @@ type ProductSeed = [
   name: string,
   lifespanYears: number | null,
   systemKey: string | null,
-  categoryId: string,
-  unit: string | null,
+  category: string,
+  unitId: string | null,
   active?: boolean,
 ];
 
-// Base rows carry the prototype's category and unit (P:7090-7094: Alma, Üzüm «kq / ton», Nar «kq»); Armud and
-// Şaftalı, the prototype's row-less base products (owner Q216 a, planned), have no unit in the prototype: «—».
+/**
+ * The backend's English names of its five system products (BE registry-seed.constant.ts:61-65, owner Q216 a). [Verified
+ * only for APPLE «Apple» (openapi example); the other four are this mock's own.]
+ */
+const PRODUCT_API_NAMES: Record<string, string> = {
+  APPLE: 'Apple',
+  GRAPE: 'Grape',
+  PEAR: 'Pear',
+  PEACH: 'Peach',
+  POMEGRANATE: 'Pomegranate',
+};
+
+/** (mock) The name `GET /v1/products` answers: a system product's English name, a user product's own. */
+export const productApiName = (product: ProductRecord) =>
+  (product.systemKey && PRODUCT_API_NAMES[product.systemKey]) || product.name;
+
+// Base rows carry the prototype's category and unit (P:7090-7094: Alma, Üzüm «kq / ton», Nar «kq»; a unit of
+// «Vahidlər» since Q224 b: «kq / ton» is the Kilogram row); Armud and Şaftalı, the prototype's row-less base products
+// (owner Q216 a), have no unit in the prototype: «—». `category` is the orchard's own category row (`pc-{farm}-{key}`).
 const PRODUCT_SEED: ProductSeed[] = [
-  ['prd-f1-alma', 'f1', 'Alma', 25, 'alma', 'pc-fruit', 'kq / ton'],
-  ['prd-f1-saftali', 'f1', 'Şaftalı', 18, 'saftali', 'pc-fruit', null],
+  ['prd-f1-alma', 'f1', 'Alma', 25, 'APPLE', 'fruit', 'unit-kilogram'],
+  ['prd-f1-saftali', 'f1', 'Şaftalı', 18, 'PEACH', 'fruit', null],
   // No parcel grows these yet: the planting drawer «Məhsul» list of the owner data (Nar, Armud) and a product with no
   // variety, which the drawer answers with «Digər sort…» (P:13282, A3-PD).
-  ['prd-f1-nar', 'f1', 'Nar', 20, 'nar', 'pc-fruit', 'kq'],
-  ['prd-f1-armud', 'f1', 'Armud', 25, 'armud', 'pc-fruit', null],
+  ['prd-f1-nar', 'f1', 'Nar', 20, 'POMEGRANATE', 'fruit', 'unit-kilogram'],
+  ['prd-f1-armud', 'f1', 'Armud', 25, 'PEAR', 'fruit', null],
   // The owner data's user product «QA-Fındıq» (P:7092: Meyvə, kq): free to delete (no sort, no kvartal).
-  ['prd-f1-findiq', 'f1', 'Fındıq', 25, null, 'pc-fruit', 'kq'],
+  ['prd-f1-findiq', 'f1', 'Fındıq', 25, null, 'fruit', 'unit-kilogram'],
   // A switched-off user product (S3 RC3 seed S-1): the dimmed row, the «Deaktiv» card; no picker shows it.
-  ['prd-f1-heyva', 'f1', 'Heyva', null, null, 'pc-fruit', null, false],
-  ['prd-f2-uzum', 'f2', 'Üzüm', 30, 'uzum', 'pc-fruit', 'kq / ton'],
+  ['prd-f1-heyva', 'f1', 'Heyva', null, null, 'fruit', null, false],
+  ['prd-f2-uzum', 'f2', 'Üzüm', 30, 'GRAPE', 'fruit', 'unit-kilogram'],
   // Same name as on f1, so a «Bağ» change in the wizard can keep the fruit (P:13067, I-143).
-  ['prd-f2-alma', 'f2', 'Alma', 25, 'alma', 'pc-fruit', 'kq / ton'],
+  ['prd-f2-alma', 'f2', 'Alma', 25, 'APPLE', 'fruit', 'unit-kilogram'],
   // sezon@ orchards (S3 B12b): QA-SEZON's six fruit groups in its order, and «Böyük Bağ». Gilas, Qoz-fındıq, Albalı are
   // the owner data's user products (live `rc3-products-1280-allfarms.txt`).
-  ['prd-f4-alma', 'f4', 'Alma', 25, 'alma', 'pc-fruit', 'kq / ton'],
-  ['prd-f4-armud', 'f4', 'Armud', 25, 'armud', 'pc-fruit', null],
-  ['prd-f4-gilas', 'f4', 'Gilas', 20, null, 'pc-stone', 'kq / ton'],
-  ['prd-f4-saftali', 'f4', 'Şaftalı', 18, 'saftali', 'pc-fruit', null],
-  ['prd-f4-qoz', 'f4', 'Qoz-fındıq', 40, null, 'pc-nut', 'kq / ton'],
-  ['prd-f4-albali', 'f4', 'Albalı', 20, null, 'pc-stone', 'kq / ton'],
-  ['prd-f5-alma', 'f5', 'Alma', 25, 'alma', 'pc-fruit', 'kq / ton'],
-  ['prd-f5-armud', 'f5', 'Armud', 25, 'armud', 'pc-fruit', null],
+  ['prd-f4-alma', 'f4', 'Alma', 25, 'APPLE', 'fruit', 'unit-kilogram'],
+  ['prd-f4-armud', 'f4', 'Armud', 25, 'PEAR', 'fruit', null],
+  ['prd-f4-gilas', 'f4', 'Gilas', 20, null, 'stone_fruit', 'unit-kilogram'],
+  ['prd-f4-saftali', 'f4', 'Şaftalı', 18, 'PEACH', 'fruit', null],
+  ['prd-f4-qoz', 'f4', 'Qoz-fındıq', 40, null, 'nut', 'unit-kilogram'],
+  ['prd-f4-albali', 'f4', 'Albalı', 20, null, 'stone_fruit', 'unit-kilogram'],
+  ['prd-f5-alma', 'f5', 'Alma', 25, 'APPLE', 'fruit', 'unit-kilogram'],
+  ['prd-f5-armud', 'f5', 'Armud', 25, 'PEAR', 'fruit', null],
 ];
 
 const seedProducts = (): ProductRecord[] =>
   PRODUCT_SEED.map(
-    ([id, farmId, name, lifespanYears, systemKey, categoryId, unit, active = true]) => ({
+    ([id, farmId, name, lifespanYears, systemKey, category, unitId, active = true], index) => ({
       id,
       farmId,
       name,
       lifespanYears,
       active,
       systemKey,
-      categoryId,
-      unit,
+      categoryId: `pc-${farmId}-${category}`,
+      unitId,
+      // In seed order: the tab lists user products by creation (AN-202).
+      createdAt: new Date(Date.parse(STAMP) + index * 60_000).toISOString(),
       updatedAt: STAMP,
     }),
   );
