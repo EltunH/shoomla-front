@@ -1,20 +1,34 @@
 export { useIsLoggingOut, useLogoutMutation } from './api/useLogoutMutation';
+export { authKeys } from './api/authApi';
 export { useMeQuery } from './api/useMeQuery';
 export { AuthLayout } from './components/AuthLayout';
 export { ForgotPasswordFlow } from './components/ForgotPasswordFlow';
 export { LoginForm } from './components/LoginForm';
 export { RequireAuth } from './components/RequireAuth';
-export { RequireModule } from './components/RequireModule';
 export { SetPasswordFlow } from './components/SetPasswordFlow';
 export { useCurrentUser } from './hooks/useCurrentUser';
 export {
+  accessOf,
+  allows,
+  allowsToggle,
   canSee,
-  hasRole,
+  defaultAccess,
+  defaultLevel,
+  DEFAULT_TOGGLES,
+  isOwner,
   isSystemRole,
   landingModule,
-  moduleAccess,
+  levelIn,
+  roleIn,
   roleLabelOf,
+  toggleOn,
+  allowsOn,
+  TOGGLES,
+  type Access,
   type AccessLevel,
+  type FarmAccess,
+  type Rule,
+  type ToggleId,
 } from './permissions';
 export { roleSchema, farmSummarySchema, currentUserSchema, accessTokenSchema } from './schemas';
 export { createSessionBridge, restoreSession, watchSignOutElsewhere } from './sessionBridge';

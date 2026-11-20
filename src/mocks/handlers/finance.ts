@@ -4299,8 +4299,8 @@ export function mayaExplainCsvRows(farmIds: string[], withFarm: boolean): string
 
 export const financeHandlers = [
   // openapi `GET /v1/finance/opening-balances`: one farm's records, void ones too, newest first, paged.
-  http.get(`${v1}/finance/opening-balances`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/finance/opening-balances`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const farmId = askedFarmId(request) ?? '';
     if (!inUserScope(request, farmId)) return outOfScope();
@@ -4318,7 +4318,7 @@ export const financeHandlers = [
 
   // openapi `POST /v1/finance/opening-balances` (BE opening-balance.service.ts:45-107).
   http.post(`${v1}/finance/opening-balances`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = openingBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -4368,7 +4368,7 @@ export const financeHandlers = [
   // openapi `POST /v1/finance/opening-balances/{id}/cancel` (BE opening-balance.service.ts:117-148): the row's farm
   // (another farm 404), the lock (423), void already 409, a deleted party 422 `3.8.5-party`.
   http.post(`${v1}/finance/opening-balances/:id/cancel`, async ({ request, params: path }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = openingCancelBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -4391,8 +4391,8 @@ export const financeHandlers = [
     return ok(openingRow(voided));
   }),
 
-  http.get(`${v1}/finance/events/:id`, ({ request, params: path }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/finance/events/:id`, async ({ request, params: path }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     return detailOf(request, String(path.id));
   }),
@@ -4401,7 +4401,7 @@ export const financeHandlers = [
   // stay. The backend writes the audit row «Maliyyə · tarix dəyişdi · {doc}: {old} → {new}» (P:16102); the mock has no
   // audit store.
   http.patch(`${v1}/finance/events/:id/business-date`, async ({ request, params: path }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
@@ -4433,7 +4433,7 @@ export const financeHandlers = [
   }),
   // AN-96 (inferred path): the line Σ, the kassa and overdraft, the late-season gate and the line row checks.
   http.post(`${v1}/finance/events/preview`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = expensePreviewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -4459,7 +4459,7 @@ export const financeHandlers = [
 
   // FN-4 (PFn:78): a farm-level or split expense, or a Sərmayə; a paid one leaves the kassa.
   http.post(`${v1}/finance/events`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = expenseBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -4521,7 +4521,7 @@ export const financeHandlers = [
   // FN-5 `POST /v1/finance/events/{id}/cancel` (S8:57): typed-in and salary events; auto rows 422 (void the source).
   // Order 409 → 423 → 422 (S8:199).
   http.post(`${v1}/finance/events/:id/cancel`, async ({ request, params: path }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const event = db.financeEvents.find((item) => item.id === path.id);
     if (!event || !inUserScope(request, event.farmId)) {
@@ -4565,7 +4565,7 @@ export const financeHandlers = [
   // MS §4.1 `POST /v1/purchases/{id}/void` (PMt:41), offered from the Məsrəf rows (Q45 a); mocked here for its
   // finance guard. Sahib and Menecer (materials write).
   http.post(`${v1}/purchases/:id/void`, async ({ request, params: path }) => {
-    const denied = guard(request, ['OWNER', 'MANAGER']);
+    const denied = await guard(request, ['OWNER', 'MANAGER']);
     if (denied) return denied;
     const purchase = db.purchases.find((item) => item.id === path.id);
     if (!purchase || !inUserScope(request, purchase.farmId)) {
@@ -4600,8 +4600,8 @@ export const financeHandlers = [
 
   // FN-4 list `GET /v1/finance/events?kind=` with the auto rows; `group`, `state`, `q`, the comma `categoryId` and the
   // object answer are AN-93 / AN-94 (inferred).
-  http.get(`${v1}/finance/events`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/finance/events`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
@@ -4656,7 +4656,7 @@ export const financeHandlers = [
   }),
   // AN-96 (inferred path): what F1 shows live.
   http.post(`${v1}/finance/sales/preview`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = incomePreviewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -4665,7 +4665,7 @@ export const financeHandlers = [
   }),
   // SL-3 (S8:205, PSl:29); `isExport`, `dest`, the late due reason, `phiReason`, `advance` are AN-98 / AN-99.
   http.post(`${v1}/finance/sales`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = incomeBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -4673,7 +4673,7 @@ export const financeHandlers = [
   }),
   // AN-97 (inferred path): income without a product.
   http.post(`${v1}/finance/other-income`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = incomeBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -4692,8 +4692,8 @@ export const financeHandlers = [
     return answer;
   }),
   // AN-123 (inferred path): the Maya tab.
-  http.get(`${v1}/finance/maya/overview`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/finance/maya/overview`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
@@ -4702,7 +4702,7 @@ export const financeHandlers = [
   }),
   // AN-125 (inferred path): the figures of unsaved tons and price.
   http.post(`${v1}/finance/maya/forecast/preview`, async ({ request }) => {
-    const denied = guard(request, READERS);
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const body = forecastBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -4717,7 +4717,7 @@ export const financeHandlers = [
   }),
   // AN-125 (inferred path): null tons clear the kvartal's forecast.
   http.put(`${v1}/finance/maya/forecast`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = forecastBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -4731,8 +4731,8 @@ export const financeHandlers = [
     return ok({ parcelId });
   }),
   // S8:64, Xərc-izahat; the grouping, `summary` and three filters AN-124.
-  http.get(`${v1}/finance/maya/explain`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/finance/maya/explain`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
@@ -4754,8 +4754,8 @@ export const financeHandlers = [
     });
   }),
   // S8:63, «PUL HARA GEDİB».
-  http.get(`${v1}/finance/maya/categories`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/finance/maya/categories`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
@@ -4781,8 +4781,8 @@ export const financeHandlers = [
     );
   }),
   // W4b `GET /v1/finance/income-summary` (S8:208) as «Satış xülasəsi» reads it; totals, cards and the warning AN-100.
-  http.get(`${v1}/finance/income-summary`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/finance/income-summary`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
@@ -4880,16 +4880,16 @@ export const financeHandlers = [
     });
   }),
   // W4b `GET /v1/finance/product-balance` (S8:208); field names AN-100.
-  http.get(`${v1}/finance/product-balance`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/finance/product-balance`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
     return ok(productBalance(scoped.map((farm) => farm.id)));
   }),
   // AN-94, AN-113 (inferred path): the Sərmayə cards and the category filter of its rows (P:10792).
-  http.get(`${v1}/finance/capex-summary`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/finance/capex-summary`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
@@ -4918,8 +4918,8 @@ export const financeHandlers = [
     });
   }),
   // AN-94 (inferred path): «Ümumi məsrəf» of a calendar year or of every year, and the years with records.
-  http.get(`${v1}/finance/summary`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/finance/summary`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
@@ -4938,8 +4938,8 @@ export const financeHandlers = [
     });
   }),
   // Registry finance categories (PRg:58), read by the finance filters; (inferred path).
-  http.get(`${v1}/finance/categories`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/finance/categories`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
@@ -4959,8 +4959,8 @@ export const financeHandlers = [
   }),
   // W4a `GET /v1/finance/salaries?farmId&month` (S8:215) as the banner reads it: monthly staff (no hour / day pay)
   // and how many have the month's `MW-` record; the counts are (inferred).
-  http.get(`${v1}/finance/salaries`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/finance/salaries`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = heldFarmsOf(request);
     if (!scoped) return outOfScope();
@@ -4980,7 +4980,7 @@ export const financeHandlers = [
   }),
   // AN-126 (inferred path): the figures of F10.
   http.post(`${v1}/finance/salaries/preview`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const scoped = heldFarmsOf(request);
     if (!scoped) return outOfScope();
@@ -4995,7 +4995,7 @@ export const financeHandlers = [
   }),
   // W4a `POST /v1/finance/salaries/calculate` (S8:214): one `MW-` per row; `paidNow` leaves as a targeted payment.
   http.post(`${v1}/finance/salaries/calculate`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const scoped = heldFarmsOf(request);
     if (!scoped) return outOfScope();
@@ -5112,8 +5112,8 @@ export const financeHandlers = [
     return ok({ count: data.rows.length }, 201);
   }),
   // FN-8: one row per farm; the all-farms total and the last count are AN-117 / AN-101.
-  http.get(`${v1}/accounts/cash`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/accounts/cash`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
@@ -5132,8 +5132,8 @@ export const financeHandlers = [
   }),
 
   // AN-105 (inferred path): the ÖD strip sum, the cashbook's filters, live receipts only (P:9360).
-  http.get(`${v1}/accounts/cashbook/summary`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/accounts/cashbook/summary`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const query = params(request);
     const kind = query.get('kind');
@@ -5154,8 +5154,8 @@ export const financeHandlers = [
   }),
 
   // FN-8 + M0.4b `q` (S9:177); `kind` filter is AN-105.
-  http.get(`${v1}/accounts/cashbook`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/accounts/cashbook`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const query = params(request);
     const kind = query.get('kind');
@@ -5180,8 +5180,8 @@ export const financeHandlers = [
   }),
 
   // AN-104 (inferred path): section card totals and the receivable aging chips.
-  http.get(`${v1}/balances/summary`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/balances/summary`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
@@ -5214,8 +5214,8 @@ export const financeHandlers = [
   }),
 
   // AN-103 (inferred path): open items due today or earlier, one row per (party, farm), with the party's total.
-  http.get(`${v1}/balances/today`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/balances/today`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
@@ -5229,8 +5229,8 @@ export const financeHandlers = [
 
   // AC-9 `GET /v1/balances?farmId&side` (S9:176): one row per (party, farm). `bucket`, `type`, `sort`, `from` / `to`
   // (the payable range sum), the `types` facet and the section total are AN-104.
-  http.get(`${v1}/balances`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/balances`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
@@ -5299,8 +5299,8 @@ export const financeHandlers = [
   }),
 
   // AC-9 `GET /v1/balances/{partyId}?farmId` (S9:176): the party's open items; summary names (inferred, AN-104).
-  http.get(`${v1}/balances/:partyId`, ({ request, params: path }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/balances/:partyId`, async ({ request, params: path }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
@@ -5412,7 +5412,7 @@ export const financeHandlers = [
   }),
   // AN-96 (inferred path): what the payment modal shows before the save; nothing is written.
   http.post(`${v1}/payments/preview`, async ({ request }) => {
-    const denied = guard(request, WAGE_PAYERS);
+    const denied = await guard(request, WAGE_PAYERS);
     if (denied) return denied;
     const body = paymentPreviewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -5425,7 +5425,7 @@ export const financeHandlers = [
 
   // AC-4 (S9:174): a party payment, one receipt with its targets (owner §24 Q2 a).
   http.post(`${v1}/payments`, async ({ request }) => {
-    const denied = guard(request, WAGE_PAYERS);
+    const denied = await guard(request, WAGE_PAYERS);
     if (denied) return denied;
     const body = paymentBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -5434,7 +5434,7 @@ export const financeHandlers = [
       userFromRequest(request)?.role === 'MANAGER' &&
       partyTypeOf(body.data.partyId) !== ('EMPLOYEE' as Party['type'])
     ) {
-      return apiError(403, 'FORBIDDEN', 'Not allowed');
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Not allowed');
     }
     const payee = payeeOf(body.data.farmId, body.data.partyId, undefined);
     if (!payee) return fieldError('partyId', '3.9.5-payee');
@@ -5443,7 +5443,7 @@ export const financeHandlers = [
 
   // AC-7 (W2): a worker category's wage debt; Menecer too.
   http.post(`${v1}/payments/wages`, async ({ request }) => {
-    const denied = guard(request, WAGE_PAYERS);
+    const denied = await guard(request, WAGE_PAYERS);
     if (denied) return denied;
     const body = wagePaymentBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -5455,14 +5455,14 @@ export const financeHandlers = [
 
   // FN-5 / AC-9a (S9:52): the receipt stays struck; its kassa and balance effects go back.
   http.post(`${v1}/payments/:id/cancel`, async ({ request, params: path }) => {
-    const denied = guard(request, WAGE_PAYERS);
+    const denied = await guard(request, WAGE_PAYERS);
     if (denied) return denied;
     const payment = db.payments.find((item) => item.id === path.id);
     if (!payment || !inUserScope(request, payment.farmId)) {
       return apiError(404, 'NOT_FOUND', 'No such payment');
     }
     if (userFromRequest(request)?.role === 'MANAGER' && payment.partyKind !== 'WAGE') {
-      return apiError(403, 'FORBIDDEN', 'Role not allowed');
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Role not allowed');
     }
     const body = cancelBody.safeParse(await request.json());
     if (!body.success || body.data.reason.trim().length < 3) return fieldError('reason');
@@ -5482,8 +5482,8 @@ export const financeHandlers = [
     return ok(voided);
   }),
   // AN-110 (inferred path): the Ziyan journal with its stats, chip counts and month sums.
-  http.get(`${v1}/finance/write-offs`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/finance/write-offs`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = heldFarmsOf(request);
     if (!scoped) return outOfScope();
@@ -5528,8 +5528,8 @@ export const financeHandlers = [
 
   // AN-112 (inferred path): V6 «Göndərmələr» (P:12339-12371). Tab counts after the season; stats and paging after
   // every filter (the prototype sums the filtered rows, not the page).
-  http.get(`${v1}/finance/shipments`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/finance/shipments`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
@@ -5566,8 +5566,8 @@ export const financeHandlers = [
   }),
 
   // AN-111 (inferred path): V7 «Saxlama lotları» (P:12219-12233). Counts over the farm's lots before the filters.
-  http.get(`${v1}/finance/storage-lots`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/finance/storage-lots`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
@@ -5591,8 +5591,8 @@ export const financeHandlers = [
 
   // AN-111 (inferred path): the form's products and varieties (P:12159-12166): own harvest = what the farm plants,
   // a purchase = the product registry.
-  http.get(`${v1}/finance/storage-lots/options`, ({ request }) => {
-    const denied = guard(request, WRITERS);
+  http.get(`${v1}/finance/storage-lots/options`, async ({ request }) => {
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const query = params(request);
     const farmId = askedFarmId(request) ?? '';
@@ -5640,7 +5640,7 @@ export const financeHandlers = [
   // AN-111 (inferred path): the form's figures (P:12168-12206): free remainder per line, total, the purchase sum and
   // the kassa check. Nothing is written.
   http.post(`${v1}/finance/storage-lots/preview`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = lotPreviewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -5651,7 +5651,7 @@ export const financeHandlers = [
   // AN-111 (inferred path): «Lotu yarat» (P:12207-12216). A purchase writes its record too (cash or nisyə, R-01,
   // R-52); an own lot moves no money.
   http.post(`${v1}/finance/storage-lots`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = lotBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -5778,8 +5778,8 @@ export const financeHandlers = [
 
   // AN-111 (inferred path): Sahib closes a lot (R-42, P:12277-12281): no more costs or sales; the unsold remainder
   // becomes a Ziyan row valued at the lot cost (Məhsul, outside the cost price and the kassa).
-  http.post(`${v1}/finance/storage-lots/:id/close`, ({ request, params: path }) => {
-    const denied = guard(request, ['OWNER']);
+  http.post(`${v1}/finance/storage-lots/:id/close`, async ({ request, params: path }) => {
+    const denied = await guard(request, ['OWNER']);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
@@ -5827,7 +5827,7 @@ export const financeHandlers = [
 
   // AN-111 (inferred path): Sahib reopens with a reason ≥ 3 (P:12287); the closing's Ziyan row goes (R-42).
   http.post(`${v1}/finance/storage-lots/:id/reopen`, async ({ request, params: path }) => {
-    const denied = guard(request, ['OWNER']);
+    const denied = await guard(request, ['OWNER']);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
@@ -5854,8 +5854,8 @@ export const financeHandlers = [
   }),
 
   // AN-111 (inferred path): a lot's card (P:4250-4323).
-  http.get(`${v1}/finance/storage-lots/:id`, ({ request, params: path }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/finance/storage-lots/:id`, async ({ request, params: path }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
@@ -5868,8 +5868,8 @@ export const financeHandlers = [
   }),
 
   // AN-112 (inferred path): a sale's load card (P:16000-16013).
-  http.get(`${v1}/finance/shipments/:id`, ({ request, params: path }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/finance/shipments/:id`, async ({ request, params: path }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const card = shipmentCardOf(request, String(path.id));
     if (!card) return apiError(404, 'NOT_FOUND', 'No such shipment');
@@ -5878,7 +5878,7 @@ export const financeHandlers = [
 
   // AN-112 (inferred path): reminder days of an open load (P:16044-16046); at least one day.
   http.put(`${v1}/finance/shipments/:id/reminder`, async ({ request, params: path }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = shipReminderBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -5894,8 +5894,8 @@ export const financeHandlers = [
 
   // AN-112 (inferred path): Sahib closes a load (Task 27, P:16016-16032): the figures freeze; an incomplete cost price
   // cannot be frozen (P:16021).
-  http.post(`${v1}/finance/shipments/:id/close`, ({ request, params: path }) => {
-    const denied = guard(request, ['OWNER']);
+  http.post(`${v1}/finance/shipments/:id/close`, async ({ request, params: path }) => {
+    const denied = await guard(request, ['OWNER']);
     if (denied) return denied;
     const card = shipmentCardOf(request, String(path.id));
     if (!card) return apiError(404, 'NOT_FOUND', 'No such shipment');
@@ -5922,7 +5922,7 @@ export const financeHandlers = [
 
   // AN-112 (inferred path): Sahib reopens with a reason (P:16024: ≥ 3); the card is live again.
   http.post(`${v1}/finance/shipments/:id/reopen`, async ({ request, params: path }) => {
-    const denied = guard(request, ['OWNER']);
+    const denied = await guard(request, ['OWNER']);
     if (denied) return denied;
     const body = shipReopenBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -5938,7 +5938,7 @@ export const financeHandlers = [
   // AN-110 (inferred path): the record modal's figures - the material's stock and FIFO value, the kvartal's works
   // of the last 14 days with their responsible (N4b, P:13637-13640). Nothing is written.
   http.post(`${v1}/finance/write-offs/preview`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = writeOffPreviewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -5981,8 +5981,8 @@ export const financeHandlers = [
   }),
 
   // AN-87 (inferred path): the kvartal's field material «sahədə», one row per name (P:13824-13828).
-  http.get(`${v1}/parcels/:id/field-materials`, ({ request, params: path }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/parcels/:id/field-materials`, async ({ request, params: path }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const parcel = db.parcels.find((item) => item.id === path.id);
     if (!parcel || !inUserScope(request, parcel.farmId))
@@ -6003,7 +6003,7 @@ export const financeHandlers = [
   // AN-110 (inferred path): «+ Yeni qeyd» (P:13675-13690). MATERIAL moves stock to unusable (FIFO) and takes the
   // FIFO value when none is typed; no money moves. R-52 on the day.
   http.post(`${v1}/finance/write-offs`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = writeOffBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -6113,7 +6113,7 @@ export const financeHandlers = [
 
   // AN-110 (inferred path): a value written later on any Ziyan row; null clears it (P:13708).
   http.put(`${v1}/finance/write-offs/:id/value`, async ({ request, params: path }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const scoped = heldFarmsOf(request);
     if (!scoped) return outOfScope();
@@ -6132,8 +6132,8 @@ export const financeHandlers = [
 
   // AN-110 (inferred path): a Ziyan row leaves the journal, its copy goes to the audit (P:13717); tree losses are
   // deleted where they were written (plantings).
-  http.delete(`${v1}/finance/write-offs/:id`, ({ request, params: path }) => {
-    const denied = guard(request, WRITERS);
+  http.delete(`${v1}/finance/write-offs/:id`, async ({ request, params: path }) => {
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const scoped = heldFarmsOf(request);
     if (!scoped) return outOfScope();
@@ -6149,8 +6149,8 @@ export const financeHandlers = [
   }),
 
   // AN-102 (inferred path): NET inter-farm debts of the scope, biggest first.
-  http.get(`${v1}/inter-farm`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/inter-farm`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
@@ -6159,7 +6159,7 @@ export const financeHandlers = [
 
   // AN-101 (inferred path): the system balance and the difference before the save; nothing is written.
   http.post(`${v1}/cash-counts/preview`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = countPreviewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -6174,7 +6174,7 @@ export const financeHandlers = [
 
   // AN-101 (S9:31-32, S9:53): the count writes its difference as a kassa record of today, out of maya.
   http.post(`${v1}/cash-counts`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = countBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -6228,7 +6228,7 @@ export const financeHandlers = [
 
   // AN-96 (inferred path): the source kassa and its overdraft before the save; nothing is written.
   http.post(`${v1}/cash-operations/preview`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = cashOpPreviewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -6244,7 +6244,7 @@ export const financeHandlers = [
 
   // FN-3 (PFn:89, S9:44): one operation; a transfer moves both kassas.
   http.post(`${v1}/cash-operations`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = cashOpBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -6281,7 +6281,7 @@ export const financeHandlers = [
 
   // FN-5 (S9:45): the operation leaves the kassa and the book; a transfer needs both farms in scope.
   http.post(`${v1}/cash-operations/:id/cancel`, async ({ request, params: path }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const operation = db.cashOperations.find((item) => item.id === path.id);
     if (!operation || !inUserScope(request, operation.farmId)) {

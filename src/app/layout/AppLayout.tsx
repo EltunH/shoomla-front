@@ -3,6 +3,7 @@ import { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router';
 import { RequireAuth } from '@/features/auth';
+import { useRereadOnFarmSwitch } from '@/features/farm-scope';
 import { ListSkeleton } from '@/shared/ui';
 import { cn } from '@/shared/lib/cn';
 import { SidebarNav } from './SidebarNav';
@@ -35,6 +36,7 @@ function MobileNav({
 }
 
 function Shell() {
+  useRereadOnFarmSwitch();
   const [isMenuOpen, setMenuOpen] = useState(false);
   const isCollapsed = useNavStore((state) => state.isCollapsed);
   return (

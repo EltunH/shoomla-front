@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { moduleAccess, useCurrentUser } from '@/features/auth';
-import { termVars, useSelectedFarm, useTerm } from '@/features/farm-scope';
+import { levelIn } from '@/features/auth';
+import { termVars, useAccess, useSelectedFarm, useTerm } from '@/features/farm-scope';
 import { Callout } from '@/shared/ui';
 import { landPermissions } from '../permissions';
 import { ArchivedParcels } from './ArchivedParcels';
@@ -18,13 +18,13 @@ import { TermToggle } from './TermToggle';
  */
 export function LandView() {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
+  const access = useAccess();
   const { farm, farmId, farms } = useSelectedFarm();
   const terms = useTerm();
-  const { canWrite: roleCanWrite } = landPermissions(role);
+  const { canWrite: roleCanWrite } = landPermissions(access);
   // A parcel is written inside one orchard.
   const canWrite = roleCanWrite && farmId !== null;
-  const isViewOnly = moduleAccess(role, 'orchards') === 'view' || !roleCanWrite;
+  const isViewOnly = levelIn(access, 'orchards') === 'view' || !roleCanWrite;
   const create = useCreateParcelWizard(farmId);
   const onCreate = canWrite ? create.open : undefined;
   const scope = farm ? [farm] : farms;

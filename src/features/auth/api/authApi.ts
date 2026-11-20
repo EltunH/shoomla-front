@@ -1,9 +1,9 @@
-import { apiCommand, apiRequest, type ApiBody } from '@/shared/api';
+import { apiCommand, apiRequest, queryRoots, type ApiBody } from '@/shared/api';
 import { accessTokenSchema, currentUserSchema } from '../schemas';
 import type { ForgotPasswordForm, LoginForm } from '../types';
 
 export const authKeys = {
-  all: ['auth'] as const,
+  all: queryRoots.auth,
   me: () => [...authKeys.all, 'me'] as const,
 };
 

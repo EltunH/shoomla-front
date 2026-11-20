@@ -1,9 +1,9 @@
 import { FileOutput, Plus, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { canSee, useCurrentUser } from '@/features/auth';
+import { allowsToggle } from '@/features/auth';
 import { ExportDrawer } from '@/features/exports';
-import { termVars, useSelectedFarm, useTerm } from '@/features/farm-scope';
+import { termVars, useAccess, useSelectedFarm, useTerm } from '@/features/farm-scope';
 import { farmScopeQuery } from '@/shared/api';
 import { Button, PageHeader } from '@/shared/ui';
 import { cn } from '@/shared/lib/cn';
@@ -19,7 +19,7 @@ export function LandHeader({ onCreate }: LandHeaderProps) {
   const { t } = useTranslation();
   const terms = useTerm();
   const { level2 } = terms;
-  const { role } = useCurrentUser();
+  const access = useAccess();
   const { farm, farmId } = useSelectedFarm();
   const [isExportOpen, setExportOpen] = useState(false);
   const isOpen = useSortFinderStore((state) => state.open);
@@ -76,7 +76,7 @@ export function LandHeader({ onCreate }: LandHeaderProps) {
           initialType="kvartal"
           farmName={farm?.name ?? null}
           query={farmScopeQuery(farmId)}
-          seesMoney={canSee(role, 'finance')}
+          seesMoney={allowsToggle(access, 'finance.SEE_MONEY')}
           onClose={() => setExportOpen(false)}
         />
       )}

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MODULES, type ModuleId } from '@/shared/config/routes';
 import { VALIDATION_KEYS } from '@/shared/i18n';
 
 // Contract for /v1/auth/*. Endpoints and role enum are from the backend spec (3.01-auth.md, PLAN-registry RBAC);
@@ -22,6 +23,31 @@ export const farmSummarySchema = z.object({
   status: farmStatusSchema,
 });
 
+const wireLevel = z.enum(['NONE', 'VIEW', 'FULL']).transform((level) => {
+  const levels = { NONE: 'none', VIEW: 'view', FULL: 'full' } as const;
+  return levels[level];
+});
+
+/**
+ * The caller's rights on one farm (group RE5, AN-314, pending BR-13): its role there, a level per nav module (a module
+ * the backend leaves out reads «Görmür») and the «əlavə icazə» toggles that are on, as `module.KEY`.
+ */
+const farmPermissionSchema = z
+  .object({
+    farmId: z.string(),
+    role: z.string(),
+    modules: z.partialRecord(z.enum(MODULES), wireLevel),
+    toggles: z.array(z.object({ module: z.string(), key: z.string() })),
+  })
+  .transform((entry) => ({
+    farmId: entry.farmId,
+    role: entry.role,
+    modules: Object.fromEntries(
+      MODULES.map((module) => [module, entry.modules[module] ?? 'none']),
+    ) as Record<ModuleId, 'none' | 'view' | 'full'>,
+    toggles: entry.toggles.map((toggle) => `${toggle.module}.${toggle.key}`),
+  }));
+
 export const currentUserSchema = z.object({
   id: z.string(),
   /** openapi `MeResponseDTO.orgId`: parsed, no reader yet (BW8d4). */
@@ -29,9 +55,8 @@ export const currentUserSchema = z.object({
   name: z.string(),
   email: z.string(),
   /**
-   * A system role code (`roleSchema`) or the id of a role the Sahib created (group RE4, owner Q482 a; AN-310, AN-313):
-   * the app decides by the system codes until RE5 reads the caller's levels, so a created role gets nothing (least
-   * privilege, `hasRole` / `moduleAccess`).
+   * A system role code (`roleSchema`) or the id of a role the Sahib created (group RE4, owner Q482 a; AN-310, AN-313);
+   * the first farm's role when they differ per farm: the rights come per farm from `permissions` (RE5).
    */
   role: z.string(),
   /** A created role's name for the labels (AN-313, pending BR-11); absent for a system role. */
@@ -46,6 +71,11 @@ export const currentUserSchema = z.object({
    * the lock modal offers the save through `PUT /v1/farm-settings/lock-date/forward`.
    */
   periodLockDelegate: z.boolean(),
+  /**
+   * The caller's levels and toggles per farm of `farms` (AN-314, pending BR-13); the app's nav, landing and write buttons
+   * read them (`accessOf`). Left out by today's backend: the role's defaults until it sends them.
+   */
+  permissions: z.array(farmPermissionSchema).optional(),
 });
 
 // Login and refresh return only the access token; the refresh token travels in an httpOnly cookie the frontend

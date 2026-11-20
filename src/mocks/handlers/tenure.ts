@@ -22,15 +22,15 @@ function parcelOf(id: unknown, farmId: string | null) {
 const farmIdOf = askedFarmId;
 
 export const tenureHandlers = [
-  http.get(`${v1}/parcels/:id/tenure`, ({ request, params }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/parcels/:id/tenure`, async ({ request, params }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const parcel = parcelOf(params.id, farmIdOf(request));
     return parcel ? ok(tenureCard(parcel.id)) : apiError(404, 'NOT_FOUND', 'Parcel not found');
   }),
 
-  http.get(`${v1}/parcels/:id/lease-schedule`, ({ request, params }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/parcels/:id/lease-schedule`, async ({ request, params }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const parcel = parcelOf(params.id, farmIdOf(request));
     if (!parcel) return apiError(404, 'NOT_FOUND', 'Parcel not found');
@@ -38,7 +38,7 @@ export const tenureHandlers = [
   }),
 
   http.patch(`${v1}/parcels/:id/tenure`, async ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = patchBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));

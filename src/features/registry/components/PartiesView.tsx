@@ -2,9 +2,8 @@ import { FileInput, FileOutput, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
-import { useCurrentUser } from '@/features/auth';
 import { PARTY_TABS } from '@/shared/config/routes';
-import { useSelectedFarm } from '@/features/farm-scope';
+import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { saveText } from '@/shared/lib/saveText';
 import { useInFlight } from '@/shared/lib/useInFlight';
@@ -28,7 +27,7 @@ const SEARCH_MIN = 2;
 /** Registry parties screen: customers, suppliers or landowners of the selected orchard. */
 export function PartiesView({ type }: { type: PartyType }) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
+  const access = useAccess();
   const { farm, farmId, farms } = useSelectedFarm();
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get('q') ?? '';
@@ -39,7 +38,7 @@ export function PartiesView({ type }: { type: PartyType }) {
   const [isImportOpen, setIsImportOpen] = useState(false);
   const exporting = useInFlight();
 
-  const { canWrite: roleCanWrite, canDelete: roleCanDelete } = partyPermissions(role);
+  const { canWrite: roleCanWrite, canDelete: roleCanDelete } = partyPermissions(access);
   // "All orchards" is view-only: parties belong to one orchard (REGISTRY_SPEC.md 2.6).
   const canWrite = roleCanWrite && farmId !== null;
   const canDelete = roleCanDelete && farmId !== null;

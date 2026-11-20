@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { canSee, useCurrentUser } from '@/features/auth';
-import { useTerm } from '@/features/farm-scope';
+import { canSee } from '@/features/auth';
+import { useAccess, useTerm } from '@/features/farm-scope';
 import { saveText } from '@/shared/lib/saveText';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Drawer, ErrorState, Field, Select, toast } from '@/shared/ui';
@@ -45,12 +45,12 @@ export function ExportDrawer({
   onClose,
 }: ExportDrawerProps) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
+  const access = useAccess();
   // The kvartal list carries the header orchard's own term, the base one under «Bütün bağlar» (owner Q132 b).
   const { level2: term } = useTerm();
   // Q131 b: only the types of modules the role reads.
   const types = EXPORT_TYPES.filter(
-    (item) => (seesMoney || !item.money) && canSee(role, item.module),
+    (item) => (seesMoney || !item.money) && canSee(access, item.module),
   );
   const [type, setType] = useState<ExportType>(
     types.some((item) => item.type === initialType) ? initialType : (types[0]?.type ?? 'ziyan'),

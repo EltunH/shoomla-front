@@ -1,6 +1,6 @@
 import { Loader2, Repeat2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useCurrentUser } from '@/features/auth';
+import { useAccess } from '@/features/farm-scope';
 import { canWriteSettings } from '@/features/registry';
 import {
   useFarmSettingsQuery,
@@ -23,7 +23,7 @@ const TEXT = 'text-badge font-bold text-ink-2';
  */
 export function TermToggle({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
+  const access = useAccess();
   const { level2, level3 } = useTerm();
   const { data } = useFarmSettingsQuery(farmId);
   const mutation = useUpdateFarmSettingsMutation();
@@ -57,7 +57,7 @@ export function TermToggle({ farmId }: { farmId: string | null }) {
   let controls;
   if (farmId === null) {
     controls = <span className={TEXT}>{t('registry.settings.allFarms')}</span>;
-  } else if (!canWriteSettings(role)) {
+  } else if (!canWriteSettings(access)) {
     // Keyed by level: tenants may give both levels the same name.
     controls = levels.map(({ field, name }) => (
       <span key={field} className={TEXT}>

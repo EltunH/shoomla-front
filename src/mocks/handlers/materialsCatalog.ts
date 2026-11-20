@@ -274,8 +274,8 @@ const seedlingPlanted = (material: MaterialSeed) =>
 
 export const materialsCatalogHandlers = [
   // The orchard's materials (purchase drawer: PMt:47; registry); `farmId=all` = the registry merge.
-  http.get(`${v1}/materials/catalog`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/materials/catalog`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const asked = askedFarmId(request);
     if (asked) {
@@ -289,7 +289,7 @@ export const materialsCatalogHandlers = [
 
   // The form's tara-like name check (AN-233, owner Q252 a: a warning only; not in the backend, BR-08).
   http.post(`${v1}/materials/catalog/preview`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = z
       .object({
@@ -305,12 +305,12 @@ export const materialsCatalogHandlers = [
   // «Yeni material» (P:16536-16539): the unit by id (a «+ Yeni vahid» is the units' own POST first, owner Q495 a); the
   // folded name of any row of the orchard (on or off) is 422 3.10.5-unique and nothing is written (Q255 a).
   http.post(`${v1}/materials/catalog`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = createSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const { clientUuid, farmId, unitId } = body.data;
-    if (!holdsFarm(request, farmId)) return apiError(403, 'FORBIDDEN', 'Farm not held');
+    if (!holdsFarm(request, farmId)) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm not held');
     // «Sending the same clientUuid again returns the material it created» (openapi).
     const retry = MATERIALS.find((item) => item.id === db.createdByClient.get(clientUuid));
     if (retry) return ok(view(retry), 201);
@@ -357,7 +357,7 @@ export const materialsCatalogHandlers = [
   // The switch and the edit form, per orchard row. A base row keeps its name and unit (3.10.5-system); a material with
   // batches keeps its unit (3.7.5-unit); the create rules are judged on the row as it will be.
   http.patch(`${v1}/materials/catalog/:id`, async ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = updateSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -413,8 +413,8 @@ export const materialsCatalogHandlers = [
   // B3 (3.07-materials.md:34; owner Q258 a, Q278 b): stock on hand or a planted seedling refuses (422 3.7.5-stock);
   // records without stock soft-delete (they keep its id and name); a free row is removed. 200 with the row as it was
   // deleted (openapi); a base row is never deleted (422 R-33).
-  http.delete(`${v1}/materials/catalog/:id`, ({ request, params }) => {
-    const denied = guard(request, DELETERS);
+  http.delete(`${v1}/materials/catalog/:id`, async ({ request, params }) => {
+    const denied = await guard(request, DELETERS);
     if (denied) return denied;
     const current = findMaterial(request, params.id);
     if (!current || current.farmId !== askedFarmId(request)) {
@@ -431,8 +431,8 @@ export const materialsCatalogHandlers = [
     return ok(deleted);
   }),
 
-  http.get(`${v1}/materials/catalog/:id/delete-impact`, ({ request, params }) => {
-    const denied = guard(request, DELETERS);
+  http.get(`${v1}/materials/catalog/:id/delete-impact`, async ({ request, params }) => {
+    const denied = await guard(request, DELETERS);
     if (denied) return denied;
     const current = findMaterial(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Material not found');

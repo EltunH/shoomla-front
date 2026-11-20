@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Lock } from 'lucide-react';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { useCurrentUser } from '@/features/auth';
+import { accessOf, useCurrentUser } from '@/features/auth';
 import {
   useFarmSettingsList,
   useForwardLockDateMutation,
@@ -62,11 +62,14 @@ type PeriodLockDialogProps = {
  */
 export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
   const { t } = useTranslation();
-  const { role, farms, periodLockDelegate } = useCurrentUser();
-  const isOwner = financePermissions(role).canLock;
-  // A delegate the Sahib named (Z-20 b; set in Reyestr › Sistem girişi & Rollar › Kassa icazəsi) moves the lock
-  // forward only; opening a closed period and clearing stay the Sahib's.
-  const isDelegate = !isOwner && periodLockDelegate;
+  const user = useCurrentUser();
+  const { farms, periodLockDelegate } = user;
+  const rights = financePermissions(accessOf(user, farmId));
+  const isOwner = rights.canLock;
+  // A delegate the Sahib named (Z-20 b; set in Reyestr › Sistem girişi & Rollar › Kassa icazəsi), or the role's
+  // «Dövrü bağlaya bilər» on the farm (owner Q489 a, group RE5), moves the lock forward only; opening a closed period
+  // and clearing stay the Sahib's.
+  const isDelegate = !isOwner && (periodLockDelegate || rights.canLockForward);
   const isAllFarms = farmId === null;
   const canLock = !isAllFarms && (isOwner || isDelegate);
   const settings = useFarmSettingsList(farms.map((farm) => farm.id));

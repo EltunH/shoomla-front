@@ -668,8 +668,8 @@ function planStockImport({ farmId, rows }: ImportBody) {
 
 export const materialsHandlers = [
   // The catalogue read is the registry's (`./materialsCatalog`, S3 RC6).
-  http.get(`${v1}/materials/stock`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/materials/stock`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const isAllFarms = !askedFarmId(request);
     const money = seesMoney(request);
@@ -686,8 +686,8 @@ export const materialsHandlers = [
   }),
 
   // NOT IN BACKEND YET (AN-87, inferred): the «Sahədə işlək» records (owner Q42 a).
-  http.get(`${v1}/materials/field`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/materials/field`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const isAllFarms = !askedFarmId(request);
     const money = seesMoney(request);
@@ -706,8 +706,8 @@ export const materialsHandlers = [
 
   // NOT IN BACKEND YET (AN-182, inferred): the kvartal detail «Sahədəki materiallar» (P:10707-10713), one item per
   // stored record of the parcel, its rows or null for the whole kvartal (the `fieldRows` place rule).
-  http.get(`${v1}/parcels/:id/field-records`, ({ request, params: path }) => {
-    const denied = guard(request, PARCEL_READERS);
+  http.get(`${v1}/parcels/:id/field-records`, async ({ request, params: path }) => {
+    const denied = await guard(request, PARCEL_READERS);
     if (denied) return denied;
     const parcel = parcelInScope(request, path.id);
     if (!parcel) return apiError(404, 'NOT_FOUND', 'No such parcel');
@@ -742,8 +742,8 @@ export const materialsHandlers = [
   }),
 
   // NOT IN BACKEND YET (AN-189, inferred): the row card «MATERİALLAR — cərgənin payı» (P:10792-10826).
-  http.get(`${v1}/parcels/:id/rows/:n/materials`, ({ request, params: path }) => {
-    const denied = guard(request, PARCEL_READERS);
+  http.get(`${v1}/parcels/:id/rows/:n/materials`, async ({ request, params: path }) => {
+    const denied = await guard(request, PARCEL_READERS);
     if (denied) return denied;
     const parcel = parcelInScope(request, path.id);
     const row = Number(path.n);
@@ -756,7 +756,7 @@ export const materialsHandlers = [
   // NOT IN BACKEND YET (AN-87, inferred): an orphan field record back to the farm's stock, or into «Yararsız» with a
   // Ziyan row (P:10247-10280). Empty or 0 kq = all of it; the cut record keeps the rest.
   http.post(`${v1}/materials/field/:id/:action`, async ({ request, params: path }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const action = String(path.action);
     if (action !== 'return' && action !== 'write-off')
@@ -897,8 +897,8 @@ export const materialsHandlers = [
   }),
 
   // NOT IN BACKEND YET (AN-176, inferred): the machinery register list the Materiallar mirror shows; no money.
-  http.get(`${v1}/machines`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/machines`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const farms = farmsOf(request);
     return paged(
@@ -918,8 +918,8 @@ export const materialsHandlers = [
   }),
 
   // NOT IN BACKEND YET (AN-78, AN-92): path and names (inferred).
-  http.get(`${v1}/materials/stock-summary`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/materials/stock-summary`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const farmIds = farmsOf(request).map((farm) => farm.id);
     const summary = stockSummary(
@@ -950,8 +950,8 @@ export const materialsHandlers = [
     });
   }),
 
-  http.get(`${v1}/materials/batches`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/materials/batches`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const query = params(request);
     const farmIds = farmsOf(request).map((farm) => farm.id);
@@ -984,8 +984,8 @@ export const materialsHandlers = [
     );
   }),
 
-  http.get(`${v1}/stock-disposals`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/stock-disposals`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const farmIds = farmsOf(request).map((farm) => farm.id);
     const money = seesMoney(request);
@@ -1004,8 +1004,8 @@ export const materialsHandlers = [
   }),
 
   // Void rows stay in the list (PMt:41).
-  http.get(`${v1}/purchases`, ({ request }) => {
-    const denied = guard(request, FINANCE_READERS);
+  http.get(`${v1}/purchases`, async ({ request }) => {
+    const denied = await guard(request, FINANCE_READERS, { money: true });
     if (denied) return denied;
     const query = params(request);
     const farmId = askedFarmId(request);
@@ -1032,7 +1032,7 @@ export const materialsHandlers = [
   // NOT IN BACKEND YET (AN-81). The low point after a past date (`PAST_DATE`, QS-029) needs a kassa ledger the mock
   // does not keep; it answers `BALANCE` only.
   http.post(`${v1}/purchases/preview`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = previewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -1060,7 +1060,7 @@ export const materialsHandlers = [
   // R-52 (S7:248): a batch spent in a locked period is refused with 423 (`lockedBy`, AN-88); the mock keeps no lock
   // ledger, so only a batch that carries `lockedBy` is locked.
   http.post(`${v1}/price-overrides`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = priceOverrideBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -1093,7 +1093,7 @@ export const materialsHandlers = [
   }),
 
   http.post(`${v1}/purchases`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = createBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -1191,7 +1191,7 @@ export const materialsHandlers = [
 
   // NOT IN BACKEND YET (AN-85): the difference of each line against the live stock; nothing is written.
   http.post(`${v1}/stocktakes/preview`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = stocktakePreviewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -1204,7 +1204,7 @@ export const materialsHandlers = [
   // M-n (PMt:45): single step, many lines, the server stamps today (R52-D15). An equal line is stored too (audit).
   // The mock keeps no stocktake rows: no screen reads them (MATERIALS_SPEC 8.2).
   http.post(`${v1}/stocktakes`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = stocktakeBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -1230,7 +1230,7 @@ export const materialsHandlers = [
   // NOT IN BACKEND YET (AN-86): the preview has no ledger to go back in time with, so
   // it splits today's stock whatever `businessDate` says.
   http.post(`${v1}/stock-transfers/preview`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = transferPreviewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -1244,7 +1244,7 @@ export const materialsHandlers = [
   // NOT IN BACKEND YET (AN-86, R-34 S7:95-103): FIFO shares leave the sending farm and land as new batches of the same
   // material name in the receiving farm's catalogue at their own price; inter-farm debt for the value, no cash.
   http.post(`${v1}/stock-transfers`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = transferBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -1338,7 +1338,7 @@ export const materialsHandlers = [
   // NOT IN BACKEND YET (AN-200): the opening stock import. A dry run answers per row; a write re-runs the rules and is
   // all or nothing; each new row is a batch without a document or date, first in FIFO, no kassa, debt or expense.
   http.post(`${v1}/imports/stock`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = importBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));

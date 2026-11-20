@@ -1,37 +1,40 @@
-import { hasRole, type Role } from '@/features/auth';
+import { allows, allowsToggle, isOwner, type Access, type Role } from '@/features/auth';
 
-// UX only, mirrors backend RBAC for field work (3.06 S6:50-62, PLAN-field-work F-o, F-12). The backend enforces it.
+// UX only, mirrors backend RBAC for field work (3.06 S6:50-62, PLAN-field-work F-o, F-12). The backend enforces it. The
+// role lists are the rules at the default levels; the farm's levels and «əlavə icazə» toggles narrow or widen them
+// (group RE5, `allows`, `allowsToggle`).
 const PLANNERS: readonly Role[] = ['OWNER', 'MANAGER', 'OPERATOR'];
 const MANAGERS: readonly Role[] = ['OWNER', 'MANAGER'];
-// Named lists, not «every role but …»: a role the Sahib created gets nothing until RE5 reads its levels (group RE4).
 const STAFF_READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'OPERATOR', 'VIEWER'];
-const MONEY_READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER'];
 // Every role that sees «Sahə işləri» reads the whole attendance tab, day records and month sheet (owner FW-19,
 // Q121 a; prototype tab without a role check): AN-186, AN-187. Money stays masked by `seesMoney`.
 
-export function fieldWorkPermissions(role: string) {
+export function fieldWorkPermissions(access: Access) {
+  const plans = allows(access, { module: 'fieldWork', write: true, roles: PLANNERS });
   return {
     /** Morning plan and evening «Tamamla»: Operator completes any pending line of its farm (D26⑤). */
-    canPlan: hasRole(PLANNERS, role),
-    canComplete: hasRole(PLANNERS, role),
-    /** Cancel of a pending line: S M O (owner answer FW-19, prototype `_cwCur` P:11049; backend AN-185). */
-    canCancel: hasRole(PLANNERS, role),
+    canPlan: plans,
+    canComplete: plans,
+    /** Cancel of a pending line: «Planı ləğv edə bilər» (owner Q461 a; FW-19, P:11049; backend AN-185, BR-17). */
+    canCancel: allowsToggle(access, 'fieldWork.CANCEL_PLAN'),
     /** Water fact written or corrected from the detail: Sahib and Menecer (owner Q30 b; prototype S M O, P:8588 + P:15315). */
-    canWriteWater: hasRole(MANAGERS, role),
-    /** PHI harvest lot «Partiya həll edildi» / «Geri al»: Sahib and Menecer (owner Q37 b; prototype Sahib, P:15306). */
-    canResolvePhi: hasRole(MANAGERS, role),
-    /** Wage step (Verildi / Veriləcək, persons, capex) and rate override; Operator's wage is always PAYABLE (R-21). */
-    canSetWage: hasRole(MANAGERS, role),
+    canWriteWater: allows(access, { module: 'fieldWork', write: true, roles: MANAGERS }),
+    /** PHI harvest lot «Partiya həll edildi» / «Geri al»: «PHI-ni bağlaya bilər» (owner Q37 b, BR-16; P:15306). */
+    canResolvePhi: allowsToggle(access, 'fieldWork.RESOLVE_PHI'),
+    /** Wage step (Verildi / Veriləcək, persons, capex) at «Tamamla»; Operator's wage is always PAYABLE (R-21). */
+    canSetWage: allows(access, { module: 'fieldWork', write: true, roles: MANAGERS }),
+    /** The day workers' rate and the piece pay of a plan: «Günlük haqqı dəyişə bilər» (owner Q456 b, Z-13, BR-18). */
+    canSetRate: allowsToggle(access, 'fieldWork.SET_DAY_RATE'),
     /**
      * The employees list (`GET /v1/employees`): every role but the Agronomist, who has no catalogue read (BR-14; BE
      * rbac-matrix.ts:266); its screens name people from the names their records hold (BW8c3 C3-3).
      */
-    readsStaff: hasRole(STAFF_READERS, role),
-    /** Rates and wage figures: hidden from roles without finance read (PF F-12). */
-    seesMoney: hasRole(MONEY_READERS, role),
+    readsStaff: allows(access, { module: 'registry', write: false, roles: STAFF_READERS }),
+    /** Rates and wage figures: «Pul məbləğlərini görür» (R-63, P:7871, owner Q488 a). */
+    seesMoney: allowsToggle(access, 'finance.SEE_MONEY'),
     /** Daily attendance record: written by S M O (briqadir, PF F-w). */
-    canWriteAttendance: hasRole(PLANNERS, role),
+    canWriteAttendance: plans,
     /** PENDING -> CONFIRMED: Sahib only (PF F-u). */
-    canApproveAttendance: role === 'OWNER',
+    canApproveAttendance: isOwner(access),
   };
 }

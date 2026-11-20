@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { productName, varietyChipName } from '@/features/registry';
 import { useSearchParams } from 'react-router';
-import { moduleAccess, useCurrentUser } from '@/features/auth';
+import { levelIn } from '@/features/auth';
 import {
   allParcelsQueryOptions,
   parcelLabelOf,
@@ -15,6 +15,7 @@ import {
 import {
   termsOf,
   termVars,
+  useAccess,
   useFarmSettingsList,
   useSelectedFarm,
   useTerm,
@@ -467,12 +468,12 @@ function AllFarmsPlantings({ farms, expanded }: { farms: Farm[]; expanded: Expan
 /** «Əkmələr & Mövsümlər» screen (PLANTINGS_SPEC section 8.1) for the selected orchard or all of them. */
 export function PlantingsView() {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
+  const access = useAccess();
   const { farm, farmId, farms } = useSelectedFarm();
-  const { canWrite: roleCanWrite, canManageSeasons } = plantingPermissions(role);
+  const { canWrite: roleCanWrite, canManageSeasons } = plantingPermissions(access);
   // Plantings belong to one orchard's parcels; "all orchards" is read-only, like land.
   const canWrite = roleCanWrite && farmId !== null;
-  const isViewOnly = moduleAccess(role, 'plantings') === 'view' || !roleCanWrite;
+  const isViewOnly = levelIn(access, 'plantings') === 'view' || !roleCanWrite;
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(new Set());
   // After a save the record is expanded; no panel opens, so it shows where its kvartal panel is open (P:13544, gate G-1).
   const drawer = usePlantingDrawer(farmId, (planting) =>

@@ -1030,8 +1030,8 @@ function writeType(request: Request, farmId: string, body: TypeBody, edited: Tar
 }
 
 export const taraHandlers = [
-  http.get(`${v1}/tara/types`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/tara/types`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     return paged(
       typeRows(
@@ -1042,14 +1042,14 @@ export const taraHandlers = [
     );
   }),
 
-  http.get(`${v1}/tara/summary`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/tara/summary`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     return ok({ locationCount: locationCount(farmsOf(request).map((farm) => farm.id)) });
   }),
 
-  http.get(`${v1}/tara/transfers`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/tara/transfers`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     return ok(
       transfers(
@@ -1059,8 +1059,8 @@ export const taraHandlers = [
     );
   }),
 
-  http.get(`${v1}/tara/balances`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/tara/balances`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const isAllFarms = !askedFarmId(request);
     return ok(
@@ -1072,8 +1072,8 @@ export const taraHandlers = [
     );
   }),
 
-  http.get(`${v1}/tara/types/:id/places`, ({ request, params }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/tara/types/:id/places`, async ({ request, params }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const type = db.taraTypes.find((item) => item.id === params.id);
     if (!type) return apiError(404, 'NOT_FOUND', 'Tara type not found');
@@ -1087,8 +1087,8 @@ export const taraHandlers = [
     );
   }),
 
-  http.get(`${v1}/tara/receipts`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/tara/receipts`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     // A farm outside the user scope is refused (gate B11c G-20).
     const asked = askedFarmId(request);
@@ -1104,8 +1104,8 @@ export const taraHandlers = [
     );
   }),
 
-  http.get(`${v1}/tara/receipts/:id`, ({ request, params }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/tara/receipts/:id`, async ({ request, params }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const move = db.taraMoves.find((item) => item.id === params.id);
     if (!move) return apiError(404, 'NOT_FOUND', 'Receipt not found');
@@ -1117,7 +1117,7 @@ export const taraHandlers = [
   }),
 
   http.post(`${v1}/tara/receipts/preview`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = draftBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', 'Invalid draft');
@@ -1127,14 +1127,14 @@ export const taraHandlers = [
   // «Qəbzi yaz» (P:11665-11692): the receipt, a kocur's or qayıt's receiving-farm type, an itki's Ziyan row, an alış's
   // Sərmayə record; audit «tara qəbzi».
   http.post(`${v1}/tara/receipts`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const parsed = moveBody.safeParse(await request.json());
     if (!parsed.success) return apiError(422, 'VALIDATION', 'Invalid receipt');
     // A money record or a kassa deposit (BR-50, Q467 b) is a finance write (owner Q3, gate B11d2 G-4): Sahib and
     // Mühasib only.
     if (parsed.data.money || (parsed.data.depositQepik ?? 0) > 0) {
-      const noFinance = guard(request, FINANCE_WRITERS);
+      const noFinance = await guard(request, FINANCE_WRITERS);
       if (noFinance) return noFinance;
     }
     const refusal = taraMoveRefusal(request, parsed.data);
@@ -1143,7 +1143,7 @@ export const taraHandlers = [
   }),
 
   http.post(`${v1}/tara/counts/preview`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = countDraft.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', 'Invalid count draft');
@@ -1152,7 +1152,7 @@ export const taraHandlers = [
 
   // «Tara sayımı» save (P:11701-11708): a `sayim` receipt dated today; a shortfall writes a Ziyan row; audit «tara sayımı».
   http.post(`${v1}/tara/counts`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const parsed = countBody.safeParse(await request.json());
     if (!parsed.success) return apiError(422, 'VALIDATION', 'Invalid count');
@@ -1219,7 +1219,7 @@ export const taraHandlers = [
 
   // The type form checks (P:11712-11721): duplicate, similar material, unit options (AN-90, new need).
   http.post(`${v1}/tara/types/preview`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = typeDraft.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', 'Invalid type draft');
@@ -1228,7 +1228,7 @@ export const taraHandlers = [
 
   // «Yadda saxla» on a new type (P:11724-11738).
   http.post(`${v1}/tara/types`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = typeBody.extend({ farmId: z.string() }).safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', 'Invalid type');
@@ -1240,7 +1240,7 @@ export const taraHandlers = [
 
   // «Yadda saxla» on an edit (P:11735): name, unit, price, note, life; the farm and «Aktiv» stay.
   http.put(`${v1}/tara/types/:id`, async ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = typeBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', 'Invalid type');
@@ -1253,8 +1253,8 @@ export const taraHandlers = [
   }),
 
   // «Sil» (P:11739-11740): only a type no receipt names; the backend writes the audit «silindi».
-  http.delete(`${v1}/tara/types/:id`, ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+  http.delete(`${v1}/tara/types/:id`, async ({ request, params }) => {
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const type = db.taraTypes.find((item) => item.id === params.id);
     if (!type) return apiError(404, 'NOT_FOUND', 'Tara type not found');
@@ -1270,7 +1270,7 @@ export const taraHandlers = [
 
   // «Aktiv» / «Deaktiv» (P:11489-11491); the backend writes the audit «aktivləşdirildi / deaktiv edildi».
   http.patch(`${v1}/tara/types/:id`, async ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = toggleBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', 'active is required');

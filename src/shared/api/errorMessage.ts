@@ -4,7 +4,6 @@ import { isApiError, type ApiErrorCode } from './ApiError';
 const MESSAGE_BY_CODE: Partial<Record<ApiErrorCode, ParseKeys>> = {
   NETWORK: 'common.errors.network',
   UNAVAILABLE: 'common.errors.unavailable',
-  FORBIDDEN: 'common.errors.forbidden',
   FORBIDDEN_SCOPE: 'common.errors.forbidden',
   NOT_FOUND: 'common.errors.notFound',
   STALE_UPDATE: 'common.errors.stale',

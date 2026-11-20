@@ -1,11 +1,10 @@
 // Error codes from the backend registry (CONVENTIONS K-10, openapi `ApiErrorCode`) plus two client-side codes:
-// NETWORK (no response) and CONTRACT (response did not match the expected schema). FORBIDDEN is not in the backend
-// registry (its 403 is FORBIDDEN_SCOPE); it stays until the module slices (BW8b ..) move the login form and the mocks.
+// NETWORK (no response) and CONTRACT (response did not match the expected schema). The only 403 is FORBIDDEN_SCOPE
+// (cmp-core #7; the login form and the mocks moved in group RE5).
 export const API_ERROR_CODES = [
   'BAD_REQUEST',
   'VALIDATION',
   'UNAUTHORIZED',
-  'FORBIDDEN',
   'FORBIDDEN_SCOPE',
   'NOT_FOUND',
   'STALE_UPDATE',

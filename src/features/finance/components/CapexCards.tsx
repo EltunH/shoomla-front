@@ -2,8 +2,11 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { Pencil } from 'lucide-react';
 import { useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCurrentUser } from '@/features/auth';
-import { useInitialInvestmentQuery, useSetInitialInvestmentMutation } from '@/features/farm-scope';
+import {
+  useAccess,
+  useInitialInvestmentQuery,
+  useSetInitialInvestmentMutation,
+} from '@/features/farm-scope';
 import { fromScaled, QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
@@ -62,7 +65,7 @@ export function CapexCards({
  */
 function InitialCapital({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
+  const access = useAccess();
   const read = useInitialInvestmentQuery(farmId);
   const save = useSetInitialInvestmentMutation();
   const amount = read.data ? (read.data.amount ?? 0) : undefined;
@@ -73,7 +76,7 @@ function InitialCapital({ farmId }: { farmId: string | null }) {
     farmId !== null &&
     token !== null &&
     amount !== undefined &&
-    financePermissions(role).canEditCapital;
+    financePermissions(access).canEditCapital;
   const [draft, setDraft] = useState<string | null>(null);
   const [isInvalid, setIsInvalid] = useState(false);
   const [isClearing, setIsClearing] = useState(false);

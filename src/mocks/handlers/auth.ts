@@ -4,7 +4,7 @@ import { env } from '@/shared/config/env';
 import { db } from '../db';
 import { MOCK_PASSWORD, USERS } from '../fixtures';
 import { apiError, noContent, ok } from '../respond';
-import { customRoleName, roleOn, seesAModule } from '../roles';
+import { customRoleName, permissionOf, roleOn, seesAModule } from '../roles';
 import { accountFromRequest, issueSession, refreshCookie } from '../session';
 import { ACCOUNTS, PASSWORD_LINKS } from '../users';
 
@@ -35,13 +35,13 @@ export const authHandlers = [
     }
     // After a correct password a deactivated account says so (owner OQ-7 a; NOT IN BACKEND YET, AN-279).
     if (!meta.active) {
-      return apiError(403, 'FORBIDDEN', 'Account deactivated', { rule: '3.1-deactivated' });
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Account deactivated', { rule: '3.1-deactivated' });
     }
     // Refused only when the user's roles see no module on any of its farms (P:16727-16732, «heç bir modul icazəsi
     // verilməyib»; group RE4, owner Q490 a; AN-313): the roles in the details, a created role with its name.
     if (!user.farms.some((farm) => seesAModule(user, farm.id))) {
       const roles = [...new Set(user.farms.map((farm) => roleOn(user, farm.id)))];
-      return apiError(403, 'FORBIDDEN', 'The roles see no module', {
+      return apiError(403, 'FORBIDDEN_SCOPE', 'The roles see no module', {
         rule: 'role-no-module',
         details: { roles: roles.map((role) => ({ role, name: customRoleName(role) })) },
       });
@@ -100,7 +100,8 @@ export const authHandlers = [
 
   // openapi `MeResponseDTO`: `periodLockDelegate` (Z-20) and the organisation from the account record, `allFarms` from
   // the empty scope (BW8d4). Only the farms where the user's role sees a module (group RE4, owner Q490 a; AN-313); a
-  // created role adds its `roleName`.
+  // created role adds its `roleName`. `permissions`: the caller's level per module and toggles on each of those farms
+  // (group RE5, AN-314, pending BR-13).
   http.get(`${base}/me`, ({ request }) => {
     const user = accountFromRequest(request);
     const meta = user ? ACCOUNTS[user.id] : undefined;
@@ -118,6 +119,7 @@ export const authHandlers = [
       allFarms: user.farmIds.length === 0,
       periodLockDelegate: meta.periodLockDelegate,
       ...(roleName === null ? {} : { roleName }),
+      permissions: farms.map((farm) => permissionOf(user, farm.id)),
     });
   }),
 ];

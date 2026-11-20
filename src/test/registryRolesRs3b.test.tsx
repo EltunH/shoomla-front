@@ -6,7 +6,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
-import { moduleAccess, roleSchema } from '@/features/auth';
+import { defaultLevel, roleSchema } from '@/features/auth';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
@@ -199,7 +199,7 @@ describe('RS3b mock rules (GET /v1/roles, 3.02-users.md:70, AN-12, AN-267)', () 
     for (const row of data ?? []) {
       const role = roleSchema.parse(row.role);
       expect(row.modules).toEqual(
-        Object.fromEntries(MODULES.map((module) => [module, word[moduleAccess(role, module)]])),
+        Object.fromEntries(MODULES.map((module) => [module, word[defaultLevel(role, module)]])),
       );
     }
   });

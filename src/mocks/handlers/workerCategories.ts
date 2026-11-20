@@ -207,8 +207,8 @@ function ratesOf(rate: number | null | undefined, rateFemale: number | null | un
 export const workerCategoriesHandlers = [
   // The orchard's categories in registry order; no `farmId` = every held orchard («Bütün bağlar», AN-5); the crew
   // pickers read the same rows (`active`, `kind`); a deleted one is not listed, records keep its name (Q450 a).
-  http.get(`${v1}/worker-categories`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/worker-categories`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const asked = askedFarmId(request);
     const farms = asked ? [asked] : (heldFarmsOf(request) ?? []).map((farm) => farm.id);
@@ -223,12 +223,12 @@ export const workerCategoriesHandlers = [
 
   // «Yeni işçi kateqoriyası» (P:16551-16558): stamped with the form's orchard; a day-wage category (`kind` DAILY).
   http.post(`${v1}/worker-categories`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = createSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const { clientUuid, farmId } = body.data;
-    if (!holdsFarm(request, farmId)) return apiError(403, 'FORBIDDEN', 'Farm not held');
+    if (!holdsFarm(request, farmId)) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm not held');
     // «Sending the same clientUuid again returns the category it created» (openapi).
     const retry = WORKER_CATEGORIES.find((item) => item.id === db.createdByClient.get(clientUuid));
     if (retry) return ok(view(retry, request), 201);
@@ -261,7 +261,7 @@ export const workerCategoriesHandlers = [
 
   // The edit form and the status switch: name, rates, schedule (null = general), `active`; the kind never (:77).
   http.patch(`${v1}/worker-categories/:id`, async ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = updateSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -304,8 +304,8 @@ export const workerCategoriesHandlers = [
   }),
 
   // B3: an open wage balance blocks; a category any record names is soft-deleted, a free one removed.
-  http.delete(`${v1}/worker-categories/:id`, ({ request, params }) => {
-    const denied = guard(request, DELETERS);
+  http.delete(`${v1}/worker-categories/:id`, async ({ request, params }) => {
+    const denied = await guard(request, DELETERS);
     if (denied) return denied;
     const current = findCategory(request, params.id);
     if (!current || current.farmId !== askedFarmId(request)) {
@@ -326,8 +326,8 @@ export const workerCategoriesHandlers = [
     return ok(deleted);
   }),
 
-  http.get(`${v1}/worker-categories/:id/delete-impact`, ({ request, params }) => {
-    const denied = guard(request, DELETERS);
+  http.get(`${v1}/worker-categories/:id/delete-impact`, async ({ request, params }) => {
+    const denied = await guard(request, DELETERS);
     if (denied) return denied;
     const current = findCategory(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Worker category not found');

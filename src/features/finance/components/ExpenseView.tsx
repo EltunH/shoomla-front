@@ -1,6 +1,6 @@
 import { useState } from 'react';
+import { useAccess } from '@/features/farm-scope';
 import { useTranslation } from 'react-i18next';
-import { useCurrentUser } from '@/features/auth';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { ErrorState, ListSkeleton } from '@/shared/ui';
 import { EXPENSE_FIRST, EXPENSE_MORE } from '../api/financeApi';
@@ -22,8 +22,7 @@ import { VoidExpenseDialog } from './VoidExpenseDialog';
  */
 export function ExpenseView({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
-  const { canWrite } = financePermissions(role);
+  const { canWrite } = financePermissions(useAccess());
   const [filters, setFilters] = useState<ExpenseFilters>(EMPTY_FILTERS);
   const [payableLimit, setPayableLimit] = useState(EXPENSE_FIRST);
   const [restLimit, setRestLimit] = useState(EXPENSE_FIRST);

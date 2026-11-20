@@ -221,6 +221,8 @@ describe('D4-1 .. D4-4 the list', () => {
         'allFarms',
         'farmIds',
         'farms',
+        // The caller's levels and toggles per farm, a frontend extra until BR-13 (group RE5, AN-314).
+        'permissions',
       ].toSorted(),
     );
     expect(owner.data).toMatchObject({ orgId: 'org-main', allFarms: true, farmIds: [] });

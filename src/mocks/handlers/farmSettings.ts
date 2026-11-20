@@ -1,12 +1,12 @@
 import { http } from 'msw';
 import { z } from 'zod';
-import type { Role } from '@/features/auth';
+import { isSystemRole, type Role } from '@/features/auth';
 import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
 import { db } from '../db';
 import { FARM_SETTINGS, SETTING_DEFAULTS, settingOf, USERS, type SettingKey } from '../fixtures';
 import { apiError, ok } from '../respond';
-import { askedFarmId, userFromRequest } from '../session';
+import { askedFarmId, guard, toggleOnRequest, userFromRequest } from '../session';
 import { ACCOUNTS } from '../users';
 import { pendingSalaryMonths } from './finance';
 
@@ -91,7 +91,7 @@ function defaultsAnswer() {
  * (AN-273). The mock keeps its own field names inside (`payPeriod`, `payDay`, `salaryStart`). The lock notice of a
  * delegate's forward move goes to the owner only (Z-20, BE farm-settings.service.ts:497-507; null to every other role).
  */
-export function settingsResponse(farmId: string, role?: Role) {
+export function settingsResponse(farmId: string, role?: string) {
   const row = FARM_SETTINGS[farmId];
   if (!row) return null;
   const value = <K extends SettingKey>(key: K) => settingOf(farmId, key);
@@ -166,6 +166,8 @@ const SEES: Record<
   VIEWER: { work: true, attendance: false, materials: true, salaries: false },
 };
 
+const NO_COUNTS = { work: false, attendance: false, materials: false, salaries: false };
+
 /** The last day of a `YYYY-MM` month. */
 const monthEnd = (month: string) => {
   const [year = 0, number = 1] = month.split('-').map(Number);
@@ -176,8 +178,9 @@ const monthEnd = (month: string) => {
  * What a lock on `lockDate` leaves unfinished in the closed period (S16:169, `OpenItemsDTO`); zeros when the lock is
  * cleared; null for a count the role does not read.
  */
-function openItems(farmId: string, lockDate: string | null, role: Role) {
-  const sees = SEES[role];
+function openItems(farmId: string, lockDate: string | null, role: string) {
+  // A role the Sahib created reads no count until the backend's open items follow its levels (group RE5).
+  const sees = isSystemRole(role) ? SEES[role] : NO_COUNTS;
   const counts = openCounts(farmId, lockDate);
   return {
     pendingWorkRows: sees.work ? counts.pendingWorkRows : null,
@@ -306,11 +309,12 @@ export const farmSettingsHandlers = [
   // «İlkin sərmayə» (Y11, AN-113; BE farm-settings.service.ts:357-403, BW8d5): one farm's figure (null until written)
   // with the farm settings token, or for `all` the sum over the caller's farms (null when none wrote one), no token.
   // Finance READ to read; the figure itself is kept in `db.initialCapital` (the capex summary sums it too, BW8j).
-  http.get(`${env.apiBaseUrl}/v1/farm-settings/initial-investment`, ({ request }) => {
+  http.get(`${env.apiBaseUrl}/v1/farm-settings/initial-investment`, async ({ request }) => {
+    // Finance READ on the asked farm (group RE5: the farm's level, not the role code).
+    const denied = await guard(request, FINANCE_READERS, { module: 'finance' });
+    if (denied) return denied;
     const user = userFromRequest(request);
     if (!user) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
-    if (!FINANCE_READERS.includes(user.role))
-      return apiError(403, 'FORBIDDEN_SCOPE', 'No finance read');
     const farmId = askedFarmId(request);
     if (farmId === null) {
       const written = user.farms
@@ -403,7 +407,12 @@ export const farmSettingsHandlers = [
     if (!body.success) return apiError(422, 'VALIDATION', 'Invalid body');
     if (user.role === 'OWNER') return setLock(request, user.role, body.data);
     const meta = ACCOUNTS[user.id];
-    if (!meta?.periodLockDelegate || !meta.active)
+    // The person grant (Z-20 b) or the role's «Dövrü bağlaya bilər» on every farm the move names (owner Q489 a, group
+    // RE5; pending BR-10).
+    const named = [body.data.farmId, ...(body.data.alsoFarms ?? []).map((farm) => farm.farmId)];
+    const granted =
+      meta?.periodLockDelegate === true || toggleOnRequest(request, 'finance.LOCK_PERIOD', named);
+    if (!granted || !meta?.active)
       return apiError(403, 'FORBIDDEN_SCOPE', 'You are not allowed to perform this action');
     const { lockDate } = body.data;
     const targets = targetsOf(request, body.data);

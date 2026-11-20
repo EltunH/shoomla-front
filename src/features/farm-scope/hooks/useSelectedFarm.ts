@@ -1,4 +1,13 @@
-import { useCurrentUser, type FarmSummary } from '@/features/auth';
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo } from 'react';
+import {
+  accessOf,
+  authKeys,
+  useCurrentUser,
+  type Access,
+  type CurrentUser,
+  type FarmSummary,
+} from '@/features/auth';
 import { ALL_FARMS, useFarmScopeStore } from '../store/useFarmScopeStore';
 
 export type SelectedFarm = {
@@ -19,6 +28,17 @@ function resolveFarm(selection: string | null, farms: FarmSummary[], canSelectAl
   return farms.find((farm) => farm.status === 'ACTIVE') ?? farms[0] ?? null;
 }
 
+/** The header farm id of a user for a stored choice (null = «Bütün bağlar»), as `useSelectedFarm` resolves it. */
+export const selectedFarmIdOf = (
+  user: Pick<CurrentUser, 'farms' | 'farmIds'>,
+  selection: string | null,
+) => resolveFarm(selection, user.farms, user.farmIds.length === 0)?.id ?? null;
+
+/** The rights on the farm the app opens on after sign-in (the stored choice, else the first farm; P:16727-16732). */
+export const landingAccessOf = (
+  user: Pick<CurrentUser, 'role' | 'farms' | 'farmIds' | 'permissions'>,
+) => accessOf(user, selectedFarmIdOf(user, useFarmScopeStore.getState().selection));
+
 /** The orchard the whole UI is filtered by. A stale or out-of-scope stored choice falls back to the first farm. */
 export function useSelectedFarm(): SelectedFarm {
   const user = useCurrentUser();
@@ -36,4 +56,27 @@ export function useSelectedFarm(): SelectedFarm {
     canSelectAll,
     select,
   };
+}
+
+/**
+ * The caller's rights on the screen (group RE5, AN-314): those of the header farm, or of every farm under «Bütün
+ * bağlar» (a module shows when one farm shows it, a write needs every farm).
+ */
+export function useAccess(): Access {
+  const user = useCurrentUser();
+  const { farmId } = useSelectedFarm();
+  return useMemo(() => accessOf(user, farmId), [user, farmId]);
+}
+
+/** A header farm switch reads the caller's permissions again (group RE5, owner Q492 a). Mounted once, in the shell. */
+export function useRereadOnFarmSwitch() {
+  const queryClient = useQueryClient();
+  useEffect(
+    () =>
+      useFarmScopeStore.subscribe((state, previous) => {
+        if (state.selection !== previous.selection)
+          void queryClient.invalidateQueries({ queryKey: authKeys.me() });
+      }),
+    [queryClient],
+  );
 }

@@ -2,8 +2,14 @@ import { Pencil, Sprout, Trash2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate } from 'react-router';
-import { moduleAccess, useCurrentUser } from '@/features/auth';
-import { termVars, useFarmSettingsQuery, useSelectedFarm, useTerm } from '@/features/farm-scope';
+import { levelIn } from '@/features/auth';
+import {
+  termVars,
+  useAccess,
+  useFarmSettingsQuery,
+  useSelectedFarm,
+  useTerm,
+} from '@/features/farm-scope';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useInFlight } from '@/shared/lib/useInFlight';
@@ -378,16 +384,16 @@ export function ParcelDetailView({
   fieldMaterials?: ParcelFieldSlot;
   rowMaterials?: ParcelRowMaterialsSlot;
 }) {
-  const { role } = useCurrentUser();
+  const access = useAccess();
   const { farm, farms } = useSelectedFarm();
-  const { canWrite } = landPermissions(role);
+  const { canWrite } = landPermissions(access);
   return (
     <ParcelDetailLoader
       farmId={farm?.id ?? null}
       scope={farm ? [farm] : farms}
       parcelId={parcelId}
       roleCanWrite={canWrite}
-      isViewOnly={moduleAccess(role, 'orchards') === 'view' || !canWrite}
+      isViewOnly={levelIn(access, 'orchards') === 'view' || !canWrite}
       plantings={plantings}
       fieldMaterials={fieldMaterials}
       rowMaterials={rowMaterials}

@@ -3,8 +3,8 @@ import { Dot, Info, StickyNote } from 'lucide-react';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { canSee, useCurrentUser } from '@/features/auth';
-import { termVars, useTerm } from '@/features/farm-scope';
+import { canSee } from '@/features/auth';
+import { termVars, useAccess, useTerm } from '@/features/farm-scope';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { formatNumber, formatOneDecimal, formatQuantity } from '@/shared/lib/format';
@@ -42,7 +42,7 @@ export function ParcelRowMaterials({
   canWrite: boolean;
 }) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
+  const access = useAccess();
   // The parcel's own orchard term, also under «Bütün bağlar» (owner Q128).
   const terms = termVars(useTerm(farmId));
   const [moving, setMoving] = useState<{
@@ -149,7 +149,7 @@ export function ParcelRowMaterials({
             <span>
               {t('materials.rowShare.info', terms)}{' '}
               {/* A link only for a role with «Sahə işləri» (as owner Q115 b); the prototype links for every role. */}
-              {canSee(role, 'fieldWork') ? (
+              {canSee(access, 'fieldWork') ? (
                 <Link to={MODULE_PATHS.fieldWork} className="font-bold text-info underline">
                   {link}
                 </Link>

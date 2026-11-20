@@ -10,6 +10,7 @@ import {
   useSessionStore,
   type CurrentUser,
 } from '@/features/auth';
+import { landingAccessOf } from '@/features/farm-scope';
 import { useTranslation } from 'react-i18next';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { toast } from '@/shared/ui';
@@ -29,7 +30,7 @@ export function LoginPage() {
   const [hadSession] = useState(() => useSessionStore.getState().accessToken !== null);
 
   const handleSuccess = (user: CurrentUser) => {
-    const landing = landingModule(user.role);
+    const landing = landingModule(landingAccessOf(user));
     // A role without any module may not sign in: the prototype's toast, the session ends (P:16730-16731, AR-28).
     if (!landing) {
       // Green like the prototype's `_toastKind` makes this text (P:7538, gate AR-28 G-1).

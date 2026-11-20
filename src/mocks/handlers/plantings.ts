@@ -438,8 +438,8 @@ function farmSummary(farmId: string) {
 }
 
 export const plantingsHandlers = [
-  http.get(`${v1}/plantings`, ({ request }) => {
-    const denied = guard(request, LIST_READERS);
+  http.get(`${v1}/plantings`, async ({ request }) => {
+    const denied = await guard(request, LIST_READERS);
     if (denied) return denied;
     const farmId = farmIdOf(request);
     if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
@@ -453,8 +453,8 @@ export const plantingsHandlers = [
   }),
 
   // KPI cards (AN-29, AN-30): one farm, or every farm of the user's scope without `farmId` («Bütün bağlar»).
-  http.get(`${v1}/plantings/kpis`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/plantings/kpis`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const farmId = farmIdOf(request);
     const scope = userFromRequest(request)?.farmIds ?? [];
@@ -467,8 +467,8 @@ export const plantingsHandlers = [
   }),
 
   // Before `/plantings/:id`, which would take «parcel-summary» as an id.
-  http.get(`${v1}/plantings/parcel-summary`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/plantings/parcel-summary`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const farmId = farmIdOf(request);
     if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
@@ -491,15 +491,15 @@ export const plantingsHandlers = [
     );
   }),
 
-  http.get(`${v1}/plantings/:id/seasons`, ({ request, params }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/plantings/:id/seasons`, async ({ request, params }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const card = cardOf(String(params.id), farmIdOf(request));
     return card ? ok(plantingSeasons(card)) : apiError(404, 'NOT_FOUND', 'Planting not found');
   }),
 
-  http.get(`${v1}/plantings/:id/row-trees`, ({ request, params }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/plantings/:id/row-trees`, async ({ request, params }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const found = findPlanting(params.id, farmIdOf(request));
     if (!found) return apiError(404, 'NOT_FOUND', 'Planting not found');
@@ -521,8 +521,8 @@ export const plantingsHandlers = [
     });
   }),
 
-  http.get(`${v1}/plantings/:id/delete-check`, ({ request, params }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/plantings/:id/delete-check`, async ({ request, params }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const found = findPlanting(params.id, farmIdOf(request));
     if (!found) return apiError(404, 'NOT_FOUND', 'Planting not found');
@@ -535,8 +535,8 @@ export const plantingsHandlers = [
     });
   }),
 
-  http.delete(`${v1}/plantings/:id`, ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+  http.delete(`${v1}/plantings/:id`, async ({ request, params }) => {
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const found = findPlanting(params.id, farmIdOf(request));
     if (!found) return apiError(404, 'NOT_FOUND', 'Planting not found');
@@ -559,8 +559,8 @@ export const plantingsHandlers = [
     return noContent();
   }),
 
-  http.get(`${v1}/plantings/:id`, ({ request, params }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/plantings/:id`, async ({ request, params }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const card = cardOf(String(params.id), farmIdOf(request));
     return card ? ok(card) : apiError(404, 'NOT_FOUND', 'Planting not found');
@@ -568,7 +568,7 @@ export const plantingsHandlers = [
 
   // AN-26 (inferred): the drawer's «Canlı hesablama»; NEW adds the sapling stock and the shortage (AN-32).
   http.post(`${v1}/plantings/preview`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = previewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -610,7 +610,7 @@ export const plantingsHandlers = [
   }),
 
   http.post(`${v1}/plantings`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = createBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -679,7 +679,7 @@ export const plantingsHandlers = [
   }),
 
   http.patch(`${v1}/plantings/:id`, async ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = updateBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -743,7 +743,7 @@ export const plantingsHandlers = [
   }),
 
   http.post(`${v1}/plantings/:id/losses`, async ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = lossBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -798,7 +798,7 @@ export const plantingsHandlers = [
   }),
 
   http.post(`${v1}/plantings/:id/moves`, async ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = moveBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -857,7 +857,7 @@ export const plantingsHandlers = [
   }),
 
   http.put(`${v1}/parcels/:id/maturity`, async ({ request, params }) => {
-    const denied = guard(request, SEASON_ADMINS);
+    const denied = await guard(request, SEASON_ADMINS);
     if (denied) return denied;
     const body = maturityBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -872,8 +872,8 @@ export const plantingsHandlers = [
 
   // AN-31 (inferred): the replant maximum on open. Free = the loss on rows a whole other planting has not taken (mock
   // seed `FULL_ROWS_LOSSES` = none free).
-  http.get(`${v1}/plantings/:id/losses/:lossId/replant-check`, ({ request, params }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/plantings/:id/losses/:lossId/replant-check`, async ({ request, params }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const found = findLoss(params.id, params.lossId, farmIdOf(request) ?? '');
     if (!found) return apiError(404, 'NOT_FOUND', 'Loss not found');
@@ -888,7 +888,7 @@ export const plantingsHandlers = [
   }),
 
   http.post(`${v1}/plantings/:id/losses/:lossId/replant`, async ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = replantBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -941,7 +941,7 @@ export const plantingsHandlers = [
 
   // 3.05 DELETE: a wrong loss is removed; a filled loss is not (409). The reason (AN-38) is trimmed, at least 5.
   http.delete(`${v1}/plantings/:id/losses/:lossId`, async ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = voidLossBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -953,7 +953,7 @@ export const plantingsHandlers = [
   }),
 
   http.post(`${v1}/plantings/:id/losses/:lossId/fill`, async ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = farmBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -966,8 +966,8 @@ export const plantingsHandlers = [
     return ok(cardOf(found.record.id, body.data.farmId));
   }),
 
-  http.get(`${v1}/seasons`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/seasons`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const farmId = farmIdOf(request);
     return paged(
@@ -977,8 +977,8 @@ export const plantingsHandlers = [
   }),
 
   // AN-140 (inferred): the close dialog's six checks for an end date, before the save.
-  http.get(`${v1}/seasons/:id/close-checks`, ({ request, params }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/seasons/:id/close-checks`, async ({ request, params }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const farmId = farmIdOf(request);
     const season = seasonOf(params.id, farmId);
@@ -990,7 +990,7 @@ export const plantingsHandlers = [
   }),
 
   http.post(`${v1}/seasons/:id/close`, async ({ request, params }) => {
-    const denied = guard(request, SEASON_ADMINS);
+    const denied = await guard(request, SEASON_ADMINS);
     if (denied) return denied;
     const body = closeBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -1037,7 +1037,7 @@ export const plantingsHandlers = [
   }),
 
   http.post(`${v1}/seasons/:id/reopen`, async ({ request, params }) => {
-    const denied = guard(request, SEASON_ADMINS);
+    const denied = await guard(request, SEASON_ADMINS);
     if (denied) return denied;
     const body = reopenBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -1070,8 +1070,8 @@ export const plantingsHandlers = [
     return ok(reopened);
   }),
 
-  http.get(`${v1}/seasons/:id/status`, ({ request, params }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/seasons/:id/status`, async ({ request, params }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const farmId = farmIdOf(request);
     const season = seasonOf(params.id, farmId);
@@ -1094,7 +1094,7 @@ export const plantingsHandlers = [
   http.put(
     `${v1}/farms/:farmId/varieties/:varietyId/harvest-window`,
     async ({ request, params }) => {
-      const denied = guard(request, SEASON_ADMINS);
+      const denied = await guard(request, SEASON_ADMINS);
       if (denied) return denied;
       const body = windowBody.safeParse(await request.json());
       if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -1107,7 +1107,7 @@ export const plantingsHandlers = [
 
   // AN-141 (inferred): «yığım bitdi» of a variety in the open season, today or removed, Sahib only (P:7328-7331).
   http.put(`${v1}/seasons/:id/varieties/:varietyId/done`, async ({ request, params }) => {
-    const denied = guard(request, SEASON_ADMINS);
+    const denied = await guard(request, SEASON_ADMINS);
     if (denied) return denied;
     const body = doneBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -1123,8 +1123,8 @@ export const plantingsHandlers = [
     return noContent();
   }),
 
-  http.get(`${v1}/finance/maya`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/finance/maya`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const seasonId = new URL(request.url).searchParams.get('seasonId') ?? '';
     if (!seasonOf(seasonId, farmIdOf(request))) {

@@ -2,9 +2,8 @@ import { AlertCircle, Receipt } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { useWriteErrorText } from '@/features/farm-scope';
+import { useAccess, useWriteErrorText } from '@/features/farm-scope';
 import { MILLI, QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
-import { useCurrentUser } from '@/features/auth';
 import { financePermissions, type TaraIncomeState } from '@/features/finance';
 import { todayIso } from '@/features/plantings';
 import { isApiError } from '@/shared/api';
@@ -119,7 +118,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
   const [lastAnswer, setLastAnswer] = useState<TaraMovePreview | undefined>();
   // The money toggles and the kassa deposit write finance records: a role without finance write gets the receipt alone
   // (gate G-4, owner Q467 b; owner Q3: write rules follow the backend RBAC, finance writes are Sahib and Mühasib, AC-7).
-  const canMoney = financePermissions(useCurrentUser().role).canWrite;
+  const canMoney = financePermissions(useAccess()).canWrite;
   // A hidden deposit counts as empty (owner Q90 a, gate B11d1 G-7): only a shown field sends or checks it.
   const depositSent = depositShownFor(form.kind, lastAnswer, canMoney)
     ? positive(form.deposit, QEPIK_PER_MANAT) || null

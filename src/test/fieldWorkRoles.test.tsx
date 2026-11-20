@@ -185,7 +185,7 @@ test('FW-19b B-6: a double click sends one cancel', async () => {
 test('FW-19b B-7: a refused cancel (403) shows the error and keeps the dialog', async () => {
   server.use(
     http.post(`${v1}/work-entries/:id/cancel`, () =>
-      HttpResponse.json({ error: { code: 'FORBIDDEN', message: 'no' } }, { status: 403 }),
+      HttpResponse.json({ error: { code: 'FORBIDDEN_SCOPE', message: 'no' } }, { status: 403 }),
     ),
   );
   const { user } = await openJournal(OPERATOR);

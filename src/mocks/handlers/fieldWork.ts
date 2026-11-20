@@ -30,7 +30,14 @@ import { FARM_SETTINGS, LAKES, PRODUCTS, settingOf, USERS } from '../fixtures';
 import { VARIETIES } from '../plantings';
 import { apiError, ok, page } from '../respond';
 import { isLocked, locked, workEntryFinanceRecords } from './finance';
-import { askedFarmId, guard, holdsFarm, seesMoney, userFromRequest } from '../session';
+import {
+  askedFarmId,
+  guard,
+  holdsFarm,
+  seesMoney,
+  toggleOnRequest,
+  userFromRequest,
+} from '../session';
 import { importNumber } from './materials';
 import { nextFinanceDocNo } from '../financeDocNo';
 
@@ -450,10 +457,11 @@ function wageOf(body: z.infer<typeof planBody>) {
 }
 
 /** Plan rules (S6:96-99, PF F-e); returns an error response or null. */
-function planViolation(body: z.infer<typeof planBody>, role: Role | undefined) {
-  // The piece rate is money too: the Operator keeps the day wage (Q24 default).
+function planViolation(body: z.infer<typeof planBody>, setsRate: boolean) {
+  // The rate and the piece pay need «Günlük haqqı dəyişə bilər» on the farm (owner Q456 b, Z-13, BR-18; group RE5):
+  // off for the Operator by default, which keeps the day wage (Q24 default).
   if (
-    role === 'OPERATOR' &&
+    !setsRate &&
     (body.workers.some((line) => line.rate !== undefined) || body.payMode === 'PIECE')
   ) {
     return apiError(422, 'VALIDATION', 'Operator cannot set a rate', { rule: '3.6.4-rate' });
@@ -1022,8 +1030,8 @@ export const fieldWorkHandlers = [
   // (S3 RS1, AN-245): the registry and the pickers read one list each.
 
   // Machinery module option lists (W5a / W5b, S12:228): live units and tanks of the farm, no money.
-  http.get(`${v1}/machines/options`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/machines/options`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const farmId = farmIdOf(request);
     if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
@@ -1039,8 +1047,8 @@ export const fieldWorkHandlers = [
   }),
 
   // Lake options for the water fact (AN-69): unlike `/v1/lakes`, readable by the Operator who completes irrigation.
-  http.get(`${v1}/lakes/options`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/lakes/options`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const farmId = farmIdOf(request);
     if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
@@ -1052,16 +1060,16 @@ export const fieldWorkHandlers = [
     );
   }),
 
-  http.get(`${v1}/fuel-tanks/options`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/fuel-tanks/options`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const farmId = farmIdOf(request);
     if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
     return ok(tankOptions(farmId, db.fuelIssues));
   }),
 
-  http.get(`${v1}/work-entries`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/work-entries`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const query = params(request);
     const scope = scopeOf(request);
@@ -1104,8 +1112,8 @@ export const fieldWorkHandlers = [
   }),
 
   // Before `/work-entries/:id`, which would otherwise take «attendance» as an id.
-  http.get(`${v1}/work-entries/attendance`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/work-entries/attendance`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const month = params(request).get('month') ?? '';
     if (!/^\d{4}-\d{2}$/.test(month)) {
@@ -1122,15 +1130,15 @@ export const fieldWorkHandlers = [
     );
   }),
 
-  http.get(`${v1}/work-entries/:id`, ({ request, params: route }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/work-entries/:id`, async ({ request, params: route }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const found = findEntry(route.id, farmIdOf(request));
     return found ? ok(served(found, request)) : apiError(404, 'NOT_FOUND', 'Work entry not found');
   }),
 
   http.post(`${v1}/work-entries/preview`, async ({ request }) => {
-    const denied = guard(request, PLANNERS);
+    const denied = await guard(request, PLANNERS);
     if (denied) return denied;
     const body = planBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -1173,7 +1181,7 @@ export const fieldWorkHandlers = [
   }),
 
   http.post(`${v1}/work-entries`, async ({ request }) => {
-    const denied = guard(request, PLANNERS);
+    const denied = await guard(request, PLANNERS);
     if (denied) return denied;
     const body = createBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -1185,7 +1193,10 @@ export const fieldWorkHandlers = [
         retry.map((item) => served(item, request)),
         201,
       );
-    const violation = planViolation(body.data, roleOf(request));
+    const violation = planViolation(
+      body.data,
+      toggleOnRequest(request, 'fieldWork.SET_DAY_RATE', [body.data.farmId]),
+    );
     if (violation) return violation;
     // R-52 (S16 #21): a plan on a closed day could never be completed.
     if (isLocked(body.data.farmId, body.data.businessDate)) {
@@ -1305,7 +1316,7 @@ export const fieldWorkHandlers = [
   }),
 
   http.post(`${v1}/work-entries/:id/complete-preview`, async ({ request, params: route }) => {
-    const denied = guard(request, PLANNERS);
+    const denied = await guard(request, PLANNERS);
     if (denied) return denied;
     const body = previewCompleteBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -1347,7 +1358,7 @@ export const fieldWorkHandlers = [
   }),
 
   http.post(`${v1}/work-entries/:id/complete`, async ({ request, params: route }) => {
-    const denied = guard(request, PLANNERS);
+    const denied = await guard(request, PLANNERS);
     if (denied) return denied;
     const body = completeBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -1650,7 +1661,7 @@ export const fieldWorkHandlers = [
   // PHI lot handled / taken back by the Sahib or Menecer (AN-73, owner Q37 b; P:15306): reason ≥ 5 to resolve, none
   // to undo.
   http.put(`${v1}/work-entries/:id/phi-resolution`, async ({ request, params: route }) => {
-    const denied = guard(request, MANAGERS);
+    const denied = await guard(request, MANAGERS, { toggle: 'fieldWork.RESOLVE_PHI' });
     if (denied) return denied;
     const body = phiResolutionBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -1672,8 +1683,8 @@ export const fieldWorkHandlers = [
     return ok(served(updated, request));
   }),
 
-  http.delete(`${v1}/work-entries/:id/phi-resolution`, ({ request, params: route }) => {
-    const denied = guard(request, MANAGERS);
+  http.delete(`${v1}/work-entries/:id/phi-resolution`, async ({ request, params: route }) => {
+    const denied = await guard(request, MANAGERS, { toggle: 'fieldWork.RESOLVE_PHI' });
     if (denied) return denied;
     const found = findEntry(route.id, askedFarmId(request));
     if (!found?.phi) return apiError(404, 'NOT_FOUND', 'No PHI harvest');
@@ -1686,7 +1697,7 @@ export const fieldWorkHandlers = [
   // Write or correct the water fact after completion (AN-68, P:15315); Sahib and Menecer (owner Q30 b); a
   // correction needs a reason.
   http.put(`${v1}/work-entries/:id/water`, async ({ request, params: route }) => {
-    const denied = guard(request, MANAGERS);
+    const denied = await guard(request, MANAGERS);
     if (denied) return denied;
     const body = waterBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -1713,8 +1724,8 @@ export const fieldWorkHandlers = [
     return ok(served(updated, request));
   }),
 
-  http.get(`${v1}/attendance-days`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/attendance-days`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const query = params(request);
     const [from, to] = [query.get('from') ?? '', query.get('to') ?? ''];
@@ -1729,7 +1740,7 @@ export const fieldWorkHandlers = [
   }),
 
   http.put(`${v1}/attendance-days/:day`, async ({ request, params: route }) => {
-    const denied = guard(request, PLANNERS);
+    const denied = await guard(request, PLANNERS);
     if (denied) return denied;
     const body = attendanceBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -1791,7 +1802,7 @@ export const fieldWorkHandlers = [
   }),
 
   http.post(`${v1}/attendance-days/:day/approve`, async ({ request, params: route }) => {
-    const denied = guard(request, ['OWNER']);
+    const denied = await guard(request, ['OWNER']);
     if (denied) return denied;
     const body = z.object({ farmId: z.string() }).safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -1814,7 +1825,7 @@ export const fieldWorkHandlers = [
 
   // The Operator cancels too (owner FW-19, AN-185; backend 3.06 lists Sahib / Menecer only).
   http.post(`${v1}/work-entries/:id/cancel`, async ({ request, params: route }) => {
-    const denied = guard(request, PLANNERS);
+    const denied = await guard(request, PLANNERS, { toggle: 'fieldWork.CANCEL_PLAN' });
     if (denied) return denied;
     const body = cancelBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -1832,7 +1843,7 @@ export const fieldWorkHandlers = [
   // NOT IN BACKEND YET (AN-201): the journal import «köhnə qeyd». A dry run answers per row; a write re-runs the rules
   // and is all or nothing; each new row is a completed line with no plan, money, stock or attendance (P:9547-9557).
   http.post(`${v1}/imports/work-entries`, async ({ request }) => {
-    const denied = guard(request, PLANNERS);
+    const denied = await guard(request, PLANNERS);
     if (denied) return denied;
     const body = importBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));

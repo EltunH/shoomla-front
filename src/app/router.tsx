@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
-import { RequireModule } from '@/features/auth';
+import { RequireModule } from '@/features/farm-scope';
 import { ModulePlaceholderPage } from '@/pages/ModulePlaceholderPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { MODULE_PATHS, MODULES, ROUTES, type ModuleId } from '@/shared/config/routes';

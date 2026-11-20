@@ -1,11 +1,19 @@
-import { moduleAccess, roleSchema, type Role } from '@/features/auth';
+import {
+  DEFAULT_TOGGLES,
+  defaultAccess,
+  defaultLevel,
+  roleSchema,
+  TOGGLES,
+  type FarmAccess,
+  type Role,
+} from '@/features/auth';
 import { MODULES, type ModuleId } from '@/shared/config/routes';
 import { USERS, type MockRoleId, type MockUser } from './fixtures';
 import { ACCOUNTS } from './users';
 
 // Mock store of the per-farm role matrix (group RE, owner Q458 b, Müzakirə 2026-11-19 1b; AN-308, AN-309, pending
 // BR-10): one matrix per farm, seeded on its first read with the defaults of a new farm (1e; draft «Prototype default
-// matrix», the app's levels `moduleAccess`, P:7864-7869; the Menecer's = owner Q3, Q491 a) and the draft's «Toggle
+// matrix», the app's `defaultLevel`, P:7864-7869; the Menecer's = owner Q3, Q491 a) and the draft's «Toggle
 // defaults» (RE2). Each role row of a farm carries its own concurrency token (3.0.4 pattern). The backend writes the
 // audit row; the mock keeps it structured. The roles the Sahib creates (group RE3, owner Q482 a; AN-310) are the
 // organisation's: a column of «Görmür» on each of its farms, removed from all of them on delete.
@@ -23,48 +31,11 @@ const LEVEL = { none: 'NONE', view: 'VIEW', full: 'FULL' } as const;
 const SEEDED_AT = '2026-11-20T00:00:00.000Z';
 
 /**
- * Which module carries which «əlavə icazə» (owner Q483 a): field work the day rate, the plan cancel and the PHI close;
- * finance the money amounts (not a write right, Q488 a) and the period close; Reyestr the salary; «Silə bilər» under
- * every module the app deletes in (parcels, plantings, tara types, write-offs, parties / catalogues). The Reyestr salary
- * and delete are not bound to Tam either (Q575 c): the Mühasib keeps them with Reyestr «Baxır» (Q268 a, Q301 a, W8-26).
+ * Which module carries which «əlavə icazə» (owner Q483 a; the app's `TOGGLES`): field work the day rate, the plan cancel
+ * and the PHI close; finance the money amounts (not a write right, Q488 a) and the period close; Reyestr the salary;
+ * «Silə bilər» under every module the app deletes in. The Reyestr salary and delete are not bound to Tam either (Q575 c).
  */
-export const TOGGLE_LAYOUT: readonly { module: ModuleId; key: string; requiresFull: boolean }[] = [
-  { module: 'orchards', key: 'DELETE', requiresFull: true },
-  { module: 'plantings', key: 'DELETE', requiresFull: true },
-  { module: 'fieldWork', key: 'SET_DAY_RATE', requiresFull: true },
-  { module: 'fieldWork', key: 'CANCEL_PLAN', requiresFull: true },
-  { module: 'fieldWork', key: 'RESOLVE_PHI', requiresFull: true },
-  { module: 'materials', key: 'DELETE', requiresFull: true },
-  { module: 'finance', key: 'SEE_MONEY', requiresFull: false },
-  { module: 'finance', key: 'LOCK_PERIOD', requiresFull: true },
-  { module: 'finance', key: 'DELETE', requiresFull: true },
-  { module: 'registry', key: 'SET_SALARY', requiresFull: false },
-  { module: 'registry', key: 'DELETE', requiresFull: false },
-];
-
-/**
- * The toggles on for a new farm, before the Tam rule (draft «Toggle defaults», today's per-feature role lists): the
- * Menecer day rate (`canSetWage`), plan cancel (Q461 a), PHI (Q37 b), the deletes of land / plantings / materials
- * (their writers), money; salary and period close off (W8-26, `canLock` Sahib only). The Mühasib money, finance delete,
- * salary and Reyestr delete (`canWriteSalary`, `DELETERS`). The Operator plan cancel only (Q461 a; day rate off Q456 b,
- * PHI off). The Aqronom nothing. Baxış money. Money = Maliyyə ≥ Baxır (P:7871, Q488 a).
- */
-const DEFAULT_ON: Record<Role, readonly string[]> = {
-  OWNER: TOGGLE_LAYOUT.map(({ module, key }) => `${module}.${key}`),
-  MANAGER: [
-    'orchards.DELETE',
-    'plantings.DELETE',
-    'fieldWork.SET_DAY_RATE',
-    'fieldWork.CANCEL_PLAN',
-    'fieldWork.RESOLVE_PHI',
-    'materials.DELETE',
-    'finance.SEE_MONEY',
-  ],
-  ACCOUNTANT: ['finance.SEE_MONEY', 'finance.DELETE', 'registry.SET_SALARY', 'registry.DELETE'],
-  AGRONOMIST: [],
-  OPERATOR: ['fieldWork.CANCEL_PLAN'],
-  VIEWER: ['finance.SEE_MONEY'],
-};
+export const TOGGLE_LAYOUT = TOGGLES;
 
 const matrices = new Map<string, MockRoleRow[]>();
 
@@ -88,7 +59,7 @@ export const roleToggleAudit: {
 
 const defaults = (role: Role) =>
   Object.fromEntries(
-    MODULES.map((module) => [module, LEVEL[moduleAccess(role, module)]]),
+    MODULES.map((module) => [module, LEVEL[defaultLevel(role, module)]]),
   ) as Record<ModuleId, MockRoleLevel>;
 
 /** A write toggle is never on while its module is below Tam (owner Q484 a). */
@@ -136,7 +107,7 @@ export function roleMatrixOf(farmId: string) {
         toggles: TOGGLE_LAYOUT.map((toggle) => ({
           ...toggle,
           on:
-            DEFAULT_ON[role].includes(`${toggle.module}.${toggle.key}`) &&
+            DEFAULT_TOGGLES[role].includes(`${toggle.module}.${toggle.key}`) &&
             allowedOn(toggle, modules),
         })),
       };
@@ -224,4 +195,40 @@ export function resetRoles() {
   customRoles.length = 0;
   customRoleAudit.length = 0;
   roleCopyAudit.length = 0;
+}
+
+const LOWER = { NONE: 'none', VIEW: 'view', FULL: 'full' } as const;
+
+/**
+ * The user's rights on a farm (group RE5, AN-314): its role there and that role's row of the farm's matrix; the Sahib
+ * every right. The guard, the money masks and `/me` read it.
+ */
+export function accessOn(user: MockUser, farmId: string): FarmAccess {
+  const role = roleOn(user, farmId);
+  if (role === 'OWNER') return defaultAccess('OWNER', farmId);
+  const row = roleMatrixOf(farmId).find((item) => item.role === role);
+  return {
+    farmId,
+    role,
+    modules: Object.fromEntries(
+      MODULES.map((module) => [module, LOWER[row?.modules[module] ?? 'NONE']]),
+    ) as FarmAccess['modules'],
+    toggles: (row?.toggles ?? [])
+      .filter((toggle) => toggle.on)
+      .map((toggle) => `${toggle.module}.${toggle.key}`),
+  };
+}
+
+/** `/me` `permissions` of one farm in the wire shape (AN-314): levels as the matrix sends them, the toggles that are on. */
+export function permissionOf(user: MockUser, farmId: string) {
+  const access = accessOn(user, farmId);
+  return {
+    farmId,
+    role: access.role,
+    modules: Object.fromEntries(MODULES.map((module) => [module, LEVEL[access.modules[module]]])),
+    toggles: access.toggles.map((toggle) => {
+      const [module = '', key = ''] = toggle.split('.');
+      return { module, key };
+    }),
+  };
 }

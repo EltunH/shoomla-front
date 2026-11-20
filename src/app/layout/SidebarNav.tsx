@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useMatch, useNavigate } from 'react-router';
 import { canSee, useCurrentUser, useLogoutMutation } from '@/features/auth';
+import { useAccess } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { LoadingLabel } from '@/shared/ui';
@@ -101,7 +102,7 @@ type SidebarNavProps = {
 
 export function SidebarNav({ onNavigate, isCollapsed = false }: SidebarNavProps) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
+  const access = useAccess();
   const navigate = useNavigate();
   const logout = useLogoutMutation();
   const isOnRegistry = useMatch(`${MODULE_PATHS.registry}/*`) !== null;
@@ -120,7 +121,7 @@ export function SidebarNav({ onNavigate, isCollapsed = false }: SidebarNavProps)
 
   return (
     <nav aria-label={t('shell.mainNav')} className="flex flex-col">
-      {MODULES.filter((module) => canSee(role, module)).map((module) => {
+      {MODULES.filter((module) => canSee(access, module)).map((module) => {
         const Icon = NAV_ICONS[module];
         const label = t(`shell.nav.${module}`);
         return (

@@ -2,8 +2,7 @@ import { Eye, X } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCurrentUser } from '@/features/auth';
-import { useSelectedFarm } from '@/features/farm-scope';
+import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { materialPermissions } from '@/features/materials';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
@@ -175,11 +174,11 @@ export function ExpenseRowActions({
   onVoid: () => void;
 }) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
+  const access = useAccess();
   const { canWrite } = useFinancePermissions();
   const { isAllFarms } = useSelectedFarm();
   // A purchase is voided in its orchard too (OQ-2 c).
-  const canVoidPurchase = materialPermissions(role).canWrite && !isAllFarms;
+  const canVoidPurchase = materialPermissions(access).canWrite && !isAllFarms;
   const canVoid =
     row.state !== 'VOID' &&
     row.source !== 'FIELD_WORK' &&

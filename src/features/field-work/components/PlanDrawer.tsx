@@ -16,8 +16,14 @@ import type { ParseKeys } from 'i18next';
 import { useEffect, useEffectEvent, useId, useMemo, useRef, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
-import { useCurrentUser } from '@/features/auth';
-import { termVars, useFarmLockDates, useTerm, useWriteErrorText } from '@/features/farm-scope';
+import { accessOf, useCurrentUser } from '@/features/auth';
+import {
+  termVars,
+  useAccess,
+  useFarmLockDates,
+  useTerm,
+  useWriteErrorText,
+} from '@/features/farm-scope';
 import { catalogPermissions, NewWorkerDialog, TaskTypeFormDialog } from '@/features/registry';
 import { isApiError } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
@@ -37,6 +43,7 @@ import {
 } from '@/shared/ui';
 import { useCreatePlanMutation } from '../api/useFieldWorkMutations';
 import { usePlanPreviewQuery } from '../api/useFieldWorkQueries';
+import { fieldWorkPermissions } from '../permissions';
 import {
   daysBefore,
   formatRate,
@@ -53,8 +60,6 @@ import { MachineFields } from './MachineFields';
 type PlanDrawerProps = {
   /** The header orchard: the drawer opens on it; «Bağ» may pick another of the user's orchards. */
   farmId: string;
-  /** Rates, line totals and the day wage are shown only to roles with finance read (PF F-12). */
-  seesMoney: boolean;
   onClose: () => void;
 };
 
@@ -184,7 +189,7 @@ const staffOf = (worker: WorkerValues, driverId: string) =>
 function toRequest(
   farmId: string,
   values: PlanFormValues,
-  seesMoney: boolean,
+  setsRate: boolean,
   taskType: (id: string) => TaskType | undefined,
 ): PlanRequest {
   const daily = values.workers.filter((worker) => worker.kind === 'DAILY');
@@ -197,7 +202,7 @@ function toRequest(
       categoryId: worker.categoryId,
       headcount: Number(worker.headcount),
       gender: worker.gender,
-      ...(seesMoney && !isPiece && worker.rate !== ''
+      ...(setsRate && !isPiece && worker.rate !== ''
         ? { rate: toScaled(worker.rate, QEPIK_PER_MANAT) }
         : {}),
     })),
@@ -237,7 +242,7 @@ function toRequest(
  * F1 «Yeni əməliyyat» (FIELD_WORK_SPEC 3.1), iteration 1. Head count, line totals, day wage and per-parcel share come
  * from `POST /v1/work-entries/preview` (AN-52); nothing is summed here.
  */
-export function PlanDrawer({ farmId: entryFarmId, seesMoney, onClose }: PlanDrawerProps) {
+export function PlanDrawer({ farmId: entryFarmId, onClose }: PlanDrawerProps) {
   const { t } = useTranslation();
   // «Bağ» picks the orchard the plan is for (P:5216, audit FW-22): everything below reads the chosen one (P:14122).
   const [farmId, setFarmId] = useState(entryFarmId);
@@ -246,11 +251,16 @@ export function PlanDrawer({ farmId: entryFarmId, seesMoney, onClose }: PlanDraw
   const term = termVars(useTerm(farmId));
   const writeErrorText = useWriteErrorText();
   const saveId = useId();
-  const { farms, role } = useCurrentUser();
+  const user = useCurrentUser();
+  const { farms } = user;
+  const access = useAccess();
+  // The drawer's own orchard decides (group RE5): line totals and the day wage only with «Pul məbləğlərini görür» (PF
+  // F-12, R-63); the day workers' rate and the piece pay only with «Günlük haqqı dəyişə bilər» (Q456 b, 3.6.4-rate).
+  const { seesMoney, canSetRate } = fieldWorkPermissions(accessOf(user, farmId));
   // «+ Yeni əməliyyat növü…» only for the roles that write task types (3.10-registry.md:54; owner Q277 b).
-  const canAddTask = catalogPermissions(role).canWrite;
+  const canAddTask = catalogPermissions(access).canWrite;
   // «+ Yeni işçi/kateqoriya…» only for the roles that write day-labour categories (3.10-registry.md:52; Q277 b, Q319 a).
-  const canAddCrew = catalogPermissions(role, 'workers').canWrite;
+  const canAddCrew = catalogPermissions(access, 'workers').canWrite;
   const lockDate = useFarmLockDates([farmId])?.[0] ?? null;
   const fieldError = useFieldError();
   const create = useCreatePlanMutation(farmId);
@@ -344,7 +354,7 @@ export function PlanDrawer({ farmId: entryFarmId, seesMoney, onClose }: PlanDraw
     : { ...values, workers: values.workers.filter(isWorkerReady) };
   const previewRequest =
     isPreviewable || hasUnit || hasTaskLine
-      ? toRequest(farmId, previewValues, seesMoney, lookups.taskType)
+      ? toRequest(farmId, previewValues, canSetRate, lookups.taskType)
       : null;
   // Debounce the serialised body: a fresh object every render would restart the timer forever. The plan text figures
   // in no preview answer, so typing it neither refetches nor hides the warnings.
@@ -560,7 +570,7 @@ export function PlanDrawer({ farmId: entryFarmId, seesMoney, onClose }: PlanDraw
     }
     return create.mutateAsync(
       {
-        ...toRequest(farmId, formValues, seesMoney, lookups.taskType),
+        ...toRequest(farmId, formValues, canSetRate, lookups.taskType),
         clientUuid,
         // Sent only at the save: typing the reason does not refetch the preview.
         // A typed reason always goes: the backend keeps it only with a day-over (P:14207); the box may be waiting for
@@ -763,10 +773,10 @@ export function PlanDrawer({ farmId: entryFarmId, seesMoney, onClose }: PlanDraw
                     key={mode}
                     type="button"
                     aria-pressed={values.payMode === mode}
-                    // The rate is money: roles without finance read keep the day wage (3.6.4-rate, Q24).
-                    disabled={mode === 'PIECE' && !seesMoney}
+                    // The piece rate needs «Günlük haqqı dəyişə bilər»: else the day wage (3.6.4-rate, Q24, Q456 b).
+                    disabled={mode === 'PIECE' && !canSetRate}
                     title={
-                      mode === 'PIECE' && !seesMoney
+                      mode === 'PIECE' && !canSetRate
                         ? t('fieldWork.plan.pieceOwnerOnly')
                         : undefined
                     }
@@ -1018,7 +1028,7 @@ export function PlanDrawer({ farmId: entryFarmId, seesMoney, onClose }: PlanDraw
                           {t('fieldWork.plan.paidByPiece')}
                         </span>
                       )}
-                      {!isMonthly && seesMoney && !isPiece && (
+                      {!isMonthly && canSetRate && !isPiece && (
                         <>
                           <span className="flex-none text-body text-muted">×</span>
                           <Input

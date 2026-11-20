@@ -2,8 +2,7 @@ import { useQueries } from '@tanstack/react-query';
 import { Archive, ArchiveRestore } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCurrentUser } from '@/features/auth';
-import { useTerm } from '@/features/farm-scope';
+import { useAccess, useTerm } from '@/features/farm-scope';
 import { errorMessageKey } from '@/shared/api';
 import { formatDateTime } from '@/shared/lib/format';
 import { Button, Card, ConfirmDialog, ErrorState, toast } from '@/shared/ui';
@@ -113,7 +112,7 @@ export function ArchivedParcels({
   canWrite: boolean;
 }) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
+  const access = useAccess();
   // The selected orchard's term; «Bütün bağlar» has none, so the base term (`useTerm`).
   const term = useTerm().level2.toLocaleLowerCase('az');
   const queries = useQueries({
@@ -157,7 +156,7 @@ export function ArchivedParcels({
               parcel={parcel}
               farmName={farms.find((farm) => farm.id === parcel.farmId)?.name ?? '—'}
               canWrite={canWrite}
-              showNoRestore={!landPermissions(role).canWrite}
+              showNoRestore={!landPermissions(access).canWrite}
             />
           ))}
         </ul>

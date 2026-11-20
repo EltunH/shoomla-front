@@ -68,8 +68,8 @@ const stamp = (current: Unit) =>
 
 export const unitsHandlers = [
   // «Ordered by name» (openapi); `?active=true` leaves the switched-off rows out.
-  http.get(base, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(base, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const active = new URL(request.url).searchParams.get('active');
     const rows = listed(request, db.units)
@@ -79,7 +79,7 @@ export const unitsHandlers = [
   }),
 
   http.post(base, async ({ request }) => {
-    const denied = guard(request, WRITERS) ?? outOfScope(request);
+    const denied = (await guard(request, WRITERS)) ?? outOfScope(request);
     if (denied) return denied;
     const body = createSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -107,7 +107,7 @@ export const unitsHandlers = [
   }),
 
   http.patch(`${base}/:id`, async ({ request, params }) => {
-    const denied = guard(request, WRITERS) ?? outOfScope(request);
+    const denied = (await guard(request, WRITERS)) ?? outOfScope(request);
     if (denied) return denied;
     const body = updateSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -137,8 +137,8 @@ export const unitsHandlers = [
   }),
 
   // 200 with the row as it was deleted (openapi); a system row is never deleted (422 R-33).
-  http.delete(`${base}/:id`, ({ request, params }) => {
-    const denied = guard(request, DELETERS) ?? outOfScope(request);
+  http.delete(`${base}/:id`, async ({ request, params }) => {
+    const denied = (await guard(request, DELETERS)) ?? outOfScope(request);
     if (denied) return denied;
     const current = findUnit(params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Unit not found');
@@ -147,8 +147,8 @@ export const unitsHandlers = [
     return ok(current);
   }),
 
-  http.get(`${base}/:id/usage`, ({ request, params }) => {
-    const denied = guard(request, READERS);
+  http.get(`${base}/:id/usage`, async ({ request, params }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const current = findUnit(params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Unit not found');
@@ -156,8 +156,8 @@ export const unitsHandlers = [
   }),
 
   // Never blocked: records keep the unit (P:9697; owner Q209 a).
-  http.get(`${base}/:id/delete-impact`, ({ request, params }) => {
-    const denied = guard(request, DELETERS);
+  http.get(`${base}/:id/delete-impact`, async ({ request, params }) => {
+    const denied = await guard(request, DELETERS);
     if (denied) return denied;
     const current = findUnit(params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Unit not found');

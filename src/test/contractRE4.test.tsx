@@ -18,7 +18,7 @@ import { MOCK_PASSWORD, USERS } from '@/mocks/fixtures';
 import { roleCopyAudit, roleMatrixOf, type MockRoleLevel } from '@/mocks/roles';
 import { issueSession } from '@/mocks/session';
 import { env } from '@/shared/config/env';
-import { MODULES, ROUTES, type ModuleId } from '@/shared/config/routes';
+import { MODULE_PATHS, MODULES, ROUTES, type ModuleId } from '@/shared/config/routes';
 import az from '@/shared/i18n/locales/az.json';
 import en from '@/shared/i18n/locales/en.json';
 import { renderApp, signInAs } from './renderApp';
@@ -535,10 +535,12 @@ describe('RE4 a role per farm in the user form and the users table (RE4-9 .. RE4
 
 describe('RE4 sign-in by the farm roles (RE4-14, RE4-15)', () => {
   async function signInThroughForm(email: string) {
-    const { user } = renderApp(ROUTES.login);
+    const app = renderApp(ROUTES.login);
+    const { user } = app;
     await user.type(await screen.findByLabelText(t('auth.email')), email);
     await user.type(screen.getByLabelText(t('auth.password')), MOCK_PASSWORD);
     await user.click(screen.getByRole('button', { name: t('auth.submit') }));
+    return app;
   }
 
   test('RE4-14: the roles see no module on any farm: 403 rule role-no-module; the login shows the prototype text; no session', async () => {
@@ -589,16 +591,15 @@ describe('RE4 sign-in by the farm roles (RE4-14, RE4-15)', () => {
     expect(me.status).toBe(200);
     expect(me.data).toMatchObject({ role: role.id, roleName: 'QA Rol' });
     expect((me.data as { farms: { id: string }[] }).farms.map((farm) => farm.id)).toEqual(['f1']);
-    // Data endpoints keep refusing the role until RE5 reads its levels (403, not 401).
+    // RE5 (AN-314): its data calls follow its levels: the matrix stays the Sahib's (403), its field work reads pass.
     expect((await send('baxis@shoomla.az', 'GET', '/roles?farmId=f1')).status).toBe(403);
-    // Until RE5 the app has no levels for a created role: its own refusal (AR-28) names the role from `/me`.
-    await signInThroughForm('baxis@shoomla.az');
     expect(
-      await screen.findByText(
-        '«QA Rol» roluna hələ heç bir modul icazəsi verilməyib — Sahib matrisdə açmalıdır.',
-      ),
-    ).toBeTruthy();
-    await waitFor(() => expect(useSessionStore.getState().accessToken).toBeNull());
+      (await send('baxis@shoomla.az', 'GET', '/work-entries?farmId=f1&page=1&limit=20')).status,
+    ).toBe(200);
+    // RE5-6 replaces the app's own refusal: the role lands on its first visible module of Quba.
+    const { router } = await signInThroughForm('baxis@shoomla.az');
+    await waitFor(() => expect(router.state.location.pathname).toBe(MODULE_PATHS.fieldWork));
+    expect(useSessionStore.getState().accessToken).not.toBeNull();
   });
 });
 

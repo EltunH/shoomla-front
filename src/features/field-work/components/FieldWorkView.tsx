@@ -1,9 +1,9 @@
 import { FileInput, FileOutput, Plus } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { moduleAccess, useCurrentUser } from '@/features/auth';
+import { accessOf, levelIn, useCurrentUser } from '@/features/auth';
 import { ExportDrawer } from '@/features/exports';
-import { useSelectedFarm } from '@/features/farm-scope';
+import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { errorMessageKey, farmScopeQuery } from '@/shared/api';
 import { Button, Callout, ErrorState, ListSkeleton, PageHeader, toast } from '@/shared/ui';
@@ -76,9 +76,10 @@ export function FieldWorkEntryDetail({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
+  const user = useCurrentUser();
   const lookups = useFieldWorkLookups(farmId);
-  const permissions = fieldWorkPermissions(role);
+  // The rights on the entry's own farm (group RE5).
+  const permissions = fieldWorkPermissions(accessOf(user, farmId));
   const [completeOf, setCompleteOf] = useState<WorkEntry | null>(null);
   const { error } = lookups;
   // A failed read says so and gives the screen back, like a failed entry read (gate S1 G-14).
@@ -305,9 +306,7 @@ function FieldWorkBody({
         />
       )}
       {/* Opened from a concrete orchard only (owner Q397 b, OQ-2 c); its «Bağ» may pick another one (Q396 a). */}
-      {isPlanOpen && farmId && (
-        <PlanDrawer farmId={farmId} seesMoney={permissions.seesMoney} onClose={onPlanClose} />
-      )}
+      {isPlanOpen && farmId && <PlanDrawer farmId={farmId} onClose={onPlanClose} />}
     </>
   );
 }
@@ -322,9 +321,9 @@ const segmentClasses = (isOn: boolean) =>
 /** «Sahə işləri» screen (FIELD_WORK_SPEC section 8.1, iteration 1) for the selected orchard. */
 export function FieldWorkView() {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
   const { farm, farmId, farms } = useSelectedFarm();
-  const rolePermissions = fieldWorkPermissions(role);
+  const access = useAccess();
+  const rolePermissions = fieldWorkPermissions(access);
   // «Bütün bağlar» is view only (OQ-2 c, owner Q407 b, as Q397 b): no row «Tamamla» or cancel, no water fact or PHI
   // resolve, no «Davamiyyət yaz»; the user picks an orchard in the header first (the prototype writes there,
   // P:1397-1415, P:1175, P:1228-1232).
@@ -351,7 +350,7 @@ export function FieldWorkView() {
   const tab: Tab = journalView.tab;
   const setTab = (next: Tab) => setJournalView({ tab: next });
   const canPlan = permissions.canPlan;
-  const isViewOnly = moduleAccess(role, 'fieldWork') === 'view' || !rolePermissions.canPlan;
+  const isViewOnly = levelIn(access, 'fieldWork') === 'view' || !rolePermissions.canPlan;
 
   return (
     <>

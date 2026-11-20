@@ -25,8 +25,7 @@ import { metaOf, orgUsers } from '../users';
 // Mock of the per-farm role matrix (group RE1 / RE2, owner Q458 b, Müzakirə 2026-11-19 1a .. 1c; AN-308, AN-309,
 // pending BR-10). The real backend today has `GET /v1/roles` only: no `farmId`, no toggles, the six roles as subject ×
 // action sets, not editable (role.controller.ts:19-31; AN-267, AN-268). The Sahib's only, like every users endpoint
-// (`@Requires(USERS, READ)`). Note: the mock `guard()` answers 403 FORBIDDEN where the backend answers FORBIDDEN_SCOPE
-// (cmp-core #7).
+// (`@Requires(USERS, READ)`). The refusal is the backend's 403 FORBIDDEN_SCOPE (cmp-core #7, settled in RE5).
 const LEVELS: readonly MockRoleLevel[] = ['NONE', 'VIEW', 'FULL'];
 
 const noFarm = () =>
@@ -36,7 +35,7 @@ const noFarm = () =>
 
 /** The shared gate of a cell write: the Sahib, a farm of the caller's, a role of the farm other than OWNER, a module. */
 async function cellWrite(request: Request, params: Record<string, unknown>) {
-  const denied = guard(request, ['OWNER']);
+  const denied = await guard(request, ['OWNER']);
   if (denied) return { refused: denied };
   const body = (await request.json()) as Record<string, unknown>;
   const farmId = typeof body.farmId === 'string' ? body.farmId : '';
@@ -47,7 +46,7 @@ async function cellWrite(request: Request, params: Record<string, unknown>) {
   const row = roleMatrixOf(farmId).find((candidate) => candidate.role === params.role);
   if (!row || !module) return { refused: apiError(404, 'NOT_FOUND', 'Role or module not found') };
   if (row.role === 'OWNER')
-    return { refused: apiError(403, 'FORBIDDEN', 'The Sahib role is not edited') };
+    return { refused: apiError(403, 'FORBIDDEN_SCOPE', 'The Sahib role is not edited') };
   return { body, farmId, module, row };
 }
 
@@ -75,8 +74,8 @@ const SYSTEM_NAMES = [
 const createRoleSchema = z.object({ clientUuid: z.string(), name: z.string() });
 
 /** The Sahib's organisation, or the 401 / 403 answer. */
-function orgOf(request: Request) {
-  const denied = guard(request, ['OWNER']);
+async function orgOf(request: Request) {
+  const denied = await guard(request, ['OWNER']);
   const caller = userFromRequest(request);
   if (denied || !caller)
     return { refused: denied ?? apiError(401, 'UNAUTHORIZED', 'Not signed in') };
@@ -97,8 +96,8 @@ const stale = () =>
 
 export const rolesHandlers = [
   // A matrix is one farm's (Müzakirə 1b): «Bütün bağlar» has none (owner Q481 a).
-  http.get(`${env.apiBaseUrl}/v1/roles`, ({ request }) => {
-    const denied = guard(request, ['OWNER']);
+  http.get(`${env.apiBaseUrl}/v1/roles`, async ({ request }) => {
+    const denied = await guard(request, ['OWNER']);
     if (denied) return denied;
     const farmId = askedFarmId(request);
     if (!farmId) return noFarm();
@@ -175,7 +174,7 @@ export const rolesHandlers = [
   // «Başqa bağdan köçür» (group RE4, Müzakirə 1e; AN-311, pending BR-12): `{sourceFarmId, farmId}`, both the Sahib's
   // farms and not the same one → the target farm's matrix with the source's levels and toggles, the Sahib row kept.
   http.post(`${env.apiBaseUrl}/v1/roles/copy`, async ({ request }) => {
-    const denied = guard(request, ['OWNER']);
+    const denied = await guard(request, ['OWNER']);
     if (denied) return denied;
     const body = copySchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -190,8 +189,8 @@ export const rolesHandlers = [
   }),
 
   // The organisation's created roles, in creation order, with their user count (group RE3, owner Q482 a; AN-310).
-  http.get(customV1, ({ request }) => {
-    const org = orgOf(request);
+  http.get(customV1, async ({ request }) => {
+    const org = await orgOf(request);
     if ('refused' in org) return org.refused;
     return ok(
       customRoles
@@ -203,7 +202,7 @@ export const rolesHandlers = [
   // «Yeni rol» (P:16344, P:16430, P:16591-16592): the trimmed name of 2 .. 120 characters, unique after folding against
   // the system names and the organisation's roles (409 DUPLICATE); a retry with the same `clientUuid` answers the role.
   http.post(customV1, async ({ request }) => {
-    const org = orgOf(request);
+    const org = await orgOf(request);
     if ('refused' in org) return org.refused;
     const body = createRoleSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -231,8 +230,8 @@ export const rolesHandlers = [
 
   // «Rolu sil» (P:10119-10120): only a created role (owner Q485 c) without users (Müzakirə 1d: refused with the count);
   // 200 with the row.
-  http.delete(`${customV1}/:id`, ({ request, params }) => {
-    const org = orgOf(request);
+  http.delete(`${customV1}/:id`, async ({ request, params }) => {
+    const org = await orgOf(request);
     if ('refused' in org) return org.refused;
     const role = customRoles.find((item) => item.id === params.id && item.orgId === org.orgId);
     if (!role) return apiError(404, 'NOT_FOUND', 'Role not found');

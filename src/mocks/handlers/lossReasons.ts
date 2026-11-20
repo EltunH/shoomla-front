@@ -80,11 +80,11 @@ const farmOfLoss = (plantingId: string) => {
 };
 
 export const lossReasonsHandlers = [
-  http.get(base, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(base, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const farms = heldFarmsOf(request);
-    if (!farms) return apiError(403, 'FORBIDDEN', 'Farm not held');
+    if (!farms) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm not held');
     const ids = new Set(farms.map((farm) => farm.id));
     const rows = db.lossReasons.filter((reason) => ids.has(reason.farmId));
     const asked = askedFarmId(request);
@@ -93,11 +93,12 @@ export const lossReasonsHandlers = [
   }),
 
   http.post(base, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = createSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    if (!holdsFarm(request, body.data.farmId)) return apiError(403, 'FORBIDDEN', 'Farm not held');
+    if (!holdsFarm(request, body.data.farmId))
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Farm not held');
     // «Sending the same clientUuid again returns the reason it created» (openapi).
     const retry = findReason(db.createdByClient.get(body.data.clientUuid));
     if (retry) return ok(retry, 201);
@@ -122,7 +123,7 @@ export const lossReasonsHandlers = [
   }),
 
   http.patch(`${base}/:id`, async ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = updateSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -155,8 +156,8 @@ export const lossReasonsHandlers = [
 
   // Removes this orchard's row only; the loss records keep the text (P:9669, P:13648). 200 with the row as it was
   // deleted (openapi); a system reason is never deleted (422 R-33).
-  http.delete(`${base}/:id`, ({ request, params }) => {
-    const denied = guard(request, DELETERS);
+  http.delete(`${base}/:id`, async ({ request, params }) => {
+    const denied = await guard(request, DELETERS);
     if (denied) return denied;
     const current = findReason(params.id);
     if (
@@ -172,8 +173,8 @@ export const lossReasonsHandlers = [
   }),
 
   // Loss records of this orchard with that reason (owner Q213 a, planned; P:9698 counts every orchard); never blocks.
-  http.get(`${base}/:id/delete-impact`, ({ request, params }) => {
-    const denied = guard(request, DELETERS);
+  http.get(`${base}/:id/delete-impact`, async ({ request, params }) => {
+    const denied = await guard(request, DELETERS);
     if (denied) return denied;
     const current = findReason(params.id);
     if (!current || !holdsFarm(request, current.farmId)) {

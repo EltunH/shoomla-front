@@ -491,8 +491,8 @@ describe('RE3 mock rules (AN-310; pending BR-10)', () => {
       body: JSON.stringify({ email: 'baxis@shoomla.az', password: 'demo1234' }),
     });
     expect(response.status).toBe(403);
-    // RE4 (owner Q490 a, AN-313): the refusal is the roles' levels, not the account: `/me` names the role, and the
-    // data endpoints refuse it 403 until RE5.
+    // RE4 (owner Q490 a, AN-313): the refusal is the roles' levels, not the account: `/me` names the role; the Sahib's
+    // own endpoints refuse it 403 (RE5 reads its levels for the rest).
     expect((await send('baxis@shoomla.az', 'GET', '/auth/me')).data).toMatchObject({
       role: role.id,
       roleName: 'QA Rol',

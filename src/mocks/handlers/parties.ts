@@ -361,8 +361,8 @@ const served = (party: Party): Party => ({ ...party, balance: ledgerOf(party).ba
 export const partiesHandlers = [
   // AN-199: the party list file of one tab; no `farmId` = «Bütün bağlar», every orchard the user holds. A read: every
   // Reyestr reader (owner Q131 b); the audit line «Reyestr · ixrac» is the backend's (P:14321).
-  http.get(`${base}/export`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${base}/export`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const type = partyTypeSchema.safeParse(new URL(request.url).searchParams.get('type'));
     if (!type.success) return apiError(422, 'VALIDATION', 'Unknown party type');
@@ -376,8 +376,8 @@ export const partiesHandlers = [
     });
   }),
 
-  http.get(`${base}/:id/summary`, ({ request, params }) => {
-    const denied = guard(request, READERS);
+  http.get(`${base}/:id/summary`, async ({ request, params }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const farmId = askedFarmId(request);
     const party = db.parties.find((item) => item.id === params.id && item.farmId === farmId);
@@ -385,8 +385,8 @@ export const partiesHandlers = [
     return ok(summaryOf(party));
   }),
 
-  http.get(`${base}/:id/delete-impact`, ({ request, params }) => {
-    const denied = guard(request, DELETERS);
+  http.get(`${base}/:id/delete-impact`, async ({ request, params }) => {
+    const denied = await guard(request, DELETERS, { toggle: 'registry.DELETE' });
     if (denied) return denied;
     const farmId = askedFarmId(request);
     const party = db.parties.find((item) => item.id === params.id && item.farmId === farmId);
@@ -395,18 +395,18 @@ export const partiesHandlers = [
   }),
 
   // The backend's card (openapi `GET /v1/parties/{id}`): another farm's party is a 404.
-  http.get(`${base}/:id`, ({ request, params }) => {
-    const denied = guard(request, READERS);
+  http.get(`${base}/:id`, async ({ request, params }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const farmId = askedFarmId(request);
     const party = db.parties.find((item) => item.id === params.id && item.farmId === farmId);
     return party ? ok(served(party)) : apiError(404, 'NOT_FOUND', 'Party not found');
   }),
 
-  http.get(base, ({ request }) => {
+  http.get(base, async ({ request }) => {
     const params = new URL(request.url).searchParams;
     // The Aqronom reads the landowner names of the land detail's tenure cell, not the registry (owner LND-27, AN-178).
-    const denied = guard(
+    const denied = await guard(
       request,
       params.get('type') === 'LANDOWNER' ? [...READERS, 'AGRONOMIST'] : READERS,
     );
@@ -443,7 +443,7 @@ export const partiesHandlers = [
   }),
 
   http.post(base, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = createSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -477,7 +477,7 @@ export const partiesHandlers = [
   }),
 
   http.patch(`${base}/:id`, async ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = updateSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -498,8 +498,8 @@ export const partiesHandlers = [
     return ok(served(next));
   }),
 
-  http.delete(`${base}/:id`, ({ request, params }) => {
-    const denied = guard(request, DELETERS);
+  http.delete(`${base}/:id`, async ({ request, params }) => {
+    const denied = await guard(request, DELETERS, { toggle: 'registry.DELETE' });
     if (denied) return denied;
     const farmId = askedFarmId(request);
     const current = db.parties.find((party) => party.id === params.id && party.farmId === farmId);
@@ -530,9 +530,9 @@ export const partiesHandlers = [
     if (new TextEncoder().encode(text).length > IMPORT_BODY_MAX) {
       return apiError(400, 'BAD_REQUEST', 'The request body is over the 100 KB limit');
     }
-    const denied = guard(request, WRITERS);
-    if (denied) return denied;
     const body = importSchema.safeParse(JSON.parse(text || 'null'));
+    const denied = await guard(request, WRITERS, { farmId: body.data?.farmId });
+    if (denied) return denied;
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     if (!holdsFarm(request, body.data.farmId)) return apiError(404, 'NOT_FOUND', 'Farm not found');
     const plan = planImport(body.data);

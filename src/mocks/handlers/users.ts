@@ -116,8 +116,8 @@ const nextStamp = (current: string) =>
   new Date(Math.max(Date.now(), Date.parse(current) + 1)).toISOString();
 
 /** The signed-in Sahib, or the 401 / 403 answer. */
-function ownerOf(request: Request) {
-  const denied = guard(request, OWNER_ONLY);
+async function ownerOf(request: Request) {
+  const denied = await guard(request, OWNER_ONLY);
   if (denied) return denied;
   return userFromRequest(request) ?? apiError(401, 'UNAUTHORIZED', 'Not signed in');
 }
@@ -218,8 +218,8 @@ const action = (
   path: string,
   run: (user: MockUser, meta: AccountMeta, request: Request) => Response,
 ) =>
-  http.post(`${v1}/:id/${path}`, ({ request, params }) => {
-    const denied = guard(request, OWNER_ONLY);
+  http.post(`${v1}/:id/${path}`, async ({ request, params }) => {
+    const denied = await guard(request, OWNER_ONLY);
     if (denied) return denied;
     const user = target(request, params.id);
     const meta = user ? ACCOUNTS[user.id] : undefined;
@@ -229,8 +229,8 @@ const action = (
 
 export const usersHandlers = [
   // The organisation's accounts newest first (BE user.repo `created_at DESC`); offset paging 20 / 100.
-  http.get(v1, ({ request }) => {
-    const caller = ownerOf(request);
+  http.get(v1, async ({ request }) => {
+    const caller = await ownerOf(request);
     if (caller instanceof Response) return caller;
     const rows = orgUsers(caller.id)
       .toSorted((a, b) => metaOf(b.id).createdAt.localeCompare(metaOf(a.id).createdAt))
@@ -245,7 +245,7 @@ export const usersHandlers = [
   // «Yeni istifadəçi»: a passwordless account and an invite e-mail; the same `clientUuid` again answers the account
   // it created (openapi POST).
   http.post(v1, async ({ request }) => {
-    const caller = ownerOf(request);
+    const caller = await ownerOf(request);
     if (caller instanceof Response) return caller;
     const body = createSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -298,7 +298,7 @@ export const usersHandlers = [
 
   // Name, role, scope; the e-mail is not editable; optimistic lock; the last Sahib kept (409 LAST_OWNER).
   http.patch(`${v1}/:id`, async ({ request, params }) => {
-    const denied = guard(request, OWNER_ONLY);
+    const denied = await guard(request, OWNER_ONLY);
     if (denied) return denied;
     const body = updateSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -378,7 +378,7 @@ export const usersHandlers = [
   // Sahib lets a person move the lock forward. The same value first (200, nothing changes); an owner holds no grant
   // (422 R-52-delegate); a deactivated person is granted nothing (422 3.2.5-inactive), taking it away always goes.
   http.put(`${v1}/:id/period-lock-delegate`, async ({ request, params }) => {
-    const denied = guard(request, OWNER_ONLY);
+    const denied = await guard(request, OWNER_ONLY);
     if (denied) return denied;
     const body = z.object({ enabled: z.boolean() }).safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));

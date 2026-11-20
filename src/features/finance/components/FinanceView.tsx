@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
-import { useFarmLockDates, useSelectedFarm } from '@/features/farm-scope';
+import { useAccess, useFarmLockDates, useSelectedFarm } from '@/features/farm-scope';
 import { farmScopeQuery } from '@/shared/api';
 import { formatDate } from '@/shared/lib/format';
 import { ExportDrawer } from '@/features/exports';
@@ -92,12 +92,13 @@ const SUBTITLE = {
  */
 export function FinanceView() {
   const { t } = useTranslation();
-  const { role, farms } = useCurrentUser();
+  const { farms } = useCurrentUser();
+  const access = useAccess();
   const { farmId } = useSelectedFarm();
   // «Bütün bağlar» is view only (OQ-2 c, BW7): every write here, in the tabs and in the cards needs one orchard.
   const permissions = useFinancePermissions();
   // Not in the prototype (it writes there, P:16623-16645): why a finance writer finds no write (Q478 a; as Materiallar).
-  const isAllFarmsWriter = farmId === null && financePermissions(role).canWrite;
+  const isAllFarmsWriter = farmId === null && financePermissions(access).canWrite;
   const [params, setParams] = useSearchParams();
   const tab = toFinanceTab(params.get('tab'));
   const primary = PRIMARY[tab];

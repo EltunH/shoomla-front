@@ -2,8 +2,8 @@ import { CalendarClock, StickyNote } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { canSee, useCurrentUser } from '@/features/auth';
-import { termVars, useTerm } from '@/features/farm-scope';
+import { canSee } from '@/features/auth';
+import { termVars, useAccess, useTerm } from '@/features/farm-scope';
 import { usePartyPickerQuery } from '@/features/registry';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import {
@@ -114,7 +114,7 @@ function LeaseTerms({ parcel, tenure }: { parcel: Parcel; tenure: ParcelTenure }
 /** «Bu sezon su» (P:559-561, P:10698-10701): hours over the count and season start, from the backend (AN-181). */
 function SeasonWater({ water }: { water: NonNullable<Parcel['seasonWater']> }) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
+  const access = useAccess();
   const body = (
     <>
       <span className="block text-body font-semibold text-info">
@@ -129,7 +129,7 @@ function SeasonWater({ water }: { water: NonNullable<Parcel['seasonWater']> }) {
     </>
   );
   // A link only for a role with the irrigation module; the others read it as text (owner Q115 b).
-  if (!canSee(role, 'irrigation')) return body;
+  if (!canSee(access, 'irrigation')) return body;
   return (
     <Link
       to={MODULE_PATHS.irrigation}

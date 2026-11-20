@@ -161,11 +161,11 @@ const nextStamp = (current: string) =>
 
 export const finCategoriesHandlers = [
   // `type` narrows to one type; a sales channel is listed only when asked for (hidden since 12.A, owner Q263 a).
-  http.get(base, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(base, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const farms = heldFarmsOf(request);
-    if (!farms) return apiError(403, 'FORBIDDEN', 'Farm not held');
+    if (!farms) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm not held');
     const params = new URL(request.url).searchParams;
     const type = params.get('type');
     const rows = listedRows(new Set(farms.map((farm) => farm.id))).filter((row) =>
@@ -183,11 +183,12 @@ export const finCategoriesHandlers = [
 
   // From the registry tab and the drawers' quick / full add (AN-240, AN-242: every finance category writer).
   http.post(base, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = createSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    if (!holdsFarm(request, body.data.farmId)) return apiError(403, 'FORBIDDEN', 'Farm not held');
+    if (!holdsFarm(request, body.data.farmId))
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Farm not held');
     // «Sending the same clientUuid again returns the category it created» (openapi).
     const retry = FINANCE_CATEGORIES.find(
       (row) => row.id === db.createdByClient.get(body.data.clientUuid),
@@ -219,7 +220,7 @@ export const finCategoriesHandlers = [
   // A rename of a user row of any tip (owner Q261 a), or the switch; a base row keeps its name (422 3.10.5-system), a
   // locked row its status.
   http.patch(`${base}/:id`, async ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = updateSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -257,8 +258,8 @@ export const finCategoriesHandlers = [
 
   // B3 (owner Q282 b): a user row records use is soft-deleted (they keep its id and name), a free one removed. 200 with
   // the row as it was deleted (openapi); a base row is never deleted (422 R-33).
-  http.delete(`${base}/:id`, ({ request, params }) => {
-    const denied = guard(request, DELETERS);
+  http.delete(`${base}/:id`, async ({ request, params }) => {
+    const denied = await guard(request, DELETERS, { toggle: 'registry.DELETE' });
     if (denied) return denied;
     const current = findRow(request, params.id);
     if (!current || current.farmId !== askedFarmId(request)) {
@@ -272,8 +273,8 @@ export const finCategoriesHandlers = [
   }),
 
   // «Qeydlər» of the detail (P:9911-9913): the orchard's live records of the category (AN-243, Q269 a).
-  http.get(`${base}/:id/usage`, ({ request, params }) => {
-    const denied = guard(request, READERS);
+  http.get(`${base}/:id/usage`, async ({ request, params }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const current = findRow(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Finance category not found');
@@ -281,8 +282,8 @@ export const finCategoriesHandlers = [
   }),
 
   // The same count as the detail (Q269 a); a used row warns, never blocks (Q282 b, B3).
-  http.get(`${base}/:id/delete-impact`, ({ request, params }) => {
-    const denied = guard(request, DELETERS);
+  http.get(`${base}/:id/delete-impact`, async ({ request, params }) => {
+    const denied = await guard(request, DELETERS, { toggle: 'registry.DELETE' });
     if (denied) return denied;
     const current = findRow(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Finance category not found');

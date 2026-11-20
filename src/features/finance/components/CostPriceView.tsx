@@ -3,8 +3,8 @@ import { CalendarRange, Calculator, ChevronRight, TrendingUp } from 'lucide-reac
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
-import { canSee, useCurrentUser } from '@/features/auth';
-import { termVars, useTerm, type TermVars } from '@/features/farm-scope';
+import { canSee } from '@/features/auth';
+import { termVars, type TermVars, useAccess, useTerm } from '@/features/farm-scope';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { useToggleSet } from '@/shared/hooks/useToggleSet';
 import { cn } from '@/shared/lib/cn';
@@ -60,7 +60,7 @@ const signedPerKg = (value: number) => `${value >= 0 ? '+' : '−'}${formatPerKg
  */
 export function CostPriceView({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
+  const access = useAccess();
   // Screen texts: the selected orchard's term, the base term under «Bütün bağlar» (owner Q137 a).
   const terms = termVars(useTerm());
   const maya = useMayaOverviewQuery(farmId);
@@ -137,7 +137,7 @@ export function CostPriceView({ farmId }: { farmId: string | null }) {
               );
             })}
             {/* Mühasib has no Əkmələr module: the link would end on a blocked page. */}
-            {canSee(role, 'plantings') && (
+            {canSee(access, 'plantings') && (
               <Link
                 to={MODULE_PATHS.plantings}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-[7px] text-label font-semibold text-ink-2 hover:bg-canvas"

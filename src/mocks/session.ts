@@ -1,8 +1,11 @@
-import { roleSchema, type Role } from '@/features/auth';
+import { allowsOn, toggleOn, type Role, type ToggleId } from '@/features/auth';
 import { ALL_FARMS_ID } from '@/shared/api';
+import type { ModuleId } from '@/shared/config/routes';
 import { apiError } from './respond';
 import { db } from './db';
-import { USERS, type MockUser } from './fixtures';
+import { EMPLOYEES } from './fieldWork';
+import { USERS, type MockRoleId, type MockUser } from './fixtures';
+import { accessOn, roleOn } from './roles';
 
 // Stand-in for the browser's httpOnly refresh cookie. App code never reads it; only these mock handlers do, the way
 // only the server reads a real httpOnly cookie. sessionStorage keeps it across reloads like a session cookie.
@@ -37,10 +40,6 @@ export function issueSession(userId: string) {
   return { accessToken };
 }
 
-/** An account of one of the six system roles. */
-export const hasSystemRole = (user: MockUser): user is MockUser & { role: Role } =>
-  (roleSchema.options as readonly string[]).includes(user.role);
-
 /**
  * The account behind the request's bearer token, whatever its role, or null. An account of a role the Sahib created
  * signs in once its role sees a module (group RE4, RE4-14; P:16727-16732) and reads `/me`.
@@ -52,13 +51,27 @@ export function accountFromRequest(request: Request): MockUser | null {
   return USERS.find((candidate) => candidate.id === userId) ?? null;
 }
 
+/** What `guard` settled for a request: its farm, the farms it may touch and the caller's role there (group RE5). */
+const settled = new WeakMap<
+  Request,
+  { farmId: string | null; farmIds: readonly string[]; role: MockRoleId }
+>();
+
 /**
- * The account behind the token when it holds a system role, else null. The data endpoints still decide by the system
- * role; a created role's levels reach them in RE5 (RE5-18), until then `guard` answers it 403.
+ * The account behind the token as the request sees it (group RE5): its role on the request's farm and only the farms
+ * the guard let it touch, so a read under «Bütün bağlar» covers only the farms where the role sees the module and a
+ * handler's role rule reads the farm's role. Before a guard ran, the account as stored.
  */
-export function userFromRequest(request: Request): (MockUser & { role: Role }) | null {
+export function userFromRequest(request: Request): MockUser | null {
   const user = accountFromRequest(request);
-  return user && hasSystemRole(user) ? user : null;
+  const seen = settled.get(request);
+  if (!user || !seen) return user;
+  return {
+    ...user,
+    role: seen.role,
+    farms: user.farms.filter((farm) => seen.farmIds.includes(farm.id)),
+    farmIds: user.farmIds.filter((id) => seen.farmIds.includes(id)),
+  };
 }
 
 /**
@@ -86,16 +99,147 @@ export function heldFarmsOf(request: Request) {
 export const holdsFarm = (request: Request, farmId: string) =>
   (userFromRequest(request)?.farms ?? []).some((farm) => farm.id === farmId);
 
-/** 401 without a session, 403 when the role is not allowed; null = go ahead. */
-export function guard(request: Request, allowed: readonly Role[]) {
-  if (!accountFromRequest(request)) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
-  const user = userFromRequest(request);
-  if (!user || !allowed.includes(user.role)) return apiError(403, 'FORBIDDEN', 'Role not allowed');
+/** The nav module of a route (its backend subject) for the level check (group RE5); unknown = the role list alone. */
+const MODULE_OF: readonly [RegExp, ModuleId][] = [
+  [/^\/v1\/(work-entries|attendance-days|imports\/work-entries)(\/|$)/, 'fieldWork'],
+  [/^\/v1\/lakes(\/|$)/, 'irrigation'],
+  [/^\/v1\/(machines|fuel-tanks)(\/|$)/, 'machinery'],
+  [/^\/v1\/parcels\/[^/]+\/(field-records|field-materials|rows\/[^/]+\/materials)$/, 'materials'],
+  [/^\/v1\/parcels\/[^/]+\/maturity$/, 'plantings'],
+  [/^\/v1\/(parcels|farms)(\/|$)/, 'orchards'],
+  [/^\/v1\/(plantings|seasons)(\/|$)/, 'plantings'],
+  [
+    /^\/v1\/(materials|purchases|price-overrides|stock-disposals|stock-transfers|stocktakes|tara|imports\/stock)(\/|$)/,
+    'materials',
+  ],
+  [
+    /^\/v1\/(finance|accounts|balances|cash-counts|cash-operations|inter-farm|payments)(\/|$)/,
+    'finance',
+  ],
+  [
+    /^\/v1\/(parties|employees|fin-categories|loss-reasons|products|product-categories|task-types|units|varieties|worker-categories|users|roles|custom-roles|imports\/parties|farm-settings)(\/|$)/,
+    'registry',
+  ],
+];
+
+const moduleOf = (request: Request) => {
+  const path = new URL(request.url).pathname.replace(/^.*?(\/v1\/)/, '$1');
+  return MODULE_OF.find(([pattern]) => pattern.test(path))?.[1] ?? null;
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+/** The farm of a stored record by its id (or its parcel's), the way the backend loads a record before its check. */
+function farmOfRecord(id: string): string | null {
+  const sources: unknown[] = [EMPLOYEES, ...Object.values(db)];
+  for (const source of sources) {
+    const items = Array.isArray(source)
+      ? source
+      : source instanceof Map
+        ? [...source.values()]
+        : [];
+    for (const item of items) {
+      if (!isRecord(item) || item.id !== id) continue;
+      if (typeof item.farmId === 'string') return item.farmId;
+      if (typeof item.parcelId === 'string' && item.parcelId !== id)
+        return farmOfRecord(item.parcelId);
+    }
+  }
   return null;
 }
 
-/** Money is sent only to roles with finance read (PF F-12); the backend omits the keys (CV:206), the mocks send null. */
-export const seesMoney = (request: Request) => {
-  const role = userFromRequest(request)?.role;
-  return role !== 'OPERATOR' && role !== 'AGRONOMIST';
+/**
+ * The farm a request is about: the query's `farmId`, else a write body's, else the farm of a record its path names;
+ * null = «Bütün bağlar» or an organisation-wide record.
+ */
+async function farmOfRequest(request: Request): Promise<string | null> {
+  const asked = askedFarmId(request);
+  if (asked) return asked;
+  // A handler that read its body before the guard leaves it used: then the path decides.
+  if (request.method !== 'GET' && !request.bodyUsed) {
+    const body: unknown = await request
+      .clone()
+      .json()
+      .catch(() => null);
+    if (isRecord(body) && typeof body.farmId === 'string') return body.farmId;
+  }
+  const segments = new URL(request.url).pathname.split('/').slice(3);
+  for (const segment of segments) {
+    const farmId = farmOfRecord(decodeURIComponent(segment));
+    if (farmId) return farmId;
+  }
+  return null;
+}
+
+type GuardOptions = {
+  /** An «əlavə icazə» toggle that is the right itself (group RE5): the role list then only names the Sahib's default. */
+  toggle?: ToggleId;
+  /** The module when the path does not name it (the export files). */
+  module?: ModuleId;
+  /** Money in the answer: «Pul məbləğlərini görür» too (R-63, owner Q488 a). */
+  money?: boolean;
+  /** The farm, when the handler has read the body before the guard. */
+  farmId?: string | undefined;
 };
+
+/**
+ * 401 without a session; 403 `FORBIDDEN_SCOPE` (the backend's only 403 code, cmp-core #7) when the caller's rights on the
+ * farm of the request do not allow it; null = go ahead. The rights are the role on that farm and its row of the farm's
+ * matrix (group RE5, `allowsOn` / `toggleOn`, the same rule as the app). With no farm («Bütün bağlar», an organisation
+ * record) a read needs one held farm that allows it and covers only those, a write every held farm.
+ */
+export async function guard(
+  request: Request,
+  allowed: readonly Role[],
+  options: GuardOptions = {},
+) {
+  const user = accountFromRequest(request);
+  if (!user) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
+  const farmId = options.farmId ?? (await farmOfRequest(request));
+  const module = options.module ?? moduleOf(request);
+  const write = request.method !== 'GET';
+  const listed = (role: string) => allowed.some((item) => item === role);
+  const allows = (id: string) => {
+    const access = accessOn(user, id);
+    if (options.money && !toggleOn(access, 'finance.SEE_MONEY')) return false;
+    if (options.toggle) return toggleOn(access, options.toggle);
+    return module ? allowsOn(access, { module, write, roles: allowed }) : listed(access.role);
+  };
+  const held = user.farms.map((farm) => farm.id);
+  const farms = farmId ? [farmId] : held;
+  const passed = farms.filter(allows);
+  const isAllowed =
+    farms.length === 0
+      ? listed(user.role)
+      : write && !farmId
+        ? passed.length === farms.length
+        : passed.length > 0;
+  if (!isAllowed) return apiError(403, 'FORBIDDEN_SCOPE', 'Not allowed on this farm');
+  const roles = [...new Set(farms.map((id) => roleOn(user, id)))];
+  settled.set(request, {
+    farmId,
+    farmIds: farmId ? held : passed,
+    role: roles.length === 1 && roles[0] ? roles[0] : user.role,
+  });
+  return null;
+}
+
+/**
+ * Whether a toggle is on for the caller on every farm the request is about (the Sahib always; group RE5): the guard's
+ * farm, else the asked one, else the farms the guard let it touch (or the given ones).
+ */
+export function toggleOnRequest(request: Request, toggle: ToggleId, farmIds?: readonly string[]) {
+  const user = accountFromRequest(request);
+  if (!user) return false;
+  const seen = settled.get(request);
+  const farm = seen?.farmId ?? askedFarmId(request);
+  const covered = farmIds ?? (farm ? [farm] : (seen?.farmIds ?? user.farms.map((item) => item.id)));
+  return covered.length > 0 && covered.every((id) => toggleOn(accessOn(user, id), toggle));
+}
+
+/**
+ * Money is sent only where the caller's role has «Pul məbləğlərini görür» on the request's farm, on every covered farm
+ * under «Bütün bağlar» (R-63, PF F-12, owner Q488 a); the backend omits the keys (CV:206), the mocks send null.
+ */
+export const seesMoney = (request: Request) => toggleOnRequest(request, 'finance.SEE_MONEY');

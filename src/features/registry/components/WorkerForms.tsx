@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useCurrentUser } from '@/features/auth';
+import { useAccess } from '@/features/farm-scope';
 import { catalogPermissions } from '../permissions';
 import type { StaffRow, WorkerCategoryRow } from '../types';
 import { StaffFormDialog } from './StaffFormDialog';
@@ -27,9 +27,9 @@ export function NewWorkerDialog({
   onCategory,
   onPerson,
 }: NewWorkerDialogProps) {
-  const { role } = useCurrentUser();
-  const canCategory = catalogPermissions(role, 'workers').canWrite;
-  const canStaff = catalogPermissions(role, 'staff').canWrite;
+  const access = useAccess();
+  const canCategory = catalogPermissions(access, 'workers').canWrite;
+  const canStaff = catalogPermissions(access, 'staff').canWrite;
   const [kind, setKind] = useState<WorkerKind>(initialKind);
   if (kind === 'DAILY' && canCategory) {
     return (

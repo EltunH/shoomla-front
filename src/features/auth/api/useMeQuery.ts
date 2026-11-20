@@ -10,5 +10,7 @@ export function useMeQuery() {
     queryFn: ({ signal }) => authApi.me(signal),
     enabled: hasSession,
     staleTime: Infinity,
+    // The permissions may change while the user works (group RE5, owner Q492 a): read again on a return to the window.
+    refetchOnWindowFocus: 'always',
   });
 }

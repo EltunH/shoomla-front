@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useParams } from 'react-router';
-import { canSee, useCurrentUser } from '@/features/auth';
-import { useSelectedFarm } from '@/features/farm-scope';
+import { canSee } from '@/features/auth';
+import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { ParcelDetailView, type ParcelRowLoss } from '@/features/land';
 import { ParcelFieldMaterials, ParcelRowMaterials } from '@/features/materials';
 import {
@@ -17,7 +17,7 @@ import { MODULE_PATHS } from '@/shared/config/routes';
 export function ParcelPage() {
   const { t } = useTranslation();
   const { parcelId } = useParams();
-  const { role } = useCurrentUser();
+  const access = useAccess();
   const { farmId } = useSelectedFarm();
   const plantingDrawer = usePlantingDrawer(farmId);
   // The row card's loss buttons open the Əkmələr dialogs (P:722-723, owner Q57 a / OQ-36).
@@ -30,7 +30,7 @@ export function ParcelPage() {
   // «Sortlar» is a land cell: every role that reads the detail sees it, also without the Əkmələr module (prototype
   // P:545-547, qa-muhasib and qa-aqronom live; AN-178). Adding a planting is the Əkmələr module's.
   const canPlant =
-    canSee(role, 'plantings') && farmId !== null && plantingPermissions(role).canWrite;
+    canSee(access, 'plantings') && farmId !== null && plantingPermissions(access).canWrite;
   return (
     <>
       {/* key: another parcel is another screen (resets open dialogs). */}

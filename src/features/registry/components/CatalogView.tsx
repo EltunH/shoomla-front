@@ -2,8 +2,7 @@ import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
-import { useCurrentUser } from '@/features/auth';
-import { useSelectedFarm } from '@/features/farm-scope';
+import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { Button, Callout, Card, PageHeader, SearchInput } from '@/shared/ui';
 import { useCatalogListQuery } from '../api/catalogApi';
 import { catalogPermissions } from '../permissions';
@@ -24,7 +23,7 @@ type Dialog<R> =
 /** One Registry catalogue tab on the shared frame (P:2675-2839, P:16755-16791). */
 export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<R, F> }) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
+  const access = useAccess();
   const { farm } = useSelectedFarm();
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get('q') ?? '';
@@ -47,7 +46,7 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
   }
 
   const { canWrite: roleCanWrite, canDelete: roleCanDelete } = catalogPermissions(
-    role,
+    access,
     tab.segment,
   );
   const isAllFarms = farm === null;

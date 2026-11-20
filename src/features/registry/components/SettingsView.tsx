@@ -4,12 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import {
   termVars,
+  type FarmSettingsFull,
+  type FarmSettingsPatch,
+  useAccess,
   useFarmSettingsFullQuery,
   useSelectedFarm,
   useTerm,
   useUpdateFarmSettingsMutation,
-  type FarmSettingsFull,
-  type FarmSettingsPatch,
 } from '@/features/farm-scope';
 import { formatMetres } from '@/shared/lib/format';
 import { Callout, Card, ComingSoon, ErrorState, ListSkeleton, PageHeader } from '@/shared/ui';
@@ -104,7 +105,7 @@ export function SettingsView() {
   const { role } = useCurrentUser();
   const { farm, farmId } = useSelectedFarm();
   const query = useFarmSettingsFullQuery(farmId);
-  const canWrite = canWriteSettings(role);
+  const canWrite = canWriteSettings(useAccess());
 
   return (
     <>

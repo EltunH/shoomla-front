@@ -1,8 +1,7 @@
 import { X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCurrentUser } from '@/features/auth';
-import { useFarmLockDates, useSelectedFarm } from '@/features/farm-scope';
+import { useAccess, useFarmLockDates, useSelectedFarm } from '@/features/farm-scope';
 import { todayIso } from '@/features/plantings';
 import { usePartyNamesQuery, usePartyPickerQuery } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
@@ -450,10 +449,10 @@ export function OpeningBalanceDialog({
  */
 export function OpeningBalanceButton({ direction }: { direction: Direction }) {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
+  const access = useAccess();
   const { farm } = useSelectedFarm();
   const [isOpen, setOpen] = useState(false);
-  if (!farm || !financePermissions(role).canWrite) return null;
+  if (!farm || !financePermissions(access).canWrite) return null;
   return (
     <>
       <button

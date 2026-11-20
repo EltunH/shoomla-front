@@ -421,14 +421,14 @@ export function kvartalCsv(
 export const landHandlers = [
   // Before `/farms/:id`, so «rollup» is not read as a farm id. Totals over every orchard of the user («Bütün
   // bağlar», AN-22).
-  http.get(`${v1}/farms/rollup`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/farms/rollup`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     return ok(rollupOf(userFromRequest(request)?.farms.map((farm) => farm.id) ?? []));
   }),
 
-  http.get(`${v1}/farms/:id`, ({ request, params }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/farms/:id`, async ({ request, params }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     // Every demo farm, also the empty Test Bağı (f3) of yeni@ that stays outside FARMS (seed S-1, B12a).
     const farm = USERS.flatMap((user) => user.farms).find(
@@ -444,7 +444,7 @@ export const landHandlers = [
   // FARM_LIMITS); a used name in the organisation a 422 on `name` (mock only, AN-155 addition, owner Q435 a: the
   // prototype creates a second «Quba Bağı», P:8641-8646). Every user of the organisation who holds all orchards gets it.
   http.post(`${v1}/farms`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const creator = userFromRequest(request);
     if (!creator || creator.farmIds.length > 0)
@@ -484,8 +484,8 @@ export const landHandlers = [
     return ok(farmView(farm, location), 201);
   }),
 
-  http.get(`${v1}/parcels`, ({ request }) => {
-    const denied = guard(request, ALL_ROLES);
+  http.get(`${v1}/parcels`, async ({ request }) => {
+    const denied = await guard(request, ALL_ROLES);
     if (denied) return denied;
     const farmId = farmIdOf(request);
     if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
@@ -505,8 +505,8 @@ export const landHandlers = [
   }),
 
   // Before `/parcels/:id`, so «groups» is not read as a parcel id. Totals over every active parcel of each fruit group.
-  http.get(`${v1}/parcels/groups`, ({ request }) => {
-    const denied = guard(request, ALL_ROLES);
+  http.get(`${v1}/parcels/groups`, async ({ request }) => {
+    const denied = await guard(request, ALL_ROLES);
     if (denied) return denied;
     const farmId = farmIdOf(request);
     if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
@@ -530,8 +530,8 @@ export const landHandlers = [
   // Before `/parcels/:id`. The land sort finder (AN-19, inferred): the orchard's live sorts and, with `variety`, the
   // parcels and rows that hold it; archived parcels included (P:10833, P:10840). RBAC as the parcel list. Without
   // `farmId`: every orchard of the requester, in its order («Bütün bağlar», AN-22, P:10598).
-  http.get(`${v1}/parcels/variety-finder`, ({ request }) => {
-    const denied = guard(request, ALL_ROLES);
+  http.get(`${v1}/parcels/variety-finder`, async ({ request }) => {
+    const denied = await guard(request, ALL_ROLES);
     if (denied) return denied;
     const farmId = farmIdOf(request);
     const farmIds = farmId
@@ -551,8 +551,8 @@ export const landHandlers = [
     );
   }),
 
-  http.get(`${v1}/parcels/:id`, ({ request, params }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/parcels/:id`, async ({ request, params }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const farmId = farmIdOf(request);
     // Without `farmId`: the parcel of any orchard of the requester («Bütün bağlar» detail, AN-22).
@@ -566,16 +566,16 @@ export const landHandlers = [
       : apiError(404, 'NOT_FOUND', 'Parcel not found');
   }),
 
-  http.get(`${v1}/parcels/:id/rows`, ({ request, params }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/parcels/:id/rows`, async ({ request, params }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const parcel = findParcel(params.id, farmIdOf(request));
     return parcel ? ok(parcelRows(parcel)) : apiError(404, 'NOT_FOUND', 'Parcel not found');
   }),
 
   // AN-19 rows card, one line per row (S3 B16a, inferred).
-  http.get(`${v1}/parcels/:id/row-list`, ({ request, params }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/parcels/:id/row-list`, async ({ request, params }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const parcel = findParcel(params.id, farmIdOf(request));
     return parcel
@@ -584,8 +584,8 @@ export const landHandlers = [
   }),
 
   // AN-188 row card «Cərgə N» (S3 B16b, inferred); a row the kvartal does not have is not found.
-  http.get(`${v1}/parcels/:id/rows/:n`, ({ request, params }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/parcels/:id/rows/:n`, async ({ request, params }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const parcel = findParcel(params.id, farmIdOf(request));
     const row = Number(params.n);
@@ -595,8 +595,8 @@ export const landHandlers = [
   }),
 
   // AN-183 merged timeline (every reader sees every kind, owner Q117 a).
-  http.get(`${v1}/parcels/:id/timeline`, ({ request, params }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/parcels/:id/timeline`, async ({ request, params }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const parcel = findParcel(params.id, farmIdOf(request));
     if (!parcel) return apiError(404, 'NOT_FOUND', 'Parcel not found');
@@ -609,7 +609,7 @@ export const landHandlers = [
   }),
 
   http.post(`${v1}/parcels/preview`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = previewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -622,7 +622,7 @@ export const landHandlers = [
   }),
 
   http.post(`${v1}/parcels`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = createBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -707,8 +707,8 @@ export const landHandlers = [
   }),
 
   // AN-17 (inferred): the linked-record counts behind «Sil».
-  http.get(`${v1}/parcels/:id/links`, ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+  http.get(`${v1}/parcels/:id/links`, async ({ request, params }) => {
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const parcel = findParcel(params.id, farmIdOf(request));
     if (!parcel) return apiError(404, 'NOT_FOUND', 'Parcel not found');
@@ -716,8 +716,8 @@ export const landHandlers = [
   }),
 
   // AN-17 (inferred): a hard delete only without linked records (P:13245-13249); else 409 LOCKED with the counts.
-  http.delete(`${v1}/parcels/:id`, ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+  http.delete(`${v1}/parcels/:id`, async ({ request, params }) => {
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const parcel = findParcel(params.id, farmIdOf(request));
     if (!parcel) return apiError(404, 'NOT_FOUND', 'Parcel not found');
@@ -732,7 +732,7 @@ export const landHandlers = [
   }),
 
   http.patch(`${v1}/parcels/:id`, async ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = updateBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -791,8 +791,8 @@ export const landHandlers = [
   }),
 
   // Lakes are managed in the irrigation module (LAND_SPEC L-52); the seed is the one the water fact uses.
-  http.get(`${v1}/lakes`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/lakes`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     return paged(
       LAKES.filter((lake) => lake.farmId === farmIdOf(request)),

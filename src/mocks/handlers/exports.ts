@@ -4,7 +4,7 @@ import { formatDate } from '@/shared/lib/format';
 import { env } from '@/shared/config/env';
 import { apiError, ok } from '../respond';
 import { askedFarmId, guard, heldFarmsOf, seesMoney } from '../session';
-import { canSee, roleSchema } from '@/features/auth';
+import { defaultLevel, roleSchema } from '@/features/auth';
 import { EXPORT_TYPES } from '@/features/exports';
 import {
   filterWriteOffs,
@@ -28,12 +28,21 @@ const v1 = `${env.apiBaseUrl}/v1`;
 // and `fin` / `maya` / `mayaiz` (S3 FC3, AN-115) are mocked; `audit` and `cilame` answer 501 (AN-174, AN-175).
 /**
  * Who reads each file: the roles that read the type's module (owner Q131 b, replaces gate B10a G-1: the prototype gives
- * every type without money to every role, P:14231-14232). An unknown type reads as a finance one.
+ * every type without money to every role, P:14231-14232); «Baxır» includes export (Müzakirə 1f), so on the farm the
+ * caller's level of that module decides, and a money file needs «Pul məbləğlərini görür» (R-63; group RE5). An unknown
+ * type reads as a finance one.
  */
-const readersOf = (request: Request) => {
-  const module =
-    EXPORT_TYPES.find((item) => item.type === params(request).get('type'))?.module ?? 'finance';
-  return roleSchema.options.filter((role) => canSee(role, module));
+const exportOf = (request: Request) => {
+  const item = EXPORT_TYPES.find((type) => type.type === params(request).get('type'));
+  const module = item?.module ?? 'finance';
+  return {
+    roles: roleSchema.options.filter((role) => defaultLevel(role, module) !== 'none'),
+    options: { module, money: item?.money ?? true },
+  };
+};
+const guardExport = (request: Request) => {
+  const { roles, options } = exportOf(request);
+  return guard(request, roles, options);
 };
 const CATEGORY = {
   TREE_LOSS: 'Ağac itkisi',
@@ -139,16 +148,16 @@ function rowsOf(request: Request) {
 }
 
 export const exportHandlers = [
-  http.get(`${v1}/exports/preview`, ({ request }) => {
-    const denied = guard(request, readersOf(request));
+  http.get(`${v1}/exports/preview`, async ({ request }) => {
+    const denied = await guardExport(request);
     if (denied) return denied;
     const result = rowsOf(request);
     if (result.error) return result.error;
     return ok({ rowCount: result.rows.length - 1 });
   }),
   // The file: CSV UTF-8 with a BOM, `;`, CRLF, every value quoted (P:14280-14281); the audit line is the backend's.
-  http.get(`${v1}/exports`, ({ request }) => {
-    const denied = guard(request, readersOf(request));
+  http.get(`${v1}/exports`, async ({ request }) => {
+    const denied = await guardExport(request);
     if (denied) return denied;
     const result = rowsOf(request);
     if (result.error) return result.error;

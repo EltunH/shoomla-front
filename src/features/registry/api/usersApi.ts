@@ -79,7 +79,7 @@ export function scopeFarmsOf(
   }));
 }
 
-/** `role` is then the first farm's (the session role until RE5, AN-312). */
+/** `role` is then the first farm's (AN-312); the rights per farm come from `/me` `permissions` (RE5, AN-314). */
 type WithFarmRoles = { farmRoles?: FarmRole[] };
 type CreateBody = WithRoleId<ApiBody<'/v1/users', 'post'>> & WithFarmRoles;
 type UpdateBody = WithRoleId<ApiBody<'/v1/users/{id}', 'patch'>> & WithFarmRoles;

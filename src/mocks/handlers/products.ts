@@ -171,8 +171,8 @@ const productsOfCategory = (id: string) =>
 
 export const productsHandlers = [
   // The orchard's products (PLANTINGS_SPEC 6); `farmId=all` = the merge of the held orchards (the guard asks a farmId).
-  http.get(`${v1}/products`, ({ request }) => {
-    const denied = guard(request, ALL_ROLES);
+  http.get(`${v1}/products`, async ({ request }) => {
+    const denied = await guard(request, ALL_ROLES);
     if (denied) return denied;
     const asked = askedFarmId(request);
     if (asked) {
@@ -186,12 +186,12 @@ export const productsHandlers = [
   }),
 
   http.post(`${v1}/products`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = createSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const { clientUuid, farmId } = body.data;
-    if (!holdsFarm(request, farmId)) return apiError(403, 'FORBIDDEN', 'Farm not held');
+    if (!holdsFarm(request, farmId)) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm not held');
     // «Sending the same clientUuid again returns the product it created» (openapi).
     const retry = findProduct(request, db.createdByClient.get(clientUuid));
     if (retry) return ok(view(retry), 201);
@@ -221,7 +221,7 @@ export const productsHandlers = [
   }),
 
   http.patch(`${v1}/products/:id`, async ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = updateSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -262,8 +262,8 @@ export const productsHandlers = [
 
   // B3 (owner Q274 b): a product records hold is soft-deleted (they keep its id and name), a free one removed. 200
   // with the row as it was deleted (openapi); a system product is never deleted (422 R-33).
-  http.delete(`${v1}/products/:id`, ({ request, params }) => {
-    const denied = guard(request, DELETERS);
+  http.delete(`${v1}/products/:id`, async ({ request, params }) => {
+    const denied = await guard(request, DELETERS);
     if (denied) return denied;
     const current = findProduct(request, params.id);
     if (!current || current.farmId !== askedFarmId(request)) {
@@ -276,8 +276,8 @@ export const productsHandlers = [
     return ok(gone);
   }),
 
-  http.get(`${v1}/products/:id/delete-impact`, ({ request, params }) => {
-    const denied = guard(request, DELETERS);
+  http.get(`${v1}/products/:id/delete-impact`, async ({ request, params }) => {
+    const denied = await guard(request, DELETERS);
     if (denied) return denied;
     const current = findProduct(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Product not found');
@@ -285,8 +285,8 @@ export const productsHandlers = [
   }),
 
   // Kvartals of that product in every held orchard (P:9906; the product's own record name, as the seed parcels store it).
-  http.get(`${v1}/products/:id/usage`, ({ request, params }) => {
-    const denied = guard(request, ALL_ROLES);
+  http.get(`${v1}/products/:id/usage`, async ({ request, params }) => {
+    const denied = await guard(request, ALL_ROLES);
     if (denied) return denied;
     const current = findProduct(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Product not found');
@@ -302,8 +302,8 @@ export const productsHandlers = [
 
   // The orchard's categories, system rows first (P:16329), then the orchard's own by creation; `farmId=all` = every
   // held orchard's rows (not merged: each orchard's products hold their own category ids).
-  http.get(`${v1}/product-categories`, ({ request }) => {
-    const denied = guard(request, ALL_ROLES);
+  http.get(`${v1}/product-categories`, async ({ request }) => {
+    const denied = await guard(request, ALL_ROLES);
     if (denied) return denied;
     const asked = askedFarmId(request);
     const farms = asked ? new Set([asked]) : heldIds(request);
@@ -315,12 +315,12 @@ export const productsHandlers = [
 
   // A name the farm already has, in any case, returns that category (openapi, resolved Q345 b).
   http.post(`${v1}/product-categories`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = categoryCreateSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const { clientUuid, farmId } = body.data;
-    if (!holdsFarm(request, farmId)) return apiError(403, 'FORBIDDEN', 'Farm not held');
+    if (!holdsFarm(request, farmId)) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm not held');
     const retry = findCategory(db.createdByClient.get(clientUuid));
     if (retry) return ok(categoryView(retry), 201);
     const name = body.data.name.trim();
@@ -344,7 +344,7 @@ export const productsHandlers = [
 
   // Not in the backend (BR-33). A rename reaches the orchard's products of the category (they hold its id).
   http.patch(`${v1}/product-categories/:id`, async ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = categoryUpdateSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -368,8 +368,8 @@ export const productsHandlers = [
 
   // Not in the backend (BR-33 extension). B3 (owner Q222 b; the prototype never blocks, P:9664-9665): products keep the
   // id and the name (soft delete).
-  http.delete(`${v1}/product-categories/:id`, ({ request, params }) => {
-    const denied = guard(request, DELETERS);
+  http.delete(`${v1}/product-categories/:id`, async ({ request, params }) => {
+    const denied = await guard(request, DELETERS);
     if (denied) return denied;
     const current = findCategory(params.id);
     if (!current || !holdsFarm(request, current.farmId)) {
@@ -381,8 +381,8 @@ export const productsHandlers = [
     return ok(categoryView(current));
   }),
 
-  http.get(`${v1}/product-categories/:id/delete-impact`, ({ request, params }) => {
-    const denied = guard(request, DELETERS);
+  http.get(`${v1}/product-categories/:id/delete-impact`, async ({ request, params }) => {
+    const denied = await guard(request, DELETERS);
     if (denied) return denied;
     const current = findCategory(params.id);
     if (!current || !holdsFarm(request, current.farmId)) {

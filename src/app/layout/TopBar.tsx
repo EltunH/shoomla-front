@@ -1,8 +1,8 @@
 import { Bell, PanelLeft, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { canSee, roleLabelOf, useCurrentUser } from '@/features/auth';
-import { FarmSwitcher, termVars, useTerm } from '@/features/farm-scope';
+import { canSee, roleIn, roleLabelOf, useCurrentUser } from '@/features/auth';
+import { FarmSwitcher, termVars, useAccess, useTerm } from '@/features/farm-scope';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { ComingSoon, IconButton, LanguageToggle, Logo } from '@/shared/ui';
 import { useNavStore } from './useNavStore';
@@ -20,6 +20,7 @@ function initials(name: string) {
 export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const { t } = useTranslation();
   const user = useCurrentUser();
+  const access = useAccess();
   const roleLabel = roleLabelOf(user, t);
   // The selected orchard's term, the base one under «Bütün bağlar» (owner Q128, Q137 a).
   const terms = termVars(useTerm());
@@ -67,7 +68,7 @@ export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
       <div className="flex-1" />
       <LanguageToggle />
       {/* Alert count needs an endpoint (docs/API_NEEDS.md AN-6); hidden for Operator and Agronomist (L16667). */}
-      {canSee(user.role, 'alerts') && user.role !== 'AGRONOMIST' && (
+      {canSee(access, 'alerts') && roleIn(access) !== 'AGRONOMIST' && (
         <Link
           to={MODULE_PATHS.alerts}
           aria-label={t('shell.alerts')}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
-import { useSelectedFarm } from '@/features/farm-scope';
+import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { Field, Input, Select, toast } from '@/shared/ui';
 import { useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
@@ -111,7 +111,8 @@ export function StaffFormDialog({
   onDaily,
 }: StaffFormDialogProps) {
   const { t } = useTranslation();
-  const { farms, role } = useCurrentUser();
+  const { farms } = useCurrentUser();
+  const access = useAccess();
   const selected = useSelectedFarm().farmId;
   const targetFarm = row?.farmId ?? farmId ?? selected;
   const farmName = farms.find((farm) => farm.id === targetFarm)?.name ?? '';
@@ -145,7 +146,7 @@ export function StaffFormDialog({
   const isDriver = kind === 'DRIVER';
   const isMonthly = payMode === 'MONTHLY';
   // The Manager's edit: salary, pay day and the monthly switch stay as stored (a create is the Registry create right).
-  const lockPay = row !== null && !canWriteSalary(role);
+  const lockPay = row !== null && !canWriteSalary(access);
   // The leave day of a switched-off person only (Q306 b); an active one leaves through the switch.
   const hasLeftOn = row !== null && !row.active;
   const payError = paydayError(payday);

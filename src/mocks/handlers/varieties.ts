@@ -154,8 +154,8 @@ export const varietiesHandlers = [
   // The orchard's sorts (S10:57); `farmId=all` = the merge of the held orchards. The mock keeps its seed order (base
   // sorts as P:7095-7110, then user sorts by creation): the planting pickers read it as sent (D-1); the backend orders
   // by name and the registry tab orders itself.
-  http.get(`${v1}/varieties`, ({ request }) => {
-    const denied = guard(request, ALL_ROLES);
+  http.get(`${v1}/varieties`, async ({ request }) => {
+    const denied = await guard(request, ALL_ROLES);
     if (denied) return denied;
     const asked = askedFarmId(request);
     if (asked) {
@@ -171,12 +171,12 @@ export const varietiesHandlers = [
 
   // From «Yeni sort» and the planting drawer «Digər sort…» (AN-33): the name as typed (owner Q232 b).
   http.post(`${v1}/varieties`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = createSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const { clientUuid, farmId, productId } = body.data;
-    if (!holdsFarm(request, farmId)) return apiError(403, 'FORBIDDEN', 'Farm not held');
+    if (!holdsFarm(request, farmId)) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm not held');
     // «Sending the same clientUuid again returns the variety it created» (openapi).
     const retry = VARIETIES.find((item) => item.id === db.createdByClient.get(clientUuid));
     if (retry) return ok(view(retry), 201);
@@ -203,7 +203,7 @@ export const varietiesHandlers = [
 
   // A base sort keeps its name and product (422 3.10.5-system); storage is checked with the stored other end.
   http.patch(`${v1}/varieties/:id`, async ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = updateSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -252,7 +252,7 @@ export const varietiesHandlers = [
 
   // One colour per sort name for the organisation (owner Q228 a, planned): every held orchard's sort of that name.
   http.put(`${v1}/varieties/:id/color`, async ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = colorSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -269,8 +269,8 @@ export const varietiesHandlers = [
 
   // B3 (owner Q230 b): a sort plantings hold is soft-deleted (they keep its id and name), a free one removed. 200 with
   // the row as it was deleted (openapi); a base sort is never deleted (422 R-33).
-  http.delete(`${v1}/varieties/:id`, ({ request, params }) => {
-    const denied = guard(request, DELETERS);
+  http.delete(`${v1}/varieties/:id`, async ({ request, params }) => {
+    const denied = await guard(request, DELETERS);
     if (denied) return denied;
     const current = findVariety(request, params.id);
     if (!current || current.farmId !== askedFarmId(request)) {
@@ -283,8 +283,8 @@ export const varietiesHandlers = [
     return ok(deleted);
   }),
 
-  http.get(`${v1}/varieties/:id/delete-impact`, ({ request, params }) => {
-    const denied = guard(request, DELETERS);
+  http.get(`${v1}/varieties/:id/delete-impact`, async ({ request, params }) => {
+    const denied = await guard(request, DELETERS);
     if (denied) return denied;
     const current = findVariety(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Variety not found');
@@ -292,8 +292,8 @@ export const varietiesHandlers = [
   }),
 
   // «Əkmə qeydləri» of the detail (P:9879-9881): plantings of this sort and their kvartals, by id (Q230 a).
-  http.get(`${v1}/varieties/:id/usage`, ({ request, params }) => {
-    const denied = guard(request, ALL_ROLES);
+  http.get(`${v1}/varieties/:id/usage`, async ({ request, params }) => {
+    const denied = await guard(request, ALL_ROLES);
     if (denied) return denied;
     const current = findVariety(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Variety not found');

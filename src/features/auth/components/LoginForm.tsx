@@ -20,10 +20,11 @@ type LoginFormProps = {
 };
 
 // One generic message for every credential failure: the backend never says which part was wrong (3.1.4 q1). After a
-// correct password a deactivated account has its own (owner OQ-7 a, P:16722; 403 rule AN-279), in the same box (Q429 a).
+// correct password a deactivated account has its own (owner OQ-7 a, P:16722; 403 FORBIDDEN_SCOPE rule AN-279, cmp-core #8),
+// in the same box (Q429 a).
 function loginErrorKey(error: unknown) {
   if (isApiError(error) && error.status === 401) return 'auth.invalidCredentials' as const;
-  if (isApiError(error) && error.code === 'FORBIDDEN' && error.rule === '3.1-deactivated') {
+  if (isApiError(error) && error.code === 'FORBIDDEN_SCOPE' && error.rule === '3.1-deactivated') {
     return 'auth.deactivated' as const;
   }
   return errorMessageKey(error);

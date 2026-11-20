@@ -2,8 +2,7 @@ import { TriangleAlert, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { useCurrentUser } from '@/features/auth';
-import { useWriteErrorText } from '@/features/farm-scope';
+import { useAccess, useWriteErrorText } from '@/features/farm-scope';
 import { materialPermissions } from '@/features/materials';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { isApiError } from '@/shared/api';
@@ -192,7 +191,7 @@ function TaraStaleDialog({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const canCount = materialPermissions(useCurrentUser().role).canWrite;
+  const canCount = materialPermissions(useAccess()).canWrite;
   return (
     <Modal
       open

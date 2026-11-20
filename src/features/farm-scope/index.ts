@@ -18,7 +18,15 @@ export {
   type LockOpenItems,
 } from './api/farmSettings';
 export { FarmSwitcher } from './components/FarmSwitcher';
-export { useSelectedFarm, type SelectedFarm } from './hooks/useSelectedFarm';
+export { RequireModule } from './components/RequireModule';
+export {
+  landingAccessOf,
+  selectedFarmIdOf,
+  useAccess,
+  useRereadOnFarmSwitch,
+  useSelectedFarm,
+  type SelectedFarm,
+} from './hooks/useSelectedFarm';
 export { termsOf, termVars, useTerm, type Terms, type TermVars } from './hooks/useTerm';
 export { useWriteErrorText } from './hooks/useWriteErrorText';
 export { ALL_FARMS } from './store/useFarmScopeStore';

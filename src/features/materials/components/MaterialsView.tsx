@@ -2,9 +2,8 @@ import { ClipboardCheck, FileInput, FileOutput, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { useCurrentUser } from '@/features/auth';
 import { ExportDrawer } from '@/features/exports';
-import { useSelectedFarm } from '@/features/farm-scope';
+import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { farmScopeQuery } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { MILLI } from '@/features/field-work';
@@ -34,9 +33,9 @@ const SEGMENT_ACTION =
 /** «Materiallar & Anbar» screen (MATERIALS_SPEC section 8.1): header, segment, the one-farm rule and tab «Anbar». */
 export function MaterialsView() {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
+  const access = useAccess();
   const { farm, farmId } = useSelectedFarm();
-  const permissions = materialPermissions(role);
+  const permissions = materialPermissions(access);
   // «Bütün bağlar» shows the total of every farm (owner Q47 b, AN-92) and is view only, like the prototype's catalogues
   // (P:9374): a purchase is written to one farm.
   const canPurchase = permissions.canWrite && farmId !== null;

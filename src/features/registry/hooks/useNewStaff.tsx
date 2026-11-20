@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCurrentUser } from '@/features/auth';
+import { useAccess } from '@/features/farm-scope';
 import type { SearchSelectAdd } from '@/shared/ui';
 import { StaffFormDialog } from '../components/StaffFormDialog';
 import { catalogPermissions } from '../permissions';
@@ -15,8 +15,8 @@ type Target = { farmId: string; onPick?: ((id: string) => void) | undefined };
  */
 export function useNewStaff() {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
-  const canAdd = catalogPermissions(role, 'staff').canWrite;
+  const access = useAccess();
+  const canAdd = catalogPermissions(access, 'staff').canWrite;
   const [target, setTarget] = useState<Target | null>(null);
   const open = (farmId: string, onPick?: (id: string) => void) => setTarget({ farmId, onPick });
   const add = (

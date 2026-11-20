@@ -8,7 +8,14 @@ import { EMPLOYEES, staffName, WORKER_CATEGORIES, type EmployeeRecord } from '..
 import { MACHINES } from '../machinery';
 import { STAMP } from '../fixtures';
 import { apiError, ok, page } from '../respond';
-import { guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
+import {
+  guard,
+  heldFarmsOf,
+  holdsFarm,
+  seesMoney,
+  toggleOnRequest,
+  userFromRequest,
+} from '../session';
 import { employeeBalance } from './finance';
 import { nameKey } from '../names';
 
@@ -212,11 +219,11 @@ const findPerson = (request: Request, id: unknown) =>
 export const employeesHandlers = [
   // The orchard's staff in registry order; no `farmId` = every held orchard («Bütün bağlar», AN-5); the pickers read
   // the same rows (`active`); a deleted person is not listed, records keep the name (`includeDeleted` is 422, Q450 a).
-  http.get(`${v1}/employees`, ({ request }) => {
-    const denied = guard(request, READERS);
+  http.get(`${v1}/employees`, async ({ request }) => {
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const farms = heldFarmsOf(request);
-    if (!farms) return apiError(403, 'FORBIDDEN', 'Farm not held');
+    if (!farms) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm not held');
     const rows = farms.flatMap((farm) => EMPLOYEES.filter((item) => item.farmId === farm.id));
     return paged(
       listed(request, rows, staffName).map((person) => view(person, request)),
@@ -226,12 +233,12 @@ export const employeesHandlers = [
 
   // «Yeni işçi» (P:16540-16550): stamped with the form's orchard; the pay fields of the mode only.
   http.post(`${v1}/employees`, async ({ request }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = createSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const { clientUuid, farmId, ...data } = body.data;
-    if (!holdsFarm(request, farmId)) return apiError(403, 'FORBIDDEN', 'Farm not held');
+    if (!holdsFarm(request, farmId)) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm not held');
     // «Sending the same clientUuid again returns the employee it created» (openapi).
     const retry = EMPLOYEES.find((item) => item.id === db.createdByClient.get(clientUuid));
     if (retry) return ok(view(retry, request), 201);
@@ -268,7 +275,7 @@ export const employeesHandlers = [
   // The edit form and the status switch (3.10-registry.md:158): `active: false` writes the given day or today (a day
   // after today or before the hire day is 422 `3.10.5-left`), `active: true` clears it; `leftOn` alone is 422.
   http.patch(`${v1}/employees/:id`, async ({ request, params }) => {
-    const denied = guard(request, WRITERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = updateSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
@@ -298,7 +305,8 @@ export const employeesHandlers = [
       hiredOn: patch.hiredOn === undefined ? current.hiredOn : patch.hiredOn,
     };
     if (
-      userFromRequest(request)?.role === 'MANAGER' &&
+      // «Maaşı dəyişə bilər» on the person's farm (W8-26; off for the Menecer by default, Q575 c; group RE5).
+      !toggleOnRequest(request, 'registry.SET_SALARY', [current.farmId]) &&
       managerSalaryChange(
         current,
         merged,
@@ -346,8 +354,8 @@ export const employeesHandlers = [
   // B3: an open balance blocks; a person any record names is soft-deleted, a free one removed; 200 with the row as
   // deleted (openapi). The row of the `?farmId` orchard only (the backend's `findLive(farmId, id)`). The driver block
   // (422 `3.10.5-driver`, BE employee.service.ts:385-391) is not modelled here (test-stubbed).
-  http.delete(`${v1}/employees/:id`, ({ request, params }) => {
-    const denied = guard(request, DELETERS);
+  http.delete(`${v1}/employees/:id`, async ({ request, params }) => {
+    const denied = await guard(request, DELETERS, { toggle: 'registry.DELETE' });
     if (denied) return denied;
     const current = findPerson(request, params.id);
     const farmId = new URL(request.url).searchParams.get('farmId');
@@ -402,8 +410,8 @@ export const employeesHandlers = [
     return ok(view(current, request));
   }),
 
-  http.get(`${v1}/employees/:id/delete-impact`, ({ request, params }) => {
-    const denied = guard(request, DELETERS);
+  http.get(`${v1}/employees/:id/delete-impact`, async ({ request, params }) => {
+    const denied = await guard(request, DELETERS, { toggle: 'registry.DELETE' });
     if (denied) return denied;
     const current = findPerson(request, params.id);
     if (!current) return apiError(404, 'NOT_FOUND', 'Employee not found');

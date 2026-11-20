@@ -134,7 +134,7 @@ test('lock chip shows the backend lock date, per farm in «Bütün bağlar»', a
 test('a failed lock read shows no lock chip', async () => {
   server.use(
     http.get(`${env.apiBaseUrl}/v1/farm-settings`, () =>
-      HttpResponse.json({ error: { code: 'FORBIDDEN', message: 'no' } }, { status: 403 }),
+      HttpResponse.json({ error: { code: 'FORBIDDEN_SCOPE', message: 'no' } }, { status: 403 }),
     ),
   );
   signInAs('sahib@shoomla.az');
@@ -2072,7 +2072,7 @@ test('Məsrəf create mock rules: R-06, R-05, R-26, R-07f, 409 overdraft, roles'
   expect(again.id).toBe(first.id);
   // Menecer does not write events (S9:45).
   signInAs('menecer@shoomla.az');
-  await expect(send({})).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  await expect(send({})).rejects.toMatchObject({ code: 'FORBIDDEN_SCOPE' });
 });
 
 // Sərmayə (FINANCE_SPEC 2.5, 3.3, 17i).
