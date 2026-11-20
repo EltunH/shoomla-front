@@ -482,7 +482,17 @@
         "FULL": "Tam"
       },
       "saved": "Yadda saxlanıldı",
-      "pickFarm": "Rol icazələrini dəyişmək üçün yuxarıda bağ seçin"
+      "pickFarm": "Rol icazələrini dəyişmək üçün yuxarıda bağ seçin",
+      "toggles": {
+        "SET_DAY_RATE": "Günlük haqqı dəyişə bilər",
+        "CANCEL_PLAN": "Planı ləğv edə bilər",
+        "RESOLVE_PHI": "PHI-ni bağlaya bilər",
+        "SEE_MONEY": "Pul məbləğlərini görür",
+        "LOCK_PERIOD": "Dövrü bağlaya bilər",
+        "SET_SALARY": "Maaşı dəyişə bilər",
+        "DELETE": "Silə bilər"
+      },
+      "needsFull": "Tam səviyyəsində açılır"
     },
     "tabs": {
       "CUSTOMER": "Müştərilər",

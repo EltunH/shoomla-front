@@ -482,7 +482,17 @@
         "FULL": "Full"
       },
       "saved": "Saved",
-      "pickFarm": "Pick an orchard above to change role permissions"
+      "pickFarm": "Pick an orchard above to change role permissions",
+      "toggles": {
+        "SET_DAY_RATE": "Can change the day rate",
+        "CANCEL_PLAN": "Can cancel a plan",
+        "RESOLVE_PHI": "Can close a PHI",
+        "SEE_MONEY": "Sees money amounts",
+        "LOCK_PERIOD": "Can close a period",
+        "SET_SALARY": "Can change salaries",
+        "DELETE": "Can delete"
+      },
+      "needsFull": "Opens at the Full level"
     },
     "tabs": {
       "CUSTOMER": "Customers",

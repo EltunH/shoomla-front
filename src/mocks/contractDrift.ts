@@ -223,6 +223,12 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'pending',
     note: 'one level of a role on a farm (RE1, owner Q458 b, Müzakirə 1a): BR-10 (AN-308)',
   },
+  {
+    op: 'PUT /v1/roles/{id}/modules/{id}/toggles/{id}',
+    kind: 'route',
+    slice: 'pending',
+    note: 'one «əlavə icazə» toggle of a role on a farm (RE2, Müzakirə 1a, owner Q483 a): BR-10 (AN-309)',
+  },
   // BW8e: land / tenure
   {
     op: 'GET /v1/lakes/options',

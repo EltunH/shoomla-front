@@ -112,6 +112,8 @@ describe('RS3b matrix card (J-1 .. J-5, Q334 a, Q335 a)', () => {
             modules: Object.fromEntries(
               MODULES.map((module) => [module, role === 'OPERATOR' ? 'FULL' : 'NONE']),
             ),
+            // The role row carries its «əlavə icazə» toggles since RE2 (AN-309).
+            toggles: [],
           })),
         }),
       ),

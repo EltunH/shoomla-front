@@ -390,7 +390,12 @@ describe('RE1 mock rules (AN-308; pending BR-10)', () => {
   test('the frontend-only parts are listed as pending drift (BR-10)', () => {
     const roleDrift = contractDrift.filter((entry) => entry.op.includes('/v1/roles'));
     expect(roleDrift.map((entry) => `${entry.op} ${entry.kind} ${entry.key ?? ''}`.trim())).toEqual(
-      ['GET /v1/roles query farmId', 'PUT /v1/roles/{id}/modules/{id} route'],
+      [
+        'GET /v1/roles query farmId',
+        'PUT /v1/roles/{id}/modules/{id} route',
+        // RE2's toggle write (AN-309).
+        'PUT /v1/roles/{id}/modules/{id}/toggles/{id} route',
+      ],
     );
     for (const entry of roleDrift) expect(entry.slice).toBe('pending');
   });

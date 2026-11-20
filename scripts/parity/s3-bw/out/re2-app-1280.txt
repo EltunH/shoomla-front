@@ -1,0 +1,58 @@
+P kassa row (off): {"row":"387x44 minH 44px pad 8px 12px border 1px rgb(226, 232, 240) radius 10px bg rgb(255, 255, 255) font 13px/600 rgb(51, 65, 85) cursor pointer","switch":"40x22 radius 11px bg rgb(203, 213, 225)","knob":"18x18 bg rgb(255, 255, 255)"}
+P kassa row (on): {"row":"387x44 minH 44px pad 8px 12px border 1px rgb(226, 232, 240) radius 10px bg rgb(255, 255, 255) font 13px/600 rgb(51, 65, 85) cursor pointer","switch":"40x22 radius 11px bg rgb(22, 163, 74)","knob":"18x18 bg rgb(255, 255, 255)"}
+A modal scroll: {"scrollW":880,"clientW":880,"scrollH":774,"clientH":774}
+A toggle rows: 11
+  Bağlar & Torpaq: Silə bilər | checked false disabled true opacity 0.6 under true textFits true
+    row 796x48 minH 44px pad 8px 12px border 1px rgb(226, 232, 240) radius 10px bg rgb(255, 255, 255) font 13px/600 rgb(51, 65, 85) cursor not-allowed
+    switch 40x22 radius 11px bg rgb(203, 213, 225) knob 18x18 bg rgb(255, 255, 255)
+    hint Tam səviyyəsində açılır 11.5px/400 rgb(100, 116, 139)
+  Əkmələr & Mövsümlər: Silə bilər | checked false disabled true opacity 0.6 under true textFits true
+    row 796x48 minH 44px pad 8px 12px border 1px rgb(226, 232, 240) radius 10px bg rgb(255, 255, 255) font 13px/600 rgb(51, 65, 85) cursor not-allowed
+    switch 40x22 radius 11px bg rgb(203, 213, 225) knob 18x18 bg rgb(255, 255, 255)
+    hint Tam səviyyəsində açılır 11.5px/400 rgb(100, 116, 139)
+  Sahə işləri: Günlük haqqı dəyişə bilər | checked false disabled false opacity 1 under true textFits true
+    row 796x44 minH 44px pad 8px 12px border 1px rgb(226, 232, 240) radius 10px bg rgb(255, 255, 255) font 13px/600 rgb(51, 65, 85) cursor pointer
+    switch 40x22 radius 11px bg rgb(203, 213, 225) knob 18x18 bg rgb(255, 255, 255)
+    hint -
+  Sahə işləri: Planı ləğv edə bilər | checked true disabled false opacity 1 under true textFits true
+    row 796x44 minH 44px pad 8px 12px border 1px rgb(226, 232, 240) radius 10px bg rgb(255, 255, 255) font 13px/600 rgb(51, 65, 85) cursor pointer
+    switch 40x22 radius 11px bg rgb(22, 163, 74) knob 18x18 bg rgb(255, 255, 255)
+    hint -
+  Sahə işləri: PHI-ni bağlaya bilər | checked false disabled false opacity 1 under true textFits true
+    row 796x44 minH 44px pad 8px 12px border 1px rgb(226, 232, 240) radius 10px bg rgb(255, 255, 255) font 13px/600 rgb(51, 65, 85) cursor pointer
+    switch 40x22 radius 11px bg rgb(203, 213, 225) knob 18x18 bg rgb(255, 255, 255)
+    hint -
+  Materiallar & Anbar: Silə bilər | checked false disabled true opacity 0.6 under true textFits true
+    row 796x48 minH 44px pad 8px 12px border 1px rgb(226, 232, 240) radius 10px bg rgb(255, 255, 255) font 13px/600 rgb(51, 65, 85) cursor not-allowed
+    switch 40x22 radius 11px bg rgb(203, 213, 225) knob 18x18 bg rgb(255, 255, 255)
+    hint Tam səviyyəsində açılır 11.5px/400 rgb(100, 116, 139)
+  Maliyyə: Pul məbləğlərini görür | checked false disabled false opacity 1 under true textFits true
+    row 796x44 minH 44px pad 8px 12px border 1px rgb(226, 232, 240) radius 10px bg rgb(255, 255, 255) font 13px/600 rgb(51, 65, 85) cursor pointer
+    switch 40x22 radius 11px bg rgb(203, 213, 225) knob 18x18 bg rgb(255, 255, 255)
+    hint -
+  Maliyyə: Dövrü bağlaya bilər | checked false disabled true opacity 0.6 under true textFits true
+    row 796x48 minH 44px pad 8px 12px border 1px rgb(226, 232, 240) radius 10px bg rgb(255, 255, 255) font 13px/600 rgb(51, 65, 85) cursor not-allowed
+    switch 40x22 radius 11px bg rgb(203, 213, 225) knob 18x18 bg rgb(255, 255, 255)
+    hint Tam səviyyəsində açılır 11.5px/400 rgb(100, 116, 139)
+  Maliyyə: Silə bilər | checked false disabled true opacity 0.6 under true textFits true
+    row 796x48 minH 44px pad 8px 12px border 1px rgb(226, 232, 240) radius 10px bg rgb(255, 255, 255) font 13px/600 rgb(51, 65, 85) cursor not-allowed
+    switch 40x22 radius 11px bg rgb(203, 213, 225) knob 18x18 bg rgb(255, 255, 255)
+    hint Tam səviyyəsində açılır 11.5px/400 rgb(100, 116, 139)
+  Reyestr: Maaşı dəyişə bilər | checked false disabled true opacity 0.6 under true textFits true
+    row 796x48 minH 44px pad 8px 12px border 1px rgb(226, 232, 240) radius 10px bg rgb(255, 255, 255) font 13px/600 rgb(51, 65, 85) cursor not-allowed
+    switch 40x22 radius 11px bg rgb(203, 213, 225) knob 18x18 bg rgb(255, 255, 255)
+    hint Tam səviyyəsində açılır 11.5px/400 rgb(100, 116, 139)
+  Reyestr: Silə bilər | checked false disabled true opacity 0.6 under true textFits true
+    row 796x48 minH 44px pad 8px 12px border 1px rgb(226, 232, 240) radius 10px bg rgb(255, 255, 255) font 13px/600 rgb(51, 65, 85) cursor not-allowed
+    switch 40x22 radius 11px bg rgb(203, 213, 225) knob 18x18 bg rgb(255, 255, 255)
+    hint Tam səviyyəsində açılır 11.5px/400 rgb(100, 116, 139)
+A body scroll: body 1232/674 scrollX false; Audit jurnalı segment visible after scroll: true
+A RE2-5 day rate on: {"writes":["PUT /v1/roles/OPERATOR/modules/fieldWork/toggles/SET_DAY_RATE {\"farmId\":\"f1\",\"on\":true,\"updatedAt\":\"2026-11-20T00:00:00.000Z\"}"],"state":{"checked":"true","disabled":false},"toasts":["✓\nYadda saxlanıldı\n×"]}
+A RE2-9 Sahə işləri Baxır: {"writes":["PUT /v1/roles/OPERATOR/modules/fieldWork {\"farmId\":\"f1\",\"level\":\"VIEW\",\"updatedAt\":\"2026-11-20T16:16:35.563Z\"}"],"cancel":{"checked":"false","disabled":true},"dayRate":{"checked":"false","disabled":true}}
+A RE2-10 Sahə işləri Tam: {"cancel":{"checked":"false","disabled":false},"dayRate":{"checked":"false","disabled":false}}
+A RE2-14 Operator column: {"before":"···✓◐··✓····","after":"···✓◐··✓····"}
+A RE2-12 Baxış: ["Bağlar & Torpaq: Silə bilər false disabled","Əkmələr & Mövsümlər: Silə bilər false disabled","Sahə işləri: Günlük haqqı dəyişə bilər false disabled","Sahə işləri: Planı ləğv edə bilər false disabled","Sahə işləri: PHI-ni bağlaya bilər false disabled","Materiallar & Anbar: Silə bilər false disabled","Maliyyə: Pul məbləğlərini görür true","Maliyyə: Dövrü bağlaya bilər false disabled","Maliyyə: Silə bilər false disabled","Reyestr: Maaşı dəyişə bilər false disabled","Reyestr: Silə bilər false disabled"]
+A Baxış modal scroll: {"scrollW":880,"clientW":880,"scrollH":774,"clientH":774}
+A page overflow: false
+A writes (all): ["PUT /v1/roles/OPERATOR/modules/fieldWork/toggles/SET_DAY_RATE {\"farmId\":\"f1\",\"on\":true,\"updatedAt\":\"2026-11-20T00:00:00.000Z\"}","PUT /v1/roles/OPERATOR/modules/fieldWork {\"farmId\":\"f1\",\"level\":\"VIEW\",\"updatedAt\":\"2026-11-20T16:16:35.563Z\"}","PUT /v1/roles/OPERATOR/modules/fieldWork {\"farmId\":\"f1\",\"level\":\"FULL\",\"updatedAt\":\"2026-11-20T16:16:36.566Z\"}"]
+A bad: []

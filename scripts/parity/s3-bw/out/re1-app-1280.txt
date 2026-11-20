@@ -5,228 +5,228 @@ A head row: 41
 A card head: Rol – icazə matrisi | Quba Bağı |  | · görmür  ·  ◐ baxır (yalnız oxu)  ·  ✓ tam — Sahib sütunu kilidlidir |  | Yeni rol | Tezliklə
 A pencil: Rolun icazələrini redaktə et 16x16 rgb(100, 116, 139) disabled=false
 A focus on open: BUTTON Bağla in dialog=true
-COMPARE card: {"proto":"200,114 880x673 radius 16px pad 0px 34px border-top 26px scroll 621/621 overflowY auto","app":"200,111 880x678 radius 16px pad 26px 34px border-top 0px scroll 678/678 overflowY hidden"}
+COMPARE card: {"proto":"200,114 880x673 radius 16px pad 0px 34px border-top 26px scroll 621/621 overflowY auto","app":"200,63 880x774 radius 16px pad 26px 34px border-top 0px scroll 774/774 overflowY hidden"}
 COMPARE overlay: {"proto":"rgba(15, 23, 42, 0.5)","app":"rgba(15, 23, 42, 0.5)"}
-COMPARE title: {"proto":"Rol icazələri — Operator (briqadir) | 234,144 282x20 | 17px/700 rgb(15, 23, 42)","app":"Rol icazələri — Operator | 234,137 774x20 | 17px/700 rgb(15, 23, 42)"}
-COMPARE close: {"proto":"1018,140 28x28 | rgb(148, 163, 184)","app":"1018,142 28x28 | rgb(148, 163, 184)"}
-COMPARE note: {"proto":"Seçim dərhal yadda saxlanır və auditə düşür. Baxır = yalnız oxu (yazı-blok tətbiqi mərhələlidir), Tam = əlavə/redaktə daxil. | 234,185 812x18 | 12px/400 rgb(100, 116, 139) lh 18px","app":"Seçim dərhal yadda saxlanır və auditə düşür. Baxır = yalnız oxu (yazı-blok tətbiqi mərhələlidir), Tam = əlavə/redaktə daxil. | 234,191 812x18 | 12px/400 rgb(100, 116, 139) lh 18px"}
+COMPARE title: {"proto":"Rol icazələri — Operator (briqadir) | 234,144 282x20 | 17px/700 rgb(15, 23, 42)","app":"Rol icazələri — Operator | 234,89 774x20 | 17px/700 rgb(15, 23, 42)"}
+COMPARE close: {"proto":"1018,140 28x28 | rgb(148, 163, 184)","app":"1018,94 28x28 | rgb(148, 163, 184)"}
+COMPARE note: {"proto":"Seçim dərhal yadda saxlanır və auditə düşür. Baxır = yalnız oxu (yazı-blok tətbiqi mərhələlidir), Tam = əlavə/redaktə daxil. | 234,185 812x18 | 12px/400 rgb(100, 116, 139) lh 18px","app":"Seçim dərhal yadda saxlanır və auditə düşür. Baxır = yalnız oxu (yazı-blok tətbiqi mərhələlidir), Tam = əlavə/redaktə daxil. | 234,143 812x18 | 12px/400 rgb(100, 116, 139) lh 18px"}
 COMPARE rows: {"proto":12,"app":12}
   row0.0
     P İdarə paneli row 234,217 812x45 border-bottom rgb(248, 250, 252)
-    A İdarə paneli row 234,223 812x45 border-bottom rgb(248, 250, 252)
+    A İdarə paneli row 234,175 812x45 border-bottom rgb(248, 250, 252)
   row0.1
     P label 234,231 630x16 13px/500 rgb(51, 65, 85)
-    A label 234,237 630x16 13px/500 rgb(51, 65, 85)
+    A label 234,189 630x16 13px/500 rgb(51, 65, 85)
   row0.2
     P segment 876,224 170x30 border rgb(226, 232, 240) radius 9px
-    A segment 876,230 170x30 border rgb(226, 232, 240) radius 9px
+    A segment 876,182 170x30 border rgb(226, 232, 240) radius 9px
   row0.3
     P   Görmür 877,225 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
-    A   Görmür 877,231 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
+    A   Görmür 877,183 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
   row0.4
     P   Baxır 944,225 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Baxır 944,231 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Baxır 944,183 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row0.5
     P   Tam 997,225 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Tam 997,231 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Tam 997,183 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row1.0
     P Bağlar & Torpaq row 234,262 812x45 border-bottom rgb(248, 250, 252)
-    A Bağlar & Torpaq row 234,268 812x45 border-bottom rgb(248, 250, 252)
+    A Bağlar & Torpaq row 234,220 812x45 border-bottom rgb(248, 250, 252)
   row1.1
     P label 234,276 630x16 13px/500 rgb(51, 65, 85)
-    A label 234,282 630x16 13px/500 rgb(51, 65, 85)
+    A label 234,234 630x16 13px/500 rgb(51, 65, 85)
   row1.2
     P segment 876,269 170x30 border rgb(226, 232, 240) radius 9px
-    A segment 876,275 170x30 border rgb(226, 232, 240) radius 9px
+    A segment 876,227 170x30 border rgb(226, 232, 240) radius 9px
   row1.3
     P   Görmür 877,270 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
-    A   Görmür 877,276 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
+    A   Görmür 877,228 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
   row1.4
     P   Baxır 944,270 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Baxır 944,276 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Baxır 944,228 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row1.5
     P   Tam 997,270 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Tam 997,276 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Tam 997,228 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row2.0
     P Əkmələr & Mövsümlər row 234,307 812x45 border-bottom rgb(248, 250, 252)
-    A Əkmələr & Mövsümlər row 234,313 812x45 border-bottom rgb(248, 250, 252)
+    A Əkmələr & Mövsümlər row 234,330 812x45 border-bottom rgb(248, 250, 252)
   row2.1
     P label 234,321 630x16 13px/500 rgb(51, 65, 85)
-    A label 234,327 630x16 13px/500 rgb(51, 65, 85)
+    A label 234,344 630x16 13px/500 rgb(51, 65, 85)
   row2.2
     P segment 876,314 170x30 border rgb(226, 232, 240) radius 9px
-    A segment 876,320 170x30 border rgb(226, 232, 240) radius 9px
+    A segment 876,337 170x30 border rgb(226, 232, 240) radius 9px
   row2.3
     P   Görmür 877,315 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
-    A   Görmür 877,321 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
+    A   Görmür 877,338 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
   row2.4
     P   Baxır 944,315 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Baxır 944,321 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Baxır 944,338 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row2.5
     P   Tam 997,315 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Tam 997,321 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Tam 997,338 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row3.0
     P Sahə işləri row 234,352 812x45 border-bottom rgb(248, 250, 252)
-    A Sahə işləri row 234,358 812x45 border-bottom rgb(248, 250, 252)
+    A Sahə işləri row 234,440 812x45 border-bottom rgb(248, 250, 252)
   row3.1
     P label 234,366 630x16 13px/500 rgb(51, 65, 85)
-    A label 234,372 630x16 13px/500 rgb(51, 65, 85)
+    A label 234,454 630x16 13px/500 rgb(51, 65, 85)
   row3.2
     P segment 876,359 170x30 border rgb(226, 232, 240) radius 9px
-    A segment 876,365 170x30 border rgb(226, 232, 240) radius 9px
+    A segment 876,447 170x30 border rgb(226, 232, 240) radius 9px
   row3.3
     P   Görmür 877,360 67x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Görmür 877,366 67x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Görmür 877,448 67x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row3.4
     P   Baxır 944,360 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Baxır 944,366 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Baxır 944,448 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row3.5
     P   Tam 997,360 48x28 bg rgb(22, 163, 74) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
-    A   Tam 997,366 48x28 bg rgb(22, 163, 74) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
+    A   Tam 997,448 48x28 bg rgb(22, 163, 74) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
   row4.0
     P Materiallar & Anbar row 234,397 812x45 border-bottom rgb(248, 250, 252)
-    A Materiallar & Anbar row 234,403 812x45 border-bottom rgb(248, 250, 252)
+    A Materiallar & Anbar row 234,650 812x45 border-bottom rgb(248, 250, 252)
   row4.1
     P label 234,411 630x16 13px/500 rgb(51, 65, 85)
-    A label 234,417 630x16 13px/500 rgb(51, 65, 85)
+    A label 234,664 630x16 13px/500 rgb(51, 65, 85)
   row4.2
     P segment 876,404 170x30 border rgb(226, 232, 240) radius 9px
-    A segment 876,410 170x30 border rgb(226, 232, 240) radius 9px
+    A segment 876,657 170x30 border rgb(226, 232, 240) radius 9px
   row4.3
     P   Görmür 877,405 67x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Görmür 877,411 67x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Görmür 877,658 67x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row4.4
     P   Baxır 944,405 53x28 bg rgb(217, 119, 6) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
-    A   Baxır 944,411 53x28 bg rgb(217, 119, 6) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
+    A   Baxır 944,658 53x28 bg rgb(217, 119, 6) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
   row4.5
     P   Tam 997,405 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Tam 997,411 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Tam 997,658 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row5.0
     P Maliyyə row 234,442 812x45 border-bottom rgb(248, 250, 252)
-    A Maliyyə row 234,448 812x45 border-bottom rgb(248, 250, 252)
+    A Maliyyə row 234,760 812x45 border-bottom rgb(248, 250, 252)
   row5.1
     P label 234,456 630x16 13px/500 rgb(51, 65, 85)
-    A label 234,462 630x16 13px/500 rgb(51, 65, 85)
+    A label 234,774 630x16 13px/500 rgb(51, 65, 85)
   row5.2
     P segment 876,449 170x30 border rgb(226, 232, 240) radius 9px
-    A segment 876,455 170x30 border rgb(226, 232, 240) radius 9px
+    A segment 876,767 170x30 border rgb(226, 232, 240) radius 9px
   row5.3
     P   Görmür 877,450 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
-    A   Görmür 877,456 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
+    A   Görmür 877,768 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
   row5.4
     P   Baxır 944,450 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Baxır 944,456 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Baxır 944,768 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row5.5
     P   Tam 997,450 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Tam 997,456 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Tam 997,768 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row6.0
     P Aqronomluq row 234,487 812x45 border-bottom rgb(248, 250, 252)
-    A Aqronomluq row 234,493 812x45 border-bottom rgb(248, 250, 252)
+    A Aqronomluq row 234,978 812x45 border-bottom rgb(248, 250, 252)
   row6.1
     P label 234,501 630x16 13px/500 rgb(51, 65, 85)
-    A label 234,507 630x16 13px/500 rgb(51, 65, 85)
+    A label 234,992 630x16 13px/500 rgb(51, 65, 85)
   row6.2
     P segment 876,494 170x30 border rgb(226, 232, 240) radius 9px
-    A segment 876,500 170x30 border rgb(226, 232, 240) radius 9px
+    A segment 876,985 170x30 border rgb(226, 232, 240) radius 9px
   row6.3
     P   Görmür 877,495 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
-    A   Görmür 877,501 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
+    A   Görmür 877,986 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
   row6.4
     P   Baxır 944,495 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Baxır 944,501 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Baxır 944,986 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row6.5
     P   Tam 997,495 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Tam 997,501 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Tam 997,986 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row7.0
     P Suvarma & Göllər row 234,532 812x45 border-bottom rgb(248, 250, 252)
-    A Suvarma & Göllər row 234,538 812x45 border-bottom rgb(248, 250, 252)
+    A Suvarma & Göllər row 234,1023 812x45 border-bottom rgb(248, 250, 252)
   row7.1
     P label 234,546 630x16 13px/500 rgb(51, 65, 85)
-    A label 234,552 630x16 13px/500 rgb(51, 65, 85)
+    A label 234,1037 630x16 13px/500 rgb(51, 65, 85)
   row7.2
     P segment 876,539 170x30 border rgb(226, 232, 240) radius 9px
-    A segment 876,545 170x30 border rgb(226, 232, 240) radius 9px
+    A segment 876,1030 170x30 border rgb(226, 232, 240) radius 9px
   row7.3
     P   Görmür 877,540 67x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Görmür 877,546 67x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Görmür 877,1031 67x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row7.4
     P   Baxır 944,540 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Baxır 944,546 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Baxır 944,1031 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row7.5
     P   Tam 997,540 48x28 bg rgb(22, 163, 74) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
-    A   Tam 997,546 48x28 bg rgb(22, 163, 74) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
+    A   Tam 997,1031 48x28 bg rgb(22, 163, 74) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
   row8.0
     P Texnika row 234,577 812x45 border-bottom rgb(248, 250, 252)
-    A Texnika row 234,583 812x45 border-bottom rgb(248, 250, 252)
+    A Texnika row 234,1068 812x45 border-bottom rgb(248, 250, 252)
   row8.1
     P label 234,591 630x16 13px/500 rgb(51, 65, 85)
-    A label 234,597 630x16 13px/500 rgb(51, 65, 85)
+    A label 234,1082 630x16 13px/500 rgb(51, 65, 85)
   row8.2
     P segment 876,584 170x30 border rgb(226, 232, 240) radius 9px
-    A segment 876,590 170x30 border rgb(226, 232, 240) radius 9px
+    A segment 876,1075 170x30 border rgb(226, 232, 240) radius 9px
   row8.3
     P   Görmür 877,585 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
-    A   Görmür 877,591 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
+    A   Görmür 877,1076 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
   row8.4
     P   Baxır 944,585 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Baxır 944,591 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Baxır 944,1076 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row8.5
     P   Tam 997,585 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Tam 997,591 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Tam 997,1076 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row9.0
     P Reyestr row 234,622 812x45 border-bottom rgb(248, 250, 252)
-    A Reyestr row 234,628 812x45 border-bottom rgb(248, 250, 252)
+    A Reyestr row 234,1113 812x45 border-bottom rgb(248, 250, 252)
   row9.1
     P label 234,636 630x16 13px/500 rgb(51, 65, 85)
-    A label 234,642 630x16 13px/500 rgb(51, 65, 85)
+    A label 234,1127 630x16 13px/500 rgb(51, 65, 85)
   row9.2
     P segment 876,629 170x30 border rgb(226, 232, 240) radius 9px
-    A segment 876,635 170x30 border rgb(226, 232, 240) radius 9px
+    A segment 876,1120 170x30 border rgb(226, 232, 240) radius 9px
   row9.3
     P   Görmür 877,630 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
-    A   Görmür 877,636 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
+    A   Görmür 877,1121 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
   row9.4
     P   Baxır 944,630 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Baxır 944,636 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Baxır 944,1121 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row9.5
     P   Tam 997,630 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Tam 997,636 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Tam 997,1121 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row10.0
     P Xəbərdarlıqlar row 234,667 812x45 border-bottom rgb(248, 250, 252)
-    A Xəbərdarlıqlar row 234,673 812x45 border-bottom rgb(248, 250, 252)
+    A Xəbərdarlıqlar row 234,1279 812x45 border-bottom rgb(248, 250, 252)
   row10.1
     P label 234,681 630x16 13px/500 rgb(51, 65, 85)
-    A label 234,687 630x16 13px/500 rgb(51, 65, 85)
+    A label 234,1293 630x16 13px/500 rgb(51, 65, 85)
   row10.2
     P segment 876,674 170x30 border rgb(226, 232, 240) radius 9px
-    A segment 876,680 170x30 border rgb(226, 232, 240) radius 9px
+    A segment 876,1286 170x30 border rgb(226, 232, 240) radius 9px
   row10.3
     P   Görmür 877,675 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
-    A   Görmür 877,681 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
+    A   Görmür 877,1287 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
   row10.4
     P   Baxır 944,675 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Baxır 944,681 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Baxır 944,1287 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row10.5
     P   Tam 997,675 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Tam 997,681 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Tam 997,1287 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row11.0
     P Audit jurnalı row 234,712 812x49 border-bottom rgb(248, 250, 252)
-    A Audit jurnalı row 234,718 812x45 border-bottom rgb(248, 250, 252)
+    A Audit jurnalı row 234,1324 812x45 border-bottom rgb(248, 250, 252)
   row11.1
     P label 234,730 630x16 13px/500 rgb(51, 65, 85)
-    A label 234,732 630x16 13px/500 rgb(51, 65, 85)
+    A label 234,1338 630x16 13px/500 rgb(51, 65, 85)
   row11.2
     P segment 876,723 170x30 border rgb(226, 232, 240) radius 9px
-    A segment 876,725 170x30 border rgb(226, 232, 240) radius 9px
+    A segment 876,1331 170x30 border rgb(226, 232, 240) radius 9px
   row11.3
     P   Görmür 877,724 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
-    A   Görmür 877,726 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
+    A   Görmür 877,1332 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
   row11.4
     P   Baxır 944,724 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Baxır 944,726 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Baxır 944,1332 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row11.5
     P   Tam 997,724 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Tam 997,726 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Tam 997,1332 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
 A pick Texnika Tam: {"writes":["PUT /v1/roles/OPERATOR/modules/machinery {\"farmId\":\"f1\",\"level\":\"FULL\",\"updatedAt\":\"2026-11-20T00:00:00.000Z\"}"],"pressed":"Tam","toasts":["✓\nYadda saxlanıldı\n×"]}
 A same level again: {"newWrites":0}
 A Escape / outside: {"afterEscape":1,"afterOutside":1}
