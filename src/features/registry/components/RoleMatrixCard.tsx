@@ -5,20 +5,10 @@ import type { Role } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { MODULES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
-import {
-  Button,
-  Card,
-  ComingSoon,
-  ErrorState,
-  ListSkeleton,
-  Table,
-  TableHead,
-  Td,
-  Th,
-  Tr,
-} from '@/shared/ui';
-import { useRolesQuery, type RoleLevel } from '../api/rolesApi';
+import { Button, Card, ErrorState, ListSkeleton, Table, TableHead, Td, Th, Tr } from '@/shared/ui';
+import { useCustomRolesQuery, useRoleLabel, useRolesQuery, type RoleLevel } from '../api/rolesApi';
 import { ROLE_ORDER } from '../roleOrder';
+import { NewRoleDialog } from './NewRoleDialog';
 import { RolePermissionsDialog } from './RolePermissionsDialog';
 
 /** Sahib first, then the owner's order (Q335 a; P:7858, P:10096). */
@@ -34,30 +24,35 @@ const MARK: Record<RoleLevel, { mark: string; className: string }> = {
  * «Rol – icazə matrisi» (P:2721-2731, P:10090-10103; S3 RS3b, group RE1): the six roles × the 12 nav modules of the
  * header farm (Müzakirə 2026-11-19 1b; «Bütün bağlar» shows a note instead, owner Q481 a). The levels are the backend's
  * `GET /v1/roles?farmId=` (AN-308), never a frontend table. A column pencil opens the role modal (P:10096-10097; owner
- * Q458 b); the Sahib column has none (P:10096, Müzakirə 1c). «Yeni rol» stays disabled until RE3. A cell is not a
- * control (P:10094-10095).
+ * Q458 b); the Sahib column has none (P:10096, Müzakirə 1c). The roles the Sahib created follow the system ones in
+ * creation order (P:7858; group RE3, owner Q482 a): «Yeni rol» adds one (P:2725, P:16344), its modal deletes it. A cell
+ * is not a control (P:10094-10095).
  */
 export function RoleMatrixCard() {
   const { t } = useTranslation();
   const { farm, farmId } = useSelectedFarm();
   const query = useRolesQuery(farmId);
-  const [editing, setEditing] = useState<Role | null>(null);
+  const custom = useCustomRolesQuery();
+  const label = useRoleLabel();
+  const [editing, setEditing] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
   const title = t('registry.roles.card');
 
   const body = () => {
     if (!farm)
       return <p className="px-5 py-4 text-body text-muted">{t('registry.roles.pickFarm')}</p>;
-    if (query.isPending) return <ListSkeleton />;
-    if (query.isError) {
+    if (query.isPending || custom.isPending) return <ListSkeleton />;
+    if (query.isError || custom.isError) {
+      const failed = query.isError ? query : custom;
       return (
         <div className="p-4">
-          <ErrorState error={query.error} onRetry={() => void query.refetch()} />
+          <ErrorState error={failed.error} onRetry={() => void failed.refetch()} />
         </div>
       );
     }
     const levels = new Map(query.data.map((row) => [row.role, row.modules]));
-    // The roles the backend sends, in the owner's order.
-    const columns = COLUMNS.flatMap((role) => {
+    // The roles the backend sends: the system ones in the owner's order, then the created ones in creation order.
+    const columns = [...COLUMNS, ...custom.data.map((role) => role.id)].flatMap((role) => {
       const modules = levels.get(role);
       return modules ? [{ role, modules }] : [];
     });
@@ -69,12 +64,12 @@ export function RoleMatrixCard() {
             <Th>{t('registry.roles.module')}</Th>
             {columns.map(({ role }) => (
               <Th key={role} className="px-[6px] text-center">
-                {t(`shell.roles.${role}`)}
+                {label(role)}
                 {role !== 'OWNER' && (
                   // Pencil P:2728: «Rolun icazələrini redaktə et» → the role modal (owner Q458 b).
                   <button
                     type="button"
-                    aria-label={`${t('registry.roles.edit')}: ${t(`shell.roles.${role}`)}`}
+                    aria-label={`${t('registry.roles.edit')}: ${label(role)}`}
                     title={t('registry.roles.edit')}
                     onClick={() => setEditing(role)}
                     className="ms-1 h-4 px-[2px] align-middle text-muted"
@@ -88,7 +83,7 @@ export function RoleMatrixCard() {
         </TableHead>
         <tbody>
           {MODULES.map((module) => {
-            const label = t(`shell.nav.${module}`);
+            const moduleLabel = t(`shell.nav.${module}`);
             return (
               <Tr key={module}>
                 {/* Module 13px / 500 #334155, padding 11px 20px (P:2730); a row header for screen readers. */}
@@ -96,14 +91,14 @@ export function RoleMatrixCard() {
                   scope="row"
                   className="px-5 py-[11px] text-start text-body font-medium text-ink-2"
                 >
-                  {label}
+                  {moduleLabel}
                 </th>
                 {columns.map(({ role, modules }) => {
                   const level = modules[module];
                   return (
                     <Td
                       key={role}
-                      title={`${t(`shell.roles.${role}`)} · ${label}: ${t(`registry.roles.levels.${level}`)}`}
+                      title={`${label(role)} · ${moduleLabel}: ${t(`registry.roles.levels.${level}`)}`}
                       className={cn(
                         'px-0 py-3 text-center text-[15px] font-bold',
                         MARK[level].className,
@@ -122,6 +117,7 @@ export function RoleMatrixCard() {
   };
 
   const editingRow = query.data?.find((row) => row.role === editing);
+  const editingCustom = custom.data?.find((role) => role.id === editing) ?? null;
 
   return (
     <Card className="mt-[18px]">
@@ -139,13 +135,18 @@ export function RoleMatrixCard() {
             }}
           />
         </p>
-        {/* «Yeni rol»: custom roles are slice RE3 of the role editor (owner Q458 b, Q482, Q485). */}
-        <ComingSoon className="ms-auto">
-          <Button variant="secondary" size="sm" disabled className="gap-[6px] px-[13px]">
-            <Plus aria-hidden className="size-[13px]" />
-            {t('registry.roles.add')}
-          </Button>
-        </ComingSoon>
+        {/* «Yeni rol» (P:2725, the Sahib's): a role of the organisation (owner Q482 a); under «Bütün bağlar» the
+            editor's actions wait for a farm (owner Q481 a, RE1-17). */}
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={!farm}
+          onClick={() => setCreating(true)}
+          className="ms-auto gap-[6px] px-[13px]"
+        >
+          <Plus aria-hidden className="size-[13px]" />
+          {t('registry.roles.add')}
+        </Button>
       </div>
       {body()}
       {farm && editingRow && (
@@ -153,9 +154,12 @@ export function RoleMatrixCard() {
           farmId={farm.id}
           farmName={farm.name}
           row={editingRow}
+          label={label(editingRow.role)}
+          custom={editingCustom}
           onClose={() => setEditing(null)}
         />
       )}
+      {creating && <NewRoleDialog onClose={() => setCreating(false)} />}
     </Card>
   );
 }

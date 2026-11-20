@@ -50,11 +50,17 @@ const SEASON_FARMS = [
  * last three (S3 RS3a seed S-1) cannot sign in: a locked operator linked to the staff person «Elşən Quliyev», a
  * deactivated manager over two orchards, an accountant whose invite is pending.
  */
+/** A system role code or the id of a role the Sahib created (group RE3, owner Q482 a; AN-310, pending BR-10). */
+export type MockRoleId = CurrentUser['role'] | `role-${string}`;
+
 /**
  * A mock account in the session shape; the delegate flag and the organisation live in `ACCOUNTS` (users.ts), and `/me`
- * adds them with `allFarms` (an empty `farmIds`).
+ * adds them with `allFarms` (an empty `farmIds`). Its role may be a custom one (RE3); such an account does not sign in
+ * yet (RE4 / RE5).
  */
-export type MockUser = Omit<CurrentUser, 'periodLockDelegate' | 'orgId' | 'allFarms'>;
+export type MockUser = Omit<CurrentUser, 'periodLockDelegate' | 'orgId' | 'allFarms' | 'role'> & {
+  role: MockRoleId;
+};
 
 const seedUsers = (): MockUser[] => [
   { id: 'u-owner', name: 'Elçin Şəfa', email: 'sahib@shoomla.az', role: 'OWNER', ...allFarms },

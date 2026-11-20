@@ -1,14 +1,17 @@
+import { Trash2 } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import type { Role } from '@/features/auth';
 import { errorMessageKey } from '@/shared/api';
 import { MODULES, type ModuleId } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { LoadingLabel, Modal, Switch, toast } from '@/shared/ui';
+import { Button, ConfirmDialog, LoadingLabel, Modal, Switch, toast } from '@/shared/ui';
 import {
   isRoleToggle,
+  roleInUseCount,
+  useDeleteRole,
   useRoleWrite,
+  type CustomRole,
   type RoleLevel,
   type RoleRow,
   type RoleToggle,
@@ -28,6 +31,10 @@ type RolePermissionsDialogProps = {
   farmName: string;
   /** The role's row of the farm's matrix, as the roles query holds it now. */
   row: RoleRow;
+  /** The role's label: a system role's text or a created role's name. */
+  label: string;
+  /** A role the Sahib created, with the API's user count (group RE3); null for the six system roles. */
+  custom: CustomRole | null;
   onClose: () => void;
 };
 
@@ -38,20 +45,25 @@ type RolePermissionsDialogProps = {
  * cell for the header farm (Müzakirə 1b, owner Q481 a); the level already set sends nothing (P:10114); one write at a
  * time, everything waits for it (owner rule 2026-11-09). A write toggle is locked while its module is below Tam (owner
  * Q484 a); the shown levels and toggles are the backend's answer. Escape and an outside click keep it open (the
- * prototype has neither, live R4); × closes.
+ * prototype has neither, live R4); × closes. A role the Sahib created ends with «Rolu sil» while no user holds it, else
+ * the note with the API's count (P:4160-4167, Müzakirə 1d; group RE3, owner Q485 c: the system roles have neither); the
+ * delete is confirmed first (owner rule: destructive actions confirm).
  */
 export function RolePermissionsDialog({
   farmId,
   farmName,
   row,
+  label: roleLabel,
+  custom,
   onClose,
 }: RolePermissionsDialogProps) {
   const { t } = useTranslation();
   const roleWrite = useRoleWrite(farmId);
+  const deleteRole = useDeleteRole();
   const inFlight = useInFlight();
   // The control the running write came from: `{module}:{level}` or `{module}.{toggle}`.
   const [clicked, setClicked] = useState<string | null>(null);
-  const roleLabel = t(`shell.roles.${row.role satisfies Role}`);
+  const [asking, setAsking] = useState(false);
 
   const send = (control: string, write: RoleWrite) => {
     setClicked(control);
@@ -69,6 +81,24 @@ export function RolePermissionsDialog({
   const flip = (module: ModuleId, toggle: RoleToggle, on: boolean) =>
     send(`${module}.${toggle}`, { role: row.role, module, toggle, on, updatedAt: row.updatedAt });
   const busyOn = (control: string) => inFlight.pending && clicked === control;
+  // Awaited, not per-call callbacks: the refetch after a delete drops the role's row and unmounts this modal before
+  // such callbacks run, and the toast was lost (live re3-app 390).
+  const remove = async (role: CustomRole) => {
+    try {
+      await deleteRole.mutateAsync(role.id);
+    } catch (error) {
+      // Another session gave the role a user (P:10119 `if(used) return`, Müzakirə 1d): the ask closes and the
+      // refreshed count shows the note.
+      const count = roleInUseCount(error);
+      if (count !== null) setAsking(false);
+      toast.error(
+        count === null ? t(errorMessageKey(error)) : t('registry.roles.usedNote', { count }),
+      );
+      return;
+    }
+    toast.success(t('registry.roles.deleted', { role: role.name }));
+    onClose();
+  };
 
   return (
     <Modal
@@ -80,6 +110,27 @@ export function RolePermissionsDialog({
       dismissible={false}
       title={t('registry.roles.dialogTitle', { role: roleLabel })}
       description={farmName}
+      footer={
+        custom &&
+        (custom.userCount > 0 ? (
+          // 11.5px #94a3b8, line-height 1.5 (P:4161) with the API's count (Müzakirə 1d).
+          <p className="text-badge leading-normal text-subtle">
+            {t('registry.roles.usedNote', { count: custom.userCount })}
+          </p>
+        ) : (
+          // «Rolu sil» at the end, P:4164-4166: border #fecaca, radius 9, padding 8px 14px, 12.5px / 600 #dc2626.
+          <Button
+            variant="dangerOutline"
+            size="sm"
+            disabled={inFlight.pending}
+            onClick={() => setAsking(true)}
+            className="ms-auto gap-[7px] px-[14px] py-2 text-compact text-danger"
+          >
+            <Trash2 aria-hidden className="size-[13px]" />
+            {t('registry.roles.delete')}
+          </Button>
+        ))
+      }
     >
       {/* 12px #64748b, line-height 1.5, 14px above the rows (P:4152). The prototype's head sits 6px above it (P:4149
           margin-bottom 6) and its last row on the card's frame (no footer): the frame's 16px body padding is taken
@@ -172,6 +223,18 @@ export function RolePermissionsDialog({
           </Fragment>
         );
       })}
+      {custom && (
+        <ConfirmDialog
+          open={asking}
+          onOpenChange={setAsking}
+          title={t('registry.roles.deleteAsk', { role: custom.name })}
+          confirmLabel={t('registry.roles.deleteConfirm')}
+          cancelLabel={t('registry.roles.deleteCancel')}
+          onConfirm={() => remove(custom)}
+        >
+          {t('registry.roles.deleteText')}
+        </ConfirmDialog>
+      )}
     </Modal>
   );
 }

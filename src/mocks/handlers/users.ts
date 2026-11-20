@@ -9,6 +9,7 @@ import { apiError, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
 import { ACCOUNTS, metaOf, orgUsers, type AccountMeta } from '../users';
 import { similarKey } from '../names';
+import { customRoles } from '../roles';
 
 // Mock of `/v1/users` (S3 RS3a; BW8d4: the backend contract, api/openapi.json at 82533ed, BE
 // src/modules/users/services/user.service.ts): every endpoint the Sahib's, others 403. An invite instead of a password,
@@ -28,13 +29,13 @@ const createSchema = z.object({
   clientUuid: z.string(),
   name: z.string(),
   email: z.string(),
-  role: roleSchema,
+  role: z.string(),
   scope: scopeSchema,
 });
 const updateSchema = z.object({
   updatedAt: z.string(),
   name: z.string().optional(),
-  role: roleSchema.optional(),
+  role: z.string().optional(),
   scope: scopeSchema.optional(),
 });
 
@@ -128,6 +129,18 @@ const hasOtherOwner = (user: MockUser) =>
     (other) => other.id !== user.id && other.role === 'OWNER' && ACCOUNTS[other.id]?.active,
   );
 
+/**
+ * One of the six system roles or a role the Sahib created in the organisation (group RE3, owner Q482 a; AN-310), else
+ * the DTO's enum refusal.
+ */
+function roleOf(request: Request, role: string) {
+  const system = roleSchema.safeParse(role);
+  if (system.success) return system.data;
+  const orgId = metaOf(userFromRequest(request)?.id ?? '').orgId;
+  const created = customRoles.find((item) => item.id === role && item.orgId === orgId);
+  return created ? created.id : invalid('role', 'role must be a role of the organisation');
+}
+
 /** «Bütün bağlar» xor ≥ 1 orchard of the organisation (BE user.service.ts:770-788; an unknown orchard 404, :515). */
 function scopeOf(request: Request, scope: z.infer<typeof scopeSchema>) {
   const orgFarms = userFromRequest(request)?.farms ?? [];
@@ -199,6 +212,8 @@ export const usersHandlers = [
     const email = body.data.email.trim().toLowerCase();
     if (!name) return invalid('name', 'name should not be empty');
     if (!EMAIL.test(email)) return invalid('email', 'email must be an email');
+    const role = roleOf(request, body.data.role);
+    if (role instanceof Response) return role;
     const scope = scopeOf(request, body.data.scope);
     if (scope instanceof Response) return scope;
     // Global uniqueness, the existing account not named, no field (BE user.service.ts:178-183).
@@ -212,7 +227,7 @@ export const usersHandlers = [
       id: `u-${crypto.randomUUID()}`,
       name,
       email,
-      role: body.data.role,
+      role,
       ...scope,
     };
     USERS.push(created);
@@ -248,7 +263,8 @@ export const usersHandlers = [
     }
     const name = (body.data.name ?? user.name).trim();
     if (!name) return invalid('name', 'name should not be empty');
-    const role = body.data.role ?? user.role;
+    const role = body.data.role === undefined ? user.role : roleOf(request, body.data.role);
+    if (role instanceof Response) return role;
     if (user.role === 'OWNER' && role !== 'OWNER' && meta.active && !hasOtherOwner(user)) {
       return lastOwner();
     }

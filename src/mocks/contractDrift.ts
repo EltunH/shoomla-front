@@ -229,6 +229,24 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'pending',
     note: 'one «əlavə icazə» toggle of a role on a farm (RE2, Müzakirə 1a, owner Q483 a): BR-10 (AN-309)',
   },
+  {
+    op: 'GET /v1/custom-roles',
+    kind: 'route',
+    slice: 'pending',
+    note: 'the created roles of the organisation with their user count (RE3, owner Q482 a): BR-10 (AN-310)',
+  },
+  {
+    op: 'POST /v1/custom-roles',
+    kind: 'route',
+    slice: 'pending',
+    note: '«Yeni rol» (RE3, owner Q458 b, P:16591-16592): BR-10 (AN-310)',
+  },
+  {
+    op: 'DELETE /v1/custom-roles/{id}',
+    kind: 'route',
+    slice: 'pending',
+    note: '«Rolu sil» of an unused created role (RE3, Müzakirə 1d, owner Q485 c): BR-10 (AN-310)',
+  },
   // BW8e: land / tenure
   {
     op: 'GET /v1/lakes/options',

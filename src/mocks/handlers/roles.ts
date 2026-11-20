@@ -1,17 +1,24 @@
 import { http } from 'msw';
-import { roleSchema } from '@/features/auth';
+import { z } from 'zod';
 import { env } from '@/shared/config/env';
 import { MODULES } from '@/shared/config/routes';
+import { db } from '../db';
+import { similarKey } from '../names';
 import { apiError, ok } from '../respond';
 import {
+  addCustomRole,
   allowedOn,
+  customRoles,
   nextToken,
+  removeCustomRole,
   roleAudit,
   roleMatrixOf,
   roleToggleAudit,
+  type MockCustomRole,
   type MockRoleLevel,
 } from '../roles';
-import { askedFarmId, guard, holdsFarm } from '../session';
+import { askedFarmId, guard, holdsFarm, userFromRequest } from '../session';
+import { metaOf, orgUsers } from '../users';
 
 // Mock of the per-farm role matrix (group RE1 / RE2, owner Q458 b, Müzakirə 2026-11-19 1a .. 1c; AN-308, AN-309,
 // pending BR-10). The real backend today has `GET /v1/roles` only: no `farmId`, no toggles, the six roles as subject ×
@@ -25,7 +32,7 @@ const noFarm = () =>
     details: [{ field: 'farmId', constraints: ['farmId should not be empty'] }],
   });
 
-/** The shared gate of a cell write: the Sahib, a farm of the caller's, a known role other than OWNER, a module. */
+/** The shared gate of a cell write: the Sahib, a farm of the caller's, a role of the farm other than OWNER, a module. */
 async function cellWrite(request: Request, params: Record<string, unknown>) {
   const denied = guard(request, ['OWNER']);
   if (denied) return { refused: denied };
@@ -34,16 +41,52 @@ async function cellWrite(request: Request, params: Record<string, unknown>) {
   if (!farmId) return { refused: noFarm() };
   if (!holdsFarm(request, farmId))
     return { refused: apiError(403, 'FORBIDDEN_SCOPE', 'Farm out of scope') };
-  const role = roleSchema.safeParse(params.role);
   const module = MODULES.find((id) => id === params.module);
-  if (!role.success || !module)
-    return { refused: apiError(404, 'NOT_FOUND', 'Role or module not found') };
-  if (role.data === 'OWNER')
+  const row = roleMatrixOf(farmId).find((candidate) => candidate.role === params.role);
+  if (!row || !module) return { refused: apiError(404, 'NOT_FOUND', 'Role or module not found') };
+  if (row.role === 'OWNER')
     return { refused: apiError(403, 'FORBIDDEN', 'The Sahib role is not edited') };
-  const row = roleMatrixOf(farmId).find((candidate) => candidate.role === role.data);
-  if (!row) return { refused: apiError(404, 'NOT_FOUND', 'Role not found') };
   return { body, farmId, module, row };
 }
+
+const customV1 = `${env.apiBaseUrl}/v1/custom-roles`;
+const NAME_MIN = 2;
+const NAME_MAX = 120;
+/**
+ * The system roles' names a created role may not repeat after folding (P:16591, `_nrmNm` P:7747): the az and en labels
+ * and the prototype's «Operator (briqadir)» (P:7858).
+ */
+const SYSTEM_NAMES = [
+  'Sahib',
+  'Owner',
+  'Mühasib',
+  'Accountant',
+  'Menecer',
+  'Manager',
+  'Aqronom',
+  'Agronomist',
+  'Operator',
+  'Operator (briqadir)',
+  'Baxış',
+  'Viewer',
+];
+const createRoleSchema = z.object({ clientUuid: z.string(), name: z.string() });
+
+/** The Sahib's organisation, or the 401 / 403 answer. */
+function orgOf(request: Request) {
+  const denied = guard(request, ['OWNER']);
+  const caller = userFromRequest(request);
+  if (denied || !caller)
+    return { refused: denied ?? apiError(401, 'UNAUTHORIZED', 'Not signed in') };
+  return { callerId: caller.id, orgId: metaOf(caller.id).orgId };
+}
+
+/** A created role with the number of the organisation's accounts that hold it (the backend counts, Müzakirə 1d). */
+const viewRole = (role: MockCustomRole, callerId: string) => ({
+  id: role.id,
+  name: role.name,
+  userCount: orgUsers(callerId).filter((user) => user.role === role.id).length,
+});
 
 const stale = () =>
   apiError(409, 'STALE_UPDATE', 'The role was changed meanwhile', { rule: '3.0.4' });
@@ -124,4 +167,61 @@ export const rolesHandlers = [
       return ok(row);
     },
   ),
+
+  // The organisation's created roles, in creation order, with their user count (group RE3, owner Q482 a; AN-310).
+  http.get(customV1, ({ request }) => {
+    const org = orgOf(request);
+    if ('refused' in org) return org.refused;
+    return ok(
+      customRoles
+        .filter((role) => role.orgId === org.orgId)
+        .map((role) => viewRole(role, org.callerId)),
+    );
+  }),
+
+  // «Yeni rol» (P:16344, P:16430, P:16591-16592): the trimmed name of 2 .. 120 characters, unique after folding against
+  // the system names and the organisation's roles (409 DUPLICATE); a retry with the same `clientUuid` answers the role.
+  http.post(customV1, async ({ request }) => {
+    const org = orgOf(request);
+    if ('refused' in org) return org.refused;
+    const body = createRoleSchema.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const retry = customRoles.find(
+      (role) => role.id === db.createdByClient.get(body.data.clientUuid),
+    );
+    if (retry) return ok(viewRole(retry, org.callerId), 201);
+    const name = body.data.name.trim();
+    if (name.length < NAME_MIN || name.length > NAME_MAX)
+      return apiError(422, 'VALIDATION', 'Validation failed', {
+        details: [{ field: 'name', constraints: ['name must be 2 to 120 characters'] }],
+      });
+    const taken = [
+      ...SYSTEM_NAMES,
+      ...customRoles.filter((role) => role.orgId === org.orgId).map((role) => role.name),
+    ].find((existing) => similarKey(existing) === similarKey(name));
+    if (taken)
+      return apiError(409, 'DUPLICATE', 'Role name exists', {
+        details: { field: 'name', existing: { name: taken } },
+      });
+    const role = addCustomRole(org.orgId, name);
+    db.createdByClient.set(body.data.clientUuid, role.id);
+    return ok(viewRole(role, org.callerId), 201);
+  }),
+
+  // «Rolu sil» (P:10119-10120): only a created role (owner Q485 c) without users (Müzakirə 1d: refused with the count);
+  // 200 with the row.
+  http.delete(`${customV1}/:id`, ({ request, params }) => {
+    const org = orgOf(request);
+    if ('refused' in org) return org.refused;
+    const role = customRoles.find((item) => item.id === params.id && item.orgId === org.orgId);
+    if (!role) return apiError(404, 'NOT_FOUND', 'Role not found');
+    const view = viewRole(role, org.callerId);
+    if (view.userCount > 0)
+      return apiError(422, 'VALIDATION', 'The role has users', {
+        rule: 'role-in-use',
+        details: { field: 'role', userCount: view.userCount },
+      });
+    removeCustomRole(role);
+    return ok(view);
+  }),
 ];

@@ -4,7 +4,7 @@ import { env } from '@/shared/config/env';
 import { db } from '../db';
 import { MOCK_PASSWORD, USERS } from '../fixtures';
 import { apiError, noContent, ok } from '../respond';
-import { issueSession, refreshCookie, userFromRequest } from '../session';
+import { hasSystemRole, issueSession, refreshCookie, userFromRequest } from '../session';
 import { ACCOUNTS, PASSWORD_LINKS } from '../users';
 
 const base = `${env.apiBaseUrl}/v1/auth`;
@@ -35,6 +35,11 @@ export const authHandlers = [
     // After a correct password a deactivated account says so (owner OQ-7 a; NOT IN BACKEND YET, AN-279).
     if (!meta.active) {
       return apiError(403, 'FORBIDDEN', 'Account deactivated', { rule: '3.1-deactivated' });
+    }
+    // A role the Sahib created sees no module yet (P:16727-16732, «heç bir modul icazəsi verilməyib»): refused until
+    // RE4 / RE5 read its levels (group RE3; the login shows the generic refusal meanwhile).
+    if (!hasSystemRole(user)) {
+      return apiError(403, 'FORBIDDEN', 'The role sees no module', { rule: 'role-no-module' });
     }
     return ok(issueSession(user.id));
   }),

@@ -172,13 +172,14 @@ describe('RS3b editing controls (J-7, J-9, J-16; RE1: the editor, owner Q458 b)'
     expect(within(sahib).queryByRole('button')).toBeNull();
   });
 
-  test('«Yeni rol» shown disabled «tezliklə»; a click opens nothing', async () => {
+  // Flipped by group RE3 (owner Q458 b: «Yeni rol» now; Dəq 5 a superseded): enabled, it opens the «Yeni rol» form.
+  test('«Yeni rol» enabled; a click opens the «Yeni rol» form', async () => {
     await openMatrix();
-    const add = screen.getByRole('button', { name: 'Yeni rol' });
-    expect((add as HTMLButtonElement).disabled).toBe(true);
-    expect(add.parentElement?.getAttribute('title')).toBe(t('common.soon'));
+    const add = screen.getByRole<HTMLButtonElement>('button', { name: 'Yeni rol' });
+    expect(add.disabled).toBe(false);
+    expect(add.parentElement?.getAttribute('title')).not.toBe(t('common.soon'));
     fireEvent.click(add);
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(await screen.findByRole('dialog', { name: 'Yeni rol' })).toBeTruthy();
   });
 
   test('J-7: the cells are not controls', async () => {

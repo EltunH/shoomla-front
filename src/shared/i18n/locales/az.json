@@ -492,7 +492,18 @@
         "SET_SALARY": "Maaşı dəyişə bilər",
         "DELETE": "Silə bilər"
       },
-      "needsFull": "Tam səviyyəsində açılır"
+      "needsFull": "Tam səviyyəsində açılır",
+      "nameLabel": "Rol adı",
+      "namePlaceholder": "məs. Mühasib",
+      "duplicate": "«{{name}}» adlı rol artıq var.",
+      "delete": "Rolu sil",
+      "deleteAsk": "«{{role}}» rolu silinsin?",
+      "deleteText": "Rol və onun bütün bağlardakı icazələri silinir.",
+      "deleteCancel": "İmtina",
+      "deleteConfirm": "Bəli, sil",
+      "deleted": "{{role}} rolu silindi",
+      "usedNote_one": "Bu rolda {{count}} istifadəçi var — rol silinə bilməz (əvvəl istifadəçilərin rolunu dəyişin).",
+      "usedNote_other": "Bu rolda {{count}} istifadəçi var — rol silinə bilməz (əvvəl istifadəçilərin rolunu dəyişin)."
     },
     "tabs": {
       "CUSTOMER": "Müştərilər",

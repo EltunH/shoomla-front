@@ -1,16 +1,19 @@
 import { moduleAccess, roleSchema, type Role } from '@/features/auth';
 import { MODULES, type ModuleId } from '@/shared/config/routes';
+import { USERS, type MockRoleId } from './fixtures';
+import { ACCOUNTS } from './users';
 
 // Mock store of the per-farm role matrix (group RE, owner Q458 b, Müzakirə 2026-11-19 1b; AN-308, AN-309, pending
 // BR-10): one matrix per farm, seeded on its first read with the defaults of a new farm (1e; draft «Prototype default
 // matrix», the app's levels `moduleAccess`, P:7864-7869; the Menecer's = owner Q3, Q491 a) and the draft's «Toggle
 // defaults» (RE2). Each role row of a farm carries its own concurrency token (3.0.4 pattern). The backend writes the
-// audit row; the mock keeps it structured.
+// audit row; the mock keeps it structured. The roles the Sahib creates (group RE3, owner Q482 a; AN-310) are the
+// organisation's: a column of «Görmür» on each of its farms, removed from all of them on delete.
 
 export type MockRoleLevel = 'NONE' | 'VIEW' | 'FULL';
 export type MockRoleToggle = { module: ModuleId; key: string; on: boolean; requiresFull: boolean };
 export type MockRoleRow = {
-  role: Role;
+  role: MockRoleId;
   updatedAt: string;
   modules: Record<ModuleId, MockRoleLevel>;
   toggles: MockRoleToggle[];
@@ -68,7 +71,7 @@ const matrices = new Map<string, MockRoleRow[]>();
 /** «İstifadəçilər · icazə dəyişdi · {role} · {module}: {old} → {new}» (P:10115) + the farm, as data. */
 export const roleAudit: {
   farmId: string;
-  role: Role;
+  role: MockRoleId;
   module: ModuleId;
   from: MockRoleLevel;
   to: MockRoleLevel;
@@ -77,7 +80,7 @@ export const roleAudit: {
 /** «İstifadəçilər · icazə dəyişdi · {role} · {module} · {toggle}: verildi | alındı» + the farm, as data (RE2-5). */
 export const roleToggleAudit: {
   farmId: string;
-  role: Role;
+  role: MockRoleId;
   module: ModuleId;
   key: string;
   on: boolean;
@@ -94,11 +97,37 @@ export const allowedOn = (
   modules: Record<ModuleId, MockRoleLevel>,
 ) => !toggle.requiresFull || modules[toggle.module] === 'FULL';
 
-/** The farm's matrix, seeded with the new-farm defaults on first use. */
+/** A role the Sahib created (RE3): the organisation's (owner Q482 a), in creation order. */
+export type MockCustomRole = { id: `role-${string}`; orgId: string; name: string };
+export const customRoles: MockCustomRole[] = [];
+
+/** «Reyestr · yaradıldı · — → rol: {name} (…)» (P:16592) and «İstifadəçilər · silindi · rol: {name}» (P:10120), as data. */
+export const customRoleAudit: { action: 'created' | 'deleted'; name: string }[] = [];
+
+/** The organisation of a farm: the one of an account that holds it. */
+const orgOfFarm = (farmId: string) => {
+  const holder = USERS.find((user) => user.farms.some((farm) => farm.id === farmId));
+  return holder ? ACCOUNTS[holder.id]?.orgId : undefined;
+};
+
+/** A created role's row: «Görmür» in every module (P:7869, P:16592 «default: heç nə görmür»), every toggle off. */
+const blankRow = (role: MockRoleId, updatedAt: string): MockRoleRow => ({
+  role,
+  updatedAt,
+  modules: Object.fromEntries(MODULES.map((module) => [module, LEVEL.none])) as Record<
+    ModuleId,
+    MockRoleLevel
+  >,
+  toggles: TOGGLE_LAYOUT.map((toggle) => ({ ...toggle, on: false })),
+});
+
+/** The farm's matrix, seeded with the new-farm defaults on first use; the organisation's created roles last. */
 export function roleMatrixOf(farmId: string) {
   let rows = matrices.get(farmId);
   if (!rows) {
-    rows = roleSchema.options.map((role) => {
+    const orgId = orgOfFarm(farmId);
+    const created = customRoles.filter((role) => role.orgId === orgId);
+    rows = roleSchema.options.map((role): MockRoleRow => {
       const modules = defaults(role);
       return {
         role,
@@ -112,9 +141,32 @@ export function roleMatrixOf(farmId: string) {
         })),
       };
     });
+    rows.push(...created.map((role) => blankRow(role.id, SEEDED_AT)));
     matrices.set(farmId, rows);
   }
   return rows;
+}
+
+/** A new role of the organisation: a «Görmür» column on every farm of it (owner Q482 a). */
+export function addCustomRole(orgId: string, name: string) {
+  const role: MockCustomRole = { id: `role-${crypto.randomUUID()}`, orgId, name };
+  customRoles.push(role);
+  const now = new Date().toISOString();
+  for (const [farmId, rows] of matrices)
+    if (orgOfFarm(farmId) === orgId) rows.push(blankRow(role.id, now));
+  customRoleAudit.push({ action: 'created', name });
+  return role;
+}
+
+/** The role and its levels and toggles on every farm (P:10119-10120). */
+export function removeCustomRole(role: MockCustomRole) {
+  customRoles.splice(customRoles.indexOf(role), 1);
+  for (const [farmId, rows] of matrices)
+    matrices.set(
+      farmId,
+      rows.filter((row) => row.role !== role.id),
+    );
+  customRoleAudit.push({ action: 'deleted', name: role.name });
 }
 
 /** A token later than the last one, even within one millisecond. */
@@ -125,4 +177,6 @@ export function resetRoles() {
   matrices.clear();
   roleAudit.length = 0;
   roleToggleAudit.length = 0;
+  customRoles.length = 0;
+  customRoleAudit.length = 0;
 }

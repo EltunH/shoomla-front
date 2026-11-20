@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { roleSchema, type Role } from '@/features/auth';
 import { apiRequest, isApiError } from '@/shared/api';
 import { MODULES, type ModuleId } from '@/shared/config/routes';
+import { useClientUuid } from './catalogApi';
 
 /** A role's level in one nav module: görmür / baxır (yalnız oxu) / tam (P:7878, P:10099-10103). */
 export const roleLevelSchema = z.enum(['NONE', 'VIEW', 'FULL']);
@@ -16,7 +18,8 @@ export type RoleLevel = z.infer<typeof roleLevelSchema>;
  * BR-10: today no `farmId`, no toggles, subject × action sets over 11 modules, AN-267).
  */
 export const roleRowSchema = z.object({
-  role: roleSchema,
+  // One of the six system codes, or the id of a role the Sahib created (group RE3, owner Q482 a; AN-310).
+  role: z.string(),
   updatedAt: z.string(),
   modules: z.record(z.enum(MODULES), roleLevelSchema),
   toggles: z.array(
@@ -52,6 +55,100 @@ export const isRoleToggle = (key: string): key is RoleToggle =>
   (ROLE_TOGGLES as readonly string[]).includes(key);
 
 const rolesKey = (farmId: string) => ['roles', farmId] as const;
+const customRolesKey = ['custom-roles'] as const;
+
+/** A system role code (labels `shell.roles.*`), not a created role's id. */
+export const isSystemRole = (role: string): role is Role => roleSchema.safeParse(role).success;
+
+/**
+ * `GET /v1/custom-roles` (group RE3, owner Q482 a, «Tövsiyəm»): the roles the Sahib created, the organisation's, in
+ * creation order, each with the number of users holding it on any farm (the backend counts; Müzakirə 1d). NOT IN
+ * BACKEND YET (AN-310, pending BR-10).
+ */
+export const customRoleSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  userCount: z.number().int(),
+});
+export type CustomRole = z.infer<typeof customRoleSchema>;
+
+export function useCustomRolesQuery() {
+  return useQuery({
+    queryKey: customRolesKey,
+    queryFn: ({ signal }) => apiRequest('/custom-roles', z.array(customRoleSchema), { signal }),
+  });
+}
+
+/** A role's label: a system role's own text, a created role's name, «—» while it is unknown. */
+export function useRoleLabel() {
+  const { t } = useTranslation();
+  const custom = useCustomRolesQuery();
+  return (role: string) =>
+    isSystemRole(role)
+      ? t(`shell.roles.${role}`)
+      : (custom.data?.find((item) => item.id === role)?.name ?? '—');
+}
+
+/** A created role changes the columns of every farm and the user form: both are read again. */
+function useInvalidateRoles() {
+  const queryClient = useQueryClient();
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['roles'] }),
+      queryClient.invalidateQueries({ queryKey: customRolesKey }),
+    ]);
+}
+
+/** A user's role changes a role's user count (RE3-19). */
+export const invalidateCustomRoles = (queryClient: ReturnType<typeof useQueryClient>) =>
+  queryClient.invalidateQueries({ queryKey: customRolesKey });
+
+/**
+ * «Yeni rol» `POST /v1/custom-roles` `{clientUuid, name}` → the role (P:16591-16592; AN-310): one `clientUuid` per open
+ * form, sent again by a retry; a folded duplicate of any role name answers 409 DUPLICATE.
+ */
+export function useCreateRole() {
+  const uuid = useClientUuid();
+  const invalidate = useInvalidateRoles();
+  return useMutation({
+    mutationFn: (name: string) =>
+      apiRequest('/custom-roles', customRoleSchema, {
+        method: 'POST',
+        body: { clientUuid: uuid.take(), name },
+      }),
+    onSuccess: () => {
+      uuid.done();
+      return invalidate();
+    },
+  });
+}
+
+/**
+ * «Rolu sil» `DELETE /v1/custom-roles/{id}` → the role (P:10119-10120; AN-310): a role with users answers 422 rule
+ * `role-in-use` with `details.userCount` (Müzakirə 1d). Either way the lists are read again.
+ */
+export function useDeleteRole() {
+  const invalidate = useInvalidateRoles();
+  return useMutation({
+    mutationFn: (id: string) =>
+      apiRequest(`/custom-roles/${encodeURIComponent(id)}`, customRoleSchema, {
+        method: 'DELETE',
+      }),
+    onSettled: () => invalidate(),
+  });
+}
+
+/** The user count of a `role-in-use` refusal, or null for any other error. */
+export function roleInUseCount(error: unknown) {
+  if (!isApiError(error) || error.rule !== 'role-in-use') return null;
+  const { details } = error;
+  return typeof details === 'object' &&
+    details !== null &&
+    'userCount' in details &&
+    typeof details.userCount === 'number'
+    ? details.userCount
+    : null;
+}
 
 export function useRolesQuery(farmId: string | null) {
   return useQuery({
@@ -63,7 +160,7 @@ export function useRolesQuery(farmId: string | null) {
 }
 
 /** One cell of a role on the farm: its level in a module, or one of the module's toggles. */
-export type RoleWrite = { role: Role; module: ModuleId; updatedAt: string } & (
+export type RoleWrite = { role: string; module: ModuleId; updatedAt: string } & (
   { level: RoleLevel } | { toggle: RoleToggle; on: boolean }
 );
 

@@ -2,7 +2,7 @@ P head row: 41
 P pencil: Rolun icazələrini redaktə et 16x16 rgb(100, 116, 139)
 A reads: ["/v1/roles?farmId=f1","/v1/roles?farmId=f1"]
 A head row: 41
-A card head: Rol – icazə matrisi | Quba Bağı |  | · görmür  ·  ◐ baxır (yalnız oxu)  ·  ✓ tam — Sahib sütunu kilidlidir |  | Yeni rol | Tezliklə
+A card head: Rol – icazə matrisi | Quba Bağı |  | · görmür  ·  ◐ baxır (yalnız oxu)  ·  ✓ tam — Sahib sütunu kilidlidir |  | Yeni rol
 A pencil: Rolun icazələrini redaktə et 16x16 rgb(100, 116, 139) disabled=false
 A focus on open: BUTTON Bağla in dialog=true
 COMPARE card: {"proto":"20,99 350x703 radius 16px pad 0px 24px border-top 16px scroll 671/671 overflowY auto","app":"20,63 350x774 radius 16px pad 16px 24px border-top 0px scroll 774/774 overflowY hidden"}
@@ -193,40 +193,40 @@ COMPARE rows: {"proto":12,"app":12}
     A   Tam 297,1149 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row10.0
     P Xəbərdarlıqlar row 44,692 302x45 border-bottom rgb(248, 250, 252)
-    A Xəbərdarlıqlar row 44,1307 302x45 border-bottom rgb(248, 250, 252)
+    A Xəbərdarlıqlar row 44,1299 302x45 border-bottom rgb(248, 250, 252)
   row10.1
     P label 44,706 120x16 13px/500 rgb(51, 65, 85)
-    A label 44,1321 120x16 13px/500 rgb(51, 65, 85)
+    A label 44,1313 120x16 13px/500 rgb(51, 65, 85)
   row10.2
     P segment 176,699 170x30 border rgb(226, 232, 240) radius 9px
-    A segment 176,1314 170x30 border rgb(226, 232, 240) radius 9px
+    A segment 176,1306 170x30 border rgb(226, 232, 240) radius 9px
   row10.3
     P   Görmür 177,700 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
-    A   Görmür 177,1315 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
+    A   Görmür 177,1307 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
   row10.4
     P   Baxır 244,700 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Baxır 244,1315 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Baxır 244,1307 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row10.5
     P   Tam 297,700 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Tam 297,1315 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Tam 297,1307 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row11.0
     P Audit jurnalı row 44,737 302x49 border-bottom rgb(248, 250, 252)
-    A Audit jurnalı row 44,1352 302x45 border-bottom rgb(248, 250, 252)
+    A Audit jurnalı row 44,1344 302x45 border-bottom rgb(248, 250, 252)
   row11.1
     P label 44,755 120x16 13px/500 rgb(51, 65, 85)
-    A label 44,1366 120x16 13px/500 rgb(51, 65, 85)
+    A label 44,1358 120x16 13px/500 rgb(51, 65, 85)
   row11.2
     P segment 176,748 170x30 border rgb(226, 232, 240) radius 9px
-    A segment 176,1359 170x30 border rgb(226, 232, 240) radius 9px
+    A segment 176,1351 170x30 border rgb(226, 232, 240) radius 9px
   row11.3
     P   Görmür 177,749 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
-    A   Görmür 177,1360 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
+    A   Görmür 177,1352 67x28 bg rgb(100, 116, 139) 11.5px/700 rgb(255, 255, 255) pad 7px 12px cursor pointer
   row11.4
     P   Baxır 244,749 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Baxır 244,1360 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Baxır 244,1352 53x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
   row11.5
     P   Tam 297,749 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
-    A   Tam 297,1360 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
+    A   Tam 297,1352 48x28 bg rgb(255, 255, 255) 11.5px/700 rgb(100, 116, 139) pad 7px 12px cursor pointer
 A pick Texnika Tam: {"writes":["PUT /v1/roles/OPERATOR/modules/machinery {\"farmId\":\"f1\",\"level\":\"FULL\",\"updatedAt\":\"2026-11-20T00:00:00.000Z\"}"],"pressed":"Tam","toasts":["✓\nYadda saxlanıldı\n×"]}
 A same level again: {"newWrites":0}
 A Escape / outside: {"afterEscape":1,"afterOutside":1}

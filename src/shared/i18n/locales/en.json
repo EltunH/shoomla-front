@@ -492,7 +492,18 @@
         "SET_SALARY": "Can change salaries",
         "DELETE": "Can delete"
       },
-      "needsFull": "Opens at the Full level"
+      "needsFull": "Opens at the Full level",
+      "nameLabel": "Role name",
+      "namePlaceholder": "e.g. Accountant",
+      "duplicate": "A role named «{{name}}» already exists.",
+      "delete": "Delete role",
+      "deleteAsk": "Delete the role «{{role}}»?",
+      "deleteText": "The role and its permissions on every farm are removed.",
+      "deleteCancel": "Cancel",
+      "deleteConfirm": "Yes, delete",
+      "deleted": "Role {{role}} deleted",
+      "usedNote_one": "This role has {{count}} user — it cannot be deleted (change the users' role first).",
+      "usedNote_other": "This role has {{count}} users — it cannot be deleted (change the users' role first)."
     },
     "tabs": {
       "CUSTOMER": "Customers",

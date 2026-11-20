@@ -16,6 +16,10 @@ type CatalogFormModalProps = {
   onDelete?: (() => void) | undefined;
   /** The prototype card widens to 880 from 960px up with five or more children (P:4229); one field stays 420. */
   width?: 'compact' | 'wide';
+  /** false: Escape and an outside click keep the form (the role form, live L-6 N4). */
+  dismissible?: boolean;
+  /** false: no create note (the role form: there is no form to preselect a role in, draft RE C-4). */
+  createNote?: boolean;
   children: ReactNode;
 };
 
@@ -31,6 +35,8 @@ export function CatalogFormModal({
   onClose,
   onDelete,
   width = 'wide',
+  dismissible = true,
+  createNote = true,
   children,
 }: CatalogFormModalProps) {
   const { t } = useTranslation();
@@ -40,6 +46,7 @@ export function CatalogFormModal({
       open
       onOpenChange={(open) => !open && !inFlight.pending && onClose()}
       width={width}
+      dismissible={dismissible}
       title={title}
       footer={
         <>
@@ -88,7 +95,7 @@ export function CatalogFormModal({
             </span>
           </div>
         ) : (
-          <p className="text-badge text-subtle">{t('registry.form.createNote')}</p>
+          createNote && <p className="text-badge text-subtle">{t('registry.form.createNote')}</p>
         )}
       </form>
     </Modal>

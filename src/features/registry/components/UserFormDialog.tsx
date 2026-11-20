@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCurrentUser, type Role } from '@/features/auth';
+import { useCurrentUser } from '@/features/auth';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { formatDateTime } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Checkbox, ComingSoon, Field, Input, Select, Textarea, toast } from '@/shared/ui';
+import { useCustomRolesQuery } from '../api/rolesApi';
 import {
   useCreateUser,
   useUpdateUser,
@@ -28,7 +29,8 @@ type FieldErrors = { name?: string; email?: string };
  * roles with none preselected (Q331 a, 04-rollar-rbac.md:197), «Bütün bağlar» xor ≥ 1 orchard (Q325 a, :93), sent as
  * openapi `scope`. A real e-mail format; a taken e-mail answers rule `3.2.5-email` with no field and a generic text
  * that names no account (:91); the DTO's own e-mail check answers `details[{field: 'email'}]`; a taken name is the
- * mock's AN-263 extra (Q332 a). The note is not a backend field (AN-261, owner Q519 a): never sent. The edit carries
+ * mock's AN-263 extra (Q332 a). The roles the Sahib created follow the system roles, «Sahib» last (P:16331, live R13;
+ * group RE3, owner Q482 a). The note is not a backend field (AN-261, owner Q519 a): never sent. The edit carries
  * the account actions of the backend flow (Q323 b, :123): reset link, unlock, resend invite. No delete (:80).
  */
 export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose: () => void }) {
@@ -36,9 +38,10 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
   const { farms } = useCurrentUser();
   const create = useCreateUser();
   const update = useUpdateUser();
+  const custom = useCustomRolesQuery();
   const [name, setName] = useState(row?.name ?? '');
   const [email, setEmail] = useState(row?.email ?? '');
-  const [role, setRole] = useState<Role | ''>(row?.role ?? '');
+  const [role, setRole] = useState(row?.role ?? '');
   // The prototype's scope select starts at «Bütün bağlar» (P:16332).
   const [allFarms, setAllFarms] = useState(row?.allFarms ?? true);
   const [farmIds, setFarmIds] = useState<string[]>(row && !row.allFarms ? (row.farmIds ?? []) : []);
@@ -139,17 +142,19 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
       </Field>
       <Field label={t('registry.users.form.role')} required>
         {(control) => (
-          <Select
-            {...control}
-            value={role}
-            onChange={(event) => setRole(event.target.value as Role | '')}
-          >
+          <Select {...control} value={role} onChange={(event) => setRole(event.target.value)}>
             <option value="">{t('registry.users.form.rolePick')}</option>
-            {ROLE_ORDER.map((item) => (
+            {ROLE_ORDER.filter((item) => item !== 'OWNER').map((item) => (
               <option key={item} value={item}>
                 {t(`shell.roles.${item}`)}
               </option>
             ))}
+            {custom.data?.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+            <option value="OWNER">{t('shell.roles.OWNER')}</option>
           </Select>
         )}
       </Field>

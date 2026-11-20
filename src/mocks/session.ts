@@ -1,4 +1,4 @@
-import type { Role } from '@/features/auth';
+import { roleSchema, type Role } from '@/features/auth';
 import { ALL_FARMS_ID } from '@/shared/api';
 import { apiError } from './respond';
 import { db } from './db';
@@ -37,12 +37,20 @@ export function issueSession(userId: string) {
   return { accessToken };
 }
 
-/** The user behind the request's bearer token, or null (-> 401). */
-export function userFromRequest(request: Request): MockUser | null {
+/** An account of one of the six system roles. */
+export const hasSystemRole = (user: MockUser): user is MockUser & { role: Role } =>
+  (roleSchema.options as readonly string[]).includes(user.role);
+
+/**
+ * The user behind the request's bearer token, or null (-> 401). An account the Sahib moved to a role he created has no
+ * session yet (group RE3; the prototype refuses a role that sees no module, P:16727-16732): RE4 / RE5 open it.
+ */
+export function userFromRequest(request: Request): (MockUser & { role: Role }) | null {
   const header = request.headers.get('Authorization') ?? '';
   const token = header.replace(/^Bearer /, '');
   const userId = db.tokens.get(token);
-  return USERS.find((user) => user.id === userId) ?? null;
+  const user = USERS.find((candidate) => candidate.id === userId);
+  return user && hasSystemRole(user) ? user : null;
 }
 
 /**

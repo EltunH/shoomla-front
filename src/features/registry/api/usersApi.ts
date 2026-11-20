@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
-import { roleSchema } from '@/features/auth';
 import { apiAllPages, apiRequest, type ApiBody, type ApiSchemas } from '@/shared/api';
 import { useClientUuid } from './catalogApi';
+import { invalidateCustomRoles } from './rolesApi';
 
 /** BR-71 extras of the mock (Q494 a): the backend row has none of them yet. */
 type UserExtras = {
@@ -16,39 +16,46 @@ type UserExtras = {
 };
 
 /**
+ * A role the Sahib created is the user's role too (group RE3, owner Q482 a): `role` carries its id where openapi has the
+ * six-code `UserRole` enum (AN-310, pending BR-10).
+ */
+type WithRoleId<T> = Omit<T, 'role'> & { role: string };
+
+/**
  * «Sistem girişi & Rollar» users: openapi `UserResponseDTO` (the Sahib's only). `status` is the backend's derived
  * value; the scope is `allFarms` or `farmIds` (names from the session orchards, `scopeFarmsOf`); `active`,
  * `createdAt`, `lastLoginAt`, `inviteSentAt` are parsed and not shown.
  */
-export const userRowSchema: z.ZodType<ApiSchemas['UserResponseDTO'] & UserExtras> = z.object({
-  id: z.string(),
-  createdAt: z.string(),
-  updatedAt: z.string(),
-  name: z.string(),
-  email: z.string(),
-  role: roleSchema,
-  active: z.boolean(),
-  allFarms: z.boolean(),
-  /** Z-20: the Sahib let this person move the period lock forward. */
-  periodLockDelegate: z.boolean(),
-  status: z.enum(['INACTIVE', 'LOCKED', 'INVITE_PENDING', 'ACTIVE']),
-  lockedUntil: z.string().nullish(),
-  lastLoginAt: z.string().nullish(),
-  inviteSentAt: z.string().nullish(),
-  farmIds: z.array(z.string()).optional(),
-  employee: z.object({ id: z.string(), farmId: z.string() }).nullish(),
-  note: z.string().nullish(),
-  cash: z
-    .array(
-      z.object({
-        farmId: z.string(),
-        farmName: z.string(),
-        canPayOut: z.boolean(),
-        canReceive: z.boolean(),
-      }),
-    )
-    .optional(),
-});
+export const userRowSchema: z.ZodType<WithRoleId<ApiSchemas['UserResponseDTO']> & UserExtras> =
+  z.object({
+    id: z.string(),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+    name: z.string(),
+    email: z.string(),
+    role: z.string(),
+    active: z.boolean(),
+    allFarms: z.boolean(),
+    /** Z-20: the Sahib let this person move the period lock forward. */
+    periodLockDelegate: z.boolean(),
+    status: z.enum(['INACTIVE', 'LOCKED', 'INVITE_PENDING', 'ACTIVE']),
+    lockedUntil: z.string().nullish(),
+    lastLoginAt: z.string().nullish(),
+    inviteSentAt: z.string().nullish(),
+    farmIds: z.array(z.string()).optional(),
+    employee: z.object({ id: z.string(), farmId: z.string() }).nullish(),
+    note: z.string().nullish(),
+    cash: z
+      .array(
+        z.object({
+          farmId: z.string(),
+          farmName: z.string(),
+          canPayOut: z.boolean(),
+          canReceive: z.boolean(),
+        }),
+      )
+      .optional(),
+  });
 export type UserRow = z.infer<typeof userRowSchema>;
 
 /**
@@ -66,8 +73,8 @@ export function scopeFarmsOf(
   }));
 }
 
-type CreateBody = ApiBody<'/v1/users', 'post'>;
-type UpdateBody = ApiBody<'/v1/users/{id}', 'patch'>;
+type CreateBody = WithRoleId<ApiBody<'/v1/users', 'post'>>;
+type UpdateBody = WithRoleId<ApiBody<'/v1/users/{id}', 'patch'>>;
 
 export const usersKeys = {
   all: ['users'] as const,
@@ -83,12 +90,16 @@ export function useUsersQuery() {
   });
 }
 
-/** Every write refreshes the list (status, scope, flags are the backend's). */
+/** Every write refreshes the list (status, scope, flags are the backend's) and the roles' user counts (RE3-19). */
 function useUsersMutation<V, R>(mutationFn: (variables: V) => Promise<R>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: usersKeys.all }),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: usersKeys.all }),
+        invalidateCustomRoles(queryClient),
+      ]),
   });
 }
 
@@ -103,7 +114,11 @@ export function useCreateUser() {
         body: { ...body, clientUuid: uuid.take() } satisfies CreateBody,
       }),
     onSuccess: () => uuid.done(),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: usersKeys.all }),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: usersKeys.all }),
+        invalidateCustomRoles(queryClient),
+      ]),
   });
 }
 

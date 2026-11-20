@@ -1,0 +1,120 @@
+head button
+  P proto 265,1342 90x31 | font 12px/600 rgb(51, 65, 85) lh normal | bg rgb(255, 255, 255) | border 1px rgb(226, 232, 240) radius 9px | pad 7px 13px | cursor pointer opacity 1 | disabled false
+  A app 265,1285 90x31 | font 12px/600 rgb(51, 65, 85) lh normal | bg rgb(255, 255, 255) | border 1px rgb(226, 232, 240) radius 9px | pad 7px 13px | cursor pointer opacity 1 | disabled false
+formEmpty.card
+  P 20,320 350x260 | font 16px/400 rgb(15, 23, 42) lh normal | bg rgb(255, 255, 255) | border 16px rgb(255, 255, 255) radius 16px | pad 0px 24px | cursor auto opacity 1 | scroll 228/228
+  A 20,341 350x218 | font 16px/400 rgb(15, 23, 42) lh normal | bg rgb(255, 255, 255) | border 0px rgb(15, 23, 42) radius 16px | pad 16px 24px | cursor auto opacity 1 | scroll 218/218
+formEmpty.title
+  P Yeni rol | 24,20 61x20 | font 17px/700 rgb(15, 23, 42) lh normal | bg rgba(0, 0, 0, 0) | border 0px rgb(15, 23, 42) radius 0px | pad 0px | cursor auto opacity 1
+  A Yeni rol | 24,20 264x20 | font 17px/700 rgb(15, 23, 42) lh normal | bg rgba(0, 0, 0, 0) | border 0px rgb(15, 23, 42) radius 0px | pad 0px | cursor auto opacity 1
+formEmpty.close
+  P 298,16 28x28 | font 13.3333px/400 rgb(148, 163, 184) lh normal | bg rgba(0, 0, 0, 0) | border 0px rgb(148, 163, 184) radius 7px | pad 0px | cursor pointer opacity 1
+  A 298,16 28x28 | font 16px/400 rgb(148, 163, 184) lh normal | bg rgba(0, 0, 0, 0) | border 0px rgb(148, 163, 184) radius 7px | pad 0px | cursor pointer opacity 1
+formEmpty.label
+  P Rol adı | 24,71 40x15 | font 12.5px/600 rgb(51, 65, 85) lh normal | bg rgba(0, 0, 0, 0) | border 0px rgb(51, 65, 85) radius 0px | pad 0px | cursor default opacity 1
+  A Rol adı * | 24,71 302x15 | font 12.5px/600 rgb(51, 65, 85) lh normal | bg rgba(0, 0, 0, 0) | border 0px rgb(51, 65, 85) radius 0px | pad 0px | cursor default opacity 1
+formEmpty.input
+  P ph «məs. Mühasib» max 120 | 24,92 302x44 | font 13.5px/400 rgb(15, 23, 42) lh normal | bg rgb(255, 255, 255) | border 1px rgb(226, 232, 240) radius 10px | pad 11px 13px | cursor text opacity 1
+  A ph «məs. Mühasib» max 120 | 24,92 302x44 | font 13.5px/400 rgb(15, 23, 42) lh normal | bg rgb(255, 255, 255) | border 1px rgb(74, 222, 128) radius 10px | pad 11px 13px | cursor text opacity 1
+formEmpty.add
+  P 24,205 91x39 | font 14px/600 rgb(255, 255, 255) lh normal | bg rgb(203, 213, 225) | border 0px rgb(255, 255, 255) radius 9px | pad 10px 18px | cursor not-allowed opacity 1
+  A 24,163 91x39 | font 14px/600 rgb(255, 255, 255) lh normal | bg rgb(203, 213, 225) | border 0px rgb(255, 255, 255) radius 9px | pad 10px 18px | cursor not-allowed opacity 1
+formEmpty.cancel
+  P 125,205 88x39 | font 14px/600 rgb(51, 65, 85) lh normal | bg rgb(255, 255, 255) | border 1px rgb(226, 232, 240) radius 9px | pad 10px 18px | cursor pointer opacity 1
+  A 125,163 88x39 | font 14px/600 rgb(51, 65, 85) lh normal | bg rgb(255, 255, 255) | border 1px rgb(226, 232, 240) radius 9px | pad 10px 18px | cursor pointer opacity 1
+formEmpty.texts
+  P ["Yeni rol","Rol adı *","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.","Əlavə et","Ləğv et"]
+  A ["Yeni rol","Rol adı *","Əlavə et","Ləğv et"]
+formEmpty.focus
+  P BUTTON 
+  A INPUT məs. Mühasib
+formReady.card
+  P 20,320 350x260 | font 16px/400 rgb(15, 23, 42) lh normal | bg rgb(255, 255, 255) | border 16px rgb(255, 255, 255) radius 16px | pad 0px 24px | cursor auto opacity 1 | scroll 228/228
+  A 20,341 350x218 | font 16px/400 rgb(15, 23, 42) lh normal | bg rgb(255, 255, 255) | border 0px rgb(15, 23, 42) radius 16px | pad 16px 24px | cursor auto opacity 1 | scroll 218/218
+formReady.title
+  P Yeni rol | 24,20 61x20 | font 17px/700 rgb(15, 23, 42) lh normal | bg rgba(0, 0, 0, 0) | border 0px rgb(15, 23, 42) radius 0px | pad 0px | cursor auto opacity 1
+  A Yeni rol | 24,20 264x20 | font 17px/700 rgb(15, 23, 42) lh normal | bg rgba(0, 0, 0, 0) | border 0px rgb(15, 23, 42) radius 0px | pad 0px | cursor auto opacity 1
+formReady.close
+  P 298,16 28x28 | font 13.3333px/400 rgb(148, 163, 184) lh normal | bg rgba(0, 0, 0, 0) | border 0px rgb(148, 163, 184) radius 7px | pad 0px | cursor pointer opacity 1
+  A 298,16 28x28 | font 16px/400 rgb(148, 163, 184) lh normal | bg rgba(0, 0, 0, 0) | border 0px rgb(148, 163, 184) radius 7px | pad 0px | cursor pointer opacity 1
+formReady.label
+  P Rol adı | 24,71 40x15 | font 12.5px/600 rgb(51, 65, 85) lh normal | bg rgba(0, 0, 0, 0) | border 0px rgb(51, 65, 85) radius 0px | pad 0px | cursor default opacity 1
+  A Rol adı * | 24,71 302x15 | font 12.5px/600 rgb(51, 65, 85) lh normal | bg rgba(0, 0, 0, 0) | border 0px rgb(51, 65, 85) radius 0px | pad 0px | cursor default opacity 1
+formReady.input
+  P ph «məs. Mühasib» max 120 | 24,92 302x44 | font 13.5px/400 rgb(15, 23, 42) lh normal | bg rgb(255, 255, 255) | border 1px rgb(226, 232, 240) radius 10px | pad 11px 13px | cursor text opacity 1
+  A ph «məs. Mühasib» max 120 | 24,92 302x44 | font 13.5px/400 rgb(15, 23, 42) lh normal | bg rgb(255, 255, 255) | border 1px rgb(74, 222, 128) radius 10px | pad 11px 13px | cursor text opacity 1
+formReady.add
+  P 24,205 91x39 | font 14px/600 rgb(255, 255, 255) lh normal | bg rgb(22, 163, 74) | border 0px rgb(255, 255, 255) radius 9px | pad 10px 18px | cursor pointer opacity 1
+  A 24,163 91x39 | font 14px/600 rgb(255, 255, 255) lh normal | bg rgb(22, 163, 74) | border 0px rgb(255, 255, 255) radius 9px | pad 10px 18px | cursor pointer opacity 1
+formReady.cancel
+  P 125,205 88x39 | font 14px/600 rgb(51, 65, 85) lh normal | bg rgb(255, 255, 255) | border 1px rgb(226, 232, 240) radius 9px | pad 10px 18px | cursor pointer opacity 1
+  A 125,163 88x39 | font 14px/600 rgb(51, 65, 85) lh normal | bg rgb(255, 255, 255) | border 1px rgb(226, 232, 240) radius 9px | pad 10px 18px | cursor pointer opacity 1
+formReady.texts
+  P ["Yeni rol","Rol adı *","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.","Əlavə et","Ləğv et"]
+  A ["Yeni rol","Rol adı *","Əlavə et","Ləğv et"]
+formReady.focus
+  P INPUT məs. Mühasib
+  A INPUT məs. Mühasib
+duplicate
+  P ["✓","«aqronom» adlı rol artıq var.","×"]
+  A «aqronom» adlı rol artıq var. | 24,142 302x15 | font 12px/400 rgb(185, 28, 28) lh normal | bg rgba(0, 0, 0, 0) | border 0px rgb(185, 28, 28) radius 0px | pad 0px | cursor auto opacity 1
+created
+  P {"roles":[{"name":"Mühasib"},{"name":"QA-Rol"},{"name":"QA-S Baxış"},{"name":"QA RE Rol"}],"audit":"Reyestr · yaradıldı · — → rol: QA RE Rol (icazələr matrisdə tənzimlənir — default: heç nə görmür)"}
+  A {"writes":["POST /v1/custom-roles {\"clientUuid\":\"fdfd68ce-7fbe-4124-b5d1-3776e9e95ad4\",\"name\":\"aqronom\"}","POST /v1/custom-roles {\"clientUuid\":\"fdfd68ce-7fbe-4124-b5d1-3776e9e95ad4\",\"name\":\"QA RE Rol\"}"],"toasts":["✓\nYadda saxlanıldı\n×"],"formOpen":0}
+new column
+  P QA RE ROL | ············ | cell 15px/700 rgb(203, 213, 225) pad 12px 0px
+  A QA RE ROL | ············ | cell 15px/700 rgb(203, 213, 225) pad 12px 0px
+endFree.title
+  P Rol icazələri — QA RE Rol
+  A Rol icazələri — QA RE Rol
+endFree.delete
+  P 233,696 93x33 | font 12.5px/600 rgb(220, 38, 38) lh normal | bg rgb(255, 255, 255) | border 1px rgb(254, 202, 202) radius 9px | pad 8px 14px | cursor pointer opacity 1 | icon 13
+  A 233,725 93x33 | font 12.5px/600 rgb(220, 38, 38) lh normal | bg rgb(255, 255, 255) | border 1px rgb(254, 202, 202) radius 9px | pad 8px 14px | cursor pointer opacity 1 | icon 13
+endFree.note
+  P -
+  A -
+endFree.strip
+  P 24,685 302x44 | font 16px/400 rgb(15, 23, 42) lh normal | bg rgb(255, 255, 255) | border 1px rgb(238, 242, 247) radius 0px | pad 10px 0px 0px | cursor auto opacity 1 | border-top 1px rgb(238, 242, 247) | position sticky | gap to card bottom 16
+  A 24,714 302x44 | font 16px/400 rgb(15, 23, 42) lh normal | bg rgba(0, 0, 0, 0) | border 1px rgb(238, 242, 247) radius 0px | pad 10px 0px 0px | cursor auto opacity 1 | border-top 1px rgb(238, 242, 247) | position static | gap to card bottom 16
+endFree.card
+  P 350x745
+  A 350x774
+endUsed.title
+  P Rol icazələri — QA RE Rol
+  A Rol icazələri — QA RE Rol
+endUsed.delete
+  P -
+  A -
+endUsed.note
+  P Bu rolda istifadəçi var — rol silinə bilməz (əvvəl istifadəçilərin rolunu dəyişin). | 24,685 302x46 | font 11.5px/400 rgb(148, 163, 184) lh 17.25px | bg rgb(255, 255, 255) | border 1px rgb(238, 242, 247) radius 0px | pad 10px 0px 0px | cursor auto opacity 1
+  A Bu rolda 1 istifadəçi var — rol silinə bilməz (əvvəl istifadəçilərin rolunu dəyişin). | 24,724 302x35 | font 11.5px/400 rgb(148, 163, 184) lh 17.25px | bg rgba(0, 0, 0, 0) | border 0px rgb(148, 163, 184) radius 0px | pad 0px | cursor auto opacity 1
+endUsed.strip
+  P 0,0 350x747 | font 16px/400 rgb(15, 23, 42) lh normal | bg rgb(255, 255, 255) | border 16px rgb(255, 255, 255) radius 16px | pad 0px 24px | cursor auto opacity 1 | border-top 16px rgb(255, 255, 255) | position static | gap to card bottom 0
+  A 24,713 302x46 | font 16px/400 rgb(15, 23, 42) lh normal | bg rgba(0, 0, 0, 0) | border 1px rgb(238, 242, 247) radius 0px | pad 10px 0px 0px | cursor auto opacity 1 | border-top 1px rgb(238, 242, 247) | position static | gap to card bottom 16
+endUsed.card
+  P 350x747
+  A 350x774
+ask.ask
+  P «QA RE Rol» rolu silinsin? | 38,703 133x30 | font 12.5px/600 rgb(185, 28, 28) lh normal | bg rgba(0, 0, 0, 0) | border 0px rgb(185, 28, 28) radius 0px | pad 0px | cursor auto opacity 1
+  A «QA RE Rol» rolu silinsin? | 68,23 258x20 | font 16px/700 rgb(15, 23, 42) lh normal | bg rgba(0, 0, 0, 0) | border 0px rgb(15, 23, 42) radius 0px | pad 0px | cursor auto opacity 1
+ask.cancel
+  P 181,703 62x31 | font 12px/600 rgb(51, 65, 85) lh normal | bg rgb(255, 255, 255) | border 1px rgb(226, 232, 240) radius 8px | pad 7px 12px | cursor pointer opacity 1
+  A 153,125 80x39 | font 14px/600 rgb(51, 65, 85) lh normal | bg rgb(255, 255, 255) | border 1px rgb(226, 232, 240) radius 9px | pad 10px 18px | cursor pointer opacity 1
+ask.yes
+  P 253,696 59x44 | font 12px/600 rgb(255, 255, 255) lh normal | bg rgb(220, 38, 38) | border 0px rgb(255, 255, 255) radius 8px | pad 7px 12px | cursor pointer opacity 1
+  A 242,125 84x39 | font 14px/600 rgb(255, 255, 255) lh normal | bg rgb(220, 38, 38) | border 0px rgb(255, 255, 255) radius 9px | pad 10px 18px | cursor pointer opacity 1
+A typed 130 → length: 120
+A Escape + outside click, form still open: 1
+A user form options: ["— seçin —","Operator","Aqronom","Baxış","Mühasib","Menecer","QA RE Rol","Sahib"]
+A users table pill: QA RE Rol | 11.5px/600 rgb(21, 128, 61) bg rgb(240, 253, 244) pad 2px 10px
+A end after the user moved to Baxış: {"delete":"233,725 93x33 | font 12.5px/600 rgb(220, 38, 38) lh normal | bg rgb(255, 255, 255) | border 1px rgb(254, 202, 202) radius 9px | pad 8px 14px | cursor pointer opacity 1 | icon 13","note":"-","strip":"24,714 302x44 | font 16px/400 rgb(15, 23, 42) lh normal | bg rgba(0, 0, 0, 0) | border 1px rgb(238, 242, 247) radius 0px | pad 10px 0px 0px | cursor auto opacity 1 | border-top 1px rgb(238, 242, 247) | position static | gap to card bottom 16","card":"350x774","title":"Rol icazələri — QA RE Rol"}
+A ask texts: «QA RE Rol» rolu silinsin?
+Rol və onun bütün bağlardakı icazələri silinir.
+İmtina
+Bəli, sil
+A after İmtina: {"dialogs":1,"writes":0}
+A deleted (double click): {"deletes":1,"toast":true,"dialogs":0,"heads":["MODUL","SAHİB","OPERATOR","AQRONOM","BAXIŞ","MÜHASİB","MENECER"]}
+A user form after delete: ["— seçin —","Operator","Aqronom","Baxış","Mühasib","Menecer","Sahib"]
+A overflow: false
+A writes: ["POST /v1/custom-roles {\"clientUuid\":\"fdfd68ce-7fbe-4124-b5d1-3776e9e95ad4\",\"name\":\"aqronom\"}","POST /v1/custom-roles {\"clientUuid\":\"fdfd68ce-7fbe-4124-b5d1-3776e9e95ad4\",\"name\":\"QA RE Rol\"}","DELETE /v1/custom-roles/role-cae57aa4-49e6-44f3-acc5-9ba8c4733793 "]
+A bad: ["409 POST /v1/custom-roles","console: Failed to load resource: the server responded with a status of 409 (Conflict)"]

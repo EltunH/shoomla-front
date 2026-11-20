@@ -19,6 +19,7 @@ import {
   Th,
   Tr,
 } from '@/shared/ui';
+import { useRoleLabel } from '../api/rolesApi';
 import { scopeFarmsOf, useUsersQuery, type UserRow } from '../api/usersApi';
 import { RegistrySectionSelect } from './RegistrySectionSelect';
 import { RoleMatrixCard } from './RoleMatrixCard';
@@ -53,6 +54,7 @@ export function UsersView() {
   const navigate = useNavigate();
   const { select: selectFarm } = useSelectedFarm();
   const query = useUsersQuery();
+  const roleLabel = useRoleLabel();
   const [dialog, setDialog] = useState<Dialog>({ kind: 'closed' });
   const close = () => setDialog({ kind: 'closed' });
 
@@ -120,7 +122,7 @@ export function UsersView() {
                 <Td className={TD}>
                   {/* Role pill P:10089: 11.5px / 600 #15803d on #f0fdf4, radius 999, padding 2px 10px. */}
                   <span className="inline-block rounded-full bg-brand-50 px-[10px] py-[2px] text-badge font-semibold whitespace-nowrap text-brand-700">
-                    {t(`shell.roles.${row.role}`)}
+                    {roleLabel(row.role)}
                   </span>
                 </Td>
                 <Td className={TD}>{scopeText(row)}</Td>
