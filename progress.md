@@ -86,7 +86,12 @@ Session 2026-11-20 (owner: never stop, questions to MORNING_QUESTIONS from Q481 
 - Drafts: Z-20 (`z20-lock-delegate-notice.md`, Q501 .. Q504), AU pre-gate readers (`au-pregate-readers.md`: AU-R1
   deactivated party not selected, AU-R2 quick add generic error; Q505). AU-fix slice (AU-R1, AU-R2, unit text) given to
   a worker-deep agent. Not pushed since `75d06f8`.
-- NEXT after AU-fix: BW8b2 (loss reasons, product categories, products; brief template in the scratchpad `bw8b-brief.md`
+- AU-fix built: `90d8c16`, `0fb7f57` (Q505 a; quick add picks the existing party; unit text language-independent),
+  `auFixReaders` 17. Pushed `143289b` (2546 unit, 42 e2e). BW8b2 built: `dfe7fce` bundle 908, `9ab318f` loss reasons,
+  product categories, products on the contract (Q493 a, Q497 a, Q498 a built; P-26 / P-27 tests changed intent with
+  the owner answers Q345 b / Q223 b), `registryCatalogBW8b2` 25, full 2571; drift: 53 BW8b left. BW8b3 (varieties, fin
+  categories) given to a worker-deep agent. Not pushed since `143289b`.
+- (older) NEXT after AU-fix: BW8b2 (loss reasons, product categories, products; brief template in the scratchpad `bw8b-brief.md`
   is lost after a reboot: re-write from `docs/inventory/drafts/bw8b-registry-catalogues.md`), BW8b3 .. BW8b5, then Z-20,
   the role editor RE1 .. RE5, the BW group gate.
 - Backend re-checks in drafts: BW6 (`reset-password` answers 200 `{passwordSet}`, 422 `details.requirements[]`, policy
