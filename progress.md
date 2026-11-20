@@ -53,6 +53,22 @@
 
 ## RESUME HERE (next session)
 
+**STOP POINT 2026-11-20 (owner: internet going down, stop at a clean point).** Everything committed and pushed; no agent
+running; no half-made code. Next step exactly:
+
+1. BW8c1 (parties on the contract): build with `docs/process/BW8_MODULE_BRIEF.md`, `{SUB}` = BW8c1, `{DRAFT}` =
+   `docs/inventory/drafts/bw8c-parties-employees.md`. A stopped agent had already written the red test file (15 of 23
+   red on the current code, 8 already held): parked at `docs/inventory/drafts/wip/contractBW8c1.test.tsx.txt` -> move it
+   back to `src/test/contractBW8c1.test.tsx`, re-run it red, then continue with the drift step (remove #4, re-tag #5, #6,
+   #7 to `pending`, see the guard refuse) and the code. Owner questions Q507 .. Q514 (recommendation a each).
+2. Then BW8c2 .. BW8c4, BW8d1 .. BW8d5 (BW8d2 = Z-20, Q501 .. Q504), role editor RE1 .. RE5 (Q481 .. Q492), BW8e ..
+   BW8j (drafts still to write per module: copy the BW8c / BW8d draft pattern), the BW group gate.
+3. The backend clone lives in the session scratchpad (`git clone --depth 1 -b w9
+https://github.com/Bekaring-Development/Zami.git zami`); the scratchpad was wiped once today, re-clone if missing.
+   `api/openapi.json` = backend `82533ed` (sha in `api/SOURCE.md`).
+4. Open owner questions from today: Q481 .. Q522 (built ones say «Built:»), Q500 bundle budget and mock chunks (limit
+   is 912 KB now, raised six times today for mock data).
+
 Session 2026-11-20 (owner: never stop, questions to MORNING_QUESTIONS from Q481 with «Tövsiyəm» + «Built»):
 
 - Push done: `3e94e4f` on origin (pre-push 2447 / 2447 unit, 42 e2e). The first push failed on two date-bound tests, both
