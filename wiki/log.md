@@ -1557,3 +1557,13 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - `9786da9`, `1fe106c` BW3b tara deposit to the kassa (Q460 a, Q467 defaults; the backend has no deposit, BR-50).
   Tests `materialsTaraDepositBw3b` 11 (11 red first); live `bw3b-app.mjs` (kassa +20 / -10 ₼, R-01 refusal).
 - Bundle total limit 894 -> 902 -> 904 KB (mock contract data; BW3b), each in its own commit. No gate (group BW).
+
+## [2026-11-20] build | BW8b1 catalogue layer + units on the contract, AU-fix
+- `0de218e` bundle 905, `ddc1fa5` [[Registry]] catalogues: `clientUuid` per form, `farmId` on PATCH / DELETE, every page
+  read, system label map (`systemLabels.ts`, owner Q449); units are organisation-wide as the backend. Drift 76 -> 65 + 2
+  pending (Q494 a, Q496 b). Tests `registryCatalogBW8b1` 19 (18 red first), full 2529.
+- `90d8c16`, `0fb7f57` AU-fix after the AU pre-gate reader run (`docs/inventory/drafts/au-pregate-readers.md`): a
+  deactivated party's name shows «‹X› söndürülüb — Reyestrdə aktiv edin» (Q505 a, AN-278 `existing.active`); inline quick
+  add picks the existing same-type party (P:15493), another type gets the clash text (Z-17, differs from the prototype);
+  task / material unit pickers store the language-independent unit text again. Tests `auFixReaders` 17 (14 red first),
+  full 2546; live `au-fix-app.mjs` 1280 / 390, az / en. Pushed `143289b` (2546 unit, 42 e2e).

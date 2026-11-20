@@ -10,6 +10,10 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-20, later): BW8b1 + AU-fix pushed (`143289b`).** Registry catalogue layer and units on the backend
+contract; AU pre-gate readers found two quick-add bugs, fixed. NEXT: BW8b2 (in progress) .. BW8b5, Z-20 (draft, Q501 ..
+Q504), role editor RE1 .. RE5 (Q481 .. Q492), BW group gate; details in repo `progress.md` «RESUME HERE».
+
 **Latest (2026-11-20, BW8a / BW6 / BW3b): backend contract layer, password page, tara deposit.** BW8a: `api/openapi.json`
 (backend `w9` `82533ed`) -> generated types `src/shared/api/openapi.gen.ts` (`npm run api:gen` / `api:check`), mock
 contract guard with the drift ratchet `src/mocks/contractDrift.ts` (254 entries, BW8b .. BW8j), `farmId=all` under
