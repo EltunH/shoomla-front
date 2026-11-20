@@ -2184,7 +2184,9 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   yalnız oxunur «—»; b) belə idarə elementləri BR gələnə qədər «tezliklə»; c) oxu üçün a, yazı üçün b.
 - Tövsiyəm: a (Q455 qeydinizdəki qayda: «—», forma işləyir, heç nə səssiz itmir). Built: a (BW8b1, BW8b2, BW8b3,
   2026-11-20). Built: a (BW8b4, 2026-11-20; iş növünün norması, medianı, iş qeydləri «—», norma xanası «tezliklə»;
-  günəmuzd kateqoriyasının iş qeydləri / balansı mock-da qalır, yoxdursa «—»).
+  günəmuzd kateqoriyasının iş qeydləri / balansı mock-da qalır, yoxdursa «—»). Built: a (BW8b5, 2026-11-20;
+  materialın partiya / vəziyyət bölgüsü mock-da qalır, yoxdursa «—»; silmə təsiri və tara oxşarlığı yolları `pending`,
+  təsir yoxdursa sadə təsdiq, qalıqlı materialın silinməsi backend-in rəddi ilə xəta bildirişi).
 - Cavab:
 
 ### Q495 - İş növü və material formasında «+ Yeni vahid»
@@ -2194,7 +2196,8 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   düymə görünmür; b) AN-284-ə qədər düymə gizli; c) həmişəlik iki sorğu.
 - Tövsiyəm: a. Built: a (BW8b4, 2026-11-20; iş növü formasında: əvvəl `POST /v1/units`, sonra iş növü həmin `unitId`
   ilə; rədd olunan iş növündə vahid qalır və seçimdə görünür; hamı bağlarını əhatə etməyən yazıçıya «+ Yeni vahid»
-  görünmür. Material forması BW8b5-dədir).
+  görünmür. Material forması BW8b5-dədir). Built: a (BW8b5, 2026-11-20; material formasında eyni qayda: əvvəl
+  `POST /v1/units`, sonra material həmin `unitId` ilə; rədd olunan materialda vahid qalır).
 - Cavab:
 
 ### Q496 - Sistem vahidi «dəst»
@@ -2220,7 +2223,8 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
 - a) AN-285: backend label cədvəlini də yoxlasın; gələnə qədər app yazılan adı öz label xəritəsi ilə yoxlayıb xəta
   göstərir; b) yalnız app yoxlaması, həmişəlik; c) icazə verilir.
 - Tövsiyəm: a. Built: a (BW8b2, 2026-11-20). Built: a (BW8b3, 2026-11-20; sortlar və maliyyə kateqoriyaları).
-  Built: a (BW8b4, 2026-11-20; iş növləri: «budama» kimi baza adı formada xəta olur, sorğu getmir).
+  Built: a (BW8b4, 2026-11-20; iş növləri: «budama» kimi baza adı formada xəta olur, sorğu getmir). Built: a
+  (BW8b5, 2026-11-20; materiallar: «məftil» yeni formada baza sətrini seçir (Q255 a), ad dəyişmədə sahə xətası).
 - Cavab:
 
 ### Q499 - Sistem sortunda «bağ üzrə dəyişdirilib» işarəsi

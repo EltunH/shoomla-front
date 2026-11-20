@@ -1,6 +1,7 @@
 # BW8b - Registry catalogues move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20). BW8b1 .. BW8b4 built 2026-11-20 (see «BW8b1» .. «BW8b4» below); BW8b5 not built. Written while another agent was
+Status: draft (2026-11-20). BW8b1 .. BW8b5 built 2026-11-20 (see «BW8b1» .. «BW8b5» below); no drift entry tagged
+`BW8b` is left. Written while another agent was
 editing `src/`: every `src/` line number below was read on 2026-11-20 from the working tree (with
 `src/features/registry/api/materialsApi.ts` and `src/features/materials/api/materialsApi.ts` modified and uncommitted);
 grep again before editing.
@@ -659,6 +660,39 @@ below-norm check (BW8g), the app never writes it now. The Rc5 norm-input tests w
 | B4-20 | delete «Yığım» (open wage balance on the mock)                                         | `DELETE /v1/worker-categories/{id}?farmId=f1`; the mock keeps 422 `3.10.5-balance` while BR-25 is open; a category without balance → 200                                                                                   | BR-25; cmp-registry #10; drift #8, #28                        | B4-20 |
 
 ### BW8b5 - materials catalogue (15 rows; drift #3, #13, #29 .. #39, #52 .. #64)
+
+**Built 2026-11-20 (BW8b5):** all 15 rows, tests `src/test/registryCatalogBW8b5.test.tsx` (test name = row id, plus Q498 a,
+the en (AU-fix) checks of B5-1, B5-4, B5-15 and the detail-less 3.10.5-unique; 27 tests written first, 24 red on the
+code before the slice, B5-1 category, B5-9 and B5-13 already held), live run `scripts/parity/s3-bw/bw8b5-app.mjs` (outputs
+`scripts/parity/s3-bw/out/bw8b5-app-*.txt`). Verify step 1: the 25 entries were taken out first; 17 existing tests then
+failed, every one a material write with the old body (Rc6Dialogs 12, Rc6Readers 3, RcvUnique 1, auFixReaders 1). Owner questions on their «Tövsiyəm»: Q494 a
+(the stock relations «—» without the mock's BR-56 `stock`; the delete impact (#13) and the tara-like preview (#64)
+re-tagged `pending`, BR-25 / BR-08), Q495 a («+ Yeni vahid» in the material form as in the task form), Q498 a (a typed
+base label, «məftil», picks the base row on a new form (Q255 a) and is the rename field error); OPEN Q252 a (the tara
+warning without a reason; `similarReason` never sent), resolved Q253 a (whole days / hours, thousandths for the dose and
+the minimum; a text that does not read is its field error before any request, the old backend number error went), Q257 a
+(the category change asks in the app, the PATCH clears the label fields with `isPreparation: false`, no `confirmClear`).
+Drift removed: #29 .. #39, #52 .. #63 (23); re-tagged `pending`: #13, #64 (#3 went in BW8b1). The row is
+`MaterialResponseDTO` (+ the mock's BR-56 `stock`); the tab joins the units (`materialsSource.api.list`), «Vahid» is the
+unit row's short label (PIECE now «əd» in az), base rows by `systemLabels.ts` `materialName` and their «Səviyyə» by
+`materialLevel` (`registry.system.materials.<KEY>.name|note`), the category is derived (`materialPrep.ts`
+`materialCategory`). The form sends `name, unitId, isPreparation, minQuantityMilli`, the label fields on a preparation
+(`doseUnit` only with a dose norm), `seedlingProductId` on a seedling; a PATCH sends every key (label fields null when not
+a preparation, `activeIngredient` null with them). The backend's 3.7.5-seedling is the field error under «Vahid» or the
+crop, 3.7.5-unit under «Vahid», 3.7.5-preparation on `doseUnit` under «Doza vahidi»; a detail-less 3.10.5-unique names
+the typed text; a DELETE refused with 3.7.5-stock (no impact read) is the error toast naming the stock. The purchase drawer
+and the trellis step read `catalogMaterialSchema` (a DTO subset, no unit) and name a base material by its label.
+`unitTextOption` / `storedUnitText` are gone. Mock: base materials answer the backend keys and English names
+(`materialApiName`; the records keep the az name, the unit text, the category and the dose the other mocks read, D-1);
+`unitId` by the stored text or short; 3.10.5-fk, 3.10.5-system, 3.7.5-preparation, 3.7.5-seedling (live active product,
+Piece, one per product), 3.7.5-unit (batches), 3.7.5-stock, R-33, the `clientUuid` retry, DELETE 200 with the row.
+Deviations: B5-6's «dose with no unit» cannot be typed: the dose-unit select always holds one of the prototype's four
+units (I-12), so the backend's refusal is tested with a stubbed answer; B5-7 «Ting for Alma» is refused (Quba already has
+«Alma tingi (M9)», one seedling per product): the success is tested with Armud, Alma is the crop field error; B5-9 finds
+user rows only (the mock compares the stored English names; a base row's az label is AN-285); B5-15 «unit short from the
+units list»: no materials reader shows the unit, so the schema drops it instead of joining; the English names of the base
+materials are this mock's own except WIRE «Wire» (openapi example); a dose of 0 is sent as no dose (openapi minimum 1, the
+old behaviour); the delete refusal has its own text (`registry.catalog.blocked.materialStockRefused`).
 
 | #     | input / action                                                                                 | expected result                                                                                                                                                                                                                                           | source                                                                      | test  |
 | ----- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ----- |
