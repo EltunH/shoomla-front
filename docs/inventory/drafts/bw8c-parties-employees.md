@@ -1,6 +1,6 @@
 # BW8c - Parties, employees and cash permissions move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20). BW8c1 and BW8c2 built 2026-11-20 (see «BW8c1», «BW8c2» below); BW8c3, BW8c4 not built. Written while another
+Status: draft (2026-11-20). BW8c1, BW8c2 and BW8c3 built 2026-11-20 (see «BW8c1» .. «BW8c3» below); BW8c4 not built. Written while another
 agent may edit `src/`: every `src/` line number below was read on 2026-11-20 from the working tree (with
 `src/features/finance/*` and `src/features/materials/*` files modified and uncommitted); grep again before editing.
 
@@ -325,6 +325,37 @@ a `clientUuid` per call (no BW8c2 row reads it). AN-288 / AN-289 stay proposed (
 | C2-16 | cancel with «səhv» (3 letters); cancel an already void one                          | `POST /v1/finance/opening-balances/{id}/cancel {farmId, reason}`; the second → 409 → toast + refetch                                                                                                                   | drift #11; `VoidFinanceRequestDTO`                   | C2-16 |
 
 ### BW8c3 - employees (17 rows; drift #1 .. #3)
+
+**Built 2026-11-20 (BW8c3):** all 17 rows, tests `src/test/contractBW8c3.test.tsx` (test name = row id; 26 tests written
+first: 20 red on the code before the slice, 6 already held: C3-4 «a retry carries the same clientUuid» (`useCreateCatalogRow`
+since BW8b), C3-6, C3-9, C3-11, C3-15, C3-16), live run `scripts/parity/s3-bw/bw8c3-app.mjs` (outputs
+`scripts/parity/s3-bw/out/bw8c3-app-*.txt`). Verify step 1: #1 and #2 taken out and #3 re-tagged `pending` (BR-25,
+AN-249) first; 2 existing tests then failed on the guard's 422 for the missing `farmId` of a DELETE (registryStaffRs1a
+«rights», «leftOn only …»); #2 was test-only (S-22 / S-23 already expected 422, now the guard's). Owner question on its
+«Tövsiyəm»: Q494 a (the impact route kept `pending`, its 404 the plain confirm; «İş qeydləri» / «Balans» «—» without the
+mock extras). `staffRowSchema` parses `EmployeeResponseDTO` (+ the BR-30 / BR-25 extras `workEntryCount`, `balance`) and
+maps it for the readers: money keys `.nullish()` → null, `cashPay` / `cashReceive` → `canPayOut` / `canReceive`,
+`systemKey: null`; `farmName` is gone: the «Vəzifə» cell, the detail «Bağ», the form note and the kassa dialog join the
+session farms by `farmId` (the catalogue frame's `columns` gets a `farmName(farmId)` lookup). `StaffFields` is typed from
+`ApiBody` (PATCH keys + the create's required ones), the create body `StaffCreate` (= `CreateEmployeeRequestDTO`) leaves
+an unused optional key out, never null; the hire day is sent only when given (create and edit: the backend writes the
+farm's today on a create and refuses a null that would clear a written day, 422 `3.10.5-hired`,
+`BE:…/employee.service.ts:166-171`). The shared catalogue delete (`useDeleteCatalogRow`) takes the row and sends its own
+`farmId` (every catalogue; units send none); the delete dialog shows a 422 `3.10.5-balance` on confirm as the blocked text
+with its amount («Sil» off) and a 422 `3.10.5-driver` as a toast (`registry.catalog.blocked.driverRefused`, new key az +
+en). Field work: `employeeSchema` maps `cashPay` / `cashReceive` the same way and the payer / receiver filters of the 11
+forms in section 3 read the flag directly (`!== false` dropped: the flag is always there now); `useEmployeesQuery` asks nothing for the Agronomist
+(`fieldWorkPermissions(role).readsStaff`, BR-14): an empty list, the journal names people from its records. Mock
+(`handlers/employees.ts`): the DTO keys only (money and `payModeSince` left out without the finance read), READERS
+without AGRONOMIST, POST `clientUuid` retry store, a PATCH naming another orchard's row 404, `active: false` drops both
+grants, DELETE needs the row's `?farmId` (another orchard 404) and answers 200 with the row. Flipped tests (same intent):
+registryStaffRs1a «rights» and «leftOn only …» (`?farmId=f1` on the DELETE), S-22 «nothing names» (the create carries a
+`clientUuid`), S-28 (the Operator's money keys are left out, not null); registryKassaRs3a I-23 (the row's flag is
+`cashPay`). Deviations: the mock does not model the driver block (`3.10.5-driver`, C3-13 is test-stubbed, as C1's
+`fuelMilli`); no `cashDirection` filter in the mock (no reader asks for it; BW8c4 / Q512); the PATCH still sends the
+selected orchard's `farmId` (the same as the row's: writes are off in «Bütün bağlar»). Live run note: the Agronomist's
+«Sahə işləri» still asks `GET /v1/units` and gets 403 (pre-existing, the BW8b4 units join of the task types, not this
+slice).
 
 | #     | input / action                                                           | expected result                                                                                                                                                                       | source                                            | test  |
 | ----- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ----- |

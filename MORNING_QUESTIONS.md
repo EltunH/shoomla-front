@@ -2188,7 +2188,8 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   materialın partiya / vəziyyət bölgüsü mock-da qalır, yoxdursa «—»; silmə təsiri və tara oxşarlığı yolları `pending`,
   təsir yoxdursa sadə təsdiq, qalıqlı materialın silinməsi backend-in rəddi ilə xəta bildirişi). Built: a (BW8c1,
   2026-11-20; tərəfin «Əlaqəli qeydlər» yolu 404 verəndə «—», silmə təsiri 404 verəndə sadə təsdiq, ixrac yolu
-  çağırılır, `pending`).
+  çağırılır, `pending`). Built: a (BW8c3, 2026-11-20; işçinin silmə təsiri yolu `pending`, 404 verəndə sadə təsdiq;
+  «İş qeydləri» / «Balans» mock-da qalır, yoxdursa «—»).
 - Cavab:
 
 ### Q495 - İş növü və material formasında «+ Yeni vahid»
