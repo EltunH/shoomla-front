@@ -238,16 +238,18 @@ describe('step 1: usage and delete (AN-243, Q269 a, Q282 a)', () => {
   test('X-4, X-5: delete: the Manager 403, a base row 422 (RCV), an unused user row by the Accountant 204', async () => {
     const sigorta = await byName('QA-Sığorta');
     expect(
-      (await send('menecer@shoomla.az', 'DELETE', `/fin-categories/${sigorta.id}`)).status,
+      (await send('menecer@shoomla.az', 'DELETE', `/fin-categories/${sigorta.id}?farmId=f1`))
+        .status,
     ).toBe(403);
     const impact = (
       await send('muhasib@shoomla.az', 'GET', `/fin-categories/${sigorta.id}/delete-impact`)
     ).data;
     expect(impact).toEqual({ linkedCount: 0, blocked: false });
     const base = await byName('Kommunal');
-    expect((await owner('DELETE', `/fin-categories/${base.id}`)).status).toBe(422);
+    expect((await owner('DELETE', `/fin-categories/${base.id}?farmId=f1`)).status).toBe(422);
     expect(
-      (await send('muhasib@shoomla.az', 'DELETE', `/fin-categories/${sigorta.id}`)).status,
+      (await send('muhasib@shoomla.az', 'DELETE', `/fin-categories/${sigorta.id}?farmId=f1`))
+        .status,
     ).toBe(204);
     expect((await list()).some((row) => row.name === 'QA-Sığorta')).toBe(false);
   });

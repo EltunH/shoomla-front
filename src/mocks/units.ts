@@ -1,48 +1,74 @@
 import type { Unit } from '@/features/registry';
 import { STAMP } from './fixtures';
 
-const base = (key: string, name: string, kind: Unit['kind'], short: string): Unit => ({
-  id: `unit-${key}`,
-  name,
-  kind,
-  short,
-  systemKey: key,
-  active: true,
-  updatedAt: STAMP,
-});
+/**
+ * The backend's system units (BE registry-seed.constant.ts:18-27, `api/openapi.json` at 82533ed: stored in English with
+ * a `systemKey`, the app shows them by the key, owner Q449 a). [Not verified against the seed file: only «Kilogram» /
+ * «kg» (openapi example) and METRE's «m» (BW8b draft section 5); the other English texts are this mock's own.]
+ */
+const SYSTEM: [key: string, name: string, shortName: string][] = [
+  ['PIECE', 'Piece', 'pcs'],
+  ['METRE', 'Metre', 'm'],
+  ['KILOGRAM', 'Kilogram', 'kg'],
+  ['LITRE', 'Litre', 'L'],
+  ['ROW', 'Row', 'row'],
+  ['HECTARE', 'Hectare', 'ha'],
+  ['TON', 'Ton', 't'],
+  ['MANAT', 'Manat', '₼'],
+];
 
-const user = (id: string, name: string, short: string, active = true): Unit => ({
+/**
+ * (mock) The text the other mock records store for a system unit (task types, materials, tara types keep the unit as
+ * text until their own BW8 slices send `unitId`): the az name and short these mocks were seeded with.
+ */
+const STORED_TEXT: Record<string, [name: string, short: string]> = {
+  PIECE: ['ədəd', 'əd'],
+  METRE: ['metr', 'metr'],
+  KILOGRAM: ['kq', 'kq'],
+  LITRE: ['litr', 'L'],
+  ROW: ['cərgə', 'cərgə'],
+  HECTARE: ['ha', 'ha'],
+  TON: ['t', 't'],
+  MANAT: ['₼', '₼'],
+};
+
+/** (mock) A unit's texts as the other mock records name it: a system unit's stored az texts, a user unit's own. */
+export const unitTexts = (unit: Unit): [name: string, short: string] =>
+  (unit.systemKey ? STORED_TEXT[unit.systemKey] : undefined) ?? [unit.name, unit.shortName];
+
+/** (mock) The creation stamp of the n-th seeded user unit: the tab lists user units by creation (AN-202). */
+const createdAt = (index: number) => new Date(Date.parse(STAMP) + index * 60_000).toISOString();
+
+const user = (index: number, id: string, name: string, shortName: string, active = true): Unit => ({
   id: `unit-${id}`,
-  name,
-  kind: null,
-  short,
-  systemKey: null,
-  active,
+  createdAt: createdAt(index),
   updatedAt: STAMP,
+  systemKey: null,
+  name,
+  shortName,
+  active,
 });
 
 /**
- * (mock) «Reyestr › Vahidlər» (AN-203), the one unit catalogue every picker reads (owner Q204 a; 3.10-registry.md:18,
- * :73): the system rows are the prototype pickers' units (material P:16333, task P:16334, tara P:11714) and the units of
- * its five base rows (P:7114-7116: kq, t, əd, ha, ₼), named as the records store them; shorts and kinds of the rows the
- * prototype has none for are filed (MORNING_QUESTIONS Q-RCV-2). «litr» · L: name and short match stock lines (Topaz
- * 100 EC «L»: the detail count and the delete warning). Then the owner data's four user units, «cüt» (the tara form's
- * old own unit) and «Bağlama», switched off (the dimmed row, the «Deaktiv» card).
+ * (mock) «Reyestr › Vahidlər», the one unit catalogue of the organisation (openapi `/v1/units`, owner Q204 a): the
+ * backend's eight system rows, then the owner data's user units: «dəst» (no system row, owner Q496 b, BW8b1), the four
+ * owner data units, «cüt» (the tara form's old own unit) and «Bağlama», switched off (the dimmed row, the «Deaktiv» card).
  */
 export const seedUnits = (): Unit[] => [
-  base('pcs', 'ədəd', 'COUNT', 'əd'),
-  base('metre', 'metr', null, 'metr'),
-  base('kg', 'kq', 'WEIGHT', 'kq'),
-  base('litre', 'litr', null, 'L'),
-  base('set', 'dəst', 'COUNT', 'dəst'),
-  base('row', 'cərgə', null, 'cərgə'),
-  base('ha', 'ha', 'AREA', 'ha'),
-  base('t', 't', 'WEIGHT', 't'),
-  base('azn', '₼', 'MONEY', '₼'),
-  user('test', 'test', 'tst'),
-  user('qa-box', 'QA-Qutu', 'qut'),
-  user('qa-tree', 'QA-S Ağac', 'ağ'),
-  user('qa-crate', 'QA-S Yeşik', 'yşk'),
-  user('pair', 'cüt', 'cüt'),
-  user('bundle', 'Bağlama', 'bğl', false),
+  ...SYSTEM.map(([key, name, shortName]) => ({
+    id: `unit-${key.toLowerCase()}`,
+    createdAt: STAMP,
+    updatedAt: STAMP,
+    systemKey: key,
+    name,
+    shortName,
+    active: true,
+  })),
+  user(1, 'set', 'dəst', 'dəst'),
+  user(2, 'test', 'test', 'tst'),
+  user(3, 'qa-box', 'QA-Qutu', 'qut'),
+  user(4, 'qa-tree', 'QA-S Ağac', 'ağ'),
+  user(5, 'qa-crate', 'QA-S Yeşik', 'yşk'),
+  user(6, 'pair', 'cüt', 'cüt'),
+  user(7, 'bundle', 'Bağlama', 'bğl', false),
 ];

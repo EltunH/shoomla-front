@@ -4,7 +4,7 @@ import type { Role } from '@/features/auth';
 import { env } from '@/shared/config/env';
 import { isLive, softDelete } from '../db';
 import { FINANCE_CATEGORIES, type FinanceCategoryRecord } from '../finance';
-import { apiError, noContent, ok } from '../respond';
+import { apiError, noContent, ok, paged } from '../respond';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm } from '../session';
 import { categoryUsage } from './finance';
 import { nameKey, similarTo } from '../names';
@@ -103,9 +103,13 @@ export const finCategoriesHandlers = [
     const typed = params.get('similarTo');
     if (typed !== null) {
       const own = rows.filter((row) => row.farmId === asked);
-      return ok(similarTo(own, typed, (row) => row.name));
+      return paged(
+        similarTo(own, typed, (row) => row.name),
+        request,
+      );
     }
-    return ok(asked ? ordered(rows) : merged(rows));
+    // A paged list (openapi), as every catalogue list the shared frame reads (BW8b1).
+    return paged(asked ? ordered(rows) : merged(rows), request);
   }),
 
   // From the registry tab and the drawers' quick / full add (AN-240, AN-242: every finance category writer).

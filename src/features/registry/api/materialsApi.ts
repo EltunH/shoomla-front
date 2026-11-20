@@ -1,8 +1,8 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { apiAllPages, apiRequest, farmScopeQuery, queryRoots } from '@/shared/api';
 import { materialCreatedSchema, materialPreviewSchema, materialRowSchema } from '../schemas';
 import type { MaterialCategory, MaterialFields, MaterialRow } from '../types';
-import { catalogApi, catalogKeys, useInvalidateCatalog } from './catalogApi';
+import { catalogApi, catalogKeys, useCreateWithUuid, type WithClientUuid } from './catalogApi';
 
 const api = catalogApi<MaterialRow, MaterialFields>('/materials/catalog', materialRowSchema);
 
@@ -20,18 +20,14 @@ export const materialsSource = {
     list: (farmId: string | null, signal?: AbortSignal) =>
       apiAllPages('/materials/catalog', materialRowSchema, farmScopeQuery(farmId), signal),
     /** The created row with the «+ Yeni vahid» written with it (owner Q247 a). */
-    create: (body: MaterialFields) =>
+    create: (body: WithClientUuid<MaterialFields>) =>
       apiRequest('/materials/catalog', materialCreatedSchema, { method: 'POST', body }),
   },
 } as const;
 
 /** «Yeni material»: the created row with `createdUnit` (the shared create hook types the plain row). */
 export function useCreateMaterial() {
-  const invalidate = useInvalidateCatalog(materialsSource);
-  return useMutation({
-    mutationFn: (body: MaterialFields) => materialsSource.api.create(body),
-    onSuccess: invalidate,
-  });
+  return useCreateWithUuid(materialsSource, materialsSource.api.create);
 }
 
 /** The tara type a new inventory name looks like (owner Q252 a: the backend answers); off while `enabled` is false. */

@@ -70,32 +70,34 @@ describe('the unit form (E-3)', () => {
     expect(requests.some((url) => url.includes('similarTo'))).toBe(false);
   });
 
-  test('B-2, B-10: «eded» shows the note with «ədəd», the save creates the row; a cleared name drops it', async () => {
+  // BW8b1: system units are stored in English (Q449 a), so the examples are the user unit «dəst» (Q496 b); the 422
+  // has no `details` (BR-26): the duplicate text names the typed name.
+  test('B-2, B-10: «dest» shows the note with «dəst», the save creates the row; a cleared name drops it', async () => {
     const { user, dialog, name, short, add } = await openUnitCreate();
-    await user.type(name, 'eded');
-    expect(await within(dialog).findByText(similarText(['ədəd']))).toBeInTheDocument();
+    await user.type(name, 'dest');
+    expect(await within(dialog).findByText(similarText(['dəst']))).toBeInTheDocument();
     await user.clear(name);
     await waitFor(() =>
-      expect(within(dialog).queryByText(similarText(['ədəd']))).not.toBeInTheDocument(),
+      expect(within(dialog).queryByText(similarText(['dəst']))).not.toBeInTheDocument(),
     );
-    await user.type(name, 'eded');
-    await within(dialog).findByText(similarText(['ədəd']));
-    await user.type(short, 'ed');
+    await user.type(name, 'dest');
+    await within(dialog).findByText(similarText(['dəst']));
+    await user.type(short, 'ds');
     expect(add).toBeEnabled();
     await user.click(add);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(db.units.some((unit) => unit.name === 'eded')).toBe(true);
+    expect(db.units.some((unit) => unit.name === 'dest')).toBe(true);
   });
 
-  test('B-3: «ƏDƏD» has no note and the save answers the duplicate', async () => {
+  test('B-3: «DƏST» has no note and the save answers the duplicate', async () => {
     const { user, dialog, name, short, add } = await openUnitCreate();
-    await user.type(name, 'ƏDƏD');
+    await user.type(name, 'DƏST');
     await user.type(short, 'x');
     await new Promise((resolve) => setTimeout(resolve, 400));
     expect(within(dialog).queryByText(/Oxşar ad var/)).not.toBeInTheDocument();
     await user.click(add);
     expect(
-      await within(dialog).findByText(t('registry.catalog.units.duplicate', { name: 'ədəd' })),
+      await within(dialog).findByText(t('registry.catalog.units.duplicate', { name: 'DƏST' })),
     ).toBeInTheDocument();
   });
 

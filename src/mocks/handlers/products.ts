@@ -304,7 +304,8 @@ export const productsHandlers = [
   http.get(`${v1}/product-categories`, ({ request }) => {
     const denied = guard(request, ALL_ROLES);
     if (denied) return denied;
-    return ok(db.productCategories.filter(isLive));
+    // A paged list (openapi), as every catalogue list the shared frame reads (BW8b1).
+    return paged(db.productCategories.filter(isLive), request);
   }),
 
   http.post(`${v1}/product-categories`, async ({ request }) => {

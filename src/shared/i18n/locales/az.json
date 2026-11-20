@@ -225,6 +225,40 @@
       "tabs": {
         "users": "Sistem girişi & Rollar",
         "config": "Tənzimləmələr"
+      },
+      "units": {
+        "PIECE": {
+          "name": "Ədəd",
+          "short": "əd"
+        },
+        "METRE": {
+          "name": "metr",
+          "short": "metr"
+        },
+        "KILOGRAM": {
+          "name": "Kiloqram",
+          "short": "kq"
+        },
+        "LITRE": {
+          "name": "litr",
+          "short": "L"
+        },
+        "ROW": {
+          "name": "cərgə",
+          "short": "cərgə"
+        },
+        "HECTARE": {
+          "name": "Hektar",
+          "short": "ha"
+        },
+        "TON": {
+          "name": "Ton",
+          "short": "t"
+        },
+        "MANAT": {
+          "name": "Manat",
+          "short": "₼"
+        }
       }
     },
     "users": {

@@ -81,16 +81,17 @@ test('I-8 .. I-10, I-13 (L-3; Q204): the create form, its units and categories, 
   const { user, name, unit, category, minStock, save, phi, crop } = await openCreate();
   expect(name).toHaveAttribute('placeholder', 'məs. Damcı borusu');
   // One unit catalogue (Q204 a, 3.10-registry.md:18, :73): the active rows, system then user.
+  // BW8b1: a system unit by its short (owner Q346 b); «dəst» is a user unit (Q496 b).
   expect(optionsOf(unit)).toEqual([
-    'ədəd',
+    'əd',
     'metr',
     'kq',
-    'litr',
-    'dəst',
+    'L',
     'cərgə',
     'ha',
     't',
     '₼',
+    'dəst',
     'test',
     'QA-Qutu',
     'QA-S Ağac',
@@ -98,7 +99,7 @@ test('I-8 .. I-10, I-13 (L-3; Q204): the create form, its units and categories, 
     'cüt',
     '+ Yeni vahid əlavə et',
   ]);
-  expect(unit.value).toBe('ədəd');
+  expect(unit.value).toBe('əd');
   expect(optionsOf(category)).toEqual(['İnventar', 'Gübrə-dərman', 'Ting']);
   expect(category.value).toBe('INVENTORY');
   expect(minStock).toHaveAttribute(
@@ -191,7 +192,7 @@ test('I-17, I-21 (Q254 a): a prep material is written with PHI 0, its waits, dos
     save,
   } = await openCreate();
   await user.type(name, 'Topaz test');
-  await user.selectOptions(unit, 'litr');
+  await user.selectOptions(unit, 'L');
   await user.selectOptions(category, 'Gübrə-dərman');
   await user.type(phi()!, '0');
   await user.type(hand()!, '7');
@@ -205,7 +206,7 @@ test('I-17, I-21 (Q254 a): a prep material is written with PHI 0, its waits, dos
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   await waitFor(() => expect(rowOf(table, 'Topaz test')).toBeTruthy());
   expect(material('f1', 'Topaz test')).toMatchObject({
-    unit: 'litr',
+    unit: 'L',
     category: 'AGROCHEMICAL',
     phiDays: 0,
     reEntryHandDays: 7,
@@ -406,17 +407,21 @@ test('B-37: a failed create keeps the form filled and the save usable', async ()
 });
 
 test('RCV-4 (Q204 a): a system unit switched off leaves the picker', async () => {
-  db.units = db.units.map((item) => (item.name === 'metr' ? { ...item, active: false } : item));
+  db.units = db.units.map((item) =>
+    item.systemKey === 'METRE' ? { ...item, active: false } : item,
+  );
   const created = await openCreate();
   await waitFor(() => expect(optionsOf(created.unit)).toContain('dəst'));
   expect(optionsOf(created.unit)).not.toContain('metr');
 });
 
 test('RCV-4 (Q204 a): an edited material keeps its stored unit', async () => {
-  db.units = db.units.map((item) => (item.name === 'litr' ? { ...item, active: false } : item));
+  db.units = db.units.map((item) =>
+    item.systemKey === 'LITRE' ? { ...item, active: false } : item,
+  );
   const edited = await openEdit('Topaz 100 EC');
   await waitFor(() => expect(optionsOf(edited.unit)).toContain('dəst'));
-  expect(optionsOf(edited.unit)).not.toContain('litr');
-  // The stored «L» is no catalogue name: it stays the row's value.
+  // BW8b1: the switched-off LITRE leaves the catalogue options; the row's stored «L» stays its value, listed once.
+  expect(optionsOf(edited.unit).filter((text) => text === 'L')).toHaveLength(1);
   expect(edited.unit.value).toBe('L');
 });

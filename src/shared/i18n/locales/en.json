@@ -225,6 +225,40 @@
       "tabs": {
         "users": "Sign-in & roles",
         "config": "Settings"
+      },
+      "units": {
+        "PIECE": {
+          "name": "Piece",
+          "short": "pcs"
+        },
+        "METRE": {
+          "name": "Metre",
+          "short": "m"
+        },
+        "KILOGRAM": {
+          "name": "Kilogram",
+          "short": "kg"
+        },
+        "LITRE": {
+          "name": "Litre",
+          "short": "L"
+        },
+        "ROW": {
+          "name": "Row",
+          "short": "row"
+        },
+        "HECTARE": {
+          "name": "Hectare",
+          "short": "ha"
+        },
+        "TON": {
+          "name": "Ton",
+          "short": "t"
+        },
+        "MANAT": {
+          "name": "Manat",
+          "short": "₼"
+        }
       }
     },
     "users": {

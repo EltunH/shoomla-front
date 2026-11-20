@@ -22,6 +22,10 @@ async function send(email: string, method: string, path: string) {
   return response.status;
 }
 
+/** BW8b1: a per-farm catalogue DELETE carries `?farmId` (openapi, required); units and the categories route have none. */
+const deleteQuery = (path: string) =>
+  path === '/units' || path === '/product-categories' ? '' : '?farmId=f1';
+
 const PATHS = [
   '/units',
   '/loss-reasons',
@@ -49,10 +53,14 @@ describe('A1: the backend refuses a Manager delete', () => {
   test.each(PATHS)(
     'DELETE %s/:id and its delete-impact answer 403 to the Manager',
     async (path) => {
-      expect(await send('menecer@shoomla.az', 'DELETE', `${path}/nope`)).toBe(403);
+      expect(await send('menecer@shoomla.az', 'DELETE', `${path}/nope${deleteQuery(path)}`)).toBe(
+        403,
+      );
       expect(await send('menecer@shoomla.az', 'GET', `${path}/nope/delete-impact`)).toBe(403);
       // The Owner passes the role check (the row is unknown: 404).
-      expect(await send('sahib@shoomla.az', 'DELETE', `${path}/nope`)).toBe(404);
+      expect(await send('sahib@shoomla.az', 'DELETE', `${path}/nope${deleteQuery(path)}`)).toBe(
+        404,
+      );
     },
   );
 });

@@ -35,6 +35,7 @@ import { StaffTabForm, WorkersTabForm } from './components/WorkerForms';
 import { WorkerDetail } from './components/WorkerDetail';
 import { workersSource } from './api/workersApi';
 import { workerFemaleText, workerKindText, workerRateText, workerScheduleText } from './workerText';
+import { unitKind, unitName, unitShort } from './systemLabels';
 import { staffLeftText, staffPayText, staffPositionText, staffScheduleText } from './staffText';
 import type {
   CatalogTab,
@@ -343,27 +344,37 @@ export const workersTab: CatalogTab<WorkerCategoryRow, WorkerCategoryFields> = {
   Form: WorkersTabForm,
 };
 
-/** «Vahidlər» (P:7114-7116, P:9780): Vahid · Tip · Qısaltma; a user unit's «Tip» is «İstifadəçi əlavəsi». */
+/**
+ * «Vahidlər» (P:7114-7116, P:9780): Vahid · Tip · Qısaltma. A system row by its key (owner Q449 a; long name, Q346 b);
+ * «Tip» is display only (vault 3.10:30): a user unit's is «İstifadəçi əlavəsi», a system one the prototype gives no
+ * kind (metr, litr, cərgə; owner Q204 a) «—».
+ */
 export const unitsTab: CatalogTab<Unit, UnitFields> = {
   ...unitsSource,
   perFarm: false,
   baseSwitch: false,
   columns: (t: TFunction) => [
-    { id: 'name', label: t('registry.catalog.units.columns.name'), text: (unit) => unit.name },
+    {
+      id: 'name',
+      label: t('registry.catalog.units.columns.name'),
+      text: (unit) => unitName(unit, t),
+    },
     {
       id: 'kind',
       label: t('registry.catalog.units.columns.kind'),
-      // A system unit the prototype gives no kind (metr, litr, cərgə; owner Q204 a) shows «—».
-      text: (unit) =>
-        t(`registry.catalog.units.kind.${unit.kind ?? (unit.systemKey ? 'NONE' : 'USER')}`),
+      text: (unit) => t(`registry.catalog.units.kind.${unitKind(unit)}`),
     },
     {
       id: 'short',
       label: t('registry.catalog.units.columns.short'),
-      text: (unit) => unit.short ?? '—',
+      text: (unit) => unitShort(unit, t),
     },
   ],
-  detail: { Body: UnitDetail, baseHint: (t: TFunction) => t('registry.catalog.baseHint.units') },
+  detail: {
+    Body: UnitDetail,
+    baseHint: (t: TFunction) => t('registry.catalog.baseHint.units'),
+    name: unitName,
+  },
   Form: UnitFormDialog,
 };
 

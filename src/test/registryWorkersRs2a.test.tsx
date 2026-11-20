@@ -309,7 +309,8 @@ describe('RS2a roles and «Bütün bağlar»', () => {
 describe('RS2a mock rules (AN-253, AN-256)', () => {
   test('rights: the Manager may not delete, the Accountant may not write (3.10-registry.md:52)', async () => {
     expect(
-      (await send('menecer@shoomla.az', 'DELETE', '/worker-categories/wc-f1-yigim')).status,
+      (await send('menecer@shoomla.az', 'DELETE', '/worker-categories/wc-f1-yigim?farmId=f1'))
+        .status,
     ).toBe(403);
     expect(
       (
@@ -339,7 +340,11 @@ describe('RS2a mock rules (AN-253, AN-256)', () => {
       balance: number | null;
     }[];
     const owed = rows.find((row) => (row.balance ?? 0) !== 0)!;
-    const refused = await send('sahib@shoomla.az', 'DELETE', `/worker-categories/${owed.id}`);
+    const refused = await send(
+      'sahib@shoomla.az',
+      'DELETE',
+      `/worker-categories/${owed.id}?farmId=f1`,
+    );
     expect([refused.status, refused.error?.rule]).toEqual([422, '3.10.5-balance']);
   });
 });

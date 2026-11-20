@@ -4,7 +4,7 @@ import type { Role } from '@/features/auth';
 import { env } from '@/shared/config/env';
 import { db } from '../db';
 import type { LossReasonRow } from '../lossReasons';
-import { apiError, noContent, ok } from '../respond';
+import { apiError, noContent, ok, paged } from '../respond';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm } from '../session';
 import { nameKey } from '../names';
 
@@ -75,7 +75,8 @@ export const lossReasonsHandlers = [
     const ids = new Set(farms.map((farm) => farm.id));
     const rows = db.lossReasons.filter((reason) => ids.has(reason.farmId));
     const asked = askedFarmId(request);
-    return ok((asked ? rows : merged(rows)).map(view));
+    // A paged list (openapi), as every catalogue list the shared frame reads (BW8b1).
+    return paged((asked ? rows : merged(rows)).map(view), request);
   }),
 
   http.post(base, async ({ request }) => {

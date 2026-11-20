@@ -19,6 +19,7 @@ import { CatalogFormModal } from './CatalogFormModal';
 import { isUniqueClash } from '../uniqueClash';
 import { useSimilarNames } from '../api/useSimilarNames';
 import { SimilarNameNote } from './SimilarNameNote';
+import { unitOption } from '../systemLabels';
 
 const NAME_MIN = 2;
 const REASON_MIN = 3;
@@ -75,7 +76,8 @@ export function MaterialFormDialog({
   const update = useUpdateCatalogRow(materialsSource);
   const [name, setName] = useState(row?.name ?? '');
   const similarNames = useSimilarNames('/materials/catalog', farmId, name, row?.id);
-  const [unit, setUnit] = useState(row?.unit ?? 'ədəd');
+  // PIECE first, by its short (owner Q346 b), as the picker names it.
+  const [unit, setUnit] = useState(row?.unit ?? t('registry.system.units.PIECE.short'));
   const [newName, setNewName] = useState('');
   const [newShort, setNewShort] = useState('');
   const [category, setCategory] = useState<MaterialCategory>(row?.category ?? 'INVENTORY');
@@ -95,8 +97,11 @@ export function MaterialFormDialog({
   const [clearing, setClearing] = useState<string | null>(null);
 
   // One unit catalogue (owner Q204 a; 3.10-registry.md:18, :73): its active rows, system then user; an edited material
-  // keeps its stored unit.
-  const unitOptions = (units.data ?? []).filter((item) => item.active).map((item) => item.name);
+  // keeps its stored unit. A system unit by its short label (owner Q346 b, Q449 a); the text is sent until BW8b5 sends
+  // `unitId`.
+  const unitOptions = (units.data ?? [])
+    .filter((item) => item.active)
+    .map((item) => unitOption(item, t));
   if (row && !unitOptions.includes(row.unit)) unitOptions.push(row.unit);
   const crops = (products.data ?? []).filter((product) => product.active);
   const crop = cropId || crops[0]?.id || '';

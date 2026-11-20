@@ -3,6 +3,7 @@ import type { TFunction } from 'i18next';
 import type { ComponentType } from 'react';
 import type { z } from 'zod';
 import type { TermVars } from '@/features/farm-scope';
+import type { ApiBody, ApiSchemas } from '@/shared/api';
 import type { RegistryListSegment } from '@/shared/config/routes';
 import type { CatalogApi } from './api/catalogApi';
 import type {
@@ -22,7 +23,6 @@ import type {
   staffRowSchema,
   taskGroupSchema,
   taskTypeRowSchema,
-  unitSchema,
   varietyRowSchema,
   workerCategoryRowSchema,
 } from './schemas';
@@ -56,10 +56,10 @@ export type UpdatePartyRequest = Partial<PartyFields> & {
   active?: boolean;
 };
 
-export type Unit = z.infer<typeof unitSchema>;
+export type Unit = ApiSchemas['UnitResponseDTO'];
 
-/** The fields a unit form sends (AN-203); both trimmed. */
-export type UnitFields = { name: string; short: string };
+/** The fields a unit form sends (openapi `CreateUnitRequestDTO`; the frame adds `clientUuid`); both trimmed. */
+export type UnitFields = Omit<ApiBody<'/v1/units', 'post'>, 'clientUuid'>;
 
 export type LossReason = z.infer<typeof lossReasonSchema>;
 
@@ -285,6 +285,8 @@ export type CatalogTab<R extends CatalogRow, F> = {
     baseHint: (t: TFunction) => string;
     /** A body of five or more rows keeps the 880 card for a read role too (tasks, P:4229). */
     wide?: boolean;
+    /** The title: a system row's label (owner Q449 a, units); none = the stored name. */
+    name?: (row: R, t: TFunction) => string;
   };
   /** The add / edit modal; `onDelete` only when opened from the row pencil (P:9725, P:16758). */
   Form: ComponentType<{

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { VALIDATION_KEYS } from '@/shared/i18n';
+import type { ApiSchemas } from '@/shared/api';
 
 // Contract for /v1/parties (backend 3.10 + PLAN-registry). Field names marked (inferred) are camelCase forms of
 // the documented DB columns and must be confirmed against openapi.json (docs/API_NEEDS.md AN-0). Kept in one
@@ -135,18 +136,19 @@ export const partyFormSchema = z.object({
 // Registry catalogue (group RC). NOT IN BACKEND YET: one row shape for every catalogue tab (AN-202), the units
 // catalogue (AN-203), the delete impact (AN-204), the detail usage (AN-205), the duplicate rule (AN-206).
 
-/** A base unit's measure (P:7114-7116: Çəki, Say, Sahə, Pul); null = a user unit («İstifadəçi əlavəsi»). */
-export const unitKindSchema = z.enum(['WEIGHT', 'COUNT', 'AREA', 'MONEY']);
-
-/** One unit of «Reyestr › Vahidlər», shared by every orchard (P:7645); `systemKey` marks a base row (AN-136). */
-export const unitSchema = z.object({
+/**
+ * One unit of «Reyestr › Vahidlər», shared by every orchard (P:7645): openapi `UnitResponseDTO` (BW8b1; the type is the
+ * generated one, this is only the response check of the api client). A system row is stored in English with its
+ * `systemKey` and shown through the label map (systemLabels.ts, owner Q449 a); «Tip» is display only (vault 3.10:30).
+ */
+export const unitSchema: z.ZodType<ApiSchemas['UnitResponseDTO']> = z.object({
   id: z.string(),
-  name: z.string(),
-  kind: unitKindSchema.nullable(),
-  short: z.string().nullable(),
-  systemKey: z.string().nullable(),
-  active: z.boolean(),
+  createdAt: z.string(),
   updatedAt: z.string(),
+  systemKey: z.string().nullable(),
+  name: z.string(),
+  shortName: z.string(),
+  active: z.boolean(),
 });
 
 /**

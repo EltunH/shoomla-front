@@ -27,17 +27,18 @@ const tableRows = async () => {
     );
 };
 const names = async () => (await tableRows()).map((cells) => cells[0]);
-// One unit catalogue (owner Q204 a): the system rows are the pickers' units, then the user rows (src/mocks/units.ts).
+// One unit catalogue (owner Q204 a): the backend's system rows by their labels (Q449 a, long names Q346 b) in the map
+// order, then the user rows by creation, «dəst» first (no system row, Q496 b; src/mocks/units.ts, BW8b1).
 const SEED_NAMES = [
-  'ədəd',
+  'Ədəd',
   'metr',
-  'kq',
+  'Kiloqram',
   'litr',
-  'dəst',
   'cərgə',
-  'ha',
-  't',
-  '₼',
+  'Hektar',
+  'Ton',
+  'Manat',
+  'dəst',
   'test',
   'QA-Qutu',
   'QA-S Ağac',
@@ -125,16 +126,16 @@ describe('step 2: list', () => {
         .map((th) => th.textContent),
     ).toEqual(['Vahid', 'Tip', 'Qısaltma', 'Status', t('registry.columns.actions')]);
     const rows = await tableRows();
-    expect(rows[0]?.slice(0, 3)).toEqual(['ədəd', 'Say', 'əd']);
+    expect(rows[0]?.slice(0, 3)).toEqual(['Ədəd', 'Say', 'əd']);
     expect(rows[1]?.slice(0, 3)).toEqual(['metr', '—', 'metr']);
-    expect(rows[8]?.slice(0, 3)).toEqual(['₼', 'Pul', '₼']);
+    expect(rows[7]?.slice(0, 3)).toEqual(['Manat', 'Pul', '₼']);
     expect(rows[9]?.slice(0, 3)).toEqual(['test', 'İstifadəçi əlavəsi', 'tst']);
     const row = (name: string) =>
       within(table)
         .getAllByRole('row')
         .find((tr) => within(tr).queryAllByRole('cell')[0]?.textContent === name)!;
-    expect(within(row('kq')).queryByRole('switch')).toBeNull();
-    expect(within(row('kq')).queryByRole('button', { name: /Redaktə et/ })).toBeNull();
+    expect(within(row('Kiloqram')).queryByRole('switch')).toBeNull();
+    expect(within(row('Kiloqram')).queryByRole('button', { name: /Redaktə et/ })).toBeNull();
     expect(within(row('test')).getByRole('switch')).toBeChecked();
     expect(within(row('test')).getByRole('switch')).toHaveAttribute(
       'title',
@@ -164,7 +165,7 @@ describe('step 2: list', () => {
     const cards = within(list).getAllByRole('listitem');
     expect(cards).toHaveLength(SEED_NAMES.length);
     const [kg, testCard] = [cards[2], cards[9]];
-    expect(kg).toHaveTextContent('kq');
+    expect(kg).toHaveTextContent('Kiloqram');
     expect(kg).toHaveTextContent('Çəki · kq');
     expect(within(kg!).getByText(t('common.status.active'))).toBeInTheDocument();
     expect(within(kg!).queryByRole('button', { name: t('registry.cardEdit') })).toBeNull();
@@ -187,7 +188,7 @@ describe('step 2: list', () => {
       ['çəki', 2],
       // No İ/I folding (P:17104): «ÇƏKİ» lower-cases to «çəki̇».
       ['ÇƏKİ', 0],
-      ['İstifadəçi', 6],
+      ['İstifadəçi', 7],
       ['tst', 1],
       [' test ', 1],
       ['   ', SEED_NAMES.length],

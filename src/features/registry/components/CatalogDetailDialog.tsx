@@ -74,7 +74,7 @@ export function CatalogDetailDialog<R extends CatalogRow, F>({
       open
       onOpenChange={(open) => !open && onClose()}
       width={hasButtons || isBase || detail.wide ? 'wide' : 'detail'}
-      title={row.name}
+      title={detail.name?.(row, t) ?? row.name}
       footer={
         hasButtons ? (
           <>

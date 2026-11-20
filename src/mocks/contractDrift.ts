@@ -11,9 +11,11 @@
 export type DriftKind = 'query' | 'required' | 'limit' | 'body' | 'route';
 
 /** BW8b registry catalogues, c parties / employees, d farm scope + settings + users, e land + tenure, f plantings,
- * g field work + attendance, h materials + tara, i machinery, j finance (and the exports). */
+ * g field work + attendance, h materials + tara, i machinery, j finance (and the exports). `pending`: a route the app
+ * keeps calling while its backend request is open (the note names the BR; owner Q494 a, BW8b decision D-2): no slice
+ * removes it, the backend's answer does. */
 export type DriftSlice =
-  'BW8b' | 'BW8c' | 'BW8d' | 'BW8e' | 'BW8f' | 'BW8g' | 'BW8h' | 'BW8i' | 'BW8j';
+  'BW8b' | 'BW8c' | 'BW8d' | 'BW8e' | 'BW8f' | 'BW8g' | 'BW8h' | 'BW8i' | 'BW8j' | 'pending';
 
 export type ContractDrift = {
   /** `METHOD /v1/path/{param}` as in api/openapi.json (route drift: the frontend's own path). */
@@ -25,61 +27,25 @@ export type ContractDrift = {
 };
 
 export const contractDrift: readonly ContractDrift[] = [
+  // pending: frontend routes the backend does not have yet; the app shows «—» on their 404 (owner Q494 a)
+  {
+    op: 'GET /v1/units/{id}/delete-impact',
+    kind: 'route',
+    slice: 'pending',
+    note: 'delete impact of a unit (AN-204): BR-25',
+  },
+  {
+    op: 'GET /v1/units/{id}/usage',
+    kind: 'route',
+    slice: 'pending',
+    note: 'stock lines of a unit (AN-205): BR-25 / BR-30 extension',
+  },
   // BW8b: registry catalogues
-  {
-    op: 'DELETE /v1/fin-categories/{id}',
-    key: 'farmId',
-    kind: 'required',
-    slice: 'BW8b',
-    note: 'leaves out `farmId`, the operation requires it',
-  },
-  {
-    op: 'DELETE /v1/loss-reasons/{id}',
-    key: 'farmId',
-    kind: 'required',
-    slice: 'BW8b',
-    note: 'leaves out `farmId`, the operation requires it',
-  },
-  {
-    op: 'DELETE /v1/materials/catalog/{id}',
-    key: 'farmId',
-    kind: 'required',
-    slice: 'BW8b',
-    note: 'leaves out `farmId`, the operation requires it',
-  },
   {
     op: 'DELETE /v1/product-categories/{id}',
     kind: 'route',
     slice: 'BW8b',
     note: 'not in the contract',
-  },
-  {
-    op: 'DELETE /v1/products/{id}',
-    key: 'farmId',
-    kind: 'required',
-    slice: 'BW8b',
-    note: 'leaves out `farmId`, the operation requires it',
-  },
-  {
-    op: 'DELETE /v1/task-types/{id}',
-    key: 'farmId',
-    kind: 'required',
-    slice: 'BW8b',
-    note: 'leaves out `farmId`, the operation requires it',
-  },
-  {
-    op: 'DELETE /v1/varieties/{id}',
-    key: 'farmId',
-    kind: 'required',
-    slice: 'BW8b',
-    note: 'leaves out `farmId`, the operation requires it',
-  },
-  {
-    op: 'DELETE /v1/worker-categories/{id}',
-    key: 'farmId',
-    kind: 'required',
-    slice: 'BW8b',
-    note: 'leaves out `farmId`, the operation requires it',
   },
   {
     op: 'GET /v1/fin-categories',
@@ -152,13 +118,6 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'BW8b',
     note: 'not in the contract',
   },
-  {
-    op: 'GET /v1/units/{id}/delete-impact',
-    kind: 'route',
-    slice: 'BW8b',
-    note: 'not in the contract',
-  },
-  { op: 'GET /v1/units/{id}/usage', kind: 'route', slice: 'BW8b', note: 'not in the contract' },
   {
     op: 'GET /v1/varieties',
     key: 'includeDeleted',
@@ -319,13 +278,6 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'body key `unit` is not in the request DTO',
   },
   {
-    op: 'PATCH /v1/units/{id}',
-    key: 'short',
-    kind: 'body',
-    slice: 'BW8b',
-    note: 'body key `short` is not in the request DTO',
-  },
-  {
     op: 'PATCH /v1/varieties/{id}',
     key: 'keep',
     kind: 'body',
@@ -484,13 +436,6 @@ export const contractDrift: readonly ContractDrift[] = [
     kind: 'body',
     slice: 'BW8b',
     note: 'body key `unit` is not in the request DTO',
-  },
-  {
-    op: 'POST /v1/units',
-    key: 'short',
-    kind: 'body',
-    slice: 'BW8b',
-    note: 'body key `short` is not in the request DTO',
   },
   {
     op: 'POST /v1/varieties',

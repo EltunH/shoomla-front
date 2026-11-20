@@ -150,16 +150,17 @@ describe('step 6: create', () => {
     expect(name).toHaveAttribute('placeholder', 'məs. Kölgələmə toru çəkilməsi');
     // One unit catalogue (Q204 a, 3.10-registry.md:18, :73): the active system units, «müşahidə», the active user units.
     expect([...unit()!.options].map((option) => option.text)).toEqual([
-      'ədəd',
+      // BW8b1: a system unit by its short (owner Q346 b); «dəst» is a user unit (Q496 b).
+      'əd',
       'metr',
       'kq',
-      'litr',
-      'dəst',
+      'L',
       'cərgə',
       'ha',
       't',
       '₼',
       'müşahidə',
+      'dəst',
       'test',
       'QA-Qutu',
       'QA-S Ağac',
@@ -284,7 +285,7 @@ describe('step 6: create', () => {
     expect(await screen.findByText('Vahid əlavə olundu: bağlam (bğm)')).toBeInTheDocument();
     expect(await screen.findByText('Yadda saxlanıldı')).toBeInTheDocument();
     expect(db.units.find((item) => item.name === 'bağlam')).toMatchObject({
-      short: 'bğm',
+      shortName: 'bğm',
       active: true,
     });
     expect(task('f1', 'Tor qurma')?.unit).toBe('bağlam');
@@ -405,7 +406,7 @@ describe('step 7: edit, switch, delete', () => {
   test('B-44: a group change to «Dərman-gübrə» makes the material cell «həmişə (dərman-gübrə)»', async () => {
     const { user, table, group, unit, save } = await openEdit('Baxış işi');
     expect(unit()).toHaveDisplayValue('müşahidə');
-    await user.selectOptions(unit()!, 'ədəd');
+    await user.selectOptions(unit()!, 'əd');
     await user.selectOptions(group, 'Dərman-gübrə');
     await user.click(save);
     expect(await screen.findByText('Baxış işi yeniləndi')).toBeInTheDocument();
@@ -414,7 +415,7 @@ describe('step 7: edit, switch, delete', () => {
         'həmişə (dərman-gübrə)',
       ),
     );
-    expect(task('f1', 'Baxış işi')).toMatchObject({ unit: 'ədəd', group: 'SPRAY_FERT' });
+    expect(task('f1', 'Baxış işi')).toMatchObject({ unit: 'əd', group: 'SPRAY_FERT' });
   });
 
   test('I-21: switching «Budama» off is confirmed, toasts, dims the row; base rows have no pencil', async () => {

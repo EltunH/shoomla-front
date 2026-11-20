@@ -9,6 +9,7 @@ import type { Unit } from '../types';
 import { CatalogFormModal } from './CatalogFormModal';
 import { isUniqueClash } from '../uniqueClash';
 import { useSimilarNames } from '../api/useSimilarNames';
+import { unitName } from '../systemLabels';
 import { SimilarNameNote } from './SimilarNameNote';
 
 const NAME_MIN = 2;
@@ -21,43 +22,42 @@ type UnitFormDialogProps = {
 
 /**
  * «Yeni vahid» / «Redaktə — vahid» (P:16355, P:16360, P:16499-16500, P:16568-16571). Gate: trimmed name ≥ 2 and trimmed
- * short ≥ 1 (P:16429-16430). The backend trims and refuses a name whose folded form (`_nrmNm`, P:7747) is any unit's,
- * base or user, on or off (409 DUPLICATE, AN-206; owner Q207 a, Q208 a, planned): the modal stays with the field error.
+ * short ≥ 1 (P:16429-16430). The backend trims and refuses a name whose folded form is any unit's, base or user, on or
+ * off (422 rule 3.10.5-unique, owner Q207 a, Q208 a): the modal stays with the field error. The backend sends no
+ * `details` with it yet (BR-26): the error names the typed name; a known existing row (`details.existing`) names that.
+ * Body: openapi `CreateUnitRequestDTO` / `UpdateUnitRequestDTO` (BW8b1).
  */
 export function UnitFormDialog({ row, onClose, onDelete }: UnitFormDialogProps) {
   const { t } = useTranslation();
   const create = useCreateCatalogRow(unitsSource);
   const update = useUpdateCatalogRow(unitsSource);
   const [name, setName] = useState(row?.name ?? '');
-  const similar = useSimilarNames('/units', undefined, name, row?.id);
-  const [short, setShort] = useState(row?.short ?? '');
+  const similar = useSimilarNames('/units', undefined, name, row?.id, (item) => unitName(item, t));
+  const [short, setShort] = useState(row?.shortName ?? '');
   const [nameError, setNameError] = useState<string>();
   const canSave = name.trim().length >= NAME_MIN && short.trim().length >= 1;
 
   const handleError = (error: unknown) => {
-    const existing = isUniqueClash(error)
-      ? catalogDuplicateSchema.safeParse(error.details).data?.existing
-      : undefined;
-    if (!existing) {
+    if (!isUniqueClash(error)) {
       toast.error(t(errorMessageKey(error)));
       return;
     }
+    const existing = catalogDuplicateSchema.safeParse(error.details).data?.existing;
+    const shown = existing?.name ?? name.trim();
     setNameError(
       row
-        ? t('registry.catalog.renameDuplicate', { name: existing.name })
+        ? t('registry.catalog.renameDuplicate', { name: shown })
         : t(
-            existing.active
-              ? 'registry.catalog.units.duplicate'
-              : 'registry.catalog.units.duplicateOff',
-            {
-              name: existing.name,
-            },
+            existing?.active === false
+              ? 'registry.catalog.units.duplicateOff'
+              : 'registry.catalog.units.duplicate',
+            { name: shown },
           ),
     );
   };
 
   const submit = () => {
-    const fields = { name: name.trim(), short: short.trim() };
+    const fields = { name: name.trim(), shortName: short.trim() };
     if (row) {
       return update.mutateAsync(
         { id: row.id, body: { ...fields, updatedAt: row.updatedAt } },

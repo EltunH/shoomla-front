@@ -1,8 +1,7 @@
-import { useMutation } from '@tanstack/react-query';
 import { apiAllPages, apiRequest, farmScopeQuery, isApiError, queryRoots } from '@/shared/api';
 import { taskTypeCreatedSchema, taskTypeRowSchema } from '../schemas';
 import type { TaskTypeFields, TaskTypeRow } from '../types';
-import { catalogApi, catalogKeys, useInvalidateCatalog } from './catalogApi';
+import { catalogApi, catalogKeys, useCreateWithUuid, type WithClientUuid } from './catalogApi';
 
 const api = catalogApi<TaskTypeRow, TaskTypeFields>('/task-types', taskTypeRowSchema);
 
@@ -23,7 +22,7 @@ export const tasksSource = {
         (row) => row.systemKey !== 'LEGACY_FERTIGATION',
       ),
     /** The created row with the «+ Yeni vahid» written with it (owner Q247 a). */
-    create: (body: TaskTypeFields) =>
+    create: (body: WithClientUuid<TaskTypeFields>) =>
       apiRequest('/task-types', taskTypeCreatedSchema, { method: 'POST', body }),
   },
 } as const;
@@ -34,9 +33,5 @@ export const isNormError = (error: unknown) =>
 
 /** «Yeni əməliyyat növü»: the created row with `createdUnit` (the shared create hook types the plain row). */
 export function useCreateTaskType() {
-  const invalidate = useInvalidateCatalog(tasksSource);
-  return useMutation({
-    mutationFn: (body: TaskTypeFields) => tasksSource.api.create(body),
-    onSuccess: invalidate,
-  });
+  return useCreateWithUuid(tasksSource, tasksSource.api.create);
 }

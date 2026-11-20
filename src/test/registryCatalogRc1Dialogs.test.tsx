@@ -57,9 +57,9 @@ async function openCreate() {
 
 describe('step 3: detail and delete', () => {
   test('I-47, I-48, I-49 (Q206 b): a base unit: short, source, usage, the base hint, no buttons', async () => {
-    const { detail } = await openDetail('kq');
-    // The name and the short are both «kq» (title + the «Qısaltma» row).
-    expect(within(detail).getAllByText('kq').length).toBeGreaterThan(1);
+    // BW8b1: the system row KILOGRAM by its labels (Q449 a): the long name in the title (Q346 b), «kq» in «Qısaltma».
+    const { detail } = await openDetail('Kiloqram');
+    expect(within(detail).getByText('kq')).toBeInTheDocument();
     expect(within(detail).getByText('baza qeydi')).toBeInTheDocument();
     // One count (Q205 a): a base unit's short counts too, «kq» stock lines of every orchard (the prototype counts the
     // long name only and says «istifadə yoxdur», P:9902).
@@ -74,14 +74,14 @@ describe('step 3: detail and delete', () => {
   });
 
   test('I-48: a unit no stock line uses: «istifadə yoxdur»', async () => {
-    const { detail } = await openDetail('ha');
+    const { detail } = await openDetail('Hektar');
     expect(await within(detail).findByText('istifadə yoxdur')).toBeInTheDocument();
   });
 
   test('I-17: any text cell of a row opens its detail (P:10026-10029)', async () => {
     const { user, table } = await openUnits();
-    await user.click(within(rowOf(table, 't')).getByText('Çəki'));
-    expect(await screen.findByRole('dialog', { name: 't' })).toBeInTheDocument();
+    await user.click(within(rowOf(table, 'Ton')).getByText('Çəki'));
+    expect(await screen.findByRole('dialog', { name: 'Ton' })).toBeInTheDocument();
   });
 
   test('I-48, I-50 (Q205 a): a user unit counts stock lines of every orchard by name or short; «Sil» and «Redaktə et»', async () => {
@@ -207,14 +207,15 @@ describe('step 4: add and edit', () => {
     expect(screen.getByText(t('registry.subtitle', { count: SEED_COUNT + 1 }))).toBeInTheDocument();
   });
 
-  test('I-54 (Q207 a): a folded duplicate of any unit keeps the modal with the field error; off units say so', async () => {
+  // BW8b1: the backend's 3.10.5-unique has no `details` yet (BR-26), so the error names the typed name and cannot say
+  // the unit is off; a system unit is stored in English, so «KQ» meets no row (owner Q498, AN-285: not built in BW8b1).
+  test('I-54 (Q207 a): a folded duplicate of any unit keeps the modal with the field error', async () => {
     const { user, dialog, name, short, add } = await openCreate();
     await user.type(short, 'x');
     for (const [typed, text] of [
-      ['KQ', '«kq» adlı vahid artıq var.'],
-      ['DƏST', '«dəst» adlı vahid artıq var.'],
-      ['TEST', '«test» adlı vahid artıq var.'],
-      ['bağlama', '«Bağlama» adlı vahid artıq var — söndürülübsə açarla yandırın.'],
+      ['DƏST', '«DƏST» adlı vahid artıq var.'],
+      ['TEST', '«TEST» adlı vahid artıq var.'],
+      ['bağlama', '«bağlama» adlı vahid artıq var.'],
     ] as const) {
       await user.clear(name);
       await user.type(name, typed);
@@ -266,11 +267,12 @@ describe('step 4: add and edit', () => {
     const name = within(form).getByLabelText(/Vahid adı/);
     const save = within(form).getByRole('button', { name: t('common.actions.save') });
     await user.clear(name);
-    await user.type(name, 'KQ');
+    // BW8b1: no `details` on the 422 (BR-26): the text names the typed name.
+    await user.type(name, 'QA-QUTU');
     await user.click(save);
     expect(
       await within(form).findByText(
-        '«kq» adlı qeyd artıq var — ad dəyişdirilmədi (hərf ölçüsü və i/ı fərqi eyni ad sayılır).',
+        '«QA-QUTU» adlı qeyd artıq var — ad dəyişdirilmədi (hərf ölçüsü və i/ı fərqi eyni ad sayılır).',
       ),
     ).toBeInTheDocument();
     await user.clear(name);

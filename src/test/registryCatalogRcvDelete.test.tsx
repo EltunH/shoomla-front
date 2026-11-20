@@ -54,7 +54,7 @@ describe('RCV-1 B3: a used row warns and is soft-deleted', () => {
       linkedCount: 1,
       blocked: false,
     });
-    expect((await owner('DELETE', `/varieties/${aport.id}`)).status).toBe(204);
+    expect((await owner('DELETE', `/varieties/${aport.id}?farmId=f1`)).status).toBe(204);
     expect(await names('sahib@shoomla.az', '/varieties?farmId=f1')).not.toContain('Aport');
     expect((await owner('GET', '/varieties?farmId=f1&includeDeleted=true')).status).toBe(422);
     const plantings = (await owner('GET', '/plantings?farmId=f1')).data as {
@@ -74,7 +74,9 @@ describe('RCV-1 B3: a used row warns and is soft-deleted', () => {
       .data as { linkedCount: number; blocked: boolean };
     expect(impact.blocked).toBe(false);
     expect(impact.linkedCount).toBeGreaterThan(0);
-    expect((await send('sezon@shoomla.az', 'DELETE', `/products/${gilas.id}`)).status).toBe(204);
+    expect(
+      (await send('sezon@shoomla.az', 'DELETE', `/products/${gilas.id}?farmId=f4`)).status,
+    ).toBe(204);
     expect(await names('sezon@shoomla.az', '/products?farmId=f4')).not.toContain('Gilas');
     expect(
       (await send('sezon@shoomla.az', 'GET', '/products?farmId=f4&includeDeleted=true')).status,
@@ -94,7 +96,7 @@ describe('RCV-1 B3: a used row warns and is soft-deleted', () => {
       linkedCount: 2,
       blocked: false,
     });
-    expect((await owner('DELETE', `/task-types/${net.id}`)).status).toBe(204);
+    expect((await owner('DELETE', `/task-types/${net.id}?farmId=f2`)).status).toBe(204);
     expect(await names('sahib@shoomla.az', '/task-types?farmId=f2')).not.toContain('Tor çəkmə');
     expect((await owner('GET', '/task-types?farmId=f2&includeDeleted=true')).status).toBe(422);
     const lines = db.workEntries.filter((entry) => entry.taskTypeId === net.id);
@@ -109,7 +111,9 @@ describe('RCV-1 B3: a used row warns and is soft-deleted', () => {
       linkedCount: 1,
       blocked: false,
     });
-    expect((await owner('DELETE', '/fin-categories/fc-f1-u-qa-sigorta')).status).toBe(204);
+    expect((await owner('DELETE', '/fin-categories/fc-f1-u-qa-sigorta?farmId=f1')).status).toBe(
+      204,
+    );
     expect(await names('sahib@shoomla.az', '/fin-categories?farmId=f1')).not.toContain(
       'QA-Sığorta',
     );
@@ -134,7 +138,7 @@ describe('RCV-1 B3 on materials (3.07-materials.md:34)', () => {
     };
     expect(impact.blocked).toBe(true);
     expect(impact.stock).not.toBeNull();
-    const refused = await owner('DELETE', '/materials/catalog/mat-f1-topaz');
+    const refused = await owner('DELETE', '/materials/catalog/mat-f1-topaz?farmId=f1');
     expect(refused.status).toBe(422);
     expect(refused.error?.rule).toBe('3.7.5-stock');
   });
@@ -148,7 +152,7 @@ describe('RCV-1 B3 on materials (3.07-materials.md:34)', () => {
     };
     expect(impact).toMatchObject({ blocked: false, stock: null });
     expect(impact.linkedCount).toBeGreaterThan(0);
-    expect((await owner('DELETE', '/materials/catalog/mat-f1-topaz')).status).toBe(204);
+    expect((await owner('DELETE', '/materials/catalog/mat-f1-topaz?farmId=f1')).status).toBe(204);
     expect(await names('sahib@shoomla.az', '/materials/catalog?farmId=f1')).not.toContain(
       'Topaz 100 EC',
     );
@@ -168,6 +172,8 @@ describe('RCV-1 B3 on materials (3.07-materials.md:34)', () => {
       stock: unknown;
     };
     expect(impact).toMatchObject({ blocked: true, stock: null });
-    expect((await owner('DELETE', '/materials/catalog/mat-f1-seedling')).status).toBe(422);
+    expect((await owner('DELETE', '/materials/catalog/mat-f1-seedling?farmId=f1')).status).toBe(
+      422,
+    );
   });
 });

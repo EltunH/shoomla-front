@@ -9,6 +9,7 @@ import { apiError, noContent, ok, page } from '../respond';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
 import { medianSamples } from './fieldWork';
 import { nameKey } from '../names';
+import { unitTexts } from '../units';
 
 // Mock of «Reyestr › Əməliyyatlar» (AN-224 .. AN-228), planned on the «Tövsiyəm» line of owner Q236 .. Q251, Q276,
 // Q277. `GET /v1/task-types` stays the one task-type list: field work reads it (pickers, journal, complete) and the
@@ -187,16 +188,18 @@ function resolveUnit(
   const name = newUnit.name.trim();
   const short = newUnit.short.trim();
   if (!name || !short) return null;
-  const existing = db.units.find((item) => nameKey(item.name) === nameKey(name));
-  if (existing) return { unit: existing.name, created: null };
+  // A system unit by the text the records store (mock units.ts `unitTexts`) until BW8b4 / BW8b5 send `unitId`.
+  const existing = db.units.find((item) => nameKey(unitTexts(item)[0]) === nameKey(name));
+  if (existing) return { unit: unitTexts(existing)[0], created: null };
+  const now = new Date().toISOString();
   const created: Unit = {
     id: `unit-${crypto.randomUUID()}`,
-    name,
-    kind: null,
-    short,
+    createdAt: now,
+    updatedAt: now,
     systemKey: null,
+    name,
+    shortName: short,
     active: true,
-    updatedAt: new Date().toISOString(),
   };
   return { unit: name, created };
 }
@@ -269,7 +272,7 @@ export const taskTypesHandlers = [
     return ok(
       {
         ...view(created, request),
-        createdUnit: unit ? { name: unit.name, short: unit.short } : null,
+        createdUnit: unit ? { name: unit.name, short: unit.shortName } : null,
       },
       201,
     );

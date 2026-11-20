@@ -10,6 +10,7 @@ import { VARIETIES } from '../plantings';
 import { apiError, noContent, ok, page } from '../respond';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm } from '../session';
 import { nameKey } from '../names';
+import { unitTexts } from '../units';
 import { isSimilar } from './tara';
 
 // Mock of «Reyestr › Materiallar» (AN-230 .. AN-237), planned on the «Tövsiyəm» line of owner Q252 .. Q260, Q278, Q279.
@@ -243,16 +244,18 @@ function resolveUnit(unit: string | null, newUnit: Fields['newUnit']) {
   const name = newUnit.name.trim();
   const short = newUnit.short.trim();
   if (!name || !short) return null;
-  const existing = db.units.find((item) => nameKey(item.name) === nameKey(name));
-  if (existing) return { unit: existing.name, created: null };
+  // A system unit by the text the records store (mock units.ts `unitTexts`) until BW8b4 / BW8b5 send `unitId`.
+  const existing = db.units.find((item) => nameKey(unitTexts(item)[0]) === nameKey(name));
+  if (existing) return { unit: unitTexts(existing)[0], created: null };
+  const now = new Date().toISOString();
   const created: Unit = {
     id: `unit-${crypto.randomUUID()}`,
-    name,
-    kind: null,
-    short,
+    createdAt: now,
+    updatedAt: now,
     systemKey: null,
+    name,
+    shortName: short,
     active: true,
-    updatedAt: new Date().toISOString(),
   };
   return { unit: name, created };
 }
@@ -351,7 +354,7 @@ export const materialsCatalogHandlers = [
     MATERIALS.push(created);
     const unit = resolved.created;
     return ok(
-      { ...view(created), createdUnit: unit ? { name: unit.name, short: unit.short } : null },
+      { ...view(created), createdUnit: unit ? { name: unit.name, short: unit.shortName } : null },
       201,
     );
   }),

@@ -73,16 +73,17 @@ test('I-1, I-3, I-7, I-12: «Tara növü» opens the empty new form; Escape keep
       .getAllByRole('option')
       .map((o) => o.textContent),
   ).toEqual([
-    // One unit catalogue (Q204 a, 3.10-registry.md:18, :73): the active «Vahidlər» rows, system then user.
+    // One unit catalogue (Q204 a, 3.10-registry.md:18, :73): the active «Vahidlər» rows, system then user; «dəst» is
+    // a user unit since BW8b1 (owner Q496 b).
     'ədəd',
     'metr',
     'kq',
     'litr',
-    'dəst',
     'cərgə',
     'ha',
     't',
     '₼',
+    'dəst',
     'test',
     'QA-Qutu',
     'QA-S Ağac',
@@ -235,7 +236,7 @@ test('I-9, I-13: save new — trimmed fields, life 0 → 5, new unit to the regi
   });
   // The new unit is a «Vahidlər» row (Q204 a: one catalogue; the tara form names it only, the short = the name).
   expect(db.units.find((item) => item.name === 'qutu')).toMatchObject({
-    short: 'qutu',
+    shortName: 'qutu',
     active: true,
   });
   const opening = db.taraMoves.filter((move) => move.typeId === created.id);

@@ -49,8 +49,16 @@ function expectUnique(answer: Answer, existing: string) {
 
 describe('RCV-3 a name clash is 422 rule 3.10.5-unique (3.10-registry.md:93)', () => {
   test('U-1 create: units, loss reasons, products, varieties, task types, materials, finance categories', async () => {
+    // BW8b1: units answer as the backend's `nameTaken()`, no `details` (BR-26); the body is `CreateUnitRequestDTO`.
     const unit = (await rows('/units'))[0]!;
-    expectUnique(await owner('POST', '/units', { name: unit.name, short: 'zz' }), unit.name);
+    const unitClash = await owner('POST', '/units', {
+      clientUuid: crypto.randomUUID(),
+      name: unit.name,
+      shortName: 'zz',
+    });
+    expect(unitClash.status).toBe(422);
+    expect(unitClash.error?.rule).toBe('3.10.5-unique');
+    expect(unitClash.error?.details).toBeUndefined();
 
     const reason = (await rows('/loss-reasons?farmId=f1'))[0]!;
     expectUnique(
@@ -150,7 +158,8 @@ describe('RCV-3 a name clash is 422 rule 3.10.5-unique (3.10-registry.md:93)', (
     }
     for (const path of ['/products', '/task-types', '/fin-categories', '/loss-reasons']) {
       const base = await baseRow(`${path}?farmId=f1`);
-      const removed = await owner('DELETE', `${path}/${base.id}`);
+      // BW8b1: the DELETE carries its `farmId` (openapi), so this is the mock's own refusal, not the guard's.
+      const removed = await owner('DELETE', `${path}/${base.id}?farmId=f1`);
       expect(removed.status, path).toBe(422);
       expect(removed.error?.code, path).toBe('VALIDATION');
     }

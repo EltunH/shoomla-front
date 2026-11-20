@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Trans, useTranslation } from 'react-i18next';
 import { termVars, useTerm } from '@/features/farm-scope';
-import { errorMessageKey } from '@/shared/api';
+import { errorMessageKey, isApiError } from '@/shared/api';
 import { formatMoney, formatQuantity } from '@/shared/lib/format';
 import { Callout, ConfirmDialog, ErrorState, Skeleton, toast } from '@/shared/ui';
 import { catalogKeys, useDeleteCatalogRow, type CatalogSource } from '../api/catalogApi';
@@ -21,7 +21,9 @@ type CatalogDeleteDialogProps<R extends CatalogRow, F> = {
  * never blocked (P:9697; owner Q209 a, planned). Owner rule B3 (OWNER-QERARLAR.md:482, every catalogue): a used row
  * warns and is soft-deleted; only an open balance blocks (`blocked`: a material's stock or planted seedling, Q278 b),
  * which says why and keeps «Sil» off. Escape and an outside
- * click keep it (P:4108). A text naming the land level carries the selected orchard's own term (owner Q128).
+ * click keep it (P:4108). A text naming the land level carries the selected orchard's own term (owner Q128). The
+ * backend has no impact route yet (BR-25): its 404 asks the plain confirm with no warning, and the delete's own refusal
+ * still shows (owner Q494 a).
  */
 export function CatalogDeleteDialog<R extends CatalogRow, F>({
   tab,
@@ -36,9 +38,12 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
     queryKey: catalogKeys.deleteImpact(tab.segment, row.id),
     queryFn: ({ signal }) => tab.api.deleteImpact(row.id, signal),
     staleTime: 0,
+    // Not read again for the row the delete is taking away (useDeleteCatalogRow drops its reads): a 404.
+    enabled: !remove.isPending && !remove.isSuccess,
   });
   const linked = impact.data?.linkedCount ?? 0;
   const blocked = impact.data?.blocked === true;
+  const noImpact = isApiError(impact.error) && impact.error.status === 404;
 
   const handleConfirm = () =>
     remove.mutateAsync(row.id, {
@@ -58,8 +63,8 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
       onConfirm={handleConfirm}
       isPending={remove.isPending}
       dismissible={false}
-      // Unknown impact (loading, failed): nothing to confirm yet.
-      isBlocked={!impact.data || blocked}
+      // Unknown impact (loading, failed): nothing to confirm yet; no impact route (404): the plain confirm.
+      isBlocked={noImpact ? false : !impact.data || blocked}
     >
       <p>
         <Trans
@@ -68,7 +73,7 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
           components={{ strong: <strong /> }}
         />
       </p>
-      {impact.isError ? (
+      {noImpact ? null : impact.isError ? (
         <ErrorState error={impact.error} onRetry={() => void impact.refetch()} />
       ) : !impact.data ? (
         <Skeleton className="h-5" />

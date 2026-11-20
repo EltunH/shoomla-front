@@ -2,7 +2,13 @@ import { useMutation } from '@tanstack/react-query';
 import { apiAllPages, apiRequest, farmScopeQuery, queryRoots } from '@/shared/api';
 import { varietyCreatedSchema, varietyRowSchema, varietyUsageSchema } from '../schemas';
 import type { VarietyFields, VarietyRow } from '../types';
-import { catalogApi, catalogKeys, useInvalidateCatalog } from './catalogApi';
+import {
+  catalogApi,
+  catalogKeys,
+  useCreateWithUuid,
+  useInvalidateCatalog,
+  type WithClientUuid,
+} from './catalogApi';
 
 const api = catalogApi<VarietyRow, VarietyFields>('/varieties', varietyRowSchema);
 
@@ -26,7 +32,7 @@ export const varietiesSource = {
     list: (farmId: string | null, signal?: AbortSignal) =>
       apiAllPages('/varieties', varietyRowSchema, farmScopeQuery(farmId), signal),
     /** A name taken under another product comes back suffixed with `renamedFrom` (AN-219, owner Q232 a). */
-    create: (body: VarietyFields) =>
+    create: (body: WithClientUuid<VarietyFields>) =>
       apiRequest('/varieties', varietyCreatedSchema, { method: 'POST', body }),
     /** Plantings of the sort and their kvartals (AN-221, P:9879-9881). */
     usage: (id: string, signal?: AbortSignal) =>
@@ -39,11 +45,7 @@ export const varietiesSource = {
 
 /** «Yeni sort»: the created row with `renamedFrom` (the shared create hook types the plain row). */
 export function useCreateVariety() {
-  const invalidate = useInvalidateCatalog(varietiesSource);
-  return useMutation({
-    mutationFn: (body: VarietyFields) => varietiesSource.api.create(body),
-    onSuccess: invalidate,
-  });
+  return useCreateWithUuid(varietiesSource, varietiesSource.api.create);
 }
 
 export function useSetVarietyColor() {

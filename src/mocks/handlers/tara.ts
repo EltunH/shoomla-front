@@ -12,6 +12,7 @@ import { askedFarmId, guard, seesMoney, userFromRequest } from '../session';
 import { isLocked, kassaOf, locked, WRITERS as FINANCE_WRITERS } from './finance';
 import { MATERIALS } from '../materials';
 import { isDepositTaken, taraCalc, type TaraLocation, type TaraMove, type TaraType } from '../tara';
+import { unitTexts } from '../units';
 import { farmsOf, paged, READERS, WRITERS } from './materials';
 
 // NOT IN BACKEND YET (AN-90, inferred paths and names): the Tara tab (S3 B11, owner Q49 a). Every figure comes from
@@ -887,7 +888,8 @@ export const isSimilar = (a: string, b: string) => {
   return simRoots(a).some((root) => roots.has(root));
 };
 /** The active «Vahidlər» rows, system then user: the one unit catalogue (owner Q204 a; 3.10-registry.md:18, :73). */
-const catalogUnits = () => db.units.filter((unit) => unit.active).map((unit) => unit.name);
+// A system unit by the text the tara records store (mock units.ts `unitTexts`) until BW8h sends `unitId`.
+const catalogUnits = () => db.units.filter((unit) => unit.active).map((unit) => unitTexts(unit)[0]);
 
 const typeDraft = z.object({
   farmId: z.string(),
@@ -980,12 +982,12 @@ function writeType(request: Request, farmId: string, body: TypeBody, edited: Tar
       ...db.units,
       {
         id: `unit-${crypto.randomUUID()}`,
-        name: unit,
-        short: unit,
-        kind: null,
-        systemKey: null,
-        active: true,
+        createdAt: stamp,
         updatedAt: stamp,
+        systemKey: null,
+        name: unit,
+        shortName: unit,
+        active: true,
       },
     ];
   }
