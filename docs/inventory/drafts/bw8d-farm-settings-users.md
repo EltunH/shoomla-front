@@ -1,6 +1,7 @@
 # BW8d - Farm scope, farm settings and users move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20). BW8d1 built 2026-11-20 (see «BW8d1» below); BW8d2 .. BW8d5 not built. Every `src/` line
+Status: draft (2026-11-20). BW8d1 and BW8d2 (Z-20) built 2026-11-20 (see their paragraphs below); BW8d3 .. BW8d5 not
+built. Every `src/` line
 number was read on 2026-11-20 from the working tree while other files were uncommitted; grep again before editing.
 Folds in Z-20 (`docs/inventory/drafts/z20-lock-delegate-notice.md`, owner questions Q501 .. Q504) and lists the overlaps
 with the role editor (`docs/inventory/drafts/registry-role-editor-re.md`, Q481 .. Q492). The auth transport (refresh
@@ -263,6 +264,42 @@ no dialog is offered, where before the chip showed the lock and the dialog could
 ### BW8d2 - Z-20 (24 rows; drift #19)
 
 The 21 rows of `z20-lock-delegate-notice.md` «Behaviour table» plus Z-22 .. Z-24 of section 6.
+
+**Built 2026-11-20 (BW8d2):** all 24 rows, tests `src/test/contractBW8d2.test.tsx` (the standing brief's name instead of
+`financeLockDelegateZ20.test.tsx`; test name = the Z-20 table's T-n, plus T-12b (old date null «—»), T-19b / T-19c (the
+mock's grant and lock routes), Z-22 .. Z-24; 25 tests written first: 22 red on the code before the slice, 3 already held:
+T-5 and T-7 (back-blocked box, same date) and T-17 (every non-owner already read `lockNotice: null`)); rows 17 (reload)
+and 20 (390) by the live run `scripts/parity/s3-bw/bw8d2-app.mjs` (outputs `scripts/parity/s3-bw/out/bw8d2-app-1280.txt`,
+`-390.txt`; prototype side `scripts/parity/s3-z20/out/z20-proto-*.txt` of the same day, not re-run). Verify step 1:
+drift #19 (`PUT /v1/users/{id}/lock-manager`, a `route` entry) deleted first; the guard passes every route, so nothing
+failed (apiContractBw8a, registryUsersRs3a, registryKassaRs3a: 78 green); `grep -c "slice: 'BW8d'"` 16 → 15. Owner
+questions on their «Tövsiyəm»: Q501 a, Q502 a, Q503 a, Q504 a. Code: `/auth/me` and the users row read
+`periodLockDelegate` (required on `/me`, openapi); the grant is `PUT /v1/users/{id}/period-lock-delegate {enabled}`
+(`useSetPeriodLockDelegate`, body `ApiBody`); the light `farmSettingsSchema` parses `lockNotice` (required, nullable);
+`useForwardLockDateMutation` (`ApiBody` of `/forward`: no `reason`, never null; re-reads the settings after a save, a 409
+and a 403 R-52-forward, every read after a 403 without a rule so `/me` turns the modal read-only) and
+`useSeeLockNoticeMutation` (re-read after a save and a 409). `PeriodLockDialog`: the Sahib saves through `/lock-date`, a
+delegate through `/forward`; the delegate note (P:3429, slate on `bg-canvas`); a 403 R-52-forward toasts the
+back-blocked text; one notice line per farm (P:3432: 12px amber, «Gördüm» 73x36 at 1280 and 390, as the prototype),
+every farm's under «Bütün bağlar» (read-only otherwise); a 409 on «Gördüm» re-reads silently (the newer notice shows,
+no toast); `MIN_REASON` 3 with the field error «Ən azı 3 simvol yazın» (`validation.reasonTooShort`) under a started
+reason. The «Gördüm» toast is awaited, not a per-call `onSuccess`: the re-read drops the line and its observer first and
+TanStack then skips the per-call callback (found by the live run at 390: no toast; fixed, re-run green). Mock:
+`settingsResponse(farmId, role?)` gives `lockNotice` to the owner only (byName from the users list); the owner's
+`PUT /lock-date` refuses every other role (403); `/lock-date/forward` (owner: the owner's path, no notice; others: grant
+and active, scope, R-52-date, 403 R-52-forward with no farm changed, same date untouched, token 409 on a changed farm,
+the notice keeps the first unseen old date) and `/lock-notice` (owner only, 409 unless `at` is the notice read);
+`/period-lock-delegate` (same value 200 first, owner 422 R-52-delegate, deactivated 422 3.2.5-inactive);
+`AccountMeta.periodLockDelegate`; the fixture users are `MockUser` (`CurrentUser` without the flag, which `/me` adds from
+`ACCOUNTS`). Flipped tests: registryUsersRs3a «a delegate moves the lock forward …» (same intent, the route changed:
+`/forward`, rule R-52-forward instead of R-54; the owner route refuses the delegate), the other `lockManager` uses there,
+contractBW8d1 D1-4 (delegate PUT → `/forward`) and D1-12, registryKassaRs3a (`kassaSummary` key) (renames, same intent);
+attendance FW-08 G-11, finance lock chip, finance F9 without a token (stubs from `settingsResponse(farmId)`, same
+intent); finance «a pull back needs a reason of 5» → 3 (changed intent: Q504, built on «Tövsiyəm» a, no «Cavab:»).
+Deviations: no `orgId` / `allFarms` on `/me` yet (D4); the Xəbərdarlıqlar alert (P:14657) waits for the Alerts slice
+(Q502 a); a future date is refused by the backend (P-7 allows it). Full suite 179 files / 2782 tests (exit 0, after
+the last test fix); e2e 41 passed, 1 failed under the full run's load (`e2e/registry.spec.ts:34`, the customers heading
+after a reload; nothing of Z-20) and passed alone; bundle 915.9 / 916 KB gzip (0.1 KB left), no raise.
 
 ### BW8d3 - settings write and salary start (15 rows; drift #1 .. #8)
 

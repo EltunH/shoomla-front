@@ -2264,14 +2264,14 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
 
 ## Z-20 kilid həvaləsi və Sahib bildirişi — 2026-11-20
 
-Mənbə: `docs/inventory/drafts/z20-lock-delegate-notice.md` (21 sətir; prototip canlı yoxlanıb). Built: hələ yox.
+Mənbə: `docs/inventory/drafts/z20-lock-delegate-notice.md` (21 sətir; prototip canlı yoxlanıb). Built: BW8d2, 2026-11-20 (Q501 .. Q504 hamısı a).
 
 ### Q501 - Səlahiyyət çağırışının adı Z-20-də dəyişsin?
 
 - Kontekst: app `PUT /users/{id}/lock-manager {allowed}` və `lockManager` göndərir; backend
   `PUT /v1/users/{id}/period-lock-delegate {enabled}` və `periodLockDelegate` gözləyir (cmp-core #9, #13).
 - a) Z-20-də (eyni funksiya); b) BW8d-də (istifadəçilər modulu backend-ə keçəndə).
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (BW8d2, 2026-11-20).
 - Cavab:
 
 ### Q502 - Sahib bildirişini harada görsün
@@ -2279,7 +2279,7 @@ Mənbə: `docs/inventory/drafts/z20-lock-delegate-notice.md` (21 sətir; prototi
 - Kontekst: Xəbərdarlıqlar ekranı hələ qurulmayıb; prototipdə bildiriş kilid modalında (P:3432) və xəbərdarlıqda
   (P:14657) görünür.
 - a) indi yalnız kilid modalında, xəbərdarlıq Xəbərdarlıqlar slice-ı ilə; b) Xəbərdarlıqları indi qurmaq.
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (BW8d2, 2026-11-20).
 - Cavab:
 
 ### Q503 - Bildiriş hər bağ üçün ayrıca
@@ -2287,7 +2287,7 @@ Mənbə: `docs/inventory/drafts/z20-lock-delegate-notice.md` (21 sətir; prototi
 - Kontekst: backend bildirişi hər bağ üçün saxlayır.
 - a) bağda öz bildirişi; «Bütün bağlar»da hamısı, hər birinin öz «Gördüm»ü ilə («Gördüm» yazı sayılmır, Q479 a mane
   olmur); b) yalnız konkret bağ seçiləndə.
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (BW8d2, 2026-11-20).
 - Cavab:
 
 ### Q504 - Kilidi geri çəkmə səbəbinin minimumu 5 yoxsa 3
@@ -2295,7 +2295,7 @@ Mənbə: `docs/inventory/drafts/z20-lock-delegate-notice.md` (21 sətir; prototi
 - Kontekst: prototip 5 simvol (AN-107), backend 3 hərf (`farm-settings.service.ts:209`; recheck finance#30 «backend
   right»).
 - a) 3 (backend), bu slice-da; b) 5 qalır, backend-dən 5 istənir.
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (BW8d2, 2026-11-20).
 - Cavab:
 
 ## AU pre-gate oxucu yoxlaması — 2026-11-20

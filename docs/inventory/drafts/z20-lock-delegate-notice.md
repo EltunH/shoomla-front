@@ -1,6 +1,7 @@
 # Inventory: finance - period-lock delegate moves forward, the Sahib's notice (slice Z-20, owner Z-20 b)
 
-Status: draft (2026-11-20, docs only; no code changed, no app live run for this slice yet)
+Status: built 2026-11-20 as BW8d2 (`docs/inventory/drafts/bw8d-farm-settings-users.md` «BW8d2 built»; owner Q501 .. Q504
+all a)
 Scope: slice Z-20. The period-lock delegate moves the lock date FORWARD only through
 `PUT /v1/farm-settings/lock-date/forward` (no reason, never null, refused 403 rule `R-52-forward` when earlier than the
 farm's lock); the Sahib reads `lockNotice` on the farm settings and clears it with `PUT /v1/farm-settings/lock-notice`
