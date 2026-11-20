@@ -1,6 +1,6 @@
 ---
 type: log
-updated: 2026-11-13
+updated: 2026-11-20
 tags: [log]
 ---
 # Log
@@ -1595,3 +1595,14 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   integer Q517 a), users `877ee7a` (INACTIVE / INVITE_PENDING, `allFarms` / `farmIds`, newest first, Q574), farm create
   + initial investment `7d49d0b` (`clientUuid`, switcher reads `/me` allFarms). Tests contractBW8d1 .. d5 21 / 25 / 24 /
   25 / 26, full 2857, e2e 42; bundle limit 918. No BW8d drift left; AN-107, AN-113, AN-264 closed.
+
+## [2026-11-20] build | RE1 .. RE5: role editor and per-farm permissions
+- [[Registry]] role modal with module levels per farm `d8afd36` (AN-308), extra permission toggles `d920f66` (AN-309;
+  salary and Reyestr delete leave the «Tam» rule, Q575 c `8378ade`), «Yeni rol» / «Rolu sil» `59d74e0` (AN-310), copy
+  from another farm + a role per farm `e4a667f` (AN-311 .. AN-313, Q577), [[Auth and Shell]] effective permissions per
+  farm `5fcd09e` (AN-314: `/me` `permissions` `[{farmId, role, modules, toggles}]`; app helpers in
+  `src/features/auth/permissions.ts`; mock guard decides per farm; every 403 = `FORBIDDEN_SCOPE`; `/me` re-read after a
+  403, a farm switch and window focus; created roles sign in to their first visible module). Six system roles keep
+  their menu, landing page and controls (`permsParityRe5`, baseline `37e31bc`). Tests contractRE1 .. RE5 + parity, full
+  2982, e2e 42; bundle limit 929 (Q500 open). Q578 a, Q579 a built; Q580 (four «Silə bilər» toggles outside Reyestr) not
+  built. No gate yet (BW group gate).

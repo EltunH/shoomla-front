@@ -10,6 +10,11 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-20, session 2, night): role editor RE1 .. RE5 done (role modal with levels and toggles per farm, new /
+delete / copy roles, a role per farm, effective permissions per farm in the app and the mock; every 403
+FORBIDDEN_SCOPE).** NEXT: BW8e1 .. BW8e4 (land + tenure), BW8f .., BW8g .., BW8h .., BW8j .., then the BW group gate;
+exact steps in repo `progress.md` «RESUME HERE».
+
 **Latest (2026-11-20, session 2, evening): group BW8d done (settings, Z-20 lock delegate + notice, users, farm create,
 initial investment on the backend contract).** NEXT: role editor RE1 .. RE5, then BW8e1 .., BW8f .., BW8g .., BW8h ..,
 BW8j .., then the BW group gate; exact steps in repo `progress.md` «RESUME HERE».
