@@ -2155,3 +2155,71 @@ yoxlanıb, 1280 / 390). Hamısında «Built: hələ yox» — RE slice-ları bu 
   kanalı (websocket).
 - Tövsiyəm: a (backend-də push kanalı yoxdur). Built: hələ yox.
 - Cavab:
+
+## BW8b reyestr kataloqları backend kontraktına keçir — 2026-11-20
+
+Mənbə: `docs/inventory/drafts/bw8b-registry-catalogues.md` (BW8b1 .. BW8b5, 92 sətir; 76 drift fərqinin hamısı
+xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
+
+### Q493 - BR-31 / BR-33 / BR-34 ilə 2026-11-19 yoxlamasının ziddiyyəti
+
+- Kontekst: backend developer-ə gedən `BACKEND_REQUESTS.md` FERTIGATION kilidini (BR-31, Q239 a), məhsul kateqoriyası
+  adını dəyişməyi (BR-33, Q223 a), sort şəkilçisini və yetişmə / saxlama sərbəst mətnini (BR-34, Q232 a, Q234 a)
+  istəyir. `A4-open-2026-11-19.md` isə Q234-ü vault-dan b ilə bağlayıb, Q239 c, Q232 b, Q222 b, Q223 b tövsiyə edir
+  (boş cavab = tövsiyə). İki sənəd bir-birinə zidddir.
+- a) OPEN cavabları qalır: BR-31 və BR-34-ün şəkilçi / sərbəst mətn hissəsi geri götürülür, BR-33 «bağ üzrə ad dəyişmə +
+  silmə» olur; b) BR mətni qalır (app kilidi, şəkilçini saxlayır; real backend-də bu yazılar 422 alır); c) bənd-bənd.
+- Tövsiyəm: a (dördündən üçündə vault və backend artıq razıdır; yalnız kateqoriya ad dəyişmə / silmə yeni işdir).
+  Built: hələ yox.
+- Cavab:
+
+### Q494 - Backend tələbi açıq ikən app nə edir
+
+- Kontekst: backend-də silmə təsiri (BR-25), istifadə sayları (BR-30), əl norması (BR-29), sort rəngi (BR-34),
+  kateqoriya ad dəyişmə / silmə (BR-33), sətirdə material qalığı (BR-56) yoxdur. Elan olunmamış sahə göndərilə bilməz
+  (422).
+- a) yollar çağırılmağa davam edir, mock cavab verir; cavab yoxdursa «—», təsirsiz silmədə sadə təsdiq, əl norması
+  yalnız oxunur «—»; b) belə idarə elementləri BR gələnə qədər «tezliklə»; c) oxu üçün a, yazı üçün b.
+- Tövsiyəm: a (Q455 qeydinizdəki qayda: «—», forma işləyir, heç nə səssiz itmir). Built: hələ yox.
+- Cavab:
+
+### Q495 - İş növü və material formasında «+ Yeni vahid»
+
+- Kontekst: backend yalnız `unitId` qəbul edir; vahidi yalnız bütün bağları əhatə edən istifadəçi yazır.
+- a) AN-284 (bir tranzaksiyada yazma) istənir; gələnə qədər əvvəl vahid, sonra sətir yazılır; vahid yaza bilməyənə
+  düymə görünmür; b) AN-284-ə qədər düymə gizli; c) həmişəlik iki sorğu.
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
+
+### Q496 - Sistem vahidi «dəst»
+
+- Kontekst: backend 8 vahid yaradır, «dəst» yoxdur (`registry-seed.constant.ts:18-27`); app-də 9-cu sistem vahidi
+  prototipin material seçimindən gəlir (Q346, P:16333).
+- a) backend-dən «dəst» sistem sətri istənir (yeni AN); b) «dəst» sistem sətri olmur, bağ özü əlavə edir.
+- Tövsiyəm: b (vault-un statik vahidləri backend-in siyahısıdır; ad bir dəfə yazılır). Built: hələ yox.
+- Cavab:
+
+### Q497 - İtki səbəbinin adı: ən azı 3 yoxsa 2 hərf
+
+- Kontekst: backend ən azı 3 hərf istəyir (openapi `CreateLossReasonRequestDTO`); prototip və app 2 qəbul edir
+  (P:16430).
+- a) forma 3 istəyir («Ən azı 3 simvol yazın»); b) backend-dən 2 istənir.
+- Tövsiyəm: a (bu fərq sizin qərarınız deyil, backend qaydası qalır). Built: hələ yox.
+- Cavab:
+
+### Q498 - İstifadəçi sətri sistem sətrinin Azərbaycanca adı ilə
+
+- Kontekst: sistem sətirləri ingiliscə saxlanır («Dried out», «Kilogram»); unikal açar yalnız saxlanan adı müqayisə
+  edir, ona görə «Quruma» və ya «kq» adlı ikinci sətir xəbərdarlıqsız yaranır.
+- a) AN-285: backend label cədvəlini də yoxlasın; gələnə qədər app yazılan adı öz label xəritəsi ilə yoxlayıb xəta
+  göstərir; b) yalnız app yoxlaması, həmişəlik; c) icazə verilir.
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
+
+### Q499 - Sistem sortunda «bağ üzrə dəyişdirilib» işarəsi
+
+- Kontekst: app baza dəyərlərindən fərqlənən sistem sortunu işarələyir (Q229 a); backend hər bağ üçün öz sətrini
+  saxlayır, baza nüsxəsi yoxdur.
+- a) işarə çıxır, mənbə «Baza» göstərilir; b) app seed dəyərlərini öz label xəritəsində saxlayıb müqayisə edir.
+- Tövsiyəm: a (b backend datası üzərində frontend qaydasıdır). Built: hələ yox.
+- Cavab:

@@ -72,6 +72,11 @@ Session 2026-11-20 (owner: never stop, questions to MORNING_QUESTIONS from Q481 
   Known: the mock guard answers before auth (422 where the backend gives 401); an untested screen with drift gets 422 in
   the dev browser (refresh with `VITE_CONTRACT_DRIFT_RECORD=true`); drift scripts `drift_gen.py` / `drift_write.py` were in
   the scratchpad (lost after reboot). NEXT module slice: BW8b registry catalogues (its drift entries are the work list).
+- BW6 built (worker-deep): `42ccc37` feat(auth) `/parol-teyin-et` (Q473 .. Q477 a), `c85ef70` live run, `e38253c` docs.
+  `authSetPasswordBw6` 27 (26 red first); auth suites 75; live `bw6-app.mjs` 1280 / 390 all rows as the table, geometry
+  equal to /forgot-password, no overflow. Mock: per-user password, seeded links `demo-invite-aysel`, `demo-reset-sahib`,
+  `demo-expired`. Bundle 901.8 / 902 KB. BW3b (tara deposit, Q467 defaults) given to a worker-deep agent; BW8b draft
+  (registry catalogues) to a docs agent.
 - Backend re-checks in drafts: BW6 (`reset-password` answers 200 `{passwordSet}`, 422 `details.requirements[]`, policy
   min 8 only in `.env.example`); BW3b (the backend has no tara deposit at all: built on the mock with the BR-50 shape).
 - Role editor (Q458 b + Müzakirə 1a .. 1f) inventory draft given to a docs-only agent:
