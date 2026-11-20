@@ -1,0 +1,46 @@
+== width 1280 ==
+B3-1 varieties list: ["Golden Delicious | Alma | Payız | 6-8","Fuji | Alma | Payız | 7-9","Gala | Alma | Yay sonu | 4-6","Rozblov | Alma | Payız | —","Cresthaven | Şaftalı | Yay sonu | —","Redhaven | Şaftalı | Yay | —","Elegant Lady | Şaftalı | Yay sonu | —","Konfrans | Armud | Payız | 4-6","Gülöyşə | Nar | Payız | 2-4"]
+B3-1 GETs: ["/v1/varieties?farmId=f1&page=1&limit=100","/v1/varieties?farmId=f1&page=1&limit=100"]
+overflow varieties: {"page":false,"dialogScrollX":[]}
+B3-4 one end: ["İki dəyəri yazın və ya ikisini də boş saxlayın"]
+B3-5 order: ["Ən az dəyər ən çoxdan böyük ola bilməz"]
+B3-6 whole: ["Tam ay sayı yazın (0 və ya çox)"]
+Q498 «fuji»: ["«fuji» adlı sort bu məhsulda artıq var — dublikat yaradılmadı."]
+season options: ["—","Yay","Yay sonu","Payız"]
+overflow create: {"page":false,"dialogScrollX":[]}
+B3-3 toasts: ["✓ Yadda saxlanıldı ×"]
+list after add: ["Golden Delicious | Alma | Payız | 6-8","Fuji | Alma | Payız | 7-9","Gala | Alma | Yay sonu | 4-6","Rozblov | Alma | Payız | —","Cresthaven | Şaftalı | Yay sonu | —","Redhaven | Şaftalı | Yay | —","Elegant Lady | Şaftalı | Yay sonu | —","Konfrans | Armud | Payız | 4-6","Gülöyşə | Nar | Payız | 2-4","Aport | Alma | Payız | 3-5"]
+detail: ["Golden Delicious","Məhsul","Alma","Yetişmə","Payız","Saxlama (ay)","6-8","Mənbə","baza qeydi","ƏLAQƏLİ QEYDLƏR — CANLI","Əkmə qeydləri","3 qeyd · 3 kvartal","Redaktə et","Baza sortudur — ad kilidlidir, yetişmə və saxlama redaktə olunur; deaktiv üçün status açarı."]
+overflow detail: {"page":false,"dialogScrollX":[]}
+edit form: ["Redaktə — sort","Golden Delicious · Alma — baza sortudur: ad və məhsul dəyişmir (rəng, çip və tarixçə ada bağlıdır). Yalnız yetişmə/saxlama redaktə olunur.","Yetişmə (istəyə bağlı)","—","Yay","Yay sonu","Payız","Saxlama (ay) — ən az (istəyə bağlı)","Saxlama (ay) — ən çox (istəyə bağlı)","Köhnə qeydlər dəyişdirilmir (kağız-dəftər prinsipi) — onlarda əvvəlki ad yazılı qalır. Amma ad dəyişsə də hesabat, balans və qalıqda köhnə və yeni ad BİR sətirdə toplanır (tərəf, maliyyə kateqoriyası, material, sort).","Yadda saxla","Ləğv et"]
+overflow edit: {"page":false,"dialogScrollX":[]}
+toasts: ["✓ Golden Delicious yeniləndi ×"]
+list: ["Golden Delicious | Alma | Yay sonu | —","Fuji | Alma | Payız | 7-9"]
+toasts: ["✓ Golden Delicious yeniləndi ×","✓ Yadda saxlanıldı ×"]
+delete dialog: ["Silinsin?","Aport — Sortlar siyahısından silinəcək.","Heç bir qeyddə istifadə olunmayıb — sərbəst silinir.","Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.","Ləğv et","Sil"]
+toasts: ["✓ Aport silindi ×"]
+list: ["Golden Delicious | Alma | Yay sonu | —","Fuji | Alma | Payız | 7-9","Gala | Alma | Yay sonu | 4-6","Rozblov | Alma | Payız | —","Cresthaven | Şaftalı | Yay sonu | —","Redhaven | Şaftalı | Yay | —","Elegant Lady | Şaftalı | Yay sonu | —","Konfrans | Armud | Payız | 4-6","Gülöyşə | Nar | Payız | 2-4"]
+products: ["Alma | Meyvə | kq | Golden, Fuji, Gala, Rozblov","Armud | Meyvə | — | Konfrans","Şaftalı | Meyvə | — | Cresthaven, Redhaven, Elegant Lady","Nar | Meyvə | kq | Gülöyşə","Fındıq | Meyvə | kq | —","Heyva | Meyvə | — | —"]
+overflow drawer: {"page":false,"dialogScrollX":[]}
+drawer sorts (Alma): ["Golden","Fuji","Gala","Rozblov","Digər sort…"]
+toasts: ["✓ Yadda saxlanıldı ×"]
+variety writes so far: 4
+overflow drawer: {"page":false,"dialogScrollX":[]}
+toasts: ["✓ Yadda saxlanıldı ×"]
+rows: ["Məhsul satışı | Gəlir | ","Xidmət | Gəlir | ","Əməliyyat | Xərc | ","Kommunal | Xərc | ","Əmək | Xərc | sistem qeydi — söndürülmür","Təmir | Xərc | ","Nəqliyyat | Xərc | ","Qablaşdırma | Xərc | ","Logistika | Xərc | ","Material alışı | Xərc | ","Quyu / su infrastrukturu | Sərmayə | ","Torpaq işləri (hamarlama, yol) | Sərmayə | ","Trellis quraşdırma — podratçı | Sərmayə | ","Bağ salınma işçiliyi — podratçı | Sərmayə | sistem qeydi — söndürülmür","Texnika (traktor, çiləyici…) | Sərmayə | ","Tikili (anbar, hasar…) | Sərmayə | ","Yanacaq | Xərc | ","Aylıq maaş | Xərc | sistem qeydi — söndürülmür","Alınmış məhsul (ticarət malı) | Xərc | ","QA-Sığorta | Xərc | ","dwawd | Gəlir | "]
+GETs: ["/v1/varieties?farmId=f1&page=1&limit=100","/v1/varieties?farmId=f1&page=1&limit=100","/v1/varieties?farmId=f1&similarTo=Aport","/v1/varieties?farmId=f1&similarTo=fuji","/v1/varieties?farmId=f1&page=1&limit=100","/v1/varieties?farmId=f1&page=1&limit=100","/v1/varieties?farmId=f1&similarTo=Golden+Delicious","/v1/varieties?farmId=f1&similarTo=Golden+Delicious","/v1/varieties?farmId=f1&page=1&limit=100","/v1/varieties?farmId=f1&page=1&limit=100","/v1/varieties?farmId=f1&page=1&limit=100","/v1/varieties?farmId=f1&page=1&limit=100","/v1/varieties?farmId=f1&page=1&limit=100","/v1/varieties?farmId=f1&page=1&limit=100","/v1/varieties?farmId=f1&page=1&limit=100","/v1/varieties?farmId=f1&page=1&limit=100","/v1/varieties?farmId=f1&page=1&limit=100","/v1/varieties?farmId=f1&page=1&limit=100","/v1/varieties?farmId=f1&page=1&limit=100","/v1/varieties?farmId=f1&page=1&limit=100","/v1/varieties?farmId=f1&page=1&limit=100","/v1/fin-categories?farmId=f1&page=1&limit=100","/v1/fin-categories?farmId=f1&page=1&limit=100"]
+overflow categories: {"page":false,"dialogScrollX":[]}
+Q498 «əmək»: ["«əmək» (Xərc) artıq var."]
+overflow create: {"page":false,"dialogScrollX":[]}
+toasts: ["✓ Yadda saxlanıldı ×"]
+detail: ["QA-Sığorta","Tip","Xərc","Mənbə","istifadəçi əlavəsi","ƏLAQƏLİ QEYDLƏR — CANLI","Qeydlər","qeyd yoxdur","Sil","Redaktə et"]
+delete dialog: ["Silinsin?","QA-Sığorta — Maliyyə kateqoriyaları siyahısından silinəcək.","Heç bir qeyddə istifadə olunmayıb — sərbəst silinir.","Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.","Ləğv et","Sil"]
+toasts: ["✓ QA-Sığorta silindi ×"]
+toasts: ["✓ Yadda saxlanıldı ×"]
+picker: "Su-2"
+overflow drawer: {"page":false,"dialogScrollX":[]}
+all varieties: ["Golden Delicious | Alma | Yay sonu | —","Fuji | Alma | Payız | 7-9","Gala | Alma | Yay sonu | 4-6","Mədrəsə | Üzüm | Payız | —","Bayanşirə | Üzüm | Payız | —","Rozblov | Alma | Payız | —","Cresthaven | Şaftalı | Yay sonu | —","Redhaven | Şaftalı | Yay | —","Elegant Lady | Şaftalı | Yay sonu | —","Konfrans | Armud | Payız | 4-6","Gülöyşə | Nar | Payız | 2-4","Aport-2 | Alma | — | —"]
+all categories: ["Məhsul satışı | Gəlir | aktiv","Xidmət | Gəlir | aktiv","Əməliyyat | Xərc | aktiv","Kommunal | Xərc | aktiv","Əmək | Xərc | sistem qeydi — söndürülmür","Təmir | Xərc | aktiv","Nəqliyyat | Xərc | aktiv","Qablaşdırma | Xərc | aktiv","Logistika | Xərc | aktiv","Material alışı | Xərc | aktiv","Quyu / su infrastrukturu | Sərmayə | aktiv","Torpaq işləri (hamarlama, yol) | Sərmayə | aktiv","Trellis quraşdırma — podratçı | Sərmayə | aktiv","Bağ salınma işçiliyi — podratçı | Sərmayə | sistem qeydi — söndürülmür","Texnika (traktor, çiləyici…) | Sərmayə | aktiv","Tikili (anbar, hasar…) | Sərmayə | aktiv","Yanacaq | Xərc | aktiv","Aylıq maaş | Xərc | sistem qeydi — söndürülmür","Alınmış məhsul (ticarət malı) | Xərc | aktiv","dwawd | Gəlir | aktiv","QA-S Sığorta | Xərc | deaktiv","Sığorta-2 | Xərc | aktiv","Su-2 | Xərc | aktiv"]
+GETs: ["/v1/varieties?farmId=all&page=1&limit=100","/v1/fin-categories?farmId=all&page=1&limit=100","/v1/fin-categories?farmId=all&page=1&limit=100"]
+writes: ["POST /v1/varieties {\"farmId\":\"f1\",\"productId\":\"prd-f1-alma\",\"name\":\"Aport\",\"ripening\":\"AUTUMN\",\"storageMonthsMin\":3,\"storageMonthsMax\":5,\"clientUuid\":\"7d2e734c-29d7-4846-bc3e-5bb5dd0df318\"}","PATCH /v1/varieties/var-f1-golden {\"farmId\":\"f1\",\"ripening\":\"LATE_SUMMER\",\"storageMonthsMin\":null,\"storageMonthsMax\":null,\"updatedAt\":\"2026-09-24T08:00:00.000Z\"}","PUT /v1/varieties/var-f1-fuji/color {\"color\":\"#475569\"}","DELETE /v1/varieties/var-635070a7-4dc8-4598-858e-5ea07a064c32?farmId=f1 null","POST /v1/varieties {\"clientUuid\":\"afb72144-0673-4a2e-b7da-3c810b4e3697\",\"productId\":\"prd-f1-alma\",\"name\":\"Aport-2\",\"farmId\":\"f1\"}","POST /v1/fin-categories {\"farmId\":\"f1\",\"type\":\"EXPENSE\",\"name\":\"Sığorta-2\",\"clientUuid\":\"9694a01d-ddef-47bc-bc06-cf0b2464ef3d\"}","DELETE /v1/fin-categories/fc-f1-u-qa-sigorta?farmId=f1 null","POST /v1/fin-categories {\"farmId\":\"f1\",\"type\":\"EXPENSE\",\"name\":\"Su-2\",\"clientUuid\":\"a3589bba-3cdb-4b9d-bee9-4bbd940868c8\"}"]
+problems: []
