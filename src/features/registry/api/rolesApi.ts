@@ -25,8 +25,8 @@ export const roleRowSchema = z.object({
       // A string, not an enum: a key the app has no label for yet is left out of the modal, not a broken matrix (RE2-16).
       key: z.string(),
       on: z.boolean(),
-      // A write right: off and locked while its module is below Tam (owner Q484 a); «Pul məbləğlərini görür» is not
-      // one (Q488 a).
+      // A write right: off and locked while its module is below Tam (owner Q484 a); «Pul məbləğlərini görür» (Q488 a)
+      // and the Reyestr salary and delete (Q575 c) are not bound to it.
       requiresFull: z.boolean(),
     }),
   ),

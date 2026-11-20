@@ -193,13 +193,15 @@ describe('RE2 toggles in the role modal (RE2-1 .. RE2-4, RE2-12, RE2-15)', () =>
     expect(money.closest('label')!.textContent).not.toContain(NEEDS_FULL);
   });
 
-  test('RE2-12: Baxış (Baxır everywhere) has every write toggle disabled, money on', async () => {
+  test('RE2-12: Baxış (Baxır everywhere) has every Tam-bound write toggle disabled, money on', async () => {
     const { dialog } = await openRole('Baxış');
     const switches = within(dialog).getAllByRole<HTMLButtonElement>('switch');
     const money = toggle(dialog, 'Maliyyə', MONEY);
     expect(checked(money)).toBe(true);
     expect(money.disabled).toBe(false);
-    for (const element of switches.filter((item) => item !== money)) {
+    // The Reyestr salary and delete are not bound to Tam (Q575 c): rows Q575-5.
+    const free = [money, toggle(dialog, 'Reyestr', SALARY), toggle(dialog, 'Reyestr', DELETE)];
+    for (const element of switches.filter((item) => !free.includes(item))) {
       expect(element.disabled).toBe(true);
       expect(checked(element)).toBe(false);
     }
@@ -361,9 +363,9 @@ describe('RE2 mock rules (AN-309; pending BR-10)', () => {
     expect(accountant['finance.SEE_MONEY']).toBe(true);
     expect(accountant['finance.DELETE']).toBe(true);
     expect(accountant['finance.LOCK_PERIOD']).toBe(false);
-    // Reyestr is Baxır for the Mühasib (P:7867): its write toggles stay off (Q484 a; owner question Q575).
-    expect(accountant['registry.SET_SALARY']).toBe(false);
-    expect(accountant['registry.DELETE']).toBe(false);
+    // Reyestr is Baxır for the Mühasib (P:7867), yet its salary and delete stay on (Q575 c, rows Q575-1).
+    expect(accountant['registry.SET_SALARY']).toBe(true);
+    expect(accountant['registry.DELETE']).toBe(true);
     expect(flags(await rowOf('AGRONOMIST'))['finance.SEE_MONEY']).toBe(false);
     for (const row of [await rowOf('OPERATOR'), await rowOf('VIEWER'), await rowOf('ACCOUNTANT')])
       for (const item of row.toggles)
@@ -486,5 +488,99 @@ describe('RE2 mock rules (AN-309; pending BR-10)', () => {
       ],
     );
     for (const entry of roleDrift) expect(entry.slice).toBe('pending');
+  });
+});
+
+describe('Q575 c: the Reyestr salary and delete toggles leave the Tam rule (Q268 a, Q301 a, W8-26)', () => {
+  test('Q575-1: the seed keeps the Mühasib salary and Reyestr delete on; only they and money are free of Tam', async () => {
+    const accountant = await rowOf('ACCOUNTANT');
+    expect(accountant.modules.registry).toBe('VIEW');
+    expect(flags(accountant)['registry.SET_SALARY']).toBe(true);
+    expect(flags(accountant)['registry.DELETE']).toBe(true);
+    const free = accountant.toggles
+      .filter((item) => !item.requiresFull)
+      .map((item) => `${item.module}.${item.key}`);
+    expect(free).toEqual(['finance.SEE_MONEY', 'registry.SET_SALARY', 'registry.DELETE']);
+    // The Menecer's salary and Reyestr delete stay off (W8-26; today's delete lists, registry/permissions.ts:7).
+    expect(flags(await rowOf('MANAGER'))['registry.SET_SALARY']).toBe(false);
+    expect(flags(await rowOf('MANAGER'))['registry.DELETE']).toBe(false);
+  });
+
+  test('Q575-2: the Mühasib modal shows both on and enabled, no hint, while Reyestr is Baxır', async () => {
+    const { dialog } = await openRole('Mühasib');
+    expect(option(dialog, 'Reyestr', 'Baxır').getAttribute('aria-pressed')).toBe('true');
+    for (const label of [SALARY, DELETE]) {
+      const element = toggle(dialog, 'Reyestr', label);
+      expect(checked(element)).toBe(true);
+      expect(element.disabled).toBe(false);
+      expect(element.closest('label')!.textContent).not.toContain(NEEDS_FULL);
+    }
+    // The other write toggles keep the Tam rule (Q484 a): Materiallar is Baxır for the Mühasib.
+    expect(toggle(dialog, 'Materiallar & Anbar', DELETE).disabled).toBe(true);
+  });
+
+  test('Q575-3: Reyestr down to Görmür keeps both on; no toggle audit', async () => {
+    const before = await rowOf('ACCOUNTANT');
+    const answer = await send('sahib@shoomla.az', 'PUT', '/roles/ACCOUNTANT/modules/registry', {
+      farmId: 'f1',
+      level: 'NONE',
+      updatedAt: before.updatedAt,
+    });
+    expect(answer.status).toBe(200);
+    expect(flags(answer.data as Row)['registry.SET_SALARY']).toBe(true);
+    expect(flags(answer.data as Row)['registry.DELETE']).toBe(true);
+    expect(roleToggleAudit).toEqual([]);
+  });
+
+  test('Q575-4: both can be switched on with Reyestr below Tam (200, audited); a Tam-bound one still 422', async () => {
+    const before = await rowOf('OPERATOR');
+    expect(before.modules.registry).toBe('NONE');
+    const salary = await send(
+      'sahib@shoomla.az',
+      'PUT',
+      '/roles/OPERATOR/modules/registry/toggles/SET_SALARY',
+      { farmId: 'f1', on: true, updatedAt: before.updatedAt },
+    );
+    expect(salary.status).toBe(200);
+    const remove = await send(
+      'sahib@shoomla.az',
+      'PUT',
+      '/roles/OPERATOR/modules/registry/toggles/DELETE',
+      {
+        farmId: 'f1',
+        on: true,
+        updatedAt: (salary.data as Row).updatedAt,
+      },
+    );
+    expect(remove.status).toBe(200);
+    expect(flags(remove.data as Row)['registry.DELETE']).toBe(true);
+    const finance = await send(
+      'sahib@shoomla.az',
+      'PUT',
+      '/roles/OPERATOR/modules/finance/toggles/DELETE',
+      {
+        farmId: 'f1',
+        on: true,
+        updatedAt: (remove.data as Row).updatedAt,
+      },
+    );
+    expect(finance.status).toBe(422);
+    expect(roleToggleAudit).toEqual([
+      { farmId: 'f1', role: 'OPERATOR', module: 'registry', key: 'SET_SALARY', on: true },
+      { farmId: 'f1', role: 'OPERATOR', module: 'registry', key: 'DELETE', on: true },
+    ]);
+  });
+
+  test('Q575-5: the Baxış modal has the Reyestr salary and delete enabled and off; one click writes', async () => {
+    const puts = recordRequests('PUT', TOGGLE_PATH);
+    const { dialog } = await openRole('Baxış');
+    const salary = toggle(dialog, 'Reyestr', SALARY);
+    expect(salary.disabled).toBe(false);
+    expect(checked(salary)).toBe(false);
+    expect(toggle(dialog, 'Reyestr', DELETE).disabled).toBe(false);
+    fireEvent.click(salary);
+    await screen.findByText('Yadda saxlanıldı');
+    await waitFor(() => expect(checked(toggle(dialog, 'Reyestr', SALARY))).toBe(true));
+    expect(puts).toHaveLength(1);
   });
 });

@@ -22,7 +22,8 @@ const SEEDED_AT = '2026-11-20T00:00:00.000Z';
 /**
  * Which module carries which «əlavə icazə» (owner Q483 a): field work the day rate, the plan cancel and the PHI close;
  * finance the money amounts (not a write right, Q488 a) and the period close; Reyestr the salary; «Silə bilər» under
- * every module the app deletes in (parcels, plantings, tara types, write-offs, parties / catalogues).
+ * every module the app deletes in (parcels, plantings, tara types, write-offs, parties / catalogues). The Reyestr salary
+ * and delete are not bound to Tam either (Q575 c): the Mühasib keeps them with Reyestr «Baxır» (Q268 a, Q301 a, W8-26).
  */
 export const TOGGLE_LAYOUT: readonly { module: ModuleId; key: string; requiresFull: boolean }[] = [
   { module: 'orchards', key: 'DELETE', requiresFull: true },
@@ -34,8 +35,8 @@ export const TOGGLE_LAYOUT: readonly { module: ModuleId; key: string; requiresFu
   { module: 'finance', key: 'SEE_MONEY', requiresFull: false },
   { module: 'finance', key: 'LOCK_PERIOD', requiresFull: true },
   { module: 'finance', key: 'DELETE', requiresFull: true },
-  { module: 'registry', key: 'SET_SALARY', requiresFull: true },
-  { module: 'registry', key: 'DELETE', requiresFull: true },
+  { module: 'registry', key: 'SET_SALARY', requiresFull: false },
+  { module: 'registry', key: 'DELETE', requiresFull: false },
 ];
 
 /**
