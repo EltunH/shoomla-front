@@ -1587,3 +1587,11 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   bundle limit 916. No BW8c drift left.
 - Drafts BW8e land + tenure, BW8f plantings, BW8g field work + attendance, BW8h materials + tara, BW8j finance + exports
   (BW8i: no drift). Owner questions Q523 .. Q572, API needs AN-293 .. AN-307.
+
+## [2026-11-20] build | BW8d1 .. BW8d5: farm settings, Z-20, users, farm create on the contract
+- [[Registry]] settings read + lock answer `1fd7754` (four nullable open-item counts), Z-20 `768dbb2` (delegate moves the
+  lock forward on `/lock-date/forward`, the Sahib's lock notice with «Gördüm», pull-back reason 3 per Q504 a), settings
+  write + salary start `1cd5513` (`wagePayPeriod` / `wagePayWeekday`, empty field = field error Q516 a, fuel 0..100
+  integer Q517 a), users `877ee7a` (INACTIVE / INVITE_PENDING, `allFarms` / `farmIds`, newest first, Q574), farm create
+  + initial investment `7d49d0b` (`clientUuid`, switcher reads `/me` allFarms). Tests contractBW8d1 .. d5 21 / 25 / 24 /
+  25 / 26, full 2857, e2e 42; bundle limit 918. No BW8d drift left; AN-107, AN-113, AN-264 closed.
