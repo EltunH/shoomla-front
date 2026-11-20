@@ -1567,3 +1567,9 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   add picks the existing same-type party (P:15493), another type gets the clash text (Z-17, differs from the prototype);
   task / material unit pickers store the language-independent unit text again. Tests `auFixReaders` 17 (14 red first),
   full 2546; live `au-fix-app.mjs` 1280 / 390, az / en. Pushed `143289b` (2546 unit, 42 e2e).
+
+## [2026-11-20] build | BW8b2, BW8b3 catalogues on the contract
+- `9ab318f` [[Registry]] loss reasons, product categories, products (Q493 a, Q497 a 3 letters, Q498 a app-side label
+  clash check); `fbae189` varieties (no suffix Q232 b, season + months Q234 b, no override marker Q499 a) and finance
+  categories (new Q506). Tests `registryCatalogBW8b2` 25, `registryCatalogBW8b3` 28; bundle limit 908, then 912. Pushed
+  `e0f424c` (2599 unit, 42 e2e).

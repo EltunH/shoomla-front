@@ -91,6 +91,9 @@ Session 2026-11-20 (owner: never stop, questions to MORNING_QUESTIONS from Q481 
   product categories, products on the contract (Q493 a, Q497 a, Q498 a built; P-26 / P-27 tests changed intent with
   the owner answers Q345 b / Q223 b), `registryCatalogBW8b2` 25, full 2571; drift: 53 BW8b left. BW8b3 (varieties, fin
   categories) given to a worker-deep agent. Not pushed since `143289b`.
+- BW8b3 built: `a664e04` bundle 912, `fbae189` varieties + finance categories on the contract (Q232 b / Q234 b via Q493 a,
+  Q499 a; new Q506 TARA label «Tara»), `registryCatalogBW8b3` 28 (24 red), full 2599; drift BW8b 53 -> 40. Pushed
+  `e0f424c` (2599 unit, 42 e2e). BW8b4 (task types, worker categories, unitId, Q495 a) given to a worker-deep agent.
 - (older) NEXT after AU-fix: BW8b2 (loss reasons, product categories, products; brief template in the scratchpad `bw8b-brief.md`
   is lost after a reboot: re-write from `docs/inventory/drafts/bw8b-registry-catalogues.md`), BW8b3 .. BW8b5, then Z-20,
   the role editor RE1 .. RE5, the BW group gate.
