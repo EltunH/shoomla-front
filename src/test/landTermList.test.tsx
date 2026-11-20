@@ -92,27 +92,28 @@ test('I-9: the Şamaxı sort finder asks «hansı parsel, hansı cərgələr»',
 
 test('I-10: the impact dialog of a row cut names the free-text term', async () => {
   await withLotTerm(async () => {
-    const { user } = open(ROUTES.parcel('f1k1'), 'f1');
+    // BW8e3: f1k3 to 25 rows, a pure clip (f1k1's Fuji has a loss: its cut is a block now, owner Q525 a).
+    const { user } = open(ROUTES.parcel('f1k3'), 'f1');
     await user.click(await screen.findByRole('button', { name: 'Redaktə' }));
     const drawer = await screen.findByRole('dialog');
     await next(user, drawer);
     const rows = within(drawer).getByLabelText(/^Cərgə sayı/);
     await user.clear(rows);
-    await user.type(rows, '50');
+    await user.type(rows, '25');
     await next(user, drawer);
     await next(user, drawer);
     await primary(user, drawer, 'Yadda saxla');
     const modal = await screen.findByRole('dialog', { name: t('land.impact.title') });
     expect(
       within(modal).getByText(
-        /^Fuji əkməsi 60–75-ci cərgələrdədir; bu sahə lotu üçün yeni cərgə sayı: 50\. Bu əkmənin BÜTÜN/,
+        /^Bu sahə lotu qısalır: Fuji əkməsinin bütün cərgələri \(30–44-ci cərgələr\) silinən/,
       ),
     ).toBeInTheDocument();
     expect(plain(modal.textContent)).not.toMatch(/kvartal/i);
   });
 });
 
-test('I-11: a section-target planting on Şamaxı reads «blok quruluşu dəyişir»', async () => {
+test('I-11: a section-target planting on Şamaxı reads «blok» (BW8e3: a block, owner Q525 a)', async () => {
   const { user } = open(ROUTES.parcel('f2k3'));
   await user.click(await screen.findByRole('button', { name: 'Redaktə' }));
   const drawer = await screen.findByRole('dialog');
@@ -121,9 +122,9 @@ test('I-11: a section-target planting on Şamaxı reads «blok quruluşu dəyiş
   await user.click(within(drawer).getByLabelText('Blok bölgüsü var'));
   await next(user, drawer);
   await primary(user, drawer, 'Yadda saxla');
-  const modal = await screen.findByRole('dialog', { name: t('land.impact.title') });
+  const modal = await screen.findByRole('dialog', { name: t('land.impact.blockedTitle') });
   expect(
-    within(modal).getAllByText(/hədəfli əkmə: blok quruluşu dəyişir — yeni hədəf seçin$/).length,
+    within(modal).getAllByText(/hədəf blok artıq yoxdur .* blok bölgüsü dəyişdirilmir\.$/).length,
   ).toBeGreaterThan(0);
   expect(plain(modal.textContent)).not.toMatch(/seksiya|kvartal/i);
 });

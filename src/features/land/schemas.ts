@@ -270,7 +270,9 @@ export const parcelRowDetailSchema = z.object({
 
 /**
  * GET /v1/parcels/{id}/links (AN-17, inferred, mocked): the records that keep a kvartal from a hard delete (P:13225-13229).
- * All zero: «Sil» deletes; else it archives with a reason. The same counts come back as the details of a 409 `LOCKED` on DELETE.
+ * All zero: «Sil» deletes; else it archives with a reason. NOT IN BACKEND YET (BR-35): without the counts only the archive
+ * is offered (owner Q524 a, §46), the backend's DELETE cascades the plantings. The mock's 409 `LOCKED` with the same
+ * counts on DELETE is a BR-35 extra.
  */
 export const parcelLinksSchema = z.object({
   plantings: z.number().int(),
@@ -485,23 +487,36 @@ export const parcelPreviewSchema = z.object({
   trellis: trellisPreviewSchema.nullable(),
 });
 
+const rowSpanSchema = z.object({ fromRow: z.number().int(), toRow: z.number().int() });
+
 /**
- * 423 LOCKED `details` of a parcel edit that touches plantings (LAND_SPEC L-23). NOT IN BACKEND YET as a schema
- * (docs/API_NEEDS.md AN-18): names (inferred), mocked in MSW.
+ * 423 LOCKED rule R-19 `details` of a parcel edit that reaches its plantings (BE
+ * src/modules/plantings/utils/parcel-impact.helper.ts:20-31, the openapi PATCH description; error details have no DTO).
+ * `blocks` cannot be confirmed: another fruit while plantings stand, a section planting whose section is gone or no
+ * longer reached, rows cut off a planting a loss is tied to. `clips`: the rows fewer rows cut off each planting and what
+ * it keeps (nothing kept = the planting goes), confirmed with `applyImpact: true` (owner §12 B7, Q525 a).
  */
 export const parcelImpactSchema = z.object({
-  /** Row count and sections after the edit. */
-  rowCount: z.number().int(),
-  sectionLengthsCm: z.array(z.number().int()),
-  items: z.array(
+  blocks: z.array(
+    z.discriminatedUnion('kind', [
+      z.object({ kind: z.literal('PRODUCT'), plantingCount: z.number().int() }),
+      z.object({
+        kind: z.literal('SECTION'),
+        plantingId: z.string(),
+        rows: z.array(rowSpanSchema),
+      }),
+      z.object({
+        kind: z.literal('ANCHORED'),
+        plantingId: z.string(),
+        rows: z.array(rowSpanSchema),
+      }),
+    ]),
+  ),
+  clips: z.array(
     z.object({
       plantingId: z.string(),
-      varietyName: z.string(),
-      /** CLIP = rows past the new count leave the planting; DELETE = all its rows do; SECTION = new target. */
-      kind: z.enum(['CLIP', 'DELETE', 'SECTION']),
-      rowRanges: z.array(z.object({ fromRow: z.number().int(), toRow: z.number().int() })),
-      /** 1-based section the planting targets now. */
-      sectionIndex: z.number().int().nullable(),
+      cut: z.array(rowSpanSchema),
+      keep: z.array(rowSpanSchema.extend({ treesPerRow: z.number().int().optional() })),
     }),
   ),
 });

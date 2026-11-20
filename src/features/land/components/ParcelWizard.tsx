@@ -20,14 +20,7 @@ import {
   type TrellisInput,
 } from '../parcelFields';
 import { parcelFormSchema, parcelImpactSchema } from '../schemas';
-import type {
-  ImpactAnswer,
-  Parcel,
-  ParcelFormValues,
-  ParcelImpact,
-  ParcelPreview,
-  ParcelTenure,
-} from '../types';
+import type { Parcel, ParcelFormValues, ParcelImpact, ParcelPreview, ParcelTenure } from '../types';
 import { WIZARD_STEPS, isStepValid, wizardErrorOf } from '../wizardErrors';
 import { StepPlace } from './wizard/StepPlace';
 import { StepRows } from './wizard/StepRows';
@@ -44,6 +37,11 @@ type ParcelWizardProps = {
   tenure: ParcelTenure | null;
   onClose: () => void;
   onSaved: (parcel: Parcel) => void;
+  /**
+   * The sort name of a planting of this kvartal by its id, from the plantings module (the page layer): the backend's 423
+   * names the plantings by id only (BW8e3). Unknown: «—».
+   */
+  plantingName?: ((plantingId: string) => string | undefined) | undefined;
 };
 
 const LAST_STEP = WIZARD_STEPS.length - 1;
@@ -61,9 +59,17 @@ const TENURE_FIELDS = [
   'leaseEnd',
 ] as const;
 
-/** The backend's live checks for a step (P:13060): R-29 on the rows, the section sum, the material intervals. */
-function backendAllows(step: number, preview: ParcelPreview | undefined, isEdit: boolean) {
-  if (step === 0) return true;
+/**
+ * The backend's live checks for a step (P:13060): R-29 on the rows, the section sum, the material intervals. Without a
+ * preview (its read failed: NOT IN BACKEND YET, BR-08) the step goes on and the backend checks on save (owner Q455 note).
+ */
+function backendAllows(
+  step: number,
+  preview: ParcelPreview | undefined,
+  isEdit: boolean,
+  isPreviewFailed: boolean,
+) {
+  if (step === 0 || isPreviewFailed) return true;
   if (!preview) return false;
   if (step === 1) return !preview.groups.some((group) => group.isTooShort);
   if (step === 2) return preview.sections.isValid;
@@ -71,7 +77,14 @@ function backendAllows(step: number, preview: ParcelPreview | undefined, isEdit:
 }
 
 /** Kvartal wizard (LAND_SPEC 3.1): steps Yer (with tenure) → Cərgələr → Seksiya → Material in the right-side drawer. */
-export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: ParcelWizardProps) {
+export function ParcelWizard({
+  farmId,
+  parcel,
+  tenure,
+  onClose,
+  onSaved,
+  plantingName,
+}: ParcelWizardProps) {
   const { t } = useTranslation();
   const terms = useTerm();
   const { level2, level3 } = terms;
@@ -123,12 +136,13 @@ export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: Parce
   const previewQuery = useParcelPreviewQuery(debounced);
   const isFresh = isFreshAnswer(previewQuery, isCurrent);
   const preview = previewQuery.data;
+  const isPreviewFailed = isCurrent && previewQuery.isError && !previewQuery.isFetching;
   const canGoOn =
     isStepValid(values, step) &&
     (isEdit ||
       step !== LAST_STEP ||
       isTrellisInputValid(trellis, preview?.trellis?.groups.length ?? 0)) &&
-    backendAllows(step, isFresh ? preview : undefined, isEdit);
+    backendAllows(step, isFresh ? preview : undefined, isEdit, isPreviewFailed);
 
   const takeClick = () => {
     if (Date.now() < lockedUntil.current) return false;
@@ -156,7 +170,7 @@ export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: Parce
     form.setError(target.field, { message: message ?? '' });
   };
 
-  const runSave = async (formValues: ParcelFormValues, answers?: ImpactAnswer[]) => {
+  const runSave = async (formValues: ParcelFormValues, applyImpact = false) => {
     setStepError(null);
     const result = await saving.save(
       formValues,
@@ -164,15 +178,17 @@ export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: Parce
       // so an edit of the lease terms alone (fee, dates) was not saved (found by BW8e2 E2-8).
       TENURE_FIELDS.some((field) => form.getFieldState(field).isDirty),
       isEdit ? null : trellis,
-      answers,
+      applyImpact,
     );
-    // No toast after a save: the prototype closes the drawer and shows the kvartal (P:13188).
+    // No toast after a save: the prototype closes the drawer and shows the kvartal (P:13188). Only a step 4 material
+    // the second write lost is said (owner Q526 a).
     if (result.ok) {
       setImpact(null);
+      if (result.isMaterialLost) toast.error(t('land.wizard.trellisPartial', termVars(terms)));
       onSaved(result.parcel);
       return;
     }
-    // 423: the edit touches plantings; the modal asks what happens to each one (L-23, AN-18).
+    // 423 R-19: the edit reaches plantings; the modal lists the clips to confirm or the blocks (Q525 a).
     const { error } = result;
     const details =
       isApiError(error) && error.code === 'LOCKED'
@@ -318,7 +334,8 @@ export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: Parce
           impact={impact.details}
           isSaving={saveOnce.pending}
           onCancel={() => setImpact(null)}
-          onApply={(answers) => saveOnce.run(() => runSave(impact.values, answers))}
+          plantingName={(plantingId) => plantingName?.(plantingId) ?? '—'}
+          onApply={() => saveOnce.run(() => runSave(impact.values, true))}
         />
       )}
     </Drawer>

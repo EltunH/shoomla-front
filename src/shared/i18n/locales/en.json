@@ -1489,7 +1489,8 @@
         "workEntries": "{{n}} work entries",
         "materials": "{{n}} materials",
         "financeRecords": "{{n}} finance records"
-      }
+      },
+      "noLinks": "The linked records could not be counted, so the {{term}} is not deleted but archived: it leaves the lists and new record forms, and stays in old reports and costs. Only the Owner and the Manager can restore it."
     },
     "wizard": {
       "newTitle": "New {{term}}",
@@ -1636,7 +1637,8 @@
         "KG": "kg",
         "LITRE": "l",
         "SET": "set"
-      }
+      },
+      "trellisPartial": "The {{Term}} was created, its material (step 4) was not written."
     },
     "errors": {
       "rowLength": "The trees do not fit this length: length must be at least «trees per row × tree spacing». Increase the length or reduce the trees.",
@@ -1645,7 +1647,10 @@
       "locked": "This change affects planted rows and cannot be made yet. Change the plantings first.",
       "owner": "This landowner is no longer active — choose another one.",
       "shareLeaseMoney": "The server does not take a fee and a pay schedule for a «Share lease» yet — leave the fee empty for now.",
-      "leaseAmount": "This amount is larger than the system can hold — lower the fee or the contract area."
+      "leaseAmount": "This amount is larger than the system can hold — lower the fee or the contract area.",
+      "position": "This place no longer exists — choose the place again.",
+      "lake": "This lake is no longer active — choose another one.",
+      "rowLengthRequired": "The server does not take a row group without a length yet — type a length for every group for now."
     },
     "rowsCount": "{{value}} rows",
     "treesCount": "{{value}} trees",
@@ -1704,13 +1709,15 @@
       "intro": "Below is what happens to each planting. Press «I agree» and the change is saved and the plantings are adjusted (all written to the Audit log). Press «Go back» and nothing changes.",
       "cancel": "Go back — change nothing",
       "apply": "I agree — apply and save",
-      "oneRow": "in row {{row}}",
-      "rowRange": "in rows {{from}}–{{to}}",
-      "clip": "The {{variety}} planting is {{ranges}}; the new row count of this {{Term}}: {{rows}}. Rows after {{rows}} WILL LEAVE this planting (its tree count drops too); rows 1–{{rows}} stay untouched.",
-      "delete": "The {{variety}} planting is {{ranges}}; the new row count of this {{Term}}: {{rows}}. ALL rows of this planting fall into the removed part — the planting record WILL BE DELETED (with its trees).",
-      "section": "{{variety}} — planting targeting the {{section}}: the {{Term3}} layout changes — pick a new target",
-      "sectionOption": "{{section}} ({{length}} m)",
-      "deletePlanting": "Delete the planting"
+      "clip": "This {{term}} gets shorter: {{cut}} WILL LEAVE the {{variety}} planting (its tree count drops too); {{keep}} stay untouched.",
+      "delete": "This {{term}} gets shorter: every row of the {{variety}} planting ({{cut}}) falls into the removed part — the planting record WILL BE DELETED (with its trees).",
+      "row": "row {{row}}",
+      "rows": "rows {{from}}–{{to}}",
+      "blockedTitle": "This change cannot be saved",
+      "blockedIntro": "The change reaches the plantings below and cannot change them itself. Change or delete those plantings in Plantings first. Press «Go back» and nothing changes.",
+      "blockProduct": "The fruit does not change while plantings stand: {{count}} plantings are on this {{term}}.",
+      "blockSection": "The {{variety}} planting ({{rows}}): its {{term3}} is gone or no longer reaches these rows — the {{term3}} split does not change while the planting stands.",
+      "blockAnchored": "{{rows}} would be cut off the {{variety}} planting, but a loss record is tied to it — it is not cut, so the loss record does not change."
     },
     "paging": {
       "show": "Show — {{term}}: {{count}}",
@@ -1721,7 +1728,8 @@
       "body": "{{farm}} — {{name}} will be deleted.",
       "note": "No record is linked to this {{term}}, so it is deleted for good.",
       "confirm": "Delete",
-      "done": "{{name}} deleted."
+      "done": "{{name}} deleted.",
+      "fuel": "The {{Term}} was not deleted: a pending work entry has fuel issued to it ({{docs}}). Complete that work first."
     }
   },
   "plantings": {

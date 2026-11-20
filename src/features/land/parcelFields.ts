@@ -1,5 +1,6 @@
 import { isEmptyGroup, parseDecimal } from './schemas';
 import type {
+  CreateParcelFields,
   MaterialUnit,
   Parcel,
   ParcelFields,
@@ -36,7 +37,10 @@ function scaledOrNull(text: string, scale: number) {
 
 const nullIfEmpty = (value: string) => (value === '' ? null : value);
 
-/** Wizard values -> API fields. Rules (R-29, section sums) are checked by the backend, not here. */
+/**
+ * Wizard values -> the edit's fields (`UpdateParcelRequestDTO`: `null` clears irrigation, the lake and the sections,
+ * `''` the note). Rules (R-29, section sums) are checked by the backend, not here.
+ */
 export function toParcelFields(values: ParcelFormValues): ParcelFields {
   return {
     rowSpacingCm: toHundredths(values.rowSpacing),
@@ -44,20 +48,33 @@ export function toParcelFields(values: ParcelFormValues): ParcelFields {
     irrigation: values.irrigation === '' ? null : values.irrigation,
     startPoint: values.startPoint,
     lakeId: nullIfEmpty(values.lakeId),
-    // An untouched group is left out (P:12941); an empty length is derived by the backend (AN-21).
+    // An untouched group is left out (P:12941); an empty length is derived by the backend (AN-21, BR-40); an empty
+    // trees per row is left out (the DTO's key is not nullable).
     rowGroups: values.rowGroups
       .filter((group) => !isEmptyGroup(group))
       .map((group) => ({
         rowCount: Number(group.rowCount),
         lengthCm: scaledOrNull(group.length, HUNDRED),
-        treesPerRow: group.treesPerRow === '' ? null : Number(group.treesPerRow),
+        ...(group.treesPerRow !== '' && { treesPerRow: Number(group.treesPerRow) }),
       })),
     sectionLengthsCm: values.hasSections
       ? values.sections.map((section) => toHundredths(section.length))
       : null,
     sectionGapCm:
       values.hasSections && values.sectionGap !== '' ? toHundredths(values.sectionGap) : 0,
-    materialNote: nullIfEmpty(values.materialNote),
+    materialNote: values.materialNote,
+  };
+}
+
+/** The create's fields: `CreateParcelRequestDTO` takes no `null`, so an empty optional value is left out (E3-2). */
+export function toCreateFields(values: ParcelFormValues): CreateParcelFields {
+  const { irrigation, lakeId, sectionLengthsCm, materialNote, ...fields } = toParcelFields(values);
+  return {
+    ...fields,
+    ...(irrigation !== null && { irrigation }),
+    ...(lakeId !== null && { lakeId }),
+    ...(sectionLengthsCm !== null && { sectionLengthsCm }),
+    ...(materialNote !== '' && { materialNote }),
   };
 }
 

@@ -58,12 +58,8 @@ export type LeaseSchedule = z.infer<typeof leaseScheduleSchema>;
 export type MaterialUnit = z.infer<typeof materialUnitSchema>;
 export type ParcelPreview = z.infer<typeof parcelPreviewSchema>;
 export type ParcelImpact = z.infer<typeof parcelImpactSchema>;
-/** The user's answer to one impacted planting (AN-18). (inferred) */
-export type ImpactAnswer = {
-  plantingId: string;
-  action: 'CLIP' | 'DELETE' | 'SECTION';
-  sectionIndex: number | null;
-};
+export type ImpactBlock = ParcelImpact['blocks'][number];
+export type RowSpan = ParcelImpact['clips'][number]['cut'][number];
 export type TrellisPreview = z.infer<typeof trellisPreviewSchema>;
 
 /**
@@ -72,31 +68,50 @@ export type TrellisPreview = z.infer<typeof trellisPreviewSchema>;
  */
 export type TenureFields = Required<ApiSchemas['ParcelTenureFieldsDTO']>;
 
-/** Wizard fields as the API expects them (cm, null for empty optional values). */
-export type ParcelFields = {
-  rowSpacingCm: number;
-  treeSpacingCm: number;
-  irrigation: Irrigation | null;
-  startPoint: string;
-  lakeId: string | null;
-  /** `lengthCm` null = derived by the backend from trees per row (AN-21). */
-  rowGroups: (Omit<RowGroup, 'lengthCm'> & { lengthCm: number | null })[];
-  sectionLengthsCm: number[] | null;
-  sectionGapCm: number;
-  materialNote: string | null;
+type CreateParcelBody = ApiBody<'/v1/parcels', 'post'>;
+type UpdateParcelBody = ApiBody<'/v1/parcels/{id}', 'patch'>;
+
+/**
+ * A row group as sent (`ParcelRowGroupDTO`), except that an empty length goes as `null` for the backend to derive from
+ * the trees per row (AN-21; the backend requires it: BR-40, owner Q455 a, D-e5). An empty trees per row is left out.
+ */
+export type ParcelRowGroupRequest = Omit<ApiSchemas['ParcelRowGroupDTO'], 'lengthCm'> & {
+  lengthCm: number | null;
 };
 
-export type CreateParcelRequest = ParcelFields & {
-  clientUuid: string;
-  farmId: string;
-  productId: string;
-  /** Omitted = append to the fruit group (LAND_SPEC L-20). */
-  position?: number;
-  /** Omitted = OWNED (no tenure row). */
-  tenure?: TenureFields;
-  /** Trellis material written as stock «sahədə» records of the new parcel (AN-128). */
-  trellis?: TrellisRequest;
+/** The wizard's fields as the edit sends them (cm; `null` clears irrigation, the lake and the sections; `''` the note). */
+export type ParcelFields = Required<
+  Pick<
+    UpdateParcelBody,
+    | 'rowSpacingCm'
+    | 'treeSpacingCm'
+    | 'irrigation'
+    | 'startPoint'
+    | 'lakeId'
+    | 'sectionLengthsCm'
+    | 'sectionGapCm'
+    | 'materialNote'
+  >
+> & { rowGroups: ParcelRowGroupRequest[] };
+
+/** The create's fields: an empty optional value is left out, the create takes no `null` (E3-2). */
+export type CreateParcelFields = Omit<
+  CreateParcelBody,
+  'clientUuid' | 'farmId' | 'productId' | 'position' | 'tenure' | 'rowGroups'
+> & {
+  rowGroups: ParcelRowGroupRequest[];
 };
+
+/** POST /v1/parcels (`CreateParcelRequestDTO`): no `tenure` = OWNED, no `position` = after the fruit's last one. */
+export type CreateParcelRequest = Omit<CreateParcelBody, 'rowGroups'> & {
+  rowGroups: ParcelRowGroupRequest[];
+};
+
+/**
+ * POST /v1/parcels/{id}/trellis: wizard step 4 as its own write after the create (owner Q526 a). NOT IN BACKEND YET
+ * (BR-41, AN-128): a frontend path the mock serves; the backend's create takes no step 4.
+ */
+export type TrellisWriteRequest = TrellisRequest & { farmId: string };
 
 /** One row interval of a material line; quantities in unit × 1000. */
 export type TrellisInterval = {
@@ -145,13 +160,11 @@ export type ParcelPreviewRequest = {
 /** PATCH /v1/parcels/{id}/tenure (`UpdateParcelTenureRequestDTO`); `updatedAt` null while the parcel has no segment. */
 export type UpdateTenureRequest = ApiBody<'/v1/parcels/{id}/tenure', 'patch'>;
 
-export type UpdateParcelRequest = Partial<ParcelFields> & {
-  farmId: string;
-  /** Optimistic lock: 409 STALE_UPDATE when the parcel changed since this value. */
-  updatedAt: string;
-  status?: ParcelStatus;
-  /** With status ARCHIVED: why (trimmed, at least 3 characters; AN-17, inferred). */
+/**
+ * PATCH /v1/parcels/{id} (`UpdateParcelRequestDTO`; `applyImpact: true` confirms the 423 clips, R-19). `archiveReason`
+ * is NOT IN BACKEND YET (BR-37): sent only with the archive, kept by the owner's rule (Q459 a, Q523 a).
+ */
+export type UpdateParcelRequest = Omit<UpdateParcelBody, 'rowGroups'> & {
+  rowGroups?: ParcelRowGroupRequest[];
   archiveReason?: string;
-  /** Answers to a 423 impact list, sent with the same edit again (AN-18). */
-  impactResolution?: ImpactAnswer[];
 };

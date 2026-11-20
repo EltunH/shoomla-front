@@ -1,5 +1,5 @@
 import i18n from 'i18next';
-import { http, HttpResponse } from 'msw';
+import { http } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
 import {
@@ -22,7 +22,7 @@ import {
   USERS,
 } from '../fixtures';
 import { groupSectionCounts, parcelRows, parcelRuleViolation } from '../land';
-import { applyImpact, parcelImpact } from '../parcelImpact';
+import { applyClips, parcelImpact } from '../parcelImpact';
 import { createdNote, editNote, renumberNote } from '../parcelNotes';
 import { parcelPreview, trellisPreview, validGroups } from '../parcelPreview';
 import {
@@ -63,11 +63,12 @@ const ALL_ROLES: readonly Role[] = [
 const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER', 'AGRONOMIST'];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 
-// AN-21: a group may come without `lengthCm` when it has trees per row; the length is derived below.
+// `ParcelRowGroupDTO`; AN-21 / BR-40 extra: a group may come with `lengthCm: null` when it has trees per row, the
+// length is derived below. `treesPerRow` is optional, not nullable (as the backend).
 const rowGroupBody = z.object({
   rowCount: z.number().int().min(1),
   lengthCm: z.number().int().min(1).nullable(),
-  treesPerRow: z.number().int().min(1).nullable().optional(),
+  treesPerRow: z.number().int().min(1).optional(),
 });
 const intervalBody = z.object({
   fromRow: z.number().int().nullable(),
@@ -113,44 +114,59 @@ const previewBody = z.object({
   sectionGapCm: z.number().int().min(0),
   trellis: trellisBody.nullable(),
 }) satisfies z.ZodType<ParcelPreviewRequest>;
-const fieldsBody = z.object({
-  rowSpacingCm: z.number().int().min(1),
-  treeSpacingCm: z.number().int().min(1),
-  irrigation: irrigationSchema.nullable(),
-  startPoint: z.string().trim().min(1).max(200),
-  lakeId: z.string().nullable(),
-  rowGroups: z.array(rowGroupBody).min(1).max(100),
-  sectionLengthsCm: z.array(z.number().int().min(1)).min(1).max(100).nullable(),
-  sectionGapCm: z.number().int().min(0),
-  materialNote: z.string().max(200).nullable(),
-});
-const createBody = fieldsBody.extend({
+const sectionsBody = z.array(z.number().int().min(1)).min(1).max(100);
+/** `CreateParcelRequestDTO` (BW8e3): no optional key is nullable; `trellis` is its own write (owner Q526 a). */
+const createBody = z.object({
   clientUuid: z.string(),
   farmId: z.string(),
   productId: z.string(),
   position: z.number().int().min(1).optional(),
+  rowSpacingCm: z.number().int().min(1),
+  treeSpacingCm: z.number().int().min(1),
+  rowGroups: z.array(rowGroupBody).min(1).max(100),
+  sectionLengthsCm: sectionsBody.optional(),
+  sectionGapCm: z.number().int().min(0),
+  irrigation: irrigationSchema.optional(),
+  lakeId: z.string().optional(),
+  startPoint: z.string().trim().min(1).max(200),
+  materialNote: z.string().max(200).optional(),
   tenure: tenureBodySchema.optional(),
-  trellis: trellisBody.optional(),
 });
-const updateBody = fieldsBody.partial().extend({
+/** `UpdateParcelRequestDTO` (BW8e3): `null` clears irrigation, the lake and the sections, `''` the note. */
+const updateBody = z.object({
   farmId: z.string(),
   updatedAt: z.string(),
+  productId: z.string().optional(),
+  rowSpacingCm: z.number().int().min(1).optional(),
+  treeSpacingCm: z.number().int().min(1).optional(),
+  rowGroups: z.array(rowGroupBody).min(1).max(100).optional(),
+  sectionLengthsCm: sectionsBody.nullable().optional(),
+  sectionGapCm: z.number().int().min(0).optional(),
+  irrigation: irrigationSchema.nullable().optional(),
+  lakeId: z.string().nullable().optional(),
+  startPoint: z.string().trim().min(1).max(200).optional(),
+  materialNote: z.string().max(200).optional(),
   status: parcelStatusSchema.optional(),
-  // AN-17: why a parcel is archived (inferred name).
+  applyImpact: z.boolean().optional(),
+  // BR-37 extra (owner Q459 a, Q523 a): why a parcel is archived; the backend has no such key yet.
   archiveReason: z.string().optional(),
-  // AN-18: the user's answers to a 423 impact list. (inferred)
-  impactResolution: z
-    .array(
-      z.object({
-        plantingId: z.string(),
-        action: z.enum(['CLIP', 'DELETE', 'SECTION']),
-        sectionIndex: z.number().int().min(1).nullable(),
-      }),
-    )
-    .optional(),
 });
+/** POST /parcels/{id}/trellis (BR-41, owner Q526 a; frontend path): wizard step 4 after the create. */
+const trellisWriteBody = trellisBody.extend({ farmId: z.string() });
 
 const ruleError = (rule: string, message: string) => apiError(422, 'VALIDATION', message, { rule });
+
+/**
+ * A lake the parcel may name: live, active, of the same farm (the backend's `assertUsable`, 3.10.5-fk on `lakeId`); the
+ * mock's switched-off lake is `archived`.
+ */
+const lakeRefusal = (lakeId: string, farmId: string) =>
+  LAKES.some((lake) => lake.id === lakeId && lake.farmId === farmId && !lake.archived)
+    ? null
+    : apiError(422, 'VALIDATION', 'Unknown lake', {
+        rule: '3.10.5-fk',
+        details: { field: 'lakeId' },
+      });
 
 type GroupBody = z.infer<typeof rowGroupBody>;
 
@@ -644,24 +660,23 @@ export const landHandlers = [
         details: { field: 'productId' },
       });
     }
+    // A lake is checked whenever the key is sent (BE parcel.service.ts:163-164).
+    const lake =
+      body.data.lakeId === undefined ? null : lakeRefusal(body.data.lakeId, body.data.farmId);
+    if (lake) return lake;
     const rowGroups = withLengths(body.data.rowGroups, body.data.treeSpacingCm);
     if (!rowGroups)
       return apiError(422, 'VALIDATION', 'A row group needs a length or trees per row');
-    const violation = parcelRuleViolation({ ...body.data, rowGroups });
+    const { clientUuid, tenure, position: asked, ...sent } = body.data;
+    const fields = {
+      ...sent,
+      irrigation: sent.irrigation ?? null,
+      lakeId: sent.lakeId ?? null,
+      sectionLengthsCm: sent.sectionLengthsCm ?? null,
+      materialNote: sent.materialNote ? sent.materialNote : null,
+    };
+    const violation = parcelRuleViolation({ ...fields, rowGroups });
     if (violation) return ruleError(violation, `Rule ${violation} violated`);
-    const { clientUuid, tenure, position: asked, trellis, ...fields } = body.data;
-    const material = trellis
-      ? trellisPreview(
-          trellis,
-          validGroups(rowGroups, body.data.treeSpacingCm),
-          body.data.sectionLengthsCm,
-        )
-      : null;
-    if (material && !material.isValid) {
-      return apiError(422, 'VALIDATION', 'Trellis intervals are invalid', {
-        rule: 'AN-128-intervals',
-      });
-    }
 
     // A tenure refusal writes no parcel (the backend rolls the create back, tenure.service.ts:105-110).
     const segment = tenure ? segmentOf(tenure) : null;
@@ -703,15 +718,44 @@ export const landHandlers = [
         const moved = parcel.position ?? 0;
         addHistory(parcel.id, 'UPDATED', request, renumberNote(moved - 1, moved));
       });
-    // AN-128: the trellis lines become stock «sahədə» records of the new parcel.
-    material?.records.forEach((record) =>
-      db.fieldMaterials.push({ id: `fm-${crypto.randomUUID()}`, parcelId: created.id, ...record }),
-    );
     if (segment && segment.tenure !== 'OWNED') {
       db.tenures.set(created.id, { ...segment, updatedAt: now });
     }
     addHistory(created.id, 'CREATED', request, createdNote(created));
     return ok(created, 201);
+  }),
+
+  // BR-41 (owner Q526 a, AN-128; frontend path): wizard step 4 of a created parcel, its trellis lines become stock
+  // «sahədə» records of the parcel.
+  http.post(`${v1}/parcels/:id/trellis`, async ({ request, params }) => {
+    const denied = await guard(request, WRITERS);
+    if (denied) return denied;
+    const body = trellisWriteBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { farmId, ...trellis } = body.data;
+    const parcel = findParcel(params.id, farmId);
+    if (!parcel) return apiError(404, 'NOT_FOUND', 'Parcel not found');
+    const groups = parcel.rowGroups.map((group) => ({
+      ...group,
+      treesPerRow: group.treesPerRow ?? null,
+    }));
+    const material = trellisPreview(
+      trellis,
+      validGroups(groups, parcel.treeSpacingCm),
+      parcel.sectionLengthsCm,
+    );
+    if (!material.isValid) {
+      return apiError(422, 'VALIDATION', 'Trellis intervals are invalid', {
+        rule: 'AN-128-intervals',
+      });
+    }
+    const records = material.records.map((record) => ({
+      id: `fm-${crypto.randomUUID()}`,
+      parcelId: parcel.id,
+      ...record,
+    }));
+    db.fieldMaterials.push(...records);
+    return ok(records, 201);
   }),
 
   // AN-17 (inferred): the linked-record counts behind «Sil».
@@ -723,12 +767,34 @@ export const landHandlers = [
     return ok(parcelLinks(parcel));
   }),
 
-  // AN-17 (inferred): a hard delete only without linked records (P:13245-13249); else 409 LOCKED with the counts.
+  // DELETE /v1/parcels/{id}: 200 with the row. The backend's only refusal is 422 3.3.5-fuel, a pending work row with
+  // fuel issued (BE parcel.service.ts:314); it then cascades the plantings and their losses (BR-35). The mock keeps
+  // §46 instead: 409 LOCKED with the linked counts (AN-17, the BR-35 extra), no cascade.
   http.delete(`${v1}/parcels/:id`, async ({ request, params }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const parcel = findParcel(params.id, farmIdOf(request));
     if (!parcel) return apiError(404, 'NOT_FOUND', 'Parcel not found');
+    const pending = new Set(
+      db.workEntries
+        .filter((entry) => entry.parcelId === parcel.id && entry.status === 'PENDING')
+        .map((entry) => entry.id),
+    );
+    const fuel = db.fuelIssues.filter((issue) => pending.has(issue.entryId));
+    if (fuel.length > 0) {
+      return apiError(
+        422,
+        'VALIDATION',
+        'Fuel was issued to a pending work row on this parcel: complete the row first',
+        {
+          rule: '3.3.5-fuel',
+          details: {
+            workEntryIds: [...new Set(fuel.map((issue) => issue.entryId))],
+            fuelDocNos: fuel.map((issue) => issue.docNo),
+          },
+        },
+      );
+    }
     const links = parcelLinks(parcel);
     if (Object.values(links).some((count) => count > 0)) {
       return apiError(409, 'LOCKED', 'The parcel has linked records', { details: links });
@@ -736,7 +802,7 @@ export const landHandlers = [
     db.parcels = db.parcels.filter((item) => item.id !== parcel.id);
     db.fieldMaterials = db.fieldMaterials.filter((item) => item.parcelId !== parcel.id);
     db.tenures.delete(parcel.id);
-    return new HttpResponse(null, { status: 204 });
+    return ok(parcel);
   }),
 
   http.patch(`${v1}/parcels/:id`, async ({ request, params }) => {
@@ -751,7 +817,14 @@ export const landHandlers = [
     }
 
     // The stale updatedAt in `changes` is replaced by the new stamp below.
-    const { farmId, rowGroups: groups, impactResolution, archiveReason, ...changes } = body.data;
+    const {
+      farmId,
+      rowGroups: groups,
+      applyImpact: isConfirmed,
+      archiveReason,
+      materialNote,
+      ...changes
+    } = body.data;
     // AN-17: an archive needs a reason of at least 3 characters (P:13239); a restore clears the stamps.
     const isArchiving = changes.status === 'ARCHIVED' && current.status !== 'ARCHIVED';
     const reason = (archiveReason ?? '').trim();
@@ -774,13 +847,41 @@ export const landHandlers = [
       : current.rowGroups;
     if (!rowGroups)
       return apiError(422, 'VALIDATION', 'A row group needs a length or trees per row');
-    const merged: Parcel = { ...current, ...changes, rowGroups, farmId };
+    // A lake is checked only when it changes: a kept lake switched off since stays (BE parcel.service.ts:258-259).
+    if (changes.lakeId && changes.lakeId !== current.lakeId) {
+      const lake = lakeRefusal(changes.lakeId, farmId);
+      if (lake) return lake;
+    }
+    const merged: Parcel = {
+      ...current,
+      ...changes,
+      ...(materialNote !== undefined && {
+        materialNote: materialNote === '' ? null : materialNote,
+      }),
+      rowGroups,
+      farmId,
+    };
     const violation = parcelRuleViolation(merged);
     if (violation) return ruleError(violation, `Rule ${violation} violated`);
-    // L-23: an edit that cuts planted rows or moves their section waits for the user's answer per planting.
-    const impact = parcelImpact(current, merged);
-    if (impact && !(impactResolution && applyImpact(impact, impactResolution))) {
-      return apiError(423, 'LOCKED', 'The change touches planted rows', { details: impact });
+    // R-19: an edit that reaches its plantings is refused with the impact until the clips are confirmed; a block never
+    // is (BE parcel-impact.service.ts).
+    const impact = parcelImpact(
+      current,
+      merged,
+      changes.productId !== undefined && changes.productId !== current.productId,
+    );
+    if (impact) {
+      if (impact.blocks.length > 0 || !isConfirmed) {
+        return apiError(
+          423,
+          'LOCKED',
+          impact.blocks.length > 0
+            ? 'The edit reaches plantings it cannot change: change or delete them first'
+            : 'The edit cuts rows off plantings: send applyImpact to confirm',
+          { rule: 'R-19', details: impact },
+        );
+      }
+      applyClips(impact.clips);
     }
     const next = withFigures({
       ...merged,

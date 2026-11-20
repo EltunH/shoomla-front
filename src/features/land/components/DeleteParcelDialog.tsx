@@ -13,13 +13,27 @@ import type { Parcel, ParcelLinks } from '../types';
 
 const LINK_KINDS = ['plantings', 'workEntries', 'materials', 'financeRecords'] as const;
 
+/** 422 `3.3.5-fuel` (BE parcel.service.ts:314): the document numbers of the fuel issued to a pending work row. */
+function fuelDocsOf(error: unknown) {
+  if (!isApiError(error) || error.rule !== '3.3.5-fuel') return null;
+  const { details } = error;
+  const docs =
+    typeof details === 'object' && details !== null && 'fuelDocNos' in details
+      ? details.fuelDocNos
+      : null;
+  return Array.isArray(docs) ? docs.filter((doc) => typeof doc === 'string') : [];
+}
+
 type DeleteParcelDialogProps = {
   parcel: Parcel;
   /** «{product} bağı · {label}» (P:13224). */
   name: string;
   farmName: string;
-  /** The backend's linked-record counts read when «Sil» was clicked (AN-17). */
-  links: ParcelLinks;
+  /**
+   * The backend's linked-record counts read when «Sil» was clicked (AN-17); null when that read failed (NOT IN BACKEND
+   * YET, BR-35): then only the archive is offered (owner Q524 a, §46).
+   */
+  links: ParcelLinks | null;
   onClose: () => void;
   /** After a hard delete: the kvartal is gone, the page goes to the list. */
   onDeleted: () => void;
@@ -50,7 +64,7 @@ export function DeleteParcelDialog({
   const [reason, setReason] = useState('');
   // One request at a time (owner rule 2026-11-09); the dialog stays until the answer.
   const inFlight = useInFlight();
-  const isArchive = LINK_KINDS.some((kind) => counts[kind] > 0);
+  const isArchive = counts === null || LINK_KINDS.some((kind) => counts[kind] > 0);
   const isReasonOk = reason.trim().length >= 3;
 
   // The promise, not per-call callbacks: the refetched ARCHIVED parcel unmounts the detail and this dialog before the
@@ -74,12 +88,16 @@ export function DeleteParcelDialog({
         onDeleted();
       },
       (error: unknown) => {
-        // A record was linked meanwhile: the backend answers with the counts, the dialog becomes the archive form.
+        // A record was linked meanwhile: the mock answers with the counts (BR-35 extra), the dialog becomes the archive
+        // form.
         const fresh =
           isApiError(error) && error.status === 409
             ? parcelLinksSchema.safeParse(error.details)
             : null;
+        const fuelDocs = fuelDocsOf(error);
         if (fresh?.success) setCounts(fresh.data);
+        else if (fuelDocs)
+          toast.error(t('land.delete.fuel', { ...term, docs: fuelDocs.join(', ') }));
         else toast.error(t(errorMessageKey(error)));
       },
     );
@@ -152,12 +170,16 @@ export function DeleteParcelDialog({
             data-testid="archive-links"
             className="rounded-control border border-caution-border bg-caution-tint px-3 py-[9px] text-compact leading-normal text-caution-ink"
           >
-            {t('land.archive.links', {
-              ...term,
-              parts: LINK_KINDS.filter((kind) => counts[kind] > 0)
-                .map((kind) => t(`land.archive.parts.${kind}`, { n: formatNumber(counts[kind]) }))
-                .join(' · '),
-            })}
+            {counts === null
+              ? t('land.archive.noLinks', term)
+              : t('land.archive.links', {
+                  ...term,
+                  parts: LINK_KINDS.filter((kind) => counts[kind] > 0)
+                    .map((kind) =>
+                      t(`land.archive.parts.${kind}`, { n: formatNumber(counts[kind]) }),
+                    )
+                    .join(' · '),
+                })}
           </p>
           <label
             htmlFor={reasonId}

@@ -20,10 +20,12 @@ export {
   tenureTypeSchema,
 } from './schemas';
 export type {
+  ImpactBlock,
   Irrigation,
   MaterialUnit,
   Parcel,
   ParcelHistoryEntry,
+  ParcelImpact,
   ParcelPreview,
   ParcelPreviewRequest,
   ParcelRowGroup,
@@ -33,6 +35,7 @@ export type {
   ParcelTenure,
   Product,
   RowGroup,
+  RowSpan,
   TrellisInterval,
   TrellisPreview,
   TrellisRequest,

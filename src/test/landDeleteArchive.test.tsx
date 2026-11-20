@@ -196,7 +196,9 @@ describe('«Sil»: delete or archive (I-1 .. I-14)', () => {
     expect(within(dialog).getByRole('textbox')).toHaveValue('sınaq');
   });
 
-  test('B-53 / I-1: «Sil» is busy while the counts load; a failed read toasts, no dialog, «Sil» again', async () => {
+  // BW8e3: a failed read opens the archive form, no hard delete without the backend's counts (owner Q524 a, §46; was
+  // a toast and no dialog).
+  test('B-53 / I-1: «Sil» is busy while the counts load; a failed read opens the archive form only', async () => {
     server.use(
       http.get(LINKS, async () => {
         await delay(200);
@@ -211,8 +213,8 @@ describe('«Sil»: delete or archive (I-1 .. I-14)', () => {
     await user.click(button);
     expect(button).toHaveAttribute('aria-busy', 'true');
     await waitFor(() => expect(button).not.toHaveAttribute('aria-busy', 'true'));
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(button).toBeEnabled();
+    const dialog = await screen.findByRole('dialog', { name: ARCHIVE_TITLE });
+    expect(within(dialog).queryByRole('button', { name: 'Sil' })).not.toBeInTheDocument();
   });
 
   test('B-54 / I-11: «İmtina» and «Sil» again: the reason is empty', async () => {

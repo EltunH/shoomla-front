@@ -676,6 +676,8 @@ test('a tenure rejected after the parcel was saved is reported as a partial save
   expect(within(drawer).getByText('fee too high')).toBeInTheDocument();
 });
 
+// BW8e3: the backend's 423 R-19 `{blocks, clips}` and one «Razıyam» (`applyImpact`, owner Q525 a). f1k1 to 80 rows
+// clips Golden only: to 50 the cut would reach Fuji, whose loss makes it a block.
 test('an edit that cuts planted rows asks per planting first (L-23, AN-18)', async () => {
   signInAs('sahib@shoomla.az');
   const { user } = renderApp(ROUTES.parcel('f1k1'));
@@ -684,19 +686,21 @@ test('an edit that cuts planted rows asks per planting first (L-23, AN-18)', asy
   await next(user, drawer);
   const rows = field(drawer, 'land.wizard.rowCount');
   await user.clear(rows);
-  await user.type(rows, '50');
+  await user.type(rows, '80');
   await next(user, drawer);
   await next(user, drawer);
   await clickPrimary(user, drawer, t('common.actions.save'));
 
   const modal = await screen.findByRole('dialog', { name: t('land.impact.title') });
-  // Fuji sits in rows 60–75 only: all of it falls into the removed part.
-  expect(within(modal).getByText(/^Fuji əkməsi 60–75-ci cərgələrdədir/)).toBeInTheDocument();
+  // Golden's last range 76–84 loses rows 81–84.
+  expect(
+    within(modal).getByText(/^Bu kvartal qısalır: Golden əkməsindən 81–84-ci cərgələr ÇIXARILACAQ/),
+  ).toBeInTheDocument();
   await user.click(within(modal).getByRole('button', { name: t('land.impact.cancel') }));
   await waitFor(() =>
     expect(screen.queryByRole('dialog', { name: t('land.impact.title') })).toBeNull(),
   );
-  expect(db.plantings.some((planting) => planting.id === 'e2')).toBe(true);
+  expect(db.plantings.find((planting) => planting.id === 'e1')?.rowRanges.at(-1)?.toRow).toBe(84);
 
   await clickPrimary(user, drawer, t('common.actions.save'));
   await user.click(
@@ -708,9 +712,9 @@ test('an edit that cuts planted rows asks per planting first (L-23, AN-18)', asy
     ),
   );
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-  expect(db.plantings.some((planting) => planting.id === 'e2')).toBe(false);
-  expect(db.parcels.find((parcel) => parcel.id === 'f1k1')?.rowCount).toBe(50);
-  expect(db.parcelHistory.get('f1k1')?.[0]?.note).toBe('cərgə 84 → 50 · qruplar 84×210 → 50×210');
+  expect(db.plantings.find((planting) => planting.id === 'e1')?.rowRanges.at(-1)?.toRow).toBe(80);
+  expect(db.parcels.find((parcel) => parcel.id === 'f1k1')?.rowCount).toBe(80);
+  expect(db.parcelHistory.get('f1k1')?.[0]?.note).toBe('cərgə 84 → 80 · qruplar 84×210 → 80×210');
 });
 
 test('a double click on «Razıyam» sends the edit once', async () => {
@@ -729,7 +733,7 @@ test('a double click on «Razıyam» sends the edit once', async () => {
     await next(user, drawer);
     const rows = field(drawer, 'land.wizard.rowCount');
     await user.clear(rows);
-    await user.type(rows, '50');
+    await user.type(rows, '80');
     await next(user, drawer);
     await next(user, drawer);
     await clickPrimary(user, drawer, t('common.actions.save'));
@@ -763,7 +767,7 @@ test('wizard on a slow machine: a second save or «Razıyam» while one is in fl
     await next(user, drawer);
     const rows = field(drawer, 'land.wizard.rowCount');
     await user.clear(rows);
-    await user.type(rows, '50');
+    await user.type(rows, '80');
     await next(user, drawer);
     await next(user, drawer);
     // Every clock read is 500 ms later: the clicks are further apart than the 400 ms prototype lock.
@@ -975,7 +979,7 @@ describe('S4 request buttons', () => {
     await next(user, drawer);
     const rows = field(drawer, 'land.wizard.rowCount');
     await user.clear(rows);
-    await user.type(rows, '50');
+    await user.type(rows, '80');
     await next(user, drawer);
     await next(user, drawer);
     const save = within(drawer).getByRole('button', { name: t('common.actions.save') });

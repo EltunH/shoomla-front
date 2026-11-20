@@ -101,8 +101,21 @@ export function wizardErrorOf(error: unknown): WizardError {
   if (error.rule === '3.3.5-sections') {
     return { kind: 'step', step: 2, messageKey: 'land.errors.sections' };
   }
+  // The place was taken meanwhile (the select offers only the backend preview's places).
+  if (error.rule === '3.3.5-position') {
+    return { kind: 'field', step: 0, field: 'position', messageKey: 'land.errors.position' };
+  }
   if (error.rule === '3.10.5-fk' && error.field === 'productId') {
     return { kind: 'field', step: 0, field: 'productId', messageKey: 'land.errors.product' };
+  }
+  // A lake switched off since it was picked (the backend checks a sent lake on the create, a changed one on the edit).
+  if (error.rule === '3.10.5-fk' && error.field === 'lakeId') {
+    return { kind: 'field', step: 0, field: 'lakeId', messageKey: 'land.errors.lake' };
+  }
+  // A DTO refusal of the groups names only `rowGroups` (BE app.module.ts:51-57): the empty length the app leaves to
+  // the backend (BR-40) is what it can refuse there.
+  if (error.rule === undefined && error.field === 'rowGroups') {
+    return { kind: 'step', step: 1, messageKey: 'land.errors.rowLengthRequired' };
   }
   const tenure = tenureErrorOf(error);
   if (tenure) return tenure;

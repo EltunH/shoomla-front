@@ -198,6 +198,7 @@ export function StepPlace({ form, parcel, placeLabel, farmName, preview }: StepP
           labelHint={t('land.wizard.positionHint')}
           size="large"
           hint={t('land.wizard.positionNote', vars)}
+          error={fieldError(errors.position)}
         >
           {(control) => (
             <Select
@@ -218,7 +219,12 @@ export function StepPlace({ form, parcel, placeLabel, farmName, preview }: StepP
           )}
         </Field>
       )}
-      <Field label={t('land.wizard.lake')} labelHint={t('land.wizard.lakeHint')} size="large">
+      <Field
+        label={t('land.wizard.lake')}
+        labelHint={t('land.wizard.lakeHint')}
+        size="large"
+        error={fieldError(errors.lakeId)}
+      >
         {(control) => (
           <Select {...control} {...form.register('lakeId')}>
             <option value="">{t('land.wizard.lakeNone')}</option>

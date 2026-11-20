@@ -28,6 +28,7 @@ import type {
   CreateParcelRequest,
   ParcelPreviewRequest,
   TimelineGroup,
+  TrellisWriteRequest,
   UpdateParcelRequest,
   UpdateTenureRequest,
 } from '../types';
@@ -174,12 +175,19 @@ export const landApi = {
     }),
   create: (body: CreateParcelRequest) =>
     apiRequest('/parcels', parcelSchema, { method: 'POST', body }),
+  /** Wizard step 4 after the create (owner Q526 a). NOT IN BACKEND YET (BR-41, AN-128), mocked in MSW. */
+  writeTrellis: (parcelId: string, body: TrellisWriteRequest) =>
+    apiCommand(`/parcels/${id(parcelId)}/trellis`, { method: 'POST', body }),
   update: (parcelId: string, body: UpdateParcelRequest) =>
     apiRequest(`/parcels/${id(parcelId)}`, parcelSchema, { method: 'PATCH', body }),
-  /** The linked records that decide delete or archive (AN-17). NOT IN BACKEND YET, mocked in MSW. */
+  /** The linked records that decide delete or archive (AN-17). NOT IN BACKEND YET (BR-35), mocked in MSW. */
   links: (farmId: string, parcelId: string) =>
     apiRequest(`/parcels/${id(parcelId)}/links`, parcelLinksSchema, { query: { farmId } }),
-  /** Hard delete of an unlinked kvartal; 409 `LOCKED` with the counts otherwise (AN-17). */
+  /**
+   * Hard delete; the backend answers 200 with the row and takes the plantings and their losses with it (BR-35), so the
+   * app offers it only with the backend's zero counts (owner Q524 a); 422 `3.3.5-fuel` while a pending work row has
+   * fuel issued to the kvartal.
+   */
   remove: (farmId: string, parcelId: string) =>
-    apiCommand(`/parcels/${id(parcelId)}`, { method: 'DELETE', query: { farmId } }),
+    apiRequest(`/parcels/${id(parcelId)}`, parcelSchema, { method: 'DELETE', query: { farmId } }),
 };

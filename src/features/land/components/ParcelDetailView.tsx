@@ -11,9 +11,9 @@ import {
   useTerm,
 } from '@/features/farm-scope';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { isApiError } from '@/shared/api';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, Card, ErrorState, ListSkeleton, toast } from '@/shared/ui';
+import { Button, Callout, Card, ErrorState, ListSkeleton } from '@/shared/ui';
 import { landApi } from '../api/landApi';
 import { useParcelQuery, useParcelTenureQuery, useProductsQuery } from '../api/useLandQueries';
 import { useParcelLabel } from '../hooks/useParcelLabel';
@@ -33,7 +33,7 @@ import { EmptySectionChips, ParcelRowList } from './ParcelRowList';
 import { ParcelWizard } from './ParcelWizard';
 import { SortFinder } from './SortFinder';
 
-type Dialog = 'none' | 'edit' | { links: ParcelLinks };
+type Dialog = 'none' | 'edit' | { links: ParcelLinks | null };
 
 // Detail card actions (prototype L499-501): 12px, 8px 13px, 8px radius, 13px icons.
 const ACTION = 'gap-1.5 rounded-lg px-[13px] py-2';
@@ -113,6 +113,8 @@ export type ParcelPlantingSlots = {
    */
   onReplant?: ((loss: ParcelRowLoss, kvartalName: string) => void) | undefined;
   onVoid?: ((loss: ParcelRowLoss) => void) | undefined;
+  /** The sort name of a planting by its id, for the edit's impact list (the backend's 423 names plantings by id). */
+  plantingName?: ((plantingId: string) => string | undefined) | undefined;
 };
 
 /** The row card «MATERİALLAR — cərgənin payı» (P:728-753) from the materials module, like `ParcelFieldSlot`. */
@@ -164,13 +166,15 @@ function ParcelDetail({
   const [dialog, setDialog] = useState<Dialog>('none');
   const { row } = useSelectedRow(parcel.rowCount);
   const navigate = useNavigate();
-  // «Sil» reads the linked records first (AN-17, P:13225-13231): busy meanwhile; a failed read only toasts.
+  // «Sil» reads the linked records first (AN-17, P:13225-13231): busy meanwhile. A failed read (NOT IN BACKEND YET,
+  // BR-35) opens the archive form: the backend's delete takes the plantings with it, so no hard delete without the
+  // counts (owner Q524 a, §46).
   const linksRead = useInFlight();
   const openDelete = () =>
     linksRead.run(() =>
       landApi.links(parcel.farmId, parcel.id).then(
         (links) => setDialog({ links }),
-        (error: unknown) => toast.error(t(errorMessageKey(error))),
+        () => setDialog({ links: null }),
       ),
     );
   // The orchard's words and fruit names may still be on their way (a kvartal URL under «Bütün bağlar»): wait, so
@@ -290,6 +294,7 @@ function ParcelDetail({
           tenure={tenure.data}
           onClose={() => setDialog('none')}
           onSaved={() => setDialog('none')}
+          plantingName={plantings.plantingName}
         />
       )}
       {typeof dialog === 'object' && (

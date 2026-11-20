@@ -2,25 +2,28 @@ import { useTranslation } from 'react-i18next';
 import type { ParcelPreview } from '@/features/land/types';
 import { formatHectares, formatNumber } from '@/shared/lib/format';
 
-/** CƏRGƏ / SAHƏ / AĞAC (TƏXMİNİ) from the backend preview (P:5509-5513, P:5720-5723; AN-15). */
+/**
+ * CƏRGƏ / SAHƏ / AĞAC (TƏXMİNİ) from the backend preview (P:5509-5513, P:5720-5723; AN-15). Without its answer (NOT IN
+ * BACKEND YET, BR-08) each figure is «—» (owner Q455 note), never a frontend sum.
+ */
 export function ParcelSummary({ preview }: { preview: ParcelPreview | undefined }) {
   const { t } = useTranslation();
   const items = [
     {
       label: t('land.wizard.summaryRows'),
-      value: formatNumber(preview?.rowCount ?? 0),
+      value: preview ? formatNumber(preview.rowCount) : '—',
       tone: 'text-ink',
     },
     {
       label: t('land.wizard.summaryArea'),
-      value: t('land.wizard.hectares', {
-        value: formatHectares(preview?.areaM2 ?? 0, { digits: 2 }),
-      }),
+      value: preview
+        ? t('land.wizard.hectares', { value: formatHectares(preview.areaM2, { digits: 2 }) })
+        : '—',
       tone: 'text-ink',
     },
     {
       label: t('land.wizard.summaryTrees'),
-      value: formatNumber(preview?.treeCount ?? 0),
+      value: preview ? formatNumber(preview.treeCount) : '—',
       tone: 'text-brand-700',
     },
   ];

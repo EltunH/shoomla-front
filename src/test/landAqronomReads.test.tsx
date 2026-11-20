@@ -186,11 +186,13 @@ test('B-16: the mock answers Aqronom’s land reads and refuses its writes', asy
     '/varieties?farmId=f1',
   ])
     expect((await fetch(`${v1}${path}`, { headers })).status, path).toBe(200);
+  // The parcel writes take their farm in the body (BW8e3, drift #11 and #16 gone): still the Aqronom's 403.
+  const farmBody = JSON.stringify({ farmId: 'f1' });
+  expect((await fetch(`${v1}/parcels`, { method: 'POST', headers, body: farmBody })).status).toBe(
+    403,
+  );
   expect(
-    (await fetch(`${v1}/parcels?farmId=f1`, { method: 'POST', headers, body: '{}' })).status,
-  ).toBe(403);
-  expect(
-    (await fetch(`${v1}/parcels/f1k1?farmId=f1`, { method: 'PATCH', headers, body: '{}' })).status,
+    (await fetch(`${v1}/parcels/f1k1`, { method: 'PATCH', headers, body: farmBody })).status,
   ).toBe(403);
   // The tenure write takes its farm in the body (BW8e2, drift #14 gone): still the Aqronom's 403.
   expect(

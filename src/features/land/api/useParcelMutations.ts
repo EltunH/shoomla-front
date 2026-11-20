@@ -4,6 +4,7 @@ import type {
   Parcel,
   ParcelTenure,
   TenureFields,
+  TrellisWriteRequest,
   UpdateParcelRequest,
 } from '../types';
 import { materialKeys } from '@/features/materials';
@@ -33,6 +34,16 @@ export function useCreateParcelMutation(farmId: string) {
   });
 }
 
+/** Wizard step 4 of a created kvartal (owner Q526 a): its field material, so the materials reads refresh after it. */
+export function useWriteTrellisMutation(farmId: string) {
+  const invalidate = useInvalidateFarmLand(farmId);
+  return useMutation({
+    mutationFn: ({ parcelId, body }: { parcelId: string; body: TrellisWriteRequest }) =>
+      landApi.writeTrellis(parcelId, body),
+    onSettled: invalidate,
+  });
+}
+
 export function useUpdateParcelMutation(farmId: string) {
   const queryClient = useQueryClient();
   const invalidate = useInvalidateFarmLand(farmId);
@@ -44,8 +55,8 @@ export function useUpdateParcelMutation(farmId: string) {
       parcel: Parcel;
       body: Omit<UpdateParcelRequest, 'farmId' | 'updatedAt'>;
     }) => landApi.update(parcel.id, { ...body, farmId, updatedAt: parcel.updatedAt }),
-    // Also after a failure: a 409 STALE_UPDATE means what is on screen is out of date. An impact answer clips or
-    // moves plantings, so their cache goes too (`plantingKeys.farm`, spelled out: plantings imports land).
+    // Also after a failure: a 409 STALE_UPDATE means what is on screen is out of date. A confirmed impact clips or
+    // deletes plantings, so their cache goes too (`plantingKeys.farm`, spelled out: plantings imports land).
     onSettled: () =>
       Promise.all([
         invalidate(),

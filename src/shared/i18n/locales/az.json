@@ -1489,7 +1489,8 @@
         "workEntries": "{{n}} iş qeydi",
         "materials": "{{n}} material",
         "financeRecords": "{{n}} maliyyə qeydi"
-      }
+      },
+      "noLinks": "Bağlı qeydlərin sayı alınmadı, ona görə {{term}} silinmir, arxivə keçir: siyahılarda və yeni qeyd formalarında görünmür, köhnə hesabatlarda və mayada qalır. Geri qaytarmağı yalnız Sahib və Menecer edə bilər."
     },
     "wizard": {
       "newTitle": "Yeni {{term}}",
@@ -1636,7 +1637,8 @@
         "KG": "kq",
         "LITRE": "litr",
         "SET": "dəst"
-      }
+      },
+      "trellisPartial": "{{Term}} yaradıldı, materialı (4-cü addım) isə yazılmadı."
     },
     "errors": {
       "rowLength": "Ağac sayı bu uzunluğa sığmır: uzunluq ən azı «ağac / cərgə × ağac arası» olmalıdır. Uzunluğu artırın və ya ağac sayını azaldın.",
@@ -1645,7 +1647,10 @@
       "locked": "Bu dəyişiklik əkilmiş cərgələrə toxunur — hələlik belə redaktə edilə bilməz. Əvvəl əkmələri dəyişin.",
       "owner": "Bu torpaq sahibi artıq aktiv deyil — başqasını seçin.",
       "shareLeaseMoney": "Server hələ «İcarə (pai)» üçün haqq və ödəniş qrafikini qəbul etmir — hələlik haqqı boş saxlayın.",
-      "leaseAmount": "Bu məbləğ sistemin saxlaya biləcəyindən böyükdür — haqqı və ya müqavilə sahəsini azaldın."
+      "leaseAmount": "Bu məbləğ sistemin saxlaya biləcəyindən böyükdür — haqqı və ya müqavilə sahəsini azaldın.",
+      "position": "Bu yer artıq yoxdur — yeri yenidən seçin.",
+      "lake": "Bu göl artıq aktiv deyil — başqasını seçin.",
+      "rowLengthRequired": "Server hələ uzunluğu boş cərgə qrupunu qəbul etmir — hələlik hər qrupa uzunluq yazın."
     },
     "rowsCount": "{{value}} cərgə",
     "treesCount": "{{value}} ağac",
@@ -1704,13 +1709,15 @@
       "intro": "Aşağıda hər əkməyə nə olacağı yazılıb. «Razıyam» bassanız, dəyişiklik yadda saxlanacaq və əkmələr buna uyğunlaşdırılacaq (hamısı Audit jurnalına yazılır). «Geri qayıt» bassanız heç nə dəyişməyəcək.",
       "cancel": "Geri qayıt — heç nə dəyişməsin",
       "apply": "Razıyam — tətbiq et və saxla",
-      "oneRow": "{{row}}-ci cərgədə",
-      "rowRange": "{{from}}–{{to}}-ci cərgələrdə",
-      "clip": "{{variety}} əkməsi {{ranges}}dir; bu {{term}} üçün yeni cərgə sayı: {{rows}}. {{rows}}-dən sonrakı cərgələr bu əkmədən ÇIXARILACAQ (ağac sayı da azalacaq); 1–{{rows}} arası hissə toxunulmaz qalır.",
-      "delete": "{{variety}} əkməsi {{ranges}}dir; bu {{term}} üçün yeni cərgə sayı: {{rows}}. Bu əkmənin BÜTÜN cərgələri silinən hissəyə düşür — əkmə qeydi tamam SİLİNƏCƏK (ağacları ilə birlikdə).",
-      "section": "{{variety}} — {{section}} hədəfli əkmə: {{term3}} quruluşu dəyişir — yeni hədəf seçin",
-      "sectionOption": "{{section}} ({{length}} m)",
-      "deletePlanting": "Əkməni sil"
+      "clip": "Bu {{term}} qısalır: {{variety}} əkməsindən {{cut}} ÇIXARILACAQ (ağac sayı da azalacaq); {{keep}} toxunulmaz qalır.",
+      "delete": "Bu {{term}} qısalır: {{variety}} əkməsinin bütün cərgələri ({{cut}}) silinən hissəyə düşür — əkmə qeydi tamam SİLİNƏCƏK (ağacları ilə birlikdə).",
+      "row": "{{row}}-ci cərgə",
+      "rows": "{{from}}–{{to}}-ci cərgələr",
+      "blockedTitle": "Bu dəyişiklik saxlanıla bilməz",
+      "blockedIntro": "Dəyişiklik aşağıdakı əkmələrə toxunur və onları özü dəyişə bilməz. Əvvəl bu əkmələri Əkmələr bölməsində dəyişin və ya silin. «Geri qayıt» bassanız heç nə dəyişməyəcək.",
+      "blockProduct": "Əkmələr dururkən meyvə dəyişdirilmir: bu {{term}} üzərində {{count}} əkmə var.",
+      "blockSection": "{{variety}} əkməsi ({{rows}}): hədəf {{term3}} artıq yoxdur və ya bu cərgələrə çatmır — əkmə dururkən {{term3}} bölgüsü dəyişdirilmir.",
+      "blockAnchored": "{{variety}} əkməsindən {{rows}} kəsilir, amma bu əkməyə itki qeydi bağlıdır — itki qeydi dəyişməsin deyə kəsilmir."
     },
     "paging": {
       "show": "Göstər — {{count}} {{term}}",
@@ -1721,7 +1728,8 @@
       "body": "{{farm}} — {{name}} silinəcək.",
       "note": "Bu {{term}} üçün bağlı qeyd yoxdur, ona görə tam silinir.",
       "confirm": "Sil",
-      "done": "{{name}} silindi."
+      "done": "{{name}} silindi.",
+      "fuel": "{{Term}} silinmədi: yanacaq verilmiş, hələ tamamlanmamış iş qeydi var ({{docs}}). Əvvəl o işi tamamlayın."
     }
   },
   "plantings": {

@@ -1,3 +1,5 @@
+import { skipToken, useQuery } from '@tanstack/react-query';
+import { plantingKeys, plantingsApi } from '../api/plantingsApi';
 import { usePlantingsQuery, useVarietiesQuery } from '../api/usePlantingQueries';
 import type { Planting } from '../types';
 import { useActiveParcels, useArchivedParcels } from './useActiveParcels';
@@ -54,4 +56,18 @@ export function useParcelPlantings(farmId: string) {
       plantings.retry();
     },
   };
+}
+
+/**
+ * The sort name each planting of the orchard stored, by the planting's id: the land edit's impact list (BW8e3, the
+ * backend's 423 R-19 names plantings by id only). The orchard's planting list (`usePlantingsQuery`'s request, shared).
+ * `farmId` null («Bütün bağlar», where nothing is edited): nothing is read.
+ */
+export function usePlantingNames(farmId: string | null) {
+  const { data } = useQuery({
+    queryKey: plantingKeys.list(farmId ?? ''),
+    queryFn: farmId === null ? skipToken : ({ signal }) => plantingsApi.list(farmId, signal),
+  });
+  const names = new Map((data ?? []).map((planting) => [planting.id, planting.varietyName]));
+  return (plantingId: string) => names.get(plantingId) ?? undefined;
 }

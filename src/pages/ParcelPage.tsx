@@ -11,6 +11,7 @@ import {
   plantingPermissions,
   ReplantDialog,
   usePlantingDrawer,
+  usePlantingNames,
 } from '@/features/plantings';
 import { MODULE_PATHS } from '@/shared/config/routes';
 
@@ -20,6 +21,7 @@ export function ParcelPage() {
   const access = useAccess();
   const { farmId } = useSelectedFarm();
   const plantingDrawer = usePlantingDrawer(farmId);
+  const plantingName = usePlantingNames(farmId);
   // The row card's loss buttons open the Əkmələr dialogs (P:722-723, owner Q57 a / OQ-36).
   const [replant, setReplant] = useState<{ loss: ParcelRowLoss; kvartalName: string } | null>(null);
   const [voiding, setVoiding] = useState<ParcelRowLoss | null>(null);
@@ -45,6 +47,7 @@ export function ParcelPage() {
             ? (loss, kvartalName) => setReplant({ loss, kvartalName })
             : undefined,
           onVoid: canPlant ? setVoiding : undefined,
+          plantingName,
           varieties: (parcel) => (
             <ParcelVarieties
               farmId={parcel.farmId}
