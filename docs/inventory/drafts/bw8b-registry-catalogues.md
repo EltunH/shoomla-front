@@ -1,6 +1,6 @@
 # BW8b - Registry catalogues move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20), docs only. Nothing built, no tests written, nothing run. Written while another agent was
+Status: draft (2026-11-20). BW8b1 built 2026-11-20 (see «BW8b1» below); BW8b2 .. BW8b5 not built. Written while another agent was
 editing `src/`: every `src/` line number below was read on 2026-11-20 from the working tree (with
 `src/features/registry/api/materialsApi.ts` and `src/features/materials/api/materialsApi.ts` modified and uncommitted);
 grep again before editing.
@@ -442,6 +442,20 @@ asserted on the wire (method, path, query keys, body keys = the openapi set) and
 entry left for it). «mock» rows are asserted with `send(...)` against the handler.
 
 ### BW8b1 - shared layer + units (19 rows; drift #21, #22, #47, #71)
+
+**Built 2026-11-20 (BW8b1):** all 19 rows, tests `src/test/registryCatalogBW8b1.test.tsx` (test name = row id; 18 red
+first, 19 green), live run `scripts/parity/s3-bw/bw8b1-app.mjs` (outputs `scripts/parity/s3-bw/out/bw8b1-app-*.txt`).
+Owner questions on their «Tövsiyəm»: Q494 a (= Q-BW8b-2), Q496 b (= Q-BW8b-4); Q346 b (long names in the tab, shorts in
+pickers). Drift removed: #47, #71, and #1, #2, #3, #5, #6, #7, #8 (the shared `remove` sends `?farmId` for every
+per-farm catalogue, so B2 .. B5 no longer own them); #21, #22 re-tagged `pending` (BR-25 / BR-30). Shared layer:
+`catalogApi` reads every page (`limit` 100), a create carries the open form's `clientUuid` (`useClientUuid`, new
+after a save; the tasks / varieties / materials creates too), a PATCH carries the selected orchard's `farmId` (units
+none), a DELETE `?farmId`; an impact 404 asks the plain confirm; a delete drops the gone row's impact / usage reads instead of refreshing them (no 404). Mock lists of loss reasons, product categories and fin
+categories answer paged (`respond.ts` `paged`). Labels: `src/features/registry/systemLabels.ts`
+(`registry.system.units.<KEY>`). Interim until BW8b4 / BW8b5: the task and material unit pickers show a system unit's
+short and still send the text; the other mocks keep their stored az unit texts (`src/mocks/units.ts` `unitTexts`).
+Not built (no B1 row): Q498 (= Q-BW8b-6), so a user unit «kq» next to the system «Kilogram» is accepted (the mock, as
+the backend, compares the stored English name).
 
 | #     | input / action                                                                                                   | expected result                                                                                                                                   | source                                                                                                                                     | test  |
 | ----- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----- |

@@ -365,3 +365,7 @@ Owner Q340 b / W8-26: the Manager reads farm settings (Sahib writes, `canWriteSe
 pay day (`canWriteSalary` = Sahib, Mühasib): the staff form keeps the fields disabled with a hint (Q469 a); a back-dated
 hire / leave day comes back as the backend's 403 `3.10.5-pending-salary` under the field (Q470 a, AN-282). The
 settings read-only text is its own (Q468 a). Tests `src/test/registryManagerBw4.test.tsx`.
+
+## Backend contract (BW8b)
+
+- BW8b1 (2026-11-20): the catalogue frame and «Vahidlər» follow openapi `/v1/units` (paged lists, `clientUuid` on creates, `farmId` on per-farm PATCH / DELETE, system rows by `systemKey` through `src/features/registry/systemLabels.ts`, owner Q494 a, Q496 b, Q346 b); draft `docs/inventory/drafts/bw8b-registry-catalogues.md`.
