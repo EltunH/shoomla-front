@@ -2249,6 +2249,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
 - Tövsiyəm: a (limit istifadəçinin yüklədiyini qorumaq üçündür; mock-un böyüməsi real böyüməni gizlədir). Built: b
   (dəyişməyib — limit qaydası sizindir). Built: b — BW8c2 ümumi limiti 912 -> 914 KB qaldırdı (`62195ec`, 911,7 -> 912,7 KB; 2026-11-20).
   Built: b — BW8c4 ümumi limiti 914 -> 916 KB qaldırdı (`89d6057`, 913 -> 914,1 KB; 2026-11-20).
+  Built: b — BW8d3 ümumi limiti 916 -> 918 KB qaldırdı (`a1c75b1`, 915,9 -> 916,2 KB; 2026-11-20).
 - Cavab:
 
 ### Q506 - Backend-in TARA maliyyə kateqoriyasının Azərbaycanca adı
@@ -2380,21 +2381,21 @@ Mənbə: `docs/inventory/drafts/bw8c-parties-employees.md` (67 sətir), `docs/in
 
 - Kontekst: sıra məsafəsi, tara / lot xəbərdarlıq günləri, norma pəncərəsi, terminologiya backend-də yoxdur (BW8d qaralaması).
 - a) hər biri öz PATCH-ında ayrıca göndərilir, `pending` (BR gələnə qədər mock); b) yalnız oxunur.
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (BW8d3, 2026-11-20; terminologiya, sıra məsafəsi, başlanğıc nöqtəsi, tara / lot günləri, norma pəncərəsi — hər biri öz PATCH-ında tək, 7 `pending` drift qeydi, `defaultStartPoint` də daxil).
 - Cavab:
 
 ### Q516 - Tənzimləmə sahəsi boşaldılanda
 
 - Kontekst: backend null qəbul etmir, default qaytarmır (BW8d qaralaması).
 - a) sahə xətası + AN-290 (null = default); b) köhnə dəyər qalır.
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (BW8d3, 2026-11-20; backend-in sahələrində boş = «Bu sahə məcburidir», sorğu getmir; AN-290 yazıldı; backend-də olmayan tənzimləmələrdə mock null = default saxlayır).
 - Cavab:
 
 ### Q517 - Yanacaq tolerantlığı
 
 - Kontekst: backend tam ədəd istəyir (BW8d qaralaması).
 - a) yalnız tam ədəd + AN-291; b) onluq, backend dəyişsin.
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (BW8d3, 2026-11-20; 0..100 tam ədəd, oxuma və mock da; AN-291 yazıldı).
 - Cavab:
 
 ### Q518 - Maaş başlanğıcını kim / nə vaxt yazıb

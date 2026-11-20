@@ -1,7 +1,7 @@
 # BW8d - Farm scope, farm settings and users move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20). BW8d1 and BW8d2 (Z-20) built 2026-11-20 (see their paragraphs below); BW8d3 .. BW8d5 not
-built. Every `src/` line
+Status: draft (2026-11-20). BW8d1, BW8d2 (Z-20) and BW8d3 built 2026-11-20 (see their paragraphs below); BW8d4 .. BW8d5
+not built. Every `src/` line
 number was read on 2026-11-20 from the working tree while other files were uncommitted; grep again before editing.
 Folds in Z-20 (`docs/inventory/drafts/z20-lock-delegate-notice.md`, owner questions Q501 .. Q504) and lists the overlaps
 with the role editor (`docs/inventory/drafts/registry-role-editor-re.md`, Q481 .. Q492). The auth transport (refresh
@@ -302,6 +302,43 @@ the last test fix); e2e 41 passed, 1 failed under the full run's load (`e2e/regi
 after a reload; nothing of Z-20) and passed alone; bundle 915.9 / 916 KB gzip (0.1 KB left), no raise.
 
 ### BW8d3 - settings write and salary start (15 rows; drift #1 .. #8)
+
+**Built 2026-11-20 (BW8d3):** all 15 rows, tests `src/test/contractBW8d3.test.tsx` (the standing brief's name
+instead of `settingsContractBw8d3`; test name = row id; 24 tests written first: 14 red on the code before the slice, 10
+already held: D3-1 (the norm body was already exact), D3-4 (the chip and its 422 toast), D3-5 and D3-6 below-norm (these
+keys still had their BW8d entries), D3-9 dose / norm, D3-11, D3-12, D3-13), live run `scripts/parity/s3-bw/bw8d3-app.mjs` (outputs
+`scripts/parity/s3-bw/out/bw8d3-app-1280.txt`, `-390.txt`: every write's body = the openapi key set or one pending key
+alone, the only 4xx the intended salary start 422, no overflow, the Mühasib and the Menecer read only). Verify step 1:
+drift #1 .. #8 deleted first; 14 existing tests then failed on the guard's 422 (landTermToggleLf1 8, registrySettingsRs4a
+4, registrySettingsPayRs4b 2); then seven `pending` body entries were added (`terminologyL2`, `terminologyL3`,
+`defaultStartPoint` (new: the app sent it and the guard refused it; the recording had never edited the row),
+`defaultRowSpacingCm`, `taraWarnDays`, `lotWarnDays`, `belowNormWindowDays`; notes name BR-06 / BR-07 / AN-269);
+`grep -c "slice: 'BW8d'"` 15 → 7. Owner questions on their «Tövsiyəm»: Q515 a (Q-BW8d-1), Q516 a (Q-BW8d-2), Q517 a
+(Q-BW8d-3); AN-290 and AN-291 filed in `docs/API_NEEDS.md`. Code: `FarmSettingsPatch` is
+`Omit<ApiBody<'/v1/farm-settings', 'patch'>, 'farmId' | 'updatedAt'>` plus the pending keys, so a declared key is never
+null at typecheck; the salary start body is `ApiBody<'/v1/farm-settings/salary-start', 'put'>`; `fuelTolPct` is
+`z.number().int()` (settles BW8d1's Q517 note). `SettingsView`: the wage rows send `wagePayPeriod` /
+`wagePayWeekday`; every numeric field (backend and pending) makes blank the field error «Bu sahə məcburidir»
+(`validation.required`, existing key); the fuel row parses a whole number 0..100 (disabled «tezliklə» as before, Q339 b;
+`errors.percent` removed with its last reader); the lease days take the backend range 1..366. `SalaryStartRow`: a 409
+DUPLICATE closes the confirm and toasts «Bu bağın başlanğıc ayı artıq yazılıb.» (the re-read shows the month); a 422
+`3.16.5-salary-start` closes it and shows «{min} – {max} arası ay seçin.» under the month field from
+`details {min, max}` (cleared on the next edit); any other error keeps the dialog with the toast (as before). Mock
+(`handlers/farmSettings.ts`): the PATCH takes the backend keys non-null in their ranges and stores the wage schedule under
+its own `payPeriod` / `payDay`; the pending keys keep null = default; a PATCH naming no setting 422 `3.16.5-empty`;
+salary start as BE `farm-settings.service.ts:415-469` (same month 200 unchanged, another 409 DUPLICATE rule
+`3.16.5-salary-start` `details {field, farmId, salaryStartMonth}`, then the window 36 back .. the current month 422
+`details {field, min, max}`). Flipped tests: registrySettingsPayRs4b period / day pick (same intent: the backend's key
+names); registrySettingsRs4a lease «0» / «-3» / «abc» / «12.5» (same intent: the range text 1..366), the mock PATCH rule
+list (same intent: backend names, + fuel 1.5 and lease 367), «empty = back to the default» and the mock's «null =
+default» (changed intent: Q516, built on «Tövsiyəm» a, no «Cavab:»; the mock test now checks null refused on a backend
+key and kept as the default on a pending one); landTermToggleLf1 (8) green again unchanged with the pending entries.
+Deviations: D3-4 used the level-2 chip «Parsel» (the draft's «Blok» is the level-3 alternative; D3-5 uses «Blok» on
+level 3); D3-10 on a typed row shows the stale text under the field (TypedSetting's rule since RS4a), on an option row the
+toast; the start point and the level names still send null for a blank (pending keys, Q337 a; BR-06 / BR-07 decide);
+the lease range 1..366 is not in the draft (openapi). Full suite 180 files / 2806 tests (exit 0); e2e 42 passed
+(`e2e/registry.spec.ts:34` passed in both projects this time); bundle 916.2 KB gzip over 916: raised to 918 in its own
+commit `a1c75b1` (Q500 Built line).
 
 | #     | input / action                                                                 | expected result                                                                                                                                                    | source                                   | test  |
 | ----- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- | ----- |
