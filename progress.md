@@ -77,6 +77,18 @@ Session 2026-11-20 (owner: never stop, questions to MORNING_QUESTIONS from Q481 
   equal to /forgot-password, no overflow. Mock: per-user password, seeded links `demo-invite-aysel`, `demo-reset-sahib`,
   `demo-expired`. Bundle 901.8 / 902 KB. BW3b (tara deposit, Q467 defaults) given to a worker-deep agent; BW8b draft
   (registry catalogues) to a docs agent.
+- BW3b built: `9786da9` bundle 902 -> 904, `1fe106c` tara deposit in the kassa (Q467 defaults, mock only, BR-50),
+  `materialsTaraDepositBw3b` 11 (11 red). Pushed `75d06f8` (2510 unit, 42 e2e) + wiki ingest `a60c06b`.
+- BW8b1 built: `0de218e` bundle 905, `ddc1fa5` catalogue layer + units on the contract (clientUuid per form, farmId on
+  PATCH / DELETE, all pages, system label map `src/features/registry/systemLabels.ts`; drift 76 -> 65 BW8b + 2 pending),
+  `registryCatalogBW8b1` 19 (18 red), full 2529 / 2529. Regression found in its report: task / material unit pickers send
+  the label in the UI language -> fixed in AU-fix.
+- Drafts: Z-20 (`z20-lock-delegate-notice.md`, Q501 .. Q504), AU pre-gate readers (`au-pregate-readers.md`: AU-R1
+  deactivated party not selected, AU-R2 quick add generic error; Q505). AU-fix slice (AU-R1, AU-R2, unit text) given to
+  a worker-deep agent. Not pushed since `75d06f8`.
+- NEXT after AU-fix: BW8b2 (loss reasons, product categories, products; brief template in the scratchpad `bw8b-brief.md`
+  is lost after a reboot: re-write from `docs/inventory/drafts/bw8b-registry-catalogues.md`), BW8b3 .. BW8b5, then Z-20,
+  the role editor RE1 .. RE5, the BW group gate.
 - Backend re-checks in drafts: BW6 (`reset-password` answers 200 `{passwordSet}`, 422 `details.requirements[]`, policy
   min 8 only in `.env.example`); BW3b (the backend has no tara deposit at all: built on the mock with the BR-50 shape).
 - Role editor (Q458 b + Müzakirə 1a .. 1f) inventory draft given to a docs-only agent:
