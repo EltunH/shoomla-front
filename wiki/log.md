@@ -1617,3 +1617,9 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   `contractAreaM2` (was `leaseAreaM2`), landowner name from `ownerName` (no `/parties` join; Agronomist's landowner read
   now 403), field errors for `3.10.5-fk`, `3.4.5-owner`, `3.4.5-period`, `3.4.4-1`; wizard tenure-only edits now save.
   Q523 a, Q581 a built. Tests contractBW8e2 36, full 3037 + 2 explained, e2e 42; bundle 927.8 / 929.
+
+## [2026-11-21] build | BW8e3: kvartal writes on the contract
+- [[Orchards and Land]] create (no `null` keys, one `clientUuid` per open wizard, step 4 material as its own request),
+  edit, 423 impact dialog (clip list with one «Razıyam», blocks without it; seat move to AN-292), archive and delete
+  (200 with the row, `3.3.5-fuel` toast) on the backend contract (`1c3be97` bundle 932, `d4d9bd6`, `8ac9068`). Q523 ..
+  Q526 built. Tests contractBW8e3 28, full 3067, e2e 42; BW8e drift 0 (3 entries + trellis route pending BR).

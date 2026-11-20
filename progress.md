@@ -96,8 +96,13 @@ tests 60/60). BW8e1 pushed `64f4e9e` (first push attempt failed in pre-push, out
 passed verify + e2e 42: treated as a flake). BW8e2 built `fd07e00` `08ed45a` (tenure card, schedule, write; contractBW8e2
 36, 28 red; full 3037/3039 with C1-19 fixed after and registry R1 a load flake; e2e 42; drift BW8e 9 -> 7; Agronomist
 landowner read now 403 because the card sends `ownerName` (draft §6, E2-2); bug fixed: wizard saved no tenure-only edit
-(stale `dirtyFields`); Q581 a; session re-ran 5 files 134/134). Bundle 927.8 / 929. Next: BW8e3 (bundle headroom 1.2 KB;
-create body `trellis` / null drift #16 #17; nested `tenure` errors come back only as `field: 'tenure'`), BW8e4 (never a hard parcel delete without backend zero counts), BW8f.., BW8g.., BW8h.., BW8j.., then the BW group gate.
+(stale `dirtyFields`); Q581 a; session re-ran 5 files 134/134). Bundle 927.8 / 929. BW8e2 pushed `da83dde` (3039, e2e 42).
+BW8e3 built `1c3be97` (bundle 932) `d4d9bd6` `8ac9068` (create / edit / impact dialog / archive / delete on the
+contract; contractBW8e3 28, 20 red; full 3067; e2e 42; drift BW8e 7 -> 0, #6 #12 #18 + `POST /parcels/{id}/trellis`
+pending; Q523 .. Q526 built; AN-292 seat movement; session re-ran 5 files 120/120). Real-backend note: step 4 material
+write has no backend route until BR-41, so every create shows the «materialı yazılmadı» toast there. Known, pre-existing:
+after delete the open detail re-reads the deleted parcel (5 x 404) before going to the list. Next: BW8e4 (wizard lake
+`active=true` must use mock `LAKES[].archived`, edit must still name an archived lake; E3-7 / E3-8), BW8e4 (never a hard parcel delete without backend zero counts), BW8f.., BW8g.., BW8h.., BW8j.., then the BW group gate.
 Dead code seen: `useAllParcelsQuery` has no caller. Known:
 `useQuickParty` new `clientUuid` per call; `useSimilarNames` 30 s cache keeps an empty answer for a typed name.
 

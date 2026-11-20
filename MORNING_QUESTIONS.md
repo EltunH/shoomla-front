@@ -2287,6 +2287,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   Built: b — RE3 ümumi limiti 920 -> 923 KB qaldırdı (`c278d3b`, 921,9 KB; 2026-11-20).
   Built: b — RE4 ümumi limiti 923 -> 926 KB qaldırdı (`fc847e3`, 924,1 KB; 2026-11-20).
   Built: b — RE5 ümumi limiti 926 -> 929 KB qaldırdı (`50961ab`, 926,7 KB; 2026-11-20).
+  Built: b — BW8e3 ümumi limiti 929 -> 932 KB qaldırdı (`1c3be97`, 929,6 KB; 2026-11-21).
 - Cavab:
 
 ### Q506 - Backend-in TARA maliyyə kateqoriyasının Azərbaycanca adı
