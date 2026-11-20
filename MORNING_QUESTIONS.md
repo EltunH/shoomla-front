@@ -2308,3 +2308,120 @@ AU-R2 prototip kimi düzəlir (sual yoxdur), AU-R1 seçim istəyir.
   c) bu formadan aktiv etmək düyməsi.
 - Tövsiyəm: a (söndürülmüş sətir yeni seçimə təklif olunmur, R-25). Built: a (AU-fix, 2026-11-20).
 - Cavab:
+
+## BW8c tərəflər / işçilər və BW8d bağ / tənzimləmə / istifadəçilər — 2026-11-20
+
+Mənbə: `docs/inventory/drafts/bw8c-parties-employees.md` (67 sətir), `docs/inventory/drafts/bw8d-farm-settings-users.md`
+(85 sətir; BW8d2 = Z-20). Hamısında Built: hələ yox — slice-lar bu tövsiyələrlə qurulacaq.
+
+### Q507 - Tərəflər siyahısının sırası
+
+- Kontekst: backend adla sıralayır, `sort` açarı qəbul olunmur (drift #4) (BW8c qaralaması).
+- a) adla, backend kimi, AN-7 açıq qalır; b) backend-dən `sort` istənir.
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
+
+### Q508 - Tərəf axtarışı bir hərfdən
+
+- Kontekst: backend `q`-nu ən azı 2 hərflə qəbul edir (BW8c qaralaması).
+- a) 2 hərfə qədər `q` göndərilmir + AN-286; b) bir hərfdə 422 göstərilir.
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
+
+### Q509 - Tərəfin qeydi və ünvanı 200 simvol
+
+- Kontekst: backend 200 ilə məhdudlaşdırır (BW8c qaralaması).
+- a) forma 200-də kəsir + AN-287 (daha uzun); b) yalnız backend rəddi.
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
+
+### Q510 - Tərəfin balansı sətirdə
+
+- Kontekst: backend sətirdə balans vermir (BR-30) (BW8c qaralaması).
+- a) mock-un əlavəsi qalır, real backend-də «—»; b) balans sütunu gizlənir.
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
+
+### Q511 - Tərəf importu
+
+- Kontekst: backend şablon CSV qəbul edir (`csv`, `partyType`), sətir-sətir created / skipped / 422 qaytarır (BW8c qaralaması).
+- a) uyğunlaşdırılmış sətirlər şablon CSV kimi göndərilir; torpaq sahibi və «Növ» mock əlavəsi qalır; b) import BR gələnə qədər «tezliklə».
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
+
+### Q512 - Sistem istifadəçiləri ödəyən seçimində
+
+- Kontekst: backend-də ödəyən flag-i işçidədir (`cashPay` / `cashReceive`) (BW8c qaralaması).
+- a) sistem istifadəçiləri sonrakı slice-da; b) indi.
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
+
+### Q513 - Kassa icazəsi drift qeydinin slice-ı
+
+- Kontekst: `PUT /cash-permissions` BW8d kimi işarələnib, amma şəxs icazəsidir (BW8c qaralaması).
+- a) BW8c4-ə keçir; b) BW8d-də qalır.
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
+
+### Q514 - İlkin qalıq sətrində tərəfin adı
+
+- Kontekst: backend ilkin qalıq sətrində tərəf adı vermir (BW8c qaralaması).
+- a) bağın tərəflərindən id ilə birləşdirilir + AN-288; b) yalnız id.
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
+
+### Q515 - Backend-də olmayan tənzimləmələr
+
+- Kontekst: sıra məsafəsi, tara / lot xəbərdarlıq günləri, norma pəncərəsi, terminologiya backend-də yoxdur (BW8d qaralaması).
+- a) hər biri öz PATCH-ında ayrıca göndərilir, `pending` (BR gələnə qədər mock); b) yalnız oxunur.
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
+
+### Q516 - Tənzimləmə sahəsi boşaldılanda
+
+- Kontekst: backend null qəbul etmir, default qaytarmır (BW8d qaralaması).
+- a) sahə xətası + AN-290 (null = default); b) köhnə dəyər qalır.
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
+
+### Q517 - Yanacaq tolerantlığı
+
+- Kontekst: backend tam ədəd istəyir (BW8d qaralaması).
+- a) yalnız tam ədəd + AN-291; b) onluq, backend dəyişsin.
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
+
+### Q518 - Maaş başlanğıcını kim / nə vaxt yazıb
+
+- Kontekst: backend bunu vermir (BW8d qaralaması).
+- a) «—»; b) sətir gizlənir.
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
+
+### Q519 - İstifadəçi qeydi
+
+- Kontekst: backend-də istifadəçi qeydi yoxdur (BW8d qaralaması).
+- a) göndərilmir, formada «tezliklə» qeydi; b) sahə çıxır.
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
+
+### Q520 - İstifadəçilərdə kassa xülasəsi
+
+- Kontekst: backend vermir (BW8d qaralaması).
+- a) mock-un `cash[]` əlavəsindən, yoxdursa «—»; b) sütun gizlənir.
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
+
+### Q521 - Yazılmamış ilkin sərmayə
+
+- Kontekst: backend dəyər yoxdursa boş qaytarır (BW8d qaralaması).
+- a) prototip kimi 0,00 ₼; b) «—».
+- Tövsiyəm: a [Subyektiv]. Built: hələ yox.
+- Cavab:
+
+### Q522 - Drift qeydlərinin yerləşməsi
+
+- Kontekst: harvest-window bağ yolu ilə BW8d işarələnib, əslində əkmədir; initial-capital BW8j-də, backend-də tənzimləmədədir (BW8d qaralaması).
+- a) harvest-window BW8f-ə, initial-capital BW8d5-ə; b) olduğu kimi.
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
