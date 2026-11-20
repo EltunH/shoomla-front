@@ -37,5 +37,5 @@ export { useNewStaff } from './hooks/useNewStaff';
 export { MaterialFormDialog } from './components/MaterialFormDialog';
 export { catalogKeys } from './api/catalogApi';
 export { canWriteSettings, catalogPermissions } from './permissions';
-export { isUniqueClash } from './uniqueClash';
+export { isUniqueClash, partyHolderOf } from './uniqueClash';
 export { useLossReasonPickerQuery } from './api/lossReasonsApi';

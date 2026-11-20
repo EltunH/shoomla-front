@@ -429,6 +429,8 @@
         "LANDOWNER": "landowner"
       },
       "duplicateSelected": "«{{name}}» already exists — the existing {{type}} was selected.",
+      "quickDuplicateSelected": "«{{name}}» already exists — the existing party was selected.",
+      "switchedOff": "«{{name}}» is switched off — activate it in the Registry",
       "clash": "«{{name}}» already exists in this orchard as a {{type}} — one name on two parties would mix their balances. Type a different name (e.g. «{{typed}} ({{own}})»).",
       "renameDuplicate": "A record named «{{name}}» already exists — the name was not changed (letter case and i/ı count as the same name).",
       "renameClash": "«{{name}}» already exists in this orchard as a {{type}} — the name was not changed.",

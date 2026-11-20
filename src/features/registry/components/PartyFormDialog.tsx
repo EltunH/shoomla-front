@@ -7,16 +7,9 @@ import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Field, Input, Modal, Select, Textarea, toast } from '@/shared/ui';
 import { useCreatePartyMutation, useUpdatePartyMutation } from '../api/usePartyMutations';
 import { toFormValues, toPartyFields } from '../partyFields';
-import {
-  NAME_MAX,
-  NAME_MIN,
-  PHONE_DROP,
-  PHONE_MAX,
-  partyDuplicateSchema,
-  partyFormSchema,
-} from '../schemas';
+import { NAME_MAX, NAME_MIN, PHONE_DROP, PHONE_MAX, partyFormSchema } from '../schemas';
 import type { Party, PartyFormValues, PartyType } from '../types';
-import { isUniqueClash } from '../uniqueClash';
+import { partyHolderOf } from '../uniqueClash';
 import { useSimilarNames } from '../api/useSimilarNames';
 import { SimilarNameNote } from './SimilarNameNote';
 
@@ -58,10 +51,6 @@ function applyServerError(
   return true;
 }
 
-/** The party holding the name, when the 422 names it (AN-278). */
-const duplicateOf = (error: unknown) =>
-  isUniqueClash(error) ? partyDuplicateSchema.safeParse(error.details).data?.existing : undefined;
-
 /** Create/edit form (prototype catAdd modal, REGISTRY_SPEC.md 2.7); a centred card on every width (Modal). */
 export function PartyFormDialog({
   open,
@@ -99,7 +88,7 @@ export function PartyFormDialog({
     onOpenChange(false);
   };
   const handleError = (error: unknown) => {
-    const existing = duplicateOf(error);
+    const existing = partyHolderOf(error);
     if (existing) {
       // The prototype's answers (owner Q422 a): the form stays open on a clash or a rename (P:16447-16472, P:16525).
       if (party) {
@@ -111,6 +100,9 @@ export function PartyFormDialog({
                 type: typeLower(existing.type),
               }),
         );
+      } else if (existing.type === type && !existing.active) {
+        // A switched-off party is not offered for new records: named, nothing picked, the form stays (owner Q505 a).
+        toast.error(t('registry.form.switchedOff', { name: existing.name }));
       } else if (existing.type === type) {
         // Nothing written: the existing party is the answer and lands in the caller's picker (P:16526-16531).
         toast.success(

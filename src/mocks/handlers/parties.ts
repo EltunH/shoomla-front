@@ -52,11 +52,11 @@ function duplicateOf(candidate: Pick<Party, 'farmId' | 'name'>, exceptId?: strin
 }
 
 // AN-278: the answer names the party that holds the name, so the form tells a same-type duplicate (select it) from a
-// clash with another type (owner Q422 a, P:16525-16531).
-const duplicateError = ({ id, name, type }: Party) =>
+// clash with another type (owner Q422 a, P:16525-16531); `active` names a switched-off holder (owner Q505 a, AU-fix).
+const duplicateError = ({ id, name, type, active }: Party) =>
   apiError(422, 'VALIDATION', 'Name already exists', {
     rule: '3.10.5-unique',
-    details: { field: 'name', existing: { id, name, type } },
+    details: { field: 'name', existing: { id, name, type, active } },
   });
 
 function matches(party: Party, q: string, farmName: string | null) {

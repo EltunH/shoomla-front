@@ -108,10 +108,16 @@ export const partyExportFileSchema = z.object({
 
 /**
  * The party that already holds the name, in the 422 `3.10.5-unique` answer (NOT IN BACKEND YET, AN-278): a same-type
- * hit is selected, another type is a clash (owner Q422 a, P:16525-16531).
+ * hit is selected, another type is a clash (owner Q422 a, P:16525-16531); a switched-off same-type hit is named, not
+ * selected (owner Q505 a).
  */
 export const partyDuplicateSchema = z.object({
-  existing: z.object({ id: z.string(), name: z.string(), type: partyTypeSchema }),
+  existing: z.object({
+    id: z.string(),
+    name: z.string(),
+    type: partyTypeSchema,
+    active: z.boolean(),
+  }),
 });
 
 /** Characters the phone field keeps while typing (P:16423); the form schema checks the same set. */

@@ -429,6 +429,8 @@
         "LANDOWNER": "torpaq sahibi"
       },
       "duplicateSelected": "«{{name}}» artıq var — mövcud {{type}} seçildi.",
+      "quickDuplicateSelected": "«{{name}}» artıq var — mövcud tərəf seçildi.",
+      "switchedOff": "«{{name}}» söndürülüb — Reyestrdə aktiv edin",
       "clash": "«{{name}}» bu bağda artıq {{type}} kimi var — eyni ad iki tərəfdə balansı qarışdırar. Fərqli ad yazın (məs. «{{typed}} ({{own}})»).",
       "renameDuplicate": "«{{name}}» adlı qeyd artıq var — ad dəyişdirilmədi (hərf ölçüsü və i/ı fərqi eyni ad sayılır).",
       "renameClash": "«{{name}}» bu bağda artıq {{type}} kimi var — ad dəyişdirilmədi.",
