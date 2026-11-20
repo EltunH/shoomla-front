@@ -2492,6 +2492,8 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
 - Tövsiyəm: a (heç nə səssiz itmir; xəta açıq görünür və yalnız o əməliyyatla məhdudlaşır; BW8d-də eyni yol seçilib).
   Built: a (BW8e2, 2026-11-21; pay icarəsinin haqqı və ödənişi göndərilir, mock saxlayır, real backend-in 422 `3.4.4-1`
   cavabı haqq sahəsinin altında öz mətni ilə görünür; arxiv səbəbi BW8e3-də).
+  Built: a (BW8e3, 2026-11-21; arxiv PATCH-i `{farmId, updatedAt, status, archiveReason}` göndərir, mock səbəbi saxlayır,
+  drift qeydi `pending` BR-37; real backend-in rəddi xəta toast-u ilə görünür, kvartal arxivə getmir).
 - Cavab:
 
 ### Q524 - Kvartalı «Sil»: backend bağlı qeydlərin sayını vermir
@@ -2504,7 +2506,10 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
 - a) sorğu alınmasa və ya yoxdursa yalnız arxiv forması açılır; tam silmə yalnız backend sıfır say verəndə təklif
   olunur; b) bu gün kimi yalnız xəbərdarlıq (nə silmə, nə arxiv); c) sadə silmə təsdiqi (Q494 a): real backend əkmələri
   və itkiləri də silir.
-- Tövsiyəm: a (c §46-ya zidd olaraq məlumat itirir; a təhlükəsiz yolu açıq saxlayır). Built: hələ yox.
+- Tövsiyəm: a (c §46-ya zidd olaraq məlumat itirir; a təhlükəsiz yolu açıq saxlayır). Built: a (BW8e3, 2026-11-21;
+  `/links` alınmasa yalnız arxiv forması açılır, «Bağlı qeydlərin sayı alınmadı, ona görə kvartal silinmir, arxivə keçir…»
+  mətni ilə; tam silmə yalnız backend sıfır say verəndə; silmə 200 ilə sətri qaytarır; 422 `3.3.5-fuel` sənəd
+  nömrələri ilə toast verir, kvartal qalır).
 - Cavab:
 
 ### Q525 - Kvartal redaktəsinin təsiri: hər əkmə üçün seçim əvəzinə backend-in qərarı
@@ -2518,7 +2523,9 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   AN-292 backend-dən istəyir; b) hissə seçimi mock-da qalır, onun üçün heç nə göndərilmir (real backend onsuz da
   bloklayır).
 - Tövsiyəm: a (siz §12 B7-də bunu artıq seçmisiniz; b backend-in yerinə yetirə bilmədiyi seçimi göstərir).
-  Built: hələ yox.
+  Built: a (BW8e3, 2026-11-21; 423 `{blocks, clips}`: kəsilənlər hər əkmə üçün çıxan və qalan cərgələrlə, bir «Razıyam»
+  `applyImpact: true` göndərir; blok varsa «Bu dəyişiklik saxlanıla bilməz» başlığı, səbəblər, «Razıyam» yoxdur, heç nə
+  saxlanmır; hissə seçimi çıxdı; köçürmə AN-292).
 - Cavab:
 
 ### Q526 - Kvartal sihirbazının 4-cü addımı (şpalera) backend sahəsi olmadan
@@ -2529,7 +2536,10 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   BR-41); o alınmasa kvartal yaradılmış qalır və materialın yazılmadığı deyilir; b) 4-cü addım BR-41-ə qədər «tezliklə»,
   heç nə göndərilmir (mock-da da bağlı); c) `trellis` yaratmada qalır (real backend-də hər yaratma 422).
 - Tövsiyəm: a (kvartal materiala görə itmir; qismən saxlama nümunəsi artıq var, `useSaveParcel.ts:15-22`; BR-41 sonra
-  onu yaratmaya da qoya bilər). Built: hələ yox.
+  onu yaratmaya da qoya bilər). Built: a (BW8e3, 2026-11-21; yaratma `trellis`-siz gedir, sonra
+  `POST /v1/parcels/{id}/trellis` (drift `pending`, BR-41); o alınmasa kvartal yaradılmış qalır və «Kvartal yaradıldı,
+  materialı (4-cü addım) isə yazılmadı.» toast-u çıxır; real backend-də bu marşrut yoxdur, ona görə BR-41 gələnə qədər hər
+  yaratmadan sonra bu toast görünəcək).
 - Cavab:
 
 ### Q527 - Başqa modulların yola görə BW8e-yə yazılmış drift qeydləri

@@ -1,7 +1,7 @@
 # BW8e - Land (parcels, farm figures, lakes) and tenure move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20). BW8e1 built 2026-11-20, BW8e2 built 2026-11-21 (see «BW8eN built» under each table); BW8e3,
-BW8e4 not built.
+Status: draft (2026-11-20). BW8e1 built 2026-11-20, BW8e2 and BW8e3 built 2026-11-21 (see «BW8eN built» under each
+table); BW8e4 not built.
 The draft itself was written docs only (no app or prototype live run for it). Every `src/` line
 number was read on 2026-11-20 from the working tree while other files were uncommitted (`finance/*`, `materials/*`
 among them); grep again before editing. The lease register screen, the farm list / rename / archive and the kvartal
@@ -371,6 +371,51 @@ and Land.md:501-502`, conflict 9) were left (one wiki line only).
 | E3-17 | archive with «ağaclar çıxarıldı»; with «ab»                                                                  | Q523 a: `PATCH {farmId, updatedAt, status: 'ARCHIVED', archiveReason}` (entry #12 `pending`, BR-37); toast; a real 422 → error toast, nothing archived; «ab» → the toast «Arxivə göndərmə səbəbini yazın.», no request (as today)                                              | drift #12; Q459 a; `DeleteParcelDialog.tsx:58-69`                    | E3-17 |
 | E3-18 | «Geri qaytar» by the Sahib and the Menecer; the archive row without `archivedAt/By/Reason`                   | `PATCH {farmId, updatedAt, status: 'ACTIVE'}`; the archive row's who / when / why «—» (BR-37 extra absent)                                                                                                                                                                     | Q15; `ArchivedParcels.tsx:25`, `:95`                                 | E3-18 |
 | E3-19 | test POST / PATCH with `?farmId=f1` (B-16)                                                                   | the test sends `farmId` in the body and still gets the Aqronom's 403; a query `farmId` → guard 422 (entries #11, #16 gone)                                                                                                                                                     | drift #11, #16                                                       | E3-19 |
+
+**BW8e3 built** (2026-11-21). Tests `src/test/contractBW8e3.test.tsx` (28: E3-1 .. E3-19, several rows two or three
+each, plus the drift test); first run on the old code 20 of 28 red, the 8 green were E3-3 «`lengthCm: null` still sent»,
+E3-12, E3-13, E3-17 × 2, E3-18 × 2 and E3-19's tenure text (behaviour that already held); then 28 green. Drift: #11
+(`PATCH /v1/parcels/{id}` query `farmId`), #13 (body `impactResolution`), #16 (`POST /v1/parcels` query `farmId`), #17
+(body `trellis`) deleted; #6 (`/links`, BR-35), #12 (body `archiveReason`, BR-37, Q523 a), #18 (`/parcels/preview`,
+BR-08) re-tagged `pending`; a new `pending` route `POST /v1/parcels/{id}/trellis` (BR-41, Q526 a). With #11, #13, #16,
+#17 gone and before the fix 12 of 308 tests of the land files failed on the guard's 422 (every wizard create on
+`trellis`, every confirmed impact on `impactResolution`, landAqronomReads B-16 on the query `farmId`). `grep -c "slice:
+'BW8e'"` 7 → 0.
+Code: `CreateParcelRequest` / `UpdateParcelRequest` typed from `ApiBody` (the group's `lengthCm` stays `number | null`,
+BR-40, D-e5; `archiveReason` the BR-37 extra); `toCreateFields` leaves out an empty irrigation, lake, sections and note
+(the create takes no `null`), an empty trees per row is left out of every group (create and edit); the edit sends
+`materialNote: ''` to clear it and `null` for the sections, irrigation and lake. `useSaveParcel` keeps one `clientUuid`
+per open wizard (a retry after a lost answer gets the same kvartal) and writes step 4 after the create through
+`landApi.writeTrellis` (`POST /parcels/{id}/trellis`, `{farmId, wireRows, cablesPerRow, lines, custom}`); a failed
+write keeps the kvartal and toasts `land.wizard.trellisPartial`. `parcelImpactSchema` = the backend's R-19 details
+`{blocks: PRODUCT | SECTION | ANCHORED, clips: {plantingId, cut, keep}}`; `ImpactDialog` lists the clips (the rows each
+planting loses and keeps; nothing kept = the planting goes) with one «Razıyam» (`applyImpact: true`), or the blocks under
+«Bu dəyişiklik saxlanıla bilməz» with «Geri qayıt» only; the SECTION select went (AN-292). The variety names come from
+the plantings module through a new detail slot `plantingName` (`usePlantingNames`, the orchard's planting list the
+detail already reads; `src/pages/ParcelPage.tsx`). «Sil»: a failed links read opens the archive form with
+`land.archive.noLinks` (Q524 a); the DELETE is `apiRequest` with `parcelSchema` (200 with the row); 422 `3.3.5-fuel`
+toasts `land.delete.fuel` with the fuel document numbers. `wizardErrorOf`: `3.3.5-position` → the position field,
+`3.10.5-fk` on `lakeId` → the lake field (both fields show their error now), a DTO refusal on `rowGroups` → a step 2
+message `land.errors.rowLengthRequired`. A failed preview (`/parcels/preview` 404) no longer stops the wizard: the step
+goes on, `ParcelSummary` shows «—» (also before the first answer, was «0»). Mock: `createBody` / `updateBody` follow the
+DTOs (no nullable optional key on the create, `applyImpact`, `''` clears the note); a sent lake is checked on the create,
+a changed one on the edit (`archived` = switched off); the impact gate `src/mocks/parcelImpact.ts` follows the BE helper
+(PRODUCT, SECTION by `parcel_segments`, ANCHORED by a live loss or a filled place; clips applied on `applyImpact`, a
+planting with no rows left deleted); `POST /parcels/:id/trellis` writes the field records; DELETE answers 200 with the
+row, 422 `3.3.5-fuel` first (a pending work row with a fuel issue), the 409 counts stay (BR-35 extra, §46).
+Deviations from the table: E3-3's real refusal cannot land under one group's length: the backend names a nested DTO
+error only as `rowGroups` (BE app.module.ts:51-57), so the message is on step 2; E3-6 R-29 stays the step 2 message as
+today («as today's field map»); the clip texts name the cut and kept rows (the 423 has no new row count) and keep the
+orchard's term («Bu {term} qısalır: …»); AN-292 is filed with the number this draft reserved (section 9), not after
+AN-314. Flipped tests: land.test «an edit that cuts planted rows asks per planting first», «a double click on
+«Razıyam»…», «wizard on a slow machine…», RB-12 / RB-13 and landTermList I-10: f1k1 → 50 rows became a block (Fuji e2 has
+a loss, ANCHORED), so they cut f1k1 to 80 rows (Golden clip) or f1k3 to 25 (I-10) and read the new clip / delete text,
+same intent; landTermList I-11: the section planting on Şamaxı is a block now (the blocked title and text, still «blok»,
+no «seksiya»), intent changed by Q525 a; landDeleteArchive B-53: a failed links read opens the archive form only (was a
+toast, no dialog), intent changed by Q524 a; landAqronomReads B-16: the parcel writes send `farmId` in the body (drift
+#11, #16 gone), same intent. Full suite: 3067 of 3067 green (191 files), no flake this run. e2e: 42 of 42 green (desktop and phone). Live run `scripts/parity/s3-bw/bw8e3-app.mjs` (outputs
+`out/bw8e3-app-1280.txt`, `-390.txt`): the create sends the nine keys with no null and no `trellis`, then `POST /parcels/{id}/trellis` with `cablesPerRow, custom, farmId, lines, wireRows` (kvartal «4-cü kvartal · Alma» opens, no toast); f1k1 with the note cleared and the sections off sends the eleven PATCH keys (`materialNote: ""`, `sectionLengthsCm: null`) and saves; f1k3 to 35 rows shows «Bu kvartal qısalır: Fuji əkməsindən 36–44-ci cərgələr ÇIXARILACAQ …; 30–35-ci cərgələr toxunulmaz qalır.» and «Razıyam» saves with `applyImpact: true`; f1k1 to 50 rows and Şamaxı f2k3 without blocks show «Bu dəyişiklik saxlanıla bilməz» with the ANCHORED Fuji line and two SECTION Golden lines and «Geri qayıt» only; «Sil» on f2k4 reads `/links?farmId`, DELETE `?farmId` answers 200, toast, to the list; f1k2's archive refuses «ab» with the toast and no request, then sends `{archiveReason, farmId, status, updatedAt}`, the archive row names when / who / why, «Geri qaytar» sends `{farmId, status, updatedAt}`; Əkinlər and Sahə işləri read as before. 4xx: the intended 423s (three), `GET /parcels/f1k1?farmId=f2` (the script's orchard switch on a kvartal URL, as BW8e1) and, after the hard delete, five 404 reads of the deleted f2k4 (detail, tenure, row list, timeline, field records): the invalidation refetches the still-mounted detail before the page goes to the list (the mutation order was the same before BW8e3, not changed here); no other console error; no overflow at 1280 or 390. Not live: E3-15 (the mock serves `/links`) and E3-16 (no pending fuel-issued
+work row in the seed; DoD 5 seed not added, the tests set it up), E3-1's lost answer, E3-5's failed preview (tests only).
 
 ### BW8e4 - lakes, rights and other modules' routes (11 rows; drift #1, #4, #5, #9)
 
