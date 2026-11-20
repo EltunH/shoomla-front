@@ -2223,3 +2223,15 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
 - a) işarə çıxır, mənbə «Baza» göstərilir; b) app seed dəyərlərini öz label xəritəsində saxlayıb müqayisə edir.
 - Tövsiyəm: a (b backend datası üzərində frontend qaydasıdır). Built: hələ yox.
 - Cavab:
+
+### Q500 - Bundle limitinə mock chunk-ları daxil olsun?
+
+- Kontekst: `scripts/check-bundle.mjs` bütün `dist/assets/*.js`-i sayır, MSW mock chunk-ları da daxil (`handlers-*.js`,
+  `db-*.js`; yalnız `VITE_API_MOCKING` açıq olanda yüklənir, `src/main.tsx`). Bugün limit mock datası üçün iki dəfə
+  qaldırıldı (894 -> 902 -> 904 KB, `5128780`, `9786da9`); BW8 modulları mock-u backend formatına salanda yenə böyüyəcək.
+  Real istifadəçinin yüklədiyi kod bu qaldırmalarla dəyişmədi.
+- a) mock chunk-ları ümumi limitdən çıxarılır (ayrıca öz limiti olur), ümumi limit real koda görə yenidən qoyulur;
+  b) indiki kimi: hər böyümədə ayrıca commit-lə limit qaldırılır.
+- Tövsiyəm: a (limit istifadəçinin yüklədiyini qorumaq üçündür; mock-un böyüməsi real böyüməni gizlədir). Built: b
+  (dəyişməyib — limit qaydası sizindir).
+- Cavab:
