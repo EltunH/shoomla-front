@@ -57,8 +57,14 @@
 since `fea2e77`. Done: drafts BW8e `4a2889f` (64 rows, 19 drift), BW8f `bc95fac` (72 rows, 13 drift), BW8g `390e1a0`
 (92 rows, 15 drift); BW8i has no drift entries (machine / fuel-tank options move in BW8g, D-g5). BW8c1 built
 `b0e7031` `7d09b51` `fdc7c90` (contractBW8c1 23 / 23, 15 red first; full 2662; e2e 42; bundle 911.7 / 912; drift #4
-removed, #5 .. #7 pending). Running: BW8c2 builder; drafts BW8h, BW8j; filing E/F/G questions as Q523 .. Q541. Next:
-BW8c3, BW8c4, BW8d1 .. BW8d5, RE1 .. RE5, BW8e1.., BW8f.., BW8g.., BW8h.., BW8j.., then the BW group gate. Known:
+removed, #5 .. #7 pending). Drafts BW8h `d95647e` (104 rows, 27 drift), BW8j `70f5366` (164 rows, 75 drift);
+questions Q523 .. Q541 `89a31b3`, Q543 .. Q572 + AN-300 .. AN-307 `5c06ba3` (Q542 = BW8c2's). BW8c2 built `62195ec`
+(bundle 914) `0810c37` `3a482e5` `5f79935` (contractBW8c2 21, 20 red; full 2684; e2e 42; drift #8 .. #11 removed).
+BW8c3 built `5ad189b` `d46e02e` `e25f92f` (contractBW8c3 26, 20 red; full 2710; e2e 42; bundle 913 / 914; drift #1 #2
+removed, #3 pending; BW8c drift 0). BW8c4 built `89d6057` (bundle 916) `0157378` `fa02be4` `2c7f11e` (contractBW8c4 17, 13 red; d17 removed); fix
+AU-units `76d3d15` `6bf5a33` `1249580` (mock lets the Agronomist read units, Q573 a; auUnitsAgronomist 9, 2 red);
+full 2736, e2e 42. Known, not fixed: at 390 two plan-drawer inputs scroll their text inside the box (169/153,
+177/121). BW8c group pushed with this line. Next: wiki ingest BW8c, then BW8d1 .. BW8d5, RE1 .. RE5, BW8e1.., BW8f.., BW8g.., BW8h.., BW8j.., then the BW group gate. Known:
 `useQuickParty` new `clientUuid` per call; `useSimilarNames` 30 s cache keeps an empty answer for a typed name.
 
 **STOP POINT 2026-11-20 (owner: internet going down, stop at a clean point).** Everything committed and pushed; no agent
