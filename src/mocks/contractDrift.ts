@@ -210,6 +210,19 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'pending',
     note: 'below-norm signal window, sent alone in its row (owner Q515 a): AN-269',
   },
+  {
+    op: 'GET /v1/roles',
+    key: 'farmId',
+    kind: 'query',
+    slice: 'pending',
+    note: 'the role matrix of one farm (RE1, Müzakirə 1b, owner Q481 a): BR-10 (AN-308)',
+  },
+  {
+    op: 'PUT /v1/roles/{id}/modules/{id}',
+    kind: 'route',
+    slice: 'pending',
+    note: 'one level of a role on a farm (RE1, owner Q458 b, Müzakirə 1a): BR-10 (AN-308)',
+  },
   // BW8e: land / tenure
   {
     op: 'GET /v1/lakes/options',

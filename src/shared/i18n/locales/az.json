@@ -473,7 +473,16 @@
         "NONE": "görmür",
         "VIEW": "baxır (yalnız oxu)",
         "FULL": "tam"
-      }
+      },
+      "dialogTitle": "Rol icazələri — {{role}}",
+      "note": "Seçim dərhal yadda saxlanır və auditə düşür. <b>Baxır</b> = yalnız oxu (yazı-blok tətbiqi mərhələlidir), <b>Tam</b> = əlavə/redaktə daxil.",
+      "options": {
+        "NONE": "Görmür",
+        "VIEW": "Baxır",
+        "FULL": "Tam"
+      },
+      "saved": "Yadda saxlanıldı",
+      "pickFarm": "Rol icazələrini dəyişmək üçün yuxarıda bağ seçin"
     },
     "tabs": {
       "CUSTOMER": "Müştərilər",

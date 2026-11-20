@@ -37,7 +37,8 @@ const NAV = [
 
 async function getRoles(email: string) {
   const user = USERS.find((item) => item.email === email)!;
-  const response = await fetch(`${v1}/roles`, {
+  // RE1: a matrix is one farm's (Müzakirə 2026-11-19 1b, owner Q481 a; AN-308).
+  const response = await fetch(`${v1}/roles?farmId=f1`, {
     headers: { Authorization: `Bearer ${issueSession(user.id).accessToken}` },
   });
   const json = (await response.json()) as {
@@ -56,7 +57,7 @@ async function openMatrix(farm = 'f1') {
 const headTexts = (table: HTMLElement) =>
   within(table)
     .getAllByRole('columnheader')
-    // The label only: the pencil's «tezliklə» wrapper adds a screen-reader hint to the header text.
+    // The label only, without the pencil.
     .map((th) => th.firstChild?.textContent?.trim());
 const bodyRows = (table: HTMLElement) => within(table).getAllByRole('row').slice(1);
 const cellsOf = (row: HTMLElement) => within(row).getAllByRole('cell');
@@ -107,6 +108,7 @@ describe('RS3b matrix card (J-1 .. J-5, Q334 a, Q335 a)', () => {
         HttpResponse.json({
           data: roleSchema.options.map((role) => ({
             role,
+            updatedAt: '2026-11-20T00:00:00.000Z',
             modules: Object.fromEntries(
               MODULES.map((module) => [module, role === 'OPERATOR' ? 'FULL' : 'NONE']),
             ),
@@ -140,22 +142,17 @@ describe('RS3b matrix card (J-1 .. J-5, Q334 a, Q335 a)', () => {
     await waitFor(() => expect(calls).toBeGreaterThan(before));
   });
 
-  test('B-20: «Bütün bağlar» shows the same matrix (roles are organisation-wide)', async () => {
-    const table = await openMatrix('all');
-    expect(headTexts(table)).toHaveLength(7);
-    expect(cellsOf(bodyRows(table)[5]!).map((cell) => cell.textContent)).toEqual([
-      '✓',
-      '·',
-      '·',
-      '◐',
-      '✓',
-      '✓',
-    ]);
+  test('B-20 (RE1-17): «Bütün bağlar» shows no matrix but the note to pick a farm (Müzakirə 1b, owner Q481 a)', async () => {
+    useFarmScopeStore.setState({ selection: 'all' });
+    signInAs('sahib@shoomla.az');
+    renderApp(usersPath);
+    expect(await screen.findByText(t('registry.roles.pickFarm'))).toBeTruthy();
+    expect(screen.queryByRole('table', { name: MATRIX })).toBeNull();
   });
 });
 
-describe('RS3b editing controls (J-7, J-9, J-16; Q333 a, Q17)', () => {
-  test('a pencil per non-Sahib column, disabled «tezliklə»; none on Sahib', async () => {
+describe('RS3b editing controls (J-7, J-9, J-16; RE1: the editor, owner Q458 b)', () => {
+  test('a pencil per non-Sahib column, enabled (RE1-1, owner Q458 b); none on Sahib', async () => {
     const table = await openMatrix();
     const pencils = within(table).getAllByRole('button', { name: new RegExp(`^${EDIT}`) });
     expect(pencils.map((button) => button.getAttribute('aria-label'))).toEqual([
@@ -166,8 +163,8 @@ describe('RS3b editing controls (J-7, J-9, J-16; Q333 a, Q17)', () => {
       `${EDIT}: Menecer`,
     ]);
     for (const pencil of pencils) {
-      expect((pencil as HTMLButtonElement).disabled).toBe(true);
-      expect(pencil.parentElement?.getAttribute('title')).toBe(t('common.soon'));
+      expect((pencil as HTMLButtonElement).disabled).toBe(false);
+      expect(pencil.getAttribute('title')).toBe(EDIT);
     }
     const sahib = within(table).getAllByRole('columnheader')[1]!;
     expect(within(sahib).queryByRole('button')).toBeNull();

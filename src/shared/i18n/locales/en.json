@@ -473,7 +473,16 @@
         "NONE": "no access",
         "VIEW": "view (read only)",
         "FULL": "full"
-      }
+      },
+      "dialogTitle": "Role permissions — {{role}}",
+      "note": "A choice is saved at once and goes to the audit log. <b>View</b> = read only (the write block is applied in stages), <b>Full</b> = add / edit included.",
+      "options": {
+        "NONE": "No access",
+        "VIEW": "View",
+        "FULL": "Full"
+      },
+      "saved": "Saved",
+      "pickFarm": "Pick an orchard above to change role permissions"
     },
     "tabs": {
       "CUSTOMER": "Customers",

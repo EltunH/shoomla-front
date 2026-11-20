@@ -38,6 +38,7 @@ import { seedTaraMoves, seedTaraTypes } from './tara';
 import { seedLossReasons } from './lossReasons';
 import { seedProductCategories } from './productCategories';
 import { seedUnits } from './units';
+import { resetRoles } from './roles';
 import { resetAccounts } from './users';
 import { resetFinanceCategories, type ManualWriteOff, type ShipmentClosure } from './finance';
 import {
@@ -322,6 +323,7 @@ export function resetMockDb() {
   Object.assign(FARM_SETTINGS, seedFarmSettings());
   resetUsers();
   resetAccounts();
+  resetRoles();
 }
 
 /** Not soft-deleted (`deleted_at IS NULL`): what a registry list, a duplicate check or a write sees. */

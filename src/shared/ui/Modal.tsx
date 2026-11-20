@@ -70,9 +70,9 @@ type ModalProps = {
   variant?: 'form' | 'confirm' | 'list' | 'card';
   /**
    * `85vh`: the cap of the field-work detail card (P:4501 `max-height:85vh`); `88vh` the import modal (P:4643); `90vh`
-   * the Tara receipt form (P:6200).
+   * the Tara receipt form (P:6200); `86vh` the role modal (P:4148).
    */
-  maxHeight?: '85vh' | '88vh' | '90vh';
+  maxHeight?: '85vh' | '86vh' | '88vh' | '90vh';
   /** Extra card classes, e.g. a card whose own side padding differs from the frame's 24px (Tara cards: 22px). */
   className?: string;
   /**
@@ -159,11 +159,13 @@ export function Modal({
                 : cn(
                     maxHeight === '85vh'
                       ? 'max-h-[85vh]'
-                      : maxHeight === '88vh'
-                        ? 'max-h-[88vh]'
-                        : maxHeight === '90vh'
-                          ? 'max-h-[90vh]'
-                          : 'max-h-[calc(100vh-40px)]',
+                      : maxHeight === '86vh'
+                        ? 'max-h-[86vh]'
+                        : maxHeight === '88vh'
+                          ? 'max-h-[88vh]'
+                          : maxHeight === '90vh'
+                            ? 'max-h-[90vh]'
+                            : 'max-h-[calc(100vh-40px)]',
                     // The sectioned card keeps the card frame: 16px top / bottom, from 960 px 26px 34px (P:37-39, P:56).
                     sections
                       ? 'overflow-hidden py-4 lg:px-[34px] lg:py-[26px]'

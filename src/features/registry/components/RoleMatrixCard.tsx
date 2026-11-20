@@ -1,6 +1,8 @@
 import { Pencil, Plus } from 'lucide-react';
+import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import type { Role } from '@/features/auth';
+import { useSelectedFarm } from '@/features/farm-scope';
 import { MODULES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import {
@@ -17,6 +19,7 @@ import {
 } from '@/shared/ui';
 import { useRolesQuery, type RoleLevel } from '../api/rolesApi';
 import { ROLE_ORDER } from '../roleOrder';
+import { RolePermissionsDialog } from './RolePermissionsDialog';
 
 /** Sahib first, then the owner's order (Q335 a; P:7858, P:10096). */
 const COLUMNS: readonly Role[] = ['OWNER', ...ROLE_ORDER.filter((role) => role !== 'OWNER')];
@@ -28,18 +31,22 @@ const MARK: Record<RoleLevel, { mark: string; className: string }> = {
 };
 
 /**
- * «Rol – icazə matrisi» (P:2721-2731, P:10090-10103; S3 RS3b): the six fixed roles × the 12 nav modules, read-only.
- * The levels are the backend's `GET /v1/roles` (3.02-users.md:70, :121; AN-12, AN-267), never a frontend table. The
- * role editor (column pencils → role modal, «Yeni rol», «Rolu sil») comes after MVP-1 (owner Dəq 5 a,
- * OWNER-QERARLAR.md:803): its entry points are shown disabled «tezliklə» (owner Q333 a, Q17; AN-268). A cell is not a
+ * «Rol – icazə matrisi» (P:2721-2731, P:10090-10103; S3 RS3b, group RE1): the six roles × the 12 nav modules of the
+ * header farm (Müzakirə 2026-11-19 1b; «Bütün bağlar» shows a note instead, owner Q481 a). The levels are the backend's
+ * `GET /v1/roles?farmId=` (AN-308), never a frontend table. A column pencil opens the role modal (P:10096-10097; owner
+ * Q458 b); the Sahib column has none (P:10096, Müzakirə 1c). «Yeni rol» stays disabled until RE3. A cell is not a
  * control (P:10094-10095).
  */
 export function RoleMatrixCard() {
   const { t } = useTranslation();
-  const query = useRolesQuery();
+  const { farm, farmId } = useSelectedFarm();
+  const query = useRolesQuery(farmId);
+  const [editing, setEditing] = useState<Role | null>(null);
   const title = t('registry.roles.card');
 
   const body = () => {
+    if (!farm)
+      return <p className="px-5 py-4 text-body text-muted">{t('registry.roles.pickFarm')}</p>;
     if (query.isPending) return <ListSkeleton />;
     if (query.isError) {
       return (
@@ -64,17 +71,16 @@ export function RoleMatrixCard() {
               <Th key={role} className="px-[6px] text-center">
                 {t(`shell.roles.${role}`)}
                 {role !== 'OWNER' && (
-                  // Role editing is after MVP-1 (owner Dəq 5 a, Q333 a, Q17; AN-268).
-                  <ComingSoon className="ms-1 align-middle">
-                    <button
-                      type="button"
-                      disabled
-                      aria-label={`${t('registry.roles.edit')}: ${t(`shell.roles.${role}`)}`}
-                      className="px-[2px] text-muted"
-                    >
-                      <Pencil aria-hidden className="size-3" />
-                    </button>
-                  </ComingSoon>
+                  // Pencil P:2728: «Rolun icazələrini redaktə et» → the role modal (owner Q458 b).
+                  <button
+                    type="button"
+                    aria-label={`${t('registry.roles.edit')}: ${t(`shell.roles.${role}`)}`}
+                    title={t('registry.roles.edit')}
+                    onClick={() => setEditing(role)}
+                    className="ms-1 h-4 px-[2px] align-middle text-muted"
+                  >
+                    <Pencil aria-hidden className="size-3" />
+                  </button>
                 )}
               </Th>
             ))}
@@ -115,11 +121,15 @@ export function RoleMatrixCard() {
     );
   };
 
+  const editingRow = query.data?.find((row) => row.role === editing);
+
   return (
     <Card className="mt-[18px]">
       {/* Head P:2722-2726: 15px / 600, padding 15px 20px, gap 10, wraps; the legend 11.5px #94a3b8 (owner Q334 a). */}
       <div className="flex flex-wrap items-center gap-[10px] border-b border-divider px-5 py-[15px]">
         <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
+        {/* The farm the matrix belongs to (owner Q481 a; the prototype matrix is organisation-wide, live L-4). */}
+        {farm && <span className="text-body font-medium text-muted">{farm.name}</span>}
         <p className="text-badge text-subtle">
           <Trans
             i18nKey="registry.roles.legend"
@@ -129,7 +139,7 @@ export function RoleMatrixCard() {
             }}
           />
         </p>
-        {/* «Yeni rol»: custom roles come after MVP-1 (owner Dəq 5 a, Q333 a, Q17; AN-268). */}
+        {/* «Yeni rol»: custom roles are slice RE3 of the role editor (owner Q458 b, Q482, Q485). */}
         <ComingSoon className="ms-auto">
           <Button variant="secondary" size="sm" disabled className="gap-[6px] px-[13px]">
             <Plus aria-hidden className="size-[13px]" />
@@ -138,6 +148,14 @@ export function RoleMatrixCard() {
         </ComingSoon>
       </div>
       {body()}
+      {farm && editingRow && (
+        <RolePermissionsDialog
+          farmId={farm.id}
+          farmName={farm.name}
+          row={editingRow}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </Card>
   );
 }
