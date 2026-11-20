@@ -3024,4 +3024,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - Tövsiyəm: c (sessiya rəhbəri, 2026-11-20: a sahibin əvvəlki cavablarını Q268 a, Q301 a, W8-26 pozur və Mühasib bu gün
   etdiyi maaş dəyişməsini və silmələri itirir; c həm Q484 a-nı digər düymələr üçün saxlayır, həm də bugünkü hüquqları
   qoruyur; b Q201 a ilə ziddir). Built: a (RE2, 2026-11-20), c-yə keçir (RE3 ilə ayrıca commit).
+  Built: c (RE2-Q575c, 2026-11-20): mock-da «Maaşı dəyişə bilər» və Reyestr «Silə bilər» «Tam» qaydasından çıxdı
+  (`8378ade`); yeni bağda Mühasibdə ikisi də açıqdır, Reyestr səviyyəsi düşəndə bağlanmır; Baxış və digər rollarda
+  bağlı başlayır, amma Reyestr «Tam» olmadan da açıla bilir.
 - Cavab:

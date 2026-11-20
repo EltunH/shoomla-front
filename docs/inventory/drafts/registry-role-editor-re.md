@@ -333,7 +333,11 @@ Deviations:
   audited at once (P:4152).
 - RE2-D4 The Mühasib's Reyestr is Baxır (P:7867), so its «Maaşı dəyişə bilər» and Reyestr «Silə bilər» start off
   (Q484 a), against the «Toggle defaults» line «Mühasib maaş on» and today's party / staff deletes: owner question Q575
-  (built a). RE5 must settle it before the gates read the toggles.
+  (built a). RE5 must settle it before the gates read the toggles. Changed to Q575 c (session lead, 2026-11-20,
+  `8378ade`, tests Q575-1 .. Q575-5): the Reyestr «Maaşı dəyişə bilər» and «Silə bilər» leave the Tam rule like
+  «Pul məbləğlərini görür» (`requiresFull` false), so the Mühasib's two start on with Reyestr Baxır and stay on when
+  the level drops; for Baxış and the others they start off but can be switched on below Tam. RE2-12 now locks eight
+  switches (the live re-run `out/re2-app-{1280,390}.txt` differs only in those two rows: enabled, 44 high, no hint).
 - Not built in RE2: the effect of a toggle on a signed-in user (RE5: field work, finance, Reyestr and the deletes still
   read the role lists of code path 4).
 
