@@ -1,10 +1,10 @@
 import { http } from 'msw';
 import { z } from 'zod';
-import { roleSchema, type CurrentUser } from '@/features/auth';
+import { roleSchema } from '@/features/auth';
 import { env } from '@/shared/config/env';
 import { db, isLive } from '../db';
 import { EMPLOYEES } from '../fieldWork';
-import { USERS } from '../fixtures';
+import { USERS, type MockUser } from '../fixtures';
 import { apiError, noContent, ok, page } from '../respond';
 import { guard, userFromRequest } from '../session';
 import { ACCOUNTS, metaOf, orgUsers, type AccountMeta } from '../users';
@@ -59,7 +59,7 @@ const employeeOf = (id: string | null) => {
 };
 
 /** The API row: the account, its scope orchards with names, status, link and the kassa flags per scope orchard. */
-function view(user: CurrentUser) {
+function view(user: MockUser) {
   const meta = metaOf(user.id);
   const status = statusOf(meta);
   return {
@@ -73,7 +73,7 @@ function view(user: CurrentUser) {
     lockedUntil: status === 'LOCKED' ? meta.lockedUntil : null,
     employee: employeeOf(meta.employeeId),
     note: meta.note,
-    lockManager: meta.lockManager,
+    periodLockDelegate: meta.periodLockDelegate,
     // The Sahib role is always allowed (R-53): no rows to set.
     cash:
       user.role === 'OWNER'
@@ -105,7 +105,7 @@ function target(request: Request, id: unknown) {
 }
 
 /** Another active Sahib of the organisation besides `user` (3.02-users.md:77). */
-const hasOtherOwner = (user: CurrentUser) =>
+const hasOtherOwner = (user: MockUser) =>
   orgUsers(user.id).some(
     (other) => other.id !== user.id && other.role === 'OWNER' && ACCOUNTS[other.id]?.active,
   );
@@ -135,7 +135,7 @@ const nameTaken = (request: Request, name: string, exceptId?: string) => {
 /** One account action (3.02-users.md:65-69): the Sahib's, on an account of the organisation. */
 const action = (
   path: string,
-  run: (user: CurrentUser, meta: AccountMeta, request: Request) => Response,
+  run: (user: MockUser, meta: AccountMeta, request: Request) => Response,
 ) =>
   http.post(`${v1}/:id/${path}`, ({ request, params }) => {
     const denied = guard(request, OWNER_ONLY);
@@ -176,7 +176,7 @@ export const usersHandlers = [
       return fieldError('email', '3.2.5-email', 'E-mail cannot be used');
     }
     if (nameTaken(request, name)) return fieldError('name', '3.2.5-name', 'Name exists');
-    const created: CurrentUser = {
+    const created: MockUser = {
       id: `u-${crypto.randomUUID()}`,
       name,
       email,
@@ -191,7 +191,7 @@ export const usersHandlers = [
       lockedUntil: null,
       employeeId: null,
       note: body.data.note?.trim() || null,
-      lockManager: false,
+      periodLockDelegate: false,
       cash: {},
       updatedAt: new Date().toISOString(),
     };
@@ -265,17 +265,24 @@ export const usersHandlers = [
       : fieldError('status', '3.2-no-invite', 'No pending invite'),
   ),
 
-  // R-54 period-lock delegate (AN-107; names inferred): the Sahib sets it on another system user.
-  http.put(`${v1}/:id/lock-manager`, async ({ request, params }) => {
+  // Z-20 period-lock delegate (openapi `PUT /v1/users/{id}/period-lock-delegate`, BE user.service.ts:392-425): the
+  // Sahib lets a person move the lock forward. The same value first (200, nothing changes); an owner holds no grant
+  // (422 R-52-delegate); a deactivated person is granted nothing (422 3.2.5-inactive), taking it away always goes.
+  http.put(`${v1}/:id/period-lock-delegate`, async ({ request, params }) => {
     const denied = guard(request, OWNER_ONLY);
     if (denied) return denied;
-    const body = z.object({ allowed: z.boolean() }).safeParse(await request.json());
+    const body = z.object({ enabled: z.boolean() }).safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const user = target(request, params.id);
     const meta = user ? ACCOUNTS[user.id] : undefined;
     if (!user || !meta) return apiError(404, 'NOT_FOUND', 'User not found');
-    if (user.role === 'OWNER') return fieldError('role', 'R-54-owner', 'The owner always locks');
-    meta.lockManager = body.data.allowed;
+    const { enabled } = body.data;
+    if (meta.periodLockDelegate === enabled) return ok(view(user));
+    if (user.role === 'OWNER')
+      return fieldError('id', 'R-52-delegate', 'An owner always moves the period lock');
+    if (enabled && !meta.active)
+      return fieldError('id', '3.2.5-inactive', 'A deactivated user is granted nothing');
+    meta.periodLockDelegate = enabled;
     return ok(view(user));
   }),
 

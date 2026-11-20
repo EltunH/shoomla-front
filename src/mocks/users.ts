@@ -2,7 +2,7 @@ import { USERS } from './fixtures';
 
 /**
  * What the backend keeps on an account besides the session shape (3.02-users.md `users`, `user_farm_scopes`; R-53
- * `kassa_permissions`; R-54 `lock_managers`), keyed by user id. Mock only: the organisation is a plain id (the repo's
+ * `kassa_permissions`; Z-20 `users.period_lock_delegate`), keyed by user id. Mock only: the organisation is a plain id (the repo's
  * demo orchards f1 / f2 are one organisation; «Test Bağı» and the season orchards are their own).
  */
 export type AccountMeta = {
@@ -16,7 +16,8 @@ export type AccountMeta = {
   employeeId: string | null;
   /** The prototype's «Qeyd (istəyə bağlı)» (P:16343); not a backend field (AN-261). */
   note: string | null;
-  lockManager: boolean;
+  /** Z-20: the Sahib let this person move the period lock forward (openapi `periodLockDelegate`). */
+  periodLockDelegate: boolean;
   /** Set through a password link (BW6); absent = the shared demo password (`MOCK_PASSWORD`). */
   password?: string;
   /** Per orchard id: may pay out / take in (R-53); the Sahib role is always allowed and has no rows. */
@@ -32,7 +33,7 @@ const account = (orgId: string, extra: Partial<AccountMeta> = {}): AccountMeta =
   lockedUntil: null,
   employeeId: null,
   note: null,
-  lockManager: false,
+  periodLockDelegate: false,
   cash: {},
   updatedAt: SEEDED,
   ...extra,

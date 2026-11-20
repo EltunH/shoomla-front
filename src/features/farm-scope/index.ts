@@ -10,6 +10,9 @@ export {
   useFarmSettingsQuery,
   useLockPreviewQuery,
   useSetLockDateMutation,
+  useForwardLockDateMutation,
+  useSeeLockNoticeMutation,
+  type LockNotice,
   type LockOpenItems,
 } from './api/farmSettings';
 export { FarmSwitcher } from './components/FarmSwitcher';

@@ -4,7 +4,7 @@ import type { Role } from '@/features/auth';
 import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
 import { db } from '../db';
-import { FARM_SETTINGS, SETTING_DEFAULTS, settingOf, type SettingKey } from '../fixtures';
+import { FARM_SETTINGS, SETTING_DEFAULTS, settingOf, USERS, type SettingKey } from '../fixtures';
 import { apiError, ok } from '../respond';
 import { askedFarmId, userFromRequest } from '../session';
 import { ACCOUNTS } from '../users';
@@ -17,6 +17,17 @@ const lockBodySchema = z.object({
   reason: z.string().optional(),
   alsoFarms: z.array(z.object({ farmId: z.string(), updatedAt: z.string() })).optional(),
 });
+
+/** `ForwardLockDateRequestDTO`: never null, no reason (the contract guard refuses undeclared keys first). */
+const forwardBodySchema = z.object({
+  farmId: z.string(),
+  lockDate: z.string(),
+  updatedAt: z.string(),
+  alsoFarms: z.array(z.object({ farmId: z.string(), updatedAt: z.string() })).optional(),
+});
+
+/** `SeeLockNoticeRequestDTO`. */
+const seeNoticeSchema = z.object({ farmId: z.string(), at: z.string() });
 
 const previewBodySchema = z.object({ farmIds: z.array(z.string()), lockDate: z.string() });
 
@@ -61,9 +72,10 @@ function defaultsAnswer() {
  * GET answer: `FarmSettingsResponseDTO` (api/openapi.json at 82533ed, BW8d1), every value as the backend reads it
  * (stored, else the default), plus the extras the backend does not store yet (owner Q494 a): the level names (BR-06),
  * the wizard defaults (BR-07), the tara / lot / below-norm days and `defaults` (AN-269), the salary start's who / when
- * (AN-273). The mock keeps its own field names inside (`payPeriod`, `payDay`, `salaryStart`).
+ * (AN-273). The mock keeps its own field names inside (`payPeriod`, `payDay`, `salaryStart`). The lock notice of a
+ * delegate's forward move goes to the owner only (Z-20, BE farm-settings.service.ts:497-507; null to every other role).
  */
-export function settingsResponse(farmId: string) {
+export function settingsResponse(farmId: string, role?: Role) {
   const row = FARM_SETTINGS[farmId];
   if (!row) return null;
   const value = <K extends SettingKey>(key: K) => settingOf(farmId, key);
@@ -79,8 +91,7 @@ export function settingsResponse(farmId: string) {
     wagePayPeriod: value('payPeriod'),
     wagePayWeekday: value('payDay'),
     updatedAt: row.updatedAt,
-    // The owner's notice of a delegate's move is Z-20 (BW8d2); no farm has one yet, so every role reads null.
-    lockNotice: null,
+    lockNotice: role === 'OWNER' ? noticeOf(row.lockNotice) : null,
     terminologyL2: row.terminologyL2,
     terminologyL3: row.terminologyL3,
     defaultStartPoint: value('defaultStartPoint'),
@@ -91,6 +102,19 @@ export function settingsResponse(farmId: string) {
     defaults: defaultsAnswer(),
     salaryStartSetByName: row.salaryStart?.setByName ?? null,
     salaryStartSetAt: row.salaryStart?.setAt ?? null,
+  };
+}
+
+/** The notice as the backend answers it: the delegate's name as the users list has it now. */
+function noticeOf(notice: (typeof FARM_SETTINGS)[string]['lockNotice']) {
+  if (!notice) return null;
+  const byName = USERS.find((user) => user.id === notice.byUserId)?.name ?? '';
+  return {
+    byUserId: notice.byUserId,
+    byName,
+    at: notice.at,
+    oldDate: notice.oldDate,
+    newDate: notice.newDate,
   };
 }
 
@@ -172,7 +196,7 @@ export const farmSettingsHandlers = [
   http.get(`${env.apiBaseUrl}/v1/farm-settings`, ({ request }) => {
     if (!userFromRequest(request)) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
     const farmId = askedFarmId(request) ?? '';
-    const settings = settingsResponse(farmId);
+    const settings = settingsResponse(farmId, userFromRequest(request)?.role);
     return settings ? ok(settings) : apiError(404, 'NOT_FOUND', 'Farm not found');
   }),
 
@@ -204,7 +228,7 @@ export const farmSettingsHandlers = [
       (key) => next[key] !== current[key],
     );
     if (changed) FARM_SETTINGS[farmId] = { ...next, updatedAt: new Date().toISOString() };
-    return ok(settingsResponse(farmId));
+    return ok(settingsResponse(farmId, user.role));
   }),
 
   // AN-273: the salary start month, the Sahib's only, written once (owner 25.10, `sources/wiki/log.md:204`; Regression
@@ -230,7 +254,7 @@ export const farmSettingsHandlers = [
       salaryStart: { month, setByName: user.name, setAt: stamp },
       updatedAt: stamp,
     };
-    return ok(settingsResponse(farmId));
+    return ok(settingsResponse(farmId, user.role));
   }),
 
   // AN-107: the open items before the save (the backend gives them only after it, R52-Q4).
@@ -256,56 +280,150 @@ export const farmSettingsHandlers = [
     });
   }),
 
-  // S16:164-169, S16:238-243: Sahib only; one transaction over the farm and `alsoFarms`, each with its own token.
+  // S16:164-169, S16:238-243: Sahib only (a delegate goes through `/forward`, Z-20); one transaction over the farm and
+  // `alsoFarms`, each with its own token. The owner's write never touches the lock notice (BE `setLockDate`).
   http.put(`${env.apiBaseUrl}/v1/farm-settings/lock-date`, async ({ request }) => {
     const user = userFromRequest(request);
     if (!user) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
-    // R-54 (Backend Handoff.md:304, AN-107): a delegate the Sahib named moves the lock forward only.
-    const isDelegate = user.role !== 'OWNER' && ACCOUNTS[user.id]?.lockManager === true;
-    if (user.role !== 'OWNER' && !isDelegate)
+    if (user.role !== 'OWNER')
       return apiError(403, 'FORBIDDEN_SCOPE', 'Only the owner moves the lock');
     const body = lockBodySchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', 'Invalid body');
-    const { farmId, lockDate, updatedAt, reason, alsoFarms = [] } = body.data;
-    const targets = [{ farmId, updatedAt }, ...alsoFarms].sort((a, b) =>
-      a.farmId.localeCompare(b.farmId),
-    );
-    if (new Set(targets.map((target) => target.farmId)).size !== targets.length) {
-      return validation('R-52-farms', 'alsoFarms');
-    }
-    if (targets.some((target) => !FARM_SETTINGS[target.farmId])) {
-      return apiError(404, 'NOT_FOUND', 'Farm not found');
-    }
-    if (targets.some((target) => !inScope(request, target.farmId))) {
-      return apiError(403, 'FORBIDDEN_SCOPE', 'Farm out of scope');
-    }
-    // The token first: a pull back is judged against the dates the client saw (3.0.4).
-    if (targets.some((target) => FARM_SETTINGS[target.farmId]?.updatedAt !== target.updatedAt)) {
-      return apiError(409, 'STALE_UPDATE', 'Lock changed meanwhile', { rule: '3.0.4' });
-    }
-    if (lockDate !== null && lockDate >= todayIso()) return validation('R-52-date', 'lockDate');
-    const isPullBack = targets.some(({ farmId: id }) => {
+    return setLock(request, user.role, body.data);
+  }),
+
+  // Z-20 (openapi `PUT /v1/farm-settings/lock-date/forward`, BE farm-settings.service.ts:260-351): the owner takes the
+  // owner's path with no notice; anyone else needs the Sahib's grant (no grant or deactivated: 403 without a rule), the
+  // farms in their scope (403); each farm's date before its today (422 R-52-date); a date before a farm's lock now is
+  // 403 R-52-forward and no farm changes; the same date is left alone; a changed farm needs its token (409) and leaves
+  // the owner a notice that keeps the first unseen old date (A → C, not B → C).
+  http.put(`${env.apiBaseUrl}/v1/farm-settings/lock-date/forward`, async ({ request }) => {
+    const user = userFromRequest(request);
+    if (!user) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
+    const body = forwardBodySchema.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', 'Invalid body');
+    if (user.role === 'OWNER') return setLock(request, user.role, body.data);
+    const meta = ACCOUNTS[user.id];
+    if (!meta?.periodLockDelegate || !meta.active)
+      return apiError(403, 'FORBIDDEN_SCOPE', 'You are not allowed to perform this action');
+    const { lockDate } = body.data;
+    const targets = targetsOf(request, body.data);
+    if (targets instanceof Response) return targets;
+    if (lockDate >= todayIso()) return validation('R-52-date', 'lockDate');
+    const back = targets.find(({ farmId: id }) => {
       const current = FARM_SETTINGS[id]?.lockDate ?? null;
-      return current !== null && (lockDate === null || lockDate < current);
+      return current !== null && lockDate < current;
     });
-    if (isPullBack && isDelegate) {
-      return apiError(403, 'FORBIDDEN_SCOPE', 'Only the owner opens a closed period', {
-        rule: 'R-54',
+    if (back) {
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Moving the lock earlier is the owner’s alone', {
+        rule: 'R-52-forward',
+        details: { field: 'lockDate', farmId: back.farmId },
       });
     }
-    if (isPullBack && (reason?.trim().length ?? 0) < MIN_REASON) {
-      return validation('R-52-reason', 'reason');
+    const changed = targets.filter(({ farmId: id }) => FARM_SETTINGS[id]?.lockDate !== lockDate);
+    if (changed.some((target) => FARM_SETTINGS[target.farmId]?.updatedAt !== target.updatedAt)) {
+      return apiError(409, 'STALE_UPDATE', 'Lock changed meanwhile', { rule: '3.0.4' });
     }
     const stamp = new Date().toISOString();
-    const farms = targets.flatMap(({ farmId: id }) => {
+    for (const { farmId: id } of changed) {
       const current = FARM_SETTINGS[id];
-      if (!current) return [];
-      // An unchanged value is an idempotent 200 without a new token (S16:166).
-      const next =
-        current.lockDate === lockDate ? current : { ...current, lockDate, updatedAt: stamp };
-      FARM_SETTINGS[id] = next;
-      return [{ ...settingsResponse(id), openItems: openItems(id, lockDate, user.role) }];
-    });
+      if (!current) continue;
+      const unseen = current.lockNotice ?? null;
+      FARM_SETTINGS[id] = {
+        ...current,
+        lockDate,
+        updatedAt: stamp,
+        lockNotice: {
+          byUserId: user.id,
+          at: stamp,
+          oldDate: unseen ? unseen.oldDate : current.lockDate,
+          newDate: lockDate,
+        },
+      };
+    }
+    const farms = targets.map(({ farmId: id }) => ({
+      ...settingsResponse(id, user.role),
+      openItems: openItems(id, lockDate, user.role),
+    }));
     return ok({ farms });
   }),
+
+  // Z-20 «Gördüm» (openapi `PUT /v1/farm-settings/lock-notice`, BE farm-settings.service.ts:477-494): the owner only;
+  // cleared only while `at` is the notice read, else 409 and the notice stays; the settings token does not change.
+  http.put(`${env.apiBaseUrl}/v1/farm-settings/lock-notice`, async ({ request }) => {
+    const user = userFromRequest(request);
+    if (!user) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
+    if (user.role !== 'OWNER')
+      return apiError(403, 'FORBIDDEN_SCOPE', 'You are not allowed to perform this action');
+    const body = seeNoticeSchema.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', 'Invalid body');
+    const { farmId, at } = body.data;
+    const current = FARM_SETTINGS[farmId];
+    if (!current) return apiError(404, 'NOT_FOUND', 'Farm not found');
+    if (!inScope(request, farmId)) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm out of scope');
+    if (current.lockNotice?.at !== at) {
+      return apiError(
+        409,
+        'STALE_UPDATE',
+        'The lock notice changed after you read it, or is already seen',
+        {
+          rule: '3.0.4',
+        },
+      );
+    }
+    FARM_SETTINGS[farmId] = { ...current, lockNotice: null };
+    return ok(settingsResponse(farmId, user.role));
+  }),
 ];
+
+type LockTarget = { farmId: string; updatedAt: string };
+
+/** The farms of a lock PUT in farm id order, or the refusal (a farm named twice, unknown, outside the scope). */
+function targetsOf(
+  request: Request,
+  { farmId, updatedAt, alsoFarms = [] }: LockTarget & { alsoFarms?: LockTarget[] | undefined },
+): LockTarget[] | Response {
+  const targets = [{ farmId, updatedAt }, ...alsoFarms].sort((a, b) =>
+    a.farmId.localeCompare(b.farmId),
+  );
+  if (new Set(targets.map((target) => target.farmId)).size !== targets.length) {
+    return validation('R-52-farms', 'alsoFarms');
+  }
+  if (targets.some((target) => !FARM_SETTINGS[target.farmId])) {
+    return apiError(404, 'NOT_FOUND', 'Farm not found');
+  }
+  if (targets.some((target) => !inScope(request, target.farmId))) {
+    return apiError(403, 'FORBIDDEN_SCOPE', 'Farm out of scope');
+  }
+  return targets;
+}
+
+/** The owner's set / move / clear (S16:166): the token first, the date before today, a reason on a pull back. */
+function setLock(request: Request, role: Role, body: z.infer<typeof lockBodySchema>) {
+  const { lockDate, reason } = body;
+  const targets = targetsOf(request, body);
+  if (targets instanceof Response) return targets;
+  // The token first: a pull back is judged against the dates the client saw (3.0.4).
+  if (targets.some((target) => FARM_SETTINGS[target.farmId]?.updatedAt !== target.updatedAt)) {
+    return apiError(409, 'STALE_UPDATE', 'Lock changed meanwhile', { rule: '3.0.4' });
+  }
+  if (lockDate !== null && lockDate >= todayIso()) return validation('R-52-date', 'lockDate');
+  const isPullBack = targets.some(({ farmId: id }) => {
+    const current = FARM_SETTINGS[id]?.lockDate ?? null;
+    return current !== null && (lockDate === null || lockDate < current);
+  });
+  if (isPullBack && (reason?.trim().length ?? 0) < MIN_REASON) {
+    return validation('R-52-reason', 'reason');
+  }
+  const stamp = new Date().toISOString();
+  const farms = targets.flatMap(({ farmId: id }) => {
+    const current = FARM_SETTINGS[id];
+    if (!current) return [];
+    // An unchanged value is an idempotent 200 without a new token (S16:166).
+    const next =
+      current.lockDate === lockDate ? current : { ...current, lockDate, updatedAt: stamp };
+    FARM_SETTINGS[id] = next;
+    return [{ ...settingsResponse(id, role), openItems: openItems(id, lockDate, role) }];
+  });
+  return ok({ farms });
+}

@@ -50,7 +50,10 @@ const SEASON_FARMS = [
  * last three (S3 RS3a seed S-1) cannot sign in: a locked operator linked to the staff person «Elşən Quliyev», a
  * deactivated manager over two orchards, an accountant whose invite is pending.
  */
-const seedUsers = (): CurrentUser[] => [
+/** A mock account in the session shape; the delegate flag lives in `ACCOUNTS` (users.ts) and `/me` adds it. */
+export type MockUser = Omit<CurrentUser, 'periodLockDelegate'>;
+
+const seedUsers = (): MockUser[] => [
   { id: 'u-owner', name: 'Elçin Şəfa', email: 'sahib@shoomla.az', role: 'OWNER', ...allFarms },
   {
     id: 'u-new',
@@ -144,7 +147,7 @@ const seedUsers = (): CurrentUser[] => [
   },
 ];
 
-export const USERS: CurrentUser[] = seedUsers();
+export const USERS: MockUser[] = seedUsers();
 
 /** Back to the seed (mock reset): drops the accounts a test created, undoes role / scope edits. */
 export function resetUsers() {
@@ -182,6 +185,11 @@ type FarmSettingsSeed = {
   updatedAt: string;
   /** Salary start month, written once by the Sahib (AN-109, AN-273); null = not set. */
   salaryStart: { month: string; setByName: string; setAt: string } | null;
+  /**
+   * Z-20 (openapi `LockNoticeDTO`): a delegate's forward move the Sahib has not seen yet (who, when, from, to); one per
+   * orchard, cleared by «Gördüm». Absent = none.
+   */
+  lockNotice?: { byUserId: string; at: string; oldDate: string | null; newDate: string } | null;
 } & {
   /** Registry → Tənzimləmələr (AN-23, AN-269): null = the default above. */
   [key in SettingKey]: (typeof SETTING_DEFAULTS)[key] | null;

@@ -303,7 +303,7 @@ describe('RS3a kassa for system users (I-16, I-17, I-19, I-22)', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Kassa icazəsi' });
     await user.click(within(dialog).getByRole('switch', { name: 'Dövr kilidini idarə edir' }));
     expect(await screen.findByText('Tural Quliyev — dövr kilidi həvaləsi verildi')).toBeTruthy();
-    expect(ACCOUNTS['u-man']?.lockManager).toBe(true);
+    expect(ACCOUNTS['u-man']?.periodLockDelegate).toBe(true);
     await waitFor(() => expect(cellsOf(rowOf(table, 'Tural Quliyev'))[4]).toBe('dövr kilidi'));
     await user.click(within(dialog).getByRole('switch', { name: 'Dövr kilidini idarə edir' }));
     const ask = await screen.findByRole('dialog', {
@@ -311,30 +311,38 @@ describe('RS3a kassa for system users (I-16, I-17, I-19, I-22)', () => {
     });
     await user.click(within(ask).getByRole('button', { name: 'Həvaləni al' }));
     expect(await screen.findByText('Tural Quliyev — dövr kilidi həvaləsi alındı')).toBeTruthy();
-    expect(ACCOUNTS['u-man']?.lockManager).toBe(false);
+    expect(ACCOUNTS['u-man']?.periodLockDelegate).toBe(false);
   });
 });
 
-describe('RS3a lock delegate in the period lock (I-22, R-54, AN-107)', () => {
+// Z-20 (BW8d2, owner Q501 a): the delegate moves the lock through `PUT /v1/farm-settings/lock-date/forward`; the
+// owner's `/lock-date` refuses everyone else, a pull back on `/forward` is 403 R-52-forward (was R-54 on `/lock-date`).
+describe('RS3a lock delegate in the period lock (I-22, Z-20)', () => {
   test('a delegate moves the lock forward; pulling back is the Sahib’s only (403)', async () => {
-    ACCOUNTS['u-acc']!.lockManager = true;
+    ACCOUNTS['u-acc']!.periodLockDelegate = true;
     const me = await send('muhasib@shoomla.az', 'GET', '/auth/me');
-    expect((me.data as { lockManager: boolean }).lockManager).toBe(true);
-    const forward = await send('muhasib@shoomla.az', 'PUT', '/farm-settings/lock-date', {
+    expect((me.data as { periodLockDelegate: boolean }).periodLockDelegate).toBe(true);
+    const forward = await send('muhasib@shoomla.az', 'PUT', '/farm-settings/lock-date/forward', {
       farmId: 'f1',
       lockDate: '2026-09-30',
       updatedAt: FARM_SETTINGS.f1?.updatedAt,
     });
     expect(forward.status).toBe(200);
-    const back = await send('muhasib@shoomla.az', 'PUT', '/farm-settings/lock-date', {
+    const back = await send('muhasib@shoomla.az', 'PUT', '/farm-settings/lock-date/forward', {
+      farmId: 'f1',
+      lockDate: '2026-09-01',
+      updatedAt: FARM_SETTINGS.f1?.updatedAt,
+    });
+    expect([back.status, back.error?.rule]).toEqual([403, 'R-52-forward']);
+    const ownerRoute = await send('muhasib@shoomla.az', 'PUT', '/farm-settings/lock-date', {
       farmId: 'f1',
       lockDate: '2026-09-01',
       updatedAt: FARM_SETTINGS.f1?.updatedAt,
       reason: 'səhv tarix',
     });
-    expect([back.status, back.error?.rule]).toEqual([403, 'R-54']);
-    ACCOUNTS['u-acc']!.lockManager = false;
-    const plain = await send('muhasib@shoomla.az', 'PUT', '/farm-settings/lock-date', {
+    expect(ownerRoute.status).toBe(403);
+    ACCOUNTS['u-acc']!.periodLockDelegate = false;
+    const plain = await send('muhasib@shoomla.az', 'PUT', '/farm-settings/lock-date/forward', {
       farmId: 'f1',
       lockDate: '2026-10-10',
       updatedAt: FARM_SETTINGS.f1?.updatedAt,
@@ -343,7 +351,7 @@ describe('RS3a lock delegate in the period lock (I-22, R-54, AN-107)', () => {
   });
 
   test('the dialog: a delegate has no read-only notice and may save a later day; a pull back stays blocked', async () => {
-    ACCOUNTS['u-acc']!.lockManager = true;
+    ACCOUNTS['u-acc']!.periodLockDelegate = true;
     FARM_SETTINGS.f1 = { ...FARM_SETTINGS.f1!, lockDate: '2026-09-30' };
     useFarmScopeStore.setState({ selection: 'f1' });
     signInAs('muhasib@shoomla.az');

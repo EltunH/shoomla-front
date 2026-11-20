@@ -90,9 +90,9 @@ export const authHandlers = [
 
   http.get(`${base}/me`, ({ request }) => {
     const user = userFromRequest(request);
-    // `lockManager`: the period-lock delegate flag (R-54, AN-107; name inferred).
+    // `periodLockDelegate` (openapi `MeResponseDTO`, Z-20): the Sahib let this user move the period lock forward.
     return user
-      ? ok({ ...user, lockManager: ACCOUNTS[user.id]?.lockManager === true })
+      ? ok({ ...user, periodLockDelegate: ACCOUNTS[user.id]?.periodLockDelegate === true })
       : apiError(401, 'UNAUTHORIZED', 'Not signed in');
   }),
 ];

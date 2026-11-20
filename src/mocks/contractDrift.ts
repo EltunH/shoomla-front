@@ -267,12 +267,6 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'BW8d',
     note: 'body key `note` is not in the request DTO',
   },
-  {
-    op: 'PUT /v1/users/{id}/lock-manager',
-    kind: 'route',
-    slice: 'BW8d',
-    note: 'not in the contract',
-  },
   // BW8e: land / tenure
   {
     op: 'GET /v1/lakes/options',

@@ -31,10 +31,10 @@ export const currentUserSchema = z.object({
   farmIds: z.array(z.string()),
   farms: z.array(farmSummarySchema),
   /**
-   * The Sahib named this user a period-lock delegate (R-54, Backend Handoff.md:304): moves the lock forward only.
-   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-107), name (inferred); absent = not a delegate.
+   * The Sahib let this user move the period lock forward only (openapi `MeResponseDTO.periodLockDelegate`, Z-20 b):
+   * the lock modal offers the save through `PUT /v1/farm-settings/lock-date/forward`.
    */
-  lockManager: z.boolean().optional(),
+  periodLockDelegate: z.boolean(),
 });
 
 // Login and refresh return only the access token; the refresh token travels in an httpOnly cookie the frontend

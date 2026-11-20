@@ -12,6 +12,7 @@ import { db } from '@/mocks/db';
 import { nextFinanceDocNo } from '@/mocks/financeDocNo';
 import { WORKER_CATEGORIES } from '@/mocks/fieldWork';
 import { FARM_SETTINGS } from '@/mocks/fixtures';
+import { settingsResponse } from '@/mocks/handlers/farmSettings';
 import { ok } from '@/mocks/respond';
 import { configureApiAuth } from '@/shared/api';
 import { env } from '@/shared/config/env';
@@ -114,7 +115,7 @@ test('lock chip shows the backend lock date, per farm in «Bütün bağlar»', a
   server.use(
     http.get(`${env.apiBaseUrl}/v1/farm-settings`, ({ request }) => {
       const farmId = new URL(request.url).searchParams.get('farmId') ?? '';
-      return ok({ ...FARM_SETTINGS[farmId], lockDate: farmId === 'f1' ? '2026-09-30' : null });
+      return ok({ ...settingsResponse(farmId), lockDate: farmId === 'f1' ? '2026-09-30' : null });
     }),
   );
   renderApp(MODULE_PATHS.finance);
@@ -162,7 +163,7 @@ const lockInfo = (quba: string, samaxi: string) =>
     ].join(' · '),
   });
 
-test('F9: the Sahib closes both farms, sees the open items first; a pull back needs a reason of 5', async () => {
+test('F9: the Sahib closes both farms, sees the open items first; a pull back needs a reason of 3 (Q504 a)', async () => {
   const { user, dialog } = await openLock();
   const none = t('finance.lockDialog.none');
   expect(dialog.getByText(lockInfo(none, none))).toBeVisible();
@@ -221,7 +222,7 @@ test('F9: the Sahib closes both farms, sees the open items first; a pull back ne
     name: t('finance.lockedUntil', { date: '29.10.2026' }),
   });
 
-  // Pulling Quba Bağı back opens a closed period: the reason is required, 5 letters (P:15911).
+  // Pulling Quba Bağı back opens a closed period: the reason is required, 3 letters (backend; owner Q504 a over P:15911's 5).
   await user.click(chip);
   const again = within(await screen.findByRole('dialog', { name: t('finance.lockDialog.title') }));
   expect(again.getByText(lockInfo('29.10.2026', '29.10.2026'))).toBeVisible();
@@ -230,9 +231,9 @@ test('F9: the Sahib closes both farms, sees the open items first; a pull back ne
   });
   const reason = again.getByPlaceholderText(t('finance.lockDialog.reasonPlaceholder'));
   const saveAgain = again.getByRole('button', { name: t('finance.lockDialog.save') });
-  await user.type(reason, 'gecd');
+  await user.type(reason, 'ge');
   expect(saveAgain).toBeDisabled();
-  await user.type(reason, 'i');
+  await user.type(reason, 'c');
   await user.click(saveAgain);
   expect(
     await screen.findByText(
@@ -293,7 +294,7 @@ test('F9: settings without a token claim no lock and offer no dialog to save', a
   server.use(
     http.get(`${env.apiBaseUrl}/v1/farm-settings`, ({ request }) => {
       const farmId = new URL(request.url).searchParams.get('farmId') ?? '';
-      return ok({ ...FARM_SETTINGS[farmId], updatedAt: undefined, lockDate: '2026-09-30' });
+      return ok({ ...settingsResponse(farmId), updatedAt: undefined, lockDate: '2026-09-30' });
     }),
   );
   signInAs('sahib@shoomla.az');

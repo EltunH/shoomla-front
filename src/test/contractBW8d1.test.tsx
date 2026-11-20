@@ -266,11 +266,12 @@ describe('D1-3 .. D1-6, D1-13 the lock chip, the dialog and the lock answer', ()
     ]);
     expect(Object.values(ownerOpen).every((count) => typeof count === 'number')).toBe(true);
 
-    ACCOUNTS['u-man']!.lockManager = true;
+    ACCOUNTS['u-man']!.periodLockDelegate = true;
     onTestFinished(() => {
-      ACCOUNTS['u-man']!.lockManager = false;
+      ACCOUNTS['u-man']!.periodLockDelegate = false;
     });
-    const delegate = await send('menecer@shoomla.az', 'PUT', '/farm-settings/lock-date', {
+    // Z-20 (BW8d2): a delegate's move goes through `/forward`.
+    const delegate = await send('menecer@shoomla.az', 'PUT', '/farm-settings/lock-date/forward', {
       farmId: 'f1',
       lockDate: '2026-10-10',
       updatedAt: FARM_SETTINGS.f1?.updatedAt,
@@ -444,9 +445,9 @@ describe('D1-7 .. D1-12, D1-14 «Tənzimləmələr» and the wizard', () => {
 
   test('D1-12 a Manager and a delegate read lockNotice null: no notice, the page renders', async () => {
     serveSettings((farmId) => dto(farmId));
-    ACCOUNTS['u-acc']!.lockManager = true;
+    ACCOUNTS['u-acc']!.periodLockDelegate = true;
     onTestFinished(() => {
-      ACCOUNTS['u-acc']!.lockManager = false;
+      ACCOUNTS['u-acc']!.periodLockDelegate = false;
     });
     const manager = await openSettings('menecer@shoomla.az');
     expect(screen.getByText('180')).toBeVisible();

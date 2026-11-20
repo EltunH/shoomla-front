@@ -6,7 +6,7 @@ import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { db } from '@/mocks/db';
 import { EMPLOYEES, staffName, WORKER_CATEGORIES } from '@/mocks/fieldWork';
-import { FARM_SETTINGS } from '@/mocks/fixtures';
+import { settingsResponse } from '@/mocks/handlers/farmSettings';
 import { ok } from '@/mocks/respond';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
@@ -313,7 +313,7 @@ test('FW-08 G-11: the period lock is checked before anything else (P:14582, P:77
   server.use(
     http.get(`${env.apiBaseUrl}/v1/farm-settings`, ({ request }) => {
       const farmId = new URL(request.url).searchParams.get('farmId') ?? '';
-      return ok({ ...FARM_SETTINGS[farmId], lockDate: todayIso() });
+      return ok({ ...settingsResponse(farmId), lockDate: todayIso() });
     }),
   );
   const { user, dialog } = await openDialog();

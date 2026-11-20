@@ -6,26 +6,26 @@ import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { ConfirmDialog, Switch, toast } from '@/shared/ui';
 import { useUserCashFarms } from '../api/cashPermissionsApi';
-import { useSetLockManager, type UserRow } from '../api/usersApi';
+import { useSetPeriodLockDelegate, type UserRow } from '../api/usersApi';
 import { kassaSummary } from '../kassaText';
 import { KassaPermissionDialog } from './KassaPermissionDialog';
 
 /**
- * «Dövr kilidini idarə edir» (P:4432-4438, P:9612-9613; R-54 Backend Handoff.md:304, AN-107): the amber box of a system
- * user's kassa modal. Granting is one click; taking it away asks first, like a kassa permission (owner Q328 b).
+ * «Dövr kilidini idarə edir» (P:4432-4438, P:9612-9613; Z-20, `PUT /v1/users/{id}/period-lock-delegate`): the amber
+ * box of a system user's kassa modal. Granting is one click; taking it away asks first, like a kassa permission (owner Q328 b).
  */
 function LockBox({ row }: { row: UserRow }) {
   const { t } = useTranslation();
-  const setLock = useSetLockManager();
+  const setLock = useSetPeriodLockDelegate();
   const inFlight = useInFlight();
   const [isAsking, setAsking] = useState(false);
-  const save = (allowed: boolean) =>
+  const save = (enabled: boolean) =>
     setLock.mutateAsync(
-      { id: row.id, allowed },
+      { id: row.id, enabled },
       {
         onSuccess: () => {
           toast.success(
-            t(allowed ? 'registry.kassa.lock.granted' : 'registry.kassa.lock.revoked', {
+            t(enabled ? 'registry.kassa.lock.granted' : 'registry.kassa.lock.revoked', {
               name: row.name,
             }),
           );
@@ -40,12 +40,12 @@ function LockBox({ row }: { row: UserRow }) {
       <label className="flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-[10px] border border-warning-border bg-surface px-3 text-body font-semibold text-ink-2">
         {t('registry.kassa.lock.label')}
         <Switch
-          checked={row.lockManager}
+          checked={row.periodLockDelegate}
           label={t('registry.kassa.lock.label')}
           loading={inFlight.pending || setLock.isPending}
-          onCheckedChange={(allowed) => {
+          onCheckedChange={(enabled) => {
             if (inFlight.pending || setLock.isPending) return;
-            if (allowed) inFlight.run(() => save(true));
+            if (enabled) inFlight.run(() => save(true));
             else setAsking(true);
           }}
         />
@@ -79,10 +79,13 @@ export function UserKassaCell({ row }: { row: UserRow }) {
   const { t } = useTranslation();
   const [isOpen, setOpen] = useState(false);
   const isOwner = row.role === 'OWNER';
-  const text = kassaSummary({ farms: row.cash, isOwner, lockManager: row.lockManager }, t);
+  const text = kassaSummary(
+    { farms: row.cash, isOwner, periodLockDelegate: row.periodLockDelegate },
+    t,
+  );
   const none =
     !isOwner &&
-    !row.lockManager &&
+    !row.periodLockDelegate &&
     (row.cash ?? []).every((farm) => !farm.canPayOut && !farm.canReceive);
   return (
     <>

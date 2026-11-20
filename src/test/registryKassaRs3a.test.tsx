@@ -262,10 +262,12 @@ describe('RS3a kassa summary text (P:9596-9602)', () => {
         t,
       ),
     ).toBe('Şamaxı: qəbul edir');
-    expect(kassaSummary({ farms: [{ ...quba, canPayOut: false }], lockManager: true }, t)).toBe(
-      'dövr kilidi',
+    expect(
+      kassaSummary({ farms: [{ ...quba, canPayOut: false }], periodLockDelegate: true }, t),
+    ).toBe('dövr kilidi');
+    expect(kassaSummary({ farms: [quba], periodLockDelegate: true }, t)).toBe(
+      'verir · dövr kilidi',
     );
-    expect(kassaSummary({ farms: [quba], lockManager: true }, t)).toBe('verir · dövr kilidi');
     expect(kassaSummary({ farms: [{ ...quba, canPayOut: false }] }, t)).toBe('İcazə yoxdur');
     expect(kassaSummary({ farms: [], isOwner: true }, t)).toBe('Sahib — hər yerdə');
   });

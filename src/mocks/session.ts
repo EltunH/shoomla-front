@@ -1,8 +1,8 @@
-import type { CurrentUser, Role } from '@/features/auth';
+import type { Role } from '@/features/auth';
 import { ALL_FARMS_ID } from '@/shared/api';
 import { apiError } from './respond';
 import { db } from './db';
-import { USERS } from './fixtures';
+import { USERS, type MockUser } from './fixtures';
 
 // Stand-in for the browser's httpOnly refresh cookie. App code never reads it; only these mock handlers do, the way
 // only the server reads a real httpOnly cookie. sessionStorage keeps it across reloads like a session cookie.
@@ -38,7 +38,7 @@ export function issueSession(userId: string) {
 }
 
 /** The user behind the request's bearer token, or null (-> 401). */
-export function userFromRequest(request: Request): CurrentUser | null {
+export function userFromRequest(request: Request): MockUser | null {
   const header = request.headers.get('Authorization') ?? '';
   const token = header.replace(/^Bearer /, '');
   const userId = db.tokens.get(token);

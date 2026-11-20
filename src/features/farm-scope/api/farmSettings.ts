@@ -6,7 +6,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { z } from 'zod';
-import { apiRequest, isApiError, type ApiSchemas } from '@/shared/api';
+import { apiRequest, isApiError, type ApiBody, type ApiSchemas } from '@/shared/api';
 
 // `GET /v1/farm-settings` answers `FarmSettingsResponseDTO` (api/openapi.json at 82533ed, BW8d1). The settings the
 // backend does not store yet are mock extras (owner Q494 a), each optional here and absent on the real backend: the
@@ -29,16 +29,6 @@ const termExtras = {
   defaultStartPoint: z.string().nullish(),
 };
 
-/**
- * What the lock chip, the terms, the kvartal wizard and the lock modal read of the settings: the R-52 lock day (null =
- * no lock) and the token a lock PUT sends back (3.0.4).
- */
-export const farmSettingsSchema: z.ZodType<
-  Pick<SettingsDto, 'lockDate' | 'updatedAt'> & TermExtras
-> = z.object({ lockDate: z.string().nullable(), updatedAt: z.string(), ...termExtras });
-
-export const payPeriodSchema = z.enum(['WEEKLY', 'BIWEEKLY', 'MONTHLY']);
-
 const lockNoticeSchema: z.ZodType<ApiSchemas['LockNoticeDTO']> = z.object({
   byUserId: z.string(),
   byName: z.string(),
@@ -46,6 +36,23 @@ const lockNoticeSchema: z.ZodType<ApiSchemas['LockNoticeDTO']> = z.object({
   oldDate: z.string().nullable(),
   newDate: z.string(),
 });
+export type LockNotice = z.infer<typeof lockNoticeSchema>;
+
+/**
+ * What the lock chip, the terms, the kvartal wizard and the lock modal read of the settings: the R-52 lock day (null =
+ * no lock), the token a lock PUT sends back (3.0.4) and the Sahib's notice of a delegate's forward move (Z-20 b; null
+ * to every other role).
+ */
+export const farmSettingsSchema: z.ZodType<
+  Pick<SettingsDto, 'lockDate' | 'updatedAt' | 'lockNotice'> & TermExtras
+> = z.object({
+  lockDate: z.string().nullable(),
+  updatedAt: z.string(),
+  lockNotice: lockNoticeSchema.nullable(),
+  ...termExtras,
+});
+
+export const payPeriodSchema = z.enum(['WEEKLY', 'BIWEEKLY', 'MONTHLY']);
 
 /** The «Tənzimləmələr» extras the backend does not store (AN-269, AN-273): mock only, absent = «—». */
 type FullExtras = TermExtras & {
@@ -165,6 +172,10 @@ export type LockDateRequest = {
   reason?: string;
   alsoFarms?: { farmId: string; updatedAt: string }[];
 };
+
+/** A delegate's forward move (openapi `ForwardLockDateRequestDTO`): never null, no reason. */
+export type ForwardLockDateRequest = ApiBody<'/v1/farm-settings/lock-date/forward', 'put'>;
+type SeeLockNoticeRequest = ApiBody<'/v1/farm-settings/lock-notice', 'put'>;
 
 export const farmSettingsKeys = {
   all: ['farm-settings'] as const,
@@ -300,6 +311,41 @@ export function useSetLockDateMutation() {
   return useMutation({
     mutationFn: (body: LockDateRequest) =>
       apiRequest('/farm-settings/lock-date', lockDateResultSchema, { method: 'PUT', body }),
+    onSettled: (_data, error) =>
+      !error || (isApiError(error) && error.status === 409)
+        ? queryClient.invalidateQueries({ queryKey: farmSettingsKeys.all })
+        : undefined,
+  });
+}
+
+/**
+ * A delegate moves the lock forward (Z-20 b, `PUT /v1/farm-settings/lock-date/forward`): the dates are re-read after a
+ * save, a 409 and a 403 R-52-forward (the Sahib moved it meanwhile); a 403 without a rule means the grant is gone, so
+ * every read (the signed-in user too) is re-read and the modal turns read-only.
+ */
+export function useForwardLockDateMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ForwardLockDateRequest) =>
+      apiRequest('/farm-settings/lock-date/forward', lockDateResultSchema, { method: 'PUT', body }),
+    onSettled: (_data, error) => {
+      if (!error || (isApiError(error) && (error.status === 409 || error.rule === 'R-52-forward')))
+        return queryClient.invalidateQueries({ queryKey: farmSettingsKeys.all });
+      if (isApiError(error) && error.status === 403) return queryClient.invalidateQueries();
+      return undefined;
+    },
+  });
+}
+
+/**
+ * The Sahib's «Gördüm» on a delegate's forward move (Z-20 b, `PUT /v1/farm-settings/lock-notice`): cleared only while
+ * `at` is the notice read; a 409 (a newer move since) re-reads the settings so the newer notice shows.
+ */
+export function useSeeLockNoticeMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: SeeLockNoticeRequest) =>
+      apiRequest('/farm-settings/lock-notice', farmSettingsSchema, { method: 'PUT', body }),
     onSettled: (_data, error) =>
       !error || (isApiError(error) && error.status === 409)
         ? queryClient.invalidateQueries({ queryKey: farmSettingsKeys.all })

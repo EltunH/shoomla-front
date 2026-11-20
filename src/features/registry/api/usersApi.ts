@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { roleSchema, type Role } from '@/features/auth';
-import { apiAllPages, apiCommand, apiRequest } from '@/shared/api';
+import { apiAllPages, apiCommand, apiRequest, type ApiBody } from '@/shared/api';
 
 /**
  * «Sistem girişi & Rollar» users (backend 3.02-users.md :59-72, the Sahib's only): one row per account of the
@@ -21,7 +21,8 @@ export const userRowSchema = z.object({
   lockedUntil: z.string().nullable(),
   employee: z.object({ id: z.string(), farmId: z.string() }).nullable(),
   note: z.string().nullable(),
-  lockManager: z.boolean(),
+  /** Z-20: the Sahib let this person move the period lock forward (openapi `UserResponseDTO`). */
+  periodLockDelegate: z.boolean(),
   // BR-71 extra (the backend has no per-row summary; the dialog reads `GET /v1/users/{id}/cash-permission`, BW8c4).
   cash: z
     .array(
@@ -86,8 +87,10 @@ export const useUserAction = () =>
     apiCommand(`${one(id)}/${action}`, { method: 'POST' }),
   );
 
-/** R-54 period-lock delegate (AN-107; names inferred). */
-export const useSetLockManager = () =>
-  useUsersMutation(({ id, allowed }: { id: string; allowed: boolean }) =>
-    apiRequest(`${one(id)}/lock-manager`, userRowSchema, { method: 'PUT', body: { allowed } }),
+type DelegateBody = ApiBody<'/v1/users/{id}/period-lock-delegate', 'put'>;
+
+/** Z-20 period-lock delegate (openapi `PUT /v1/users/{id}/period-lock-delegate`, owner Q501 a). */
+export const useSetPeriodLockDelegate = () =>
+  useUsersMutation(({ id, ...body }: DelegateBody & { id: string }) =>
+    apiRequest(`${one(id)}/period-lock-delegate`, userRowSchema, { method: 'PUT', body }),
   );

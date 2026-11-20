@@ -5,20 +5,23 @@ import { Trans, useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import {
   useFarmSettingsList,
+  useForwardLockDateMutation,
   useLockPreviewQuery,
+  useSeeLockNoticeMutation,
   useSetLockDateMutation,
+  type LockNotice,
 } from '@/features/farm-scope';
 import { todayIso } from '@/features/plantings';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
-import { formatDate } from '@/shared/lib/format';
+import { formatDate, formatDateTime } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Input, Modal, Skeleton, toast } from '@/shared/ui';
 import { financeKeys } from '../api/financeApi';
 import { financePermissions } from '../permissions';
 
-/** The prototype's pull-back reason minimum (P:15911); the backend asks ≥ 3 (S16:166), AN-107. */
-const MIN_REASON = 5;
+/** The pull-back reason minimum: the backend's 3 (`settings.constant.ts:54`; owner Q504 a over the prototype's 5, P:16118). */
+const MIN_REASON = 3;
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 // Notes of the card (P:3341-3345): 11.5px, 8px radius, 8px 11px padding, no icon.
@@ -49,22 +52,26 @@ type PeriodLockDialogProps = {
  * F9 «Dövr kilidi» (FINANCE_SPEC 3.8, P:3329-3352, logic P:15897-15940): the chosen day and every day before it close
  * for money writes on one farm or on all of them (`PUT /v1/farm-settings/lock-date`, each farm with its own token,
  * R52-Q1). Moving the lock forward is free; pulling it back or clearing it opens a closed period and needs a reason.
- * The Sahib saves (S16:166), and a delegate moves it forward (R-54, owner Q330 a, mocked AN-107); the other readers
- * see the dates and a notice. The Sahib's notice of a delegate's change is the backend's (AN-107); the open items
- * before the save come from the mocked dry run (AN-107). Under «Bütün bağlar» nobody writes (OQ-2 c, owner Q479 a; the
- * prototype sets every farm there, P:16107): each farm's lock is read, the writer is sent to pick one farm, where
- * «Bütün bağlara eyni» still sets all of them.
+ * The Sahib saves (S16:166); a person the Sahib let (`periodLockDelegate`, Z-20 b) moves it forward only through
+ * `PUT /v1/farm-settings/lock-date/forward` (no reason, never null); the other readers see the dates and a notice. The
+ * Sahib reads each farm's notice of a delegate's move (`lockNotice`, P:3432) and clears it with «Gördüm» (owner Q502 a:
+ * here only until the Alerts screen). The open items before the save come from the mocked dry run (AN-107, BR-08).
+ * Under «Bütün bağlar» nobody writes (OQ-2 c, owner Q479 a; the prototype sets every farm there, P:16107): each farm's
+ * lock is read, the writer is sent to pick one farm, where «Bütün bağlara eyni» still sets all of them; every farm's
+ * notice shows with its own «Gördüm» (an acknowledgement, not a lock write: owner Q503 a).
  */
 export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
   const { t } = useTranslation();
-  const { role, farms, lockManager } = useCurrentUser();
+  const { role, farms, periodLockDelegate } = useCurrentUser();
   const isOwner = financePermissions(role).canLock;
-  // A delegate the Sahib named (R-54, AN-107; set in Reyestr › Sistem girişi & Rollar › Kassa icazəsi) moves the lock
+  // A delegate the Sahib named (Z-20 b; set in Reyestr › Sistem girişi & Rollar › Kassa icazəsi) moves the lock
   // forward only; opening a closed period and clearing stay the Sahib's.
+  const isDelegate = !isOwner && periodLockDelegate;
   const isAllFarms = farmId === null;
-  const canLock = !isAllFarms && (isOwner || lockManager === true);
+  const canLock = !isAllFarms && (isOwner || isDelegate);
   const settings = useFarmSettingsList(farms.map((farm) => farm.id));
   const setLock = useSetLockDateMutation();
+  const forward = useForwardLockDateMutation();
   const queryClient = useQueryClient();
   const lockOf = (id: string) =>
     settings?.[farms.findIndex((farm) => farm.id === id)]?.lockDate ?? '';
@@ -84,6 +91,8 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
   const isBackBlocked = isBack && !isOwner;
   const needsReason = isBack && isOwner;
   const isReasonOk = !needsReason || reason.trim().length >= MIN_REASON;
+  // A started reason under the minimum is a field error (Q504 a); an empty one only keeps «Saxla» off.
+  const isReasonShort = needsReason && reason.trim() !== '' && !isReasonOk;
   const isChanged = targets.some((id) => lockOf(id) !== value);
   // Every farm saved needs its token (S16:166); without one the PUT would be refused.
   const hasTokens = targets.every(
@@ -96,8 +105,10 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
     !isBackBlocked &&
     isReasonOk &&
     isChanged &&
-    (value === '' || isValidDay) &&
-    !setLock.isPending;
+    // A delegate never clears (`/forward` takes no null).
+    (isValidDay || (isOwner && value === '')) &&
+    !setLock.isPending &&
+    !forward.isPending;
 
   const preview = useLockPreviewQuery(
     targets,
@@ -143,39 +154,58 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
       targets.length > 1
         ? t('finance.lockDialog.scopeToast', { n: targets.length })
         : farmName(first);
-    return setLock.mutateAsync(
-      {
-        farmId: first,
-        lockDate: value || null,
-        updatedAt: tokenOf(first),
-        ...(needsReason ? { reason: reason.trim() } : {}),
-        ...(rest.length > 0
-          ? { alsoFarms: rest.map((id) => ({ farmId: id, updatedAt: tokenOf(id) })) }
-          : {}),
+    const alsoFarms =
+      rest.length > 0
+        ? { alsoFarms: rest.map((id) => ({ farmId: id, updatedAt: tokenOf(id) })) }
+        : {};
+    const callbacks = {
+      onSuccess: () => {
+        // The record details carry the lock for «TARİXİ DÜZƏLT» (`dateFix`, AN-108).
+        void queryClient.invalidateQueries({ queryKey: financeKeys.expenseDetails });
+        toast.success(
+          value
+            ? t('finance.lockDialog.done', { scope, date: formatDate(value) })
+            : t('finance.lockDialog.cleared', { scope }),
+        );
+        onClose();
       },
-      {
-        onSuccess: () => {
-          // The record details carry the lock for «TARİXİ DÜZƏLT» (`dateFix`, AN-108).
-          void queryClient.invalidateQueries({ queryKey: financeKeys.expenseDetails });
-          toast.success(
-            value
-              ? t('finance.lockDialog.done', { scope, date: formatDate(value) })
-              : t('finance.lockDialog.cleared', { scope }),
-          );
-          onClose();
-        },
-        onError: (error) => {
-          // 422 R-52-date: the farm's today or later cannot be closed (S16:166).
-          if (isApiError(error) && error.rule === 'R-52-date') {
-            toast.error(t('finance.lockDialog.errors.date'));
-            return;
-          }
-          // 409: another Sahib moved the lock meanwhile; the dates above re-read, the pick stays.
-          toast.error(t(errorMessageKey(error)));
-        },
+      onError: (error: unknown) => {
+        // 422 R-52-date: the farm's today or later cannot be closed (S16:166).
+        if (isApiError(error) && error.rule === 'R-52-date') {
+          toast.error(t('finance.lockDialog.errors.date'));
+          return;
+        }
+        // 403 R-52-forward: the Sahib moved the lock past the delegate's day meanwhile (the dates re-read).
+        if (isApiError(error) && error.rule === 'R-52-forward') {
+          toast.error(t('finance.lockDialog.backBlocked'));
+          return;
+        }
+        // 409: the lock moved meanwhile; the dates above re-read, the pick stays. 403: the grant is gone.
+        toast.error(t(errorMessageKey(error)));
       },
-    );
+    };
+    return isOwner
+      ? setLock.mutateAsync(
+          {
+            farmId: first,
+            lockDate: value || null,
+            updatedAt: tokenOf(first),
+            ...(needsReason ? { reason: reason.trim() } : {}),
+            ...alsoFarms,
+          },
+          callbacks,
+        )
+      : forward.mutateAsync(
+          { farmId: first, lockDate: value, updatedAt: tokenOf(first), ...alsoFarms },
+          callbacks,
+        );
   };
+
+  // The Sahib's notices (null for every other role): the farm's own, or every farm's under «Bütün bağlar» (Q503 a).
+  const notices = (farmId ? [farmId] : farms.map((farm) => farm.id)).flatMap((id) => {
+    const notice = settings?.[farms.findIndex((farm) => farm.id === id)]?.lockNotice;
+    return notice ? [{ farmId: id, notice }] : [];
+  });
 
   return (
     <Modal
@@ -281,10 +311,16 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
       {!canLock && (
         <p className={cn(NOTE, 'border-warning-border bg-warning-tint text-warning')}>
           {t(
-            isAllFarms && (isOwner || lockManager === true)
+            isAllFarms && (isOwner || isDelegate)
               ? 'finance.lockDialog.pickFarm'
               : 'finance.lockDialog.notOwner',
           )}
+        </p>
+      )}
+      {canLock && isDelegate && (
+        // P:3429: slate on #f8fafc.
+        <p className={cn(NOTE, 'border-border bg-canvas text-ink-3')}>
+          {t('finance.lockDialog.delegate')}
         </p>
       )}
       {isBackBlocked && (
@@ -306,10 +342,76 @@ export function PeriodLockDialog({ farmId, onClose }: PeriodLockDialogProps) {
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             placeholder={t('finance.lockDialog.reasonPlaceholder')}
+            aria-invalid={isReasonShort || undefined}
+            aria-describedby={isReasonShort ? 'lock-reason-error' : undefined}
             className="rounded-control border-warning-border bg-warning-tint px-3 py-[10px] text-body"
           />
+          {isReasonShort && (
+            <p id="lock-reason-error" className="mt-1 text-label text-danger-strong">
+              {t('validation.reasonTooShort')}
+            </p>
+          )}
         </div>
       )}
+      {notices.map(({ farmId: id, notice }) => (
+        <NoticeLine key={id} farmId={id} farmName={farmName(id)} notice={notice} />
+      ))}
     </Modal>
+  );
+}
+
+/**
+ * The Sahib's notice of a delegate's forward move (P:3432, P:16136-16138): «{who} dövr kilidini dəyişdi: dövr kilidi ·
+ * {farm}: {from} → {to} · {when}» and «Gördüm» (`PUT /v1/farm-settings/lock-notice`); a 409 (a newer move since) only
+ * re-reads, so the newer notice shows.
+ */
+function NoticeLine({
+  farmId,
+  farmName,
+  notice,
+}: {
+  farmId: string;
+  farmName: string;
+  notice: LockNotice;
+}) {
+  const { t } = useTranslation();
+  const see = useSeeLockNoticeMutation();
+  const inFlight = useInFlight();
+  const textId = `lock-notice-${farmId}`;
+  // Awaited, not the per-call callbacks: the re-read that follows the answer drops this line (and its observer), and
+  // TanStack skips a per-call `onSuccess` once its observer is gone (live run 390, 2026-11-20: no toast).
+  const ack = async () => {
+    try {
+      await see.mutateAsync({ farmId, at: notice.at });
+      toast.success(t('finance.lockDialog.seenDone'));
+    } catch (error) {
+      // 409: a newer move since; the re-read shows it.
+      if (isApiError(error) && error.status === 409) return;
+      toast.error(t(errorMessageKey(error)));
+    }
+  };
+  return (
+    // P:3432: 12px amber on #fffbeb, wraps; the button white, amber text, at least 36px high.
+    <div className="mb-[10px] flex flex-wrap items-center gap-[10px] rounded-[8px] border border-warning-border bg-warning-tint px-[11px] py-2 text-label text-warning">
+      <span id={textId} className="min-w-[180px] flex-1">
+        {t('finance.lockDialog.notice', {
+          name: notice.byName,
+          farm: farmName,
+          from: notice.oldDate ? formatDate(notice.oldDate) : '—',
+          to: formatDate(notice.newDate),
+          at: formatDateTime(notice.at),
+        })}
+      </span>
+      <Button
+        variant="secondary"
+        size="sm"
+        aria-describedby={textId}
+        onClick={() => inFlight.run(ack)}
+        loading={inFlight.pending}
+        className="min-h-9 rounded-[8px] border-warning-border py-2 font-bold text-warning"
+      >
+        {t('finance.lockDialog.seen')}
+      </Button>
+    </div>
   );
 }

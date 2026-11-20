@@ -14,11 +14,11 @@ const shortFarm = (name: string) => name.replace(/ Bağı$/, '');
 /**
  * «Kassa icazəsi» summary (`_kpSumOf`, P:9596-9602): the Sahib «Sahib — hər yerdə»; else per orchard «verir, qəbul edir»
  * / «verir» / «qəbul edir», prefixed «{orchard}: » only with more than one orchard; «dövr kilidi» for a lock delegate
- * (R-54); nothing → «İcazə yoxdur»; flags not sent (a users row without the BR-71 extra) → «—». Formatting of the
+ * (Z-20 `periodLockDelegate`); nothing → «İcazə yoxdur»; flags not sent (a users row without the BR-71 extra) → «—». Formatting of the
  * backend's flags only.
  */
 export function kassaSummary(
-  person: { farms: KassaFarm[] | undefined; isOwner?: boolean; lockManager?: boolean },
+  person: { farms: KassaFarm[] | undefined; isOwner?: boolean; periodLockDelegate?: boolean },
   t: TFunction,
 ) {
   if (person.isOwner) return t('registry.kassa.summary.owner');
@@ -39,7 +39,7 @@ export function kassaSummary(
       many ? t('registry.kassa.summary.farm', { farm: shortFarm(farm.farmName), text }) : text,
     ];
   });
-  if (person.lockManager) parts.push(t('registry.kassa.summary.lock'));
+  if (person.periodLockDelegate) parts.push(t('registry.kassa.summary.lock'));
   if (parts.length) return parts.join(' · ');
   return person.farms ? t('registry.kassa.summary.none') : '—';
 }
