@@ -94,6 +94,10 @@ Session 2026-11-20 (owner: never stop, questions to MORNING_QUESTIONS from Q481 
 - BW8b3 built: `a664e04` bundle 912, `fbae189` varieties + finance categories on the contract (Q232 b / Q234 b via Q493 a,
   Q499 a; new Q506 TARA label «Tara»), `registryCatalogBW8b3` 28 (24 red), full 2599; drift BW8b 53 -> 40. Pushed
   `e0f424c` (2599 unit, 42 e2e). BW8b4 (task types, worker categories, unitId, Q495 a) given to a worker-deep agent.
+- BW8b4 built: `a3bc01e` task types + worker categories on the contract (unitId, Q495 a in the task form; hand norm
+  read-only «—», no backend field, Q494 a / BR-29), `registryCatalogBW8b4` 28 (24 red on the old HEAD: code was written
+  first, process slip), full 2612. Pushed `df8a8a7` (2612 unit, 42 e2e). BW8b5 (material catalogue, last BW8b) given
+  to a worker-deep agent. Then: Z-20, role editor RE1 .. RE5, BW8c .. BW8j, BW group gate.
 - (older) NEXT after AU-fix: BW8b2 (loss reasons, product categories, products; brief template in the scratchpad `bw8b-brief.md`
   is lost after a reboot: re-write from `docs/inventory/drafts/bw8b-registry-catalogues.md`), BW8b3 .. BW8b5, then Z-20,
   the role editor RE1 .. RE5, the BW group gate.
