@@ -1,6 +1,6 @@
 # BW8c - Parties, employees and cash permissions move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20). BW8c1 built 2026-11-20 (see «BW8c1» below); BW8c2 .. BW8c4 not built. Written while another
+Status: draft (2026-11-20). BW8c1 and BW8c2 built 2026-11-20 (see «BW8c1», «BW8c2» below); BW8c3, BW8c4 not built. Written while another
 agent may edit `src/`: every `src/` line number below was read on 2026-11-20 from the working tree (with
 `src/features/finance/*` and `src/features/materials/*` files modified and uncommitted); grep again before editing.
 
@@ -268,6 +268,42 @@ then (shared `useSimilarNames`, every catalogue; not changed here).
 | C1-19 | rights: Viewer, Manager, Accountant, Agronomist                                           | Viewer reads, no writes; Manager writes, no delete; Accountant deletes; the Agronomist's landowner read stays as today (BW8e owns it, conflict 3)                                         | `rbac-matrix.ts:180`, `:225`, `:266`; `registry/permissions.ts:6-11` | C1-19 |
 
 ### BW8c2 - party import and opening balances (16 rows; drift #8 .. #11)
+
+**Built 2026-11-20 (BW8c2):** all 16 rows, tests `src/test/contractBW8c2.test.tsx` (test name = row id; 21 tests written
+first: 20 red on the code before the slice, 1 already held: C2-8 «the real backend refuses LANDOWNER» (the dry-run
+error text was there)), live run `scripts/parity/s3-bw/bw8c2-app.mjs` (outputs `scripts/parity/s3-bw/out/bw8c2-app-*.txt`).
+Verify step 1: #8 .. #11 taken out first; 15 existing tests then failed on the guard's 422 for the body keys `rows` /
+`type` (registryImportIm1a B-8, registryImportIm1b 14 of 15); #10 / #11 are routes (the guard lets every route pass), so
+financeOpening stayed green until its routes moved. Owner questions on their «Tövsiyəm»: Q511 a (the browser writes the
+mapped rows as the template CSV, `Ad;Növ;Telefon;Ünvan;VÖEN;Qeyd`, a cell with `;` / `"` / a line break quoted, rows with
+no mapped cell not sent; the answer per line: skipped EXISTS «DƏYİŞİKSİZ», REPEATED «DƏYİŞİKSİZ — faylda təkrar» (new
+`registry.importSkip.REPEATED`), a line of the 422 `IM-rows` «XƏTA» with «column»: the backend's English reason
+(`registry.importRowError`, until AN-289), the rest «YENİ»; counts from `created` / `skipped.length`, on a refusal the
+lines without an error count as new and «Yaz» is 0; `IM-format` names the line, 400 `BAD_REQUEST` says the file is over
+100 KB; LANDOWNER and the customer «Növ» → `legalForm` stay mock extras BR-27 / BR-28), Q514 a (the opening row's party
+name from every page of the farm's parties, no `active` filter, `usePartyNamesQuery`; a deleted one «—»). New owner
+question Q542: the prototype's import rules the backend does not have (name 2..120, phone format, a name of another type
+= XƏTA; the backend skips it as EXISTS, OQ2 §49 Z-17) are gone from the preview; built on the backend's rules meanwhile.
+Drift removed: #8, #9, #10, #11 (4); `grep -c "slice: 'BW8c'"` 7 → 3 (#1 .. #3, BW8c3). `partyImportResultSchema` is
+`z.ZodType<ImportResultDTO>`; the body is `ApiBody` with `partyType` widened by LANDOWNER (BR-27). Shared
+`ImportModal` gained an optional row `note` and `failureText` (field-work and materials imports unchanged). Opening
+balances: `openingBalanceSchema` is `z.ZodType<OpeningBalanceResponseDTO>` (RECEIVABLE / PAYABLE, CONFIRMED / VOID, no
+`partyName`); list `apiAllPages('/finance/opening-balances')`, create / cancel typed with `ApiBody`; the create leaves
+`note` out when empty (optional, not nullable), the cancel sends the row's `farmId`; a 422 `3.9.5-opening-balance` is the
+amber form text `finance.opening.errors.taken` (until the party or direction changes), 423 the existing lock toast, 409
+the stale toast and back to the form. Mock: `handlers/parties.ts` parses the CSV as `BE csv.helper.ts` (header exact,
+cell count, quotes), checks a name and 200 per text (+ BR-28 «Növ»), skips EXISTS (any type) / REPEATED on `nameKey`,
+answers `ImportResultDTO`, 400 over 100 KB; the `opening-balances` forward is gone; `handlers/finance.ts` serves
+`/v1/finance/opening-balances` paged (`partyId`, `status` filters), any active party of the farm, 423 before the pair
+check, 422 `3.9.5-opening-balance` `details {field: 'direction', openingId}`, cancel `{farmId, reason}` (another farm
+404, lock 423, void 409, a deleted party 422 `3.8.5-party`), answers without `createdAt`. Flipped tests:
+registryImportIm1a B-8 (same intent: two XƏTA rows keep «Yaz» at 0, the data now breaks backend rules), registryImportIm1b
+B-1 .. B-6 (changed intent: the backend's rules, Q442 b / Q511 a, Q542 open; the in-file repeat moved to a new B-4 test as
+a skip), B-7 .. B-9 and B-10 (changed intent: a name of another type is skipped, OQ2 §49 Z-17), B-12, B-13 (same intent,
+error rows by an empty name), I-19 / I-20 (same intent, the new body), financeOpening I-24 x2, I-15, I-21 (same intent:
+the route and RECEIVABLE). Deviations: C2-5 / C2-8 / C2-10 show the failure in the modal's dry-run error line (the
+established place, IM1b B-20), not a toast; a write failure still toasts. The quick add (`useQuickParty.ts`) still mints
+a `clientUuid` per call (no BW8c2 row reads it). AN-288 / AN-289 stay proposed (not filed in `docs/API_NEEDS.md`).
 
 | #     | input / action                                                                      | expected result                                                                                                                                                                                                        | source                                               | test  |
 | ----- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ----- |

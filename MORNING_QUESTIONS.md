@@ -2246,7 +2246,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
 - a) mock chunk-ları ümumi limitdən çıxarılır (ayrıca öz limiti olur), ümumi limit real koda görə yenidən qoyulur;
   b) indiki kimi: hər böyümədə ayrıca commit-lə limit qaldırılır.
 - Tövsiyəm: a (limit istifadəçinin yüklədiyini qorumaq üçündür; mock-un böyüməsi real böyüməni gizlədir). Built: b
-  (dəyişməyib — limit qaydası sizindir).
+  (dəyişməyib — limit qaydası sizindir). Built: b — BW8c2 ümumi limiti 912 -> 914 KB qaldırdı (`62195ec`, 911,7 -> 912,7 KB; 2026-11-20).
 - Cavab:
 
 ### Q506 - Backend-in TARA maliyyə kateqoriyasının Azərbaycanca adı
