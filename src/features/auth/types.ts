@@ -6,6 +6,7 @@ import type {
   forgotPasswordFormSchema,
   loginFormSchema,
   roleSchema,
+  setPasswordFormSchema,
 } from './schemas';
 
 export type Role = z.infer<typeof roleSchema>;
@@ -14,3 +15,4 @@ export type CurrentUser = z.infer<typeof currentUserSchema>;
 export type AccessToken = z.infer<typeof accessTokenSchema>;
 export type LoginForm = z.infer<typeof loginFormSchema>;
 export type ForgotPasswordForm = z.infer<typeof forgotPasswordFormSchema>;
+export type SetPasswordForm = z.infer<typeof setPasswordFormSchema>;

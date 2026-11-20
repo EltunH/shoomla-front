@@ -67,7 +67,9 @@
     "rangeOrder": "The last row cannot be smaller than the first",
     "nonNegativeWhole": "Enter a whole number, 0 or more",
     "reasonTooShort": "Enter at least 3 characters",
-    "rowSpan": "Enter a row or a range, e.g. 61 or 60-68"
+    "rowSpan": "Enter a row or a range, e.g. 61 or 60-68",
+    "passwordTooShort": "Enter at least 8 characters",
+    "passwordMismatch": "The passwords do not match"
   },
   "auth": {
     "brandHeadline": "Run your orchards and vineyards in one system.",
@@ -93,7 +95,26 @@
     "logout": "Sign out",
     "brandModules": "12 modules",
     "brandLanguages": "AZ / EN",
-    "noModule": "The «{{role}}» role has no module permission yet — the Sahib has to open one in the matrix."
+    "noModule": "The «{{role}}» role has no module permission yet — the Sahib has to open one in the matrix.",
+    "setPassword": {
+      "title": "Set a new password",
+      "text": "Choose a password for your account. Then sign in with your e-mail and this password.",
+      "newPassword": "New password",
+      "confirmPassword": "Repeat the password",
+      "hint": "At least {{min}} characters",
+      "submit": "Set password",
+      "doneTitle": "Password set",
+      "doneText": "Now sign in with your e-mail and the new password.",
+      "invalidTitle": "The link is invalid or has expired",
+      "invalidText": "Ask for a new link to reset your password.",
+      "inviteHint": "If it was an invitation link, ask the Owner to send the invitation again.",
+      "requestLink": "Request a new reset link",
+      "rejected": "The password was not accepted — choose another one.",
+      "ruleMin": "It must have at least {{min}} characters.",
+      "ruleMaxBytes": "The password is too long.",
+      "ruleLetter": "It must contain at least one letter.",
+      "ruleDigit": "It must contain at least one digit."
+    }
   },
   "shell": {
     "nav": {

@@ -76,6 +76,8 @@ export const systemTabsFor = (isOwner: boolean) =>
 export const ROUTES = {
   login: '/login',
   forgotPassword: '/forgot-password',
+  // Fixed by the backend mail (account-mail.service.ts:49), not an app choice: invite and reset links land here.
+  setPassword: '/parol-teyin-et',
   registryTab: (tab: PartyTabSegment | RegistryListSegment | SystemTabSegment) =>
     `${MODULE_PATHS.registry}/${tab}`,
   parcel: (parcelId: string) => `${MODULE_PATHS.orchards}/${encodeURIComponent(parcelId)}`,

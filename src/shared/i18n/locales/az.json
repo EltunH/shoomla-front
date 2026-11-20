@@ -67,7 +67,9 @@
     "rangeOrder": "Son cərgə başlanğıcdan kiçik ola bilməz",
     "nonNegativeWhole": "0 və ya daha böyük tam ədəd yazın",
     "reasonTooShort": "Ən azı 3 simvol yazın",
-    "rowSpan": "Cərgə nömrəsi və ya aralıq yazın — məs. 61 və ya 60-68"
+    "rowSpan": "Cərgə nömrəsi və ya aralıq yazın — məs. 61 və ya 60-68",
+    "passwordTooShort": "Ən azı 8 simvol yazın",
+    "passwordMismatch": "Parollar uyğun gəlmir"
   },
   "auth": {
     "brandHeadline": "Bağ və üzümlüyü tək sistemdə idarə edin.",
@@ -93,7 +95,26 @@
     "logout": "Çıxış",
     "brandModules": "12 modul",
     "brandLanguages": "AZ / EN",
-    "noModule": "«{{role}}» roluna hələ heç bir modul icazəsi verilməyib — Sahib matrisdə açmalıdır."
+    "noModule": "«{{role}}» roluna hələ heç bir modul icazəsi verilməyib — Sahib matrisdə açmalıdır.",
+    "setPassword": {
+      "title": "Yeni parol təyin edin",
+      "text": "Hesabınız üçün parol yazın. Sonra e-poçtunuz və bu parolla daxil olun.",
+      "newPassword": "Yeni parol",
+      "confirmPassword": "Parolu təkrarla",
+      "hint": "Ən azı {{min}} simvol",
+      "submit": "Parolu təyin et",
+      "doneTitle": "Parol təyin edildi",
+      "doneText": "İndi e-poçtunuz və yeni parolla daxil olun.",
+      "invalidTitle": "Link etibarsızdır və ya vaxtı keçib",
+      "invalidText": "Parol bərpası üçün yeni link istəyin.",
+      "inviteHint": "Dəvət linkidirsə, Sahibdən dəvəti yenidən göndərməsini xahiş edin.",
+      "requestLink": "Yeni bərpa linki istə",
+      "rejected": "Parol qəbul edilmədi — başqa parol yazın.",
+      "ruleMin": "Ən azı {{min}} simvol olmalıdır.",
+      "ruleMaxBytes": "Parol çox uzundur.",
+      "ruleLetter": "Ən azı bir hərf olmalıdır.",
+      "ruleDigit": "Ən azı bir rəqəm olmalıdır."
+    }
   },
   "shell": {
     "nav": {

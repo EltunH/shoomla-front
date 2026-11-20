@@ -54,6 +54,23 @@ export const forgotPasswordFormSchema = z.object({
   email: z.email({ error: VALIDATION_KEYS.email }),
 });
 
+/** The backend policy's minimum (vault 3.01-auth.md:57, `.env.example` 8); the backend stays the authority (Q474 a). */
+export const PASSWORD_MIN = 8;
+
+/** Password-set form: the confirm field is a typo guard only and never sent (Q477 a). */
+export const setPasswordFormSchema = z
+  .object({
+    password: z
+      .string()
+      .min(1, { error: VALIDATION_KEYS.required })
+      .min(PASSWORD_MIN, { error: VALIDATION_KEYS.passwordTooShort }),
+    confirm: z.string().min(1, { error: VALIDATION_KEYS.required }),
+  })
+  .refine((form) => form.password === form.confirm, {
+    path: ['confirm'],
+    error: VALIDATION_KEYS.passwordMismatch,
+  });
+
 /**
  * The router state the login and forgot screens hand each other: the redirect origin (`from`, RequireAuth) and the
  * e-mail typed on the login form (`resetEmail || email`, P:16739; audit AR-25).

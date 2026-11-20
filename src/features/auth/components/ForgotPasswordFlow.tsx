@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, MailCheck } from 'lucide-react';
+import { MailCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
@@ -12,20 +12,7 @@ import { Button, Callout, Field, Input, LoadingLabel } from '@/shared/ui';
 import { useForgotPasswordMutation } from '../api/useForgotPasswordMutation';
 import { authStateOf, forgotPasswordFormSchema } from '../schemas';
 import type { ForgotPasswordForm } from '../types';
-
-function BackToLogin({ state }: { state: ReturnType<typeof authStateOf> }) {
-  const { t } = useTranslation();
-  return (
-    <Link
-      to={ROUTES.login}
-      state={state}
-      className="inline-flex items-center gap-1.5 text-body font-semibold text-muted hover:text-ink-2"
-    >
-      <ArrowLeft aria-hidden className="size-[15px]" />
-      {t('auth.backToLogin')}
-    </Link>
-  );
-}
+import { BackToLogin } from './BackToLogin';
 
 /**
  * Forgot password -> "sent" confirmation (prototype L118-139). The sent screen is shown whatever the backend

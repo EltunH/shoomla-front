@@ -17,6 +17,8 @@ export type AccountMeta = {
   /** The prototype's «Qeyd (istəyə bağlı)» (P:16343); not a backend field (AN-261). */
   note: string | null;
   lockManager: boolean;
+  /** Set through a password link (BW6); absent = the shared demo password (`MOCK_PASSWORD`). */
+  password?: string;
   /** Per orchard id: may pay out / take in (R-53); the Sahib role is always allowed and has no rows. */
   cash: Record<string, { out: boolean; in: boolean }>;
   updatedAt: string;
@@ -62,10 +64,27 @@ const seedAccounts = (): Record<string, AccountMeta> => ({
 
 export const ACCOUNTS: Record<string, AccountMeta> = seedAccounts();
 
+/**
+ * The invite and reset links of the mails (`/parol-teyin-et?token=`, BW6): token -> account and expiry (3.01-auth.md:32:
+ * reset 1 hour, invite 72 hours; a use cancels every link of the user). Seeded for the live run and the tests.
+ */
+const seedPasswordLinks = () => {
+  const hours = (count: number) => new Date(Date.now() + count * 3_600_000).toISOString();
+  return new Map([
+    ['demo-invite-aysel', { userId: 'u-aysel', expiresAt: hours(72) }],
+    ['demo-reset-sahib', { userId: 'u-owner', expiresAt: hours(1) }],
+    ['demo-expired', { userId: 'u-man', expiresAt: hours(-1) }],
+  ]);
+};
+
+export const PASSWORD_LINKS = seedPasswordLinks();
+
 /** Back to the seed (mock reset). */
 export function resetAccounts() {
   for (const id of Object.keys(ACCOUNTS)) Reflect.deleteProperty(ACCOUNTS, id);
   Object.assign(ACCOUNTS, seedAccounts());
+  PASSWORD_LINKS.clear();
+  for (const [token, link] of seedPasswordLinks()) PASSWORD_LINKS.set(token, link);
 }
 
 /** The record of an account the handlers already found (every seeded or created user has one). */

@@ -5,6 +5,7 @@ export { ForgotPasswordFlow } from './components/ForgotPasswordFlow';
 export { LoginForm } from './components/LoginForm';
 export { RequireAuth } from './components/RequireAuth';
 export { RequireModule } from './components/RequireModule';
+export { SetPasswordFlow } from './components/SetPasswordFlow';
 export { useCurrentUser } from './hooks/useCurrentUser';
 export { canSee, landingModule, moduleAccess, type AccessLevel } from './permissions';
 export { roleSchema, farmSummarySchema, currentUserSchema, accessTokenSchema } from './schemas';

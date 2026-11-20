@@ -70,6 +70,14 @@ export const routes: RouteObject[] = [
     }),
   },
   {
+    path: ROUTES.setPassword,
+    errorElement: <RouteErrorBoundary />,
+    hydrateFallbackElement,
+    lazy: async () => ({
+      Component: (await import('@/pages/SetPasswordPage')).SetPasswordPage,
+    }),
+  },
+  {
     element: <AppLayout />,
     errorElement: <RouteErrorBoundary />,
     children: [

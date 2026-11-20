@@ -1,4 +1,4 @@
-import { apiCommand, apiRequest } from '@/shared/api';
+import { apiCommand, apiRequest, type ApiBody } from '@/shared/api';
 import { accessTokenSchema, currentUserSchema } from '../schemas';
 import type { ForgotPasswordForm, LoginForm } from '../types';
 
@@ -27,5 +27,9 @@ export const authApi = {
     apiCommand('/auth/logout', { method: 'POST', skipAuth: true, withCredentials: true }),
   forgotPassword: (form: ForgotPasswordForm) =>
     apiCommand('/auth/forgot-password', { method: 'POST', body: form, skipAuth: true }),
+  // Invite and reset link alike (BR-03). `skipAuth`: a refused link (401) must not start a refresh or a sign-out of an
+  // open session. The 200 body `{passwordSet: true}` carries nothing the page needs.
+  setPassword: (body: ApiBody<'/v1/auth/reset-password', 'post'>) =>
+    apiCommand('/auth/reset-password', { method: 'POST', body, skipAuth: true }),
   me: (signal?: AbortSignal) => apiRequest('/auth/me', currentUserSchema, signal ? { signal } : {}),
 };
