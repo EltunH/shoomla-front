@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { pageMetaSchema } from '@/shared/api';
+import { pageMetaSchema, type ApiSchemas } from '@/shared/api';
 import { VALIDATION_KEYS } from '@/shared/i18n';
 
 // Contract for /v1/farms, /v1/parcels, /v1/products, /v1/lakes (backend 3.03 + PLAN-land; docs/design/LAND_SPEC.md
@@ -50,8 +50,11 @@ export const parcelSchema = z.object({
   isBelowCapacity: z.boolean().optional(),
   /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-14): total rows; the frontend must not sum rowGroups itself. */
   rowCount: z.number().int(),
-  /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-138): the longest row, cm (prototype `rowLenOf`, P:7226). */
-  rowLengthCm: z.number().int(),
+  /**
+   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-138, BR-39): the longest row, cm (prototype `rowLenOf`, P:7226); a mock
+   * extra, absent = «—» (owner Q494 a, BW8e1).
+   */
+  rowLengthCm: z.number().int().optional(),
   /**
    * NOT IN BACKEND YET (docs/API_NEEDS.md AN-153): sections each row group's length spans (`clipSegs`, P:7231), in
    * `rowGroups` order; null without sections.
@@ -104,25 +107,40 @@ export const parcelSchema = z.object({
   updatedAt: z.string(),
 });
 
-/** GET /v1/farms/{id}: orchard with backend rollups over its active parcels (PL:47). */
-export const farmRollupSchema = z.object({
-  id: z.string(),
-  name: z.string(),
+/**
+ * The KPI figures the backend does not send yet (BR-39): mock extras, absent = «—» (owner Q494 a, BW8e1). Planted live
+ * trees of the active parcels (AN-13, AN-274); orchards in scope with an active parcel, KPI «Bağ» (AN-158); the owned
+ * share of the active area and every other tenure (lease, share lease, none), whole percent (AN-158).
+ */
+type RollupExtras = {
+  liveTreeCount?: number | undefined;
+  orchardCount?: number | undefined;
+  ownedPercent?: number | undefined;
+  leasedPercent?: number | undefined;
+};
+const rollupFigures = {
   parcelCount: z.number().int(),
   areaM2: z.number().int(),
   treeCount: z.number().int(),
-  /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-13, AN-274): planted live trees of the active parcels. (inferred) */
-  liveTreeCount: z.number().int(),
-  /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-158): orchards in scope with an active parcel, KPI «Bağ». (inferred) */
-  orchardCount: z.number().int(),
-  /** NOT IN BACKEND YET (AN-158): owned share of the active area, whole percent; 0 when the area is 0. (inferred) */
-  ownedPercent: z.number().int(),
-  /** NOT IN BACKEND YET (AN-158): every other tenure (lease, share lease, none), whole percent. (inferred) */
-  leasedPercent: z.number().int(),
+  liveTreeCount: z.number().int().optional(),
+  orchardCount: z.number().int().optional(),
+  ownedPercent: z.number().int().optional(),
+  leasedPercent: z.number().int().optional(),
+};
+
+/** GET /v1/farms/{id}: openapi `FarmResponseDTO` (rollups over the active parcels) + the BR-39 extras (BW8e1). */
+export const farmRollupSchema: z.ZodType<ApiSchemas['FarmResponseDTO'] & RollupExtras> = z.object({
+  id: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  name: z.string(),
+  location: z.string().nullable(),
+  status: z.enum(['ACTIVE', 'ARCHIVED']),
+  ...rollupFigures,
 });
 
-/** GET /v1/farms/rollup: the same figures over every orchard of the user. NOT IN BACKEND YET (AN-22). (inferred) */
-export const orgRollupSchema = farmRollupSchema.omit({ id: true, name: true });
+/** GET /v1/farms/rollup: the same figures over every orchard of the user. NOT IN BACKEND YET (AN-22, BR-39). */
+export const orgRollupSchema = z.object(rollupFigures);
 
 /**
  * NOT IN BACKEND YET (docs/API_NEEDS.md AN-22): GET /v1/parcels/groups?farmId= - totals of the active parcels per

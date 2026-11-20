@@ -23,8 +23,8 @@ export type OrchardSection = {
   /** Backend rollup of the orchard; undefined while loading, after a failed read, or for a role without it. */
   rollup: FarmRollup | undefined;
   groups: PagedGroup[];
-  /** Backend totals of a fruit group (AN-22); undefined while loading or after a failed read. */
-  groupTotals: (productId: string) => ParcelGroupTotals | undefined;
+  /** Backend totals of a fruit group (AN-22); undefined while loading, null after a failed read («—», BR-39). */
+  groupTotals: (productId: string) => ParcelGroupTotals | null | undefined;
 };
 
 export type LedgerProps = {
@@ -58,7 +58,8 @@ export function ParcelList({ kpis, farms, isAllFarms, onCreate }: ParcelListProp
   const rollups = useQueries({
     queries: farms.map((farm) => farmRollupQueryOptions(farm.id)),
   });
-  // Every role that reads the list reads its group totals (owner LND-27); a failed read leaves the headers bare.
+  // Every role that reads the list reads its group totals (owner LND-27); a failed read (the backend has no such
+  // route yet, BR-39) shows «—» in the headers.
   const totals = useQueries({ queries: farms.map((farm) => groupTotalsQueryOptions(farm.id)) });
   // Fruit names load next to the lists, not after them: the sections read them from this cache.
   const products = useQueries({ queries: farms.map((farm) => productsQueryOptions(farm.id)) });
@@ -108,7 +109,9 @@ export function ParcelList({ kpis, farms, isAllFarms, onCreate }: ParcelListProp
         rollup: rollups[index]?.data,
         groups: paged.filter((group) => group.farmId === farm.id),
         groupTotals: (productId: string) =>
-          totals[index]?.data?.find((row) => row.productId === productId),
+          totals[index]?.isError
+            ? null
+            : totals[index]?.data?.find((row) => row.productId === productId),
       }))
       .filter((section) => section.groups.length > 0),
     onMore: (group) => setOverride(keyOf(group), group.shown.length + PAGE_STEP),

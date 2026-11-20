@@ -435,7 +435,15 @@ export const landHandlers = [
       (candidate) => candidate.id === params.id,
     );
     if (!farm) return apiError(404, 'NOT_FOUND', 'Farm not found');
-    return ok({ id: farm.id, name: farm.name, ...rollupOf([farm.id]) });
+    // `FarmResponseDTO` + the KPI figures the backend does not send yet (BR-39 extras, AN-158 / AN-274, BW8e1).
+    const { liveTreeCount, orchardCount, ownedPercent, leasedPercent } = rollupOf([farm.id]);
+    return ok({
+      ...farmView(farm, null),
+      liveTreeCount,
+      orchardCount,
+      ownedPercent,
+      leasedPercent,
+    });
   }),
 
   // «Yeni bağ» (3.03-land.md:39 S M, U3 a user who holds every orchard; AN-155), as BE farm.service.ts:66-115 (BW8d5):
@@ -489,10 +497,8 @@ export const landHandlers = [
     if (denied) return denied;
     const farmId = farmIdOf(request);
     if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
-    const status = new URL(request.url).searchParams.get('status') ?? 'ACTIVE';
-    const rows = db.parcels
-      .filter((parcel) => parcel.farmId === farmId && parcel.status === status)
-      .sort(listOrder);
+    // Both statuses, as the backend (no `status` filter, `parcel-list-query.dto.ts:5-10`; BW8e1); deleted ones gone.
+    const rows = db.parcels.filter((parcel) => parcel.farmId === farmId).sort(listOrder);
     // The list item also carries its live sorts and variety band (AN-41, AN-19, AN-40); the card read does not.
     return paged(
       rows.map((parcel) => ({

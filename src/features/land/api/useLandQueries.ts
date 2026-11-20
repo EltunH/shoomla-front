@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { productName } from '@/features/registry';
 import type { Page } from '@/shared/api';
-import type { ParcelPreviewRequest, ParcelStatus, Product, TimelineGroup } from '../types';
+import type { Parcel, ParcelPreviewRequest, ParcelStatus, Product, TimelineGroup } from '../types';
 import { landApi, landKeys } from './landApi';
 
 const nextPage = ({ meta }: Page<unknown>) =>
@@ -52,23 +52,19 @@ export function useVarietyFinderQuery(
   });
 }
 
-/** Parcels of one orchard, sorted by the backend (product, position); "load more" past 100. */
-export function useParcelsQuery(farmId: string, status: ParcelStatus) {
-  return useInfiniteQuery({
-    queryKey: landKeys.parcelList(farmId, status),
-    queryFn: ({ pageParam, signal }) => landApi.parcels(farmId, status, pageParam, signal),
-    initialPageParam: 1,
-    getNextPageParam: nextPage,
-  });
-}
+/** The rows of one status, a filter on the backend's own field (D-e3); stable, so `select` runs once per answer. */
+const withStatus = (status: ParcelStatus) => (parcels: Parcel[]) =>
+  parcels.filter((parcel) => parcel.status === status);
+const BY_STATUS = { ACTIVE: withStatus('ACTIVE'), ARCHIVED: withStatus('ARCHIVED') } as const;
 
 /**
- * Every parcel of an orchard (all pages) for reads over several orchards at once («Bütün bağlar»). Under the list
- * key, so a parcel write refreshes it too.
+ * Every parcel of an orchard with this status, sorted by the backend (product, position). One read (all pages, both
+ * statuses) per orchard serves the list, the archive and every picker; a parcel write refreshes it.
  */
 export const allParcelsQueryOptions = (farmId: string, status: ParcelStatus) => ({
-  queryKey: [...landKeys.parcelList(farmId, status), 'all-pages'] as const,
-  queryFn: ({ signal }: { signal: AbortSignal }) => landApi.allParcels(farmId, status, signal),
+  queryKey: landKeys.parcelList(farmId),
+  queryFn: ({ signal }: { signal: AbortSignal }) => landApi.allParcels(farmId, signal),
+  select: BY_STATUS[status],
 });
 
 /** Every active parcel of one orchard: the land list pages per fruit group itself (P:10904-10911, AN-157 open). */

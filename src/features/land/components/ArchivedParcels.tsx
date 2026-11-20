@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useAccess, useTerm } from '@/features/farm-scope';
 import { errorMessageKey } from '@/shared/api';
 import { formatDateTime } from '@/shared/lib/format';
-import { Button, Card, ConfirmDialog, ErrorState, toast } from '@/shared/ui';
+import { Button, Card, ConfirmDialog, toast } from '@/shared/ui';
 import { allParcelsQueryOptions } from '../api/useLandQueries';
 import { useUpdateParcelMutation } from '../api/useParcelMutations';
 import { useParcelLabel } from '../hooks/useParcelLabel';
@@ -119,17 +119,9 @@ export function ArchivedParcels({
     queries: farms.map((farm) => allParcelsQueryOptions(farm.id, 'ARCHIVED')),
   });
 
-  const failed = queries.filter((query) => query.isError);
-  if (failed[0]) {
-    return (
-      <div className="mt-[14px]">
-        <ErrorState
-          error={failed[0].error}
-          onRetry={() => failed.forEach((query) => void query.refetch())}
-        />
-      </div>
-    );
-  }
+  // The ledger above reads the same request (one read per orchard, both statuses, BW8e1) and shows its failure with
+  // the retry; a second error box here would repeat it.
+  if (queries.some((query) => query.isError)) return null;
   const parcels = queries.flatMap((query) => query.data ?? []);
   if (parcels.length === 0) return null;
 

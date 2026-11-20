@@ -65,9 +65,14 @@ test('B-4: an all-owned orchard prints the backend 100 / 0 as given', async () =
   server.use(
     http.get(`${env.apiBaseUrl}/v1/farms/:id`, () =>
       HttpResponse.json({
+        // `FarmResponseDTO` (BW8e1) + the mock's KPI extras.
         data: {
           id: 'f1',
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:00:00.000Z',
           name: 'Quba Bağı',
+          location: null,
+          status: 'ACTIVE',
           parcelCount: 4,
           areaM2: 111_200,
           treeCount: 15_616,

@@ -1,20 +1,16 @@
-import { useEffect } from 'react';
-import { useParcelsQuery, type ParcelStatus } from '@/features/land';
+import { useQuery } from '@tanstack/react-query';
+import { allParcelsQueryOptions, type ParcelStatus } from '@/features/land';
 
 /**
- * Every parcel of the orchard with this status. The land list is paged (100 per page); the plantings screen and the
- * pickers need the whole set, so the remaining pages are fetched right away.
+ * Every parcel of the orchard with this status: the land list's own read (every page, both statuses, split by the
+ * row's `status`, BW8e1), so the pickers and the land screen share one request per orchard.
  */
 function useParcelsWithStatus(farmId: string, status: ParcelStatus) {
-  const query = useParcelsQuery(farmId, status);
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
-  useEffect(() => {
-    if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  const query = useQuery(allParcelsQueryOptions(farmId, status));
 
   return {
-    parcels: query.data?.pages.flatMap((page) => page.items) ?? [],
-    isPending: query.isPending || hasNextPage,
+    parcels: query.data ?? [],
+    isPending: query.isPending,
     isError: query.isError,
     error: query.error,
     refetch: query.refetch,

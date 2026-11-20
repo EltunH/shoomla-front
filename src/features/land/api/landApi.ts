@@ -27,7 +27,6 @@ import {
 import type {
   CreateParcelRequest,
   ParcelPreviewRequest,
-  ParcelStatus,
   TimelineGroup,
   UpdateParcelRequest,
   UpdateTenureRequest,
@@ -61,8 +60,8 @@ export const landKeys = {
       'variety-finder',
       variety,
     ] as const,
-  parcelList: (farmId: string, status: ParcelStatus) =>
-    [...landKeys.parcels(farmId), 'list', status] as const,
+  /** One read per orchard serves both statuses (the backend takes no `status`, D-e3). */
+  parcelList: (farmId: string) => [...landKeys.parcels(farmId), 'list'] as const,
   /** Under the parcels key, so a planting or parcel write refreshes it; field-work writes refresh `timelines`. */
   timelines: (farmId: string) => [...landKeys.parcels(farmId), 'timeline'] as const,
   parcelTimeline: (farmId: string, parcelId: string) =>
@@ -93,12 +92,6 @@ export const landApi = {
   /** KPI row of «Bütün bağlar» (AN-22). NOT IN BACKEND YET, mocked in MSW. */
   orgRollup: (signal?: AbortSignal) =>
     apiRequest('/farms/rollup', orgRollupSchema, signalOption(signal)),
-  parcels: (farmId: string, status: ParcelStatus, page: number, signal?: AbortSignal) =>
-    apiPage('/parcels', parcelSchema, {
-      // `status` filter: NOT IN BACKEND YET (docs/API_NEEDS.md AN-16).
-      query: { farmId, status, page, limit: LIST_LIMIT },
-      ...signalOption(signal),
-    }),
   groupTotals: (farmId: string, signal?: AbortSignal) =>
     apiRequest('/parcels/groups', z.array(parcelGroupTotalsSchema), {
       query: { farmId },
@@ -113,9 +106,12 @@ export const landApi = {
       query: { ...farmScopeQuery(farmId), ...(variety !== null && { variety }) },
       ...signalOption(signal),
     }),
-  /** Every page at once, for reads over several orchards («Bütün bağlar»). */
-  allParcels: (farmId: string, status: ParcelStatus, signal?: AbortSignal) =>
-    apiAllPages('/parcels', parcelSchema, { farmId, status }, signal),
+  /**
+   * Every parcel of the orchard, both statuses, every page (`ParcelResponseDTO`, BW8e1): the backend has no `status`
+   * filter (AN-16, BR-39), so the readers split the rows by their own `status`.
+   */
+  allParcels: (farmId: string, signal?: AbortSignal) =>
+    apiAllPages('/parcels', parcelSchema, { farmId }, signal),
   /** `farmId` null: any orchard of the user («Bütün bağlar», AN-22). NOT IN BACKEND YET, mocked in MSW. */
   parcel: (farmId: string | null, parcelId: string, signal?: AbortSignal) =>
     apiRequest(`/parcels/${id(parcelId)}`, parcelSchema, {

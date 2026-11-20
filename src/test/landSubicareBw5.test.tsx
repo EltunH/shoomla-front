@@ -152,7 +152,8 @@ test('S-9, S-10: the list badge reads «Subicarə» in the lease colour; the KPI
   const badge = within(table).getByText('Subicarə', { selector: '[role="cell"] > span' });
   expect(badge).toHaveClass('bg-info-soft', 'text-info');
   const after = await landApi.rollup('f1');
-  expect(after.ownedPercent).toBeLessThan(before.ownedPercent);
+  // The share is a mock extra now (BR-39, BW8e1): the mock still sends it.
+  expect(after.ownedPercent).toBeLessThan(before.ownedPercent!);
 });
 
 test('S-11: edit «Subicarə» → «Mülkiyyət»: the owner and the panel go, the stored tenure is OWNED', async () => {

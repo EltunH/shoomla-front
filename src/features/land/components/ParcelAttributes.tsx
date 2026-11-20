@@ -40,7 +40,7 @@ function useSectionText(parcel: Parcel) {
     // «Seksiyasız · {rowLenOf} m[ (ən uzun)]» (P:10671): the longest row when the groups differ.
     const length = t('land.detail.noSectionsLength', {
       none,
-      length: formatMetres(parcel.rowLengthCm),
+      length: parcel.rowLengthCm === undefined ? '—' : formatMetres(parcel.rowLengthCm),
     });
     return parcel.rowGroups.length > 1 ? `${length} ${t('land.detail.longest')}` : length;
   }
@@ -222,7 +222,11 @@ export function ParcelAttributes({
               ? '—'
               : t('land.detail.densityValue', { density: formatNumber(parcel.densityPerHa) })
           } · ${t('land.detail.bearingYear', {
-            year: parcel.matureFrom ?? t('land.detail.noPlantingYear'),
+            // Absent (the backend does not send it yet, AN-44) «—»; null = no planting.
+            year:
+              parcel.matureFrom === undefined
+                ? '—'
+                : (parcel.matureFrom ?? t('land.detail.noPlantingYear')),
           })}`}
         </Attribute>
         {tenure && (

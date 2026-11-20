@@ -1001,14 +1001,18 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
           </Field>
         </div>
 
-        {/* Geometry box (P:5125-5128): from the kvartal record; no kvartal = 0 m. */}
+        {/* Geometry box (P:5125-5128): from the kvartal record; no kvartal = 0 m; a kvartal without the longest
+            row (AN-138, BR-39) «—». */}
         <div className="rounded-control border border-divider bg-canvas px-[11px] py-2">
           <p className="text-[10.5px] font-medium text-subtle">
             {t('plantings.drawer.geometryTitle', terms)}
           </p>
           <p className="mt-0.5 text-[12.5px] font-semibold text-ink-3 tnum">
             {t('plantings.drawer.geometry', {
-              length: formatMetres(parcel?.rowLengthCm ?? 0),
+              length:
+                parcel && parcel.rowLengthCm === undefined
+                  ? '—'
+                  : formatMetres(parcel?.rowLengthCm ?? 0),
               rowSpacing: formatMetres(parcel?.rowSpacingCm ?? 0),
               treeSpacing: formatMetres(parcel?.treeSpacingCm ?? 0),
             })}
