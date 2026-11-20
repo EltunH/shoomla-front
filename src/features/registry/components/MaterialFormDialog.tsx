@@ -19,7 +19,7 @@ import { CatalogFormModal } from './CatalogFormModal';
 import { isUniqueClash } from '../uniqueClash';
 import { useSimilarNames } from '../api/useSimilarNames';
 import { SimilarNameNote } from './SimilarNameNote';
-import { unitOption } from '../systemLabels';
+import { storedUnitText, unitTextOption } from '../systemLabels';
 
 const NAME_MIN = 2;
 const REASON_MIN = 3;
@@ -76,8 +76,8 @@ export function MaterialFormDialog({
   const update = useUpdateCatalogRow(materialsSource);
   const [name, setName] = useState(row?.name ?? '');
   const similarNames = useSimilarNames('/materials/catalog', farmId, name, row?.id);
-  // PIECE first, by its short (owner Q346 b), as the picker names it.
-  const [unit, setUnit] = useState(row?.unit ?? t('registry.system.units.PIECE.short'));
+  // PIECE first (the picker shows its short, owner Q346 b; the stored text is sent, AU-fix).
+  const [unit, setUnit] = useState(row?.unit ?? storedUnitText('PIECE'));
   const [newName, setNewName] = useState('');
   const [newShort, setNewShort] = useState('');
   const [category, setCategory] = useState<MaterialCategory>(row?.category ?? 'INVENTORY');
@@ -97,12 +97,18 @@ export function MaterialFormDialog({
   const [clearing, setClearing] = useState<string | null>(null);
 
   // One unit catalogue (owner Q204 a; 3.10-registry.md:18, :73): its active rows, system then user; an edited material
-  // keeps its stored unit. A system unit by its short label (owner Q346 b, Q449 a); the text is sent until BW8b5 sends
-  // `unitId`.
+  // keeps its stored unit. A system unit by its short label (owner Q346 b, Q449 a); the stored text, not the label, is
+  // sent until BW8b5 sends `unitId` (AU-fix: the label followed the UI language).
   const unitOptions = (units.data ?? [])
     .filter((item) => item.active)
-    .map((item) => unitOption(item, t));
-  if (row && !unitOptions.includes(row.unit)) unitOptions.push(row.unit);
+    .map((item) => unitTextOption(item, t));
+  // A stored text no row has stays the value: a system unit's short («L», seed «Topaz 100 EC») takes that unit's row, so
+  // its label is listed once; any other text is its own row.
+  if (row && !unitOptions.some((option) => option.value === row.unit)) {
+    const same = unitOptions.find((option) => option.label === row.unit);
+    if (same) same.value = row.unit;
+    else unitOptions.push({ value: row.unit, label: row.unit });
+  }
   const crops = (products.data ?? []).filter((product) => product.active);
   const crop = cropId || crops[0]?.id || '';
   const isNewUnit = unit === NEW_UNIT;
@@ -287,8 +293,8 @@ export function MaterialFormDialog({
                 disabled={units.isPending}
               >
                 {unitOptions.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
+                  <option key={option.value} value={option.value}>
+                    {option.label}
                   </option>
                 ))}
                 <option value={NEW_UNIT}>{t('registry.catalog.tasks.form.unitNew')}</option>

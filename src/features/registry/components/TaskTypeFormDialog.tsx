@@ -13,7 +13,7 @@ import { CatalogFormModal } from './CatalogFormModal';
 import { isUniqueClash } from '../uniqueClash';
 import { useSimilarNames } from '../api/useSimilarNames';
 import { SimilarNameNote } from './SimilarNameNote';
-import { unitOption } from '../systemLabels';
+import { storedUnitText, unitTextOption } from '../systemLabels';
 
 const NAME_MIN = 2;
 const OBSERVATION = '__observation';
@@ -55,9 +55,7 @@ export function TaskTypeFormDialog({
   const isLocked = row !== null && row.completedCount > 0;
   const [name, setName] = useState(row?.name ?? '');
   const similar = useSimilarNames('/task-types', farmId, name, row?.id);
-  const [unit, setUnit] = useState<string>(
-    row ? (row.unit ?? OBSERVATION) : t('registry.system.units.ROW.short'),
-  );
+  const [unit, setUnit] = useState<string>(row ? (row.unit ?? OBSERVATION) : storedUnitText('ROW'));
   const [newName, setNewName] = useState('');
   const [newShort, setNewShort] = useState('');
   const [group, setGroup] = useState<TaskGroup>(row?.group ?? 'GENERAL');
@@ -68,13 +66,18 @@ export function TaskTypeFormDialog({
 
   // One unit catalogue (owner Q204 a; 3.10-registry.md:18, :73): the active system rows, «müşahidə», the active user
   // rows (P:16334 order); switched-off units leave the list (P:8172); an edited task keeps its own unit. A system unit
-  // by its short label (owner Q346 b, Q449 a); the task still sends the text until BW8b4 sends `unitId`.
+  // by its short label (owner Q346 b, Q449 a); the task still sends the stored text, not the label, until BW8b4 sends
+  // `unitId` (AU-fix: the label followed the UI language).
   const active = (units.data ?? []).filter((item) => item.active);
   const systemUnits = active
     .filter((item) => item.systemKey !== null)
-    .map((item) => unitOption(item, t));
+    .map((item) => unitTextOption(item, t));
   const options = active.filter((item) => item.systemKey === null).map((item) => item.name);
-  if (row?.unit && !systemUnits.includes(row.unit) && !options.includes(row.unit)) {
+  if (
+    row?.unit &&
+    !systemUnits.some((option) => option.value === row.unit) &&
+    !options.includes(row.unit)
+  ) {
     options.push(row.unit);
   }
   const isNewUnit = unit === NEW_UNIT;
@@ -206,8 +209,8 @@ export function TaskTypeFormDialog({
                 disabled={units.isPending}
               >
                 {systemUnits.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
+                  <option key={option.value} value={option.value}>
+                    {option.label}
                   </option>
                 ))}
                 <option value={OBSERVATION}>

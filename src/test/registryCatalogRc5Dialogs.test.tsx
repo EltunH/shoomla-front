@@ -415,7 +415,8 @@ describe('step 7: edit, switch, delete', () => {
         'həmişə (dərman-gübrə)',
       ),
     );
-    expect(task('f1', 'Baxış işi')).toMatchObject({ unit: 'əd', group: 'SPRAY_FERT' });
+    // AU-fix: the picker shows the short, the task stores the language-independent text.
+    expect(task('f1', 'Baxış işi')).toMatchObject({ unit: 'ədəd', group: 'SPRAY_FERT' });
   });
 
   test('I-21: switching «Budama» off is confirmed, toasts, dims the row; base rows have no pencil', async () => {

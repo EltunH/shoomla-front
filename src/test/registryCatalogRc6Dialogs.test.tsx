@@ -99,7 +99,8 @@ test('I-8 .. I-10, I-13 (L-3; Q204): the create form, its units and categories, 
     'cüt',
     '+ Yeni vahid əlavə et',
   ]);
-  expect(unit.value).toBe('əd');
+  // AU-fix: «əd» is shown, the stored text «ədəd» is the value.
+  expect(unit.value).toBe('ədəd');
   expect(optionsOf(category)).toEqual(['İnventar', 'Gübrə-dərman', 'Ting']);
   expect(category.value).toBe('INVENTORY');
   expect(minStock).toHaveAttribute(
@@ -206,7 +207,8 @@ test('I-17, I-21 (Q254 a): a prep material is written with PHI 0, its waits, dos
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   await waitFor(() => expect(rowOf(table, 'Topaz test')).toBeTruthy());
   expect(material('f1', 'Topaz test')).toMatchObject({
-    unit: 'L',
+    // AU-fix: «L» is shown, the stored text is «litr».
+    unit: 'litr',
     category: 'AGROCHEMICAL',
     phiDays: 0,
     reEntryHandDays: 7,

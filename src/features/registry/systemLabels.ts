@@ -50,6 +50,31 @@ export function unitShort(unit: UnitLike, t: TFunction) {
 export const unitOption = (unit: UnitLike, t: TFunction) =>
   unit.systemKey === null ? unit.name : unitShort(unit, t);
 
+/**
+ * The unit text a task type or material still stores until BW8b4 / BW8b5 send `unitId`: a system unit by the az name
+ * the records were written with before BW8b1 (the old picker values; mock `units.ts` `unitTexts`), never by its label,
+ * so the stored value does not follow the UI language; a user unit or an unknown key by its own name.
+ */
+const UNIT_STORED: Record<UnitKey, string> = {
+  PIECE: 'ədəd',
+  METRE: 'metr',
+  KILOGRAM: 'kq',
+  LITRE: 'litr',
+  ROW: 'cərgə',
+  HECTARE: 'ha',
+  TON: 't',
+  MANAT: '₼',
+};
+
+/** A text-unit picker's row: the stored text as the value, the label (`unitOption`) as the text. */
+export function unitTextOption(unit: UnitLike, t: TFunction) {
+  const key = unitKey(unit.systemKey);
+  return { value: key ? UNIT_STORED[key] : unit.name, label: unitOption(unit, t) };
+}
+
+/** The stored text of a system unit, for a form's default (see `UNIT_STORED`). */
+export const storedUnitText = (key: UnitKey) => UNIT_STORED[key];
+
 /** The «Tip» key of `registry.catalog.units.kind`: USER for a user unit, NONE for an unknown system one. */
 export function unitKind(unit: { systemKey: string | null }) {
   if (unit.systemKey === null) return 'USER';
