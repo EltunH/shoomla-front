@@ -121,3 +121,33 @@ Readers re-checked (tests): `registryPartyFormAu2`, `financeRequestButtons` (RB-
 `registryCatalogRc7Drawers`, `land`, `materials`, `materialsTaraReceiptMoney`; live: the four forms and Reyestr at both
 widths and languages. Known, not changed: the full party form's same-type pick does not refetch the picker (a party
 another writer added after the drawer loaded would be picked but not shown); only the quick add refetches (Q-3).
+
+## AU-units (2026-11-20)
+
+Found by the BW8c3 live run: the Agronomist's «Sahə işləri» got 403 on `GET /v1/units` (the BW8b4 join of the task
+types' units, `src/features/field-work/api/fieldWorkApi.ts` `taskTypes`; the 403 was caught there, so the units showed
+«—»). Root cause: the units mock (`src/mocks/handlers/units.ts` READERS) never had the Agronomist, while the mock serves
+it every other catalogue the field-work view reads (task types, worker categories, varieties, products) as BR-14 extras.
+Backend at `82533ed`: the Agronomist reads no catalogue (`BE:src/modules/auth/models/rbac/rbac-matrix.ts` AGRONOMIST
+`...cells(CATALOGUES, NONE)`; RBAC_PENDING lists units with task types, worker categories, varieties, products and
+materials as the «form-select gap»), and `FIELD_WORK` is NONE too; BR-14 (owner Z-24) asks the backend to open the
+field-work view and the catalogue reads it needs. Employees stay closed by BR-14 (BW8c3 `readsStaff`). Owner question
+Q573, built on its «Tövsiyəm» a: the mock lets the Agronomist read units (read only), the app keeps asking; a real 403
+keeps the existing catch (units «—») until BR-14. Tests `src/test/auUnitsAgronomist.test.tsx` (U-1, U-2 red first; U-1's
+FAKT comparison also red without the fix, probed), live run `scripts/parity/s3-bw/au-units-app.mjs` (outputs
+`scripts/parity/s3-bw/out/au-units-app-*.txt`).
+
+| #   | input / action                                                          | expected result                                                                                               | source                                       | test | live                     |
+| --- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ---- | ------------------------ |
+| U-1 | the Agronomist opens «Sahə işləri», Quba                                | `GET /v1/units` 200; every journal FAKT cell equals the Owner's (e.g. «Sİ-008 420 metr», «Sİ-010 5 cərgə»)    | Q573 a; BR-14; `fieldWorkApi.ts` `taskTypes` | U-1  | aqronom 1280 / 390       |
+| U-2 | the mock, Agronomist: `GET /v1/units`; `POST /v1/units`                 | 200; 403 (read only)                                                                                          | Q573 a; `units.ts` WRITERS                   | U-2  | -                        |
+| U-3 | the mock, Owner, Manager, Accountant, Operator, Viewer: `GET /v1/units` | 200 each (unchanged)                                                                                          | `units.ts` READERS                           | U-3  | each role's units log    |
+| U-4 | a backend that answers 403 on `/v1/units` (the real one today)          | the journal loads; a task unit it cannot join shows «—» (no error state)                                      | `fieldWorkApi.ts` 403 catch; Q494 a          | U-4  | not reachable live       |
+| U-5 | the Agronomist's plan drawer and «Tamamla»                              | absent (no «Yeni iş qeydi», no «Tamamla»): `fieldWorkPermissions` PLANNERS; the entry detail shows «420 metr» | `permissions.ts`; owner FW-19                | U-5  | aqronom buttons + detail |
+
+Live (both widths): the Agronomist's journal FAKT texts and the Sİ-008 detail equal the Owner's, Manager's, Operator's
+and Viewer's; `/v1/units` answered 200 for every role on «Sahə işləri» and on the registry tabs that read it (Vahidlər,
+Əməliyyatlar, Məhsullar); no /v1 answer >= 400, no console error, no page overflow. The Accountant has no «Sahə işləri»
+(lands on «İdarə paneli», as before); its units reads are the registry tabs. Seen, not changed (not this slice): at 390 the
+plan drawer has two inputs whose text is wider than the box (`INPUT.w-full … 169/153`, `177/121`; the drawer's own
+fields, not a units reader).

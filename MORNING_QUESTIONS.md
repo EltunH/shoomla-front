@@ -2968,3 +2968,18 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - a) formalar 200-də dayanır, sahə xətası ilə, üstəgəl BR; b) limit yoxdur, backend-in 422 cavabı göstərilir.
 - Tövsiyəm: a (Q509 a presedenti). Built: hələ yox.
 - Cavab:
+
+### Q573 - Aqronomun «Sahə işləri» ekranında vahidlər (AU-units)
+
+- Kontekst: BW8b4-dən bəri «Sahə işləri» əməliyyat növlərinin vahidini `GET /v1/units`-dən birləşdirir; Aqronoma bu
+  sorğu 403 qaytarırdı (BW8c3 canlı yoxlaması). Backend bu gün Aqronoma heç bir kataloqu oxutmur (`rbac-matrix.ts`
+  `cells(CATALOGUES, NONE)`, RBAC_PENDING-də «form-select gap»: əməliyyat növləri, işçi kateqoriyaları, vahidlər, sortlar,
+  məhsullar). BR-14 (sizin Z-24 qərarınız) həmin oxumaların açılmasını istəyir; mock Aqronoma əməliyyat növlərini, işçi
+  kateqoriyalarını, sortları və məhsulları BR-14 əlavəsi kimi artıq verir — vahidlər yeganə kənarda qalan idi. İşçilər
+  isə BR-14-də açıq şəkildə bağlı qalır (BW8c3).
+- a) mock Aqronoma vahidləri də oxutur (yalnız oxumaq, BR-14 əlavəsi, digər kataloqlar kimi); real backend 403 versə
+  sahə işləri açılır, vahid «—» olur (BR-14 gələnə qədər); b) proqram Aqronom üçün vahid sorğusunu göndərmir, vahid
+  qeydin özündə saxlanan mətndən göstərilir (dil dəyişəndə tərcümə olunmur).
+- Tövsiyəm: a (Aqronomun bütün sahə işləri görünüşü eyni BR-14 qaydasındadır; real backend bu gün əməliyyat
+  növlərini də 403 ilə qaytarır, b) orada heç nə qazandırmır). Built: a (AU-units, 2026-11-20).
+- Cavab:
