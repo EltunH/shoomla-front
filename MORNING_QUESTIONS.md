@@ -3021,6 +3021,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - a) indiki kimi: Reyestr «Baxır», iki düymə bağlı; Sahib istəsə Reyestr-i «Tam» edib açır; b) Mühasibin Reyestr default-u
   «Tam» olur, maaş və silmə açıq (amma «Tam» Mühasibə kataloq yazmağı da verir, Q201 a ilə ziddir); c) maaş və Reyestr
   silmə düymələri «Tam» qaydasından çıxır (pul düyməsi kimi), Mühasibdə açıq qalır.
-- Tövsiyəm: a (Q484 a-nın hərfi tətbiqi, qurulan budur; amma RE5-dən əvvəl cavab lazımdır, yoxsa Mühasib bu gün etdiyi
-  işləri itirir; c də ağlabatandır). Built: a (RE2, 2026-11-20).
+- Tövsiyəm: c (sessiya rəhbəri, 2026-11-20: a sahibin əvvəlki cavablarını Q268 a, Q301 a, W8-26 pozur və Mühasib bu gün
+  etdiyi maaş dəyişməsini və silmələri itirir; c həm Q484 a-nı digər düymələr üçün saxlayır, həm də bugünkü hüquqları
+  qoruyur; b Q201 a ilə ziddir). Built: a (RE2, 2026-11-20), c-yə keçir (RE3 ilə ayrıca commit).
 - Cavab:
