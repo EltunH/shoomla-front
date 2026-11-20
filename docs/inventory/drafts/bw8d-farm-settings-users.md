@@ -1,6 +1,6 @@
 # BW8d - Farm scope, farm settings and users move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20, docs only; nothing built, no app or prototype live run for this draft). Every `src/` line
+Status: draft (2026-11-20). BW8d1 built 2026-11-20 (see «BW8d1» below); BW8d2 .. BW8d5 not built. Every `src/` line
 number was read on 2026-11-20 from the working tree while other files were uncommitted; grep again before editing.
 Folds in Z-20 (`docs/inventory/drafts/z20-lock-delegate-notice.md`, owner questions Q501 .. Q504) and lists the overlaps
 with the role editor (`docs/inventory/drafts/registry-role-editor-re.md`, Q481 .. Q492). The auth transport (refresh
@@ -210,6 +210,38 @@ Tests: `src/test/settingsContractBw8d1.test.tsx`, `financeLockDelegateZ20.test.t
 `usersContractBw8d4`, `farmContractBw8d5`; test name = row id; request rows asserted on the wire with the guard on.
 
 ### BW8d1 - settings read and the lock answer (14 rows; drift #13)
+
+**Built 2026-11-20 (BW8d1):** all 14 rows, tests `src/test/contractBW8d1.test.tsx` (test name = row id; 21 tests written
+first: 15 red on the code before the slice, 6 already held: D1-2 (the BR-06 extra), D1-5 (no text for the salary months,
+nothing shown), D1-8, D1-10 with the mock extra, D1-11 (the wizard took a failed read as undefined, so its own base),
+D1-13), live run `scripts/parity/s3-bw/bw8d1-app.mjs` (outputs `scripts/parity/s3-bw/out/bw8d1-app-*.txt`). Verify step
+1: #13 re-tagged `pending` (BR-08) and #18 re-tagged `BW8f` (D-d1) first; both are `route` entries (the guard passes every
+route), so nothing failed (apiContractBw8a, finance, materialsImportIm3: 174 green); `grep -c "slice: 'BW8d'"` 18 → 16.
+Owner questions on their «Tövsiyəm»: Q518 a (who / when «—» without the mock extra), Q522 a (the harvest window goes to
+BW8f here; the initial capital waits for BW8d5), Q494 a (every setting the backend does not store stays a mock extra).
+Schemas (`farm-scope/api/farmSettings.ts`): `farmSettingsSchema` is the light read
+`z.ZodType<Pick<FarmSettingsResponseDTO, 'lockDate' | 'updatedAt'> & extras>` (lock chip, terms, wizard, lock modal: a
+missing extra never fails them; `updatedAt` is now required, as openapi); `farmSettingsFullSchema` is
+`z.ZodType<FarmSettingsResponseDTO & extras>` («Tənzimləmələr», the PATCH and salary start answers): the wage schedule
+from `wagePayPeriod` / `wagePayWeekday`, the month from `salaryStartMonth`, `lockNotice` parsed as `LockNoticeDTO` (Z-20
+reads it), `timezone` parsed and not shown; `fuelTolPct` stays `z.number()` (the mock PATCH's decimals stay readable
+until BW8d3, Q517). `lockOpenItemsSchema` is `OpenItemsDTO` (four nullable counts); the lock answer schema reads
+`farmId, lockDate, updatedAt, openItems` only. UI: a row whose extra is absent (tara, lot, below-norm window, row
+spacing, start point) shows «—» inside `ComingSoon` (AN-269, BR-07); placeholders only from the mock's `defaults`; the
+open-items line skips a null count; `pendingAttendanceDays` and `unbookedSalaryMonths` are not shown (P:16127 lists
+plans and batches only). Mock (`handlers/farmSettings.ts`): GET answers the DTO keys plus the extras `terminologyL2`,
+`terminologyL3`, `defaultStartPoint`, `defaultRowSpacingCm`, `taraWarnDays`, `lotWarnDays`, `belowNormWindowDays`,
+`defaults` (under the backend's names), `salaryStartSetByName`, `salaryStartSetAt`; `lockNotice` null for every role
+(Z-20 writes it); the lock PUT answers each farm's settings answer with `openItems` incl. `unbookedSalaryMonths` (the
+farm's pending salary months booked on or before the lock day, `pendingSalaryMonths` of the finance mock) and null for a
+count the role does not read (BE `openItemsSeenBy`, `farm-settings.service.ts:534-542`; the owner reads all); the
+preview (`pending`) answers the same four keys, summed. Writes are unchanged (BW8d3): the PATCH still sends `payPeriod` /
+`payDay`, the mock keeps its own names inside. Flipped tests: registrySettingsPayRs4b «PUT salary-start …» (same intent:
+`salaryStartMonth` / `salaryStartSetByName` in the answer); finance «F9: settings without a token …» (changed intent,
+not owner-answered: openapi `updatedAt` is required, Q442 b, so a token-less answer fails the read; no lock is claimed and
+no dialog is offered, where before the chip showed the lock and the dialog could not save). Deviations: the test file is
+`contractBW8d1.test.tsx` (the standing brief) instead of the draft's `settingsContractBw8d1`; an absent extra row shows
+«—» with the hint, not an empty field. Full suite 178 files / 2757 tests; e2e 42 passed (before the code commit); bundle 914.6 / 916 KB gzip, no raise.
 
 | #     | input / action                                                              | expected result                                                                                                                                                                  | source                                        | test  |
 | ----- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ----- |

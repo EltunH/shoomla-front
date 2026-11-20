@@ -2401,7 +2401,7 @@ Mənbə: `docs/inventory/drafts/bw8c-parties-employees.md` (67 sətir), `docs/in
 
 - Kontekst: backend bunu vermir (BW8d qaralaması).
 - a) «—»; b) sətir gizlənir.
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (BW8d1, 2026-11-20; ay `salaryStartMonth`-dan, kim / nə vaxt mock əlavəsi yoxdursa «—»).
 - Cavab:
 
 ### Q519 - İstifadəçi qeydi
@@ -2429,7 +2429,7 @@ Mənbə: `docs/inventory/drafts/bw8c-parties-employees.md` (67 sətir), `docs/in
 
 - Kontekst: harvest-window bağ yolu ilə BW8d işarələnib, əslində əkmədir; initial-capital BW8j-də, backend-də tənzimləmədədir (BW8d qaralaması).
 - a) harvest-window BW8f-ə, initial-capital BW8d5-ə; b) olduğu kimi.
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (BW8d1, 2026-11-20; harvest-window qeydi BW8f-ə keçdi; initial-capital BW8d5-də).
 - Cavab:
 
 ## BW8e / BW8f / BW8g torpaq, əkinlər, sahə işi — 2026-11-20
