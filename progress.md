@@ -98,6 +98,11 @@ Session 2026-11-20 (owner: never stop, questions to MORNING_QUESTIONS from Q481 
   read-only «—», no backend field, Q494 a / BR-29), `registryCatalogBW8b4` 28 (24 red on the old HEAD: code was written
   first, process slip), full 2612. Pushed `df8a8a7` (2612 unit, 42 e2e). BW8b5 (material catalogue, last BW8b) given
   to a worker-deep agent. Then: Z-20, role editor RE1 .. RE5, BW8c .. BW8j, BW group gate.
+- BW8b5 built: `d551bbb` material catalogue on the contract (unitId, + Yeni vahid, dose / PHI fields as the DTO;
+  `unitTextOption` / `storedUnitText` deleted), `registryCatalogBW8b5` 27 (24 red first, test-first this time), full
+  2639, e2e 42. Group BW8b closed: no drift entry tagged BW8b left (17 pending on BR-n). Pushed `0162dc5`.
+  Drift left per slice: BW8c 11, BW8d 19, BW8e 19, BW8f 12, BW8g 15, BW8h 27, BW8j 75. Drafts BW8c + BW8d (with Z-20 and
+  the role-editor overlap) given to a docs agent.
 - (older) NEXT after AU-fix: BW8b2 (loss reasons, product categories, products; brief template in the scratchpad `bw8b-brief.md`
   is lost after a reboot: re-write from `docs/inventory/drafts/bw8b-registry-catalogues.md`), BW8b3 .. BW8b5, then Z-20,
   the role editor RE1 .. RE5, the BW group gate.

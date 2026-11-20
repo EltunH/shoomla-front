@@ -1573,3 +1573,8 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   clash check); `fbae189` varieties (no suffix Q232 b, season + months Q234 b, no override marker Q499 a) and finance
   categories (new Q506). Tests `registryCatalogBW8b2` 25, `registryCatalogBW8b3` 28; bundle limit 908, then 912. Pushed
   `e0f424c` (2599 unit, 42 e2e).
+
+## [2026-11-20] build | BW8b4, BW8b5: registry catalogues done on the contract
+- `a3bc01e` task types + worker categories (unitId, «+ Yeni vahid» Q495 a, hand norm read-only «—» until BR-29),
+  `d551bbb` material catalogue. Tests `registryCatalogBW8b4` 28, `registryCatalogBW8b5` 27. No BW8b drift left. Pushed
+  `0162dc5` (2639 unit, 42 e2e).

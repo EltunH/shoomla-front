@@ -10,6 +10,10 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-20, evening): group BW8b done and pushed (`0162dc5`).** All [[Registry]] catalogues read and write the
+backend contract (`api/openapi.json`). NEXT: BW8c parties / employees, BW8d farm scope / settings / users (+ Z-20), the
+role editor RE1 .. RE5, then BW8e .. BW8j; details in repo `progress.md` «RESUME HERE».
+
 **Latest (2026-11-20, later): BW8b1 + AU-fix pushed (`143289b`).** Registry catalogue layer and units on the backend
 contract; AU pre-gate readers found two quick-add bugs, fixed. NEXT: BW8b2 (in progress) .. BW8b5, Z-20 (draft, Q501 ..
 Q504), role editor RE1 .. RE5 (Q481 .. Q492), BW group gate; details in repo `progress.md` «RESUME HERE».
