@@ -73,9 +73,24 @@ closed, 7 new pending body keys; Q515 .. Q517 a; empty settings field = field er
 BW8d4 built `877ee7a` `adb84cd` `f37ab84` (contractBW8d4 25, 24 red; full 2831; e2e 42; bundle 916.7 / 918; BW8d
 drift 0; users newest first, the Sahib's own row last; new Q574 same-name user). BW8d5 built `7d49d0b` `ab05ede`
 `e6f58d3` (contractBW8d5 26, 20 red; full 2857; e2e 42; bundle 917.2 / 918; initial-capital entry removed; switcher
-reads `/me` allFarms, Manager with all farms may create = backend LAND CREATE). BW8d group done, pushed with this
-line. Next: wiki ingest BW8d, then role editor RE1 .. RE5 (`docs/inventory/drafts/registry-role-editor-re.md`; first
-concern: `GET /v1/roles` shape still CONTRACT O-9; mock `guard()` answers FORBIDDEN, backend FORBIDDEN_SCOPE), then BW8d1 .. BW8d5, RE1 .. RE5, BW8e1.., BW8f.., BW8g.., BW8h.., BW8j.., then the BW group gate. Known:
+reads `/me` allFarms, Manager with all farms may create = backend LAND CREATE). BW8d group done, pushed `e9880d9`
+(2857 unit, 42 e2e), wiki `60bfc53`. RE1 built `6a5dcfe` (bundle 920) `d8afd36` `0ad047f` (contractRE1 17, 17 red;
+full 2874; e2e 42; AN-308, two pending entries; levels written per farm, nav still reads MATRIX until RE5; RE1-D1 ..
+D6 in the draft). RE2 built `d920f66` `0c733be` (contractRE2 18, 18 red; full 2892; e2e
+42; bundle 920.0 / 920; AN-309; new Q575). Q575 recommendation changed to c `0fdf3fb` (a would take today's salary and
+registry delete from the Mühasib, against Q268 a, Q301 a, W8-26). Q575c fix `8378ade` `607b4a3`; RE3 built `c278d3b` (bundle 923) `59d74e0` `11900d6`
+(contractRE3 24, 23 red; full 2921; e2e 42 on the 4th run: phone login step failed 3 times, run 3 traces
+`ERR_NETWORK_CHANGED`, runs 1-2 unknown; AN-310; Q576; created-role users cannot sign in in the mock until RE4 / RE5).
+Pattern seen twice: refetch unmounts the caller and the per-call toast is lost (fixed by awaiting `mutateAsync`).
+RE4 built `fc847e3` (bundle 926) `e4a667f` `37e31bc` (contractRE4 24, 19 red; full 2945; e2e 42 first run; AN-311 ..
+AN-313; Q577; `CurrentUser.role` now a string). Interim, mock only: a per-farm user acts on every farm with its first
+farm's role — closed by RE5. RE5 built `50961ab` (bundle 929) `5fcd09e` `a56130c` (contractRE5 25, 21 red;
+permsParityRe5 12, six system roles equal to `37e31bc`; full 2982; e2e 42 first run; AN-314 `/me` `permissions` per
+farm; every mock 403 = FORBIDDEN_SCOPE; Q578 a, Q579 a built, Q580 not built). RE group done (no gate yet). Session
+re-ran contractRE5 / permsParityRe5 / RE4 / RE3 / BW8d4: 110/110. Gate focus from RE5: `allowsOn` raise / lower and
+shared reads, `MODULE_OF` path map, record-farm lookup by id, Finance read-only banner missing (pre-existing), `/me`
+re-read after 403. Next: push RE group + wiki, then BW8e1 .. BW8e4 (`docs/inventory/drafts/bw8e-land-tenure.md`; never
+a hard parcel delete without backend zero counts), BW8f.., BW8g.., BW8h.., BW8j.., then the BW group gate. Known:
 `useQuickParty` new `clientUuid` per call; `useSimilarNames` 30 s cache keeps an empty answer for a typed name.
 
 **STOP POINT 2026-11-20 (owner: internet going down, stop at a clean point).** Everything committed and pushed; no agent
