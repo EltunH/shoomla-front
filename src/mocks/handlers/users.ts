@@ -278,32 +278,56 @@ export const usersHandlers = [
     meta.lockManager = body.data.allowed;
     return ok(view(user));
   }),
+
+  // «Kassa icazəsi» of a system user (openapi `GET / PUT /v1/users/{id}/cash-permission`, BE user.service.ts:345-488):
+  // the Owner only (`CASH_PERMISSIONS`, others 403 FORBIDDEN_SCOPE); per orchard, both flags at once.
+  http.get(`${v1}/:id/cash-permission`, ({ request, params }) => {
+    const found = cashTarget(request, params.id, new URL(request.url).searchParams.get('farmId'));
+    if (found instanceof Response) return found;
+    if (found.user.role === 'OWNER') return ownerNeedsNoGrant();
+    return ok(cashAnswer(found.user.id, found.farmId));
+  }),
+
+  http.put(`${v1}/:id/cash-permission`, async ({ request, params }) => {
+    const body = z
+      .object({ farmId: z.string(), pay: z.boolean(), receive: z.boolean() })
+      .safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const found = cashTarget(request, params.id, body.data.farmId);
+    if (found instanceof Response) return found;
+    const { user, meta, farmId } = found;
+    if (!meta.active) {
+      return fieldError('id', '3.2.5-inactive', 'A deactivated user is granted nothing');
+    }
+    if (user.role === 'OWNER') return ownerNeedsNoGrant();
+    if (!user.farms.some((farm) => farm.id === farmId)) {
+      return fieldError('farmId', '3.2.5-scope', 'The user does not work on this farm');
+    }
+    meta.cash[farmId] = { out: body.data.pay, in: body.data.receive };
+    return ok(cashAnswer(user.id, farmId));
+  }),
 ];
 
-/** The R-53 flags of a system user on one orchard of the scope (the kassa write, `cashPermissions.ts`). */
-export function setUserCash(
-  request: Request,
-  personId: string,
-  farmId: string,
-  direction: 'OUT' | 'IN',
-  allowed: boolean,
-) {
-  const user = target(request, personId);
+/** An owner's grant is neither set nor read: always allowed (BE user.service.ts:757-759). */
+const ownerNeedsNoGrant = () =>
+  fieldError('id', 'R-53', 'An owner always pays out and takes in: there is no grant');
+
+/** The Owner, a user of the organisation and an orchard of the organisation; otherwise the refusal. */
+function cashTarget(request: Request, id: unknown, farmId: string | null) {
+  const caller = userFromRequest(request);
+  if (!caller) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
+  if (caller.role !== 'OWNER') return apiError(403, 'FORBIDDEN_SCOPE', 'The owner grants cash');
+  const user = target(request, id);
   const meta = user ? ACCOUNTS[user.id] : undefined;
-  if (!user || !meta) return apiError(404, 'NOT_FOUND', 'Person not found');
-  if (user.role === 'OWNER') {
-    return fieldError('personId', 'R-53-owner', 'The owner is always allowed');
+  if (!user || !meta) return apiError(404, 'NOT_FOUND', 'User not found');
+  if (!farmId || !caller.farms.some((farm) => farm.id === farmId)) {
+    return apiError(404, 'NOT_FOUND', 'Farm not found');
   }
-  if (!user.farms.some((farm) => farm.id === farmId)) {
-    return fieldError('farmId', 'R-53-farm', 'The orchard is outside the scope');
-  }
-  const flags = meta.cash[farmId] ?? { out: false, in: false };
-  meta.cash[farmId] = direction === 'OUT' ? { ...flags, out: allowed } : { ...flags, in: allowed };
-  return ok({
-    personType: 'USER',
-    personId,
-    farmId,
-    canPayOut: meta.cash[farmId].out,
-    canReceive: meta.cash[farmId].in,
-  });
+  return { user, meta, farmId };
+}
+
+/** openapi `UserCashPermissionResponseDTO`: false where the Owner granted nothing. */
+function cashAnswer(userId: string, farmId: string) {
+  const grant = metaOf(userId).cash[farmId];
+  return { userId, farmId, cashPay: grant?.out === true, cashReceive: grant?.in === true };
 }

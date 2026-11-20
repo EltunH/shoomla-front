@@ -66,3 +66,14 @@ export class ApiError extends Error {
 export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError;
 }
+
+/**
+ * A refusal that names a form field: a 422 VALIDATION, or the 403 FORBIDDEN_SCOPE rule R-53 of a payer / receiver
+ * without the Owner's cash grant (`details.field` = `paidById` / `receivedById`, BE cash-balance.service.ts:103-108).
+ */
+export function isFieldRefusal(error: unknown): error is ApiError {
+  return (
+    isApiError(error) &&
+    (error.code === 'VALIDATION' || (error.code === 'FORBIDDEN_SCOPE' && error.rule === 'R-53'))
+  );
+}

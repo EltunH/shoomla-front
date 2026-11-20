@@ -5,6 +5,7 @@ import { errorMessageKey } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { ConfirmDialog, Switch, toast } from '@/shared/ui';
+import { useUserCashFarms } from '../api/cashPermissionsApi';
 import { useSetLockManager, type UserRow } from '../api/usersApi';
 import { kassaSummary } from '../kassaText';
 import { KassaPermissionDialog } from './KassaPermissionDialog';
@@ -70,8 +71,9 @@ function LockBox({ row }: { row: UserRow }) {
 /**
  * «Kassa icazəsi» of a users row (P:9596-9602, P:10088): the summary as a text button (the tab is the Sahib's only,
  * owner Q322 a). A Sahib row toasts «Sahib həmişə icazəlidir — dəyişdirilmir.» (R-53: the Sahib role is always
- * allowed); any other opens the modal with a box per scope orchard and the lock box. The row comes from the users list,
- * so the modal follows the list after every write.
+ * allowed); any other opens the modal with a box per scope orchard and the lock box. The modal's flags are the
+ * backend's per orchard (`GET /v1/users/{id}/cash-permission`, BW8c4); the row's summary is the BR-71 extra («—»
+ * without it).
  */
 export function UserKassaCell({ row }: { row: UserRow }) {
   const { t } = useTranslation();
@@ -79,7 +81,9 @@ export function UserKassaCell({ row }: { row: UserRow }) {
   const isOwner = row.role === 'OWNER';
   const text = kassaSummary({ farms: row.cash, isOwner, lockManager: row.lockManager }, t);
   const none =
-    !isOwner && !row.lockManager && row.cash.every((farm) => !farm.canPayOut && !farm.canReceive);
+    !isOwner &&
+    !row.lockManager &&
+    (row.cash ?? []).every((farm) => !farm.canPayOut && !farm.canReceive);
   return (
     <>
       <button
@@ -94,16 +98,24 @@ export function UserKassaCell({ row }: { row: UserRow }) {
       >
         {text}
       </button>
-      {isOpen && (
-        <KassaPermissionDialog
-          personType="USER"
-          personId={row.id}
-          name={row.name}
-          farms={row.cash}
-          lock={<LockBox row={row} />}
-          onClose={() => setOpen(false)}
-        />
-      )}
+      {isOpen && <UserKassaDialog row={row} onClose={() => setOpen(false)} />}
     </>
+  );
+}
+
+/** The modal of a system user: one box per scope orchard, its flags read when it opens. */
+function UserKassaDialog({ row, onClose }: { row: UserRow; onClose: () => void }) {
+  const { farms, loading, failed } = useUserCashFarms(row.id, row.farms);
+  return (
+    <KassaPermissionDialog
+      personType="USER"
+      personId={row.id}
+      name={row.name}
+      farms={farms}
+      loading={loading}
+      failed={failed}
+      lock={<LockBox row={row} />}
+      onClose={onClose}
+    />
   );
 }

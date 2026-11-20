@@ -258,7 +258,7 @@ test('T-23 edge: menecer@ on a return from a party with an open deposit sees no 
   expect(form.queryByRole('spinbutton', { name: /^Depozit/ })).toBeNull();
 });
 
-test('T-23 backend: a deposit from a role without finance write is refused 403; a person without the kassa permission 422', async () => {
+test('T-23 backend: a deposit from a role without finance write is refused 403; a person without the kassa permission 403 R-53 (BW8c4)', async () => {
   signInAs('menecer@shoomla.az');
   renderApp(MODULE_PATHS.materials);
   const body = {
@@ -276,7 +276,9 @@ test('T-23 backend: a deposit from a role without finance write is refused 403; 
   await expect(taraApi.createMove(body)).rejects.toMatchObject({ status: 403 });
   signInAs('sahib@shoomla.az');
   await expect(taraApi.createMove({ ...body, depositPersonId: 'emp-f1-2' })).rejects.toMatchObject({
-    status: 422,
+    status: 403,
+    code: 'FORBIDDEN_SCOPE',
+    rule: 'R-53',
     field: 'depositPersonId',
   });
   const { depositPersonId: _none, ...noPerson } = body;

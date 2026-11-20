@@ -1,23 +1,27 @@
 import { Ban, Wallet } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { errorMessageKey } from '@/shared/api';
+import { errorMessageKey, isApiError } from '@/shared/api';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, ConfirmDialog, Modal, Switch, toast } from '@/shared/ui';
-import { useSetCashPermission, type CashPermissionChange } from '../api/cashPermissionsApi';
+import { useSetCashPermission, type CashPerson } from '../api/cashPermissionsApi';
 import type { KassaFarm } from '../kassaText';
 
-type Direction = CashPermissionChange['direction'];
+type Direction = 'OUT' | 'IN';
 const DIRECTIONS: readonly Direction[] = ['OUT', 'IN'];
 const flagOf = (farm: KassaFarm, direction: Direction) =>
   direction === 'OUT' ? farm.canPayOut : farm.canReceive;
 
 type KassaPermissionDialogProps = {
-  personType: CashPermissionChange['personType'];
+  personType: CashPerson;
   personId: string;
   name: string;
   /** The person's orchards (P:9594-9595): a staff person's own, a system user's scope (every orchard for «Bütün bağlar»). */
   farms: KassaFarm[];
+  /** A system user's flags are still being read (one GET per orchard): the switches wait. */
+  loading?: boolean;
+  /** A read of those flags failed: the switches stay off and the dialog says so. */
+  failed?: boolean;
   /** System users only: the «Dövr kilidini idarə edir» box (R-54, P:9608). */
   lock?: ReactNode;
   onClose: () => void;
@@ -34,6 +38,8 @@ export function KassaPermissionDialog({
   personId,
   name,
   farms,
+  loading = false,
+  failed = false,
   lock,
   onClose,
 }: KassaPermissionDialogProps) {
@@ -45,9 +51,16 @@ export function KassaPermissionDialog({
   const [asking, setAsking] = useState<{ farm: KassaFarm; direction: Direction } | null>(null);
   const shown = farms.map((farm) => answers[farm.farmId] ?? farm);
 
+  // Both flags go at once (openapi `pay`, `receive`): the changed one, the other as shown.
   const save = (farm: KassaFarm, direction: Direction, allowed: boolean) =>
     setPermission.mutateAsync(
-      { personType, personId, farmId: farm.farmId, direction, allowed },
+      {
+        personType,
+        personId,
+        farmId: farm.farmId,
+        pay: direction === 'OUT' ? allowed : farm.canPayOut,
+        receive: direction === 'IN' ? allowed : farm.canReceive,
+      },
       {
         onSuccess: (answer) => {
           setAnswers((current) => ({
@@ -62,7 +75,14 @@ export function KassaPermissionDialog({
           );
           setAsking(null);
         },
-        onError: (error) => toast.error(t(errorMessageKey(error))),
+        onError: (error) =>
+          toast.error(
+            // A deactivated person is granted nothing (422 3.10.5-inactive / 3.2.5-inactive).
+            isApiError(error) &&
+              (error.rule === '3.10.5-inactive' || error.rule === '3.2.5-inactive')
+              ? t('registry.kassa.errors.inactive')
+              : t(errorMessageKey(error)),
+          ),
       },
     );
 
@@ -93,6 +113,11 @@ export function KassaPermissionDialog({
     >
       <div className="flex flex-col gap-3">
         <p className="text-compact leading-[1.55] text-ink-3">{t('registry.kassa.lead')}</p>
+        {failed && (
+          <p role="alert" className="text-compact text-danger">
+            {t('registry.kassa.errors.read')}
+          </p>
+        )}
         {shown.map((farm) => (
           <div
             key={farm.farmId}
@@ -114,7 +139,8 @@ export function KassaPermissionDialog({
                     <Switch
                       checked={isOn}
                       label={t(`registry.kassa.${direction}`)}
-                      loading={inFlight.pending || setPermission.isPending}
+                      loading={loading || inFlight.pending || setPermission.isPending}
+                      disabled={failed}
                       onCheckedChange={(allowed) => {
                         if (inFlight.pending || setPermission.isPending) return;
                         if (allowed) inFlight.run(() => save(farm, direction, true));

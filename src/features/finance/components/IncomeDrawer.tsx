@@ -18,7 +18,7 @@ import {
   useNewStaff,
   usePartyPickerQuery,
 } from '@/features/registry';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { errorMessageKey, isApiError, isFieldRefusal } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
 import {
@@ -425,7 +425,7 @@ export function IncomeDrawer({
       return;
     }
     const field = isApiError(error) && error.field ? FORM_FIELD[error.field] : undefined;
-    if (isApiError(error) && error.code === 'VALIDATION' && field) {
+    if (isFieldRefusal(error) && field) {
       const message =
         error.rule === '3.0.9-3'
           ? t('finance.payment.errors.futureDate')

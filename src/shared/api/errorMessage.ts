@@ -18,6 +18,9 @@ const MESSAGE_BY_CODE: Partial<Record<ApiErrorCode, ParseKeys>> = {
 /** i18n key for a user-facing message; feature-specific rules (e.g. 3.10.5-unique) are mapped by the feature. */
 export function errorMessageKey(error: unknown): ParseKeys {
   if (!isApiError(error)) return 'common.errors.generic';
+  // R-53: the named payer / receiver has no cash grant (403, not a missing right of the signed-in user).
+  if (error.code === 'FORBIDDEN_SCOPE' && error.rule === 'R-53')
+    return 'common.errors.noCashPermission';
   return MESSAGE_BY_CODE[error.code] ?? 'common.errors.generic';
 }
 

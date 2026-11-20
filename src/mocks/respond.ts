@@ -37,3 +37,18 @@ export function apiError(
     { status },
   );
 }
+
+/**
+ * R-53: a money write names as who paid (`OUT`) or who received (`IN`) an employee without the Owner's cash grant:
+ * 403 FORBIDDEN_SCOPE, not a 422 (BE cash-balance.service.ts:103-108, cmp-core #24).
+ */
+export function noCashGrant(field: string, employeeId: string, direction: 'OUT' | 'IN') {
+  return apiError(
+    403,
+    'FORBIDDEN_SCOPE',
+    direction === 'OUT'
+      ? 'This person may not pay out of the farm’s cash: the owner grants it'
+      : 'This person may not take cash in for the farm: the owner grants it',
+    { rule: 'R-53', details: { field, employeeId, direction } },
+  );
+}

@@ -14,7 +14,7 @@ import {
   useNewStaff,
   usePartyPickerQuery,
 } from '@/features/registry';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { errorMessageKey, isApiError, isFieldRefusal } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useFieldError } from '@/shared/i18n';
 import { formatDate, formatMoney } from '@/shared/lib/format';
@@ -215,7 +215,7 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
       return;
     }
     const field = isApiError(error) && error.field ? FORM_FIELD[error.field] : undefined;
-    if (isApiError(error) && error.code === 'VALIDATION' && field) {
+    if (isFieldRefusal(error) && field) {
       const message = serverFieldMessage(t, field, error.rule);
       if (message) {
         form.setError(field, { message });

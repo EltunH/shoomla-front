@@ -137,7 +137,7 @@ describe('RS3a kassa modal (I-18, I-19, I-21)', () => {
 describe('RS3a kassa toggles (I-20, Q328 b)', () => {
   test('granting is one click: one PUT, the prototype toast, the switch and the list summary follow', async () => {
     const { dialog, user, table } = await openKassa();
-    const puts = recordRequests('PUT', '/v1/cash-permissions');
+    const puts = recordRequests('PUT', '/cash-permission');
     await user.click(within(dialog).getByRole('switch', { name: 'Pul qəbul edir' }));
     expect(
       await screen.findByText('Rauf Hüseynov — Quba Bağı: pul qəbulu icazəsi verildi'),
@@ -156,7 +156,7 @@ describe('RS3a kassa toggles (I-20, Q328 b)', () => {
 
   test('taking away asks first; «Ləğv et» sends nothing; the confirm writes, toasts «alındı»', async () => {
     const { dialog, user, table } = await openKassa();
-    const puts = recordRequests('PUT', '/v1/cash-permissions');
+    const puts = recordRequests('PUT', '/cash-permission');
     await user.click(within(dialog).getByRole('switch', { name: 'Pul verir' }));
     const ask = await screen.findByRole('dialog', {
       name: 'Rauf Hüseynov — Quba Bağı: pul vermə icazəsi alınsın?',
@@ -179,7 +179,7 @@ describe('RS3a kassa toggles (I-20, Q328 b)', () => {
 
   test('a double click on a grant sends one request (request-button rule)', async () => {
     const { dialog } = await openKassa('Elnur Məmmədov');
-    const puts = recordRequests('PUT', '/v1/cash-permissions');
+    const puts = recordRequests('PUT', '/cash-permission');
     await slowDoubleClick(within(dialog).getByRole('switch', { name: 'Pul verir' }));
     await screen.findByText('Elnur Məmmədov — Quba Bağı: pul vermə icazəsi verildi');
     expect(puts).toHaveLength(1);
@@ -188,7 +188,7 @@ describe('RS3a kassa toggles (I-20, Q328 b)', () => {
   test('a failed request: error toast, the switch stays and is usable again', async () => {
     const { dialog, user } = await openKassa('Elnur Məmmədov');
     server.use(
-      http.put(`${v1}/cash-permissions`, () =>
+      http.put(`${v1}/employees/:id/cash-permission`, () =>
         HttpResponse.json(
           { error: { code: 'UNAVAILABLE', message: 'down', requestId: 'x' } },
           { status: 503 },
@@ -205,43 +205,33 @@ describe('RS3a kassa toggles (I-20, Q328 b)', () => {
 });
 
 describe('RS3a kassa mock rules (R-53, AN-259)', () => {
-  test('only the Sahib changes it; the orchard must be the person’s; unknown person 404', async () => {
-    const body = {
-      personType: 'EMPLOYEE',
-      personId: 'emp-f1-2',
-      farmId: 'f1',
-      direction: 'IN',
-      allowed: true,
-    };
-    expect((await send('muhasib@shoomla.az', 'PUT', '/cash-permissions', body)).status).toBe(403);
-    expect((await send('menecer@shoomla.az', 'PUT', '/cash-permissions', body)).status).toBe(403);
-    const wrongFarm = await send('sahib@shoomla.az', 'PUT', '/cash-permissions', {
-      ...body,
-      farmId: 'f2',
-    });
-    expect([wrongFarm.status, wrongFarm.error?.rule]).toEqual([422, 'R-53-farm']);
+  test('only the Sahib changes it; the orchard must be the person’s; unknown person 404 (BW8c4: the per-person route)', async () => {
+    const path = '/employees/emp-f1-2/cash-permission';
+    const body = { farmId: 'f1', pay: true, receive: true };
+    expect((await send('muhasib@shoomla.az', 'PUT', path, body)).status).toBe(403);
+    expect((await send('menecer@shoomla.az', 'PUT', path, body)).status).toBe(403);
+    // The row of the body's orchard (openapi: «a row of any other farm answers 404»).
+    expect((await send('sahib@shoomla.az', 'PUT', path, { ...body, farmId: 'f2' })).status).toBe(
+      404,
+    );
     expect(
-      (await send('sahib@shoomla.az', 'PUT', '/cash-permissions', { ...body, personId: 'x' }))
-        .status,
+      (await send('sahib@shoomla.az', 'PUT', '/employees/x/cash-permission', body)).status,
     ).toBe(404);
-    const done = await send('sahib@shoomla.az', 'PUT', '/cash-permissions', body);
+    const done = await send('sahib@shoomla.az', 'PUT', path, body);
     expect(done.status).toBe(200);
-    expect(done.data).toEqual({
-      personType: 'EMPLOYEE',
-      personId: 'emp-f1-2',
+    expect(done.data).toMatchObject({
+      id: 'emp-f1-2',
       farmId: 'f1',
-      canPayOut: true,
-      canReceive: true,
+      cashPay: true,
+      cashReceive: true,
     });
   });
 
   test('I-23: a revoked payer leaves the payer list of that orchard (pickers read canPayOut)', async () => {
-    await send('sahib@shoomla.az', 'PUT', '/cash-permissions', {
-      personType: 'EMPLOYEE',
-      personId: 'emp-f1-2',
+    await send('sahib@shoomla.az', 'PUT', '/employees/emp-f1-2/cash-permission', {
       farmId: 'f1',
-      direction: 'OUT',
-      allowed: false,
+      pay: false,
+      receive: false,
     });
     // The employee row names the grant `cashPay` (openapi `EmployeeResponseDTO`, BW8c3); the pickers read it.
     const list = (await send('sahib@shoomla.az', 'GET', '/employees?farmId=f1')).data as {

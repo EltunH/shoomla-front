@@ -367,6 +367,41 @@ export const employeesHandlers = [
     return ok(answer);
   }),
 
+  // «Kassa icazəsi» (openapi `PUT /v1/employees/{id}/cash-permission`, BE employee.service.ts:331-345): the Owner only
+  // (`CASH_PERMISSIONS` UPDATE, others 403 FORBIDDEN_SCOPE); both flags at once on the row of the body's orchard
+  // (another's 404); a deactivated person 422 `3.10.5-inactive`; answers the employee row.
+  http.put(`${v1}/employees/:id/cash-permission`, async ({ request, params }) => {
+    const user = userFromRequest(request);
+    if (!user) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
+    if (user.role !== 'OWNER') return apiError(403, 'FORBIDDEN_SCOPE', 'The owner grants cash');
+    const body = z
+      .object({ farmId: z.string(), pay: z.boolean(), receive: z.boolean() })
+      .safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const current = findPerson(request, params.id);
+    if (!current || current.farmId !== body.data.farmId) {
+      return apiError(404, 'NOT_FOUND', 'Employee not found');
+    }
+    if (!current.active) {
+      return apiError(422, 'VALIDATION', 'A deactivated employee is granted nothing', {
+        rule: '3.10.5-inactive',
+        details: { field: 'id' },
+      });
+    }
+    // The same grants again change nothing (no new `updatedAt`).
+    if (
+      (current.canPayOut === true) !== body.data.pay ||
+      (current.canReceive === true) !== body.data.receive
+    ) {
+      Object.assign(current, {
+        canPayOut: body.data.pay,
+        canReceive: body.data.receive,
+        updatedAt: nextStamp(current.updatedAt),
+      });
+    }
+    return ok(view(current, request));
+  }),
+
   http.get(`${v1}/employees/:id/delete-impact`, ({ request, params }) => {
     const denied = guard(request, DELETERS);
     if (denied) return denied;

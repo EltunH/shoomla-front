@@ -24,7 +24,7 @@ import {
   useNewStaff,
   useQuickFinCategory,
 } from '@/features/registry';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { errorMessageKey, isApiError, isFieldRefusal } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
@@ -369,37 +369,39 @@ export function ExpenseDrawer({
       return;
     }
     const field = isApiError(error) && error.field ? FORM_FIELD[error.field] : undefined;
-    if (isApiError(error) && error.code === 'VALIDATION' && field) {
+    if (isFieldRefusal(error) && field) {
       const message =
         error.rule === '3.0.9-3'
           ? t('finance.payment.errors.futureDate')
-          : field === 'category'
-            ? t('finance.expenseForm.errors.category')
-            : field === 'party'
-              ? error.rule
-                ? t('finance.expenseForm.errors.party')
-                : t('finance.expenseForm.partyNeeded')
-              : field === 'lines'
-                ? t('finance.expenseForm.errors.lines', terms)
-                : field === 'machine'
-                  ? t('finance.expenseForm.errors.machine')
-                  : field === 'shipments'
-                    ? t(
-                        error.rule === 'ship-closed'
-                          ? 'finance.expenseForm.shipClosed'
-                          : 'finance.expenseForm.shipLink',
-                      )
-                    : field === 'lots'
+          : error.rule === 'R-53'
+            ? t('finance.expenseForm.errors.noCashPermission')
+            : field === 'category'
+              ? t('finance.expenseForm.errors.category')
+              : field === 'party'
+                ? error.rule
+                  ? t('finance.expenseForm.errors.party')
+                  : t('finance.expenseForm.partyNeeded')
+                : field === 'lines'
+                  ? t('finance.expenseForm.errors.lines', terms)
+                  : field === 'machine'
+                    ? t('finance.expenseForm.errors.machine')
+                    : field === 'shipments'
                       ? t(
-                          error.rule === 'lot-closed'
-                            ? 'finance.expenseForm.lotClosed'
-                            : 'finance.expenseForm.lotLink',
+                          error.rule === 'ship-closed'
+                            ? 'finance.expenseForm.shipClosed'
+                            : 'finance.expenseForm.shipLink',
                         )
-                      : field === 'note'
-                        ? t('finance.expenseForm.lateNeeded')
-                        : field === 'amount'
-                          ? t('validation.positiveNumber')
-                          : t('validation.required');
+                      : field === 'lots'
+                        ? t(
+                            error.rule === 'lot-closed'
+                              ? 'finance.expenseForm.lotClosed'
+                              : 'finance.expenseForm.lotLink',
+                          )
+                        : field === 'note'
+                          ? t('finance.expenseForm.lateNeeded')
+                          : field === 'amount'
+                            ? t('validation.positiveNumber')
+                            : t('validation.required');
       setErrors({ [field]: message });
       return;
     }

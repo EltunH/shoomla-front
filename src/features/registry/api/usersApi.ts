@@ -22,14 +22,17 @@ export const userRowSchema = z.object({
   employee: z.object({ id: z.string(), farmId: z.string() }).nullable(),
   note: z.string().nullable(),
   lockManager: z.boolean(),
-  cash: z.array(
-    z.object({
-      farmId: z.string(),
-      farmName: z.string(),
-      canPayOut: z.boolean(),
-      canReceive: z.boolean(),
-    }),
-  ),
+  // BR-71 extra (the backend has no per-row summary; the dialog reads `GET /v1/users/{id}/cash-permission`, BW8c4).
+  cash: z
+    .array(
+      z.object({
+        farmId: z.string(),
+        farmName: z.string(),
+        canPayOut: z.boolean(),
+        canReceive: z.boolean(),
+      }),
+    )
+    .optional(),
   updatedAt: z.string(),
 });
 export type UserRow = z.infer<typeof userRowSchema>;

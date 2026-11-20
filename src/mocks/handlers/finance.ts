@@ -55,7 +55,7 @@ import { parcelFigures } from '../land';
 import { MACHINES } from '../machinery';
 import { lineValue, materialOf } from '../materials';
 import { harvestDoneOn, VARIETIES, withCounts } from '../plantings';
-import { apiError, noContent, ok, page, paged } from '../respond';
+import { apiError, noCashGrant, noContent, ok, page, paged } from '../respond';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm, userFromRequest } from '../session';
 import { taraMoveBody, taraMoveRefusal, writeTaraMove } from './tara';
 
@@ -2409,7 +2409,7 @@ function incomeViolation(request: Request, data: IncomeData, isSale: boolean) {
     if (!isEmployee(data.receivedById, [data.farmId])) return fieldError('receivedById', 'R-26');
     // R-53 «in» (AN-116, inferred): only a person with the kassa-in permission takes the money.
     const receiver = EMPLOYEES.find((item) => item.id === data.receivedById);
-    if (receiver?.canReceive === false) return fieldError('receivedById', 'R-53');
+    if (receiver?.canReceive === false) return noCashGrant('receivedById', receiver.id, 'IN');
   }
   return isLocked(data.farmId, data.businessDate) ? locked([data.farmId], data.businessDate) : null;
 }

@@ -270,7 +270,7 @@ describe('RS3a kassa for system users (I-16, I-17, I-19, I-22)', () => {
 
   test('a «Bütün bağlar» user: a box per orchard, the system-user note, the lock box; a grant', async () => {
     const { table, user } = await openUsers();
-    const puts = recordRequests('PUT', '/v1/cash-permissions');
+    const puts = recordRequests('PUT', '/cash-permission');
     await user.click(within(rowOf(table, 'Leyla Məmmədova')).getByRole('button', { name: KASSA }));
     const dialog = await screen.findByRole('dialog', { name: 'Kassa icazəsi' });
     expect(
@@ -653,22 +653,18 @@ describe('RS3a mock rules (3.02-users.md, AN-260 .. AN-266)', () => {
     expect(after.status).toBe(401);
   });
 
-  test('kassa for a user: the orchard must be in the scope; the Sahib row is refused', async () => {
-    const out = await send('sahib@shoomla.az', 'PUT', '/cash-permissions', {
-      personType: 'USER',
-      personId: 'u-op',
+  test('kassa for a user: the orchard must be in the scope; the Sahib row is refused (BW8c4: the per-user route)', async () => {
+    const out = await send('sahib@shoomla.az', 'PUT', '/users/u-op/cash-permission', {
       farmId: 'f2',
-      direction: 'OUT',
-      allowed: true,
+      pay: true,
+      receive: false,
     });
-    expect([out.status, out.error?.rule]).toEqual([422, 'R-53-farm']);
-    const owner = await send('sahib@shoomla.az', 'PUT', '/cash-permissions', {
-      personType: 'USER',
-      personId: 'u-owner',
+    expect([out.status, out.error?.rule]).toEqual([422, '3.2.5-scope']);
+    const owner = await send('sahib@shoomla.az', 'PUT', '/users/u-owner/cash-permission', {
       farmId: 'f1',
-      direction: 'OUT',
-      allowed: false,
+      pay: false,
+      receive: false,
     });
-    expect([owner.status, owner.error?.rule]).toEqual([422, 'R-53-owner']);
+    expect([owner.status, owner.error?.rule]).toEqual([422, 'R-53']);
   });
 });

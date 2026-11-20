@@ -7,7 +7,7 @@ import { FINANCE_CATEGORIES, type FinanceEvent } from '../finance';
 import { nextFinanceDocNo } from '../financeDocNo';
 import { EMPLOYEES } from '../fieldWork';
 import { FARMS, settingOf } from '../fixtures';
-import { apiError, ok } from '../respond';
+import { apiError, noCashGrant, ok } from '../respond';
 import { askedFarmId, guard, seesMoney, userFromRequest } from '../session';
 import { isLocked, kassaOf, locked, WRITERS as FINANCE_WRITERS } from './finance';
 import { MATERIALS } from '../materials';
@@ -639,11 +639,16 @@ function depositPersonRefusal(body: TaraMoveBody) {
   );
   const allowed = person && (isIn ? person.canReceive : person.canPayOut) !== false;
   if (allowed) return null;
+  // A person without the grant: 403 R-53 (BE cash-balance.service.ts:103-108); no person: 422 R-26.
+  if (person) return noCashGrant('depositPersonId', person.id, isIn ? 'IN' : 'OUT');
   return apiError(
     422,
     'VALIDATION',
     isIn ? 'Depoziti qəbul edəni seçin' : 'Depoziti ödəyəni seçin',
-    { rule: person ? 'R-53' : 'R-26', details: { field: 'depositPersonId' } },
+    {
+      rule: 'R-26',
+      details: { field: 'depositPersonId' },
+    },
   );
 }
 

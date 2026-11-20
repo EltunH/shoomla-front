@@ -18,7 +18,7 @@ import {
   transferSplit,
   type BatchRow,
 } from '../materials';
-import { apiError, ok, page } from '../respond';
+import { apiError, noCashGrant, ok, page } from '../respond';
 import { isLocked, locked } from './finance';
 import { FARMS, PRODUCTS } from '../fixtures';
 import { parcelFigures, parcelRows } from '../land';
@@ -187,7 +187,8 @@ function purchaseViolation(body: PurchaseBody) {
         const amount = lineValue(body.quantityMilli, body.unitPrice);
         if (body.advance.amount <= 0 || body.advance.amount >= amount) return fieldError('advance');
         if (!isEmployee(body.advance.paidById)) return fieldError('paidById', '3.10.5-fk');
-        if (!mayPayOut(body.advance.paidById)) return fieldError('paidById', 'R-53');
+        if (!mayPayOut(body.advance.paidById))
+          return noCashGrant('paidById', body.advance.paidById, 'OUT');
       }
       if (body.dueDate && body.dueDate < todayIso()) {
         return fieldError('dueDate', 'R-28');
@@ -201,7 +202,8 @@ function purchaseViolation(body: PurchaseBody) {
     const person = body[field];
     if (person && !isEmployee(person)) return fieldError(field, '3.10.5-fk');
   }
-  if (body.paidById && !mayPayOut(body.paidById)) return fieldError('paidById', 'R-53');
+  if (body.paidById && !mayPayOut(body.paidById))
+    return noCashGrant('paidById', body.paidById, 'OUT');
   if (
     body.partyId &&
     !db.parties.some(

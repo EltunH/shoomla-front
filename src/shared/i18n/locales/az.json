@@ -35,6 +35,7 @@
       "network": "Serverə qoşulmaq olmadı. İnternet bağlantısını yoxlayın.",
       "unavailable": "Server müvəqqəti məşğuldur — bir az sonra yenidən cəhd edin.",
       "forbidden": "Bu əməliyyat üçün icazəniz yoxdur.",
+      "noCashPermission": "Seçilən şəxsin bu kassa əməliyyatı üçün icazəsi yoxdur — icazəli şəxsi seçin.",
       "notFound": "Qeyd tapılmadı.",
       "stale": "Qeyd başqa istifadəçi tərəfindən dəyişdirilib — siyahını yeniləyib yenidən cəhd edin.",
       "lastOwner": "Son aktiv Sahibin rolu endirilə və ya hesabı deaktiv edilə bilməz.",
@@ -194,6 +195,10 @@
       },
       "revokeText": "İcazəsi olmayan şəxs həmin siyahılarda görünmür. Köhnə qeydlərə təsir etmir.",
       "revokeConfirm": "İcazəni al",
+      "errors": {
+        "inactive": "Deaktiv şəxsə kassa icazəsi verilmir.",
+        "read": "İcazələr oxunmadı — pəncərəni bağlayıb yenidən açın."
+      },
       "lock": {
         "label": "Dövr kilidini idarə edir",
         "note": "Yalnız irəli çəkə bilər (yeni dövrü bağlamaq). Bağlı dövrü açmaq yalnız Sahibdədir. Hər dəyişiklik sizə xəbərdarlıq kimi gəlir.",
@@ -4103,6 +4108,7 @@
       "save": "Məsrəfi qeyd et",
       "saved": "{{docNo}} — məsrəf qeyd olundu",
       "errors": {
+        "noCashPermission": "Bu şəxsin kassadan ödəmə icazəsi yoxdur — icazəli şəxsi seçin.",
         "category": "Bu kateqoriya məsrəf üçün deyil.",
         "party": "Tərəf silinib və ya aktiv deyil.",
         "lines": "{{Term}} sətirləri xətalıdır — hər sətirdə {{term}}, məbləğ və cərgə xanalarını yoxlayın.",

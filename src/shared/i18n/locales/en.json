@@ -35,6 +35,7 @@
       "network": "Could not reach the server. Check your internet connection.",
       "unavailable": "The server is busy — please try again in a moment.",
       "forbidden": "You do not have permission for this action.",
+      "noCashPermission": "The chosen person may not do this cash operation — pick a permitted person.",
       "notFound": "Record not found.",
       "stale": "Someone else changed this record — refresh the list and try again.",
       "lastOwner": "The last active Owner cannot be demoted or deactivated.",
@@ -194,6 +195,10 @@
       },
       "revokeText": "A person without the permission is not shown in those lists. Old records are not affected.",
       "revokeConfirm": "Take it away",
+      "errors": {
+        "inactive": "A deactivated person gets no cash permission.",
+        "read": "The permissions could not be read — close the window and open it again."
+      },
       "lock": {
         "label": "Manages the period lock",
         "note": "May only move it forward (close a new period). Opening a closed period stays with the Owner. Every change reaches you as an alert.",
@@ -4103,6 +4108,7 @@
       "save": "Record expense",
       "saved": "{{docNo}} — expense recorded",
       "errors": {
+        "noCashPermission": "This person may not pay out of the cash — pick a permitted person.",
         "category": "This category is not an expense category.",
         "party": "The party is deleted or inactive.",
         "lines": "The {{Term}} lines are wrong — check the {{Term}}, amount and rows.",

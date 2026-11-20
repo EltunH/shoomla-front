@@ -13,7 +13,7 @@ import {
   useNewStaff,
   useQuickFinCategory,
 } from '@/features/registry';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { errorMessageKey, isApiError, isFieldRefusal } from '@/shared/api';
 import { useDebouncedBody, isFreshAnswer } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
@@ -186,19 +186,21 @@ export function CapexDrawer({
       return;
     }
     const field = isApiError(error) && error.field ? FORM_FIELD[error.field] : undefined;
-    if (isApiError(error) && error.code === 'VALIDATION' && field) {
+    if (isFieldRefusal(error) && field) {
       const message =
         error.rule === '3.0.9-3'
           ? t('finance.payment.errors.futureDate')
-          : field === 'category'
-            ? t('finance.capexForm.errors.category')
-            : field === 'party'
-              ? error.rule
-                ? t('finance.expenseForm.errors.party')
-                : t('finance.expenseForm.partyNeeded')
-              : field === 'amount'
-                ? t('validation.positiveNumber')
-                : t('validation.required');
+          : error.rule === 'R-53'
+            ? t('finance.expenseForm.errors.noCashPermission')
+            : field === 'category'
+              ? t('finance.capexForm.errors.category')
+              : field === 'party'
+                ? error.rule
+                  ? t('finance.expenseForm.errors.party')
+                  : t('finance.expenseForm.partyNeeded')
+                : field === 'amount'
+                  ? t('validation.positiveNumber')
+                  : t('validation.required');
       setErrors({ [field]: message });
       return;
     }
