@@ -1,0 +1,34 @@
+== width 390 ==
+S0 toasts: ["✓ Dövr bağlandı (Quba Bağı): 30.09.2026 və əvvəli ×"]
+D0 chip: "Kilid: 30.09.2026"
+K lock box note: "Yalnız irəli çəkə bilər (yeni dövrü bağlamaq). Bağlı dövrü açmaq yalnız Sahibdədir. Hər dəyişiklik sizə xəbərdarlıq kimi gəlir."
+K toasts: ["✓ Leyla Məmmədova — dövr kilidi həvaləsi verildi ×"]
+Z-23 Leyla kassa summary: "Quba: verir, qəbul edir · dövr kilidi"
+D0 chip (delegate): "Kilid: 30.09.2026"
+D1 delegate modal text: ["Dövr kilidi","Seçilən tarix və ondan əvvəlki günlər bağlanır: o dövrə yeni qeyd yazılmır, tarix dəyişilmir, ləğv olunmur — gəlir, məsrəf, sərmayə, ödəniş, kassa köçürməsi, anbar alışı/transferi, yanacaq, tara, ziyan, davamiyyət, sahə işi (yaratma·tamamlama·ləğv) daxil. Ayın hesabatı veriləndən sonra bağlayın — hesabat sabah da eyni rəqəmi göstərsin.","Hazırkı kilid: Quba Bağı — 30.09.2026 · Şamaxı Bağı — yoxdur","Yalnız Quba Bağı","Bütün bağlara eyni (2)","Keçən ayın sonu","Sizə həvalə edilib: kilidi yalnız irəli çəkə bilərsiniz (yeni dövrü bağlamaq). Dəyişiklik Sahibə bildirilir.","Bağla","Saxla"]
+D1 delegate buttons: ["Yalnız Quba Bağı rgb(255, 251, 235) rgb(180, 83, 9) pointer","Bütün bağlara eyni (2) rgb(255, 255, 255) rgb(100, 116, 139) pointer","Keçən ayın sonu rgb(255, 255, 255) rgb(71, 85, 105) pointer","Bağla rgb(255, 255, 255) rgb(71, 85, 105) pointer","Saxla rgb(203, 213, 225) rgb(255, 255, 255) not-allowed disabled"]
+D1 delegate note style: "rgb(71, 85, 105) on rgb(248, 250, 252) border rgb(226, 232, 240) 11.5px 302x53"
+D1 geometry: {"page":false,"card":"20,182 350x536","overRight":0}
+D3 earlier date: {"text":["Seçilən tarix hazırkı kiliddən əvvəldir — bu, bağlı dövrü açmaq deməkdir. Bunu yalnız Sahib edə bilər."],"save":"Saxla rgb(203, 213, 225) rgb(255, 255, 255) not-allowed disabled"}
+D4 same date save: "Saxla rgb(203, 213, 225) rgb(255, 255, 255) not-allowed disabled"
+D6 inputs (no reason field): ["date=2026-09-30"]
+D2 open-items line: ["Bağlanan dövrdə açıq işlər: 11 gözləyən plan (Tamamla və ya ləğv et) · 2 qiymətsiz material partiyası (Toplu qiymət ver). Kilid qoyulsa, bunlar o dövrdə dəyişdirilə bilməyəcək."]
+D6 toasts: ["✓ Dövr bağlandı (Quba Bağı): 31.10.2026 və əvvəli ×"]
+D6 open: 0
+D6 chip: "Kilid: 31.10.2026"
+N1 Sahib modal notice lines: ["Leyla Məmmədova dövr kilidini dəyişdi: dövr kilidi · Quba Bağı: 30.09.2026 → 31.10.2026 · 20.11.2026 17:14"]
+N1 Sahib buttons: ["Yalnız Quba Bağı rgb(255, 251, 235) rgb(180, 83, 9) pointer","Bütün bağlara eyni (2) rgb(255, 255, 255) rgb(100, 116, 139) pointer","Keçən ayın sonu rgb(255, 255, 255) rgb(71, 85, 105) pointer","Kilidi götür (tarixi boşalt) rgb(255, 255, 255) rgb(185, 28, 28) pointer","Gördüm rgb(255, 255, 255) rgb(180, 83, 9) pointer","Bağla rgb(255, 255, 255) rgb(71, 85, 105) pointer","Saxla rgb(203, 213, 225) rgb(255, 255, 255) not-allowed disabled"]
+N1 notice style: "rgb(180, 83, 9) on rgb(255, 251, 235) border rgb(253, 230, 138) 12px 302x79"
+N1 Gördüm box: "rgb(180, 83, 9) on rgb(255, 255, 255) border rgb(253, 230, 138) 12px 73x36"
+N1 geometry: {"page":false,"card":"20,147 350x606","overRight":0}
+Z-22 «sə» field error / save: {"error":["Ən azı 3 simvol yazın"],"save":"Saxla rgb(203, 213, 225) rgb(255, 255, 255) not-allowed disabled"}
+N2 Sahib pull back toasts: ["✓ Dövr bağlandı (Quba Bağı): 30.10.2026 və əvvəli ×"]
+N2 notice after the Sahib’s own move: ["Leyla Məmmədova dövr kilidini dəyişdi: dövr kilidi · Quba Bağı: 30.09.2026 → 31.10.2026 · 20.11.2026 17:14"]
+T-18 all farms notices: ["Leyla Məmmədova dövr kilidini dəyişdi: dövr kilidi · Quba Bağı: 30.09.2026 → 31.10.2026 · 20.11.2026 17:14"]
+T-18 all farms buttons: ["Gördüm rgb(255, 255, 255) rgb(180, 83, 9) pointer","Bağla rgb(255, 255, 255) rgb(71, 85, 105) pointer"]
+T-18 geometry: {"page":false,"card":"20,173 350x554","overRight":0}
+N4 Gördüm double click toasts / notice / open: {"t":["✓ Bildiriş bağlandı ×"],"notice":[],"open":1}
+N6 Baxış text: ["Dövr kilidini yalnız Sahib və ona həvalə edilən şəxs dəyişə bilər — sizin yalnız baxış hüququnuz var."]
+N6 save: "Saxla rgb(203, 213, 225) rgb(255, 255, 255) not-allowed disabled"
+requests (writes): ["POST /v1/farm-settings/lock-date/preview {\"farmIds\":[\"f1\"],\"lockDate\":\"2026-09-30\"}","PUT /v1/farm-settings/lock-date {\"farmId\":\"f1\",\"lockDate\":\"2026-09-30\",\"updatedAt\":\"2026-09-24T08:00:00.000Z\"}","POST /v1/farm-settings/lock-date/preview {\"farmIds\":[\"f1\"],\"lockDate\":\"2026-09-30\"}","PUT /v1/users/u-acc/period-lock-delegate {\"enabled\":true}","POST /v1/farm-settings/lock-date/preview {\"farmIds\":[\"f1\"],\"lockDate\":\"2026-10-31\"}","PUT /v1/farm-settings/lock-date/forward {\"farmId\":\"f1\",\"lockDate\":\"2026-10-31\",\"updatedAt\":\"2026-11-20T13:14:43.065Z\"}","POST /v1/farm-settings/lock-date/preview {\"farmIds\":[\"f1\"],\"lockDate\":\"2026-10-31\"}","PUT /v1/farm-settings/lock-date {\"farmId\":\"f1\",\"lockDate\":\"2026-10-30\",\"updatedAt\":\"2026-11-20T13:14:59.295Z\",\"reason\":\"səb\"}","PUT /v1/farm-settings/lock-notice {\"farmId\":\"f1\",\"at\":\"2026-11-20T13:14:59.295Z\"}"]
+problems: []
