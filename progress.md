@@ -89,8 +89,13 @@ permsParityRe5 12, six system roles equal to `37e31bc`; full 2982; e2e 42 first 
 farm; every mock 403 = FORBIDDEN_SCOPE; Q578 a, Q579 a built, Q580 not built). RE group done (no gate yet). Session
 re-ran contractRE5 / permsParityRe5 / RE4 / RE3 / BW8d4: 110/110. Gate focus from RE5: `allowsOn` raise / lower and
 shared reads, `MODULE_OF` path map, record-farm lookup by id, Finance read-only banner missing (pre-existing), `/me`
-re-read after 403. Next: push RE group + wiki, then BW8e1 .. BW8e4 (`docs/inventory/drafts/bw8e-land-tenure.md`; never
-a hard parcel delete without backend zero counts), BW8f.., BW8g.., BW8h.., BW8j.., then the BW group gate. Known:
+re-read after 403. RE group + wiki pushed (`c36024b`, `d66ed44`; pre-push verify green, e2e 42). BW8e1 built
+`b21ca7f` `3128f87` (parcel / farm reads on the contract; contractBW8e1 21, 17 red; full 3003; e2e 42; BW8e drift 19 -> 9:
+#2 removed, #3 #7 #8 #10 pending BR-39, #1 #4 #5 #9 pending Q527 a, #19 to BW8f; session re-ran BW8e1 + flipped land
+tests 60/60). Next: BW8e2 (first concern `leaseAreaM2` -> `contractAreaM2` incl. nested create `tenure`, guard does not
+see nested keys so the test checks the body; `ownerName` join; Q523 a share fee 422 `3.4.4-1` needs an i18n key), BW8e3,
+BW8e4 (never a hard parcel delete without backend zero counts), BW8f.., BW8g.., BW8h.., BW8j.., then the BW group gate.
+Dead code seen: `useAllParcelsQuery` has no caller. Known:
 `useQuickParty` new `clientUuid` per call; `useSimilarNames` 30 s cache keeps an empty answer for a typed name.
 
 **STOP POINT 2026-11-20 (owner: internet going down, stop at a clean point).** Everything committed and pushed; no agent
