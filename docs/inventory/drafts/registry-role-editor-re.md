@@ -238,6 +238,42 @@ bağlaya bilər» off for every non-Sahib role (`finance/permissions.ts:14-15`, 
 | RE1-18 | a non-Sahib opens the tab or calls the write                        | the tab is the Sahib's only (RS3a Q322 a); the API answers 403                                                                                                                                                                                 | RS3b J-8; `role.controller.ts:21`                                               | RE1-18 (mock 403)  |
 | RE1-19 | `npm run i18n:check`                                                | az / en parity with the new keys                                                                                                                                                                                                               | repo `CLAUDE.md`                                                                | i18n check         |
 
+### RE1 built (2026-11-20)
+
+Rows RE1-1 .. RE1-19 built (`d8afd36`) on the «Tövsiyəm» of Q481 a and Q491 a (levels only), tests `src/test/contractRE1.test.tsx`
+(17, seen red 17/17 on the code before, then green), live run `scripts/parity/s3-bw/re1-app.mjs`
+(`out/re1-app-{1280,390}.txt`). API: AN-308 (read `GET /v1/roles?farmId=` with `updatedAt` per role row; write
+`PUT /v1/roles/{role}/modules/{module}` `{farmId, level, updatedAt}` → the role's row; 409 `STALE_UPDATE` re-reads the
+farm's matrix; OWNER 403); two `pending` drift entries (BR-10): `GET /v1/roles` query `farmId`, route
+`PUT /v1/roles/{id}/modules/{id}`. Mock: `src/mocks/roles.ts` (per-farm store, seeded on first read with the app's levels
+= the default table above, structured audit rows) and `src/mocks/handlers/roles.ts`. Bundle 918.6 KB: limit 918 -> 920 in
+its own commit (`6a5dcfe`, Q500 b). Flipped (`registryRolesRs3b.test.tsx`): B-20 «Bütün bağlar shows the same matrix» ->
+the note (Müzakirə 1b, Q481 a); the pencils enabled (Q458 b); the read now carries `?farmId=f1` and the J-6 fixture an
+`updatedAt` (same intent).
+
+Live (prototype owner data, Operator (briqadir); app sahib@, Quba Bağı): every module row, label, segment and segment
+button equal in box, colours, font and padding at 1280 and 390 (12 rows × 6 measures), note text / font / colour equal,
+overlay rgba(15,23,42,.5), card 880 wide at 1280 and 350 at 390, pencil 16×16 #64748b with the prototype title. One
+PUT per pick with the declared keys, none for the same level, Escape / outside click keep the modal, × closes, the cell
+✓ «Operator · Texnika: tam», «Bütün bağlar» note with no read, Şamaxı keeps its own `·`; no 4xx, no console error, no
+overflow.
+
+Deviations:
+
+- RE1-D1 The farm is named under the modal title and after the card head (Q481 a; the prototype matrix is
+  organisation-wide): the modal head is 9 px taller (note at card +80 vs +71 at 1280; card 678 vs 673).
+- RE1-D2 The prototype's last module row (Audit jurnalı) is 49 high with a top line and pinned to the card bottom by the
+  global sticky-footer rule `.agri-modal-card > :last-child` (P:39), meant for button strips; the app keeps it a plain
+  45 px row like the others.
+- RE1-D3 Focus moves into the modal on open (the × first; prototype leaves it on the page, live M4): RE1-16.
+- RE1-D4 The title uses the app's role label «Operator» (prototype «Operator (briqadir)»), as the matrix column.
+- RE1-D5 While a write runs every segment is disabled and the clicked one shows a spinner (owner rule 2026-11-09; the
+  prototype writes locally). A 500 keeps the server value with the error toast; a 409 shows `common.errors.stale`.
+- RE1-D6 The mock's role refusal is 403 `FORBIDDEN` (`guard()`, `src/mocks/session.ts:77`); the real backend answers
+  `FORBIDDEN_SCOPE` (cmp-core #7). Not changed here; it matters for RE5.
+- Not built in RE1: «Yeni rol» stays disabled «tezliklə» (RE3), toggles (RE2), «Başqa bağdan köçür» (RE4), the effect
+  of a level on the signed-in users (RE5: the nav still reads `auth/permissions.ts` `MATRIX`).
+
 ## RE2 - «əlavə icazə» toggles under the modules (17 rows)
 
 Not in the prototype (P:4153-4159 has only the segment): the frame follows the owner's 1a, the switch style the

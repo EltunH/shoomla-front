@@ -2064,7 +2064,8 @@ yoxlanıb, 1280 / 390). Hamısında «Built: hələ yox» — RE slice-ları bu 
   dəyişəndə Şamaxı-da da dəyişir).
 - a) «Bütün bağlar»da matris yox, qeyd «Rol icazələrini dəyişmək üçün yuxarıda bağ seçin», düymələr sönük;
   b) bütün bağların matrisi alt-alta, yalnız baxış; c) kartın içində ayrıca bağ seçimi.
-- Tövsiyəm: a (BW7 qaydası kimi: «Bütün bağlar»da heç nə yazılmır, səhv bağı dəyişmək riski yoxdur). Built: hələ yox.
+- Tövsiyəm: a (BW7 qaydası kimi: «Bütün bağlar»da heç nə yazılmır, səhv bağı dəyişmək riski yoxdur). Built: a (RE1,
+  2026-11-20): «Bütün bağlar»da matris və qələmlər yox, yalnız qeyd; kart başlığı və rol pəncərəsi bağın adını yazır.
 - Cavab:
 
 ### Q482 - Yeni rol: adı təşkilat üzrə, icazələri bağ üzrə
@@ -2145,7 +2146,8 @@ yoxlanıb, 1280 / 390). Hamısında «Built: hələ yox» — RE slice-ları bu 
   Menecer hər modulu görür (Q3), backend-də Maliyyə və Aqronomluq yalnız baxış, tənzimləmələr Sahibdədir (BW4, Q340 b).
 - a) Q3 səviyyələri (hər yerdə Tam), PHI açıq, maaş / dövr bağlamaq bağlı, Tənzimləmələr Sahib açana qədər bağlı;
   b) backend-in indiki hüquqları; c) Menecer sütununu siz yazırsınız.
-- Tövsiyəm: a (Q3 sizin cavabınızdır). Built: hələ yox.
+- Tövsiyəm: a (Q3 sizin cavabınızdır). Built: a (RE1, 2026-11-20): yalnız səviyyələr — mock-da yeni bağın Menecer sütunu
+  hər modulda Tam; əlavə icazələr (PHI, maaş, dövr, Tənzimləmələr) RE2 / RE5-də.
 - Cavab:
 
 ### Q492 - Dəyişiklik daxil olmuş istifadəçiyə nə vaxt çatır
@@ -2250,6 +2252,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   (dəyişməyib — limit qaydası sizindir). Built: b — BW8c2 ümumi limiti 912 -> 914 KB qaldırdı (`62195ec`, 911,7 -> 912,7 KB; 2026-11-20).
   Built: b — BW8c4 ümumi limiti 914 -> 916 KB qaldırdı (`89d6057`, 913 -> 914,1 KB; 2026-11-20).
   Built: b — BW8d3 ümumi limiti 916 -> 918 KB qaldırdı (`a1c75b1`, 915,9 -> 916,2 KB; 2026-11-20).
+  Built: b — RE1 ümumi limiti 918 -> 920 KB qaldırdı (`6a5dcfe`, 918,6 KB; 2026-11-20).
 - Cavab:
 
 ### Q506 - Backend-in TARA maliyyə kateqoriyasının Azərbaycanca adı
