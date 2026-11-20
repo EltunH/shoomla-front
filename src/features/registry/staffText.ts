@@ -6,12 +6,15 @@ import type { StaffRow } from './types';
 // The «İşçilər» cell texts (P:9776, P:10048): formatting of the backend's fields only, the app money format (owner
 // Q308 a). The search, the sort and the phone card read the same texts.
 
-/** «Vəzifə»: «Sürücü» for a driver, else the position or «—»; the gender; the orchard («Fəhlə · Kişi · Quba Bağı»). */
-export const staffPositionText = (row: StaffRow, t: TFunction) =>
+/**
+ * «Vəzifə»: «Sürücü» for a driver, else the position or «—»; the gender; the orchard («Fəhlə · Kişi · Quba Bağı»), its
+ * name joined from the session farms (the row carries `farmId` only, BW8c3).
+ */
+export const staffPositionText = (row: StaffRow, t: TFunction, farmName: string) =>
   [
     row.isDriver ? t('registry.catalog.staff.driver') : row.position || '—',
     t(`registry.catalog.staff.gender.${row.gender}`),
-    row.farmName,
+    farmName,
   ].join(' · ');
 
 /** «Ödəniş»: «8 ₼/motor-saat», «40 ₼/gün», «800 ₼/ay»; «—» when not set or hidden from the role. */
@@ -36,15 +39,18 @@ export const staffLeftText = (row: StaffRow, t: TFunction) =>
     : null;
 
 /** A staff person's one orchard kassa (P:9595: «staff → their farm»), the flags of AN-91 / AN-116. */
-export const staffKassaFarms = (row: StaffRow): KassaFarm[] => [
+export const staffKassaFarms = (row: StaffRow, farmName: string): KassaFarm[] => [
   {
     farmId: row.farmId,
-    farmName: row.farmName,
-    canPayOut: row.canPayOut === true,
-    canReceive: row.canReceive === true,
+    farmName,
+    canPayOut: row.canPayOut,
+    canReceive: row.canReceive,
   },
 ];
 
-/** «Kassa icazəsi» summary (P:9596-9602): who may pay out of / take money into the orchard kassa (AN-91, AN-116). */
+/**
+ * «Kassa icazəsi» summary (P:9596-9602): who may pay out of / take money into the orchard kassa (AN-91, AN-116); one
+ * orchard, so the summary names none.
+ */
 export const staffKassaText = (row: StaffRow, t: TFunction) =>
-  kassaSummary({ farms: staffKassaFarms(row) }, t);
+  kassaSummary({ farms: staffKassaFarms(row, '') }, t);

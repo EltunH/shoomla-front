@@ -302,9 +302,7 @@ export function ExpenseDrawer({
       .map((person) => ({ value: person.id, label: person.name }));
   const personOptions = toOptions(employees.data ?? []);
   // «Ödəyən» lists only people allowed to pay out of the kassa (R-53, P:15954); the flag is the backend's (AN-91).
-  const payerOptions = toOptions(
-    (employees.data ?? []).filter((person) => person.canPayOut !== false),
-  );
+  const payerOptions = toOptions((employees.data ?? []).filter((person) => person.canPayOut));
   // Rent is booked as a Məsrəf to the landowner (owner 19.10, P:15583): suppliers and landowners of the farm.
   const partyOptions = [...(suppliers.data ?? []), ...(landowners.data ?? [])].map((party) => ({
     value: party.id,

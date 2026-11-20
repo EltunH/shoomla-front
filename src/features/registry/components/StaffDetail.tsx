@@ -1,17 +1,20 @@
 import { useTranslation } from 'react-i18next';
+import { useSelectedFarm } from '@/features/farm-scope';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { staffPayText } from '../staffText';
 import type { StaffRow } from '../types';
 import { CatalogDetailRow, CatalogRelations } from './CatalogDetailDialog';
 
 /**
- * Detail body of a person (P:9855-9862; live L-6): Vəzifə, Cinsiyyət, Bağ, Ödəniş and Ödəniş günləri as the row says
- * them (owner Q308 a: a day-wage driver is «40 ₼/gün», not the prototype's «0 ₼/ay»), the leave day of a leaver, then
- * «İş qeydləri» (live work lines naming the person) and «Balans» (negative = «— veriləcək») from the backend (AN-245).
+ * Detail body of a person (P:9855-9862; live L-6): Vəzifə, Cinsiyyət, Bağ (the session farm of `farmId`), Ödəniş and
+ * Ödəniş günləri as the row says them (owner Q308 a: a day-wage driver is «40 ₼/gün», not the prototype's «0 ₼/ay»),
+ * the leave day of a leaver, then «İş qeydləri» (live work lines naming the person) and «Balans» (negative = «—
+ * veriləcək»), not in the backend yet (BR-30, BR-25): «—» without them (owner Q494 a, BW8c3 C3-10).
  */
 export function StaffDetail({ row }: { row: StaffRow }) {
   const { t } = useTranslation();
-  const balance = row.balance ?? 0;
+  const { farms } = useSelectedFarm();
+  const { workEntryCount, balance } = row;
   return (
     <>
       <dl>
@@ -22,7 +25,7 @@ export function StaffDetail({ row }: { row: StaffRow }) {
           {t(`registry.catalog.staff.gender.${row.gender}`)}
         </CatalogDetailRow>
         <CatalogDetailRow label={t('registry.catalog.staff.detail.farm')}>
-          {row.farmName}
+          {farms.find((farm) => farm.id === row.farmId)?.name ?? '—'}
         </CatalogDetailRow>
         <CatalogDetailRow label={t('registry.catalog.staff.columns.pay')}>
           {staffPayText(row, t)}
@@ -43,16 +46,20 @@ export function StaffDetail({ row }: { row: StaffRow }) {
           {
             label: t('registry.catalog.staff.detail.entries'),
             value:
-              row.workEntryCount > 0
-                ? t('registry.catalog.staff.detail.entryCount', { n: row.workEntryCount })
-                : t('registry.catalog.staff.detail.entriesNone'),
+              workEntryCount === undefined
+                ? '—'
+                : workEntryCount > 0
+                  ? t('registry.catalog.staff.detail.entryCount', { n: workEntryCount })
+                  : t('registry.catalog.staff.detail.entriesNone'),
           },
           {
             label: t('registry.catalog.staff.detail.balance'),
             value:
-              balance < 0
-                ? t('registry.catalog.staff.detail.balanceOwed', { amount: formatMoney(balance) })
-                : formatMoney(balance),
+              balance === undefined || balance === null
+                ? '—'
+                : balance < 0
+                  ? t('registry.catalog.staff.detail.balanceOwed', { amount: formatMoney(balance) })
+                  : formatMoney(balance),
           },
         ]}
       />

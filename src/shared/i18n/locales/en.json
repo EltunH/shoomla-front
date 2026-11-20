@@ -828,7 +828,8 @@
       "blocked": {
         "materialStock": "The material is not deleted — {{qty}} left (in stock / in the field). First bring the stock to zero (use, loss or stocktake). For now you can deactivate it with the status switch — it leaves the pickers, the stock and the history stay.",
         "materialSeedling": "The material is not deleted — its saplings are in a live planting. For now you can deactivate it with the status switch — it leaves the pickers, the history stays.",
-        "materialStockRefused": "The material is not deleted — it still has stock (in stock / in the field). First bring the stock to zero (use, loss or stocktake). For now you can deactivate it with the status switch — it leaves the pickers, the stock and the history stay."
+        "materialStockRefused": "The material is not deleted — it still has stock (in stock / in the field). First bring the stock to zero (use, loss or stocktake). For now you can deactivate it with the status switch — it leaves the pickers, the stock and the history stay.",
+        "driverRefused": "The employee is not deleted — a live machine card or a pending work line names them as the driver. Name another driver there first, then delete. For now you can deactivate them with the status switch."
       },
       "products": {
         "columns": {

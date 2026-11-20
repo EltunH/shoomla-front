@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
+import { useSelectedFarm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { staffKassaFarms, staffKassaText } from '../staffText';
 import type { StaffRow, StatusMode } from '../types';
@@ -15,6 +16,7 @@ import { KassaPermissionDialog } from './KassaPermissionDialog';
 export function StaffKassaCell({ row, mode }: { row: StaffRow; mode: StatusMode }) {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
+  const { farms } = useSelectedFarm();
   const [isOpen, setOpen] = useState(false);
   const none = !row.canPayOut && !row.canReceive;
   const text = staffKassaText(row, t);
@@ -41,7 +43,7 @@ export function StaffKassaCell({ row, mode }: { row: StaffRow; mode: StatusMode 
           personType="EMPLOYEE"
           personId={row.id}
           name={row.name}
-          farms={staffKassaFarms(row)}
+          farms={staffKassaFarms(row, farms.find((farm) => farm.id === row.farmId)?.name ?? '')}
           onClose={() => setOpen(false)}
         />
       )}

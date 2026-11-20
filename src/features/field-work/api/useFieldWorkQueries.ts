@@ -2,7 +2,9 @@ import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
 import { taskTypeName, unitShort, unitStoredText, type Unit } from '@/features/registry';
+import { fieldWorkPermissions } from '../permissions';
 import type { CompletePreviewRequest, JournalFilters, PlanRequest, TaskType } from '../types';
 import { fieldWorkApi, fieldWorkKeys } from './fieldWorkApi';
 
@@ -67,10 +69,15 @@ export function useWorkerCategoriesQuery(farmId: string) {
   });
 }
 
+/**
+ * The orchard's employees (every picker of a person). A role without the read (the Agronomist, BR-14) asks nothing and
+ * gets an empty list: its screens name people from their records (the cache is cleared at every sign-in).
+ */
 export function useEmployeesQuery(farmId: string) {
+  const { readsStaff } = fieldWorkPermissions(useCurrentUser().role);
   return useQuery({
     queryKey: fieldWorkKeys.catalogue(farmId, 'employees'),
-    queryFn: ({ signal }) => fieldWorkApi.employees(farmId, signal),
+    queryFn: ({ signal }) => (readsStaff ? fieldWorkApi.employees(farmId, signal) : []),
   });
 }
 

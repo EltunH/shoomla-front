@@ -200,11 +200,7 @@ export function AlisMoneyBlock({
         </Field>
         {money.payment === 'PAID' && (
           <Field label={t('materials.tara.money.paidBy')} required size="compact">
-            {person(
-              'paidById',
-              toOptions(active.filter((item) => item.canPayOut !== false)),
-              false,
-            )}
+            {person('paidById', toOptions(active.filter((item) => item.canPayOut)), false)}
           </Field>
         )}
       </div>

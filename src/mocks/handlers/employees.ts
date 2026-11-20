@@ -6,7 +6,8 @@ import { env } from '@/shared/config/env';
 import { db, isLive, listed, softDelete } from '../db';
 import { EMPLOYEES, staffName, WORKER_CATEGORIES, type EmployeeRecord } from '../fieldWork';
 import { MACHINES } from '../machinery';
-import { apiError, noContent, ok, page } from '../respond';
+import { STAMP } from '../fixtures';
+import { apiError, ok, page } from '../respond';
 import { guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
 import { employeeBalance } from './finance';
 import { nameKey } from '../names';
@@ -18,14 +19,8 @@ import { nameKey } from '../names';
 // blocks (422 `3.10.5-balance`), history warns and soft-deletes, nothing linked deletes. One list feeds the registry
 // tab and every person picker (the pickers read `active`).
 const v1 = `${env.apiBaseUrl}/v1`;
-const READERS: readonly Role[] = [
-  'OWNER',
-  'MANAGER',
-  'ACCOUNTANT',
-  'OPERATOR',
-  'VIEWER',
-  'AGRONOMIST',
-];
+// The Agronomist reads no employee (BR-14; BE rbac-matrix.ts:266 `cells(CATALOGUES, NONE)`).
+const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'OPERATOR', 'VIEWER'];
 const WRITERS: readonly Role[] = ['OWNER', 'ACCOUNTANT', 'MANAGER'];
 const DELETERS: readonly Role[] = ['OWNER', 'ACCOUNTANT'];
 
@@ -44,9 +39,14 @@ const fields = {
   dayRate: z.number().int().nullable().optional(),
   hiredOn: day.nullable().optional(),
 };
-const createSchema = z.object({ farmId: z.string(), ...fields });
+const createSchema = z.object({ clientUuid: z.string(), farmId: z.string(), ...fields });
 const updateSchema = z
-  .object({ updatedAt: z.string(), active: z.boolean().optional(), leftOn: day.optional() })
+  .object({
+    farmId: z.string().optional(),
+    updatedAt: z.string(),
+    active: z.boolean().optional(),
+    leftOn: day.optional(),
+  })
   .extend(z.object(fields).partial().shape);
 
 type Fields = z.infer<z.ZodObject<typeof fields>>;
@@ -160,19 +160,41 @@ const isUsed = (id: string) =>
     MACHINES,
   ]).includes(`"${id}"`);
 
-const farmName = (request: Request, farmId: string) =>
-  userFromRequest(request)?.farms.find((farm) => farm.id === farmId)?.name ?? farmId;
-
-/** The API row (AN-245): the record, its orchard's name and the live relations; money only to finance readers. */
+/**
+ * The API row: openapi `EmployeeResponseDTO` (BW8c3), the money keys and `payModeSince` left out for a role without the
+ * finance read; the kassa grants as `cashPay` / `cashReceive` (no grant without the Owner's, AN-91 / AN-116). The live
+ * relations `workEntryCount` and `balance` are not in the backend yet (BR-30, BR-25): mock extras (owner Q494 a).
+ */
 function view(person: EmployeeRecord, request: Request) {
   const money = seesMoney(request);
   return {
-    ...person,
-    farmName: farmName(request, person.farmId),
-    systemKey: null,
+    id: person.id,
+    createdAt: person.createdAt ?? STAMP,
+    updatedAt: person.updatedAt,
+    farmId: person.farmId,
+    name: person.name,
+    surname: person.surname,
+    position: person.position,
+    ...(money
+      ? {
+          salary: person.salary,
+          dayRate: person.dayRate,
+          hourRate: person.hourRate,
+          payModeSince: null,
+        }
+      : {}),
+    isDriver: person.isDriver,
+    payMode: person.payMode,
+    payday: person.payday,
+    gender: person.gender,
+    active: person.active,
+    leftOn: person.leftOn,
+    hiredOn: person.hiredOn,
+    employmentBreaks: [],
+    cashPay: person.canPayOut === true,
+    cashReceive: person.canReceive === true,
     workEntryCount: workEntriesOf(person.id),
     balance: money ? employeeBalance(person) : null,
-    ...(money ? {} : { salary: null, hourRate: null, dayRate: null }),
   };
 }
 
@@ -208,8 +230,11 @@ export const employeesHandlers = [
     if (denied) return denied;
     const body = createSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const { farmId, ...data } = body.data;
+    const { clientUuid, farmId, ...data } = body.data;
     if (!holdsFarm(request, farmId)) return apiError(403, 'FORBIDDEN', 'Farm not held');
+    // «Sending the same clientUuid again returns the employee it created» (openapi).
+    const retry = EMPLOYEES.find((item) => item.id === db.createdByClient.get(clientUuid));
+    if (retry) return ok(view(retry, request), 201);
     const name = data.name.trim();
     const surname = data.surname?.trim() || null;
     if (name.length < 2) return fieldError('name', 'Name too short');
@@ -232,9 +257,11 @@ export const employeesHandlers = [
       // A new person may not move kassa money until the Owner allows it (P:9596, AN-91 / AN-116).
       canPayOut: false,
       canReceive: false,
+      createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
     EMPLOYEES.push(created);
+    db.createdByClient.set(clientUuid, created.id);
     return ok(view(created, request), 201);
   }),
 
@@ -246,11 +273,14 @@ export const employeesHandlers = [
     const body = updateSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const current = findPerson(request, params.id);
-    if (!current) return apiError(404, 'NOT_FOUND', 'Employee not found');
+    // The backend reads the row of the body's orchard (`lockLive(farmId, id)`): another orchard's is not found.
+    if (!current || (body.data.farmId !== undefined && body.data.farmId !== current.farmId)) {
+      return apiError(404, 'NOT_FOUND', 'Employee not found');
+    }
     if (current.updatedAt !== body.data.updatedAt) {
       return apiError(409, 'STALE_UPDATE', 'Employee was changed by someone else');
     }
-    const { active, leftOn: askedLeftOn, updatedAt: _stamp, ...patch } = body.data;
+    const { active, leftOn: askedLeftOn, updatedAt: _stamp, farmId: _farm, ...patch } = body.data;
     if (askedLeftOn !== undefined && active !== false) {
       return fieldError('leftOn', 'Leave day only with a switch-off', '3.10.5-left');
     }
@@ -296,7 +326,10 @@ export const employeesHandlers = [
         return fieldError('leftOn', 'Leave day', '3.10.5-left');
       }
     }
+    // A deactivated employee keeps no cash grant; reactivated, it starts ungranted (BE employee.service.ts:202-220).
+    const drops = active === false && current.active;
     Object.assign(current, {
+      ...(drops ? { canPayOut: false, canReceive: false } : {}),
       name,
       surname,
       gender: merged.gender,
@@ -310,12 +343,17 @@ export const employeesHandlers = [
     return ok(view(current, request));
   }),
 
-  // B3: an open balance blocks; a person any record names is soft-deleted, a free one removed.
+  // B3: an open balance blocks; a person any record names is soft-deleted, a free one removed; 200 with the row as
+  // deleted (openapi). The row of the `?farmId` orchard only (the backend's `findLive(farmId, id)`). The driver block
+  // (422 `3.10.5-driver`, BE employee.service.ts:385-391) is not modelled here (test-stubbed).
   http.delete(`${v1}/employees/:id`, ({ request, params }) => {
     const denied = guard(request, DELETERS);
     if (denied) return denied;
     const current = findPerson(request, params.id);
-    if (!current) return apiError(404, 'NOT_FOUND', 'Employee not found');
+    const farmId = new URL(request.url).searchParams.get('farmId');
+    if (!current || current.farmId !== farmId) {
+      return apiError(404, 'NOT_FOUND', 'Employee not found');
+    }
     const balance = employeeBalance(current);
     if (balance !== 0) {
       return apiError(422, 'VALIDATION', 'Open balance', {
@@ -323,9 +361,10 @@ export const employeesHandlers = [
         details: { balance },
       });
     }
+    const answer = view(current, request);
     if (isUsed(current.id)) softDelete(current);
     else EMPLOYEES.splice(EMPLOYEES.indexOf(current), 1);
-    return noContent();
+    return ok(answer);
   }),
 
   http.get(`${v1}/employees/:id/delete-impact`, ({ request, params }) => {

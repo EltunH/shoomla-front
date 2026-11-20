@@ -19,6 +19,11 @@ export function fieldWorkPermissions(role: Role) {
     canResolvePhi: MANAGERS.includes(role),
     /** Wage step (Verildi / Veriləcək, persons, capex) and rate override; Operator's wage is always PAYABLE (R-21). */
     canSetWage: MANAGERS.includes(role),
+    /**
+     * The employees list (`GET /v1/employees`): every role but the Agronomist, who has no catalogue read (BR-14; BE
+     * rbac-matrix.ts:266); its screens name people from the names their records hold (BW8c3 C3-3).
+     */
+    readsStaff: role !== 'AGRONOMIST',
     /** Rates and wage figures: hidden from roles without finance read (PF F-12). */
     seesMoney: role !== 'OPERATOR' && role !== 'AGRONOMIST',
     /** Daily attendance record: written by S M O (briqadir, PF F-w). */

@@ -828,7 +828,8 @@
       "blocked": {
         "materialStock": "Material silinmir — {{qty}} qalıq (anbarda/sahədə). Əvvəl qalığı sıfırlayın (sərf, ziyan və ya sayım ilə). Hələlik status açarı ilə deaktiv edə bilərsiniz — seçimlərdə görünməz, qalıq və tarixçə qalır.",
         "materialSeedling": "Material silinmir — tingi canlı əkmədədir. Hələlik status açarı ilə deaktiv edə bilərsiniz — seçimlərdə görünməz, tarixçə qalır.",
-        "materialStockRefused": "Material silinmir — anbarda/sahədə qalığı var. Əvvəl qalığı sıfırlayın (sərf, ziyan və ya sayım ilə). Hələlik status açarı ilə deaktiv edə bilərsiniz — seçimlərdə görünməz, qalıq və tarixçə qalır."
+        "materialStockRefused": "Material silinmir — anbarda/sahədə qalığı var. Əvvəl qalığı sıfırlayın (sərf, ziyan və ya sayım ilə). Hələlik status açarı ilə deaktiv edə bilərsiniz — seçimlərdə görünməz, qalıq və tarixçə qalır.",
+        "driverRefused": "İşçi silinmir — canlı texnika kartında və ya gözləyən iş qeydində sürücü kimi yazılıb. Əvvəl orada başqa sürücü seçin, sonra silin. Hələlik status açarı ilə deaktiv edə bilərsiniz."
       },
       "products": {
         "columns": {

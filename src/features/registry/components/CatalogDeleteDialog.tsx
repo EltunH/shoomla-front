@@ -1,11 +1,18 @@
 import { useQuery } from '@tanstack/react-query';
 import { Trans, useTranslation } from 'react-i18next';
+import { z } from 'zod';
 import { termVars, useTerm } from '@/features/farm-scope';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { formatMoney, formatQuantity } from '@/shared/lib/format';
 import { Callout, ConfirmDialog, ErrorState, Skeleton, toast } from '@/shared/ui';
 import { catalogKeys, useDeleteCatalogRow, type CatalogSource } from '../api/catalogApi';
 import type { CatalogRow } from '../types';
+
+/** The amount of a 422 `3.10.5-balance` refusal on confirm (no impact read, or a payment since): BW8c3 C3-13. */
+const refusedBalance = (error: unknown) =>
+  isApiError(error) && error.rule === '3.10.5-balance'
+    ? (z.object({ balance: z.number() }).safeParse(error.details).data?.balance ?? 0)
+    : null;
 
 type CatalogDeleteDialogProps<R extends CatalogRow, F> = {
   tab: CatalogSource<R, F>;
@@ -23,7 +30,8 @@ type CatalogDeleteDialogProps<R extends CatalogRow, F> = {
  * which says why and keeps «Sil» off. Escape and an outside
  * click keep it (P:4108). A text naming the land level carries the selected orchard's own term (owner Q128). The
  * backend has no impact route yet (BR-25): its 404 asks the plain confirm with no warning, and the delete's own refusal
- * still shows (owner Q494 a).
+ * still shows (owner Q494 a): an employee's open balance (422 `3.10.5-balance`) as the blocked text with its amount,
+ * the driver of a live machine or a pending line (422 `3.10.5-driver`) as a toast (BW8c3 C3-13).
  */
 export function CatalogDeleteDialog<R extends CatalogRow, F>({
   tab,
@@ -43,22 +51,29 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
     enabled: !remove.isPending && !remove.isSuccess,
   });
   const linked = impact.data?.linkedCount ?? 0;
-  const blocked = impact.data?.blocked === true;
+  const refused = refusedBalance(remove.error);
+  const blocked = impact.data?.blocked === true || refused !== null;
   const noImpact = isApiError(impact.error) && impact.error.status === 404;
+  const balance = refused ?? impact.data?.balance;
 
   const handleConfirm = () =>
-    remove.mutateAsync(row.id, {
+    remove.mutateAsync(row, {
       onSuccess: () => {
         toast.success(t('registry.toast.deleted', { name }));
         onClose();
       },
-      // A material with stock left (rule 3.7.5-stock) when no impact told it before (BR-25, owner Q494 a).
-      onError: (error) =>
+      // A material with stock left (rule 3.7.5-stock) or a driver still named (3.10.5-driver) when no impact told it
+      // before (BR-25, owner Q494 a); an open balance shows in the dialog.
+      onError: (error) => {
+        if (refusedBalance(error) !== null) return;
         toast.error(
           isApiError(error) && error.rule === '3.7.5-stock'
             ? t('registry.catalog.blocked.materialStockRefused')
-            : t(errorMessageKey(error)),
-        ),
+            : isApiError(error) && error.rule === '3.10.5-driver'
+              ? t('registry.catalog.blocked.driverRefused')
+              : t(errorMessageKey(error)),
+        );
+      },
     });
 
   return (
@@ -71,7 +86,7 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
       isPending={remove.isPending}
       dismissible={false}
       // Unknown impact (loading, failed): nothing to confirm yet; no impact route (404): the plain confirm.
-      isBlocked={noImpact ? false : !impact.data || blocked}
+      isBlocked={blocked || (!noImpact && !impact.data)}
     >
       <p>
         <Trans
@@ -80,21 +95,17 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
           components={{ strong: <strong /> }}
         />
       </p>
-      {noImpact ? null : impact.isError ? (
-        <ErrorState error={impact.error} onRetry={() => void impact.refetch()} />
-      ) : !impact.data ? (
-        <Skeleton className="h-5" />
-      ) : blocked ? (
+      {blocked ? (
         <Callout tone="danger" className="leading-[1.55]">
           {/* B3 open balance: an employee's money (P:4118, 3.10-registry.md:158, AN-249) names the amount; a material
           its stock left (3.07-materials.md:34, AN-236, P:9693, owner Q258 a), else a seedling in a live planting. */}
-          {impact.data.balance ? (
+          {refused !== null || balance ? (
             <Trans
               i18nKey="registry.delete.blocked"
-              values={{ amount: formatMoney(impact.data.balance) }}
+              values={{ amount: formatMoney(balance ?? 0) }}
               components={{ strong: <strong /> }}
             />
-          ) : impact.data.stock ? (
+          ) : impact.data?.stock ? (
             t('registry.catalog.blocked.materialStock', {
               qty: formatQuantity(impact.data.stock.milli, impact.data.stock.unit),
             })
@@ -102,6 +113,10 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
             t('registry.catalog.blocked.materialSeedling')
           )}
         </Callout>
+      ) : noImpact ? null : impact.isError ? (
+        <ErrorState error={impact.error} onRetry={() => void impact.refetch()} />
+      ) : !impact.data ? (
+        <Skeleton className="h-5" />
       ) : linked > 0 ? (
         <Callout tone="warning" iconClassName="text-warning-accent" className="leading-[1.55]">
           {t('registry.delete.warn', {

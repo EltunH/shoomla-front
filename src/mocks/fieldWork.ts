@@ -266,6 +266,8 @@ export type EmployeeRecord = {
   active: boolean;
   canPayOut?: boolean;
   canReceive?: boolean;
+  /** Set on a mock create; a seeded row answers the fixtures' stamp. */
+  createdAt?: string;
   updatedAt: string;
 };
 

@@ -193,9 +193,7 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
   const personOptions = toOptions(employees.data);
   // «Ödəyən» needs the kassa-out permission, «Qəbul edən» the kassa-in one (R-53, P:16182); the backend's flags.
   const executorOptions = toOptions(
-    employees.data?.filter((person) =>
-      isOut ? person.canPayOut !== false : person.canReceive !== false,
-    ),
+    employees.data?.filter((person) => (isOut ? person.canPayOut : person.canReceive)),
   );
   // The full worker form belongs to a module not built yet: the add row shows «tezliklə» (Q17).
   const staff = useNewStaff();

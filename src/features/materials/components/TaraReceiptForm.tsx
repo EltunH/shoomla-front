@@ -682,7 +682,7 @@ function DepositPersonField({
   const { t } = useTranslation();
   const employees = useEmployeesQuery(farmId);
   const options = (employees.data ?? [])
-    .filter((person) => person.active && (isTaken ? person.canReceive : person.canPayOut) !== false)
+    .filter((person) => person.active && (isTaken ? person.canReceive : person.canPayOut))
     .map((person) => ({ value: person.id, label: person.name }));
   return (
     <div className="mb-3">

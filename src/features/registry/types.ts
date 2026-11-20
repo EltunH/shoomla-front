@@ -138,25 +138,21 @@ export type StaffGender = StaffRow['gender'];
 export type StaffPayMode = StaffRow['payMode'];
 
 /**
- * What the staff form sends (AN-246, AN-248): a new person belongs to the form's orchard; the pay fields of the mode
- * only (qepik); `isDriver` only on a create (the kind is fixed on an edit, owner Q307 a).
+ * A new person (openapi `CreateEmployeeRequestDTO`; the frame adds `clientUuid`): the form's orchard, the pay fields of
+ * the mode only (qepik); an optional key is left out, never null (BW8c3 C3-4).
  */
-export type StaffFields = {
-  farmId: string;
-  name: string;
-  surname: string | null;
-  gender: StaffGender;
-  position: string | null;
-  isDriver: boolean;
-  payMode: StaffPayMode;
-  salary: number | null;
-  payday: string | null;
-  hourRate: number | null;
-  dayRate: number | null;
-  hiredOn: string | null;
-  /** Only with `active: false` (3.10-registry.md:158, owner Q306 b). */
-  leftOn?: string;
-};
+export type StaffCreate = Omit<ApiBody<'/v1/employees', 'post'>, 'clientUuid'>;
+
+/**
+ * What the staff form and the switch send: a create's keys, or an edit's (openapi `UpdateEmployeeRequestDTO`, null
+ * clears a field; `isDriver` is never sent on an edit, owner Q307 a); `leftOn` only with `active: false`
+ * (3.10-registry.md:158, owner Q306 b).
+ */
+export type StaffFields = Omit<
+  ApiBody<'/v1/employees/{id}', 'patch'>,
+  'updatedAt' | 'active' | 'returnedOn'
+> &
+  Pick<StaffCreate, 'farmId' | 'name' | 'gender' | 'isDriver' | 'payMode'>;
 
 /** A day-labour category row: openapi `WorkerCategoryResponseDTO` (+ the mock's BR-30 / BR-25 extras). */
 export type WorkerCategoryRow = z.infer<typeof workerCategoryRowSchema>;
@@ -171,6 +167,8 @@ export type WorkerCategoryFields = Omit<ApiBody<'/v1/worker-categories', 'post'>
 /** What every catalogue row has (AN-202): a base row carries its `systemKey` (AN-136); `active` drives the pickers. */
 export type CatalogRow = {
   id: string;
+  /** The row's orchard (a per-orchard catalogue); none on an organisation-wide row (units). */
+  farmId?: string;
   name: string;
   systemKey: string | null;
   active: boolean;
@@ -209,7 +207,12 @@ export type CatalogTab<R extends CatalogRow, F> = {
   /** Other reads a write of this tab changes (the products: the pickers' product list). */
   invalidates?: readonly QueryKey[];
   /** `terms`: the selected orchard's land terms, for a text naming the land level (materials' «Səviyyə», owner Q128). */
-  columns: (t: TFunction, terms: TermVars) => CatalogColumn<R>[];
+  /** `farmName`: an orchard's name by id from the session farms (staff «Vəzifə»: the row carries only `farmId`). */
+  columns: (
+    t: TFunction,
+    terms: TermVars,
+    farmName: (farmId: string) => string,
+  ) => CatalogColumn<R>[];
   /**
    * Non-text columns after the text ones (varieties: «Rəng», P:9756; tasks: «Material tələbi», «Norma», P:9942-9956);
    * `mode` is the list's write mode (a control for a writer, text in «Bütün bağlar», a read role's text, P:10036,

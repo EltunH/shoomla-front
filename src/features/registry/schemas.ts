@@ -223,42 +223,58 @@ export const catalogDeleteImpactSchema = z.object({
 });
 
 /**
- * «Reyestr › İşçilər» (AN-245): `GET /v1/employees`, the list the person pickers read too. `name` is the first name in
- * the API (3.10-registry.md:27); the row carries the full name in `name` (every cell, toast and dialog) and the parts
- * for the form. `leftOn` only on a switched-off row (:158, owner Q306 b); money null for a role without it (Q27).
+ * «Reyestr › İşçilər»: openapi `EmployeeResponseDTO` (BW8c3), the list the person pickers read too. The money keys are
+ * left out for a role without the finance read (null here, «—»). The live relations (`workEntryCount`, `balance`,
+ * P:9860-9862) are not in the backend yet (BR-30, BR-25): the mock keeps sending them, a row without them shows «—»
+ * (owner Q494 a).
  */
-export const staffRowSchema = z
-  .object({
-    id: z.string(),
-    farmId: z.string(),
-    farmName: z.string(),
-    name: z.string(),
-    surname: z.string().nullable(),
-    gender: z.enum(['MALE', 'FEMALE']),
-    position: z.string().nullable(),
-    isDriver: z.boolean(),
-    payMode: z.enum(['MONTHLY', 'HOURLY', 'DAILY']),
-    salary: z.number().int().nullable(),
-    payday: z.string().nullable(),
-    hourRate: z.number().int().nullable(),
-    dayRate: z.number().int().nullable(),
-    hiredOn: z.string().nullable(),
-    leftOn: z.string().nullable(),
-    active: z.boolean(),
-    /** Kassa flags (AN-91 / AN-116); absent = not known. */
-    canPayOut: z.boolean().optional(),
-    canReceive: z.boolean().optional(),
-    systemKey: z.null(),
-    /** «Əlaqəli qeydlər — canlı» (P:9860-9862, AN-245): live work lines naming the person, the open balance. */
-    workEntryCount: z.number().int(),
-    balance: z.number().int().nullable(),
-    updatedAt: z.string(),
-  })
-  .transform((row) => ({
+const employeeDtoSchema: z.ZodType<
+  ApiSchemas['EmployeeResponseDTO'] & { workEntryCount?: number; balance?: number | null }
+> = z.object({
+  id: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  farmId: z.string(),
+  name: z.string(),
+  surname: z.string().nullable(),
+  position: z.string().nullable(),
+  salary: z.number().int().nullish(),
+  isDriver: z.boolean(),
+  payMode: z.enum(['MONTHLY', 'HOURLY', 'DAILY']),
+  dayRate: z.number().int().nullish(),
+  hourRate: z.number().int().nullish(),
+  payday: z.string().nullable(),
+  gender: z.enum(['MALE', 'FEMALE']),
+  active: z.boolean(),
+  leftOn: z.string().nullable(),
+  hiredOn: z.string().nullable(),
+  payModeSince: z.string().nullish(),
+  employmentBreaks: z.array(z.object({ leftOn: z.string(), returnedOn: z.string() })),
+  cashPay: z.boolean(),
+  cashReceive: z.boolean(),
+  workEntryCount: z.number().int().optional(),
+  balance: z.number().int().nullable().optional(),
+});
+
+/**
+ * The staff row as the tab reads it: `name` is the first name in the API (3.10-registry.md:27), the row carries the
+ * full name in `name` (every cell, toast and dialog) and the parts for the form; the kassa grants keep the readers'
+ * names (`cashPay` → `canPayOut`, `cashReceive` → `canReceive`); `systemKey` null for the catalogue frame. The orchard's
+ * name is not in the row: the readers join the session farms by `farmId`.
+ */
+export const staffRowSchema = employeeDtoSchema.transform(
+  ({ salary, dayRate, hourRate, cashPay, cashReceive, ...row }) => ({
     ...row,
+    salary: salary ?? null,
+    dayRate: dayRate ?? null,
+    hourRate: hourRate ?? null,
+    canPayOut: cashPay,
+    canReceive: cashReceive,
+    systemKey: null,
     firstName: row.name,
     name: [row.name, row.surname].filter(Boolean).join(' '),
-  }));
+  }),
+);
 
 /**
  * A day-labour category's pay schedule (AN-254; openapi `PayEveryDaysDTO` | `PayWeekdaysDTO`, BW8b4): every N days

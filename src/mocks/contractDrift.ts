@@ -149,26 +149,11 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'pending',
     note: 'related records and source of a party (AN-3): BR-30',
   },
-  // BW8c: parties / employees
-  {
-    op: 'DELETE /v1/employees/{id}',
-    key: 'farmId',
-    kind: 'required',
-    slice: 'BW8c',
-    note: 'leaves out `farmId`, the operation requires it',
-  },
-  {
-    op: 'GET /v1/employees',
-    key: 'includeDeleted',
-    kind: 'query',
-    slice: 'BW8c',
-    note: 'sends `includeDeleted`, the operation does not declare it',
-  },
   {
     op: 'GET /v1/employees/{id}/delete-impact',
     kind: 'route',
-    slice: 'BW8c',
-    note: 'not in the contract',
+    slice: 'pending',
+    note: 'delete impact of an employee (AN-249): BR-25',
   },
   // BW8d: farm scope, settings, users
   {

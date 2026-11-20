@@ -901,8 +901,7 @@ export function CompleteDialog({
   const payerOptions = lookups.people
     .filter(
       (person) =>
-        person.isMe ||
-        lookups.employees.some((item) => item.id === person.id && item.canPayOut !== false),
+        person.isMe || lookups.employees.some((item) => item.id === person.id && item.canPayOut),
     )
     .map(toOption);
   const varietyOptions = planted.map((id) => ({ value: id, label: lookups.varietyName(id) }));

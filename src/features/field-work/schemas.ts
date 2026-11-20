@@ -87,9 +87,8 @@ export const workerCategorySchema = z.object({
 export const driverPayModeSchema = z.enum(['HOURLY', 'DAILY', 'MONTHLY']);
 
 /**
- * GET /v1/employees: monthly staff, name list for the forms (3.10 note 2). The driver fields are R-39's and NOT IN
- * BACKEND YET (docs/API_NEEDS.md AN-63; names (inferred)): the drawer's «Sürücü» options are the employees with
- * `isDriver` (P:13971), so they extend this lookup instead of a second endpoint.
+ * GET /v1/employees (openapi `EmployeeResponseDTO`, BW8c3): monthly staff and drivers, the name list of the forms
+ * (3.10 note 2); the drawer's «Sürücü» options are the employees with `isDriver` (P:13971).
  */
 export const employeeSchema = z
   .object({
@@ -103,24 +102,28 @@ export const employeeSchema = z
     isDriver: z.boolean(),
     /** MONTHLY for a monthly person (AN-245); null from an older answer. */
     payMode: driverPayModeSchema.nullable(),
-    /** Qepik per motor-hour (HOURLY) and per day (DAILY); null when not set or masked for the role (Q27). */
-    hourRate: z.number().int().nullable(),
-    dayRate: z.number().int().nullable(),
+    /** Qepik per motor-hour (HOURLY) and per day (DAILY); left out for a role without the finance read (null here). */
+    hourRate: z.number().int().nullish(),
+    dayRate: z.number().int().nullish(),
     /**
-     * May pay out of the farm kassa (R-53, prototype «kassadan ödəyə bilər», P:15230): only these are payers. NOT IN
-     * BACKEND YET (docs/API_NEEDS.md AN-91), name (inferred); absent = not known, the person stays a payer option.
+     * May pay out of the farm kassa (openapi `cashPay`, R-53, prototype «kassadan ödəyə bilər», P:15230): only these are
+     * payers; read by the pickers as `canPayOut` (BW8c3).
      */
-    canPayOut: z.boolean().optional(),
+    cashPay: z.boolean(),
     /**
-     * May take money into the farm kassa (R-53 «in», prototype `kassaCan(n,'in',farm)`, P:15428): only these receive a
-     * sale's cash or beh. NOT IN BACKEND YET (AN-116), name (inferred); absent = not known, the person stays an option.
+     * May take money into the farm kassa (openapi `cashReceive`, R-53 «in», prototype `kassaCan(n,'in',farm)`,
+     * P:15428): only these receive a sale's cash or beh; read as `canReceive`.
      */
-    canReceive: z.boolean().optional(),
+    cashReceive: z.boolean(),
   })
   // «{name} {surname}» (P:9776): every picker, journal and report shows the full name.
-  .transform(({ surname, ...person }) => ({
+  .transform(({ surname, hourRate, dayRate, cashPay, cashReceive, ...person }) => ({
     ...person,
     name: [person.name, surname].filter(Boolean).join(' '),
+    hourRate: hourRate ?? null,
+    dayRate: dayRate ?? null,
+    canPayOut: cashPay,
+    canReceive: cashReceive,
   }));
 
 /**

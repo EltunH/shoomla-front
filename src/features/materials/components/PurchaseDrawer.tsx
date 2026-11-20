@@ -268,7 +268,7 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
   });
   const personOptions = activePeople.map(toOption);
   // «Ödəyən» lists only people allowed to pay out of the kassa (R-53, P:15232); the flag is the backend's (AN-91).
-  const payerOptions = activePeople.filter((person) => person.canPayOut !== false).map(toOption);
+  const payerOptions = activePeople.filter((person) => person.canPayOut).map(toOption);
   const supplierOptions = (suppliers.data ?? []).map((party) => ({
     value: party.id,
     label: party.name,

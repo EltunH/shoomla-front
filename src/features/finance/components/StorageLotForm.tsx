@@ -584,7 +584,7 @@ function PurchaseBlock(props: {
   const personOptions = people.map((person) => ({ value: person.id, label: person.name }));
   // «Ödəyən»: only people allowed to pay out of the kassa (R-53).
   const payerOptions = people
-    .filter((person) => person.canPayOut !== false)
+    .filter((person) => person.canPayOut)
     .map((person) => ({ value: person.id, label: person.name }));
   const figures = props.figures;
   return (

@@ -306,12 +306,12 @@ export const staffTab: CatalogTab<StaffRow, StaffFields> = {
   ...staffSource,
   perFarm: true,
   baseSwitch: true,
-  columns: (t: TFunction) => [
+  columns: (t: TFunction, _terms, farmName) => [
     { id: 'name', label: t('registry.catalog.staff.columns.name'), text: (row) => row.name },
     {
       id: 'position',
       label: t('registry.catalog.staff.columns.position'),
-      text: (row) => staffPositionText(row, t),
+      text: (row) => staffPositionText(row, t, farmName(row.farmId)),
     },
     {
       id: 'pay',

@@ -142,13 +142,13 @@ export function useUpdateCatalogRow<R extends CatalogRow, F>(tab: CatalogSource<
   });
 }
 
+/** The delete names the row's own orchard (openapi `?farmId`, BW8c3 C3-12), not the header's selection. */
 export function useDeleteCatalogRow<R extends CatalogRow, F>(tab: CatalogSource<R, F>) {
   const queryClient = useQueryClient();
   const invalidate = useInvalidateCatalog(tab);
-  const { farmId } = useSelectedFarm();
   return useMutation({
-    mutationFn: (id: string) => tab.api.remove(id, farmId),
-    onSuccess: (_, id) => {
+    mutationFn: (row: R) => tab.api.remove(row.id, row.farmId ?? null),
+    onSuccess: (_, { id }) => {
       // The gone row's own reads are dropped, not refreshed (they would ask for a deleted row: a 404).
       for (const queryKey of [
         catalogKeys.deleteImpact(tab.segment, id),

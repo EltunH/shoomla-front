@@ -243,11 +243,12 @@ describe('RS3a kassa mock rules (R-53, AN-259)', () => {
       direction: 'OUT',
       allowed: false,
     });
+    // The employee row names the grant `cashPay` (openapi `EmployeeResponseDTO`, BW8c3); the pickers read it.
     const list = (await send('sahib@shoomla.az', 'GET', '/employees?farmId=f1')).data as {
       id: string;
-      canPayOut: boolean;
+      cashPay: boolean;
     }[];
-    expect(list.filter((row) => row.canPayOut).map((row) => row.id)).toEqual(['emp-f1-1']);
+    expect(list.filter((row) => row.cashPay).map((row) => row.id)).toEqual(['emp-f1-1']);
   });
 });
 

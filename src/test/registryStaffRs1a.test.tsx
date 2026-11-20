@@ -337,6 +337,7 @@ describe('RS1a delete (B3, Q305 b)', () => {
 
   test('S-22: a person nothing names is «sərbəst silinir» and removed', async () => {
     const created = await send('sahib@shoomla.az', 'POST', '/employees', {
+      clientUuid: crypto.randomUUID(),
       farmId: 'f1',
       name: 'Səbinə',
       surname: 'Boş',
@@ -422,7 +423,9 @@ describe('RS1a roles and «Bütün bağlar»', () => {
 
 describe('RS1a mock rules (AN-245 .. AN-249)', () => {
   test('rights: the Manager may not delete, the Viewer may not write', async () => {
-    expect((await send('menecer@shoomla.az', 'DELETE', '/employees/emp-f1-2')).status).toBe(403);
+    expect(
+      (await send('menecer@shoomla.az', 'DELETE', '/employees/emp-f1-2?farmId=f1')).status,
+    ).toBe(403);
     expect(
       (
         await send('baxis@shoomla.az', 'PATCH', '/employees/emp-f1-2', {
@@ -441,7 +444,7 @@ describe('RS1a mock rules (AN-245 .. AN-249)', () => {
     });
     expect(alone.error?.rule).toBe('3.10.5-left');
     await owe('emp-f1-2', 80_000);
-    const refused = await send('sahib@shoomla.az', 'DELETE', '/employees/emp-f1-2');
+    const refused = await send('sahib@shoomla.az', 'DELETE', '/employees/emp-f1-2?farmId=f1');
     expect([refused.status, refused.error?.rule]).toEqual([422, '3.10.5-balance']);
   });
 
@@ -454,10 +457,10 @@ describe('RS1a mock rules (AN-245 .. AN-249)', () => {
     const list = (await send('operator@shoomla.az', 'GET', '/employees?farmId=f1')).data as {
       id: string;
       active: boolean;
-      salary: number | null;
+      salary?: number | null;
     }[];
     expect(list.find((row) => row.id === 'emp-f1-2')?.active).toBe(false);
-    // The Operator's name list carries no money (3.10-registry.md:68 ²).
-    expect(list.every((row) => row.salary === null)).toBe(true);
+    // The Operator's name list carries no money (3.10-registry.md:68 ²): the keys are left out (openapi, BW8c3 C3-2).
+    expect(list.every((row) => !('salary' in row))).toBe(true);
   });
 });

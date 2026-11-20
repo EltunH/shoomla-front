@@ -8,7 +8,7 @@ import { useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
 import { staffSource } from '../api/staffApi';
 import { canWriteSalary } from '../permissions';
 import { NAME_MAX, catalogDuplicateSchema } from '../schemas';
-import type { StaffFields, StaffGender, StaffPayMode, StaffRow } from '../types';
+import type { StaffCreate, StaffFields, StaffGender, StaffPayMode, StaffRow } from '../types';
 import { isUniqueClash } from '../uniqueClash';
 import { CatalogFormModal } from './CatalogFormModal';
 import { useSimilarNames } from '../api/useSimilarNames';
@@ -114,7 +114,7 @@ export function StaffFormDialog({
   const { farms, role } = useCurrentUser();
   const selected = useSelectedFarm().farmId;
   const targetFarm = row?.farmId ?? farmId ?? selected;
-  const farmName = row?.farmName ?? farms.find((farm) => farm.id === targetFarm)?.name ?? '';
+  const farmName = farms.find((farm) => farm.id === targetFarm)?.name ?? '';
   const create = useCreateCatalogRow(staffSource);
   const update = useUpdateCatalogRow(staffSource);
   const [kind, setKind] = useState<Kind>(row?.isDriver ? 'DRIVER' : (initialKind ?? 'MONTHLY'));
@@ -161,18 +161,45 @@ export function StaffFormDialog({
     (isMonthly ? isAmount(salary) && payday.length > 0 && payError === null : true) &&
     (!hasLeftOn || (leftOn !== '' && !orderError));
 
-  const fields = (): Omit<StaffFields, 'farmId' | 'isDriver'> => ({
-    name: name.trim(),
-    surname: surname.trim() || null,
-    gender,
-    position: isDriver ? null : position.trim() || null,
-    payMode,
-    salary: isMonthly ? toQepik(salary) : null,
-    payday: isMonthly ? payday : null,
-    hourRate: payMode === 'HOURLY' ? toQepik(hourRate) : null,
-    dayRate: payMode === 'DAILY' ? toQepik(dayRate) : null,
-    hiredOn: isMonthly ? hiredOn || null : null,
-  });
+  // The hire day only when given: the backend writes the orchard's today on a create without one and never clears a
+  // written day (422 `3.10.5-hired`, BE employee.service.ts:166-171), so an empty field leaves the key out.
+  const fields = () =>
+    ({
+      name: name.trim(),
+      surname: surname.trim() || null,
+      gender,
+      position: isDriver ? null : position.trim() || null,
+      payMode,
+      salary: isMonthly ? toQepik(salary) : null,
+      payday: isMonthly ? payday : null,
+      hourRate: payMode === 'HOURLY' ? toQepik(hourRate) : null,
+      dayRate: payMode === 'DAILY' ? toQepik(dayRate) : null,
+      ...(isMonthly && hiredOn ? { hiredOn } : {}),
+    }) satisfies Omit<StaffFields, 'farmId' | 'isDriver'>;
+
+  /** A create leaves an unused optional key out (openapi: optional, not nullable; C3-4). */
+  const createBody = (farm: string): StaffCreate => {
+    const {
+      surname: last,
+      position: job,
+      salary: month,
+      payday: days,
+      hourRate: hour,
+      dayRate: day,
+      ...rest
+    } = fields();
+    return {
+      farmId: farm,
+      isDriver,
+      ...rest,
+      ...(last ? { surname: last } : {}),
+      ...(job ? { position: job } : {}),
+      ...(month ? { salary: month } : {}),
+      ...(days ? { payday: days } : {}),
+      ...(hour ? { hourRate: hour } : {}),
+      ...(day ? { dayRate: day } : {}),
+    };
+  };
 
   const handleError = (error: unknown) => {
     if (isUniqueClash(error)) {
@@ -221,18 +248,15 @@ export function StaffFormDialog({
       );
     }
     if (!targetFarm) return;
-    return create.mutateAsync(
-      { farmId: targetFarm, isDriver, ...fields() },
-      {
-        // A catalogue create toasts «Yadda saxlanıldı» (P:16550, owner Q203 a).
-        onSuccess: (saved) => {
-          toast.success(t('registry.catalog.saved'));
-          onCreated?.(saved);
-          onClose();
-        },
-        onError: handleError,
+    return create.mutateAsync(createBody(targetFarm), {
+      // A catalogue create toasts «Yadda saxlanıldı» (P:16550, owner Q203 a).
+      onSuccess: (saved) => {
+        toast.success(t('registry.catalog.saved'));
+        onCreated?.(saved);
+        onClose();
       },
-    );
+      onError: handleError,
+    });
   };
 
   const amountField = (

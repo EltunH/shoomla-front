@@ -324,7 +324,7 @@ export function IncomeDrawer({
     people.map((person) => ({ value: person.id, label: person.name }));
   // R-53 «in» (P:15428, AN-116): only the persons who may take money into the kassa.
   const receiverOptions = toOptions(
-    (employees.data ?? []).filter((person) => person.active && person.canReceive !== false),
+    (employees.data ?? []).filter((person) => person.active && person.canReceive),
   );
   const customerOptions = toOptions(customers.data ?? []);
   // The tara party stays offered on its farm, also when it is no customer (P:11667).
