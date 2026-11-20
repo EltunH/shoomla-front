@@ -2428,3 +2428,239 @@ Mənbə: `docs/inventory/drafts/bw8c-parties-employees.md` (67 sətir), `docs/in
 - a) harvest-window BW8f-ə, initial-capital BW8d5-ə; b) olduğu kimi.
 - Tövsiyəm: a. Built: hələ yox.
 - Cavab:
+
+## BW8e / BW8f / BW8g torpaq, əkinlər, sahə işi — 2026-11-20
+
+Mənbə: `docs/inventory/drafts/bw8e-land-tenure.md` (64 sətir; qaralamada E-Q1 .. E-Q6 = Q523 .. Q528),
+`docs/inventory/drafts/bw8f-plantings.md` (72 sətir; F-Q1 .. F-Q8 = Q529 .. Q536),
+`docs/inventory/drafts/bw8g-field-work-attendance.md` (92 sətir; G-Q1 .. G-Q5 = Q537 .. Q541). Hər qaralamanın 12-ci
+bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri kod şərhlərindən və wiki xəritələrindən götürülüb
+(qaralamaların 14-cü bölməsi). Hamısında Built: hələ yox — slice-lar bu tövsiyələrlə qurulacaq.
+
+### Q523 - Arxiv səbəbi və pay haqqı backend-də hələ yoxdur
+
+- Kontekst: siz iki qayda vermisiniz: kvartal arxivə gedəndə səbəb yazılır (ən azı 3 hərf, kim / nə vaxt saxlanır; Q459 a)
+  və pay icarəsi (SHARE_LEASE) haqqı və ödənişi saxlayır (OQ-8 a). Backend-də arxiv səbəbi sahəsi yoxdur
+  (`UpdateParcelRequestDTO`, `parcel.service.ts:286`; BR-37), pay icarəsində haqqı / ödənişi isə 422 `3.4.4-1` ilə rədd
+  edir (`parcel-tenure.helper.ts:10-11`, `:43-50`; BR-38). Prototip arxivdə səbəb soruşur (P:6915-6916, P:13252;
+  `wiki/prototype/Land Tenure Archive Logic.md:79-84`) (BW8e qaralaması).
+- a) hər ikisi qalır: arxiv səbəbi və pay haqqı göndərilir, mock saxlayır; real backend-də BR-37 / BR-38 gələnə qədər
+  arxiv və haqqı olan pay adı çəkilən xəta ilə alınmır; b) backend gələnə qədər səbəb və haqq göndərilmir (real
+  backend-də itir); c) hər iki idarə BR-37 / BR-38-ə qədər «tezliklə».
+- Tövsiyəm: a (heç nə səssiz itmir; xəta açıq görünür və yalnız o əməliyyatla məhdudlaşır; BW8d-də eyni yol seçilib).
+  Built: hələ yox.
+- Cavab:
+
+### Q524 - Kvartalı «Sil»: backend bağlı qeydlərin sayını vermir
+
+- Kontekst: proqram kvartalı silməzdən əvvəl ona bağlı qeydləri soruşur, amma backend-də bu sorğu (`/links`) yoxdur
+  (drift #6). Backend kvartalı silərkən onun əkmələrini və itkilərini də silir (`parcel.service.ts:339`) və heç vaxt say
+  qaytarmır. Sizin qaydanız (§46 / Q455 bənd 1): qeydi olan kvartal yalnız arxivə gedir (BR-35). Q494 a-nın ümumi qaydası:
+  «təsirsiz silmədə sadə təsdiq». Bu gün sorğu alınmasa yalnız xəbərdarlıq çıxır (`ParcelDetailView.tsx:163-169`)
+  (BW8e qaralaması).
+- a) sorğu alınmasa və ya yoxdursa yalnız arxiv forması açılır; tam silmə yalnız backend sıfır say verəndə təklif
+  olunur; b) bu gün kimi yalnız xəbərdarlıq (nə silmə, nə arxiv); c) sadə silmə təsdiqi (Q494 a): real backend əkmələri
+  və itkiləri də silir.
+- Tövsiyəm: a (c §46-ya zidd olaraq məlumat itirir; a təhlükəsiz yolu açıq saxlayır). Built: hələ yox.
+- Cavab:
+
+### Q525 - Kvartal redaktəsinin təsiri: hər əkmə üçün seçim əvəzinə backend-in qərarı
+
+- Kontekst: kvartal dəyişəndə proqram hər əkmə üçün ayrıca cavab soruşur: kəsmək, silmək və ya başqa hissəyə köçürmək
+  (`ImpactDialog.tsx:31-60`, prototip P:13137). Backend isə 423 `{blocks, clips}` qaytarır: kəsilənləri bir təsdiqlə
+  (`applyImpact: true`) qəbul edir, hissədə əkmə varsa hissə dəyişikliyini bloklayır (`parcel-impact.helper.ts:20-31`).
+  Siz §12 B7-də bunu qəbul etmisiniz (`OWNER-QERARLAR.md:739-742`); bu bənd `DIZAYN-UYGUNSUZLUQLAR`-da yoxdur
+  (BW8e qaralaması).
+- a) backend-in yolu: kəsilənlər siyahı ilə bir «Razıyam», bloklananlar təsdiqsiz siyahı, hissə seçimi çıxır, köçürməni
+  AN-292 backend-dən istəyir; b) hissə seçimi mock-da qalır, onun üçün heç nə göndərilmir (real backend onsuz da
+  bloklayır).
+- Tövsiyəm: a (siz §12 B7-də bunu artıq seçmisiniz; b backend-in yerinə yetirə bilmədiyi seçimi göstərir).
+  Built: hələ yox.
+- Cavab:
+
+### Q526 - Kvartal sihirbazının 4-cü addımı (şpalera) backend sahəsi olmadan
+
+- Kontekst: backend-in kvartal yaratma sorğusunda `trellis` yoxdur («step 4 comes later», `create-parcel-request.dto.ts:65`;
+  BR-41); onu göndərmək hər yaratmanı uğursuz edir (drift #17, Q494 a) (BW8e qaralaması).
+- a) kvartal `trellis`-siz yaradılır, 4-cü addım ikinci sorğu ilə yazılır (`POST /v1/parcels/{id}/trellis`, `pending`
+  BR-41); o alınmasa kvartal yaradılmış qalır və materialın yazılmadığı deyilir; b) 4-cü addım BR-41-ə qədər «tezliklə»,
+  heç nə göndərilmir (mock-da da bağlı); c) `trellis` yaratmada qalır (real backend-də hər yaratma 422).
+- Tövsiyəm: a (kvartal materiala görə itmir; qismən saxlama nümunəsi artıq var, `useSaveParcel.ts:15-22`; BR-41 sonra
+  onu yaratmaya da qoya bilər). Built: hələ yox.
+- Cavab:
+
+### Q527 - Başqa modulların yola görə BW8e-yə yazılmış drift qeydləri
+
+- Kontekst: `/lakes/options` (sahə işi), `/field-materials` (maliyyə), `/field-records`, `/rows/{n}/materials`
+  (materiallar) üçün backend-də marşrut yoxdur, amma yollarına görə BW8e-yə yazılıb; `PUT /parcels/{id}/maturity`
+  (əkmələr) üçün backend-də əvəz var (`PATCH /v1/seasons/{id}/parcels/{parcelId}`) (BW8e qaralaması).
+- a) BW8e1 dörd marşrutu `pending` edir (BR-45, BR-41), #19-u BW8f-ə keçirir; b) etiketlər olduğu kimi.
+- Tövsiyəm: a (BW8d-də harvest-window üçün verilən qərarın eynisi, Q522 a). Built: hələ yox.
+- Cavab:
+
+### Q528 - İcarə reyestri ekranı
+
+- Kontekst: backend-də icarə reyestri, onun müqavilələr görünüşü və CSV var (`GET /v1/tenure/lease-register`,
+  `/contracts`, `/export`); proqramda bu ekran yoxdur (`wiki/modules/Orchards and Land.md:621-623`) (BW8e qaralaması).
+- a) sonra ayrıca slice (prototipdən inventar, canlı yoxlama, sizə suallar), BW8e-də yox; b) BW8e-nin içində.
+- Tövsiyəm: a (BW8 mövcud ekranları backend kontraktına keçirir; yeni ekran əvvəlcə DoD inventarı istəyir).
+  Built: hələ yox.
+- Cavab:
+
+### Q529 - Əkmədə sıra aralığına görə fərqli sort / tarix / yaş («sort/tarix fərqləndir»)
+
+- Kontekst: əkmə formasında aralıq üzrə fərqli sort, tarix və yaş seçmək olur; forma onları `rowRanges[]` içində
+  göndərir (`PlantingDrawer.tsx:214-216`), mock hər qrup üçün ayrı əkmə yaradır. Backend aralığı yalnız
+  `{fromRow, toRow, treesPerRow}` kimi qəbul edir (`create-planting-request.dto.ts:96-97`, cmp-land #22), ona görə real
+  backend-də belə saxlama 422 alır; `Backend Handoff.md:66`: «1 əkmə = 1 sort»; BR faylı bunu atomluq səbəbinə görə
+  (hamısı birlikdə saxlanır, ya heç biri) sizə saxlayıb (`BACKEND_REQUESTS.md:800-801`) (BW8f qaralaması).
+- a) proqram hər qrup üçün ayrı əkmə göndərir (bir neçə sorğu: birincisi saxlanıb ikincisi alınmaya bilər); b) seçim
+  backend bölənə qədər «tezliklə» (AN-296); c) seçim qalır, sorğu bu gün kimi: mock işləyir, real backend-də yalnız bu
+  seçimi işlədən saxlama aydın xəbərdarlıqla alınmır; AN-296 backend-dən istəyir.
+- Tövsiyəm: c (sizdə olan heç nə səssiz itmir, adi saxlamalara təsir yoxdur, bir əməliyyatda bölmək frontend-də
+  yarımçıq dövrə əvəzinə backend-in işi qalır). Built: hələ yox.
+- Cavab:
+
+### Q530 - Əkməni «Sil»: backend-də silmə yoxlaması yoxdur
+
+- Kontekst: backend əkməni itkiləri ilə birlikdə silir, iş / yığım yoxlaması etmir (`planting.service.ts:273-279`);
+  sizin §46: belə əkmə yalnız arxivə gedir (BR-36); proqram əvvəlcə `GET /plantings/{id}/delete-check` soruşur (mock)
+  (BW8f qaralaması).
+- a) yoxlama alınmasa sadə təsdiq (Q494 a qaydası): real backend-də işi olan əkmə silinə bilər; b) yoxlama alınmasa
+  «Sil» BR-36-ya qədər bağlı, «tezliklə» (Q18-in əvvəlki cavabı); mock yoxlaması ilə bu gün kimi.
+- Tövsiyəm: b (§46-ya zidd məlumat itkisi «—»-nun zərərsiz olmadığı yeganə haldır). Built: hələ yox.
+- Cavab:
+
+### Q531 - İtkinin ləğvində səbəb
+
+- Kontekst: backend itkinin ləğvini (`DELETE …/losses/{lossId}`) sorğuda yalnız `farmId` ilə qəbul edir, səbəb qəbul
+  etmir (BR-42 bunu istəyir); prototip ən azı 5 hərflik səbəb soruşur (P:13659-13660) (BW8f qaralaması).
+- a) dialoq səbəbi saxlayır və DELETE gövdəsində göndərir (mock saxlayır; real backend oxumadığı gövdəni BR-42-yə qədər
+  nəzərə almır, bu yoxlanmayıb); b) səbəb sahəsi BR-42-yə qədər çıxır; c) səbəb sorğu açarı kimi (real backend 422 ilə
+  rədd edir).
+- Tövsiyəm: a (funksiya qalır, ləğv hər ikisində işləyir; BR-42 artıq göndərilib). Built: hələ yox.
+- Cavab:
+
+### Q532 - İtən ağaclar və köçürülən ağaclar
+
+- Kontekst: backend-in `lostCount` rəqəmi bütün itkiləri, köçürmələr də daxil, toplayır (`planting.repo.ts:525-528`),
+  köçürülən sayı ayrıca vermir; prototip «−N itki» (köçürməsiz) və «N köçürülüb» ayrı göstərir (P:8993, `schemas.ts:53`,
+  `useLossBadge.ts:8-13`); proqram özü çıxma edə bilməz (Q455 qeydiniz) (BW8f qaralaması).
+- a) nişan backend-in rəqəmini «itki» kimi göstərir (köçürmələr daxil), AN-293-ə qədər köçürmə nişanı yoxdur; b) AN-293-ə
+  qədər bir neytral nişan «−N ağac» (yeni mətn).
+- Tövsiyəm: b (a-da köçürülən ağaclar üçün «itki» sözü səhv olardı; b yalnız rəqəmin nə olduğunu deyir). Built: hələ yox.
+- Cavab:
+
+### Q533 - Mövsüm bağlama pəncərəsinin altı sətri
+
+- Kontekst: backend-də saxlama anında dörd sarı yoxlama var (NO_HARVEST, UNFINISHED_VARIETIES, OPEN_WORK, OVERSOLD),
+  saxlamadan əvvəl oxuma yoxdur; proqram altı sətri hələ backend-də olmayan (`pending`) oxumadan göstərir («gec satış» və
+  «məxrəc» ilə); təkrar yoxlama «lateSales / denominator sətirlərini çıxarın» deyir (`recheck-2026-11-19.md:85`)
+  (BW8f qaralaması).
+- a) `pending` oxuma cavab verdikcə (mock) altı sətir qalır; real backend-də səbəb qutusu və 422-nin dörd yoxlaması
+  (F4-14, F4-15); b) «gec satış» indi çıxır, «məxrəc» OVERSOLD-a bağlanır.
+- Tövsiyəm: a (prototip sətrini çıxarmaq sizin sözünüzü istəyən kəsimdir; BR-08 saxlamadan əvvəl oxumanı artıq istəyir).
+  Built: hələ yox.
+- Cavab:
+
+### Q534 - Mövsüm işarələri və bar illəri haradan oxunur
+
+- Kontekst: backend-də artıq işarələr (`SeasonResponseDTO.harvestDone`) və bar illəri (`GET /v1/seasons/{id}/parcels`,
+  Z-09 b) var, amma pəncərələr, pəncərədən kənar say, «hazır N / M» və kvartal üzrə gənc bağ xərci yoxdur (BR-39,
+  AN-141); proqram hamısını bir mock marşrutundan oxuyur (`/seasons/{id}/status`) (BW8f qaralaması).
+- a) işarələr və bar illəri backend oxumalarından, qalanı `pending` status oxumasından (o alınmasa «—» / pəncərə yox);
+  b) AN-141-ə qədər hamısı `pending` status oxumasında qalır (yalnız yazmalar keçir).
+- Tövsiyəm: a (b ilə real backend-də, backend-də olsalar da, heç bir işarə və bar ili görünməzdi). Built: hələ yox.
+- Cavab:
+
+### Q535 - Yetişmə (maturity) drift qeydini hansı slice silir
+
+- Kontekst: `PUT /v1/parcels/{id}/maturity` `/parcels` yoluna görə BW8e kimi işarələnib (`contractDrift.ts:442-447`);
+  onu yalnız Sezonlar paneli çağırır (`plantingsApi.ts:156-157`); backend onu `PATCH /v1/seasons/{id}/parcels/{parcelId}`
+  ilə əvəz edib (BW8f qaralaması).
+- a) BW8f4 silir (Q534 ilə eyni panel və məlumat); b) BW8e.
+- Tövsiyəm: a (harvest window üçün Q522 a kimi; Q527 a da bu qeydi BW8f-ə keçirir). Built: hələ yox.
+- Cavab:
+
+### Q536 - Operator və Aqronomun əkmə siyahısını oxuması
+
+- Kontekst: sahə işi formaları kvartalın sortlarını əkmə siyahısından oxuyur (`useFieldWorkLookups.ts:25`); mock bunu
+  Operator və Aqronoma icazə verir (`handlers/plantings.ts:44-49`, AN-59, LND-27); backend hər ikisinə `PLANTINGS` NONE
+  verir (`rbac-matrix.ts:244`, `:287`), ona görə onların sort seçimi boş qalardı (BW8f qaralaması).
+- a) mock onları oxuyan kimi saxlayır, AN-59 backend-ə BR kimi gedir (BR-14 Aqronomun torpaq və sahə işi oxumalarını
+  artıq istəyir), seçimin mənbəyini BW8g həll edir; b) mock indi backend-ə uyğunlaşır.
+- Tövsiyəm: a (b Operatorun plan formasını yerinə heç nə qoymadan sındırır). Built: hələ yox.
+- Cavab:
+
+### Q537 - Suvarma sətirlərində fertiqasiya işarəsi (plan və tamamlama)
+
+- Kontekst: plan hər sətirdə `entries[].fertigation` göndərir (`PlanDrawer.tsx:228`), ona görə real backend hər plan
+  saxlamasını rədd edir (cmp F11); tamamlama da hər su qrupu sətrində `fertigation` göndərir (`CompleteDialog.tsx:787-788`,
+  drift #9). Backend-də WATER qrupunda öz «Fertiqasiya» iş növü var (`registry-seed.constant.ts:110`). Sizin Z-25 b:
+  fertiqasiya Sahə işlərində qalır, «saat, göl və gübrə məcburidir», adi suvarma öz moduluna gedir, yalnız 19.10 modeli
+  qüvvədədir; 08.10 «suvarma - bayraq» modeli (işarə) çıxıb (`DIZAYN-UYGUNSUZLUQLAR-2026-11-03.md:212-216`). Mock-un
+  LEGACY_FERTIGATION iş növünün backend-də sətri yoxdur (`bw8b-registry-catalogues.md:635`) (BW8g qaralaması).
+- a) işarə plan sətrindən və tamamlamadan çıxır; fertiqasiya «Fertiqasiya» işidir, gübrəsi `materials`-da;
+  LEGACY_FERTIGATION çıxır; b) işarə ekranda qalır, heç nə göndərilmir (cavab hər saxlamada itir); c) göndərməyə davam
+  (BR-45-ə qədər real backend-də hər plan alınmır).
+- Tövsiyəm: a (Z-25 b iş modelini artıq seçib; b məlumatı səssiz itirir, c hər planı bağlayır). Built: hələ yox.
+- Cavab:
+
+### Q538 - Su faktı backend açarı olmadan
+
+- Kontekst: hər su qrupu tamamlaması `water {lakeId, hoursMilli}` göndərir (`CompleteDialog.tsx:789-796`, drift #12);
+  backend-də su açarı və marşrutu yoxdur (BR-45), ona görə real backend-də hər suvarma və fertiqasiya tamamlaması alınmır
+  (cmp F15, F31). Sizin Q30 b: detalı yazmaq / düzəltmək Sahib və Menecerindir; suvarmanı Operator tamamlayır
+  (`permissions.ts:12-17`) (BW8g qaralaması).
+- a) tamamlama `water`-siz gedir; onun 200 cavabından dərhal sonra proqram faktı `PUT /v1/work-entries/{id}/water` ilə
+  yazır (`pending`, BR-45); mock ilk faktı tamamlayandan qəbul edir, düzəlişləri Sahib / Menecerə saxlayır (Q30 b); su
+  yazması rədd olunsa sətir tamamlanmış qalır və «Su faktı yazılmadı» deyilir, jurnal «Su yazılmayıb» göstərir;
+  b) `water` tamamlamada qalır (`pending` olur): BR-45-ə qədər real backend hər su qrupu tamamlamasını rədd edir; c) su
+  bloku BR-45-ə qədər «tezliklə».
+- Tövsiyəm: a (iş və onun maaşı su faktına görə heç vaxt itmir; Q526 a ilə eyni qismən saxlama yolu; b bütöv iş qrupunu
+  bağlayır, c sizin məcburi saydığınız sahəni gizlədir). Built: hələ yox.
+- Cavab:
+
+### Q539 - Jurnalın backend-də olmayan süzgəcləri (`keepPending`, `phi`, bir neçə kvartal) və sıra
+
+- Kontekst: jurnal ilk açılışda `keepPending=true` göndərir (`journalView.ts:28`, `fieldWorkApi.ts:60`), ona görə real
+  backend jurnalın ilk oxumasını rədd edir (cmp F2: 422); `phi=true` və `parcelIds` də eyni (drift #3 .. #5). Backend-də
+  `status`, `parcelId` və öz sırası «ən yeni gün əvvəl» var, sizin siyahı bu sıranı saxlayır (`BACKEND_REQUESTS.md:524-531`
+  BR-44, recheck F3); mock gözləyən sətirləri əvvələ qoyur (AN-50, `handlers/fieldWork.ts:1093-1101`). Ekran kvartal
+  seçimləri üçün görünüşün bütün sətirlərini artıq oxuyur (`JournalCard.tsx:81`) (BW8g qaralaması).
+- a) `keepPending` = ikinci oxuma `status=PENDING`: tarix aralığından kənar gözləyən sətirlər aralıq sətirlərindən əvvəl
+  (yenilər) və ya sonra (köhnələr) qoyulur, hər hissə backend-in sırası ilə; PHI düyməsi və bir neçə kvartal artıq
+  oxunmuş sətirləri backend sahəsi ilə (`phiFlag`, `parcelId`) süzür; sıra backend-indir; b) üç davranış BR-44-ə qədər
+  bağlı (köhnə gözləyən sətirlər ilk görünüşdən çıxır, PHI düyməsi «tezliklə», ortaq kvartal adı bir bağı süzür);
+  c) göndərməyə davam (real backend-də jurnal açılmır).
+- Tövsiyəm: a (heç bir rəqəm hesablanmır, gördüyünüz hər davranış qalır; c modulun ilk ekranını sındırır).
+  Built: hələ yox.
+- Cavab:
+
+### Q540 - Operator iş sətrinin maaşından nəyi görür
+
+- Kontekst: sizin §30 (2026-09-30, `OWNER-QERARLAR-2.md:66`): §16 Q2 = b «`wageTotal`, `rate`, `wageShare` Operatora
+  görünür; material `value`, işçi `salary`, kateqoriya `rate` yox». Backend bunları Operatora göndərir (openapi
+  `wageShare`, `wageTotal`, `WorkerLineResponseDTO.rate`), parça qiymətini / maaşını və sürücü maaşını göndərmir;
+  prototip Operatora məbləğləri göstərir (Q120 konteksti, P:11051, `fw19-owner-answers.md:54-55`). Proqram isə kataloq
+  qaydası PF F-12-ni oxuyaraq iş sətrinin bütün məbləğlərini Operatordan gizlədir (`permissions.ts:23`, mock
+  `handlers/fieldWork.ts:364-385`); PF F-12 isə `salary` / kateqoriya `rate` haqqındadır (`PLAN-field-work.md:118`).
+  Q120 a Aqronomun məbləğlərini gizli saxlayır (BW8g qaralaması).
+- a) §30-a uyğun: Operator jurnalda və detalda `wageShare`, `wageTotal` və briqadanın gün qiymətini görür; backend-in
+  göndərmədiyi «—» qalır; Aqronom gizli qalır (Q120 a); b) Operatordan gizlətməyə davam (§30 Q2 = b dəyişir; backend-ə
+  maska lazım olur, yeni BR).
+- Tövsiyəm: a (sizin cavabınız, backend və prototip eyni şeyi deyir; proqram backend-in göndərdiyini göstərir).
+  Built: hələ yox.
+- Cavab:
+
+### Q541 - Aqronomluq səbəbi (Z-28)
+
+- Kontekst: mock-un ilkin baxışı tövsiyədən fərq göstərəndə tamamlama `agronomyReason` göndərir
+  (`CompleteDialog.tsx:773-775`); backend-də bu açar, tövsiyə məlumatı və ilkin baxış yoxdur; Z-28: «məlumat gələnə qədər
+  heç nə dəyişmir» (`recheck-2026-11-19.md:89`, `BACKEND_REQUESTS.md:802-803`). Real backend-də ilkin baxış olmadığı üçün
+  bu addım heç açılmır və açar oraya heç vaxt getmir (BW8g qaralaması).
+- a) aqronomluq addımı mock-da da «tezliklə» (AN-75 qeydi); b) mock-da bu gün kimi qalır, `agronomyReason` yeni
+  `pending` gövdə qeydi olur (AN-75).
+- Tövsiyəm: b (Z-28 məlumat gələnə qədər heç nəyin dəyişmədiyini deyir; real backend-dən bu açar heç soruşulmur).
+  Built: hələ yox.
+- Cavab:

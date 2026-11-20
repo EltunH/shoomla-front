@@ -53,6 +53,14 @@
 
 ## RESUME HERE (next session)
 
+**Session 2026-11-20 (2), owner: never stop; questions to MORNING_QUESTIONS with «Tövsiyəm» from Q523.** Not pushed
+since `fea2e77`. Done: drafts BW8e `4a2889f` (64 rows, 19 drift), BW8f `bc95fac` (72 rows, 13 drift), BW8g `390e1a0`
+(92 rows, 15 drift); BW8i has no drift entries (machine / fuel-tank options move in BW8g, D-g5). BW8c1 built
+`b0e7031` `7d09b51` `fdc7c90` (contractBW8c1 23 / 23, 15 red first; full 2662; e2e 42; bundle 911.7 / 912; drift #4
+removed, #5 .. #7 pending). Running: BW8c2 builder; drafts BW8h, BW8j; filing E/F/G questions as Q523 .. Q541. Next:
+BW8c3, BW8c4, BW8d1 .. BW8d5, RE1 .. RE5, BW8e1.., BW8f.., BW8g.., BW8h.., BW8j.., then the BW group gate. Known:
+`useQuickParty` new `clientUuid` per call; `useSimilarNames` 30 s cache keeps an empty answer for a typed name.
+
 **STOP POINT 2026-11-20 (owner: internet going down, stop at a clean point).** Everything committed and pushed; no agent
 running; no half-made code. Next step exactly:
 

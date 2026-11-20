@@ -11,7 +11,7 @@ Backend: read-only clone `zami` at `82533ed` (= `api/openapi.json`, `api/SOURCE.
 `:3807`. Reports: `docs/backend/w9/cmp-fieldwork.md` part M, rows M1 .. M34 (`:82-115`, head `15faf63`; openapi wins
 where they disagree), the re-check `docs/backend/w9/recheck-2026-11-19.md:98-105`, `:121`, `:143-149`, and
 `BACKEND_REQUESTS.md` §7 BR-50 .. BR-57 (`:586-664`). Pattern: `bw8b-registry-catalogues.md` (D-1, D-2, «BW8b5 built»
-`:662-700`), `bw8c-parties-employees.md` (import C2, R-53), `bw8e-land-tenure.md` (E4, E-Q5), `bw8f-plantings.md`.
+`:662-700`), `bw8c-parties-employees.md` (import C2, R-53), `bw8e-land-tenure.md` (E4, Q527), `bw8f-plantings.md`.
 The field-work draft `bw8g-field-work-attendance.md` is being written by another agent and was not read: the shared
 batch read is named in D-h5 and section 13.
 
@@ -204,7 +204,7 @@ Count: 27 (query 1, required 1, body 1, route 24). End state: 0 `slice: 'BW8h'`;
 
 Entries of other slices that BW8h readers depend on (no change here): `GET /v1/parcels/{id}/field-records`,
 `GET /v1/parcels/{id}/rows/{id}/materials` (tagged `BW8e`, `contractDrift.ts:352-357`, `:376-381`; BW8e E4 re-tags
-them `pending` BR-41 per its E-Q5, `bw8e-land-tenure.md:118`, `:122`, `:365`); `PATCH /v1/farm-settings`
+them `pending` BR-41 per its Q527, `bw8e-land-tenure.md:118`, `:122`, `:365`); `PATCH /v1/farm-settings`
 `taraWarnDays` (`BW8d`, AN-269, `bw8d-farm-settings-users.md:95`); `POST /v1/finance/sales` `taraLines` (`BW8j`,
 BR-53); `GET /v1/materials/catalog/{id}/delete-impact`, `POST /v1/materials/catalog/preview` (already `pending`,
 `contractDrift.ts:121-132`).
@@ -558,7 +558,7 @@ Rows: H1 18, H2 18, H3 16, H4 17, H5 17, H6 18 = 104.
   openapi). Choices: a) the app sends `toFarmId` (a new `pending` key, AN-new-H1); the mock does it; the real backend
   refuses it with a clear toast; b) two requests: the return into the owner farm, then a transfer to the other farm
   (not atomic); c) «Hara» offers only the owner farm for a return until AN-new-H1. Tövsiyəm: a (one transaction stays
-  the backend's job, as in BW8f F-Q1 c; the common return to the owner farm is unaffected).
+  the backend's job, as in BW8f Q529 c; the common return to the owner farm is unaffected).
 
 Not asked again (answered or settled): Q39 a, Q40 a, Q41 a, Q42 a, Q43 a, Q44 a, Q45 a, Q46 a, Q47 b, Q49 a, Q88 a,
 Q89 a, Q90 a, Q91 a (the rule; H-Q7 asks only the transport), Q95 a, Q97 a, Q160 b, Q166 b, Q171 a, Q187 a, Q252 a,

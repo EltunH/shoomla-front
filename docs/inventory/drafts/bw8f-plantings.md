@@ -10,7 +10,7 @@ Backend: read-only clone `zami` at `82533ed` (= `api/openapi.json`, `api/SOURCE.
 `15faf63`; openapi wins where they disagree) and the re-check `docs/backend/w9/recheck-2026-11-19.md:83-86`. Pattern:
 `docs/inventory/drafts/bw8b-registry-catalogues.md` (D-1, D-2, «BW8b1» .. «BW8b5 built»), `bw8c-parties-employees.md`,
 `bw8d-farm-settings-users.md`. The land slice draft `bw8e-land-tenure.md` is being written at the same time by another
-agent and was not read: the overlaps are named in section 13 and F-Q7.
+agent and was not read: the overlaps are named in section 13 and Q535.
 
 ## 1. Source decisions
 
@@ -114,7 +114,7 @@ Path params are UUID-piped (`UUID_PARAM_PIPE`, `planting.controller.ts:62`): on 
 | object         | frontend field (file:line)                                                                                          | backend                                                                         | change                                                                                                       |
 | -------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | planting       | `varietyName` optional (`schemas.ts:40`)                                                                            | none (BR-22, AN-280)                                                            | unchanged: the name chain falls to the list, a deleted sort «—»                                              |
-| planting       | `movedCount` default 0 (`:56`)                                                                                      | none; `lostCount` includes moves                                                | F-Q4                                                                                                         |
+| planting       | `movedCount` default 0 (`:56`)                                                                                      | none; `lostCount` includes moves                                                | Q532                                                                                                         |
 | planting       | `currentAge`, `lifeStage`, `lifePercent`, `areaM2`, `rowsCount` default null (`:60-68`)                             | none (AN-27, AN-28, AN-19; BR-39)                                               | unchanged parse; `rowsCount ?? 0` (`ParcelPlantingPanel.tsx:308`) → «—»                                      |
 | planting       | (none)                                                                                                              | `farmId`, `productId`, `replantOfLossId`                                        | parsed through, not shown                                                                                    |
 | loss           | `movedToParcelId` default null (`schemas.ts:243`)                                                                   | `movedToPlantingId`                                                             | rename; the move marker is `movedToPlantingId !== null` (`PlantingHistory.tsx:107`, `:119`)                  |
@@ -124,16 +124,16 @@ Path params are UUID-piped (`UUID_PARAM_PIPE`, `planting.controller.ts:62`): on 
 | move           | body without `clientUuid` (`types.ts:136-145`); answer a planting                                                   | `clientUuid*`; answer `{loss, planting}`                                        | add; new answer schema                                                                                       |
 | replant        | `{farmId, qty, plantDate}` (`types.ts:169`)                                                                         | `+ clientUuid*`, `treeAge?`                                                     | add `clientUuid`; leave `treeAge` out (backend 1)                                                            |
 | fill answer    | card (`plantingsApi.ts:181`)                                                                                        | `PlantingLossResponseDTO`                                                       | own schema                                                                                                   |
-| void           | body `{farmId, reason}` (`types.ts:151`)                                                                            | query `farmId*`, no reason (BR-42)                                              | `farmId` to the query; reason per F-Q3                                                                       |
+| void           | body `{farmId, reason}` (`types.ts:151`)                                                                            | query `farmId*`, no reason (BR-42)                                              | `farmId` to the query; reason per Q531                                                                       |
 | create         | `sectionIndex: null`, `lifespanYears: null`, `treesPerRow: null` (`PlantingDrawer.tsx:202`, `:213`, `:222`)         | optional, not nullable                                                          | leave the keys out on a create                                                                               |
-| create / edit  | range `varietyId`, `plantDate`, `treeAge` (`types.ts:54-58`)                                                        | not in `PlantingRowRangeDTO`                                                    | F-Q1                                                                                                         |
+| create / edit  | range `varietyId`, `plantDate`, `treeAge` (`types.ts:54-58`)                                                        | not in `PlantingRowRangeDTO`                                                    | Q529                                                                                                         |
 | R-15 answer    | `details.rows`, `details.kind` (`PlantingDrawer.tsx:238-243`)                                                       | `details.same[]`, `needCount[]`, `carve[]`, `carveRefused?` (spans)             | read the spans, format «4–5»                                                                                 |
-| NEW shortage   | `details.shortage` (`PlantingDrawer.tsx:453`)                                                                       | `requestedMilli`, `availableMilli`                                              | no subtraction (Q455): the number only when `shortage` is sent (mock extra), AN-new-F2                       |
+| NEW shortage   | `details.shortage` (`PlantingDrawer.tsx:453`)                                                                       | `requestedMilli`, `availableMilli`                                              | no subtraction (Q455): the number only when `shortage` is sent (mock extra), AN-294                          |
 | season         | `productName` optional, `closedBy`, `closedAt`, `closeReason`, `denominatorSuspect` defaults (`schemas.ts:258-267`) | none (BR-22, AN-42)                                                             | unchanged parse; «—» / hidden when absent                                                                    |
-| season         | (none)                                                                                                              | `harvestDone[{varietyId, doneOn}]`, `createdAt`                                 | parse; marks from here (F-Q6)                                                                                |
-| status         | `seasonStatusDetailSchema` (`schemas.ts:275-306`)                                                                   | no route; marks in the season, parcels in `/seasons/{id}/parcels`               | F-Q6: parcels and marks from the backend, windows / ready / young cost stay on the pending read              |
+| season         | (none)                                                                                                              | `harvestDone[{varietyId, doneOn}]`, `createdAt`                                 | parse; marks from here (Q534)                                                                                |
+| status         | `seasonStatusDetailSchema` (`schemas.ts:275-306`)                                                                   | no route; marks in the season, parcels in `/seasons/{id}/parcels`               | Q534: parcels and marks from the backend, windows / ready / young cost stay on the pending read              |
 | maturity row   | `{plantYear, maturity MATURE/YOUNG, matureFrom, matureSource AUTO/MANUAL}`                                          | `{plantYear, young, bearingYear, ownerSet, updatedAt}`                          | `young` → YOUNG, `bearingYear` → `matureFrom`, `ownerSet` → MANUAL; the row's `updatedAt` is the write token |
-| maturity write | `PUT /parcels/{id}/maturity {farmId, matureFrom}`                                                                   | `PATCH /seasons/{id}/parcels/{parcelId} {farmId, updatedAt, bearingYear}`       | F-Q7                                                                                                         |
+| maturity write | `PUT /parcels/{id}/maturity {farmId, matureFrom}`                                                                   | `PATCH /seasons/{id}/parcels/{parcelId} {farmId, updatedAt, bearingYear}`       | Q535                                                                                                         |
 | marks write    | `PUT …/done {farmId, done}`                                                                                         | `POST …/harvest-done` / `…/harvest-reopen {farmId}`                             | two routes by the current mark                                                                               |
 | close refusal  | the mock's `details.warnings` (`src/mocks/handlers/plantings.ts:413`, `:1007-1013`)                                 | `warnings[{check, varietyIds?, count?}]`                                        | read `check` (recheck land#25)                                                                               |
 
@@ -148,23 +148,23 @@ Path params are UUID-piped (`UUID_PARAM_PIPE`, `planting.controller.ts:62`): on 
 | 2   | GET /v1/plantings/{id}                                           | limit      | query    | F1        | this is `GET /plantings/parcel-summary` matched as `{id}` (`contractGuard.ts:44-54`); re-tag `pending`, BR-39 (AN-13, AN-29, AN-30, AN-44) (F1-9)  |
 | 3   | GET /v1/plantings/{id}                                           | page       | query    | F1        | as #2                                                                                                                                              |
 | 4   | GET /v1/plantings/{id}/delete-check                              |            | route    | F2        | re-tag `pending`, BR-36 (AN-39) (F2-16, F2-17)                                                                                                     |
-| 5   | GET /v1/plantings/{id}/losses/{id}/replant-check                 |            | route    | F3        | re-tag `pending`; AN-31 has no BR: the note names AN-new-F3 (F3-14, F3-15)                                                                         |
+| 5   | GET /v1/plantings/{id}/losses/{id}/replant-check                 |            | route    | F3        | re-tag `pending`; AN-31 has no BR: the note names AN-295 (F3-14, F3-15)                                                                            |
 | 6   | GET /v1/plantings/{id}/row-trees                                 |            | route    | F3        | re-tag `pending`, BR-39 (AN-19) (F3-7, F3-8)                                                                                                       |
 | 7   | GET /v1/plantings/{id}/seasons                                   |            | route    | F1        | re-tag `pending`, BR-39 (AN-134) (F1-12)                                                                                                           |
 | 8   | GET /v1/seasons/{id}/close-checks                                |            | route    | F4        | re-tag `pending`, BR-08 (AN-140) (F4-13, F4-14)                                                                                                    |
-| 9   | GET /v1/seasons/{id}/status                                      |            | route    | F4        | F-Q6 a: re-tag `pending`, BR-39 (AN-141; windows, ready count, young cost), after the marks and parcels moved to backend reads (F4-4, F4-9, F4-10) |
+| 9   | GET /v1/seasons/{id}/status                                      |            | route    | F4        | Q534 a: re-tag `pending`, BR-39 (AN-141; windows, ready count, young cost), after the marks and parcels moved to backend reads (F4-4, F4-9, F4-10) |
 | 10  | POST /v1/plantings/preview                                       |            | route    | F2        | re-tag `pending`, BR-08 (AN-26) (F2-5, F2-6)                                                                                                       |
 | 11  | POST /v1/plantings/{id}/losses                                   | saveReason | body     | F3        | never sent: `reason` (typed) or `lossReasonId` (picked) (F3-1, F3-2)                                                                               |
 | 12  | PUT /v1/seasons/{id}/varieties/{id}/done                         |            | route    | F4        | `POST …/harvest-done` / `…/harvest-reopen` (F4-5, F4-6)                                                                                            |
 | 13  | PUT /v1/farms/{id}/varieties/{id}/harvest-window (tagged `BW8d`) |            | route    | F4        | re-tag `pending`, BR-39 (AN-141) (F4-8; D-f3)                                                                                                      |
 
 Count: 13 (required 1, query 2, body 1, route 9). End state: 0 `slice: 'BW8f'`; removed 3 (#1, #11, #12); re-tagged
-`pending` 10 (#2 .. #10, #13; #9 stays `pending` under both F-Q6 choices).
+`pending` 10 (#2 .. #10, #13; #9 stays `pending` under both Q534 choices).
 
-Taken over from another tag (proposal, F-Q7): `PUT /v1/parcels/{id}/maturity` (`contractDrift.ts:442-447`, tagged
+Taken over from another tag (proposal, Q535): `PUT /v1/parcels/{id}/maturity` (`contractDrift.ts:442-447`, tagged
 `BW8e`, note «AN-87»). Its only caller is the Sezonlar panel (`plantingsApi.ts:156-157`, `usePlantingMutations.ts:128-135`,
 `SeasonsPanel.tsx:185-190`); the backend replaced it with `PATCH /v1/seasons/{id}/parcels/{parcelId}` (recheck land#23).
-Under F-Q7 a BW8f4 deletes it (F4-11) and the BW8e draft lists it as done by BW8f.
+Under Q535 a BW8f4 deletes it (F4-11) and the BW8e draft lists it as done by BW8f.
 
 Differences the guard does **not** see (still BW8f work): every missing `clientUuid` (loss, move, replant); the nested
 range keys of AN-137 (the guard checks top-level keys only); `null` on optional create keys; the `/plantings/kpis` read
@@ -177,14 +177,14 @@ the refusal shapes (R-15 spans, `warnings[].check`, rule-only 422s); the mock's 
 
 - `handlers/plantings.ts` list / card (F1): `withCounts` (`src/mocks/plantings.ts:884-920`) answers `PlantingResponseDTO`
   plus the BR extras (`varietyName` BR-22, `currentAge` / `lifeStage` / `lifePercent` / `areaM2` / `rowsCount` BR-39,
-  `movedCount` AN-new-F1) under Q494 a; `farmId`, `productId`, `replantOfLossId` added; `lostCount` as the backend counts it (moves
-  included, `planting.repo.ts:525-528`) and `movedCount` plus a lost-only figure as the AN-new-F1 extras (F-Q4; names set by the builder, noted in AN-new-F1). Losses answer `movedToPlantingId` (the planting the move made) and `lossReasonId` (D-f1),
+  `movedCount` AN-293) under Q494 a; `farmId`, `productId`, `replantOfLossId` added; `lostCount` as the backend counts it (moves
+  included, `planting.repo.ts:525-528`) and `movedCount` plus a lost-only figure as the AN-293 extras (Q532; names set by the builder, noted in AN-293). Losses answer `movedToPlantingId` (the planting the move made) and `lossReasonId` (D-f1),
   `updatedAt`; `movedToParcelId` stays only in the land row-detail mock (`src/features/land/schemas.ts:245`, BW8e).
-  `/parcel-summary`, `/kpis`, `/{id}/seasons` stay (pending). The list keeps `LIST_READERS` (`:49`, F-Q8 a).
+  `/parcel-summary`, `/kpis`, `/{id}/seasons` stay (pending). The list keeps `LIST_READERS` (`:49`, Q536 a).
 - Create / edit / delete (F2): POST reads `clientUuid` as today, refuses `null` on `sectionIndex` / `lifespanYears` /
   `treesPerRow` of a create (422, as class-validator would only if `@IsOptional` let null through: not verified, so the
   app leaves them out and the mock accepts both); R-15 409 `details {same, needCount, carve}` spans (`violationResponse`
-  `:204-216`), `carveRefused` where the mock refuses a split; `R-15-mix` stays (AN-137 extra under F-Q1 c); NEW short:
+  `:204-216`), `carveRefused` where the mock refuses a split; `R-15-mix` stays (AN-137 extra under Q529 c); NEW short:
   `details {productId, requestedMilli, availableMilli}` plus the `shortage` extra; DELETE 200 with the row; `/preview`,
   `/delete-check` stay (pending).
 - Losses / moves / replant (F3): POST losses takes `lossReasonId` xor `reason` (422 `3.5.5-loss-reason` both / neither),
@@ -193,13 +193,13 @@ the refusal shapes (R-15 spans, `warnings[].check`, rule-only 422s); the mock's 
   `details.liveCount` / `room`, `3.5.5-loss-date`, `3.5.5-loss-rows`) instead of `details.field` (`rowsViolation`
   `:242-262`); moves with `clientUuid`, 201 `{loss, planting}`, 422 / 409 `3.5.5-move`; replant with `clientUuid`, 422
   `3.5.5-replant` `details.free` / `lossQty`, `3.5.5-replant-date`; fill 200 loss DTO, 422 `3.5.5-loss-filled`; void
-  takes `farmId` from the query (`voidLossBody` `:146`), keeps reading the body's reason as the BR-42 extra (F-Q3 a),
+  takes `farmId` from the query (`voidLossBody` `:146`), keeps reading the body's reason as the BR-42 extra (Q531 a),
   200 loss DTO, 422 `3.5.5-loss-filled`. `/row-trees`, `/replant-check` stay (pending).
 - Seasons (F4): `GET /v1/seasons` answers `harvestDone[]` from `db.seasonMarks` (`src/mocks/plantings.ts:1308-1352`);
   `productName`, `closedBy` / `closedAt` / `closeReason`, `denominatorSuspect` stay as BR extras; new
   `GET /v1/seasons/:id/parcels` (from `maturityOf` `:1234-1251` and `db.maturityOverrides`, with a per-parcel
   `updatedAt` token) and `PATCH /v1/seasons/:id/parcels/:parcelId` (owner only, 409 stale, 1901..2199) replace
-  `PUT /v1/parcels/:id/maturity` (`:859-873`, F-Q7 a); `POST …/harvest-done`, `…/harvest-reopen` replace
+  `PUT /v1/parcels/:id/maturity` (`:859-873`, Q535 a); `POST …/harvest-done`, `…/harvest-reopen` replace
   `PUT …/done` (`:1109-1124`), 409 already marked / not marked, 422 `R-07g`; close answers 422 `R-07a` with
   `details {field: 'endOn', startOn, today}` and `R-07a-checks` with `warnings[{check, varietyIds?, count?}]` from
   `closeChecks` (`:410-414`, `:1007-1013`); `/status`, `/close-checks`, `/farms/:farmId/varieties/:varietyId/harvest-window`
@@ -218,7 +218,7 @@ the refusal shapes (R-15 spans, `warnings[].check`, rule-only 422s); the mock's 
   `ParcelPlantingList.tsx:60`, `:186`, `PlantingKpis.tsx:44-70` (failure state).
 - F2: `PlantingDrawer.tsx:195-224` (`toFields` leaves null keys out on a create), `:238-243` (R-15 spans), `:452-456`
   (shortage), `:481-490`, `:672` (save while the preview failed), `PlantingCalc.tsx:58` (`areaM2 ?? 0` → «—»),
-  `PlantingChecks.tsx`, `PlantingStrip.tsx` (empty on a failed preview), `DeletePlantingDialog.tsx:45-72` (F-Q2).
+  `PlantingChecks.tsx`, `PlantingStrip.tsx` (empty on a failed preview), `DeletePlantingDialog.tsx:45-72` (Q530).
 - F3: `LossDialog.tsx:95-99` (picker sends the id), `:113`, `:126-133` (save without row-trees), `:137-150` (errors by
   rule), `:156-191` (bodies, `clientUuid`); `ReplantDialog.tsx:44-101` (no block when the check failed; `clientUuid`);
   `LossVoidDialog.tsx:42`; `registry/systemLabels.ts:125-141` (`LOSS_STORED`, the stored value of `lossReasonOption`
@@ -228,7 +228,7 @@ the refusal shapes (R-15 spans, `warnings[].check`, rule-only 422s); the mock's 
   (closed archive line «—»), `SeasonStrip.tsx:16-27`, `SeasonSortDialog.tsx:47-99` (two mark routes),
   `CloseSeasonDialog.tsx:155-191` (`warnings[].check` rows on a 422).
 - Other modules (no change in BW8f, named for their slices): `field-work/hooks/useFieldWorkLookups.ts:25` reads the
-  plantings list as Operator / Agronomist (F-Q8, BW8g); `SeasonsPanel.tsx:360` maya read (D-f2, BW8j); the finance
+  plantings list as Operator / Agronomist (Q536, BW8g); `SeasonsPanel.tsx:360` maya read (D-f2, BW8j); the finance
   Ziyan journal's tree-loss lines from the finance mock (`handlers/finance.ts:869`, BW8j).
 
 ## 8. Tests that flip (grep 2026-11-20, `src/test/`; counts are grep lines)
@@ -261,9 +261,9 @@ delete guard and archive, AN-39), BR-39 (live trees AN-13, row-trees AN-19, AN-2
 who / when / why, AN-134 season history, AN-141 windows and «ready N / M»), BR-42 (void reason, AN-38), BR-64 (maya
 carry AN-135, BW8j).
 
-Open, no BR yet: AN-31 (replant maximum), AN-36 remainder (moved count, see AN-new-F1), AN-59 (Operator reference read
-of plantings, F-Q8), AN-137 («Rows not turned into requests», `BACKEND_REQUESTS.md:800-801`: atomicity needs the owner;
-F-Q1).
+Open, no BR yet: AN-31 (replant maximum), AN-36 remainder (moved count, see AN-293), AN-59 (Operator reference read
+of plantings, Q536), AN-137 («Rows not turned into requests», `BACKEND_REQUESTS.md:800-801`: atomicity needs the owner;
+Q529).
 
 Covered by the backend, to close after the build: AN-33 (typed sort, BW8b3), AN-36 (move route), AN-37 (a typed reason
 joins the catalogue), AN-43 marks part (`harvestDone[]`, harvest-done / reopen), AN-44 (bearing year, Z-09 b), AN-32 NEW
@@ -272,15 +272,15 @@ seedlings (taken on create, given back on delete; the stock read for the preview
 Proposed (not filed; temporary ids, because the BW8e draft written at the same time may take the next AN numbers; the
 builder numbers them after AN-291 at commit):
 
-- **AN-new-F1** - Planting `movedCount` (trees moved out) and `lostCount` without moves, or a `kind` on the loss total,
-  so «−N itki» and «N köçürülüb» show apart as in the prototype (P:8993 per `schemas.ts:53`) (F-Q4, either choice).
-- **AN-new-F2** - `409 STOCK_INSUFFICIENT` on a NEW planting carries `details.shortage` (seedlings missing, pieces), so
+- **AN-293** - Planting `movedCount` (trees moved out) and `lostCount` without moves, or a `kind` on the loss total,
+  so «−N itki» and «N köçürülüb» show apart as in the prototype (P:8993 per `schemas.ts:53`) (Q532, either choice).
+- **AN-294** - `409 STOCK_INSUFFICIENT` on a NEW planting carries `details.shortage` (seedlings missing, pieces), so
   the drawer names the number without a frontend subtraction (Q455 note).
-- **AN-new-F3** - Replant maximum read (AN-31): `GET /v1/plantings/{id}/losses/{lossId}/replant-check?farmId` →
+- **AN-295** - Replant maximum read (AN-31): `GET /v1/plantings/{id}/losses/{lossId}/replant-check?farmId` →
   `{freeTrees, maxTrees, blocked}`, as a BR-39 extension (the backend computes `free` already on save,
   `planting.service.ts:615-620`).
-- **AN-new-F4** - Per-range variety / date / age on `POST` / `PATCH /v1/plantings` in one transaction (AN-137), as a BR
-  once F-Q1 is answered.
+- **AN-296** - Per-range variety / date / age on `POST` / `PATCH /v1/plantings` in one transaction (AN-137), as a BR
+  once Q529 is answered.
 
 ## 10. Behaviour table
 
@@ -291,25 +291,25 @@ with a system `lossReasonId` where the seed lacks one (DoD 5).
 
 ### BW8f1 - plantings read, the card and its history (17 rows; drift #2, #3, #7)
 
-| #     | input / action                                                                        | expected result                                                                                                                                                                                                                                | source                                                                               | test  |
-| ----- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ----- |
-| F1-1  | Quba, Əkmələr › Kvartallar                                                            | `GET /v1/plantings?farmId=f1&page=1&limit=100` (every page); rows exactly `PlantingResponseDTO` (no `varietyName`, `movedCount`, derived extras) parse; the list renders                                                                       | openapi; `plantingsApi.ts:78-79`                                                     | F1-1  |
-| F1-2  | a planting row without `varietyName`, its sort listed / deleted                       | the list's name (a base sort by its label, Q449 a); a deleted sort with no stored name «—» in the list, the card, `ParcelVarieties` and the field-work sort cell                                                                               | BR-22; `useParcelPlantings.ts:29-30`; Q450 a                                         | F1-2  |
-| F1-3  | the same row with the mock's BR-22 extra `varietyName: 'Golden'`                      | «Golden» as today (the stored name wins)                                                                                                                                                                                                       | Q463 (both choices keep a planting's written name)                                   | F1-3  |
-| F1-4  | a card without `currentAge`, `lifeStage`, `lifePercent`, `areaM2`                     | «—» in the age and area cells, no life bar (today's null path `ParcelPlantingPanel.tsx:95-104`, `:168`)                                                                                                                                        | AN-27, AN-28; BR-39; Q494 a                                                          | F1-4  |
-| F1-5  | a card without `rowsCount`                                                            | «—» (today «0 cərgə», `ParcelPlantingPanel.tsx:308` `?? 0`)                                                                                                                                                                                    | Q455 note                                                                            | F1-5  |
-| F1-6  | `lifespanYears: null, lifespanDefault: 25`; both null                                 | «25 il · standart» as today; both null «—»                                                                                                                                                                                                     | openapi `lifespanDefault`                                                            | F1-6  |
-| F1-7  | Tarixçə, `GET /v1/plantings/{id}?farmId=f1`                                           | `PlantingDetailResponseDTO` parses; the losses in the order sent (by date)                                                                                                                                                                     | openapi                                                                              | F1-7  |
-| F1-8  | a loss with `lossReasonId` of the system DRIED_OUT, `reason: 'Dried out'`; az then en | «Quruma» / the en label (from `GET /v1/loss-reasons`, not the stored text); a user reason by its name; `lossReasonId: null` → the stored `reason`                                                                                              | D-f1; `systemLabels.ts:119-122`; openapi «a system one is labelled by its systemKey» | F1-8  |
-| F1-9  | a loss with `movedToPlantingId` set, `reason: 'Köçürüldü'`                            | shown as a move with the app's own move text (az / en, not the stored text); no «Yenidən əkin», no trash (Q58 a)                                                                                                                               | openapi; `PlantingHistory.tsx:107`, `:119`; data never by UI language                | F1-9  |
-| F1-10 | a planting with a 20-tree move and no other loss                                      | F-Q4 b: one neutral badge «−20 ağac» from `lostCount` (new key az + en); no «itki» / «köçürülüb» split without `movedCount` (no subtraction); with the mock's AN-new-F1 extras (`movedCount` and the lost-only figure) the two badges as today | `planting.repo.ts:525-528`; `useLossBadge.ts:8-13`                                   | F1-10 |
-| F1-11 | Kvartallar list summary                                                               | `GET /plantings/parcel-summary?farmId=f1&page=1&limit=100` still sent (entries #2, #3 re-tagged `pending`, BR-39); mock figures as today                                                                                                       | drift #2, #3; Q494 a                                                                 | F1-11 |
-| F1-12 | the summary read fails (404, or 422 on the real backend's id pipe)                    | live trees, sort count, maturity and harvest cells «—» (not 0: `ParcelPlantingPanel.tsx:416`); the list and panel work                                                                                                                         | Q455 note; section 2 note                                                            | F1-12 |
-| F1-13 | KPI cards, Quba and «Bütün bağlar»                                                    | `GET /plantings/kpis?farmId=f1` / `?farmId=all` still sent (no drift entry); a failed read: the three cards «—», no crash                                                                                                                      | AN-29, AN-30; BR-39                                                                  | F1-13 |
-| F1-14 | Tarixçə, `GET /plantings/{id}/seasons` answers 404                                    | the season history «—» (empty), the loss lines with their buttons still render (today one failure replaces the block with `ErrorState`, `PlantingHistory.tsx:164`)                                                                             | drift #7; BR-39 (AN-134)                                                             | F1-14 |
-| F1-15 | the same read answers (mock)                                                          | the season lines as today (`PlantingSeason`)                                                                                                                                                                                                   | AN-134 extra                                                                         | F1-15 |
-| F1-16 | «Bütün bağlar» Əkmələr                                                                | one list read per farm (`farmId=<farm>`); `farmId=all` only on the KPI read                                                                                                                                                                    | `PlantingsView.tsx:296`; BR-05                                                       | F1-16 |
-| F1-17 | roles: Viewer, Manager, Mühasib                                                       | Viewer reads, no write controls; Manager writes; Mühasib has no Əkmələr (Q19 a)                                                                                                                                                                | `permissions.ts:6-13`; `rbac-matrix.ts:159`                                          | F1-17 |
+| #     | input / action                                                                        | expected result                                                                                                                                                                                                                             | source                                                                               | test  |
+| ----- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ----- |
+| F1-1  | Quba, Əkmələr › Kvartallar                                                            | `GET /v1/plantings?farmId=f1&page=1&limit=100` (every page); rows exactly `PlantingResponseDTO` (no `varietyName`, `movedCount`, derived extras) parse; the list renders                                                                    | openapi; `plantingsApi.ts:78-79`                                                     | F1-1  |
+| F1-2  | a planting row without `varietyName`, its sort listed / deleted                       | the list's name (a base sort by its label, Q449 a); a deleted sort with no stored name «—» in the list, the card, `ParcelVarieties` and the field-work sort cell                                                                            | BR-22; `useParcelPlantings.ts:29-30`; Q450 a                                         | F1-2  |
+| F1-3  | the same row with the mock's BR-22 extra `varietyName: 'Golden'`                      | «Golden» as today (the stored name wins)                                                                                                                                                                                                    | Q463 (both choices keep a planting's written name)                                   | F1-3  |
+| F1-4  | a card without `currentAge`, `lifeStage`, `lifePercent`, `areaM2`                     | «—» in the age and area cells, no life bar (today's null path `ParcelPlantingPanel.tsx:95-104`, `:168`)                                                                                                                                     | AN-27, AN-28; BR-39; Q494 a                                                          | F1-4  |
+| F1-5  | a card without `rowsCount`                                                            | «—» (today «0 cərgə», `ParcelPlantingPanel.tsx:308` `?? 0`)                                                                                                                                                                                 | Q455 note                                                                            | F1-5  |
+| F1-6  | `lifespanYears: null, lifespanDefault: 25`; both null                                 | «25 il · standart» as today; both null «—»                                                                                                                                                                                                  | openapi `lifespanDefault`                                                            | F1-6  |
+| F1-7  | Tarixçə, `GET /v1/plantings/{id}?farmId=f1`                                           | `PlantingDetailResponseDTO` parses; the losses in the order sent (by date)                                                                                                                                                                  | openapi                                                                              | F1-7  |
+| F1-8  | a loss with `lossReasonId` of the system DRIED_OUT, `reason: 'Dried out'`; az then en | «Quruma» / the en label (from `GET /v1/loss-reasons`, not the stored text); a user reason by its name; `lossReasonId: null` → the stored `reason`                                                                                           | D-f1; `systemLabels.ts:119-122`; openapi «a system one is labelled by its systemKey» | F1-8  |
+| F1-9  | a loss with `movedToPlantingId` set, `reason: 'Köçürüldü'`                            | shown as a move with the app's own move text (az / en, not the stored text); no «Yenidən əkin», no trash (Q58 a)                                                                                                                            | openapi; `PlantingHistory.tsx:107`, `:119`; data never by UI language                | F1-9  |
+| F1-10 | a planting with a 20-tree move and no other loss                                      | Q532 b: one neutral badge «−20 ağac» from `lostCount` (new key az + en); no «itki» / «köçürülüb» split without `movedCount` (no subtraction); with the mock's AN-293 extras (`movedCount` and the lost-only figure) the two badges as today | `planting.repo.ts:525-528`; `useLossBadge.ts:8-13`                                   | F1-10 |
+| F1-11 | Kvartallar list summary                                                               | `GET /plantings/parcel-summary?farmId=f1&page=1&limit=100` still sent (entries #2, #3 re-tagged `pending`, BR-39); mock figures as today                                                                                                    | drift #2, #3; Q494 a                                                                 | F1-11 |
+| F1-12 | the summary read fails (404, or 422 on the real backend's id pipe)                    | live trees, sort count, maturity and harvest cells «—» (not 0: `ParcelPlantingPanel.tsx:416`); the list and panel work                                                                                                                      | Q455 note; section 2 note                                                            | F1-12 |
+| F1-13 | KPI cards, Quba and «Bütün bağlar»                                                    | `GET /plantings/kpis?farmId=f1` / `?farmId=all` still sent (no drift entry); a failed read: the three cards «—», no crash                                                                                                                   | AN-29, AN-30; BR-39                                                                  | F1-13 |
+| F1-14 | Tarixçə, `GET /plantings/{id}/seasons` answers 404                                    | the season history «—» (empty), the loss lines with their buttons still render (today one failure replaces the block with `ErrorState`, `PlantingHistory.tsx:164`)                                                                          | drift #7; BR-39 (AN-134)                                                             | F1-14 |
+| F1-15 | the same read answers (mock)                                                          | the season lines as today (`PlantingSeason`)                                                                                                                                                                                                | AN-134 extra                                                                         | F1-15 |
+| F1-16 | «Bütün bağlar» Əkmələr                                                                | one list read per farm (`farmId=<farm>`); `farmId=all` only on the KPI read                                                                                                                                                                 | `PlantingsView.tsx:296`; BR-05                                                       | F1-16 |
+| F1-17 | roles: Viewer, Manager, Mühasib                                                       | Viewer reads, no write controls; Manager writes; Mühasib has no Əkmələr (Q19 a)                                                                                                                                                             | `permissions.ts:6-13`; `rbac-matrix.ts:159`                                          | F1-17 |
 
 ### BW8f2 - planting create, edit, delete (18 rows; drift #4, #10)
 
@@ -318,7 +318,7 @@ with a system `lossReasonId` where the seed lacks one (DoD 5).
 | F2-1  | «Yeni əkin», retrospective, whole rows 1-10, Golden, age 3, lifespan empty | `POST /v1/plantings` body keys exactly `clientUuid, farmId, parcelId, varietyId, rowRanges, plantDate, treeAge, mode`; `rowRanges: [{fromRow: 1, toRow: 10}]`; no `sectionIndex`, `lifespanYears`, `treesPerRow` keys (no nulls on a create); 201 parses | openapi `CreatePlantingRequestDTO` (optional, not nullable) | F2-1  |
 | F2-2  | the same in section 2 with «ağac/cərgə» 70 and lifespan 20                 | `sectionIndex: 2`, `rowRanges: [{fromRow, toRow, treesPerRow: 70}]`, `lifespanYears: 20`                                                                                                                                                                 | openapi                                                     | F2-2  |
 | F2-3  | the first POST fails after the mock wrote it, save again                   | the same `clientUuid` (one per open drawer, `PlantingDrawer.tsx:318`); one planting                                                                                                                                                                      | openapi «returns the planting it created»                   | F2-3  |
-| F2-4  | «sort/tarix fərqləndir» on range 2 with Fuji                               | F-Q1 c: the body as today (range keys); the mock makes two plantings (AN-137 extra); a real 422 → error toast «Aralıq üzrə fərqli sort / tarix hələ backend-də yoxdur» (new key az + en); a save without the toggle sends no range key                   | AN-137; `PlantingDrawer.tsx:214-216`                        | F2-4  |
+| F2-4  | «sort/tarix fərqləndir» on range 2 with Fuji                               | Q529 c: the body as today (range keys); the mock makes two plantings (AN-137 extra); a real 422 → error toast «Aralıq üzrə fərqli sort / tarix hələ backend-də yoxdur» (new key az + en); a save without the toggle sends no range key                   | AN-137; `PlantingDrawer.tsx:214-216`                        | F2-4  |
 | F2-5  | typing ranges                                                              | `POST /plantings/preview` still sent (#10 re-tagged `pending`, BR-08); «Canlı hesablama», strip and banners as today                                                                                                                                     | drift #10; AN-26                                            | F2-5  |
 | F2-6  | the preview answers 404                                                    | figures «—» (area too: `PlantingCalc.tsx:58` `?? 0`), empty strip and banners; save enabled once the form parses (today grey until a fresh answer, `:672`); the backend refuses on save                                                                  | BR-08 «keeps the form usable»                               | F2-6  |
 | F2-7  | rows 4-5 where Golden already stands                                       | 409 `R-15` `details.same: [{fromRow: 4, toRow: 5}]` → the «same» text with rows «4–5» (today read from `details.rows` / `kind`)                                                                                                                          | `planting.service.ts:844-850`                               | F2-7  |
@@ -326,12 +326,12 @@ with a system `lossReasonId` where the seed lacks one (DoD 5).
 | F2-9  | one section over a whole-row record that carries a count                   | 409 `R-15` with `carveRefused` → the carve-refused text naming its rows (new key az + en if none fits)                                                                                                                                                   | `planting.service.ts:858-864`                               | F2-9  |
 | F2-10 | rows past the parcel; section 3 of a 2-section parcel; a short row         | 422 `3.5.5-rows` → range field error; `3.5.5-section` → section field error; `R-15-clip` → the clip text as today (`:490`)                                                                                                                               | `planting.service.ts:1070-1124`                             | F2-10 |
 | F2-11 | plant date tomorrow                                                        | 422 `R-17` → the future-date toast as today                                                                                                                                                                                                              | `:995-996`                                                  | F2-11 |
-| F2-12 | NEW, 300 trees, 120 seedlings in stock                                     | 409 `STOCK_INSUFFICIENT` `details {requestedMilli: 300000, availableMilli: 120000}` → the shortage text without a number (no subtraction); with the mock's `shortage: 180` extra «180 ting çatmır» as today                                              | Q455 note; AN-new-F2                                        | F2-12 |
+| F2-12 | NEW, 300 trees, 120 seedlings in stock                                     | 409 `STOCK_INSUFFICIENT` `details {requestedMilli: 300000, availableMilli: 120000}` → the shortage text without a number (no subtraction); with the mock's `shortage: 180` extra «180 ting çatmır» as today                                              | Q455 note; AN-294                                           | F2-12 |
 | F2-13 | NEW on a locked day                                                        | 423 `LOCKED` R-52 → the lock text                                                                                                                                                                                                                        | `planting.service.ts:186-190`                               | F2-13 |
 | F2-14 | edit: sort Fuji, rows 1-12, lifespan cleared                               | `PATCH /v1/plantings/{id}` keys `farmId, updatedAt, varietyId, sectionIndex, rowRanges, plantDate, treeAge, lifespanYears` (`lifespanYears: null` = standard, `sectionIndex: null` = whole rows: both nullable on PATCH); no `parcelId`, no `mode`       | openapi `UpdatePlantingRequestDTO`                          | F2-14 |
 | F2-15 | stale edit; edit that leaves rows a loss stands on                         | 409 `STALE_UPDATE` → toast + refetch (`usePlantingMutations.ts:80`); 422 `3.5.5-loss-rows` / `3.5.5-loss-qty` → error toast naming the losses (new keys)                                                                                                 | `planting.service.ts:808`, `:892-903`                       | F2-15 |
 | F2-16 | «Sil» on a planting                                                        | `GET /plantings/{id}/delete-check` still sent (#4 re-tagged `pending`, BR-36); with the mock's answer the dialog as today (block list, seasons note)                                                                                                     | drift #4; AN-39; OQ-14 a                                    | F2-16 |
-| F2-17 | the delete-check answers 404                                               | F-Q2 b: «Sil» disabled with the «tezliklə» hint; no `DELETE` sent                                                                                                                                                                                        | §46; Q18; BR-36                                             | F2-17 |
+| F2-17 | the delete-check answers 404                                               | Q530 b: «Sil» disabled with the «tezliklə» hint; no `DELETE` sent                                                                                                                                                                                        | §46; Q18; BR-36                                             | F2-17 |
 | F2-18 | delete confirmed (mock check clean)                                        | `DELETE /v1/plantings/{id}?farmId=f1` → 200 with the row; toast; lists refetch; 422 `3.5.5-move` (a move's place filled since) → toast; 423 for a NEW one on a locked today → lock text                                                                  | openapi DELETE; `planting.controller.ts:93`, `:127-139`     | F2-18 |
 
 ### BW8f3 - losses, moves, replant, fill, void (18 rows; drift #1, #5, #6, #11)
@@ -351,29 +351,29 @@ with a system `lossReasonId` where the seed lacks one (DoD 5).
 | F3-11 | rows not the planting's; only `fromRow` sent (test)                                  | 422 `3.5.5-loss-rows` → rows field error                                                                                                                                                  | `:1039-1053`                                                        | F3-11 |
 | F3-12 | move 20 trees, rows 60-68 → kvartal 2 rows 1-2                                       | `POST /v1/plantings/{id}/moves` keys `clientUuid, farmId, qty, moveDate, fromRow, toRow, targetParcelId, targetFromRow, targetToRow`; 201 `{loss, planting}` parses; toast as today       | openapi `MoveTreesRequestDTO`; Y-08                                 | F3-12 |
 | F3-13 | move onto rows where the sort stands with no open place; target rows past the parcel | 409 `3.5.5-move` → toast (new key); 422 `3.5.5-move` → target-rows field error                                                                                                            | `planting.controller.ts:93`; `planting.service.ts:430-439`          | F3-13 |
-| F3-14 | «Yenidən əkin» on a loss with rows                                                   | `GET …/replant-check` still sent (#5 re-tagged `pending`, AN-new-F3); body `{clientUuid, farmId, qty, plantDate}` (no `treeAge`: backend 1); 201 planting parses                          | openapi; `planting.service.ts:632`                                  | F3-14 |
+| F3-14 | «Yenidən əkin» on a loss with rows                                                   | `GET …/replant-check` still sent (#5 re-tagged `pending`, AN-295); body `{clientUuid, farmId, qty, plantDate}` (no `treeAge`: backend 1); 201 planting parses                             | openapi; `planting.service.ts:632`                                  | F3-14 |
 | F3-15 | replant-check answers 404                                                            | no block on open, maximum «—», save with qty ≥ 1; 422 `3.5.5-replant` `details.free` / `lossQty` → qty field error naming the maximum; `3.5.5-replant-date` → date field error            | `planting.service.ts:601-620`                                       | F3-15 |
 | F3-16 | «Yeri doldurulub»; on an already filled loss                                         | `POST …/fill {farmId}` → 200 loss DTO parses (today a card); 422 `3.5.5-loss-filled` → toast + refetch (mock today 409)                                                                   | openapi                                                             | F3-16 |
-| F3-17 | void with «səhv yazılıb»                                                             | `DELETE /v1/plantings/{id}/losses/{lossId}?farmId=f1`; F-Q3 a: the reason stays in the body (mock stores it; BR-42); 200 loss DTO; a filled one 422 `3.5.5-loss-filled` → toast + refetch | drift #1; BR-42                                                     | F3-17 |
+| F3-17 | void with «səhv yazılıb»                                                             | `DELETE /v1/plantings/{id}/losses/{lossId}?farmId=f1`; Q531 a: the reason stays in the body (mock stores it; BR-42); 200 loss DTO; a filled one 422 `3.5.5-loss-filled` → toast + refetch | drift #1; BR-42                                                     | F3-17 |
 | F3-18 | the same dialogs from the land row detail (`ParcelPage`)                             | the same bodies and answers as F3-14 .. F3-17                                                                                                                                             | `pages/ParcelPage.tsx`; Q57 a                                       | F3-18 |
 
-### BW8f4 - seasons, marks, windows, bearing year, close / reopen (19 rows; drift #8, #9, #12, #13; maturity per F-Q7)
+### BW8f4 - seasons, marks, windows, bearing year, close / reopen (19 rows; drift #8, #9, #12, #13; maturity per Q535)
 
 | #     | input / action                                           | expected result                                                                                                                                                                                                                | source                                                   | test  |
 | ----- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- | ----- |
 | F4-1  | Sezonlar, Quba                                           | `GET /v1/seasons?farmId=f1&page=1&limit=100`; rows exactly `SeasonResponseDTO` (with `harvestDone`, no `productName`, `closedBy`, `closedAt`, `closeReason`, `denominatorSuspect`) parse                                       | openapi                                                  | F4-1  |
 | F4-2  | a season without `productName`                           | the product label from the products list; a deleted product «—»; with the mock's BR-22 extra as today                                                                                                                          | BR-22                                                    | F4-2  |
 | F4-3  | a closed season without who / when / why                 | the archive line shows dates only, «—» for the missing parts (`SeasonsPanel.tsx:572`); with the mock extras as today                                                                                                           | AN-42; BR-39                                             | F4-3  |
-| F4-4  | `harvestDone: [{varietyId: fuji, doneOn: '2026-10-05'}]` | Fuji «yığım bitdi 05.10.2026» from the season row (F-Q6 a), also when the status read fails                                                                                                                                    | openapi; Y-04                                            | F4-4  |
+| F4-4  | `harvestDone: [{varietyId: fuji, doneOn: '2026-10-05'}]` | Fuji «yığım bitdi 05.10.2026» from the season row (Q534 a), also when the status read fails                                                                                                                                    | openapi; Y-04                                            | F4-4  |
 | F4-5  | Sahib, sort modal, «Yığım bitdi»                         | `POST /v1/seasons/{id}/varieties/{varietyId}/harvest-done {farmId}` → 200 season; the mark shows; `PUT …/done` never sent                                                                                                      | drift #12                                                | F4-5  |
 | F4-6  | «Geri al»; the same twice (two tabs)                     | `POST …/harvest-reopen {farmId}`; the second → 409 → toast + refetch                                                                                                                                                           | `season.service.ts:230-232`                              | F4-6  |
 | F4-7  | a mark on a closed season (test)                         | 409 → toast + refetch                                                                                                                                                                                                          | `season.service.ts:216`                                  | F4-7  |
 | F4-8  | window dates (Sahib)                                     | `PUT /farms/{farmId}/varieties/{id}/harvest-window` still sent (#13 re-tagged `pending`, BR-39); a failure → error toast, the field goes back (today's 500 path, `seasonSort.test.tsx:267`)                                    | drift #13; AN-141; D-f3                                  | F4-8  |
-| F4-9  | the status read answers 404                              | no window («— təyin edin»), no out-of-window or ended warning, no «hazır N / M» text; the strip «Açıq» (`SeasonStrip.tsx:27`); the marks still from F4-4                                                                       | drift #9; F-Q6 a                                         | F4-9  |
+| F4-9  | the status read answers 404                              | no window («— təyin edin»), no out-of-window or ended warning, no «hazır N / M» text; the strip «Açıq» (`SeasonStrip.tsx:27`); the marks still from F4-4                                                                       | drift #9; Q534 a                                         | F4-9  |
 | F4-10 | the bearing-year rows                                    | `GET /v1/seasons/{id}/parcels?farmId=f1&page=1&limit=100`; `young: true` → «cavan»; `bearingYear: 2027, ownerSet: true` → 2027 «əl ilə»; `ownerSet: false` → «avtomatik»; `plantYear: null` → the no-plant-year text           | openapi; Z-09 b; `SeasonsPanel.tsx:226-295`              | F4-10 |
-| F4-11 | Sahib types 2028; then «Avtomatik»                       | `PATCH /v1/seasons/{id}/parcels/{parcelId} {farmId, updatedAt: <row's>, bearingYear: 2028}`, then `bearingYear: null`; 200 row; `PUT /parcels/{id}/maturity` never sent (F-Q7 a)                                               | openapi; recheck land#23                                 | F4-11 |
+| F4-11 | Sahib types 2028; then «Avtomatik»                       | `PATCH /v1/seasons/{id}/parcels/{parcelId} {farmId, updatedAt: <row's>, bearingYear: 2028}`, then `bearingYear: null`; 200 row; `PUT /parcels/{id}/maturity` never sent (Q535 a)                                               | openapi; recheck land#23                                 | F4-11 |
 | F4-12 | another tab changed the year; year 1900                  | 409 → toast + refetch; 1900 reverts in the field, no request (1901..2199 as today, `SeasonsPanel.tsx:282`)                                                                                                                     | `season.service.ts:362`; `plantings.constant.ts:46`      | F4-12 |
-| F4-13 | «Sezonu bağla»                                           | `GET /seasons/{id}/close-checks` still sent (#8 re-tagged `pending`, BR-08); the six rows as today on the mock                                                                                                                 | drift #8; AN-140; F-Q5 a                                 | F4-13 |
+| F4-13 | «Sezonu bağla»                                           | `GET /seasons/{id}/close-checks` still sent (#8 re-tagged `pending`, BR-08); the six rows as today on the mock                                                                                                                 | drift #8; AN-140; Q533 a                                 | F4-13 |
 | F4-14 | the close-checks read answers 404                        | the reason box shows, save after a 3-letter reason (`CloseSeasonDialog.tsx:158` `checks.isError`); `POST /v1/seasons/{id}/close {farmId, endOn, reason}`                                                                       | today's error path; openapi                              | F4-14 |
 | F4-15 | close without a reason while a check is amber            | 422 `R-07a-checks` `details.warnings: [{check: 'UNFINISHED_VARIETIES', varietyIds}]` → the reason box opens and lists the named checks (NO_HARVEST, UNFINISHED_VARIETIES, OPEN_WORK, OVERSOLD texts; sort names from the list) | `season.service.ts:103-105`, `:465-470`; recheck land#25 | F4-15 |
 | F4-16 | end before the start; already closed                     | 422 `R-07a` `details {field: 'endOn', startOn, today}` → date field error; 409 → toast, the dialog closes (as today)                                                                                                           | `season.service.ts:92-101`                               | F4-16 |
@@ -388,9 +388,9 @@ Rows: F1 17, F2 18, F3 18, F4 19 = 72.
 1. Delete (or re-tag) the sub-slice's drift entries first and run its existing tests: the calls that still drift fail
    with the guard's 422; record the count; then build until green.
 2. Record run with `VITE_CONTRACT_DRIFT_RECORD=true` over the plantings, land, field-work and registry tests: no
-   `[contract-drift]` line names a BW8f operation or `PUT /v1/parcels/{id}/maturity` (F-Q7 a).
+   `[contract-drift]` line names a BW8f operation or `PUT /v1/parcels/{id}/maturity` (Q535 a).
 3. End state: `grep -c "slice: 'BW8f'" src/mocks/contractDrift.ts` = 0; `pending` +10 (#2 .. #10, #13); removed 3
-   (#1, #11, #12) + the maturity entry under F-Q7 a; `apiContractBw8a.test.ts` green.
+   (#1, #11, #12) + the maturity entry under Q535 a; `apiContractBw8a.test.ts` green.
 4. `npm run api:check` exit 0; `npm run typecheck` (bodies typed `ApiBody<…>`: every `clientUuid`, the one-of reason);
    `npm run i18n:check` (new keys: R-15 carve refusal, the 3.5.5-* texts, the switched-off reason, the move text, the
    four close checks, AN-137 toast); `npm run guards` (each new `<ComingSoon` with its AN).
@@ -403,51 +403,51 @@ Rows: F1 17, F2 18, F3 18, F4 19 = 72.
 
 ## 12. Open questions
 
-- **F-Q1 - Per-range sort / date / age («sort/tarix fərqləndir», AN-137).** Fact: the drawer sends `varietyId`,
+- **Q529 - Per-range sort / date / age («sort/tarix fərqləndir», AN-137).** Fact: the drawer sends `varietyId`,
   `plantDate`, `treeAge` inside `rowRanges[]` (`PlantingDrawer.tsx:214-216`) and the mock makes one planting per group;
   the backend validates each range as `{fromRow, toRow, treesPerRow}` only (`BE:src/modules/plantings/models/planting/create-planting-request.dto.ts:96-97`,
   cmp-land #22), so such a save is 422 on the real backend; `Backend Handoff.md:66` says «1 əkmə = 1 sort»; the BR file
   left it to you because of atomicity (`BACKEND_REQUESTS.md:800-801`). Choices: a) the app posts one planting per group
   (several requests, not atomic: the first may save and the second fail); b) the toggle shows «tezliklə» until the
-  backend splits (AN-new-F4); c) the toggle stays, the body as today: the mock works, on the real backend only a save
-  that uses the toggle fails with a clear toast; AN-new-F4 asks the backend. Tövsiyəm: c (nothing you have goes
+  backend splits (AN-296); c) the toggle stays, the body as today: the mock works, on the real backend only a save
+  that uses the toggle fails with a clear toast; AN-296 asks the backend. Tövsiyəm: c (nothing you have goes
   silently, plain saves are unaffected, and the one-transaction split stays the backend's job instead of a non-atomic
   frontend loop).
-- **F-Q2 - «Sil» while the backend has no delete guard.** Fact: the backend deletes a planting with its losses and has
+- **Q530 - «Sil» while the backend has no delete guard.** Fact: the backend deletes a planting with its losses and has
   no work / harvest check (`planting.service.ts:273-279`); your §46 says such a planting is only archived (BR-36);
   the app asks `GET /plantings/{id}/delete-check` first (mock). Choices: a) a failed check read → the plain confirm (the
   Q494 a rule for impact reads) → on the real backend a planting with work can be deleted; b) a failed check read →
   «Sil» disabled with «tezliklə» until BR-36 (Q18's earlier answer); with the mock check as today. Tövsiyəm: b (data
   loss against §46 is the one case where «—» is not harmless).
-- **F-Q3 - Reason of a loss void.** Fact: `DELETE …/losses/{lossId}` takes `farmId` in the query and no reason (BR-42
+- **Q531 - Reason of a loss void.** Fact: `DELETE …/losses/{lossId}` takes `farmId` in the query and no reason (BR-42
   asks one); the prototype asks a reason of 5+ letters (P:13659-13660). Choices: a) the dialog keeps the reason and sends
   it in the DELETE body (the mock stores it; the real backend ignores a body it does not read - not verified - until
   BR-42); b) the reason field goes until BR-42; c) the reason as a query key (the real backend refuses it, 422).
   Tövsiyəm: a (the feature stays, the void works on both; BR-42 is filed).
-- **F-Q4 - Lost trees and moved trees.** Fact: the backend's `lostCount` adds every loss, moves included
+- **Q532 - Lost trees and moved trees.** Fact: the backend's `lostCount` adds every loss, moves included
   (`planting.repo.ts:525-528`), and has no moved count; the prototype shows «−N itki» without moves and «N köçürülüb»
   apart (P:8993 per `schemas.ts:53`, `useLossBadge.ts:8-13`); the app may not subtract (your Q455 note). Choices: a) the
-  badge shows the backend's figure as «itki» (moves included) and no moved badge until AN-new-F1; b) one neutral badge
-  «−N ağac» (new text) until AN-new-F1. Tövsiyəm: b (with a the word «itki» would be wrong for moved trees; b says only
+  badge shows the backend's figure as «itki» (moves included) and no moved badge until AN-293; b) one neutral badge
+  «−N ağac» (new text) until AN-293. Tövsiyəm: b (with a the word «itki» would be wrong for moved trees; b says only
   what the figure is).
-- **F-Q5 - The close window's six rows.** Fact: the backend has four amber checks on submit (NO_HARVEST,
+- **Q533 - The close window's six rows.** Fact: the backend has four amber checks on submit (NO_HARVEST,
   UNFINISHED_VARIETIES, OPEN_WORK, OVERSOLD) and no pre-save read; the app shows six rows from the pending read (with
   «gec satış» and «məxrəc»); the re-check says «drop the lateSales / denominator rows» (`recheck-2026-11-19.md:85`).
   Choices: a) keep the six rows while the pending read answers (mock); on the real backend the reason box and the 422's
   four checks (F4-14, F4-15); b) drop «gec satış» now and map «məxrəc» to OVERSOLD. Tövsiyəm: a (dropping a prototype row
   is a cut that needs your word; BR-08 already asks the pre-save read).
-- **F-Q6 - Where the season marks and bearing years come from.** Fact: the backend now has the marks
+- **Q534 - Where the season marks and bearing years come from.** Fact: the backend now has the marks
   (`SeasonResponseDTO.harvestDone`) and the bearing years (`GET /v1/seasons/{id}/parcels`, Z-09 b) but no windows, no
   out-of-window count, no «hazır N / M», no young-parcel cost per parcel (BR-39, AN-141); the app reads all of them from
   one mock route `/seasons/{id}/status`. Choices: a) marks and bearing years from the backend reads, the rest from the
   pending status read («—» / no window on its failure); b) everything stays on the pending status read until AN-141 (only
   the writes move). Tövsiyəm: a (on the real backend b would show no mark and no bearing year at all although the
   backend has them).
-- **F-Q7 - Which slice removes the maturity drift entry.** Fact: `PUT /v1/parcels/{id}/maturity` is tagged BW8e by its
+- **Q535 - Which slice removes the maturity drift entry.** Fact: `PUT /v1/parcels/{id}/maturity` is tagged BW8e by its
   `/parcels` path (`contractDrift.ts:442-447`); only the Sezonlar panel calls it (`plantingsApi.ts:156-157`); the backend
   replaced it with `PATCH /v1/seasons/{id}/parcels/{parcelId}`. Choices: a) BW8f4 removes it (same panel and data as
-  F-Q6); b) BW8e. Tövsiyəm: a (as Q522 a for the harvest window; the BW8e draft should list it as done by BW8f).
-- **F-Q8 - The Operator's and Aqronom's plantings read.** Fact: field-work forms read the plantings list for the sorts
+  Q534); b) BW8e. Tövsiyəm: a (as Q522 a for the harvest window; the BW8e draft should list it as done by BW8f).
+- **Q536 - The Operator's and Aqronom's plantings read.** Fact: field-work forms read the plantings list for the sorts
   of a parcel (`useFieldWorkLookups.ts:25`), and the mock lets the Operator and the Aqronom read it
   (`handlers/plantings.ts:44-49`, AN-59, LND-27); the backend gives both `PLANTINGS` NONE (`rbac-matrix.ts:244`,
   `:287`), so their sort pickers would be empty. Choices: a) the mock keeps them as readers, AN-59 goes to the backend as
@@ -463,13 +463,13 @@ Q56 a, Q57 a, Q58 a, OQ-14 a, OQ-16 a, Q455 note (no frontend arithmetic: F2-12 
 1. The guard reads `/plantings/parcel-summary` and `/plantings/kpis` as `GET /v1/plantings/{id}`
    (`contractGuard.ts:44-54`): drift #2 / #3 are the summary, the KPI read has no entry; on the real backend both answer
    422 on the UUID pipe, not 404 (section 2 note), so the «—» fallback must catch any error.
-2. `PUT /v1/parcels/{id}/maturity` is tagged `BW8e`, the harvest window `BW8d`; both are plantings calls (F-Q7, D-f3).
-3. Backend `lostCount` includes moves; the app and the prototype keep them apart (F-Q4).
-4. The backend deletes a planting without a work guard; §46 and Q18 say archive only (F-Q2, BR-36).
+2. `PUT /v1/parcels/{id}/maturity` is tagged `BW8e`, the harvest window `BW8d`; both are plantings calls (Q535, D-f3).
+3. Backend `lostCount` includes moves; the app and the prototype keep them apart (Q532).
+4. The backend deletes a planting without a work guard; §46 and Q18 say archive only (Q530, BR-36).
 5. Q19 a hides Əkmələr from the Mühasib; the backend gives `READ_EXPORT` (`rbac-matrix.ts:159`): answered, no change.
-6. Operator / Aqronom read the plantings list in the mock; the backend gives NONE (F-Q8).
-7. Recheck land#25 «drop lateSales / denominator» vs DoD 2 «no silent cut» (F-Q5).
-8. The mock refuses a void reason under 5 (`handlers/plantings.ts:146`, AN-38); the backend has no reason (BR-42, F-Q3).
+6. Operator / Aqronom read the plantings list in the mock; the backend gives NONE (Q536).
+7. Recheck land#25 «drop lateSales / denominator» vs DoD 2 «no silent cut» (Q533).
+8. The mock refuses a void reason under 5 (`handlers/plantings.ts:146`, AN-38); the backend has no reason (BR-42, Q531).
 9. `planting.controller.ts:110-111` says a create is «a record of trees already in the ground: no stock moves», yet the
    service takes seedlings for `mode: NEW` (`planting.service.ts:186-190`, `:231-233`): the description is stale, the
    code wins.
@@ -486,9 +486,9 @@ Q56 a, Q57 a, Q58 a, OQ-14 a, OQ-16 a, Q455 note (no frontend arithmetic: F2-12 
 
 - Whether class-validator's `@IsOptional` lets `null` through on the create's optional keys (`sectionIndex`,
   `lifespanYears`, `treesPerRow`, loss `fromRow` / `toRow`): the rows leave the keys out to be safe.
-- Whether Nest ignores a body on `DELETE …/losses/{lossId}` (no `@Body` in `planting.controller.ts:189-208`), which F-Q3 a
+- Whether Nest ignores a body on `DELETE …/losses/{lossId}` (no `@Body` in `planting.controller.ts:189-208`), which Q531 a
   relies on.
-- The `details.field` the backend gives for a nested range key (`rowRanges.0.varietyId` or similar) under F-Q1 c.
+- The `details.field` the backend gives for a nested range key (`rowRanges.0.varietyId` or similar) under Q529 c.
 - Which i18n keys already exist for the carve refusal, `3.5.5-loss-rows`, `3.5.5-move`, `R-07g` and the four close
   checks (only `plantings.drawer.checks.carve` `az.json:2016` and `movedBadge` `:1892` were seen).
 - The backend list order within a kvartal vs the app's grouping (`ParcelPlantingList.tsx:107-112`,
@@ -497,5 +497,5 @@ Q56 a, Q57 a, Q58 a, OQ-14 a, OQ-16 a, Q455 note (no frontend arithmetic: F2-12 
 - The prototype was not opened for this draft; every P:line is taken from code comments, tests or the wiki maps
   (`wiki/prototype/Plantings Loss Replant Logic.md`, `Season Dialogs Logic.md`, `Planting Drawer Logic.md`).
 - `bw8e-land-tenure.md` (written at the same time) was not read; the maturity entry and the land row-detail readers may
-  be claimed there too (F-Q7).
+  be claimed there too (Q535).
 - e2e specs (`e2e/plantings.spec.ts`, `e2e/land.spec.ts`) were not read line by line.
