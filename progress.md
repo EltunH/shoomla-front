@@ -64,7 +64,18 @@ BW8c3 built `5ad189b` `d46e02e` `e25f92f` (contractBW8c3 26, 20 red; full 2710; 
 removed, #3 pending; BW8c drift 0). BW8c4 built `89d6057` (bundle 916) `0157378` `fa02be4` `2c7f11e` (contractBW8c4 17, 13 red; d17 removed); fix
 AU-units `76d3d15` `6bf5a33` `1249580` (mock lets the Agronomist read units, Q573 a; auUnitsAgronomist 9, 2 red);
 full 2736, e2e 42. Known, not fixed: at 390 two plan-drawer inputs scroll their text inside the box (169/153,
-177/121). BW8c group pushed with this line. Next: wiki ingest BW8c, then BW8d1 .. BW8d5, RE1 .. RE5, BW8e1.., BW8f.., BW8g.., BW8h.., BW8j.., then the BW group gate. Known:
+177/121). BW8c group pushed `a661233` (2736 unit, 42 e2e), wiki ingest `7f1a7c0`. BW8d1 built `1fd7754` `0cedb7e`
+`a02d0f3` (contractBW8d1 21, 15 red; full 2757; e2e 42; bundle 914.6 / 916; #13 pending, #18 -> BW8f; finance F9
+changed intent: settings without `updatedAt` claim no lock). BW8d2 (Z-20) built `768dbb2` `6e9783f` `f4e3cc0` (contractBW8d2 25, 22 red; full 2782; e2e 41 + `registry.spec.ts:34`
+failed once under load, passed alone; bundle 915.9 / 916; #19 removed; pull-back reason 5 -> 3 per Q504 a). BW8d3 built
+`a1c75b1` (bundle 918) `1cd5513` `6404e02` `0f9e207` (contractBW8d3 24, 14 red; full 2806; e2e 42; drift #1 .. #8
+closed, 7 new pending body keys; Q515 .. Q517 a; empty settings field = field error, not default, per Q516 a).
+BW8d4 built `877ee7a` `adb84cd` `f37ab84` (contractBW8d4 25, 24 red; full 2831; e2e 42; bundle 916.7 / 918; BW8d
+drift 0; users newest first, the Sahib's own row last; new Q574 same-name user). BW8d5 built `7d49d0b` `ab05ede`
+`e6f58d3` (contractBW8d5 26, 20 red; full 2857; e2e 42; bundle 917.2 / 918; initial-capital entry removed; switcher
+reads `/me` allFarms, Manager with all farms may create = backend LAND CREATE). BW8d group done, pushed with this
+line. Next: wiki ingest BW8d, then role editor RE1 .. RE5 (`docs/inventory/drafts/registry-role-editor-re.md`; first
+concern: `GET /v1/roles` shape still CONTRACT O-9; mock `guard()` answers FORBIDDEN, backend FORBIDDEN_SCOPE), then BW8d1 .. BW8d5, RE1 .. RE5, BW8e1.., BW8f.., BW8g.., BW8h.., BW8j.., then the BW group gate. Known:
 `useQuickParty` new `clientUuid` per call; `useSimilarNames` 30 s cache keeps an empty answer for a typed name.
 
 **STOP POINT 2026-11-20 (owner: internet going down, stop at a clean point).** Everything committed and pushed; no agent
