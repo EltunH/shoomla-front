@@ -1,6 +1,6 @@
 # BW8b - Registry catalogues move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20). BW8b1 built 2026-11-20 (see «BW8b1» below); BW8b2 .. BW8b5 not built. Written while another agent was
+Status: draft (2026-11-20). BW8b1 and BW8b2 built 2026-11-20 (see «BW8b1», «BW8b2» below); BW8b3 .. BW8b5 not built. Written while another agent was
 editing `src/`: every `src/` line number below was read on 2026-11-20 from the working tree (with
 `src/features/registry/api/materialsApi.ts` and `src/features/materials/api/materialsApi.ts` modified and uncommitted);
 grep again before editing.
@@ -490,6 +490,27 @@ the backend, compares the stored English name).
 | B1-19 | unit detail «Anbar sətirlərində» and the delete dialog, the mock answers 404 on usage / impact                   | Q-BW8b-2 a: detail «—»; delete confirm enabled with no warning; the backend's own refusals still show                                             | drift #21, #22; BR-25                                                                                                                      | B1-19 |
 
 ### BW8b2 - loss reasons, product categories, products (20 rows; drift #2, #4, #5, #12, #14 .. #18, #40 .. #42, #65, #66)
+
+**Built 2026-11-20 (BW8b2):** all 20 rows, tests `src/test/registryCatalogBW8b2.test.tsx` (test name = row id, plus three
+«Q498 a» tests; 23 of 25 red first, B2-2 and B2-4 already held with the BW8b1 layer), live run
+`scripts/parity/s3-bw/bw8b2-app.mjs` (outputs `scripts/parity/s3-bw/out/bw8b2-app-*.txt`). Owner questions on their
+«Tövsiyəm»: Q493 a (categories per orchard, OPEN Q223 b; rename / delete stay BR-33 `pending`), Q494 a, Q497 a (name
+≥ 3: the field says «Ən azı 3 simvol yazın», the existing `validation.reasonTooShort`, no new key), Q498 a (a typed
+name equal to a system row's label in the UI language is refused by the app: loss reason and product field error,
+a category picks that chip; until AN-285). Drift removed: #14, #16, #41, #42, #65, #66; re-tagged `pending`: #4, #12,
+#15, #17, #18, #40 (#2, #5 went in BW8b1). Labels: `systemLabels.ts` `lossReasonName`, `productCategoryName`,
+`productName` (`registry.system.losses|prodcat|products.<KEY>`), list order system rows in the map's order then user
+rows by `createdAt`; one tab-level `name` (switch texts and toasts, delete dialog, detail title, pencil label). The
+product list joins its orchard's categories, the units and the active sorts (`productsSource.api.list`, a lookup);
+the chips key a system category by `systemKey`, a user one by its name (one chip per category under «Bütün bağlar»).
+Readers: the land product list labels system products (`useProductsQuery` select, `SortFinder`, `PlantingsView`), the
+tree-loss picker shows the label and keeps the stored az text as the value (`lossReasonOption`, the AU-fix rule; until
+BW8f sends `lossReasonId`). Mock: English names and backend keys for the three seeds; product records keep the az
+`name` the other mocks join by (D-1) and the products endpoint answers `productApiName`; `details.existing` stays on
+3.10.5-unique as a BR-26 extra (the forms work without it).
+Deviations: the product «Sortlar» join reads `variety.product.id` of today's variety row (BW8b3 moves it to
+`productId`); the mock products list keeps its old order (the land pickers read it unsorted, D-1); a typed az label in
+the English UI (or the reverse) is not caught by the Q498 check (only the UI language's labels are loaded).
 
 | #     | input / action                                                   | expected result                                                                                                                                                 | source                                                      | test  |
 | ----- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ----- |

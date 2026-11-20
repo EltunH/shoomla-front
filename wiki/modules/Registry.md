@@ -369,3 +369,4 @@ settings read-only text is its own (Q468 a). Tests `src/test/registryManagerBw4.
 ## Backend contract (BW8b)
 
 - BW8b1 (2026-11-20): the catalogue frame and «Vahidlər» follow openapi `/v1/units` (paged lists, `clientUuid` on creates, `farmId` on per-farm PATCH / DELETE, system rows by `systemKey` through `src/features/registry/systemLabels.ts`, owner Q494 a, Q496 b, Q346 b); draft `docs/inventory/drafts/bw8b-registry-catalogues.md`.
+- BW8b2 (2026-11-20): «İtki səbəbləri», «Məhsullar» and their categories follow openapi (`clientUuid`, `farmId`, DELETE 200 with the row, categories per orchard, a product's category and unit by id joined from their lists, sorts joined from the variety list, a known category name picks the existing chip); system rows by label (losses, categories, products; land and plantings product readers too); loss reason name ≥ 3 (Q497 a); a typed system label is refused by the app (Q498 a); tests `src/test/registryCatalogBW8b2.test.tsx`.

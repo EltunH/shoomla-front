@@ -2170,7 +2170,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
 - a) OPEN cavabları qalır: BR-31 və BR-34-ün şəkilçi / sərbəst mətn hissəsi geri götürülür, BR-33 «bağ üzrə ad dəyişmə +
   silmə» olur; b) BR mətni qalır (app kilidi, şəkilçini saxlayır; real backend-də bu yazılar 422 alır); c) bənd-bənd.
 - Tövsiyəm: a (dördündən üçündə vault və backend artıq razıdır; yalnız kateqoriya ad dəyişmə / silmə yeni işdir).
-  Built: hələ yox.
+  Built: a (BW8b2, 2026-11-20; kateqoriyalar bağ üzrə, ad dəyişmə / silmə yolları `pending`).
 - Cavab:
 
 ### Q494 - Backend tələbi açıq ikən app nə edir
@@ -2180,7 +2180,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   (422).
 - a) yollar çağırılmağa davam edir, mock cavab verir; cavab yoxdursa «—», təsirsiz silmədə sadə təsdiq, əl norması
   yalnız oxunur «—»; b) belə idarə elementləri BR gələnə qədər «tezliklə»; c) oxu üçün a, yazı üçün b.
-- Tövsiyəm: a (Q455 qeydinizdəki qayda: «—», forma işləyir, heç nə səssiz itmir). Built: a (BW8b1, 2026-11-20).
+- Tövsiyəm: a (Q455 qeydinizdəki qayda: «—», forma işləyir, heç nə səssiz itmir). Built: a (BW8b1, BW8b2, 2026-11-20).
 - Cavab:
 
 ### Q495 - İş növü və material formasında «+ Yeni vahid»
@@ -2204,7 +2204,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
 - Kontekst: backend ən azı 3 hərf istəyir (openapi `CreateLossReasonRequestDTO`); prototip və app 2 qəbul edir
   (P:16430).
 - a) forma 3 istəyir («Ən azı 3 simvol yazın»); b) backend-dən 2 istənir.
-- Tövsiyəm: a (bu fərq sizin qərarınız deyil, backend qaydası qalır). Built: hələ yox.
+- Tövsiyəm: a (bu fərq sizin qərarınız deyil, backend qaydası qalır). Built: a (BW8b2, 2026-11-20).
 - Cavab:
 
 ### Q498 - İstifadəçi sətri sistem sətrinin Azərbaycanca adı ilə
@@ -2213,7 +2213,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   edir, ona görə «Quruma» və ya «kq» adlı ikinci sətir xəbərdarlıqsız yaranır.
 - a) AN-285: backend label cədvəlini də yoxlasın; gələnə qədər app yazılan adı öz label xəritəsi ilə yoxlayıb xəta
   göstərir; b) yalnız app yoxlaması, həmişəlik; c) icazə verilir.
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (BW8b2, 2026-11-20).
 - Cavab:
 
 ### Q499 - Sistem sortunda «bağ üzrə dəyişdirilib» işarəsi
