@@ -39,28 +39,34 @@ const salaryStartSchema = z.object({
 
 const whole = (min: number, max = Number.MAX_SAFE_INTEGER) => z.number().int().min(min).max(max);
 /**
- * `PATCH /v1/farm-settings` (3.16-cross-cutting.md:58, AN-270): one or more fields, null = back to the default (owner
- * Q337 a). Ranges: dose 1-1000, norm 1-99 (:147), row space > 0 (:89), fuel 0-100 (3.10-registry.md:153); the day
- * fields whole ≥ 1 (Q337 a, no source range); the start point and the names free text, blank = default / base name.
+ * `PATCH /v1/farm-settings`: one or more fields. The backend's (`UpdateFarmSettingsRequestDTO`) are never null, in
+ * its ranges (dose 1-1000, norm 1-99, fuel 0-100 whole, lease 1-366, weekday 0-6; owner Q516 a, Q517 a). The settings
+ * the backend does not store (BR-06, BR-07, AN-269; drift `pending`, owner Q515 a) keep the mock's rules: null = back
+ * to the default (Q337 a), the day fields whole ≥ 1, the start point and the names free text, blank = default / base.
  */
 const patchFields = {
+  normPct: whole(1, 99),
+  dosePct: whole(1, 1000),
+  fuelTolPct: whole(0, 100),
+  leaseWarnDays: whole(1, 366),
+  wagePayPeriod: z.enum(['WEEKLY', 'BIWEEKLY', 'MONTHLY']),
+  wagePayWeekday: whole(0, 6),
   terminologyL2: z.string().nullable(),
   terminologyL3: z.string().nullable(),
   defaultStartPoint: z.string().nullable(),
   defaultRowSpacingCm: whole(1).nullable(),
-  dosePct: whole(1, 1000).nullable(),
-  normPct: whole(1, 99).nullable(),
-  leaseWarnDays: whole(1).nullable(),
   taraWarnDays: whole(1).nullable(),
   lotWarnDays: whole(1).nullable(),
-  fuelTolPct: z.number().min(0).max(100).nullable(),
   belowNormWindowDays: z
     .union([z.literal(0), z.literal(1), z.literal(7), z.literal(30)])
     .nullable(),
-  payPeriod: z.enum(['WEEKLY', 'BIWEEKLY', 'MONTHLY']).nullable(),
-  payDay: whole(0, 6).nullable(),
 };
 type PatchKey = keyof typeof patchFields;
+/** The mock keeps the wage schedule under its own names (`payPeriod`, `payDay`). */
+const STORED_AS: Partial<Record<PatchKey, string>> = {
+  wagePayPeriod: 'payPeriod',
+  wagePayWeekday: 'payDay',
+};
 
 /** The defaults under the backend's names (the wage schedule is `wagePayPeriod` / `wagePayWeekday`). */
 function defaultsAnswer() {
@@ -116,6 +122,16 @@ function noticeOf(notice: (typeof FARM_SETTINGS)[string]['lockNotice']) {
     oldDate: notice.oldDate,
     newDate: notice.newDate,
   };
+}
+
+const SALARY_START_RULE = '3.16.5-salary-start';
+/** BE settings.constant.ts:59 `salaryStartMonthsBack`. */
+const SALARY_START_MONTHS_BACK = 36;
+
+/** `YYYY-MM` moved by `months`. */
+function shiftMonth(month: string, months: number) {
+  const index = Number(month.slice(0, 4)) * 12 + Number(month.slice(5, 7)) - 1 + months;
+  return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, '0')}`;
 }
 
 /** Server reason minimum for a pull back or a clear (S16:166); the prototype's 5 is AN-107. */
@@ -214,15 +230,19 @@ export const farmSettingsHandlers = [
     if (!inScope(request, farmId)) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm out of scope');
     if (body.updatedAt !== current.updatedAt)
       return apiError(409, 'STALE_UPDATE', 'Settings changed meanwhile', { rule: '3.0.4' });
+    const named = Object.keys(body).filter((key) => key !== 'farmId' && key !== 'updatedAt');
+    if (named.length === 0)
+      return apiError(422, 'VALIDATION', 'Name at least one setting to change', {
+        rule: '3.16.5-empty',
+      });
     const next = { ...current };
-    for (const key of Object.keys(body)) {
-      if (key === 'farmId' || key === 'updatedAt') continue;
+    for (const key of named) {
       // An unknown key (the lock date, a typo) is refused like the backend's whitelist (3.16.4 q.4).
       if (!Object.hasOwn(patchFields, key)) return validation('3.16.5', key);
       const parsed = patchFields[key as PatchKey].safeParse(body[key]);
       if (!parsed.success) return validation('3.16.5', key);
       const value = typeof parsed.data === 'string' ? parsed.data.trim() || null : parsed.data;
-      Object.assign(next, { [key]: value });
+      Object.assign(next, { [STORED_AS[key as PatchKey] ?? key]: value });
     }
     const changed = (Object.keys(next) as (keyof typeof next)[]).some(
       (key) => next[key] !== current[key],
@@ -231,8 +251,10 @@ export const farmSettingsHandlers = [
     return ok(settingsResponse(farmId, user.role));
   }),
 
-  // AN-273: the salary start month, the Sahib's only, written once (owner 25.10, `sources/wiki/log.md:204`; Regression
-  // Checklist.md:455 «yalnız Sahib, bir dəfə»), not after the orchard's current month (owner Q342 a).
+  // T-8.1a: the salary start month, the Sahib's only, written once (owner 25.10, `sources/wiki/log.md:204`; Regression
+  // Checklist.md:455 «yalnız Sahib, bir dəfə»). As BE farm-settings.service.ts:415-469: a month already written answers
+  // first (the same one 200 unchanged, another 409 DUPLICATE naming it), then the window: not after the orchard's
+  // current month (owner Q342 a) nor more than 36 before it, 422 with `details {field, min, max}`.
   http.put(`${env.apiBaseUrl}/v1/farm-settings/salary-start`, async ({ request }) => {
     const user = userFromRequest(request);
     if (!user) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
@@ -243,11 +265,25 @@ export const farmSettingsHandlers = [
     const current = FARM_SETTINGS[farmId];
     if (!current) return apiError(404, 'NOT_FOUND', 'Farm not found');
     if (!inScope(request, farmId)) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm out of scope');
-    if (current.salaryStart)
-      return apiError(409, 'DUPLICATE', 'The start month is set already', {
-        rule: 'AN-109',
+    const written = current.salaryStart?.month;
+    if (written === month) return ok(settingsResponse(farmId, user.role));
+    if (written)
+      return apiError(
+        409,
+        'DUPLICATE',
+        `The farm’s salary start month is written once: ${written}`,
+        {
+          rule: SALARY_START_RULE,
+          details: { field: 'month', farmId, salaryStartMonth: written },
+        },
+      );
+    const max = todayIso().slice(0, 7);
+    const min = shiftMonth(max, -SALARY_START_MONTHS_BACK);
+    if (month > max || month < min)
+      return apiError(422, 'VALIDATION', `The salary start month is between ${min} and ${max}`, {
+        rule: SALARY_START_RULE,
+        details: { field: 'month', min, max },
       });
-    if (month > todayIso().slice(0, 7)) return validation('Q342', 'month');
     const stamp = new Date().toISOString();
     FARM_SETTINGS[farmId] = {
       ...current,

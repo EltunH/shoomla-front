@@ -11,7 +11,7 @@ import {
   type FarmSettingsFull,
   type FarmSettingsPatch,
 } from '@/features/farm-scope';
-import { formatMetres, formatUpTo } from '@/shared/lib/format';
+import { formatMetres } from '@/shared/lib/format';
 import { Callout, Card, ComingSoon, ErrorState, ListSkeleton, PageHeader } from '@/shared/ui';
 import { canWriteSettings } from '../permissions';
 import { RegistrySectionSelect } from './RegistrySectionSelect';
@@ -27,21 +27,24 @@ import {
   type Parsed,
 } from './SettingControls';
 
-/** Whole number in [min, max]; blank = the default (owner Q337 a). */
+/**
+ * Whole number in [min, max]; blank is the `required` error: the backend has no reset to the default (owner Q516 a,
+ * AN-290).
+ */
 const wholeIn =
-  (min: number, max: number, error: string) =>
+  (min: number, max: number, error: string, required: string) =>
   (typed: string): Parsed<number> => {
     const text = typed.trim();
-    if (!text) return { value: null };
+    if (!text) return { error: required };
     const value = Number(text);
     return /^\d+$/.test(text) && value >= min && value <= max ? { value } : { error };
   };
-/** A decimal with a comma or a dot, at most `digits` decimals, in (min, max]. */
+/** A decimal with a comma or a dot, at most `digits` decimals, in (min, max]; blank is the `required` error. */
 const decimalIn =
-  (digits: number, isValid: (value: number) => boolean, error: string) =>
+  (digits: number, isValid: (value: number) => boolean, error: string, required: string) =>
   (typed: string): Parsed<number> => {
     const text = typed.trim().replace(',', '.');
-    if (!text) return { value: null };
+    if (!text) return { error: required };
     const value = Number(text);
     return new RegExp(`^\\d+(\\.\\d{1,${digits}})?$`).test(text) && isValid(value)
       ? { value }
@@ -237,10 +240,12 @@ function SettingsSections({
     );
   };
 
+  const required = t('validation.required');
   const whole = (min: number) =>
-    wholeIn(min, Number.MAX_SAFE_INTEGER, t('registry.settings.errors.atLeastOne'));
+    wholeIn(min, Number.MAX_SAFE_INTEGER, t('registry.settings.errors.atLeastOne'), required);
+  // The backend's ranges (openapi `UpdateFarmSettingsRequestDTO`).
   const range = (min: number, max: number) =>
-    wholeIn(min, max, t('registry.settings.errors.range', { min, max }));
+    wholeIn(min, max, t('registry.settings.errors.range', { min, max }), required);
   const windowOptions = WINDOWS.map((value) => ({
     value,
     label: t(`registry.settings.windowOptions.${value}`),
@@ -248,6 +253,7 @@ function SettingsSections({
   /** An option row: the segment for a writer, the chosen label for a reader (owner Q341 a). */
   const optionRow = <V extends string | number>(
     key: 'payPeriod' | 'payDay',
+    field: 'wagePayPeriod' | 'wagePayWeekday',
     options: readonly { value: V; label: string }[],
     value: V | undefined,
     toastLabel: string,
@@ -263,7 +269,7 @@ function SettingsSections({
             toastLabel={toastLabel}
             options={options}
             value={value}
-            onSave={(next) => save({ [key]: next })}
+            onSave={(next) => save({ [field]: next })}
           />
         ) : (
           <SettingText>
@@ -277,8 +283,9 @@ function SettingsSections({
   const fuelRow = typed(
     'fuel',
     'fuelTolPct',
-    (value) => formatUpTo(value, 2),
-    decimalIn(2, (value) => value <= 100, t('registry.settings.errors.percent')),
+    String,
+    // A whole number 0..100 (owner Q517 a).
+    range(0, 100),
     { disabled: true },
   );
 
@@ -304,6 +311,7 @@ function SettingsSections({
               2,
               (value) => value > 0,
               t('registry.settings.errors.metres'),
+              required,
             )(text);
             return 'value' in parsed && parsed.value !== null
               ? { value: Math.round(parsed.value * 100) }
@@ -325,6 +333,7 @@ function SettingsSections({
       <Section icon={Wallet} title={t('registry.settings.sections.pay')}>
         {optionRow(
           'payPeriod',
+          'wagePayPeriod',
           PAY_PERIODS.map((value) => ({
             value,
             label: t(`registry.settings.payPeriods.${value}`),
@@ -341,13 +350,14 @@ function SettingsSections({
         />
         {optionRow(
           'payDay',
+          'wagePayWeekday',
           PAY_DAYS.map((value) => ({ value, label: t(`registry.settings.payDays.${value}`) })),
           data?.wagePayWeekday,
           t('registry.settings.rows.payDay.toast'),
         )}
       </Section>
       <Section icon={Bell} title={t('registry.settings.sections.alerts')}>
-        {typed('lease', 'leaseWarnDays', String, whole(1), {
+        {typed('lease', 'leaseWarnDays', String, range(1, 366), {
           placeholder: shown(defaults?.leaseWarnDays),
         })}
         {typed('tara', 'taraWarnDays', String, whole(1), {

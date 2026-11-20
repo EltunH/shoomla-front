@@ -6,7 +6,7 @@ import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Input, toast } from '@/shared/ui';
 
-/** A parse result of a typed setting: the value to send (null = back to the default) or the field error. */
+/** A parse result of a typed setting: the value to send (null = the default, a pending setting only) or the error. */
 export type Parsed<V> = { value: V | null } | { error: string };
 
 /**
@@ -79,7 +79,8 @@ function SaveCheck({
 
 /**
  * A typed setting (P:2792-2797): saves on blur, Enter or ✓, only when the text changed (owner Q338 a); an invalid
- * value is an inline error and nothing is sent; empty = back to the default (Q337 a). The backend validates again.
+ * value is an inline error and nothing is sent; empty is what `parse` says (a field error for a backend setting, owner
+ * Q516 a; the default for a pending one, Q337 a). The backend validates again.
  */
 export function TypedSetting<V>({
   label,

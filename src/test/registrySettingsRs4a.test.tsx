@@ -175,22 +175,26 @@ describe('RS4a number rows (S-6 .. S-11, Q337 a, Q338 a)', () => {
     expect(bodies[1]).toMatchObject({ taraWarnDays: 45 });
   });
 
-  test('empty = back to the default at once (null sent, the default shown)', async () => {
+  // BW8d3 (owner Q516 a, «Tövsiyəm», no «Cavab:»): the backend has no reset to the default, so an emptied field is a
+  // field error and nothing is sent (was: null sent, the default shown; AN-290 asks the reset).
+  test('empty is a field error, nothing sent (no reset to the default on the backend)', async () => {
     FARM_SETTINGS.f1!.leaseWarnDays = 90;
     const bodies = countPatches();
     await openSettings();
     expect(field(LEASE)).toHaveProperty('value', '90');
     fireEvent.change(field(LEASE), { target: { value: '  ' } });
     fireEvent.blur(field(LEASE));
-    await waitFor(() => expect(field(LEASE)).toHaveProperty('value', '180'));
-    expect(bodies[0]).toMatchObject({ leaseWarnDays: null });
+    expect(await screen.findByText(t('validation.required'))).toBeTruthy();
+    expect(field(LEASE).getAttribute('aria-invalid')).toBe('true');
+    expect(bodies).toHaveLength(0);
   });
 
   test.each([
-    [LEASE, '0', '1 və ya daha böyük tam ədəd yazın.'],
-    [LEASE, '-3', '1 və ya daha böyük tam ədəd yazın.'],
-    [LEASE, 'abc', '1 və ya daha böyük tam ədəd yazın.'],
-    [LEASE, '12.5', '1 və ya daha böyük tam ədəd yazın.'],
+    // BW8d3: the lease days have the backend's range 1..366 (openapi `UpdateFarmSettingsRequestDTO`).
+    [LEASE, '0', '1–366 arası tam ədəd yazın.'],
+    [LEASE, '-3', '1–366 arası tam ədəd yazın.'],
+    [LEASE, 'abc', '1–366 arası tam ədəd yazın.'],
+    [LEASE, '12.5', '1–366 arası tam ədəd yazın.'],
     [DOSE, '1001', '1–1000 arası tam ədəd yazın.'],
     [NORM, '100', '1–99 arası tam ədəd yazın.'],
     [NORM, '0', '1–99 arası tam ədəd yazın.'],
@@ -301,7 +305,7 @@ describe('RS4a mock backend (AN-269 .. AN-272)', () => {
     });
   });
 
-  test('PATCH: the Sahib only (Q340 b, BW4), the token, every field rule, null = default', async () => {
+  test('PATCH: the Sahib only (Q340 b, BW4), the token, every field rule; null refused on a backend field', async () => {
     const updatedAt = FARM_SETTINGS.f1!.updatedAt;
     expect(
       (await patch('muhasib@shoomla.az', { farmId: 'f1', updatedAt, leaseWarnDays: 9 })).status,
@@ -319,10 +323,13 @@ describe('RS4a mock backend (AN-269 .. AN-272)', () => {
       ['dosePct', 1001],
       ['normPct', 100],
       ['fuelTolPct', 101],
+      ['fuelTolPct', 1.5],
+      ['leaseWarnDays', 367],
       ['defaultRowSpacingCm', 0],
       ['belowNormWindowDays', 3],
-      ['payDay', 7],
-      ['payPeriod', 'DAILY'],
+      // BW8d3: the backend's names (`wagePayWeekday`, `wagePayPeriod`).
+      ['wagePayWeekday', 7],
+      ['wagePayPeriod', 'DAILY'],
     ] as const) {
       const result = await patch('sahib@shoomla.az', { farmId: 'f1', updatedAt, [key]: value });
       expect([key, result.status, result.json.error?.details?.field]).toEqual([key, 422, key]);
@@ -330,12 +337,20 @@ describe('RS4a mock backend (AN-269 .. AN-272)', () => {
     const saved = await patch('sahib@shoomla.az', { farmId: 'f1', updatedAt, normPct: 30 });
     expect(saved.status).toBe(200);
     expect(saved.json.data).toMatchObject({ normPct: 30 });
+    // BW8d3 (owner Q516 a): a backend field is never null (was: null = back to the default).
     const back = await patch('sahib@shoomla.az', {
       farmId: 'f1',
       updatedAt: saved.json.data?.updatedAt,
       normPct: null,
     });
-    expect(back.json.data).toMatchObject({ normPct: 20 });
+    expect([back.status, back.json.error?.details?.field]).toEqual([422, 'normPct']);
+    // A pending setting (AN-269, owner Q515 a) still goes back to its default on null.
+    const tara = await patch('sahib@shoomla.az', {
+      farmId: 'f1',
+      updatedAt: saved.json.data?.updatedAt,
+      taraWarnDays: null,
+    });
+    expect(tara.json.data).toMatchObject({ taraWarnDays: 30 });
   });
 
   test('readers follow the orchard’s setting: dose limit, norm check, lease banner, tara warning, lot default', async () => {

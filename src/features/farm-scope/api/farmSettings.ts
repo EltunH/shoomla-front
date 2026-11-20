@@ -77,8 +77,8 @@ export const farmSettingsFullSchema: z.ZodType<SettingsDto & FullExtras> = z.obj
   timezone: z.string(),
   normPct: z.number().int(),
   dosePct: z.number().int(),
-  // An integer on the backend (0..100); the decimals of the mock's PATCH stay readable until BW8d3 (owner Q517).
-  fuelTolPct: z.number(),
+  // A whole number 0..100 (owner Q517 a).
+  fuelTolPct: z.number().int(),
   leaseWarnDays: z.number().int(),
   lockDate: z.string().nullable(),
   salaryStartMonth: z.string().nullable(),
@@ -105,25 +105,27 @@ export const farmSettingsFullSchema: z.ZodType<SettingsDto & FullExtras> = z.obj
 });
 export type FarmSettingsFull = z.infer<typeof farmSettingsFullSchema>;
 
+type SettingsPatchBody = ApiBody<'/v1/farm-settings', 'patch'>;
+
 /**
- * A PATCH body as the app sends it today (BW8d3 moves it to `UpdateFarmSettingsRequestDTO`): the changed fields, null =
- * back to the default (owner Q337 a).
+ * The settings the backend does not store (BR-06, BR-07, AN-269): NOT IN BACKEND, each sent alone in its row's PATCH
+ * (owner Q515 a, drift entries `pending`); the mock keeps them, null = the base name / the default there (Q337 a).
  */
-export type FarmSettingsPatch = Partial<{
+type PendingSettings = Partial<{
   terminologyL2: string | null;
   terminologyL3: string | null;
   defaultStartPoint: string | null;
   defaultRowSpacingCm: number | null;
-  dosePct: number | null;
-  normPct: number | null;
-  leaseWarnDays: number | null;
   taraWarnDays: number | null;
-  fuelTolPct: number | null;
   lotWarnDays: number | null;
   belowNormWindowDays: number | null;
-  payPeriod: z.infer<typeof payPeriodSchema> | null;
-  payDay: number | null;
 }>;
+
+/**
+ * The changed fields of one row (owner Q338): an `UpdateFarmSettingsRequestDTO` setting, never null (no reset on the
+ * backend, owner Q516 a), or one pending setting.
+ */
+export type FarmSettingsPatch = Omit<SettingsPatchBody, 'farmId' | 'updatedAt'> & PendingSettings;
 
 /**
  * Work the lock would freeze unfinished (S16:169, R52-Q4; openapi `OpenItemsDTO`): a warning only, never a block. A count
@@ -209,9 +211,9 @@ export function useFarmSettingsFullQuery(farmId: string | null) {
 }
 
 /**
- * `PATCH /v1/farm-settings` (3.16-cross-cutting.md:58, AN-270). A setting feeds figures all over the app (terms, the
- * complete dialog's limits, the lease banner, tara warnings, lot defaults, wage due dates), each derived by the
- * backend: every cached read is refetched after a save or a 409.
+ * `PATCH /v1/farm-settings` (`UpdateFarmSettingsRequestDTO`; the owner only). A setting feeds figures all over the app
+ * (terms, the complete dialog's limits, the lease banner, tara warnings, lot defaults, wage due dates), each derived by
+ * the backend: every cached read is refetched after a save or a 409.
  */
 export function useUpdateFarmSettingsMutation() {
   const queryClient = useQueryClient();
@@ -224,11 +226,10 @@ export function useUpdateFarmSettingsMutation() {
       farmId: string;
       updatedAt: string;
       patch: FarmSettingsPatch;
-    }) =>
-      apiRequest('/farm-settings', farmSettingsFullSchema, {
-        method: 'PATCH',
-        body: { farmId, updatedAt, ...patch },
-      }),
+    }) => {
+      const body: SettingsPatchBody & PendingSettings = { farmId, updatedAt, ...patch };
+      return apiRequest('/farm-settings', farmSettingsFullSchema, { method: 'PATCH', body });
+    },
     onSettled: (_data, error) =>
       !error || (isApiError(error) && error.status === 409)
         ? queryClient.invalidateQueries()
@@ -237,14 +238,14 @@ export function useUpdateFarmSettingsMutation() {
 }
 
 /**
- * `PUT /v1/farm-settings/salary-start` (NOT IN BACKEND YET, AN-273): the Sahib writes an orchard's start month once
- * (409 when it has one, 422 after the current month, owner Q342 a); the salary months follow it, so every read is
- * refetched, also after a 409.
+ * `PUT /v1/farm-settings/salary-start` (`SetSalaryStartRequestDTO`): the Sahib writes an orchard's start month once
+ * (the same month again 200; another 409 DUPLICATE; after the current month or more than 36 before it 422 with
+ * `details {min, max}`, owner Q342 a); the salary months follow it, so every read is refetched, also after a 409.
  */
 export function useSetSalaryStartMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: { farmId: string; month: string }) =>
+    mutationFn: (body: ApiBody<'/v1/farm-settings/salary-start', 'put'>) =>
       apiRequest('/farm-settings/salary-start', farmSettingsFullSchema, { method: 'PUT', body }),
     onSettled: (_data, error) =>
       !error || (isApiError(error) && error.status === 409)

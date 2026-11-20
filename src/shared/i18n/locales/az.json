@@ -1177,8 +1177,7 @@
       "errors": {
         "atLeastOne": "1 və ya daha böyük tam ədəd yazın.",
         "range": "{{min}}–{{max}} arası tam ədəd yazın.",
-        "metres": "0-dan böyük rəqəm yazın (ən çox 2 onluq).",
-        "percent": "0–100 arası rəqəm yazın."
+        "metres": "0-dan böyük rəqəm yazın (ən çox 2 onluq)."
       },
       "rows": {
         "startPoint": {
@@ -1273,7 +1272,9 @@
         "text": "{{farm}}: maaş uçotu {{month}} {{year}}-dən başlayır. Bundan əvvəlki aylar heç vaxt yoxlanmayacaq. Tarix sonra DƏYİŞDİRİLMİR.",
         "back": "Geri",
         "confirm": "Təsdiq edirəm",
-        "done": "Maaş uçotu {{month}} {{year}}-dən başlayır"
+        "done": "Maaş uçotu {{month}} {{year}}-dən başlayır",
+        "duplicate": "Bu bağın başlanğıc ayı artıq yazılıb.",
+        "window": "{{min}} – {{max}} arası ay seçin."
       }
     }
   },

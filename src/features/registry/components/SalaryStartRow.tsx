@@ -2,7 +2,7 @@ import { Check } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSetSalaryStartMutation, type FarmSettingsFull } from '@/features/farm-scope';
-import { errorMessageKey } from '@/shared/api';
+import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDateTime } from '@/shared/lib/format';
 import { ConfirmDialog, Input, toast } from '@/shared/ui';
@@ -14,6 +14,22 @@ const thisMonth = () => {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 };
+
+/**
+ * The window of a 422 `3.16.5-salary-start` (`details {field: 'month', min, max}`, BE farm-settings.service.ts:424-430):
+ * a month after the orchard's current one or more than 36 before it; null for any other error.
+ */
+function salaryWindowOf(error: unknown): { min: string; max: string } | null {
+  if (!isApiError(error) || error.code !== 'VALIDATION' || error.rule !== '3.16.5-salary-start')
+    return null;
+  const { details } = error;
+  if (typeof details !== 'object' || details === null) return null;
+  const min = 'min' in details ? details.min : null;
+  const max = 'max' in details ? details.max : null;
+  return typeof min === 'string' && MONTH.test(min) && typeof max === 'string' && MONTH.test(max)
+    ? { min, max }
+    : null;
+}
 
 /**
  * «Maaş uçotunun başlanğıc ayı» (P:10009-10014, P:4042-4047, P:16875-16877; S3 RS4b): per orchard, the Sahib's only,
@@ -38,11 +54,18 @@ export function SalaryStartRow({
   const mutation = useSetSalaryStartMutation();
   const [draft, setDraft] = useState('');
   const [isAsking, setIsAsking] = useState(false);
+  /** The backend's window after a 422 (the device cannot know the orchard's 36 months back). */
+  const [windowError, setWindowError] = useState<string | null>(null);
   const monthText = (month: string) => ({
     month: t(`finance.salary.months.m${month.slice(5, 7)}` as 'finance.salary.months.m01'),
     year: month.slice(0, 4),
   });
+  const monthName = (month: string) => {
+    const { month: name, year } = monthText(month);
+    return `${name} ${year}`;
+  };
   const isFuture = MONTH.test(draft) && draft > thisMonth();
+  const fieldError = isFuture ? t('registry.settings.salaryStart.future') : windowError;
   const canAsk = MONTH.test(draft) && !isFuture;
 
   const control = () => {
@@ -72,10 +95,13 @@ export function SalaryStartRow({
           <Input
             type="month"
             aria-label={t('registry.settings.rows.salaryStart.label')}
-            aria-invalid={isFuture || undefined}
+            aria-invalid={fieldError ? true : undefined}
             max={thisMonth()}
             value={draft}
-            onChange={(event) => setDraft(event.target.value)}
+            onChange={(event) => {
+              setDraft(event.target.value);
+              setWindowError(null);
+            }}
             className="min-h-11 w-[170px] rounded-lg text-[13px]"
           />
           {/* «Təsdiqlə…» (P:10014): #cbd5e1 not-allowed until a valid month, then #16a34a. */}
@@ -91,9 +117,9 @@ export function SalaryStartRow({
             {t('registry.settings.salaryStart.ask')}
           </button>
         </div>
-        {isFuture && (
+        {fieldError && (
           <p role="alert" className="mt-[5px] text-[11.5px] text-danger">
-            {t('registry.settings.salaryStart.future')}
+            {fieldError}
           </p>
         )}
         <ConfirmDialog
@@ -112,7 +138,24 @@ export function SalaryStartRow({
                 setDraft('');
                 toast.success(t('registry.settings.salaryStart.done', monthText(draft)));
               },
-              (failure: unknown) => toast.error(t(errorMessageKey(failure))),
+              (failure: unknown) => {
+                const bounds = salaryWindowOf(failure);
+                if (bounds) {
+                  setIsAsking(false);
+                  setWindowError(
+                    t('registry.settings.salaryStart.window', {
+                      min: monthName(bounds.min),
+                      max: monthName(bounds.max),
+                    }),
+                  );
+                } else if (isApiError(failure) && failure.code === 'DUPLICATE') {
+                  // Another tab wrote a month meanwhile: the re-read shows it (the row turns to text).
+                  setIsAsking(false);
+                  toast.error(t('registry.settings.salaryStart.duplicate'));
+                } else {
+                  toast.error(t(errorMessageKey(failure)));
+                }
+              },
             )
           }
         >

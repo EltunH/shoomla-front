@@ -103,7 +103,8 @@ describe('RS4b section and pay schedule (P-1 .. P-5, Q341 a)', () => {
     );
     fireEvent.click(within(group).getByRole('button', { name: '2 həftəlik' }));
     await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(bodies).toEqual([expect.objectContaining({ farmId: 'f1', payPeriod: 'BIWEEKLY' })]);
+    // BW8d3: the backend's name (`wagePayPeriod`, openapi `UpdateFarmSettingsRequestDTO`).
+    expect(bodies).toEqual([expect.objectContaining({ farmId: 'f1', wagePayPeriod: 'BIWEEKLY' })]);
   });
 
   test('day pick «B.» stores Sunday as 0; toast «İşçi ödəniş günü: B.»', async () => {
@@ -120,7 +121,8 @@ describe('RS4b section and pay schedule (P-1 .. P-5, Q341 a)', () => {
     );
     fireEvent.click(within(group).getByRole('button', { name: 'B.' }));
     expect(await screen.findByText('İşçi ödəniş günü: B.')).toBeTruthy();
-    await waitFor(() => expect(bodies).toEqual([expect.objectContaining({ payDay: 0 })]));
+    // BW8d3: `wagePayWeekday` on the wire; the mock keeps its own `payDay` inside.
+    await waitFor(() => expect(bodies).toEqual([expect.objectContaining({ wagePayWeekday: 0 })]));
     expect(FARM_SETTINGS.f1?.payDay).toBe(0);
   });
 

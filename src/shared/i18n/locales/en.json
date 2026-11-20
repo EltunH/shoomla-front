@@ -1177,8 +1177,7 @@
       "errors": {
         "atLeastOne": "Enter a whole number of 1 or more.",
         "range": "Enter a whole number from {{min}} to {{max}}.",
-        "metres": "Enter a number above 0 (at most 2 decimals).",
-        "percent": "Enter a number from 0 to 100."
+        "metres": "Enter a number above 0 (at most 2 decimals)."
       },
       "rows": {
         "startPoint": {
@@ -1273,7 +1272,9 @@
         "text": "{{farm}}: salary accounting starts from {{month}} {{year}}. Earlier months will never be checked. The date CANNOT be changed later.",
         "back": "Back",
         "confirm": "I confirm",
-        "done": "Salary accounting starts from {{month}} {{year}}"
+        "done": "Salary accounting starts from {{month}} {{year}}",
+        "duplicate": "This orchard’s start month is already set.",
+        "window": "Pick a month from {{min}} to {{max}}."
       }
     }
   },
