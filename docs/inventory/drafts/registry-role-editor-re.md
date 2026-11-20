@@ -1,7 +1,8 @@
 # Inventory: registry - role editor (group RE): module levels, extra permission toggles, «Yeni rol» / «Rolu sil», per-farm matrix and role assignment, effective permissions (owner Q458 b, Müzakirə 2026-11-19 1a .. 1f)
 
-Status: draft (2026-11-20: inventory, behaviour tables, prototype live runs; not built, no tests yet). Group run order
-(repo `CLAUDE.md`): one question file for the group, then RE1 .. RE5 in order, one group gate.
+Status: RE group done (2026-11-20): RE1 .. RE5 built (`d8afd36`, `d920f66` + `8378ade`, `59d74e0`, `e4a667f`, `5fcd09e`), 92 rows;
+waits for the BW group gate (repo `CLAUDE.md` group run order). Group run order (repo `CLAUDE.md`): one question file
+for the group, then RE1 .. RE5 in order, one group gate.
 Scope: the «Rol – icazə matrisi» card of Reyestr › «Sistem girişi & Rollar» (today read-only, RS3b) becomes the editor
 the owner asked for: per farm, per role and module a level «Görmür / Baxır / Tam» plus «əlavə icazə» toggles, new and
 deleted roles, the role of a user per farm, a new farm's defaults and «başqa bağdan köçür», and the app reading every
@@ -545,6 +546,82 @@ hard-coded `MATRIX` and role lists (code paths 3, 4).
 | RE5-16 | Tənzimləmələr writes                                                     | follow the role's Reyestr level and the API (Q448 note); default per Q-RE-11                                                                                                          | Q448; AN-271; `registry/permissions.ts:20-24`                      | RE5-16           |
 | RE5-17 | the Sahib changes a level while the Operator is signed in                | Q-RE-12 default a: the Operator's app reads the permissions again on the next page load, farm switch or window focus; a write the API refuses (403) shows the error and re-reads them | Q-RE-12; prototype applies at once in one browser (P:8586)         | RE5-17           |
 | RE5-18 | every test and mock that used `moduleAccess` / role lists                | mocks answer effective permissions from the per-farm store; tests seed permissions, not role codes                                                                                    | code paths 3, 4, 7                                                 | suite            |
+
+### RE5 built (2026-11-20)
+
+Rows RE5-1 .. RE5-18 built (`5fcd09e`; bundle limit 926 -> 929 in its own commit `50961ab`, 926.7 KB, Q500 b) on the
+«Tövsiyəm» of Q481 a, Q482 a, Q488 a, Q489 a, Q490 a, Q491 a, Q492 a and Q575 c; new owner questions Q578 (built a:
+Tənzimləmələr stay the Sahib's), Q579 (built a: a raised level widens the role lists) and Q580 (not built: the four
+non-Reyestr «Silə bilər» toggles). Tests `src/test/contractRE5.test.tsx` (25, seen red 21/25 on the code before: the four
+that held are today's rights, RE5-5's Quba side, the Menecer farm of the per-farm user, RE5-7 and the Q575 c Mühasib
+row; RE5-6 was seen red with a 401 account, then moved to `baxis@` without a second red run), the six-role parity test
+`src/test/permsParityRe5.test.tsx` (12: nav, landing and every right of the six system roles on Quba equal those
+printed from the code at `37e31bc` before the change; the new `canSetRate` and `canLockForward` excluded), live run
+`scripts/parity/s3-bw/re5-app.mjs` (`out/re5-app-{1280,390}.txt`). After `5fcd09e`: `npm run test` 188 files / 2982
+tests green, `npm run e2e` 42 / 42 on the first run.
+
+API: AN-314 (`/me` `permissions: [{farmId, role, modules, toggles}]`, pending BR-13); AN-313's refusal code is now
+`FORBIDDEN_SCOPE`. No new request drift (a response key). App: `features/auth/permissions.ts` holds `accessOf` (the header
+farm's entry, every farm's under «Bütün bağlar», the Sahib's every right, the role's defaults while `/me` sends no
+`permissions`), `levelIn` / `canSee` (a module shows when one covered farm shows it, RE5-5), `allows` (a read on one
+covered farm, a write on every one), `allowsOn`, `allowsToggle`, `isOwner`, `landingModule(access)`; `useAccess`,
+`RequireModule` (moved from auth: it reads the header farm), `landingAccessOf`, `useRereadOnFarmSwitch` in farm-scope; every
+per-feature helper takes the access instead of the role code; `MATRIX` became `DEFAULT_LEVELS` and the mock's toggle
+layout / defaults moved to the app (`TOGGLES`, `DEFAULT_TOGGLES`), both used only as the new-farm seed, the fallback and
+the default the role lists were written for. Mock: `guard` is async and takes the farm of the request (the query, the
+body, else the record's farm found by its id in the mock store), decides with the same `allowsOn` / `toggleOn` as the app,
+under «Bütün bağlar» lets a read cover only the farms that allow it (`userFromRequest` then answers the account with
+those farms and its role on the request's farm) and a write only when every farm allows it; options `toggle`, `money`,
+`module`, `farmId`; `toggleOnRequest`, `seesMoney` by «Pul məbləğlərini görür»; `/me` `permissions` (`permissionOf`,
+`accessOn`); the toggles gate the cancel, the PHI resolve, the plan rate (422 `3.6.4-rate`), the salary (403
+`3.10.5-pending-salary`), the lock forward (next to the person grant) and the Reyestr deletes of parties, categories and
+staff; every mock 403 is `FORBIDDEN_SCOPE` and `FORBIDDEN` left the app's error codes (cmp-core #7; the login form reads
+the deactivated rule on `FORBIDDEN_SCOPE`, cmp-core #8). `/me` is read again after any 403 (query and mutation caches), on
+a header farm switch and on a return to the window (Q492 a). Flipped, same intent unless named: `contractBW8d4` D4-1
+(`/me` keys + `permissions`); `contractRE4` RE4-15 (the created role now lands on Sahə işləri and reads its field work;
+the role matrix stays 403; intent changed by RE5-6, Q490 a); `registryRolesRs3b` (`moduleAccess` -> `defaultLevel`);
+`fieldWorkRoles` / `finance` (a served or asserted 403 code `FORBIDDEN` -> `FORBIDDEN_SCOPE`, cmp-core #7); RE3 comment.
+
+Live (app, `npx vite`; prototype owner data, `scripts/parity/s3-re/out/re-proto-{1280,390}-effect.txt`, re-run today):
+the prototype's effect run in the app (Operator · Texnika Tam, Sahə işləri Baxır, Maliyyə Baxır on Quba, the Operator
+signs in): nav «Sahə işləri, Materiallar & Anbar, Maliyyə, Suvarma & Göllər, Texnika» = E2, lands on Sahə işləri = E2b,
+Sahə işləri the banner verbatim and no write button = E3 / E3b, Maliyyə «İxrac» = E4; see the deviations for E4's banner
+and E5's money. The created role (Bağlar & Torpaq Baxır, Materiallar Tam, set up and given to Nigar through the UI) lands
+on /orchards with exactly those two modules, the banner on Bağlar & Torpaq and «Alış», «Sayım» on Materiallar on Quba,
+none under «Bütün bağlar». The per-farm user (Tural: Quba Menecer, Şamaxı Baxış, through the user form) sees the twelve
+modules on both farms; on Quba no banner and the writers' buttons, on Şamaxı the banner on Bağlar & Torpaq, Əkmələr, Sahə
+işləri, Materiallar and Reyestr and no write button. Every seed user's nav, landing and controls per header farm are in
+the outputs; every seed user and both setups: no 4xx, no console error, no page overflow at 1280 and 390. RE1 .. RE4 live
+scripts re-run: RE1 identical, RE2 / RE3 only tokens and ids; RE4 the user form's «Rol» select 6 .. 8 px lower (412 ->
+418 / 420 at 1280 over two re-runs, 406 -> 413 at 390: measured while the dialog opens, it moves run to run) and the
+copy's toast still on screen at the create; the committed outputs are kept.
+
+Deviations:
+
+- RE5-D1 `MATRIX` and the role lists are not gone (RE5-1 row text): they stay as the backend's rules at the default
+  levels (the Mühasib writes parties with Reyestr «Baxır», the Menecer writes no finance record but wages, the Sahib's own
+  actions), the levels and toggles narrow or widen them (Q579). AN-314 asks the backend for the resolved rights per action
+  so the app can drop them.
+- RE5-D2 Created roles: a level adds the reads / writes the system roles hold at that level by default; the reads other
+  screens make of a module the role does not see (the pickers: a list a role without the module reads) pass too; the
+  Sahib's own endpoints (roles, users, settings, season close, catalogue delete) never.
+- RE5-D3 Only the Reyestr «Silə bilər» gates deletes (parties, categories, staff); the catalogue deletes stay the
+  Sahib's; the four other «Silə bilər» toggles change nothing yet (Q580).
+- RE5-D4 RE5-16: Tənzimləmələr writes stay the Sahib's (no toggle opens them, Q578 a), against the row's «follow the
+  Reyestr level».
+- RE5-D5 Money follows «Pul məbləğlərini görür» (Q488 a): the prototype's Operator with Maliyyə «Baxır» sees money (E5,
+  P:7871), the app's does not until the toggle is on.
+- RE5-D6 The app's Maliyyə has no read-only banner for a «Baxır» role (pre-existing, every view role today); the
+  prototype shows it (E4).
+- RE5-D7 RE5-5's draft cites «Q-RE-9 default a»; Q-RE-9 is the lock delegate (Q489). The rule built is the row's text
+  (a module in the nav when one covered farm shows it; writes off under «Bütün bağlar»). A per-farm user cannot pick
+  «Bütün bağlar» (`farmRoles` only with picked farms, Q486 a), so the case is an all-farms role whose levels differ per
+  farm.
+- RE5-D8 After a sign-out and a sign-in in the same tab the app returns to the last page (RequireAuth `from`), not the
+  landing module (the per-farm user landed on /materials in the live run; pre-existing).
+- RE5-D9 A write the mock cannot place on a farm (no farm in the query or body and no record with a farm) needs every
+  farm of the user (least privilege); a per-farm user's write on such an organisation-wide record (e.g. a unit) is
+  refused unless every farm allows it.
 
 ## Live check plan
 

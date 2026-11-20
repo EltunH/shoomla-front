@@ -2069,6 +2069,8 @@ yoxlanıb, 1280 / 390). Hamısında «Built: hələ yox» — RE slice-ları bu 
   Built: a (RE3, 2026-11-20): «Bütün bağlar»da «Yeni rol» düyməsi də sönükdür.
   Built: a (RE4, 2026-11-20): «Bütün bağlar»da «Başqa bağdan köçür» düyməsi də sönükdür; bir bağın matrisi o biri
   bağa təsir etmir.
+  Built: a (RE5, 2026-11-20): istifadəçinin ekranı başlıqdakı bağın icazələri ilə açılır; «Bütün bağlar»da modul
+  bağlardan birində görünürsə menyuda var, yazı düymələri isə yoxdur (yazı hər bağda icazə istəyir).
 - Cavab:
 
 ### Q482 - Yeni rol: adı təşkilat üzrə, icazələri bağ üzrə
@@ -2079,6 +2081,7 @@ yoxlanıb, 1280 / 390). Hamısında «Built: hələ yox» — RE slice-ları bu 
 - Tövsiyəm: a (istifadəçiyə bağ-bağ rol verəndə eyni rol bir neçə bağda lazımdır). Built: a (RE3, 2026-11-20): rol
   təşkilatın siyahısına düşür, hər bağın matrisində «·» (Görmür) sütunu olur, istifadəçi formasında sistem rollarından
   sonra, «Sahib»dən əvvəl çıxır; silinəndə bütün bağlardan gedir.
+  Built: a (RE5, 2026-11-20): yaradılmış rolun istifadəçisi o bağdakı səviyyələrlə işləyir (Baxır = oxu, Tam = yazı).
 - Cavab:
 
 ### Q483 - «Əlavə icazə»lər hansı modulun altında
@@ -2137,6 +2140,9 @@ yoxlanıb, 1280 / 390). Hamısında «Built: hələ yox» — RE slice-ları bu 
   məbləğləri görür (məs. Operator sürücünün haqqını, BR-20); b) düymə yalnız Maliyyə ≥ Baxır olanda işləyir.
 - Tövsiyəm: a. Built: a (RE2, 2026-11-20): Maliyyə «Görmür» olsa da düymə açıqdır; default Mühasib, Menecer, Baxış açıq,
   Operator və Aqronom bağlı. Məbləğlərin gizlənməsi RE5-dədir.
+  Built: a (RE5, 2026-11-20): məbləğlər (sahə işi haqqı, material qiyməti və dəyəri, pul faylları ixracı) yalnız bu
+  düymə o bağda açıq olanda görünür; mock da pulu yalnız onda göndərir. Prototipdən fərq: prototipdə Maliyyə «Baxır»
+  olan Operator pulu görür (P:7871), app-də düymə açılmayınca görmür.
 - Cavab:
 
 ### Q489 - «Dövrü bağlaya bilər» və şəxsi səlahiyyət
@@ -2146,6 +2152,8 @@ yoxlanıb, 1280 / 390). Hamısında «Built: hələ yox» — RE slice-ları bu 
   irəli çəkir, açmaq Sahibdədir; b) yalnız rol düyməsi; c) yalnız şəxsi səlahiyyət.
 - Tövsiyəm: a. Built: a (RE2, 2026-11-20): rolda «Dövrü bağlaya bilər» düyməsi (default hamıda bağlı), «Kassa icazəsi»
   pəncərəsindəki şəxsi səlahiyyət dəyişmədi; düymənin təsiri RE5-dədir.
+  Built: a (RE5, 2026-11-20): düymə açıq olan rol dövr kilidini yalnız irəli çəkir (şəxsi səlahiyyət kimi), açmaq
+  Sahibdə qalır.
 - Cavab:
 
 ### Q490 - Rol bəzi və ya bütün bağlarda heç nə görmürsə giriş
@@ -2155,6 +2163,8 @@ yoxlanıb, 1280 / 390). Hamısında «Built: hələ yox» — RE slice-ları bu 
 - Tövsiyəm: a. Built: a (RE4, 2026-11-20): mock giriş yalnız heç bir bağda modul görməyəndə prototip mətni ilə rədd
   edir (yaşıl toast); `/me` yalnız modul görünən bağları verir. Yaradılmış rolun girişdən sonrakı modulları və ilk
   açılan səhifə RE5-dədir (o vaxta qədər app belə rolu girişdə öz mətni ilə saxlayır).
+  Built: a (RE5, 2026-11-20): yaradılmış rol daxil olur və başlıqdakı bağda ilk görünən modulda açılır; app-in öz
+  rəddi götürüldü.
 - Cavab:
 
 ### Q491 - Menecerin default icazələri
@@ -2167,6 +2177,7 @@ yoxlanıb, 1280 / 390). Hamısında «Built: hələ yox» — RE slice-ları bu 
   hər modulda Tam; əlavə icazələr (PHI, maaş, dövr, Tənzimləmələr) RE2 / RE5-də. Built: a (RE2, 2026-11-20): mock-da
   Menecerin günlük haqqı, planı ləğv, PHI, pul və torpaq / əkmə / material silmə düymələri açıq; maaş, dövr, maliyyə və
   Reyestr silmə bağlı. Tənzimləmələr RE5-dədir.
+  Built: a (RE5, 2026-11-20): Tənzimləmələr yazısı Sahibdə qaldı (onu açan düymə yoxdur: Q578).
 - Cavab:
 
 ### Q492 - Dəyişiklik daxil olmuş istifadəçiyə nə vaxt çatır
@@ -2174,7 +2185,8 @@ yoxlanıb, 1280 / 390). Hamısında «Built: hələ yox» — RE slice-ları bu 
 - Kontekst: prototipdə dərhal (bir brauzer, P:8586).
 - a) növbəti səhifə yüklənməsində, bağ dəyişəndə, pəncərəyə qayıdanda və hər 403-dən sonra; b) hər sessiyaya push
   kanalı (websocket).
-- Tövsiyəm: a (backend-də push kanalı yoxdur). Built: hələ yox.
+- Tövsiyəm: a (backend-də push kanalı yoxdur). Built: a (RE5, 2026-11-20): `/me` səhifə yüklənəndə, başlıqda bağ
+  dəyişəndə, pəncərəyə qayıdanda və hər 403 cavabından sonra yenidən oxunur.
 - Cavab:
 
 ## BW8b reyestr kataloqları backend kontraktına keçir — 2026-11-20
@@ -2274,6 +2286,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   Built: b — RE1 ümumi limiti 918 -> 920 KB qaldırdı (`6a5dcfe`, 918,6 KB; 2026-11-20).
   Built: b — RE3 ümumi limiti 920 -> 923 KB qaldırdı (`c278d3b`, 921,9 KB; 2026-11-20).
   Built: b — RE4 ümumi limiti 923 -> 926 KB qaldırdı (`fc847e3`, 924,1 KB; 2026-11-20).
+  Built: b — RE5 ümumi limiti 926 -> 929 KB qaldırdı (`50961ab`, 926,7 KB; 2026-11-20).
 - Cavab:
 
 ### Q506 - Backend-in TARA maliyyə kateqoriyasının Azərbaycanca adı
@@ -3041,6 +3054,8 @@ slice-lar bu tövsiyələrlə qurulacaq.
   Built: c (RE2-Q575c, 2026-11-20): mock-da «Maaşı dəyişə bilər» və Reyestr «Silə bilər» «Tam» qaydasından çıxdı
   (`8378ade`); yeni bağda Mühasibdə ikisi də açıqdır, Reyestr səviyyəsi düşəndə bağlanmır; Baxış və digər rollarda
   bağlı başlayır, amma Reyestr «Tam» olmadan da açıla bilir.
+  Built: c (RE5, 2026-11-20): düymələr indi əməliyyatı idarə edir; Mühasib Reyestr «Baxır» ilə tərəf yazır, silir və
+  maaşı dəyişir (test «Q575 c»); Reyestr «Silə bilər» bağlananda silmə düyməsi gedir, mock 403 qaytarır.
 - Cavab:
 
 ## RE3 «Yeni rol» və «Rolu sil» — 2026-11-20
@@ -3066,4 +3081,40 @@ slice-lar bu tövsiyələrlə qurulacaq.
   seçirsiniz.
 - Tövsiyəm: a (seçimi siz etmisiniz, app heç nə uydurmur; bugünkü forma ilə eyni axın qalır). Default: a.
   Built: a (RE4, 2026-11-20).
+- Cavab:
+
+## RE5 app icazələri API-dən oxuyur — 2026-11-20
+
+### Q578 - Tənzimləmələri Sahibdən başqa kim dəyişə bilər?
+
+- Kontekst: Q448 qeydiniz Tənzimləmələrin Reyestrin içində olduğunu deyir, Q491 a «Sahib açana qədər bağlı» deyir; amma
+  rol pəncərəsində Tənzimləmələri açan düymə yoxdur (Q483 a yeddi düymə). Menecerin Reyestr səviyyəsi «Tam»dır, ona görə
+  «səviyyəyə görə» qayda Menecerə Tənzimləmələri dərhal açardı (BW4, Q340 b ilə ziddir).
+- a) indiki kimi: Tənzimləmələr yalnız Sahibdə; açmaq üçün sonra ayrıca qərar; b) Reyestr altında səkkizinci düymə
+  «Tənzimləmələri dəyişə bilər» (default hamıda bağlı), Sahib bağ-bağ açır; c) Reyestr «Tam» olan hər rol yazır.
+- Tövsiyəm: a (b yeni backend sahəsi istəyir, BR-10-a əlavə olunmalıdır; c Q340 b-ni pozur). Default: a.
+  Built: a (RE5, 2026-11-20).
+- Cavab:
+
+### Q579 - Sistem rolunun səviyyəsi default-dan yuxarı qaldırılanda nə açılır?
+
+- Kontekst: prototipdə yazı yalnız səviyyədən asılıdır (Tam = yaz, P:8587). App-də hər modulun yazı qaydası rol üzrədir
+  (məs. Maliyyə: Sahib və Mühasib; Menecer yalnız əmək haqqı ödəyir, AC-7). RE5-də: Sahib bir rolu modulda «Tam»a
+  qaldıranda həmin rol o modulda default-da «Tam» olan digər rolların yazılarını alır (məs. Aqronom Materiallar «Tam» →
+  «Alış», «Sayım»); yalnız Sahibin öz əməliyyatları (mövsüm bağlamaq, dövr kilidini açmaq, kataloq silmək,
+  Tənzimləmələr) heç vaxt açılmır; səviyyə endiriləndə yazı gedir.
+- a) belə qalır; b) qaldırmaq yalnız menyunu və oxunu açır, yazı rolun öz qaydası ilə qalır; c) yazı yalnız səviyyəyə
+  görə (prototip kimi), rol qaydaları (Menecer maliyyə, Mühasib Reyestr) da götürülür.
+- Tövsiyəm: a (sizin «istədiyi rola istədiyi icazəni verə bilər» cavabınıza (Q447) ən yaxındır və bugünkü default-ları
+  dəyişmir; c Mühasibin Reyestr yazısını, Menecerin maliyyə qaydasını pozur). Default: a. Built: a (RE5, 2026-11-20).
+- Cavab:
+
+### Q580 - Bağlar & Torpaq, Əkmələr, Materiallar və Maliyyə altındakı «Silə bilər»
+
+- Kontekst: RE2 bu dörd modulun altında «Silə bilər» düyməsini göstərir (Q483 a); RE5 Reyestr «Silə bilər»i silmə
+  əməliyyatlarına bağladı, bu dördü isə hələ heç nəyi idarə etmir: o modullarda silmə bu gün yazı hüququ ilə gedir
+  (Menecerdə açıq default ilə eynidir, ona görə bu gün fərq görünmür). Düyməni bağlamaq hələ silməni götürmür.
+- a) növbəti dilimdə hər modulun silmələrinə bağlansın (kvartal arxivi, əkmənin silinməsi, tara növü / Ziyan silmə,
+  maliyyə sətri); b) bu dörd düymə götürülsün, silmə yazı ilə qalsın.
+- Tövsiyəm: a (düymə görünür, Sahib onun işlədiyini gözləyir). Default: a. Built: hələ yox (RE5 yalnız Reyestr).
 - Cavab:
