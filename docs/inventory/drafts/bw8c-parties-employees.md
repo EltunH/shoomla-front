@@ -1,6 +1,6 @@
 # BW8c - Parties, employees and cash permissions move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20). BW8c1, BW8c2 and BW8c3 built 2026-11-20 (see «BW8c1» .. «BW8c3» below); BW8c4 not built. Written while another
+Status: draft (2026-11-20). BW8c1 .. BW8c4 built 2026-11-20 (see «BW8c1» .. «BW8c4» below). Written while another
 agent may edit `src/`: every `src/` line number below was read on 2026-11-20 from the working tree (with
 `src/features/finance/*` and `src/features/materials/*` files modified and uncommitted); grep again before editing.
 
@@ -378,6 +378,38 @@ slice).
 | C3-17 | Manager deletes (mock), Accountant deletes                               | Manager 403; Accountant 200                                                                                                                                                           | `rbac-matrix.ts:180`, `:225`                      | C3-17 |
 
 ### BW8c4 - cash permissions and the payer / receiver flags (15 rows; drift d17)
+
+**Built 2026-11-20 (BW8c4):** all 15 rows, tests `src/test/contractBW8c4.test.tsx` (test name = row id; 17 tests written
+first: 13 red on the code before the slice, 4 already held: C4-1 and C4-2 (the flags were mapped in BW8c3), C4-8, C4-14
+(the invalidation set was there)), live run `scripts/parity/s3-bw/bw8c4-app.mjs` (outputs
+`scripts/parity/s3-bw/out/bw8c4-app-*.txt`). Verify step 1: d17 is a `route` entry (the guard passes every route), so
+taking it out first failed nothing (registryKassaRs3a, registryUsersRs3a, apiContractBw8a: 78 green). Owner questions on
+their «Tövsiyəm»: Q512 a (the pickers list employees only; `GET /v1/users/cash-persons` is not read, so the mock does not
+serve it), Q513 a (d17 removed here; the BW8d draft lists #17 as done by BW8c4), Q328 b (taking away asks first, as
+before), Q494 a (the users row's `cash[]` stays a BR-71 extra, «—» without it). `cashPermissionsApi.ts`: one mutation sends
+both flags (the changed one, the other as shown) to `PUT /v1/employees/{id}/cash-permission` (answer the employee row
+through `staffRowSchema`) or `PUT /v1/users/{id}/cash-permission` (answer `UserCashPermissionResponseDTO`), bodies typed
+`ApiBody`; `useUserCashFarms` reads `GET /v1/users/{id}/cash-permission?farmId` per scope orchard (keys under
+`usersKeys.all`, so a write refetches them), the user dialog's switches wait while it loads and show
+`registry.kassa.errors.read` if a read fails. A 422 `3.10.5-inactive` / `3.2.5-inactive` toasts
+`registry.kassa.errors.inactive` (new key az + en). R-53 refusals: `isFieldRefusal` (`src/shared/api/ApiError.ts`) takes
+a 422 VALIDATION or a 403 FORBIDDEN_SCOPE rule R-53 as a field error in the expense, capex, income and purchase forms
+(expense / capex text `finance.expenseForm.errors.noCashPermission`, new); `errorMessageKey` gives any other form's toast
+`common.errors.noCashPermission` (new) instead of «no access» (field-work completion, tara). Mock: `handlers/cashPermissions.ts`
+deleted; `handlers/employees.ts` serves the employee route (Owner only, else 403 FORBIDDEN_SCOPE; the row of the body's
+orchard or 404; 422 `3.10.5-inactive`; the same flags again change no `updatedAt`); `handlers/users.ts` serves the GET /
+PUT (Owner only; 404 for a user or an orchard outside the organisation; 422 `3.2.5-inactive`, `R-53` for an owner on
+both, `3.2.5-scope`); `respond.ts` `noCashGrant` answers 403 FORBIDDEN_SCOPE rule R-53 `details {field, employeeId,
+direction}` for the purchase payer (+ beh), the income receiver and the tara deposit person (no person stays 422 R-26).
+Drift removed: d17 (1). Flipped tests (same intent, the backend's route and refusal): registryKassaRs3a I-20 x4 (the PUT
+path), the mock rules test (the per-person route; another orchard is 404, not 422 `R-53-farm`), I-23 (the new body);
+registryUsersRs3a «a «Bütün bağlar» user …» (the PUT path) and «kassa for a user …» (rules `3.2.5-scope`, `R-53`);
+materialsTaraDepositBw3b T-23 (the person without the grant is 403 R-53). Deviations: C4-2 is tested on the cash
+operation's «Qəbul edən» (the same `canReceive` filter as the income drawer; the income drawer's own R-53 field error is
+the existing financeIncomeStock I-14); C4-12 on the purchase drawer (the mock refuses there; the expense mock has no R-53
+check, the expense / capex branches are the same `isFieldRefusal` line); `GET /v1/users/cash-persons` not mocked (no
+reader, Q512 a). Live run note: in the dev build a system user's dialog reads each orchard twice on open (React
+StrictMode remounts the observer and the aborted first read is sent again; not in the production build).
 
 | #     | input / action                                                                  | expected result                                                                                                                                                            | source                                            | test  |
 | ----- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ----- |

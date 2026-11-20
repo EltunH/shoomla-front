@@ -2248,6 +2248,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   b) indiki kimi: hər böyümədə ayrıca commit-lə limit qaldırılır.
 - Tövsiyəm: a (limit istifadəçinin yüklədiyini qorumaq üçündür; mock-un böyüməsi real böyüməni gizlədir). Built: b
   (dəyişməyib — limit qaydası sizindir). Built: b — BW8c2 ümumi limiti 912 -> 914 KB qaldırdı (`62195ec`, 911,7 -> 912,7 KB; 2026-11-20).
+  Built: b — BW8c4 ümumi limiti 914 -> 916 KB qaldırdı (`89d6057`, 913 -> 914,1 KB; 2026-11-20).
 - Cavab:
 
 ### Q506 - Backend-in TARA maliyyə kateqoriyasının Azərbaycanca adı
@@ -2357,14 +2358,15 @@ Mənbə: `docs/inventory/drafts/bw8c-parties-employees.md` (67 sətir), `docs/in
 
 - Kontekst: backend-də ödəyən flag-i işçidədir (`cashPay` / `cashReceive`) (BW8c qaralaması).
 - a) sistem istifadəçiləri sonrakı slice-da; b) indi.
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (BW8c4, 2026-11-20; ödəyən / qəbul edən seçimləri yalnız işçiləri göstərir, onların
+  `cashPay` / `cashReceive` flag-i ilə; `GET /v1/users/cash-persons` hələ oxunmur).
 - Cavab:
 
 ### Q513 - Kassa icazəsi drift qeydinin slice-ı
 
 - Kontekst: `PUT /cash-permissions` BW8d kimi işarələnib, amma şəxs icazəsidir (BW8c qaralaması).
 - a) BW8c4-ə keçir; b) BW8d-də qalır.
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (BW8c4, 2026-11-20; köhnə yol silindi, icazə şəxs yolları ilə yazılır).
 - Cavab:
 
 ### Q514 - İlkin qalıq sətrində tərəfin adı
