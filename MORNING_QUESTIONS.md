@@ -2180,7 +2180,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   (422).
 - a) yollar çağırılmağa davam edir, mock cavab verir; cavab yoxdursa «—», təsirsiz silmədə sadə təsdiq, əl norması
   yalnız oxunur «—»; b) belə idarə elementləri BR gələnə qədər «tezliklə»; c) oxu üçün a, yazı üçün b.
-- Tövsiyəm: a (Q455 qeydinizdəki qayda: «—», forma işləyir, heç nə səssiz itmir). Built: hələ yox.
+- Tövsiyəm: a (Q455 qeydinizdəki qayda: «—», forma işləyir, heç nə səssiz itmir). Built: a (BW8b1, 2026-11-20).
 - Cavab:
 
 ### Q495 - İş növü və material formasında «+ Yeni vahid»
@@ -2196,7 +2196,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
 - Kontekst: backend 8 vahid yaradır, «dəst» yoxdur (`registry-seed.constant.ts:18-27`); app-də 9-cu sistem vahidi
   prototipin material seçimindən gəlir (Q346, P:16333).
 - a) backend-dən «dəst» sistem sətri istənir (yeni AN); b) «dəst» sistem sətri olmur, bağ özü əlavə edir.
-- Tövsiyəm: b (vault-un statik vahidləri backend-in siyahısıdır; ad bir dəfə yazılır). Built: hələ yox.
+- Tövsiyəm: b (vault-un statik vahidləri backend-in siyahısıdır; ad bir dəfə yazılır). Built: b (BW8b1, 2026-11-20).
 - Cavab:
 
 ### Q497 - İtki səbəbinin adı: ən azı 3 yoxsa 2 hərf
@@ -2234,4 +2234,55 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   b) indiki kimi: hər böyümədə ayrıca commit-lə limit qaldırılır.
 - Tövsiyəm: a (limit istifadəçinin yüklədiyini qorumaq üçündür; mock-un böyüməsi real böyüməni gizlədir). Built: b
   (dəyişməyib — limit qaydası sizindir).
+- Cavab:
+
+## Z-20 kilid həvaləsi və Sahib bildirişi — 2026-11-20
+
+Mənbə: `docs/inventory/drafts/z20-lock-delegate-notice.md` (21 sətir; prototip canlı yoxlanıb). Built: hələ yox.
+
+### Q501 - Səlahiyyət çağırışının adı Z-20-də dəyişsin?
+
+- Kontekst: app `PUT /users/{id}/lock-manager {allowed}` və `lockManager` göndərir; backend
+  `PUT /v1/users/{id}/period-lock-delegate {enabled}` və `periodLockDelegate` gözləyir (cmp-core #9, #13).
+- a) Z-20-də (eyni funksiya); b) BW8d-də (istifadəçilər modulu backend-ə keçəndə).
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
+
+### Q502 - Sahib bildirişini harada görsün
+
+- Kontekst: Xəbərdarlıqlar ekranı hələ qurulmayıb; prototipdə bildiriş kilid modalında (P:3432) və xəbərdarlıqda
+  (P:14657) görünür.
+- a) indi yalnız kilid modalında, xəbərdarlıq Xəbərdarlıqlar slice-ı ilə; b) Xəbərdarlıqları indi qurmaq.
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
+
+### Q503 - Bildiriş hər bağ üçün ayrıca
+
+- Kontekst: backend bildirişi hər bağ üçün saxlayır.
+- a) bağda öz bildirişi; «Bütün bağlar»da hamısı, hər birinin öz «Gördüm»ü ilə («Gördüm» yazı sayılmır, Q479 a mane
+  olmur); b) yalnız konkret bağ seçiləndə.
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
+
+### Q504 - Kilidi geri çəkmə səbəbinin minimumu 5 yoxsa 3
+
+- Kontekst: prototip 5 simvol (AN-107), backend 3 hərf (`farm-settings.service.ts:209`; recheck finance#30 «backend
+  right»).
+- a) 3 (backend), bu slice-da; b) 5 qalır, backend-dən 5 istənir.
+- Tövsiyəm: a. Built: hələ yox.
+- Cavab:
+
+## AU pre-gate oxucu yoxlaması — 2026-11-20
+
+Mənbə: `docs/inventory/drafts/au-pregate-readers.md` (21 oxucu, 1280 / 390). İki fərq tapıldı (AU-R1, AU-R2);
+AU-R2 prototip kimi düzəlir (sual yoxdur), AU-R1 seçim istəyir.
+
+### Q505 - Söndürülmüş tərəfin adı formada yazılanda
+
+- Kontekst: söndürülmüş müştəri «Fermer Kooperativi» Gəlir formasında yazılanda toast «artıq var — mövcud müştəri
+  seçildi» deyir, amma sahə boş qalır (picker yalnız aktivləri göstərir, `usePartyPickerQuery.ts:12`). Prototipdə
+  söndürülmüş tərəf siyahıda yoxdur (P:7675-7677); backend ikinci eyni adı qəbul etmir.
+- a) «‹X› söndürülüb — Reyestrdə aktiv edin» mətni, heç nə seçilmir; b) söndürülmüş tərəf bu formada seçilir;
+  c) bu formadan aktiv etmək düyməsi.
+- Tövsiyəm: a (söndürülmüş sətir yeni seçimə təklif olunmur, R-25). Built: hələ yox (AU-fix slice-ı a ilə quracaq).
 - Cavab:
