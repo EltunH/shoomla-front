@@ -2349,7 +2349,7 @@ Mənbə: `docs/inventory/drafts/bw8c-parties-employees.md` (67 sətir), `docs/in
 
 - Kontekst: backend şablon CSV qəbul edir (`csv`, `partyType`), sətir-sətir created / skipped / 422 qaytarır (BW8c qaralaması).
 - a) uyğunlaşdırılmış sətirlər şablon CSV kimi göndərilir; torpaq sahibi və «Növ» mock əlavəsi qalır; b) import BR gələnə qədər «tezliklə».
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (BW8c2, 2026-11-20).
 - Cavab:
 
 ### Q512 - Sistem istifadəçiləri ödəyən seçimində
@@ -2370,7 +2370,7 @@ Mənbə: `docs/inventory/drafts/bw8c-parties-employees.md` (67 sətir), `docs/in
 
 - Kontekst: backend ilkin qalıq sətrində tərəf adı vermir (BW8c qaralaması).
 - a) bağın tərəflərindən id ilə birləşdirilir + AN-288; b) yalnız id.
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (BW8c2, 2026-11-20).
 - Cavab:
 
 ### Q515 - Backend-də olmayan tənzimləmələr
@@ -2663,4 +2663,305 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   `pending` gövdə qeydi olur (AN-75).
 - Tövsiyəm: b (Z-28 məlumat gələnə qədər heç nəyin dəyişmədiyini deyir; real backend-dən bu açar heç soruşulmur).
   Built: hələ yox.
+- Cavab:
+
+### Q542 - Tərəf importunun prototip qaydaları backend-də yoxdur
+
+- Kontekst: backend importu yalnız bunları yoxlayır: ad boş deyil, hər mətn ən çox 200 simvol; bağda istənilən növdə
+  olan ad ötürülür (EXISTS, OQ2 §49 Z-17) (`BE:src/modules/imports/services/party-import.service.ts`). Prototipin
+  qaydaları (ad 2..120 simvol, telefon formatı, başqa növdə olan ad = XƏTA) backend-də yoxdur; BW8c2-də mock backend kimi
+  işləyir, bu qaydalar import önizləməsindən çıxıb (`src/test/registryImportIm1b.test.tsx`).
+- a) qaydalar backend-ə sorğu (BR) kimi yazılır, gələnə qədər backend-in qaydası; b) backend-in qaydası qalır.
+- Tövsiyəm: a (Q442 b: qayda fərqi backend-ə sorğu olur). Built: mock backend-in qaydası ilə (BW8c2, 2026-11-20).
+- Cavab:
+
+## BW8h / BW8j materiallar, tara, maliyyə — 2026-11-20
+
+Mənbə: `docs/inventory/drafts/bw8h-materials-tara.md` (104 sətir; qaralamada H-Q1 .. H-Q7 = Q543 .. Q549),
+`docs/inventory/drafts/bw8j-finance-exports.md` (164 sətir; J-Q1 .. J-Q10 = Q550 .. Q559, J-Q12 .. J-Q24 = Q560 .. Q572;
+J-Q11 geri götürülüb və J-Q10-a birləşib, yəni Q559). Hər qaralamanın 12-ci bölməsi. Prototip bu qaralamalar üçün
+yenidən açılmayıb: P:sətirləri kod şərhlərindən götürülüb (qaralamaların 14-cü bölməsi). Hamısında Built: hələ yox —
+slice-lar bu tövsiyələrlə qurulacaq.
+
+### Q543 - Tara depoziti backend-in göndərmə / qaytarmasında
+
+- Kontekst: proqram taranı göndərəndə və ya geri alanda `depositQepik` və `depositPersonId` göndərir və kassaya yazır
+  (BW3b, `TaraReceiptForm.tsx:234-235`); siz depoziti real pul etmisiniz (Q460 a). Backend-in göndərmə / qaytarma
+  sorğusunda (`CreateTaraPartyMoveRequestDTO`) depozit açarı yoxdur (openapi; drift qeydi `contractDrift.ts:715-717`),
+  ona görə depozitli qəbzi real backend bütövlükdə 422 ilə rədd edir; BR-50 göndərilib (BW8h qaralaması).
+- a) sahə qalır; depozitsiz qəbz təmiz gedir, depozitli qəbz iki açarı aparır (mock kassaya yazır; real backend rədd
+  edir və aydın bildiriş «depozitsiz yazın» çıxır); b) depozit sahəsi BR-50-yə qədər «tezliklə»; c) qəbz depozitsiz
+  yazılır, depozit ayrıca kassa qeydi kimi (`POST /v1/payments`; bir əməliyyat deyil, tərəf üzrə açıq depozit heç yerdə
+  saxlanmır).
+- Tövsiyəm: a (Q460 a funksiyanı saxlayır; yalnız depoziti işlədən qəbz BR-50-ni gözləyir, heç nə səssiz itmir).
+  Built: hələ yox.
+- Cavab:
+
+### Q544 - Tara «Alış» pul bloku backend-də
+
+- Kontekst: forma Sərmayə qeydini yazılmış «Cəm məbləğ»dən (yoxdursa dəyərdən) «Nağd / Nisyə» ilə yazır; düymə
+  söndürüləndə və Menecer üçün pul qeydi yazmır (sizin Q3) (`TaraReceiptForm.tsx:196-202`, `:237-249`; koda görə
+  P:11632-11634, P:6244-6275). Backend-in tara alışı isə həmişə `unitPrice ≥ 1` istəyir, məbləği özü hesablayır,
+  CASH / BANK_TRANSFER / CREDIT qəbul edir və hər alış üçün, «Köhnə qeyd» (`retro`) daxil, Sərmayə (CAPEX) qeydi yazır
+  (`tara-purchase.service.ts:88-125`) (BW8h qaralaması).
+- a) blok növün vahid qiymətini göndərir («Cəm məbləğ» saxlamadan sonra backend-in məbləğini göstərir, əllə yazılan
+  cəm yoxdur); «Nağd» → CASH, «Nisyə» → CREDIT; düymə söndürülüb və Menecer → `retro: true` (kassasız Sərmayə qeydi,
+  yəni Q3-dəki «pul qeydi yoxdur» real backend-də AN-301-ə qədər belə olmur); AN-301 backend-dən yazılan cəmi və qeydsiz
+  alışı istəyir; b) «Alış» AN-301-ə qədər `pending` marşrutda (`/tara/receipts`) bu günkü gövdə ilə qalır (yalnız mock);
+  c) «Cəm məbləğ» yerinə «Qiymət (₼/vahid)» sahəsi.
+- Tövsiyəm: a (bu gün real backend-də işləyir; iki boşluq frontend-də məbləğ hesablamaq əvəzinə backend-ə gedir).
+  Built: hələ yox.
+- Cavab:
+
+### Q545 - Önbaxış (preview) olmayanda tara qəbz və sayım formaları
+
+- Kontekst: hər iki forma növ siyahısını, «Haradan» / «Hara» seçimlərini və qalıq sətrini önbaxışdan alır
+  (`taraApi.ts:219-259`, `:295-301`); BR-08 deyir ki, önbaxış olmayanda forma işlək qalır (Q455 qeydiniz). Real
+  backend-də bu önbaxışlar 404 qaytarır, ona görə formalar heç nə təklif etməzdi (BW8h qaralaması).
+- a) önbaxış alınmasa seçimlər backend oxumalarından gəlir (aktiv növlər, bağın tərəfləri, `/v1/tara/balances?typeId`-dən
+  saxlayanlar), «var» həmin qalıq sətridir, dəyər / «sonra» / artıq miqdar yoxlaması «—»; artıq miqdarı backend
+  saxlamada rədd edir; b) önbaxışlar gələnə qədər formalar «tezliklə».
+- Tövsiyəm: a (siyahı və seçim hesablama deyil; b real backend-də bütün tara yazmalarını bağlayır). Built: hələ yox.
+- Cavab:
+
+### Q546 - Tara jurnalında mətn axtarışı
+
+- Kontekst: «Axtar» `q` göndərir (`taraApi.ts:387-397`, `TaraJournal.tsx:198`). `GET /v1/tara-moves`-da `q` yoxdur
+  (göndərilsə 422), sətirlərdə ad yox, yalnız id var; BR-55 hər ikisini istəyir (BW8h qaralaması).
+- a) `q` göndərilmir; axtarış yüklənmiş sətirləri birləşdirilmiş adlar və qeyd üzrə süzür, yanında «yalnız yüklənmiş
+  sətirlərdə axtarır» izahı; b) axtarış qutusu BR-55-ə qədər «tezliklə»; c) proqram bütün səhifələri oxuyub süzür.
+- Tövsiyəm: a (növ / tip / tarix süzgəcləri backend-də qalır; c telefonda minlərlə sətir oxuya bilər). Built: hələ yox.
+- Cavab:
+
+### Q547 - Backend-in istədiyi, prototipin soruşmadığı səbəblər
+
+- Kontekst: tara növünü silmə təsdiqində səbəb yoxdur (`TaraView.tsx:202-250`, koda görə P:11739-11740); toplu qiymət
+  pəncərəsində də yoxdur (`BulkPriceDialog.tsx`). `DELETE /v1/tara-types/{id}` sorğuda `reason` (ən azı 3 hərf) istəyir;
+  `POST /v1/price-overrides` bağlanmış mövsümdə işlənmiş partiyanı `lateReason` (3+) olmadan 422 `R-07f` ilə rədd edir
+  (openapi; cmp M28) (BW8h qaralaması).
+- a) təsdiqə səbəb sahəsi (3+) əlavə olunur, toplu qiymət pəncərəsi isə 422 R-07f-dən sonra «Gecikmə səbəbi» sahəsini
+  göstərir; b) proqram səbəb kimi sabit sistem mətni göndərir; c) əməliyyatlar bu gün kimi qalır və real backend-də
+  alınmır.
+- Tövsiyəm: a (istifadəçinin yazdığı səbəb qaydanın qoruduğu audit izidir; b hər silmə üçün eyni mətni yazardı).
+  Built: hələ yox.
+- Cavab:
+
+### Q548 - Nisyə material alışında «Beh»
+
+- Kontekst: alış pəncərəsi nisyə alışla `advance {amount, paidById}` göndərir (`PurchaseDrawer.tsx:104-110`, AN-83).
+  Backend-in alış sorğusunda (`CreatePurchaseRequestDTO`) `advance` yoxdur (göndərilsə 422); BR faylı onu kənarda
+  saxlayıb («the frontend hides the field», `BACKEND_REQUESTS.md:805`); backend-in `POST /v1/payments` (OUT,
+  `targets[{eventId}]`) nisyə alışın bir hissəsini ödəyir (BW8h qaralaması).
+- a) `advance` göndərməyə davam (mock); beh yazılanda real backend bütün alışı rədd edir; b) sahə AN-83-ə qədər
+  «tezliklə»; c) alış `advance`-siz yazılır, sonra beh ona qarşı ödəniş kimi (iki sorğu; ikincisi alınmasa alış qalır
+  və bildiriş behin yazılmadığını deyir).
+- Tövsiyəm: c (indi real backend-də öz qaydaları ilə işləyir: overdraft, R-53; heç nə gizlənmir; `targets[].eventId`-in
+  material alışının id-sini qəbul etdiyi yoxlanmayıb, qaralamanın 14-cü bölməsi). Built: hələ yox.
+- Cavab:
+
+### Q549 - Tərəf taranı başqa bağa qaytarır (sizin Q91 a)
+
+- Kontekst: Q91 a belə qaytarmanı qəbul edən bağın eyni adlı tara növünə yazır. Backend-in `POST /v1/tara-moves/returns`
+  marşrutu isə yalnız `farmId`-nin öz anbarına yazır (`toFarmId` yoxdur, openapi) (BW8h qaralaması).
+- a) proqram `toFarmId` göndərir (yeni `pending` açar, AN-300); mock bunu edir; real backend aydın bildirişlə rədd edir;
+  b) iki sorğu: qaytarma sahib bağa, sonra digər bağa köçürmə (bir əməliyyat deyil); c) AN-300-ə qədər qaytarmada «Hara»
+  yalnız sahib bağı təklif edir.
+- Tövsiyəm: a (bir əməliyyat backend-in işi qalır, BW8f Q529 c kimi; sahib bağa adi qaytarmaya təsir yoxdur).
+  Built: hələ yox.
+- Cavab:
+
+### Q550 - «Bütün bağlar»da «Ümumi kassa qalığı»
+
+- Kontekst: `GET /v1/accounts/cash`-da cəm yoxdur (cmp-finance sətir 2, `:49`); `GET /v1/dashboard/summary?farmId=all`
+  isə `cash` qaytarır: «the farms' cash boxes, summed» (openapi `DashboardSummaryResponseDTO`). Dashboard hüququnun
+  hər maliyyə oxucusunda olduğu yoxlanmayıb (BW8j qaralaması).
+- a) kart dashboard-un `cash` rəqəmini oxuyur; b) BR-62-yə qədər «—».
+- Tövsiyəm: a (eyni backend rəqəmi, bir əlavə oxuma; proqramda hələ dashboard oxuyucusu yoxdur). Built: hələ yox.
+- Cavab:
+
+### Q551 - Kassa kitabında növ çipləri
+
+- Kontekst: `kind` kassa kitabının süzgəci deyil (`GET /v1/accounts/cashbook` yalnız `from, to, q` qəbul edir);
+  prototipdə çiplər var (P:9207, `schemas.ts:28-31`) (BW8j qaralaması).
+- a) çiplər AN-105-ə qədər bağlı, «tezliklə»; b) yüklənmiş 25 sətri `what` üzrə süzmək (onda «köhnə N» sayı yalan olar).
+- Tövsiyəm: a (b-də «köhnə N» sayı səhv olar). Built: hələ yox.
+- Cavab:
+
+### Q552 - Kassa sayımının ləğvi
+
+- Kontekst: backend-də sayımı ləğv marşrutu yoxdur (BR-68); proqram onu `/cash-operations/{id}/cancel` ilə ləğv edir
+  (`schemas.ts:716-717`) (BW8j qaralaması).
+- a) BR-68-ə qədər sayım sətrində × yoxdur; b) × qalır, backend-in 404 cavabı xəta bildirişi kimi çıxır.
+- Tövsiyəm: a (b həmişə alınmayan düymədir). Built: hələ yox.
+- Cavab:
+
+### Q553 - Kassaya pulu kim gətirdi / kim götürdü (CASH_IN / CASH_OUT)
+
+- Kontekst: proqram sərbəst mətn `counterparty` göndərir (AN-119); backend canlı tərəfin `partyId`-sini qəbul edir
+  (cmp-finance sətir 8, `:55`, R-55) (BW8j qaralaması).
+- a) tərəf seçicisi; tərəf olmayan ad `note`-a gedir; b) mətn həmişə `note`-a.
+- Tövsiyəm: a (backend `partyId` gözləyir; tərəf olmayan ad da `note`-da qalır). Built: hələ yox.
+- Cavab:
+
+### Q554 - Köçürmədə «Borc münasibəti»
+
+- Kontekst: sizin Q51 a düyməni saxlayır (`MORNING_QUESTIONS.md:532-538`); backend-də TRANSFER-in `debt` sahəsi yoxdur
+  (openapi), bağlar arası borclar qurulmayıb (BR-62, AN-102) (BW8j qaralaması).
+- a) düymə AN-102-yə qədər «tezliklə» (söndürülmüş, bağlı); b) düymə qalır, «borc» köçürməsini proqram adı çəkilən
+  xəta ilə rədd edir.
+- Tövsiyəm: a (b real köçürməni bağlayır). Built: hələ yox.
+- Cavab:
+
+### Q555 - Alacaq / Verəcək süzgəcləri, sıralama və cəmlər
+
+- Kontekst: `/v1/balances` yalnız `side` qəbul edir; sətirlərdə `type`, `aging`, `balance` var; cəmlər yoxdur
+  (BW8j qaralaması).
+- a) oxunmuş sətirlər növə / yaşa görə süzülür və sıralanır; bölmə cəmi, «+N tərəf» və tarix aralığının cəmi «—»
+  (BR-62); b) çiplər də «tezliklə».
+- Tövsiyəm: a (süzmək və sıralamaq rəqəm hesablamaq deyil). Built: hələ yox.
+- Cavab:
+
+### Q556 - Briqadaya ödəniş
+
+- Kontekst: proqram briqada kateqoriyasına ödəyir (`PaymentDialog.tsx:52`, `:178`); backend adı olan maaş qeydlərini
+  ödəyir (`eventIds`, açıq qalandan çox olmamaqla; cmp-finance sətir 6, `:53`); `/balances/wages` sətirlərində
+  kateqoriya yoxdur («Rows not turned into requests») (BW8j qaralaması).
+- a) maaş sətirləri hər açıq qeydi göstərir (docNo, tarix, açıq qalan), «Ödə» seçilənləri ödəyir; b) kateqoriya üzrə
+  qruplaşdırma: backend sahəsi lazımdır (AN).
+- Tövsiyəm: a [Ehtimal: prototipin kateqoriya üzrə sətri bununla qeyd üzrə sətrə çevrilir]. Built: hələ yox.
+- Cavab:
+
+### Q557 - «Bu gün» siyahısı
+
+- Kontekst: `/balances/today` backend-də yoxdur; bu günkü maaş (payroll-today), nisyə və balans oxumalarının
+  sətirlərində `dueToday` / `overdueDays` var (BW8j qaralaması).
+- a) siyahılar bu üç oxumadan qurulur, cəmlər «—»; b) `/balances/today` çağırılmağa davam edir (pending) və «—»
+  göstərilir.
+- Tövsiyəm: a (siyahı real backend-in artıq verdiyi üç oxumadan qurulur). Built: hələ yox.
+- Cavab:
+
+### Q558 - Məsrəf qrupları və PARTIAL / SETTLED vəziyyətləri
+
+- Kontekst: xərc qeydlərində `payment` və `status` var, açıq qalan məbləğ yoxdur (AN-93); «Ödəniləsilər» / qalanı
+  qrupları buna ehtiyac duyur (koda görə P:9030-9033, `schemas.ts:761-764`) (BW8j qaralaması).
+- a) AN-93-ə qədər bir siyahı, çiplər PAID / OWED / RETRO / VOID, PARTIAL / SETTLED «tezliklə»; b) «Ödəniləsilər» = OWED
+  sətirləri (tam ödənmiş OWED sətri borclu kimi görünərdi).
+- Tövsiyəm: a (b səhv məlumat göstərir). Built: hələ yox.
+- Cavab:
+
+### Q559 - Backend-də olmayan süzgəclər (Məsrəf / Gəlir axtarışı, satış kanalı, sütun sıralaması, «Bütün bağlar»da ada görə kateqoriya)
+
+- Kontekst: `GET /v1/finance/events` yalnız `kind, payment, status, categoryId, from, to` qəbul edir. Qaralamanın
+  J-Q11 sualı geri götürülüb və bu suala birləşib (BW8j qaralaması).
+- a) bu idarələr «tezliklə» (AN-93, AN-121); b) yüklənmiş səhifələr brauzerdə süzülür / sıralanır.
+- Tövsiyəm: a (siyahılar səhifə-səhifə gəlir: b yarımçıq nəticə göstərir). Built: hələ yox.
+- Cavab:
+
+### Q560 - «Xidmət / Digər gəlir» siyahısı
+
+- Kontekst: backend-də digər gəlir yoxdur (BR-65); siyahı `group=OTHER` göndərir (`useFinanceQueries.ts:345`)
+  (BW8j qaralaması).
+- a) frontend marşrutu `GET /v1/finance/other-income` (pending, mock cavab verir); b) kart «tezliklə».
+- Tövsiyəm: a (Q494 a: yazma marşrutu artıq qalır). Built: hələ yox.
+- Cavab:
+
+### Q561 - Önbaxış olmadan bölünmüş xərcin məbləği
+
+- Kontekst: xərc sorğusunda `amount` məcburidir və sətirlər onunla üst-üstə düşməlidir (openapi); proqram önbaxışın
+  `total` rəqəmini göndərir (`ExpenseDrawer.tsx:423`); Q455 a frontend-də cəm hesablamağı qadağan edir
+  (BW8j qaralaması).
+- a) istifadəçi «Cəmi»ni özü yazır, uyğunsuzluğu backend rədd edir; AN-303 backend-dən `amount`-u məcburi olmaqdan
+  çıxarıb sətirləri özünün toplamasını istəyir; b) bölmə önbaxış gələnə qədər «tezliklə».
+- Tövsiyəm: a (cəmi istifadəçi yazır, proqram heç nə toplamır, Q455 a pozulmur). Built: hələ yox.
+- Cavab:
+
+### Q562 - Sərmayə obyekt qrupu və xərc bağlantıları
+
+- Kontekst: `objectGroup`, `shipmentIds`, `lotIds` backend sorğusunda yoxdur (BR-60, BR-61) (BW8j qaralaması).
+- a) qrup seçimi və bağlantı bloku bağlı, «tezliklə»; b) saxlama proqramda adı çəkilən xəta ilə rədd edilir.
+- Tövsiyəm: a (qaralamada ayrıca səbəb yazılmayıb). Built: hələ yox.
+- Cavab:
+
+### Q563 - Satışda beh və xatırlatma
+
+- Kontekst: satış sorğusunda `advance` və `shipReminderDays` yoxdur (BR-67); backend-də satışı hədəf göstərən IN ödənişi
+  (`targets[{eventId}]`) və `PUT /v1/finance/sales/{id}/reminder` var (BW8j qaralaması).
+- a) satışdan sonra iki ayrı yazma, hər alınmama adı ilə deyilir, satış qalır; b) hər iki sahə «tezliklə».
+- Tövsiyəm: a [Ehtimal: satışı hədəf göstərən IN ödənişi elə behdir; backend ilə təsdiqlənməyib]. Built: hələ yox.
+- Cavab:
+
+### Q564 - Satışla birlikdə tara
+
+- Kontekst: sizin Q453 b (`backend-w9.md:237-254`) backend tara sətirlərini satışla birlikdə qəbul edərsə onları satış
+  formasında saxlayır (BR-53); bu gün bu ayrıca `POST /v1/tara-moves/sales` marşrutudur (BW8h-ın kontraktı, «No money is
+  written here») (BW8j qaralaması).
+- a) satışdan sonra hər tara sətri üçün `/v1/tara-moves/sales`-ə ikinci yazma; b) tara bloku BR-53-ə qədər «tezliklə».
+- Tövsiyəm: a (siz sətirləri istəyirsiniz; qeyd hər iki halda yaranır). Built: hələ yox.
+- Cavab:
+
+### Q565 - Mövsümə bağlı oxumalar (Maya, Gəlir xülasəsi, məhsul qalığı)
+
+- Kontekst: hər biri `seasonId` istəyir (openapi); proqram bağın cari mövsümlərini bir çağırışla oxuyur
+  (`financeApi.ts:493-497`, `:552-562`) (BW8j qaralaması).
+- a) hər açıq mövsüm üçün (və «Bütün bağlar»da hər bağ üçün) ayrıca oxuma, hər blok öz-özünə, mövsümlər arası cəm yoxdur;
+  overview marşrutu çıxır; b) `/maya/overview` (pending, BR-64) və köhnə çağırışlar `seasonId`-siz qalır.
+- Tövsiyəm: a (b real backend-də heç nə göstərmir). Built: hələ yox.
+- Cavab:
+
+### Q566 - Xərc-izahat qruplaşması və süzgəcləri
+
+- Kontekst: backend-in izahatı payların düz səhifəsidir (qeyd üzrə qruplaşma yoxdur, `type / q / categoryId` yoxdur;
+  AN-114, AN-124) (BW8j qaralaması).
+- a) hər pay bir sətir, süzgəclər «tezliklə»; b) yüklənmiş sətirlər brauzerdə `eventId` üzrə qruplaşdırılır (cəmsiz).
+- Tövsiyəm: a (qaralamada ayrıca səbəb yazılmayıb). Built: hələ yox.
+- Cavab:
+
+### Q567 - Saxlama lotları
+
+- Kontekst: backend-də yalnız alış lotları var (`/v1/finance/lots`, `varietyId` və `payMethod` ilə); öz məhsul lotları,
+  lotun bağlanması / yenidən açılması BR-59-dadır (BW8j qaralaması).
+- a) alış lotları backend marşrutunda, öz lotlar pending marşrutlarda, bir cədvəldə; forma kataloqdan sort seçir
+  (sərbəst mətn yox); b) bütün tab pending marşrutlarda.
+- Tövsiyəm: a (qaralamada ayrıca səbəb yazılmayıb; a-da alış lotları real backend marşrutundan gəlir). Built: hələ yox.
+- Cavab:
+
+### Q568 - Önbaxış olmadan maaş pəncərəsində «Ödənildi»
+
+- Kontekst: `paidNow` ən azı 1-dir və avansdan sonra borcdan çox ola bilməz (openapi); proqram onu önbaxışdan götürür
+  (`SalaryDialog.tsx:166`) (BW8j qaralaması).
+- a) `paidNow` = sətrin məbləği; backend rədd edərsə rədd sətri adlandırır; b) hər sətirdə əllə yazılan «ödənilən».
+- Tövsiyəm: a (qaralamada ayrıca səbəb yazılmayıb). Built: hələ yox.
+- Cavab:
+
+### Q569 - Ziyan statistikası, ay cəmləri, axtarış
+
+- Kontekst: backend xülasəsi kateqoriya × mənbə üzrə sətirlər verir və «the chips and the stat cards add these up» deyir
+  (openapi); Q455 a frontend-də cəm hesablamağı qadağan edir; `q` yoxdur (BW8j qaralaması).
+- a) çiplər öz xülasə sətrindən, kartlar və ay cəmləri «—», axtarış «tezliklə» (AN-306); b) xülasə sətirləri brauzerdə
+  toplanır.
+- Tövsiyəm: a (sizin qaydanız; b Q455-ə ziddir). Built: hələ yox.
+- Cavab:
+
+### Q570 - CSV ixracının sətir sayı izahı
+
+- Kontekst: ixrac pəncərəsi «N sətir» izahı göstərir; backend-də CSV ixracları üçün say marşrutu yoxdur
+  (BW8j qaralaması).
+- a) «—» (AN-307); b) bunun üçün `/exports/preview` çağırılmağa davam edir.
+- Tövsiyəm: a (qaralamada ayrıca səbəb yazılmayıb). Built: hələ yox.
+- Cavab:
+
+### Q571 - «Tabel» faylı
+
+- Kontekst: `GET /v1/attendance-days/export` ayı gün-gün verir (`attendance-day.controller.ts:40-43`), proqramın ixrac
+  etdiyi cədvəli yox (AN-164) (BW8j qaralaması).
+- a) backend-in faylı; b) BR-09-a qədər `/exports?type=tabel` (pending) qalır.
+- Tövsiyəm: b (eyni ad altında başqa fayl yanıldardı). Built: hələ yox.
+- Cavab:
+
+### Q572 - Mətn limitləri
+
+- Kontekst: səbəblər və ödəniş / satış qeydləri backend-də ən çox 200 simvoldur (openapi; cmp-finance sətir 27, `:74`);
+  R-64 (Handoff:203) isə «limitsiz» deyir (BW8j qaralaması).
+- a) formalar 200-də dayanır, sahə xətası ilə, üstəgəl BR; b) limit yoxdur, backend-in 422 cavabı göstərilir.
+- Tövsiyəm: a (Q509 a presedenti). Built: hələ yox.
 - Cavab:

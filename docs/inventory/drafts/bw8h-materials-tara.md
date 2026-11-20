@@ -145,7 +145,7 @@ The stock DTO's `name` of a base material is the backend's English name with `sy
 | batch             | `materialName`, `unit`, `effectivePrice`, `isSeedling`, `place`, `lockedBy`, `docNo` string (`schemas.ts:190-221`)                                                                  | `docNo\|null`, `unitPrice?`, `purchaseId`, `valueInStock?`                                                                | joins for name / unit; price = `effectivePrice ?? unitPrice` (a pick; BR-56); `place`, `lockedBy` BR-56 extras or absent                                                                                                                         |
 | batch source      | `PURCHASE, STOCKTAKE, TRANSFER, FIELD, IMPORT` (`:209`)                                                                                                                             | `PURCHASE, STOCKTAKE, OPENING`                                                                                            | `IMPORT` → `OPENING`; `TRANSFER` (BR-57), `FIELD` (BR-41) stay as mock-only values in the schema enum                                                                                                                                            |
 | disposal          | `materialName`, `unit`, `value`, `origin`, `parcelName`, `unitPrice` (`:227-248`)                                                                                                   | `derivedValue?`, `valueOverride?`, `unpricedBatchCount`                                                                   | value = `valueOverride ?? derivedValue` (a pick, cmp M21); `origin` / `parcelName` / `unitPrice` BR-56 extras (AN-166)                                                                                                                           |
-| purchase write    | `{…, advance?}` no `clientUuid` in the type (`types.ts:57-74`)                                                                                                                      | `clientUuid*`; no `advance`                                                                                               | `ApiBody`; `advance` per H-Q6                                                                                                                                                                                                                    |
+| purchase write    | `{…, advance?}` no `clientUuid` in the type (`types.ts:57-74`)                                                                                                                      | `clientUuid*`; no `advance`                                                                                               | `ApiBody`; `advance` per Q548                                                                                                                                                                                                                    |
 | purchase answer   | `isRetro`, `advance` (`schemas.ts:263`, `:273-275`)                                                                                                                                 | `retro`, `paidByUser`, `updatedAt`                                                                                        | rename (cmp M23); `advance` gone                                                                                                                                                                                                                 |
 | price override    | `[{batchId, unitPrice}]`; answer `{count}`                                                                                                                                          | `{clientUuid, farmId, items, lateReason?}`; answer array                                                                  | wrap; count = rows answered (a row count, as Q398 a)                                                                                                                                                                                             |
 | stocktake write   | `{farmId, lines}`                                                                                                                                                                   | `+ clientUuid*`                                                                                                           | add, one per open dialog                                                                                                                                                                                                                         |
@@ -157,7 +157,7 @@ The stock DTO's `name` of a base material is the backend's English name with `sy
 | journal row       | `{id (TA-NNN), date, kind (az key), ret, typeName, unit, qtyMilli, totalMilli, fromLabel, toLabel, deposit, note}` (`:140-158`)                                                     | `{id (uuid), docNo, businessDate, kind (enum), typeId, quantityMilli, countedMilli, partyId, toFarmId, toTypeId, reason}` | `docNo` shown; labels joined (farms, parties, types); `deposit`, `ret` BR extras                                                                                                                                                                 |
 | journal page      | `{total, matched, rows}`, `limit` 30 / 60 / 90 … (`TaraJournal.tsx:363`)                                                                                                            | `meta.total`, `page`, `limit ≤100`                                                                                        | pages; `matched` = `meta.total`; `total` = `meta.total` of a read without filters                                                                                                                                                                |
 | tara write answer | `{id, lossRecorded, capexDocNo}`, count `{id, diffMilli, lossRecorded}` (`:284-315`)                                                                                                | `TaraMoveResponseDTO`                                                                                                     | `docNo`; «Ziyan yazıldı» from `kind` LOSS, or COUNT with `quantityMilli < 0` (a sign check, cmp M13)                                                                                                                                             |
-| tara move write   | one body, `from` / `to` `f:` / `p:` strings, `qtyMilli`, `date`, `note`, `money`, `depositQepik`, `typeIdTo`, `ret` (`:271-278`)                                                    | per kind DTO: `partyId`, `toFarmId`, `toTypeId`, `quantityMilli`, `businessDate`, `reason`, money keys flat               | map per kind (cmp M2); `note` → `reason`; deposit per H-Q1; money per H-Q2                                                                                                                                                                       |
+| tara move write   | one body, `from` / `to` `f:` / `p:` strings, `qtyMilli`, `date`, `note`, `money`, `depositQepik`, `typeIdTo`, `ret` (`:271-278`)                                                    | per kind DTO: `partyId`, `toFarmId`, `toTypeId`, `quantityMilli`, `businessDate`, `reason`, money keys flat               | map per kind (cmp M2); `note` → `reason`; deposit per Q543; money per Q544                                                                                                                                                                       |
 | tara count write  | `{farmId, location, typeId, totalMilli, reason}` (`TaraCountForm.tsx:95`)                                                                                                           | `{clientUuid, farmId, typeId, partyId?, countedMilli, reason?}`                                                           | `f:<farm>` → that `farmId`, `p:<party>` → `partyId`                                                                                                                                                                                              |
 
 ## 5. Drift entries (27 tagged BW8h) and what removes each
@@ -183,7 +183,7 @@ The stock DTO's `name` of a base material is the backend's English name with `sy
 | 13  | POST /v1/imports/stock                  |         | route    | H3        | `POST /v1/imports/opening-stock` (H3-10 .. H3-15)                                                                                   |
 | 14  | POST /v1/materials/field/{id}/return    |         | route    | H1        | re-tag `pending`, BR-41 (AN-87, AN-182) (H1-13)                                                                                     |
 | 15  | POST /v1/materials/field/{id}/write-off |         | route    | H1        | as #14                                                                                                                              |
-| 16  | POST /v1/purchases                      | advance | body     | H2        | never sent: H-Q6 c, the beh is a `POST /v1/payments` after the purchase (H2-5); under H-Q6 a re-tag `pending` with AN-83            |
+| 16  | POST /v1/purchases                      | advance | body     | H2        | never sent: Q548 c, the beh is a `POST /v1/payments` after the purchase (H2-5); under Q548 a re-tag `pending` with AN-83            |
 | 17  | POST /v1/purchases/preview              |         | route    | H2        | re-tag `pending`, BR-08 (AN-81) (H2-7, H2-8)                                                                                        |
 | 18  | POST /v1/stock-transfers                |         | route    | H3        | re-tag `pending`, BR-57 (AN-86) (H3-8, H3-9)                                                                                        |
 | 19  | POST /v1/stock-transfers/preview        |         | route    | H3        | re-tag `pending`, BR-08 / BR-57 (AN-86) (H3-9)                                                                                      |
@@ -198,8 +198,8 @@ The stock DTO's `name` of a base material is the backend's English name with `sy
 
 Count: 27 (query 1, required 1, body 1, route 24). End state: 0 `slice: 'BW8h'`; removed 12 (#1, #2, #4, #6, #10,
 #11, #12, #13, #16, #21, #25, #27); re-tagged `pending` 15 (#3, #5, #7, #8, #9, #14, #15, #17 .. #20, #22, #23, #24,
-#26). Under H-Q1 a, four new `pending` entries BR-50: `POST /v1/tara-moves/ships` and `/returns` × `depositQepik`,
-`depositPersonId` (kind `body`). Under H-Q7 a, one new `pending` entry BR (AN-new-H1): `POST /v1/tara-moves/returns`
+#26). Under Q543 a, four new `pending` entries BR-50: `POST /v1/tara-moves/ships` and `/returns` × `depositQepik`,
+`depositPersonId` (kind `body`). Under Q549 a, one new `pending` entry BR (AN-300): `POST /v1/tara-moves/returns`
 `toFarmId`.
 
 Entries of other slices that BW8h readers depend on (no change here): `GET /v1/parcels/{id}/field-records`,
@@ -227,7 +227,7 @@ the R-53 payer refusal shape (BW8c4 moves it to 403, `bw8c-parties-employees.md:
   lines read (`materialName`, `unit`, `effectivePrice`, `isSeedling`, `category`, `place`, `lockedBy`). Disposals
   (`:985-1002`): `derivedValue` / `valueOverride` / `unpricedBatchCount` plus the AN-166 extras. `/stock-summary`
   (`:919`), `/materials/field` (`:687-705`), `/materials/field/:id/:action` (`:756`) stay (pending).
-- Purchases (H2): `POST /v1/purchases` (`:1093-1189`) refuses `advance` (as the backend would) under H-Q6 c, answers
+- Purchases (H2): `POST /v1/purchases` (`:1093-1189`) refuses `advance` (as the backend would) under Q548 c, answers
   `retro` and `paidByUser`, `updatedAt`; R-53 as BW8c4 sets it. `/purchases/preview` (`:1032`) stays (pending).
   `POST /v1/price-overrides` (`:1060`) reads `{clientUuid, farmId, items, lateReason?}`, the retry store, 201 the array;
   422 `R-07f` for a batch the mock marks as used in a closed season (seed row needed, DoD 5); 423 as today.
@@ -252,7 +252,7 @@ the R-53 payer refusal shape (BW8c4 moves it to 403, `bw8c-parties-employees.md:
   `/tara/transfers` (`:1046-1055`) stays.
 - Tara writes (H6): new `POST /v1/tara-moves/{purchases,ships,returns,sales,losses,counts,transfers}` mapping to
   `writeTaraMove` (D-h1): `clientUuid` replay, 409 `STOCK_INSUFFICIENT` rule `3.7.5-tara-stock`, 422
-  `3.7.5-tara-backdate`, `3.7.5-tara-inactive`, `3.7.5-tara-count-same`, `R-12`, 423; deposit keys per H-Q1 (BR-50
+  `3.7.5-tara-backdate`, `3.7.5-tara-inactive`, `3.7.5-tara-count-same`, `R-12`, 423; deposit keys per Q543 (BR-50
   extras on ships / returns, the kassa booking of BW3b kept); the purchase writes the Sərmayə record at `qty × unitPrice`
   (the mock stands in for the backend); a count shortfall's Ziyan value «—» (null): the residual is the backend's
   (recheck M11, Q465 a). `/tara/receipts` POST stays for «qaldı» only (pending BR-51); `/tara/counts` POST deleted;
@@ -269,7 +269,7 @@ the R-53 payer refusal shape (BW8c4 moves it to 403, `bw8c-parties-employees.md:
   `FieldOrphanDialog.tsx:48`; finance `WriteOffRecordDialog.tsx:104-119` (name, unit of the new stock row);
   field work `fieldWorkApi.ts:132` (`state` dropped, D-h5).
 - H2: `PurchaseDrawer.tsx:85-135` (body, beh), `:195-197`, `:320` (save without a preview), `:247-251` (toast without
-  `advance`); `BulkPriceDialog.tsx:28-67` (body, `lateReason` field on 422 R-07f per H-Q5).
+  `advance`); `BulkPriceDialog.tsx:28-67` (body, `lateReason` field on 422 R-07f per Q547).
 - H3: `StocktakeDialog.tsx:41`, `:72-80`, `:219` (difference «—», save allowed); `TransferDialog.tsx:96-124`;
   `StockImportDialog.tsx:15-35` and the shared `ImportModal` (adapted by BW8c2: C2-1 .. C2-7).
 - H4: `TaraView.tsx:160-250` (PATCH with `updatedAt`, delete with a reason, `hasReceipts` optional), `:300-400`
@@ -279,7 +279,7 @@ the R-53 payer refusal shape (BW8c4 moves it to 403, `bw8c-parties-employees.md:
   the balances read); `TaraView.tsx:77-150` (inter-farm block on a failed read); `TaraJournal.tsx:36-140`, `:156-363`
   (kind chips, labels, pages, counter, detail).
 - H6: `TaraReceiptForm.tsx:122-300`, `:740-781` (per kind body, money, deposit, fallbacks, refusals); `TaraMoneyBlock.tsx`
-  (per H-Q2); `TaraCountForm.tsx:38-110`.
+  (per Q544); `TaraCountForm.tsx:38-110`.
 - Other modules (named for their slices, no change in BW8h): finance `IncomeDrawer.tsx:484` (`taraMove` on
   `/finance/other-income`, BW8j), `useFinanceMutations.ts:187`; the finance «Material» Ziyan write (BW8j:
   `POST /v1/stock-disposals`); the stock CSV export (`/exports?type=anbar`, AN-89, BW8j / pending); land
@@ -322,7 +322,7 @@ BW8j), BR-55 (tara reads: totals, places total, inter-farm net, receipt detail, 
 BR-56 (`hasBatches` AN-276, stock summary AN-78 / AN-172, batch `place` AN-277, effective price, `lockedBy` AN-88,
 disposal `origin` / `parcelName` / unit price AN-166, one retro flag name), BR-57 (stock transfer, AN-86).
 
-Open, no BR yet: AN-83 (purchase beh; `BACKEND_REQUESTS.md:805` keeps it out: «the frontend hides the field», H-Q6),
+Open, no BR yet: AN-83 (purchase beh; `BACKEND_REQUESTS.md:805` keeps it out: «the frontend hides the field», Q548),
 AN-200 remainder (per-row status of a dry run; the backend's skipped list and 422 list cover it, H3-11 .. H3-13),
 AN-289 (proposed in the BW8c draft, `bw8c-parties-employees.md:207`: a stable reason code per import row error; until
 then the app's text by column, H3-13).
@@ -331,15 +331,15 @@ Covered by the backend, to close after the build: AN-80 (row names: the DTOs exi
 all-farms stock: BR-05 path), AN-79 (category: derived from the catalogue row, BW8b5), AN-200 core (opening stock
 import), part of AN-90 (tara types, journal, writes, balances, places by `typeId`).
 
-Proposed (not filed; temporary ids, the builder numbers them after the last AN at commit):
+Filed in `docs/API_NEEDS.md` (2026-11-20), no BR yet:
 
-- **AN-new-H1** - `POST /v1/tara-moves/returns` takes `toFarmId` (and `toTypeId?`): a party gives back one farm's tara
+- **AN-300** - `POST /v1/tara-moves/returns` takes `toFarmId` (and `toTypeId?`): a party gives back one farm's tara
   into another farm's store, landing on that farm's same-name type in one transaction (owner Q91 a,
-  `MORNING_QUESTIONS.md:931-943`); today a RETURN lands only in `farmId`'s store (H-Q7).
-- **AN-new-H2** - A tara purchase that matches the form: a typed total amount (P:11632-11634 per `TaraReceiptForm.tsx:196-202`)
+  `MORNING_QUESTIONS.md:931-943`); today a RETURN lands only in `farmId`'s store (Q549).
+- **AN-301** - A tara purchase that matches the form: a typed total amount (P:11632-11634 per `TaraReceiptForm.tsx:196-202`)
   instead of a unit price, and an «alış» without a money record (the toggle off, and the Menecer without finance write,
   owner Q3) — the backend always writes a CAPEX event at `quantity × unitPrice` and needs `unitPrice ≥ 1`
-  (`tara-purchase.service.ts:88-125`) (H-Q2).
+  (`tara-purchase.service.ts:88-125`) (Q544).
 
 ## 10. Behaviour table
 
@@ -380,8 +380,8 @@ lacks one, and a batch used in a closed season (R-07f) (DoD 5).
 | H2-2  | Köçürmə; Nisyə with a supplier and a due date                               | `BANK_TRANSFER` with both persons; `CREDIT` with `partyId`, `dueDate`, `assignedById`, no `paidById`                                                                                                                                                 | openapi; R-26                                                   | H2-2  |
 | H2-3  | «Köhnə qeyd» without a price                                                | `retro: true`, no `payMethod`, no persons, no `unitPrice`; 201 with `unitPrice: null`, `amount: null`                                                                                                                                                | openapi (R-04); Q44 a                                           | H2-3  |
 | H2-4  | the first POST fails after the mock wrote it; save again with the same form | the same `clientUuid` (key per body, `PurchaseDrawer.tsx:236-241`); one purchase                                                                                                                                                                     | openapi «returns the purchase it created»                       | H2-4  |
-| H2-5  | Nisyə with «Beh» 20 ₼ and its payer                                         | H-Q6 c: the purchase body without `advance`; on 201 `POST /v1/payments {clientUuid, farmId, direction: 'OUT', partyId, businessDate, amount: 2000, assignedById, paidById, targets: [{eventId: <purchase id>}]}`; one toast naming both              | H-Q6; openapi `CreatePaymentRequestDTO`; drift #16              | H2-5  |
-| H2-6  | the beh payment refused (409 `OVERDRAFT`) after the purchase saved          | the drawer closes; toast «MA-… yazıldı, beh yazılmadı: kassada kifayət qədər pul yoxdur» (new key az + en); no second purchase on retry                                                                                                              | H-Q6 c                                                          | H2-6  |
+| H2-5  | Nisyə with «Beh» 20 ₼ and its payer                                         | Q548 c: the purchase body without `advance`; on 201 `POST /v1/payments {clientUuid, farmId, direction: 'OUT', partyId, businessDate, amount: 2000, assignedById, paidById, targets: [{eventId: <purchase id>}]}`; one toast naming both              | Q548; openapi `CreatePaymentRequestDTO`; drift #16              | H2-5  |
+| H2-6  | the beh payment refused (409 `OVERDRAFT`) after the purchase saved          | the drawer closes; toast «MA-… yazıldı, beh yazılmadı: kassada kifayət qədər pul yoxdur» (new key az + en); no second purchase on retry                                                                                                              | Q548 c                                                          | H2-6  |
 | H2-7  | figures «Xərc», kassa line, overdraft box                                   | `POST /purchases/preview` still sent (#17 `pending`, BR-08); mock figures as today                                                                                                                                                                   | drift #17; AN-81                                                | H2-7  |
 | H2-8  | the preview answers 404                                                     | «Xərc» and the kassa line «—», no overdraft box; save enabled once the form is complete (`PurchaseDrawer.tsx:320` no longer needs a fresh preview)                                                                                                   | Q455 note; BR-08                                                | H2-8  |
 | H2-9  | save over the kassa; a past date whose later day would close below zero     | 409 `OVERDRAFT` → the overdraft text without a figure the backend did not send; 409 `HARD_CAP_RETRO` → the past-date text                                                                                                                            | openapi 409; R-01                                               | H2-9  |
@@ -391,7 +391,7 @@ lacks one, and a batch used in a closed season (R-07f) (DoD 5).
 | H2-13 | Mühasib, Viewer, Operator                                                   | no «Alış» (Accountant READ_EXPORT on MATERIALS)                                                                                                                                                                                                      | `rbac-matrix.ts:165`                                            | H2-13 |
 | H2-14 | «Toplu qiymət ver», Quba                                                    | `GET /v1/materials/batches?farmId=f1&unpriced=true…`; spent unpriced batches listed with «tam sərf olunub» (Q46 a); without the `lockedBy` extra no batch is blocked before save                                                                     | Q46 a; AN-88                                                    | H2-14 |
 | H2-15 | two prices, save                                                            | `POST /v1/price-overrides` keys exactly `clientUuid, farmId, items` (`items: [{batchId, unitPrice}]`); 201 array; toast count = rows answered; stock reads refresh                                                                                   | openapi; cmp M27; drift note section 5                          | H2-15 |
-| H2-16 | a batch a work row used in a closed season                                  | 422 `R-07f` → H-Q5 a: a «Gecikmə səbəbi» field (3+ letters) appears; resend with `lateReason`; 201                                                                                                                                                   | openapi `lateReason`; cmp M28                                   | H2-16 |
+| H2-16 | a batch a work row used in a closed season                                  | 422 `R-07f` → Q547 a: a «Gecikmə səbəbi» field (3+ letters) appears; resend with `lateReason`; 201                                                                                                                                                   | openapi `lateReason`; cmp M28                                   | H2-16 |
 | H2-17 | a batch spent in a closed period                                            | 423 `LOCKED` → lock text; the list refreshes (`usePriceOverridesMutation` 423)                                                                                                                                                                       | `useMaterialsMutations.ts:55-61`; OWNER-QERARLAR-2 `:228`       | H2-17 |
 | H2-18 | «Bütün bağlar»: «Alış» / «Toplu qiymət»                                     | asks for one farm as today; no request                                                                                                                                                                                                               | Q47 b                                                           | H2-18 |
 
@@ -432,7 +432,7 @@ lacks one, and a batch used in a closed season (R-07f) (DoD 5).
 | H4-10 | edit a type with movements to another unit                                  | 422 `3.7.5-unit` → field error under «Vahid» (new key)                                                                                                                                              | openapi                                           | H4-10 |
 | H4-11 | edit after another tab changed the type                                     | 409 `STALE_UPDATE` → toast, list refreshes                                                                                                                                                          | openapi                                           | H4-11 |
 | H4-12 | «Deaktiv» on a type                                                         | `PATCH /v1/tara-types/{id} {farmId, updatedAt, active: false}`; «deaktiv edildi»; stale → 409 toast                                                                                                 | drift #12; P:11489-11491 per `TaraView.tsx:160`   | H4-12 |
-| H4-13 | «Sil» on an unused type                                                     | H-Q5 a: the confirm asks a reason (3+); `DELETE /v1/tara-types/{id}?farmId=f1&reason=…`; 200 → «silindi», row gone                                                                                  | drift #1; openapi; H-Q5                           | H4-13 |
+| H4-13 | «Sil» on an unused type                                                     | Q547 a: the confirm asks a reason (3+); `DELETE /v1/tara-types/{id}?farmId=f1&reason=…`; 200 → «silindi», row gone                                                                                  | drift #1; openapi; Q547                           | H4-13 |
 | H4-14 | «Sil» on a used type                                                        | with the mock's `hasReceipts` the toast before asking as today; without it the confirm → 422 `3.7.5-tara-type-used` → the same text `materials.tara.types.hasReceipts`                              | `TaraView.tsx:213-216`; cmp M9                    | H4-14 |
 | H4-15 | life 0 or 60                                                                | field error before any request (1..50); empty → the key left out (PATCH: `lifeYears` not nullable)                                                                                                  | openapi                                           | H4-15 |
 | H4-16 | Menecer; Mühasib, Viewer, Operator                                          | Menecer writes types; the others read only, no «Yeni», toggle, pencil or trash                                                                                                                      | openapi «Owner and manager»; `rbac-matrix.ts:165` | H4-16 |
@@ -454,7 +454,7 @@ lacks one, and a batch used in a closed season (R-07f) (DoD 5).
 | H5-10 | filter «Göndərmə», type, from / to                              | `kind=SHIP`, `typeId`, `from`, `to` on the same read; reset → none                                                                                                                                    | openapi                                     | H5-10 |
 | H5-11 | «Daha çox göstər» twice                                         | `page=2`, then `page=3` appended (`limit` stays 30, never above 100)                                                                                                                                  | openapi `limit ≤100`; `TaraJournal.tsx:363` | H5-11 |
 | H5-12 | counter «{shown} / {total}», «heç nə tapılmadı»                 | `matched` = the filtered read's `meta.total`; `total` = `meta.total` of the unfiltered read (`limit=1`); «none» vs «no match» as today                                                                | `TaraJournal.tsx:189`, `:272`               | H5-12 |
-| H5-13 | search «Bakı»                                                   | H-Q4 a: no `q` on the wire; the loaded rows filtered by the joined party / type / note text; a hint that the search covers the loaded rows (new key)                                                  | H-Q4; BR-55                                 | H5-13 |
+| H5-13 | search «Bakı»                                                   | Q546 a: no `q` on the wire; the loaded rows filtered by the joined party / type / note text; a hint that the search covers the loaded rows (new key)                                                  | Q546; BR-55                                 | H5-13 |
 | H5-14 | a journal row › detail                                          | `GET /tara/receipts/{id}` (move id) still sent (#7 `pending`, BR-55); its 404 → the detail from the row (kind, date, type, qty, from / to, reason, money keys); «Kim», value and the money record «—» | drift #7; Q494 a                            | H5-14 |
 | H5-15 | columns «Haradan → Hara», «Depozit»                             | labels joined by kind: farms from the session, parties from the farm's parties read (switched-off ones too), a deleted party «—»; the deposit from the BR-50 row extra, else «—»                      | cmp M14; D-h4                               | H5-15 |
 | H5-16 | an inter-farm return row                                        | «Qaytarma» from the mock's BR-55 extra `ret`; without it «Köçürmə»                                                                                                                                    | BR-55; `TaraJournal.tsx:58`, `:330`         | H5-16 |
@@ -470,17 +470,17 @@ lacks one, and a batch used in a closed season (R-07f) (DoD 5).
 | H6-4  | «İtki» 3 at the store, reason «qırıldı»; 2 at a party                   | `/losses` with `reason` (3+, required) and no `partyId`; at a party with `partyId`; toast «Ziyan yazıldı» (kind LOSS)                                                                                                                                                                                                  | openapi; cmp M13                  | H6-4  |
 | H6-5  | «Köçürmə» 10 to Şamaxı                                                  | `/transfers {…, toFarmId: f2, toTypeId}` (Şamaxı's same-name type per Q89 a; absent when none, the backend makes one); 201                                                                                                                                                                                             | openapi; Q89 a                    | H6-5  |
 | H6-6  | «Qaytar» from the inter-farm block                                      | `/transfers` to the owner farm with `toTypeId` = the owner's type; no `ret` key                                                                                                                                                                                                                                        | openapi; H5-16                    | H6-6  |
-| H6-7  | «Alış» 100 with money on, Nağd                                          | H-Q2 a: `/purchases {clientUuid, farmId, typeId, businessDate, quantityMilli, unitPrice, payMethod: 'CASH', assignedById, paidById}`; credit: `payMethod: 'CREDIT', partyId, dueDate?`; toast with the TA- number (the CAPEX event shares it)                                                                          | openapi; cmp M12; H-Q2            | H6-7  |
-| H6-8  | «Alış» with money off; Menecer's «Alış»                                 | H-Q2 a: `retro: true` with `unitPrice` = the type price, no persons; a type without a price → field error «Növün qiyməti yoxdur» before any request (new key); AN-new-H2 asks the backend                                                                                                                              | H-Q2; owner Q3                    | H6-8  |
+| H6-7  | «Alış» 100 with money on, Nağd                                          | Q544 a: `/purchases {clientUuid, farmId, typeId, businessDate, quantityMilli, unitPrice, payMethod: 'CASH', assignedById, paidById}`; credit: `payMethod: 'CREDIT', partyId, dueDate?`; toast with the TA- number (the CAPEX event shares it)                                                                          | openapi; cmp M12; Q544            | H6-7  |
+| H6-8  | «Alış» with money off; Menecer's «Alış»                                 | Q544 a: `retro: true` with `unitPrice` = the type price, no persons; a type without a price → field error «Növün qiyməti yoxdur» before any request (new key); AN-301 asks the backend                                                                                                                                 | Q544; owner Q3                    | H6-8  |
 | H6-9  | «Onlarda qaldı» without the income toggle                               | still `POST /tara/receipts` (#23 `pending`, BR-51) with today's body; mock as today; with the toggle → the Gəlir drawer (finance, BW8j)                                                                                                                                                                                | drift #23; recheck M4             | H6-9  |
-| H6-10 | «Göndərmə» with a deposit 20 ₼ and «Qəbul edən»; «qayıt» with 10 ₼ back | H-Q1 a: `/ships` / `/returns` plus `depositQepik`, `depositPersonId` (new `pending` entries, BR-50); mock books the kassa as BW3b; a real 422 on those keys → toast «Depozit hələ backend-də yoxdur — depozitsiz yazın» (new key)                                                                                      | H-Q1; Q460 a; Q467                | H6-10 |
-| H6-11 | a party returns Quba's tara with «Hara» = Şamaxı                        | H-Q7 a: `/returns {…, farmId: f1, toFarmId: f2}` (new `pending` entry, AN-new-H1); mock lands it on Şamaxı's same-name type (Q91 a)                                                                                                                                                                                    | Q91 a; H-Q7                       | H6-11 |
+| H6-10 | «Göndərmə» with a deposit 20 ₼ and «Qəbul edən»; «qayıt» with 10 ₼ back | Q543 a: `/ships` / `/returns` plus `depositQepik`, `depositPersonId` (new `pending` entries, BR-50); mock books the kassa as BW3b; a real 422 on those keys → toast «Depozit hələ backend-də yoxdur — depozitsiz yazın» (new key)                                                                                      | Q543; Q460 a; Q467                | H6-10 |
+| H6-11 | a party returns Quba's tara with «Hara» = Şamaxı                        | Q549 a: `/returns {…, farmId: f1, toFarmId: f2}` (new `pending` entry, AN-300); mock lands it on Şamaxı's same-name type (Q91 a)                                                                                                                                                                                       | Q91 a; Q549                       | H6-11 |
 | H6-12 | more than the place holds                                               | 409 `STOCK_INSUFFICIENT` → the over-balance field error without a number (no subtraction)                                                                                                                                                                                                                              | openapi; Q455 note                | H6-12 |
 | H6-13 | a date before the type's latest move; an inactive type; a closed period | 422 `3.7.5-tara-backdate` → date field error (new key); `3.7.5-tara-inactive` → type field error; 423 → lock text                                                                                                                                                                                                      | openapi                           | H6-13 |
-| H6-14 | the form's options and figures                                          | `POST /tara/receipts/preview` still sent (#24 `pending`, BR-08); mock as today; its 404 → H-Q3 a: types from `GET /v1/tara-types` (active), places from the farms and the farm's parties, holders from `GET /v1/tara/balances?typeId`, «var» = that row's `balanceMilli`; value, «sonra», over-check «—»; save enabled | drift #24; H-Q3; BR-08            | H6-14 |
+| H6-14 | the form's options and figures                                          | `POST /tara/receipts/preview` still sent (#24 `pending`, BR-08); mock as today; its 404 → Q545 a: types from `GET /v1/tara-types` (active), places from the farms and the farm's parties, holders from `GET /v1/tara/balances?typeId`, «var» = that row's `balanceMilli`; value, «sonra», over-check «—»; save enabled | drift #24; Q545; BR-08            | H6-14 |
 | H6-15 | «Tara sayımı» at Quba store, «İndi neçə var?» 47, reason «sayıldı»      | `POST /v1/tara-moves/counts` keys exactly `clientUuid, farmId, typeId, countedMilli, reason` (no `partyId` at the store; a party place sends `partyId`, another farm's store sends that `farmId`); answer `quantityMilli < 0` → «Ziyan yazıldı»                                                                        | drift #21; openapi                | H6-15 |
 | H6-16 | counted equal to the balance; a difference without a reason             | 422 `3.7.5-tara-count-same` → «Fərq yoxdur — qəbz yazılmadı.»; 422 `R-12` → reason field error                                                                                                                                                                                                                         | openapi                           | H6-16 |
-| H6-17 | the count card's system figure and difference                           | `POST /tara/counts/preview` still sent (#22 `pending`, BR-08); its 404 → system figure from the balances row of that place and type (a pick), difference «—», the reason field shown, save enabled                                                                                                                     | drift #22; H-Q3                   | H6-17 |
+| H6-17 | the count card's system figure and difference                           | `POST /tara/counts/preview` still sent (#22 `pending`, BR-08); its 404 → system figure from the balances row of that place and type (a pick), difference «—», the reason field shown, save enabled                                                                                                                     | drift #22; Q545                   | H6-17 |
 | H6-18 | Mühasib, Viewer, Operator                                               | no «Qəbz yaz» / «Sayım»; Menecer writes moves without money or deposit fields (owner Q3, Q467 b)                                                                                                                                                                                                                       | openapi «Owner and manager»; Q467 | H6-18 |
 
 Rows: H1 18, H2 18, H3 16, H4 17, H5 17, H6 18 = 104.
@@ -491,8 +491,8 @@ Rows: H1 18, H2 18, H3 16, H4 17, H5 17, H6 18 = 104.
    with the guard's 422; record the count; then build until green.
 2. Record run with `VITE_CONTRACT_DRIFT_RECORD=true` over the materials, tara, finance (Ziyan, income tara), field-work
    (complete modal) and land (field materials) tests: no `[contract-drift]` line names a BW8h operation.
-3. End state: `grep -c "slice: 'BW8h'" src/mocks/contractDrift.ts` = 0; `pending` +15 (+4 under H-Q1 a, +1 under
-   H-Q7 a); removed 12; `apiContractBw8a.test.ts` green.
+3. End state: `grep -c "slice: 'BW8h'" src/mocks/contractDrift.ts` = 0; `pending` +15 (+4 under Q543 a, +1 under
+   Q549 a); removed 12; `apiContractBw8a.test.ts` green.
 4. `npm run api:check` exit 0; `npm run typecheck` (every body `ApiBody<…>`: `clientUuid` on stocktake, price override,
    tara writes, type create; `updatedAt` on the type PATCH); `npm run i18n:check` (new keys: STOCKTAKE batch label,
    OPENING chip, beh not written, transfer not on the backend, import column texts, tara opening / unit / backdate /
@@ -507,7 +507,7 @@ Rows: H1 18, H2 18, H3 16, H4 17, H5 17, H6 18 = 104.
 
 ## 12. Open questions
 
-- **H-Q1 - The tara deposit on the backend's ship / return.** Context: the app sends `depositQepik` and
+- **Q543 - The tara deposit on the backend's ship / return.** Context: the app sends `depositQepik` and
   `depositPersonId` with a ship or return and books the kassa (BW3b, `TaraReceiptForm.tsx:234-235`); you made the
   deposit real money (Q460 a). Fact: `CreateTaraPartyMoveRequestDTO` has no deposit key (openapi; drift note
   `contractDrift.ts:715-717`), so with the deposit the real backend answers 422 on the whole receipt; BR-50 is filed.
@@ -516,36 +516,36 @@ Rows: H1 18, H2 18, H3 16, H4 17, H5 17, H6 18 = 104.
   BR-50; c) the receipt is written without the deposit and the deposit as a separate kassa entry (`POST /v1/payments`,
   not atomic, and the open deposit per party is not kept anywhere). Tövsiyəm: a (your Q460 a keeps the feature; only a
   receipt that uses it waits for BR-50, nothing is lost silently).
-- **H-Q2 - The tara «Alış» money block on the backend.** Context: the form writes the Sərmayə record from a typed
+- **Q544 - The tara «Alış» money block on the backend.** Context: the form writes the Sərmayə record from a typed
   «Cəm məbləğ» (else the value), «Nağd / Nisyə», and no money record when the toggle is off or for the Menecer (owner
   Q3) (`TaraReceiptForm.tsx:196-202`, `:237-249`; P:11632-11634, P:6244-6275 per the code). Fact: the backend's tara
   purchase always needs `unitPrice ≥ 1`, prices the amount itself, takes CASH / BANK_TRANSFER / CREDIT, and writes the
   CAPEX event for every purchase, «Köhnə qeyd» (`retro`) included (`tara-purchase.service.ts:88-125`). Choices: a) the
   block sends the type's unit price («Cəm məbləğ» shows the backend's amount after save, no typed total); «Nağd» →
-  CASH, «Nisyə» → CREDIT; toggle off and the Menecer → `retro: true` (a Sərmayə record without cash); AN-new-H2 asks the
+  CASH, «Nisyə» → CREDIT; toggle off and the Menecer → `retro: true` (a Sərmayə record without cash); AN-301 asks the
   backend for the typed total and a purchase with no record; b) «Alış» keeps the pending route `/tara/receipts` with
-  today's body until AN-new-H2 (mock only); c) a «Qiymət (₼/vahid)» field replaces «Cəm məbləğ». Tövsiyəm: a (it works
+  today's body until AN-301 (mock only); c) a «Qiymət (₼/vahid)» field replaces «Cəm məbləğ». Tövsiyəm: a (it works
   on the real backend today; the two gaps go to the backend instead of a frontend amount).
-- **H-Q3 - The tara receipt and count forms when their preview is missing.** Context: both forms take their type list,
+- **Q545 - The tara receipt and count forms when their preview is missing.** Context: both forms take their type list,
   «Haradan» / «Hara» options and balance line from the preview (`taraApi.ts:219-259`, `:295-301`); BR-08 says the form
   stays usable while a preview is missing (Q455 note). Fact: on the real backend the previews answer 404, so the forms
   would offer nothing. Choices: a) on a failed preview the options come from the backend reads (active types, the
   farm's parties, holders from `/v1/tara/balances?typeId`), «var» is that balance row, value / «sonra» / over-check
   «—», the backend refuses an over-quantity on save; b) the forms show «tezliklə» until the previews exist. Tövsiyəm:
   a (lists and picks are not calculations; b blocks every tara write on the real backend).
-- **H-Q4 - The journal's text search.** Context: «Axtar» sends `q` (`taraApi.ts:387-397`, `TaraJournal.tsx:198`). Fact:
+- **Q546 - The journal's text search.** Context: «Axtar» sends `q` (`taraApi.ts:387-397`, `TaraJournal.tsx:198`). Fact:
   `GET /v1/tara-moves` has no `q` (a 422 if sent) and rows carry ids, not names; BR-55 asks for both. Choices: a) no
   `q`; the search filters the loaded rows by the joined names and the note, with a hint that it covers the loaded
   rows; b) the search box shows «tezliklə» until BR-55; c) the app reads every page and filters. Tövsiyəm: a (the
   filters by kind / type / date stay on the backend; c can read thousands of rows on a phone).
-- **H-Q5 - Reasons the backend requires and the prototype does not ask.** Context: the tara type delete confirm has no
+- **Q547 - Reasons the backend requires and the prototype does not ask.** Context: the tara type delete confirm has no
   reason (`TaraView.tsx:202-250`, P:11739-11740 per the code); the bulk price dialog has none (`BulkPriceDialog.tsx`).
   Fact: `DELETE /v1/tara-types/{id}` needs `reason` (3+) in the query; `POST /v1/price-overrides` refuses a batch used
   in a closed season with 422 `R-07f` unless `lateReason` (3+) is sent (openapi; cmp M28). Choices: a) the confirm gets
   a reason field (3+), and the bulk price dialog shows a «Gecikmə səbəbi» field after a 422 R-07f; b) the app sends a
   fixed system text as the reason; c) the actions stay as today and fail on the real backend. Tövsiyəm: a (a reason the
   user writes is the audit trail the rule exists for; b would write the same text for every delete).
-- **H-Q6 - The purchase beh («Beh» on a credit purchase).** Context: the drawer sends `advance {amount, paidById}` with
+- **Q548 - The purchase beh («Beh» on a credit purchase).** Context: the drawer sends `advance {amount, paidById}` with
   a credit purchase (`PurchaseDrawer.tsx:104-110`, AN-83). Fact: `CreatePurchaseRequestDTO` has no `advance` (422 if
   sent); the BR file left it out («the frontend hides the field», `BACKEND_REQUESTS.md:805`); the backend's
   `POST /v1/payments` (OUT, `targets[{eventId}]`) pays part of a credit purchase. Choices: a) keep sending `advance`
@@ -553,15 +553,15 @@ Rows: H1 18, H2 18, H3 16, H4 17, H5 17, H6 18 = 104.
   c) the purchase is written without `advance`, then the beh as a payment against it (two requests; if the second
   fails the purchase stands and the toast says the beh was not written). Tövsiyəm: c (it works on the real backend now
   with its own rules: overdraft, R-53; nothing is hidden).
-- **H-Q7 - A party returns tara into another farm (your Q91 a).** Context: Q91 a lands such a return on the receiving
+- **Q549 - A party returns tara into another farm (your Q91 a).** Context: Q91 a lands such a return on the receiving
   farm's same-name type. Fact: `POST /v1/tara-moves/returns` writes into `farmId`'s own store only (no `toFarmId`,
-  openapi). Choices: a) the app sends `toFarmId` (a new `pending` key, AN-new-H1); the mock does it; the real backend
+  openapi). Choices: a) the app sends `toFarmId` (a new `pending` key, AN-300); the mock does it; the real backend
   refuses it with a clear toast; b) two requests: the return into the owner farm, then a transfer to the other farm
-  (not atomic); c) «Hara» offers only the owner farm for a return until AN-new-H1. Tövsiyəm: a (one transaction stays
+  (not atomic); c) «Hara» offers only the owner farm for a return until AN-300. Tövsiyəm: a (one transaction stays
   the backend's job, as in BW8f Q529 c; the common return to the owner farm is unaffected).
 
 Not asked again (answered or settled): Q39 a, Q40 a, Q41 a, Q42 a, Q43 a, Q44 a, Q45 a, Q46 a, Q47 b, Q49 a, Q88 a,
-Q89 a, Q90 a, Q91 a (the rule; H-Q7 asks only the transport), Q95 a, Q97 a, Q160 b, Q166 b, Q171 a, Q187 a, Q252 a,
+Q89 a, Q90 a, Q91 a (the rule; Q549 asks only the transport), Q95 a, Q97 a, Q160 b, Q166 b, Q171 a, Q187 a, Q252 a,
 Q399 a, Q406 a, Q453 b / Z-07 b, Q460 a, Q464 a .. Q467, Q494 a, Q495 a, Q512 a (D-h3), Q455 note (no frontend
 arithmetic: H1-11, H2-8, H3-6, H5-2, H6-12, H6-14, H6-17).
 
@@ -569,7 +569,7 @@ arithmetic: H1-11, H2-8, H3-6, H5-2, H6-12, H6-14, H6-17).
 
 1. The Anbar tab waits for all five reads and shows one ErrorState if any fails (`StockView.tsx:189-201`); two of them
    (summary, field) have no backend route, so on the real backend the whole tab is an error (H1-11, H1-12).
-2. The tara receipt and count forms get their option lists from previews the backend lacks (H-Q3); the purchase,
+2. The tara receipt and count forms get their option lists from previews the backend lacks (Q545); the purchase,
    stocktake, transfer and receipt saves wait for a fresh preview (`PurchaseDrawer.tsx:320`, `TaraReceiptForm.tsx:214`,
    `TaraCountForm.tsx:81`), against BR-08's «form usable».
 3. The batch `state` key is sent by a field-work file (`fieldWorkApi.ts:132`) that the BW8g agent may be changing; the
@@ -577,7 +577,7 @@ arithmetic: H1-11, H2-8, H3-6, H5-2, H6-12, H6-14, H6-17).
 4. The mock answers the tara type delete with 204 and refuses a used type with 409 `STALE_UPDATE`
    (`handlers/tara.ts:1259-1263`); the backend answers 200 with the row and 422 `3.7.5-tara-type-used`.
 5. The backend tara purchase always writes a CAPEX event, retro included; the app writes no money record with the toggle
-   off and for the Menecer (owner Q3) (H-Q2).
+   off and for the Menecer (owner Q3) (Q544).
 6. The backend values a tara loss and a count shortfall at the residual (recheck M11, Z-07 b); the mock values them at
    the catalogue price (`handlers/tara.ts:1203`, `cmp-fieldwork.md:92` M11): the BW8h6 mock sends no value (Q465 a).
 7. Import: the app treats a name twice in the file as an error (`DUPLICATE_IN_FILE`, `schemas.ts:463`); the backend
@@ -602,7 +602,7 @@ arithmetic: H1-11, H2-8, H3-6, H5-2, H6-12, H6-14, H6-17).
   (`price-override.repo.ts:35` joins overrides for `priced`; the view's `unit_price` not read): H1-8 prefers the
   `effectivePrice` extra.
 - The `details` shape of the stocktake's missing-reason 422 (R-12) and of the tara count's R-12.
-- Whether `POST /v1/payments` `targets[].eventId` takes a material purchase's id (H-Q6 c): the description says «a
+- Whether `POST /v1/payments` `targets[].eventId` takes a material purchase's id (Q548 c): the description says «a
   purchase on credit», the id kind was not checked.
 - The backend default of `lifeYears` when a tara type create leaves it out.
 - Whether the real backend refuses `farmId=all` on `/materials/stock` and the tara reads with 422 (BR-05 says only 10
