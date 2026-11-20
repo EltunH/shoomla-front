@@ -448,6 +448,78 @@ Deviations:
 | RE4-17 | 390 px: matrix, copy dialog, per-farm role rows of the user form        | the matrix scrolls inside its card (min-width 520), dialogs full width, no page sideways scroll                                                                                                                                  | P:2727; RS3b B-1                                                    | live only        |
 | RE4-18 | i18n                                                                    | az + en for the copy dialog, the per-farm rows, the farm note; parity                                                                                                                                                            | repo `CLAUDE.md`                                                    | i18n check       |
 
+### RE4 built (2026-11-20)
+
+Rows RE4-1 .. RE4-15, RE4-17, RE4-18 built (`e4a667f`) on the «Tövsiyəm» of Q481 a (copy disabled under «Bütün bağlar»), Q486 a
+(the user form), Q487 a (the «Rol» column) and Q490 a (sign-in); new owner question Q577 (built a: a farm ticked later
+starts at the first ticked farm's role, else at the role picked above). RE4-16 is RE5 (row text). Tests `src/test/contractRE4.test.tsx` (24, seen red
+19/24 on the code before: RE4-1, RE4-4, RE4-8 held already (RE1 built the per-farm store and its seeding), the users
+validation test passed only because the contract guard refused the undeclared `farmRoles` key, and row «RE3-toast»
+held because RE3 already awaits; «RE3-toast» was then seen red on the per-call-callback version of «Rolu sil» (the
+role list answering 400 ms after the matrix refetch drops the modal: the toast never comes) and green again on the
+awaited code). Live run `scripts/parity/s3-bw/re4-app.mjs` (`out/re4-app-{1280,390}.txt`). API: AN-311 (`POST
+/v1/roles/copy` `{sourceFarmId, farmId}` → the target matrix), AN-312 (`farmRoles: [{farmId, role}]` on the user
+create / update bodies and the row, only while the farms' roles differ; `role` then the first farm's), AN-313 (login
+403 rule `role-no-module` with `details.roles: [{role, name}]` only when no farm shows a module; `/me` lists only the
+farms that show one, `role` may be a created role's id, `roleName` its name). Three `pending` drift entries: route
+`POST /v1/roles/copy` (BR-12), body key `farmRoles` of `POST /v1/users` and `PATCH /v1/users/{id}` (BR-11). Mock:
+`copyMatrix`, `roleCopyAudit`, `roleOn`, `rolesHeld`, `seesAModule`, `customRoleName` (`src/mocks/roles.ts`),
+`MockUser.farmRoles`, the users handler's `farmRolesOf` / `rolesToStore`, the role count over farm roles; the session
+gate replaced: `accountFromRequest` (any account, `/me`) and `userFromRequest` (system roles, the data endpoints);
+`guard` answers a created role 403 (was 401) until RE5. Shared type: `CurrentUser.role` is a string (system code or a
+created role's id) with an optional `roleName`; `isSystemRole`, `hasRole`, `roleLabelOf` in `features/auth`; every
+per-feature permission helper takes a string and gives an unknown role nothing (`hasRole`), the three «every role but
+…» checks became named lists with the same result for the six roles (`field-work` `readsStaff`, `seesMoney`;
+`materials` `seesMoney`); `moduleAccess` answers `none` for a created role; the three `shell.roles.{role}` labels
+(TopBar, the planting wizard's stamp, the login refusal) read `roleLabelOf`. Bundle 924.1 KB: limit 923 -> 926 in its
+own commit (`fc847e3`, Q500 b). Flipped: `registryUsersRs3a.test.tsx` «a valid create» (the new Şamaxı-only Aqronom
+shows «—» in the «Rol» column on the Quba header and «Aqronom» on Şamaxı; Q487 a, Müzakirə 1b); `contractBW8d4.test.tsx`
+D4-8 and D4-12 (a Quba-only user's edit picks «Quba Bağı — rol» instead of the hidden «Rol»; D4-12's body stays the
+openapi keys because Şamaxı starts at Quba's role, Q486 a, Q577 a); the RE1 and RE2 drift-list tests list the fourth
+role route `POST /v1/roles/copy` (same intent); RE3 «a user of a custom role is refused at sign-in» still sees the 403,
+but `/me` now answers the account with `roleName` and a data endpoint 403 (was `/me` 401; Q490 a, AN-313).
+
+After `e4a667f`: `npm run test` 186 files / 2945 tests green, `npm run e2e` 42 / 42 on the first run.
+
+Live (app sahib@, `npx vite`; no prototype counterpart for RE4, its matrix is organisation-wide and a user has one
+role, live L-4, P:16343), at 1280 and 390: Operator · Texnika Tam on Şamaxı leaves Quba at «·»; «Başqa bağdan köçür»
+equal to «Yeni rol» in height, font 12px / 600 #334155, border #e2e8f0, radius 9, padding 7px 13px, before it in the
+head (RE3's head measure of «Yeni rol» unchanged at both widths); the dialog on the confirm frame (880 / 350 wide,
+radius 16), «Hansı bağdan? *», options «— bağ seçin —», «Şamaxı Bağı», «Köçür» grey and disabled until a pick, then
+#dc2626, the text naming both farms, no overflow; a double click sent one `POST /v1/roles/copy`
+`{"sourceFarmId":"f2","farmId":"f1"}`, the toast «Yadda saxlanıldı», the dialog closed, Quba's Operator · Texnika ✓.
+The user form: the farm role select equal to the «Rol» select (812 / 302 wide, 42 high, 13.5px, radius 10, padding
+11px 13px), its label 12.5px / 600 #334155, «Əlavə et» disabled until each farm has a role; the create body
+`{name, role: MANAGER, scope: {allFarms: false, farmIds: [f1, f2]}, farmRoles: [...], email, clientUuid}`; the edit
+opened with MANAGER / VIEWER and sent one PATCH with `updatedAt` and the farm roles, toast «QA RE4 Nəfər yeniləndi».
+The «Rol» column: Quba «Menecer» / Rəşad «Operator», Şamaxı «Baxış» / Rəşad «—», «Bütün bağlar» two pills «Menecer ·
+Quba Bağı», «Baxış · Şamaxı Bağı» (the role pill's 11.5px / 600 #15803d on #f0fdf4, padding 2px 10px), Leyla one pill;
+the copy button disabled under «Bütün bağlar». The Operator's four modules set to «Görmür» on Quba, then operator@
+refused with «««Operator» roluna hələ heç bir modul icazəsi verilməyib — Sahib matrisdə açmalıdır.» in the green toast,
+no callout, still on /login. No 4xx but the intended 403 of that login, no console error, no page overflow. RE1 / RE2 /
+RE3 live scripts re-run: only the card head text gains «Başqa bağdan köçür» and the tokens / ids differ.
+
+Deviations:
+
+- RE4-D1 The copy is confirmed on the app's confirm frame (owner rule: destructive actions confirm) with the source
+  select inside; the select starts empty, «Köçür» (red, destructive) is disabled and the text shows only after a pick.
+  A failed copy keeps the dialog and the pick with the error toast (RE4-7).
+- RE4-D2 The user form hides the top «Rol» while «Bütün bağlar» is off; each ticked farm gets «{farm} — rol» (required)
+  under the farm checkboxes; a farm ticked later starts at the first ticked farm's role, else the role picked above
+  (Q577 a); «Sahib» picked for a farm
+  ticks «Bütün bağlar» back and locks it while the role is Sahib (RE4-10).
+- RE4-D3 `farmRoles` is sent only when the roles differ (one role on the picked farms keeps today's openapi body), and
+  `role` is then the first farm's. Until RE5 the session acts with that `role` on every farm (mock `guard`, the app's
+  nav): RE4-16 / RE5.
+- RE4-D4 A user who does not work on the header farm shows «—» in the «Rol» column, a single-role user too (Rəşad on
+  Şamaxı): Q487 a names the role on the header farm.
+- RE4-D5 RE4-15 builds the sign-in and the header farms; the landing on the first visible module of a farm stays the
+  app's role table until RE5-6. A created role that sees a module passes the backend (mock) sign-in, but the app has no
+  levels for it yet and refuses it itself with the same prototype text (AR-28 path, now with `roleName`); its data
+  calls answer 403. RE5-1 replaces both.
+- RE4-D6 The backend refusal shows the prototype's green toast like AR-28 (P:16731, P:7538), not the login callout.
+- RE4-D7 Roles are joined as «QA Rol», «Baxış» inside the one text when a user's farm roles all see nothing.
+
 ## RE5 - the app reads the caller's effective permissions (18 rows)
 
 Without this slice every edit of RE1 .. RE4 changes nothing a user sees: today the nav and every write gate read the

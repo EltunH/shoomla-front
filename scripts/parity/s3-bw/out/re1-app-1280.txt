@@ -2,7 +2,7 @@ P head row: 41
 P pencil: Rolun icazələrini redaktə et 16x16 rgb(100, 116, 139)
 A reads: ["/v1/roles?farmId=f1","/v1/roles?farmId=f1"]
 A head row: 41
-A card head: Rol – icazə matrisi | Quba Bağı |  | · görmür  ·  ◐ baxır (yalnız oxu)  ·  ✓ tam — Sahib sütunu kilidlidir |  | Yeni rol
+A card head: Rol – icazə matrisi | Quba Bağı |  | · görmür  ·  ◐ baxır (yalnız oxu)  ·  ✓ tam — Sahib sütunu kilidlidir |  | Başqa bağdan köçür | Yeni rol
 A pencil: Rolun icazələrini redaktə et 16x16 rgb(100, 116, 139) disabled=false
 A focus on open: BUTTON Bağla in dialog=true
 COMPARE card: {"proto":"200,114 880x673 radius 16px pad 0px 34px border-top 26px scroll 621/621 overflowY auto","app":"200,63 880x774 radius 16px pad 26px 34px border-top 0px scroll 774/774 overflowY hidden"}

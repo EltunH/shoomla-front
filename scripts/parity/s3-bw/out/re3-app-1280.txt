@@ -60,7 +60,7 @@ duplicate
   A «aqronom» adlı rol artıq var. | 34,152 352x15 | font 12px/400 rgb(185, 28, 28) lh normal | bg rgba(0, 0, 0, 0) | border 0px rgb(185, 28, 28) radius 0px | pad 0px | cursor auto opacity 1
 created
   P {"roles":[{"name":"Mühasib"},{"name":"QA-Rol"},{"name":"QA-S Baxış"},{"name":"QA RE Rol"}],"audit":"Reyestr · yaradıldı · — → rol: QA RE Rol (icazələr matrisdə tənzimlənir — default: heç nə görmür)"}
-  A {"writes":["POST /v1/custom-roles {\"clientUuid\":\"ce02e556-06cc-4b74-a7aa-1cf8a50fbfde\",\"name\":\"aqronom\"}","POST /v1/custom-roles {\"clientUuid\":\"ce02e556-06cc-4b74-a7aa-1cf8a50fbfde\",\"name\":\"QA RE Rol\"}"],"toasts":["✓\nYadda saxlanıldı\n×"],"formOpen":0}
+  A {"writes":["POST /v1/custom-roles {\"clientUuid\":\"bb118bfc-ff55-4bfa-9328-18b26018a83a\",\"name\":\"aqronom\"}","POST /v1/custom-roles {\"clientUuid\":\"bb118bfc-ff55-4bfa-9328-18b26018a83a\",\"name\":\"QA RE Rol\"}"],"toasts":["✓\nYadda saxlanıldı\n×"],"formOpen":0}
 new column
   P QA RE ROL | ············ | cell 15px/700 rgb(203, 213, 225) pad 12px 0px
   A QA RE ROL | ············ | cell 15px/700 rgb(203, 213, 225) pad 12px 0px
@@ -116,5 +116,5 @@ A after İmtina: {"dialogs":1,"writes":0}
 A deleted (double click): {"deletes":1,"toast":true,"dialogs":0,"heads":["MODUL","SAHİB","OPERATOR","AQRONOM","BAXIŞ","MÜHASİB","MENECER"]}
 A user form after delete: ["— seçin —","Operator","Aqronom","Baxış","Mühasib","Menecer","Sahib"]
 A overflow: false
-A writes: ["POST /v1/custom-roles {\"clientUuid\":\"ce02e556-06cc-4b74-a7aa-1cf8a50fbfde\",\"name\":\"aqronom\"}","POST /v1/custom-roles {\"clientUuid\":\"ce02e556-06cc-4b74-a7aa-1cf8a50fbfde\",\"name\":\"QA RE Rol\"}","DELETE /v1/custom-roles/role-dabe48a4-b32d-4ba8-956c-168fb85bf44d "]
+A writes: ["POST /v1/custom-roles {\"clientUuid\":\"bb118bfc-ff55-4bfa-9328-18b26018a83a\",\"name\":\"aqronom\"}","POST /v1/custom-roles {\"clientUuid\":\"bb118bfc-ff55-4bfa-9328-18b26018a83a\",\"name\":\"QA RE Rol\"}","DELETE /v1/custom-roles/role-738ba36f-d4e8-48dd-a688-1b688bae3ffb "]
 A bad: ["409 POST /v1/custom-roles","console: Failed to load resource: the server responded with a status of 409 (Conflict)"]

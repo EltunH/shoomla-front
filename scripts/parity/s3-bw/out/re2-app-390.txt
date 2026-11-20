@@ -48,11 +48,11 @@ A toggle rows: 11
     hint -
 A body scroll: body 1262/694 scrollX false; Audit jurnalı segment visible after scroll: true
 A RE2-5 day rate on: {"writes":["PUT /v1/roles/OPERATOR/modules/fieldWork/toggles/SET_DAY_RATE {\"farmId\":\"f1\",\"on\":true,\"updatedAt\":\"2026-11-20T00:00:00.000Z\"}"],"state":{"checked":"true","disabled":false},"toasts":["✓\nYadda saxlanıldı\n×"]}
-A RE2-9 Sahə işləri Baxır: {"writes":["PUT /v1/roles/OPERATOR/modules/fieldWork {\"farmId\":\"f1\",\"level\":\"VIEW\",\"updatedAt\":\"2026-11-20T17:03:28.743Z\"}"],"cancel":{"checked":"false","disabled":true},"dayRate":{"checked":"false","disabled":true}}
+A RE2-9 Sahə işləri Baxır: {"writes":["PUT /v1/roles/OPERATOR/modules/fieldWork {\"farmId\":\"f1\",\"level\":\"VIEW\",\"updatedAt\":\"2026-11-20T17:52:41.628Z\"}"],"cancel":{"checked":"false","disabled":true},"dayRate":{"checked":"false","disabled":true}}
 A RE2-10 Sahə işləri Tam: {"cancel":{"checked":"false","disabled":false},"dayRate":{"checked":"false","disabled":false}}
 A RE2-14 Operator column: {"before":"···✓◐··✓····","after":"···✓◐··✓····"}
 A RE2-12 Baxış: ["Bağlar & Torpaq: Silə bilər false disabled","Əkmələr & Mövsümlər: Silə bilər false disabled","Sahə işləri: Günlük haqqı dəyişə bilər false disabled","Sahə işləri: Planı ləğv edə bilər false disabled","Sahə işləri: PHI-ni bağlaya bilər false disabled","Materiallar & Anbar: Silə bilər false disabled","Maliyyə: Pul məbləğlərini görür true","Maliyyə: Dövrü bağlaya bilər false disabled","Maliyyə: Silə bilər false disabled","Reyestr: Maaşı dəyişə bilər false","Reyestr: Silə bilər false"]
 A Baxış modal scroll: {"scrollW":350,"clientW":350,"scrollH":774,"clientH":774}
 A page overflow: false
-A writes (all): ["PUT /v1/roles/OPERATOR/modules/fieldWork/toggles/SET_DAY_RATE {\"farmId\":\"f1\",\"on\":true,\"updatedAt\":\"2026-11-20T00:00:00.000Z\"}","PUT /v1/roles/OPERATOR/modules/fieldWork {\"farmId\":\"f1\",\"level\":\"VIEW\",\"updatedAt\":\"2026-11-20T17:03:28.743Z\"}","PUT /v1/roles/OPERATOR/modules/fieldWork {\"farmId\":\"f1\",\"level\":\"FULL\",\"updatedAt\":\"2026-11-20T17:03:29.755Z\"}"]
+A writes (all): ["PUT /v1/roles/OPERATOR/modules/fieldWork/toggles/SET_DAY_RATE {\"farmId\":\"f1\",\"on\":true,\"updatedAt\":\"2026-11-20T00:00:00.000Z\"}","PUT /v1/roles/OPERATOR/modules/fieldWork {\"farmId\":\"f1\",\"level\":\"VIEW\",\"updatedAt\":\"2026-11-20T17:52:41.628Z\"}","PUT /v1/roles/OPERATOR/modules/fieldWork {\"farmId\":\"f1\",\"level\":\"FULL\",\"updatedAt\":\"2026-11-20T17:52:42.766Z\"}"]
 A bad: []

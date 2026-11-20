@@ -2067,6 +2067,8 @@ yoxlanıb, 1280 / 390). Hamısında «Built: hələ yox» — RE slice-ları bu 
 - Tövsiyəm: a (BW7 qaydası kimi: «Bütün bağlar»da heç nə yazılmır, səhv bağı dəyişmək riski yoxdur). Built: a (RE1,
   2026-11-20): «Bütün bağlar»da matris və qələmlər yox, yalnız qeyd; kart başlığı və rol pəncərəsi bağın adını yazır.
   Built: a (RE3, 2026-11-20): «Bütün bağlar»da «Yeni rol» düyməsi də sönükdür.
+  Built: a (RE4, 2026-11-20): «Bütün bağlar»da «Başqa bağdan köçür» düyməsi də sönükdür; bir bağın matrisi o biri
+  bağa təsir etmir.
 - Cavab:
 
 ### Q482 - Yeni rol: adı təşkilat üzrə, icazələri bağ üzrə
@@ -2115,14 +2117,17 @@ yoxlanıb, 1280 / 390). Hamısında «Built: hələ yox» — RE slice-ları bu 
 
 - a) «Bütün bağlar» seçilsə bir rol hamısına (gələcək bağlara da); əks halda hər seçilən bağ üçün ayrıca sətir və rol;
   Sahib yalnız təşkilat üzrə; b) həmişə bağ-bağ sətir, «Bütün bağlar» qısayolu yox.
-- Tövsiyəm: a (adi halda forma bugünkü kimi qalır, Q325 a / Q331 a dəyişmir). Built: hələ yox.
+- Tövsiyəm: a (adi halda forma bugünkü kimi qalır, Q325 a / Q331 a dəyişmir). Built: a (RE4, 2026-11-20): «Bütün
+  bağlar» seçilibsə bir «Rol»; seçilməyibsə hər seçilən bağın altında öz «{bağ} — rol» seçimi (məcburi); «Sahib»
+  seçilsə forma «Bütün bağlar»a qayıdır və o düymə kilidlənir; rollar fərqlidirsə `farmRoles` göndərilir (AN-312).
 - Cavab:
 
 ### Q487 - İstifadəçilər cədvəlində «Rol» sütunu
 
 - a) başlıqdakı bağdakı rol; «Bütün bağlar»da «Menecer · Quba Bağı, Baxış · Şamaxı Bağı» (eynidirsə bir); b) həmişə tam
   bağ-bağ siyahı.
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (RE4, 2026-11-20): başlıqdakı bağda işləməyən istifadəçidə «—»; «Bütün bağlar»da hər bağ
+  üçün ayrıca «Menecer · Quba Bağı» nişanı, rollar eynidirsə bir nişan.
 - Cavab:
 
 ### Q488 - «Pul məbləğlərini görür» və Maliyyə səviyyəsi
@@ -2147,7 +2152,9 @@ yoxlanıb, 1280 / 390). Hamısında «Built: hələ yox» — RE slice-ları bu 
 
 - a) heç bir bağda heç nə görmürsə giriş rədd olunur (prototip mətni P:16731); bəzi bağlarda görürsə daxil olur,
   başlıqda yalnız o bağlar; b) bir bağ boşdursa da rədd.
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (RE4, 2026-11-20): mock giriş yalnız heç bir bağda modul görməyəndə prototip mətni ilə rədd
+  edir (yaşıl toast); `/me` yalnız modul görünən bağları verir. Yaradılmış rolun girişdən sonrakı modulları və ilk
+  açılan səhifə RE5-dədir (o vaxta qədər app belə rolu girişdə öz mətni ilə saxlayır).
 - Cavab:
 
 ### Q491 - Menecerin default icazələri
@@ -2266,6 +2273,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   Built: b — BW8d3 ümumi limiti 916 -> 918 KB qaldırdı (`a1c75b1`, 915,9 -> 916,2 KB; 2026-11-20).
   Built: b — RE1 ümumi limiti 918 -> 920 KB qaldırdı (`6a5dcfe`, 918,6 KB; 2026-11-20).
   Built: b — RE3 ümumi limiti 920 -> 923 KB qaldırdı (`c278d3b`, 921,9 KB; 2026-11-20).
+  Built: b — RE4 ümumi limiti 923 -> 926 KB qaldırdı (`fc847e3`, 924,1 KB; 2026-11-20).
 - Cavab:
 
 ### Q506 - Backend-in TARA maliyyə kateqoriyasının Azərbaycanca adı
@@ -3045,4 +3053,17 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - a) qeyd «Yeni rol» formasında göstərilmir (forma 28 px qısadır); b) prototip kimi göstərilir; c) rola uyğun başqa mətn
   (məs. «Yeni rol heç bir modulu görmür — icazələri matrisdə açın.», P:16592 audit mətnindən).
 - Tövsiyəm: a (yanlış vəd verən mətn göstərməmək; c istəsəniz mətni yazın). Default: a. Built: a (RE3, 2026-11-20).
+- Cavab:
+
+## RE4 bağ-bağ matris və bağ-bağ rol — 2026-11-20
+
+### Q577 - Bağ-bağ rol seçəndə yeni işarələnən bağ hansı rolla başlasın?
+
+- Kontekst: istifadəçi formasında əvvəl «Rol»u seçib sonra «Bütün bağlar»ı açanda yuxarıdakı «Rol» gizlənir və hər
+  seçilən bağın öz «{bağ} — rol» seçimi çıxır (Q486 a). Q331 a yeni formada rolu əvvəlcədən seçmir.
+- a) sonra işarələnən bağ birinci seçilmiş bağın rolu ilə, o yoxdursa yuxarıda seçdiyiniz rolla başlayır (bir rolu çox
+  bağa vermək bir addımdır, istəsəniz birini dəyişirsiniz); b) hər bağın rolu boş başlayır, hər birini ayrıca
+  seçirsiniz.
+- Tövsiyəm: a (seçimi siz etmisiniz, app heç nə uydurmur; bugünkü forma ilə eyni axın qalır). Default: a.
+  Built: a (RE4, 2026-11-20).
 - Cavab:
