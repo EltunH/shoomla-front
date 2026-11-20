@@ -2537,7 +2537,9 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   (materiallar) üçün backend-də marşrut yoxdur, amma yollarına görə BW8e-yə yazılıb; `PUT /parcels/{id}/maturity`
   (əkmələr) üçün backend-də əvəz var (`PATCH /v1/seasons/{id}/parcels/{parcelId}`) (BW8e qaralaması).
 - a) BW8e1 dörd marşrutu `pending` edir (BR-45, BR-41), #19-u BW8f-ə keçirir; b) etiketlər olduğu kimi.
-- Tövsiyəm: a (BW8d-də harvest-window üçün verilən qərarın eynisi, Q522 a). Built: hələ yox.
+- Tövsiyəm: a (BW8d-də harvest-window üçün verilən qərarın eynisi, Q522 a). Built: a (BW8e1, 2026-11-20; dörd
+  marşrut `pending` oldu: `/lakes/options` BR-45, `/field-materials`, `/field-records`, `/rows/{n}/materials` BR-41;
+  `PUT /parcels/{id}/maturity` BW8f-ə keçdi).
 - Cavab:
 
 ### Q528 - İcarə reyestri ekranı

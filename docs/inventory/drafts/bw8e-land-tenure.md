@@ -1,6 +1,7 @@
 # BW8e - Land (parcels, farm figures, lakes) and tenure move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20, docs only; nothing built, no app or prototype live run for this draft). Every `src/` line
+Status: draft (2026-11-20). BW8e1 built 2026-11-20 (see «BW8e1 built» under its table); BW8e2 .. BW8e4 not built.
+The draft itself was written docs only (no app or prototype live run for it). Every `src/` line
 number was read on 2026-11-20 from the working tree while other files were uncommitted (`finance/*`, `materials/*`
 among them); grep again before editing. The lease register screen, the farm list / rename / archive and the kvartal
 export route are not in this slice (section 12 Q528, section 13).
@@ -245,6 +246,36 @@ asserted on the wire (method, path, query keys, body keys = the openapi set) wit
 | E1-16 | a kvartal URL under «Bütün bağlar»                                               | `GET /v1/parcels/{id}?farmId=all`; the mock serves the parcel of any orchard of the user                                                           | Q446 a; BR-05; `landApi.ts:120-124`                                                | E1-16 |
 | E1-17 | fruit name of a parcel without `productName`; its product later deleted          | the group header and the detail name from the products list (`systemKey` label); deleted → «—»; with the mock's `productName` as today             | BR-22; Q463 (open, built a); `useLandQueries.ts:124-133`                           | E1-17 |
 | E1-18 | Operator: a field-work kvartal picker; Aqronom: list and detail                  | Operator reads the list (`PARCEL_LIST`); Aqronom: list and detail on the mock (BR-14 extra, D-e2); a 403 on the detail → its error state, no crash | `rbac-matrix.ts:235-238`, `:281`; LND-27; BR-14                                    | E1-18 |
+
+**BW8e1 built** (2026-11-20). Tests `src/test/contractBW8e1.test.tsx` (21: E1-1 .. E1-18, E1-6 and E1-17 two each, and
+D-e1), 17 red on the old code, then 21 green. Drift: #2 (`GET /v1/parcels` `status`) deleted; #3 (`variety` on
+`GET /v1/parcels/{id}`, the sort finder), #7 (`/row-list`), #8 (`/rows/{id}`), #10 (`/timeline`) re-tagged `pending`
+(BR-39); #19 (`PUT /parcels/{id}/maturity`) re-tagged `BW8f` (D-e1). Deviation: Q527 a («BW8e1 dörd marşrutu `pending`
+edir») also re-tagged #1 (`/lakes/options`, BR-45), #4 (`/field-materials`), #5 (`/field-records`) and #9
+(`/rows/{id}/materials`) (BR-41) here, not in BW8e4 as section 5 said; nothing in the app changes for them, E4-5 .. E4-7
+still test them. `grep -c "slice: 'BW8e'"` 19 → 9 (all BW8e2 / BW8e3 entries). With #2 deleted and before the fix the
+land and plantings tests failed 215 of 535 (the guard's 422 on `status`).
+Code: `landApi.allParcels(farmId)` reads every page with `{farmId, page, limit 100}` only; `allParcelsQueryOptions(farmId,
+status)` = one key per orchard (`landKeys.parcelList(farmId)`) with a stable `select` by the row's `status` (D-e3), so the
+ledger, the archive section, Əkinlər and every picker (`useActiveParcels` / `useArchivedParcels` now `useQuery` over it)
+share one request; the paged `landApi.parcels` / `useParcelsQuery` went with it. `parcelSchema.rowLengthCm` optional
+(«—» in the detail section text and the planting drawer geometry, «0 m» kept only without a kvartal); `matureFrom`
+undefined «—», null «əkmə yoxdur». `farmRollupSchema` typed `z.ZodType<FarmResponseDTO & extras>` (DTO keys required, the
+AN-158 / AN-274 figures optional); `orgRollupSchema` its own object. `LandKpis`: a missing figure «—» (the area «—»
+without «ha»), the tenure split «—» without its bar; «Bütün bağlar» `/farms/rollup` answering 404 / 422 leaves every cell
+«—», any other failure keeps the error box (landAllOrchards B-17). `OrchardSummary`: trees «—» without `liveTreeCount`;
+a failed `/parcels/groups` read (null) «—» in the group header. `ArchivedParcels` no longer shows its own error box: it
+reads the ledger's request now, whose error box and retry cover it (a second box doubled one failure, found by
+landAllOrchards B-16). Mock: `GET /parcels` answers both statuses (no `status` filter); `GET /farms/:id` =
+`FarmResponseDTO` (`farmView`) + the four KPI extras. Flipped tests: landListTotals B-4 (the stubbed farm answer gets the
+DTO keys `createdAt`, `updatedAt`, `location`, `status`; same intent), landSubicareBw5 S-9 / S-10 (`ownedPercent` is
+optional in the type now; same intent), landAllOrchards B-16 (no edit; green after the archive change). Not seen red:
+the Q527 a assertion of the D-e1 test was added after its re-tag. Live run `scripts/parity/s3-bw/bw8e1-app.mjs` (outputs
+`out/bw8e1-app-1280.txt`, `-390.txt`): every list read `?farmId,page,limit` (no `status`), KPI, group headers, orchard
+summaries, detail cells, finder hits, the archive row of sezon@, the Aqronom's list and detail and the pickers as before;
+one 404, intended (`GET /parcels/f2k1?farmId=f1` after choosing Quba on a Şamaxı kvartal: the detail goes to the list,
+landAllDetail B-11); no console error otherwise; no page overflow (at 390 two drawer inputs scroll their own text,
+not touched here). Pre-existing dead code, left: `useAllParcelsQuery` has no caller.
 
 ### BW8e2 - tenure (16 rows; drift #14, #15)
 
