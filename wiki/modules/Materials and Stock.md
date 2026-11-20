@@ -296,5 +296,15 @@ Owner Q453 b (Z-07 b): tara reaches the season maya through depreciation and the
 sale preview has no tara value; a satış tara receipt has no money toggle and opens no Məsrəf drawer (the router state
 `{taraExpense}` and `ExpenseDrawer` `tara` are gone); the alış toggle text follows Z-07 b (Q466 a). The «Qablaşdırma»
 category and manual expenses stay. The B11d2 notes above about `{taraExpense}` and the satış toggle are superseded.
-Commit `9dee912`; tests `src/test/financeTaraBw3a.test.tsx`; inventory `docs/inventory/drafts/bw3-tara.md`. The tara
-deposit in the kassa (Q460 a, BW3b) is not built yet (Q467).
+Commit `9dee912`; tests `src/test/financeTaraBw3a.test.tsx`; inventory `docs/inventory/drafts/bw3-tara.md`.
+
+## Tara deposit in the kassa (BW3b, 2026-11-20)
+
+Owner Q460 a: the deposit is money. Built on the Q467 defaults, mock only (BR-50; the backend's tara-moves DTO has no
+deposit, AN-90): a typed deposit asks for one kassa person, «Qəbul edən» (gonder / satış, R-53 in) or «Ödəyən» (qayıt /
+qaldı, R-53 out), from the persons of the receipt's farm kassa; the deposit field only for a role that writes finance
+(Menecer writes the receipt alone); the backend's R-01 refusal of a deposit paid back shows under the deposit field and
+holds the save until the figure changes; the mock books the kassa entry with the receipt and the Kassa journal names it
+«Tara depoziti — {TA-id} · {tərəf}» (no void of its own). The hint says the deposit goes to the kassa (overrides P:6242).
+Commit `1fe106c` (budget `9786da9`, 904 KB); tests `src/test/materialsTaraDepositBw3b.test.tsx`; live run
+`scripts/parity/s3-bw/bw3b-app.mjs`.

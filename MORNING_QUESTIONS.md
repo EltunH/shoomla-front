@@ -1938,7 +1938,7 @@ proto|app [width]`).
   from the people with that kassa permission, shown when a deposit is typed; (b) the deposit field only for roles that
   write finance (Menecer writes the receipt without it); (c) the backend's R-01 refusal shown as the field error;
   (d) «Tara depoziti — {TA-id} · {tərəf}». All of it an API need under BR-50.
-- Tövsiyəm: the defaults. Built: not yet (BW3b, after BW3a).
+- Tövsiyəm: the defaults. Built: defaults (BW3b, 2026-11-20).
 - Cavab:
 
 ### Q468 - BW4: the read-only callout for the Manager in Tənzimləmələr

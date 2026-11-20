@@ -5,8 +5,9 @@ Backend re-check 2026-11-20 (clone `w9` `82533ed`, openapi): `POST /v1/tara-move
 field, no kassa booking, no open-deposit read. BW3b is therefore built on the mock with the BR-50 shape; the deposit
 keys are contract drift (BW8a `src/mocks/contractDrift.ts`, tagged BR-50) until the backend adds them.
 
-Status: BW3a built 2026-11-19 (T-1 .. T-18, defaults Q464 a, Q465 a, Q466 a; see «BW3a build» below); BW3b (T-19 ..
-T-23) draft, waits for Q467. Gate: group BW has no gate (`task_plan.md:781` «No gate»); the builder's own live run stays.
+Status: BW3a built 2026-11-19 (T-1 .. T-18, defaults Q464 a, Q465 a, Q466 a; see «BW3a build» below); BW3b built
+2026-11-20 (T-19 .. T-23, Q467 defaults, no owner answer; see «BW3b build» below). Gate: group BW has no gate
+(`task_plan.md:781` «No gate»); the builder's own live run stays.
 
 Line numbers in `src/` were read on 2026-11-19 from the working tree while another agent was editing `src/`: grep again
 before editing.
@@ -157,6 +158,28 @@ Tests seen red before the code: T-1, T-4, T-5 + T-8, T-6 + T-7, T-10, T-12, T-13
 T-16 × 2 were green before (guards of what stays). Pre-existing, not from BW3a: at 390 the load card table scrolls inside
 its `overflow-x-auto` box (520 / 274), the «Hara» input scrolls its own text (172 / 145); the shipment line kind `TARA`
 (`schemas.ts`, `records.ts`) has no producer (dead branch, mentioned, not deleted).
+
+## BW3b build (2026-11-20)
+
+Built on the Q467 defaults (a) .. (d), mock only with the BR-50 shape (AN-90 BW3b sentence). Live run
+`scripts/parity/s3-bw/bw3b-app.mjs`, out `scripts/parity/s3-bw/out/bw3b-app-{1280,390}.txt` (sahib@, menecer@,
+muhasib@). Geometry: the person field sits under the deposit hint at the deposit's x and width (1280: deposit input
+376 × 528 × 36, person input 528 × 36, 86 px lower; 390: 42 × 306 × 36 both, 99 px lower), 13.5px both; no page overflow
+at either width (at 390 the «Hara» input scrolls its own text 172 / 145, pre-existing, noted in BW3a).
+
+| #     | status | reference                                                                                                                                                                                                                                                                                                                                     |
+| ----- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T-19  | built  | `TaraReceiptForm.tsx` `DepositPersonField` («Qəbul edən», R-53 in), hint `materials.tara.move.depositHint` rewritten (az + en); mock `handlers/tara.ts` books `depositKassa`, cashbook row in `handlers/finance.ts`; test T-19; live: kassa 13 440 → 13 460 ₼, row «Tara depoziti — TA-035 · Bakı Marketləri ASC +20 ₼», list [Elşən Quliyev] |
+| T-20  | built  | «Ödəyən» (R-53 out); test T-20; live: kassa 13 460 → 13 450 ₼, row «… TA-036 … −10 ₼», open deposit 110 → 100 ₼, list [Elşən Quliyev, Rauf Hüseynov]                                                                                                                                                                                          |
+| T-21  | built  | unchanged refusal; B11d1 I-5 and G-17 re-run (now pick the payer); live «Bu tərəfdə açıq depozit cəmi 110 ₼-dır — …»                                                                                                                                                                                                                          |
+| T-22  | built  | mock 409 `OVERDRAFT` R-01 `{balance, farmId}`; field error `materials.tara.move.depositKassaShort` under the deposit, save held until the figure changes; test T-22; live: kassa drained to 5 ₼ by a Məxaric, 10 ₼ refused, kassa stays 5 ₼, 5 ₼ enables the save                                                                             |
+| T-23  | built  | `depositShownFor(…, canMoney)`; mock 403 for a deposit without finance write; tests T-23 × 3; live menecer@ gonder and qayıt without the field, receipt TA-035 written; muhasib@ has no receipt form (I-24)                                                                                                                                   |
+| edges | built  | empty / 0 / cleared deposit: no person, no kassa row, no `depositPersonId` sent; 12.5 → 1 250 qepik; kind change clears the person; double click one POST (live 1); failed save keeps deposit and person                                                                                                                                      |
+
+Tests seen red before the code: 11 of 11 in `src/test/materialsTaraDepositBw3b.test.tsx`; after the code 11 green;
+B11d1 I-5 and G-17 went red (no payer picked) and were rewritten. Not done (mention): the finance CSV export lists the
+cash operations only, so a tara deposit has no CSV row; a qaldı with a deposit through the Gəlir drawer shows an R-01
+refusal in that drawer, not under the tara field.
 
 ## Slices
 
