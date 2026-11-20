@@ -1,0 +1,51 @@
+== width 390 ==
+B2-1 losses list: ["Quruma · baza · Aktiv","Məhsuldar deyil — çıxarıldı · baza · Aktiv","Zərərverici / xəstəlik · baza · Aktiv","Mexaniki zədə · baza · Aktiv","Şaxta / dolu · baza · Aktiv"]
+B2-1 GETs: ["/v1/loss-reasons?farmId=f1&page=1&limit=100","/v1/loss-reasons?farmId=f1&page=1&limit=100"]
+overflow losses: {"page":false,"dialogScrollX":[]}
+field error: ["Ən azı 3 simvol yazın"]
+add enabled: false
+Q498 «quruma»: "typed"
+Q498 field error: ["«quruma» səbəbi artıq var (söndürülübsə açarla yandırın)."]
+overflow create: {"page":false,"dialogScrollX":[]}
+B2-4 toasts: ["✓ Yadda saxlanıldı ×"]
+list after add: ["Quruma · baza · Aktiv","Məhsuldar deyil — çıxarıldı · baza · Aktiv","Zərərverici / xəstəlik · baza · Aktiv","Mexaniki zədə · baza · Aktiv","Şaxta / dolu · baza · Aktiv","Dolu · istifadəçi əlavəsi · Aktiv · Redaktə"]
+confirm: ["«Quruma» deaktiv edilsin?","Qeyd Reyestrdə qalır, amma heç bir seçimdə görünməyəcək. İstənilən vaxt yenidən aktiv edə bilərsiniz.","Ləğv et","Deaktiv et"]
+toasts: ["✓ Yadda saxlanıldı ×","✓ Quruma — deaktiv edildi ×"]
+options: ["Məhsuldar deyil — çıxarıldı","Zərərverici / xəstəlik","Mexaniki zədə","Şaxta / dolu","Dolu","+ Başqa səbəb…"]
+values: ["Məhsuldar deyil — çıxarıldı","Zərərverici / xəstəlik","Mexaniki zədə","Şaxta / dolu","Dolu","__custom"]
+overflow loss dialog: {"page":false,"dialogScrollX":[]}
+delete dialog: ["Silinsin?","Dolu — İtki səbəbləri siyahısından silinəcək.","Heç bir qeyddə istifadə olunmayıb — sərbəst silinir.","Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.","Ləğv et","Sil"]
+toasts: ["✓ Dolu silindi ×"]
+list: ["Quruma · baza · Aktiv","Məhsuldar deyil — çıxarıldı · baza · Aktiv","Zərərverici / xəstəlik · baza · Aktiv","Mexaniki zədə · baza · Aktiv","Şaxta / dolu · baza · Aktiv"]
+B2-12 rows: ["Alma · Meyvə · kq · Golden, Fuji, Gala, Rozblov · Aktiv","Armud · Meyvə · Konfrans · Aktiv","Şaftalı · Meyvə · Cresthaven, Redhaven, Elegant Lady · Aktiv","Nar · Meyvə · kq · Gülöyşə · Aktiv","Fındıq · Meyvə · kq · Aktiv · Redaktə","Heyva · Meyvə · Deaktiv · Redaktə"]
+B2-7 chips: ["Hamısı · 6","Meyvə · 6","Sirf test ucun · 0"]
+GETs: ["/v1/loss-reasons?farmId=f1&page=1&limit=100","/v1/loss-reasons?farmId=f1&page=1&limit=100","/v1/products?farmId=f1&limit=100","/v1/products?farmId=f1&limit=100","/v1/loss-reasons?farmId=f1&page=1&limit=100","/v1/loss-reasons?farmId=f1&page=1&limit=100","/v1/products?farmId=f1&page=1&limit=100","/v1/product-categories?farmId=f1&page=1&limit=100","/v1/products?farmId=f1&page=1&limit=100","/v1/product-categories?farmId=f1&page=1&limit=100","/v1/product-categories?farmId=f1&page=1&limit=100","/v1/product-categories?farmId=f1&page=1&limit=100"]
+overflow products: {"page":false,"dialogScrollX":[]}
+detail: ["Alma","Kateqoriya","Meyvə","Vahid","kq","Mənbə","baza qeydi","ƏLAQƏLİ QEYDLƏR — CANLI","Sortlar","4 sort: Golden, Fuji, Gala, Rozblov","Kvartal","5 kvartal bu məhsuldadır","Baza qeydidir — bu tabda baza redaktəsi «təmiz başlanğıc» işinə bağlıdır; deaktiv üçün cədvəldəki status açarı."]
+overflow detail: {"page":false,"dialogScrollX":[]}
+B2-17 unit options: ["—","əd","metr","kq","L","cərgə","ha","t","₼","dəst","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt"]
+overflow product form: {"page":false,"dialogScrollX":[]}
+toasts: ["✓ Yadda saxlanıldı ×"]
+toasts: ["✓ Yadda saxlanıldı ×","✓ Kateqoriya əlavə olundu: Ekzotik ×","✓ Yadda saxlanıldı ×"]
+chips: ["Hamısı · 8","Meyvə · 7","Ekzotik · 1","Sirf test ucun · 0"]
+field error: ["«alma» adlı məhsul artıq var."]
+toasts: ["✓ Sirf test ucun artıq var — o seçildi ×"]
+pressed chip: ["Sirf test ucun · 0"]
+toasts: ["✓ Sirf test ucun artıq var — o seçildi ×","✓ Fındıq-2 yeniləndi ×"]
+rows: ["Alma · Meyvə · kq · Golden, Fuji, Gala, Rozblov · Aktiv","Armud · Meyvə · Konfrans · Aktiv","Şaftalı · Meyvə · Cresthaven, Redhaven, Elegant Lady · Aktiv","Nar · Meyvə · kq · Gülöyşə · Aktiv","Fındıq-2 · Meyvə · t · Aktiv · Redaktə","Heyva · Meyvə · Deaktiv · Redaktə","Heyva-2 · Meyvə · kq · Aktiv · Redaktə","Liçi · Ekzotik · Aktiv · Redaktə"]
+delete dialog: ["Silinsin?","Fındıq-2 — Məhsullar siyahısından silinəcək.","Heç bir qeyddə istifadə olunmayıb — sərbəst silinir.","Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.","Ləğv et","Sil"]
+toasts: ["✓ Fındıq-2 silindi ×"]
+en rows: []
+en chips: ["All · 7","Fruit · 6","Ekzotik · 1","Sirf test ucun · 0"]
+en losses: []
+wizard products: ["Alma","Şaftalı","Nar","Armud","Heyva-2","Liçi"]
+overflow wizard: {"page":false,"dialogScrollX":[]}
+drawer products: ["Alma","Şaftalı","Nar","Armud","Heyva-2","Liçi"]
+sort form products: ["Alma","Armud","Şaftalı","Nar","Heyva-2","Liçi"]
+material crop: ["Alma","Armud","Şaftalı","Nar","Heyva-2","Liçi"]
+all products: ["Alma · Meyvə · kq · Golden, Fuji, Gala, Rozblov · Aktiv","Üzüm · Meyvə · kq · Mədrəsə · Aktiv","Armud · Meyvə · Konfrans · Aktiv","Şaftalı · Meyvə · Cresthaven, Redhaven, Elegant Lady · Aktiv","Nar · Meyvə · kq · Gülöyşə · Aktiv","Heyva · Meyvə · Deaktiv","Heyva-2 · Meyvə · kq · Aktiv","Liçi · Ekzotik · Aktiv"]
+all chips: ["Hamısı · 8","Meyvə · 7","Ekzotik · 1","Sirf test ucun · 0"]
+all losses: ["Quruma · baza · Aktiv","Məhsuldar deyil — çıxarıldı · baza · Aktiv","Zərərverici / xəstəlik · baza · Aktiv","Mexaniki zədə · baza · Aktiv","Şaxta / dolu · baza · Aktiv"]
+GETs: ["/v1/products?farmId=all&page=1&limit=100","/v1/product-categories?farmId=all&page=1&limit=100","/v1/product-categories?farmId=all&page=1&limit=100","/v1/product-categories?farmId=all&page=1&limit=100","/v1/loss-reasons?farmId=all&page=1&limit=100","/v1/loss-reasons?farmId=all&page=1&limit=100"]
+writes: ["POST /v1/loss-reasons {\"farmId\":\"f1\",\"name\":\"Dolu\",\"clientUuid\":\"558670e3-2f95-4595-acf1-f7d9fa070e4f\"}","PATCH /v1/loss-reasons/lr-f1-dried_out {\"farmId\":\"f1\",\"active\":false,\"updatedAt\":\"2026-09-24T08:00:00.000Z\"}","DELETE /v1/loss-reasons/lr-6bf23433-efdf-445a-84a3-ab3be0a1510b?farmId=f1 null","PATCH /v1/loss-reasons/lr-f1-dried_out {\"farmId\":\"f1\",\"active\":true,\"updatedAt\":\"2026-11-20T04:04:35.322Z\"}","POST /v1/products {\"farmId\":\"f1\",\"name\":\"Heyva-2\",\"categoryId\":\"pc-f1-fruit\",\"unitId\":\"unit-kilogram\",\"clientUuid\":\"1b341634-b3ad-40e6-99fc-65389da05b93\"}","POST /v1/product-categories {\"farmId\":\"f1\",\"name\":\"Ekzotik\",\"clientUuid\":\"a8d354a5-d20f-4263-8a9f-87f5ab8992b4\"}","POST /v1/products {\"farmId\":\"f1\",\"name\":\"Liçi\",\"categoryId\":\"pc-192db989-63c9-4537-a1d8-585042f90bd0\",\"unitId\":null,\"clientUuid\":\"5ce0498c-96a4-4559-9ef0-a96836621c7e\"}","POST /v1/product-categories {\"farmId\":\"f1\",\"name\":\"SIRF test UCUN\",\"clientUuid\":\"50b0e629-18ab-4eda-9065-a5332b13f5ea\"}","PATCH /v1/products/prd-f1-findiq {\"farmId\":\"f1\",\"name\":\"Fındıq-2\",\"unitId\":\"unit-ton\",\"updatedAt\":\"2026-09-24T08:00:00.000Z\"}","DELETE /v1/products/prd-f1-findiq?farmId=f1 null"]
+problems: []
