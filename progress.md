@@ -60,8 +60,18 @@ Session 2026-11-20 (owner: never stop, questions to MORNING_QUESTIONS from Q481 
   `from` equalled the default range start on 2026-11-20. Fixed in the tests (`3e94e4f`); the app was right.
 - BW8 started: backend clone `w9` head `82533ed` (newer than the reports' `15faf63`); `api/openapi.json` vendored with
   `api/SOURCE.md` (sha256); draft `docs/inventory/drafts/bw8-codegen.md` (generator openapi-typescript, ADR 0003; common
-  layer table C-1 .. C-15; module order). BW8a (tooling, errors, mock contract guard + drift ratchet, `farmId=all`) given
-  to a worker-deep agent.
+  layer table C-1 .. C-15; module order). BW8a built by a worker-deep agent: `5128780` bundle total 894 -> 902 KB (mock
+  contract data, mock chunk only), `5b15433` feat(api): `npm run api:gen` / `api:check` (in verify:fast) ->
+  `src/shared/api/openapi.gen.ts` + `src/mocks/contract.gen.ts`; `contract.ts` type helpers; error codes BAD_REQUEST /
+  INTERNAL, `ApiError.field` reads `details[]`; mock guard `src/mocks/contractGuard.ts` (undeclared query / body key,
+  missing required key, limit over the operation max -> 422) with the drift ratchet `src/mocks/contractDrift.ts` (254
+  entries tagged BW8b .. BW8j: registry catalogues 76, parties 11, farm scope / users 19, land 19, plantings 12, field
+  work 15, materials 27, finance + exports 75); `farmScopeQuery` sends `farmId=all` (units stay organisation-wide).
+  Tests `apiContractBw8a` 25 (14 red first), full unit 2472 / 2472, e2e 42. My live run `scripts/parity/s3-bw/bw8a-app.mjs`
+  (1280 / 390, five users, 9 modules + finance tabs): 0 4xx, 0 console errors, `farmId=all` sent under «Bütün bağlar».
+  Known: the mock guard answers before auth (422 where the backend gives 401); an untested screen with drift gets 422 in
+  the dev browser (refresh with `VITE_CONTRACT_DRIFT_RECORD=true`); drift scripts `drift_gen.py` / `drift_write.py` were in
+  the scratchpad (lost after reboot). NEXT module slice: BW8b registry catalogues (its drift entries are the work list).
 - Backend re-checks in drafts: BW6 (`reset-password` answers 200 `{passwordSet}`, 422 `details.requirements[]`, policy
   min 8 only in `.env.example`); BW3b (the backend has no tara deposit at all: built on the mock with the BR-50 shape).
 - Role editor (Q458 b + Müzakirə 1a .. 1f) inventory draft given to a docs-only agent:

@@ -1,0 +1,7 @@
+F1 audit: "İstifadəçilər · icazə dəyişdi · Operator (briqadir) · Texnika: görmür → tam"
+F2 Quba Bağı Operator · Texnika: "✓ «Operator (briqadir) · Texnika: tam»"
+F2b stored cfgRolePerms Operator: {"dashboard":0,"materiallar":1,"maliyye":0,"texnika":2}
+F3 Şamaxı Bağı Operator · Texnika: "✓ «Operator (briqadir) · Texnika: tam»"
+F3b Şamaxı Bağı modal Texnika: ["Görmür rgb(255, 255, 255)","Baxır rgb(255, 255, 255)","Tam rgb(22, 163, 74)"]
+F3 Bütün bağlar Operator · Texnika: "✓ «Operator (briqadir) · Texnika: tam»"
+F3b Bütün bağlar modal Texnika: ["Görmür rgb(255, 255, 255)","Baxır rgb(255, 255, 255)","Tam rgb(22, 163, 74)"]

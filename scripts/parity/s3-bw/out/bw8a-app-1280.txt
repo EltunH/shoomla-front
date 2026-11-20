@@ -1,0 +1,5 @@
+teskilat@shoomla.az all: 197 /v1 requests, 32 with farmId=all, 0 problem(s)
+teskilat@shoomla.az (default): 167 /v1 requests, 0 with farmId=all, 0 problem(s)
+sahib@shoomla.az (default): 171 /v1 requests, 0 with farmId=all, 0 problem(s)
+baxis@shoomla.az (default): 171 /v1 requests, 0 with farmId=all, 0 problem(s)
+bos@shoomla.az all: 135 /v1 requests, 32 with farmId=all, 0 problem(s)

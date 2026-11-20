@@ -1,0 +1,15 @@
+N1 form: {"box":"20,320 350x260","text":["Yeni rol","Rol adı *","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.","Əlavə et","Ləğv et"],"fields":["text=|ph=məs. Mühasib|max=120|mode=text|302x44|13.5px|rgb(226, 232, 240)"]}
+N2 gate «   »: ["Əlavə et","rgb(203, 213, 225)","rgb(255, 255, 255)","not-allowed"]
+N2 gate «  ab  »: ["Əlavə et","rgb(22, 163, 74)","rgb(255, 255, 255)","pointer"]
+N3 130 typed → value length: 120
+N4 Escape keeps form: true
+N5 double click create: {"added":1,"roles":[{"name":"Mühasib"},{"name":"QA-Rol"},{"name":"QA-S Baxış"},{"name":"QA RE Rol"}],"toast":"✓ Yadda saxlanıldı","audit":"Reyestr · yaradıldı · — → rol: QA RE Rol (icazələr matrisdə tənzimlənir — default: heç nə görmür)","open":false}
+N6 new column cells: [8,"············"]
+N7 new role modal: {"title":"Rol icazələri — QA RE Rol","tail":["Tam","Rolu sil"],"levels":["İdarə paneli=Görmür","Bağlar & Torpaq=Görmür","Əkmələr & Mövsümlər=Görmür","Sahə işləri=Görmür","Materiallar & Anbar=Görmür","Maliyyə=Görmür","Aqronomluq=Görmür","Suvarma & Göllər=Görmür","Texnika=Görmür","Reyestr=Görmür","Xəbərdarlıqlar=Görmür","Audit jurnalı=Görmür"]}
+N7b pick on a new role: "İstifadəçilər · icazə dəyişdi · QA RE Rol · Sahə işləri: görmür → baxır (yalnız oxu)"
+N8 user with QA RE Rol: {"toast":"✓ Yadda saxlanıldı","row":"QR\nQA RE İstifadəçi\nqare@agroshefa.az\n\tQA RE Rol\tBütün bağlar\t\n\tİcazə yoxdur\t—\t"}
+N9 modal with a user: ["Tam","Bu rolda istifadəçi var — rol silinə bilməz (əvvəl istifadəçilərin rolunu dəyişin)."]
+N10 user moved to Baxış: {"toast":"✓ QA RE İstifadəçi yeniləndi","audit":"Reyestr · redaktə edildi · istifadəçi: qare@agroshefa.az → QA RE İstifadəçi"}
+N11 modal after the move: ["Tam","Rolu sil"]
+N12 double click «Bəli, sil»: {"audits":1,"audit":"İstifadəçilər · silindi · rol: QA RE Rol","toast":"✓ QA RE Rol rolu silindi","open":false,"roles":[{"name":"Mühasib"},{"name":"QA-Rol"},{"name":"QA-S Baxış"}],"perms":null}
+N13 Sahib pencil: false
