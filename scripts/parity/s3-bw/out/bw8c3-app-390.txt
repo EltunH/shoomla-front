@@ -1,0 +1,40 @@
+== width 390 ==
+C3-1 staff Quba: ["Elşən Quliyev · Briqadir · Kişi · Quba Bağı · 800 ₼/ay · 1-5 · verir, qəbul edir · Aktiv · Redaktə","Rauf Hüseynov · Bağban · Kişi · Quba Bağı · 800 ₼/ay · 1-5 · verir · Aktiv · Redaktə","Elnur Məmmədov · Sürücü · Kişi · Quba Bağı · 8 ₼/motor-saat · saatlıq (iş qeydindən) · İcazə yoxdur · Aktiv · Redaktə","Kamran Əliyev · Sürücü · Kişi · Quba Bağı · 40 ₼/gün · günəmuzd (iş qeydindən) · İcazə yoxdur · Aktiv · Redaktə"]
+C3-1 GETs: ["/v1/employees ?farmId=f1&page=1&limit=100","/v1/employees ?farmId=f1&page=1&limit=100"]
+overflow staff: {"page":false,"dialogScrollX":[]}
+Elşən detail: ["Elşən Quliyev","Vəzifə","Briqadir","Cinsiyyət","Kişi","Bağ","Quba Bağı","Ödəniş","800 ₼/ay","Ödəniş günləri","1-5","ƏLAQƏLİ QEYDLƏR — CANLI","İş qeydləri","1 qeyd","Balans","0 ₼","Sil","Redaktə et"]
+overflow detail: {"page":false,"dialogScrollX":[]}
+C3-4 toasts: ["✓ Yadda saxlanıldı ×"]
+overflow form: {"page":false,"dialogScrollX":[]}
+C3-5 toasts: ["✓ Yadda saxlanıldı ×","✓ Yadda saxlanıldı ×"]
+C3-15 hint: ["Oxşar ad var: «Rauf Hüseynov». Eyni şeydirsə, mövcudu istifadə edin."]
+C3-15 GETs: ["/v1/employees ?farmId=f1&similarTo=Rauf","/v1/employees ?farmId=f1&similarTo=Zaur","/v1/employees ?farmId=f1&similarTo=Rauf+Huseynov"]
+C3-6 field errors: ["«Elşən Quliyev» adı bu bağda artıq var (işçi və ya günəmuzd kateqoriyası)."]
+C3-7 toasts: ["✓ Elşən Quliyev yeniləndi ×"]
+C3-8 toasts: ["✓ Elşən Quliyev yeniləndi ×","✓ Rauf Hüseynov — deaktiv edildi ×"]
+C3-8 rows: ["Elşən Quliyev · Baş briqadir · Kişi · Quba Bağı · 800 ₼/ay · 1-5 · verir, qəbul edir · Aktiv · Redaktə","Rauf Hüseynov · Bağban · Kişi · Quba Bağı · 800 ₼/ay · 1-5 · İcazə yoxdur · Deaktiv · İşdən çıxıb · 20.10.2026 · Redaktə","Elnur Məmmədov · Sürücü · Kişi · Quba Bağı · 8 ₼/motor-saat · saatlıq (iş qeydindən) · İcazə yoxdur · Aktiv · Redaktə","Kamran Əliyev · Sürücü · Kişi · Quba Bağı · 40 ₼/gün · günəmuzd (iş qeydindən) · İcazə yoxdur · Aktiv · Redaktə","Rauf · — · Kişi · Quba Bağı · 800 ₼/ay · 5 · İcazə yoxdur · Aktiv · Redaktə","Zaur · Sürücü · Kişi · Quba Bağı · 40 ₼/gün · günəmuzd (iş qeydindən) · İcazə yoxdur · Aktiv · Redaktə"]
+C3-9 toasts: ["✓ Rauf Hüseynov — deaktiv edildi ×","✓ Rauf Hüseynov — aktivləşdirildi ×"]
+Zaur delete dialog: ["Silinsin?","Zaur — İşçilər siyahısından silinəcək.","Heç bir qeyddə istifadə olunmayıb — sərbəst silinir.","Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.","Ləğv et","Sil"]
+overflow delete: {"page":false,"dialogScrollX":[]}
+toasts: ["✓ Zaur silindi ×"]
+staff after: ["Elşən Quliyev · Baş briqadir · Kişi · Quba Bağı · 800 ₼/ay · 1-5 · verir, qəbul edir · Aktiv · Redaktə","Rauf Hüseynov · Bağban · Kişi · Quba Bağı · 800 ₼/ay · 1-5 · İcazə yoxdur · Aktiv · Redaktə","Elnur Məmmədov · Sürücü · Kişi · Quba Bağı · 8 ₼/motor-saat · saatlıq (iş qeydindən) · İcazə yoxdur · Aktiv · Redaktə","Kamran Əliyev · Sürücü · Kişi · Quba Bağı · 40 ₼/gün · günəmuzd (iş qeydindən) · İcazə yoxdur · Aktiv · Redaktə","Rauf · — · Kişi · Quba Bağı · 800 ₼/ay · 5 · İcazə yoxdur · Aktiv · Redaktə"]
+staff GETs: ["/v1/employees ?farmId=f1&similarTo=El%C5%9F%C9%99n+Quliyev","/v1/employees ?farmId=f1&page=1&limit=100","/v1/employees ?farmId=f1&page=1&limit=100","/v1/employees ?farmId=f1&page=1&limit=100","/v1/employees/emp-f1-92083092-01db-44c0-9fdb-14fb3c796fd7/delete-impact ","/v1/employees/emp-f1-92083092-01db-44c0-9fdb-14fb3c796fd7/delete-impact ","/v1/employees ?farmId=f1&page=1&limit=100"]
+payer options: ["Quba Bağı","Şamaxı Bağı","+ lota bağla…","LT-002 · 05.10.2026 · Alma · Quba Bağı — öz","LT-001 · 20.07.2026 · Alma · Quba Soyuducu MMC — kənar","Elşən Quliyev","— texnikaya bağlı deyil","Belarus MTZ-82 (Quba Bağı)","Çiləyici (Quba Bağı)"]
+overflow expense: {"page":false,"dialogScrollX":[]}
+receiver options: ["Quba Bağı","Şamaxı Bağı","Elşən Quliyev"]
+plan drawer head: ["Yeni əməliyyat","Briqadir səhər planı → axşam faktı; işçilər ayrı-ayrı qiymətlə","Bağ","Quba Bağı","Şamaxı Bağı","Tarix *","Texnika (özügedən) — motor-saat Tamamlamada","— texnika istifadə olunmur","Belarus MTZ-82 (Traktor)","Aqreqat — traktora qoşulan alət","— aqreqat yoxdur","Çiləyici (Çiləyici)","Məsul şəxs * — işin üstündə duran (briqadir)","Elçin Şəfa (siz)","Elşən Quliyev","Rauf Hüseynov","Elnur Məmmədov","Kamran Əliyev","Rauf","İşçilər","— hər işçinin öz gündəlik qiyməti","Ödəniş:","Günəmuzd","İşə görə","kateqoriya seçin","×","nəfər","Günəmuzd","Aylıq maaşlı","Kişi"]
+overflow plan: {"page":false,"dialogScrollX":["LABEL.sr-only 124/1","INPUT.w-full border border-border bg-surface t 169/153","LABEL.sr-only 96/1","INPUT.w-full border border-border bg-surface t 177/121","LABEL.sr-only 99/1"]}
+readers GETs: ["/v1/employees ?farmId=f1&page=1&limit=100","/v1/employees ?farmId=f1&page=1&limit=100"]
+all staff: ["Elşən Quliyev · Baş briqadir · Kişi · Quba Bağı · 800 ₼/ay · 1-5 · verir, qəbul edir · Aktiv","Rauf Hüseynov · Bağban · Kişi · Quba Bağı · 800 ₼/ay · 1-5 · İcazə yoxdur · Aktiv","Elnur Məmmədov · Sürücü · Kişi · Quba Bağı · 8 ₼/motor-saat · saatlıq (iş qeydindən) · İcazə yoxdur · Aktiv","Kamran Əliyev · Sürücü · Kişi · Quba Bağı · 40 ₼/gün · günəmuzd (iş qeydindən) · İcazə yoxdur · Aktiv","Rauf · — · Kişi · Quba Bağı · 800 ₼/ay · 5 · İcazə yoxdur · Aktiv","Vasif Məmmədov · Briqadir · Kişi · Şamaxı Bağı · 800 ₼/ay · 1-5 · verir, qəbul edir · Aktiv","Tural Həsənov · Sürücü · Kişi · Şamaxı Bağı · 800 ₼/ay · 1-5 · verir · Aktiv","Nərmin Testova · — · Qadın · Şamaxı Bağı · 500 ₼/ay · 5 · İşdən çıxıb · 17.10.2026 · İcazə yoxdur · Deaktiv"]
+GETs: ["/v1/employees ?farmId=all&page=1&limit=100"]
+write buttons: 0
+writes: ["POST /v1/employees keys=clientUuid,farmId,gender,isDriver,name,payMode,payday,salary nulls=","POST /v1/employees keys=clientUuid,dayRate,farmId,gender,isDriver,name,payMode nulls=","POST /v1/employees keys=clientUuid,farmId,gender,isDriver,name,payMode,payday,salary,surname nulls=","PATCH /v1/employees/emp-f1-1 keys=dayRate,farmId,gender,hourRate,name,payMode,payday,position,salary,surname,updatedAt nulls=hourRate,dayRate","PATCH /v1/employees/emp-f1-2 keys=active,farmId,leftOn,updatedAt nulls=","PATCH /v1/employees/emp-f1-2 keys=active,farmId,updatedAt nulls=","DELETE /v1/employees/emp-f1-92083092-01db-44c0-9fdb-14fb3c796fd7?farmId=f1 keys= nulls="]
+problems: ["console: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","422 POST /v1/employees {\"error\":{\"code\":\"VALIDATION\",\"message\":\"Employee name exists\",\"requestId\":\"mock-e13f9119-c62f-4145-bc66-95415df0d368\",\"rule\":\"3.10.5-unique\",\"details\":{\"field\""]
+C3-3 aqronom@shoomla.az employees GETs: []
+C3-3 aqronom@shoomla.az journal rows: ["27.10.2026\nSİ-015 | Budama | Alma bağı · 1-ci kvartal | Həmyəlidən gələnlər 3 nəfər\nİşə görə","27.10.2026\nSİ-014 | Dərmanlama | Alma bağı · 3-cü kvartal | Alətli işçi 2 nəfər","27.10.2026\nSİ-012 | Məhsul yığımı | Alma bağı · 2-ci kvartal\nGolden | Həmyəlidən gələnlər 4 nəfər","26.10.2026\nSİ-031 | Dərmanlama | Alma bağı · 2-ci kvartal | Alətli işçi 2 nəfər"]
+C3-3 aqronom@shoomla.az overflow: {"page":false,"dialogScrollX":[]}
+C3-3 aqronom@shoomla.az problems: ["console: Failed to load resource: the server responded with a status of 403 (Forbidden)","403 GET /v1/units?page=1&limit=100 {\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"Role not allowed\",\"requestId\":\"mock-d3677413-4476-40bb-bec0-88670e205b94\"}}"]
+C3-3 operator@shoomla.az employees GETs: ["/v1/employees ?farmId=f1&page=1&limit=100","/v1/employees ?farmId=f1&page=1&limit=100"]
+C3-3 operator@shoomla.az journal rows: ["27.10.2026\nSİ-015 | Budama | Alma bağı · 1-ci kvartal | Həmyəlidən gələnlər 3 nəfər\nİşə görə","27.10.2026\nSİ-014 | Dərmanlama | Alma bağı · 3-cü kvartal | Alətli işçi 2 nəfər","27.10.2026\nSİ-012 | Məhsul yığımı | Alma bağı · 2-ci kvartal\nGolden | Həmyəlidən gələnlər 4 nəfər","26.10.2026\nSİ-031 | Dərmanlama | Alma bağı · 2-ci kvartal | Alətli işçi 2 nəfər"]
+C3-3 operator@shoomla.az overflow: {"page":false,"dialogScrollX":[]}
+C3-3 operator@shoomla.az problems: []
