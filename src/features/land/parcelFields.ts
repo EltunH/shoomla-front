@@ -223,16 +223,21 @@ type TenureFormValues = Pick<
 
 /**
  * Tenure part of the wizard -> the segment the API expects; field sets follow 3.04 (S4:53), except that a share lease
- * (pai) keeps its fee and schedule (owner OQ-8 a; the backend refuses them there, AN-129).
+ * (pai) keeps its fee and schedule (owner OQ-8 a, Q523 a; the backend refuses them there, BR-38). A pai without a fee
+ * sends no schedule either, so a plain pai is not refused for a pay it does not have (Q581). The contract area «0» or
+ * empty is none (prototype 0 = the system area, P:10689; the backend's minimum is 1 m², D-e4).
  */
 export function toTenureFields(values: ParcelFormValues): TenureFields {
   const isOwned = values.tenure === 'OWNED';
+  const hasFee = !isOwned && values.leaseFee !== '';
+  const contractAreaM2 = isOwned ? null : scaledOrNull(values.leaseArea, M2_PER_HA);
+  const isPaiWithoutFee = values.tenure === 'SHARE_LEASE' && !hasFee;
   return {
     tenure: values.tenure,
     ownerPartyId: isOwned ? null : nullIfEmpty(values.ownerPartyId),
-    leaseFee: !isOwned && values.leaseFee !== '' ? toHundredths(values.leaseFee) : null,
-    leaseAreaM2: isOwned ? null : scaledOrNull(values.leaseArea, M2_PER_HA),
-    leasePay: !isOwned && values.leasePay !== '' ? values.leasePay : null,
+    leaseFee: hasFee ? toHundredths(values.leaseFee) : null,
+    contractAreaM2: contractAreaM2 === 0 ? null : contractAreaM2,
+    leasePay: !isOwned && !isPaiWithoutFee && values.leasePay !== '' ? values.leasePay : null,
     contractNo: isOwned ? null : nullIfEmpty(values.contractNo),
     leaseStart: isOwned ? null : nullIfEmpty(values.leaseStart),
     leaseEnd: isOwned ? null : nullIfEmpty(values.leaseEnd),
@@ -245,7 +250,9 @@ function tenureFormValues(tenure: ParcelTenure | null): TenureFormValues {
     ownerPartyId: tenure?.ownerPartyId ?? '',
     leaseFee: tenure?.leaseFee == null ? '' : fromHundredths(tenure.leaseFee),
     leaseArea:
-      tenure?.leaseAreaM2 == null ? '' : String(tenure.leaseAreaM2 / M2_PER_HA).replace('.', ','),
+      tenure?.contractAreaM2 == null
+        ? ''
+        : String(tenure.contractAreaM2 / M2_PER_HA).replace('.', ','),
     leasePay: tenure?.leasePay ?? 'ANNUAL',
     contractNo: tenure?.contractNo ?? '',
     leaseStart: tenure?.leaseStart ?? '',

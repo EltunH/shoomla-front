@@ -405,11 +405,8 @@ export const partiesHandlers = [
 
   http.get(base, async ({ request }) => {
     const params = new URL(request.url).searchParams;
-    // The Aqronom reads the landowner names of the land detail's tenure cell, not the registry (owner LND-27, AN-178).
-    const denied = await guard(
-      request,
-      params.get('type') === 'LANDOWNER' ? [...READERS, 'AGRONOMIST'] : READERS,
-    );
+    // The tenure card names its landowner (`ownerName`, BW8e2): the Aqronom no longer reads landowners here.
+    const denied = await guard(request, READERS);
     if (denied) return denied;
     const farmId = askedFarmId(request);
     // No farm = «Bütün bağlar»: every orchard the user holds (AN-5, P:9627, P:9803).

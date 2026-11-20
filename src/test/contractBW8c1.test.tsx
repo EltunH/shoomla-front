@@ -689,7 +689,7 @@ describe('BW8c1 balance, detail, delete', () => {
     });
   });
 
-  test('C1-19: rights: Viewer reads, Manager writes without delete, Accountant deletes, Agronomist reads landowners only', async () => {
+  test('C1-19: rights: Viewer reads, Manager writes without delete, Accountant deletes, Agronomist reads none (BW8e2)', async () => {
     const viewer = await openTab('customers', 'baxis@shoomla.az');
     expect(screen.queryByRole('button', { name: t('registry.form.newTitle.CUSTOMER') })).toBeNull();
     expect(within(viewer.table).queryAllByRole('switch')).toHaveLength(0);
@@ -713,9 +713,10 @@ describe('BW8c1 balance, detail, delete', () => {
     ).toBeTruthy();
     cleanup();
 
+    // BW8e2: the tenure card names its landowner (`ownerName`), so the Aqronom's landowner read (BW8c conflict 3) is gone.
     expect(
       (await send('aqronom@shoomla.az', 'GET', '/parties?farmId=f1&type=LANDOWNER')).status,
-    ).toBe(200);
+    ).toBe(403);
     expect(
       (await send('aqronom@shoomla.az', 'GET', '/parties?farmId=f1&type=CUSTOMER')).status,
     ).toBe(403);

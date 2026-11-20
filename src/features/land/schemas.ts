@@ -643,33 +643,50 @@ export const parcelFormSchema = z
 
 // ---- Tenure (backend 3.04 / PLAN-mvp2 W3b; LAND_SPEC 4.3) ----
 
-/** GET /v1/parcels/{id}/tenure. No stored row = OWNED with `updatedAt: null`. */
-export const parcelTenureSchema = z.object({
+const areaBasisSchema = z.enum(['CONTRACT', 'SYSTEM']);
+
+/**
+ * GET /v1/parcels/{id}/tenure: openapi `ParcelTenureResponseDTO` (BW8e2). No stored row = OWNED with `updatedAt: null`;
+ * `ownerName` is the landowner as the registry has it now; `areaBasis` and `contractAreaDiff` are the backend's
+ * (Z-21 3 b: the yearly amount is on `contractAreaM2` when the contract names one).
+ */
+export const parcelTenureSchema: z.ZodType<ApiSchemas['ParcelTenureResponseDTO']> = z.object({
+  parcelId: z.string(),
+  farmId: z.string(),
   tenure: tenureTypeSchema,
-  ownerPartyId: z.string().nullable(), // (inferred) owner_party_id
+  ownerPartyId: z.string().nullable(),
+  ownerName: z.string().nullable(),
   /** qəpik per hectare per year. */
   leaseFee: z.number().int().nullable(),
-  /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-130): contract area in m²; null = the system area. (inferred) */
-  leaseAreaM2: z.number().int().nullish(),
   leasePay: leasePaySchema.nullable(),
   contractNo: z.string().nullable(),
   leaseStart: z.string().nullable(),
   leaseEnd: z.string().nullable(),
-  /** Derived by the backend in the farm time zone (PM:159). */
-  remainingDays: z.number().int().nullable().optional(),
-  banner: z.enum(['EXPIRING', 'EXPIRED']).nullable().optional(), // (inferred) name
+  areaM2: z.number().int(),
+  contractAreaM2: z.number().int().nullable(),
+  areaBasis: areaBasisSchema,
+  contractAreaDiff: z.boolean(),
+  /** Derived by the backend from the farm's calendar day (K-16); null with no end. */
+  remainingDays: z.number().int().nullable(),
+  banner: z.enum(['EXPIRING', 'EXPIRED']).nullable(),
   updatedAt: z.string().nullable(),
 });
 
 /**
- * GET /v1/parcels/{id}/lease-schedule: the backend's annual amount (qəpik, half-up), the area it is charged on
- * (the contract area when set, else the system area) and the contract / system mismatch over 2 % (AN-130, AN-179,
- * P:10689-10690). (inferred) names.
+ * GET /v1/parcels/{id}/lease-schedule: openapi `LeaseScheduleResponseDTO` (BW8e2). The backend's annual amount (qəpik,
+ * half up; null without a fee), the area it is on (`areaBasis`: `contractAreaM2` when CONTRACT, else `areaM2`), the
+ * contract / system difference over 2 % (`contractAreaDiff`) and the first year's installments (parsed, not shown).
  */
-export const leaseScheduleSchema = z.object({
+export const leaseScheduleSchema: z.ZodType<ApiSchemas['LeaseScheduleResponseDTO']> = z.object({
+  parcelId: z.string(),
+  tenure: tenureTypeSchema,
+  areaM2: z.number().int(),
+  contractAreaM2: z.number().int().nullable(),
+  areaBasis: areaBasisSchema,
+  contractAreaDiff: z.boolean(),
+  leaseFee: z.number().int().nullable(),
+  leasePay: leasePaySchema.nullable(),
+  leaseStart: z.string().nullable(),
   annualAmount: z.number().int().nullable(),
-  basis: z.enum(['CONTRACT', 'SYSTEM']),
-  basisAreaM2: z.number().int(),
-  systemAreaM2: z.number().int(),
-  areaMismatch: z.boolean(),
+  installments: z.array(z.object({ dueDate: z.string(), amount: z.number().int() })),
 });

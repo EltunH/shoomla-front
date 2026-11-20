@@ -1642,7 +1642,10 @@
       "rowLength": "Ağac sayı bu uzunluğa sığmır: uzunluq ən azı «ağac / cərgə × ağac arası» olmalıdır. Uzunluğu artırın və ya ağac sayını azaldın.",
       "sections": "Hissə uzunluqlarının cəmi ən uzun cərgənin uzunluğuna bərabər olmalıdır.",
       "product": "Bu meyvə bu bağda aktiv deyil — başqasını seçin.",
-      "locked": "Bu dəyişiklik əkilmiş cərgələrə toxunur — hələlik belə redaktə edilə bilməz. Əvvəl əkmələri dəyişin."
+      "locked": "Bu dəyişiklik əkilmiş cərgələrə toxunur — hələlik belə redaktə edilə bilməz. Əvvəl əkmələri dəyişin.",
+      "owner": "Bu torpaq sahibi artıq aktiv deyil — başqasını seçin.",
+      "shareLeaseMoney": "Server hələ «İcarə (pai)» üçün haqq və ödəniş qrafikini qəbul etmir — hələlik haqqı boş saxlayın.",
+      "leaseAmount": "Bu məbləğ sistemin saxlaya biləcəyindən böyükdür — haqqı və ya müqavilə sahəsini azaldın."
     },
     "rowsCount": "{{value}} cərgə",
     "treesCount": "{{value}} ağac",

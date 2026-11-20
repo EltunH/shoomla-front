@@ -1,0 +1,52 @@
+== width 1280 ==
+Quba rows: ["Quba Bağı Alma · Şaftalı 4 kvartal · 11,1 ha · 15 446 ağac","ALMA BAĞI 3 kvartal · 9,7 ha · 14 526 ağac","1-ci kvartal Alma · Golden, Fuji, Rozblov Mülkiyyət 84 3.9 5 710 tutum ≈5 880 Damla","2-ci kvartal Alma · Golden, Gala İcarə 60 4.0 6 000 Damla","3-cü kvartal Alma · Golden, Fuji İcarə 44 1.8 2 816 Su çəni (traktor)","ŞAFTALI BAĞI 1 kvartal · 1,4 ha · 920 ağac","1-ci kvartal Şaftalı · Cresthaven, Redhaven Mülkiyyət 40 1.4 920 Damla"]
+list requests: []
+list bad: []
+f1k1 cells: ["Mülkiyyət → Mülkiyyət"]
+overflow f1k1: {"page":false,"dialogScrollX":[]}
+f1k1 requests: ["GET /v1/parcels/f1k1/tenure ?farmId"]
+f1k1 bad: []
+f1k2 cells: ["Mülkiyyət → İcarə — Quba Bələdiyyəsi","İcarə şərtləri → 120 ₼/ha/il · illik ≈ 475 ₼ (sistem 3,96 ha) · İllik · müqavilə: 1 Mart 2021 → 1 Mart 2031"]
+overflow f1k2: {"page":false,"dialogScrollX":[]}
+f1k2 requests: ["GET /v1/parcels/f1k2/tenure ?farmId","GET /v1/parcels/f1k2/lease-schedule ?farmId"]
+f1k2 bad: []
+f1k3 cells: ["Mülkiyyət → İcarə — Quba Bələdiyyəsi","İcarə şərtləri → 110 ₼/ha/il · illik ≈ 202 ₼ (sistem 1,84 ha) · İllik · müqavilə: 15 Noyabr 2016 → 15 Noyabr 2026","notice → İcarə müqaviləsinin vaxtı keçib (15 Noyabr 2026) — yenilənməlidir."]
+overflow f1k3: {"page":false,"dialogScrollX":[]}
+f1k3 requests: ["GET /v1/parcels/f1k3/tenure ?farmId","GET /v1/parcels/f1k3/lease-schedule ?farmId"]
+f1k3 bad: []
+f2k1 cells: ["Mülkiyyət → İcarə — Şamaxı Bələdiyyəsi","İcarə şərtləri → 95 ₼/ha/il · illik ≈ 532 ₼ (müqavilə 5,6 ha) · İllik · müqavilə: 1 May 2019 → 1 May 2029Müqavilədəki sahə (5,6 ha) sistemin hesabladığından (5,33 ha) fərqlidir — icarə müqavilə ilə hesablanır; cərgə/uzunluq məlumatını və ya müqaviləni yoxlayın."]
+overflow f2k1: {"page":false,"dialogScrollX":[]}
+f2k1 requests: ["GET /v1/parcels/f2k1/tenure ?farmId","GET /v1/parcels/f2k1/lease-schedule ?farmId"]
+f2k1 bad: ["console: Failed to load resource: the server responded with a status of 404 (Not Found)","404 GET /v1/parcels/f1k3?farmId=f2 {\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Parcel not found\",\"requestId\":\"mock-00bdd86e-9db4-4500-a251-ee45d27f8412\"}}"]
+f2k2 cells: ["Mülkiyyət → İcarə (pai) — Vüqar Nəsibov","İcarə şərtləri → — haqq qeyd olunmayıb · — · müqavilə: 10 Yanvar 2022 → 10 Yanvar 2027","notice → İcarə müqaviləsi 50 günə bitir (10 Yanvar 2027) — yeniləməni planlaşdırın."]
+overflow f2k2: {"page":false,"dialogScrollX":[]}
+f2k2 requests: ["GET /v1/parcels/f2k2/tenure ?farmId","GET /v1/parcels/f2k2/lease-schedule ?farmId"]
+f2k2 bad: []
+overflow wizard step 1: {"page":false,"dialogScrollX":[]}
+f1k2 after: ["Mülkiyyət → İcarə — Quba Bələdiyyəsi","İcarə şərtləri → 130 ₼/ha/il · illik ≈ 515 ₼ (sistem 3,96 ha) · İllik · müqavilə: 1 Mart 2021 → 1 Mart 2031"]
+edit f1k2 requests: ["GET /v1/parties ?farmId,type,active,page,limit","GET /v1/parcels/f1k2/tenure ?farmId","GET /v1/parcels/f1k2/lease-schedule ?farmId","PATCH /v1/parcels/f1k2/tenure ? body=contractAreaM2,contractNo,farmId,leaseEnd,leaseFee,leasePay,leaseStart,ownerPartyId,tenure,updatedAt {\"tenure\":\"LEASE\",\"ownerPartyId\":\"pty-l-01\",\"leaseFee\":13000,\"contractAreaM2\":null,\"leasePay\":\"ANNUAL\",\"contractNo\":null,\"leaseStart\":\"2021-03-01\",\"leaseEnd\":\"2031-03-01\",\"farmId\":\"f1\",\"updatedAt\":\"2026-09-24T08:00:00.000Z\"}"]
+edit f1k2 bad: ["console: Failed to load resource: the server responded with a status of 404 (Not Found)","404 GET /v1/parcels/f2k2?farmId=f1 {\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Parcel not found\",\"requestId\":\"mock-ed813c95-701d-4b73-b09a-f2ddf2322ddb\"}}"]
+f1k1 after: ["Mülkiyyət → İcarə — Quba Bələdiyyəsi","İcarə şərtləri → 100 ₼/ha/il · illik ≈ 250 ₼ (müqavilə 2,5 ha) · İllik · müqavilə: — → —Müqavilədəki sahə (2,5 ha) sistemin hesabladığından (3,88 ha) fərqlidir — icarə müqavilə ilə hesablanır; cərgə/uzunluq məlumatını və ya müqaviləni yoxlayın."]
+edit f1k1 requests: ["GET /v1/parcels/f1k1/tenure ?farmId","PATCH /v1/parcels/f1k1/tenure ? body=contractAreaM2,contractNo,farmId,leaseEnd,leaseFee,leasePay,leaseStart,ownerPartyId,tenure,updatedAt {\"tenure\":\"LEASE\",\"ownerPartyId\":\"pty-l-01\",\"leaseFee\":10000,\"contractAreaM2\":25000,\"leasePay\":\"ANNUAL\",\"contractNo\":null,\"leaseStart\":null,\"leaseEnd\":null,\"farmId\":\"f1\",\"updatedAt\":null}","GET /v1/parcels/f1k1/lease-schedule ?farmId"]
+edit f1k1 bad: []
+errors: ["Bu məbləğ sistemin saxlaya biləcəyindən böyükdür — haqqı və ya müqavilə sahəsini azaldın."]
+overflow wizard error: {"page":false,"dialogScrollX":[]}
+fee too high requests: ["GET /v1/parcels/f1k2/lease-schedule ?farmId","GET /v1/parcels/f1k2/tenure ?farmId","PATCH /v1/parcels/f1k2/tenure ? body=contractAreaM2,contractNo,farmId,leaseEnd,leaseFee,leasePay,leaseStart,ownerPartyId,tenure,updatedAt {\"tenure\":\"LEASE\",\"ownerPartyId\":\"pty-l-01\",\"leaseFee\":45000100,\"contractAreaM2\":null,\"leasePay\":\"ANNUAL\",\"contractNo\":null,\"leaseStart\":\"2021-03-01\",\"leaseEnd\":\"2031-03-01\",\"farmId\":\"f1\",\"updatedAt\":\"2026-11-20T21:42:10.200Z\"}"]
+fee too high bad: ["console: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","422 PATCH /v1/parcels/f1k2/tenure {\"error\":{\"code\":\"VALIDATION\",\"message\":\"Validation failed\",\"requestId\":\"mock-f225f94b-d4d2-47bf-990b-9ba4f313613f\",\"details\":[{\"field\":\"leaseFee\",\"constraints\":[\"Too big: expected number to be <=4500"]
+f2k2 after: ["Mülkiyyət → İcarə (pai) — Vüqar Nəsibov","İcarə şərtləri → — haqq qeyd olunmayıb · — · müqavilə: 10 Yanvar 2022 → 10 Yanvar 2027","notice → İcarə müqaviləsi 50 günə bitir (10 Yanvar 2027) — yeniləməni planlaşdırın."]
+edit f2k2 requests: ["GET /v1/parcels/f2k2/lease-schedule ?farmId","GET /v1/parcels/f2k2/tenure ?farmId","GET /v1/parties ?farmId,type,active,page,limit","PATCH /v1/parcels/f2k2/tenure ? body=contractAreaM2,contractNo,farmId,leaseEnd,leaseFee,leasePay,leaseStart,ownerPartyId,tenure,updatedAt {\"tenure\":\"SHARE_LEASE\",\"ownerPartyId\":\"pty-l-03\",\"leaseFee\":null,\"contractAreaM2\":null,\"leasePay\":null,\"contractNo\":null,\"leaseStart\":\"2022-01-10\",\"leaseEnd\":\"2027-01-10\",\"farmId\":\"f2\",\"updatedAt\":\"2026-09-24T08:00:00.000Z\"}"]
+edit f2k2 bad: ["console: Failed to load resource: the server responded with a status of 404 (Not Found)","404 GET /v1/parcels/f1k2?farmId=f2 {\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Parcel not found\",\"requestId\":\"mock-7c7e50e8-f76c-4267-a8ba-30f722698988\"}}"]
+created at: "/orchards/prc-482f7f5f-8887-4b06-bfeb-8246388410f3"
+created cells: ["Mülkiyyət → İcarə — Quba Bələdiyyəsi","İcarə şərtləri → 100 ₼/ha/il · illik ≈ 22 ₼ (sistem 0,22 ha) · İllik · müqavilə: — → —"]
+create requests: ["GET /v1/parties ?farmId,type,active,page,limit","POST /v1/parcels ? body=clientUuid,farmId,irrigation,lakeId,materialNote,productId,rowGroups,rowSpacingCm,sectionGapCm,sectionLengthsCm,startPoint,tenure,treeSpacingCm,trellis tenure={\"tenure\":\"LEASE\",\"ownerPartyId\":\"pty-l-01\",\"leaseFee\":10000,\"contractAreaM2\":null,\"leasePay\":\"ANNUAL\",\"contractNo\":null,\"leaseStart\":null,\"leaseEnd\":null}","GET /v1/parcels/prc-482f7f5f-8887-4b06-bfeb-8246388410f3/tenure ?farmId","GET /v1/parcels/prc-482f7f5f-8887-4b06-bfeb-8246388410f3/lease-schedule ?farmId"]
+create bad: ["console: Failed to load resource: the server responded with a status of 404 (Not Found)","404 GET /v1/parcels/f2k2?farmId=f1 {\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Parcel not found\",\"requestId\":\"mock-2a334cd2-d282-404f-965e-3f82c0e72bb4\"}}"]
+muhasib@shoomla.az cells: ["Mülkiyyət → İcarə — Quba Bələdiyyəsi","İcarə şərtləri → 120 ₼/ha/il · illik ≈ 475 ₼ (sistem 3,96 ha) · İllik · müqavilə: 1 Mart 2021 → 1 Mart 2031"]
+muhasib@shoomla.az edit buttons: 0
+muhasib@shoomla.az overflow: {"page":false,"dialogScrollX":[]}
+muhasib@shoomla.az requests: ["GET /v1/parcels/f1k2/tenure ?farmId","GET /v1/parcels/f1k2/lease-schedule ?farmId"]
+muhasib@shoomla.az bad: []
+aqronom@shoomla.az cells: ["Mülkiyyət → İcarə — Quba Bələdiyyəsi","İcarə şərtləri → 120 ₼/ha/il · illik ≈ 475 ₼ (sistem 3,96 ha) · İllik · müqavilə: 1 Mart 2021 → 1 Mart 2031"]
+aqronom@shoomla.az edit buttons: 0
+aqronom@shoomla.az overflow: {"page":false,"dialogScrollX":[]}
+aqronom@shoomla.az requests: ["GET /v1/parcels/f1k2/tenure ?farmId","GET /v1/parcels/f1k2/lease-schedule ?farmId"]
+aqronom@shoomla.az bad: []

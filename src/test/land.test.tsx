@@ -466,11 +466,23 @@ test('the parcel card shows tenure, landowner and the backend lease amount', asy
   ).toBeInTheDocument();
 });
 
+/** The keys of `ParcelTenureResponseDTO` the stubbed f1k3 cards below do not vary (BW8e2). */
+const F1K3_CARD = {
+  parcelId: 'f1k3',
+  farmId: 'f1',
+  ownerName: 'Quba Bələdiyyəsi',
+  areaM2: 18_392,
+  contractAreaM2: null,
+  areaBasis: 'SYSTEM',
+  contractAreaDiff: false,
+};
+
 test('the lease expiry notice comes from the backend banner', async () => {
   server.use(
     http.get(`${env.apiBaseUrl}/v1/parcels/f1k3/tenure`, () =>
       HttpResponse.json({
         data: {
+          ...F1K3_CARD,
           tenure: 'LEASE',
           ownerPartyId: 'pty-l-01',
           leaseFee: 11_000,
@@ -503,6 +515,7 @@ test('LND-04: an expired lease says so with the long date (P:10676)', async () =
     http.get(`${env.apiBaseUrl}/v1/parcels/f1k3/tenure`, () =>
       HttpResponse.json({
         data: {
+          ...F1K3_CARD,
           tenure: 'LEASE',
           ownerPartyId: 'pty-l-01',
           leaseFee: 11_000,
@@ -537,6 +550,7 @@ test.each([
     http.get(`${env.apiBaseUrl}/v1/parcels/f1k3/tenure`, () =>
       HttpResponse.json({
         data: {
+          ...F1K3_CARD,
           tenure: 'LEASE',
           ownerPartyId: 'pty-l-01',
           leaseFee: 11_000,

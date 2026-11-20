@@ -184,7 +184,6 @@ test('B-16: the mock answers Aqronom’s land reads and refuses its writes', asy
     '/lakes?farmId=f1',
     '/plantings?farmId=f1',
     '/varieties?farmId=f1',
-    '/parties?farmId=f1&type=LANDOWNER',
   ])
     expect((await fetch(`${v1}${path}`, { headers })).status, path).toBe(200);
   expect(
@@ -193,10 +192,17 @@ test('B-16: the mock answers Aqronom’s land reads and refuses its writes', asy
   expect(
     (await fetch(`${v1}/parcels/f1k1?farmId=f1`, { method: 'PATCH', headers, body: '{}' })).status,
   ).toBe(403);
+  // The tenure write takes its farm in the body (BW8e2, drift #14 gone): still the Aqronom's 403.
   expect(
-    (await fetch(`${v1}/parcels/f1k1/tenure?farmId=f1`, { method: 'PATCH', headers, body: '{}' }))
-      .status,
+    (
+      await fetch(`${v1}/parcels/f1k1/tenure`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ farmId: 'f1', tenure: 'OWNED' }),
+      })
+    ).status,
   ).toBe(403);
-  // The party registry itself is not the Aqronom's: only the landowner names of the tenure cell.
-  expect((await fetch(`${v1}/parties?farmId=f1&type=CUSTOMER`, { headers })).status).toBe(403);
+  // The party registry is not the Aqronom's; the tenure card names its landowner itself (`ownerName`, BW8e2).
+  for (const type of ['CUSTOMER', 'LANDOWNER'])
+    expect((await fetch(`${v1}/parties?farmId=f1&type=${type}`, { headers })).status).toBe(403);
 });

@@ -35,7 +35,7 @@ import {
 } from '../plantings';
 import { apiError, ok, page } from '../respond';
 import { askedFarmId, guard, userFromRequest } from '../session';
-import { tenureBodySchema, tenureCard, tenureViolation } from '../tenure';
+import { segmentOf, tenureBodySchema, tenureCard, tenureViolation } from '../tenure';
 import { parcelTimeline } from '../timeline';
 import { ACCOUNTS, orgUsers } from '../users';
 import { similarKey } from '../names';
@@ -383,7 +383,7 @@ export function kvartalCsv(
         .map((parcel) => {
           const own = termOf(farm.id);
           const tenure = tenureCard(parcel.id);
-          const leaseAreaM2 = tenure.leaseAreaM2 ?? 0;
+          const contractAreaM2 = tenure.contractAreaM2 ?? 0;
           const leaseFee = tenure.leaseFee ?? 0;
           return [
             farm.name,
@@ -404,7 +404,7 @@ export function kvartalCsv(
             parcel.irrigation ? az(`land.irrigation.${parcel.irrigation}`) : '',
             az(`land.tenure.types.${tenure.tenure}`),
             db.parties.find((party) => party.id === tenure.ownerPartyId)?.name ?? '',
-            leaseAreaM2 > 0 ? decimal(leaseAreaM2 / 10_000) : '',
+            contractAreaM2 > 0 ? decimal(contractAreaM2 / 10_000) : '',
             leaseFee > 0 ? decimal(leaseFee / 100) : '',
             status === 'ARCHIVED' ? 'arxiv' : 'aktiv',
           ];
@@ -663,8 +663,10 @@ export const landHandlers = [
       });
     }
 
-    if (body.data.tenure) {
-      const tenureError = tenureViolation(body.data.tenure, body.data.farmId);
+    // A tenure refusal writes no parcel (the backend rolls the create back, tenure.service.ts:105-110).
+    const segment = tenure ? segmentOf(tenure) : null;
+    if (segment) {
+      const tenureError = tenureViolation(segment, body.data.farmId);
       if (tenureError) return tenureError;
     }
 
@@ -705,8 +707,8 @@ export const landHandlers = [
     material?.records.forEach((record) =>
       db.fieldMaterials.push({ id: `fm-${crypto.randomUUID()}`, parcelId: created.id, ...record }),
     );
-    if (tenure && tenure.tenure !== 'OWNED') {
-      db.tenures.set(created.id, { ...tenure, updatedAt: now });
+    if (segment && segment.tenure !== 'OWNED') {
+      db.tenures.set(created.id, { ...segment, updatedAt: now });
     }
     addHistory(created.id, 'CREATED', request, createdNote(created));
     return ok(created, 201);

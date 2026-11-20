@@ -1,5 +1,6 @@
 import type { ParseKeys } from 'i18next';
-import { isApiError } from '@/shared/api';
+import { isApiError, type ApiError } from '@/shared/api';
+import { VALIDATION_KEYS } from '@/shared/i18n';
 import { parcelFormSchema } from './schemas';
 import type { ParcelFormValues } from './types';
 
@@ -56,6 +57,38 @@ function isFormField(field: string | undefined): field is keyof ParcelFormValues
   return field !== undefined && FIELD_STEP.has(field);
 }
 
+/** The tenure field a backend refusal names, as the wizard calls it (openapi `contractAreaM2` = «Müqavilə sahəsi»). */
+const formFieldOf = (field: string | undefined) =>
+  field === 'contractAreaM2' ? 'leaseArea' : field;
+
+/**
+ * The tenure refusals (`parcel-tenure.helper.ts`, `tenure.service.ts`): each on its field with the app's own text. A
+ * share lease's fee or pay (3.4.4-1, owner OQ-8 a / Q523 a, BR-38) is shown under the fee; a fee or contract area past
+ * what the backend can hold (its DTO ceiling or 3.4.5-amount) under that field. null = not a tenure refusal.
+ */
+function tenureErrorOf(error: ApiError): WizardError | null {
+  const field = formFieldOf(error.field);
+  if (!isFormField(field)) return null;
+  const at = (target: keyof ParcelFormValues, messageKey: ParseKeys): WizardError => ({
+    kind: 'field',
+    step: FIELD_STEP.get(target) ?? 0,
+    field: target,
+    messageKey,
+  });
+  if (error.rule === '3.10.5-fk' && field === 'ownerPartyId') return at(field, 'land.errors.owner');
+  if (error.rule === '3.4.5-owner') return at('ownerPartyId', VALIDATION_KEYS.required);
+  if (error.rule === '3.4.5-period') return at('leaseEnd', VALIDATION_KEYS.dateOrder);
+  if (error.rule === '3.4.4-1' && (field === 'leaseFee' || field === 'leasePay')) {
+    return at('leaseFee', 'land.errors.shareLeaseMoney');
+  }
+  if (error.rule === '3.4.5-amount') return at(field, 'land.errors.leaseAmount');
+  const isDtoRefusal = error.rule === undefined && Array.isArray(error.details);
+  if (isDtoRefusal && (field === 'leaseFee' || field === 'leaseArea')) {
+    return at(field, 'land.errors.leaseAmount');
+  }
+  return null;
+}
+
 /**
  * Where a backend rejection belongs in the wizard (LAND_SPEC 4.4): the backend owns the rules, the wizard only
  * shows its answer on the step and field the rule is about.
@@ -71,7 +104,9 @@ export function wizardErrorOf(error: unknown): WizardError {
   if (error.rule === '3.10.5-fk' && error.field === 'productId') {
     return { kind: 'field', step: 0, field: 'productId', messageKey: 'land.errors.product' };
   }
-  const { field } = error;
+  const tenure = tenureErrorOf(error);
+  if (tenure) return tenure;
+  const field = formFieldOf(error.field);
   if (isFormField(field)) {
     return { kind: 'field', step: FIELD_STEP.get(field) ?? 0, field, message: error.message };
   }

@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import type { ApiBody, ApiSchemas } from '@/shared/api';
 import type {
   farmRollupSchema,
   parcelGroupTotalsSchema,
@@ -65,8 +66,11 @@ export type ImpactAnswer = {
 };
 export type TrellisPreview = z.infer<typeof trellisPreviewSchema>;
 
-/** Tenure segment as sent: create puts it inside POST /parcels, edit sends PATCH /parcels/{id}/tenure. */
-export type TenureFields = Omit<ParcelTenure, 'remainingDays' | 'banner' | 'updatedAt'>;
+/**
+ * Tenure segment as sent (openapi `ParcelTenureFieldsDTO`, every key present: the whole segment is replaced): create puts
+ * it inside POST /parcels, edit sends PATCH /parcels/{id}/tenure.
+ */
+export type TenureFields = Required<ApiSchemas['ParcelTenureFieldsDTO']>;
 
 /** Wizard fields as the API expects them (cm, null for empty optional values). */
 export type ParcelFields = {
@@ -138,11 +142,8 @@ export type ParcelPreviewRequest = {
   trellis: TrellisRequest | null;
 };
 
-export type UpdateTenureRequest = TenureFields & {
-  farmId: string;
-  /** Tenure has its own lock token; null when no row exists yet. */
-  updatedAt: string | null;
-};
+/** PATCH /v1/parcels/{id}/tenure (`UpdateParcelTenureRequestDTO`); `updatedAt` null while the parcel has no segment. */
+export type UpdateTenureRequest = ApiBody<'/v1/parcels/{id}/tenure', 'patch'>;
 
 export type UpdateParcelRequest = Partial<ParcelFields> & {
   farmId: string;

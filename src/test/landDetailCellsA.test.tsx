@@ -183,7 +183,7 @@ test('B-11: a contract area more than 2 % off: the contract basis and the warnin
 });
 
 test('B-12: exactly 2 % off: the contract basis, no box', async () => {
-  db.tenures.set('f1k2', { ...db.tenures.get('f1k2')!, leaseAreaM2: 40_392 });
+  db.tenures.set('f1k2', { ...db.tenures.get('f1k2')!, contractAreaM2: 40_392 });
   open('f1k2');
   await valueOf(LEASE, /\(müqavilə 4,04 ha\)/);
   expect(screen.queryByText(/^Müqavilədəki sahə/)).not.toBeInTheDocument();

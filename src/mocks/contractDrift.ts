@@ -345,20 +345,6 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'body key `impactResolution` is not in the request DTO',
   },
   {
-    op: 'PATCH /v1/parcels/{id}/tenure',
-    key: 'farmId',
-    kind: 'query',
-    slice: 'BW8e',
-    note: 'sends `farmId`, the operation does not declare it',
-  },
-  {
-    op: 'PATCH /v1/parcels/{id}/tenure',
-    key: 'leaseAreaM2',
-    kind: 'body',
-    slice: 'BW8e',
-    note: 'body key `leaseAreaM2` is not in the request DTO',
-  },
-  {
     op: 'POST /v1/parcels',
     key: 'farmId',
     kind: 'query',

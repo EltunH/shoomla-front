@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { canSee } from '@/features/auth';
 import { termVars, useAccess, useTerm } from '@/features/farm-scope';
-import { usePartyPickerQuery } from '@/features/registry';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import {
   formatDate,
@@ -78,13 +77,18 @@ function LeaseTerms({ parcel, tenure }: { parcel: Parcel; tenure: ParcelTenure }
     tenure.leaseFee === null
       ? t('land.tenure.noFee')
       : t('land.tenure.fee', { fee: `${formatUpTo(tenure.leaseFee / 100, 2)}\u00a0₼` }),
-    // «illik ≈ {whole manat} ({müqavilə | sistem} {ha} ha)» from the backend (AN-179); out until the read answers.
+    // «illik ≈ {whole manat} ({müqavilə | sistem} {ha} ha)» from the backend (AN-179); out until the read answers. The
+    // area is the one the backend's `areaBasis` names (Z-21 3 b), picked, not computed.
     tenure.leaseFee === null || schedule?.annualAmount == null
       ? null
       : t('land.tenure.annual', {
           amount: formatManat(schedule.annualAmount),
-          basis: t(`land.tenure.basis.${schedule.basis}`),
-          area: haUpTo2(schedule.basisAreaM2),
+          basis: t(`land.tenure.basis.${schedule.areaBasis}`),
+          area: haUpTo2(
+            schedule.areaBasis === 'CONTRACT' && schedule.contractAreaM2 !== null
+              ? schedule.contractAreaM2
+              : schedule.areaM2,
+          ),
         }),
     // «—» without a pay schedule (`leasePay || '—'`, P:10693).
     tenure.leasePay ? t(`land.tenure.pay.${tenure.leasePay}`) : '—',
@@ -99,11 +103,11 @@ function LeaseTerms({ parcel, tenure }: { parcel: Parcel; tenure: ParcelTenure }
     <>
       {parts.filter(Boolean).join(' · ')}
       {/* Amber box under the value (P:554): 6 above, 12px #92400e on #fffbeb, #fde68a border, radius 8, 7px 10px. */}
-      {schedule?.areaMismatch && (
+      {schedule?.contractAreaDiff && schedule.contractAreaM2 !== null && (
         <span className="mt-1.5 block rounded-lg border border-warning-border bg-warning-tint px-2.5 py-[7px] text-[12px] leading-[1.5] font-normal text-warning-strong">
           {t('land.tenure.areaMismatch', {
-            contract: haUpTo2(schedule.basisAreaM2),
-            system: formatHectares(schedule.systemAreaM2, { digits: 2 }),
+            contract: haUpTo2(schedule.contractAreaM2),
+            system: formatHectares(schedule.areaM2, { digits: 2 }),
           })}
         </span>
       )}
@@ -186,10 +190,10 @@ export function ParcelAttributes({
 }: ParcelAttributesProps) {
   const { t } = useTranslation();
   const { level3 } = useTerm(parcel.farmId);
-  const landowners = usePartyPickerQuery(parcel.farmId, 'LANDOWNER');
   const sectionText = useSectionText(parcel);
   const waterSources = parcel.waterSources ?? [];
-  const ownerName = landowners.data?.find((party) => party.id === tenure?.ownerPartyId)?.name;
+  // The landowner as the registry has it now, from the card (`ownerName`): a switched-off one is still named.
+  const ownerName = tenure?.ownerName;
   const isLeased = tenure !== undefined && tenure.tenure !== 'OWNED';
 
   return (

@@ -112,7 +112,7 @@ test('B-5, B-7, B-8, I-7, I-12: an archived kvartal is «arxiv» after the activ
     parcel.id === 'f1k1' ? { ...parcel, status: 'ARCHIVED' } : parcel,
   );
   const lease = db.tenures.get('f1k2')!;
-  db.tenures.set('f1k2', { ...lease, leaseAreaM2: 49_000, leaseFee: 12_050 });
+  db.tenures.set('f1k2', { ...lease, contractAreaM2: 49_000, leaseFee: 12_050 });
   const view = await openLand();
   const { lines } = await download(await openExport(view), view.user);
   expect(lines).toEqual([
@@ -249,7 +249,7 @@ test('BW5 S-14 (owner Z-21.1 a): a «Subicarə» kvartal writes «Subicarə», i
     tenure: 'SUBLEASE',
     ownerPartyId: 'pty-l-01',
     leaseFee: 12_000,
-    leaseAreaM2: 30_000,
+    contractAreaM2: 30_000,
     leasePay: 'QUARTERLY',
     contractNo: null,
     leaseStart: '2021-03-01',

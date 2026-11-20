@@ -158,10 +158,11 @@ export function ParcelWizard({ farmId, parcel, tenure, onClose, onSaved }: Parce
 
   const runSave = async (formValues: ParcelFormValues, answers?: ImpactAnswer[]) => {
     setStepError(null);
-    const { dirtyFields } = form.formState;
     const result = await saving.save(
       formValues,
-      TENURE_FIELDS.some((field) => dirtyFields[field]),
+      // The live field state: `form.formState.dirtyFields` read here (never during render) was the last rendered copy,
+      // so an edit of the lease terms alone (fee, dates) was not saved (found by BW8e2 E2-8).
+      TENURE_FIELDS.some((field) => form.getFieldState(field).isDirty),
       isEdit ? null : trellis,
       answers,
     );

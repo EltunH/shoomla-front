@@ -1,6 +1,7 @@
 import type { CurrentUser, Role } from '@/features/auth';
-import type { Parcel, ParcelTenure, Product } from '@/features/land';
+import type { Parcel, Product } from '@/features/land';
 import type { Party } from '@/features/registry';
+import type { ApiSchemas } from '@/shared/api';
 
 // Demo data adapted from the prototype seed (docs/design/REGISTRY_SPEC.md section 6). Mock only.
 
@@ -710,7 +711,10 @@ export function seedParcels(): ParcelSeed[] {
   ];
 }
 
-export type TenureSeed = Omit<ParcelTenure, 'remainingDays' | 'banner'>;
+/** A stored tenure segment (`ParcelTenureFieldsDTO`, every key) and its lock token. */
+export type TenureSeed = Required<ApiSchemas['ParcelTenureFieldsDTO']> & {
+  updatedAt: string | null;
+};
 
 // Tenure rows (LAND_SPEC 6.4); parcels without a row are OWNED. Fees in qəpik per ha per year.
 export function seedTenures(): Map<string, TenureSeed> {
@@ -722,6 +726,7 @@ export function seedTenures(): Map<string, TenureSeed> {
     contractNo: null,
     leaseStart: null,
     leaseEnd: null,
+    contractAreaM2: null,
     updatedAt: STAMP,
     ...seed,
   });
@@ -752,7 +757,7 @@ export function seedTenures(): Map<string, TenureSeed> {
         ownerPartyId: 'pty-l-02',
         leaseFee: 9_500,
         // About 5 % over the system area 53 300 m²: the contract basis and the mismatch warning (S3 B15a seed S-5).
-        leaseAreaM2: 56_000,
+        contractAreaM2: 56_000,
         leasePay: 'ANNUAL',
         leaseStart: '2019-05-01',
         leaseEnd: '2029-05-01',
