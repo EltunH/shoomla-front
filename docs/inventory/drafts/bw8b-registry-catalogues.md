@@ -454,6 +454,16 @@ none), a DELETE `?farmId`; an impact 404 asks the plain confirm; a delete drops 
 categories answer paged (`respond.ts` `paged`). Labels: `src/features/registry/systemLabels.ts`
 (`registry.system.units.<KEY>`). Interim until BW8b4 / BW8b5: the task and material unit pickers show a system unit's
 short and still send the text; the other mocks keep their stored az unit texts (`src/mocks/units.ts` `unitTexts`).
+**Deviation closed by AU-fix (2026-11-20):** BW8b1 sent the shown short as the text («əd», «L»; in English «pcs»), so a
+write followed the UI language. The picker value is now the stored, language-independent text
+(`systemLabels.ts` `unitTextOption` / `storedUnitText`: PIECE «ədəd», METRE «metr», KILOGRAM «kq», LITRE «litr», ROW
+«cərgə», HECTARE «ha», TON «t», MANAT «₼», the pre-BW8b1 values); the short is only its text. An edited material whose
+stored text is a system short («L», seed «Topaz 100 EC») keeps it as the value of that unit's row (one «L» row).
+Tests `src/test/auFixReaders.test.tsx` U-1 .. U-6 (az and en create the same stored text); the three tests BW8b1
+flipped to the short as stored value assert the stored text again (`registryCatalogRc5Dialogs` B-44,
+`registryCatalogRc6Dialogs` I-8, I-17). Live `scripts/parity/s3-au/out/au-fix-app-*.txt` «U». BW8b4 / BW8b5 replace
+`unitTextOption` with `unitId` (B4-3, B5-4). The task / material list «Vahid» cell still shows the stored text in both
+languages until B4-1 / B5-1.
 Not built (no B1 row): Q498 (= Q-BW8b-6), so a user unit «kq» next to the system «Kilogram» is accepted (the mock, as
 the backend, compares the stored English name).
 

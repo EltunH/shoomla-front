@@ -2284,5 +2284,5 @@ AU-R2 prototip kimi düzəlir (sual yoxdur), AU-R1 seçim istəyir.
   söndürülmüş tərəf siyahıda yoxdur (P:7675-7677); backend ikinci eyni adı qəbul etmir.
 - a) «‹X› söndürülüb — Reyestrdə aktiv edin» mətni, heç nə seçilmir; b) söndürülmüş tərəf bu formada seçilir;
   c) bu formadan aktiv etmək düyməsi.
-- Tövsiyəm: a (söndürülmüş sətir yeni seçimə təklif olunmur, R-25). Built: hələ yox (AU-fix slice-ı a ilə quracaq).
+- Tövsiyəm: a (söndürülmüş sətir yeni seçimə təklif olunmur, R-25). Built: a (AU-fix, 2026-11-20).
 - Cavab:
