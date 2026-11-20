@@ -366,6 +366,65 @@ Deviations:
 | RE3-19 | move the role's only user to another role (user form), reopen the modal | «Rolu sil» back                                                                                                                                                                                                                                                                                  | live L-8 (N10-N11)                                                | RE3-19           |
 | RE3-20 | i18n                                                                    | az + en for the form, the count note, the ask row, the toasts; parity check                                                                                                                                                                                                                      | repo `CLAUDE.md`                                                  | i18n check       |
 
+### RE3 built (2026-11-20)
+
+Rows RE3-1 .. RE3-20 built (`59d74e0`) on the «Tövsiyəm» of Q482 a (a created role is the organisation's, «·» on every
+farm), Q485 c (only the Sahib's roles are deleted) and Q481 a («Yeni rol» disabled under «Bütün bağlar», RE1-17); new
+owner question Q576 (built a: the catalogue note C-4 left out). Tests `src/test/contractRE3.test.tsx` (24, seen red 23/24
+on the code before: RE3-12 «no delete on the system roles» held already; then green), live run
+`scripts/parity/s3-bw/re3-app.mjs` (`out/re3-app-{1280,390}.txt`). API: AN-310: `GET /v1/custom-roles` →
+`[{id, name, userCount}]`, `POST /v1/custom-roles` `{clientUuid, name}` (409 `DUPLICATE` after folding against the system
+names in az / en, «Operator (briqadir)» and the organisation's roles), `DELETE /v1/custom-roles/{id}` → the row (422 rule
+`role-in-use` with `details.userCount`); the matrix row's `role` and the user's `role` carry a created role's id. Three
+`pending` drift entries (BR-10): routes `GET` / `POST /v1/custom-roles`, `DELETE /v1/custom-roles/{id}`. Mock:
+`customRoles`, `addCustomRole`, `removeCustomRole`, `customRoleAudit` (`src/mocks/roles.ts`), the handlers in
+`src/mocks/handlers/roles.ts`; the users mock accepts a created role's id (else 422 field `role`); `MockUser.role` widened
+to `MockRoleId`, and `userFromRequest` answers null for a created-role account (`src/mocks/session.ts`), so its token is
+401 and its sign-in 403 rule `role-no-module` (`handlers/auth.ts`) until RE4 / RE5. App: `NewRoleDialog` on the catalogue
+frame (`CatalogFormModal` got `dismissible` and `createNote`), the card's columns = system roles + `GET /v1/custom-roles`
+in creation order, the modal's footer «Rolu sil» or the used note with the count, the delete through `ConfirmDialog`,
+`useRoleLabel` for the users table pill and the user form's options (system roles, created roles, «Sahib» last); every user
+write re-reads the role counts (RE3-19). Bundle 921.9 KB: limit 920 -> 923 in its own commit (`c278d3b`, Q500 b).
+Flipped (`registryRolesRs3b.test.tsx`): «Yeni rol» shown disabled «tezliklə» -> enabled, opens the form (owner Q458 b).
+
+Live (prototype owner data, Sahib, Quba Bağı; app sahib@, Quba Bağı), at 1280 and 390: the «Yeni rol» head button, the
+form's title, ×, label, input (placeholder, max 120, 352 / 302 wide, 44 high, 13.5px, radius 10, padding 11px 13px), and
+«Əlavə et» grey / green and «Ləğv et» equal in box, colour, font and padding; the new column «QA RE ROL» of 12 «·» equal;
+«Rolu sil» 93×33, 12.5px / 600 #dc2626, border #fecaca, radius 9, padding 8px 14px, icon 13, on a strip with a 1 px
+#eef2f7 top line and 10 px above, 26 / 16 px from the card bottom, equal; the used note 11.5px #94a3b8 line-height 17.25
+on the same strip. One POST per create with the keys `clientUuid`, `name` (trimmed), one DELETE on a double click, the
+toasts «Yadda saxlanıldı» and «QA RE Rol rolu silindi», both dialogs closed, the column and the user form option gone;
+Escape and an outside click keep the form; 130 typed → 120; no 4xx but the intended 409 of the duplicate (and the
+browser's console line for it), no overflow. RE1's live script re-run: only the card head («Tezliklə» gone) and the last
+two module rows 8 px higher (the Operator's Reyestr switches are 44 high since Q575 c); RE2's: only the tokens.
+
+Fixed during the live run: «Rolu sil» was 12px (Button `sm`) → 12.5px (`text-compact`); the delete toast was lost at 390
+(per-call mutation callbacks never ran: the refetch after the delete removed the role's row and unmounted the modal
+first) → the modal awaits `mutateAsync` (re-run: toast at both widths).
+
+Deviations:
+
+- RE3-D1 The prototype's catalogue note under the form is left out (C-4, owner question Q576): the form is 238 high at
+  1280 (prototype 266) and its buttons 28 px higher.
+- RE3-D2 A duplicate shows under the field (12px #b91c1c, the frame's field error) and keeps the form; the prototype
+  toasts the same text (P:16591). The row's plan (RS3b «field error, Q215 pattern»).
+- RE3-D3 The delete is asked in a `ConfirmDialog` (title «««{role}» rolu silinsin?», text «Rol və onun bütün bağlardakı
+  icazələri silinir.», «İmtina», «Bəli, sil» 14px buttons) over the role modal, not the prototype's ask row inside the
+  modal (12.5px #b91c1c on #fef2f2, 12px buttons, P:4170-4175): the session lead's brief (owner rule: destructive actions
+  always confirm in the dialog), C-5 settled that way.
+- RE3-D4 The used note carries the API's count («Bu rolda {n} istifadəçi var — …», Müzakirə 1d; P:4161 has no number).
+- RE3-D5 A failed create (500 / network) shows the error toast and keeps the form and the name, like every catalogue and
+  user form, not a callout in the form as RE3-8 planned.
+- RE3-D6 With a mouse the name field takes the focus on open (RE3-1; the prototype focuses nothing, live P «BUTTON»
+  after the click); a touch screen keeps the card focused (owner Q96 b, as `TaraTypeForm`). The focused input shows the
+  app's green focus border (#4ade80), as every app input.
+- RE3-D7 The «Yeni rol» button is disabled under «Bütün bağlar» (RE1-17, Q481 a), though a role is the organisation's.
+- RE3-D8 A user of a created role cannot sign in yet (mock 403 `role-no-module`, the login's generic refusal text; a
+  signed-in account moved to such a role is signed out on its next request): RE4-14 / RE5 replace it with the
+  prototype text and the levels (P:16727-16732). The prototype lets such a user in once a module is opened.
+- Not built in RE3: a role per farm for a user and the users table per farm (RE4), the effect of a created role's levels
+  on its users (RE5).
+
 ## RE4 - per-farm matrix, «başqa bağdan köçür», role of a user per farm (18 rows)
 
 | #      | input / action                                                          | expected result                                                                                                                                                                                                                  | source                                                              | test (planned)   |

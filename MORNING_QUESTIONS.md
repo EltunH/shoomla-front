@@ -2066,6 +2066,7 @@ yoxlanıb, 1280 / 390). Hamısında «Built: hələ yox» — RE slice-ları bu 
   b) bütün bağların matrisi alt-alta, yalnız baxış; c) kartın içində ayrıca bağ seçimi.
 - Tövsiyəm: a (BW7 qaydası kimi: «Bütün bağlar»da heç nə yazılmır, səhv bağı dəyişmək riski yoxdur). Built: a (RE1,
   2026-11-20): «Bütün bağlar»da matris və qələmlər yox, yalnız qeyd; kart başlığı və rol pəncərəsi bağın adını yazır.
+  Built: a (RE3, 2026-11-20): «Bütün bağlar»da «Yeni rol» düyməsi də sönükdür.
 - Cavab:
 
 ### Q482 - Yeni rol: adı təşkilat üzrə, icazələri bağ üzrə
@@ -2073,7 +2074,9 @@ yoxlanıb, 1280 / 390). Hamısında «Built: hələ yox» — RE slice-ları bu 
 - Kontekst: prototipdə rollar bir siyahıdır (`userRoles`, P:7858).
 - a) Rol bir dəfə yaranır, hər bağda görünür, hər yerdə «Görmür» ilə başlayır; silinəndə hamısından silinir;
   b) rol yalnız yaradıldığı bağda olur.
-- Tövsiyəm: a (istifadəçiyə bağ-bağ rol verəndə eyni rol bir neçə bağda lazımdır). Built: hələ yox.
+- Tövsiyəm: a (istifadəçiyə bağ-bağ rol verəndə eyni rol bir neçə bağda lazımdır). Built: a (RE3, 2026-11-20): rol
+  təşkilatın siyahısına düşür, hər bağın matrisində «·» (Görmür) sütunu olur, istifadəçi formasında sistem rollarından
+  sonra, «Sahib»dən əvvəl çıxır; silinəndə bütün bağlardan gedir.
 - Cavab:
 
 ### Q483 - «Əlavə icazə»lər hansı modulun altında
@@ -2093,7 +2096,8 @@ yoxlanıb, 1280 / 390). Hamısında «Built: hələ yox» — RE slice-ları bu 
   bilər»); c) Tam-dan aşağıda gizli.
 - Tövsiyəm: a (yazma hüququ olmadan silmə ziddiyyətdir; sönük göstərmək Sahibə nəyin olduğunu göstərir). Built: a (RE2,
   2026-11-20): Tam-dan aşağıda sönük və bağlı, altında «Tam səviyyəsində açılır»; mock səviyyə düşəndə onları bağlayır,
-  Tam-a qayıdanda bağlı qalır; «Pul məbləğlərini görür» bu qaydaya düşmür (Q488).
+  Tam-a qayıdanda bağlı qalır; «Pul məbləğlərini görür» bu qaydaya düşmür (Q488). Q575 c ilə (2026-11-20) Reyestr
+  «Maaşı dəyişə bilər» və «Silə bilər» də bu qaydaya düşmür.
 - Cavab:
 
 ### Q485 - Hansı rollar silinə bilər
@@ -2103,7 +2107,8 @@ yoxlanıb, 1280 / 390). Hamısında «Built: hələ yox» — RE slice-ları bu 
 - a) Sahibdən başqa istənilən rol (istifadəçisi yoxdursa); b) prototip kimi (Sahib, Operator, Aqronom qorunur);
   c) yalnız Sahibin yaratdığı rollar; beş sistem rolu qalır, amma icazələri redaktə olunur.
 - Tövsiyəm: c [Subyektiv] (Operator silinsə briqadir qaydaları rolsuz qalır; cavablarınızda bunu istəyən yoxdur).
-  Built: hələ yox.
+  Built: c (RE3, 2026-11-20): «Rolu sil» yalnız Sahibin yaratdığı rolda və onda istifadəçi yoxdursa çıxır; istifadəçisi
+  olan rolda «Bu rolda {n} istifadəçi var — rol silinə bilməz …» qeydi; beş sistem rolunda heç biri yoxdur.
 - Cavab:
 
 ### Q486 - İstifadəçi formasında bağ-bağ rol
@@ -2260,6 +2265,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   Built: b — BW8c4 ümumi limiti 914 -> 916 KB qaldırdı (`89d6057`, 913 -> 914,1 KB; 2026-11-20).
   Built: b — BW8d3 ümumi limiti 916 -> 918 KB qaldırdı (`a1c75b1`, 915,9 -> 916,2 KB; 2026-11-20).
   Built: b — RE1 ümumi limiti 918 -> 920 KB qaldırdı (`6a5dcfe`, 918,6 KB; 2026-11-20).
+  Built: b — RE3 ümumi limiti 920 -> 923 KB qaldırdı (`c278d3b`, 921,9 KB; 2026-11-20).
 - Cavab:
 
 ### Q506 - Backend-in TARA maliyyə kateqoriyasının Azərbaycanca adı
@@ -3027,4 +3033,16 @@ slice-lar bu tövsiyələrlə qurulacaq.
   Built: c (RE2-Q575c, 2026-11-20): mock-da «Maaşı dəyişə bilər» və Reyestr «Silə bilər» «Tam» qaydasından çıxdı
   (`8378ade`); yeni bağda Mühasibdə ikisi də açıqdır, Reyestr səviyyəsi düşəndə bağlanmır; Baxış və digər rollarda
   bağlı başlayır, amma Reyestr «Tam» olmadan da açıla bilir.
+- Cavab:
+
+## RE3 «Yeni rol» və «Rolu sil» — 2026-11-20
+
+### Q576 - «Yeni rol» formasında prototipin ümumi qeydi
+
+- Kontekst: prototipdə «Yeni rol» formu bütün Reyestr kataloqlarının ümumi formudur və altında «Qeyd birbaşa Reyestrə
+  yazılır və formada avtomatik seçili olur.» yazılır (P:4256, canlı L-6). Rol üçün bu mətn doğru deyil: rolu seçili
+  edəcək açıq forma yoxdur (istifadəçi formasında «+ Yeni rol» yoxdur). Qaralama bunu ziddiyyət C-4 kimi qeyd edib.
+- a) qeyd «Yeni rol» formasında göstərilmir (forma 28 px qısadır); b) prototip kimi göstərilir; c) rola uyğun başqa mətn
+  (məs. «Yeni rol heç bir modulu görmür — icazələri matrisdə açın.», P:16592 audit mətnindən).
+- Tövsiyəm: a (yanlış vəd verən mətn göstərməmək; c istəsəniz mətni yazın). Default: a. Built: a (RE3, 2026-11-20).
 - Cavab:
