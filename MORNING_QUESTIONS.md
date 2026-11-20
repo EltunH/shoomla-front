@@ -2186,7 +2186,9 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   2026-11-20). Built: a (BW8b4, 2026-11-20; iş növünün norması, medianı, iş qeydləri «—», norma xanası «tezliklə»;
   günəmuzd kateqoriyasının iş qeydləri / balansı mock-da qalır, yoxdursa «—»). Built: a (BW8b5, 2026-11-20;
   materialın partiya / vəziyyət bölgüsü mock-da qalır, yoxdursa «—»; silmə təsiri və tara oxşarlığı yolları `pending`,
-  təsir yoxdursa sadə təsdiq, qalıqlı materialın silinməsi backend-in rəddi ilə xəta bildirişi).
+  təsir yoxdursa sadə təsdiq, qalıqlı materialın silinməsi backend-in rəddi ilə xəta bildirişi). Built: a (BW8c1,
+  2026-11-20; tərəfin «Əlaqəli qeydlər» yolu 404 verəndə «—», silmə təsiri 404 verəndə sadə təsdiq, ixrac yolu
+  çağırılır, `pending`).
 - Cavab:
 
 ### Q495 - İş növü və material formasında «+ Yeni vahid»
@@ -2318,28 +2320,29 @@ Mənbə: `docs/inventory/drafts/bw8c-parties-employees.md` (67 sətir), `docs/in
 
 - Kontekst: backend adla sıralayır, `sort` açarı qəbul olunmur (drift #4) (BW8c qaralaması).
 - a) adla, backend kimi, AN-7 açıq qalır; b) backend-dən `sort` istənir.
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (BW8c1, 2026-11-20; `sort` göndərilmir, mock da adla sıralayır, başlıq kliki əvvəlki kimi).
 - Cavab:
 
 ### Q508 - Tərəf axtarışı bir hərfdən
 
 - Kontekst: backend `q`-nu ən azı 2 hərflə qəbul edir (BW8c qaralaması).
 - a) 2 hərfə qədər `q` göndərilmir + AN-286; b) bir hərfdə 422 göstərilir.
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (BW8c1, 2026-11-20; bir hərfdə siyahı süzülmür, mock bir hərfli `q`-nu 422 ilə rədd edir).
 - Cavab:
 
 ### Q509 - Tərəfin qeydi və ünvanı 200 simvol
 
 - Kontekst: backend 200 ilə məhdudlaşdırır (BW8c qaralaması).
 - a) forma 200-də kəsir + AN-287 (daha uzun); b) yalnız backend rəddi.
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (BW8c1, 2026-11-20; kateqoriya, ünvan, VÖEN, qeyd 200-dən uzun olanda sahə xətası «Ən çox 200
+  simvol yazın», sorğu getmir; ad 120 qalır).
 - Cavab:
 
 ### Q510 - Tərəfin balansı sətirdə
 
 - Kontekst: backend sətirdə balans vermir (BR-30) (BW8c qaralaması).
 - a) mock-un əlavəsi qalır, real backend-də «—»; b) balans sütunu gizlənir.
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (BW8c1, 2026-11-20).
 - Cavab:
 
 ### Q511 - Tərəf importu

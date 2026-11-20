@@ -1,6 +1,6 @@
 # BW8c - Parties, employees and cash permissions move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20, docs only; nothing built, no app or prototype live run for this draft). Written while another
+Status: draft (2026-11-20). BW8c1 built 2026-11-20 (see «BW8c1» below); BW8c2 .. BW8c4 not built. Written while another
 agent may edit `src/`: every `src/` line number below was read on 2026-11-20 from the working tree (with
 `src/features/finance/*` and `src/features/materials/*` files modified and uncommitted); grep again before editing.
 
@@ -214,6 +214,36 @@ Tests: one file per sub-slice, `src/test/registryContractBw8c<n>.test.tsx`, test
 asserted on the wire (method, path, query keys, body keys = the openapi set) with the guard on.
 
 ### BW8c1 - parties: list, form, switch, detail, delete, export (19 rows; drift #4 .. #7)
+
+**Built 2026-11-20 (BW8c1):** all 19 rows, tests `src/test/contractBW8c1.test.tsx` (test name = row id; 23 tests written
+first by a stopped agent and parked in `docs/inventory/drafts/wip/`, moved back unchanged: 15 red on the code before the
+slice, 8 already held: C1-1, C1-5, C1-6 «a new open is a new clientUuid», C1-9, C1-11 x2, C1-17, C1-19; every row of the
+table has a test),
+live run `scripts/parity/s3-bw/bw8c1-app.mjs` (outputs `scripts/parity/s3-bw/out/bw8c1-app-*.txt`). Verify step 1: #4
+taken out and #5 .. #7 re-tagged first; 3 existing tests then failed on the guard's 422 for `sort` (registry R1 R2-1,
+registryPartyFormAu2 F-13, landAqronomReads B-5: the landowner picker), and apiContractBw8a C-10 failed because its first
+`query` entry became #5 (`GET /v1/parties/{id}`), which the mock did not serve. Owner questions on their «Tövsiyəm»: Q507 a
+(no `sort`; the mock lists by name in every scope, «Bütün bağlar» too; the header sort as before), Q508 a (one letter sends
+no `q`, the list stays unfiltered; the mock refuses a 1-letter `q` with 422), Q509 a (category, address, tax id and note
+capped at 200 in the form, `validation.textTooLong`; the name stays at 120; the mock caps every text at 200), Q510 a (the
+mock's `balance` stays, absent «—»), Q494 a (summary 404 «—» in every related row, no retry; impact 404 the plain
+confirm). Drift removed: #4 (1); re-tagged `pending`: #5 (export, BR-09), #6 (impact, BR-25), #7 (summary, BR-30).
+`partySchema` is `z.ZodType<PartyResponseDTO & {balance?, source?}>`; `CreatePartyRequest` / `UpdatePartyRequest` are
+`ApiBody` of the two operations; the list query `satisfies ApiQuery<'/v1/parties','get'>`. The pickers
+(`usePartyPickerQuery`, 13 readers) read every page of `active=true` with `limit` 100 (`partiesApi.active`), no
+client-side active filter left. The form keeps one `clientUuid` per open form (`useClientUuid`), PATCH sends the row's
+`farmId`; a 422 `3.10.5-unique` without details is the field error `registry.form.nameTaken` naming the typed name
+(`registry.form.duplicateName` removed). The delete dialog reads the refusal's `balance`, `fuelMilli` (litres) or
+`taraMilli` (`registry.delete.blockedFuel` / `blockedTara`). Mock (`handlers/parties.ts`): by name, `active=true`,
+`similarTo` paged, POST / PATCH texts max 200, DELETE 200 with the row and a 422 `taraMilli` for a party holding the
+orchard's tara (`taraCalc` over the party's location; no party fuel in the mock, so `fuelMilli` is test-stubbed only),
+and the backend's card `GET /v1/parties/{id}` (it passes `opening-balances` on to the finance mock until BW8c2).
+Flipped tests: registry R1 (the starting order is by name), registry RB-7 (deletes «Araz Market ASC»: Fermer Kooperativi
+now holds tara, same intent: one DELETE, busy), registryAllFarmsRp3 I-2 / I-3 (by name across orchards), registryGateRp
+G-14 (changed intent on Q507 a, not owner-answered: a new party sits by its name, not last). Deviations: the quick add
+(`finance/hooks/useQuickParty.ts`) still mints a `clientUuid` per call (not a BW8c1 row). Live run note: the similar-name
+answer of a typed text is cached 30 s (`STALE_MS`), so a hint asked before the name existed stays empty for that text until
+then (shared `useSimilarNames`, every catalogue; not changed here).
 
 | #     | input / action                                                                            | expected result                                                                                                                                                                           | source                                                               | test  |
 | ----- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ----- |
