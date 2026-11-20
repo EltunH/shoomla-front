@@ -251,7 +251,7 @@ C-11 test `apiContractBw8a.test.ts:223-229` needs `AN-\d+` on `GET /v1/exports`)
 | 69  | 1170 | POST /v1/finance/write-offs/preview         |                  | route    | J8        | pending, BR-08 (AN-110) (J8-10)                                                                            |
 | 70  | 1176 | POST /v1/payments                           | executedById     | body     | J2        | `paidById` / `receivedById` (J2-9, J2-10)                                                                  |
 | 71  | 1183 | POST /v1/payments/preview                   |                  | route    | J2        | pending, BR-08 (AN-96) (J2-14)                                                                             |
-| 72  | 1189 | PUT /v1/finance/initial-capital             |                  | route    | (BW8d)    | re-tag `BW8d`: BW8d5 removes it (`bw8d-farm-settings-users.md:110-111`, `:279`; Q522 a)                    |
+| 72  | 1189 | PUT /v1/finance/initial-capital             |                  | route    | (BW8d)    | removed by BW8d5 (2026-11-20; `bw8d-farm-settings-users.md` «BW8d5 built»; Q522 a)                         |
 | 73  | 1195 | PUT /v1/finance/maya/forecast               | price            | body     | J5        | `expectedPrice` + `farmId`, `seasonId` (J5-13)                                                             |
 | 74  | 1202 | PUT /v1/finance/shipments/{id}/reminder     |                  | route    | J6        | `PUT /v1/finance/sales/{id}/reminder {farmId, days}` (J6-5)                                                |
 | 75  | 1208 | PUT /v1/finance/write-offs/{id}/value       |                  | route    | J8        | pending, BR-66 (AN-110) (J8-11)                                                                            |
@@ -715,7 +715,7 @@ to, q`); the prototype has chips (P:9207, `schemas.ts:28-31`). Choices: a) chips
 3. The damage-journal summary is meant to be added up by the client (openapi) vs Q455 a (Q569).
 4. R-64 «no limit» vs the backend's 200 (Q572).
 5. Q51 a (debt toggle) vs the backend's TRANSFER without `debt` (Q554).
-6. `PUT /v1/finance/initial-capital` is tagged BW8j; the work is BW8d5 (Q522 a).
+6. `PUT /v1/finance/initial-capital` is tagged BW8j; the work is BW8d5 (Q522 a). Done: BW8d5 removed the entry (2026-11-20).
 7. `GET /v1/parcels/{id}/field-materials` (the Ziyan material form) is tagged BW8e (`contractDrift.ts:346`).
 8. The plantings season panel reads a finance operation (BW8f D-f2): BW8j5 changes its schema.
 9. The purchase void and the sale's tara lines are finance calls inside BW8h's domain (bw8h D-h3); `/v1/tara-moves/sales`

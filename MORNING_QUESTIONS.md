@@ -2424,14 +2424,14 @@ Mənbə: `docs/inventory/drafts/bw8c-parties-employees.md` (67 sətir), `docs/in
 
 - Kontekst: backend dəyər yoxdursa boş qaytarır (BW8d qaralaması).
 - a) prototip kimi 0,00 ₼; b) «—».
-- Tövsiyəm: a [Subyektiv]. Built: hələ yox.
+- Tövsiyəm: a [Subyektiv]. Built: a (BW8d5, 2026-11-20; `amount: null` 0 kimi oxunur; prototip 0-ı «yazılmayıb» göstərir (P:10967), ona görə ekranda «0,00 ₼» yox, bugünkü «yazılmayıb» qalır).
 - Cavab:
 
 ### Q522 - Drift qeydlərinin yerləşməsi
 
 - Kontekst: harvest-window bağ yolu ilə BW8d işarələnib, əslində əkmədir; initial-capital BW8j-də, backend-də tənzimləmədədir (BW8d qaralaması).
 - a) harvest-window BW8f-ə, initial-capital BW8d5-ə; b) olduğu kimi.
-- Tövsiyəm: a. Built: a (BW8d1, 2026-11-20; harvest-window qeydi BW8f-ə keçdi; initial-capital BW8d5-də).
+- Tövsiyəm: a. Built: a (BW8d1, 2026-11-20; harvest-window qeydi BW8f-ə keçdi; initial-capital BW8d5-də). Built: a (BW8d5, 2026-11-20; `PUT /v1/finance/initial-capital` qeydi silindi, kart `/v1/farm-settings/initial-investment` oxuyur və yazır).
 - Cavab:
 
 ## BW8e / BW8f / BW8g torpaq, əkinlər, sahə işi — 2026-11-20
