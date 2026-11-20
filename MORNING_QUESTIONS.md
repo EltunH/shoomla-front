@@ -2490,7 +2490,8 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   arxiv və haqqı olan pay adı çəkilən xəta ilə alınmır; b) backend gələnə qədər səbəb və haqq göndərilmir (real
   backend-də itir); c) hər iki idarə BR-37 / BR-38-ə qədər «tezliklə».
 - Tövsiyəm: a (heç nə səssiz itmir; xəta açıq görünür və yalnız o əməliyyatla məhdudlaşır; BW8d-də eyni yol seçilib).
-  Built: hələ yox.
+  Built: a (BW8e2, 2026-11-21; pay icarəsinin haqqı və ödənişi göndərilir, mock saxlayır, real backend-in 422 `3.4.4-1`
+  cavabı haqq sahəsinin altında öz mətni ilə görünür; arxiv səbəbi BW8e3-də).
 - Cavab:
 
 ### Q524 - Kvartalı «Sil»: backend bağlı qeydlərin sayını vermir
@@ -3119,4 +3120,21 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - a) növbəti dilimdə hər modulun silmələrinə bağlansın (kvartal arxivi, əkmənin silinməsi, tara növü / Ziyan silmə,
   maliyyə sətri); b) bu dörd düymə götürülsün, silmə yazı ilə qalsın.
 - Tövsiyəm: a (düymə görünür, Sahib onun işlədiyini gözləyir). Default: a. Built: hələ yox (RE5 yalnız Reyestr).
+- Cavab:
+
+## BW8e2 torpağın icarə kartı — 2026-11-21
+
+### Q581 - Haqqı olmayan pay icarəsi ödəniş qrafikini göndərsin?
+
+- Kontekst: formada «Ödəniş qrafiki» həmişə doludur (yeni formada «İllik», `parcelFields.ts` `tenureFormValues`), ona görə
+  haqqı boş olan pay icarəsi (SHARE_LEASE) də `leasePay: 'ANNUAL'` göndərirdi. Real backend pay icarəsində haqqı və
+  ödənişi 422 `3.4.4-1` ilə rədd edir (`parcel-tenure.helper.ts:10-11`, `:43-50`; BR-38) və yaradılışda kvartal da
+  yazılmır: haqqı olmayan adi pay belə saxlanmazdı. Siz pay icarəsinə haqq və qrafik saxlatmısınız (OQ-8 a, Q523 a).
+  Prototip pay icarəsində qrafik seçimini göstərir (P:5427-5439, `wizard/TenureFields.tsx` şərhinə görə; bu sual üçün
+  prototip yenidən açılmayıb).
+- a) haqqı boş olan pay icarəsi qrafiki də boş göndərir (haqq yoxdursa qrafik mənasızdır; adi pay real backend-də
+  saxlanır, haqqı olan pay Q523 a ilə adı çəkilən xəta alır); b) qrafik həmişə göndərilir (bugünkü kimi; real
+  backend-də hər pay icarəsi rədd olunur); c) pay icarəsində qrafik seçimi haqq yazılana qədər gizlədilir.
+- Tövsiyəm: a (heç nə itmir: haqq yoxdursa qrafik saxlanacaq məlumat deyil; c ekranı dəyişir və prototipdən ayrılır).
+  Default: a. Built: a (BW8e2, 2026-11-21).
 - Cavab:

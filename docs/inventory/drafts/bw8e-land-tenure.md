@@ -1,6 +1,7 @@
 # BW8e - Land (parcels, farm figures, lakes) and tenure move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20). BW8e1 built 2026-11-20 (see «BW8e1 built» under its table); BW8e2 .. BW8e4 not built.
+Status: draft (2026-11-20). BW8e1 built 2026-11-20, BW8e2 built 2026-11-21 (see «BW8eN built» under each table); BW8e3,
+BW8e4 not built.
 The draft itself was written docs only (no app or prototype live run for it). Every `src/` line
 number was read on 2026-11-20 from the working tree while other files were uncommitted (`finance/*`, `materials/*`
 among them); grep again before editing. The lease register screen, the farm list / rename / archive and the kvartal
@@ -297,6 +298,55 @@ not touched here). Pre-existing dead code, left: `useAllParcelsQuery` has no cal
 | E2-14 | fee 450 001 ₼; a contract whose yearly sum passes the safe integer                | 422 on `leaseFee` → field error; 422 `3.4.5-amount` with `details.field` (`leaseFee` or `contractAreaM2`) → that field's error                                                                          | openapi max 45 000 000; `tenure.service.ts:172`      | E2-14 |
 | E2-15 | «İcarə (pai)» with a fee 50 ₼, annual                                             | Q523 a: fee and pay sent; the mock saves (BR-38 extra); a real 422 `3.4.4-1` `details.field: 'leaseFee'` → field error with a pai text (new key az + en); on a create no parcel is written              | OQ-8 a; BR-38; `parcel-tenure.helper.ts:43-50`       | E2-15 |
 | E2-16 | rights; test PATCH with `?farmId=f1`                                              | Accountant / Viewer read the card, no edit; Operator 403 on card and schedule; the B-16 test sends `farmId` in the body and still gets the Aqronom's 403; a query `farmId` → guard 422 (entry #14 gone) | drift #14; `parcel-tenure.controller.ts:32-70`       | E2-16 |
+
+**BW8e2 built** (2026-11-21). Tests `src/test/contractBW8e2.test.tsx` (36: E2-1 .. E2-16, several rows two or three
+each, plus the mock schedule rule and Q581); first run on the old code 28 of 35 red (E2-4 was one test then, split in two
+after), the 7 green were E2-6 «no fee», E2-7 × 2, E2-11 × 2, E2-15 «pai with a fee» and the Operator's 403 (behaviour
+that already held); then 36 green. Drift: #14 (`PATCH /v1/parcels/{id}/tenure` query `farmId`) and #15 (body
+`leaseAreaM2`) deleted; with them gone and before the fix 3 of 123 tests of the land files failed on the guard's 422
+(landAqronomReads B-16, landSubicareBw5 S-11, S-12). `grep -c "slice: 'BW8e'"` 9 → 7 (all BW8e3).
+Code: `parcelTenureSchema` / `leaseScheduleSchema` typed `z.ZodType<ParcelTenureResponseDTO>` /
+`z.ZodType<LeaseScheduleResponseDTO>` (every DTO key, nothing else); `TenureFields` = `Required<ParcelTenureFieldsDTO>`,
+`UpdateTenureRequest` = `ApiBody<'/v1/parcels/{id}/tenure','patch'>`. `toTenureFields` sends `contractAreaM2` (an empty
+or «0» area `null`, D-e4); the create nests the same eight keys (E2-10 checks them, the guard does not). `ParcelAttributes`
+names the landowner from `ownerName` (its `usePartyPickerQuery` went: no `/parties` read on the detail) and reads the
+schedule's own names: the annual part's area is `contractAreaM2` when `areaBasis` is CONTRACT, else `areaM2` (a pick by
+the backend's flag); the amber box shows on `contractAreaDiff` with `contractAreaM2` and `areaM2`. Deviation from
+section 4: the schedule schema does not map to the old names (`basis`, `basisAreaM2`, `systemAreaM2`, `areaMismatch`):
+it has one reader, which now reads the DTO names. `wizardErrorOf` maps the tenure refusals to their field with the app's
+text: `3.10.5-fk` on `ownerPartyId` → `land.errors.owner` (new), `3.4.5-owner` → «required», `3.4.5-period` →
+`validation.dateOrder`, `3.4.4-1` on `leaseFee` / `leasePay` → `land.errors.shareLeaseMoney` under the fee (new, Q523 a,
+BR-38), `3.4.5-amount` and a DTO refusal on `leaseFee` / `contractAreaM2` → `land.errors.leaseAmount` (new); a backend
+`contractAreaM2` is the form's `leaseArea`. New decision Q581 a (`MORNING_QUESTIONS.md`): a pai without a fee sends
+`leasePay: null` (the form always holds «İllik», so every plain pai would hit the backend's `3.4.4-1`). Bug found by
+E2-8 and fixed: the wizard decided «tenure changed» from `form.formState.dirtyFields` read in the save handler, a copy
+from the last render, so an edit of the lease terms alone (fee, dates, area, contract no.) never sent the tenure PATCH;
+it reads the live `form.getFieldState(field).isDirty` now. Mock: `src/mocks/tenure.ts` follows the BE helpers
+(`tenureValuesOf`, `assertOwner`, `leaseInstallments`): body keys optional and not required to be present, `contractAreaM2`
+1 .. 1.99e12, DTO refusals as `details[{field, constraints}]`; OWNED with any lease field 422 `3.4.4-1` naming the first
+one sent; `3.4.5-owner`, `3.4.5-period`; the landowner checked (`3.10.5-fk`) only when it changes (one kept and switched
+off since is accepted, as the backend); the pai's fee and pay accepted (BR-38 extra); the card is the full DTO
+(`ownerName` from the party now, `areaBasis`, `contractAreaDiff` = `50 × |c − a| > a`); the schedule's `annualAmount` is
+null only without a fee (conflict 7 resolved) and `installments` follow `leaseInstallments` (ANNUAL one, QUARTERLY four
+from the anchor with the day cut to the month's last, the qəpik left over one each to the first quarters). 3.4.5-amount
+is not reproduced (a contract sum past 2^53 − 1 cannot happen with the mock's areas). Seeds `contractAreaM2`;
+`TenureSeed` = the eight segment keys + `updatedAt`. The Aqronom's `GET /parties?type=LANDOWNER` exception in
+`handlers/parties.ts` is gone (section 6). Flipped tests: landDetailCellsA B-12, landKvartalExport (two seeds),
+landSubicareBw5 (two seeds): `leaseAreaM2` → `contractAreaM2`, same intent; land.test «the lease expiry notice …» and
+LND-04 × 5: the stubbed cards get the DTO keys (`F1K3_CARD`), same intent; landAqronomReads B-16 and contractBW8c1 C-19:
+the Aqronom's landowner read is 403 now and B-16's tenure PATCH sends `farmId` in the body (the rule changed with
+`ownerName`, section 6 / E2-2 / E2-16, not an owner answer; C-19's title says «Agronomist reads none»). Full suite:
+3037 of 3039 green, contractBW8c1 C-19 (then flipped, see above) and registry R1 (a Kassa link click, passes alone, 43 of
+43 with contractBW8c1 after the flip). Live run `scripts/parity/s3-bw/bw8e2-app.mjs` (outputs `out/bw8e2-app-1280.txt`,
+`-390.txt`): the cells of f1k1, f1k2, f1k3 (expired notice), f2k1 (contract basis, amber box 5,6 / 5,33 ha), f2k2 (pai
+«— haqq qeyd olunmayıb») as before; the fee edit of f1k2 sends the ten PATCH keys (13 000 qəpik) and reads «130 ₼ … illik ≈
+515 ₼»; the owned f1k1's first edit sends `updatedAt: null` and `contractAreaM2: 25000` and shows the contract basis with
+the amber box; 450 001 ₼ is the intended 422 with the amount text under the fee; the pai f2k2 sends `leasePay: null`; the
+create nests the eight keys; muhasib@ and aqronom@ read the named cell with no `/parties` request and no edit button.
+No `/parties` request on any detail; the only 4xx besides the 422 are the script's orchard switch on a kvartal URL
+(`GET /parcels/f1k3?farmId=f2` and the like, the detail goes to the list as in BW8e1); no other console error; no
+overflow at 1280 or 390. Not done: the wiki API table rows for the tenure / schedule shapes (`wiki/modules/Orchards
+and Land.md:501-502`, conflict 9) were left (one wiki line only).
 
 ### BW8e3 - parcel writes: create, edit, impact, archive, delete (19 rows; drift #6, #11, #12, #13, #16, #17, #18)
 
