@@ -1,0 +1,33 @@
+P switch off Yara Azerbaijan: {"confirm":"«Yara Azerbaijan» deaktiv edilsin? | Qeyd Reyestrdə qalır, amma heç bir seçimdə görünməyəcək. İstənilən vaxt yenidən aktiv edə bilərsiniz. | Ləğv et | Deaktiv et","title":"Deaktivdir — seçimlərdə görünmür","toast":["✓","Yara Azerbaijan — deaktiv edildi","×"],"dialogLeft":null}
+P income full form «fermer kooperativi» (switched off): {"toasts":["«Fermer Kooperativi» is switched off — activate it in the Registry"],"dialogs":["New income","New customer"],"picked":""}
+P income quick «Fermer Kooperativi» (switched off): {"toasts":["«Fermer Kooperativi» is switched off — activate it in the Registry"],"dialogs":["New income"],"picked":""}
+P income quick «AgroKimya MMC» (other type): {"toasts":["«AgroKimya MMC» already exists in this orchard as a supplier — one name on two parties would mix their balances. Type a different name (e.g. «AgroKimya MMC (customer)»)."],"dialogs":["New income"],"picked":""}
+P income quick «AU-fix income en 1280» (new name): {"toasts":[],"dialogs":["New income"],"picked":"AU-fix income en 1280"}
+P income overflow: {"docW":1280,"innerW":1280}
+P opex full form «yara azerbaijan» (switched off): {"toasts":["«Yara Azerbaijan» is switched off — activate it in the Registry"],"dialogs":["New expense","New supplier"],"picked":""}
+P opex quick «Yara Azerbaijan» (switched off): {"toasts":["«Yara Azerbaijan» is switched off — activate it in the Registry"],"dialogs":["New expense"],"picked":""}
+P opex quick «Aaf Meyvə MMC» (other type): {"toasts":["«Aaf Meyvə MMC» already exists in this orchard as a customer — one name on two parties would mix their balances. Type a different name (e.g. «Aaf Meyvə MMC (supplier)»)."],"dialogs":["New expense"],"picked":""}
+P opex quick «AU-fix opex en 1280» (new name): {"toasts":[],"dialogs":["New expense"],"picked":"AU-fix opex en 1280"}
+P opex overflow: {"docW":1280,"innerW":1280}
+P capex full form «yara azerbaijan» (switched off): {"toasts":["«Yara Azerbaijan» is switched off — activate it in the Registry"],"dialogs":["New investment","New supplier"],"picked":""}
+P capex quick «Yara Azerbaijan» (switched off): {"toasts":["«Yara Azerbaijan» is switched off — activate it in the Registry"],"dialogs":["New investment"],"picked":""}
+P capex quick «Aaf Meyvə MMC» (other type): {"toasts":["«Aaf Meyvə MMC» already exists in this orchard as a customer — one name on two parties would mix their balances. Type a different name (e.g. «Aaf Meyvə MMC (supplier)»)."],"dialogs":["New investment"],"picked":""}
+P capex quick «AU-fix capex en 1280» (new name): {"toasts":[],"dialogs":["New investment"],"picked":"AU-fix capex en 1280"}
+P capex overflow: {"docW":1280,"innerW":1280}
+P lot quick «Yara Azerbaijan» (switched off): {"toasts":["«Yara Azerbaijan» is switched off — activate it in the Registry"],"dialogs":["New storage lot"],"picked":""}
+P lot quick «Aaf Meyvə MMC» (other type): {"toasts":["«Aaf Meyvə MMC» already exists in this orchard as a customer — one name on two parties would mix their balances. Type a different name (e.g. «Aaf Meyvə MMC (supplier)»)."],"dialogs":["New storage lot"],"picked":""}
+P lot quick «AU-fix lot en 1280» (new name): {"toasts":[],"dialogs":["New storage lot"],"picked":"AU-fix lot en 1280"}
+P lot overflow: {"docW":1280,"innerW":1280}
+P Reyestr «FERMER KOOPERATIVI»: {"toasts":["«Fermer Kooperativi» is switched off — activate it in the Registry"],"dialogs":["New customer"]}
+P watch: {"console":["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"],"http":["POST /v1/parties 422","POST /v1/parties 422","POST /v1/parties 422","POST /v1/parties 422","POST /v1/parties 422","POST /v1/parties 422","POST /v1/parties 422","POST /v1/parties 422","POST /v1/parties 422","POST /v1/parties 422","POST /v1/parties 422","POST /v1/parties 422"]}
+U tasks new form unit picker: {"value":"cərgə","selected":"row","options":["pcs=ədəd","m=metr","kg=kq","L=litr","row=cərgə","ha","t","₼","observation=__observation","dəst","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt","+ Add a new unit=__new"]}
+U tasks created «AU-fix task en 1280» with «pcs»: {"posted":{"path":"/v1/task-types","unit":"ədəd"},"toasts":["✓","Saved","×"],"row":"AU-fix task en 1280 General work ədəd Not needed","dialogs":[]}
+U materials new form unit picker: {"value":"ədəd","selected":"pcs","options":["pcs=ədəd","m=metr","kg=kq","L=litr","row=cərgə","ha","t","₼","dəst","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt","+ Add a new unit=__new"]}
+U materials created «AU-fix mat en 1280» with «kg»: {"posted":{"path":"/v1/materials/catalog","unit":"kq"},"toasts":["✓","Saved","×"],"row":"AU-fix mat en 1280 kq user added","dialogs":[]}
+U materials edit «Əlcək» unit picker: {"value":"ədəd","selected":"pcs","options":["pcs=ədəd","m=metr","kg=kq","L=litr","row=cərgə","ha","t","₼","dəst","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt","+ Add a new unit=__new"]}
+U materials edit «Əlcək» overflow: {"docW":1280,"innerW":1280}
+U materials edit «Topaz 100 EC» unit picker: {"value":"L","selected":"L","options":["pcs=ədəd","m=metr","kg=kq","L","row=cərgə","ha","t","₼","dəst","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt","+ Add a new unit=__new"]}
+U materials edit «Topaz 100 EC» overflow: {"docW":1280,"innerW":1280}
+U tasks edit «Kölgələmə toru» unit picker: {"value":"metr","selected":"m","options":["pcs=ədəd","m=metr","kg=kq","L=litr","row=cərgə","ha","t","₼","observation=__observation","dəst","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt","+ Add a new unit=__new"]}
+U tasks edit «Kölgələmə toru» overflow: {"docW":1280,"innerW":1280}
+U watch: {"console":[],"http":[]}

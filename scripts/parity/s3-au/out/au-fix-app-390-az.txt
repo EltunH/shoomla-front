@@ -1,0 +1,33 @@
+P switch off Yara Azerbaijan: {"confirm":"«Yara Azerbaijan» deaktiv edilsin? | Qeyd Reyestrdə qalır, amma heç bir seçimdə görünməyəcək. İstənilən vaxt yenidən aktiv edə bilərsiniz. | Ləğv et | Deaktiv et","title":"Deaktivdir — seçimlərdə görünmür","toast":["✓","Yara Azerbaijan — deaktiv edildi","×"],"dialogLeft":null}
+P income full form «fermer kooperativi» (switched off): {"toasts":["«Fermer Kooperativi» söndürülüb — Reyestrdə aktiv edin"],"dialogs":["Yeni gəlir","Yeni müştəri"],"picked":""}
+P income quick «Fermer Kooperativi» (switched off): {"toasts":["«Fermer Kooperativi» söndürülüb — Reyestrdə aktiv edin"],"dialogs":["Yeni gəlir"],"picked":""}
+P income quick «AgroKimya MMC» (other type): {"toasts":["«AgroKimya MMC» bu bağda artıq təchizatçı kimi var — eyni ad iki tərəfdə balansı qarışdırar. Fərqli ad yazın (məs. «AgroKimya MMC (müştəri)»)."],"dialogs":["Yeni gəlir"],"picked":""}
+P income quick «AU-fix income az 390» (new name): {"toasts":[],"dialogs":["Yeni gəlir"],"picked":"AU-fix income az 390"}
+P income overflow: {"docW":390,"innerW":390}
+P opex full form «yara azerbaijan» (switched off): {"toasts":["«Yara Azerbaijan» söndürülüb — Reyestrdə aktiv edin"],"dialogs":["Yeni məsrəf","Yeni təchizatçı"],"picked":""}
+P opex quick «Yara Azerbaijan» (switched off): {"toasts":["«Yara Azerbaijan» söndürülüb — Reyestrdə aktiv edin"],"dialogs":["Yeni məsrəf"],"picked":""}
+P opex quick «Aaf Meyvə MMC» (other type): {"toasts":["«Aaf Meyvə MMC» bu bağda artıq müştəri kimi var — eyni ad iki tərəfdə balansı qarışdırar. Fərqli ad yazın (məs. «Aaf Meyvə MMC (təchizatçı)»)."],"dialogs":["Yeni məsrəf"],"picked":""}
+P opex quick «AU-fix opex az 390» (new name): {"toasts":[],"dialogs":["Yeni məsrəf"],"picked":"AU-fix opex az 390"}
+P opex overflow: {"docW":390,"innerW":390}
+P capex full form «yara azerbaijan» (switched off): {"toasts":["«Yara Azerbaijan» söndürülüb — Reyestrdə aktiv edin"],"dialogs":["Yeni sərmayə","Yeni təchizatçı"],"picked":""}
+P capex quick «Yara Azerbaijan» (switched off): {"toasts":["«Yara Azerbaijan» söndürülüb — Reyestrdə aktiv edin"],"dialogs":["Yeni sərmayə"],"picked":""}
+P capex quick «Aaf Meyvə MMC» (other type): {"toasts":["«Aaf Meyvə MMC» bu bağda artıq müştəri kimi var — eyni ad iki tərəfdə balansı qarışdırar. Fərqli ad yazın (məs. «Aaf Meyvə MMC (təchizatçı)»)."],"dialogs":["Yeni sərmayə"],"picked":""}
+P capex quick «AU-fix capex az 390» (new name): {"toasts":[],"dialogs":["Yeni sərmayə"],"picked":"AU-fix capex az 390"}
+P capex overflow: {"docW":390,"innerW":390}
+P lot quick «Yara Azerbaijan» (switched off): {"toasts":["«Yara Azerbaijan» söndürülüb — Reyestrdə aktiv edin"],"dialogs":["Yeni saxlama lotu"],"picked":""}
+P lot quick «Aaf Meyvə MMC» (other type): {"toasts":["«Aaf Meyvə MMC» bu bağda artıq müştəri kimi var — eyni ad iki tərəfdə balansı qarışdırar. Fərqli ad yazın (məs. «Aaf Meyvə MMC (təchizatçı)»)."],"dialogs":["Yeni saxlama lotu"],"picked":""}
+P lot quick «AU-fix lot az 390» (new name): {"toasts":[],"dialogs":["Yeni saxlama lotu"],"picked":"AU-fix lot az 390"}
+P lot overflow: {"docW":390,"innerW":390}
+P Reyestr «FERMER KOOPERATIVI»: {"toasts":["«Fermer Kooperativi» söndürülüb — Reyestrdə aktiv edin"],"dialogs":["Yeni müştəri"]}
+P watch: {"console":["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"],"http":["POST /v1/parties 422","POST /v1/parties 422","POST /v1/parties 422","POST /v1/parties 422","POST /v1/parties 422","POST /v1/parties 422","POST /v1/parties 422","POST /v1/parties 422","POST /v1/parties 422","POST /v1/parties 422","POST /v1/parties 422","POST /v1/parties 422"]}
+U tasks new form unit picker: {"value":"cərgə","selected":"cərgə","options":["əd=ədəd","metr","kq","L=litr","cərgə","ha","t","₼","müşahidə=__observation","dəst","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt","+ Yeni vahid əlavə et=__new"]}
+U tasks created «AU-fix task az 390» with «əd»: {"posted":{"path":"/v1/task-types","unit":"ədəd"},"toasts":["✓","Yadda saxlanıldı","×"],"row":"AU-fix task az 390 Adi iş ədəd Tələb olunmur","dialogs":[]}
+U materials new form unit picker: {"value":"ədəd","selected":"əd","options":["əd=ədəd","metr","kq","L=litr","cərgə","ha","t","₼","dəst","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt","+ Yeni vahid əlavə et=__new"]}
+U materials created «AU-fix mat az 390» with «kq»: {"posted":{"path":"/v1/materials/catalog","unit":"kq"},"toasts":["✓","Yadda saxlanıldı","×"],"row":"AU-fix mat az 390kqistifadəçi əlavəsi","dialogs":[]}
+U materials edit «Əlcək» unit picker: {"value":"ədəd","selected":"əd","options":["əd=ədəd","metr","kq","L=litr","cərgə","ha","t","₼","dəst","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt","+ Yeni vahid əlavə et=__new"]}
+U materials edit «Əlcək» overflow: {"docW":390,"innerW":390}
+U materials edit «Topaz 100 EC» unit picker: {"value":"L","selected":"L","options":["əd=ədəd","metr","kq","L","cərgə","ha","t","₼","dəst","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt","+ Yeni vahid əlavə et=__new"]}
+U materials edit «Topaz 100 EC» overflow: {"docW":390,"innerW":390}
+U tasks edit «Kölgələmə toru» unit picker: {"value":"metr","selected":"metr","options":["əd=ədəd","metr","kq","L=litr","cərgə","ha","t","₼","müşahidə=__observation","dəst","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt","+ Yeni vahid əlavə et=__new"]}
+U tasks edit «Kölgələmə toru» overflow: {"docW":390,"innerW":390}
+U watch: {"console":[],"http":[]}
