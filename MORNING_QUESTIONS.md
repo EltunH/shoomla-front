@@ -2409,14 +2409,15 @@ Mənbə: `docs/inventory/drafts/bw8c-parties-employees.md` (67 sətir), `docs/in
 
 - Kontekst: backend-də istifadəçi qeydi yoxdur (BW8d qaralaması).
 - a) göndərilmir, formada «tezliklə» qeydi; b) sahə çıxır.
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (BW8d4, 2026-11-20; «Qeyd» sahəsi bağlıdır, «Tezliklə» ipucu ilə, redaktədə mock-un qeydi
+  görünür; heç bir sorğuda `note` getmir).
 - Cavab:
 
 ### Q520 - İstifadəçilərdə kassa xülasəsi
 
 - Kontekst: backend vermir (BW8d qaralaması).
 - a) mock-un `cash[]` əlavəsindən, yoxdursa «—»; b) sütun gizlənir.
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (BW8d4, 2026-11-20; `cash[]` yoxdursa xanada «—»; pəncərə hər bağ üçün backend-dən oxuyur).
 - Cavab:
 
 ### Q521 - Yazılmamış ilkin sərmayə
@@ -2983,4 +2984,17 @@ slice-lar bu tövsiyələrlə qurulacaq.
   qeydin özündə saxlanan mətndən göstərilir (dil dəyişəndə tərcümə olunmur).
 - Tövsiyəm: a (Aqronomun bütün sahə işləri görünüşü eyni BR-14 qaydasındadır; real backend bu gün əməliyyat
   növlərini də 403 ilə qaytarır, b) orada heç nə qazandırmır). Built: a (AU-units, 2026-11-20).
+- Cavab:
+
+## BW8d4 istifadəçilər — 2026-11-20
+
+### Q574 - Eyni adlı iki istifadəçi
+
+- Kontekst: backend-də istifadəçi adı üçün qayda yoxdur (`user.service.ts`, yalnız e-poçt unikaldır); BW8d qaralamasının
+  D4-11 sətri «saxlanılır» yazır, sizin Q332 a «Tövsiyəm»-iniz isə adın təşkilatda unikal olmasıdır (AN-263, şəxs
+  seçimləri yalnız adı göstərir). BW8d4 Q332 a-nı saxladı: mock eyni adı «Ad» altında rədd edir, real backend saxlayır
+  (bağ adı üçün Q435 a ilə eyni yol).
+- a) mock qaydanı saxlayır, backend-dən AN-263 qaydası istənir (indiki vəziyyət); b) adlar təkrarlana bilər: mock da
+  eyni adı saxlayır (backend kimi), forma xətası olmur, Q332 a dəyişir.
+- Tövsiyəm: a (iki eyni adı Ödəyən / Qəbul edən seçimində ayırmaq olmur). Built: a (BW8d4, 2026-11-20).
 - Cavab:

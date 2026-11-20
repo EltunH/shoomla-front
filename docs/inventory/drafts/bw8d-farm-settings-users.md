@@ -1,6 +1,6 @@
 # BW8d - Farm scope, farm settings and users move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20). BW8d1, BW8d2 (Z-20) and BW8d3 built 2026-11-20 (see their paragraphs below); BW8d4 .. BW8d5
+Status: draft (2026-11-20). BW8d1, BW8d2 (Z-20), BW8d3 and BW8d4 built 2026-11-20 (see their paragraphs below); BW8d5
 not built. Every `src/` line
 number was read on 2026-11-20 from the working tree while other files were uncommitted; grep again before editing.
 Folds in Z-20 (`docs/inventory/drafts/z20-lock-delegate-notice.md`, owner questions Q501 .. Q504) and lists the overlaps
@@ -359,6 +359,52 @@ commit `a1c75b1` (Q500 Built line).
 | D3-15 | a month 37 back; next month                                                    | 422 rule `3.16.5-salary-start` `details {field: 'month', min, max}` → field error naming the window (the picker offers only current and earlier months, Q342 a)    | `farm-settings.service.ts:424-430`       | D3-15 |
 
 ### BW8d4 - users (19 rows; drift #9 .. #12, #14 .. #16)
+
+**Built 2026-11-20 (BW8d4):** all 19 rows, tests `src/test/contractBW8d4.test.tsx` (the standing brief's name instead
+of `usersContractBw8d4`; test name = row id, plus «D4-1 /me» (brief item 3), «D4-7 (mock)», «D4-8 edit», «D4-15 the
+switch», «D4-17 (UI)» and a drift check; 25 tests written first: 24 red on the code before the slice, 1 already held:
+D4-14 (the stale toast and the re-read were there)), live run `scripts/parity/s3-bw/bw8d4-app.mjs` (outputs
+`scripts/parity/s3-bw/out/bw8d4-app-1280.txt`, `-390.txt`). Verify step 1: drift #9 .. #12, #14 .. #16 (7 body entries)
+deleted first; 10 existing tests then failed on the guard's 422 (registryUsersRs3a: the taken e-mail 3, the taken name
+3, the valid create, the edit save, the rename, the mock create rules); `grep -c "slice: 'BW8d'"` 7 → 0 (#17 went in
+BW8c4, #18 is `BW8f`, #13 and the D3 keys are `pending`). Owner questions on their «Tövsiyəm»: Q519 a (the note never
+sent; the form field is disabled inside `ComingSoon` with the row's mock note, AN-261), Q520 a (`cash[]` stays the BR-71
+extra, «—» without it), Q332 a (see the deviation on D4-11). Code: `userRowSchema` is
+`z.ZodType<UserResponseDTO & {employee?, note?, cash?}>` (status INACTIVE / LOCKED / INVITE_PENDING / ACTIVE,
+`lockedUntil` / `lastLoginAt` / `inviteSentAt` nullish, `farmIds?`, `active` / `createdAt` parsed, not shown);
+`scopeFarmsOf(row, sessionFarms)` gives the scope's orchards with the `/me` names (every orchard for «Bütün bağlar», an
+unknown id «—»), read by the scope column (`UsersView`) and the kassa modal (`UserKassaCell` → `useUserCashFarms`); the
+create is `ApiBody<'/v1/users', 'post'>` with `useClientUuid` (one per open form, sent again by a retry) and `scope`
+`{allFarms: true}` or `{allFarms: false, farmIds}`; the edit `ApiBody<'/v1/users/{id}', 'patch'>` `{updatedAt, name,
+role, scope}`; every account action parses the answered row (`apiRequest`, was `apiCommand`). Form errors: rule
+`3.2.5-email` (no field) → «E-poçt» taken text; a 422 `VALIDATION` whose `details[0].field` is `email` → the format text
+(the old `3.2.5-email-format` branch removed with its last sender); an account action's 422 `3.2.4-9` → «Dəvət artıq
+qəbul olunub …», 422 `3.2.5-inactive` → «Deaktiv hesaba link göndərilmir.» (new keys
+`registry.users.errors.inviteAccepted` / `inactive`, az + en); 429 → the existing rate text. i18n status keys renamed
+`DEACTIVATED` → `INACTIVE`, `INVITED` → `INVITE_PENDING` (texts unchanged). `/me` (brief item 3): `currentUserSchema`
+reads `orgId` and `allFarms` (required, as openapi; no reader yet; `farmIds` stays empty for «Bütün bağlar», BE
+`me-response.dto.ts:52-56`, so the readers' «empty = every farm» holds); the mock `/me` adds both from `ACCOUNTS`;
+`MockUser` omits them. Mock (`handlers/users.ts`, `mocks/users.ts`): the row is the DTO + extras, newest first
+(`AccountMeta.createdAt`, the seed one hour apart in seed order, `created_at DESC` as BE `user.repo`), POST
+`{clientUuid, name, email, role, scope}` with the retry store (`db.createdByClient`), a blank name / a bad e-mail the
+DTO's `Validation failed` `details[{field, constraints}]`, a taken e-mail 422 `3.2.5-email` without details, scope 422
+`3.2.5-scope` / an unknown orchard 404 rule `3.2.5-scope`; PATCH `{updatedAt, name?, role?, scope?}`, LAST_OWNER rule
+`3.2.4-2`; deactivate an inactive / activate an active / unlock a non-locked one 409 `STALE_UPDATE` rule `3.0.4-2`;
+reset / resend answer 200 with the row; reset refused only for a deactivated account (422 `3.2.5-inactive`, BE allows a
+pending invite); resend 422 `3.2.4-9` after acceptance, 429 `RATE_LIMITED` inside 300 s (`AccountMeta.inviteSentAt`,
+the backend's `.env.example` interval). Flipped tests (registryUsersRs3a, same intent): the row order (the backend's
+order is now newest first), the valid create's body (the openapi shape, no note typed: the field is disabled), the mock
+create rules (the format refusal is the DTO's `details[{field}]` without a rule, the taken e-mail has no details).
+Deviations: D4-3 keeps today's separator « · » (the row reads «Quba Bağı, Şamaxı Bağı»); D4-11 keeps the mock's AN-263
+name rule (owner Q332 a «Tövsiyəm», as D5-4 keeps AN-155 for farms): the mock refuses the same folded name under «Ad»,
+a backend that saves it closes the form (both tested); the row text «saved» of the draft is the real backend only (new
+owner question Q574). D4-13 cannot be reached from the UI (the own row has no pencil): the mock answer is tested by a
+request, the form's toast with a stubbed 409. Two new texts for the D4-17 / D4-18 refusals (the draft says «toast»).
+The row order changes on screen: the Sahib's own row is now last (newest first). Live run at 1280 / 390: the create and
+edit bodies = the openapi key sets, the only 4xx the intended 422 `3.2.5-email` and 429 resend, no overflow (the dialog's
+only «scroller» is the `sr-only` hint of `ComingSoon`), the kassa modal lists the edited scope (Quba, Şamaxı), the
+`/me` readers (the farm switcher of the Sahib, Operator, Menecer) as before. Full suite 181 files / 2831 tests (exit 0);
+e2e 42 passed (`e2e/registry.spec.ts:34` passed in both projects); bundle 916.7 / 918 KB gzip, no raise.
 
 | #     | input / action                                            | expected result                                                                                                                                 | source                       | test  |
 | ----- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ----- |
