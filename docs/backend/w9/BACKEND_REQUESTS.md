@@ -386,6 +386,7 @@ allows dropping the rule on the frontend; the owner's answer stands.
 
 - Owner decision: Q239 a.
 - Source: `cmp-registry.md:57` row 23.
+- Status (2026-11-20): on hold, owner question Q493 (`MORNING_QUESTIONS.md`): the re-check `docs/inventory/drafts/A4-open-2026-11-19.md` recommends Q239 c (the switch stays real, no backend change): this request would be withdrawn. Do not build until Q493 is answered.
 
 ### BR-32 One name space for staff and day-labour categories
 
@@ -402,6 +403,7 @@ The owner's Q223 a renames a product category. The backend and the vault allow G
 
 - Owner decision: Q223 a.
 - Source: `cmp-registry.md:52` row 18.
+- Status (2026-11-20): on hold, owner question Q493 (`MORNING_QUESTIONS.md`): the re-check `docs/inventory/drafts/A4-open-2026-11-19.md` recommends Q222 b + Q223 b: rename AND delete, per farm. Do not build until Q493 is answered.
 
 ### BR-34 Varieties: name across products, free-text ripening, colour
 
@@ -415,6 +417,7 @@ answers stand unless the owner withdraws them.
 
 - Owner decision: Q232 a, Q234 a.
 - Source: `cmp-registry.md:53` row 19, `:54` row 20; `cmp-land.md:84` (AN-40).
+- Status (2026-11-20): on hold, owner question Q493 (`MORNING_QUESTIONS.md`): the re-check `docs/inventory/drafts/A4-open-2026-11-19.md` recommends Q232 b (no suffix) and Q234 b (season + two whole months, the backend's current shape): only the colour part would stay. Do not build until Q493 is answered.
 
 ## 5. Land
 
