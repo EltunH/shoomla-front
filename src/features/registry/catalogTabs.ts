@@ -41,6 +41,7 @@ import {
   lossReasonName,
   productCategoryName,
   productName,
+  taskTypeName,
   unitKind,
   unitName,
   unitShort,
@@ -48,6 +49,7 @@ import {
   varietyName,
 } from './systemLabels';
 import { ripeningText, storageText } from './varietyText';
+import { taskUnitText } from './taskText';
 import { staffLeftText, staffPayText, staffPositionText, staffScheduleText } from './staffText';
 import type {
   CatalogTab,
@@ -165,9 +167,11 @@ export const varietiesTab: CatalogTab<VarietyRow, VarietyFields> = {
 
 /**
  * «Əməliyyatlar» (P:2688-2693, P:7602-7636, P:9939-9958): Əməliyyat · Qrup · Vahid · Material tələbi · Norma for every
- * role (P:9756); the base task types of the orchard, then its user ones (AN-224); the material toggle and the norm input
- * per orchard (owner Q236 a, Q237 a, Q240 a), the system rows as text (Q239 a), only the name opens the detail
- * (P:9941), the table at every width (Q241 a), the RC1 row actions (Q244 b), «Bütün bağlar» view only (Q238 a).
+ * role (P:9756); the base task types of the orchard by their label (owner Q449 a), then its user ones (AN-224); the
+ * unit's short label (BW8b4); the material toggle per orchard (owner Q240 a), the norm «—» until the backend has it
+ * (BR-29, owner Q494 a); a locked base row (HARVEST) as text, FERTIGATION a real switch (owner Q493 a / Q239 c); only
+ * the name opens the detail (P:9941), the table at every width (Q241 a), the RC1 row actions (Q244 b), «Bütün bağlar»
+ * view only (Q238 a).
  */
 export const tasksTab: CatalogTab<TaskTypeRow, TaskTypeFields> = {
   ...tasksSource,
@@ -177,16 +181,20 @@ export const tasksTab: CatalogTab<TaskTypeRow, TaskTypeFields> = {
   detailFromName: true,
   phoneTable: true,
   columns: (t: TFunction) => [
-    { id: 'name', label: t('registry.catalog.tasks.columns.name'), text: (task) => task.name },
+    {
+      id: 'name',
+      label: t('registry.catalog.tasks.columns.name'),
+      text: (task) => taskTypeName(task, t),
+    },
     {
       id: 'group',
       label: t('registry.catalog.tasks.columns.group'),
-      text: (task) => t(`registry.catalog.tasks.group.${task.group}`),
+      text: (task) => t(`registry.catalog.tasks.group.${task.workGroup}`),
     },
     {
       id: 'unit',
       label: t('registry.catalog.tasks.columns.unit'),
-      text: (task) => task.unit ?? t('registry.catalog.tasks.observation'),
+      text: (task) => taskUnitText(task, t),
     },
   ],
   cells: [
@@ -202,7 +210,7 @@ export const tasksTab: CatalogTab<TaskTypeRow, TaskTypeFields> = {
     },
   ],
   Banner: TaskBanner,
-  lockedStatus: (task, t) => (task.statusLocked ? t('registry.catalog.tasks.systemRow') : null),
+  lockedStatus: (task, t) => (task.locked ? t('registry.catalog.tasks.systemRow') : null),
   detail: {
     Body: TaskTypeDetail,
     baseHint: (t: TFunction) => t('registry.catalog.baseHint.tasks'),

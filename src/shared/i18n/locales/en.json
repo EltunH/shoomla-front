@@ -336,6 +336,18 @@
           "chip": "Guloysha"
         }
       },
+      "tasks": {
+        "SPRAYING": "Spraying",
+        "IRRIGATION": "Irrigation",
+        "FERTIGATION": "Fertigation",
+        "PRUNING": "Pruning",
+        "FERTILIZING": "Fertilizing",
+        "POST_SETTING": "Post setting",
+        "TRELLIS_TYING": "Trellis tying",
+        "MOWING": "Mowing",
+        "HARVEST": "Harvest",
+        "SCOUTING": "Scouting"
+      },
       "fincat": {
         "CROP_SALES": "Crop sales",
         "SERVICES": "Services",
@@ -916,8 +928,8 @@
         },
         "group": {
           "GENERAL": "General work",
-          "IRRIGATION": "Irrigation",
-          "SPRAY_FERT": "Spray-fertiliser"
+          "WATER": "Irrigation",
+          "CHEMICAL": "Spray-fertiliser"
         },
         "observation": "observation (no quantity)",
         "material": {
@@ -929,29 +941,15 @@
           "label": "Material need: {{name}}"
         },
         "norm": {
-          "label": "Norm — per person/day: {{name}}",
-          "value": "{{value}} {{unit}}",
-          "inherited": "from another orchard: {{value}} {{unit}}",
-          "none": "none — the median is used",
-          "observation": "— observation work (no quantity)",
-          "byFarm": "{{farm}}: {{value}} {{unit}}",
-          "allFarmsNone": "— (choose an orchard — edited per orchard)",
-          "invalid": "The norm must be a number greater than 0 (e.g. 400 or 1.5)."
+          "observation": "— observation work (no quantity)"
         },
         "systemRow": "system record — not switched off",
         "detail": {
           "norm": "Norm — per person/day",
-          "normManual": "{{value}} {{unit}} — set by hand (registry)",
-          "normNone": "not set — the median of the last 10 entries is used",
-          "normAllFarms": "choose an orchard — the norm is per orchard",
           "median": "Median of the last 10 entries",
-          "medianValue": "{{value}} {{unit}} · {{n}} entries",
-          "medianNone": "not calculated — ≥5 completed entries needed",
           "how": "How it is calculated",
           "howText": "per person/day = the volume of work ÷ the number of workers; median — the middle value of the last 10 entries of this task type in this orchard. Men and women are NOT separated — the day wage differs by gender, the norm is the same.",
-          "entries": "Work entries",
-          "entryCount": "{{n}} entries",
-          "entriesNone": "no entries"
+          "entries": "Work entries"
         },
         "form": {
           "name": "Name",
@@ -966,8 +964,8 @@
           "group": "Group — what the form asks",
           "material": "Material need",
           "norm": "Norm — per person/day (for this orchard)",
-          "normPlaceholder": "e.g. 400 — when empty, the median of recent work is used",
-          "unitLock": "{{unit}} — not changed: this type has {{n}} completed work entries (old facts, the norm and the pay are in this unit). Create a new task type if another unit is needed."
+          "unitLocked": "The unit cannot change: this task type has completed work (old facts, norm and pay are in this unit). Create a new task type if another unit is needed.",
+          "workGroupError": "Not with this group: a chemical task needs material, water and chemical tasks need a unit."
         },
         "duplicate": "A task type named «{{name}}» already exists — no new one was created.",
         "renameDuplicate": "A task type with this name already exists — the name was not changed.",
@@ -1114,7 +1112,10 @@
           "everyDaysPlaceholder": "e.g. 10",
           "everyDaysError": "«Every how many days» must be a whole number from 1 to 60.",
           "startDate": "First pay day",
-          "startDateHint": "empty = today",
+          "startDateRequired": "Pick the first pay day.",
+          "startDateRange": "The first pay day can be at most 366 days before today and at most N days after it.",
+          "scheduleForbidden": "Only the Owner can change the pay schedule.",
+          "scheduleInvalid": "The pay schedule was not accepted — check the fields.",
           "weekdays": "Which days",
           "dayLong": {
             "0": "Sunday",
@@ -1214,10 +1215,10 @@
         }
       },
       "windowOptions": {
+        "0": "All",
         "1": "Today",
         "7": "Last 7 days",
-        "30": "Last 30 days",
-        "0": "All"
+        "30": "Last 30 days"
       },
       "payPeriods": {
         "WEEKLY": "Weekly",
@@ -1225,13 +1226,13 @@
         "MONTHLY": "Monthly"
       },
       "payDays": {
+        "0": "Sun",
         "1": "Mon",
         "2": "Tue",
         "3": "Wed",
         "4": "Thu",
         "5": "Fri",
-        "6": "Sat",
-        "0": "Sun"
+        "6": "Sat"
       },
       "salaryStart": {
         "allFarms": "Pick an orchard — each orchard has its own month",

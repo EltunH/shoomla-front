@@ -450,7 +450,9 @@ export function CompleteDialog({
           days: reEntry.days,
           mode: t(`fieldWork.reEntry.mode.${reEntry.kind}`),
         });
+  // The stored text for the rules (row counts), the label for the screen (BW8b4, AU-fix).
   const unit = lookups.taskUnit(entry);
+  const unitLabel = lookups.taskUnitLabel(entry);
   // «tam ölçü» fill (AN-54); the whole-rows / rows-in-parcel block is the preview's answer (QS-071, P:14705-14710).
   const fullSize = entry.fullSize;
   const rowsCheck = isCurrent ? (shown?.rows ?? null) : null;
@@ -463,7 +465,7 @@ export function CompleteDialog({
           count: rowsCheck.full.quantityMilli / MILLI,
         });
   const piece = isPiece ? (shown?.piece ?? null) : null;
-  const pieceUnit = entry.pieceUnit === 'TREE' ? t('fieldWork.piece.tree') : (unit ?? '');
+  const pieceUnit = entry.pieceUnit === 'TREE' ? t('fieldWork.piece.tree') : (unitLabel ?? '');
   const pieceQuantity = (milli: number) => formatQuantity(milli, pieceUnit);
   // The pay section: the day wage, or the piece pay once the backend has a figure (masked = null, still shown).
   // Before a current answer (or when it failed) a piece line still asks for the wage persons: the backend will.
@@ -1042,7 +1044,7 @@ export function CompleteDialog({
                     className="min-w-0 flex-1 px-3 py-[11px] text-input text-ink outline-none tnum"
                   />
                   <span className="flex flex-none items-center border-s border-divider bg-canvas px-[11px] text-compact font-semibold text-muted">
-                    {unit}
+                    {unitLabel}
                   </span>
                 </div>
                 {fullSize && (
@@ -1063,7 +1065,7 @@ export function CompleteDialog({
                     <Maximize aria-hidden className="size-[14px] shrink-0" />
                     {t(`fieldWork.complete.fillFull.${fullSize.scope}`, {
                       ...term,
-                      size: formatQuantity(fullSize.quantityMilli, unit),
+                      size: formatQuantity(fullSize.quantityMilli, unitLabel),
                     })}
                   </button>
                 )}
@@ -1106,8 +1108,8 @@ export function CompleteDialog({
           <p className="-mt-1.5 flex items-center gap-1.5 text-[11px] text-brand-700 tnum">
             <Gauge aria-hidden className="size-3 shrink-0" />
             {t('fieldWork.complete.normOk', {
-              value: formatQuantity(norm.actualPerHeadMilli, unit),
-              median: formatQuantity(norm.medianMilli, unit),
+              value: formatQuantity(norm.actualPerHeadMilli, unitLabel),
+              median: formatQuantity(norm.medianMilli, unitLabel),
             })}
           </p>
         )}
@@ -1117,8 +1119,8 @@ export function CompleteDialog({
               <TrendingDown aria-hidden className="mt-px size-[14px] shrink-0 text-warning" />
               {norm?.belowNorm
                 ? t('fieldWork.complete.normBelow', {
-                    value: formatQuantity(norm.actualPerHeadMilli, unit),
-                    median: formatQuantity(norm.medianMilli, unit),
+                    value: formatQuantity(norm.actualPerHeadMilli, unitLabel),
+                    median: formatQuantity(norm.medianMilli, unitLabel),
                   })
                 : t('fieldWork.complete.normBelowServer')}
             </p>

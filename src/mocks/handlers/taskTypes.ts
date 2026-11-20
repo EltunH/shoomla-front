@@ -1,19 +1,26 @@
 import { http } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
-import type { Unit } from '@/features/registry';
 import { env } from '@/shared/config/env';
 import { db, isLive, listed, softDelete } from '../db';
-import { LOCKED_TASK_KEYS, TASK_TYPES, type TaskTypeRecord } from '../fieldWork';
-import { apiError, noContent, ok, page } from '../respond';
-import { askedFarmId, guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
-import { medianSamples } from './fieldWork';
+import {
+  LOCKED_TASK_KEYS,
+  TASK_TYPES,
+  taskTypeApiName,
+  type TaskGroupRecord,
+  type TaskTypeRecord,
+} from '../fieldWork';
+import { apiError, ok, paged } from '../respond';
+import { askedFarmId, guard, heldFarmsOf, holdsFarm, seesMoney } from '../session';
 import { nameKey } from '../names';
 import { unitTexts } from '../units';
 
-// Mock of «Reyestr › Əməliyyatlar» (AN-224 .. AN-228), planned on the «Tövsiyəm» line of owner Q236 .. Q251, Q276,
-// Q277. `GET /v1/task-types` stays the one task-type list: field work reads it (pickers, journal, complete) and the
-// registry tab reads the same rows with the registry fields (norm, median, entry counts).
+// Mock of «Reyestr › Əməliyyatlar» as openapi `/v1/task-types` at 82533ed (BW8b4): DTOs `TaskTypeResponseDTO`,
+// `CreateTaskTypeRequestDTO`, `UpdateTaskTypeRequestDTO`. `GET /v1/task-types` stays the one task-type list: field work
+// reads it (pickers, journal, complete) and the registry tab the same rows. The records keep the az name, the unit text
+// and the group the other mocks read (D-1); the API answers the English name of a base row, the unit by id and
+// `workGroup`. The hand norm, the median and the line counts are not in the backend (BR-29, BR-30): not in the row; the
+// delete impact keeps being served (contractDrift `pending`, BR-25, owner Q494 a).
 const v1 = `${env.apiBaseUrl}/v1`;
 const READERS: readonly Role[] = [
   'OWNER',
@@ -29,80 +36,73 @@ const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 // Only the Owner deletes (backend vault 3.10-registry.md:54, footnote ¹: Menecer S = YOX, owner 2026-09-24 §10).
 const DELETERS: readonly Role[] = ['OWNER'];
 
-const groupSchema = z.enum(['GENERAL', 'IRRIGATION', 'SPRAY_FERT']);
-const newUnitSchema = z.object({ name: z.string(), short: z.string() }).nullable().optional();
+const workGroup = z.enum(['GENERAL', 'WATER', 'CHEMICAL']);
+type WorkGroup = z.infer<typeof workGroup>;
 const createSchema = z.object({
+  clientUuid: z.string(),
   farmId: z.string(),
   name: z.string(),
-  unit: z.string().nullable(),
-  newUnit: newUnitSchema,
-  group: groupSchema,
-  needsMaterial: z.boolean(),
-  norm: z.string().nullable().optional(),
+  unitId: z.string().nullable().optional(),
+  needsMaterial: z.boolean().optional(),
+  workGroup: workGroup.optional(),
 });
 const updateSchema = z.object({
+  farmId: z.string(),
   updatedAt: z.string(),
-  active: z.boolean().optional(),
-  needsMaterial: z.boolean().optional(),
-  norm: z.string().nullable().optional(),
   name: z.string().optional(),
-  unit: z.string().nullable().optional(),
-  newUnit: newUnitSchema,
-  group: groupSchema.optional(),
+  unitId: z.string().nullable().optional(),
+  needsMaterial: z.boolean().optional(),
+  workGroup: workGroup.optional(),
+  active: z.boolean().optional(),
 });
+
+const WORK_GROUP: Record<TaskGroupRecord, WorkGroup> = {
+  GENERAL: 'GENERAL',
+  IRRIGATION: 'WATER',
+  SPRAY_FERT: 'CHEMICAL',
+};
+const RECORD_GROUP: Record<WorkGroup, TaskGroupRecord> = {
+  GENERAL: 'GENERAL',
+  WATER: 'IRRIGATION',
+  CHEMICAL: 'SPRAY_FERT',
+};
 
 const nextStamp = (current: string) =>
   new Date(Math.max(Date.now(), Date.parse(current) + 1)).toISOString();
-const farmName = (request: Request, farmId: string) =>
-  userFromRequest(request)?.farms.find((farm) => farm.id === farmId)?.name ?? farmId;
 const isLegacy = (row: TaskTypeRecord) => row.systemKey === 'LEGACY_FERTIGATION';
 
-/** Work lines of a task type: all but cancelled (the detail and the delete, P:9696, P:9831), completed (the lock). */
+/** The unit row a record's text names (mock `units.ts` `unitTexts`); null = observation. */
+const unitIdOf = (text: string | null) =>
+  text === null ? null : (db.units.find((unit) => unitTexts(unit)[0] === text)?.id ?? null);
+
+/** Work lines of a task type: all but cancelled (the delete, P:9831), completed (the unit rule). */
 const linesOf = (ids: readonly string[]) =>
   db.workEntries.filter((entry) => ids.includes(entry.taskTypeId) && entry.status !== 'CANCELLED');
 const completedOf = (row: TaskTypeRecord) =>
   linesOf([row.id]).filter((entry) => entry.status === 'COMPLETED' || entry.status === 'PARTIAL')
     .length;
 
-/** The median of the last 10 completed lines per head (R-27, P:8368-8378), ≥ 5 samples; none for observation. */
-function medianOf(row: TaskTypeRecord) {
-  if (row.unit === null) return null;
-  const samples = medianSamples(row.farmId, row.id);
-  if (samples.length < 5) return null;
-  const middle = Math.floor(samples.length / 2);
-  const milli =
-    samples.length % 2
-      ? (samples[middle] ?? 0)
-      : ((samples[middle - 1] ?? 0) + (samples[middle] ?? 0)) / 2;
-  return { value: Math.round(milli / 100) / 10, count: samples.length };
-}
-
-/** The orchard's row: the effective material need (dg = always, P:7631), its norm or another orchard's (P:9951). */
+/**
+ * The row as openapi `TaskTypeResponseDTO`: a base row by its English name, the unit by id, the effective material need
+ * (a CHEMICAL task always, P:7631), the piece rate the latest piece-paid plan typed (ten-thousandths of a manat; left
+ * out for a role without the finance read, W8-33).
+ */
 function view(row: TaskTypeRecord, request: Request) {
   const remembered = db.taskPieceRates.get(row.id);
-  const other =
-    row.norm === null
-      ? TASK_TYPES.find(
-          (item) =>
-            item.name === row.name &&
-            item.farmId !== row.farmId &&
-            (item.norm ?? 0) > 0 &&
-            holdsFarm(request, item.farmId),
-        )
-      : undefined;
   return {
-    ...row,
+    id: row.id,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+    farmId: row.farmId,
+    systemKey: row.systemKey,
+    name: taskTypeApiName(row),
+    unitId: unitIdOf(row.unit),
     needsMaterial: row.group === 'SPRAY_FERT' || row.needsMaterial,
-    pieceRate: seesMoney(request) ? (remembered?.rate ?? null) : null,
-    pieceUnit: remembered?.unit ?? null,
-    statusLocked: LOCKED_TASK_KEYS.includes(row.systemKey ?? ''),
-    inheritedNorm: other
-      ? { value: other.norm ?? 0, farmName: farmName(request, other.farmId) }
-      : null,
-    normByFarm: [] as { farmName: string; value: number }[],
-    median: medianOf(row),
-    entryCount: linesOf([row.id]).length,
-    completedCount: completedOf(row),
+    workGroup: WORK_GROUP[row.group],
+    active: row.active,
+    locked: LOCKED_TASK_KEYS.includes(row.systemKey ?? ''),
+    ...(seesMoney(request) ? { pieceRateE4: remembered ? remembered.rate * 100 : null } : {}),
+    pieceUnit: remembered ? (remembered.unit === 'WORK' ? 'TASK' : 'TREE') : null,
   };
 }
 
@@ -112,10 +112,6 @@ function merged(rows: TaskTypeRecord[], request: Request) {
   for (const row of rows) {
     const seen = byName.get(row.name);
     const own = view(row, request);
-    const norms =
-      (row.norm ?? 0) > 0
-        ? [{ farmName: farmName(request, row.farmId), value: row.norm ?? 0 }]
-        : [];
     byName.set(
       row.name,
       seen
@@ -123,10 +119,8 @@ function merged(rows: TaskTypeRecord[], request: Request) {
             ...seen,
             active: seen.active || own.active,
             needsMaterial: seen.needsMaterial || own.needsMaterial,
-            normByFarm: [...seen.normByFarm, ...norms],
-            entryCount: seen.entryCount + own.entryCount,
           }
-        : { ...own, norm: null, inheritedNorm: null, median: null, normByFarm: norms },
+        : own,
     );
   }
   return [...byName.values()];
@@ -136,88 +130,73 @@ function merged(rows: TaskTypeRecord[], request: Request) {
 const ordered = (rows: TaskTypeRecord[]) =>
   rows.toSorted((a, b) => Number(a.systemKey === null) - Number(b.systemKey === null));
 
-function paged(rows: unknown[], request: Request) {
-  const params = new URL(request.url).searchParams;
-  const pageNumber = Math.max(1, Number(params.get('page') ?? 1));
-  const limit = Math.min(100, Math.max(1, Number(params.get('limit') ?? 20)));
-  const start = (pageNumber - 1) * limit;
-  return page(rows.slice(start, start + limit), { page: pageNumber, limit, total: rows.length });
-}
-
 /**
- * The hand norm (owner Q236 a, planned): empty = none; else a number > 0 with «,» or «.» as the decimal mark and
- * spaces as group marks; anything else is a 422 on the field.
+ * A task name taken in the orchard, any row, by the backend's stored name (a base row's English one: its az label is
+ * the app's check, owner Q498 a); case and İ / I / ı folded (owner Q451 b).
  */
-function parseNorm(raw: string | null | undefined): { value: number | null } | null {
-  const text = (raw ?? '').replace(/[\s  ]/g, '');
-  if (!text) return { value: null };
-  if (!/^\d+([.,]\d+)?$/.test(text)) return null;
-  const value = Number(text.replace(',', '.'));
-  return value > 0 ? { value } : null;
-}
-const badNorm = () =>
-  apiError(422, 'VALIDATION', 'Norm must be > 0', { details: { field: 'norm' } });
-
-/** A task name taken in the orchard by the `_nrmNm` fold (P:7747, P:7750), any row (owner Q246 a). */
 const duplicateOf = (farmId: string, name: string, except?: TaskTypeRecord) =>
   TASK_TYPES.find(
     (item) =>
       item.farmId === farmId &&
       item.id !== except?.id &&
       isLive(item) &&
-      nameKey(item.name) === nameKey(name),
+      nameKey(taskTypeApiName(item)) === nameKey(name),
   );
+// 3.10.5-unique; the backend sends no `details` yet (BR-26): the mock keeps the existing row as a BR-26 extra.
 const duplicateError = (existing: TaskTypeRecord) =>
   apiError(422, 'VALIDATION', 'Task type name exists', {
     rule: '3.10.5-unique',
     details: {
       field: 'name',
-      existing: { id: existing.id, name: existing.name, active: existing.active },
+      existing: { id: existing.id, name: taskTypeApiName(existing), active: existing.active },
     },
   });
+const ruleError = (rule: string, field: string) =>
+  apiError(422, 'VALIDATION', rule, { rule, details: { field } });
+
+/** «An active unit» (openapi, rule 3.10.5-fk): its stored text, or a 422. */
+function unitTextOf(unitId: string | null) {
+  if (unitId === null) return { text: null };
+  const unit = db.units.find((item) => item.id === unitId);
+  return unit?.active ? { text: unitTexts(unit)[0] } : null;
+}
 
 /**
- * The unit a form names: a «+ Yeni vahid» is checked here and written only with the task (owner Q247 a): a name the
- * catalogue already has (fold) is that unit, else a new user unit (P:16536-16537).
+ * Rule 3.10.5-work-group on the row as it will be (openapi): CHEMICAL needs the material gate on, WATER and CHEMICAL a
+ * unit; the field is the sent key that breaks it, else `workGroup`.
  */
-function resolveUnit(
-  unit: string | null,
-  newUnit: { name: string; short: string } | null | undefined,
+function workGroupError(
+  next: { group: WorkGroup; needsMaterial: boolean; unit: string | null },
+  sent: { needsMaterial?: boolean | undefined; unitId?: string | null | undefined },
 ) {
-  if (!newUnit) return { unit, created: null };
-  const name = newUnit.name.trim();
-  const short = newUnit.short.trim();
-  if (!name || !short) return null;
-  // A system unit by the text the records store (mock units.ts `unitTexts`) until BW8b4 / BW8b5 send `unitId`.
-  const existing = db.units.find((item) => nameKey(unitTexts(item)[0]) === nameKey(name));
-  if (existing) return { unit: unitTexts(existing)[0], created: null };
-  const now = new Date().toISOString();
-  const created: Unit = {
-    id: `unit-${crypto.randomUUID()}`,
-    createdAt: now,
-    updatedAt: now,
-    systemKey: null,
-    name,
-    shortName: short,
-    active: true,
-  };
-  return { unit: name, created };
+  if (next.group === 'CHEMICAL' && !next.needsMaterial) {
+    return ruleError(
+      '3.10.5-work-group',
+      sent.needsMaterial === false ? 'needsMaterial' : 'workGroup',
+    );
+  }
+  if (next.group !== 'GENERAL' && next.unit === null) {
+    return ruleError('3.10.5-work-group', sent.unitId === null ? 'unitId' : 'workGroup');
+  }
+  return null;
 }
 
 const findTask = (request: Request, id: unknown) =>
   TASK_TYPES.find((item) => item.id === id && isLive(item) && holdsFarm(request, item.farmId));
 
 export const taskTypesHandlers = [
-  // The orchard's task types (field work, registry); no `farmId` = the registry merge of the held orchards.
+  // The orchard's task types (field work, registry); `farmId=all` = the registry merge of the held orchards.
   http.get(`${v1}/task-types`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
     const asked = askedFarmId(request);
     if (asked) {
       return paged(
-        listed(request, ordered(TASK_TYPES.filter((item) => item.farmId === asked))).map((row) =>
-          view(row, request),
-        ),
+        listed(
+          request,
+          ordered(TASK_TYPES.filter((item) => item.farmId === asked)),
+          taskTypeApiName,
+        ).map((row) => view(row, request)),
         request,
       );
     }
@@ -233,119 +212,128 @@ export const taskTypesHandlers = [
     );
   }),
 
-  // «Yeni əməliyyat növü» (P:16559-16565): the task and its «+ Yeni vahid» in one write; observation = unit null, no
-  // norm; the folded name of any row of the orchard is a 409 with the existing row (Q246 a).
+  // «Yeni əməliyyat növü» (P:16559-16565): the unit by id (a «+ Yeni vahid» is the units' own POST first, owner Q495
+  // a); observation = no unit, GENERAL; the folded name of any row of the orchard is 422 3.10.5-unique.
   http.post(`${v1}/task-types`, async ({ request }) => {
     const denied = guard(request, WRITERS);
     if (denied) return denied;
     const body = createSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const { farmId, group, needsMaterial } = body.data;
+    const { clientUuid, farmId } = body.data;
     if (!holdsFarm(request, farmId)) return apiError(403, 'FORBIDDEN', 'Farm not held');
+    // «Sending the same clientUuid again returns the task type it created» (openapi).
+    const retry = TASK_TYPES.find((item) => item.id === db.createdByClient.get(clientUuid));
+    if (retry) return ok(view(retry, request), 201);
     const name = body.data.name.trim();
     if (name.length < 2) {
       return apiError(422, 'VALIDATION', 'Name too short', { details: { field: 'name' } });
     }
+    const unit = unitTextOf(body.data.unitId ?? null);
+    if (!unit) return ruleError('3.10.5-fk', 'unitId');
+    const group = body.data.workGroup ?? 'GENERAL';
+    const needsMaterial = body.data.needsMaterial ?? false;
+    const refused = workGroupError({ group, needsMaterial, unit: unit.text }, body.data);
+    if (refused) return refused;
     const existing = duplicateOf(farmId, name);
     if (existing) return duplicateError(existing);
-    const norm = parseNorm(body.data.norm);
-    if (!norm) return badNorm();
-    const resolved = resolveUnit(body.data.unit, body.data.newUnit);
-    if (!resolved) return apiError(422, 'VALIDATION', 'Unit name or short empty');
-    if (resolved.created) db.units = [...db.units, resolved.created];
+    const now = new Date().toISOString();
     const created: TaskTypeRecord = {
       id: `tt-${farmId}-${crypto.randomUUID()}`,
+      createdAt: now,
       farmId,
       name,
-      unit: resolved.unit,
+      unit: unit.text,
       needsMaterial,
       systemKey: null,
-      group,
-      pieceRate: null,
-      pieceUnit: null,
+      group: RECORD_GROUP[group],
       active: true,
-      updatedAt: new Date().toISOString(),
-      norm: resolved.unit === null ? null : norm.value,
+      updatedAt: now,
+      norm: null,
     };
     TASK_TYPES.push(created);
-    const unit = resolved.created;
-    return ok(
-      {
-        ...view(created, request),
-        createdUnit: unit ? { name: unit.name, short: unit.shortName } : null,
-      },
-      201,
-    );
+    db.createdByClient.set(clientUuid, created.id);
+    return ok(view(created, request), 201);
   }),
 
-  // The row toggle (needsMaterial), the norm cell, the switch and the edit form, per orchard row (Q240 a: the last
-  // write wins). A base row: switch, material, norm only; HARVEST / FERTIGATION never switched off (Q239 a).
+  // The row toggle (needsMaterial), the switch and the edit form, per orchard row (Q240 a: the last write wins). A base
+  // row keeps its name, unit and group (3.10.5-system); HARVEST is never switched off (locked).
   http.patch(`${v1}/task-types/:id`, async ({ request, params }) => {
     const denied = guard(request, WRITERS);
     if (denied) return denied;
     const body = updateSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    // A row of another farm answers 404 (openapi).
     const current = findTask(request, params.id);
-    if (!current) return apiError(404, 'NOT_FOUND', 'Task type not found');
+    if (!current || current.farmId !== body.data.farmId) {
+      return apiError(404, 'NOT_FOUND', 'Task type not found');
+    }
     if (current.updatedAt !== body.data.updatedAt) {
       return apiError(409, 'STALE_UPDATE', 'Task type was changed by someone else');
     }
-    const { active, needsMaterial, name: typed, group } = body.data;
+    const { active, needsMaterial, name: typed, unitId } = body.data;
+    const storedGroup = WORK_GROUP[current.group];
+    const group = body.data.workGroup ?? storedGroup;
+    const storedUnitId = unitIdOf(current.unit);
     const isBase = current.systemKey !== null;
-    const touchesFields =
-      typed !== undefined ||
-      body.data.unit !== undefined ||
-      body.data.newUnit ||
-      group !== undefined;
-    if (isBase && touchesFields) return apiError(422, 'VALIDATION', 'Base task type');
-    if (active === false && LOCKED_TASK_KEYS.includes(current.systemKey ?? '')) {
-      return apiError(422, 'VALIDATION', 'System task type');
+    if (
+      isBase &&
+      ((typed !== undefined && typed.trim() !== taskTypeApiName(current)) ||
+        (unitId !== undefined && unitId !== storedUnitId) ||
+        group !== storedGroup)
+    ) {
+      return apiError(422, 'VALIDATION', 'Base task type', { rule: '3.10.5-system' });
     }
-    const name = typed?.trim() ?? current.name;
+    if (active === false && LOCKED_TASK_KEYS.includes(current.systemKey ?? '')) {
+      return apiError(422, 'VALIDATION', 'Locked task type');
+    }
+    const name = isBase ? current.name : (typed?.trim() ?? current.name);
     if (name.length < 2) {
       return apiError(422, 'VALIDATION', 'Name too short', { details: { field: 'name' } });
     }
-    const existing = duplicateOf(current.farmId, name, current);
-    if (existing) return duplicateError(existing);
-    const norm = body.data.norm === undefined ? { value: current.norm } : parseNorm(body.data.norm);
-    if (!norm) return badNorm();
-    const resolved =
-      body.data.unit === undefined && !body.data.newUnit
-        ? { unit: current.unit, created: null }
-        : resolveUnit(body.data.unit ?? null, body.data.newUnit);
-    if (!resolved) return apiError(422, 'VALIDATION', 'Unit name or short empty');
-    // The unit of a type with completed lines never changes (P:16503: facts, norm and pay are in it).
-    const done = completedOf(current);
-    if (resolved.unit !== current.unit && done > 0) {
-      return apiError(409, 'LOCKED', 'Task type has completed work', {
-        rule: 'task-unit-lock',
-        details: { field: 'unit', completed: done },
-      });
+    if (!isBase && typed !== undefined) {
+      const existing = duplicateOf(current.farmId, name, current);
+      if (existing) return duplicateError(existing);
     }
-    if (resolved.created) db.units = [...db.units, resolved.created];
+    let unitText = current.unit;
+    if (unitId !== undefined && unitId !== storedUnitId) {
+      const unit = unitTextOf(unitId);
+      if (!unit) return ruleError('3.10.5-fk', 'unitId');
+      // «Refused while completed work counts its facts in the unit» (openapi, W8 review M-b).
+      if (completedOf(current) > 0) return ruleError('3.10.5-unit', 'unitId');
+      unitText = unit.text;
+    }
+    const effective = current.group === 'SPRAY_FERT' || current.needsMaterial;
+    const refused = workGroupError(
+      { group, needsMaterial: needsMaterial ?? effective, unit: unitText },
+      body.data,
+    );
+    if (refused) return refused;
     Object.assign(current, {
       name,
-      unit: resolved.unit,
-      group: group ?? current.group,
+      unit: unitText,
+      group: RECORD_GROUP[group],
       needsMaterial: needsMaterial ?? current.needsMaterial,
       active: active ?? current.active,
-      norm: resolved.unit === null ? null : norm.value,
       updatedAt: nextStamp(current.updatedAt),
     });
     return ok(view(current, request));
   }),
 
   // B3 (owner Q276 b): a task type work lines name is soft-deleted (the lines keep its id and the name they were
-  // written with, R-25, Q249 a), a free one removed.
+  // written with, R-25, Q249 a), a free one removed. 200 with the row as it was deleted (openapi); a base row is
+  // never deleted (422 R-33).
   http.delete(`${v1}/task-types/:id`, ({ request, params }) => {
     const denied = guard(request, DELETERS);
     if (denied) return denied;
     const current = findTask(request, params.id);
-    if (!current) return apiError(404, 'NOT_FOUND', 'Task type not found');
-    if (current.systemKey) return apiError(422, 'VALIDATION', 'Base task type');
+    if (!current || current.farmId !== askedFarmId(request)) {
+      return apiError(404, 'NOT_FOUND', 'Task type not found');
+    }
+    if (current.systemKey) return apiError(422, 'VALIDATION', 'Base task type', { rule: 'R-33' });
+    const deleted = view(current, request);
     if (linesOf([current.id]).length > 0) softDelete(current);
     else TASK_TYPES.splice(TASK_TYPES.indexOf(current), 1);
-    return noContent();
+    return ok(deleted);
   }),
 
   http.get(`${v1}/task-types/:id/delete-impact`, ({ request, params }) => {

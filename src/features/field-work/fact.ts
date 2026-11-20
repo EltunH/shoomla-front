@@ -2,9 +2,12 @@ import type { TFunction } from 'i18next';
 import { formatQuantity, formatWeight } from '@/shared/lib/format';
 import type { WorkEntry } from './types';
 
-/** Weights follow the app-wide tons rule (owner OQ-15); other units keep their own quantity. */
-const amount = (milli: number, unit: string | null) =>
-  unit === 'kq' ? formatWeight(milli) : formatQuantity(milli, unit);
+/**
+ * Weights follow the app-wide tons rule (owner OQ-15); other units keep their own quantity. The rule reads the unit's
+ * stored text (`unit`, never a label: AU-fix), the quantity shows its label.
+ */
+const amount = (milli: number, unit: { text: string | null; label: string | null }) =>
+  unit.text === 'kq' ? formatWeight(milli) : formatQuantity(milli, unit.label);
 
 /**
  * The fact text the prototype writes on completion and cancel (P:15232-15233, P:15240, P:14825): «{qty}[ ({sort}
@@ -14,7 +17,7 @@ const amount = (milli: number, unit: string | null) =>
  */
 export function factText(
   entry: WorkEntry,
-  unit: string | null,
+  unit: { text: string | null; label: string | null },
   varietyName: (varietyId: string, stored?: string | null) => string,
   t: TFunction,
 ): string {

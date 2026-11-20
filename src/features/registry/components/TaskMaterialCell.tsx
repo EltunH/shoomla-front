@@ -17,7 +17,7 @@ export function TaskMaterialCell({ row, mode }: { row: TaskTypeRow; mode: Status
   const { t } = useTranslation();
   const update = useUpdateCatalogRow(tasksSource);
   const inFlight = useInFlight();
-  if (row.group === 'SPRAY_FERT') return t('registry.catalog.tasks.material.always');
+  if (row.workGroup === 'CHEMICAL') return t('registry.catalog.tasks.material.always');
   const isOn = row.needsMaterial;
   if (mode !== 'switch') {
     return t(isOn ? 'registry.catalog.tasks.material.on' : 'registry.catalog.tasks.material.off');

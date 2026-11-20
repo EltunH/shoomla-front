@@ -102,23 +102,19 @@ export type VarietyFields = Omit<ApiBody<'/v1/varieties', 'post'>, 'clientUuid'>
 /** openapi `CreateProductCategoryRequestDTO` (the frame adds `clientUuid`); a rename (BR-33) sends the name. */
 export type ProductCategoryFields = Omit<ApiBody<'/v1/product-categories', 'post'>, 'clientUuid'>;
 
-export type TaskTypeRow = z.infer<typeof taskTypeRowSchema>;
+/**
+ * A task type row: openapi `TaskTypeResponseDTO`, and on the tab's list the unit its id names (a lookup, nothing
+ * counted; undefined = not joined, null = an id the units list does not hold).
+ */
+export type TaskTypeRow = z.infer<typeof taskTypeRowSchema> & { unit?: Unit | null };
 export type TaskGroup = z.infer<typeof taskGroupSchema>;
 
 /**
- * What the task type writes send (AN-224, AN-225): the form's fields (a new task belongs to the orchard of the form; a
- * «+ Yeni vahid» goes with the task, owner Q247 a; `unit` null = observation), the row toggle's `needsMaterial` and the
- * norm cell's text, validated by the backend (owner Q236 a; empty = none).
+ * What the task type writes send (openapi `CreateTaskTypeRequestDTO`; the frame adds `clientUuid`): a new task belongs
+ * to the orchard of the form; the unit by id (null = observation; a «+ Yeni vahid» is its own `POST /v1/units` first,
+ * owner Q495 a); the row toggle's `needsMaterial`. No hand norm: the backend has none (BR-29, owner Q494 a).
  */
-export type TaskTypeFields = {
-  farmId: string;
-  name: string;
-  unit: string | null;
-  newUnit: { name: string; short: string } | null;
-  group: TaskGroup;
-  needsMaterial: boolean;
-  norm: string | null;
-};
+export type TaskTypeFields = Omit<ApiBody<'/v1/task-types', 'post'>, 'clientUuid'>;
 
 export type MaterialRow = z.infer<typeof materialRowSchema>;
 export type MaterialCategory = z.infer<typeof materialCategorySchema>;
@@ -181,21 +177,15 @@ export type StaffFields = {
   leftOn?: string;
 };
 
+/** A day-labour category row: openapi `WorkerCategoryResponseDTO` (+ the mock's BR-30 / BR-25 extras). */
 export type WorkerCategoryRow = z.infer<typeof workerCategoryRowSchema>;
 export type PaySchedule = z.infer<typeof payScheduleSchema>;
 
-/** What the category form sends (AN-253, AN-254): rates in qepik, the schedule (null = general); a new row's orchard. */
-export type WorkerCategoryFields = {
-  farmId: string;
-  name: string;
-  rate: number;
-  rateFemale: number | null;
-  /** `startDate` null = today (owner Q315 a). */
-  schedule:
-    | { mode: 'EVERY_N'; everyDays: number; startDate: string | null }
-    | { mode: 'WEEKDAYS'; weekdays: number[] }
-    | null;
-};
+/**
+ * What the category form sends (openapi `CreateWorkerCategoryRequestDTO`; the frame adds `clientUuid`): rates in qepik,
+ * the schedule (null = the general one); a new row's orchard and its pay type (DAILY: the form's only one here).
+ */
+export type WorkerCategoryFields = Omit<ApiBody<'/v1/worker-categories', 'post'>, 'clientUuid'>;
 
 /** What every catalogue row has (AN-202): a base row carries its `systemKey` (AN-136); `active` drives the pickers. */
 export type CatalogRow = {

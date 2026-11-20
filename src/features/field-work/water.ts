@@ -9,7 +9,10 @@ import type { TaskType, WorkEntry } from './types';
  * Irrigation work (group IRRIGATION: Suvarma, fertigation) that is neither an observation nor cancelled carries a
  * water fact (P:7738, P:14750).
  */
-export function needsWaterFact(entry: Pick<WorkEntry, 'status'>, taskType: TaskType | undefined) {
+export function needsWaterFact(
+  entry: Pick<WorkEntry, 'status'>,
+  taskType: Pick<TaskType, 'group' | 'unit'> | undefined,
+) {
   return entry.status !== 'CANCELLED' && taskType?.group === 'IRRIGATION' && taskType.unit !== null;
 }
 

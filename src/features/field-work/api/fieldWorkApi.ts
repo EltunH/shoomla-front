@@ -1,9 +1,11 @@
 import { materialKeys } from '@/features/materials';
+import { readUnits } from '@/features/registry';
 import {
   apiAllPages,
   apiPage,
   apiRequest,
   farmScopeQuery,
+  isApiError,
   queryRoots,
   signalOption,
 } from '@/shared/api';
@@ -106,8 +108,21 @@ export const fieldWorkApi = {
     }),
   // Live rows, switched-off ones included (pickers read `active`); a deleted row's name comes from the record that
   // names it (owner Q450 a, AN-280).
-  taskTypes: (farmId: string, signal?: AbortSignal) =>
-    apiAllPages('/task-types', taskTypeSchema, { farmId }, signal),
+  // The unit comes by id (openapi, BW8b4): the units list is read with it; a role the backend refuses it to keeps the
+  // task types (their unit texts «—»).
+  taskTypes: async (farmId: string, signal?: AbortSignal) => {
+    const [rows, units] = await Promise.all([
+      apiAllPages('/task-types', taskTypeSchema, { farmId }, signal),
+      readUnits(signal).catch((error: unknown) => {
+        if (isApiError(error) && error.status === 403) return [];
+        throw error;
+      }),
+    ]);
+    return rows.map((row) => ({
+      ...row,
+      unitRow: units.find((unit) => unit.id === row.unitId) ?? null,
+    }));
+  },
   workerCategories: (farmId: string, signal?: AbortSignal) =>
     apiAllPages('/worker-categories', workerCategorySchema, { farmId }, signal),
   employees: (farmId: string, signal?: AbortSignal) =>

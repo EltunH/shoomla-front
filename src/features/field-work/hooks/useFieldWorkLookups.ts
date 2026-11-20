@@ -36,10 +36,18 @@ export function useFieldWorkLookups(farmId: string) {
     });
   };
   const taskType = (id: string) => taskTypes.data?.find((item) => item.id === id);
-  /** The line's unit: its task's, or the one stored on the line once the task was deleted (AN-280). */
+  /**
+   * The line's unit as stored (the rules compare it, never a label): its task's, or the one stored on the line once the
+   * task was deleted (AN-280).
+   */
   const taskUnit = (entry: { taskTypeId: string; taskUnit: string | null }) => {
     const type = taskType(entry.taskTypeId);
     return type ? type.unit : entry.taskUnit;
+  };
+  /** The line's unit as shown: its task's unit label (BW8b4), or the text stored on the line (D-1, until BW8g). */
+  const taskUnitLabel = (entry: { taskTypeId: string; taskUnit: string | null }) => {
+    const type = taskType(entry.taskTypeId);
+    return type ? type.unitLabel : entry.taskUnit;
   };
   const employeeList = (employees.data ?? []).filter((item) => item.active);
   /** «Məsul şəxs», «Tapşırıq verən», «Ödəyən»: the signed-in user first, then the farm's staff (P:13813). */
@@ -66,7 +74,7 @@ export function useFieldWorkLookups(farmId: string) {
   return {
     me,
     taskTypes: (taskTypes.data ?? []).filter((item) => item.active),
-    categories: (categories.data ?? []).filter((item) => item.active && item.kind === 'DAILY'),
+    categories: (categories.data ?? []).filter((item) => item.active && item.payType === 'DAILY'),
     employees: employeeList,
     /** «Sürücü» options: active staff marked as drivers (P:13971, AN-63). */
     drivers: employeeList.filter((item) => item.isDriver),
@@ -77,6 +85,7 @@ export function useFieldWorkLookups(farmId: string) {
     people,
     taskType,
     taskUnit,
+    taskUnitLabel,
     category: (id: string) => categories.data?.find((item) => item.id === id),
     categoryName,
     personName,

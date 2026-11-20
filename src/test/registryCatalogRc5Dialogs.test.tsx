@@ -15,6 +15,9 @@ import { renderApp, signInAs } from './renderApp';
 import { recordRequests, slowDoubleClick } from './requests';
 
 const t = i18n.t.bind(i18n);
+// BW8b4 (owner Q494 a): the backend has no hand norm, median or line counts (BR-29, BR-30): the detail shows «—», the
+// form's norm field is the disabled coming-soon note; a unit change on a task with completed work is the backend's
+// 422 3.10.5-unit (registryCatalogBW8b4 B4-9), no lock box.
 const tasksPath = ROUTES.registryTab('tasks');
 const POST_PATH = /\/v1\/task-types$/;
 
@@ -86,11 +89,11 @@ describe('step 5: detail', () => {
       'Qrup | Adi iş',
       'Vahid | cərgə',
       'Material tələbi | tələb olunmur',
-      'Norma — adambaşı/gün | yazılmayıb — son 10 qeydin medianı işləyir',
-      'Son 10 qeydin medianı | 5 cərgə · 7 qeyd',
+      'Norma — adambaşı/gün | —',
+      'Son 10 qeydin medianı | —',
       HOW,
       'Mənbə | baza qeydi',
-      'İş qeydləri | 11 qeyd',
+      'İş qeydləri | —',
     ]);
     expect(within(dialog).getByText(t('registry.catalog.baseHint.tasks'))).toBeInTheDocument();
     expect(within(dialog).queryByRole('button', { name: t('common.actions.edit') })).toBeNull();
@@ -102,11 +105,11 @@ describe('step 5: detail', () => {
       'Qrup | Dərman-gübrə',
       'Vahid | metr',
       'Material tələbi | tələb olunur',
-      'Norma — adambaşı/gün | 400 metr — əl ilə (reyestr)',
-      'Son 10 qeydin medianı | hesablanmır — ≥5 tamamlanmış qeyd lazımdır',
+      'Norma — adambaşı/gün | —',
+      'Son 10 qeydin medianı | —',
       HOW,
       'Mənbə | istifadəçi əlavəsi',
-      'İş qeydləri | qeyd yoxdur',
+      'İş qeydləri | —',
     ]);
     expect(
       within(dialog).getByRole('button', { name: t('common.actions.delete') }),
@@ -125,22 +128,22 @@ describe('step 5: detail', () => {
       'Norma — adambaşı/gün | — müşahidə işi (kəmiyyətsiz)',
       HOW,
       'Mənbə | baza qeydi',
-      'İş qeydləri | 1 qeyd',
+      'İş qeydləri | —',
     ]);
   });
 
   test('B-27: «Bütün bağlar»: «bağ seçin — norma bağ-bağdır», no median row, entries of every orchard', async () => {
     useFarmScopeStore.setState({ selection: 'all' });
     const { dialog } = await openDetail('Budama');
-    expect(detailRows(dialog)).toContain('Norma — adambaşı/gün | bağ seçin — norma bağ-bağdır');
+    expect(detailRows(dialog)).toContain('Norma — adambaşı/gün | —');
     expect(detailRows(dialog).some((row) => row.startsWith('Son 10 qeydin medianı'))).toBe(false);
-    expect(detailRows(dialog)).toContain('İş qeydləri | 12 qeyd');
+    expect(detailRows(dialog)).toContain('İş qeydləri | —');
   });
 
   test('B-51: Mühasib on a user task: the wide card, no buttons', async () => {
     const { dialog } = await openDetail('Kölgələmə toru', 'muhasib@shoomla.az');
     expect(within(dialog).queryByRole('button', { name: t('common.actions.delete') })).toBeNull();
-    expect(detailRows(dialog)).toContain('Norma — adambaşı/gün | 400 metr — əl ilə (reyestr)');
+    expect(detailRows(dialog)).toContain('Norma — adambaşı/gün | —');
   });
 });
 
@@ -180,10 +183,12 @@ describe('step 6: create', () => {
       'Tələb olunur',
     ]);
     expect(material).toHaveDisplayValue('Tələb olunmur');
-    expect(norm).toHaveAttribute('placeholder', 'məs. 400 — boşdursa son işlərin medianı işləyir');
+    expect(norm).toBeDisabled();
+    expect(norm).toHaveAttribute('placeholder', '—');
     expect(
       within(dialog).getByText('Norma — adambaşı/gün (bu bağ üçün)').parentElement!.textContent,
-    ).toBe('Norma — adambaşı/gün (bu bağ üçün) (istəyə bağlı)');
+      // BW8b4: the field is the coming-soon note (AN-225, BR-29).
+    ).toBe('Norma — adambaşı/gün (bu bağ üçün) (istəyə bağlı)Tezliklə');
     expect(within(dialog).getByText(t('registry.form.createNote'))).toBeInTheDocument();
     for (const typed of ['', 'K', ' K ']) {
       await user.clear(name);
@@ -232,7 +237,8 @@ describe('step 6: create', () => {
         ),
       ).toBeInTheDocument();
       expect(name).toHaveAttribute('aria-invalid', 'true');
-      expect(posts).toHaveLength(1);
+      // BW8b4 (owner Q498 a): a base row's label is refused by the app (the backend compares its English name).
+      expect(posts).toHaveLength(0);
       expect(screen.getByRole('dialog', { name: 'Yeni əməliyyat növü' })).toBeInTheDocument();
     },
   );
@@ -248,13 +254,12 @@ describe('step 6: create', () => {
     expect(db.units.some((item) => item.name === 'kisə')).toBe(false);
   });
 
-  test('I-34, I-35, I-39, B-37: a valid task: one request on a double click, «Yadda saxlanıldı», the row with its norm', async () => {
+  test('I-34, I-35, I-39, B-37: a valid task: one request on a double click, «Yadda saxlanıldı», the row', async () => {
     const posts = recordRequests('POST', POST_PATH);
-    const { user, table, name, group, unit, norm, save } = await openCreate();
+    const { user, table, name, group, unit, save } = await openCreate();
     await user.type(name, 'Kölgə toru 2');
     await user.selectOptions(unit()!, 'metr');
     await user.selectOptions(group, 'Dərman-gübrə');
-    await user.type(norm, '400');
     await slowDoubleClick(save);
     expect(await screen.findByText('Yadda saxlanıldı')).toBeInTheDocument();
     expect(posts).toHaveLength(1);
@@ -266,12 +271,7 @@ describe('step 6: create', () => {
         .slice(1, 4)
         .map((cell) => cell.textContent),
     ).toEqual(['Dərman-gübrə', 'metr', 'həmişə (dərman-gübrə)']);
-    expect(within(rowOf(table, 'Kölgə toru 2')).getByRole('textbox')).toHaveValue('400');
-    expect(task('f1', 'Kölgə toru 2')).toMatchObject({
-      group: 'SPRAY_FERT',
-      norm: 400,
-      unit: 'metr',
-    });
+    expect(task('f1', 'Kölgə toru 2')).toMatchObject({ group: 'SPRAY_FERT', unit: 'metr' });
     expect(await screen.findByText(t('registry.subtitle', { count: 13 }))).toBeInTheDocument();
   });
 
@@ -305,36 +305,17 @@ describe('step 6: create', () => {
       ).toBeInTheDocument(),
     );
   });
-
-  test.each(['0', 'abc'])(
-    'B-33 (Q236 a): norm «%s» is the field error, nothing written',
-    async (typed) => {
-      const { user, dialog, name, norm, save } = await openCreate();
-      await user.type(name, 'Norma sınaq');
-      await user.type(norm, typed);
-      await user.click(save);
-      expect(
-        await within(dialog).findByText('Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5).'),
-      ).toBeInTheDocument();
-      expect(task('f1', 'Norma sınaq')).toBeUndefined();
-    },
-  );
 });
 
 describe('step 7: edit, switch, delete', () => {
-  test('I-41, I-42, B-39 (Q244 b): a task with completed lines: the unit lock box, the prefill, «Sil» in the modal', async () => {
+  test('I-41, I-42, B-39 (Q244 b): a task with completed lines: the prefill, «Sil» in the modal (BW8b4: no lock box)', async () => {
     const { dialog, name, group, material, norm, unit } = await openEdit('Tor çəkmə', 'f2');
-    expect(unit()).toBeNull();
-    expect(
-      within(dialog).getByText(
-        'metr — dəyişmir: bu növdə 2 tamamlanmış iş var (köhnə faktlar, norma və haqq bu vahiddədir). Başqa ' +
-          'vahid lazımdırsa, yeni iş növü yaradın.',
-      ),
-    ).toBeInTheDocument();
+    await waitFor(() => expect(unit()).toBeEnabled());
+    expect(unit()).toHaveDisplayValue('metr');
     expect(name).toHaveValue('Tor çəkmə');
     expect(group).toHaveDisplayValue('Adi iş');
     expect(material).toHaveDisplayValue('Tələb olunur');
-    expect(norm).toHaveValue('400');
+    expect(norm).toBeDisabled();
     expect(
       within(dialog).getByRole('button', { name: t('common.actions.delete') }),
     ).toBeInTheDocument();
@@ -361,24 +342,14 @@ describe('step 7: edit, switch, delete', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
-  test('B-42 (Q249 a): rename + norm: the row and its norm follow; the lock stays (by id)', async () => {
-    const { user, table, name, norm, save } = await openEdit('Tor çəkmə', 'f2');
+  test("B-42 (Q249 a): a rename: the row follows; the unit rule stays the backend's (by id)", async () => {
+    const { user, table, name, save } = await openEdit('Tor çəkmə', 'f2');
     await user.clear(name);
     await user.type(name, 'Tor çəkmə 2');
-    await user.clear(norm);
-    await user.type(norm, '450');
     await user.click(save);
     expect(await screen.findByText('Tor çəkmə 2 yeniləndi')).toBeInTheDocument();
     await waitFor(() => expect(rowOf(table, 'Tor çəkmə 2')).toBeTruthy());
-    expect(within(rowOf(table, 'Tor çəkmə 2')).getByRole('textbox')).toHaveValue('450');
-    await user.click(
-      within(rowOf(table, 'Tor çəkmə 2')).getByRole('button', { name: 'Redaktə et: Tor çəkmə 2' }),
-    );
-    const again = await screen.findByRole('dialog', { name: 'Redaktə — əməliyyat növü' });
-    expect(within(again).queryByLabelText(/^Vahid/)).toBeNull();
-    expect(
-      within(again).getByText(/^metr — dəyişmir: bu növdə 2 tamamlanmış iş var/),
-    ).toBeInTheDocument();
+    expect(task('f2', 'Tor çəkmə 2')).toMatchObject({ unit: 'metr' });
   });
 
   test('B-43 (Q240 a): the form’s material need after a row toggle: the last write wins', async () => {

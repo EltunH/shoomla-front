@@ -167,7 +167,8 @@ describe('RS2b create form', () => {
     await user.selectOptions(schedule()!, 'EVERY_N');
     expect(everyDays()?.placeholder).toBe('məs. 10');
     expect(startDate()?.type).toBe('date');
-    expect(within(dialog).getByText('boşsa bu gün')).toBeTruthy();
+    // BW8b4 (resolved Q315 a corrected): the first day is prefilled with today, never sent empty.
+    expect(startDate()?.value).toBe(todayIso());
     expect(save()).toHaveProperty('disabled', true);
     const error = '«Neçə gündən bir» 1–60 arası tam ədəd olmalıdır.';
     for (const [typed, wrong] of [
@@ -451,22 +452,26 @@ describe('RS2b plan drawer «+ Yeni işçi/kateqoriya əlavə et… (tam forma)�
 
 describe('RS2b mock rules (AN-253 .. AN-255)', () => {
   const create = (email: string, body: Record<string, unknown>) =>
+    // BW8b4: the body is `CreateWorkerCategoryRequestDTO`.
     send(email, 'POST', '/worker-categories', {
+      clientUuid: crypto.randomUUID(),
       farmId: 'f1',
       name: 'QA Qayda',
+      payType: 'DAILY',
       rate: 2500,
       ...body,
     });
 
   test('the schedule: whole 1..60 days, a real start day, at least one weekday (Q315 .. Q317 a)', async () => {
-    for (const [schedule, field] of [
-      [{ mode: 'EVERY_N', everyDays: 61, startDate: null }, 'everyDays'],
-      [{ mode: 'EVERY_N', everyDays: 1.5, startDate: null }, 'everyDays'],
-      [{ mode: 'EVERY_N', everyDays: 5, startDate: '2026-13-32' }, 'startDate'],
-      [{ mode: 'WEEKDAYS', weekdays: [] }, 'weekdays'],
-      [{ mode: 'WEEKDAYS', weekdays: [7] }, 'weekdays'],
+    // BW8b4: openapi `paySchedule`, rule 3.10.5-pay-schedule naming the field.
+    for (const [paySchedule, field] of [
+      [{ everyDays: 61, startOn: todayIso() }, 'paySchedule.everyDays'],
+      [{ everyDays: 1.5, startOn: todayIso() }, 'paySchedule.everyDays'],
+      [{ everyDays: 5, startOn: '2026-13-32' }, 'paySchedule.startOn'],
+      [{ weekdays: [] }, 'paySchedule.weekdays'],
+      [{ weekdays: [7] }, 'paySchedule.weekdays'],
     ] as const) {
-      const answer = await create('sahib@shoomla.az', { schedule });
+      const answer = await create('sahib@shoomla.az', { paySchedule });
       expect([answer.status, answer.error?.details?.field]).toEqual([422, field]);
     }
     expect((await create('sahib@shoomla.az', { rate: 0 })).status).toBe(422);

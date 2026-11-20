@@ -100,11 +100,13 @@ describe('plan drawer «+ Yeni əməliyyat növü… (tam forma)» (Q251 a)', ()
         Authorization: `Bearer ${issueSession(operator.id).accessToken}`,
         'Content-Type': 'application/json',
       },
+      // BW8b4: the body is `CreateTaskTypeRequestDTO`.
       body: JSON.stringify({
+        clientUuid: crypto.randomUUID(),
         farmId: 'f1',
         name: 'Operator işi',
-        unit: null,
-        group: 'GENERAL',
+        unitId: null,
+        workGroup: 'GENERAL',
         needsMaterial: false,
       }),
     });

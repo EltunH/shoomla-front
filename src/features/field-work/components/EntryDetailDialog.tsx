@@ -46,7 +46,7 @@ export function EntryDetailDialog({
         (mutation.state.variables as { entry?: { id: string } } | undefined)?.entry?.id ===
         entry.id,
     }) > 0;
-  const unit = lookups.taskUnit(entry);
+  const unit = { text: lookups.taskUnit(entry), label: lookups.taskUnitLabel(entry) };
   const rows = formatRows(entry.rowRanges);
   const varieties = entry.varietyIds
     .map((id) => lookups.varietyName(id, entry.names[id]))
@@ -147,7 +147,7 @@ export function EntryDetailDialog({
       }
     >
       {/* «İŞƏ GÖRƏ ÖDƏNİŞ» sits above plan / fact (P:4506-4540; audit FW-04). */}
-      {isPiece && <PiecePayBlock entry={entry} taskUnit={unit} />}
+      {isPiece && <PiecePayBlock entry={entry} taskUnit={unit.label} />}
       {/* Plan / fact 16 below the piece block, 16 below the header without it (P:4541). */}
       <div className={cn('grid grid-cols-2 gap-[10px]', isPiece ? 'mt-4' : 'mt-1')}>
         <Box label={t('fieldWork.detail.plan')}>{entry.planText || '—'}</Box>

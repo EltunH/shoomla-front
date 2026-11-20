@@ -1,24 +1,24 @@
-import { Lock } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { errorMessageKey } from '@/shared/api';
-import { Field, Input, Select, toast } from '@/shared/ui';
-import { useCatalogListQuery, useUpdateCatalogRow } from '../api/catalogApi';
-import { isNormError, tasksSource, useCreateTaskType } from '../api/tasksApi';
+import { ComingSoon, Field, Input, Select, toast } from '@/shared/ui';
+import { useCatalogListQuery, useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
+import { taskRefusal, tasksSource } from '../api/tasksApi';
 import { unitsSource } from '../api/unitsApi';
 import { NAME_MAX, taskTypeDuplicateSchema } from '../schemas';
+import { systemLabelClash, taskTypeName, unitOption } from '../systemLabels';
 import type { TaskGroup, TaskTypeRow } from '../types';
 import { CatalogFormModal } from './CatalogFormModal';
 import { isUniqueClash } from '../uniqueClash';
 import { useSimilarNames } from '../api/useSimilarNames';
 import { SimilarNameNote } from './SimilarNameNote';
-import { storedUnitText, unitTextOption } from '../systemLabels';
 
 const NAME_MIN = 2;
 const OBSERVATION = '__observation';
 const NEW_UNIT = '__new';
-const GROUPS: readonly TaskGroup[] = ['GENERAL', 'IRRIGATION', 'SPRAY_FERT'];
+const GROUPS: readonly TaskGroup[] = ['GENERAL', 'WATER', 'CHEMICAL'];
 // «+ Yeni vahid» inputs (P:4246; live L-14): #86efac border, #f0fdf4, radius 10, padding 11px 13px, 13px.
 const newUnitInput = 'border-brand-300 bg-brand-50 rounded-[10px] px-[13px] py-[11px] text-body';
 
@@ -33,11 +33,15 @@ type TaskTypeFormDialogProps = {
 };
 
 /**
- * «Yeni əməliyyat növü» / «Redaktə — əməliyyat növü» (P:16353, P:16404-16432, P:16501-16510, P:16559-16565): name
- * (trimmed ≥ 2), unit (or «müşahidə» = observation, or a «+ Yeni vahid» with its short, both needed, P:16425), group,
- * material need, the norm for this orchard (validated by the backend, owner Q236 a). A task with completed lines keeps
- * its unit: the amber lock box (P:16404-16408, AN-227; by id, Q249 a). Every duplicate is the field error with the
- * prototype text (Q246 a, Q248 a, Q215 a); a refused task writes no unit (Q247 a); «Sil» from the pencil (Q244 b).
+ * «Yeni əməliyyat növü» / «Redaktə — əməliyyat növü» (P:16353, P:16404-16432, P:16501-16510, P:16559-16565; openapi
+ * `/v1/task-types`, BW8b4): name (trimmed ≥ 2), the unit by id (a system unit by its short label, owner Q346 b; or
+ * «müşahidə» = observation; or a «+ Yeni vahid» with its short, both needed, P:16425), the group, the material need (a
+ * «Dərman-gübrə» task always needs it, P:7631: the form never offers «off»). A «+ Yeni vahid» is its own
+ * `POST /v1/units` first (owner Q495 a, until AN-284): a refused task leaves the unit, which the select then holds; a
+ * caller who cannot write units (D20: not every orchard) does not see it. The hand norm is not in the backend (BR-29,
+ * owner Q494 a). A unit change on a task with completed work is the backend's field error (rule `3.10.5-unit`). Every
+ * duplicate is the field error with the prototype text (Q246 a, Q248 a; a base row by its label, owner Q498 a); «Sil»
+ * from the pencil (Q244 b).
  */
 export function TaskTypeFormDialog({
   row,
@@ -48,90 +52,124 @@ export function TaskTypeFormDialog({
 }: TaskTypeFormDialogProps) {
   const { t } = useTranslation();
   const selected = useSelectedFarm();
-  const farmId = givenFarmId ?? selected.farmId;
+  const user = useCurrentUser();
+  const farmId = givenFarmId ?? row?.farmId ?? selected.farmId;
   const units = useCatalogListQuery(unitsSource, null);
-  const create = useCreateTaskType();
+  const tasks = useCatalogListQuery(tasksSource, farmId);
+  const createUnit = useCreateCatalogRow(unitsSource);
+  const create = useCreateCatalogRow(tasksSource);
   const update = useUpdateCatalogRow(tasksSource);
-  const isLocked = row !== null && row.completedCount > 0;
+  // Unit writes need a caller who covers every orchard (openapi `/v1/units`, D20; empty `farmIds` = every orchard).
+  const canWriteUnits = user.farmIds.length === 0;
   const [name, setName] = useState(row?.name ?? '');
-  const similar = useSimilarNames('/task-types', farmId, name, row?.id);
-  const [unit, setUnit] = useState<string>(row ? (row.unit ?? OBSERVATION) : storedUnitText('ROW'));
+  const similar = useSimilarNames('/task-types', farmId, name, row?.id, (item) =>
+    taskTypeName(item, t),
+  );
+  // null = the default: the row's own unit, a new task's «cərgə» (P:16404) once the units are read.
+  const [picked, setPicked] = useState<string | null>(row ? (row.unitId ?? OBSERVATION) : null);
   const [newName, setNewName] = useState('');
   const [newShort, setNewShort] = useState('');
-  const [group, setGroup] = useState<TaskGroup>(row?.group ?? 'GENERAL');
+  const [group, setGroup] = useState<TaskGroup>(row?.workGroup ?? 'GENERAL');
   const [needsMaterial, setNeedsMaterial] = useState(row?.needsMaterial ?? false);
-  const [norm, setNorm] = useState(row?.norm == null ? '' : String(row.norm).replace('.', ','));
   const [nameError, setNameError] = useState<string>();
-  const [normError, setNormError] = useState<string>();
+  const [unitError, setUnitError] = useState<string>();
+  const [groupError, setGroupError] = useState<string>();
+  const [materialError, setMaterialError] = useState<string>();
 
   // One unit catalogue (owner Q204 a; 3.10-registry.md:18, :73): the active system rows, «müşahidə», the active user
-  // rows (P:16334 order); switched-off units leave the list (P:8172); an edited task keeps its own unit. A system unit
-  // by its short label (owner Q346 b, Q449 a); the task still sends the stored text, not the label, until BW8b4 sends
-  // `unitId` (AU-fix: the label followed the UI language).
-  const active = (units.data ?? []).filter((item) => item.active);
-  const systemUnits = active
-    .filter((item) => item.systemKey !== null)
-    .map((item) => unitTextOption(item, t));
-  const options = active.filter((item) => item.systemKey === null).map((item) => item.name);
-  if (
-    row?.unit &&
-    !systemUnits.some((option) => option.value === row.unit) &&
-    !options.includes(row.unit)
-  ) {
-    options.push(row.unit);
-  }
+  // rows (P:16334 order); switched-off units leave the list (P:8172); an edited task keeps its own unit.
+  const all = units.data ?? [];
+  const listed = all.filter((item) => item.active || item.id === row?.unitId);
+  const systemUnits = listed.filter((item) => item.systemKey !== null);
+  const userUnits = listed.filter((item) => item.systemKey === null);
+  const unit = picked ?? all.find((item) => item.systemKey === 'ROW')?.id ?? OBSERVATION;
   const isNewUnit = unit === NEW_UNIT;
+  const isChemical = group === 'CHEMICAL';
   const canSave =
     name.trim().length >= NAME_MIN &&
     farmId !== null &&
+    units.isSuccess &&
     (!isNewUnit || (newName.trim() !== '' && newShort.trim() !== ''));
 
-  const fields = {
-    name: name.trim(),
-    group,
-    needsMaterial,
-    norm: norm.trim() || null,
-    ...(isLocked
-      ? {}
-      : {
-          unit: unit === OBSERVATION || isNewUnit ? null : unit,
-          newUnit: isNewUnit ? { name: newName.trim(), short: newShort.trim() } : null,
-        }),
-  };
-
-  const handleError = (error: unknown) => {
-    if (isNormError(error)) {
-      setNormError(t('registry.catalog.tasks.norm.invalid'));
-      return;
-    }
-    const duplicate = isUniqueClash(error)
-      ? taskTypeDuplicateSchema.safeParse(error.details).data
-      : undefined;
-    if (!duplicate) {
-      toast.error(t(errorMessageKey(error)));
-      return;
-    }
-    const text = row
+  const taken = (shown: string) =>
+    row
       ? t('registry.catalog.tasks.renameDuplicate')
-      : t('registry.catalog.tasks.duplicate', { name: duplicate.existing.name });
-    // From the plan drawer the existing task goes into the line (P:16562) while the pickers have it.
-    if (!row && onSaved && duplicate.existing.active) {
+      : t('registry.catalog.tasks.duplicate', { name: shown });
+
+  /** The existing task a clash names: from the plan drawer a live one goes into the line (P:16562). */
+  const clashed = (
+    existing: { id?: string; name: string; active: boolean } | undefined,
+    typed: string,
+  ) => {
+    const text = taken(existing?.name ?? typed);
+    if (!row && onSaved && existing?.id && existing.active) {
       toast.error(text);
-      onSaved(duplicate.existing.id);
+      onSaved(existing.id);
       onClose();
       return;
     }
     setNameError(text);
   };
 
-  const submit = () => {
+  const handleError = (error: unknown) => {
+    if (isUniqueClash(error)) {
+      clashed(taskTypeDuplicateSchema.safeParse(error.details).data?.existing, name.trim());
+      return;
+    }
+    const refusal = taskRefusal(error);
+    if (refusal?.rule === '3.10.5-unit') {
+      setUnitError(t('registry.catalog.tasks.form.unitLocked'));
+      return;
+    }
+    if (refusal?.rule === '3.10.5-work-group') {
+      const text = t('registry.catalog.tasks.form.workGroupError');
+      if (refusal.field === 'needsMaterial') setMaterialError(text);
+      else if (refusal.field === 'unitId') setUnitError(text);
+      else setGroupError(text);
+      return;
+    }
+    toast.error(t(errorMessageKey(error)));
+  };
+
+  const submit = async () => {
+    const typed = name.trim();
+    // A base row's label is the backend's duplicate too (owner Q498 a, until AN-285).
+    const clash = systemLabelClash(tasks.data ?? [], typed, (item) => taskTypeName(item, t));
+    if (clash && clash.id !== row?.id) {
+      clashed({ id: clash.id, name: taskTypeName(clash, t), active: clash.active }, typed);
+      return;
+    }
+    let unitId = unit === OBSERVATION ? null : unit;
+    if (isNewUnit) {
+      try {
+        const created = await createUnit.mutateAsync({
+          name: newName.trim(),
+          shortName: newShort.trim(),
+        });
+        toast.success(
+          t('registry.catalog.tasks.unitAdded', { name: created.name, short: created.shortName }),
+        );
+        // The select holds the written unit: a refused task leaves it (owner Q495 a).
+        setPicked(created.id);
+        unitId = created.id;
+      } catch (error) {
+        toast.error(t(errorMessageKey(error)));
+        return;
+      }
+    }
+    const fields = {
+      name: typed,
+      unitId,
+      workGroup: group,
+      needsMaterial: isChemical || needsMaterial,
+    };
     if (row) {
       return update.mutateAsync(
         { id: row.id, body: { ...fields, updatedAt: row.updatedAt } },
         {
           // «{name} yeniləndi» also for an unchanged save (P:16510).
           onSuccess: (saved) => {
-            toast.success(t('registry.toast.updated', { name: saved.name }));
+            toast.success(t('registry.toast.updated', { name: taskTypeName(saved, t) }));
             onClose();
           },
           onError: handleError,
@@ -140,12 +178,9 @@ export function TaskTypeFormDialog({
     }
     if (!farmId) return;
     return create.mutateAsync(
-      { farmId, unit: null, newUnit: null, ...fields },
+      { farmId, ...fields },
       {
         onSuccess: (saved) => {
-          if (saved.createdUnit) {
-            toast.success(t('registry.catalog.tasks.unitAdded', saved.createdUnit));
-          }
           toast.success(t('registry.catalog.saved'));
           onSaved?.(saved.id);
           onClose();
@@ -181,76 +216,66 @@ export function TaskTypeFormDialog({
           </>
         )}
       </Field>
-      {isLocked ? (
-        <div>
-          <p className="mb-1.5 text-compact font-semibold text-ink-2">
-            {t('registry.catalog.tasks.form.unit')}
-            <span className="text-danger"> *</span>
-          </p>
-          {/* Lock box (P:16404-16408; live L-10): #fffbeb, #fde68a, radius 10, padding 11px 13px, 12.5px #92400e. */}
-          <div className="flex min-h-11 items-start gap-2 rounded-[10px] border border-warning-border bg-warning-tint px-[13px] py-[11px] text-compact leading-normal text-warning-strong">
-            <Lock aria-hidden className="mt-0.5 size-[13px] shrink-0" />
-            <span>
-              {t('registry.catalog.tasks.form.unitLock', {
-                unit: row.unit ?? t('registry.catalog.tasks.form.unitObservation'),
-                n: row.completedCount,
-              })}
-            </span>
-          </div>
-        </div>
-      ) : (
-        <div>
-          <Field label={t('registry.catalog.tasks.form.unit')} required>
-            {(control) => (
-              <Select
-                {...control}
-                value={unit}
-                onChange={(event) => setUnit(event.target.value)}
-                disabled={units.isPending}
-              >
-                {systemUnits.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-                <option value={OBSERVATION}>
-                  {t('registry.catalog.tasks.form.unitObservation')}
+      <div>
+        <Field label={t('registry.catalog.tasks.form.unit')} required error={unitError}>
+          {(control) => (
+            <Select
+              {...control}
+              value={unit}
+              onChange={(event) => {
+                setPicked(event.target.value);
+                setUnitError(undefined);
+              }}
+              disabled={units.isPending}
+            >
+              {systemUnits.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {unitOption(item, t)}
                 </option>
-                {options.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
+              ))}
+              <option value={OBSERVATION}>
+                {t('registry.catalog.tasks.form.unitObservation')}
+              </option>
+              {userUnits.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {unitOption(item, t)}
+                </option>
+              ))}
+              {canWriteUnits && (
                 <option value={NEW_UNIT}>{t('registry.catalog.tasks.form.unitNew')}</option>
-              </Select>
-            )}
-          </Field>
-          {isNewUnit && (
-            <div className="mt-2 flex gap-2">
-              <Input
-                aria-label={t('registry.catalog.tasks.form.newUnitName')}
-                value={newName}
-                onChange={(event) => setNewName(event.target.value)}
-                placeholder={t('registry.catalog.tasks.form.newUnitNamePlaceholder')}
-                className={`min-w-0 flex-[2] ${newUnitInput}`}
-              />
-              <Input
-                aria-label={t('registry.catalog.tasks.form.newUnitShort')}
-                value={newShort}
-                onChange={(event) => setNewShort(event.target.value)}
-                placeholder={t('registry.catalog.tasks.form.newUnitShortPlaceholder')}
-                className={`min-w-0 flex-1 ${newUnitInput}`}
-              />
-            </div>
+              )}
+            </Select>
           )}
-        </div>
-      )}
-      <Field label={t('registry.catalog.tasks.form.group')} showOptional>
+        </Field>
+        {isNewUnit && (
+          <div className="mt-2 flex gap-2">
+            <Input
+              aria-label={t('registry.catalog.tasks.form.newUnitName')}
+              value={newName}
+              onChange={(event) => setNewName(event.target.value)}
+              placeholder={t('registry.catalog.tasks.form.newUnitNamePlaceholder')}
+              className={`min-w-0 flex-[2] ${newUnitInput}`}
+            />
+            <Input
+              aria-label={t('registry.catalog.tasks.form.newUnitShort')}
+              value={newShort}
+              onChange={(event) => setNewShort(event.target.value)}
+              placeholder={t('registry.catalog.tasks.form.newUnitShortPlaceholder')}
+              className={`min-w-0 flex-1 ${newUnitInput}`}
+            />
+          </div>
+        )}
+      </div>
+      <Field label={t('registry.catalog.tasks.form.group')} showOptional error={groupError}>
         {(control) => (
           <Select
             {...control}
             value={group}
-            onChange={(event) => setGroup(event.target.value as TaskGroup)}
+            onChange={(event) => {
+              setGroup(event.target.value as TaskGroup);
+              setGroupError(undefined);
+              setMaterialError(undefined);
+            }}
           >
             {GROUPS.map((item) => (
               <option key={item} value={item}>
@@ -260,30 +285,30 @@ export function TaskTypeFormDialog({
           </Select>
         )}
       </Field>
-      <Field label={t('registry.catalog.tasks.form.material')} required>
+      <Field label={t('registry.catalog.tasks.form.material')} required error={materialError}>
         {(control) => (
           <Select
             {...control}
-            value={needsMaterial ? 'on' : 'off'}
-            onChange={(event) => setNeedsMaterial(event.target.value === 'on')}
+            value={isChemical || needsMaterial ? 'on' : 'off'}
+            onChange={(event) => {
+              setNeedsMaterial(event.target.value === 'on');
+              setMaterialError(undefined);
+            }}
+            disabled={isChemical}
           >
-            <option value="off">{t('registry.catalog.tasks.material.toggleOff')}</option>
+            {!isChemical && (
+              <option value="off">{t('registry.catalog.tasks.material.toggleOff')}</option>
+            )}
             <option value="on">{t('registry.catalog.tasks.material.toggleOn')}</option>
           </Select>
         )}
       </Field>
-      <Field label={t('registry.catalog.tasks.form.norm')} showOptional error={normError}>
+      <Field label={t('registry.catalog.tasks.form.norm')} showOptional>
         {(control) => (
-          <Input
-            {...control}
-            className="tnum"
-            value={norm}
-            onChange={(event) => {
-              setNorm(event.target.value);
-              setNormError(undefined);
-            }}
-            placeholder={t('registry.catalog.tasks.form.normPlaceholder')}
-          />
+          // The hand norm is not in the backend (AN-225, BR-29; owner Q494 a): nothing to send.
+          <ComingSoon className="w-full">
+            <Input {...control} className="tnum" value="" disabled placeholder="—" />
+          </ComingSoon>
         )}
       </Field>
     </CatalogFormModal>

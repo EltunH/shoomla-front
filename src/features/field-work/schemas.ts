@@ -29,29 +29,57 @@ export const pieceUnitSchema = z.enum(['WORK', 'TREE']);
 /** Prototype work groups «Adi işlər · Suvarma · Dərman-gübrə» (P:10853); not in the backend (AN-49). */
 export const taskGroupSchema = z.enum(['GENERAL', 'IRRIGATION', 'SPRAY_FERT']);
 
-/** GET /v1/task-types: unit null = observation (scouting); systemKey HARVEST = «Məhsul yığımı» (PF F-h). */
-export const taskTypeSchema = z.object({
-  id: z.string(),
-  farmId: z.string(),
-  name: z.string(),
-  unit: z.string().nullable(),
-  needsMaterial: z.boolean(),
-  systemKey: z.string().nullable(),
-  group: taskGroupSchema,
-  /** Last piece rate (qepik per unit) and unit used for this task, remembered by the backend; null when masked (AN-53). */
-  pieceRate: z.number().int().nullable(),
-  pieceUnit: pieceUnitSchema.nullable(),
-  active: z.boolean(),
-});
+/** openapi `workGroup` → the field-work group (same meaning: WATER = «Suvarma», CHEMICAL = «Dərman-gübrə», P:10853). */
+const GROUP_OF = { GENERAL: 'GENERAL', WATER: 'IRRIGATION', CHEMICAL: 'SPRAY_FERT' } as const;
 
-/** GET /v1/worker-categories: rates in qepik; null for roles without finance read (PF F-12). */
+/**
+ * GET /v1/task-types (openapi `TaskTypeResponseDTO`, BW8b4) in the field-work shape: `group` from `workGroup`; the
+ * remembered piece rate (AN-53) in qepik = `pieceRateE4` (ten-thousandths of a manat) / 100, a unit conversion for the
+ * form, absent or null = none (masked for a role without the finance read); its unit TASK = the task's own (WORK). The
+ * unit comes by id (null = observation); its texts join from the units list (`useTaskTypesQuery`). systemKey HARVEST =
+ * «Məhsul yığımı» (PF F-h).
+ */
+export const taskTypeSchema = z
+  .object({
+    id: z.string(),
+    farmId: z.string(),
+    name: z.string(),
+    unitId: z.string().nullable(),
+    needsMaterial: z.boolean(),
+    systemKey: z.string().nullable(),
+    workGroup: z.enum(['GENERAL', 'WATER', 'CHEMICAL']),
+    pieceRateE4: z.number().int().nullable().optional(),
+    pieceUnit: z.enum(['TASK', 'TREE']).nullable(),
+    active: z.boolean(),
+    locked: z.boolean(),
+  })
+  .transform(({ workGroup, pieceRateE4, pieceUnit, ...row }) => ({
+    ...row,
+    group: GROUP_OF[workGroup],
+    pieceRate: pieceRateE4 == null ? null : pieceRateE4 / 100,
+    pieceUnit:
+      pieceUnit === null ? null : pieceUnit === 'TASK' ? ('WORK' as const) : ('TREE' as const),
+  }));
+
+/**
+ * GET /v1/worker-categories (openapi `WorkerCategoryResponseDTO`, BW8b4): rates in qepik, left out for a role without
+ * the finance read (null here; PF F-12).
+ */
 export const workerCategorySchema = z.object({
   id: z.string(),
   farmId: z.string(),
   name: z.string(),
-  kind: z.enum(['DAILY', 'MONTHLY']),
-  rate: z.number().int().nullable(),
-  rateFemale: z.number().int().nullable(),
+  payType: z.enum(['DAILY', 'MONTHLY']),
+  rate: z
+    .number()
+    .int()
+    .nullish()
+    .transform((value) => value ?? null),
+  rateFemale: z
+    .number()
+    .int()
+    .nullish()
+    .transform((value) => value ?? null),
   active: z.boolean(),
 });
 

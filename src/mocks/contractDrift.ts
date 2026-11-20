@@ -29,6 +29,18 @@ export type ContractDrift = {
 export const contractDrift: readonly ContractDrift[] = [
   // pending: frontend routes the backend does not have yet; the app shows «—» on their 404 (owner Q494 a)
   {
+    op: 'GET /v1/task-types/{id}/delete-impact',
+    kind: 'route',
+    slice: 'pending',
+    note: 'delete impact of a task type (AN-228): BR-25',
+  },
+  {
+    op: 'GET /v1/worker-categories/{id}/delete-impact',
+    kind: 'route',
+    slice: 'pending',
+    note: 'delete impact of a day-labour category (AN-256): BR-25',
+  },
+  {
     op: 'GET /v1/units/{id}/delete-impact',
     kind: 'route',
     slice: 'pending',
@@ -114,39 +126,6 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'not in the contract',
   },
   {
-    op: 'GET /v1/task-types',
-    key: 'includeDeleted',
-    kind: 'query',
-    slice: 'BW8b',
-    note: 'sends `includeDeleted`, the operation does not declare it',
-  },
-  {
-    op: 'GET /v1/task-types/{id}/delete-impact',
-    kind: 'route',
-    slice: 'BW8b',
-    note: 'not in the contract',
-  },
-  {
-    op: 'GET /v1/worker-categories',
-    key: 'farmId',
-    kind: 'required',
-    slice: 'BW8b',
-    note: 'leaves out `farmId`, the operation requires it',
-  },
-  {
-    op: 'GET /v1/worker-categories',
-    key: 'includeDeleted',
-    kind: 'query',
-    slice: 'BW8b',
-    note: 'sends `includeDeleted`, the operation does not declare it',
-  },
-  {
-    op: 'GET /v1/worker-categories/{id}/delete-impact',
-    kind: 'route',
-    slice: 'BW8b',
-    note: 'not in the contract',
-  },
-  {
     op: 'PATCH /v1/materials/catalog/{id}',
     key: 'category',
     kind: 'body',
@@ -222,41 +201,6 @@ export const contractDrift: readonly ContractDrift[] = [
     kind: 'body',
     slice: 'BW8b',
     note: 'body key `wash` is not in the request DTO',
-  },
-  {
-    op: 'PATCH /v1/task-types/{id}',
-    key: 'group',
-    kind: 'body',
-    slice: 'BW8b',
-    note: 'body key `group` is not in the request DTO',
-  },
-  {
-    op: 'PATCH /v1/task-types/{id}',
-    key: 'newUnit',
-    kind: 'body',
-    slice: 'BW8b',
-    note: 'body key `newUnit` is not in the request DTO',
-  },
-  {
-    op: 'PATCH /v1/task-types/{id}',
-    key: 'norm',
-    kind: 'body',
-    slice: 'BW8b',
-    note: 'body key `norm` is not in the request DTO',
-  },
-  {
-    op: 'PATCH /v1/task-types/{id}',
-    key: 'unit',
-    kind: 'body',
-    slice: 'BW8b',
-    note: 'body key `unit` is not in the request DTO',
-  },
-  {
-    op: 'PATCH /v1/worker-categories/{id}',
-    key: 'schedule',
-    kind: 'body',
-    slice: 'BW8b',
-    note: 'body key `schedule` is not in the request DTO',
   },
   {
     op: 'POST /v1/materials/catalog',
@@ -347,41 +291,6 @@ export const contractDrift: readonly ContractDrift[] = [
     kind: 'route',
     slice: 'BW8b',
     note: 'not in the contract',
-  },
-  {
-    op: 'POST /v1/task-types',
-    key: 'group',
-    kind: 'body',
-    slice: 'BW8b',
-    note: 'body key `group` is not in the request DTO',
-  },
-  {
-    op: 'POST /v1/task-types',
-    key: 'newUnit',
-    kind: 'body',
-    slice: 'BW8b',
-    note: 'body key `newUnit` is not in the request DTO',
-  },
-  {
-    op: 'POST /v1/task-types',
-    key: 'norm',
-    kind: 'body',
-    slice: 'BW8b',
-    note: 'body key `norm` is not in the request DTO',
-  },
-  {
-    op: 'POST /v1/task-types',
-    key: 'unit',
-    kind: 'body',
-    slice: 'BW8b',
-    note: 'body key `unit` is not in the request DTO',
-  },
-  {
-    op: 'POST /v1/worker-categories',
-    key: 'schedule',
-    kind: 'body',
-    slice: 'BW8b',
-    note: 'body key `schedule` is not in the request DTO',
   },
   // BW8c: parties / employees
   {

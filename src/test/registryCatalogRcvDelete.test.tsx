@@ -100,7 +100,8 @@ describe('RCV-1 B3: a used row warns and is soft-deleted', () => {
       linkedCount: 2,
       blocked: false,
     });
-    expect((await owner('DELETE', `/task-types/${net.id}?farmId=f2`)).status).toBe(204);
+    // BW8b4: 200 with the row as it was deleted (openapi).
+    expect((await owner('DELETE', `/task-types/${net.id}?farmId=f2`)).status).toBe(200);
     expect(await names('sahib@shoomla.az', '/task-types?farmId=f2')).not.toContain('Tor çəkmə');
     expect((await owner('GET', '/task-types?farmId=f2&includeDeleted=true')).status).toBe(422);
     const lines = db.workEntries.filter((entry) => entry.taskTypeId === net.id);

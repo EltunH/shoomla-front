@@ -504,6 +504,7 @@ export function PlanDrawer({ farmId: entryFarmId, seesMoney, onClose }: PlanDraw
       id,
       name: taskType?.name ?? '—',
       workUnit: taskType?.unit ?? null,
+      workUnitLabel: taskType?.unitLabel ?? null,
       piece,
       isObservation,
       isBad: isObservation || !(isDecimal(piece.rate) && toScaled(piece.rate, QEPIK_PER_MANAT) > 0),
@@ -819,7 +820,7 @@ export function PlanDrawer({ farmId: entryFarmId, seesMoney, onClose }: PlanDraw
                         className="min-h-10 w-auto flex-none rounded-[8px] px-2 py-0 text-input"
                       >
                         <option value="WORK">
-                          {t('fieldWork.plan.perUnit', { unit: task.workUnit })}
+                          {t('fieldWork.plan.perUnit', { unit: task.workUnitLabel })}
                         </option>
                         <option value="TREE">
                           {t('fieldWork.plan.perUnit', { unit: t('fieldWork.piece.tree') })}
@@ -827,7 +828,7 @@ export function PlanDrawer({ farmId: entryFarmId, seesMoney, onClose }: PlanDraw
                       </Select>
                     ) : (
                       <span className="min-w-16 text-label text-muted">
-                        {t('fieldWork.plan.perUnit', { unit: task.workUnit ?? '—' })}
+                        {t('fieldWork.plan.perUnit', { unit: task.workUnitLabel ?? '—' })}
                       </span>
                     )}
                   </div>

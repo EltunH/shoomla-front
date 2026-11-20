@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
-import { errorMessageKey } from '@/shared/api';
+import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { Field, Input, Select, toast } from '@/shared/ui';
 import { useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
@@ -27,6 +27,11 @@ const isAmount = (value: string) =>
   /^\d+([.,]\d+)?$/.test(value) && Number(value.replace(',', '.')) > 0;
 const toQepik = (value: string) => Math.round(Number(value.replace(',', '.')) * QEPIK);
 const fromQepik = (value: number | null) => (value ? String(value / QEPIK) : '');
+/** The device's day, `YYYY-MM-DD`: the first pay day's prefill (resolved Q315 a); the backend judges by the orchard's day. */
+const today = () => {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+};
 /** «Neçə gündən bir»: a whole number 1..60 (owner Q316 a: «1,5» is an error, not every 1 day). */
 const isEveryDays = (value: string) =>
   /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 60;
@@ -46,10 +51,13 @@ type WorkerCategoryFormDialogProps = {
 /**
  * «Yeni işçi kateqoriyası» / «Redaktə — işçi kateqoriyası» (P:16352, P:16364-16372, P:16490-16494, P:16551-16558): the
  * worker form's day-labour variant. «Növ» is a create's only (owner Q307 a, 3.10-registry.md:77); name ≥ 2, the men's
- * rate > 0, the women's optional; the pay schedule: general, every 1..60 whole days from a picked day (empty = today,
- * Q315 a, Q316 a), or weekdays, at least one (Q317 a). The name is unique per orchard among categories and persons: the
- * backend's 422 `3.10.5-unique` is a field error naming the existing one (Q318 a, :93); from the plan drawer an
- * existing category goes into the line instead (P:16555, Q319 a).
+ * rate > 0, the women's optional; the pay schedule (openapi `paySchedule`, BW8b4): general, every 1..60 whole days
+ * from a first day (prefilled with today when the mode is picked, never sent empty: resolved Q315 a corrected; Q316 a),
+ * or weekdays, at least one (Q317 a). A schedule change by a non-Owner is the backend's 403 (rule
+ * `3.10.5-pay-schedule`), a first day out of its window its 422: both field errors. The name is unique per orchard
+ * among categories and persons: the backend's 422 `3.10.5-unique` is a field error naming the existing one (Q318 a,
+ * :93; the typed name without `details`, BR-26); from the plan drawer an existing category goes into the line instead
+ * (P:16555, Q319 a).
  */
 export function WorkerCategoryFormDialog({
   row,
@@ -63,51 +71,70 @@ export function WorkerCategoryFormDialog({
   const { farms } = useCurrentUser();
   const selected = useSelectedFarm().farmId;
   const targetFarm = row?.farmId ?? farmId ?? selected;
-  const farmName = row?.farmName ?? farms.find((farm) => farm.id === targetFarm)?.name ?? '';
+  const farmName = farms.find((farm) => farm.id === targetFarm)?.name ?? '';
   const create = useCreateCatalogRow(workersSource);
   const update = useUpdateCatalogRow(workersSource);
-  const schedule = row?.schedule ?? null;
+  const schedule = row?.paySchedule ?? null;
   const [name, setName] = useState(row?.name ?? '');
   const similar = useSimilarNames('/worker-categories', targetFarm, name, row?.id);
   const [rate, setRate] = useState(fromQepik(row?.rate ?? null));
   const [rateFemale, setRateFemale] = useState(fromQepik(row?.rateFemale ?? null));
-  const [mode, setMode] = useState<Mode>(schedule?.mode ?? 'GENERAL');
+  const [mode, setMode] = useState<Mode>(
+    !schedule ? 'GENERAL' : 'everyDays' in schedule ? 'EVERY_N' : 'WEEKDAYS',
+  );
   const [everyDays, setEveryDays] = useState(
-    schedule?.mode === 'EVERY_N' ? String(schedule.everyDays) : '',
+    schedule && 'everyDays' in schedule ? String(schedule.everyDays) : '',
   );
   const [startDate, setStartDate] = useState(
-    schedule?.mode === 'EVERY_N' ? schedule.startDate : '',
+    schedule && 'everyDays' in schedule ? schedule.startOn : '',
   );
   const [weekdays, setWeekdays] = useState<number[]>(
-    schedule?.mode === 'WEEKDAYS' ? schedule.weekdays : [],
+    schedule && 'weekdays' in schedule ? schedule.weekdays : [],
   );
+  const f = (key: string) =>
+    t(`registry.catalog.workers.form.${key}` as 'registry.catalog.workers.form.name');
   const [nameError, setNameError] = useState<string>();
+  const [scheduleError, setScheduleError] = useState<string>();
+  const [startError, setStartError] = useState<string>();
 
   const everyDaysError =
     mode === 'EVERY_N' && everyDays !== '' && !isEveryDays(everyDays)
       ? t('registry.catalog.workers.form.everyDaysError')
       : undefined;
+  // The first day is prefilled with today and never sent empty (resolved Q315 a corrected).
+  const startEmpty = mode === 'EVERY_N' && startDate === '';
   const canSave =
     name.trim().length >= NAME_MIN &&
     targetFarm !== null &&
     isAmount(rate) &&
     (rateFemale === '' || isAmount(rateFemale)) &&
-    (mode !== 'EVERY_N' || isEveryDays(everyDays)) &&
+    (mode !== 'EVERY_N' || (isEveryDays(everyDays) && !startEmpty)) &&
     (mode !== 'WEEKDAYS' || weekdays.length > 0);
 
-  const fields = (): Omit<WorkerCategoryFields, 'farmId'> => ({
+  const fields = () => ({
     name: name.trim(),
     rate: toQepik(rate),
     rateFemale: rateFemale ? toQepik(rateFemale) : null,
-    schedule:
+    paySchedule:
       mode === 'EVERY_N'
-        ? { mode, everyDays: Number(everyDays), startDate: startDate || null }
+        ? { everyDays: Number(everyDays), startOn: startDate }
         : mode === 'WEEKDAYS'
-          ? { mode, weekdays: weekdays.toSorted((a, b) => a - b) }
+          ? { weekdays: weekdays.toSorted((a, b) => a - b) }
           : null,
   });
 
   const handleError = (error: unknown) => {
+    // The schedule is the Owner's (403) and held to its window (422): rule 3.10.5-pay-schedule (openapi).
+    if (isApiError(error) && error.rule === '3.10.5-pay-schedule') {
+      if (error.field === 'paySchedule.startOn') {
+        setStartError(f('startDateRange'));
+      } else {
+        setScheduleError(
+          f(error.code === 'FORBIDDEN_SCOPE' ? 'scheduleForbidden' : 'scheduleInvalid'),
+        );
+      }
+      return;
+    }
     if (isUniqueClash(error)) {
       const existing = catalogDuplicateSchema.safeParse(error.details).data?.existing;
       // From the plan drawer a live category goes into the line (P:16555, owner Q319 a).
@@ -140,18 +167,16 @@ export function WorkerCategoryFormDialog({
       );
     }
     if (!targetFarm) return;
-    return create.mutateAsync(
-      { farmId: targetFarm, ...fields() },
-      {
-        // A catalogue create toasts «Yadda saxlanıldı» (P:16555, owner Q203 a).
-        onSuccess: (saved) => {
-          toast.success(t('registry.catalog.saved'));
-          onCreated?.(saved.id);
-          onClose();
-        },
-        onError: handleError,
+    const created: WorkerCategoryFields = { farmId: targetFarm, payType: 'DAILY', ...fields() };
+    return create.mutateAsync(created, {
+      // A catalogue create toasts «Yadda saxlanıldı» (P:16555, owner Q203 a).
+      onSuccess: (saved) => {
+        toast.success(t('registry.catalog.saved'));
+        onCreated?.(saved.id);
+        onClose();
       },
-    );
+      onError: handleError,
+    });
   };
 
   const amountInput = (
@@ -173,9 +198,6 @@ export function WorkerCategoryFormDialog({
       )}
     </Field>
   );
-  const f = (key: string) =>
-    t(`registry.catalog.workers.form.${key}` as 'registry.catalog.workers.form.name');
-
   return (
     <CatalogFormModal
       title={t(row ? 'registry.catalog.editTitle.workers' : 'registry.catalog.newTitle.workers')}
@@ -230,12 +252,17 @@ export function WorkerCategoryFormDialog({
       </Field>
       {amountInput(f('rate'), f('ratePlaceholder'), rate, setRate, true)}
       {amountInput(f('rateFemale'), f('rateFemalePlaceholder'), rateFemale, setRateFemale, false)}
-      <Field label={f('schedule')} required>
+      <Field label={f('schedule')} required error={scheduleError}>
         {(control) => (
           <Select
             {...control}
             value={mode}
-            onChange={(event) => setMode(event.target.value as Mode)}
+            onChange={(event) => {
+              const next = event.target.value as Mode;
+              setMode(next);
+              setScheduleError(undefined);
+              if (next === 'EVERY_N' && startDate === '') setStartDate(today());
+            }}
           >
             {(['GENERAL', 'EVERY_N', 'WEEKDAYS'] as const).map((value) => (
               <option key={value} value={value}>
@@ -258,13 +285,21 @@ export function WorkerCategoryFormDialog({
               />
             )}
           </Field>
-          <Field label={f('startDate')} showOptional hint={f('startDateHint')}>
+          <Field
+            label={f('startDate')}
+            required
+            error={startError ?? (startEmpty ? f('startDateRequired') : undefined)}
+          >
             {(control) => (
               <Input
                 {...control}
                 type="date"
                 value={startDate}
-                onChange={(event) => setStartDate(event.target.value)}
+                onChange={(event) => {
+                  setStartDate(event.target.value);
+                  setStartError(undefined);
+                  setScheduleError(undefined);
+                }}
                 className="min-h-11"
               />
             )}
@@ -286,9 +321,12 @@ export function WorkerCategoryFormDialog({
                   key={day}
                   type="button"
                   aria-pressed={isOn}
-                  onClick={() =>
-                    setWeekdays(isOn ? weekdays.filter((item) => item !== day) : [...weekdays, day])
-                  }
+                  onClick={() => {
+                    setWeekdays(
+                      isOn ? weekdays.filter((item) => item !== day) : [...weekdays, day],
+                    );
+                    setScheduleError(undefined);
+                  }}
                   className={cn(
                     'cursor-pointer rounded-[8px] border px-[11px] py-[7px] text-label font-semibold pointer-coarse:min-h-11',
                     isOn

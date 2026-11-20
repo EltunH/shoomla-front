@@ -23,7 +23,15 @@ import type {
   workStatusSchema,
 } from './schemas';
 
-export type TaskType = z.infer<typeof taskTypeSchema>;
+/**
+ * A task type of field work: the parsed row, its unit's stored text (`unit`: the language-independent text the lines
+ * store and the rules compare, `unitStoredText`; null = observation) and its label (`unitLabel`: the unit row's short in
+ * the UI language, owner Q449 a), the base row's name by its label (`useTaskTypesQuery`).
+ */
+export type TaskType = z.output<typeof taskTypeSchema> & {
+  unit: string | null;
+  unitLabel: string | null;
+};
 export type WorkerCategory = z.infer<typeof workerCategorySchema>;
 export type Employee = z.infer<typeof employeeSchema>;
 export type CrewLine = z.infer<typeof crewLineSchema>;

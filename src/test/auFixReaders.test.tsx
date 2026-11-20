@@ -371,7 +371,8 @@ describe('BW8b1 unit text: the stored unit does not follow the UI language', () 
         name: new RegExp(t('registry.catalog.tasks.form.unit')),
       });
       await waitFor(() => expect(unit).toBeEnabled());
-      expect(unit.value).toBe('metr');
+      // BW8b4: the task names its unit by id (the same in az and en).
+      expect(unit.value).toBe('unit-metre');
       expect(selectedText(unit)).toBe('m');
       expect(texts(unit)).not.toContain('metr');
     });

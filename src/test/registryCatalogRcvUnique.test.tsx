@@ -95,11 +95,13 @@ describe('RCV-3 a name clash is 422 rule 3.10.5-unique (3.10-registry.md:93)', (
 
     const task = (await rows('/task-types?farmId=f1'))[0]!;
     expectUnique(
+      // BW8b4: the body is `CreateTaskTypeRequestDTO`; a base row clashes by its stored (English) name.
       await owner('POST', '/task-types', {
+        clientUuid: crypto.randomUUID(),
         farmId: 'f1',
         name: task.name,
-        unit: null,
-        group: 'GENERAL',
+        unitId: null,
+        workGroup: 'GENERAL',
         needsMaterial: false,
       }),
       task.name,

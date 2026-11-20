@@ -157,10 +157,10 @@ describe('RS2a status switch', () => {
       ).toBe('false'),
     );
     const crew = (await send('operator@shoomla.az', 'GET', '/worker-categories?farmId=f1'))
-      .data as { id: string; active: boolean; rate: number | null }[];
+      .data as { id: string; active: boolean; rate?: number | null }[];
     expect(crew.find((row) => row.id === 'wc-f1-goyler')?.active).toBe(false);
-    // The Operator's crew list carries no money (3.10-registry.md:68 ²).
-    expect(crew.every((row) => row.rate === null)).toBe(true);
+    // The Operator's crew list carries no money (3.10-registry.md:68 ²): openapi leaves the rate keys out (BW8b4).
+    expect(crew.every((row) => !('rate' in row))).toBe(true);
     await user.click(within(rowOf(table, 'Göylərdən')).getByRole('switch'));
     expect(await screen.findByText('Göylərdən — aktivləşdirildi')).toBeTruthy();
     expect(WORKER_CATEGORIES.find((row) => row.id === 'wc-f1-goyler')?.active).toBe(true);
@@ -323,12 +323,14 @@ describe('RS2a mock rules (AN-253, AN-256)', () => {
   });
 
   test('a stale `updatedAt` is 409; no `farmId` lists every held orchard', async () => {
+    // BW8b4: a PATCH names the row's orchard; «Bütün bağlar» asks `farmId=all` (openapi `farmId` required).
     const stale = await send('sahib@shoomla.az', 'PATCH', '/worker-categories/wc-f1-yigim', {
+      farmId: 'f1',
       updatedAt: '2000-01-01T00:00:00.000Z',
       active: true,
     });
     expect([stale.status, stale.error?.code]).toEqual([409, 'STALE_UPDATE']);
-    const all = (await send('sahib@shoomla.az', 'GET', '/worker-categories')).data as {
+    const all = (await send('sahib@shoomla.az', 'GET', '/worker-categories?farmId=all')).data as {
       farmId: string;
     }[];
     expect(new Set(all.map((row) => row.farmId))).toEqual(new Set(['f1', 'f2']));

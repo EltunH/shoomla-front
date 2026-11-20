@@ -1,37 +1,44 @@
-import { apiAllPages, apiRequest, farmScopeQuery, isApiError, queryRoots } from '@/shared/api';
-import { taskTypeCreatedSchema, taskTypeRowSchema } from '../schemas';
+import { apiAllPages, farmScopeQuery, isApiError, queryRoots } from '@/shared/api';
+import { taskTypeRowSchema } from '../schemas';
+import { orderTaskTypes, taskTypeName } from '../systemLabels';
 import type { TaskTypeFields, TaskTypeRow } from '../types';
-import { catalogApi, catalogKeys, useCreateWithUuid, type WithClientUuid } from './catalogApi';
+import { catalogApi } from './catalogApi';
+import { unitsSource } from './unitsApi';
 
 const api = catalogApi<TaskTypeRow, TaskTypeFields>('/task-types', taskTypeRowSchema);
 
 /**
- * «Reyestr › Əməliyyatlar» (AN-224): `GET /v1/task-types`, the list field work reads too (its own key, its own schema);
- * no `farmId` = the «Bütün bağlar» merge (AN-5). The legacy «Fertiqasiya (suvarma+dərman)» stays for old lines only and
- * is not a registry row (P:7616, AN-143 key). A write (a toggle, a norm, a switch, a rename, a new task) reaches field
- * work: the pickers, the journal names and groups, the complete dialog's material step and below-norm check; a
- * «+ Yeni vahid» written with a task is a units row.
+ * «Reyestr › Əməliyyatlar» (openapi `/v1/task-types`, BW8b4): the orchard's task types, the list field work reads too
+ * (its own key, its own schema); `farmId=all` = the «Bütün bağlar» merge (AN-5). The backend sends the unit by id: the
+ * list joins the units (a lookup, nothing counted), base rows first in the label map's order (AN-202). The legacy
+ * «Fertiqasiya (suvarma+dərman)» stays for old lines only and is not a registry row (P:7616, AN-143; no backend row,
+ * BW8g). A write (a toggle, a switch, a rename, a new task) reaches field work: the pickers, the journal names and
+ * groups, the complete dialog's material step.
  */
 export const tasksSource = {
   segment: 'tasks',
-  invalidates: [queryRoots.fieldWork, catalogKeys.tab('units')],
+  name: taskTypeName,
+  invalidates: [queryRoots.fieldWork],
   api: {
     ...api,
-    list: async (farmId: string | null, signal?: AbortSignal) =>
-      (await apiAllPages('/task-types', taskTypeRowSchema, farmScopeQuery(farmId), signal)).filter(
-        (row) => row.systemKey !== 'LEGACY_FERTIGATION',
-      ),
-    /** The created row with the «+ Yeni vahid» written with it (owner Q247 a). */
-    create: (body: WithClientUuid<TaskTypeFields>) =>
-      apiRequest('/task-types', taskTypeCreatedSchema, { method: 'POST', body }),
+    list: async (farmId: string | null, signal?: AbortSignal): Promise<TaskTypeRow[]> => {
+      const [tasks, units] = await Promise.all([
+        apiAllPages('/task-types', taskTypeRowSchema, farmScopeQuery(farmId), signal),
+        unitsSource.api.list(null, signal),
+      ]);
+      return orderTaskTypes(tasks.filter((row) => row.systemKey !== 'LEGACY_FERTIGATION')).map(
+        (task) => ({
+          ...task,
+          unit:
+            task.unitId === null ? null : (units.find((unit) => unit.id === task.unitId) ?? null),
+        }),
+      );
+    },
   },
 } as const;
 
-/** A 422 on the norm field (owner Q236 a): the backend refuses anything but empty or a number > 0. */
-export const isNormError = (error: unknown) =>
-  isApiError(error) && error.code === 'VALIDATION' && error.field === 'norm';
-
-/** «Yeni əməliyyat növü»: the created row with `createdUnit` (the shared create hook types the plain row). */
-export function useCreateTaskType() {
-  return useCreateWithUuid(tasksSource, tasksSource.api.create);
-}
+/** A 422 of a task type write: its rule (`3.10.5-unit`, `3.10.5-work-group`, …) and the field it blames. */
+export const taskRefusal = (error: unknown) =>
+  isApiError(error) && error.code === 'VALIDATION'
+    ? { rule: error.rule, field: error.field }
+    : undefined;

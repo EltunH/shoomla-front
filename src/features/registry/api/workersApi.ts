@@ -9,8 +9,8 @@ const api = catalogApi<WorkerCategoryRow, WorkerCategoryFields>(
 );
 
 /**
- * «Reyestr › Günəmuzd kateqoriyaları» (AN-253): `GET /v1/worker-categories`, the paged list field work reads for its
- * crew pickers (its own key, its own schema); no `farmId` = every held orchard («Bütün bağlar», AN-5). A write (create,
+ * «Reyestr › Günəmuzd kateqoriyaları» (openapi `/v1/worker-categories`, BW8b4): the paged list field work reads for its
+ * crew pickers (its own key, its own schema); `farmId=all` = every held orchard («Bütün bağlar», AN-5). A write (create,
  * edit, switch, delete) reaches the crew pickers, the attendance day-wage block and the wage balances (AN-256).
  */
 export const workersSource = {

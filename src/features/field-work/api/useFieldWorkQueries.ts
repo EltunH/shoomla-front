@@ -1,5 +1,9 @@
 import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
-import type { CompletePreviewRequest, JournalFilters, PlanRequest } from '../types';
+import type { TFunction } from 'i18next';
+import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import { taskTypeName, unitShort, unitStoredText, type Unit } from '@/features/registry';
+import type { CompletePreviewRequest, JournalFilters, PlanRequest, TaskType } from '../types';
 import { fieldWorkApi, fieldWorkKeys } from './fieldWorkApi';
 
 export function useJournalQuery(farmId: string | null, filters: JournalFilters, enabled = true) {
@@ -26,11 +30,34 @@ export function useEntryQuery(farmId: string, entryId: string) {
   });
 }
 
+/**
+ * The orchard's task types with their units (BW8b4): the unit by id from the units list (a lookup), its stored text for
+ * the rules and the lines (never a label: AU-fix) and its short label for the screens; a base row by its label (owner
+ * Q449 a, the plantings' variety pattern). Both texts follow a language switch through `select`.
+ */
 export function useTaskTypesQuery(farmId: string) {
+  const { t } = useTranslation();
+  const select = useCallback(
+    (rows: Awaited<ReturnType<typeof fieldWorkApi.taskTypes>>): TaskType[] =>
+      rows.map(({ unitRow, ...row }) => ({
+        ...row,
+        name: taskTypeName(row, t),
+        ...unitTexts(row.unitId, unitRow, t),
+      })),
+    [t],
+  );
   return useQuery({
     queryKey: fieldWorkKeys.catalogue(farmId, 'task-types'),
     queryFn: ({ signal }) => fieldWorkApi.taskTypes(farmId, signal),
+    select,
   });
+}
+
+/** A unit id's two texts; «—» for an id the units list does not hold (or a role that cannot read it). */
+function unitTexts(unitId: string | null, unit: Unit | null, t: TFunction) {
+  if (unitId === null) return { unit: null, unitLabel: null };
+  if (!unit) return { unit: '—', unitLabel: '—' };
+  return { unit: unitStoredText(unit), unitLabel: unitShort(unit, t) };
 }
 
 export function useWorkerCategoriesQuery(farmId: string) {

@@ -818,7 +818,12 @@ export function workCsvRows(farms: readonly { id: string; name: string }[], isOn
         entry.status === 'PENDING'
           ? ''
           : // The prototype stores the typed text with plain spaces (P:15240).
-            factText(entry, task?.unit ?? null, varietyName, az).replace(/\s+/g, ' '),
+            factText(
+              entry,
+              { text: task?.unit ?? null, label: task?.unit ?? null },
+              varietyName,
+              az,
+            ).replace(/\s+/g, ' '),
         az(`fieldWork.status.${entry.status}`),
         // The one stored crew text, as the «KİM» record cell (`w.crew`, P:14249; gate G-10); a line with no crew
         // (an observation) writes none (`w.crew||''`).

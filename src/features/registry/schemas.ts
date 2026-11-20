@@ -263,36 +263,46 @@ export const staffRowSchema = z
   }));
 
 /**
- * A day-labour category's pay schedule (AN-254): every N days from a start day, or on weekdays (0 = Sunday .. 6, the
- * prototype `cfgPayCat` P:7808-7824); null = the general schedule of «Tənzimləmələr».
+ * A day-labour category's pay schedule (AN-254; openapi `PayEveryDaysDTO` | `PayWeekdaysDTO`, BW8b4): every N days
+ * from a first day, or on weekdays (0 = Sunday .. 6, the prototype `cfgPayCat` P:7808-7824); null = the general
+ * schedule of «Tənzimləmələr».
  */
 export const payScheduleSchema = z
-  .discriminatedUnion('mode', [
-    z.object({ mode: z.literal('EVERY_N'), everyDays: z.number().int(), startDate: z.string() }),
-    z.object({ mode: z.literal('WEEKDAYS'), weekdays: z.array(z.number().int()) }),
+  .union([
+    z.object({ everyDays: z.number().int(), startOn: z.string() }),
+    z.object({ weekdays: z.array(z.number().int()) }),
   ])
   .nullable();
 
 /**
- * «Reyestr › Günəmuzd kateqoriyaları» (AN-253): `GET /v1/worker-categories`, the list the crew pickers read too. Every
- * row is the orchard's own (owner Q312 a: the backend seeds none); rates in qepik, null for a role without money; the
- * live relations (P:9896-9899).
+ * «Reyestr › Günəmuzd kateqoriyaları» (AN-253): openapi `WorkerCategoryResponseDTO` (BW8b4), the list the crew pickers
+ * read too. Every row is the orchard's own (owner Q312 a: the backend seeds none, no `systemKey`); rates in qepik, left
+ * out for a role without the finance read. The live relations (`entryCount`, `balance`, P:9896-9899) are not in the
+ * backend yet (BR-30, BR-25): the mock keeps sending them, a row without them shows «—» (owner Q494 a).
  */
-export const workerCategoryRowSchema = z.object({
-  id: z.string(),
-  farmId: z.string(),
-  farmName: z.string(),
-  name: z.string(),
-  kind: z.enum(['DAILY', 'MONTHLY']),
-  rate: z.number().int().nullable(),
-  rateFemale: z.number().int().nullable(),
-  schedule: payScheduleSchema,
-  active: z.boolean(),
-  systemKey: z.null(),
-  entryCount: z.number().int(),
-  balance: z.number().int().nullable(),
-  updatedAt: z.string(),
-});
+export const workerCategoryRowSchema: z.ZodType<
+  ApiSchemas['WorkerCategoryResponseDTO'] & {
+    entryCount?: number;
+    balance?: number | null;
+    /** The catalogue frame's base-row key: a category never has one (`CatalogRow`). */
+    systemKey: null;
+  }
+> = z
+  .object({
+    id: z.string(),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+    farmId: z.string(),
+    name: z.string(),
+    payType: z.enum(['DAILY', 'MONTHLY']),
+    rate: z.number().int().nullable().optional(),
+    rateFemale: z.number().int().nullable().optional(),
+    active: z.boolean(),
+    paySchedule: payScheduleSchema,
+    entryCount: z.number().int().optional(),
+    balance: z.number().int().nullable().optional(),
+  })
+  .transform((row) => ({ ...row, systemKey: null }));
 
 /** «Əlaqəli qeydlər — canlı» of a unit (AN-205): stock lines of every orchard by name or short (Q205 a, planned). */
 export const unitUsageSchema = z.object({ stockLines: z.number().int() });
@@ -337,39 +347,30 @@ export const varietyUsageSchema = z.object({
   parcels: z.number().int(),
 });
 
-/** A task type's group: what the field-work forms ask (P:7615, P:10853; AN-49). */
-export const taskGroupSchema = z.enum(['GENERAL', 'IRRIGATION', 'SPRAY_FERT']);
+/** A task type's group (openapi `workGroup`, W8 T-8.5a): what the field-work forms ask (P:7615, P:10853; AN-49). */
+export const taskGroupSchema = z.enum(['GENERAL', 'WATER', 'CHEMICAL']);
 
 /**
- * One task type row of «Reyestr › Əməliyyatlar» (AN-224): a row of `GET /v1/task-types?farmId`, the list field work
- * reads too (it strips the registry fields); no `farmId` = the «Bütün bağlar» merge by name. `unit` null = an
- * observation task; `needsMaterial` is this orchard's effective value (a «Dərman-gübrə» group always, P:7631);
- * `statusLocked`: a system row that is never switched off (HARVEST, FERTIGATION; owner Q239 a, planned). The hand norm
- * per head and day is this orchard's (`norm`), else another held orchard's (`inheritedNorm`); in the merge each
- * orchard's (`normByFarm`, AN-225). `median` of the last 10 completed lines (AN-226), `entryCount` = non-cancelled work
- * lines, `completedCount` = completed + partial ones (the unit lock, AN-227).
+ * One task type row of «Reyestr › Əməliyyatlar»: openapi `TaskTypeResponseDTO` (BW8b4), the list field work reads too
+ * (its own schema); `farmId=all` = the «Bütün bağlar» merge. The unit comes by id (null = an observation task);
+ * `locked` = a base row that is never switched off (HARVEST; FERTIGATION is a real switch, owner Q493 a / Q239 c). A
+ * base row (`systemKey`) is stored in English and shown through the label map (owner Q449 a). The hand norm, the
+ * median and the work-line counts are not in the backend (BR-29, BR-30): «—» (owner Q494 a).
  */
-export const taskTypeRowSchema = z.object({
+export const taskTypeRowSchema: z.ZodType<ApiSchemas['TaskTypeResponseDTO']> = z.object({
   id: z.string(),
-  name: z.string(),
-  unit: z.string().nullable(),
-  group: taskGroupSchema,
-  needsMaterial: z.boolean(),
-  systemKey: z.string().nullable(),
-  active: z.boolean(),
+  createdAt: z.string(),
   updatedAt: z.string(),
-  statusLocked: z.boolean(),
-  norm: z.number().nullable(),
-  inheritedNorm: z.object({ value: z.number(), farmName: z.string() }).nullable(),
-  normByFarm: z.array(z.object({ farmName: z.string(), value: z.number() })),
-  median: z.object({ value: z.number(), count: z.number().int() }).nullable(),
-  entryCount: z.number().int(),
-  completedCount: z.number().int(),
-});
-
-/** A created task type (AN-224): `createdUnit` = the «+ Yeni vahid» written with it (owner Q247 a). */
-export const taskTypeCreatedSchema = taskTypeRowSchema.extend({
-  createdUnit: z.object({ name: z.string(), short: z.string() }).nullable(),
+  farmId: z.string(),
+  systemKey: z.string().nullable(),
+  name: z.string(),
+  unitId: z.string().nullable(),
+  needsMaterial: z.boolean(),
+  workGroup: taskGroupSchema,
+  active: z.boolean(),
+  locked: z.boolean(),
+  pieceRateE4: z.number().int().nullable().optional(),
+  pieceUnit: z.enum(['TASK', 'TREE']).nullable(),
 });
 
 export const materialCategorySchema = z.enum(['INVENTORY', 'AGROCHEMICAL', 'SEEDLING']);
@@ -433,7 +434,10 @@ export const materialClearsSchema = z.object({
   fields: z.array(z.enum(['phi', 'reEntryHand', 'reEntryMachine', 'wash', 'doseNorm'])),
 });
 
-/** 409 DUPLICATE of a task type write: the existing row with its id (the plan drawer picks it, P:16562). */
+/**
+ * The details of a task type's 422 `3.10.5-unique`: the existing row with its id (the plan drawer picks it, P:16562).
+ * The backend sends none yet (BR-26): without them the field error names the typed text.
+ */
 export const taskTypeDuplicateSchema = z.object({
   existing: z.object({ id: z.string(), name: z.string(), active: z.boolean() }),
 });

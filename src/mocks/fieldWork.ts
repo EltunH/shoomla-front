@@ -1,4 +1,4 @@
-import type { TaskType, WorkEntry, WorkerCategory } from '@/features/field-work';
+import type { WorkEntry } from '@/features/field-work';
 import { MACHINES } from './machinery';
 import { varietyNameOf } from './plantings';
 
@@ -7,12 +7,15 @@ import { varietyNameOf } from './plantings';
 
 const FARMS = ['f1', 'f2'] as const;
 
+/** (mock) A task type's group as this mock stores it; the API answers openapi `workGroup` (handlers/taskTypes.ts). */
+export type TaskGroupRecord = 'GENERAL' | 'IRRIGATION' | 'SPRAY_FERT';
+
 type TaskSeed = [
   key: string,
   name: string,
   unit: string | null,
   needsMaterial: boolean,
-  group: TaskType['group'],
+  group: TaskGroupRecord,
 ];
 
 // Prototype base task types in the `taskDefs` order (P:7602-7616); the material need of the base list (P:7610).
@@ -33,29 +36,62 @@ const TASKS: TaskSeed[] = [
 ];
 
 /**
- * Every base row's key (AN-136: a base catalogue row is never renamed or deleted); the frontend reads HARVEST and the
- * two fertigation keys (AN-143, inferred). HARVEST and FERTIGATION are not switched off (owner Q239 a, planned).
+ * Every base row's key: the backend's (BE registry-seed.constant.ts:108-117, BW8b4); the legacy fertigation has no
+ * backend row (AN-143, BW8g). Only HARVEST is locked (BE registry.constant.ts:57-58): FERTIGATION is a real switch
+ * (owner Q493 a / Q239 c).
  */
 const SYSTEM_KEYS: Record<string, string> = {
-  spray: 'SPRAY',
+  spray: 'SPRAYING',
   irrigate: 'IRRIGATION',
   fertigation: 'FERTIGATION',
   fertigate: 'LEGACY_FERTIGATION',
   prune: 'PRUNING',
-  fertilize: 'FERTILIZE',
-  bury: 'BURY',
-  tie: 'TIE',
-  mow: 'MOW',
+  fertilize: 'FERTILIZING',
+  bury: 'POST_SETTING',
+  tie: 'TRELLIS_TYING',
+  mow: 'MOWING',
   harvest: 'HARVEST',
   scout: 'SCOUTING',
 };
-export const LOCKED_TASK_KEYS: readonly string[] = ['HARVEST', 'FERTIGATION'];
+export const LOCKED_TASK_KEYS: readonly string[] = ['HARVEST'];
+
+/**
+ * (mock) The English name the backend stores a base task type with (openapi example «Harvest»; the other texts are this
+ * mock's own, not verified against the seed file); the records keep the az name the other mocks join on (D-1).
+ */
+const TASK_API_NAMES: Record<string, string> = {
+  SPRAYING: 'Spraying',
+  IRRIGATION: 'Irrigation',
+  FERTIGATION: 'Fertigation',
+  PRUNING: 'Pruning',
+  FERTILIZING: 'Fertilizing',
+  POST_SETTING: 'Post setting',
+  TRELLIS_TYING: 'Trellis tying',
+  MOWING: 'Mowing',
+  HARVEST: 'Harvest',
+  SCOUTING: 'Scouting',
+};
+export const taskTypeApiName = (task: { systemKey: string | null; name: string }) =>
+  (task.systemKey ? TASK_API_NAMES[task.systemKey] : undefined) ?? task.name;
 
 /**
  * A task type as the mock backend stores it (RC5, AN-224 .. AN-227): one row per orchard with its own `active`,
- * `needsMaterial` (owner Q240 a) and hand norm per head and day (`norm`, null = none: the median works; Q236 a).
+ * `needsMaterial` (owner Q240 a), its unit as text (the other mocks read it; the API answers `unitId`) and a hand norm
+ * per head and day (`norm`: the complete preview's below-norm check reads it; not in the backend, BR-29).
  */
-export type TaskTypeRecord = TaskType & { updatedAt: string; norm: number | null };
+export type TaskTypeRecord = {
+  id: string;
+  createdAt: string;
+  farmId: string;
+  name: string;
+  unit: string | null;
+  needsMaterial: boolean;
+  systemKey: string | null;
+  group: TaskGroupRecord;
+  active: boolean;
+  updatedAt: string;
+  norm: number | null;
+};
 
 /** Base task types in every orchard (B-49: an empty orchard still lists them). */
 const TASK_FARMS = ['f1', 'f2', 'f3', 'f4', 'f5'] as const;
@@ -66,23 +102,26 @@ const SEED_NORMS: Record<string, number> = { 'tt-f2-spray': 25, 'tt-f2-bury': 15
 const taskRecord = (
   farmId: string,
   key: string,
-  [name, unit, needsMaterial, group]: [string, string | null, boolean, TaskType['group']],
+  [name, unit, needsMaterial, group]: [string, string | null, boolean, TaskGroupRecord],
   systemKey: string | null,
   norm: number | null = null,
+  createdAt = SEED_STAMP,
 ): TaskTypeRecord => ({
   id: `tt-${farmId}-${key}`,
+  createdAt,
   farmId,
   name,
   unit,
   needsMaterial,
   systemKey,
   group,
-  pieceRate: null,
-  pieceUnit: null,
   active: true,
   updatedAt: SEED_STAMP,
   norm,
 });
+/** (mock) The creation stamp of the n-th seeded user task type: the tab lists user rows by creation (AN-202). */
+const userStamp = (index: number) =>
+  new Date(Date.parse(SEED_STAMP) + index * 60_000).toISOString();
 
 /**
  * User task types (S-2): Quba's dg task with its own norm and an observation task (both unused: free delete); Şamaxı's
@@ -94,10 +133,25 @@ const seedTaskTypes = (): TaskTypeRecord[] => [
       taskRecord(farmId, key, fields, SYSTEM_KEYS[key] ?? null, SEED_NORMS[`tt-${farmId}-${key}`]),
     ),
   ),
-  taskRecord('f1', 'u-shade', ['Kölgələmə toru', 'metr', false, 'SPRAY_FERT'], null, 400),
-  taskRecord('f1', 'u-look', ['Baxış işi', null, false, 'GENERAL'], null),
-  taskRecord('f2', 'u-net', ['Tor çəkmə', 'metr', true, 'GENERAL'], null, 400),
-  taskRecord('f2', 'u-loosen', ['Torpaq yumşaltma', 'ha', false, 'GENERAL'], null, 1.5),
+  // A «Dərman-gübrə» task always needs material (openapi rule 3.10.5-work-group).
+  taskRecord(
+    'f1',
+    'u-shade',
+    ['Kölgələmə toru', 'metr', true, 'SPRAY_FERT'],
+    null,
+    400,
+    userStamp(1),
+  ),
+  taskRecord('f1', 'u-look', ['Baxış işi', null, false, 'GENERAL'], null, null, userStamp(2)),
+  taskRecord('f2', 'u-net', ['Tor çəkmə', 'metr', true, 'GENERAL'], null, 400, userStamp(3)),
+  taskRecord(
+    'f2',
+    'u-loosen',
+    ['Torpaq yumşaltma', 'ha', false, 'GENERAL'],
+    null,
+    1.5,
+    userStamp(4),
+  ),
 ];
 
 export const TASK_TYPES: TaskTypeRecord[] = seedTaskTypes();
@@ -117,8 +171,19 @@ export type PaySchedule =
   | { mode: 'EVERY_N'; everyDays: number; startDate: string }
   | { mode: 'WEEKDAYS'; weekdays: number[] };
 
-/** A day-labour category as the mock backend stores it (S3 RS2, AN-253): one row per orchard, user rows only. */
-export type WorkerCategoryRecord = WorkerCategory & {
+/**
+ * A day-labour category as the mock backend stores it (S3 RS2, AN-253): one row per orchard, user rows only; the other
+ * mocks read `kind` and `schedule`, the API answers openapi `payType` / `paySchedule` (handlers/workerCategories.ts).
+ */
+export type WorkerCategoryRecord = {
+  id: string;
+  createdAt?: string;
+  farmId: string;
+  name: string;
+  kind: 'DAILY' | 'MONTHLY';
+  rate: number | null;
+  rateFemale: number | null;
+  active: boolean;
   systemKey: null;
   schedule: PaySchedule | null;
   updatedAt: string;

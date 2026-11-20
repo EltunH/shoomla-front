@@ -336,6 +336,18 @@
           "chip": "Gülöyşə"
         }
       },
+      "tasks": {
+        "SPRAYING": "Dərmanlama",
+        "IRRIGATION": "Suvarma",
+        "FERTIGATION": "Fertiqasiya",
+        "PRUNING": "Budama",
+        "FERTILIZING": "Gübrələmə",
+        "POST_SETTING": "Parsinka basdırma",
+        "TRELLIS_TYING": "İplə bağlama",
+        "MOWING": "Ot biçini",
+        "HARVEST": "Məhsul yığımı",
+        "SCOUTING": "Scouting"
+      },
       "fincat": {
         "CROP_SALES": "Məhsul satışı",
         "SERVICES": "Xidmət",
@@ -916,8 +928,8 @@
         },
         "group": {
           "GENERAL": "Adi iş",
-          "IRRIGATION": "Suvarma",
-          "SPRAY_FERT": "Dərman-gübrə"
+          "WATER": "Suvarma",
+          "CHEMICAL": "Dərman-gübrə"
         },
         "observation": "müşahidə (kəmiyyətsiz)",
         "material": {
@@ -929,29 +941,15 @@
           "label": "Material tələbi: {{name}}"
         },
         "norm": {
-          "label": "Norma — adambaşı/gün: {{name}}",
-          "value": "{{value}} {{unit}}",
-          "inherited": "digər bağdan: {{value}} {{unit}}",
-          "none": "yoxdur — median işləyir",
-          "observation": "— müşahidə işi (kəmiyyətsiz)",
-          "byFarm": "{{farm}}: {{value}} {{unit}}",
-          "allFarmsNone": "— (bağ seçin — redaktə bağ-bağdır)",
-          "invalid": "Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5)."
+          "observation": "— müşahidə işi (kəmiyyətsiz)"
         },
         "systemRow": "sistem qeydi — söndürülmür",
         "detail": {
           "norm": "Norma — adambaşı/gün",
-          "normManual": "{{value}} {{unit}} — əl ilə (reyestr)",
-          "normNone": "yazılmayıb — son 10 qeydin medianı işləyir",
-          "normAllFarms": "bağ seçin — norma bağ-bağdır",
           "median": "Son 10 qeydin medianı",
-          "medianValue": "{{value}} {{unit}} · {{n}} qeyd",
-          "medianNone": "hesablanmır — ≥5 tamamlanmış qeyd lazımdır",
           "how": "Necə hesablanır",
           "howText": "adambaşı/gün = işin həcmi ÷ işləyən nəfər sayı; median — bu bağda bu iş növünün son 10 qeydinin ortanc dəyəri. Kişi və qadın AYRILMIR — gündəlik haqq cinsə görə fərqlidir, norma eynidir.",
-          "entries": "İş qeydləri",
-          "entryCount": "{{n}} qeyd",
-          "entriesNone": "qeyd yoxdur"
+          "entries": "İş qeydləri"
         },
         "form": {
           "name": "Ad",
@@ -966,8 +964,8 @@
           "group": "Qrup — formada nə soruşulur",
           "material": "Material tələbi",
           "norm": "Norma — adambaşı/gün (bu bağ üçün)",
-          "normPlaceholder": "məs. 400 — boşdursa son işlərin medianı işləyir",
-          "unitLock": "{{unit}} — dəyişmir: bu növdə {{n}} tamamlanmış iş var (köhnə faktlar, norma və haqq bu vahiddədir). Başqa vahid lazımdırsa, yeni iş növü yaradın."
+          "unitLocked": "Vahid dəyişdirilmir: bu növdə tamamlanmış iş var (köhnə faktlar, norma və haqq bu vahiddədir). Başqa vahid lazımdırsa, yeni iş növü yaradın.",
+          "workGroupError": "Bu qrupla olmur: dərman-gübrə işi material tələb edir, suvarma və dərman-gübrə işinin vahidi olmalıdır."
         },
         "duplicate": "«{{name}}» adlı əməliyyat növü artıq var — yenisi yaradılmadı.",
         "renameDuplicate": "Bu adda əməliyyat növü artıq var — ad dəyişilmədi.",
@@ -1114,7 +1112,10 @@
           "everyDaysPlaceholder": "məs. 10",
           "everyDaysError": "«Neçə gündən bir» 1–60 arası tam ədəd olmalıdır.",
           "startDate": "İlk ödəniş günü",
-          "startDateHint": "boşsa bu gün",
+          "startDateRequired": "İlk ödəniş gününü seçin.",
+          "startDateRange": "İlk ödəniş günü bu gündən ən çox 366 gün əvvəl, ən gec isə N gün sonra ola bilər.",
+          "scheduleForbidden": "Ödəniş qrafikini yalnız Sahib dəyişə bilər.",
+          "scheduleInvalid": "Ödəniş qrafiki qəbul olunmadı — sahələri yoxlayın.",
           "weekdays": "Hansı günlər",
           "dayLong": {
             "0": "Bazar",
@@ -1214,10 +1215,10 @@
         }
       },
       "windowOptions": {
+        "0": "Hamısı",
         "1": "Bu gün",
         "7": "Son 7 gün",
-        "30": "Son 30 gün",
-        "0": "Hamısı"
+        "30": "Son 30 gün"
       },
       "payPeriods": {
         "WEEKLY": "Həftəlik",
@@ -1225,13 +1226,13 @@
         "MONTHLY": "Aylıq"
       },
       "payDays": {
+        "0": "B.",
         "1": "B.e",
         "2": "Ç.a",
         "3": "Ç.",
         "4": "C.a",
         "5": "C.",
-        "6": "Ş.",
-        "0": "B."
+        "6": "Ş."
       },
       "salaryStart": {
         "allFarms": "Bağ seçin — hər bağın öz ayı",

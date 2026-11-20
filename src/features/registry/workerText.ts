@@ -8,7 +8,7 @@ export type Weekday = (typeof WEEKDAYS)[number];
 
 /** «Ödəniş tipi» (P:9775; owner Q320 b: no «Ayrı qiymət» in the backend, 3.10-registry.md:28). */
 export const workerKindText = (row: WorkerCategoryRow, t: TFunction) =>
-  t(`registry.catalog.workers.kind.${row.kind}`);
+  t(`registry.catalog.workers.kind.${row.payType}`);
 
 /** «Kişi» (P:8161-8164): «{n} ₼/gün», «—» without a rate (or masked); the app money format (owner Q308 a). */
 export const workerRateText = (row: WorkerCategoryRow, t: TFunction) =>
@@ -27,14 +27,14 @@ export const workerFemaleText = (row: WorkerCategoryRow, t: TFunction) =>
  * names, 0 = Bazar, sorted), else «ümumi».
  */
 export function workerScheduleText(
-  { schedule }: Pick<WorkerCategoryRow, 'schedule'>,
+  { paySchedule: schedule }: Pick<WorkerCategoryRow, 'paySchedule'>,
   t: TFunction,
 ) {
   if (!schedule) return t('registry.catalog.workers.schedule.general');
-  if (schedule.mode === 'EVERY_N') {
+  if ('everyDays' in schedule) {
     return t('registry.catalog.workers.schedule.everyN', {
       n: schedule.everyDays,
-      date: formatDate(schedule.startDate),
+      date: formatDate(schedule.startOn),
     });
   }
   return t('registry.catalog.workers.schedule.weekdays', {

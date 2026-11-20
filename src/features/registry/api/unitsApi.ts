@@ -1,4 +1,4 @@
-import { apiRequest } from '@/shared/api';
+import { apiRequest, queryRoots } from '@/shared/api';
 import { unitSchema, unitUsageSchema } from '../schemas';
 import { orderUnits } from '../systemLabels';
 import type { Unit, UnitFields } from '../types';
@@ -13,8 +13,8 @@ const api = catalogApi<Unit, UnitFields>('/units', unitSchema, 'organisation');
 
 export const unitsSource = {
   segment: 'units',
-  // The product rows show a unit's short (BW8b2).
-  invalidates: [catalogKeys.tab('products')],
+  // The product and task rows show a unit's short (BW8b2, BW8b4), field work its task units.
+  invalidates: [catalogKeys.tab('products'), catalogKeys.tab('tasks'), queryRoots.fieldWork],
   api: {
     ...api,
     list: async (farmId: string | null, signal?: AbortSignal) =>
@@ -27,3 +27,6 @@ export const unitsSource = {
       apiRequest(`${api.one(id)}/usage`, unitUsageSchema, signal ? { signal } : {}),
   },
 } as const;
+
+/** The organisation's units (every page), for another module's join by id (field work's task units, BW8b4). */
+export const readUnits = (signal?: AbortSignal) => unitsSource.api.list(null, signal);

@@ -66,10 +66,15 @@ const UNIT_STORED: Record<UnitKey, string> = {
   MANAT: '₼',
 };
 
+/** The stored text of a unit row (see `UNIT_STORED`): a system unit's old az text, a user unit's own name. */
+export function unitStoredText(unit: { systemKey: string | null; name: string }) {
+  const key = unitKey(unit.systemKey);
+  return key ? UNIT_STORED[key] : unit.name;
+}
+
 /** A text-unit picker's row: the stored text as the value, the label (`unitOption`) as the text. */
 export function unitTextOption(unit: UnitLike, t: TFunction) {
-  const key = unitKey(unit.systemKey);
-  return { value: key ? UNIT_STORED[key] : unit.name, label: unitOption(unit, t) };
+  return { value: unitStoredText(unit), label: unitOption(unit, t) };
 }
 
 /** The stored text of a system unit, for a form's default (see `UNIT_STORED`). */
@@ -268,3 +273,29 @@ export function finCategoryName(category: Named, t: TFunction) {
 
 export const orderFinCategories = <R extends Ordered>(rows: readonly R[]) =>
   systemFirst(rows, FIN_CATEGORY_KEYS);
+
+/**
+ * The backend's base task types (BE registry-seed.constant.ts:108-117) in the prototype's order (P:7602-7616). The
+ * legacy «Fertiqasiya (suvarma+dərman)» has no backend row (field work AN-143, BW8g): it is no registry row.
+ */
+const TASK_KEYS = [
+  'SPRAYING',
+  'IRRIGATION',
+  'FERTIGATION',
+  'PRUNING',
+  'FERTILIZING',
+  'POST_SETTING',
+  'TRELLIS_TYING',
+  'MOWING',
+  'HARVEST',
+  'SCOUTING',
+] as const;
+
+/** The name of a task type: a base row's label, else the stored name. */
+export function taskTypeName(task: Named, t: TFunction) {
+  const key = keyIn(TASK_KEYS, task.systemKey);
+  return key ? t(`registry.system.tasks.${key}`) : task.name;
+}
+
+export const orderTaskTypes = <R extends Ordered>(rows: readonly R[]) =>
+  systemFirst(rows, TASK_KEYS);

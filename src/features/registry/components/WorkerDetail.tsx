@@ -8,11 +8,12 @@ import { CatalogDetailRow, CatalogRelations } from './CatalogDetailDialog';
  * Detail body of a day-labour category (P:9891-9899; live W-5): Ödəniş tipi, the two rates as the row has them (owner
  * Q313 a: the row's current rates, not a seed text), «Qadın» «kişi qiyməti işlədilir» without its own, Mənbə (every
  * row is the orchard's own, Q312 a), then «İş qeydləri» (live lines with it in the crew) and «Balans» (negative =
- * «— veriləcək») from the backend (AN-253, AN-256).
+ * «— veriləcək»), not in the backend yet (BR-30, BR-25; AN-253, AN-256): «—» without them (owner Q494 a).
  */
 export function WorkerDetail({ row }: { row: WorkerCategoryRow }) {
   const { t } = useTranslation();
-  const balance = row.balance ?? 0;
+  // The live relations are not in the backend yet (BR-30, BR-25): a row without them shows «—» (owner Q494 a).
+  const { entryCount, balance } = row;
   return (
     <>
       <dl>
@@ -36,16 +37,20 @@ export function WorkerDetail({ row }: { row: WorkerCategoryRow }) {
           {
             label: t('registry.catalog.staff.detail.entries'),
             value:
-              row.entryCount > 0
-                ? t('registry.catalog.staff.detail.entryCount', { n: row.entryCount })
-                : t('registry.catalog.staff.detail.entriesNone'),
+              entryCount === undefined
+                ? '—'
+                : entryCount > 0
+                  ? t('registry.catalog.staff.detail.entryCount', { n: entryCount })
+                  : t('registry.catalog.staff.detail.entriesNone'),
           },
           {
             label: t('registry.catalog.staff.detail.balance'),
             value:
-              balance < 0
-                ? t('registry.catalog.staff.detail.balanceOwed', { amount: formatMoney(balance) })
-                : formatMoney(balance),
+              balance === undefined || balance === null
+                ? '—'
+                : balance < 0
+                  ? t('registry.catalog.staff.detail.balanceOwed', { amount: formatMoney(balance) })
+                  : formatMoney(balance),
           },
         ]}
       />
