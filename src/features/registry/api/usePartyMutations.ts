@@ -42,7 +42,7 @@ export function useDeletePartyMutation(farmId: string) {
 export function useImportPartiesMutation(farmId: string) {
   const invalidate = useInvalidateParties(farmId);
   return useMutation({
-    mutationFn: (body: PartyImportRequest) => partiesApi.importWrite(body),
+    mutationFn: (body: PartyImportRequest) => partiesApi.importParties(body),
     onSuccess: invalidate,
   });
 }

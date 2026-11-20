@@ -33,7 +33,32 @@ export const PARTY_IMPORT_FIELDS: Record<PartyType, readonly PartyImportField[]>
 };
 
 const BOM = '\uFEFF';
+// The backend's party template header (BE:src/modules/imports/imports.constant.ts:19) and its fields in that order.
 const HEADER = 'Ad;Növ;Telefon;Ünvan;VÖEN;Qeyd';
+const TEMPLATE_FIELDS: readonly PartyImportField[] = [
+  'name',
+  'nov',
+  'phone',
+  'addr',
+  'voen',
+  'note',
+];
+
+/** A cell holding «;», «"» or a line break goes quoted, «"» doubled (BE:src/modules/imports/utils/csv.helper.ts). */
+const csvCell = (value: string) =>
+  /[;"\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
+
+/**
+ * The mapped rows as the backend's template CSV (owner Q511 a): the header, then one line per row in order, so the
+ * backend's line N is row N - 2; a field the tab has not (the landowners' «Növ») stays empty.
+ */
+export const partyImportCsv = (rows: readonly Record<string, string | number>[]) =>
+  [
+    HEADER,
+    ...rows.map((row) =>
+      TEMPLATE_FIELDS.map((field) => csvCell(String(row[field] ?? ''))).join(';'),
+    ),
+  ].join('\n');
 
 /**
  * «Nümunə şablon (CSV)» files (owner Q164 a): the owner's own `sources/import-sablonlar/1-techizatcilar.csv` as it is;

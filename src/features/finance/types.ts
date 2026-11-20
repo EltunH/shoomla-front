@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import type { ApiBody } from '@/shared/api';
 import type {
   ageBucketSchema,
   balanceListSchema,
@@ -130,10 +131,8 @@ export type CashOperationKind = z.infer<typeof cashOperationKindSchema>;
 export type CashOperationPreview = z.infer<typeof cashOperationPreviewSchema>;
 export type CashOperation = z.infer<typeof cashOperationSchema>;
 export type OpeningBalance = z.infer<typeof openingBalanceSchema>;
-export type OpeningBalanceRequest = Pick<
-  OpeningBalance,
-  'farmId' | 'partyId' | 'direction' | 'amount' | 'businessDate' | 'note'
-> & { clientUuid: string };
+export type OpeningBalanceRequest = ApiBody<'/v1/finance/opening-balances', 'post'>;
+export type OpeningBalanceCancel = ApiBody<'/v1/finance/opening-balances/{id}/cancel', 'post'>;
 export type CashCountPreview = z.infer<typeof cashCountPreviewSchema>;
 export type CashCount = z.infer<typeof cashCountSchema>;
 export type WriteOffCategory = z.infer<typeof writeOffCategorySchema>;

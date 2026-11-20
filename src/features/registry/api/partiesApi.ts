@@ -4,23 +4,24 @@ import {
   apiPage,
   apiRequest,
   farmScopeQuery,
+  type ApiBody,
   type ApiQuery,
 } from '@/shared/api';
 import {
   partyDeleteImpactSchema,
   partyExportFileSchema,
-  partyImportDryRunSchema,
   partyImportResultSchema,
   partySchema,
   partySummarySchema,
 } from '../schemas';
 import type { CreatePartyRequest, PartyType, UpdatePartyRequest } from '../types';
 
-/** The mapped import rows of one tab (AN-197): each with its file line and its field cells. */
-export type PartyImportRequest = {
-  type: PartyType;
-  farmId: string;
-  rows: readonly Record<string, string | number>[];
+/**
+ * openapi `PartyImportRequestDTO` (`POST /v1/imports/parties`): the template CSV of one tab. `partyType` LANDOWNER is a
+ * mock extra until BR-27 (owner Q165 b); the backend takes SUPPLIER / CUSTOMER only.
+ */
+export type PartyImportRequest = Omit<ApiBody<'/v1/imports/parties', 'post'>, 'partyType'> & {
+  partyType: PartyType;
 };
 
 export const PAGE_SIZE = 20; // backend default page size (PLAN-registry: 20 / max 100)
@@ -68,6 +69,9 @@ export const partiesApi = {
   /** Every page of the active parties of one type (the pickers of other modules; R-25). */
   active: (farmId: string, type: PartyType, signal?: AbortSignal) =>
     apiAllPages('/parties', partySchema, { farmId, type, active: 'true' }, signal),
+  /** Every page of the farm's parties of every type, switched-off ones too (the opening balance names, owner Q514 a). */
+  farmAll: (farmId: string, signal?: AbortSignal) =>
+    apiAllPages('/parties', partySchema, { farmId }, signal),
   create: (body: CreatePartyRequest) =>
     apiRequest('/parties', partySchema, { method: 'POST', body }),
   update: (id: string, body: UpdatePartyRequest) =>
@@ -82,18 +86,15 @@ export const partiesApi = {
       query: { farmId },
       ...(signal ? { signal } : {}),
     }),
-  /** AN-197: the backend checks every row and writes nothing. */
-  importDryRun: (body: PartyImportRequest, signal?: AbortSignal) =>
-    apiRequest('/imports/parties', partyImportDryRunSchema, {
-      method: 'POST',
-      body: { ...body, dryRun: true },
-      ...(signal ? { signal } : {}),
-    }),
-  /** AN-198: all or nothing (owner Q160 b): the new rows created, the existing names skipped. */
-  importWrite: (body: PartyImportRequest) =>
+  /**
+   * `dryRun` checks every row and writes nothing; a write is all or nothing (owner Q160 b): a broken row refuses the
+   * file with 422 `IM-rows`, a name the farm holds is skipped.
+   */
+  importParties: (body: PartyImportRequest, signal?: AbortSignal) =>
     apiRequest('/imports/parties', partyImportResultSchema, {
       method: 'POST',
-      body: { ...body, dryRun: false },
+      body,
+      ...(signal ? { signal } : {}),
     }),
   /** AN-199: the tab's party list as a CSV file; `farmId` null = «Bütün bağlar» (`farmId=all`), every orchard of the user. */
   exportFile: (type: PartyType, farmId: string | null) =>

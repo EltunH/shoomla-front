@@ -8,6 +8,7 @@ import type {
   WriteOffRequest,
   CashCountRequest,
   CashOperationRequest,
+  OpeningBalanceCancel,
   OpeningBalanceRequest,
   ExpenseRequest,
   ExpenseRow,
@@ -227,8 +228,8 @@ export function useCreateOpeningBalanceMutation() {
 export function useCancelOpeningBalanceMutation() {
   const refresh = useFinanceRefresh();
   return useMutation({
-    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
-      financeApi.cancelOpeningBalance(id, reason),
+    mutationFn: ({ id, ...body }: OpeningBalanceCancel & { id: string }) =>
+      financeApi.cancelOpeningBalance(id, body),
     onSettled: (_data, error) => refresh(error),
   });
 }

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  apiAllPages,
   apiCommand,
   apiPage,
   apiRequest,
@@ -70,6 +71,7 @@ import type {
   CashbookFilters,
   CashOperationPreviewRequest,
   CashOperationRequest,
+  OpeningBalanceCancel,
   OpeningBalanceRequest,
   ExpenseFilters,
   ExpenseGroup,
@@ -440,18 +442,15 @@ export const financeApi = {
   /** AN-101 (inferred path). */
   createCashCount: (body: CashCountRequest) =>
     apiRequest('/cash-counts', cashCountSchema, { method: 'POST', body }),
-  /** AN-167 (inferred paths): «+ İlkin qalıq» of one farm, newest first; write; void with a reason. */
+  /** «+ İlkin qalıq» of one farm, every page, newest first (openapi); write; void with a reason. */
   openingBalances: (farmId: string, signal?: AbortSignal) =>
-    apiRequest('/parties/opening-balances', z.array(openingBalanceSchema), {
-      query: { farmId },
-      ...signalOption(signal),
-    }),
+    apiAllPages('/finance/opening-balances', openingBalanceSchema, { farmId }, signal),
   createOpeningBalance: (body: OpeningBalanceRequest) =>
-    apiRequest('/parties/opening-balances', openingBalanceSchema, { method: 'POST', body }),
-  cancelOpeningBalance: (id: string, reason: string) =>
-    apiRequest(`/parties/opening-balances/${encodeURIComponent(id)}/cancel`, openingBalanceSchema, {
+    apiRequest('/finance/opening-balances', openingBalanceSchema, { method: 'POST', body }),
+  cancelOpeningBalance: (id: string, body: OpeningBalanceCancel) =>
+    apiRequest(`/finance/opening-balances/${encodeURIComponent(id)}/cancel`, openingBalanceSchema, {
       method: 'POST',
-      body: { reason },
+      body,
     }),
   createCashOperation: (body: CashOperationRequest) =>
     apiRequest('/cash-operations', cashOperationSchema, { method: 'POST', body }),

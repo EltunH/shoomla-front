@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { ApiSchemas } from '@/shared/api';
 
 // Contract for the finance reads (backend 3.08 / 3.09, PLAN-finance FN-8, M0.4b; FINANCE_SPEC section 4). Names marked
 // (inferred) must be confirmed against openapi.json (docs/API_NEEDS.md AN-0). Every figure is computed by the backend.
@@ -694,19 +695,18 @@ export const financeEventSchema = z.object({
 
 /** `KS-` operation as `POST /v1/cash-operations` / `/{id}/cancel` answer it (FN-3, FN-5); names (inferred). */
 /**
- * «+ İlkin qalıq» (audit F-1): a party debt from before the system, `IN` they owe us, `OUT` we owe them. NOT IN BACKEND
- * YET (AN-167): paths and names inferred.
+ * «+ İlkin qalıq» (audit F-1): a party debt from before the system, openapi `OpeningBalanceResponseDTO`: RECEIVABLE
+ * the party owes us, PAYABLE we owe it. No party name (owner Q514 a: joined from the farm's parties, AN-288).
  */
-export const openingBalanceSchema = z.object({
+export const openingBalanceSchema: z.ZodType<ApiSchemas['OpeningBalanceResponseDTO']> = z.object({
   id: z.string(),
   farmId: z.string(),
   partyId: z.string(),
-  partyName: z.string(),
-  direction: z.enum(['IN', 'OUT']),
+  direction: z.enum(['RECEIVABLE', 'PAYABLE']),
   amount: z.number().int(),
   businessDate: z.string(),
   note: z.string().nullable(),
-  status: z.enum(['ACTIVE', 'VOID']),
+  status: z.enum(['CONFIRMED', 'VOID']),
   voidReason: z.string().nullable(),
 });
 

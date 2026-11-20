@@ -170,32 +170,6 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'BW8c',
     note: 'not in the contract',
   },
-  {
-    op: 'POST /v1/imports/parties',
-    key: 'rows',
-    kind: 'body',
-    slice: 'BW8c',
-    note: 'body key `rows` is not in the request DTO',
-  },
-  {
-    op: 'POST /v1/imports/parties',
-    key: 'type',
-    kind: 'body',
-    slice: 'BW8c',
-    note: 'body key `type` is not in the request DTO',
-  },
-  {
-    op: 'POST /v1/parties/opening-balances',
-    kind: 'route',
-    slice: 'BW8c',
-    note: 'not in the contract (AN-167)',
-  },
-  {
-    op: 'POST /v1/parties/opening-balances/{id}/cancel',
-    kind: 'route',
-    slice: 'BW8c',
-    note: 'not in the contract',
-  },
   // BW8d: farm scope, settings, users
   {
     op: 'PATCH /v1/farm-settings',

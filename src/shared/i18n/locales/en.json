@@ -614,14 +614,12 @@
       "voen": "Tax ID",
       "note": "Note"
     },
-    "importErrors": {
-      "NAME_SHORT": "name empty or too short",
-      "NAME_LONG": "name longer than 120 characters",
-      "DUPLICATE_IN_FILE": "name repeated in the file",
-      "KIND_INVALID": "«Type» can only be Individual or Legal: {{value}}",
-      "PHONE_INVALID": "phone is not valid: {{value}}",
-      "NAME_TAKEN": "this name belongs to another party"
+    "importRowError": "«{{column}}»: {{message}}",
+    "importSkip": {
+      "REPEATED": "repeated in the file"
     },
+    "importFormat": "The file is not the template — line {{line}}",
+    "importTooLarge": "The file is too large (over 100 KB) — split it and import the parts one by one",
     "importDone": "Import: {{created}} new, {{skipped}} skipped",
     "importInfo": "Duplicate rule: a row whose name already exists on this orchard is skipped and the existing record does not change. All or nothing: if even one row is an ERROR, nothing is written — fix the file first.",
     "export": "Export",
@@ -3623,6 +3621,7 @@
         "dateEmpty": "Enter the date",
         "dateFuture": "The date cannot be in the future",
         "duplicate": "This party already has an opening balance ({{amount}}) — cancel it first",
+        "taken": "This party already has an opening balance this way — cancel it first",
         "locked": "This date is in a closed period"
       },
       "close": "Close",

@@ -677,30 +677,31 @@ export type PartyOpening = {
 };
 
 /**
- * «+ İlkin qalıq» (audit F-1, AN-167 inferred): a party debt from before the system, written from the Kassa. `IN` = the
- * party owes us, `OUT` = we owe it; one active per farm + direction + party; a void keeps the row with its reason.
+ * «+ İlkin qalıq» (audit F-1): a party debt from before the system, written from the Kassa, as openapi
+ * `OpeningBalanceResponseDTO` + the mock's `createdAt` (the list order). RECEIVABLE = the party owes us, PAYABLE = we
+ * owe it; one CONFIRMED per farm + direction + party; a void keeps the row with its reason.
  */
 export type OpeningBalance = {
   id: string;
   farmId: string;
   partyId: string;
-  direction: 'IN' | 'OUT';
+  direction: 'RECEIVABLE' | 'PAYABLE';
   amount: number;
   businessDate: string;
   note: string | null;
-  status: 'ACTIVE' | 'VOID';
+  status: 'CONFIRMED' | 'VOID';
   voidReason: string | null;
   createdAt: string;
 };
 
-/** The ledger openings of the active user-written opening balances, signed like the balance. */
+/** The ledger openings of the live user-written opening balances, signed like the balance. */
 export const activeOpenings = (rows: readonly OpeningBalance[]): PartyOpening[] =>
   rows
-    .filter((row) => row.status === 'ACTIVE')
+    .filter((row) => row.status === 'CONFIRMED')
     .map((row) => ({
       partyId: row.partyId,
       farmId: row.farmId,
-      amount: row.direction === 'IN' ? row.amount : -row.amount,
+      amount: row.direction === 'RECEIVABLE' ? row.amount : -row.amount,
       businessDate: row.businessDate,
     }));
 

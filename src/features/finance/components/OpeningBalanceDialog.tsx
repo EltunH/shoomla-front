@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { useFarmLockDates, useSelectedFarm } from '@/features/farm-scope';
 import { todayIso } from '@/features/plantings';
-import { usePartyPickerQuery } from '@/features/registry';
+import { usePartyNamesQuery, usePartyPickerQuery } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
@@ -19,6 +19,8 @@ import { financePermissions } from '../permissions';
 import type { OpeningBalance } from '../types';
 
 type Direction = OpeningBalance['direction'];
+/** The backend's refusal of a second live record of a farm × party × direction (openapi POST description). */
+const PAIR_TAKEN = '3.9.5-opening-balance';
 
 const REASON_MIN = 3;
 // Prototype control sizes (live S-3, S-4, S-6): 44px, radius 9, 14px; labels 12px / 600.
@@ -58,7 +60,7 @@ function parseManat(text: string): number | null {
 type OpeningBalanceDialogProps = {
   farmId: string;
   farmName: string;
-  /** Alacaq opens on «Bizə borcludur», Verəcək on «Biz borcluyuq» (P:15913). */
+  /** Alacaq opens on «Bizə borcludur» (RECEIVABLE), Verəcək on «Biz borcluyuq» (PAYABLE) (P:15913). */
   initialDirection: Direction;
   onClose: () => void;
 };
@@ -83,7 +85,13 @@ export function OpeningBalanceDialog({
   const [clientUuid, setClientUuid] = useState(() => crypto.randomUUID());
   const [cancelling, setCancelling] = useState<OpeningBalance | null>(null);
   const [reason, setReason] = useState('');
+  // The pair the backend refused as taken (a record the list did not show yet), until the party or direction changes.
+  const [taken, setTaken] = useState<{ partyId: string; direction: Direction } | null>(null);
   const list = useOpeningBalancesQuery(farmId);
+  // The rows carry the party id only: the name from the farm's parties, switched-off ones too (owner Q514 a, AN-288).
+  const names = usePartyNamesQuery(farmId);
+  const nameOf = (id: string) =>
+    names.data ? (names.data.find((item) => item.id === id)?.name ?? '—') : '';
   const customers = usePartyPickerQuery(farmId, 'CUSTOMER');
   const suppliers = usePartyPickerQuery(farmId, 'SUPPLIER');
   const landowners = usePartyPickerQuery(farmId, 'LANDOWNER');
@@ -93,13 +101,13 @@ export function OpeningBalanceDialog({
   const inFlight = useInFlight();
 
   const parties =
-    direction === 'IN'
+    direction === 'RECEIVABLE'
       ? (customers.data ?? [])
       : [...(suppliers.data ?? []), ...(landowners.data ?? [])];
   const amount = parseManat(amountText);
   const rows = list.data ?? [];
   const twin = rows.find(
-    (row) => row.status === 'ACTIVE' && row.partyId === partyId && row.direction === direction,
+    (row) => row.status === 'CONFIRMED' && row.partyId === partyId && row.direction === direction,
   );
   // The first unmet rule, shown live from the open like the prototype (P:15896, live B1-4).
   // No list, or a list whose re-read failed: the duplicate check cannot run (gate G-4, R2-1).
@@ -116,9 +124,11 @@ export function OpeningBalanceDialog({
               ? t('finance.opening.errors.dateFuture')
               : twin
                 ? t('finance.opening.errors.duplicate', { amount: formatMoney(twin.amount) })
-                : lockDate !== null && date <= lockDate
-                  ? t('finance.opening.errors.locked')
-                  : null;
+                : taken?.partyId === partyId && taken.direction === direction
+                  ? t('finance.opening.errors.taken')
+                  : lockDate !== null && date <= lockDate
+                    ? t('finance.opening.errors.locked')
+                    : null;
 
   const switchDirection = (next: Direction) => {
     setDirection(next);
@@ -134,7 +144,8 @@ export function OpeningBalanceDialog({
         direction,
         amount,
         businessDate: date,
-        note: note.trim() || null,
+        // An optional key the backend does not take as null: left out when empty.
+        ...(note.trim() ? { note: note.trim() } : {}),
         clientUuid,
       },
       {
@@ -146,7 +157,10 @@ export function OpeningBalanceDialog({
           setNote('');
           setClientUuid(crypto.randomUUID());
         },
-        onError: (failure) => toast.error(t(errorMessageKey(failure))),
+        onError: (failure) => {
+          if (isApiError(failure) && failure.rule === PAIR_TAKEN) setTaken({ partyId, direction });
+          else toast.error(t(errorMessageKey(failure)));
+        },
       },
     );
   };
@@ -154,7 +168,7 @@ export function OpeningBalanceDialog({
   const confirmCancel = () => {
     if (!cancelling || reason.trim().length < REASON_MIN) return;
     return cancel.mutateAsync(
-      { id: cancelling.id, reason: reason.trim() },
+      { id: cancelling.id, farmId: cancelling.farmId, reason: reason.trim() },
       {
         onSuccess: () => {
           toast.success(t('finance.opening.cancelled'));
@@ -201,7 +215,7 @@ export function OpeningBalanceDialog({
           <div className="flex flex-col gap-3">
             <p className="text-[13px] font-semibold text-ink">
               {t('finance.opening.cancelTitle', {
-                party: cancelling.partyName,
+                party: nameOf(cancelling.partyId),
                 amount: formatMoney(cancelling.amount),
               })}
             </p>
@@ -252,7 +266,7 @@ export function OpeningBalanceDialog({
                 {t('finance.opening.direction')}
               </p>
               <div className="flex gap-2">
-                {(['IN', 'OUT'] as const).map((value) => (
+                {(['RECEIVABLE', 'PAYABLE'] as const).map((value) => (
                   <button
                     key={value}
                     type="button"
@@ -265,13 +279,15 @@ export function OpeningBalanceDialog({
                         : 'border-border bg-surface text-ink-2',
                     )}
                   >
-                    {t(value === 'IN' ? 'finance.opening.in' : 'finance.opening.out')}
+                    {t(value === 'RECEIVABLE' ? 'finance.opening.in' : 'finance.opening.out')}
                   </button>
                 ))}
               </div>
             </div>
             <Field
-              label={t(direction === 'IN' ? 'finance.opening.partyIn' : 'finance.opening.partyOut')}
+              label={t(
+                direction === 'RECEIVABLE' ? 'finance.opening.partyIn' : 'finance.opening.partyOut',
+              )}
               size="compact"
               required
             >
@@ -384,11 +400,11 @@ export function OpeningBalanceDialog({
                   )}
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-semibold text-ink">{row.partyName}</p>
+                    <p className="text-[13px] font-semibold text-ink">{nameOf(row.partyId)}</p>
                     <p className="text-[11.5px] text-muted">
                       {[
                         t(
-                          row.direction === 'IN'
+                          row.direction === 'RECEIVABLE'
                             ? 'finance.opening.rowIn'
                             : 'finance.opening.rowOut',
                         ),
@@ -405,7 +421,7 @@ export function OpeningBalanceDialog({
                   <span className="text-[13px] font-bold whitespace-nowrap text-ink tnum">
                     {formatMoney(row.amount)}
                   </span>
-                  {row.status === 'ACTIVE' && (
+                  {row.status === 'CONFIRMED' && (
                     <button
                       type="button"
                       onClick={() => {

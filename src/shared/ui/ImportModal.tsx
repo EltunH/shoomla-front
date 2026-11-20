@@ -29,6 +29,8 @@ export type ImportDryRun<E extends ImportRowError = ImportRowError> = {
     line: number;
     status: ImportRowStatus;
     error: E | null;
+    /** Why a fine row is skipped, when the badge alone does not say it (a name an earlier line holds). */
+    note?: string | null;
     values: Record<string, string>;
   }[];
   counts: { new: number; unchanged: number; error: number; writable: number };
@@ -47,6 +49,8 @@ type ImportModalProps<E extends ImportRowError> = {
   dryRun: (rows: ImportRowInput[], signal: AbortSignal) => Promise<ImportDryRun<E>>;
   /** The text of a row error, with its raw value. */
   errorText: (error: E) => string;
+  /** The text of a failed dry run or write; null or absent: the shared error text. */
+  failureText?: (error: unknown) => string | null;
   /** The write (AN-198); it toasts its own result. The modal closes when it resolves; a failure toasts here. */
   save: (rows: ImportRowInput[]) => Promise<unknown>;
   /** The note under the preview (P:4680). */
@@ -83,6 +87,7 @@ export function ImportModal<E extends ImportRowError>({
   dryRunKey,
   dryRun,
   errorText,
+  failureText,
   save,
   info,
   onClose,
@@ -142,7 +147,7 @@ export function ImportModal<E extends ImportRowError>({
       try {
         await save(JSON.parse(payload) as ImportRowInput[]);
       } catch (error) {
-        toast.error(t(errorMessageKey(error)));
+        toast.error(failureText?.(error) ?? t(errorMessageKey(error)));
         // A refused write (the data changed meanwhile) shows the backend's new answer.
         void preview.refetch();
         return;
@@ -320,7 +325,9 @@ export function ImportModal<E extends ImportRowError>({
             </div>
             {preview.isError ? (
               <p className="mt-[7px] text-badge font-semibold text-danger-strong">
-                {t('importModal.dryRunError', { message: t(errorMessageKey(preview.error)) })}
+                {t('importModal.dryRunError', {
+                  message: failureText?.(preview.error) ?? t(errorMessageKey(preview.error)),
+                })}
               </p>
             ) : (
               // The row list (P:4671-4679): at most 230px high, then it scrolls.
@@ -355,6 +362,12 @@ export function ImportModal<E extends ImportRowError>({
                         <span className="font-semibold text-danger-strong">
                           {' — '}
                           {errorText(row.error)}
+                        </span>
+                      )}
+                      {row.note && (
+                        <span className="text-subtle">
+                          {' — '}
+                          {row.note}
                         </span>
                       )}
                     </span>

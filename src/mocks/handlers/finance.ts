@@ -55,7 +55,7 @@ import { parcelFigures } from '../land';
 import { MACHINES } from '../machinery';
 import { lineValue, materialOf } from '../materials';
 import { harvestDoneOn, VARIETIES, withCounts } from '../plantings';
-import { apiError, noContent, ok, page } from '../respond';
+import { apiError, noContent, ok, page, paged } from '../respond';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm, userFromRequest } from '../session';
 import { taraMoveBody, taraMoveRefusal, writeTaraMove } from './tara';
 
@@ -3875,18 +3875,19 @@ const paymentBlock = (covered: number) =>
   apiError(423, 'LOCKED', 'Record has payments', { rule: '3.9.5-named', details: { covered } });
 
 const OPENING_REASON = 3;
+// openapi `CreateOpeningBalanceRequestDTO` (note optional, not nullable, at most 2000) and `VoidFinanceRequestDTO`.
 const openingBody = z.object({
+  clientUuid: z.string(),
   farmId: z.string(),
   partyId: z.string(),
-  direction: z.enum(['IN', 'OUT']),
+  direction: z.enum(['RECEIVABLE', 'PAYABLE']),
   amount: z.number().int().positive(),
   businessDate: z.iso.date(),
-  note: z.string().max(200).nullish(),
-  clientUuid: z.string(),
+  note: z.string().max(2000).optional(),
 });
-/** Customers owe us (IN); suppliers and landowners are owed (OUT), as the prototype's party list (P:15893). */
-const OPENING_TYPES = { IN: ['CUSTOMER'], OUT: ['SUPPLIER', 'LANDOWNER'] } as const;
-const openingRow = (row: OpeningBalance) => ({ ...row, partyName: partyName(row.partyId) ?? '' });
+const openingCancelBody = z.object({ farmId: z.string(), reason: z.string().max(200) });
+/** The answer: openapi `OpeningBalanceResponseDTO` (no party name, no `createdAt`). */
+const openingRow = ({ createdAt: _createdAt, ...row }: OpeningBalance) => row;
 
 /**
  * The date fix limits of a record (AN-108 extension, inferred), null when it takes none: every finance record that
@@ -4294,19 +4295,26 @@ export function mayaExplainCsvRows(farmIds: string[], withFarm: boolean): string
 }
 
 export const financeHandlers = [
-  // AN-167 (inferred paths): «+ İlkin qalıq» list of one farm, newest first.
-  http.get(`${v1}/parties/opening-balances`, ({ request }) => {
+  // openapi `GET /v1/finance/opening-balances`: one farm's records, void ones too, newest first, paged.
+  http.get(`${v1}/finance/opening-balances`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
     const farmId = askedFarmId(request) ?? '';
     if (!inUserScope(request, farmId)) return outOfScope();
+    const params = new URL(request.url).searchParams;
     const rows = db.openingBalances
-      .filter((row) => row.farmId === farmId)
+      .filter(
+        (row) =>
+          row.farmId === farmId &&
+          (!params.has('partyId') || row.partyId === params.get('partyId')) &&
+          (!params.has('status') || row.status === params.get('status')),
+      )
       .toSorted((a, b) => b.createdAt.localeCompare(a.createdAt));
-    return ok(rows.map(openingRow));
+    return paged(rows.map(openingRow), request);
   }),
 
-  http.post(`${v1}/parties/opening-balances`, async ({ request }) => {
+  // openapi `POST /v1/finance/opening-balances` (BE opening-balance.service.ts:45-107).
+  http.post(`${v1}/finance/opening-balances`, async ({ request }) => {
     const denied = guard(request, WRITERS);
     if (denied) return denied;
     const body = openingBody.safeParse(await request.json());
@@ -4317,26 +4325,26 @@ export const financeHandlers = [
     );
     if (retry) return ok(openingRow(retry), 201);
     if (!inUserScope(request, data.farmId)) return outOfScope();
-    const party = db.parties.find(
-      (item) => item.id === data.partyId && item.farmId === data.farmId,
-    );
-    const types: readonly string[] = OPENING_TYPES[data.direction];
-    if (!party || !types.includes(party.type)) return fieldError('partyId', '3.10.5-fk');
     if (data.businessDate > todayIso()) return fieldError('businessDate', '3.0.9-3');
+    // A live, active party of the farm, of any type (openapi `partyId`).
+    const party = db.parties.find(
+      (item) => item.id === data.partyId && item.farmId === data.farmId && item.active,
+    );
+    if (!party) return fieldError('partyId', '3.10.5-fk');
+    if (isLocked(data.farmId, data.businessDate)) return locked([data.farmId], data.businessDate);
     const twin = db.openingBalances.find(
       (row) =>
-        row.status === 'ACTIVE' &&
+        row.status === 'CONFIRMED' &&
         row.farmId === data.farmId &&
         row.partyId === data.partyId &&
         row.direction === data.direction,
     );
     if (twin) {
-      return apiError(422, 'VALIDATION', 'An active opening exists', {
-        rule: 'opening-duplicate',
-        details: { field: 'partyId', amount: twin.amount },
+      return apiError(422, 'VALIDATION', 'The party already has a live opening balance', {
+        rule: '3.9.5-opening-balance',
+        details: { field: 'direction', openingId: twin.id },
       });
     }
-    if (isLocked(data.farmId, data.businessDate)) return locked([data.farmId], data.businessDate);
     const row: OpeningBalance = {
       id: `ob-${String(db.openingBalances.length + 1)}`,
       farmId: data.farmId,
@@ -4345,7 +4353,7 @@ export const financeHandlers = [
       amount: data.amount,
       businessDate: data.businessDate,
       note: data.note?.trim() || null,
-      status: 'ACTIVE',
+      status: 'CONFIRMED',
       voidReason: null,
       createdAt: new Date().toISOString(),
     };
@@ -4354,16 +4362,27 @@ export const financeHandlers = [
     return ok(openingRow(row), 201);
   }),
 
-  http.post(`${v1}/parties/opening-balances/:id/cancel`, async ({ request, params: path }) => {
+  // openapi `POST /v1/finance/opening-balances/{id}/cancel` (BE opening-balance.service.ts:117-148): the row's farm
+  // (another farm 404), the lock (423), void already 409, a deleted party 422 `3.8.5-party`.
+  http.post(`${v1}/finance/opening-balances/:id/cancel`, async ({ request, params: path }) => {
     const denied = guard(request, WRITERS);
     if (denied) return denied;
-    const body = cancelBody.safeParse(await request.json());
+    const body = openingCancelBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const row = db.openingBalances.find((item) => item.id === path.id);
-    if (!row || !inUserScope(request, row.farmId)) return apiError(404, 'NOT_FOUND', 'No opening');
-    if (row.status === 'VOID') return apiError(409, 'STALE_UPDATE', 'Already void');
     const reason = body.data.reason.trim();
     if (reason.length < OPENING_REASON) return fieldError('reason');
+    const row = db.openingBalances.find(
+      (item) => item.id === path.id && item.farmId === body.data.farmId,
+    );
+    if (!row || !inUserScope(request, row.farmId)) return apiError(404, 'NOT_FOUND', 'No opening');
+    if (isLocked(row.farmId, row.businessDate)) return locked([row.farmId], row.businessDate);
+    if (row.status === 'VOID') return apiError(409, 'STALE_UPDATE', 'Already void');
+    if (!db.parties.some((party) => party.id === row.partyId)) {
+      return apiError(422, 'VALIDATION', 'The party is deleted', {
+        rule: '3.8.5-party',
+        details: { field: 'partyId' },
+      });
+    }
     const voided: OpeningBalance = { ...row, status: 'VOID', voidReason: reason };
     db.openingBalances = db.openingBalances.map((item) => (item.id === row.id ? voided : item));
     return ok(openingRow(voided));

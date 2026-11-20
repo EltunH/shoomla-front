@@ -222,7 +222,8 @@ test('B-8, B-10, I-13, I-15: typed text maps at once: caption, six fields, named
     'Qeyd=— yoxdur',
   ]);
   await paste(
-    'Ad;Növ;Telefon\nYeni Alıcı MMC;Hüquqi;+994 50 111 22 33\nBakı Marketləri ASC;;+994 1\nX;;',
+    // Two XƏTA rows on the backend's rules (BW8c2, Q511 a): a customer «Növ» not Fiziki / Hüquqi (BR-28), no name.
+    'Ad;Növ;Telefon\nYeni Alıcı MMC;Hüquqi;+994 50 111 22 33\nYanlış Növlü;Topdan;+994 1\n;Fiziki;',
   );
   expect(within(dialog).getByText(CAPTION)).toBeInTheDocument();
   expect(mapping(dialog)).toEqual([

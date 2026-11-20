@@ -4,6 +4,10 @@
 // filled: no YENİLƏMƏ), Q161 b / Q162 a (hidden without party write and in «Bütün bağlar»: IM1a tests; the mock still
 // refuses), Q165 b (landowner import), Q167 a (customers «Növ» Fiziki / Hüquqi), Q168 a (the form's name rule, 120),
 // Q169 a (one leading «'» dropped). The mock (MSW) is the backend: every status, error and count comes from it.
+// BW8c2 (owner Q511 a, Q442 b «the mock follows the backend contract»): the rules are the backend's
+// (BE:src/modules/imports/services/party-import.service.ts): a name, each text at most 200, the customer «Növ» Fiziki /
+// Hüquqi (BR-28 mock extra); a name the orchard holds, of any type, or an earlier line holds, is skipped (OQ2 §49
+// Z-17). The prototype's name 2..120, phone and «another type = XƏTA» rules are gone (owner question Q542).
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http } from 'msw';
 import { db } from '@/mocks/db';
@@ -46,53 +50,31 @@ test('B-1 .. B-6, I-2 .. I-5, I-7 .. I-11, I-14: the rules, counts, badges, the 
   paste(
     [
       HEAD,
-      `${'A'.repeat(121)};;`,
-      `${'B'.repeat(120)};;`,
+      `${'A'.repeat(201)};;`,
+      `${'B'.repeat(200)};;`,
       'C;;',
       '   ;Fiziki;',
-      'Ab;;',
-      'Ab;;',
-      'ab;;',
-      'Cüt Ad;Şirkət;',
-      'Cüt Ad;;',
       'Kiçik növ;hüquqi;',
       'FİZİKİ böyük;FİZİKİ;',
-      'Dörd rəqəm;;12-34',
-      'Beş rəqəm;;(050) 1-2',
-      'Hərfli tel;;+994 50 ABC',
-      'Nöqtəli tel;;050.123.45.67',
+      'Cüt Ad;Şirkət;',
       'Uzun tel;;+994 50 123 45 67 89 00 11',
-      'Ödənişli Alıcı;;;Bakı;1401234567;qeyd',
-      'Baki Yeni Alıcı;;',
-      'Bakı Yenı Alıcı;;',
+      `Uzun qeyd;;;;;${'q'.repeat(201)}`,
     ].join('\n'),
   );
-  await counts(dialog, '7 yeni · 0 dəyişiksiz (ötürülür) · 12 xəta');
+  // All or nothing: the 422 lists the broken rows only; the rest show YENİ.
+  await counts(dialog, '5 yeni · 0 dəyişiksiz (ötürülür) · 4 xəta');
   expect(within(dialog).getByText('ÖNİZLƏMƏ')).toBeInTheDocument();
   expect(rows(dialog)).toEqual([
-    `2 XƏTA ${'A'.repeat(90)} — ad 120 simvoldan uzundur`,
+    `2 XƏTA ${'A'.repeat(90)} — «Ad»: At most 200 characters`,
     `3 YENİ ${'B'.repeat(90)}`,
-    '4 XƏTA C — ad boş və ya çox qısadır',
-    '5 XƏTA Fiziki — ad boş və ya çox qısadır',
-    '6 YENİ Ab',
-    '7 XƏTA Ab — faylda təkrar ad',
-    '8 XƏTA ab — faylda təkrar ad',
-    '9 XƏTA Cüt Ad · Şirkət — «Növ» yalnız Fiziki və ya Hüquqi ola bilər: Şirkət',
-    // An earlier XƏTA row still holds its name (P:9487).
-    '10 XƏTA Cüt Ad — faylda təkrar ad',
-    // Normalised by the backend; Azerbaijani case folding takes «FİZİKİ» too (owner Q167 a).
-    '11 YENİ Kiçik növ · Hüquqi',
-    '12 YENİ FİZİKİ böyük · Fiziki',
-    '13 XƏTA Dörd rəqəm · 12-34 — telefon düzgün deyil: 12-34',
-    '14 YENİ Beş rəqəm · (050) 1-2',
-    '15 XƏTA Hərfli tel · +994 50 ABC — telefon düzgün deyil: +994 50 ABC',
-    '16 XƏTA Nöqtəli tel · 050.123.45.67 — telefon düzgün deyil: 050.123.45.67',
-    // The form's 20-character phone limit (src/features/registry/schemas.ts PHONE_MAX).
-    '17 XƏTA Uzun tel · +994 50 123 45 67 89 00 11 — telefon düzgün deyil: +994 50 123 45 67 89 00 11',
-    '18 YENİ Ödənişli Alıcı · Bakı · 1401234567 · qeyd',
-    // In-file duplicates are folded as the form's name rule: case and ı / i do not count (owner Q168 a, Z-18).
-    '19 YENİ Baki Yeni Alıcı',
-    '20 XƏTA Bakı Yenı Alıcı — faylda təkrar ad',
+    '4 YENİ C',
+    '5 XƏTA Fiziki — «Ad»: A party has a name',
+    // The cells as typed (the backend answers no stored values).
+    '6 YENİ Kiçik növ · hüquqi',
+    '7 YENİ FİZİKİ böyük · FİZİKİ',
+    '8 XƏTA Cüt Ad · Şirkət — «Növ»: Növ must be Fiziki or Hüquqi',
+    '9 YENİ Uzun tel · +994 50 123 45 67 89 00 11',
+    `10 XƏTA ${`Uzun qeyd · ${'q'.repeat(201)}`.slice(0, 90)} — «Qeyd»: At most 200 characters`,
   ]);
   const badge = within(dialog).getAllByText('YENİ')[0] as HTMLElement;
   expect(badge).toHaveClass('bg-brand-50', 'text-brand-700', 'text-[10px]', 'font-extrabold');
@@ -106,7 +88,22 @@ test('B-1 .. B-6, I-2 .. I-5, I-7 .. I-11, I-14: the rules, counts, badges, the 
   expect(saveButton(dialog)).toBeDisabled();
 });
 
-test('B-7 .. B-9 (Q160 b, Q168 a): an existing name of the same type is DƏYİŞİKSİZ, of another type XƏTA', async () => {
+test('B-4 (Q168 a): a name an earlier line holds is skipped «faylda təkrar», folded as the backend name key', async () => {
+  const { dialog, paste } = await openImport();
+  paste(['Ad', 'Ab', 'Ab', 'ab', 'Baki Yeni Alıcı', 'Bakı Yenı Alıcı'].join('\n'));
+  await counts(dialog, '2 yeni · 3 dəyişiksiz (ötürülür) · 0 xəta');
+  expect(rows(dialog)).toEqual([
+    '2 YENİ Ab',
+    '3 DƏYİŞİKSİZ Ab — faylda təkrar',
+    '4 DƏYİŞİKSİZ ab — faylda təkrar',
+    '5 YENİ Baki Yeni Alıcı',
+    // Case and ı / i do not count (owner Q168 a, Z-18).
+    '6 DƏYİŞİKSİZ Bakı Yenı Alıcı — faylda təkrar',
+  ]);
+  await waitFor(() => expect(saveButton(dialog)).toHaveTextContent('Yaz — 2 qeyd'));
+});
+
+test('B-7 .. B-9 (Q160 b, Q168 a, Z-17): an existing name of any type is DƏYİŞİKSİZ', async () => {
   const { dialog, paste } = await openImport();
   paste(
     [
@@ -119,7 +116,7 @@ test('B-7 .. B-9 (Q160 b, Q168 a): an existing name of the same type is DƏYİŞ
       'Quba Bələdiyyəsi;;',
     ].join('\n'),
   );
-  await counts(dialog, '1 yeni · 3 dəyişiksiz (ötürülür) · 2 xəta');
+  await counts(dialog, '1 yeni · 5 dəyişiksiz (ötürülür) · 0 xəta');
   expect(rows(dialog)).toEqual([
     // Folded as the backend name key (Z-18, 3.10-registry.md:95): case and ı / i do not count.
     '2 DƏYİŞİKSİZ BAKI MARKETLƏRİ ASC · Bakı, Nizami küç. · 1401234567',
@@ -128,22 +125,23 @@ test('B-7 .. B-9 (Q160 b, Q168 a): an existing name of the same type is DƏYİŞ
     '4 DƏYİŞİKSİZ Araz Market ASC',
     // A deactivated party still holds its name.
     '5 DƏYİŞİKSİZ Fermer Kooperativi · x',
-    '6 XƏTA AgroKimya MMC — bu ad başqa tərəfdə var',
-    '7 XƏTA Quba Bələdiyyəsi — bu ad başqa tərəfdə var',
+    // A supplier's and a landowner's name: skipped too (OQ2 §49 Z-17: one name, one type; was XƏTA before BW8c2).
+    '6 DƏYİŞİKSİZ AgroKimya MMC',
+    '7 DƏYİŞİKSİZ Quba Bələdiyyəsi',
   ]);
   expect(within(dialog).getAllByText('DƏYİŞİKSİZ')[0]).toHaveClass('bg-canvas', 'text-subtle');
 });
 
-test('B-10: suppliers take any «Növ»; a customer name is XƏTA there', async () => {
+test('B-10: suppliers take any «Növ»; a customer name is skipped there', async () => {
   const { dialog, paste } = await openImport('suppliers');
   paste(
     'Ad;Növ;Telefon\nGübrə Satan;Gübrə-dərman;050 123 45 67\nYara Azerbaijan;Gübrə;\nBakı Marketləri ASC;;',
   );
-  await counts(dialog, '1 yeni · 1 dəyişiksiz (ötürülür) · 1 xəta');
+  await counts(dialog, '1 yeni · 2 dəyişiksiz (ötürülür) · 0 xəta');
   expect(rows(dialog)).toEqual([
     '2 YENİ Gübrə Satan · Gübrə-dərman · 050 123 45 67',
     '3 DƏYİŞİKSİZ Yara Azerbaijan · Gübrə',
-    '4 XƏTA Bakı Marketləri ASC — bu ad başqa tərəfdə var',
+    '4 DƏYİŞİKSİZ Bakı Marketləri ASC',
   ]);
 });
 
@@ -174,33 +172,34 @@ test('B-23, I-15 (gate IM G-7): an edit shows «Yaz — 0 qeyd» off until the a
 
 test('B-12, I-6: every XƏTA row or one of the first 40, at most 60', async () => {
   const { dialog, paste } = await openImport();
+  // A row with a note and no name is an XƏTA row on the backend's rules.
   paste(
     [
-      'Ad',
-      ...Array.from({ length: 30 }, (_, i) => `Yaxşı ${i + 1}`),
-      ...Array.from({ length: 70 }, () => 'X'),
+      'Ad;Qeyd',
+      ...Array.from({ length: 30 }, (_, i) => `Yaxşı ${i + 1};`),
+      ...Array.from({ length: 70 }, () => ';x'),
     ].join('\n'),
   );
   await counts(dialog, '30 yeni · 0 dəyişiksiz (ötürülür) · 70 xəta');
   expect(rows(dialog)).toHaveLength(60);
   paste(
     [
-      'Ad',
-      ...Array.from({ length: 62 }, (_, i) => (i === 50 || i === 61 ? 'X' : `Yaxşı ${i + 1}`)),
+      'Ad;Qeyd',
+      ...Array.from({ length: 62 }, (_, i) => (i === 50 || i === 61 ? ';x' : `Yaxşı ${i + 1};`)),
     ].join('\n'),
   );
   await counts(dialog, '60 yeni · 0 dəyişiksiz (ötürülür) · 2 xəta');
   const listed = rows(dialog);
   expect(listed).toHaveLength(42);
   expect(listed.slice(40)).toEqual([
-    '52 XƏTA X — ad boş və ya çox qısadır',
-    '63 XƏTA X — ad boş və ya çox qısadır',
+    '52 XƏTA x — «Ad»: A party has a name',
+    '63 XƏTA x — «Ad»: A party has a name',
   ]);
 });
 
 test('B-13, I-14: only XƏTA rows: «Yaz — 0 qeyd» off; header line only: no preview, no info', async () => {
   const { dialog, paste } = await openImport();
-  paste('Ad\nX\nY');
+  paste('Ad;Qeyd\n;x\n;y');
   await counts(dialog, '0 yeni · 0 dəyişiksiz (ötürülür) · 2 xəta');
   expect(saveButton(dialog)).toHaveTextContent('Yaz — 0 qeyd');
   expect(saveButton(dialog)).toBeDisabled();
@@ -316,30 +315,30 @@ test('I-19, I-20 (Q161 b, Q162 a): the mock refuses a non-writer (403) and a wri
       body: JSON.stringify(body),
     });
   };
-  const row = { line: 2, name: 'Rol Alıcı' };
+  const csv = `${HEAD}\nRol Alıcı;;;;;`;
   expect(
-    (await post('baxis@shoomla.az', { type: 'CUSTOMER', farmId: 'f1', dryRun: true, rows: [row] }))
+    (await post('baxis@shoomla.az', { partyType: 'CUSTOMER', farmId: 'f1', dryRun: true, csv }))
       .status,
   ).toBe(403);
   expect(
-    (await post('sahib@shoomla.az', { type: 'CUSTOMER', dryRun: false, rows: [row] })).status,
+    (await post('sahib@shoomla.az', { partyType: 'CUSTOMER', dryRun: false, csv })).status,
   ).toBe(422);
   expect(
     (
       await post('sahib@shoomla.az', {
-        type: 'CUSTOMER',
+        partyType: 'CUSTOMER',
         farmId: 'f-none',
         dryRun: false,
-        rows: [row],
+        csv,
       })
     ).status,
   ).toBe(404);
   // All or nothing on the server too: a write with an error row is refused and writes nothing.
   const mixed = await post('sahib@shoomla.az', {
-    type: 'CUSTOMER',
+    partyType: 'CUSTOMER',
     farmId: 'f1',
     dryRun: false,
-    rows: [row, { line: 3, name: 'X' }],
+    csv: `${csv}\n;;;;;x`,
   });
   expect(mixed.status).toBe(422);
   expect(db.parties.some((party) => party.name === 'Rol Alıcı')).toBe(false);

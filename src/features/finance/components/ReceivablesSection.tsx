@@ -61,7 +61,7 @@ export function ReceivablesSection({ farmId, aging }: ReceivablesSectionProps) {
             </span>
           </h3>
           <div className="flex items-center gap-[10px]">
-            <OpeningBalanceButton direction="IN" />
+            <OpeningBalanceButton direction="RECEIVABLE" />
             {/* The backend total of the shown parties: with an age chip picked, of that age (P:9136). */}
             <span className="text-input font-bold text-brand-700 tnum">
               {list.data ? formatMoney(list.data.total) : ''}

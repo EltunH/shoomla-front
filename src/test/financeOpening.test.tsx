@@ -143,7 +143,7 @@ test('I-9 (gate G-2, G-3): the amount reads like `_pnum` (P:8379-8381); a junk t
 
 test('I-24 (gate G-4): a failed list read shows the error and keeps «Yaz» off', async () => {
   server.use(
-    http.get('*/v1/parties/opening-balances', () =>
+    http.get('*/v1/finance/opening-balances', () =>
       HttpResponse.json({ error: { code: 'INTERNAL', message: 'x' } }, { status: 500 }),
     ),
   );
@@ -161,7 +161,7 @@ test('I-24 (gate R2-1): a failed re-read after a save keeps «Yaz» off (no stal
   await user.selectOptions(party(dialog), 'Aaf Meyvə MMC');
   fireEvent.change(amount(dialog), { target: { value: '50' } });
   server.use(
-    http.get('*/v1/parties/opening-balances', () =>
+    http.get('*/v1/finance/opening-balances', () =>
       HttpResponse.json({ error: { code: 'INTERNAL', message: 'x' } }, { status: 500 }),
     ),
   );
@@ -248,7 +248,7 @@ test('I-15, I-16, I-20: a save writes the opening, says so, lists it, clears the
     expect.objectContaining({
       farmId: 'f1',
       partyId: 'pty-c-02',
-      direction: 'IN',
+      direction: 'RECEIVABLE',
       amount: 1_235,
       businessDate: '2026-03-01',
       note: 'Payız satışından',
@@ -334,7 +334,7 @@ test('I-21: «Yaz» sends one request on a slow double click, busy, «Bağla» l
   const { user, dialog } = await openModal();
   await user.selectOptions(party(dialog), 'Aaf Meyvə MMC');
   fireEvent.change(amount(dialog), { target: { value: '50' } });
-  const release = holdRequests('post', '/v1/parties/opening-balances');
+  const release = holdRequests('post', '/v1/finance/opening-balances');
   await slowDoubleClick(save(dialog));
   expect(save(dialog)).toHaveAttribute('aria-busy', 'true');
   expect(

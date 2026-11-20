@@ -614,14 +614,12 @@
       "voen": "VÖEN",
       "note": "Qeyd"
     },
-    "importErrors": {
-      "NAME_SHORT": "ad boş və ya çox qısadır",
-      "NAME_LONG": "ad 120 simvoldan uzundur",
-      "DUPLICATE_IN_FILE": "faylda təkrar ad",
-      "KIND_INVALID": "«Növ» yalnız Fiziki və ya Hüquqi ola bilər: {{value}}",
-      "PHONE_INVALID": "telefon düzgün deyil: {{value}}",
-      "NAME_TAKEN": "bu ad başqa tərəfdə var"
+    "importRowError": "«{{column}}»: {{message}}",
+    "importSkip": {
+      "REPEATED": "faylda təkrar"
     },
+    "importFormat": "Fayl şablona uyğun deyil — sətir {{line}}",
+    "importTooLarge": "Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin",
     "importDone": "İmport: {{created}} yeni, {{skipped}} ötürüldü",
     "importInfo": "Dublikat qaydası: bu bağda eyni adlı tərəf varsa sətir ötürülür, mövcud qeyd dəyişmir. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin.",
     "export": "İxrac",
@@ -3623,6 +3621,7 @@
         "dateEmpty": "Tarixi yazın",
         "dateFuture": "Tarix gələcəkdə ola bilməz",
         "duplicate": "Bu tərəfin ilkin qalığı artıq var ({{amount}}) — əvvəl onu ləğv edin",
+        "taken": "Bu tərəfin bu istiqamətdə ilkin qalığı artıq var — əvvəl onu ləğv edin",
         "locked": "Bu tarix bağlı dövrdədir"
       },
       "close": "Bağla",

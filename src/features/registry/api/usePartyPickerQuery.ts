@@ -12,3 +12,14 @@ export function usePartyPickerQuery(farmId: string, type: PartyType) {
     queryFn: ({ signal }) => partiesApi.active(farmId, type, signal),
   });
 }
+
+/**
+ * Every party of a farm, switched-off ones too, for records that name a party by id only (the opening balance rows,
+ * owner Q514 a, AN-288); under the lists key, so a party write refreshes it.
+ */
+export function usePartyNamesQuery(farmId: string) {
+  return useQuery({
+    queryKey: [...partyKeys.lists(farmId), 'names'],
+    queryFn: ({ signal }) => partiesApi.farmAll(farmId, signal),
+  });
+}

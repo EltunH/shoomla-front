@@ -63,42 +63,32 @@ export const partyDeleteImpactSchema = z.object({
   linkedCount: z.number().int(),
 });
 
-/** The import errors a dry-run row can carry (docs/API_NEEDS.md AN-197), each with the raw cell value. */
-export const partyImportErrorCodeSchema = z.enum([
-  'NAME_SHORT',
-  'NAME_LONG',
-  'DUPLICATE_IN_FILE',
-  'KIND_INVALID',
-  'PHONE_INVALID',
-  'NAME_TAKEN',
-]);
-
 /**
- * NOT IN BACKEND YET (docs/API_NEEDS.md AN-197): the dry run of `POST /v1/imports/parties`. Per mapped row its status,
- * the error (code + raw value) and the values as they would be stored (customers' «Növ» spelled «Fiziki» /
- * «Hüquqi»); the counts and `writable`, the rows «Yaz» writes (0 with any error row: all or nothing, owner Q160 b).
+ * `POST /v1/imports/parties` answer (openapi `ImportResultDTO`): the rows written (on a dry run: the rows it would write)
+ * and the lines skipped, a name the farm holds of any type (EXISTS) or an earlier line holds (REPEATED). Lines count in
+ * the CSV sent, the header is line 1.
  */
-export const partyImportDryRunSchema = z.object({
-  rows: z.array(
+export const partyImportResultSchema: z.ZodType<ApiSchemas['ImportResultDTO']> = z.object({
+  dryRun: z.boolean(),
+  created: z.number().int(),
+  skipped: z.array(
     z.object({
       line: z.number().int(),
-      status: z.enum(['NEW', 'UNCHANGED', 'ERROR']),
-      error: z.object({ code: partyImportErrorCodeSchema, value: z.string() }).nullable(),
-      values: z.record(z.string(), z.string()),
+      name: z.string(),
+      reason: z.enum(['EXISTS', 'REPEATED']),
     }),
   ),
-  counts: z.object({
-    new: z.number().int(),
-    unchanged: z.number().int(),
-    error: z.number().int(),
-    writable: z.number().int(),
-  }),
 });
 
-/** NOT IN BACKEND YET (AN-198): the write: new parties created, existing names skipped (owner Q160 b). */
-export const partyImportResultSchema = z.object({
-  created: z.number().int(),
-  skipped: z.number().int(),
+/**
+ * `details` of the import's 422: `IM-rows` lists every broken row (the column when one is to blame, the reason in
+ * English until AN-289), `IM-format` the line where the file stops being the template
+ * (BE:src/modules/imports/utils/import.helper.ts:14-35).
+ */
+export const importRefusalSchema = z.object({
+  errors: z.array(
+    z.object({ line: z.number().int(), column: z.string().optional(), message: z.string() }),
+  ),
 });
 
 /**

@@ -49,7 +49,7 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
           </span>
         </h3>
         <div className="flex items-center gap-[10px]">
-          <OpeningBalanceButton direction="OUT" />
+          <OpeningBalanceButton direction="PAYABLE" />
           <span className="text-input font-bold text-danger tnum">
             {data ? formatMoney(data.total) : ''}
           </span>
