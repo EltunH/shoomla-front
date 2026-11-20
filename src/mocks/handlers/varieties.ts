@@ -4,13 +4,22 @@ import type { Role } from '@/features/auth';
 import { env } from '@/shared/config/env';
 import { db, isLive, listed, softDelete } from '../db';
 import { PRODUCTS } from '../fixtures';
-import { BASE_VARIETIES, VARIETIES, userVariety, type VarietyRecord } from '../plantings';
-import { apiError, noContent, ok, page } from '../respond';
+import {
+  BASE_VARIETIES,
+  VARIETIES,
+  userVariety,
+  varietyApiName,
+  type VarietyRecord,
+} from '../plantings';
+import { apiError, ok, paged } from '../respond';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm } from '../session';
 import { nameKey } from '../names';
 
-// Mock of «Reyestr › Sortlar» (AN-218 .. AN-222), planned on the «Tövsiyəm» line of owner Q225 .. Q235. `GET
-// /v1/varieties` is the one variety list: the registry tab and every planting picker read it (by id, owner Q230 a).
+// Mock of «Reyestr › Sortlar» as openapi `/v1/varieties` at 82533ed (BW8b3): DTOs `VarietyResponseDTO`,
+// `CreateVarietyRequestDTO`, `UpdateVarietyRequestDTO`. `GET /v1/varieties` is the one variety list: the registry tab and
+// every planting picker read it (by id, owner Q230 a). The colour, usage and delete impact are not in the backend
+// (BR-34, BR-30, BR-25): the mock keeps serving them (contractDrift `pending`, owner Q494 a) and keeps `color` in the
+// row as a BR-34 extra.
 const v1 = `${env.apiBaseUrl}/v1`;
 const ALL_ROLES: readonly Role[] = [
   'OWNER',
@@ -39,44 +48,47 @@ export const VARIETY_PALETTE = [
   '#475569',
 ] as const;
 
-const text = z.string().nullable().optional();
+const ripening = z.enum(['SUMMER', 'LATE_SUMMER', 'AUTUMN']).nullable().optional();
+const months = z.number().int().min(0).max(32767).nullable().optional();
 const createSchema = z.object({
+  clientUuid: z.string(),
   farmId: z.string(),
   productId: z.string(),
   name: z.string(),
-  ripen: text,
-  keep: text,
-  reuseExisting: z.boolean().optional(),
+  ripening,
+  storageMonthsMin: months,
+  storageMonthsMax: months,
 });
 const updateSchema = z.object({
+  farmId: z.string(),
   updatedAt: z.string(),
   active: z.boolean().optional(),
   name: z.string().optional(),
   productId: z.string().optional(),
-  ripen: text,
-  keep: text,
+  ripening,
+  storageMonthsMin: months,
+  storageMonthsMax: months,
 });
 const colorSchema = z.object({ color: z.enum(VARIETY_PALETTE) });
 
-const baseOf = (variety: VarietyRecord) =>
-  BASE_VARIETIES.find((item) => item.key === variety.systemKey);
-const productOf = (id: string) => PRODUCTS.find((product) => product.id === id);
-const trimmed = (value: string | null | undefined) => value?.trim() || null;
 const nextStamp = (current: string) =>
   new Date(Math.max(Date.now(), Date.parse(current) + 1)).toISOString();
 
-/** The registry row: the reader fields, the registry name, the product, this orchard's ripen / keep over the base. */
-function view(variety: VarietyRecord) {
-  const seed = baseOf(variety);
-  const product = productOf(variety.productId);
-  return {
-    ...variety,
-    product: { id: variety.productId, name: product?.name ?? '' },
-    ripen: variety.ripen ?? seed?.ripen ?? null,
-    keep: variety.keep ?? seed?.keep ?? null,
-    overridden: Boolean(seed) && (variety.ripen !== null || variety.keep !== null),
-  };
-}
+/** The row as openapi `VarietyResponseDTO` (+ the BR-34 `color`): a base sort by its English name. */
+const view = (variety: VarietyRecord) => ({
+  id: variety.id,
+  createdAt: variety.createdAt,
+  updatedAt: variety.updatedAt,
+  farmId: variety.farmId,
+  systemKey: variety.systemKey,
+  name: varietyApiName(variety),
+  productId: variety.productId,
+  ripening: variety.ripening,
+  storageMonthsMin: variety.storageMonthsMin,
+  storageMonthsMax: variety.storageMonthsMax,
+  active: variety.active,
+  color: variety.color,
+});
 
 /** Base sorts in their seed order (P:7095-7110), then user sorts by creation (P:9931). */
 const rank = (variety: VarietyRecord) => {
@@ -84,84 +96,54 @@ const rank = (variety: VarietyRecord) => {
   return index < 0 ? BASE_VARIETIES.length : index;
 };
 const ordered = (rows: VarietyRecord[]) => rows.toSorted((a, b) => rank(a) - rank(b));
-const shownName = (variety: VarietyRecord) => variety.fullName ?? variety.name;
 
 /** «Bütün bağlar» (AN-5): the orchards' rows merged by name, active while any orchard has it on (as AN-210). */
 function merged(rows: VarietyRecord[]) {
   const byName = new Map<string, ReturnType<typeof view>>();
-  for (const row of ordered(rows)) {
-    const seen = byName.get(shownName(row));
-    byName.set(shownName(row), seen ? { ...seen, active: seen.active || row.active } : view(row));
+  for (const row of rows) {
+    const name = varietyApiName(row);
+    const seen = byName.get(name);
+    byName.set(name, seen ? { ...seen, active: seen.active || row.active } : view(row));
   }
   return [...byName.values()];
 }
 
-function paged(rows: unknown[], request: Request) {
-  const params = new URL(request.url).searchParams;
-  const pageNumber = Math.max(1, Number(params.get('page') ?? 1));
-  const limit = Math.min(100, Math.max(1, Number(params.get('limit') ?? 20)));
-  const start = (pageNumber - 1) * limit;
-  return page(rows.slice(start, start + limit), { page: pageNumber, limit, total: rows.length });
-}
-
-/** The folded names a variety answers to: its chip name and its registry name (`_nrmNm`, P:7747). */
-const keysOf = (variety: { name: string; fullName: string | null }) =>
-  [variety.name, variety.fullName].flatMap((name) => (name ? [nameKey(name)] : []));
-
 /**
- * The variety a name is taken by under one product of the orchard (P:16601): any of its sorts, on or off (as Q220 a),
- * or a base sort of that product (`sortsByProduct` and the base rows, both names); an edit skips its own row.
+ * «A name the product already has, in any case» (openapi, rule 3.10.5-unique): a live sort of the product, on or off,
+ * by its stored name (a base sort's English one: its az label is the app's check, owner Q498 a); an edit skips its own
+ * row. Another product's sort of that name does not count (owner Q232 b: no suffix).
  */
-function sameProductMatch(farmId: string, productId: string, name: string, except?: VarietyRecord) {
-  const key = nameKey(name);
-  const own = VARIETIES.find(
+const sameProductMatch = (farmId: string, productId: string, name: string, exceptId?: string) =>
+  VARIETIES.find(
     (item) =>
-      item.id !== except?.id &&
+      item.id !== exceptId &&
       isLive(item) &&
       item.farmId === farmId &&
       item.productId === productId &&
-      keysOf(item).includes(key),
+      nameKey(varietyApiName(item)) === nameKey(name),
   );
-  if (own) return { name: shownName(own), active: own.active };
-  const productKey = productOf(productId)?.systemKey;
-  const seed = BASE_VARIETIES.find(
-    (item) =>
-      item.key !== except?.systemKey &&
-      item.product === productKey &&
-      keysOf({ name: item.chip, fullName: item.fullName }).includes(key),
-  );
-  return seed ? { name: seed.fullName ?? seed.chip, active: true } : null;
-}
-
-/** The name is taken under another product: a sort of this orchard or a base sort (P:16602, owner QS-005 a). */
-function otherProductTaken(farmId: string, productId: string, name: string) {
-  const key = nameKey(name);
-  const productKey = productOf(productId)?.systemKey;
-  return (
-    VARIETIES.some(
-      (item) =>
-        item.farmId === farmId &&
-        item.productId !== productId &&
-        isLive(item) &&
-        keysOf(item).includes(key),
-    ) ||
-    BASE_VARIETIES.some(
-      (item) =>
-        item.product !== productKey &&
-        keysOf({ name: item.chip, fullName: item.fullName }).includes(key),
-    )
-  );
-}
 
 const tooShort = (name: string) =>
   name.length < 2
     ? apiError(422, 'VALIDATION', 'Name too short', { details: { field: 'name' } })
     : null;
-const duplicateError = (existing: { name: string; active: boolean }, attempted: string) =>
+// 3.10.5-unique; the backend sends no `details` yet (BR-26), the mock keeps the field and the row as a BR-26 extra.
+const duplicateError = (existing: VarietyRecord) =>
   apiError(422, 'VALIDATION', 'Variety name exists for this product', {
     rule: '3.10.5-unique',
-    details: { field: 'name', existing, attempted },
+    details: {
+      field: 'name',
+      existing: { name: varietyApiName(existing), active: existing.active },
+    },
   });
+/** «Give both ends or neither, low <= high» (openapi, rule 3.10.5-storage). */
+const storageError = (low: number | null, high: number | null) =>
+  (low === null) !== (high === null) || (low !== null && high !== null && low > high)
+    ? apiError(422, 'VALIDATION', 'Storage range', { rule: '3.10.5-storage' })
+    : null;
+const liveProduct = (farmId: string, productId: string) =>
+  PRODUCTS.some((item) => item.id === productId && item.farmId === farmId && item.active);
+const fkError = () => apiError(422, 'VALIDATION', 'Unknown product', { rule: '3.10.5-fk' });
 
 const findVariety = (request: Request, id: unknown) =>
   VARIETIES.find((item) => item.id === id && isLive(item) && holdsFarm(request, item.farmId));
@@ -169,104 +151,99 @@ const plantingsOf = (variety: VarietyRecord) =>
   db.plantings.filter((planting) => planting.varietyId === variety.id);
 
 export const varietiesHandlers = [
-  // The orchard's varieties (S10:57) with the registry fields; no `farmId` = the merge of the held orchards.
+  // The orchard's sorts (S10:57); `farmId=all` = the merge of the held orchards. The mock keeps its seed order (base
+  // sorts as P:7095-7110, then user sorts by creation): the planting pickers read it as sent (D-1); the backend orders
+  // by name and the registry tab orders itself.
   http.get(`${v1}/varieties`, ({ request }) => {
     const denied = guard(request, ALL_ROLES);
     if (denied) return denied;
     const asked = askedFarmId(request);
     if (asked) {
       const rows = ordered(VARIETIES.filter((item) => item.farmId === asked));
-      return paged(listed(request, rows, shownName).map(view), request);
+      return paged(listed(request, rows, varietyApiName).map(view), request);
     }
     const held = new Set((heldFarmsOf(request) ?? []).map((farm) => farm.id));
     return paged(
-      merged(VARIETIES.filter((item) => held.has(item.farmId) && isLive(item))),
+      merged(ordered(VARIETIES.filter((item) => held.has(item.farmId) && isLive(item)))),
       request,
     );
   }),
 
-  // Registry 3.10: POST /v1/varieties (Sahib, Menecer), from «Yeni sort» and the planting drawer «Digər sort…» (AN-33,
-  // AN-219). A name taken under another product is saved as «{name} ({product})» (owner QS-005 a, Q232 a, planned).
+  // From «Yeni sort» and the planting drawer «Digər sort…» (AN-33): the name as typed (owner Q232 b).
   http.post(`${v1}/varieties`, async ({ request }) => {
     const denied = guard(request, WRITERS);
     if (denied) return denied;
     const body = createSchema.safeParse(await request.json());
-    if (!body.success) {
-      return apiError(422, 'VALIDATION', z.prettifyError(body.error), {
-        details: { field: 'name' },
-      });
-    }
-    const { farmId, productId } = body.data;
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { clientUuid, farmId, productId } = body.data;
     if (!holdsFarm(request, farmId)) return apiError(403, 'FORBIDDEN', 'Farm not held');
-    const product = PRODUCTS.find((item) => item.id === productId && item.farmId === farmId);
-    if (!product) return apiError(422, 'VALIDATION', 'Unknown product', { rule: '3.10.5-fk' });
-    const typed = body.data.name.trim();
-    const bad = tooShort(typed);
+    // «Sending the same clientUuid again returns the variety it created» (openapi).
+    const retry = VARIETIES.find((item) => item.id === db.createdByClient.get(clientUuid));
+    if (retry) return ok(view(retry), 201);
+    if (!liveProduct(farmId, productId)) return fkError();
+    const name = body.data.name.trim();
+    const bad = tooShort(name);
     if (bad) return bad;
-    // The planting drawer (Q275 a): a name an active sort of this product answers to (chip or full name) is that sort.
-    if (body.data.reuseExisting) {
-      const key = nameKey(typed);
-      const own = VARIETIES.find(
-        (item) =>
-          item.farmId === farmId &&
-          item.productId === productId &&
-          item.active &&
-          keysOf(item).includes(key),
-      );
-      if (own) return ok({ ...view(own), renamedFrom: null, existing: true });
-    }
-    const same = sameProductMatch(farmId, productId, typed);
-    if (same) return duplicateError(same, typed);
-    const renamed = otherProductTaken(farmId, productId, typed);
-    const name = renamed ? `${typed} (${product.name.toLocaleLowerCase('az')})` : typed;
-    if (renamed) {
-      const suffixed = sameProductMatch(farmId, productId, name);
-      if (suffixed) return duplicateError(suffixed, name);
-    }
+    const low = body.data.storageMonthsMin ?? null;
+    const high = body.data.storageMonthsMax ?? null;
+    const storage = storageError(low, high);
+    if (storage) return storage;
+    const existing = sameProductMatch(farmId, productId, name);
+    if (existing) return duplicateError(existing);
     const created: VarietyRecord = {
       ...userVariety(farmId, productId, name),
-      ripen: trimmed(body.data.ripen),
-      keep: trimmed(body.data.keep),
+      ripening: body.data.ripening ?? null,
+      storageMonthsMin: low,
+      storageMonthsMax: high,
     };
     VARIETIES.push(created);
-    return ok({ ...view(created), renamedFrom: renamed ? typed : null }, 201);
+    db.createdByClient.set(clientUuid, created.id);
+    return ok(view(created), 201);
   }),
 
-  // A base sort takes ripen / keep only (empty or the seed value = back to the seed, Q229 a); a user sort its four
-  // fields with the create's same-product rule (Q231 a: no suffix on a rename); `active` per orchard (Q226 a).
+  // A base sort keeps its name and product (422 3.10.5-system); storage is checked with the stored other end.
   http.patch(`${v1}/varieties/:id`, async ({ request, params }) => {
     const denied = guard(request, WRITERS);
     if (denied) return denied;
     const body = updateSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    // A row of another farm answers 404 (openapi).
     const current = findVariety(request, params.id);
-    if (!current) return apiError(404, 'NOT_FOUND', 'Variety not found');
+    if (!current || current.farmId !== body.data.farmId) {
+      return apiError(404, 'NOT_FOUND', 'Variety not found');
+    }
     if (current.updatedAt !== body.data.updatedAt) {
       return apiError(409, 'STALE_UPDATE', 'Variety was changed by someone else');
     }
-    const { active, name: typedName, productId, ripen, keep } = body.data;
-    const seed = baseOf(current);
-    if (seed && (typedName !== undefined || productId !== undefined)) {
-      return apiError(422, 'VALIDATION', 'Base variety');
+    const { active, name: typedName, productId } = body.data;
+    if (current.systemKey && (typedName !== undefined || productId !== undefined)) {
+      return apiError(422, 'VALIDATION', 'Base variety', { rule: '3.10.5-system' });
     }
     const name = typedName?.trim() ?? current.name;
     const bad = tooShort(name);
     if (bad) return bad;
     const product = productId ?? current.productId;
-    if (!PRODUCTS.some((item) => item.id === product && item.farmId === current.farmId)) {
-      return apiError(422, 'VALIDATION', 'Unknown product', { rule: '3.10.5-fk' });
+    if (productId !== undefined && !liveProduct(current.farmId, product)) return fkError();
+    const low =
+      body.data.storageMonthsMin === undefined
+        ? current.storageMonthsMin
+        : body.data.storageMonthsMin;
+    const high =
+      body.data.storageMonthsMax === undefined
+        ? current.storageMonthsMax
+        : body.data.storageMonthsMax;
+    const storage = storageError(low, high);
+    if (storage) return storage;
+    if (typedName !== undefined || productId !== undefined) {
+      const existing = sameProductMatch(current.farmId, product, name, current.id);
+      if (existing) return duplicateError(existing);
     }
-    const existing = sameProductMatch(current.farmId, product, name, current);
-    if (existing) return duplicateError(existing, name);
-    const own = (value: string | null | undefined, fallback: string | null | undefined) => {
-      const next = trimmed(value);
-      return seed && next === (fallback ?? null) ? null : next;
-    };
     Object.assign(current, {
       name,
       productId: product,
-      ripen: ripen === undefined ? current.ripen : own(ripen, seed?.ripen),
-      keep: keep === undefined ? current.keep : own(keep, seed?.keep),
+      ripening: body.data.ripening === undefined ? current.ripening : body.data.ripening,
+      storageMonthsMin: low,
+      storageMonthsMax: high,
       active: active ?? current.active,
       updatedAt: nextStamp(current.updatedAt),
     });
@@ -290,16 +267,20 @@ export const varietiesHandlers = [
     return ok(view(current));
   }),
 
-  // B3 (owner Q230 b): a sort plantings hold is soft-deleted (they keep its id and name), a free one removed.
+  // B3 (owner Q230 b): a sort plantings hold is soft-deleted (they keep its id and name), a free one removed. 200 with
+  // the row as it was deleted (openapi); a base sort is never deleted (422 R-33).
   http.delete(`${v1}/varieties/:id`, ({ request, params }) => {
     const denied = guard(request, DELETERS);
     if (denied) return denied;
     const current = findVariety(request, params.id);
-    if (!current) return apiError(404, 'NOT_FOUND', 'Variety not found');
-    if (current.systemKey) return apiError(422, 'VALIDATION', 'Base variety');
+    if (!current || current.farmId !== askedFarmId(request)) {
+      return apiError(404, 'NOT_FOUND', 'Variety not found');
+    }
+    if (current.systemKey) return apiError(422, 'VALIDATION', 'Base variety', { rule: 'R-33' });
+    const deleted = view(current);
     if (plantingsOf(current).length > 0) softDelete(current);
     else VARIETIES.splice(VARIETIES.indexOf(current), 1);
-    return noContent();
+    return ok(deleted);
   }),
 
   http.get(`${v1}/varieties/:id/delete-impact`, ({ request, params }) => {

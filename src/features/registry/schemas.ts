@@ -309,45 +309,33 @@ export const catalogDuplicateSchema = z.object({
 });
 
 /**
- * One variety row of «Reyestr › Sortlar» (AN-218): a row of `GET /v1/varieties?farmId`, the list the planting pickers
- * read (their `name` is the chip name «Golden»); no `farmId` = the «Bütün bağlar» merge by name. A base sort
- * (`systemKey`) may carry its registry name (`fullName` «Golden Delicious», owner Q225 a, planned): the row shows it.
- * `ripen` / `keep` are this orchard's (over the base defaults, `overridden`, Q229 a); `color` is one of the palette or
- * another colour (AN-40). The row's `name` is the shown name, `chipName` the readers' one.
+ * One variety row of «Reyestr › Sortlar»: openapi `VarietyResponseDTO` (BW8b3), the list the planting pickers read
+ * too; a base sort (`systemKey`) is stored in English and shown through the label map, its registry name and its chip
+ * name (owner Q449 a, Q225 a); ripening is the season, storage two whole months (resolved Q234 b); the product comes by
+ * id. `color` is not in the backend yet (BR-34, AN-222): the mock keeps sending it (owner Q494 a).
  */
-const varietyFields = {
+export const varietyRowSchema: z.ZodType<
+  ApiSchemas['VarietyResponseDTO'] & { color?: string | null }
+> = z.object({
   id: z.string(),
-  name: z.string(),
-  fullName: z.string().nullable(),
-  product: z.object({ id: z.string(), name: z.string() }),
-  ripen: z.string().nullable(),
-  keep: z.string().nullable(),
-  overridden: z.boolean(),
-  color: z.string().nullable(),
-  systemKey: z.string().nullable(),
-  active: z.boolean(),
+  createdAt: z.string(),
   updatedAt: z.string(),
-};
-const asVarietyRow = <T extends { name: string; fullName: string | null }>({
-  fullName,
-  ...row
-}: T) => ({ ...row, name: fullName ?? row.name, chipName: row.name });
-
-export const varietyRowSchema = z.object(varietyFields).transform(asVarietyRow);
-
-/** A created variety (AN-219): `renamedFrom` = the typed name when the backend added «({product})» (Q232 a). */
-export const varietyCreatedSchema = z
-  .object({ ...varietyFields, renamedFrom: z.string().nullable() })
-  .transform(asVarietyRow);
+  farmId: z.string(),
+  systemKey: z.string().nullable(),
+  name: z.string(),
+  productId: z.string(),
+  ripening: z.enum(['SUMMER', 'LATE_SUMMER', 'AUTUMN']).nullable(),
+  storageMonthsMin: z.number().int().nullable(),
+  storageMonthsMax: z.number().int().nullable(),
+  active: z.boolean(),
+  color: z.string().nullable().optional(),
+});
 
 /** «Əkmə qeydləri» of a variety (AN-221): its plantings and their kvartals, by id (P:9879-9881). */
 export const varietyUsageSchema = z.object({
   plantings: z.number().int(),
   parcels: z.number().int(),
 });
-
-/** 409 DUPLICATE of a variety write (AN-219): `attempted` = the name tried, suffixed when it was (P:16604). */
-export const varietyDuplicateSchema = catalogDuplicateSchema.extend({ attempted: z.string() });
 
 /** A task type's group: what the field-work forms ask (P:7615, P:10853; AN-49). */
 export const taskGroupSchema = z.enum(['GENERAL', 'IRRIGATION', 'SPRAY_FERT']);
@@ -454,19 +442,21 @@ export const taskTypeDuplicateSchema = z.object({
 export const finCategoryKindSchema = z.enum(['INCOME', 'EXPENSE', 'CAPEX']);
 
 /**
- * A finance category row (AN-239): one orchard's (`farmId` null in the «Bütün bağlar» merge); a base row carries its
- * `systemKey`; `statusLocked` = a system-protected row the switch never turns off (owner Q262 a, vault 3.10-registry
- * .md:33).
+ * A finance category row: openapi `FinCategoryResponseDTO` (BW8b3), one orchard's; a base row carries its `systemKey`
+ * (stored in English, shown through the label map, owner Q449 a); `locked` = a system row the switch never turns off
+ * (owner Q262 a; BE registry.constant.ts:57-60).
  */
-export const finCategoryRowSchema = z.object({
+export const finCategoryRowSchema: z.ZodType<ApiSchemas['FinCategoryResponseDTO']> = z.object({
   id: z.string(),
-  farmId: z.string().nullable(),
-  name: z.string(),
-  kind: finCategoryKindSchema,
-  systemKey: z.string().nullable(),
-  statusLocked: z.boolean(),
-  active: z.boolean(),
+  createdAt: z.string(),
   updatedAt: z.string(),
+  farmId: z.string(),
+  systemKey: z.string().nullable(),
+  name: z.string(),
+  type: z.enum(['INCOME', 'EXPENSE', 'CAPEX', 'CHANNEL']),
+  active: z.boolean(),
+  locked: z.boolean(),
+  machineCostClass: z.enum(['FUEL', 'REPAIR']).nullable(),
 });
 
 /** «Qeydlər» of the detail (AN-243, owner Q269 a): the orchard's live records of the category, amount in qepik. */

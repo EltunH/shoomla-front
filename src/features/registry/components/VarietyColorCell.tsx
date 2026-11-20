@@ -5,6 +5,7 @@ import { errorMessageKey } from '@/shared/api';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { toast } from '@/shared/ui';
 import { useSetVarietyColor } from '../api/varietiesApi';
+import { varietyName } from '../systemLabels';
 import type { StatusMode, VarietyRow } from '../types';
 
 /** The registry palette (P:9589), in its order. */
@@ -62,7 +63,7 @@ export function VarietyColorCell({ row, mode }: { row: VarietyRow; mode: StatusM
   return (
     <div
       role="group"
-      aria-label={t('registry.catalog.varieties.palette', { name: row.name })}
+      aria-label={t('registry.catalog.varieties.palette', { name: varietyName(row, t) })}
       aria-busy={inFlight.pending || undefined}
       className="flex max-w-[170px] flex-wrap gap-[5px]"
     >

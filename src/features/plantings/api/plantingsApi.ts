@@ -21,7 +21,6 @@ import {
   seasonSchema,
   seasonStatusDetailSchema,
   closeChecksSchema,
-  createdVarietySchema,
   varietySchema,
 } from '../schemas';
 import type {
@@ -141,11 +140,11 @@ export const plantingsApi = {
       ...signalOption(signal),
     }),
   /**
-   * Registry 3.10 `POST /v1/varieties`: the drawer «Digər sort…» (AN-33). A name of another product's sort comes back
-   * suffixed «{name} ({product})» with `renamedFrom` (AN-219, owner Q232 a: the registry's rule).
+   * openapi `POST /v1/varieties`: the drawer «Digər sort…» (AN-33), the name as typed (no suffix, owner Q232 b); a name
+   * the product already has is 422 3.10.5-unique.
    */
   createVariety: (body: CreateVarietyRequest) =>
-    apiRequest('/varieties', createdVarietySchema, { method: 'POST', body }),
+    apiRequest('/varieties', varietySchema, { method: 'POST', body }),
   create: (body: CreatePlantingRequest) =>
     apiRequest('/plantings', plantingSchema, { method: 'POST', body }),
   update: (plantingId: string, body: UpdatePlantingRequest) =>

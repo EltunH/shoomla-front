@@ -57,7 +57,8 @@ describe('RCV-1 B3: a used row warns and is soft-deleted', () => {
       linkedCount: 1,
       blocked: false,
     });
-    expect((await owner('DELETE', `/varieties/${aport.id}?farmId=f1`)).status).toBe(204);
+    // BW8b3: 200 with the row as it was deleted (openapi).
+    expect((await owner('DELETE', `/varieties/${aport.id}?farmId=f1`)).status).toBe(200);
     expect(await names('sahib@shoomla.az', '/varieties?farmId=f1')).not.toContain('Aport');
     expect((await owner('GET', '/varieties?farmId=f1&includeDeleted=true')).status).toBe(422);
     const plantings = (await owner('GET', '/plantings?farmId=f1')).data as {
@@ -114,8 +115,9 @@ describe('RCV-1 B3: a used row warns and is soft-deleted', () => {
       linkedCount: 1,
       blocked: false,
     });
+    // BW8b3: 200 with the row as it was deleted (openapi).
     expect((await owner('DELETE', '/fin-categories/fc-f1-u-qa-sigorta?farmId=f1')).status).toBe(
-      204,
+      200,
     );
     expect(await names('sahib@shoomla.az', '/fin-categories?farmId=f1')).not.toContain(
       'QA-Sığorta',

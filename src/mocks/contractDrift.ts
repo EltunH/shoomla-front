@@ -76,26 +76,37 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'pending',
     note: 'rename of a product category: BR-33 (owner Q222 b)',
   },
-  // BW8b: registry catalogues
-  {
-    op: 'GET /v1/fin-categories',
-    key: 'farmId',
-    kind: 'required',
-    slice: 'BW8b',
-    note: 'leaves out `farmId`, the operation requires it',
-  },
   {
     op: 'GET /v1/fin-categories/{id}/delete-impact',
     kind: 'route',
-    slice: 'BW8b',
-    note: 'not in the contract',
+    slice: 'pending',
+    note: 'delete impact of a finance category: BR-25',
   },
   {
     op: 'GET /v1/fin-categories/{id}/usage',
     kind: 'route',
-    slice: 'BW8b',
-    note: 'not in the contract',
+    slice: 'pending',
+    note: 'records of a finance category (AN-243): BR-30 extension',
   },
+  {
+    op: 'GET /v1/varieties/{id}/delete-impact',
+    kind: 'route',
+    slice: 'pending',
+    note: 'delete impact of a variety: BR-25',
+  },
+  {
+    op: 'GET /v1/varieties/{id}/usage',
+    kind: 'route',
+    slice: 'pending',
+    note: 'plantings of a variety (AN-221): BR-30 extension',
+  },
+  {
+    op: 'PUT /v1/varieties/{id}/color',
+    kind: 'route',
+    slice: 'pending',
+    note: 'one colour per sort name (AN-222, owner Q228 a): BR-34',
+  },
+  // BW8b: registry catalogues
   {
     op: 'GET /v1/materials/catalog/{id}/delete-impact',
     kind: 'route',
@@ -115,20 +126,6 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'BW8b',
     note: 'not in the contract',
   },
-  {
-    op: 'GET /v1/varieties',
-    key: 'includeDeleted',
-    kind: 'query',
-    slice: 'BW8b',
-    note: 'sends `includeDeleted`, the operation does not declare it',
-  },
-  {
-    op: 'GET /v1/varieties/{id}/delete-impact',
-    kind: 'route',
-    slice: 'BW8b',
-    note: 'not in the contract',
-  },
-  { op: 'GET /v1/varieties/{id}/usage', kind: 'route', slice: 'BW8b', note: 'not in the contract' },
   {
     op: 'GET /v1/worker-categories',
     key: 'farmId',
@@ -255,32 +252,11 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'body key `unit` is not in the request DTO',
   },
   {
-    op: 'PATCH /v1/varieties/{id}',
-    key: 'keep',
-    kind: 'body',
-    slice: 'BW8b',
-    note: 'body key `keep` is not in the request DTO',
-  },
-  {
-    op: 'PATCH /v1/varieties/{id}',
-    key: 'ripen',
-    kind: 'body',
-    slice: 'BW8b',
-    note: 'body key `ripen` is not in the request DTO',
-  },
-  {
     op: 'PATCH /v1/worker-categories/{id}',
     key: 'schedule',
     kind: 'body',
     slice: 'BW8b',
     note: 'body key `schedule` is not in the request DTO',
-  },
-  {
-    op: 'POST /v1/fin-categories',
-    key: 'kind',
-    kind: 'body',
-    slice: 'BW8b',
-    note: 'body key `kind` is not in the request DTO',
   },
   {
     op: 'POST /v1/materials/catalog',
@@ -401,34 +377,12 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'body key `unit` is not in the request DTO',
   },
   {
-    op: 'POST /v1/varieties',
-    key: 'keep',
-    kind: 'body',
-    slice: 'BW8b',
-    note: 'body key `keep` is not in the request DTO',
-  },
-  {
-    op: 'POST /v1/varieties',
-    key: 'reuseExisting',
-    kind: 'body',
-    slice: 'BW8b',
-    note: 'body key `reuseExisting` is not in the request DTO',
-  },
-  {
-    op: 'POST /v1/varieties',
-    key: 'ripen',
-    kind: 'body',
-    slice: 'BW8b',
-    note: 'body key `ripen` is not in the request DTO',
-  },
-  {
     op: 'POST /v1/worker-categories',
     key: 'schedule',
     kind: 'body',
     slice: 'BW8b',
     note: 'body key `schedule` is not in the request DTO',
   },
-  { op: 'PUT /v1/varieties/{id}/color', kind: 'route', slice: 'BW8b', note: 'not in the contract' },
   // BW8c: parties / employees
   {
     op: 'DELETE /v1/employees/{id}',

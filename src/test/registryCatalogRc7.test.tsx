@@ -1,7 +1,9 @@
 // S3 RC7 (inventory docs/inventory/drafts/registry-catalog-fincats-rc7.md): «Reyestr › Maliyyə kateqoriyaları». Built on
 // the «Tövsiyəm» line of Q261 .. Q270 (all a) and the backend vault where it answers (3.10-registry.md:60 rights, :33
 // system rows, :93 one name per orchard across the tips). Step 1: the backend (MSW) `/v1/fin-categories` and the
-// pickers' `/v1/finance/categories`.
+// pickers' `/v1/finance/categories`. BW8b3: `/v1/fin-categories` answers `FinCategoryResponseDTO` (base rows in English,
+// read here by their az label, owner Q449 a; `type`, `locked`; `clientUuid` on a create, `farmId` on a PATCH).
+import i18n from 'i18next';
 import { USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
 import { env } from '@/shared/config/env';
@@ -10,14 +12,21 @@ const v1 = `${env.apiBaseUrl}/v1`;
 
 type Row = {
   id: string;
-  farmId: string | null;
+  farmId: string;
   name: string;
-  kind: 'INCOME' | 'EXPENSE' | 'CAPEX';
+  type: 'INCOME' | 'EXPENSE' | 'CAPEX' | 'CHANNEL';
   systemKey: string | null;
-  statusLocked: boolean;
+  locked: boolean;
   active: boolean;
   updatedAt: string;
 };
+
+const t = i18n.t.bind(i18n);
+/** A row as the tab shows it: a base row by its az label (the backend stores the English name). */
+const shown = (row: Row): Row => ({
+  ...row,
+  name: row.systemKey ? t(`registry.system.fincat.${row.systemKey}` as never) : row.name,
+});
 
 async function send(email: string, method: string, path: string, body?: unknown) {
   const user = USERS.find((item) => item.email === email)!;
@@ -36,7 +45,7 @@ async function send(email: string, method: string, path: string, body?: unknown)
 const owner = (method: string, path: string, body?: unknown) =>
   send('sahib@shoomla.az', method, path, body);
 const list = async (farmId = 'f1') =>
-  (await owner('GET', `/fin-categories?farmId=${farmId}`)).data as Row[];
+  ((await owner('GET', `/fin-categories?farmId=${farmId}&limit=100`)).data as Row[]).map(shown);
 const byName = async (name: string, farmId = 'f1') =>
   (await list(farmId)).find((row) => row.name === name)!;
 
@@ -62,25 +71,30 @@ const BASE = [
 ];
 
 describe('step 1: the list (AN-239)', () => {
-  test('T-3, T-4 (Q270 a, Q263 a): Quba: 17 base rows in the prototype order, then the user rows; no Kanal / system', async () => {
+  test('T-3, T-4 (Q270 a, Q263 a; BW8b3: the backend lists its system rows as Xərc): Quba: 17 base rows in the prototype order, the two system rows, then the user rows; no Kanal', async () => {
     const rows = await list();
-    expect(rows.map((row) => [row.name, row.kind])).toEqual([
+    expect(rows.map((row) => [row.name, row.type])).toEqual([
       ...BASE,
+      ['Aylıq maaş', 'EXPENSE'],
+      ['Alınmış məhsul (ticarət malı)', 'EXPENSE'],
       ['QA-Sığorta', 'EXPENSE'],
       ['dwawd', 'INCOME'],
     ]);
-    expect(rows.slice(0, 17).every((row) => row.systemKey !== null)).toBe(true);
-    expect(rows.slice(17).every((row) => row.systemKey === null)).toBe(true);
+    expect(rows.slice(0, 19).every((row) => row.systemKey !== null)).toBe(true);
+    expect(rows.slice(19).every((row) => row.systemKey === null)).toBe(true);
     expect(rows.every((row) => row.farmId === 'f1' && row.active)).toBe(true);
   });
 
-  test('T-8 (Q262 a, vault :33): only Əmək and «Bağ salınma işçiliyi — podratçı» are status-locked', async () => {
-    const locked = (await list()).filter((row) => row.statusLocked).map((row) => row.name);
-    expect(locked).toEqual(['Əmək', 'Bağ salınma işçiliyi — podratçı']);
+  test('T-8 (Q262 a, vault :33; BW8b3: BE registry.constant.ts:57-60): Əmək, «Bağ salınma işçiliyi — podratçı» and «Aylıq maaş» are locked', async () => {
+    const locked = (await list()).filter((row) => row.locked).map((row) => row.name);
+    expect(locked).toEqual(['Əmək', 'Bağ salınma işçiliyi — podratçı', 'Aylıq maaş']);
   });
 
   test('T-12: «Bütün bağlar» merges by name + kind; a row is active while any orchard has it on', async () => {
-    const merged = (await owner('GET', '/fin-categories')).data as Row[];
+    // BW8b3 B3-15: «Bütün bağlar» asks `farmId=all` (the operation requires `farmId`).
+    const merged = ((await owner('GET', '/fin-categories?farmId=all&limit=100')).data as Row[]).map(
+      shown,
+    );
     expect(merged.filter((row) => row.name === 'Əmək')).toHaveLength(1);
     expect(merged.find((row) => row.name === 'QA-S Sığorta')?.active).toBe(false);
     expect(merged.some((row) => row.name === 'QA-Sığorta')).toBe(true);
@@ -99,25 +113,33 @@ describe('step 1: the list (AN-239)', () => {
 describe('step 1: writes (AN-240 .. AN-242)', () => {
   test('M-5: create stamps the orchard, last in the list; the Accountant writes too (vault :60, Q268 a)', async () => {
     const created = await send('muhasib@shoomla.az', 'POST', '/fin-categories', {
+      clientUuid: crypto.randomUUID(),
       farmId: 'f1',
-      kind: 'CAPEX',
+      type: 'CAPEX',
       name: '  QA-Hasar ',
     });
     expect(created.status).toBe(201);
-    expect(created.data).toMatchObject({ farmId: 'f1', kind: 'CAPEX', name: 'QA-Hasar' });
+    expect(created.data).toMatchObject({ farmId: 'f1', type: 'CAPEX', name: 'QA-Hasar' });
     expect((await list()).at(-1)?.name).toBe('QA-Hasar');
     expect((await list('f2')).some((row) => row.name === 'QA-Hasar')).toBe(false);
   });
 
   test('M-2: a name shorter than 2 after the trim is 422; Viewer / Operator are 403', async () => {
     expect(
-      (await owner('POST', '/fin-categories', { farmId: 'f1', kind: 'EXPENSE', name: ' S ' }))
-        .status,
+      (
+        await owner('POST', '/fin-categories', {
+          clientUuid: crypto.randomUUID(),
+          farmId: 'f1',
+          type: 'EXPENSE',
+          name: ' S ',
+        })
+      ).status,
     ).toBe(422);
     for (const email of ['baxis@shoomla.az', 'operator@shoomla.az']) {
       const answer = await send(email, 'POST', '/fin-categories', {
+        clientUuid: crypto.randomUUID(),
         farmId: 'f1',
-        kind: 'EXPENSE',
+        type: 'EXPENSE',
         name: 'Rol testi',
       });
       expect(answer.status).toBe(403);
@@ -125,19 +147,26 @@ describe('step 1: writes (AN-240 .. AN-242)', () => {
   });
 
   test('M-3, M-4 (vault :93, Q264 a): a folded name of any tip of the orchard, on or off, is 422 3.10.5-unique with the row (RCV)', async () => {
-    for (const [name, kind] of [
-      ['əmək', 'EXPENSE'],
-      ['ƏMƏK', 'EXPENSE'],
-      ['Əmək', 'INCOME'],
-      ['kommunal', 'CAPEX'],
+    // BW8b3: the backend compares the stored names (a base row's English one; its az label is the app's check, Q498 a).
+    for (const [name, type] of [
+      ['labour', 'EXPENSE'],
+      ['LABOUR', 'EXPENSE'],
+      ['Labour', 'INCOME'],
+      ['utilities', 'CAPEX'],
     ]) {
-      const answer = await owner('POST', '/fin-categories', { farmId: 'f1', kind, name });
+      const answer = await owner('POST', '/fin-categories', {
+        clientUuid: crypto.randomUUID(),
+        farmId: 'f1',
+        type,
+        name,
+      });
       expect(answer.status).toBe(422);
       expect(answer.error?.code).toBe('VALIDATION');
     }
     const off = await owner('POST', '/fin-categories', {
+      clientUuid: crypto.randomUUID(),
       farmId: 'f2',
-      kind: 'EXPENSE',
+      type: 'EXPENSE',
       name: 'qa-s sığorta',
     });
     expect(off.status).toBe(422);
@@ -149,6 +178,7 @@ describe('step 1: writes (AN-240 .. AN-242)', () => {
   test('M-9, M-10 (Q261 a), M-11 (Q264 a): rename a user row of any tip; base rows and duplicates refuse', async () => {
     const dwawd = await byName('dwawd');
     const renamed = await owner('PATCH', `/fin-categories/${dwawd.id}`, {
+      farmId: 'f1',
       name: 'dwawd2',
       updatedAt: dwawd.updatedAt,
     });
@@ -156,17 +186,20 @@ describe('step 1: writes (AN-240 .. AN-242)', () => {
     expect((renamed.data as Row).name).toBe('dwawd2');
     const sigorta = await byName('QA-Sığorta');
     const dup = await owner('PATCH', `/fin-categories/${sigorta.id}`, {
-      name: 'KOMMUNAL',
+      farmId: 'f1',
+      name: 'DWAWD2',
       updatedAt: sigorta.updatedAt,
     });
     expect(dup.error?.code).toBe('VALIDATION');
     const base = await byName('Kommunal');
     const locked = await owner('PATCH', `/fin-categories/${base.id}`, {
+      farmId: 'f1',
       name: 'Kommunal 2',
       updatedAt: base.updatedAt,
     });
     expect(locked.error?.code).toBe('VALIDATION');
     const stale = await owner('PATCH', `/fin-categories/${sigorta.id}`, {
+      farmId: 'f1',
       name: 'QA-Sığorta 2',
       updatedAt: '2000-01-01T00:00:00.000Z',
     });
@@ -176,12 +209,14 @@ describe('step 1: writes (AN-240 .. AN-242)', () => {
   test('T-9, T-8: the switch works on a base row, a status-locked row refuses it', async () => {
     const kommunal = await byName('Kommunal');
     const off = await owner('PATCH', `/fin-categories/${kommunal.id}`, {
+      farmId: 'f1',
       active: false,
       updatedAt: kommunal.updatedAt,
     });
     expect((off.data as Row).active).toBe(false);
     const emek = await byName('Əmək');
     const refused = await owner('PATCH', `/fin-categories/${emek.id}`, {
+      farmId: 'f1',
       active: false,
       updatedAt: emek.updatedAt,
     });
@@ -191,6 +226,7 @@ describe('step 1: writes (AN-240 .. AN-242)', () => {
   test('D-14: the pickers list the active rows of the kind, user rows too, the renamed base names', async () => {
     const kommunal = await byName('Kommunal');
     await owner('PATCH', `/fin-categories/${kommunal.id}`, {
+      farmId: 'f1',
       active: false,
       updatedAt: kommunal.updatedAt,
     });
@@ -235,7 +271,7 @@ describe('step 1: usage and delete (AN-243, Q269 a, Q282 a)', () => {
     });
   });
 
-  test('X-4, X-5: delete: the Manager 403, a base row 422 (RCV), an unused user row by the Accountant 204', async () => {
+  test('X-4, X-5: delete: the Manager 403, a base row 422 (RCV), an unused user row by the Accountant 200 (BW8b3: with the row)', async () => {
     const sigorta = await byName('QA-Sığorta');
     expect(
       (await send('menecer@shoomla.az', 'DELETE', `/fin-categories/${sigorta.id}?farmId=f1`))
@@ -250,7 +286,7 @@ describe('step 1: usage and delete (AN-243, Q269 a, Q282 a)', () => {
     expect(
       (await send('muhasib@shoomla.az', 'DELETE', `/fin-categories/${sigorta.id}?farmId=f1`))
         .status,
-    ).toBe(204);
+    ).toBe(200);
     expect((await list()).some((row) => row.name === 'QA-Sığorta')).toBe(false);
   });
 });

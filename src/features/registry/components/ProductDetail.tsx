@@ -5,7 +5,7 @@ import { isApiError } from '@/shared/api';
 import { ErrorState, Skeleton } from '@/shared/ui';
 import { catalogKeys } from '../api/catalogApi';
 import { productsSource } from '../api/productsApi';
-import { productCategoryName, unitShort } from '../systemLabels';
+import { productCategoryName, unitShort, varietyChipName } from '../systemLabels';
 import type { ProductRow } from '../types';
 import { CatalogDetailRow, CatalogRelations } from './CatalogDetailDialog';
 
@@ -50,7 +50,7 @@ export function ProductDetail({ row }: { row: ProductRow }) {
                 sorts.length > 0
                   ? t('registry.catalog.products.related.sorts', {
                       n: sorts.length,
-                      names: sorts.join(', '),
+                      names: sorts.map((sort) => varietyChipName(sort, t)).join(', '),
                     })
                   : t('registry.catalog.products.related.noSorts'),
             },

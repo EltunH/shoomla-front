@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { termVars, useSelectedFarm, useTerm } from '@/features/farm-scope';
 import { useParcelLabel, useProductName, useProductsQuery, type Parcel } from '@/features/land';
-import { isUniqueClash } from '@/features/registry';
+import { isUniqueClash, varietyName } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useFieldError, VALIDATION_KEYS } from '@/shared/i18n';
 import { cn } from '@/shared/lib/cn';
@@ -318,6 +318,14 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
   const [clientUuid] = useState(() => crypto.randomUUID());
   // Varieties created by «Digər sort…» before a failed planting save are reused on the retry.
   const [createdVarieties, setCreatedVarieties] = useState<Variety[]>([]);
+  // The retry key of each typed sort (openapi `clientUuid`): a lost answer's retry returns the sort it created.
+  const [varietyUuids] = useState(() => new Map<string, string>());
+  const varietyUuid = (productIdOf: string, name: string) => {
+    const key = `${productIdOf}|${name.toLocaleLowerCase('az')}`;
+    const known = varietyUuids.get(key) ?? crypto.randomUUID();
+    varietyUuids.set(key, known);
+    return known;
+  };
 
   // Edit saves against the newest copy in the cache, so a retry after 409 STALE_UPDATE sends the fresh lock.
   const current = isEdit
@@ -509,32 +517,30 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
     field: 'customVarietyName' | `ranges.${number}.customVarietyName`,
   ) => {
     const trimmed = name.trim();
+    // A name a listed sort of the product answers to, by its chip or registry label («Golden» = «Golden Delicious»),
+    // is that sort (resolved Q275 a: the drawer matches its own list); a switched-off one is the name error (the
+    // backend's 3.10.5-unique for a user sort; owner Q498 a for a base sort's label, until AN-285).
     const listed = [...(varieties.data ?? []), ...createdVarieties].find(
-      (item) => item.productId === productIdOf && item.active && sameName(item.name, trimmed),
+      (item) =>
+        item.productId === productIdOf &&
+        (sameName(item.name, trimmed) || sameName(varietyName(item, t), trimmed)),
     );
-    if (listed) return listed.id;
+    if (listed?.active) return listed.id;
+    if (listed) {
+      form.setError(field, { message: t('plantings.drawer.errors.varietyExists') });
+      return null;
+    }
     try {
-      // A name the list does not show but a sort answers to («Golden Delicious» = «Golden») is that sort (Q275 a): as
-      // the listed match above, it is taken silently.
+      // The name as typed, no «({product})» suffix (owner Q232 b).
       const created = await createVariety.mutateAsync({
+        clientUuid: varietyUuid(productIdOf, trimmed),
         productId: productIdOf,
         name: trimmed,
-        reuseExisting: true,
       });
-      if (created.existing) return created.id;
-      // A name of another product's sort is saved suffixed, as in «Reyestr › Sortlar» (owner Q232 a, P:16604).
-      if (created.renamedFrom) {
-        toast.success(
-          t('registry.catalog.varieties.renamed', {
-            name: created.renamedFrom,
-            final: created.name,
-          }),
-        );
-      }
       setCreatedVarieties((list) => [...list, created]);
       return created.id;
     } catch (error) {
-      if (isApiError(error) && error.field === 'name') {
+      if (isUniqueClash(error) || (isApiError(error) && error.field === 'name')) {
         form.setError(field, {
           message: t(
             isUniqueClash(error) ? 'plantings.drawer.errors.varietyExists' : errorMessageKey(error),

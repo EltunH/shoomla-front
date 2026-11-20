@@ -83,12 +83,12 @@ describe('RCV-3 a name clash is 422 rule 3.10.5-unique (3.10-registry.md:93)', (
     );
 
     const variety = (await rows('/varieties?farmId=f1'))[0] as Row & { productId: string };
+    // BW8b3: the body is `CreateVarietyRequestDTO`.
     const clash = await owner('POST', '/varieties', {
+      clientUuid: crypto.randomUUID(),
       farmId: 'f1',
       productId: variety.productId,
       name: variety.name,
-      ripen: null,
-      keep: null,
     });
     expect(clash.status).toBe(422);
     expect(clash.error?.rule).toBe('3.10.5-unique');
@@ -116,11 +116,13 @@ describe('RCV-3 a name clash is 422 rule 3.10.5-unique (3.10-registry.md:93)', (
       material.name,
     );
 
-    const category = (await rows('/fin-categories?farmId=f1'))[0]!;
+    // BW8b3: the body is `CreateFinCategoryRequestDTO`; a user row (a base row is answered by its English name).
+    const category = await userRow('/fin-categories?farmId=f1');
     expectUnique(
       await owner('POST', '/fin-categories', {
+        clientUuid: crypto.randomUUID(),
         farmId: 'f1',
-        kind: 'EXPENSE',
+        type: 'EXPENSE',
         name: category.name,
       }),
       category.name,
@@ -143,16 +145,15 @@ describe('RCV-3 a name clash is 422 rule 3.10.5-unique (3.10-registry.md:93)', (
       }),
       other.name,
     );
+    // BW8b3: the PATCH carries its `farmId`; the clash is another user row (any tip), «dwawd».
     const category = await userRow('/fin-categories?farmId=f1');
-    const kommunal = (await rows('/fin-categories?farmId=f1')).find(
-      (row) => row.name === 'Kommunal',
-    )!;
     expectUnique(
       await owner('PATCH', `/fin-categories/${category.id}`, {
-        name: 'KOMMUNAL',
+        farmId: 'f1',
+        name: 'DWAWD',
         updatedAt: category.updatedAt,
       }),
-      kommunal.name,
+      'dwawd',
     );
   });
 
@@ -173,9 +174,10 @@ describe('RCV-3 a name clash is 422 rule 3.10.5-unique (3.10-registry.md:93)', (
       expect(removed.error?.code, path).toBe('VALIDATION');
     }
     const kommunal = (await rows('/fin-categories?farmId=f1')).find(
-      (row) => row.name === 'Kommunal',
+      (row) => row.systemKey === 'UTILITIES',
     )!;
     const renamed = await owner('PATCH', `/fin-categories/${kommunal.id}`, {
+      farmId: 'f1',
       name: 'Kommunal 2',
       updatedAt: kommunal.updatedAt,
     });

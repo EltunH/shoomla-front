@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { errorMessageKey } from '@/shared/api';
 import { Field, Input, Select, toast } from '@/shared/ui';
-import { useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
+import { useCatalogListQuery, useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
 import { finCategoriesSource } from '../api/finCategoriesApi';
 import { finCategoryDuplicateSchema, NAME_MAX } from '../schemas';
+import { finCategoryName, systemLabelClash } from '../systemLabels';
 import type { FinCategoryKind, FinCategoryRow } from '../types';
 import { CatalogFormModal } from './CatalogFormModal';
 import { isUniqueClash } from '../uniqueClash';
@@ -45,15 +46,21 @@ export function FinCategoryFormDialog({
   const farmId = drawer?.farmId ?? selected.farmId;
   const create = useCreateCatalogRow(finCategoriesSource);
   const update = useUpdateCatalogRow(finCategoriesSource);
-  const [kind, setKind] = useState<FinCategoryKind>(row?.kind ?? drawer?.kind ?? 'EXPENSE');
+  const [kind, setKind] = useState<FinCategoryKind>(
+    (row?.type as FinCategoryKind | undefined) ?? drawer?.kind ?? 'EXPENSE',
+  );
   const [name, setName] = useState(row?.name ?? '');
-  const similar = useSimilarNames('/fin-categories', row?.farmId ?? farmId, name, row?.id);
+  const similar = useSimilarNames('/fin-categories', row?.farmId ?? farmId, name, row?.id, (item) =>
+    finCategoryName(item, t),
+  );
+  // The orchard's rows: a typed base row's label is refused here (owner Q498 a, until AN-285).
+  const rows = useCatalogListQuery(finCategoriesSource, row?.farmId ?? farmId);
   const [nameError, setNameError] = useState<string>();
   const hasKindField = row === null && drawer === undefined;
   const canSave = name.trim().length >= NAME_MIN && (row !== null || farmId !== null);
   // The `fincat` title for the registry add and the Gəlir drawer (P:15526); `xcat` / `srcat` by their tip.
   const title = row
-    ? t(`registry.catalog.categories.editTitle.${row.kind}`)
+    ? t(`registry.catalog.categories.editTitle.${row.type}`)
     : drawer && drawer.kind !== 'INCOME'
       ? t(`registry.catalog.categories.newTitle.${drawer.kind}`)
       : t('registry.catalog.newTitle.categories');
@@ -65,10 +72,20 @@ export function FinCategoryFormDialog({
       ? finCategoryDuplicateSchema.safeParse(error.details).data
       : undefined;
     if (!duplicate) {
-      toast.error(t(errorMessageKey(error)));
+      // The backend names no row yet (BR-26): the field names the typed text.
+      if (isUniqueClash(error))
+        setNameError(t('registry.catalog.categories.taken', { name: typed }));
+      else toast.error(t(errorMessageKey(error)));
       return;
     }
-    const { existing } = duplicate;
+    onDuplicate(duplicate.existing, typed);
+  };
+
+  /** A name the orchard has: the rename text, the drawer's pick (P:16533-16535), or the field naming the tip. */
+  const onDuplicate = (
+    existing: { id: string; name: string; kind: string; active: boolean },
+    typed: string,
+  ) => {
     if (row) {
       setNameError(t('registry.catalog.renameDuplicate', { name: existing.name }));
       return;
@@ -94,6 +111,13 @@ export function FinCategoryFormDialog({
 
   const submit = () => {
     const typed = name.trim();
+    // A base row's label is the same name (owner Q498 a, until AN-285): answered as the backend's duplicate.
+    const clash = systemLabelClash(rows.data ?? [], typed, (item) => finCategoryName(item, t));
+    if (clash) {
+      const { id, active, type } = clash;
+      onDuplicate({ id, active, kind: type, name: finCategoryName(clash, t) }, typed);
+      return;
+    }
     if (row) {
       return update.mutateAsync(
         { id: row.id, body: { name: typed, updatedAt: row.updatedAt } },
@@ -109,7 +133,7 @@ export function FinCategoryFormDialog({
     }
     if (!farmId) return;
     return create.mutateAsync(
-      { farmId, kind, name: typed },
+      { farmId, type: kind, name: typed },
       {
         // A catalogue create toasts «Yadda saxlanıldı» (P:7596; owner Q203 a).
         onSuccess: (saved) => {

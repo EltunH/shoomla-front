@@ -1,7 +1,7 @@
 // S3 RC4 readers (inventory docs/inventory/drafts/registry-catalog-varieties-rc4.md «Readers»): a variety change made
 // in «Reyestr › Sortlar» reaches the screens that read the one variety list: the products' «Sortlar» column (P:9808),
 // the planting drawer sort picker (P:13283); and the drawer «Digər sort…» follows the registry's other-product rule
-// (owner Q232 a: one create rule for both ways).
+// (one create rule for both ways; no «(məhsul)» suffix since BW8b3, owner Q232 b).
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { db } from '@/mocks/db';
@@ -86,7 +86,7 @@ test('R-b (V-15, R-1): a sort switched off in «Sortlar» leaves the planting dr
   );
 });
 
-test('R-c (Q232 a, R-1): the drawer «Digər sort…» «Fuji» on Armud is saved «Fuji (armud)» with the registry’s note', async () => {
+test('R-c (Q232 b, BW8b3 B3-7): the drawer «Digər sort…» «Fuji» on Armud is saved as typed, no suffix note', async () => {
   signInAs('sahib@shoomla.az');
   const { user } = renderApp(MODULE_PATHS.plantings);
   await screen.findByRole('heading', { name: t('plantings.list.title', BASE_TERMS) });
@@ -102,21 +102,17 @@ test('R-c (Q232 a, R-1): the drawer «Digər sort…» «Fuji» on Armud is save
   const save = within(drawer).getByRole('button', { name: d('create') });
   await waitFor(() => expect(save).toBeEnabled());
   await user.click(save);
-  expect(
-    await screen.findByText(
-      '«Fuji» adı başqa məhsulda var — sort «Fuji (armud)» kimi yazıldı (hesablar qarışmasın).',
-    ),
-  ).toBeInTheDocument();
   expect(await screen.findByText(d('saved'))).toBeInTheDocument();
+  expect(screen.queryByText(/başqa məhsulda var/)).toBeNull();
   expect(
-    VARIETIES.find((item) => item.productId === 'prd-f1-armud' && item.name === 'Fuji (armud)'),
+    VARIETIES.find((item) => item.productId === 'prd-f1-armud' && item.name === 'Fuji'),
   ).toBeTruthy();
 });
 
 test('R-d (Q275, built on recommendation a): the drawer «Digər sort…» «Golden Delicious» on Alma is planted as «Golden», no error', async () => {
   signInAs('sahib@shoomla.az');
   const golden = VARIETIES.find(
-    (item) => item.farmId === 'f1' && item.systemKey === 'golden',
+    (item) => item.farmId === 'f1' && item.systemKey === 'GOLDEN_DELICIOUS',
   ) as (typeof VARIETIES)[number];
   const sorts = VARIETIES.length;
   const planted = db.plantings.length;
@@ -148,7 +144,7 @@ test('R-d (Q275, built on recommendation a): the drawer «Digər sort…» «Gol
 test('RCV-3 (Q231 a, 3.10-registry.md:93): «Digər sort…» with a switched-off sort name is the 422 3.10.5-unique field error', async () => {
   signInAs('sahib@shoomla.az');
   const golden = VARIETIES.find(
-    (item) => item.farmId === 'f1' && item.systemKey === 'golden',
+    (item) => item.farmId === 'f1' && item.systemKey === 'GOLDEN_DELICIOUS',
   ) as (typeof VARIETIES)[number];
   golden.active = false;
   const planted = db.plantings.length;

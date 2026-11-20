@@ -1,16 +1,20 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { termVars, useTerm } from '@/features/farm-scope';
+import { isApiError } from '@/shared/api';
 import { ErrorState, Skeleton } from '@/shared/ui';
 import { catalogKeys } from '../api/catalogApi';
 import { varietiesSource } from '../api/varietiesApi';
+import { productName } from '../systemLabels';
 import type { VarietyRow } from '../types';
+import { ripeningText, storageText } from '../varietyText';
 import { CatalogDetailRow, CatalogRelations } from './CatalogDetailDialog';
 
 /**
- * Detail body of a variety (P:9873-9881): «Məhsul», «Yetişmə», «Saxlama (ay)» (this orchard's values), «Mənbə» (a base
- * sort says when ripen / keep differ from its defaults), and «Əkmə qeydləri»: the backend's count of the sort's
- * plantings and their kvartals by id (AN-221, owner Q230 a), read again on each open, in the orchard's own term (Q128).
+ * Detail body of a variety (P:9873-9881): «Məhsul», «Yetişmə», «Saxlama (ay)» (this orchard's values), «Mənbə» (base or
+ * user; no «override» marker, owner Q499 a: the backend keeps no base copy), and «Əkmə qeydləri»: the backend's count of
+ * the sort's plantings and their kvartals by id (AN-221, owner Q230 a), read again on each open, in the orchard's own
+ * term (Q128). The backend has no usage route yet (BR-30 extension): its 404 shows «—» (owner Q494 a).
  */
 export function VarietyDetail({ row }: { row: VarietyRow }) {
   const { t } = useTranslation();
@@ -20,33 +24,32 @@ export function VarietyDetail({ row }: { row: VarietyRow }) {
     queryFn: ({ signal }) => varietiesSource.api.usage(row.id, signal),
     staleTime: 0,
   });
-  const source = row.systemKey
-    ? row.overridden
-      ? 'registry.catalog.varieties.source.overridden'
-      : 'registry.catalog.source.base'
-    : 'registry.detail.sourceKind.USER';
+  const missing = isApiError(usage.error) && usage.error.status === 404;
+  const source = row.systemKey ? 'registry.catalog.source.base' : 'registry.detail.sourceKind.USER';
   return (
     <>
       <dl>
         <CatalogDetailRow label={t('registry.catalog.varieties.columns.product')}>
-          {row.product.name || '—'}
+          {row.product ? productName(row.product, t) : '—'}
         </CatalogDetailRow>
         <CatalogDetailRow label={t('registry.catalog.varieties.columns.ripen')}>
-          {row.ripen ?? '—'}
+          {ripeningText(row, t)}
         </CatalogDetailRow>
         <CatalogDetailRow label={t('registry.catalog.varieties.columns.keep')}>
-          {row.keep ?? '—'}
+          {storageText(row)}
         </CatalogDetailRow>
         <CatalogDetailRow label={t('registry.detail.source')}>{t(source)}</CatalogDetailRow>
       </dl>
-      {usage.isError ? (
+      {usage.isError && !missing ? (
         <ErrorState error={usage.error} onRetry={() => void usage.refetch()} />
       ) : (
         <CatalogRelations
           rows={[
             {
               label: t('registry.catalog.varieties.related.plantings'),
-              value: !usage.data ? (
+              value: missing ? (
+                '—'
+              ) : !usage.data ? (
                 <Skeleton className="h-4 w-24" />
               ) : usage.data.plantings > 0 ? (
                 t('registry.catalog.varieties.related.plantingCount', {

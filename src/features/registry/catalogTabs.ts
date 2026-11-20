@@ -37,13 +37,17 @@ import { workersSource } from './api/workersApi';
 import { workerFemaleText, workerKindText, workerRateText, workerScheduleText } from './workerText';
 import {
   categoryChipKey,
+  finCategoryName,
   lossReasonName,
   productCategoryName,
   productName,
   unitKind,
   unitName,
   unitShort,
+  varietyChipName,
+  varietyName,
 } from './systemLabels';
+import { ripeningText, storageText } from './varietyText';
 import { staffLeftText, staffPayText, staffPositionText, staffScheduleText } from './staffText';
 import type {
   CatalogTab,
@@ -96,7 +100,7 @@ export const productsTab: CatalogTab<ProductRow, ProductFields> = {
     {
       id: 'sorts',
       label: t('registry.catalog.products.columns.sorts'),
-      text: (product) => product.sorts?.join(', ') || '—',
+      text: (product) => product.sorts?.map((sort) => varietyChipName(sort, t)).join(', ') || '—',
     },
   ],
   filter: {
@@ -114,7 +118,7 @@ export const productsTab: CatalogTab<ProductRow, ProductFields> = {
 /**
  * «Sortlar» (P:7095-7110, P:9927-9931): Sort · Məhsul · Yetişmə · Saxlama (ay) per orchard, the rows of the one variety
  * list (owner Q225 a, Q230 a, planned: no sorts seen only in plantings); «Rəng» the palette (P:10035-10038); every row
- * has the switch and the pencil, a base row's edit is ripen / keep only (P:9730-9731); a read role still sees the
+ * has the switch and the pencil, a base row's edit is the season and storage only (P:9730-9731); a read role still sees the
  * status as text (P:9756).
  */
 export const varietiesTab: CatalogTab<VarietyRow, VarietyFields> = {
@@ -127,22 +131,22 @@ export const varietiesTab: CatalogTab<VarietyRow, VarietyFields> = {
     {
       id: 'name',
       label: t('registry.catalog.varieties.columns.name'),
-      text: (variety) => variety.name,
+      text: (variety) => varietyName(variety, t),
     },
     {
       id: 'product',
       label: t('registry.catalog.varieties.columns.product'),
-      text: (variety) => variety.product.name || '—',
+      text: (variety) => (variety.product ? productName(variety.product, t) : '—'),
     },
     {
       id: 'ripen',
       label: t('registry.catalog.varieties.columns.ripen'),
-      text: (variety) => variety.ripen ?? '—',
+      text: (variety) => ripeningText(variety, t),
     },
     {
       id: 'keep',
       label: t('registry.catalog.varieties.columns.keep'),
-      text: (variety) => variety.keep ?? '—',
+      text: storageText,
     },
   ],
   cells: [
@@ -253,16 +257,16 @@ export const finCategoriesTab: CatalogTab<FinCategoryRow, FinCategoryFields> = {
     {
       id: 'name',
       label: t('registry.catalog.categories.columns.name'),
-      text: (row) => row.name,
+      text: (row) => finCategoryName(row, t),
     },
     {
       id: 'kind',
       label: t('registry.catalog.categories.columns.kind'),
-      text: (row) => t(`registry.catalog.categories.kind.${row.kind}`),
+      text: (row) => t(`registry.catalog.categories.kind.${row.type}`),
     },
   ],
-  filter: { Strip: FinCategoryChips, matches: (row, kind) => row.kind === kind },
-  lockedStatus: (row, t) => (row.statusLocked ? t('registry.catalog.categories.systemRow') : null),
+  filter: { Strip: FinCategoryChips, matches: (row, kind) => row.type === kind },
+  lockedStatus: (row, t) => (row.locked ? t('registry.catalog.categories.systemRow') : null),
   detail: {
     Body: FinCategoryDetail,
     baseHint: (t: TFunction) => t('registry.catalog.baseHint.categories'),

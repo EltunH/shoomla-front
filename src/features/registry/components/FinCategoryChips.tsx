@@ -24,7 +24,7 @@ export function FinCategoryChips({ rows, selected, onSelect }: FinCategoryChipsP
     ...finCategoryKindSchema.options.map((kind) => ({
       value: kind,
       label: t(`registry.catalog.categories.kind.${kind}`),
-      n: rows.filter((row) => row.kind === kind).length,
+      n: rows.filter((row) => row.type === kind).length,
     })),
   ];
   return (

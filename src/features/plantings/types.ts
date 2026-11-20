@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import type { ApiBody } from '@/shared/api';
 import type {
   closeSeasonFormSchema,
   deleteCheckSchema,
@@ -103,15 +104,13 @@ export type PlantingPreviewRequest = {
 };
 
 /**
- * A farm variety typed in the planting drawer («Digər sort…», AN-33, inferred shape). `reuseExisting`: a name an active
- * sort of that product answers to (chip or full name) comes back as that sort instead of a 409 (AN-219, owner Q275 a).
+ * A farm variety typed in the planting drawer («Digər sort…», AN-33): openapi `CreateVarietyRequestDTO` without the
+ * season and storage. A name a listed sort answers to is that sort, matched by the drawer itself (resolved Q275 a).
  */
-export type CreateVarietyRequest = {
-  farmId: string;
-  productId: string;
-  name: string;
-  reuseExisting?: boolean;
-};
+export type CreateVarietyRequest = Pick<
+  ApiBody<'/v1/varieties', 'post'>,
+  'clientUuid' | 'farmId' | 'productId' | 'name'
+>;
 
 export type UpdatePlantingRequest = PlantingFields & {
   farmId: string;

@@ -51,13 +51,20 @@ describe('step 2: nav and list', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe(path));
   });
 
-  test('T-2 .. T-5, T-8, T-10 (B-1): title, 19 rows, Kateqoriya · Tip · Status, system rows as text, user pencils', async () => {
+  // BW8b3: the backend lists its system rows «Aylıq maaş» (locked) and «Alınmış məhsul (ticarət malı)» as Xərc: 21 rows.
+  test('T-2 .. T-5, T-8, T-10 (B-1): title, 21 rows, Kateqoriya · Tip · Status, system rows as text, user pencils', async () => {
     const { table } = await openTab();
     expect(screen.getByRole('heading', { name: TITLE })).toBeInTheDocument();
-    expect(screen.getByText(t('registry.subtitle', { count: 19 }))).toBeInTheDocument();
+    expect(screen.getByText(t('registry.subtitle', { count: 21 }))).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Yeni kateqoriya' })).toBeInTheDocument();
-    expect(names(table)).toHaveLength(19);
-    expect(names(table).slice(-3)).toEqual(['Yanacaq', 'QA-Sığorta', 'dwawd']);
+    expect(names(table)).toHaveLength(21);
+    expect(names(table).slice(-5)).toEqual([
+      'Yanacaq',
+      'Aylıq maaş',
+      'Alınmış məhsul (ticarət malı)',
+      'QA-Sığorta',
+      'dwawd',
+    ]);
     expect(
       within(table)
         .getAllByRole('columnheader')
@@ -69,7 +76,7 @@ describe('step 2: nav and list', () => {
     expect(
       within(rowOf(table, 'Tikili (anbar, hasar…)')).getAllByRole('cell')[1],
     ).toHaveTextContent('Sərmayə');
-    for (const name of ['Əmək', 'Bağ salınma işçiliyi — podratçı']) {
+    for (const name of ['Əmək', 'Bağ salınma işçiliyi — podratçı', 'Aylıq maaş']) {
       expect(within(rowOf(table, name)).queryByRole('switch')).toBeNull();
       expect(rowOf(table, name)).toHaveTextContent('sistem qeydi — söndürülmür');
     }
@@ -85,9 +92,9 @@ describe('step 2: nav and list', () => {
   test('T-6, T-7 (B-2, B-3): tip chips with counts; a chip filters, again clears, «Hamısı» clears', async () => {
     const { user, table } = await openTab();
     for (const [label, pressed] of [
-      ['Hamısı · 19', 'true'],
+      ['Hamısı · 21', 'true'],
       ['Gəlir · 3', 'false'],
-      ['Xərc · 10', 'false'],
+      ['Xərc · 12', 'false'],
       ['Sərmayə · 6', 'false'],
     ] as const) {
       expect(chip(label)).toHaveAttribute('aria-pressed', pressed);
@@ -97,11 +104,11 @@ describe('step 2: nav and list', () => {
     expect(chip('Gəlir · 3')).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText(t('registry.subtitle', { count: 3 }))).toBeInTheDocument();
     await user.click(chip('Gəlir · 3'));
-    expect(names(table)).toHaveLength(19);
+    expect(names(table)).toHaveLength(21);
     await user.click(chip('Sərmayə · 6'));
     expect(names(table)).toHaveLength(6);
-    await user.click(chip('Hamısı · 19'));
-    expect(names(table)).toHaveLength(19);
+    await user.click(chip('Hamısı · 21'));
+    expect(names(table)).toHaveLength(21);
   });
 });
 

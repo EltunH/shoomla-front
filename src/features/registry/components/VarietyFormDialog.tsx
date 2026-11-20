@@ -4,11 +4,11 @@ import { Trans, useTranslation } from 'react-i18next';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { errorMessageKey } from '@/shared/api';
 import { Field, Input, Select, toast } from '@/shared/ui';
-import { useCatalogListQuery, useUpdateCatalogRow } from '../api/catalogApi';
+import { useCatalogListQuery, useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
 import { productsSource } from '../api/productsApi';
-import { productName } from '../systemLabels';
-import { useCreateVariety, varietiesSource } from '../api/varietiesApi';
-import { NAME_MAX, varietyDuplicateSchema } from '../schemas';
+import { productName, systemLabelClash, varietyChipName, varietyName } from '../systemLabels';
+import { varietiesSource } from '../api/varietiesApi';
+import { NAME_MAX } from '../schemas';
 import type { VarietyRow } from '../types';
 import { CatalogFormModal } from './CatalogFormModal';
 import { isUniqueClash } from '../uniqueClash';
@@ -16,6 +16,13 @@ import { useSimilarNames } from '../api/useSimilarNames';
 import { SimilarNameNote } from './SimilarNameNote';
 
 const NAME_MIN = 2;
+/** openapi `storageMonthsMin` / `Max`: smallint, 0 or more. */
+const MONTHS_MAX = 32767;
+const RIPENINGS = ['SUMMER', 'LATE_SUMMER', 'AUTUMN'] as const;
+type Ripening = (typeof RIPENINGS)[number];
+type StorageErrors = { min?: string; max?: string };
+
+const monthsText = (value: number | null | undefined) => (value == null ? '' : String(value));
 
 type VarietyFormDialogProps = {
   row: VarietyRow | null;
@@ -24,82 +31,115 @@ type VarietyFormDialogProps = {
 };
 
 /**
- * «Yeni sort» / «Redaktə — sort» (P:16356, P:16360, P:16398, P:16511-16519, P:16599-16607). A new or a user sort: name
- * (trimmed ≥ 2, P:16430), the orchard's live products (default the first, P:7959), ripen and keep as free text (owner
- * Q234 a). A base sort: the lock box (P:4234, P:17138) and ripen / keep only, prefilled with this orchard's values; an
- * empty field goes back to the base default (Q229 a); no «Sil». The backend refuses a folded name of the product's
- * sorts (409 DUPLICATE, the field error, Q215 a, Q231 a) and saves a name of another product's sort as «{name}
- * ({product})» (Q232 a), which is toasted before «Yadda saxlanıldı» (P:16604-16605).
+ * «Yeni sort» / «Redaktə — sort» (P:16356, P:16360, P:16398, P:16511-16519, P:16599-16607) on openapi `/v1/varieties`
+ * (BW8b3). A new or a user sort: name (trimmed ≥ 2, P:16430), the orchard's live products (default the first, P:7959),
+ * the season and the storage months (resolved Q234 b: both ends or neither, whole, low <= high, rule 3.10.5-storage).
+ * A base sort: the lock box (P:4234, P:17138) and the season / storage only (the backend refuses its name and product,
+ * 3.10.5-system); an empty value clears it; no «Sil». A name the product already has is the backend's 422
+ * 3.10.5-unique (no details yet, BR-26: the field names the typed text); a base sort's label is refused here (owner
+ * Q498 a, until AN-285). No «({product})» suffix (owner Q232 b).
  */
 export function VarietyFormDialog({ row, onClose, onDelete }: VarietyFormDialogProps) {
   const { t } = useTranslation();
   const { farmId } = useSelectedFarm();
   const products = useCatalogListQuery(productsSource, farmId);
-  const create = useCreateVariety();
+  const varieties = useCatalogListQuery(varietiesSource, farmId);
+  const create = useCreateCatalogRow(varietiesSource);
   const update = useUpdateCatalogRow(varietiesSource);
   const isBase = row?.systemKey != null;
   const [name, setName] = useState(row?.name ?? '');
-  const similar = useSimilarNames('/varieties', farmId, name, row?.id);
-  const [choice, setChoice] = useState(row?.product.id ?? '');
-  const [ripen, setRipen] = useState(row?.ripen ?? '');
-  const [keep, setKeep] = useState(row?.keep ?? '');
+  const similar = useSimilarNames('/varieties', farmId, name, row?.id, (item) =>
+    varietyName(item, t),
+  );
+  const [choice, setChoice] = useState(row?.productId ?? '');
+  const [ripening, setRipening] = useState<Ripening | ''>(row?.ripening ?? '');
+  const [low, setLow] = useState(monthsText(row?.storageMonthsMin));
+  const [high, setHigh] = useState(monthsText(row?.storageMonthsMax));
   const [nameError, setNameError] = useState<string>();
+  const [storageErrors, setStorageErrors] = useState<StorageErrors>({});
   // Switched-off products leave the select (P:7959); an edited sort keeps its own product.
   const options = (products.data ?? []).filter(
-    (product) => product.active || product.id === row?.product.id,
+    (product) => product.active || product.id === row?.productId,
   );
   const productId = choice || options[0]?.id || '';
   const canSave = isBase || (name.trim().length >= NAME_MIN && productId !== '' && farmId !== null);
-  const texts = { ripen: ripen.trim() || null, keep: keep.trim() || null };
 
-  const handleError = (error: unknown) => {
-    const duplicate = isUniqueClash(error)
-      ? varietyDuplicateSchema.safeParse(error.details).data
-      : undefined;
-    if (!duplicate) {
+  /** The two months, or the field errors (no request while any is shown). */
+  const readStorage = () => {
+    const whole = (text: string) =>
+      /^\d+$/.test(text.trim()) && Number(text) <= MONTHS_MAX ? Number(text) : undefined;
+    const [lowText, highText] = [low.trim(), high.trim()];
+    const errors: StorageErrors = {};
+    const wholeError = t('registry.catalog.varieties.form.storageWhole');
+    if (lowText && whole(lowText) === undefined) errors.min = wholeError;
+    if (highText && whole(highText) === undefined) errors.max = wholeError;
+    if (!errors.min && !errors.max) {
+      const bothError = t('registry.catalog.varieties.form.storageBoth');
+      if (lowText && !highText) errors.max = bothError;
+      else if (!lowText && highText) errors.min = bothError;
+      else if (lowText && Number(lowText) > Number(highText))
+        errors.max = t('registry.catalog.varieties.form.storageOrder');
+    }
+    setStorageErrors(errors);
+    if (errors.min || errors.max) return null;
+    return {
+      ripening: ripening || null,
+      storageMonthsMin: lowText ? Number(lowText) : null,
+      storageMonthsMax: highText ? Number(highText) : null,
+    };
+  };
+
+  /** The field error of a name the product already has: the typed text (the backend names no row yet, BR-26). */
+  const taken = (typed: string) =>
+    t(row ? 'registry.catalog.renameDuplicate' : 'registry.catalog.varieties.duplicate', {
+      name: typed,
+    });
+
+  const handleError = (typed: string) => (error: unknown) => {
+    if (!isUniqueClash(error)) {
       toast.error(t(errorMessageKey(error)));
       return;
     }
-    // A create names the tried name (suffixed when it was, P:16604); a rename the existing row (Q219 a, Q231 a).
-    setNameError(
-      row
-        ? t('registry.catalog.renameDuplicate', { name: duplicate.existing.name })
-        : t('registry.catalog.varieties.duplicate', { name: duplicate.attempted }),
-    );
+    setNameError(taken(typed));
   };
 
   const submit = () => {
+    const values = readStorage();
+    if (!values) return;
+    const typed = name.trim();
+    if (!isBase) {
+      const sameProduct = (varieties.data ?? []).filter((item) => item.productId === productId);
+      const clash =
+        systemLabelClash(sameProduct, typed, (item) => varietyName(item, t)) ??
+        systemLabelClash(sameProduct, typed, (item) => varietyChipName(item, t));
+      if (clash && clash.id !== row?.id) {
+        setNameError(taken(typed));
+        return;
+      }
+    }
     if (row) {
-      const fields = isBase ? texts : { name: name.trim(), productId, ...texts };
+      const fields = isBase ? values : { name: typed, productId, ...values };
       return update.mutateAsync(
         { id: row.id, body: { ...fields, updatedAt: row.updatedAt } },
         {
           // «{name} yeniləndi» also for an unchanged save (P:16518).
           onSuccess: (saved) => {
-            toast.success(t('registry.toast.updated', { name: saved.name }));
+            toast.success(t('registry.toast.updated', { name: varietyName(saved, t) }));
             onClose();
           },
-          onError: handleError,
+          onError: handleError(typed),
         },
       );
     }
     if (!farmId) return;
     return create.mutateAsync(
-      { farmId, productId, name: name.trim(), ...texts },
+      { farmId, productId, name: typed, ...values },
       {
-        onSuccess: (saved) => {
-          if (saved.renamedFrom) {
-            toast.success(
-              t('registry.catalog.varieties.renamed', {
-                name: saved.renamedFrom,
-                final: saved.name,
-              }),
-            );
-          }
+        onSuccess: () => {
           toast.success(t('registry.catalog.saved'));
           onClose();
         },
-        onError: handleError,
+        onError: handleError(typed),
       },
     );
   };
@@ -122,7 +162,10 @@ export function VarietyFormDialog({ row, onClose, onDelete }: VarietyFormDialogP
           <span className="text-[12px] leading-normal text-ink-3">
             <Trans
               i18nKey="registry.catalog.varieties.lock"
-              values={{ name: row.name, product: row.product.name }}
+              values={{
+                name: varietyName(row, t),
+                product: row.product ? productName(row.product, t) : '—',
+              }}
               components={{ strong: <strong /> }}
             />
           </span>
@@ -169,24 +212,56 @@ export function VarietyFormDialog({ row, onClose, onDelete }: VarietyFormDialogP
       )}
       <Field label={t('registry.catalog.varieties.columns.ripen')} showOptional>
         {(control) => (
-          <Input
+          <Select
             {...control}
-            value={ripen}
-            onChange={(event) => setRipen(event.target.value)}
-            placeholder={t('registry.catalog.varieties.form.ripenPlaceholder')}
-          />
+            value={ripening}
+            onChange={(event) => setRipening(event.target.value as Ripening | '')}
+          >
+            <option value="">—</option>
+            {RIPENINGS.map((item) => (
+              <option key={item} value={item}>
+                {t(`registry.catalog.varieties.ripening.${item}`)}
+              </option>
+            ))}
+          </Select>
         )}
       </Field>
-      <Field label={t('registry.catalog.varieties.columns.keep')} showOptional>
-        {(control) => (
-          <Input
-            {...control}
-            value={keep}
-            onChange={(event) => setKeep(event.target.value)}
-            placeholder={t('registry.catalog.varieties.form.keepPlaceholder')}
-          />
-        )}
-      </Field>
+      <div className="grid grid-cols-2 gap-3">
+        <Field
+          label={t('registry.catalog.varieties.form.storageMin')}
+          showOptional
+          error={storageErrors.min}
+        >
+          {(control) => (
+            <Input
+              {...control}
+              value={low}
+              inputMode="numeric"
+              onChange={(event) => {
+                setLow(event.target.value);
+                setStorageErrors({});
+              }}
+            />
+          )}
+        </Field>
+        <Field
+          label={t('registry.catalog.varieties.form.storageMax')}
+          showOptional
+          error={storageErrors.max}
+        >
+          {(control) => (
+            <Input
+              {...control}
+              value={high}
+              inputMode="numeric"
+              onChange={(event) => {
+                setHigh(event.target.value);
+                setStorageErrors({});
+              }}
+            />
+          )}
+        </Field>
+      </div>
     </CatalogFormModal>
   );
 }

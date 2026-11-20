@@ -7,24 +7,19 @@ import { VALIDATION_KEYS } from '@/shared/i18n';
 export const plantingModeSchema = z.enum(['RETROSPECTIVE', 'NEW']);
 export const seasonStatusSchema = z.enum(['OPEN', 'CLOSED']);
 
-/** GET /v1/varieties: registry varieties of the orchard (S10:57). */
+/**
+ * GET /v1/varieties: registry varieties of the orchard (S10:57; openapi `VarietyResponseDTO`, the fields the plantings
+ * read). A base sort (`systemKey`) is stored in English: the readers show its chip label (owner Q449 a, Q225 a).
+ */
 export const varietySchema = z.object({
   id: z.string(),
   farmId: z.string(),
   productId: z.string(),
+  systemKey: z.string().nullable().default(null),
   name: z.string(),
   active: z.boolean(),
-  /** Variety colour «#16a34a» for the squares and the row map (AN-40, inferred name); null = grey. */
+  /** Variety colour «#16a34a» for the squares and the row map (AN-40, BR-34: the mock sends it); null = grey. */
   color: z.string().nullable().default(null),
-});
-
-/**
- * `POST /v1/varieties`: the created variety; `renamedFrom` = the typed name the backend suffixed (AN-219, Q232 a);
- * `existing` = an active sort the name already answers to, nothing created (`reuseExisting`, Q275 a).
- */
-export const createdVarietySchema = varietySchema.extend({
-  renamedFrom: z.string().nullable().default(null),
-  existing: z.boolean().default(false),
 });
 
 export const rowRangeSchema = z.object({

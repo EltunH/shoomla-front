@@ -285,6 +285,78 @@
         "PEAR": "Armud",
         "PEACH": "Şaftalı",
         "POMEGRANATE": "Nar"
+      },
+      "varieties": {
+        "GOLDEN_DELICIOUS": {
+          "name": "Golden Delicious",
+          "chip": "Golden"
+        },
+        "FUJI": {
+          "name": "Fuji",
+          "chip": "Fuji"
+        },
+        "GALA": {
+          "name": "Gala",
+          "chip": "Gala"
+        },
+        "MADRASA": {
+          "name": "Mədrəsə",
+          "chip": "Mədrəsə"
+        },
+        "BAYANSHIRA": {
+          "name": "Bayanşirə",
+          "chip": "Bayanşirə"
+        },
+        "ROZBLOV": {
+          "name": "Rozblov",
+          "chip": "Rozblov"
+        },
+        "CRESTHAVEN": {
+          "name": "Cresthaven",
+          "chip": "Cresthaven"
+        },
+        "REDHAVEN": {
+          "name": "Redhaven",
+          "chip": "Redhaven"
+        },
+        "ELEGANT_LADY": {
+          "name": "Elegant Lady",
+          "chip": "Elegant Lady"
+        },
+        "CONFERENCE": {
+          "name": "Konfrans",
+          "chip": "Konfrans"
+        },
+        "WILLIAMS": {
+          "name": "Williams",
+          "chip": "Williams"
+        },
+        "GULOYSHA": {
+          "name": "Gülöyşə",
+          "chip": "Gülöyşə"
+        }
+      },
+      "fincat": {
+        "CROP_SALES": "Məhsul satışı",
+        "SERVICES": "Xidmət",
+        "OPERATIONS": "Əməliyyat",
+        "UTILITIES": "Kommunal",
+        "LABOUR": "Əmək",
+        "REPAIRS": "Təmir",
+        "TRANSPORT": "Nəqliyyat",
+        "PACKAGING": "Qablaşdırma",
+        "LOGISTICS": "Logistika",
+        "MATERIAL_PURCHASE": "Material alışı",
+        "WELL_WATER": "Quyu / su infrastrukturu",
+        "EARTHWORKS": "Torpaq işləri (hamarlama, yol)",
+        "TRELLIS_INSTALL": "Trellis quraşdırma — podratçı",
+        "ORCHARD_PLANTING_LABOUR": "Bağ salınma işçiliyi — podratçı",
+        "MACHINERY": "Texnika (traktor, çiləyici…)",
+        "BUILDINGS": "Tikili (anbar, hasar…)",
+        "FUEL": "Yanacaq",
+        "MONTHLY_SALARY": "Aylıq maaş",
+        "PURCHASED_GOODS": "Alınmış məhsul (ticarət malı)",
+        "TARA": "Tara"
       }
     },
     "users": {
@@ -771,21 +843,25 @@
         "form": {
           "name": "Sort adı",
           "namePlaceholder": "məs. Qırmızı Aport",
-          "ripenPlaceholder": "məs. Payız",
-          "keepPlaceholder": "məs. 4-6"
+          "storageMin": "Saxlama (ay) — ən az",
+          "storageMax": "Saxlama (ay) — ən çox",
+          "storageBoth": "İki dəyəri yazın və ya ikisini də boş saxlayın",
+          "storageOrder": "Ən az dəyər ən çoxdan böyük ola bilməz",
+          "storageWhole": "Tam ay sayı yazın (0 və ya çox)"
         },
         "lock": "<strong>{{name}} · {{product}}</strong> — baza sortudur: ad və məhsul dəyişmir (rəng, çip və tarixçə ada bağlıdır). Yalnız yetişmə/saxlama redaktə olunur.",
         "palette": "Rəng: {{name}}",
-        "source": {
-          "overridden": "baza qeydi · yetişmə/saxlama override edilib"
-        },
         "related": {
           "plantings": "Əkmə qeydləri",
           "plantingCount": "{{n}} qeyd · {{k}} {{term}}",
           "none": "əkmə yoxdur"
         },
         "duplicate": "«{{name}}» adlı sort bu məhsulda artıq var — dublikat yaradılmadı.",
-        "renamed": "«{{name}}» adı başqa məhsulda var — sort «{{final}}» kimi yazıldı (hesablar qarışmasın)."
+        "ripening": {
+          "SUMMER": "Yay",
+          "LATE_SUMMER": "Yay sonu",
+          "AUTUMN": "Payız"
+        }
       },
       "categories": {
         "columns": {
@@ -795,7 +871,8 @@
         "kind": {
           "INCOME": "Gəlir",
           "EXPENSE": "Xərc",
-          "CAPEX": "Sərmayə"
+          "CAPEX": "Sərmayə",
+          "CHANNEL": "Kanal"
         },
         "chips": {
           "all": "Hamısı",
@@ -809,7 +886,8 @@
         "editTitle": {
           "INCOME": "Redaktə — maliyyə kateqoriyası",
           "EXPENSE": "Redaktə — xərc kateqoriyası",
-          "CAPEX": "Redaktə — sərmayə kateqoriyası"
+          "CAPEX": "Redaktə — sərmayə kateqoriyası",
+          "CHANNEL": "Redaktə — kanal"
         },
         "form": {
           "name": "Ad",
@@ -824,7 +902,8 @@
           "records": "Qeydlər",
           "count": "{{n}} qeyd · {{sum}}",
           "none": "qeyd yoxdur"
-        }
+        },
+        "taken": "«{{name}}» adlı kateqoriya artıq var."
       },
       "tasks": {
         "banner": "Yeni iş növü üçün yuxarıdakı «+ Yeni əməliyyat» düyməsindən istifadə edin — material tələbi isə hər sətirdəki açarla dəyişir.<br/><strong>Norma necə hesablanır:</strong> adambaşı/gün = işin həcmi ÷ işləyən nəfər sayı. Xana boşdursa, bu bağda bu iş növünün son 10 qeydinin medianı (ortanc dəyəri) işləyir. Kişi və qadın üçün norma eynidir — fərq yalnız gündəlik haqdadır.",

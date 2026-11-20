@@ -4,6 +4,7 @@ import { productCategorySchema, productRowSchema, productUsageSchema } from '../
 import {
   orderProductCategories,
   orderProducts,
+  orderVarieties,
   productCategoryName,
   productName,
 } from '../systemLabels';
@@ -55,15 +56,15 @@ export const productsSource = {
         api.list(farmId, signal),
         productCategoriesSource.api.list(farmId, signal),
         unitsSource.api.list(null, signal),
-        varietiesSource.api.list(farmId, signal),
+        varietiesSource.api.rows(farmId, signal),
       ]);
       return orderProducts(products).map((product) => ({
         ...product,
         category: categories.find((item) => item.id === product.categoryId) ?? null,
         unit: units.find((item) => item.id === product.unitId) ?? null,
-        sorts: varieties
-          .filter((item) => item.product.id === product.id && item.active)
-          .map((item) => item.chipName),
+        sorts: orderVarieties(
+          varieties.filter((item) => item.productId === product.id && item.active),
+        ),
       }));
     },
     /**

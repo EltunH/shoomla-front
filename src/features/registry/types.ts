@@ -77,7 +77,7 @@ export type ProductCategory = z.infer<typeof productCategorySchema>;
 export type ProductRow = ApiSchemas['ProductResponseDTO'] & {
   category?: ProductCategory | null;
   unit?: Unit | null;
-  sorts?: string[];
+  sorts?: { systemKey: string | null; name: string }[];
 };
 
 /**
@@ -86,19 +86,18 @@ export type ProductRow = ApiSchemas['ProductResponseDTO'] & {
  */
 export type ProductFields = Omit<ApiBody<'/v1/products', 'post'>, 'clientUuid'>;
 
-export type VarietyRow = z.infer<typeof varietyRowSchema>;
+/**
+ * A variety row: openapi `VarietyResponseDTO` (+ the mock's `color`, BR-34), and on the tab's list the product its id
+ * names (a lookup, nothing counted).
+ */
+export type VarietyRow = z.infer<typeof varietyRowSchema> & { product?: ProductRow | null };
 
 /**
- * What the variety form sends (AN-219, AN-220): a new sort belongs to the chosen orchard; a base sort's edit sends only
- * ripen / keep (free text, owner Q234 a; empty = null = the base default, Q229 a).
+ * What the variety form sends (openapi `CreateVarietyRequestDTO`; the frame adds `clientUuid`): a new sort belongs to
+ * the chosen orchard; a base sort's edit sends only the season and the two months (the backend refuses its name and
+ * product, 3.10.5-system).
  */
-export type VarietyFields = {
-  farmId: string;
-  productId: string;
-  name: string;
-  ripen: string | null;
-  keep: string | null;
-};
+export type VarietyFields = Omit<ApiBody<'/v1/varieties', 'post'>, 'clientUuid'>;
 
 /** openapi `CreateProductCategoryRequestDTO` (the frame adds `clientUuid`); a rename (BR-33) sends the name. */
 export type ProductCategoryFields = Omit<ApiBody<'/v1/product-categories', 'post'>, 'clientUuid'>;
@@ -151,8 +150,11 @@ export type MaterialFields = {
 export type FinCategoryRow = z.infer<typeof finCategoryRowSchema>;
 export type FinCategoryKind = z.infer<typeof finCategoryKindSchema>;
 
-/** A new finance category belongs to the orchard of the form and its tip (AN-240); a rename sends only the name. */
-export type FinCategoryFields = { farmId: string; kind: FinCategoryKind; name: string };
+/**
+ * openapi `CreateFinCategoryRequestDTO` (the frame adds `clientUuid`): a new finance category belongs to the orchard
+ * of the form and its tip (AN-240); a rename sends only the name.
+ */
+export type FinCategoryFields = Omit<ApiBody<'/v1/fin-categories', 'post'>, 'clientUuid'>;
 
 export type StaffRow = z.infer<typeof staffRowSchema>;
 export type StaffGender = StaffRow['gender'];

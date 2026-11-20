@@ -285,6 +285,78 @@
         "PEAR": "Pear",
         "PEACH": "Peach",
         "POMEGRANATE": "Pomegranate"
+      },
+      "varieties": {
+        "GOLDEN_DELICIOUS": {
+          "name": "Golden Delicious",
+          "chip": "Golden"
+        },
+        "FUJI": {
+          "name": "Fuji",
+          "chip": "Fuji"
+        },
+        "GALA": {
+          "name": "Gala",
+          "chip": "Gala"
+        },
+        "MADRASA": {
+          "name": "Madrasa",
+          "chip": "Madrasa"
+        },
+        "BAYANSHIRA": {
+          "name": "Bayanshira",
+          "chip": "Bayanshira"
+        },
+        "ROZBLOV": {
+          "name": "Rozblov",
+          "chip": "Rozblov"
+        },
+        "CRESTHAVEN": {
+          "name": "Cresthaven",
+          "chip": "Cresthaven"
+        },
+        "REDHAVEN": {
+          "name": "Redhaven",
+          "chip": "Redhaven"
+        },
+        "ELEGANT_LADY": {
+          "name": "Elegant Lady",
+          "chip": "Elegant Lady"
+        },
+        "CONFERENCE": {
+          "name": "Conference",
+          "chip": "Conference"
+        },
+        "WILLIAMS": {
+          "name": "Williams",
+          "chip": "Williams"
+        },
+        "GULOYSHA": {
+          "name": "Guloysha",
+          "chip": "Guloysha"
+        }
+      },
+      "fincat": {
+        "CROP_SALES": "Crop sales",
+        "SERVICES": "Services",
+        "OPERATIONS": "Operations",
+        "UTILITIES": "Utilities",
+        "LABOUR": "Labour",
+        "REPAIRS": "Repairs",
+        "TRANSPORT": "Transport",
+        "PACKAGING": "Packaging",
+        "LOGISTICS": "Logistics",
+        "MATERIAL_PURCHASE": "Material purchase",
+        "WELL_WATER": "Well / water infrastructure",
+        "EARTHWORKS": "Earthworks (levelling, roads)",
+        "TRELLIS_INSTALL": "Trellis installation — contractor",
+        "ORCHARD_PLANTING_LABOUR": "Orchard planting labour — contractor",
+        "MACHINERY": "Machinery (tractor, sprayer…)",
+        "BUILDINGS": "Buildings (store, fence…)",
+        "FUEL": "Fuel",
+        "MONTHLY_SALARY": "Monthly salary",
+        "PURCHASED_GOODS": "Purchased goods (for resale)",
+        "TARA": "Returnable packaging"
       }
     },
     "users": {
@@ -771,21 +843,25 @@
         "form": {
           "name": "Variety name",
           "namePlaceholder": "e.g. Red Aport",
-          "ripenPlaceholder": "e.g. Autumn",
-          "keepPlaceholder": "e.g. 4-6"
+          "storageMin": "Storage (months) — from",
+          "storageMax": "Storage (months) — to",
+          "storageBoth": "Enter both values or leave both empty",
+          "storageOrder": "The low value cannot be greater than the high value",
+          "storageWhole": "Enter whole months (0 or more)"
         },
         "lock": "<strong>{{name}} · {{product}}</strong> — a base variety: the name and product do not change (colour, chip and history are tied to the name). Only ripening / storage can be edited.",
         "palette": "Colour: {{name}}",
-        "source": {
-          "overridden": "base record · ripening/storage overridden"
-        },
         "related": {
           "plantings": "Planting records",
           "plantingCount": "{{n}} record(s) · {{k}} {{term}}",
           "none": "no plantings"
         },
         "duplicate": "A variety «{{name}}» already exists for this product — no duplicate was created.",
-        "renamed": "The name «{{name}}» exists under another product — the variety was saved as «{{final}}» (so the figures do not mix)."
+        "ripening": {
+          "SUMMER": "Summer",
+          "LATE_SUMMER": "Late summer",
+          "AUTUMN": "Autumn"
+        }
       },
       "categories": {
         "columns": {
@@ -795,7 +871,8 @@
         "kind": {
           "INCOME": "Income",
           "EXPENSE": "Expense",
-          "CAPEX": "Investment"
+          "CAPEX": "Investment",
+          "CHANNEL": "Channel"
         },
         "chips": {
           "all": "All",
@@ -809,7 +886,8 @@
         "editTitle": {
           "INCOME": "Edit — finance category",
           "EXPENSE": "Edit — expense category",
-          "CAPEX": "Edit — investment category"
+          "CAPEX": "Edit — investment category",
+          "CHANNEL": "Edit — channel"
         },
         "form": {
           "name": "Name",
@@ -824,7 +902,8 @@
           "records": "Records",
           "count": "{{n}} record(s) · {{sum}}",
           "none": "no records"
-        }
+        },
+        "taken": "A category «{{name}}» already exists."
       },
       "tasks": {
         "banner": "Use the «+ New operation» button above for a new task type — the material need changes with the switch on each row.<br/><strong>How the norm is calculated:</strong> per person per day = the volume of work ÷ the number of workers. When the cell is empty, the median of the last 10 entries of this task type in this orchard is used. The norm is the same for men and women — only the day wage differs.",

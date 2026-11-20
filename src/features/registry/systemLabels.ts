@@ -198,3 +198,73 @@ export const systemLabelClash = <R extends { systemKey: string | null }>(
   typed: string,
   label: (row: R) => string,
 ) => rows.find((row) => row.systemKey !== null && fold(label(row)) === fold(typed));
+
+/**
+ * The backend's base sorts (BE registry-seed.constant.ts:81-92) in the prototype's order (P:7095-7110). A base sort has
+ * two texts (owner Q225 a): its registry name («Golden Delicious») and the chip name the pickers, chips and plantings
+ * show («Golden», P:7953).
+ */
+const VARIETY_KEYS = [
+  'GOLDEN_DELICIOUS',
+  'FUJI',
+  'GALA',
+  'MADRASA',
+  'BAYANSHIRA',
+  'ROZBLOV',
+  'CRESTHAVEN',
+  'REDHAVEN',
+  'ELEGANT_LADY',
+  'CONFERENCE',
+  'WILLIAMS',
+  'GULOYSHA',
+] as const;
+
+/** The registry name of a sort: a base sort's label, else the stored name. */
+export function varietyName(variety: Named, t: TFunction) {
+  const key = keyIn(VARIETY_KEYS, variety.systemKey);
+  return key ? t(`registry.system.varieties.${key}.name`) : variety.name;
+}
+
+/** The chip name of a sort (pickers, chips, plantings): a base sort's short label, else the stored name. */
+export function varietyChipName(variety: Named, t: TFunction) {
+  const key = keyIn(VARIETY_KEYS, variety.systemKey);
+  return key ? t(`registry.system.varieties.${key}.chip`) : variety.name;
+}
+
+export const orderVarieties = <R extends Ordered>(rows: readonly R[]) =>
+  systemFirst(rows, VARIETY_KEYS);
+
+/**
+ * The backend's base finance categories (BE registry-seed.constant.ts:127-151) in the prototype's order (P:7130-7134),
+ * then the system rows it lists too (monthly salary, purchased goods, tara).
+ */
+const FIN_CATEGORY_KEYS = [
+  'CROP_SALES',
+  'SERVICES',
+  'OPERATIONS',
+  'UTILITIES',
+  'LABOUR',
+  'REPAIRS',
+  'TRANSPORT',
+  'PACKAGING',
+  'LOGISTICS',
+  'MATERIAL_PURCHASE',
+  'WELL_WATER',
+  'EARTHWORKS',
+  'TRELLIS_INSTALL',
+  'ORCHARD_PLANTING_LABOUR',
+  'MACHINERY',
+  'BUILDINGS',
+  'FUEL',
+  'MONTHLY_SALARY',
+  'PURCHASED_GOODS',
+  'TARA',
+] as const;
+
+export function finCategoryName(category: Named, t: TFunction) {
+  const key = keyIn(FIN_CATEGORY_KEYS, category.systemKey);
+  return key ? t(`registry.system.fincat.${key}`) : category.name;
+}
+
+export const orderFinCategories = <R extends Ordered>(rows: readonly R[]) =>
+  systemFirst(rows, FIN_CATEGORY_KEYS);

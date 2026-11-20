@@ -1,5 +1,8 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import type { PlantingPreviewRequest } from '../types';
+import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import { varietyChipName } from '@/features/registry';
+import type { PlantingPreviewRequest, Variety } from '../types';
 import { plantingKeys, plantingsApi } from './plantingsApi';
 
 /**
@@ -36,11 +39,20 @@ export function useSeasonMayaQuery(farmId: string, seasonId: string) {
   });
 }
 
-/** Registry varieties of the orchard; names for the list and the drawer picker. */
+/**
+ * Registry varieties of the orchard; names for the list and the drawer picker. A base sort is named by its chip label
+ * (owner Q449 a, Q225 a: «Golden» for GOLDEN_DELICIOUS; it follows the UI language).
+ */
 export function useVarietiesQuery(farmId: string) {
+  const { t } = useTranslation();
+  const select = useCallback(
+    (rows: Variety[]) => rows.map((variety) => ({ ...variety, name: varietyChipName(variety, t) })),
+    [t],
+  );
   return useQuery({
     queryKey: plantingKeys.varieties(farmId),
     queryFn: ({ signal }) => plantingsApi.varieties(farmId, signal),
+    select,
   });
 }
 

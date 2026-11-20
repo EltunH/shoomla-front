@@ -61,92 +61,89 @@ function colorOf(name: string) {
 }
 
 /**
- * A variety as the backend stores it (S3 RC4, AN-218): the reader fields plus the registry ones. `name` is the chip
- * name every reader shows («Golden»); a base sort (`systemKey`) may carry a longer registry name (`fullName`, «Golden
- * Delicious», owner Q225 a, planned). `ripen` / `keep`: this orchard's own text, null = the base default (Q229 a).
+ * A variety as the backend stores it (openapi `VarietyResponseDTO`, BW8b3): the reader fields plus the registry ones.
+ * `name` is the chip name the other mock records join on and store («Golden», decision D-1: plantings, land, field work,
+ * finance keep it until their own BW8 slices); the registry endpoint answers a base sort's backend key and English name
+ * (`varietyApiName`). Ripening and storage are this orchard's own values (one row per farm, no base copy: resolved
+ * Q229 a, Q234 b).
  */
 export type VarietyRecord = Variety & {
   systemKey: string | null;
-  fullName: string | null;
-  ripen: string | null;
-  keep: string | null;
+  createdAt: string;
   updatedAt: string;
+  ripening: 'SUMMER' | 'LATE_SUMMER' | 'AUTUMN' | null;
+  storageMonthsMin: number | null;
+  storageMonthsMax: number | null;
 };
 
 /**
- * The prototype's base sorts in their seed order (P:7095-7110): registry name, product, ripen, keep («—» = none); the
- * chip name of «Golden Delicious» is «Golden» (`sortsByProduct`, P:7953). An orchard holds the ones the backend seeded.
+ * The backend's base sorts (BE registry-seed.constant.ts:81-92; keys and the English names: the draft's section 5,
+ * verified for GOLDEN_DELICIOUS «Golden Delicious» (openapi example) only) in the prototype's order (P:7095-7110), with
+ * the chip name the mock records store (`sortsByProduct`, P:7953) and the prototype's ripening / storage (P:7095-7110:
+ * Payız = AUTUMN, Yay sonu = LATE_SUMMER, Yay = SUMMER; «6-8» = 6 and 8). An orchard holds the ones the backend seeded.
  */
 export const BASE_VARIETIES: {
   key: string;
-  product: string;
   chip: string;
-  fullName: string | null;
-  ripen: string | null;
-  keep: string | null;
+  apiName: string;
+  ripening: VarietyRecord['ripening'];
+  storage: [number, number] | null;
 }[] = [
   {
-    key: 'golden',
-    product: 'alma',
+    key: 'GOLDEN_DELICIOUS',
     chip: 'Golden',
-    fullName: 'Golden Delicious',
-    ripen: 'Payız',
-    keep: '6-8',
+    apiName: 'Golden Delicious',
+    ripening: 'AUTUMN',
+    storage: [6, 8],
   },
-  { key: 'fuji', product: 'alma', chip: 'Fuji', fullName: null, ripen: 'Payız', keep: '7-9' },
-  { key: 'gala', product: 'alma', chip: 'Gala', fullName: null, ripen: 'Yay sonu', keep: '4-6' },
-  { key: 'medrese', product: 'uzum', chip: 'Mədrəsə', fullName: null, ripen: 'Payız', keep: null },
+  { key: 'FUJI', chip: 'Fuji', apiName: 'Fuji', ripening: 'AUTUMN', storage: [7, 9] },
+  { key: 'GALA', chip: 'Gala', apiName: 'Gala', ripening: 'LATE_SUMMER', storage: [4, 6] },
+  { key: 'MADRASA', chip: 'Mədrəsə', apiName: 'Madrasa', ripening: 'AUTUMN', storage: null },
   {
-    key: 'bayansire',
-    product: 'uzum',
+    key: 'BAYANSHIRA',
     chip: 'Bayanşirə',
-    fullName: null,
-    ripen: 'Payız',
-    keep: null,
+    apiName: 'Bayanshira',
+    ripening: 'AUTUMN',
+    storage: null,
   },
-  { key: 'rozblov', product: 'alma', chip: 'Rozblov', fullName: null, ripen: 'Payız', keep: null },
+  { key: 'ROZBLOV', chip: 'Rozblov', apiName: 'Rozblov', ripening: 'AUTUMN', storage: null },
   {
-    key: 'cresthaven',
-    product: 'saftali',
+    key: 'CRESTHAVEN',
     chip: 'Cresthaven',
-    fullName: null,
-    ripen: 'Yay sonu',
-    keep: null,
+    apiName: 'Cresthaven',
+    ripening: 'LATE_SUMMER',
+    storage: null,
   },
+  { key: 'REDHAVEN', chip: 'Redhaven', apiName: 'Redhaven', ripening: 'SUMMER', storage: null },
   {
-    key: 'redhaven',
-    product: 'saftali',
-    chip: 'Redhaven',
-    fullName: null,
-    ripen: 'Yay',
-    keep: null,
-  },
-  {
-    key: 'elegant-lady',
-    product: 'saftali',
+    key: 'ELEGANT_LADY',
     chip: 'Elegant Lady',
-    fullName: null,
-    ripen: 'Yay sonu',
-    keep: null,
+    apiName: 'Elegant Lady',
+    ripening: 'LATE_SUMMER',
+    storage: null,
   },
   {
-    key: 'konfrans',
-    product: 'armud',
+    key: 'CONFERENCE',
     chip: 'Konfrans',
-    fullName: null,
-    ripen: 'Payız',
-    keep: '4-6',
+    apiName: 'Conference',
+    ripening: 'AUTUMN',
+    storage: [4, 6],
   },
   {
-    key: 'williams',
-    product: 'armud',
+    key: 'WILLIAMS',
     chip: 'Williams',
-    fullName: null,
-    ripen: 'Yay sonu',
-    keep: '1-2',
+    apiName: 'Williams',
+    ripening: 'LATE_SUMMER',
+    storage: [1, 2],
   },
-  { key: 'guloyse', product: 'nar', chip: 'Gülöyşə', fullName: null, ripen: 'Payız', keep: '2-4' },
+  { key: 'GULOYSHA', chip: 'Gülöyşə', apiName: 'Guloysha', ripening: 'AUTUMN', storage: [2, 4] },
 ];
+
+const baseOf = (systemKey: string | null) => BASE_VARIETIES.find((base) => base.key === systemKey);
+
+/** (mock) The name `GET /v1/varieties` answers: a base sort's English name, a user sort's own. */
+export const varietyApiName = (variety: VarietyRecord) =>
+  baseOf(variety.systemKey)?.apiName ?? variety.name;
 
 const record = (
   id: string,
@@ -154,40 +151,44 @@ const record = (
   productId: string,
   name: string,
   systemKey: string | null,
-): VarietyRecord => ({
-  id,
-  farmId,
-  productId,
-  name,
-  active: true,
-  color: colorOf(name),
-  systemKey,
-  fullName: BASE_VARIETIES.find((base) => base.key === systemKey)?.fullName ?? null,
-  ripen: null,
-  keep: null,
-  updatedAt: STAMP,
-});
+): VarietyRecord => {
+  const seed = baseOf(systemKey);
+  return {
+    id,
+    farmId,
+    productId,
+    name,
+    active: true,
+    color: colorOf(name),
+    systemKey,
+    createdAt: STAMP,
+    updatedAt: STAMP,
+    ripening: seed?.ripening ?? null,
+    storageMonthsMin: seed?.storage?.[0] ?? null,
+    storageMonthsMax: seed?.storage?.[1] ?? null,
+  };
+};
 const base = (id: string, farmId: string, productId: string, key: string) =>
-  record(id, farmId, productId, BASE_VARIETIES.find((item) => item.key === key)?.chip ?? key, key);
+  record(id, farmId, productId, baseOf(key)?.chip ?? key, key);
 
 // PLANTINGS_SPEC 7.1 (prototype sort lists P:7844); every seed sort is a base sort (P:7095-7110).
 const seedVarieties = (): VarietyRecord[] => [
-  base('var-f1-golden', 'f1', 'prd-f1-alma', 'golden'),
-  base('var-f1-fuji', 'f1', 'prd-f1-alma', 'fuji'),
-  base('var-f1-gala', 'f1', 'prd-f1-alma', 'gala'),
-  base('var-f1-rozblov', 'f1', 'prd-f1-alma', 'rozblov'),
-  base('var-f1-cresthaven', 'f1', 'prd-f1-saftali', 'cresthaven'),
-  base('var-f1-redhaven', 'f1', 'prd-f1-saftali', 'redhaven'),
-  base('var-f1-elegant-lady', 'f1', 'prd-f1-saftali', 'elegant-lady'),
-  base('var-f1-guloyse', 'f1', 'prd-f1-nar', 'guloyse'),
-  base('var-f1-konfrans', 'f1', 'prd-f1-armud', 'konfrans'),
-  base('var-f2-medrese', 'f2', 'prd-f2-uzum', 'medrese'),
+  base('var-f1-golden', 'f1', 'prd-f1-alma', 'GOLDEN_DELICIOUS'),
+  base('var-f1-fuji', 'f1', 'prd-f1-alma', 'FUJI'),
+  base('var-f1-gala', 'f1', 'prd-f1-alma', 'GALA'),
+  base('var-f1-rozblov', 'f1', 'prd-f1-alma', 'ROZBLOV'),
+  base('var-f1-cresthaven', 'f1', 'prd-f1-saftali', 'CRESTHAVEN'),
+  base('var-f1-redhaven', 'f1', 'prd-f1-saftali', 'REDHAVEN'),
+  base('var-f1-elegant-lady', 'f1', 'prd-f1-saftali', 'ELEGANT_LADY'),
+  base('var-f1-guloyse', 'f1', 'prd-f1-nar', 'GULOYSHA'),
+  base('var-f1-konfrans', 'f1', 'prd-f1-armud', 'CONFERENCE'),
+  base('var-f2-medrese', 'f2', 'prd-f2-uzum', 'MADRASA'),
   // Switched off in the registry: new pickers leave it out, its planting on f2k2 keeps it (A3-PD gate G-6).
-  { ...base('var-f2-bayansire', 'f2', 'prd-f2-uzum', 'bayansire'), active: false },
-  base('var-f2-golden', 'f2', 'prd-f2-alma', 'golden'),
+  { ...base('var-f2-bayansire', 'f2', 'prd-f2-uzum', 'BAYANSHIRA'), active: false },
+  base('var-f2-golden', 'f2', 'prd-f2-alma', 'GOLDEN_DELICIOUS'),
   // sezon@ «Sezon Bağı» (S3 B12b): f4k1 carries a live sort and a sort whose trees are all lost (seed S-5).
-  base('var-f4-golden', 'f4', 'prd-f4-alma', 'golden'),
-  base('var-f4-fuji', 'f4', 'prd-f4-alma', 'fuji'),
+  base('var-f4-golden', 'f4', 'prd-f4-alma', 'GOLDEN_DELICIOUS'),
+  base('var-f4-fuji', 'f4', 'prd-f4-alma', 'FUJI'),
 ];
 
 export const VARIETIES: VarietyRecord[] = seedVarieties();
@@ -208,10 +209,14 @@ export function resetVarieties() {
 }
 
 /** A user variety (the registry «Yeni sort», the planting drawer «Digər sort…», AN-33): palette colour (P:7952). */
-export const userVariety = (farmId: string, productId: string, name: string): VarietyRecord => ({
-  ...record(`var-${crypto.randomUUID()}`, farmId, productId, name, null),
-  updatedAt: new Date().toISOString(),
-});
+export const userVariety = (farmId: string, productId: string, name: string): VarietyRecord => {
+  const now = new Date().toISOString();
+  return {
+    ...record(`var-${crypto.randomUUID()}`, farmId, productId, name, null),
+    createdAt: now,
+    updatedAt: now,
+  };
+};
 
 /** Product lifespan defaults (PP:55): Alma 25, Şaftalı 18, Üzüm 30; Nar 20 (prototype «boşsa standart: 20 il — Nar»). */
 export const LIFESPAN_DEFAULTS: Record<string, number> = Object.fromEntries(

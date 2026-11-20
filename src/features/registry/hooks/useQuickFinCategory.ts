@@ -30,7 +30,7 @@ export function useQuickFinCategory(
     add: (name: string) =>
       inFlight.run(() =>
         create.mutateAsync(
-          { farmId, kind, name: name.trim() },
+          { farmId, type: kind, name: name.trim() },
           {
             onSuccess: (saved) => {
               toast.success(t('registry.catalog.saved'));
@@ -49,6 +49,7 @@ export function useQuickFinCategory(
                   .then(() => onPicked(existing.id));
                 return;
               }
+              // The backend names no row yet (BR-26): the toast names the typed text, nothing is picked.
               toast.error(
                 existing
                   ? t('registry.catalog.categories.duplicate', {
@@ -60,7 +61,9 @@ export function useQuickFinCategory(
                           ? t(`registry.catalog.categories.kind.${existing.kind}`)
                           : existing.kind,
                     })
-                  : t(errorMessageKey(error)),
+                  : isUniqueClash(error)
+                    ? t('registry.catalog.categories.taken', { name: name.trim() })
+                    : t(errorMessageKey(error)),
               );
             },
           },

@@ -2,7 +2,7 @@ import { Plus } from 'lucide-react';
 import { useQueries } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { productName } from '@/features/registry';
+import { productName, varietyChipName } from '@/features/registry';
 import { useSearchParams } from 'react-router';
 import { moduleAccess, useCurrentUser } from '@/features/auth';
 import {
@@ -314,7 +314,9 @@ function useMergedGroups(farms: Farm[], search: string) {
     const productNames = new Map(
       products[farmIndex]?.data?.items.map((item) => [item.id, productName(item, t)]),
     );
-    const varietyNames = new Map(varieties[farmIndex]?.data?.map((item) => [item.id, item.name]));
+    const varietyNames = new Map(
+      varieties[farmIndex]?.data?.map((item) => [item.id, varietyChipName(item, t)]),
+    );
     const parcelLabel = parcelLabelOf(t, termsOf(settings?.[farmIndex], t).level2);
     return [...(parcels[farmIndex]?.data ?? []), ...(archived[farmIndex]?.data ?? [])].flatMap(
       (parcel) => {

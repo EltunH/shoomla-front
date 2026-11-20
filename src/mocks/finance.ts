@@ -22,6 +22,8 @@ export type FinanceCategoryRecord = {
   systemKey: string | null;
   statusLocked: boolean;
   active: boolean;
+  /** A registry write's stamp (BW8b3); a seed row has none (the registry answers its `updatedAt`). */
+  createdAt?: string;
   updatedAt: string;
 };
 

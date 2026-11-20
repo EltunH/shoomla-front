@@ -3,7 +3,9 @@
 // questions: Q228 a (one colour per sort name for the organisation), Q229 a (base ripen / keep per orchard, empty = the
 // default), Q230 a (a sort plantings hold is not deleted), Q231 a (a rename is checked like a create, no suffix),
 // Q232 a (a name of another product's sort is saved «{name} ({product})»), Q234 a (free text), Q235 a (base hint),
-// Q215 a (the 409 text on the field) and Q128 (the orchard's own land term).
+// Q215 a (the 409 text on the field) and Q128 (the orchard's own land term). BW8b3 (openapi `VarietyResponseDTO`):
+// owner Q493 a (no «(məhsul)» suffix, Q232 b; the season and two whole storage months, resolved Q234 b), Q498 a (a
+// base sort's label is refused by the app), Q499 a (no override marker).
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
@@ -47,8 +49,9 @@ async function openCreate() {
     dialog,
     name: within(dialog).getByLabelText(/^Sort adı/),
     product: within(dialog).getByLabelText<HTMLSelectElement>(/^Məhsul/),
-    ripen: within(dialog).getByLabelText(/^Yetişmə/),
-    keep: within(dialog).getByLabelText(/^Saxlama/),
+    ripen: within(dialog).getByLabelText<HTMLSelectElement>(/^Yetişmə/),
+    low: within(dialog).getByLabelText(/^Saxlama \(ay\) — ən az/),
+    high: within(dialog).getByLabelText(/^Saxlama \(ay\) — ən çox/),
     add: within(dialog).getByRole('button', { name: t('common.actions.add') }),
   };
 }
@@ -62,8 +65,9 @@ async function openEdit(name: string) {
   return {
     ...rendered,
     form,
-    ripen: within(form).getByLabelText(/^Yetişmə/),
-    keep: within(form).getByLabelText(/^Saxlama/),
+    ripen: within(form).getByLabelText<HTMLSelectElement>(/^Yetişmə/),
+    low: within(form).getByLabelText(/^Saxlama \(ay\) — ən az/),
+    high: within(form).getByLabelText(/^Saxlama \(ay\) — ən çox/),
     save: within(form).getByRole('button', { name: t('common.actions.save') }),
   };
 }
@@ -137,7 +141,7 @@ test('V-34: a failed colour write toasts the error and keeps the ring; a failed 
 
 describe('step 5: add', () => {
   test('V-18, V-19, B-7, B-17: «Yeni sort»: fields, the orchard’s live products (no «Heyva»), default «Alma»; the gate', async () => {
-    const { user, dialog, name, product, ripen, keep, add } = await openCreate();
+    const { user, dialog, name, product, ripen, low, high, add } = await openCreate();
     expect(name).toHaveAttribute('placeholder', 'məs. Qırmızı Aport');
     expect(name).toHaveAttribute('maxLength', '120');
     // BW8b2: the products list orders system rows by the label map (AN-202).
@@ -149,8 +153,16 @@ describe('step 5: add', () => {
       'Fındıq',
     ]);
     expect(product).toHaveDisplayValue('Alma');
-    expect(ripen).toHaveAttribute('placeholder', 'məs. Payız');
-    expect(keep).toHaveAttribute('placeholder', 'məs. 4-6');
+    // BW8b3 (resolved Q234 b): the season select and two whole storage months, empty by default.
+    expect([...ripen.options].map((option) => option.text)).toEqual([
+      '—',
+      'Yay',
+      'Yay sonu',
+      'Payız',
+    ]);
+    expect(ripen).toHaveValue('');
+    expect(low).toHaveValue('');
+    expect(high).toHaveValue('');
     expect(within(dialog).getByText(t('registry.form.createNote'))).toBeInTheDocument();
     for (const typed of ['Q', ' Q ', '   ']) {
       await user.clear(name);
@@ -168,7 +180,7 @@ describe('step 5: add', () => {
     ['Golden', 'Alma'],
     ['GÜLÖYŞƏ', 'Nar'],
   ])(
-    'V-20, B-8 (Q215 a): «%s» on %s is the product’s sort: the modal stays with the field error',
+    'V-20, B-8 (Q215 a; BW8b3 Q498 a): «%s» on %s is the product’s sort: the modal stays with the field error, no request',
     async (typed, productName) => {
       const posts = recordRequests('POST', '/v1/varieties');
       const { user, dialog, name, product, add } = await openCreate();
@@ -181,23 +193,24 @@ describe('step 5: add', () => {
         ),
       ).toBeInTheDocument();
       expect(screen.getByRole('dialog', { name: 'Yeni sort' })).toBeInTheDocument();
-      expect(posts).toHaveLength(1);
+      expect(posts).toHaveLength(0);
     },
   );
 
-  test('V-21, B-9, B-10 (Q232 a): «Fuji» on Armud is saved «Fuji (armud)» with the note toast; «fuji» there again is refused', async () => {
+  test('V-21, B-9, B-10 (BW8b3, Q232 b): «Fuji» on Armud is saved as typed, no note; «fuji» there again is refused', async () => {
     const { user, table, name, product, add } = await openCreate();
     await user.type(name, 'Fuji');
     await user.selectOptions(product, 'Armud');
     await user.click(add);
-    expect(
-      await screen.findByText(
-        '«Fuji» adı başqa məhsulda var — sort «Fuji (armud)» kimi yazıldı (hesablar qarışmasın).',
-      ),
-    ).toBeInTheDocument();
-    expect(screen.getByText('Yadda saxlanıldı')).toBeInTheDocument();
+    expect(await screen.findByText('Yadda saxlanıldı')).toBeInTheDocument();
+    expect(screen.queryByText(/başqa məhsulda var/)).toBeNull();
     await waitFor(() =>
-      expect(cellsOf(table, 'Fuji (armud)')).toEqual(['Fuji (armud)', 'Armud', '—', '—']),
+      expect(
+        within(table)
+          .getAllByRole('row')
+          .filter((tr) => within(tr).queryAllByRole('cell')[0]?.textContent === 'Fuji')
+          .map((tr) => within(tr).getAllByRole('cell')[1]?.textContent),
+      ).toEqual(['Alma', 'Armud']),
     );
     await user.click(screen.getByRole('button', { name: 'Yeni sort' }));
     const again = await screen.findByRole('dialog', { name: 'Yeni sort' });
@@ -206,48 +219,51 @@ describe('step 5: add', () => {
     await user.click(within(again).getByRole('button', { name: t('common.actions.add') }));
     expect(
       await within(again).findByText(
-        '«fuji (armud)» adlı sort bu məhsulda artıq var — dublikat yaradılmadı.',
+        '«fuji» adlı sort bu məhsulda artıq var — dublikat yaradılmadı.',
       ),
     ).toBeInTheDocument();
   });
 
-  test('V-22, B-13, B-14, B-15 (Q234 a): « Qızıl Əhmədi », « Payız », «4,5» saved trimmed as text; one POST on a double click', async () => {
+  test('V-22, B-13, B-14, B-15 (BW8b3, resolved Q234 b): « Qızıl Əhmədi », Payız, 4 .. 5 saved trimmed; one POST on a double click', async () => {
     const posts = recordRequests('POST', '/v1/varieties');
-    const { user, table, name, ripen, keep, add } = await openCreate();
+    const { user, table, name, ripen, low, high, add } = await openCreate();
     await user.type(name, '  Qızıl Əhmədi  ');
-    await user.type(ripen, '  Payız ');
-    await user.type(keep, '4,5');
+    await user.selectOptions(ripen, 'AUTUMN');
+    await user.type(low, '4');
+    await user.type(high, '5');
     await slowDoubleClick(add);
     expect(await screen.findByText('Yadda saxlanıldı')).toBeInTheDocument();
     expect(posts).toHaveLength(1);
     await waitFor(() =>
-      expect(cellsOf(table, 'Qızıl Əhmədi')).toEqual(['Qızıl Əhmədi', 'Alma', 'Payız', '4,5']),
+      expect(cellsOf(table, 'Qızıl Əhmədi')).toEqual(['Qızıl Əhmədi', 'Alma', 'Payız', '4-5']),
     );
     expect(VARIETIES.find((item) => item.name === 'Qızıl Əhmədi')).toMatchObject({
       farmId: 'f1',
       productId: 'prd-f1-alma',
       systemKey: null,
-      ripen: 'Payız',
-      keep: '4,5',
+      ripening: 'AUTUMN',
+      storageMonthsMin: 4,
+      storageMonthsMax: 5,
       active: true,
     });
   });
 });
 
 describe('step 6: edit, detail and delete', () => {
-  test('V-23, V-24, B-18 (Q229 a): base edit: lock box, ripen / keep only, no «Sil»; «Qış» + empty keep is this orchard’s', async () => {
-    const { user, table, form, ripen, keep, save } = await openEdit('Golden Delicious');
+  test('V-23, V-24, B-18 (Q229 a; BW8b3 B3-9): base edit: lock box, season / storage only, no «Sil»; Yay sonu + empty storage is this orchard’s', async () => {
+    const { user, table, form, ripen, low, high, save } = await openEdit('Golden Delicious');
     expect(form).toHaveTextContent(
       'Golden Delicious · Alma — baza sortudur: ad və məhsul dəyişmir (rəng, çip və tarixçə ada bağlıdır). Yalnız yetişmə/saxlama redaktə olunur.',
     );
     expect(within(form).queryByLabelText(/^Sort adı/)).toBeNull();
     expect(within(form).queryByLabelText(/^Məhsul/)).toBeNull();
     expect(within(form).queryByRole('button', { name: t('common.actions.delete') })).toBeNull();
-    expect(ripen).toHaveValue('Payız');
-    expect(keep).toHaveValue('6-8');
-    await user.clear(ripen);
-    await user.type(ripen, 'Qış');
-    await user.clear(keep);
+    expect(ripen).toHaveValue('AUTUMN');
+    expect(low).toHaveValue('6');
+    expect(high).toHaveValue('8');
+    await user.selectOptions(ripen, 'LATE_SUMMER');
+    await user.clear(low);
+    await user.clear(high);
     await user.click(save);
     expect(
       await screen.findByText(t('registry.toast.updated', { name: 'Golden Delicious' })),
@@ -256,32 +272,41 @@ describe('step 6: edit, detail and delete', () => {
       expect(cellsOf(table, 'Golden Delicious')).toEqual([
         'Golden Delicious',
         'Alma',
-        'Qış',
-        '6-8',
+        'Yay sonu',
+        '—',
       ]),
     );
-    expect(variety('var-f1-golden')).toMatchObject({ ripen: 'Qış', keep: null });
-    expect(variety('var-f2-golden')).toMatchObject({ ripen: null, keep: null });
+    expect(variety('var-f1-golden')).toMatchObject({
+      ripening: 'LATE_SUMMER',
+      storageMonthsMin: null,
+      storageMonthsMax: null,
+    });
+    expect(variety('var-f2-golden')).toMatchObject({
+      ripening: 'AUTUMN',
+      storageMonthsMin: 6,
+      storageMonthsMax: 8,
+    });
   });
 
-  test('V-28, B-19: the base detail says «override» while ripen / keep differ; the seed values again clear it', async () => {
-    Object.assign(variety('var-f1-fuji'), { keep: '10' });
+  test('V-28, B-19 (BW8b3, Q499 a): the base detail reads «baza qeydi» with its own values, no override marker; an edit saves the months', async () => {
+    Object.assign(variety('var-f1-fuji'), { storageMonthsMin: 10, storageMonthsMax: 10 });
     const { user, table } = await openVarieties();
     await user.click(within(rowOf(table, 'Fuji')).getByRole('button', { name: 'Fuji' }));
     const detail = await screen.findByRole('dialog', { name: 'Fuji' });
     await waitFor(() =>
-      expect(detail).toHaveTextContent(
-        'MəhsulAlmaYetişməPayızSaxlama (ay)10Mənbəbaza qeydi · yetişmə/saxlama override edilib',
-      ),
+      expect(detail).toHaveTextContent('MəhsulAlmaYetişməPayızSaxlama (ay)10-10Mənbəbaza qeydi'),
     );
     await user.click(within(detail).getByRole('button', { name: t('common.actions.edit') }));
     const form = await screen.findByRole('dialog', { name: 'Redaktə — sort' });
-    const keep = within(form).getByLabelText(/^Saxlama/);
-    await user.clear(keep);
-    await user.type(keep, '7-9');
+    const low = within(form).getByLabelText(/^Saxlama \(ay\) — ən az/);
+    const high = within(form).getByLabelText(/^Saxlama \(ay\) — ən çox/);
+    await user.clear(low);
+    await user.type(low, '7');
+    await user.clear(high);
+    await user.type(high, '9');
     await user.click(within(form).getByRole('button', { name: t('common.actions.save') }));
     await waitFor(() => expect(cellsOf(table, 'Fuji')).toEqual(['Fuji', 'Alma', 'Payız', '7-9']));
-    expect(variety('var-f1-fuji')).toMatchObject({ ripen: null, keep: null });
+    expect(variety('var-f1-fuji')).toMatchObject({ storageMonthsMin: 7, storageMonthsMax: 9 });
   });
 
   test('V-28, V-29 (Q235 a, Q128): the base detail: values, plantings of this sort, the sort hint, only «Redaktə et»', async () => {
@@ -326,7 +351,7 @@ describe('step 6: edit, detail and delete', () => {
     await user.type(name, 'fuji');
     await user.click(save);
     expect(
-      await within(form).findByText(t('registry.catalog.renameDuplicate', { name: 'Fuji' })),
+      await within(form).findByText(t('registry.catalog.renameDuplicate', { name: 'fuji' })),
     ).toBeInTheDocument();
     await user.clear(name);
     await user.type(name, 'Aport 2');
