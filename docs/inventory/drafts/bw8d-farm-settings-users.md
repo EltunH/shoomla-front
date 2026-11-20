@@ -1,7 +1,9 @@
 # BW8d - Farm scope, farm settings and users move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20). BW8d1, BW8d2 (Z-20), BW8d3 and BW8d4 built 2026-11-20 (see their paragraphs below); BW8d5
-not built. Every `src/` line
+Status: draft (2026-11-20). BW8d1, BW8d2 (Z-20), BW8d3, BW8d4 and BW8d5 built 2026-11-20 (see their paragraphs below).
+**BW8d group done (2026-11-20):** 0 `slice: 'BW8d'` drift entries, the BW8j `initial-capital` entry removed, AN-107 /
+AN-113 / AN-264 closed and AN-109 / AN-155 / AN-273 marked covered in `docs/API_NEEDS.md` (each with what stays open);
+the role editor (RE1 .. RE5) is next. Every `src/` line
 number was read on 2026-11-20 from the working tree while other files were uncommitted; grep again before editing.
 Folds in Z-20 (`docs/inventory/drafts/z20-lock-delegate-notice.md`, owner questions Q501 .. Q504) and lists the overlaps
 with the role editor (`docs/inventory/drafts/registry-role-editor-re.md`, Q481 .. Q492). The auth transport (refresh
@@ -429,6 +431,44 @@ e2e 42 passed (`e2e/registry.spec.ts:34` passed in both projects); bundle 916.7 
 | D4-19 | test `PATCH /users/u-man {email}`                         | 422 from the guard (entry #10 gone)                                                                                                             | drift #10                    | D4-19 |
 
 ### BW8d5 - farm create and the initial investment (13 rows; the BW8j `initial-capital` entry)
+
+**Built 2026-11-20 (BW8d5):** all 13 rows, tests `src/test/contractBW8d5.test.tsx` (the standing brief's name instead
+of `farmContractBw8d5`; test name = row id, plus «(mock)» request tests for D5-1, D5-2, D5-3, D5-5, D5-6, D5-8, D5-10,
+D5-13, the drift check and the busy save; 26 tests written first: 20 red on the code before the slice, 6 already held:
+D5-3 (the limit text), D5-4 (the AN-155 extra), D5-5 (the switcher by role and scope; the 403 toast), D5-9, D5-13 (the
+Mühasib reads without a pencil)), live run `scripts/parity/s3-bw/bw8d5-app.mjs` (outputs
+`scripts/parity/s3-bw/out/bw8d5-app-1280.txt`, `-390.txt`). Verify step 1: the BW8j entry `PUT /v1/finance/initial-capital`
+(a `route` entry, D-d2) deleted first; the guard passes every route, so nothing failed (financeRequestButtons RB-34 ..
+RB-36: 3 green); `grep -c "slice: 'BW8d'"` stays 0, `'BW8j'` 75 → 74. Record run (`VITE_CONTRACT_DRIFT_RECORD=true`,
+contractBW8d5, shellFarmCreateAu3, financeRequestButtons): no line names `/v1/farms`, `initial-investment` or
+`initial-capital` (the only farm-settings line is the `pending` preview, BR-08). Owner questions on their «Tövsiyəm»:
+Q521 a (`amount: null` reads as 0; the prototype shows 0 as «yazılmayıb», P:10967, so the card keeps «yazılmayıb», not
+the «0,00 ₼» the question text says), Q522 a (second Built line), Q435 a (the used-name extra stays). Code: the farm
+create is `ApiBody<'/v1/farms', 'post'>` with one `clientUuid` per open form (the dialog mounts per open; farm-scope may
+not import the registry's `useClientUuid`), a blank region left out, the answer `z.ZodType<FarmResponseDTO>`; a 403
+`FORBIDDEN_SCOPE` is the forbidden toast (the existing else branch). «Yeni bağ yarat» (section 16 «not verified» now
+read): BE `POST /v1/farms` needs LAND CREATE (`rbac-matrix.ts:104` Sahib, `:195` Menecer: FULL) and `principal.allFarms`
+(`farm.service.ts:76-78`), so the Menecer who holds every farm (menecer@) is right to see it; the condition now reads
+`/me` `allFarms` instead of the empty scope list (same result on every seed account; no owner question needed).
+`useInitialInvestmentQuery` / `useSetInitialInvestmentMutation` live in `farm-scope/api/farmSettings.ts` (key under
+`farmSettingsKeys.all`, so every settings write re-reads it); the PUT is `ApiBody<'/v1/farm-settings/initial-investment',
+'put'>` and re-reads every query after a save or a 409, since it moves the settings token (a «Tənzimləmələr» PATCH right
+after it carries the new token: live run). `CapexCards`: the card reads its own GET (the «Qeyd olunan sərmayə» sub-line
+still reads `capexSummary.initialCapital` / `grandTotal` until BW8j); the pencil needs the token (none for «Bütün
+bağlar»); a 409 toasts the stale text and closes the edit so the re-read figure shows. Removed with their last reader:
+`financeApi.setInitialCapital`, `useSetInitialCapitalMutation`, the mock's `PUT /finance/initial-capital`. Mock:
+`handlers/farmSettings.ts` GET (Finance READ: Sahib, Mühasib, Menecer, Baxış; else 403 `FORBIDDEN_SCOPE`; `all` = the sum
+of the caller's farms, null when none wrote one) and PUT (owner only; unchanged amount 200 without a token check; a
+changed one 409 `STALE_UPDATE` rule `3.0.4-1` on a stale token, else stored in `db.initialCapital` and the settings
+`updatedAt` moved); `handlers/land.ts` POST `/v1/farms` as BE `farm.service.ts:66-115` (403 `FORBIDDEN_SCOPE`, retry by
+`clientUuid` through `db.createdByClient` before the limit, `R-51` `details.farmLimit`, 201 `FarmResponseDTO` with the
+rollup counts). Flipped tests (same intent): shellFarmCreateAu3 N-9 (the body has `clientUuid`), financeRequestButtons
+RB-34 .. RB-36 (the PUT path), finance «Sərmayə lists capex events …» (the stubbed figure 22 200 now also stubs the
+card's own GET; changed for the new read, not observed red separately). Deviations: the mock's create answer stamps
+`createdAt` / `updatedAt` at the request (a retry gets new stamps; the real backend keeps the first); D5-5's toast is the
+generic forbidden text. Full suite 182 files / 2857 tests (exit 0); e2e 42 passed (`e2e/registry.spec.ts`, its :34 step included, passed in both projects); bundle 917.2 / 918 KB gzip, no raise. Live run at 1280 / 390: the PUT and both POST bodies = the openapi key
+sets, the only 4xx the intended 422 `R-51`, no overflow, the Mühasib reads without a pencil and has no «Yeni bağ yarat»,
+the Menecer of every farm has it.
 
 | #     | input / action                                      | expected result                                                                                                                                                     | source                                     | test  |
 | ----- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ----- |

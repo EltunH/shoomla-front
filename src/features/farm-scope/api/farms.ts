@@ -1,17 +1,31 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { farmSummarySchema } from '@/features/auth';
-import { apiRequest } from '@/shared/api';
+import { z } from 'zod';
+import { apiRequest, type ApiBody, type ApiSchemas } from '@/shared/api';
+
+/** 201 `FarmResponseDTO` (api/openapi.json at 82533ed, BW8d5). */
+const farmResponseSchema: z.ZodType<ApiSchemas['FarmResponseDTO']> = z.object({
+  id: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  name: z.string(),
+  location: z.string().nullable(),
+  status: z.enum(['ACTIVE', 'ARCHIVED']),
+  parcelCount: z.number().int(),
+  areaM2: z.number(),
+  treeCount: z.number().int(),
+});
 
 /**
- * POST /v1/farms (3.03-land.md:39, S M; AN-155): `name*`, `location?` (the form's «Bölgə», 3.03:26). Refused with 422
- * `VALIDATION` rule `R-51` when the organisation's farm limit is reached (3.03:136); a used name is a 422 on `name`
- * (NOT IN BACKEND YET, AN-155 addition). The answer is the new farm as `/auth/me` lists it.
+ * POST /v1/farms (`CreateFarmRequestDTO`: `clientUuid*`, `name*`, `location?`; BW8d5). A caller without every farm is
+ * refused with 403 `FORBIDDEN_SCOPE` (BE farm.service.ts:76-78), the full farm limit with 422 `VALIDATION` rule `R-51`
+ * `details.farmLimit`; the same `clientUuid` again returns the farm it created. A used name is a 422 on `name` in the
+ * mock only (NOT IN BACKEND: AN-155 addition, owner Q435 a).
  */
 export function useCreateFarmMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: { name: string; location: string | null }) =>
-      apiRequest('/farms', farmSummarySchema, { method: 'POST', body }),
+    mutationFn: (body: ApiBody<'/v1/farms', 'post'>) =>
+      apiRequest('/farms', farmResponseSchema, { method: 'POST', body }),
     // A new orchard changes the user's farm list (`/auth/me`) and every «Bütün bağlar» read: all is read again.
     onSuccess: () => queryClient.invalidateQueries(),
   });

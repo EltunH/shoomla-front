@@ -213,12 +213,12 @@ describe('S4 request buttons (finance)', () => {
   });
 
   test('RB-34: the initial capital «Saxla» sends one PUT, busy, «Ləğv» locked meanwhile', async () => {
-    const puts = recordRequests('PUT', /\/v1\/finance\/initial-capital$/);
+    const puts = recordRequests('PUT', /\/v1\/farm-settings\/initial-investment$/);
     const { user } = await openCapex();
     await user.click(await screen.findByRole('button', { name: t('finance.capex.initialEdit') }));
     await user.type(screen.getByRole('textbox', { name: t('finance.capex.initial') }), '2000');
     const save = screen.getByRole('button', { name: t('finance.capex.initialSave') });
-    const release = hold('put', '/v1/finance/initial-capital');
+    const release = hold('put', '/v1/farm-settings/initial-investment');
     await slowDoubleClick(save);
     expect(save).toHaveAttribute('aria-busy', 'true');
     expect(screen.getByRole('button', { name: t('finance.capex.initialCancel') })).toBeDisabled();
@@ -228,12 +228,12 @@ describe('S4 request buttons (finance)', () => {
   });
 
   test('RB-35: two Enters in the initial capital field send one PUT', async () => {
-    const puts = recordRequests('PUT', /\/v1\/finance\/initial-capital$/);
+    const puts = recordRequests('PUT', /\/v1\/farm-settings\/initial-investment$/);
     const { user } = await openCapex();
     await user.click(await screen.findByRole('button', { name: t('finance.capex.initialEdit') }));
     const input = screen.getByRole('textbox', { name: t('finance.capex.initial') });
     await user.type(input, '2000');
-    const release = hold('put', '/v1/finance/initial-capital');
+    const release = hold('put', '/v1/farm-settings/initial-investment');
     await slowDoubleEnter(input);
     expect(screen.getByRole('button', { name: t('finance.capex.initialSave') })).toHaveAttribute(
       'aria-busy',
@@ -246,7 +246,7 @@ describe('S4 request buttons (finance)', () => {
 
   test('RB-36: the clear confirm «Sil» sends one PUT, busy meanwhile', async () => {
     db.initialCapital.set('f1', 500_000);
-    const puts = recordRequests('PUT', /\/v1\/finance\/initial-capital$/);
+    const puts = recordRequests('PUT', /\/v1\/farm-settings\/initial-investment$/);
     const { user } = await openCapex();
     await user.click(await screen.findByRole('button', { name: t('finance.capex.initialEdit') }));
     await user.clear(screen.getByRole('textbox', { name: t('finance.capex.initial') }));
@@ -255,7 +255,7 @@ describe('S4 request buttons (finance)', () => {
       await screen.findByRole('dialog', { name: t('finance.capex.clearTitle') }),
     );
     const confirm = dialog.getByRole('button', { name: t('finance.capex.clearConfirm') });
-    const release = hold('put', '/v1/finance/initial-capital');
+    const release = hold('put', '/v1/farm-settings/initial-investment');
     await slowDoubleClick(confirm);
     expect(confirm).toHaveAttribute('aria-busy', 'true');
     release();

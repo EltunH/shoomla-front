@@ -31,6 +31,16 @@ const seeNoticeSchema = z.object({ farmId: z.string(), at: z.string() });
 
 const previewBodySchema = z.object({ farmIds: z.array(z.string()), lockDate: z.string() });
 
+/** `SetInitialInvestmentRequestDTO`: qəpik 0 .. 100000000000. */
+const initialInvestmentSchema = z.object({
+  farmId: z.string(),
+  updatedAt: z.string(),
+  amount: z.number().int().min(0).max(100_000_000_000),
+});
+
+/** Finance READ (BE rbac-matrix.ts: Sahib, Mühasib FULL, Menecer READ, Baxış READ_EXPORT). */
+const FINANCE_READERS: readonly Role[] = ['OWNER', 'ACCOUNTANT', 'MANAGER', 'VIEWER'];
+
 /** `PUT /v1/farm-settings/salary-start` body (AN-273): a real `YYYY-MM`. */
 const salaryStartSchema = z.object({
   farmId: z.string(),
@@ -291,6 +301,59 @@ export const farmSettingsHandlers = [
       updatedAt: stamp,
     };
     return ok(settingsResponse(farmId, user.role));
+  }),
+
+  // «İlkin sərmayə» (Y11, AN-113; BE farm-settings.service.ts:357-403, BW8d5): one farm's figure (null until written)
+  // with the farm settings token, or for `all` the sum over the caller's farms (null when none wrote one), no token.
+  // Finance READ to read; the figure itself is kept in `db.initialCapital` (the capex summary sums it too, BW8j).
+  http.get(`${env.apiBaseUrl}/v1/farm-settings/initial-investment`, ({ request }) => {
+    const user = userFromRequest(request);
+    if (!user) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
+    if (!FINANCE_READERS.includes(user.role))
+      return apiError(403, 'FORBIDDEN_SCOPE', 'No finance read');
+    const farmId = askedFarmId(request);
+    if (farmId === null) {
+      const written = user.farms
+        .map((farm) => db.initialCapital.get(farm.id))
+        .filter((amount) => amount !== undefined);
+      const amount = written.length ? written.reduce((sum, value) => sum + value, 0) : null;
+      return ok({ farmId: null, amount, updatedAt: null });
+    }
+    const settings = FARM_SETTINGS[farmId];
+    if (!settings) return apiError(404, 'NOT_FOUND', 'Farm not found');
+    if (!inScope(request, farmId)) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm out of scope');
+    return ok({
+      farmId,
+      amount: db.initialCapital.get(farmId) ?? null,
+      updatedAt: settings.updatedAt,
+    });
+  }),
+
+  // The owner only; an unchanged amount 200 untouched (no token check); a changed one needs the settings token (409
+  // STALE_UPDATE rule 3.0.4-1) and moves it. No cash, debt, maya or capex moves.
+  http.put(`${env.apiBaseUrl}/v1/farm-settings/initial-investment`, async ({ request }) => {
+    const user = userFromRequest(request);
+    if (!user) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
+    if (user.role !== 'OWNER') return apiError(403, 'FORBIDDEN_SCOPE', 'Only the owner writes it');
+    const body = initialInvestmentSchema.safeParse(await request.json());
+    if (!body.success) return validation('3.16.5', 'amount');
+    const { farmId, updatedAt, amount } = body.data;
+    const current = FARM_SETTINGS[farmId];
+    if (!current) return apiError(404, 'NOT_FOUND', 'Farm not found');
+    if (!inScope(request, farmId)) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm out of scope');
+    if (db.initialCapital.get(farmId) !== amount) {
+      if (updatedAt !== current.updatedAt)
+        return apiError(409, 'STALE_UPDATE', 'The settings were changed after you read them', {
+          rule: '3.0.4-1',
+        });
+      db.initialCapital.set(farmId, amount);
+      FARM_SETTINGS[farmId] = { ...current, updatedAt: new Date().toISOString() };
+    }
+    return ok({
+      farmId,
+      amount: db.initialCapital.get(farmId) ?? null,
+      updatedAt: FARM_SETTINGS[farmId]?.updatedAt ?? current.updatedAt,
+    });
   }),
 
   // AN-107: the open items before the save (the backend gives them only after it, R52-Q4).

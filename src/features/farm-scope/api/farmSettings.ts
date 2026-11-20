@@ -6,7 +6,13 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { z } from 'zod';
-import { apiRequest, isApiError, type ApiBody, type ApiSchemas } from '@/shared/api';
+import {
+  apiRequest,
+  farmScopeQuery,
+  isApiError,
+  type ApiBody,
+  type ApiSchemas,
+} from '@/shared/api';
 
 // `GET /v1/farm-settings` answers `FarmSettingsResponseDTO` (api/openapi.json at 82533ed, BW8d1). The settings the
 // backend does not store yet are mock extras (owner Q494 a), each optional here and absent on the real backend: the
@@ -185,6 +191,8 @@ export const farmSettingsKeys = {
   full: (farmId: string) => [...farmSettingsKeys.all, 'full', farmId] as const,
   lockPreview: (farmIds: readonly string[], lockDate: string) =>
     [...farmSettingsKeys.all, 'lock-preview', farmIds, lockDate] as const,
+  initialInvestment: (farmId: string | null) =>
+    [...farmSettingsKeys.all, 'initial-investment', farmId] as const,
 };
 
 const settingsQuery = (farmId: string) => ({
@@ -350,6 +358,48 @@ export function useSeeLockNoticeMutation() {
     onSettled: (_data, error) =>
       !error || (isApiError(error) && error.status === 409)
         ? queryClient.invalidateQueries({ queryKey: farmSettingsKeys.all })
+        : undefined,
+  });
+}
+
+/**
+ * «İlkin sərmayə» (`InitialInvestmentResponseDTO`, BW8d5; AN-113): one farm's figure in qəpik with the farm settings
+ * token, or for «Bütün bağlar» (`farmId=all`) the sum with no token (not editable). `amount` null = never written.
+ */
+const initialInvestmentSchema: z.ZodType<ApiSchemas['InitialInvestmentResponseDTO']> = z.object({
+  farmId: z.string().nullable(),
+  amount: z.number().int().nullable(),
+  updatedAt: z.string().nullable(),
+});
+
+/** Finance READ only (a role without it gets 403): read only where the Sərmayə cards show. */
+export function useInitialInvestmentQuery(farmId: string | null) {
+  return useQuery({
+    queryKey: farmSettingsKeys.initialInvestment(farmId),
+    queryFn: ({ signal }) =>
+      apiRequest('/farm-settings/initial-investment', initialInvestmentSchema, {
+        query: farmScopeQuery(farmId),
+        signal,
+      }),
+  });
+}
+
+/**
+ * `PUT /v1/farm-settings/initial-investment` (the owner only): an unchanged amount is left alone; a changed one needs the
+ * settings token (409 STALE_UPDATE) and moves it, so every settings read and the Sərmayə summary are read again after a
+ * save or a 409.
+ */
+export function useSetInitialInvestmentMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ApiBody<'/v1/farm-settings/initial-investment', 'put'>) =>
+      apiRequest('/farm-settings/initial-investment', initialInvestmentSchema, {
+        method: 'PUT',
+        body,
+      }),
+    onSettled: (_data, error) =>
+      !error || (isApiError(error) && error.status === 409)
+        ? queryClient.invalidateQueries()
         : undefined,
   });
 }

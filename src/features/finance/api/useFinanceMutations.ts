@@ -191,15 +191,6 @@ export function useCreateIncomeMutation() {
   });
 }
 
-export function useSetInitialCapitalMutation() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ farmId, amount }: { farmId: string; amount: number }) =>
-      financeApi.setInitialCapital(farmId, amount),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: financeKeys.all }),
-  });
-}
-
 export function useCalculateSalariesMutation() {
   const refresh = useFinanceRefresh();
   return useMutation({

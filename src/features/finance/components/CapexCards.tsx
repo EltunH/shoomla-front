@@ -3,13 +3,13 @@ import { Pencil } from 'lucide-react';
 import { useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
+import { useInitialInvestmentQuery, useSetInitialInvestmentMutation } from '@/features/farm-scope';
 import { fromScaled, QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
-import { errorMessageKey } from '@/shared/api';
+import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { formatMoney } from '@/shared/lib/format';
 import { ConfirmDialog, ErrorState, LoadingLabel, toast } from '@/shared/ui';
-import { useSetInitialCapitalMutation } from '../api/useFinanceMutations';
 import { financePermissions } from '../permissions';
 import { isMoney } from '../schemas';
 import type { CapexSummary } from '../types';
@@ -33,7 +33,7 @@ export function CapexCards({
   return (
     <div className="mb-[18px] grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-[14px]">
       <div className="flex flex-col rounded-card-sm border border-s-4 border-border border-s-ink bg-surface px-[18px] py-4">
-        <InitialCapital farmId={farmId} amount={data?.initialCapital} />
+        <InitialCapital farmId={farmId} />
       </div>
       <div className="rounded-card-sm border border-s-4 border-border border-s-info-accent bg-surface px-[18px] py-4">
         <h2 className={LABEL}>{t('finance.capex.recorded')}</h2>
@@ -56,14 +56,24 @@ export function CapexCards({
   );
 }
 
-function InitialCapital({ farmId, amount }: { farmId: string | null; amount: number | undefined }) {
+/**
+ * «İlkin sərmayə» from `GET /v1/farm-settings/initial-investment` (BW8d5). A figure never written (`amount: null`) reads
+ * as 0 like the prototype, which shows 0 as «yazılmayıb» (P:10967; owner Q521 a).
+ */
+function InitialCapital({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
   const { role } = useCurrentUser();
-  const save = useSetInitialCapitalMutation();
-  // The figure belongs to one farm: «Bütün bağlar» only reads the sum (P:10807). Before the summary answers there is
-  // nothing to edit from: an empty draft would clear a figure the page has not seen.
+  const read = useInitialInvestmentQuery(farmId);
+  const save = useSetInitialInvestmentMutation();
+  const amount = read.data ? (read.data.amount ?? 0) : undefined;
+  const token = read.data?.updatedAt ?? null;
+  // The figure belongs to one farm: «Bütün bağlar» only reads the sum, without a token (P:10807). Before the read
+  // answers there is nothing to edit from: an empty draft would clear a figure the page has not seen.
   const canEdit =
-    farmId !== null && amount !== undefined && financePermissions(role).canEditCapital;
+    farmId !== null &&
+    token !== null &&
+    amount !== undefined &&
+    financePermissions(role).canEditCapital;
   const [draft, setDraft] = useState<string | null>(null);
   const [isInvalid, setIsInvalid] = useState(false);
   const [isClearing, setIsClearing] = useState(false);
@@ -78,15 +88,19 @@ function InitialCapital({ farmId, amount }: { farmId: string | null; amount: num
   const inFlight = useInFlight();
   const busy = inFlight.pending || save.isPending;
   const write = (next: number) => {
-    if (farmId === null) return;
+    if (farmId === null || token === null) return;
     return save.mutateAsync(
-      { farmId, amount: next },
+      { farmId, updatedAt: token, amount: next },
       {
         onSuccess: () => {
           toast.success(t('finance.capex.initialSaved'));
           stop();
         },
-        onError: (error) => toast.error(t(errorMessageKey(error))),
+        onError: (error) => {
+          toast.error(t(errorMessageKey(error)));
+          // Another owner wrote it meanwhile: the card shows the figure read again.
+          if (isApiError(error) && error.status === 409) stop();
+        },
       },
     );
   };

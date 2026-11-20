@@ -1227,7 +1227,6 @@ const forecastBody = z.object({
   expectedGram: z.number().int().positive().nullable(),
   price: z.number().int().positive().nullable(),
 });
-const initialCapitalBody = z.object({ farmId: z.string(), amount: z.number().int().min(0) });
 type ExpenseLineData = z.infer<typeof expenseLineBody>;
 type ExpenseData = z.infer<typeof expenseBody>;
 
@@ -4917,16 +4916,6 @@ export const financeHandlers = [
           ].join(','),
         })),
     });
-  }),
-  // AN-113 (inferred path): one figure per farm, Sahib only; kassa, debts and cost price do not move.
-  http.put(`${v1}/finance/initial-capital`, async ({ request }) => {
-    const denied = guard(request, ['OWNER']);
-    if (denied) return denied;
-    const body = initialCapitalBody.safeParse(await request.json());
-    if (!body.success) return fieldError('amount');
-    if (!inUserScope(request, body.data.farmId)) return outOfScope();
-    db.initialCapital.set(body.data.farmId, body.data.amount);
-    return ok(body.data);
   }),
   // AN-94 (inferred path): «Ümumi məsrəf» of a calendar year or of every year, and the years with records.
   http.get(`${v1}/finance/summary`, ({ request }) => {

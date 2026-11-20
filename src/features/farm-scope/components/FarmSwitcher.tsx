@@ -35,13 +35,13 @@ function Option({ value, label, kind, isMuted = false }: OptionProps) {
 /** Top-bar orchard switcher (prototype L159-187). Every module filters by the selected orchard. */
 export function FarmSwitcher() {
   const { t } = useTranslation();
-  const { role } = useCurrentUser();
+  const { role, allFarms } = useCurrentUser();
   const { farms, farm, canSelectAll, select } = useSelectedFarm();
   const label = farm?.name ?? t('shell.allFarms');
   const [isCreating, setCreating] = useState(false);
-  // The Sahib and the Menecer who hold every orchard create one (3.03-land.md:39 «S M», U3; owner Q426 a; the
-  // prototype shows it to every unscoped user, P:16966).
-  const canCreate = canSelectAll && (role === 'OWNER' || role === 'MANAGER');
+  // The backend's rule (BW8d5): LAND CREATE, the Sahib and the Menecer (BE rbac-matrix.ts:104, :195), and every farm
+  // (`/me` `allFarms`, BE farm.service.ts:76-78); owner Q426 a; the prototype shows it to every unscoped user, P:16966.
+  const canCreate = allFarms && (role === 'OWNER' || role === 'MANAGER');
 
   return (
     <>

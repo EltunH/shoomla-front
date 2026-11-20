@@ -584,12 +584,6 @@ export const financeApi = {
       query: farmScopeQuery(farmId),
       ...signalOption(signal),
     }),
-  /** «İlkin sərmayə» of one farm (AN-113, inferred path). */
-  setInitialCapital: (farmId: string, amount: number) =>
-    apiRequest('/finance/initial-capital', z.object({ amount: z.number().int() }), {
-      method: 'PUT',
-      body: { farmId, amount },
-    }),
   categories: (
     farmId: FarmScope,
     kind: FinanceKind | 'INCOME' | 'OTHER_INCOME',

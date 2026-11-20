@@ -1082,12 +1082,6 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'not in the contract (AN-96)',
   },
   {
-    op: 'PUT /v1/finance/initial-capital',
-    kind: 'route',
-    slice: 'BW8j',
-    note: 'not in the contract (AN-113)',
-  },
-  {
     op: 'PUT /v1/finance/maya/forecast',
     key: 'price',
     kind: 'body',

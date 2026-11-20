@@ -40,9 +40,11 @@ import { parcelTimeline } from '../timeline';
 import { ACCOUNTS, orgUsers } from '../users';
 import { similarKey } from '../names';
 
+/** `CreateFarmRequestDTO` (BW8d5): `location?` not nullable. */
 const farmCreateSchema = z.object({
-  name: z.string().trim().min(1),
-  location: z.string().nullish(),
+  clientUuid: z.string().min(1),
+  name: z.string().trim().min(1).max(200),
+  location: z.string().max(200).optional(),
 });
 
 const timelineGroupSchema = z.enum(['ALL', 'FIELD_WORK', 'PLANTING', 'STRUCTURE']);
@@ -301,6 +303,27 @@ function rollupOf(farmIds: string[]) {
   };
 }
 
+/** `FarmResponseDTO` of a farm the create answers (BW8d5); the mock keeps no stamps of its own, so they are now. */
+function farmView(
+  farm: { id: string; name: string; status: 'ACTIVE' | 'ARCHIVED' },
+  location: string | null,
+) {
+  const stamp = new Date().toISOString();
+  const { parcelCount, areaM2, treeCount } = rollupOf([farm.id]);
+  const { id, name, status } = farm;
+  return {
+    id,
+    createdAt: stamp,
+    updatedAt: stamp,
+    name,
+    location,
+    status,
+    parcelCount,
+    areaM2,
+    treeCount,
+  };
+}
+
 /** The parcel list order: the fruit groups in product order, then the position inside the group. */
 const listOrder = (a: Parcel, b: Parcel) =>
   PRODUCTS.findIndex((product) => product.id === a.productId) -
@@ -415,14 +438,17 @@ export const landHandlers = [
     return ok({ id: farm.id, name: farm.name, ...rollupOf([farm.id]) });
   }),
 
-  // «Yeni bağ» (3.03-land.md:39 S M, U3 a user who holds every orchard; AN-155). The organisation's farm limit is a 422
-  // `R-51` (3.03:136; mock limits in FARM_LIMITS); a used name in the organisation a 422 on `name` (AN-155 addition: the
+  // «Yeni bağ» (3.03-land.md:39 S M, U3 a user who holds every orchard; AN-155), as BE farm.service.ts:66-115 (BW8d5):
+  // a caller without every farm 403 `FORBIDDEN_SCOPE`; the same `clientUuid` again returns the farm it created, even
+  // with the limit full by now; the organisation's farm limit a 422 `R-51` `details.farmLimit` (3.03:136; mock limits in
+  // FARM_LIMITS); a used name in the organisation a 422 on `name` (mock only, AN-155 addition, owner Q435 a: the
   // prototype creates a second «Quba Bağı», P:8641-8646). Every user of the organisation who holds all orchards gets it.
   http.post(`${v1}/farms`, async ({ request }) => {
     const denied = guard(request, WRITERS);
     if (denied) return denied;
     const creator = userFromRequest(request);
-    if (!creator || creator.farmIds.length > 0) return apiError(403, 'FORBIDDEN', 'forbidden_farm');
+    if (!creator || creator.farmIds.length > 0)
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Creating a farm needs access to every farm');
     const body = farmCreateSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const name = body.data.name.trim();
@@ -430,6 +456,11 @@ export const landHandlers = [
     const orgFarms = [
       ...new Map(org.flatMap((user) => user.farms).map((farm) => [farm.id, farm])).values(),
     ];
+    const earlier = orgFarms.find(
+      (farm) => farm.id === db.createdByClient.get(body.data.clientUuid),
+    );
+    // A retry carries the same body, so the same location.
+    if (earlier) return ok(farmView(earlier, body.data.location?.trim() || null), 201);
     if (orgFarms.some((farm) => similarKey(farm.name) === similarKey(name))) {
       return apiError(422, 'VALIDATION', 'Farm name already exists', {
         details: { field: 'name' },
@@ -437,7 +468,10 @@ export const landHandlers = [
     }
     const limit = FARM_LIMITS[ACCOUNTS[creator.id]?.orgId ?? ''] ?? 1;
     if (orgFarms.filter((farm) => farm.status === 'ACTIVE').length >= limit) {
-      return apiError(422, 'VALIDATION', 'Farm limit reached', { rule: 'R-51' });
+      return apiError(422, 'VALIDATION', 'Farm limit reached', {
+        rule: 'R-51',
+        details: { farmLimit: limit },
+      });
     }
     const farm = { id: `f-${crypto.randomUUID()}`, name, status: 'ACTIVE' as const };
     const holders = org.filter((user) => user.farmIds.length === 0);
@@ -445,7 +479,9 @@ export const landHandlers = [
     if (holders.some((user) => user.farms === FARMS)) FARMS.push(farm);
     for (const user of holders) if (user.farms !== FARMS) user.farms = [...user.farms, farm];
     FARM_SETTINGS[farm.id] = { ...newFarmSettings(), updatedAt: new Date().toISOString() };
-    return ok({ ...farm, location: body.data.location?.trim() || null }, 201);
+    const location = body.data.location?.trim() || null;
+    db.createdByClient.set(body.data.clientUuid, farm.id);
+    return ok(farmView(farm, location), 201);
   }),
 
   http.get(`${v1}/parcels`, ({ request }) => {

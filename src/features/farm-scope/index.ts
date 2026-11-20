@@ -12,6 +12,8 @@ export {
   useSetLockDateMutation,
   useForwardLockDateMutation,
   useSeeLockNoticeMutation,
+  useInitialInvestmentQuery,
+  useSetInitialInvestmentMutation,
   type LockNotice,
   type LockOpenItems,
 } from './api/farmSettings';

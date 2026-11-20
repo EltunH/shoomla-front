@@ -2101,6 +2101,10 @@ test('Sərmayə lists capex events and purchases with the backend figures', asyn
     http.get(`${env.apiBaseUrl}/v1/finance/capex-summary`, () =>
       ok({ total: 11_100, initialCapital: 22_200, grandTotal: 99_900, categories: [] }),
     ),
+    // BW8d5: «İlkin sərmayə» is its own read (`InitialInvestmentResponseDTO`).
+    http.get(`${env.apiBaseUrl}/v1/farm-settings/initial-investment`, () =>
+      ok({ farmId: 'f1', amount: 22_200, updatedAt: FARM_SETTINGS.f1!.updatedAt }),
+    ),
   );
   await openCapex();
   expect(await screen.findByText(money(11_100))).toBeVisible();

@@ -13,8 +13,8 @@ const NAME_MIN = 2;
 
 /**
  * «Yeni bağ» (P:6819-6837, P:8636-8646): the name (2 trimmed characters) and an optional region. A save selects the new
- * orchard and opens Bağlar & Torpaq on its empty state. The backend refuses a used name and the full farm limit
- * (422 `R-51`, owner Q425 a): both stay in the form. The licence counter is Phase SA (owner N1 a, Q427).
+ * orchard and opens Bağlar & Torpaq on its empty state. The full farm limit (422 `R-51`, owner Q425 a) and the mock's
+ * used name (AN-155, Q435 a) stay in the form; any other refusal (403 `FORBIDDEN_SCOPE`) is a toast. The licence counter is Phase SA (owner N1 a, Q427).
  */
 export function FarmCreateDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
@@ -26,12 +26,15 @@ export function FarmCreateDialog({ onClose }: { onClose: () => void }) {
   const [region, setRegion] = useState('');
   const [nameError, setNameError] = useState<string | null>(null);
   const [limitError, setLimitError] = useState(false);
+  // One retry key per open form (the dialog mounts per open): a save sent again gets the farm the first one created.
+  const [clientUuid] = useState(() => crypto.randomUUID());
   const canSave = name.trim().length >= NAME_MIN;
 
   const save = () =>
     inFlight.run(() =>
       create.mutateAsync(
-        { name: name.trim(), location: region.trim() || null },
+        // A blank region is left out (`location?`, BW8d5 D5-1).
+        { clientUuid, name: name.trim(), ...(region.trim() ? { location: region.trim() } : {}) },
         {
           onSuccess: (farm) => {
             select(farm.id);

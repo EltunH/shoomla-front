@@ -126,7 +126,11 @@ test('N-9 (B-9): the save sends the trimmed name and region, selects the new orc
   await user.type(region, ' Xaçmaz rayonu ');
   await user.click(save);
   expect(await screen.findByText(t('shell.farmCreate.saved'))).toBeInTheDocument();
-  expect(bodies).toEqual([{ name: 'AU Xaçmaz Bağı', location: 'Xaçmaz rayonu' }]);
+  // BW8d5: the backend's retry key rides along (`CreateFarmRequestDTO.clientUuid`).
+  expect(bodies).toHaveLength(1);
+  const [body] = bodies as Record<string, unknown>[];
+  expect(Object.keys(body ?? {}).toSorted()).toEqual(['clientUuid', 'location', 'name']);
+  expect(body).toMatchObject({ name: 'AU Xaçmaz Bağı', location: 'Xaçmaz rayonu' });
   await waitFor(() =>
     expect(
       screen.getByRole('button', { name: `${t('shell.farmSwitcher')}: AU Xaçmaz Bağı` }),
