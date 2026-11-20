@@ -69,7 +69,8 @@
     "reasonTooShort": "Ən azı 3 simvol yazın",
     "rowSpan": "Cərgə nömrəsi və ya aralıq yazın — məs. 61 və ya 60-68",
     "passwordTooShort": "Ən azı 8 simvol yazın",
-    "passwordMismatch": "Parollar uyğun gəlmir"
+    "passwordMismatch": "Parollar uyğun gəlmir",
+    "textTooLong": "Ən çox 200 simvol yazın"
   },
   "auth": {
     "brandHeadline": "Bağ və üzümlüyü tək sistemdə idarə edin.",
@@ -573,12 +574,14 @@
       "renameClash": "«{{name}}» bu bağda artıq {{type}} kimi var — ad dəyişdirilmədi.",
       "createNote": "Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.",
       "editNote": "Köhnə qeydlər dəyişdirilmir (kağız-dəftər prinsipi) — onlarda əvvəlki ad yazılı qalır. Amma ad dəyişsə də hesabat, balans və qalıqda köhnə və yeni ad BİR sətirdə toplanır (tərəf, maliyyə kateqoriyası, material, sort).",
-      "duplicateName": "Bu bağda bu adda qeyd artıq var."
+      "nameTaken": "«{{name}}» adı bu bağda artıq var — fərqli ad yazın."
     },
     "delete": {
       "title": "Silinsin?",
       "body": "<strong>{{name}}</strong> — {{list}} siyahısından silinəcək.",
       "blocked": "Açıq balans var: <strong>{{amount}}</strong> — borc bağlanmamış qeyd silinmir. Əvvəl Kassa & Balanslarda hesabı bağlayın, sonra silin. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.",
+      "blockedFuel": "Yanacaq borcu var: <strong>{{litres}}</strong> — yanacaq qaytarılmayınca qeyd silinmir. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.",
+      "blockedTara": "Bağın tarası bu tərəfdədir: <strong>{{qty}}</strong> — tara geri qəbul edilməyincə qeyd silinmir. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.",
       "advice": "Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.",
       "warn": "Bu qeydlə bağlı {{n}} {{what}} var — silinsə tarixçə köhnə adla qalır (kağız-dəftər prinsipi).",
       "what": {

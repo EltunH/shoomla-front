@@ -40,18 +40,11 @@ export type PartyFields = {
   note: string | null;
 };
 
-export type CreatePartyRequest = PartyFields & {
-  clientUuid: string;
-  farmId: string;
-  type: PartyType;
-};
+/** openapi `CreatePartyRequestDTO`: an undeclared key fails typecheck (BW8c1). */
+export type CreatePartyRequest = ApiBody<'/v1/parties', 'post'>;
 
-export type UpdatePartyRequest = Partial<PartyFields> & {
-  farmId: string;
-  /** Optimistic lock: the backend answers 409 STALE_UPDATE when the row changed since this value. */
-  updatedAt: string;
-  active?: boolean;
-};
+/** openapi `UpdatePartyRequestDTO`: the row's `farmId` and the optimistic lock `updatedAt` (409 STALE_UPDATE). */
+export type UpdatePartyRequest = ApiBody<'/v1/parties/{id}', 'patch'>;
 
 export type Unit = ApiSchemas['UnitResponseDTO'];
 

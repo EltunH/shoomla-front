@@ -1,4 +1,11 @@
-import { apiCommand, apiPage, apiRequest, farmScopeQuery } from '@/shared/api';
+import {
+  apiAllPages,
+  apiCommand,
+  apiPage,
+  apiRequest,
+  farmScopeQuery,
+  type ApiQuery,
+} from '@/shared/api';
 import {
   partyDeleteImpactSchema,
   partyExportFileSchema,
@@ -18,8 +25,12 @@ export type PartyImportRequest = {
 
 export const PAGE_SIZE = 20; // backend default page size (PLAN-registry: 20 / max 100)
 
-/** `sort: 'name'` (AN-7): the landowner pickers list by name (P:7676); lists keep the creation order. */
-export type PartyListFilter = { type: PartyType; q: string; sort?: 'name' };
+/** The backend lists by name, no `sort` (openapi «Ordered by name»; owner Q507 a, AN-7 stays open). `q` from 2
+ * letters (openapi minLength 2; owner Q508 a, AN-286). */
+export type PartyListFilter = { type: PartyType; q: string };
+
+/** openapi `GET /v1/parties` query: an undeclared key fails typecheck. */
+type PartyListQuery = ApiQuery<'/v1/parties', 'get'>;
 
 /** The key of the «Bütün bağlar» lists; a farm key is a farm id, so it cannot clash (AN-5). */
 export const ALL_FARMS_KEY = 'all';
@@ -51,10 +62,12 @@ export const partiesApi = {
         q: filter.q,
         page,
         limit,
-        ...(filter.sort ? { sort: filter.sort } : {}),
-      },
+      } satisfies PartyListQuery,
       ...(signal ? { signal } : {}),
     }),
+  /** Every page of the active parties of one type (the pickers of other modules; R-25). */
+  active: (farmId: string, type: PartyType, signal?: AbortSignal) =>
+    apiAllPages('/parties', partySchema, { farmId, type, active: 'true' }, signal),
   create: (body: CreatePartyRequest) =>
     apiRequest('/parties', partySchema, { method: 'POST', body }),
   update: (id: string, body: UpdatePartyRequest) =>

@@ -226,9 +226,7 @@ describe('BW8c1 list', () => {
     signInAs('sahib@shoomla.az');
     useFarmScopeStore.setState({ selection: 'f1' });
     const { user } = renderApp(`${MODULE_PATHS.finance}?tab=opex`);
-    await user.click(
-      await screen.findByRole('button', { name: t('finance.tabs.opex.action') }),
-    );
+    await user.click(await screen.findByRole('button', { name: t('finance.tabs.opex.action') }));
     await screen.findByRole('dialog', { name: t('finance.expenseForm.title') });
     const landowners = () =>
       reads.filter((url) => new URL(url).searchParams.get('type') === 'LANDOWNER');
@@ -249,7 +247,8 @@ describe('BW8c1 list', () => {
         Array.isArray((answer.json as { data?: unknown[] } | null)?.data) &&
         ((answer.json as { data: { type: string }[] }).data[0]?.type ?? '') === 'LANDOWNER',
     );
-    const names = (first?.json as { data: { name: string }[] }).data.map((row) => row.name);
+    expect(first).toBeDefined();
+    const names = (first!.json as { data: { name: string }[] }).data.map((row) => row.name);
     expect(names).toEqual(names.toSorted((a, b) => a.localeCompare(b, 'az')));
   });
 
@@ -295,9 +294,7 @@ describe('BW8c1 list', () => {
     const table = await screen.findByRole('table');
     await waitFor(() => expect(rowNames(table).length).toBeGreaterThan(4));
     expect(new URL(lists[0]!).searchParams.get('farmId')).toBe('all');
-    expect(
-      screen.queryByRole('button', { name: t('registry.form.newTitle.CUSTOMER') }),
-    ).toBeNull();
+    expect(screen.queryByRole('button', { name: t('registry.form.newTitle.CUSTOMER') })).toBeNull();
     expect(within(table).queryAllByRole('switch')).toHaveLength(0);
   });
 });
@@ -525,7 +522,7 @@ describe('BW8c1 balance, detail, delete', () => {
     const cells = within(row).getAllByRole('cell');
     const header = within(table).getAllByRole('columnheader');
     const balanceAt = header.findIndex((cell) =>
-      cell.textContent?.startsWith(t('registry.columns.balance')),
+      cell.textContent.startsWith(t('registry.columns.balance')),
     );
     expect(cells[balanceAt]).toHaveTextContent(/^—$/);
   });
@@ -551,9 +548,9 @@ describe('BW8c1 balance, detail, delete', () => {
     const sales = await within(detail).findByText(t('registry.related.sales'));
     await waitFor(() => expect(sales.nextElementSibling).toHaveTextContent(/^—$/));
     for (const key of ['openCredit', 'paymentsIn'] as const)
-      expect(within(detail).getByText(t(`registry.related.${key}`)).nextElementSibling).toHaveTextContent(
-        /^—$/,
-      );
+      expect(
+        within(detail).getByText(t(`registry.related.${key}`)).nextElementSibling,
+      ).toHaveTextContent(/^—$/);
     expect(within(detail).queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
     expect(within(detail).queryByText(t('registry.detail.source'))).toBeNull();
     expect(within(detail).getByRole('button', { name: t('common.actions.edit') })).toBeEnabled();
@@ -597,41 +594,52 @@ describe('BW8c1 balance, detail, delete', () => {
       '',
     );
     expect(
-      await within(dialog).findByText((_, node) => node?.tagName === 'P' && node.textContent === text),
+      await within(dialog).findByText(
+        (_, node) => node?.tagName === 'P' && node.textContent === text,
+      ),
     ).toBeInTheDocument();
   });
 
   test.each([
-    ['fuelMilli', 12_500, () => t('registry.delete.blockedFuel', { litres: formatQuantity(12_500, 'L') })],
+    [
+      'fuelMilli',
+      12_500,
+      () => t('registry.delete.blockedFuel', { litres: formatQuantity(12_500, 'L') }),
+    ],
     ['taraMilli', 40_000, () => t('registry.delete.blockedTara', { qty: formatNumber(40) })],
-  ] as const)('C1-16: a refusal with details.%s shows its own blocked text', async (key, value, text) => {
-    seedParty('Araz MMC');
-    impactMissing();
-    server.use(
-      http.delete(`${v1}/parties/:id`, () =>
-        HttpResponse.json(
-          {
-            error: {
-              code: 'VALIDATION',
-              message: 'owes',
-              rule: '3.10.5-balance',
-              details: { [key]: value },
-              requestId: 'r',
+  ] as const)(
+    'C1-16: a refusal with details.%s shows its own blocked text',
+    async (key, value, text) => {
+      seedParty('Araz MMC');
+      impactMissing();
+      server.use(
+        http.delete(`${v1}/parties/:id`, () =>
+          HttpResponse.json(
+            {
+              error: {
+                code: 'VALIDATION',
+                message: 'owes',
+                rule: '3.10.5-balance',
+                details: { [key]: value },
+                requestId: 'r',
+              },
             },
-          },
-          { status: 422 },
+            { status: 422 },
+          ),
         ),
-      ),
-    );
-    const { user, dialog, confirm } = await openDelete('customers', 'Araz MMC');
-    await waitFor(() => expect(confirm).toBeEnabled());
-    await user.click(confirm);
-    const plain = text().replace(/<\/?strong>/g, '');
-    expect(
-      await within(dialog).findByText((_, node) => node?.tagName === 'P' && node.textContent === plain),
-    ).toBeInTheDocument();
-    expect(confirm).toBeDisabled();
-  });
+      );
+      const { user, dialog, confirm } = await openDelete('customers', 'Araz MMC');
+      await waitFor(() => expect(confirm).toBeEnabled());
+      await user.click(confirm);
+      const plain = text().replace(/<\/?strong>/g, '');
+      expect(
+        await within(dialog).findByText(
+          (_, node) => node?.tagName === 'P' && node.textContent === plain,
+        ),
+      ).toBeInTheDocument();
+      expect(confirm).toBeDisabled();
+    },
+  );
 
   test('C1-16: the mock refuses a party holding the farm tara with details.taraMilli', async () => {
     const answer = await send('sahib@shoomla.az', 'DELETE', '/parties/pty-c-05?farmId=f1');
@@ -669,7 +677,7 @@ describe('BW8c1 balance, detail, delete', () => {
     await user.type(name, 'Araz MMC.');
     expect(
       await within(dialog).findByText((_, node) =>
-        Boolean(node?.textContent?.includes('Araz MMC') && node.tagName === 'P'),
+        Boolean(node?.textContent.includes('Araz MMC') && node.tagName === 'P'),
       ),
     ).toBeInTheDocument();
     const similar = answers.filter((answer) => new URL(answer.url).searchParams.has('similarTo'));
@@ -683,19 +691,21 @@ describe('BW8c1 balance, detail, delete', () => {
 
   test('C1-19: rights: Viewer reads, Manager writes without delete, Accountant deletes, Agronomist reads landowners only', async () => {
     const viewer = await openTab('customers', 'baxis@shoomla.az');
-    expect(
-      screen.queryByRole('button', { name: t('registry.form.newTitle.CUSTOMER') }),
-    ).toBeNull();
+    expect(screen.queryByRole('button', { name: t('registry.form.newTitle.CUSTOMER') })).toBeNull();
     expect(within(viewer.table).queryAllByRole('switch')).toHaveLength(0);
     cleanup();
 
     const manager = await openDetail('customers', 'Aaf Meyvə MMC', 'menecer@shoomla.az');
-    expect(within(manager.detail).getByRole('button', { name: t('common.actions.edit') })).toBeTruthy();
-    expect(within(manager.detail).queryByRole('button', { name: t('common.actions.delete') })).toBeNull();
-    cleanup();
     expect(
-      (await send('menecer@shoomla.az', 'DELETE', '/parties/pty-c-06?farmId=f1')).status,
-    ).toBe(403);
+      within(manager.detail).getByRole('button', { name: t('common.actions.edit') }),
+    ).toBeTruthy();
+    expect(
+      within(manager.detail).queryByRole('button', { name: t('common.actions.delete') }),
+    ).toBeNull();
+    cleanup();
+    expect((await send('menecer@shoomla.az', 'DELETE', '/parties/pty-c-06?farmId=f1')).status).toBe(
+      403,
+    );
 
     const accountant = await openDetail('customers', 'Aaf Meyvə MMC', 'muhasib@shoomla.az');
     expect(

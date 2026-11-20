@@ -8,21 +8,23 @@ import { db, replaceParty } from '../db';
 import { activeOpenings, allocate, partyItems } from '../finance';
 import { USERS } from '../fixtures';
 import { nameKey, similarTo } from '../names';
-import { apiError, noContent, ok, page } from '../respond';
+import { apiError, ok, paged } from '../respond';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm } from '../session';
+import { taraCalc } from '../tara';
 import { csvText, formulaSafe } from './exports';
 
 // Mock of /v1/parties following backend 3.10 / PLAN-registry rules, so the UI meets the real error paths.
 const base = `${env.apiBaseUrl}/v1/parties`;
 const importUrl = `${env.apiBaseUrl}/v1/imports/parties`;
-const MAX_LIMIT = 100;
 const READERS: readonly Role[] = ['OWNER', 'ACCOUNTANT', 'MANAGER', 'VIEWER'];
 const WRITERS: readonly Role[] = ['OWNER', 'ACCOUNTANT', 'MANAGER'];
 const DELETERS: readonly Role[] = ['OWNER', 'ACCOUNTANT'];
 
-const text = z.string().nullable().optional();
+// openapi `CreatePartyRequestDTO` / `UpdatePartyRequestDTO`: every text at most 200 characters.
+const TEXT_MAX = 200;
+const text = z.string().max(TEXT_MAX).nullable().optional();
 const fieldsSchema = z.object({
-  name: z.string().trim().min(1),
+  name: z.string().trim().min(1).max(TEXT_MAX),
   legalForm: z.enum(['INDIVIDUAL', 'LEGAL']).nullable().optional(),
   category: text,
   phone: text,
@@ -282,7 +284,25 @@ function partyExportRows(type: Party['type'], farms: readonly { id: string; name
   );
 }
 
-/** The list row as the backend sends it: the balance from the ledger (AN-2), not a stored figure. */
+/**
+ * The orchard's tara a party holds, in milli-units over every tara type (BE `taraHeldMilli`, W6): the mock's tara
+ * ledger names a party location by its name (`p:{name}`).
+ */
+function taraHeldMilli(party: Party) {
+  const calc = taraCalc(db.taraMoves, db.taraTypes);
+  return db.taraTypes.reduce(
+    (sum, type) => sum + calc.ownAt(`p:${party.name}`, type.id, [party.farmId]),
+    0,
+  );
+}
+
+/** The backend's `q` minimum (openapi `GET /v1/parties` q minLength 2). */
+const Q_MIN = 2;
+
+/**
+ * The list row: `PartyResponseDTO` plus the mock's BR-30 extras, the balance from the ledger (AN-2, owner Q510 a) and
+ * `source` (AN-3); the real backend sends neither («—»).
+ */
 const served = (party: Party): Party => ({ ...party, balance: ledgerOf(party).balance });
 
 export const partiesHandlers = [
@@ -321,6 +341,17 @@ export const partiesHandlers = [
     return ok(impactOf(party));
   }),
 
+  // The backend's card (openapi `GET /v1/parties/{id}`): another farm's party is a 404. `opening-balances` is the
+  // finance mock's route until BW8c2 moves it to /v1/finance/opening-balances: passed on.
+  http.get(`${base}/:id`, ({ request, params }) => {
+    if (params.id === 'opening-balances') return undefined;
+    const denied = guard(request, READERS);
+    if (denied) return denied;
+    const farmId = askedFarmId(request);
+    const party = db.parties.find((item) => item.id === params.id && item.farmId === farmId);
+    return party ? ok(served(party)) : apiError(404, 'NOT_FOUND', 'Party not found');
+  }),
+
   http.get(base, ({ request }) => {
     const params = new URL(request.url).searchParams;
     // The Aqronom reads the landowner names of the land detail's tenure cell, not the registry (owner LND-27, AN-178).
@@ -341,26 +372,23 @@ export const partiesHandlers = [
 
     const type = params.get('type');
     const q = params.get('q') ?? '';
-    const pageNumber = Math.max(1, Number(params.get('page') ?? 1));
-    const limit = Math.min(MAX_LIMIT, Math.max(1, Number(params.get('limit') ?? 20)));
+    if (params.has('q') && q.length < Q_MIN) {
+      return apiError(422, 'VALIDATION', 'q must be longer than or equal to 2 characters');
+    }
+    const activeOnly = params.get('active') === 'true';
     const rows = db.parties
       .filter(
         (party) =>
           held.includes(party.farmId) &&
           (!type || party.type === type) &&
+          (!activeOnly || party.active) &&
           matches(party, q, labelOf(party.farmId)),
       )
-      // `sort=name` (AN-7, the landowner pickers); none: the creation order, also across orchards in «Bütün bağlar»
-      // (a new party comes last; gate R1 G-6, gate RP G-14, P:9789-9806).
-      .toSorted((a, b) => (params.get('sort') === 'name' ? a.name.localeCompare(b.name, 'az') : 0));
+      // Ordered by name, like the backend (openapi; owner Q507 a: the creation order stays AN-7).
+      .toSorted((a, b) => a.name.localeCompare(b.name, 'az'));
     const typed = params.get('similarTo');
-    if (typed !== null) return ok(similarTo(rows, typed, (party) => party.name).map(served));
-    const start = (pageNumber - 1) * limit;
-    return page(rows.slice(start, start + limit).map(served), {
-      page: pageNumber,
-      limit,
-      total: rows.length,
-    });
+    const listed = typed === null ? rows : similarTo(rows, typed, (party) => party.name);
+    return paged(listed.map(served), request);
   }),
 
   http.post(base, async ({ request }) => {
@@ -425,6 +453,7 @@ export const partiesHandlers = [
     const farmId = askedFarmId(request);
     const current = db.parties.find((party) => party.id === params.id && party.farmId === farmId);
     if (!current) return apiError(404, 'NOT_FOUND', 'Party not found');
+    // BE party.service.ts:178-196: an open balance, then a fuel debt (no party fuel in the mock), then held tara.
     const { balance } = ledgerOf(current);
     if (balance) {
       return apiError(422, 'VALIDATION', 'Open balance', {
@@ -432,8 +461,16 @@ export const partiesHandlers = [
         details: { balance },
       });
     }
+    const taraMilli = taraHeldMilli(current);
+    if (taraMilli !== 0) {
+      return apiError(422, 'VALIDATION', 'The party still holds the farm tara', {
+        rule: '3.10.5-balance',
+        details: { taraMilli },
+      });
+    }
     db.parties = db.parties.filter((party) => party.id !== current.id);
-    return noContent();
+    // The backend answers 200 with the row as deleted (openapi `DELETE /v1/parties/{id}`).
+    return ok(current);
   }),
 
   // AN-197 / AN-198: the party import. A dry run answers per row; a write re-runs the rules and is all or nothing.

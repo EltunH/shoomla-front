@@ -69,7 +69,8 @@
     "reasonTooShort": "Enter at least 3 characters",
     "rowSpan": "Enter a row or a range, e.g. 61 or 60-68",
     "passwordTooShort": "Enter at least 8 characters",
-    "passwordMismatch": "The passwords do not match"
+    "passwordMismatch": "The passwords do not match",
+    "textTooLong": "Enter at most 200 characters"
   },
   "auth": {
     "brandHeadline": "Run your orchards and vineyards in one system.",
@@ -573,12 +574,14 @@
       "renameClash": "«{{name}}» already exists in this orchard as a {{type}} — the name was not changed.",
       "createNote": "The record goes straight into the Registry and is selected in the form automatically.",
       "editNote": "Old records are not changed (paper-ledger principle) — they keep the previous name. Even after a rename, reports, balances and stock gather the old and new name in ONE line (party, finance category, material, variety).",
-      "duplicateName": "A record with this name already exists in this orchard."
+      "nameTaken": "«{{name}}» already exists in this orchard — type a different name."
     },
     "delete": {
       "title": "Delete?",
       "body": "<strong>{{name}}</strong> will be removed from the {{list}} list.",
       "blocked": "Open balance: <strong>{{amount}}</strong> — a record with an unsettled debt cannot be deleted. Settle the account in Cash & Balances first, then delete. For now you can only deactivate it with the status switch.",
+      "blockedFuel": "Fuel owed: <strong>{{litres}}</strong> — the record cannot be deleted until the fuel is taken back. For now you can only deactivate it with the status switch.",
+      "blockedTara": "This party holds the orchard's tara: <strong>{{qty}}</strong> — the record cannot be deleted until the tara is taken back. For now you can only deactivate it with the status switch.",
       "advice": "A copy of the deleted record goes to the Audit log. To keep the record but remove it from pickers, deactivate it with the status switch instead.",
       "warn": "Linked {{what}}: {{n}} — if this record is deleted, history keeps the old name (paper ledger principle).",
       "what": {

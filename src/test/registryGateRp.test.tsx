@@ -87,7 +87,7 @@ test('G-13: the banner keeps the 18px line, a muted bold lead and a #94a3b8 icon
   expect(box.querySelector('svg')).toHaveClass('text-subtle');
 });
 
-test('G-14: «Bütün bağlar» keeps the creation order across orchards (P:9789-9806)', async () => {
+test('G-14, superseded by Q507 a (BW8c1, Tövsiyəm; the creation order is AN-7): «Bütün bağlar» lists by name across orchards like the backend', async () => {
   db.parties = [
     ...db.parties,
     { ...db.parties.find((party) => party.id === 'pty-c-06')!, id: 'pty-c-99', name: 'Sonra MMC' },
@@ -96,7 +96,8 @@ test('G-14: «Bütün bağlar» keeps the creation order across orchards (P:9789
   allFarms();
   renderApp(ROUTES.registryTab('customers'));
   await screen.findByRole('button', { name: 'Sonra MMC · Quba Bağı' });
-  expect(rowNames().at(-1)).toBe('Sonra MMC · Quba Bağı');
+  // A new party sits by its name, not last: before «Şərab Zavodu №2» of the other orchard.
+  expect(rowNames().slice(-2)).toEqual(['Sonra MMC · Quba Bağı', 'Şərab Zavodu №2 · Şamaxı Bağı']);
 });
 
 test('G-15, superseded by owner Q162 a (IM1a): no «İmport» in «Bütün bağlar»; «İxrac» stays (P:2675-2681)', async () => {

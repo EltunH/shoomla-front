@@ -130,6 +130,25 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'pending',
     note: 'tara-like name warning of a new material (AN-233, owner Q252 a): BR-08',
   },
+  {
+    op: 'GET /v1/parties/{id}',
+    key: 'type',
+    kind: 'query',
+    slice: 'pending',
+    note: 'the party export `GET /parties/export?type=` (AN-199), matched as `{id}`: BR-09',
+  },
+  {
+    op: 'GET /v1/parties/{id}/delete-impact',
+    kind: 'route',
+    slice: 'pending',
+    note: 'delete impact of a party (AN-4): BR-25',
+  },
+  {
+    op: 'GET /v1/parties/{id}/summary',
+    kind: 'route',
+    slice: 'pending',
+    note: 'related records and source of a party (AN-3): BR-30',
+  },
   // BW8c: parties / employees
   {
     op: 'DELETE /v1/employees/{id}',
@@ -151,27 +170,6 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'BW8c',
     note: 'not in the contract',
   },
-  {
-    op: 'GET /v1/parties',
-    key: 'sort',
-    kind: 'query',
-    slice: 'BW8c',
-    note: 'sends `sort`, the operation does not declare it',
-  },
-  {
-    op: 'GET /v1/parties/{id}',
-    key: 'type',
-    kind: 'query',
-    slice: 'BW8c',
-    note: 'sends `type`, the operation does not declare it',
-  },
-  {
-    op: 'GET /v1/parties/{id}/delete-impact',
-    kind: 'route',
-    slice: 'BW8c',
-    note: 'not in the contract',
-  },
-  { op: 'GET /v1/parties/{id}/summary', kind: 'route', slice: 'BW8c', note: 'not in the contract' },
   {
     op: 'POST /v1/imports/parties',
     key: 'rows',

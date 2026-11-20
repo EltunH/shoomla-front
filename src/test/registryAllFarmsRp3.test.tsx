@@ -34,14 +34,15 @@ test('I-2, I-5, I-6, I-12: the merged list: banner, «{name} · {orchard}» rows
   expect(await banner()).toBeInTheDocument();
   const table = await screen.findByRole('table');
   await waitFor(() =>
+    // By name across orchards, as the backend lists them (owner Q507 a, BW8c1).
     expect(rowNames(table)).toEqual([
-      'Bakı Marketləri ASC · Quba Bağı',
       'Aaf Meyvə MMC · Quba Bağı',
-      'Fermer Kooperativi · Quba Bağı',
       'Araz Market ASC · Quba Bağı',
-      'Şərab Zavodu №2 · Şamaxı Bağı',
-      'Gənclik Şərab MMC · Şamaxı Bağı',
+      'Bakı Marketləri ASC · Quba Bağı',
       'Bakı Marketləri ASC · Şamaxı Bağı',
+      'Fermer Kooperativi · Quba Bağı',
+      'Gənclik Şərab MMC · Şamaxı Bağı',
+      'Şərab Zavodu №2 · Şamaxı Bağı',
     ]),
   );
   expect(within(table).queryByText(t('registry.columns.status'))).toBeNull();
@@ -72,9 +73,9 @@ test('I-3: the search also matches the orchard name', async () => {
   await user.type(screen.getByRole('searchbox', { name: t('registry.searchLabel') }), 'Şamaxı');
   await waitFor(() =>
     expect(rowNames(screen.getByRole('table'))).toEqual([
-      'Şərab Zavodu №2 · Şamaxı Bağı',
-      'Gənclik Şərab MMC · Şamaxı Bağı',
       'Bakı Marketləri ASC · Şamaxı Bağı',
+      'Gənclik Şərab MMC · Şamaxı Bağı',
+      'Şərab Zavodu №2 · Şamaxı Bağı',
     ]),
   );
 });

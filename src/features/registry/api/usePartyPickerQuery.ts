@@ -2,13 +2,13 @@ import { useQuery } from '@tanstack/react-query';
 import type { PartyType } from '../types';
 import { partiesApi, partyKeys } from './partiesApi';
 
-/** Active parties of a farm, for pickers in other modules. First page of up to 100 rows. */
+/**
+ * Active parties of a farm, for pickers in other modules: every page of `active=true`, by name as the backend lists them
+ * (openapi «Ordered by name»; the landowner pickers by name, P:7676, gate R1 R2-1; owner Q507 a).
+ */
 export function usePartyPickerQuery(farmId: string, type: PartyType) {
-  // Landowners by name, like the prototype's pickers (P:7676, gate R1 R2-1); the others in creation order.
-  const filter = { type, q: '', ...(type === 'LANDOWNER' ? { sort: 'name' as const } : {}) };
   return useQuery({
-    queryKey: [...partyKeys.list(farmId, filter), 'picker'],
-    queryFn: ({ signal }) => partiesApi.list(farmId, filter, 1, signal, 100),
-    select: (page) => page.items.filter((party) => party.active),
+    queryKey: [...partyKeys.list(farmId, { type, q: '' }), 'picker'],
+    queryFn: ({ signal }) => partiesApi.active(farmId, type, signal),
   });
 }

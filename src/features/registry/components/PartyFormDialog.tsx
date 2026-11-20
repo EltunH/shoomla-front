@@ -5,6 +5,7 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { useFieldError } from '@/shared/i18n';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Field, Input, Modal, Select, Textarea, toast } from '@/shared/ui';
+import { useClientUuid } from '../api/catalogApi';
 import { useCreatePartyMutation, useUpdatePartyMutation } from '../api/usePartyMutations';
 import { toFormValues, toPartyFields } from '../partyFields';
 import { NAME_MAX, NAME_MIN, PHONE_DROP, PHONE_MAX, partyFormSchema } from '../schemas';
@@ -35,7 +36,10 @@ function isFormField(field: string | undefined): field is keyof PartyFormValues 
   return field !== undefined && FORM_FIELDS.has(field);
 }
 
-/** Puts a backend validation error on its field; returns false when it belongs to no field. */
+/**
+ * Puts a backend validation error on its field; returns false when it belongs to no field. A 422 `3.10.5-unique` with
+ * no holder in `details` (the backend's answer until BR-26) names the typed name.
+ */
 function applyServerError(
   error: unknown,
   setError: UseFormSetError<PartyFormValues>,
@@ -66,6 +70,8 @@ export function PartyFormDialog({
   const fieldError = useFieldError();
   const create = useCreatePartyMutation(farmId);
   const update = useUpdatePartyMutation(farmId);
+  // One retry key per open form: a save sent again after a lost answer returns the row it made (openapi, BW8b B1-2).
+  const uuid = useClientUuid();
   const inFlight = useInFlight();
   const form = useForm<PartyFormValues>({
     resolver: zodResolver(partyFormSchema),
@@ -81,6 +87,7 @@ export function PartyFormDialog({
   const typeLower = (of: PartyType) => t(`registry.form.typeLower.${of}`);
 
   const handleSuccess = (saved: Party) => {
+    uuid.done();
     toast.success(
       t(party ? 'registry.toast.updated' : 'registry.toast.created', { name: saved.name }),
     );
@@ -123,7 +130,8 @@ export function PartyFormDialog({
       }
       return;
     }
-    if (!applyServerError(error, form.setError, t('registry.form.duplicateName'))) {
+    const typed = form.getValues('name').trim();
+    if (!applyServerError(error, form.setError, t('registry.form.nameTaken', { name: typed }))) {
       toast.error(t(errorMessageKey(error)));
     }
   };
@@ -135,14 +143,11 @@ export function PartyFormDialog({
     const callbacks = { onSuccess: handleSuccess, onError: handleError };
     if (party) {
       return update.mutateAsync(
-        { id: party.id, body: { ...fields, farmId, updatedAt: party.updatedAt } },
+        { id: party.id, body: { ...fields, farmId: party.farmId, updatedAt: party.updatedAt } },
         callbacks,
       );
     }
-    return create.mutateAsync(
-      { ...fields, clientUuid: crypto.randomUUID(), farmId, type },
-      callbacks,
-    );
+    return create.mutateAsync({ ...fields, clientUuid: uuid.take(), farmId, type }, callbacks);
   });
 
   const title = party ? t(`registry.form.editTitle.${type}`) : t(`registry.form.newTitle.${type}`);

@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { Trans, useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
-import { formatMoney } from '@/shared/lib/format';
+import { formatMoney, formatNumber, formatQuantity } from '@/shared/lib/format';
 import { Callout, ConfirmDialog, ErrorState, Skeleton, toast } from '@/shared/ui';
 import { partiesApi, partyKeys } from '../api/partiesApi';
 import { useDeletePartyMutation } from '../api/usePartyMutations';
@@ -14,18 +14,26 @@ type DeletePartyDialogProps = {
   onDeleted: () => void;
 };
 
-const balanceDetails = z.object({ balance: z.number() });
+/** The backend's 422 `3.10.5-balance` names one of three debts (BE party.service.ts:178-196, cmp-registry #11). */
+const refusalDetails = z.object({
+  balance: z.number().optional(),
+  fuelMilli: z.number().optional(),
+  taraMilli: z.number().optional(),
+});
+type Refusal = z.infer<typeof refusalDetails>;
 
-/** The open balance of a 422 `3.10.5-balance` refusal (a payment between the impact read and the confirm). */
-const refusedBalance = (error: unknown) =>
+/** The debt of a 422 `3.10.5-balance` refusal (a payment between the impact read and the confirm, or no impact read). */
+const refusalOf = (error: unknown): Refusal | null =>
   isApiError(error) && error.rule === '3.10.5-balance'
-    ? (balanceDetails.safeParse(error.details).data?.balance ?? 0)
+    ? (refusalDetails.safeParse(error.details).data ?? {})
     : null;
 
 /**
  * Delete confirmation (REGISTRY_SPEC.md 2.8, P:4106-4143). The backend's delete impact (AN-4), read when the dialog
  * opens, picks one of three states (P:17107-17111): blocked by an open balance (amount shown, «Sil» off), a warning with
- * the count of linked records, or free. The backend still refuses an open balance on confirm (422 3.10.5-balance).
+ * the count of linked records, or free. The backend has no impact route yet (BR-25): its 404 asks the plain confirm
+ * (owner Q494 a). The backend still refuses on confirm (422 3.10.5-balance): an open balance with its amount, a fuel
+ * debt in litres or the orchard's tara the party holds, each with its own text.
  */
 export function DeletePartyDialog({ party, onOpenChange, onDeleted }: DeletePartyDialogProps) {
   if (!party) return null;
@@ -44,10 +52,11 @@ function DeleteParty({
     queryFn: ({ signal }) => partiesApi.deleteImpact(party.id, party.farmId, signal),
     staleTime: 0,
   });
+  const noImpact = isApiError(impact.error) && impact.error.status === 404;
 
-  const refused = refusedBalance(remove.error);
-  const balance = refused ?? impact.data?.balance ?? 0;
-  const isOpenBalance = refused !== null || balance !== 0;
+  const refused = refusalOf(remove.error);
+  const balance = refused ? (refused.balance ?? 0) : (impact.data?.balance ?? 0);
+  const isBlocked = refused !== null || balance !== 0;
   const linked = impact.data?.linkedCount ?? 0;
 
   const handleConfirm = () =>
@@ -57,9 +66,30 @@ function DeleteParty({
         onDeleted();
       },
       onError: (error) => {
-        if (refusedBalance(error) === null) toast.error(t(errorMessageKey(error)));
+        if (refusalOf(error) === null) toast.error(t(errorMessageKey(error)));
       },
     });
+
+  const blockedText =
+    refused?.fuelMilli !== undefined ? (
+      <Trans
+        i18nKey="registry.delete.blockedFuel"
+        values={{ litres: formatQuantity(refused.fuelMilli, 'L') }}
+        components={{ strong: <strong /> }}
+      />
+    ) : refused?.taraMilli !== undefined ? (
+      <Trans
+        i18nKey="registry.delete.blockedTara"
+        values={{ qty: formatNumber(refused.taraMilli / 1000) }}
+        components={{ strong: <strong /> }}
+      />
+    ) : (
+      <Trans
+        i18nKey="registry.delete.blocked"
+        values={{ amount: formatMoney(balance) }}
+        components={{ strong: <strong /> }}
+      />
+    );
 
   return (
     <ConfirmDialog
@@ -71,8 +101,8 @@ function DeleteParty({
       isPending={remove.isPending}
       // The prototype overlay has no handler: Escape and an outside click keep it (P:4108, gate G-7).
       dismissible={false}
-      // Unknown impact (loading, failed) or an open balance: nothing to confirm yet (P:9677).
-      isBlocked={!impact.data || isOpenBalance}
+      // Unknown impact (loading, failed) or a debt: nothing to confirm yet (P:9677); no impact route: the plain confirm.
+      isBlocked={isBlocked || (!noImpact && !impact.data)}
     >
       <p>
         <Trans
@@ -81,20 +111,14 @@ function DeleteParty({
           components={{ strong: <strong /> }}
         />
       </p>
-      {impact.isError && refused === null ? (
-        <ErrorState error={impact.error} onRetry={() => void impact.refetch()} />
-      ) : !impact.data && refused === null ? (
-        <Skeleton className="h-5" />
-      ) : isOpenBalance ? (
+      {isBlocked ? (
         <Callout tone="danger" iconClassName="text-danger" className="leading-[1.55]">
-          <p>
-            <Trans
-              i18nKey="registry.delete.blocked"
-              values={{ amount: formatMoney(balance) }}
-              components={{ strong: <strong /> }}
-            />
-          </p>
+          <p>{blockedText}</p>
         </Callout>
+      ) : noImpact ? null : impact.isError ? (
+        <ErrorState error={impact.error} onRetry={() => void impact.refetch()} />
+      ) : !impact.data ? (
+        <Skeleton className="h-5" />
       ) : linked > 0 ? (
         <Callout tone="warning" iconClassName="text-warning-accent" className="leading-[1.55]">
           {t('registry.delete.warn', { n: linked, what: t(`registry.delete.what.${party.type}`) })}

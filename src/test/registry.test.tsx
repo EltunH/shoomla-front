@@ -188,12 +188,12 @@ test('R1: a header sorts asc, desc, then off; one sort for the whole Registry (P
   signInAs('sahib@shoomla.az');
   const { user, router } = renderApp(customersPath);
   const table = await findTable();
-  // The backend's default order is the creation order, like the prototype's list (gate R1 G-6, AN-7).
+  // The backend lists by name (openapi «Ordered by name»; owner Q507 a, BW8c1; the creation order is AN-7).
   const original = [
-    'Bakı Marketləri ASC',
     'Aaf Meyvə MMC',
-    'Fermer Kooperativi',
     'Araz Market ASC',
+    'Bakı Marketləri ASC',
+    'Fermer Kooperativi',
   ];
   expect(rowNames(table)).toEqual(original);
   const balance = header(table, t('registry.columns.balance'));
@@ -391,14 +391,15 @@ describe('S4 request buttons', () => {
 
   test('RB-7: the delete confirm sends one DELETE', async () => {
     const deletes = recordRequests('DELETE', '/v1/parties/');
-    const { user, detail } = await openDetail('Fermer Kooperativi');
+    // A party with no debt: Fermer Kooperativi holds the orchard's tara, which the backend refuses (BW8c1 C1-16).
+    const { user, detail } = await openDetail('Araz Market ASC');
     await user.click(within(detail).getByRole('button', { name: t('common.actions.delete') }));
     const confirm = await screen.findByRole('dialog', { name: t('registry.delete.title') });
     const button = within(confirm).getByRole('button', { name: t('common.actions.delete') });
     await slowDoubleClick(button);
     expect(button).toHaveAttribute('aria-busy', 'true');
     expect(
-      await screen.findByText(t('registry.toast.deleted', { name: 'Fermer Kooperativi' })),
+      await screen.findByText(t('registry.toast.deleted', { name: 'Araz Market ASC' })),
     ).toBeInTheDocument();
     expect(deletes).toHaveLength(1);
   });

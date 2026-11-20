@@ -17,6 +17,7 @@ export const VALIDATION_KEYS = {
   rowSpan: 'validation.rowSpan',
   passwordTooShort: 'validation.passwordTooShort',
   passwordMismatch: 'validation.passwordMismatch',
+  textTooLong: 'validation.textTooLong',
 } as const satisfies Record<string, ParseKeys>;
 
 export type ValidationKey = (typeof VALIDATION_KEYS)[keyof typeof VALIDATION_KEYS];
