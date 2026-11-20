@@ -1,0 +1,74 @@
+== width 390 ==
+aqronom@shoomla.az heading: "Sahə işləri"
+aqronom@shoomla.az journal FAKT: ["Sİ-010 | 5 cərgə","Sİ-009 | 5 cərgə","Sİ-032 | Tələlərdə 3 kəpənək, hədd altı","Sİ-027 | 500 kq (Golden 500 kq)","Sİ-008 | 420 metr","Sİ-019 | 29 cərgə","Sİ-007 | 4 t (Golden 3 t, Fuji 1 t)"]
+aqronom@shoomla.az overflow journal: {"page":false,"dialogScrollX":[]}
+aqronom@shoomla.az buttons: {"plan":0,"complete":0}
+aqronom@shoomla.az detail: ["Sİ-008 · 22.10.2026 · İplə bağlama","tamamlandı","Alma bağı · 1-ci kvartal","Səhər: plan","2 cərgə","Axşam: fakt","420 metr","KİM — tapşırıq · məsuliyyət · icra · ödəniş","Məsul şəxs","Elşən Quliyev","işin üstündə duran","Səhər yazan","—","Tamamlayan","—","İcra edənlər"]
+aqronom@shoomla.az overflow detail: {"page":false,"dialogScrollX":[]}
+aqronom@shoomla.az units: ["200 GET /v1/units?page=1&limit=100"]
+aqronom@shoomla.az problems: []
+sahib@shoomla.az heading: "Sahə işləri"
+sahib@shoomla.az journal FAKT: ["Sİ-010 | 5 cərgə","Sİ-009 | 5 cərgə","Sİ-032 | Tələlərdə 3 kəpənək, hədd altı","Sİ-027 | 500 kq (Golden 500 kq)","Sİ-008 | 420 metr","Sİ-019 | 29 cərgə","Sİ-007 | 4 t (Golden 3 t, Fuji 1 t)"]
+sahib@shoomla.az overflow journal: {"page":false,"dialogScrollX":[]}
+sahib@shoomla.az buttons: {"plan":1,"complete":1}
+sahib@shoomla.az detail: ["Sİ-008 · 22.10.2026 · İplə bağlama","tamamlandı","Alma bağı · 1-ci kvartal","Səhər: plan","2 cərgə","Axşam: fakt","420 metr","KİM — tapşırıq · məsuliyyət · icra · ödəniş","Məsul şəxs","Elşən Quliyev","işin üstündə duran","Səhər yazan","—","Tamamlayan","—","İcra edənlər"]
+sahib@shoomla.az overflow detail: {"page":false,"dialogScrollX":[]}
+sahib@shoomla.az overflow plan: {"page":false,"dialogScrollX":["LABEL.sr-only 124/1","INPUT.w-full border border-border bg-surface t 169/153","LABEL.sr-only 96/1","INPUT.w-full border border-border bg-surface t 177/121","LABEL.sr-only 99/1"]}
+sahib@shoomla.az complete: ["İşi tamamla — axşam faktı","Sİ-015 · Budama · Alma bağı · 1-ci kvartal · Həmyəlidən gələnlər 3 nəfər","Səhər planı","Budama, ağac başına","Axşam: faktiki kəmiyyət","cərgə","Bütün kvartal · 84 cərgə","İŞƏ GÖRƏ ÖDƏNİŞ","0,20 ₼ / ağac","Cərgələr (istəyə bağlı):","0 cərgə × orta 70 ağac ≈ 0 ağac (təxmini — cərgə nömrələrini yazsanız dəqiq olar)","Ödəniləcək ağac sayı:","ağac","Briqadaya ümumi","Hər işçiyə ayrıca","0 ağac × 0,20 ₼ = 0 ₼ · 3 nəfər → adambaşı 0 ₼","İştirak edən aylıq işçilər — davamiyyət üçün · 0 seçilib","Elşən Quliyev"]
+sahib@shoomla.az overflow complete: {"page":false,"dialogScrollX":[]}
+sahib@shoomla.az units rows: ["ƏdədSayəd","metr—metr","KiloqramÇəkikq","litr—L"]
+sahib@shoomla.az overflow units: {"page":false,"dialogScrollX":[]}
+sahib@shoomla.az tasks rows: ["Dərmanlama\tDərman-gübrə\tcərgə\thəmişə (dərman-gübrə)\t · — · Tezliklə · \t · \t","Suvarma\tSuvarma\tcərgə\t · Tələb olunmur\t · — · Tezliklə · \t · \t","Fertiqasiya\tSuvarma\tcərgə\t · Tələb olunmur\t · — · Tezliklə · \t · \t","Budama\tAdi iş\tcərgə\t · Tələb olunmur\t · — · Tezliklə · \t · \t"]
+sahib@shoomla.az overflow tasks: {"page":false,"dialogScrollX":[]}
+sahib@shoomla.az products rows: ["AlmaMeyvəkqGolden, Fuji, Gala, Rozblov","ArmudMeyvə—Konfrans","ŞaftalıMeyvə—Cresthaven, Redhaven, Elegant Lady","NarMeyvəkqGülöyşə"]
+sahib@shoomla.az overflow products: {"page":false,"dialogScrollX":[]}
+sahib@shoomla.az units: ["200 GET /v1/units?page=1&limit=100","200 GET /v1/units?page=1&limit=100","200 GET /v1/units?page=1&limit=100","200 GET /v1/units?page=1&limit=100"]
+sahib@shoomla.az problems: []
+menecer@shoomla.az heading: "Sahə işləri"
+menecer@shoomla.az journal FAKT: ["Sİ-010 | 5 cərgə","Sİ-009 | 5 cərgə","Sİ-032 | Tələlərdə 3 kəpənək, hədd altı","Sİ-027 | 500 kq (Golden 500 kq)","Sİ-008 | 420 metr","Sİ-019 | 29 cərgə","Sİ-007 | 4 t (Golden 3 t, Fuji 1 t)"]
+menecer@shoomla.az overflow journal: {"page":false,"dialogScrollX":[]}
+menecer@shoomla.az buttons: {"plan":1,"complete":1}
+menecer@shoomla.az detail: ["Sİ-008 · 22.10.2026 · İplə bağlama","tamamlandı","Alma bağı · 1-ci kvartal","Səhər: plan","2 cərgə","Axşam: fakt","420 metr","KİM — tapşırıq · məsuliyyət · icra · ödəniş","Məsul şəxs","Elşən Quliyev","işin üstündə duran","Səhər yazan","—","Tamamlayan","—","İcra edənlər"]
+menecer@shoomla.az overflow detail: {"page":false,"dialogScrollX":[]}
+menecer@shoomla.az overflow plan: {"page":false,"dialogScrollX":["LABEL.sr-only 124/1","INPUT.w-full border border-border bg-surface t 169/153","LABEL.sr-only 96/1","INPUT.w-full border border-border bg-surface t 177/121","LABEL.sr-only 99/1"]}
+menecer@shoomla.az complete: ["İşi tamamla — axşam faktı","Sİ-015 · Budama · Alma bağı · 1-ci kvartal · Həmyəlidən gələnlər 3 nəfər","Səhər planı","Budama, ağac başına","Axşam: faktiki kəmiyyət","cərgə","Bütün kvartal · 84 cərgə","İŞƏ GÖRƏ ÖDƏNİŞ","0,20 ₼ / ağac","Cərgələr (istəyə bağlı):","0 cərgə × orta 70 ağac ≈ 0 ağac (təxmini — cərgə nömrələrini yazsanız dəqiq olar)","Ödəniləcək ağac sayı:","ağac","Briqadaya ümumi","Hər işçiyə ayrıca","0 ağac × 0,20 ₼ = 0 ₼ · 3 nəfər → adambaşı 0 ₼","İştirak edən aylıq işçilər — davamiyyət üçün · 0 seçilib","Elşən Quliyev"]
+menecer@shoomla.az overflow complete: {"page":false,"dialogScrollX":[]}
+menecer@shoomla.az units rows: ["ƏdədSayəd","metr—metr","KiloqramÇəkikq","litr—L"]
+menecer@shoomla.az overflow units: {"page":false,"dialogScrollX":[]}
+menecer@shoomla.az tasks rows: ["Dərmanlama\tDərman-gübrə\tcərgə\thəmişə (dərman-gübrə)\t · — · Tezliklə · \t · \t","Suvarma\tSuvarma\tcərgə\t · Tələb olunmur\t · — · Tezliklə · \t · \t","Fertiqasiya\tSuvarma\tcərgə\t · Tələb olunmur\t · — · Tezliklə · \t · \t","Budama\tAdi iş\tcərgə\t · Tələb olunmur\t · — · Tezliklə · \t · \t"]
+menecer@shoomla.az overflow tasks: {"page":false,"dialogScrollX":[]}
+menecer@shoomla.az units: ["200 GET /v1/units?page=1&limit=100","200 GET /v1/units?page=1&limit=100","200 GET /v1/units?page=1&limit=100"]
+menecer@shoomla.az problems: []
+muhasib@shoomla.az heading: "İdarə paneli"
+muhasib@shoomla.az journal FAKT: []
+muhasib@shoomla.az overflow journal: {"page":false,"dialogScrollX":[]}
+muhasib@shoomla.az buttons: {"plan":0,"complete":0}
+muhasib@shoomla.az units rows: ["ƏdədSayəd","metr—metr","KiloqramÇəkikq","litr—L"]
+muhasib@shoomla.az overflow units: {"page":false,"dialogScrollX":[]}
+muhasib@shoomla.az products rows: ["AlmaMeyvəkqGolden, Fuji, Gala, Rozblov","ArmudMeyvə—Konfrans","ŞaftalıMeyvə—Cresthaven, Redhaven, Elegant Lady","NarMeyvəkqGülöyşə"]
+muhasib@shoomla.az overflow products: {"page":false,"dialogScrollX":[]}
+muhasib@shoomla.az units: ["200 GET /v1/units?page=1&limit=100","200 GET /v1/units?page=1&limit=100"]
+muhasib@shoomla.az problems: []
+operator@shoomla.az heading: "Sahə işləri"
+operator@shoomla.az journal FAKT: ["Sİ-010 | 5 cərgə","Sİ-009 | 5 cərgə","Sİ-032 | Tələlərdə 3 kəpənək, hədd altı","Sİ-027 | 500 kq (Golden 500 kq)","Sİ-008 | 420 metr","Sİ-019 | 29 cərgə","Sİ-007 | 4 t (Golden 3 t, Fuji 1 t)"]
+operator@shoomla.az overflow journal: {"page":false,"dialogScrollX":[]}
+operator@shoomla.az buttons: {"plan":1,"complete":1}
+operator@shoomla.az detail: ["Sİ-008 · 22.10.2026 · İplə bağlama","tamamlandı","Alma bağı · 1-ci kvartal","Səhər: plan","2 cərgə","Axşam: fakt","420 metr","KİM — tapşırıq · məsuliyyət · icra · ödəniş","Məsul şəxs","Elşən Quliyev","işin üstündə duran","Səhər yazan","—","Tamamlayan","—","İcra edənlər"]
+operator@shoomla.az overflow detail: {"page":false,"dialogScrollX":[]}
+operator@shoomla.az overflow plan: {"page":false,"dialogScrollX":["LABEL.sr-only 124/1","INPUT.w-full border border-border bg-surface t 169/153","LABEL.sr-only 96/1","INPUT.w-full border border-border bg-surface t 177/121","LABEL.sr-only 99/1"]}
+operator@shoomla.az complete: ["İşi tamamla — axşam faktı","Sİ-015 · Budama · Alma bağı · 1-ci kvartal · Həmyəlidən gələnlər 3 nəfər","Səhər planı","Budama, ağac başına","Axşam: faktiki kəmiyyət","cərgə","Bütün kvartal · 84 cərgə","İŞƏ GÖRƏ ÖDƏNİŞ","Cərgələr (istəyə bağlı):","0 cərgə × orta 70 ağac ≈ 0 ağac (təxmini — cərgə nömrələrini yazsanız dəqiq olar)","Ödəniləcək ağac sayı:","ağac","Briqadaya ümumi","Hər işçiyə ayrıca","0 ağac","İŞ HAQQI (İŞƏ GÖRƏ)","Haqq «veriləcək» kimi yazılır — ödənişi sahib/müdür Kassa & Balanslarda «Ödə» ilə bağlayır.","Qeyd avtomatik Məsrəf/Sərmayə siyahısına düşür (sənəd №-si ilə); «veriləcək» seçilsə Kassa & Balanslarda işçi borcu yaranır və «Ödə» ilə bağlanır."]
+operator@shoomla.az overflow complete: {"page":false,"dialogScrollX":[]}
+operator@shoomla.az units: ["200 GET /v1/units?page=1&limit=100"]
+operator@shoomla.az problems: []
+baxis@shoomla.az heading: "Sahə işləri"
+baxis@shoomla.az journal FAKT: ["Sİ-010 | 5 cərgə","Sİ-009 | 5 cərgə","Sİ-032 | Tələlərdə 3 kəpənək, hədd altı","Sİ-027 | 500 kq (Golden 500 kq)","Sİ-008 | 420 metr","Sİ-019 | 29 cərgə","Sİ-007 | 4 t (Golden 3 t, Fuji 1 t)"]
+baxis@shoomla.az overflow journal: {"page":false,"dialogScrollX":[]}
+baxis@shoomla.az buttons: {"plan":0,"complete":0}
+baxis@shoomla.az detail: ["Sİ-008 · 22.10.2026 · İplə bağlama","tamamlandı","Alma bağı · 1-ci kvartal","Səhər: plan","2 cərgə","Axşam: fakt","420 metr","KİM — tapşırıq · məsuliyyət · icra · ödəniş","Məsul şəxs","Elşən Quliyev","işin üstündə duran","Səhər yazan","—","Tamamlayan","—","İcra edənlər"]
+baxis@shoomla.az overflow detail: {"page":false,"dialogScrollX":[]}
+baxis@shoomla.az units rows: ["ƏdədSayəd","metr—metr","KiloqramÇəkikq","litr—L"]
+baxis@shoomla.az overflow units: {"page":false,"dialogScrollX":[]}
+baxis@shoomla.az tasks rows: ["Dərmanlama\tDərman-gübrə\tcərgə\thəmişə (dərman-gübrə)\t · — · Tezliklə · \taktiv","Suvarma\tSuvarma\tcərgə\ttələb olunmur\t · — · Tezliklə · \taktiv","Fertiqasiya\tSuvarma\tcərgə\ttələb olunmur\t · — · Tezliklə · \taktiv","Budama\tAdi iş\tcərgə\ttələb olunmur\t · — · Tezliklə · \taktiv"]
+baxis@shoomla.az overflow tasks: {"page":false,"dialogScrollX":[]}
+baxis@shoomla.az units: ["200 GET /v1/units?page=1&limit=100","200 GET /v1/units?page=1&limit=100","200 GET /v1/units?page=1&limit=100"]
+baxis@shoomla.az problems: []
