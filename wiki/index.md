@@ -10,6 +10,11 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-20, session 2): group BW8c done (parties, import, opening balances, employees, cash permissions on
+the backend contract) + fix AU-units; drafts BW8e .. BW8j written (BW8i has no drift); owner questions Q523 .. Q573.**
+NEXT: BW8d1 .. BW8d5 (BW8d2 = Z-20), role editor RE1 .. RE5, BW8e1 .., BW8f .., BW8g .., BW8h .., BW8j .., then the BW
+group gate; exact steps in repo `progress.md` «RESUME HERE».
+
 **STOP (2026-11-20, owner: internet going down).** Clean point: all pushed, no agent running. NEXT: BW8c1 parties on
 the contract (red test file parked in `docs/inventory/drafts/wip/`), then BW8c2 .. BW8d5 (+ Z-20), role editor, BW8e ..
 BW8j; exact steps in repo `progress.md` «RESUME HERE».

@@ -1578,3 +1578,12 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - `a3bc01e` task types + worker categories (unitId, «+ Yeni vahid» Q495 a, hand norm read-only «—» until BR-29),
   `d551bbb` material catalogue. Tests `registryCatalogBW8b4` 28, `registryCatalogBW8b5` 27. No BW8b drift left. Pushed
   `0162dc5` (2639 unit, 42 e2e).
+
+## [2026-11-20] build | BW8c1 .. BW8c4: parties and employees on the contract, drafts BW8e .. BW8j
+- [[Registry]] parties `b0e7031` (sort by name Q507 a, `q` from 2 letters Q508 a, texts 200 Q509 a), import + opening
+  balances `0810c37` (backend import rules, Q542), employees `5ad189b` (catalogue delete sends the row `farmId`,
+  `cashPay` / `cashReceive`), cash permissions `0157378` (employee / user `cash-permission` routes, R-53 = 403). Fix
+  AU-units `76d3d15` (Agronomist reads units, Q573 a). Tests contractBW8c1 .. c4 23 / 21 / 26 / 17, full 2736, e2e 42;
+  bundle limit 916. No BW8c drift left.
+- Drafts BW8e land + tenure, BW8f plantings, BW8g field work + attendance, BW8h materials + tara, BW8j finance + exports
+  (BW8i: no drift). Owner questions Q523 .. Q572, API needs AN-293 .. AN-307.
