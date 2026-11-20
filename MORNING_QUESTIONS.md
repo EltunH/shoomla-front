@@ -1991,7 +1991,7 @@ proto|app [width]`).
   `token`, the endpoint is one (`POST /v1/auth/reset-password`, BR-03), nothing tells the page which kind it is; the
   prototype has no such screen (auth screens P:107-155 only). Choices: a) one neutral page «Yeni parol təyin edin»;
   b) the backend tells the kind and an invite gets «Xoş gəldiniz» text (backend change, new AN). Default: a.
-- Tövsiyəm: a (no backend change). Built: not yet (BW6 builds the default).
+- Tövsiyəm: a (no backend change). Built: a (BW6, 2026-11-20).
 - Cavab:
 
 ### Q474 - BW6: the minimum password length in the form
@@ -1999,7 +1999,7 @@ proto|app [width]`).
 - Added 2026-11-19 (BW6 draft Q-BW6-2). The backend decides (min 8, vault `3.01-auth.md:57`) and refuses with 422.
   Choices: a) hint «Ən azı 8 simvol» and an input check before sending, the backend stays the authority; b) hint only;
   c) neither. Default: a.
-- Tövsiyəm: a. Built: not yet (BW6 builds the default).
+- Tövsiyəm: a. Built: a (BW6, 2026-11-20).
 - Cavab:
 
 ### Q475 - BW6: what follows a successful password set
@@ -2007,7 +2007,7 @@ proto|app [width]`).
 - Added 2026-11-19 (BW6 draft Q-BW6-3). Choices: a) a result tile «Parol təyin edildi» with «Daxil ol» -> `/login`, like
   the «E-poçt göndərildi» tile (P:147-155); b) straight to `/login` with a toast; c) signed in at once (needs a session
   from the backend; the vault revokes sessions instead, `3.01-auth.md:58`). Default: a.
-- Tövsiyəm: a. Built: not yet (BW6 builds the default).
+- Tövsiyəm: a. Built: a (BW6, 2026-11-20).
 - Cavab:
 
 ### Q476 - BW6: the text for a refused link
@@ -2015,14 +2015,14 @@ proto|app [width]`).
 - Added 2026-11-19 (BW6 draft Q-BW6-4). The refusal is one 401 (`3.01-auth.md:68`); whether a reason comes with it is not
   verified. Choices: a) one text for every refusal with «Yeni bərpa linki istə» and «Girişə qayıt» and a line asking the
   Sahib to resend an invite; b) separate texts for expired / used / unknown (needs a backend reason, new AN). Default: a.
-- Tövsiyəm: a. Built: not yet (BW6 builds the default).
+- Tövsiyəm: a. Built: a (BW6, 2026-11-20).
 - Cavab:
 
 ### Q477 - BW6: a second «Parolu təkrarla» field
 
 - Added 2026-11-19 (BW6 draft Q-BW6-5). Choices: a) «Yeni parol» + «Parolu təkrarla»; b) one field with a show / hide
   eye. Default: a.
-- Tövsiyəm: a [Subyektiv]. Built: not yet (BW6 builds the default).
+- Tövsiyəm: a [Subyektiv]. Built: a (BW6, 2026-11-20).
 - Cavab:
 
 ### Q478 - BW7: a notice for finance writers under «Bütün bağlar»

@@ -1,7 +1,8 @@
 # BW6 - Password-set page `/parol-teyin-et?token=` (invite and reset link target, Q457 a) - inventory and behaviour table
 
-Status: draft (2026-11-19, written while BW3 / BW5 were being built; not built, no tests yet). Group BW has no gate
-(`task_plan.md:781`); the builder's own live run stays.
+Status: built (BW6, 2026-11-20; defaults Q473 .. Q477 a; see «BW6 build» at the end). Group BW has no gate
+(`task_plan.md:781`); the builder's own live run is `scripts/parity/s3-bw/bw6-app.mjs` (out: `bw6-app-1280.txt`,
+`bw6-app-390.txt`). Draft text below kept as written on 2026-11-19.
 
 Line numbers in `src/` were read on 2026-11-19 from the working tree while another agent was editing `src/`: grep again
 before editing. The backend repo (`Zami`, branch `w9`, head `15faf63`) is not on this machine: every backend fact below
@@ -185,3 +186,23 @@ Tests that flip: none known (grep of `src/test` for `reset-password` and `parol-
   `cmp-core.md` row 6); until then P-15 falls back to the callout.
 - Backend facts (`account-mail.service.ts:49`, `auth.controller.ts:92-104`, the 401 and its body) come from the w9
   reports and the vault; the backend code was not read for this draft (not on this machine): not verified.
+
+## BW6 build (2026-11-20)
+
+- Tests: `src/test/authSetPasswordBw6.test.tsx`, 27 tests (P-1 .. P-21 and five P-22 mock units), 26 red before the code
+  (the contract-guard key test passed already), all green after.
+- Rows P-1 .. P-21: `built`; P-22: `built` (mock); P-23: live at 390 (brand bar 390x80 on top, column 350px, fields and
+  button full width, button 44px on a touch phone, no sideways scroll); P-24: `npm run i18n:check` ok.
+- Deviations from the rows above, all from the verified backend facts at the top or the repo's text style:
+  - Success is 200 `{data: {passwordSet: true}, meta}` (P-9, P-22), not 204.
+  - P-15: the 422 carries `details.requirements` and no `field`; each requirement gets its own text under «Yeni parol»
+    («Ən azı N simvol olmalıdır.», «Parol çox uzundur.», «Ən azı bir hərf olmalıdır.», «Ən azı bir rəqəm
+    olmalıdır.»), an unknown one or a DTO failure on `password` «Parol qəbul edilmədi — başqa parol yazın.»; any other
+    422 goes to the callout. The mock refuses below 8 characters and above 72 bytes, before the token.
+  - P-5 error text «Ən azı 8 simvol yazın» (as `nameTooShort` / `reasonTooShort`); the hint «Ən azı 8 simvol» gives way
+    to the field's error in the same place, so the two never show together.
+  - P-22: a refused password does not spend the link; the mock keeps a per-account password (`AccountMeta.password`,
+    absent = `demo1234`), so P-10 signs in with the new one.
+  - `BackToLogin` moved out of `ForgotPasswordFlow.tsx` into its own file (used by both pages).
+- `docs/API_NEEDS.md`: no new AN; the backend code (w9 `82533ed`) already answers the status, the refusal and the 422
+  shape that code path 11 asked about.

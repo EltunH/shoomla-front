@@ -84,7 +84,21 @@ Source: `src/mocks/fixtures.ts`, repo `CLAUDE.md`, `src/features/auth/permission
   Gələnlər qutunuzu yoxlayın.», button «Girişə qayıt», line «Link gəlmədi? Yenidən göndər» (resend = same request).
   Shown whatever the backend knows about the address: the response is identical by design (enumeration protection,
   3.01 3.1.4 q7).
-- Reset-password page (the link target) is **not built**; no route exists for it.
+
+### Password-set page `/parol-teyin-et?token=` (BW6, 2026-11-20)
+- The target of the invite and the reset mail (`account-mail.service.ts:49`, owner Q457 a); public route outside
+  `AppLayout`, so a signed-in visitor sees it too. One neutral page for both (Q473 a): «Girişə qayıt», title «Yeni parol
+  təyin edin», text, «Yeni parol» (hint «Ən azı 8 simvol», Q474 a) + «Parolu təkrarla» (Q477 a, never sent), button
+  «Parolu təyin et» (busy while the request runs). The forgot screen's frame and spacing (18 / 6 / 49 / 22px measured).
+- `POST /v1/auth/reset-password {token, password}` (`ApiBody` of the openapi contract), `skipAuth`: a refused link
+  never starts a refresh or a sign-out. 200 → tile «Parol təyin edildi» + «Daxil ol» (`/login`, replace; Q475 a), no
+  session (the backend revokes them). 401, a missing or an empty token → one tile «Link etibarsızdır və ya vaxtı keçib»
+  with «Yeni bərpa linki istə» (`/forgot-password`) and «Girişə qayıt» (Q476 a). 422 `details.requirements` → each
+  requirement in its own words under «Yeni parol» (length, 72 bytes, letter, digit; an unknown one «Parol qəbul
+  edilmədi — başqa parol yazın.»); 429 / network / 500 in the danger callout.
+- Mock: seeded links `demo-invite-aysel` (72 h), `demo-reset-sahib` (1 h), `demo-expired`; a success sets the
+  account's own password (`AccountMeta.password`), accepts the invite and revokes the user's sessions.
+  Tests `src/test/authSetPasswordBw6.test.tsx`; live run `scripts/parity/s3-bw/bw6-app.mjs`.
 
 ### App frame (every signed-in route)
 - `AppLayout` = `RequireAuth` around `Shell`: sticky 60px `TopBar`, desktop sidebar (236px, or 64px icon rail when
@@ -305,7 +319,7 @@ Source: `src/mocks/session.ts`, `src/mocks/handlers/auth.ts`, `src/mocks/handler
 - Registry tab list lives in `shared/config/routes.ts`, not in the registry feature, so the sidebar does not pull
   registry code into the eager shell chunk (fix c5e209b; registry is a lazy chunk).
 - Elements without a backend are visible but disabled with «Tezliklə» (owner Q17): global search, bell count.
-- Not built: reset-password page, «Yeni bağ», user / role management, effective permissions from the API.
+- Not built: «Yeni bağ», user / role management, effective permissions from the API (the password-set page: BW6).
 
 Source: `docs/adr/0004-tokens-in-memory.md`, `docs/adr/0006-breakpoint-820.md`, `MORNING_QUESTIONS.md` (Known risks,
 Q1, Q3, Q17), `findings.md`.
