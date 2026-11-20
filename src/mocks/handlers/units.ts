@@ -14,8 +14,17 @@ import { unitTexts } from '../units';
 // `UnitResponseDTO`, `CreateUnitRequestDTO`, `UpdateUnitRequestDTO`. The usage and impact routes are not in the backend
 // (BR-25 / BR-30); the mock keeps serving them (contractDrift `pending`, owner Q494 a).
 const base = `${env.apiBaseUrl}/v1/units`;
-// The Operator reads the list for the field-work and stock forms (3.10-registry.md:56, footnote ² :68).
-const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER', 'OPERATOR'];
+// The Operator reads the list for the field-work and stock forms (3.10-registry.md:56, footnote ² :68). The Agronomist
+// reads it for the task types' units of «Sahə işləri» (BW8b4 join): a BR-14 extra like the task types, worker
+// categories, varieties and products (BE rbac-matrix.ts RBAC_PENDING form-select gap; owner Q573 a, AU-units).
+const READERS: readonly Role[] = [
+  'OWNER',
+  'MANAGER',
+  'ACCOUNTANT',
+  'VIEWER',
+  'OPERATOR',
+  'AGRONOMIST',
+];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 // Only the Owner deletes (backend vault 3.10-registry.md:56, footnote ¹: Menecer S = YOX, owner 2026-09-24 §10).
 const DELETERS: readonly Role[] = ['OWNER'];
