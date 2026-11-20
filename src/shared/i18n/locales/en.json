@@ -369,6 +369,33 @@
         "MONTHLY_SALARY": "Monthly salary",
         "PURCHASED_GOODS": "Purchased goods (for resale)",
         "TARA": "Returnable packaging"
+      },
+      "materials": {
+        "TRELLIS_POST": {
+          "name": "Trellis post",
+          "note": "1 per 10 m"
+        },
+        "ANCHOR": {
+          "name": "Anchor",
+          "note": "2 × section"
+        },
+        "WIRE": {
+          "name": "Wire",
+          "note": "2→7 rows"
+        },
+        "CABLE": {
+          "name": "Cable"
+        },
+        "IRRIGATION_HOSE": {
+          "name": "Irrigation hose"
+        },
+        "GRIPPLE": {
+          "name": "Gripple",
+          "note": "wire rows × section"
+        },
+        "MAIN_LINE_PIPE": {
+          "name": "Main line pipe (160 mm)"
+        }
       }
     },
     "users": {
@@ -752,20 +779,12 @@
           "doseUnit": "Dose unit",
           "minStock": "Minimum stock",
           "minStockPlaceholder": "below this level Alerts get a signal — empty = not tracked",
-          "reason": "Reason",
-          "reasonPlaceholder": "reason (e.g. a new batch for sale)"
+          "seedlingUnit": "Seedlings are counted in pieces — the unit must be «Piece».",
+          "seedlingTaken": "This product already has a seedling material — one per product.",
+          "unitLocked": "The unit cannot change: this material has batches (their quantities are in this unit)."
         },
         "phiNegative": "PHI cannot be negative — write 0 or a positive number of days (QS-031).",
-        "numberError": "The number in «{{label}}» could not be read or is negative: «{{raw}}». Correct it or leave it empty.",
-        "numberLabel": {
-          "phi": "PHI",
-          "reEntryHand": "Field re-entry — hand",
-          "reEntryMachine": "Field re-entry — machine",
-          "wash": "Irrigation wait",
-          "doseNorm": "Dose norm",
-          "minStock": "Minimum stock"
-        },
-        "taraWarning": "«{{tara}}» already exists as a tara type. If it is the same item it will be valued in two places (Tara + Stock). A crate in circulation → Tara; sold or consumed → Inventory. Write a reason to continue.",
+        "taraWarning": "«{{tara}}» already exists as a tara type. If it is the same item it will be valued in two places (Tara + Stock). A crate in circulation → Tara; sold or consumed → Inventory.",
         "duplicate": "«{{name}}» already exists — the existing material was picked.",
         "duplicateOff": "A material named «{{name}}» already exists — it is switched off, turn it on with the status switch.",
         "clear": {
@@ -786,7 +805,8 @@
           "batchCount": "{{n}} lines · total {{qty}}",
           "batchesNone": "not in stock",
           "states": "State split"
-        }
+        },
+        "taken": "A material named «{{name}}» already exists."
       },
       "losses": {
         "columns": {
@@ -806,7 +826,8 @@
       },
       "blocked": {
         "materialStock": "The material is not deleted — {{qty}} left (in stock / in the field). First bring the stock to zero (use, loss or stocktake). For now you can deactivate it with the status switch — it leaves the pickers, the stock and the history stay.",
-        "materialSeedling": "The material is not deleted — its saplings are in a live planting. For now you can deactivate it with the status switch — it leaves the pickers, the history stays."
+        "materialSeedling": "The material is not deleted — its saplings are in a live planting. For now you can deactivate it with the status switch — it leaves the pickers, the history stays.",
+        "materialStockRefused": "The material is not deleted — it still has stock (in stock / in the field). First bring the stock to zero (use, loss or stocktake). For now you can deactivate it with the status switch — it leaves the pickers, the stock and the history stay."
       },
       "products": {
         "columns": {

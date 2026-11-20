@@ -337,7 +337,8 @@ describe('BW8b1 unit text: the stored unit does not follow the UI language', () 
       name: new RegExp(t('registry.catalog.materials.form.unit')),
     });
     await waitFor(() => expect(unit).toBeEnabled());
-    expect(unit.value).toBe('ədəd');
+    // BW8b5: the material names its unit by id (the same in az and en).
+    expect(unit.value).toBe('unit-piece');
     expect(selectedText(unit)).toBe('əd');
     expect(texts(unit)).not.toContain('ədəd');
   });
@@ -354,7 +355,8 @@ describe('BW8b1 unit text: the stored unit does not follow the UI language', () 
       name: new RegExp(t('registry.catalog.materials.form.unit')),
     });
     await waitFor(() => expect(unit).toBeEnabled());
-    expect(unit.value).toBe('L');
+    // BW8b5: the LITRE row by id.
+    expect(unit.value).toBe('unit-litre');
     expect(texts(unit).filter((text) => text === 'L')).toHaveLength(1);
   });
 

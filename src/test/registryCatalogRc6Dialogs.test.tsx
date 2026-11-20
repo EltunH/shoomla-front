@@ -19,10 +19,9 @@ import { server } from './server';
 const t = i18n.t.bind(i18n);
 const materialsPath = ROUTES.registryTab('materials');
 const POST_PATH = /\/v1\/materials\/catalog$/;
-const NUMBER_ERROR = (label: string, raw: string) =>
-  `«${label}» sahəsində rəqəm anlaşılmadı və ya mənfidir: «${raw}». Düzəldin və ya boş buraxın.`;
+// BW8b5 (OPEN Q252 a): a warning only, no reason asked.
 const TARA_TEXT =
-  '«Plastik yeşik» tara növü kimi artıq var. Eyni əşyadırsa, iki yerdə dəyərləndiriləcək (Tara + Anbar). Dövriyyədə olan yeşik → Tara; satılan və ya istehlak olunan → İnventar. Davam etmək üçün səbəb yazın.';
+  '«Plastik yeşik» tara növü kimi artıq var. Eyni əşyadırsa, iki yerdə dəyərləndiriləcək (Tara + Anbar). Dövriyyədə olan yeşik → Tara; satılan və ya istehlak olunan → İnventar.';
 
 const rowOf = (table: HTMLElement, name: string) =>
   within(table)
@@ -54,7 +53,6 @@ function formOf(dialog: HTMLElement) {
     wash: field(/^Suvarma — yağış tipli suvarmaya gözləmə \(saat\)/),
     dose: field(/^Doza norması \(etiket\)/),
     doseUnit: field(/^Doza vahidi/) as () => HTMLSelectElement | null,
-    reason: () => within(dialog).queryByPlaceholderText('səbəb (məs. satış üçün yeni partiya)'),
     save: within(dialog).getByRole('button', {
       name: new RegExp(`^(${t('common.actions.add')}|${t('common.actions.save')})$`),
     }),
@@ -99,8 +97,8 @@ test('I-8 .. I-10, I-13 (L-3; Q204): the create form, its units and categories, 
     'cüt',
     '+ Yeni vahid əlavə et',
   ]);
-  // AU-fix: «əd» is shown, the stored text «ədəd» is the value.
-  expect(unit.value).toBe('ədəd');
+  // BW8b5: «əd» is shown, the PIECE row's id is the value (the same in az and en).
+  expect(unit.value).toBe('unit-piece');
   expect(optionsOf(category)).toEqual(['İnventar', 'Gübrə-dərman', 'Ting']);
   expect(category.value).toBe('INVENTORY');
   expect(minStock).toHaveAttribute(
@@ -157,22 +155,22 @@ test('I-14, I-15 (Q253 a): number inputs keep digits and one mark; a PHI minus i
   expect(save).toBeDisabled();
 });
 
-test('I-16 (Q253 a): the backend refuses an unreadable number on its field, the first one only; nothing saved', async () => {
+test('I-16 (Q253 a): an unreadable number is its field error; nothing saved', async () => {
+  // BW8b5 (resolved Q253 a): the form reads the numbers itself (whole days and hours, thousandths for the minimum)
+  // and names every field that does not read before any request; the backend no longer answers per field.
   const count = MATERIALS.length;
   const { user, name, category, phi, wash, minStock, save, dialog } = await openCreate();
   await user.type(name, 'Topaz test');
   await user.selectOptions(category, 'Gübrə-dərman');
   await user.type(phi()!, '1.2.3');
   await user.click(save);
-  expect(await within(dialog).findByText(NUMBER_ERROR('PHI', '1.2.3'))).toBeInTheDocument();
+  expect(await within(dialog).findByText(t('validation.nonNegativeWhole'))).toBeInTheDocument();
   await user.clear(phi()!);
   await user.type(wash()!, '.');
   await user.type(minStock, '.');
   await user.click(save);
-  expect(
-    await within(dialog).findByText(NUMBER_ERROR('Suvarma gözləməsi', '.')),
-  ).toBeInTheDocument();
-  expect(within(dialog).queryByText(NUMBER_ERROR('Minimum qalıq', '.'))).toBeNull();
+  expect(await within(dialog).findByText(t('validation.nonNegativeWhole'))).toBeInTheDocument();
+  expect(within(dialog).getByText(t('validation.nonNegativeNumber'))).toBeInTheDocument();
   expect(screen.getByRole('dialog', { name: 'Yeni material' })).toBeInTheDocument();
   expect(MATERIALS).toHaveLength(count);
 });
@@ -246,25 +244,21 @@ async function openCreateAgain(user: Awaited<ReturnType<typeof openMaterials>>['
   return formOf(await screen.findByRole('dialog', { name: 'Yeni material' }));
 }
 
-test('I-18 (Q252 a): a tara-like inventory name asks a reason of 3+; the prep category does not; then it saves', async () => {
-  const { user, name, category, reason, save, dialog, table } = await openCreate();
+test('I-18 (Q252 a): a tara-like inventory name warns (no reason, BW8b5); the prep category does not; then it saves', async () => {
+  const { user, name, category, save, dialog, table } = await openCreate();
   await user.type(name, 'Plastik qab');
   await waitFor(() => expect(save).toBeEnabled());
   expect(within(dialog).queryByText(TARA_TEXT)).toBeNull();
   await user.clear(name);
   await user.type(name, 'Plastik yeşik qutusu');
   expect(await within(dialog).findByText(TARA_TEXT)).toBeInTheDocument();
-  expect(save).toBeDisabled();
-  await user.type(reason()!, 'ab');
-  expect(save).toBeDisabled();
+  expect(within(dialog).queryByPlaceholderText(/səbəb/)).toBeNull();
+  expect(save).toBeEnabled();
   await user.selectOptions(category, 'Gübrə-dərman');
   await waitFor(() => expect(within(dialog).queryByText(TARA_TEXT)).toBeNull());
   expect(save).toBeEnabled();
   await user.selectOptions(category, 'İnventar');
   expect(await within(dialog).findByText(TARA_TEXT)).toBeInTheDocument();
-  expect(reason()).toHaveValue('ab');
-  await user.type(reason()!, 'c');
-  expect(save).toBeEnabled();
   await user.click(save);
   expect(await screen.findByText('Yadda saxlanıldı')).toBeInTheDocument();
   await waitFor(() => expect(rowOf(table, 'Plastik yeşik qutusu')).toBeTruthy());
@@ -328,7 +322,8 @@ test('I-23: the edit prefills the category, the prep values, the dose and the cr
   expect(topaz.hand()).toHaveValue('7');
   expect(topaz.dose()).toHaveValue('40');
   expect(topaz.doseUnit()!.value).toBe('ML_PER_100L');
-  expect(topaz.unit.value).toBe('L');
+  // BW8b5: the LITRE row by id, shown «L».
+  expect(topaz.unit.value).toBe('unit-litre');
   await topaz.user.click(within(topaz.dialog).getByRole('button', { name: 'Ləğv et' }));
   await topaz.user.click(
     within(rowOf(topaz.table, 'Alma tingi (M9)')).getByRole('button', {
@@ -426,5 +421,5 @@ test('RCV-4 (Q204 a): an edited material keeps its stored unit', async () => {
   await waitFor(() => expect(optionsOf(edited.unit)).toContain('dəst'));
   // BW8b1: the switched-off LITRE leaves the catalogue options; the row's stored «L» stays its value, listed once.
   expect(optionsOf(edited.unit).filter((text) => text === 'L')).toHaveLength(1);
-  expect(edited.unit.value).toBe('L');
+  expect(edited.unit.value).toBe('unit-litre');
 });

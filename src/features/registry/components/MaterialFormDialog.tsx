@@ -1,28 +1,23 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { ConfirmDialog, Field, Input, Select, toast } from '@/shared/ui';
-import { useCatalogListQuery, useUpdateCatalogRow } from '../api/catalogApi';
-import { materialsSource, useCreateMaterial, useMaterialPreview } from '../api/materialsApi';
+import { useCatalogListQuery, useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
+import { materialsSource, useMaterialPreview } from '../api/materialsApi';
 import { productsSource } from '../api/productsApi';
 import { unitsSource } from '../api/unitsApi';
-import {
-  NAME_MAX,
-  materialClearsSchema,
-  materialNumberErrorSchema,
-  taskTypeDuplicateSchema,
-} from '../schemas';
+import { NAME_MAX, taskTypeDuplicateSchema } from '../schemas';
 import type { MaterialCategory, MaterialDoseUnit, MaterialRow } from '../types';
-import { prepParts } from '../materialPrep';
+import { fromMilli, materialCategory, prepParts } from '../materialPrep';
 import { CatalogFormModal } from './CatalogFormModal';
 import { isUniqueClash } from '../uniqueClash';
 import { useSimilarNames } from '../api/useSimilarNames';
 import { SimilarNameNote } from './SimilarNameNote';
-import { productName, storedUnitText, unitTextOption } from '../systemLabels';
+import { materialName, productName, systemLabelClash, unitOption } from '../systemLabels';
 
 const NAME_MIN = 2;
-const REASON_MIN = 3;
 const NEW_UNIT = '__new';
 const CATEGORIES: readonly MaterialCategory[] = ['INVENTORY', 'AGROCHEMICAL', 'SEEDLING'];
 const DOSE_UNITS: readonly MaterialDoseUnit[] = [
@@ -33,6 +28,10 @@ const DOSE_UNITS: readonly MaterialDoseUnit[] = [
 ];
 const PREP_FIELDS = ['phi', 'reEntryHand', 'reEntryMachine', 'wash', 'doseNorm'] as const;
 type NumberField = (typeof PREP_FIELDS)[number] | 'minStock';
+/** Whole days and hours (openapi integers, resolved Q253 a); the dose and the minimum are thousandths. */
+const WHOLE_FIELDS: readonly NumberField[] = ['phi', 'reEntryHand', 'reEntryMachine', 'wash'];
+const WHOLE_TEXT = /^\d+$/;
+const MILLI_TEXT = /^\d+([.,]\d{1,3})?$/;
 // «+ Yeni vahid» inputs (P:4246): #86efac border, #f0fdf4, radius 10, padding 11px 13px, 13px.
 const newUnitInput = 'border-brand-300 bg-brand-50 rounded-[10px] px-[13px] py-[11px] text-body';
 
@@ -41,6 +40,9 @@ const numeric = (value: string, minus = false) =>
   value.replace(minus ? /[^\d.,-]/g : /[^\d.,]/g, '');
 const asText = (value: number | null | undefined) =>
   value == null ? '' : String(value).replace('.', ',');
+const milliText = (milli: number | null | undefined) =>
+  asText(milli == null ? null : fromMilli(milli));
+const toMilli = (text: string) => Math.round(Number(text.replace(',', '.')) * 1000);
 
 type MaterialFormDialogProps = {
   row: MaterialRow | null;
@@ -53,12 +55,16 @@ type MaterialFormDialogProps = {
 };
 
 /**
- * «Yeni material» / «Redaktə — material» (P:16385-16398, P:16423-16440, P:16482-16483, P:16536-16539): name ≥ 2, unit
- * (or a «+ Yeni vahid» written only with the material, owner Q247 a), category with its fields (Ting: the crop from the
- * orchard's products, Q279; Gübrə-dərman: PHI, re-entry, wash, dose), the minimum. The backend reads the numbers (owner
- * Q253 a: a refused one is its field's error), answers the tara-like name (Q252 a: a reason of 3+ needed), a duplicate
- * (Q255 a: a toast and the existing material; a switched-off one stays on the field) and a category change that clears
- * stored values (Q257 a: a confirm names them). «Sil» from the pencil (frame RC1).
+ * «Yeni material» / «Redaktə — material» (P:16385-16398, P:16423-16440, P:16482-16483, P:16536-16539; openapi
+ * `/v1/materials/catalog`, BW8b5): name ≥ 2, the unit by id (a system unit by its short label, owner Q346 b; or a «+ Yeni
+ * vahid» with its short: its own `POST /v1/units` first, owner Q495 a, hidden for a caller who cannot write units, D20),
+ * the category with its fields (Ting: the crop from the orchard's products, Q279, `seedlingProductId`; Gübrə-dərman:
+ * `isPreparation` with PHI, re-entry, wash, dose), the minimum. Whole days and hours, thousandths for the dose and the
+ * minimum (resolved Q253 a): a text that does not read is its field's error before any request. A tara-like name is a
+ * warning only (OPEN Q252 a: no reason). A duplicate (Q255 a: a toast and the existing material; a switched-off one
+ * stays on the field; a base row by its label, owner Q498 a); leaving Gübrə-dərman with stored values asks first and
+ * clears them in the same PATCH (Q257 a). The backend's refusals (3.7.5-seedling, 3.7.5-unit, 3.7.5-preparation) are
+ * their field's error. «Sil» from the pencil (frame RC1).
  */
 export function MaterialFormDialog({
   row,
@@ -69,49 +75,52 @@ export function MaterialFormDialog({
 }: MaterialFormDialogProps) {
   const { t } = useTranslation();
   const selected = useSelectedFarm();
+  const user = useCurrentUser();
   const farmId = givenFarmId ?? selected.farmId;
   const units = useCatalogListQuery(unitsSource, null);
   const products = useCatalogListQuery(productsSource, farmId);
-  const create = useCreateMaterial();
+  const materials = useCatalogListQuery(materialsSource, farmId);
+  const createUnit = useCreateCatalogRow(unitsSource);
+  const create = useCreateCatalogRow(materialsSource);
   const update = useUpdateCatalogRow(materialsSource);
+  // Unit writes need a caller who covers every orchard (openapi `/v1/units`, D20; empty `farmIds` = every orchard).
+  const canWriteUnits = user.farmIds.length === 0;
   const [name, setName] = useState(row?.name ?? '');
-  const similarNames = useSimilarNames('/materials/catalog', farmId, name, row?.id);
-  // PIECE first (the picker shows its short, owner Q346 b; the stored text is sent, AU-fix).
-  const [unit, setUnit] = useState(row?.unit ?? storedUnitText('PIECE'));
+  const similarNames = useSimilarNames('/materials/catalog', farmId, name, row?.id, (item) =>
+    materialName(item, t),
+  );
+  // null = the default: the row's own unit, a new material's PIECE (owner Q346 b) once the units are read.
+  const [picked, setPicked] = useState<string | null>(row?.unitId ?? null);
   const [newName, setNewName] = useState('');
   const [newShort, setNewShort] = useState('');
-  const [category, setCategory] = useState<MaterialCategory>(row?.category ?? 'INVENTORY');
-  const [cropId, setCropId] = useState(row?.crop?.id ?? '');
+  const [category, setCategory] = useState<MaterialCategory>(
+    row ? materialCategory(row) : 'INVENTORY',
+  );
+  const [cropId, setCropId] = useState(row?.seedlingProductId ?? '');
   const [numbers, setNumbers] = useState<Record<NumberField, string>>({
     phi: asText(row?.phiDays),
-    reEntryHand: asText(row?.reEntryHandDays),
-    reEntryMachine: asText(row?.reEntryMachineDays),
+    reEntryHand: asText(row?.reiHandDays),
+    reEntryMachine: asText(row?.reiMachineDays),
     wash: asText(row?.washHours),
-    doseNorm: asText(row?.dose?.norm),
-    minStock: asText(row?.minStock),
+    doseNorm: milliText(row?.doseNormMilli),
+    minStock: milliText(row?.minQuantityMilli),
   });
-  const [doseUnit, setDoseUnit] = useState<MaterialDoseUnit>(row?.dose?.unit ?? 'ML_PER_100L');
-  const [reason, setReason] = useState('');
+  const [doseUnit, setDoseUnit] = useState<MaterialDoseUnit>(row?.doseUnit ?? 'ML_PER_100L');
   const [nameError, setNameError] = useState<string>();
-  const [numberError, setNumberError] = useState<{ field: NumberField; text: string } | null>(null);
+  const [unitError, setUnitError] = useState<string>();
+  const [cropError, setCropError] = useState<string>();
+  const [doseUnitError, setDoseUnitError] = useState<string>();
+  const [numberErrors, setNumberErrors] = useState<Partial<Record<NumberField, string>>>({});
   const [clearing, setClearing] = useState<string | null>(null);
 
-  // One unit catalogue (owner Q204 a; 3.10-registry.md:18, :73): its active rows, system then user; an edited material
-  // keeps its stored unit. A system unit by its short label (owner Q346 b, Q449 a); the stored text, not the label, is
-  // sent until BW8b5 sends `unitId` (AU-fix: the label followed the UI language).
-  const unitOptions = (units.data ?? [])
-    .filter((item) => item.active)
-    .map((item) => unitTextOption(item, t));
-  // A stored text no row has stays the value: a system unit's short («L», seed «Topaz 100 EC») takes that unit's row, so
-  // its label is listed once; any other text is its own row.
-  if (row && !unitOptions.some((option) => option.value === row.unit)) {
-    const same = unitOptions.find((option) => option.label === row.unit);
-    if (same) same.value = row.unit;
-    else unitOptions.push({ value: row.unit, label: row.unit });
-  }
+  // One unit catalogue (owner Q204 a; 3.10-registry.md:18, :73): its active rows, system then user (the list's order);
+  // switched-off units leave the list (P:8172); an edited material keeps its own unit.
+  const listed = (units.data ?? []).filter((item) => item.active || item.id === row?.unitId);
+  const unit =
+    picked ?? listed.find((item) => item.systemKey === 'PIECE')?.id ?? listed[0]?.id ?? '';
+  const isNewUnit = unit === NEW_UNIT;
   const crops = (products.data ?? []).filter((product) => product.active);
   const crop = cropId || crops[0]?.id || '';
-  const isNewUnit = unit === NEW_UNIT;
   const isPrep = category === 'AGROCHEMICAL';
   const trimmed = name.trim();
   const preview = useMaterialPreview(
@@ -123,106 +132,186 @@ export function MaterialFormDialog({
   const canSave =
     trimmed.length >= NAME_MIN &&
     farmId !== null &&
+    units.isSuccess &&
+    unit !== '' &&
     (!isNewUnit || (newName.trim() !== '' && newShort.trim() !== '')) &&
     (category !== 'SEEDLING' || crop !== '') &&
-    !phiNegative &&
-    (!similar || reason.trim().length >= REASON_MIN);
+    !phiNegative;
 
   const setNumber = (field: NumberField, value: string) => {
     setNumbers((current) => ({ ...current, [field]: numeric(value, field === 'phi') }));
-    setNumberError(null);
-  };
-  const text = (field: NumberField) =>
-    isPrep || field === 'minStock' ? numbers[field].trim() || null : null;
-  const fields = {
-    name: trimmed,
-    unit: isNewUnit ? null : unit,
-    newUnit: isNewUnit ? { name: newName.trim(), short: newShort.trim() } : null,
-    category,
-    cropId: category === 'SEEDLING' ? crop : null,
-    phi: text('phi'),
-    reEntryHand: text('reEntryHand'),
-    reEntryMachine: text('reEntryMachine'),
-    wash: text('wash'),
-    doseNorm: text('doseNorm'),
-    doseUnit: isPrep ? doseUnit : null,
-    minStock: text('minStock'),
+    setNumberErrors((current) => ({ ...current, [field]: undefined }));
   };
 
-  const handleError = (error: unknown) => {
-    if (!isApiError(error)) {
-      toast.error(t(errorMessageKey(error)));
-      return;
+  /** The typed numbers as the API's integers; null when a text does not read (its field's error is set). */
+  const readNumbers = () => {
+    const errors: Partial<Record<NumberField, string>> = {};
+    const values: Partial<Record<NumberField, number | null>> = {};
+    for (const field of [...(isPrep ? PREP_FIELDS : []), 'minStock'] as const) {
+      const text = numbers[field].trim();
+      if (!text) values[field] = null;
+      else if (WHOLE_FIELDS.includes(field)) {
+        if (WHOLE_TEXT.test(text)) values[field] = Number(text);
+        else errors[field] = t('validation.nonNegativeWhole');
+      } else if (MILLI_TEXT.test(text)) {
+        const milli = toMilli(text);
+        // A dose of 0 is no dose (openapi `doseNormMilli` minimum 1).
+        values[field] = field === 'doseNorm' && milli === 0 ? null : milli;
+      } else {
+        errors[field] = t(
+          field === 'doseNorm' ? 'validation.positiveNumber' : 'validation.nonNegativeNumber',
+        );
+      }
     }
-    const bad =
-      error.code === 'VALIDATION'
-        ? materialNumberErrorSchema.safeParse(error.details).data
-        : undefined;
-    if (bad) {
-      setNumberError({
-        field: bad.field,
-        text: t('registry.catalog.materials.numberError', {
-          label: t(`registry.catalog.materials.numberLabel.${bad.field}`),
-          raw: bad.raw,
-        }),
-      });
-      return;
-    }
-    const clears =
-      error.code === 'LOCKED' && error.rule === 'material-category-clears'
-        ? materialClearsSchema.safeParse(error.details).data
-        : undefined;
-    if (clears && row) {
-      setClearing(prepParts(row, t).join(' · '));
-      return;
-    }
-    const duplicate = isUniqueClash(error)
-      ? taskTypeDuplicateSchema.safeParse(error.details).data
-      : undefined;
-    if (!duplicate) {
-      toast.error(t(errorMessageKey(error)));
-      return;
-    }
-    const existing = duplicate.existing;
+    setNumberErrors(errors);
+    return Object.keys(errors).length > 0 ? null : values;
+  };
+
+  /** The existing material a clash names (Q255 a): from a new form a live one is the answer (P:16539). */
+  const clashed = (
+    existing: { id: string; name: string; active: boolean } | undefined,
+    typed: string,
+  ) => {
+    const listedRow = materials.data?.find((item) => item.id === existing?.id);
+    const shown = listedRow ? materialName(listedRow, t) : (existing?.name ?? typed);
     if (row) {
-      setNameError(t('registry.catalog.renameDuplicate', { name: existing.name }));
+      setNameError(t('registry.catalog.renameDuplicate', { name: shown }));
+    } else if (!existing) {
+      // The backend sends no details yet (BR-26): the typed text.
+      setNameError(t('registry.catalog.materials.taken', { name: typed }));
     } else if (existing.active) {
-      // Nothing written; the existing material is the answer (P:16539; owner Q255 a: a toast for every spelling).
-      toast.success(t('registry.catalog.materials.duplicate', { name: existing.name }));
+      // Nothing written; the existing material is the answer (owner Q255 a: a toast for every spelling).
+      toast.success(t('registry.catalog.materials.duplicate', { name: shown }));
       onSaved?.(existing.id);
       onClose();
     } else {
-      setNameError(t('registry.catalog.materials.duplicateOff', { name: existing.name }));
+      setNameError(t('registry.catalog.materials.duplicateOff', { name: shown }));
     }
   };
 
-  const save = (confirmClear: boolean) => {
+  const handleError = (typed: string) => (error: unknown) => {
+    if (isUniqueClash(error)) {
+      clashed(taskTypeDuplicateSchema.safeParse(error.details).data?.existing, typed);
+      return;
+    }
+    if (isApiError(error) && error.code === 'VALIDATION') {
+      if (error.rule === '3.7.5-seedling') {
+        if (error.field === 'unitId') {
+          setUnitError(t('registry.catalog.materials.form.seedlingUnit'));
+        } else setCropError(t('registry.catalog.materials.form.seedlingTaken'));
+        return;
+      }
+      if (error.rule === '3.7.5-unit') {
+        setUnitError(t('registry.catalog.materials.form.unitLocked'));
+        return;
+      }
+      if (error.rule === '3.7.5-preparation' && error.field === 'doseUnit') {
+        setDoseUnitError(t('validation.required'));
+        return;
+      }
+    }
+    toast.error(t(errorMessageKey(error)));
+  };
+
+  const submit = async (confirmed = false) => {
+    const typed = name.trim();
+    // A base row's label is the backend's duplicate too (owner Q498 a, until AN-285).
+    const clash = systemLabelClash(materials.data ?? [], typed, (item) => materialName(item, t));
+    if (clash && clash.id !== row?.id) {
+      clashed({ id: clash.id, name: clash.name, active: clash.active }, typed);
+      return;
+    }
+    const values = readNumbers();
+    if (!values) return;
+    // Leaving Gübrə-dərman clears the stored label values: the app asks first (owner Q257 a).
+    if (row?.isPreparation && !isPrep && !confirmed) {
+      const parts = prepParts(row, t);
+      if (parts.length > 0) {
+        setClearing(parts.join(' · '));
+        return;
+      }
+    }
+    let unitId = unit;
+    if (isNewUnit) {
+      try {
+        const created = await createUnit.mutateAsync({
+          name: newName.trim(),
+          shortName: newShort.trim(),
+        });
+        toast.success(
+          t('registry.catalog.tasks.unitAdded', { name: created.name, short: created.shortName }),
+        );
+        // The select holds the written unit: a refused material leaves it (owner Q495 a).
+        setPicked(created.id);
+        unitId = created.id;
+      } catch (error) {
+        toast.error(t(errorMessageKey(error)));
+        return;
+      }
+    }
+    const doseNormMilli = values.doseNorm ?? null;
+    const prep = {
+      phiDays: values.phi ?? null,
+      reiHandDays: values.reEntryHand ?? null,
+      reiMachineDays: values.reEntryMachine ?? null,
+      washHours: values.wash ?? null,
+      doseNormMilli,
+      doseUnit: doseNormMilli === null ? null : doseUnit,
+    };
+    const seedlingProductId = category === 'SEEDLING' ? crop : null;
+    const fields = {
+      name: typed,
+      unitId,
+      isPreparation: isPrep,
+      minQuantityMilli: values.minStock ?? null,
+    };
     if (row) {
       return update.mutateAsync(
-        { id: row.id, body: { ...fields, confirmClear, updatedAt: row.updatedAt } },
+        {
+          id: row.id,
+          body: {
+            ...fields,
+            seedlingProductId,
+            // Not a preparation: every label value goes with it (BE rule 3.7.5-preparation).
+            ...(isPrep
+              ? prep
+              : {
+                  phiDays: null,
+                  activeIngredient: null,
+                  doseNormMilli: null,
+                  doseUnit: null,
+                  reiHandDays: null,
+                  reiMachineDays: null,
+                  washHours: null,
+                }),
+            updatedAt: row.updatedAt,
+          },
+        },
         {
           onSuccess: (saved) => {
-            setClearing(null);
-            toast.success(t('registry.toast.updated', { name: saved.name }));
+            toast.success(t('registry.toast.updated', { name: materialName(saved, t) }));
             onClose();
           },
-          onError: handleError,
+          onError: handleError(typed),
+          onSettled: () => setClearing(null),
         },
       );
     }
     if (!farmId) return;
     return create.mutateAsync(
-      { farmId, ...fields, similarReason: similar ? reason.trim() : null, confirmClear: false },
+      {
+        farmId,
+        ...fields,
+        ...(isPrep ? prep : {}),
+        ...(seedlingProductId ? { seedlingProductId } : {}),
+      },
       {
         onSuccess: (saved) => {
-          if (saved.createdUnit) {
-            toast.success(t('registry.catalog.tasks.unitAdded', saved.createdUnit));
-          }
           toast.success(t('registry.catalog.saved'));
           onSaved?.(saved.id);
           onClose();
         },
-        onError: handleError,
+        onError: handleError(typed),
       },
     );
   };
@@ -235,9 +324,7 @@ export function MaterialFormDialog({
       error={
         field === 'phi' && phiNegative
           ? t('registry.catalog.materials.phiNegative')
-          : numberError?.field === field
-            ? numberError.text
-            : undefined
+          : numberErrors[field]
       }
     >
       {(control) => (
@@ -262,7 +349,7 @@ export function MaterialFormDialog({
         )}
         isEdit={row !== null}
         canSave={canSave}
-        onSubmit={() => save(false)}
+        onSubmit={() => submit()}
         onClose={onClose}
         onDelete={row && onDelete ? () => onDelete(row) : undefined}
       >
@@ -284,20 +371,25 @@ export function MaterialFormDialog({
           )}
         </Field>
         <div>
-          <Field label={form('unit')} required>
+          <Field label={form('unit')} required error={unitError}>
             {(control) => (
               <Select
                 {...control}
                 value={unit}
-                onChange={(event) => setUnit(event.target.value)}
+                onChange={(event) => {
+                  setPicked(event.target.value);
+                  setUnitError(undefined);
+                }}
                 disabled={units.isPending}
               >
-                {unitOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
+                {listed.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {unitOption(item, t)}
                   </option>
                 ))}
-                <option value={NEW_UNIT}>{t('registry.catalog.tasks.form.unitNew')}</option>
+                {canWriteUnits && (
+                  <option value={NEW_UNIT}>{t('registry.catalog.tasks.form.unitNew')}</option>
+                )}
               </Select>
             )}
           </Field>
@@ -327,7 +419,9 @@ export function MaterialFormDialog({
               value={category}
               onChange={(event) => {
                 setCategory(event.target.value as MaterialCategory);
-                setNumberError(null);
+                setNumberErrors({});
+                setUnitError(undefined);
+                setCropError(undefined);
               }}
             >
               {CATEGORIES.map((item) => (
@@ -339,12 +433,15 @@ export function MaterialFormDialog({
           )}
         </Field>
         {category === 'SEEDLING' && (
-          <Field label={form('crop')} required>
+          <Field label={form('crop')} required error={cropError}>
             {(control) => (
               <Select
                 {...control}
                 value={crop}
-                onChange={(event) => setCropId(event.target.value)}
+                onChange={(event) => {
+                  setCropId(event.target.value);
+                  setCropError(undefined);
+                }}
                 disabled={products.isPending}
               >
                 {crops.map((product) => (
@@ -367,12 +464,15 @@ export function MaterialFormDialog({
             )}
             {numberInput('wash', form('wash'), form('washPlaceholder'))}
             {numberInput('doseNorm', form('doseNorm'), form('doseNormPlaceholder'))}
-            <Field label={form('doseUnit')} showOptional>
+            <Field label={form('doseUnit')} showOptional error={doseUnitError}>
               {(control) => (
                 <Select
                   {...control}
                   value={doseUnit}
-                  onChange={(event) => setDoseUnit(event.target.value as MaterialDoseUnit)}
+                  onChange={(event) => {
+                    setDoseUnit(event.target.value as MaterialDoseUnit);
+                    setDoseUnitError(undefined);
+                  }}
                 >
                   {DOSE_UNITS.map((item) => (
                     <option key={item} value={item}>
@@ -386,19 +486,11 @@ export function MaterialFormDialog({
         )}
         {numberInput('minStock', form('minStock'), form('minStockPlaceholder'))}
         {similar && (
-          // Tara-like name (P:4249-4253; live L-7): #fffbeb, #fde68a, radius 9, padding 10px 12px, 11.5px #92400e.
-          <div className="flex flex-col gap-2 rounded-[9px] border border-warning-border bg-warning-tint px-3 py-[10px]">
-            <p className="text-badge leading-[1.5] text-warning-strong">
-              {t('registry.catalog.materials.taraWarning', { tara: similar })}
-            </p>
-            <Input
-              aria-label={form('reason')}
-              value={reason}
-              onChange={(event) => setReason(event.target.value)}
-              placeholder={form('reasonPlaceholder')}
-              className="min-h-11 rounded-[9px] border-warning-ring px-3 py-[10px] text-body"
-            />
-          </div>
+          // Tara-like name (P:4249-4253; live L-7): #fffbeb, #fde68a, radius 9, padding 10px 12px, 11.5px #92400e. A
+          // warning only (OPEN Q252 a): no reason is asked or sent.
+          <p className="rounded-[9px] border border-warning-border bg-warning-tint px-3 py-[10px] text-badge leading-[1.5] text-warning-strong">
+            {t('registry.catalog.materials.taraWarning', { tara: similar })}
+          </p>
         )}
       </CatalogFormModal>
       {clearing !== null && (
@@ -407,7 +499,7 @@ export function MaterialFormDialog({
           onOpenChange={(open) => !open && setClearing(null)}
           title={t('registry.catalog.materials.clear.title')}
           confirmLabel={t('registry.catalog.materials.clear.confirm')}
-          onConfirm={() => save(true)}
+          onConfirm={() => submit(true)}
           isPending={update.isPending}
         >
           <p>

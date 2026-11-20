@@ -1,4 +1,7 @@
 import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
+import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import { materialName } from '@/features/registry';
 import type {
   BatchFilters,
   PurchasePreviewRequest,
@@ -9,12 +12,21 @@ import { materialKeys, materialsApi } from './materialsApi';
 
 // `farmId` null = «Bütün bağlar»: the org-wide answers (owner Q47 b, AN-92), view only.
 
-/** Active catalogue materials of the farm: the purchase drawer's options. */
+/**
+ * Active catalogue materials of the farm: the purchase drawer's options; a base material by its label (owner Q449 a,
+ * BW8b5), following a language switch through `select`.
+ */
 export function useCatalogQuery(farmId: string) {
+  const { t } = useTranslation();
+  const select = useCallback(
+    (rows: Awaited<ReturnType<typeof materialsApi.catalog>>) =>
+      rows.filter((row) => row.active).map((row) => ({ ...row, name: materialName(row, t) })),
+    [t],
+  );
   return useQuery({
     queryKey: materialKeys.catalog(farmId),
     queryFn: ({ signal }) => materialsApi.catalog(farmId, signal),
-    select: (rows) => rows.filter((row) => row.active),
+    select,
   });
 }
 

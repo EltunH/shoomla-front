@@ -35,29 +35,40 @@ export type MaterialSeed = {
   reEntryHandDays?: number;
   reEntryMachineDays?: number;
   washHours?: number;
-  /** A base row (AN-136, S3 RC6): its key and the «Səviyyə» the backend answers (P:7117-7119); none = a user row. */
+  /** A preparation's active ingredient (openapi `activeIngredient`); the registry form has no field for it. */
+  activeIngredient?: string;
+  /**
+   * A base row (AN-136, S3 RC6, BW8b5): the backend's key (BE registry-seed.constant.ts:161-169); the API answers its
+   * English name (`materialApiName`), the record keeps the az name the other mocks join on (D-1). None = a user row.
+   */
   systemKey?: string;
-  level?: { scope: 'ROW' | 'PARCEL'; note: string | null };
   /** Per orchard row (AN-136); absent = on. */
   active?: boolean;
+  /** Absent = the seed stamp: the tab lists user rows by creation (AN-202). */
+  createdAt?: string;
   updatedAt?: string;
 };
 
 // Topaz waiting times as the prototype's registry form placeholders (P:16183-16186), not label data.
 const TOPAZ_WAITS = { phiDays: 14, reEntryHandDays: 7, reEntryMachineDays: 3, washHours: 6 };
 
-// The 7 system materials the backend seeds per new farm (PMt:34), names from the prototype seed (P:7919-7930), with
-// the registry «Səviyyə» (P:7117-7119: the land level and its note; S3 RC6, AN-230).
-type Level = NonNullable<MaterialSeed['level']>;
-const SYSTEM_MATERIALS: [key: string, name: string, unit: string, level: Level][] = [
-  ['post', 'Parsinka (stolba)', 'ədəd', { scope: 'ROW', note: '10 m-ə bir' }],
-  ['anchor', 'Anker', 'ədəd', { scope: 'ROW', note: '2 × seksiya' }],
-  ['wire', 'Məftil', 'metr', { scope: 'ROW', note: '2→7 sıra' }],
-  ['cable', 'Tros', 'metr', { scope: 'ROW', note: null }],
-  ['hose', 'Suvarma şlanqı', 'metr', { scope: 'ROW', note: null }],
-  ['gripple', 'Gripler', 'ədəd', { scope: 'ROW', note: 'məftil sırası × seksiya' }],
-  ['mainline', 'Ana xətt turba (160-lıq)', 'metr', { scope: 'PARCEL', note: null }],
+// The 7 system materials the backend seeds per new farm (PMt:34; BE registry-seed.constant.ts:161-169), az names from
+// the prototype seed (P:7919-7930); the registry «Səviyyə» is the app's label map (BW8b5, BR-56). [The English names are
+// this mock's own except WIRE «Wire» (openapi example); the seed file was not re-opened.]
+const SYSTEM_MATERIALS: [id: string, key: string, name: string, apiName: string, unit: string][] = [
+  ['post', 'TRELLIS_POST', 'Parsinka (stolba)', 'Trellis post', 'ədəd'],
+  ['anchor', 'ANCHOR', 'Anker', 'Anchor', 'ədəd'],
+  ['wire', 'WIRE', 'Məftil', 'Wire', 'metr'],
+  ['cable', 'CABLE', 'Tros', 'Cable', 'metr'],
+  ['hose', 'IRRIGATION_HOSE', 'Suvarma şlanqı', 'Irrigation hose', 'metr'],
+  ['gripple', 'GRIPPLE', 'Gripler', 'Gripple', 'ədəd'],
+  ['mainline', 'MAIN_LINE_PIPE', 'Ana xətt turba (160-lıq)', 'Main line pipe (160 mm)', 'metr'],
 ];
+const API_NAMES = new Map(SYSTEM_MATERIALS.map(([, key, , apiName]) => [key, apiName]));
+
+/** (mock) The name the catalogue API answers: a base row's English name, a user row's own. */
+export const materialApiName = (material: Pick<MaterialSeed, 'systemKey' | 'name'>) =>
+  (material.systemKey ? API_NAMES.get(material.systemKey) : undefined) ?? material.name;
 
 export const MATERIALS: MaterialSeed[] = seedMaterials();
 
@@ -145,15 +156,14 @@ function seedMaterials(): MaterialSeed[] {
       dose: null,
     },
     ...FARMS.flatMap(({ id: farmId }) =>
-      SYSTEM_MATERIALS.map(([key, name, unit, level]): MaterialSeed => ({
-        id: `mat-${farmId}-${key}`,
+      SYSTEM_MATERIALS.map(([id, key, name, , unit]): MaterialSeed => ({
+        id: `mat-${farmId}-${id}`,
         farmId,
         name,
         unit,
         category: 'INVENTORY',
         dose: null,
         systemKey: key,
-        level,
       })),
     ),
   ];

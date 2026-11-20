@@ -1,21 +1,24 @@
 import { http } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
-import type { Unit } from '@/features/registry';
 import { env } from '@/shared/config/env';
 import { db, isLive, listed, softDelete } from '../db';
 import { PRODUCTS, STAMP } from '../fixtures';
-import { MATERIALS, type MaterialSeed } from '../materials';
+import { MATERIALS, materialApiName, type MaterialSeed } from '../materials';
 import { VARIETIES } from '../plantings';
-import { apiError, noContent, ok, page } from '../respond';
+import { apiError, ok, paged } from '../respond';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm } from '../session';
 import { nameKey } from '../names';
 import { unitTexts } from '../units';
 import { isSimilar } from './tara';
 
-// Mock of «Reyestr › Materiallar» (AN-230 .. AN-237), planned on the «Tövsiyəm» line of owner Q252 .. Q260, Q278, Q279.
-// `GET /v1/materials/catalog` stays the one material list: the purchase drawer reads it (active rows) and the registry
-// tab reads the same rows with the registry fields (level, category, prep values, minimum, stock per state).
+// Mock of «Reyestr › Materiallar» as openapi `/v1/materials/catalog` at 82533ed (BW8b5): DTOs `MaterialResponseDTO`,
+// `CreateMaterialRequestDTO`, `UpdateMaterialRequestDTO`. `GET /v1/materials/catalog` stays the one material list: the
+// purchase drawer reads it (active rows) and the registry tab the same rows. The records keep the az name, the unit
+// text, the category and the dose the other mocks read (D-1); the API answers the English name of a base row, the unit
+// by id, `isPreparation` / `seedlingProductId` and thousandths. The stock relations are not in the backend (BR-56): the
+// row keeps them as `stock` (an extra); the delete impact and the tara-like preview keep being served (contractDrift
+// `pending`, BR-25, BR-08, owner Q494 a).
 const v1 = `${env.apiBaseUrl}/v1`;
 /** The catalogue is read with FINANCE READ (PMt:47) and written by the registry writers (owner Q201 a). */
 const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER'];
@@ -23,45 +26,49 @@ const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 // Only the Owner deletes (backend vault 3.10-registry.md footnote ¹: Menecer S = YOX, owner 2026-09-24 §10).
 const DELETERS: readonly Role[] = ['OWNER'];
 
-const categorySchema = z.enum(['INVENTORY', 'AGROCHEMICAL', 'SEEDLING']);
 const doseUnitSchema = z.enum(['ML_PER_100L', 'G_PER_100L', 'L_PER_HA', 'KG_PER_HA']);
-const number = z.string().nullable().optional();
+const days = z.number().int().min(0).max(3650).nullable().optional();
 const fields = {
-  name: z.string(),
-  unit: z.string().nullable(),
-  newUnit: z.object({ name: z.string(), short: z.string() }).nullable().optional(),
-  category: categorySchema,
-  cropId: z.string().nullable().optional(),
-  phi: number,
-  reEntryHand: number,
-  reEntryMachine: number,
-  wash: number,
-  doseNorm: number,
+  name: z.string().max(200),
+  unitId: z.string(),
+  minQuantityMilli: z.number().int().min(0).nullable().optional(),
+  isPreparation: z.boolean().optional(),
+  phiDays: days,
+  activeIngredient: z.string().max(200).nullable().optional(),
+  doseNormMilli: z.number().int().min(1).nullable().optional(),
   doseUnit: doseUnitSchema.nullable().optional(),
-  minStock: number,
+  reiHandDays: days,
+  reiMachineDays: days,
+  washHours: z.number().int().min(0).max(87_600).nullable().optional(),
+  seedlingProductId: z.string().nullable().optional(),
 };
-const createSchema = z.object({
-  farmId: z.string(),
-  ...fields,
-  similarReason: z.string().nullable().optional(),
-});
+const createSchema = z.object({ clientUuid: z.string(), farmId: z.string(), ...fields });
 const updateSchema = z.object({
+  ...z.object(fields).partial().shape,
+  farmId: z.string(),
   updatedAt: z.string(),
   active: z.boolean().optional(),
-  ...z.object(fields).partial().shape,
-  /** The owner saw the values a category change clears (Q257 a). */
-  confirmClear: z.boolean().optional(),
 });
-type Fields = z.infer<typeof updateSchema>;
 
-/** The prep fields in the form order (P:16438-16440): the first unreadable one is the answer (Q253 a). */
-const PREP = ['phi', 'reEntryHand', 'reEntryMachine', 'wash', 'doseNorm'] as const;
-type NumberField = (typeof PREP)[number] | 'minStock';
+/** The label fields of a preparation (BE material.service.ts:299-320): only on `isPreparation`. */
+const LABEL_FIELDS = [
+  'phiDays',
+  'activeIngredient',
+  'doseNormMilli',
+  'doseUnit',
+  'reiHandDays',
+  'reiMachineDays',
+  'washHours',
+] as const;
 
 const nextStamp = (current: string) =>
   new Date(Math.max(Date.now(), Date.parse(current) + 1)).toISOString();
 const farmOfParcel = (parcelId: string) =>
   db.parcels.find((parcel) => parcel.id === parcelId)?.farmId;
+
+/** The unit row a record's text names (mock `units.ts` `unitTexts`: its stored name or short, «L» = LITRE). */
+const unitIdOf = (text: string) =>
+  db.units.find((unit) => unitTexts(unit).includes(text))?.id ?? '';
 
 /** The material's records in its orchard (owner Q258 a): live batches, field records by name, disposals. */
 function recordsOf(material: MaterialSeed) {
@@ -75,6 +82,7 @@ function recordsOf(material: MaterialSeed) {
     rows.reduce((total, row) => total + row.quantityMilli, 0);
   const leftMilli = live.reduce((total, batch) => total + batch.inStockMilli, 0) + sum(field);
   return {
+    batchCount: batches.length,
     leftMilli,
     recordCount: batches.length + field.length + disposed.length,
     stock: {
@@ -85,30 +93,32 @@ function recordsOf(material: MaterialSeed) {
   };
 }
 
-/** The registry row (AN-230): the reader fields and the registry ones, numbers in their own unit. */
+/** The row as openapi `MaterialResponseDTO`, plus the BR-56 `stock` extra. */
 function view(material: MaterialSeed) {
-  const crop = PRODUCTS.find((product) => product.id === material.productId);
   return {
     id: material.id,
-    farmId: material.farmId,
-    name: material.name,
-    unit: material.unit,
-    systemKey: material.systemKey ?? null,
-    active: material.active ?? true,
+    createdAt: material.createdAt ?? STAMP,
     updatedAt: material.updatedAt ?? STAMP,
-    level: material.level ?? null,
-    category: material.category,
-    crop: crop ? { id: crop.id, name: crop.name } : null,
+    farmId: material.farmId,
+    systemKey: material.systemKey ?? null,
+    name: materialApiName(material),
+    unitId: unitIdOf(material.unit),
+    minQuantityMilli: material.minStockMilli ?? null,
+    isPreparation: material.category === 'AGROCHEMICAL',
     phiDays: material.phiDays ?? null,
-    reEntryHandDays: material.reEntryHandDays ?? null,
-    reEntryMachineDays: material.reEntryMachineDays ?? null,
+    activeIngredient: material.activeIngredient ?? null,
+    doseNormMilli: material.dose?.normMilli ?? null,
+    doseUnit: material.dose?.unit ?? null,
+    reiHandDays: material.reEntryHandDays ?? null,
+    reiMachineDays: material.reEntryMachineDays ?? null,
     washHours: material.washHours ?? null,
-    dose: material.dose ? { norm: material.dose.normMilli / 1000, unit: material.dose.unit } : null,
-    minStock: material.minStockMilli === undefined ? null : material.minStockMilli / 1000,
+    seedlingProductId: material.category === 'SEEDLING' ? (material.productId ?? null) : null,
+    active: material.active ?? true,
     stock: recordsOf(material).stock,
   };
 }
 type View = ReturnType<typeof view>;
+type Next = Omit<View, 'id' | 'createdAt' | 'updatedAt' | 'farmId' | 'systemKey' | 'stock'>;
 
 /** «Bütün bağlar» (AN-5): the held orchards' rows merged by name; on while any orchard has it on; stock summed. */
 function merged(rows: MaterialSeed[]) {
@@ -143,121 +153,97 @@ function merged(rows: MaterialSeed[]) {
 const ordered = (rows: MaterialSeed[]) =>
   rows.toSorted((a, b) => Number(a.systemKey === undefined) - Number(b.systemKey === undefined));
 
-function paged(rows: unknown[], request: Request) {
-  const params = new URL(request.url).searchParams;
-  const pageNumber = Math.max(1, Number(params.get('page') ?? 1));
-  const limit = Math.min(100, Math.max(1, Number(params.get('limit') ?? 20)));
-  const start = (pageNumber - 1) * limit;
-  return page(rows.slice(start, start + limit), { page: pageNumber, limit, total: rows.length });
-}
-
-/**
- * A number field (owner Q253 a): empty = none; else digits with one «,» or «.» as the decimal mark (spaces ignored);
- * anything else (a minus, «1.2.3», «.») is refused with the raw text. PHI keeps 0 (Q254 a); the others only > 0.
- */
-function parseNumber(field: NumberField, raw: string | null | undefined) {
-  const text = (raw ?? '').replace(/\s/g, '');
-  if (!text) return { value: undefined };
-  if (!/^\d+([.,]\d+)?$/.test(text)) return { error: { field, raw: raw ?? '' } };
-  const value = Number(text.replace(',', '.'));
-  return { value: field === 'phi' || value > 0 ? value : undefined };
-}
-
-/** The numbers the form sends for the category: prep values for Gübrə-dərman only, the minimum for every one. */
-function numbersOf(
-  body: Partial<Record<NumberField, string | null>>,
-  category: MaterialSeed['category'],
-) {
-  const asked: NumberField[] = [...(category === 'AGROCHEMICAL' ? PREP : []), 'minStock'];
-  const values: Partial<Record<NumberField, number>> = {};
-  for (const field of asked) {
-    const parsed = parseNumber(field, body[field]);
-    if (parsed.error) {
-      return {
-        error: apiError(422, 'VALIDATION', 'Number not readable', {
-          rule: 'material-number',
-          details: parsed.error,
-        }),
-      };
-    }
-    if (parsed.value !== undefined) values[field] = parsed.value;
-  }
-  return { values };
-}
-
-/** The prep values a material has stored (Q257 a: a category change away from Gübrə-dərman clears them). */
-const storedPrep = (material: MaterialSeed) =>
-  [
-    material.phiDays !== undefined && 'phi',
-    material.reEntryHandDays !== undefined && 'reEntryHand',
-    material.reEntryMachineDays !== undefined && 'reEntryMachine',
-    material.washHours !== undefined && 'wash',
-    material.dose !== null && 'doseNorm',
-  ].filter((field): field is (typeof PREP)[number] => Boolean(field));
-
-/** The written catalogue fields of a form (P:16538): prep values for Gübrə-dərman, the crop for Ting. */
-function written(
-  category: MaterialSeed['category'],
-  values: Partial<Record<NumberField, number>>,
-  cropId: string | null | undefined,
-  doseUnit: z.infer<typeof doseUnitSchema> | null | undefined,
-) {
-  const isPrep = category === 'AGROCHEMICAL';
-  const milli = (value: number | undefined) =>
-    value === undefined ? undefined : Math.round(value * 1000);
+/** The record fields of a row as it will be (D-1: the other mocks read the category, the dose and the crop). */
+function recordOf(next: Next) {
+  const kept = <T>(value: T | null) => value ?? undefined;
   return {
-    category,
-    productId: category === 'SEEDLING' ? (cropId ?? undefined) : undefined,
-    isSeedling: category === 'SEEDLING' || undefined,
-    phiDays: isPrep ? values.phi : undefined,
-    reEntryHandDays: isPrep ? values.reEntryHand : undefined,
-    reEntryMachineDays: isPrep ? values.reEntryMachine : undefined,
-    washHours: isPrep ? values.wash : undefined,
+    category: next.seedlingProductId
+      ? ('SEEDLING' as const)
+      : next.isPreparation
+        ? ('AGROCHEMICAL' as const)
+        : ('INVENTORY' as const),
+    productId: kept(next.seedlingProductId),
+    isSeedling: next.seedlingProductId ? true : undefined,
+    phiDays: kept(next.phiDays),
+    activeIngredient: kept(next.activeIngredient),
+    reEntryHandDays: kept(next.reiHandDays),
+    reEntryMachineDays: kept(next.reiMachineDays),
+    washHours: kept(next.washHours),
     dose:
-      isPrep && values.doseNorm !== undefined
-        ? { unit: doseUnit ?? 'ML_PER_100L', normMilli: milli(values.doseNorm) ?? 0 }
+      next.doseNormMilli !== null && next.doseUnit !== null
+        ? { unit: next.doseUnit, normMilli: next.doseNormMilli }
         : null,
-    minStockMilli: milli(values.minStock),
+    minStockMilli: kept(next.minQuantityMilli),
   };
 }
 
+/**
+ * A material name taken in the orchard, any row, by the backend's stored name (a base row's English one: its az label
+ * is the app's check, owner Q498 a); case and İ / I / ı folded (owner Q451 b).
+ */
 const duplicateOf = (farmId: string, name: string, except?: MaterialSeed) =>
   MATERIALS.find(
     (item) =>
       item.farmId === farmId &&
       item.id !== except?.id &&
       isLive(item) &&
-      nameKey(item.name) === nameKey(name),
+      nameKey(materialApiName(item)) === nameKey(name),
   );
+// 3.10.5-unique; the backend sends no `details` yet (BR-26): the mock keeps the existing row as a BR-26 extra.
 const duplicateError = (existing: MaterialSeed) =>
   apiError(422, 'VALIDATION', 'Material name exists', {
     rule: '3.10.5-unique',
     details: {
       field: 'name',
-      existing: { id: existing.id, name: existing.name, active: existing.active ?? true },
+      existing: {
+        id: existing.id,
+        name: materialApiName(existing),
+        active: existing.active ?? true,
+      },
     },
   });
+const ruleError = (rule: string, field: string) =>
+  apiError(422, 'VALIDATION', rule, { rule, details: { field } });
 
-/** A «+ Yeni vahid» is written only with the material (owner Q247 a): a folded catalogue name is that unit. */
-function resolveUnit(unit: string | null, newUnit: Fields['newUnit']) {
-  if (!newUnit) return unit ? { unit, created: null } : null;
-  const name = newUnit.name.trim();
-  const short = newUnit.short.trim();
-  if (!name || !short) return null;
-  // A system unit by the text the records store (mock units.ts `unitTexts`) until BW8b4 / BW8b5 send `unitId`.
-  const existing = db.units.find((item) => nameKey(unitTexts(item)[0]) === nameKey(name));
-  if (existing) return { unit: unitTexts(existing)[0], created: null };
-  const now = new Date().toISOString();
-  const created: Unit = {
-    id: `unit-${crypto.randomUUID()}`,
-    createdAt: now,
-    updatedAt: now,
-    systemKey: null,
-    name,
-    shortName: short,
-    active: true,
-  };
-  return { unit: name, created };
+/** «A live, active unit» (openapi, rule 3.10.5-fk): its stored text, or null. */
+function unitTextOf(unitId: string) {
+  const unit = db.units.find((item) => item.id === unitId);
+  return unit?.active ? unitTexts(unit)[0] : null;
+}
+
+/**
+ * The rules of the create route on the row as it will be (openapi POST / PATCH descriptions): the label fields only on
+ * a preparation and a dose norm with its unit (3.7.5-preparation); a seedling names a live, active product of the farm,
+ * is counted in pieces and is the only one for its product (3.7.5-seedling).
+ */
+function rowError(farmId: string, next: Next, except?: MaterialSeed) {
+  if (!next.isPreparation) {
+    const field = LABEL_FIELDS.find((key) => next[key] !== null);
+    if (field) return ruleError('3.7.5-preparation', field);
+  }
+  if (next.doseNormMilli !== null && next.doseUnit === null) {
+    return ruleError('3.7.5-preparation', 'doseUnit');
+  }
+  const productId = next.seedlingProductId;
+  if (productId) {
+    const product = PRODUCTS.find((item) => item.id === productId && item.farmId === farmId);
+    if (!product || !isLive(product) || !product.active) {
+      return ruleError('3.7.5-seedling', 'seedlingProductId');
+    }
+    if (db.units.find((unit) => unit.id === next.unitId)?.systemKey !== 'PIECE') {
+      return ruleError('3.7.5-seedling', 'unitId');
+    }
+    const taken = MATERIALS.some(
+      (item) =>
+        item.farmId === farmId &&
+        item.id !== except?.id &&
+        isLive(item) &&
+        item.category === 'SEEDLING' &&
+        item.productId === productId,
+    );
+    if (taken) return ruleError('3.7.5-seedling', 'seedlingProductId');
+  }
+  return null;
 }
 
 /** The orchard's tara type the name looks like (P:7749; owner Q252 a: the backend answers), İnventar only. */
@@ -266,10 +252,6 @@ const similarTara = (farmId: string, name: string, category: string) =>
     ? (db.taraTypes.find((type) => type.farmId === farmId && isSimilar(name, type.name))?.name ??
       null)
     : null;
-
-const cropOk = (farmId: string, category: string, cropId: string | null | undefined) =>
-  category !== 'SEEDLING' ||
-  PRODUCTS.some((product) => product.id === cropId && product.farmId === farmId);
 
 const findMaterial = (request: Request, id: unknown) =>
   MATERIALS.find((item) => item.id === id && isLive(item) && holdsFarm(request, item.farmId));
@@ -291,143 +273,162 @@ const seedlingPlanted = (material: MaterialSeed) =>
   });
 
 export const materialsCatalogHandlers = [
-  // The orchard's materials (purchase drawer: PMt:47; registry: AN-230); no `farmId` = the registry merge.
+  // The orchard's materials (purchase drawer: PMt:47; registry); `farmId=all` = the registry merge.
   http.get(`${v1}/materials/catalog`, ({ request }) => {
     const denied = guard(request, READERS);
     if (denied) return denied;
     const asked = askedFarmId(request);
     if (asked) {
       const rows = ordered(MATERIALS.filter((item) => item.farmId === asked));
-      return paged(listed(request, rows).map(view), request);
+      return paged(listed(request, rows, materialApiName).map(view), request);
     }
     const held = new Set((heldFarmsOf(request) ?? []).map((farm) => farm.id));
     const rows = MATERIALS.filter((item) => held.has(item.farmId) && isLive(item));
     return paged(merged(ordered(rows)), request);
   }),
 
-  // The form's tara-like name check (AN-233, owner Q252 a).
+  // The form's tara-like name check (AN-233, owner Q252 a: a warning only; not in the backend, BR-08).
   http.post(`${v1}/materials/catalog/preview`, async ({ request }) => {
     const denied = guard(request, WRITERS);
     if (denied) return denied;
     const body = z
-      .object({ farmId: z.string(), name: z.string(), category: categorySchema })
+      .object({
+        farmId: z.string(),
+        name: z.string(),
+        category: z.enum(['INVENTORY', 'AGROCHEMICAL', 'SEEDLING']),
+      })
       .safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     return ok({ similarTara: similarTara(body.data.farmId, body.data.name, body.data.category) });
   }),
 
-  // «Yeni material» (P:16536-16539): any folded name of the orchard (on or off) is a 409 with the existing row and
-  // nothing is written, the «+ Yeni vahid» neither (Q255 a, Q247 a); numbers per Q253 a; the tara reason per Q252 a.
+  // «Yeni material» (P:16536-16539): the unit by id (a «+ Yeni vahid» is the units' own POST first, owner Q495 a); the
+  // folded name of any row of the orchard (on or off) is 422 3.10.5-unique and nothing is written (Q255 a).
   http.post(`${v1}/materials/catalog`, async ({ request }) => {
     const denied = guard(request, WRITERS);
     if (denied) return denied;
     const body = createSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const { farmId, category } = body.data;
+    const { clientUuid, farmId, unitId } = body.data;
     if (!holdsFarm(request, farmId)) return apiError(403, 'FORBIDDEN', 'Farm not held');
+    // «Sending the same clientUuid again returns the material it created» (openapi).
+    const retry = MATERIALS.find((item) => item.id === db.createdByClient.get(clientUuid));
+    if (retry) return ok(view(retry), 201);
     const name = body.data.name.trim();
     if (name.length < 2) {
       return apiError(422, 'VALIDATION', 'Name too short', { details: { field: 'name' } });
     }
     const existing = duplicateOf(farmId, name);
     if (existing) return duplicateError(existing);
-    if (!cropOk(farmId, category, body.data.cropId)) {
-      return apiError(422, 'VALIDATION', 'Crop needed', { details: { field: 'crop' } });
-    }
-    const numbers = numbersOf(body.data, category);
-    if (numbers.error) return numbers.error;
-    if (similarTara(farmId, name, category) && (body.data.similarReason ?? '').trim().length < 3) {
-      return apiError(422, 'VALIDATION', 'Reason needed', { details: { field: 'similarReason' } });
-    }
-    const resolved = resolveUnit(body.data.unit, body.data.newUnit);
-    if (!resolved)
-      return apiError(422, 'VALIDATION', 'Unit needed', { details: { field: 'unit' } });
-    if (resolved.created) db.units = [...db.units, resolved.created];
+    const unit = unitTextOf(unitId);
+    if (unit === null) return ruleError('3.10.5-fk', 'unitId');
+    const next: Next = {
+      name,
+      unitId,
+      minQuantityMilli: body.data.minQuantityMilli ?? null,
+      isPreparation: body.data.isPreparation ?? false,
+      phiDays: body.data.phiDays ?? null,
+      activeIngredient: body.data.activeIngredient ?? null,
+      doseNormMilli: body.data.doseNormMilli ?? null,
+      doseUnit: body.data.doseUnit ?? null,
+      reiHandDays: body.data.reiHandDays ?? null,
+      reiMachineDays: body.data.reiMachineDays ?? null,
+      washHours: body.data.washHours ?? null,
+      seedlingProductId: body.data.seedlingProductId ?? null,
+      active: true,
+    };
+    const refused = rowError(farmId, next);
+    if (refused) return refused;
+    const now = new Date().toISOString();
     const created: MaterialSeed = {
       id: `mat-${farmId}-${crypto.randomUUID()}`,
       farmId,
       name,
-      unit: resolved.unit,
-      updatedAt: new Date().toISOString(),
-      ...written(category, numbers.values, body.data.cropId, body.data.doseUnit),
+      unit,
+      createdAt: now,
+      updatedAt: now,
+      ...recordOf(next),
     };
     MATERIALS.push(created);
-    const unit = resolved.created;
-    return ok(
-      { ...view(created), createdUnit: unit ? { name: unit.name, short: unit.shortName } : null },
-      201,
-    );
+    db.createdByClient.set(clientUuid, created.id);
+    return ok(view(created), 201);
   }),
 
-  // The switch (per orchard) and the edit form (user rows): the rename clash (Q208 a), the numbers (Q253 a), a
-  // category change that clears stored prep values only after the confirm (Q257 a: 409 LOCKED
-  // `material-category-clears` before it).
+  // The switch and the edit form, per orchard row. A base row keeps its name and unit (3.10.5-system); a material with
+  // batches keeps its unit (3.7.5-unit); the create rules are judged on the row as it will be.
   http.patch(`${v1}/materials/catalog/:id`, async ({ request, params }) => {
     const denied = guard(request, WRITERS);
     if (denied) return denied;
     const body = updateSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    // A row of another farm answers 404 (openapi).
     const current = findMaterial(request, params.id);
-    if (!current) return apiError(404, 'NOT_FOUND', 'Material not found');
+    if (!current || current.farmId !== body.data.farmId) {
+      return apiError(404, 'NOT_FOUND', 'Material not found');
+    }
     if ((current.updatedAt ?? STAMP) !== body.data.updatedAt) {
       return apiError(409, 'STALE_UPDATE', 'Material was changed by someone else');
     }
-    const { active, name: typed, category = current.category } = body.data;
-    if (typed === undefined) {
-      Object.assign(current, {
-        active: active ?? current.active,
-        updatedAt: nextStamp(current.updatedAt ?? STAMP),
-      });
-      return ok(view(current));
+    const { data } = body;
+    const stored = view(current);
+    const next = Object.fromEntries(
+      Object.entries(stored).map(([key, value]) => [
+        key,
+        key in data ? data[key as keyof typeof data] : value,
+      ]),
+    ) as View;
+    const typed = data.name?.trim();
+    const unitChanged = data.unitId !== undefined && data.unitId !== stored.unitId;
+    if (current.systemKey && ((typed !== undefined && typed !== stored.name) || unitChanged)) {
+      return apiError(422, 'VALIDATION', 'Base material', { rule: '3.10.5-system' });
     }
-    if (current.systemKey) return apiError(422, 'VALIDATION', 'Base material');
-    const name = typed.trim();
+    const name = current.systemKey ? current.name : (typed ?? current.name);
     if (name.length < 2) {
       return apiError(422, 'VALIDATION', 'Name too short', { details: { field: 'name' } });
     }
-    const existing = duplicateOf(current.farmId, name, current);
-    if (existing) return duplicateError(existing);
-    if (!cropOk(current.farmId, category, body.data.cropId)) {
-      return apiError(422, 'VALIDATION', 'Crop needed', { details: { field: 'crop' } });
+    if (!current.systemKey && typed !== undefined) {
+      const existing = duplicateOf(current.farmId, name, current);
+      if (existing) return duplicateError(existing);
     }
-    const numbers = numbersOf(body.data, category);
-    if (numbers.error) return numbers.error;
-    const cleared = category === 'AGROCHEMICAL' ? [] : storedPrep(current);
-    if (cleared.length > 0 && !body.data.confirmClear) {
-      return apiError(409, 'LOCKED', 'Category change clears values', {
-        rule: 'material-category-clears',
-        details: { fields: cleared },
-      });
+    let unit = current.unit;
+    if (unitChanged) {
+      const text = unitTextOf(next.unitId);
+      if (text === null) return ruleError('3.10.5-fk', 'unitId');
+      // «A material with batches keeps its unit — its quantities are counted in it» (openapi).
+      if (recordsOf(current).batchCount > 0) return ruleError('3.7.5-unit', 'unitId');
+      unit = text;
     }
-    const resolved = resolveUnit(body.data.unit ?? current.unit, body.data.newUnit);
-    if (!resolved)
-      return apiError(422, 'VALIDATION', 'Unit needed', { details: { field: 'unit' } });
-    if (resolved.created) db.units = [...db.units, resolved.created];
+    const refused = rowError(current.farmId, next, current);
+    if (refused) return refused;
     Object.assign(current, {
       name,
-      unit: resolved.unit,
-      active: active ?? current.active,
+      unit,
+      active: next.active,
       updatedAt: nextStamp(current.updatedAt ?? STAMP),
-      ...written(category, numbers.values, body.data.cropId, body.data.doseUnit),
+      ...recordOf(next),
     });
     return ok(view(current));
   }),
 
   // B3 (3.07-materials.md:34; owner Q258 a, Q278 b): stock on hand or a planted seedling refuses (422 3.7.5-stock);
-  // records without stock soft-delete (they keep its id and name); a free row is removed.
+  // records without stock soft-delete (they keep its id and name); a free row is removed. 200 with the row as it was
+  // deleted (openapi); a base row is never deleted (422 R-33).
   http.delete(`${v1}/materials/catalog/:id`, ({ request, params }) => {
     const denied = guard(request, DELETERS);
     if (denied) return denied;
     const current = findMaterial(request, params.id);
-    if (!current) return apiError(404, 'NOT_FOUND', 'Material not found');
-    if (current.systemKey) return apiError(422, 'VALIDATION', 'Base material');
+    if (!current || current.farmId !== askedFarmId(request)) {
+      return apiError(404, 'NOT_FOUND', 'Material not found');
+    }
+    if (current.systemKey) return apiError(422, 'VALIDATION', 'Base material', { rule: 'R-33' });
     const { leftMilli, recordCount } = recordsOf(current);
     if (leftMilli > 0 || seedlingPlanted(current)) {
       return apiError(422, 'VALIDATION', 'Material in stock or planted', { rule: '3.7.5-stock' });
     }
+    const deleted = view(current);
     if (recordCount > 0) softDelete(current);
     else MATERIALS.splice(MATERIALS.indexOf(current), 1);
-    return noContent();
+    return ok(deleted);
   }),
 
   http.get(`${v1}/materials/catalog/:id/delete-impact`, ({ request, params }) => {

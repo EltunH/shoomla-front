@@ -51,9 +51,9 @@ export const unitOption = (unit: UnitLike, t: TFunction) =>
   unit.systemKey === null ? unit.name : unitShort(unit, t);
 
 /**
- * The unit text a task type or material still stores until BW8b4 / BW8b5 send `unitId`: a system unit by the az name
- * the records were written with before BW8b1 (the old picker values; mock `units.ts` `unitTexts`), never by its label,
- * so the stored value does not follow the UI language; a user unit or an unknown key by its own name.
+ * The unit text field work's rules and lines still read (BW8b4): a system unit by the az name the records were written
+ * with before BW8b1 (never by its label, so a stored value does not follow the UI language; mock `units.ts`
+ * `unitTexts`), a user unit or an unknown key by its own name.
  */
 const UNIT_STORED: Record<UnitKey, string> = {
   PIECE: 'ədəd',
@@ -71,14 +71,6 @@ export function unitStoredText(unit: { systemKey: string | null; name: string })
   const key = unitKey(unit.systemKey);
   return key ? UNIT_STORED[key] : unit.name;
 }
-
-/** A text-unit picker's row: the stored text as the value, the label (`unitOption`) as the text. */
-export function unitTextOption(unit: UnitLike, t: TFunction) {
-  return { value: unitStoredText(unit), label: unitOption(unit, t) };
-}
-
-/** The stored text of a system unit, for a form's default (see `UNIT_STORED`). */
-export const storedUnitText = (key: UnitKey) => UNIT_STORED[key];
 
 /** The «Tip» key of `registry.catalog.units.kind`: USER for a user unit, NONE for an unknown system one. */
 export function unitKind(unit: { systemKey: string | null }) {
@@ -299,3 +291,37 @@ export function taskTypeName(task: Named, t: TFunction) {
 
 export const orderTaskTypes = <R extends Ordered>(rows: readonly R[]) =>
   systemFirst(rows, TASK_KEYS);
+
+/**
+ * The backend's base materials (BE registry-seed.constant.ts:161-169) in the prototype's order (P:7117-7119, P:7919-7930)
+ * with their «Səviyyə»: the land level and whether the map has a note (`registry.system.materials.<KEY>.note`). The
+ * backend has no level column yet (BR-56): the app labels the seven base rows itself.
+ */
+const MATERIAL_LEVELS = {
+  TRELLIS_POST: ['ROW', true],
+  ANCHOR: ['ROW', true],
+  WIRE: ['ROW', true],
+  CABLE: ['ROW', false],
+  IRRIGATION_HOSE: ['ROW', false],
+  GRIPPLE: ['ROW', true],
+  MAIN_LINE_PIPE: ['PARCEL', false],
+} as const satisfies Record<string, readonly ['ROW' | 'PARCEL', boolean]>;
+type MaterialKey = keyof typeof MATERIAL_LEVELS;
+const MATERIAL_KEYS = Object.keys(MATERIAL_LEVELS) as MaterialKey[];
+
+/** The name of a material: a base row's label, else the stored name. */
+export function materialName(material: Named, t: TFunction) {
+  const key = keyIn(MATERIAL_KEYS, material.systemKey);
+  return key ? t(`registry.system.materials.${key}.name`) : material.name;
+}
+
+/** «Səviyyə» of a base material from the map; null for a user row or a key the map lacks. */
+export function materialLevel(material: { systemKey: string | null }, t: TFunction) {
+  const key = keyIn(MATERIAL_KEYS, material.systemKey);
+  if (!key) return null;
+  const [scope, hasNote] = MATERIAL_LEVELS[key];
+  return { scope, note: hasNote ? t(`registry.system.materials.${key}.note` as never) : null };
+}
+
+export const orderMaterials = <R extends Ordered>(rows: readonly R[]) =>
+  systemFirst(rows, MATERIAL_KEYS);

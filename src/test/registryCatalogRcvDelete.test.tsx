@@ -158,7 +158,8 @@ describe('RCV-1 B3 on materials (3.07-materials.md:34)', () => {
     };
     expect(impact).toMatchObject({ blocked: false, stock: null });
     expect(impact.linkedCount).toBeGreaterThan(0);
-    expect((await owner('DELETE', '/materials/catalog/mat-f1-topaz?farmId=f1')).status).toBe(204);
+    // BW8b5: 200 with the row as it was deleted (openapi).
+    expect((await owner('DELETE', '/materials/catalog/mat-f1-topaz?farmId=f1')).status).toBe(200);
     expect(await names('sahib@shoomla.az', '/materials/catalog?farmId=f1')).not.toContain(
       'Topaz 100 EC',
     );

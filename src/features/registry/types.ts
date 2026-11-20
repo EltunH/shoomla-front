@@ -10,7 +10,6 @@ import type {
   finCategoryKindSchema,
   finCategoryRowSchema,
   legalFormSchema,
-  materialCategorySchema,
   materialDoseUnitSchema,
   materialRowSchema,
   partyFormSchema,
@@ -116,32 +115,21 @@ export type TaskGroup = z.infer<typeof taskGroupSchema>;
  */
 export type TaskTypeFields = Omit<ApiBody<'/v1/task-types', 'post'>, 'clientUuid'>;
 
-export type MaterialRow = z.infer<typeof materialRowSchema>;
-export type MaterialCategory = z.infer<typeof materialCategorySchema>;
+/**
+ * A material row: openapi `MaterialResponseDTO`, and on the tab's list the unit its id names (a lookup, nothing counted;
+ * undefined = not joined, null = an id the units list does not hold).
+ */
+export type MaterialRow = z.infer<typeof materialRowSchema> & { unit?: Unit | null };
+/** The form's category (AN-79): «Gübrə-dərman» = `isPreparation`, «Ting» = a `seedlingProductId`, else «İnventar». */
+export type MaterialCategory = 'INVENTORY' | 'AGROCHEMICAL' | 'SEEDLING';
 export type MaterialDoseUnit = z.infer<typeof materialDoseUnitSchema>;
 
 /**
- * What the material form sends (AN-231, AN-232): a new material belongs to the orchard of the form; a «+ Yeni vahid»
- * goes with it (owner Q247 a); the numbers as typed, read by the backend (owner Q253 a; empty = none); the reason for a
- * tara-like name (Q252 a). An edit leaves out `farmId` / `similarReason` and may confirm the clearing (Q257 a).
+ * What the material writes send (openapi `CreateMaterialRequestDTO`; the frame adds `clientUuid`): a new material
+ * belongs to the orchard of the form; the unit by id (a «+ Yeni vahid» is its own `POST /v1/units` first, owner Q495 a);
+ * whole days and hours, thousandths for the dose and the minimum (resolved Q253 a). A PATCH sends the same keys.
  */
-export type MaterialFields = {
-  farmId: string;
-  name: string;
-  unit: string | null;
-  newUnit: { name: string; short: string } | null;
-  category: MaterialCategory;
-  cropId: string | null;
-  phi: string | null;
-  reEntryHand: string | null;
-  reEntryMachine: string | null;
-  wash: string | null;
-  doseNorm: string | null;
-  doseUnit: MaterialDoseUnit | null;
-  minStock: string | null;
-  similarReason: string | null;
-  confirmClear: boolean;
-};
+export type MaterialFields = Omit<ApiBody<'/v1/materials/catalog', 'post'>, 'clientUuid'>;
 
 export type FinCategoryRow = z.infer<typeof finCategoryRowSchema>;
 export type FinCategoryKind = z.infer<typeof finCategoryKindSchema>;

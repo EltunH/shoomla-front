@@ -52,7 +52,13 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
         toast.success(t('registry.toast.deleted', { name }));
         onClose();
       },
-      onError: (error) => toast.error(t(errorMessageKey(error))),
+      // A material with stock left (rule 3.7.5-stock) when no impact told it before (BR-25, owner Q494 a).
+      onError: (error) =>
+        toast.error(
+          isApiError(error) && error.rule === '3.7.5-stock'
+            ? t('registry.catalog.blocked.materialStockRefused')
+            : t(errorMessageKey(error)),
+        ),
     });
 
   return (

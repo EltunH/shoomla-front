@@ -39,6 +39,8 @@ import {
   categoryChipKey,
   finCategoryName,
   lossReasonName,
+  materialLevel,
+  materialName,
   productCategoryName,
   productName,
   taskTypeName,
@@ -221,26 +223,38 @@ export const tasksTab: CatalogTab<TaskTypeRow, TaskTypeFields> = {
 
 /**
  * «Materiallar» (P:7117-7119, P:9772, P:9864-9872): Material · Vahid · Səviyyə per orchard, the rows of the one material
- * list the purchase drawer reads (AN-230); a base row's «Səviyyə» is its land level (the orchard's own term, owner
- * Q128) and note, a user row's «istifadəçi əlavəsi»; every row has the switch, a user row the pencil (P:10048-10052);
- * no status for a read role (P:9756); «Bütün bağlar» view only (Q259 a).
+ * list the purchase drawer reads (BW8b5); a base row by its label (owner Q449 a) with its «Səviyyə» from the label map:
+ * the land level (the orchard's own term, owner Q128) and note (the backend has no level, BR-56), a user row's
+ * «istifadəçi əlavəsi»; the unit's short label; every row has the switch, a user row the pencil (P:10048-10052); no
+ * status for a read role (P:9756); «Bütün bağlar» view only (Q259 a).
  */
 export const materialsTab: CatalogTab<MaterialRow, MaterialFields> = {
   ...materialsSource,
   perFarm: true,
   baseSwitch: true,
   columns: (t: TFunction, terms) => [
-    { id: 'name', label: t('registry.catalog.materials.columns.name'), text: (row) => row.name },
-    { id: 'unit', label: t('registry.catalog.materials.columns.unit'), text: (row) => row.unit },
+    {
+      id: 'name',
+      label: t('registry.catalog.materials.columns.name'),
+      text: (row) => materialName(row, t),
+    },
+    {
+      id: 'unit',
+      label: t('registry.catalog.materials.columns.unit'),
+      text: (row) => (row.unit ? unitShort(row.unit, t) : '—'),
+    },
     {
       id: 'level',
       label: t('registry.catalog.materials.columns.level'),
-      text: ({ level }) =>
-        level
+      text: (row) => {
+        if (row.systemKey === null) return t('registry.catalog.materials.userLevel');
+        const level = materialLevel(row, t);
+        return level
           ? [t(`registry.catalog.materials.level.${level.scope}`, terms), level.note]
               .filter(Boolean)
               .join(' · ')
-          : t('registry.catalog.materials.userLevel'),
+          : '—';
+      },
     },
   ],
   detail: {

@@ -83,19 +83,20 @@ test('I-1 .. I-6 (L-1): «Materiallar» under «Kataloq» lists the base rows wi
       .getAllByRole('row')
       .slice(1)
       .map((row) => cellKinds(row).join(' ¦ ')),
+    // BW8b5: «Vahid» is the unit row's short label (PIECE «əd», owner Q346 b).
   ).toEqual([
-    'Parsinka (stolba) ¦ ədəd ¦ Cərgə · 10 m-ə bir ¦ switch ¦ ',
-    'Anker ¦ ədəd ¦ Cərgə · 2 × seksiya ¦ switch ¦ ',
+    'Parsinka (stolba) ¦ əd ¦ Cərgə · 10 m-ə bir ¦ switch ¦ ',
+    'Anker ¦ əd ¦ Cərgə · 2 × seksiya ¦ switch ¦ ',
     'Məftil ¦ metr ¦ Cərgə · 2→7 sıra ¦ switch ¦ ',
     'Tros ¦ metr ¦ Cərgə ¦ switch ¦ ',
     'Suvarma şlanqı ¦ metr ¦ Cərgə ¦ switch ¦ ',
-    'Gripler ¦ ədəd ¦ Cərgə · məftil sırası × seksiya ¦ switch ¦ ',
+    'Gripler ¦ əd ¦ Cərgə · məftil sırası × seksiya ¦ switch ¦ ',
     'Ana xətt turba (160-lıq) ¦ metr ¦ Kvartal ¦ switch ¦ ',
     'Topaz 100 EC ¦ L ¦ istifadəçi əlavəsi ¦ switch ¦ pencil',
     'Bordo qarışığı ¦ kq ¦ istifadəçi əlavəsi ¦ switch ¦ pencil',
     'Karbamid ¦ kq ¦ istifadəçi əlavəsi ¦ switch ¦ pencil',
-    'Alma tingi (M9) ¦ ədəd ¦ istifadəçi əlavəsi ¦ switch ¦ pencil',
-    'Əlcək ¦ ədəd ¦ istifadəçi əlavəsi ¦ switch ¦ pencil',
+    'Alma tingi (M9) ¦ əd ¦ istifadəçi əlavəsi ¦ switch ¦ pencil',
+    'Əlcək ¦ əd ¦ istifadəçi əlavəsi ¦ switch ¦ pencil',
     'Mis kuporosu ¦ kq ¦ istifadəçi əlavəsi ¦ switch ¦ pencil',
   ]);
   expect(within(rowOf(table, 'Mis kuporosu')).getByRole('switch')).not.toBeChecked();
@@ -136,7 +137,8 @@ test('I-28 (Q254 a): a PHI of 0 is shown; no records = «anbarda yoxdur» and «
 test('I-28, I-13: an inventory row: «—» for prep, its minimum', async () => {
   const { dialog } = await openDetail('Əlcək');
   expect(detailRows(dialog).slice(0, 3)).toEqual([
-    'Vahid | ədəd',
+    // BW8b5: the unit row's short label.
+    'Vahid | əd',
     'Dərman / gübrə | —',
     'Minimum qalıq | 10',
   ]);

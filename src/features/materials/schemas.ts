@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isDecimal, MILLI, QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
+import type { ApiSchemas } from '@/shared/api';
 import { VALIDATION_KEYS } from '@/shared/i18n';
 
 // Contract for /v1/materials, /v1/purchases and /v1/stock-disposals (backend 3.07 + PLAN-materials M-1..M-16;
@@ -36,16 +37,17 @@ export const machineMirrorSchema = z.object({
 });
 
 /**
- * `GET /v1/materials/catalog?farmId` (registry pattern, PMt:33-34): the purchase drawer's material options. Names
- * (inferred, AN-80); a purchase takes an active row only (422 `3.10.5-fk`).
+ * `GET /v1/materials/catalog?farmId` (openapi `MaterialResponseDTO`, BW8b5): the purchase drawer's and the trellis
+ * step's material options, the keys they read; a base row (`systemKey`) is named through the registry's label map
+ * (owner Q449 a). A purchase takes an active row only (422 `3.10.5-fk`).
  */
 export const catalogMaterialSchema = z.object({
   id: z.string(),
   farmId: z.string(),
+  systemKey: z.string().nullable(),
   name: z.string(),
-  unit: z.string(),
   active: z.boolean(),
-});
+} satisfies Partial<Record<keyof ApiSchemas['MaterialResponseDTO'], z.ZodType>>);
 
 /**
  * `GET /v1/materials/stock?farmId` (PMt:42): one row per material of the farm. Without `farmId` («Bütün bağlar», owner

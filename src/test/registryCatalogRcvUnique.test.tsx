@@ -109,11 +109,12 @@ describe('RCV-3 a name clash is 422 rule 3.10.5-unique (3.10-registry.md:93)', (
 
     const material = (await rows('/materials/catalog?farmId=f1'))[0]!;
     expectUnique(
+      // BW8b5: the body is `CreateMaterialRequestDTO`; a base row clashes by its stored (English) name.
       await owner('POST', '/materials/catalog', {
+        clientUuid: crypto.randomUUID(),
         farmId: 'f1',
         name: material.name,
-        unit: 'ədəd',
-        category: 'INVENTORY',
+        unitId: 'unit-piece',
       }),
       material.name,
     );

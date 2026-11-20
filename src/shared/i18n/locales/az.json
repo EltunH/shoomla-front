@@ -369,6 +369,33 @@
         "MONTHLY_SALARY": "Aylıq maaş",
         "PURCHASED_GOODS": "Alınmış məhsul (ticarət malı)",
         "TARA": "Tara"
+      },
+      "materials": {
+        "TRELLIS_POST": {
+          "name": "Parsinka (stolba)",
+          "note": "10 m-ə bir"
+        },
+        "ANCHOR": {
+          "name": "Anker",
+          "note": "2 × seksiya"
+        },
+        "WIRE": {
+          "name": "Məftil",
+          "note": "2→7 sıra"
+        },
+        "CABLE": {
+          "name": "Tros"
+        },
+        "IRRIGATION_HOSE": {
+          "name": "Suvarma şlanqı"
+        },
+        "GRIPPLE": {
+          "name": "Gripler",
+          "note": "məftil sırası × seksiya"
+        },
+        "MAIN_LINE_PIPE": {
+          "name": "Ana xətt turba (160-lıq)"
+        }
       }
     },
     "users": {
@@ -752,20 +779,12 @@
           "doseUnit": "Doza vahidi",
           "minStock": "Minimum anbar qalığı",
           "minStockPlaceholder": "bu həddən aşağı düşəndə Xəbərdarlıqlara siqnal — boş = izlənmir",
-          "reason": "Səbəb",
-          "reasonPlaceholder": "səbəb (məs. satış üçün yeni partiya)"
+          "seedlingUnit": "Ting ədədlə sayılır — vahid «ədəd» olmalıdır.",
+          "seedlingTaken": "Bu məhsulun ting materialı artıq var — hər məhsula bir ting.",
+          "unitLocked": "Vahid dəyişdirilmir: bu materialın partiyaları var (miqdarlar bu vahiddədir)."
         },
         "phiNegative": "PHI mənfi ola bilməz — 0 və ya müsbət gün yazın (QS-031).",
-        "numberError": "«{{label}}» sahəsində rəqəm anlaşılmadı və ya mənfidir: «{{raw}}». Düzəldin və ya boş buraxın.",
-        "numberLabel": {
-          "phi": "PHI",
-          "reEntryHand": "Sahəyə çıxış — əl",
-          "reEntryMachine": "Sahəyə çıxış — maşın",
-          "wash": "Suvarma gözləməsi",
-          "doseNorm": "Doza norması",
-          "minStock": "Minimum qalıq"
-        },
-        "taraWarning": "«{{tara}}» tara növü kimi artıq var. Eyni əşyadırsa, iki yerdə dəyərləndiriləcək (Tara + Anbar). Dövriyyədə olan yeşik → Tara; satılan və ya istehlak olunan → İnventar. Davam etmək üçün səbəb yazın.",
+        "taraWarning": "«{{tara}}» tara növü kimi artıq var. Eyni əşyadırsa, iki yerdə dəyərləndiriləcək (Tara + Anbar). Dövriyyədə olan yeşik → Tara; satılan və ya istehlak olunan → İnventar.",
         "duplicate": "«{{name}}» artıq var — mövcud material seçildi.",
         "duplicateOff": "«{{name}}» adlı material artıq var — söndürülüb, status açarı ilə yandırın.",
         "clear": {
@@ -786,7 +805,8 @@
           "batchCount": "{{n}} sətir · cəm {{qty}}",
           "batchesNone": "anbarda yoxdur",
           "states": "Vəziyyət bölgüsü"
-        }
+        },
+        "taken": "«{{name}}» adlı material artıq var."
       },
       "losses": {
         "columns": {
@@ -806,7 +826,8 @@
       },
       "blocked": {
         "materialStock": "Material silinmir — {{qty}} qalıq (anbarda/sahədə). Əvvəl qalığı sıfırlayın (sərf, ziyan və ya sayım ilə). Hələlik status açarı ilə deaktiv edə bilərsiniz — seçimlərdə görünməz, qalıq və tarixçə qalır.",
-        "materialSeedling": "Material silinmir — tingi canlı əkmədədir. Hələlik status açarı ilə deaktiv edə bilərsiniz — seçimlərdə görünməz, tarixçə qalır."
+        "materialSeedling": "Material silinmir — tingi canlı əkmədədir. Hələlik status açarı ilə deaktiv edə bilərsiniz — seçimlərdə görünməz, tarixçə qalır.",
+        "materialStockRefused": "Material silinmir — anbarda/sahədə qalığı var. Əvvəl qalığı sıfırlayın (sərf, ziyan və ya sayım ilə). Hələlik status açarı ilə deaktiv edə bilərsiniz — seçimlərdə görünməz, qalıq və tarixçə qalır."
       },
       "products": {
         "columns": {
