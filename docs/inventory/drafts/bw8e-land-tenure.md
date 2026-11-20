@@ -1,7 +1,10 @@
 # BW8e - Land (parcels, farm figures, lakes) and tenure move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20). BW8e1 built 2026-11-20, BW8e2 and BW8e3 built 2026-11-21 (see «BW8eN built» under each
-table); BW8e4 not built.
+Status: draft (2026-11-20). BW8e1 built 2026-11-20, BW8e2, BW8e3 and BW8e4 built 2026-11-21 (see «BW8eN built» under
+each table).
+BW8e group done (2026-11-21): E1 .. E4 built; `grep -c "slice: 'BW8e'" src/mocks/contractDrift.ts` = 0; the land routes
+the backend lacks are `pending` (BR-08, BR-35, BR-37, BR-39, BR-41, BR-45), #19 is `BW8f`; open: Q582 (BW8g), Q528 (the
+lease register, its own slice).
 The draft itself was written docs only (no app or prototype live run for it). Every `src/` line
 number was read on 2026-11-20 from the working tree while other files were uncommitted (`finance/*`, `materials/*`
 among them); grep again before editing. The lease register screen, the farm list / rename / archive and the kvartal
@@ -432,6 +435,45 @@ work row in the seed; DoD 5 seed not added, the tests set it up), E3-1's lost an
 | E4-9  | the Manager writes a kvartal, a tenure, a restore              | allowed (LAND FULL); the Accountant and the Viewer see no write control; mock writes by them → 403                                                                                        | `rbac-matrix.ts:152`, `:195`, `:319`                  | E4-9  |
 | E4-10 | a mock land / tenure refusal for a role                        | 403 code as the guard answers today (`session.ts:77` `FORBIDDEN`); see conflict 6 (not changed in BW8e)                                                                                   | cmp-core #7                                           | E4-10 |
 | E4-11 | the whole app after BW8e                                       | `grep -c "slice: 'BW8e'"` = 0; the record run names no BW8e operation except the `pending` ones                                                                                           | section 5                                             | E4-11 |
+
+**BW8e4 built** (2026-11-21). Tests `src/test/contractBW8e4.test.tsx` (14: E4-1 .. E4-11, E4-1 and E4-9 two each, E4-3
+three); first run on the old code 6 of 14 red (E4-1 × 2, E4-2, E4-3 «parses with every key», E4-3 «`active` filter», and
+E4-9 «the Manager writes», red on a mock bug, below), the 8 green were behaviour that already held (E4-3 the card, E4-4,
+E4-5 .. E4-8, E4-9 / E4-10 Accountant / Viewer, E4-11); then 14 green. Drift: none left to remove (#1, #4, #5, #9 were
+re-tagged `pending` in BW8e1, Q527 a); `grep -c "slice: 'BW8e'"` 0 → 0. Record run (`VITE_CONTRACT_DRIFT_RECORD=true`
+over the land, contractBW8e, plantings, fieldWork, materials, financeZiyan / Expense / Maya / Capex files, 76 files):
+only two `[contract-drift]` lines, both intended (`PATCH /v1/parcels/{id}/tenure` and `POST /v1/parcels` with a query
+`farmId`, sent on purpose by E2-16 and E3-19, the two tests that fail in record mode because it refuses nothing).
+Code: `lakeSchema` typed `z.ZodType<LakeResponseDTO>` (every DTO key: `capacity`, `status`, `active`, the stamps);
+`landApi.lakes(farmId, activeOnly)` reads every page (`apiAllPages`) and sends `active=true` only when asked;
+`landKeys.lakes(farmId, activeOnly)` keeps the active list under the lakes root. The create wizard reads
+`?farmId&active=true&page&limit` (R-25); the edit reads every lake and offers the active ones plus the lake the kvartal
+holds (a switched-off one keeps its name, no other switched-off lake is offered), the products picker's rule. `LakesCard`
+reads every lake as before (switched-off ones still shown, «the chips as today»). Mock: `GET /lakes` answers
+`LakeResponseDTO` (`active` = `!LAKES[].archived`, `capacity` null, `status` ACTIVE, `createdAt` / `updatedAt` the seed
+stamp) and filters by `active` when sent; the BW8e3 lake check (`lakeRefusal`) reads the same `archived` flag, so E3-7 /
+E3-8 stay green. Bug found by E4-9 and fixed: the mock create required `sectionGapCm`, which `CreateParcelRequestDTO`
+declares optional with default 0 (a create without it 422 «expected number»; the app always sends it, so no screen
+showed it); the mock now defaults it to 0.
+Deviations from the table: E4-5 - a 404 of `/lakes/options` shows the error with «Yenidən cəhd et» and the completion
+waits, as today, not «the completion still possible»: new owner question Q582 (Tövsiyəm a, built a): the lake read and
+the `water` key it feeds are both the field-work slice BW8g's (`water` is not in the backend's complete DTO either).
+E4-7 - a 404 of `/field-records` or `/rows/{n}/materials` keeps that block's error state with a retry (the detail and the
+row card's loss history stay usable), not «—»: the same rule as E1-14 / E1-15 for the other pending detail reads of this
+group. E4-10 - the mock 403 is `FORBIDDEN_SCOPE` now (group RE5, `src/mocks/session.ts` `guard`), so conflict 6 is closed
+there, not in BW8e. Flipped tests: none (land.test, landAllDetail, landAllOrchards, landAqronomReads, contractBW8e1,
+contractBW8e3 and fieldWork green unchanged, 278 tests). Full suite 3081 of 3081 green (192 files); e2e 42 of 42 green
+(desktop and phone); bundle 929.8 / 932 KB gzip (no raise). Live run `scripts/parity/s3-bw/bw8e4-app.mjs` (outputs
+`out/bw8e4-app-1280.txt`, `-390.txt`; the lakes switched off inside the running app through the module the mock reads):
+with «Göl №2» off the card shows both chips (answer keys = the nine DTO keys, `active=true,false`), the create reads
+`?farmId=f1&active=true&page=1&limit=100` and offers «Göl №1 (Kanal / çay)» only, the edit of f1k1 reads every lake and
+offers «Göl №1» only; with «Göl №1» off the edit of f1k1 still shows «Göl №1 (Kanal / çay)» selected (and «Göl №2»), the
+create offers «Göl №2» only; f1k1 «Sahədəki materiallar · 4 qeyd» and row 61's four material lines read
+`/field-records`, `/rows/61/materials`; the irrigation completion of Sİ-016 reads `/lakes/options?farmId=f1`; Əkinlər
+opens; the Aqronom sees both chips, «İcarə — Quba Bələdiyyəsi», the lease terms with «illik ≈ 475 ₼», no «Redaktə» and
+no `/parties` read. No 4xx, no console error, no overflow at 1280 or 390. Seen, not changed (BW8g): the field-work mock
+`/lakes/options` still offers a switched-off lake (`handlers/fieldWork.ts` does not read `archived`; its schema comment
+says «non-archived»).
 
 Rows: E1 18, E2 16, E3 19, E4 11 = 64.
 

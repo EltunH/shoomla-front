@@ -2560,7 +2560,7 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   `/contracts`, `/export`); proqramda bu ekran yoxdur (`wiki/modules/Orchards and Land.md:621-623`) (BW8e qaralaması).
 - a) sonra ayrıca slice (prototipdən inventar, canlı yoxlama, sizə suallar), BW8e-də yox; b) BW8e-nin içində.
 - Tövsiyəm: a (BW8 mövcud ekranları backend kontraktına keçirir; yeni ekran əvvəlcə DoD inventarı istəyir).
-  Built: hələ yox.
+  Built: a (BW8e4, 2026-11-21: BW8e qrupu reyestr ekranı olmadan bitdi; ekran öz sonrakı dilimidir).
 - Cavab:
 
 ### Q529 - Əkmədə sıra aralığına görə fərqli sort / tarix / yaş («sort/tarix fərqləndir»)
@@ -3148,4 +3148,23 @@ slice-lar bu tövsiyələrlə qurulacaq.
   backend-də hər pay icarəsi rədd olunur); c) pay icarəsində qrafik seçimi haqq yazılana qədər gizlədilir.
 - Tövsiyəm: a (heç nə itmir: haqq yoxdursa qrafik saxlanacaq məlumat deyil; c ekranı dəyişir və prototipdən ayrılır).
   Default: a. Built: a (BW8e2, 2026-11-21).
+- Cavab:
+
+## BW8e4 göllər, hüquqlar və başqa modulların yolları — 2026-11-21
+
+### Q582 - Göl seçimləri (`/lakes/options`) 404 verəndə suvarma işi tamamlana bilsin?
+
+- Kontekst: Sahə işində suvarma sətrini tamamlayanda su faktının göl seçimi `GET /lakes/options` ilə gəlir (AN-69).
+  Real backend-də bu yol yoxdur (BR-45; backend-in `/v1/lakes` oxusu Operatora bağlıdır, `rbac-matrix.ts:43-46`), drift
+  qeydi `pending`-dir. Bu gün oxu uğursuz olanda pəncərə xəta mətnini və «Yenidən cəhd et»-i göstərir, göl seçimi və
+  «Tamamla» düyməsi gözləyir (`CompleteDialog.tsx` «The lake default needs the options»): real backend-də suvarma
+  sətri tamamlanmır. Qaralama (BW8e E4-5) «tamamlama yenə mümkündür» yazmışdı, amma bunu yoxlamadan («not verified»).
+  Real backend tamamlamada `water` açarını da hələ qəbul etmir (drift `POST /v1/work-entries/{id}/complete` `water`,
+  BW8g), yəni göl oxusunu keçmək real tamamlamanı yenə uğurlu etmir. Prototip: göl defoltu kvartalın gölüdür, yoxdursa
+  birinci göl, yoxdursa «Göl yoxdur» (P:14970, P:14973; `useLakeChoice.ts` şərhinə görə, bu sual üçün prototip yenidən
+  açılmayıb).
+- a) BW8e4-də bugünkü kimi qalır; bu qaydanı sahə işinin BW8g dilimi `water` açarı ilə birlikdə həll edir; b) 404 olanda
+  yalnız «Göl yoxdur» təklif olunur, xəta mətni qalır, tamamlama göl olmadan (`lakeId: null`) gedir.
+- Tövsiyəm: a (göl oxusu da, su faktının özü də BW8g-nin işidir; b indi heç nə qazandırmır, real backend `water`-i
+  yenə rədd edir, amma suyu göl olmadan yazmağı öyrədir). Default: a. Built: a (BW8e4, 2026-11-21).
 - Cavab:
