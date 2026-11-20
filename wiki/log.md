@@ -1606,3 +1606,8 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   their menu, landing page and controls (`permsParityRe5`, baseline `37e31bc`). Tests contractRE1 .. RE5 + parity, full
   2982, e2e 42; bundle limit 929 (Q500 open). Q578 a, Q579 a built; Q580 (four «Silə bilər» toggles outside Reyestr) not
   built. No gate yet (BW group gate).
+
+## [2026-11-21] build | BW8e1: parcel and farm reads on the contract
+- [[Orchards and Land]] list / detail / archive / «Bütün bağlar» read `GET /v1/parcels` with `farmId, page, limit` only
+  (no `status`), farm schema = `FarmResponseDTO` (`b21ca7f`, `3128f87`). Missing area shows «—». Drift BW8e 19 -> 9
+  (BR-39 / Q527 a routes `pending`, maturity to BW8f). Tests contractBW8e1 21, full 3003, e2e 42; bundle 926.9 / 929.
