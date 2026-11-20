@@ -1544,3 +1544,16 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   (Q479 a); the drawers' all-farms branches removed. Tests `financeAllFarmsBw7` 29 (23 seen red), finance + materials
   661 green; live `bw7-app.mjs`: zero write controls on 8 tabs for `teskilat@` / `bos@`. New Q480 (notice for the
   Manager too, built a). No gate.
+
+## [2026-11-20] build | BW8a contract layer, BW6 password page, BW3b tara deposit
+- `3e94e4f` test: two date-bound tests failed alone after midnight (BW5 S-8 UTC day, field work G-1 fixed date equal to
+  the default range start); fixed in the tests, push green (2447 unit, 42 e2e).
+- `5128780`, `5b15433` BW8a (owner Q441 a, Q442 b, Q446 a; ADR 0003): openapi-typescript 7.13.0 types from the vendored
+  `api/openapi.json`; `contract.ts` helpers; error codes BAD_REQUEST / INTERNAL, `ApiError.field` reads `details[]`;
+  mock guard (undeclared query / body key, missing required key, limit over max -> 422) + drift ratchet (254 entries);
+  `farmScopeQuery` sends `farmId=all`. Tests `apiContractBw8a` 25 (14 red first); live `bw8a-app.mjs`: 0 4xx.
+- `42ccc37` BW6 `/parol-teyin-et` (Q457 a; Q473 .. Q477 a): backend facts re-read (200 `{passwordSet}`, 401 one text,
+  422 `details.requirements[]`). Tests `authSetPasswordBw6` 27 (26 red first); live `bw6-app.mjs` 1280 / 390.
+- `9786da9`, `1fe106c` BW3b tara deposit to the kassa (Q460 a, Q467 defaults; the backend has no deposit, BR-50).
+  Tests `materialsTaraDepositBw3b` 11 (11 red first); live `bw3b-app.mjs` (kassa +20 / -10 ₼, R-01 refusal).
+- Bundle total limit 894 -> 902 -> 904 KB (mock contract data; BW3b), each in its own commit. No gate (group BW).

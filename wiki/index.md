@@ -10,6 +10,13 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-20, BW8a / BW6 / BW3b): backend contract layer, password page, tara deposit.** BW8a: `api/openapi.json`
+(backend `w9` `82533ed`) -> generated types `src/shared/api/openapi.gen.ts` (`npm run api:gen` / `api:check`), mock
+contract guard with the drift ratchet `src/mocks/contractDrift.ts` (254 entries, BW8b .. BW8j), `farmId=all` under
+«Bütün bağlar». BW6 [[Auth and Shell]] `/parol-teyin-et` (Q473 .. Q477 a). BW3b [[Materials and Stock]] tara deposit in
+the kassa (Q467 defaults, mock only, BR-50). Drafts: BW8b registry catalogues (Q493 .. Q499), role editor RE (Q481 ..
+Q492). NEXT: BW8b, then the role editor RE1 .. RE5; details in repo `progress.md` «RESUME HERE».
+
 **Latest (2026-11-19, BW2b .. BW7): group BW slices built, no gate.** BW2b names on plantings / land records, BW3a no
 automatic tara packaging expense, BW5 «Subicarə», BW4 Manager defaults, BW7 Maliyyə view only under «Bütün bağlar».
 Open for the owner: Q463 .. Q480 in repo `MORNING_QUESTIONS.md` (defaults built). NEXT: BW3b deposit (Q467), BW6
