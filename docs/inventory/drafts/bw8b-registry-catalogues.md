@@ -1,6 +1,6 @@
 # BW8b - Registry catalogues move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20). BW8b1, BW8b2 and BW8b3 built 2026-11-20 (see «BW8b1» .. «BW8b3» below); BW8b4, BW8b5 not built. Written while another agent was
+Status: draft (2026-11-20). BW8b1 .. BW8b4 built 2026-11-20 (see «BW8b1» .. «BW8b4» below); BW8b5 not built. Written while another agent was
 editing `src/`: every `src/` line number below was read on 2026-11-20 from the working tree (with
 `src/features/registry/api/materialsApi.ts` and `src/features/materials/api/materialsApi.ts` modified and uncommitted);
 grep again before editing.
@@ -593,6 +593,47 @@ step 1): the wire tests assert the openapi key sets with the entries gone.
 | B3-18 | delete «QA-Sığorta»                                                  | `DELETE /v1/fin-categories/{id}?farmId=f1` → 200; usage / impact per Q-BW8b-2                                                                                                                       | openapi; drift #1, #10, #11                                     | B3-18 |
 
 ### BW8b4 - task types and worker categories (20 rows; drift #6, #8, #19, #20, #26 .. #28, #43 .. #46, #50, #67 .. #70, #75)
+
+**Built 2026-11-20 (BW8b4):** all 20 rows, tests `src/test/registryCatalogBW8b4.test.tsx` (test name = row id, plus Q498 a
+and the en (AU-fix) checks of B4-1, B4-3, B4-11, B4-12; 28 tests, 24 red against the code before the slice, run in a
+temporary worktree at `1e71aa6`; B4-11 az, B4-11 / B4-12 prefill, B4-12 without the key and B4-13 already held), live run
+`scripts/parity/s3-bw/bw8b4-app.mjs` (outputs `scripts/parity/s3-bw/out/bw8b4-app-*.txt`). Verify step 1: the 13 entries
+were deleted first; 35 existing tests then failed on the guard's 422 (Rc5, Rc5Dialogs, Rc5Readers, Rs2a, Rs2b). Owner
+questions on their «Tövsiyəm»: Q493 a (FERTIGATION a real switch, only HARVEST `locked`, Q239 c), Q494 a (the hand
+norm, the median and the work-line counts «—»: the norm cell and the form field are the coming-soon note, AN-225; the
+task delete impact and the category delete impact `pending`), Q495 a («+ Yeni vahid» in the task form: `POST /v1/units`
+first, then the task with that `unitId`; a task the backend refuses keeps the unit, which the select then holds; hidden
+for a writer whose `farmIds` is not empty, D20), Q498 a (a typed base label, «budama», is the field error naming the base
+row, no request). Drift removed: #19, #26, #27, #43 .. #46, #50, #67 .. #70, #75 (13); re-tagged `pending`: #20, #28
+(#6, #8 went in BW8b1). Task types: the row is `TaskTypeResponseDTO`; the tab joins the units (`tasksSource.api.list`),
+«Vahid» is the unit row's short label (`taskText.ts` `taskUnitText`; PIECE now «əd» in az), base rows by
+`systemLabels.ts` `taskTypeName` (`registry.system.tasks.<KEY>`), the group by `workGroup` (texts unchanged, keys
+GENERAL / WATER / CHEMICAL); the form sends `name, unitId, workGroup, needsMaterial` (a CHEMICAL task always with
+material, the select offers only «Tələb olunur»), a 422 `3.10.5-unit` is the field error under «Vahid», `3.10.5-work-group`
+under the field it names; no lock box (no `completedCount`). Worker categories: the row is `WorkerCategoryResponseDTO`
+(+ the mock's BR-30 / BR-25 `entryCount` / `balance` extras; without them the detail shows «—»), the parse adds
+`systemKey: null`; «Bağ» from the session farms; the form sends `payType: 'DAILY'` on a create and `paySchedule`
+(`{everyDays, startOn}` / `{weekdays}` / null), the first day prefilled with today when «Hər N gündən bir» is picked and
+an empty one is a field error with save off (resolved Q315 a corrected); a 403 `3.10.5-pay-schedule` is the field error
+under «Ödəniş qrafiki», a 422 on `paySchedule.startOn` under the first day. Field work: `taskTypeSchema` parses the DTO
+(group from `workGroup`, the piece rate in qəpik = `pieceRateE4` / 100, TASK = WORK), `useTaskTypesQuery` joins the
+units list and names a base task by its label (the plantings `select` pattern); a task keeps the unit's stored,
+language-independent text for the rules (`unit === 'cərgə'` row pay, `'kq'` weight) and shows `unitLabel`
+(`taskUnitLabel`; a line whose task is gone shows its stored text, D-1); `workerCategorySchema` reads `payType` and a
+missing rate as null. Mock: base task types answer the backend keys and English names (`taskTypeApiName`; the records
+keep the az name, the unit text and the group the other mocks read, D-1), `unitId` by the unit's stored text, `locked`
+for HARVEST only, `pieceRateE4` left out for a role without money; 3.10.5-fk, -work-group, -unit, -system, R-33, the
+`clientUuid` retry, DELETE 200 with the row. Worker categories answer `payType` / `paySchedule`, rates left out for a
+role without money, 403 / 422 `3.10.5-pay-schedule` (window farm today − 366 .. today + N, the device's day), 3.10.4-5,
+the `clientUuid` retry, DELETE 200 with the row (the 3.10.5-balance block stays while BR-25 is open).
+Deviations: B4-1 shows the observation text «müşahidə (kəmiyyətsiz)» for `unitId: null` (what the user saw before) and
+«—» only for a unit id the list lacks; B4-4's «row toggle shows the error» has no UI path (a CHEMICAL row shows
+«həmişə», no toggle): the mock answer and the form are tested; B4-6's 403 is reached only by a stubbed answer (Q495 a
+hides the option for that caller); a role the units list refuses (the mock's Agronomist; the backend rule is not
+verified, section 16) keeps its field-work task types with unit texts «—»; the English names of the base task types are
+the mock's own except HARVEST «Harvest» (openapi example); `LEGACY_FERTIGATION` has no backend row (BW8g): the registry
+leaves it out, the field-work picker still lists it; the mock records keep their hand norm for the complete preview's
+below-norm check (BW8g), the app never writes it now. The Rc5 norm-input tests went (Q494 a: no field to send).
 
 | #     | input / action                                                                         | expected result                                                                                                                                                                                                            | source                                                        | test  |
 | ----- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ----- |

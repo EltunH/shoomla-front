@@ -2171,7 +2171,8 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   silmə» olur; b) BR mətni qalır (app kilidi, şəkilçini saxlayır; real backend-də bu yazılar 422 alır); c) bənd-bənd.
 - Tövsiyəm: a (dördündən üçündə vault və backend artıq razıdır; yalnız kateqoriya ad dəyişmə / silmə yeni işdir).
   Built: a (BW8b2, 2026-11-20; kateqoriyalar bağ üzrə, ad dəyişmə / silmə yolları `pending`). Built: a (BW8b3,
-  2026-11-20; sort şəkilçisi yoxdur, yetişmə mövsüm seçimi, saxlama iki tam ay).
+  2026-11-20; sort şəkilçisi yoxdur, yetişmə mövsüm seçimi, saxlama iki tam ay). Built: a (BW8b4, 2026-11-20;
+  FERTIGATION adi açardır, yalnız HARVEST kilidlidir).
 - Cavab:
 
 ### Q494 - Backend tələbi açıq ikən app nə edir
@@ -2182,7 +2183,8 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
 - a) yollar çağırılmağa davam edir, mock cavab verir; cavab yoxdursa «—», təsirsiz silmədə sadə təsdiq, əl norması
   yalnız oxunur «—»; b) belə idarə elementləri BR gələnə qədər «tezliklə»; c) oxu üçün a, yazı üçün b.
 - Tövsiyəm: a (Q455 qeydinizdəki qayda: «—», forma işləyir, heç nə səssiz itmir). Built: a (BW8b1, BW8b2, BW8b3,
-  2026-11-20).
+  2026-11-20). Built: a (BW8b4, 2026-11-20; iş növünün norması, medianı, iş qeydləri «—», norma xanası «tezliklə»;
+  günəmuzd kateqoriyasının iş qeydləri / balansı mock-da qalır, yoxdursa «—»).
 - Cavab:
 
 ### Q495 - İş növü və material formasında «+ Yeni vahid»
@@ -2190,7 +2192,9 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
 - Kontekst: backend yalnız `unitId` qəbul edir; vahidi yalnız bütün bağları əhatə edən istifadəçi yazır.
 - a) AN-284 (bir tranzaksiyada yazma) istənir; gələnə qədər əvvəl vahid, sonra sətir yazılır; vahid yaza bilməyənə
   düymə görünmür; b) AN-284-ə qədər düymə gizli; c) həmişəlik iki sorğu.
-- Tövsiyəm: a. Built: hələ yox.
+- Tövsiyəm: a. Built: a (BW8b4, 2026-11-20; iş növü formasında: əvvəl `POST /v1/units`, sonra iş növü həmin `unitId`
+  ilə; rədd olunan iş növündə vahid qalır və seçimdə görünür; hamı bağlarını əhatə etməyən yazıçıya «+ Yeni vahid»
+  görünmür. Material forması BW8b5-dədir).
 - Cavab:
 
 ### Q496 - Sistem vahidi «dəst»
@@ -2216,6 +2220,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
 - a) AN-285: backend label cədvəlini də yoxlasın; gələnə qədər app yazılan adı öz label xəritəsi ilə yoxlayıb xəta
   göstərir; b) yalnız app yoxlaması, həmişəlik; c) icazə verilir.
 - Tövsiyəm: a. Built: a (BW8b2, 2026-11-20). Built: a (BW8b3, 2026-11-20; sortlar və maliyyə kateqoriyaları).
+  Built: a (BW8b4, 2026-11-20; iş növləri: «budama» kimi baza adı formada xəta olur, sorğu getmir).
 - Cavab:
 
 ### Q499 - Sistem sortunda «bağ üzrə dəyişdirilib» işarəsi
