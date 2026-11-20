@@ -1,0 +1,20 @@
+A1 sahib@shoomla.az landowners edit buttons in list: 1
+A1 sahib@shoomla.az landowners card: {"text":["Quba Bələdiyyəsi","Quba rayonu · icarə müqaviləsi 2031-ə qədər","Aktiv"],"box":"25,314 340x112"}
+A1 sahib@shoomla.az landowners opened: {"dialogs":["Quba Bələdiyyəsi"],"head":["Quba Bələdiyyəsi","Tip","Torpaq sahibi"],"edit":["Sil","Redaktə et"],"overflow":{"docW":390,"innerW":390}}
+A1 sahib@shoomla.az suppliers edit buttons in list: 3
+A1 sahib@shoomla.az suppliers card: {"text":["AgroKimya MMC","Dərman/gübrə · +994 12 447 00 12","−6 390 ₼"],"box":"25,314 340x112"}
+A1 sahib@shoomla.az suppliers opened: {"dialogs":["AgroKimya MMC"],"head":["AgroKimya MMC","Tip","Təchizatçı"],"edit":["Sil","Redaktə et"],"overflow":{"docW":390,"innerW":390}}
+A1 all farms customers card: {"text":["Bakı Marketləri ASC · Quba Bağı","Hüquqi · +994 12 555 10 20","12 100 ₼"],"box":"25,400 340x88"}
+A1 all farms customers opened: {"dialogs":["Bakı Marketləri ASC"],"head":["Bakı Marketləri ASC","Tip","Müştəri"],"edit":[],"overflow":{"docW":390,"innerW":390}}
+A1 sahib@shoomla.az watch: {"console":[],"http":[],"farmIdAll":["/v1/parties"]}
+A1 baxis@shoomla.az customers edit buttons in list: 0
+A1 baxis@shoomla.az customers card: {"text":["Bakı Marketləri ASC","Hüquqi · +994 12 555 10 20","12 100 ₼"],"box":"25,386 340x88"}
+A1 baxis@shoomla.az customers opened: {"dialogs":["Bakı Marketləri ASC"],"head":["Bakı Marketləri ASC","Tip","Müştəri"],"edit":[],"overflow":{"docW":390,"innerW":390}}
+A1 baxis@shoomla.az landowners edit buttons in list: 0
+A1 baxis@shoomla.az landowners card: {"text":["Quba Bələdiyyəsi","Quba rayonu · icarə müqaviləsi 2031-ə qədər","Aktiv"],"box":"25,386 340x88"}
+A1 baxis@shoomla.az landowners opened: {"dialogs":["Quba Bələdiyyəsi"],"head":["Quba Bələdiyyəsi","Tip","Torpaq sahibi"],"edit":[],"overflow":{"docW":390,"innerW":390}}
+A1 baxis@shoomla.az watch: {"console":[],"http":[],"farmIdAll":[]}
+A1 menecer@shoomla.az customers edit buttons in list: 4
+A1 menecer@shoomla.az customers card: {"text":["Bakı Marketləri ASC","Hüquqi · +994 12 555 10 20","12 100 ₼"],"box":"25,314 340x112"}
+A1 menecer@shoomla.az customers opened: {"dialogs":["Bakı Marketləri ASC"],"head":["Bakı Marketləri ASC","Tip","Müştəri"],"edit":["Redaktə et"],"overflow":{"docW":390,"innerW":390}}
+A1 menecer@shoomla.az watch: {"console":[],"http":[],"farmIdAll":[]}

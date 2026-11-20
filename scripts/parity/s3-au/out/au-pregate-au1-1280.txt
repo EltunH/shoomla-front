@@ -1,0 +1,20 @@
+A1 sahib@shoomla.az landowners edit buttons in list: 1
+A1 sahib@shoomla.az landowners cell: {"text":"—","cursor":"pointer"}
+A1 sahib@shoomla.az landowners opened: {"dialogs":["Quba Bələdiyyəsi"],"head":["Quba Bələdiyyəsi","Tip","Torpaq sahibi"],"edit":["Sil","Redaktə et"],"overflow":{"docW":1280,"innerW":1280}}
+A1 sahib@shoomla.az suppliers edit buttons in list: 3
+A1 sahib@shoomla.az suppliers cell: {"text":"Dərman/gübrə","cursor":"pointer"}
+A1 sahib@shoomla.az suppliers opened: {"dialogs":["AgroKimya MMC"],"head":["AgroKimya MMC","Tip","Təchizatçı"],"edit":["Sil","Redaktə et"],"overflow":{"docW":1280,"innerW":1280}}
+A1 all farms customers cell: {"text":"Hüquqi","cursor":"pointer"}
+A1 all farms customers opened: {"dialogs":["Bakı Marketləri ASC"],"head":["Bakı Marketləri ASC","Tip","Müştəri"],"edit":[],"overflow":{"docW":1280,"innerW":1280}}
+A1 sahib@shoomla.az watch: {"console":[],"http":[],"farmIdAll":["/v1/parties"]}
+A1 baxis@shoomla.az customers edit buttons in list: 0
+A1 baxis@shoomla.az customers cell: {"text":"Hüquqi","cursor":"pointer"}
+A1 baxis@shoomla.az customers opened: {"dialogs":["Bakı Marketləri ASC"],"head":["Bakı Marketləri ASC","Tip","Müştəri"],"edit":[],"overflow":{"docW":1280,"innerW":1280}}
+A1 baxis@shoomla.az landowners edit buttons in list: 0
+A1 baxis@shoomla.az landowners cell: {"text":"—","cursor":"pointer"}
+A1 baxis@shoomla.az landowners opened: {"dialogs":["Quba Bələdiyyəsi"],"head":["Quba Bələdiyyəsi","Tip","Torpaq sahibi"],"edit":[],"overflow":{"docW":1280,"innerW":1280}}
+A1 baxis@shoomla.az watch: {"console":[],"http":[],"farmIdAll":[]}
+A1 menecer@shoomla.az customers edit buttons in list: 4
+A1 menecer@shoomla.az customers cell: {"text":"Hüquqi","cursor":"pointer"}
+A1 menecer@shoomla.az customers opened: {"dialogs":["Bakı Marketləri ASC"],"head":["Bakı Marketləri ASC","Tip","Müştəri"],"edit":["Redaktə et"],"overflow":{"docW":1280,"innerW":1280}}
+A1 menecer@shoomla.az watch: {"console":[],"http":[],"farmIdAll":[]}
