@@ -3,10 +3,11 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useWriteErrorText } from '@/features/farm-scope';
-import { MILLI, QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
+import { MILLI, QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
 import { useCurrentUser } from '@/features/auth';
 import { financePermissions, type TaraIncomeState } from '@/features/finance';
 import { todayIso } from '@/features/plantings';
+import { isApiError } from '@/shared/api';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
@@ -53,11 +54,13 @@ export type TaraMovePrefill = {
 /**
  * `finOn`: the alış money toggle (P:11632, default on); `maya`: the qaldı income toggle (`maya !== false`, P:11663), kept
  * over a kind change like every other field (P:11620). satış has no toggle: no expense for tara (owner Q453 b).
+ * `depositPersonId`: who takes the deposit into / pays it out of the kassa (BR-50, owner Q460 a, Q467 a).
  */
 type FormState = TaraMovePrefill &
   TaraMoneyState & {
     date: string;
     deposit: string;
+    depositPersonId: string;
     note: string;
     finOn: boolean;
     maya: boolean;
@@ -72,6 +75,11 @@ const TO_KINDS: readonly TaraMoveKind[] = ['gonder', 'qayit', 'satis', 'alis', '
 /** A typed figure as a positive integer of `scale`, else 0 (`nn`, P:11630). */
 const positive = (text: string, scale: number) => Math.max(0, toScaled(text, scale)) || 0;
 const CONTROL = 'px-[11px] py-[9px] text-[13.5px]';
+/** A deposit on these kinds is taken from the party (kassa in); on qayıt / qaldı it is paid back (kassa out). */
+const isDepositTaken = (kind: TaraMoveKind) => kind === 'gonder' || kind === 'satis';
+/** The kassa a deposit moves (BR-50): the receipt's farm side, else the active farm (qaldı). */
+const kassaFarmOf = (from: string, to: string, homeLoc: string) =>
+  ([from, to].find((loc) => loc.startsWith('f:')) ?? homeLoc).slice(2);
 
 type Props = {
   /** The active farm; null = «Bütün bağlar». */
@@ -94,6 +102,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
     ...prefill,
     date: todayIso(),
     deposit: '',
+    depositPersonId: '',
     note: prefill.note ?? '',
     link: prefill.link ?? null,
     finOn: true,
@@ -108,10 +117,27 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
   const set = (patch: Partial<FormState>) => setForm((current) => ({ ...current, ...patch }));
   const qtyMilli = positive(form.qty, MILLI);
   const [lastAnswer, setLastAnswer] = useState<TaraMovePreview | undefined>();
+  // The money toggles and the kassa deposit write finance records: a role without finance write gets the receipt alone
+  // (gate G-4, owner Q467 b; owner Q3: write rules follow the backend RBAC, finance writes are Sahib and Mühasib, AC-7).
+  const canMoney = financePermissions(useCurrentUser().role).canWrite;
   // A hidden deposit counts as empty (owner Q90 a, gate B11d1 G-7): only a shown field sends or checks it.
-  const depositSent = depositShownFor(form.kind, lastAnswer)
+  const depositSent = depositShownFor(form.kind, lastAnswer, canMoney)
     ? positive(form.deposit, QEPIK_PER_MANAT) || null
     : null;
+  const depositFarm = kassaFarmOf(form.from, form.to, homeLoc);
+  // The backend's R-01 refusal of a deposit paid back (owner Q467 c) stays under the field for that figure and kassa.
+  const [kassaShort, setKassaShort] = useState<{ key: string; balance: number } | null>(null);
+  const shortKey = `${String(depositSent)}|${depositFarm}|${form.kind}`;
+  const shortBalance = kassaShort?.key === shortKey ? kassaShort.balance : null;
+  /** A place pick; a new kassa farm offers other persons, so the picked one goes. */
+  const setPlace = (patch: { from?: string; to?: string }, extra: Partial<FormState> = {}) =>
+    set({
+      ...patch,
+      ...extra,
+      ...(kassaFarmOf(patch.from ?? form.from, patch.to ?? form.to, homeLoc) === depositFarm
+        ? {}
+        : { depositPersonId: '' }),
+    });
   // Only the typed figures wait for the typing to stop; a kind, type or place change asks at once.
   const typed = useDebouncedBody({ qtyMilli, depositQepik: depositSent });
   const draft: TaraMoveDraft = {
@@ -168,9 +194,6 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
   const save = useCreateTaraMove();
   const inFlight = useInFlight();
   const navigate = useNavigate();
-  // The money toggles write finance records: a role without finance write gets the receipt alone (gate G-4; owner Q3:
-  // write rules follow the backend RBAC, finance writes are Sahib and Mühasib, AC-7).
-  const canMoney = financePermissions(useCurrentUser().role).canWrite;
   // The alış money record (P:11632-11634): the typed amount, else the receipt value; 0 writes none.
   const moneyQepik =
     canMoney && form.kind === 'alis' && form.finOn
@@ -182,12 +205,15 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
   const link =
     canMoney && form.kind === 'qaldi' && form.maya && data?.value ? data.moneyLink : null;
 
-  const failed = data ? firstError(form, qtyMilli, moneyQepik, data, fromList, toList) : null;
+  const failed = data
+    ? firstError(form, qtyMilli, moneyQepik, depositSent, canMoney, data, fromList, toList)
+    : null;
   const error = failed && t(`materials.tara.move.errors.${failed.key}`, failed.values);
   const canSave =
     !!data &&
     isFresh &&
     error === null &&
+    shortBalance === null &&
     (keepsLinkedType || data.types.some((type) => type.id === form.typeId));
   // A holder list without a place hides «Haradan» (P:6230); the kind decides at once, the list comes with the answer and
   // stays while a typed figure is asked again.
@@ -206,6 +232,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
       from: form.kind === 'alis' ? null : form.from || null,
       to: toShown ? form.to || null : null,
       depositQepik: depositSent,
+      ...(depositSent ? { depositPersonId: form.depositPersonId } : {}),
       note: form.note.trim(),
       ...form.link,
       ...(moneyQepik > 0
@@ -261,7 +288,21 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
           );
           onClose();
         },
-        (failure: unknown) => toast.error(writeErrorText(failure)),
+        (failure: unknown) => {
+          // R-01 (owner Q467 c): the kassa cannot pay this deposit back; the field shows the backend's balance.
+          const details =
+            isApiError(failure) && failure.code === 'OVERDRAFT' ? failure.details : null;
+          if (
+            typeof details === 'object' &&
+            details !== null &&
+            'balance' in details &&
+            typeof details.balance === 'number'
+          ) {
+            setKassaShort({ key: shortKey, balance: details.balance });
+            return;
+          }
+          toast.error(writeErrorText(failure));
+        },
       ),
     );
   };
@@ -318,10 +359,12 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
                     const kind = event.target.value as TaraMoveKind;
                     // P:11620: «Haradan» empty for alış / qayıt / qaldı, else the home farm; «Hara» the home farm for
                     // alış / qayıt, else empty; every other field stays.
+                    // A new kind turns the deposit's direction, so its person list: the picked one goes.
                     set({
                       kind,
                       from: kind === 'alis' || kind === 'qayit' || kind === 'qaldi' ? '' : homeLoc,
                       to: kind === 'alis' || kind === 'qayit' ? homeLoc : '',
+                      depositPersonId: '',
                     });
                   }}
                 >
@@ -420,7 +463,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
                       inputClassName={CONTROL}
                       options={fromList ?? []}
                       value={form.from}
-                      onChange={(from) => set({ from })}
+                      onChange={(from) => setPlace({ from })}
                       placeholder={t('materials.tara.move.placePlaceholder')}
                       emptyText={t('materials.tara.move.noPlace')}
                     />
@@ -438,12 +481,12 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
                       value={form.to}
                       // An alış farm has its own suppliers and persons: the picks start over (P:16187).
                       onChange={(to) =>
-                        set({
-                          to,
-                          ...(form.kind === 'alis'
+                        setPlace(
+                          { to },
+                          form.kind === 'alis'
                             ? { partyId: '', assignedById: '', paidById: '' }
-                            : {}),
-                        })
+                            : {},
+                        )
                       }
                       placeholder={t('materials.tara.move.placePlaceholder')}
                       emptyText={t('materials.tara.move.noPlace')}
@@ -453,7 +496,28 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
               )}
             </div>
           )}
-          <DepositField form={form} data={data} onChange={(deposit) => set({ deposit })} />
+          {depositShownFor(form.kind, data, canMoney) && (
+            <DepositField
+              form={form}
+              data={data}
+              error={
+                shortBalance === null
+                  ? null
+                  : t('materials.tara.move.depositKassaShort', {
+                      amount: formatMoney(shortBalance),
+                    })
+              }
+              onChange={(deposit) => set({ deposit })}
+            />
+          )}
+          {depositSent !== null && (
+            <DepositPersonField
+              farmId={depositFarm}
+              isTaken={isDepositTaken(form.kind)}
+              value={form.depositPersonId}
+              onChange={(depositPersonId) => set({ depositPersonId })}
+            />
+          )}
           {canMoney && form.kind === 'alis' && (
             <>
               <MoneyToggleRow
@@ -551,34 +615,38 @@ function BalanceLine({ data }: { data: TaraMovePreview }) {
   );
 }
 
-/** «Depozit alındı / qaytarıldı» (P:6239-6243, P:11777-11779) with its hint. */
+/**
+ * «Depozit alındı / qaytarıldı» (P:6239-6243, P:11777-11779) with its hint: the deposit is kassa money (owner Q460 a,
+ * BR-50; overrides the P:6242 «yalnız izlənir» hint). `error`: the backend's R-01 refusal (owner Q467 c).
+ */
 function DepositField({
   form,
   data,
+  error,
   onChange,
 }: {
   form: FormState;
   data: TaraMovePreview;
+  error: string | null;
   onChange: (deposit: string) => void;
 }) {
   const { t } = useTranslation();
   const hintId = useId();
-  const isReceived = form.kind === 'gonder' || form.kind === 'satis';
-  if (!depositShownFor(form.kind, data)) return null;
   return (
     <div className="mb-3">
       <Field
         label={
-          isReceived
+          isDepositTaken(form.kind)
             ? t('materials.tara.move.depositIn')
             : t('materials.tara.move.depositBack', { amount: formatMoney(data.openDeposit ?? 0) })
         }
+        error={error ?? undefined}
         size="compact"
       >
         {(control) => (
           <Input
             {...control}
-            aria-describedby={hintId}
+            aria-describedby={[control['aria-describedby'], hintId].filter(Boolean).join(' ')}
             type="number"
             min={0}
             className={cn(CONTROL, 'tnum')}
@@ -596,9 +664,59 @@ function DepositField({
   );
 }
 
-/** Sent with gonder / satış; with qayıt / qaldı only when the «Haradan» party has an open deposit (P:11777-11779). */
-function depositShownFor(kind: TaraMoveKind, data: TaraMovePreview | undefined) {
-  if (kind === 'gonder' || kind === 'satis') return true;
+/**
+ * «Qəbul edən» / «Ödəyən» of a typed deposit (owner Q467 a): the active persons of that kassa who may take money in /
+ * pay out (R-53, AN-91, AN-116).
+ */
+function DepositPersonField({
+  farmId,
+  isTaken,
+  value,
+  onChange,
+}: {
+  farmId: string;
+  isTaken: boolean;
+  value: string;
+  onChange: (personId: string) => void;
+}) {
+  const { t } = useTranslation();
+  const employees = useEmployeesQuery(farmId);
+  const options = (employees.data ?? [])
+    .filter((person) => person.active && (isTaken ? person.canReceive : person.canPayOut) !== false)
+    .map((person) => ({ value: person.id, label: person.name }));
+  return (
+    <div className="mb-3">
+      <Field
+        label={t(
+          isTaken ? 'materials.tara.move.depositReceiver' : 'materials.tara.move.depositPayer',
+        )}
+        required
+        size="compact"
+      >
+        {(control) => (
+          <SearchSelect
+            {...control}
+            compact
+            inputClassName={CONTROL}
+            options={options}
+            value={value}
+            onChange={onChange}
+            placeholder={t('materials.tara.money.personPlaceholder')}
+            emptyText={t('materials.tara.move.noPlace')}
+          />
+        )}
+      </Field>
+    </div>
+  );
+}
+
+/**
+ * Sent with gonder / satış; with qayıt / qaldı only when the «Haradan» party has an open deposit (P:11777-11779); only
+ * for a role that writes finance, the deposit being kassa money (owner Q467 b).
+ */
+function depositShownFor(kind: TaraMoveKind, data: TaraMovePreview | undefined, canMoney: boolean) {
+  if (!canMoney) return false;
+  if (isDepositTaken(kind)) return true;
   return (kind === 'qayit' || kind === 'qaldi') && (data?.openDeposit ?? 0) > 0;
 }
 
@@ -615,6 +733,8 @@ type ErrorKey =
   | 'over'
   | 'depositOver'
   | 'depositNone'
+  | 'depositReceiver'
+  | 'depositPayer'
   | 'assigned'
   | 'payer';
 function firstError(
@@ -622,6 +742,9 @@ function firstError(
   qtyMilli: number,
   /** The alış money record amount; 0 = none, so no person is needed. */
   moneyQepik: number,
+  /** The deposit sent (null = none): it needs its kassa person (owner Q467 a). */
+  depositQepik: number | null,
+  canMoney: boolean,
   data: TaraMovePreview,
   /** undefined while the kind / type is first asked. */
   fromList: TaraMovePreview['fromOptions'] | undefined,
@@ -645,10 +768,12 @@ function firstError(
       qty: taraQty(data.balance.haveMilli, data.type.unit),
     });
   // Only a shown deposit is checked (owner Q90 a, gate B11d1 G-17).
-  if (data.depositOver && depositShownFor(form.kind, data))
+  if (data.depositOver && depositShownFor(form.kind, data, canMoney))
     return data.openDeposit
       ? key('depositOver', { amount: formatMoney(data.openDeposit) })
       : key('depositNone');
+  if (depositQepik && !form.depositPersonId)
+    return key(isDepositTaken(form.kind) ? 'depositReceiver' : 'depositPayer');
   // Rules 10-11 (P:11656-11658): the persons of an alış money record.
   if (moneyQepik > 0 && !form.assignedById) return key('assigned');
   if (moneyQepik > 0 && form.payment === 'PAID' && !form.paidById) return key('payer');

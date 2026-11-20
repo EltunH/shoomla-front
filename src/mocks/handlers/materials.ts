@@ -105,6 +105,7 @@ const kassaOf = (farmId: string) =>
     events: db.financeEvents,
     purchases: db.purchases,
     payments: db.payments,
+    taraMoves: db.taraMoves,
   });
 
 /**

@@ -9,9 +9,9 @@ import { EMPLOYEES } from '../fieldWork';
 import { FARMS, settingOf } from '../fixtures';
 import { apiError, ok } from '../respond';
 import { askedFarmId, guard, seesMoney, userFromRequest } from '../session';
-import { isLocked, locked, WRITERS as FINANCE_WRITERS } from './finance';
+import { isLocked, kassaOf, locked, WRITERS as FINANCE_WRITERS } from './finance';
 import { MATERIALS } from '../materials';
-import { taraCalc, type TaraLocation, type TaraMove, type TaraType } from '../tara';
+import { isDepositTaken, taraCalc, type TaraLocation, type TaraMove, type TaraType } from '../tara';
 import { farmsOf, paged, READERS, WRITERS } from './materials';
 
 // NOT IN BACKEND YET (AN-90, inferred paths and names): the Tara tab (S3 B11, owner Q49 a). Every figure comes from
@@ -406,6 +406,8 @@ export const taraMoveBody = draftBody.extend({
   /** The inter-farm «Qaytar» (P:11478): the owner farm's type and the return flag. */
   typeIdTo: z.string().nullish(),
   ret: z.boolean().nullish(),
+  /** BR-50 (owner Q460 a, Q467 a): who takes the deposit into / pays it out of the kassa. */
+  depositPersonId: z.string().nullish(),
 });
 const moveBody = taraMoveBody;
 export type TaraMoveBody = z.infer<typeof taraMoveBody>;
@@ -592,10 +594,56 @@ export function taraMoveRefusal(request: Request, body: TaraMoveBody) {
   if (sides.some((farm) => !scope.includes(farm))) {
     return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
   }
+  const deposit = depositOf(body);
+  if (deposit > 0) {
+    const refused = depositPersonRefusal(body);
+    if (refused) return refused;
+  }
   // A period lock on a farm side, else on the type's farm (P:11673).
   const lockFarms = sides.length ? sides : [type.farmId];
   if (lockFarms.some((farm) => isLocked(farm, body.date))) return locked(lockFarms, body.date);
+  const kassaFarm = depositKassaOf(body);
+  if (deposit > 0 && kassaFarm && !isDepositTaken(body.kind) && deposit > kassaOf(kassaFarm)) {
+    return apiError(409, 'OVERDRAFT', 'Deposit is over the farm cash balance', {
+      rule: 'R-01',
+      details: { balance: kassaOf(kassaFarm), farmId: kassaFarm },
+    });
+  }
   return null;
+}
+
+/**
+ * BR-50 (owner Q460 a, Q467): the deposit moves the kassa of the receipt's farm side (the sending farm of a gonder /
+ * satış, the receiving farm of a qayıt, the active farm of a qaldı). The person takes the money in (R-53 «in») or pays
+ * it out (R-53 «out»); a deposit paid back may not take the kassa below zero (R-01). Checked after the period lock, in
+ * the backend's order 422 → 423 → 409.
+ */
+function depositKassaOf(body: TaraMoveBody) {
+  const type = db.taraTypes.find((item) => item.id === body.typeId);
+  return (
+    farmOf(body.kind === 'alis' ? null : body.from) ??
+    farmOf(body.to) ??
+    body.farmId ??
+    type?.farmId ??
+    null
+  );
+}
+const depositOf = (body: TaraMoveBody) => Math.max(0, body.depositQepik ?? 0);
+
+function depositPersonRefusal(body: TaraMoveBody) {
+  const farmId = depositKassaOf(body);
+  const isIn = isDepositTaken(body.kind);
+  const person = EMPLOYEES.find(
+    (item) => item.id === body.depositPersonId && item.farmId === farmId && item.active,
+  );
+  const allowed = person && (isIn ? person.canReceive : person.canPayOut) !== false;
+  if (allowed) return null;
+  return apiError(
+    422,
+    'VALIDATION',
+    isIn ? 'Depoziti qəbul edəni seçin' : 'Depoziti ödəyəni seçin',
+    { rule: person ? 'R-53' : 'R-26', details: { field: 'depositPersonId' } },
+  );
 }
 
 function moveSides(body: TaraMoveBody, preview: ReturnType<typeof movePreview>) {
@@ -658,6 +706,15 @@ export function writeTaraMove(request: Request, body: TaraMoveBody) {
       from,
       to,
       depozit: body.depositQepik && body.depositQepik > 0 ? body.depositQepik : null,
+      // BR-50: the receipt and its kassa entry in one write (the checks ran in `taraMoveRefusal`).
+      ...(depositOf(body) > 0 && body.depositPersonId
+        ? {
+            depositKassa: {
+              farmId: depositKassaOf(body) ?? type.farmId,
+              personId: body.depositPersonId,
+            },
+          }
+        : {}),
       note: body.note.trim(),
       who: user?.name ?? '',
       createdAt: new Date().toISOString(),
@@ -1067,8 +1124,9 @@ export const taraHandlers = [
     if (denied) return denied;
     const parsed = moveBody.safeParse(await request.json());
     if (!parsed.success) return apiError(422, 'VALIDATION', 'Invalid receipt');
-    // A money record is a finance write (owner Q3, gate B11d2 G-4): Sahib and Mühasib only.
-    if (parsed.data.money) {
+    // A money record or a kassa deposit (BR-50, Q467 b) is a finance write (owner Q3, gate B11d2 G-4): Sahib and
+    // Mühasib only.
+    if (parsed.data.money || (parsed.data.depositQepik ?? 0) > 0) {
       const noFinance = guard(request, FINANCE_WRITERS);
       if (noFinance) return noFinance;
     }

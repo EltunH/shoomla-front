@@ -2,6 +2,7 @@ import type { ManualWriteOffCategory, ShipmentFigures } from '@/features/finance
 import type { Purchase } from '@/features/materials';
 import { FARMS, STAMP } from './fixtures';
 import { materialOf, seedPurchases } from './materials';
+import { isDepositTaken, type TaraMove } from './tara';
 
 // Finance seed and the backend's derived kassa (PLAN-finance FN-c `farm_cash_balances`; FINANCE_SPEC section 7),
 // reproduced for the mock only. App code renders the API figures. Ids and amounts are (inferred) mock data.
@@ -593,10 +594,15 @@ type Ledger = {
   events: FinanceEvent[];
   purchases: Purchase[];
   payments: Payment[];
+  /** Tara receipts whose deposit the kassa booked (BR-50, owner Q460 a). */
+  taraMoves?: readonly TaraMove[];
 };
 
 /** Signed kassa movements of one farm, like the view: void, retro and unpaid records do not move cash (FN-c). */
-function movements(farmId: string, { operations, events, purchases, payments }: Ledger): number[] {
+function movements(
+  farmId: string,
+  { operations, events, purchases, payments, taraMoves = [] }: Ledger,
+): number[] {
   const live = <T extends { status: string }>(rows: T[]) =>
     rows.filter((row) => row.status !== 'VOID');
   return [
@@ -628,6 +634,10 @@ function movements(farmId: string, { operations, events, purchases, payments }: 
     ...live(payments)
       .filter((item) => item.farmId === farmId)
       .map((item) => (item.direction === 'IN' ? item.amount : -item.amount)),
+    // A tara deposit (BR-50): taken from the party in, paid back out; a receipt is never voided.
+    ...taraMoves
+      .filter((move) => move.depositKassa?.farmId === farmId && move.depozit)
+      .map((move) => (isDepositTaken(move.kind) ? 1 : -1) * (move.depozit ?? 0)),
   ];
 }
 

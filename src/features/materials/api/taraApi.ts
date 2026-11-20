@@ -273,10 +273,13 @@ export type CreateTaraMoveRequest = Omit<TaraMoveDraft, 'farmId'> & {
   date: string;
   note: string;
   money?: TaraMoveMoney;
+  /** With a deposit only (BR-50, owner Q460 a, Q467 a): who takes it into / pays it out of the kassa. */
+  depositPersonId?: string;
 } & Partial<TaraReturnLink>;
 /**
  * `POST /v1/tara/receipts` (AN-90, inferred): the `TA-NNN` number, whether an itki wrote its Ziyan row and the `SR-NNN`
- * of an alış money record.
+ * of an alış money record. A deposit is booked into the kassa with the receipt (BR-50: 409 OVERDRAFT R-01 when one
+ * paid back is over the kassa).
  */
 const createdMoveSchema = z.object({
   id: z.string(),
@@ -495,16 +498,16 @@ export function useTaraMovePreviewQuery(body: TaraMoveDraft) {
 }
 
 /**
- * «Qəbzi yaz» (P:11665-11692): every tara list re-reads; an itki also writes a Ziyan row, an alış a Sərmayə record
- * (finance lists).
+ * «Qəbzi yaz» (P:11665-11692): every tara list re-reads; an itki also writes a Ziyan row, an alış a Sərmayə record, a
+ * deposit a kassa entry (finance lists).
  */
 export function useCreateTaraMove() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: CreateTaraMoveRequest) => taraApi.createMove(body),
-    onSuccess: (created) => {
+    onSuccess: (created, body) => {
       void queryClient.invalidateQueries({ queryKey: materialKeys.all });
-      if (created.lossRecorded || created.capexDocNo)
+      if (created.lossRecorded || created.capexDocNo || body.depositPersonId)
         void queryClient.invalidateQueries({ queryKey: financeKeys.all });
     },
   });

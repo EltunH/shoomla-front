@@ -3038,7 +3038,10 @@
         "noPlace": "Not found.",
         "depositIn": "Deposit received (₼) — optional",
         "depositBack": "Deposit returned (₼) — open with this party: {{amount}}",
-        "depositHint": "The deposit is only tracked (party card «open deposit») — write the cash entry separately.",
+        "depositHint": "The deposit goes to the cash box: a deposit taken is money in, one paid back money out (party card «open deposit»).",
+        "depositReceiver": "Received by",
+        "depositPayer": "Paid by",
+        "depositKassaShort": "The cash box holds {{amount}} — this deposit cannot be paid back, the cash box cannot go below zero (R-01).",
         "note": "Note",
         "lossNote": "Loss reason",
         "notePlaceholder": "e.g. Quba sorting batch No3",
@@ -3065,6 +3068,8 @@
           "over": "Not enough balance — {{place}}: {{qty}}",
           "depositOver": "The open deposit with this party is only {{amount}} — a larger return cannot be written",
           "depositNone": "No open deposit with this party — a return cannot be written",
+          "depositReceiver": "Choose who receives the deposit (cash in)",
+          "depositPayer": "Choose who pays the deposit back (cash out)",
           "assigned": "Choose who assigned it (for the money record)",
           "payer": "Choose who paid (cash out)"
         }

@@ -147,6 +147,9 @@ test('I-5, I-6, I-9, I-13, I-15: a kind change keeps the fields; qayit holders, 
   );
   await user.clear(deposit);
   await user.type(deposit, '90');
+  // BW3b (owner Q460 a, Q467 a): a deposit paid back leaves the kassa and names who pays it.
+  await waitFor(() => expect(errorText(form)).toBe('Depoziti ödəyəni seçin (kassadan məxaric)'));
+  await pick(user, form, /^Ödəyən/, 'Elşən Quliyev');
   await waitFor(() => expect(save(form)).toBeEnabled());
   await user.clear(form.getByLabelText(/^Tarix/));
   expect(errorText(form)).toBe('Tarix seçin');
@@ -400,6 +403,8 @@ test('G-17: a «Haradan» party without an open deposit never shows the hidden d
   await pick(user, form, /^Haradan/, 'Bakı Marketləri ASC');
   const deposit = await form.findByRole('spinbutton', { name: /^Depozit qaytarıldı/ });
   await user.type(deposit, '50');
+  // BW3b (owner Q467 a): the kassa person of the deposit paid back.
+  await pick(user, form, /^Ödəyən/, 'Elşən Quliyev');
   await waitFor(() => expect(save(form)).toBeEnabled());
   await pick(user, form, /^Haradan/, 'Aaf Meyvə MMC');
   const seen: string[] = [];

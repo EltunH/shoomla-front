@@ -1101,7 +1101,14 @@ export const contractDrift: readonly ContractDrift[] = [
   },
   { op: 'POST /v1/tara/counts', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
   { op: 'POST /v1/tara/counts/preview', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
-  { op: 'POST /v1/tara/receipts', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
+  {
+    op: 'POST /v1/tara/receipts',
+    kind: 'route',
+    slice: 'BW8h',
+    // BR-50 tara deposit: the body keys `depositQepik` and `depositPersonId` (BW3b) have no backend field either; the
+    // backend's `POST /v1/tara-moves/ships` / `returns` (CreateTaraPartyMoveRequestDTO) take neither.
+    note: 'not in the contract; BR-50 tara deposit',
+  },
   {
     op: 'POST /v1/tara/receipts/preview',
     kind: 'route',

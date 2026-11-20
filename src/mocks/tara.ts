@@ -37,6 +37,11 @@ export type TaraMove = {
   to: TaraLocation | null;
   /** Qepik. */
   depozit: number | null;
+  /**
+   * BR-50 (owner Q460 a, Q467 a): the kassa the deposit moved and the person who took / paid it; a deposit taken (gonder,
+   * satış) comes in, one paid back (qayıt, qaldı) goes out. Absent on a seed receipt: its deposit was tracked only.
+   */
+  depositKassa?: { farmId: string; personId: string };
   note: string;
   /** A transfer back (journal «Qaytarma»). */
   ret?: boolean;
@@ -44,6 +49,9 @@ export type TaraMove = {
   /** When it was written (ISO date-time). */
   createdAt: string;
 };
+
+/** A deposit on these kinds is taken from the party (kassa in); on qayıt / qaldı it is paid back (kassa out). */
+export const isDepositTaken = (kind: TaraKind) => kind === 'gonder' || kind === 'satis';
 
 /** (mock) the seed types; the prototype has none (owner data only). */
 export function seedTaraTypes(): TaraType[] {

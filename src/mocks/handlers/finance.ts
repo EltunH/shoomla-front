@@ -25,7 +25,7 @@ import {
 import { nextFinanceDocNo } from '../financeDocNo';
 import { db, isLive, type FieldMaterial } from '../db';
 import type { StorageLot } from '../finance';
-import { taraCalc } from '../tara';
+import { isDepositTaken, taraCalc } from '../tara';
 import {
   crewText,
   EMPLOYEES,
@@ -98,12 +98,13 @@ const outOfScope = () => apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user
 const isEmployee = (id: string | null | undefined, farmIds: string[]) =>
   EMPLOYEES.some((item) => item.id === id && farmIds.includes(item.farmId) && item.active);
 
-const kassaOf = (farmId: string) =>
+export const kassaOf = (farmId: string) =>
   cashBalance(farmId, {
     operations: db.cashOperations,
     events: db.financeEvents,
     purchases: db.purchases,
     payments: db.payments,
+    taraMoves: db.taraMoves,
   });
 
 type RowDefaults =
@@ -335,6 +336,30 @@ function cashbook() {
         amountIn: 0,
         amountOut: item.amount ?? 0,
         createdAt: item.createdAt,
+      }),
+    );
+  }
+  // A tara deposit the kassa booked (BR-50, owner Q460 a; row name Q467 d): no void of its own, a receipt is put
+  // right by a counter receipt.
+  for (const move of db.taraMoves) {
+    if (!move.depositKassa || !move.depozit) continue;
+    const isIn = isDepositTaken(move.kind);
+    const party = (isIn ? move.to : move.from)?.slice(2) ?? null;
+    rows.push(
+      row({
+        id: `tara-deposit-${move.id}`,
+        farmId: move.depositKassa.farmId,
+        businessDate: move.date,
+        kind: 'CASH_OP',
+        description: `Tara depoziti — ${move.id}${party ? ` · ${party}` : ''}`,
+        docNo: move.id,
+        partyName: party,
+        assignedByName: null,
+        executedByName: personName(move.depositKassa.personId),
+        note: move.note || null,
+        amountIn: isIn ? move.depozit : 0,
+        amountOut: isIn ? 0 : move.depozit,
+        createdAt: move.createdAt,
       }),
     );
   }

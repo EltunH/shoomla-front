@@ -3038,7 +3038,10 @@
         "noPlace": "Tapılmadı.",
         "depositIn": "Depozit alındı (₼) — istəyə bağlı",
         "depositBack": "Depozit qaytarıldı (₼) — bu tərəfdə açıq: {{amount}}",
-        "depositHint": "Depozit yalnız izlənir (tərəf kartında «açıq depozit») — kassa qeydini ayrıca yazın.",
+        "depositHint": "Depozit kassaya düşür: alınan depozit mədaxil, qaytarılan məxaric olur (tərəf kartında «açıq depozit»).",
+        "depositReceiver": "Qəbul edən",
+        "depositPayer": "Ödəyən",
+        "depositKassaShort": "Kassada qalıq {{amount}} — bu depoziti qaytarmaq olmaz, kassa mənfiyə düşə bilməz (R-01).",
         "note": "Qeyd",
         "lossNote": "İtki səbəbi",
         "notePlaceholder": "məs. Quba çeşidləmə partiyası №3",
@@ -3065,6 +3068,8 @@
           "over": "Balans çatmır — {{place}}: {{qty}}",
           "depositOver": "Bu tərəfdə açıq depozit cəmi {{amount}}-dır — artıq qaytarma yazıla bilməz",
           "depositNone": "Bu tərəfdə açıq depozit yoxdur — qaytarma yazıla bilməz",
+          "depositReceiver": "Depoziti qəbul edəni seçin (kassaya mədaxil)",
+          "depositPayer": "Depoziti ödəyəni seçin (kassadan məxaric)",
           "assigned": "Tapşırıq verəni seçin (pul qeydi üçün)",
           "payer": "Ödəyəni seçin (nağd çıxış)"
         }
