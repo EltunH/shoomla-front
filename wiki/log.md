@@ -1665,3 +1665,9 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   201 plan DTO, refusals by backend rule (3.6.5-N2, day-over, crew, driver, rows, R-17), reiWarnings toast, preview
   pending (BR-08); Q537 a, Q583 a (`99bfab1` bundle 943, `af41fb7`, `902ab9e`). Tests contractBW8g2 17 (16 red), full
   3217, e2e 42; drift BW8g 11 -> 10.
+
+## [2026-11-21] build | BW8g3: field-work completion on the contract (stop point)
+- [[Field Work]] «Tamamla» reads the line detail by id, attendees / wage / piece heads from `workers`; completion body
+  without `fertigation` / `piece` / `reEntryReason` / `water`, water as its own `PUT …/water`; complete-preview pending
+  (BR-08), `agronomyReason` pending (Q541 b, AN-75); Q537 a, Q538 a built (`8920ac1`, `9da0e05`). Tests contractBW8g3
+  27 (24 red), full 3242, e2e 42; drift BW8g 10 -> 5. Session stop point; next BW8g4.

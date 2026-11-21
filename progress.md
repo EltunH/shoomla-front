@@ -53,6 +53,19 @@
 
 ## RESUME HERE (next session)
 
+**STOP POINT 2026-11-21 (owner «ən yaxın yerdə dayan, sinxron et, sabah davam edəcəyik»).** BW8g3 is the last built
+slice; no agent runs, no half-made fix. BW8g3 built `8920ac1` `9da0e05` (completion on the contract: «Tamamla» reads the
+detail by id first, attendees / wage / piece heads from its `workers` (G3-1 / G3-16 fixed); water as its own
+`PUT …/water` after the completion; drift BW8g 10 -> 5: #9 .. #12 removed, #13 complete-preview pending BR-08, new
+pending body key `agronomyReason` (Q541 b, AN-75); Q537 a / Q538 a / Q541 b built; contractBW8g3 27, 24 red (some test
+inputs adjusted after the red run and not re-run on the old code); full 3241/3242 (G3-12 race fixed in the test); e2e
+42; bundle 942.7 / 943; session re-ran 6 files 204/204). Removed tests by intent: FW-07 R2-1 (Q537 a), F2d I-11 (Z-11 b).
+NEXT: BW8g4 (draft «BW8g4 - PHI, water, cancel, options, import, rights»; keep the completer's first water fact
+`db.waterDue` when #15 goes pending; decide the Q582 lake gate: «Tamamla» still waits for `/lakes/options` though the
+completion no longer carries `water`; the field-work mock `/lakes/options` offers archived lakes), BW8g5, BW8h1 ..,
+BW8j1 .., then the BW group gate (with RC / RS / FC / LF / AU; gate notes below: RE5 `allowsOn`, `MODULE_OF`, Finance
+read-only banner, record run prints no `route` lines). Last Q number: Q583.
+
 **Session 2026-11-21 (2).** BW8f3 + stop-point docs pushed `8304be9..f8c1053` (pre-push verify green, e2e 42, CPU 62 %
 at start). BW8f4 built `683db2e` (bundle 937) `e6e2cec` `86942ac` (seasons, marks `harvest-done` / `harvest-reopen`,
 bearing year `PATCH /seasons/{id}/parcels/{parcelId}` with the row token, close / reopen; contractBW8f4 23, 17 red;
