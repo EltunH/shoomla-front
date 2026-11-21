@@ -2470,11 +2470,12 @@
       "noStock": "Bu bağın anbarında material yoxdur — sərf yazıla bilməz; «Materialsız tamamla» yolunu istifadə edin.",
       "materialsNote": "Sərf seçilmiş partiyadan (qiyməti görünür, default ən köhnə — FIFO) birbaşa anbardan çıxır və bu {{term}} üzrə mayaya düşür.",
       "locked": "Bu işin tarixi ({{date}}) bağlı dövrdədir — tamamlamaq üçün Sahib kilidi açmalıdır (sərf/yığım o dövrün mayasını dəyişər).",
-      "fertigation": "Suya gübrə / dərman qatılıb (fertiqasiya)",
-      "fertigationSub": "İşarələnsə material sərfi məcburidir — anbardan çıxır və bu {{term}} üzrə mayaya düşür.",
       "fertSysGate": "Fertiqasiya — suya qatılan gübrə/dərman yazılmalıdır (məcburi). Siyahıda yalnız gübrə və dərmanlar var.",
       "fertSysNoStock": "Bu bağın anbarında gübrə/dərman yoxdur — fertiqasiya yazıla bilməz. Əvvəl anbara gübrə daxil edin; gübrəsiz suvarma «Suvarma & Göllər»də yazılır.",
-      "fertSysRefuse": "Fertiqasiya — gübrə/dərman sərfi məcburidir. Gübrəsiz suvarma «Suvarma & Göllər» bölməsində yazılır."
+      "fertSysRefuse": "Fertiqasiya — gübrə/dərman sərfi məcburidir. Gübrəsiz suvarma «Suvarma & Göllər» bölməsində yazılır.",
+      "wageStatusMissing": "«Verildi» və ya «Veriləcək» seçin.",
+      "hardCapRetro": "Bu ödəniş işin tarixindən ({{date}}) bu günə qədər bir günün kassa qalığını mənfiyə salır — «Veriləcək» seçin və ya əvvəl kassaya mədaxil yazın.",
+      "attendeeNotMonthly": "{{name}} aylıq işçi deyil (gündəlik / saatlıq ödənilir) — iştirakçılardan çıxarın."
     },
     "machine": {
       "machine": "Texnika (özügedən)",
@@ -2559,16 +2560,16 @@
       "planItem": "{{parcel}} · {{task}}: «{{name}}» {{sprayed}}-də vurulub, {{mode}} işləri üçün çıxış {{days}} gün — {{safe}}-dən təhlükəsizdir",
       "planBanner": "SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI — {{items}}. Plan yazıla bilər; işçilər qoruyucu geyimsiz girməməlidir. Tamamlamada səbəb soruşulacaq.",
       "savedItem": "{{parcel}} · {{task}}: {{kind}} üçün çıxış {{safe}}-dən təhlükəsizdir",
-      "savedBanner": "SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI — {{items}}. Plan yazıldı; işçilər qoruyucu geyimsiz girməməlidir. Tamamlamada səbəb soruşulacaq."
+      "savedBanner": "SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI — {{items}}. Plan yazıldı; işçilər qoruyucu geyimsiz girməməlidir. Tamamlamada səbəb soruşulacaq.",
+      "warnRefusal": "SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI: {{names}} — {{mode}} işləri üçün çıxış {{safe}}-dən təhlükəsizdir. Səbəb yazın — qeydə mane olmur.",
+      "washRefusal": "SUVARMA XƏBƏRDARLIĞI: {{names}} yağış tipli suvarma ilə yuyula bilər — {{safe}}-dən təhlükəsizdir. Səbəb yazın — qeydə mane olmur."
     },
     "phi": {
       "warn": "PHI XƏBƏRDARLIĞI: «{{name}}» {{sprayed}}-də bu {{term}} sahəsinə vurulub, gözləmə {{days}} gündür — təhlükəsiz yığım {{safe}}-dən başlayır. Səbəb yazın — qeydə mane olmur; satış/ixrac üçün qalıq (MRL) riskidir.",
-      "blockedWarn": "PHI BLOKU: «{{name}}» {{sprayed}}-də bu {{term}} sahəsinə vurulub, gözləmə {{days}} gündür — bu bağda yığım {{safe}}-dən əvvəl yazıla bilməz.",
       "warnServer": "PHI XƏBƏRDARLIĞI: yığım preparatın gözləmə müddəti bitmədən aparılır. Səbəb yazın — qeydə mane olmur; satış/ixrac üçün qalıq (MRL) riskidir.",
       "reason": "PHI keçmədən yığım səbəbi",
       "reasonPlaceholder": "PHI keçmədən yığım səbəbi * — məs. yalnız şirəyə gedir, MRL analizi edilib",
       "reasonMissing": "İş tamamlanmadı — PHI müddəti keçmədən yığım üçün səbəb yazın.",
-      "blocked": "İş tamamlanmadı — bu bağda PHI rejimi blokdur: gözləmə müddəti bitmədən yığım yazıla bilməz.",
       "detail": "PHI pozulmuş yığım — «{{name}}» {{sprayed}}-də vurulub, təhlükəsiz yığım {{safe}}-dən; səbəb: {{reason}}",
       "detailOpen": " · satışda xəbərdarlıq verilir",
       "detailResolved": " · HƏLL EDİLDİ: {{reason}} ({{by}}, {{at}})",
@@ -2582,7 +2583,8 @@
       "resolveConfirm": "Təsdiq et",
       "reasonShort": "Səbəb yazın (ən azı 5 simvol) — məs. «partiya ayrıca satıldı», «atıldı», «analiz №…».",
       "resolved": "PHI partiyası həll edildi — satışda xəbərdarlıq verilməyəcək",
-      "undone": "PHI xəbərdarlığı yenidən aktivdir"
+      "undone": "PHI xəbərdarlığı yenidən aktivdir",
+      "warnRefusal": "PHI XƏBƏRDARLIĞI: {{names}} — təhlükəsiz yığım {{safe}}-dən başlayır. Səbəb yazın — qeydə mane olmur; satış/ixrac üçün qalıq (MRL) riskidir."
     },
     "water": {
       "title": "Su — bu suvarmada nə qədər verildi",
@@ -2606,7 +2608,8 @@
       "reasonPlaceholder": "səbəb, məs. saat səhv yazılıb",
       "saved": "Su faktı yazıldı",
       "lakeUnavailable": "{{name}} (artıq seçilə bilmir)",
-      "rejected": "Su faktı yazılmadı — göl və ya iş bu fakta uyğun deyil. Siyahını yeniləyib yenidən yoxlayın."
+      "rejected": "Su faktı yazılmadı — göl və ya iş bu fakta uyğun deyil. Siyahını yeniləyib yenidən yoxlayın.",
+      "notSaved": "Su faktı yazılmadı — iş tamamlandı; suyu Sahib və ya Menecer iş qeydinin detalından yazır."
     },
     "plan": {
       "title": "Yeni əməliyyat",
@@ -2805,7 +2808,8 @@
       "deviationServer": "Doza normadan kənardadır — səbəb yazılmalıdır; jurnalda «doza kənarı» işarəsi görünəcək.",
       "reason": "Səbəb * — məs. güclü sirayət, aqronom göstərişi",
       "reasonMissing": "Doza normadan kənardadır — səbəb yazın (ən azı 3 simvol).",
-      "note": "Norma kataloqdakı etiket dəyəridir. ml/100L · q/100L normalar işçi məhlul yazılanda yoxlanır; l/ha · kq/ha normalar {{term}} sahəsi ilə — qeyddə cərgə intervalı varsa yalnız o cərgələrin sahəsi götürülür. Kənarlaşma qeydə mane olmur — səbəb jurnalda görünür."
+      "note": "Norma kataloqdakı etiket dəyəridir. ml/100L · q/100L normalar işçi məhlul yazılanda yoxlanır; l/ha · kq/ha normalar {{term}} sahəsi ilə — qeyddə cərgə intervalı varsa yalnız o cərgələrin sahəsi götürülür. Kənarlaşma qeydə mane olmur — səbəb jurnalda görünür.",
+      "deviationRefusal": "Doza etiket normasından kənardadır: {{list}}. Səbəb yazılmalıdır — qeydə mane olmur, jurnalda «doza kənarı» işarəsi görünəcək."
     },
     "doseUnit": {
       "ML_PER_100L": "ml/100L",
@@ -2845,7 +2849,12 @@
       "wageTitle": "İŞ HAQQI (İŞƏ GÖRƏ)",
       "byPiece": "İşə görə",
       "splitEach": "{{count}} işçiyə ayrıca",
-      "rateShort": "{{rate}} ₼/{{unit}}"
+      "rateShort": "{{rate}} ₼/{{unit}}",
+      "rowsOutside": "Cərgələr bu {{term}} üzrə 1–{{count}} aralığında olmalı və üst-üstə düşməməlidir.",
+      "rowsTarget": "Cərgələr hədəf cərgələrin ({{rows}}) içində olmalıdır.",
+      "rowsFact": "Yazılan cərgələr faktdakı {{count}} cərgəyə bərabər olmalıdır.",
+      "treesMax": "Ödəniləcək ağac sayı {{max}}-dən çox ola bilməz.",
+      "splitMax": "İşçilərin cəmi {{max}}-dən çox ola bilməz."
     }
   },
   "materials": {

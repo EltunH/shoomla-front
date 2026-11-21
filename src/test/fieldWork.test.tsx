@@ -863,40 +863,64 @@ test('irrigation completion needs the hours; the lake defaults to the one servin
   await waitFor(() =>
     expect(within(rowOf('Sİ-016')).getByText(t('fieldWork.status.COMPLETED'))).toBeInTheDocument(),
   );
+  // The fact is its own write after the completion (owner Q538 a): the row shows it once that lands.
   expect(
-    within(rowOf('Sİ-016')).getByText(t('fieldWork.water.line', { lake: 'Göl №2', hours: '4' })),
+    await within(rowOf('Sİ-016')).findByText(
+      t('fieldWork.water.line', { lake: 'Göl №2', hours: '4' }),
+    ),
   ).toBeInTheDocument();
 });
 
-test('irrigation completion: «Göl yoxdur» goes out as null; the backend 422 rule picks the message', async () => {
-  type Body = { water?: { lakeId: string | null; hoursMilli: number } };
+test('irrigation completion: «Göl yoxdur» goes out as null on the water write; its refusal leaves the line done (Q538 a)', async () => {
+  type Body = { lakeId?: string | null; hoursMilli?: number };
   const bodies: Body[] = [];
-  let rule = 'water-hours';
+  const completes: Record<string, unknown>[] = [];
   server.use(
-    http.post(`${env.apiBaseUrl}/v1/work-entries/:id/complete`, async ({ request }) => {
+    http.put(`${env.apiBaseUrl}/v1/work-entries/:id/water`, async ({ request }) => {
       bodies.push((await request.json()) as Body);
       return HttpResponse.json(
-        { error: { code: 'VALIDATION', message: 'Rejected', rule, details: { field: 'water' } } },
+        {
+          error: {
+            code: 'VALIDATION',
+            message: 'Rejected',
+            rule: '3.10.5-fk',
+            details: { field: 'water' },
+          },
+        },
         { status: 422 },
       );
     }),
   );
-  const { user } = await openJournal('sahib@shoomla.az');
-  const dialog = await openComplete(user, 'Sİ-016');
-  await user.type(within(dialog).getByLabelText(t('fieldWork.water.hours'), { exact: false }), '4');
-  const lake = within(dialog).getByRole('combobox', { name: t('fieldWork.water.lake') });
-  await waitFor(() => expect(lake).toBeEnabled());
-  await user.selectOptions(lake, 'none');
-  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
-  // Missing hours (rule water-hours) go on the hours field.
-  expect(await within(dialog).findByText(t('fieldWork.water.hoursMissing'))).toBeInTheDocument();
-  expect(bodies.at(-1)?.water).toEqual({ lakeId: null, hoursMilli: 4000 });
-
-  // Any other water rejection is not about the hours (AN-68).
-  rule = '3.10.5-fk';
-  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
-  expect(await screen.findByText(t('fieldWork.water.rejected'))).toBeInTheDocument();
-  expect(bodies).toHaveLength(2);
+  const on = ({ request }: { request: Request }) => {
+    if (request.method === 'POST' && request.url.endsWith('/complete')) {
+      void request
+        .clone()
+        .json()
+        .then((body: Record<string, unknown>) => completes.push(body));
+    }
+  };
+  server.events.on('request:start', on);
+  try {
+    const { user } = await openJournal('sahib@shoomla.az');
+    const dialog = await openComplete(user, 'Sİ-016');
+    await user.type(
+      within(dialog).getByLabelText(t('fieldWork.water.hours'), { exact: false }),
+      '4',
+    );
+    const lake = within(dialog).getByRole('combobox', { name: t('fieldWork.water.lake') });
+    await waitFor(() => expect(lake).toBeEnabled());
+    await user.selectOptions(lake, 'none');
+    await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+    // The refused fact says so; the line is completed without it.
+    expect(await screen.findByText(t('fieldWork.water.notSaved'))).toBeInTheDocument();
+    expect(bodies).toEqual([{ farmId: 'f1', lakeId: null, hoursMilli: 4000 }]);
+    expect(completes[0]).not.toHaveProperty('water');
+    await waitFor(() =>
+      expect(within(rowOf('Sİ-016')).getByText(t('fieldWork.water.missing'))).toBeInTheDocument(),
+    );
+  } finally {
+    server.events.removeListener('request:start', on);
+  }
 });
 
 test('detail: a correction keeps the untouched hours and a lake no longer offered', async () => {
@@ -1185,11 +1209,11 @@ test('a harvest inside the PHI waiting time asks a reason and gets the journal c
   ).toBeInTheDocument();
 });
 
-test('a farm in PHI block mode refuses the harvest with 423 R-30', async () => {
+test('PHI never blocks (owner Z-11 b): a 423 on the completion is the period lock, the line stays open', async () => {
   server.use(
     http.post(`${env.apiBaseUrl}/v1/work-entries/:id/complete`, () =>
       HttpResponse.json(
-        { error: { code: 'LOCKED', message: 'PHI block', rule: 'R-30' } },
+        { error: { code: 'LOCKED', message: 'Locked', rule: 'R-52' } },
         { status: 423 },
       ),
     ),
@@ -1206,7 +1230,9 @@ test('a farm in PHI block mode refuses the harvest with 423 R-30', async () => {
   );
   await pickWagePersons(user, dialog);
   await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
-  expect(await screen.findByText(t('fieldWork.phi.blocked'))).toBeInTheDocument();
+  expect(
+    await screen.findByText(t('fieldWork.complete.locked', { date: '26.10.2026' })),
+  ).toBeInTheDocument();
   expect(dialog).toBeInTheDocument();
 });
 
@@ -1598,41 +1624,27 @@ test('a 422 on the agronomy reason before the preview answered opens the box', a
   expect(within(dialog).getByText(t('fieldWork.agronomy.reasonMissing'))).toBeInTheDocument();
 });
 
-// FW-07 (audit; map wiki/prototype/Field Work Complete Materials Logic.md §4, P:4782-4787, P:14934-14935): the
-// fertigation fact is set in the evening on an irrigation line, not fixed by the plan.
+// FW-07 (audit; map wiki/prototype/Field Work Complete Materials Logic.md §4, P:4782-4787, P:14934-14935) under owner
+// Q537 a (Z-25 b, BW8g3): fertigation is the «Fertiqasiya» task; the evening tick and the `fertigation` key are gone.
 
-test('FW-07: an irrigation line asks «Suya gübrə / dərman qatılıb»; on adds the material block and is sent', async () => {
-  const bodies: unknown[] = [];
+test('Q537 a: a plain irrigation line has no fertigation tick, no material block and sends no `fertigation`', async () => {
+  const bodies: Record<string, unknown>[] = [];
   const on = ({ request }: { request: Request }) => {
     if (request.method === 'POST' && request.url.endsWith('/complete')) {
       void request
         .clone()
         .json()
-        .then((body) => bodies.push(body));
+        .then((body: Record<string, unknown>) => bodies.push(body));
     }
   };
   server.events.on('request:start', on);
   try {
     const { user } = await openJournal('sahib@shoomla.az');
     const dialog = await openComplete(user, 'Sİ-016');
-    const fert = within(dialog).getByRole('checkbox', {
-      name: /^Suya gübrə \/ dərman qatılıb/,
-    });
-    expect(fert).not.toBeChecked();
+    expect(
+      within(dialog).queryByRole('checkbox', { name: /^Suya gübrə \/ dərman qatılıb/ }),
+    ).toBeNull();
     expect(within(dialog).queryByText(t('fieldWork.complete.materialsTitle'))).toBeNull();
-    await user.click(fert);
-    expect(
-      await within(dialog).findByText(t('fieldWork.complete.materialsTitle')),
-    ).toBeInTheDocument();
-    // One line from the first batch (P:14935); the dose note is the fertigation one (no tank).
-    await waitFor(() =>
-      expect(within(dialog).getAllByLabelText(t('fieldWork.complete.quantity'))).toHaveLength(1),
-    );
-    // 12 kq on 3,88 ha is inside ±20% of the 3 kq/ha norm, so no dose reason is asked.
-    await user.type(within(dialog).getAllByLabelText(t('fieldWork.complete.quantity'))[0]!, '12');
-    expect(
-      await within(dialog).findByText(t('fieldWork.dose.fertigation', BASE_TERMS)),
-    ).toBeInTheDocument();
     await user.type(
       within(dialog).getByLabelText(t('fieldWork.water.hours'), { exact: false }),
       '4',
@@ -1642,26 +1654,21 @@ test('FW-07: an irrigation line asks «Suya gübrə / dərman qatılıb»; on ad
   } finally {
     server.events.removeListener('request:start', on);
   }
-  expect(bodies[0]).toEqual(expect.objectContaining({ fertigation: true }));
+  expect(bodies[0]).not.toHaveProperty('fertigation');
 });
 
-test('FW-07: a line planned with fertigation starts checked; off clears the material block (P:14935)', async () => {
+test('Q537 a: an old line planned with fertigation asks its material, with no tick', async () => {
   db.workEntries = db.workEntries.map((entry) =>
     entry.docNo === 'Sİ-016' ? { ...entry, fertigation: true } : entry,
   );
   const { user } = await openJournal('sahib@shoomla.az');
   const dialog = await openComplete(user, 'Sİ-016');
-  const fert = within(dialog).getByRole('checkbox', {
-    name: /^Suya gübrə \/ dərman qatılıb/,
-  });
-  expect(fert).toBeChecked();
   expect(
     await within(dialog).findByText(t('fieldWork.complete.materialsTitle')),
   ).toBeInTheDocument();
-  await user.click(fert);
-  await waitFor(() =>
-    expect(within(dialog).queryByText(t('fieldWork.complete.materialsTitle'))).toBeNull(),
-  );
+  expect(
+    within(dialog).queryByRole('checkbox', { name: /^Suya gübrə \/ dərman qatılıb/ }),
+  ).toBeNull();
 });
 
 const useTask = (docNo: string, key: string) => {
@@ -1677,13 +1684,16 @@ const useTask = (docNo: string, key: string) => {
   );
 };
 
-test('FW-07 G-3: the legacy «Fertiqasiya (suvarma+dərman)» asks too and starts ticked (P:14934 legacyTasks)', async () => {
+test('FW-07 G-3: an old line of the legacy «Fertiqasiya (suvarma+dərman)» asks its material, no tick (Q537 a)', async () => {
   useTask('Sİ-016', 'fertigate');
   const { user } = await openJournal('sahib@shoomla.az');
   const dialog = await openComplete(user, 'Sİ-016');
   expect(
-    within(dialog).getByRole('checkbox', { name: /^Suya gübrə \/ dərman qatılıb/ }),
-  ).toBeChecked();
+    await within(dialog).findByText(t('fieldWork.complete.materialsTitle')),
+  ).toBeInTheDocument();
+  expect(
+    within(dialog).queryByRole('checkbox', { name: /^Suya gübrə \/ dərman qatılıb/ }),
+  ).toBeNull();
 });
 
 test('FW-07 G-4: the system task «Fertiqasiya» has no checkbox, no no-material path and refuses without material (P:14933-14940)', async () => {
@@ -1770,15 +1780,6 @@ const materialPicks = (dialog: HTMLElement) =>
     .queryAllByRole('combobox', { name: t('fieldWork.complete.materialPick') })
     .map((input) => (input as HTMLInputElement).value);
 
-test('FW-07 R2-1: the evening tick seeds the first batch of any category (P:14935)', async () => {
-  const names = inventoryFirst();
-  const { user } = await openJournal('sahib@shoomla.az');
-  const dialog = await openComplete(user, 'Sİ-016');
-  await user.click(within(dialog).getByRole('checkbox', { name: /^Suya gübrə \/ dərman qatılıb/ }));
-  await waitFor(() => expect(materialPicks(dialog)).toHaveLength(1));
-  expect(materialPicks(dialog)[0]).toContain(names.other);
-});
-
 test('FW-07 R2-2: the system task without the plan flag opens with no line (P:11027-11030)', async () => {
   inventoryFirst();
   useTask('Sİ-016', 'fertigation');
@@ -1798,7 +1799,7 @@ test('FW-07 R2-3: the legacy task without the plan flag seeds the first batch of
   expect(materialPicks(dialog)[0]).toContain(names.other);
 });
 
-test('FW-07 R2-4: the system task saves the fertigation flag (P:15242)', async () => {
+test('FW-07 R2-4: the system task sends its material and no `fertigation` key (Q537 a; was the flag, P:15242)', async () => {
   useTask('Sİ-016', 'fertigation');
   db.workEntries = db.workEntries.map((entry) =>
     entry.docNo === 'Sİ-016' ? { ...entry, fertigation: true } : entry,
@@ -1827,7 +1828,8 @@ test('FW-07 R2-4: the system task saves the fertigation flag (P:15242)', async (
   } finally {
     server.events.removeListener('request:start', on);
   }
-  expect(bodies[0]).toEqual(expect.objectContaining({ fertigation: true }));
+  expect(bodies[0]).not.toHaveProperty('fertigation');
+  expect(bodies[0]).toEqual(expect.objectContaining({ materials: [expect.any(Object)] }));
 });
 
 // FW-02 / FW-03 (audit; map wiki/prototype/Field Work Journal Logic.md, P:15240, P:14825, P:1404): the FAKT cell.

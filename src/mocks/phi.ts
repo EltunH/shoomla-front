@@ -57,7 +57,7 @@ export function phiOf(entry: WorkEntry): CompletePreview['phi'] {
   const worst = latestWait(entry, (material) => material.phiDays);
   if (!worst) return null;
   const { days, ...wait } = worst.wait;
-  return { ...wait, phiDays: days, mode: 'WARN' };
+  return { ...wait, phiDays: days };
 }
 
 /** Drip and canal water do not wash the leaves (prototype P:14845: damla / damcı / kanal / arx). */

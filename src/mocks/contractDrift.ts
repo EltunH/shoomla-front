@@ -409,6 +409,19 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'pending',
     note: 'the plan drawer’s live figures (heads, day wage, shares, line totals, busy machine, re-entry, day-over) while typing (BW8g2, AN-52, AN-65, AN-74); the body is the plan’s (`CreateWorkPlanRequestDTO` without `clientUuid`); a refused preview leaves «—» and the save works, the backend computes on save: BR-08',
   },
+  {
+    op: 'POST /v1/work-entries/{id}/complete-preview',
+    kind: 'route',
+    slice: 'pending',
+    note: 'the complete dialog’s live figures (harvest total, norm, stock, dose, piece pay, fuel balance, driver pay, PHI / re-entry / agronomy / season gates) while typing (BW8g3, AN-57, AN-61, AN-64, AN-66, AN-70, AN-71); the body is the completion’s fact, materials, piece, fuel and hours keys; a refused preview leaves «—» and blocks nothing, the backend’s refusals decide on save: BR-08',
+  },
+  {
+    op: 'POST /v1/work-entries/{id}/complete',
+    key: 'agronomyReason',
+    kind: 'body',
+    slice: 'pending',
+    note: 'the reason for a spray that differs from the agronomist’s recommendation, asked only when the mock preview names the difference (BW8g3, owner Q541 b, Z-28); the real backend has no preview and no recommendation data, so the gate never opens there and the key is never sent: AN-75 (owner data first, no BR)',
+  },
   // BW8g: field work / attendance
   {
     op: 'DELETE /v1/work-entries/{id}/phi-resolution',
@@ -428,40 +441,6 @@ export const contractDrift: readonly ContractDrift[] = [
     kind: 'route',
     slice: 'BW8g',
     note: 'not in the contract (AN-201)',
-  },
-  {
-    op: 'POST /v1/work-entries/{id}/complete',
-    key: 'fertigation',
-    kind: 'body',
-    slice: 'BW8g',
-    note: 'body key `fertigation` is not in the request DTO',
-  },
-  {
-    op: 'POST /v1/work-entries/{id}/complete',
-    key: 'piece',
-    kind: 'body',
-    slice: 'BW8g',
-    note: 'body key `piece` is not in the request DTO',
-  },
-  {
-    op: 'POST /v1/work-entries/{id}/complete',
-    key: 'reEntryReason',
-    kind: 'body',
-    slice: 'BW8g',
-    note: 'body key `reEntryReason` is not in the request DTO',
-  },
-  {
-    op: 'POST /v1/work-entries/{id}/complete',
-    key: 'water',
-    kind: 'body',
-    slice: 'BW8g',
-    note: 'body key `water` is not in the request DTO',
-  },
-  {
-    op: 'POST /v1/work-entries/{id}/complete-preview',
-    kind: 'route',
-    slice: 'BW8g',
-    note: 'not in the contract',
   },
   {
     op: 'PUT /v1/work-entries/{id}/phi-resolution',

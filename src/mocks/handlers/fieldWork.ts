@@ -253,9 +253,13 @@ function attendanceGate(body: Plan) {
   return { violation, dayOver, items };
 }
 const harvestBody = z.array(z.object({ varietyId: z.string(), quantityGram: z.number().int() }));
+/**
+ * `CompleteWorkEntryRequestDTO` (BW8g3): the flat piece keys, `reiReason`; no fertigation tick (owner Q537 a) or water
+ * fact (Q538 a: `PUT …/water`); `agronomyReason` the mock's own (owner Q541 b, `pending` AN-75).
+ */
+const rowRangeBody = z.object({ fromRow: z.number().int(), toRow: z.number().int() });
 const completeBody = z.object({
   farmId: z.string(),
-  fertigation: z.boolean().optional(),
   actualMilli: z.number().int().min(0).optional(),
   outcome: z.enum(['COMPLETED', 'PARTIAL']).optional(),
   harvest: harvestBody.optional(),
@@ -269,23 +273,19 @@ const completeBody = z.object({
     )
     .optional(),
   noMaterialReason: z.string().optional(),
-  piece: z
-    .object({
-      mode: z.enum(['CREW', 'EACH']),
-      rows: z.array(z.object({ name: z.string(), quantityMilli: z.number().int() })).optional(),
-      rowRanges: z
-        .array(z.object({ fromRow: z.number().int(), toRow: z.number().int() }))
-        .optional(),
-      treesOverride: z.number().int().min(0).optional(),
-    })
+  pieceSplit: z
+    .array(z.object({ label: z.string().trim().min(1), quantityMilli: z.number().int().min(1) }))
+    .min(1)
     .optional(),
+  pieceRowRanges: z.array(rowRangeBody).min(1).optional(),
+  pieceTrees: z.number().int().min(1).optional(),
   solutionMilli: z.number().int().min(0).optional(),
   tankCount: z.number().int().min(0).optional(),
   doseReason: z.string().optional(),
   belowNormReason: z.string().optional(),
   harvestDoneReason: z.string().optional(),
   phiReason: z.string().optional(),
-  reEntryReason: z.string().optional(),
+  reiReason: z.string().optional(),
   agronomyReason: z.string().optional(),
   lateReason: z.string().optional(),
   attendeeIds: z.array(z.string()),
@@ -296,7 +296,6 @@ const completeBody = z.object({
   note: z.string().optional(),
   machineHoursMilli: z.number().int().min(0).optional(),
   fuel: z.object({ tankId: z.string(), litresMilli: z.number().int().min(1) }).optional(),
-  water: z.object({ lakeId: z.string().nullable(), hoursMilli: z.number().int() }).optional(),
 });
 const previewCompleteBody = completeBody.pick({
   farmId: true,
@@ -305,7 +304,9 @@ const previewCompleteBody = completeBody.pick({
   materials: true,
   solutionMilli: true,
   tankCount: true,
-  piece: true,
+  pieceSplit: true,
+  pieceRowRanges: true,
+  pieceTrees: true,
   fuel: true,
   machineHoursMilli: true,
 });
@@ -1117,19 +1118,23 @@ function materialFigures(
   return { invalid, takes, stockShort, dose };
 }
 
+type PieceKeys = Pick<z.infer<typeof completeBody>, 'pieceSplit' | 'pieceRowRanges' | 'pieceTrees'>;
+/** The flat piece keys (openapi) as the pay rule reads them: a split is «hər işçiyə ayrıca». */
+const pieceBodyOf = (body: PieceKeys) => ({
+  mode: body.pieceSplit ? ('EACH' as const) : ('CREW' as const),
+  rows: body.pieceSplit?.map((line) => ({ name: line.label, quantityMilli: line.quantityMilli })),
+  rowRanges: body.pieceRowRanges,
+  treesOverride: body.pieceTrees,
+});
+
 /** Piece pay of a line (AN-53); null for a day-wage line. Money is masked like the wage. */
-function pieceOf(
-  entry: WorkEntry,
-  factMilli: number | undefined,
-  body: { piece?: z.infer<typeof completeBody>['piece'] },
-  money: boolean,
-) {
+function pieceOf(entry: WorkEntry, factMilli: number | undefined, body: PieceKeys, money: boolean) {
   if (entry.payMode !== 'PIECE') return null;
   const result = piecePay(
     entry,
     factMilli ?? 0,
     parcelOf(entry.parcelId, entry.farmId),
-    body.piece,
+    pieceBodyOf(body),
   );
   return money
     ? result
@@ -1167,6 +1172,79 @@ function waterOf(farmId: string, water: { lakeId: string | null; hoursMilli: num
     });
   }
   return { lakeId: lake?.id ?? null, lakeName: lake?.name ?? null, hoursMilli: water.hoursMilli };
+}
+
+/**
+ * The piece keys a line refuses (BE work-completion.service.ts:404-484, 952-979), in the backend's order: the rows
+ * worked inside the parcel and the target and as many as the fact's rows, a hand count no more than the trees there,
+ * a split in rows no more than the target's / parcel's rows, the count never with a split. Null = they hold.
+ */
+function pieceViolation(entry: WorkEntry, factMilli: number, body: PieceKeys) {
+  const refused = (rule: string, details: Record<string, unknown>) =>
+    apiError(422, 'VALIDATION', 'The piece keys do not hold', { rule, details });
+  const parcel = parcelOf(entry.parcelId, entry.farmId);
+  const isTree = entry.pieceUnit === 'TREE';
+  const sent = (['pieceRowRanges', 'pieceTrees', 'pieceSplit'] as const).find(
+    (key) => body[key] !== undefined,
+  );
+  if (sent && factMilli === 0) return refused('3.6.5-piece-rate', { field: sent });
+  if (!isTree && (body.pieceRowRanges || body.pieceTrees !== undefined)) {
+    return refused('3.6.5-piece-rate', {
+      field: body.pieceRowRanges ? 'pieceRowRanges' : 'pieceTrees',
+    });
+  }
+  if (body.pieceSplit && body.pieceTrees !== undefined) {
+    return refused('3.6.5-piece-rate', { field: 'pieceSplit' });
+  }
+  const target = entry.rowRanges?.length ? entry.rowRanges : null;
+  const rowCount = parcel?.rowCount ?? 0;
+  const rowsOf = (ranges: { fromRow: number; toRow: number }[]) =>
+    ranges.reduce((sum, range) => sum + range.toRow - range.fromRow + 1, 0);
+  const given = body.pieceRowRanges
+    ? [...body.pieceRowRanges].sort((a, b) => a.fromRow - b.fromRow)
+    : null;
+  if (
+    given?.some(
+      (range, index) =>
+        range.fromRow < 1 ||
+        range.toRow < range.fromRow ||
+        range.toRow > rowCount ||
+        (index > 0 && range.fromRow <= (given[index - 1]?.toRow ?? 0)),
+    )
+  ) {
+    return refused('3.6.5-rows', { field: 'pieceRowRanges', rowCount });
+  }
+  if (
+    given &&
+    target &&
+    !given.every((range) =>
+      target.some((run) => run.fromRow <= range.fromRow && range.toRow <= run.toRow),
+    )
+  ) {
+    return refused('3.6.5-rows', { field: 'pieceRowRanges', rowRanges: target });
+  }
+  if (given && rowsOf(given) * 1000 !== factMilli) {
+    return refused('3.6.5-piece-rows', { field: 'pieceRowRanges', factRows: factMilli / 1000 });
+  }
+  const perRow = rowCount > 0 ? (parcel?.treeCount ?? 0) / rowCount : 0;
+  const maxTrees = target ? Math.round(rowsOf(target) * perRow) : (parcel?.treeCount ?? 0);
+  if (isTree && body.pieceTrees !== undefined && body.pieceTrees > maxTrees) {
+    return refused('3.6.5-piece-rate', { field: 'pieceTrees', max: maxTrees });
+  }
+  const splitMilli = (body.pieceSplit ?? []).reduce((sum, line) => sum + line.quantityMilli, 0);
+  if (isTree && body.pieceSplit && splitMilli > maxTrees * 1000) {
+    return refused('3.6.5-piece-rate', { field: 'pieceSplit', max: maxTrees });
+  }
+  const workRows = target ? rowsOf(target) : rowCount;
+  if (
+    !isTree &&
+    body.pieceSplit &&
+    taskOf(entry.taskTypeId, entry.farmId)?.unit === 'cərgə' &&
+    splitMilli > workRows * 1000
+  ) {
+    return refused('3.6.5-piece-rate', { field: 'pieceSplit', maxMilli: workRows * 1000 });
+  }
+  return null;
 }
 
 const findEntry = (id: unknown, farmId: string | null) =>
@@ -1830,9 +1908,32 @@ export const fieldWorkHandlers = [
         );
       }
     } else if (!isObservation && body.data.actualMilli === undefined) {
-      return field('actual', 'The actual quantity is required');
-    } else if (rowsCheck(found, body.data.actualMilli)) {
-      return field('actual', 'Rows must be whole and within the parcel', 'rows-over');
+      return field('actualMilli', 'A measured task closes with its quantity', '3.6.5-fact');
+    } else {
+      // R-56 (BE :1008-1011): whole rows, no more than the target's / parcel's.
+      const rows = rowsCheck(found, body.data.actualMilli);
+      if (rows) {
+        return apiError(422, 'VALIDATION', 'Rows must be whole and within the parcel', {
+          rule: 'R-56',
+          details: {
+            field: 'actualMilli',
+            ...(rows.issue === 'OVER' ? { maxMilli: rows.full.quantityMilli } : {}),
+          },
+        });
+      }
+    }
+    // A driver paid by the day or hour is no attendee (BE :175-183, 3.6.5-crew).
+    const notMonthly = body.data.attendeeIds.findIndex((id) =>
+      EMPLOYEES.some(
+        (person) => person.id === id && (person.payMode === 'HOURLY' || person.payMode === 'DAILY'),
+      ),
+    );
+    if (notMonthly >= 0) {
+      return field(
+        `attendeeIds[${String(notMonthly)}]`,
+        'An attendee is a monthly employee: a driver paid by the day or hour is owed by its own rows',
+        '3.6.5-crew',
+      );
     }
     // R-07f on a closed season (backend branch `w4b-maya`, PM:243); the mock asks it for every task type (AN-77).
     const gates = seasonGates(
@@ -1852,30 +1953,47 @@ export const fieldWorkHandlers = [
       );
     }
     if (gates.harvestDone && !reasonOk(body.data.harvestDoneReason)) {
-      return field('harvestDoneReason', 'A variety marked harvest done: a reason is required');
+      return apiError(422, 'VALIDATION', 'A variety marked harvest done: a reason is required', {
+        rule: 'R-07g',
+        details: { field: 'harvestDoneReason', varietyIds: gates.harvestDone.varietyIds },
+      });
     }
-    // R-30: a warning that needs a reason (Q32); a farm in block mode answers 423 instead (S6:107, never seeded).
+    // R-30: a warning that needs a reason (Q32), never a block (Z-11 b); the safe day and the materials (BE :586).
     const phi = isHarvest ? phiOf(found) : null;
-    if (phi?.mode === 'BLOCK') {
-      return apiError(423, 'LOCKED', 'Harvest inside the PHI waiting time', { rule: 'R-30' });
-    }
     if (phi && !reasonOk(body.data.phiReason)) {
-      return field(
-        'phiReason',
+      return apiError(
+        422,
+        'VALIDATION',
         'Harvest inside the PHI waiting time: a reason is required',
-        'R-30',
+        {
+          rule: 'R-30',
+          details: {
+            field: 'phiReason',
+            safeOn: phi.safeFrom,
+            materialIds: [materialIdOf(phi.materialName, found.farmId)],
+          },
+        },
       );
     }
-    // Re-entry / wash (AN-74, Q33): a warning with its own reason and flag; the rule id is not specified (BH:193).
+    // R-62 re-entry / wash (AN-74, Q33): a warning with its own reason and flag (BE :704).
     const reEntry = reEntryOf(found);
-    if (reEntry && !reasonOk(body.data.reEntryReason)) {
-      return field('reEntryReason', 'Work inside the re-entry time: a reason is required');
+    if (reEntry && !reasonOk(body.data.reiReason)) {
+      return apiError(422, 'VALIDATION', 'Work inside the re-entry time: a reason is required', {
+        rule: 'R-62',
+        details: {
+          field: 'reiReason',
+          kind: reEntry.kind,
+          safeOn: reEntry.safeFrom,
+          materialIds: [materialIdOf(reEntry.materialName, found.farmId)],
+        },
+      });
     }
     const materials = isObservation ? [] : (body.data.materials ?? []);
-    // FW-07: the evening fact overrides the plan's fertigation flag on an irrigation line (AN-142); the system task
-    // «Fertiqasiya» is always fertigation and never completes without material (AN-143, P:15220).
+    // Fertigation is its task (owner Q537 a): the system «Fertiqasiya» never completes without material (AN-143,
+    // P:15220); an old legacy line or one planned with the flag keeps it.
     const isFertSys = taskType?.systemKey === 'FERTIGATION';
-    const fertigation = isFertSys || (body.data.fertigation ?? found.fertigation);
+    const fertigation =
+      isFertSys || taskType?.systemKey === 'LEGACY_FERTIGATION' || found.fertigation;
     const needsMaterial = !isObservation && ((taskType?.needsMaterial ?? false) || fertigation);
     if (isFertSys && materials.length === 0) {
       return field('noMaterialReason', 'Fertigation needs its fertilizer / pesticide use');
@@ -1899,7 +2017,24 @@ export const fieldWorkHandlers = [
       return apiError(422, 'VALIDATION', 'Unknown material or batch', { rule: '3.10.5-fk' });
     }
     if (figures.dose?.deviation && !reasonOk(body.data.doseReason)) {
-      return field('doseReason', 'The dose is off the norm: a reason is required', 'R-36');
+      // R-36 names the materials off their label (BE :569).
+      const off = figures.dose.rows.filter(
+        (row) => row.check === 'DEVIATION' || row.check === 'OVER_SOLUTION',
+      );
+      return apiError(422, 'VALIDATION', 'The dose is off the norm: a reason is required', {
+        rule: 'R-36',
+        details: {
+          field: 'doseReason',
+          materialIds: [
+            ...new Set(
+              off.flatMap((row) => {
+                const batch = db.stockBatches.find((item) => item.id === row.batchId);
+                return batch ? [batch.materialId] : [];
+              }),
+            ),
+          ],
+        },
+      });
     }
     const fact = factOf(isHarvest, body.data);
     const norm = !isObservation && fact !== undefined ? normCheck(found, fact) : null;
@@ -1910,24 +2045,34 @@ export const fieldWorkHandlers = [
     const operator = role === 'OPERATOR';
     const piece = pieceOf(found, fact, body.data, true);
     if (piece) {
-      const rows = body.data.piece?.mode === 'EACH' ? (body.data.piece.rows ?? []) : [];
-      if (
-        body.data.piece?.mode === 'EACH' &&
-        (rows.length === 0 || rows.some((row) => !row.name.trim() || row.quantityMilli <= 0))
-      ) {
-        return field('piece', 'Every worker row needs a name and a quantity');
+      const violation = pieceViolation(found, fact ?? 0, body.data);
+      if (violation) return violation;
+      // P:15224: work done is paid more than 0 qəpik (BE :979, the field that set the quantity).
+      if (piece.zeroPay) {
+        return field(
+          body.data.pieceSplit
+            ? 'pieceSplit'
+            : body.data.pieceTrees !== undefined
+              ? 'pieceTrees'
+              : 'actualMilli',
+          'Work was done but the pay is 0',
+          '3.6.5-piece-amount',
+        );
       }
-      if (piece.zeroPay) return field('piece', 'Work was done but the pay is 0', 'piece-zero');
     }
     const hasWage = piece ? (piece.amount ?? 0) > 0 : (found.wageShare ?? 0) > 0;
     const wageStatus = hasWage ? (operator ? 'PAYABLE' : (body.data.wageStatus ?? null)) : null;
+    // R-26 (BE :1046-1060), one field at a time in the backend's order.
     if (hasWage && !operator) {
-      if (
-        !wageStatus ||
-        !body.data.assignedById ||
-        (wageStatus === 'PAID' && !body.data.paidById)
-      ) {
-        return field('wage', 'Wage status and persons are required', 'R-26');
+      if (!wageStatus) return field('wageStatus', 'A row with a wage is paid or owed', 'R-26');
+      if (!body.data.assignedById) {
+        return field('assignedById', 'A wage names who ordered the work', 'R-26');
+      }
+      if (wageStatus === 'PAID' && !body.data.paidById) {
+        return field('paidById', 'A paid wage names who paid it', 'R-26');
+      }
+      if (wageStatus === 'PAYABLE' && body.data.paidById) {
+        return field('paidById', 'Nobody pays an owed wage yet', 'R-26');
       }
     }
     // Motor-hours and fuel only on a line with a machine; ≤ 24 h per line (S12:264, S12:305-315).
@@ -1937,7 +2082,7 @@ export const fieldWorkHandlers = [
       (!found.machineId || machineHoursMilli > MAX_HOURS_MILLI)
     ) {
       return field(
-        'machineHours',
+        'machineHoursMilli',
         'Motor-hours need a machine and are at most 24 h',
         '3.12.5-hours',
       );
@@ -1948,9 +2093,6 @@ export const fieldWorkHandlers = [
     }
     const tank = fuel ? tankOf(fuel.tankId, found.farmId) : undefined;
     if (fuel && !tank) return apiError(422, 'VALIDATION', 'Unknown tank', { rule: '3.10.5-fk' });
-    // Irrigation writes its water fact, hours required (AN-68); other work has none.
-    const water = isIrrigation(found) ? waterOf(found.farmId, body.data.water) : null;
-    if (water instanceof Response) return water;
     const available = tank ? tankBalance(tank.id, db.fuelIssues) : 0;
     if (fuel && fuel.litresMilli > available) {
       return apiError(409, 'STOCK_INSUFFICIENT', 'Not enough fuel in the tank', {
@@ -2061,7 +2203,7 @@ export const fieldWorkHandlers = [
       },
       reEntry: reEntry && {
         kind: reEntry.kind,
-        reason: body.data.reEntryReason?.trim() ?? '',
+        reason: body.data.reiReason?.trim() ?? '',
         safeOn: reEntry.safeFrom,
         materialName: reEntry.materialName,
         sprayedOn: reEntry.sprayedOn,
@@ -2075,31 +2217,31 @@ export const fieldWorkHandlers = [
       wageDocNo,
       machineHoursMilli: machineHoursMilli ?? null,
       driverPay: driver && { ...driver.pay, financeDocNo },
-      water,
       ...(piece
         ? {
             wageTotal: piece.amount,
             wageShare: piece.amount,
             piece: {
-              mode: body.data.piece?.mode ?? 'CREW',
+              mode: body.data.pieceSplit ? 'EACH' : 'CREW',
               payQuantityMilli: piece.payQuantityMilli,
               // Each worker's amount is the backend's: quantity × rate (AN-145, inferred).
-              rows:
-                body.data.piece?.mode === 'EACH'
-                  ? (body.data.piece.rows ?? []).map((row) => ({
-                      ...row,
-                      amount:
-                        found.pieceRate === null
-                          ? null
-                          : Math.round((row.quantityMilli * found.pieceRate) / 1000),
-                    }))
-                  : [],
-              rowRanges: body.data.piece?.rowRanges ?? null,
+              rows: (body.data.pieceSplit ?? []).map((line) => ({
+                name: line.label,
+                quantityMilli: line.quantityMilli,
+                amount:
+                  found.pieceRate === null
+                    ? null
+                    : Math.round((line.quantityMilli * found.pieceRate) / 1000),
+              })),
+              rowRanges: body.data.pieceRowRanges ?? null,
             },
           }
         : {}),
     };
     db.workEntries = db.workEntries.map((item) => (item.id === found.id ? completed : item));
+    // Its water fact comes next, by its own write (owner Q538 a).
+    const completer = userFromRequest(request)?.id;
+    if (isIrrigation(completed) && completer) db.waterDue.set(found.id, completer);
     return ok(served(completed, request));
   }),
 
@@ -2141,15 +2283,22 @@ export const fieldWorkHandlers = [
     return ok(served(updated, request, undefined, false));
   }),
 
-  // Write or correct the water fact after completion (AN-68, P:15315); Sahib and Menecer (owner Q30 b); a
-  // correction needs a reason.
+  // Write or correct the water fact after completion (AN-68, P:15315; `pending` BR-45): Sahib and Menecer (owner
+  // Q30 b), a correction with a reason; the completer writes the first fact of the line it just completed, Operator
+  // included (owner Q538 a: the completion has no water key).
   http.put(`${v1}/work-entries/:id/water`, async ({ request, params: route }) => {
-    const denied = await guard(request, MANAGERS);
+    const denied = await guard(request, PLANNERS);
     if (denied) return denied;
     const body = waterBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const found = findEntry(route.id, body.data.farmId);
     if (!found) return apiError(404, 'NOT_FOUND', 'Work entry not found');
+    const isFirstByCompleter =
+      found.water === null && db.waterDue.get(found.id) === userFromRequest(request)?.id;
+    if (!isFirstByCompleter) {
+      const notManager = await guard(request, MANAGERS, { farmId: found.farmId });
+      if (notManager) return notManager;
+    }
     if (found.status !== 'COMPLETED' && found.status !== 'PARTIAL') {
       return apiError(409, 'STALE_UPDATE', 'Only a completed line has a water fact');
     }
@@ -2167,6 +2316,7 @@ export const fieldWorkHandlers = [
       });
     }
     const updated: WorkEntry = { ...found, water };
+    db.waterDue.delete(found.id);
     db.workEntries = db.workEntries.map((item) => (item.id === found.id ? updated : item));
     return ok(served(updated, request, undefined, false));
   }),

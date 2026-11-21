@@ -2470,11 +2470,12 @@
       "noStock": "This farm has no material in stock — no use can be entered; use «Complete without material».",
       "materialsNote": "Use comes straight out of stock from the chosen batch (price shown, oldest first by default — FIFO) and goes into the cost of this {{Term}}.",
       "locked": "This work's date ({{date}}) is in a locked period — the Owner must unlock it to complete the work (use / harvest would change that period's cost).",
-      "fertigation": "Fertilizer / pesticide added to the water (fertigation)",
-      "fertigationSub": "When ticked, the material use is required — it leaves the store and goes into the cost of this {{Term}}.",
       "fertSysGate": "Fertigation — the fertilizer / pesticide added to the water must be recorded (required). Only fertilizers and pesticides are listed.",
       "fertSysNoStock": "This orchard has no fertilizer / pesticide in store — fertigation cannot be recorded. Receive fertilizer first; irrigation without fertilizer is recorded in «Irrigation & Ponds».",
-      "fertSysRefuse": "Fertigation — the fertilizer / pesticide use is required. Irrigation without fertilizer is recorded in «Irrigation & Ponds»."
+      "fertSysRefuse": "Fertigation — the fertilizer / pesticide use is required. Irrigation without fertilizer is recorded in «Irrigation & Ponds».",
+      "wageStatusMissing": "Choose «Paid» or «Payable».",
+      "hardCapRetro": "This payment takes a day’s cash balance below zero between the work date ({{date}}) and today — choose «Payable» or record a cash-in first.",
+      "attendeeNotMonthly": "{{name}} is not a monthly employee (paid by the day / hour) — remove them from the attendees."
     },
     "machine": {
       "machine": "Machine (self-propelled)",
@@ -2559,16 +2560,16 @@
       "planItem": "{{parcel}} · {{task}}: «{{name}}» sprayed on {{sprayed}}, re-entry for {{mode}} work {{days}} days — safe from {{safe}}",
       "planBanner": "RE-ENTRY WARNING — {{items}}. The plan can be saved; workers must not enter without protective clothing. Completion will ask for a reason.",
       "savedItem": "{{parcel}} · {{task}}: re-entry for {{kind}} is safe from {{safe}}",
-      "savedBanner": "RE-ENTRY WARNING — {{items}}. The plan is saved; workers must not enter without protective clothing. Completion will ask for a reason."
+      "savedBanner": "RE-ENTRY WARNING — {{items}}. The plan is saved; workers must not enter without protective clothing. Completion will ask for a reason.",
+      "warnRefusal": "RE-ENTRY WARNING: {{names}} — {{mode}} work is safe from {{safe}}. Write a reason — it does not block the record.",
+      "washRefusal": "IRRIGATION WARNING: overhead irrigation can wash {{names}} off — safe from {{safe}}. Write a reason — it does not block the record."
     },
     "phi": {
       "warn": "PHI WARNING: «{{name}}» was sprayed on this {{Term}} on {{sprayed}}, the waiting time is {{days}} days — safe harvest starts on {{safe}}. Write a reason — it does not block the record; it is a residue (MRL) risk for sales / export.",
-      "blockedWarn": "PHI BLOCK: «{{name}}» was sprayed on this {{Term}} on {{sprayed}}, the waiting time is {{days}} days — this orchard records no harvest before {{safe}}.",
       "warnServer": "PHI WARNING: the harvest happens before a preparation's waiting time ended. Write a reason — it does not block the record; it is a residue (MRL) risk for sales / export.",
       "reason": "Reason for harvesting inside the PHI",
       "reasonPlaceholder": "Reason for harvesting inside the PHI * — e.g. goes to juice only, MRL test done",
       "reasonMissing": "Not completed — write a reason for harvesting before the PHI ended.",
-      "blocked": "Not completed — this orchard runs PHI in block mode: no harvest before the waiting time ends.",
       "detail": "Harvest inside the PHI — «{{name}}» sprayed on {{sprayed}}, safe from {{safe}}; reason: {{reason}}",
       "detailOpen": " · sales will warn",
       "detailResolved": " · RESOLVED: {{reason}} ({{by}}, {{at}})",
@@ -2582,7 +2583,8 @@
       "resolveConfirm": "Confirm",
       "reasonShort": "Write a reason (at least 5 characters) — e.g. «lot sold separately», «discarded», «test №…».",
       "resolved": "PHI lot resolved — sales will not warn",
-      "undone": "The PHI warning is active again"
+      "undone": "The PHI warning is active again",
+      "warnRefusal": "PHI WARNING: {{names}} — safe harvest starts on {{safe}}. Write a reason — it does not block the record; it is a residue (MRL) risk for sales / export."
     },
     "water": {
       "title": "Water — how much was given in this irrigation",
@@ -2606,7 +2608,8 @@
       "reasonPlaceholder": "reason, e.g. wrong hours entered",
       "saved": "Water fact recorded",
       "lakeUnavailable": "{{name}} (no longer available)",
-      "rejected": "The water fact was not saved — the lake or the work does not fit it. Refresh the list and check again."
+      "rejected": "The water fact was not saved — the lake or the work does not fit it. Refresh the list and check again.",
+      "notSaved": "The water fact was not saved — the work is completed; the Owner or the Manager writes the water from the record’s detail."
     },
     "plan": {
       "title": "New operation",
@@ -2805,7 +2808,8 @@
       "deviationServer": "The dose is off the norm — a reason is required; the journal shows a «dose off» flag.",
       "reason": "Reason * — e.g. heavy infestation, agronomist instruction",
       "reasonMissing": "The dose is off the norm — enter a reason (at least 3 characters).",
-      "note": "The norm is the label value in the catalogue. ml/100L · g/100L norms are checked when the working solution is entered; L/ha · kg/ha norms use the {{Term}} area — if the record names rows, only those rows count. A deviation does not block the record — the reason shows in the journal."
+      "note": "The norm is the label value in the catalogue. ml/100L · g/100L norms are checked when the working solution is entered; L/ha · kg/ha norms use the {{Term}} area — if the record names rows, only those rows count. A deviation does not block the record — the reason shows in the journal.",
+      "deviationRefusal": "A dose is off its label norm: {{list}}. A reason is required — it does not block the record; the journal shows a «dose off» flag."
     },
     "doseUnit": {
       "ML_PER_100L": "ml/100L",
@@ -2845,7 +2849,12 @@
       "wageTitle": "PAY (PIECE)",
       "byPiece": "By the piece",
       "splitEach": "split between {{count}} workers",
-      "rateShort": "{{rate}} ₼/{{unit}}"
+      "rateShort": "{{rate}} ₼/{{unit}}",
+      "rowsOutside": "The rows must lie within rows 1–{{count}} of this {{Term}} and not overlap.",
+      "rowsTarget": "The rows must lie inside the target rows ({{rows}}).",
+      "rowsFact": "The rows typed must be the fact’s {{count}} rows.",
+      "treesMax": "The trees to pay cannot be more than {{max}}.",
+      "splitMax": "The workers’ sum cannot be more than {{max}}."
     }
   },
   "materials": {

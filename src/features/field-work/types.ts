@@ -84,51 +84,15 @@ export type CreatePlanRequest = ApiBody<'/v1/work-entries', 'post'>;
 /** The same body without the retry key and the reason: the preview's (AN-52, `pending` BR-08). */
 export type PlanRequest = Omit<CreatePlanRequest, 'clientUuid' | 'dayOverReason'>;
 
-/** POST /v1/work-entries/{id}/complete (PF F-h..F-m). */
-export type CompleteRequest = {
-  farmId: string;
-  /** The evening fertigation fact of an irrigation line (FW-07, P:15242 `fert`; AN-142, inferred). */
-  fertigation?: boolean;
-  actualMilli?: number;
-  outcome?: 'COMPLETED' | 'PARTIAL';
-  harvest?: { varietyId: string; quantityGram: number }[];
-  /** `batchId` given = that batch (specific identification), else FIFO (PF F-i). */
-  materials?: { materialId: string; batchId?: string; quantityMilli: number }[];
-  noMaterialReason?: string;
-  /** Piece pay split (AN-53): whole brigade or per worker; rows / trees refine a tree-paid line. */
-  piece?: {
-    mode: 'CREW' | 'EACH';
-    rows?: { name: string; quantityMilli: number }[];
-    rowRanges?: { fromRow: number; toRow: number }[];
-    treesOverride?: number;
-  };
-  solutionMilli?: number;
-  /** Tanks of the spray: the per-tank hint, and stored for the detail's dose line (P:15242 `tankN`, AN-163). */
-  tankCount?: number;
-  doseReason?: string;
-  belowNormReason?: string;
-  /** A split variety is marked «yığım bitdi» (AN-76): reason ≥ 3. */
-  harvestDoneReason?: string;
-  /** Harvest before the PHI waiting time ended (R-30, AN-72): reason ≥ 3. */
-  phiReason?: string;
-  /** Work before a spray's re-entry / wash time ended (AN-74): reason ≥ 3. */
-  reEntryReason?: string;
-  /** Material use differs from the linked recommendation (AN-75): reason ≥ 3. */
-  agronomyReason?: string;
-  /** The work date falls into a closed season (R-07f): reason ≥ 3, the note text (Q35). */
-  lateReason?: string;
-  attendeeIds: string[];
-  wageStatus?: 'PAID' | 'PAYABLE';
+/**
+ * `POST /v1/work-entries/{id}/complete` (openapi `CompleteWorkEntryRequestDTO`, BW8g3): the piece pay as `pieceSplit` /
+ * `pieceRowRanges` / `pieceTrees`, the re-entry reason as `reiReason`; no fertigation tick (owner Q537 a) and no water
+ * fact (Q538 a: `PUT …/water` after the 200). `agronomyReason` is the mock's only (owner Q541 b, `pending` AN-75).
+ */
+export type CompleteRequest = Omit<ApiBody<'/v1/work-entries/{id}/complete', 'post'>, 'isCapex'> & {
+  /** openapi `default: false` (generated as required): left out with no wage. */
   isCapex?: boolean;
-  assignedById?: string;
-  paidById?: string;
-  note?: string;
-  /** Only on a line with a machine: hours × 1000, at most 24 000 (S12:264). */
-  machineHoursMilli?: number;
-  /** Auto fuel issue `YN-` on the plan day, linked to the line and parcel (S12:278-280). */
-  fuel?: { tankId: string; litresMilli: number };
-  /** Irrigation water fact, required for the IRRIGATION group (AN-68): lake or null («göl yoxdur»), hours × 1000. */
-  water?: { lakeId: string | null; hoursMilli: number };
+  agronomyReason?: string;
 };
 
 /** PUT /v1/work-entries/{id}/phi-resolution (AN-73): the Sahib marks a PHI harvest lot handled; reason ≥ 5. */
@@ -143,8 +107,8 @@ export type WaterRequest = {
 };
 
 /**
- * POST /v1/work-entries/{id}/complete-preview (AN-57, AN-61, AN-64, AN-66); `tankCount` feeds the per-tank hint,
- * `machineHoursMilli` the hourly driver pay.
+ * POST /v1/work-entries/{id}/complete-preview (AN-57, AN-61, AN-64, AN-66; `pending` BR-08): the completion's own
+ * keys; `tankCount` feeds the per-tank hint, `machineHoursMilli` the hourly driver pay.
  */
 export type CompletePreviewRequest = Pick<
   CompleteRequest,
@@ -154,7 +118,9 @@ export type CompletePreviewRequest = Pick<
   | 'materials'
   | 'solutionMilli'
   | 'tankCount'
-  | 'piece'
+  | 'pieceSplit'
+  | 'pieceRowRanges'
+  | 'pieceTrees'
   | 'fuel'
   | 'machineHoursMilli'
 >;

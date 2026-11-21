@@ -8,12 +8,10 @@ type CompleteSprayGateProps = {
   register: UseFormRegister<CompleteFormValues>;
   errors: FieldErrors<CompleteFormValues>;
   name: 'phiReason' | 'reEntryReason';
-  /** The warning, built from the preview's answer (preparation, spray day, waiting time, safe day). */
+  /** The warning, built from the preview's answer or the refusal's `details` (preparation, safe day). */
   text: string;
   label: string;
   placeholder: string;
-  /** False in PHI block mode: there is no reason path, the box only says why. */
-  hasInput: boolean;
 };
 
 /**
@@ -27,7 +25,6 @@ export function CompleteSprayGate({
   text,
   label,
   placeholder,
-  hasInput,
 }: CompleteSprayGateProps) {
   const fieldError = useFieldError();
   const error = errors[name];
@@ -37,21 +34,17 @@ export function CompleteSprayGate({
         <ShieldAlert aria-hidden className="mt-px size-[15px] shrink-0 text-warning" />
         {text}
       </p>
-      {hasInput && (
-        <>
-          <Input
-            {...register(name)}
-            aria-label={label}
-            aria-invalid={Boolean(error)}
-            placeholder={placeholder}
-            className="mt-2 rounded-[8px] border-warning-border px-[10px] py-0 text-body"
-          />
-          {error && (
-            <p role="alert" className="mt-1.5 text-label text-danger-strong">
-              {fieldError(error)}
-            </p>
-          )}
-        </>
+      <Input
+        {...register(name)}
+        aria-label={label}
+        aria-invalid={Boolean(error)}
+        placeholder={placeholder}
+        className="mt-2 rounded-[8px] border-warning-border px-[10px] py-0 text-body"
+      />
+      {error && (
+        <p role="alert" className="mt-1.5 text-label text-danger-strong">
+          {fieldError(error)}
+        </p>
       )}
     </div>
   );

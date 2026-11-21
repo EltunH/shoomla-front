@@ -24,12 +24,26 @@ const plain = (text: string | null | undefined) =>
   (text ?? '').replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim();
 type User = ReturnType<typeof renderApp>['user'];
 
-// The mock answers PHI in WARN mode and a dose on a parcel with an area; `previewWith` edits the mock's own preview
-// into what the backend sends for an orchard in PHI block mode and a parcel without area (I-11, I-15). The marked
-// inner request falls through to the mock handler.
+// The mock answers a dose on a parcel with an area; `previewWith` edits the mock's own preview into what the backend
+// sends for a parcel without area (I-15). The marked inner request falls through to the mock handler. PHI never
+// blocks (owner Z-11 b, BW8g3 D-g6): no block-mode text.
 type Preview = {
-  phi: { mode: string } | null;
   dose: { rows: { check: string }[] } | null;
+};
+/** Sİ-016 as the system task «Fertiqasiya» (owner Q537 a: fertigation is its task, no tick) with one material line. */
+async function fertigationLine(user: User, dialog: HTMLElement) {
+  await user.click(
+    await within(dialog).findByRole('button', { name: t('fieldWork.complete.addMaterial') }),
+  );
+  await waitFor(() =>
+    expect(within(dialog).getAllByLabelText(t('fieldWork.complete.quantity'))).toHaveLength(1),
+  );
+  await user.type(within(dialog).getAllByLabelText(t('fieldWork.complete.quantity'))[0]!, '12');
+}
+const asFertigation = () => {
+  db.workEntries = db.workEntries.map((entry) =>
+    entry.docNo === 'Sİ-016' ? { ...entry, taskTypeId: 'tt-f1-fertigation' } : entry,
+  );
 };
 function previewWith(edit: (preview: Preview) => void) {
   server.use(
@@ -171,7 +185,8 @@ test('free text: a spraying names the term in I-7 materials note and I-17 dose n
   });
 });
 
-test('free text: an irrigation names the term in I-12 lake, I-8 fertigation, I-14 dose note, I-16 scope', async () => {
+test('free text: a fertigation names the term in I-12 lake, I-14 dose note, I-16 scope (I-8 tick gone, Q537 a)', async () => {
+  asFertigation();
   await withFreeTerms(async () => {
     const { user, dialog } = await openComplete('f1', 'Sİ-016');
     const lake = within(dialog).getByRole('combobox', { name: t('fieldWork.water.lake') });
@@ -179,15 +194,8 @@ test('free text: an irrigation names the term in I-12 lake, I-8 fertigation, I-1
     expect(
       within(lake).getByRole('option', { name: 'Göl №1 — bu sahə lotu üzrə suvarma' }),
     ).toBeInTheDocument();
-    const fert = within(dialog).getByRole('checkbox', { name: /^Suya gübrə \/ dərman qatılıb/ });
-    expect(plain(fert.closest('label')!.querySelector('span span')?.textContent)).toBe(
-      'İşarələnsə material sərfi məcburidir — anbardan çıxır və bu sahə lotu üzrə mayaya düşür.',
-    );
-    await user.click(fert);
-    await waitFor(() =>
-      expect(within(dialog).getAllByLabelText(t('fieldWork.complete.quantity'))).toHaveLength(1),
-    );
-    await user.type(within(dialog).getAllByLabelText(t('fieldWork.complete.quantity'))[0]!, '12');
+    expect(within(dialog).queryByRole('checkbox', { name: /fertiqasiya/i })).toBeNull();
+    await fertigationLine(user, dialog);
     expect(await textOf(dialog, /^Fertiqasiya — çən yoxdur/)).toBe(
       'Fertiqasiya — çən yoxdur, preparat suvarma suyuna qatılır. Doza hektara görə yoxlanır (sərf ÷ sahə lotu sahəsi = L/ha).',
     );
@@ -213,31 +221,14 @@ test('free text: I-10 the hand re-entry warning names «bu T sahəsinə» (Q152 
   });
 });
 
-test('I-11: an orchard in PHI block mode reads the block text with the term', async () => {
-  previewWith((preview) => {
-    if (preview.phi) preview.phi.mode = 'BLOCK';
-  });
-  await withFreeTerms(async () => {
-    const { dialog } = await openComplete('f1', 'Sİ-026');
-    expect(await textOf(dialog, /^PHI BLOKU/)).toBe(
-      'PHI BLOKU: «Topaz 100 EC» 21.10.2026-də bu sahə lotu sahəsinə vurulub, gözləmə 14 gündür — bu bağda yığım 04.11.2026-dən əvvəl yazıla bilməz.',
-    );
-  });
-});
-
 test('I-15: a per-ha norm on a parcel without area names the term', async () => {
   previewWith((preview) => {
     for (const row of preview.dose?.rows ?? []) row.check = 'NO_AREA';
   });
+  asFertigation();
   await withFreeTerms(async () => {
     const { user, dialog } = await openComplete('f1', 'Sİ-016');
-    await user.click(
-      within(dialog).getByRole('checkbox', { name: /^Suya gübrə \/ dərman qatılıb/ }),
-    );
-    await waitFor(() =>
-      expect(within(dialog).getAllByLabelText(t('fieldWork.complete.quantity'))).toHaveLength(1),
-    );
-    await user.type(within(dialog).getAllByLabelText(t('fieldWork.complete.quantity'))[0]!, '12');
+    await fertigationLine(user, dialog);
     expect(await textOf(dialog, /sahəsi hesablanmır/)).toMatch(
       /^.+ — sahə lotu sahəsi hesablanmır, .+ norması yoxlanmadı$/,
     );
@@ -258,7 +249,7 @@ test('I-18: piece rows outside the parcel name the term inside «Cərgələr: �
   });
 });
 
-test('I-4: the server rule rows-over names the term under the fact', async () => {
+test('I-4: the server rule R-56 names the term under the fact', async () => {
   server.use(
     http.post(`${v1}/work-entries/:id/complete`, () =>
       HttpResponse.json(
@@ -266,8 +257,8 @@ test('I-4: the server rule rows-over names the term under the fact', async () =>
           error: {
             code: 'VALIDATION',
             message: 'Rows must be whole and within the parcel',
-            rule: 'rows-over',
-            details: { field: 'actual' },
+            rule: 'R-56',
+            details: { field: 'actualMilli' },
           },
         },
         { status: 422 },

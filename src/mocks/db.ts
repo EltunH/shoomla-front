@@ -127,6 +127,11 @@ export const db = {
   taskPieceRates: new Map<string, { rate: number; unit: 'WORK' | 'TREE' }>(),
   /** Work entry id -> the user who completed it, the author of its wage record (P:15187). */
   wageAuthors: new Map<string, string>(),
+  /**
+   * Irrigation work entry id -> the user who just completed it: its first water fact is theirs to write, Operator
+   * included (owner Q538 a, the completion has no water key); taken by that write.
+   */
+  waterDue: new Map<string, string>(),
   /** Wage / driver record id -> its own date after a date fix (AN-108); else the work line's day. */
   wageDates: new Map<string, string>(),
   /** Last `Sİ-` number issued (the seed uses Sİ-001..018). */
@@ -297,6 +302,7 @@ export function resetMockDb() {
   db.transfers = [];
   db.taskPieceRates.clear();
   db.wageAuthors.clear();
+  db.waterDue.clear();
   db.wageDates.clear();
   db.docSequence = 34;
   db.fuelIssues = seedFuelIssues();

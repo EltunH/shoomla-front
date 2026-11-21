@@ -850,7 +850,7 @@ export const completePreviewSchema = z.object({
     .nullable(),
   /**
    * Harvest before the latest waiting time of a preparation sprayed on the parcel ended (R-30, AN-71, AN-72): the
-   * preparation, spray day, PHI days and the safe day. `BLOCK` = the farm refuses such a harvest (423).
+   * preparation, spray day, PHI days and the safe day; never a block (Z-11 b).
    */
   phi: z
     .object({
@@ -858,7 +858,6 @@ export const completePreviewSchema = z.object({
       sprayedOn: z.string(),
       phiDays: z.number().int(),
       safeFrom: z.string(),
-      mode: z.enum(['WARN', 'BLOCK']),
     })
     .nullable(),
   /** Material use against the line's linked recommendation (AN-71, AN-75); null when it matches or none is linked. */

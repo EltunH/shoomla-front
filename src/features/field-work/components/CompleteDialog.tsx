@@ -26,9 +26,10 @@ import { cn } from '@/shared/lib/cn';
 import { formatDate, formatKg, formatMoney, formatQuantity } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Field, FormSearchSelect, Input, Modal, toast } from '@/shared/ui';
-import { useCompleteMutation } from '../api/useFieldWorkMutations';
+import { useCompleteMutation, useSaveWaterMutation } from '../api/useFieldWorkMutations';
 import {
   useCompletePreviewQuery,
+  useEntryQuery,
   useFuelTankOptionsQuery,
   useStockBatchesQuery,
 } from '../api/useFieldWorkQueries';
@@ -43,6 +44,7 @@ import {
 } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import { NO_LAKE, useLakeChoice } from '../hooks/useLakeChoice';
+import { useMaterialName } from '../hooks/useMaterialName';
 import { completeFormSchema, isDecimal } from '../schemas';
 import type {
   CompleteFormValues,
@@ -82,9 +84,9 @@ const wageSegment = (isOn: boolean) =>
     isOn ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-border bg-surface text-muted',
   );
 
-// Backend `details.field` -> form field (3.06 S6:102-105).
+// Backend `details.field` (openapi `CompleteWorkEntryRequestDTO` keys, BE work-completion.service.ts) -> form field.
 const SERVER_FIELDS: Record<string, { name: Path<CompleteFormValues>; message: ParseKeys }> = {
-  actual: { name: 'actual', message: 'fieldWork.complete.actualMissing' },
+  actualMilli: { name: 'actual', message: 'fieldWork.complete.actualMissing' },
   note: { name: 'note', message: 'fieldWork.complete.observationNote' },
   harvest: { name: 'harvest', message: 'fieldWork.complete.harvestInvalid' },
   noMaterialReason: { name: 'noMaterialReason', message: 'fieldWork.complete.noMaterialReason' },
@@ -92,14 +94,32 @@ const SERVER_FIELDS: Record<string, { name: Path<CompleteFormValues>; message: P
   belowNormReason: { name: 'belowNormReason', message: 'validation.reasonTooShort' },
   harvestDoneReason: { name: 'harvestDoneReason', message: 'fieldWork.season.doneReasonMissing' },
   phiReason: { name: 'phiReason', message: 'fieldWork.phi.reasonMissing' },
-  reEntryReason: { name: 'reEntryReason', message: 'fieldWork.reEntry.reasonMissing' },
+  reiReason: { name: 'reEntryReason', message: 'fieldWork.reEntry.reasonMissing' },
   agronomyReason: { name: 'agronomyReason', message: 'fieldWork.agronomy.reasonMissing' },
-  wage: { name: 'assignedById', message: 'validation.required' },
-  piece: { name: 'pieceRows', message: 'fieldWork.piece.rowsInvalid' },
+  // R-26: the wage step's own fields (BE :1046-1060).
+  wageStatus: { name: 'wageStatus', message: 'fieldWork.complete.wageStatusMissing' },
+  assignedById: { name: 'assignedById', message: 'validation.required' },
+  paidById: { name: 'paidById', message: 'validation.required' },
+  pieceSplit: { name: 'pieceRows', message: 'fieldWork.piece.rowsInvalid' },
+  pieceTrees: { name: 'treesOverride', message: 'validation.positiveNumber' },
   // 422 3.12.5-hours (over 24 h, S12:264); fuel: no machine or a future plan day (S12:310-315).
-  machineHours: { name: 'machineHours', message: 'fieldWork.machine.hoursInvalid' },
+  machineHoursMilli: { name: 'machineHours', message: 'fieldWork.machine.hoursInvalid' },
   fuel: { name: 'fuelLitres', message: 'fieldWork.machine.fuelInvalid' },
 };
+
+/** A refusal's `details` as an object (empty when absent). */
+const detailsOf = (error: { details: unknown }): Record<string, unknown> =>
+  typeof error.details === 'object' && error.details !== null && !Array.isArray(error.details)
+    ? (error.details as Record<string, unknown>)
+    : {};
+const idsOf = (value: unknown) =>
+  Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
+const numberOf = (value: unknown) => (typeof value === 'number' ? value : null);
+/** An employee paid by the hour or the day (a driver), not a monthly attendee (P:14616). */
+const isNotMonthly = (lookups: FieldWorkLookups, id: string) =>
+  lookups.employees.some(
+    (person) => person.id === id && (person.payMode === 'HOURLY' || person.payMode === 'DAILY'),
+  );
 
 const DOSE_TONE: Record<DoseRow['check'], string> = {
   OK: 'text-brand-700',
@@ -112,36 +132,49 @@ const DOSE_TONE: Record<DoseRow['check'], string> = {
 };
 
 /**
+ * F2 «İşi tamamla» on the line's detail, read by id (`GET /v1/work-entries/{id}`, BW8g3): a journal row has no crew
+ * lines or staff (BR-48), and the attendees, the wage step and the piece heads come from them. A detail already read
+ * (from the detail dialog) opens at once; a failed read says so and gives the screen back.
+ */
+export function CompleteDialog(props: CompleteDialogProps) {
+  const { t } = useTranslation();
+  const detail = useEntryQuery(props.farmId, props.entry.id);
+  const { isError, error } = detail;
+  const { onClose } = props;
+  useEffect(() => {
+    if (!isError) return;
+    toast.error(t(errorMessageKey(error)));
+    onClose();
+  }, [isError, error, onClose, t]);
+  if (!detail.data) return null;
+  return <CompleteForm {...props} entry={detail.data} />;
+}
+
+/**
  * F2 «İşi tamamla — axşam faktı» (FIELD_WORK_SPEC 3.2): fact, observation outcome, harvest split, material lines by
  * batch (FIFO default) or the no-material reason, dose check, attendees, wage step. The harvest total, the norm, the
  * stock sums and the dose figures come from the backend preview (AN-57, AN-61).
  */
-export function CompleteDialog({
-  farmId,
-  entry,
-  lookups,
-  canSetWage,
-  onClose,
-}: CompleteDialogProps) {
+function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteDialogProps) {
   const { t } = useTranslation();
   // The record's own orchard names its land levels, also under «Bütün bağlar» (owner Q128, F2d I-19).
   const term = termVars(useTerm(farmId));
   const fieldError = useFieldError();
   const complete = useCompleteMutation(farmId);
+  const writeWater = useSaveWaterMutation(farmId);
+  // A `3.6.5-crew` refusal of an attendee, shown under the attendees until the ticks change.
+  const [attendeeError, setAttendeeError] = useState<string | null>(null);
   const taskType = lookups.taskType(entry.taskTypeId);
   const isHarvest = taskType?.systemKey === 'HARVEST';
   const isObservation = lookups.taskUnit(entry) === null;
   // Water fact for the irrigation group (Suvarma, fertigation), never for an observation (P:14750, AN-68).
   const isIrrigation = needsWaterFact(entry, taskType);
-  // «Suya gübrə / dərman qatılıb (fertiqasiya)» is the evening fact of an irrigation line whose task does not always
-  // take material (P:17029 `cIrr0 && !cFertSys`); the plan's flag is the default (P:14934, audit FW-07).
-  // The system task «Fertiqasiya» is always fertigation (P:14933 `cFertSys`); the legacy one starts ticked (P:14934).
+  // Fertigation is the «Fertiqasiya» task (owner Q537 a, Z-25 b: the evening tick is gone, nothing is sent): the
+  // system task always (P:14933 `cFertSys`); an old line of the legacy task or planned with the flag (the mock's BR-45
+  // extra) still takes its material.
   const isFertSys = taskType?.systemKey === 'FERTIGATION';
-  const asksFertigation = isIrrigation && !isFertSys;
-  const [isFertigation, setFertigation] = useState(
-    entry.fertigation || taskType?.systemKey === 'LEGACY_FERTIGATION',
-  );
-  const isFert = isIrrigation && (isFertSys || isFertigation);
+  const isLegacyFert = taskType?.systemKey === 'LEGACY_FERTIGATION';
+  const isFert = isIrrigation && (isFertSys || isLegacyFert || entry.fertigation);
   const needsMaterial = !isObservation && ((taskType?.needsMaterial ?? false) || isFert);
   const stock = useStockBatchesQuery(farmId, needsMaterial);
   // The system fertigation lists only «gübrə-dərman» batches (P:14901).
@@ -181,7 +214,9 @@ export function CompleteDialog({
       phiReason: '',
       reEntryReason: '',
       agronomyReason: '',
-      attendeeIds: entry.staffIds,
+      // A driver paid by the day or hour is no attendee (P:14616): it has no chip to untick, and the backend refuses
+      // it (3.6.5-crew, BE work-completion.service.ts:180).
+      attendeeIds: entry.staffIds.filter((id) => !isNotMonthly(lookups, id)),
       wageStatus: 'PAID',
       isCapex: false,
       assignedById: '',
@@ -241,37 +276,24 @@ export function CompleteDialog({
   const pickerId = useId();
   // One line from the first batch once the stock is known (prototype `_seedConfirmMats`, P:10871).
   const isSeeded = useRef(false);
-  // The line on open follows the plan, not the evening tick (`_seedConfirmMats` P:11026-11031): a task that needs
-  // material, or a planned fertigation / legacy task on irrigation. A spray / fertilizer task or a planned fertigation
-  // takes the first «gübrə-dərman» batch, else no line; any other the first batch (the recommendation's own batch first
-  // is the backend's, AN-142). The evening tick takes the first batch of the list (P:14935), also when the list arrives
-  // after the tick.
-  const isLegacyFert = taskType?.systemKey === 'LEGACY_FERTIGATION';
+  // The line on open follows the plan (`_seedConfirmMats` P:11026-11031): a task that needs material, or a planned
+  // fertigation / legacy task on irrigation. A spray / fertilizer task or a planned fertigation takes the first
+  // «gübrə-dərman» batch, else no line; any other the first batch (the recommendation's own batch first is the
+  // backend's, AN-142).
   const seedsOnOpen =
     !isObservation &&
     ((taskType?.needsMaterial ?? false) || (isIrrigation && (entry.fertigation || isLegacyFert)));
   const seedsDoseBatch = taskType?.group === 'SPRAY_FERT' || entry.fertigation;
-  const [isTickSeedDue, setTickSeedDue] = useState(false);
   useEffect(() => {
     if (isSeeded.current || !needsMaterial || !stock.isSuccess) return;
     isSeeded.current = true;
-    const pick = isTickSeedDue
-      ? spendable[0]
-      : !seedsOnOpen
-        ? undefined
-        : seedsDoseBatch
-          ? spendable.find((batch) => batch.category === 'AGROCHEMICAL')
-          : spendable[0];
+    const pick = !seedsOnOpen
+      ? undefined
+      : seedsDoseBatch
+        ? spendable.find((batch) => batch.category === 'AGROCHEMICAL')
+        : spendable[0];
     if (pick) materialRows.replace([{ batchId: pick.id, quantity: '' }]);
-  }, [
-    needsMaterial,
-    stock.isSuccess,
-    spendable,
-    materialRows,
-    seedsOnOpen,
-    seedsDoseBatch,
-    isTickSeedDue,
-  ]);
+  }, [needsMaterial, stock.isSuccess, spendable, materialRows, seedsOnOpen, seedsDoseBatch]);
   const errors = form.formState.errors;
   const harvestError = errors.harvest?.root?.message ?? errors.harvest?.message;
 
@@ -293,21 +315,6 @@ export function CompleteDialog({
   });
   // Fertigation has no tank: the dose goes by hectare only (P:4758).
   const hasTank = !isFert;
-  // On: one line of the first batch when there is none (P:14935); off: the lines and the no-material path go.
-  const toggleFertigation = (on: boolean) => {
-    setFertigation(on);
-    if (on) {
-      const [first] = spendable;
-      if (materials.length > 0) return;
-      if (first) materialRows.replace([{ batchId: first.id, quantity: '' }]);
-      // The batches are read once material is needed: seed when they arrive.
-      else if (!stock.isSuccess) setTickSeedDue(true);
-      return;
-    }
-    materialRows.replace([]);
-    form.setValue('noMaterial', false);
-    form.setValue('noMaterialReason', '');
-  };
   const solutionMilli = hasTank && isDecimal(solution) ? toScaled(solution, MILLI) : undefined;
   const tankCount = hasTank && /^\d+$/.test(tanks.trim()) ? Number(tanks.trim()) : undefined;
   const factPart = isObservation
@@ -326,8 +333,11 @@ export function CompleteDialog({
         ...(tankCount !== undefined ? { tankCount } : {}),
       }
     : null;
-  // Piece pay (AN-53): the split and, for a tree-paid line, the rows and a hand-set tree count.
+  // Piece pay (AN-53) by the openapi flat keys: «hər işçiyə ayrıca» as `pieceSplit`; on a tree-paid line (the rows and
+  // trees fields) the rows worked and a hand count, the count never with a split (BE work-completion.service.ts:424).
+  // A fact of 0 («went, no work done») names none of them (:417).
   const isEach = pieceMode === 'EACH';
+  const isTreePaid = entry.pieceUnit === 'TREE' && lookups.taskUnit(entry) === 'cərgə';
   const isFilledRow = (row: { name: string; quantity: string }) =>
     Boolean(row.name.trim()) && isDecimal(row.quantity) && toScaled(row.quantity, MILLI) > 0;
   const validPieceRows = pieceRowValues
@@ -335,16 +345,26 @@ export function CompleteDialog({
     .map((row) => ({ name: row.name.trim(), quantityMilli: toScaled(row.quantity, MILLI) }));
   const rowList = parseRowList(pieceRowsText);
   const treesTyped = /^\d+$/.test(treesOverride.trim()) ? Number(treesOverride.trim()) : undefined;
-  const piecePart = isPiece
-    ? {
-        piece: {
-          mode: pieceMode,
-          ...(isEach ? { rows: validPieceRows } : {}),
-          ...(rowList && 'ranges' in rowList ? { rowRanges: rowList.ranges } : {}),
-          ...(treesTyped !== undefined ? { treesOverride: treesTyped } : {}),
-        },
-      }
-    : null;
+  const isNoWork = factPart !== null && 'actualMilli' in factPart && factPart.actualMilli === 0;
+  const piecePart =
+    isPiece && !isNoWork
+      ? {
+          ...(isEach && validPieceRows.length
+            ? {
+                pieceSplit: validPieceRows.map((row) => ({
+                  label: row.name,
+                  quantityMilli: row.quantityMilli,
+                })),
+              }
+            : {}),
+          ...(isTreePaid && rowList && 'ranges' in rowList
+            ? { pieceRowRanges: rowList.ranges }
+            : {}),
+          ...(isTreePaid && !isEach && treesTyped !== undefined && treesTyped > 0
+            ? { pieceTrees: treesTyped }
+            : {}),
+        }
+      : null;
   // Fuel (AN-66): litres from the picked tank while it is still offered, else the first one (P:14987).
   const tankList = fuelTanks.data ?? [];
   const fuelTankId = tankList.some((tank) => tank.id === pickedTankId)
@@ -393,25 +413,41 @@ export function CompleteDialog({
   const [isLateGated, setLateGated] = useState(false);
   const lateSeason = shown?.lateSeason ?? null;
   const needsLateReason = lateSeason !== null || isLateGated;
-  // Time of the last 422 `harvestDoneReason`; the preview is refetched on it.
-  const [doneGatedAt, setDoneGatedAt] = useState<number | null>(null);
-  const doneIds = shown?.harvestDone?.varietyIds ?? [];
-  // An answer for the current split fetched after that 422 wins (the variety may have changed since); an older cached
-  // one does not.
-  const hasFreshAnswer =
-    isCurrent && preview.isSuccess && doneGatedAt !== null && preview.dataUpdatedAt > doneGatedAt;
-  const needsDoneReason = doneIds.length > 0 || (doneGatedAt !== null && !hasFreshAnswer);
+  // A 422 R-07g names the varieties (`details.varietyIds`) for the split it was given for; once the varieties change,
+  // only the preview decides.
+  const varietiesKey = JSON.stringify(validHarvest.map((row) => row.varietyId).sort());
+  const [doneGatedFor, setDoneGatedFor] = useState<{ key: string; ids: string[] } | null>(null);
+  const doneGate = doneGatedFor?.key === varietiesKey ? doneGatedFor : null;
+  const doneIds = shown?.harvestDone?.varietyIds.length
+    ? shown.harvestDone.varietyIds
+    : (doneGate?.ids ?? []);
+  const needsDoneReason = doneIds.length > 0 || doneGate !== null;
   const windowIds = shown?.harvestWindow?.varietyIds ?? [];
-  // R-30 PHI (AN-72): the answer does not depend on the input, so a 422 keeps the gate open. In block mode there is
-  // no reason path: the box says so and submit stops (S6:107).
-  const [isPhiGated, setPhiGated] = useState(false);
+  // R-30 PHI (AN-72): the answer does not depend on the input, so a 422 keeps the gate open, with its safe day and
+  // materials (`details`). PHI never blocks (Z-11 b, openapi).
+  const [phiRefusal, setPhiRefusal] = useState<{ safeOn: string | null; ids: string[] } | null>(
+    null,
+  );
   const phi = shown?.phi ?? null;
-  const isPhiBlocked = phi?.mode === 'BLOCK';
-  const needsPhiReason = (phi !== null && !isPhiBlocked) || isPhiGated;
-  // Re-entry / wash after a spray (AN-74): the same kind of gate with its own reason and flag (Q33).
-  const [isReEntryGated, setReEntryGated] = useState(false);
+  const needsPhiReason = phi !== null || phiRefusal !== null;
+  // Re-entry / wash after a spray (AN-74, R-62): the same kind of gate with its own reason and flag (Q33).
+  const [reiRefusal, setReiRefusal] = useState<{
+    kind: string | null;
+    safeOn: string | null;
+    ids: string[];
+  } | null>(null);
   const reEntry = shown?.reEntry ?? null;
-  const needsReEntryReason = reEntry !== null || isReEntryGated;
+  const needsReEntryReason = reEntry !== null || reiRefusal !== null;
+  // R-36 names the materials off their label (`details.materialIds`).
+  const [doseRefusalIds, setDoseRefusalIds] = useState<string[]>([]);
+  // The materials a refusal names, by the orchard's catalogue (read only when one is named).
+  const materialName = useMaterialName(
+    farmId,
+    [...(phiRefusal?.ids ?? []), ...(reiRefusal?.ids ?? []), ...doseRefusalIds].map((id) => ({
+      materialId: id,
+    })),
+  );
+  const quotedNames = (ids: string[]) => ids.map((id) => `«${materialName(id)}»`).join(', ');
   // Recommendation diff (AN-75) follows the material lines. A 422 holds for the lines it was given for; once they
   // change, only the preview decides. The box may show the last answer while typing, but submit asks the reason only
   // on a current answer (the backend repeats the check).
@@ -431,15 +467,34 @@ export function CompleteDialog({
     safe: formatDate(wait.safeFrom),
   });
   const phiText = phi
-    ? t(isPhiBlocked ? 'fieldWork.phi.blockedWarn' : 'fieldWork.phi.warn', {
-        ...term,
-        ...sprayWhere(phi),
-        days: phi.phiDays,
-      })
-    : t('fieldWork.phi.warnServer');
+    ? t('fieldWork.phi.warn', { ...term, ...sprayWhere(phi), days: phi.phiDays })
+    : phiRefusal?.safeOn
+      ? t('fieldWork.phi.warnRefusal', {
+          names: quotedNames(phiRefusal.ids) || '—',
+          safe: formatDate(phiRefusal.safeOn),
+        })
+      : t('fieldWork.phi.warnServer');
+  // A refusal's kind and safe day (R-62 `details`) when the preview has none.
+  const reiRefusalText =
+    reiRefusal?.safeOn && reiRefusal.kind
+      ? reiRefusal.kind === 'WASH'
+        ? t('fieldWork.reEntry.washRefusal', {
+            names: quotedNames(reiRefusal.ids) || '—',
+            safe: formatDate(reiRefusal.safeOn),
+          })
+        : t('fieldWork.reEntry.warnRefusal', {
+            names: quotedNames(reiRefusal.ids) || '—',
+            mode: t(
+              reiRefusal.kind === 'MACHINE'
+                ? 'fieldWork.reEntry.mode.MACHINE'
+                : 'fieldWork.reEntry.mode.HAND',
+            ),
+            safe: formatDate(reiRefusal.safeOn),
+          })
+      : t('fieldWork.reEntry.warnServer');
   // Without the backend's figure (no answer yet, or a wash without hours) the general text, never an invented number.
   const reEntryText = !reEntry
-    ? t('fieldWork.reEntry.warnServer')
+    ? reiRefusalText
     : reEntry.kind === 'WASH'
       ? reEntry.hours === null
         ? t('fieldWork.reEntry.warnServer')
@@ -528,6 +583,9 @@ export function CompleteDialog({
   const doseKey = JSON.stringify(materialPart);
   const [doseGatedFor, setDoseGatedFor] = useState<string | null>(null);
   const isDoseGated = doseGatedFor === doseKey;
+  const doseRefusalList = isDoseGated
+    ? doseRefusalIds.map((id) => materialName(id)).join(', ')
+    : '';
   const needsDoseReason = Boolean(dose?.deviation) || isDoseGated;
   // Material gate (P:14756): no line, or every line still empty -> the no-material reason path.
   const isMaterialGateOpen = needsMaterial && materials.every((row) => row.quantity.trim() === '');
@@ -638,7 +696,11 @@ export function CompleteDialog({
       reEntryReason: true,
       agronomyReason: needsMaterial,
       assignedById: hasWage && canSetWage,
-      pieceRows: isPiece,
+      paidById: hasWage && canSetWage && wageStatus === 'PAID',
+      wageStatus: hasWage && canSetWage,
+      pieceRows: isPiece && isEach,
+      pieceRowsText: isPiece && isTreePaid,
+      treesOverride: isPiece && isTreePaid,
       machineHours: hasMachine,
       fuelLitres: hasMachine && Boolean(fuelTanks.data?.length),
     })[name as string] ?? true;
@@ -646,7 +708,7 @@ export function CompleteDialog({
 
   // One request at a time (owner rule 2026-11-09): taken at the submit, before the async validation.
   const inFlight = useInFlight();
-  const submit = form.handleSubmit((values) => {
+  const submit = form.handleSubmit(async (values) => {
     // Gates the prototype checks before submit (P:16855); the backend repeats each one (422).
     const issues: [Path<CompleteFormValues>, string][] = [];
     if (!isObservation && !isHarvest && values.actual === '') {
@@ -698,10 +760,6 @@ export function CompleteDialog({
     }
     if (needsDoneReason && values.harvestDoneReason.trim().length < 3) {
       issues.push(['harvestDoneReason', t('fieldWork.season.doneReasonMissing')]);
-    }
-    if (isPhiBlocked) {
-      toast.error(t('fieldWork.phi.blocked'));
-      return;
     }
     if (needsPhiReason && values.phiReason.trim().length < 3) {
       issues.push(['phiReason', t('fieldWork.phi.reasonMissing')]);
@@ -770,7 +828,8 @@ export function CompleteDialog({
       ...(needsNormReason ? { belowNormReason: values.belowNormReason.trim() } : {}),
       ...(needsDoneReason ? { harvestDoneReason: values.harvestDoneReason.trim() } : {}),
       ...(needsPhiReason ? { phiReason: values.phiReason.trim() } : {}),
-      ...(needsReEntryReason ? { reEntryReason: values.reEntryReason.trim() } : {}),
+      ...(needsReEntryReason ? { reiReason: values.reEntryReason.trim() } : {}),
+      // The mock's preview only names a recommendation diff (owner Q541 b, `pending` AN-75).
       ...(showsAgronomy && values.agronomyReason.trim()
         ? { agronomyReason: values.agronomyReason.trim() }
         : {}),
@@ -785,101 +844,166 @@ export function CompleteDialog({
         : {}),
       ...hoursPart,
       ...fuelPart,
-      // Every irrigation line saves its fertigation fact; the system task always true (P:15242).
-      ...(isIrrigation ? { fertigation: isFert } : {}),
-      ...(isIrrigation
-        ? {
-            water: {
-              lakeId: waterLakeId === NO_LAKE ? null : waterLakeId,
-              hoursMilli: toScaled(values.waterHours, MILLI),
-            },
-          }
-        : {}),
     };
-    return complete.mutateAsync(
-      { entry, body },
-      {
-        onSuccess: () => {
-          toast.success(t('fieldWork.complete.done'));
-          onClose();
-        },
-        onError: (error) => {
-          // 423 R-30: the farm runs PHI in block mode (S6:107); nothing was written.
-          if (isApiError(error) && error.code === 'LOCKED' && error.rule === 'R-30') {
-            toast.error(t('fieldWork.phi.blocked'));
-            return;
-          }
-          // 423 R-52: the line's day is in a locked period, nothing was written; it stays pending (P:15049).
-          if (isApiError(error) && error.code === 'LOCKED') {
-            toast.error(t('fieldWork.complete.locked', { date: formatDate(entry.businessDate) }));
-            return;
-          }
-          if (isApiError(error) && error.code === 'VALIDATION') {
-            // AN-68: missing hours go on the field; any other water rejection (foreign lake, not irrigation) is not
-            // about the hours.
-            if (error.field === 'water') {
-              if (error.rule === 'water-hours') {
-                form.setError('waterHours', { message: t('fieldWork.water.hoursMissing') });
-              } else {
-                toast.error(t('fieldWork.water.rejected'));
-              }
-              return;
-            }
-            if (error.rule === 'piece-zero') {
-              toast.error(t('fieldWork.piece.zeroPay'));
-              return;
-            }
-            if (error.rule === 'R-07f') {
-              setLateGated(true);
-              form.setError('note', { message: t('fieldWork.season.lateReasonMissing') });
-              return;
-            }
-            if (error.rule === 'rows-over') {
-              form.setError('actual', { message: t('fieldWork.complete.rowsServer', term) });
-              return;
-            }
-            const target = error.field ? SERVER_FIELDS[error.field] : undefined;
-            if (target?.name === 'belowNormReason') setNormGatedFor(factKey);
-            if (target?.name === 'doseReason') setDoseGatedFor(doseKey);
-            if (target?.name === 'harvestDoneReason') {
-              setDoneGatedAt(Date.now());
-              // The cached answer said nothing: ask again, so the box names the variety.
-              void preview.refetch();
-            }
-            if (target?.name === 'phiReason') setPhiGated(true);
-            if (target?.name === 'reEntryReason') setReEntryGated(true);
-            if (target?.name === 'agronomyReason') setAgronomyGatedFor(materialsKey);
-            // Only a field on screen can carry the message; otherwise it goes to a toast.
-            if (target && isShown(target.name)) {
-              form.setError(target.name, { message: t(target.message) });
-              return;
-            }
-            if (target) {
-              toast.error(t(target.message));
-              return;
-            }
-          }
-          // R-47: the tank holds less than the litres (S12:278); the tank balances are refetched with the farm keys.
-          if (isApiError(error) && error.code === 'STOCK_INSUFFICIENT' && error.rule === 'R-47') {
-            form.setError('fuelLitres', { message: t('fieldWork.machine.fuelOver') });
-            return;
-          }
-          // The stock changed meanwhile: the batches and the preview are refetched, the modal stays open.
-          if (isApiError(error) && error.code === 'STOCK_INSUFFICIENT') {
-            toast.error(t('fieldWork.complete.stockShortServer'));
-            return;
-          }
-          if (isApiError(error) && error.code === 'OVERDRAFT') {
-            form.setError('paidById', { message: t('fieldWork.complete.overdraft') });
-            return;
-          }
-          toast.error(t(errorMessageKey(error)));
-          // 409 STALE_UPDATE: the line is no longer pending; the journal has been refreshed.
-          if (isApiError(error) && error.status === 409) onClose();
-        },
-      },
-    );
+    try {
+      await complete.mutateAsync({ entry, body });
+    } catch (error) {
+      onCompleteError(error, values.attendeeIds);
+      return;
+    }
+    // The water fact has no completion key (owner Q538 a, BR-45): its own write after the 200. A refusal leaves the
+    // line completed, without the fact («Su yazılmayıb» in the journal).
+    if (isIrrigation) {
+      try {
+        await writeWater.mutateAsync({
+          entry,
+          body: {
+            lakeId: waterLakeId === NO_LAKE ? null : waterLakeId,
+            hoursMilli: toScaled(values.waterHours, MILLI),
+          },
+        });
+      } catch {
+        toast.error(t('fieldWork.water.notSaved'));
+        onClose();
+        return;
+      }
+    }
+    toast.success(t('fieldWork.complete.done'));
+    onClose();
   });
+
+  function onCompleteError(error: unknown, attendeeIds: string[]) {
+    if (!isApiError(error)) {
+      toast.error(t(errorMessageKey(error)));
+      return;
+    }
+    const details = detailsOf(error);
+    // 423 R-52: the line's day is in a locked period, nothing was written; it stays pending (P:15049). PHI never
+    // blocks (Z-11 b): no 423 R-30.
+    if (error.code === 'LOCKED') {
+      toast.error(t('fieldWork.complete.locked', { date: formatDate(entry.businessDate) }));
+      return;
+    }
+    // R-53: the payer has no «Pul verir» grant for this orchard (403, BE cash-balance.service.ts:103-108).
+    if (error.code === 'FORBIDDEN_SCOPE' && error.rule === 'R-53') {
+      form.setError('paidById', { message: t('common.errors.noCashPermission') });
+      return;
+    }
+    if (error.code === 'VALIDATION') {
+      const field = error.field ?? '';
+      if (error.rule === '3.6.5-piece-amount') {
+        toast.error(t('fieldWork.piece.zeroPay'));
+        return;
+      }
+      if (error.rule === 'R-07f') {
+        setLateGated(true);
+        form.setError('note', { message: t('fieldWork.season.lateReasonMissing') });
+        return;
+      }
+      // R-56: a fact in rows is whole and no more than the target's / parcel's rows (BE :1008-1011).
+      if (error.rule === 'R-56') {
+        form.setError('actual', { message: t('fieldWork.complete.rowsServer', term) });
+        return;
+      }
+      // A day / hour driver is no attendee (3.6.5-crew `attendeeIds[i]`, BE :180).
+      const attendee = /^attendeeIds\[(\d+)\]$/.exec(field);
+      if (attendee) {
+        const id = attendeeIds[Number(attendee[1])];
+        const person = lookups.employees.find((item) => item.id === id);
+        setAttendeeError(t('fieldWork.complete.attendeeNotMonthly', { name: person?.name ?? '—' }));
+        return;
+      }
+      // The piece fields (BE :441-484): the rows worked, the hand count, the split.
+      if (field === 'pieceRowRanges') {
+        const target = Array.isArray(details.rowRanges) ? details.rowRanges : null;
+        const message =
+          error.rule === '3.6.5-piece-rows'
+            ? t('fieldWork.piece.rowsFact', { count: numberOf(details.factRows) ?? 0 })
+            : target
+              ? t('fieldWork.piece.rowsTarget', {
+                  rows: formatRows(target as { fromRow: number; toRow: number }[]),
+                })
+              : t('fieldWork.piece.rowsOutside', {
+                  ...term,
+                  count: numberOf(details.rowCount) ?? 0,
+                });
+        form.setError('pieceRowsText', { message });
+        return;
+      }
+      const max = numberOf(details.max);
+      const maxMilli = numberOf(details.maxMilli);
+      if (field === 'pieceTrees' && max !== null) {
+        form.setError('treesOverride', {
+          message: t('fieldWork.piece.treesMax', { max: formatQuantity(max * MILLI, null) }),
+        });
+        return;
+      }
+      if (field === 'pieceSplit' && (max !== null || maxMilli !== null)) {
+        form.setError('pieceRows', {
+          message: t('fieldWork.piece.splitMax', {
+            max: pieceQuantity(maxMilli ?? (max ?? 0) * MILLI),
+          }),
+        });
+        return;
+      }
+      const target = SERVER_FIELDS[field];
+      if (target?.name === 'belowNormReason') setNormGatedFor(factKey);
+      if (target?.name === 'doseReason') {
+        setDoseGatedFor(doseKey);
+        setDoseRefusalIds(idsOf(details.materialIds));
+      }
+      if (target?.name === 'harvestDoneReason') {
+        setDoneGatedFor({ key: varietiesKey, ids: idsOf(details.varietyIds) });
+      }
+      if (target?.name === 'phiReason') {
+        setPhiRefusal({
+          safeOn: typeof details.safeOn === 'string' ? details.safeOn : null,
+          ids: idsOf(details.materialIds),
+        });
+      }
+      if (target?.name === 'reEntryReason') {
+        setReiRefusal({
+          kind: typeof details.kind === 'string' ? details.kind : null,
+          safeOn: typeof details.safeOn === 'string' ? details.safeOn : null,
+          ids: idsOf(details.materialIds),
+        });
+      }
+      if (target?.name === 'agronomyReason') setAgronomyGatedFor(materialsKey);
+      // Only a field on screen can carry the message; otherwise it goes to a toast.
+      if (target && isShown(target.name)) {
+        form.setError(target.name, { message: t(target.message) });
+        return;
+      }
+      if (target) {
+        toast.error(t(target.message));
+        return;
+      }
+    }
+    // R-47: the tank holds less than the litres (S12:278); the tank balances are refetched with the farm keys.
+    if (error.code === 'STOCK_INSUFFICIENT' && error.rule === 'R-47') {
+      form.setError('fuelLitres', { message: t('fieldWork.machine.fuelOver') });
+      return;
+    }
+    // The stock changed meanwhile: the batches and the preview are refetched, the modal stays open.
+    if (error.code === 'STOCK_INSUFFICIENT') {
+      toast.error(t('fieldWork.complete.stockShortServer'));
+      return;
+    }
+    if (error.code === 'OVERDRAFT') {
+      form.setError('paidById', { message: t('fieldWork.complete.overdraft') });
+      return;
+    }
+    // A day from the line's date to today would close below zero (OQ2 §49 Z-06 b).
+    if (error.code === 'HARD_CAP_RETRO') {
+      form.setError('paidById', {
+        message: t('fieldWork.complete.hardCapRetro', { date: formatDate(entry.businessDate) }),
+      });
+      return;
+    }
+    toast.error(t(errorMessageKey(error)));
+    // 409 STALE_UPDATE: the line is no longer pending; the journal has been refreshed.
+    if (error.status === 409) onClose();
+  }
 
   const meta = [
     entry.docNo,
@@ -1139,28 +1263,6 @@ export function CompleteDialog({
           </div>
         )}
 
-        {asksFertigation && (
-          // P:4782-4787: margin-top 14, min-height 44, #bae6fd / #f8fdff, radius 10, padding 8px 13px.
-          <label
-            htmlFor={`${pickerId}-fert`}
-            className="flex min-h-11 cursor-pointer items-center gap-[10px] rounded-[10px] border border-[#bae6fd] bg-[#f8fdff] px-[13px] py-2"
-          >
-            <input
-              id={`${pickerId}-fert`}
-              type="checkbox"
-              checked={isFertigation}
-              onChange={(event) => toggleFertigation(event.target.checked)}
-              className="size-[18px] flex-none accent-[#0369a1]"
-            />
-            <span className="flex flex-col gap-0.5 text-[13px] font-bold text-[#0369a1]">
-              {t('fieldWork.complete.fertigation')}
-              <span className="text-[11.5px] font-normal leading-[1.45] text-ink-3">
-                {t('fieldWork.complete.fertigationSub', term)}
-              </span>
-            </span>
-          </label>
-        )}
-
         {needsMaterial && (
           <div className="rounded-[10px] border border-divider bg-canvas px-[13px] py-[11px]">
             <p className={cn(sectionLabel, 'mb-2 text-subtle')}>
@@ -1389,7 +1491,9 @@ export function CompleteDialog({
                         pct: dose.thresholdPct,
                         list: deviationList,
                       })
-                    : t('fieldWork.dose.deviationServer')}
+                    : doseRefusalList
+                      ? t('fieldWork.dose.deviationRefusal', { list: doseRefusalList })
+                      : t('fieldWork.dose.deviationServer')}
                 </p>
                 <Input
                   {...form.register('doseReason')}
@@ -1446,10 +1550,16 @@ export function CompleteDialog({
                   <Input
                     id="work-complete-piece-rows"
                     {...form.register('pieceRowsText')}
+                    aria-invalid={Boolean(errors.pieceRowsText)}
                     placeholder={t('fieldWork.piece.rowsPlaceholder')}
                     className="min-h-11 min-w-0 flex-[1_1_160px] rounded-[8px] px-[10px] py-0 text-input"
                   />
                 </div>
+                {errors.pieceRowsText && (
+                  <p role="alert" className="text-label text-danger-strong">
+                    {fieldError(errors.pieceRowsText)}
+                  </p>
+                )}
                 {treesText && (
                   <p
                     className={cn(
@@ -1577,7 +1687,7 @@ export function CompleteDialog({
                 >
                   {t('fieldWork.piece.addWorker')}
                 </button>
-                {piece && (
+                {piece && validPieceRows.length > 0 && (
                   <p className="text-compact font-bold text-ink tnum">
                     {piece.amount === null
                       ? pieceQuantity(piece.payQuantityMilli)
@@ -1645,6 +1755,11 @@ export function CompleteDialog({
                     {t('fieldWork.complete.payable')}
                   </button>
                 </div>
+                {errors.wageStatus && (
+                  <p role="alert" className="-mt-1 mb-[9px] text-label text-danger-strong">
+                    {fieldError(errors.wageStatus)}
+                  </p>
+                )}
                 <div className="mb-[9px] grid grid-cols-2 gap-[9px]">
                   <Field
                     label={t('fieldWork.complete.assignedBy')}
@@ -1751,7 +1866,7 @@ export function CompleteDialog({
           />
         )}
 
-        {(needsPhiReason || isPhiBlocked) && (
+        {needsPhiReason && (
           <CompleteSprayGate
             register={form.register}
             errors={errors}
@@ -1759,7 +1874,6 @@ export function CompleteDialog({
             text={phiText}
             label={t('fieldWork.phi.reason')}
             placeholder={t('fieldWork.phi.reasonPlaceholder')}
-            hasInput={!isPhiBlocked}
           />
         )}
         {needsReEntryReason && (
@@ -1770,7 +1884,6 @@ export function CompleteDialog({
             text={reEntryText}
             label={t('fieldWork.reEntry.reason')}
             placeholder={t('fieldWork.reEntry.reasonPlaceholder')}
-            hasInput
           />
         )}
 
@@ -1790,14 +1903,15 @@ export function CompleteDialog({
                     key={person.id}
                     type="button"
                     aria-pressed={isOn}
-                    onClick={() =>
+                    onClick={() => {
+                      setAttendeeError(null);
                       form.setValue(
                         'attendeeIds',
                         isOn
                           ? attendeeIds.filter((id) => id !== person.id)
                           : [...attendeeIds, person.id],
-                      )
-                    }
+                      );
+                    }}
                     className={cn(
                       'rounded-full border px-3 py-[7px] text-label font-semibold pointer-coarse:min-h-11',
                       isOn
@@ -1811,6 +1925,11 @@ export function CompleteDialog({
               })}
             </div>
           </div>
+        )}
+        {attendeeError && (
+          <p role="alert" className="-mt-2 text-label text-danger-strong">
+            {attendeeError}
+          </p>
         )}
 
         <CompleteSeasonGates
