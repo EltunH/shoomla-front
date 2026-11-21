@@ -1,6 +1,6 @@
 # BW8g - Field work (plans, work lines, journal) and attendance move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20). BW8g1 built 2026-11-21 (see «BW8g1 built» under its table); BW8g2 .. BW8g5 not built.
+Status: draft (2026-11-20). BW8g1 and BW8g2 built 2026-11-21 (see «BW8g1 built» and «BW8g2 built» under their tables); BW8g3 .. BW8g5 not built.
 Every `src/` line number below was read on 2026-11-20 (before BW8e / BW8f were built; BW8g1 moved the field-work ones) from the working tree while BW8c1 was being built in `src/` (`contractDrift.ts`,
 `registry/*`, `finance/*`, `materials/*` uncommitted; the field-work files differ from `HEAD` by line endings only);
 grep again before editing. The field-work and tabel exports (`/exports?type=fw|tabel`) are BW8j; the stock batches
@@ -407,6 +407,66 @@ step is asked, the attendees are empty); the complete dialog should read the det
 | G2-16 | harvest before the first planting; overlapping rows; a variety not on the rows                                             | R-17 → the date error (as today `PlanDrawer.tsx:451`); `3.6.5-rows` / `3.6.5-variety` with `entries[i].rowRanges` / `entries[i].varietyId(s)` → that line's error (the field regex reads the backend names)                                                                                                                                      | openapi; `PlanDrawer.tsx:459`                               | G2-16 |
 | G2-17 | machine, implement, driver                                                                                                 | `machineId`, `implementId`, `driverId` on every line (as today); implement without machine → 422 `3.12.5-implement` (text kept); driver among `staffIds` → `3.6.5-driver` → driver field error                                                                                                                                                   | openapi `PlanEntryDTO`                                      | G2-17 |
 | G2-18 | «Yadda saxla» double click                                                                                                 | one POST                                                                                                                                                                                                                                                                                                                                         | `useInFlight`; owner rule 2026-11-09                        | G2-18 |
+
+**BW8g2 built** (2026-11-21, commit `af41fb7a`; bundle limit `99bfab17`). Tests `src/test/contractBW8g2.test.tsx` (17: G2-1 ..
+G2-18, G2-2 and G2-3 one test); first run on the old code 16 of 17 red (G2-18, one POST on a double click, already held by
+`useInFlight`), then 17 green; G2-4 got a journal check during the live run (the piece rate 3,5 qepik showed «0,04 ₼/cərgə»),
+seen red, then green. Drift: #8 `POST /v1/work-entries/preview` re-tagged `pending` (BR-08), nothing removed; `grep -c
+"slice: 'BW8g'"` 11 → 10. Code: the bodies are `ApiBody<'/v1/work-entries', 'post'>` (the preview's the same without
+`clientUuid` / `dayOverReason`): `payMode` always, `varietyId` for one variety, `varietyIds` for two or more, neither for
+none, `rowRanges` / `planText` left out when empty, `pieceRates[{taskTypeId, rateE4, unit TASK | TREE}]` (₼ × 10 000;
+0,035 ₼ = 350); the answer `workPlanSchema` (= `WorkPlanResponseDTO`, its rows the list schema) gives the toast from
+`entries` and the amber `reiWarnings` toast after the save (kvartal, task, kind, safe day; D-g4). Refusals by the backend's
+rule and field (BE `work-plan.service.ts`): `3.6.5-N2` `businessDate` / `workers {categoryId, planned, came}` /
+`staffIds[i]` → the noRecord / over (category name joined) / staff (person by the sent index) toasts; `3.6.5-day-over`
+`items` → the day-over box from the items (one line per category, no sum: the backend sends none) with the reason field
+focused and a green toast, `{min, max}` → the error under the reason; `3.6.5-piece-rate` → the piece-rate text, on
+`entries[i].taskTypeId` of an observation the observation text; `3.6.5-crew` → the piece-monthly text on a piece plan, the
+empty-brigade text otherwise; `3.6.5-responsible` → under «Məsul şəxs»; `3.6.5-rows` / `3.6.5-variety` on
+`entries[i].rowRanges` / `varietyId(s)` → that line's error; `3.6.5-driver` → under «Sürücü» (new `driverError` prop of
+`MachineFields`); R-17 → the date; `3.6.4-rate`, `3.10.5-fk`, `3.12.5-implement` texts kept. Q537 a: the fertigation tick is
+gone from the line (form field and i18n keys removed), the plan's task picker leaves out LEGACY_FERTIGATION («Fertiqasiya»
+offered). `formatRate` keeps the E4 decimals of a piece rate (0,035), so the prefill and the journal show what was typed.
+A refused preview: the footer's heads «—» for a complete brigade (key variable `count` → `heads`), the wage and line totals
+«—» as before, the save works. Mock: `planBody` = the backend DTO with every nested object `.strict()` (a line's
+`fertigation`, `rowRanges: null`, a single-id `varietyIds` are 422), normalised by `planOf` into the frozen record shape
+(D-g1; caller as the omitted responsible, a gender-less line MALE, `rateE4 / 100` qepik); `planViolation` answers the
+backend's rules and fields in its order (a finance role sends every task's rate, none extra, TREE only on a rows task); the
+attendance gate answers `3.6.5-N2` in the backend's order and the day-over `items` of every category after it; the 201 is
+`WorkPlanResponseDTO` (`planAnswer`; the day-over kept and the `reiWarnings` from the same rule as the preview, kept per plan
+for a `clientUuid` replay). New i18n keys az + en: `fieldWork.plan.dayOver.item` / `note` / `length`,
+`fieldWork.plan.n2.dayOverItem`, `fieldWork.plan.errors.responsible`, `fieldWork.reEntry.savedItem` / `savedBanner`;
+removed `fieldWork.plan.fertigation` / `fertigationHint`.
+Flipped tests (same intent unless said): `fieldWork.test.tsx` FW-12 I-4 / I-5 (rule `3.6.5-N2`, the field instead of the
+case object), FW-12 round 1 (intent changed by the backend's order, owner Q442 b, BE `:428` before `:450`, Q583: the
+missing monthly name is answered before the day-over; the day-over case added with its `items`), FW-12 I-2 / I-3 (the
+save's toast names the refusal's figures, no sum), the lock-order test and «journal order» (the backend body; the 201's
+`entries`), the driver-in-staff test (rule `3.6.5-driver` on `entries[0].driverId`, a machine picked so «Sürücü» shows),
+three `wageFooter` calls (`heads`); `fieldWorkDetailAuthors.test.tsx` S-1 (the 201 is the plan, its first row);
+`contractRE5.test.tsx` RE5-10 (the backend body); `fieldWorkTermF2c.test.tsx` I-12 .. I-15 (the stubs' backend rules and
+fields); `taskNameSnapshot.test.tsx` «a line written after the rename» (the backend body and answer; its date by
+`addDaysIso`, was `toISOString().slice(0, 10)`).
+Live run `scripts/parity/s3-bw/bw8g2-app.mjs` (out `bw8g2-app-1280.txt`, `-390.txt`): Sahib on Quba: a day plan (keys
+`{businessDate, clientUuid, entries, farmId, payMode, responsibleId, staffIds, workers}`, line `{parcelId, planText,
+taskTypeId}`), a «Fertiqasiya» line without a tick, two varieties (`varietyIds`, no rows) and one with «5-12» (`varietyId`,
+`rowRanges`), a piece plan on two lines (`rateE4` 3000 TREE and 350 TASK; the next drawer prefills «0,035»), 40 heads →
+the N2 over toast, 20 heads → the day-over box from the preview, the save's day-over toast, «abc» → «Səbəb 5–200 simvol
+olmalıdır.», then saved; a machine plan on two lines (machine, implement, driver on each line) through its day-over; a
+double click → one POST; the journal rows and the detail of the new lines; «Bütün bağlar», Mühasib, Baxış, Aqronom without
+«Yeni iş qeydi»; the Operator (piece disabled, no rate in the body) and the Menecer save. Every answer ≥ 400 is an
+intended 422 `POST /v1/work-entries` (N2 over, the day-overs, the short reason) and every console error the browser's own
+«Failed to load resource» line for one of them; no overflow at 1280 and 390. Full `npm run test` 3217 / 3217 green;
+`npm run e2e` 42 / 42 green. Bundle 940.4 KB gzip, limit raised 940 → 943 in its own commit (Q500 b).
+Deviations: (1) the N2 «no record» case stays a toast (gate FW-12 G-4: always in sight), not a text under the date;
+(2) the day-over box from a refusal shows `used` / `need` / `came` per category without the sum (the preview's box keeps
+its sum); (3) G2-14's «no day-paid line» is `3.6.5-crew` (BE `:285`), not `3.6.5-piece-rate`; the mock answers the owner's
+«no monthly staff in a piece plan» (2026-10-28) with the same `3.6.5-crew`; (4) the mock's day-over and N2 order follows
+the backend (Q583 a), the prototype asked the day-over first (P:14179-14182); (5) LEGACY_FERTIGATION stays in the mock
+seed (old lines and the completion read it, BW8g3 G3-17), only the plan picker drops it; (6) a `clientUuid` replay
+answers 201 (the status is not verified, section 14). Q537 a built (plan line; the completion is BW8g3), new Q583.
+Next sub-slice's first concern (BW8g3): «Tamamla» still opens from the journal row, which on the real backend has no crew
+lines or staff (`crew` null: the wage step is asked, the attendees are empty); G3-1 / G3-16 should read the detail by id
+like the detail dialog before building the completion body.
 
 ### BW8g3 - completion (20 rows; drift #9, #10, #11, #12, #13)
 

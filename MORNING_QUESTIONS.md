@@ -2666,7 +2666,8 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
 - a) işarə plan sətrindən və tamamlamadan çıxır; fertiqasiya «Fertiqasiya» işidir, gübrəsi `materials`-da;
   LEGACY_FERTIGATION çıxır; b) işarə ekranda qalır, heç nə göndərilmir (cavab hər saxlamada itir); c) göndərməyə davam
   (BR-45-ə qədər real backend-də hər plan alınmır).
-- Tövsiyəm: a (Z-25 b iş modelini artıq seçib; b məlumatı səssiz itirir, c hər planı bağlayır). Built: hələ yox.
+- Tövsiyəm: a (Z-25 b iş modelini artıq seçib; b məlumatı səssiz itirir, c hər planı bağlayır). Built: a (BW8g2,
+  2026-11-21: plan sətri; tamamlama tərəfi BW8g3).
 - Cavab:
 
 ### Q538 - Su faktı backend açarı olmadan
@@ -3174,4 +3175,19 @@ slice-lar bu tövsiyələrlə qurulacaq.
   yalnız «Göl yoxdur» təklif olunur, xəta mətni qalır, tamamlama göl olmadan (`lakeId: null`) gedir.
 - Tövsiyəm: a (göl oxusu da, su faktının özü də BW8g-nin işidir; b indi heç nə qazandırmır, real backend `water`-i
   yenə rədd edir, amma suyu göl olmadan yazmağı öyrədir). Default: a. Built: a (BW8e4, 2026-11-21).
+- Cavab:
+
+## BW8g2 plan — 2026-11-21
+
+### Q583 - Plan saxlananda davamiyyət halları gün-üstü adam-gündən əvvəl soruşulur (backend sırası)
+
+- Kontekst: prototip planı saxlayanda əvvəl gün-üstü adam-günü (səbəbsiz), sonra davamiyyətdə olmayan aylıq işçini
+  soruşurdu (P:14179-14182; FW-12 gate G-1 bunu yoxlamışdı). Backend isə əvvəl davamiyyəti yoxlayır: gələndən çox adam,
+  sonra davamiyyətdə olmayan aylıq işçi (`3.6.5-N2`, `work-plan.service.ts:415-428`), gün-üstü adam-günü yalnız bundan
+  sonra (`3.6.5-day-over`, `:440-460`). Hər iki hal eyni anda olanda ekran indi əvvəl «… davamiyyətində yoxdur»
+  mətnini, düzəldəndən sonra gün-üstü qutusunu göstərir. Mock backend sırasını izləyir (Q442 b) (BW8g2).
+- a) backend sırası qalır (heç nə itmir: hər iki hal öz növbəsində göstərilir); b) backend-dən prototip sırasını istəmək
+  (yeni BR).
+- Tövsiyəm: a (iki hal da göstərilir, yalnız növbə dəyişir; b backend-də iş tələb edir, qazancı azdır). Default: a.
+  Built: a (BW8g2, 2026-11-21).
 - Cavab:
