@@ -69,6 +69,12 @@ in other modules + RE5-7 / RE5-8 flipped and fixed; run 2 with ~19 foreign chrom
 green re-run in batches); session re-ran 8 files 212/212. Pre-commit flake: fieldWork.test.tsx:2645 timed out once.
 Next-slice concern (BW8g2 / g3): «Tamamla» opened from a journal row has no crew / staff on the real backend; the
 complete dialog should read the detail by id like the detail dialog now does.
+BW8g2 built `99bfab1` (bundle 943) `af41fb7` `902ab9e` (the plan on the contract: `CreateWorkPlanRequestDTO`, 201
+plan DTO, `rateE4` TASK / TREE, refusals by rule 3.6.5-N2 / day-over / crew / driver / rows, reiWarnings toast;
+contractBW8g2 17, 16 red; full 3217; e2e 42; drift BW8g 11 -> 10, #8 preview pending BR-08; Q537 a built, new Q583 a:
+backend asks attendance before day-over, intent of FW-12 round 1 changed). `formatRate` keeps E4 decimals for a
+fractional qepik only (whole qepik unchanged). Session re-ran 9 files 250/250. «Tamamla» crew / staff from the
+detail read stays for BW8g3 (G3-1, G3-16).
 
 **Session 2026-11-20 (2), owner: never stop; questions to MORNING_QUESTIONS with «Tövsiyəm» from Q523.** Not pushed
 since `fea2e77`. Done: drafts BW8e `4a2889f` (64 rows, 19 drift), BW8f `bc95fac` (72 rows, 13 drift), BW8g `390e1a0`

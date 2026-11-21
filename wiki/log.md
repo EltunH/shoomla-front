@@ -1659,3 +1659,9 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - [[Field Work]] journal reads without `keepPending` / `parcelIds` / `phi`, `limit` <= 100, kvartal filter by
   `parcelId`, detail read by id, the Operator sees the wage total (Q540 a), backend order within a plan (Q539 a)
   (`76d5e78` bundle 940, `ea4e42c`, `8a175d8`). Tests contractBW8g1 22 (21 red), e2e 42; drift BW8g 15 -> 11.
+
+## [2026-11-21] build | BW8g2: field-work plan on the contract
+- [[Field Work]] plan body `CreateWorkPlanRequestDTO` (varietyId / varietyIds, `rateE4` TASK / TREE, payMode always),
+  201 plan DTO, refusals by backend rule (3.6.5-N2, day-over, crew, driver, rows, R-17), reiWarnings toast, preview
+  pending (BR-08); Q537 a, Q583 a (`99bfab1` bundle 943, `af41fb7`, `902ab9e`). Tests contractBW8g2 17 (16 red), full
+  3217, e2e 42; drift BW8g 11 -> 10.

@@ -10,6 +10,10 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-21, session 2): BW8g2 done (field-work plan on the backend contract; BW8g drift 11 -> 10).** NEXT:
+BW8g3 (completion; read the detail by id for crew / staff), g4, g5, BW8h1 .., BW8j1 .., then the BW group gate; exact
+steps in repo `progress.md` «RESUME HERE».
+
 **Latest (2026-11-21, session 2): BW8g1 done (field-work journal and work-line reads on the backend contract; BW8g
 drift 15 -> 11).** NEXT: BW8g2 (plan), g3 .. g5, BW8h1 .., BW8j1 .., then the BW group gate; exact steps in repo
 `progress.md` «RESUME HERE».
