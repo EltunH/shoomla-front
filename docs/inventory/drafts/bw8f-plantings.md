@@ -1,7 +1,7 @@
 # BW8f - Plantings and seasons move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20). BW8f1, BW8f2, BW8f3 built 2026-11-21 (see «BW8f1 built», «BW8f2 built», «BW8f3 built»
-under their tables); BW8f4 not built.
+Status: draft (2026-11-20). BW8f1, BW8f2, BW8f3, BW8f4 built 2026-11-21 (see «BW8f1 built» .. «BW8f4 built» under
+their tables); BW8f4 built: the BW8f group is built.
 Written while another
 agent edits `src/`: every `src/` line number was read on 2026-11-20 from the working tree (with finance, materials,
 field-work and auth files modified and uncommitted); `src/mocks/contractDrift.ts` moved by two lines while this draft was
@@ -537,6 +537,67 @@ no other console error, no page overflow at 1280 or 390.
 | F4-19 | the season's sort table figures                          | `GET /v1/finance/maya` as today (D-f2)                                                                                                                                                                                         | D-f2                                                     | F4-19 |
 
 Rows: F1 17, F2 18, F3 18, F4 19 = 72.
+
+**BW8f4 built** (2026-11-21). Tests `src/test/contractBW8f4.test.tsx` (23: F4-1 .. F4-19; F4-1 two (the wire and the
+mock's DTO keys, the exact-DTO parse), F4-15 two (the dialog, the mock's `warnings` shape), F4-18 two (the controls, the
+mock's 403s), one drift test); first run on the old code 17 of 23 red; the 6 green were behaviour that already held (the
+exact DTO parsed because the old schema ignored `harvestDone`, F4-2 «—», F4-14, F4-17, F4-18 controls, F4-19); then 23
+green. Two test faults fixed in the test: F4-10 had two «Kvartal: 3» toggles (the override answers every season), F4-12
+read the field after the 409 while it still held the typed year (the code now puts the saved year back, below). Drift:
+removed `PUT /v1/seasons/{id}/varieties/{id}/done` (#12) and `PUT /v1/parcels/{id}/maturity` (Q535 a); re-tagged
+`pending` `GET /v1/seasons/{id}/close-checks` (#8, BR-08), `GET /v1/seasons/{id}/status` (#9, BR-39) and
+`PUT /v1/farms/{id}/varieties/{id}/harvest-window` (#13, BR-39; BW8d1 had moved it to `BW8f`, D-f3);
+`grep -c "slice: 'BW8f'"` 5 → 0. All five are `route` entries, which the guard always lets through
+(`contractGuard.ts:120-123`), so deleting them made no existing test fail on 422; the flips came from the tests that
+named the routes. Record run (`VITE_CONTRACT_DRIFT_RECORD=true`, plantings, season, contractBW8f / BW8e, land, fieldWork,
+registry, 111 files): five `[contract-drift]` lines, none a season, planting or maturity operation (loss-reasons DELETE
+`farmId`, its delete-impact route, tenure PATCH and parcels POST query `farmId`, users PATCH `email`: the refusals
+other slices' tests send on purpose); 4 tests fail in record mode because it refuses nothing (not identified by name).
+Code: `seasonSchema` typed `SeasonResponseDTO` + extras (`productName`, `closedBy` / `closedAt` / `closeReason`,
+`denominatorSuspect`: mock extras, BR-22 / AN-42); new `seasonParcelSchema` (`SeasonParcelResponseDTO`) and
+`useSeasonParcelsQuery` (`GET /v1/seasons/{id}/parcels`, every page); the status schema keeps only what the backend
+lacks (windows, warnings, «hazır N / M», young count / cost per parcel). Bodies `ApiBody<…>`: `SetBearingYearRequest`,
+`HarvestMarkRequest`, `CloseSeasonRequest`, `ReopenSeasonRequest`. Sezonlar panel (Q534 a): a row's mark from the
+season's `harvestDone`, its window and warnings from the status read; a status 404 / 422 shows the rows (planted
+varieties of the product, the maya's and the marked ones, by name) with «— təyin edin», no warning, no «N/M bitdi»
+chip, no error box; another status error keeps the error box as before. «Kvartallar» rows from the season parcels
+(`young` → «cavan — sərmayə», `bearingYear`, `ownerSet` → «əl ilə» / «avtomatik»), the young count / cost and «N kq
+yığım var» from the status read (without it only «hamısı məhsuldar» when no row is young). The year is written
+`PATCH /v1/seasons/{id}/parcels/{parcelId} {farmId, updatedAt: <row's>, bearingYear}`; a failed save puts the saved year
+back in the field, a 409 refreshes the farm's reads; «Avtomatik» and «Bu sezondan məhsuldar» run one write at a time
+with a spinner (`useInFlight`). Marks: `POST …/harvest-done` or `…/harvest-reopen {farmId}` by the mark on screen,
+200 season parsed; a 409 toasts and refreshes. Close dialog: a 422 R-07a-checks keeps its re-read of the checks and
+now also opens the reason box with the named checks (new keys `closeDialog.warningsTitle`, `closeDialog.warnings.*`
+az + en; sort names from the list); a 422 R-07a shows the date error under the date (`endBeforeStart` with the
+backend's `startOn`, else `endInFuture`), the dialog stays. A closed season without `closedAt` shows «bağladı: — · —».
+Mock: `GET /v1/seasons` answers `seasonDto` (the stored record + `harvestDone` from `db.seasonMarks`, the store the
+finance Maya reads, `harvestDoneOn`); `createdAt` seeded; new `GET` / `PATCH /v1/seasons/:id/parcels[/:parcelId]` (from
+`maturityOf` and `db.maturityOverrides`; the parcel's `updatedAt` is the token and is bumped by a change; the same year
+200 with no token check; stale 409; 1901..2199; owner only); `POST …/harvest-done` / `…/harvest-reopen` (owner only,
+422 R-07g for another product's variety, 409 R-07g closed / already as asked, 200 season); close 422 R-07a `details
+{field: 'endOn', startOn, today}` and R-07a-checks `details {field: 'reason', warnings[{check, varietyIds?, count?}]}`
+with the backend's four checks (late sales stay a row of the read only, Q533 a), the reason stored whenever sent; reopen
+409 with rule `R-07a-reopen`; close / reopen answer the DTO. Removed: `PUT /v1/parcels/:id/maturity`,
+`PUT /v1/seasons/:id/varieties/:varietyId/done`, `SetMaturityRequest`, `SetHarvestDoneRequest`. Owner questions: Q533 a,
+Q534 a, Q535 a built (MORNING_QUESTIONS.md); no new question. API needs: AN-43 (marks covered, windows open), AN-44
+(Sezonlar rows covered, the list chip still on the parcel summary). Deviations from the table: F4-12 - 1900 on an
+automatic row reverts with no request; on a manual row it still returns the parcel to automatic (`bearingYear: null`,
+P:7289-7290, as before). F4-17 - already held (409 / 423 → «blocked» toast and close; a refresh only on 409). Flipped tests (same intent): contractBW8d1 D-d1 (the
+harvest window entry left BW8d: now `pending` with BR-39, not `BW8f`), contractBW8e1 D-e1 and contractBW8e4 E4-8 (the
+maturity entry handed to BW8f is gone; E4-8 records the `PATCH …/parcels/{parcelId}` write), seasonSort S4 RB-26 (one
+`POST …/harvest-done` instead of one `PUT …/done`). Full suite 3177 of 3177 green (196 files). e2e 42 of 42 green (desktop and phone). Code commit `e6e2cec5`. Bundle 935.1 / 937 KB gzip (plantings 207.8 / 245;
+the total raised 935 → 937 KB in its own commit `683db2e2`, Q500 b). Live run `scripts/parity/s3-bw/bw8f4-app.mjs`
+(outputs `out/bw8f4-app-1280.txt`, `-390.txt`): the strip «Quba Bağı · Alma · 01.01.2026 → açıq», the sort rows as before
+(Golden «✓ bitdi · 25.09.2026» from the season row), reads `GET /v1/seasons ?farmId,page,limit`, `…/status ?farmId`,
+`…/parcels ?farmId,page,limit`, `/finance/maya ?farmId,seasonId`; Fuji «Yığım bitdi» (`POST …/harvest-done` body
+`{farmId}`, «✓ bitdi · 21.11.2026») and «Geri al» (`…/harvest-reopen`), the window (`PUT …/harvest-window {from,to}`,
+«01.09–08.10»), 1-ci kvartal 2028 (`PATCH …/parcels/f1k1 {bearingYear,farmId,updatedAt}`, «cavan — sərmayə», «əl ilə»)
+then «Avtomatik» (back to «məhsuldar», «avtomatik»), the close with a reason (the six rows, `POST …/close
+{endOn,farmId,reason}`, «Sezon bağlandı»), the reopen (`POST …/reopen {farmId,reason}`, «Sezon yenidən açıldı»), the Maya
+tab and the field-work journal, the Manager's panel (no «Sezonu bağla», no «Yığım bitdi», the window disabled); no page
+overflow at 1280 or 390. Found: after the reopen the deleted next season's block is still mounted while the farm's reads
+refresh, so its status, maya and (new) parcels reads answer 404 once (three console lines) before the season list drops
+it; the status and maya part is the same refresh as before BW8f4 (`refreshAfter` invalidated the farm), not fixed here.
 
 ## 11. Verify (per sub-slice, then the slice)
 

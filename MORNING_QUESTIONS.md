@@ -2618,7 +2618,8 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
 - a) `pending` oxuma cavab verdikcə (mock) altı sətir qalır; real backend-də səbəb qutusu və 422-nin dörd yoxlaması
   (F4-14, F4-15); b) «gec satış» indi çıxır, «məxrəc» OVERSOLD-a bağlanır.
 - Tövsiyəm: a (prototip sətrini çıxarmaq sizin sözünüzü istəyən kəsimdir; BR-08 saxlamadan əvvəl oxumanı artıq istəyir).
-  Built: hələ yox.
+  Built: a (BW8f4, 2026-11-21; altı sətir `pending` oxumadan qalır; oxuma 404 verəndə səbəb qutusu açılır, 422 R-07a-checks
+  backend-in dörd yoxlamasını adları ilə göstərir).
 - Cavab:
 
 ### Q534 - Mövsüm işarələri və bar illəri haradan oxunur
@@ -2628,7 +2629,9 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   AN-141); proqram hamısını bir mock marşrutundan oxuyur (`/seasons/{id}/status`) (BW8f qaralaması).
 - a) işarələr və bar illəri backend oxumalarından, qalanı `pending` status oxumasından (o alınmasa «—» / pəncərə yox);
   b) AN-141-ə qədər hamısı `pending` status oxumasında qalır (yalnız yazmalar keçir).
-- Tövsiyəm: a (b ilə real backend-də, backend-də olsalar da, heç bir işarə və bar ili görünməzdi). Built: hələ yox.
+- Tövsiyəm: a (b ilə real backend-də, backend-də olsalar da, heç bir işarə və bar ili görünməzdi). Built: a (BW8f4,
+  2026-11-21; işarələr mövsüm sətrinin `harvestDone`-undan, bar illəri `GET /v1/seasons/{id}/parcels`-dən; pəncərələr,
+  «hazır N / M» və gənc bağ xərci `pending` status oxumasından, o 404 verəndə göstərilmir).
 - Cavab:
 
 ### Q535 - Yetişmə (maturity) drift qeydini hansı slice silir
@@ -2637,7 +2640,9 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   onu yalnız Sezonlar paneli çağırır (`plantingsApi.ts:156-157`); backend onu `PATCH /v1/seasons/{id}/parcels/{parcelId}`
   ilə əvəz edib (BW8f qaralaması).
 - a) BW8f4 silir (Q534 ilə eyni panel və məlumat); b) BW8e.
-- Tövsiyəm: a (harvest window üçün Q522 a kimi; Q527 a da bu qeydi BW8f-ə keçirir). Built: hələ yox.
+- Tövsiyəm: a (harvest window üçün Q522 a kimi; Q527 a da bu qeydi BW8f-ə keçirir). Built: a (BW8f4, 2026-11-21;
+  `PUT /v1/parcels/{id}/maturity` qeydi silindi, bar ili `PATCH /v1/seasons/{id}/parcels/{parcelId}` ilə sətrin
+  `updatedAt`-i ilə yazılır).
 - Cavab:
 
 ### Q536 - Operator və Aqronomun əkmə siyahısını oxuması
