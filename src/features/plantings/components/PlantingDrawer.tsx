@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState, type ChangeEvent } from 'r
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
-import { termVars, useSelectedFarm, useTerm } from '@/features/farm-scope';
+import { termVars, useSelectedFarm, useTerm, useWriteErrorText } from '@/features/farm-scope';
 import { useParcelLabel, useProductName, useProductsQuery, type Parcel } from '@/features/land';
 import { isUniqueClash, varietyName } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
@@ -34,14 +34,14 @@ import {
   useVarietiesQuery,
 } from '../api/usePlantingQueries';
 import { useActiveParcels } from '../hooks/useActiveParcels';
-import { formatRowList } from '../format';
+import { formatRowList, formatRowRanges } from '../format';
 import { CUSTOM_VARIETY, plantingFormSchema } from '../schemas';
 import { usePlantingDraftStore } from '../store/usePlantingDraftStore';
 import type {
   Planting,
-  PlantingFields,
   PlantingFormValues,
   PlantingPreviewRequest,
+  RowRangeInput,
   Variety,
 } from '../types';
 import { PlantingCalc } from './PlantingCalc';
@@ -189,39 +189,32 @@ function toFormValues(
 }
 
 /**
- * The form as the API takes it. A range with «sort/tarix fərqləndir» on sends only what it sets; the backend makes one
- * planting per variety, date and age (AN-137, P:13470-13483). `rangeVarietyIds[i]` = the resolved sort of range i.
+ * The ranges as the API takes them (openapi `PlantingRowRangeDTO`): `treesPerRow` only when counted, never null. A range
+ * with «sort/tarix fərqləndir» on sends only what it sets; the mock makes one planting per variety, date and age
+ * (AN-137, P:13470-13483, owner Q529 c). `rangeVarietyIds[i]` = the resolved sort of range i.
  */
-function toFields(
-  values: PlantingFormValues,
-  varietyId: string,
-  rangeVarietyIds: (string | null)[],
-): PlantingFields {
-  return {
-    varietyId,
-    sectionIndex: values.sectionIndex === '' ? null : Number(values.sectionIndex),
-    // Owner OQ-34 a: an empty range is left out, one side typed is that row, 0 a row = automatic (P:13320-13325).
-    rowRanges: values.ranges.flatMap((range, index) => {
-      const from = range.fromRow.trim() || range.toRow.trim();
-      const to = range.toRow.trim() || range.fromRow.trim();
-      if (!from) return [];
-      const perRow = Number(range.treesPerRow || '0');
-      return [
-        {
-          fromRow: Number(from),
-          toRow: Number(to),
-          treesPerRow: perRow > 0 ? perRow : null,
-          ...(rangeVarietyIds[index] ? { varietyId: rangeVarietyIds[index] } : {}),
-          ...(range.diff && range.plantDate ? { plantDate: range.plantDate } : {}),
-          ...(range.diff && range.treeAge.trim() !== '' ? { treeAge: Number(range.treeAge) } : {}),
-        },
-      ];
-    }),
-    plantDate: values.plantDate,
-    treeAge: Number(values.treeAge),
-    lifespanYears: values.lifespanYears === '' ? null : Number(values.lifespanYears),
-  };
+function toRanges(values: PlantingFormValues, rangeVarietyIds: (string | null)[]): RowRangeInput[] {
+  // Owner OQ-34 a: an empty range is left out, one side typed is that row, 0 a row = automatic (P:13320-13325).
+  return values.ranges.flatMap((range, index) => {
+    const from = range.fromRow.trim() || range.toRow.trim();
+    const to = range.toRow.trim() || range.fromRow.trim();
+    if (!from) return [];
+    const perRow = Number(range.treesPerRow || '0');
+    return [
+      {
+        fromRow: Number(from),
+        toRow: Number(to),
+        ...(perRow > 0 ? { treesPerRow: perRow } : {}),
+        ...(rangeVarietyIds[index] ? { varietyId: rangeVarietyIds[index] } : {}),
+        ...(range.diff && range.plantDate ? { plantDate: range.plantDate } : {}),
+        ...(range.diff && range.treeAge.trim() !== '' ? { treeAge: Number(range.treeAge) } : {}),
+      },
+    ];
+  });
 }
+
+const hasOverride = (range: RowRangeInput) =>
+  range.varietyId !== undefined || range.plantDate !== undefined || range.treeAge !== undefined;
 
 // Backend `details.field` -> drawer field, for 422s that are not one of the named rules below.
 const FORM_FIELDS = new Set<string>([
@@ -235,13 +228,27 @@ const FORM_FIELDS = new Set<string>([
 const isFormField = (field: string | undefined): field is keyof PlantingFormValues =>
   field !== undefined && FORM_FIELDS.has(field);
 
-/** R-15 answer: details.rows + details.kind (casing differs between sources, PLANTINGS_SPEC 4.5). */
+type RowSpan = { fromRow: number; toRow: number };
+const isSpan = (value: unknown): value is RowSpan =>
+  typeof value === 'object' &&
+  value !== null &&
+  typeof (value as Partial<RowSpan>).fromRow === 'number' &&
+  typeof (value as Partial<RowSpan>).toRow === 'number';
+/** Backend row spans (`details.same`, `details.rows` …) as the prototype writes them, «4–5, 9». */
+const spansOf = (value: unknown) => (Array.isArray(value) ? value.filter(isSpan) : []);
+
+/**
+ * R-15 answer (openapi, `planting.service.ts:844-864`): the row spans of each kind; `carveRefused` when a whole-row
+ * record on the rows cannot be split for one section (a recorded count, a loss, another section there).
+ */
 function overlapOf(error: unknown) {
   if (!isApiError(error) || error.code !== 'OVERLAP_CONFLICT') return null;
-  const details = (error.details ?? {}) as { rows?: unknown; kind?: unknown };
-  const rows = Array.isArray(details.rows) ? formatRowList(details.rows.map(Number)) : '';
-  const kind = typeof details.kind === 'string' ? details.kind.toUpperCase() : '';
-  return { rows, isSame: kind === 'SAME' };
+  const details = (error.details ?? {}) as Record<string, unknown>;
+  const refused = spansOf(details.carveRefused);
+  if (refused.length) return { key: 'carveRefused', rows: formatRowRanges(refused) } as const;
+  const same = spansOf(details.same);
+  if (same.length) return { key: 'same', rows: formatRowRanges(same) } as const;
+  return { key: 'needCount', rows: formatRowRanges(spansOf(details.needCount)) } as const;
 }
 
 const dirty = { shouldDirty: true } as const;
@@ -314,6 +321,7 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
   const create = useCreatePlantingMutation(activeFarmId);
   const update = useUpdatePlantingMutation(activeFarmId);
   const createVariety = useCreateVarietyMutation(activeFarmId);
+  const writeErrorText = useWriteErrorText();
   // One idempotency key per drawer: a retried POST after a lost response does not create a second planting.
   const [clientUuid] = useState(() => crypto.randomUUID());
   // Varieties created by «Digər sort…» before a failed planting save are reused on the retry.
@@ -448,26 +456,28 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
 
   const errors = form.formState.errors;
 
-  const handleError = (error: unknown) => {
+  /** `overrides`: the body carried a range's own sort / date / age (AN-137), which the real backend refuses. */
+  const handleError = (error: unknown, overrides = false) => {
     if (isApiError(error) && error.code === 'STOCK_INSUFFICIENT') {
+      // The backend sends `requestedMilli` / `availableMilli`; the missing count only as the mock's AN-294 extra, never
+      // a frontend subtraction (owner Q455 note).
       const { shortage } = (error.details ?? {}) as { shortage?: unknown };
       setFormError(
-        t('plantings.drawer.errors.saplingShort', {
-          count: formatNumber(typeof shortage === 'number' ? shortage : 0),
-        }),
+        typeof shortage === 'number'
+          ? t('plantings.drawer.errors.saplingShort', { count: formatNumber(shortage) })
+          : t('plantings.drawer.errors.saplingShortUnknown'),
       );
       return;
     }
     const overlap = overlapOf(error);
     if (overlap) {
       setFormError(
-        t(overlap.isSame ? 'plantings.drawer.errors.same' : 'plantings.drawer.errors.needCount', {
-          rows: overlap.rows,
-        }),
+        t(`plantings.drawer.errors.${overlap.key}`, { rows: overlap.rows, ...termVars(landTerms) }),
       );
       return;
     }
     if (isApiError(error) && error.code === 'VALIDATION') {
+      const details = (error.details ?? {}) as Record<string, unknown>;
       if (error.rule === 'R-17') {
         // A range's own date in the future is marked on that range (D3 G-9); the base date is a toast (P:13464).
         const message = t('plantings.drawer.errors.futureDate');
@@ -479,7 +489,8 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
         return;
       }
       if (error.rule === 'R-15-mix') {
-        const { rows } = (error.details ?? {}) as { rows?: unknown };
+        // The mock's AN-137 extra: two ranges claim one row with another sort / date / age or count.
+        const { rows } = details;
         setFormError(
           t('plantings.drawer.errors.mix', {
             rows: Array.isArray(rows) ? formatRowList(rows.map(Number)) : '',
@@ -495,8 +506,38 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
         setFormError(t('plantings.drawer.errors.archived', termVars(landTerms)));
         return;
       }
-      if (error.field === 'rowRanges') {
+      if (error.rule === '3.5.5-rows') {
         setFormError(t('plantings.drawer.errors.rows', termVars(landTerms)));
+        return;
+      }
+      if (error.rule === '3.5.5-section') {
+        form.setError('sectionIndex', {
+          message: t('plantings.drawer.errors.section', termVars(landTerms)),
+        });
+        return;
+      }
+      // An edit that leaves the rows a loss stands on, or fewer trees than the losses (`planting.service.ts:892-903`).
+      if (error.rule === '3.5.5-loss-rows') {
+        toast.error(
+          t('plantings.drawer.errors.lossRows', { rows: formatRowRanges(spansOf(details.rows)) }),
+        );
+        return;
+      }
+      if (error.rule === '3.5.5-loss-qty') {
+        const figure = (value: unknown) => (typeof value === 'number' ? formatNumber(value) : '—');
+        toast.error(
+          t('plantings.drawer.errors.lossQty', {
+            lost: figure(details.lostCount),
+            trees: figure(details.treeCount),
+          }),
+        );
+        return;
+      }
+      // A nested DTO refusal names only the outer field (BW8e3): with a range override it is the AN-137 key the
+      // backend does not take yet (AN-296, owner Q529 c).
+      if (error.field === 'rowRanges') {
+        if (overrides) toast.error(t('plantings.drawer.errors.rangeOverrides'));
+        else setFormError(t('plantings.drawer.errors.rows', termVars(landTerms)));
         return;
       }
       if (isFormField(error.field)) {
@@ -504,7 +545,8 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
         return;
       }
     }
-    toast.error(t(errorMessageKey(error)));
+    // A 423 R-52 (a NEW planting on a closed day) names the orchard and its lock date (P:7649).
+    toast.error(writeErrorText(error));
   };
 
   /**
@@ -581,22 +623,43 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
     setFormError(null);
     const resolved = await resolveVarieties(values);
     if (!resolved) return;
-    const fields = toFields(values, resolved.base, resolved.perRange);
+    const rowRanges = toRanges(values, resolved.perRange);
+    const overrides = rowRanges.some(hasOverride);
+    const onError = (error: unknown) => handleError(error, overrides);
+    const sectionIndex = values.sectionIndex === '' ? null : Number(values.sectionIndex);
+    // An empty lifespan: the product's standard on a create, the planting's own on an edit (P:13481); left out.
+    const lifespan =
+      values.lifespanYears === '' ? {} : { lifespanYears: Number(values.lifespanYears) };
+    const fields = {
+      varietyId: resolved.base,
+      rowRanges,
+      plantDate: values.plantDate,
+      treeAge: Number(values.treeAge),
+      ...lifespan,
+    };
     if (current) {
       return update.mutateAsync(
-        { planting: current, body: fields },
+        // `sectionIndex: null` makes it whole rows (openapi `UpdatePlantingRequestDTO`).
+        { planting: current, body: { ...fields, sectionIndex } },
         {
           onSuccess: (saved) => {
             toast.success(t('plantings.drawer.saved'));
             onSaved?.(saved);
             onClose();
           },
-          onError: handleError,
+          onError,
         },
       );
     }
     return create.mutateAsync(
-      { ...fields, clientUuid, parcelId: values.parcelId, mode: values.mode },
+      {
+        ...fields,
+        // Optional and not nullable on a create: whole rows leave it out (openapi `CreatePlantingRequestDTO`).
+        ...(sectionIndex === null ? {} : { sectionIndex }),
+        clientUuid,
+        parcelId: values.parcelId,
+        mode: values.mode,
+      },
       {
         onSuccess: (saved) => {
           toast.success(t('plantings.drawer.saved'));
@@ -605,7 +668,7 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
           onSaved?.(saved);
           onClose();
         },
-        onError: handleError,
+        onError,
       },
     );
   });
@@ -819,6 +882,7 @@ export function PlantingDrawer({ farmId, target, onClose, onSaved }: PlantingDra
             label={t('plantings.drawer.scope')}
             size="compact"
             hint={t('plantings.drawer.scopeHint', terms)}
+            error={fieldError(errors.sectionIndex)}
           >
             {(control) => (
               <Select {...control} {...form.register('sectionIndex')}>

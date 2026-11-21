@@ -1526,9 +1526,94 @@ const rowsOf = (rowRanges: RowRange[]) =>
 /** Whole-row records and records on the same section compete for the same trees (R-15). */
 const sameScope = (a: number | null, b: number | null) => a === null || b === null || a === b;
 
+export type RowSpan = { fromRow: number; toRow: number };
+
+/** Rows as the backend's ascending spans of consecutive rows (`row-span.helper.ts`). */
+export function toSpans(rows: Iterable<number>): RowSpan[] {
+  const spans: RowSpan[] = [];
+  for (const row of [...new Set(rows)].toSorted((a, b) => a - b)) {
+    const last = spans.at(-1);
+    if (last && last.toRow === row - 1) last.toRow = row;
+    else spans.push({ fromRow: row, toRow: row });
+  }
+  return spans;
+}
+
 export type RuleViolation =
-  | { status: 409; kind: 'SAME' | 'NEED_COUNT'; rows: number[] }
-  | { status: 422; rule?: string; field?: string; message: string };
+  | {
+      status: 409;
+      same: RowSpan[];
+      needCount: RowSpan[];
+      carve: RowSpan[];
+      carveRefused?: RowSpan[];
+    }
+  | { status: 422; rule?: string; details?: Record<string, unknown>; message: string };
+
+/**
+ * R-15 carve-out of one section over whole-row records (backend `classifyOverlap` + `planCarve`,
+ * `planting.service.ts:844-864`): the candidate's uncounted rows on a whole-row record that its section does not hold
+ * yet, and the rows of them the split is refused on (two whole-row records there, a recorded count on the record, another
+ * section planted there, or a loss of the record on those rows or naming none). null without a carve.
+ */
+function carveRefusal(
+  body: Pick<PlantingRecord, 'varietyId' | 'sectionIndex' | 'rowRanges'>,
+  sectionIndex: number,
+  onParcel: PlantingRecord[],
+  losses: LossRecord[],
+): Extract<RuleViolation, { status: 409 }> | null {
+  const rows = new Set(rowsOf(body.rowRanges));
+  const uncounted = new Set(rowsOf(body.rowRanges.filter((range) => range.treesPerRow == null)));
+  const occupying = onParcel.filter((other) => other.sectionIndex === sectionIndex);
+  const taken = new Set(rowsOf(occupying.flatMap((other) => other.rowRanges)));
+  const wholes = onParcel.filter((other) => other.sectionIndex === null);
+  const carve = [...uncounted].filter(
+    (row) => !taken.has(row) && wholes.some((whole) => rowsOf(whole.rowRanges).includes(row)),
+  );
+  if (!carve.length) return null;
+  const sectioned = new Set(
+    rowsOf(
+      onParcel.filter((other) => other.sectionIndex !== null).flatMap((other) => other.rowRanges),
+    ),
+  );
+  const refused = carve.filter((row) => {
+    const here = wholes.filter((whole) => rowsOf(whole.rowRanges).includes(row));
+    return (
+      here.length > 1 ||
+      sectioned.has(row) ||
+      here.some(
+        (whole) =>
+          whole.rowRanges.some(
+            (range) => range.treesPerRow != null && row >= range.fromRow && row <= range.toRow,
+          ) ||
+          losses.some(
+            (loss) =>
+              loss.plantingId === whole.id &&
+              (loss.fromRow === null ||
+                loss.toRow === null ||
+                (row >= loss.fromRow && row <= loss.toRow)),
+          ),
+      )
+    );
+  });
+  if (!refused.length) return null;
+  const sameRows = new Set(
+    rowsOf(
+      occupying.filter((other) => other.varietyId === body.varietyId).flatMap((o) => o.rowRanges),
+    ),
+  );
+  const otherRows = new Set(
+    rowsOf(
+      occupying.filter((other) => other.varietyId !== body.varietyId).flatMap((o) => o.rowRanges),
+    ),
+  );
+  return {
+    status: 409,
+    same: toSpans([...rows].filter((row) => sameRows.has(row))),
+    needCount: toSpans([...uncounted].filter((row) => otherRows.has(row) && !sameRows.has(row))),
+    carve: toSpans(carve),
+    carveRefused: toSpans(refused),
+  };
+}
 
 /** Backend checks for a planting body (S5:88-92, PP:39-43, R-15, R-17); returns the first violation or null. */
 export function plantingViolation(
@@ -1536,6 +1621,7 @@ export function plantingViolation(
   parcel: Parcel,
   others: PlantingRecord[],
   today: string,
+  losses: LossRecord[] = [],
 ): RuleViolation | null {
   if (parcel.status !== 'ACTIVE') {
     return { status: 422, rule: '3.10.5-fk', message: 'Parcel is archived' };
@@ -1543,25 +1629,40 @@ export function plantingViolation(
   if (body.plantDate > today) {
     return { status: 422, rule: 'R-17', message: 'Plant date is in the future' };
   }
+  // Backend `assertPlacement` / `storedRanges` (`planting.service.ts:1070-1124`): rule and figures, no field.
   const sectionCount = parcel.sectionLengthsCm?.length ?? 0;
   if (body.sectionIndex !== null && (body.sectionIndex < 1 || body.sectionIndex > sectionCount)) {
-    return { status: 422, field: 'sectionIndex', message: 'sectionIndex out of range' };
-  }
-  const rows = rowsOf(body.rowRanges);
-  if (rows.some((row) => row < 1 || row > parcel.rowCount) || new Set(rows).size !== rows.length) {
     return {
       status: 422,
-      field: 'rowRanges',
-      message: 'Row ranges out of bounds or overlapping',
+      rule: '3.5.5-section',
+      details: { sectionCount },
+      message: `The parcel has ${String(sectionCount)} sections`,
     };
+  }
+  const rows = rowsOf(body.rowRanges);
+  if (rows.some((row) => row < 1 || row > parcel.rowCount)) {
+    return {
+      status: 422,
+      rule: '3.5.5-rows',
+      details: { rowCount: parcel.rowCount },
+      message: `The parcel has ${String(parcel.rowCount)} rows`,
+    };
+  }
+  if (new Set(rows).size !== rows.length) {
+    return { status: 422, rule: '3.5.5-rows', message: 'Row ranges overlap' };
+  }
+  const onParcel = others.filter((other) => other.parcelId === parcel.id);
+  if (body.sectionIndex !== null) {
+    const refusal = carveRefusal(body, body.sectionIndex, onParcel, losses);
+    if (refusal) return refusal;
   }
   const counted = new Set(
     rowsOf(body.rowRanges.filter((range) => range.treesPerRow != null && range.treesPerRow > 0)),
   );
   const same: number[] = [];
   const needCount: number[] = [];
-  for (const other of others) {
-    if (other.parcelId !== parcel.id || !sameScope(other.sectionIndex, body.sectionIndex)) continue;
+  for (const other of onParcel) {
+    if (!sameScope(other.sectionIndex, body.sectionIndex)) continue;
     const taken = new Set(rowsOf(other.rowRanges));
     for (const row of rows) {
       if (!taken.has(row)) continue;
@@ -1569,10 +1670,16 @@ export function plantingViolation(
       else if (!counted.has(row)) needCount.push(row);
     }
   }
-  if (same.length)
-    return { status: 409, kind: 'SAME', rows: [...new Set(same)].sort((a, b) => a - b) };
-  if (needCount.length) {
-    return { status: 409, kind: 'NEED_COUNT', rows: [...new Set(needCount)].sort((a, b) => a - b) };
+  // The backend answers every kind at once (`details {same, needCount, carve}`, rows the same sort holds left out of
+  // `needCount`).
+  if (same.length || needCount.length) {
+    const sameSet = new Set(same);
+    return {
+      status: 409,
+      same: toSpans(same),
+      needCount: toSpans(needCount.filter((row) => !sameSet.has(row))),
+      carve: [],
+    };
   }
   return null;
 }

@@ -1,11 +1,12 @@
 import { Trash2 } from 'lucide-react';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { termVars, useTerm } from '@/features/farm-scope';
-import { errorMessageKey } from '@/shared/api';
+import { termVars, useTerm, useWriteErrorText } from '@/features/farm-scope';
+import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Modal, Skeleton, toast } from '@/shared/ui';
+import { Button, ComingSoon, Modal, Skeleton, toast } from '@/shared/ui';
+import { isNoRoute } from '../api/plantingsApi';
 import { useDeleteCheckQuery } from '../api/usePlantingQueries';
 import { useDeletePlantingMutation } from '../api/usePlantingMutations';
 import type { Planting } from '../types';
@@ -31,7 +32,8 @@ type DeletePlantingDialogProps = {
  * «Əkməni sil?» (map wiki/prototype/Plantings Loss Replant Logic.md §4, P:6926-6946, owner OQ-14 a): the backend's check
  * (AN-39) blocks the delete while work entries exist after the plant date (P:13560); a click on the grey «Sil» then
  * says why (P:13565). Otherwise the seasons that go with it are named. 430 wide, 880 from 960px up when the block or the
- * seasons note makes it five parts (P:56-59).
+ * seasons note makes it five parts (P:56-59). The check is not a backend route yet (BR-36): its 404 keeps «Sil» disabled
+ * «tezliklə» (owner Q530 b), since the backend deletes a planting with work on it (§46 says archive only).
  */
 export function DeletePlantingDialog({
   farmId,
@@ -42,13 +44,15 @@ export function DeletePlantingDialog({
   onClose,
 }: DeletePlantingDialogProps) {
   const { t } = useTranslation();
-  const check = useDeleteCheckQuery(farmId, planting.id);
-  const remove = useDeletePlantingMutation(farmId);
-  const lockedUntil = useRef(0);
   // One delete at a time: the 400 ms window alone let a second DELETE through on a busy machine (2026-11-09).
   const inFlight = useInFlight();
+  const check = useDeleteCheckQuery(farmId, planting.id, !inFlight.pending);
+  const remove = useDeletePlantingMutation(farmId);
+  const lockedUntil = useRef(0);
   const entries = check.data?.workEntries ?? [];
   const isBlocked = !check.isSuccess || entries.length > 0;
+  const noCheck = check.isError && isNoRoute(check.error);
+  const writeErrorText = useWriteErrorText();
   const hasSeasons = entries.length === 0 && (check.data?.seasonCount ?? 0) > 0;
   const docs =
     entries
@@ -74,7 +78,14 @@ export function DeletePlantingDialog({
           toast.success(t('plantings.deleteDialog.done'));
           onClose();
         },
-        (error: unknown) => toast.error(t(errorMessageKey(error))),
+        (error: unknown) =>
+          toast.error(
+            // A move into this planting's place cannot be undone (`planting.controller.ts:93`); a 423 R-52 names the
+            // orchard's lock date (a NEW planting gives its saplings back today).
+            isApiError(error) && error.rule === '3.5.5-move'
+              ? t('plantings.deleteDialog.moveBlocked')
+              : writeErrorText(error),
+          ),
       ),
     );
   };
@@ -104,21 +115,30 @@ export function DeletePlantingDialog({
           >
             {t('plantings.deleteDialog.cancel')}
           </Button>
-          <Button
-            variant="danger"
-            size="lg"
-            onClick={confirm}
-            // Grey but still clickable while blocked, so the click can say why (P:13565).
-            aria-disabled={isBlocked || inFlight.pending}
-            loading={inFlight.pending}
-            // No darker hover (P:13565), grey while blocked.
-            className={cn(
-              BUTTON,
-              isBlocked ? 'cursor-not-allowed bg-disabled hover:bg-disabled' : 'hover:bg-danger',
-            )}
-          >
-            {t('plantings.deleteDialog.confirm')}
-          </Button>
+          {noCheck ? (
+            // AN-39 / BR-36, owner Q530 b: no delete without the backend's work-entry guard.
+            <ComingSoon>
+              <Button variant="danger" size="lg" disabled className={BUTTON}>
+                {t('plantings.deleteDialog.confirm')}
+              </Button>
+            </ComingSoon>
+          ) : (
+            <Button
+              variant="danger"
+              size="lg"
+              onClick={confirm}
+              // Grey but still clickable while blocked, so the click can say why (P:13565).
+              aria-disabled={isBlocked || inFlight.pending}
+              loading={inFlight.pending}
+              // No darker hover (P:13565), grey while blocked.
+              className={cn(
+                BUTTON,
+                isBlocked ? 'cursor-not-allowed bg-disabled hover:bg-disabled' : 'hover:bg-danger',
+              )}
+            >
+              {t('plantings.deleteDialog.confirm')}
+            </Button>
+          )}
         </>
       }
     >
@@ -131,7 +151,7 @@ export function DeletePlantingDialog({
           })}
         </p>
         {check.isPending && <Skeleton className="mb-[10px] h-10" />}
-        {check.isError && <p className={BLOCK}>{t(errorMessageKey(check.error))}</p>}
+        {check.isError && !noCheck && <p className={BLOCK}>{t(errorMessageKey(check.error))}</p>}
         {entries.length > 0 && <p className={BLOCK}>{blockText}</p>}
         {hasSeasons && (
           <p className={NOTE}>

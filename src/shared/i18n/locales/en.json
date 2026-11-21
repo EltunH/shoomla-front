@@ -2023,7 +2023,13 @@
         "rows": "The row range is wrong — numbers must be within the {{Term}} row count, last ≥ first.",
         "varietyExists": "This product already has a variety with this name — pick it from the list.",
         "saplingShort": "Not enough saplings in stock — {{count}} missing. Lower the count or record a sapling purchase first.",
-        "mix": "Row {{rows}} is written in several ranges with a different variety/date or a different tree count — conflicting entry; ranges must not overlap."
+        "mix": "Row {{rows}} is written in several ranges with a different variety/date or a different tree count — conflicting entry; ranges must not overlap.",
+        "saplingShortUnknown": "Not enough saplings in stock. Lower the count or record a sapling purchase first.",
+        "carveRefused": "Rows {{rows}}: the whole-row record here cannot be split for this {{Term3}} — it carries a recorded tree count, a loss, or another {{Term3}} is planted. Edit that record first.",
+        "section": "This {{Term}} has no such {{Term3}} — pick the {{Term3}} again.",
+        "lossRows": "Rows {{rows}}: this planting has losses on these rows — they cannot leave the planting.",
+        "lossQty": "This planting has {{lost}} lost trees and the new rows hold {{trees}} trees — the losses cannot exceed the trees.",
+        "rangeOverrides": "A different variety / date per range is not in the backend yet — turn «different variety/date» off and record each variety on its own."
       },
       "calcTitle": "Live calculation",
       "calcSuffix": "— from the {{Term}} geometry",
@@ -2141,7 +2147,8 @@
       "audit": "The delete is written to the audit log.",
       "confirm": "Delete",
       "done": "Saved",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "moveBlocked": "The place this planting was moved to is taken now — the planting is not deleted. Change the planting on those rows first."
     }
   },
   "fieldWork": {

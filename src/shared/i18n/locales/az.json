@@ -2023,7 +2023,13 @@
         "rows": "Cərgə intervalı xətalıdır — rəqəmlər {{term}} cərgələrinin sayı daxilində olmalı, son ≥ başlanğıc.",
         "varietyExists": "Bu məhsulda bu adda sort artıq var — siyahıdan seçin.",
         "saplingShort": "Anbarda ting çatmır — {{count}} ting əskik. Sayı azaldın və ya əvvəlcə ting alışı qeyd edin.",
-        "mix": "Cərgə {{rows}} bir neçə intervalda fərqli sort/tarix və ya fərqli ağac sayı ilə yazılıb — ziddiyyətli giriş; intervallar üst-üstə düşməməlidir."
+        "mix": "Cərgə {{rows}} bir neçə intervalda fərqli sort/tarix və ya fərqli ağac sayı ilə yazılıb — ziddiyyətli giriş; intervallar üst-üstə düşməməlidir.",
+        "saplingShortUnknown": "Anbarda ting çatmır. Sayı azaldın və ya əvvəlcə ting alışı qeyd edin.",
+        "carveRefused": "Cərgə {{rows}}: buradakı bütöv-cərgə qeydi bu {{term3}} üçün bölünə bilmir — onda yazılmış ağac sayı, itki və ya başqa {{term3}} hissəsində əkmə var. Əvvəlcə həmin qeydi redaktə edin.",
+        "section": "Seçilmiş {{term3}} bu {{term}} üçün yoxdur — {{term3}} seçimini yeniləyin.",
+        "lossRows": "Cərgə {{rows}}: bu əkmənin itkiləri bu cərgələrdədir — onları əkmədən çıxarmaq olmaz.",
+        "lossQty": "Bu əkmədə {{lost}} ağac itki yazılıb, yeni cərgələrdə isə {{trees}} ağac qalır — itkilər ağaclardan çox ola bilməz.",
+        "rangeOverrides": "Aralıq üzrə fərqli sort / tarix hələ backend-də yoxdur — «sort/tarix fərqləndir» seçimini söndürüb hər sortu ayrıca yazın."
       },
       "calcTitle": "Canlı hesablama",
       "calcSuffix": "— {{term}} həndəsəsindən",
@@ -2141,7 +2147,8 @@
       "audit": "Silinmə Audit jurnalına yazılır.",
       "confirm": "Sil",
       "done": "Yadda saxlanıldı",
-      "cancel": "İmtina"
+      "cancel": "İmtina",
+      "moveBlocked": "Bu əkmənin köçürüldüyü yer artıq doludur — əkmə silinmir. Əvvəlcə həmin cərgələrdəki əkməni dəyişin."
     }
   },
   "fieldWork": {

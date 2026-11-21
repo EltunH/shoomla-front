@@ -22,6 +22,7 @@ import {
   previewFigures,
   previewRows,
   SEASON_MAYA,
+  toSpans,
   seasonCountOf,
   seasonStatus,
   setHarvestDone,
@@ -35,6 +36,7 @@ import { lossReasonText } from '../lossReasons';
 import { MATERIALS } from '../materials';
 import { apiError, noContent, ok, page } from '../respond';
 import { askedFarmId, guard, userFromRequest } from '../session';
+import { isLocked, locked } from './finance';
 import { lossReasonByText } from './lossReasons';
 
 // Mock of /v1/plantings, /v1/seasons following backend 3.05 / PLAN-plantings (PLANTINGS_SPEC section 4); /v1/varieties
@@ -60,19 +62,22 @@ const rangeBody = z.object({
   plantDate: z.string().optional(),
   treeAge: z.number().int().min(0).optional(),
 });
+// openapi `CreatePlantingRequestDTO`: `sectionIndex`, `lifespanYears` and `mode` optional (a whole-row planting, the
+// product's standard, RETROSPECTIVE); the app leaves them out, a null is taken as missing (not verified on the backend,
+// draft section 14).
 const fieldsBody = z.object({
   farmId: z.string(),
   varietyId: z.string(),
-  sectionIndex: z.number().int().min(1).nullable(),
+  sectionIndex: z.number().int().min(1).nullable().default(null),
   rowRanges: z.array(rangeBody).min(1),
   plantDate: z.string(),
   treeAge: z.number().int().min(0),
-  lifespanYears: z.number().int().min(1).nullable(),
+  lifespanYears: z.number().int().min(1).nullable().default(null),
 });
 const createBody = fieldsBody.extend({
   clientUuid: z.string(),
   parcelId: z.string(),
-  mode: z.enum(['RETROSPECTIVE', 'NEW']),
+  mode: z.enum(['RETROSPECTIVE', 'NEW']).default('RETROSPECTIVE'),
 });
 const previewBody = z.object({
   farmId: z.string(),
@@ -111,7 +116,18 @@ const saplingStock = (farmId: string, productId: string) =>
   Math.floor(
     saplingBatches(farmId, productId).reduce((sum, batch) => sum + batch.inStockMilli, 0) / 1000,
   );
-const updateBody = fieldsBody.extend({ updatedAt: z.string() });
+// openapi `UpdatePlantingRequestDTO`: every field but the farm and the lock optional (a missing one is kept);
+// `sectionIndex: null` = whole rows, `lifespanYears: null` = the product's standard.
+const updateBody = z.object({
+  farmId: z.string(),
+  updatedAt: z.string(),
+  varietyId: z.string().optional(),
+  sectionIndex: z.number().int().min(1).nullable().optional(),
+  rowRanges: z.array(rangeBody).min(1).optional(),
+  plantDate: z.string().optional(),
+  treeAge: z.number().int().min(0).optional(),
+  lifespanYears: z.number().int().min(1).nullable().optional(),
+});
 const lossBody = z.object({
   farmId: z.string(),
   qty: z.number().int().min(1),
@@ -204,15 +220,57 @@ const cardOf = (id: string, farmId: string | null) => {
 
 function violationResponse(violation: NonNullable<ReturnType<typeof plantingViolation>>) {
   if (violation.status === 409) {
-    return apiError(409, 'OVERLAP_CONFLICT', `Rows ${violation.rows.join(', ')} conflict`, {
+    // Backend R-15 (`planting.service.ts:844-864`): the row spans of each kind, `carveRefused` when a split is refused.
+    const { status: _status, ...details } = violation;
+    return apiError(409, 'OVERLAP_CONFLICT', 'The rows are already planted', {
       rule: 'R-15',
-      details: { rows: violation.rows, kind: violation.kind },
+      details,
     });
   }
   return apiError(422, 'VALIDATION', violation.message, {
     ...(violation.rule ? { rule: violation.rule } : {}),
-    ...(violation.field ? { details: { field: violation.field } } : {}),
+    ...(violation.details ? { details: violation.details } : {}),
   });
+}
+
+/**
+ * An edit keeps the planting's losses on it (backend `assertLossesStay`, `planting.service.ts:870-903`): a loss that
+ * names rows stays inside the new rows, and the losses together stay within the trees the new rows hold.
+ */
+function lossesStay(
+  record: PlantingRecord,
+  next: Pick<PlantingRecord, 'sectionIndex' | 'rowRanges'>,
+  parcel: Parcel,
+) {
+  const losses = db.losses.filter((loss) => loss.plantingId === record.id);
+  if (!losses.length) return null;
+  const covered = (row: number) =>
+    next.rowRanges.some((range) => row >= range.fromRow && row <= range.toRow);
+  const outside = losses.flatMap((loss) => {
+    if (loss.fromRow === null || loss.toRow === null) return [];
+    const rows: number[] = [];
+    for (let row = loss.fromRow; row <= loss.toRow; row += 1) if (!covered(row)) rows.push(row);
+    return rows;
+  });
+  if (outside.length) {
+    return apiError(422, 'VALIDATION', 'Losses stand on rows the planting would leave', {
+      rule: '3.5.5-loss-rows',
+      details: { rows: toSpans(outside) },
+    });
+  }
+  const lostCount = losses.reduce((sum, loss) => sum + loss.qty, 0);
+  const treeCount = grossTrees(next, parcel);
+  return lostCount > treeCount
+    ? apiError(
+        422,
+        'VALIDATION',
+        `The losses (${String(lostCount)}) exceed the ${String(treeCount)} trees left`,
+        {
+          rule: '3.5.5-loss-qty',
+          details: { lostCount, treeCount },
+        },
+      )
+    : null;
 }
 
 /** The body's ranges as plantings: one per variety, date and age (AN-137). */
@@ -539,15 +597,22 @@ export const plantingsHandlers = [
   http.delete(`${v1}/plantings/:id`, async ({ request, params }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
-    const found = findPlanting(params.id, farmIdOf(request));
+    const farmId = farmIdOf(request);
+    const found = findPlanting(params.id, farmId);
     if (!found) return apiError(404, 'NOT_FOUND', 'Planting not found');
-    // Owner 2026-10-18 (P:13560): a planting with work entries after its plant date is never deleted.
+    // R-52: a NEW planting gives its seedlings back today (`planting.service.ts:286-289`).
+    if (found.record.mode === 'NEW' && farmId && isLocked(farmId, today())) {
+      return locked([farmId], today());
+    }
+    // Owner 2026-10-18 (P:13560): a planting with work entries after its plant date is never deleted (the mock's
+    // AN-39 extra; the backend has no such guard yet, BR-36).
     if (blockingEntries(found.record).length) {
       return apiError(422, 'VALIDATION', 'Planting has work entries', {
         rule: 'AN-39',
         details: { field: 'workEntries' },
       });
     }
+    const answer = withCounts(found.record, found.parcel, db.losses);
     db.plantings = db.plantings.filter((planting) => planting.id !== found.record.id);
     // Its own losses go with it; a loss it had filled opens again (P:13896-13899).
     db.losses = db.losses
@@ -557,7 +622,8 @@ export const plantingsHandlers = [
           ? { ...loss, filledByPlantingId: null, filledOn: null }
           : loss,
       );
-    return noContent();
+    // openapi: 200 with the deleted row.
+    return ok(answer);
   }),
 
   http.get(`${v1}/plantings/:id`, async ({ request, params }) => {
@@ -623,6 +689,10 @@ export const plantingsHandlers = [
       const parcel = parcelOf(existing.parcelId, farmId);
       if (parcel) return ok(withCounts(existing, parcel, db.losses), 201); // idempotent retry
     }
+    // R-52: a NEW planting takes its seedlings on its day (`planting.service.ts:186-190`); RETROSPECTIVE is not guarded.
+    if (fields.mode === 'NEW' && isLocked(farmId, fields.plantDate)) {
+      return locked([farmId], fields.plantDate, 'plantDate');
+    }
     const parcel = parcelOf(fields.parcelId, farmId);
     const split = splitBody(fields);
     if (
@@ -638,7 +708,7 @@ export const plantingsHandlers = [
     }
     if (split.mix.length) return mixResponse(split.mix);
     for (const group of split.groups) {
-      const violation = plantingViolation(group, parcel, db.plantings, today());
+      const violation = plantingViolation(group, parcel, db.plantings, today(), db.losses);
       if (violation) return violationResponse(violation);
     }
     const now = new Date().toISOString();
@@ -648,8 +718,14 @@ export const plantingsHandlers = [
       let need = split.groups.reduce((sum, group) => sum + grossTrees(group, parcel), 0);
       const stock = saplingStock(farmId, productId);
       if (need > stock) {
+        // Backend `stock-ledger.service.ts:105-108`; `shortage` is the mock's AN-294 extra (pieces missing).
         return apiError(409, 'STOCK_INSUFFICIENT', 'Not enough saplings in stock', {
-          details: { shortage: need - stock },
+          details: {
+            productId,
+            requestedMilli: need * 1000,
+            availableMilli: stock * 1000,
+            shortage: need - stock,
+          },
         });
       }
       for (const batch of saplingBatches(farmId, productId)) {
@@ -689,7 +765,17 @@ export const plantingsHandlers = [
     if (found.record.updatedAt !== body.data.updatedAt) {
       return apiError(409, 'STALE_UPDATE', 'Planting was changed by someone else');
     }
-    const { farmId, updatedAt, ...fields } = body.data;
+    const { farmId, updatedAt, ...sent } = body.data;
+    // A key left out keeps the planting's own value (openapi «Replaces every range» only when sent).
+    const fields = {
+      varietyId: sent.varietyId ?? found.record.varietyId,
+      sectionIndex: sent.sectionIndex === undefined ? found.record.sectionIndex : sent.sectionIndex,
+      rowRanges: sent.rowRanges ?? found.record.rowRanges,
+      plantDate: sent.plantDate ?? found.record.plantDate,
+      treeAge: sent.treeAge ?? found.record.treeAge,
+      lifespanYears:
+        sent.lifespanYears === undefined ? found.record.lifespanYears : sent.lifespanYears,
+    };
     const split = splitBody(fields);
     // An inactive variety is left out of new choices only; the record may keep its own (3.10 «aktiv süzgəci yeni
     // seçimlərə»).
@@ -708,13 +794,14 @@ export const plantingsHandlers = [
     if (split.mix.length) return mixResponse(split.mix);
     const others = db.plantings.filter((planting) => planting.id !== found.record.id);
     for (const group of split.groups) {
-      const violation = plantingViolation(group, found.parcel, others, today());
+      const violation = plantingViolation(group, found.parcel, others, today(), db.losses);
       if (violation) return violationResponse(violation);
     }
     // AN-137: the first group keeps the planting, every other group is a new one (P:13478-13483).
     const [firstGroup, ...rest] = split.groups;
+    const stayed = lossesStay(found.record, firstGroup ?? fields, found.parcel);
+    if (stayed) return stayed;
     const stamp = new Date(Math.max(Date.now(), Date.parse(updatedAt) + 1)).toISOString();
-    // An empty lifespan keeps the edited planting's own one; split-off groups take the default (P:13481, AN-137).
     const nextVarietyId = firstGroup?.varietyId ?? fields.varietyId;
     const next = {
       ...found.record,
@@ -725,12 +812,13 @@ export const plantingsHandlers = [
         nextVarietyId === found.record.varietyId
           ? found.record.varietyName
           : varietyNameOf(nextVarietyId),
-      lifespanYears: firstGroup?.lifespanYears ?? found.record.lifespanYears,
       updatedAt: stamp,
     };
+    // Split-off groups take the lifespan typed, else the product's standard (P:13481, AN-137).
     const added = rest.map((group) => ({
       ...next,
       ...group,
+      lifespanYears: sent.lifespanYears ?? null,
       varietyName: varietyNameOf(group.varietyId),
       id: `pl-${crypto.randomUUID()}`,
       mode: 'RETROSPECTIVE' as const,

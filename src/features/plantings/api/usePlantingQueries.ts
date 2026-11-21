@@ -101,10 +101,12 @@ export function usePlantingPreviewQuery(body: PlantingPreviewRequest | null) {
 }
 
 /** What blocks a planting delete (AN-39). */
-export function useDeleteCheckQuery(farmId: string, plantingId: string) {
+/** `enabled` false while the delete runs: the refresh after it never reads the deleted planting's check (a 404). */
+export function useDeleteCheckQuery(farmId: string, plantingId: string, enabled = true) {
   return useQuery({
     queryKey: plantingKeys.deleteCheck(farmId, plantingId),
     queryFn: ({ signal }) => plantingsApi.deleteCheck(farmId, plantingId, signal),
+    enabled,
   });
 }
 

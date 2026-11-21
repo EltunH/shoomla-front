@@ -361,6 +361,18 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'pending',
     note: 'the season history of a planting in «Tarixçə» (BW8f1, AN-134); a failed read leaves the loss lines: BR-39',
   },
+  {
+    op: 'GET /v1/plantings/{id}/delete-check',
+    kind: 'route',
+    slice: 'pending',
+    note: 'the work entries that keep a planting from being deleted and its season count, read by «Əkməni sil?» (BW8f2, AN-39, §46); a failed read (404) keeps «Sil» disabled «tezliklə» (owner Q530 b): BR-36',
+  },
+  {
+    op: 'POST /v1/plantings/preview',
+    kind: 'route',
+    slice: 'pending',
+    note: 'the drawer «Canlı hesablama», strip and banners (BW8f2, AN-26); a failed read leaves «—» and the form usable, the backend checks on save: BR-08',
+  },
   // BW8f: plantings
   {
     op: 'PUT /v1/parcels/{id}/maturity',
@@ -380,12 +392,6 @@ export const contractDrift: readonly ContractDrift[] = [
     kind: 'required',
     slice: 'BW8f',
     note: 'leaves out `farmId`, the operation requires it',
-  },
-  {
-    op: 'GET /v1/plantings/{id}/delete-check',
-    kind: 'route',
-    slice: 'BW8f',
-    note: 'not in the contract (AN-38)',
   },
   {
     op: 'GET /v1/plantings/{id}/losses/{id}/replant-check',
@@ -410,12 +416,6 @@ export const contractDrift: readonly ContractDrift[] = [
     kind: 'route',
     slice: 'BW8f',
     note: 'not in the contract (AN-140)',
-  },
-  {
-    op: 'POST /v1/plantings/preview',
-    kind: 'route',
-    slice: 'BW8f',
-    note: 'not in the contract (AN-26)',
   },
   {
     op: 'POST /v1/plantings/{id}/losses',
