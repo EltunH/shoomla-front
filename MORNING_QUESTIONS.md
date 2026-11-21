@@ -2697,7 +2697,7 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   bağlı (köhnə gözləyən sətirlər ilk görünüşdən çıxır, PHI düyməsi «tezliklə», ortaq kvartal adı bir bağı süzür);
   c) göndərməyə davam (real backend-də jurnal açılmır).
 - Tövsiyəm: a (heç bir rəqəm hesablanmır, gördüyünüz hər davranış qalır; c modulun ilk ekranını sındırır).
-  Built: hələ yox.
+  Built: a (BW8g1, 2026-11-21).
 - Cavab:
 
 ### Q540 - Operator iş sətrinin maaşından nəyi görür
@@ -2713,7 +2713,7 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   göndərmədiyi «—» qalır; Aqronom gizli qalır (Q120 a); b) Operatordan gizlətməyə davam (§30 Q2 = b dəyişir; backend-ə
   maska lazım olur, yeni BR).
 - Tövsiyəm: a (sizin cavabınız, backend və prototip eyni şeyi deyir; proqram backend-in göndərdiyini göstərir).
-  Built: hələ yox.
+  Built: a (BW8g1, 2026-11-21).
 - Cavab:
 
 ### Q541 - Aqronomluq səbəbi (Z-28)

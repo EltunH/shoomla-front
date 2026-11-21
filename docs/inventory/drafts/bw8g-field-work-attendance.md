@@ -1,7 +1,7 @@
 # BW8g - Field work (plans, work lines, journal) and attendance move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20, docs only; nothing built, no app or prototype live run for this draft). Every `src/` line
-number was read on 2026-11-20 from the working tree while BW8c1 was being built in `src/` (`contractDrift.ts`,
+Status: draft (2026-11-20). BW8g1 built 2026-11-21 (see «BW8g1 built» under its table); BW8g2 .. BW8g5 not built.
+Every `src/` line number below was read on 2026-11-20 (before BW8e / BW8f were built; BW8g1 moved the field-work ones) from the working tree while BW8c1 was being built in `src/` (`contractDrift.ts`,
 `registry/*`, `finance/*`, `materials/*` uncommitted; the field-work files differ from `HEAD` by line endings only);
 grep again before editing. The field-work and tabel exports (`/exports?type=fw|tabel`) are BW8j; the stock batches
 read (`/materials/batches?state=`) is BW8h; the employees read is BW8c (section 13).
@@ -322,6 +322,68 @@ from `todayIso` / `addDaysIso` (local day), never `toISOString().slice(0, 10)`.
 | G1-18 | Operator opens the journal (DAILY row: `wageShare`, `wageTotal`, `workers[].rate` sent)                                              | Q540 a: the amounts and rates shown as for the Sahib; piece rate, piece wage, driver pay, material value stay «—» (keys absent)                                                                                                                         | §30 Q2 = b; openapi `wageShare`; P:11051 (per Q120 context)  | G1-18 |
 | G1-19 | counter «N / M qeyd»; the snapshot test's read                                                                                       | `?farmId=f1&page=1&limit=1` → `meta.total`; `taskNameSnapshot.test.tsx:48` reads `limit=100` (entry #6 gone)                                                                                                                                            | drift #6                                                     | G1-19 |
 | G1-20 | «Bütün bağlar» journal                                                                                                               | `farmId=all` (BR-05); each row's orchard from the BR-05 extra `farmId`; a row without it → kvartal and task «—», no crash; view only (OQ-2 c)                                                                                                           | Q446 a; BR-05; AN-297                                        | G1-20 |
+
+**BW8g1 built** (2026-11-21, commit `ea4e42c6`; bundle limit `76d5e78d`). Tests `src/test/contractBW8g1.test.tsx` (22: G1-1 .. G1-20; G1-4 two (one orchard, one
+name on Quba and Şamaxı under «Bütün bağlar»), G1-17 two (with and without the finance read)); first run on the old code
+21 of 22 red (G1-9, the mock rows with their extras, already held), then 22 green. Drift: removed the four
+`GET /v1/work-entries` entries `keepPending` (#3), `parcelIds` (#4), `phi` (#5), `limit` (#6); `grep -c "slice: 'BW8g'"`
+15 → 11. Deleting them first made 8 existing tests fail on the guard's 422 (`fieldWork.test.tsx` 7: the PHI filter, the
+two FW-01a kvartal tests, the three journal-range tests, RB-59/60; `taskNameSnapshot.test.tsx` 1: `limit=200`).
+Code: `workEntrySchema` = openapi `WorkEntryResponseDTO` (the list) and `entryDetailSchema` = `WorkEntryDetailResponseDTO`
+(the detail and the `complete` answer; `cancel`, the PHI and the water answers are the row, as openapi says), each
+checked as it comes (`satisfies z.ZodType<DTO>`, loosened only for a kvartal-less import and the Agronomist's masked
+share) and mapped to the readers' one shape (`toEntry`): the varieties from `varietyId` / `varietyAreas`, the piece rate
+in qepik (`pieceRateE4` / 100), `piece` from the flat piece keys with `amount` = `pieceWage`, the crew lines from the
+extra else the detail's `workers` (line total null, AN-58), staff from `workers[].employeeId`, «N kvartal» from
+`planSize`, PHI from `phiFlag` / `phiResolution`, the re-entry from `reiFlag`, `tankCount` from the row; every BR extra
+optional (section 4). The journal (Q539 a): `group` WATER / CHEMICAL; one kvartal id as `parcelId`, several (one name
+on several orchards) keep the rows read by `parcelId`; the PHI chip keeps the rows with `phiFlag`; the untouched default
+view adds a second read `status=PENDING` without dates (only with no status or PENDING), its rows newer than the range
+before it and older after it; no re-sort. The row's orchard is the BR-05 extra, else the asked one; under «Bütün
+bağlar» a row without it shows its kvartal and task «—» and does not open (AN-297). The detail opens by id
+(`GET /v1/work-entries/{id}`, the journal row as placeholder data), so the crew, the harvest split, the materials and the
+fuel come from the detail. Readers: the task name as written (BR-43 extra), else the task types list, else «—»
+(`lookups.taskName`: journal, detail title, «Tamamla» and cancel meta); «Məsul şəxs» by `responsible` kind (an
+employee by the staff list, the signed-in user, another user «—», AN-299); a row without the crew extra shows «—» and
+the row's `wageShare` only (G1-8); the below-norm chip and box show the backend's per-head norm (the median of
+`sampleSize` lines), per-head fact and the limit, the shortfall «—» (the mock's BR-29 extras keep today's rows); the
+dose and PHI material names the line keeps (BR-22 extra), else the materials catalogue by id, read only when a name is
+missing (`useMaterialName`, `useCatalogQuery(farmId, enabled)`); the driver's name from the staff list when the extra
+is absent. Mock (D-g1): the record type frozen as `WorkEntryRecord` in `src/mocks/fieldWork.ts` (every mock reader
+imports it under its old local name); `served()` answers the list DTO (`detail = false`) or the detail DTO plus the BR
+extras; the list in the backend order (newest day, the newer plan, a plan's rows ascending), `group` by the backend
+values, no `keepPending` / `parcelIds` / `phi`; money keys left out without the finance read (`pieceRateE4`,
+`pieceWage`, split amounts, `driverWage`), the wage share, the wage total and the day rate kept for the Operator
+(Q540 a) and masked only for the Agronomist (Q120 a, BR-14 extra). New i18n keys az + en:
+`fieldWork.flags.belowNormTipMedian`, `fieldWork.detail.norm.threshold` / `thresholdValue`; `flags.belowNormTipBare`
+removed (orphaned: the backend sends no figure-less flag).
+Flipped tests (same intent unless said): `fieldWork.test.tsx` «journal lists …» (title and comment: the backend order;
+the first three rows unchanged), «Operator plans and completes …» (intent changed by owner §30 Q2 = b, Q540 a: the
+Operator sees 67,50 ₼), «journal order: lines saved together …» (intent changed: a plan's rows in their order, openapi
+list description, Q539 a; was the higher number first); `fieldWorkNormDose.test.tsx` AN-163 and B-18 (the backend key
+names), B-8 and B-10 (the legacy flag without figures has no backend shape: the mock answers the check's figures, here
+0, and the reason text stays «— səbəb yazılmayıb»); `fieldWorkDetailAuthors.test.tsx` B-3 (the detail is read by id, the
+stub answers that read too); `taskNameSnapshot.test.tsx` (`limit=100`); `fieldWorkNamesBw2a.test.tsx` (crew nullable);
+`landTimeline.test.tsx` unchanged (the mutations take `Pick<WorkEntry, 'id'>`). `contractRE5.test.tsx` RE5-7 / RE5-8 (intent kept, the money toggle per farm; the key changed: the wage total now goes to the Operator by §30 Q2 = b / Q540 a, so they check `driverWage` / `pieceRateE4`, left out without the finance read).
+Live run `scripts/parity/s3-bw/bw8g1-app.mjs` (out `bw8g1-app-1280.txt`, `-390.txt`): the default journal reads
+`?farmId&from&to`, the every-line read, the pending read `status=PENDING` and the counter `limit=1`, all `limit` ≤ 100,
+no `keepPending` / `parcelIds` / `phi`; a kvartal sends `parcelId=f1k1`; the PHI chip lists Sİ-027 from the read without
+a flag key; «Norma altı» / «Doza kənarı» send `belowNorm` / `doseDeviation`; the groups send `group=WATER` /
+`CHEMICAL`; the BRİQADA, FAKT and chip texts as before (Sİ-010 67,50 ₼ split, Sİ-008 «Aylıq maaşlı», Sİ-007 «4 t (Golden
+3 t, Fuji 1 t)»); the details of Sİ-010, Sİ-007, Sİ-019, Sİ-027 read by id; a cancel (Sİ-011) and an Operator completion
+(Sİ-028, 3 cərgə, then «norma altı») with the journal and the detail read again after each (and a reload after the cancel); «Bütün
+bağlar»; the attendance sheet opens Sİ-008 by id; the Operator sees Sİ-010's 67,50 ₼, the Agronomist the row without
+money, the Viewer and the Manager as the Sahib. 0 answers ≥ 400, 0 console errors, no page overflow at 1280 and 390.
+The Accountant has no «Sahə işləri» (default level N, `permissions.ts` DEFAULT_LEVELS; pre-existing, not this slice).
+Full `npm run test`: first run 3189 / 3200 green, 11 red: RE5-7 / RE5-8 flipped by Q540 a (fixed in the test, below) and 9 timeouts of other modules that pass alone; a second run under machine load (other projects' headless browsers) had 34 timeouts / missing renders, every one of those files green when re-run in small batches (attendance, fieldWork, land, landFieldMaterials, tara, plantingDrawer, registryCatalogRc1 / Rc5 / Rc6, finance: 0 red). `npm run e2e` 42 / 42 green. Bundle 938.7 KB gzip, limit raised 937 → 940 in its own commit (Q500 b).
+Deviations: (1) several kvartal ids filter the range read (with every other filter), not the every-line read the row
+names, so a kvartal with a status or a range still filters right; (2) the below-norm source shows «son qeydlərin medianı
+(N qeyd)» from `sampleSize` (the DTO's norm is the median by name) instead of «—», and a limit row was added; (3) the
+mock keeps the harvest, material and fuel lines on a list row as BR-48 extras (the FAKT split and the cancel's YN-
+numbers stay on the mock; the real list has none); (4) the material unit stays the line's extra (the catalogue has no
+unit by id until BW8h). Q539 a and Q540 a built (MORNING_QUESTIONS «Built»). Next sub-slice's first concern (BW8g2 /
+BW8g3): «Tamamla» opens from a journal row, which on the real backend has no crew lines or staff (`crew` null: the wage
+step is asked, the attendees are empty); the complete dialog should read the detail like the detail dialog does.
 
 ### BW8g2 - plan (18 rows; drift #8)
 
