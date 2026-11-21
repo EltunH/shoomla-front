@@ -10,6 +10,9 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-21, session 2): BW8f2 done (planting create, edit, delete on the backend contract).** NEXT: BW8f3,
+BW8f4, BW8g .., BW8h .., BW8j .., then the BW group gate; exact steps in repo `progress.md` «RESUME HERE».
+
 **Latest (2026-11-21, session 2): BW8f1 done (plantings list and card on the backend contract).** NEXT: BW8f2 ..
 BW8f4, BW8g .., BW8h .., BW8j .., then the BW group gate; exact steps in repo `progress.md` «RESUME HERE».
 

@@ -112,9 +112,13 @@ unverified); field-work mock `/lakes/options` offers archived lakes (BW8g, with 
 BW8f1 built `5de96c9` `f2c53cb` (plantings list + card on the contract; contractBW8f1 22, 12 red; full 3103; e2e 42;
 drift BW8f 14 -> 11, #2 #3 #7 pending BR-39; Q532 b, Q536 a; loss reason labels from `/loss-reasons`; missing summary /
 KPI on 404 / 422 = «—»; bundle 930.4 / 932; session re-ran 4 files 81/81). Maturity #19 stays in BW8f4 (F4-11, Q535 a:
-`PATCH /v1/seasons/{id}/parcels/{parcelId}`, check `bearingYear` nullable). Next: BW8f2 (create body must not send null
-`sectionIndex` / `lifespanYears` / `treesPerRow`, edit PATCH sends null; R-15 reads `details.same` / `needCount` /
-`carve`), BW8f3, BW8f4, then (never a hard parcel delete without backend zero counts), BW8f.., BW8g.., BW8h.., BW8j.., then the BW group gate.
+`PATCH /v1/seasons/{id}/parcels/{parcelId}`, check `bearingYear` nullable). BW8f1 pushed `b7f2e35`.
+BW8f2 built `5b8826e` `aad7746` (planting create / edit / delete on the contract; contractBW8f2 26, 17 real red; full
+3129; e2e 42; drift BW8f 11 -> 9, #4 delete-check BR-36 and #10 preview BR-08 pending; Q529 c, Q530 b; deviation F2-14:
+a cleared lifespan is not sent on edit, as the prototype P:13481; session re-ran BW8f1 + f2 48/48). Bundle 932 / 932:
+the next growth needs its own limit commit. Next: BW8f3 (ReplantDialog still reads R-15 `details.kind`; loss mock
+`rowsViolation` -> `3.5.5-loss-qty` `liveCount` / `room`; no `clientUuid` on loss / move / replant; void DELETE must
+read 200 + loss DTO), BW8f4, then (never a hard parcel delete without backend zero counts), BW8f.., BW8g.., BW8h.., BW8j.., then the BW group gate.
 Dead code seen: `useAllParcelsQuery` has no caller. Known:
 `useQuickParty` new `clientUuid` per call; `useSimilarNames` 30 s cache keeps an empty answer for a typed name.
 

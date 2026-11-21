@@ -1634,3 +1634,9 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   shown from `/loss-reasons` labels, moves as «N ağac · Köçürüldü» (P:13644), one neutral «− N ağac» badge without the
   split counts (Q532 b); missing summary / KPI / lifespan shows «—». Tests contractBW8f1 22, full 3103, e2e 42; bundle
   930.4 / 932.
+
+## [2026-11-21] build | BW8f2: planting create, edit, delete on the contract
+- [[Plantings and Seasons]] drawer bodies from `ApiBody` (no null keys on create), R-15 carve ranges, `3.5.5-*` rule
+  errors, R-52 lock text, delete answers 200 with the row; delete-check 404 keeps «Sil» as coming soon (Q530 b); AN-137
+  warning on a range override refusal (Q529 c) (`5b8826e`, `aad7746`). Tests contractBW8f2 26, full 3129, e2e 42; bundle
+  932 / 932.
