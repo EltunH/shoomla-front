@@ -1654,3 +1654,8 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   backend's four checks (`683db2e` bundle 937, `e6e2cec`, `86942ac`). Fix `20ecec7`: a reopen reads the season list
   first, so the removed season's status / maya / parcels reads no longer 404. Tests contractBW8f4 24, full 3177, e2e 42.
   BW8f drift 0; BW8f group done (no gate yet). Next: BW8g1.
+
+## [2026-11-21] build | BW8g1: field-work journal and work-line reads on the contract
+- [[Field Work]] journal reads without `keepPending` / `parcelIds` / `phi`, `limit` <= 100, kvartal filter by
+  `parcelId`, detail read by id, the Operator sees the wage total (Q540 a), backend order within a plan (Q539 a)
+  (`76d5e78` bundle 940, `ea4e42c`, `8a175d8`). Tests contractBW8g1 22 (21 red), e2e 42; drift BW8g 15 -> 11.

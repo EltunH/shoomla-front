@@ -62,6 +62,13 @@ season's status / maya / parcels refetched while still on screen) -> fix `20ecec
 first; F4-17b red then green; reopen readers 4 files 59/59; live run 1280 / 390 every step clean). BW8f GROUP DONE (no
 gate yet). Record-run note again: `VITE_CONTRACT_DRIFT_RECORD=true` printed no `route` lines (gate item). Next: BW8g1.
 Daily notes-sync blocked: Claude in Chrome extension not connected (vault `log.md`).
+BW8g1 built `76d5e78` (bundle 940) `ea4e42c` `8a175d8` (journal and work-line reads on the contract; contractBW8g1 22,
+21 red; drift BW8g 15 -> 11, #3 .. #6 removed; e2e 42; Q539 a, Q540 a built: the Operator sees the wage total). The
+agent was cut once by an API usage limit and resumed. Full suite never green in one run under load (run 1: 9 timeouts
+in other modules + RE5-7 / RE5-8 flipped and fixed; run 2 with ~19 foreign chrome-headless-shell: 34 timeouts, all
+green re-run in batches); session re-ran 8 files 212/212. Pre-commit flake: fieldWork.test.tsx:2645 timed out once.
+Next-slice concern (BW8g2 / g3): «Tamamla» opened from a journal row has no crew / staff on the real backend; the
+complete dialog should read the detail by id like the detail dialog now does.
 
 **Session 2026-11-20 (2), owner: never stop; questions to MORNING_QUESTIONS with «Tövsiyəm» from Q523.** Not pushed
 since `fea2e77`. Done: drafts BW8e `4a2889f` (64 rows, 19 drift), BW8f `bc95fac` (72 rows, 13 drift), BW8g `390e1a0`
