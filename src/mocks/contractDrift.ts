@@ -403,6 +403,12 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'pending',
     note: 'the windows, the out-of-window and ended warnings, «hazır N / M» and the young parcels’ cost of an open season (BW8f4, AN-141, owner Q534 a; the marks come from the season row, the bearing years from `GET /seasons/{id}/parcels`); a failed read (404) leaves no window and «açıq»: BR-39',
   },
+  {
+    op: 'POST /v1/work-entries/preview',
+    kind: 'route',
+    slice: 'pending',
+    note: 'the plan drawer’s live figures (heads, day wage, shares, line totals, busy machine, re-entry, day-over) while typing (BW8g2, AN-52, AN-65, AN-74); the body is the plan’s (`CreateWorkPlanRequestDTO` without `clientUuid`); a refused preview leaves «—» and the save works, the backend computes on save: BR-08',
+  },
   // BW8g: field work / attendance
   {
     op: 'DELETE /v1/work-entries/{id}/phi-resolution',
@@ -422,12 +428,6 @@ export const contractDrift: readonly ContractDrift[] = [
     kind: 'route',
     slice: 'BW8g',
     note: 'not in the contract (AN-201)',
-  },
-  {
-    op: 'POST /v1/work-entries/preview',
-    kind: 'route',
-    slice: 'BW8g',
-    note: 'not in the contract',
   },
   {
     op: 'POST /v1/work-entries/{id}/complete',

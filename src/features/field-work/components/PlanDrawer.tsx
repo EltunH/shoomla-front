@@ -54,7 +54,7 @@ import {
 } from '../format';
 import { useFieldWorkLookups, type FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import { isDecimal, planFormSchema } from '../schemas';
-import type { PlanDayOver, PlanFormValues, PlanRequest, TaskType } from '../types';
+import type { PlanDayOver, PlanFormValues, PlanRequest, TaskType, WorkPlan } from '../types';
 import { MachineFields } from './MachineFields';
 
 type PlanDrawerProps = {
@@ -73,7 +73,6 @@ const emptyLine = (parcelId: string): LineValues => ({
   varietyIds: [],
   rows: '',
   planText: '',
-  fertigation: false,
 });
 
 /**
@@ -108,36 +107,35 @@ const planDefaults = (
   lines: [emptyLine(lookups?.parcels[0]?.id ?? '')],
 });
 
-// The attendance gate's answer (N2, FW-12, inferred): which case and its figures.
-const n2DetailsSchema = z.discriminatedUnion('kind', [
-  z.object({
-    kind: z.literal('OVER'),
-    categoryName: z.string(),
-    need: z.number(),
-    came: z.number(),
-    day: z.string(),
-  }),
-  z.object({
-    kind: z.literal('DAY_OVER'),
-    categoryName: z.string(),
-    sum: z.number(),
-    came: z.number(),
-    day: z.string(),
-  }),
-  z.object({ kind: z.literal('STAFF'), staffName: z.string(), day: z.string() }),
-  z.object({ kind: z.literal('NO_RECORD'), day: z.string() }),
-]);
+// The attendance gate's answers (`3.6.5-N2`, BE work-plan.service.ts:409-428): no record (`field: businessDate`), more
+// heads than came (`field: workers` with the figures) or a monthly person not in the day (`field: staffIds[i]`).
+const n2OverSchema = z.object({
+  field: z.literal('workers'),
+  categoryId: z.string(),
+  planned: z.number(),
+  came: z.number(),
+});
+// The day's plans pass who came (`3.6.5-day-over`, :450-460): the categories, or the reason's length.
+const dayOverItemSchema = z.object({
+  categoryId: z.string(),
+  used: z.number(),
+  need: z.number(),
+  came: z.number(),
+});
+const dayOverItemsSchema = z.object({ items: z.array(dayOverItemSchema).min(1) });
+const dayOverLengthSchema = z.object({ min: z.number(), max: z.number() });
+type DayOverItem = z.infer<typeof dayOverItemSchema>;
 
 // Plan rules the backend answers for the whole form (S6:75, PF F-v, 3.10.5).
 const RULE_ERRORS: Record<string, ParseKeys> = {
   '3.6.4-rate': 'fieldWork.plan.errors.rate',
-  N2: 'fieldWork.plan.errors.attendance',
+  '3.6.5-N2': 'fieldWork.plan.errors.attendance',
   '3.10.5-fk': 'fieldWork.plan.errors.archived',
-  'piece-rate': 'fieldWork.plan.errors.pieceRate',
-  'piece-observation': 'fieldWork.plan.errors.pieceObservation',
-  'piece-monthly': 'fieldWork.plan.errors.pieceMonthly',
+  '3.6.5-piece-rate': 'fieldWork.plan.errors.pieceRate',
   '3.12.5-implement': 'fieldWork.machine.noTractor',
 };
+/** openapi `PieceRateDTO.rateE4`: ten-thousandths of a manat per pay unit (0,035 ₼ = 350). */
+const RATE_E4 = 10_000;
 
 // Small controls inside the worker / parcel cards (P:5164-5262): 8px radius, 12.5-13px text.
 const cardControl =
@@ -185,12 +183,18 @@ const driverOf = (values: PlanFormValues) => (values.machineId ? values.driverId
 const staffOf = (worker: WorkerValues, driverId: string) =>
   worker.staffIds.filter((id) => id !== driverId);
 
-/** Plan request from the form. Daily lines go to `workers`, named monthly staff to `staffIds` (PF F-d). */
+/**
+ * Plan request from the form (openapi `CreateWorkPlanRequestDTO`). Daily lines go to `workers`, named monthly staff to
+ * `staffIds` (PF F-d); one variety is `varietyId`, two or more `varietyIds`; an empty range or plan text is left out
+ * (whole parcel, BE create-work-plan-request.dto.ts:154, :167). `withText` false: the preview's body, which no plan
+ * text changes.
+ */
 function toRequest(
   farmId: string,
   values: PlanFormValues,
   setsRate: boolean,
   taskType: (id: string) => TaskType | undefined,
+  withText = true,
 ): PlanRequest {
   const daily = values.workers.filter((worker) => worker.kind === 'DAILY');
   const isPiece = values.payMode === 'PIECE';
@@ -198,6 +202,7 @@ function toRequest(
     farmId,
     businessDate: values.date,
     responsibleId: values.responsibleId,
+    payMode: values.payMode,
     workers: daily.map((worker) => ({
       categoryId: worker.categoryId,
       headcount: Number(worker.headcount),
@@ -208,11 +213,11 @@ function toRequest(
     })),
     ...(isPiece
       ? {
-          payMode: 'PIECE' as const,
           pieceRates: pieceTaskIds(values).flatMap((id) => {
             const piece = pieceRateOf(values, taskType(id));
-            const rate = isDecimal(piece.rate) ? toScaled(piece.rate, QEPIK_PER_MANAT) : 0;
-            return rate > 0 ? [{ taskTypeId: id, rate, unit: piece.unit }] : [];
+            const rateE4 = isDecimal(piece.rate) ? toScaled(piece.rate, RATE_E4) : 0;
+            const unit = piece.unit === 'WORK' ? ('TASK' as const) : ('TREE' as const);
+            return rateE4 > 0 ? [{ taskTypeId: id, rateE4, unit }] : [];
           }),
         }
       : {}),
@@ -223,18 +228,26 @@ function toRequest(
           .flatMap((worker) => staffOf(worker, driverOf(values))),
       ),
     ],
-    entries: values.lines.map((line) => ({
-      parcelId: line.parcelId,
-      taskTypeId: line.taskTypeId,
-      varietyIds: line.varietyIds,
+    entries: values.lines.map((line) => {
+      const [variety, ...more] = line.varietyIds;
       // Several varieties cover all their rows (P:5240); otherwise one typed range, empty = whole parcel.
-      rowRanges: line.varietyIds.length > 1 ? null : toRowRanges(line.rows),
-      planText: line.planText.trim(),
-      fertigation: line.fertigation,
-      ...(values.machineId ? { machineId: values.machineId } : {}),
-      ...(values.implementId ? { implementId: values.implementId } : {}),
-      ...(driverOf(values) ? { driverId: driverOf(values) } : {}),
-    })),
+      const rowRanges = more.length > 0 ? null : toRowRanges(line.rows);
+      const planText = withText ? line.planText.trim() : '';
+      return {
+        parcelId: line.parcelId,
+        taskTypeId: line.taskTypeId,
+        ...(more.length > 0
+          ? { varietyIds: line.varietyIds }
+          : variety
+            ? { varietyId: variety }
+            : {}),
+        ...(rowRanges ? { rowRanges } : {}),
+        ...(planText ? { planText } : {}),
+        ...(values.machineId ? { machineId: values.machineId } : {}),
+        ...(values.implementId ? { implementId: values.implementId } : {}),
+        ...(driverOf(values) ? { driverId: driverOf(values) } : {}),
+      };
+    }),
   };
 }
 
@@ -282,6 +295,14 @@ export function PlanDrawer({ farmId: entryFarmId, onClose }: PlanDrawerProps) {
   const [clientUuid] = useState(() => crypto.randomUUID());
   // The day-over reason (P:5237): outside the form values, so it never goes to the preview.
   const [dayOverReason, setDayOverReason] = useState('');
+  // The save's 422 `3.6.5-day-over`: its categories for the body they answered (the preview that names them is BR-08),
+  // and the reason's length refusal under the box.
+  const [refusedDayOver, setRefusedDayOver] = useState<{
+    key: string | null;
+    items: DayOverItem[];
+  } | null>(null);
+  const [dayOverError, setDayOverError] = useState<string | null>(null);
+  const reasonRef = useRef<HTMLTextAreaElement>(null);
   const [formError, setFormError] = useState<string | null>(null);
   // The line whose task picker opened «Yeni əməliyyat növü» (P:14085; owner Q251 a, planned).
   const [taskFormLine, setTaskFormLine] = useState<number | null>(null);
@@ -320,6 +341,8 @@ export function PlanDrawer({ farmId: entryFarmId, onClose }: PlanDrawerProps) {
     resetToFarm(next, null);
     refill.current = true;
     setDayOverReason('');
+    setRefusedDayOver(null);
+    setDayOverError(null);
     setFormError(null);
     setNamesOpen(null);
     setSortsOpen(null);
@@ -352,18 +375,13 @@ export function PlanDrawer({ farmId: entryFarmId, onClose }: PlanDrawerProps) {
   const previewValues = isPreviewable
     ? values
     : { ...values, workers: values.workers.filter(isWorkerReady) };
+  // The plan text figures in no preview answer, so typing it neither refetches nor hides the warnings.
   const previewRequest =
     isPreviewable || hasUnit || hasTaskLine
-      ? toRequest(farmId, previewValues, canSetRate, lookups.taskType)
+      ? toRequest(farmId, previewValues, canSetRate, lookups.taskType, false)
       : null;
-  // Debounce the serialised body: a fresh object every render would restart the timer forever. The plan text figures
-  // in no preview answer, so typing it neither refetches nor hides the warnings.
-  const previewJson = JSON.stringify(
-    previewRequest && {
-      ...previewRequest,
-      entries: previewRequest.entries.map((line) => ({ ...line, planText: '' })),
-    },
-  );
+  // Debounce the serialised body: a fresh object every render would restart the timer forever.
+  const previewJson = JSON.stringify(previewRequest);
   const debouncedJson = useDebouncedValue(previewJson, 300);
   const preview = usePlanPreviewQuery(
     useMemo(() => JSON.parse(debouncedJson) as PlanRequest | null, [debouncedJson]),
@@ -419,46 +437,47 @@ export function PlanDrawer({ farmId: entryFarmId, onClose }: PlanDrawerProps) {
     previewRequest && answered && answered.key === dayOverKey(previewRequest)
       ? answered.dayOver
       : null;
-  const n2Text = (details: unknown): { text: string; isSuccess: boolean } | null => {
-    const parsed = n2DetailsSchema.safeParse(details);
-    if (!parsed.success) return null;
-    const value = parsed.data;
-    const day = formatDate(value.day);
-    switch (value.kind) {
-      case 'OVER':
-        return {
-          text: t('fieldWork.plan.n2.over', {
-            category: value.categoryName,
-            need: value.need,
-            came: value.came,
-            day,
-          }),
-          isSuccess: false,
-        };
-      case 'DAY_OVER':
-        return {
-          text: t('fieldWork.plan.n2.dayOver', {
-            category: value.categoryName,
-            sum: value.sum,
-            came: value.came,
-            day,
-          }),
-          isSuccess: true,
-        };
-      case 'STAFF':
-        return {
-          text: t('fieldWork.plan.n2.staff', { name: value.staffName, day }),
-          isSuccess: false,
-        };
-      case 'NO_RECORD':
-        return { text: t('fieldWork.plan.n2.noRecord', { day }), isSuccess: false };
+  // Without the preview's day-over, the save's refusal names the categories: shown while the date and brigade it
+  // answered stay (like the preview's, P:7523).
+  const refusedItems =
+    !dayOver && refusedDayOver && refusedDayOver.key === dayOverKey(previewRequest)
+      ? refusedDayOver.items
+      : null;
+  const categoryName = (id: string) => lookups.category(id)?.name ?? '—';
+  // The refusal names the reason: it takes the focus (check-order gate G-5).
+  useEffect(() => {
+    if (refusedDayOver || dayOverError) reasonRef.current?.focus();
+  }, [refusedDayOver, dayOverError]);
+
+  /**
+   * N2 names the case (P:14174-14184, FW-12) by the backend's field; an answer without one keeps the general text. A
+   * toast, always in sight (gate FW-12 G-4); the day the plan's own.
+   */
+  const n2Text = (error: { field: string | undefined; details: unknown }, body: PlanRequest) => {
+    const day = formatDate(body.businessDate);
+    const over = n2OverSchema.safeParse(error.details);
+    if (over.success) {
+      return t('fieldWork.plan.n2.over', {
+        category: categoryName(over.data.categoryId),
+        need: over.data.planned,
+        came: over.data.came,
+        day,
+      });
     }
+    if (error.field === 'businessDate') return t('fieldWork.plan.n2.noRecord', { day });
+    const staff = /^staffIds\[(\d+)\]$/.exec(error.field ?? '');
+    const staffId = staff ? body.staffIds?.[Number(staff[1])] : undefined;
+    return staffId
+      ? t('fieldWork.plan.n2.staff', { name: lookups.personName(staffId), day })
+      : null;
   };
 
-  const handleError = (error: unknown) => {
+  const handleError = (error: unknown, body: PlanRequest) => {
     setRefusals((count) => count + 1);
     if (isApiError(error) && error.code === 'VALIDATION') {
-      if (error.rule === 'R-17' || error.field === 'date') {
+      const field = error.field ?? '';
+      // R-17 blames the line's parcel (BE work-plan.service.ts:586); the date is what the user fixes.
+      if (error.rule === 'R-17') {
         form.setError(
           'date',
           { message: t('fieldWork.plan.errors.harvestBeforePlanting', term) },
@@ -466,13 +485,13 @@ export function PlanDrawer({ farmId: entryFarmId, onClose }: PlanDrawerProps) {
         );
         return;
       }
-      const lineField = /^entries\.(\d+)\.(rows|varietyIds)$/.exec(error.field ?? '');
-      if (lineField) {
+      const lineField = /^entries\[(\d+)\]\.(rowRanges|varietyIds?)/.exec(field);
+      if (lineField && (error.rule === '3.6.5-rows' || error.rule === '3.6.5-variety')) {
         form.setError(
           `lines.${Number(lineField[1])}.rows`,
           {
             message: t(
-              lineField[2] === 'rows'
+              error.rule === '3.6.5-rows'
                 ? 'fieldWork.plan.errors.rows'
                 : 'fieldWork.plan.errors.varieties',
               term,
@@ -482,20 +501,65 @@ export function PlanDrawer({ farmId: entryFarmId, onClose }: PlanDrawerProps) {
         );
         return;
       }
-      // N2 names the case (P:14174-14184, FW-12); an answer without details keeps the general text.
-      // A toast, always in sight; its kind from the text like the prototype's `_toastKind` (P:7538-7545): the
-      // day-over text carries no error word and shows green.
-      const n2 = error.rule === 'N2' ? n2Text(error.details) : null;
+      const n2 = error.rule === '3.6.5-N2' ? n2Text(error, body) : null;
       if (n2) {
-        if (n2.isSuccess) toast.success(n2.text);
-        else toast.error(n2.text);
+        toast.error(n2);
         return;
       }
+      if (error.rule === '3.6.5-day-over') {
+        const items = dayOverItemsSchema.safeParse(error.details);
+        const length = dayOverLengthSchema.safeParse(error.details);
+        if (items.success) {
+          const [first] = items.data.items;
+          setRefusedDayOver({ key: dayOverKey(body), items: items.data.items });
+          // Green like the prototype's day-over toast: its text carries no error word (`_toastKind`, P:7538-7545).
+          if (first) {
+            toast.success(
+              t('fieldWork.plan.n2.dayOverItem', {
+                category: categoryName(first.categoryId),
+                used: first.used,
+                need: first.need,
+                came: first.came,
+                day: formatDate(body.businessDate),
+              }),
+            );
+          }
+          return;
+        }
+        if (length.success) {
+          setDayOverError(t('fieldWork.plan.dayOver.length', length.data));
+          return;
+        }
+      }
+      if (error.rule === '3.6.5-responsible') {
+        form.setError(
+          'responsibleId',
+          { message: t('fieldWork.plan.errors.responsible') },
+          { shouldFocus: true },
+        );
+        return;
+      }
+      // AN-63: the driver is also named as monthly staff, or has no machine (BE :478-481).
+      if (error.rule === '3.6.5-driver') {
+        form.setError('driverId', { message: t('fieldWork.plan.errors.driverInStaff') });
+        return;
+      }
+      // A line's task without a rate, or an observation, by the line the field names (BE :329, :337).
+      const pieceLine = /^entries\[(\d+)\]\.taskTypeId$/.exec(field);
+      const pieceTask = pieceLine ? body.entries[Number(pieceLine[1])]?.taskTypeId : undefined;
       const key =
-        (error.rule ? RULE_ERRORS[error.rule] : undefined) ??
-        (error.field === 'workers' ? 'fieldWork.plan.errors.emptyBrigade' : undefined) ??
-        // AN-63: the driver is also named as monthly staff.
-        (error.field === 'staffIds' ? 'fieldWork.plan.errors.driverInStaff' : undefined);
+        (error.rule === '3.6.5-piece-rate' &&
+        pieceTask &&
+        lookups.taskType(pieceTask)?.unit === null
+          ? 'fieldWork.plan.errors.pieceObservation'
+          : undefined) ??
+        // An empty crew; a piece plan without a day-paid line (BE :281, :285).
+        (error.rule === '3.6.5-crew'
+          ? body.payMode === 'PIECE'
+            ? 'fieldWork.plan.errors.pieceMonthly'
+            : 'fieldWork.plan.errors.emptyBrigade'
+          : undefined) ??
+        (error.rule ? RULE_ERRORS[error.rule] : undefined);
       if (key) {
         setFormError(t(key, term));
         return;
@@ -517,7 +581,7 @@ export function PlanDrawer({ farmId: entryFarmId, onClose }: PlanDrawerProps) {
       workUnitLabel: taskType?.unitLabel ?? null,
       piece,
       isObservation,
-      isBad: isObservation || !(isDecimal(piece.rate) && toScaled(piece.rate, QEPIK_PER_MANAT) > 0),
+      isBad: isObservation || !(isDecimal(piece.rate) && toScaled(piece.rate, RATE_E4) > 0),
     };
   });
   // Piece pay is for day workers only: monthly staff draw their salary (owner rule 2026-10-28).
@@ -533,10 +597,30 @@ export function PlanDrawer({ farmId: entryFarmId, onClose }: PlanDrawerProps) {
       { shouldDirty: true },
     );
 
+  /**
+   * The saved rows inside a spray's re-entry wait (R-62, openapi `reiWarnings`; D-g4): amber after the save, the plan is
+   * written; the prototype warned at plan time (P:13937-13949) through the preview, which is BR-08.
+   */
+  const warnReEntry = (plan: WorkPlan) => {
+    const items = plan.reiWarnings.map((warning) => {
+      const row = plan.entries.find((entry) => entry.id === warning.workEntryId);
+      return t('fieldWork.reEntry.savedItem', {
+        parcel: row ? lookups.parcelName(row.parcelId, row.parcelNo) : '—',
+        task: (row && lookups.taskType(row.taskTypeId)?.name) ?? '—',
+        kind: t(`fieldWork.reEntry.detailKind.${warning.kind}`),
+        safe: formatDate(warning.safeOn),
+      });
+    });
+    if (items.length > 0) {
+      toast.warning(t('fieldWork.reEntry.savedBanner', { items: items.join(' · ') }));
+    }
+  };
+
   // One save at a time (owner rule 2026-11-09): taken at the submit, before the async validation.
   const inFlight = useInFlight();
   const submit = form.handleSubmit((formValues) => {
     setFormError(null);
+    setDayOverError(null);
     if (isPiece && hasMonthly) {
       setFormError(t('fieldWork.plan.errors.pieceMonthly'));
       return;
@@ -568,9 +652,10 @@ export function PlanDrawer({ farmId: entryFarmId, onClose }: PlanDrawerProps) {
       document.getElementById(noTractorId)?.focus();
       return;
     }
+    const body = toRequest(farmId, formValues, canSetRate, lookups.taskType);
     return create.mutateAsync(
       {
-        ...toRequest(farmId, formValues, canSetRate, lookups.taskType),
+        ...body,
         clientUuid,
         // Sent only at the save: typing the reason does not refetch the preview.
         // A typed reason always goes: the backend keeps it only with a day-over (P:14207); the box may be waiting for
@@ -578,14 +663,18 @@ export function PlanDrawer({ farmId: entryFarmId, onClose }: PlanDrawerProps) {
         ...(dayOverReason.trim() ? { dayOverReason: dayOverReason.trim() } : {}),
       },
       {
-        onSuccess: (created) => {
+        onSuccess: (plan) => {
           // «İş qeydi yaradıldı — Sİ-n» for one line, «{N} iş qeydi yaradıldı» for more (P:14212).
           toast.success(
-            t('fieldWork.plan.created', { count: created.length, docNo: created[0]?.docNo ?? '' }),
+            t('fieldWork.plan.created', {
+              count: plan.entries.length,
+              docNo: plan.entries[0]?.docNo ?? '',
+            }),
           );
+          warnReEntry(plan);
           onClose();
         },
-        onError: handleError,
+        onError: (error) => handleError(error, body),
       },
     );
   });
@@ -611,8 +700,15 @@ export function PlanDrawer({ farmId: entryFarmId, onClose }: PlanDrawerProps) {
     value: item.id,
     label: lookups.parcelName(item.id),
   }));
-  const taskOptions = lookups.taskTypes.map((item) => ({ value: item.id, label: item.name }));
-  const setDriver = (id: string) => form.setValue('driverId', id, { shouldDirty: true });
+  // The legacy fertigation task has no backend row (AN-143): fertigation is planned as the «Fertiqasiya» task (owner
+  // Q537 a, Z-25 b); old lines keep it.
+  const taskOptions = lookups.taskTypes
+    .filter((item) => item.systemKey !== 'LEGACY_FERTIGATION')
+    .map((item) => ({ value: item.id, label: item.name }));
+  const setDriver = (id: string) => {
+    form.clearErrors('driverId');
+    form.setValue('driverId', id, { shouldDirty: true });
+  };
   // The driver is not offered as monthly staff either.
   const staffChoices = lookups.employees.filter((person) => person.id !== driverId);
   const workerError = (index: number) => {
@@ -705,6 +801,7 @@ export function PlanDrawer({ farmId: entryFarmId, onClose }: PlanDrawerProps) {
           onDriverChange={setDriver}
           busy={hasUnit ? preview.data?.machineBusy : undefined}
           noTractorId={noTractorId}
+          driverError={fieldError(errors.driverId)}
         />
 
         <Field
@@ -730,26 +827,53 @@ export function PlanDrawer({ farmId: entryFarmId, onClose }: PlanDrawerProps) {
         </Field>
 
         {/* Day-over box (P:5237): #fffbeb, border #fcd34d, radius 9, 10px 12px, gap 6. */}
-        {dayOver && (
+        {(dayOver || refusedItems) && (
           <div className="flex flex-col gap-1.5 rounded-[9px] border border-warning-ring bg-warning-tint px-3 py-[10px] text-warning-strong">
             <p className="text-[12px] font-bold">{t('fieldWork.plan.dayOver.title')}</p>
-            <p className="text-[11.5px] leading-[1.45]">
-              {t('fieldWork.plan.dayOver.text', {
-                category: dayOver.categoryName,
-                used: dayOver.used,
-                need: dayOver.need,
-                sum: dayOver.sum,
-                came: dayOver.came,
-              })}
-            </p>
+            {dayOver ? (
+              <p className="text-[11.5px] leading-[1.45]">
+                {t('fieldWork.plan.dayOver.text', {
+                  category: dayOver.categoryName,
+                  used: dayOver.used,
+                  need: dayOver.need,
+                  sum: dayOver.sum,
+                  came: dayOver.came,
+                })}
+              </p>
+            ) : (
+              <>
+                {/* The refusal's figures as sent (no sum: the backend gives none, Q455 note). */}
+                {refusedItems?.map((item) => (
+                  <p key={item.categoryId} className="text-[11.5px] leading-[1.45]">
+                    {t('fieldWork.plan.dayOver.item', {
+                      category: categoryName(item.categoryId),
+                      used: item.used,
+                      need: item.need,
+                      came: item.came,
+                    })}
+                  </p>
+                ))}
+                <p className="text-[11.5px] leading-[1.45]">{t('fieldWork.plan.dayOver.note')}</p>
+              </>
+            )}
             <textarea
+              ref={reasonRef}
               rows={2}
               value={dayOverReason}
-              onChange={(event) => setDayOverReason(event.target.value)}
+              onChange={(event) => {
+                setDayOverReason(event.target.value);
+                setDayOverError(null);
+              }}
               aria-label={t('fieldWork.plan.dayOver.title')}
+              aria-invalid={dayOverError !== null}
               placeholder={t('fieldWork.plan.dayOver.placeholder')}
               className="min-h-11 rounded-[8px] border border-warning-ring bg-surface px-[11px] py-[9px] text-[13px] text-ink"
             />
+            {dayOverError && (
+              <p role="alert" className="text-[11.5px] font-semibold text-danger">
+                {dayOverError}
+              </p>
+            )}
           </div>
         )}
 
@@ -1086,8 +1210,9 @@ export function PlanDrawer({ farmId: entryFarmId, onClose }: PlanDrawerProps) {
             <div className="min-h-3 flex-auto" />
             <div className="flex items-center justify-between border-t border-border pt-[11px]">
               <span className="text-compact text-muted">
+                {/* The head count is the preview's (BR-08): «—» while it has no answer for a complete brigade. */}
                 {t(isPiece ? 'fieldWork.plan.pieceFooter' : 'fieldWork.plan.wageFooter', {
-                  count: figures?.headcount ?? 0,
+                  heads: figures?.headcount ?? (isPreviewable ? '—' : 0),
                 })}
               </span>
               {isPiece ? (
@@ -1286,21 +1411,6 @@ export function PlanDrawer({ farmId: entryFarmId, onClose }: PlanDrawerProps) {
                       <p role="alert" className="mt-1 text-[11.5px] font-semibold text-danger">
                         {rowsError}
                       </p>
-                    )}
-                    {taskType?.group === 'IRRIGATION' && (
-                      <label className="mt-[7px] flex min-h-11 cursor-pointer items-center gap-[9px] rounded-[8px] border border-info-border bg-info-wash px-[10px] py-1.5">
-                        <input
-                          type="checkbox"
-                          {...form.register(`lines.${index}.fertigation`)}
-                          className="size-[18px] flex-none accent-info"
-                        />
-                        <span className="text-compact leading-[1.4] font-semibold text-info">
-                          {t('fieldWork.plan.fertigation')}{' '}
-                          <span className="font-medium text-ink-3">
-                            {t('fieldWork.plan.fertigationHint')}
-                          </span>
-                        </span>
-                      </label>
                     )}
                     {taskType && taskType.unit === null && (
                       <p className="mt-[7px] flex items-start gap-[7px] rounded-[8px] border border-view-border bg-selected px-[10px] py-2 text-[11.5px] leading-[1.45] text-view-ink">

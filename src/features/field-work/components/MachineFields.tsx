@@ -21,6 +21,8 @@ type MachineFieldsProps = {
   busy: PlanPreview['machineBusy'] | undefined;
   /** Id of the no-tractor banner, focused by the drawer when a save is refused for it. */
   noTractorId: string;
+  /** The save's refusal of the driver (`3.6.5-driver`), under «Sürücü». */
+  driverError?: string | undefined;
 };
 
 // Prototype selects: 10px 12px padding on the compact 13.5px control (P:5135).
@@ -42,6 +44,7 @@ export function MachineFields({
   onDriverChange,
   busy,
   noTractorId,
+  driverError,
 }: MachineFieldsProps) {
   const { t } = useTranslation();
   const machines = useMachineOptionsQuery(farmId);
@@ -167,6 +170,7 @@ export function MachineFields({
             label={t('fieldWork.machine.driver')}
             labelHint={t('fieldWork.machine.driverHint')}
             size="compact"
+            error={driverError}
           >
             {(control) => (
               <Select

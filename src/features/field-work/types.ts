@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import type { ApiBody } from '@/shared/api/contract';
 import type {
   attendanceDaySchema,
   attendanceFormSchema,
@@ -20,6 +21,7 @@ import type {
   waterFormSchema,
   workEntrySchema,
   workerCategorySchema,
+  workPlanSchema,
   workStatusSchema,
 } from './schemas';
 
@@ -73,36 +75,14 @@ export type JournalFilters = {
   keepPending?: boolean;
 };
 
-/** Plan body as the API takes it (PF F-a..F-g); without `clientUuid` it is also the preview body (AN-52). */
-export type PlanRequest = {
-  farmId: string;
-  businessDate: string;
-  responsibleId: string;
-  workers: { categoryId: string; headcount: number; gender: 'MALE' | 'FEMALE'; rate?: number }[];
-  staffIds: string[];
-  payMode?: 'DAILY' | 'PIECE';
-  /** Piece pay: one rate per task type of the lines (qepik per unit, AN-53). */
-  pieceRates?: { taskTypeId: string; rate: number; unit: 'WORK' | 'TREE' }[];
-  entries: {
-    parcelId: string;
-    taskTypeId: string;
-    varietyIds: string[];
-    rowRanges: { fromRow: number; toRow: number }[] | null;
-    planText: string;
-    fertigation: boolean;
-    /** The plan's machine / implement, the same on every line (F-39, S6:193). */
-    machineId?: string;
-    implementId?: string;
-    /** The machine's driver, only with a machine; never one of `staffIds` (AN-63). */
-    driverId?: string;
-  }[];
-};
-
-export type CreatePlanRequest = PlanRequest & {
-  clientUuid: string;
-  /** The day-over reason (P:14185, FW-12). */
-  dayOverReason?: string;
-};
+/**
+ * `POST /v1/work-entries` (openapi `CreateWorkPlanRequestDTO`, BW8g2): `varietyId` for one variety, `varietyIds` for
+ * two or more, `rowRanges` / `planText` left out when empty, piece rates in ten-thousandths of a manat (`rateE4`) per
+ * TASK / TREE; no fertigation tick (owner Q537 a). The day-over reason is sent only at the save (P:14185, FW-12).
+ */
+export type CreatePlanRequest = ApiBody<'/v1/work-entries', 'post'>;
+/** The same body without the retry key and the reason: the preview's (AN-52, `pending` BR-08). */
+export type PlanRequest = Omit<CreatePlanRequest, 'clientUuid' | 'dayOverReason'>;
 
 /** POST /v1/work-entries/{id}/complete (PF F-h..F-m). */
 export type CompleteRequest = {
@@ -179,3 +159,4 @@ export type CompletePreviewRequest = Pick<
   | 'machineHoursMilli'
 >;
 export type PlanDayOver = NonNullable<z.infer<typeof planPreviewSchema>['dayOver']>;
+export type WorkPlan = z.infer<typeof workPlanSchema>;

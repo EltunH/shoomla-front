@@ -25,6 +25,7 @@ import {
   taskTypeSchema,
   workEntrySchema,
   workerCategorySchema,
+  workPlanSchema,
 } from '../schemas';
 import type { ApiQuery } from '@/shared/api/contract';
 import type {
@@ -196,14 +197,16 @@ export const fieldWorkApi = {
       query: { farmId },
       ...signalOption(signal),
     }),
+  /** Not in the backend (`pending`, BR-08): a refusal leaves the drawer's figures «—» and the save works. */
   previewPlan: (body: PlanRequest, signal?: AbortSignal) =>
     apiRequest('/work-entries/preview', planPreviewSchema, {
       method: 'POST',
       body,
       ...signalOption(signal),
     }),
+  /** 201 `WorkPlanResponseDTO`: the plan, its rows, the day-over it keeps and the re-entry warnings (BW8g2). */
   createPlan: (body: CreatePlanRequest) =>
-    apiRequest('/work-entries', workEntrySchema.array(), { method: 'POST', body }),
+    apiRequest('/work-entries', workPlanSchema, { method: 'POST', body }),
   previewComplete: (entryId: string, body: CompletePreviewRequest, signal?: AbortSignal) =>
     apiRequest(`/work-entries/${id(entryId)}/complete-preview`, completePreviewSchema, {
       method: 'POST',

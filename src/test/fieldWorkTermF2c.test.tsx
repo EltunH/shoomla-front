@@ -183,17 +183,17 @@ test('I-11: piece pay per tree on a row task names the term', async () => {
 
 test.each([
   [
-    { rule: 'R-17', details: { field: 'date' } },
+    { rule: 'R-17', details: { field: 'entries[0].parcelId' } },
     /^Yığım bu/,
     'Yığım bu parsel üzrə ilk əkindən əvvəlki tarixə yazıla bilməz.',
   ],
   [
-    { details: { field: 'entries.0.rows' } },
+    { rule: '3.6.5-rows', details: { field: 'entries[0].rowRanges' } },
     /^Cərgə intervalı xətalıdır/,
     'Cərgə intervalı xətalıdır — «5» və ya «1-10» yazın, parsel cərgə sayı daxilində.',
   ],
   [
-    { details: { field: 'entries.0.varietyIds' } },
+    { rule: '3.6.5-variety', details: { field: 'entries[0].varietyIds' } },
     /^Seçilmiş sort bu/,
     'Seçilmiş sort bu parsel üzrə əkilməyib.',
   ],

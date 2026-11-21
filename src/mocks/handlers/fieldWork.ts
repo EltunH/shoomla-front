@@ -63,44 +63,59 @@ const MANAGERS: readonly Role[] = ['OWNER', 'MANAGER'];
  */
 const DAY_WINDOW = 3;
 
+/**
+ * openapi `CreateWorkPlanRequestDTO` (BW8g2): the nested DTOs refuse an undeclared key like the backend's
+ * `forbidNonWhitelisted` (the guard checks the top level only), so a line's `fertigation` is a 422 (owner Q537 a).
+ */
 const planBody = z.object({
   farmId: z.string(),
   businessDate: z.string(),
-  responsibleId: z.string().min(1),
+  responsibleId: z.string().min(1).optional(),
   workers: z.array(
-    z.object({
-      categoryId: z.string(),
-      headcount: z.number().int().min(1),
-      gender: z.enum(['MALE', 'FEMALE']),
-      rate: z.number().int().min(0).optional(),
-    }),
+    z
+      .object({
+        categoryId: z.string(),
+        headcount: z.number().int().min(1),
+        gender: z.enum(['MALE', 'FEMALE']).optional(),
+        rate: z.number().int().min(0).optional(),
+      })
+      .strict(),
   ),
-  staffIds: z.array(z.string()),
-  payMode: z.enum(['DAILY', 'PIECE']).optional(),
+  staffIds: z.array(z.string()).optional(),
+  payMode: z.enum(['DAILY', 'PIECE']).default('DAILY'),
   pieceRates: z
     .array(
-      z.object({
-        taskTypeId: z.string(),
-        rate: z.number().int().min(1),
-        unit: z.enum(['WORK', 'TREE']),
-      }),
+      z
+        .object({
+          taskTypeId: z.string(),
+          rateE4: z.number().int().min(1).max(1_000_000_000),
+          unit: z.enum(['TASK', 'TREE']).optional(),
+        })
+        .strict(),
     )
     .optional(),
   entries: z
     .array(
-      z.object({
-        parcelId: z.string(),
-        taskTypeId: z.string(),
-        varietyIds: z.array(z.string()),
-        rowRanges: z
-          .array(z.object({ fromRow: z.number().int().min(1), toRow: z.number().int().min(1) }))
-          .nullable(),
-        planText: z.string(),
-        fertigation: z.boolean(),
-        machineId: z.string().optional(),
-        implementId: z.string().optional(),
-        driverId: z.string().optional(),
-      }),
+      z
+        .object({
+          parcelId: z.string(),
+          taskTypeId: z.string(),
+          planText: z.string().optional(),
+          varietyId: z.string().optional(),
+          varietyIds: z.array(z.string()).min(2).optional(),
+          rowRanges: z
+            .array(
+              z
+                .object({ fromRow: z.number().int().min(1), toRow: z.number().int().min(1) })
+                .strict(),
+            )
+            .min(1)
+            .optional(),
+          machineId: z.string().optional(),
+          implementId: z.string().optional(),
+          driverId: z.string().optional(),
+        })
+        .strict(),
     )
     .min(1),
 });
@@ -109,6 +124,52 @@ const createBody = planBody.extend({
   /** Why the day's person-days pass the attendance (P:14185, FW-12). */
   dayOverReason: z.string().optional(),
 });
+type PlanBody = z.infer<typeof planBody>;
+
+/**
+ * The body in this mock's working shape (the records keep it, D-g1): the varieties as one list, the rows null for the
+ * whole parcel, the caller as the omitted responsible (openapi), a gender-less line the men's rate, the piece rates in
+ * qepik (`rateE4` / 100) with WORK for TASK and the task's remembered unit when none is sent (QS-037).
+ */
+function planOf(body: PlanBody, request: Request) {
+  return {
+    farmId: body.farmId,
+    businessDate: body.businessDate,
+    responsibleId: body.responsibleId ?? userFromRequest(request)?.id ?? '',
+    payMode: body.payMode,
+    workers: body.workers.map((line) => ({
+      categoryId: line.categoryId,
+      headcount: line.headcount,
+      gender: line.gender ?? ('MALE' as const),
+      rate: line.rate,
+    })),
+    staffIds: body.staffIds ?? [],
+    pieceRates: body.pieceRates?.map((item) => ({
+      taskTypeId: item.taskTypeId,
+      rate: item.rateE4 / 100,
+      unit:
+        item.unit === undefined
+          ? (db.taskPieceRates.get(item.taskTypeId)?.unit ?? ('WORK' as const))
+          : item.unit === 'TASK'
+            ? ('WORK' as const)
+            : ('TREE' as const),
+    })),
+    entries: body.entries.map((line) => ({
+      parcelId: line.parcelId,
+      taskTypeId: line.taskTypeId,
+      varietyIds: line.varietyIds ?? (line.varietyId ? [line.varietyId] : []),
+      /** Both keys sent (BE work-plan.service.ts:563-564); which one named the variety. */
+      bothVarieties: line.varietyId !== undefined && line.varietyIds !== undefined,
+      varietyKey: line.varietyId === undefined ? 'varietyIds' : 'varietyId',
+      rowRanges: line.rowRanges ?? null,
+      planText: line.planText ?? '',
+      machineId: line.machineId,
+      implementId: line.implementId,
+      driverId: line.driverId,
+    })),
+  };
+}
+type Plan = ReturnType<typeof planOf>;
 
 /**
  * The plan's attendance gate N2 (P:7523-7529, P:14174-14184): per day-wage category the heads planned against those
@@ -122,7 +183,7 @@ const threeDaysBefore = (iso: string) => {
   return date.toISOString().slice(0, 10);
 };
 
-function attendanceGate(body: z.infer<typeof planBody>, dayOverReason?: string) {
+function attendanceGate(body: Plan) {
   const record = db.attendanceDays.find(
     (item) => item.farmId === body.farmId && item.day === body.businessDate,
   );
@@ -134,11 +195,9 @@ function attendanceGate(body: z.infer<typeof planBody>, dayOverReason?: string) 
     const today = todayIso();
     const inWindow = body.businessDate <= today && body.businessDate >= threeDaysBefore(today);
     return {
-      violation:
-        inWindow && db.attendanceDays.length > 0
-          ? { kind: 'NO_RECORD' as const, day: body.businessDate }
-          : null,
+      violation: inWindow && db.attendanceDays.length > 0 ? { field: 'businessDate' } : null,
       dayOver: null,
+      items: [],
     };
   }
   const came = (id: string) =>
@@ -172,27 +231,26 @@ function attendanceGate(body: z.infer<typeof planBody>, dayOverReason?: string) 
         came: came(overId),
       }
     : null;
-  // Cases in the prototype's order (P:14176-14182): over, day-over without a 5-letter reason, a missing monthly name.
+  // The backend's cases (BE work-plan.service.ts:415-428): more heads than came, then a monthly name not in the day;
+  // the day-over comes after them (:440-460).
   const over = [...need].find(([id, count]) => count > came(id));
-  const missing = body.staffIds.find((id) => !record.staffIds.includes(id));
+  const missing = body.staffIds.findIndex((id) => !record.staffIds.includes(id));
   const violation = over
-    ? {
-        kind: 'OVER' as const,
-        categoryName: nameOf(over[0]),
-        need: over[1],
-        came: came(over[0]),
-        day: body.businessDate,
-      }
-    : dayOver && (dayOverReason ?? '').trim().length < 5
-      ? { kind: 'DAY_OVER' as const, ...dayOver, day: body.businessDate }
-      : missing
-        ? {
-            kind: 'STAFF' as const,
-            staffName: staffNameOf(missing) ?? '',
-            day: body.businessDate,
-          }
-        : null;
-  return { violation, dayOver };
+    ? { field: 'workers', categoryId: over[0], planned: over[1], came: came(over[0]) }
+    : missing >= 0
+      ? { field: `staffIds[${String(missing)}]` }
+      : null;
+  // Every category whose heads with the day's other plans pass those who came, in id order (:440-445).
+  const items = [...need]
+    .filter(([id, count]) => count + (used.get(id) ?? 0) > came(id))
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([id, count]) => ({
+      categoryId: id,
+      used: used.get(id) ?? 0,
+      need: count,
+      came: came(id),
+    }));
+  return { violation, dayOver, items };
 }
 const harvestBody = z.array(z.object({ varietyId: z.string(), quantityGram: z.number().int() }));
 const completeBody = z.object({
@@ -628,6 +686,42 @@ const served = (
 };
 const machineOf = (id: string, farmId: string) =>
   MACHINES.find((item) => item.id === id && item.farmId === farmId);
+
+/** The day-over reason's length in characters (code points), when it is needed (BE DAY_OVER_REASON). */
+const DAY_OVER_REASON = { min: 5, max: 200 };
+type PlanAnswerExtras = {
+  dayOver: { reason: string; items: ReturnType<typeof attendanceGate>['items'] } | null;
+  reiWarnings: {
+    kind: 'HAND' | 'MACHINE';
+    safeOn: string;
+    items: { materialId: string; appliedOn: string; safeOn: string }[];
+    workEntryId: string;
+  }[];
+};
+/** What a plan's 201 kept beside its rows (the day-over, the warnings), for a clientUuid replay. */
+const planAnswers = new Map<string, PlanAnswerExtras>();
+
+/**
+ * openapi `WorkPlanResponseDTO` of a plan's rows: the wage total (0 for a piece plan: no day wage), the crew lines and
+ * the rows as the journal lists them (with the BR extras).
+ */
+function planAnswer(planId: string, rows: StoredWorkEntry[], request: Request) {
+  const [first] = rows;
+  const detail = first ? served(first, request) : null;
+  const extras = planAnswers.get(planId);
+  return {
+    id: planId,
+    farmId: first?.farmId ?? '',
+    businessDate: first?.businessDate ?? '',
+    wageTotal: first?.wageTotal ?? 0,
+    payMode: first?.payMode ?? 'DAILY',
+    responsible: detail?.responsible ?? null,
+    dayOver: extras?.dayOver ?? null,
+    workers: detail && 'workers' in detail ? detail.workers : [],
+    entries: rows.map((row) => served(row, request, undefined, false)),
+    reiWarnings: extras?.reiWarnings ?? [],
+  };
+}
 const plantedVarieties = (parcelId: string | null) =>
   new Set(db.plantings.filter((item) => item.parcelId === parcelId).map((item) => item.varietyId));
 const driverOf = (id: string, farmId: string) =>
@@ -678,12 +772,12 @@ const nameOf = (id: string) =>
   staffNameOf(id) ?? USERS.find((item) => item.id === id)?.name ?? null;
 
 /** Piece rate of a task: the plan's own, else the remembered one (AN-53). */
-const pieceRateOf = (body: z.infer<typeof planBody>, taskTypeId: string) =>
+const pieceRateOf = (body: Plan, taskTypeId: string) =>
   body.pieceRates?.find((item) => item.taskTypeId === taskTypeId) ??
   db.taskPieceRates.get(taskTypeId);
 
 /** Day wage, per worker line totals and the per-parcel shares, as the backend computes them (PF F-c, F-d). */
-function wageOf(body: z.infer<typeof planBody>) {
+function wageOf(body: Plan) {
   // Piece pay has no day wage: the pay is fact × rate at completion.
   if (body.payMode === 'PIECE') return { total: 0, lineTotals: [], shares: [] };
   const lineTotals = body.workers.map(
@@ -693,79 +787,156 @@ function wageOf(body: z.infer<typeof planBody>) {
   return { total, lineTotals, shares: splitEvenly(total, body.entries.length) };
 }
 
-/** Plan rules (S6:96-99, PF F-e); returns an error response or null. */
-function planViolation(body: z.infer<typeof planBody>, setsRate: boolean) {
+const refused = (rule: string, message: string, details: Record<string, unknown>) =>
+  apiError(422, 'VALIDATION', message, { rule, details });
+
+/** «Məsul şəxs» (openapi `responsibleId`): an active employee of the farm or a user who works on it (:357-364). */
+const isResponsible = (id: string, farmId: string) =>
+  EMPLOYEES.some((item) => item.id === id && item.farmId === farmId && item.active) ||
+  USERS.some((user) => user.id === id && user.farms.some((farm) => farm.id === farmId));
+
+/**
+ * Plan rules (S6:96-99, PF F-e) with the backend's rule names and fields (BE work-plan.service.ts:88-620); returns an
+ * error response or null.
+ */
+function planViolation(body: Plan, setsRate: boolean) {
   // The rate and the piece pay need «Günlük haqqı dəyişə bilər» on the farm (owner Q456 b, Z-13, BR-18; group RE5):
-  // off for the Operator by default, which keeps the day wage (Q24 default).
-  if (
-    !setsRate &&
-    (body.workers.some((line) => line.rate !== undefined) || body.payMode === 'PIECE')
-  ) {
-    return apiError(422, 'VALIDATION', 'Operator cannot set a rate', { rule: '3.6.4-rate' });
+  // off for the Operator by default, which keeps the day wage (Q24 default; the Operator's piece plan is BR-19).
+  const rated = body.workers.findIndex((line) => line.rate !== undefined);
+  if (!setsRate && (rated >= 0 || body.payMode === 'PIECE')) {
+    return refused('3.6.4-rate', 'Your role does not set a rate', {
+      field: rated >= 0 ? `workers[${String(rated)}].rate` : 'pieceRates',
+    });
   }
-  // Piece pay is for day workers only (owner rule 2026-10-28).
-  if (body.payMode === 'PIECE' && body.staffIds.length) {
-    return apiError(422, 'VALIDATION', 'Monthly staff cannot be paid by the piece', {
-      rule: 'piece-monthly',
+  if (body.payMode === 'DAILY' && body.pieceRates !== undefined) {
+    return refused('3.6.5-piece-rate', 'A day-paid plan has no piece rates', {
+      field: 'pieceRates',
+    });
+  }
+  // Piece pay is for day workers only (owner rule 2026-10-28; the mock's, the backend counts staff as heads): the
+  // backend's «a piece plan has a day-paid line» (:285).
+  if (body.payMode === 'PIECE' && (body.staffIds.length > 0 || body.workers.length === 0)) {
+    return refused('3.6.5-crew', 'A piece-paid plan has day-paid lines only', {
+      field: 'workers',
     });
   }
   const heads = body.workers.reduce((sum, line) => sum + line.headcount, 0) + body.staffIds.length;
   if (heads === 0) {
-    return apiError(422, 'VALIDATION', 'The brigade is empty', { details: { field: 'workers' } });
+    return refused('3.6.5-crew', 'A crew has at least one worker', { field: 'workers' });
   }
   const daily = new Set(
     WORKER_CATEGORIES.filter((item) => item.farmId === body.farmId && item.kind === 'DAILY').map(
       (item) => item.id,
     ),
   );
-  if (body.workers.some((line) => !daily.has(line.categoryId))) {
-    return apiError(422, 'VALIDATION', 'Unknown category', { rule: '3.10.5-fk' });
+  const unknown = body.workers.findIndex((line) => !daily.has(line.categoryId));
+  if (unknown >= 0) {
+    return refused('3.10.5-fk', 'Unknown category', {
+      field: `workers[${String(unknown)}].categoryId`,
+    });
+  }
+  if (!isResponsible(body.responsibleId, body.farmId)) {
+    return refused('3.6.5-responsible', 'Name the plan’s responsible person', {
+      field: 'responsibleId',
+    });
+  }
+  // A role that reads finance rates each task of the rows once, none extra (BE work-plan.service.ts:313-320).
+  if (body.payMode === 'PIECE' && setsRate) {
+    if (!body.pieceRates) {
+      return refused('3.6.5-piece-rate', 'A piece-paid plan rates each of its task types', {
+        field: 'pieceRates',
+      });
+    }
+    const tasks = new Set(body.entries.map((line) => line.taskTypeId));
+    const extra = body.pieceRates.findIndex(
+      (item, index, all) =>
+        !tasks.has(item.taskTypeId) ||
+        all.findIndex((other) => other.taskTypeId === item.taskTypeId) !== index,
+    );
+    if (extra >= 0) {
+      return refused('3.6.5-piece-rate', 'Each piece rate names a task type of the rows, once', {
+        field: `pieceRates[${String(extra)}].taskTypeId`,
+      });
+    }
   }
   for (const [index, line] of body.entries.entries()) {
+    const at = (field: string) => `entries[${String(index)}].${field}`;
     const parcel = parcelOf(line.parcelId, body.farmId);
     const taskType = taskOf(line.taskTypeId, body.farmId);
-    if (!parcel || !taskType) {
-      return apiError(422, 'VALIDATION', 'Unknown parcel or task type', { rule: '3.10.5-fk' });
+    if (!parcel) return refused('3.10.5-fk', 'Unknown parcel', { field: at('parcelId') });
+    if (!taskType) return refused('3.10.5-fk', 'Unknown task type', { field: at('taskTypeId') });
+    if (line.machineId && machineOf(line.machineId, body.farmId)?.class !== 'SELF_PROPELLED') {
+      return refused('3.10.5-fk', 'Unknown machine or wrong class', { field: at('machineId') });
     }
-    if (
-      (line.machineId && machineOf(line.machineId, body.farmId)?.class !== 'SELF_PROPELLED') ||
-      (line.implementId && machineOf(line.implementId, body.farmId)?.class !== 'IMPLEMENT')
-    ) {
-      return apiError(422, 'VALIDATION', 'Unknown machine or wrong class', { rule: '3.10.5-fk' });
+    if (line.implementId && machineOf(line.implementId, body.farmId)?.class !== 'IMPLEMENT') {
+      return refused('3.10.5-fk', 'Unknown implement or wrong class', {
+        field: at('implementId'),
+      });
     }
-    // The driver is a driver of this farm and is not also counted as monthly staff (AN-63, S6:179).
-    if (line.driverId && (!line.machineId || !driverOf(line.driverId, body.farmId))) {
-      return apiError(422, 'VALIDATION', 'Unknown driver', { rule: '3.10.5-fk' });
+    // The driver drives the row's machine and is not also counted as monthly staff (AN-63, S6:179; :478-500).
+    if (line.driverId && (!line.machineId || body.staffIds.includes(line.driverId))) {
+      return refused('3.6.5-driver', 'The driver drives the machine and is not in the crew', {
+        field: at('driverId'),
+      });
     }
-    if (line.driverId && body.staffIds.includes(line.driverId)) {
-      return apiError(422, 'VALIDATION', 'The driver is also in the monthly staff', {
-        details: { field: 'staffIds' },
+    if (line.driverId && !driverOf(line.driverId, body.farmId)) {
+      return refused('3.10.5-fk', 'Unknown driver', { field: at('driverId') });
+    }
+    if (line.bothVarieties) {
+      return refused('3.6.5-variety', 'Name one target variety or several, not both', {
+        field: at('varietyIds'),
       });
     }
     if (body.payMode === 'PIECE') {
-      // An observation has no quantity to pay by; every task needs a rate (prototype N4).
+      // An observation has no quantity to pay by (:329); every task needs a rate (:314, :337).
       if (taskType.unit === null) {
-        return apiError(422, 'VALIDATION', 'Observation cannot be paid by the piece', {
-          rule: 'piece-observation',
+        return refused('3.6.5-piece-rate', 'An observation is not paid by the work', {
+          field: at('taskTypeId'),
         });
       }
-      if (!pieceRateOf(body, line.taskTypeId)) {
-        return apiError(422, 'VALIDATION', 'A piece rate is required for every task', {
-          rule: 'piece-rate',
+      // A role that reads finance types each rate; the others' remembered rate applies (:331-338).
+      const rate = setsRate
+        ? body.pieceRates?.find((item) => item.taskTypeId === line.taskTypeId)
+        : pieceRateOf(body, line.taskTypeId);
+      if (!rate) {
+        return refused(
+          '3.6.5-piece-rate',
+          'A piece-paid plan rates each of its task types',
+          setsRate
+            ? { field: 'pieceRates', taskTypeId: line.taskTypeId }
+            : { field: at('taskTypeId') },
+        );
+      }
+      // TREE only on a task counted in rows (P:13975, :342).
+      const unitIndex = body.pieceRates?.findIndex((item) => item.taskTypeId === line.taskTypeId);
+      if (rate.unit === 'TREE' && taskType.unit !== 'cərgə') {
+        return refused('3.6.5-piece-rate', 'Per tree only on a task counted in rows', {
+          field:
+            unitIndex === undefined || unitIndex < 0
+              ? at('taskTypeId')
+              : `pieceRates[${String(unitIndex)}].unit`,
         });
       }
     }
+    const ranges = (line.rowRanges ?? []).toSorted((a, b) => a.fromRow - b.fromRow);
     if (
-      line.rowRanges?.some((range) => range.toRow < range.fromRow || range.toRow > parcel.rowCount)
+      ranges.some(
+        (range, i) =>
+          range.toRow < range.fromRow ||
+          range.toRow > parcel.rowCount ||
+          (i > 0 && range.fromRow <= (ranges[i - 1]?.toRow ?? 0)),
+      )
     ) {
-      return apiError(422, 'VALIDATION', 'Rows outside the parcel', {
-        details: { field: `entries.${String(index)}.rows` },
+      return refused('3.6.5-rows', 'The target rows lie inside the parcel and do not overlap', {
+        field: at('rowRanges'),
+        rowCount: parcel.rowCount,
       });
     }
     const planted = plantedVarieties(line.parcelId);
-    if (line.varietyIds.some((id) => !planted.has(id))) {
-      return apiError(422, 'VALIDATION', 'Variety is not planted on the parcel', {
-        details: { field: `entries.${String(index)}.varietyIds` },
+    const off = line.varietyIds.findIndex((id) => !planted.has(id));
+    if (off >= 0) {
+      return refused('3.6.5-variety', 'The variety is not planted on the target rows', {
+        field: line.varietyKey === 'varietyId' ? at('varietyId') : at(`varietyIds[${String(off)}]`),
       });
     }
   }
@@ -776,17 +947,16 @@ function planViolation(body: z.infer<typeof planBody>, setsRate: boolean) {
  * The checks the prototype runs after the period lock (P:14159-14166): an implement without its tractor, then a harvest
  * dated before the kvartal's first planting (R-17). Field-work check order, FW-12 gate G-13.
  */
-function afterLockViolation(body: z.infer<typeof planBody>) {
+function afterLockViolation(body: Plan) {
   for (const [index, line] of body.entries.entries()) {
     // An implement is towed by a self-propelled machine; both live on this farm (S12:263, S12:304).
     if (line.implementId && !line.machineId) {
-      return apiError(422, 'VALIDATION', 'An implement needs a machine', {
-        rule: '3.12.5-implement',
-        details: { field: `entries.${String(index)}.implementId` },
+      return refused('3.12.5-implement', 'An implement needs a machine', {
+        field: `entries[${String(index)}].implementId`,
       });
     }
   }
-  for (const line of body.entries) {
+  for (const [index, line] of body.entries.entries()) {
     const earliest = db.plantings
       .filter((item) => item.parcelId === line.parcelId)
       .map((item) => item.plantDate)
@@ -796,9 +966,10 @@ function afterLockViolation(body: z.infer<typeof planBody>) {
       earliest &&
       body.businessDate < earliest
     ) {
-      return apiError(422, 'VALIDATION', 'Harvest before the first planting', {
-        rule: 'R-17',
-        details: { field: 'date' },
+      // The backend blames the line's parcel (BE work-plan.service.ts:586).
+      return refused('R-17', 'Harvest before the first planting', {
+        field: `entries[${String(index)}].parcelId`,
+        firstPlantedOn: earliest,
       });
     }
   }
@@ -1375,35 +1546,32 @@ export const fieldWorkHandlers = [
   http.post(`${v1}/work-entries/preview`, async ({ request }) => {
     const denied = await guard(request, PLANNERS);
     if (denied) return denied;
-    const body = planBody.safeParse(await request.json());
-    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const { total, lineTotals, shares } = wageOf(body.data);
+    // The plan body (BW8g2) on this mock-only route (`pending`, BR-08).
+    const parsed = planBody.safeParse(await request.json());
+    if (!parsed.success) return apiError(422, 'VALIDATION', z.prettifyError(parsed.error));
+    const plan = planOf(parsed.data, request);
+    const { total, lineTotals, shares } = wageOf(plan);
     const money = seesMoney(request);
     const units = [
-      ...new Set(
-        body.data.entries.flatMap((line) => [line.machineId ?? '', line.implementId ?? '']),
-      ),
+      ...new Set(plan.entries.flatMap((line) => [line.machineId ?? '', line.implementId ?? ''])),
     ].filter(Boolean);
     return ok({
-      headcount:
-        body.data.workers.reduce((sum, line) => sum + line.headcount, 0) +
-        body.data.staffIds.length,
+      headcount: plan.workers.reduce((sum, line) => sum + line.headcount, 0) + plan.staffIds.length,
       wageTotal: money ? total : null,
       shares: money ? shares : null,
       lineTotals: money ? lineTotals : null,
-      machineBusy: machineBusy(body.data.farmId, units, db.workEntries),
+      machineBusy: machineBusy(plan.farmId, units, db.workEntries),
       // FW-12 (AN-52 extension): the day-over of the plan's day (P:7523-7529).
-      dayOver: attendanceGate(body.data).dayOver,
+      dayOver: attendanceGate(plan).dayOver,
       // AN-74: hand / machine re-entry per parcel line on the plan day (P:13937-13949).
-      reEntry: body.data.entries.flatMap((line, lineIndex) => {
+      reEntry: plan.entries.flatMap((line, lineIndex) => {
         const wait = reEntryOf(
           {
-            farmId: body.data.farmId,
+            farmId: plan.farmId,
             parcelId: line.parcelId,
-            businessDate: body.data.businessDate,
+            businessDate: plan.businessDate,
             taskTypeId: line.taskTypeId,
             machineId: line.machineId ?? null,
-            fertigation: line.fertigation,
           },
           true,
         );
@@ -1418,88 +1586,107 @@ export const fieldWorkHandlers = [
   http.post(`${v1}/work-entries`, async ({ request }) => {
     const denied = await guard(request, PLANNERS);
     if (denied) return denied;
-    const body = createBody.safeParse(await request.json());
-    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const retry = db.workEntries.filter(
-      (item) => item.planId === db.createdByClient.get(body.data.clientUuid),
-    );
-    if (retry.length)
-      return ok(
-        retry.map((item) => served(item, request, undefined, false)),
-        201,
-      );
+    const parsed = createBody.safeParse(await request.json());
+    if (!parsed.success) return apiError(422, 'VALIDATION', z.prettifyError(parsed.error));
+    const { clientUuid, dayOverReason } = parsed.data;
+    // The same clientUuid again answers the plan it created (3.0.5).
+    const retryId = db.createdByClient.get(clientUuid);
+    const retry = db.workEntries.filter((item) => item.planId === retryId);
+    if (retryId && retry.length) return ok(planAnswer(retryId, retry, request), 201);
+    const plan = planOf(parsed.data, request);
     const violation = planViolation(
-      body.data,
-      toggleOnRequest(request, 'fieldWork.SET_DAY_RATE', [body.data.farmId]),
+      plan,
+      toggleOnRequest(request, 'fieldWork.SET_DAY_RATE', [plan.farmId]),
     );
     if (violation) return violation;
     // R-52 (S16 #21): a plan on a closed day could never be completed.
-    if (isLocked(body.data.farmId, body.data.businessDate)) {
-      return locked([body.data.farmId], body.data.businessDate);
+    if (isLocked(plan.farmId, plan.businessDate)) {
+      return locked([plan.farmId], plan.businessDate);
     }
-    const afterLock = afterLockViolation(body.data);
+    const afterLock = afterLockViolation(plan);
     if (afterLock) return afterLock;
-    // N2 after the lock, like the prototype's gate order (P:14174-14184, FW-12).
-    const gate = attendanceGate(body.data, body.data.dayOverReason);
-    const n2 = gate.violation;
-    if (n2) return apiError(422, 'VALIDATION', 'Attendance gate', { rule: 'N2', details: n2 });
-    const { total, lineTotals, shares } = wageOf(body.data);
+    // N2 after the lock, like the prototype's gate order (P:14174-14184, FW-12); the day-over after it (BE :450-460).
+    const gate = attendanceGate(plan);
+    if (gate.violation) {
+      return refused('3.6.5-N2', 'The day’s attendance does not hold the plan', gate.violation);
+    }
+    const reason = dayOverReason?.trim();
+    if (gate.items.length > 0) {
+      if (reason === undefined) {
+        return refused('3.6.5-day-over', 'The day’s plans use more day-paid heads than came', {
+          field: 'dayOverReason',
+          items: gate.items,
+        });
+      }
+      // In characters (code points), as the backend counts them.
+      const length = Array.from(reason).length;
+      if (length < DAY_OVER_REASON.min || length > DAY_OVER_REASON.max) {
+        return refused('3.6.5-day-over', 'The reason is 5 to 200 characters', {
+          field: 'dayOverReason',
+          ...DAY_OVER_REASON,
+        });
+      }
+    }
+    // Kept only with a day-over (P:14207): sent when not needed, neither refused nor kept.
+    const dayOver = gate.items.length > 0 && reason ? { reason, items: gate.items } : null;
+    const { total, lineTotals, shares } = wageOf(plan);
     const planId = `wp-${crypto.randomUUID()}`;
     const now = new Date().toISOString();
-    const isPiece = body.data.payMode === 'PIECE';
-    const hasDaily = body.data.workers.length > 0 && !isPiece;
-    for (const item of body.data.pieceRates ?? []) {
+    const isPiece = plan.payMode === 'PIECE';
+    const hasDaily = plan.workers.length > 0 && !isPiece;
+    for (const item of plan.pieceRates ?? []) {
       db.taskPieceRates.set(item.taskTypeId, { rate: item.rate, unit: item.unit });
     }
-    const created = body.data.entries.map((line, index): WorkEntry => {
+    const created = plan.entries.map((line, index): WorkEntry => {
       db.docSequence += 1;
-      const piece = isPiece ? pieceRateOf(body.data, line.taskTypeId) : undefined;
+      const piece = isPiece ? pieceRateOf(plan, line.taskTypeId) : undefined;
       return {
         id: `we-${crypto.randomUUID()}`,
         planId,
         docNo: `Sİ-${String(db.docSequence).padStart(3, '0')}`,
-        businessDate: body.data.businessDate,
-        farmId: body.data.farmId,
+        businessDate: plan.businessDate,
+        farmId: plan.farmId,
         parcelId: line.parcelId,
-        parcelNo: parcelOf(line.parcelId, body.data.farmId)?.position ?? null,
+        parcelNo: parcelOf(line.parcelId, plan.farmId)?.position ?? null,
         taskTypeId: line.taskTypeId,
         // The name of the moment of writing (R-25, owner Q249 a, AN-238); `planViolation` checked the task.
-        taskName: taskOf(line.taskTypeId, body.data.farmId)?.name ?? '',
+        taskName: taskOf(line.taskTypeId, plan.farmId)?.name ?? '',
         taskUnit: taskUnitOf(line.taskTypeId),
         varietyIds: line.varietyIds,
         rowRanges: line.rowRanges,
         planText: line.planText,
-        fertigation: line.fertigation,
-        responsibleId: body.data.responsibleId,
-        responsibleName: nameOf(body.data.responsibleId),
+        // No tick (owner Q537 a): fertigation is its own task.
+        fertigation: false,
+        responsibleId: plan.responsibleId,
+        responsibleName: nameOf(plan.responsibleId),
         status: 'PENDING',
         payMode: isPiece ? 'PIECE' : 'DAILY',
         pieceRate: piece?.rate ?? null,
         pieceUnit: piece?.unit ?? null,
         piece: null,
-        crew: body.data.workers.map((worker, workerIndex) => ({
+        crew: plan.workers.map((worker, workerIndex) => ({
           categoryId: worker.categoryId,
           headcount: worker.headcount,
           gender: worker.gender,
           rate: isPiece ? null : crewRate({ ...worker, rate: worker.rate ?? null }),
           total: isPiece ? null : (lineTotals[workerIndex] ?? 0),
         })),
-        staffIds: body.data.staffIds,
+        staffIds: plan.staffIds,
         names: recordNames(
-          body.data.workers.map((worker) => worker.categoryId),
-          body.data.staffIds,
+          plan.workers.map((worker) => worker.categoryId),
+          plan.staffIds,
           line.varietyIds,
         ),
         crewText: entryCrewText({
-          crew: body.data.workers.map((worker) => ({
+          crew: plan.workers.map((worker) => ({
             categoryId: worker.categoryId,
             headcount: worker.headcount,
           })),
-          staffIds: body.data.staffIds,
+          staffIds: plan.staffIds,
         }),
         // Stored only with a day-over (P:14207).
-        dayOverReason: gate.dayOver ? body.data.dayOverReason?.trim() || null : null,
-        planLineCount: body.data.entries.length,
+        dayOverReason: dayOver?.reason ?? null,
+        planLineCount: plan.entries.length,
         wageTotal: hasDaily ? total : null,
         wageShare: hasDaily ? (shares[index] ?? 0) : null,
         actualMilli: null,
@@ -1527,12 +1714,10 @@ export const fieldWorkHandlers = [
         completedBy: null,
         financeRecords: [],
         machineId: line.machineId ?? null,
-        machineName: line.machineId
-          ? (machineOf(line.machineId, body.data.farmId)?.name ?? null)
-          : null,
+        machineName: line.machineId ? (machineOf(line.machineId, plan.farmId)?.name ?? null) : null,
         implementId: line.implementId ?? null,
         implementName: line.implementId
-          ? (machineOf(line.implementId, body.data.farmId)?.name ?? null)
+          ? (machineOf(line.implementId, plan.farmId)?.name ?? null)
           : null,
         machineHoursMilli: null,
         fuel: [],
@@ -1542,12 +1727,30 @@ export const fieldWorkHandlers = [
         water: null,
       };
     });
-    db.createdByClient.set(body.data.clientUuid, planId);
+    db.createdByClient.set(clientUuid, planId);
     db.workEntries = [...db.workEntries, ...created];
-    return ok(
-      created.map((item) => served(item, request, undefined, false)),
-      201,
-    );
+    // R-62 (Z-26 b): the rows planned inside a completed spray's re-entry wait; amber only, the plan is written.
+    const reiWarnings = created.flatMap((entry) => {
+      const wait = reEntryOf(
+        {
+          farmId: entry.farmId,
+          parcelId: entry.parcelId,
+          businessDate: entry.businessDate,
+          taskTypeId: entry.taskTypeId,
+          machineId: entry.machineId,
+        },
+        true,
+      );
+      if (!wait || wait.kind === 'WASH') return [];
+      const item = {
+        materialId: materialIdOf(wait.materialName, entry.farmId),
+        appliedOn: wait.sprayedOn,
+        safeOn: wait.safeFrom,
+      };
+      return [{ kind: wait.kind, safeOn: wait.safeFrom, items: [item], workEntryId: entry.id }];
+    });
+    planAnswers.set(planId, { dayOver, reiWarnings });
+    return ok(planAnswer(planId, created, request), 201);
   }),
 
   http.post(`${v1}/work-entries/:id/complete-preview`, async ({ request, params: route }) => {

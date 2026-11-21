@@ -227,24 +227,18 @@ test('B-15: «Bütün bağlar» shows the same cells', async () => {
 test('S-1: a plan names who wrote it, a completion who completed it, with the server time', async () => {
   signInAs('operator@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
-  const [created] = await fieldWorkApi.createPlan({
+  // The 201 is the plan (openapi `WorkPlanResponseDTO`, BW8g2); its first row carries the mock's author extras.
+  const plan = await fieldWorkApi.createPlan({
     clientUuid: crypto.randomUUID(),
     farmId: 'f1',
     businessDate: todayIso(),
     responsibleId: 'emp-f1-1',
+    payMode: 'DAILY',
     workers: [{ categoryId: 'wc-f1-hemyeli', headcount: 1, gender: 'MALE' }],
     staffIds: [],
-    entries: [
-      {
-        parcelId: 'f1k2',
-        taskTypeId: 'tt-f1-scout',
-        varietyIds: [],
-        rowRanges: null,
-        planText: 'Tələlər',
-        fertigation: false,
-      },
-    ],
+    entries: [{ parcelId: 'f1k2', taskTypeId: 'tt-f1-scout', planText: 'Tələlər' }],
   });
+  const created = plan.entries[0];
   expect(created!.createdBy).toMatchObject({ name: 'Rəşad Hüseynov' });
   expect(Date.parse(created!.createdBy!.at)).not.toBeNaN();
   expect(created!.completedBy).toBeNull();

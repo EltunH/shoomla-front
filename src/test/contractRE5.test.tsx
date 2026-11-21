@@ -285,16 +285,8 @@ describe('RE5 toggles', () => {
       responsibleId: 'u-op',
       workers: [{ categoryId: 'wc-x', headcount: 1, gender: 'MALE', rate: 3000 }],
       staffIds: [],
-      entries: [
-        {
-          parcelId: 'f1k1',
-          taskTypeId: 'tt-x',
-          varietyIds: [],
-          rowRanges: null,
-          planText: '',
-          fertigation: false,
-        },
-      ],
+      payMode: 'DAILY',
+      entries: [{ parcelId: 'f1k1', taskTypeId: 'tt-x' }],
     });
     const off = await send(OPERATOR, 'POST', '/work-entries', body());
     expect(off.error?.rule).toBe('3.6.4-rate');

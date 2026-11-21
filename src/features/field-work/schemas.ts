@@ -430,21 +430,22 @@ type WorkEntryDetailDto = Omit<ApiSchemas['WorkEntryDetailResponseDTO'], Loosene
 
 const workEntryRowSchema = z.object(workEntryRowShape) satisfies z.ZodType<WorkEntryRowDto>;
 
+/** openapi `WorkerLineResponseDTO`: a day-paid line (`categoryId`) or a monthly employee (`employeeId`). */
+const workerLineSchema = z.object({
+  lineNo: z.number().int(),
+  categoryId: z.string().nullable(),
+  employeeId: z.string().nullable(),
+  headcount: z.number().int(),
+  gender: genderSchema.nullable(),
+  rate: z.number().int().nullable(),
+});
+
 /** openapi `WorkEntryDetailResponseDTO`: the row plus the plan size, the wage total, the crew lines and the lines. */
 const workEntryDetailSchema = z.object({
   ...workEntryRowShape,
   planSize: z.number().int(),
   wageTotal: z.number().int().nullable(),
-  workers: z.array(
-    z.object({
-      lineNo: z.number().int(),
-      categoryId: z.string().nullable(),
-      employeeId: z.string().nullable(),
-      headcount: z.number().int(),
-      gender: genderSchema.nullable(),
-      rate: z.number().int().nullable(),
-    }),
-  ),
+  workers: z.array(workerLineSchema),
   attendeeIds: z.array(z.string()),
   harvest: z.array(harvestLineSchema),
   materials: z.array(materialUsedSchema),
@@ -620,6 +621,48 @@ function toEntry(row: RowIn, detail: DetailIn | null) {
 export const workEntrySchema = workEntryRowSchema.transform((row) => toEntry(row, null));
 /** `GET /v1/work-entries/{id}` and the answers of the writes on one line. */
 export const entryDetailSchema = workEntryDetailSchema.transform((row) => toEntry(row, row));
+
+type WorkPlanDto = Omit<ApiSchemas['WorkPlanResponseDTO'], 'entries'> & {
+  entries: WorkEntryRowDto[];
+};
+
+/**
+ * 201 of `POST /v1/work-entries` (openapi `WorkPlanResponseDTO`, BW8g2): the plan with its rows as written, the day-over
+ * it was saved with and the re-entry warnings of its rows (amber only, R-62; D-g4).
+ */
+export const workPlanSchema = z.object({
+  id: z.string(),
+  farmId: z.string(),
+  businessDate: z.string(),
+  wageTotal: z.number().int(),
+  payMode: payModeSchema,
+  responsible: z.object({ kind: z.enum(['USER', 'EMPLOYEE']), id: z.string() }).nullable(),
+  dayOver: z
+    .object({
+      reason: z.string(),
+      items: z.array(
+        z.object({
+          categoryId: z.string(),
+          used: z.number().int(),
+          need: z.number().int(),
+          came: z.number().int(),
+        }),
+      ),
+    })
+    .nullable(),
+  workers: z.array(workerLineSchema),
+  entries: z.array(workEntryRowSchema),
+  reiWarnings: z.array(
+    z.object({
+      kind: reEntryKindSchema,
+      safeOn: z.string(),
+      items: z.array(
+        z.object({ materialId: z.string(), appliedOn: z.string(), safeOn: z.string() }),
+      ),
+      workEntryId: z.string(),
+    }),
+  ),
+}) satisfies z.ZodType<WorkPlanDto>;
 
 /** POST /v1/work-entries/preview (AN-52): the figures the prototype drawer shows live, computed by the backend. */
 export const planPreviewSchema = z.object({
@@ -926,7 +969,6 @@ export const planFormSchema = z.object({
             error: VALIDATION_KEYS.rowSpan,
           }),
         planText: z.string(),
-        fertigation: z.boolean(),
       }),
     )
     .min(1),

@@ -66,7 +66,10 @@ export function daysBefore(iso: string, today: string): number {
 
 /** A crew line's day rate (qepik) as manat without the sign, e.g. 2500 -> «25». */
 export function formatRate(qepik: number): string {
-  return formatNumber(qepik / QEPIK_PER_MANAT);
+  // A piece rate keeps the four decimals of the backend's E4 (0,035 ₼ = 3,5 qepik, BW8g2); whole qepik show two.
+  return Number.isInteger(qepik)
+    ? formatNumber(qepik / QEPIK_PER_MANAT)
+    : fromScaled(qepik, QEPIK_PER_MANAT);
 }
 
 /** A signed whole percent as the prototype prints it: «+25%», «-50%», «0%» (P:15359 `pct>0?'+':''`). */

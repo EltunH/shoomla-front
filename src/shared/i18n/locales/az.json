@@ -2557,7 +2557,9 @@
       "reasonPlaceholder": "Səbəb * — məs. qoruyucu geyimlə işlənib, aqronom icazə verib",
       "reasonMissing": "İş tamamlanmadı — sahəyə çıxış müddəti keçmədən iş üçün səbəb yazın.",
       "planItem": "{{parcel}} · {{task}}: «{{name}}» {{sprayed}}-də vurulub, {{mode}} işləri üçün çıxış {{days}} gün — {{safe}}-dən təhlükəsizdir",
-      "planBanner": "SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI — {{items}}. Plan yazıla bilər; işçilər qoruyucu geyimsiz girməməlidir. Tamamlamada səbəb soruşulacaq."
+      "planBanner": "SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI — {{items}}. Plan yazıla bilər; işçilər qoruyucu geyimsiz girməməlidir. Tamamlamada səbəb soruşulacaq.",
+      "savedItem": "{{parcel}} · {{task}}: {{kind}} üçün çıxış {{safe}}-dən təhlükəsizdir",
+      "savedBanner": "SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI — {{items}}. Plan yazıldı; işçilər qoruyucu geyimsiz girməməlidir. Tamamlamada səbəb soruşulacaq."
     },
     "phi": {
       "warn": "PHI XƏBƏRDARLIĞI: «{{name}}» {{sprayed}}-də bu {{term}} sahəsinə vurulub, gözləmə {{days}} gündür — təhlükəsiz yığım {{safe}}-dən başlayır. Səbəb yazın — qeydə mane olmur; satış/ixrac üçün qalıq (MRL) riskidir.",
@@ -2637,7 +2639,7 @@
       "perDayUnit": "₼/gün",
       "noDailyWage": "günəmuzd haqqı hesablanmır",
       "addWorker": "İşçi sətri əlavə et",
-      "wageFooter": "Günəmuzd haqqı · {{count}} nəfər",
+      "wageFooter": "Günəmuzd haqqı · {{heads}} nəfər",
       "parcels": "{{Term}}",
       "parcelsHint": "— hər {{term}}: əməliyyat + plan",
       "parcel": "{{term}} seçin",
@@ -2653,8 +2655,6 @@
       "allVarietiesWhole": "Bütün sortlar (bütün {{term}})",
       "multiVarietyNote": "Bir neçə sort seçilib — iş bu sortların bütün cərgələrinə aiddir; əmək və material ağac sayına görə bölünür.",
       "rows": "cərgə — məs. 1-10 (boş = bütün {{term}})",
-      "fertigation": "Suya gübrə / dərman qatılacaq (fertiqasiya)",
-      "fertigationHint": "— axşam material sərfi soruşulacaq",
       "observation": "Müşahidə işi — kəmiyyət tələb olunmur; axşam nəticə qeydi ilə bağlanır.",
       "planText": "Səhər planı — nə görüləcək (təsvir)",
       "planTextObs": "Müşahidə tapşırığı — nə yoxlanılacaq",
@@ -2673,7 +2673,8 @@
         "emptyBrigade": "Briqada boşdur — ən azı bir işçi əlavə edin.",
         "pieceRate": "İşə görə ödənişdə hər iş növü üçün qiymət (₼/vahid) yazılmalıdır.",
         "pieceObservation": "Müşahidə işi işə görə ödənilə bilməz — kəmiyyəti yoxdur. Günəmuzd seçin.",
-        "pieceMonthly": "İşə görə ödəniş yalnız günəmuzd işçilər üçündür — aylıq maaşlı sətirləri silin və ya Günəmuzd seçin."
+        "pieceMonthly": "İşə görə ödəniş yalnız günəmuzd işçilər üçündür — aylıq maaşlı sətirləri silin və ya Günəmuzd seçin.",
+        "responsible": "Seçilmiş məsul şəxs artıq aktiv deyil — başqasını seçin."
       },
       "workersHintPiece": "— haqq görülən işə görə (fakt × qiymət)",
       "pieceOwnerOnly": "İşə görə qiyməti Sahib / Menecer yazır",
@@ -2685,18 +2686,22 @@
       "pieceBad": "Hər iş növü üçün qiymət yazın. Müşahidə işi işə görə ödənilmir.",
       "pieceNote": "Qiymət iş növü üçün yadda qalır. Haqq Tamamlamada: görülən iş × qiymət.",
       "paidByPiece": "işə görə ödənilir",
-      "pieceFooter": "İş haqqı (fakt × qiymət) · {{count}} nəfər",
+      "pieceFooter": "İş haqqı (fakt × qiymət) · {{heads}} nəfər",
       "atCompletion": "Tamamlamada",
       "n2": {
         "over": "«{{category}}» — bu işdə {{need}} nəfər yazılıb, amma {{day}} davamiyyətində {{came}} nəfər gəlib. Gəlməyən işə təyin olunmur — əvvəl davamiyyəti düzəlt (Davamiyyət tabeli).",
         "dayOver": "«{{category}}» — {{day}} günü cəmi {{sum}} adam-gün olur, davamiyyətdə {{came}} nəfər gəlib. Eyni adam iki işdə idisə — formada səbəb yazın.",
         "staff": "{{name}} — {{day}} davamiyyətində yoxdur; gəlməyən işə təyin olunmur. Əvvəl davamiyyət qeydini düzəlt.",
-        "noRecord": "{{day}} üçün davamiyyət yazılmayıb — əvvəl Sahə işləri → Davamiyyət tabelində «bu gün gələnlər»i yaz (iş qeydi gələnlərə bağlıdır)."
+        "noRecord": "{{day}} üçün davamiyyət yazılmayıb — əvvəl Sahə işləri → Davamiyyət tabelində «bu gün gələnlər»i yaz (iş qeydi gələnlərə bağlıdır).",
+        "dayOverItem": "«{{category}}» — {{day}} günü artıq {{used}} adam-gün yazılıb, bu iş {{need}}, davamiyyətdə {{came}} nəfər gəlib. Eyni adam iki işdə idisə — formada səbəb yazın."
       },
       "dayOver": {
         "title": "Günün adam-günü davamiyyətdən çoxdur — səbəb yazın *",
         "text": "«{{category}}»: bu gün artıq {{used}} adam-gün yazılıb + bu iş {{need}} = {{sum}}, davamiyyətdə isə {{came}} nəfər gəlib. Gündəlik haqq artıq yazıla bilər. Məs. eyni adamlar günorta başqa işə keçib. Səbəb iş qeydində qalır.",
-        "placeholder": "səbəb (ən azı 5 hərf)"
+        "placeholder": "səbəb (ən azı 5 hərf)",
+        "item": "«{{category}}»: bu gün artıq {{used}} adam-gün yazılıb, bu iş {{need}}, davamiyyətdə isə {{came}} nəfər gəlib.",
+        "note": "Gündəlik haqq artıq yazıla bilər. Məs. eyni adamlar günorta başqa işə keçib. Səbəb iş qeydində qalır.",
+        "length": "Səbəb {{min}}–{{max}} simvol olmalıdır."
       }
     },
     "attendance": {

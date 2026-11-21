@@ -5,6 +5,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { addDaysIso, todayIso } from '@/features/field-work/format';
 import { db } from '@/mocks/db';
 import { USERS } from '@/mocks/fixtures';
 import { TASK_TYPES } from '@/mocks/fieldWork';
@@ -56,28 +57,21 @@ describe('the backend keeps the written name (R-25, Q249 a)', () => {
 
   test('a line written after the rename stores the new name', async () => {
     const id = renameBudama();
-    const created = await call<{ taskName: string }[]>('/work-entries', {
+    // The plan body and its 201 `WorkPlanResponseDTO` (BW8g2); tomorrow by the local day.
+    const created = await call<{ entries: { taskName: string }[] }>('/work-entries', {
       method: 'POST',
       body: JSON.stringify({
         clientUuid: crypto.randomUUID(),
         farmId: 'f1',
-        businessDate: new Date(Date.now() + 86_400_000).toISOString().slice(0, 10),
+        businessDate: addDaysIso(todayIso(), 1),
         responsibleId: 'u-owner',
+        payMode: 'DAILY',
         workers: [],
         staffIds: ['emp-f1-1'],
-        entries: [
-          {
-            parcelId: 'f1k1',
-            taskTypeId: id,
-            varietyIds: [],
-            rowRanges: null,
-            planText: 'x',
-            fertigation: false,
-          },
-        ],
+        entries: [{ parcelId: 'f1k1', taskTypeId: id, planText: 'x' }],
       }),
     });
-    expect(created.map((entry) => entry.taskName)).toEqual([NEW]);
+    expect(created.entries.map((entry) => entry.taskName)).toEqual([NEW]);
   });
 
   test('the attendance report keeps the written name of a staff line', async () => {

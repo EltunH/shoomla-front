@@ -98,7 +98,7 @@ test('plan drawer shows the previewed day wage and creates a pending line', asyn
   // 4 × 25 ₼ comes from POST /v1/work-entries/preview, not from the form.
   await waitFor(() => expect(within(drawer).getAllByText('100 ₼')).toHaveLength(2));
   expect(
-    within(drawer).getByText(t('fieldWork.plan.wageFooter', { count: 4 })),
+    within(drawer).getByText(t('fieldWork.plan.wageFooter', { heads: 4 })),
   ).toBeInTheDocument();
 
   await pick(
@@ -311,7 +311,7 @@ test('Operator plans and completes and sees the wage share, not the piece rate (
   // The piece rate is money: the Operator keeps the day wage (3.6.4-rate, Q24).
   expect(within(drawer).getByRole('button', { name: t('fieldWork.plan.payPiece') })).toBeDisabled();
   expect(
-    await within(drawer).findByText(t('fieldWork.plan.wageFooter', { count: 4 })),
+    await within(drawer).findByText(t('fieldWork.plan.wageFooter', { heads: 4 })),
   ).toBeInTheDocument();
 });
 
@@ -401,7 +401,7 @@ test('plan drawer: the busy warning does not wait for a complete brigade', async
     await within(drawer).findByText(/^Belarus MTZ-82 bitməmiş işdədir: Sİ-011 · Budama/),
   ).toBeInTheDocument();
   expect(
-    within(drawer).getByText(t('fieldWork.plan.wageFooter', { count: 0 })),
+    within(drawer).getByText(t('fieldWork.plan.wageFooter', { heads: 0 })),
   ).toBeInTheDocument();
 });
 
@@ -654,7 +654,9 @@ test('plan drawer: a 422 for the driver in the monthly staff gets its own messag
           error: {
             code: 'VALIDATION',
             message: 'The driver is also in the monthly staff',
-            details: { field: 'staffIds' },
+            // The backend's rule and field (BE work-plan.service.ts:481, BW8g2): the row's driver.
+            rule: '3.6.5-driver',
+            details: { field: 'entries[0].driverId' },
           },
         },
         { status: 422 },
@@ -664,6 +666,11 @@ test('plan drawer: a 422 for the driver in the monthly staff gets its own messag
   const { user } = await openJournal('sahib@shoomla.az');
   await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
   const drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
+  // A driver goes only with a machine (P:14037): the error stands under «Sürücü».
+  await user.selectOptions(
+    await within(drawer).findByLabelText(t('fieldWork.machine.machine'), { exact: false }),
+    'mc-f1-mtz82',
+  );
   await pick(
     user,
     within(drawer).getByRole('combobox', { name: t('fieldWork.plan.task') }),
@@ -2096,9 +2103,10 @@ test('FW-12 I-2, I-3: a day-over shows the box and needs a reason of 5 letters (
     ),
   ).toBeInTheDocument();
   await savePlanToday(user, drawer);
-  // Gate FW-12 G-7: this text has no error word, so the prototype shows it green (`_toastKind`, P:7538).
+  // Gate FW-12 G-7: this text has no error word, so the prototype shows it green (`_toastKind`, P:7538). The figures
+  // are the refusal's `items` (BW8g2, 3.6.5-day-over): no sum, the backend sends none.
   const text = await screen.findByText(
-    `«Həmyəlidən gələnlər» — ${formatDate(todayIso())} günü cəmi 6 adam-gün olur, davamiyyətdə 5 nəfər gəlib. Eyni adam iki işdə idisə — formada səbəb yazın.`,
+    `«Həmyəlidən gələnlər» — ${formatDate(todayIso())} günü artıq 2 adam-gün yazılıb, bu iş 4, davamiyyətdə 5 nəfər gəlib. Eyni adam iki işdə idisə — formada səbəb yazın.`,
   );
   expect(text.closest('[role="status"]')).not.toBeNull();
   await user.type(within(drawer).getByPlaceholderText('səbəb (ən azı 5 hərf)'), 'günorta keçdi');
@@ -2123,18 +2131,10 @@ test('FW-12 I-4, I-5: monthly staff missing from the record, no record in the wi
       farmId: 'f1',
       businessDate,
       responsibleId: 'u-owner',
+      payMode: 'DAILY',
       workers: [],
       staffIds,
-      entries: [
-        {
-          parcelId: 'f1k1',
-          taskTypeId,
-          varietyIds: [],
-          rowRanges: null,
-          planText: 'x',
-          fertigation: false,
-        },
-      ],
+      entries: [{ parcelId: 'f1k1', taskTypeId, planText: 'x' }],
     });
   const reason = async (call: Promise<unknown>) => {
     try {
@@ -2144,15 +2144,16 @@ test('FW-12 I-4, I-5: monthly staff missing from the record, no record in the wi
       return isApiError(error) ? { rule: error.rule, details: error.details } : 'other';
     }
   };
+  // The backend's rule and field (BW8g2, BE work-plan.service.ts:409, :428): the staff index, the date.
   db.attendanceDays = [attendanceOf(todayIso(), [], ['emp-f1-1'])];
   expect(await reason(plan(todayIso(), ['emp-f1-2']))).toMatchObject({
-    rule: 'N2',
-    details: { kind: 'STAFF', day: todayIso() },
+    rule: '3.6.5-N2',
+    details: { field: 'staffIds[0]' },
   });
   const yesterday = addDaysIso(todayIso(), -1);
   expect(await reason(plan(yesterday, ['emp-f1-1']))).toMatchObject({
-    rule: 'N2',
-    details: { kind: 'NO_RECORD', day: yesterday },
+    rule: '3.6.5-N2',
+    details: { field: 'businessDate' },
   });
   // Older than the window, or no attendance at all: the plan passes.
   expect(await reason(plan(addDaysIso(todayIso(), -10), ['emp-f1-1']))).toBeNull();
@@ -2170,16 +2171,8 @@ test('FW-12 round 1: case order, the box follows the date and brigade, the reaso
     farmId: 'f1',
     businessDate: todayIso(),
     responsibleId: 'u-owner',
-    entries: [
-      {
-        parcelId: 'f1k1',
-        taskTypeId,
-        varietyIds: [],
-        rowRanges: null,
-        planText: 'x',
-        fertigation: false,
-      },
-    ],
+    payMode: 'DAILY' as const,
+    entries: [{ parcelId: 'f1k1', taskTypeId, planText: 'x' }],
   };
   const seed = db.workEntries.find((entry) => entry.farmId === 'f1' && entry.crew.length > 0)!;
   db.workEntries.push({
@@ -2205,15 +2198,26 @@ test('FW-12 round 1: case order, the box follows the date and brigade, the reaso
       });
       return null;
     } catch (error) {
-      return isApiError(error) ? error.details : 'other';
+      return isApiError(error) ? { rule: error.rule, details: error.details } : 'other';
     }
   };
+  // The backend checks the attendance first, the day-over after it (BE work-plan.service.ts:428, :450; owner Q442 b,
+  // BW8g2): a missing monthly name is answered before a day-over (the prototype asked the day-over first, P:14179).
   expect(
     await answer({
       workers: [{ categoryId: HEMYELI, headcount: 2, gender: 'MALE' }],
       staffIds: ['emp-f1-2'],
     }),
-  ).toMatchObject({ kind: 'DAY_OVER' });
+  ).toMatchObject({ rule: '3.6.5-N2', details: { field: 'staffIds[0]' } });
+  expect(
+    await answer({ workers: [{ categoryId: HEMYELI, headcount: 2, gender: 'MALE' }] }),
+  ).toMatchObject({
+    rule: '3.6.5-day-over',
+    details: {
+      field: 'dayOverReason',
+      items: [{ categoryId: HEMYELI, used: 2, need: 2, came: 3 }],
+    },
+  });
   // Gate G-9: one category over and another a day-over: the box names the second (P:7528).
   db.attendanceDays = [
     attendanceOf(todayIso(), [
@@ -2538,16 +2542,14 @@ test('plan order: a locked day answers the lock before the implement and the R-1
           farmId: 'f1',
           businessDate,
           responsibleId: 'u-owner',
+          payMode: 'DAILY',
           workers: [],
           staffIds: ['emp-f1-1'],
           entries: [
             {
               parcelId: 'f1k1',
               taskTypeId,
-              varietyIds: [],
-              rowRanges: null,
               planText: 'x',
-              fertigation: false,
               ...(implementId ? { implementId } : {}),
             },
           ],
@@ -2567,18 +2569,10 @@ test('plan order: a locked day answers the lock before the implement and the R-1
           farmId: 'f1',
           businessDate,
           responsibleId: 'u-owner',
+          payMode: 'DAILY',
           workers: [],
           staffIds: ['emp-f1-2'],
-          entries: [
-            {
-              parcelId: 'f1k1',
-              taskTypeId: taskOf('Ot biçini'),
-              varietyIds: [],
-              rowRanges: null,
-              planText: 'x',
-              fertigation: false,
-            },
-          ],
+          entries: [{ parcelId: 'f1k1', taskTypeId: taskOf('Ot biçini'), planText: 'x' }],
         });
         return 201;
       } catch (error) {
@@ -2670,24 +2664,18 @@ test("journal order: lines saved together keep the plan's row order (openapi lis
   const taskTypeId = TASK_TYPES.find(
     (item) => item.farmId === 'f1' && item.name === 'Ot biçini',
   )!.id;
-  const line = (parcelId: string) => ({
-    parcelId,
-    taskTypeId,
-    varietyIds: [],
-    rowRanges: null,
-    planText: 'x',
-    fertigation: false,
-  });
+  const line = (parcelId: string) => ({ parcelId, taskTypeId, planText: 'x' });
   const created = await fieldWorkApi.createPlan({
     clientUuid: crypto.randomUUID(),
     farmId: 'f1',
     businessDate: addDaysIso(todayIso(), 1),
     responsibleId: 'u-owner',
+    payMode: 'DAILY',
     workers: [],
     staffIds: ['emp-f1-1'],
     entries: [line('f1k1'), line('f1k2')],
   });
-  const [first, second] = created.map((entry) => entry.docNo);
+  const [first, second] = created.entries.map((entry) => entry.docNo);
   const journal = await fieldWorkApi.journal('f1', {
     from: '',
     to: '',
