@@ -237,7 +237,14 @@ export function useCloseSeasonMutation(farmId: string) {
 }
 
 export function useReopenSeasonMutation(farmId: string) {
-  const invalidate = useInvalidateFarmPlantings(farmId);
+  const queryClient = useQueryClient();
+  const invalidateFarm = useInvalidateFarmPlantings(farmId);
+  // A reopen removes the open season of that product: the list is read first, so the removed season's block unmounts
+  // and its status / maya / parcels reads are no longer active when the rest of the farm is read again (no 404s).
+  const invalidate = async () => {
+    await queryClient.invalidateQueries({ queryKey: plantingKeys.seasons(farmId) });
+    await invalidateFarm();
+  };
   return useMutation({
     mutationFn: ({ season, reason }: { season: Season; reason: string }) =>
       plantingsApi.reopenSeason(season.id, { farmId, reason } satisfies ReopenSeasonRequest),

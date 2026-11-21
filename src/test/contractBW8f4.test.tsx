@@ -640,6 +640,31 @@ describe('F4-13 .. F4-17 close and reopen', () => {
     expect(keysOf(reopens[0]!.body)).toEqual(['farmId', 'reason']);
     expect(reopens[0]!.body).toEqual({ farmId: 'f1', reason: 'səhv bağlanıb' });
   });
+
+  test('F4-17b a reopen that removes the open season reads the season list first: no read of the removed season', async () => {
+    const opened = await openPanel();
+    await opened.user.click(
+      await within(opened.panel).findByRole('button', {
+        name: `▸ ${t('plantings.season.archive', { count: 1 })}`,
+      }),
+    );
+    await opened.user.click(
+      within(opened.panel).getByRole('button', { name: t('plantings.season.reopen') }),
+    );
+    const dialog = await screen.findByRole('dialog', {
+      name: t('plantings.reopenDialog.title', { name: 'Quba Bağı · Alma' }),
+    });
+    const removedReads = sent('GET', /\/v1\/seasons\/sz-f1-alma\/(status|parcels)$/);
+    const lists = sent('GET', /\/v1\/seasons$/);
+    await opened.user.type(within(dialog).getByRole('textbox'), 'səhv bağlanıb');
+    await opened.user.click(
+      within(dialog).getByRole('button', { name: t('plantings.reopenDialog.submit') }),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(lists.length).toBeGreaterThan(0));
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(removedReads).toHaveLength(0);
+  });
 });
 
 describe('F4-18, F4-19 rights and the maya read', () => {
