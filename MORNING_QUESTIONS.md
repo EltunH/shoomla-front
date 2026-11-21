@@ -2667,7 +2667,7 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   LEGACY_FERTIGATION çıxır; b) işarə ekranda qalır, heç nə göndərilmir (cavab hər saxlamada itir); c) göndərməyə davam
   (BR-45-ə qədər real backend-də hər plan alınmır).
 - Tövsiyəm: a (Z-25 b iş modelini artıq seçib; b məlumatı səssiz itirir, c hər planı bağlayır). Built: a (BW8g2,
-  2026-11-21: plan sətri; tamamlama tərəfi BW8g3).
+  2026-11-21: plan sətri; BW8g3, 2026-11-21: tamamlama).
 - Cavab:
 
 ### Q538 - Su faktı backend açarı olmadan
@@ -2682,7 +2682,7 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   b) `water` tamamlamada qalır (`pending` olur): BR-45-ə qədər real backend hər su qrupu tamamlamasını rədd edir; c) su
   bloku BR-45-ə qədər «tezliklə».
 - Tövsiyəm: a (iş və onun maaşı su faktına görə heç vaxt itmir; Q526 a ilə eyni qismən saxlama yolu; b bütöv iş qrupunu
-  bağlayır, c sizin məcburi saydığınız sahəni gizlədir). Built: hələ yox.
+  bağlayır, c sizin məcburi saydığınız sahəni gizlədir). Built: a (BW8g3, 2026-11-21).
 - Cavab:
 
 ### Q539 - Jurnalın backend-də olmayan süzgəcləri (`keepPending`, `phi`, bir neçə kvartal) və sıra
@@ -2726,7 +2726,7 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
 - a) aqronomluq addımı mock-da da «tezliklə» (AN-75 qeydi); b) mock-da bu gün kimi qalır, `agronomyReason` yeni
   `pending` gövdə qeydi olur (AN-75).
 - Tövsiyəm: b (Z-28 məlumat gələnə qədər heç nəyin dəyişmədiyini deyir; real backend-dən bu açar heç soruşulmur).
-  Built: hələ yox.
+  Built: b (BW8g3, 2026-11-21).
 - Cavab:
 
 ### Q542 - Tərəf importunun prototip qaydaları backend-də yoxdur

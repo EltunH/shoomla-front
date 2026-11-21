@@ -1,6 +1,6 @@
 # BW8g - Field work (plans, work lines, journal) and attendance move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20). BW8g1 and BW8g2 built 2026-11-21 (see «BW8g1 built» and «BW8g2 built» under their tables); BW8g3 .. BW8g5 not built.
+Status: draft (2026-11-20). BW8g1, BW8g2 and BW8g3 built 2026-11-21 (see «BW8g1 built», «BW8g2 built» and «BW8g3 built» under their tables); BW8g4 and BW8g5 not built.
 Every `src/` line number below was read on 2026-11-20 (before BW8e / BW8f were built; BW8g1 moved the field-work ones) from the working tree while BW8c1 was being built in `src/` (`contractDrift.ts`,
 `registry/*`, `finance/*`, `materials/*` uncommitted; the field-work files differ from `HEAD` by line endings only);
 grep again before editing. The field-work and tabel exports (`/exports?type=fw|tabel`) are BW8j; the stock batches
@@ -492,6 +492,74 @@ like the detail dialog before building the completion body.
 | G3-18 | irrigation / fertigation completion, «Göl 1», 4 saat                     | Q538 a: the completion without `water`; after its 200 `PUT /v1/work-entries/{id}/water {farmId, lakeId, hoursMilli: 4000}` (pending); its refusal → the line stays completed, toast «Su faktı yazılmadı», the journal «Su yazılmayıb» (amber) | drift #12, #15; BR-45; BW8e Q526 a                          | G3-18 |
 | G3-19 | the mock preview names an agronomy diff                                  | Q541 b: the gate as today, `agronomyReason` sent (new `pending` entry, AN-75); the real backend has no preview, the gate never opens, the key is never sent                                                                                   | Z-28; AN-75                                                 | G3-19 |
 | G3-20 | the line completed in another tab; «Tamamla» double click                | 409 `STALE_UPDATE` → toast, close, journal refetch (unchanged); one POST                                                                                                                                                                      | openapi; `CompleteDialog.tsx:876-877`                       | G3-20 |
+
+**BW8g3 built** (2026-11-21, commit `8920ac16`; bundle 942.7 / 943 KB gzip, no raise). Tests `src/test/contractBW8g3.test.tsx` (27: G3-1 ..
+G3-20; G3-1 three (the journal row read by id, a monthly-staff-only line, the seeded line on the mock), G3-6 two (the UI
+mapping, the mock's refusals), G3-16 two, G3-18 three, one for the drift end state); first run on the old code 24 of 27
+red (G3-1 seeded, G3-12 STOCK_INSUFFICIENT and G3-20 STALE_UPDATE / one POST already held), then 27 green. Drift: removed
+the four `POST /v1/work-entries/{id}/complete` body entries `fertigation` (#9), `piece` (#10), `reEntryReason` (#11),
+`water` (#12); re-tagged #13 `POST /v1/work-entries/{id}/complete-preview` `pending` (BR-08); added the `pending` body entry
+`agronomyReason` (Q541 b, AN-75); `grep -c "slice: 'BW8g'"` 10 → 5 (#1, #2, #7, #14, #15 left for BW8g4 / BW8g5). Deleting
+the four body entries first made 5 existing tests fail on the guard's 422 (`fieldWork.test.tsx`: the piece pay, the
+irrigation hours, the Operator's irrigation, the hand re-entry, FW-04 G-15).
+Code: «Tamamla» reads the line's detail by id (`useEntryQuery`, no placeholder; a detail the detail dialog read opens at
+once, a failed read toasts and closes), so the attendees, the wage step and the piece heads come from the detail's
+`workers` on the real backend too (first concern of BW8g1 / BW8g2). The body is
+`ApiBody<'/v1/work-entries/{id}/complete', 'post'>` (`isCapex` loosened to optional: openapi `default: false` is generated
+as required) plus the mock's `agronomyReason`: «hər işçiyə ayrıca» as `pieceSplit [{label, quantityMilli}]`, on a tree-paid
+line the rows as `pieceRowRanges` and a hand count as `pieceTrees` (never with a split, BE :424), none of them with a fact
+of 0 (BE :417); `reiReason`; no `fertigation` (Q537 a: the evening tick, its toggle and its texts are gone; the system
+«Fertiqasiya», the legacy task and an old line planned with the flag still take material); no `water` (Q538 a: after the
+200 the fact goes by `PUT …/water {farmId, lakeId, hoursMilli}`, `pending` #15; its refusal toasts «Su faktı yazılmadı —
+iş tamamlandı; …», closes, and the journal shows «Su yazılmayıb»). The preview body takes the same flat keys (BR-08). The
+refusals by the backend's rule and field (BE `work-completion.service.ts`): `3.6.5-piece-amount` → the zero-pay toast;
+R-56 `actualMilli` → the rows error under «Fakt»; `3.6.5-rows` (`rowCount` / `rowRanges`) and `3.6.5-piece-rows`
+(`factRows`) on `pieceRowRanges` → under «Cərgələr»; `3.6.5-piece-rate` `pieceTrees` `max` → under the trees, `pieceSplit`
+`max` / `maxMilli` → under the split; R-62 `{kind, safeOn, materialIds}` → the re-entry gate with the kind, the safe day and
+the material names (the catalogue by id); R-30 `{safeOn, materialIds}` → the PHI gate with the safe day; R-36 `materialIds`
+→ the dose gate naming them; R-07g `varietyIds` → the «yığım bitdi» gate naming them (no preview refetch); R-26
+`wageStatus` / `assignedById` / `paidById` → that field (the map's `wage` key gone; a new error line under «Verildi /
+Veriləcək»); `3.6.5-crew` `attendeeIds[i]` → a line under the attendees naming the person; 403 R-53 → under «Ödəyən»
+(`common.errors.noCashPermission`); 409 HARD_CAP_RETRO → under «Ödəyən»; OVERDRAFT, STOCK_INSUFFICIENT (R-47 and the
+batches), STALE_UPDATE, the 423 period lock unchanged; the 423 R-30 block mode, the preview's PHI `mode` and the
+`CompleteSprayGate` `hasInput` prop gone (D-g6, Z-11 b). Mock: `completeBody` = the backend keys (`pieceSplit` /
+`pieceRowRanges` / `pieceTrees`, `reiReason`; no `fertigation`, `piece`, `water`); `pieceViolation` answers the backend's
+piece refusals in its order; R-56 with `maxMilli`, `3.6.5-fact`, R-07g / R-30 / R-62 / R-36 with their details,
+`3.6.5-crew` for a day / hour driver as attendee, R-26 one field at a time, `machineHoursMilli`; no water in the
+completion; `PUT …/water` lets the completer write the first fact of the line it just completed (`db.waterDue`, Operator
+included), anything else stays Sahib / Menecer (Q30 b, a second `guard` → 403 FORBIDDEN_SCOPE). New i18n keys az + en:
+`fieldWork.complete.wageStatusMissing` / `hardCapRetro` / `attendeeNotMonthly`, `fieldWork.piece.rowsOutside` /
+`rowsTarget` / `rowsFact` / `treesMax` / `splitMax`, `fieldWork.reEntry.warnRefusal` / `washRefusal`,
+`fieldWork.phi.warnRefusal`, `fieldWork.dose.deviationRefusal`, `fieldWork.water.notSaved`; removed (orphaned)
+`fieldWork.complete.fertigation` / `fertigationSub`, `fieldWork.phi.blocked` / `blockedWarn`.
+Flipped tests (same intent unless said): `fieldWork.test.tsx` «irrigation completion needs the hours …» (the water line
+read once its own write lands), «irrigation completion: «Göl yoxdur» …» (intent changed by owner Q538 a: the null lake goes
+on the water write, its refusal leaves the line completed), «a farm in PHI block mode …» → «PHI never blocks …: a 423 is the
+period lock» (intent changed by Z-11 b, D-g6), the FW-07 tick tests (intent changed by Q537 a: no tick and no
+`fertigation` key; «planned with fertigation» and G-3 legacy now check the material block without a tick, R2-4 checks the
+material and no flag, R2-1 «the evening tick seeds» removed); `fieldWorkTermF2d.test.tsx` the irrigation and I-15 dose
+texts on the system «Fertiqasiya» line (the tick text I-8 gone, Q537 a), I-11 block text removed (Z-11 b), I-4 the rule
+R-56 on `actualMilli` (was `rows-over`).
+Live run `scripts/parity/s3-bw/bw8g3-app.mjs` (out `bw8g3-app-1280.txt`, `-390.txt`): Sahib on Quba completes Sİ-011
+(read by id, PAID with both persons; body `{actualMilli, assignedById, attendeeIds, farmId, isCapex, paidById, wageStatus}`;
+the detail «MS-062», the Məsrəf list its record), Sİ-015 (`pieceRowRanges [1-30]`, `pieceTrees 140`; journal «0,20 ₼/ağac ·
+140 ağac», detail «140 ağac × 0,20 ₼ = 28 ₼»), Sİ-012 (harvest, `harvestDoneReason`), Sİ-028 (`reiReason`), Sİ-026 (`phiReason`,
+the PHI chip), Sİ-014 and Sİ-031 (material 1 kq, `doseReason`, `belowNormReason`, `agronomyReason`; the warehouse «Bordo
+qarışığı» 25 → 23 kq), Sİ-016 (no tick; the completion without `water`, then `PUT …/water {farmId, hoursMilli, lakeId}`; the
+row and the detail «Su: Göl №1 · 4 saat»); the Operator completes Sİ-029 (no wage keys, `reiReason`, its first water fact
+written); the Menecer Sİ-024. Every body key in the openapi set (plus `agronomyReason`); 0 answers ≥ 400, 0 console errors,
+no overflow at 1280 and 390 (journal, dialog, sheet, Məsrəf).
+Full `npm run test` 3241 / 3242: G3-12 red under load (the mock preview's dose / norm gates answered before the submit and stopped it ahead of the stubbed 409; the test now refuses the preview like G3-8 .. G3-11, same intent), the file then 27 / 27 green; `npm run e2e` 42 / 42 green.
+Deviations: (1) the default attendees leave out a driver paid by the day or hour (no chip to untick, the backend refuses it,
+P:14616), the `3.6.5-crew` line stays for a person whose pay changed meanwhile; (2) the piece keys are left out with a fact
+of 0 and the rows / trees keys sent only on a tree-paid line (the backend refuses them otherwise, BE :417-421); (3) R-53
+uses the existing `common.errors.noCashPermission` instead of a new key; (4) the refused water write closes the dialog with
+an error toast (the line is completed); (5) the mock's PHI / re-entry `materialIds` come from the stored material name
+(the record keeps names); (6) the «split over the fact» row: the mock follows the backend (rows: the target's / parcel's
+rows; trees: the trees there), not the fact. Q537 a (completion), Q538 a and Q541 b built (MORNING_QUESTIONS «Built»); no
+new question. Next sub-slice's first concern (BW8g4): the water write is still `PUT …/water` (`pending` #15, BR-45) and the
+lake read `/lakes/options` (`pending`, Q582 a): BW8g4 G4-7 should keep the completer's first-fact rule (`db.waterDue`) when
+it re-tags #15, and decide the Q582 lake gate (the «Tamamla» button still waits for the lake options).
 
 ### BW8g4 - PHI, water, cancel, options, import, rights (16 rows; drift #1, #7, #14, #15)
 
