@@ -1640,3 +1640,9 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   errors, R-52 lock text, delete answers 200 with the row; delete-check 404 keeps «Sil» as coming soon (Q530 b); AN-137
   warning on a range override refusal (Q529 c) (`5b8826e`, `aad7746`). Tests contractBW8f2 26, full 3129, e2e 42; bundle
   932 / 932.
+
+## [2026-11-21] build | BW8f3: losses, moves, replant, fill, void on the contract
+- [[Plantings and Seasons]] loss / move / replant dialogs send `ApiBody` bodies with one `clientUuid` per open dialog,
+  `lossReasonId` for a picked reason, rule errors under their field, void as `DELETE ?farmId` with the reason in the body
+  (Q531 a), system reasons labelled in replant / void (`useLossReasonText`) (`34d2361` bundle 935, `312381c`,
+  `e5174bf`). Tests contractBW8f3 25, full 3154, e2e 42. Session stop point: BW8f4 next.

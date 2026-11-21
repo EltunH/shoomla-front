@@ -116,9 +116,17 @@ KPI on 404 / 422 = «—»; bundle 930.4 / 932; session re-ran 4 files 81/81). M
 BW8f2 built `5b8826e` `aad7746` (planting create / edit / delete on the contract; contractBW8f2 26, 17 real red; full
 3129; e2e 42; drift BW8f 11 -> 9, #4 delete-check BR-36 and #10 preview BR-08 pending; Q529 c, Q530 b; deviation F2-14:
 a cleared lifespan is not sent on edit, as the prototype P:13481; session re-ran BW8f1 + f2 48/48). Bundle 932 / 932:
-the next growth needs its own limit commit. Next: BW8f3 (ReplantDialog still reads R-15 `details.kind`; loss mock
-`rowsViolation` -> `3.5.5-loss-qty` `liveCount` / `room`; no `clientUuid` on loss / move / replant; void DELETE must
-read 200 + loss DTO), BW8f4, then (never a hard parcel delete without backend zero counts), BW8f.., BW8g.., BW8h.., BW8j.., then the BW group gate.
+the next growth needs its own limit commit. BW8f2 pushed `8304be9`.
+BW8f3 built `34d2361` (bundle 935) `312381c` `e5174bf` (loss, move, replant, fill, void on the contract; contractBW8f3
+25, 24 red; full 3154; e2e 42; drift BW8f 9 -> 5, #1 #11 removed, #5 replant-check #6 row-trees pending BR-39; Q531 a;
+intent changed per Q272: an off reason name typed = field error `reasonOff`; session re-ran 4 files 77/77). Pre-commit
+flake: registryCatalogBW8b2 B2-12 and registryCatalogRc2Dialogs I-18 timed out once (15 s / 23.9 s), green alone.
+
+**STOP POINT 2026-11-21 (owner: stop at the end of the slice, sync everything).** Everything committed and pushed; no
+agent running. NEXT: BW8f4 (`docs/inventory/drafts/bw8f-plantings.md`, the last BW8f sub-slice; 5 BW8f drift entries
+left: maturity, harvest-window, close-checks, status, `PUT .../done`; `GET /v1/seasons` mock has no `harvestDone[]` yet;
+`SeasonSortDialog` moves to `harvest-done` / `harvest-reopen`; bearing year to `PATCH /v1/seasons/{id}/parcels/{parcelId}`
+with the row's `updatedAt`, Q535 a; check `bearingYear` nullable), then (never a hard parcel delete without backend zero counts), BW8f.., BW8g.., BW8h.., BW8j.., then the BW group gate.
 Dead code seen: `useAllParcelsQuery` has no caller. Known:
 `useQuickParty` new `clientUuid` per call; `useSimilarNames` 30 s cache keeps an empty answer for a typed name.
 

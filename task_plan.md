@@ -779,6 +779,9 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      Progress: BW0 built (`0dafe8d`, 72 requests); BW1 built (`06ec792`, Z-18 note on nine forms, new Q462); BW2 reader
      map `docs/inventory/drafts/bw2-readers.md`; BW2a field work built (`ed82fe4`, AN-280, names on the record);
      BW2b plantings + land built (`60bc400`, Q463 new); drafts BW3 / BW4 / BW5 in `docs/inventory/drafts/`, questions Q464 .. Q472. BW3a (`9dee912`), BW5 (`23e173c`), BW4 (`e750c82`), BW7 (`fd2fde3`) built; BW6 draft ready (Q473 .. Q477); BW3b waits on Q467 or its defaults. No gate. Status: in_progress.
+     Progress 2026-11-21: BW8a .. BW8d built (drafts in `docs/inventory/drafts/bw8*.md`); role editor RE1 .. RE5 built
+     (`docs/inventory/drafts/registry-role-editor-re.md`); BW8e1 .. BW8e4 built (group done); BW8f1 .. BW8f3 built, BW8f4
+     next; then BW8g1 .. g5, BW8h1 .. h6, BW8j1 .. j9 (BW8i: no drift), then ONE BW group gate with RC / RS / FC / LF / AU.
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
