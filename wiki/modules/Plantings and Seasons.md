@@ -540,3 +540,5 @@ answers 422); `useProductName(farmId)(productId, stored?)` and `usePlantingsByPa
 stored?)` read the record's name first, then the live list, then «—». Pickers stay on the live list. A rename leaves
 the old name on records written before (R-25; owner question Q463 open, recommended: kvartals and seasons follow the
 current name). Tests `src/test/plantingsLandNamesBw2b.test.tsx`.
+
+- BW8f1 (2026-11-21): the plantings list and card follow openapi (`PlantingResponseDTO`, `PlantingDetailResponseDTO`, `PlantingLossResponseDTO`); `lostCount` includes the moves (backend), so without the AN-293 extras (`movedCount`, `lossOnlyCount`) the badge is one neutral «− N ağac» (Q532 b); a system loss reason is named by its `lossReasonId` label, a move by the app's own «N ağac · Köçürüldü» without buttons; the parcel summary, KPI and season-history reads stay called (`pending`, BR-39) and their 404 / 422 leaves «—»; a missing `rowsCount` / lifespan / summary reads «—». Commit `5de96c91`; tests `src/test/contractBW8f1.test.tsx`; draft `docs/inventory/drafts/bw8f-plantings.md` «BW8f1 built».

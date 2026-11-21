@@ -1,6 +1,7 @@
 # BW8f - Plantings and seasons move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20, docs only; nothing built, no app or prototype live run for this draft). Written while another
+Status: draft (2026-11-20). BW8f1 built 2026-11-21 (see «BW8f1 built» under its table); BW8f2 .. BW8f4 not built.
+Written while another
 agent edits `src/`: every `src/` line number was read on 2026-11-20 from the working tree (with finance, materials,
 field-work and auth files modified and uncommitted); `src/mocks/contractDrift.ts` moved by two lines while this draft was
 written (the BW8f block is `:448-524` at the last read). Grep again before editing.
@@ -310,6 +311,52 @@ with a system `lossReasonId` where the seed lacks one (DoD 5).
 | F1-15 | the same read answers (mock)                                                          | the season lines as today (`PlantingSeason`)                                                                                                                                                                                                | AN-134 extra                                                                         | F1-15 |
 | F1-16 | «Bütün bağlar» Əkmələr                                                                | one list read per farm (`farmId=<farm>`); `farmId=all` only on the KPI read                                                                                                                                                                 | `PlantingsView.tsx:296`; BR-05                                                       | F1-16 |
 | F1-17 | roles: Viewer, Manager, Mühasib                                                       | Viewer reads, no write controls; Manager writes; Mühasib has no Əkmələr (Q19 a)                                                                                                                                                             | `permissions.ts:6-13`; `rbac-matrix.ts:159`                                          | F1-17 |
+
+**BW8f1 built** (2026-11-21). Tests `src/test/contractBW8f1.test.tsx` (22: F1-1 .. F1-17, F1-8, F1-10 and F1-12 two
+each, F1-17 three); first run on the old code 12 of 22 red (F1-1 the parsed `farmId` / `productId`, F1-5, F1-6, F1-8 × 2,
+F1-9, F1-10 neutral badge, F1-11, F1-12 × 2, F1-13, F1-14), the 10 green were behaviour that already held (F1-2, F1-3,
+F1-4, F1-7, F1-10 with the extras, F1-15, F1-16, F1-17 × 3); then 22 green. Drift: none removed; #2, #3 (`GET
+/v1/plantings/{id}` `limit` / `page`, the parcel summary read as `{id}`) and #7 (`/plantings/{id}/seasons`) re-tagged
+`pending` with BR-39; `grep -c "slice: 'BW8f'"` 14 → 11 (the 12 tagged BW8f plus the maturity and harvest-window entries
+re-tagged in BW8e1 / BW8d1). The guard refused nothing after the re-tag (no entry was deleted).
+Code: `plantingSchema` typed `z.ZodType<PlantingResponseDTO & extras>` (every DTO key: `farmId`, `productId`,
+`replantOfLossId`, ranges with `treesPerRow` null when not counted), `plantingLossSchema` `z.ZodType<PlantingLossResponseDTO>`
+(`lossReasonId`, `updatedAt`, `movedToPlantingId`; `movedToParcelId` gone from the plantings reads), `plantingCardSchema`
+`z.ZodType<PlantingDetailResponseDTO & extras>`; the extras (`varietyName` BR-22, `movedCount` / `lossOnlyCount` AN-293,
+`currentAge` / `lifeStage` / `lifePercent` / `areaM2` / `rowsCount` BR-39) are optional or default null. «Tarixçə»: a
+system reason is named by its `lossReasonId` row's label from `GET /v1/loss-reasons` (the picker's request, every row;
+`useLossReasonsQuery`), a user reason, an unknown id or none by the stored text (D-f1, F1-8); a loss with
+`movedToPlantingId` reads the app's own text `plantings.history.moved` («20 ağac · Köçürüldü», the prototype's text P:13644;
+en «20 trees · Moved») with no replant or trash; the list of plantings in the tab is `lostCount > 0` (moves included).
+Badge (Q532 b, built b): without `movedCount` and `lossOnlyCount` one neutral `plantings.card.treesBadge` «− N ağac» from
+`lostCount`; with both the two badges as before. Card: `rowsCount` null → `plantings.rowMap.legendUnknown` «— cərgə ·
+…» (was «0 cərgə»); neither lifespan → the life row reads «—» with no bar (was hidden); the panel header without the
+summary → `plantings.panel.summaryUnknown` «… · — · — sort» (was «— · 0 sort»). The no-route reads (`isNoRoute`: 404,
+or 422 where the backend's id pipe meets the word): a failed parcel summary or KPI read leaves the cells «—» without the
+error box, a failed season history is no history and the loss lines stay. The replant / fill / void dialogs take a
+`LossRef` (the fields they read), so the land row detail's loss still fits them (its shape is BW8e's, F3-18 later).
+Mock: `withCounts` answers the DTO keys (`farmId` and `productId` from the parcel, `replantOfLossId` from the record,
+`treesPerRow: null`), `lostCount` adds the moves as the backend does (`planting.repo.ts:525-528`), `movedCount` and
+`lossOnlyCount` are the AN-293 extras (names noted on AN-293); a stored loss is the DTO plus `movedToParcelId` (the land
+row detail's reader, BW8e), answered without it (`lossDto`); seed losses carry the system row id (`lr-f1-dried_out`,
+`lr-f1-frost_hail`, `lr-f4-dried_out`) and keep their az text (D-f1); a written loss gets the id of the row its text
+names (a typed new reason the new row's), a move `movedToPlantingId` = the planting it made, a replant `replantOfLossId`.
+The list keeps `LIST_READERS` (Q536 a, built a).
+Deviations from the table: F1-12 / F1-13 / F1-14 - only a 404 / 422 reads «—» (the route the backend lacks); another
+failure (500) keeps the error box with «Yenidən cəhd et» (above the loss lines for the season history), the rule of
+BW8e1 (`LandKpis`) and of the existing tests plantingsList I-24 / G-2. F1-2 - the field-work sort cell was not tested
+(the list, the card and the land «Sortlar» were). The replant and void dialogs still show the stored reason text (their
+rows are F3's). Flipped tests: `registryCatalogRc2Dialogs.test.tsx` helper `lossRecord` gets `lossReasonId`,
+`movedToPlantingId`, `updatedAt` (type only, same intent). Full suite 3103 of 3103 green (193 files). e2e 42 of 42 green (desktop and phone). Bundle 930.4 / 932 KB gzip
+(plantings 206.3 / 245; no raise). Live run `scripts/parity/s3-bw/bw8f1-app.mjs` (outputs `out/bw8f1-app-1280.txt`,
+`-390.txt`): every list read `?farmId,page,limit` per orchard (f1, f2), the summary `?farmId,page,limit`, KPIs `?farmId`
+(f1, f2, `all` under «Bütün bağlar»), the card `?farmId`, `/loss-reasons ?farmId,page,limit`; the Quba / Şamaxı /
+«Bütün bağlar» KPI and list texts, the f1k1 header «3,88 ha · 5 710 ağac · 3 sort», the Fuji card («7 / 25 il · standart
+Alma», «− 150 itki»), the row map legend «16 cərgə · 60–75» and the history lines «150 ağac · Quruma», «20 ağac · Şaxta /
+dolu» with their two buttons each as before; a move of 20 Fuji trees from f1k3 row 30 to 2-ci kvartal row 1 through the
+app gives the badge «20 köçürülüb» and the line «20 ağac · Köçürüldü» without buttons; the land «Sortlar» «Golden, Fuji,
+Rozblov» and the row 61 card «−150 Fuji … · Quruma» as before; the Viewer has no write button, the Manager «Redaktə»,
+«İtki / köçür», «Sil». No 4xx, no console error, no page overflow at 1280 or 390.
 
 ### BW8f2 - planting create, edit, delete (18 rows; drift #4, #10)
 

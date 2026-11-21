@@ -2604,7 +2604,8 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   `useLossBadge.ts:8-13`); proqram özü çıxma edə bilməz (Q455 qeydiniz) (BW8f qaralaması).
 - a) nişan backend-in rəqəmini «itki» kimi göstərir (köçürmələr daxil), AN-293-ə qədər köçürmə nişanı yoxdur; b) AN-293-ə
   qədər bir neytral nişan «−N ağac» (yeni mətn).
-- Tövsiyəm: b (a-da köçürülən ağaclar üçün «itki» sözü səhv olardı; b yalnız rəqəmin nə olduğunu deyir). Built: hələ yox.
+- Tövsiyəm: b (a-da köçürülən ağaclar üçün «itki» sözü səhv olardı; b yalnız rəqəmin nə olduğunu deyir). Built: b (BW8f1,
+  2026-11-21).
 - Cavab:
 
 ### Q533 - Mövsüm bağlama pəncərəsinin altı sətri
@@ -2645,7 +2646,7 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   verir (`rbac-matrix.ts:244`, `:287`), ona görə onların sort seçimi boş qalardı (BW8f qaralaması).
 - a) mock onları oxuyan kimi saxlayır, AN-59 backend-ə BR kimi gedir (BR-14 Aqronomun torpaq və sahə işi oxumalarını
   artıq istəyir), seçimin mənbəyini BW8g həll edir; b) mock indi backend-ə uyğunlaşır.
-- Tövsiyəm: a (b Operatorun plan formasını yerinə heç nə qoymadan sındırır). Built: hələ yox.
+- Tövsiyəm: a (b Operatorun plan formasını yerinə heç nə qoymadan sındırır). Built: a (BW8f1, 2026-11-21).
 - Cavab:
 
 ### Q537 - Suvarma sətirlərində fertiqasiya işarəsi (plan və tamamlama)
