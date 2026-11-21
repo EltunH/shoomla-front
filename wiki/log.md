@@ -1628,3 +1628,9 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - [[Orchards and Land]] lakes read the full `LakeResponseDTO`; the new kvartal wizard offers active lakes only
   (`active=true`, R-25), edit keeps an archived lake's name (`d96d0a1`, `46c6eb9`). Q582 a; AN-14, AN-20, AN-130,
   AN-131, AN-179 closed. Tests contractBW8e4 14, full 3081, e2e 42; bundle 929.8 / 932. Group BW8e done, gate pending.
+
+## [2026-11-21] build | BW8f1: plantings list and card on the contract
+- [[Plantings and Seasons]] list, summary, KPI and card read the contract DTOs (`5de96c9`, `f2c53cb`); system loss reasons
+  shown from `/loss-reasons` labels, moves as «N ağac · Köçürüldü» (P:13644), one neutral «− N ağac» badge without the
+  split counts (Q532 b); missing summary / KPI / lifespan shows «—». Tests contractBW8f1 22, full 3103, e2e 42; bundle
+  930.4 / 932.

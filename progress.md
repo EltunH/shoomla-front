@@ -108,9 +108,13 @@ BW8e4 built `d96d0a1` `46c6eb9` (lakes on the contract, wizard `active=true`, ed
 contractBW8e4 14, 6 red; full 3081; e2e 42 first run; bundle 929.8 / 932; Q582 a; AN-14 / 20 / 130 / 131 / 179 closed;
 session re-ran BW8e4 / BW8e3 / apiContractBw8a 67/67). BW8e GROUP DONE (no gate yet). Gate notes: record run printed no
 `kind: 'route'` lines although undeclared routes are called (not investigated: drift record evidence for routes
-unverified); field-work mock `/lakes/options` offers archived lakes (BW8g, with Q582 and `water`). Next: BW8f1 (#19
-`PUT /parcels/{id}/maturity` -> `PATCH /v1/seasons/{id}/parcels/{parcelId}` `{farmId, updatedAt, bearingYear}`; check
-`bearingYear` nullable for the reset), then (never a hard parcel delete without backend zero counts), BW8f.., BW8g.., BW8h.., BW8j.., then the BW group gate.
+unverified); field-work mock `/lakes/options` offers archived lakes (BW8g, with Q582 and `water`). BW8e group pushed `78dd659`.
+BW8f1 built `5de96c9` `f2c53cb` (plantings list + card on the contract; contractBW8f1 22, 12 red; full 3103; e2e 42;
+drift BW8f 14 -> 11, #2 #3 #7 pending BR-39; Q532 b, Q536 a; loss reason labels from `/loss-reasons`; missing summary /
+KPI on 404 / 422 = «—»; bundle 930.4 / 932; session re-ran 4 files 81/81). Maturity #19 stays in BW8f4 (F4-11, Q535 a:
+`PATCH /v1/seasons/{id}/parcels/{parcelId}`, check `bearingYear` nullable). Next: BW8f2 (create body must not send null
+`sectionIndex` / `lifespanYears` / `treesPerRow`, edit PATCH sends null; R-15 reads `details.same` / `needCount` /
+`carve`), BW8f3, BW8f4, then (never a hard parcel delete without backend zero counts), BW8f.., BW8g.., BW8h.., BW8j.., then the BW group gate.
 Dead code seen: `useAllParcelsQuery` has no caller. Known:
 `useQuickParty` new `clientUuid` per call; `useSimilarNames` 30 s cache keeps an empty answer for a typed name.
 
