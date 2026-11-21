@@ -42,7 +42,6 @@ export { useLossReasonPickerQuery, useLossReasonsQuery } from './api/lossReasons
 // System rows by their label (owner Q449 a): the readers of the catalogue lists in other modules (BW8b2).
 export {
   lossReasonName,
-  lossReasonOption,
   materialName,
   productName,
   taskTypeName,

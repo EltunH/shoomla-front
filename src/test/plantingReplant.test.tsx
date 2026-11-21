@@ -148,14 +148,19 @@ test('G-2: the new planting fills from the first loss row, each row up to its tr
   expect(await within(panel).findByText(/· 25 · 60$/)).toBeInTheDocument();
 });
 
-test('G-4: a 409 on save turns the card blocked; a failed check shows its error with a grey save', async () => {
+test('G-4: no free place on save (422 3.5.5-replant `free: 0`, BW8f3) turns the card blocked; a failed check shows its error with a grey save', async () => {
   server.use(
     http.post(`${env.apiBaseUrl}/v1/plantings/:id/losses/:lossId/replant`, () =>
       HttpResponse.json(
         {
-          error: { code: 'OVERLAP_CONFLICT', message: 'full', details: { kind: 'NO_FREE_SPACE' } },
+          error: {
+            code: 'VALIDATION',
+            message: 'full',
+            rule: '3.5.5-replant',
+            details: { free: 0 },
+          },
         },
-        { status: 409 },
+        { status: 422 },
       ),
     ),
   );

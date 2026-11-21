@@ -4,13 +4,15 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { formatDateLong, formatNumber } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Input, Modal, toast } from '@/shared/ui';
-import { useVoidLossMutation } from '../api/usePlantingMutations';
+import { isLossFilled, useVoidLossMutation } from '../api/usePlantingMutations';
+import { useLossReasonText } from '../hooks/useLossReasonText';
 import type { LossRef } from '../types';
 
 /**
  * «İtki qeydi ləğv edilsin?» (map wiki/prototype/Plantings Loss Replant Logic.md §3, P:6696-6711, P:13654-13664): «Ləğv
  * et» is always red; a trimmed reason under 5 characters is refused with an error toast and the dialog stays. The void
- * itself is the backend's (3.05 DELETE, reason AN-38): the live count comes back and the Ziyan row goes.
+ * itself is the backend's (3.05 `DELETE …?farmId`, 200 with the loss): the live count comes back and the Ziyan row goes;
+ * the reason rides in the body until the backend reads one (AN-38, BR-42, owner Q531 a).
  */
 export function LossVoidDialog({
   farmId,
@@ -25,6 +27,7 @@ export function LossVoidDialog({
 }) {
   const { t } = useTranslation();
   const voidLoss = useVoidLossMutation(farmId);
+  const reasonOf = useLossReasonText(farmId);
   const [reason, setReason] = useState('');
   const lockedUntil = useRef(0);
   // One void at a time (owner rule 2026-11-09): the 400 ms window alone is not enough on a busy machine.
@@ -45,8 +48,14 @@ export function LossVoidDialog({
         onClose();
       },
       (error: unknown) => {
-        // The loss is gone or filled meanwhile: the prototype just closes (P:13660 `if(!L) return`).
+        // The loss is gone or changed meanwhile: the prototype just closes (P:13660 `if(!L) return`).
         if (isApiError(error) && (error.status === 404 || error.status === 409)) {
+          onClose();
+          return;
+        }
+        // Its place was filled meanwhile (422 3.5.5-loss-filled): it is part of the record now (BW8f3).
+        if (isLossFilled(error)) {
+          toast.error(t('plantings.replantDialog.alreadyFilled'));
           onClose();
           return;
         }
@@ -89,7 +98,7 @@ export function LossVoidDialog({
           {t('plantings.lossVoid.line', {
             qty: formatNumber(loss.qty),
             variety: varietyName,
-            reason: loss.reason || '—',
+            reason: reasonOf(loss) || '—',
             date: formatDateLong(loss.lossDate),
           })}
         </p>

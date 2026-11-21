@@ -5,12 +5,13 @@ import { useForm, useWatch } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 import { termVars, useTerm } from '@/features/farm-scope';
 import { useParcelLabel, useProductName, type Parcel } from '@/features/land';
-import { lossReasonOption, useLossReasonPickerQuery } from '@/features/registry';
+import { lossReasonName, useLossReasonPickerQuery } from '@/features/registry';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatNumber, formatOrdinalAz } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Field, Input, Modal, Select, toast } from '@/shared/ui';
+import { isNoRoute } from '../api/plantingsApi';
 import { useRowTreesQuery } from '../api/usePlantingQueries';
 import { useAddLossMutation, useMovePlantingMutation } from '../api/usePlantingMutations';
 import { formatRowRanges, todayIso } from '../format';
@@ -78,6 +79,8 @@ export function LossDialog({
   });
   // '' = the catalogue's first reason, once it has loaded.
   const [reasonChoice, setReasonChoice] = useState('');
+  // The retry key of this open dialog (openapi `clientUuid`): a lost answer's retry returns the loss or move it made.
+  const [clientUuid] = useState(() => crypto.randomUUID());
   const [mode, qtyText, lossDate, typedReason, rowsText, targetParcelId, targetRows] = useWatch({
     control: form.control,
     name: ['mode', 'qty', 'lossDate', 'reason', 'rows', 'targetParcelId', 'targetRows'],
@@ -92,10 +95,11 @@ export function LossDialog({
     targetRows,
   };
   const isMove = values.mode === 'MOVE';
-  // A system reason by its label; the value is the text the loss stores (language-independent, BW8b2).
+  // A system reason by its label; the value is the row id the loss is sent with (`lossReasonId`, D-f1).
   const reasonOptions = reasons.data?.map((item) => ({
     id: item.id,
-    ...lossReasonOption(item, t),
+    value: item.id,
+    label: lossReasonName(item, t),
   }));
   const firstReason = reasonOptions?.[0]?.value ?? '';
   const choice = reasonChoice || firstReason;
@@ -111,6 +115,9 @@ export function LossDialog({
     );
   const isRowBad = values.rows.trim() !== '' && !isOnPlanting;
   const rowTrees = useRowTreesQuery(farmId, planting.id, isOnPlanting ? span : null);
+  // A read the backend lacks (AN-19, BR-39): its 404 leaves the count «—» and the save open; the backend checks the rows'
+  // room on save (3.5.5-loss-qty `room`).
+  const isRowTreesMissing = rowTrees.isError && isNoRoute(rowTrees.error);
   const rowLive = isOnPlanting ? rowTrees.data?.liveTrees : undefined;
   const max = rowLive === undefined ? planting.liveCount : Math.min(planting.liveCount, rowLive);
   const qty = /^\d+$/.test(values.qty.trim()) ? Number(values.qty) : 0;
@@ -128,42 +135,71 @@ export function LossDialog({
     qty > 0 &&
     qty <= max &&
     !isRowBad &&
-    (!isOnPlanting || rowTrees.isSuccess) &&
+    (!isOnPlanting || rowTrees.isSuccess || isRowTreesMissing) &&
     !isDateBad &&
     (isMove ? target !== undefined && targetSpan !== null && !isTargetRowsBad : reason.length >= 3);
   // One request at a time (owner rule 2026-11-09): taken at the submit, before the async validation.
   const inFlight = useInFlight();
 
-  const onError = (error: Error) => {
-    // The backend owns the live count and the date rule (S5:37, S5:91); show its answer on the field.
-    if (isApiError(error) && error.code === 'VALIDATION') {
-      if (error.field === 'qty') {
-        form.setError('qty', { message: t('plantings.lossDialog.qtyRange') });
-        return;
-      }
-      if (error.field === 'lossDate') {
-        form.setError('lossDate', { message: t('plantings.lossDialog.dateBeforePlant') });
-        return;
-      }
-      if (error.field === 'targetRows') {
-        form.setError('targetRows', { message: t('plantings.lossDialog.targetRowsBad', terms) });
-        return;
-      }
+  // The backend owns the live count, the rows and the date rule (`planting.service.ts:540-566`, `:1039-1053`): its
+  // refusal is read by rule and shown on the field (BW8f3).
+  const fieldOf = (
+    error: unknown,
+  ): ['qty' | 'lossDate' | 'rows' | 'reason' | 'targetRows', string] | null => {
+    if (!isApiError(error)) return null;
+    const details = (error.details ?? {}) as Record<string, unknown>;
+    switch (error.rule) {
+      case '3.5.5-loss-qty':
+        return [
+          'qty',
+          typeof details.room === 'number'
+            ? t('plantings.lossDialog.qtyRangeRows', { live: formatNumber(details.room) })
+            : t('plantings.lossDialog.qtyRange'),
+        ];
+      case '3.5.5-loss-date':
+        return ['lossDate', t('plantings.lossDialog.dateBeforePlant')];
+      case '3.5.5-loss-rows':
+        return ['rows', t('plantings.lossDialog.rowOutside', { rows: planted })];
+      // A switched-off reason, picked meanwhile or typed by its name (Q272).
+      case '3.10.5-fk':
+        return isMove ? null : ['reason', t('plantings.lossDialog.reasonOff')];
+      case '3.5.5-move':
+        if (details.field === 'targetFromRow' || details.field === 'targetToRow')
+          return ['targetRows', t('plantings.lossDialog.targetRowsBad', terms)];
+        return details.field === 'qty' && typeof details.free === 'number'
+          ? ['targetRows', t('plantings.lossDialog.moveRoom', { free: formatNumber(details.free) })]
+          : null;
+      default:
+        return null;
     }
-    toast.error(t(errorMessageKey(error)));
+  };
+  const onError = (error: unknown) => {
+    const field = fieldOf(error);
+    if (field) {
+      form.setError(field[0], { message: field[1] });
+      return;
+    }
+    // 409 3.5.5-move: the variety stands on the target rows and no open loss's place of it takes the trees (D13).
+    const isSameOnTarget =
+      isApiError(error) && error.rule === '3.5.5-move' && error.code === 'OVERLAP_CONFLICT';
+    toast.error(
+      isSameOnTarget ? t('plantings.lossDialog.moveSame', terms) : t(errorMessageKey(error)),
+    );
   };
 
   const submit = form.handleSubmit((data) => {
     if (!isOk) return;
     const rows = spanOf(data.rows);
     const common = {
+      clientUuid,
       qty: Number(data.qty),
-      fromRow: rows?.fromRow ?? null,
-      toRow: rows?.toRow ?? null,
+      // Both ends or neither: a loss without rows leaves them out (openapi optional, not nullable).
+      ...(rows ? { fromRow: rows.fromRow, toRow: rows.toRow } : {}),
     };
+    // The promise, not mutate's callbacks: the toast still shows when a refetch unmounts the dialog first.
     if (data.mode === 'MOVE' && targetSpan) {
-      return move.mutateAsync(
-        {
+      return move
+        .mutateAsync({
           plantingId: planting.id,
           body: {
             ...common,
@@ -172,29 +208,26 @@ export function LossDialog({
             targetFromRow: targetSpan.fromRow,
             targetToRow: targetSpan.toRow,
           },
-        },
-        {
-          onSuccess: () => {
-            toast.success(t('plantings.lossDialog.doneMove', { count: formatNumber(common.qty) }));
-            onClose();
-          },
-          onError,
-        },
-      );
-    }
-    return addLoss.mutateAsync(
-      {
-        plantingId: planting.id,
-        body: { ...common, reason, lossDate: data.lossDate, saveReason: isCustom },
-      },
-      {
-        onSuccess: () => {
-          toast.success(t('plantings.lossDialog.done'));
+        })
+        .then(() => {
+          toast.success(t('plantings.lossDialog.doneMove', { count: formatNumber(common.qty) }));
           onClose();
+        }, onError);
+    }
+    return addLoss
+      .mutateAsync({
+        plantingId: planting.id,
+        // A picked reason by its row, a typed one by its text (one of the two, 3.5.5-loss-reason).
+        body: {
+          ...common,
+          ...(isCustom ? { reason } : { lossReasonId: choice }),
+          lossDate: data.lossDate,
         },
-        onError,
-      },
-    );
+      })
+      .then(() => {
+        toast.success(t('plantings.lossDialog.done'));
+        onClose();
+      }, onError);
   });
 
   const parcelValue = t('plantings.lossDialog.parcelValue', {
@@ -216,19 +249,21 @@ export function LossDialog({
     ],
   ] as const;
   const rangeInfo =
-    span && isOnPlanting && rowLive !== undefined
-      ? t(
-          span.fromRow === span.toRow
-            ? 'plantings.lossDialog.rangeOne'
-            : 'plantings.lossDialog.rangeMany',
-          {
-            rows: spanText(span),
-            live: formatNumber(rowLive),
-            from: span.fromRow,
-            to: span.toRow,
-          },
-        ) + (rowTrees.data?.sharedWithOther ? t('plantings.lossDialog.rangeShared') : '')
-      : '';
+    span && isOnPlanting && isRowTreesMissing
+      ? t('plantings.lossDialog.rangeUnknown', { rows: spanText(span) })
+      : span && isOnPlanting && rowLive !== undefined
+        ? t(
+            span.fromRow === span.toRow
+              ? 'plantings.lossDialog.rangeOne'
+              : 'plantings.lossDialog.rangeMany',
+            {
+              rows: spanText(span),
+              live: formatNumber(rowLive),
+              from: span.fromRow,
+              to: span.toRow,
+            },
+          ) + (rowTrees.data?.sharedWithOther ? t('plantings.lossDialog.rangeShared') : '')
+        : '';
   const setMode = (mode: LossFormValues['mode']) =>
     form.setValue('mode', mode, { shouldValidate: form.formState.isSubmitted });
 
@@ -445,6 +480,7 @@ export function LossDialog({
           <Field
             label={t(isMove ? 'plantings.lossDialog.rowSpanMove' : 'plantings.lossDialog.rowSpan')}
             showOptional
+            error={form.formState.errors.rows?.message}
           >
             {(control) => (
               <Input

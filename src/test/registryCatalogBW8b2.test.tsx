@@ -343,7 +343,7 @@ describe('BW8b2 loss reasons', () => {
     expect(options).toContain('Şaxta / dolu');
   });
 
-  test('B2-5: the tree-loss picker shows the label and keeps the stored text as its value in English too', async () => {
+  test('B2-5: the tree-loss picker shows the label and keeps the row id as its value in English too (BW8f3 D-f1)', async () => {
     useFarmScopeStore.setState({ selection: 'f1' });
     signInAs('sahib@shoomla.az');
     const { user } = renderApp(`${MODULE_PATHS.plantings}?parcel=f1k1`);
@@ -352,7 +352,7 @@ describe('BW8b2 loss reasons', () => {
     await i18n.changeLanguage('en');
     try {
       await waitFor(() => expect(select.options[0]?.text).toBe('Dried out'));
-      expect(select.options[0]?.value).toBe('Quruma');
+      expect(select.options[0]?.value).toBe('lr-f1-dried_out');
     } finally {
       await i18n.changeLanguage('az');
     }

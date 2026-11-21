@@ -317,8 +317,8 @@ describe('step 6: status switch and the tree-loss reader', () => {
       'Külək',
       t('plantings.lossDialog.otherReason'),
     ]);
-    // The first active reason is the default (P:13611).
-    expect(loss.select).toHaveValue('Məhsuldar deyil — çıxarıldı');
+    // The first active reason is the default (P:13611); the picker's value is its row id (BW8f3 D-f1).
+    expect(loss.select).toHaveValue('lr-f1-unproductive_removed');
     await user.click(
       within(loss.dialog).getByRole('button', { name: t('plantings.lossDialog.cancel') }),
     );
@@ -346,7 +346,7 @@ describe('step 6: status switch and the tree-loss reader', () => {
     expect(loss.options()).not.toContain('Dolu');
   });
 
-  test('a reason typed in the tree-loss dialog joins the tab; a folded match of an off reason is reused (Q211 a)', async () => {
+  test('a reason typed in the tree-loss dialog joins the tab; a folded match of an off reason is refused (Q272, BW8f3)', async () => {
     seed();
     signInAs('sahib@shoomla.az');
     const { user, router } = renderApp(`${MODULE_PATHS.plantings}?parcel=f1k1`);
@@ -361,13 +361,22 @@ describe('step 6: status switch and the tree-loss reader', () => {
       await user.click(
         within(loss.dialog).getByRole('button', { name: t('plantings.lossDialog.submit') }),
       );
+      if (typed === 'dolu') {
+        // The backend refuses a written reason equal to a switched-off one (422 3.10.5-fk): a field error, no loss.
+        expect(
+          await within(loss.dialog).findByText(t('plantings.lossDialog.reasonOff')),
+        ).toBeInTheDocument();
+        await user.click(
+          within(loss.dialog).getByRole('button', { name: t('plantings.lossDialog.cancel') }),
+        );
+      }
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     }
-    // No twin of the off «Dolu»; the record names the catalogue reason.
+    // No twin of the off «Dolu», and no loss names it.
     expect(
       db.lossReasons.filter((r) => r.farmId === 'f1' && r.name.toLowerCase() === 'dolu'),
     ).toHaveLength(1);
-    expect(db.losses.at(-1)?.reason).toBe('Dolu');
+    expect(db.losses.at(-1)?.reason).toBe('Su basması test');
     await router.navigate(lossesPath);
     const table = await screen.findByRole('table');
     await waitFor(() => expect(names(table)).toContain('Su basması test'));

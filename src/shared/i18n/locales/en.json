@@ -1879,7 +1879,9 @@
       "max": "maximum {{max}} trees",
       "maxFree": "maximum {{max}} trees (free places)",
       "qtyOverLoss": "Maximum {{max}} trees — as many as the loss.",
-      "qtyOverFree": "Maximum {{max}} trees — that many free places are left on the rows (the rest is taken by another planting)."
+      "qtyOverFree": "Maximum {{max}} trees — that many free places are left on the rows (the rest is taken by another planting).",
+      "dateRange": "The planting date must lie between the loss date ({{lossDate}}) and today ({{today}}).",
+      "alreadyFilled": "This loss’s place is already filled — the list is updated."
     },
     "lossVoid": {
       "trash": "Delete a wrongly recorded loss — the live count comes back, the audit trail stays",
@@ -2124,7 +2126,11 @@
       "targetHint": "New place: {{parcel}} — rows 1–{{rows}}. Tree age and plant year stay (the bearing year does not change).",
       "targetRowsBad": "The row must be within the rows of the new {{Term}} («3» or «3-4»).",
       "moveInfo": "A move is not a loss — it does not go to the Damage log. The old {{Term}} keeps its cost; cost after the move goes to the new {{Term}}.",
-      "section": "{{Term3}} {{n}}"
+      "section": "{{Term3}} {{n}}",
+      "reasonOff": "This reason is switched off — switch it on in the Registry or pick one from the list.",
+      "rangeUnknown": "Rows {{rows}}: this planting has — trees there now (the count is not in the backend yet; it is checked on save).",
+      "moveSame": "This variety already stands on the target rows — trees can go there only into an open loss’s place of it.",
+      "moveRoom": "The target rows have room for {{free}} trees."
     },
     "rowMap": {
       "title": "Row split",

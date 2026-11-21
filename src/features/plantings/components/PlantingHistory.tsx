@@ -1,7 +1,6 @@
 import { useQueries } from '@tanstack/react-query';
 import { Sprout, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { lossReasonName, useLossReasonsQuery } from '@/features/registry';
 import { cn } from '@/shared/lib/cn';
 import {
   formatDate,
@@ -17,6 +16,7 @@ import { usePlantingCardQuery } from '../api/usePlantingQueries';
 import { lossRows } from '../format';
 import type { Planting, PlantingLoss, PlantingSeason } from '../types';
 import { useLossBadge } from '../hooks/useLossBadge';
+import { useLossReasonText } from '../hooks/useLossReasonText';
 
 type ReplantHandler = ((loss: PlantingLoss) => void) | undefined;
 
@@ -80,14 +80,9 @@ function PlantingLosses({
 }) {
   const { t } = useTranslation();
   const card = usePlantingCardQuery(farmId, planting.id);
-  const reasons = useLossReasonsQuery(farmId);
+  const reasonOf = useLossReasonText(farmId);
   if (card.isPending) return <Skeleton className="h-4 w-2/3" />;
   if (card.isError) return <ErrorState error={card.error} onRetry={() => void card.refetch()} />;
-  // A system reason by its row's label (D-f1); a user reason, an unknown id or none by the text it was written with.
-  const reasonOf = (loss: PlantingLoss) => {
-    const row = reasons.data?.find((item) => item.id === loss.lossReasonId);
-    return row && row.systemKey !== null ? lossReasonName(row, t) : loss.reason;
-  };
   return (
     <ul className="flex flex-col gap-1">
       {card.data.losses.map((loss) => (

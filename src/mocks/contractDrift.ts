@@ -373,6 +373,18 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'pending',
     note: 'the drawer «Canlı hesablama», strip and banners (BW8f2, AN-26); a failed read leaves «—» and the form usable, the backend checks on save: BR-08',
   },
+  {
+    op: 'GET /v1/plantings/{id}/losses/{id}/replant-check',
+    kind: 'route',
+    slice: 'pending',
+    note: 'the free places and the maximum of a replant, read when «Yenidən əkin» opens (BW8f3, AN-31, AN-295); a failed read (404) leaves «maksimum —» and the form usable, the backend checks on save (3.5.5-replant): BR-39',
+  },
+  {
+    op: 'GET /v1/plantings/{id}/row-trees',
+    kind: 'route',
+    slice: 'pending',
+    note: 'the live trees of a planting on the typed rows, read by the tree-loss dialog (BW8f3, AN-19); a failed read (404) leaves the count «—» and the save open, the backend checks on save (3.5.5-loss-qty `room`): BR-39',
+  },
   // BW8f: plantings
   {
     op: 'PUT /v1/parcels/{id}/maturity',
@@ -387,25 +399,6 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'not in the contract (AN-141); a plantings call, re-tagged from BW8d by its path (D-d1, owner Q522 a)',
   },
   {
-    op: 'DELETE /v1/plantings/{id}/losses/{lossId}',
-    key: 'farmId',
-    kind: 'required',
-    slice: 'BW8f',
-    note: 'leaves out `farmId`, the operation requires it',
-  },
-  {
-    op: 'GET /v1/plantings/{id}/losses/{id}/replant-check',
-    kind: 'route',
-    slice: 'BW8f',
-    note: 'not in the contract (AN-38)',
-  },
-  {
-    op: 'GET /v1/plantings/{id}/row-trees',
-    kind: 'route',
-    slice: 'BW8f',
-    note: 'not in the contract (AN-38)',
-  },
-  {
     op: 'GET /v1/seasons/{id}/close-checks',
     kind: 'route',
     slice: 'BW8f',
@@ -416,13 +409,6 @@ export const contractDrift: readonly ContractDrift[] = [
     kind: 'route',
     slice: 'BW8f',
     note: 'not in the contract (AN-140)',
-  },
-  {
-    op: 'POST /v1/plantings/{id}/losses',
-    key: 'saveReason',
-    kind: 'body',
-    slice: 'BW8f',
-    note: 'body key `saveReason` is not in the request DTO',
   },
   {
     op: 'PUT /v1/seasons/{id}/varieties/{id}/done',

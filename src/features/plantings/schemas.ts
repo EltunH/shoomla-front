@@ -278,6 +278,13 @@ export const plantingCardSchema: z.ZodType<
   ApiSchemas['PlantingDetailResponseDTO'] & PlantingExtras
 > = z.object({ ...plantingShape, losses: z.array(plantingLossSchema) });
 
+/** POST /v1/plantings/{id}/moves: openapi `PlantingMoveResponseDTO`, the move's loss and the planting it made (BW8f3). */
+export const plantingMoveSchema: z.ZodType<
+  Omit<ApiSchemas['PlantingMoveResponseDTO'], 'planting'> & {
+    planting: ApiSchemas['PlantingResponseDTO'] & PlantingExtras;
+  }
+> = z.object({ loss: plantingLossSchema, planting: plantingSchema });
+
 /** GET /v1/seasons: one season per (orchard, product); endOn null = open (PP:52). */
 export const seasonSchema = z.object({
   id: z.string(),

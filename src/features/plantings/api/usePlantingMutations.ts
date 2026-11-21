@@ -92,9 +92,9 @@ export function useAddLossMutation(farmId: string) {
       plantingId: string;
       body: Omit<CreateLossRequest, 'farmId'>;
     }) => plantingsApi.addLoss(plantingId, { ...body, farmId }),
-    onSuccess: async (_card, { body }) => {
-      // A typed reason joins «Reyestr › İtki səbəbləri» (P:13650).
-      if (body.saveReason)
+    onSuccess: async (_loss, { body }) => {
+      // A typed reason joins «Reyestr › İtki səbəbləri» (P:13650; backend `planting.controller.ts:72-75`).
+      if (body.reason !== undefined)
         await queryClient.invalidateQueries({ queryKey: catalogKeys.tab('losses') });
       await invalidate();
     },
@@ -161,17 +161,26 @@ export function useSetHarvestDoneMutation(farmId: string) {
   });
 }
 
+/** 422 3.5.5-loss-filled: the loss's place was filled meanwhile (backend `assertOpenPlace`, BW8f3). */
+export const isLossFilled = (error: unknown) =>
+  isApiError(error) && error.rule === '3.5.5-loss-filled';
+
+// After a write, and after a refusal that says the loss on screen is out of date (gone, changed or filled).
+const refreshAfterLoss =
+  (invalidate: () => Promise<void>) => (_data: unknown, error: Error | null) =>
+    !error ||
+    isLossFilled(error) ||
+    (isApiError(error) && (error.status === 404 || error.status === 409))
+      ? invalidate()
+      : undefined;
+
 /** Loss void (P:13654-13664): the planting card, the history and the counts change. */
 export function useVoidLossMutation(farmId: string) {
   const invalidate = useInvalidateFarmPlantings(farmId);
   return useMutation({
     mutationFn: ({ loss, reason }: { loss: LossRef; reason: string }) =>
-      plantingsApi.voidLoss(loss.plantingId, loss.id, { farmId, reason }),
-    // Also after a 404 / 409: the loss is gone or filled, the list on screen is out of date.
-    onSettled: (_data, error) =>
-      !error || (isApiError(error) && (error.status === 404 || error.status === 409))
-        ? invalidate()
-        : undefined,
+      plantingsApi.voidLoss(loss.plantingId, loss.id, farmId, { reason }),
+    onSettled: refreshAfterLoss(invalidate),
   });
 }
 
@@ -180,7 +189,7 @@ export function useReplantMutation(farmId: string) {
   return useMutation({
     mutationFn: ({ loss, body }: { loss: LossRef; body: Omit<ReplantRequest, 'farmId'> }) =>
       plantingsApi.replant(loss.plantingId, loss.id, { ...body, farmId }),
-    onSuccess: invalidate,
+    onSettled: refreshAfterLoss(invalidate),
   });
 }
 
@@ -188,7 +197,7 @@ export function useFillLossMutation(farmId: string) {
   const invalidate = useInvalidateFarmPlantings(farmId);
   return useMutation({
     mutationFn: (loss: LossRef) => plantingsApi.fill(loss.plantingId, loss.id, farmId),
-    onSuccess: invalidate,
+    onSettled: refreshAfterLoss(invalidate),
   });
 }
 

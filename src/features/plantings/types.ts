@@ -30,11 +30,15 @@ export type PlantingMode = z.infer<typeof plantingModeSchema>;
 export type Planting = z.infer<typeof plantingSchema>;
 export type PlantingLoss = z.infer<typeof plantingLossSchema>;
 export type PlantingCard = z.infer<typeof plantingCardSchema>;
-/** What the replant, fill and void dialogs read of a loss: the planting card's or the land row detail's (BW8f1). */
+/**
+ * What the replant, fill and void dialogs read of a loss: the planting card's or the land row detail's (BW8f1). The land
+ * row detail has no `lossReasonId` yet (BW8e): its reason shows as stored.
+ */
 export type LossRef = Pick<
   PlantingLoss,
   'id' | 'plantingId' | 'qty' | 'reason' | 'lossDate' | 'fromRow' | 'toRow'
->;
+> &
+  Partial<Pick<PlantingLoss, 'lossReasonId'>>;
 export type Season = z.infer<typeof seasonSchema>;
 export type PlantingFormValues = z.infer<typeof plantingFormSchema>;
 export type LossFormValues = z.infer<typeof lossFormSchema>;
@@ -121,37 +125,26 @@ export type CreateVarietyRequest = Pick<
   'clientUuid' | 'farmId' | 'productId' | 'name'
 >;
 
-export type CreateLossRequest = {
-  farmId: string;
-  qty: number;
-  reason: string;
-  lossDate: string;
-  fromRow: number | null;
-  toRow: number | null;
-  /** A reason typed under «+ Başqa səbəb…» joins the farm catalogue (P:13650, AN-37). (inferred) name. */
-  saveReason: boolean;
-};
+/**
+ * openapi `CreatePlantingLossRequestDTO` (BW8f3): a picked reason by its `lossReasonId`, a typed one by its `reason` (it
+ * joins the farm catalogue, P:13650, AN-37), never both; the rows both or neither, left out when not named.
+ */
+export type CreateLossRequest = ApiBody<'/v1/plantings/{id}/losses', 'post'>;
 
 /**
- * POST /v1/plantings/{id}/moves (AN-36, P:13626-13646): trees leave this planting (not a loss, no Ziyan) and a planting
- * of the same variety, plant date and age is created on the target rows. (inferred) body.
+ * openapi `MoveTreesRequestDTO` (Y-08, P:13626-13646): trees leave this planting (not a loss, no Ziyan) and a planting
+ * of the same variety, plant date and age is created on the target rows; the answer is `{loss, planting}`.
  */
-export type CreateMoveRequest = {
-  farmId: string;
-  qty: number;
-  moveDate: string;
-  fromRow: number | null;
-  toRow: number | null;
-  targetParcelId: string;
-  targetFromRow: number;
-  targetToRow: number;
-};
+export type CreateMoveRequest = ApiBody<'/v1/plantings/{id}/moves', 'post'>;
 
 /** PUT /v1/parcels/{id}/maturity (AN-44): the Sahib's first productive year; null = back to automatic. */
 export type SetMaturityRequest = { farmId: string; matureFrom: number | null };
 
-/** DELETE /v1/plantings/{id}/losses/{lossId} (3.05) with the reason (AN-38, inferred body): a wrong loss is voided. */
-export type VoidLossRequest = { farmId: string; reason: string };
+/**
+ * The body of `DELETE /v1/plantings/{id}/losses/{lossId}?farmId` (3.05): the void reason, which the backend does not
+ * read yet (AN-38, BR-42; owner Q531 a): the mock stores it.
+ */
+export type VoidLossRequest = { reason: string };
 
 /**
  * PUT /v1/farms/{farmId}/varieties/{varietyId}/harvest-window (AN-141, inferred): the yearly window as MM-DD; both null
@@ -168,5 +161,8 @@ export type CloseSeasonRequest = { farmId: string; endOn: string; reason?: strin
 /** POST /v1/seasons/{id}/reopen (PM:241). */
 export type ReopenSeasonRequest = { farmId: string; reason: string };
 
-/** POST /v1/plantings/{id}/losses/{lossId}/replant. Body not specified (PLANTINGS_SPEC P-29): (inferred) fields. */
-export type ReplantRequest = { farmId: string; qty: number; plantDate: string };
+/** openapi `ReplantLossRequestDTO`; `treeAge` is left out, the backend plants one-year-olds (its default 1). */
+export type ReplantRequest = Omit<
+  ApiBody<'/v1/plantings/{id}/losses/{lossId}/replant', 'post'>,
+  'treeAge'
+>;

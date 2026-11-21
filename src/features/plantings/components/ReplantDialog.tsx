@@ -2,12 +2,14 @@ import { Info, Sprout } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
-import { formatDateLong, formatNumber } from '@/shared/lib/format';
+import { formatDate, formatDateLong, formatNumber } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Input, Modal, Skeleton, toast } from '@/shared/ui';
-import { useFillLossMutation, useReplantMutation } from '../api/usePlantingMutations';
+import { isNoRoute } from '../api/plantingsApi';
+import { isLossFilled, useFillLossMutation, useReplantMutation } from '../api/usePlantingMutations';
 import { useReplantCheckQuery } from '../api/usePlantingQueries';
 import { lossRows, todayIso } from '../format';
+import { useLossReasonText } from '../hooks/useLossReasonText';
 import type { LossRef } from '../types';
 
 const LABEL = 'flex flex-col gap-[5px] text-label font-semibold text-ink-2';
@@ -21,17 +23,12 @@ type ReplantDialogProps = {
   onClose: () => void;
 };
 
-/** R-15 row conflicts (SAME / NEED_COUNT, as in the drawer) are not "no free space" (inferred kind, AN-31). */
-const isRowConflict = (details: unknown) =>
-  typeof details === 'object' &&
-  details !== null &&
-  'kind' in details &&
-  (details.kind === 'SAME' || details.kind === 'NEED_COUNT');
-
 /**
  * Replant F5 (PLANTINGS_SPEC 3.5, map wiki/prototype/Plantings Loss Replant Logic.md §2, P:6638-6670): the free places
  * come from the backend on open (AN-31), so the dialog opens blocked when nothing is free (P:6647) and otherwise caps the
  * count at min(loss, free) with live errors; the save stays grey until the count and the date hold (P:13667-13688).
+ * The check is a read the backend lacks (AN-295, BR-39): its 404 leaves «maksimum —» and the form usable; the backend
+ * checks on save (`planting.service.ts:601-620`: 3.5.5-replant `free` / `lossQty`, 3.5.5-replant-date) (BW8f3).
  */
 export function ReplantDialog({
   farmId,
@@ -42,12 +39,19 @@ export function ReplantDialog({
 }: ReplantDialogProps) {
   const { t } = useTranslation();
   const check = useReplantCheckQuery(farmId, loss.plantingId, loss.id);
+  const isCheckMissing = check.isError && isNoRoute(check.error);
   const replant = useReplantMutation(farmId);
   const fill = useFillLossMutation(farmId);
-  // A 409 on save still blocks: the rows filled up after the check was read.
+  const reasonOf = useLossReasonText(farmId);
+  // The retry key of this open dialog (openapi `clientUuid`): a lost answer's retry returns the planting it made.
+  const [clientUuid] = useState(() => crypto.randomUUID());
+  // `free: 0` on save still blocks: the rows filled up after the check was read (or no check was read).
   const [isLateBlocked, setLateBlocked] = useState(false);
+  // The backend's refusal on save under the fields: the maximum it names, or the date window.
+  const [saveError, setSaveError] = useState<string | null>(null);
   const isBlocked = isLateBlocked || check.data?.blocked === true;
-  const max = check.data?.maxTrees ?? 0;
+  // null: no check read (404), the backend checks on save.
+  const max = check.data ? check.data.maxTrees : null;
   const isFreeShort = check.data !== undefined && check.data.freeTrees < loss.qty;
   const [qty, setQty] = useState<string | null>(null);
   const [plantDate, setPlantDate] = useState(todayIso());
@@ -60,10 +64,10 @@ export function ReplantDialog({
   const leading = /^[-+]?\d+(?:[.,]\d+)?/.exec(qtyValue.trim());
   const qtyNumber = leading ? Math.round(Number(leading[0].replace(',', '.'))) : Number.NaN;
   const isQtyGiven = qtyValue.trim() !== '' && Number.isFinite(qtyNumber) && qtyNumber > 0;
-  const isQtyOver = isQtyGiven && qtyNumber > max;
+  const isQtyOver = isQtyGiven && max !== null && qtyNumber > max;
   const isDateBad = plantDate !== '' && plantDate > todayIso();
   const canSave =
-    check.isSuccess &&
+    (check.isSuccess || isCheckMissing) &&
     !isBlocked &&
     isQtyGiven &&
     !isQtyOver &&
@@ -75,18 +79,47 @@ export function ReplantDialog({
     if (!canSave || Date.now() < lockedUntil.current) return;
     lockedUntil.current = Date.now() + 400;
     // The promise, not mutate's callbacks: the toast still shows when the dialog closes first.
-    return replant.mutateAsync({ loss, body: { qty: qtyNumber, plantDate } }).then(
+    return replant.mutateAsync({ loss, body: { clientUuid, qty: qtyNumber, plantDate } }).then(
       () => {
         toast.success(t('plantings.replantDialog.done'));
         onClose();
       },
       (error: unknown) => {
-        if (
-          isApiError(error) &&
-          error.code === 'OVERLAP_CONFLICT' &&
-          !isRowConflict(error.details)
-        ) {
+        const details = (isApiError(error) ? (error.details ?? {}) : {}) as Record<string, unknown>;
+        const rule = isApiError(error) ? error.rule : undefined;
+        if (rule === '3.5.5-replant' && details.free === 0) {
           setLateBlocked(true);
+          return;
+        }
+        if (rule === '3.5.5-replant' && typeof details.free === 'number') {
+          setSaveError(
+            t('plantings.replantDialog.qtyOverFree', { max: formatNumber(details.free) }),
+          );
+          return;
+        }
+        if (rule === '3.5.5-replant' && typeof details.lossQty === 'number') {
+          setSaveError(
+            t('plantings.replantDialog.qtyOverLoss', { max: formatNumber(details.lossQty) }),
+          );
+          return;
+        }
+        if (
+          rule === '3.5.5-replant-date' &&
+          typeof details.lossDate === 'string' &&
+          typeof details.today === 'string'
+        ) {
+          setSaveError(
+            t('plantings.replantDialog.dateRange', {
+              lossDate: formatDate(details.lossDate),
+              today: formatDate(details.today),
+            }),
+          );
+          return;
+        }
+        // The place was filled meanwhile: nothing is left to replant here (the list is read again).
+        if (isLossFilled(error)) {
+          toast.error(t('plantings.replantDialog.alreadyFilled'));
+          onClose();
           return;
         }
         toast.error(t(errorMessageKey(error)));
@@ -103,7 +136,14 @@ export function ReplantDialog({
         toast.success(t('plantings.replantDialog.filled'));
         onClose();
       },
-      (error: unknown) => toast.error(t(errorMessageKey(error))),
+      (error: unknown) => {
+        if (isLossFilled(error)) {
+          toast.error(t('plantings.replantDialog.alreadyFilled'));
+          onClose();
+          return;
+        }
+        toast.error(t(errorMessageKey(error)));
+      },
     );
   };
 
@@ -155,12 +195,12 @@ export function ReplantDialog({
           parcel: parcelName,
           rows: lossRows(loss),
           qty: formatNumber(loss.qty),
-          reason: loss.reason,
+          reason: reasonOf(loss),
           date: formatDateLong(loss.lossDate),
         })}
       </p>
       {check.isPending && <Skeleton className="h-16" />}
-      {check.isError && (
+      {check.isError && !isCheckMissing && (
         <p role="alert" className="text-label text-danger-strong">
           {t(errorMessageKey(check.error))}
         </p>
@@ -173,7 +213,7 @@ export function ReplantDialog({
           </span>
         </div>
       )}
-      {check.isSuccess && !isBlocked && (
+      {(check.isSuccess || isCheckMissing) && !isBlocked && (
         <div className="flex flex-col gap-2">
           <div className="grid grid-cols-2 gap-3">
             <label className={LABEL}>
@@ -182,7 +222,10 @@ export function ReplantDialog({
                 type="number"
                 min={1}
                 value={qtyValue}
-                onChange={(event) => setQty(event.target.value)}
+                onChange={(event) => {
+                  setQty(event.target.value);
+                  setSaveError(null);
+                }}
                 // P:6652: radius 9, padding 10px 12px, 14px (39 high); 44 on touch screens.
                 className="min-h-0 rounded-control px-3 py-[10px] text-input tnum pointer-coarse:min-h-11"
               />
@@ -190,7 +233,7 @@ export function ReplantDialog({
                 {t(
                   isFreeShort ? 'plantings.replantDialog.maxFree' : 'plantings.replantDialog.max',
                   {
-                    max: formatNumber(max),
+                    max: max === null ? '—' : formatNumber(max),
                   },
                 )}
               </span>
@@ -202,7 +245,10 @@ export function ReplantDialog({
               <Input
                 type="date"
                 value={plantDate}
-                onChange={(event) => setPlantDate(event.target.value)}
+                onChange={(event) => {
+                  setPlantDate(event.target.value);
+                  setSaveError(null);
+                }}
                 // P:6653: padding 9px 12px.
                 className="min-h-0 rounded-control px-3 py-[9px] text-input pointer-coarse:min-h-11"
               />
@@ -218,6 +264,7 @@ export function ReplantDialog({
               )}
             </p>
           )}
+          {saveError && <p className={ERROR}>{saveError}</p>}
           {isDateBad && <p className={ERROR}>{t('plantings.replantDialog.futureDate')}</p>}
           <p className="text-badge leading-normal text-subtle">
             {t('plantings.replantDialog.note')}

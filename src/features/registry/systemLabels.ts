@@ -121,25 +121,6 @@ export function lossReasonName(reason: Named, t: TFunction) {
   return key ? t(`registry.system.losses.${key}`) : reason.name;
 }
 
-/**
- * The reason text a tree loss still stores until BW8f sends `lossReasonId`: a system reason by the az name the records
- * were written with before BW8b2 (never by its label, so the record does not follow the UI language), a user reason
- * by its own name (the AU-fix rule of the unit texts).
- */
-const LOSS_STORED: Record<(typeof LOSS_KEYS)[number], string> = {
-  DRIED_OUT: 'Quruma',
-  UNPRODUCTIVE_REMOVED: 'Məhsuldar deyil — çıxarıldı',
-  PEST_DISEASE: 'Zərərverici / xəstəlik',
-  MECHANICAL_DAMAGE: 'Mexaniki zədə',
-  FROST_HAIL: 'Şaxta / dolu',
-};
-
-/** A tree-loss reason picker's row: the stored text as the value, the label as the text. */
-export function lossReasonOption(reason: Named, t: TFunction) {
-  const key = keyIn(LOSS_KEYS, reason.systemKey);
-  return { value: key ? LOSS_STORED[key] : reason.name, label: lossReasonName(reason, t) };
-}
-
 export const orderLossReasons = <R extends Ordered>(rows: readonly R[]) =>
   systemFirst(rows, LOSS_KEYS);
 

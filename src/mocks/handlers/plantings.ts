@@ -128,21 +128,26 @@ const updateBody = z.object({
   treeAge: z.number().int().min(0).optional(),
   lifespanYears: z.number().int().min(1).nullable().optional(),
 });
+// openapi `CreatePlantingLossRequestDTO` (BW8f3): one of `lossReasonId` (the farm's) and `reason` (written); the rows
+// both or neither, optional and not nullable.
 const lossBody = z.object({
+  clientUuid: z.string(),
   farmId: z.string(),
-  qty: z.number().int().min(1),
-  reason: z.string().trim().min(3),
+  qty: z.number().int().min(1).max(1_000_000),
+  lossReasonId: z.string().optional(),
+  reason: z.string().trim().min(3).max(200).optional(),
   lossDate: z.string(),
-  fromRow: z.number().int().min(1).nullable(),
-  toRow: z.number().int().min(1).nullable(),
-  saveReason: z.boolean().optional(),
+  fromRow: z.number().int().min(1).optional(),
+  toRow: z.number().int().min(1).optional(),
 });
+// openapi `MoveTreesRequestDTO`.
 const moveBody = z.object({
+  clientUuid: z.string(),
   farmId: z.string(),
   qty: z.number().int().min(1),
   moveDate: z.string(),
-  fromRow: z.number().int().min(1).nullable(),
-  toRow: z.number().int().min(1).nullable(),
+  fromRow: z.number().int().min(1).optional(),
+  toRow: z.number().int().min(1).optional(),
   targetParcelId: z.string(),
   targetFromRow: z.number().int().min(1),
   targetToRow: z.number().int().min(1),
@@ -152,15 +157,20 @@ const maturityBody = z.object({
   matureFrom: z.number().int().min(1901).max(2199).nullable(),
 });
 
+// openapi `ReplantLossRequestDTO`: `treeAge` defaults to 1 (`planting.service.ts:632`).
 const replantBody = z.object({
+  clientUuid: z.string(),
   farmId: z.string(),
   qty: z.number().int().min(1),
   plantDate: z.string(),
+  treeAge: z.number().int().min(0).max(1000).default(1),
 });
 const farmBody = z.object({ farmId: z.string() });
 const closeBody = farmBody.extend({ endOn: z.string(), reason: z.string().optional() });
 const reopenBody = farmBody.extend({ reason: z.string().trim().min(3) });
-const voidLossBody = farmBody.extend({ reason: z.string().trim().min(5) });
+// The void reason (AN-38, BR-42, owner Q531 a): the backend reads no body; the mock keeps the prototype's 5 letters
+// when one is sent.
+const voidLossBody = z.object({ reason: z.string().trim().min(5).optional() });
 const monthDay = z
   .string()
   .regex(/^\d{2}-\d{2}$/)
@@ -295,40 +305,90 @@ const seasonYearOf = (farmId: string, productId: string) =>
   );
 
 /**
- * Loss rows check (P:13576-13584, R-15): the rows must lie on the planting and the qty must not exceed its live trees
- * there; returns the 422 or null.
+ * A loss's checks as the backend makes them (`lossRows`, `assertLossFits`, `planting.service.ts:540-566`, `:1039-1053`):
+ * the rows both ends or neither, forwards and the planting's own (3.5.5-loss-rows); the day between the plant date and
+ * today (3.5.5-loss-date); the count within the planting's live trees (3.5.5-loss-qty `liveCount`) and the named rows'
+ * room (`room`). Returns the 422 or null.
  */
-function rowsViolation(
+function lossViolation(
   found: NonNullable<ReturnType<typeof findPlanting>>,
-  qty: number,
   live: number,
-  fromRow: number | null,
-  toRow: number | null,
+  {
+    qty,
+    fromRow,
+    toRow,
+  }: { qty: number; fromRow?: number | undefined; toRow?: number | undefined },
+  day: string,
 ) {
-  if (fromRow === null) {
-    return qty > live
-      ? apiError(422, 'VALIDATION', 'Loss is above the live count', {
-          details: { field: 'qty', live },
-        })
-      : null;
+  const rowsRefused = (message: string, details?: object) =>
+    apiError(422, 'VALIDATION', message, {
+      rule: '3.5.5-loss-rows',
+      ...(details ? { details } : {}),
+    });
+  if ((fromRow === undefined) !== (toRow === undefined)) {
+    return rowsRefused('Name both fromRow and toRow, or neither');
   }
-  const last = toRow ?? fromRow;
-  const covered = (row: number) =>
-    found.record.rowRanges.some((range) => row >= range.fromRow && row <= range.toRow);
-  for (let row = fromRow; row <= last; row += 1) {
-    if (!covered(row)) {
-      return apiError(422, 'VALIDATION', 'Rows are not on this planting', {
-        details: { field: 'rows' },
-      });
+  if (fromRow !== undefined && toRow !== undefined) {
+    if (toRow < fromRow)
+      return rowsRefused(`Rows ${String(fromRow)}–${String(toRow)} are not a run`);
+    const outside: number[] = [];
+    for (let row = fromRow; row <= toRow; row += 1) {
+      if (!found.record.rowRanges.some((range) => row >= range.fromRow && row <= range.toRow))
+        outside.push(row);
+    }
+    if (outside.length) {
+      return rowsRefused('The rows are not the planting’s', { rows: toSpans(outside) });
     }
   }
-  const onRows = liveOnRows(found.record, found.parcel, db.losses, fromRow, last);
-  return qty > Math.min(live, onRows)
-    ? apiError(422, 'VALIDATION', 'Loss is above the live trees on these rows', {
-        details: { field: 'qty', live: Math.min(live, onRows) },
-      })
-    : null;
+  if (day < found.record.plantDate || day > today()) {
+    return apiError(422, 'VALIDATION', 'The loss date lies outside the planting date … today', {
+      rule: '3.5.5-loss-date',
+      details: { plantDate: found.record.plantDate, today: today() },
+    });
+  }
+  if (qty > live) {
+    return apiError(422, 'VALIDATION', `The planting has ${String(live)} live trees`, {
+      rule: '3.5.5-loss-qty',
+      details: { liveCount: live },
+    });
+  }
+  if (fromRow !== undefined && toRow !== undefined) {
+    const room = liveOnRows(found.record, found.parcel, db.losses, fromRow, toRow);
+    if (qty > room) {
+      return apiError(
+        422,
+        'VALIDATION',
+        `Rows ${String(fromRow)}–${String(toRow)} have ${String(room)} live trees`,
+        {
+          rule: '3.5.5-loss-qty',
+          details: { room },
+        },
+      );
+    }
+  }
+  return null;
 }
+
+/** A move refused (backend `refusedMove`, 422 3.5.5-move), the field named. */
+const refusedMove = (message: string, field: string, details: object = {}) =>
+  apiError(422, 'VALIDATION', message, { rule: '3.5.5-move', details: { field, ...details } });
+
+/** A loss has a place to fill only if it names rows and the place is still open (backend `assertOpenPlace`). */
+const openPlaceRefusal = (loss: {
+  fromRow: number | null;
+  filledOn: string | null;
+  filledByPlantingId: string | null;
+}) =>
+  loss.fromRow === null
+    ? apiError(422, 'VALIDATION', 'The loss names no rows, so it has no place to fill', {
+        rule: '3.5.5-loss-filled',
+      })
+    : loss.filledOn !== null
+      ? apiError(422, 'VALIDATION', 'The loss’s place is already filled', {
+          rule: '3.5.5-loss-filled',
+          details: { filledByPlantingId: loss.filledByPlantingId, filledOn: loss.filledOn },
+        })
+      : null;
 
 /** Work entries that keep a planting from being deleted (P:13560-13563): same parcel, not cancelled, on or after
  * the plant date, and either for no variety or for this one. */
@@ -352,6 +412,10 @@ function findLoss(plantingId: unknown, lossId: unknown, farmId: string) {
   const loss = db.losses.find((item) => item.id === lossId && item.plantingId === plantingId);
   return found && loss ? { ...found, loss } : null;
 }
+
+/** The free places on a loss's rows (mock seed `FULL_ROWS_LOSSES`, `PARTLY_FREE_LOSSES`; else the whole loss). */
+const freeOf = (loss: { id: string; qty: number }) =>
+  FULL_ROWS_LOSSES.has(loss.id) ? 0 : (PARTLY_FREE_LOSSES[loss.id] ?? loss.qty);
 
 const stampLoss = (lossId: string, filledByPlantingId: string | null, filledOn: string) => {
   db.losses = db.losses.map((loss) =>
@@ -836,86 +900,145 @@ export const plantingsHandlers = [
     if (denied) return denied;
     const body = lossBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const found = findPlanting(params.id, body.data.farmId);
-    const card = cardOf(String(params.id), body.data.farmId);
-    if (!found || !card) return apiError(404, 'NOT_FOUND', 'Planting not found');
-    const rowsError = rowsViolation(
-      found,
-      body.data.qty,
-      card.liveCount,
-      body.data.fromRow,
-      body.data.toRow,
-    );
-    if (rowsError) return rowsError;
-    if (body.data.lossDate < card.plantDate || body.data.lossDate > today()) {
-      return apiError(422, 'VALIDATION', 'Loss date is out of range', {
-        details: { field: 'lossDate' },
+    const { clientUuid, farmId, lossReasonId, reason, ...fields } = body.data;
+    // T-3.3 (P:13609-13611): the farm's reason or one written, exactly one (`planting.service.ts:109-115`).
+    if ((lossReasonId === undefined) === (reason === undefined)) {
+      return apiError(422, 'VALIDATION', 'Name the farm’s loss reason or write one, not both', {
+        rule: '3.5.5-loss-reason',
+        details: { field: lossReasonId === undefined ? 'reason' : 'lossReasonId' },
       });
     }
-    const { farmId, saveReason, ...typed } = body.data;
-    // A typed reason reuses the catalogue reason with the same folded name, on or off (P:13650 compares the active
-    // ones case-insensitively; owner Q211 a, planned: no twin), else it joins the orchard's catalogue.
-    // A picked reason arrives as its stored text (until BW8f3 sends `lossReasonId`): the loss keeps the row's id.
-    const known = lossReasonByText(farmId, typed.reason);
-    const fields = { ...typed, reason: known ? lossReasonText(known) : typed.reason };
+    const found = findPlanting(params.id, farmId);
+    const card = cardOf(String(params.id), farmId);
+    if (!found || !card) return apiError(404, 'NOT_FOUND', 'Planting not found');
+    // The same `clientUuid` again answers the loss it recorded.
+    const earlier = db.losses.find((loss) => loss.id === db.createdByClient.get(clientUuid));
+    if (earlier) return ok(lossDto(earlier), 201);
+    const violation = lossViolation(found, card.liveCount, fields, fields.lossDate);
+    if (violation) return violation;
+    // The farm's reason by its id; a written one reuses the reason with the same folded name, on or off (owner Q211 a:
+    // no twin), else joins the orchard's catalogue (`planting.controller.ts:72-75`). A switched-off or another farm's
+    // reason is 3.10.5-fk (Q272).
+    const known =
+      lossReasonId === undefined
+        ? lossReasonByText(farmId, reason ?? '')
+        : db.lossReasons.find((item) => item.id === lossReasonId && item.farmId === farmId);
+    if (lossReasonId !== undefined ? !known?.active : known && !known.active) {
+      return apiError(422, 'VALIDATION', 'The loss reason is switched off or not this farm’s', {
+        rule: '3.10.5-fk',
+        details: { field: lossReasonId === undefined ? 'reason' : 'lossReasonId' },
+      });
+    }
     const now = new Date().toISOString();
-    const joined =
-      saveReason && !known
-        ? {
-            id: `lr-${crypto.randomUUID()}`,
-            createdAt: now,
-            updatedAt: now,
-            farmId,
-            systemKey: null,
-            name: fields.reason,
-            active: true,
-          }
-        : null;
-    db.losses = [
-      ...db.losses,
-      {
-        ...fields,
-        id: `ls-${crypto.randomUUID()}`,
-        plantingId: card.id,
-        lossReasonId: (known ?? joined)?.id ?? null,
-        filledByPlantingId: null,
-        filledOn: null,
-        movedToParcelId: null,
-        movedToPlantingId: null,
-        createdAt: now,
-        updatedAt: now,
-      },
-    ];
+    const joined = known
+      ? null
+      : {
+          id: `lr-${crypto.randomUUID()}`,
+          createdAt: now,
+          updatedAt: now,
+          farmId,
+          systemKey: null,
+          name: reason ?? '',
+          active: true,
+        };
+    // D-f1: the record keeps the az text other mocks read (Ziyan, land rows, timeline); the app names it by its id.
+    const record = {
+      id: `ls-${crypto.randomUUID()}`,
+      plantingId: card.id,
+      qty: fields.qty,
+      reason: known ? lossReasonText(known) : (reason ?? ''),
+      lossReasonId: (known ?? joined)?.id ?? null,
+      lossDate: fields.lossDate,
+      fromRow: fields.fromRow ?? null,
+      toRow: fields.toRow ?? null,
+      filledByPlantingId: null,
+      filledOn: null,
+      movedToParcelId: null,
+      movedToPlantingId: null,
+      createdAt: now,
+      updatedAt: now,
+    };
+    db.losses = [...db.losses, record];
     if (joined) db.lossReasons = [...db.lossReasons, joined];
-    return ok(cardOf(card.id, farmId), 201);
+    db.createdByClient.set(clientUuid, record.id);
+    return ok(lossDto(record), 201);
   }),
 
+  // Y-08 (`planting.service.ts:375-540`): the source loses the trees as a moved loss, the target gets a planting of the
+  // same variety, plant date and age; the same variety on the target rows goes only into an open loss's place of it.
   http.post(`${v1}/plantings/:id/moves`, async ({ request, params }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = moveBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const { farmId, qty, moveDate, fromRow, toRow, targetParcelId } = body.data;
+    const { clientUuid, farmId, qty, moveDate, fromRow, toRow, targetParcelId } = body.data;
     const found = findPlanting(params.id, farmId);
     const card = cardOf(String(params.id), farmId);
     if (!found || !card) return apiError(404, 'NOT_FOUND', 'Planting not found');
+    if (targetParcelId === found.parcel.id) {
+      return refusedMove('The trees move to another parcel', 'targetParcelId');
+    }
+    const earlier = db.losses.find((loss) => loss.id === db.createdByClient.get(clientUuid));
+    const earlierMoved = db.plantings.find((item) => item.id === earlier?.movedToPlantingId);
+    if (earlier && earlierMoved) {
+      const movedParcel = parcelOf(earlierMoved.parcelId, farmId);
+      if (movedParcel)
+        return ok(
+          { loss: lossDto(earlier), planting: withCounts(earlierMoved, movedParcel, db.losses) },
+          201,
+        );
+    }
     const target = parcelOf(targetParcelId, farmId);
-    if (!target || target.status !== 'ACTIVE' || target.id === found.parcel.id) {
-      return apiError(422, 'VALIDATION', 'Unknown target parcel', {
-        details: { field: 'targetParcelId' },
-      });
+    if (!target || target.status !== 'ACTIVE' || target.productId !== found.parcel.productId) {
+      return refusedMove(
+        'The target is a live, active parcel of the farm whose product is the variety’s',
+        'targetParcelId',
+      );
     }
     const { targetFromRow, targetToRow } = body.data;
     if (targetToRow < targetFromRow || targetToRow > target.rowCount) {
-      return apiError(422, 'VALIDATION', 'Target rows out of range', {
-        details: { field: 'targetRows' },
-      });
+      return refusedMove(
+        `The target rows lie inside its ${String(target.rowCount)} rows`,
+        targetToRow > target.rowCount ? 'targetToRow' : 'targetFromRow',
+        { rowCount: target.rowCount },
+      );
     }
-    const rowsError = rowsViolation(found, qty, card.liveCount, fromRow, toRow);
-    if (rowsError) return rowsError;
-    if (moveDate < card.plantDate || moveDate > today()) {
-      return apiError(422, 'VALIDATION', 'Move date is out of range', {
-        details: { field: 'lossDate' },
+    const violation = lossViolation(found, card.liveCount, { qty, fromRow, toRow }, moveDate);
+    if (violation) return violation;
+    // D13: the variety on the target run takes the trees only into an open loss's place of it, at most that loss.
+    const onTarget = (planting: PlantingRecord) =>
+      planting.parcelId === target.id && planting.varietyId === found.record.varietyId;
+    const same = db.plantings.some(
+      (planting) =>
+        onTarget(planting) &&
+        planting.rowRanges.some(
+          (range) => range.fromRow <= targetToRow && range.toRow >= targetFromRow,
+        ),
+    );
+    const fills = same
+      ? (db.losses.find(
+          (loss) =>
+            loss.filledOn === null &&
+            loss.movedToPlantingId === null &&
+            loss.fromRow !== null &&
+            loss.fromRow <= targetFromRow &&
+            targetToRow <= (loss.toRow ?? loss.fromRow) &&
+            qty <= loss.qty &&
+            db.plantings.some((planting) => planting.id === loss.plantingId && onTarget(planting)),
+        ) ?? null)
+      : null;
+    if (same && !fills) {
+      return apiError(
+        409,
+        'OVERLAP_CONFLICT',
+        'The variety stands on those rows: trees go there only into an open loss’s place of it',
+        { rule: '3.5.5-move', details: { same: [{ fromRow: targetFromRow, toRow: targetToRow }] } },
+      );
+    }
+    if (fills && moveDate < fills.lossDate) {
+      return apiError(422, 'VALIDATION', 'The move into the loss’s place lies before the loss', {
+        rule: '3.5.5-replant-date',
+        details: { field: 'moveDate', lossDate: fills.lossDate },
       });
     }
     const now = new Date().toISOString();
@@ -926,31 +1049,31 @@ export const plantingsHandlers = [
       parcelId: target.id,
       sectionIndex: null,
       rowRanges: moveRanges(target, targetFromRow, targetToRow, qty),
-      replantOfLossId: null,
+      replantOfLossId: fills?.id ?? null,
       createdAt: now,
       updatedAt: now,
     };
     db.plantings = [...db.plantings, created];
-    db.losses = [
-      ...db.losses,
-      {
-        id: `ls-${crypto.randomUUID()}`,
-        plantingId: found.record.id,
-        qty,
-        reason: 'Köçürüldü',
-        lossReasonId: null,
-        lossDate: moveDate,
-        fromRow,
-        toRow,
-        filledByPlantingId: null,
-        filledOn: null,
-        movedToParcelId: target.id,
-        movedToPlantingId: created.id,
-        createdAt: now,
-        updatedAt: now,
-      },
-    ];
-    return ok(withCounts(created, target, db.losses), 201);
+    const loss = {
+      id: `ls-${crypto.randomUUID()}`,
+      plantingId: found.record.id,
+      qty,
+      reason: 'Köçürüldü',
+      lossReasonId: null,
+      lossDate: moveDate,
+      fromRow: fromRow ?? null,
+      toRow: toRow ?? null,
+      filledByPlantingId: null,
+      filledOn: null,
+      movedToParcelId: target.id,
+      movedToPlantingId: created.id,
+      createdAt: now,
+      updatedAt: now,
+    };
+    db.losses = [...db.losses, loss];
+    if (fills) stampLoss(fills.id, created.id, moveDate);
+    db.createdByClient.set(clientUuid, loss.id);
+    return ok({ loss: lossDto(loss), planting: withCounts(created, target, db.losses) }, 201);
   }),
 
   http.put(`${v1}/parcels/:id/maturity`, async ({ request, params }) => {
@@ -967,16 +1090,14 @@ export const plantingsHandlers = [
     return noContent();
   }),
 
-  // AN-31 (inferred): the replant maximum on open. Free = the loss on rows a whole other planting has not taken (mock
-  // seed `FULL_ROWS_LOSSES` = none free).
+  // AN-31 / AN-295 (inferred, BR-39): the replant maximum on open. Free = the loss on rows a whole other planting has
+  // not taken (mock seed `FULL_ROWS_LOSSES` = none free).
   http.get(`${v1}/plantings/:id/losses/:lossId/replant-check`, async ({ request, params }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
     const found = findLoss(params.id, params.lossId, farmIdOf(request) ?? '');
     if (!found) return apiError(404, 'NOT_FOUND', 'Loss not found');
-    const freeTrees = FULL_ROWS_LOSSES.has(found.loss.id)
-      ? 0
-      : (PARTLY_FREE_LOSSES[found.loss.id] ?? found.loss.qty);
+    const freeTrees = freeOf(found.loss);
     return ok({
       freeTrees,
       maxTrees: Math.min(found.loss.qty, freeTrees),
@@ -984,6 +1105,8 @@ export const plantingsHandlers = [
     });
   }),
 
+  // 3.05 replant (`planting.service.ts:577-660`): an open place, the day between the loss and today, at most the loss
+  // and the free place; the same `clientUuid` again answers the planting it made.
   http.post(`${v1}/plantings/:id/losses/:lossId/replant`, async ({ request, params }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
@@ -992,25 +1115,30 @@ export const plantingsHandlers = [
     const found = findLoss(params.id, params.lossId, body.data.farmId);
     if (!found) return apiError(404, 'NOT_FOUND', 'Loss not found');
     const { loss, record, parcel } = found;
-    if (loss.filledOn !== null || loss.fromRow === null) {
-      return apiError(409, 'STALE_UPDATE', 'Loss is already filled or has no rows');
-    }
-    if (FULL_ROWS_LOSSES.has(loss.id)) {
-      return apiError(409, 'OVERLAP_CONFLICT', 'No free space left on the loss rows', {
-        details: { kind: 'NO_FREE_SPACE', rows: [loss.fromRow] },
+    const earlier = db.plantings.find(
+      (planting) => planting.id === db.createdByClient.get(body.data.clientUuid),
+    );
+    if (earlier) return ok(withCounts(earlier, parcel, db.losses), 201);
+    const notOpen = openPlaceRefusal(loss);
+    if (notOpen || loss.fromRow === null)
+      return notOpen ?? apiError(422, 'VALIDATION', 'No rows', { rule: '3.5.5-loss-filled' });
+    if (body.data.plantDate < loss.lossDate || body.data.plantDate > today()) {
+      return apiError(422, 'VALIDATION', 'The replant date lies outside the loss … today', {
+        rule: '3.5.5-replant-date',
+        details: { lossDate: loss.lossDate, today: today() },
       });
     }
-    // The save clamps at min(loss, free) as the check answers (AN-31).
-    const max = Math.min(loss.qty, PARTLY_FREE_LOSSES[loss.id] ?? loss.qty);
-    if (body.data.qty > max) {
-      return apiError(422, 'VALIDATION', 'Replant is above the free space', {
-        details: { field: 'qty', max },
+    if (body.data.qty > loss.qty) {
+      return apiError(422, 'VALIDATION', `The loss was ${String(loss.qty)} trees`, {
+        rule: '3.5.5-replant',
+        details: { lossQty: loss.qty },
       });
     }
-    if (body.data.plantDate > today()) {
-      return apiError(422, 'VALIDATION', 'Plant date is in the future', {
-        rule: 'R-17',
-        details: { field: 'plantDate' },
+    const free = freeOf(loss);
+    if (body.data.qty > free) {
+      return apiError(422, 'VALIDATION', `The rows have room for ${String(free)} trees`, {
+        rule: '3.5.5-replant',
+        details: { free },
       });
     }
     const now = new Date().toISOString();
@@ -1025,7 +1153,7 @@ export const plantingsHandlers = [
         body.data.qty,
       ),
       plantDate: body.data.plantDate,
-      treeAge: 1,
+      treeAge: body.data.treeAge,
       lifespanYears: null,
       mode: 'RETROSPECTIVE' as const,
       replantOfLossId: loss.id,
@@ -1034,22 +1162,42 @@ export const plantingsHandlers = [
     };
     db.plantings = [...db.plantings, created];
     stampLoss(loss.id, created.id, body.data.plantDate);
+    db.createdByClient.set(body.data.clientUuid, created.id);
     return ok(withCounts(created, parcel, db.losses), 201);
   }),
 
-  // 3.05 DELETE: a wrong loss is removed; a filled loss is not (409). The reason (AN-38) is trimmed, at least 5.
+  // 3.05 DELETE `?farmId` (`planting.service.ts:700-760`): a wrong loss goes, 200 with it; a filled one stays (422
+  // 3.5.5-loss-filled), a move goes after the planting it made (422 3.5.5-move).
   http.delete(`${v1}/plantings/:id/losses/:lossId`, async ({ request, params }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
-    const body = voidLossBody.safeParse(await request.json());
+    const text = await request.text();
+    const body = voidLossBody.safeParse(text ? JSON.parse(text) : {});
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const found = findLoss(params.id, params.lossId, body.data.farmId);
+    const found = findLoss(params.id, params.lossId, farmIdOf(request) ?? '');
     if (!found) return apiError(404, 'NOT_FOUND', 'Loss not found');
-    if (found.loss.filledOn !== null) return apiError(409, 'STALE_UPDATE', 'Loss is filled');
+    const movedTo = found.loss.movedToPlantingId;
+    if (movedTo !== null && db.plantings.some((planting) => planting.id === movedTo)) {
+      return refusedMove(
+        'The trees moved stand in another parcel: delete that planting first',
+        'lossId',
+        { movedToPlantingId: movedTo },
+      );
+    }
+    if (found.loss.filledOn !== null) {
+      return apiError(422, 'VALIDATION', 'The loss’s place has been filled', {
+        rule: '3.5.5-loss-filled',
+        details: {
+          filledByPlantingId: found.loss.filledByPlantingId,
+          filledOn: found.loss.filledOn,
+        },
+      });
+    }
     db.losses = db.losses.filter((loss) => loss.id !== found.loss.id);
-    return noContent();
+    return ok(lossDto(found.loss));
   }),
 
+  // «Yeri doldurulub — işarələ» (`planting.service.ts:660-700`): 200 with the loss; no rows or filled 3.5.5-loss-filled.
   http.post(`${v1}/plantings/:id/losses/:lossId/fill`, async ({ request, params }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
@@ -1057,11 +1205,11 @@ export const plantingsHandlers = [
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const found = findLoss(params.id, params.lossId, body.data.farmId);
     if (!found) return apiError(404, 'NOT_FOUND', 'Loss not found');
-    if (found.loss.filledOn !== null) {
-      return apiError(409, 'STALE_UPDATE', 'Loss is already filled');
-    }
+    const notOpen = openPlaceRefusal(found.loss);
+    if (notOpen) return notOpen;
     stampLoss(found.loss.id, null, today());
-    return ok(cardOf(found.record.id, body.data.farmId));
+    const filled = db.losses.find((loss) => loss.id === found.loss.id);
+    return filled ? ok(lossDto(filled)) : apiError(404, 'NOT_FOUND', 'Loss not found');
   }),
 
   http.get(`${v1}/seasons`, async ({ request }) => {

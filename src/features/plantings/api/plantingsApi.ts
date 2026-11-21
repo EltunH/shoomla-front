@@ -15,6 +15,8 @@ import {
   plantingKpisSchema,
   plantingPreviewSchema,
   plantingCardSchema,
+  plantingLossSchema,
+  plantingMoveSchema,
   plantingSchema,
   plantingSeasonSchema,
   rowTreesSchema,
@@ -160,7 +162,7 @@ export const plantingsApi = {
   remove: (plantingId: string, farmId: string) =>
     apiCommand(`/plantings/${id(plantingId)}`, { method: 'DELETE', query: { farmId } }),
   move: (plantingId: string, body: CreateMoveRequest) =>
-    apiRequest(`/plantings/${id(plantingId)}/moves`, plantingSchema, { method: 'POST', body }),
+    apiRequest(`/plantings/${id(plantingId)}/moves`, plantingMoveSchema, { method: 'POST', body }),
   setMaturity: (parcelId: string, body: SetMaturityRequest) =>
     apiCommand(`/parcels/${id(parcelId)}/maturity`, { method: 'PUT', body }),
   setHarvestWindow: (farmId: string, varietyId: string, body: SetHarvestWindowRequest) =>
@@ -171,7 +173,7 @@ export const plantingsApi = {
   setHarvestDone: (seasonId: string, varietyId: string, body: SetHarvestDoneRequest) =>
     apiCommand(`/seasons/${id(seasonId)}/varieties/${id(varietyId)}/done`, { method: 'PUT', body }),
   addLoss: (plantingId: string, body: CreateLossRequest) =>
-    apiRequest(`/plantings/${id(plantingId)}/losses`, plantingCardSchema, {
+    apiRequest(`/plantings/${id(plantingId)}/losses`, plantingLossSchema, {
       method: 'POST',
       body,
     }),
@@ -181,12 +183,19 @@ export const plantingsApi = {
       method: 'POST',
       body,
     }),
-  /** Void a wrong loss (3.05, reason AN-38): the live count comes back, its Ziyan row goes (P:13661-13664). */
-  voidLoss: (plantingId: string, lossId: string, body: VoidLossRequest) =>
-    apiCommand(`/plantings/${id(plantingId)}/losses/${id(lossId)}`, { method: 'DELETE', body }),
+  /**
+   * Void a wrong loss (3.05): the live count comes back, its Ziyan row goes (P:13661-13664); 200 with the loss. The
+   * reason rides in the body until the backend reads one (AN-38, BR-42, owner Q531 a).
+   */
+  voidLoss: (plantingId: string, lossId: string, farmId: string, body: VoidLossRequest) =>
+    apiRequest(`/plantings/${id(plantingId)}/losses/${id(lossId)}`, plantingLossSchema, {
+      method: 'DELETE',
+      query: { farmId },
+      body,
+    }),
   /** Manual «yeri doldurulub» when the rows are already taken by another planting (PP:73). */
   fill: (plantingId: string, lossId: string, farmId: string) =>
-    apiRequest(`/plantings/${id(plantingId)}/losses/${id(lossId)}/fill`, plantingCardSchema, {
+    apiRequest(`/plantings/${id(plantingId)}/losses/${id(lossId)}/fill`, plantingLossSchema, {
       method: 'POST',
       body: { farmId },
     }),

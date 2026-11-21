@@ -1879,7 +1879,9 @@
       "max": "maksimum {{max}} ağac",
       "maxFree": "maksimum {{max}} ağac (boş yer)",
       "qtyOverLoss": "Maksimum {{max}} ağac — itki qeydi qədər.",
-      "qtyOverFree": "Maksimum {{max}} ağac — cərgələrdə bu qədər boş yer var (qalanı başqa əkmə ilə dolub)."
+      "qtyOverFree": "Maksimum {{max}} ağac — cərgələrdə bu qədər boş yer var (qalanı başqa əkmə ilə dolub).",
+      "dateRange": "Əkin tarixi itki tarixi ({{lossDate}}) ilə bu gün ({{today}}) arasında olmalıdır.",
+      "alreadyFilled": "Bu itkinin yeri artıq doldurulub — siyahı yeniləndi."
     },
     "lossVoid": {
       "trash": "Yanlış yazılmış itki qeydini sil — canlı say geri qayıdır, audit izi qalır",
@@ -2124,7 +2126,11 @@
       "targetHint": "Yeni yer: {{parcel}} — cərgə 1–{{rows}}. Ağacın yaşı və əkmə ili qalır (bar ili dəyişmir).",
       "targetRowsBad": "Cərgə nömrəsi yeni {{term}} cərgələri içində olmalıdır («3» və ya «3-4»).",
       "moveInfo": "Köçürmə ziyan deyil — Ziyan jurnalına düşmür. Köhnə {{term}} üzrə xərc orada qalır; köçürmədən sonrakı xərc yeni {{term}} üzrə yazılır.",
-      "section": "{{ordinal}} {{term3}}"
+      "section": "{{ordinal}} {{term3}}",
+      "reasonOff": "Bu səbəb söndürülüb — Reyestrdə yandırın və ya siyahıdan seçin.",
+      "rangeUnknown": "Cərgə {{rows}}: bu əkmə qeydində hazırda — ağac (say backend-də hələ yoxdur; yadda saxlayanda yoxlanılır).",
+      "moveSame": "Bu sort hədəf cərgələrdə artıq var — ağaclar ora yalnız onun açıq itkisinin yerinə köçə bilər.",
+      "moveRoom": "Hədəf cərgələrdə {{free}} ağaclıq boş yer var."
     },
     "rowMap": {
       "title": "Cərgə bölgüsü",
