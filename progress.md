@@ -122,8 +122,12 @@ BW8f3 built `34d2361` (bundle 935) `312381c` `e5174bf` (loss, move, replant, fil
 intent changed per Q272: an off reason name typed = field error `reasonOff`; session re-ran 4 files 77/77). Pre-commit
 flake: registryCatalogBW8b2 B2-12 and registryCatalogRc2Dialogs I-18 timed out once (15 s / 23.9 s), green alone.
 
-**STOP POINT 2026-11-21 (owner: stop at the end of the slice, sync everything).** Everything committed and pushed; no
-agent running. NEXT: BW8f4 (`docs/inventory/drafts/bw8f-plantings.md`, the last BW8f sub-slice; 5 BW8f drift entries
+**STOP POINT 2026-11-21 (owner: stop at the end of the slice, sync everything).** Everything committed, NOT pushed:
+4 commits ahead of origin (`34d2361` bundle, `312381c` BW8f3 code, `e5174bf` BW8f3 docs, plus this stop-point docs
+commit). The push failed in pre-push because vitest could not start its workers under machine load («Failed to start
+forks worker», 50 files, worker startup 15 s vs 6 s normally; not a code failure, BW8f3 tests green 77/77 alone); the
+owner stopped the retry. FIRST JOB NEXT SESSION: check machine load, then `git push origin feat/finance-17i` (pre-push
+runs verify + e2e, about 10 min); if a test fails, run it alone. No agent running. NEXT after the push: BW8f4 (`docs/inventory/drafts/bw8f-plantings.md`, the last BW8f sub-slice; 5 BW8f drift entries
 left: maturity, harvest-window, close-checks, status, `PUT .../done`; `GET /v1/seasons` mock has no `harvestDone[]` yet;
 `SeasonSortDialog` moves to `harvest-done` / `harvest-reopen`; bearing year to `PATCH /v1/seasons/{id}/parcels/{parcelId}`
 with the row's `updatedAt`, Q535 a; check `bearingYear` nullable), then (never a hard parcel delete without backend zero counts), BW8f.., BW8g.., BW8h.., BW8j.., then the BW group gate.

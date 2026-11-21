@@ -11,7 +11,7 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 
 ## Resume here
 **Latest (2026-11-21, session 2, stop point): BW8f3 done (loss, move, replant, fill and void on the backend contract);
-everything committed and pushed, no agent running.** NEXT: BW8f4 (seasons, the last BW8f sub-slice), then BW8g1 ..,
+everything committed, NOT pushed (the pre-push run failed under machine load; first job next session: push).** NEXT: BW8f4 (seasons, the last BW8f sub-slice), then BW8g1 ..,
 BW8h1 .., BW8j1 .., then the BW group gate; exact steps in repo `progress.md` «RESUME HERE» (STOP POINT 2026-11-21).
 
 **Latest (2026-11-21, session 2): BW8f2 done (planting create, edit, delete on the backend contract).** NEXT: BW8f3,
