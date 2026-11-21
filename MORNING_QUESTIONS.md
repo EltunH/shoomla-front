@@ -2574,7 +2574,7 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   backend bölənə qədər «tezliklə» (AN-296); c) seçim qalır, sorğu bu gün kimi: mock işləyir, real backend-də yalnız bu
   seçimi işlədən saxlama aydın xəbərdarlıqla alınmır; AN-296 backend-dən istəyir.
 - Tövsiyəm: c (sizdə olan heç nə səssiz itmir, adi saxlamalara təsir yoxdur, bir əməliyyatda bölmək frontend-də
-  yarımçıq dövrə əvəzinə backend-in işi qalır). Built: hələ yox.
+  yarımçıq dövrə əvəzinə backend-in işi qalır). Built: c (BW8f2, 2026-11-21).
 - Cavab:
 
 ### Q530 - Əkməni «Sil»: backend-də silmə yoxlaması yoxdur
@@ -2584,7 +2584,7 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   (BW8f qaralaması).
 - a) yoxlama alınmasa sadə təsdiq (Q494 a qaydası): real backend-də işi olan əkmə silinə bilər; b) yoxlama alınmasa
   «Sil» BR-36-ya qədər bağlı, «tezliklə» (Q18-in əvvəlki cavabı); mock yoxlaması ilə bu gün kimi.
-- Tövsiyəm: b (§46-ya zidd məlumat itkisi «—»-nun zərərsiz olmadığı yeganə haldır). Built: hələ yox.
+- Tövsiyəm: b (§46-ya zidd məlumat itkisi «—»-nun zərərsiz olmadığı yeganə haldır). Built: b (BW8f2, 2026-11-21).
 - Cavab:
 
 ### Q531 - İtkinin ləğvində səbəb

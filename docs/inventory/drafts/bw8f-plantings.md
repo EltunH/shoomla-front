@@ -1,6 +1,7 @@
 # BW8f - Plantings and seasons move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20). BW8f1 built 2026-11-21 (see «BW8f1 built» under its table); BW8f2 .. BW8f4 not built.
+Status: draft (2026-11-20). BW8f1, BW8f2 built 2026-11-21 (see «BW8f1 built», «BW8f2 built» under their tables);
+BW8f3, BW8f4 not built.
 Written while another
 agent edits `src/`: every `src/` line number was read on 2026-11-20 from the working tree (with finance, materials,
 field-work and auth files modified and uncommitted); `src/mocks/contractDrift.ts` moved by two lines while this draft was
@@ -380,6 +381,54 @@ Rozblov» and the row 61 card «−150 Fuji … · Quruma» as before; the Viewe
 | F2-16 | «Sil» on a planting                                                        | `GET /plantings/{id}/delete-check` still sent (#4 re-tagged `pending`, BR-36); with the mock's answer the dialog as today (block list, seasons note)                                                                                                     | drift #4; AN-39; OQ-14 a                                    | F2-16 |
 | F2-17 | the delete-check answers 404                                               | Q530 b: «Sil» disabled with the «tezliklə» hint; no `DELETE` sent                                                                                                                                                                                        | §46; Q18; BR-36                                             | F2-17 |
 | F2-18 | delete confirmed (mock check clean)                                        | `DELETE /v1/plantings/{id}?farmId=f1` → 200 with the row; toast; lists refetch; 422 `3.5.5-move` (a move's place filled since) → toast; 423 for a NEW one on a locked today → lock text                                                                  | openapi DELETE; `planting.controller.ts:93`, `:127-139`     | F2-18 |
+
+**BW8f2 built** (2026-11-21, `5b8826e1`). Tests `src/test/contractBW8f2.test.tsx` (26: F2-1 .. F2-18; F2-4, F2-14, F2-15 and
+F2-18 more than one each, F2-10 three); first run on the old code 18 of 26 red (F2-1 the null keys, F2-4 the AN-137 toast,
+F2-5, F2-7 .. F2-10 rows / section, F2-12, F2-13, F2-14 the cleared lifespan, F2-15 loss rows / qty, F2-16, F2-17, F2-18
+the 200 row and the move / lock texts; F2-3 was red for a test fault, its second click inside the drawer's 400 ms lock,
+fixed in the test: the same key already held); the green ones were behaviour that already held (F2-2, F2-4 no range key,
+F2-6, F2-10 clip, F2-11, F2-14 typed lifespan, F2-15 stale, F2-18 dialog delete); then 26 green; the no-re-read assertion
+added to F2-18 after the live run was seen red, then green. Drift: none removed; #4
+(`GET /v1/plantings/{id}/delete-check`, BR-36, AN-39, Q530 b) and #10 (`POST /v1/plantings/preview`, BR-08, AN-26)
+re-tagged `pending`; `grep -c "slice: 'BW8f'"` 11 → 9. Both are `route` entries, which the guard passes through, so the
+re-tag refused nothing (the Verify «guard refuses» step has no 422 to see here); the null keys of a create are declared
+keys, also invisible to the guard: F2-1 asserts the wire body.
+Code: `CreatePlantingRequest` / `UpdatePlantingRequest` typed from `ApiBody<'/v1/plantings', 'post'>` /
+`ApiBody<'/v1/plantings/{id}', 'patch'>`, ranges `PlantingRowRangeDTO` plus the AN-137 overrides (`RowRangeInput`);
+the drawer's `toRanges` sends `treesPerRow` only when counted (never null, on edit too: the nested DTO is not nullable); a
+create leaves out `sectionIndex` (whole rows) and `lifespanYears` (standard); an edit sends `sectionIndex: null` for whole
+rows and no `parcelId` / `mode`. R-15 is read from the spans (`carveRefused` → new `errors.carveRefused`, else `same`,
+else `needCount`, «4–5» by `formatRowRanges`); refusals by rule: `3.5.5-rows` the rows text, `3.5.5-section` a field error
+under «Hara əkilib» (the field had no error slot; new `errors.section`), `3.5.5-loss-rows` / `3.5.5-loss-qty` toasts
+(new keys, the backend's spans and figures formatted), a nested 422 on `rowRanges` with a range override the AN-137 toast
+(`errors.rangeOverrides`, Q529 c, built c), without one the rows text; STOCK_INSUFFICIENT names the count only from the
+mock's AN-294 `shortage`, else `errors.saplingShortUnknown` (no subtraction); every other error through
+`useWriteErrorText` (423 R-52 «Dövr bağlıdır (Quba Bağı): …»). «Əkməni sil?»: a 404 / 422 check (`isNoRoute`) keeps «Sil»
+disabled in `<ComingSoon>` with no error box (Q530 b, built b); a 500 keeps the error box (G-10); `3.5.5-move` →
+`deleteDialog.moveBlocked`, 423 → the lock text; the check read is disabled while the delete runs, so the refresh after
+it no longer reads the deleted planting's check (a 404 seen in the live run; test F2-18 seen red first).
+Mock: create keys `sectionIndex` / `lifespanYears` / `mode` optional (null taken as missing); PATCH every field optional
+(a missing one kept, `lifespanYears: null` = standard, split-off groups the typed lifespan or none); `plantingViolation`
+answers the backend shapes (`3.5.5-section` `details.sectionCount`, `3.5.5-rows` `details.rowCount`, R-15
+`details {same, needCount, carve}` spans) and the carve refusal of `planCarve` (two whole-row records, a recorded count,
+another section, a loss of the record on the rows → `carveRefused`); PATCH refuses `3.5.5-loss-rows` /
+`3.5.5-loss-qty` (`assertLossesStay`); NEW on a locked plant date and a NEW delete on a locked today 423 R-52;
+STOCK_INSUFFICIENT `details {productId, requestedMilli, availableMilli}` + the `shortage` extra; DELETE 200 with the row.
+Deviations from the table: F2-14 - a cleared lifespan on edit is left out of the PATCH (the planting keeps its own), not
+sent as `null`: the prototype keeps it (P:13481, read 2026-11-21) and so does test plantingDrawerSave I-18 / G-10; a typed
+one is sent. F2-10 - `3.5.5-rows` keeps today's rows text in the drawer callout (not a range field error). F2-9 - the mock
+refuses a split by the backend's rules; an allowed split (no count, loss or section there) is still answered as today
+(R-15 `same` / `needCount` on the whole-row rows), not carved: the mock does not split records (pre-existing gap). F2-3 -
+the lost answer is a network error before the mock wrote; the same `clientUuid` on the retry and one planting are
+asserted. Flipped tests: none (the listed drawer, delete, term and land tests stayed green unchanged). Full suite 3129 of 3129 green (194 files).
+e2e 42 of 42 green (desktop and phone). Bundle 932 / 932 KB gzip (plantings 206.7 / 245; at the limit, no raise). Live run
+`scripts/parity/s3-bw/bw8f2-app.mjs` (outputs `out/bw8f2-app-1280.txt`, `-390.txt`): the f2k4 create body
+`{clientUuid, farmId, mode, parcelId, plantDate, rowRanges, treeAge, varietyId}` with `[{fromRow: 1, toRow: 10}]`, the block create
+with `sectionIndex: 1`, `treesPerRow: 30`, `lifespanYears: 20`, the f1k1 section 2 Rozblov rows 60-62 refused with the
+carve text, the e5 edit PATCH `{farmId, plantDate, rowRanges, sectionIndex: null, treeAge, updatedAt, varietyId}` and «5 /
+22 il» kept, the e2 edit to rows 63-75 refused «Cərgə 60–62: bu əkmənin itkiləri …», the e9 delete (seasons note, `DELETE
+?farmId`, «Yadda saxlanıldı», «əkmə yoxdur»), the land f2k4 «Sortlar» «Golden» and the Şamaxı list; the only 4xx are the
+two intended refusals (409, 422), no other console error, no page overflow at 1280 or 390.
 
 ### BW8f3 - losses, moves, replant, fill, void (18 rows; drift #1, #5, #6, #11)
 
