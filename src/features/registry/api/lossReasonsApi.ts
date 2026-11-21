@@ -32,3 +32,14 @@ export function useLossReasonPickerQuery(farmId: string) {
     select: (reasons) => reasons.filter((reason) => reason.active),
   });
 }
+
+/**
+ * Every loss reason of an orchard, switched-off ones too (the picker's request): a written tree loss names a system
+ * reason by this row's label (BW8f1, D-f1), so the history does not depend on the stored text or the UI language.
+ */
+export function useLossReasonsQuery(farmId: string) {
+  return useQuery({
+    queryKey: catalogKeys.list(lossReasonsSource.segment, farmId),
+    queryFn: ({ signal }) => lossReasonsSource.api.list(farmId, signal),
+  });
+}

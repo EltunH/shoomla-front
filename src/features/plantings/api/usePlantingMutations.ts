@@ -11,7 +11,7 @@ import type {
   CreatePlantingRequest,
   CreateVarietyRequest,
   Planting,
-  PlantingLoss,
+  LossRef,
   ReopenSeasonRequest,
   ReplantRequest,
   SetHarvestWindowRequest,
@@ -165,7 +165,7 @@ export function useSetHarvestDoneMutation(farmId: string) {
 export function useVoidLossMutation(farmId: string) {
   const invalidate = useInvalidateFarmPlantings(farmId);
   return useMutation({
-    mutationFn: ({ loss, reason }: { loss: PlantingLoss; reason: string }) =>
+    mutationFn: ({ loss, reason }: { loss: LossRef; reason: string }) =>
       plantingsApi.voidLoss(loss.plantingId, loss.id, { farmId, reason }),
     // Also after a 404 / 409: the loss is gone or filled, the list on screen is out of date.
     onSettled: (_data, error) =>
@@ -178,7 +178,7 @@ export function useVoidLossMutation(farmId: string) {
 export function useReplantMutation(farmId: string) {
   const invalidate = useInvalidateFarmPlantings(farmId);
   return useMutation({
-    mutationFn: ({ loss, body }: { loss: PlantingLoss; body: Omit<ReplantRequest, 'farmId'> }) =>
+    mutationFn: ({ loss, body }: { loss: LossRef; body: Omit<ReplantRequest, 'farmId'> }) =>
       plantingsApi.replant(loss.plantingId, loss.id, { ...body, farmId }),
     onSuccess: invalidate,
   });
@@ -187,7 +187,7 @@ export function useReplantMutation(farmId: string) {
 export function useFillLossMutation(farmId: string) {
   const invalidate = useInvalidateFarmPlantings(farmId);
   return useMutation({
-    mutationFn: (loss: PlantingLoss) => plantingsApi.fill(loss.plantingId, loss.id, farmId),
+    mutationFn: (loss: LossRef) => plantingsApi.fill(loss.plantingId, loss.id, farmId),
     onSuccess: invalidate,
   });
 }

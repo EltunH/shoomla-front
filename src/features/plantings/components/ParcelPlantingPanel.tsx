@@ -165,7 +165,8 @@ function PlantingRow({
               </div>
             ))}
           </dl>
-          {stage && lifespan !== null && planting.currentAge !== null && (
+          {/* Without a lifespan (neither its own nor the product's) the row reads «—», no bar (BW8f1). */}
+          {stage && planting.currentAge !== null && (
             <>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-badge font-semibold text-muted">
@@ -180,21 +181,28 @@ function PlantingRow({
                   {planting.lifeStage && t(`plantings.card.stages.${planting.lifeStage}`)}
                 </span>
                 <span className="ms-auto text-[11px] text-subtle tnum">
-                  {planting.lifespanYears === null
-                    ? t('plantings.card.lifeStandard', {
-                        age: planting.currentAge,
-                        life: lifespan,
-                        product: productName,
-                      })
-                    : t('plantings.card.lifeCustom', { age: planting.currentAge, life: lifespan })}
+                  {lifespan === null
+                    ? '—'
+                    : planting.lifespanYears === null
+                      ? t('plantings.card.lifeStandard', {
+                          age: planting.currentAge,
+                          life: lifespan,
+                          product: productName,
+                        })
+                      : t('plantings.card.lifeCustom', {
+                          age: planting.currentAge,
+                          life: lifespan,
+                        })}
                 </span>
               </div>
-              <div className="h-1.5 overflow-hidden rounded-[5px] bg-divider">
-                <div
-                  className={cn('h-[7px] rounded-[5px]', stage.bar)}
-                  style={{ width: `${String(planting.lifePercent ?? 0)}%` }}
-                />
-              </div>
+              {lifespan !== null && planting.lifePercent !== null && (
+                <div className="h-1.5 overflow-hidden rounded-[5px] bg-divider">
+                  <div
+                    className={cn('h-[7px] rounded-[5px]', stage.bar)}
+                    style={{ width: `${String(planting.lifePercent)}%` }}
+                  />
+                </div>
+              )}
             </>
           )}
           {(onEdit ?? onLoss ?? onDelete) && (
@@ -304,10 +312,13 @@ function RowMap({
             {varietyName(planting.varietyId, planting.varietyName)}
           </span>
           <span className="text-[11px] text-subtle tnum">
-            {t('plantings.rowMap.legend', {
-              count: planting.rowsCount ?? 0,
-              rows: formatRowRanges(planting.rowRanges),
-            })}
+            {/* The row count is the backend's (AN-19, BR-39): «—» without it, never a count of the ranges here. */}
+            {planting.rowsCount === null
+              ? t('plantings.rowMap.legendUnknown', { rows: formatRowRanges(planting.rowRanges) })
+              : t('plantings.rowMap.legend', {
+                  count: planting.rowsCount,
+                  rows: formatRowRanges(planting.rowRanges),
+                })}
           </span>
         </div>
       ))}
@@ -407,15 +418,16 @@ export function ParcelPlantingPanel({
         <div className="min-w-0 flex-1">
           <h2 className="text-modal-title font-extrabold text-ink">{title}</h2>
           <p className="mt-[3px] text-label text-muted tnum">
-            {hasPlanting
-              ? t('plantings.panel.summary', {
-                  area,
-                  trees: summary
-                    ? t('plantings.panel.trees', { value: formatNumber(summary.liveTrees) })
-                    : '—',
-                  count: summary?.varietyCount ?? 0,
-                })
-              : t('plantings.panel.summaryEmpty', { area })}
+            {/* Trees and sorts are the summary read's (AN-13, AN-29): «—» while it is missing, not «0 sort». */}
+            {!hasPlanting
+              ? t('plantings.panel.summaryEmpty', { area })
+              : summary
+                ? t('plantings.panel.summary', {
+                    area,
+                    trees: t('plantings.panel.trees', { value: formatNumber(summary.liveTrees) }),
+                    count: summary.varietyCount,
+                  })
+                : t('plantings.panel.summaryUnknown', { area })}
           </p>
           <div className="mt-[7px] flex flex-wrap items-center gap-2">
             <MaturityChip summary={summary} />

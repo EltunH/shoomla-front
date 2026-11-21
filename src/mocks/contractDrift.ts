@@ -341,6 +341,26 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'pending',
     note: 'wizard step 4, the trellis material of a new kvartal as its own write after the create (BW8e3, AN-128, owner Q526 a): BR-41',
   },
+  {
+    op: 'GET /v1/plantings/{id}',
+    key: 'limit',
+    kind: 'query',
+    slice: 'pending',
+    note: 'the guard reads `GET /plantings/parcel-summary` as `{id}`: the Kvartallar list figures, read on every page (BW8f1, AN-13, AN-29, AN-30, AN-44); a failed read leaves «—»: BR-39',
+  },
+  {
+    op: 'GET /v1/plantings/{id}',
+    key: 'page',
+    kind: 'query',
+    slice: 'pending',
+    note: 'the guard reads `GET /plantings/parcel-summary` as `{id}`: the Kvartallar list figures, read on every page (BW8f1, AN-13, AN-29, AN-30, AN-44); a failed read leaves «—»: BR-39',
+  },
+  {
+    op: 'GET /v1/plantings/{id}/seasons',
+    kind: 'route',
+    slice: 'pending',
+    note: 'the season history of a planting in «Tarixçə» (BW8f1, AN-134); a failed read leaves the loss lines: BR-39',
+  },
   // BW8f: plantings
   {
     op: 'PUT /v1/parcels/{id}/maturity',
@@ -362,20 +382,6 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'leaves out `farmId`, the operation requires it',
   },
   {
-    op: 'GET /v1/plantings/{id}',
-    key: 'limit',
-    kind: 'query',
-    slice: 'BW8f',
-    note: 'sends `limit`, the operation does not declare it',
-  },
-  {
-    op: 'GET /v1/plantings/{id}',
-    key: 'page',
-    kind: 'query',
-    slice: 'BW8f',
-    note: 'sends `page`, the operation does not declare it',
-  },
-  {
     op: 'GET /v1/plantings/{id}/delete-check',
     kind: 'route',
     slice: 'BW8f',
@@ -389,12 +395,6 @@ export const contractDrift: readonly ContractDrift[] = [
   },
   {
     op: 'GET /v1/plantings/{id}/row-trees',
-    kind: 'route',
-    slice: 'BW8f',
-    note: 'not in the contract (AN-38)',
-  },
-  {
-    op: 'GET /v1/plantings/{id}/seasons',
     kind: 'route',
     slice: 'BW8f',
     note: 'not in the contract (AN-38)',

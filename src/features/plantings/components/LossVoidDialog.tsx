@@ -5,7 +5,7 @@ import { formatDateLong, formatNumber } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Input, Modal, toast } from '@/shared/ui';
 import { useVoidLossMutation } from '../api/usePlantingMutations';
-import type { PlantingLoss } from '../types';
+import type { LossRef } from '../types';
 
 /**
  * «İtki qeydi ləğv edilsin?» (map wiki/prototype/Plantings Loss Replant Logic.md §3, P:6696-6711, P:13654-13664): «Ləğv
@@ -19,7 +19,7 @@ export function LossVoidDialog({
   onClose,
 }: {
   farmId: string;
-  loss: PlantingLoss;
+  loss: LossRef;
   varietyName: string;
   onClose: () => void;
 }) {

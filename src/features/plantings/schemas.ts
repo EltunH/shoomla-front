@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { ApiSchemas } from '@/shared/api';
 import { VALIDATION_KEYS } from '@/shared/i18n';
 
 // Contract for /v1/plantings, /v1/seasons, /v1/varieties (backend 3.05 + PLAN-plantings; docs/design/PLANTINGS_SPEC.md
@@ -29,46 +30,73 @@ export const rowRangeSchema = z.object({
   treesPerRow: z.number().int().nullable().optional(),
 });
 
-export const plantingSchema = z.object({
+/**
+ * The planting figures the backend does not send yet: mock extras, absent = «—» (owner Q494 a, BW8f1). The name the
+ * sort had when the planting was written (BR-22, AN-280, owner Q450 a); the trees moved out and the trees lost without
+ * the moves (AN-293: the backend's `lostCount` adds the moves, owner Q532 b); the card's derived figures (BR-39: AN-27
+ * area, AN-28 age / stage / life %, AN-19 rows).
+ */
+type PlantingExtras = {
+  varietyName?: string | null | undefined;
+  movedCount?: number | undefined;
+  lossOnlyCount?: number | undefined;
+  currentAge: number | null;
+  lifeStage: 'YOUNG' | 'RISING' | 'PEAK' | 'DECLINING' | null;
+  lifePercent: number | null;
+  areaM2: number | null;
+  rowsCount: number | null;
+};
+
+const plantingShape = {
   id: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  farmId: z.string(),
   parcelId: z.string(),
   varietyId: z.string(),
-  /**
-   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-280, owner Q450 a): the variety's name when the planting was written
-   * (R-25); a deleted variety is no longer listed, so every reader of the planting shows this one. (inferred)
-   */
-  varietyName: z.string().nullable().optional(),
+  /** The sort's product. */
+  productId: z.string(),
   /** 1-based; null = the whole row. */
   sectionIndex: z.number().int().nullable(),
-  rowRanges: z.array(rowRangeSchema),
+  rowRanges: z.array(
+    z.object({
+      fromRow: z.number().int(),
+      toRow: z.number().int(),
+      /** Recorded trees per row; overrides the geometric estimate everywhere (R-16); null = not counted. */
+      treesPerRow: z.number().int().nullable(),
+    }),
+  ),
   plantDate: z.string(),
   /** Age at purchase, not the current age (PLANTINGS_SPEC P-21). */
   treeAge: z.number().int(),
-  lifespanYears: z.number().int().nullable(),
-  /** Product default, returned by the backend (PP:77). */
-  lifespanDefault: z.number().int().nullable(),
   mode: plantingModeSchema,
-  /** Gross trees, derived by the backend (`planting_tree_count`). (inferred) name. */
+  lifespanYears: z.number().int().nullable(),
+  /** The product's standard lifespan, shown when `lifespanYears` is null (PP:77); null when the product has none. */
+  lifespanDefault: z.number().int().nullable(),
+  /** The loss this planting replants. */
+  replantOfLossId: z.string().nullable(),
+  /** Recorded trees where counted, geometric elsewhere (R-16). */
   treeCount: z.number().int(),
-  /** Trees lost (losses only, moves not counted: P:8993). */
+  /** Every live loss added up, the moves included (BE planting.repo.ts:525-528). */
   lostCount: z.number().int(),
-  /** Trees moved to another parcel (AN-36, inferred name). */
-  movedCount: z.number().int().default(0),
   liveCount: z.number().int(),
-  // Figures the backend derives for the planting card (inferred names; null when the backend does not send them):
-  /** Current tree age in years, this year − plant year (AN-28). */
+  varietyName: z.string().nullable().optional(),
+  movedCount: z.number().int().optional(),
+  lossOnlyCount: z.number().int().optional(),
   currentAge: z.number().int().nullable().default(null),
-  /** Productive life stage of the current age (AN-28, P:8848-8851). */
+  /** Productive life stage of the current age (P:8848-8851). */
   lifeStage: z.enum(['YOUNG', 'RISING', 'PEAK', 'DECLINING']).nullable().default(null),
-  /** Current age / lifespan, whole percent capped at 100 (AN-28). */
+  /** Current age / lifespan, whole percent capped at 100. */
   lifePercent: z.number().int().nullable().default(null),
-  /** Planted area in m² (AN-27). */
+  /** Planted area in m². */
   areaM2: z.number().int().nullable().default(null),
-  /** Rows this planting covers (AN-19). */
+  /** Rows this planting covers. */
   rowsCount: z.number().int().nullable().default(null),
-  createdAt: z.string(),
-  updatedAt: z.string(),
-});
+};
+
+/** GET /v1/plantings: openapi `PlantingResponseDTO` + the extras above (BW8f1). */
+export const plantingSchema: z.ZodType<ApiSchemas['PlantingResponseDTO'] & PlantingExtras> =
+  z.object(plantingShape);
 
 /**
  * GET /v1/plantings/parcel-summary?farmId=: per-parcel figures of the panel header and the list (AN-13 live trees,
@@ -224,30 +252,31 @@ export const replantCheckSchema = z.object({
   blocked: z.boolean(),
 });
 
-/** Loss row on the planting card (S5:37). (inferred) names: lossDate, fromRow, toRow. */
-export const plantingLossSchema = z.object({
+/**
+ * A loss of the planting card: openapi `PlantingLossResponseDTO` (BW8f1). `reason` is the text as written; a system
+ * reason is shown by its `lossReasonId` row's label (D-f1). A move is a loss with `movedToPlantingId` (Y-08: no Ziyan).
+ */
+export const plantingLossSchema: z.ZodType<ApiSchemas['PlantingLossResponseDTO']> = z.object({
   id: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
   plantingId: z.string(),
   qty: z.number().int(),
   reason: z.string(),
+  lossReasonId: z.string().nullable(),
   lossDate: z.string(),
   fromRow: z.number().int().nullable(),
   toRow: z.number().int().nullable(),
-  /**
-   * «Yeri doldurulub»: set by replant (the new planting) or by a manual fill (PP:73-74). (inferred) names, so a
-   * missing key reads as "not filled" instead of failing the whole card.
-   */
-  filledByPlantingId: z.string().nullable().default(null),
-  filledOn: z.string().nullable().default(null),
-  /** Set when the trees were moved, not lost (AN-36, inferred name): no Ziyan, not in `lostCount`. */
-  movedToParcelId: z.string().nullable().default(null),
-  createdAt: z.string(),
+  /** «Yeri doldurulub»: the replant that filled the place; null with `filledOn` set = marked by hand (PP:73-74). */
+  filledByPlantingId: z.string().nullable(),
+  filledOn: z.string().nullable(),
+  movedToPlantingId: z.string().nullable(),
 });
 
-/** GET /v1/plantings/{id}: the planting with its losses (PP:70). */
-export const plantingCardSchema = plantingSchema.extend({
-  losses: z.array(plantingLossSchema),
-});
+/** GET /v1/plantings/{id}: openapi `PlantingDetailResponseDTO`, the planting with its live losses by date (PP:70). */
+export const plantingCardSchema: z.ZodType<
+  ApiSchemas['PlantingDetailResponseDTO'] & PlantingExtras
+> = z.object({ ...plantingShape, losses: z.array(plantingLossSchema) });
 
 /** GET /v1/seasons: one season per (orchard, product); endOn null = open (PP:52). */
 export const seasonSchema = z.object({

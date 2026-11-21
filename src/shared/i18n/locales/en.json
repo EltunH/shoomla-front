@@ -1906,6 +1906,7 @@
       "title": "{{product}} · {{label}}",
       "summary": "{{area}} · {{trees}} · {{count}} varieties",
       "summaryEmpty": "{{area}} · — · no planting",
+      "summaryUnknown": "{{area}} · — · — varieties",
       "close": "Close",
       "back": "‹ {{Term}} list",
       "tabs": {
@@ -1924,6 +1925,7 @@
     },
     "card": {
       "lossBadge": "− {{count}} lost",
+      "treesBadge": "− {{count}} trees",
       "plantDate": "Planting date",
       "treeAge": "Tree age",
       "years": "{{count}} yr",
@@ -1950,6 +1952,7 @@
     "history": {
       "empty": "No history yet — when the first season closes, yield, income and plan/actual collect here; losses show here too.",
       "loss": "{{qty}} trees · {{reason}}",
+      "moved": "{{qty}} trees · Moved",
       "rows": "rows {{rows}}",
       "replant": "Replant",
       "replantHint": "Replant the same variety in place of this loss — the old record stays in the history",
@@ -2124,6 +2127,7 @@
       "axisStart": "row 1",
       "axisEnd": "row {{n}}",
       "legend": "{{count}} rows · {{rows}}",
+      "legendUnknown": "— rows · {{rows}}",
       "noteMixed": "The strip is to scale — the exact row→variety match is kept in the Orchards & Land structure.",
       "noteSingle": "All rows are one variety. The row→variety match is kept in the Orchards & Land structure.",
       "openLand": "Open row by row in Orchards & Land ›"

@@ -13,6 +13,7 @@ import {
   groupRanges,
   LIFESPAN_DEFAULTS,
   liveOnRows,
+  lossDto,
   moveRanges,
   parcelSummary,
   plantingKpis,
@@ -197,7 +198,7 @@ const cardOf = (id: string, farmId: string | null) => {
   if (!found) return null;
   return {
     ...withCounts(found.record, found.parcel, db.losses),
-    losses: db.losses.filter((loss) => loss.plantingId === id),
+    losses: db.losses.filter((loss) => loss.plantingId === id).map(lossDto),
   };
 };
 
@@ -766,34 +767,38 @@ export const plantingsHandlers = [
     const { farmId, saveReason, ...typed } = body.data;
     // A typed reason reuses the catalogue reason with the same folded name, on or off (P:13650 compares the active
     // ones case-insensitively; owner Q211 a, planned: no twin), else it joins the orchard's catalogue.
-    const known = saveReason ? lossReasonByText(farmId, typed.reason) : undefined;
+    // A picked reason arrives as its stored text (until BW8f3 sends `lossReasonId`): the loss keeps the row's id.
+    const known = lossReasonByText(farmId, typed.reason);
     const fields = { ...typed, reason: known ? lossReasonText(known) : typed.reason };
+    const now = new Date().toISOString();
+    const joined =
+      saveReason && !known
+        ? {
+            id: `lr-${crypto.randomUUID()}`,
+            createdAt: now,
+            updatedAt: now,
+            farmId,
+            systemKey: null,
+            name: fields.reason,
+            active: true,
+          }
+        : null;
     db.losses = [
       ...db.losses,
       {
         ...fields,
         id: `ls-${crypto.randomUUID()}`,
         plantingId: card.id,
+        lossReasonId: (known ?? joined)?.id ?? null,
         filledByPlantingId: null,
         filledOn: null,
         movedToParcelId: null,
-        createdAt: new Date().toISOString(),
+        movedToPlantingId: null,
+        createdAt: now,
+        updatedAt: now,
       },
     ];
-    if (saveReason && !known) {
-      db.lossReasons = [
-        ...db.lossReasons,
-        {
-          id: `lr-${crypto.randomUUID()}`,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          farmId,
-          systemKey: null,
-          name: fields.reason,
-          active: true,
-        },
-      ];
-    }
+    if (joined) db.lossReasons = [...db.lossReasons, joined];
     return ok(cardOf(card.id, farmId), 201);
   }),
 
@@ -833,6 +838,7 @@ export const plantingsHandlers = [
       parcelId: target.id,
       sectionIndex: null,
       rowRanges: moveRanges(target, targetFromRow, targetToRow, qty),
+      replantOfLossId: null,
       createdAt: now,
       updatedAt: now,
     };
@@ -844,13 +850,16 @@ export const plantingsHandlers = [
         plantingId: found.record.id,
         qty,
         reason: 'Köçürüldü',
+        lossReasonId: null,
         lossDate: moveDate,
         fromRow,
         toRow,
         filledByPlantingId: null,
         filledOn: null,
         movedToParcelId: target.id,
+        movedToPlantingId: created.id,
         createdAt: now,
+        updatedAt: now,
       },
     ];
     return ok(withCounts(created, target, db.losses), 201);
@@ -931,6 +940,7 @@ export const plantingsHandlers = [
       treeAge: 1,
       lifespanYears: null,
       mode: 'RETROSPECTIVE' as const,
+      replantOfLossId: loss.id,
       createdAt: now,
       updatedAt: now,
     };

@@ -1906,6 +1906,7 @@
       "title": "{{product}} · {{label}}",
       "summary": "{{area}} · {{trees}} · {{count}} sort",
       "summaryEmpty": "{{area}} · — · əkmə yoxdur",
+      "summaryUnknown": "{{area}} · — · — sort",
       "close": "Bağla",
       "back": "‹ {{Term}} siyahısı",
       "tabs": {
@@ -1924,6 +1925,7 @@
     },
     "card": {
       "lossBadge": "− {{count}} itki",
+      "treesBadge": "− {{count}} ağac",
       "plantDate": "Əkim tarixi",
       "treeAge": "Ağacın yaşı",
       "years": "{{count}} il",
@@ -1950,6 +1952,7 @@
     "history": {
       "empty": "Tarixçə hələ yoxdur — ilk mövsüm bağlananda məhsul, gəlir və plan/fakt burada yığılacaq; itkilər də burada görünür.",
       "loss": "{{qty}} ağac · {{reason}}",
+      "moved": "{{qty}} ağac · Köçürüldü",
       "rows": "cərgə {{rows}}",
       "replant": "Yenidən əkin",
       "replantHint": "Bu itkinin yerinə eyni sortla yenidən əkin — köhnə qeyd tarixçədə qalır",
@@ -2124,6 +2127,7 @@
       "axisStart": "cərgə 1",
       "axisEnd": "cərgə {{n}}",
       "legend": "{{count}} cərgə · {{rows}}",
+      "legendUnknown": "— cərgə · {{rows}}",
       "noteMixed": "Zolaq miqyaslıdır — dəqiq cərgə→sort uyğunluğu Bağlar & Torpaq strukturunda saxlanır.",
       "noteSingle": "Bütün cərgələr eyni sortdandır. Cərgə→sort uyğunluğu Bağlar & Torpaq strukturunda saxlanır.",
       "openLand": "Bağlar & Torpaqda cərgə-cərgə aç ›"

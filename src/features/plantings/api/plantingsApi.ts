@@ -3,6 +3,7 @@ import {
   apiCommand,
   apiRequest,
   farmScopeQuery,
+  isApiError,
   queryRoots,
   signalOption,
 } from '@/shared/api';
@@ -40,6 +41,13 @@ import type {
 } from '../types';
 
 const id = (value: string) => encodeURIComponent(value);
+
+/**
+ * A failed read of a route the backend does not have yet (BR-39: the parcel summary, the KPIs, the season history):
+ * 404, or 422 where the backend's id pipe meets the word in `/plantings/{id}` (BW8f1). The reader shows «—».
+ */
+export const isNoRoute = (error: unknown) =>
+  isApiError(error) && (error.status === 404 || error.status === 422);
 
 export const plantingKeys = {
   all: queryRoots.plantings,

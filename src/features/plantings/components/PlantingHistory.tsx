@@ -1,6 +1,7 @@
 import { useQueries } from '@tanstack/react-query';
 import { Sprout, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { lossReasonName, useLossReasonsQuery } from '@/features/registry';
 import { cn } from '@/shared/lib/cn';
 import {
   formatDate,
@@ -11,7 +12,7 @@ import {
   formatTons,
 } from '@/shared/lib/format';
 import { ErrorState, Skeleton } from '@/shared/ui';
-import { plantingKeys, plantingsApi } from '../api/plantingsApi';
+import { isNoRoute, plantingKeys, plantingsApi } from '../api/plantingsApi';
 import { usePlantingCardQuery } from '../api/usePlantingQueries';
 import { lossRows } from '../format';
 import type { Planting, PlantingLoss, PlantingSeason } from '../types';
@@ -79,8 +80,14 @@ function PlantingLosses({
 }) {
   const { t } = useTranslation();
   const card = usePlantingCardQuery(farmId, planting.id);
+  const reasons = useLossReasonsQuery(farmId);
   if (card.isPending) return <Skeleton className="h-4 w-2/3" />;
   if (card.isError) return <ErrorState error={card.error} onRetry={() => void card.refetch()} />;
+  // A system reason by its row's label (D-f1); a user reason, an unknown id or none by the text it was written with.
+  const reasonOf = (loss: PlantingLoss) => {
+    const row = reasons.data?.find((item) => item.id === loss.lossReasonId);
+    return row && row.systemKey !== null ? lossReasonName(row, t) : loss.reason;
+  };
   return (
     <ul className="flex flex-col gap-1">
       {card.data.losses.map((loss) => (
@@ -89,7 +96,13 @@ function PlantingLosses({
           className="flex flex-wrap items-center gap-x-3 gap-y-1 text-label text-ink-3 tnum"
         >
           <span className="font-semibold text-ink-2">
-            {t('plantings.history.loss', { qty: formatNumber(loss.qty), reason: loss.reason })}
+            {/* A move is a loss with `movedToPlantingId`: the app's own text, not the stored one (Y-08, P:13644). */}
+            {loss.movedToPlantingId === null
+              ? t('plantings.history.loss', {
+                  qty: formatNumber(loss.qty),
+                  reason: reasonOf(loss),
+                })
+              : t('plantings.history.moved', { qty: formatNumber(loss.qty) })}
           </span>
           {loss.fromRow !== null && (
             <span>{t('plantings.history.rows', { rows: lossRows(loss) })}</span>
@@ -104,7 +117,7 @@ function PlantingLosses({
           {onReplant &&
             loss.filledOn === null &&
             loss.fromRow !== null &&
-            loss.movedToParcelId === null && (
+            loss.movedToPlantingId === null && (
               <button
                 type="button"
                 onClick={() => onReplant(loss)}
@@ -116,7 +129,7 @@ function PlantingLosses({
               </button>
             )}
           {/* A wrong loss is voided while it is not filled (P:723 `!L.filledBy`); a move is not a loss (AN-36). */}
-          {onVoid && loss.filledOn === null && loss.movedToParcelId === null && (
+          {onVoid && loss.filledOn === null && loss.movedToPlantingId === null && (
             <button
               type="button"
               onClick={() => onVoid(loss)}
@@ -161,56 +174,62 @@ export function PlantingHistory({
     })),
   });
   if (seasons.some((query) => query.isPending)) return <Skeleton className="h-16" />;
-  const failed = seasons.find((query) => query.isError);
-  if (failed) return <ErrorState error={failed.error} onRetry={() => void failed.refetch()} />;
+  // The season history is a read the backend lacks (AN-134, BR-39): its 404 / 422 is no history; another failure shows
+  // its error above the loss lines, which stay (BW8f1).
+  const failed = seasons.find((query) => query.isError && !isNoRoute(query.error));
+  const error = failed && <ErrorState error={failed.error} onRetry={() => void failed.refetch()} />;
 
+  // `lostCount` adds the moves too (backend), so a planting with only a move is listed.
   const items = plantings
     .map((planting, index) => ({ planting, seasons: seasons[index]?.data ?? [] }))
-    .filter(
-      ({ planting, seasons: list }) =>
-        list.length > 0 || planting.lostCount > 0 || planting.movedCount > 0,
-    );
+    .filter(({ planting, seasons: list }) => list.length > 0 || planting.lostCount > 0);
   if (items.length === 0) {
     return (
-      <p className="rounded-[10px] border border-hairline bg-canvas px-[13px] py-[11px] text-label leading-[1.55] text-muted">
-        {t('plantings.history.empty')}
-      </p>
+      <>
+        {error}
+        <p className="rounded-[10px] border border-hairline bg-canvas px-[13px] py-[11px] text-label leading-[1.55] text-muted">
+          {t('plantings.history.empty')}
+        </p>
+      </>
     );
   }
   return (
-    <ul className="flex flex-col gap-3">
-      {items.map(({ planting, seasons: list }) => {
-        const badge = lossBadge(planting);
-        return (
-          <li key={planting.id} className="flex flex-col gap-2">
-            <p className="flex flex-wrap items-center gap-2">
-              <span className="text-body font-bold">
-                {varietyName(planting.varietyId, planting.varietyName)}
-              </span>
-              {badge && (
-                <span className="rounded-md bg-danger-soft px-[7px] py-px text-caption font-bold text-danger-strong tnum">
-                  {badge}
+    <>
+      {error}
+      <ul className="flex flex-col gap-3">
+        {items.map(({ planting, seasons: list }) => {
+          const badge = lossBadge(planting);
+          return (
+            <li key={planting.id} className="flex flex-col gap-2">
+              <p className="flex flex-wrap items-center gap-2">
+                <span className="text-body font-bold">
+                  {varietyName(planting.varietyId, planting.varietyName)}
                 </span>
+                {badge && (
+                  <span className="rounded-md bg-danger-soft px-[7px] py-px text-caption font-bold text-danger-strong tnum">
+                    {badge}
+                  </span>
+                )}
+              </p>
+              {list.length > 0 && (
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2">
+                  {list.map((season) => (
+                    <SeasonCard key={season.year} season={season} />
+                  ))}
+                </div>
               )}
-            </p>
-            {list.length > 0 && (
-              <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2">
-                {list.map((season) => (
-                  <SeasonCard key={season.year} season={season} />
-                ))}
-              </div>
-            )}
-            {(planting.lostCount > 0 || planting.movedCount > 0) && (
-              <PlantingLosses
-                farmId={farmId}
-                planting={planting}
-                onReplant={onReplant}
-                onVoid={onVoid}
-              />
-            )}
-          </li>
-        );
-      })}
-    </ul>
+              {planting.lostCount > 0 && (
+                <PlantingLosses
+                  farmId={farmId}
+                  planting={planting}
+                  onReplant={onReplant}
+                  onVoid={onVoid}
+                />
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }

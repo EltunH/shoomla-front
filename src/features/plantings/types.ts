@@ -30,6 +30,11 @@ export type PlantingMode = z.infer<typeof plantingModeSchema>;
 export type Planting = z.infer<typeof plantingSchema>;
 export type PlantingLoss = z.infer<typeof plantingLossSchema>;
 export type PlantingCard = z.infer<typeof plantingCardSchema>;
+/** What the replant, fill and void dialogs read of a loss: the planting card's or the land row detail's (BW8f1). */
+export type LossRef = Pick<
+  PlantingLoss,
+  'id' | 'plantingId' | 'qty' | 'reason' | 'lossDate' | 'fromRow' | 'toRow'
+>;
 export type Season = z.infer<typeof seasonSchema>;
 export type PlantingFormValues = z.infer<typeof plantingFormSchema>;
 export type LossFormValues = z.infer<typeof lossFormSchema>;

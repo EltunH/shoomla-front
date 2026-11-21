@@ -8,14 +8,14 @@ import { Button, Input, Modal, Skeleton, toast } from '@/shared/ui';
 import { useFillLossMutation, useReplantMutation } from '../api/usePlantingMutations';
 import { useReplantCheckQuery } from '../api/usePlantingQueries';
 import { lossRows, todayIso } from '../format';
-import type { PlantingLoss } from '../types';
+import type { LossRef } from '../types';
 
 const LABEL = 'flex flex-col gap-[5px] text-label font-semibold text-ink-2';
 const ERROR = 'text-[11.5px] font-semibold text-danger';
 
 type ReplantDialogProps = {
   farmId: string;
-  loss: PlantingLoss;
+  loss: LossRef;
   varietyName: string;
   parcelName: string;
   onClose: () => void;

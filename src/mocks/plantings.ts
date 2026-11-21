@@ -19,19 +19,36 @@ import { parcelRows } from './land';
 // What the backend computes in SQL (planting_tree_count, live = recorded - losses; PP:45, PP:70) and its R-15 /
 // R-17 checks, reproduced for the mock only. App code never does this: it renders the API figures.
 
-/** Stored planting: the derived counts are added on read. */
+/**
+ * Stored planting: the derived counts, the orchard and the product (the parcel's) are added on read; a range keeps its
+ * `treesPerRow` only when counted (the read answers null).
+ */
 export type PlantingRecord = Omit<
   Planting,
+  | 'farmId'
+  | 'productId'
+  | 'replantOfLossId'
+  | 'rowRanges'
   | 'treeCount'
   | 'lostCount'
   | 'movedCount'
+  | 'lossOnlyCount'
   | 'liveCount'
   | 'currentAge'
   | 'lifeStage'
   | 'lifePercent'
   | 'areaM2'
   | 'rowsCount'
->;
+> & { rowRanges: RowRange[]; replantOfLossId?: string | null };
+
+/**
+ * Stored loss: openapi `PlantingLossResponseDTO` + the kvartal the trees went to, which the land row detail still reads
+ * (`movedToParcelId`, BW8e); the plantings reads answer the DTO only (`lossDto`).
+ */
+export type LossRecord = PlantingLoss & { movedToParcelId: string | null };
+
+/** The loss as the plantings endpoints answer it (BW8f1). */
+export const lossDto = ({ movedToParcelId: _parcel, ...loss }: LossRecord): PlantingLoss => loss;
 
 // Prototype sort colours (`sortColors`, P:7843), else its hash palette (`sortColorOf`, P:7952).
 const SORT_COLORS: Record<string, string> = {
@@ -299,20 +316,23 @@ export function seedPlantings(): PlantingRecord[] {
 }
 
 // PLANTINGS_SPEC 7.3 (backend test example "150 @ 60-62", PP:46).
-export function seedLosses(): PlantingLoss[] {
+export function seedLosses(): LossRecord[] {
   return [
     {
       id: 'ls-e2-1',
       plantingId: 'e2',
       qty: 150,
       reason: 'Quruma',
+      lossReasonId: 'lr-f1-dried_out',
       lossDate: '2026-07-22',
       fromRow: 60,
       toRow: 62,
       filledByPlantingId: null,
       filledOn: null,
       movedToParcelId: null,
+      movedToPlantingId: null,
       createdAt: '2026-07-22T09:00:00.000Z',
+      updatedAt: '2026-07-22T09:00:00.000Z',
     },
     // Rows already taken again by another planting: replant answers 409 (FULL_ROWS_LOSSES).
     {
@@ -320,13 +340,16 @@ export function seedLosses(): PlantingLoss[] {
       plantingId: 'e3',
       qty: 20,
       reason: 'Şaxta / dolu',
+      lossReasonId: 'lr-f1-frost_hail',
       lossDate: '2026-04-02',
       fromRow: 10,
       toRow: 10,
       filledByPlantingId: null,
       filledOn: null,
       movedToParcelId: null,
+      movedToPlantingId: null,
       createdAt: '2026-04-02T09:00:00.000Z',
+      updatedAt: '2026-04-02T09:00:00.000Z',
     },
     // Every tree of e-s2 (4 rows × 30): its sort leaves the land list text, its colour stays on the band (B12b B-14).
     {
@@ -334,13 +357,16 @@ export function seedLosses(): PlantingLoss[] {
       plantingId: 'e-s2',
       qty: 120,
       reason: 'Quruma',
+      lossReasonId: 'lr-f4-dried_out',
       lossDate: '2026-06-10',
       fromRow: 13,
       toRow: 16,
       filledByPlantingId: null,
       filledOn: null,
       movedToParcelId: null,
+      movedToPlantingId: null,
       createdAt: '2026-06-10T09:00:00.000Z',
+      updatedAt: '2026-06-10T09:00:00.000Z',
     },
   ];
 }
@@ -551,7 +577,7 @@ export function previewRows(
   ranges: PreviewRangeFull[],
   others: PlantingRecord[],
   /** Losses of the parcel's plantings, for the live trees of a needCnt / overCap row (P:13369-13376). */
-  losses: PlantingLoss[] = [],
+  losses: LossRecord[] = [],
   /** Every planting, to find a loss's planting (the edited one too, as the prototype does). */
   plantings: PlantingRecord[] = others,
 ) {
@@ -701,7 +727,7 @@ function previewChecks(input: {
   parcel: Parcel;
   sectionIndex: number | null;
   others: PlantingRecord[];
-  losses: PlantingLoss[];
+  losses: LossRecord[];
   plantings: PlantingRecord[];
   rows: {
     needCount: Set<number>;
@@ -881,16 +907,13 @@ function lifeStageOf(age: number): LifeStage {
   return 'DECLINING';
 }
 
-export function withCounts(
-  record: PlantingRecord,
-  parcel: Parcel,
-  losses: PlantingLoss[],
-): Planting {
+export function withCounts(record: PlantingRecord, parcel: Parcel, losses: LossRecord[]): Planting {
   const treeCount = grossTrees(record, parcel);
   const own = losses.filter((loss) => loss.plantingId === record.id);
-  const sum = (items: PlantingLoss[]) => items.reduce((total, loss) => total + loss.qty, 0);
-  const lostCount = sum(own.filter((loss) => loss.movedToParcelId === null));
-  const movedCount = sum(own.filter((loss) => loss.movedToParcelId !== null));
+  const sum = (items: LossRecord[]) => items.reduce((total, loss) => total + loss.qty, 0);
+  // The backend adds every live loss, the moves too (planting.repo.ts:525-528); the split is the AN-293 extra.
+  const lostCount = sum(own);
+  const movedCount = sum(own.filter((loss) => loss.movedToPlantingId !== null));
   const rows = rowsOf(record.rowRanges);
   const currentAge = thisYear() - Number(record.plantDate.slice(0, 4));
   const lifespan = record.lifespanYears ?? record.lifespanDefault ?? 25;
@@ -901,10 +924,19 @@ export function withCounts(
   );
   return {
     ...record,
+    farmId: parcel.farmId,
+    productId: parcel.productId,
+    replantOfLossId: record.replantOfLossId ?? null,
+    rowRanges: record.rowRanges.map((range) => ({
+      fromRow: range.fromRow,
+      toRow: range.toRow,
+      treesPerRow: range.treesPerRow ?? null,
+    })),
     treeCount,
     lostCount,
     movedCount,
-    liveCount: treeCount - lostCount - movedCount,
+    lossOnlyCount: lostCount - movedCount,
+    liveCount: treeCount - lostCount,
     currentAge,
     lifeStage: lifeStageOf(currentAge),
     lifePercent: Math.min(100, Math.round((currentAge / lifespan) * 100)),
@@ -918,7 +950,7 @@ export function withCounts(
  * minus its losses and moves (`ekmeTreesOf`, P:7979-7981); the parcel is below its capacity when live <
  * round(capacity × 0.98) (P:10680), the rule that shows «tutum ≈N» next to the live figure (owner Q394 b).
  */
-export function treeFiguresOf(parcel: Parcel, records: PlantingRecord[], losses: PlantingLoss[]) {
+export function treeFiguresOf(parcel: Parcel, records: PlantingRecord[], losses: LossRecord[]) {
   const liveTreeCount = records
     .filter((record) => record.parcelId === parcel.id)
     .reduce((sum, record) => sum + withCounts(record, parcel, losses).liveCount, 0);
@@ -934,7 +966,7 @@ export function treeFiguresOf(parcel: Parcel, records: PlantingRecord[], losses:
 export function parcelVarietyOverlay(
   parcel: Parcel,
   records: PlantingRecord[],
-  losses: PlantingLoss[],
+  losses: LossRecord[],
 ): Pick<Parcel, 'liveVarieties' | 'varietyBand'> {
   const rowColors: (string | null)[] = Array.from({ length: parcel.rowCount }, () => null);
   const names: string[] = [];
@@ -962,7 +994,7 @@ export function parcelVarietyOverlay(
 export function liveOnRows(
   record: PlantingRecord,
   parcel: Parcel,
-  losses: PlantingLoss[],
+  losses: LossRecord[],
   fromRow: number,
   toRow: number,
 ) {
@@ -991,7 +1023,7 @@ export function liveOnRows(
 export function varietyFinder(
   parcels: Parcel[],
   records: PlantingRecord[],
-  losses: PlantingLoss[],
+  losses: LossRecord[],
   variety: string | null,
 ) {
   const nameOf = (record: PlantingRecord) =>
@@ -1047,7 +1079,7 @@ export function varietyFinder(
  * order, live trees, capacity, the trees lost or moved off it (a refilled loss still counts) and its state; the rows no
  * planting touches (dead ones included); the sections no planting touches (one whole-row planting anywhere covers all).
  */
-export function parcelRowList(parcel: Parcel, records: PlantingRecord[], losses: PlantingLoss[]) {
+export function parcelRowList(parcel: Parcel, records: PlantingRecord[], losses: LossRecord[]) {
   const own = records.filter((record) => record.parcelId === parcel.id);
   const groups = parcelRows(parcel);
   const rows = Array.from({ length: parcel.rowCount }, (_, index) => {
@@ -1102,7 +1134,7 @@ export function parcelRowList(parcel: Parcel, records: PlantingRecord[], losses:
 export function parcelRowDetail(
   parcel: Parcel,
   records: PlantingRecord[],
-  losses: PlantingLoss[],
+  losses: LossRecord[],
   row: number,
 ) {
   const group = parcelRows(parcel).find((item) => row >= item.fromRow && row <= item.toRow);

@@ -34,13 +34,16 @@ const lossRecord = (plantingId: string, reason: string) => ({
   plantingId,
   qty: 1,
   reason,
+  lossReasonId: null,
   lossDate: '2026-08-01',
   fromRow: null,
   toRow: null,
   filledByPlantingId: null,
   filledOn: null,
   movedToParcelId: null,
+  movedToPlantingId: null,
   createdAt: '2026-08-01T09:00:00.000Z',
+  updatedAt: '2026-08-01T09:00:00.000Z',
 });
 
 /** Quba: «Külək» (on, free), «Dolu» (off). */
