@@ -118,7 +118,6 @@ export function useReplantCheckQuery(farmId: string, plantingId: string, lossId:
   });
 }
 
-/** «yığım bitdi» marks, windows and parcel maturity of an open season (AN-43, AN-44). */
 /** The close dialog's checks (AN-140); the last answer stays while another end date is asked. */
 export function useCloseChecksQuery(farmId: string, seasonId: string, endOn: string | null) {
   return useQuery({
@@ -128,6 +127,15 @@ export function useCloseChecksQuery(farmId: string, seasonId: string, endOn: str
   });
 }
 
+/** The kvartals of a season with their bearing years (Z-09 b, owner Q534 a). */
+export function useSeasonParcelsQuery(farmId: string, seasonId: string) {
+  return useQuery({
+    queryKey: plantingKeys.seasonParcels(farmId, seasonId),
+    queryFn: ({ signal }) => plantingsApi.seasonParcels(farmId, seasonId, signal),
+  });
+}
+
+/** Windows, «hazır N / M» and the young cost of an open season (pending, BR-39, AN-141). */
 export function useSeasonStatusQuery(farmId: string, seasonId: string) {
   return useQuery({
     queryKey: plantingKeys.seasonStatus(farmId, seasonId),

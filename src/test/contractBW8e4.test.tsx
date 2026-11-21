@@ -311,11 +311,11 @@ describe('E4-5 .. E4-8 other modules’ routes', () => {
     expect(screen.getByRole('button', { name: t('land.detail.edit') })).toBeEnabled();
   });
 
-  test('E4-8 the bearing year still writes `PUT /parcels/{id}/maturity` (entry #19 is BW8f, D-e1)', async () => {
-    expect(contractDrift.find((entry) => entry.op === 'PUT /v1/parcels/{id}/maturity')?.slice).toBe(
-      'BW8f',
-    );
-    const writes = recordRequests('PUT', /\/v1\/parcels\/[^/]+\/maturity$/);
+  test('E4-8 the bearing year writes `PATCH /seasons/{id}/parcels/{parcelId}` (entry #19 removed by BW8f4, D-e1, owner Q535 a)', async () => {
+    expect(
+      contractDrift.find((entry) => entry.op === 'PUT /v1/parcels/{id}/maturity'),
+    ).toBeUndefined();
+    const writes = recordRequests('PATCH', /\/v1\/seasons\/[^/]+\/parcels\/[^/]+$/);
     signInAs('sahib@shoomla.az');
     const { user } = renderApp(MODULE_PATHS.plantings);
     await user.click(await screen.findByRole('button', { name: t('plantings.season.manage') }));

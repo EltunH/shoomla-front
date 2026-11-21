@@ -10,7 +10,6 @@ import type {
   RowRange,
   Season,
   SeasonMaya,
-  SeasonStatusDetail,
   Variety,
 } from '@/features/plantings';
 import { PRODUCTS, seedProductName, STAMP } from './fixtures';
@@ -382,17 +381,21 @@ export const FULL_ROWS_LOSSES = new Set(['ls-e3-1']);
  */
 export const PARTLY_FREE_LOSSES: Record<string, number> = { 'ls-e2-1': 140 };
 
+/** A stored season: the backend's `harvestDone[]` is added on read from the marks store (`seasonDto`, BW8f4). */
+export type SeasonRecord = Omit<Season, 'harvestDone'>;
+
 // PLANTINGS_SPEC 7.4: one open season per (orchard, product) from 1 January (PP:52), plus one closed apple season of
 // 2025 so the archive and reopen have something to show.
-export function seedSeasons(): Season[] {
+export function seedSeasons(): SeasonRecord[] {
   const season = (
     id: string,
     farmId: string,
     productId: string,
     startOn: string,
     endOn: string | null = null,
-  ): Season => ({
+  ): SeasonRecord => ({
     id,
+    createdAt: STAMP,
     farmId,
     productId,
     productName: seedProductName(productId),
@@ -1373,6 +1376,53 @@ export function seedSeasonMarks(): SeasonMarks {
 export const harvestDoneOn = (marks: SeasonMarks, seasonId: string, varietyId: string) =>
   marks.done.get(doneKey(seasonId, varietyId)) ?? null;
 
+/** openapi `SeasonResponseDTO.harvestDone`: the marked varieties of a season, from the same store the Maya reads. */
+export const harvestDoneOf = (marks: SeasonMarks, seasonId: string) =>
+  [...marks.done].flatMap(([key, doneOn]) => {
+    const [season, varietyId] = key.split('|');
+    return season === seasonId && varietyId && doneOn ? [{ varietyId, doneOn }] : [];
+  });
+
+/** A stored season as `GET /v1/seasons` answers it: the DTO plus the BR extras (product name, closed by / at / why). */
+export const seasonDto = (season: SeasonRecord, marks: SeasonMarks): Season => ({
+  ...season,
+  harvestDone: harvestDoneOf(marks, season.id),
+});
+
+/**
+ * `GET /v1/seasons/{id}/parcels` (Z-09 b): the live parcels of the season's product in their order, the first planting
+ * year, the bearing year in force (the owner's or the first planting year + 2), whether the owner set it, whether the
+ * season finds the parcel young, and the parcel's token.
+ */
+export function seasonParcels(
+  season: SeasonRecord,
+  parcels: Parcel[],
+  records: PlantingRecord[],
+  overrides: Map<string, number>,
+) {
+  const year = Number(season.startOn.slice(0, 4));
+  return parcels
+    .filter(
+      (parcel) =>
+        parcel.farmId === season.farmId &&
+        parcel.productId === season.productId &&
+        parcel.status === 'ACTIVE',
+    )
+    .toSorted((a, b) => (a.position ?? Infinity) - (b.position ?? Infinity))
+    .map((parcel, index) => {
+      const maturity = maturityOf(parcel.id, records, overrides, year);
+      return {
+        parcelId: parcel.id,
+        position: parcel.position ?? index + 1,
+        plantYear: maturity.plantYear,
+        bearingYear: maturity.matureFrom,
+        ownerSet: maturity.matureSource === 'MANUAL',
+        young: maturity.maturity === 'YOUNG',
+        updatedAt: parcel.updatedAt,
+      };
+    });
+}
+
 export function setHarvestDone(
   marks: SeasonMarks,
   seasonId: string,
@@ -1383,7 +1433,7 @@ export function setHarvestDone(
 }
 
 export function seasonStatus(
-  season: Season,
+  season: SeasonRecord,
   parcels: Parcel[],
   records: PlantingRecord[],
   varieties: Variety[],
@@ -1391,7 +1441,7 @@ export function seasonStatus(
   today: string,
   store: SeasonMarks,
   entries: WorkEntry[],
-): SeasonStatusDetail {
+) {
   const own = parcels.filter(
     (parcel) =>
       parcel.farmId === season.farmId &&

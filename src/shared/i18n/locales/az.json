@@ -1821,6 +1821,13 @@
       "endInFuture": "Gələcək tarixlə sezonu bağlamaq olmaz.",
       "endEmpty": "Son tarixi seçin.",
       "checksLoading": "Yoxlanılır…",
+      "warningsTitle": "Yadda saxlayanda bu bəndlər tapıldı — səbəb yazın:",
+      "warnings": {
+        "NO_HARVEST": "Bu sezonda mayaya girən yığım faktı yoxdur.",
+        "UNFINISHED_VARIETIES": "Yığımı bitməyən sort: {{names}}.",
+        "OPEN_WORK": "{{count}} iş qeydi hələ «gözləyir».",
+        "OVERSOLD": "Satış öz yığımını üstələyir — maya məxrəci şübhəlidir."
+      },
       "checks": {
         "harvestOk": "Yığım faktı var — {{weight}}{{noHarvest}}",
         "noHarvestCost": " · yığımsız {{term}} üzrə {{cost}} xərc qalır (mayaya girmir)",

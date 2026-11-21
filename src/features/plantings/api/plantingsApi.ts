@@ -21,6 +21,7 @@ import {
   plantingSeasonSchema,
   rowTreesSchema,
   seasonMayaSchema,
+  seasonParcelSchema,
   seasonSchema,
   seasonStatusDetailSchema,
   closeChecksSchema,
@@ -32,12 +33,12 @@ import type {
   CreateMoveRequest,
   CreatePlantingRequest,
   CreateVarietyRequest,
+  HarvestMarkRequest,
   PlantingPreviewRequest,
   ReopenSeasonRequest,
   ReplantRequest,
-  SetHarvestDoneRequest,
+  SetBearingYearRequest,
   SetHarvestWindowRequest,
-  SetMaturityRequest,
   VoidLossRequest,
   UpdatePlantingRequest,
 } from '../types';
@@ -80,6 +81,8 @@ export const plantingKeys = {
     [...plantingKeys.farm(body.farmId), 'preview', body] as const,
   seasonStatus: (farmId: string, seasonId: string) =>
     [...plantingKeys.farm(farmId), 'season-status', seasonId] as const,
+  seasonParcels: (farmId: string, seasonId: string) =>
+    [...plantingKeys.farm(farmId), 'season-parcels', seasonId] as const,
   closeChecks: (farmId: string, seasonId: string, endOn: string | null) =>
     [...plantingKeys.farm(farmId), 'close-checks', seasonId, endOn] as const,
 };
@@ -131,6 +134,10 @@ export const plantingsApi = {
       replantCheckSchema,
       { query: { farmId }, ...signalOption(signal) },
     ),
+  /** openapi `GET /v1/seasons/{id}/parcels`: the kvartals of the season with their bearing years (Z-09 b). */
+  seasonParcels: (farmId: string, seasonId: string, signal?: AbortSignal) =>
+    apiAllPages(`/seasons/${id(seasonId)}/parcels`, seasonParcelSchema, { farmId }, signal),
+  /** Windows, «hazır N / M» and the young cost (pending, BR-39, AN-141): a 404 leaves them out (owner Q534 a). */
   seasonStatus: (farmId: string, seasonId: string, signal?: AbortSignal) =>
     apiRequest(`/seasons/${id(seasonId)}/status`, seasonStatusDetailSchema, {
       query: { farmId },
@@ -163,15 +170,24 @@ export const plantingsApi = {
     apiCommand(`/plantings/${id(plantingId)}`, { method: 'DELETE', query: { farmId } }),
   move: (plantingId: string, body: CreateMoveRequest) =>
     apiRequest(`/plantings/${id(plantingId)}/moves`, plantingMoveSchema, { method: 'POST', body }),
-  setMaturity: (parcelId: string, body: SetMaturityRequest) =>
-    apiCommand(`/parcels/${id(parcelId)}/maturity`, { method: 'PUT', body }),
+  /** openapi `PATCH /v1/seasons/{id}/parcels/{parcelId}` (owner Q535 a): 200 with the row and its new token. */
+  setBearingYear: (seasonId: string, parcelId: string, body: SetBearingYearRequest) =>
+    apiRequest(`/seasons/${id(seasonId)}/parcels/${id(parcelId)}`, seasonParcelSchema, {
+      method: 'PATCH',
+      body,
+    }),
   setHarvestWindow: (farmId: string, varietyId: string, body: SetHarvestWindowRequest) =>
     apiCommand(`/farms/${id(farmId)}/varieties/${id(varietyId)}/harvest-window`, {
       method: 'PUT',
       body,
     }),
-  setHarvestDone: (seasonId: string, varietyId: string, body: SetHarvestDoneRequest) =>
-    apiCommand(`/seasons/${id(seasonId)}/varieties/${id(varietyId)}/done`, { method: 'PUT', body }),
+  /** openapi «yığım bitdi» (`harvest-done`) or its take-back (`harvest-reopen`): 200 with the season. */
+  markHarvest: (seasonId: string, varietyId: string, done: boolean, body: HarvestMarkRequest) =>
+    apiRequest(
+      `/seasons/${id(seasonId)}/varieties/${id(varietyId)}/${done ? 'harvest-done' : 'harvest-reopen'}`,
+      seasonSchema,
+      { method: 'POST', body },
+    ),
   addLoss: (plantingId: string, body: CreateLossRequest) =>
     apiRequest(`/plantings/${id(plantingId)}/losses`, plantingLossSchema, {
       method: 'POST',

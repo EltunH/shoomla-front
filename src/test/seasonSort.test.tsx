@@ -329,12 +329,12 @@ test('G-17: a window set in the sort modal reaches the field-work harvest gate (
 
 // S4 (owner rule 2026-11-09): one request per click on a busy machine, a spinner while it runs.
 
-test('S4 RB-26: «Yığım bitdi» is busy while it runs, one PUT, usable again after', async () => {
-  const puts = recordRequests('PUT', /\/done$/);
+test('S4 RB-26: «Yığım bitdi» is busy while it runs, one POST, usable again after', async () => {
+  const puts = recordRequests('POST', /\/harvest-done$/);
   const rendered = await openPanel();
   const dialog = await openSort(rendered, 'Fuji');
   const done = within(dialog).getByRole('button', { name: s('done') });
-  const release = holdRequests('put', '/v1/seasons/:id/varieties/:varietyId/done');
+  const release = holdRequests('post', '/v1/seasons/:id/varieties/:varietyId/harvest-done');
   await slowDoubleClick(done);
   expect(done).toHaveAttribute('aria-busy', 'true');
   // Gate G-1: «Bağla», the maya link and Escape wait for the answer (Q74 a).

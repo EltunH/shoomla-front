@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { z } from 'zod';
 import { termVars, useTerm } from '@/features/farm-scope';
 import { FieldWorkEntryDetail } from '@/features/field-work';
 import { errorMessageKey, isApiError } from '@/shared/api';
@@ -14,6 +15,7 @@ import { plantingKeys } from '../api/plantingsApi';
 import { useCloseSeasonMutation } from '../api/usePlantingMutations';
 import { useCloseChecksQuery } from '../api/usePlantingQueries';
 import { nextDayIso, todayIso } from '../format';
+import { usePlantingsByParcel } from '../hooks/useParcelPlantings';
 import { closeSeasonFormSchema } from '../schemas';
 import type { CloseChecks, CloseSeasonFormValues, Season } from '../types';
 
@@ -23,6 +25,25 @@ const BUTTON = 'min-h-11 px-4 py-0 text-[13.5px]';
 const isIsoDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
 
 type Check = { ok: boolean; text: string; entryId?: string | undefined };
+
+/** An amber check the backend names in 422 R-07a-checks (`season.service.ts:465-470`, recheck land#25). */
+const closeWarningSchema = z.object({
+  check: z.enum(['NO_HARVEST', 'UNFINISHED_VARIETIES', 'OPEN_WORK', 'OVERSOLD']),
+  varietyIds: z.array(z.string()).optional(),
+  count: z.number().int().optional(),
+});
+type CloseWarning = z.infer<typeof closeWarningSchema>;
+/** `details.warnings` of the refusal; an unknown check is left out (an empty list still asks the reason). */
+const closeWarningsOf = (details: unknown): CloseWarning[] => {
+  const warnings = z.object({ warnings: z.array(z.unknown()) }).safeParse(details);
+  return (warnings.data?.warnings ?? []).flatMap((item) => {
+    const warning = closeWarningSchema.safeParse(item);
+    return warning.success ? [warning.data] : [];
+  });
+};
+/** `details.startOn` of a 422 R-07a (`season.service.ts:96-101`). */
+const rangeStartOf = (details: unknown) =>
+  z.object({ startOn: z.string() }).safeParse(details).data?.startOn;
 
 /** The six checks in the prototype's order and words (P:14490-14503); the verdicts and figures are the backend's. */
 function useCheckRows(checks: CloseChecks | undefined, endOn: string, farmId: string): Check[] {
@@ -143,6 +164,10 @@ export function CloseSeasonDialog({
     defaultValues: { endOn: todayIso(), reason: '' },
   });
   const [endOn, reason] = useWatch({ control: form.control, name: ['endOn', 'reason'] });
+  // The backend's answers on save: the amber checks it found (422 R-07a-checks, `warnings[].check`) and the range it
+  // refused the date on (422 R-07a `details {startOn, today}`, its own today), kept for that date.
+  const [warnings, setWarnings] = useState<CloseWarning[] | null>(null);
+  const [refusedRange, setRefusedRange] = useState<{ endOn: string; startOn: string } | null>(null);
   // Shown while typing, before any save, like the prototype (P:14504).
   const endError = !isIsoDate(endOn)
     ? t('plantings.closeDialog.endEmpty')
@@ -150,12 +175,28 @@ export function CloseSeasonDialog({
       ? t('plantings.closeDialog.endBeforeStart', { start: formatDate(season.startOn) })
       : endOn > todayIso()
         ? t('plantings.closeDialog.endInFuture')
-        : undefined;
+        : refusedRange?.endOn === endOn
+          ? endOn < refusedRange.startOn
+            ? t('plantings.closeDialog.endBeforeStart', { start: formatDate(refusedRange.startOn) })
+            : t('plantings.closeDialog.endInFuture')
+          : undefined;
   // The late-sales check reads any complete date, also one out of range (P:14495).
   const checks = useCloseChecksQuery(farmId, season.id, isIsoDate(endOn) ? endOn : null);
   const fresh = checks.data !== undefined && !checks.isPlaceholderData;
   const rows = useCheckRows(checks.data, endOn, farmId);
-  const needReason = rows.some((row) => !row.ok) || checks.isError;
+  const { varietyName } = usePlantingsByParcel(farmId);
+  const warningTexts = (warnings ?? []).map((warning) =>
+    warning.check === 'UNFINISHED_VARIETIES'
+      ? t('plantings.closeDialog.warnings.UNFINISHED_VARIETIES', {
+          names: (warning.varietyIds ?? []).map((id) => varietyName(id)).join(', ') || '—',
+        })
+      : warning.check === 'OPEN_WORK'
+        ? t('plantings.closeDialog.warnings.OPEN_WORK', { count: warning.count ?? '—' })
+        : warning.check === 'NO_HARVEST'
+          ? t('plantings.closeDialog.warnings.NO_HARVEST')
+          : t('plantings.closeDialog.warnings.OVERSOLD'),
+  );
+  const needReason = rows.some((row) => !row.ok) || checks.isError || warnings !== null;
   const canSave =
     !endError &&
     (fresh || checks.isError) &&
@@ -178,11 +219,18 @@ export function CloseSeasonDialog({
           onClose();
         },
         (error: unknown) => {
-          // The checks changed since they were read: read them again, the reason may now be required.
+          // The backend found amber checks: the reason box opens with them named, and the checks are read again.
           if (isApiError(error) && error.rule === 'R-07a-checks') {
+            setWarnings(closeWarningsOf(error.details));
             void queryClient.invalidateQueries({
               queryKey: plantingKeys.closeChecks(farmId, season.id, values.endOn),
             });
+            return;
+          }
+          // The date is out of the backend's range (its today may differ from this device's): the date field says so.
+          if (isApiError(error) && error.rule === 'R-07a') {
+            const startOn = rangeStartOf(error.details) ?? season.startOn;
+            setRefusedRange({ endOn: values.endOn, startOn });
             return;
           }
           toast.error(t(errorMessageKey(error)));
@@ -299,6 +347,14 @@ export function CloseSeasonDialog({
           <p id={errorId} className="text-compact font-semibold text-danger-strong">
             {endError}
           </p>
+        )}
+        {warningTexts.length > 0 && (
+          <div role="alert" className="flex flex-col gap-1 text-body text-warning-strong">
+            <p className="font-semibold">{t('plantings.closeDialog.warningsTitle')}</p>
+            {warningTexts.map((text) => (
+              <p key={text}>{text}</p>
+            ))}
+          </div>
         )}
         {needReason && (
           <label className={`${LABEL} text-warning-strong`}>

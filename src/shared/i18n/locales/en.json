@@ -1821,6 +1821,13 @@
       "endInFuture": "A season cannot be closed with a future date.",
       "endEmpty": "Pick the end date.",
       "checksLoading": "Checking…",
+      "warningsTitle": "The save found these items — write a reason:",
+      "warnings": {
+        "NO_HARVEST": "No harvest that enters the cost price in this season.",
+        "UNFINISHED_VARIETIES": "Varieties not harvested out: {{names}}.",
+        "OPEN_WORK": "{{count}} work records are still «pending».",
+        "OVERSOLD": "Sales exceed their own harvest — the cost price denominator is doubtful."
+      },
       "checks": {
         "harvestOk": "Harvest recorded — {{weight}}{{noHarvest}}",
         "noHarvestCost": " · {{cost}} of cost stays on {{Term}} with no harvest (out of the cost price)",

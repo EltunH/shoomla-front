@@ -285,28 +285,58 @@ export const plantingMoveSchema: z.ZodType<
   }
 > = z.object({ loss: plantingLossSchema, planting: plantingSchema });
 
-/** GET /v1/seasons: one season per (orchard, product); endOn null = open (PP:52). */
-export const seasonSchema = z.object({
+/**
+ * The season fields the backend does not send: mock extras, absent = «—» (owner Q494 a, BW8f4). The product's name when
+ * the season was written (BR-22, AN-280, R-25); who closed it, when and why (AN-42, BR-39); the maya denominator looked
+ * wrong at close («məxrəc şübhəli», P:990).
+ */
+type SeasonExtras = {
+  productName?: string | null | undefined;
+  closedBy: string | null;
+  closedAt: string | null;
+  closeReason: string | null;
+  denominatorSuspect: boolean;
+};
+
+/**
+ * GET /v1/seasons: openapi `SeasonResponseDTO` + the extras above; one season per (orchard, product), endOn null = open
+ * (PP:52). `harvestDone` holds the «yığım bitdi» marks by variety (Y-04, R-07g; owner Q534 a).
+ */
+export const seasonSchema: z.ZodType<ApiSchemas['SeasonResponseDTO'] & SeasonExtras> = z.object({
   id: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
   farmId: z.string(),
   productId: z.string(),
-  /** NOT IN BACKEND YET (AN-280): the product's name when the season was written (R-25). (inferred) */
-  productName: z.string().nullable().optional(),
   startOn: z.string(),
   endOn: z.string().nullable(),
   status: seasonStatusSchema,
-  // Closed-season audit fields (AN-42, inferred names).
+  harvestDone: z.array(z.object({ varietyId: z.string(), doneOn: z.string() })),
+  productName: z.string().nullable().optional(),
   closedBy: z.string().nullable().default(null),
   closedAt: z.string().nullable().default(null),
   closeReason: z.string().nullable().default(null),
-  /** The maya denominator looked wrong at close («məxrəc şübhəli», P:990). */
   denominatorSuspect: z.boolean().default(false),
+});
+
+/**
+ * GET /v1/seasons/{id}/parcels: openapi `SeasonParcelResponseDTO`, the season's kvartals with their bearing years (Z-09
+ * b): the owner's year (`ownerSet`) or the first planting year + 2; `young` = the season's cost there is capital;
+ * `updatedAt` is the parcel's token for the write (owner Q535 a).
+ */
+export const seasonParcelSchema: z.ZodType<ApiSchemas['SeasonParcelResponseDTO']> = z.object({
+  parcelId: z.string(),
+  position: z.number().int(),
+  plantYear: z.number().int().nullable(),
+  bearingYear: z.number().int().nullable(),
+  ownerSet: z.boolean(),
+  young: z.boolean(),
   updatedAt: z.string(),
 });
 
 /**
- * GET /v1/seasons/{id}/status: per-variety harvest marks and windows (AN-43) and the parcels' maturity (AN-44) of an
- * open season. (inferred) shape.
+ * GET /v1/seasons/{id}/status (pending, BR-39, AN-141; owner Q534 a): what the backend does not send yet of an open
+ * season, the varieties' windows and warnings, «hazır N / M» and the young parcels' cost. (inferred) shape.
  */
 export const seasonStatusDetailSchema = z.object({
   readyToClose: z.boolean(),
@@ -315,8 +345,6 @@ export const seasonStatusDetailSchema = z.object({
   varieties: z.array(
     z.object({
       varietyId: z.string(),
-      /** «yığım bitdi» date; null = still harvesting. */
-      doneOn: z.string().nullable(),
       /** Harvest window as MM-DD, null = not set. */
       windowFrom: z.string().nullable(),
       windowTo: z.string().nullable(),
@@ -327,11 +355,6 @@ export const seasonStatusDetailSchema = z.object({
   parcels: z.array(
     z.object({
       parcelId: z.string(),
-      plantYear: z.number().int().nullable(),
-      maturity: z.enum(['MATURE', 'YOUNG']),
-      matureFrom: z.number().int().nullable(),
-      /** MANUAL = the Sahib set the year («əl ilə»). */
-      matureSource: z.enum(['AUTO', 'MANUAL']),
       /** Cost capitalised on a young parcel this season, qepik. */
       youngCostQepik: z.number().int(),
       youngHarvestGram: z.number().int(),

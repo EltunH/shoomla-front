@@ -20,6 +20,7 @@ import type {
   replantFormSchema,
   rowRangeSchema,
   seasonMayaSchema,
+  seasonParcelSchema,
   seasonSchema,
   varietySchema,
 } from './schemas';
@@ -52,6 +53,7 @@ export type PlantingSeason = z.infer<typeof plantingSeasonSchema>;
 export type RowTrees = z.infer<typeof rowTreesSchema>;
 export type DeleteCheck = z.infer<typeof deleteCheckSchema>;
 export type SeasonStatusDetail = z.infer<typeof seasonStatusDetailSchema>;
+export type SeasonParcel = z.infer<typeof seasonParcelSchema>;
 export type CloseChecks = z.infer<typeof closeChecksSchema>;
 export type LifeStage = NonNullable<Planting['lifeStage']>;
 
@@ -137,8 +139,11 @@ export type CreateLossRequest = ApiBody<'/v1/plantings/{id}/losses', 'post'>;
  */
 export type CreateMoveRequest = ApiBody<'/v1/plantings/{id}/moves', 'post'>;
 
-/** PUT /v1/parcels/{id}/maturity (AN-44): the Sahib's first productive year; null = back to automatic. */
-export type SetMaturityRequest = { farmId: string; matureFrom: number | null };
+/**
+ * openapi `UpdateSeasonParcelRequestDTO` (Z-09 b, owner Q535 a): the Sahib's bearing year of a kvartal with the row's
+ * `updatedAt`; null = back to automatic (first planting year + 2).
+ */
+export type SetBearingYearRequest = ApiBody<'/v1/seasons/{id}/parcels/{parcelId}', 'patch'>;
 
 /**
  * The body of `DELETE /v1/plantings/{id}/losses/{lossId}?farmId` (3.05): the void reason, which the backend does not
@@ -152,14 +157,20 @@ export type VoidLossRequest = { reason: string };
  */
 export type SetHarvestWindowRequest = { from: string | null; to: string | null };
 
-/** PUT /v1/seasons/{id}/varieties/{varietyId}/done (AN-141, inferred): «yığım bitdi» today, or its removal (P:7328). */
-export type SetHarvestDoneRequest = { farmId: string; done: boolean };
+/**
+ * openapi `POST /v1/seasons/{id}/varieties/{varietyId}/harvest-done` and `…/harvest-reopen` (Y-04, P:7328): «yığım
+ * bitdi» today, or its removal; the same body for both.
+ */
+export type HarvestMarkRequest = ApiBody<
+  '/v1/seasons/{id}/varieties/{varietyId}/harvest-done',
+  'post'
+>;
 
-/** POST /v1/seasons/{id}/close (PM:239); `reason` is required when the backend reports warnings. */
-export type CloseSeasonRequest = { farmId: string; endOn: string; reason?: string };
+/** openapi `CloseSeasonRequestDTO` (PM:239); `reason` is required when a check is amber (422 R-07a-checks). */
+export type CloseSeasonRequest = ApiBody<'/v1/seasons/{id}/close', 'post'>;
 
-/** POST /v1/seasons/{id}/reopen (PM:241). */
-export type ReopenSeasonRequest = { farmId: string; reason: string };
+/** openapi `ReopenSeasonRequestDTO` (PM:241). */
+export type ReopenSeasonRequest = ApiBody<'/v1/seasons/{id}/reopen', 'post'>;
 
 /** openapi `ReplantLossRequestDTO`; `treeAge` is left out, the backend plants one-year-olds (its default 1). */
 export type ReplantRequest = Omit<

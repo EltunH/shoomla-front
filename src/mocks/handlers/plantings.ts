@@ -2,7 +2,6 @@ import { http } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
 import type { Parcel } from '@/features/land';
-import type { Season } from '@/features/plantings';
 import { env } from '@/shared/config/env';
 import { db } from '../db';
 import {
@@ -24,8 +23,12 @@ import {
   SEASON_MAYA,
   toSpans,
   seasonCountOf,
+  seasonDto,
+  seasonParcels,
+  type SeasonRecord,
   seasonStatus,
   setHarvestDone,
+  harvestDoneOn,
   windowKey,
   VARIETIES,
   varietyNameOf,
@@ -152,9 +155,11 @@ const moveBody = z.object({
   targetFromRow: z.number().int().min(1),
   targetToRow: z.number().int().min(1),
 });
-const maturityBody = z.object({
+// openapi `UpdateSeasonParcelRequestDTO`: the year 1901..2199 (BE plantings.constant.ts:46) or null = automatic.
+const bearingBody = z.object({
   farmId: z.string(),
-  matureFrom: z.number().int().min(1901).max(2199).nullable(),
+  updatedAt: z.string(),
+  bearingYear: z.number().int().min(1901).max(2199).nullable(),
 });
 
 // openapi `ReplantLossRequestDTO`: `treeAge` defaults to 1 (`planting.service.ts:632`).
@@ -176,7 +181,6 @@ const monthDay = z
   .regex(/^\d{2}-\d{2}$/)
   .nullable();
 const windowBody = z.object({ from: monthDay, to: monthDay });
-const doneBody = farmBody.extend({ done: z.boolean() });
 
 const EMPTY_CHECKS = {
   needCount: [],
@@ -461,7 +465,7 @@ const NO_HARVEST_COST: Record<string, number> = { 'sz-f1-alma': 216_800 };
  * season_close_checks (PM:239, AN-140, P:14490-14503): the six checks with their figures. Sales never take from a lot
  * in the mock yet, so every sale counts as lot-free.
  */
-function closeChecks(season: Season, farmId: string, endOn: string | null) {
+function closeChecks(season: SeasonRecord, farmId: string, endOn: string | null) {
   const maya = SEASON_MAYA[season.id];
   const harvestGram = maya?.totals.harvestGram ?? 0;
   const seasonCostQepik = maya?.totals.costQepik ?? 0;
@@ -475,9 +479,10 @@ function closeChecks(season: Season, farmId: string, endOn: string | null) {
     db.seasonMarks,
     db.workEntries,
   );
-  const unfinished = status.varieties
-    .filter((row) => row.doneOn === null)
-    .map((row) => VARIETIES.find((item) => item.id === row.varietyId)?.name ?? row.varietyId);
+  const open = status.varieties.filter((row) => row.doneOn === null);
+  const unfinished = open.map(
+    (row) => VARIETIES.find((item) => item.id === row.varietyId)?.name ?? row.varietyId,
+  );
   const productName = PRODUCTS.find((item) => item.id === season.productId)?.name ?? '';
   const pending = db.workEntries.filter(
     (entry) =>
@@ -499,7 +504,7 @@ function closeChecks(season: Season, farmId: string, endOn: string | null) {
     .filter((event) => event.businessDate >= season.startOn)
     .reduce((total, event) => total + (event.quantityGram ?? 0), 0);
   const carry = (maya?.varieties ?? []).reduce((total, row) => total + row.deferredQepik, 0);
-  return {
+  const checks = {
     harvest: {
       ok: harvestGram > 0,
       harvestGram,
@@ -530,13 +535,21 @@ function closeChecks(season: Season, farmId: string, endOn: string | null) {
     carry: carry > 0 ? { costQepik: carry } : null,
     denominator: { ok: saleGram <= harvestGram, harvestGram, saleGram },
   };
+  return { checks, unfinishedIds: open.map((row) => row.varietyId) };
 }
 
-/** The codes of the checks that are not ok: a close needs a reason then (R-07a-checks). */
-const closeWarnings = (checks: ReturnType<typeof closeChecks>) =>
-  (['harvest', 'varieties', 'openWork', 'lateSales', 'denominator'] as const)
-    .filter((key) => !checks[key].ok)
-    .map((code) => ({ code }));
+/**
+ * The backend's four amber checks on submit (`season.service.ts:103-105`, `:465-470`): `warnings[{check, varietyIds?,
+ * count?}]`; the late sales are a row of the read only (owner Q533 a).
+ */
+function closeWarnings({ checks, unfinishedIds }: ReturnType<typeof closeChecks>) {
+  return [
+    ...(checks.harvest.ok ? [] : [{ check: 'NO_HARVEST' }]),
+    ...(checks.varieties.ok ? [] : [{ check: 'UNFINISHED_VARIETIES', varietyIds: unfinishedIds }]),
+    ...(checks.openWork.ok ? [] : [{ check: 'OPEN_WORK', count: checks.openWork.count }]),
+    ...(checks.denominator.ok ? [] : [{ check: 'OVERSOLD' }]),
+  ];
+}
 
 /** One farm's parcels (archived too, owner OQ-27 b) with their planting summary and variety names, for the KPI rollup. */
 function farmSummary(farmId: string) {
@@ -1076,20 +1089,6 @@ export const plantingsHandlers = [
     return ok({ loss: lossDto(loss), planting: withCounts(created, target, db.losses) }, 201);
   }),
 
-  http.put(`${v1}/parcels/:id/maturity`, async ({ request, params }) => {
-    const denied = await guard(request, SEASON_ADMINS);
-    if (denied) return denied;
-    const body = maturityBody.safeParse(await request.json());
-    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const parcel = parcelOf(String(params.id), body.data.farmId);
-    if (!parcel) return apiError(404, 'NOT_FOUND', 'Parcel not found');
-    const next = new Map(db.maturityOverrides);
-    if (body.data.matureFrom === null) next.delete(parcel.id);
-    else next.set(parcel.id, body.data.matureFrom);
-    db.maturityOverrides = next;
-    return noContent();
-  }),
-
   // AN-31 / AN-295 (inferred, BR-39): the replant maximum on open. Free = the loss on rows a whole other planting has
   // not taken (mock seed `FULL_ROWS_LOSSES` = none free).
   http.get(`${v1}/plantings/:id/losses/:lossId/replant-check`, async ({ request, params }) => {
@@ -1217,9 +1216,52 @@ export const plantingsHandlers = [
     if (denied) return denied;
     const farmId = farmIdOf(request);
     return paged(
-      db.seasons.filter((season) => season.farmId === farmId),
+      db.seasons
+        .filter((season) => season.farmId === farmId)
+        .map((season) => seasonDto(season, db.seasonMarks)),
       request,
     );
+  }),
+
+  // openapi `GET /v1/seasons/{id}/parcels` (Z-09 b).
+  http.get(`${v1}/seasons/:id/parcels`, async ({ request, params }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const season = seasonOf(params.id, farmIdOf(request));
+    if (!season) return apiError(404, 'NOT_FOUND', 'Season not found');
+    return paged(seasonParcels(season, db.parcels, db.plantings, db.maturityOverrides), request);
+  }),
+
+  // openapi `PATCH /v1/seasons/{id}/parcels/{parcelId}`, owner only: the year it already has is left alone (200, no token
+  // check); a change with a stale token 409; it holds for every season of the parcel and bumps the parcel's token.
+  http.patch(`${v1}/seasons/:id/parcels/:parcelId`, async ({ request, params }) => {
+    const denied = await guard(request, SEASON_ADMINS);
+    if (denied) return denied;
+    const body = bearingBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const season = seasonOf(params.id, body.data.farmId);
+    if (!season) return apiError(404, 'NOT_FOUND', 'Season not found');
+    const rowOf = () =>
+      seasonParcels(season, db.parcels, db.plantings, db.maturityOverrides).find(
+        (item) => item.parcelId === params.parcelId,
+      );
+    const row = rowOf();
+    if (!row) return apiError(404, 'NOT_FOUND', 'Parcel not found');
+    const { bearingYear, updatedAt } = body.data;
+    const same =
+      bearingYear === null ? !row.ownerSet : row.ownerSet && row.bearingYear === bearingYear;
+    if (same) return ok(row);
+    if (updatedAt !== row.updatedAt) {
+      return apiError(409, 'STALE_UPDATE', 'The parcel changed since it was read');
+    }
+    const next = new Map(db.maturityOverrides);
+    if (bearingYear === null) next.delete(row.parcelId);
+    else next.set(row.parcelId, bearingYear);
+    db.maturityOverrides = next;
+    db.parcels = db.parcels.map((parcel) =>
+      parcel.id === row.parcelId ? { ...parcel, updatedAt: bumped(parcel.updatedAt) } : parcel,
+    );
+    return ok(rowOf());
   }),
 
   // AN-140 (inferred): the close dialog's six checks for an end date, before the save.
@@ -1231,7 +1273,7 @@ export const plantingsHandlers = [
     if (!season || !farmId) return apiError(404, 'NOT_FOUND', 'Season not found');
     const endOn = new URL(request.url).searchParams.get('endOn');
     return ok(
-      closeChecks(season, farmId, endOn && /^\d{4}-\d{2}-\d{2}$/.test(endOn) ? endOn : null),
+      closeChecks(season, farmId, endOn && /^\d{4}-\d{2}-\d{2}$/.test(endOn) ? endOn : null).checks,
     );
   }),
 
@@ -1247,14 +1289,14 @@ export const plantingsHandlers = [
     if (endOn < season.startOn || endOn > today()) {
       return apiError(422, 'VALIDATION', 'End date out of range', {
         rule: 'R-07a',
-        details: { field: 'endOn' },
+        details: { field: 'endOn', startOn: season.startOn, today: today() },
       });
     }
     const warnings = closeWarnings(closeChecks(season, farmId, endOn));
     if (warnings.length && (body.data.reason?.trim().length ?? 0) < 3) {
       return apiError(422, 'VALIDATION', 'A reason is required', {
         rule: 'R-07a-checks',
-        details: { warnings },
+        details: { field: 'reason', warnings },
       });
     }
     const updatedAt = bumped(season.updatedAt);
@@ -1264,7 +1306,8 @@ export const plantingsHandlers = [
       status: 'CLOSED' as const,
       closedBy: userFromRequest(request)?.name ?? null,
       closedAt: new Date().toISOString(),
-      closeReason: warnings.length ? (body.data.reason?.trim() ?? null) : null,
+      // Journalled when sent (the dialog asks it for any amber row of the read, late sales too).
+      closeReason: body.data.reason?.trim() || null,
       updatedAt,
     };
     // The next season opens the day after the end (PM:239).
@@ -1279,7 +1322,7 @@ export const plantingsHandlers = [
       updatedAt,
     };
     db.seasons = db.seasons.flatMap((item) => (item.id === season.id ? [closed, next] : [item]));
-    return ok(closed);
+    return ok(seasonDto(closed, db.seasonMarks));
   }),
 
   http.post(`${v1}/seasons/:id/reopen`, async ({ request, params }) => {
@@ -1298,7 +1341,9 @@ export const plantingsHandlers = [
         item.startOn === nextDay(season.endOn),
     );
     if (season.status !== 'CLOSED' || next?.status !== 'OPEN') {
-      return apiError(409, 'STALE_UPDATE', 'Only the last closed season can be reopened');
+      return apiError(409, 'STALE_UPDATE', 'Only the last closed season can be reopened', {
+        rule: 'R-07a-reopen',
+      });
     }
     const reopened = {
       ...season,
@@ -1313,7 +1358,7 @@ export const plantingsHandlers = [
     db.seasons = db.seasons
       .filter((item) => item.id !== next.id)
       .map((item) => (item.id === season.id ? reopened : item));
-    return ok(reopened);
+    return ok(seasonDto(reopened, db.seasonMarks));
   }),
 
   http.get(`${v1}/seasons/:id/status`, async ({ request, params }) => {
@@ -1351,23 +1396,40 @@ export const plantingsHandlers = [
     },
   ),
 
-  // AN-141 (inferred): «yığım bitdi» of a variety in the open season, today or removed, Sahib only (P:7328-7331).
-  http.put(`${v1}/seasons/:id/varieties/:varietyId/done`, async ({ request, params }) => {
-    const denied = await guard(request, SEASON_ADMINS);
-    if (denied) return denied;
-    const body = doneBody.safeParse(await request.json());
-    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const season = seasonOf(params.id, body.data.farmId);
-    if (!season) return apiError(404, 'NOT_FOUND', 'Season not found');
-    if (season.status !== 'OPEN') return apiError(409, 'STALE_UPDATE', 'The season is closed');
-    setHarvestDone(
-      db.seasonMarks,
-      season.id,
-      String(params.varietyId),
-      body.data.done ? today() : null,
-    );
-    return noContent();
-  }),
+  // openapi «yığım bitdi» of a variety in the open season (today) and its take-back, owner only (Y-04, P:7328-7331): a
+  // closed season or a variety already marked / not marked 409, a variety of another product 422 R-07g; 200 season.
+  ...(['harvest-done', 'harvest-reopen'] as const).map((action) =>
+    http.post(`${v1}/seasons/:id/varieties/:varietyId/${action}`, async ({ request, params }) => {
+      const denied = await guard(request, SEASON_ADMINS);
+      if (denied) return denied;
+      const body = farmBody.safeParse(await request.json());
+      if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+      const season = seasonOf(params.id, body.data.farmId);
+      if (!season) return apiError(404, 'NOT_FOUND', 'Season not found');
+      const varietyId = String(params.varietyId);
+      const variety = VARIETIES.find(
+        (item) => item.id === varietyId && item.farmId === season.farmId,
+      );
+      if (!variety || variety.productId !== season.productId) {
+        return apiError(422, 'VALIDATION', 'The variety is not one of the season’s product', {
+          rule: 'R-07g',
+        });
+      }
+      const isDone = harvestDoneOn(db.seasonMarks, season.id, varietyId) !== null;
+      if (season.status !== 'OPEN' || isDone === (action === 'harvest-done')) {
+        return apiError(409, 'STALE_UPDATE', 'The season is closed or the mark is as asked', {
+          rule: 'R-07g',
+        });
+      }
+      setHarvestDone(
+        db.seasonMarks,
+        season.id,
+        varietyId,
+        action === 'harvest-done' ? today() : null,
+      );
+      return ok(seasonDto(season, db.seasonMarks));
+    }),
+  ),
 
   http.get(`${v1}/finance/maya`, async ({ request }) => {
     const denied = await guard(request, READERS);

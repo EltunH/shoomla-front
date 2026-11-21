@@ -16,6 +16,7 @@ import type {
   ReplantRequest,
   SetHarvestWindowRequest,
   Season,
+  SeasonParcel,
   UpdatePlantingRequest,
 } from '../types';
 import { plantingKeys, plantingsApi } from './plantingsApi';
@@ -124,13 +125,30 @@ export function useDeletePlantingMutation(farmId: string) {
   });
 }
 
-/** Sahib: first productive year of a parcel, or null for automatic (AN-44). */
-export function useSetMaturityMutation(farmId: string) {
+// After a write, and after a 409 that says what is on screen is out of date (a stale token, a mark already taken).
+const refreshAfterWrite =
+  (invalidate: () => Promise<void>) => (_data: unknown, error: Error | null) =>
+    !error || (isApiError(error) && error.status === 409) ? invalidate() : undefined;
+
+/** Sahib: the bearing year of a kvartal with its row's token, or null for automatic (Z-09 b, owner Q535 a). */
+export function useSetBearingYearMutation(farmId: string) {
   const invalidate = useInvalidateFarmPlantings(farmId);
   return useMutation({
-    mutationFn: ({ parcelId, matureFrom }: { parcelId: string; matureFrom: number | null }) =>
-      plantingsApi.setMaturity(parcelId, { farmId, matureFrom }),
-    onSuccess: invalidate,
+    mutationFn: ({
+      seasonId,
+      row,
+      bearingYear,
+    }: {
+      seasonId: string;
+      row: SeasonParcel;
+      bearingYear: number | null;
+    }) =>
+      plantingsApi.setBearingYear(seasonId, row.parcelId, {
+        farmId,
+        updatedAt: row.updatedAt,
+        bearingYear,
+      }),
+    onSettled: refreshAfterWrite(invalidate),
   });
 }
 
@@ -144,7 +162,10 @@ export function useSetHarvestWindowMutation(farmId: string) {
   });
 }
 
-/** «Yığım bitdi» / «Geri al» of the sort modal (AN-141); the close checks read the marks too. */
+/**
+ * «Yığım bitdi» / «Geri al» of the sort modal (Y-04): `harvest-done` or `harvest-reopen` by the mark on screen; a 409 (a
+ * closed season, or another tab marked it) refreshes the season. The close checks read the marks too.
+ */
 export function useSetHarvestDoneMutation(farmId: string) {
   const invalidate = useInvalidateFarmPlantings(farmId);
   return useMutation({
@@ -156,8 +177,8 @@ export function useSetHarvestDoneMutation(farmId: string) {
       seasonId: string;
       varietyId: string;
       done: boolean;
-    }) => plantingsApi.setHarvestDone(seasonId, varietyId, { farmId, done }),
-    onSuccess: invalidate,
+    }) => plantingsApi.markHarvest(seasonId, varietyId, done, { farmId }),
+    onSettled: refreshAfterWrite(invalidate),
   });
 }
 
@@ -201,11 +222,6 @@ export function useFillLossMutation(farmId: string) {
   });
 }
 
-// Closing or reopening moves records between seasons, so the maya of both changes: refresh the whole farm. Also after a
-// 409 (the season list on screen is out of date), but not after the expected 422 R-07a-checks warnings.
-const refreshAfter = (invalidate: () => Promise<void>) => (_data: unknown, error: Error | null) =>
-  !error || (isApiError(error) && error.status === 409) ? invalidate() : undefined;
-
 export function useCloseSeasonMutation(farmId: string) {
   const invalidate = useInvalidateFarmPlantings(farmId);
   return useMutation({
@@ -214,7 +230,9 @@ export function useCloseSeasonMutation(farmId: string) {
     // The Maya of that orchard · product goes back to its open season (P:7313).
     onSuccess: (_data, { season }) =>
       useMayaSeasonViewStore.getState().clearKey(`${season.farmId}|${season.productId}`),
-    onSettled: refreshAfter(invalidate),
+    // Closing or reopening moves records between seasons, so the maya of both changes: the whole farm is read again;
+    // not after the expected 422 R-07a-checks warnings or a 423.
+    onSettled: refreshAfterWrite(invalidate),
   });
 }
 
@@ -225,6 +243,8 @@ export function useReopenSeasonMutation(farmId: string) {
       plantingsApi.reopenSeason(season.id, { farmId, reason } satisfies ReopenSeasonRequest),
     // A reopen clears every Maya archive view (P:7327).
     onSuccess: () => useMayaSeasonViewStore.getState().clearAll(),
-    onSettled: refreshAfter(invalidate),
+    // Closing or reopening moves records between seasons, so the maya of both changes: the whole farm is read again;
+    // not after the expected 422 R-07a-checks warnings or a 423.
+    onSettled: refreshAfterWrite(invalidate),
   });
 }

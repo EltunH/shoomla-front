@@ -385,36 +385,23 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'pending',
     note: 'the live trees of a planting on the typed rows, read by the tree-loss dialog (BW8f3, AN-19); a failed read (404) leaves the count «—» and the save open, the backend checks on save (3.5.5-loss-qty `room`): BR-39',
   },
-  // BW8f: plantings
-  {
-    op: 'PUT /v1/parcels/{id}/maturity',
-    kind: 'route',
-    slice: 'BW8f',
-    note: 'not in the contract (AN-44); a plantings call (the bearing year, backend `PATCH /v1/seasons/{id}/parcels/{parcelId}`), re-tagged from BW8e by its path (D-e1, owner Q527 a)',
-  },
   {
     op: 'PUT /v1/farms/{id}/varieties/{id}/harvest-window',
     kind: 'route',
-    slice: 'BW8f',
-    note: 'not in the contract (AN-141); a plantings call, re-tagged from BW8d by its path (D-d1, owner Q522 a)',
+    slice: 'pending',
+    note: 'the yearly harvest window of a sort, written from the sort modal (BW8f4, AN-141, D-f3, owner Q522 a); a failed write puts the saved date back: BR-39',
   },
   {
     op: 'GET /v1/seasons/{id}/close-checks',
     kind: 'route',
-    slice: 'BW8f',
-    note: 'not in the contract (AN-140)',
+    slice: 'pending',
+    note: 'the close dialog’s six checks before the save (BW8f4, AN-140, owner Q533 a); a failed read (404) opens the reason box and the save, the backend names its checks in 422 R-07a-checks: BR-08',
   },
   {
     op: 'GET /v1/seasons/{id}/status',
     kind: 'route',
-    slice: 'BW8f',
-    note: 'not in the contract (AN-140)',
-  },
-  {
-    op: 'PUT /v1/seasons/{id}/varieties/{id}/done',
-    kind: 'route',
-    slice: 'BW8f',
-    note: 'not in the contract (AN-140)',
+    slice: 'pending',
+    note: 'the windows, the out-of-window and ended warnings, «hazır N / M» and the young parcels’ cost of an open season (BW8f4, AN-141, owner Q534 a; the marks come from the season row, the bearing years from `GET /seasons/{id}/parcels`); a failed read (404) leaves no window and «açıq»: BR-39',
   },
   // BW8g: field work / attendance
   {

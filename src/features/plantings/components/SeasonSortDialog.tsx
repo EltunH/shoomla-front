@@ -10,14 +10,25 @@ import {
   useSetHarvestDoneMutation,
   useSetHarvestWindowMutation,
 } from '../api/usePlantingMutations';
-import type { Season, SeasonStatusDetail } from '../types';
+import type { Season } from '../types';
 
 const LABEL = 'flex flex-col gap-[5px] text-badge font-semibold text-ink-3';
 /** The card's 44px buttons, 13.5px (P:1018-1021). */
 const BUTTON = 'min-h-11 px-4 py-0 text-[13.5px]';
 const isIsoDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
 
-type Mark = SeasonStatusDetail['varieties'][number];
+/**
+ * A sort row's mark and window: `doneOn` from the season's `harvestDone` (owner Q534 a), the window and its warnings from
+ * the pending status read (none when it failed, BR-39).
+ */
+export type SortMark = {
+  varietyId: string;
+  doneOn: string | null;
+  windowFrom: string | null;
+  windowTo: string | null;
+  windowEnded: boolean;
+  outOfWindowCount: number;
+};
 
 /**
  * Sort modal «{product} · {sort}» (map wiki/prototype/Season Dialogs Logic.md §2, P:1007-1026): the row's figures, the
@@ -38,7 +49,7 @@ export function SeasonSortDialog({
   title: string;
   /** The row's own formatted figures: harvest, cost with its carry suffixes, maya (P:14482). */
   figures: { harvest: string; cost: string; maya: string };
-  mark: Mark;
+  mark: SortMark;
   canManage: boolean;
   onClose: () => void;
 }) {

@@ -495,10 +495,10 @@ describe('E1-16 .. E1-18 scope, names and rights', () => {
   });
 });
 
-test('D-e1 the bearing-year route goes to BW8f; the other modules’ routes are pending (owner Q527 a)', () => {
-  expect(contractDrift.find((entry) => entry.op === 'PUT /v1/parcels/{id}/maturity')?.slice).toBe(
-    'BW8f',
-  );
+test('D-e1 the bearing-year route went to BW8f (BW8f4 removed it, owner Q535 a); the other modules’ routes are pending (owner Q527 a)', () => {
+  expect(
+    contractDrift.find((entry) => entry.op === 'PUT /v1/parcels/{id}/maturity'),
+  ).toBeUndefined();
   for (const op of [
     'GET /v1/lakes/options',
     'GET /v1/parcels/{id}/field-materials',

@@ -16,21 +16,24 @@ import {
   formatPerKg,
   formatWeight,
 } from '@/shared/lib/format';
-import { ErrorState, Skeleton, toast } from '@/shared/ui';
+import { ErrorState, LoadingLabel, Skeleton, toast } from '@/shared/ui';
 import { errorMessageKey } from '@/shared/api';
+import { useInFlight } from '@/shared/lib/useInFlight';
+import { isNoRoute } from '../api/plantingsApi';
 import {
   useSeasonMayaQuery,
+  useSeasonParcelsQuery,
   useSeasonsQuery,
   useSeasonStatusQuery,
 } from '../api/usePlantingQueries';
-import { useSetMaturityMutation } from '../api/usePlantingMutations';
-import { seasonStatusText } from '../format';
+import { useSetBearingYearMutation } from '../api/usePlantingMutations';
+import { distinctVarietyIds, seasonStatusText } from '../format';
 import { useActiveParcels } from '../hooks/useActiveParcels';
 import { usePlantingsByParcel } from '../hooks/useParcelPlantings';
-import type { Season, SeasonMaya, SeasonStatusDetail } from '../types';
+import type { Season, SeasonMaya, SeasonParcel, SeasonStatusDetail } from '../types';
 import { CloseSeasonDialog } from './CloseSeasonDialog';
 import { ReopenSeasonDialog } from './ReopenSeasonDialog';
-import { SeasonSortDialog } from './SeasonSortDialog';
+import { SeasonSortDialog, type SortMark } from './SeasonSortDialog';
 
 // Sort table grid of the prototype (P:953).
 const GRID =
@@ -85,42 +88,36 @@ function figuresOf(row: MayaRow | undefined, t: TFunction) {
 const ARCHIVE_FIGURES = { harvest: '—', cost: '—', maya: '—' };
 
 function VarietyRows({
+  ids,
   maya,
-  status,
+  markOf,
   varietyName,
   onOpen,
   isArchiveViewed,
 }: {
+  ids: string[];
   maya: SeasonMaya;
   /** The Maya tab shows a closed season of this orchard · product: no figures here (P:14445). */
   isArchiveViewed: boolean;
-  status: SeasonStatusDetail;
+  markOf: (varietyId: string) => SortMark;
   varietyName: (varietyId: string) => string;
   /** A row click opens its sort modal (P:14445). */
   onOpen: (varietyId: string) => void;
 }) {
   const { t } = useTranslation();
-  // Planted varieties, plus any variety the backend reports figures for (harvested, then removed), so the rows add up
-  // to the header totals.
-  const ids = [
-    ...new Set([
-      ...status.varieties.map((row) => row.varietyId),
-      ...maya.varieties.map((row) => row.varietyId),
-    ]),
-  ];
   return ids.map((varietyId) => {
     const row = maya.varieties.find((item) => item.varietyId === varietyId);
-    const mark = status.varieties.find((item) => item.varietyId === varietyId);
+    const mark = markOf(varietyId);
     const figures = isArchiveViewed ? ARCHIVE_FIGURES : figuresOf(row, t);
     // One status per row, by priority: done › window ended › harvest outside the window › ongoing (P:14443).
-    const state = mark?.doneOn
+    const state = mark.doneOn
       ? {
           text: t('plantings.season.state.done', { date: formatDate(mark.doneOn) }),
           tone: 'text-ink-3',
         }
-      : mark?.windowEnded
+      : mark.windowEnded
         ? { text: t('plantings.season.state.windowEnded'), tone: 'text-warning-strong' }
-        : mark?.outOfWindowCount
+        : mark.outOfWindowCount
           ? {
               text: t('plantings.season.state.outOfWindow', { count: mark.outOfWindowCount }),
               tone: 'text-warning-strong',
@@ -143,10 +140,10 @@ function VarietyRows({
         <span
           className={cn(
             'text-label tnum',
-            mark?.windowFrom && mark.windowTo ? 'text-ink-3' : 'text-subtle',
+            mark.windowFrom && mark.windowTo ? 'text-ink-3' : 'text-subtle',
           )}
         >
-          {mark?.windowFrom && mark.windowTo
+          {mark.windowFrom && mark.windowTo
             ? t('plantings.season.window', {
                 from: dayMonth(mark.windowFrom),
                 to: dayMonth(mark.windowTo),
@@ -164,17 +161,23 @@ function VarietyRows({
   });
 }
 
-/** «▸ Kvartallar (4) · 1 cavan — 41 ₼ sərmayə» and the maturity rows (P:964-980, P:14459-14476). */
+/**
+ * «▸ Kvartallar (4) · 1 cavan — 41 ₼ sərmayə» and the bearing-year rows (P:964-980, P:14459-14476): the rows from
+ * `GET /seasons/{id}/parcels` (Z-09 b), the young count and cost from the pending status read, left out when it failed
+ * (owner Q534 a).
+ */
 function ParcelMaturity({
   farmId,
   season,
+  rows,
   status,
   parcels,
   canManage,
 }: {
   farmId: string;
   season: Season;
-  status: SeasonStatusDetail;
+  rows: SeasonParcel[];
+  status: SeasonStatusDetail | null;
   parcels: Parcel[];
   canManage: boolean;
 }) {
@@ -182,21 +185,36 @@ function ParcelMaturity({
   const terms = termVars(useTerm(farmId));
   const parcelLabel = useParcelLabel(farmId);
   const productName = useProductName(farmId);
-  const setMaturity = useSetMaturityMutation(farmId);
+  const setYear = useSetBearingYearMutation(farmId);
+  // The «Avtomatik» / «Bu sezondan məhsuldar» buttons: one write at a time (owner rule 2026-11-09).
+  const inFlight = useInFlight();
   const [isOpen, setOpen] = useState(false);
   const seasonYear = Number(season.startOn.slice(0, 4));
-  const save = (parcelId: string, matureFrom: number | null) =>
-    setMaturity.mutate(
-      { parcelId, matureFrom },
-      {
-        onSuccess: () => toast.success(t('plantings.season.parcels.saved')),
-        onError: (error) => toast.error(t(errorMessageKey(error))),
+  // A failed save puts the saved year back in the field (a 409 also reads the rows again).
+  const save = (row: SeasonParcel, bearingYear: number | null, input?: HTMLInputElement) =>
+    setYear.mutateAsync({ seasonId: season.id, row, bearingYear }).then(
+      () => toast.success(t('plantings.season.parcels.saved')),
+      (error: unknown) => {
+        toast.error(t(errorMessageKey(error)));
+        if (input) input.value = String(row.bearingYear ?? '');
       },
     );
-  if (status.parcels.length === 0) return null;
-  const hasYoungHarvest = status.parcels.some(
-    (row) => row.maturity === 'YOUNG' && row.youngHarvestGram > 0,
+  if (rows.length === 0) return null;
+  const youngOf = (parcelId: string) => status?.parcels.find((item) => item.parcelId === parcelId);
+  const hasYoungHarvest = rows.some(
+    (row) => row.young && (youngOf(row.parcelId)?.youngHarvestGram ?? 0) > 0,
   );
+  // Without the status read only «hamısı məhsuldar» can be said (no count, no cost).
+  const youngText = status
+    ? status.youngCount > 0
+      ? t('plantings.season.parcels.young', {
+          count: status.youngCount,
+          cost: formatManat(status.youngCostQepik),
+        })
+      : t('plantings.season.parcels.allMature')
+    : rows.some((row) => row.young)
+      ? ''
+      : t('plantings.season.parcels.allMature');
 
   return (
     <>
@@ -207,13 +225,8 @@ function ParcelMaturity({
         className="flex min-h-11 w-full items-center gap-2 border-t border-hairline bg-[#fcfcfd] px-3 text-start text-label font-semibold text-ink-3"
       >
         <span>
-          ▸ {t('plantings.season.parcels.toggle', { count: status.parcels.length, ...terms })}
-          {status.youngCount > 0
-            ? t('plantings.season.parcels.young', {
-                count: status.youngCount,
-                cost: formatManat(status.youngCostQepik),
-              })
-            : t('plantings.season.parcels.allMature')}
+          ▸ {t('plantings.season.parcels.toggle', { count: rows.length, ...terms })}
+          {youngText}
         </span>
         {hasYoungHarvest && (
           <span className="font-bold text-warning-strong">
@@ -223,9 +236,11 @@ function ParcelMaturity({
       </button>
       {isOpen && (
         <div className="flex flex-col gap-1.5 bg-[#fcfcfd] px-3 pt-1.5 pb-[10px]">
-          {status.parcels.map((row) => {
+          {rows.map((row) => {
             const parcel = parcels.find((item) => item.id === row.parcelId);
-            const isYoung = row.maturity === 'YOUNG';
+            const isYoung = row.young;
+            const youngCostQepik = isYoung ? (youngOf(row.parcelId)?.youngCostQepik ?? 0) : 0;
+            const youngHarvestGram = isYoung ? (youngOf(row.parcelId)?.youngHarvestGram ?? 0) : 0;
             return (
               <div
                 key={row.parcelId}
@@ -253,12 +268,14 @@ function ParcelMaturity({
                       : 'border-brand-200 bg-brand-50 text-brand-700',
                   )}
                 >
-                  {t(`plantings.season.parcels.${row.maturity}`)}
+                  {t(
+                    isYoung ? 'plantings.season.parcels.YOUNG' : 'plantings.season.parcels.MATURE',
+                  )}
                 </span>
-                {isYoung && row.youngCostQepik > 0 && (
+                {youngCostQepik > 0 && (
                   <span className="text-badge font-bold text-export tnum">
                     {t('plantings.season.parcels.capital', {
-                      amount: formatManat(row.youngCostQepik),
+                      amount: formatManat(youngCostQepik),
                     })}
                   </span>
                 )}
@@ -266,11 +283,11 @@ function ParcelMaturity({
                   {t('plantings.season.parcels.matureYear')}
                   <input
                     // Re-mounts on a saved change so the field shows the backend's year.
-                    key={`${row.parcelId}-${String(row.matureFrom)}-${row.matureSource}`}
+                    key={`${row.parcelId}-${String(row.bearingYear)}-${String(row.ownerSet)}`}
                     type="number"
                     min={1990}
                     max={2100}
-                    defaultValue={row.matureFrom ?? ''}
+                    defaultValue={row.bearingYear ?? ''}
                     disabled={!canManage}
                     onBlur={(event) => {
                       // Like the prototype's change event (P:974): text left as it was is no change at all.
@@ -283,40 +300,52 @@ function ParcelMaturity({
                       if (isYear) event.target.value = String(year);
                       // P:7290 returns early when neither the year nor the «əl ilə» flag changes: a manual year
                       // typed again saves nothing; a year typed on an automatic row makes it manual.
-                      const isManual = row.matureSource === 'MANUAL';
-                      if (isYear && !(isManual && year === row.matureFrom))
-                        save(row.parcelId, year);
-                      else if (!isYear && isManual) save(row.parcelId, null);
-                      else if (!isYear) event.target.value = String(row.matureFrom ?? '');
+                      const isManual = row.ownerSet;
+                      if (isYear && !(isManual && year === row.bearingYear))
+                        void save(row, year, event.target);
+                      else if (!isYear && isManual) void save(row, null, event.target);
+                      else if (!isYear) event.target.value = String(row.bearingYear ?? '');
                     }}
                     className="min-h-10 w-[84px] rounded-[8px] border border-border bg-surface px-2 text-compact text-ink outline-none focus-visible:border-brand-400 disabled:text-ink"
                   />
                   <span className="text-subtle">
-                    {t(`plantings.season.parcels.${row.matureSource}`)}
+                    {t(
+                      row.ownerSet
+                        ? 'plantings.season.parcels.MANUAL'
+                        : 'plantings.season.parcels.AUTO',
+                    )}
                   </span>
                 </label>
-                {canManage && row.matureSource === 'MANUAL' && (
+                {canManage && row.ownerSet && (
                   <button
                     type="button"
-                    onClick={() => save(row.parcelId, null)}
-                    className="min-h-10 rounded-[8px] border border-border bg-surface px-[10px] text-badge font-semibold text-ink-2 hover:brightness-[0.97]"
+                    disabled={inFlight.pending}
+                    aria-busy={inFlight.pending || undefined}
+                    onClick={() => inFlight.run(() => save(row, null))}
+                    className="relative min-h-10 rounded-[8px] border border-border bg-surface px-[10px] text-badge font-semibold text-ink-2 hover:brightness-[0.97] disabled:cursor-not-allowed"
                   >
-                    {t('plantings.season.parcels.reset')}
+                    <LoadingLabel loading={inFlight.pending}>
+                      {t('plantings.season.parcels.reset')}
+                    </LoadingLabel>
                   </button>
                 )}
-                {isYoung && row.youngHarvestGram > 0 && (
+                {youngHarvestGram > 0 && (
                   <span className="flex flex-[1_1_100%] flex-wrap items-center gap-2 rounded-[8px] border border-warning-border bg-warning-tint px-[9px] py-1.5 text-badge text-warning-strong">
                     {t('plantings.season.parcels.harvestAsk', {
-                      kg: formatWeight(row.youngHarvestGram),
+                      kg: formatWeight(youngHarvestGram),
                       ...terms,
                     })}
                     {canManage && (
                       <button
                         type="button"
-                        onClick={() => save(row.parcelId, seasonYear)}
-                        className="min-h-9 rounded-chip border border-warning-border bg-surface px-[10px] text-badge font-bold text-warning-strong hover:brightness-[0.97]"
+                        disabled={inFlight.pending}
+                        aria-busy={inFlight.pending || undefined}
+                        onClick={() => inFlight.run(() => save(row, seasonYear))}
+                        className="relative min-h-9 rounded-chip border border-warning-border bg-surface px-[10px] text-badge font-bold text-warning-strong hover:brightness-[0.97] disabled:cursor-not-allowed"
                       >
-                        {t('plantings.season.parcels.harvestAction')}
+                        <LoadingLabel loading={inFlight.pending}>
+                          {t('plantings.season.parcels.harvestAction')}
+                        </LoadingLabel>
                       </button>
                     )}
                   </span>
@@ -337,6 +366,7 @@ function SeasonBlock({
   season,
   closed,
   parcels,
+  plantedIds,
   varietyName,
   canManage,
   onClose,
@@ -350,6 +380,8 @@ function SeasonBlock({
   /** Closed seasons of the same product, newest first. */
   closed: Season[];
   parcels: Parcel[];
+  /** The varieties planted on the product's kvartals: the rows while the status read is missing. */
+  plantedIds: string[];
   varietyName: (varietyId: string) => string;
   canManage: boolean;
   onClose: () => void;
@@ -359,23 +391,44 @@ function SeasonBlock({
   const terms = termVars(useTerm(farmId));
   const maya = useSeasonMayaQuery(farmId, season.id);
   const status = useSeasonStatusQuery(farmId, season.id);
+  const seasonParcels = useSeasonParcelsQuery(farmId, season.id);
   const [isOpen, setOpen] = useState(true);
   const [isArchiveOpen, setArchiveOpen] = useState(false);
   const [sortId, setSortId] = useState<string | null>(null);
+  // The pending read (BR-39): its 404 leaves out the windows, the warnings and «hazır N / M» (owner Q534 a).
+  const statusGone = status.isError && isNoRoute(status.error);
+  const windows = status.data?.varieties;
+  // Planted varieties, plus any variety the backend reports figures for (harvested, then removed), so the rows add up
+  // to the header totals; without the status read, the planted ones and the marked ones, by name.
+  const ids = windows
+    ? [
+        ...new Set([
+          ...windows.map((row) => row.varietyId),
+          ...(maya.data?.varieties ?? []).map((row) => row.varietyId),
+        ]),
+      ]
+    : [
+        ...new Set([
+          ...plantedIds,
+          ...(maya.data?.varieties ?? []).map((row) => row.varietyId),
+          ...season.harvestDone.map((mark) => mark.varietyId),
+        ]),
+      ].toSorted((a, b) => varietyName(a).localeCompare(varietyName(b), 'az'));
+  // The mark from the season row, the window from the status read; a sort with figures but no planting has no window
+  // (P:14423, P:14445).
+  const markOf = (varietyId: string): SortMark => {
+    const window = windows?.find((item) => item.varietyId === varietyId);
+    return {
+      varietyId,
+      doneOn: season.harvestDone.find((mark) => mark.varietyId === varietyId)?.doneOn ?? null,
+      windowFrom: window?.windowFrom ?? null,
+      windowTo: window?.windowTo ?? null,
+      windowEnded: window?.windowEnded ?? false,
+      outOfWindowCount: window?.outOfWindowCount ?? 0,
+    };
+  };
   // Shown while its row exists (P:14484): a closed season or a removed variety closes it.
-  // A sort with figures but no planting has no status row: it opens with no window and no mark (P:14423, P:14445).
-  const sortMark =
-    status.data?.varieties.find((item) => item.varietyId === sortId) ??
-    (sortId && maya.data?.varieties.some((item) => item.varietyId === sortId)
-      ? {
-          varietyId: sortId,
-          doneOn: null,
-          windowFrom: null,
-          windowTo: null,
-          windowEnded: false,
-          outOfWindowCount: 0,
-        }
-      : undefined);
+  const sortMark = sortId && ids.includes(sortId) ? markOf(sortId) : undefined;
   const totals = maya.data?.totals;
   // Only a closed season of this block is an archive view (`szViewId`, P:7277-7278): a view reopened meanwhile is not.
   const viewedId = useMayaSeasonViewStore(
@@ -383,7 +436,14 @@ function SeasonBlock({
   );
   const isArchiveViewed = closed.some((item) => item.id === viewedId);
   const isReady = status.data?.readyToClose ?? false;
-  const failed = maya.isError ? maya : status.isError ? status : null;
+  const failed = maya.isError
+    ? maya
+    : status.isError && !statusGone
+      ? status
+      : seasonParcels.isError
+        ? seasonParcels
+        : null;
+  const isStatusSettled = status.isSuccess || statusGone;
 
   return (
     <div className="overflow-hidden rounded-[11px] border border-border">
@@ -462,17 +522,20 @@ function SeasonBlock({
             <span>{t('plantings.season.columns.cost')}</span>
             <span>{t('plantings.season.columns.maya')}</span>
           </div>
-          {(maya.isPending || status.isPending) && <Skeleton className="mx-3 my-2 h-8" />}
+          {(maya.isPending || status.isPending || seasonParcels.isPending) && (
+            <Skeleton className="mx-3 my-2 h-8" />
+          )}
           {failed && (
             <div className="border-t border-hairline p-3">
               <ErrorState error={failed.error} onRetry={() => void failed.refetch()} />
             </div>
           )}
-          {maya.isSuccess && status.isSuccess && (
+          {maya.isSuccess && isStatusSettled && (
             <>
               <VarietyRows
+                ids={ids}
                 maya={maya.data}
-                status={status.data}
+                markOf={markOf}
                 varietyName={varietyName}
                 onOpen={setSortId}
                 isArchiveViewed={isArchiveViewed}
@@ -499,13 +562,16 @@ function SeasonBlock({
                   onClose={() => setSortId(null)}
                 />
               )}
-              <ParcelMaturity
-                farmId={farmId}
-                season={season}
-                status={status.data}
-                parcels={parcels}
-                canManage={canManage}
-              />
+              {seasonParcels.isSuccess && (
+                <ParcelMaturity
+                  farmId={farmId}
+                  season={season}
+                  rows={seasonParcels.data.toSorted((a, b) => a.position - b.position)}
+                  status={status.data ?? null}
+                  parcels={parcels}
+                  canManage={canManage}
+                />
+              )}
             </>
           )}
           {closed.length > 0 && (
@@ -536,7 +602,8 @@ function SeasonBlock({
                     <span className="flex-[1_1_200px] text-badge text-muted tnum">
                       {t('plantings.season.closedBy', {
                         who: item.closedBy ?? '—',
-                        when: item.closedAt ? formatDateTime(item.closedAt) : '',
+                        // The backend has no who / when yet (AN-42, BR-39): «—».
+                        when: item.closedAt ? formatDateTime(item.closedAt) : '—',
                       })}
                     </span>
                     {/* The Maya tab then shows this orchard · product on its closed season (P:14455, AN-173). */}
@@ -588,7 +655,7 @@ function FarmSeasonBlocks({ farmId, farmName, canManage }: SeasonFarm & { canMan
   const productName = useProductName(farmId);
   const seasons = useSeasonsQuery(farmId);
   const { parcels } = useActiveParcels(farmId);
-  const { varietyName } = usePlantingsByParcel(farmId);
+  const { varietyName, plantingsOf } = usePlantingsByParcel(farmId);
   const [closing, setClosing] = useState<Season | null>(null);
   const [reopening, setReopening] = useState<Season | null>(null);
   if (seasons.isPending) return <Skeleton className="h-12" />;
@@ -616,6 +683,11 @@ function FarmSeasonBlocks({ farmId, farmName, canManage }: SeasonFarm & { canMan
             .filter((item) => item.status === 'CLOSED' && item.productId === season.productId)
             .sort((a, b) => b.startOn.localeCompare(a.startOn))}
           parcels={parcels}
+          plantedIds={distinctVarietyIds(
+            parcels
+              .filter((parcel) => parcel.productId === season.productId)
+              .flatMap((parcel) => plantingsOf(parcel.id)),
+          )}
           varietyName={varietyName}
           canManage={canManage}
           onClose={() => setClosing(season)}

@@ -327,11 +327,12 @@ describe('D1-3 .. D1-6, D1-13 the lock chip, the dialog and the lock answer', ()
     expect(entry?.note).toMatch(/BR-08/);
   });
 
-  test('D-d1 the harvest window route entry is BW8f work; no BW8d entry left for BW8d1', () => {
+  test('D-d1 the harvest window route entry left BW8d (BW8f4 re-tagged it pending, BR-39); no BW8d entry left for BW8d1', () => {
     const harvest = contractDrift.find(
       (item) => item.op === 'PUT /v1/farms/{id}/varieties/{id}/harvest-window',
     );
-    expect(harvest?.slice).toBe('BW8f');
+    expect(harvest?.slice).toBe('pending');
+    expect(harvest?.note).toMatch(/BR-39/);
     expect(
       contractDrift.filter((item) => item.slice === 'BW8d' && item.op.includes('lock-date')),
     ).toEqual([]);
