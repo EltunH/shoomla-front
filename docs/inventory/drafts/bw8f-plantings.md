@@ -1,7 +1,7 @@
 # BW8f - Plantings and seasons move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20). BW8f1, BW8f2 built 2026-11-21 (see «BW8f1 built», «BW8f2 built» under their tables);
-BW8f3, BW8f4 not built.
+Status: draft (2026-11-20). BW8f1, BW8f2, BW8f3 built 2026-11-21 (see «BW8f1 built», «BW8f2 built», «BW8f3 built»
+under their tables); BW8f4 not built.
 Written while another
 agent edits `src/`: every `src/` line number was read on 2026-11-20 from the working tree (with finance, materials,
 field-work and auth files modified and uncommitted); `src/mocks/contractDrift.ts` moved by two lines while this draft was
@@ -452,6 +452,65 @@ two intended refusals (409, 422), no other console error, no page overflow at 12
 | F3-16 | «Yeri doldurulub»; on an already filled loss                                         | `POST …/fill {farmId}` → 200 loss DTO parses (today a card); 422 `3.5.5-loss-filled` → toast + refetch (mock today 409)                                                                   | openapi                                                             | F3-16 |
 | F3-17 | void with «səhv yazılıb»                                                             | `DELETE /v1/plantings/{id}/losses/{lossId}?farmId=f1`; Q531 a: the reason stays in the body (mock stores it; BR-42); 200 loss DTO; a filled one 422 `3.5.5-loss-filled` → toast + refetch | drift #1; BR-42                                                     | F3-17 |
 | F3-18 | the same dialogs from the land row detail (`ParcelPage`)                             | the same bodies and answers as F3-14 .. F3-17                                                                                                                                             | `pages/ParcelPage.tsx`; Q57 a                                       | F3-18 |
+
+**BW8f3 built** (2026-11-21, `312381c9`). Tests `src/test/contractBW8f3.test.tsx` (25: F3-1 .. F3-18; F3-1 two (the
+body, the picker value by id in az / en), F3-15 three, F3-16, F3-17, F3-18 two each, D-f1 one for the replant / void
+dialogs); first run on the old code 24 of 25 red (every row but F3-3, the «ən azı 3» check that already held); then 25
+green. Three test faults fixed in the test, not the code: the mock's answers are under `data` / `error` (the `send`
+helper), F3-9 asked a room above the planting's live trees (the backend checks `liveCount` first, so the test now asks
+row 60's live trees + 1), F3-11 / F3-15 / F3-17 (row 60 left no live tree for qty 1, a second save inside the replant
+dialog's 400 ms lock, the filled seed loss hid a replant button the helper waits for). Drift: removed #1 (`DELETE
+/v1/plantings/{id}/losses/{lossId}` `farmId` required) and #11 (`POST /v1/plantings/{id}/losses` `saveReason`); re-tagged
+`pending` #5 (`GET …/losses/{id}/replant-check`, AN-31, AN-295: BR-39) and #6 (`GET /v1/plantings/{id}/row-trees`, AN-19:
+BR-39); `grep -c "slice: 'BW8f'"` 9 → 5. With the two entries gone the guard refused 7 existing tests on 422 (plantings
+«records a loss», S4 RB-21, plantingLossVoid V-3, G-9, S4 RB-22, landRowLosses B-30, registryCatalogRc2Dialogs Q211 a),
+then green with the code.
+Code: `CreateLossRequest` / `CreateMoveRequest` / `ReplantRequest` typed from `ApiBody<…>` (`ReplantRequest` without
+`treeAge`: the backend's default 1); the loss dialog sends one `clientUuid` per open dialog (loss and move), a picked
+reason as `lossReasonId` (the picker's value is the row id; `LOSS_STORED` and `lossReasonOption` removed from
+`systemLabels.ts`, D-f1), a typed one as `reason` (it joins the catalogue, the «İtki səbəbləri» reads refetch), the rows
+only when named (no nulls); the answers parse `PlantingLossResponseDTO` (loss, fill, void) and `PlantingMoveResponseDTO`
+(`plantingMoveSchema`). Refusals by rule on their fields: `3.5.5-loss-qty` `room` → «… ~N ağac var …», `liveCount` → the qty
+range text, `3.5.5-loss-date` → the date text, `3.5.5-loss-rows` → the rows field (it had no error slot), `3.10.5-fk` → new
+`lossDialog.reasonOff` under «Səbəb» (Q272), `3.5.5-move` field `targetFromRow` / `targetToRow` → the target rows text,
+field `qty` with `free` → new `lossDialog.moveRoom`, the 409 → new `lossDialog.moveSame` toast. A row-trees 404 leaves the new
+`lossDialog.rangeUnknown` «Cərgə N: … hazırda — ağac …» and the save open (BR-08). Replant: one `clientUuid` per open
+dialog; a replant-check 404 opens the form unblocked with «maksimum — ağac» and an empty count; a 500 keeps the error and no
+form (G-4b); `3.5.5-replant` `free: 0` → the blocked card with the mark (was a 409 `kind`; the R-15 `SAME` / `NEED_COUNT`
+reading is gone: the backend replant has no R-15 check, `planting.service.ts:569-575`), `free` / `lossQty` → the qty texts
+naming the backend's figure, `3.5.5-replant-date` → new `replantDialog.dateRange`. Fill, replant and void on 422
+`3.5.5-loss-filled` → new `replantDialog.alreadyFilled` toast, the dialog closes and the farm's reads refetch
+(`refreshAfterLoss`; a void's 404 / 409 still just closes, G-1). Void: `DELETE …?farmId` with `{reason}` in the body (Q531 a,
+built a). The replant and void dialogs name a system reason by its row (`useLossReasonText`, shared with «Tarixçə»); the
+land row detail's loss has no `lossReasonId` (BW8e) and shows its stored text. Every success toast follows the awaited
+`mutateAsync`, not a per-call callback.
+Mock: losses take `clientUuid` (a retry answers the loss it made), `lossReasonId` xor `reason` (`3.5.5-loss-reason`), a
+switched-off or another farm's reason by id or by folded name 422 `3.10.5-fk`, the backend's order of checks
+(`lossViolation`: `3.5.5-loss-rows` with `details.rows` spans, `3.5.5-loss-date` `{plantDate, today}`, `3.5.5-loss-qty`
+`liveCount` then `room`), 201 loss DTO; moves `clientUuid` (retry), the target of the same product (`refusedMove` 422
+`3.5.5-move` with the field), the loss checks, the variety on the target rows only into an open loss's place of it (409
+`OVERLAP_CONFLICT` rule `3.5.5-move`; such a move fills that loss), 201 `{loss, planting}`; replant `clientUuid` (retry),
+`treeAge` default 1, `3.5.5-loss-filled`, `3.5.5-replant-date`, `3.5.5-replant` `lossQty` then `free`; fill 200 loss DTO, 422
+`3.5.5-loss-filled`; void `farmId` from the query, the body's reason optional (≥ 5 when sent, AN-38 extra), a moved loss whose
+planting stands 422 `3.5.5-move`, filled 422 `3.5.5-loss-filled`, 200 loss DTO. The stored `reason` text stays (D-f1).
+Deviations from the table: F3-17 - a filled void shows the toast and closes (as the table) but a 404 / 409 still closes
+without a toast (the existing G-1, P:13660). F3-15 - the count starts empty when no check was read (no maximum to default
+to). F3-13 - the mock's 409 `details.same` is the target run, not the backend's overlap spans; the mock does not check the
+target rows' free room (backend `freeByRow`), so the `qty` / `free` refusal is reached only by a test override. F3-4 - the
+void reason is not stored by the mock (no reader). Flipped tests: plantingReplant G-4 (the late block now from 422
+`3.5.5-replant` `free: 0`, same intent); registryCatalogBW8b2 B2-5 and registryCatalogRc2Dialogs I-9 / I-10 (the picker's
+value is the row id, D-f1: same intent, the value never follows the UI language); registryCatalogRc2Dialogs «a folded
+match of an off reason» (changed intent by Q272 (`docs/questions/OPEN-2026-11-19.md:1671`, «Qurulan a dəyişməlidir»): a
+typed name of a switched-off reason is refused with `reasonOff`, no loss, no twin). Full suite 3154 of 3154 green (195 files). e2e 42 of 42 green (desktop and phone). Bundle
+933.7 / 935 KB gzip (plantings 207.1 / 245; the total raised 932 → 935 KB in its own commit `34d2361d`, Q500 b). Live run `scripts/parity/s3-bw/bw8f3-app.mjs` (outputs `out/bw8f3-app-1280.txt`, `-390.txt`): the f1k1 Fuji loss
+`{clientUuid, farmId, lossDate, lossReasonId, qty}` («Yadda saxlanıldı», badge «− 155 itki»), the typed «Su basması» on row 63
+(`row-trees ?farmId,fromRow,toRow`, «Cərgə 63: … ~70 ağac», body `{clientUuid, farmId, fromRow, lossDate, qty, reason,
+toRow}`, then listed in «Reyestr › İtki səbəbləri»), the move of 20 to 2-ci kvartal (the nine `MoveTreesRequestDTO` keys,
+«20 ağac köçürüldü», «20 ağac · Köçürüldü» in «Tarixçə»), the move onto 3-cü kvartal's Fuji (the intended 409, the
+`moveSame` toast), the Fuji replant (`replant-check ?farmId`, «maksimum 140 ağac (boş yer)», body `{clientUuid, farmId,
+plantDate, qty}`), the Rozblov mark (`/fill {farmId}`), the void of the 5-tree loss and of the row-63 loss from the land
+row card (`DELETE ?farmId` body `{reason}`), the row 61 card «… → yeri doldurulub (…)»; the only 4xx is the intended 409,
+no other console error, no page overflow at 1280 or 390.
 
 ### BW8f4 - seasons, marks, windows, bearing year, close / reopen (19 rows; drift #8, #9, #12, #13; maturity per Q535)
 

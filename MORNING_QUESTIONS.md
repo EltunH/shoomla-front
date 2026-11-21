@@ -2288,6 +2288,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   Built: b — RE4 ümumi limiti 923 -> 926 KB qaldırdı (`fc847e3`, 924,1 KB; 2026-11-20).
   Built: b — RE5 ümumi limiti 926 -> 929 KB qaldırdı (`50961ab`, 926,7 KB; 2026-11-20).
   Built: b — BW8e3 ümumi limiti 929 -> 932 KB qaldırdı (`1c3be97`, 929,6 KB; 2026-11-21).
+  Built: b — BW8f3 ümumi limiti 932 -> 935 KB qaldırdı (`34d2361`, 933,7 KB; 2026-11-21).
 - Cavab:
 
 ### Q506 - Backend-in TARA maliyyə kateqoriyasının Azərbaycanca adı
@@ -2594,7 +2595,7 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
 - a) dialoq səbəbi saxlayır və DELETE gövdəsində göndərir (mock saxlayır; real backend oxumadığı gövdəni BR-42-yə qədər
   nəzərə almır, bu yoxlanmayıb); b) səbəb sahəsi BR-42-yə qədər çıxır; c) səbəb sorğu açarı kimi (real backend 422 ilə
   rədd edir).
-- Tövsiyəm: a (funksiya qalır, ləğv hər ikisində işləyir; BR-42 artıq göndərilib). Built: hələ yox.
+- Tövsiyəm: a (funksiya qalır, ləğv hər ikisində işləyir; BR-42 artıq göndərilib). Built: a (BW8f3, 2026-11-21).
 - Cavab:
 
 ### Q532 - İtən ağaclar və köçürülən ağaclar
