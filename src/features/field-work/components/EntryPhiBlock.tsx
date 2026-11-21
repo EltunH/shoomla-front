@@ -1,11 +1,13 @@
 import { RotateCcw, ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { formatDate } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { ConfirmDialog, Input, LoadingLabel, toast } from '@/shared/ui';
 import { usePhiResolutionMutation } from '../api/useFieldWorkMutations';
+import { useMaterialName } from '../hooks/useMaterialName';
 import type { WorkEntry } from '../types';
 
 type EntryPhiBlockProps = {
@@ -33,6 +35,11 @@ export function EntryPhiBlock({ entry, canResolve }: EntryPhiBlockProps) {
   // behind refreshes on its own.
   const [saved, setSaved] = useState<WorkEntry['phi'] | undefined>(undefined);
   const phi = saved === undefined ? entry.phi : saved;
+  const me = useCurrentUser();
+  // The names the line keeps (BR-22 / AN-299 extras), else the catalogue's and the signed-in user's; another user «—».
+  const materialName = useMaterialName(entry.farmId, phi ? [phi] : []);
+  const resolvedBy = (resolved: NonNullable<NonNullable<WorkEntry['phi']>['resolved']>) =>
+    resolved.byName ?? (resolved.byId !== null && resolved.byId === me.id ? me.name : '—');
 
   // One request at a time for the resolve (owner rule 2026-11-09); the undo runs through ConfirmDialog's own guard.
   const inFlight = useInFlight();
@@ -72,7 +79,7 @@ export function EntryPhiBlock({ entry, canResolve }: EntryPhiBlockProps) {
         <ShieldAlert aria-hidden className="mt-0.5 size-[15px] shrink-0 text-warning" />
         <span className="min-w-[180px] flex-1 text-compact leading-normal text-warning-strong">
           {t('fieldWork.phi.detail', {
-            name: phi.materialName,
+            name: materialName(phi.materialId, phi.materialName),
             sprayed: formatDate(phi.sprayedOn),
             safe: formatDate(phi.safeFrom),
             reason: phi.reason,
@@ -80,7 +87,7 @@ export function EntryPhiBlock({ entry, canResolve }: EntryPhiBlockProps) {
           {phi.resolved
             ? t('fieldWork.phi.detailResolved', {
                 reason: phi.resolved.reason,
-                by: phi.resolved.byName,
+                by: resolvedBy(phi.resolved),
                 at: formatDate(phi.resolved.at),
               })
             : t('fieldWork.phi.detailOpen')}

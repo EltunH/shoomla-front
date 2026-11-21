@@ -1,4 +1,5 @@
-import type { CompletePreview, WorkEntry } from '@/features/field-work';
+import type { CompletePreview } from '@/features/field-work';
+import type { WorkEntryRecord as WorkEntry } from './fieldWork';
 
 // «İşə görə» piece pay as the backend would compute it (prototype N4, P:14777-14800, AN-53), for the mock only.
 

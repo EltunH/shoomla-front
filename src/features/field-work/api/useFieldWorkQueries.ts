@@ -5,7 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { useAccess } from '@/features/farm-scope';
 import { taskTypeName, unitShort, unitStoredText, type Unit } from '@/features/registry';
 import { fieldWorkPermissions } from '../permissions';
-import type { CompletePreviewRequest, JournalFilters, PlanRequest, TaskType } from '../types';
+import type {
+  CompletePreviewRequest,
+  JournalFilters,
+  PlanRequest,
+  TaskType,
+  WorkEntry,
+} from '../types';
 import { fieldWorkApi, fieldWorkKeys } from './fieldWorkApi';
 
 export function useJournalQuery(farmId: string | null, filters: JournalFilters, enabled = true) {
@@ -25,10 +31,15 @@ export function useJournalTotalQuery(farmId: string | null) {
   });
 }
 
-export function useEntryQuery(farmId: string, entryId: string) {
+/**
+ * One line's detail (`WorkEntryDetailResponseDTO`: the crew lines, the harvest split, the materials and the fuel a
+ * journal row does not carry, BW8g1). A journal row stands in while it loads, so the detail opens at once.
+ */
+export function useEntryQuery(farmId: string, entryId: string, row?: WorkEntry) {
   return useQuery({
     queryKey: fieldWorkKeys.entry(farmId, entryId),
     queryFn: ({ signal }) => fieldWorkApi.entry(farmId, entryId, signal),
+    ...(row ? { placeholderData: row } : {}),
   });
 }
 

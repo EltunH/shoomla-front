@@ -65,8 +65,13 @@ export function useImportJournalMutation(farmId: string) {
 export function useCompleteMutation(farmId: string) {
   const invalidate = useInvalidateFarm(farmId);
   return useMutation({
-    mutationFn: ({ entry, body }: { entry: WorkEntry; body: Omit<CompleteRequest, 'farmId'> }) =>
-      fieldWorkApi.complete(entry.id, { ...body, farmId }),
+    mutationFn: ({
+      entry,
+      body,
+    }: {
+      entry: Pick<WorkEntry, 'id'>;
+      body: Omit<CompleteRequest, 'farmId'>;
+    }) => fieldWorkApi.complete(entry.id, { ...body, farmId }),
     onSettled: refreshAfter(invalidate),
   });
 }
@@ -74,7 +79,7 @@ export function useCompleteMutation(farmId: string) {
 export function useCancelMutation(farmId: string) {
   const invalidate = useInvalidateFarm(farmId);
   return useMutation({
-    mutationFn: ({ entry, reason }: { entry: WorkEntry; reason: string }) =>
+    mutationFn: ({ entry, reason }: { entry: Pick<WorkEntry, 'id'>; reason: string }) =>
       fieldWorkApi.cancel(entry.id, farmId, reason),
     onSettled: refreshAfter(invalidate),
   });
@@ -105,8 +110,13 @@ function useInvalidateLine(farmId: string) {
 export function useSaveWaterMutation(farmId: string) {
   const invalidate = useInvalidateLine(farmId);
   return useMutation({
-    mutationFn: ({ entry, body }: { entry: WorkEntry; body: Omit<WaterRequest, 'farmId'> }) =>
-      fieldWorkApi.saveWater(entry.id, { ...body, farmId }),
+    mutationFn: ({
+      entry,
+      body,
+    }: {
+      entry: Pick<WorkEntry, 'id'>;
+      body: Omit<WaterRequest, 'farmId'>;
+    }) => fieldWorkApi.saveWater(entry.id, { ...body, farmId }),
     onSettled: refreshAfter(invalidate),
   });
 }
@@ -122,7 +132,7 @@ export function usePhiResolutionMutation(farmId: string) {
       entry,
       body,
     }: {
-      entry: WorkEntry;
+      entry: Pick<WorkEntry, 'id'>;
       body: Omit<PhiResolutionRequest, 'farmId'> | null;
     }) =>
       body

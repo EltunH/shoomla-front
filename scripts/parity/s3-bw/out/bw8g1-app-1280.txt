@@ -1,0 +1,101 @@
+== width 1280 ==
+rows: ["27.10.2026 Sİ-015","27.10.2026 Sİ-014","27.10.2026 Sİ-012","26.10.2026 Sİ-031","26.10.2026 Sİ-026","26.10.2026 Sİ-016","26.10.2026 Sİ-011","25.10.2026 Sİ-009","25.10.2026 Sİ-010","24.10.2026 Sİ-028","24.10.2026 Sİ-024","23.10.2026 Sİ-032","23.10.2026 Sİ-027","22.10.2026 Sİ-008","21.10.2026 Sİ-029","21.10.2026 Sİ-019","20.12.2025 Sİ-025"]
+counter: ["17 / 26 qeyd"]
+overflow: false
+G1-1 calls: ["GET /v1/work-entries ?farmId&page=1&limit=100","GET /v1/work-entries ?farmId&from&to&page=1&limit=100","GET /v1/work-entries ?farmId&status=PENDING&page=1&limit=100","GET /v1/work-entries ?farmId&page=1&limit=1"]
+G1-1 bad: []
+kvartal options: ["Kvartal: hamısı","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Şaftalı bağı · 1-ci kvartal"]
+rows: ["27.10.2026 Sİ-015","26.10.2026 Sİ-016","25.10.2026 Sİ-009","24.10.2026 Sİ-024","22.10.2026 Sİ-008","20.10.2026 Sİ-007","19.10.2026 Sİ-018","20.12.2025 Sİ-025"]
+G1-4 calls: ["GET /v1/work-entries ?farmId&parcelId=f1k1&page=1&limit=100"]
+G1-4 bad: []
+rows PHI: ["23.10.2026 Sİ-027"]
+rows BELOW_NORM: ["25.10.2026 Sİ-009","20.10.2026 Sİ-007","19.10.2026 Sİ-018"]
+rows DOSE_DEVIATION: ["21.10.2026 Sİ-019"]
+Sİ-027 row: "absent"
+G1-5 calls: ["GET /v1/work-entries ?farmId&page=1&limit=100","GET /v1/work-entries ?farmId&belowNorm=true&page=1&limit=100","GET /v1/work-entries ?farmId&doseDeviation=true&page=1&limit=100"]
+G1-5 bad: []
+rows IRRIGATION: ["26.10.2026 Sİ-016","21.10.2026 Sİ-029","19.10.2026 Sİ-018","18.10.2026 Sİ-017","15.10.2026 Sİ-006"]
+rows SPRAY_FERT: ["27.10.2026 Sİ-014","26.10.2026 Sİ-031","21.10.2026 Sİ-019"]
+G1-6 calls: ["GET /v1/work-entries ?farmId&group=WATER&page=1&limit=100","GET /v1/work-entries ?farmId&group=CHEMICAL&page=1&limit=100"]
+G1-6 bad: []
+row Sİ-010: "25.10.2026 Sİ-010 Budama Alma bağı · 3-cü kvartal Həmyəlidən gələnlər + Göylərdən · 5 nəfər 67,50 ₼ 3×25 + 2×30 ₼ · cəmi 135 ₼ ÷ 2 kvartal 5 cərgə 5 cərgə tamamlandı"
+row Sİ-008: "22.10.2026 Sİ-008 İplə bağlama Alma bağı · 1-ci kvartal Elşən Quliyev + Rauf Hüseynov · 2 nəfər Aylıq maaşlı 2 nəfər aylıq 2 cərgə 420 metr tamamlandı"
+row Sİ-007: "20.10.2026 Sİ-007 Məhsul yığımı Alma bağı · 1-ci kvartal Həmyəlidən gələnlər 8 nəfər 200 ₼ 8×25 ₼ 4 t 4 t (Golden 3 t, Fuji 1 t) tamamlandı norma altı"
+row Sİ-019: "21.10.2026 Sİ-019 Dərmanlama Alma bağı · 3-cü kvartal Alətli işçi 2 nəfər 70 ₼ 2×35 ₼ Topaz, bütün kvartal 29 cərgə tamamlandı doza kənarı"
+row Sİ-027: "23.10.2026 Sİ-027 Məhsul yığımı Alma bağı · 3-cü kvartal Həmyəlidən gələnlər 4 nəfər 80 ₼ 4×20 ₼ 500 kq, Golden 500 kq (Golden 500 kq) tamamlandı PHI"
+row Sİ-018: "19.10.2026 Sİ-018 Suvarma Alma bağı · 1-ci kvartal Qonaqkənddən 2 nəfər 50 ₼ 2×25 ₼ Damcı suvarma 84 cərgə Su yazılmayıb tamamlandı norma altı"
+chip titles: ["5 nəfər norma ilə 25 cərgə etməli idi, edib 5 — 20 az. Səbəb: Yeni işçilər, təlim günü","PHI: «Topaz 100 EC» 21.10.2026-də vurulub — təhlükəsiz yığım 04.11.2026-dən · səbəb: Yalnız şirəyə gedir, MRL analizi edilib · detal üçün klik edin","Doza kənarı (±20%): Topaz 100 EC +900% · səbəb: Zərərverici sıxlığına görə güclü doza","8 nəfər norma ilə 4 800 kq etməli idi, edib 4 000 — 800 az. Səbəb: Son toplama, az məhsul"]
+G1-9 calls: []
+G1-9 bad: []
+Sİ-010 overflow: false
+detail Sİ-010: ["Sİ-010 · 25.10.2026 · Budama","tamamlandı","Alma bağı · 3-cü kvartal","Səhər: plan","5 cərgə","Axşam: fakt","5 cərgə","KİM — tapşırıq · məsuliyyət · icra · ödəniş","Məsul şəxs","Elşən Quliyev","işin üstündə duran","Səhər yazan","Rəşad Hüseynov","25.10.2026 11:00","Tamamlayan","Rəşad Hüseynov","25.10.2026 12:00","Tapşırıq verən","Elşən Quliyev","haqqı təsdiqləyən","İş haqqı · 67,50 ₼","Həmyəlidən gələnlər + Göylərdən · 5 nəfər","hələ ödənilməyib (borc) · MS-030","İcra edənlər","Həmyəlidən gələnlər","3 nəfər · Kişi · 25 ₼/gün","75 ₼","Göylərdən","2 nəfər · Kişi · 30 ₼/gün","60 ₼","Günəmuzd haqqı","135 ₼","Bu iş həmin gün 2 kvartal arasında bölünüb — bu kvartal üzrə əmək payı: 67,50 ₼","Bağla"]
+Sİ-007 overflow: false
+detail Sİ-007: ["Sİ-007 · 20.10.2026 · Məhsul yığımı","tamamlandı","Alma bağı · 1-ci kvartal","Səhər: plan","4 t","Axşam: fakt","4 t (Golden 3 t, Fuji 1 t)","KİM — tapşırıq · məsuliyyət · icra · ödəniş","Məsul şəxs","Elşən Quliyev","işin üstündə duran","Səhər yazan","Rəşad Hüseynov","20.10.2026 11:00","Tamamlayan","Elçin Şəfa","20.10.2026 12:00","Tapşırıq verən","Elşən Quliyev","haqqı təsdiqləyən","İş haqqı · 200 ₼","Həmyəlidən gələnlər 8 nəfər","verildi — ödəyən: Elşən Quliyev · MS-027","Sürücü haqqı · 52 ₼","Elnur Məmmədov","hələ ödənilməyib (borc) · MS-060","İcra edənlər","Həmyəlidən gələnlər","8 nəfər · Kişi · 25 ₼/gün","200 ₼","Günəmuzd haqqı","200 ₼","TEXNİKA","Texnika","Belarus MTZ-82 — bu işdə 6,50 m/saat","Yanacaq","20 L · YN-001 · FIFO 23 ₼","Sürücü","Elnur Məmmədov · 6,50 m-saat × 8 ₼ = 52 ₼ (işçi borcu)","NƏTİCƏ NORMADAN AŞAĞIDIR","İşləyən işçi sayı:","8 nəfər","Yığmalı idilər — norma ilə (8 nəfər × 600 kq):","4 800 kq","Faktiki yığıblar:","4 000 kq","Normadan az:","800 kq — yəni 17% az","Norma haradan:","reyestrdə əl ilə təyin edilib","Səbəb (tamamlayanda yazılıb): Son toplama, az məhsul","Bağla"]
+Sİ-019 overflow: false
+detail Sİ-019: ["Sİ-019 · 21.10.2026 · Dərmanlama","tamamlandı","Alma bağı · 3-cü kvartal","Səhər: plan","Topaz, bütün kvartal","Axşam: fakt","29 cərgə","KİM — tapşırıq · məsuliyyət · icra · ödəniş","Məsul şəxs","Elşən Quliyev","işin üstündə duran","Səhər yazan","Rəşad Hüseynov","21.10.2026 11:00","Tamamlayan","Rəşad Hüseynov","21.10.2026 12:00","Tapşırıq verən","Elşən Quliyev","haqqı təsdiqləyən","İş haqqı · 70 ₼","Alətli işçi 2 nəfər","hələ ödənilməyib (borc) · MS-039","İcra edənlər","Alətli işçi","2 nəfər · Kişi · 35 ₼/gün","70 ₼","Günəmuzd haqqı","70 ₼","MATERİAL SƏRFİ","Topaz 100 EC — 1 L","Doza kənarı (±20% hədd): Topaz 100 EC — fakt 400 vs norma 40 ml/100L (+900%) · səbəb: Zərərverici sıxlığına görə güclü doza · işçi məhlul 250 L · 3 çən","Bağla"]
+Sİ-027 overflow: false
+detail Sİ-027: ["Sİ-027 · 23.10.2026 · Məhsul yığımı","tamamlandı","Alma bağı · 3-cü kvartal","Səhər: plan","500 kq, Golden","Axşam: fakt","500 kq (Golden 500 kq)","KİM — tapşırıq · məsuliyyət · icra · ödəniş","Məsul şəxs","Elşən Quliyev","işin üstündə duran","Səhər yazan","Rəşad Hüseynov","23.10.2026 11:00","Tamamlayan","Rəşad Hüseynov","23.10.2026 12:00","Tapşırıq verən","Elşən Quliyev","haqqı təsdiqləyən","İş haqqı · 80 ₼","Həmyəlidən gələnlər 4 nəfər","hələ ödənilməyib (borc) · MS-047","İcra edənlər","Həmyəlidən gələnlər","4 nəfər · Qadın · 20 ₼/gün","80 ₼","Günəmuzd haqqı","80 ₼","PHI pozulmuş yığım — «Topaz 100 EC» 21.10.2026-də vurulub, təhlükəsiz yığım 04.11.2026-dən; səbəb: Yalnız şirəyə gedir, MRL analizi edilib · satışda xəbərdarlıq verilir","Partiya həll edildi","Bağla"]
+G1-11 calls: ["GET /v1/work-entries/{id} ?farmId"]
+G1-11 bad: []
+complete dialog head: ["İşi tamamla — axşam faktı","Sİ-011 · Budama · Şaftalı bağı · 1-ci kvartal · Həmyəlidən gələnlər 2 nəfər","Səhər planı","10 cərgə"]
+overflow complete: false
+cancel dialog head: ["Səhər planını ləğv et?","Sİ-011 · Budama · Şaftalı bağı · 1-ci kvartal · Həmyəlidən gələnlər 2 nəfər","Ləğv səbəbi *","Qeyd silinmir — «ləğv» statusu ilə jurnalda qalır, səbəb Audit jurnalına düşür. Tamamlanmış qeyd ləğv oluna bilməz."]
+dialogs calls: ["POST /v1/work-entries/{id}/complete-preview ? body {farmId}"]
+dialogs bad: []
+cancel toasts: ["✓ Səhər planı ləğv edildi ×"]
+Sİ-011 row: "26.10.2026 Sİ-011 Budama Şaftalı bağı · 1-ci kvartal Həmyəlidən gələnlər 2 nəfər 50 ₼ 2×25 ₼ 10 cərgə Ləğv: səhv plan ləğv"
+Sİ-011 overflow: false
+detail Sİ-011: ["Sİ-011 · 26.10.2026 · Budama","ləğv","Şaftalı bağı · 1-ci kvartal","Səhər: plan","10 cərgə","Axşam: fakt","Ləğv: səhv plan","KİM — tapşırıq · məsuliyyət · icra · ödəniş","Məsul şəxs","Elşən Quliyev","işin üstündə duran","Səhər yazan","Rəşad Hüseynov","26.10.2026 11:00","İcra edənlər","Həmyəlidən gələnlər","2 nəfər · Kişi · 25 ₼/gün","50 ₼","Günəmuzd haqqı","50 ₼","TEXNİKA","Texnika","Belarus MTZ-82 — saat yazılmayıb","Yanacaq","yazılmayıb","Sürücü","Elnur Məmmədov","Bağla"]
+rows after reload: ["27.10.2026 Sİ-015","27.10.2026 Sİ-014","27.10.2026 Sİ-012","26.10.2026 Sİ-031","26.10.2026 Sİ-026","26.10.2026 Sİ-016"]
+write cancel calls: ["POST /v1/work-entries/{id}/cancel ? body {farmId,reason}","GET /v1/work-entries ?farmId&page=1&limit=100","GET /v1/work-entries ?farmId&page=1&limit=1","GET /v1/work-entries/{id} ?farmId","GET /v1/work-entries ?farmId&from&to&page=1&limit=100","GET /v1/work-entries ?farmId&status=PENDING&page=1&limit=100"]
+write cancel bad: []
+rows: ["27.10.2026 Sİ-015","27.10.2026 Sİ-014","27.10.2026 Sİ-013","27.10.2026 Sİ-012","26.10.2026 Sİ-031","26.10.2026 Sİ-026","26.10.2026 Sİ-016","26.10.2026 Sİ-011","25.10.2026 Sİ-030","25.10.2026 Sİ-009"]
+Sİ-013 row: "27.10.2026 Sİ-013 Budama Üzüm bağı · 1-ci parsel Göylərdən 5 nəfər 150 ₼ 5×30 ₼ 5 cərgə — gözləyir"
+overflow: false
+G1-20 calls: ["GET /v1/work-entries ?farmId&page=1&limit=100","GET /v1/work-entries ?farmId&from&to&page=1&limit=100","GET /v1/work-entries ?farmId&status=PENDING&page=1&limit=100","GET /v1/work-entries ?farmId&page=1&limit=1"]
+G1-20 bad: []
+sheet line: "22.10.2026 Sİ-008 İplə bağlama — Alma bağı · 1-ci kvartal"
+sheet detail: ["Sİ-008 · 22.10.2026 · İplə bağlama","tamamlandı","Alma bağı · 1-ci kvartal","Səhər: plan","2 cərgə","Axşam: fakt","420 metr","KİM — tapşırıq · məsuliyyət · icra · ödəniş"]
+overflow sheet detail: false
+readers calls: ["GET /v1/work-entries/attendance ?farmId&month=2026-11","GET /v1/work-entries/attendance ?farmId&month=2026-10","GET /v1/work-entries/{id} ?farmId"]
+readers bad: []
+Sİ-010 row: "25.10.2026 Sİ-010 Budama Alma bağı · 3-cü kvartal Həmyəlidən gələnlər + Göylərdən · 5 nəfər 67,50 ₼ 3×25 + 2×30 ₼ · cəmi 135 ₼ ÷ 2 kvartal 5 cərgə 5 cərgə tamamlandı"
+Sİ-010 overflow: false
+detail Sİ-010: ["Sİ-010 · 25.10.2026 · Budama","tamamlandı","Alma bağı · 3-cü kvartal","Səhər: plan","5 cərgə","Axşam: fakt","5 cərgə","KİM — tapşırıq · məsuliyyət · icra · ödəniş","Məsul şəxs","Elşən Quliyev","işin üstündə duran","Səhər yazan","Rəşad Hüseynov","25.10.2026 11:00","Tamamlayan","Rəşad Hüseynov","25.10.2026 12:00","Tapşırıq verən","Elşən Quliyev","haqqı təsdiqləyən","İş haqqı","Həmyəlidən gələnlər + Göylərdən · 5 nəfər","hələ ödənilməyib (borc) · MS-030","İcra edənlər","Həmyəlidən gələnlər","3 nəfər · Kişi · 25 ₼/gün","75 ₼","Göylərdən","2 nəfər · Kişi · 30 ₼/gün","60 ₼","Günəmuzd haqqı","135 ₼","Bu iş həmin gün 2 kvartal arasında bölünüb — bu kvartal üzrə əmək payı: 67,50 ₼","Bağla"]
+G1-18 calls: ["GET /v1/work-entries/{id} ?farmId"]
+G1-18 bad: []
+complete form before submit: ["Bütün kvartal · 44 cərgə","Məhsuldarlıq normadan aşağıdır: 1,50 cərgə vs 5 cərgə /nəfər. Səbəb yazılmalıdır — sahibkar jurnalda «norma altı» işarəsini və səbəbi görəcək.","GÜNƏMUZD HAQQI","50 ₼","Haqq «veriləcək» kimi yazılır — ödənişi sahib/müdür Kassa & Balanslarda «Ödə» ilə bağlayır.","Qeyd avtomatik Məsrəf/Sərmayə siyahısına düşür (sənəd №-si ilə); «veriləcək» seçilsə Kassa & Balanslarda işçi borcu yaranır və «Ödə» ilə bağlanır.","SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI: «Topaz 100 EC» 21.10.2026-də bu kvartal sahəsinə vurulub, əl işləri üçün çıxış müddəti 7 gündür — iş 28.10.2026-dən təhlükəsizdir. Səbəb yazın (məs. qoruyucu geyimlə) — qeydə mane olmur.","İştirak edən aylıq işçilər — davamiyyət üçün · 0 seçilib","Elşən Quliyev","Rauf Hüseynov","Qeyd — istəyə bağlı","Fakt yalnız kəmiyyət xanasından götürülür — qeyd mətnindəki rəqəmlər nəzərə alınmır. Təsdiqlənəndə material sərfi birbaşa anbardan çıxır, iş maya dəyəri / AKEA jurnalına düşür.","Bağla","İşi tamamla"]
+complete toasts: ["✓ İş tamamlandı ×"]
+complete dialog still open: false
+Sİ-028 row: "24.10.2026 Sİ-028 Budama Alma bağı · 3-cü kvartal Həmyəlidən gələnlər 2 nəfər 50 ₼ 2×25 ₼ 10 cərgə 3 cərgə tamamlandı norma altı"
+Sİ-028 overflow: false
+detail Sİ-028: ["Sİ-028 · 24.10.2026 · Budama","tamamlandı","Alma bağı · 3-cü kvartal","Səhər: plan","10 cərgə","Axşam: fakt","3 cərgə","KİM — tapşırıq · məsuliyyət · icra · ödəniş","Məsul şəxs","Elşən Quliyev","işin üstündə duran","Səhər yazan","Rəşad Hüseynov","24.10.2026 11:00","Tamamlayan","Rəşad Hüseynov","21.11.2026 14:59","İş haqqı","Həmyəlidən gələnlər 2 nəfər","hələ ödənilməyib (borc) · MS-062","İcra edənlər","Həmyəlidən gələnlər","2 nəfər · Kişi · 25 ₼/gün","50 ₼","Günəmuzd haqqı","50 ₼","Sahəyə çıxış müddəti bitmədən görülüb (əl işi) — səbəb: qoruyucu geyimlə işlənib","NƏTİCƏ NORMADAN AŞAĞIDIR","İşləyən işçi sayı:","2 nəfər","Görməli idilər — norma ilə (2 nəfər × 5 cərgə):","10 cərgə","Faktiki görüblər:","3 cərgə","Normadan az:","7 cərgə — yəni 70% az","Norma haradan:","son qeydlərin medianı (7 qeyd)","Səbəb (tamamlayanda yazılıb): qoruyucu geyimlə işlənib","Bağla"]
+write complete calls: ["POST /v1/work-entries/{id}/complete-preview ? body {farmId}","POST /v1/work-entries/{id}/complete-preview ? body {actualMilli,farmId}","POST /v1/work-entries/{id}/complete ? body {actualMilli,attendeeIds,belowNormReason,farmId,reEntryReason}","GET /v1/work-entries ?farmId&page=1&limit=100","GET /v1/work-entries ?farmId&page=1&limit=1","GET /v1/work-entries/{id} ?farmId"]
+write complete bad: []
+path: "/"
+rows: []
+Sİ-010 row: "absent"
+detail Sİ-007: "TimeoutError: locator.click: Timeout 30000ms exceeded."
+muhasib@shoomla.az calls: []
+muhasib@shoomla.az bad: []
+path: "/field-work"
+rows: ["27.10.2026 Sİ-015","27.10.2026 Sİ-014","27.10.2026 Sİ-012","26.10.2026 Sİ-031","26.10.2026 Sİ-026"]
+Sİ-010 row: "25.10.2026 Sİ-010 Budama Alma bağı · 3-cü kvartal Həmyəlidən gələnlər + Göylərdən · 5 nəfər 67,50 ₼ 3×25 + 2×30 ₼ · cəmi 135 ₼ ÷ 2 kvartal 5 cərgə 5 cərgə tamamlandı"
+Sİ-007 overflow: false
+detail Sİ-007: ["Sİ-007 · 20.10.2026 · Məhsul yığımı","tamamlandı","Alma bağı · 1-ci kvartal","Səhər: plan","4 t","Axşam: fakt","4 t (Golden 3 t, Fuji 1 t)","KİM — tapşırıq · məsuliyyət · icra · ödəniş","Məsul şəxs","Elşən Quliyev","işin üstündə duran","Səhər yazan","Rəşad Hüseynov","20.10.2026 11:00","Tamamlayan","Elçin Şəfa","20.10.2026 12:00","Tapşırıq verən","Elşən Quliyev","haqqı təsdiqləyən","İş haqqı · 200 ₼","Həmyəlidən gələnlər 8 nəfər","verildi — ödəyən: Elşən Quliyev · MS-027","Sürücü haqqı · 52 ₼","Elnur Məmmədov","hələ ödənilməyib (borc) · MS-060","İcra edənlər","Həmyəlidən gələnlər","8 nəfər · Kişi · 25 ₼/gün","200 ₼","Günəmuzd haqqı","200 ₼","TEXNİKA","Texnika","Belarus MTZ-82 — bu işdə 6,50 m/saat","Yanacaq","20 L · YN-001 · FIFO 23 ₼","Sürücü","Elnur Məmmədov · 6,50 m-saat × 8 ₼ = 52 ₼ (işçi borcu)","NƏTİCƏ NORMADAN AŞAĞIDIR","İşləyən işçi sayı:","8 nəfər","Yığmalı idilər — norma ilə (8 nəfər × 600 kq):","4 800 kq","Faktiki yığıblar:","4 000 kq","Normadan az:","800 kq — yəni 17% az","Norma haradan:","reyestrdə əl ilə təyin edilib","Səbəb (tamamlayanda yazılıb): Son toplama, az məhsul","Bağla"]
+baxis@shoomla.az calls: ["GET /v1/work-entries/{id} ?farmId"]
+baxis@shoomla.az bad: []
+path: "/field-work"
+rows: ["27.10.2026 Sİ-015","27.10.2026 Sİ-014","27.10.2026 Sİ-012","26.10.2026 Sİ-031","26.10.2026 Sİ-026"]
+Sİ-010 row: "25.10.2026 Sİ-010 Budama Alma bağı · 3-cü kvartal Həmyəlidən gələnlər + Göylərdən · 5 nəfər 5 cərgə 5 cərgə tamamlandı"
+Sİ-007 overflow: false
+detail Sİ-007: ["Sİ-007 · 20.10.2026 · Məhsul yığımı","tamamlandı","Alma bağı · 1-ci kvartal","Səhər: plan","4 t","Axşam: fakt","4 t (Golden 3 t, Fuji 1 t)","KİM — tapşırıq · məsuliyyət · icra · ödəniş","Məsul şəxs","Elşən Quliyev","işin üstündə duran","Səhər yazan","Rəşad Hüseynov","20.10.2026 11:00","Tamamlayan","Elçin Şəfa","20.10.2026 12:00","Tapşırıq verən","Elşən Quliyev","haqqı təsdiqləyən","İş haqqı","Həmyəlidən gələnlər 8 nəfər","verildi — ödəyən: Elşən Quliyev · MS-027","Sürücü haqqı · 52 ₼","Elnur Məmmədov","hələ ödənilməyib (borc) · MS-060","İcra edənlər","Həmyəlidən gələnlər","8 nəfər · Kişi","TEXNİKA","Texnika","Belarus MTZ-82 — bu işdə 6,50 m/saat","Yanacaq","20 L · YN-001","Sürücü","Elnur Məmmədov · 6,50 m-saat = 52 ₼ (işçi borcu)","NƏTİCƏ NORMADAN AŞAĞIDIR","İşləyən işçi sayı:","8 nəfər","Yığmalı idilər — norma ilə (8 nəfər × 600 kq):","4 800 kq","Faktiki yığıblar:","4 000 kq","Normadan az:","800 kq — yəni 17% az","Norma haradan:","reyestrdə əl ilə təyin edilib","Səbəb (tamamlayanda yazılıb): Son toplama, az məhsul","Bağla"]
+aqronom@shoomla.az calls: ["GET /v1/work-entries/{id} ?farmId"]
+aqronom@shoomla.az bad: []
+path: "/field-work"
+rows: ["27.10.2026 Sİ-015","27.10.2026 Sİ-014","27.10.2026 Sİ-012","26.10.2026 Sİ-031","26.10.2026 Sİ-026"]
+Sİ-010 row: "25.10.2026 Sİ-010 Budama Alma bağı · 3-cü kvartal Həmyəlidən gələnlər + Göylərdən · 5 nəfər 67,50 ₼ 3×25 + 2×30 ₼ · cəmi 135 ₼ ÷ 2 kvartal 5 cərgə 5 cərgə tamamlandı"
+Sİ-007 overflow: false
+detail Sİ-007: ["Sİ-007 · 20.10.2026 · Məhsul yığımı","tamamlandı","Alma bağı · 1-ci kvartal","Səhər: plan","4 t","Axşam: fakt","4 t (Golden 3 t, Fuji 1 t)","KİM — tapşırıq · məsuliyyət · icra · ödəniş","Məsul şəxs","Elşən Quliyev","işin üstündə duran","Səhər yazan","Rəşad Hüseynov","20.10.2026 11:00","Tamamlayan","Elçin Şəfa","20.10.2026 12:00","Tapşırıq verən","Elşən Quliyev","haqqı təsdiqləyən","İş haqqı · 200 ₼","Həmyəlidən gələnlər 8 nəfər","verildi — ödəyən: Elşən Quliyev · MS-027","Sürücü haqqı · 52 ₼","Elnur Məmmədov","hələ ödənilməyib (borc) · MS-060","İcra edənlər","Həmyəlidən gələnlər","8 nəfər · Kişi · 25 ₼/gün","200 ₼","Günəmuzd haqqı","200 ₼","TEXNİKA","Texnika","Belarus MTZ-82 — bu işdə 6,50 m/saat","Yanacaq","20 L · YN-001 · FIFO 23 ₼","Sürücü","Elnur Məmmədov · 6,50 m-saat × 8 ₼ = 52 ₼ (işçi borcu)","NƏTİCƏ NORMADAN AŞAĞIDIR","İşləyən işçi sayı:","8 nəfər","Yığmalı idilər — norma ilə (8 nəfər × 600 kq):","4 800 kq","Faktiki yığıblar:","4 000 kq","Normadan az:","800 kq — yəni 17% az","Norma haradan:","reyestrdə əl ilə təyin edilib","Səbəb (tamamlayanda yazılıb): Son toplama, az məhsul","Bağla"]
+menecer@shoomla.az calls: ["GET /v1/work-entries/{id} ?farmId"]
+menecer@shoomla.az bad: []

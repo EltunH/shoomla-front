@@ -84,42 +84,53 @@ test('AN-163: the entry read keeps the below-norm and dose figures', async () =>
   const entry = workEntrySchema.parse(
     await read<unknown>(`/work-entries/${byDoc('Sİ-007').id}?farmId=f1`),
   );
+  // openapi `BelowNormResponseDTO` with the mock's BR-29 extras (BW8g1).
   expect(entry.belowNorm).toEqual({
     reason: 'Son toplama, az məhsul',
+    perHeadMilli: 500_000,
+    medianPerHeadMilli: 600_000,
+    sampleSize: 0,
+    thresholdPct: 20,
     heads: 8,
     unit: 'kq',
     isHarvest: true,
-    normPerHeadMilli: 600_000,
-    actualPerHeadMilli: 500_000,
     normTotalMilli: 4_800_000,
     actualTotalMilli: 4_000_000,
     shortfallMilli: 800_000,
     shortfallPct: 17,
     source: 'MANUAL',
-    sampleCount: 0,
   });
   const spray = workEntrySchema.parse(
     await read<unknown>(`/work-entries/${byDoc('Sİ-019').id}?farmId=f1`),
   );
+  // openapi `DoseDeviationResponseDTO` (the name the BR-22 extra), the tanks on the row (BW8g1).
   expect(spray.doseDeviation).toEqual({
     reason: 'Zərərverici sıxlığına görə güclü doza',
-    limitPct: 20,
-    tankCount: 3,
+    thresholdPct: 20,
     items: [
       {
+        materialId: 'mat-f1-topaz',
         materialName: 'Topaz 100 EC',
         doseUnit: 'ML_PER_100L',
         actualMilli: 400_000,
         normMilli: 40_000,
-        deviationPct: 900,
+        pct: 900,
       },
     ],
   });
-  // A legacy flag without figures stays readable (P:4620 `detailNormNums`).
+  expect(spray.tankCount).toBe(3);
+  // A legacy flag without figures (prototype Sİ-992) has no backend shape (every flag carries the check's figures):
+  // the mock answers the check's figures now, here none (BW8g1 G1-14).
   const legacy = workEntrySchema.parse(
     await read<unknown>(`/work-entries/${byDoc('Sİ-018').id}?farmId=f1`),
   );
-  expect(legacy.belowNorm).toEqual({ reason: '' });
+  expect(legacy.belowNorm).toEqual({
+    reason: '',
+    perHeadMilli: 0,
+    medianPerHeadMilli: 0,
+    sampleSize: 0,
+    thresholdPct: 20,
+  });
 });
 
 test('B-1, B-9: a harvest below a manual norm, heads > 0 (Sİ-007)', async () => {
@@ -135,10 +146,16 @@ test('B-2, B-9: a non-harvest task below the median of n lines (Sİ-009)', async
   expect(normBlock(dialog).rows).toEqual(SI009);
 });
 
-test('B-8: a flag without figures: title and «— səbəb yazılmayıb» only (Sİ-018)', async () => {
+test('B-8: a flag without a reason: «— səbəb yazılmayıb», the backend figures, never the reason alone (Sİ-018, BW8g1 G1-14)', async () => {
   const dialog = await openEntry('sahib@shoomla.az', 'Sİ-018');
   expect(normBlock(dialog)).toEqual({
-    rows: [],
+    rows: [
+      'Norma — adambaşı (son işlərin ortalaması): | 0 cərgə',
+      'Faktiki — adambaşı: | 0 cərgə',
+      'Normadan az: | —',
+      'Norma haradan: | son qeydlərin medianı (0 qeyd)',
+      'Kənarlaşma həddi: | 20%',
+    ],
     footer: 'Səbəb (tamamlayanda yazılıb): — səbəb yazılmayıb',
   });
 });
@@ -310,7 +327,9 @@ test('B-10, B-15: the chips carry the figures in their title', async () => {
   expect(chipTitle('Sİ-009', below)).toBe(
     '5 nəfər norma ilə 25 cərgə etməli idi, edib 5 — 20 az. Səbəb: Yeni işçilər, təlim günü',
   );
-  expect(chipTitle('Sİ-018', below)).toBe('Norma altı. Səbəb: —');
+  expect(chipTitle('Sİ-018', below)).toBe(
+    'Norma (adambaşı, 0 qeydin medianı): 0 cərgə · fakt: 0 · hədd 20%. Səbəb: —',
+  );
   expect(chipTitle('Sİ-019', t('fieldWork.flags.dose'))).toBe(
     'Doza kənarı (±20%): Topaz 100 EC +900% · səbəb: Zərərverici sıxlığına görə güclü doza',
   );
@@ -336,21 +355,23 @@ test('B-18: a completion below the norm and off the dose stores the figures at o
     wageStatus: 'PAYABLE',
     assignedById: 'emp-f1-1',
   });
-  const norm = done.belowNorm as Extract<typeof done.belowNorm, { heads: number }>;
+  // The backend's flag (openapi `BelowNormResponseDTO`, BW8g1) with the mock's BR-29 extras (AN-163).
+  const norm = done.belowNorm!;
   expect(norm).toMatchObject({
     reason: 'yağış düşdü',
     heads: 2,
     unit: 'cərgə',
     isHarvest: false,
-    actualPerHeadMilli: 500,
+    perHeadMilli: 500,
     actualTotalMilli: 1_000,
     source: 'MEDIAN',
+    thresholdPct: 20,
   });
-  expect(norm.sampleCount).toBeGreaterThanOrEqual(5);
-  expect(norm.normTotalMilli).toBe(norm.normPerHeadMilli * 2);
-  expect(norm.shortfallMilli).toBe(norm.normTotalMilli - 1_000);
+  expect(norm.sampleSize).toBeGreaterThanOrEqual(5);
+  expect(norm.normTotalMilli).toBe(norm.medianPerHeadMilli * 2);
+  expect(norm.shortfallMilli).toBe((norm.normTotalMilli ?? 0) - 1_000);
   expect(norm.shortfallPct).toBe(
-    Math.round(((norm.normPerHeadMilli - 500) * 100) / norm.normPerHeadMilli),
+    Math.round(((norm.medianPerHeadMilli - 500) * 100) / norm.medianPerHeadMilli),
   );
   // Sİ-014: 0,5 L Topaz in 1000 L = 50 ml/100L against 40 (+25 %), four tanks (P:15242 `tankN`).
   const spray = await fieldWorkApi.complete(byDoc('Sİ-014').id, {
@@ -366,18 +387,19 @@ test('B-18: a completion below the norm and off the dose stores the figures at o
   });
   expect(spray.doseDeviation).toEqual({
     reason: 'Güclü sirayət',
-    limitPct: 20,
-    tankCount: 4,
+    thresholdPct: 20,
     items: [
       {
+        materialId: 'mat-f1-topaz',
         materialName: 'Topaz 100 EC',
         doseUnit: 'ML_PER_100L',
         actualMilli: 50_000,
         normMilli: 40_000,
-        deviationPct: 25,
+        pct: 25,
       },
     ],
   });
+  expect(spray.tankCount).toBe(4);
   const dialog = await openEntry('sahib@shoomla.az', 'Sİ-014');
   expect(doseLine(dialog)).toBe(
     'Doza kənarı (±20% hədd): Topaz 100 EC — fakt 50 vs norma 40 ml/100L (+25%) · səbəb: Güclü sirayət · işçi ' +

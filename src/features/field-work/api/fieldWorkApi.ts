@@ -14,6 +14,7 @@ import {
   attendanceReportSchema,
   completePreviewSchema,
   employeeSchema,
+  entryDetailSchema,
   fuelTankOptionSchema,
   journalImportDryRunSchema,
   journalImportResultSchema,
@@ -25,6 +26,7 @@ import {
   workEntrySchema,
   workerCategorySchema,
 } from '../schemas';
+import type { ApiQuery } from '@/shared/api/contract';
 import type {
   AttendanceRequest,
   CompletePreviewRequest,
@@ -34,6 +36,7 @@ import type {
   PlanRequest,
   PhiResolutionRequest,
   WaterRequest,
+  WorkEntry,
 } from '../types';
 
 const id = (value: string) => encodeURIComponent(value);
@@ -44,25 +47,70 @@ export type JournalImportRequest = {
   rows: readonly Record<string, string | number>[];
 };
 
-/** Filter query: empty values are left out; the two flag statuses are the backend's boolean filters. */
 /** «Bütün bağlar» journal: `farmId=all`, the backend lists every orchard in the user's scope (AN-150, owner Q446 a). */
 export const ALL_FARMS_KEY = '*all';
 
-function journalQuery(farmId: string | null, filters: JournalFilters): Record<string, string> {
-  const query: Record<string, string> = {
-    ...farmScopeQuery(farmId),
-    from: filters.from,
-    to: filters.to,
-  };
-  // One kvartal name may stand for a kvartal on several orchards (P:11009): its ids, comma-separated (AN-150).
-  if (filters.parcelId) query.parcelIds = filters.parcelId;
-  if (filters.group) query.group = filters.group;
-  if (filters.keepPending) query.keepPending = 'true';
+/** The field-work group → openapi `group` (IRRIGATION = WATER «Suvarma», SPRAY_FERT = CHEMICAL «Dərman-gübrə»). */
+const API_GROUP = { GENERAL: 'GENERAL', IRRIGATION: 'WATER', SPRAY_FERT: 'CHEMICAL' } as const;
+
+/** The journal query by the openapi keys (an undeclared key fails typecheck); the values as the URL sends them. */
+type JournalQuery = {
+  [Key in Exclude<keyof ApiQuery<'/v1/work-entries', 'get'>, 'page' | 'limit'>]?: string;
+} & { farmId: string };
+
+/**
+ * Filter query: empty values are left out; «Norma altı» / «Doza kənarı» are the backend's boolean filters. One kvartal
+ * id goes as `parcelId`; several (one name on several orchards) and the PHI chip filter the rows read (owner Q539 a).
+ */
+function journalQuery(
+  farmId: string | null,
+  filters: JournalFilters,
+  parcelId: string | undefined,
+) {
+  const query: JournalQuery = { farmId: farmScopeQuery(farmId).farmId };
+  if (filters.from) query.from = filters.from;
+  if (filters.to) query.to = filters.to;
+  if (parcelId) query.parcelId = parcelId;
+  if (filters.group) query.group = API_GROUP[filters.group];
   if (filters.status === 'BELOW_NORM') query.belowNorm = 'true';
   else if (filters.status === 'DOSE_DEVIATION') query.doseDeviation = 'true';
-  else if (filters.status === 'PHI') query.phi = 'true';
-  else if (filters.status) query.status = filters.status;
+  else if (filters.status && filters.status !== 'PHI') query.status = filters.status;
   return query;
+}
+
+/** A row the orchard read answers without its orchard belongs to it (the BR-05 extra names it under `farmId=all`). */
+const ofFarm = (farmId: string | null) => (row: WorkEntry) =>
+  row.farmId || !farmId ? row : { ...row, farmId };
+
+/**
+ * The journal (owner Q539 a): the range read, and in the untouched default view (`keepPending`, P:10998-11004, AN-50)
+ * a second read `status=PENDING` without dates whose rows newer than the range come before it and older ones after it,
+ * each part in the backend's order (newest day first). Several kvartal ids and the PHI chip keep the rows read by
+ * `parcelId` / `phiFlag`; nothing is counted or sorted here.
+ */
+async function readJournal(farmId: string | null, filters: JournalFilters, signal?: AbortSignal) {
+  const ids = filters.parcelId ? filters.parcelId.split(',') : [];
+  const query = journalQuery(farmId, filters, ids.length === 1 ? ids[0] : undefined);
+  const keepsPending =
+    Boolean(filters.keepPending) && (filters.status === '' || filters.status === 'PENDING');
+  const { from: _from, to: _to, ...undated } = query;
+  const [range, pending] = await Promise.all([
+    apiAllPages('/work-entries', workEntrySchema, query, signal),
+    keepsPending
+      ? apiAllPages('/work-entries', workEntrySchema, { ...undated, status: 'PENDING' }, signal)
+      : [],
+  ]);
+  const seen = new Set(range.map((row) => row.id));
+  const outside = pending.filter((row) => !seen.has(row.id));
+  const rows = [
+    ...outside.filter((row) => filters.to !== '' && row.businessDate > filters.to),
+    ...range,
+    ...outside.filter((row) => filters.to === '' || row.businessDate <= filters.to),
+  ];
+  return rows
+    .filter((row) => ids.length < 2 || (row.parcelId !== null && ids.includes(row.parcelId)))
+    .filter((row) => filters.status !== 'PHI' || row.phi !== null)
+    .map(ofFarm(farmId));
 }
 
 export const fieldWorkKeys = {
@@ -99,13 +147,14 @@ export const fieldWorkApi = {
         ...signalOption(signal),
       })
     ).meta.total,
-  journal: (farmId: string | null, filters: JournalFilters, signal?: AbortSignal) =>
-    apiAllPages('/work-entries', workEntrySchema, journalQuery(farmId, filters), signal),
-  entry: (farmId: string, entryId: string, signal?: AbortSignal) =>
-    apiRequest(`/work-entries/${id(entryId)}`, workEntrySchema, {
-      query: { farmId },
-      ...signalOption(signal),
-    }),
+  journal: readJournal,
+  entry: async (farmId: string, entryId: string, signal?: AbortSignal) =>
+    ofFarm(farmId)(
+      await apiRequest(`/work-entries/${id(entryId)}`, entryDetailSchema, {
+        query: { farmId },
+        ...signalOption(signal),
+      }),
+    ),
   // Live rows, switched-off ones included (pickers read `active`); a deleted row's name comes from the record that
   // names it (owner Q450 a, AN-280).
   // The unit comes by id (openapi, BW8b4): the units list is read with it; a role the backend refuses it to keeps the
@@ -161,20 +210,34 @@ export const fieldWorkApi = {
       body,
       ...signalOption(signal),
     }),
-  complete: (entryId: string, body: CompleteRequest) =>
-    apiRequest(`/work-entries/${id(entryId)}/complete`, workEntrySchema, { method: 'POST', body }),
-  saveWater: (entryId: string, body: WaterRequest) =>
-    apiRequest(`/work-entries/${id(entryId)}/water`, workEntrySchema, { method: 'PUT', body }),
-  resolvePhi: (entryId: string, body: PhiResolutionRequest) =>
-    apiRequest(`/work-entries/${id(entryId)}/phi-resolution`, workEntrySchema, {
-      method: 'PUT',
-      body,
-    }),
-  undoPhi: (entryId: string, farmId: string) =>
-    apiRequest(`/work-entries/${id(entryId)}/phi-resolution`, workEntrySchema, {
-      method: 'DELETE',
-      query: { farmId },
-    }),
+  complete: async (entryId: string, body: CompleteRequest) =>
+    ofFarm(body.farmId)(
+      await apiRequest(`/work-entries/${id(entryId)}/complete`, entryDetailSchema, {
+        method: 'POST',
+        body,
+      }),
+    ),
+  saveWater: async (entryId: string, body: WaterRequest) =>
+    ofFarm(body.farmId)(
+      await apiRequest(`/work-entries/${id(entryId)}/water`, workEntrySchema, {
+        method: 'PUT',
+        body,
+      }),
+    ),
+  resolvePhi: async (entryId: string, body: PhiResolutionRequest) =>
+    ofFarm(body.farmId)(
+      await apiRequest(`/work-entries/${id(entryId)}/phi-resolution`, workEntrySchema, {
+        method: 'PUT',
+        body,
+      }),
+    ),
+  undoPhi: async (entryId: string, farmId: string) =>
+    ofFarm(farmId)(
+      await apiRequest(`/work-entries/${id(entryId)}/phi-resolution`, workEntrySchema, {
+        method: 'DELETE',
+        query: { farmId },
+      }),
+    ),
   /**
    * `status=PENDING` without a range: every day still waiting for the Sahib (AN-60, inferred param). No `farmId`: the
    * days of every orchard in scope («Bütün bağlar», AN-151, inferred).
@@ -223,9 +286,11 @@ export const fieldWorkApi = {
       method: 'POST',
       body: { ...body, dryRun: false },
     }),
-  cancel: (entryId: string, farmId: string, reason: string) =>
-    apiRequest(`/work-entries/${id(entryId)}/cancel`, workEntrySchema, {
-      method: 'POST',
-      body: { farmId, reason },
-    }),
+  cancel: async (entryId: string, farmId: string, reason: string) =>
+    ofFarm(farmId)(
+      await apiRequest(`/work-entries/${id(entryId)}/cancel`, workEntrySchema, {
+        method: 'POST',
+        body: { farmId, reason },
+      }),
+    ),
 };

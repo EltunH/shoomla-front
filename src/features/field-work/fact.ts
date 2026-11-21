@@ -15,8 +15,14 @@ const amount = (milli: number, unit: { text: string | null; label: string | null
  * cancelled, «—» otherwise. One text for the journal FAKT cell, its search and the detail «Axşam: fakt» (audit FW-02,
  * FW-03).
  */
+/** The parts of a line the fact text reads (the mock's journal file reads its records through it too). */
+type FactOf = Pick<
+  WorkEntry,
+  'status' | 'cancelReason' | 'note' | 'noMaterialReason' | 'actualMilli' | 'harvest' | 'names'
+> & { imported?: boolean | undefined };
+
 export function factText(
-  entry: WorkEntry,
+  entry: FactOf,
   unit: { text: string | null; label: string | null },
   varietyName: (varietyId: string, stored?: string | null) => string,
   t: TFunction,
@@ -47,7 +53,10 @@ export function factText(
  * Raw figures the prototype's text search also matches (P:11013 searches its raw «4000 kq»): the quantity and the split
  * in plain digits, and the text with no-break spaces as plain ones.
  */
-export function factSearchText(entry: WorkEntry, text: string): string {
+export function factSearchText(
+  entry: Pick<WorkEntry, 'actualMilli' | 'harvest'>,
+  text: string,
+): string {
   const raw = [
     entry.actualMilli !== null ? String(entry.actualMilli / 1000) : '',
     ...entry.harvest.map((row) => String(row.quantityGram / 1000)),

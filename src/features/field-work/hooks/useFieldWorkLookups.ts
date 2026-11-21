@@ -37,6 +37,12 @@ export function useFieldWorkLookups(farmId: string) {
   };
   const taskType = (id: string) => taskTypes.data?.find((item) => item.id === id);
   /**
+   * The line's task name: as written (R-25, owner Q249 a; the mock's BR-43 extra), else the task types list (a base
+   * row by its label), else «—» for a task deleted since (BW8e E1-17 pattern).
+   */
+  const taskName = (entry: { taskTypeId: string; taskName: string | null }) =>
+    entry.taskName ?? taskType(entry.taskTypeId)?.name ?? '—';
+  /**
    * The line's unit as stored (the rules compare it, never a label): its task's, or the one stored on the line once the
    * task was deleted (AN-280).
    */
@@ -57,6 +63,20 @@ export function useFieldWorkLookups(farmId: string) {
   ];
   // A record names its rows itself (R-25, owner Q450 a, AN-280): a deleted row is no longer listed. A record without
   // the name falls back to the list, which keeps switched-off rows (the pickers read `active`).
+  /**
+   * «Məsul şəxs» (openapi `responsible`): the name the line keeps (the mock's AN-299 extra), an employee from the
+   * staff list, the signed-in user by id; another user «—» (no user-name read, AN-299); none = null.
+   */
+  const responsibleName = (entry: {
+    responsibleId: string | null;
+    responsibleKind: 'USER' | 'EMPLOYEE' | null;
+    responsibleName: string | null;
+  }) => {
+    if (entry.responsibleId === null) return null;
+    if (entry.responsibleName) return entry.responsibleName;
+    if (entry.responsibleKind === 'USER') return entry.responsibleId === me.id ? me.name : '—';
+    return employees.data?.find((person) => person.id === entry.responsibleId)?.name ?? '—';
+  };
   const personName = (id: string | null, names?: Record<string, string>) =>
     id
       ? (names?.[id] ??
@@ -84,11 +104,13 @@ export function useFieldWorkLookups(farmId: string) {
       parcels.parcels.find((item) => item.id === parcelId)?.lakeId ?? null,
     people,
     taskType,
+    taskName,
     taskUnit,
     taskUnitLabel,
     category: (id: string) => categories.data?.find((item) => item.id === id),
     categoryName,
     personName,
+    responsibleName,
     parcelName,
     plantedVarieties,
     varietyName: plantings.varietyName,

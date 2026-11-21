@@ -1,5 +1,6 @@
 import i18n from 'i18next';
-import type { AttendanceDay, AttendanceReport, WorkEntry } from '@/features/field-work';
+import type { AttendanceDay, AttendanceReport } from '@/features/field-work';
+import type { WorkEntryRecord as WorkEntry } from './fieldWork';
 import { todayIso } from '@/features/plantings';
 import { formatDate } from '@/shared/lib/format';
 import { isLive } from './db';

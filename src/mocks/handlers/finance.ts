@@ -1,7 +1,7 @@
 import { http } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
-import type { WorkEntry } from '@/features/field-work';
+import type { WorkEntryRecord as WorkEntry } from '../fieldWork';
 import type { Party } from '@/features/registry';
 import {
   cashbookKindSchema,

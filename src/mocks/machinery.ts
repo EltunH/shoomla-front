@@ -1,4 +1,5 @@
-import type { FuelTankOption, MachineOption, WorkEntry } from '@/features/field-work';
+import type { FuelTankOption, MachineOption } from '@/features/field-work';
+import type { WorkEntryRecord as WorkEntry } from './fieldWork';
 
 // Machinery and fuel (backend W5a / W5b branches, 3.12; FIELD_WORK_SPEC 11.6): machines, tanks, purchases, issues
 // and the backend's balance and FIFO value, reproduced for the mock only. App code renders the API figures.

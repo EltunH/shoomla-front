@@ -2,7 +2,8 @@ import i18n from 'i18next';
 import { http } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
-import { factText, needsWaterFact, type WorkEntry } from '@/features/field-work';
+import { factText, needsWaterFact } from '@/features/field-work';
+import type { WorkEntryRecord as WorkEntry } from '../fieldWork';
 import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
 import { formatDate, formatOrdinalAz } from '@/shared/lib/format';
@@ -15,13 +16,14 @@ import {
   recordNames,
   staffNameOf,
   type StoredWorkEntry,
+  type TaskGroupRecord,
   entryCrewText,
   TASK_TYPES,
   taskUnitOf,
   WORKER_CATEGORIES,
 } from '../fieldWork';
 import { entryFuel, machineBusy, MACHINES, tankBalance, tankOf, tankOptions } from '../machinery';
-import { allocate, doseCheck } from '../materials';
+import { allocate, doseCheck, MATERIALS } from '../materials';
 import { agronomyOf } from '../agronomy';
 import { phiOf, reEntryOf } from '../phi';
 import { piecePay } from '../piece';
@@ -295,6 +297,12 @@ function paged(rows: unknown[], request: Request) {
 }
 
 const roleOf = (request: Request) => userFromRequest(request)?.role;
+/** openapi `group` values to the stored task group (WATER = «Suvarma», CHEMICAL = «Dərman-gübrə», P:10853). */
+const GROUP_OF_API: Record<string, TaskGroupRecord | undefined> = {
+  GENERAL: 'GENERAL',
+  WATER: 'IRRIGATION',
+  CHEMICAL: 'SPRAY_FERT',
+};
 const taskOf = (id: string, farmId: string) =>
   TASK_TYPES.find((item) => item.id === id && item.farmId === farmId && item.active);
 const parcelOf = (id: string | null, farmId: string) =>
@@ -349,45 +357,274 @@ function maskDriverPay<T extends { rate: number | null; amount: number | null }>
   return pay && (money ? pay : { ...pay, rate: null });
 }
 
+/** The material of a stored name on the line's orchard (the records keep names; the answer names ids). */
+const materialIdOf = (name: string, farmId: string) =>
+  MATERIALS.find((item) => item.farmId === farmId && item.name === name)?.id ?? name;
+const daysBetween = (from: string, to: string) =>
+  Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+
+/** openapi `WorkEntryResponseDTO.belowNorm` from the stored flag (a legacy flag without figures: the check now). */
+function belowNormServed(entry: StoredWorkEntry) {
+  const flag = entry.belowNorm;
+  if (!flag) return null;
+  const thresholdPct = settingOf(entry.farmId, 'normPct');
+  if ('heads' in flag) {
+    return {
+      reason: flag.reason,
+      perHeadMilli: flag.actualPerHeadMilli,
+      medianPerHeadMilli: flag.normPerHeadMilli,
+      sampleSize: flag.sampleCount,
+      thresholdPct,
+      // BR-29 extras (AN-163): the heads, the totals, the shortfall and the norm's source.
+      heads: flag.heads,
+      unit: flag.unit,
+      isHarvest: flag.isHarvest,
+      normTotalMilli: flag.normTotalMilli,
+      actualTotalMilli: flag.actualTotalMilli,
+      shortfallMilli: flag.shortfallMilli,
+      shortfallPct: flag.shortfallPct,
+      source: flag.source,
+    };
+  }
+  const norm = normCheck(entry, entry.actualMilli ?? 0);
+  return {
+    reason: flag.reason,
+    perHeadMilli: norm?.actualPerHeadMilli ?? 0,
+    medianPerHeadMilli: norm?.medianMilli ?? 0,
+    sampleSize: norm?.sampleCount ?? 0,
+    thresholdPct,
+  };
+}
+
 /**
- * The entry as the backend sends it: figures read from the parcel, its live finance records (AN-162; `links` of the
- * whole list when the caller has them), money masked per role (PF F-12). The mock-internal `voidedWage` stays out.
+ * The entry as the backend answers it (BW8g1, decision D-g1): openapi `WorkEntryResponseDTO`, with the detail keys of
+ * `WorkEntryDetailResponseDTO` when `detail`, plus the BR extras the app still reads (owner Q494 a): the stored task
+ * name and unit (BR-43), the names a record keeps (BR-22), the crew text, the crew lines and staff, the plan size and
+ * the wage total on a list row, the harvest, material and fuel lines on a list row (BR-48), the authors and the
+ * finance records (AN-162), the water fact and the fertigation flag (BR-45), the agronomy diff (AN-75), the import
+ * marks (BR-49) and the row's orchard (BR-05). Money keys are left out for a role without the finance read (the
+ * openapi list); the wage share, the crew total and the day rate go to the Operator too (owner §30 Q2 = b, Q540 a)
+ * and only the Agronomist's are masked (Q120 a, its reads are the BR-14 extra). The mock-internal `voidedWage` stays
+ * out.
  */
 const served = (
   entry: StoredWorkEntry,
   request: Request,
   links = workEntryFinanceRecords([entry.farmId]),
-): WorkEntry => {
-  const fuel = entryFuel(entry.id, db.fuelIssues);
-  const { voidedWage: _internal, ...stored } = entry;
-  const financeRecords = links.get(entry.id) ?? [];
-  const shown = {
-    ...stored,
-    crewText: entryCrewText(entry),
-    fullSize: fullSizeOf(entry),
-    fuel,
-    financeRecords,
+  detail = true,
+) => {
+  const money = seesMoney(request);
+  const hidesWage = roleOf(request) === 'AGRONOMIST';
+  const financeRecords = (links.get(entry.id) ?? []).map((record) =>
+    // A wage amount is money; the driver's pay amount is shown to every role (owner Q27 b).
+    money || record.kind !== 'WAGE' ? record : { ...record, amount: null },
+  );
+  const parcel = parcelOf(entry.parcelId, entry.farmId);
+  const varieties = entry.varietyIds;
+  const isPiece = entry.payMode === 'PIECE';
+  // A completed piece line stores its pay as the line's wage (one line, no split: wage total = share).
+  const pieceWage = isPiece && entry.piece ? entry.wageTotal : null;
+  const crew = entry.crew.map((line) => (hidesWage ? { ...line, rate: null, total: null } : line));
+  const fuel = db.fuelIssues
+    .filter((issue) => issue.entryId === entry.id)
+    .map((issue, index) => ({
+      id: `fi-${issue.docNo}`,
+      docNo: issue.docNo,
+      tankId: issue.tankId,
+      businessDate: entry.businessDate,
+      litresMilli: issue.litresMilli,
+      viaWorkEntry: true,
+      // Extras (AN-67): the tank's name and the FIFO value, masked without the finance read.
+      tankName: entryFuel(entry.id, db.fuelIssues)[index]?.tankName ?? null,
+      value: money ? (entryFuel(entry.id, db.fuelIssues)[index]?.value ?? null) : null,
+    }));
+  const materials = entry.materials.map(({ materialName, unit, ...line }) => ({
+    ...line,
+    // BR-22 extras: the names the line was written with.
+    materialName,
+    unit,
+  }));
+  const harvest = entry.harvest;
+  const phiItem = entry.phi && {
+    materialId: entry.phi.materialId ?? materialIdOf(entry.phi.materialName, entry.farmId),
+    appliedOn: entry.phi.sprayedOn,
+    phiDays: entry.phi.phiDays ?? daysBetween(entry.phi.sprayedOn, entry.phi.safeFrom),
+    safeOn: entry.phi.safeFrom,
+    materialName: entry.phi.materialName,
   };
-  return seesMoney(request)
-    ? shown
-    : {
-        ...shown,
-        // A wage amount is money; the driver's pay amount is shown to every role (owner Q27 b).
-        financeRecords: financeRecords.map((record) =>
-          record.kind === 'WAGE' ? { ...record, amount: null } : record,
-        ),
-        wageTotal: null,
-        wageShare: null,
-        pieceRate: null,
-        crew: entry.crew.map((line) => ({ ...line, rate: null, total: null })),
-        fuel: fuel.map((line) => ({ ...line, value: null })),
-        driverPay: maskDriverPay(entry.driverPay, false),
-        wageDocNo: null,
-        piece: entry.piece && {
-          ...entry.piece,
-          rows: entry.piece.rows.map((row) => ({ ...row, amount: null })),
-        },
-      };
+  const row = {
+    id: entry.id,
+    planId: entry.planId,
+    docNo: entry.docNo,
+    businessDate: entry.businessDate,
+    // An imported line without a kvartal keeps null (BR-49 extra).
+    parcelId: entry.parcelId,
+    parcelNo: entry.parcelNo,
+    taskTypeId: entry.taskTypeId,
+    varietyId: varieties.length === 1 ? (varieties[0] ?? null) : null,
+    varietyAreas:
+      varieties.length > 1
+        ? varieties.map((varietyId) => ({
+            varietyId,
+            // The parcel's land split evenly over the varieties (mock; the backend weighs the live trees, D11).
+            areaCm2: Math.round(((parcel?.areaM2 ?? 0) * 10_000) / varieties.length),
+          }))
+        : null,
+    rowRanges: entry.rowRanges,
+    planText: entry.planText || null,
+    status: entry.status,
+    cancelReason: entry.cancelReason,
+    actualMilli: entry.actualMilli,
+    note: entry.note,
+    noMaterialReason: entry.noMaterialReason,
+    belowNorm: belowNormServed(entry),
+    doseDeviation: entry.doseDeviation && {
+      reason: entry.doseDeviation.reason,
+      thresholdPct: entry.doseDeviation.limitPct,
+      items: entry.doseDeviation.items.flatMap((item) =>
+        item.doseUnit === null
+          ? []
+          : [
+              {
+                materialId: materialIdOf(item.materialName, entry.farmId),
+                doseUnit: item.doseUnit,
+                actualMilli: item.actualMilli,
+                normMilli: item.normMilli,
+                pct: item.deviationPct,
+                // BR-22 extra: the name the line was written with.
+                materialName: item.materialName,
+              },
+            ],
+      ),
+    },
+    phiFlag: entry.phi &&
+      phiItem && {
+        reason: entry.phi.reason,
+        safeOn: entry.phi.safeFrom,
+        items: [phiItem],
+        spray: null,
+      },
+    phiResolution: entry.phi?.resolved
+      ? {
+          reason: entry.phi.resolved.reason,
+          resolvedBy: entry.phi.resolved.byId ?? null,
+          resolvedAt: entry.phi.resolved.at,
+          // AN-299 extra: the name of who marked it.
+          resolvedByName: entry.phi.resolved.byName,
+        }
+      : null,
+    reiFlag: entry.reEntry && {
+      kind: entry.reEntry.kind,
+      safeOn: entry.reEntry.safeOn ?? entry.businessDate,
+      items:
+        entry.reEntry.materialName && entry.reEntry.sprayedOn
+          ? [
+              {
+                materialId: materialIdOf(entry.reEntry.materialName, entry.farmId),
+                appliedOn: entry.reEntry.sprayedOn,
+                safeOn: entry.reEntry.safeOn ?? entry.businessDate,
+              },
+            ]
+          : [],
+      reason: entry.reEntry.reason,
+    },
+    harvestDoneFlag: null,
+    solutionMilli: entry.solutionMilli,
+    tankCount: entry.doseDeviation?.tankCount ?? null,
+    wageStatus: entry.wageStatus,
+    isCapex: entry.isCapex,
+    assignedById: entry.assignedById,
+    paidById: entry.paidById,
+    paidByUser: USERS.some((user) => user.id === entry.paidById),
+    completedAt: entry.completedBy?.at ?? null,
+    wageShare: hidesWage ? null : (entry.wageShare ?? 0),
+    machineId: entry.machineId,
+    implementId: entry.implementId,
+    driverId: entry.driverId,
+    ...(money ? { driverWage: entry.driverPay?.amount ?? null } : {}),
+    machineHoursMilli: entry.machineHoursMilli,
+    payMode: entry.payMode,
+    responsible: entry.responsibleId
+      ? {
+          kind: USERS.some((user) => user.id === entry.responsibleId)
+            ? ('USER' as const)
+            : ('EMPLOYEE' as const),
+          id: entry.responsibleId,
+        }
+      : null,
+    pieceUnit: entry.pieceUnit === null ? null : entry.pieceUnit === 'WORK' ? 'TASK' : 'TREE',
+    ...(money
+      ? { pieceRateE4: entry.pieceRate === null ? null : Math.round(entry.pieceRate * 100) }
+      : {}),
+    pieceQtyMilli: entry.piece?.payQuantityMilli ?? null,
+    pieceQtyCalcMilli: entry.piece ? (entry.actualMilli ?? entry.piece.payQuantityMilli) : null,
+    pieceEstimated: entry.piece ? entry.pieceUnit === 'TREE' && !entry.piece.rowRanges : null,
+    pieceRows: entry.piece?.rowRanges ?? null,
+    pieceRowsDiff: null,
+    ...(money ? { pieceWage } : {}),
+    pieceSplit: entry.piece?.rows.length
+      ? entry.piece.rows.map((line) => ({
+          label: line.name,
+          quantityMilli: line.quantityMilli,
+          ...(money && line.amount !== null ? { amount: line.amount } : {}),
+        }))
+      : null,
+    pieceSplitDiff: null,
+    // ---- BR extras (see above) ----
+    farmId: entry.farmId,
+    taskName: entry.taskName,
+    taskUnit: entry.taskUnit,
+    names: entry.names,
+    crewText: entryCrewText(entry),
+    crew,
+    staffIds: entry.staffIds,
+    planLineCount: entry.planLineCount,
+    dayOverReason: entry.dayOverReason ?? null,
+    fertigation: entry.fertigation,
+    responsibleName: entry.responsibleName,
+    fullSize: fullSizeOf(entry),
+    agronomy: entry.agronomy,
+    water: entry.water,
+    createdAt: entry.createdAt,
+    createdBy: entry.createdBy,
+    completedBy: entry.completedBy,
+    financeRecords,
+    wageDocNo: money ? entry.wageDocNo : null,
+    machineName: entry.machineName,
+    implementName: entry.implementName,
+    driverName: entry.driverName,
+    driverPay: maskDriverPay(entry.driverPay, money),
+    ...(entry.imported ? { imported: true, importedCrew: entry.importedCrew ?? null } : {}),
+  };
+  const wageTotal = hidesWage ? null : (entry.wageTotal ?? 0);
+  if (!detail) return { ...row, wageTotal, harvest, materials, fuel };
+  return {
+    ...row,
+    planSize: entry.planLineCount,
+    wageTotal,
+    workers: [
+      ...crew.map((line, index) => ({
+        lineNo: index + 1,
+        categoryId: line.categoryId,
+        employeeId: null,
+        headcount: line.headcount,
+        gender: line.gender,
+        rate: line.rate,
+      })),
+      ...entry.staffIds.map((employeeId, index) => ({
+        lineNo: crew.length + index + 1,
+        categoryId: null,
+        employeeId,
+        headcount: 1,
+        gender: null,
+        rate: null,
+      })),
+    ],
+    attendeeIds: entry.attendeeIds,
+    harvest,
+    materials,
+    fuel,
+  };
 };
 const machineOf = (id: string, farmId: string) =>
   MACHINES.find((item) => item.id === id && item.farmId === farmId);
@@ -1074,40 +1311,38 @@ export const fieldWorkHandlers = [
     const query = params(request);
     const scope = scopeOf(request);
     const [from, to] = [query.get('from') ?? '', query.get('to') ?? ''];
-    const group = query.get('group');
-    const parcelIds = (query.get('parcelIds') ?? query.get('parcelId') ?? '')
-      .split(',')
-      .filter(Boolean);
+    // openapi `group` (GENERAL / WATER / CHEMICAL) against the stored group of the task (its current one).
+    const group = GROUP_OF_API[query.get('group') ?? ''];
+    const parcelId = query.get('parcelId');
     const links = workEntryFinanceRecords(scope);
+    // A plan's place on its day: the later written plan first (its first number decides a tie of the same minute).
+    const planKey = new Map<string, string>();
+    for (const item of db.workEntries) {
+      const key = `${item.createdAt}|${item.docNo.replace(/\d+/, (digits) => digits.padStart(6, '0'))}`;
+      if (!planKey.has(item.planId) || key < (planKey.get(item.planId) ?? '')) {
+        planKey.set(item.planId, key);
+      }
+    }
+    const docOrder = (a: string, b: string) => a.localeCompare(b, 'az', { numeric: true });
     const rows = db.workEntries
       .filter((item) => scope.includes(item.farmId))
-      // Old pending lines stay only in the untouched default range (`keepPending`, P:10998-11004; FW-01 gate G-7).
-      .filter(
-        (item) =>
-          (query.get('keepPending') === 'true' && item.status === 'PENDING') ||
-          ((!from || item.businessDate >= from) && (!to || item.businessDate <= to)),
-      )
-      .filter(
-        (item) =>
-          parcelIds.length === 0 || (item.parcelId !== null && parcelIds.includes(item.parcelId)),
-      )
+      .filter((item) => (!from || item.businessDate >= from) && (!to || item.businessDate <= to))
+      .filter((item) => !parcelId || item.parcelId === parcelId)
       .filter((item) => !query.get('status') || item.status === query.get('status'))
       .filter((item) => query.get('belowNorm') !== 'true' || item.belowNorm !== null)
       .filter((item) => query.get('doseDeviation') !== 'true' || item.doseDeviation !== null)
-      .filter((item) => query.get('phi') !== 'true' || item.phi !== null)
       .filter(
         (item) => !group || TASK_TYPES.find((type) => type.id === item.taskTypeId)?.group === group,
       )
-      // Pending first, then work date and creation, newest first (P:11034-11036, AN-50); lines saved together: the
-      // higher number first, like the prototype's newer id (P:11034-11036; plan toast gate G-1).
+      // The backend's order (openapi list): the newest day first, a day's newer plan before its older one, a plan's
+      // rows in their order (owner Q539 a; no pending-first, BR-44).
       .sort(
         (a, b) =>
-          Number(b.status === 'PENDING') - Number(a.status === 'PENDING') ||
           b.businessDate.localeCompare(a.businessDate) ||
-          b.createdAt.localeCompare(a.createdAt) ||
-          b.docNo.localeCompare(a.docNo, 'az', { numeric: true }),
+          (planKey.get(b.planId) ?? '').localeCompare(planKey.get(a.planId) ?? '') ||
+          docOrder(a.docNo, b.docNo),
       )
-      .map((item) => served(item, request, links));
+      .map((item) => served(item, request, links, false));
     return paged(rows, request);
   }),
 
@@ -1190,7 +1425,7 @@ export const fieldWorkHandlers = [
     );
     if (retry.length)
       return ok(
-        retry.map((item) => served(item, request)),
+        retry.map((item) => served(item, request, undefined, false)),
         201,
       );
     const violation = planViolation(
@@ -1310,7 +1545,7 @@ export const fieldWorkHandlers = [
     db.createdByClient.set(body.data.clientUuid, planId);
     db.workEntries = [...db.workEntries, ...created];
     return ok(
-      created.map((item) => served(item, request)),
+      created.map((item) => served(item, request, undefined, false)),
       201,
     );
   }),
@@ -1616,11 +1851,18 @@ export const fieldWorkHandlers = [
       phi: phi && {
         reason: body.data.phiReason?.trim() ?? '',
         materialName: phi.materialName,
+        phiDays: phi.phiDays,
         sprayedOn: phi.sprayedOn,
         safeFrom: phi.safeFrom,
         resolved: null,
       },
-      reEntry: reEntry && { kind: reEntry.kind, reason: body.data.reEntryReason?.trim() ?? '' },
+      reEntry: reEntry && {
+        kind: reEntry.kind,
+        reason: body.data.reEntryReason?.trim() ?? '',
+        safeOn: reEntry.safeFrom,
+        materialName: reEntry.materialName,
+        sprayedOn: reEntry.sprayedOn,
+      },
       agronomy: agronomy && { ...agronomy, reason: agronomyReason?.trim() ?? '' },
       attendeeIds: body.data.attendeeIds,
       wageStatus,
@@ -1673,14 +1915,16 @@ export const fieldWorkHandlers = [
     const found = findEntry(route.id, body.data.farmId);
     if (!found?.phi) return apiError(404, 'NOT_FOUND', 'No PHI harvest to resolve');
     if (found.phi.resolved) return apiError(409, 'STALE_UPDATE', 'Already resolved');
+    const user = userFromRequest(request);
     const resolved = {
       reason: body.data.reason.trim(),
-      byName: userFromRequest(request)?.name ?? '',
+      byName: user?.name ?? '',
+      byId: user?.id,
       at: new Date().toISOString(),
     };
     const updated = { ...found, phi: { ...found.phi, resolved } };
     db.workEntries = db.workEntries.map((item) => (item.id === found.id ? updated : item));
-    return ok(served(updated, request));
+    return ok(served(updated, request, undefined, false));
   }),
 
   http.delete(`${v1}/work-entries/:id/phi-resolution`, async ({ request, params: route }) => {
@@ -1691,7 +1935,7 @@ export const fieldWorkHandlers = [
     if (!found.phi.resolved) return apiError(409, 'STALE_UPDATE', 'Not resolved');
     const updated = { ...found, phi: { ...found.phi, resolved: null } };
     db.workEntries = db.workEntries.map((item) => (item.id === found.id ? updated : item));
-    return ok(served(updated, request));
+    return ok(served(updated, request, undefined, false));
   }),
 
   // Write or correct the water fact after completion (AN-68, P:15315); Sahib and Menecer (owner Q30 b); a
@@ -1721,7 +1965,7 @@ export const fieldWorkHandlers = [
     }
     const updated: WorkEntry = { ...found, water };
     db.workEntries = db.workEntries.map((item) => (item.id === found.id ? updated : item));
-    return ok(served(updated, request));
+    return ok(served(updated, request, undefined, false));
   }),
 
   http.get(`${v1}/attendance-days`, async ({ request }) => {
@@ -1838,7 +2082,7 @@ export const fieldWorkHandlers = [
       cancelReason: body.data.reason.trim(),
     };
     db.workEntries = db.workEntries.map((item) => (item.id === found.id ? cancelled : item));
-    return ok(served(cancelled, request));
+    return ok(served(cancelled, request, undefined, false));
   }),
   // NOT IN BACKEND YET (AN-201): the journal import «köhnə qeyd». A dry run answers per row; a write re-runs the rules
   // and is all or nothing; each new row is a completed line with no plan, money, stock or attendance (P:9547-9557).

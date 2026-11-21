@@ -21,6 +21,7 @@ import { useJournalQuery, useJournalTotalQuery } from '../api/useFieldWorkQuerie
 import { factSearchText, factText } from '../fact';
 import { formatFigure, formatRate, formatRows, signedPct, STATUS_TONE } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
+import { useMaterialName } from '../hooks/useMaterialName';
 import type { JournalFilters, TaskType, WorkEntry } from '../types';
 import { isDone, needsWaterFact, waterLine } from '../water';
 
@@ -62,6 +63,24 @@ type JournalCardProps = {
 // Every line of the view, for the kvartal options (`fwKvOpts` reads every date and status, P:11009).
 const EVERY_LINE: JournalFilters = { from: '', to: '', parcelId: '', status: '', group: '' };
 
+/** What a journal row reads of its orchard's catalogues. */
+type RowLookups = Pick<
+  FieldWorkLookups,
+  'parcelName' | 'taskName' | 'taskType' | 'taskUnit' | 'taskUnitLabel' | 'varietyName'
+>;
+/**
+ * A «Bütün bağlar» row whose orchard the answer does not name (the BR-05 extra absent, AN-297): its kvartal and task
+ * «—», no catalogue read; the detail needs the orchard, so the row does not open.
+ */
+const NO_FARM: RowLookups = {
+  parcelName: () => '—',
+  taskName: () => '—',
+  taskType: () => undefined,
+  taskUnit: () => null,
+  taskUnitLabel: () => null,
+  varietyName: () => '—',
+};
+
 /** Journal V1 (FIELD_WORK_SPEC 2.2, P:1321-1385): filters, counter, table in the server order (AN-50). */
 export function JournalCard({
   farmId,
@@ -75,6 +94,11 @@ export function JournalCard({
   const { t } = useTranslation();
   const terms = termVars(useTerm());
   const { filters, search } = view;
+  const rowLookups = (entry: WorkEntry): RowLookups =>
+    entry.farmId ? lookupsOf(entry.farmId) : NO_FARM;
+  const open = (entry: WorkEntry) => {
+    if (entry.farmId) onOpen(entry);
+  };
   const setSearch = (value: string) => onView({ search: value });
   // Options: the distinct kvartal names of every line of the view, sorted (P:11009, `kvOptsSorted` P:7765-7766);
   // equal names of several orchards are one option that filters all of them (FW-01 G-4).
@@ -82,7 +106,7 @@ export function JournalCard({
   const idsByName = (everyLine.data ?? []).reduce((names, entry) => {
     // An imported line without a kvartal («—», owner Q173 a) gives no option.
     if (entry.parcelId === null) return names;
-    const name = lookupsOf(entry.farmId).parcelName(entry.parcelId, entry.parcelNo);
+    const name = rowLookups(entry).parcelName(entry.parcelId, entry.parcelNo);
     names.set(name, new Set([...(names.get(name) ?? []), entry.parcelId]));
     return names;
   }, new Map<string, Set<string>>());
@@ -112,10 +136,10 @@ export function JournalCard({
     factText(
       entry,
       {
-        text: lookupsOf(entry.farmId).taskUnit(entry),
-        label: lookupsOf(entry.farmId).taskUnitLabel(entry),
+        text: rowLookups(entry).taskUnit(entry),
+        label: rowLookups(entry).taskUnitLabel(entry),
       },
-      lookupsOf(entry.farmId).varietyName,
+      rowLookups(entry).varietyName,
       t,
     );
   const rows = (lines ?? []).filter(
@@ -123,9 +147,9 @@ export function JournalCard({
       !query ||
       [
         entry.docNo,
-        entry.taskName,
-        lookupsOf(entry.farmId).parcelName(entry.parcelId, entry.parcelNo),
-        entry.crewText,
+        rowLookups(entry).taskName(entry),
+        rowLookups(entry).parcelName(entry.parcelId, entry.parcelNo),
+        entry.crewText ?? '',
         entry.planText,
         factSearchText(entry, factOf(entry)),
       ]
@@ -297,7 +321,7 @@ export function JournalCard({
               </thead>
               <tbody>
                 {rows.map((entry) => {
-                  const lookups = lookupsOf(entry.farmId);
+                  const lookups = rowLookups(entry);
                   const isPending = entry.status === 'PENDING';
                   const isCancelled = entry.status === 'CANCELLED';
                   const rowsText = formatRows(entry.rowRanges);
@@ -307,8 +331,8 @@ export function JournalCard({
                   const sub = [rowsText && t('fieldWork.rowsShort', { rows: rowsText }), varieties]
                     .filter(Boolean)
                     .join(' · ');
-                  // The name the line was written with (R-25, owner Q249 a); the group by id.
-                  const taskName = entry.taskName;
+                  // The name the line was written with (R-25, owner Q249 a), else the list's; the group by id.
+                  const taskName = lookups.taskName(entry);
                   // « · fertiqasiya» on an irrigation line, never on the legacy task (P:11043).
                   const taskType = lookups.taskType(entry.taskTypeId);
                   const task =
@@ -321,7 +345,7 @@ export function JournalCard({
                   return (
                     <tr
                       key={entry.id}
-                      onClick={() => onOpen(entry)}
+                      onClick={() => open(entry)}
                       className={cn(
                         'cursor-pointer border-t border-divider',
                         isPending && 'bg-pending-row',
@@ -361,7 +385,8 @@ export function JournalCard({
                         )}
                       </td>
                       <td className="px-2 py-[10px] align-top text-label text-ink-3">
-                        {entry.crewText}
+                        {/* The stored crew text (AN-190, BR-48 extra); a backend row has none: «—». */}
+                        {entry.crewText ?? '—'}
                         <WageLines entry={entry} workUnit={lookups.taskUnitLabel(entry)} />
                       </td>
                       <td className="px-2 py-[10px] align-top text-label text-ink-3">
@@ -380,18 +405,18 @@ export function JournalCard({
                             <FlagChip
                               icon={<TrendingDown aria-hidden className="size-[11px]" />}
                               label={t('fieldWork.flags.belowNorm')}
-                              title={belowNormTip(entry.belowNorm, t)}
+                              title={belowNormTip(entry.belowNorm, lookups.taskUnitLabel(entry), t)}
                             />
                           )}
                           {entry.doseDeviation && (
-                            <FlagChip
-                              icon={<Droplets aria-hidden className="size-[11px]" />}
-                              label={t('fieldWork.flags.dose')}
-                              title={doseTip(entry.doseDeviation, t)}
-                            />
+                            <DoseChip farmId={entry.farmId} dose={entry.doseDeviation} />
                           )}
                           {entry.phi && (
-                            <PhiChip phi={entry.phi} onOpen={stop(() => onOpen(entry))} />
+                            <PhiChip
+                              farmId={entry.farmId}
+                              phi={entry.phi}
+                              onOpen={stop(() => open(entry))}
+                            />
                           )}
                         </div>
                       </td>
@@ -417,7 +442,7 @@ export function JournalCard({
                           <span className="inline-flex w-[26px] flex-none justify-center">
                             <button
                               type="button"
-                              onClick={stop(() => onOpen(entry))}
+                              onClick={stop(() => open(entry))}
                               title={t('fieldWork.journal.view')}
                               aria-label={t('fieldWork.journal.viewEntry', { docNo: entry.docNo })}
                               className={cn(iconButton, 'border-view-border bg-selected text-view')}
@@ -477,38 +502,78 @@ export function JournalCard({
 }
 
 /**
- * «norma altı» chip title (P:11045-11046): the backend's totals rounded to 0.1, the unit after the norm only; per head
- * without a head count (raw figures); a flag without figures names the reason only (AN-163).
+ * «norma altı» chip title (P:11045-11046): the backend's figures rounded to 0.1, the unit after the norm only. With the
+ * mock's BR-29 extras (AN-163) the totals over the heads, or per head without a head count; the backend's flag alone
+ * gives the per-head norm (the median of `sampleSize` lines), the per-head fact and the farm's limit (BW8g1 G1-14).
  */
-function belowNormTip(belowNorm: NonNullable<WorkEntry['belowNorm']>, t: TFunction) {
+function belowNormTip(
+  belowNorm: NonNullable<WorkEntry['belowNorm']>,
+  unit: string | null,
+  t: TFunction,
+) {
   const reason = belowNorm.reason || '—';
-  if (!('heads' in belowNorm)) return t('fieldWork.flags.belowNormTipBare', { reason });
-  const shortfall = formatFigure(belowNorm.shortfallMilli, null);
-  return belowNorm.heads > 0
+  const { heads, normTotalMilli, actualTotalMilli, shortfallMilli } = belowNorm;
+  if (
+    heads === undefined ||
+    normTotalMilli === undefined ||
+    actualTotalMilli === undefined ||
+    shortfallMilli === undefined
+  ) {
+    return t('fieldWork.flags.belowNormTipMedian', {
+      norm: formatFigure(belowNorm.medianPerHeadMilli, unit, 2),
+      actual: formatFigure(belowNorm.perHeadMilli, null, 2),
+      count: belowNorm.sampleSize,
+      pct: belowNorm.thresholdPct,
+      reason,
+    });
+  }
+  const stored = belowNorm.unit ?? unit;
+  const shortfall = formatFigure(shortfallMilli, null);
+  return heads > 0
     ? t('fieldWork.flags.belowNormTip', {
-        heads: t('fieldWork.people', { count: belowNorm.heads }),
-        norm: formatFigure(belowNorm.normTotalMilli, belowNorm.unit),
-        actual: formatFigure(belowNorm.actualTotalMilli, null),
+        heads: t('fieldWork.people', { count: heads }),
+        norm: formatFigure(normTotalMilli, stored),
+        actual: formatFigure(actualTotalMilli, null),
         shortfall,
         reason,
       })
     : t('fieldWork.flags.belowNormTipPerHead', {
-        norm: formatFigure(belowNorm.normPerHeadMilli, belowNorm.unit, 2),
-        actual: formatFigure(belowNorm.actualPerHeadMilli, null, 2),
+        norm: formatFigure(belowNorm.medianPerHeadMilli, stored, 2),
+        actual: formatFigure(belowNorm.perHeadMilli, null, 2),
         shortfall,
         reason,
       });
 }
 
-/** «doza kənarı» chip title (P:11048): each material off the norm with its signed %, then the reason. */
-const doseTip = (dose: NonNullable<WorkEntry['doseDeviation']>, t: TFunction) =>
-  t('fieldWork.flags.doseTip', {
-    limit: dose.limitPct,
-    items: dose.items
-      .map((item) => `${item.materialName} ${signedPct(item.deviationPct)}`)
-      .join(', '),
-    reason: dose.reason || '—',
-  });
+/**
+ * «doza kənarı» chip (P:11048): its title names each material off the norm (the name the line keeps, else the
+ * catalogue's, BW8g1 G1-15) with its signed %, then the reason.
+ */
+function DoseChip({
+  farmId,
+  dose,
+}: {
+  farmId: string;
+  dose: NonNullable<WorkEntry['doseDeviation']>;
+}) {
+  const { t } = useTranslation();
+  const materialName = useMaterialName(farmId, dose.items);
+  return (
+    <FlagChip
+      icon={<Droplets aria-hidden className="size-[11px]" />}
+      label={t('fieldWork.flags.dose')}
+      title={t('fieldWork.flags.doseTip', {
+        limit: dose.thresholdPct,
+        items: dose.items
+          .map(
+            (item) => `${materialName(item.materialId, item.materialName)} ${signedPct(item.pct)}`,
+          )
+          .join(', '),
+        reason: dose.reason || '—',
+      })}
+    />
+  );
+}
 
 function FlagChip({ icon, label, title }: { icon: ReactNode; label: string; title: string }) {
   return (
@@ -527,15 +592,18 @@ function FlagChip({ icon, label, title }: { icon: ReactNode; label: string; titl
  * once the Sahib resolved the lot; a click opens the detail.
  */
 function PhiChip({
+  farmId,
   phi,
   onOpen,
 }: {
+  farmId: string;
   phi: NonNullable<WorkEntry['phi']>;
   onOpen: (event: MouseEvent) => void;
 }) {
   const { t } = useTranslation();
+  const materialName = useMaterialName(farmId, [phi]);
   const where = {
-    name: phi.materialName,
+    name: materialName(phi.materialId, phi.materialName),
     sprayed: formatDate(phi.sprayedOn),
     safe: formatDate(phi.safeFrom),
   };
@@ -592,9 +660,10 @@ function WageLines({ entry, workUnit }: { entry: WorkEntry; workUnit: string | n
   const terms = termVars(useTerm(entry.farmId));
   const staff = entry.staffIds.length;
   if (entry.payMode === 'PIECE') {
-    // «İşə görə» until completed, then the paid amount (P:10899-10901).
+    // «İşə görə» until completed, then the paid amount (P:10899-10901): the backend's `pieceWage`, left out for a role
+    // without the finance read (then «İşə görə» and the quantity, BW8g1 G1-17).
     const unit = entry.pieceUnit === 'TREE' ? t('fieldWork.piece.tree') : (workUnit ?? '');
-    const isDone = entry.piece !== null && entry.wageShare !== null;
+    const amount = entry.piece?.amount ?? null;
     const sub = [
       entry.pieceRate !== null &&
         t('fieldWork.piece.rateShort', { rate: formatRate(entry.pieceRate), unit }),
@@ -609,10 +678,18 @@ function WageLines({ entry, workUnit }: { entry: WorkEntry; workUnit: string | n
     return (
       <>
         <div className="mt-[3px] text-[13.5px] font-bold text-brand-700 tnum">
-          {isDone ? formatMoney(entry.wageShare ?? 0) : t('fieldWork.piece.byPiece')}
+          {amount === null ? t('fieldWork.piece.byPiece') : formatMoney(amount)}
         </div>
         {sub && <div className="mt-px text-[11px] text-subtle tnum">{sub}</div>}
       </>
+    );
+  }
+  // A backend row has no crew lines (BR-48, AN-58): the row's share only, nothing computed (BW8g1 G1-8).
+  if (entry.crew === null) {
+    return entry.wageShare === null ? null : (
+      <div className="mt-[3px] text-[13.5px] font-bold text-brand-700 tnum">
+        {formatMoney(entry.wageShare)}
+      </div>
     );
   }
   if (entry.crew.length === 0) {
@@ -629,7 +706,7 @@ function WageLines({ entry, workUnit }: { entry: WorkEntry; workUnit: string | n
     );
   }
   if (entry.wageTotal === null) return null;
-  const isSplit = entry.planLineCount > 1;
+  const isSplit = (entry.planLineCount ?? 1) > 1;
   const rates = entry.crew
     .map((line) =>
       line.rate === null ? null : `${String(line.headcount)}×${formatRate(line.rate)}`,
@@ -642,7 +719,7 @@ function WageLines({ entry, workUnit }: { entry: WorkEntry; workUnit: string | n
     isSplit &&
       t('fieldWork.splitNote', {
         total: formatMoney(entry.wageTotal),
-        count: entry.planLineCount,
+        count: entry.planLineCount ?? 1,
         ...terms,
       }),
   ]

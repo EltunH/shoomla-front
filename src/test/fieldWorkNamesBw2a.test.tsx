@@ -53,7 +53,7 @@ test('N-1: the three field-work catalogue reads send no includeDeleted', async (
 test('N-2: a work line carries its task unit and the names of its crew categories and staff', async () => {
   const rows = await read<WorkEntry[]>('/work-entries?farmId=f1&from=2026-10-01&to=2026-10-31');
   const crewLine = rows.find((entry) => entry.docNo === 'Sİ-007')!;
-  for (const line of crewLine.crew)
+  for (const line of crewLine.crew ?? [])
     expect(crewLine.names[line.categoryId]).toBe(
       WORKER_CATEGORIES.find((item) => item.id === line.categoryId)!.name,
     );

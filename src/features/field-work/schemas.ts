@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { ApiSchemas } from '@/shared/api/contract';
 import { VALIDATION_KEYS } from '@/shared/i18n';
 import { headsOf } from './format';
 
@@ -184,210 +185,156 @@ const stampSchema = z.object({ name: z.string(), at: z.string() });
 export const doseUnitSchema = z.enum(['ML_PER_100L', 'G_PER_100L', 'L_PER_HA', 'KG_PER_HA']);
 
 /**
- * Below-norm figures stored at completion (P:15242 `normaAlti`, P:15332-15357; AN-163, inferred): heads (the stored
- * head count, else the crew's), per-head norm and fact, their totals, the shortfall and its whole percent (0 when the
- * norm is 0), all unit × 1000 and the backend's. A legacy flag carries the reason only (P:4620 `detailNormNums`).
+ * openapi `BelowNormResponseDTO` (R-27): the fact per head, the norm it fell below (the median per head of the last
+ * completed lines), the sample and the farm's limit, all the backend's. The mock's BR-29 extras (AN-163): the heads,
+ * the totals, the shortfall and the norm's source; absent from the backend («—»).
  */
-const belowNormSchema = z.union([
-  z.object({
-    reason: z.string(),
-    heads: z.number().int(),
-    unit: z.string(),
-    isHarvest: z.boolean(),
-    normPerHeadMilli: z.number().int(),
-    actualPerHeadMilli: z.number().int(),
-    normTotalMilli: z.number().int(),
-    actualTotalMilli: z.number().int(),
-    shortfallMilli: z.number().int(),
-    shortfallPct: z.number().int(),
-    source: z.enum(['MANUAL', 'MEDIAN']),
-    sampleCount: z.number().int(),
-  }),
-  z.object({ reason: z.string() }),
-]);
+const belowNormSchema = z.object({
+  reason: z.string(),
+  perHeadMilli: z.number().int(),
+  medianPerHeadMilli: z.number().int(),
+  sampleSize: z.number().int(),
+  thresholdPct: z.number().int(),
+  heads: z.number().int().optional(),
+  unit: z.string().optional(),
+  isHarvest: z.boolean().optional(),
+  normTotalMilli: z.number().int().optional(),
+  actualTotalMilli: z.number().int().optional(),
+  shortfallMilli: z.number().int().optional(),
+  shortfallPct: z.number().int().optional(),
+  source: z.enum(['MANUAL', 'MEDIAN']).optional(),
+});
 
 /**
- * Dose deviation stored at completion (P:15242 `dozaKen`, `tankN`; AN-163, inferred): the farm's limit, the tank count
- * (0 = none) and the materials off the norm with the fact and the norm in the norm's unit × 1000 and the signed %.
+ * openapi `DoseDeviationResponseDTO` (R-36): the farm's limit and the materials off the label, each with the fact and
+ * the norm in the norm's unit × 1000 and the signed %. `materialName` is the BR-22 extra (the name the line was
+ * written with); without it the reader joins the catalogue by id.
  */
 const doseDeviationSchema = z.object({
   reason: z.string(),
-  limitPct: z.number().int(),
-  tankCount: z.number().int(),
+  thresholdPct: z.number().int(),
   items: z.array(
     z.object({
-      materialName: z.string(),
-      doseUnit: doseUnitSchema.nullable(),
+      materialId: z.string(),
+      doseUnit: doseUnitSchema,
       actualMilli: z.number().int(),
       normMilli: z.number().int(),
-      deviationPct: z.number().int(),
+      pct: z.number().int(),
+      materialName: z.string().optional(),
     }),
   ),
 });
 
-/**
- * One journal line (`Sİ-№`). List and detail share this shape until openapi.json (AN-55); names are (inferred) from
- * the columns in 3.06 (S6:27) except where PLAN-field-work names them.
- */
-export const workEntrySchema = z.object({
-  id: z.string(),
-  planId: z.string(),
-  docNo: z.string(),
-  businessDate: z.string(),
-  farmId: z.string(),
-  /** Null = an imported «köhnə qeyd» without a kvartal, shown «—» (owner Q173 a, AN-201). */
-  parcelId: z.string().nullable(),
-  /** Parcel position snapshot at planning time (`parcel_no`, PF F-r): the label survives a renumber or delete. */
-  parcelNo: z.number().int().nullable(),
-  taskTypeId: z.string(),
-  /**
-   * The task type's name when the line was written (R-25, backend vault 3.10-registry.md:73; owner Q249 a, AN-238): a
-   * later rename leaves it. Every history reader shows it; the pickers, the unit and the rules go by `taskTypeId`.
-   */
-  taskName: z.string(),
-  /** The task's unit when the line was written (null = observation); read when the task was deleted (AN-280). */
-  taskUnit: z.string().nullable(),
-  /** Several varieties per line is the prototype's (AN-56); the backend has one `varietyId`. */
-  varietyIds: z.array(z.string()),
-  rowRanges: z.array(rowRangeSchema).nullable(),
-  planText: z.string(),
-  fertigation: z.boolean(),
-  /** «Məsul şəxs»: a user or an employee of the farm (P:13808-13815); not in the backend (AN-51). */
-  responsibleId: z.string().nullable(),
-  responsibleName: z.string().nullable(),
-  status: workStatusSchema,
-  /** Piece pay (AN-53): rate in qepik per unit (null when masked), unit, and the paid split once completed. */
-  payMode: payModeSchema,
-  pieceRate: z.number().int().nullable(),
-  pieceUnit: pieceUnitSchema.nullable(),
-  piece: z
-    .object({
-      mode: z.enum(['CREW', 'EACH']),
-      payQuantityMilli: z.number().int(),
-      /** Per-worker rows; `amount` (qepik) is the backend's (AN-145, inferred), null when masked or not sent. */
-      rows: z.array(
-        z.object({
-          name: z.string(),
-          quantityMilli: z.number().int(),
-          amount: z.number().int().nullable().default(null),
-        }),
-      ),
-      /** Rows typed at completion (P:15278 `pieceTreesRows`; AN-145, inferred). */
-      rowRanges: z.array(rowRangeSchema).nullable().default(null),
-    })
-    .nullable(),
-  crew: z.array(crewLineSchema),
-  staffIds: z.array(z.string()),
-  /** Names of the crew categories, the staff and the sorts (`varietyIds`, harvest split) of the line (AN-280). */
-  names: recordNamesSchema,
-  /** The stored crew text (`w.crew`, P:14185; AN-190): «{name} {n} nəfər» or «{A} + {B} · {n} nəfər», '' with none. */
-  crewText: z.string(),
-  /** The day-over reason of the plan (P:14185, FW-12); null without a day-over. */
-  dayOverReason: z.string().nullable().optional(),
-  /** Parcels the same brigade worked that day (the wage is split between them). */
-  planLineCount: z.number().int(),
-  /** Day wage of the whole brigade and this line's share, qepik; null when masked. */
-  wageTotal: z.number().int().nullable(),
-  wageShare: z.number().int().nullable(),
-  actualMilli: z.number().int().nullable(),
-  /**
-   * The whole parcel, or the line's rows, in the task's unit × 1000, for the «tam ölçü» fill (P:14697, AN-54); null
-   * when the unit has no size (kq, metr) or rows were named for a unit other than rows.
-   */
-  fullSize: fullSizeSchema.nullable(),
-  harvest: z.array(z.object({ varietyId: z.string(), quantityGram: z.number().int() })),
-  /** Material spent at completion, by batch (PF F-i); names joined by the backend (inferred, AN-61). */
-  materials: z.array(
+/** openapi `PhiFlagResponseDTO` (R-30): the safe day and one item per preparation; `materialName` the BR-22 extra. */
+const phiFlagSchema = z.object({
+  reason: z.string(),
+  safeOn: z.string(),
+  items: z.array(
     z.object({
       materialId: z.string(),
-      batchId: z.string(),
-      materialName: z.string(),
-      unit: z.string(),
-      quantityMilli: z.number().int(),
+      appliedOn: z.string(),
+      phiDays: z.number().int(),
+      safeOn: z.string(),
+      materialName: z.string().optional(),
     }),
   ),
-  /** Working solution of a spray, litre × 1000 (PF F-k). */
-  solutionMilli: z.number().int().nullable(),
-  note: z.string().nullable(),
-  noMaterialReason: z.string().nullable(),
-  belowNorm: belowNormSchema.nullable(),
-  doseDeviation: doseDeviationSchema.nullable(),
-  /**
-   * Harvest before a preparation's waiting time ended (R-30), stored with the reason; `resolved` = the Sahib marked the
-   * lot handled, so sales stop warning (P:15123-15132). NOT IN BACKEND YET (AN-72, AN-73).
-   */
-  phi: z
+  spray: z.object({ workEntryId: z.string().optional(), docNo: z.string().optional() }).nullable(),
+  soldSales: z
+    .array(z.object({ saleId: z.string().optional(), docNo: z.string().optional() }))
+    .optional(),
+});
+
+/** openapi `PhiResolutionResponseDTO`: the owner's mark; `resolvedByName` the AN-299 extra. */
+const phiResolutionSchema = z.object({
+  reason: z.string(),
+  resolvedBy: z.string().nullable(),
+  resolvedAt: z.string(),
+  resolvedByName: z.string().nullable().optional(),
+});
+
+/** openapi `ReiFlagResponseDTO` (R-62, Z-26 b): HAND / MACHINE re-entry or the WASH-off wait. */
+const reiFlagSchema = z.object({
+  kind: reEntryKindSchema,
+  safeOn: z.string(),
+  items: z.array(z.object({ materialId: z.string(), appliedOn: z.string(), safeOn: z.string() })),
+  reason: z.string(),
+});
+
+/** openapi `MaterialUsedResponseDTO`; `materialName` / `unit` the BR-22 extras; `value` left out without finance. */
+const materialUsedSchema = z.object({
+  materialId: z.string(),
+  batchId: z.string(),
+  quantityMilli: z.number().int(),
+  value: z.number().int().nullable().optional(),
+  materialName: z.string().optional(),
+  unit: z.string().optional(),
+});
+
+/** openapi `WorkEntryFuelResponseDTO` (number and litres); `tankName` / `value` the AN-67 extras. */
+const entryFuelSchema = z.object({
+  id: z.string(),
+  docNo: z.string(),
+  tankId: z.string(),
+  businessDate: z.string(),
+  litresMilli: z.number().int(),
+  viaWorkEntry: z.boolean(),
+  tankName: z.string().nullable().optional(),
+  value: z.number().int().nullable().optional(),
+});
+
+const harvestLineSchema = z.object({ varietyId: z.string(), quantityGram: z.number().int() });
+
+/**
+ * The extras the mock answers beside the backend's keys (owner Q494 a; BR-05 farm, BR-43 task name and unit, BR-22
+ * names, BR-48 crew / plan size / wage total / harvest / material / fuel lines on a list row, AN-162 authors and
+ * finance records, AN-145 wage doc, BR-45 fertigation and water, AN-75 agronomy, AN-201 import marks, AN-299
+ * responsible name, AN-62 machine / implement / driver names, AN-64 driver pay). Absent from the real backend: every
+ * reader shows «—» or joins the catalogue by id.
+ */
+const entryExtras = {
+  farmId: z.string().optional(),
+  taskName: z.string().optional(),
+  taskUnit: z.string().nullable().optional(),
+  names: recordNamesSchema.optional(),
+  crewText: z.string().optional(),
+  crew: z.array(crewLineSchema).optional(),
+  staffIds: z.array(z.string()).optional(),
+  planLineCount: z.number().int().optional(),
+  dayOverReason: z.string().nullable().optional(),
+  fertigation: z.boolean().optional(),
+  responsibleName: z.string().nullable().optional(),
+  fullSize: fullSizeSchema.nullable().optional(),
+  agronomy: agronomyDiffSchema.extend({ reason: z.string() }).nullable().optional(),
+  water: z
     .object({
-      reason: z.string(),
-      materialName: z.string(),
-      sprayedOn: z.string(),
-      safeFrom: z.string(),
-      resolved: z.object({ reason: z.string(), byName: z.string(), at: z.string() }).nullable(),
+      lakeId: z.string().nullable(),
+      lakeName: z.string().nullable(),
+      hoursMilli: z.number().int(),
     })
-    .nullable(),
-  /** Work done before a spray's re-entry / wash time ended, with the reason; its own flag, not PHI (AN-74, Q33). */
-  reEntry: z.object({ kind: reEntryKindSchema, reason: z.string() }).nullable(),
-  /** Spray that differed from its linked recommendation, with the reason (AN-75, P:15060 `agDiff`). */
-  agronomy: agronomyDiffSchema.extend({ reason: z.string() }).nullable(),
-  attendeeIds: z.array(z.string()),
-  wageStatus: wageStatusSchema.nullable(),
-  /** Finance doc of the wage («MS-079»; AN-145, inferred), null when none or masked. */
-  wageDocNo: z.string().nullable().default(null),
-  isCapex: z.boolean(),
-  assignedById: z.string().nullable(),
-  paidById: z.string().nullable(),
-  cancelReason: z.string().nullable(),
-  createdAt: z.string(),
-  /** A journal import line («köhnə qeyd», S3 IM4): completed, no plan, no money, stock or attendance (AN-201). */
+    .nullable()
+    .optional(),
+  createdAt: z.string().optional(),
+  createdBy: stampSchema.nullable().optional(),
+  completedBy: stampSchema.nullable().optional(),
+  financeRecords: z
+    .array(
+      z.object({
+        docNo: z.string(),
+        kind: z.enum(['WAGE', 'DRIVER']),
+        amount: z.number().int().nullable(),
+        party: z.string().nullable(),
+        paid: z.boolean(),
+        paidByName: z.string().nullable(),
+        assignedByName: z.string().nullable(),
+      }),
+    )
+    .optional(),
+  wageDocNo: z.string().nullable().optional(),
   imported: z.boolean().optional(),
-  /** An imported line's crew as its file names it, with the head count and no wage (P:9553, owner Q191 a; AN-201). */
   importedCrew: z.object({ name: z.string(), headcount: z.number().int() }).nullable().optional(),
-  /**
-   * «Səhər yazan» / «Tamamlayan» of the detail (P:15262-15266): who wrote the plan and who completed it, with the
-   * server time; null when unknown (legacy, import) or not completed. NOT IN BACKEND YET (AN-162, inferred).
-   */
-  createdBy: stampSchema.nullable(),
-  completedBy: stampSchema.nullable(),
-  /**
-   * The live finance records the line wrote, wage first, then the driver's (P:15263, P:15269-15270); a cancelled record
-   * is left out (owner Q129 a). `amount` (qepik) null when masked; a DRIVER amount is kept (Q27 b). `paidByName` is the
-   * payer, else who wrote the record (P:15270). NOT IN BACKEND YET (AN-162, inferred).
-   */
-  financeRecords: z.array(
-    z.object({
-      docNo: z.string(),
-      kind: z.enum(['WAGE', 'DRIVER']),
-      amount: z.number().int().nullable(),
-      party: z.string().nullable(),
-      paid: z.boolean(),
-      paidByName: z.string().nullable(),
-      assignedByName: z.string().nullable(),
-    }),
-  ),
-  /** Machine and towed implement of the plan, names joined by the backend (S6:193, AN-62). */
-  machineId: z.string().nullable(),
-  machineName: z.string().nullable(),
-  implementId: z.string().nullable(),
-  implementName: z.string().nullable(),
-  /** Motor-hours written at completion, hours × 1000 (S12:264). */
-  machineHoursMilli: z.number().int().nullable(),
-  /** Fuel issues linked to the line (`YN-№`, S12:252); FIFO value in qepik, null when masked (AN-67). */
-  fuel: z.array(
-    z.object({
-      docNo: z.string(),
-      tankName: z.string(),
-      litresMilli: z.number().int(),
-      value: z.number().int().nullable(),
-    }),
-  ),
-  /** Driver of the plan's machine (P:14037); NOT IN BACKEND YET (AN-63), the card holds the only driver in W5. */
-  driverId: z.string().nullable(),
-  driverName: z.string().nullable(),
-  /**
-   * Driver pay written at completion as an unpaid labour debt with its own finance doc (R-39, AN-64): hours × hour
-   * rate, the day rate once per driver and day, nothing for a monthly driver. Money null when masked; null while
-   * pending or without a driver.
-   */
+  machineName: z.string().nullable().optional(),
+  implementName: z.string().nullable().optional(),
+  driverName: z.string().nullable().optional(),
   driverPay: z
     .object({
       mode: driverPayModeSchema,
@@ -396,19 +343,283 @@ export const workEntrySchema = z.object({
       amount: z.number().int().nullable(),
       financeDocNo: z.string().nullable(),
     })
+    .nullable()
+    .optional(),
+};
+
+/** openapi `WorkEntryResponseDTO` (one journal row), checked as it comes, then mapped for the readers. */
+const workEntryRowShape = {
+  id: z.string(),
+  planId: z.string(),
+  docNo: z.string(),
+  businessDate: z.string(),
+  /** Null only on an imported «köhnə qeyd» without a kvartal (owner Q173 a, the BR-49 extra). */
+  parcelId: z.string().nullable(),
+  parcelNo: z.number().int().nullable(),
+  taskTypeId: z.string(),
+  varietyId: z.string().nullable(),
+  varietyAreas: z.array(z.object({ varietyId: z.string(), areaCm2: z.number() })).nullable(),
+  rowRanges: z.array(rowRangeSchema).nullable(),
+  planText: z.string().nullable(),
+  status: workStatusSchema,
+  cancelReason: z.string().nullable(),
+  actualMilli: z.number().int().nullable(),
+  note: z.string().nullable(),
+  noMaterialReason: z.string().nullable(),
+  belowNorm: belowNormSchema.nullable(),
+  doseDeviation: doseDeviationSchema.nullable(),
+  phiFlag: phiFlagSchema.nullable(),
+  phiResolution: phiResolutionSchema.nullable(),
+  reiFlag: reiFlagSchema.nullable(),
+  harvestDoneFlag: z.object({ reason: z.string(), varietyIds: z.array(z.string()) }).nullable(),
+  solutionMilli: z.number().int().nullable(),
+  tankCount: z.number().int().nullable(),
+  wageStatus: wageStatusSchema.nullable(),
+  isCapex: z.boolean(),
+  assignedById: z.string().nullable(),
+  paidById: z.string().nullable(),
+  paidByUser: z.boolean(),
+  completedAt: z.string().nullable(),
+  /** Null only for the Agronomist on the mock (its reads are the BR-14 extra; Q120 a). */
+  wageShare: z.number().int().nullable(),
+  machineId: z.string().nullable(),
+  implementId: z.string().nullable(),
+  driverId: z.string().nullable(),
+  driverWage: z.number().int().nullable().optional(),
+  machineHoursMilli: z.number().int().nullable(),
+  payMode: payModeSchema,
+  responsible: z.object({ kind: z.enum(['USER', 'EMPLOYEE']), id: z.string() }).nullable(),
+  pieceUnit: z.enum(['TASK', 'TREE']).nullable(),
+  pieceRateE4: z.number().int().nullable().optional(),
+  pieceQtyMilli: z.number().int().nullable(),
+  pieceQtyCalcMilli: z.number().int().nullable(),
+  pieceEstimated: z.boolean().nullable(),
+  pieceRows: z.array(rowRangeSchema).nullable(),
+  pieceRowsDiff: z.number().int().nullable(),
+  pieceWage: z.number().int().nullable().optional(),
+  pieceSplit: z
+    .array(
+      z.object({
+        label: z.string(),
+        quantityMilli: z.number().int(),
+        amount: z.number().int().optional(),
+      }),
+    )
     .nullable(),
-  /**
-   * Water fact of an irrigation line (P:4822-4830): the lake (null = «göl yoxdur», tank or canal), its name joined by
-   * the backend, and the hours × 1000. Hours only, no m³ (owner N5, Q26). NOT IN BACKEND YET (AN-68).
-   */
-  water: z
-    .object({
-      lakeId: z.string().nullable(),
-      lakeName: z.string().nullable(),
-      hoursMilli: z.number().int(),
-    })
-    .nullable(),
-});
+  pieceSplitDiff: z.number().int().nullable(),
+  ...entryExtras,
+  // BR-48 extras of a list row; the detail's own keys below.
+  wageTotal: z.number().int().nullable().optional(),
+  harvest: z.array(harvestLineSchema).optional(),
+  materials: z.array(materialUsedSchema).optional(),
+  fuel: z.array(entryFuelSchema).optional(),
+  attendeeIds: z.array(z.string()).optional(),
+};
+
+type Loosened = 'parcelId' | 'wageShare';
+/** The backend row with what the mock may send apart from it: a kvartal-less import and the Agronomist's mask. */
+type WorkEntryRowDto = Omit<ApiSchemas['WorkEntryResponseDTO'], Loosened> & {
+  parcelId: string | null;
+  wageShare: number | null;
+};
+type WorkEntryDetailDto = Omit<ApiSchemas['WorkEntryDetailResponseDTO'], Loosened | 'wageTotal'> & {
+  parcelId: string | null;
+  wageShare: number | null;
+  wageTotal: number | null;
+};
+
+const workEntryRowSchema = z.object(workEntryRowShape) satisfies z.ZodType<WorkEntryRowDto>;
+
+/** openapi `WorkEntryDetailResponseDTO`: the row plus the plan size, the wage total, the crew lines and the lines. */
+const workEntryDetailSchema = z.object({
+  ...workEntryRowShape,
+  planSize: z.number().int(),
+  wageTotal: z.number().int().nullable(),
+  workers: z.array(
+    z.object({
+      lineNo: z.number().int(),
+      categoryId: z.string().nullable(),
+      employeeId: z.string().nullable(),
+      headcount: z.number().int(),
+      gender: genderSchema.nullable(),
+      rate: z.number().int().nullable(),
+    }),
+  ),
+  attendeeIds: z.array(z.string()),
+  harvest: z.array(harvestLineSchema),
+  materials: z.array(materialUsedSchema),
+  fuel: z.array(entryFuelSchema),
+}) satisfies z.ZodType<WorkEntryDetailDto>;
+
+type RowIn = z.output<typeof workEntryRowSchema>;
+type DetailIn = z.output<typeof workEntryDetailSchema>;
+
+/**
+ * One work line for the readers (list and detail one shape; the detail-only parts empty on a list row). Joins and
+ * renames only, no figure: `farmId` the row's orchard ('' = not named, filled by the read of one orchard), the task
+ * name and unit as written (null: the task types list names it, R-25), the varieties from `varietyId` /
+ * `varietyAreas`, the piece rate in qepik (`pieceRateE4` / 100, a unit change like `taskTypeSchema`), the piece pay
+ * from the flat piece keys (`pieceWage` its amount), the crew lines (null: not sent, BR-48), PHI from `phiFlag` and
+ * `phiResolution` (its headline the item of the latest safe day), the re-entry flag from `reiFlag`.
+ */
+function toEntry(row: RowIn, detail: DetailIn | null) {
+  const staffFromWorkers = detail?.workers.flatMap((line) =>
+    line.employeeId ? [line.employeeId] : [],
+  );
+  const crewFromWorkers = detail?.workers.flatMap((line) =>
+    line.categoryId
+      ? [
+          {
+            categoryId: line.categoryId,
+            headcount: line.headcount,
+            gender: line.gender,
+            rate: line.rate,
+            // The line total is not in the backend (AN-58).
+            total: null,
+          },
+        ]
+      : [],
+  );
+  const phiHead =
+    row.phiFlag &&
+    (row.phiFlag.items.find((item) => item.safeOn === row.phiFlag?.safeOn) ?? row.phiFlag.items[0]);
+  const resolution = row.phiResolution;
+  return {
+    id: row.id,
+    planId: row.planId,
+    docNo: row.docNo,
+    businessDate: row.businessDate,
+    farmId: row.farmId ?? '',
+    parcelId: row.parcelId,
+    parcelNo: row.parcelNo,
+    taskTypeId: row.taskTypeId,
+    taskName: row.taskName ?? null,
+    taskUnit: row.taskUnit ?? null,
+    varietyIds: row.varietyId
+      ? [row.varietyId]
+      : (row.varietyAreas?.map((item) => item.varietyId) ?? []),
+    rowRanges: row.rowRanges,
+    planText: row.planText ?? '',
+    fertigation: row.fertigation ?? false,
+    responsibleId: row.responsible?.id ?? null,
+    responsibleKind: row.responsible?.kind ?? null,
+    responsibleName: row.responsibleName ?? null,
+    status: row.status,
+    payMode: row.payMode,
+    pieceRate: row.pieceRateE4 == null ? null : row.pieceRateE4 / 100,
+    pieceUnit:
+      row.pieceUnit === null
+        ? null
+        : row.pieceUnit === 'TASK'
+          ? ('WORK' as const)
+          : ('TREE' as const),
+    piece:
+      row.pieceQtyMilli === null
+        ? null
+        : {
+            mode: row.pieceSplit ? ('EACH' as const) : ('CREW' as const),
+            payQuantityMilli: row.pieceQtyMilli,
+            rows: (row.pieceSplit ?? []).map((line) => ({
+              name: line.label,
+              quantityMilli: line.quantityMilli,
+              amount: line.amount ?? null,
+            })),
+            rowRanges: row.pieceRows,
+            /** `pieceWage`: the line's piece pay, qepik; null without the finance read. */
+            amount: row.pieceWage ?? null,
+          },
+    crew: row.crew ?? crewFromWorkers ?? null,
+    staffIds: row.staffIds ?? staffFromWorkers ?? [],
+    names: row.names ?? {},
+    crewText: row.crewText ?? null,
+    dayOverReason: row.dayOverReason ?? null,
+    planLineCount: row.planLineCount ?? detail?.planSize ?? null,
+    wageTotal: detail ? detail.wageTotal : (row.wageTotal ?? null),
+    wageShare: row.wageShare,
+    actualMilli: row.actualMilli,
+    fullSize: row.fullSize ?? null,
+    harvest: (detail ?? row).harvest ?? [],
+    materials: ((detail ?? row).materials ?? []).map((line) => ({
+      materialId: line.materialId,
+      batchId: line.batchId,
+      materialName: line.materialName ?? null,
+      unit: line.unit ?? null,
+      quantityMilli: line.quantityMilli,
+    })),
+    solutionMilli: row.solutionMilli,
+    tankCount: row.tankCount,
+    note: row.note,
+    noMaterialReason: row.noMaterialReason,
+    belowNorm: row.belowNorm,
+    doseDeviation: row.doseDeviation,
+    phi: row.phiFlag && {
+      reason: row.phiFlag.reason,
+      safeFrom: row.phiFlag.safeOn,
+      sprayedOn: phiHead?.appliedOn ?? row.phiFlag.safeOn,
+      materialId: phiHead?.materialId ?? null,
+      materialName: phiHead?.materialName ?? null,
+      items: row.phiFlag.items,
+      resolved: resolution && {
+        reason: resolution.reason,
+        byId: resolution.resolvedBy,
+        byName: resolution.resolvedByName ?? null,
+        at: resolution.resolvedAt,
+      },
+    },
+    reEntry: row.reiFlag && {
+      kind: row.reiFlag.kind,
+      reason: row.reiFlag.reason,
+      safeOn: row.reiFlag.safeOn,
+    },
+    agronomy: row.agronomy ?? null,
+    attendeeIds: (detail ?? row).attendeeIds ?? [],
+    wageStatus: row.wageStatus,
+    wageDocNo: row.wageDocNo ?? null,
+    isCapex: row.isCapex,
+    assignedById: row.assignedById,
+    paidById: row.paidById,
+    cancelReason: row.cancelReason,
+    imported: row.imported,
+    importedCrew: row.importedCrew,
+    createdBy: row.createdBy ?? null,
+    completedBy: row.completedBy ?? null,
+    financeRecords: row.financeRecords ?? [],
+    machineId: row.machineId,
+    machineName: row.machineName ?? null,
+    implementId: row.implementId,
+    implementName: row.implementName ?? null,
+    machineHoursMilli: row.machineHoursMilli,
+    fuel: ((detail ?? row).fuel ?? []).map((line) => ({
+      docNo: line.docNo,
+      tankName: line.tankName ?? null,
+      litresMilli: line.litresMilli,
+      value: line.value ?? null,
+    })),
+    driverId: row.driverId,
+    driverName: row.driverName ?? null,
+    /**
+     * The driver's pay: the extra when sent, else `driverWage` (left out without the finance read) with the hours; the
+     * mode and rate are the driver card's (the reader shows «—»).
+     */
+    driverPay:
+      row.driverPay ??
+      (row.driverWage == null
+        ? null
+        : {
+            mode: null,
+            rate: null,
+            hoursMilli: row.machineHoursMilli,
+            amount: row.driverWage,
+            financeDocNo: null,
+          }),
+    water: row.water ?? null,
+  };
+}
+
+/** `GET /v1/work-entries`: a journal row. */
+export const workEntrySchema = workEntryRowSchema.transform((row) => toEntry(row, null));
+/** `GET /v1/work-entries/{id}` and the answers of the writes on one line. */
+export const entryDetailSchema = workEntryDetailSchema.transform((row) => toEntry(row, row));
 
 /** POST /v1/work-entries/preview (AN-52): the figures the prototype drawer shows live, computed by the backend. */
 export const planPreviewSchema = z.object({

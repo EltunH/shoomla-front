@@ -1,4 +1,5 @@
-import type { CompletePreview, WorkEntry } from '@/features/field-work';
+import type { CompletePreview } from '@/features/field-work';
+import type { WorkEntryRecord as WorkEntry } from './fieldWork';
 import { db } from './db';
 import { TASK_TYPES } from './fieldWork';
 import { materialOf } from './materials';

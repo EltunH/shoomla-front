@@ -248,11 +248,14 @@ describe('RE5 levels', () => {
 });
 
 describe('RE5 toggles', () => {
-  test('RE5-7: money off (the Operator’s default): no wage amounts in its field-work rows', async () => {
+  // The wage share, the crew total and the day rate go to the Operator whatever the toggle (owner §30 Q2 = b, Q540 a,
+  // BW8g1); the money keys the backend leaves out without the finance read (`driverWage`, `pieceRateE4`, `pieceWage`)
+  // follow it.
+  test('RE5-7: money off (the Operator’s default): no money keys in its field-work rows', async () => {
     const result = await send(OPERATOR, 'GET', '/work-entries?farmId=f1&page=1&limit=100');
-    const rows = result.data as { wageTotal: number | null }[];
+    const rows = result.data as Record<string, unknown>[];
     expect(rows.length).toBeGreaterThan(0);
-    expect(rows.every((row) => row.wageTotal === null)).toBe(true);
+    expect(rows.every((row) => !('driverWage' in row) && !('pieceRateE4' in row))).toBe(true);
   });
 
   test('RE5-8: money on for the Operator on Quba only: amounts on Quba, not on Şamaxı', async () => {
@@ -260,12 +263,10 @@ describe('RE5 toggles', () => {
     await setToggle('f1', 'OPERATOR', 'finance.SEE_MONEY', true);
     const quba = await send(SEBUHI, 'GET', '/work-entries?farmId=f1&page=1&limit=100');
     const samaxi = await send(SEBUHI, 'GET', '/work-entries?farmId=f2&page=1&limit=100');
-    expect(
-      (quba.data as { wageTotal: number | null }[]).some((row) => row.wageTotal !== null),
-    ).toBe(true);
-    expect(
-      (samaxi.data as { wageTotal: number | null }[]).every((row) => row.wageTotal === null),
-    ).toBe(true);
+    expect((quba.data as Record<string, unknown>[]).every((row) => 'driverWage' in row)).toBe(true);
+    expect((samaxi.data as Record<string, unknown>[]).some((row) => 'driverWage' in row)).toBe(
+      false,
+    );
   });
 
   test('RE5-9: «Baxır» includes export: the Operator with Maliyyə Baxır and money gets the finance file', async () => {

@@ -1,4 +1,4 @@
-import type { WorkEntry } from '@/features/field-work';
+import type { WorkEntryRecord as WorkEntry } from './fieldWork';
 import { db } from './db';
 import { PRODUCTS } from './fixtures';
 import { windowKey } from './plantings';

@@ -1,6 +1,166 @@
-import type { WorkEntry } from '@/features/field-work';
+import type { DoseUnit } from '@/features/field-work';
 import { MACHINES } from './machinery';
 import { varietyNameOf } from './plantings';
+
+/**
+ * A work line as this mock stores it (BW8g decision D-g1): the fields the app read before the backend contract, frozen
+ * here so the eight handlers that read `db.workEntries` keep their records while the app's type follows openapi. The API
+ * answer is mapped from it (`served` in handlers/fieldWork.ts: `WorkEntryResponseDTO` / `WorkEntryDetailResponseDTO` +
+ * the BR extras).
+ */
+type RowRange = { fromRow: number; toRow: number };
+type Gender = 'MALE' | 'FEMALE';
+type Stamp = { name: string; at: string } | null;
+export type WorkEntryRecord = {
+  id: string;
+  planId: string;
+  docNo: string;
+  businessDate: string;
+  farmId: string;
+  /** Null = an imported «köhnə qeyd» without a kvartal (owner Q173 a). */
+  parcelId: string | null;
+  parcelNo: number | null;
+  taskTypeId: string;
+  /** The task name when written (R-25, Q249 a): the BR-43 extra of the answer. */
+  taskName: string;
+  taskUnit: string | null;
+  varietyIds: string[];
+  rowRanges: RowRange[] | null;
+  planText: string;
+  fertigation: boolean;
+  responsibleId: string | null;
+  responsibleName: string | null;
+  status: 'PENDING' | 'COMPLETED' | 'PARTIAL' | 'CANCELLED';
+  payMode: 'DAILY' | 'PIECE';
+  /** Qepik per unit (served as `pieceRateE4` = × 100). */
+  pieceRate: number | null;
+  pieceUnit: 'WORK' | 'TREE' | null;
+  piece: {
+    mode: 'CREW' | 'EACH';
+    payQuantityMilli: number;
+    rows: { name: string; quantityMilli: number; amount: number | null }[];
+    rowRanges: RowRange[] | null;
+  } | null;
+  crew: {
+    categoryId: string;
+    headcount: number;
+    gender: Gender | null;
+    rate: number | null;
+    total: number | null;
+  }[];
+  staffIds: string[];
+  names: Record<string, string>;
+  crewText: string;
+  dayOverReason?: string | null | undefined;
+  planLineCount: number;
+  wageTotal: number | null;
+  wageShare: number | null;
+  actualMilli: number | null;
+  fullSize: { quantityMilli: number; scope: 'ROWS' | 'PARCEL' } | null;
+  harvest: { varietyId: string; quantityGram: number }[];
+  materials: {
+    materialId: string;
+    batchId: string;
+    materialName: string;
+    unit: string;
+    quantityMilli: number;
+  }[];
+  solutionMilli: number | null;
+  note: string | null;
+  noMaterialReason: string | null;
+  belowNorm:
+    | {
+        reason: string;
+        heads: number;
+        unit: string;
+        isHarvest: boolean;
+        normPerHeadMilli: number;
+        actualPerHeadMilli: number;
+        normTotalMilli: number;
+        actualTotalMilli: number;
+        shortfallMilli: number;
+        shortfallPct: number;
+        source: 'MANUAL' | 'MEDIAN';
+        sampleCount: number;
+      }
+    | { reason: string }
+    | null;
+  doseDeviation: {
+    reason: string;
+    limitPct: number;
+    tankCount: number;
+    items: {
+      materialName: string;
+      doseUnit: DoseUnit | null;
+      actualMilli: number;
+      normMilli: number;
+      deviationPct: number;
+    }[];
+  } | null;
+  /** `materialId` / `phiDays` kept from the check when known (served `phiFlag.items`). */
+  phi: {
+    reason: string;
+    materialName: string;
+    materialId?: string | undefined;
+    phiDays?: number | undefined;
+    sprayedOn: string;
+    safeFrom: string;
+    resolved: { reason: string; byName: string; byId?: string | undefined; at: string } | null;
+  } | null;
+  /** `safeOn` / the preparation kept from the check when known (served `reiFlag`). */
+  reEntry: {
+    kind: 'HAND' | 'MACHINE' | 'WASH';
+    reason: string;
+    safeOn?: string | undefined;
+    materialName?: string | undefined;
+    sprayedOn?: string | undefined;
+  } | null;
+  agronomy: {
+    kind: 'DIFF' | 'NO_RECOMMENDATION';
+    recommendationNo: string | null;
+    missing: string[];
+    extra: string[];
+    reason: string;
+  } | null;
+  attendeeIds: string[];
+  wageStatus: 'PAID' | 'PAYABLE' | null;
+  wageDocNo: string | null;
+  isCapex: boolean;
+  assignedById: string | null;
+  paidById: string | null;
+  cancelReason: string | null;
+  createdAt: string;
+  imported?: boolean | undefined;
+  importedCrew?: { name: string; headcount: number } | null | undefined;
+  createdBy: Stamp;
+  completedBy: Stamp;
+  financeRecords: {
+    docNo: string;
+    kind: 'WAGE' | 'DRIVER';
+    amount: number | null;
+    party: string | null;
+    paid: boolean;
+    paidByName: string | null;
+    assignedByName: string | null;
+  }[];
+  machineId: string | null;
+  machineName: string | null;
+  implementId: string | null;
+  implementName: string | null;
+  machineHoursMilli: number | null;
+  fuel: { docNo: string; tankName: string; litresMilli: number; value: number | null }[];
+  driverId: string | null;
+  driverName: string | null;
+  driverPay: {
+    mode: 'HOURLY' | 'DAILY' | 'MONTHLY';
+    rate: number | null;
+    hoursMilli: number | null;
+    amount: number | null;
+    financeDocNo: string | null;
+  } | null;
+  water: { lakeId: string | null; lakeName: string | null; hoursMilli: number } | null;
+};
+type WorkEntry = WorkEntryRecord;
 
 // Field-work catalogues, journal seed and the backend's computations (wage split, norm median), reproduced for the
 // mock only. App code never does this: it renders the API figures (FIELD_WORK_SPEC section 7).

@@ -57,13 +57,13 @@ async function openJournal(email: string) {
   return app;
 }
 
-test('journal lists pending lines first with the backend wage figures', async () => {
+test('journal lists the lines in the backend order with the backend wage figures', async () => {
   await openJournal('sahib@shoomla.az');
   const docNos = screen
     .getAllByRole('row')
     .slice(1)
     .map((row) => within(row).getByText(/^Sİ-/).textContent);
-  // Pending first (AN-50), then the newest work date, then the newer number (P:11034-11036; plan toast gate G-1).
+  // The backend's order (owner Q539 a, openapi list): the newest work date first, a day's newer plan first.
   expect(docNos.slice(0, 3)).toEqual(['Sİ-015', 'Sİ-014', 'Sİ-012']);
   // Two parcels share one brigade: the line shows the backend share and the total it was split from.
   const split = within(rowOf('Sİ-010'));
@@ -297,9 +297,10 @@ test('a pending plan is cancelled with a reason and stays in the journal', async
 });
 
 // The Operator's cancel (owner FW-19) is tested in fieldWorkRoles.test.tsx «FW-19b».
-test('Operator plans and completes but sees no money', async () => {
+test('Operator plans and completes and sees the wage share, not the piece rate (owner §30 Q2 = b, Q540 a)', async () => {
   const { user } = await openJournal('operator@shoomla.az');
-  expect(screen.queryByText('67,50 ₼')).not.toBeInTheDocument();
+  // The backend sends the wage share to the Operator too (openapi `wageShare`, BW8g1 G1-18).
+  expect(within(rowOf('Sİ-010')).getByText('67,50 ₼')).toBeInTheDocument();
   expect(
     within(rowOf('Sİ-011')).getByRole('button', { name: t('fieldWork.journal.complete') }),
   ).toBeInTheDocument();
@@ -2663,7 +2664,7 @@ test('plan drawer: the created toast names the doc of one line «İş qeydi yara
   expect(t('fieldWork.plan.created', { count: 2, docNo: 'Sİ-001' })).toBe('2 iş qeydi yaradıldı');
 });
 
-test('journal order: lines saved together list the higher number first (plan toast gate G-1, P:11034-11036)', async () => {
+test("journal order: lines saved together keep the plan's row order (openapi list, owner Q539 a; was the higher number first)", async () => {
   signInAs('sahib@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
   const taskTypeId = TASK_TYPES.find(
@@ -2695,7 +2696,7 @@ test('journal order: lines saved together list the higher number first (plan toa
     group: '',
   });
   const docs = journal.map((entry) => entry.docNo);
-  expect(docs.indexOf(second!)).toBeLessThan(docs.indexOf(first!));
+  expect(docs.indexOf(first!)).toBeLessThan(docs.indexOf(second!));
 });
 
 test('journal range: an old pending line stays only while the dates are untouched (FW-01 gate G-7, P:10998-11004)', async () => {

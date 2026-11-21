@@ -1,4 +1,4 @@
-import type { WorkEntry } from '@/features/field-work';
+import type { WorkEntryRecord as WorkEntry } from './fieldWork';
 import type { Parcel } from '@/features/land';
 import type {
   LifeStage,

@@ -105,6 +105,14 @@ test('B-3: a paid record without a payer reads «verildi — ödəyən: —»', 
       });
     }),
   );
+  // The detail is read by id (BW8g1): its answer carries the same record.
+  const one = patched.find((entry) => entry.docNo === 'Sİ-007')!;
+  const detail = await read<Record<string, unknown>>(`/work-entries/${String(one.id)}?farmId=f1`);
+  server.use(
+    http.get(`${v1}/work-entries/:id`, () =>
+      HttpResponse.json({ data: { ...detail, financeRecords: one.financeRecords } }),
+    ),
+  );
   const dialog = await openEntry('sahib@shoomla.az', 'Sİ-007');
   expect(kimCells(dialog)).toContain(
     `İş haqqı · ${formatMoney(20000)} | Həmyəlidən gələnlər 8 nəfər | verildi — ödəyən: — · MS-027`,

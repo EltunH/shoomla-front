@@ -31,7 +31,7 @@ function Cell({ k, v, sub }: { k: string; v: string; sub?: string | undefined })
 /**
  * «İŞƏ GÖRƏ ÖDƏNİŞ» of a piece-pay line (map wiki/prototype/Field Work Detail Logic.md §3.2, P:4506-4540,
  * P:15273-15295; audit FW-04): rate, fact, rows, paid trees or quantity, the per-worker split and the total. Every
- * figure is the backend's (rate, paid quantity, row amounts, `wageTotal`); this only formats.
+ * figure is the backend's (rate, paid quantity, row amounts, `pieceWage`); this only formats.
  */
 export function PiecePayBlock({ entry, taskUnit }: { entry: WorkEntry; taskUnit: string | null }) {
   const { t } = useTranslation();
@@ -140,8 +140,8 @@ export function PiecePayBlock({ entry, taskUnit }: { entry: WorkEntry; taskUnit:
           <p className="text-[18px] font-extrabold text-brand-700 tnum">
             {!isDone
               ? t('fieldWork.detail.piece.pending')
-              : entry.wageTotal !== null
-                ? formatMoney(entry.wageTotal)
+              : entry.piece?.amount != null
+                ? formatMoney(entry.piece.amount)
                 : '—'}
           </p>
         </div>

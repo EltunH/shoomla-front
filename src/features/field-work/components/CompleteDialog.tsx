@@ -471,7 +471,8 @@ export function CompleteDialog({
   // Before a current answer (or when it failed) a piece line still asks for the wage persons: the backend will.
   const hasWage = isPiece
     ? !isCurrent || !piece || piece.amount === null || piece.amount > 0
-    : entry.crew.length > 0;
+    : // A list row without the crew lines (BR-48) asks for the wage persons: the backend decides.
+      entry.crew === null || entry.crew.length > 0;
   const wageAmount = isPiece ? (piece?.amount ?? null) : entry.wageShare;
   const trees = piece?.trees ?? null;
   const treesText = !trees
@@ -882,10 +883,10 @@ export function CompleteDialog({
 
   const meta = [
     entry.docNo,
-    // The line's stored name (R-25, owner Q249 a); the rules of the form by id.
-    entry.taskName,
+    // The line's stored name (R-25, owner Q249 a), else the list's; the rules of the form by id.
+    lookups.taskName(entry),
     lookups.parcelName(entry.parcelId, entry.parcelNo),
-    entry.crewText,
+    entry.crewText ?? '—',
   ].join(' · ');
   // Hourly and daily drivers are paid by the hour / day, not as monthly attendees (P:14616).
   const attendeeChoices = lookups.employees.filter(
@@ -1171,7 +1172,7 @@ export function CompleteDialog({
                   <TriangleAlert aria-hidden className="mt-px size-[14px] shrink-0 text-caution" />
                   {isFertSys
                     ? t('fieldWork.complete.fertSysGate')
-                    : t('fieldWork.complete.materialGate', { task: entry.taskName })}
+                    : t('fieldWork.complete.materialGate', { task: lookups.taskName(entry) })}
                 </p>
                 {/* No «Materialsız tamamla» for the system fertigation (P:4794 `cNoMatAllowed`). */}
                 {!isFertSys && (

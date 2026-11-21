@@ -2244,7 +2244,7 @@
       "dose": "doza kənarı",
       "belowNormTip": "{{heads}} norma ilə {{norm}} etməli idi, edib {{actual}} — {{shortfall}} az. Səbəb: {{reason}}",
       "belowNormTipPerHead": "Norma (adambaşı): {{norm}} · fakt: {{actual}} — {{shortfall}} az. Səbəb: {{reason}}",
-      "belowNormTipBare": "Norma altı. Səbəb: {{reason}}",
+      "belowNormTipMedian": "Norma (adambaşı, {{count}} qeydin medianı): {{norm}} · fakt: {{actual}} · hədd {{pct}}%. Səbəb: {{reason}}",
       "doseTip": "Doza kənarı (±{{limit}}%): {{items}} · səbəb: {{reason}}"
     },
     "outcome": {
@@ -2344,6 +2344,8 @@
         "sourceMANUAL": "reyestrdə əl ilə təyin edilib",
         "sourceMEDIAN": "son qeydlərin medianı",
         "sourceMEDIANCount": "son qeydlərin medianı ({{count}} qeyd)",
+        "threshold": "Kənarlaşma həddi:",
+        "thresholdValue": "{{pct}}%",
         "noReason": "— səbəb yazılmayıb"
       },
       "dose": {

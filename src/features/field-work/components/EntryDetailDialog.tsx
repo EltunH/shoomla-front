@@ -11,6 +11,7 @@ import { formatDate, formatDateTime, formatMoney, formatQuantity } from '@/share
 import { Badge, Button, Modal } from '@/shared/ui';
 import { formatFigure, formatRate, formatRows, signedPct, STATUS_TONE } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
+import { useMaterialName } from '../hooks/useMaterialName';
 import type { WorkEntry } from '../types';
 import { EntryPhiBlock } from './EntryPhiBlock';
 import { EntryWaterBlock } from './EntryWaterBlock';
@@ -47,6 +48,13 @@ export function EntryDetailDialog({
         entry.id,
     }) > 0;
   const unit = { text: lookups.taskUnit(entry), label: lookups.taskUnitLabel(entry) };
+  // The material names the line keeps (BR-22 extra), else the catalogue's (BW8g1 G1-15).
+  const materialName = useMaterialName(entry.farmId, [
+    ...entry.materials,
+    ...(entry.doseDeviation?.items ?? []),
+  ]);
+  // A backend list row or detail without the BR-48 crew extra reads the detail's `workers` (null: not sent).
+  const crew = entry.crew ?? [];
   const rows = formatRows(entry.rowRanges);
   const varieties = entry.varietyIds
     .map((id) => lookups.varietyName(id, entry.names[id]))
@@ -75,7 +83,7 @@ export function EntryDetailDialog({
     {
       key: 'responsible',
       label: t('fieldWork.detail.people.responsible'),
-      value: entry.responsibleName ?? t('fieldWork.detail.notSet'),
+      value: lookups.responsibleName(entry) ?? t('fieldWork.detail.notSet'),
       sub: t('fieldWork.detail.responsibleSub'),
     },
     stampCell('createdBy', entry.createdBy),
@@ -126,7 +134,7 @@ export function EntryDetailDialog({
         <span className="flex items-start justify-between gap-[10px]">
           <span>
             {/* The line's stored task name (R-25, owner Q249 a); the unit still by id. */}
-            {[entry.docNo, formatDate(entry.businessDate), entry.taskName].join(' · ')}
+            {[entry.docNo, formatDate(entry.businessDate), lookups.taskName(entry)].join(' · ')}
           </span>
           <Badge tone={STATUS_TONE[entry.status]}>{t(`fieldWork.status.${entry.status}`)}</Badge>
         </span>
@@ -170,7 +178,7 @@ export function EntryDetailDialog({
         ))}
         <div className="col-span-full flex flex-col gap-1.5 bg-surface px-[14px] py-[10px] shadow-[0_0_0_1px_var(--color-divider)]">
           <span className="text-badge text-muted">{t('fieldWork.detail.workers')}</span>
-          {entry.crew.map((line, index) => (
+          {crew.map((line, index) => (
             <div key={index} className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
               <span className="min-w-0 flex-[1_1_180px] text-[13.5px] font-bold text-ink">
                 {lookups.categoryName(line.categoryId, entry.names)}
@@ -213,10 +221,10 @@ export function EntryDetailDialog({
               </span>
             </div>
           )}
-          {entry.crew.length === 0 && entry.staffIds.length > 0 && (
+          {crew.length === 0 && entry.staffIds.length > 0 && (
             <p className="mt-2 text-badge text-subtle">{t('fieldWork.detail.monthlyNote')}</p>
           )}
-          {entry.wageTotal !== null && entry.crew.length > 0 && (
+          {entry.wageTotal !== null && crew.length > 0 && (
             <div className="mt-[10px] flex items-center justify-between border-t border-divider pt-[11px]">
               {/* Piece pay is this line's own amount, not a day wage split over the plan (AN-53). */}
               <span className="text-compact text-muted">
@@ -227,12 +235,12 @@ export function EntryDetailDialog({
               </span>
             </div>
           )}
-          {!isPiece && entry.planLineCount > 1 && entry.wageShare !== null && (
+          {!isPiece && (entry.planLineCount ?? 1) > 1 && entry.wageShare !== null && (
             <p className="mt-[9px] flex items-start gap-[7px] rounded-control border border-brand-100 bg-brand-50 px-[11px] py-[9px] text-[11.5px] text-brand-800">
               <Split aria-hidden className="mt-px size-[13px] shrink-0 text-brand-600" />
               <span>
                 {t('fieldWork.detail.grouped', {
-                  count: entry.planLineCount,
+                  count: entry.planLineCount ?? 1,
                   share: formatMoney(entry.wageShare),
                   ...terms,
                 })}
@@ -266,7 +274,7 @@ export function EntryDetailDialog({
         </p>
       )}
       <EntryWaterBlock entry={entry} lookups={lookups} canWrite={canWriteWater} />
-      {entry.machineId !== null && <MachineBox entry={entry} />}
+      {entry.machineId !== null && <MachineBox entry={entry} lookups={lookups} />}
       {entry.materials.length > 0 && (
         <div className="mt-3 rounded-[10px] border border-divider bg-canvas px-3 py-[10px]">
           <p className="mb-1.5 text-[11px] font-bold tracking-[0.03em] text-subtle">
@@ -275,18 +283,27 @@ export function EntryDetailDialog({
           {entry.materials.map((line, index) => (
             <p key={index} className="py-0.5 text-compact font-semibold text-ink-2 tnum">
               {t('fieldWork.detail.materialLine', {
-                name: line.materialName,
+                name: materialName(line.materialId, line.materialName),
+                // The unit the line keeps (BR-22 extra); the catalogue's unit is by id (BW8h).
                 quantity: formatQuantity(line.quantityMilli, line.unit),
               })}
             </p>
           ))}
         </div>
       )}
-      {entry.belowNorm && <BelowNormBox belowNorm={entry.belowNorm} />}
+      {entry.belowNorm && (
+        <BelowNormBox
+          belowNorm={entry.belowNorm}
+          unit={unit.label}
+          isHarvest={lookups.taskType(entry.taskTypeId)?.systemKey === 'HARVEST'}
+        />
+      )}
       {entry.doseDeviation && (
         <p className="mt-3 flex items-start gap-2 rounded-[10px] border border-warning-border bg-warning-tint px-3 py-[10px] text-label leading-normal text-warning-strong">
           <Droplets aria-hidden className="mt-px size-[14px] shrink-0 text-warning" />
-          <span className="tnum">{doseText(entry.doseDeviation, entry.solutionMilli, t)}</span>
+          <span className="tnum">
+            {doseText(entry.doseDeviation, entry.solutionMilli, entry.tankCount, materialName, t)}
+          </span>
         </p>
       )}
     </Modal>
@@ -294,19 +311,48 @@ export function EntryDetailDialog({
 }
 
 /**
- * «NƏTİCƏ NORMADAN AŞAĞIDIR» (P:4617-4629, P:15332-15357): the backend's figures row by row, rounded to 0.1; per head
- * when the line has no head count; title and reason only for a flag without figures (AN-163).
+ * «NƏTİCƏ NORMADAN AŞAĞIDIR» (P:4617-4629, P:15332-15357): the backend's figures row by row, rounded to 0.1. With the
+ * mock's BR-29 extras (AN-163) the heads, the totals and the shortfall, per head when the line has no head count; the
+ * backend's flag alone (BW8g1 G1-14) gives the per-head norm (the median of `sampleSize` lines) and fact and the farm's
+ * limit, the shortfall «—».
  */
-function BelowNormBox({ belowNorm }: { belowNorm: NonNullable<WorkEntry['belowNorm']> }) {
+function BelowNormBox({
+  belowNorm,
+  unit: taskUnit,
+  isHarvest: isHarvestTask,
+}: {
+  belowNorm: NonNullable<WorkEntry['belowNorm']>;
+  unit: string | null;
+  isHarvest: boolean;
+}) {
   const { t } = useTranslation();
   const rows: [string, string][] = [];
-  if ('heads' in belowNorm) {
-    const { heads, unit, isHarvest } = belowNorm;
-    const kind = isHarvest ? 'Harvest' : 'Work';
+  const unit = belowNorm.unit ?? taskUnit;
+  const kind = (belowNorm.isHarvest ?? isHarvestTask) ? 'Harvest' : 'Work';
+  const { heads, normTotalMilli, actualTotalMilli, shortfallMilli } = belowNorm;
+  const shortfallPct = belowNorm.shortfallPct ?? 0;
+  const source = t('fieldWork.detail.norm.source');
+  if (
+    heads === undefined ||
+    normTotalMilli === undefined ||
+    actualTotalMilli === undefined ||
+    shortfallMilli === undefined
+  ) {
+    rows.push(
+      [t('fieldWork.detail.norm.perHeadNorm'), formatFigure(belowNorm.medianPerHeadMilli, unit)],
+      [t(`fieldWork.detail.norm.perHead${kind}`), formatFigure(belowNorm.perHeadMilli, unit)],
+      [t('fieldWork.detail.norm.shortfall'), '—'],
+      [source, t('fieldWork.detail.norm.sourceMEDIANCount', { count: belowNorm.sampleSize })],
+      [
+        t('fieldWork.detail.norm.threshold'),
+        t('fieldWork.detail.norm.thresholdValue', { pct: belowNorm.thresholdPct }),
+      ],
+    );
+  } else {
     const shortfall = (milli: number) => {
       const value = formatFigure(milli, unit);
-      return belowNorm.shortfallPct > 0
-        ? t('fieldWork.detail.norm.shortfallPct', { value, pct: belowNorm.shortfallPct })
+      return shortfallPct > 0
+        ? t('fieldWork.detail.norm.shortfallPct', { value, pct: shortfallPct })
         : value;
     };
     if (heads > 0) {
@@ -316,28 +362,27 @@ function BelowNormBox({ belowNorm }: { belowNorm: NonNullable<WorkEntry['belowNo
         [
           t(`fieldWork.detail.norm.should${kind}`, {
             heads: people,
-            norm: formatFigure(belowNorm.normPerHeadMilli, unit),
+            norm: formatFigure(belowNorm.medianPerHeadMilli, unit),
           }),
-          formatFigure(belowNorm.normTotalMilli, unit),
+          formatFigure(normTotalMilli, unit),
         ],
-        [t(`fieldWork.detail.norm.actual${kind}`), formatFigure(belowNorm.actualTotalMilli, unit)],
-        [t('fieldWork.detail.norm.shortfall'), shortfall(belowNorm.shortfallMilli)],
+        [t(`fieldWork.detail.norm.actual${kind}`), formatFigure(actualTotalMilli, unit)],
+        [t('fieldWork.detail.norm.shortfall'), shortfall(shortfallMilli)],
       );
     } else {
       rows.push(
-        [t('fieldWork.detail.norm.perHeadNorm'), formatFigure(belowNorm.normPerHeadMilli, unit)],
-        [
-          t(`fieldWork.detail.norm.perHead${kind}`),
-          formatFigure(belowNorm.actualPerHeadMilli, unit),
-        ],
-        [t('fieldWork.detail.norm.shortfall'), shortfall(belowNorm.shortfallMilli)],
+        [t('fieldWork.detail.norm.perHeadNorm'), formatFigure(belowNorm.medianPerHeadMilli, unit)],
+        [t(`fieldWork.detail.norm.perHead${kind}`), formatFigure(belowNorm.perHeadMilli, unit)],
+        [t('fieldWork.detail.norm.shortfall'), shortfall(shortfallMilli)],
       );
     }
     rows.push([
-      t('fieldWork.detail.norm.source'),
-      belowNorm.source === 'MEDIAN' && belowNorm.sampleCount > 0
-        ? t('fieldWork.detail.norm.sourceMEDIANCount', { count: belowNorm.sampleCount })
-        : t(`fieldWork.detail.norm.source${belowNorm.source}`),
+      source,
+      belowNorm.source === 'MANUAL'
+        ? t('fieldWork.detail.norm.sourceMANUAL')
+        : belowNorm.sampleSize > 0
+          ? t('fieldWork.detail.norm.sourceMEDIANCount', { count: belowNorm.sampleSize })
+          : t('fieldWork.detail.norm.sourceMEDIAN'),
     ]);
   }
   return (
@@ -373,19 +418,17 @@ function BelowNormBox({ belowNorm }: { belowNorm: NonNullable<WorkEntry['belowNo
 function doseText(
   dose: NonNullable<WorkEntry['doseDeviation']>,
   solutionMilli: number | null,
+  tankCount: number | null,
+  materialName: (id: string, stored?: string | null) => string,
   t: TFunction,
 ) {
   const items = dose.items
     .map((item) =>
       t('fieldWork.detail.dose.item', {
-        name: item.materialName,
+        name: materialName(item.materialId, item.materialName),
         actual: formatFigure(item.actualMilli, null, 2),
-        norm: formatFigure(
-          item.normMilli,
-          item.doseUnit && t(`fieldWork.doseUnit.${item.doseUnit}`),
-          2,
-        ),
-        pct: signedPct(item.deviationPct),
+        norm: formatFigure(item.normMilli, t(`fieldWork.doseUnit.${item.doseUnit}`), 2),
+        pct: signedPct(item.pct),
       }),
     )
     .join('; ');
@@ -393,10 +436,10 @@ function doseText(
   const solution =
     solutionMilli !== null && solutionMilli > 0
       ? t('fieldWork.detail.dose.solution', { litres: formatFigure(solutionMilli, 'L', 2) }) +
-        (dose.tankCount > 0 ? t('fieldWork.detail.dose.tanks', { count: dose.tankCount }) : '')
+        (tankCount ? t('fieldWork.detail.dose.tanks', { count: tankCount }) : '')
       : '';
   return t('fieldWork.detail.dose.line', {
-    limit: dose.limitPct,
+    limit: dose.thresholdPct,
     items: items || '—',
     reason: dose.reason || '—',
     solution,
@@ -407,9 +450,12 @@ function doseText(
  * «TEXNİKA» rows (P:4512-4522, P:15180-15188): machine with its motor-hours, fuel with the FIFO value, the driver; no
  * implement.
  */
-function MachineBox({ entry }: { entry: WorkEntry }) {
+function MachineBox({ entry, lookups }: { entry: WorkEntry; lookups: FieldWorkLookups }) {
   const { t } = useTranslation();
+  // The names the line keeps (AN-62 extras); the driver else from the staff list by id (the machine options: BW8g4).
   const name = entry.machineName ?? '—';
+  const driverName =
+    entry.driverName ?? (entry.driverId === null ? null : lookups.personName(entry.driverId));
   // One line per fuel issue; the value is left out when masked (AN-67).
   const fuel = entry.fuel.map((line) => {
     const options = { litres: formatQuantity(line.litresMilli, 'L'), docNo: line.docNo };
@@ -437,11 +483,11 @@ function MachineBox({ entry }: { entry: WorkEntry }) {
   // «Sürücü» (P:15183-15184): the name, plus the backend's figures for an hourly driver with hours (AN-64); a role
   // without money read gets the amount without the rate (owner Q27 b, 2026-11-08).
   const pay = entry.driverPay;
-  if (entry.driverName) {
+  if (driverName) {
     const hours = pay?.mode === 'HOURLY' && pay.hoursMilli ? pay.hoursMilli : null;
-    const options = { name: entry.driverName, hours: formatQuantity(hours ?? 0, null) };
+    const options = { name: driverName, hours: formatQuantity(hours ?? 0, null) };
     const line = () => {
-      if (hours === null) return entry.driverName ?? '';
+      if (hours === null) return driverName;
       if (pay?.amount == null) return t('fieldWork.detail.driverHoursMasked', options);
       if (pay.rate === null) {
         return t('fieldWork.detail.driverHoursAmount', {

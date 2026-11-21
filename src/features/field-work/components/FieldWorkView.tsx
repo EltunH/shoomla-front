@@ -25,10 +25,15 @@ import { PlanDrawer } from './PlanDrawer';
 type Permissions = ReturnType<typeof fieldWorkPermissions>;
 type Tab = 'journal' | 'attendance';
 
-/** Detail opened from the attendance sheet, which knows only the line id: the line is read first. */
+/**
+ * A line's detail, read by id (`GET /v1/work-entries/{id}`): from the attendance sheet, which knows only the id, and
+ * from the journal, whose row stands in while the detail loads (a journal row has no crew lines, harvest split,
+ * materials or fuel, BW8g1).
+ */
 function EntryDetailById({
   farmId,
   entryId,
+  row,
   lookups,
   canWriteWater,
   canResolvePhi,
@@ -37,6 +42,7 @@ function EntryDetailById({
 }: {
   farmId: string;
   entryId: string;
+  row?: WorkEntry;
   lookups: FieldWorkLookups;
   canWriteWater: boolean;
   canResolvePhi: boolean;
@@ -45,7 +51,7 @@ function EntryDetailById({
   onComplete?: ((entry: WorkEntry) => void) | undefined;
 }) {
   const { t } = useTranslation();
-  const entry = useEntryQuery(farmId, entryId);
+  const entry = useEntryQuery(farmId, entryId, row);
   const { isError, error } = entry;
   useEffect(() => {
     if (!isError) return;
@@ -272,8 +278,10 @@ function FieldWorkBody({
         />
       )}
       {detailOf && (
-        <EntryDetailDialog
-          entry={detailOf}
+        <EntryDetailById
+          farmId={detailOf.farmId}
+          entryId={detailOf.id}
+          row={detailOf}
           lookups={lookupsOf(detailOf.farmId)}
           canWriteWater={permissions.canWriteWater}
           canResolvePhi={permissions.canResolvePhi}

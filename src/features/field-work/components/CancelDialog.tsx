@@ -87,7 +87,7 @@ export function CancelDialog({ farmId, entry, lookups, onClose }: CancelDialogPr
 
   const meta = [
     entry.docNo,
-    entry.taskName,
+    lookups.taskName(entry),
     lookups.parcelName(entry.parcelId, entry.parcelNo),
     entry.crewText,
   ]

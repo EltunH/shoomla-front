@@ -16,7 +16,8 @@ import { materialKeys, materialsApi } from './materialsApi';
  * Active catalogue materials of the farm: the purchase drawer's options; a base material by its label (owner Q449 a,
  * BW8b5), following a language switch through `select`.
  */
-export function useCatalogQuery(farmId: string) {
+/** `enabled: false` keeps a reader that may not need the names from asking (the field-work joins, BW8g1). */
+export function useCatalogQuery(farmId: string, enabled = true) {
   const { t } = useTranslation();
   const select = useCallback(
     (rows: Awaited<ReturnType<typeof materialsApi.catalog>>) =>
@@ -27,6 +28,7 @@ export function useCatalogQuery(farmId: string) {
     queryKey: materialKeys.catalog(farmId),
     queryFn: ({ signal }) => materialsApi.catalog(farmId, signal),
     select,
+    enabled,
   });
 }
 

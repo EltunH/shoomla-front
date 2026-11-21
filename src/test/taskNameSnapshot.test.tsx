@@ -45,7 +45,7 @@ describe('the backend keeps the written name (R-25, Q249 a)', () => {
   test('the journal list and one line keep «Budama» after the rename', async () => {
     const id = renameBudama();
     const rows = await call<{ taskTypeId: string; taskName: string; docNo: string }[]>(
-      '/work-entries?farmId=f1&limit=200',
+      '/work-entries?farmId=f1&limit=100',
     );
     const lines = rows.filter((row) => row.taskTypeId === id);
     expect(lines.length).toBeGreaterThan(0);
