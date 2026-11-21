@@ -53,6 +53,16 @@
 
 ## RESUME HERE (next session)
 
+**Session 2026-11-21 (2).** BW8f3 + stop-point docs pushed `8304be9..f8c1053` (pre-push verify green, e2e 42, CPU 62 %
+at start). BW8f4 built `683db2e` (bundle 937) `e6e2cec` `86942ac` (seasons, marks `harvest-done` / `harvest-reopen`,
+bearing year `PATCH /seasons/{id}/parcels/{parcelId}` with the row token, close / reopen; contractBW8f4 23, 17 red;
+full 3177; e2e 42; drift BW8f 5 -> 0: #12 and maturity removed, #8 #9 #13 pending BR-08 / BR-39; Q533 / Q534 / Q535 a
+built). Session check: 6 files 121/121. Regression found in the agent's live run (3 x 404 after a reopen: the removed
+season's status / maya / parcels refetched while still on screen) -> fix `20ecec7` (reopen reads the season list
+first; F4-17b red then green; reopen readers 4 files 59/59; live run 1280 / 390 every step clean). BW8f GROUP DONE (no
+gate yet). Record-run note again: `VITE_CONTRACT_DRIFT_RECORD=true` printed no `route` lines (gate item). Next: BW8g1.
+Daily notes-sync blocked: Claude in Chrome extension not connected (vault `log.md`).
+
 **Session 2026-11-20 (2), owner: never stop; questions to MORNING_QUESTIONS with «Tövsiyəm» from Q523.** Not pushed
 since `fea2e77`. Done: drafts BW8e `4a2889f` (64 rows, 19 drift), BW8f `bc95fac` (72 rows, 13 drift), BW8g `390e1a0`
 (92 rows, 15 drift); BW8i has no drift entries (machine / fuel-tank options move in BW8g, D-g5). BW8c1 built

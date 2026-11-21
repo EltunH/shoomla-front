@@ -1646,3 +1646,11 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   `lossReasonId` for a picked reason, rule errors under their field, void as `DELETE ?farmId` with the reason in the body
   (Q531 a), system reasons labelled in replant / void (`useLossReasonText`) (`34d2361` bundle 935, `312381c`,
   `e5174bf`). Tests contractBW8f3 25, full 3154, e2e 42. Session stop point: BW8f4 next.
+
+## [2026-11-21] build | BW8f4: seasons on the contract; BW8f group done
+- [[Plantings and Seasons]] season marks from `harvestDone`, written by `POST …/harvest-done` / `harvest-reopen`; bearing
+  years from `GET /v1/seasons/{id}/parcels`, written by `PATCH /v1/seasons/{id}/parcels/{parcelId}` with the row token
+  (Q535 a); status, close-checks and harvest window stay called (`pending`, BR-39 / BR-08); a 422 R-07a-checks lists the
+  backend's four checks (`683db2e` bundle 937, `e6e2cec`, `86942ac`). Fix `20ecec7`: a reopen reads the season list
+  first, so the removed season's status / maya / parcels reads no longer 404. Tests contractBW8f4 24, full 3177, e2e 42.
+  BW8f drift 0; BW8f group done (no gate yet). Next: BW8g1.

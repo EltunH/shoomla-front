@@ -10,6 +10,10 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-21, session 2): group BW8f done (BW8f4 seasons on the backend contract + reopen 404 fix; BW8f drift
+0).** NEXT: BW8g1 .. g5 (field work, attendance), BW8h1 .., BW8j1 .., then the BW group gate; exact steps in repo
+`progress.md` «RESUME HERE».
+
 **Latest (2026-11-21, session 2, stop point): BW8f3 done (loss, move, replant, fill and void on the backend contract);
 everything committed, NOT pushed (the pre-push run failed under machine load; first job next session: push).** NEXT: BW8f4 (seasons, the last BW8f sub-slice), then BW8g1 ..,
 BW8h1 .., BW8j1 .., then the BW group gate; exact steps in repo `progress.md` «RESUME HERE» (STOP POINT 2026-11-21).
