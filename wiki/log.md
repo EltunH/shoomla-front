@@ -1671,3 +1671,15 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   without `fertigation` / `piece` / `reEntryReason` / `water`, water as its own `PUT …/water`; complete-preview pending
   (BR-08), `agronomyReason` pending (Q541 b, AN-75); Q537 a, Q538 a built (`8920ac1`, `9da0e05`). Tests contractBW8g3
   27 (24 red), full 3242, e2e 42; drift BW8g 10 -> 5. Session stop point; next BW8g4.
+
+
+## [2026-11-22] build | BW8g group done: field work and attendance on the backend contract
+- [[Field Work]] BW8g4 (`98bb1cd` bundle 946, `d9ff91e`, `dadcaba`): PHI mark / undo as POST phi-resolution /
+  phi-reopen, several PHI items one line each, machine / tank options paged + machine types, water and import
+  `pending`, completer first water fact kept, archived lakes left out, Q584 a (failed lake read no longer blocks
+  «Tamamla»). Tests contractBW8g4 25 (17 red on old code), full 3267, e2e 42.
+- BW8g5 (`ed4c230`, `21f8ea4`): waiting attendance days by one every-page read kept by `status` PENDING,
+  `AttendanceDayResponseDTO` rows with name extras, rules 3.6.4-14 / 3.6.4-14-crew, approve sets `approvedBy`,
+  tabel `AttendanceResponseDTO` + BR-47 extras (AN-60 stays open). Tests contractBW8g5 34 (24 red), full 3301,
+  e2e 42. BW8g drift 15 -> 0. Gate note: the drift guard lets undeclared routes through (`contractGuard.ts:121`).
+  Next: BW8h1 (materials / tara), BW8j, then the BW group gate.
