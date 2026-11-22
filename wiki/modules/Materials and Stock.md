@@ -308,3 +308,5 @@ holds the save until the figure changes; the mock books the kassa entry with the
 «Tara depoziti — {TA-id} · {tərəf}» (no void of its own). The hint says the deposit goes to the kassa (overrides P:6242).
 Commit `1fe106c` (budget `9786da9`, 904 KB); tests `src/test/materialsTaraDepositBw3b.test.tsx`; live run
 `scripts/parity/s3-bw/bw3b-app.mjs`.
+
+- BW8h1 (2026-11-22): the Anbar reads parse `StockLineResponseDTO`, `BatchResponseDTO` and `DisposalResponseDTO`: a base material by its label, the unit by its short from `unitId` (a piece «əd»), the category and the «Bütün bağlar» farm from the catalogue row (a role without the catalogue read sees no categories, Q585); the batch read sends no `state` (also field work's «Tamamla») and the readers keep the batches with stock; line labels by source («MA-… · date», «{farm} anbarı», «Sayım · date»); the summary, the field state and the orphan moves stay called (`pending` BR-56 / BR-41) and their failure leaves «—» while the groups render. Drift BW8h 27 → 21. Tests `src/test/contractBW8h1.test.tsx`; draft «BW8h1 built».

@@ -1,6 +1,7 @@
 # BW8h - Materials (stock, purchases, counts, import) and tara move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20, docs only; nothing built, no app or prototype live run for this draft). Written while another
+Status: draft (2026-11-20, docs only; no prototype live run for this draft). BW8h1 built 2026-11-22 (see «BW8h1 built»
+under its table). Written while another
 agent edits `src/`: every `src/` line number was read on 2026-11-20 from the working tree (materials, finance, auth,
 registry and field-work files modified and uncommitted; the materials API files differ from `HEAD` by line endings
 only). The BW8h block of `src/mocks/contractDrift.ts` is `:625-727` at the last read (27 entries). Grep again before
@@ -371,6 +372,59 @@ lacks one, and a batch used in a closed season (R-07f) (DoD 5).
 | H1-16 | field-work «Tamamla» batch picker                                   | `GET /v1/materials/batches?farmId=f1…` without `state`; the mock's BR-56 extras keep `stockBatchSchema` parsing; the picker lists batches with stock                                                                                   | D-h5; `fieldWorkApi.ts:131-132`                            | H1-16 |
 | H1-17 | a material below its minimum; a material with 2 unpriced batches    | the low-stock signal from `belowMinimum`; the row's unpriced count from `unpricedBatchCount` (money roles)                                                                                                                             | `StockLineResponseDTO`                                     | H1-17 |
 | H1-18 | search «anbarı»                                                     | matches the batch `place` extra when sent (AN-277); without it the OPENING label (H1-7) still matches; no text built from figures                                                                                                      | `StockView.tsx:228-229`; AN-277                            | H1-18 |
+
+**BW8h1 built** (2026-11-22; bundle limit `05267cc0` 946 → 947, total 946.2 KB gzip). Tests `src/test/contractBW8h1.test.tsx`
+(28: H1-1 .. H1-18 plus the mock's own answers: H1-2 three (all farms on the wire, the catalogue farm join, a refused read),
+H1-4 two (no extra / the mock's `hasBatches`), H1-8 two (Sahib / Operator), H1-9 two (the line / the mock DTO keys), H1-14 two
+(three read roles / the Aqronom), H1-18 two (no extra / the mock place), the stock and batch DTO keys, the drift end state).
+First run on the old code 24 of 28 red; the 4 that held are «as today» rows (H1-2 the refused read, H1-14 ×2, H1-18 the mock
+place). After the red run only matchers changed, no input: H1-14 `view.unmount` → `cleanup()` (a test bug), H1-1 the en row
+scoped to «Anbarda», H1-16 the zero-stock option text `— 0 kq` (the substring `0 kq` matched «250 kq»); not re-run on the old
+code. Drift: removed #2 `GET /v1/materials/batches` `state` (query) and #4 `GET /v1/materials/stock` `farmId` (required);
+re-tagged `pending` #3 `GET /materials/field` and #14 / #15 the orphan return / write-off (BR-41), #5 `GET
+/materials/stock-summary` (BR-56). Deleting them first made 76 existing tests fail on the guard's 422 (`materials.test.tsx`,
+`materialsStockLf5`, `materialsStockFigures`, `materialsFieldGroup`, `materialsFieldOrphans`, `materialsTermF2e`,
+`fieldWorkTermF2d`, `scopeZiyanStock` among them): the query and required kinds are refused, the re-tagged routes pass through
+either way. `grep -c "slice: 'BW8h'"` 27 → 21.
+Code: `stockRowSchema` parses `StockLineResponseDTO` (`satisfies z.ZodType<…>`; `hasBatches` BR-56, `farmName` BR-05
+optional); `materialsApi.stockRows` joins the unit row by `unitId` (`readUnits`) and the category / farm from the farms'
+catalogue rows (`materialCategory`, now exported by registry; a 403 list joins empty); `useStockQuery` names a base material by
+its label, the unit by `unitShort` (shown) and `unitStoredText` (`storedUnit`, the Ziyan record's unit), the farm under «Bütün
+bağlar» by the extra or the catalogue farm. `materialBatchSchema` = every `BatchResponseDTO` key (`satisfies Record<keyof …>`)
+plus the BR-56 extras optional; source `OPENING` (was IMPORT) plus the mock-only `TRANSFER` / `FIELD`; no `state` from either
+caller (StockView, `fieldWorkApi.stockBatches`), the readers keep `inStockMilli > 0` (StockView lines, CompleteDialog
+`spendable`); labels by source: PURCHASE «MA-… · date», OPENING «{farm} anbarı» (new key `materials.stock.storePlace`),
+STOCKTAKE «Sayım · date» (new key `materials.stock.stocktakeLine`), FIELD «{farm} anbarı · date»; price `effectivePrice ??
+unitPrice`, «—» unpriced, no cell without money. Disposals parse `DisposalResponseDTO` + the AN-166 extras; the line's unit comes
+from its stock row. StockView waits only for stock / batches / disposals: a failed summary leaves the cards without counts («—» on
+the state cards, no value strip, no banner), a failed field read leaves «Sahədə işlək» «—» and empty. BulkPriceDialog reads the
+now optional extras with «—» fallbacks (its contract is BW8h2). Mock: the stock read answers the DTO + `hasBatches` + `farmName`
+(all farms), `valueInStock` left out without money; the batches read has no state filter and answers the DTO + extras (`docNo`
+only for MA- / TR-, an opening batch's `receivedOn` = today, money keys left out, `effectivePrice: null` for the field-work
+schema); disposals the DTO (`derivedValue` only when priced, `valueOverride: null`, money keys left out). Store shapes unchanged
+(D-h1: mock-local `BatchRow`, `DisposalRecord`, `StockFigures`). New Q585 (a role without the catalogue read sees no categories;
+Tövsiyəm b, built a).
+Flipped tests (same intent): `materials.test.tsx` (schema shape: category via `stockRows`, `derivedValue`; Operator: no
+`valueInStock` key, `unpricedBatchCount` is a DTO count every role gets; bulk-price stub `purchaseId: null`; transfer `row.name`,
+«100 əd»), `materialsImportIm3` I-18 («əd»), `materialsStockFigures` I-4 («əd»), `materialsStockLf5` Z-3 (`systemKey`), Z-1
+(«0 əd»), `scopeZiyanStock` I-3 ×3 (`name`, `farmId=all`), `plantingDrawerCalc` «saplings gone» («200 / 198 əd»). Full `npm run
+test` 3328 / 3329, the one failure `plantingDrawerCalc` («ədəd» → «əd») fixed and its file re-run 20 / 20; `npm run e2e` 42 / 42.
+Live run `scripts/parity/s3-bw/bw8h1-app.mjs` (out `bw8h1-app-1280.txt`, `-390.txt`). 1280: Quba groups and lines («MA-001 ·
+02.09.2026 48 ₼/L 2,50 L», «Yolda qırıldı — 35 əd»), «Gübrə-dərman», «anbarı» 6 qeyd, the opening import of Əlcək («Quba Bağı
+anbarı 0,50 ₼/əd 12 əd»), a refresh, Şamaxı «Anker» counted 0 → 3 («Sayım · 22.11.2026 — 3 əd»), «Bütün bağlar» (rows under their
+farm, `farmId=all` on stock / batches / disposals / summary / field, the catalogue per farm), the Ziyan picker («Parsinka (stolba)
+— anbarda 1 465 əd»), the «Tamamla» picker (5 batches with stock, none spent), Operator (no money, no write), Viewer, Mühasib, the
+Aqronom redirected. Reads `?farmId&page&limit`, no `state`. 4xx: only the Operator's `GET /materials/catalog` 403 (intended,
+caught: Q585). No overflow at 1280 or 390. At 390 the script's row clicks (lines, import, count) and the Ziyan option pick timed out
+(script locators, not investigated: the session stopped at the owner's request); the 390 reads, roles and pickers printed.
+Deviations: (1) a piece unit now shows its short «əd» (was the stored «ədəd») in the Anbar, the dialogs and the Ziyan picker, per
+H1-1; the field-work picker still shows the mock's `unit` extra «ədəd» (BW8g reader); (2) `belowMinimum` / the row's
+`unpricedBatchCount` are parsed and not shown (no Anbar element: the low-stock alert is P:14704-14712 per `wiki/prototype/Materials
+Stock Logic.md:252`); (3) the disposal value pick has no reader on this tab (parsed only); (4) the «Sahədə işlək» group count on a
+failed field read is hidden, the card «—»; (5) the record run (`VITE_CONTRACT_DRIFT_RECORD=true`, 10 files) printed no line for a
+stock operation (it prints no `route` lines at all, gate item). Next sub-slice's first concern (BW8h2): the purchase body loses
+`advance` (Q548 c: a `POST /v1/payments` after the purchase), the preview stays pending and the save no longer waits for it;
+BulkPriceDialog joins name / unit / place itself (the BR-56 extras are now optional).
 
 ### BW8h2 - purchase drawer and bulk price (18 rows; drift #16, #17)
 

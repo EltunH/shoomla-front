@@ -3211,3 +3211,21 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - Tövsiyəm: a (iş və onun haqqı su faktına görə itmir, Q538 a və BW8e Q526 a ilə eyni qayda; «Göl yoxdur» ilə yazmaq
   isə gölün qalığını səhv edərdi). Default: a. Built: a (BW8g4, 2026-11-22).
 - Cavab:
+
+## BW8h1 anbar oxuları, «Bütün bağlar», sahə vəziyyəti — 2026-11-22
+
+### Q585 - Kataloqu oxuya bilməyən rol (Operator) anbarda kateqoriya kartı ilə süzə bilmir
+
+- Kontekst: backend-in anbar sətri (`StockLineResponseDTO`) kateqoriya daşımır; BW8h1-dən bəri «İnventar ·
+  Gübrə-dərman · Ting» kateqoriyası materialın kataloq sətrindən gəlir (`isPreparation` / `seedlingProductId`, AN-79;
+  draft `bw8h-materials-tara.md` H1-5). Kataloqu (`GET /v1/materials/catalog`) mock yalnız Sahib, Menecer, Mühasib və
+  Baxış oxuyur (FINANCE READ, PMt:47; `src/mocks/handlers/materialsCatalog.ts:23-24`). Operator anbarı oxuyur (Q39 a),
+  amma kataloq ona 403 verir: onun sətirləri «Hamısı» altında görünür, «Gübrə-dərman» kartını basanda siyahı boş qalır.
+  Real backend-də Operatorun kataloq hüququ yoxlanmayıb (not verified). Prototip: kartlar hər rol üçün süzür
+  (P:7945-7951; bu sual üçün prototip yenidən açılmayıb).
+- a) bugünkü kimi: kataloq oxunmayanda kateqoriya yoxdur, sətirlər yalnız «Hamısı» altında (heç bir frontend təxmini
+  yoxdur); b) backend-dən anbar sətrinə `category` (və ya `isPreparation`, `seedlingProductId`) əlavəsi istəmək (BR-56-ya
+  yeni bənd); c) Operatora kataloqun yalnız oxu hüququnu vermək (backend RBAC, BR-14 kimi form-select əlavəsi).
+- Tövsiyəm: b (anbar sətri öz kateqoriyasını daşıyanda heç bir rol başqa siyahıdan asılı olmur; a ara həll kimi
+  qalır). Default: a. Built: a (BW8h1, 2026-11-22).
+- Cavab:
