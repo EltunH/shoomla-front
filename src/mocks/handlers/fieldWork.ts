@@ -22,7 +22,15 @@ import {
   taskUnitOf,
   WORKER_CATEGORIES,
 } from '../fieldWork';
-import { entryFuel, machineBusy, MACHINES, tankBalance, tankOf, tankOptions } from '../machinery';
+import {
+  entryFuel,
+  machineBusy,
+  MACHINES,
+  machineTypesOf,
+  tankBalance,
+  tankOf,
+  tankOptions,
+} from '../machinery';
 import { allocate, doseCheck, MATERIALS } from '../materials';
 import { agronomyOf } from '../agronomy';
 import { phiOf, reEntryOf } from '../phi';
@@ -311,6 +319,15 @@ const previewCompleteBody = completeBody.pick({
   machineHoursMilli: true,
 });
 const phiResolutionBody = z.object({ farmId: z.string(), reason: z.string() });
+/** BE work-entry.service.ts:164-167: a line that is no harvest inside a PHI window. */
+const noPhiFlag = () =>
+  apiError(422, 'VALIDATION', 'The row is not a harvest picked inside a PHI window', {
+    rule: 'R-30',
+    details: { field: 'id' },
+  });
+/** BE work-entry.service.ts:177-180: the mark is already as asked. */
+const markTransition = (message: string) =>
+  apiError(409, 'STALE_UPDATE', message, { rule: 'status-transition' });
 const cancelBody = z.object({ farmId: z.string(), reason: z.string().trim().min(3) });
 const waterBody = z.object({
   farmId: z.string(),
@@ -1515,31 +1532,42 @@ export const fieldWorkHandlers = [
   // `GET /v1/worker-categories` lives in ./workerCategories (S3 RS2, AN-253) and `GET /v1/employees` in ./employees
   // (S3 RS1, AN-245): the registry and the pickers read one list each.
 
-  // Machinery module option lists (W5a / W5b, S12:228): live units and tanks of the farm, no money.
+  // Machinery module option lists (openapi `MachineOptionResponseDTO`, `FuelTankOptionResponseDTO`, BW8g4): paged, live
+  // units and tanks of the farm, no money; the type names come from `GET /v1/machine-types`.
   http.get(`${v1}/machines/options`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
     const farmId = farmIdOf(request);
     if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
-    return ok(
+    return paged(
       MACHINES.filter((item) => item.farmId === farmId).map((item) => ({
         id: item.id,
         name: item.name,
-        class: item.class,
-        typeName: item.typeName,
+        machineClass: item.class,
+        typeId: item.typeId,
         driverId: item.driverId,
       })),
+      request,
     );
   }),
 
-  // Lake options for the water fact (AN-69): unlike `/v1/lakes`, readable by the Operator who completes irrigation.
+  http.get(`${v1}/machine-types`, async ({ request }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const farmId = farmIdOf(request);
+    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
+    return paged(machineTypesOf(farmId), request);
+  }),
+
+  // Lake options for the water fact (AN-69): unlike `/v1/lakes`, readable by the Operator who completes irrigation. A
+  // switched-off (archived) lake is no option (R-25, as the BW8e4 wizard's `active=true`); a line keeps its name.
   http.get(`${v1}/lakes/options`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
     const farmId = farmIdOf(request);
     if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
     return ok(
-      LAKES.filter((item) => item.farmId === farmId).map((item) => ({
+      LAKES.filter((item) => item.farmId === farmId && !item.archived).map((item) => ({
         id: item.id,
         name: item.name,
       })),
@@ -1551,7 +1579,7 @@ export const fieldWorkHandlers = [
     if (denied) return denied;
     const farmId = farmIdOf(request);
     if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
-    return ok(tankOptions(farmId, db.fuelIssues));
+    return paged(tankOptions(farmId, db.fuelIssues), request);
   }),
 
   http.get(`${v1}/work-entries`, async ({ request }) => {
@@ -2245,9 +2273,10 @@ export const fieldWorkHandlers = [
     return ok(served(completed, request));
   }),
 
-  // PHI lot handled / taken back by the Sahib or Menecer (AN-73, owner Q37 b; P:15306): reason ≥ 5 to resolve, none
-  // to undo.
-  http.put(`${v1}/work-entries/:id/phi-resolution`, async ({ request, params: route }) => {
+  // PHI lot marked handled / taken back (openapi `POST …/phi-resolution`, `POST …/phi-reopen`, BW8g4): the Sahib and the
+  // Menecer (owner Q37 b, BR-16 extra; the backend: the Owner only); reason ≥ 5 to mark. A line with no flag is 422 R-30,
+  // marking a marked line or reopening an unmarked one 409 (BE work-entry.service.ts:144-180). P:15306.
+  http.post(`${v1}/work-entries/:id/phi-resolution`, async ({ request, params: route }) => {
     const denied = await guard(request, MANAGERS, { toggle: 'fieldWork.RESOLVE_PHI' });
     if (denied) return denied;
     const body = phiResolutionBody.safeParse(await request.json());
@@ -2258,8 +2287,9 @@ export const fieldWorkHandlers = [
       });
     }
     const found = findEntry(route.id, body.data.farmId);
-    if (!found?.phi) return apiError(404, 'NOT_FOUND', 'No PHI harvest to resolve');
-    if (found.phi.resolved) return apiError(409, 'STALE_UPDATE', 'Already resolved');
+    if (!found) return apiError(404, 'NOT_FOUND', 'Work entry not found');
+    if (!found.phi) return noPhiFlag();
+    if (found.phi.resolved) return markTransition('The harvest is already marked resolved');
     const user = userFromRequest(request);
     const resolved = {
       reason: body.data.reason.trim(),
@@ -2272,12 +2302,15 @@ export const fieldWorkHandlers = [
     return ok(served(updated, request, undefined, false));
   }),
 
-  http.delete(`${v1}/work-entries/:id/phi-resolution`, async ({ request, params: route }) => {
+  http.post(`${v1}/work-entries/:id/phi-reopen`, async ({ request, params: route }) => {
     const denied = await guard(request, MANAGERS, { toggle: 'fieldWork.RESOLVE_PHI' });
     if (denied) return denied;
-    const found = findEntry(route.id, askedFarmId(request));
-    if (!found?.phi) return apiError(404, 'NOT_FOUND', 'No PHI harvest');
-    if (!found.phi.resolved) return apiError(409, 'STALE_UPDATE', 'Not resolved');
+    const body = z.object({ farmId: z.string() }).safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const found = findEntry(route.id, body.data.farmId);
+    if (!found) return apiError(404, 'NOT_FOUND', 'Work entry not found');
+    if (!found.phi) return noPhiFlag();
+    if (!found.phi.resolved) return markTransition('The harvest is not marked resolved');
     const updated = { ...found, phi: { ...found.phi, resolved: null } };
     db.workEntries = db.workEntries.map((item) => (item.id === found.id ? updated : item));
     return ok(served(updated, request, undefined, false));

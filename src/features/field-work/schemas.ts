@@ -128,25 +128,47 @@ export const employeeSchema = z
   }));
 
 /**
- * `GET /v1/machines/options?farmId` (backend branch `w5a-machinery`, S12:228; names (inferred), AN-62): live machines
- * of the farm, no money. Self-propelled machines give motor-hours; an implement is towed by one (S12:263).
+ * `GET /v1/machines/options?farmId` (openapi `MachineOptionResponseDTO`, paged, BW8g4): live machines of the farm, no
+ * money. Self-propelled machines give motor-hours; an implement is towed by one (S12:263). `driverId`: the card's
+ * driver, the plan drawer's default (S12:196, AN-63). The type is joined by `typeId` (`machineTypeSchema`).
  */
+export const machineOptionDtoSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  machineClass: z.enum(['SELF_PROPELLED', 'IMPLEMENT']),
+  typeId: z.string(),
+  driverId: z.string().nullable(),
+}) satisfies z.ZodType<ApiSchemas['MachineOptionResponseDTO']>;
+
+/** `GET /v1/machine-types?farmId` (openapi `MachineTypeResponseDTO`): a system type carries `systemKey` (its label). */
+export const machineTypeSchema = z.object({
+  id: z.string(),
+  systemKey: z.string().nullable(),
+  name: z.string(),
+}) satisfies z.ZodType<Pick<ApiSchemas['MachineTypeResponseDTO'], 'id' | 'systemKey' | 'name'>>;
+
+/** A machine for the readers: `class` from `machineClass`, `type` the joined type row (null: not listed, «—»). */
 export const machineOptionSchema = z.object({
   id: z.string(),
   name: z.string(),
   class: z.enum(['SELF_PROPELLED', 'IMPLEMENT']),
-  /** Machine type label («Traktor», «Çiləyici»). */
-  typeName: z.string(),
-  /** Driver on the machine card: the plan drawer's default driver (S12:196, AN-63). */
+  type: z.object({ systemKey: z.string().nullable(), name: z.string() }).nullable(),
   driverId: z.string().nullable(),
 });
 
-/** `GET /v1/fuel-tanks/options?farmId` (branch `w5b-fuel`, S12:243; names (inferred), AN-62): balance L × 1000. */
-export const fuelTankOptionSchema = z.object({
+/**
+ * `GET /v1/fuel-tanks/options?farmId` (openapi `FuelTankOptionResponseDTO`, paged, BW8g4): the balance L × 1000 the
+ * backend sends as `leftMilli`, kept as `balanceMilli` for the readers.
+ */
+const fuelTankOptionDtoSchema = z.object({
   id: z.string(),
   name: z.string(),
-  balanceMilli: z.number().int(),
-});
+  leftMilli: z.number().int(),
+}) satisfies z.ZodType<ApiSchemas['FuelTankOptionResponseDTO']>;
+export const fuelTankOptionSchema = fuelTankOptionDtoSchema.transform(({ leftMilli, ...tank }) => ({
+  ...tank,
+  balanceMilli: leftMilli,
+}));
 
 /**
  * `GET /v1/lakes/options?farmId`: live, non-archived lakes of the farm for the water fact. NOT IN BACKEND YET

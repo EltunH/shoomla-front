@@ -920,5 +920,6 @@ test('BW8g3 drift: the completion entries are gone, the preview and the agronomy
     (entry) => entry.slice === 'BW8g' && entry.op.includes('/complete'),
   );
   expect(ops).toEqual([]);
-  expect(contractDrift.filter((entry) => entry.slice === 'BW8g')).toHaveLength(5);
+  // BW8g4 removed four more (the PHI verbs gone, the import and the water write `pending`).
+  expect(contractDrift.filter((entry) => entry.slice === 'BW8g')).toHaveLength(1);
 });

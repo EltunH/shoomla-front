@@ -807,8 +807,9 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
     if (isCurrent && piece?.zeroPay) return;
     // Fuel over the tank balance stays blocked (F-43, Q29); the backend answers 409 R-47 anyway.
     if (isCurrent && fuelAnswer?.short) return;
-    // The lake default needs the options; the submit button is disabled and the block shows loading or a retry.
-    if (isIrrigation && !lakeChoice.isReady) return;
+    // The lake default needs the options: while they load the submit button waits; a failed read (owner Q584 a) lets
+    // the completion go and skips the water write below (the block shows the error and a retry).
+    if (isIrrigation && !lakeChoice.isReady && !lakeChoice.isFailed) return;
 
     const body: Omit<CompleteRequest, 'farmId'> = {
       attendeeIds: values.attendeeIds,
@@ -852,7 +853,13 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
       return;
     }
     // The water fact has no completion key (owner Q538 a, BR-45): its own write after the 200. A refusal leaves the
-    // line completed, without the fact («Su yazılmayıb» in the journal).
+    // line completed, without the fact («Su yazılmayıb» in the journal); so does a lake read that failed (Q584 a: no
+    // lake can be chosen, nothing is written).
+    if (isIrrigation && !lakeChoice.isReady) {
+      toast.error(t('fieldWork.water.notSaved'));
+      onClose();
+      return;
+    }
     if (isIrrigation) {
       try {
         await writeWater.mutateAsync({
@@ -1055,8 +1062,9 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
             type="submit"
             form="work-complete"
             size="lg"
-            // Irrigation waits for the lake options: the default lake is part of the fact.
-            disabled={isIrrigation && !lakeChoice.isReady}
+            // Irrigation waits for the lake options (the default lake is part of the fact); a failed read does not
+            // hold the completion back (owner Q584 a).
+            disabled={isIrrigation && !lakeChoice.isReady && !lakeChoice.isFailed}
             loading={inFlight.pending}
           >
             {t('fieldWork.complete.submit')}

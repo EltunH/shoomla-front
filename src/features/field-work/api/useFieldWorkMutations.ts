@@ -137,7 +137,7 @@ export function usePhiResolutionMutation(farmId: string) {
     }) =>
       body
         ? fieldWorkApi.resolvePhi(entry.id, { ...body, farmId })
-        : fieldWorkApi.undoPhi(entry.id, farmId),
+        : fieldWorkApi.reopenPhi(entry.id, farmId),
     onSettled: refreshAfter(invalidate),
   });
 }

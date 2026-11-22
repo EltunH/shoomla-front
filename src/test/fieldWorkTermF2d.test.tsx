@@ -137,7 +137,8 @@ test('Şamaxı («Parsel»): Sİ-013 reads «parsel» in I-1 .. I-3, I-5, I-9, I
   server.use(
     http.get(`${v1}/fuel-tanks/options`, () =>
       HttpResponse.json({
-        data: [{ id: 'tk-f2-test', name: 'Sınaq çəni', balanceMilli: 100_000 }],
+        data: [{ id: 'tk-f2-test', name: 'Sınaq çəni', leftMilli: 100_000 }],
+        meta: { page: 1, limit: 100, total: 1, totalCapped: false },
       }),
     ),
   );

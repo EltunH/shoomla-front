@@ -19,8 +19,9 @@ type EntryPhiBlockProps = {
 const actionButton = 'min-h-11 rounded-control px-[14px] text-compact';
 
 /**
- * Detail PHI block (P:4484-4495, P:15123-15132): the stored warning with its reason, and for the Sahib the lot
- * resolution (reason ≥ 5) or its undo (AN-73). A resolved lot stops the sales warning (out of this module).
+ * Detail PHI block (P:4484-4495, P:15123-15132): the stored warning with its reason (one line per preparation when
+ * several flagged it), and for the Sahib the lot resolution (reason ≥ 5, `POST …/phi-resolution`) or its undo
+ * (`POST …/phi-reopen`) (AN-73). A resolved lot stops the sales warning (out of this module).
  */
 export function EntryPhiBlock({ entry, canResolve }: EntryPhiBlockProps) {
   const { t } = useTranslation();
@@ -36,10 +37,12 @@ export function EntryPhiBlock({ entry, canResolve }: EntryPhiBlockProps) {
   const [saved, setSaved] = useState<WorkEntry['phi'] | undefined>(undefined);
   const phi = saved === undefined ? entry.phi : saved;
   const me = useCurrentUser();
-  // The names the line keeps (BR-22 / AN-299 extras), else the catalogue's and the signed-in user's; another user «—».
-  const materialName = useMaterialName(entry.farmId, phi ? [phi] : []);
+  // The names the line keeps (BR-22 extra), else the catalogue's; the marker: me by `resolvedBy`, else the AN-299 extra,
+  // else «—».
+  const items = phi?.items ?? [];
+  const materialName = useMaterialName(entry.farmId, phi ? [phi, ...items] : []);
   const resolvedBy = (resolved: NonNullable<NonNullable<WorkEntry['phi']>['resolved']>) =>
-    resolved.byName ?? (resolved.byId !== null && resolved.byId === me.id ? me.name : '—');
+    resolved.byId !== null && resolved.byId === me.id ? me.name : (resolved.byName ?? '—');
 
   // One request at a time for the resolve (owner rule 2026-11-09); the undo runs through ConfirmDialog's own guard.
   const inFlight = useInFlight();
@@ -54,6 +57,12 @@ export function EntryPhiBlock({ entry, canResolve }: EntryPhiBlockProps) {
           setUndoReason(null);
         },
         onError: (failure) => {
+          // 422 R-30: the line has no flag (BE work-entry.service.ts:164); 409: marked or reopened meanwhile (the line
+          // is read again).
+          if (isApiError(failure) && failure.rule === 'R-30') {
+            toast.error(t('fieldWork.phi.noFlag'));
+            return;
+          }
           // Only the resolve form shows the inline reason error; an undo has no reason.
           if (body && isApiError(failure) && failure.code === 'VALIDATION') {
             setError(t('fieldWork.phi.reasonShort'));
@@ -78,12 +87,18 @@ export function EntryPhiBlock({ entry, canResolve }: EntryPhiBlockProps) {
       <div className="flex flex-wrap items-start gap-2">
         <ShieldAlert aria-hidden className="mt-0.5 size-[15px] shrink-0 text-warning" />
         <span className="min-w-[180px] flex-1 text-compact leading-normal text-warning-strong">
-          {t('fieldWork.phi.detail', {
-            name: materialName(phi.materialId, phi.materialName),
-            sprayed: formatDate(phi.sprayedOn),
-            safe: formatDate(phi.safeFrom),
-            reason: phi.reason,
-          })}
+          {items.length > 1
+            ? t('fieldWork.phi.detailMany', {
+                count: items.length,
+                safe: formatDate(phi.safeFrom),
+                reason: phi.reason,
+              })
+            : t('fieldWork.phi.detail', {
+                name: materialName(phi.materialId, phi.materialName),
+                sprayed: formatDate(phi.sprayedOn),
+                safe: formatDate(phi.safeFrom),
+                reason: phi.reason,
+              })}
           {phi.resolved
             ? t('fieldWork.phi.detailResolved', {
                 reason: phi.resolved.reason,
@@ -111,6 +126,21 @@ export function EntryPhiBlock({ entry, canResolve }: EntryPhiBlockProps) {
           </button>
         )}
       </div>
+      {/* Several preparations: one line each (openapi `PhiFlagResponseDTO.items`), the reason once above. */}
+      {items.length > 1 && (
+        <ul className="flex flex-col gap-1 ps-[23px] text-label leading-normal text-warning-strong">
+          {items.map((item) => (
+            <li key={`${item.materialId}-${item.appliedOn}`}>
+              {t('fieldWork.phi.item', {
+                name: materialName(item.materialId, item.materialName),
+                sprayed: formatDate(item.appliedOn),
+                days: item.phiDays,
+                safe: formatDate(item.safeOn),
+              })}
+            </li>
+          ))}
+        </ul>
+      )}
       {isAsking && (
         <div className="flex flex-col gap-2">
           <Input

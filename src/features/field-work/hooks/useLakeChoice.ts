@@ -16,6 +16,8 @@ export function useLakeChoice(farmId: string, servingLakeId: string | null, enab
     query,
     lakes,
     isReady: query.data !== undefined,
+    /** The options failed (no list to pick from): «Tamamla» goes without the water write (owner Q584 a). */
+    isFailed: query.data === undefined && query.isError,
     resolve: (held: string) => held || fallback,
   };
 }

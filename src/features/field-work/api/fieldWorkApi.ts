@@ -19,7 +19,8 @@ import {
   journalImportDryRunSchema,
   journalImportResultSchema,
   lakeOptionSchema,
-  machineOptionSchema,
+  machineOptionDtoSchema,
+  machineTypeSchema,
   planPreviewSchema,
   stockBatchSchema,
   taskTypeSchema,
@@ -27,13 +28,14 @@ import {
   workerCategorySchema,
   workPlanSchema,
 } from '../schemas';
-import type { ApiQuery } from '@/shared/api/contract';
+import type { ApiBody, ApiQuery } from '@/shared/api/contract';
 import type {
   AttendanceRequest,
   CompletePreviewRequest,
   CompleteRequest,
   CreatePlanRequest,
   JournalFilters,
+  MachineOption,
   PlanRequest,
   PhiResolutionRequest,
   WaterRequest,
@@ -180,17 +182,26 @@ export const fieldWorkApi = {
   /** Batches in stock (PLAN-materials M-k); `state` is an (inferred) parameter name (3.07 table). */
   stockBatches: (farmId: string, signal?: AbortSignal) =>
     apiAllPages('/materials/batches', stockBatchSchema, { farmId, state: 'IN_STOCK' }, signal),
-  /** Option lists of the machinery module (S12:228): plain arrays, not paged (inferred, AN-62). */
-  machineOptions: (farmId: string, signal?: AbortSignal) =>
-    apiRequest('/machines/options', machineOptionSchema.array(), {
-      query: { farmId },
-      ...signalOption(signal),
-    }),
+  /**
+   * The machinery options (openapi, paged, BW8g4): the machines with their type row joined by `typeId` from the farm's
+   * machine types (a system type's label by `systemKey`; an unlisted type null, «—»).
+   */
+  machineOptions: async (farmId: string, signal?: AbortSignal): Promise<MachineOption[]> => {
+    const [machines, types] = await Promise.all([
+      apiAllPages('/machines/options', machineOptionDtoSchema, { farmId }, signal),
+      apiAllPages('/machine-types', machineTypeSchema, { farmId }, signal),
+    ]);
+    return machines.map(({ machineClass, typeId, ...machine }) => {
+      const type = types.find((row) => row.id === typeId);
+      return {
+        ...machine,
+        class: machineClass,
+        type: type ? { systemKey: type.systemKey, name: type.name } : null,
+      };
+    });
+  },
   fuelTankOptions: (farmId: string, signal?: AbortSignal) =>
-    apiRequest('/fuel-tanks/options', fuelTankOptionSchema.array(), {
-      query: { farmId },
-      ...signalOption(signal),
-    }),
+    apiAllPages('/fuel-tanks/options', fuelTankOptionSchema, { farmId }, signal),
   /** Lakes for the water fact (AN-69): a plain array like the machinery options (inferred). */
   lakeOptions: (farmId: string, signal?: AbortSignal) =>
     apiRequest('/lakes/options', lakeOptionSchema.array(), {
@@ -227,18 +238,20 @@ export const fieldWorkApi = {
         body,
       }),
     ),
+  /** The PHI lot marked handled (openapi `ResolvePhiRequestDTO`, 200 the row; BW8g4). */
   resolvePhi: async (entryId: string, body: PhiResolutionRequest) =>
     ofFarm(body.farmId)(
       await apiRequest(`/work-entries/${id(entryId)}/phi-resolution`, workEntrySchema, {
-        method: 'PUT',
+        method: 'POST',
         body,
       }),
     ),
-  undoPhi: async (entryId: string, farmId: string) =>
+  /** The mark taken back: `POST …/phi-reopen` with the body `{farmId}` (openapi, BW8g4). */
+  reopenPhi: async (entryId: string, farmId: string) =>
     ofFarm(farmId)(
-      await apiRequest(`/work-entries/${id(entryId)}/phi-resolution`, workEntrySchema, {
-        method: 'DELETE',
-        query: { farmId },
+      await apiRequest(`/work-entries/${id(entryId)}/phi-reopen`, workEntrySchema, {
+        method: 'POST',
+        body: { farmId } satisfies ApiBody<'/v1/work-entries/{id}/phi-reopen', 'post'>,
       }),
     ),
   /**

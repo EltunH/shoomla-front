@@ -402,6 +402,21 @@
         "MAIN_LINE_PIPE": {
           "name": "Main line pipe (160 mm)"
         }
+      },
+      "machineTypes": {
+        "TRACTOR": "Tractor",
+        "COMBINE": "Combine",
+        "TRUCK": "Truck",
+        "WATER_PUMP": "Water pump",
+        "OTHER_SELF_PROPELLED": "Other",
+        "PLOUGH": "Plough",
+        "DISC_HARROW": "Disc harrow",
+        "CULTIVATOR": "Cultivator",
+        "SPRAYER": "Sprayer",
+        "SEEDER": "Seeder",
+        "ROTARY_TILLER": "Rotary tiller",
+        "TRAILER": "Trailer",
+        "OTHER_IMPLEMENT": "Other"
       }
     },
     "users": {
@@ -2584,7 +2599,10 @@
       "reasonShort": "Write a reason (at least 5 characters) — e.g. «lot sold separately», «discarded», «test №…».",
       "resolved": "PHI lot resolved — sales will not warn",
       "undone": "The PHI warning is active again",
-      "warnRefusal": "PHI WARNING: {{names}} — safe harvest starts on {{safe}}. Write a reason — it does not block the record; it is a residue (MRL) risk for sales / export."
+      "warnRefusal": "PHI WARNING: {{names}} — safe harvest starts on {{safe}}. Write a reason — it does not block the record; it is a residue (MRL) risk for sales / export.",
+      "noFlag": "This work record has no PHI warning — refresh the list.",
+      "detailMany": "Harvest inside the PHI — {{count}} preparations, safe from {{safe}}; reason: {{reason}}",
+      "item": "«{{name}}» sprayed on {{sprayed}} · waiting time {{days}} days · safe harvest from {{safe}}"
     },
     "water": {
       "title": "Water — how much was given in this irrigation",

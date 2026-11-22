@@ -156,9 +156,9 @@ describe('RE5 security: a per-farm user acts on each farm with that farm’s rig
   test('mock: a write by a record’s id is decided on the record’s farm (no farm in the query or body)', async () => {
     farmRoles(SEBUHI, { f1: 'MANAGER', f2: 'VIEWER' });
     // we-25 is a Şamaxı line (Baxış there): refused; we-1 is a Quba line (Menecer there): past the role check.
-    const samaxi = await send(SEBUHI, 'DELETE', '/work-entries/we-25/phi-resolution');
+    const samaxi = await send(SEBUHI, 'POST', '/work-entries/we-25/phi-reopen', {});
     expect([samaxi.status, samaxi.error?.code]).toEqual([403, 'FORBIDDEN_SCOPE']);
-    const quba = await send(SEBUHI, 'DELETE', '/work-entries/we-1/phi-resolution');
+    const quba = await send(SEBUHI, 'POST', '/work-entries/we-1/phi-reopen', {});
     expect(quba.status).not.toBe(403);
   });
 
@@ -313,11 +313,11 @@ describe('RE5 toggles', () => {
   test('RE5-12: «PHI-ni bağlaya bilər» on for the Operator: the mock lets the resolve through', async () => {
     const body = { farmId: 'f1', reason: 'yoxlanıldı' };
     expect(
-      (await send(OPERATOR, 'PUT', '/work-entries/no-such-line/phi-resolution', body)).status,
+      (await send(OPERATOR, 'POST', '/work-entries/no-such-line/phi-resolution', body)).status,
     ).toBe(403);
     await setToggle('f1', 'OPERATOR', 'fieldWork.RESOLVE_PHI', true);
     expect(
-      (await send(OPERATOR, 'PUT', '/work-entries/no-such-line/phi-resolution', body)).status,
+      (await send(OPERATOR, 'POST', '/work-entries/no-such-line/phi-resolution', body)).status,
     ).toBe(404);
   });
 

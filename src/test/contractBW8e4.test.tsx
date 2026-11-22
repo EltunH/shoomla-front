@@ -227,7 +227,7 @@ test('E4-4 the Aqronom reads the lakes, the detail, the tenure and the schedule 
 });
 
 describe('E4-5 .. E4-8 other modules’ routes', () => {
-  test('E4-5 irrigation completion still reads `/lakes/options`; a 404 shows the error and the completion waits (Q582 a)', async () => {
+  test('E4-5 irrigation completion still reads `/lakes/options`; a 404 shows the error and no longer holds «Tamamla» (Q584 a)', async () => {
     expect(contractDrift.find((entry) => entry.op === 'GET /v1/lakes/options')?.slice).toBe(
       'pending',
     );
@@ -254,9 +254,10 @@ describe('E4-5 .. E4-8 other modules’ routes', () => {
     expect(
       within(dialog).getByRole('combobox', { name: t('fieldWork.water.lake') }),
     ).toBeDisabled();
+    // Owner Q584 a (BW8g4, was Q582 a): the completion goes, the water write is skipped.
     expect(
       within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }),
-    ).toBeDisabled();
+    ).toBeEnabled();
   });
 
   test('E4-6 the Ziyan «Material» picker of a kvartal still reads `/parcels/{id}/field-materials`', async () => {

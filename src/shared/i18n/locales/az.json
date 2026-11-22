@@ -402,6 +402,21 @@
         "MAIN_LINE_PIPE": {
           "name": "Ana xətt turba (160-lıq)"
         }
+      },
+      "machineTypes": {
+        "TRACTOR": "Traktor",
+        "COMBINE": "Kombayn",
+        "TRUCK": "Yük maşını",
+        "WATER_PUMP": "Su nasosu",
+        "OTHER_SELF_PROPELLED": "Digər",
+        "PLOUGH": "Kotan",
+        "DISC_HARROW": "Diskli mala",
+        "CULTIVATOR": "Kultivator",
+        "SPRAYER": "Çiləyici",
+        "SEEDER": "Səpici",
+        "ROTARY_TILLER": "Frez",
+        "TRAILER": "Qoşqu",
+        "OTHER_IMPLEMENT": "Digər"
       }
     },
     "users": {
@@ -2584,7 +2599,10 @@
       "reasonShort": "Səbəb yazın (ən azı 5 simvol) — məs. «partiya ayrıca satıldı», «atıldı», «analiz №…».",
       "resolved": "PHI partiyası həll edildi — satışda xəbərdarlıq verilməyəcək",
       "undone": "PHI xəbərdarlığı yenidən aktivdir",
-      "warnRefusal": "PHI XƏBƏRDARLIĞI: {{names}} — təhlükəsiz yığım {{safe}}-dən başlayır. Səbəb yazın — qeydə mane olmur; satış/ixrac üçün qalıq (MRL) riskidir."
+      "warnRefusal": "PHI XƏBƏRDARLIĞI: {{names}} — təhlükəsiz yığım {{safe}}-dən başlayır. Səbəb yazın — qeydə mane olmur; satış/ixrac üçün qalıq (MRL) riskidir.",
+      "noFlag": "Bu iş qeydində PHI xəbərdarlığı yoxdur — siyahını yeniləyin.",
+      "detailMany": "PHI pozulmuş yığım — {{count}} preparat, təhlükəsiz yığım {{safe}}-dən; səbəb: {{reason}}",
+      "item": "«{{name}}» {{sprayed}}-də vurulub · gözləmə {{days}} gün · təhlükəsiz yığım {{safe}}-dən"
     },
     "water": {
       "title": "Su — bu suvarmada nə qədər verildi",

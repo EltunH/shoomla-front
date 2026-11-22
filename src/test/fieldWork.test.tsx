@@ -2993,8 +2993,9 @@ describe('S4 request buttons', () => {
   });
 
   test('RB-59, RB-60: the PHI resolve and its undo each send one request with the spinner', async () => {
-    const puts = recordRequests('PUT', /\/phi-resolution$/);
-    const deletes = recordRequests('DELETE', /\/phi-resolution$/);
+    // The mark and its undo (openapi `POST …/phi-resolution`, `POST …/phi-reopen`, BW8g4).
+    const puts = recordRequests('POST', /\/phi-resolution$/);
+    const deletes = recordRequests('POST', /\/phi-reopen$/);
     const { user } = await openJournal('sahib@shoomla.az');
     await user.selectOptions(
       screen.getByRole('combobox', { name: t('fieldWork.journal.allStatuses') }),
@@ -3010,7 +3011,7 @@ describe('S4 request buttons', () => {
       within(detail).getByLabelText(t('fieldWork.phi.resolveReason')),
       'Partiya ayrıca satıldı',
     );
-    const release = holdRequests('put', '/v1/work-entries/:id/phi-resolution');
+    const release = holdRequests('post', '/v1/work-entries/:id/phi-resolution');
     const confirm = within(detail).getByRole('button', { name: t('fieldWork.phi.resolveConfirm') });
     await slowDoubleClick(confirm);
     expect(confirm).toHaveAttribute('aria-busy', 'true');

@@ -13,6 +13,7 @@ import {
 import { useParcelLabel, useProductName } from '@/features/land';
 import { useStockQuery } from '@/features/materials';
 import { todayIso, useActiveParcels } from '@/features/plantings';
+import { machineTypeName } from '@/features/registry';
 import { isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
@@ -412,14 +413,14 @@ export function WriteOffRecordDialog({
                 onChange={(event) => {
                   const next = machines.data?.find((item) => item.id === event.target.value);
                   setMachineId(event.target.value);
-                  if (next) setDescription(`${next.name} — ${next.typeName}`);
+                  if (next) setDescription(`${next.name} — ${machineTypeName(next.type, t)}`);
                 }}
                 className={cn(CONTROL, 'mb-2')}
               >
                 <option value="">{t('finance.writeOffForm.machinePick')}</option>
                 {(machines.data ?? []).map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.name} — {item.typeName}
+                    {item.name} — {machineTypeName(item.type, t)}
                   </option>
                 ))}
               </Select>

@@ -95,10 +95,13 @@ export type CompleteRequest = Omit<ApiBody<'/v1/work-entries/{id}/complete', 'po
   agronomyReason?: string;
 };
 
-/** PUT /v1/work-entries/{id}/phi-resolution (AN-73): the Sahib marks a PHI harvest lot handled; reason ≥ 5. */
-export type PhiResolutionRequest = { farmId: string; reason: string };
+/** `POST /v1/work-entries/{id}/phi-resolution` (openapi `ResolvePhiRequestDTO`): the lot marked handled; reason ≥ 5. */
+export type PhiResolutionRequest = ApiBody<'/v1/work-entries/{id}/phi-resolution', 'post'>;
 
-/** PUT /v1/work-entries/{id}/water (AN-68): write or correct the fact of a completed line; `reason` when replacing. */
+/**
+ * PUT /v1/work-entries/{id}/water (AN-68; not in the backend, `pending` BR-45): write or correct the fact of a completed
+ * line; `reason` when replacing.
+ */
 export type WaterRequest = {
   farmId: string;
   lakeId: string | null;

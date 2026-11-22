@@ -1,0 +1,100 @@
+== width 1280 ==
+open calls: []
+open write bodies: []
+open bad: []
+PHI block before: ["PHI pozulmuş yığım — «Topaz 100 EC» 21.10.2026-də vurulub, təhlükəsiz yığım 04.11.2026-dən; səbəb: Yalnız şirəyə gedir, MRL analizi edilib · satışda xəbərdarlıq verilir"]
+short reason alert: ["Səbəb yazın (ən azı 5 simvol) — məs. «partiya ayrıca satıldı», «atıldı», «analiz №…»."]
+G4-2 short calls: ["GET /v1/work-entries/{id} ?farmId"]
+G4-2 short write bodies: []
+G4-2 short bad: []
+toasts: ["✓ PHI partiyası həll edildi — satışda xəbərdarlıq verilməyəcək ×"]
+PHI block marked: ["PHI pozulmuş yığım — «Topaz 100 EC» 21.10.2026-də vurulub, təhlükəsiz yığım 04.11.2026-dən; səbəb: Yalnız şirəyə gedir, MRL analizi edilib · HƏLL EDİLDİ: analiz №12 (Elçin Şəfa, 22.11.2026)"]
+overflow detail: false
+G4-1 mark calls: ["POST /v1/work-entries/{id}/phi-resolution ? body {farmId,reason}","GET /v1/work-entries ?farmId&page&limit","GET /v1/work-entries/{id} ?farmId"]
+G4-1 mark write bodies: ["POST /v1/work-entries/{id}/phi-resolution {\"reason\":\"analiz №12\",\"farmId\":\"f1\"}"]
+G4-1 mark bad: []
+toasts: ["✓ PHI partiyası həll edildi — satışda xəbərdarlıq verilməyəcək ×","✓ PHI xəbərdarlığı yenidən aktivdir ×"]
+PHI block reopened: ["PHI pozulmuş yığım — «Topaz 100 EC» 21.10.2026-də vurulub, təhlükəsiz yığım 04.11.2026-dən; səbəb: Yalnız şirəyə gedir, MRL analizi edilib · satışda xəbərdarlıq verilir"]
+G4-3 reopen calls: ["POST /v1/work-entries/{id}/phi-reopen ? body {farmId}","GET /v1/work-entries ?farmId&page&limit","GET /v1/work-entries/{id} ?farmId"]
+G4-3 reopen write bodies: ["POST /v1/work-entries/{id}/phi-reopen {\"farmId\":\"f1\"}"]
+G4-3 reopen bad: []
+Sİ-027 row: "23.10.2026 Sİ-027 Məhsul yığımı Alma bağı · 3-cü kvartal Həmyəlidən gələnlər 4 nəfər 80 ₼ 4×20 ₼ 500 kq, Golden 500 kq (Golden 500 kq) tamamlandı PHI"
+after PHI refresh calls: ["GET /v1/work-entries ?farmId&page&limit","GET /v1/work-entries ?farmId&from&to&page&limit","GET /v1/work-entries ?farmId&status&page&limit"]
+after PHI refresh write bodies: []
+after PHI refresh bad: []
+water before: ["Su yazılmayıb — göl qalığı və bu kvartal üzrə su miqdarı bu işi saymır","Su faktını yaz"]
+lake options: ["Göl №1","Göl №2","Göl yoxdur (su çəni / kanal)"]
+toasts: ["✓ Su faktı yazıldı ×"]
+water after: ["Su: Göl №1 · 3 saat"]
+Sİ-018 row: "19.10.2026 Sİ-018 Suvarma Alma bağı · 1-ci kvartal Qonaqkənddən 2 nəfər 50 ₼ 2×25 ₼ Damcı suvarma 84 cərgə Su: Göl №1 · 3 saat tamamlandı norma altı"
+G4-7 calls: ["GET /v1/work-entries/{id} ?farmId","GET /v1/lakes/options ?farmId","PUT /v1/work-entries/{id}/water ? body {farmId,hoursMilli,lakeId}","GET /v1/work-entries ?farmId&page&limit"]
+G4-7 write bodies: ["PUT /v1/work-entries/{id}/water {\"lakeId\":\"lake-f1-1\",\"hoursMilli\":3000,\"farmId\":\"f1\"}"]
+G4-7 bad: []
+machine options: ["— texnika istifadə olunmur","Belarus MTZ-82 (Traktor)"]
+implement options: ["— aqreqat yoxdur","Çiləyici (Çiləyici)"]
+driver after machine: "emp-f1-3"
+overflow plan: false
+G4-10 calls: ["POST /v1/work-entries/preview ? body {businessDate,entries,farmId,payMode,responsibleId,staffIds,workers}","GET /v1/machines/options ?farmId&page&limit","GET /v1/machine-types ?farmId&page&limit"]
+G4-10 write bodies: []
+G4-10 bad: []
+fuel lines: ["Əsas çən","Ehtiyat çən","Əsas çən · qalıq 500 L — Verilmə iş qeydinə (Sİ-011) avto-bağlanır — maya bu kvartal üzrə yazılır."]
+G4-11 calls: ["GET /v1/work-entries/{id} ?farmId","GET /v1/fuel-tanks/options ?farmId&page&limit","POST /v1/work-entries/{id}/complete-preview ? body {farmId}"]
+G4-11 write bodies: []
+G4-11 bad: []
+lake select: ["Göl №1 — bu kvartal üzrə suvarma","Göl №2","Göl yoxdur (su çəni / kanal)"]
+toasts: ["✓ İş tamamlandı ×"]
+Sİ-016 row: "26.10.2026 Sİ-016 Suvarma Alma bağı · 1-ci kvartal Qonaqkənddən 2 nəfər 50 ₼ 2×25 ₼ Damcı suvarma, bütün kvartal 10 cərgə Su: Göl №1 · 4 saat tamamlandı"
+irrigation calls: ["GET /v1/work-entries/{id} ?farmId","POST /v1/work-entries/{id}/complete-preview ? body {farmId}","POST /v1/work-entries/{id}/complete ? body {actualMilli,assignedById,attendeeIds,farmId,isCapex,wageStatus}","POST /v1/work-entries/{id}/complete-preview ? body {actualMilli,farmId}","GET /v1/work-entries ?farmId&page&limit","GET /v1/lakes/options ?farmId","PUT /v1/work-entries/{id}/water ? body {farmId,hoursMilli,lakeId}"]
+irrigation write bodies: ["POST /v1/work-entries/{id}/complete {\"attendeeIds\":[],\"actualMilli\":10000,\"wageStatus\":\"PAYABLE\",\"isCapex\":false,\"assignedById\":\"emp-f1-1\",\"farmId\":\"f1\"}","PUT /v1/work-entries/{id}/water {\"lakeId\":\"lake-f1-1\",\"hoursMilli\":4000,\"farmId\":\"f1\"}"]
+irrigation bad: []
+toasts: ["✓ Səhər planı ləğv edildi ×"]
+Sİ-011 row: "26.10.2026 Sİ-011 Budama Şaftalı bağı · 1-ci kvartal Həmyəlidən gələnlər 2 nəfər 50 ₼ 2×25 ₼ 10 cərgə Ləğv: səhv plan ləğv"
+G4-8 calls: ["POST /v1/work-entries/{id}/cancel ? body {farmId,reason}","GET /v1/work-entries ?farmId&page&limit"]
+G4-8 write bodies: ["POST /v1/work-entries/{id}/cancel {\"farmId\":\"f1\",\"reason\":\"səhv plan\"}"]
+G4-8 bad: []
+after writes refresh calls: ["GET /v1/work-entries ?farmId&page&limit","GET /v1/work-entries ?farmId&from&to&page&limit","GET /v1/work-entries ?farmId&status&page&limit"]
+after writes refresh write bodies: []
+after writes refresh bad: []
+import preview: ["1 yeni · 0 dəyişiksiz (ötürülür) · 0 xəta","YENİ","Hər sətir «tamamlandı» jurnal qeydi kimi yazılır — pul, anbar və davamiyyət dəyişmir. Bu bağda eyni tarix, iş növü, kvartal və miqdarla olan qeyd ötürülür (ləğv olunmuş qeyd sayılmır). Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin."]
+G4-12 calls: ["POST /v1/imports/work-entries ? body {dryRun,farmId,rows}"]
+G4-12 write bodies: []
+G4-12 bad: []
+Ziyan machine options: ["— maşın seçin (reyestrdən)","Belarus MTZ-82 — Traktor","Çiləyici — Çiləyici"]
+overflow finance: false
+finance calls: ["GET /v1/machines/options ?farmId&page&limit","GET /v1/machine-types ?farmId&page&limit"]
+finance write bodies: []
+finance bad: []
+overflow journal: false
+toasts: ["✓ PHI partiyası həll edildi — satışda xəbərdarlıq verilməyəcək ×"]
+PHI block: ["PHI pozulmuş yığım — «Topaz 100 EC» 21.10.2026-də vurulub, təhlükəsiz yığım 04.11.2026-dən; səbəb: Yalnız şirəyə gedir, MRL analizi edilib · HƏLL EDİLDİ: Partiya ayrıca satıldı (Tural Quliyev, 22.11.2026)"]
+manager calls: ["GET /v1/work-entries/{id} ?farmId","POST /v1/work-entries/{id}/phi-resolution ? body {farmId,reason}","GET /v1/work-entries ?farmId&page&limit"]
+manager write bodies: ["POST /v1/work-entries/{id}/phi-resolution {\"reason\":\"Partiya ayrıca satıldı\",\"farmId\":\"f1\"}"]
+manager bad: []
+toasts: ["✓ Səhər planı ləğv edildi ×"]
+Sİ-011 row: "26.10.2026 Sİ-011 Budama Şaftalı bağı · 1-ci kvartal Həmyəlidən gələnlər 2 nəfər 50 ₼ 2×25 ₼ 10 cərgə Ləğv: səhv plan ləğv"
+operator cancel calls: ["POST /v1/work-entries/{id}/cancel ? body {farmId,reason}","GET /v1/work-entries ?farmId&page&limit"]
+operator cancel write bodies: ["POST /v1/work-entries/{id}/cancel {\"farmId\":\"f1\",\"reason\":\"səhv plan\"}"]
+operator cancel bad: []
+operator PHI buttons: 0
+operator water buttons: 0
+operator calls: ["GET /v1/work-entries/{id} ?farmId"]
+operator write bodies: []
+operator bad: []
+baxis@shoomla.az new plan: 0
+baxis@shoomla.az Tamamla: 0
+baxis@shoomla.az Sİ-010 row: "25.10.2026 Sİ-010 Budama Alma bağı · 3-cü kvartal Həmyəlidən gələnlər + Göylərdən · 5 nəfər 67,50 ₼ 3×25 + 2×30 ₼ · cəmi 135 ₼ ÷ 2 kvartal 5 cərgə 5 cərgə tamamlandı"
+baxis@shoomla.az PHI block: ["PHI pozulmuş yığım — «Topaz 100 EC» 21.10.2026-də vurulub, təhlükəsiz yığım 04.11.2026-dən; səbəb: Yalnız şirəyə gedir, MRL analizi edilib · satışda xəbərdarlıq verilir"]
+baxis@shoomla.az PHI buttons: 0
+baxis@shoomla.az overflow: false
+baxis@shoomla.az calls: ["GET /v1/work-entries/{id} ?farmId"]
+baxis@shoomla.az write bodies: []
+baxis@shoomla.az bad: []
+aqronom@shoomla.az new plan: 0
+aqronom@shoomla.az Tamamla: 0
+aqronom@shoomla.az Sİ-010 row: "25.10.2026 Sİ-010 Budama Alma bağı · 3-cü kvartal Həmyəlidən gələnlər + Göylərdən · 5 nəfər 5 cərgə 5 cərgə tamamlandı"
+aqronom@shoomla.az PHI block: ["PHI pozulmuş yığım — «Topaz 100 EC» 21.10.2026-də vurulub, təhlükəsiz yığım 04.11.2026-dən; səbəb: Yalnız şirəyə gedir, MRL analizi edilib · satışda xəbərdarlıq verilir"]
+aqronom@shoomla.az PHI buttons: 0
+aqronom@shoomla.az overflow: false
+aqronom@shoomla.az calls: ["GET /v1/work-entries/{id} ?farmId"]
+aqronom@shoomla.az write bodies: []
+aqronom@shoomla.az bad: []

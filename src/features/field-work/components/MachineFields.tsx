@@ -1,6 +1,7 @@
 import { TriangleAlert } from 'lucide-react';
 import type { UseFormRegister } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { machineTypeName } from '@/features/registry';
 import { formatDate } from '@/shared/lib/format';
 import { Field, Select } from '@/shared/ui';
 import { useMachineOptionsQuery } from '../api/useFieldWorkQueries';
@@ -54,7 +55,7 @@ export function MachineFields({
   if (tractors.length === 0) return null;
 
   const label = (item: MachineOption) =>
-    t('fieldWork.machine.option', { name: item.name, type: item.typeName });
+    t('fieldWork.machine.option', { name: item.name, type: machineTypeName(item.type, t) });
   // Picking a machine brings the driver of its card, when that person is still an active driver (P:13955).
   const cardDriver = (id: string) => {
     const card = options.find((item) => item.id === id)?.driverId;

@@ -1,18 +1,73 @@
-import type { FuelTankOption, MachineOption } from '@/features/field-work';
+import type { ApiSchemas } from '@/shared/api/contract';
 import type { WorkEntryRecord as WorkEntry } from './fieldWork';
 
 // Machinery and fuel (backend W5a / W5b branches, 3.12; FIELD_WORK_SPEC 11.6): machines, tanks, purchases, issues
 // and the backend's balance and FIFO value, reproduced for the mock only. App code renders the API figures.
 // Names marked (mock) are from no source; the prototype has no seed for any of these (P:8336).
 
-/** `model`: the register's model text, shown in the Materiallar mirror (AN-176); null when not given. */
-export const MACHINES: (MachineOption & { farmId: string; model: string | null })[] = [
+type MachineClass = 'SELF_PROPELLED' | 'IMPLEMENT';
+
+/**
+ * The backend's system machine types (BE registry-seed.constant.ts:176-190, 3.12.10.2), English names; the app shows the
+ * label by `systemKey` (prototype `mxNovByKind` P:11140). Every farm has them (`mt-<farm>-<key>`).
+ */
+const MACHINE_TYPE_SEED: readonly {
+  systemKey: string;
+  name: string;
+  machineClass: MachineClass;
+}[] = [
+  { systemKey: 'TRACTOR', name: 'Tractor', machineClass: 'SELF_PROPELLED' },
+  { systemKey: 'COMBINE', name: 'Combine', machineClass: 'SELF_PROPELLED' },
+  { systemKey: 'TRUCK', name: 'Truck', machineClass: 'SELF_PROPELLED' },
+  { systemKey: 'WATER_PUMP', name: 'Water pump', machineClass: 'SELF_PROPELLED' },
+  {
+    systemKey: 'OTHER_SELF_PROPELLED',
+    name: 'Other self-propelled',
+    machineClass: 'SELF_PROPELLED',
+  },
+  { systemKey: 'PLOUGH', name: 'Plough', machineClass: 'IMPLEMENT' },
+  { systemKey: 'DISC_HARROW', name: 'Disc harrow', machineClass: 'IMPLEMENT' },
+  { systemKey: 'CULTIVATOR', name: 'Cultivator', machineClass: 'IMPLEMENT' },
+  { systemKey: 'SPRAYER', name: 'Sprayer', machineClass: 'IMPLEMENT' },
+  { systemKey: 'SEEDER', name: 'Seeder', machineClass: 'IMPLEMENT' },
+  { systemKey: 'ROTARY_TILLER', name: 'Rotary tiller', machineClass: 'IMPLEMENT' },
+  { systemKey: 'TRAILER', name: 'Trailer', machineClass: 'IMPLEMENT' },
+  { systemKey: 'OTHER_IMPLEMENT', name: 'Other implement', machineClass: 'IMPLEMENT' },
+];
+
+/** `GET /v1/machine-types?farmId` (BW8g4): the farm's system types, self-propelled first (openapi summary). */
+export const machineTypesOf = (farmId: string): ApiSchemas['MachineTypeResponseDTO'][] =>
+  MACHINE_TYPE_SEED.map((type) => ({
+    id: `mt-${farmId}-${type.systemKey}`,
+    createdAt: '2026-09-01T08:00:00.000Z',
+    updatedAt: '2026-09-01T08:00:00.000Z',
+    farmId,
+    systemKey: type.systemKey,
+    machineClass: type.machineClass,
+    name: type.name,
+  }));
+
+/**
+ * The machinery register (mock). `typeId` names the farm's type (`machineTypesOf`); `typeName` is the az text the
+ * Materiallar mirror shows (AN-176); `model`: the register's model text, null when not given.
+ */
+export const MACHINES: {
+  id: string;
+  farmId: string;
+  name: string;
+  class: MachineClass;
+  typeId: string;
+  typeName: string;
+  driverId: string | null;
+  model: string | null;
+}[] = [
   // P:3637 «Belarus MTZ-82» Traktor; card driver «Elnur Məmmədov» (FIELD_WORK_SPEC 11.6, AN-63).
   {
     id: 'mc-f1-mtz82',
     farmId: 'f1',
     name: 'Belarus MTZ-82',
     class: 'SELF_PROPELLED',
+    typeId: 'mt-f1-TRACTOR',
     typeName: 'Traktor',
     driverId: 'emp-f1-3',
     // (mock) the owner's live register text for this tractor (Materials Stock Logic §6).
@@ -23,6 +78,7 @@ export const MACHINES: (MachineOption & { farmId: string; model: string | null }
     farmId: 'f1',
     name: 'Çiləyici',
     class: 'IMPLEMENT',
+    typeId: 'mt-f1-SPRAYER',
     typeName: 'Çiləyici',
     driverId: null,
     model: null,
@@ -33,6 +89,7 @@ export const MACHINES: (MachineOption & { farmId: string; model: string | null }
     farmId: 'f2',
     name: 'Belarus MTZ-892',
     class: 'SELF_PROPELLED',
+    typeId: 'mt-f2-TRACTOR',
     typeName: 'Traktor',
     driverId: 'emp-f2-2',
     model: null,
@@ -76,11 +133,15 @@ export function tankBalance(tankId: string, issues: FuelIssue[]) {
   return bought - issuedFrom(tankId, issues).reduce((sum, issue) => sum + issue.litresMilli, 0);
 }
 
-export function tankOptions(farmId: string, issues: FuelIssue[]): FuelTankOption[] {
+/** `FuelTankOptionResponseDTO` (BW8g4): the litres × 1000 a tank holds. */
+export function tankOptions(
+  farmId: string,
+  issues: FuelIssue[],
+): ApiSchemas['FuelTankOptionResponseDTO'][] {
   return TANKS.filter((tank) => tank.farmId === farmId).map((tank) => ({
     id: tank.id,
     name: tank.name,
-    balanceMilli: tankBalance(tank.id, issues),
+    leftMilli: tankBalance(tank.id, issues),
   }));
 }
 

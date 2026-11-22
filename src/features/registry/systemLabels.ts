@@ -306,3 +306,30 @@ export function materialLevel(material: { systemKey: string | null }, t: TFuncti
 
 export const orderMaterials = <R extends Ordered>(rows: readonly R[]) =>
   systemFirst(rows, MATERIAL_KEYS);
+
+/**
+ * The backend's system machine types (BE registry-seed.constant.ts:176-190, kept by machinery `/v1/machine-types`); the
+ * labels are the prototype's (`mxNovByKind`, P:11140). Field work and finance read them on the machine options (BW8g4).
+ */
+const MACHINE_TYPE_KEYS = [
+  'TRACTOR',
+  'COMBINE',
+  'TRUCK',
+  'WATER_PUMP',
+  'OTHER_SELF_PROPELLED',
+  'PLOUGH',
+  'DISC_HARROW',
+  'CULTIVATOR',
+  'SPRAYER',
+  'SEEDER',
+  'ROTARY_TILLER',
+  'TRAILER',
+  'OTHER_IMPLEMENT',
+] as const;
+
+/** The name of a machine type: a system row's label, else the stored name; no type row «—». */
+export function machineTypeName(type: Named | null, t: TFunction) {
+  if (!type) return '—';
+  const key = keyIn(MACHINE_TYPE_KEYS, type.systemKey);
+  return key ? t(`registry.system.machineTypes.${key}`) : type.name;
+}
