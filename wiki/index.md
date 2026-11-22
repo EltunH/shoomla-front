@@ -10,6 +10,8 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-11-22, stop point): BW8h1 done (materials stock / batch / disposal reads on the backend contract; BW8h drift 27 -> 21); everything committed and pushed.** NEXT: fix the BW8h1 390 live-run locators, BW8h2 .. h6, BW8j1 .., then the BW group gate; exact steps in repo `progress.md` «RESUME HERE» (STOP POINT 2026-11-22).
+
 **Latest (2026-11-22): group BW8g done (field work + attendance on the backend contract, BW8g drift 0; no gate yet).** NEXT: BW8h1 .. h6 (materials / tara), BW8j1 .. j9 (finance / exports), then the BW group gate; exact steps in repo `progress.md` «RESUME HERE».
 
 **Latest (2026-11-22): BW8g4 done (field-work PHI, water, options, rights on the backend contract; Q584 a lake gate; BW8g drift 5 -> 1).** NEXT: BW8g5 (attendance), BW8g ingest, BW8h1 .., BW8j1 .., then the BW group gate; exact steps in repo `progress.md` «RESUME HERE».
