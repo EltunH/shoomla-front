@@ -1,6 +1,6 @@
 # BW8g - Field work (plans, work lines, journal) and attendance move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20). BW8g1, BW8g2 and BW8g3 built 2026-11-21, BW8g4 built 2026-11-22 (see «BW8g1 built» .. «BW8g4 built» under their tables); BW8g5 not built.
+Status: draft (2026-11-20). BW8g1, BW8g2 and BW8g3 built 2026-11-21, BW8g4 and BW8g5 built 2026-11-22 (see «BW8g1 built» .. «BW8g5 built» under their tables); every BW8g row built, the group gate not run yet.
 Every `src/` line number below was read on 2026-11-20 (before BW8e / BW8f were built; BW8g1 moved the field-work ones) from the working tree while BW8c1 was being built in `src/` (`contractDrift.ts`,
 `registry/*`, `finance/*`, `materials/*` uncommitted; the field-work files differ from `HEAD` by line endings only);
 grep again before editing. The field-work and tabel exports (`/exports?type=fw|tabel`) are BW8j; the stock batches
@@ -661,6 +661,62 @@ moves to `AttendanceResponseDTO` with the BR-47 extras.
 | G5-16 | a staff row opened (its lines)                                      | with the BR-47 extra entries list: as today (task name per G1-7); without it: the count only, the list «—»                                                                                             | `AttendanceView.tsx:500-507`; BR-47                 | G5-16 |
 | G5-17 | Operator tabel; Viewer and Aqronom days and tabel                   | the mock serves them (BR-15 extra, Q121 a, Z-23 b), `earned` absent for them; a real 403 → that card's error state, the rest of the tab renders                                                        | Q121 a; Z-23 b; BR-15                               | G5-17 |
 | G5-18 | «Bütün bağlar» attendance                                           | `farmId=all` on both reads (BR-05); a 422 → the card's error state; no write controls (OQ-2 c)                                                                                                         | Q446 a; BR-05                                       | G5-18 |
+
+**BW8g5 built** (2026-11-22, commit `ed4c2303`). Tests `src/test/contractBW8g5.test.tsx` (34: G5-1 .. G5-18 plus the
+mock's own answers: the guard refusing `status`, the DTO keys of a day row and of the tabel, a missing gender stored as
+null, the window rule by a direct call, the Operator's / Aqronom's tabel without `earned`, two G5-4 (no names / the
+record's names), two G5-12 (another approver «—» / me), three G5-16 (no line list / a list without the task name / the
+mock's list), two G5-17 (403 on the tabel, 403 on the days), two G5-18 (both reads `farmId=all`, a 422), the drift end
+state). First run on the old code 24 of 34 red (run twice, same count); the 10 that held are «as today» rows: G5-1 (the
+window URL), G5-3 the mock writer, G5-7, G5-10, G5-11 the 409 and the Menecer, G5-16 the mock month, G5-17 ×2, G5-18
+the 422. After the red run only one assertion's matcher changed (G5-14: the amount read with the no-break space as a
+space, the test's first assertion and its red reason on the old code unchanged); no test input changed. Then 34 green.
+Drift: removed #2 `GET /v1/attendance-days` `status`; deleting it first made 32 existing tests fail on the guard's 422
+(`attendance.test.tsx`, `fieldWorkRoles.test.tsx`, `fieldWorkAllFarmsLf6.test.tsx`): a query key is refused, unlike
+the routes of BW8g4 (`contractGuard.ts:121` lets an undeclared route through). `grep -c "slice: 'BW8g'"` 1 → 0 (BW8g
+group end state: 0; `pending` from BW8g: `POST /work-entries/preview`, `POST …/complete-preview`, `agronomyReason`,
+`POST /imports/work-entries`, `PUT …/water`). Code: `attendanceDays(farmId, from, to)` without `status` (`ApiQuery`);
+the waiting days are the every-page read without dates kept by `status === 'PENDING'` (D-g2), the window read as before;
+`attendanceDaySchema` parses `AttendanceDayResponseDTO` (`satisfies z.ZodType<…>`) with the extras `names`,
+`updatedByName`, `approvedByName` optional (absent → null); the writer shows «—» without the extra (AN-298), the
+approver: the extra, me by `approvedBy`, else «—» (AN-299, the G4-1 pattern); the crew `gender` nullable. The body is
+`ApiBody<'/v1/attendance-days/{day}', 'put'>`: an empty note and a missing gender left out, `updatedAt` only on a
+rewrite; 422 `3.6.4-14` → the window error on the day (was `N2-window`), 422 `3.6.4-14-crew` `details.field crews[i]` →
+`fieldWork.attendance.crewTwice` (new key az + en) under that line. `attendanceReportSchema` parses
+`AttendanceResponseDTO` and maps to the readers' names (`employeeId` → `staffId`, `days` → `workDays`, `entries` →
+`workCount`, `dayWage` → `crews` (`headDays` → `personDays`, `earned` absent → null), `days[].date` / `employeeIds` /
+`dayWage.heads`); the BR-47 extras are `name`, `position`, `isDriver`, `cameDays`, `unassignedDays`, `dayMarks` (the
+calendar) and `lines` (the line list; the DTO's `days` / `entries` are counts, so the extras take other names), per day
+`came`, `unassignedStaffIds`, `idle`, `over`, and the top `names`. A staff row's name / position / «Sürücü» fall back to
+the employees list by `employeeId` (new `lookups.employee`), a person no list has «—»; the staff month without the
+extras shows the counts and «—» (no calendar); a line's task name falls back to the task types list (G1-7). Mock: own
+record type `AttendanceDayRecord` (D-g1, + `approvedById`, `createdAt`) and `servedDay` (the DTO + the three extras);
+`GET /attendance-days` without the `status` filter; `PUT` takes an omitted note / gender (stored null), rules `3.6.4-14`
+(`details {earliest, today}`, BE `attendance-day.service.ts:87`) and `3.6.4-14-crew` (BE `:212-218`); approve sets
+`approvedById`; the tabel answers `AttendanceResponseDTO` + the extras, `earned` left out without `finance.SEE_MONEY`;
+the tabel file (BW8j reader) writes «cins seçilməyib» for a null gender.
+Flipped tests (same intent): `contractBW8g3.test.tsx` drift count 1 → 0; `contractBW8g4.test.tsx` G4-16 (no BW8g entry
+left); `fieldWorkStaffLf3.test.tsx` (the mock sheet's DTO names: `employeeId`, `days`, `entries`, `dayMarks`, `lines`,
+`date`, `employeeIds`); `fieldWorkNamesBw2a.test.tsx` N-5 (`dayWage`, the sheet type from the mock); `taskNameSnapshot`
+«the attendance report keeps the written name» (`lines`); `fieldWork.test.tsx` FW-12 R2-1, R2-2 (the 20 more heads go
+on the day's one Həmyəlidən / kişi line, 5 → 25, instead of a second line of the same pair, which the backend refuses).
+Live run `scripts/parity/s3-bw/bw8g5-app.mjs` (out `bw8g5-app-1280.txt`, `-390.txt`): Sahib on Quba: the tab reads
+`GET /v1/attendance-days ?farmId&from&to&page&limit`, `?farmId&page&limit` (no `status`) and `GET /v1/work-entries/attendance
+?farmId&month`; «Bu gün: 4 daimi · 80 günəmuzd — Elşən Quliyev», «1 təsdiq gözləyir»; a correction of today `PUT {crews, farmId, note,
+staffIds, updatedAt}` → «Davamiyyət yadda saxlandı»; a fifth line of the first line's pair → the intended 422 `3.6.4-14-crew`
+`crews[4]`, «Bu kateqoriya və cins artıq başqa sətirdədir …» under it; the October sheet (staff rows, ₼ by category, the day
+rows with came / idle / over), Elşən's month (31 cells, Sİ-008); 26.10 approved `POST …/approve {farmId}` → the badge goes; a
+refresh; the plan drawer; «Bütün bağlar» `farmId=all` on the three reads, no «Davamiyyət yaz». The Operator writes yesterday
+`PUT {crews, farmId, staffIds}` (no note, no `updatedAt`) → «SAHİB təsdiqi gözləyir», badge 2, the sheet without ₼; the
+Menecer has no «Təsdiqlə»; the Viewer (with ₼) and the Aqronom (without) read only. After every write and every refresh: 0
+answers ≥ 400 apart from the intended 422 (and its browser console line), 0 console errors; no overflow at 1280 and 390. Full
+`npm run test` 3301 / 3301 green; `npm run e2e` 42 / 42 green; bundle 945.1 / 946 KB gzip.
+Deviations: (1) G5-13 «came / unassigned «—»»: without the extras the row shows neither (as a count of 0 shows nothing
+today) rather than a bare «—»; (2) G5-12 names the signed-in approver by `approvedBy` (the G4-1 pattern), another user
+«—»; (3) G5-4: a crew line whose category is no longer listed keeps an option with the record's stored name, else the
+list's, else «—» (before, the select fell back to «kateqoriya seçin»); (4) G5-5: the line without a gender shows «cins
+seçilməyib» next to the two gender buttons; (5) the mock still marks an Owner's own past-day write approved (BE inserts
+`approvedBy: null`, `attendance-day.service.ts:102`), kept for the existing «təsdiq: …» line.
 
 Rows: G1 20, G2 18, G3 20, G4 16, G5 18 = 92.
 
