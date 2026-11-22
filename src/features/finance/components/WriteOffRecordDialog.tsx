@@ -107,16 +107,22 @@ export function WriteOffRecordDialog({
   const machines = useMachineOptionsQuery(farmId);
   const stockRows = (stock.data ?? []).filter((row) => row.inStockMilli > 0);
   const sourceRows = isField
-    ? (field.data ?? []).map((row) => ({
-        key: row.name,
-        name: row.name,
-        unit: t(`land.wizard.units.${row.unit}`),
-        quantityMilli: row.quantityMilli,
-      }))
-    : stockRows.map((row) => ({
+    ? (field.data ?? []).map((row) => {
+        const unit = t(`land.wizard.units.${row.unit}`);
+        return {
+          key: row.name,
+          name: row.name,
+          unit,
+          storedUnit: unit,
+          quantityMilli: row.quantityMilli,
+        };
+      })
+    : // The shown unit is the unit's short; the record keeps its stored text (never the UI language, BW8h1).
+      stockRows.map((row) => ({
         key: row.materialId,
         name: row.materialName,
         unit: row.unit,
+        storedUnit: row.storedUnit,
         quantityMilli: row.inStockMilli,
       }));
   const isSourceLoaded = isField ? field.data !== undefined : stock.data !== undefined;
@@ -368,7 +374,7 @@ export function WriteOffRecordDialog({
                   const row = sourceRows.find((item) => item.key === id);
                   setMaterialId(id);
                   if (row) {
-                    setUnit(row.unit);
+                    setUnit(row.storedUnit);
                     setDescription(row.name);
                   }
                 }}

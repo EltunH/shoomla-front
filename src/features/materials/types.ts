@@ -28,7 +28,22 @@ export type MachineClass = z.infer<typeof machineClassSchema>;
 export type MachineMirrorRow = z.infer<typeof machineMirrorSchema>;
 export type PurchaseKind = z.infer<typeof purchaseKindSchema>;
 export type PayMethod = z.infer<typeof payMethodSchema>;
-export type StockRow = z.infer<typeof stockRowSchema>;
+/** `GET /v1/materials/stock` as the backend sends it (BW8h1). */
+export type StockLineDto = z.infer<typeof stockRowSchema>;
+/**
+ * A stock row as the readers use it (`useStockQuery`): the material by its label, the unit's short (`unit`, shown) and
+ * its stored text (`storedUnit`, written into other records, never by the UI language), the category and the farm from
+ * the catalogue row; null / '' when the role may not read the list or the row is missing from it.
+ */
+export type StockRow = Omit<StockLineDto, 'name' | 'farmName'> & {
+  materialName: string;
+  unit: string;
+  storedUnit: string;
+  category: MaterialCategory | null;
+  farmId: string | null;
+  /** «Bütün bağlar» only. */
+  farmName: string | null;
+};
 export type StockSummary = z.infer<typeof stockSummarySchema>;
 export type MaterialBatch = z.infer<typeof materialBatchSchema>;
 export type Disposal = z.infer<typeof disposalSchema>;
@@ -46,7 +61,6 @@ export type BatchFilters = {
   materialId?: string;
   /** Unpriced batches, spent ones included (bulk price list, Q46). */
   unpriced?: boolean;
-  state?: 'IN_STOCK' | 'UNUSABLE';
 };
 
 /**

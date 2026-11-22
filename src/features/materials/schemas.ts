@@ -47,35 +47,40 @@ export const catalogMaterialSchema = z.object({
   systemKey: z.string().nullable(),
   name: z.string(),
   active: z.boolean(),
+  /** The stock rows' category (AN-79, `materialCategory`). */
+  isPreparation: z.boolean(),
+  seedlingProductId: z.string().nullable(),
 } satisfies Partial<Record<keyof ApiSchemas['MaterialResponseDTO'], z.ZodType>>);
 
 /**
- * `GET /v1/materials/stock?farmId` (PMt:42): one row per material of the farm. Without `farmId` («Bütün bağlar», owner
- * Q47 b): the rows of every farm in the user's scope, each with its farm. NOT IN BACKEND YET (docs/API_NEEDS.md AN-92).
+ * `GET /v1/materials/stock?farmId` (openapi `StockLineResponseDTO`, BW8h1): one row per live material of the farm, a
+ * never-received one at 0 (cmp M18); `farmId=all` = every farm of the user's scope (owner Q446 a / Q47 b, BR-05). A base
+ * material comes by its English name with `systemKey`, the unit by `unitId`: the readers join both (`useStockQuery`).
  */
 export const stockRowSchema = z.object({
   materialId: z.string(),
-  /** All-farms answer only (AN-92). */
-  farmName: z.string().nullish(),
-  /** Catalogue joins: NOT IN BACKEND YET (docs/API_NEEDS.md AN-80). */
-  materialName: z.string(),
-  /** Unit symbol («L», «kq», «ədəd»); quantities are this unit × 1000 (PMt:35). */
-  unit: z.string(),
-  category: materialCategorySchema,
+  name: z.string(),
+  systemKey: z.string().nullable(),
+  unitId: z.string(),
+  active: z.boolean(),
+  /** Quantities are the unit × 1000 (PMt:35). */
   inStockMilli: z.number().int(),
-  /**
-   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-276): the material has had a stock batch (spent ones too), so «Anbarda»
-   * lists it at 0 for a count (P:10282, owner Q399 a); a catalogue material never received is not listed.
-   */
-  hasBatches: z.boolean(),
   unusableMilli: z.number().int(),
-  /** Qepik, priced batches only (PMt:36). */
-  valueInStock: money,
-  /** Unpriced batches with stock left; a price fact, sent only to money roles like `valueInStock`. */
-  unpricedBatchCount: z.number().int().nullish(),
-  /** Below the catalogue minimum (R-31). */
+  minQuantityMilli: z.number().int().nullable(),
+  /** R-31, a signal only; the Anbar tab shows none (the low-stock alert is another screen, P:14704-14712). */
   belowMinimum: z.boolean(),
-});
+  /** Batches with stock and no price. */
+  unpricedBatchCount: z.number().int(),
+  /** Qepik, priced batches only (PMt:36); left out without the finance read. */
+  valueInStock: z.number().int().optional(),
+  /**
+   * BR-56 extra (AN-276): the material has had a stock batch (spent ones too), so «Anbarda» lists it at 0 for a count
+   * (P:10282, owner Q399 a); without it the batch read decides.
+   */
+  hasBatches: z.boolean().optional(),
+  /** BR-05 extra of a `farmId=all` answer; without it the catalogue join names the farm (D-h4). */
+  farmName: z.string().optional(),
+}) satisfies z.ZodType<ApiSchemas['StockLineResponseDTO']>;
 
 /** Records per stock state as the groups list them: batches with stock left (IN_STOCK), disposal rows (UNUSABLE). */
 const stateCountsSchema = z.object({
@@ -182,40 +187,44 @@ export const stockSummarySchema = z.object({
   pricelessCount: z.number().int().nullish(),
 });
 
-/**
- * `GET /v1/materials/batches?farmId&materialId&unpriced&state` (PMt:42), FIFO order. The field-work complete modal
- * reads the same endpoint with its own subset (`stockBatchSchema` in features/field-work); fields are only added here,
- * never renamed (MATERIALS_SPEC section 6).
- */
-export const materialBatchSchema = z.object({
+/** openapi `BatchResponseDTO` (BW8h1): every key of it, so a renamed or dropped backend key fails the typecheck. */
+const batchDtoShape = {
   id: z.string(),
   materialId: z.string(),
-  materialName: z.string(),
-  unit: z.string(),
-  /** Null = an imported opening batch: no date, the oldest in FIFO (owner Q171 a, AN-200). */
-  receivedOn: z.string().nullable(),
+  /** The FIFO key; an opening batch is dated its import day and is first in FIFO by its source (Q171 a). */
+  receivedOn: z.string(),
+  /** `TRANSFER` (BR-57) and `FIELD` (an orphan field record back in stock, BR-41) are the mock's pending sources. */
+  source: z.enum(['PURCHASE', 'STOCKTAKE', 'OPENING', 'TRANSFER', 'FIELD']),
+  purchaseId: z.string().nullable(),
+  /** `MA-` (purchase), `TR-` (the mock's transfer); null for an opening or a stocktake batch. */
+  docNo: z.string().nullable(),
   inStockMilli: z.number().int(),
-  /** Price per whole unit in qepik after a late price (M-l); null when unpriced. */
-  effectivePrice: money,
-  unpriced: z.boolean(),
-  isSeedling: z.boolean(),
-  /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-80): source document (`MA-`, `TR-`), purchase price, origin, UNUSABLE share. */
-  docNo: z.string(),
-  unitPrice: money,
-  /**
-   * `FIELD`: an orphan field record put back in stock or into «Yararsız» (AN-87, S3 B9b); `IMPORT`: an opening stock
-   * import row, «köhnə qeyd» without a document, `docNo` = its place «{orchard} anbarı» (AN-200, S3 IM3).
-   */
-  source: z.enum(['PURCHASE', 'STOCKTAKE', 'TRANSFER', 'FIELD', 'IMPORT']),
-  /**
-   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-277): the record's place as the prototype writes it, «{orchard} anbarı» for
-   * a store batch (P:10282 `loc`): the bulk-price meta line (P:4028, P:11947) and the stock search read it.
-   */
-  place: z.string(),
   unusableMilli: z.number().int(),
+  unpriced: z.boolean(),
+  /** Qepik per whole unit; null when unpriced, left out without the finance read. */
+  unitPrice: money,
+  valueInStock: money,
+} satisfies Record<keyof ApiSchemas['BatchResponseDTO'], z.ZodType>;
+
+/**
+ * `GET /v1/materials/batches?farmId&materialId&unpriced` (openapi, BW8h1): no state filter, spent batches are listed
+ * too (the readers keep the lines with stock, D-h5); the field-work complete modal reads the same endpoint with its own
+ * subset (`stockBatchSchema` in features/field-work). The rest are the mock's BR-56 extras, absent on the backend.
+ */
+export const materialBatchSchema = z.object({
+  ...batchDtoShape,
+  materialName: z.string().optional(),
+  unit: z.string().optional(),
+  /** Price per whole unit in qepik after a late price (M-l); without it the batch's `unitPrice`. */
+  effectivePrice: money,
+  isSeedling: z.boolean().optional(),
   /**
-   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-88): the work entry that spent this unpriced batch in a locked period
-   * (R-52); a late price for it is refused (423). Names (inferred).
+   * AN-277: the record's place as the prototype writes it, «{orchard} anbarı» for a store batch (P:10282 `loc`): the
+   * bulk-price meta line (P:4028, P:11947) and the stock search read it.
+   */
+  place: z.string().optional(),
+  /**
+   * AN-88: the work entry that spent this unpriced batch in a locked period (R-52); a late price for it is refused (423).
    */
   lockedBy: z.object({ docNo: z.string(), date: z.string() }).nullish(),
 });
@@ -223,19 +232,24 @@ export const materialBatchSchema = z.object({
 /** `POST /v1/price-overrides` answer (PMt:43): how many batches got a price. Shape (inferred, AN-80). */
 export const priceOverrideResultSchema = z.object({ count: z.number().int() });
 
-/** `GET /v1/stock-disposals?farmId` (PMt:44): `IN_STOCK → UNUSABLE`, no void. Row names (inferred, AN-80). */
-export const disposalSchema = z.object({
+/** openapi `DisposalResponseDTO` (BW8h1): `IN_STOCK → UNUSABLE`, no void (PMt:44). */
+const disposalDtoShape = {
   id: z.string(),
   farmId: z.string(),
+  businessDate: z.string(),
   materialId: z.string(),
-  materialName: z.string(),
-  unit: z.string(),
   quantityMilli: z.number().int(),
   reason: z.string(),
-  businessDate: z.string(),
-  /** FIFO value at batch price or `valueOverride`; null for unpriced stock. */
-  value: money,
+  unpricedBatchCount: z.number().int(),
+  /** Each taken batch at its price; `valueOverride` wins (cmp M21); both left out without the finance read. */
+  derivedValue: z.number().int().optional(),
+  valueOverride: money,
   createdAt: z.string(),
+} satisfies Record<keyof ApiSchemas['DisposalResponseDTO'], z.ZodType>;
+
+/** `GET /v1/stock-disposals?farmId`; the line's material and unit come from its stock row. */
+export const disposalSchema = z.object({
+  ...disposalDtoShape,
   /**
    * Where the line came from (AN-166, inferred): MOVE a stock move to unusable (its place is the reason), WRITE_OFF a
    * Ziyan record («Ziyan — {reason} · {date} · anbar | sahə: {kvartal}», P:13866).

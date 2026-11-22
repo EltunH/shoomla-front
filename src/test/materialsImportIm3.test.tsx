@@ -408,14 +408,14 @@ test('I-18 .. I-23, B-31, B-32 (Q171 a): a double click writes once, toast, clos
     expect(db.cashOperations).toHaveLength(cash);
 
     // The stock list re-read: the batch is its own line «{orchard} anbarı», no date, first.
-    // The accessible name keeps the no-break space of the figure.
+    // The accessible name keeps the no-break space of the figure; the unit is the unit row's short (BW8h1).
     const post = await screen.findByRole('button', {
-      name: `Parsinka (stolba) ${formatQuantity(1_475_000, 'ədəd')}`,
+      name: `Parsinka (stolba) ${formatQuantity(1_475_000, 'əd')}`,
     });
     await user.click(post);
     const line = screen.getByText('Quba Bağı anbarı');
-    expect(line.nextElementSibling).toHaveTextContent(`${money(700)}/ədəd`);
-    expect(line.nextElementSibling?.nextElementSibling).toHaveTextContent(qty(10_000, 'ədəd'));
+    expect(line.nextElementSibling).toHaveTextContent(`${money(700)}/əd`);
+    expect(line.nextElementSibling?.nextElementSibling).toHaveTextContent(qty(10_000, 'əd'));
     expect(screen.getByText('MA-004 · 10.04.2026')).toBeVisible();
     expect(
       line.compareDocumentPosition(screen.getByText('MA-004 · 10.04.2026')) &

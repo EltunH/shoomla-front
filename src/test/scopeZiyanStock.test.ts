@@ -7,7 +7,7 @@ import { env } from '@/shared/config/env';
 // Şamaxı. Seed: Sezon Bağı f4 has the tree loss ls-s2-1 (120 Fuji trees) and, seed S-1, one stock batch of «Karbamid»;
 // teskilat@ holds f4 + f5 under «Bütün bağlar»; sezon@ holds f4 + f5; sahib@ holds Quba + Şamaxı.
 
-type Row = { farmId?: string; farmName?: string; materialName?: string; inStockMilli?: number };
+type Row = { farmId?: string; farmName?: string; name?: string; inStockMilli?: number };
 type Answer = {
   data?: { stats?: { rowCount: number; treeTotal: number } } & Row[];
   error?: { code: string };
@@ -49,11 +49,13 @@ test('I-3, I-6: sezon@ on Sezon Bağı reads its seeded stock row', async () => 
   const { status, body } = await get('sezon@shoomla.az', '/materials/stock?farmId=f4&limit=100');
   expect(status).toBe(200);
   const live = body.data!.filter((row) => (row.inStockMilli ?? 0) > 0);
-  expect(live.map((row) => row.materialName)).toEqual(['Karbamid']);
+  // BW8h1: the DTO's `name`.
+  expect(live.map((row) => row.name)).toEqual(['Karbamid']);
 });
 
 test('I-3: teskilat@ «Bütün bağlar» stock names only its own orchards', async () => {
-  const { body } = await get('teskilat@shoomla.az', '/materials/stock?limit=100');
+  // BW8h1: «Bütün bağlar» is `farmId=all` on the wire (owner Q446 a; drift #4 removed).
+  const { body } = await get('teskilat@shoomla.az', '/materials/stock?farmId=all&limit=100');
   const names = [...new Set(body.data!.map((row) => row.farmName))];
   expect(names).toEqual(['Sezon Bağı']);
 });
@@ -69,6 +71,6 @@ test('I-5: materials of an orchard the user does not hold read empty', async () 
 });
 
 test('I-3 regression: sahib@ «Bütün bağlar» stock keeps Quba and Şamaxı', async () => {
-  const { body } = await get('sahib@shoomla.az', '/materials/stock?limit=100');
+  const { body } = await get('sahib@shoomla.az', '/materials/stock?farmId=all&limit=100');
   expect([...new Set(body.data!.map((row) => row.farmName))]).toEqual(['Quba Bağı', 'Şamaxı Bağı']);
 });

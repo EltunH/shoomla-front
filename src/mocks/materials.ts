@@ -1,12 +1,9 @@
 import type { DoseRow, DoseUnit, StockBatch } from '@/features/field-work';
 import type {
-  Disposal,
-  MaterialBatch,
   MaterialCategory,
   PayMethod,
   Purchase,
   PurchaseKind,
-  StockRow,
   StockSummary,
 } from '@/features/materials';
 import { FARMS, settingOf, STAMP } from './fixtures';
@@ -299,15 +296,54 @@ const PURCHASES: PurchaseSeed[] = [
 export const lineValue = (quantityMilli: number, price: number) =>
   Math.floor((quantityMilli * price + 500) / 1000);
 
-// The category is not stored on the batch: the batches read adds it from the material (AN-79).
-export type BatchRow = Omit<StockBatch, 'category'> &
-  Pick<MaterialBatch, 'docNo' | 'source' | 'unusableMilli' | 'lockedBy'> & {
-    farmId: string;
-    unitPrice: number | null;
-    /** (mock) An imported opening batch's quantity as written, its re-import key (prototype `qty0`, P:9482), and note. */
-    importedMilli?: number;
-    note?: string;
-  };
+// The category is not stored on the batch: the batches read adds it from the material (AN-79). The store keeps its own
+// shape (D-h1); `GET /v1/materials/batches` maps it to `BatchResponseDTO` (BW8h1).
+export type BatchRow = Omit<StockBatch, 'category'> & {
+  farmId: string;
+  unitPrice: number | null;
+  /** The source document (`MA-`, `TR-`), else the record's own text (a stocktake id, the store or field place). */
+  docNo: string;
+  /** `IMPORT` is the backend's OPENING; `TRANSFER` (BR-57) and `FIELD` (BR-41) are the mock's pending sources. */
+  source: 'PURCHASE' | 'STOCKTAKE' | 'TRANSFER' | 'FIELD' | 'IMPORT';
+  unusableMilli: number;
+  /** AN-88: the work entry that spent this unpriced batch in a locked period. */
+  lockedBy?: { docNo: string; date: string } | null;
+  /** (mock) An imported opening batch's quantity as written, its re-import key (prototype `qty0`, P:9482), and note. */
+  importedMilli?: number;
+  note?: string;
+};
+
+/** (mock) A stored disposal line; `GET /v1/stock-disposals` maps it to `DisposalResponseDTO` (BW8h1). */
+export type DisposalRecord = {
+  id: string;
+  farmId: string;
+  materialId: string;
+  materialName: string;
+  unit: string;
+  quantityMilli: number;
+  reason: string;
+  businessDate: string;
+  /** FIFO value at batch price or the typed one; null for unpriced stock. */
+  value: number | null;
+  createdAt: string;
+  origin: 'MOVE' | 'WRITE_OFF';
+  parcelName: string | null;
+  unitPrice: number | null;
+};
+
+/** (mock) A material's stock figures, as the SQL view would compute them (PMt:42). */
+export type StockFigures = {
+  materialId: string;
+  materialName: string;
+  unit: string;
+  category: MaterialCategory;
+  inStockMilli: number;
+  hasBatches: boolean;
+  unusableMilli: number;
+  valueInStock: number;
+  unpricedBatchCount: number;
+  belowMinimum: boolean;
+};
 
 /** A seed purchase as the API returns it; `batchId` is the batch it created. */
 function toPurchase(seed: PurchaseSeed, batchId: string, farmId: string): Purchase {
@@ -421,7 +457,7 @@ const SPENT_BATCH: BatchRow = {
 };
 
 /** Disposals `IN_STOCK → UNUSABLE` (P:7929-7930); value = FIFO batch price, null for unpriced stock (PMt:44). */
-export function seedDisposals(): Disposal[] {
+export function seedDisposals(): DisposalRecord[] {
   const rows: [id: string, batchId: string, quantityMilli: number, reason: string, day: string][] =
     [
       ['dsp-1', 'bt-7', 35_000, 'Yolda qırıldı', '2026-04-20'],
@@ -453,7 +489,7 @@ export function seedDisposals(): Disposal[] {
 }
 
 /** Stock read per catalogue material, like the SQL view (PMt:42): value half up per priced batch. */
-export function stockRows(farmId: string, batches: BatchRow[]): StockRow[] {
+export function stockRows(farmId: string, batches: BatchRow[]): StockFigures[] {
   return MATERIALS.filter((material) => material.farmId === farmId).map((material) => {
     const own = batches.filter((batch) => batch.materialId === material.id);
     const live = own.filter((batch) => batch.inStockMilli > 0);
@@ -495,7 +531,7 @@ export function stockSummary(
   farmId: string | null,
   farmIds: readonly string[],
   batches: BatchRow[],
-  disposals: Disposal[],
+  disposals: DisposalRecord[],
   /** Field records of the farms (material and tree rows, AN-87): all inventar (P:11117). */
   fieldCount = 0,
 ): StockSummary {

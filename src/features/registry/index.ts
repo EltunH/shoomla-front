@@ -52,3 +52,4 @@ export {
   varietyName,
 } from './systemLabels';
 export { readUnits } from './api/unitsApi';
+export { materialCategory } from './materialPrep';

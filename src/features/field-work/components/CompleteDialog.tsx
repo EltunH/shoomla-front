@@ -177,11 +177,15 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
   const isFert = isIrrigation && (isFertSys || isLegacyFert || entry.fertigation);
   const needsMaterial = !isObservation && ((taskType?.needsMaterial ?? false) || isFert);
   const stock = useStockBatchesQuery(farmId, needsMaterial);
-  // The system fertigation lists only «gübrə-dərman» batches (P:14901).
+  // Batches with stock (the read lists spent ones too, BW8h1 D-h5); the system fertigation lists only «gübrə-dərman»
+  // batches (P:14901).
   const spendable = useMemo(
     () =>
       (stock.data ?? []).filter(
-        (batch) => !batch.isSeedling && (!isFertSys || batch.category === 'AGROCHEMICAL'),
+        (batch) =>
+          batch.inStockMilli > 0 &&
+          !batch.isSeedling &&
+          (!isFertSys || batch.category === 'AGROCHEMICAL'),
       ),
     [stock.data, isFertSys],
   );

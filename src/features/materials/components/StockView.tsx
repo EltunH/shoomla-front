@@ -30,7 +30,13 @@ import {
   useStockQuery,
   useStockSummaryQuery,
 } from '../api/useMaterialsQueries';
-import type { MachineClass, MaterialCategory, StockRow, StockSummary } from '../types';
+import type {
+  MachineClass,
+  MaterialBatch,
+  MaterialCategory,
+  StockRow,
+  StockSummary,
+} from '../types';
 import { BulkPriceDialog } from './BulkPriceDialog';
 import { FieldOrphanDialog, type FieldOrphan } from './FieldOrphanDialog';
 import { MachineMirror } from './MachineMirror';
@@ -169,7 +175,8 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
   } | null>(null);
   const summary = useStockSummaryQuery(farmId);
   const stock = useStockQuery(farmId);
-  const batches = useBatchesQuery(farmId, { state: 'IN_STOCK' });
+  // Every batch of the farm, spent ones too (no state filter, BW8h1 D-h5): «Anbarda» lists the ones with stock.
+  const batches = useBatchesQuery(farmId, {});
   const disposals = useDisposalsQuery(farmId);
   const field = useFieldQuery(farmId);
   // The cards and the search survive a farm switch and a round trip to another module (map §2, gate B10b G-1, G-2).
@@ -186,7 +193,9 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
   const setStateFilter = (next: State | null) => setView({ stateFilter: next });
   const setSearch = (next: string) => setView({ search: next });
 
-  const queries = [summary, stock, batches, disposals, field];
+  // The backend reads; the summary and the field state have no backend route yet (BR-56, BR-41): their failure leaves
+  // «—» and the rest of the tab renders (BW8h1, owner Q455 note).
+  const queries = [stock, batches, disposals];
   const failed = queries.find((query) => query.isError);
   if (failed) {
     return (
@@ -196,14 +205,18 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
       />
     );
   }
-  if (!summary.data || !stock.data || !batches.data || !disposals.data || !field.data) {
+  if (!stock.data || !batches.data || !disposals.data || summary.isPending || field.isPending) {
     return <ListSkeleton rows={6} />;
   }
 
-  const figures = summary.data;
-  const categoryFigures = figures.categories.find((item) => item.category === category);
-  // A picked category the summary has no figures for shows no counts, never the farm total.
-  const stateCounts = category ? (categoryFigures?.states ?? null) : figures.states;
+  const figures = summary.data ?? null;
+  const fieldData = field.data ?? [];
+  const categoryFigures = figures?.categories.find((item) => item.category === category);
+  // A picked category the summary has no figures for shows no counts, never the farm total; a failed field read leaves
+  // its count «—».
+  const summaryCounts = category ? (categoryFigures?.states ?? null) : (figures?.states ?? null);
+  const stateCounts =
+    summaryCounts && field.isError ? { ...summaryCounts, IN_FIELD: null } : summaryCounts;
   const showsFieldState = !category || !NO_FIELD_STATE.includes(category);
 
   const priceText = (price: number | null | undefined, unit?: string) => {
@@ -213,20 +226,38 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
       ? t('materials.stock.perUnit', { price: formatMoney(price), unit })
       : formatMoney(price);
   };
+  // «{orchard} anbarı»: the row's farm under «Bütün bağlar», else the picked one; no farm known «—».
+  const storePlace = (material: StockRow) => {
+    const farm = material.farmName ?? farms.find((item) => item.id === material.farmId)?.name;
+    return farm ? t('materials.stock.storePlace', { farm }) : '—';
+  };
+  const batchLabel = (batch: MaterialBatch, material: StockRow) => {
+    const date = formatDate(batch.receivedOn);
+    switch (batch.source) {
+      // An opening batch is its place, without the date (owner Q171 a, P:9559).
+      case 'OPENING':
+        return storePlace(material);
+      case 'STOCKTAKE':
+        return t('materials.stock.stocktakeLine', { date });
+      // (mock, BR-41) an orphan field record back in the store.
+      case 'FIELD':
+        return t('materials.stock.line', { name: storePlace(material), date });
+      default:
+        return t('materials.stock.line', { name: batch.docNo ?? '—', date });
+    }
+  };
+  const batchIds = new Set(batches.data.map((batch) => batch.materialId));
   const batchLines = (material: StockRow): StockLine[] =>
     batches.data
-      .filter((batch) => batch.materialId === material.materialId)
+      .filter((batch) => batch.materialId === material.materialId && batch.inStockMilli > 0)
       .map((batch) => ({
         id: batch.id,
-        // An imported opening batch has no date: its line is its place «{orchard} anbarı» (owner Q171 a, P:9559).
-        label:
-          batch.receivedOn === null
-            ? batch.docNo
-            : t('materials.stock.line', { name: batch.docNo, date: formatDate(batch.receivedOn) }),
-        price: priceText(batch.effectivePrice, batch.unit),
-        qty: formatQuantity(batch.inStockMilli, batch.unit),
+        label: batchLabel(batch, material),
+        // The late price (the BR-56 extra) when sent, else the batch's own; «—» unpriced.
+        price: priceText(batch.effectivePrice ?? batch.unitPrice, material.unit),
+        qty: formatQuantity(batch.inStockMilli, material.unit),
         // The search reads the record's place too, «{orchard} anbarı» (P:10282, AN-277).
-        match: batch.place,
+        ...(batch.place ? { match: batch.place } : {}),
       }));
   // P:2996-2998, P:13866: a move's place is its reason and its price the unit price; a Ziyan line names its source
   // and has no price (AN-166). One row per line as the backend returns it (owner Q40 a, gate G-2).
@@ -245,8 +276,8 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
                   : t('materials.stock.placeStock'),
               })
             : item.reason,
-        price: priceText(item.origin === 'WRITE_OFF' ? null : item.unitPrice, item.unit),
-        qty: formatQuantity(item.quantityMilli, item.unit),
+        price: priceText(item.origin === 'WRITE_OFF' ? null : item.unitPrice, material.unit),
+        qty: formatQuantity(item.quantityMilli, material.unit),
       }));
 
   // Search is the prototype's client filter (P:10127): the stock read has no text parameter (PMt:42, AN-80). A
@@ -266,7 +297,7 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
   const fieldGroupRows = (): StockMaterialRow[] =>
     category && category !== 'INVENTORY'
       ? []
-      : field.data.map((row) => ({
+      : fieldData.map((row) => ({
           id: row.id,
           name: row.name,
           farmName: row.farmName ?? null,
@@ -297,13 +328,19 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
     .map((state) => {
       if (state === 'IN_FIELD') return { state, rows: fieldGroupRows().filter(matches) };
       const rows = stock.data
-        // «Anbarda» keeps a material at 0 that has had a batch, so a count can start (P:10282, owner Q399 a, AN-276).
-        .filter((row) => (state === 'IN_STOCK' ? row.hasBatches : row.unusableMilli > 0))
+        // «Anbarda» keeps a material at 0 that has had a batch, so a count can start (P:10282, owner Q399 a): the
+        // BR-56 extra, else a batch of it in the batch read (AN-276).
+        .filter((row) =>
+          state === 'IN_STOCK'
+            ? (row.hasBatches ?? batchIds.has(row.materialId))
+            : row.unusableMilli > 0,
+        )
+        // A row the catalogue does not name has no category: «Hamısı» only (AN-79).
         .filter((row) => !category || row.category === category)
         .map((row): StockMaterialRow => ({
           id: row.materialId,
           name: row.materialName,
-          farmName: row.farmName ?? null,
+          farmName: row.farmName,
           total: formatQuantity(
             state === 'IN_STOCK' ? row.inStockMilli : row.unusableMilli,
             row.unit,
@@ -320,9 +357,9 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
   const shownLines = (rows: StockMaterialRow[]) =>
     rows.reduce((sum, row) => sum + row.lines.length, 0);
   const searchCount = shownGroups.reduce((sum, group) => sum + shownLines(group.rows), 0);
-  const unpricedCount = figures.unpricedBatchCount ?? 0;
+  const unpricedCount = figures?.unpricedBatchCount ?? 0;
   // The banner counts the field too (P:11941-11943, AN-172); a backend without it falls back to the strip's count.
-  const pricelessCount = figures.pricelessCount ?? unpricedCount;
+  const pricelessCount = figures?.pricelessCount ?? unpricedCount;
   const stockById = new Map(stock.data.map((row) => [row.materialId, row]));
   const counting = countOpenedOn
     ? (stockById.get(countOpenedOn.materialId) ?? countOpenedOn)
@@ -363,7 +400,7 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
     <>
       <div className="mb-4 grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-3">
         {CATEGORIES.map(({ id, icon, accent }) => {
-          const item = figures.categories.find((entry) => entry.category === id);
+          const item = figures?.categories.find((entry) => entry.category === id);
           const value = item?.valueInStock;
           const isActive = category === id;
           return (
@@ -385,10 +422,13 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
                     {t(`materials.stock.categories.${id}.label`)}
                   </span>
                   <span className="block text-caption text-subtle">
-                    {t('materials.stock.recordsOf', {
-                      count: item?.count ?? 0,
-                      description: t(`materials.stock.categories.${id}.description`),
-                    })}
+                    {/* No summary (BR-56): the description without a count. */}
+                    {figures
+                      ? t('materials.stock.recordsOf', {
+                          count: item?.count ?? 0,
+                          description: t(`materials.stock.categories.${id}.description`),
+                        })
+                      : t(`materials.stock.categories.${id}.description`)}
                   </span>
                 </span>
               </span>
@@ -399,7 +439,7 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
           );
         })}
         {MACHINE_CARDS.map(({ id, icon, accent }) => {
-          const item = figures.machines.find((entry) => entry.class === id);
+          const item = figures?.machines.find((entry) => entry.class === id);
           const total = item?.purchaseTotal;
           const isActive = machine === id;
           return (
@@ -422,10 +462,12 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
                     {t(`materials.stock.categories.${id}.label`)}
                   </span>
                   <span className="block text-caption text-subtle">
-                    {t('materials.stock.machinesOf', {
-                      count: item?.count ?? 0,
-                      description: t(`materials.stock.categories.${id}.description`),
-                    })}
+                    {figures
+                      ? t('materials.stock.machinesOf', {
+                          count: item?.count ?? 0,
+                          description: t(`materials.stock.categories.${id}.description`),
+                        })
+                      : t(`materials.stock.categories.${id}.description`)}
                   </span>
                 </span>
               </span>
@@ -441,7 +483,7 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
         <MachineMirror farmId={farmId} machineClass={machine} />
       ) : (
         <>
-          {figures.valueInStock !== null && figures.valueInStock !== undefined && (
+          {figures?.valueInStock !== null && figures?.valueInStock !== undefined && (
             <div className="mb-[14px] flex flex-wrap items-center gap-[10px] rounded-card-sm border border-border bg-surface px-4 py-3">
               <Banknote aria-hidden className="size-4 shrink-0 text-brand-600" />
               <span className="text-body font-bold text-ink">{t('materials.stock.value')}</span>

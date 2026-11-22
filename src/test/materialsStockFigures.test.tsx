@@ -80,7 +80,8 @@ test('I-4, I-5, I-7: Yararsız lines name their place and show the unit price; a
   // Gate G-2: one row per line as the backend returns it (owner Q40 a): no frontend merge or sum.
   expect(unusable.getAllByText('Sınıb')).toHaveLength(2);
   expect(plain(unusable.getAllByText('Sınıb')[0]!.parentElement?.textContent)).toBe(
-    `Sınıb${plain(formatMoney(700))}/ədəd2 ədəd`,
+    // BW8h1: the unit is the unit row's short, «əd» for a piece.
+    `Sınıb${plain(formatMoney(700))}/əd2 əd`,
   );
   expect(line('Yolda qırıldı')).toContain('—');
   expect(line('Ziyan — Avtokar dasiyarken qirildi · 04.08.2026 · anbar')).toContain('—');

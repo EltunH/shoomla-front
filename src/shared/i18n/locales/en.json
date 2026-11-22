@@ -2955,6 +2955,8 @@
       "search": "search by material, place or price…",
       "searchNoMoney": "search by material or place…",
       "line": "{{name}} · {{date}}",
+      "storePlace": "{{farm}} store",
+      "stocktakeLine": "Count · {{date}}",
       "perUnit": "{{price}}/{{unit}}",
       "footNote": "Material not marked as unusable still shows as available — the stock check will not match. Looking at the stock, the {{Term}} level is enough; a specific row shows its full material list.",
       "mirror": {

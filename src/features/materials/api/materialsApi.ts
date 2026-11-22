@@ -1,4 +1,12 @@
-import { apiAllPages, apiRequest, farmScopeQuery, queryRoots, signalOption } from '@/shared/api';
+import { materialCategory, readUnits, type Unit } from '@/features/registry';
+import {
+  apiAllPages,
+  apiRequest,
+  farmScopeQuery,
+  isApiError,
+  queryRoots,
+  signalOption,
+} from '@/shared/api';
 import {
   catalogMaterialSchema,
   disposalSchema,
@@ -28,6 +36,8 @@ import type {
   StocktakePreviewRequest,
   StocktakeRequest,
   CreateTransferRequest,
+  MaterialCategory,
+  StockLineDto,
   TransferPreviewRequest,
 } from '../types';
 
@@ -47,8 +57,52 @@ function batchQuery(farmId: FarmScope, filters: BatchFilters): Record<string, st
   const query: Record<string, string> = farmScopeQuery(farmId);
   if (filters.materialId) query.materialId = filters.materialId;
   if (filters.unpriced) query.unpriced = 'true';
-  if (filters.state) query.state = filters.state;
   return query;
+}
+
+/** A list the role may not read (403) joins as empty; any other failure fails the read. */
+const emptyOn403 = (error: unknown): never[] => {
+  if (isApiError(error) && error.status === 403) return [];
+  throw error;
+};
+
+/** A stock row with its joins before the labels (`useStockQuery` names it in the UI language). */
+export type JoinedStockLine = StockLineDto & {
+  unitRow: Unit | null;
+  category: MaterialCategory | null;
+  /** The catalogue row's farm; null when the catalogue does not list the material. */
+  farmId: string | null;
+};
+
+/**
+ * The stock rows with their joins (BW8h1): the unit row by `unitId` from the organisation's units, the category and the
+ * farm from the farms' catalogue rows (AN-79, D-h4; `farmIds` = the farm, or every farm under «Bütün bağlar»).
+ */
+async function readStock(
+  farmId: FarmScope,
+  farmIds: readonly string[],
+  signal?: AbortSignal,
+): Promise<JoinedStockLine[]> {
+  const [rows, units, catalog] = await Promise.all([
+    apiAllPages('/materials/stock', stockRowSchema, farmScopeQuery(farmId), signal),
+    readUnits(signal).catch(emptyOn403),
+    Promise.all(
+      farmIds.map((id) =>
+        apiAllPages('/materials/catalog', catalogMaterialSchema, { farmId: id }, signal),
+      ),
+    )
+      .then((lists) => lists.flat())
+      .catch(emptyOn403),
+  ]);
+  return rows.map((row) => {
+    const material = catalog.find((item) => item.id === row.materialId);
+    return {
+      ...row,
+      unitRow: units.find((unit) => unit.id === row.unitId) ?? null,
+      category: material ? materialCategory(material) : null,
+      farmId: material?.farmId ?? null,
+    };
+  });
 }
 
 export const materialKeys = {
@@ -76,8 +130,10 @@ export const materialKeys = {
 export const materialsApi = {
   catalog: (farmId: string, signal?: AbortSignal) =>
     apiAllPages('/materials/catalog', catalogMaterialSchema, { farmId }, signal),
+  /** The rows as the backend sends them. */
   stock: (farmId: FarmScope, signal?: AbortSignal) =>
     apiAllPages('/materials/stock', stockRowSchema, farmScopeQuery(farmId), signal),
+  stockRows: readStock,
   /** «Sahədə işlək» records (AN-87, inferred path). */
   field: (farmId: FarmScope, signal?: AbortSignal) =>
     apiAllPages('/materials/field', fieldRowSchema, farmScopeQuery(farmId), signal),
@@ -112,7 +168,7 @@ export const materialsApi = {
       method: 'POST',
       body: { quantityMilli, ...extra },
     }),
-  /** Card and strip figures (AN-78, inferred path). */
+  /** Card and strip figures (AN-78, inferred path; pending BR-56): a failed read leaves «—». */
   summary: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/materials/stock-summary', stockSummarySchema, {
       query: farmScopeQuery(farmId),

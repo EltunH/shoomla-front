@@ -114,11 +114,12 @@ describe('«Anbarda» at 0 (Q399 a)', () => {
     signInAs('sahib@shoomla.az');
     configureApiAuth(createSessionBridge(() => undefined));
     const rows = await materialsApi.stock('f2');
-    expect(rows.find((row) => row.materialName === 'Anker')).toMatchObject({
+    // BW8h1: the DTO names a base material by its `systemKey`; `hasBatches` is the BR-56 extra.
+    expect(rows.find((row) => row.systemKey === 'ANCHOR')).toMatchObject({
       inStockMilli: 0,
       hasBatches: true,
     });
-    expect(rows.find((row) => row.materialName === 'Tros')).toMatchObject({ hasBatches: false });
+    expect(rows.find((row) => row.systemKey === 'CABLE')).toMatchObject({ hasBatches: false });
   });
 
   test('Z-1 Z-2: Şamaxı «Anker» at 0 with «Sayım», no «Transfer», no line; a never-stocked one is not listed', async () => {
@@ -130,7 +131,7 @@ describe('«Anbarda» at 0 (Q399 a)', () => {
     );
     const anker = stock.getByRole('button', { name: /^Anker/ });
     const row = anker.parentElement!;
-    expect(plain(row.textContent)).toMatch(/^Anker0 yer.*0 ədəd$/);
+    expect(plain(row.textContent)).toMatch(/^Anker0 yer.*0 əd$/);
     expect(within(row).getByRole('button', { name: t('materials.stock.count') })).toBeVisible();
     expect(within(row).queryByRole('button', { name: t('materials.stock.transfer') })).toBeNull();
     // Topaz has stock: its row keeps «Transfer».

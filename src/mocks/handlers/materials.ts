@@ -11,6 +11,7 @@ import { EMPLOYEES } from '../fieldWork';
 import {
   lineValue,
   MATERIALS,
+  materialApiName,
   materialOf,
   stockRows,
   stockSummary,
@@ -25,10 +26,12 @@ import { parcelFigures, parcelRows } from '../land';
 import { MACHINES } from '../machinery';
 import { VARIETIES, withCounts } from '../plantings';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
+import { unitTexts } from '../units';
 
 // Mock of /v1/materials, /v1/purchases and /v1/stock-disposals following backend 3.07 / PLAN-materials
 // (MATERIALS_SPEC section 4), plus the stock summary and purchase preview the backend does not have yet (AN-78,
-// AN-81). The batches read is also the field-work complete modal's (`state=IN_STOCK`, AN-61).
+// AN-81). The stock, batch and disposal reads answer the openapi DTOs plus the BR-56 / BR-05 extras (BW8h1); the
+// batches read is also the field-work complete modal's (no state filter, D-h5).
 const v1 = `${env.apiBaseUrl}/v1`;
 /** MATERIALS read: Operator is READ_ONLY and gets no money (PMt:13, PMt:47); disposals read (inferred). */
 export const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'OPERATOR', 'VIEWER'];
@@ -97,6 +100,44 @@ const transferBody = transferPreviewBody.extend({
 });
 
 const params = (request: Request) => new URL(request.url).searchParams;
+
+/** The unit row a record's text names (mock `units.ts` `unitTexts`), as the catalogue answers it. */
+const unitIdOf = (text: string) =>
+  db.units.find((unit) => unitTexts(unit).includes(text))?.id ?? '';
+
+/** The batch as `BatchResponseDTO` plus the BR-56 extras the stock lines and the field-work picker read (D-h5). */
+function batchView(item: BatchRow, money: boolean, place: string) {
+  const isDocument = item.source === 'PURCHASE' || item.source === 'TRANSFER';
+  return {
+    id: item.id,
+    materialId: item.materialId,
+    // The backend dates an opening batch its import day (opening-stock-import.service.ts:67-70).
+    receivedOn: item.receivedOn ?? todayIso(),
+    source: item.source === 'IMPORT' ? ('OPENING' as const) : item.source,
+    purchaseId: db.purchases.find((purchase) => purchase.batchId === item.id)?.id ?? null,
+    docNo: isDocument ? item.docNo : null,
+    inStockMilli: item.inStockMilli,
+    unusableMilli: item.unusableMilli,
+    // Which batches lack a price is money: roles without finance read see none (gate G-4).
+    unpriced: money && item.unpriced,
+    // Money keys are left out without the finance read (openapi §4.5.1).
+    ...(money
+      ? {
+          unitPrice: item.unitPrice,
+          valueInStock:
+            item.effectivePrice === null ? null : lineValue(item.inStockMilli, item.effectivePrice),
+        }
+      : {}),
+    materialName: item.materialName,
+    unit: item.unit,
+    effectivePrice: money ? item.effectivePrice : null,
+    isSeedling: item.isSeedling,
+    // The store category (AN-79) rides with each batch: the fertigation list and its default line read it.
+    category: materialOf(item.materialId)?.category ?? null,
+    place,
+    ...(item.lockedBy === undefined ? {} : { lockedBy: item.lockedBy }),
+  };
+}
 
 /** The farm kassa now, derived from the finance mock's records (FN-c); a purchase moves it by being recorded. */
 const kassaOf = (farmId: string) =>
@@ -673,13 +714,27 @@ export const materialsHandlers = [
     if (denied) return denied;
     const isAllFarms = !askedFarmId(request);
     const money = seesMoney(request);
+    // `StockLineResponseDTO` (BW8h1) plus `hasBatches` (BR-56, AN-276) and `farmName` on `farmId=all` (BR-05).
     return paged(
       farmsOf(request).flatMap((farm) =>
-        stockRows(farm.id, db.stockBatches).map((row) => ({
-          ...row,
-          ...(isAllFarms ? { farmName: farm.name } : {}),
-          ...(money ? {} : { valueInStock: null, unpricedBatchCount: null }),
-        })),
+        stockRows(farm.id, db.stockBatches).map((row) => {
+          const material = materialOf(row.materialId);
+          return {
+            materialId: row.materialId,
+            name: material ? materialApiName(material) : row.materialName,
+            systemKey: material?.systemKey ?? null,
+            unitId: unitIdOf(row.unit),
+            active: material?.active ?? true,
+            inStockMilli: row.inStockMilli,
+            unusableMilli: row.unusableMilli,
+            minQuantityMilli: material?.minStockMilli ?? null,
+            belowMinimum: row.belowMinimum,
+            unpricedBatchCount: row.unpricedBatchCount,
+            ...(money ? { valueInStock: row.valueInStock } : {}),
+            hasBatches: row.hasBatches,
+            ...(isAllFarms ? { farmName: farm.name } : {}),
+          };
+        }),
       ),
       request,
     );
@@ -954,31 +1009,28 @@ export const materialsHandlers = [
     const denied = await guard(request, READERS);
     if (denied) return denied;
     const query = params(request);
-    const farmIds = farmsOf(request).map((farm) => farm.id);
+    const farms = farmsOf(request);
+    const farmIds = farms.map((farm) => farm.id);
     const materialId = query.get('materialId');
-    const state = query.get('state');
     const isUnpricedOnly = query.get('unpriced') === 'true';
     const money = seesMoney(request);
+    // No state filter (openapi): spent batches are listed too (stock.repo.ts:79-97, BW8h1 D-h5).
     return paged(
       db.stockBatches
         .filter(
           (item) =>
             farmIds.includes(item.farmId) && (!materialId || item.materialId === materialId),
         )
-        // Spent unpriced batches stay in the bulk price list (PMt:43, Q46); a state keeps the batches holding it.
-        // Which batches lack a price is money: roles without finance read get the filter ignored.
+        // Spent unpriced batches stay in the bulk price list (PMt:43, Q46). Which batches lack a price is money: roles
+        // without finance read get the filter ignored.
         .filter((item) => !isUnpricedOnly || !money || item.unpriced)
-        .filter((item) => state !== 'IN_STOCK' || item.inStockMilli > 0)
-        .filter((item) => state !== 'UNUSABLE' || item.unusableMilli > 0)
-        // The store category (AN-79) rides with each batch: the fertigation list and its default line read it.
-        .map((item) => ({
-          ...item,
-          category: materialOf(item.materialId)?.category ?? null,
-          // A batch lies in its orchard's store (AN-277); field rows are AN-172.
-          place: `${farmsOf(request).find((farm) => farm.id === item.farmId)?.name ?? ''} anbarı`,
-        }))
+        // A batch lies in its orchard's store (AN-277); field rows are AN-172.
         .map((item) =>
-          money ? item : { ...item, effectivePrice: null, unitPrice: null, unpriced: false },
+          batchView(
+            item,
+            money,
+            `${farms.find((farm) => farm.id === item.farmId)?.name ?? ''} anbarı`,
+          ),
         ),
       request,
     );
@@ -997,8 +1049,27 @@ export const materialsHandlers = [
           (a, b) =>
             a.businessDate.localeCompare(b.businessDate) || a.createdAt.localeCompare(b.createdAt),
         )
-        // The unit price is money like the value (R-63, gate G-4).
-        .map((item) => (money ? item : { ...item, value: null, unitPrice: null })),
+        // `DisposalResponseDTO` (BW8h1) plus the AN-166 extras; the value keys and the unit price are money (R-63,
+        // gate G-4): left out without the finance read.
+        .map((item) => ({
+          id: item.id,
+          farmId: item.farmId,
+          businessDate: item.businessDate,
+          materialId: item.materialId,
+          quantityMilli: item.quantityMilli,
+          reason: item.reason,
+          unpricedBatchCount: item.value === null ? 1 : 0,
+          ...(money
+            ? {
+                ...(item.value === null ? {} : { derivedValue: item.value }),
+                valueOverride: null,
+              }
+            : {}),
+          createdAt: item.createdAt,
+          origin: item.origin,
+          parcelName: item.parcelName,
+          ...(money ? { unitPrice: item.unitPrice } : {}),
+        })),
       request,
     );
   }),

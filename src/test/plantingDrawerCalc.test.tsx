@@ -241,7 +241,8 @@ test('after a NEW save the materials stock shows the saplings gone (stock read r
   const { user, router } = renderApp(MODULE_PATHS.materials);
   const seedlingRow = async () =>
     (await screen.findByRole('button', { name: /^Alma tingi/ })).parentElement?.textContent ?? '';
-  expect((await seedlingRow()).replace(/\s/g, ' ')).toContain('200 ədəd');
+  // BW8h1: the stock unit is the unit row's short («əd» for a piece).
+  expect((await seedlingRow()).replace(/\s/g, ' ')).toContain('200 əd');
 
   await router.navigate(MODULE_PATHS.plantings);
   await screen.findByRole('heading', { name: t('plantings.list.title', BASE_TERMS) });
@@ -253,9 +254,7 @@ test('after a NEW save the materials stock shows the saplings gone (stock read r
   expect(await screen.findByText(d('saved'))).toBeInTheDocument();
 
   await router.navigate(MODULE_PATHS.materials);
-  await waitFor(async () =>
-    expect((await seedlingRow()).replace(/\s/g, ' ')).toContain('198 ədəd'),
-  );
+  await waitFor(async () => expect((await seedlingRow()).replace(/\s/g, ' ')).toContain('198 əd'));
 });
 
 test('a failed preview read shows «—» in the figures, the form stays usable', async () => {

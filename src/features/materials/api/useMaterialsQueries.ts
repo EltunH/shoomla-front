@@ -1,14 +1,16 @@
 import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { materialName } from '@/features/registry';
+import { useCurrentUser } from '@/features/auth';
+import { materialName, unitShort, unitStoredText } from '@/features/registry';
 import type {
   BatchFilters,
   PurchasePreviewRequest,
+  StockRow,
   StocktakePreviewRequest,
   TransferPreviewRequest,
 } from '../types';
-import { materialKeys, materialsApi } from './materialsApi';
+import { materialKeys, materialsApi, type JoinedStockLine } from './materialsApi';
 
 // `farmId` null = «Bütün bağlar»: the org-wide answers (owner Q47 b, AN-92), view only.
 
@@ -32,11 +34,33 @@ export function useCatalogQuery(farmId: string, enabled = true) {
   });
 }
 
-/** `enabled: false` keeps a closed picker from reading (null is «Bütün bağlar», not «nothing»). */
+/**
+ * The stock rows for the readers (BW8h1): a base material by its label, the unit by its short, following a language
+ * switch through `select`; under «Bütün bağlar» each row names its farm (the BR-05 extra, else the catalogue's farm).
+ * `enabled: false` keeps a closed picker from reading (null is «Bütün bağlar», not «nothing»).
+ */
 export function useStockQuery(farmId: string | null, enabled = true) {
+  const { t } = useTranslation();
+  const { farms } = useCurrentUser();
+  const select = useCallback(
+    (rows: JoinedStockLine[]): StockRow[] =>
+      rows.map(({ name, unitRow, farmName, farmId: ownFarm, ...row }) => ({
+        ...row,
+        materialName: materialName({ systemKey: row.systemKey, name }, t),
+        unit: unitRow ? unitShort(unitRow, t) : '',
+        storedUnit: unitRow ? unitStoredText(unitRow) : '',
+        farmId: farmId ?? ownFarm,
+        farmName: farmId
+          ? null
+          : (farmName ?? farms.find((farm) => farm.id === ownFarm)?.name ?? null),
+      })),
+    [t, farms, farmId],
+  );
   return useQuery({
     queryKey: materialKeys.stock(farmId),
-    queryFn: ({ signal }) => materialsApi.stock(farmId, signal),
+    queryFn: ({ signal }) =>
+      materialsApi.stockRows(farmId, farmId ? [farmId] : farms.map((farm) => farm.id), signal),
+    select,
     enabled,
   });
 }

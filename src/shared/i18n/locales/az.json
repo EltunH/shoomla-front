@@ -2955,6 +2955,8 @@
       "search": "material, yer və ya qiymətə görə axtar…",
       "searchNoMoney": "material və ya yerə görə axtar…",
       "line": "{{name}} · {{date}}",
+      "storePlace": "{{farm}} anbarı",
+      "stocktakeLine": "Sayım · {{date}}",
       "perUnit": "{{price}}/{{unit}}",
       "footNote": "Yararsız kimi işarələnməyən material sistemdə mövcud görünür — anbar yoxlamasında uyğunsuzluq yaranar. Anbara baxılarkən {{term}} səviyyəsi yetərlidir; konkret cərgədə onun tam material siyahısı görünür.",
       "mirror": {

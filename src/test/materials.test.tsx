@@ -73,11 +73,11 @@ test('stock, summary, batches, disposals and purchases answer in the schema shap
   const stock = await materialsApi.stock('f1');
   const topaz = stock.find((row) => row.materialId === 'mat-f1-topaz');
   // 2,5 L × 48 ₼ + 5 L × 52 ₼, valued by the backend per batch.
-  expect(topaz).toMatchObject({
-    inStockMilli: 7_500,
-    valueInStock: 38_000,
-    category: 'AGROCHEMICAL',
-  });
+  expect(topaz).toMatchObject({ inStockMilli: 7_500, valueInStock: 38_000 });
+  // BW8h1: the category is the catalogue row's (AN-79), joined for the readers.
+  expect(
+    (await materialsApi.stockRows('f1', ['f1'])).find((row) => row.materialId === 'mat-f1-topaz'),
+  ).toMatchObject({ category: 'AGROCHEMICAL' });
   expect(stock.find((row) => row.materialId === 'mat-f1-post')).toMatchObject({
     unusableMilli: 35_000,
     unpricedBatchCount: 1,
@@ -99,7 +99,9 @@ test('stock, summary, batches, disposals and purchases answer in the schema shap
   ]);
 
   const disposals = await materialsApi.disposals('f2');
-  expect(disposals).toMatchObject([{ reason: 'Korlandı', quantityMilli: 80_000, value: 6_800 }]);
+  expect(disposals).toMatchObject([
+    { reason: 'Korlandı', quantityMilli: 80_000, derivedValue: 6_800 },
+  ]);
 
   const purchases = await apiPage('/purchases', purchaseSchema, { query: { farmId: 'f1' } });
   expect(purchases.items.find((item) => item.docNo === 'MA-006')).toMatchObject({
@@ -174,10 +176,8 @@ test('Operator answers carry no money and no purchases', async () => {
   apiAs('operator@shoomla.az');
   const stock = await materialsApi.stock('f1');
   expect(stock.length).toBeGreaterThan(0);
-  for (const row of stock) {
-    expect(row.valueInStock ?? null).toBeNull();
-    expect(row.unpricedBatchCount ?? null).toBeNull();
-  }
+  // BW8h1: the money key is left out (openapi); `unpricedBatchCount` is a DTO count every reader gets (not shown).
+  for (const row of stock) expect(row).not.toHaveProperty('valueInStock');
   const summary = await materialsApi.summary('f1');
   expect(summary.valueInStock ?? null).toBeNull();
   expect(summary.categories.every((item) => (item.valueInStock ?? null) === null)).toBe(true);
@@ -189,7 +189,9 @@ test('Operator answers carry no money and no purchases', async () => {
     expect(batch.unitPrice ?? null).toBeNull();
   }
   const disposals = await materialsApi.disposals('f1');
-  expect(disposals.every((item) => (item.value ?? null) === null)).toBe(true);
+  expect(
+    disposals.every((item) => item.derivedValue === undefined && item.valueOverride === undefined),
+  ).toBe(true);
   await expect(
     apiPage('/purchases', purchaseSchema, { query: { farmId: 'f1' } }),
   ).rejects.toMatchObject({ status: 403 });
@@ -650,7 +652,7 @@ test('bulk price: the backend list, a typed price saved, the banner count from t
   ).toBeVisible();
   const save = dialog.getByRole('button', { name: t('materials.bulkPrice.save') });
   expect(save).toBeDisabled();
-  await user.type(priceInput(dialog, 'Karbamid', urea.docNo), '1,2');
+  await user.type(priceInput(dialog, 'Karbamid', urea.docNo ?? ''), '1,2');
   expect(save).toBeEnabled();
   await user.click(save);
   expect(await screen.findByText(t('materials.bulkPrice.saved', { count: 1 }))).toBeVisible();
@@ -680,6 +682,7 @@ test('bulk price: a spent batch shows 0 and a locked one blocks the save with no
         isSeedling: false,
         unitPrice: null,
         source: 'PURCHASE',
+        purchaseId: null,
         place: 'Quba Bağı anbarı',
         unusableMilli: 0,
       };
@@ -738,7 +741,7 @@ test('bulk price: a 423 R-52 at save says the period is closed and keeps the mod
   const { user, dialog, unpriced } = await openBulkPrice();
   const first = unpriced[0];
   if (!first) throw new Error('no unpriced seed batch');
-  await user.type(priceInput(dialog, first.materialName, first.docNo), '3');
+  await user.type(priceInput(dialog, first.materialName ?? '', first.docNo ?? ''), '3');
   await user.click(dialog.getByRole('button', { name: t('materials.bulkPrice.save') }));
   expect(await screen.findByText(t('materials.bulkPrice.lockedNow'))).toBeVisible();
   expect(screen.getByRole('dialog')).toBeInTheDocument();
@@ -994,7 +997,7 @@ test('transfer: the FIFO split, value and debt come from the preview; save moves
   ).toBeVisible();
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   const topaz = async (farmId: string) =>
-    (await materialsApi.stock(farmId)).find((row) => row.materialName === 'Topaz 100 EC');
+    (await materialsApi.stock(farmId)).find((row) => row.name === 'Topaz 100 EC');
   expect((await topaz('f1'))?.inStockMilli).toBe(4_500);
   expect((await topaz('f2'))?.inStockMilli).toBe(4_000);
   const arrived = await materialsApi.batches('f2', { materialId: 'mat-f2-topaz' });
@@ -1015,7 +1018,8 @@ test('transfer: unpriced batches write no debt and say so', async () => {
   const { user, dialog, quantity } = await openTransfer('Parsinka (stolba)');
   await user.type(quantity, '100');
   expect(await dialog.findByText(t('materials.transfer.noDebt'))).toBeVisible();
-  expect(dialog.getByText(t('materials.transfer.unpriced', { qty: '100 ədəd' }))).toBeVisible();
+  // BW8h1: the unit is the unit row's short (`unitId`), «əd» for a piece.
+  expect(dialog.getByText(t('materials.transfer.unpriced', { qty: '100 əd' }))).toBeVisible();
 });
 
 test('transfer: a material missing from the receiving catalogue is blamed on «Haraya»', async () => {
@@ -1269,7 +1273,7 @@ describe('S4 request buttons', () => {
     const posts = recordRequests('POST', '/v1/price-overrides');
     const { user, dialog, unpriced } = await openBulkPrice();
     const urea = unpriced.find((batch) => batch.materialName === 'Karbamid')!;
-    await user.type(priceInput(dialog, 'Karbamid', urea.docNo), '1,2');
+    await user.type(priceInput(dialog, 'Karbamid', urea.docNo ?? ''), '1,2');
     const save = dialog.getByRole('button', { name: t('materials.bulkPrice.save') });
     await slowDoubleClick(save);
     expect(save).toHaveAttribute('aria-busy', 'true');

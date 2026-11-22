@@ -38,7 +38,9 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
   const lockedToast = (locked: MaterialBatch[]) =>
     toast.error(
       t('materials.bulkPrice.lockedError', {
-        list: locked.map((batch) => `${batch.materialName} (${lockText(batch) ?? ''})`).join(', '),
+        list: locked
+          .map((batch) => `${batch.materialName ?? '—'} (${lockText(batch) ?? ''})`)
+          .join(', '),
       }),
     );
 
@@ -113,16 +115,17 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
             >
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[12.5px] font-semibold text-ink">
-                  {batch.materialName}
+                  {batch.materialName ?? '—'}
                 </div>
                 <div className="tnum text-[11px] text-subtle">
                   {t('materials.bulkPrice.meta', {
                     // The record's place as the backend sends it (P:11947, AN-277).
-                    place: batch.place,
+                    // BW8h1: the place, name and unit are the mock's BR-56 extras («—» / none without them, BW8h2).
+                    place: batch.place ?? '—',
                     qty:
                       batch.inStockMilli > 0
-                        ? rawQuantity(batch.inStockMilli, batch.unit)
-                        : t('materials.bulkPrice.spent', { qty: rawQuantity(0, batch.unit) }),
+                        ? rawQuantity(batch.inStockMilli, batch.unit ?? '')
+                        : t('materials.bulkPrice.spent', { qty: rawQuantity(0, batch.unit ?? '') }),
                   })}
                   {lock && t('materials.bulkPrice.locked', { lock })}
                 </div>
@@ -133,8 +136,9 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
                 inputMode="decimal"
                 placeholder="0.00"
                 aria-label={t('materials.bulkPrice.priceOf', {
-                  name: batch.materialName,
-                  docNo: batch.docNo,
+                  name: batch.materialName ?? '—',
+                  // An opening batch has no document (BW8h1): its place, as the old `docNo` text.
+                  docNo: batch.docNo ?? batch.place ?? '—',
                 })}
                 value={prices[batch.id] ?? ''}
                 onChange={(event) =>
@@ -143,7 +147,7 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
                 className="tnum w-[92px] flex-none rounded-[8px] border border-border bg-surface px-[9px] py-2 text-end text-[12.5px] text-ink outline-none focus-visible:border-brand-400 pointer-coarse:text-[16px]"
               />
               <span className="w-14 flex-none text-[11px] text-subtle">
-                {t('materials.bulkPrice.unit', { unit: batch.unit })}
+                {t('materials.bulkPrice.unit', { unit: batch.unit ?? '' })}
               </span>
             </li>
           );
