@@ -1105,33 +1105,45 @@ export const cancelFormSchema = z.object({
   reason: z.string().trim().min(3, { error: VALIDATION_KEYS.reasonTooShort }),
 });
 
-// ---- Attendance (N2, PF F-11, F-s..F-w). Names are (inferred) until openapi.json (AN-0, AN-60). ----
+// ---- Attendance (N2, PF F-11, F-s..F-w): openapi `AttendanceDayResponseDTO` / `AttendanceResponseDTO` (BW8g5). ----
 
 export const attendanceStatusSchema = z.enum(['CONFIRMED', 'PENDING']);
 
-/** Daily crews of an attendance day: unnamed, category + gender + count (PF F-s `crews jsonb`). */
+/** Daily crews of an attendance day: unnamed, category + gender (null: none chosen) + count (PF F-s `crews jsonb`). */
 export const attendanceCrewSchema = z.object({
   categoryId: z.string(),
-  gender: genderSchema,
+  gender: genderSchema.nullable(),
   count: z.number().int(),
 });
 
-/** `GET /v1/attendance-days`: one (farm, day) record; a re-write is a correction, a past day by non-Sahib = PENDING. */
-export const attendanceDaySchema = z.object({
+/**
+ * `GET /v1/attendance-days`: one (farm, day) record; a re-write is a correction, a past day by non-Sahib = PENDING.
+ * The backend row plus the mock's extras: the names the record stored (BR-22, AN-280), the writer (the backend has
+ * none, AN-298) and the approver's name (the backend has the id only, AN-299); absent they read null («—»).
+ */
+const attendanceDayDtoSchema = z.object({
   id: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
   farmId: z.string(),
   day: z.string(),
   staffIds: z.array(z.string()),
   crews: z.array(attendanceCrewSchema),
-  /** Names of the day's staff and crew categories (AN-280). */
-  names: recordNamesSchema,
   note: z.string().nullable(),
   status: attendanceStatusSchema,
-  updatedByName: z.string(),
-  updatedAt: z.string(),
-  approvedByName: z.string().nullable(),
+  approvedBy: z.string().nullable(),
   approvedAt: z.string().nullable(),
-});
+  names: recordNamesSchema.optional(),
+  updatedByName: z.string().optional(),
+  approvedByName: z.string().nullable().optional(),
+}) satisfies z.ZodType<ApiSchemas['AttendanceDayResponseDTO']>;
+export const attendanceDaySchema = attendanceDayDtoSchema.transform(
+  ({ updatedByName, approvedByName, ...day }) => ({
+    ...day,
+    updatedByName: updatedByName ?? null,
+    approvedByName: approvedByName ?? null,
+  }),
+);
 
 const crewCountSchema = z.object({
   categoryId: z.string(),
@@ -1147,69 +1159,111 @@ const categoryGapSchema = z.object({
   difference: z.number().int(),
 });
 
+/** A line the person worked on (the BR-47 extra `lines`); the stored task name is the mock's BR-43 extra. */
+const staffLineSchema = z.object({
+  id: z.string(),
+  /** The line's orchard: under «Bütün bağlar» it names its task and kvartal (AN-151). */
+  farmId: z.string(),
+  docNo: z.string(),
+  businessDate: z.string(),
+  taskTypeId: z.string(),
+  taskName: z.string().nullable().optional(),
+  parcelId: z.string().nullable(),
+  parcelNo: z.number().int().nullable(),
+});
+
 /**
- * `GET /v1/work-entries/attendance?farmId&month`: the 3 cards, all derived by the backend (PF F-11). The joins with
- * the attendance days (came, unassigned, idle / over per category) are the prototype's (P:14430-14458) and are not
- * in the built report yet (AN-60).
+ * `GET /v1/work-entries/attendance?farmId&month` (openapi `AttendanceResponseDTO`): per monthly employee the days and
+ * the lines worked, per day-wage category and gender the head-days (`earned` left out without the finance read), per
+ * day the staff and crews at work. The joins with the attendance days (came, unassigned, idle / over), the names, the
+ * staff calendar and the line list are BR-47 extras (AN-60, AN-275; P:14430-14458): absent they are not shown or «—».
  */
-export const attendanceReportSchema = z.object({
+const attendanceReportDtoSchema = z.object({
   month: z.string(),
-  /** Names of every staff id and category id the report names (AN-280). */
-  names: recordNamesSchema,
   staff: z.array(
     z.object({
-      staffId: z.string(),
-      name: z.string(),
-      position: z.string().nullable(),
-      /** A driver shows «Sürücü» instead of the position (P:14539, AN-275). */
-      isDriver: z.boolean(),
-      /**
-       * Distinct days with a completed line as attendee or driver (one day with 3 lines = 1 day) and the number of
-       * lines, each once per person (owner Q395 a, AN-275).
-       */
-      workDays: z.number().int(),
-      workCount: z.number().int(),
-      cameDays: z.number().int(),
-      unassignedDays: z.number().int(),
-      /** Days of the month with a record: came (attendance) and / or worked (completed line). */
-      days: z.array(z.object({ day: z.string(), came: z.boolean(), worked: z.boolean() })),
-      entries: z.array(
-        z.object({
-          id: z.string(),
-          /** The line's orchard: under «Bütün bağlar» it names its task and kvartal (AN-151). */
-          farmId: z.string(),
-          docNo: z.string(),
-          businessDate: z.string(),
-          taskTypeId: z.string(),
-          /** The line's stored task name (R-25, owner Q249 a, AN-238). */
-          taskName: z.string(),
-          parcelId: z.string().nullable(),
-          parcelNo: z.number().int().nullable(),
-        }),
-      ),
+      employeeId: z.string(),
+      days: z.number().int(),
+      entries: z.number().int(),
+      name: z.string().optional(),
+      position: z.string().nullable().optional(),
+      isDriver: z.boolean().optional(),
+      cameDays: z.number().int().optional(),
+      unassignedDays: z.number().int().optional(),
+      dayMarks: z
+        .array(z.object({ day: z.string(), came: z.boolean(), worked: z.boolean() }))
+        .optional(),
+      lines: z.array(staffLineSchema).optional(),
     }),
   ),
-  /** Daily crews by category and gender: person-days and earned share (qepik; null when masked). */
-  crews: z.array(
+  dayWage: z.array(
     z.object({
       categoryId: z.string(),
       gender: genderSchema.nullable(),
-      personDays: z.number().int(),
-      earned: z.number().int().nullable(),
+      headDays: z.number().int(),
+      earned: z.number().int().optional(),
     }),
   ),
   days: z.array(
     z.object({
-      day: z.string(),
-      came: z.object({ staffIds: z.array(z.string()), crews: z.array(crewCountSchema) }).nullable(),
-      workedStaffIds: z.array(z.string()),
-      workedCrews: z.array(crewCountSchema),
-      unassignedStaffIds: z.array(z.string()),
-      idle: z.array(categoryGapSchema),
-      over: z.array(categoryGapSchema),
+      date: z.string(),
+      employeeIds: z.array(z.string()),
+      dayWage: z.array(
+        z.object({
+          categoryId: z.string(),
+          gender: genderSchema.nullable(),
+          heads: z.number().int(),
+        }),
+      ),
+      came: z
+        .object({ staffIds: z.array(z.string()), crews: z.array(crewCountSchema) })
+        .nullable()
+        .optional(),
+      unassignedStaffIds: z.array(z.string()).optional(),
+      idle: z.array(categoryGapSchema).optional(),
+      over: z.array(categoryGapSchema).optional(),
     }),
   ),
-});
+  /** Names of every staff id and category id the report names (AN-280). */
+  names: recordNamesSchema.optional(),
+}) satisfies z.ZodType<ApiSchemas['AttendanceResponseDTO']>;
+
+/** The sheet for the readers (their field names kept); a missing extra is null / empty, never a frontend figure. */
+export const attendanceReportSchema = attendanceReportDtoSchema.transform((report) => ({
+  month: report.month,
+  names: report.names,
+  staff: report.staff.map((row) => ({
+    staffId: row.employeeId,
+    /** The extras; absent, the employees list names the row (G5-13). */
+    name: row.name ?? null,
+    position: row.position,
+    isDriver: row.isDriver ?? null,
+    /** Distinct days with a completed line (one day with 3 lines = 1 day) and the lines (owner Q395 a, AN-275). */
+    workDays: row.days,
+    workCount: row.entries,
+    cameDays: row.cameDays ?? null,
+    unassignedDays: row.unassignedDays ?? null,
+    /** Days of the month with a record: came (attendance) and / or worked (completed line); null: not sent. */
+    days: row.dayMarks ?? null,
+    entries: row.lines?.map((line) => ({ ...line, taskName: line.taskName ?? null })) ?? null,
+  })),
+  /** Daily crews by category and gender: person-days and earned share (qepik; null when left out). */
+  crews: report.dayWage.map((row) => ({
+    categoryId: row.categoryId,
+    gender: row.gender,
+    personDays: row.headDays,
+    earned: row.earned ?? null,
+  })),
+  days: report.days.map((row) => ({
+    day: row.date,
+    came: row.came ?? null,
+    workedStaffIds: row.employeeIds,
+    workedCrews: row.dayWage.map(({ heads, ...crew }) => ({ ...crew, count: heads })),
+    unassignedStaffIds: row.unassignedStaffIds ?? [],
+    idle: row.idle ?? [],
+    over: row.over ?? [],
+  })),
+}));
 
 export const attendanceFormSchema = z.object({
   day: z.string().min(1, { error: VALIDATION_KEYS.required }),
@@ -1217,7 +1271,8 @@ export const attendanceFormSchema = z.object({
   crews: z.array(
     z.object({
       categoryId: z.string(),
-      gender: genderSchema,
+      /** null: a record written without a gender (openapi «Omitted: no gender chosen»). */
+      gender: genderSchema.nullable(),
       count: z
         .string()
         .trim()

@@ -1,5 +1,5 @@
 import i18n from 'i18next';
-import type { AttendanceDay, AttendanceReport } from '@/features/field-work';
+import type { ApiSchemas } from '@/shared/api/contract';
 import type { WorkEntryRecord as WorkEntry } from './fieldWork';
 import { todayIso } from '@/features/plantings';
 import { formatDate } from '@/shared/lib/format';
@@ -9,15 +9,59 @@ import { EMPLOYEES, recordNames, staffName, staffNameOf, WORKER_CATEGORIES } fro
 // N2 attendance days and the monthly sheet, reproduced for the mock only (PF F-11, F-s..F-u; prototype joins
 // P:14340-14458, AN-60). App code never computes these figures.
 
+/**
+ * A stored attendance day (the mock's own type, D-g1): the backend's fields plus what the mock keeps for its extras -
+ * the names the record took when written (AN-280), the writer's and the approver's names (AN-298, AN-299) and the
+ * approver's user id (`approvedBy` of the answer).
+ */
+export type AttendanceDayRecord = {
+  id: string;
+  farmId: string;
+  day: string;
+  staffIds: string[];
+  crews: { categoryId: string; gender: 'MALE' | 'FEMALE' | null; count: number }[];
+  names: Record<string, string>;
+  note: string | null;
+  status: 'CONFIRMED' | 'PENDING';
+  updatedByName: string;
+  updatedAt: string;
+  approvedByName: string | null;
+  approvedAt: string | null;
+  /** The approver's user id; a record a test writes without it answers null. */
+  approvedById?: string | null;
+  createdAt?: string;
+};
+
+/**
+ * The answer row: openapi `AttendanceDayResponseDTO` plus the mock extras `names`, `updatedByName`, `approvedByName`
+ * (BR-22 / AN-298 / AN-299; the backend has the approver's id only and no writer at all).
+ */
+export const servedDay = (record: AttendanceDayRecord) => ({
+  id: record.id,
+  createdAt: record.createdAt ?? record.updatedAt,
+  updatedAt: record.updatedAt,
+  farmId: record.farmId,
+  day: record.day,
+  staffIds: record.staffIds,
+  crews: record.crews,
+  note: record.note,
+  status: record.status,
+  approvedBy: record.approvedById ?? null,
+  approvedAt: record.approvedAt,
+  names: record.names,
+  updatedByName: record.updatedByName,
+  approvedByName: record.approvedByName,
+});
+
 const category = (key: string) => `wc-f1-${key}`;
 
 function day(
   date: string,
   staffIds: string[],
-  crews: AttendanceDay['crews'],
-  status: AttendanceDay['status'] = 'CONFIRMED',
+  crews: AttendanceDayRecord['crews'],
+  status: AttendanceDayRecord['status'] = 'CONFIRMED',
   updatedByName = 'Elşən Quliyev',
-): AttendanceDay {
+): AttendanceDayRecord {
   return {
     id: `att-f1-${date}`,
     farmId: 'f1',
@@ -34,6 +78,7 @@ function day(
     updatedAt: `${date}T07:30:00.000Z`,
     approvedByName: status === 'CONFIRMED' ? 'Elçin Şəfa' : null,
     approvedAt: status === 'CONFIRMED' ? `${date}T09:00:00.000Z` : null,
+    approvedById: status === 'CONFIRMED' ? 'u-owner' : null,
   };
 }
 
@@ -42,7 +87,7 @@ function day(
  * assigned, 26.10 a past-day record by the Operator still waits for the Sahib (PENDING) and its crew stayed idle.
  * September 2026 (the tabel file, S3 B20b): 05.09 a note with «;» and «"», 12.09 a «nobody came» record.
  */
-export function seedAttendanceDays(): AttendanceDay[] {
+export function seedAttendanceDays(): AttendanceDayRecord[] {
   return [
     {
       ...day(
@@ -96,7 +141,7 @@ export function seedAttendanceDays(): AttendanceDay[] {
  */
 export function tabelCsvRows(
   farms: readonly { id: string; name: string }[],
-  days: readonly AttendanceDay[],
+  days: readonly AttendanceDayRecord[],
   month: string,
 ) {
   const az = i18n.getFixedT('az');
@@ -126,7 +171,7 @@ export function tabelCsvRows(
           ...head,
           'Günəmuzd',
           WORKER_CATEGORIES.find((category) => category.id === crew.categoryId)?.name ?? '—',
-          az(`fieldWork.gender.${crew.gender}`),
+          crew.gender ? az(`fieldWork.gender.${crew.gender}`) : az('fieldWork.attendance.noGender'),
           String(crew.count),
           ...tail,
         ]),
@@ -138,8 +183,48 @@ export function tabelCsvRows(
   ];
 }
 
-type Gap = AttendanceReport['days'][number]['idle'][number];
+type Gap = { categoryId: string; came: number; worked: number; difference: number };
 type CrewCount = { categoryId: string; gender: 'MALE' | 'FEMALE' | null; count: number };
+type CrewRow = {
+  categoryId: string;
+  gender: 'MALE' | 'FEMALE' | null;
+  headDays: number;
+  earned: number;
+};
+
+/**
+ * The sheet's answer: openapi `AttendanceResponseDTO` plus the BR-47 extras (AN-60, AN-275): the record names; per
+ * staff row the name, position, driver mark, came / unassigned days, the day calendar (`dayMarks`) and the line list
+ * (`lines`); per day the attendance record (`came`), the unassigned staff and the idle / over gaps. `earned` is left
+ * out for a role without the finance read (openapi `DayWageAttendanceDTO.earned?`).
+ */
+export type AttendanceSheet = Omit<ApiSchemas['AttendanceResponseDTO'], 'staff' | 'days'> & {
+  names: Record<string, string>;
+  staff: (ApiSchemas['StaffAttendanceDTO'] & {
+    name: string;
+    position: string | null;
+    isDriver: boolean;
+    cameDays: number;
+    unassignedDays: number;
+    dayMarks: { day: string; came: boolean; worked: boolean }[];
+    lines: {
+      id: string;
+      farmId: string;
+      docNo: string;
+      businessDate: string;
+      taskTypeId: string;
+      taskName: string | null;
+      parcelId: string | null;
+      parcelNo: number | null;
+    }[];
+  })[];
+  days: (ApiSchemas['AttendanceDayDTO'] & {
+    came: { staffIds: string[]; crews: CrewCount[] } | null;
+    unassignedStaffIds: string[];
+    idle: Gap[];
+    over: Gap[];
+  })[];
+};
 
 const isDone = (entry: WorkEntry) => entry.status === 'COMPLETED' || entry.status === 'PARTIAL';
 
@@ -179,9 +264,9 @@ export function attendanceReport(
   farmIds: string[],
   month: string,
   entries: WorkEntry[],
-  days: AttendanceDay[],
+  days: AttendanceDayRecord[],
   seesMoney: boolean,
-): AttendanceReport {
+): AttendanceSheet {
   const done = entries.filter(
     (entry) =>
       farmIds.includes(entry.farmId) && isDone(entry) && entry.businessDate.startsWith(month),
@@ -202,7 +287,7 @@ export function attendanceReport(
   const plans = new Map<string, WorkEntry[]>();
   for (const entry of done) plans.set(entry.planId, [...(plans.get(entry.planId) ?? []), entry]);
 
-  const crewRows: AttendanceReport['crews'] = [];
+  const crewRows: CrewRow[] = [];
   const workedCrewsByDay = new Map<string, CrewCount[]>();
   for (const lines of plans.values()) {
     const first = lines[0];
@@ -219,13 +304,13 @@ export function attendanceReport(
         (item) => item.categoryId === categoryId && item.gender === line.gender,
       );
       if (row) {
-        row.personDays += line.headcount;
-        row.earned = (row.earned ?? 0) + (parts[index] ?? 0);
+        row.headDays += line.headcount;
+        row.earned += parts[index] ?? 0;
       } else {
         crewRows.push({
           categoryId,
           gender: line.gender,
-          personDays: line.headcount,
+          headDays: line.headcount,
           earned: parts[index] ?? 0,
         });
       }
@@ -258,20 +343,20 @@ export function attendanceReport(
       );
       const allDays = [...new Set([...workedDays, ...cameDays])].sort();
       return {
-        staffId: person.id,
+        employeeId: person.id,
+        days: workedDays.size,
+        entries: mine.length,
         name: staffName(person),
         position: person.position,
         isDriver: person.isDriver,
-        workDays: workedDays.size,
-        workCount: mine.length,
         cameDays: cameDays.size,
         unassignedDays: [...cameDays].filter((date) => !workedDays.has(date)).length,
-        days: allDays.map((date) => ({
+        dayMarks: allDays.map((date) => ({
           day: date,
           came: cameDays.has(date),
           worked: workedDays.has(date),
         })),
-        entries: mine
+        lines: mine
           .sort((a, b) => b.businessDate.localeCompare(a.businessDate))
           .map((entry) => ({
             id: entry.id,
@@ -321,10 +406,10 @@ export function attendanceReport(
       }
     }
     return {
-      day: date,
+      date,
+      employeeIds: [...worked].sort(),
+      dayWage: workedCrews.map(({ count, ...crew }) => ({ ...crew, heads: count })),
       came: record ? { staffIds: record.staffIds, crews: cameCrews } : null,
-      workedStaffIds: [...worked].sort(),
-      workedCrews,
       unassignedStaffIds: (record?.staffIds ?? []).filter((id) => !worked.has(id)),
       idle,
       over,
@@ -339,8 +424,8 @@ export function attendanceReport(
   return {
     month,
     names: named,
-    staff: staff.sort((a, b) => b.workDays - a.workDays),
-    crews: crewRows.map((row) => ({ ...row, earned: seesMoney ? row.earned : null })),
+    staff: staff.sort((a, b) => b.days - a.days),
+    dayWage: crewRows.map(({ earned, ...row }) => (seesMoney ? { ...row, earned } : row)),
     days: reportDays,
   };
 }

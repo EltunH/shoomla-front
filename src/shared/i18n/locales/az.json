@@ -2773,6 +2773,7 @@
       "crewEmpty": "Bu ay günəmuzd iş qeydi yoxdur.",
       "personDays": "{{count}} adam-gün",
       "noGender": "cins seçilməyib",
+      "crewTwice": "Bu kateqoriya və cins artıq başqa sətirdədir — say bir sətirdə yazılır.",
       "crewCount": "{{name}} × {{count}}",
       "dayTitle": "Günlük tabel",
       "dayEmpty": "Bu ay tamamlanmış iş qeydi yoxdur.",

@@ -75,16 +75,17 @@ describe('the backend keeps the written name (R-25, Q249 a)', () => {
   });
 
   test('the attendance report keeps the written name of a staff line', async () => {
+    // The staff line list is the mock's BR-47 extra `lines` (BW8g5).
     type Report = {
-      staff: { entries: { id: string; taskTypeId: string; taskName: string }[] }[];
+      staff: { lines: { id: string; taskTypeId: string; taskName: string }[] }[];
     };
     const path = '/work-entries/attendance?farmId=f1&month=2026-10';
-    const before = (await call<Report>(path)).staff.flatMap((person) => person.entries);
+    const before = (await call<Report>(path)).staff.flatMap((person) => person.lines);
     const sample = before[0]!;
     const record = TASK_TYPES.find((item) => item.id === sample.taskTypeId)!;
     const written = record.name;
     record.name = `${written} (yeni ad)`;
-    const after = (await call<Report>(path)).staff.flatMap((person) => person.entries);
+    const after = (await call<Report>(path)).staff.flatMap((person) => person.lines);
     expect(after.find((entry) => entry.id === sample.id)?.taskName).toBe(written);
   });
 

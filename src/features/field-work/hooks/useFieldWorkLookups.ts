@@ -108,6 +108,8 @@ export function useFieldWorkLookups(farmId: string) {
     taskUnit,
     taskUnitLabel,
     category: (id: string) => categories.data?.find((item) => item.id === id),
+    /** A staff card by id, switched-off ones too (the tabel names its rows by it, G5-13). */
+    employee: (id: string) => employees.data?.find((person) => person.id === id),
     categoryName,
     personName,
     responsibleName,

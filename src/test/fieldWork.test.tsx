@@ -2293,13 +2293,14 @@ test('FW-12 R2-1, R2-2: the box follows an attendance write; a typed reason goes
   const title = 'Günün adam-günü davamiyyətdən çoxdur — səbəb yazın *';
   expect(await within(drawer).findByText(title)).toBeInTheDocument();
   await user.click(within(drawer).getByRole('button', { name: t('common.actions.cancel') }));
-  // 20 more came: written through the attendance dialog, which refreshes the plan preview.
+  // 20 more came: written through the attendance dialog, which refreshes the plan preview. The same category and
+  // gender is one line (a second one is refused, 3.6.4-14-crew, BW8g5): its count goes from 5 to 25.
   await user.click(screen.getByRole('button', { name: t('fieldWork.tabs.attendance') }));
   await user.click(await screen.findByRole('button', { name: t('fieldWork.attendance.write') }));
   const dialog = await screen.findByRole('dialog', { name: t('fieldWork.attendance.dialogTitle') });
-  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.attendance.addCrew') }));
-  const counts = within(dialog).getAllByLabelText(t('fieldWork.attendance.count'));
-  await user.type(counts.at(-1)!, '20');
+  const [count] = within(dialog).getAllByLabelText(t('fieldWork.attendance.count'));
+  await user.clear(count!);
+  await user.type(count!, '25');
   await user.click(within(dialog).getByRole('button', { name: t('fieldWork.attendance.save') }));
   await waitFor(() =>
     expect(

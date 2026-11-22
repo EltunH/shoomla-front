@@ -55,14 +55,11 @@ export type FuelTankOption = z.infer<typeof fuelTankOptionSchema>;
 export type LakeOption = z.infer<typeof lakeOptionSchema>;
 export type WaterFormValues = z.infer<typeof waterFormSchema>;
 
-/** PUT /v1/attendance-days/{day} (PF F-t); `updatedAt` is the optimistic lock of a correction. */
-export type AttendanceRequest = {
-  farmId: string;
-  staffIds: string[];
-  crews: { categoryId: string; gender: 'MALE' | 'FEMALE'; count: number }[];
-  note: string | null;
-  updatedAt?: string;
-};
+/**
+ * PUT /v1/attendance-days/{day} (openapi `PutAttendanceDayRequestDTO`, PF F-t): an empty note and a missing gender are
+ * left out; `updatedAt` is the optimistic lock of a correction (left out on a first write).
+ */
+export type AttendanceRequest = ApiBody<'/v1/attendance-days/{day}', 'put'>;
 
 /** Journal filters (GET /v1/work-entries). Status `BELOW_NORM` / `DOSE_DEVIATION` / `PHI` map to the flag filters. */
 export type JournalFilters = {

@@ -906,12 +906,12 @@ describe('G4-12 .. G4-16 import, rights, drift', () => {
     expect([mark.status, mark.json?.error?.code]).toEqual([403, 'FORBIDDEN_SCOPE']);
   });
 
-  test('G4-16: after BW8g4 only the attendance days `status` (BW8g5) is a BW8g entry; import and water `pending`', () => {
+  test('G4-16: after BW8g4 (and BW8g5, the attendance days `status`) no BW8g entry is left; import and water `pending`', () => {
     expect(
       contractDrift
         .filter((entry) => entry.slice === 'BW8g')
         .map((entry) => `${entry.op} ${entry.key ?? ''}`.trim()),
-    ).toEqual(['GET /v1/attendance-days status']);
+    ).toEqual([]);
     expect(
       contractDrift.filter(
         (entry) => entry.op.includes('phi-resolution') || entry.op.includes('phi-reopen'),

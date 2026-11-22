@@ -8,7 +8,7 @@ import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
 import { formatDate, formatOrdinalAz } from '@/shared/lib/format';
 import { db } from '../db';
-import { attendanceReport } from '../attendance';
+import { attendanceReport, type AttendanceDayRecord, servedDay } from '../attendance';
 import {
   crewRate,
   EMPLOYEES,
@@ -335,17 +335,18 @@ const waterBody = z.object({
   hoursMilli: z.number().int(),
   reason: z.string().optional(),
 });
+/** openapi `PutAttendanceDayRequestDTO`: an omitted gender is «no gender chosen», the note a plain string or absent. */
 const attendanceBody = z.object({
   farmId: z.string(),
   staffIds: z.array(z.string()),
   crews: z.array(
     z.object({
       categoryId: z.string(),
-      gender: z.enum(['MALE', 'FEMALE']),
+      gender: z.enum(['MALE', 'FEMALE']).optional(),
       count: z.number().int().min(1),
     }),
   ),
-  note: z.string().nullable(),
+  note: z.string().optional(),
   updatedAt: z.string().optional(),
 });
 
@@ -2359,12 +2360,13 @@ export const fieldWorkHandlers = [
     if (denied) return denied;
     const query = params(request);
     const [from, to] = [query.get('from') ?? '', query.get('to') ?? ''];
+    // No `status` filter: the backend has none (BR-47); the waiting days are read by the row's status (D-g2).
     return paged(
       db.attendanceDays
         .filter((item) => scopeOf(request).includes(item.farmId))
         .filter((item) => (!from || item.day >= from) && (!to || item.day <= to))
-        .filter((item) => !query.get('status') || item.status === query.get('status'))
-        .sort((a, b) => b.day.localeCompare(a.day)),
+        .sort((a, b) => b.day.localeCompare(a.day))
+        .map(servedDay),
       request,
     );
   }),
@@ -2376,11 +2378,11 @@ export const fieldWorkHandlers = [
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const day = String(route.day);
     const today = localDay();
-    // Writable window: today − 3 … today (PF F-t).
+    // Writable window: today − 3 … today (PF F-t; BE attendance-day.service.ts:87).
     if (day > today || day < localDay(-DAY_WINDOW)) {
       return apiError(422, 'VALIDATION', 'The day is outside the attendance window', {
-        rule: 'N2-window',
-        details: { field: 'day' },
+        rule: '3.6.4-14',
+        details: { earliest: localDay(-DAY_WINDOW), today },
       });
     }
     // R-52 (S16 #24).
@@ -2397,6 +2399,15 @@ export const fieldWorkHandlers = [
     ) {
       return apiError(422, 'VALIDATION', 'Unknown staff or category', { rule: '3.10.5-fk' });
     }
+    // A category and gender is counted on one line (BE attendance-day.service.ts:212-218).
+    const pairs = body.data.crews.map((crew) => `${crew.categoryId}|${crew.gender ?? ''}`);
+    const twice = pairs.findIndex((pair, index) => pairs.indexOf(pair) !== index);
+    if (twice >= 0) {
+      return apiError(422, 'VALIDATION', 'A category and gender is counted on one line', {
+        rule: '3.6.4-14-crew',
+        details: { field: `crews[${String(twice)}]` },
+      });
+    }
     const found = db.attendanceDays.find(
       (item) => item.farmId === body.data.farmId && item.day === day,
     );
@@ -2408,12 +2419,18 @@ export const fieldWorkHandlers = [
     // A past day written by anyone but the Sahib waits for the Sahib (PF F-t).
     const status = day < today && !isOwner ? 'PENDING' : 'CONFIRMED';
     const now = new Date().toISOString();
-    const saved = {
+    const isApproved = status === 'CONFIRMED' && day < today;
+    const saved: AttendanceDayRecord = {
       id: found?.id ?? `att-${body.data.farmId}-${day}`,
+      createdAt: found?.createdAt ?? found?.updatedAt ?? now,
       farmId: body.data.farmId,
       day,
       staffIds: [...body.data.staffIds].sort(),
-      crews: body.data.crews,
+      crews: body.data.crews.map((crew) => ({
+        categoryId: crew.categoryId,
+        gender: crew.gender ?? null,
+        count: crew.count,
+      })),
       names: recordNames(
         body.data.crews.map((crew) => crew.categoryId),
         body.data.staffIds,
@@ -2422,13 +2439,14 @@ export const fieldWorkHandlers = [
       status,
       updatedByName: user?.name ?? '—',
       updatedAt: now,
-      approvedByName: status === 'CONFIRMED' && day < today ? (user?.name ?? null) : null,
-      approvedAt: status === 'CONFIRMED' && day < today ? now : null,
-    } as const;
+      approvedByName: isApproved ? (user?.name ?? null) : null,
+      approvedAt: isApproved ? now : null,
+      approvedById: isApproved ? (user?.id ?? null) : null,
+    };
     db.attendanceDays = found
       ? db.attendanceDays.map((item) => (item.id === found.id ? saved : item))
       : [saved, ...db.attendanceDays];
-    return ok(saved);
+    return ok(servedDay(saved));
   }),
 
   http.post(`${v1}/attendance-days/:day/approve`, async ({ request, params: route }) => {
@@ -2443,14 +2461,16 @@ export const fieldWorkHandlers = [
     if (found.status !== 'PENDING') return apiError(409, 'STALE_UPDATE', 'Already confirmed');
     // R-52 (S16 #25).
     if (isLocked(found.farmId, found.day)) return locked([found.farmId], found.day, 'day');
-    const approved = {
+    const approver = userFromRequest(request);
+    const approved: AttendanceDayRecord = {
       ...found,
-      status: 'CONFIRMED' as const,
-      approvedByName: userFromRequest(request)?.name ?? null,
+      status: 'CONFIRMED',
+      approvedByName: approver?.name ?? null,
+      approvedById: approver?.id ?? null,
       approvedAt: new Date().toISOString(),
     };
     db.attendanceDays = db.attendanceDays.map((item) => (item.id === found.id ? approved : item));
-    return ok(approved);
+    return ok(servedDay(approved));
   }),
 
   // The Operator cancels too (owner FW-19, AN-185; backend 3.06 lists Sahib / Menecer only).

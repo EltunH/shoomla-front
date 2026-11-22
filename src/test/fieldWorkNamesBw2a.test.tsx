@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
-import type { AttendanceReport, WorkEntry } from '@/features/field-work';
+import type { WorkEntry } from '@/features/field-work';
+import type { AttendanceSheet } from '@/mocks/attendance';
 import { db, softDelete } from '@/mocks/db';
 import { EMPLOYEES, TASK_TYPES, WORKER_CATEGORIES, staffNameOf } from '@/mocks/fieldWork';
 import { USERS } from '@/mocks/fixtures';
@@ -84,8 +85,9 @@ test('N-4: deleted staff and a deleted task keep their names and unit in the ent
 });
 
 test('N-5: the attendance report names a deleted category and deleted staff from its own names', async () => {
-  const report = await read<AttendanceReport>('/work-entries/attendance?farmId=f1&month=2026-10');
-  const categoryIds = new Set(report.crews.map((row) => row.categoryId));
+  // The mock's sheet (openapi `AttendanceResponseDTO` + the `names` extra, BW8g5).
+  const report = await read<AttendanceSheet>('/work-entries/attendance?farmId=f1&month=2026-10');
+  const categoryIds = new Set(report.dayWage.map((row) => row.categoryId));
   for (const id of categoryIds) expect(report.names[id]).toBeTruthy();
   const over = WORKER_CATEGORIES.find((item) => item.name === 'Həmyəlidən gələnlər')!;
   softDelete(over);

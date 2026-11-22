@@ -255,16 +255,10 @@ export const fieldWorkApi = {
       }),
     ),
   /**
-   * `status=PENDING` without a range: every day still waiting for the Sahib (AN-60, inferred param). No `farmId`: the
-   * days of every orchard in scope («Bütün bağlar», AN-151, inferred).
+   * The orchard's days in [from, to]; without a range every day (the waiting ones are kept by the row's `status`: the
+   * backend has no `status` filter, D-g2, BR-47). `farmId=all`: every orchard in scope («Bütün bağlar», BR-05).
    */
-  attendanceDays: (
-    farmId: string | null,
-    from: string,
-    to: string,
-    status: 'PENDING' | undefined,
-    signal?: AbortSignal,
-  ) =>
+  attendanceDays: (farmId: string | null, from: string, to: string, signal?: AbortSignal) =>
     apiAllPages(
       '/attendance-days',
       attendanceDaySchema,
@@ -272,8 +266,7 @@ export const fieldWorkApi = {
         ...farmScopeQuery(farmId),
         ...(from ? { from } : {}),
         ...(to ? { to } : {}),
-        ...(status ? { status } : {}),
-      },
+      } satisfies ApiQuery<'/v1/attendance-days', 'get'>,
       signal,
     ),
   saveAttendanceDay: (day: string, body: AttendanceRequest) =>

@@ -69,15 +69,29 @@ export function AttendanceView({
   const lastDay = view.day ?? today;
   const [staffOf, setStaffOf] = useState<{ row: StaffRow; month: string } | null>(null);
   const days = useAttendanceDaysQuery(farmId, windowStart, today);
-  // A pending day stays approvable after it leaves the 4-day window (PF F-u has no window).
-  const pending = useAttendanceDaysQuery(farmId, '', '', true, 'PENDING');
+  // A pending day stays approvable after it leaves the 4-day window (PF F-u has no window). The backend has no
+  // `status` filter (BR-47): every day of the orchard is read and the waiting ones kept by the row's status (D-g2).
+  const allDays = useAttendanceDaysQuery(farmId, '', '');
+  const pendingDays = allDays.data?.filter((item) => item.status === 'PENDING');
   const report = useAttendanceReportQuery(farmId, month);
-  // The sheet names its staff and categories itself, deleted ones too (owner Q450 a, AN-280).
+  // The sheet names its staff and categories itself, deleted ones too (owner Q450 a, AN-280; the mock's extra).
   const named = report.data?.names;
   const label = (categoryId: string) =>
     firstKnown(scopeLookups.map((item) => item.categoryName(categoryId, named)));
   const personName = (id: string) =>
     firstKnown(scopeLookups.map((item) => item.personName(id, named)));
+  // A staff row: its own name / position / driver mark (the BR-47 extras), else the staff card by `employeeId` (G5-13);
+  // a person no list has «—».
+  const staffName = (row: StaffRow) => row.name ?? personName(row.staffId);
+  const staffRole = (row: StaffRow) => {
+    const person = scopeLookups.map((item) => item.employee(row.staffId)).find(Boolean);
+    if (row.isDriver ?? person?.isDriver) return t('fieldWork.attendance.driver');
+    const position = row.position !== undefined ? row.position : person?.position;
+    if (position === undefined) return '—';
+    return position ?? t('fieldWork.detail.monthly');
+  };
+  // The writer of a record: the mock's extra; the backend has none (AN-298).
+  const writer = (record: AttendanceDay) => record.updatedByName ?? '—';
   const genderLabel = (gender: 'MALE' | 'FEMALE' | null) =>
     gender ? t(`fieldWork.gender.${gender}`) : t('fieldWork.attendance.noGender');
   // Sorted by the prototype key «{cat}|{gender}» with `.sort()` (P:14630-14634; FW-01b G-3, gate R2-1).
@@ -100,21 +114,21 @@ export function AttendanceView({
       .join(' · ');
 
   const todayRecord = days.data?.find((item) => item.day === today && item.farmId === attFarm);
-  const pendingCount = pending.data?.length ?? 0;
-  const records = days.data && pending.data ? mergeDays(days.data, pending.data) : undefined;
+  const pendingCount = pendingDays?.length ?? 0;
+  const records = days.data && pendingDays ? mergeDays(days.data, pendingDays) : undefined;
 
   return (
     <div className="flex flex-col gap-[14px]">
-      {(days.isError || pending.isError) && (
+      {(days.isError || allDays.isError) && (
         <ErrorState
-          error={days.error ?? pending.error}
+          error={days.error ?? allDays.error}
           onRetry={() => {
             void days.refetch();
-            void pending.refetch();
+            void allDays.refetch();
           }}
         />
       )}
-      {!days.isError && !pending.isError && (
+      {!days.isError && !allDays.isError && (
         <div className={cn(card, 'flex flex-wrap items-center gap-3 py-[14px]')}>
           <ClipboardPen aria-hidden className="size-[18px] flex-none text-brand-600" />
           <div className="min-w-[200px] flex-1">
@@ -130,11 +144,11 @@ export function AttendanceView({
                         : 'fieldWork.attendance.todayEmptyView',
                     )
                   : todayRecord.staffIds.length === 0 && todayRecord.crews.length === 0
-                    ? t('fieldWork.attendance.todayNobody', { who: todayRecord.updatedByName })
+                    ? t('fieldWork.attendance.todayNobody', { who: writer(todayRecord) })
                     : t('fieldWork.attendance.todayFilled', {
                         staff: todayRecord.staffIds.length,
                         crews: todayRecord.crews.reduce((sum, crew) => sum + crew.count, 0),
-                        who: todayRecord.updatedByName,
+                        who: writer(todayRecord),
                       })}
             </p>
           </div>
@@ -184,6 +198,8 @@ export function AttendanceView({
           genderLabel={genderLabel}
           crewList={crewList}
           personName={personName}
+          staffName={staffName}
+          staffRole={staffRole}
           onStaff={(row) => setStaffOf({ row, month: report.data.month })}
         />
       )}
@@ -204,6 +220,7 @@ export function AttendanceView({
       {staffOf && (
         <StaffMonthDialog
           staff={staffOf.row}
+          name={staffName(staffOf.row)}
           month={staffOf.month}
           lookupsOf={lookupsOf}
           onClose={() => setStaffOf(null)}
@@ -223,6 +240,8 @@ function ReportCards({
   genderLabel,
   crewList,
   personName,
+  staffName,
+  staffRole,
   onStaff,
 }: {
   report: AttendanceReport;
@@ -230,6 +249,8 @@ function ReportCards({
   genderLabel: (gender: 'MALE' | 'FEMALE' | null) => string;
   crewList: (crews: AttendanceReport['days'][number]['workedCrews']) => string;
   personName: (id: string) => string;
+  staffName: (row: StaffRow) => string;
+  staffRole: (row: StaffRow) => string;
   onStaff: (row: StaffRow) => void;
 }) {
   const { t } = useTranslation();
@@ -263,14 +284,11 @@ function ReportCards({
             className="flex min-h-11 w-full flex-wrap items-center gap-x-[10px] gap-y-1 border-t border-canvas px-1 py-[10px] text-start hover:bg-canvas"
           >
             <span className="min-w-[140px] flex-1 text-body font-semibold text-ink">
-              {row.name}
+              {staffName(row)}
             </span>
-            <span className="flex-none text-[11.5px] text-subtle">
-              {row.isDriver
-                ? t('fieldWork.attendance.driver')
-                : (row.position ?? t('fieldWork.detail.monthly'))}
-            </span>
-            {row.cameDays > 0 && (
+            <span className="flex-none text-[11.5px] text-subtle">{staffRole(row)}</span>
+            {/* Came / unassigned days are BR-47 extras (AN-60): not sent, not shown. */}
+            {row.cameDays !== null && row.cameDays > 0 && (
               <span className="flex-none text-[11.5px] text-info tnum">
                 {t('fieldWork.attendance.cameDays', { count: row.cameDays })}
               </span>
@@ -286,7 +304,7 @@ function ReportCards({
             <span className="flex-none text-label text-muted tnum">
               {t('fieldWork.attendance.workCount', { count: row.workCount })}
             </span>
-            {row.unassignedDays > 0 && (
+            {row.unassignedDays !== null && row.unassignedDays > 0 && (
               <span className="flex-none rounded-full border border-warning-border bg-warning-tint px-2 py-0.5 text-caption font-bold text-warning">
                 {t('fieldWork.attendance.unassignedDays', { count: row.unassignedDays })}
               </span>
@@ -411,12 +429,14 @@ function ReportCards({
 /** F6 staff month (P:1296-1316): calendar of came / worked days and the lines the person took part in. */
 function StaffMonthDialog({
   staff,
+  name,
   month,
   lookupsOf,
   onClose,
   onOpenEntry,
 }: {
   staff: StaffRow;
+  name: string;
   month: string;
   lookupsOf: (farmId: string) => FieldWorkLookups;
   onClose: () => void;
@@ -428,7 +448,7 @@ function StaffMonthDialog({
   const length = new Date(year ?? 0, monthNo ?? 0, 0).getDate();
   const cells = Array.from({ length }, (_, index) => {
     const iso = `${month}-${String(index + 1).padStart(2, '0')}`;
-    const state = staff.days.find((item) => item.day === iso);
+    const state = staff.days?.find((item) => item.day === iso);
     const kind =
       state?.came && state.worked
         ? 'both'
@@ -454,7 +474,7 @@ function StaffMonthDialog({
       width="lot"
       grows
       variant="confirm"
-      title={staff.name}
+      title={name}
       description={t('fieldWork.attendance.staffMonthNote')}
       footer={
         <Button variant="secondary" size="lg" onClick={onClose}>
@@ -462,37 +482,51 @@ function StaffMonthDialog({
         </Button>
       }
     >
-      <div className="mb-1.5 flex flex-wrap gap-1">
-        {cells.map((cell) => (
-          <span
-            key={cell.day}
-            role="img"
-            aria-label={`${String(cell.day)}: ${t(`fieldWork.attendance.cell.${cell.kind}`)}`}
-            // An empty day's title is «—» (P:14645); the label keeps the words for a screen reader.
-            title={cell.kind === 'none' ? '—' : t(`fieldWork.attendance.cell.${cell.kind}`)}
-            className={cn(
-              'flex size-8 flex-none items-center justify-center rounded-[8px] text-[11px] font-bold tnum',
-              cellClass[cell.kind],
-            )}
-          >
-            {cell.day}
-          </span>
-        ))}
-      </div>
-      <p className="mb-3 text-caption leading-[1.6] whitespace-pre-wrap text-subtle">
-        <Trans
-          i18nKey="fieldWork.attendance.legend"
-          components={{
-            both: <span aria-hidden className="font-bold text-brand-600" />,
-            came: <span aria-hidden className="font-bold text-aging-mid" />,
-            worked: <span aria-hidden className="font-bold text-worked-mark" />,
-          }}
-        />
-      </p>
-      {staff.entries.length === 0 && (
+      {/* The calendar and the line list are BR-47 extras (AN-60): without them the counts and «—» (G5-16). */}
+      {staff.days === null || staff.entries === null ? (
+        <>
+          <p className="text-compact text-ink-2 tnum">
+            {t('fieldWork.attendance.workDays', { count: staff.workDays })}{' '}
+            {t('fieldWork.attendance.workCount', { count: staff.workCount })}
+          </p>
+          {staff.entries === null && <p className="py-2 text-compact text-muted">—</p>}
+        </>
+      ) : null}
+      {staff.days !== null && (
+        <div className="mb-1.5 flex flex-wrap gap-1">
+          {cells.map((cell) => (
+            <span
+              key={cell.day}
+              role="img"
+              aria-label={`${String(cell.day)}: ${t(`fieldWork.attendance.cell.${cell.kind}`)}`}
+              // An empty day's title is «—» (P:14645); the label keeps the words for a screen reader.
+              title={cell.kind === 'none' ? '—' : t(`fieldWork.attendance.cell.${cell.kind}`)}
+              className={cn(
+                'flex size-8 flex-none items-center justify-center rounded-[8px] text-[11px] font-bold tnum',
+                cellClass[cell.kind],
+              )}
+            >
+              {cell.day}
+            </span>
+          ))}
+        </div>
+      )}
+      {staff.days !== null && (
+        <p className="mb-3 text-caption leading-[1.6] whitespace-pre-wrap text-subtle">
+          <Trans
+            i18nKey="fieldWork.attendance.legend"
+            components={{
+              both: <span aria-hidden className="font-bold text-brand-600" />,
+              came: <span aria-hidden className="font-bold text-aging-mid" />,
+              worked: <span aria-hidden className="font-bold text-worked-mark" />,
+            }}
+          />
+        </p>
+      )}
+      {staff.entries?.length === 0 && (
         <p className="py-2 text-compact text-muted">{t('fieldWork.attendance.staffEmpty')}</p>
       )}
-      {staff.entries.map((entry) => (
+      {staff.entries?.map((entry) => (
         <button
           key={entry.id}
           type="button"
@@ -504,7 +538,8 @@ function StaffMonthDialog({
           </span>
           <span className="flex-none text-compact font-semibold text-ink">{entry.docNo}</span>
           <span className="min-w-0 flex-1 text-compact text-ink-2">
-            {entry.taskName} — {lookupsOf(entry.farmId).parcelName(entry.parcelId, entry.parcelNo)}
+            {lookupsOf(entry.farmId).taskName(entry)} —{' '}
+            {lookupsOf(entry.farmId).parcelName(entry.parcelId, entry.parcelNo)}
           </span>
           <ChevronRight aria-hidden className="size-[14px] flex-none text-disabled" />
         </button>

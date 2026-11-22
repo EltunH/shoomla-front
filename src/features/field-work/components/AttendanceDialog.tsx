@@ -36,6 +36,9 @@ type AttendanceDialogProps = {
   onClose: () => void;
 };
 
+/** The crew line a `3.6.4-14-crew` refusal names (`details.field` `crews[i]` / `crews[i].categoryId`). */
+const CREW_FIELD = /^crews\[(\d+)\]/;
+
 const control =
   'min-h-0 rounded-control px-[10px] py-2 text-compact pointer-coarse:min-h-11 pointer-coarse:text-[16px]';
 const genderButton = (isOn: boolean) =>
@@ -132,6 +135,11 @@ export function AttendanceDialog({
 
   // Heads typed in the day-wage rows, read like the prototype's `nn` (P:14576, P:8379-8382).
   const crewHeads = crewValues.reduce((sum, crew) => sum + headsOf(crew.count), 0);
+  // The writer (the mock's extra; the backend has none, AN-298) and the approver: the extra, me by `approvedBy`, else
+  // «—» (no user-name read, AN-299).
+  const writer = (item: AttendanceDay) => item.updatedByName ?? '—';
+  const approver = (item: AttendanceDay) =>
+    item.approvedByName ?? (item.approvedBy === lookups.me.id ? lookups.me.name : '—');
 
   // One save and one approve at a time (owner rule 2026-11-09): held from the click to the answer.
   const saveOnce = useInFlight();
@@ -176,8 +184,14 @@ export function AttendanceDialog({
           crews: values.crews
             // Rows of 0, negative or text are dropped silently (P:14584).
             .filter((crew) => crew.categoryId && headsOf(crew.count) > 0)
-            .map((crew) => ({ ...crew, count: headsOf(crew.count) })),
-          note: values.note.trim() || null,
+            // No gender chosen is left out (openapi `AttendanceCrewDTO.gender`).
+            .map((crew) => ({
+              categoryId: crew.categoryId,
+              ...(crew.gender ? { gender: crew.gender } : {}),
+              count: headsOf(crew.count),
+            })),
+          // An empty note is left out, not null (openapi `note?: string`).
+          ...(values.note.trim() ? { note: values.note.trim() } : {}),
           ...((baseVersion ?? fetched?.updatedAt)
             ? { updatedAt: baseVersion ?? fetched?.updatedAt }
             : {}),
@@ -196,8 +210,20 @@ export function AttendanceDialog({
           onClose();
         },
         onError: (error) => {
-          if (isApiError(error) && error.rule === 'N2-window') {
+          // Today and the three days before only (BE attendance-day.service.ts:87).
+          if (isApiError(error) && error.rule === '3.6.4-14') {
             form.setError('day', { message: t('fieldWork.attendance.outside') });
+            return;
+          }
+          // A category and gender twice: on the line the backend names (`:212-218`).
+          const line =
+            isApiError(error) && error.rule === '3.6.4-14-crew'
+              ? CREW_FIELD.exec(error.field ?? '')
+              : null;
+          if (line) {
+            form.setError(`crews.${Number(line[1])}.categoryId`, {
+              message: t('fieldWork.attendance.crewTwice'),
+            });
             return;
           }
           toast.error(writeErrorText(error));
@@ -334,11 +360,12 @@ export function AttendanceDialog({
             {isDirty
               ? t('fieldWork.attendance.correction', { date: formatDate(record.day) })
               : t('fieldWork.attendance.shown', {
-                  who: record.updatedByName,
+                  who: writer(record),
                   when: formatDateTime(record.updatedAt),
-                  approved: record.approvedByName
-                    ? t('fieldWork.attendance.shownApproved', { who: record.approvedByName })
-                    : '',
+                  approved:
+                    record.approvedBy !== null || record.approvedByName !== null
+                      ? t('fieldWork.attendance.shownApproved', { who: approver(record) })
+                      : '',
                 })}
           </p>
         )}
@@ -348,7 +375,7 @@ export function AttendanceDialog({
               {t(
                 canApprove ? 'fieldWork.attendance.pending' : 'fieldWork.attendance.pendingOther',
                 {
-                  who: record.updatedByName,
+                  who: writer(record),
                   when: formatDateTime(record.updatedAt),
                 },
               )}
@@ -459,6 +486,14 @@ export function AttendanceDialog({
         <div className="flex flex-col gap-2">
           {crews.fields.map((field, index) => {
             const gender = crewValues[index]?.gender ?? field.gender;
+            // A category no longer listed (switched off or deleted) keeps its line: the record's stored name, the
+            // list, else «—» (owner Q450 a, BR-22).
+            const categoryId = crewValues[index]?.categoryId ?? field.categoryId;
+            const isUnlisted =
+              categoryId !== '' && !lookups.categories.some((item) => item.id === categoryId);
+            const lineError =
+              form.formState.errors.crews?.[index]?.count ??
+              form.formState.errors.crews?.[index]?.categoryId;
             return (
               <div key={field.id} className="flex flex-wrap items-center gap-2">
                 <Select
@@ -467,6 +502,11 @@ export function AttendanceDialog({
                   className={cn(control, 'w-auto min-w-[180px]')}
                 >
                   <option value="">{t('fieldWork.plan.category')}</option>
+                  {isUnlisted && (
+                    <option value={categoryId}>
+                      {lookups.categoryName(categoryId, record?.names)}
+                    </option>
+                  )}
                   {lookups.categories.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.name}
@@ -487,6 +527,11 @@ export function AttendanceDialog({
                     {t(`fieldWork.gender.${value}`)}
                   </button>
                 ))}
+                {gender === null && (
+                  <span className="text-[11.5px] text-subtle">
+                    {t('fieldWork.attendance.noGender')}
+                  </span>
+                )}
                 <Input
                   {...form.register(`crews.${index}.count`, { onChange: touch })}
                   inputMode="numeric"
@@ -506,9 +551,9 @@ export function AttendanceDialog({
                 >
                   <X aria-hidden className="size-[15px]" />
                 </button>
-                {form.formState.errors.crews?.[index]?.count && (
+                {lineError && (
                   <p role="alert" className="basis-full text-[11.5px] font-semibold text-danger">
-                    {fieldError(form.formState.errors.crews[index].count)}
+                    {fieldError(lineError)}
                   </p>
                 )}
               </div>

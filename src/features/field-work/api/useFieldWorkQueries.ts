@@ -150,17 +150,16 @@ export function useCompletePreviewQuery(entryId: string, body: CompletePreviewRe
   });
 }
 
-/** N2 attendance days of the farm (null: every orchard in scope) in [from, to] (PF F-t). */
+/** N2 attendance days of the farm (null: every orchard in scope) in [from, to]; no range: every day (PF F-t). */
 export function useAttendanceDaysQuery(
   farmId: string | null,
   from: string,
   to: string,
   enabled = true,
-  status?: 'PENDING',
 ) {
   return useQuery({
-    queryKey: [...fieldWorkKeys.attendanceDays(farmId, from, to), status ?? 'ALL'],
-    queryFn: ({ signal }) => fieldWorkApi.attendanceDays(farmId, from, to, status, signal),
+    queryKey: fieldWorkKeys.attendanceDays(farmId, from, to),
+    queryFn: ({ signal }) => fieldWorkApi.attendanceDays(farmId, from, to, signal),
     enabled,
   });
 }

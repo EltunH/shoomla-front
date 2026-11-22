@@ -14,17 +14,17 @@ const ELNUR = 'emp-f1-3';
 
 const octoberOf = (staffId: string) =>
   attendanceReport(['f1'], '2026-10', db.workEntries, db.attendanceDays, true).staff.find(
-    (row) => row.staffId === staffId,
+    (row) => row.employeeId === staffId,
   )!;
 
 describe('mock rule: the driver of a completed line works that day (Q395 a, AN-275)', () => {
   test('A-2 A-3 A-7: Elnur drove Sİ-007 on 20.10 - one day, one line, position from isDriver', () => {
     const row = octoberOf(ELNUR);
     expect(row.isDriver).toBe(true);
-    expect(row.workDays).toBe(1);
-    expect(row.workCount).toBe(1);
-    expect(row.days).toEqual([{ day: '2026-10-20', came: false, worked: true }]);
-    expect(row.entries.map((entry) => entry.docNo)).toEqual(['Sİ-007']);
+    expect(row.days).toBe(1);
+    expect(row.entries).toBe(1);
+    expect(row.dayMarks).toEqual([{ day: '2026-10-20', came: false, worked: true }]);
+    expect(row.lines.map((entry) => entry.docNo)).toEqual(['Sİ-007']);
     expect(octoberOf('emp-f1-1').isDriver).toBe(false);
   });
 
@@ -32,28 +32,28 @@ describe('mock rule: the driver of a completed line works that day (Q395 a, AN-2
     const line = db.workEntries.find((entry) => entry.docNo === 'Sİ-007')!;
     line.attendeeIds = [...line.attendeeIds, ELNUR];
     const row = octoberOf(ELNUR);
-    expect(row.workCount).toBe(1);
-    expect(row.entries).toHaveLength(1);
+    expect(row.entries).toBe(1);
+    expect(row.lines).toHaveLength(1);
   });
 
   test('A-5 + Q404: a driver who came and drove is not unassigned, on his row and on the day row', () => {
     const record = db.attendanceDays.find((item) => item.day === '2026-10-20')!;
     record.staffIds = [ELNUR];
     const report = attendanceReport(['f1'], '2026-10', db.workEntries, db.attendanceDays, true);
-    const row = report.staff.find((item) => item.staffId === ELNUR)!;
+    const row = report.staff.find((item) => item.employeeId === ELNUR)!;
     expect(row.cameDays).toBe(1);
     expect(row.unassignedDays).toBe(0);
-    expect(row.days).toEqual([{ day: '2026-10-20', came: true, worked: true }]);
-    const day = report.days.find((item) => item.day === '2026-10-20')!;
-    expect(day.workedStaffIds).toContain(ELNUR);
+    expect(row.dayMarks).toEqual([{ day: '2026-10-20', came: true, worked: true }]);
+    const day = report.days.find((item) => item.date === '2026-10-20')!;
+    expect(day.employeeIds).toContain(ELNUR);
     expect(day.unassignedStaffIds).not.toContain(ELNUR);
   });
 
   test('a pending line with a driver counts nothing', () => {
     // Sİ-014 (27.10, pending) has the day-wage driver Kamran Əliyev.
     const row = octoberOf('emp-f1-4');
-    expect(row.workDays).toBe(0);
-    expect(row.entries).toEqual([]);
+    expect(row.days).toBe(0);
+    expect(row.lines).toEqual([]);
   });
 });
 

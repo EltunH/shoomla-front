@@ -434,14 +434,6 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'pending',
     note: 'the water fact of a completed irrigation line (BW8g4, AN-68): the completer’s first fact right after «Tamamla» (owner Q538 a), a correction by the Sahib / Menecer with a reason (Q30 b); a refused write leaves the line completed «Su yazılmayıb»: BR-45',
   },
-  // BW8g: field work / attendance
-  {
-    op: 'GET /v1/attendance-days',
-    key: 'status',
-    kind: 'query',
-    slice: 'BW8g',
-    note: 'sends `status`, the operation does not declare it',
-  },
   // BW8h: materials / tara
   { op: 'DELETE /v1/tara/types/{id}', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
   {

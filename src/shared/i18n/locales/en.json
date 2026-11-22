@@ -2773,6 +2773,7 @@
       "crewEmpty": "No day-worker entries this month.",
       "personDays": "{{count}} person-days",
       "noGender": "gender not set",
+      "crewTwice": "This category and gender is already on another line — count it on one line.",
       "crewCount": "{{name}} × {{count}}",
       "dayTitle": "Daily sheet",
       "dayEmpty": "No completed work entries this month.",
