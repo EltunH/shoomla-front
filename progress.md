@@ -53,6 +53,8 @@
 
 ## RESUME HERE (next session)
 
+**Session 2026-11-22.** BW8g4 built `98bb1cd` (bundle 943 -> 946, build 944.2) `d9ff91e` `dadcaba` (PHI mark / undo as `POST …/phi-resolution` / `POST …/phi-reopen {farmId}`, 409 / 422 R-30 toasts, several PHI items one line each; machine / tank options paged + `GET /v1/machine-types`; `PUT …/water` and import re-tagged `pending`; `db.waterDue` first-fact rule kept and tested; field-work `/lakes/options` leaves out archived lakes; Q584 a: a failed lake read no longer blocks «Tamamla», the water write is skipped with a toast). contractBW8g4 25, 19 red, inputs changed and re-run on the old code 17 red; full 3267; e2e 42; drift BW8g 5 -> 1 (#2, BW8g5). Route drift entries removed made no test fail: the guard lets undeclared routes through (`contractGuard.ts:121`, gate item). Session re-ran 7 files 229/229. Deviations: Accountant has no «Sahə işləri» at default level; mock does not refuse cancel by 3.6.5-fuel (stub test). notes-sync blocked (only a Linux Chrome connected; owner rule: Windows only). NEXT: BW8g5 (attendance days without `status`, approve, tabel `AttendanceResponseDTO`), then BW8g wiki ingest. Last Q number: Q584.
+
 **STOP POINT 2026-11-21 (owner «ən yaxın yerdə dayan, sinxron et, sabah davam edəcəyik»).** BW8g3 is the last built
 slice; no agent runs, no half-made fix. BW8g3 built `8920ac1` `9da0e05` (completion on the contract: «Tamamla» reads the
 detail by id first, attendees / wage / piece heads from its `workers` (G3-1 / G3-16 fixed); water as its own
