@@ -1,6 +1,6 @@
 # BW8g - Field work (plans, work lines, journal) and attendance move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20). BW8g1, BW8g2 and BW8g3 built 2026-11-21 (see «BW8g1 built», «BW8g2 built» and «BW8g3 built» under their tables); BW8g4 and BW8g5 not built.
+Status: draft (2026-11-20). BW8g1, BW8g2 and BW8g3 built 2026-11-21, BW8g4 built 2026-11-22 (see «BW8g1 built» .. «BW8g4 built» under their tables); BW8g5 not built.
 Every `src/` line number below was read on 2026-11-20 (before BW8e / BW8f were built; BW8g1 moved the field-work ones) from the working tree while BW8c1 was being built in `src/` (`contractDrift.ts`,
 `registry/*`, `finance/*`, `materials/*` uncommitted; the field-work files differ from `HEAD` by line endings only);
 grep again before editing. The field-work and tabel exports (`/exports?type=fw|tabel`) are BW8j; the stock batches
@@ -581,6 +581,63 @@ it re-tags #15, and decide the Q582 lake gate (the «Tamamla» button still wait
 | G4-14 | Accountant, Viewer                                             | journal and detail read; no plan, «Tamamla», cancel, PHI, water controls (as today)                                                                                                                     | `rbac-matrix.ts:160`, `:327`                                           | G4-14 |
 | G4-15 | a mock refusal for a role                                      | 403 code as the guard answers today (`src/mocks/session.ts:77` `FORBIDDEN`); not changed in BW8g (BW8e conflict 6)                                                                                      | cmp-core #7                                                            | G4-15 |
 | G4-16 | the whole app after BW8g                                       | `grep -c "slice: 'BW8g'"` = 0; the record run names no BW8g operation except the `pending` ones                                                                                                         | section 5                                                              | G4-16 |
+
+**BW8g4 built** (2026-11-22, commit `d9ff91e5`; bundle limit `98bb1cd4` 943 → 946, total 944.2 KB gzip). Tests
+`src/test/contractBW8g4.test.tsx` (25: G4-1 .. G4-16 plus the session owner's items: G4-1 two (the mark on the mock; the
+backend answer without the name, me / another user), G4-3 and G4-4 one more on the mock's refusals, G4-7 four (the 404 on
+the detail write; waterDue: the Operator's first fact then a refused correction, the Operator on a line it did not
+complete, the Sahib's first fact and the Menecer's correction with / without a reason), G4-14 two (Viewer, Accountant),
+two lake tests (the archived lake, Q584 a)). First run on the old code 19 of 25 red; two test inputs were then fixed (the
+direct completions send `attendeeIds: []`, the mock requires it; the resolved Sİ-027 chip reads «PHI · həll edildi») and
+the file re-run on the old code: 17 of 25 red (the 8 that held: the three waterDue tests, the mock's rule being BW8g3's,
+G4-8, G4-9, G4-13, G4-14 ×2); after that only the test structure of G4-5 and G4-11 changed (a fresh render instead of a
+reopened dialog, the red first assertion unchanged); then 25 green. Drift: removed #1 `DELETE …/phi-resolution` and #14
+`PUT …/phi-resolution`; re-tagged #7 `POST /v1/imports/work-entries` (BR-49) and #15 `PUT /v1/work-entries/{id}/water`
+(BR-45) `pending`; `grep -c "slice: 'BW8g'"` 5 → 1 (#2, BW8g5). Deleting the two route entries first made no existing test
+fail: the guard lets every undeclared route through (`contractGuard.ts:121`, the record run's missing `route` lines, a
+gate note); only `contractBW8g3.test.tsx`'s count (5) flipped. Code: `resolvePhi` = `POST …/phi-resolution` (`ApiBody`),
+`reopenPhi` = `POST …/phi-reopen` with the body `{farmId}` (no query); the block toasts `fieldWork.phi.noFlag` on 422
+R-30 (the reason text only for another 422), a 409 toasts and the line is read again (`refreshAfter`); the marker is the
+signed-in user by `resolvedBy`, else the AN-299 extra, else «—»; a flag with several items shows a head line
+(`fieldWork.phi.detailMany`: count, safe day, reason once) and one `fieldWork.phi.item` line per preparation (name
+joined, `appliedOn`, `phiDays`, `safeOn`); one item keeps the text as before; `spray` / `soldSales` parsed, not shown.
+Machine options: `apiAllPages('/machines/options')` (`MachineOptionResponseDTO`) and `apiAllPages('/machine-types')`
+joined by `typeId`; the reader shape keeps `class` and gets `type {systemKey, name} | null`; `machineTypeName`
+(`registry/systemLabels.ts`, 13 keys, labels P:11140 `mxNovByKind`, az + en `registry.system.machineTypes.*`) in the plan
+drawer and the finance Ziyan picker (its description prefill too); fuel tanks `apiAllPages('/fuel-tanks/options')`,
+`leftMilli` → `balanceMilli`. Q584 a (new, session owner item 2): `useLakeChoice.isFailed`; «Tamamla» waits only while
+the lakes load; with a failed read the completion goes and the water write is skipped with `fieldWork.water.notSaved`
+(error toast), the line «Su yazılmayıb». Mock: `POST …/phi-resolution` / `POST …/phi-reopen` replace PUT / DELETE (Sahib
+and Menecer, BR-16 extra; 404 another farm's line, 422 R-30 `field: id` without a flag, 409 STALE_UPDATE
+`status-transition` when already as asked, BE `work-entry.service.ts:144-180`); `PUT …/water` unchanged (the completer's
+first fact by `db.waterDue`, corrections Sahib / Menecer with a reason ≥ 3); `/lakes/options` leaves out `LAKES[].archived`
+(session owner item 3; the line's stored name stays, the correction offers it as «… (artıq seçilə bilmir)»); paged
+`/machines/options`, new paged `/machine-types` (the 13 system types per farm, English names, BE
+`registry-seed.constant.ts:176-190`), paged `/fuel-tanks/options` with `leftMilli`; the record type `MACHINES` gets
+`typeId` (its az `typeName` stays for the Materiallar mirror). New i18n keys az + en: `fieldWork.phi.noFlag` /
+`detailMany` / `item`, `registry.system.machineTypes.*` (13).
+Flipped tests (same intent unless said): `fieldWork.test.tsx` RB-59 / RB-60 (the mark and the undo are POSTs);
+`contractRE5.test.tsx` «a write by a record's id …» (`POST …/phi-reopen` with an empty body: the path still decides) and
+RE5-12 (POST); `contractBW8g3.test.tsx` drift count 5 → 1; `contractBW8e4.test.tsx` E4-5 (intent changed by owner Q584 a:
+a failed lake read leaves «Tamamla» enabled, was Q582 a); `fieldWorkTermF2d.test.tsx` the f2 tank stub (paged, `leftMilli`).
+Live run `scripts/parity/s3-bw/bw8g4-app.mjs` (out `bw8g4-app-1280.txt`, `-390.txt`): Sahib on Quba: Sİ-027 «abc» → the
+reason text and no request, «analiz №12» → `POST …/phi-resolution {farmId, reason}`, «HƏLL EDİLDİ: analiz №12 (Elçin Şəfa,
+22.11.2026)», «Geri al» → `POST …/phi-reopen {farmId}`, «satışda xəbərdarlıq verilir»; a page refresh; Sİ-018 water
+`PUT …/water {farmId, hoursMilli, lakeId}` → «Su: Göl №1 · 3 saat»; the plan drawer «Belarus MTZ-82 (Traktor)», «Çiləyici
+(Çiləyici)», the card driver; Sİ-011 «Əsas çən · qalıq 500 L»; Sİ-016 completed and its water written; Sİ-011 cancelled
+`{farmId, reason}`; a refresh; the import dry run (pending) «1 yeni»; the Ziyan picker «Belarus MTZ-82 — Traktor»; the
+Menecer's mark («Tural Quliyev»); the Operator's cancel, no PHI / water control; the Viewer and the Aqronom read (the
+Aqronom without amounts), no controls. Options read `?farmId&page&limit` (machines, machine types, tanks). After every
+write and every refresh: 0 answers ≥ 400, 0 console errors; no overflow at 1280 and 390. Full `npm run test` 3267 / 3267
+green; `npm run e2e` 42 / 42 green.
+Deviations: (1) the Accountant has no «Sahə işləri» at the default level (owner levels, `permissions.ts` DEFAULT_LEVELS;
+pre-existing), so G4-14 checks the redirect for the Accountant and the read-only journal for the Viewer; (2) the mock
+record keeps one PHI preparation, so the several-item block is tested with the backend's DTO only; (3) the mock does not
+refuse a cancel with `3.6.5-fuel` (a pending mock line has no fuel issue; tested with a stubbed 422); (4) the R-30 toast is
+a new text, not the generic one; (5) the Q584 skipped water write keeps the hours required on the form (owner Z-25 b), the
+typed hours are not sent. Next sub-slice's first concern (BW8g5): the waiting attendance days still send `status`
+(drift #2, the last BW8g entry); D-g2 reads every day of the orchard and keeps the PENDING ones, and the tabel answer
+moves to `AttendanceResponseDTO` with the BR-47 extras.
 
 ### BW8g5 - attendance days, approval, tabel (18 rows; drift #2)
 

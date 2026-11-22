@@ -3174,7 +3174,8 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - a) BW8e4-də bugünkü kimi qalır; bu qaydanı sahə işinin BW8g dilimi `water` açarı ilə birlikdə həll edir; b) 404 olanda
   yalnız «Göl yoxdur» təklif olunur, xəta mətni qalır, tamamlama göl olmadan (`lakeId: null`) gedir.
 - Tövsiyəm: a (göl oxusu da, su faktının özü də BW8g-nin işidir; b indi heç nə qazandırmır, real backend `water`-i
-  yenə rədd edir, amma suyu göl olmadan yazmağı öyrədir). Default: a. Built: a (BW8e4, 2026-11-21).
+  yenə rədd edir, amma suyu göl olmadan yazmağı öyrədir). Default: a. Built: a (BW8e4, 2026-11-21); BW8g4 bunu
+  Q584 a ilə əvəz etdi (2026-11-22).
 - Cavab:
 
 ## BW8g2 plan — 2026-11-21
@@ -3190,4 +3191,23 @@ slice-lar bu tövsiyələrlə qurulacaq.
   (yeni BR).
 - Tövsiyəm: a (iki hal da göstərilir, yalnız növbə dəyişir; b backend-də iş tələb edir, qazancı azdır). Default: a.
   Built: a (BW8g2, 2026-11-21).
+- Cavab:
+
+## BW8g4 PHI, su, ləğv, seçimlər, import, hüquqlar — 2026-11-22
+
+### Q584 - Göl seçimləri (`/lakes/options`) oxunmayanda «Tamamla» gözləməsin (Q582-nin davamı)
+
+- Kontekst: BW8g3-dən bəri suvarma / fertiqasiya tamamlamasında `water` açarı yoxdur (Q538 a): iş əvvəl tamamlanır,
+  su faktı 200-dən sonra ayrıca `PUT /work-entries/{id}/water` ilə yazılır (`pending`, BR-45). Amma «Tamamla» düyməsi
+  hələ də `GET /lakes/options`-u gözləyirdi (Q582 a, `CompleteDialog.tsx`): oxu 404 / xəta verəndə düymə bağlı qalırdı.
+  Real backend-də bu yol yoxdur (BR-45, AN-69), yəni real backend-də heç bir suvarma sətri tamamlanmırdı, halbuki
+  tamamlamanın özünün gölə ehtiyacı artıq yoxdur. Prototip: göl defoltu kvartalın gölüdür, yoxdursa birinci göl,
+  yoxdursa «Göl yoxdur» (P:14970, P:14973; `useLakeChoice.ts` şərhinə görə; bu sual üçün prototip yenidən açılmayıb).
+  Göllər yüklənərkən düymə əvvəlki kimi gözləyir (defolt göl faktın hissəsidir).
+- a) göl oxusu uğursuz olanda «Tamamla» açıqdır: iş tamamlanır, su bloku xəta mətnini və «Yenidən cəhd et»-i göstərir,
+  göl seçilə bilmədiyi üçün su yazısı göndərilmir, «Su faktı yazılmadı — iş tamamlandı; suyu Sahib və ya Menecer iş
+  qeydinin detalından yazır» xəta toastı çıxır, jurnalda «Su yazılmayıb»; b) bugünkü kimi: göl oxusu olmadan düymə
+  bağlı qalır (real backend-də suvarma tamamlanmır).
+- Tövsiyəm: a (iş və onun haqqı su faktına görə itmir, Q538 a və BW8e Q526 a ilə eyni qayda; «Göl yoxdur» ilə yazmaq
+  isə gölün qalığını səhv edərdi). Default: a. Built: a (BW8g4, 2026-11-22).
 - Cavab:
