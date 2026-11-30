@@ -1029,6 +1029,7 @@
         "observation": "müşahidə (kəmiyyətsiz)",
         "material": {
           "always": "həmişə (dərman-gübrə)",
+          "alwaysFertigation": "həmişə (fertiqasiya)",
           "on": "tələb olunur",
           "off": "tələb olunmur",
           "toggleOn": "Tələb olunur",

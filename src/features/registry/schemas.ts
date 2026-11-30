@@ -367,7 +367,8 @@ export const taskGroupSchema = z.enum(['GENERAL', 'WATER', 'CHEMICAL']);
 /**
  * One task type row of «Reyestr › Əməliyyatlar»: openapi `TaskTypeResponseDTO` (BW8b4), the list field work reads too
  * (its own schema); `farmId=all` = the «Bütün bağlar» merge. The unit comes by id (null = an observation task);
- * `locked` = a base row that is never switched off (HARVEST; FERTIGATION is a real switch, owner Q493 a / Q239 c). A
+ * `locked` = a base row that is never switched off (HARVEST; FERTIGATION, always with material: owner decision 3a,
+ * 2026-11-30, replaces Q493 a). A
  * base row (`systemKey`) is stored in English and shown through the label map (owner Q449 a). The hand norm, the
  * median and the work-line counts are not in the backend (BR-29, BR-30): «—» (owner Q494 a).
  */

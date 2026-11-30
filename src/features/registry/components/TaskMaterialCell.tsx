@@ -9,15 +9,19 @@ import { tasksSource } from '../api/tasksApi';
 import type { StatusMode, TaskTypeRow } from '../types';
 
 /**
- * «Material tələbi» of a task row (P:9942-9944; live L-4, L-6): a «Dərman-gübrə» task always needs material (text); a
- * writer on an orchard gets the toggle that writes this orchard's value (owner Q240 a, planned), one request per click
- * with the busy state (owner rule 2026-11-09) and «Yadda saxlanıldı»; else the text.
+ * «Material tələbi» of a task row (P:9942-9944; live L-4, L-6): a «Dərman-gübrə» task always needs material (text), so
+ * does the base «Fertiqasiya» (owner decision 3a, 2026-11-30, replaces Q493 a: the backend refuses its switch-off, 422
+ * 3.10.5-system, BE task-type.service.ts:124-130); a writer on an orchard gets the toggle that writes this orchard's
+ * value (owner Q240 a, planned), one request per click with the busy state (owner rule 2026-11-09) and «Yadda
+ * saxlanıldı»; else the text.
  */
 export function TaskMaterialCell({ row, mode }: { row: TaskTypeRow; mode: StatusMode }) {
   const { t } = useTranslation();
   const update = useUpdateCatalogRow(tasksSource);
   const inFlight = useInFlight();
   if (row.workGroup === 'CHEMICAL') return t('registry.catalog.tasks.material.always');
+  if (row.systemKey === 'FERTIGATION')
+    return t('registry.catalog.tasks.material.alwaysFertigation');
   const isOn = row.needsMaterial;
   if (mode !== 'switch') {
     return t(isOn ? 'registry.catalog.tasks.material.on' : 'registry.catalog.tasks.material.off');

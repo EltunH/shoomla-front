@@ -171,7 +171,7 @@ export const varietiesTab: CatalogTab<VarietyRow, VarietyFields> = {
  * «Əməliyyatlar» (P:2688-2693, P:7602-7636, P:9939-9958): Əməliyyat · Qrup · Vahid · Material tələbi · Norma for every
  * role (P:9756); the base task types of the orchard by their label (owner Q449 a), then its user ones (AN-224); the
  * unit's short label (BW8b4); the material toggle per orchard (owner Q240 a), the norm «—» until the backend has it
- * (BR-29, owner Q494 a); a locked base row (HARVEST) as text, FERTIGATION a real switch (owner Q493 a / Q239 c); only
+ * (BR-29, owner Q494 a); a locked base row (HARVEST, FERTIGATION: owner decision 3a, replaces Q493 a) as text; only
  * the name opens the detail (P:9941), the table at every width (Q241 a), the RC1 row actions (Q244 b), «Bütün bağlar»
  * view only (Q238 a).
  */

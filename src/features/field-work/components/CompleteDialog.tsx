@@ -286,10 +286,12 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
   // The line on open follows the plan (`_seedConfirmMats` P:11026-11031): a task that needs material, or a planned
   // fertigation / legacy task on irrigation. A spray / fertilizer task or a planned fertigation takes the first
   // «gübrə-dərman» batch, else no line; any other the first batch (the recommendation's own batch first is the
-  // backend's, AN-142).
+  // backend's, AN-142). The system «Fertiqasiya» opens with no line and its gate (P:7610 has no material flag for it,
+  // P:11027): the backend stores it with material on (owner decision 3a), which must not seed one (FX3b).
   const seedsOnOpen =
     !isObservation &&
-    ((taskType?.needsMaterial ?? false) || (isIrrigation && (entry.fertigation || isLegacyFert)));
+    (((taskType?.needsMaterial ?? false) && !isFertSys) ||
+      (isIrrigation && (entry.fertigation || isLegacyFert)));
   const seedsDoseBatch = taskType?.group === 'SPRAY_FERT' || entry.fertigation;
   useEffect(() => {
     if (isSeeded.current || !needsMaterial || !stock.isSuccess) return;

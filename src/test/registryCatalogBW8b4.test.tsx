@@ -235,22 +235,25 @@ describe('BW8b4 task types', () => {
     });
   });
 
-  test('B4-2 (Q493 a / Q239 c): FERTIGATION is a real switch: off sends {farmId, updatedAt, active}; the pickers read it off', async () => {
+  // FX3b: owner decision 3a (2026-11-30) replaces Q493 a: FERTIGATION is locked (no switch, fx3bP1Fixes FX3b-2); a base
+  // row that is not locked keeps the switch and its body.
+  test('B4-2 (3a, Q239 c): a base row switch off sends {farmId, updatedAt, active}; FERTIGATION has none', async () => {
     const patches = recordBodies('PATCH', /\/v1\/task-types\/[^/]+$/);
     const { user, table } = await openTasks();
-    await user.click(within(rowOf(table, 'Fertiqasiya')).getByRole('switch'));
+    expect(within(rowOf(table, 'Fertiqasiya')).queryByRole('switch')).toBeNull();
+    await user.click(within(rowOf(table, 'Ot biçini')).getByRole('switch'));
     const confirm = await screen.findByRole('dialog', {
-      name: t('registry.deactivate.title', { name: 'Fertiqasiya' }),
+      name: t('registry.deactivate.title', { name: 'Ot biçini' }),
     });
     await user.click(
       within(confirm).getByRole('button', { name: t('registry.deactivate.confirm') }),
     );
-    await waitFor(() => expect(task('f1', 'Fertiqasiya')?.active).toBe(false));
+    await waitFor(() => expect(task('f1', 'Ot biçini')?.active).toBe(false));
     expect(keysOf(patches[0]!.body)).toEqual(['active', 'farmId', 'updatedAt']);
     expect(patches[0]!.body).toMatchObject({ farmId: 'f1', active: false });
     const rows = (await send('sahib@shoomla.az', 'GET', '/task-types?farmId=f1&limit=100'))
       .data as { systemKey: string | null; active: boolean }[];
-    expect(rows.find((row) => row.systemKey === 'FERTIGATION')?.active).toBe(false);
+    expect(rows.find((row) => row.systemKey === 'MOWING')?.active).toBe(false);
   });
 
   test('B4-3: «Kölgə toru» (metr, Dərman-gübrə) and an observation task send the openapi keys, the unit by id', async () => {

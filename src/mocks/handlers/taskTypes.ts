@@ -283,8 +283,13 @@ export const taskTypesHandlers = [
     ) {
       return apiError(422, 'VALIDATION', 'Base task type', { rule: '3.10.5-system' });
     }
+    // BE task-type.service.ts:118-130 (W12 T-12.4, owner decision 3a): a locked row stays active, FERTIGATION keeps
+    // its material gate.
     if (active === false && LOCKED_TASK_KEYS.includes(current.systemKey ?? '')) {
-      return apiError(422, 'VALIDATION', 'Locked task type');
+      return apiError(422, 'VALIDATION', 'Locked task type', { rule: '3.10.5-system' });
+    }
+    if (current.systemKey === 'FERTIGATION' && needsMaterial === false) {
+      return ruleError('3.10.5-system', 'needsMaterial');
     }
     const name = isBase ? current.name : (typed?.trim() ?? current.name);
     if (name.length < 2) {

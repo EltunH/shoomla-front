@@ -1029,6 +1029,7 @@
         "observation": "observation (no quantity)",
         "material": {
           "always": "always (spray-fertiliser)",
+          "alwaysFertigation": "always (fertigation)",
           "on": "needed",
           "off": "not needed",
           "toggleOn": "Needed",

@@ -183,9 +183,10 @@ type TaskSeed = [
 const TASKS: TaskSeed[] = [
   ['spray', 'Dərmanlama', 'cərgə', true, 'SPRAY_FERT'],
   ['irrigate', 'Suvarma', 'cərgə', false, 'IRRIGATION'],
-  // System task (P:7613, owner 20.10): irrigation + material always; the legacy one keeps old lines (P:7616), its
-  // material comes with the fertigation default, not the catalogue flag (P:7610).
-  ['fertigation', 'Fertiqasiya', 'cərgə', false, 'IRRIGATION'],
+  // System task (P:7613, owner 20.10): irrigation + material always, stored on (BE migration LockFertigationTask,
+  // owner decision 3a); the legacy one keeps old lines (P:7616), its material comes with the fertigation default, not
+  // the catalogue flag (P:7610).
+  ['fertigation', 'Fertiqasiya', 'cərgə', true, 'IRRIGATION'],
   ['fertigate', 'Fertiqasiya (suvarma+dərman)', 'cərgə', false, 'IRRIGATION'],
   ['prune', 'Budama', 'cərgə', false, 'GENERAL'],
   ['fertilize', 'Gübrələmə', 'cərgə', true, 'SPRAY_FERT'],
@@ -198,8 +199,8 @@ const TASKS: TaskSeed[] = [
 
 /**
  * Every base row's key: the backend's (BE registry-seed.constant.ts:108-117, BW8b4); the legacy fertigation has no
- * backend row (AN-143, BW8g). Only HARVEST is locked (BE registry.constant.ts:57-58): FERTIGATION is a real switch
- * (owner Q493 a / Q239 c).
+ * backend row (AN-143, BW8g). HARVEST and FERTIGATION are locked (BE registry.constant.ts:60-62; owner decision 3a,
+ * 2026-11-30, replaces Q493 a).
  */
 const SYSTEM_KEYS: Record<string, string> = {
   spray: 'SPRAYING',
@@ -214,7 +215,7 @@ const SYSTEM_KEYS: Record<string, string> = {
   harvest: 'HARVEST',
   scout: 'SCOUTING',
 };
-export const LOCKED_TASK_KEYS: readonly string[] = ['HARVEST'];
+export const LOCKED_TASK_KEYS: readonly string[] = ['HARVEST', 'FERTIGATION'];
 
 /**
  * (mock) The English name the backend stores a base task type with (openapi example «Harvest»; the other texts are this

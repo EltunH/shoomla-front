@@ -54,11 +54,12 @@ async function openTasks(email = 'sahib@shoomla.az') {
   return { ...rendered, table };
 }
 
-// BW8b4: the norm «—» with the coming-soon note (Q494 a), FERTIGATION a switch (Q493 a), PIECE «əd».
+// BW8b4: the norm «—» with the coming-soon note (Q494 a), PIECE «əd»; FX3b: FERTIGATION locked with material always
+// (owner decision 3a, replaces Q493 a).
 const QUBA = [
   'Dərmanlama ¦ Dərman-gübrə ¦ cərgə ¦ həmişə (dərman-gübrə) ¦ —Tezliklə ¦ switch ¦ ',
   'Suvarma ¦ Suvarma ¦ cərgə ¦ btn[Tələb olunmur] ¦ —Tezliklə ¦ switch ¦ ',
-  'Fertiqasiya ¦ Suvarma ¦ cərgə ¦ btn[Tələb olunmur] ¦ —Tezliklə ¦ switch ¦ ',
+  'Fertiqasiya ¦ Suvarma ¦ cərgə ¦ həmişə (fertiqasiya) ¦ —Tezliklə ¦ sistem qeydi — söndürülmür ¦ ',
   'Budama ¦ Adi iş ¦ cərgə ¦ btn[Tələb olunmur] ¦ —Tezliklə ¦ switch ¦ ',
   'Gübrələmə ¦ Dərman-gübrə ¦ cərgə ¦ həmişə (dərman-gübrə) ¦ —Tezliklə ¦ switch ¦ ',
   'Parsinka basdırma ¦ Adi iş ¦ əd ¦ btn[Tələb olunur] ¦ —Tezliklə ¦ switch ¦ ',
@@ -153,11 +154,11 @@ describe('step 2: list', () => {
     expect(await screen.findByRole('dialog', { name: 'Budama' })).toBeInTheDocument();
   });
 
-  test('I-21: a task switched off in this orchard is dimmed; a locked row has no switch (BW8b4: Q493 a, Q239 c)', async () => {
+  test('I-21: a task switched off in this orchard is dimmed; a locked row has no switch (FX3b: owner 3a replaces Q493 a)', async () => {
     task('f1', 'Ot biçini').active = false;
     const { table } = await openTasks();
     expect(rowOf(table, 'Ot biçini')).toHaveClass('opacity-50');
-    expect(within(rowOf(table, 'Fertiqasiya')).getByRole('switch')).toBeInTheDocument();
+    expect(within(rowOf(table, 'Fertiqasiya')).queryByRole('switch')).toBeNull();
     expect(within(rowOf(table, 'Məhsul yığımı')).queryByRole('switch')).toBeNull();
   });
 
@@ -297,7 +298,7 @@ describe('step 4: roles and «Bütün bağlar»', () => {
     expect(tableRows(table)).toEqual([
       'Dərmanlama ¦ Dərman-gübrə ¦ cərgə ¦ həmişə (dərman-gübrə) ¦ —Tezliklə ¦ aktiv',
       'Suvarma ¦ Suvarma ¦ cərgə ¦ tələb olunmur ¦ —Tezliklə ¦ aktiv',
-      'Fertiqasiya ¦ Suvarma ¦ cərgə ¦ tələb olunmur ¦ —Tezliklə ¦ aktiv',
+      'Fertiqasiya ¦ Suvarma ¦ cərgə ¦ həmişə (fertiqasiya) ¦ —Tezliklə ¦ sistem qeydi — söndürülmür',
       'Budama ¦ Adi iş ¦ cərgə ¦ tələb olunmur ¦ —Tezliklə ¦ aktiv',
       'Gübrələmə ¦ Dərman-gübrə ¦ cərgə ¦ həmişə (dərman-gübrə) ¦ —Tezliklə ¦ aktiv',
       'Parsinka basdırma ¦ Adi iş ¦ əd ¦ tələb olunur ¦ —Tezliklə ¦ aktiv',

@@ -3291,6 +3291,8 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - 5 su düzəlişi: a — yalnız Sahib və Menecer (Q30 b, BR-45).
 - 6 arxiv bağ: a — yalnız hesablaşma yazıları (backend §54.4, 422 `F09-1`); frontend də belə qurulur.
 - 7 suvarmanı oxumaq: a — backend kimi, «Sahə işləri» oxusu olmadan suvarma yoxdur.
+- Built: 3a (FX3b, 2026-11-30; Reyestr › Əməliyyatlar-da «Fertiqasiya» kilidli, material «həmişə (fertiqasiya)» mətni,
+  `src/features/registry/components/TaskMaterialCell.tsx`; «Tamamla» yenə sətirsiz açılır, P:11027)
 
 ## FX2 su faktı — 2026-11-30
 
