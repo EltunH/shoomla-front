@@ -1870,6 +1870,7 @@ proto|app [width]`).
   type: the clash toast), on AN-278; b) as now. Default: a.
 - Tövsiyəm: a (one rule for both adds; the generic error says nothing). Built: b (outside the AU2 rows; a small slice
   of its own: `useQuickParty` reads `partyDuplicateSchema`).
+- Built: a (OA2, 2026-11-30; the code is AU-R2 `0fb7f576`, OA2 tests O-11, O-13)
 - Cavab: a (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q462 - BW1: the pickers' «+ «{ad}» — yeni … kimi əlavə et» with a name that only looks like an existing one
@@ -1883,6 +1884,7 @@ proto|app [width]`).
   stricter than the backend). Default: c.
 - Tövsiyəm: b (Z-18 wants the warning wherever a similar name is created; c only blocks names the backend accepts).
   Built: c (`SearchSelect` is shared by every picker; a slice of its own with Q436).
+- Built: b (OA2, 2026-11-30)
 - Cavab: b (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q463 - BW2b: a product or sort renamed in the registry: do the kvartals, seasons and plantings written before keep the old name?

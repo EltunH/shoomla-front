@@ -1,0 +1,20 @@
+A1 «aaf meyvə mmc» (case only): {"rows":["Aaf Meyvə MMC"],"note":null,"add":null,"box":"866,396 366x37","overflowX":false}
+A2 «BAKI MARKETLƏRI ASC» (İ/I/ı): {"rows":["Bakı Marketləri ASC"],"note":null,"add":null,"box":"866,396 366x37","overflowX":false}
+A3 «Aaf Meyve MMC» (ə/e, similar): {"rows":["Aaf Meyvə MMC"],"note":"Oxşar ad var: «Aaf Meyvə MMC». Eyni şeydirsə, mövcudu istifadə edin.","add":"+ «Aaf Meyve MMC» — yeni müştəri kimi əlavə et","box":"866,396 366x125","overflowX":false}
+A3 after click: picker: "Aaf Meyve MMC"
+A3 after click: toasts: []
+A4 «agrokimya mmc» (a supplier): {"rows":[],"note":null,"add":"+ «agrokimya mmc» — yeni müştəri kimi əlavə et","box":"866,396 366x38","overflowX":false}
+A4 after click: picker: "Aaf Meyve MMC"
+A4 after click: toasts: ["!\n«AgroKimya MMC» bu bağda artıq təchizatçı kimi var — eyni ad iki tərəfdə balansı qarışdırar. Fərqli ad yazın (məs. «agrokimya mmc (müştəri)»).\n×"]
+A5 «fermer kooperativi» (same type, switched off): {"rows":[],"note":null,"add":"+ «fermer kooperativi» — yeni müştəri kimi əlavə et","box":"866,396 366x38","overflowX":false}
+A5 after click: picker: "Aaf Meyve MMC"
+A5 after click: toasts: ["!\n«AgroKimya MMC» bu bağda artıq təchizatçı kimi var — eyni ad iki tərəfdə balansı qarışdırar. Fərqli ad yazın (məs. «agrokimya mmc (müştəri)»).\n×","!\n«Fermer Kooperativi» söndürülüb — Reyestrdə aktiv edin\n×"]
+A overflow: false
+B1 «TƏMIR» (case + I): {"rows":["Təmir"],"note":null,"add":null,"box":"488,254 366x37","overflowX":false}
+B2 «Temir» (ə/e, similar): {"rows":["Təmir"],"note":"Oxşar ad var: «Təmir». Eyni şeydirsə, mövcudu istifadə edin.","add":"+ «Temir» — yeni kateqoriya kimi əlavə et","box":"488,254 366x107","overflowX":false}
+B2 after click: picker: "Temir"
+B2 after click: toasts: ["✓\nYadda saxlanıldı\n×"]
+B overflow: false
+POST bodies: ["/v1/parties {\"name\":\"Aaf Meyve MMC\",\"legalForm\":null,\"category\":null,\"phone\":null,\"address\":null,\"taxId\":null,\"note\":null,\"clientUuid\":\"12374d45-ac3c-48d0-948a-1a34bfc84258\",\"farmId\":\"f1\",\"type\":\"CUSTOMER\"}","/v1/parties {\"name\":\"agrokimya mmc\",\"legalForm\":null,\"category\":null,\"phone\":null,\"address\":null,\"taxId\":null,\"note\":null,\"clientUuid\":\"86ca2545-141f-4542-b4bd-668f6c5f06a3\",\"farmId\":\"f1\",\"type\":\"CUSTOMER\"}","/v1/parties {\"name\":\"fermer kooperativi\",\"legalForm\":null,\"category\":null,\"phone\":null,\"address\":null,\"taxId\":null,\"note\":null,\"clientUuid\":\"0320e46e-5252-4835-84df-9e14f0dd29a1\",\"farmId\":\"f1\",\"type\":\"CUSTOMER\"}","/v1/fin-categories {\"farmId\":\"f1\",\"type\":\"EXPENSE\",\"name\":\"Temir\",\"clientUuid\":\"5a81569e-20e9-4f30-adaf-eafe5cb326ad\"}"]
+/v1 answers >= 400: ["422 POST /v1/parties","422 POST /v1/parties"]
+console errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]

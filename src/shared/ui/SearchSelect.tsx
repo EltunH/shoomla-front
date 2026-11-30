@@ -9,7 +9,7 @@ export type SearchSelectOption = { value: string; label: string };
 
 /**
  * The sticky row under the list (prototype `mkSel` `opt`): with `onQuick`, a typed name of 2+ characters that matches
- * no option is offered as a quick add; otherwise the full-form row. A row without a handler is shown disabled with
+ * no option under the backend name key is offered as a quick add (Q462 b); otherwise the full-form row. A row without a handler is shown disabled with
  * the «tezliklə» hint (owner Q17).
  */
 export type SearchSelectAdd = {
@@ -45,6 +45,12 @@ type SearchSelectProps = Partial<FieldControlProps> & {
 /** Prototype search fold (P:7660): İ / I / ı and ə / e match each other. */
 const fold = (text: string) =>
   text.replace(/İ/g, 'i').replace(/I/g, 'ı').toLowerCase().replace(/ə/g, 'e').replace(/ı/g, 'i');
+
+/**
+ * The backend name key `catalogue_name_key` (owner Z-18 / Q462 b, vault 3.10-registry.md:95): only case and İ/I/ı, so
+ * «Kelem» next to «Kələm» is a new name for the quick add (with the «oxşar ad var» note), not an option.
+ */
+const nameKey = (text: string) => text.replace(/[İIı]/g, 'i').toLowerCase();
 
 /** The prototype shows at most 50 matches (P:7662). */
 const MAX_ITEMS = 50;
@@ -82,9 +88,14 @@ export function SearchSelect({
     // The visible name only: the app value is a record id the user never sees (gate G-1).
     .filter((option) => !typed || fold(option.label).includes(fold(typed)))
     .slice(0, MAX_ITEMS);
-  const isExact = options.some((option) => fold(option.label) === fold(typed));
   const isQuick = Boolean(add?.onQuick) && typed.length >= 2;
+  // The quick add follows the backend key (Q462 b); the full-form row keeps the prototype fold (P:7660).
+  const key = isQuick ? nameKey : fold;
+  const isExact = options.some((option) => key(option.label) === key(typed));
   const showAdd = Boolean(add) && !(typed.length >= 2 && isExact);
+  // Options that only look like the typed name (equal under the fold): the registry forms' amber note (BW1).
+  const similar =
+    isQuick && showAdd ? options.filter((option) => fold(option.label) === fold(typed)) : [];
   const addLabel = isQuick && add?.quickLabel ? add.quickLabel(typed) : add?.fullLabel;
   const addHandler = isQuick ? () => add?.onQuick?.(typed) : add?.onFull;
   const current = options.find((option) => option.value === value);
@@ -217,17 +228,29 @@ export function SearchSelect({
             </div>
           )}
           {showAdd && (
-            <button
-              type="button"
-              disabled={!addHandler}
-              title={addHandler ? undefined : t('common.soon')}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={runAdd}
-              className="sticky bottom-0 w-full border-t border-brand-100 bg-brand-50 px-3 py-[10px] text-start text-[12.5px] font-bold text-brand-700 disabled:cursor-not-allowed"
-            >
-              {addLabel}
-              {!addHandler && <span className="sr-only"> {t('common.soon')}</span>}
-            </button>
+            <div className="sticky bottom-0">
+              {similar.length > 0 && (
+                <p
+                  role="status"
+                  className="border-t border-canvas bg-surface px-3 py-2 text-[11.5px] leading-[1.5] text-warning-strong"
+                >
+                  {t('registry.catalog.similarName', {
+                    names: similar.map((option) => `«${option.label}»`).join(', '),
+                  })}
+                </p>
+              )}
+              <button
+                type="button"
+                disabled={!addHandler}
+                title={addHandler ? undefined : t('common.soon')}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={runAdd}
+                className="w-full border-t border-brand-100 bg-brand-50 px-3 py-[10px] text-start text-[12.5px] font-bold text-brand-700 disabled:cursor-not-allowed"
+              >
+                {addLabel}
+                {!addHandler && <span className="sr-only"> {t('common.soon')}</span>}
+              </button>
+            </div>
           )}
         </div>
       )}
