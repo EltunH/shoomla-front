@@ -554,8 +554,10 @@ test('G2-8 (Q537 a): no fertigation tick on a water line, the legacy task not of
   );
   expect(options).toContain('Fertiqasiya');
   expect(options).not.toContain('Fertiqasiya (suvarma+dərman)');
+  // FX3b (B C4, P:13968): the base «Suvarma» is not planned; «Fertiqasiya» is the water line here.
+  expect(options).not.toContain('Suvarma');
   await app.user.click(
-    await within(app.tasks()[0]!.parentElement!).findByRole('option', { name: 'Suvarma' }),
+    await within(app.tasks()[0]!.parentElement!).findByRole('option', { name: 'Fertiqasiya' }),
   );
   expect(within(app.drawer).queryByRole('checkbox')).toBeNull();
   expect(within(app.drawer).queryByText(/fertiqasiya\)/)).toBeNull();
@@ -567,7 +569,7 @@ test('G2-8 (Q537 a): no fertigation tick on a water line, the legacy task not of
   const refused = await post(
     '/work-entries',
     directPlan({
-      entries: [{ parcelId: 'f1k1', taskTypeId: 'tt-f1-irrigate', fertigation: true }],
+      entries: [{ parcelId: 'f1k1', taskTypeId: 'tt-f1-fertigation', fertigation: true }],
     }),
   );
   expect(refused.status).toBe(422);

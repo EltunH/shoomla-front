@@ -889,6 +889,16 @@ function planViolation(body: Plan, setsRate: boolean) {
     const taskType = taskOf(line.taskTypeId, body.farmId);
     if (!parcel) return refused('3.10.5-fk', 'Unknown parcel', { field: at('parcelId') });
     if (!taskType) return refused('3.10.5-fk', 'Unknown task type', { field: at('taskTypeId') });
+    // BE work-plan.service.ts:570-573 (W12 T-12.4, P:13968): the base «Suvarma» is logged in «Suvarma & Göllər».
+    if (taskType.systemKey === 'IRRIGATION') {
+      return refused(
+        '3.6.5-irrigation',
+        'Irrigation is logged in «Suvarma & Göllər», not planned here',
+        {
+          field: at('taskTypeId'),
+        },
+      );
+    }
     if (line.machineId && machineOf(line.machineId, body.farmId)?.class !== 'SELF_PROPELLED') {
       return refused('3.10.5-fk', 'Unknown machine or wrong class', { field: at('machineId') });
     }

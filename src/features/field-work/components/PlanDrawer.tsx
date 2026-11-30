@@ -701,9 +701,10 @@ export function PlanDrawer({ farmId: entryFarmId, onClose }: PlanDrawerProps) {
     label: lookups.parcelName(item.id),
   }));
   // The legacy fertigation task has no backend row (AN-143): fertigation is planned as the «Fertiqasiya» task (owner
-  // Q537 a, Z-25 b); old lines keep it.
+  // Q537 a, Z-25 b); old lines keep it. The base «Suvarma» is logged in «Suvarma & Göllər», not planned (P:13968; BE
+  // work-plan.service.ts:570-573, 422 3.6.5-irrigation); its pending lines from before still complete.
   const taskOptions = lookups.taskTypes
-    .filter((item) => item.systemKey !== 'LEGACY_FERTIGATION')
+    .filter((item) => item.systemKey !== 'LEGACY_FERTIGATION' && item.systemKey !== 'IRRIGATION')
     .map((item) => ({ value: item.id, label: item.name }));
   const setDriver = (id: string) => {
     form.clearErrors('driverId');
