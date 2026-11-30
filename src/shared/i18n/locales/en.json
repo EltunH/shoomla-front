@@ -4648,6 +4648,7 @@
       "taraBalance": "in stock: {{qty}}",
       "taraRemove": "Remove the line",
       "taraOver": "Not that many in stock.",
+      "taraResidualValue": "Residual value: {{amount}}.",
       "taraResidual": "Its residual value reaches the cost price through depreciation — no separate expense is written, the cash is not touched.",
       "taraNoPrice": "No price in the catalogue — no cost line will be written; give the type a price.",
       "taraAdd": "Packaging line",

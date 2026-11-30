@@ -317,11 +317,17 @@ describe('mock sale preview and save with tara lines', () => {
       'Bim',
     ]);
     expect(preview.tara?.types[0]?.inFarmMilli).toBe(box);
+    // OA7 (owner Q464 b): a non-returning line carries the residual value (the mock's stand-in qty × price, Q465 a).
     expect(preview.tara?.lines).toEqual([
-      { balanceMilli: box, isOver: false, hasPrice: true },
+      { balanceMilli: box, isOver: false, hasPrice: true, residualValueQepik: null },
       // The same type twice: the second passes the balance (no negative balance, 3.07-materials.md:243).
-      { balanceMilli: box, isOver: true, hasPrice: true },
-      { balanceMilli: farmBalance('tt-f1-pallet') * 1000, isOver: false, hasPrice: true },
+      { balanceMilli: box, isOver: true, hasPrice: true, residualValueQepik: 300 },
+      {
+        balanceMilli: farmBalance('tt-f1-pallet') * 1000,
+        isOver: false,
+        hasPrice: true,
+        residualValueQepik: 3000,
+      },
     ]);
     // Other income: no tara.
     expect(

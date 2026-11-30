@@ -1144,6 +1144,8 @@ export function IncomeDrawer({
                 )}
                 {shownTara.map((line, index) => {
                   const answer = lastTara?.lines[index];
+                  // A figure only from the answer to the lines as typed now: a retyped count shows «—» until then.
+                  const residual = figures?.tara?.lines[index]?.residualValueQepik ?? null;
                   const balance = taraTypes.find((type) => type.id === line.typeId)?.inFarmMilli;
                   const change = (patch: Partial<TaraLine>) =>
                     setTaraLines(
@@ -1219,20 +1221,27 @@ export function IncomeDrawer({
                           {t('finance.incomeForm.taraOver')}
                         </p>
                       )}
-                      {/* «Qayıtmır»: the residual value line once a count is typed, or no price (owner Q373 a); no
-                          figure and no expense (owner Q453 b, Q464 a). */}
+                      {/* «Qayıtmır»: the residual value line once a count is typed, or no price (owner Q373 a): the
+                          preview's residual value as sent, «—» while there is none, then the explanation; no expense
+                          (owner Q453 b, Q464 b, BR-08). */}
                       {!line.returns &&
                         line.typeId !== '' &&
-                        answer &&
-                        (taraMilli(line.qty) > 0 || !answer.hasPrice) && (
+                        (answer && !answer.hasPrice ? (
                           <p className="mt-1 text-caption font-semibold text-warning">
-                            {t(
-                              answer.hasPrice
-                                ? 'finance.incomeForm.taraResidual'
-                                : 'finance.incomeForm.taraNoPrice',
-                            )}
+                            {t('finance.incomeForm.taraNoPrice')}
                           </p>
-                        )}
+                        ) : (
+                          taraMilli(line.qty) > 0 && (
+                            <p className="mt-1 text-caption font-semibold text-warning">
+                              <span className="tnum">
+                                {t('finance.incomeForm.taraResidualValue', {
+                                  amount: residual === null ? '—' : formatMoney(residual),
+                                })}
+                              </span>{' '}
+                              <span>{t('finance.incomeForm.taraResidual')}</span>
+                            </p>
+                          )
+                        ))}
                     </div>
                   );
                 })}

@@ -2268,7 +2268,9 @@ function journalCheck(farmId: string, product: string, quantityGram: number) {
 /**
  * The sale's tara block (P:15561-15565, P:15688-15699): the active types of the sale's farm with their farm balance;
  * per line its balance, over it (lines of one type add up: no negative balance, 3.07-materials.md:243, where the
- * prototype checks each row alone) and a priced type. No value: a non-returning line books nothing (owner Q453 b).
+ * prototype checks each row alone) and a priced type. A non-returning line books nothing (owner Q453 b); its residual
+ * value (BR-08, Q464 b) is the backend's batch value, which the mock has no batches for (Q465 a): the stand-in is qty ×
+ * the type's catalogue price, null for a returning line or an unpriced type.
  */
 function saleTara(data: IncomePreviewData) {
   const calc = taraCalc(db.taraMoves, db.taraTypes);
@@ -2285,13 +2287,17 @@ function saleTara(data: IncomePreviewData) {
     lines: (data.taraLines ?? []).map((line) => {
       const type = types.find((item) => item.id === line.typeId);
       const qty = Math.max(0, line.quantityMilli);
-      if (!type) return { balanceMilli: null, isOver: qty > 0, hasPrice: false };
+      if (!type) {
+        return { balanceMilli: null, isOver: qty > 0, hasPrice: false, residualValueQepik: null };
+      }
       const sum = (taken.get(type.id) ?? 0) + qty;
       taken.set(type.id, sum);
+      const price = type.price ?? 0;
       return {
         balanceMilli: balanceOf(type.id),
         isOver: sum > balanceOf(type.id) + 4,
-        hasPrice: (type.price ?? 0) > 0,
+        hasPrice: price > 0,
+        residualValueQepik: line.returns || price <= 0 ? null : Math.round((qty * price) / 1000),
       };
     }),
   };

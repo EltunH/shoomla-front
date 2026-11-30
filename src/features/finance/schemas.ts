@@ -936,8 +936,8 @@ export const incomePreviewSchema = z.object({
    * The sale's tara block (P:15561-15565, P:15688-15699; AN-90 / AN-122 extension, inferred), null for other income: the
    * active tara types of the sale's farm with their farm balance (milli-units), and one answer per sent `taraLines`
    * line: the type's balance (null = no such type), over it (the lines of one type add up, no negative balance) and a
-   * priced type. A non-returning line books no expense: its residual value reaches maya by depreciation, a backend
-   * figure the sale form does not show (owner Q453 b, Z-07 b, Q464 a).
+   * priced type. A non-returning line books no expense: its residual value reaches maya by depreciation; the line's
+   * `residualValueQepik` is that backend figure, shown as sent, «—» while absent (owner Q453 b, Z-07 b, Q464 b, BR-08).
    */
   tara: z
     .object({
@@ -954,6 +954,7 @@ export const incomePreviewSchema = z.object({
           balanceMilli: z.number().int().nullable(),
           isOver: z.boolean(),
           hasPrice: z.boolean(),
+          residualValueQepik: z.number().int().nullable().optional(),
         }),
       ),
     })

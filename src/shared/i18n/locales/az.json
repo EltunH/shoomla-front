@@ -4648,6 +4648,7 @@
       "taraBalance": "anbarda: {{qty}}",
       "taraRemove": "Sətri sil",
       "taraOver": "Anbarda bu qədər yoxdur.",
+      "taraResidualValue": "Qalıq dəyəri: {{amount}}.",
       "taraResidual": "Qalıq dəyəri amortizasiya ilə mayaya düşür — ayrıca xərc yazılmır, kassaya toxunmur.",
       "taraNoPrice": "Kataloqda qiymət yoxdur — maya sətri yazılmayacaq; növə qiymət verin.",
       "taraAdd": "Tara sətri",

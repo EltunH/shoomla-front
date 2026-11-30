@@ -1,4 +1,4 @@
-# OA small slices - OA6, OA9, OA11 (owner answers of 2026-11-30)
+# OA small slices - OA6, OA9, OA11, OA7, OA8, OA10, OA13 (owner answers of 2026-11-30)
 
 Status: draft (fix slices, 2026-11-30). Three small slices built one after another, each with its own commit. Owner
 rule of 2026-11-30 («frontend logic first», repo `CLAUDE.md`): a sound frontend feature the backend lacks stays in the
@@ -146,3 +146,55 @@ an empty note is never sent.
 - Live: `scripts/parity/s3-bw/oa11-app.mjs`, `out/oa11-app-{1280,390}.txt`: the field is enabled (maxlength 500, no
   «Tezliklə»); the POST carried `note` trimmed and the row showed it; Elşən's edit sent the new note, then `note: null`
   and the row lost its note line; no /v1 >= 400, no console error, no overflow (dialog open too).
+
+## OA7 - the «Qayıtmır» tara line shows the backend's residual value (owner Q464 re-decided b, BR-08)
+
+Before: BW3a (owner Q464 a) shows only the text «Qalıq dəyəri amortizasiya ilə mayaya düşür …» under a non-returning
+tara line of the sale (`src/features/finance/components/IncomeDrawer.tsx:1222-1235`), no figure. Now (Q464 b): the line
+shows «Qalıq dəyəri: {value}» from the sale preview's per-line `residualValueQepik` (BR-08 names it), «—» while there
+is no preview answer or the answer has no value (the real backend today: the preview route is not in the contract,
+AN-96); the BW3a text stays after it as the explanation. The frontend computes nothing (Z-07 b: only the backend knows
+the batch's residual value). The prototype shows qty × catalogue price «Dəyəri mayaya yazılacaq: 9 ₼» (P:15697); Q464
+c (that formula in the frontend) was not chosen.
+
+The mock has no value batches (owner Q465 a), so as the backend to come it sends a stand-in: qty × the type's catalogue
+price for a priced non-returning line, `null` for a returning line, an unpriced or unknown type. A response key needs no
+drift entry (the guard checks request keys only); the preview route itself is already a BW8j route entry (AN-96).
+
+| #     | input / action                                                                    | expected                                                                           | source                                  |
+| ----- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------- |
+| S7-1  | sahib@, Maliyyə › Yeni gəlir, tara on, «Qayıtmır», Plastik yeşik (3 ₼), count 3   | «Qalıq dəyəri: 9 ₼» (the mock's figure) and the BW3a text                          | Q464 b; BR-08; P:15697                  |
+| S7-2  | the count 3 → 5                                                                   | «Qalıq dəyəri: 15 ₼» once the preview answers again                                | Q464 b (the figure follows the backend) |
+| S7-3  | the preview line has no `residualValueQepik` (backend today)                      | «Qalıq dəyəri: —» and the BW3a text                                                | Q464 b «—» until it exists; Q373 a      |
+| S7-4  | the preview fails (500) or has not answered, a count typed                        | «Qalıq dəyəri: —» and the BW3a text; no figure from the frontend                   | Q464 b                                  |
+| S7-5  | the preview sends 1234 for 3 boxes of 3 ₼                                         | «Qalıq dəyəri: 12,34 ₼» (the sent figure, not qty × price)                         | Q464 b «do not compute»                 |
+| S7-6  | the preview sends 0                                                               | «Qalıq dəyəri: 0 ₼» (a backend zero is a figure, not «—»)                          | Q464 b                                  |
+| S7-7  | «Qayıtmır» with no count typed                                                    | no line (unchanged)                                                                | Q373 a; FC2 B-6                         |
+| S7-8  | an unpriced type (Bim with no price), «Qayıtmır»                                  | «Kataloqda qiymət yoxdur …» only, no value line (unchanged)                        | Q373 a; P:15697; FC2 B-7                |
+| S7-9  | back to «Qayıdır»                                                                 | no line                                                                            | FC2 B-8                                 |
+| S7-10 | two «Qayıtmır» lines (box 2, pallet 1)                                            | each line its own figure (6 ₼, 15 ₼), by line order                                | Q464 b «per line»                       |
+| S7-11 | save with a «Qayıtmır» line                                                       | the POST body has no residual key (unchanged keys); the TA satis receipt as before | Q453 b; FC2 B-16                        |
+| S7-12 | en                                                                                | «Residual value: 9 ₼» and the English explanation                                  | i18n parity                             |
+| S7-13 | muhasib@ (finance writer)                                                         | as the Sahib                                                                       | mock `finance.ts` WRITERS               |
+| S7-14 | baxis@ / menecer@                                                                 | no «Yeni gəlir» (unchanged)                                                        | mock WRITERS OWNER, ACCOUNTANT          |
+| S7-15 | mock preview, lines: box 3 no-return, box 1 return, Bim 2 no-return, unpriced Bim | `residualValueQepik` 900, null, 200; null once Bim has no price                    | mock stand-in (Q465 a: no batches)      |
+| S7-16 | phone 390, the drawer with the line                                               | the line wraps inside the drawer, no page overflow                                 | live run `oa7-app.mjs`                  |
+
+### OA7 results (2026-12-01)
+
+- Code: `incomePreviewSchema` tara lines take an optional `residualValueQepik` (`src/features/finance/schemas.ts`); the
+  drawer's «Qayıtmır» line shows «Qalıq dəyəri: {amount}.» then the BW3a text, the amount only from the fresh answer to
+  the lines as typed now (`figures`, so a retyped count shows «—» until the preview answers, never the old count's
+  figure), «—» otherwise (`IncomeDrawer.tsx`); an unpriced type keeps «Kataloqda qiymət yoxdur …» alone. New key
+  `finance.incomeForm.taraResidualValue` az + en. The mock sale preview sends the stand-in per line
+  (`src/mocks/handlers/finance.ts` `saleTara`). No drift entry (a response key; the route is BW8j AN-96).
+- Deviation: the mock's figure is qty × catalogue price, a stand-in for the backend's batch residual (the mock has no
+  batches, Q465 a); the frontend shows whatever the backend sends.
+- Tests `src/test/oa7TaraResidual.test.tsx` (9): red on the BW3a code 8 failed / 1 passed (S7-7 .. S7-9 guard what
+  stays); the matcher (no-break space) and S7-4's order changed after the first red, red re-run on the old code by hand:
+  8 failed / 1 passed; green 9 / 9. S7-12 (en) by `npm run i18n:check` and the live run, S7-14 by the unchanged FC2 B-21.
+- Flipped (Q464 b): `financeIncomeTaraFc2` «preview: … the price flag» now expects `residualValueQepik` per line.
+- Live: `scripts/parity/s3-bw/oa7-app.mjs`, `out/oa7-app-{1280,390}.txt`: Sahib az / en and Mühasib: no line before a
+  count; «Qalıq dəyəri: 9 ₼.» at 3, «15 ₼» at 5, each of two lines its own figure; preview lines carry
+  `residualValueQepik`, the sent tara lines only `typeId, quantityMilli, returns`; no /v1 >= 400, no console error, no
+  overflow with the drawer open.

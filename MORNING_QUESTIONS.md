@@ -1914,6 +1914,7 @@ proto|app [width]`).
   exists); c) keep qty × price labelled «kataloq qiyməti ilə». Default: a.
 - Tövsiyəm: a (no figure the backend does not give). Built: a (BW3a, 2026-11-19: «Qalıq dəyəri amortizasiya ilə mayaya düşür — ayrıca xərc yazılmır, kassaya toxunmur.»).
 - Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — «Qayıtmır» sətrində backend-in qalıq dəyəri satış önbaxışından, gələnə qədər «—» (Q373 a ilə eyni); BR-08-ə `residualValueQepik`. Qurulmuş kod dəyişir (OA7).
+- Built: b (OA7, 2026-12-01)
 - Cavab:
 
 ### Q465 - BW3: tara depreciation in the mock maya
