@@ -1,6 +1,8 @@
 import { http, HttpResponse } from 'msw';
 import { z } from 'zod';
+import { isSystemRole } from '@/features/auth';
 import { env } from '@/shared/config/env';
+import { answersBackendMe, BACKEND_ME_CELLS } from '../backendMe';
 import { db } from '../db';
 import { MOCK_PASSWORD, USERS } from '../fixtures';
 import { apiError, noContent, ok } from '../respond';
@@ -108,6 +110,23 @@ export const authHandlers = [
     if (!user || !meta) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
     const farms = user.farms.filter((farm) => seesAModule(user, farm.id));
     const roleName = customRoleName(user.role);
+    // FX1: the backend's current shape on request (`ME_SHAPE_KEY`): its organisation-wide row of a system role's default.
+    // A created role has no base role in the mock, so it keeps the per-farm shape.
+    if (answersBackendMe() && isSystemRole(user.role)) {
+      return ok({
+        id: user.id,
+        orgId: meta.orgId,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        periodLockDelegate: meta.periodLockDelegate,
+        customRole: null,
+        allFarms: user.farmIds.length === 0,
+        farmIds: user.farmIds.filter((id) => farms.some((farm) => farm.id === id)),
+        farms,
+        permissions: BACKEND_ME_CELLS[user.role],
+      });
+    }
     return ok({
       id: user.id,
       name: user.name,

@@ -73,9 +73,26 @@ export const currentUserSchema = z.object({
   periodLockDelegate: z.boolean(),
   /**
    * The caller's levels and toggles per farm of `farms` (AN-314, pending BR-13); the app's nav, landing and write buttons
-   * read them (`accessOf`). Left out by today's backend: the role's defaults until it sends them.
+   * read them (`accessOf`). Today's backend row arrives organisation-wide and is normalised into it (`currentUserOf`, FX1);
+   * left out: the role's defaults.
    */
   permissions: z.array(farmPermissionSchema).optional(),
+});
+
+/**
+ * One cell of today's backend row (openapi `MePermissionResponseDTO`, FX1): plain strings, so a subject or an action the
+ * app does not know is ignored, not a CONTRACT error.
+ */
+const backendCellSchema = z.object({ subject: z.string(), actions: z.array(z.string()) });
+
+/**
+ * `/me` as it arrives (FX1): `permissions` per farm (the shape the app asks for, BR-13) or today's backend row
+ * (`{subject, actions}[]`, organisation-wide) with `customRole` (openapi `MeResponseDTO`, backend main cdf4568).
+ * `currentUserOf` turns it into `CurrentUser`.
+ */
+export const meResponseSchema = currentUserSchema.extend({
+  permissions: z.union([z.array(farmPermissionSchema), z.array(backendCellSchema)]).optional(),
+  customRole: z.object({ id: z.string(), name: z.string() }).nullable().optional(),
 });
 
 // Login and refresh return only the access token; the refresh token travels in an httpOnly cookie the frontend

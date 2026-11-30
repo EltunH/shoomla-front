@@ -12,7 +12,8 @@ read fail; P2 = error texts, bounds and mappings (generic error today); P3 = cle
 
 ## P0
 
-- [ ] **P0 /me `permissions` breaks sign-in.** The backend always sends `permissions: [{subject, actions}]` and
+- [x] **P0 /me `permissions` breaks sign-in.** (Done FX1, 2026-11-30: both shapes accepted, mapping in
+      `docs/inventory/drafts/fx1-me-permissions.md`.) The backend always sends `permissions: [{subject, actions}]` and
       `customRole {id, name} | null`; the frontend parses `[{farmId, role, modules, toggles}]`, so Zod fails, `parseOrThrow`
       raises CONTRACT and every `/me` fails. Parse the new shape; map subject `land` → `orchards`, `field-work` → `fieldWork`
       (the other 10 modules have the same names); derive `accessOf` from `actions`, applied to every farm until BR-13 gives
