@@ -1,4 +1,12 @@
 import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+// The journal reads the last month by default (`journalView.ts` `monthAgoIso`); the seed's lines are dated October
+// 2026, so a completed one leaves the default view once that month is over. The tests that complete a seed line
+// open the journal from 1 October first (a fixed date, so the test does not depend on today).
+async function journalFromOctober(page: Page) {
+  await page.getByLabel('Başlanğıc tarixi').fill('2026-10-01');
+}
 
 // Field work on the mock backend: plan a day for one parcel, then complete it with a measured fact.
 test('owner plans a mowing line and completes it', async ({ page }) => {
@@ -38,6 +46,7 @@ test('owner completes a spray with a batch line and a dose reason', async ({ pag
   await page.getByLabel('E-poçt').fill('sahib@shoomla.az');
   await page.getByLabel('Parol').fill('demo1234');
   await page.getByRole('button', { name: 'Daxil ol' }).click();
+  await journalFromOctober(page);
 
   const row = page.locator('tr', { hasText: 'Sİ-014' });
   await row.getByRole('button', { name: 'Tamamla' }).click();
@@ -65,6 +74,7 @@ test('owner completes a piece-paid pruning line', async ({ page }) => {
   await page.getByLabel('E-poçt').fill('sahib@shoomla.az');
   await page.getByLabel('Parol').fill('demo1234');
   await page.getByRole('button', { name: 'Daxil ol' }).click();
+  await journalFromOctober(page);
 
   const row = page.locator('tr', { hasText: 'Sİ-015' });
   await expect(row.getByText('İşə görə')).toBeVisible();
@@ -89,6 +99,7 @@ test('owner completes a tractor line with motor-hours and fuel', async ({ page }
   await page.getByLabel('E-poçt').fill('sahib@shoomla.az');
   await page.getByLabel('Parol').fill('demo1234');
   await page.getByRole('button', { name: 'Daxil ol' }).click();
+  await journalFromOctober(page);
 
   const row = page.locator('tr', { hasText: 'Sİ-011' });
   await row.getByRole('button', { name: 'Tamamla' }).click();
@@ -127,6 +138,7 @@ test('owner completes an irrigation line with its water fact', async ({ page }) 
   await page.getByLabel('E-poçt').fill('sahib@shoomla.az');
   await page.getByLabel('Parol').fill('demo1234');
   await page.getByRole('button', { name: 'Daxil ol' }).click();
+  await journalFromOctober(page);
 
   const row = page.locator('tr', { hasText: 'Sİ-016' });
   await row.getByRole('button', { name: 'Tamamla' }).click();
@@ -152,6 +164,7 @@ test('owner completes a PHI harvest and resolves the stored lot', async ({ page 
   await page.getByLabel('E-poçt').fill('sahib@shoomla.az');
   await page.getByLabel('Parol').fill('demo1234');
   await page.getByRole('button', { name: 'Daxil ol' }).click();
+  await journalFromOctober(page);
 
   const harvest = page.locator('tr', { hasText: 'Sİ-026' });
   await harvest.getByRole('button', { name: 'Tamamla' }).click();
