@@ -47,23 +47,27 @@ reason?}` (`waterLakeId` always sent, null allowed); the frontend sends `{farmId
 
 ## P1: role-editor contract
 
-- [ ] **P1 `GET /v1/roles` shape.** Row = `{role, customRole, permissions: [RolePermissionResponseDTO]}` with
+- [x] **P1 `GET /v1/roles` shape.** (Done FX3a, 2026-11-30, `docs/inventory/drafts/fx3a-role-editor-contract.md` FX3a-1 .. FX3a-3, FX3a-24: both shapes
+      parsed, the answer's shape decides; the app still sends `farmId` (BR-10a), which the backend ignores: the
+      route has no query DTO, `role.controller.ts:23-36`.) Row = `{role, customRole, permissions: [RolePermissionResponseDTO]}` with
       `level` possibly `null`, plus `levels`, `grant`, `gatedBy`; no `farmId` query (422 under whitelist). Parse it; read
       without `farmId`; list custom roles from rows with `customRole != null` instead of `GET /v1/custom-roles`. Files:
       `features/registry/api/rolesApi.ts:20-36,150-156`. Source: A C2, A §3.2. The per-farm matrix stays BR-10a.
-- [ ] **P1 role writes.** Write cells through `PUT /v1/roles/{role}/permissions` and
+- [x] **P1 role writes.** (Done FX3a, 2026-11-30, `docs/inventory/drafts/fx3a-role-editor-contract.md` FX3a-6 .. FX3a-15; the organisation rows only, the
+      per-farm rows keep their routes, BR-10a.) Write cells through `PUT /v1/roles/{role}/permissions` and
       `PUT /v1/custom-roles/{id}/permissions` with `{cells: [{subject, level | null}]}` (1 .. 33 cells; `null` = back to the
       code default); no `updatedAt` on these PUTs; map 422 `4.3-grant`, `4.3-money`, `4.3-parent`; 403 for an owner without
       every farm. Files: `rolesApi.ts:177-200` (sends `updatedAt`). Source: A C10, A §3.2.
-- [ ] **P1 allowed levels per cell.** Offer only the cell's `levels` (dashboard, alerts, audit and the list subjects
+- [x] **P1 allowed levels per cell.** (Done FX3a, 2026-11-30, `docs/inventory/drafts/fx3a-role-editor-contract.md` FX3a-5.) Offer only the cell's `levels` (dashboard, alerts, audit and the list subjects
       are [NONE, VIEW]; a FULL send is 422 `4.3-grant`). Files: `rolesApi.ts:10,24`. Source: A C9.
-- [ ] **P1 custom role create.** Body `{clientUuid, name (≤ 60), baseRole}`; answer is `RoleResponseDTO`, not
+- [x] **P1 custom role create.** (Done FX3a, 2026-11-30, `docs/inventory/drafts/fx3a-role-editor-contract.md` FX3a-16 .. FX3a-19; `baseRole` = Q588's
+      `VIEWER`; rename n-a, FX3a-23: the prototype has none.) Body `{clientUuid, name (≤ 60), baseRole}`; answer is `RoleResponseDTO`, not
       `{id, name, userCount}`; duplicate name = 422 `3.10.5-unique` (not 409 DUPLICATE); limit 20 = 422 `3.2.5-role-limit`.
       Owner decision #2 (2026-11-30): Q482 a stands, BR-10b asks the backend to make `baseRole` optional (absent =
       «Görmür» everywhere); until it ships, `baseRole` is required. Rename = `PATCH
 /v1/custom-roles/{id} {updatedAt, name}` (whether the prototype has rename: not verified). Files: `rolesApi.ts:65-69,107-121`;
       `features/registry/components/NewRoleDialog.tsx:32`. Source: A C3, A §3.3.
-- [ ] **P1 custom role delete refusal.** Read rule `3.2.5-role-used` (not `role-in-use`); `details.userCount` is absent
+- [x] **P1 custom role delete refusal.** (Done FX3a, 2026-11-30, `docs/inventory/drafts/fx3a-role-editor-contract.md` FX3a-20 .. FX3a-22.) Read rule `3.2.5-role-used` (not `role-in-use`); `details.userCount` is absent
       until BR-10d, so the text must work without the count. Files: `rolesApi.ts:139-148`. Source: A C4.
 - [x] **P1 custom role on users.** (Done FX2, 2026-11-30, `docs/inventory/drafts/fx2-contract-main.md` FX2-24, FX2-25; the base `role` of a created role is Q588's default
       `VIEWER`.) Send `role` = the base enum and `customRoleId`; read `customRoleId` from
@@ -158,8 +162,10 @@ the map (B §5).
 - [x] Done FX2, 2026-11-30, `docs/inventory/drafts/fx2-contract-main.md` FX2-26.) Remove from `mocks/contractDrift.ts` (the routes now exist; ratchet C-12 in `apiContractBw8a.test.ts:241-242` will
       flag them): `POST /v1/custom-roles` (`:239`, body needs `baseRole`), `DELETE /v1/custom-roles/{id}` (`:245`),
       `PUT /v1/work-entries/{id}/water` (`:431-436`, after the body rename, else new body drift). Source: A §4, B §4, C §4.
-- [ ] Remove after the migration above (`GET /v1/lakes/options` done FX2, 2026-11-30): `GET /v1/lakes/options` (`:295-300`), `GET /v1/custom-roles` (`:233`),
-      `PUT /v1/roles/{id}/modules/{id}` (`:221`), `PUT /v1/roles/{id}/toggles/{id}` (`:227`). Source: A §4, B §4.
+- [ ] Remove after the migration above (`GET /v1/lakes/options` done FX2, 2026-11-30; `GET /v1/custom-roles` done FX3a,
+      2026-11-30): `GET /v1/lakes/options` (`:295-300`), `GET /v1/custom-roles` (`:233`),
+      `PUT /v1/roles/{id}/modules/{id}` (`:221`), `PUT /v1/roles/{id}/toggles/{id}` (`:227`). Source: A §4, B §4. The
+      two `PUT` routes stay while the per-farm mode calls them (FX3a, BR-10a).
 - [ ] Keep (backend still lacks them): `GET /v1/roles` query `farmId` (`:214`, BR-10a), `POST /v1/roles/copy` (`:251`,
       BR-12), `farmRoles` on users (`:257`, `:264`, BR-11), farm-settings keys (`:165-211`, BR-06 / BR-07), lock-date preview
       (`:159`, BR-08), exports (`:575`, `:581`, BR-09), complete `agronomyReason` (`:418-424`, AN-75), work-entry previews

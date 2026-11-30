@@ -3323,4 +3323,23 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - Tövsiyəm: a (ekran və axın dəyişmir; BR-10b cavabında backend əsassız rolun istifadəçisinə hansı `role`-u gözlədiyini
   deyəndə bir sabit dəyişir) [Ehtimal]. Default: a. Built: a (FX2, 2026-11-30;
   `src/features/registry/api/usersApi.ts` `CUSTOM_ROLE_BASE`, mock `src/mocks/handlers/users.ts`).
+- Built: a (FX3a, 2026-11-30; «Yeni rol» də `baseRole: VIEWER` göndərir, `src/features/registry/api/rolesApi.ts`
+  `CUSTOM_ROLE_BASE`; ekran başlanğıcı izah etmir, ona görə mətn əlavə olunmayıb)
+- Cavab:
+
+## FX3a rol redaktoru — 2026-11-30
+
+### Q589 - Yaradılmış rolun adı: uzunluq və sistem rolunun adı (FX3a)
+
+- Kontekst: backend `main` `cdf4568` yaradılmış rolun adını kəsilmiş 1 .. 60 simvol qəbul edir (openapi
+  `CreateCustomRoleRequestDTO.name` maxLength 60), prototipin forması 120 simvol buraxır (P:4241). Backend adı yalnız
+  təşkilatın yaradılmış rolları ilə müqayisə edir (i/ı bir hərf, 422 `3.10.5-unique`), «Aqronom», «Sahib» kimi sistem
+  rollarının adları ilə yox (`role.service.ts:117-159`); prototip bunları da «artıq var» deyə rədd edir (P:16591).
+  Bu gün forma 120 buraxır (61 .. 120 simvol real backend-də ümumi xəta verir), «Aqronom» adlı rol real backend-də
+  yaranır; mock-un hər-bağ rejimi prototip qaydasını saxlayır.
+- a) forma 60 simvola endirilir; sistem rolunun adı ilə eyni ad frontda prototipin `_nrmNm` qaydası ilə «artıq var»
+  deyə saxlanır və backend-dən də istənir (yeni BR); b) forma 120 qalır, backend-in 422-si ümumi xəta kimi görünür,
+  sistem adı ilə rol yaranır; c) yalnız uzunluq 60-a endirilir, sistem adı backend kimi buraxılır.
+- Tövsiyəm: a («frontend məntiqi əvvəl»: prototip iki eyni adlı rola yol vermir; 60 simvol rol adı üçün kifayətdir)
+  [Ehtimal]. Default: a. Built: hələ yox (FX3a formanı dəyişmədi).
 - Cavab:
