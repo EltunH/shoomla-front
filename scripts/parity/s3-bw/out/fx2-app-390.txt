@@ -1,0 +1,30 @@
+[default] lake options: ["Göl №1 — bu kvartal üzrə suvarma","Göl №2","Göl yoxdur (su çəni / kanal)"]
+[default] lake picked: "lake-f1-1"
+[default] overflow (dialog open): false
+[default] POST complete body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","wageStatus","waterHoursMilli","waterLakeId"]
+[default] POST water keys: {"waterHoursMilli":4000,"waterLakeId":"lake-f1-1"}
+[default] PUT /water requests: 0
+[default] journal water text: "Su: Göl №1 · 4 saat"
+[default] overflow: false
+[none] lake options: ["Göl №1 — bu kvartal üzrə suvarma","Göl №2","Göl yoxdur (su çəni / kanal)"]
+[none] lake picked: "none"
+[none] overflow (dialog open): false
+[none] POST complete body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","wageStatus","waterHoursMilli","waterLakeId"]
+[none] POST water keys: {"waterHoursMilli":4000,"waterLakeId":null}
+[none] PUT /water requests: 0
+[none] journal water text: "Su: göl yoxdur · 4 saat"
+[none] overflow: false
+[correction] water text before: "Su: Göl №1 · 4 saat"
+[correction] PUT body: [{"waterHoursMilli":5000,"waterLakeId":"lake-f1-1","reason":"Saat səhv yazılıb","farmId":"f1"}]
+[correction] water text after: "Su: Göl №1 · 5 saat"
+[correction] overflow: false
+[aqronom f1k2] lease cell: "müqavilə: 1 Mart 2021 → 1 Mart 2031"
+[aqronom f1k2] season water cell: "4 saat1 suvarma · sezon 01.01.2026-dən"
+[aqronom f1k2] tenure / schedule / season reads: ["GET /v1/parcels/f1k2/tenure?farmId=f1","GET /v1/parcels/f1k2/tenure?farmId=f1","GET /v1/irrigation/parcels/f1k2/season-water?farmId=f1","GET /v1/irrigation/parcels/f1k2/season-water?farmId=f1"]
+[aqronom f1k2] overflow: false
+[sahib f1k2] lease cell: "120 ₼/ha/il · illik ≈ 475 ₼ (sistem 3,96 ha) · İllik · müqavilə: 1 Mart 2021 → 1 Mart 2031"
+[sahib f1k2] season water cell: "4 saat1 suvarma · sezon 01.01.2026-dən"
+[sahib f1k2] schedule / season reads: ["GET /v1/parcels/f1k2/lease-schedule?farmId=f1","GET /v1/irrigation/parcels/f1k2/season-water?farmId=f1","GET /v1/parcels/f1k2/lease-schedule?farmId=f1","GET /v1/irrigation/parcels/f1k2/season-water?farmId=f1"]
+[sahib f1k2] overflow: false
+/v1 >= 400: []
+console errors: []
