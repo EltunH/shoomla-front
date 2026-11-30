@@ -53,6 +53,16 @@
 
 ## RESUME HERE (next session)
 
+**Session 2026-11-30: owner answers read, Phase OA started.** The owner answered 29 questions in
+`docs/questions/open-2026-11-23.md` (the phone page got 4, same choices; Q548 taken from the file's text), copied to
+their «Cavab:» lines `5dd6dc6`. New owner rule «frontend logic first» (CLAUDE.md, memory
+`front-logic-backend-requests`): a sound frontend feature the backend lacks stays, the backend gets a BR. A worker-deep
+re-check of the 190 open questions under it: 22 recommendations changed, BR-08 .. BR-71 extended, BR-73 .. BR-80 new,
+Q586 filed (§48 trio, built on a) `7246dad`. OA1 Q472 b built `4d68943` (label «İcarəyə verən» on a sublease;
+landSubicareBw5 4 red then 10 green; land readers 98/98; live 1280 / 390 clean). OA2 (Q462 b + Q436 a) with a
+worker-deep agent. Next: OA3 .. OA13 (`task_plan.md` Phase OA), then BW8h1 leftover, BW8h2 (Q548: keep `advance`,
+BR-73). Not pushed since `62bad7c`. Last Q number: Q586.
+
 **OWNER ANSWERS PENDING 2026-11-25.** All 219 open questions are in `docs/questions/open-2026-11-23.md` (`f13e77d5`)
 and in the phone page https://claude.ai/artifact/9PiyJnY5TP6G4WBqJnzW1y (private artifact, `db` capability). The
 owner answers there; read the answers with the ArtifactData tool: action `list`, collection `answers` (one document
