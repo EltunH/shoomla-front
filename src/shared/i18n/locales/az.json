@@ -473,6 +473,7 @@
         "scope": "Bağ əhatəsi",
         "note": "Qeyd",
         "notePlaceholder": "sərbəst qeyd",
+        "noteRefused": "Server hələ istifadəçi qeydini qəbul etmir — hələlik qeydi boş saxlayın.",
         "emailError": "E-poçt düzgün deyil — giriş açarıdır, məs. ad@agroshefa.az",
         "emailTaken": "Bu e-poçtla hesab yaratmaq olmur — başqa e-poçt yazın.",
         "nameTaken": "Bu adda istifadəçi artıq var — adı fərqləndirin.",

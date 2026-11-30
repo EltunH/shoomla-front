@@ -1,0 +1,11 @@
+create note field: {"enabled":true,"maxLength":"500","soonHint":0}
+overflow (dialog open): false
+row note after create: "Kassaya baxır, həftədə bir hesabat"
+edit 1 field before: "Briqadir; kassadan nağd verir, axşam hesabatını Sahibə göndərir"
+row note after edit 1: "Yalnız Quba kassası"
+edit 2 field before: "Yalnız Quba kassası"
+row note after edit 2 (cleared): null
+request bodies: ["POST /v1/users {\"name\":\"OA11 Qeydli\",\"role\":\"ACCOUNTANT\",\"scope\":{\"allFarms\":true},\"note\":\"Kassaya baxır, həftədə bir hesabat\",\"email\":\"oa11-390@shoomla.az\",\"clientUuid\":\"371c3b26-d0b8-4d3b-bdfa-c26f1d5f2067\"}","PATCH /v1/users/u-elsen {\"name\":\"Elşən Quliyev\",\"role\":\"OPERATOR\",\"scope\":{\"allFarms\":false,\"farmIds\":[\"f1\"]},\"note\":\"Yalnız Quba kassası\",\"updatedAt\":\"2026-10-01T08:00:00.000Z\"}","PATCH /v1/users/u-elsen {\"name\":\"Elşən Quliyev\",\"role\":\"OPERATOR\",\"scope\":{\"allFarms\":false,\"farmIds\":[\"f1\"]},\"note\":null,\"updatedAt\":\"2026-11-30T17:15:50.387Z\"}"]
+overflow: false
+/v1 >= 400: []
+console errors: []

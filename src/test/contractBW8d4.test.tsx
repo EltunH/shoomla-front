@@ -2,7 +2,7 @@
 // «Sistem girişi & Rollar» users move to the backend contract (api/openapi.json at 82533ed: `UserResponseDTO`,
 // `CreateUserRequestDTO`, `UpdateUserRequestDTO`, `FarmScopeDTO`, `MeResponseDTO`). The row carries `status` INACTIVE /
 // LOCKED / INVITE_PENDING / ACTIVE and `allFarms` + `farmIds?` (names joined from the session orchards); the writes
-// nest the scope and carry a `clientUuid` on the create; the note is never sent (owner Q519 a, AN-261); `cash[]`,
+// nest the scope and carry a `clientUuid` on the create; the note is sent since OA11 (owner Q519 b, AN-261); `cash[]`,
 // `note`, `employee` stay BR-71 extras of the mock (Q520 a, Q494 a). Drift #9 .. #12, #14 .. #16 removed.
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
@@ -373,31 +373,34 @@ describe('D4-5 .. D4-11 create', () => {
     expect(USERS.filter((item) => item.email === 'qa-tekrar@shoomla.az')).toHaveLength(1);
   });
 
-  test('D4-8 the note: disabled «tezliklə» field; no `note` in a create or an edit body', async () => {
+  // OA11 (owner Q519 b / Q353 a): the note is live and sent when it has text (oa11UserNote.test.tsx); empty, not sent.
+  test('D4-8 the note: a live field; an empty note is not in the create body', async () => {
     const posts = bodiesOf('POST', /\/v1\/users$/);
     const opened = await openCreate();
     const note = within(opened.dialog).getByLabelText<HTMLTextAreaElement>(/^Qeyd/);
-    expect(note.disabled).toBe(true);
-    expect(note.closest('[title]')?.getAttribute('title')).toBe(t('common.soon'));
+    expect(note.disabled).toBe(false);
+    expect(note.closest(`[title="${t('common.soon')}"]`)).toBeNull();
     await fillCreate(opened);
     await opened.user.click(opened.save);
     await waitFor(() => expect(posts).toHaveLength(1));
     expect(posts[0]).not.toHaveProperty('note');
   });
 
-  test('D4-8 edit: the mock note shows in the disabled field; the PATCH has no `note`', async () => {
+  test('D4-8 edit: the stored note shows in the live field and goes back in the PATCH (OA11, Q519 b)', async () => {
     const patches = bodiesOf('PATCH', /\/v1\/users\/u-elsen$/);
     const { dialog, user } = await openEdit('Elşən Quliyev');
     const note = within(dialog).getByLabelText<HTMLTextAreaElement>(/^Qeyd/);
     expect([note.value, note.disabled]).toEqual([
       'Briqadir; kassadan nağd verir, axşam hesabatını Sahibə göndərir',
-      true,
+      false,
     ]);
     // A farm-scoped user has a role per farm (group RE4, Müzakirə 1b, owner Q486 a).
     await user.selectOptions(within(dialog).getByLabelText(/^Quba Bağı — rol/), 'VIEWER');
     await user.click(within(dialog).getByRole('button', { name: 'Yadda saxla' }));
     await waitFor(() => expect(patches).toHaveLength(1));
-    expect(patches[0]).not.toHaveProperty('note');
+    expect(patches[0]).toMatchObject({
+      note: 'Briqadir; kassadan nağd verir, axşam hesabatını Sahibə göndərir',
+    });
   });
 
   test('D4-9 a taken e-mail: 422 rule 3.2.5-email without a field → the error under «E-poçt»', async () => {

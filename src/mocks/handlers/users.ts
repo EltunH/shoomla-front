@@ -16,7 +16,8 @@ import { customRoles } from '../roles';
 // four derived statuses (`UserStatus`), no delete, the last active Sahib kept (409 LAST_OWNER rule 3.2.4-2), the e-mail
 // unique everywhere with a generic answer and no field (rule 3.2.5-email), the e-mail not in the PATCH, scope
 // «Bütün bağlar» xor ≥ 1 orchard (rule 3.2.5-scope). The name unique in the organisation (owner Q332 a) is the mock's
-// AN-263 extra: the backend has no name rule. BR-71 extras on the row: `note`, `employee`, `cash[]` (Q494 a).
+// AN-263 extra: the backend has no name rule. BR-71 extras on the row: `note`, `employee`, `cash[]` (Q494 a); the
+// note is written too (owner Q519 b, OA11).
 const v1 = `${env.apiBaseUrl}/v1/users`;
 const OWNER_ONLY = ['OWNER'] as const;
 /** The DTO's `@IsEmail()` stand-in (BE create-user-request.dto.ts). */
@@ -27,6 +28,9 @@ const RESEND_INTERVAL_MS = 300_000;
 const scopeSchema = z.object({ allFarms: z.boolean(), farmIds: z.array(z.string()).optional() });
 /** A role per scope farm (group RE4, owner Q486 a; AN-312, pending BR-11): sent only when the roles differ. */
 const farmRolesSchema = z.array(z.object({ farmId: z.string(), role: z.string() })).optional();
+/** The user note (AN-261, owner Q519 b; pending BR-71): ≤ 500 characters, `null` clears it. */
+const NOTE_MAX = 500;
+const noteSchema = z.string().nullable().optional();
 const createSchema = z.object({
   clientUuid: z.string(),
   name: z.string(),
@@ -34,6 +38,7 @@ const createSchema = z.object({
   role: z.string(),
   scope: scopeSchema,
   farmRoles: farmRolesSchema,
+  note: noteSchema,
 });
 const updateSchema = z.object({
   updatedAt: z.string(),
@@ -41,6 +46,7 @@ const updateSchema = z.object({
   role: z.string().optional(),
   scope: scopeSchema.optional(),
   farmRoles: farmRolesSchema,
+  note: noteSchema,
 });
 
 const fieldError = (field: string, rule: string, message: string) =>
@@ -50,6 +56,11 @@ const invalid = (field: string, constraint: string) =>
   apiError(422, 'VALIDATION', 'Validation failed', {
     details: [{ field, constraints: [constraint] }],
   });
+/** The DTO's `@MaxLength(500)` the backend is asked for (BR-71). */
+const noteTooLong = (note: string | null | undefined) =>
+  note && note.length > NOTE_MAX
+    ? invalid('note', `note must be shorter than or equal to ${String(NOTE_MAX)} characters`)
+    : null;
 /** A guarded transition that found the account in another state (BE `guardedUpdate`, rule 3.0.4-2). */
 const notInState = () =>
   apiError(409, 'STALE_UPDATE', 'The user is no longer in the state this action expects', {
@@ -263,6 +274,8 @@ export const usersHandlers = [
     if (scope instanceof Response) return scope;
     const farmRoles = farmRolesOf(request, body.data.farmRoles, scope.farmIds);
     if (farmRoles instanceof Response) return farmRoles;
+    const longNote = noteTooLong(body.data.note);
+    if (longNote) return longNote;
     // Global uniqueness, the existing account not named, no field (BE user.service.ts:178-183).
     if (USERS.some((user) => user.email === email)) {
       return apiError(422, 'VALIDATION', 'An account could not be created with these details', {
@@ -285,7 +298,7 @@ export const usersHandlers = [
       invitePending: true,
       lockedUntil: null,
       employeeId: null,
-      note: null,
+      note: body.data.note ?? null,
       periodLockDelegate: false,
       cash: {},
       inviteSentAt: now,
@@ -322,6 +335,8 @@ export const usersHandlers = [
     if (scope instanceof Response) return scope;
     const farmRoles = farmRolesOf(request, body.data.farmRoles, scope.farmIds);
     if (farmRoles instanceof Response) return farmRoles;
+    const longNote = noteTooLong(body.data.note);
+    if (longNote) return longNote;
     if (nameTaken(request, name, user.id)) return fieldError('name', '3.2.5-name', 'Name exists');
     // A write naming a role, a scope or farm roles sets them anew; a name-only edit keeps the farm roles.
     const { role: sentRole, scope: sentScope, farmRoles: sentFarmRoles } = body.data;
@@ -330,6 +345,7 @@ export const usersHandlers = [
         ? rolesToStore(role, farmRoles)
         : { role: user.role, farmRoles: user.farmRoles };
     Object.assign(user, { name, ...roles, ...scope });
+    if (body.data.note !== undefined) meta.note = body.data.note;
     meta.updatedAt = nextStamp(meta.updatedAt);
     return ok(view(user));
   }),

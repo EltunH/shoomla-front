@@ -2460,6 +2460,7 @@ Mənbə: `docs/inventory/drafts/bw8c-parties-employees.md` (67 sətir), `docs/in
 - Tövsiyəm: a. Built: a (BW8d4, 2026-11-20; «Qeyd» sahəsi bağlıdır, «Tezliklə» ipucu ilə, redaktədə mock-un qeydi
   görünür; heç bir sorğuda `note` getmir).
 - Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — istifadəçi qeydi göndərilir, mock saxlayır, real backend-in rəddi adı ilə görünür (Q353 a ilə eyni); BR-71. Qurulmuş kod dəyişir (OA11).
+- Built: b (OA11, 2026-11-30)
 - Cavab:
 
 ### Q520 - İstifadəçilərdə kassa xülasəsi

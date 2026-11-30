@@ -13,7 +13,7 @@ type UserExtras = {
   farmRoles?: FarmRole[] | undefined;
   /** The linked İşçilər person and its orchard (AN-262, owner Q326 a). */
   employee?: { id: string; farmId: string } | null | undefined;
-  /** The prototype's «Qeyd» (AN-261, owner Q519 a): shown when present, never sent. */
+  /** The prototype's «Qeyd» (AN-261, owner Q519 b / Q353 a; pending BR-71). */
   note?: string | null | undefined;
   /** The R-53 flags per scope orchard (Q520 a; the dialog reads `GET /v1/users/{id}/cash-permission`, BW8c4). */
   cash?:
@@ -79,10 +79,13 @@ export function scopeFarmsOf(
   }));
 }
 
-/** `role` is then the first farm's (AN-312); the rights per farm come from `/me` `permissions` (RE5, AN-314). */
-type WithFarmRoles = { farmRoles?: FarmRole[] };
-type CreateBody = WithRoleId<ApiBody<'/v1/users', 'post'>> & WithFarmRoles;
-type UpdateBody = WithRoleId<ApiBody<'/v1/users/{id}', 'patch'>> & WithFarmRoles;
+/**
+ * `role` is then the first farm's (AN-312); the rights per farm come from `/me` `permissions` (RE5, AN-314). `note`:
+ * the user note, `null` clears it (AN-261, pending BR-71, owner Q519 b).
+ */
+type WithExtras = { farmRoles?: FarmRole[]; note?: string | null };
+type CreateBody = WithRoleId<ApiBody<'/v1/users', 'post'>> & WithExtras;
+type UpdateBody = WithRoleId<ApiBody<'/v1/users/{id}', 'patch'>> & WithExtras;
 
 /** The user's role on a farm: its farm role, else `role` when the farm is in its scope, else null (owner Q487 a). */
 export function roleOnFarm(

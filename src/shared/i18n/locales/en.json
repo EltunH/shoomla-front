@@ -473,6 +473,7 @@
         "scope": "Orchard scope",
         "note": "Note",
         "notePlaceholder": "free note",
+        "noteRefused": "The server does not accept a user note yet — leave the note empty for now.",
         "emailError": "The e-mail is not valid — it is the sign-in key, e.g. name@agroshefa.az",
         "emailTaken": "An account cannot be created with this e-mail — enter another e-mail.",
         "nameTaken": "A user with this name already exists — make the name distinct.",

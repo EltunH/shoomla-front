@@ -4,7 +4,7 @@ import { useCurrentUser } from '@/features/auth';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { formatDateTime } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Checkbox, ComingSoon, Field, Input, Select, Textarea, toast } from '@/shared/ui';
+import { Button, Checkbox, Field, Input, Select, Textarea, toast } from '@/shared/ui';
 import { useCustomRolesQuery } from '../api/rolesApi';
 import {
   useCreateUser,
@@ -19,10 +19,12 @@ import { CatalogFormModal } from './CatalogFormModal';
 
 const NAME_MIN = 2;
 const NAME_MAX = 120;
+/** The note's length the backend is asked to keep (BR-71). */
+const NOTE_MAX = 500;
 /** A real e-mail shape (owner Q332 a): a pure input check; the backend's format and uniqueness decide. */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-type FieldErrors = { name?: string; email?: string };
+type FieldErrors = { name?: string; email?: string; note?: string };
 
 /**
  * «Yeni istifadəçi» / «Redaktə — istifadəçi» (P:16343, P:16331-16332, P:16478-16480, P:16585-16590) on the catalogue
@@ -32,8 +34,9 @@ type FieldErrors = { name?: string; email?: string };
  * that names no account (:91); the DTO's own e-mail check answers `details[{field: 'email'}]`; a taken name is the
  * mock's AN-263 extra (Q332 a). The roles the Sahib created follow the system roles, «Sahib» last (P:16331, live R13;
  * group RE3, owner Q482 a). Without «Bütün bağlar» each picked orchard has its own role (group RE4, Müzakirə 1b, owner
- * Q486 a), sent as `farmRoles` when they differ (AN-312). The note is not a backend field (AN-261, owner Q519 a):
- * never sent. The edit carries the account actions of the backend flow (Q323 b, :123): reset link, unlock, resend
+ * Q486 a), sent as `farmRoles` when they differ (AN-312). The note (AN-261, owner Q519 b / Q353 a, pending BR-71) is
+ * sent trimmed when it has text, `null` when an edit clears a stored one; the backend's refusal of the key shows under
+ * the field. The edit carries the account actions of the backend flow (Q323 b, :123): reset link, unlock, resend
  * invite. No delete (:80).
  */
 export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose: () => void }) {
@@ -55,6 +58,7 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
       ? Object.fromEntries((row.farmIds ?? []).map((id) => [id, roleOnFarm(row, id) ?? '']))
       : {},
   );
+  const [note, setNote] = useState(row?.note ?? '');
   const [errors, setErrors] = useState<FieldErrors>({});
   // The picked farms in the session's order, each with its role.
   const picked = farms
@@ -80,12 +84,18 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
     else if (error.code === 'VALIDATION' && error.field === 'email')
       setErrors({ email: t('registry.users.form.emailError') });
     else if (error.rule === '3.2.5-name') setErrors({ name: t('registry.users.form.nameTaken') });
+    // A backend without the note (BR-71) refuses the key by name (DTO whitelist, BE app.module.ts:51-57).
+    else if (error.code === 'VALIDATION' && error.field === 'note')
+      setErrors({ note: t('registry.users.form.noteRefused') });
     else toast.error(t(errorMessageKey(error)));
   };
 
   const submit = () => {
     if (!canSave) return undefined;
     const roles = picked.map((item) => item.role);
+    // The note only with text; an edit that empties a stored note clears it (BR-71).
+    const noteText = note.trim();
+    const noteField = noteText ? { note: noteText } : row?.note ? { note: null } : {};
     // `farmRoles` only when the farms' roles differ; `role` is then the first farm's (AN-312).
     const fields = allFarms
       ? { name: name.trim(), role, scope: { allFarms } }
@@ -99,7 +109,7 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
         };
     if (row) {
       return update.mutateAsync(
-        { id: row.id, body: { ...fields, updatedAt: row.updatedAt } },
+        { id: row.id, body: { ...fields, ...noteField, updatedAt: row.updatedAt } },
         {
           onSuccess: (saved) => {
             toast.success(t('registry.toast.updated', { name: saved.name }));
@@ -115,7 +125,7 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
       return undefined;
     }
     return create.mutateAsync(
-      { ...fields, email: login },
+      { ...fields, ...noteField, email: login },
       {
         onSuccess: (saved) => {
           toast.success(
@@ -244,18 +254,19 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
             )}
           </Field>
         ))}
-      <Field label={t('registry.users.form.note')} showOptional>
+      <Field label={t('registry.users.form.note')} showOptional error={errors.note}>
         {(control) => (
-          // AN-261 (owner Q519 a): the backend keeps no user note; the mock's note shows, nothing is sent.
-          <ComingSoon className="block">
-            <Textarea
-              {...control}
-              rows={3}
-              value={row?.note ?? ''}
-              disabled
-              placeholder={t('registry.users.form.notePlaceholder')}
-            />
-          </ComingSoon>
+          <Textarea
+            {...control}
+            rows={3}
+            value={note}
+            maxLength={NOTE_MAX}
+            placeholder={t('registry.users.form.notePlaceholder')}
+            onChange={(event) => {
+              setNote(event.target.value);
+              setErrors((current) => ({ ...current, note: undefined }));
+            }}
+          />
         )}
       </Field>
       {row && <AccountActions row={row} />}

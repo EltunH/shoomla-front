@@ -268,6 +268,20 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'a role per farm when the roles differ (RE4, Müzakirə 1b, owner Q486 a): BR-11 (AN-312)',
   },
   {
+    op: 'POST /v1/users',
+    key: 'note',
+    kind: 'body',
+    slice: 'pending',
+    note: 'the user note, ≤ 500 characters, sent when it has text (OA11, owner Q519 b / Q353 a, AN-261): BR-71',
+  },
+  {
+    op: 'PATCH /v1/users/{id}',
+    key: 'note',
+    kind: 'body',
+    slice: 'pending',
+    note: 'the user note, ≤ 500 characters; null clears it (OA11, owner Q519 b / Q353 a, AN-261): BR-71',
+  },
+  {
     op: 'GET /v1/parcels/{id}',
     key: 'variety',
     kind: 'query',

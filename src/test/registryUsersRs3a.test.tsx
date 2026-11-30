@@ -506,7 +506,7 @@ describe('RS3a user form: create (I-26 .. I-30, Q331 a, Q332 a)', () => {
       ),
     ).toBeTruthy();
     await waitFor(() => expect(bodies).toHaveLength(1));
-    // BW8d4: openapi `CreateUserRequestDTO` (scope nested, a `clientUuid`); the note is never sent (Q519 a).
+    // BW8d4: openapi `CreateUserRequestDTO` (scope nested, a `clientUuid`); an empty note is not sent (OA11, Q519 b).
     expect((bodies[0] as { clientUuid?: string }).clientUuid).toMatch(/^[0-9a-f-]{36}$/);
     expect(bodies[0]).toEqual({
       clientUuid: (bodies[0] as { clientUuid?: unknown }).clientUuid,

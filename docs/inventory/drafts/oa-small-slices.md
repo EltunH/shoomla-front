@@ -95,3 +95,54 @@ Before: BW8b1 (owner Q496 b) dropped «dəst» as a system unit; the mock seeds 
   dəst» / «Set · — · set» right after Manat, no switch / pencil (phone card: one button, no switch, like metr), detail
   without delete with the base hint; the material form lists «dəst=unit-set» / «set=unit-set»; no /v1 >= 400, no
   console error, no overflow.
+
+## OA11 - the user note is live (owner Q519 re-decided b, same as Q353 a; BR-71)
+
+Before: BW8d4 (owner Q519 a) shows the note field disabled under «Tezliklə» and never sends it
+(`src/features/registry/components/UserFormDialog.tsx:247-260`); the mock's seeded note shows in the list (cut at 45,
+`UsersView.tsx:30`, `:131-148`) and in the disabled field. Now: the note is a live textarea (≤ 500 characters, BR-71),
+sent as `note` on `POST /v1/users` and `PATCH /v1/users/{id}` when it has text; the mock stores it and returns it on the
+list and the edit; the openapi has no `note` key, so the drift ratchet lists it `pending` (BR-71) on both operations;
+the real backend's DTO refusal (`details[{field: 'note'}]`) shows under the field with the app's own text, like the
+land wizard's pending keys (`land.errors.shareLeaseMoney`). Only the Sahib reads and writes users (mock `OWNER_ONLY`).
+
+Clearing a note on the edit: «empty not sent» would leave the old note on the server with no way to remove it, so the
+edit sends `note: null` when the row had a note and the field is now empty (BR-71 states null clears). On the create
+an empty note is never sent.
+
+| #      | input / action                                                                                                     | expected                                                                                                           | source                                        |
+| ------ | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
+| S11-1  | sahib@, «Yeni istifadəçi», the «Qeyd» field                                                                        | enabled textarea, no «Tezliklə» hint                                                                               | Q519 b; Q353 a                                |
+| S11-2  | create with note «Kassaya baxır»                                                                                   | the POST body carries `note: "Kassaya baxır"`; the list row shows it under the e-mail                              | Q519 b; BR-71                                 |
+| S11-3  | create with the note empty or spaces only                                                                          | the POST body has no `note`                                                                                        | task; Q519 b                                  |
+| S11-4  | create with « Qeyd » (spaces around)                                                                               | sent trimmed «Qeyd»                                                                                                | as `name.trim()` (`UserFormDialog.tsx:91`)    |
+| S11-5  | type / paste 501 characters                                                                                        | the field keeps 500 (`maxLength`), 500 are sent                                                                    | BR-71 «≤ 500 chars»                           |
+| S11-6  | edit Elşən Quliyev: the field shows his note, change it, save                                                      | the PATCH body carries the new `note`; the list shows the new text (cut at 45)                                     | Q519 b; `UsersView.tsx:131`                   |
+| S11-7  | edit a user without a note, leave it empty, save                                                                   | the PATCH body has no `note`                                                                                       | task «empty not sent»                         |
+| S11-8  | edit Elşən, clear the note, save                                                                                   | the PATCH body carries `note: null`; the list row shows no note                                                    | deviation above (clear must reach the server) |
+| S11-9  | the real backend refuses `note` (422, `details[{field: 'note', constraints: ['property note should not exist']}]`) | the error under «Qeyd» «Server hələ istifadəçi qeydini qəbul etmir …»; the dialog stays open, the typed note stays | task «refusal shows by name»; BR-71           |
+| S11-10 | the mock refuses a 501-character note (direct call)                                                                | 422 DTO refusal on `note`                                                                                          | BR-71 ≤ 500 (mock = the backend to come)      |
+| S11-11 | the save fails (500)                                                                                               | generic error toast, dialog open, note kept, save enabled again                                                    | existing `handleError`; `useInFlight`         |
+| S11-12 | the guard: `note` on POST / PATCH `/v1/users`                                                                      | passes (drift `pending` BR-71); without the entry 422 «property note should not exist»                             | `contractGuard.ts`; BW8 brief                 |
+| S11-13 | en, the field label / placeholder / refusal text                                                                   | English texts                                                                                                      | i18n parity                                   |
+| S11-14 | other roles (menecer@ …)                                                                                           | no users screen (unchanged, OWNER_ONLY)                                                                            | mock `users.ts:21`                            |
+| S11-15 | phone 390, the create dialog                                                                                       | the textarea fits, no page overflow                                                                                | live run `oa11-app.mjs`                       |
+| S11-16 | double click «Əlavə et» with a note                                                                                | one POST (the form's in-flight guard, unchanged)                                                                   | `CatalogFormModal`; Rs3a slowDoubleClick      |
+
+### OA11 results (2026-11-30)
+
+- Code: `UserFormDialog.tsx` - the note is a live textarea (`maxLength` 500), sent trimmed when it has text, `null` on an
+  edit that empties a stored note, its DTO refusal under the field (`registry.users.form.noteRefused`, az + en); the
+  `<ComingSoon` and its AN-261 / Q519 a comment are gone. `usersApi.ts` body types carry `note`. The mock
+  (`handlers/users.ts`) takes `note` on POST / PATCH (≤ 500, else the DTO refusal on `note`; `null` clears) and returns
+  it as before. Drift: two `pending` body entries `note` on `POST /v1/users` and `PATCH /v1/users/{id}` (BR-71). BR-71
+  now says `null` clears.
+- Deviation: S11-8 - an edit that empties a stored note sends `note: null` (the task said «empty note not sent»; sending
+  nothing would leave the old note on the server with no way to clear it). The create never sends an empty note.
+- Tests `src/test/oa11UserNote.test.tsx` (11): red on the BW8d4 code 9 failed / 2 passed (S11-3, S11-7 guards), green
+  11 / 11. S11-13 (en texts) is covered by `npm run i18n:check`; S11-14 / S11-16 by the unchanged Rs3a / BW8d4 tests.
+- Flipped (Q519 b): `contractBW8d4` D4-8 create (live field, an empty note not sent) and D4-8 edit (the stored note
+  goes back in the PATCH); stale «never sent» comments updated in BW8d4 and Rs3a.
+- Live: `scripts/parity/s3-bw/oa11-app.mjs`, `out/oa11-app-{1280,390}.txt`: the field is enabled (maxlength 500, no
+  «Tezliklə»); the POST carried `note` trimmed and the row showed it; Elşən's edit sent the new note, then `note: null`
+  and the row lost its note line; no /v1 >= 400, no console error, no overflow (dialog open too).

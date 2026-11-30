@@ -883,7 +883,8 @@ The users list needs the farm names, the per-farm cash summary, the user note (A
 an employee (AN-262) (AN-260).
 
 - Owner rule 2026-11-30 («frontend logic first»): `POST` / `PATCH /v1/users` accept `note` (≤ 500 chars) and return it on the list and the detail; the
-  frontend sends it (AN-261, Q353 a, Q519).
+  frontend sends it (AN-261, Q353 a, Q519). The frontend sends it trimmed when it has text and `note: null` on a
+  `PATCH` that empties a stored note, so `null` must clear it (OA11, 2026-11-30).
 - Owner decision: none named; the row keeps them as open API needs.
 - Source: `cmp-core.md:23` row 11, `:84-85`.
 
