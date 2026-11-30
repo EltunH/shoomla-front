@@ -130,6 +130,8 @@ wage split, stock shortfall, dose, busy machine, fuel balance, PHI / REI / seaso
 previews exists. Until they exist the frontend shows «—» in place of the figure, keeps the form usable and lets the
 backend compute on save (Müzakirə). Previews the frontend calls today (frontend paths):
 
+- Owner rule 2026-11-30 («frontend logic first»): the sale preview returns, per «qayıtmır» tara line, `residualValueQepik` (the batch's residual
+  value that goes to maya, Z-07 b); the line shows «—» until then (Q464).
 - Finance: `/payments/preview`, `/cash-operations/preview`, `/cash-counts/preview`, `/finance/events/preview`,
   `/finance/sales/preview`, `/finance/salaries/preview`, `/finance/storage-lots/preview`,
   `/finance/write-offs/preview`, `/finance/maya/forecast/preview` (AN-96, AN-122, AN-126).
@@ -367,6 +369,8 @@ norm is the median only (`field-work.constant.ts:136-144`) and the stored below-
 which source applied (MANUAL / MEDIAN), with the heads and totals; send the median and the counts on the task-type row
 (AN-225, AN-226, AN-227).
 
+- Owner rule 2026-11-30 («frontend logic first»): a per-farm hand-norm write, e.g. `PUT /v1/task-types/{id}/norm {farmId, normMilli | null}`, read back on
+  the task-type row; the below-norm check uses MANUAL before MEDIAN. The frontend keeps the norm input live (Q494).
 - Owner decision: none beyond the vault spec (`3.10-registry.md:146`, `:157`; the re-check cites `:148`, `:161`).
 - Source: `cmp-registry.md:56` row 22; `cmp-fieldwork.md:57` F17; `recheck-2026-11-19.md:120`.
 
@@ -536,7 +540,10 @@ Fertigation stays in Sahə işləri, and on it hours, lake and fertiliser are re
 `fertigation` key and the completion has no `water` (both a 422), and there is no `PUT .../water` or lake options read
 the Operator can use. Requested: the fertigation flag on a plan line (AN-142, AN-143); on completing a fertigation
 line the water fact `{lakeId, hoursMilli}` (AN-68) with the fertiliser; the lake options read for the Operator
-(AN-69). The plain «Suvarma» task leaves Sahə işləri (BR-46). Until then the frontend stops sending the keys.
+(AN-69). The plain «Suvarma» task leaves Sahə işləri (BR-46). The frontend sends the water fact inside the
+completion (`POST /v1/work-entries/{id}/complete` with `water {lakeId, hoursMilli}`, required on a fertigation
+line, 422 with a rule code when missing); the completion and the water fact are one commit. `PUT …/water` stays for
+the Sahib / Menecer correction only (owner Q30 b; Q538 re-decided 2026-11-30).
 
 - Owner decision: Z-25 b (`OWNER-QERARLAR-2.md:317`; `DIZAYN-UYGUNSUZLUQLAR-2026-11-03.md:213`); Q455 item 12.
 - Source: `cmp-fieldwork.md:51` F11, `:55` F15, `:71` F31; `recheck-2026-11-19.md:91-92`, `:97`.
@@ -578,7 +585,7 @@ the rest): details: see `cmp-fieldwork.md:155`.
 
 The frontend built the «köhnə qeyd» journal import (`POST /imports/work-entries {farmId, dryRun, rows}`, AN-201);
 the backend imports only parties, employees, opening balances and opening stock. Add it, all or nothing like the other
-imports, or tell the frontend to hide it.
+imports.
 
 - Owner decision: Q160 b (all or nothing).
 - Source: `cmp-fieldwork.md:74` F34.
@@ -592,7 +599,14 @@ The owner adds: the deposit is real money and posts to the kassa (taken from or 
 has no deposit. Requested: a deposit amount on ship and return, the open deposit per party, the over-return refusal,
 and the kassa entry.
 
-- Owner decision: Q460 a; Müzakirə (`backend-w9.md:433`).
+- Owner decision: Q460 a; Müzakirə (`backend-w9.md:433`); Q543 (2026-11-30): the deposit stays in the frontend, the
+  backend must accept it.
+- What to add: `CreateTaraPartyMoveRequestDTO` (ship and return) takes `depositQepik` (integer > 0, optional) and
+  `depositPersonId` (the person who takes / pays the cash, one with the kassa permission); the move and its kassa
+  entry are written in one commit (ship: cash in, return: cash out, journal text «Tara depoziti — {TA-id} · {party}»);
+  a return over the party's open deposit, or a kassa that cannot pay it, is refused with 422 and a rule code; the
+  open deposit per party is readable. Today the frontend sends both keys and the backend refuses the whole move with
+  422 (`contractDrift.ts:715-717`).
 - Source: `cmp-fieldwork.md:86` M5; `recheck-2026-11-19.md:99`; `Backend Handoff.md:537`, `:539`.
 
 ### BR-51 Tara «onlarda qaldı» goes to Gəlir
@@ -638,6 +652,7 @@ Reads the frontend needs that the backend lacks (AN-90): the totals of the balan
 inter-farm net per farm pair with the return link (`returnMilli`, «Qaytar»); the receipt detail; journal text search
 `q` and the party / type names; the counts on the tara type row (`inFarmMilli`, `outMilli`, `hasReceipts`).
 
+- Owner rule 2026-11-30 («frontend logic first»): `GET /v1/tara-moves` accepts `q`, matching the party name, the tara type name and the note (Q546).
 - Owner decision: Q455 note (all calculations in the backend).
 - Source: `cmp-fieldwork.md:82` M1, `:88` M7, `:89` M8, `:95` M14, `:96` M15.
 
@@ -648,6 +663,10 @@ inter-farm net per farm pair with the return link (`returnMilli`, «Qaytar»); t
 - On batches: `place` (AN-277), the effective price after a late price, `lockedBy` (AN-88).
 - On disposals: `origin`, `parcelName` and the unit price (AN-166).
 - On the material catalogue: `category` (AN-79), `level`, the stock (AN-230, AN-235).
+- On the stock line (`StockLineResponseDTO`): the material's own `category` (or `isPreparation` and
+  `seedlingProductId`), so every role that reads the stock can filter by the «İnventar · Gübrə-dərman · Ting» cards
+  without the catalogue read. Today the Operator reads the stock but not the catalogue (403), so its cards filter
+  nothing (owner Q585 b, 2026-11-30).
 - One name for the retro flag: the purchase answer says `retro`, the tara move says `isRetro`.
 - Other open materials needs: details: see `cmp-fieldwork.md:156`.
 
@@ -704,6 +723,8 @@ The frontend may not add up money. Requested from the backend: «Bu gün» (`/ba
 summary with aging and filters (AN-104), the finance and capex summaries (AN-94), inter-farm balances (AN-102), the
 kassa total across farms (AN-117) and `hasOpening` per farm (AN-106).
 
+- Owner rule 2026-11-30 («frontend logic first»): TRANSFER accepts `debt: boolean`; when true, an inter-farm receivable / payable is written in the same
+  commit and is readable per farm pair (AN-102; owner Q51 a, Q554).
 - Owner decision: Q455 note (all calculations in the backend).
 - Source: `cmp-finance.md:49` row 2, `:63` row 16.
 
@@ -713,6 +734,9 @@ The frontend sends only declared filters; it asks for the missing ones: events `
 the derived `paymentState` and `remaining` (AN-93), detail names (AN-95), cashbook `kind`, summary and void ids
 (AN-105), cash-operation void id and counterparty (AN-119), sales list filters (AN-121), the receipt link (AN-169).
 
+- Owner rule 2026-11-30 («frontend logic first»): `GET /v1/accounts/cashbook` accepts `kind` and returns the per-kind counts (AN-105, Q551); events carry
+  `paymentState` (PAID / OWED / PARTIAL / SETTLED / RETRO / VOID) and `remainingQepik` with a filter (AN-93, Q558);
+  `GET /v1/finance/events` accepts `q`, `channel`, `sort` and a category by name across farms (AN-93, AN-121, Q559).
 - Owner decision: none named; the rows keep these as open API needs.
 - Source: `cmp-finance.md:50` row 3, `:58` row 11, `:110-131`.
 
@@ -739,6 +763,7 @@ Events accept only `EXPENSE` and `CAPEX`; there is no other-income write (AN-97)
 The backend's damage entries are ahead of the frontend (season without harvest, tara losses). Still missing: setting
 the value later (AN-110) and the manual category MATERIAL.
 
+- Owner rule 2026-11-30 («frontend logic first»): the damage list accepts `q`; the summary returns the totals the cards and month rows show (AN-306, Q569).
 - Owner decision: none named; the row keeps them as open API needs.
 - Source: `cmp-finance.md:66` row 19.
 
@@ -746,13 +771,16 @@ the value later (AN-110) and the manual category MATERIAL.
 
 The sale write has no beh (advance, AN-99) and no shipment reminder at create; both are a 422 when sent.
 
+- Owner rule 2026-11-30 («frontend logic first»): on the sale create `advance {amount, receivedById}` (a cash-in in the same commit, the rest stays a
+  receivable) and `shipReminderDays`, as BR-73 for the purchase (Q563).
 - Owner decision: none named; the row keeps them as open API needs.
 - Source: `cmp-finance.md:61` row 14.
 
 ### BR-68 Cash count void
 
 The frontend voids a count through `/cash-operations/{id}/cancel` with op `COUNT`; the backend has no void for counts.
-Add one, or confirm that a count cannot be voided so the frontend hides the action.
+Add `POST /v1/cash-counts/{id}/void {farmId, reason (≥ 3)}` (who / when kept, the kassa difference reversed in the
+same commit); the frontend keeps the × on a count (Q552, 2026-11-30).
 
 - Owner decision: none named.
 - Source: `cmp-finance.md:56` row 9.
@@ -773,6 +801,78 @@ month allowed with a reason.
 - Owner decision: Q454 b; Z-02 a, Z-03 b (`SUALLAR-2026-11-04.md:41-55`).
 - Source: `cmp-finance.md:71` row 24; `recheck-2026-11-19.md:108`; `salary-month.helper.ts:12`.
 
+### BR-73 Beh on a credit («nisyə») material purchase
+
+A credit purchase may carry a beh: part of the price is paid in cash at once, the rest stays as debt to the supplier
+and is paid later. The frontend sends it in the purchase (`advance {amount, paidById}`, AN-83); the backend's
+`CreatePurchaseRequestDTO` has no `advance` and refuses the whole purchase with 422. The owner keeps the beh in the
+purchase form (Q548, 2026-11-30: «nisyə alışda da beh ola bilir … Backend bunu düzəltməlidir»).
+
+- What to add: `advance {amount (qepik, > 0, < the purchase total), paidById}` on `CreatePurchaseRequestDTO` for
+  `paymentMethod: CREDIT`; in one commit the purchase, a cash-out payment `ÖD` against it from the payer's kassa
+  (R-53 kassa permission, R-01 overdraft refusal with its 422 code) and the supplier debt of the rest; the answer
+  carries `advance {amount, paidById, docNo}`; the purchase preview takes `advanceAmount` and returns the remaining
+  debt (BR-08).
+- Owner decision: Q548 (2026-11-30). Was listed under «Rows not turned into requests» («the frontend hides the
+  field»); that line is withdrawn.
+- Source: AN-83 (`docs/API_NEEDS.md:97`); `PurchaseDrawer.tsx:104-110`; `cmp-fieldwork.md` M24.
+
+### BR-74 System unit «dəst»
+
+The prototype's material units are nine system rows; the backend seeds eight (`registry-seed.constant.ts:18-27`).
+Seed a ninth system unit «dəst» (`systemKey: SET`, short name «dəst»), read-only like the others.
+
+- Owner decision: rule of 2026-11-30 (Q496 re-decided).
+
+### BR-75 Variety changed on this farm
+
+A system variety whose ripening or storage months were changed on a farm shows «bağ üzrə dəyişdirilib» (Q229 a). The
+backend keeps no base copy, so the frontend cannot tell. Add `overridesBase: boolean` on the variety row (or return
+the base `ripening` / `storageMonths*` of a system variety).
+
+- Owner decision: Q229 a; rule of 2026-11-30 (Q499 re-decided).
+
+### BR-76 Party import: the prototype's row rules
+
+The party import validates each row as the prototype does: name 2 .. 120 characters, the phone format, and a name that
+exists under another party type is a row-level error (XƏTA, Z-17 b), not «skipped».
+
+- Owner decision: Z-17 b; rule of 2026-11-30 (Q542 re-decided).
+
+### BR-77 Tara purchase: typed total and no money record
+
+The tara «Alış» form takes a typed total («Cəm məbləğ»), and with the money toggle off or for the Menecer it writes no
+money record (owner Q3). The backend wants `unitPrice ≥ 1` and always writes a CAPEX event. Accept `totalQepik` instead
+of `unitPrice`, and `noMoneyRecord: true` (no CAPEX event, no kassa entry) (AN-301).
+
+- Owner decision: Q3; rule of 2026-11-30 (Q544 re-decided).
+
+### BR-78 Crew wage payment by category
+
+The frontend pays a brigade by category (`PaymentDialog.tsx:52`, `:178`); the backend pays named wage events. Rows of
+`/balances/wages` carry `categoryId`; a payment accepts `{categoryId, amount}` and the backend allocates it to the open
+wage events oldest first, in one commit.
+
+- Owner decision: rule of 2026-11-30 (Q556 re-decided); was under «Rows not turned into requests».
+
+### BR-79 Split expense: the backend sums the lines
+
+On a split expense the total comes from its lines. Make `amount` optional when lines are given (the backend sums them),
+and give the expense preview (BR-08) the total, so the form shows it without a typed «Cəmi» (AN-303).
+
+- Owner decision: rule of 2026-11-30 (Q561 re-decided).
+
+### BR-80 Registry request items filed only in drafts
+
+These were proposed in `docs/inventory/drafts/` and never filed:
+
+- AN-284: «+ Yeni vahid» in the same write: `POST /v1/task-types` and `POST /v1/materials/catalog` accept a new unit
+  inline (Q247 a, Q495).
+- AN-286: party search from one letter: `GET /v1/parties?q=` accepts 1 character (today `minLength 2`) (Q508).
+- AN-287: party note and address longer than 200 characters (owner rule 19.10, REGISTRY_SPEC 2.7) (Q509).
+
+- Owner decision: rule of 2026-11-30.
+
 ## 9. Other
 
 ### BR-71 Users list fields
@@ -780,6 +880,8 @@ month allowed with a reason.
 The users list needs the farm names, the per-farm cash summary, the user note (AN-261) and the link between a user and
 an employee (AN-262) (AN-260).
 
+- Owner rule 2026-11-30 («frontend logic first»): `POST` / `PATCH /v1/users` accept `note` (≤ 500 chars) and return it on the list and the detail; the
+  frontend sends it (AN-261, Q353 a, Q519).
 - Owner decision: none named; the row keeps them as open API needs.
 - Source: `cmp-core.md:23` row 11, `:84-85`.
 
@@ -802,9 +904,6 @@ them without the backend.
 - Agronomist recommendations as data and the agronomy reason on completion (land row 34, F15 `agronomyReason`,
   AN-75): Z-28, nothing changes until the owner brings the data (`recheck-2026-11-19.md:89`).
 - Orchard name uniqueness (land row 32, Q435 open).
-- Purchase beh (M24): the vault says not yet (MVP-2); the frontend hides the field.
-- Crew wage payment by category (finance row 6): the backend pays named wage events; an owner question only if paying
-  by category must stay.
 - Task group names (Y-14: two groups Adi / Dərman-gübrə; backend GENERAL / WATER / CHEMICAL; frontend GENERAL /
   IRRIGATION / SPRAY_FERT): with Z-25 b the irrigation group leaves Sahə işləri; no decision on the names.
 - Attendance day writer / approver names (F24) and the batch `state` filter (M20): the frontend joins the names and
@@ -888,3 +987,11 @@ them without the backend.
 | BR-70 | Keep: the salary cost date                      | Q454 b, Z-02 a                     |
 | BR-71 | Users list fields                               | open API needs                     |
 | BR-72 | Global search                                   | none named                         |
+| BR-73 | Beh on a credit material purchase               | Q548 (2026-11-30)                  |
+| BR-74 | System unit «dəst»                              | Q496 (2026-11-30)                  |
+| BR-75 | Variety changed on this farm                    | Q229 a, Q499                       |
+| BR-76 | Party import: prototype row rules               | Z-17 b, Q542                       |
+| BR-77 | Tara purchase: total, no money record           | Q3, Q544                           |
+| BR-78 | Crew wage payment by category                   | Q556 (2026-11-30)                  |
+| BR-79 | Split expense: backend sums the lines           | Q561 (2026-11-30)                  |
+| BR-80 | Registry items filed only in drafts             | Q495, Q508, Q509                   |

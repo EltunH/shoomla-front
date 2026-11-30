@@ -783,6 +783,45 @@ registry-detail-rp1.md`, `registry-delete-rp2.md`, `registry-allfarms-rp3.md`, l
      (`docs/inventory/drafts/registry-role-editor-re.md`); BW8e1 .. BW8e4 built (group done); BW8f1 .. BW8f4 built (group done); BW8g1 .. g5 built (group done 2026-11-22); BW8h1 built, BW8h2 next; was: BW8g4
      next; then BW8g5, BW8h1 .. h6, BW8j1 .. j9 (BW8i: no drift), then ONE BW group gate with RC / RS / FC / LF / AU.
 
+## Phase OA - Owner answers of 2026-11-30: fix slices (before BW8h2)
+
+Source: `docs/questions/open-2026-11-23.md` (29 answers, copied to `MORNING_QUESTIONS.md` / `OPEN-2026-11-19.md`,
+`5dd6dc6`). New owner rule (CLAUDE.md «Frontend logic first»): a sound frontend feature the backend lacks stays and
+goes to `docs/backend/w9/BACKEND_REQUESTS.md`. Every slice: behaviour table, test red first, code, live 1280 / 390.
+
+- OA0 docs: BR updates for Q543 (tara deposit, BR-50), Q548 (beh on a credit purchase: `BACKEND_REQUESTS.md:805`
+  said «the frontend hides the field», now the backend must add `advance`), Q585 b (stock line carries its category,
+  BR-56), and the recommendations re-checked under the new rule (open questions whose «Tövsiyəm» hid or deferred a
+  front feature). Status: in_progress
+- OA1 Q472 b: «Subicarə» counterparty label «İcarəyə verən» (same landowner list). Status: pending
+- OA2 Q462 b + Q436 a: `SearchSelect` quick add for every name not equal under the backend key (case, İ/I/ı) with the
+  amber «Oxşar ad var» note; `useQuickParty` answers a used name like the full form (AN-278). Status: pending
+- OA3 Q463 b: kvartal and season show the product's current name while it exists (`useProductName` order), plantings
+  / work lines / finance keep the written name; RC3 R-5 back. Status: pending
+- OA4 Q395 a + owner note: a driver can be monthly or day / hour paid; the tabel counts both (test with the seed's
+  DAILY / HOURLY drivers, `src/mocks/fieldWork.ts:494`, `:509`). Status: pending
+- OA5 Q500 a: `scripts/check-bundle.mjs` counts the MSW mock chunks under their own limit; the total limit is reset to
+  the real code (own commit for `bundle-budget.json`). Status: pending
+- OA6 Q585 b: read the stock line's own category when the backend sends it (BR-56); today's catalogue fallback stays.
+  Status: pending
+- OA1 done `4d68943` (live `scripts/parity/s3-bw/out/oa1-app-{1280,390}.txt`).
+- Re-check of the 190 open questions under the new rule (worker-deep, 2026-11-30): 22 recommendations changed
+  (lines «Tövsiyəm (yenilənib 2026-11-30 …)» in `MORNING_QUESTIONS.md`), BR-08 .. BR-71 extended, BR-73 .. BR-80 new,
+  Q586 filed (§48 trio Q223 / Q232 / Q493, built on a). Built code that changes:
+- OA7 Q464 b: «Qayıtmır» tara line shows the backend residual value from the sale preview, «—» meanwhile. pending
+- OA8 Q494: the hand norm is a live input again (`TaskNormCell.tsx:14`, `TaskTypeFormDialog.tsx:308-309`), sent on a
+  `pending` path (BR-29). pending
+- OA9 Q496 a: system unit «dəst» in the mock and its label (BR-74). pending
+- OA10 Q499 b: «bağ üzrə dəyişdirilib» marker back, fed by a backend flag `overridesBase` (BR-75; mock sends it). pending
+- OA11 Q519 b: the user note is sent (`UserFormDialog.tsx:249-250`, BR-71). pending
+- OA12 Q538 b (+ Q584): the water fact goes inside the completion again (`fieldWorkApi.ts:236`); `PUT …/water` stays
+  for the correction; a failed lake read blocks «Tamamla» of a fertigation line with a retry. pending
+- OA13 Q542 b: the party import preview keeps the prototype row rules (BR-76). pending
+- Not built yet, build to the new recommendation: Q544, Q546, Q551, Q552, Q554, Q556, Q558, Q559, Q561 .. Q566, Q569
+  (BW8h / BW8j slices).
+- Then: BW8h1 leftover (390 live-run locators in `scripts/parity/s3-bw/bw8h1-app.mjs`), BW8h2 with Q548 = keep
+  `advance` in the purchase, BW8h3 .. h6, BW8j1 .. j9, BW group gate.
+
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
 Status: complete 2026-11-07 (49 new map pages, 51 in all, audit P:line coverage check clean; wiki log 2026-11-07). Was: (owner 2026-11-06: «ümumiyyətlə hamısını elə edək, əkmələrdən sonrakı modullarda da xəritənin

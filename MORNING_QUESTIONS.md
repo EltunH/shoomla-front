@@ -1910,6 +1910,7 @@ proto|app [width]`).
   Choices: a) the text without a figure; b) the backend's residual value from a sale preview (api-need, «—» until it
   exists); c) keep qty × price labelled «kataloq qiyməti ilə». Default: a.
 - Tövsiyəm: a (no figure the backend does not give). Built: a (BW3a, 2026-11-19: «Qalıq dəyəri amortizasiya ilə mayaya düşür — ayrıca xərc yazılmır, kassaya toxunmur.»).
+- Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — «Qayıtmır» sətrində backend-in qalıq dəyəri satış önbaxışından, gələnə qədər «—» (Q373 a ilə eyni); BR-08-ə `residualValueQepik`. Qurulmuş kod dəyişir (OA7).
 - Cavab:
 
 ### Q465 - BW3: tara depreciation in the mock maya
@@ -2223,6 +2224,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   2026-11-20; tərəfin «Əlaqəli qeydlər» yolu 404 verəndə «—», silmə təsiri 404 verəndə sadə təsdiq, ixrac yolu
   çağırılır, `pending`). Built: a (BW8c3, 2026-11-20; işçinin silmə təsiri yolu `pending`, 404 verəndə sadə təsdiq;
   «İş qeydləri» / «Balans» mock-da qalır, yoxdursa «—»).
+- Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): a oxular üçün; amma əl norması «tezliklə» deyil, canlı sahədir və `pending` yolla göndərilir; BR-29-a norma yazısı. Qurulmuş kod dəyişir (OA8).
 - Cavab:
 
 ### Q495 - İş növü və material formasında «+ Yeni vahid»
@@ -2242,6 +2244,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   prototipin material seçimindən gəlir (Q346, P:16333).
 - a) backend-dən «dəst» sistem sətri istənir (yeni AN); b) «dəst» sistem sətri olmur, bağ özü əlavə edir.
 - Tövsiyəm: b (vault-un statik vahidləri backend-in siyahısıdır; ad bir dəfə yazılır). Built: b (BW8b1, 2026-11-20).
+- Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): a — «dəst» sistem vahidi qalır, backend-dən 9-cu sistem sətri istənir (yeni BR-74). Qurulmuş kod dəyişir (OA9).
 - Cavab:
 
 ### Q497 - İtki səbəbinin adı: ən azı 3 yoxsa 2 hərf
@@ -2269,6 +2272,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   saxlayır, baza nüsxəsi yoxdur.
 - a) işarə çıxır, mənbə «Baza» göstərilir; b) app seed dəyərlərini öz label xəritəsində saxlayıb müqayisə edir.
 - Tövsiyəm: a (b backend datası üzərində frontend qaydasıdır). Built: a (BW8b3, 2026-11-20).
+- Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — «bağ üzrə dəyişdirilib» işarəsi qalır, backend bayrağı ilə (frontend müqayisəsi yox); yeni BR-75. Qurulmuş kod dəyişir (OA10).
 - Cavab:
 
 ### Q500 - Bundle limitinə mock chunk-ları daxil olsun?
@@ -2450,6 +2454,7 @@ Mənbə: `docs/inventory/drafts/bw8c-parties-employees.md` (67 sətir), `docs/in
 - a) göndərilmir, formada «tezliklə» qeydi; b) sahə çıxır.
 - Tövsiyəm: a. Built: a (BW8d4, 2026-11-20; «Qeyd» sahəsi bağlıdır, «Tezliklə» ipucu ilə, redaktədə mock-un qeydi
   görünür; heç bir sorğuda `note` getmir).
+- Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — istifadəçi qeydi göndərilir, mock saxlayır, real backend-in rəddi adı ilə görünür (Q353 a ilə eyni); BR-71. Qurulmuş kod dəyişir (OA11).
 - Cavab:
 
 ### Q520 - İstifadəçilərdə kassa xülasəsi
@@ -2683,6 +2688,7 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   bloku BR-45-ə qədər «tezliklə».
 - Tövsiyəm: a (iş və onun maaşı su faktına görə heç vaxt itmir; Q526 a ilə eyni qismən saxlama yolu; b bütöv iş qrupunu
   bağlayır, c sizin məcburi saydığınız sahəni gizlədir). Built: a (BW8g3, 2026-11-21).
+- Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — su faktı (`water {lakeId, hoursMilli}`) tamamlamanın içində gedir, ayrıca PUT yalnız Sahib / Menecer düzəlişi üçün; BR-45. Qurulmuş kod dəyişir (OA12; Q584 bununla yenidən baxılır).
 - Cavab:
 
 ### Q539 - Jurnalın backend-də olmayan süzgəcləri (`keepPending`, `phi`, bir neçə kvartal) və sıra
@@ -2737,6 +2743,7 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   işləyir, bu qaydalar import önizləməsindən çıxıb (`src/test/registryImportIm1b.test.tsx`).
 - a) qaydalar backend-ə sorğu (BR) kimi yazılır, gələnə qədər backend-in qaydası; b) backend-in qaydası qalır.
 - Tövsiyəm: a (Q442 b: qayda fərqi backend-ə sorğu olur). Built: mock backend-in qaydası ilə (BW8c2, 2026-11-20).
+- Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — prototipin import qaydaları (ad 2..120, telefon formatı, başqa növdə ad = XƏTA) önbaxışda qalır; yeni BR-76. Qurulmuş kod dəyişir (OA13).
 - Cavab:
 
 ## BW8h / BW8j materiallar, tara, maliyyə — 2026-11-20
@@ -2775,6 +2782,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
   c) «Cəm məbləğ» yerinə «Qiymət (₼/vahid)» sahəsi.
 - Tövsiyəm: a (bu gün real backend-də işləyir; iki boşluq frontend-də məbləğ hesablamaq əvəzinə backend-ə gedir).
   Built: hələ yox.
+- Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — forma olduğu kimi qalır (yazılan «Cəm məbləğ», düymə söndürülüb / Menecer = pul qeydi yox, Q3), `pending` yolla; yeni BR-77 (`totalQepik`, `noMoneyRecord`).
 - Cavab:
 
 ### Q545 - Önbaxış (preview) olmayanda tara qəbz və sayım formaları
@@ -2795,6 +2803,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - a) `q` göndərilmir; axtarış yüklənmiş sətirləri birləşdirilmiş adlar və qeyd üzrə süzür, yanında «yalnız yüklənmiş
   sətirlərdə axtarır» izahı; b) axtarış qutusu BR-55-ə qədər «tezliklə»; c) proqram bütün səhifələri oxuyub süzür.
 - Tövsiyəm: a (növ / tip / tarix süzgəcləri backend-də qalır; c telefonda minlərlə sətir oxuya bilər). Built: hələ yox.
+- Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — `q` göndərilir, real backend-in 422-si adı ilə görünür; BR-55.
 - Cavab:
 
 ### Q547 - Backend-in istədiyi, prototipin soruşmadığı səbəblər
@@ -2849,6 +2858,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
   prototipdə çiplər var (P:9207, `schemas.ts:28-31`) (BW8j qaralaması).
 - a) çiplər AN-105-ə qədər bağlı, «tezliklə»; b) yüklənmiş 25 sətri `what` üzrə süzmək (onda «köhnə N» sayı yalan olar).
 - Tövsiyəm: a (b-də «köhnə N» sayı səhv olar). Built: hələ yox.
+- Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — növ çipləri canlıdır, `kind` göndərir (`pending`); BR-63.
 - Cavab:
 
 ### Q552 - Kassa sayımının ləğvi
@@ -2857,6 +2867,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
   (`schemas.ts:716-717`) (BW8j qaralaması).
 - a) BR-68-ə qədər sayım sətrində × yoxdur; b) × qalır, backend-in 404 cavabı xəta bildirişi kimi çıxır.
 - Tövsiyəm: a (b həmişə alınmayan düymədir). Built: hələ yox.
+- Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — sayımda × qalır, səbəb ilə; BR-68 (`POST /cash-counts/{id}/void`).
 - Cavab:
 
 ### Q553 - Kassaya pulu kim gətirdi / kim götürdü (CASH_IN / CASH_OUT)
@@ -2874,6 +2885,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - a) düymə AN-102-yə qədər «tezliklə» (söndürülmüş, bağlı); b) düymə qalır, «borc» köçürməsini proqram adı çəkilən
   xəta ilə rədd edir.
 - Tövsiyəm: a (b real köçürməni bağlayır). Built: hələ yox.
+- Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — «Borc münasibəti» açarı qalır (sizin Q51 a), `debt` göndərilir (`pending`); BR-62.
 - Cavab:
 
 ### Q555 - Alacaq / Verəcək süzgəcləri, sıralama və cəmlər
@@ -2893,6 +2905,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - a) maaş sətirləri hər açıq qeydi göstərir (docNo, tarix, açıq qalan), «Ödə» seçilənləri ödəyir; b) kateqoriya üzrə
   qruplaşdırma: backend sahəsi lazımdır (AN).
 - Tövsiyəm: a [Ehtimal: prototipin kateqoriya üzrə sətri bununla qeyd üzrə sətrə çevrilir]. Built: hələ yox.
+- Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — briqadaya kateqoriya üzrə ödəniş qalır; yeni BR-78.
 - Cavab:
 
 ### Q557 - «Bu gün» siyahısı
@@ -2911,6 +2924,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - a) AN-93-ə qədər bir siyahı, çiplər PAID / OWED / RETRO / VOID, PARTIAL / SETTLED «tezliklə»; b) «Ödəniləsilər» = OWED
   sətirləri (tam ödənmiş OWED sətri borclu kimi görünərdi).
 - Tövsiyəm: a (b səhv məlumat göstərir). Built: hələ yox.
+- Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — qruplar və çiplər qalır, vəziyyət süzgəci göndərilir (`pending`); BR-63.
 - Cavab:
 
 ### Q559 - Backend-də olmayan süzgəclər (Məsrəf / Gəlir axtarışı, satış kanalı, sütun sıralaması, «Bütün bağlar»da ada görə kateqoriya)
@@ -2919,6 +2933,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
   J-Q11 sualı geri götürülüb və bu suala birləşib (BW8j qaralaması).
 - a) bu idarələr «tezliklə» (AN-93, AN-121); b) yüklənmiş səhifələr brauzerdə süzülür / sıralanır.
 - Tövsiyəm: a (siyahılar səhifə-səhifə gəlir: b yarımçıq nəticə göstərir). Built: hələ yox.
+- Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — axtarış, kanal, sıralama və «Bütün bağlar»da ada görə kateqoriya qalır, parametrlər göndərilir (`pending`); BR-63.
 - Cavab:
 
 ### Q560 - «Xidmət / Digər gəlir» siyahısı
@@ -2937,6 +2952,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - a) istifadəçi «Cəmi»ni özü yazır, uyğunsuzluğu backend rədd edir; AN-303 backend-dən `amount`-u məcburi olmaqdan
   çıxarıb sətirləri özünün toplamasını istəyir; b) bölmə önbaxış gələnə qədər «tezliklə».
 - Tövsiyəm: a (cəmi istifadəçi yazır, proqram heç nə toplamır, Q455 a pozulmur). Built: hələ yox.
+- Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — bölünmüş xərcin cəmi backend-dən (önbaxış və ya sətirlərin cəmi), gələnə qədər «—»; əl ilə «Cəmi» sahəsi yox; yeni BR-79.
 - Cavab:
 
 ### Q562 - Sərmayə obyekt qrupu və xərc bağlantıları
@@ -2944,6 +2960,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - Kontekst: `objectGroup`, `shipmentIds`, `lotIds` backend sorğusunda yoxdur (BR-60, BR-61) (BW8j qaralaması).
 - a) qrup seçimi və bağlantı bloku bağlı, «tezliklə»; b) saxlama proqramda adı çəkilən xəta ilə rədd edilir.
 - Tövsiyəm: a (qaralamada ayrıca səbəb yazılmayıb). Built: hələ yox.
+- Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — obyekt qrupu və bağlantılar qalır, doldurulanda göndərilir; real backend-in rəddi adı ilə; BR-60 / BR-61.
 - Cavab:
 
 ### Q563 - Satışda beh və xatırlatma
@@ -2952,6 +2969,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
   (`targets[{eventId}]`) və `PUT /v1/finance/sales/{id}/reminder` var (BW8j qaralaması).
 - a) satışdan sonra iki ayrı yazma, hər alınmama adı ilə deyilir, satış qalır; b) hər iki sahə «tezliklə».
 - Tövsiyəm: a [Ehtimal: satışı hədəf göstərən IN ödənişi elə behdir; backend ilə təsdiqlənməyib]. Built: hələ yox.
+- Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — beh və xatırlatma satış sorğusunun içində qalır (Q548 kimi); BR-67.
 - Cavab:
 
 ### Q564 - Satışla birlikdə tara
@@ -2961,6 +2979,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
   written here») (BW8j qaralaması).
 - a) satışdan sonra hər tara sətri üçün `/v1/tara-moves/sales`-ə ikinci yazma; b) tara bloku BR-53-ə qədər «tezliklə».
 - Tövsiyəm: a (siz sətirləri istəyirsiniz; qeyd hər iki halda yaranır). Built: hələ yox.
+- Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — tara sətirləri satış sorğusunun içində (bir sənəd, Q453 b); BR-53.
 - Cavab:
 
 ### Q565 - Mövsümə bağlı oxumalar (Maya, Gəlir xülasəsi, məhsul qalığı)
@@ -2970,6 +2989,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - a) hər açıq mövsüm üçün (və «Bütün bağlar»da hər bağ üçün) ayrıca oxuma, hər blok öz-özünə, mövsümlər arası cəm yoxdur;
   overview marşrutu çıxır; b) `/maya/overview` (pending, BR-64) və köhnə çağırışlar `seasonId`-siz qalır.
 - Tövsiyəm: a (b real backend-də heç nə göstərmir). Built: hələ yox.
+- Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): a mövsüm blokları üçün; ümumi baxış və bağ × meyvə cəmləri `pending` oxu ilə «—»; BR-64.
 - Cavab:
 
 ### Q566 - Xərc-izahat qruplaşması və süzgəcləri
@@ -2978,6 +2998,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
   AN-114, AN-124) (BW8j qaralaması).
 - a) hər pay bir sətir, süzgəclər «tezliklə»; b) yüklənmiş sətirlər brauzerdə `eventId` üzrə qruplaşdırılır (cəmsiz).
 - Tövsiyəm: a (qaralamada ayrıca səbəb yazılmayıb). Built: hələ yox.
+- Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — süzgəclər qalır və göndərilir (`pending`), qeyd üzrə qruplaşma backend-dən; BR-64.
 - Cavab:
 
 ### Q567 - Saxlama lotları
@@ -3004,6 +3025,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - a) çiplər öz xülasə sətrindən, kartlar və ay cəmləri «—», axtarış «tezliklə» (AN-306); b) xülasə sətirləri brauzerdə
   toplanır.
 - Tövsiyəm: a (sizin qaydanız; b Q455-ə ziddir). Built: hələ yox.
+- Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): a rəqəmlər üçün (frontend hesablamır); axtarış canlıdır və `q` göndərir; BR-66.
 - Cavab:
 
 ### Q570 - CSV ixracının sətir sayı izahı
@@ -3229,3 +3251,23 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - Tövsiyəm: b (anbar sətri öz kateqoriyasını daşıyanda heç bir rol başqa siyahıdan asılı olmur; a ara həll kimi
   qalır). Default: a. Built: a (BW8h1, 2026-11-22).
 - Cavab: b (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
+
+## «Frontend məntiqi əvvəl» qaydasından sonra — 2026-11-30
+
+Sizin 2026-11-30 qaydanız (frontda düzgün funksiya qalır, backend-də yoxdursa BR yazılır) ilə 22 cavabsız sualın
+tövsiyəsi dəyişdi; hər birinin altında «Tövsiyəm (yenilənib 2026-11-30 …)» sətri var, BR-lər
+`docs/backend/w9/BACKEND_REQUESTS.md`-də (BR-08, -29, -45, -55, -62, -63, -66, -67, -68, -71 genişləndi; BR-73 .. BR-80
+yeni). Qurulmuş kodu dəyişənlər `task_plan.md` Phase OA-da: OA7 .. OA13.
+
+### Q586 - §48 ilə qurulan üç kataloq qərarı yeni qaydaya düşürmü?
+
+- Kontekst: Q223 (məhsul kateqoriyası bağ üzrə, backend kimi; prototipdə bütün təşkilat üzrə, P:16473), Q232 (başqa
+  məhsulda eyni sort adı: «(armud)» əlavəsi yox, backend id ilə saxlayır; sizin QS-005 a əlavəni istəyirdi) və Q493
+  (BR-31 / BR-33 / BR-34 geri çəkilib) §48-ə söykənir: «kod və vault spec-i indiki halında qalır»
+  (`OWNER-QERARLAR-2.md:284`). Bunlar frontdan bir funksiya silmir, verilənlər modelinin seçimidir. Amma yeni qaydanız
+  «frontun məntiqi düzgündürsə backend-dən tələb et» deyir, prototip isə əksini edirdi.
+- a) §48 qalır: üçü də qurulduğu kimi (backend modeli); b) yeni qayda üstündür: Q223 a (təşkilat üzrə), Q232 a
+  («(armud)» əlavəsi, QS-005 a), Q493 b (BR-31 / BR-33 / BR-34 yenidən tələb), backend dəyişir.
+- Tövsiyəm: a (heç bir funksiya itmir; §48 bu üç mövzunu sizin açıq qərarınızla bağlayıb; b üç kataloqun verilənlər
+  modelini dəyişir) [Ehtimal]. Default: a. Built: a.
+- Cavab:
