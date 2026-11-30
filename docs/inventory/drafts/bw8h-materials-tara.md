@@ -1,7 +1,7 @@
 # BW8h - Materials (stock, purchases, counts, import) and tara move to the backend contract - inventory and behaviour table (draft)
 
 Status: draft (2026-11-20, docs only; no prototype live run for this draft). BW8h1 built 2026-11-22 (see «BW8h1 built»
-under its table); BW8h2 built 2026-12-01 («BW8h2 built»). Written while another
+under its table); BW8h2 built 2026-12-01 («BW8h2 built»); BW8h3 built 2026-12-01 («BW8h3 built»). Written while another
 agent edits `src/`: every `src/` line number was read on 2026-11-20 from the working tree (materials, finance, auth,
 registry and field-work files modified and uncommitted; the materials API files differ from `HEAD` by line endings
 only). The BW8h block of `src/mocks/contractDrift.ts` is `:625-727` at the last read (27 entries). Grep again before
@@ -520,6 +520,77 @@ the stocktake body needs `clientUuid` (one per open dialog) and its save still w
 | H3-14 | today in the closed period                                                         | 423 `LOCKED` → every row «XƏTA» with the lock text (the existing `LOCKED` code text)                                                                                                                                                                                                         | openapi 423; `schemas.ts:457-464`                            | H3-14 |
 | H3-15 | «Yaz»                                                                              | the same body with `dryRun: false`; toast «{created} yeni, {skipped} ötürüldü» (skipped = the rows listed); stock reads refresh                                                                                                                                                              | openapi; `useMaterialsMutations.ts:132-139`                  | H3-15 |
 | H3-16 | «Bütün bağlar»: Sayım, Transfer, İmport                                            | ask for one farm as today; no request                                                                                                                                                                                                                                                        | Q47 b                                                        | H3-16 |
+
+**BW8h3 built** (2026-12-01, against backend `main` `cdf4568`; rows H3-1 .. H3-16 built). Contract re-check against
+`82533ed`: `CreateStocktakeRequestDTO` / `StocktakeResponseDTO` keys unchanged (BE `stocktake.service.ts` only renamed
+an internal call); `GET /v1/stocktakes` now answers `StocktakeSummaryResponseDTO` (`lineCount`, `differentLineCount`; not
+read by the app); `ImportRequestDTO.csv` gained `maxLength` 102 400 (over it 422 `VALIDATION` on `csv`) and an import
+refuses more than 20 000 data rows with 422 `IM-format`; the opening import gained a `Qiymət (₼/vahid)` refusal for a
+line worth less than 1 qəpik or more than a value can hold (`lineValueInRange`, audit F-11); the header, `ImportResultDTO`
+and the stock-transfer absence are unchanged. Section 14's open point is settled: the stocktake's missing reason is 422
+rule `R-12` `details {materialId}`, the stale count 409 `STALE_UPDATE` rule `3.0.4-1` `details {materialId,
+systemMilli}`; `differenceMilli` is counted − system, signed. Tests `src/test/contractBW8h3.test.tsx` (22: H3-1 .. H3-16
+plus the mock's own answers: H3-1 the DTO keys and the refused bare body, H3-5 the mock's R-12, H3-6 two (404 / a preview
+still on its way), H3-9 two (404 / on its way), H3-13 the mock's IM-rows / IM-format / 403, the drift end state). First run
+on the old code 18 of 22 red; the 4 that held are «as today» rows (H3-2, H3-4, H3-8, H3-16). After the red run only
+waits changed, no input or matcher: H3-9 waits for the «—» (the save is now enabled before the preview answers), H3-8
+waits for the preview call before the save (it would close the dialog first). Drift: removed #13 `POST /v1/imports/stock`;
+re-tagged `pending` #18 `POST /v1/stock-transfers` (BR-57), #19 `POST /v1/stock-transfers/preview` (BR-08 / BR-57), #20
+`POST /v1/stocktakes/preview` (BR-08). All four are `route` entries, which the guard always passes: deleting them first
+made no existing test red (`materials.test.tsx`, `materialsImportIm3`, `registryCatalogRc6Readers`, `apiContractBw8a`:
+91 / 91 green). `grep -c "slice: 'BW8h'"` 19 → 15.
+Code: `stocktakeSchema` = `StocktakeResponseDTO`; `StocktakeRequest` = `ApiBody<'/v1/stocktakes','post'>`; the dialog
+keeps one `clientUuid` per open dialog, saves once the form is complete (never waits for the preview), shows «—» for a 404
+preview (another failure keeps its error text), maps 422 R-12 to the reason field, toasts the lock / other refusals by
+`useWriteErrorText` (the period-lock text names the farm and date) and picks the success text from the sign of the
+answer's `differenceMilli`. The transfer stays on its pending routes; its save waits only for a complete form and a
+preview that did not say «over the stock»; a 404 preview shows the split box with value and debt «—»; a 404 write toasts
+`materials.transfer.errors.notOnBackend` (new, az + en) and moves nothing. The import posts `{farmId, csv, dryRun}` to
+`POST /v1/imports/opening-stock` (`materialsApi.importOpeningStock`, `StockImportRequest` = `ApiBody`): the mapped rows
+with a filled cell as the template CSV (`stockImportCsv`, `importConfig.ts`: header `Material;Miqdar;Qiymət
+(₼/vahid);Qeyd`, a cell with `;` / `"` quoted, a number cell rounded to thousandths / qəpik per Q187 a and written with the
+decimal comma, any other cell as typed); the preview lists the answer per line (BW8c2 `PartyImportDialog` pattern):
+`skipped` → DƏYİŞİKSİZ (REPEATED with the note «faylda təkrar», new key `materials.import.skip.REPEATED`), a 422
+`IM-rows` line → XƏTA with the app's text by column (Material: empty → «material adı boşdur», else «kataloqda yoxdur»;
+Miqdar: a cell that is not a number → «rəqəm deyil», else «0-dan böyük»; Qiymət: not a number → «rəqəm deyil», else the
+new range text; Qeyd → over 200; new keys `EMPTY_MATERIAL`, `PRICE_RANGE`, `NOTE_TOO_LONG`, `ROW`; `DUPLICATE_IN_FILE`
+removed), a 423 → every line XƏTA with the LOCKED text; IM-format → `registry.importFormat`, 400 or 422 on `csv` →
+`registry.importTooLarge`; the toast counts `created` and the `skipped` lines. Mock: `POST /v1/stocktakes` requires
+`clientUuid`, replays it with its first answer, holds today to the lock (423), refuses R-12 / STALE_UPDATE as the
+backend and answers the DTO (`shortfallValue` only for money roles); `POST /v1/imports/opening-stock` replaces
+`/imports/stock` (`planOpeningStock`: the backend header, 20 000 rows, cell counts, the backend's number grammar, the
+lock before the catalogue, the name key `nameKey`, IM-rows sorted by line, EXISTS / REPEATED; the CSV reader is the
+parties mock's `csvRecords`, now exported); the store keeps its shape (D-h1: opening batches still `IMPORT` inside the
+mock). New Q591 (the preview names a material as typed; Tövsiyəm c, built its interim a).
+Flipped tests (same intent): `materials.test.tsx` «surplus and equal» (the body gains `clientUuid`), «the backend refuses a
+differing line without a reason» (R-12 `details {materialId}` instead of a field path), «a failed preview says so … »
+(the save is enabled: the caller's rule that a save never waits for a preview, BR-08); `materialsImportIm3` (10: the new
+route and CSV bodies; the row-rules test: a repeat inside a broken file is no longer an error (H3-12, conflict 7), names
+as typed (Q591), an empty name «material adı boşdur»; the header-off line lists all three broken cells),
+`registryCatalogRc6Readers` I-7 (a switched-off material is a 422 IM-rows Material line), `contractBW8h2` drift count
+(`toBeLessThanOrEqual(19)`). The HEAD copy of `materials.test.tsx` run on the new code failed exactly those three.
+Full `npm run test` 3650 / 3650 (222 files); `npm run e2e` 42 / 42 (`e2e/materials.spec.ts` count and transfer cases
+green on the pending transfer routes). Bundle app 682.8 → 683.8 / 690 KB, mock 295.1 → 295.5 / 300 KB gzip (no raise).
+Code commit `87156da6`.
+Live run `scripts/parity/s3-bw/bw8h3-app.mjs` (out `bw8h3-app-1280.txt`, `-390.txt`), both widths: «Sayım» Topaz 7,5 → 6 L
+«dağılıb» (body `{clientUuid, farmId, lines}`, line with `reason`; toast «Əskik yazıldı…»; MA-001 2,50 → 1 L), an equal
+count (no reason field, no `reason` key, «Sayım uyğundur»), «Transfer» 2 L to Şamaxı (pending preview and write, split
+MA-001 1 L + MA-002 1 L, «100 ₼ borc»; Şamaxı shows two TR-001 lines), the import: a broken file (5 XƏTA lines with the app
+texts, «Yaz — 0», the intended 422 IM-rows), a clean file with a quoted `;` note, a repeated line («DƏYİŞİKSİZ … faylda
+təkrar»), `1 000,0004` / `0,805` sent as `1000` / `0,81`, «İmport: 3 yeni, 1 ötürüldü», the same file again (two
+DƏYİŞİKSİZ); the Anbar lines («Quba Bağı anbarı — 3,50 əd», «7 ₼/əd 10 əd»), the finance Ziyan picker («Topaz 100 EC —
+anbarda 4 L», «Anker — anbarda 3,50 əd»), the «Tamamla» picker, «Bütün bağlar», Operator, Viewer, Mühasib (no
+«Sayım» / «Transfer» / «İmport»). 4xx: only the intended 422 IM-rows (with its browser console line «Failed to load
+resource»). No overflow. Deviations: (1) the import preview shows names as typed (Q591); (2) a line repeated inside a file
+that also has broken lines shows YENİ (the backend reports repeats only for a clean file); (3) the stocktake / transfer
+404 paths are tested in Vitest only: the live mock serves both pending routes (Playwright cannot route past the MSW
+service worker); (4) a stocktake shortage writes no finance Ziyan line in the mock (pre-existing; the live Ziyan journal
+lists no Topaz line); (5) the field-work picker still shows the mock's «ədəd» (BW8g reader, as BW8h1 deviation 1).
+Next sub-slice's first concern (BW8h4): the tara types move to `/v1/tara-types` (`TaraTypeResponseDTO` with `unitId`,
+`updatedAt`): the create needs `clientUuid` and `unitId` (a «+ Yeni vahid» writes the unit first, Q495 a) and drops
+`similarReason` (Q252 a), the edit is a `PATCH` with `updatedAt` (not `PUT`), the delete sends `farmId` and a `reason`
+(3+, Q547 a) in the query and reads 200 with the row / 422 `3.7.5-tara-type-used` (the mock answers 204 / 409 today,
+conflict 4).
 
 ### BW8h4 - tara types (17 rows; drift #1, #10, #12, #25 .. #27)
 

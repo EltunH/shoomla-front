@@ -3369,3 +3369,21 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - Built: defaults, IR2 part (IR2, 2026-12-01)
 - Built: defaults, IR3 part (IR3, 2026-12-01; IQ-8 interim: DELETE then the archive choice from the 422 counts)
 - Cavab:
+
+## Materiallar — anbar ilkin qalığı importu (BW8h3) — 2026-12-01
+
+### Q591 - İmport önizləməsində materialın adı: yazıldığı kimi, yoxsa kataloqdakı kimi
+
+- Kontekst: «İmport — Anbar ilkin qalığı» indi backend-in `POST /v1/imports/opening-stock` marşrutuna şablon CSV kimi
+  gedir (BW8h3). Backend hər sətir üçün status vermir: yalnız yazılacaq sayı, ötürülən sətirləri (EXISTS / REPEATED) və
+  səhvli sətirləri (422 `IM-rows`, sütunu ilə) qaytarır; uyğun gələn materialın kataloq adını qaytarmır
+  (`ImportResultDTO`, BE `opening-stock-import.service.ts`). Əvvəl mock hər sətri kataloq yazılışı ilə göstərirdi
+  («parsinka (STOLBA)» → «Parsinka (stolba)», «KARBAMİD» → «Karbamid»); indi önizləmə adı yazıldığı kimi göstərir.
+  Uyğunlaşdırmanın özü dəyişmir (backend böyük-kiçik hərfi və İ / I / ı-nı eyni sayır).
+- a) ad yazıldığı kimi qalır (indiki); b) tətbiq bağın kataloqunu oxuyub eyni ad açarı ilə tapılan materialın kataloq
+  yazılışını göstərir (bir əlavə oxuma, frontda backend-in ad açarının surəti); c) backend-dən cavabda uyğun gələn adın
+  qaytarılması istənir (yeni BR), gələnə qədər a.
+- Tövsiyəm: c (kataloq yazılışı backend-in qərarıdır; frontda onun ad açarını təkrarlamaq iki yerdə fərqli nəticə riski
+  yaradır) [Ehtimal]. Default: c.
+- Built: c with its interim a (BW8h3, 2026-12-01; the request is not yet in `docs/backend/REQUESTS-2026-12.md`)
+- Cavab:
