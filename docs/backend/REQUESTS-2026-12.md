@@ -1,0 +1,584 @@
+# Shoomla: frontend requests to the backend (December 2026)
+
+- **Purpose:** every change the frontend still needs from the backend, in one list, ordered by priority. Earlier
+  documents are not needed to read it.
+- **Reviewed:** backend `main` at `cdf4568`, against frontend branch `feat/finance-17i` (review of 2026-11-30).
+- **Numbering:** the BR numbers are the same as in the earlier document (`BACKEND_REQUESTS.md`, BR-01 .. BR-80), so
+  old references still hold. A letter (BR-10a) marks one part of a request. NEW-n is a point the earlier document did not have.
+- **Evidence:** backend paths are files of `cdf4568` (`file.ts:line`). Field names are the names in your `openapi.json`.
+- **How to answer:** fill in the reply table at the end: `done` / `will do by <date>` / `will not: <reason>`.
+- **Owner decision ids** (Q-n, Z-n, §n, «Müzakirə») are the product owner's recorded answers. Items marked **OWNER
+  DECISION PENDING** wait for the owner before they are sent.
+
+## Owner decisions pending (settle before sending)
+
+| #   | item                                      | option a                                                                                  | option b                                                                                                                 |
+| --- | ----------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| 1   | BR-01 `.env` tracked                      | Q445 a: untrack `.env` / `.env.develop`, rotate every secret                              | backend runbook (`docs/runbook.md:46`): keep both tracked as dev-only values, never reused in production                 |
+| 2   | BR-10b custom role start                  | Q482 a: `baseRole` optional; absent = every cell NONE («Görmür»)                          | backend today: `baseRole` required, the role starts with that role's defaults                                            |
+| 3   | BR-31 FERTIGATION                         | Q493 a: a plain switch (only HARVEST locked); drop the lock and the DB CHECK              | backend today: locked, material always required (it matches Z-25 b «gübrə məcburidir»)                                   |
+| 4   | BR-10c toggles                            | Q483 a / Q484 a / Q488 a / Q489 a / Müzakirə 1a: seven toggles per farm, set by the Sahib | backend today: PHI and period lock owner-only, no cancel / delete cell, money = Finance read                             |
+| 5   | BR-45 water correction rights             | Q30 b: `PUT …/water` for Sahib / Menecer only                                             | backend today: any FIELD_WORK UPDATE role (Operator too; DD:75 «rol məhdudiyyəti yox»)                                   |
+| 6   | NEW-1 archived farm                       | confirm owner §54.4 / §54.6 as built (settlement writes only)                             | the owner does not recognise §54.4: the backend shows its source and the rule is re-decided                              |
+| 7   | BR-46c irrigation read without field work | backend today: IRRIGATION needs FIELD_WORK read (G2 parent, W12-15)                       | irrigation readable on its own (Z-25 b, own module); the journal leaves out WORK rows for a role without field-work read |
+
+## Done: thank you, please confirm
+
+| BR                                | what we found at `cdf4568`                                                                                                                                                                                                                                                                                                                  | please confirm                                                                        |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| BR-03 password-set page           | `ResetPasswordRequestDTO {token, password}`; link `${APP_PUBLIC_URL}/parol-teyin-et?token=` (`account-mail.service.ts:55`); new: policy 422 before the token check, 401 for an invitation already accepted elsewhere, one forgot-password mail per 60 s                                                                                     | the contract stays                                                                    |
+| BR-14 Aqronom reads               | AGRONOMIST: LAND, FIELD_WORK, ALERTS, IRRIGATION, lakes and catalogue names READ (`rbac-matrix.ts:265,276,294,297-298,304`)                                                                                                                                                                                                                 | —                                                                                     |
+| BR-18 Operator day rate           | `field-work:wage-rates`: OPERATOR NONE (`rbac-matrix.ts:331`), grantable [N, F] (`grant-rules.ts:110`), else 422 `3.6.4-rate`                                                                                                                                                                                                               | per farm is open: BR-10a                                                              |
+| BR-21 one unit list               | units have no farm column; `seedUnits(manager, orgId, cause)`                                                                                                                                                                                                                                                                               | —                                                                                     |
+| BR-23, BR-24, BR-54, BR-70 (keep) | name key and `?similarTo`; `systemKey`; no automatic tara expense (`tara-move.controller.ts:92-104`); `salary-month.helper.ts:12-17`                                                                                                                                                                                                        | keep them as they are                                                                 |
+| BR-45 water inside the completion | `CompleteWorkEntryRequestDTO.waterHoursMilli` (1 .. 24000) + `waterLakeId` on every WATER-group work, one transaction, 422 `3.6.5-water` (`work-completion.service.ts:1148-1167`); FERTIGATION needs preparations (`:155-160`); Operator reads `GET /v1/lakes?active=true` (`rbac-matrix.ts:345`); `PUT /v1/work-entries/{id}/water` exists | the open part is the correction rights: BR-45 in P1                                   |
+| BR-46 «Suvarma & Göllər»          | `/v1/irrigation/*` (logs + cancel, journal + summary, plans + end / delete / summary, lakes water, season water); hours only, no money; base IRRIGATION refused in field work (422 `3.6.5-irrigation`); lake card with volume, dimensions, note, archive with reason                                                                        | three open points: BR-46a, BR-46b, BR-46c                                             |
+| BR-69 salary drafts               | `GET /v1/finance/salaries/pending`, `POST /v1/finance/salaries/calculate`, `PUT /v1/farm-settings/salary-start` (all present)                                                                                                                                                                                                               | (1) the start month can be set only once; (2) an unconfirmed month reaches no balance |
+| BR-09 (part)                      | «Baxır» includes export (`effective-permissions.ts:17-24`); R-63 on the lease register (`lease-register.service.ts:38-45`); CORS exposes `Content-Disposition`, `Retry-After`                                                                                                                                                               | the rest: BR-09 in P3                                                                 |
+| BR-10 (part)                      | `PUT /v1/roles/{role}/permissions`, `POST/PATCH/DELETE /v1/custom-roles`, `PUT /v1/custom-roles/{id}/permissions`; owner row fixed; a used role refused (422 `3.2.5-role-used`)                                                                                                                                                             | the rest: BR-10a .. BR-10d                                                            |
+| BR-13 (part)                      | `MeResponseDTO.permissions [{subject, actions}]` + `customRole`                                                                                                                                                                                                                                                                             | per farm and levels: BR-13 in P1                                                      |
+| BR-15 (part)                      | VIEWER reads ATTENDANCE and ATTENDANCE_DAYS (`rbac-matrix.ts:372-373`)                                                                                                                                                                                                                                                                      | the rest: BR-15 in P2                                                                 |
+
+## P0: security, data loss, sign-in
+
+### BR-01 — Committed secrets (OWNER DECISION PENDING #1)
+
+- **Why:** JWT secrets, DB passwords, the SMTP key and the super-admin password are in git history (Q445 a).
+- **Now:** `.env` and `.env.develop` are tracked (`git ls-files`); `.gitignore:10-13` and `docs/runbook.md:46` say the
+  owner keeps them as dev values; `.env` changed again in `f5ca6a9f` (2026-11-26).
+- **Request (if option a):** `git rm --cached` both files, add them to `.gitignore`, rotate every secret they held on
+  every environment that ever used them. **(if option b):** state in writing that no value in them is used by staging or
+  production, and that production secrets come from elsewhere.
+- **Done when:** (a) `git ls-files` lists only `*.example`, and the old JWT secret no longer validates a token; (b) the
+  runbook names where the production secrets live.
+
+### BR-02 — Refresh token in an httpOnly cookie
+
+- **Why:** without it the browser cannot sign in against the real backend; owner Q444 a (AN-1).
+- **Now:** `cors.helper.ts:14,28` no credentials («no cookie is set»); `SessionResponseDTO {accessToken, refreshToken,
+expiresIn}`; `/auth/refresh` and `/auth/logout` require `RefreshTokenRequestDTO`, so the frontend's body-less call gets 422.
+- **Request:** login and refresh set the refresh token as a `Set-Cookie` (HttpOnly, Secure, Path limited to `/v1/auth`);
+  `SessionResponseDTO` drops `refreshToken`; `POST /v1/auth/refresh` and `/logout` take no body and read the cookie;
+  logout clears it; CORS answers `Access-Control-Allow-Credentials: true` with the exact allowed origin; CSRF protection
+  on the cookie routes (your choice of method, AN-194). The frontend already sends `credentials: 'include'`.
+- **Done when:** login → cookie set and no token in the body; refresh with only the cookie → 200 and a rotated cookie;
+  logout → cookie cleared and the next refresh 401; a cross-site request without the CSRF proof → refused.
+
+### BR-35 — A kvartal (parcel) with records is archived, never deleted
+
+- **Why:** deleting a parcel today also deletes its plantings and losses; owner §46, Q455 item 1.
+- **Now:** `parcel.service.ts:327-366`: only rule `3.3.5-fuel` blocks; `impact.removeAllOn` (`:348`) cascades, then
+  the parcel is soft-deleted.
+- **Request:** `DELETE /v1/parcels/{id}?farmId` refuses a parcel with any linked record (plantings, work entries,
+  material moves, finance lines): 422 VALIDATION with a new rule (e.g. `3.3.5-linked`) and `details` holding the count
+  per link kind; no cascade. A parcel with no records is deleted as today. New read `GET /v1/parcels/{id}/links?farmId`
+  returns the same counts. Check and delete in one transaction. The archive path is BR-37.
+- **Done when:** a parcel with one planting → 422 with `plantings: 1`, parcel and planting unchanged; a parcel without
+  records → 200; `GET …/links` returns the same counts as the refusal.
+
+### BR-36 — A planting with records is archived, never deleted
+
+- **Why:** owner §46, Q455 item 1, OQ-14 a.
+- **Now:** `planting.service.ts:283-316`: no work-entry or harvest guard; losses are deleted (`deleteLossesOf`, `:316`).
+- **Request:** `DELETE /v1/plantings/{id}?farmId` refuses a planting with work entries or harvests (422 with a rule and
+  the counts); losses are never deleted by it. New read `GET /v1/plantings/{id}/delete-check?farmId` → the work entries
+  that block (id, docNo) and the season count. An archive for such a planting (status or `archivedAt`, your choice),
+  with the BR-37 reason.
+- **Done when:** a planting with one work entry → 422, nothing deleted; without records → deleted; the check read
+  names the blocking entry.
+
+## P1: real writes refused, owner decisions contradicted
+
+### Auth and core
+
+#### BR-04 — Deactivated account: say so after a correct password
+
+- **Why:** the sign-in screen tells a deactivated user why (OQ-7 a, AN-279).
+- **Now:** `auth.service.ts:73-87` refuses before the bcrypt compare with the generic 401 (openapi: «account-enumeration
+  oracle», 3.01 §3.1.4).
+- **Request:** compare the password first; only when it is correct, answer 403 `FORBIDDEN_SCOPE` with rule
+  `3.1-deactivated` (locked / suspended organisation: your rule names). A wrong password stays the generic 401. The
+  state is shown only to someone who already has the password, so it does not let a guesser list accounts.
+- **Done when:** deactivated user + right password → 403 `3.1-deactivated`; + wrong password → the same 401 as an
+  unknown email.
+
+#### BR-05 — `farmId=all` on every read
+
+- **Why:** «Bütün bağlar» (all the caller's farms, view only) in every module (Q446 a, OQ-2 c, Q47 b).
+- **Now:** 15 GET routes accept `all`, 88 require a uuid; only the 5 new `/v1/irrigation/*` reads were added.
+- **Request:** accept `farmId=all` (`FarmOrAllQueryDTO`) on every list and read, scoped to the caller's farms. Rows
+  carry `farmId`, and `farmName` where the screen shows it (stock, batches, tara, machines); totals across farms are
+  computed by the backend. Named gaps: work entries, attendance days, finance cash / balances / events / maya, materials
+  stock / batches / disposals / tara, machines, catalogues and parties, damage-journal rows (they have no `farmId` today).
+- **Done when:** each listed GET with `farmId=all` → 200 with rows of every farm in scope and none outside it.
+
+#### BR-71 — Users: note and list fields
+
+- **Why:** the user form saves a note; the list shows farm names, cash summary and the employee link (AN-260 .. AN-262,
+  Q353 a, Q519).
+- **Now:** `UserResponseDTO` gained only `customRoleId`; no `note` on Create / Update / Response, so a save with a note is 422.
+- **Request:** `note: string | null` (≤ 500) on `CreateUserRequestDTO` and `UpdateUserRequestDTO`, returned on list and
+  detail; `null` on PATCH clears it. On the list row: farm names, the per-farm cash summary, the linked employee id.
+- **Done when:** POST with `note` → 201 and the note on GET; PATCH `note: null` → cleared.
+
+### Roles and permissions
+
+#### BR-10a — Role matrix per farm
+
+- **Why:** each farm has its own matrix, edited by the Sahib (Müzakirə 1b, Q481 a, Q447, Q448).
+- **Now:** per organisation: `UQ_role_permission_overrides_org_id_role_subject` (`…CreateRolePermissionOverrides.ts:41`),
+  no farm column (`role-permission-override.entity.ts:7-25`); writes only by an owner over every farm (403 otherwise).
+- **Request:** add `farmId` to the overrides (unique on org, farm, role, subject); `GET /v1/roles?farmId=<uuid>` returns
+  that farm's matrix (no `all`); `SetRolePermissionsRequestDTO` takes `farmId`; an owner whose scope includes the farm
+  may write it. Effective permissions are computed per farm (BR-13).
+- **Done when:** OPERATOR `materials` set to NONE on farm A → farm B unchanged, and the Operator's `/me` shows the
+  difference per farm.
+
+#### BR-10b — New custom role starts at «Görmür» (OWNER DECISION PENDING #2)
+
+- **Why:** Q482 a: a role is created once for the organisation, shows on every farm, and starts at NONE everywhere.
+- **Now:** `CreateCustomRoleRequestDTO.baseRole` required (ACCOUNTANT, MANAGER, AGRONOMIST, OPERATOR, VIEWER); the role
+  starts with that role's code defaults.
+- **Request (option a):** `baseRole` optional; absent = every cell NONE on every farm. Rules for what a role with no
+  base may be granted stay yours (state them in the reply).
+- **Done when:** POST without `baseRole` → 201 and `GET /v1/roles` shows every cell NONE for it.
+
+#### BR-10c — Extra toggles per farm (OWNER DECISION PENDING #4)
+
+- **Why:** seven toggles under the modules, set per farm by the Sahib (Müzakirə 1a; Q483 a placement; Q484 a «only at
+  Tam»; Q488 a money; Q489 a period lock).
+- **Now:** `SET_DAY_RATE` = `field-work:wage-rates` [N, F] and `SET_SALARY` = `finance:salary-amounts` [N, F] exist;
+  `field-work:phi-resolution` and `settings:period-lock` are OWNER_ONLY (`grant-rules.ts:63,71`); cancel-plan and delete
+  have no cell (VOID sits inside FULL); «sees money» = Finance read (G3). With no Finance read, land, plantings,
+  materials and registry are cut to read + export and GATED cells to nothing (`effective-permissions.ts:100-105`), so an
+  Operator cannot get Materials FULL. A toggle needs only the parent's READ (`:100`).
+- **Request (option a):** per farm and role, these grantable [N, F] cells:
+  `field-work:wage-rates` (exists), `finance:salary-amounts` (exists), `field-work:phi-resolution` (grantable, no
+  longer owner-only), `settings:period-lock` (grantable, forward only; moving the lock back stays the owner's, Q489 a),
+  a cancel-plan cell (cancel of a PENDING plan), a delete cell on each module that deletes (land, plantings, materials,
+  finance, registry), and a «sees money» cell independent of the Finance level (default on: Accountant, Manager,
+  Viewer; off: Operator, Agronomist). «Sees money» off masks amounts; it does not lower a module's write level. A toggle
+  other than «sees money» and the registry salary / delete toggles needs the parent at FULL (422 `4.3-parent`
+  otherwise) and is switched off when the parent drops below FULL (Q484 a, Q575 c). `/me` and `GET /v1/roles` return them.
+- **Done when:** Manager on farm A with the PHI cell → `POST …/phi-resolution` 200; Operator with Materials FULL and
+  Finance NONE → can write materials and sees no amounts; field-work set to VIEW → its toggles read NONE.
+
+#### BR-10d — Refusing to delete a used role gives the user count
+
+- **Why:** the Sahib moves the users first; the message names how many (Müzakirə 1d).
+- **Now:** 422 `3.2.5-role-used` with no details (`role.service.ts:205-209`).
+- **Request:** `details: { userCount: <integer> }` on that 422.
+- **Done when:** a role with 2 users → 422 with `userCount: 2`.
+
+#### BR-11 — A user's role per farm
+
+- **Why:** e.g. Menecer on one farm and Baxış on another (Müzakirə 1b, Q486 a).
+- **Now:** one `role` + one `customRoleId` + scope per user.
+- **Request:** `CreateUserRequestDTO` / `UpdateUserRequestDTO` accept `farmRoles: [{farmId, role, customRoleId |
+null}]` (sent only when roles differ; `role` + scope stay for the common case); `UserResponseDTO` returns
+  `farmRoles`. Sahib is organisation-wide only.
+- **Done when:** a user created with two different farm roles gets per-farm rights in `/me`.
+
+#### BR-12 — New farm matrix and «copy from another farm»
+
+- **Why:** Müzakirə 1e, Q448 (Menecer may write farm settings per the prototype default).
+- **Now:** no farm dimension, no copy route; `settings:farm` FIXED (`grant-rules.ts:72`); Menecer write RBAC_PENDING (`rbac-matrix.ts:426-430`).
+- **Request:** a new farm starts with the default matrix; `POST /v1/roles/copy {sourceFarmId, farmId}` copies every
+  role's cells and toggles from the source farm to `farmId`, all or nothing, the Owner row untouched, audited; answers
+  the target farm's matrix. `settings:farm` grantable to the Manager.
+- **Done when:** after copy, `GET /v1/roles?farmId=<target>` equals `?farmId=<source>`.
+
+#### BR-13 — The caller's effective permissions per farm, with levels
+
+- **Why:** the app shows menus and buttons per farm without copying the matrix (Q455 item 5, Z-13; AN-314).
+- **Now:** `/me.permissions` is organisation-wide action lists; levels are only on `GET /v1/roles`, which is owner-only (`role.controller.ts:25`).
+- **Request:** on `/me`, per farm in scope: the level per module (NONE / VIEW / FULL) and the toggles that are on, e.g.
+  `farmPermissions: [{farmId, role, customRoleId, levels: {<subject>: level}, toggles: [<subject>]}]` (names your choice).
+- **Done when:** a user with different rights on two farms sees two different entries.
+
+#### BR-16 — Default: the Menecer resolves a PHI harvest
+
+- **Why:** Q37 b, Q455 item 9.
+- **Now:** MANAGER `PHI_RESOLUTION` NONE (`rbac-matrix.ts:232`), and the cell is OWNER_ONLY, so no grant can change it.
+- **Request:** MANAGER default READ + UPDATE on `field-work:phi-resolution`; grantable per farm (BR-10c).
+- **Done when:** a Manager resolves a PHI line → 200.
+
+#### BR-17 — Default: the Operator cancels its farm's PENDING plan
+
+- **Why:** Q461 a.
+- **Now:** cancel needs FIELD_WORK VOID (`work-entry.controller.ts:118-119`); OPERATOR FIELD_WORK is [R, C, U] (`rbac-matrix.ts:326`).
+- **Request:** cancel of a PENDING plan allowed for the Operator by default, behind the cancel-plan cell (BR-10c); the
+  fuel / 409 rules stay.
+- **Done when:** Operator cancels a PENDING plan → 200; with the cell off → 403.
+
+#### BR-19 — Default: the Operator does not plan piece pay
+
+- **Why:** Q24.
+- **Now:** a PIECE plan from a role without `field-work:wage-rates` is accepted with the remembered rates (`create-work-plan-request.dto.ts:261`, `work-plan.service.ts:110`).
+- **Request:** refuse a PIECE plan from a role without `field-work:wage-rates`: 422 with a rule.
+- **Done when:** Operator PIECE plan → 422; DAILY plan → 201.
+
+### Registry
+
+#### BR-31 — FERTIGATION task type (OWNER DECISION PENDING #3)
+
+- **Why / Now:** you locked it (`registry.constant.ts:60-62`, `task-type.service.ts:124` 422 `3.10.5-system`, migration
+  `1790395200000-LockFertigationTask.ts` with a CHECK). The owner's later answer Q493 a made it a plain switch.
+- **Request (option a):** remove FERTIGATION from `LOCKED_SYSTEM_KEYS` and drop the CHECK; HARVEST stays locked.
+  **(option b):** no change; the frontend follows the lock.
+- **Done when (a):** PATCH FERTIGATION `active:false` / `needsMaterial:false` → 200.
+
+### Land
+
+#### BR-37 — Archive with a reason; who and when kept
+
+- **Why:** today the app cannot archive at all (Q459 a, Q523 a).
+- **Now:** `UpdateParcelRequestDTO` has `status`, no `archiveReason` (whitelist 422); `ParcelResponseDTO` has no archive fields.
+- **Request:** `archiveReason` (3 .. 200) on `UpdateParcelRequestDTO`, required when `status: ARCHIVED`; return
+  `archivedAt`, `archivedById`, `archiveReason` on `ParcelResponseDTO`. Same pattern for the planting archive (BR-36).
+- **Done when:** PATCH `{farmId, updatedAt, status: ARCHIVED, archiveReason}` → 200 with the three fields; without a reason → 422.
+
+#### BR-38 — Pai (share lease): fee and schedule
+
+- **Why:** OQ-8 a, Q455 item 9.
+- **Now:** rule `3.4.4-1` «share lease: no fee and no schedule» (`tenure.constant.ts:20-21`, `parcel-tenure.controller.ts:75`).
+- **Request:** `UpdateParcelTenureRequestDTO` accepts `leaseFee` and the pay schedule on SHARE_LEASE; the lease register shows them.
+- **Done when:** PATCH tenure SHARE_LEASE with a fee → 200, the fee appears in the register.
+
+#### BR-42 — Void a wrong loss with a reason
+
+- **Why:** the prototype asks why a loss is cancelled (AN-38, Q531 a).
+- **Now:** `DELETE /v1/plantings/{id}/losses/{lossId}` takes only `farmId`.
+- **Request:** a required `reason` (3 .. 200), stored with who / when. The frontend already sends `{reason}` as the DELETE body (`farmId` in the query).
+- **Done when:** DELETE with a reason → 200 and the reason is stored; without → 422.
+
+### Field work and irrigation
+
+#### BR-45 — Water correction rights (OWNER DECISION PENDING #5)
+
+- **Why:** Q30 b: correcting the water fact from the detail is the Sahib's / Menecer's.
+- **Now:** `PUT /v1/work-entries/{id}/water` needs FIELD_WORK UPDATE (`work-entry.controller.ts:159-160`), so the Operator can correct too.
+- **Request (option a):** require OWNER or MANAGER (or a separate grantable cell defaulting to them).
+- **Done when (a):** Operator PUT water → 403; Manager → 200.
+
+#### BR-46a — Göllər: the Operator has full rights
+
+- **Why:** Z-24 / DD:76: Operator «tam» on lakes; Q491 a: the Manager has Tam everywhere.
+- **Now:** Operator and Manager have lakes without delete and archive (`rbac-matrix.ts:248-250,343-345`, «no delete, no archive (W12-3)»).
+- **Request:** OPERATOR and MANAGER default `registry:lakes` FULL, including archive / restore (reason required) and
+  delete of a lake without facts.
+- **Done when:** Operator archives a lake with a reason → 200.
+
+#### BR-46b — No «Suvarma» work with a wage in field work
+
+- **Why:** Z-25 b: irrigation lives only in its module, by the hour, with no wage.
+- **Now:** only base IRRIGATION is refused (422 `3.6.5-irrigation`); a farm's own WATER-group task type can still be
+  planned in field work with a wage (commit `4e69d1fc`). Base IRRIGATION is still listed by `/task-types` (`registry-seed.constant.ts:109`).
+- **Request:** refuse any WATER-group task type other than FERTIGATION in a field-work plan (same rule), and mark base
+  IRRIGATION so field-work pickers can leave it out (or leave it out of `/task-types?group=` for plans: your choice).
+- **Done when:** a plan with a farm's own WATER task → 422 `3.6.5-irrigation`.
+
+#### BR-46c — Reading irrigation without field work (OWNER DECISION PENDING #7)
+
+- **Now:** IRRIGATION has FIELD_WORK as G2 parent (`grant-rules.ts:104`, W12-15) because the journal lists WATER work rows.
+- **Request (option b):** irrigation readable on its own; for a role without field-work read the journal leaves out the WORK rows.
+
+### Materials and tara
+
+#### BR-50 — Tara deposit, booked to the kassa
+
+- **Why:** the deposit is real money (Q460 a, Q543).
+- **Now:** `CreateTaraPartyMoveRequestDTO` has no deposit; the frontend sends `depositQepik` and `depositPersonId`, so
+  `POST /v1/tara-moves/ships` / `returns` are refused (422).
+- **Request:** optional `depositQepik` (integer > 0) and `depositPersonId` (uuid; a person with kassa permission) on
+  ships and returns. In one transaction: the move and a kassa entry (ship: cash in, return: cash out; text «Tara
+  depoziti — {docNo} · {party}»). A return over the party's open deposit, or a kassa that cannot pay it, → 422 with a
+  rule. The open deposit per party is readable (a field on the party tara balance, or a read).
+- **Done when:** ship with 50 ₼ deposit → kassa +50; return of 60 ₼ against 50 open → 422; nothing written on a refusal.
+
+#### BR-73 — Beh on a credit material purchase
+
+- **Why:** Q548: «nisyə alışda da beh ola bilir».
+- **Now:** `CreatePurchaseRequestDTO` has no `advance`; the purchase is refused (422).
+- **Request:** `advance {amount, paidById}` (qəpik, 0 < amount < total) when `payMethod: CREDIT`. In one transaction: the
+  purchase, a cash-out payment from the payer's kassa (R-53 permission, R-01 overdraft refusal with its 422) and the
+  supplier debt of the rest. The answer carries `advance {amount, paidById, docNo}`; the purchase preview (BR-08) takes
+  `advanceAmount` and returns the remaining debt.
+- **Done when:** credit purchase 100 ₼ with 30 ₼ advance → supplier debt 70 ₼, kassa −30 ₼.
+
+#### BR-77 — Tara purchase: typed total, no money record
+
+- **Why:** the form takes a total; with the money switch off, or for the Menecer, no money is written (Q3, Q544).
+- **Now:** `CreateTaraPurchaseRequestDTO` needs `unitPrice ≥ 1` and always writes a CAPEX event.
+- **Request:** accept `totalQepik` in place of `unitPrice`, and `noMoneyRecord: true` (no CAPEX event, no kassa entry).
+- **Done when:** a purchase with `noMoneyRecord: true` → stock only, no finance row.
+
+### Finance
+
+#### BR-62a — Transfer between farms as a debt
+
+- **Why:** Q51 a, Q554 (AN-102).
+- **Now:** `CreateCashOperationRequestDTO` has no `debt`; the frontend sends it, so the transfer is refused.
+- **Request:** `debt: boolean` on TRANSFER; when true, an inter-farm receivable / payable in the same transaction,
+  readable per farm pair (BR-62).
+- **Done when:** TRANSFER A→B 100 ₼ with `debt: true` → B owes A 100 ₼.
+
+#### BR-67 — Sale: beh and shipment reminder at create
+
+- **Why:** Q563; same pattern as BR-73.
+- **Now:** `CreateSaleRequestDTO` has neither; both are 422.
+- **Request:** `advance {amount, receivedById}` (cash-in in the same transaction, the rest stays a receivable) and `shipReminderDays` (integer ≥ 1).
+- **Done when:** a credit sale with an advance → receivable = total − advance; the reminder is set.
+
+#### BR-78 — Crew wage payment by category
+
+- **Why:** a brigade is paid by category (Q556).
+- **Now:** `WageDebtResponseDTO` has no `categoryId`; `CreateWagePaymentRequestDTO` takes `eventIds`.
+- **Request:** `categoryId` on `/balances/wages` rows; a payment accepts `{categoryId, amount}` and allocates it to the
+  open wage events of that category oldest first, in one transaction.
+- **Done when:** paying 100 ₼ against two open events of 60 + 60 → first closed, second 20 left.
+
+#### BR-79 — Split expense: the backend sums the lines
+
+- **Why:** no typed «Cəmi» on a split expense (Q561, AN-303).
+- **Now:** `CreateFinEventRequestDTO.amount` required (min 1).
+- **Request:** `amount` optional when `lines` are given (the server sums them; if both are given they must match); the expense preview (BR-08) returns the total.
+- **Done when:** POST with lines 30 + 70 and no amount → event of 100.
+
+### Cross-cutting
+
+#### NEW-1 — Archived farm takes settlement writes only (OWNER DECISION PENDING #6)
+
+- **Now:** every write naming an archived farm → 422 rule `F09-1` (`farm-scope.guard.ts`, `archived-farm.helper.ts`),
+  except payments, cash operations and their cancel, event / damage / opening-balance cancel, salary calculate,
+  purchase void, work-entry cancel, farm PATCH, lock date / notice; a tara transfer to an archived farm too
+  (`tara-move.service.ts:193`). Your code cites owner §54.4 / §54.6, which is not in the material we have.
+- **Request:** send us the §54.4 / §54.6 text, and keep the list of allowed writes in openapi (e.g. one line per route
+  description) so the frontend can follow it.
+
+## P2: figures, previews, reads
+
+### Core
+
+- **BR-06 Per-farm terminology.** Now: `FarmSettingsResponseDTO` / `UpdateFarmSettingsRequestDTO` have no terminology.
+  Request: `terminologyL2`, `terminologyL3` (strings) on both; server texts that name a kvartal use them (Q128, Q132 b,
+  AN-191, AN-193). Done when: PATCH then GET returns them.
+- **BR-07 Wizard defaults and warning days.** Now: same DTOs unchanged. Request: `defaultStartPoint`,
+  `defaultRowSpacingCm` (spec `cfg_start_point`, `cfg_row_space`, AN-23), and `taraWarnDays`, `lotWarnDays`,
+  `belowNormWindowDays`, the salary-start who / when (AN-269 .. AN-271) on read and PATCH. Done when: PATCH then GET.
+- **BR-08 Previews.** The backend computes every figure a form shows before save; none exists. Routes the frontend
+  calls (shape your choice; each returns the figures the save would produce, writes nothing):
+  finance `/payments/preview`, `/cash-operations/preview`, `/cash-counts/preview`, `/finance/events/preview` (with the
+  BR-79 total), `/finance/sales/preview` (per «qayıtmır» tara line `residualValueQepik`, Z-07 b, Q464),
+  `/finance/salaries/preview`, `/finance/storage-lots/preview`, `/finance/write-offs/preview`,
+  `/finance/maya/forecast/preview`; `POST /farm-settings/lock-date/preview` (open items); `POST /work-entries/preview`,
+  `POST /work-entries/{id}/complete-preview` (heads, wage split, shortfall, dose, busy machine, fuel, PHI / REI / season);
+  `/purchases/preview` (with `advanceAmount`, BR-73), `/stocktakes/preview`, `/stock-transfers/preview`,
+  `/tara/receipts/preview`, `/tara/counts/preview`, `/tara/types/preview`, `/materials/catalog/preview`;
+  `POST /parcels/preview`, planting preview, `GET /seasons/{id}/close-checks`. Done when: each preview equals the
+  figures of the following save.
+- **BR-15 Attendance reads (rest).** Now: AGRONOMIST ATTENDANCE and ATTENDANCE_DAYS NONE (`rbac-matrix.ts:277-278`);
+  OPERATOR ATTENDANCE NONE (`:327`, RBAC_PENDING `:421-425`). Request: Agronomist reads both; Operator reads the tabel
+  without `earned` (Z-23 b, Z-24, Q121 a). Done when: those GETs → 200, Operator rows without `earned`.
+- **BR-20 Operator sees the driver pay amount.** Now: `driverWage` left out without Finance read
+  (`work-entry-response.dto.ts:341-346`). Request: send `driverWage` (amount, not rate) to the Operator (Q27 b). Done
+  when: Operator reads a completed line with `driverWage`.
+
+### Registry
+
+- **BR-22 Records keep the name they were written with.** Return the catalogue name as written (R-25, R-55) on every
+  record that names a catalogue row, e.g. product and variety names on plantings (`PlantingResponseDTO` has none) (Q450 a).
+- **BR-25 Delete impact.** No delete-impact read exists. `GET /v1/{catalogue}/{id}/delete-impact` → `{linkedCount,
+blocked?, stock?, balance?}` for task types, worker categories, varieties, materials, units (count only, never
+  blocks), parties, employees; rule B3: open balance blocks, zero balance with history warns, unused deletes freely (Q455 item 8).
+- **BR-26 The duplicate answer carries the existing row.** Now: 422 `3.10.5-unique` with rule only (`party.service.ts:224-227`
+  and 8 more services). Request: `details.existing {id, name, active, type?}` (Q422 a, Q319 a).
+- **BR-29 Hand norm per farm.** Now: norm = median only (`field-work.constant.ts:136-144`). Request:
+  `PUT /v1/task-types/{id}/norm {farmId, normMilli | null}`, read back on the task-type row with the median and counts;
+  the below-norm check uses MANUAL before MEDIAN and stores the source (AN-225 .. AN-227, Q494).
+- **BR-30 Registry row figures.** Counts, `varietyNames`, `farmName`, balance on catalogue rows; party summary and
+  source (AN-3); stock on the material catalogue row (AN-235); `GET /v1/varieties/{id}/usage` (AN-221).
+
+### Land
+
+- **BR-39 Land reads.** `GET /v1/parcels` `status=ACTIVE|ARCHIVED` (AN-16); `rowLengthCm` (AN-138); `liveTreeCount`,
+  `isBelowCapacity` on parcel list and card, `liveTreeCount` on farm and groups (Q394 b; you have `farm_planting_trees`);
+  farm KPI `liveTreeCount`, `orchardCount`, `ownedPercent`, `leasedPercent` (AN-158); routes `/farms/rollup`,
+  `/parcels/groups`, `/parcels/variety-finder`, `/parcels/{id}/row-list`, `/parcels/{id}/rows/{n}`,
+  `/parcels/{id}/timeline`; harvest windows per variety, «ready N / M», out-of-window count (AN-141); other land needs
+  AN-24, 27-30, 34, 35, 41, 42, 127, 132, 134, 153, 180, 181, 190.
+- **BR-40 Row-group length left empty.** Now: `ParcelRowGroupDTO.lengthCm` required, min 1. Request: accept
+  `lengthCm: null` and derive trees per row × tree gap on the server (AN-21). Done when: a group with only trees per
+  row → 201 with the derived length.
+
+### Field work
+
+- **BR-43 Task name snapshot.** Store the task name on plan and import writes, return `taskName` on every work-line read (AN-238, Q249 a).
+- **BR-47 Attendance and tabel.** `GET /v1/attendance-days?status=PENDING` (AN-60); tabel «came vs worked» join with
+  idle / over gaps per day; the driver of a completed line's machine counts as at work that day, once per line
+  (Q395 a, AN-275; today a DAILY / HOURLY driver is refused as an attendee, `work-completion.service.ts:223-228`).
+- **BR-48 Work-line fields.** Crew and line total on the list row (AN-58), `crewText` (AN-190), created by / completed
+  by and the finance records (AN-162), `fullSize` (AN-54), fuel `value` (FIFO, null for the Operator, AN-67), wage
+  document number and piece amounts per line (AN-145), decimal head count (AN-146).
+
+### Materials and tara
+
+- **BR-52 Tara age.** Per party, FIFO by batch: days the oldest open tara is out, and a «qayıtmır» signal after the
+  farm's `taraWarnDays` (default 30) (Q455 item 10).
+- **BR-55 Tara reads.** Balance totals `inFarmMilli`, `outsideMilli`, `partyCount`; places of a type; inter-farm net per
+  farm pair with `returnMilli`; receipt detail; `GET /v1/tara-moves?q=` (party name, type name, note; Q546) with party /
+  type names; on the type row `inFarmMilli`, `outMilli`, `hasReceipts` (AN-90).
+- **BR-56 Materials fields.** `hasBatches` on the stock row (Q399 a, AN-276); stock summary cards, value strip,
+  unpriced counts (AN-78, AN-172); batch `place`, effective price after a late price, `lockedBy` (AN-88, AN-277);
+  disposal `origin`, `parcelName`, unit price (AN-166); catalogue `category`, `level`, stock (AN-79, AN-230, AN-235);
+  `StockLineResponseDTO.category: INVENTORY | AGROCHEMICAL | SEEDLING` (Q585 b); one name for the retro flag (purchase
+  `retro`, tara move `isRetro`).
+
+### Finance
+
+- **BR-61 Shipments.** The shipment list and its figures; on the card the N5 links, tara lines and lot lines (Y-09, AN-112, AN-171).
+- **BR-62 Summaries (rest).** `/balances/today` (AN-103); balances summary with aging and filters (AN-104); finance and
+  capex summaries (AN-94); inter-farm balances per pair (AN-102); kassa total across farms (AN-117); `hasOpening` per farm (AN-106).
+- **BR-63 Finance list filters.** `GET /v1/finance/events`: `q`, `channel`, `sort`, `group`, `state`, category by name
+  across farms; rows with `paymentState` (PAID / OWED / PARTIAL / SETTLED / RETRO / VOID), `remainingQepik` and joined
+  names (AN-93, Q558, Q559); detail names (AN-95); `GET /v1/accounts/cashbook?kind=` with per-kind counts and void ids
+  (AN-105, Q551); cash-operation void id and counterparty (AN-119); sales list filters (AN-121); receipt link (AN-169).
+- **BR-64 Maya.** Overview farm × fruit (AN-123); `maya/explain` filters by type, search, category and grouping
+  (AN-114, AN-124); archived-season list (AN-173); deferred / carried-in cost per variety, the Y-04 carry (AN-135); income summary farm totals (AN-100).
+- **BR-66 Ziyan.** Set the value later (AN-110); manual category MATERIAL (`DamageCategory` lacks it); damage list `q`; summary totals for cards and month rows (AN-306, Q569).
+
+## P3: other open requests
+
+### Core
+
+- **BR-09 Exports (rest).** Finance exports (`type=fin|maya|mayaiz|ziyan|audit`; agree one path: vault
+  `POST /v1/finance/export` or `GET /v1/exports?type=`, AN-115) with R-63 (no finance export for a role that does not see
+  money); stock CSV `type=anbar` (AN-89), field-work journal «fw» (AN-144), monthly tabel as a sheet (AN-164), parties
+  (AN-199); kvartal export header with the farm's term and cells «1-ci kvartal» (`parcel-export-csv.helper.ts:12-14,46`).
+- **BR-72 Global search.** A search read across modules (AN-25).
+
+### Registry
+
+- **BR-27 Landowner import.** `PartyImportRequestDTO.partyType` accepts LANDOWNER with the landowner fields (Q165 b).
+- **BR-28 Customer import.** «Növ» (Fiziki / Hüquqi) → `legalForm`, other values refused (`party-import.service.ts:48`) (Q167 a).
+- **BR-32 One name space.** A worker-category name equal to a live employee's full name is refused, and the other way round (Q304 a, Q318 a).
+- **BR-33 Product category rename and delete, per farm.** `PATCH /v1/product-categories/{id} {farmId, updatedAt, name}`
+  and `DELETE /v1/product-categories/{id}?farmId` (B3 rule) (Q493 a replaces Q223 a).
+- **BR-34 Variety colour.** `PUT /v1/varieties/{id}/color {color}`, one colour per variety name (Q228 a, AN-222). The
+  suffix and free-text ripening parts are withdrawn (Q493 a).
+- **BR-74 System unit «dəst».** Seed a ninth system unit, `systemKey: SET`, short name «dəst», read-only (Q496).
+- **BR-75 Variety changed on this farm.** `overridesBase: boolean` on the variety row, or the base `ripening` / `storageMonths*` (Q229 a, Q499).
+- **BR-76 Party import row rules.** Name 2 .. 120, phone format; a name under another party type is a row error, not
+  «skipped» (`party-import.service.ts:33-34,64`) (Z-17 b, Q542).
+- **BR-80 Small registry items.** `POST /v1/task-types` and `POST /v1/materials/catalog` accept a new unit inline
+  (AN-284, Q495); `GET /v1/parties?q=` from 1 character (today `minLength 2`, Q508); party `note` / `address` longer than 200 (Q509).
+
+### Land
+
+- **BR-41 Trellis step and «Sahədə işlək».** `trellis` on `CreateParcelRequestDTO` (AN-128); stock state IN_FIELD
+  (`MaterialBatchSource` / stock state), field return and write-off, reads `GET /materials/field`,
+  `/parcels/{id}/field-records`, `/parcels/{id}/rows/{n}/materials`, `/parcels/{id}/field-materials` (AN-87, AN-182, AN-189).
+
+### Field work
+
+- **BR-44 Journal filters.** `GET /v1/work-entries` `keepPending`, `phi`, `parcelIds` (AN-50, AN-72, AN-150). The frontend filters on the client until then.
+- **BR-49 Journal import.** `POST /v1/imports/work-entries {farmId, dryRun, rows}`, all or nothing like the other imports (Q160 b, AN-201).
+
+### Materials and tara
+
+- **BR-51 Tara «onlarda qaldı».** A `TaraMoveKind` that books tara left with the party as income: party balance and income record in one transaction (Q455 item 10).
+- **BR-53 Sale and tara in one document.** `CreateSaleRequestDTO` accepts tara lines (`taraLines`), written with the sale (Q453 b).
+- **BR-57 Stock transfer between farms (R-34).** `POST /v1/stock-transfers` (requested by / handed over by, FIFO lines,
+  inter-farm debt); `MaterialBatchSource` TRANSFER (AN-86).
+
+### Finance
+
+- **BR-58 Change the business date of a money record.** Old and new date both checked by the period lock (R-52, AN-108).
+- **BR-59 Own-harvest storage lot (N8).** `LotSource` own harvest; close and reopen (Sahib); remainder to Ziyan; expense `lotLinks` (AN-111).
+- **BR-60 Expense line links.** `FinEventLineDTO` object group (AN-120, AN-170), shipment links `gsLinks` (AN-112), lot links `lotLinks` (AN-111).
+- **BR-65 Other income.** `CreateFinEventRequestDTO.kind` INCOME («Xidmət / Digər gəlir», AN-97).
+- **BR-68 Cash count void.** `POST /v1/cash-counts/{id}/void {farmId, reason (≥ 3)}`, who / when kept, the kassa difference reversed in the same transaction (Q552).
+
+## Reply table
+
+| BR                     | priority | backend answer (done / will do by &lt;date&gt; / will not: reason) |
+| ---------------------- | -------- | ------------------------------------------------------------------ |
+| BR-01 (owner #1)       | P0       |                                                                    |
+| BR-02                  | P0       |                                                                    |
+| BR-35                  | P0       |                                                                    |
+| BR-36                  | P0       |                                                                    |
+| BR-04                  | P1       |                                                                    |
+| BR-05                  | P1       |                                                                    |
+| BR-71                  | P1       |                                                                    |
+| BR-10a                 | P1       |                                                                    |
+| BR-10b (owner #2)      | P1       |                                                                    |
+| BR-10c (owner #4)      | P1       |                                                                    |
+| BR-10d                 | P1       |                                                                    |
+| BR-11                  | P1       |                                                                    |
+| BR-12                  | P1       |                                                                    |
+| BR-13                  | P1       |                                                                    |
+| BR-16                  | P1       |                                                                    |
+| BR-17                  | P1       |                                                                    |
+| BR-19                  | P1       |                                                                    |
+| BR-31 (owner #3)       | P1       |                                                                    |
+| BR-37                  | P1       |                                                                    |
+| BR-38                  | P1       |                                                                    |
+| BR-42                  | P1       |                                                                    |
+| BR-45 (owner #5)       | P1       |                                                                    |
+| BR-46a                 | P1       |                                                                    |
+| BR-46b                 | P1       |                                                                    |
+| BR-46c (owner #7)      | P1       |                                                                    |
+| BR-50                  | P1       |                                                                    |
+| BR-73                  | P1       |                                                                    |
+| BR-77                  | P1       |                                                                    |
+| BR-62a                 | P1       |                                                                    |
+| BR-67                  | P1       |                                                                    |
+| BR-78                  | P1       |                                                                    |
+| BR-79                  | P1       |                                                                    |
+| NEW-1 (owner #6)       | P1       |                                                                    |
+| BR-06                  | P2       |                                                                    |
+| BR-07                  | P2       |                                                                    |
+| BR-08                  | P2       |                                                                    |
+| BR-15                  | P2       |                                                                    |
+| BR-20                  | P2       |                                                                    |
+| BR-22                  | P2       |                                                                    |
+| BR-25                  | P2       |                                                                    |
+| BR-26                  | P2       |                                                                    |
+| BR-29                  | P2       |                                                                    |
+| BR-30                  | P2       |                                                                    |
+| BR-39                  | P2       |                                                                    |
+| BR-40                  | P2       |                                                                    |
+| BR-43                  | P2       |                                                                    |
+| BR-47                  | P2       |                                                                    |
+| BR-48                  | P2       |                                                                    |
+| BR-52                  | P2       |                                                                    |
+| BR-55                  | P2       |                                                                    |
+| BR-56                  | P2       |                                                                    |
+| BR-61                  | P2       |                                                                    |
+| BR-62                  | P2       |                                                                    |
+| BR-63                  | P2       |                                                                    |
+| BR-64                  | P2       |                                                                    |
+| BR-66                  | P2       |                                                                    |
+| BR-09                  | P3       |                                                                    |
+| BR-72                  | P3       |                                                                    |
+| BR-27                  | P3       |                                                                    |
+| BR-28                  | P3       |                                                                    |
+| BR-32                  | P3       |                                                                    |
+| BR-33                  | P3       |                                                                    |
+| BR-34                  | P3       |                                                                    |
+| BR-74                  | P3       |                                                                    |
+| BR-75                  | P3       |                                                                    |
+| BR-76                  | P3       |                                                                    |
+| BR-80                  | P3       |                                                                    |
+| BR-41                  | P3       |                                                                    |
+| BR-44                  | P3       |                                                                    |
+| BR-49                  | P3       |                                                                    |
+| BR-51                  | P3       |                                                                    |
+| BR-53                  | P3       |                                                                    |
+| BR-57                  | P3       |                                                                    |
+| BR-58                  | P3       |                                                                    |
+| BR-59                  | P3       |                                                                    |
+| BR-60                  | P3       |                                                                    |
+| BR-65                  | P3       |                                                                    |
+| BR-68                  | P3       |                                                                    |
+| BR-03, BR-69 (confirm) | done     |                                                                    |

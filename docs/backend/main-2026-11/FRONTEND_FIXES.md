@@ -1,0 +1,156 @@
+# Frontend fixes to follow backend main cdf4568 (2026-11-30)
+
+The frontend changes the three BX1 reviews list where the backend is right, or where the frontend adopts the backend
+contract (Q441 a). Sources: `bx1-a-core.md` (A), `bx1-b-fieldwork.md` (B), `bx1-c-registry-land-finance.md` (C), all in
+this folder. What the backend still owes is in `docs/backend/REQUESTS-2026-12.md`; items that wait for an owner
+decision say so. File paths are under `src/`; line numbers are from the 2026-11-30 working tree (uncommitted changes in
+field work, users and drift), so check them before editing.
+
+Priority: P0 = the real backend breaks sign-in or a screen today; P1 = a contract mismatch that makes a real write or
+read fail; P2 = error texts, bounds and mappings (generic error today); P3 = cleanup after the contract re-vendor.
+
+## P0
+
+- [ ] **P0 /me `permissions` breaks sign-in.** The backend always sends `permissions: [{subject, actions}]` and
+      `customRole {id, name} | null`; the frontend parses `[{farmId, role, modules, toggles}]`, so Zod fails, `parseOrThrow`
+      raises CONTRACT and every `/me` fails. Parse the new shape; map subject `land` → `orchards`, `field-work` → `fieldWork`
+      (the other 10 modules have the same names); derive `accessOf` from `actions`, applied to every farm until BR-13 gives
+      per-farm levels; replace `roleName` with `customRole.name`. Files: `features/auth/schemas.ts:35-49,63,78`;
+      `shared/api/apiClient.ts:136-146`. Source: A C1, A §3.1. Not observed at runtime (inferred from schema + parseOrThrow).
+- [ ] **P0 tenure money hidden for roles without Finance read.** `ParcelTenureResponseDTO.leaseFee` / `leasePay` are now
+      optional (absent for such a role, e.g. AGRONOMIST); `GET /v1/parcels/{id}/lease-schedule` answers 403 and is journalled.
+      Make both keys `.optional()` and treat «absent» as «hidden», not «no fee»; call the lease schedule only when the caller
+      reads finance (from the new `/me.permissions`). Files: `features/land/schemas.ts:682-683`;
+      `features/land/components/ParcelAttributes.tsx:74-94` (`:77` tests `=== null` only); `features/land/api/useLandQueries.ts:150-154`.
+      Source: C 2.1.
+- [ ] **P0 water inside the completion.** Every WATER-group «Tamamla» is 422 `3.6.5-water` today. Send
+      `waterHoursMilli` and `waterLakeId` (key always present, `null` for «Göl yoxdur») in `POST /v1/work-entries/{id}/complete`
+      on every `needsWaterFact` line; drop the post-200 `PUT …/water` and its «Su faktı yazılmadı» path; map 422
+      `3.6.5-water` and `3.10.5-fk` (field `waterLakeId`) to the water block. Files:
+      `features/field-work/components/CompleteDialog.tsx:818-852` (body), `:859-881` (PUT afterwards);
+      `features/field-work/types.ts:84-93`. Source: B C1, B §3.1; owner Q538 b (2026-11-30).
+      Owner question: re-decide Q584 (complete without water when the lake read fails): the backend now needs the
+      `waterLakeId` key and `null` would record «no lake» (B C5; `CompleteDialog.tsx:814-816`, `:862-866`; MORNING_QUESTIONS.md:2696).
+- [ ] **P0 water correction body.** `PUT /v1/work-entries/{id}/water` takes `{farmId, waterHoursMilli, waterLakeId,
+reason?}` (`waterLakeId` always sent, null allowed); the frontend sends `{farmId, lakeId, hoursMilli, reason?}` (422
+      under whitelist). Rename; send `reason` only when hours already exist; map 422 `3.6.5-water-reason`, 409, 423 LOCKED;
+      keep the Sahib / Menecer gate (`canWriteWater`, Q30 b). Files: `features/field-work/types.ts:102-107`;
+      `CompleteDialog.tsx:869-875`; `features/field-work/components/EntryWaterBlock.tsx`. Source: B C2, B §3.2.
+- [ ] **P0 water read from flat keys.** Rows carry `waterHoursMilli` / `waterLakeId` (required, no lake name); the
+      frontend reads a mock-only `water {lakeId, lakeName, hoursMilli}`, so every real line shows «Su yazılmayıb». Read the
+      flat keys; join the lake name from `GET /v1/lakes` without `active` (archived lakes are listed); retire the mock
+      `water` extra. Files: `features/field-work/schemas.ts:330-337`, `:638`; `features/field-work/water.ts:25-30`;
+      `EntryWaterBlock.tsx:44`. Source: B C3, B §3.3.
+
+## P1: role-editor contract
+
+- [ ] **P1 `GET /v1/roles` shape.** Row = `{role, customRole, permissions: [RolePermissionResponseDTO]}` with
+      `level` possibly `null`, plus `levels`, `grant`, `gatedBy`; no `farmId` query (422 under whitelist). Parse it; read
+      without `farmId`; list custom roles from rows with `customRole != null` instead of `GET /v1/custom-roles`. Files:
+      `features/registry/api/rolesApi.ts:20-36,150-156`. Source: A C2, A §3.2. The per-farm matrix stays BR-10a.
+- [ ] **P1 role writes.** Write cells through `PUT /v1/roles/{role}/permissions` and
+      `PUT /v1/custom-roles/{id}/permissions` with `{cells: [{subject, level | null}]}` (1 .. 33 cells; `null` = back to the
+      code default); no `updatedAt` on these PUTs; map 422 `4.3-grant`, `4.3-money`, `4.3-parent`; 403 for an owner without
+      every farm. Files: `rolesApi.ts:177-200` (sends `updatedAt`). Source: A C10, A §3.2.
+- [ ] **P1 allowed levels per cell.** Offer only the cell's `levels` (dashboard, alerts, audit and the list subjects
+      are [NONE, VIEW]; a FULL send is 422 `4.3-grant`). Files: `rolesApi.ts:10,24`. Source: A C9.
+- [ ] **P1 custom role create.** Body `{clientUuid, name (≤ 60), baseRole}`; answer is `RoleResponseDTO`, not
+      `{id, name, userCount}`; duplicate name = 422 `3.10.5-unique` (not 409 DUPLICATE); limit 20 = 422 `3.2.5-role-limit`.
+      Which `baseRole` to send waits for owner decision #2 (BR-10b; Q482 a says «Görmür» everywhere). Rename = `PATCH
+/v1/custom-roles/{id} {updatedAt, name}` (whether the prototype has rename: not verified). Files: `rolesApi.ts:65-69,107-121`;
+      `features/registry/components/NewRoleDialog.tsx:32`. Source: A C3, A §3.3.
+- [ ] **P1 custom role delete refusal.** Read rule `3.2.5-role-used` (not `role-in-use`); `details.userCount` is absent
+      until BR-10d, so the text must work without the count. Files: `rolesApi.ts:139-148`. Source: A C4.
+- [ ] **P1 custom role on users.** Send `role` = the base enum and `customRoleId`; read `customRoleId` from
+      `UserResponseDTO`; drop the `WithRoleId` widening (a custom role id inside `role` is 422 on the UserRole enum). A role
+      change without `customRoleId` removes it (PATCH description). Files: `features/registry/api/usersApi.ts:27,34-64,84-85`.
+      Source: A C5, A §3.4. Expect `userRowSchema` typecheck to fail on `customRoleId` after regeneration [Ehtimal].
+- [ ] **P1 toggles and money gate (no change yet).** The frontend toggle model (`rolesApi.ts:44-52`) differs from the
+      backend cells (A C6), the backend cuts writes without Finance read (A C7) and allows toggles below Tam (A C8). Keep
+      the frontend logic (owner rule «frontend logic first»); revisit after owner decision #4 (BR-10c).
+- [ ] **P2 user mail limit and scope.** Map 429 rule `3.2.5-mail-limit` (100 mails / 24 h) on create, resend and reset
+      to its own text; check the 403 for a Sahib whose scope covers only some farms (not verified). Files:
+      `shared/api/errorMessage.ts:12`. Source: A C12.
+
+## P1: field work
+
+- [ ] **P1 base «Suvarma» out of the plan.** Remove task types with `systemKey === 'IRRIGATION'` from the plan options
+      (the backend answers 422 `3.6.5-irrigation`; the prototype also leaves it out, P:13968). Make the mock refuse it the
+      same way; pending base-IRRIGATION lines from before still complete, with hours. Files:
+      `features/field-work/components/PlanDrawer.tsx:703-707` (filters only `LEGACY_FERTIGATION`). Source: B C4, B §3.5.
+- [ ] **P1 lakes read.** Replace `GET /v1/lakes/options` (no such route) with `GET /v1/lakes?farmId&active=true`, paged
+      (open to the Operator now); reuse the land read. Files: `features/field-work/api/fieldWorkApi.ts:205-210`;
+      `features/field-work/schemas.ts:174-177`; reuse `features/land/api/landApi.ts:157-158`. Source: B §3.4.
+- [ ] **P2 hours ≤ 24 h.** `waterHoursMilli` is an integer 1 .. 24 000; validate in the form (today only > 0) or at
+      least map the 422. Files: `CompleteDialog.tsx:790-791`. Source: B C7. Decimal precision of the hours input: not verified (B §5).
+- [ ] **P1 wage cells.** Day rate and piece rates follow `field-work:wage-rates` (rate max 100 000 000 qəpik);
+      `canSetWage` follows `finance:wage-payments` CREATE instead of the role code (a custom role without it gets 403 on
+      PAID / paidById / isCapex). Files: `features/field-work/permissions.ts` (`canSetWage`). Source: B C10, B §3.7. Needs the P0 `/me` fix first.
+- [ ] **P2 mock lake rights.** The mock guards `/v1/lakes` as module `irrigation`; the backend uses `registry:lakes`
+      (lakes and `GET /v1/irrigation/lakes`) and `land` READ (season water). Files: `mocks/session.ts:105`. Source: B C8.
+
+## P1 / P2: land, registry, finance
+
+- [ ] **P1 «Bu sezon su» from the irrigation read.** Read `GET /v1/irrigation/parcels/{parcelId}/season-water?farmId`
+      → `{seasonStartOn | null, count, hoursMilli}` (needs only land read); drop the mock-only `parcel.seasonWater`. Files:
+      `features/land/schemas.ts:97-104`; `features/land/components/ParcelAttributes.tsx:119-140`, `:255`. Source: C 2.11, B §3.8.
+- [ ] **P1 archived farm.** A view-only state for an archived farm except the settlement writes (payments, cash
+      operations and cancel, event / damage / opening-balance cancel, salary calculate, purchase void, work-entry cancel, farm
+      PATCH, lock date / notice) and a text for 422 rule `F09-1`. Waits for owner decision #6 (NEW-1). Files:
+      `features/farm-scope/components/FarmSwitcher.tsx:79-80` and every write button of the modules. Source: C 2.3, A C13.
+- [ ] **P1 FERTIGATION material cell.** Only if the owner keeps the backend lock (decision #3, option b): show
+      «always» for `systemKey === 'FERTIGATION'` and drop the toggle (today a switch-off is 422 `3.10.5-system`). Files:
+      `features/registry/components/TaskMaterialCell.tsx:20-27`; comments `features/registry/catalogTabs.ts:174`, `features/registry/schemas.ts:370`. Source: C 2.2.
+- [ ] **P1 salary drafts.** Read `GET /v1/finance/salaries/pending` for the month drafts (the frontend does not read it
+      today, grep). Files: finance salary screen. Source: C BR-69.
+- [ ] **P2 geometry 422.** Map 422 `3.4.5-amount` on a geometry field (`rowGroups`, `rowSpacingCm`, `treeSpacingCm`,
+      `sectionLengthsCm`, `sectionGapCm`) to its own text (the yearly contract sum no longer fits), not the lease-amount text.
+      Files: `features/land/wizardErrors.ts:84`. Source: C 2.4.
+- [ ] **P2 task type out of WATER.** Map 422 `3.10.5-water-facts` in the task-type form. Source: C 2.5.
+- [ ] **P2 loss `clientUuid`.** One key per record kind: a key reused for a loss and a move is 409 DUPLICATE. Files:
+      `features/plantings/components/LossDialog.tsx:82-83`. Source: C 2.6 (low).
+- [ ] **P2 import caps.** `csv` ≤ 102 400 characters (422 VALIDATION) and ≤ 20 000 rows (422 IM-format): check before
+      send or map both. `/imports/stock` is a frontend-only path. Files: `features/registry/components/PartyImportDialog.tsx:19-20,106`. Source: C 2.7, B (import cap).
+- [ ] **P2 amount caps.** Worker-category `rate` / `rateFemale` ≤ 100 000 000 qəpik; purchase and tara amounts ≤
+      `SUMMED_AMOUNT_MAX`; map 422 `3.0.9-2` (retro price out of the line range). Files: `features/registry/components/WorkerCategoryFormDialog.tsx:109-117`.
+      Source: C 2.8.
+- [ ] **P2 employee delete.** Map 403 `3.10.5-pending-salary` on delete too (today only edit / status:
+      `features/registry/components/StaffFormDialog.tsx:217`, `StaffStatusCell.tsx:54`). Only custom roles hit it. Source: C 2.9.
+
+## P2: irrigation module (`/irrigation`, now `ModulePlaceholderPage`, `app/router.tsx:4,29`)
+
+Needs a logic map first: no `wiki/prototype/*Irrigation*` map exists (`task_plan.md:778`). Prototype: P:2365, tabs
+P:10417. Source: B §3.8, B BR-46. The lake «moves» (fill / level / pump, P:10492-10579) have no backend route: decide in
+the map (B §5).
+
+- [ ] Logic map `wiki/prototype/Irrigation Logic.md` from the prototype (qrafik / jurnal / göllər).
+- [ ] **Qrafik:** `GET /v1/irrigation/plans` (status ACTIVE / FINISHED / ALL, productId, from, to) and
+      `/plans/summary` (active, finished, dueToday, overdue); «Yeni qrafik» `POST /plans`; «Sonlandır» `POST
+/plans/{id}/end` with a reason; «Qrafiki sil» `DELETE /plans/{id}`, finished only (422 `3.18-plan-finished`);
+      «Təkrarla» = a new schedule (no edit route).
+- [ ] **Jurnal:** `GET /v1/irrigation/journal` (from, to, productId, parcelId, lakeId; LOG and WORK rows, cancelled logs
+      struck through) and `/journal/summary`; «Suvarma yaz» `POST /logs` (clientUuid, parcel, day ≤ today, hours, lake and
+      responsible optional, note; show `sameDay`); «Ləğv» `POST /logs/{id}/cancel` with a reason.
+- [ ] **Göllər:** `/v1/lakes` CRUD with volume or dimensions and a note; archive / restore with `archiveReason` (3 ..
+      200, owner only today, B C9); `GET /v1/irrigation/lakes` for year hours and the parcels each lake waters.
+- [ ] Names by id (parcelNo, lakeId, responsible user / employee, taskTypeId, docNo); `farmId=all` works on these reads.
+      Whether the Operator can read user names for `responsibleUserId`: not verified (B §5).
+- [ ] Permission mirror defaults: Owner, Manager, Operator O Y D L; Agronomist and Viewer O; Accountant none; no
+      field-work read = no irrigation (until owner decision #7).
+
+## P3: contract re-vendor and drift
+
+- [ ] Re-vendor `api/openapi.json` from backend `cdf4568`; regenerate `openapi.gen.ts` and `contract.gen.ts`. Expected
+      typecheck breaks: `userRowSchema` (`customRoleId`, A §3.4) and `lakeSchema` (six required keys `volumeMilli`,
+      `dimensions`, `note`, `archiveReason`, `archivedAt`, `archivedById`; `features/land/schemas.ts:387-398`,
+      `test/contractBW8e4.test.tsx`; C 2.10). Both are inferred, not compiled.
+- [ ] Remove from `mocks/contractDrift.ts` (the routes now exist; ratchet C-12 in `apiContractBw8a.test.ts:241-242` will
+      flag them): `POST /v1/custom-roles` (`:239`, body needs `baseRole`), `DELETE /v1/custom-roles/{id}` (`:245`),
+      `PUT /v1/work-entries/{id}/water` (`:431-436`, after the body rename, else new body drift). Source: A §4, B §4, C §4.
+- [ ] Remove after the migration above: `GET /v1/lakes/options` (`:295-300`), `GET /v1/custom-roles` (`:233`),
+      `PUT /v1/roles/{id}/modules/{id}` (`:221`), `PUT /v1/roles/{id}/toggles/{id}` (`:227`). Source: A §4, B §4.
+- [ ] Keep (backend still lacks them): `GET /v1/roles` query `farmId` (`:214`, BR-10a), `POST /v1/roles/copy` (`:251`,
+      BR-12), `farmRoles` on users (`:257`, `:264`, BR-11), farm-settings keys (`:165-211`, BR-06 / BR-07), lock-date preview
+      (`:159`, BR-08), exports (`:575`, `:581`, BR-09), complete `agronomyReason` (`:418-424`, AN-75), work-entry previews
+      (`:406-417`, BR-08), `POST /v1/imports/work-entries` (`:425-430`, BR-49), every domain-C entry (C §4: none satisfied).
+- [ ] New keys that need no drift entry after the re-vendor: `waterHoursMilli`, `waterLakeId` on complete (B §4).
