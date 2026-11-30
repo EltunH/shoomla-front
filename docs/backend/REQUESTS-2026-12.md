@@ -403,6 +403,8 @@ blocked?, stock?, balance?}` for task types, worker categories, varieties, mater
   - the served parcels on the lake write (`parcelIds[]`), a parcel may be served by more than one lake;
   - on the lake read, the record count and parcel count that decide delete or archive, before the DELETE;
   - `farmId=all` on `GET /v1/lakes` for «Bütün bağlar» (view only).
+  - `cancelledById` on `IrrigationJournalRowDTO`, so a cancelled log shows who cancelled it (IR1, AN-319; the log
+    answer already carries it).
 - **Done when:** each list answers its new filter / order; the preview returns the days; a lake write with two
   `sourceKinds` and two parcels reads back the same; the lake read carries both counts.
 
