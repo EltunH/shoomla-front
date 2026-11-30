@@ -1,3 +1,4 @@
+import type { ApiSchemas } from '@/shared/api';
 import { MODULES, type ModuleId } from '@/shared/config/routes';
 import { roleSchema } from './schemas';
 import type { TFunction } from 'i18next';
@@ -123,7 +124,9 @@ export function defaultAccess(role: string, farmId: string): FarmAccess {
 // `{subject, actions}[]` (openapi `MeResponseDTO`, backend main cdf4568); the app keeps its per-farm model (owner Q458 b,
 // «frontend logic first»; per-farm `/me` asked as BR-13) and gives every farm of `farms` the same entry.
 // A module's level from its subject's actions: a write (create / update / void) «Tam», `read` «Baxır», else «Görmür».
-const SUBJECT_OF: Record<ModuleId, string> = {
+// FX3a: the role editor writes the same subjects in the organisation's matrix.
+type Subject = ApiSchemas['PermissionSubject'];
+export const SUBJECT_OF: Record<ModuleId, Subject> = {
   dashboard: 'dashboard',
   orchards: 'land',
   plantings: 'plantings',
@@ -155,7 +158,7 @@ const BACKEND_DEFAULTS: Partial<Record<Role, Partial<Record<ModuleId, AccessLeve
  * the period lock are OWNER_ONLY cells (grant-rules.ts:63, :71); the Reyestr delete is the parties', the finance
  * categories' and the staff's (registry/permissions.ts).
  */
-const TOGGLE_CELLS: Record<string, { subjects: readonly string[]; action: string }> = {
+export const TOGGLE_CELLS: Record<string, { subjects: readonly Subject[]; action: string }> = {
   'orchards.DELETE': { subjects: ['land'], action: 'void' },
   'plantings.DELETE': { subjects: ['plantings'], action: 'void' },
   'fieldWork.SET_DAY_RATE': { subjects: ['field-work:wage-rates'], action: 'update' },
@@ -177,18 +180,17 @@ const WRITES: readonly string[] = ['create', 'update', 'void'];
 type FarmEntries = NonNullable<CurrentUser['permissions']>;
 type BackendRow = { subject: string; actions: string[] }[];
 
+/** A cell's level from its actions: a write «Tam», `read` «Baxır», else «Görmür» (FX1; the role editor's `null`, FX3a). */
+export const levelOfActions = (actions: readonly string[]): AccessLevel =>
+  actions.some((action) => WRITES.includes(action)) ? F : actions.includes('read') ? V : N;
+
 /** The backend row as the same entry on each farm; unknown subjects and actions are ignored. */
 function entriesOfRow(role: string, farmIds: readonly string[], row: BackendRow): FarmEntries {
   const actionsOf = (subject: string) =>
     row.find((cell) => cell.subject === subject)?.actions ?? [];
   const modules = Object.fromEntries(
     MODULES.map((module) => {
-      const actions = actionsOf(SUBJECT_OF[module]);
-      const level: AccessLevel = actions.some((action) => WRITES.includes(action))
-        ? F
-        : actions.includes('read')
-          ? V
-          : N;
+      const level = levelOfActions(actionsOf(SUBJECT_OF[module]));
       const own = defaultLevel(role, module);
       const backendDefault =
         (isSystemRole(role) ? BACKEND_DEFAULTS[role]?.[module] : undefined) ?? own;

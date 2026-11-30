@@ -6,6 +6,9 @@
 // `DELETE /v1/custom-roles/{id}` (AN-310; pending BR-10); a new role is a column of «·» on every farm. Only the roles
 // the Sahib created can be deleted (Q485 c, «Tövsiyəm»); a role with users shows the count instead. The delete is
 // confirmed in a ConfirmDialog (owner rule: destructive actions always confirm) with the prototype's texts.
+// FX3a (backend cdf4568): the list is the rows of `GET /v1/roles` with `customRole`, the user count is the per-farm
+// row's (`GET /v1/custom-roles` is gone); a create answers `RoleResponseDTO` and goes out with `baseRole` (Q588 a); a
+// taken name is 422 `3.10.5-unique`, a used role 422 `3.2.5-role-used`.
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
@@ -36,7 +39,8 @@ const ROLES_PATH = /\/v1\/custom-roles$/;
 const ROLE_PATH = /\/v1\/custom-roles\/[^/]+$/;
 
 type Json = { data?: unknown; error?: { code?: string; rule?: string; details?: unknown } };
-type CustomRole = { id: string; name: string; userCount: number };
+type CustomRole = { id: string; name: string };
+type OrgRow = { role: string; customRole: CustomRole | null };
 type User = { id: string; name: string; updatedAt: string; role: string };
 
 async function send(email: string, method: string, path: string, body?: unknown) {
@@ -54,13 +58,16 @@ async function send(email: string, method: string, path: string, body?: unknown)
   return { status: response.status, data: json.data, error: json.error };
 }
 
+/** FX3a: the answer is the role's row (`RoleResponseDTO`); the created role is its `customRole`. */
 const createRole = async (name: string) =>
   (
-    await send('sahib@shoomla.az', 'POST', '/custom-roles', {
-      clientUuid: crypto.randomUUID(),
-      name,
-    })
-  ).data as CustomRole;
+    (
+      await send('sahib@shoomla.az', 'POST', '/custom-roles', {
+        clientUuid: crypto.randomUUID(),
+        name,
+      })
+    ).data as OrgRow
+  ).customRole!;
 
 /**
  * Gives the Sahib organisation's user `name` the role `role` through the users API: a created role as its base `role` +
@@ -194,8 +201,10 @@ describe('RE3 «Yeni rol» form (RE3-1 .. RE3-9)', () => {
     const release = holdRequests('post', '/v1/custom-roles');
     fireEvent.click(save);
     await waitFor(() => expect(bodies).toHaveLength(1));
-    expect(Object.keys(bodies[0]!).sort()).toEqual(['clientUuid', 'name']);
+    // FX3a: `baseRole` is required by today's backend; the app sends Q588's default.
+    expect(Object.keys(bodies[0]!).sort()).toEqual(['baseRole', 'clientUuid', 'name']);
     expect(bodies[0]!.name).toBe('QA Rol');
+    expect(bodies[0]!.baseRole).toBe('VIEWER');
     expect(save.disabled).toBe(true);
     expect(save.getAttribute('aria-busy')).toBe('true');
     release();
@@ -407,63 +416,74 @@ describe('RE3 «Rolu sil» (RE3-14 .. RE3-19)', () => {
 });
 
 describe('RE3 mock rules (AN-310; pending BR-10)', () => {
-  test('the list carries the API user count; a new role answers 201 with count 0; the Sahib only', async () => {
+  test('the farm row carries the API user count; a new role answers 201 with its row; the Sahib only', async () => {
     const created = await send('sahib@shoomla.az', 'POST', '/custom-roles', {
       clientUuid: 'c-1',
       name: '  QA Rol ',
     });
     expect(created.status).toBe(201);
-    expect(created.data).toMatchObject({ name: 'QA Rol', userCount: 0 });
+    const role = (created.data as OrgRow).customRole!;
+    expect(role.name).toBe('QA Rol');
     const retry = await send('sahib@shoomla.az', 'POST', '/custom-roles', {
       clientUuid: 'c-1',
       name: 'QA Rol',
     });
     expect(retry.status).toBe(201);
-    expect((retry.data as CustomRole).id).toBe((created.data as CustomRole).id);
-    await giveRole('Nigar Həsənova', (created.data as CustomRole).id);
-    const list = await send('sahib@shoomla.az', 'GET', '/custom-roles');
-    expect(list.data).toEqual([
-      { id: (created.data as CustomRole).id, name: 'QA Rol', userCount: 1 },
+    expect((retry.data as OrgRow).customRole!.id).toBe(role.id);
+    await giveRole('Nigar Həsənova', role.id);
+    // FX3a: the count is on the role's per-farm row (Müzakirə 1d); the list is `GET /v1/roles`.
+    const farm = await send('sahib@shoomla.az', 'GET', '/roles?farmId=f1');
+    expect((farm.data as { role: string; userCount?: number }[]).at(-1)).toMatchObject({
+      role: role.id,
+      userCount: 1,
+    });
+    const list = await send('sahib@shoomla.az', 'GET', '/roles');
+    expect((list.data as OrgRow[]).flatMap((row) => row.customRole ?? [])).toMatchObject([
+      { id: role.id, name: 'QA Rol' },
     ]);
     for (const email of ['menecer@shoomla.az', 'muhasib@shoomla.az']) {
-      expect((await send(email, 'GET', '/custom-roles')).status).toBe(403);
+      expect((await send(email, 'GET', '/roles')).status).toBe(403);
       expect(
         (await send(email, 'POST', '/custom-roles', { clientUuid: email, name: 'X Rol' })).status,
       ).toBe(403);
     }
     // Another organisation does not see it (sezon@ owns «Sezon Bağı»).
-    expect((await send('sezon@shoomla.az', 'GET', '/custom-roles')).data).toEqual([]);
+    const other = await send('sezon@shoomla.az', 'GET', '/roles');
+    expect((other.data as OrgRow[]).filter((row) => row.customRole)).toEqual([]);
   });
 
-  test('a short name 422; a folded duplicate 409 DUPLICATE (system labels in az and en, the prototype «Operator (briqadir)», the organisation’s roles)', async () => {
-    const short = await send('sahib@shoomla.az', 'POST', '/custom-roles', {
-      clientUuid: 's',
-      name: ' a ',
-    });
-    expect(short.status).toBe(422);
+  test('an empty or 61-character name 422; a folded duplicate 422 3.10.5-unique (system labels in az and en, the prototype «Operator (briqadir)», the organisation’s roles)', async () => {
+    // FX3a: the backend takes 1 .. 60 characters after trimming (`CreateCustomRoleRequestDTO.name`).
+    for (const name of ['   ', 'x'.repeat(61)]) {
+      const refused = await send('sahib@shoomla.az', 'POST', '/custom-roles', {
+        clientUuid: crypto.randomUUID(),
+        name,
+      });
+      expect(refused.status).toBe(422);
+    }
     await createRole('QA Rol');
     for (const name of ['aqronom', 'SAHIB', 'Operator (briqadir)', 'Manager', 'qa-rol']) {
       const answer = await send('sahib@shoomla.az', 'POST', '/custom-roles', {
         clientUuid: name,
         name,
       });
-      expect(answer.status).toBe(409);
-      expect(answer.error?.code).toBe('DUPLICATE');
+      expect(answer.status).toBe(422);
+      expect(answer.error?.rule).toBe('3.10.5-unique');
     }
   });
 
-  test('a delete: 404 unknown; 422 role-in-use with the count; 200 with the row, gone from every matrix', async () => {
+  test('a delete: 404 unknown; 422 3.2.5-role-used with the count (BR-10d); 200 with the row, gone from every matrix', async () => {
     expect((await send('sahib@shoomla.az', 'DELETE', '/custom-roles/role-none')).status).toBe(404);
     const role = await createRole('QA Rol');
     await giveRole('Nigar Həsənova', role.id);
     const used = await send('sahib@shoomla.az', 'DELETE', `/custom-roles/${role.id}`);
     expect(used.status).toBe(422);
-    expect(used.error?.rule).toBe('role-in-use');
-    expect(used.error?.details).toEqual({ field: 'role', userCount: 1 });
+    expect(used.error?.rule).toBe('3.2.5-role-used');
+    expect(used.error?.details).toEqual({ userCount: 1 });
     await giveRole('Nigar Həsənova', 'VIEWER');
     const done = await send('sahib@shoomla.az', 'DELETE', `/custom-roles/${role.id}`);
     expect(done.status).toBe(200);
-    expect(done.data).toEqual({ id: role.id, name: 'QA Rol', userCount: 0 });
+    expect((done.data as OrgRow).customRole).toMatchObject({ id: role.id, name: 'QA Rol' });
     expect(roleMatrixOf('f1').some((row) => row.role === role.id)).toBe(false);
   });
 
@@ -500,16 +520,13 @@ describe('RE3 mock rules (AN-310; pending BR-10)', () => {
       role: role.id,
       roleName: 'QA Rol',
     });
-    expect((await send('baxis@shoomla.az', 'GET', '/custom-roles')).status).toBe(403);
+    expect((await send('baxis@shoomla.az', 'GET', '/roles')).status).toBe(403);
   });
 
-  // FX2: `POST` and `DELETE /v1/custom-roles` are in the backend contract (cdf4568); the list read stays the app's.
-  test('the frontend-only routes are listed as pending drift (BR-10)', () => {
+  // FX2: `POST` and `DELETE /v1/custom-roles` are in the backend contract (cdf4568); FX3a: the list is `GET /v1/roles`.
+  test('no custom-roles route is drift any more', () => {
     const roleDrift = contractDrift.filter((entry) => entry.op.includes('/v1/custom-roles'));
-    expect(roleDrift.map((entry) => `${entry.op} ${entry.kind}`)).toEqual([
-      'GET /v1/custom-roles route',
-    ]);
-    for (const entry of roleDrift) expect(entry.slice).toBe('pending');
+    expect(roleDrift).toEqual([]);
   });
 
   test('RE3-20: the new texts in az and en', () => {

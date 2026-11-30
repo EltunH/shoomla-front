@@ -1,8 +1,22 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
-import { isSystemRole } from '@/features/auth';
-import { apiRequest, isApiError } from '@/shared/api';
+import {
+  isSystemRole,
+  levelOfActions,
+  SUBJECT_OF,
+  TOGGLE_CELLS,
+  TOGGLES,
+  type Role,
+} from '@/features/auth';
+import {
+  apiRequest,
+  errorMessageKey,
+  isApiError,
+  type ApiBody,
+  type ApiSchemas,
+} from '@/shared/api';
 import { MODULES, type ModuleId } from '@/shared/config/routes';
 import { useClientUuid } from './catalogApi';
 
@@ -11,13 +25,18 @@ export const roleLevelSchema = z.enum(['NONE', 'VIEW', 'FULL']);
 export type RoleLevel = z.infer<typeof roleLevelSchema>;
 
 /**
- * `GET /v1/roles?farmId=` (group RE1, owner Q458 b, Müzakirə 2026-11-19 1b): the six roles of one farm, a level for
- * every nav module (an exhaustive record: a module missing from the answer is a contract error, not a blank cell), the
- * «əlavə icazə» toggles of the modules (group RE2, Müzakirə 1a; AN-309) and the row's concurrency token. The Sahib's
- * only (`@Requires(USERS, READ)`, role.controller.ts:21). NOT IN BACKEND YET in this shape (AN-308, AN-309, pending
- * BR-10: today no `farmId`, no toggles, subject × action sets over 11 modules, AN-267).
+ * The base role of a role the Sahib creates and of a user who holds one (`CreateCustomRoleRequestDTO.baseRole`,
+ * `CreateUserRequestDTO.customRoleId` «whose base role is `role`»): a created role has no base of its own (owner Q482 a,
+ * BR-10b open), so the default of MORNING_QUESTIONS Q588 is used.
  */
-export const roleRowSchema = z.object({
+export const CUSTOM_ROLE_BASE = 'VIEWER' satisfies Role;
+
+/**
+ * `GET /v1/roles?farmId=` per farm (group RE1, owner Q458 b, Müzakirə 2026-11-19 1b): the roles of one farm, a level for
+ * every nav module (an exhaustive record), the «əlavə icazə» toggles of the modules (group RE2, Müzakirə 1a; AN-309), the
+ * row's concurrency token and a created role's user count (Müzakirə 1d; AN-310). NOT IN BACKEND YET (AN-308, BR-10a).
+ */
+const farmRowSchema = z.object({
   // One of the six system codes, or the id of a role the Sahib created (group RE3, owner Q482 a; AN-310).
   role: z.string(),
   updatedAt: z.string(),
@@ -33,8 +52,92 @@ export const roleRowSchema = z.object({
       requiresFull: z.boolean(),
     }),
   ),
+  userCount: z.number().int().optional(),
 });
-export type RoleRow = z.infer<typeof roleRowSchema>;
+
+/**
+ * Today's backend (main cdf4568, FX3a): one row per role of the organisation, `RoleResponseDTO`, the six roles then the
+ * created ones (`customRole`, `role` = its base role); per cell the effective actions and the levels the Sahib may set.
+ * The keys the editor reads; a subject the app does not know is ignored. The cell's `level` is not read: it is null
+ * between two levels and FULL where the owner's cell has no write (dashboard, alerts, audit: FULL = VIEW,
+ * role.converter.ts:10-17) though only NONE / VIEW can be set there; the level shown is FX1's, from the actions.
+ */
+const orgRowSchema = z.object({
+  role: z.string(),
+  customRole: z.object({ id: z.string(), name: z.string() }).nullable(),
+  permissions: z.array(
+    z.object({
+      subject: z.string(),
+      actions: z.array(z.string()),
+      levels: z.array(roleLevelSchema),
+    }),
+  ),
+});
+type OrgRow = z.infer<typeof orgRowSchema>;
+
+/** One «əlavə icazə» of a role row: its module, key, value and whether it is bound to Tam (owner Q484 a). */
+export type RoleToggleRow = { module: ModuleId; key: string; on: boolean; requiresFull: boolean };
+
+/**
+ * The editor's row in either shape. `mode` says how a cell is written: `farm` one cell of the farm with the row's token
+ * (AN-308 / AN-309), `org` the organisation's cells without a token (`PUT …/permissions`, C10). `levels` are the levels
+ * the Sahib may pick per module (org: the cell's `levels`, C9). `userCount` is null when the API sends none (org, BR-10d).
+ */
+export type RoleRow = {
+  role: string;
+  name: string | null;
+  userCount: number | null;
+  modules: Record<ModuleId, RoleLevel>;
+  levels: Record<ModuleId, readonly RoleLevel[]>;
+  toggles: RoleToggleRow[];
+} & ({ mode: 'farm'; updatedAt: string } | { mode: 'org' });
+
+const ALL_LEVELS: readonly RoleLevel[] = ['NONE', 'VIEW', 'FULL'];
+const UPPER = { none: 'NONE', view: 'VIEW', full: 'FULL' } as const;
+const byModule = <T>(of: (module: ModuleId) => T) =>
+  Object.fromEntries(MODULES.map((module) => [module, of(module)])) as Record<ModuleId, T>;
+
+const fromFarm = ({ userCount, ...row }: z.infer<typeof farmRowSchema>): RoleRow => ({
+  ...row,
+  mode: 'farm',
+  name: null,
+  userCount: userCount ?? null,
+  levels: byModule(() => ALL_LEVELS),
+});
+
+/** A module subject is no toggle's own cell (a delete is VOID inside FULL, «pul» the Finance read: BR-10c). */
+const MODULE_SUBJECTS: readonly string[] = Object.values(SUBJECT_OF);
+
+/**
+ * The organisation row as the editor's (FX3a): a module's level from its subject's cell's actions as FX1 derives it;
+ * the toggles that have a cell of their own the Sahib may set (`field-work:wage-rates`, `finance:salary-amounts`), on
+ * when the cell has its action (FX1 `TOGGLE_CELLS`).
+ */
+function fromOrg(row: OrgRow): RoleRow {
+  const cellOf = (subject: string) => row.permissions.find((cell) => cell.subject === subject);
+  const toggles = TOGGLES.flatMap(({ module, key, requiresFull }) => {
+    const rule = TOGGLE_CELLS[`${module}.${key}`];
+    const subject = rule?.subjects.length === 1 ? rule.subjects[0] : undefined;
+    const cell = subject === undefined ? undefined : cellOf(subject);
+    if (!rule || !cell || MODULE_SUBJECTS.includes(cell.subject) || !cell.levels.includes('FULL'))
+      return [];
+    return [{ module, key, on: cell.actions.includes(rule.action), requiresFull }];
+  });
+  return {
+    mode: 'org',
+    role: row.customRole?.id ?? row.role,
+    name: row.customRole?.name ?? null,
+    userCount: null,
+    modules: byModule((module) => UPPER[levelOfActions(cellOf(SUBJECT_OF[module])?.actions ?? [])]),
+    levels: byModule((module) => cellOf(SUBJECT_OF[module])?.levels ?? []),
+    toggles,
+  };
+}
+
+/** Either shape of `GET /v1/roles`, as the editor's rows: the answer's shape decides (FX3a, as FX1 did for `/me`). */
+const rowsSchema = z
+  .union([z.array(farmRowSchema), z.array(orgRowSchema)])
+  .transform((rows) => rows.map((row) => ('permissions' in row ? fromOrg(row) : fromFarm(row))));
 
 /**
  * The «əlavə icazə» toggles the app has labels for (Müzakirə 2026-11-19 1a): günlük haqqı (Z-13), planı ləğv, PHI, pul
@@ -55,24 +158,23 @@ export const isRoleToggle = (key: string): key is RoleToggle =>
   (ROLE_TOGGLES as readonly string[]).includes(key);
 
 const rolesKey = (farmId: string) => ['roles', farmId] as const;
-const customRolesKey = ['custom-roles'] as const;
+// The organisation's rows (no farm): the created roles' names for every screen (FX3a).
+const roleListKey = ['roles', 'organisation'] as const;
+
+/** A role the Sahib created: its id and name. */
+export type CustomRole = { id: string; name: string };
 
 /**
- * `GET /v1/custom-roles` (group RE3, owner Q482 a, «Tövsiyəm»): the roles the Sahib created, the organisation's, in
- * creation order, each with the number of users holding it on any farm (the backend counts; Müzakirə 1d). NOT IN
- * BACKEND YET (AN-310, pending BR-10).
+ * The roles the Sahib created (group RE3, owner Q482 a), the organisation's, in creation order: the rows of
+ * `GET /v1/roles` without a farm that carry a name (FX3a: today's backend lists them after the six, `customRole`; the
+ * list route `GET /v1/custom-roles` of AN-310 is gone).
  */
-export const customRoleSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  userCount: z.number().int(),
-});
-export type CustomRole = z.infer<typeof customRoleSchema>;
-
 export function useCustomRolesQuery() {
   return useQuery({
-    queryKey: customRolesKey,
-    queryFn: ({ signal }) => apiRequest('/custom-roles', z.array(customRoleSchema), { signal }),
+    queryKey: roleListKey,
+    queryFn: ({ signal }) => apiRequest('/roles', rowsSchema, { signal }),
+    select: (rows): CustomRole[] =>
+      rows.flatMap((row) => (row.name === null ? [] : [{ id: row.role, name: row.name }])),
   });
 }
 
@@ -86,32 +188,34 @@ export function useRoleLabel() {
       : (custom.data?.find((item) => item.id === role)?.name ?? '—');
 }
 
-/** A created role changes the columns of every farm and the user form: both are read again. */
+/** A created role changes the columns of every farm and the user form: every roles read is read again. */
 function useInvalidateRoles() {
   const queryClient = useQueryClient();
-  return () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['roles'] }),
-      queryClient.invalidateQueries({ queryKey: customRolesKey }),
-    ]);
+  return () => queryClient.invalidateQueries({ queryKey: ['roles'] });
 }
 
 /** A user's role changes a role's user count (RE3-19). */
 export const invalidateCustomRoles = (queryClient: ReturnType<typeof useQueryClient>) =>
-  queryClient.invalidateQueries({ queryKey: customRolesKey });
+  queryClient.invalidateQueries({ queryKey: ['roles'] });
 
 /**
- * «Yeni rol» `POST /v1/custom-roles` `{clientUuid, name}` → the role (P:16591-16592; AN-310): one `clientUuid` per open
- * form, sent again by a retry; a folded duplicate of any role name answers 409 DUPLICATE.
+ * «Yeni rol» `POST /v1/custom-roles` `{clientUuid, name, baseRole}` → the role's row (P:16591-16592; FX3a, openapi
+ * `CreateCustomRoleRequestDTO`): one `clientUuid` per open form, sent again by a retry; `baseRole` is Q588's default
+ * (required by today's backend; BR-10b asks it optional with a «Görmür» start, Q482 a). A name the organisation has is
+ * 422 `3.10.5-unique`, the 21st role 422 `3.2.5-role-limit`.
  */
 export function useCreateRole() {
   const uuid = useClientUuid();
   const invalidate = useInvalidateRoles();
   return useMutation({
     mutationFn: (name: string) =>
-      apiRequest('/custom-roles', customRoleSchema, {
+      apiRequest('/custom-roles', orgRowSchema, {
         method: 'POST',
-        body: { clientUuid: uuid.take(), name },
+        body: {
+          clientUuid: uuid.take(),
+          name,
+          baseRole: CUSTOM_ROLE_BASE,
+        } satisfies ApiBody<'/v1/custom-roles', 'post'>,
       }),
     onSuccess: () => {
       uuid.done();
@@ -121,37 +225,70 @@ export function useCreateRole() {
 }
 
 /**
- * «Rolu sil» `DELETE /v1/custom-roles/{id}` → the role (P:10119-10120; AN-310): a role with users answers 422 rule
- * `role-in-use` with `details.userCount` (Müzakirə 1d). Either way the lists are read again.
+ * «Rolu sil» `DELETE /v1/custom-roles/{id}` → the role's row as deleted (P:10119-10120; FX3a): a role a user holds is
+ * 422 `3.2.5-role-used`, with `details.userCount` only once BR-10d ships. Either way the lists are read again.
  */
 export function useDeleteRole() {
   const invalidate = useInvalidateRoles();
   return useMutation({
     mutationFn: (id: string) =>
-      apiRequest(`/custom-roles/${encodeURIComponent(id)}`, customRoleSchema, {
-        method: 'DELETE',
-      }),
+      apiRequest(`/custom-roles/${encodeURIComponent(id)}`, orgRowSchema, { method: 'DELETE' }),
     onSettled: () => invalidate(),
   });
 }
 
-/** The user count of a `role-in-use` refusal, or null for any other error. */
-export function roleInUseCount(error: unknown) {
-  if (!isApiError(error) || error.rule !== 'role-in-use') return null;
+/**
+ * A `3.2.5-role-used` refusal: `{count}` with the user count when the API sends one (BR-10d), `{count: null}` without;
+ * null for any other error.
+ */
+export function roleUsedRefusal(error: unknown): { count: number | null } | null {
+  if (!isApiError(error) || error.rule !== '3.2.5-role-used') return null;
   const { details } = error;
-  return typeof details === 'object' &&
-    details !== null &&
-    'userCount' in details &&
-    typeof details.userCount === 'number'
-    ? details.userCount
-    : null;
+  return {
+    count:
+      typeof details === 'object' &&
+      details !== null &&
+      'userCount' in details &&
+      typeof details.userCount === 'number'
+        ? details.userCount
+        : null,
+  };
+}
+
+const MODULE_OF_SUBJECT = new Map<string, ModuleId>(
+  MODULES.map((module) => [SUBJECT_OF[module], module]),
+);
+
+/**
+ * The text of a role write's refusal (FX3a, role.service.ts:298-358): 403 = a Sahib without every farm (C10); 422
+ * `4.3-grant` a level the cell does not allow; `4.3-money` / `4.3-parent` name the module the cell needs
+ * (`details.needs`); `3.2.5-role-limit` the 20 roles. Anything else the common text.
+ */
+export function roleErrorText(error: unknown, t: TFunction) {
+  if (isApiError(error)) {
+    if (error.code === 'FORBIDDEN_SCOPE') return t('registry.roles.errors.allFarms');
+    if (error.rule === '4.3-grant') return t('registry.roles.errors.grant');
+    if (error.rule === '3.2.5-role-limit') return t('registry.roles.errors.limit');
+    if (error.rule === '4.3-money' || error.rule === '4.3-parent') {
+      const { details } = error;
+      const needs =
+        typeof details === 'object' && details !== null && 'needs' in details
+          ? MODULE_OF_SUBJECT.get(String(details.needs))
+          : undefined;
+      return needs
+        ? t('registry.roles.errors.needs', { module: t(`shell.nav.${needs}`) })
+        : t('registry.roles.errors.grant');
+    }
+  }
+  return t(errorMessageKey(error));
 }
 
 export function useRolesQuery(farmId: string | null) {
   return useQuery({
     queryKey: rolesKey(farmId ?? ''),
+    // `farmId` asks one farm's matrix (BR-10a); today's backend ignores it and answers the organisation's.
     queryFn: ({ signal }) =>
-      apiRequest('/roles', z.array(roleRowSchema), { query: { farmId: farmId ?? '' }, signal }),
+      apiRequest('/roles', rowsSchema, { query: { farmId: farmId ?? '' }, signal }),
     enabled: farmId !== null,
   });
 }
@@ -165,7 +302,7 @@ export function useCopyRoles(farmId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (sourceFarmId: string) =>
-      apiRequest('/roles/copy', z.array(roleRowSchema), {
+      apiRequest('/roles/copy', rowsSchema, {
         method: 'POST',
         body: { sourceFarmId, farmId },
       }),
@@ -173,31 +310,73 @@ export function useCopyRoles(farmId: string) {
   });
 }
 
-/** One cell of a role on the farm: its level in a module, or one of the module's toggles. */
-export type RoleWrite = { role: string; module: ModuleId; updatedAt: string } & (
+/** One cell of a role: its level in a module, or one of the module's toggles. */
+export type RoleWrite = { row: RoleRow; module: ModuleId } & (
   { level: RoleLevel } | { toggle: RoleToggle; on: boolean }
 );
 
+type Cells = ApiBody<'/v1/roles/{role}/permissions', 'put'>['cells'];
+/** A toggle's own cell; an organisation row shows only toggles that have one (`fromOrg`). */
+const toggleCell = (module: ModuleId, key: string, level: 'NONE' | 'FULL'): Cells => {
+  const subject: ApiSchemas['PermissionSubject'] | undefined =
+    TOGGLE_CELLS[`${module}.${key}`]?.subjects[0];
+  return subject ? [{ subject, level }] : [];
+};
+
 /**
- * `PUT /v1/roles/{role}/modules/{module}` `{farmId, level, updatedAt}` (AN-308) or
- * `PUT /v1/roles/{role}/modules/{module}/toggles/{key}` `{farmId, on, updatedAt}` (AN-309), both pending BR-10 → the
- * role's row on that farm with its levels and toggles: below Tam the backend has turned the module's write toggles off
- * (owner Q484 a). The backend writes the audit row with the farm (P:10115). The answer replaces the row; a 409 (another
- * session changed the role) re-reads the farm's matrix.
+ * The organisation's cells of one pick (FX3a): the module's subject, or the toggle's own cell (on = FULL, off = NONE). A
+ * level below Tam also sends the module's Tam-bound toggles that are on as NONE (owner Q484 a, decision 4a: the backend's
+ * parent gate needs only a read, C8).
+ */
+function cellsOf(write: RoleWrite): Cells {
+  const { row, module } = write;
+  if ('toggle' in write) return toggleCell(module, write.toggle, write.on ? 'FULL' : 'NONE');
+  const bound =
+    write.level === 'FULL'
+      ? []
+      : row.toggles.filter(
+          (toggle) => toggle.module === module && toggle.on && toggle.requiresFull,
+        );
+  return [
+    { subject: SUBJECT_OF[module], level: write.level },
+    ...bound.flatMap((toggle) => toggleCell(module, toggle.key, 'NONE')),
+  ];
+}
+
+/** `PUT /v1/roles/{role}/permissions`, or a created role's `PUT /v1/custom-roles/{id}/permissions` (FX3a, C10). */
+const orgPath = (role: string) =>
+  isSystemRole(role)
+    ? `/roles/${role}/permissions`
+    : `/custom-roles/${encodeURIComponent(role)}/permissions`;
+
+/**
+ * Per farm: `PUT /v1/roles/{role}/modules/{module}` `{farmId, level, updatedAt}` (AN-308) or
+ * `PUT /v1/roles/{role}/modules/{module}/toggles/{key}` `{farmId, on, updatedAt}` (AN-309), both pending BR-10a → the
+ * role's row on that farm: below Tam the backend has turned the module's write toggles off (owner Q484 a); a 409 (another
+ * session changed the role) re-reads the farm's matrix. Organisation (today's backend, FX3a): `{cells}` without a token
+ * (C10) → the role's row. The backend writes the audit row (P:10115). The answer replaces the row.
  */
 export function useRoleWrite(farmId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ role, module, updatedAt, ...cell }: RoleWrite) =>
-      'toggle' in cell
-        ? apiRequest(`/roles/${role}/modules/${module}/toggles/${cell.toggle}`, roleRowSchema, {
+    mutationFn: (write: RoleWrite) => {
+      const { row, module } = write;
+      if (row.mode === 'org')
+        return apiRequest(orgPath(row.role), orgRowSchema.transform(fromOrg), {
+          method: 'PUT',
+          body: { cells: cellsOf(write) } satisfies ApiBody<'/v1/roles/{role}/permissions', 'put'>,
+        });
+      const farmRow = farmRowSchema.transform(fromFarm);
+      return 'toggle' in write
+        ? apiRequest(`/roles/${row.role}/modules/${module}/toggles/${write.toggle}`, farmRow, {
             method: 'PUT',
-            body: { farmId, on: cell.on, updatedAt },
+            body: { farmId, on: write.on, updatedAt: row.updatedAt },
           })
-        : apiRequest(`/roles/${role}/modules/${module}`, roleRowSchema, {
+        : apiRequest(`/roles/${row.role}/modules/${module}`, farmRow, {
             method: 'PUT',
-            body: { farmId, level: cell.level, updatedAt },
-          }),
+            body: { farmId, level: write.level, updatedAt: row.updatedAt },
+          });
+    },
     onSuccess: (row) =>
       queryClient.setQueryData<RoleRow[]>(rolesKey(farmId), (rows) =>
         rows?.map((current) => (current.role === row.role ? row : current)),

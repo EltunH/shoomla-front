@@ -288,7 +288,8 @@ export const BACKEND_ME_CELLS: Record<Role, { subject: string; actions: string[]
 
 /**
  * The mock's `/me` answers the backend's current shape (`{subject, actions}[]` + `customRole`) while this
- * sessionStorage key is `backend`; by default it answers the per-farm shape the app asks for (BR-13).
+ * sessionStorage key is `backend`; by default it answers the per-farm shape the app asks for (BR-13). FX3a: the role
+ * editor's `GET /v1/roles` follows the same key (the organisation's rows of today's backend, BR-10a).
  */
 export const ME_SHAPE_KEY = 'shoomla.mock.meShape';
 

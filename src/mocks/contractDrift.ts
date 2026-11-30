@@ -230,12 +230,6 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'one «əlavə icazə» toggle of a role on a farm (RE2, Müzakirə 1a, owner Q483 a): BR-10 (AN-309)',
   },
   {
-    op: 'GET /v1/custom-roles',
-    kind: 'route',
-    slice: 'pending',
-    note: 'the created roles of the organisation with their user count (RE3, owner Q482 a): BR-10 (AN-310)',
-  },
-  {
     op: 'POST /v1/roles/copy',
     kind: 'route',
     slice: 'pending',

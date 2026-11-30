@@ -8,6 +8,7 @@ import {
   type Role,
 } from '@/features/auth';
 import { MODULES, type ModuleId } from '@/shared/config/routes';
+import type { BackendLevel } from './backendRoles';
 import { USERS, type MockRoleId, type MockUser } from './fixtures';
 import { ACCOUNTS } from './users';
 
@@ -68,9 +69,24 @@ export const allowedOn = (
   modules: Record<ModuleId, MockRoleLevel>,
 ) => !toggle.requiresFull || modules[toggle.module] === 'FULL';
 
-/** A role the Sahib created (RE3): the organisation's (owner Q482 a), in creation order. */
-export type MockCustomRole = { id: `role-${string}`; orgId: string; name: string };
+/**
+ * A role the Sahib created (RE3): the organisation's (owner Q482 a), in creation order. `baseRole` and `updatedAt` are
+ * the backend's (FX3a, `CreateCustomRoleRequestDTO.baseRole`, `CustomRoleRefResponseDTO.updatedAt`).
+ */
+export type MockCustomRole = {
+  id: `role-${string}`;
+  orgId: string;
+  name: string;
+  baseRole: Role;
+  updatedAt: string;
+};
 export const customRoles: MockCustomRole[] = [];
+
+/**
+ * Today's backend matrix (FX3a): the organisation's stored levels per system role (key `{orgId}:{role}`) and per created
+ * role (key: its id), as `PUT /v1/roles/{role}/permissions` and `PUT /v1/custom-roles/{id}/permissions` write them.
+ */
+export const orgOverrides = new Map<string, Map<string, BackendLevel>>();
 
 /** «Reyestr · yaradıldı · — → rol: {name} (…)» (P:16592) and «İstifadəçilər · silindi · rol: {name}» (P:10120), as data. */
 export const customRoleAudit: { action: 'created' | 'deleted'; name: string }[] = [];
@@ -119,10 +135,16 @@ export function roleMatrixOf(farmId: string) {
 }
 
 /** A new role of the organisation: a «Görmür» column on every farm of it (owner Q482 a). */
-export function addCustomRole(orgId: string, name: string) {
-  const role: MockCustomRole = { id: `role-${crypto.randomUUID()}`, orgId, name };
-  customRoles.push(role);
+export function addCustomRole(orgId: string, name: string, baseRole: Role) {
   const now = new Date().toISOString();
+  const role: MockCustomRole = {
+    id: `role-${crypto.randomUUID()}`,
+    orgId,
+    name,
+    baseRole,
+    updatedAt: now,
+  };
+  customRoles.push(role);
   for (const [farmId, rows] of matrices)
     if (orgOfFarm(farmId) === orgId) rows.push(blankRow(role.id, now));
   customRoleAudit.push({ action: 'created', name });
@@ -132,6 +154,7 @@ export function addCustomRole(orgId: string, name: string) {
 /** The role and its levels and toggles on every farm (P:10119-10120). */
 export function removeCustomRole(role: MockCustomRole) {
   customRoles.splice(customRoles.indexOf(role), 1);
+  orgOverrides.delete(role.id);
   for (const [farmId, rows] of matrices)
     matrices.set(
       farmId,
@@ -193,6 +216,7 @@ export function resetRoles() {
   roleAudit.length = 0;
   roleToggleAudit.length = 0;
   customRoles.length = 0;
+  orgOverrides.clear();
   customRoleAudit.length = 0;
   roleCopyAudit.length = 0;
 }

@@ -528,13 +528,16 @@ describe('FX2-19 .. FX2-23 land: tenure money and «Bu sezon su»', () => {
 });
 
 describe('FX2-24, FX2-25 users: `customRoleId`', () => {
+  // FX3a: the answer is the role's row (`RoleResponseDTO`); the created role is its `customRole`.
   const createRole = async (name: string) =>
     (
-      await call('sahib@shoomla.az', 'POST', '/custom-roles', {
-        clientUuid: crypto.randomUUID(),
-        name,
-      })
-    ).data as { id: string; name: string };
+      (
+        await call('sahib@shoomla.az', 'POST', '/custom-roles', {
+          clientUuid: crypto.randomUUID(),
+          name,
+        })
+      ).data as { customRole: { id: string; name: string } }
+    ).customRole;
 
   test('FX2-24: the users read carries `role` = a system role and `customRoleId`', async () => {
     const role = await createRole('FX2 Rol');

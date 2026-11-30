@@ -133,7 +133,7 @@ describe('RE1 matrix card per farm (RE1-1, RE1-17)', () => {
     expect(within(within(table).getAllByRole('columnheader')[1]!).queryByRole('button')).toBeNull();
   });
 
-  test('RE1-17: «Bütün bağlar» shows no matrix, the note to pick a farm, and reads nothing', async () => {
+  test('RE1-17: «Bütün bağlar» shows no matrix, the note to pick a farm, and reads no farm’s matrix', async () => {
     const reads = recordRequests('GET', '/v1/roles');
     useFarmScopeStore.setState({ selection: ALL_FARMS });
     signInAs('sahib@shoomla.az');
@@ -142,7 +142,8 @@ describe('RE1 matrix card per farm (RE1-1, RE1-17)', () => {
     expect(t('registry.roles.pickFarm')).toBe('Rol icazələrini dəyişmək üçün yuxarıda bağ seçin');
     expect(screen.queryByRole('table', { name: MATRIX })).toBeNull();
     expect(screen.queryAllByRole('button', { name: new RegExp(`^${EDIT}`) })).toHaveLength(0);
-    expect(reads).toEqual([]);
+    // FX3a: the created roles' names come from the organisation's rows (no `farmId`); no farm's matrix is read.
+    expect(reads.filter((url) => new URL(url).searchParams.has('farmId'))).toEqual([]);
   });
 });
 
@@ -375,8 +376,11 @@ describe('RE1 mock rules (AN-308; pending BR-10)', () => {
     }
   });
 
-  test('a matrix is one farm’s: no farm or «Bütün bağlar» is refused 422; an invalid level 422', async () => {
-    expect((await send('sahib@shoomla.az', 'GET', '/roles')).status).toBe(422);
+  test('a matrix is one farm’s: «Bütün bağlar» is refused 422; an invalid level 422', async () => {
+    // FX3a: without `farmId` the read answers the organisation's rows, as today's backend does (role.controller.ts).
+    const organisation = await send('sahib@shoomla.az', 'GET', '/roles');
+    expect(organisation.status).toBe(200);
+    expect((organisation.data as { permissions: unknown }[])[0]?.permissions).toBeTruthy();
     expect((await send('sahib@shoomla.az', 'GET', '/roles?farmId=all')).status).toBe(422);
     const before = await rowOf('OPERATOR');
     const bad = await send('sahib@shoomla.az', 'PUT', '/roles/OPERATOR/modules/machinery', {

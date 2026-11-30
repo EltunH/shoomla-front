@@ -529,7 +529,14 @@
       "copyFrom": "From which orchard?",
       "copyPick": "— pick an orchard —",
       "copyText": "Every role permission of {{source}} is copied to {{target}}; the current permissions of {{target}} are replaced.",
-      "copyConfirm": "Copy"
+      "copyConfirm": "Copy",
+      "usedNoteBare": "This role has users — it cannot be deleted (change the users' role first).",
+      "errors": {
+        "grant": "This permission cannot be given to this role at this level.",
+        "needs": "Open «{{module}}» first — this permission does not work without it.",
+        "limit": "The number of created roles is at its limit — delete one to add a new role.",
+        "allFarms": "Only an Owner who covers every orchard can change roles."
+      }
     },
     "tabs": {
       "CUSTOMER": "Customers",

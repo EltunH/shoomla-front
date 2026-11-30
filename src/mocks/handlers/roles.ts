@@ -1,9 +1,12 @@
 import { http } from 'msw';
 import { z } from 'zod';
+import { roleSchema, type Role } from '@/features/auth';
 import { env } from '@/shared/config/env';
 import { MODULES } from '@/shared/config/routes';
+import { answersBackendMe } from '../backendMe';
+import { backendRow, SUBJECTS, writeCells, type BackendLevel } from '../backendRoles';
 import { db } from '../db';
-import { similarKey } from '../names';
+import { nameKey, similarKey } from '../names';
 import { apiError, ok } from '../respond';
 import {
   addCustomRole,
@@ -11,6 +14,7 @@ import {
   copyMatrix,
   customRoles,
   nextToken,
+  orgOverrides,
   removeCustomRole,
   roleAudit,
   roleMatrixOf,
@@ -23,9 +27,9 @@ import { askedFarmId, guard, holdsFarm, userFromRequest } from '../session';
 import { metaOf, orgUsers } from '../users';
 
 // Mock of the per-farm role matrix (group RE1 / RE2, owner Q458 b, Müzakirə 2026-11-19 1a .. 1c; AN-308, AN-309,
-// pending BR-10). The real backend today has `GET /v1/roles` only: no `farmId`, no toggles, the six roles as subject ×
-// action sets, not editable (role.controller.ts:19-31; AN-267, AN-268). The Sahib's only, like every users endpoint
-// (`@Requires(USERS, READ)`). The refusal is the backend's 403 FORBIDDEN_SCOPE (cmp-core #7, settled in RE5).
+// pending BR-10). Today's backend (main cdf4568) keeps one matrix per organisation with cells, not per farm; FX3a mocks
+// it too (`backendRoles.ts`), answered under FX1's switch `shoomla.mock.meShape` (BR-10a .. BR-10d). The Sahib's only,
+// like every users endpoint (`@Requires(USERS, READ)`). The refusal is the backend's 403 FORBIDDEN_SCOPE (cmp-core #7).
 const LEVELS: readonly MockRoleLevel[] = ['NONE', 'VIEW', 'FULL'];
 
 const noFarm = () =>
@@ -51,8 +55,9 @@ async function cellWrite(request: Request, params: Record<string, unknown>) {
 }
 
 const customV1 = `${env.apiBaseUrl}/v1/custom-roles`;
-const NAME_MIN = 2;
-const NAME_MAX = 120;
+// `CreateCustomRoleRequestDTO.name` maxLength 60; `CUSTOM_ROLE_LIMIT` (users.constant.ts:46).
+const NAME_MAX = 60;
+const ROLE_LIMIT = 20;
 /**
  * The system roles' names a created role may not repeat after folding (P:16591, `_nrmNm` P:7747): the az and en labels
  * and the prototype's «Operator (briqadir)» (P:7858).
@@ -71,23 +76,77 @@ const SYSTEM_NAMES = [
   'Baxış',
   'Viewer',
 ];
-const createRoleSchema = z.object({ clientUuid: z.string(), name: z.string() });
+const createRoleSchema = z.object({
+  clientUuid: z.string(),
+  name: z.string(),
+  baseRole: roleSchema.exclude(['OWNER']).optional(),
+});
 
-/** The Sahib's organisation, or the 401 / 403 answer. */
-async function orgOf(request: Request) {
+/**
+ * The Sahib's organisation, or the 401 / 403 answer. `everyFarm`: a change for the whole organisation needs a Sahib
+ * covering every farm, else 403 (role.service.ts:298-306, FX3a).
+ */
+async function orgOf(request: Request, everyFarm = false) {
   const denied = await guard(request, ['OWNER']);
   const caller = userFromRequest(request);
   if (denied || !caller)
     return { refused: denied ?? apiError(401, 'UNAUTHORIZED', 'Not signed in') };
+  if (everyFarm && caller.farmIds.length > 0)
+    return {
+      refused: apiError(403, 'FORBIDDEN_SCOPE', 'Changing a role needs access to every farm', {
+        rule: '4.4',
+      }),
+    };
   return { callerId: caller.id, orgId: metaOf(caller.id).orgId };
 }
 
-/** A created role with the number of the organisation's accounts that hold it (the backend counts, Müzakirə 1d). */
-const viewRole = (role: MockCustomRole, callerId: string) => ({
-  id: role.id,
-  name: role.name,
-  userCount: orgUsers(callerId).filter((user) => rolesHeld(user).includes(role.id)).length,
+/** The number of the organisation's accounts that hold a created role (the backend counts, Müzakirə 1d). */
+const usersOf = (role: MockCustomRole, callerId: string) =>
+  orgUsers(callerId).filter((user) => rolesHeld(user).includes(role.id)).length;
+
+/** A created role's backend row (`RoleResponseDTO`): its own levels over its base role. */
+const customRow = (role: MockCustomRole) =>
+  backendRow(role.baseRole, orgOverrides.get(role.id) ?? new Map(), {
+    id: role.id,
+    name: role.name,
+    updatedAt: role.updatedAt,
+  });
+
+/** Today's `GET /v1/roles`: the six roles with the organisation's levels, then its created roles (role.service.ts:55-73). */
+const orgRows = (orgId: string) => [
+  ...roleSchema.options.map((role) =>
+    backendRow(role, orgOverrides.get(`${orgId}:${role}`) ?? new Map()),
+  ),
+  ...customRoles.filter((role) => role.orgId === orgId).map(customRow),
+];
+
+const cellsSchema = z.object({
+  cells: z
+    .array(
+      z.object({
+        subject: z.enum(SUBJECTS as [string, ...string[]]),
+        level: z.enum(['NONE', 'VIEW', 'FULL']).nullable(),
+      }),
+    )
+    .min(1)
+    .max(33),
 });
+
+/** `{cells}` checked and written over the stored levels (backendRoles `writeCells`), or the 422. */
+async function cellsWrite(
+  request: Request,
+  role: Role,
+  stored: ReadonlyMap<string, BackendLevel> | undefined,
+) {
+  const body = cellsSchema.safeParse(await request.json());
+  if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+  const written = writeCells(role, stored ?? new Map(), body.data.cells);
+  if (written instanceof Map) return written;
+  return apiError(422, 'VALIDATION', 'This cell cannot be set', {
+    ...(written.rule ? { rule: written.rule } : {}),
+    details: written.details,
+  });
+}
 
 const copySchema = z.object({ sourceFarmId: z.string(), farmId: z.string() });
 
@@ -95,14 +154,50 @@ const stale = () =>
   apiError(409, 'STALE_UPDATE', 'The role was changed meanwhile', { rule: '3.0.4' });
 
 export const rolesHandlers = [
-  // A matrix is one farm's (Müzakirə 1b): «Bütün bağlar» has none (owner Q481 a).
+  // A matrix is one farm's (Müzakirə 1b): «Bütün bağlar» has none (owner Q481 a). FX3a: today's backend answers the
+  // organisation's rows and ignores `farmId` (no query DTO, role.controller.ts:23-36): so does the mock without
+  // `farmId` and under FX1's backend switch. A created role's per-farm row carries its user count (Müzakirə 1d, AN-310).
   http.get(`${env.apiBaseUrl}/v1/roles`, async ({ request }) => {
     const denied = await guard(request, ['OWNER']);
     if (denied) return denied;
+    const org = await orgOf(request);
+    if ('refused' in org) return org.refused;
+    if (answersBackendMe() || !new URL(request.url).searchParams.has('farmId'))
+      return ok(orgRows(org.orgId));
     const farmId = askedFarmId(request);
     if (!farmId) return noFarm();
     if (!holdsFarm(request, farmId)) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm out of scope');
-    return ok(roleMatrixOf(farmId));
+    return ok(
+      roleMatrixOf(farmId).map((row) => {
+        const created = customRoles.find((role) => role.id === row.role);
+        return created ? { ...row, userCount: usersOf(created, org.callerId) } : row;
+      }),
+    );
+  }),
+
+  // FX3a: today's backend cell write of a system role (role.service.ts:83-93): every farm, the checks, the new row.
+  http.put(`${env.apiBaseUrl}/v1/roles/:role/permissions`, async ({ request, params }) => {
+    const org = await orgOf(request, true);
+    if ('refused' in org) return org.refused;
+    const role = roleSchema.safeParse(params.role);
+    if (!role.success) return apiError(422, 'VALIDATION', 'role must be a UserRole');
+    const key = `${org.orgId}:${role.data}`;
+    const written = await cellsWrite(request, role.data, orgOverrides.get(key));
+    if (written instanceof Response) return written;
+    orgOverrides.set(key, written);
+    return ok(backendRow(role.data, written));
+  }),
+
+  // FX3a: the same over a created role's base role (role.service.ts:99-109); a deleted role is 404.
+  http.put(`${customV1}/:id/permissions`, async ({ request, params }) => {
+    const org = await orgOf(request, true);
+    if ('refused' in org) return org.refused;
+    const role = customRoles.find((item) => item.id === params.id && item.orgId === org.orgId);
+    if (!role) return apiError(404, 'NOT_FOUND', 'Custom role not found');
+    const written = await cellsWrite(request, role.baseRole, orgOverrides.get(role.id));
+    if (written instanceof Response) return written;
+    orgOverrides.set(role.id, written);
+    return ok(customRow(role));
   }),
 
   // One level: `{farmId, level, updatedAt}` → the role's row on that farm. The same level changes nothing (P:10114, no
@@ -188,60 +283,70 @@ export const rolesHandlers = [
     return ok(copyMatrix(sourceFarmId, farmId));
   }),
 
-  // The organisation's created roles, in creation order, with their user count (group RE3, owner Q482 a; AN-310).
-  http.get(customV1, async ({ request }) => {
-    const org = await orgOf(request);
-    if ('refused' in org) return org.refused;
-    return ok(
-      customRoles
-        .filter((role) => role.orgId === org.orgId)
-        .map((role) => viewRole(role, org.callerId)),
-    );
-  }),
-
-  // «Yeni rol» (P:16344, P:16430, P:16591-16592): the trimmed name of 2 .. 120 characters, unique after folding against
-  // the system names and the organisation's roles (409 DUPLICATE); a retry with the same `clientUuid` answers the role.
+  // «Yeni rol» (P:16344, P:16430, P:16591-16592; FX3a: the backend's create, role.service.ts:117-159): every farm (403),
+  // a retry with the same `clientUuid` answers the role, at most 20 live roles (422 3.2.5-role-limit), the trimmed name
+  // of 1 .. 60 unique in the organisation after the i/ı fold (422 3.10.5-unique). `baseRole` is required by today's
+  // backend (FX1's switch) and optional in the per-farm mode (BR-10b: absent = «Görmür»), where the name is also folded
+  // against the system names as the prototype does (P:16591). Answers the role's row (`RoleResponseDTO`), 201.
   http.post(customV1, async ({ request }) => {
-    const org = await orgOf(request);
+    const org = await orgOf(request, true);
     if ('refused' in org) return org.refused;
     const body = createRoleSchema.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    if (answersBackendMe() && !body.data.baseRole)
+      return apiError(422, 'VALIDATION', 'Validation failed', {
+        details: [{ field: 'baseRole', constraints: ['baseRole should not be empty'] }],
+      });
     const retry = customRoles.find(
       (role) => role.id === db.createdByClient.get(body.data.clientUuid),
     );
-    if (retry) return ok(viewRole(retry, org.callerId), 201);
+    if (retry) return ok(customRow(retry), 201);
+    const live = customRoles.filter((role) => role.orgId === org.orgId);
+    if (live.length >= ROLE_LIMIT)
+      return apiError(422, 'VALIDATION', 'An organisation holds at most 20 custom roles', {
+        rule: '3.2.5-role-limit',
+        details: { limit: ROLE_LIMIT },
+      });
     const name = body.data.name.trim();
-    if (name.length < NAME_MIN || name.length > NAME_MAX)
+    if (name.length < 1 || name.length > NAME_MAX)
       return apiError(422, 'VALIDATION', 'Validation failed', {
-        details: [{ field: 'name', constraints: ['name must be 2 to 120 characters'] }],
+        details: [{ field: 'name', constraints: ['name must be 1 to 60 characters'] }],
       });
-    const taken = [
-      ...SYSTEM_NAMES,
-      ...customRoles.filter((role) => role.orgId === org.orgId).map((role) => role.name),
-    ].find((existing) => similarKey(existing) === similarKey(name));
+    const taken = answersBackendMe()
+      ? live.some((role) => nameKey(role.name) === nameKey(name))
+      : [...SYSTEM_NAMES, ...live.map((role) => role.name)].some(
+          (existing) => similarKey(existing) === similarKey(name),
+        );
     if (taken)
-      return apiError(409, 'DUPLICATE', 'Role name exists', {
-        details: { field: 'name', existing: { name: taken } },
-      });
-    const role = addCustomRole(org.orgId, name);
+      return apiError(
+        422,
+        'VALIDATION',
+        'The organisation already has a custom role with this name',
+        {
+          rule: '3.10.5-unique',
+        },
+      );
+    const role = addCustomRole(org.orgId, name, body.data.baseRole ?? 'VIEWER');
     db.createdByClient.set(body.data.clientUuid, role.id);
-    return ok(viewRole(role, org.callerId), 201);
+    return ok(customRow(role), 201);
   }),
 
-  // «Rolu sil» (P:10119-10120): only a created role (owner Q485 c) without users (Müzakirə 1d: refused with the count);
-  // 200 with the row.
+  // «Rolu sil» (P:10119-10120; FX3a: role.service.ts:200-235): only a created role (owner Q485 c) that no user holds,
+  // else 422 3.2.5-role-used; the per-farm mode adds the count (Müzakirə 1d, BR-10d), today's backend sends none.
+  // 200 with the role's row as it was.
   http.delete(`${customV1}/:id`, async ({ request, params }) => {
-    const org = await orgOf(request);
+    const org = await orgOf(request, true);
     if ('refused' in org) return org.refused;
     const role = customRoles.find((item) => item.id === params.id && item.orgId === org.orgId);
-    if (!role) return apiError(404, 'NOT_FOUND', 'Role not found');
-    const view = viewRole(role, org.callerId);
-    if (view.userCount > 0)
-      return apiError(422, 'VALIDATION', 'The role has users', {
-        rule: 'role-in-use',
-        details: { field: 'role', userCount: view.userCount },
+    if (!role) return apiError(404, 'NOT_FOUND', 'Custom role not found');
+    const userCount = usersOf(role, org.callerId);
+    if (userCount > 0)
+      return apiError(422, 'VALIDATION', 'A custom role a user holds is not deleted', {
+        rule: '3.2.5-role-used',
+        ...(answersBackendMe() ? {} : { details: { userCount } }),
       });
+    const row = customRow(role);
     removeCustomRole(role);
-    return ok(view);
+    return ok(row);
   }),
 ];

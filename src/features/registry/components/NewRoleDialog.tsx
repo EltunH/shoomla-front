@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { isApiError } from '@/shared/api';
 import { Field, Input, toast } from '@/shared/ui';
-import { useCreateRole } from '../api/rolesApi';
+import { roleErrorText, useCreateRole } from '../api/rolesApi';
 import { CatalogFormModal } from './CatalogFormModal';
 
 const NAME_MIN = 2;
@@ -10,8 +10,9 @@ const NAME_MAX = 120;
 
 /**
  * «Yeni rol» (prototype form `sysrole` P:16344 on the catalogue frame P:4226-4264; group RE3, owner Q458 b): one field
- * «Rol adı *», open from two characters after trimming (P:16430). A folded duplicate of any role name is the backend's
- * 409 (P:16591, `_nrmNm` P:7747), shown under the field with the typed name; the form stays. The new role sees nothing
+ * «Rol adı *», open from two characters after trimming (P:16430). A name the organisation has is the backend's 422
+ * `3.10.5-unique` (P:16591, `_nrmNm` P:7747; FX3a), shown under the field with the typed name; the form stays; the limit
+ * and a Sahib without every farm are toasts (FX3a). The new role sees nothing
  * until the Sahib opens its modules (P:16592). Escape and an outside click keep the form (live L-6 N4). With a mouse the
  * field takes the focus; a touch screen opens no keyboard (owner Q96 b, as TaraTypeForm).
  */
@@ -29,9 +30,9 @@ export function NewRoleDialog({ onClose }: { onClose: () => void }) {
         onClose();
       },
       onError: (failure) =>
-        isApiError(failure) && failure.code === 'DUPLICATE'
+        isApiError(failure) && failure.rule === '3.10.5-unique'
           ? setError(t('registry.roles.duplicate', { name: typed }))
-          : toast.error(t(errorMessageKey(failure))),
+          : toast.error(roleErrorText(failure, t)),
     });
   };
   return (

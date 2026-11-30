@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { isSystemRole, roleSchema, type Role } from '@/features/auth';
 import { apiAllPages, apiRequest, type ApiBody, type ApiSchemas } from '@/shared/api';
 import { useClientUuid } from './catalogApi';
-import { invalidateCustomRoles } from './rolesApi';
+import { CUSTOM_ROLE_BASE, invalidateCustomRoles } from './rolesApi';
 
 /** The role on each scope farm when the roles differ per farm (group RE4, owner Q486 a; AN-312, pending BR-11). */
 export type FarmRole = { farmId: string; role: string };
@@ -20,12 +20,6 @@ type UserExtras = {
   cash?:
     { farmId: string; farmName: string; canPayOut: boolean; canReceive: boolean }[] | undefined;
 };
-
-/**
- * The base role a created role goes out with (`CreateUserRequestDTO.customRoleId` «whose base role is `role`»): a role
- * the Sahib created has no base of its own (owner Q482 a, BR-10b open), so the default of MORNING_QUESTIONS Q588 is used.
- */
-const CUSTOM_ROLE_BASE = 'VIEWER' satisfies Role;
 
 /**
  * The role keys of a user write (openapi `role` + `customRoleId`, backend `cdf4568`, A C5): a created role is its base

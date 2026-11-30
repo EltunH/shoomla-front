@@ -529,7 +529,14 @@
       "copyFrom": "Hansı bağdan?",
       "copyPick": "— bağ seçin —",
       "copyText": "{{source}} bağının bütün rol icazələri {{target}} bağına köçürülür; {{target}} bağındakı indiki icazələr əvəz olunur.",
-      "copyConfirm": "Köçür"
+      "copyConfirm": "Köçür",
+      "usedNoteBare": "Bu rolda istifadəçi var — rol silinə bilməz (əvvəl istifadəçilərin rolunu dəyişin).",
+      "errors": {
+        "grant": "Bu icazə bu rola bu səviyyədə verilə bilməz.",
+        "needs": "Əvvəlcə «{{module}}» modulunu açın — bu icazə onsuz işləmir.",
+        "limit": "Yaradılmış rolların sayı həddə çatıb — yeni rol üçün birini silin.",
+        "allFarms": "Rolları yalnız bütün bağları əhatə edən Sahib dəyişə bilər."
+      }
     },
     "tabs": {
       "CUSTOMER": "Müştərilər",

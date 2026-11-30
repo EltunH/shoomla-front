@@ -69,13 +69,16 @@ async function login(email: string) {
   return { status: response.status, error: json.error, token: json.data?.accessToken };
 }
 
+/** FX3a: the answer is the role's row (`RoleResponseDTO`); the created role is its `customRole`. */
 const createRole = async (name: string) =>
   (
-    await send('sahib@shoomla.az', 'POST', '/custom-roles', {
-      clientUuid: crypto.randomUUID(),
-      name,
-    })
-  ).data as { id: string; name: string; userCount: number };
+    (
+      await send('sahib@shoomla.az', 'POST', '/custom-roles', {
+        clientUuid: crypto.randomUUID(),
+        name,
+      })
+    ).data as { customRole: { id: string; name: string } }
+  ).customRole;
 
 async function userNamed(name: string) {
   const { data } = await send('sahib@shoomla.az', 'GET', '/users?page=1&limit=100');
@@ -312,14 +315,16 @@ describe('RE4 a matrix per farm and «Başqa bağdan köçür» (RE4-1 .. RE4-8)
     await user.click(within(dialog).getByRole('button', { name: 'Rolu sil' }));
     const confirm = await screen.findByRole('dialog', { name: '«QA Rol» rolu silinsin?' });
     // After the delete, the role list answers 400 ms late: the matrix refetch drops the role's row first and the
-    // modal unmounts before the mutation settles (per-call `mutate` callbacks would never run).
+    // modal unmounts before the mutation settles (per-call `mutate` callbacks would never run). FX3a: the list is
+    // `GET /v1/roles` without a farm.
     let deleted = false;
     server.use(
       http.delete(`${v1}/custom-roles/:id`, () => {
         deleted = true;
       }),
-      http.get(`${v1}/custom-roles`, async () => {
-        if (deleted) await new Promise((resolve) => setTimeout(resolve, 400));
+      http.get(`${v1}/roles`, async ({ request }) => {
+        if (deleted && !new URL(request.url).searchParams.has('farmId'))
+          await new Promise((resolve) => setTimeout(resolve, 400));
       }),
     );
     await user.click(within(confirm).getByRole('button', { name: 'Bəli, sil' }));
@@ -430,7 +435,8 @@ describe('RE4 a role per farm in the user form and the users table (RE4-9 .. RE4
     expect(farmRole(form, 'Quba Bağı').value).toBe('VIEWER');
     await user.selectOptions(farmRole(form, 'Quba Bağı'), 'MANAGER');
     const listReads = recordRequests('GET', /\/v1\/users$/);
-    const countReads = recordRequests('GET', /\/v1\/custom-roles$/);
+    // FX3a: the role counts are the rows of `GET /v1/roles`.
+    const countReads = recordRequests('GET', /\/v1\/roles$/);
     await user.click(within(form).getByRole('button', { name: 'Yadda saxla' }));
     expect(await screen.findByText('Nigar Həsənova yeniləndi')).toBeTruthy();
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
@@ -521,8 +527,12 @@ describe('RE4 a role per farm in the user form and the users table (RE4-9 .. RE4
         })
       ).status,
     ).toBe(200);
-    const list = await send('sahib@shoomla.az', 'GET', '/custom-roles');
-    expect(list.data).toEqual([{ id: role.id, name: 'QA Rol', userCount: 2 }]);
+    // FX3a: the count is on the role's per-farm row (Müzakirə 1d).
+    const farm = await send('sahib@shoomla.az', 'GET', '/roles?farmId=f1');
+    expect((farm.data as { role: string; userCount?: number }[]).at(-1)).toMatchObject({
+      role: role.id,
+      userCount: 2,
+    });
     const { table, user } = await openMatrix();
     await waitFor(() =>
       expect(within(table).getByRole('button', { name: `${EDIT}: QA Rol` })).toBeTruthy(),
@@ -536,7 +546,7 @@ describe('RE4 a role per farm in the user form and the users table (RE4-9 .. RE4
     ).toBeTruthy();
     // Deleting is refused while a farm role holds it.
     const refused = await send('sahib@shoomla.az', 'DELETE', `/custom-roles/${role.id}`);
-    expect([refused.status, refused.error?.rule]).toEqual([422, 'role-in-use']);
+    expect([refused.status, refused.error?.rule]).toEqual([422, '3.2.5-role-used']);
   });
 });
 

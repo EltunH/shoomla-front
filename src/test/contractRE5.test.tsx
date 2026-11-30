@@ -224,7 +224,8 @@ describe('RE5 levels', () => {
       clientUuid: crypto.randomUUID(),
       name: 'QA RE5 Rol',
     });
-    const role = (created.data as { id: string }).id;
+    // FX3a: the answer is the role's row (`RoleResponseDTO`); the created role is its `customRole`.
+    const role = (created.data as { customRole: { id: string } }).customRole.id;
     await setLevel('f1', role, 'orchards', 'VIEW');
     await setLevel('f1', role, 'materials', 'FULL');
     const nigar = USERS.find((item) => item.email === 'baxis@shoomla.az')!;
