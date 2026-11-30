@@ -53,6 +53,12 @@
 
 ## RESUME HERE (next session)
 
+**Session 2026-12-01.** Pushed `9ffcc89` (+ wiki `6339593`): pre-push 3551 unit + e2e 42. Done since 2026-11-30 (2):
+FX2 new contract `ab3ae82`, e2e date fix `0bc04bc`, FX3a role editor `bb4cf8e`, FX3b `4c144b1` .. `92e2148`, irrigation
+module IR1 `da9f65e` IR2 `9da760b` IR3 `925ba2f` (bundle 670 -> 690 `54409ac`), OA7 `0301385` OA8 `275a8ba` OA10 `6ade742` OA13
+`7860685` (Phase OA complete, not pushed). Now: BW8h1 leftover (390 locators) + BW8h2 with an agent. Last Q: Q590.
+notes-sync 2026-12-01 blocked (only a macOS Chrome connected).
+
 **Session 2026-11-30 (2).** Phase OA: OA2 `38218ff` + OA2b `2a3a048`, OA3 `a260329`, OA4 `ef96ad5`, OA5 `c0b2a3b` +
 `a4264d8` (bundle split: app 660 / 670, mock 286 / 300 KB), OA6 `a53e282`, OA9 `6574d22`, OA11 `006b929`. Phase BX:
 backend `main` `cdf4568` reviewed read-only (`docs/backend/main-2026-11/`), one request document
