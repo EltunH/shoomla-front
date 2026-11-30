@@ -1,0 +1,15 @@
+f1 injected: {"today":"2026-11-30","other":"2026-11-29","added":4}
+f1 month: "2026-11"
+f1 row: {"parts":["Kamran Əliyev","Sürücü","1 gün gəlib","2 gün işdə","· 3 iş"],"box":"33,554 324x57"}
+f1 row: {"parts":["Elnur Məmmədov","Sürücü","1 gün gəlib","1 gün işdə","· 1 iş","1 gün təyinatsız"],"box":"33,611 324x60"}
+f1 row: {"parts":["Elşən Quliyev","Briqadir","1 gün gəlib","0 gün işdə","· 0 iş","1 gün təyinatsız"],"box":"33,671 324x60"}
+f1 row: {"parts":["Rauf Hüseynov","Bağban","1 gün gəlib","0 gün işdə","· 0 iş","1 gün təyinatsız"],"box":"33,731 324x60"}
+f1 overflow: false
+f2 injected: {"today":"2026-11-30","other":"2026-11-29","added":2}
+f2 month: "2026-11"
+f2 row: {"parts":["Tural Həsənov","Sürücü","1 gün gəlib","2 gün işdə","· 2 iş"],"box":"33,554 324x57"}
+f2 row: {"parts":["Vasif Məmmədov","Briqadir","1 gün gəlib","0 gün işdə","· 0 iş","1 gün təyinatsız"],"box":"33,611 324x60"}
+f2 row: {"parts":["Nərmin Testova","aylıq maaşlı","0 gün işdə","· 0 iş"],"box":"33,671 324x56"}
+f2 overflow: false
+/v1 >= 400: []
+console errors: []
