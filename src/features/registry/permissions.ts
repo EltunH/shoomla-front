@@ -1,4 +1,4 @@
-import { allows, allowsToggle, isOwner, type Access, type Role } from '@/features/auth';
+import { allows, allowsToggle, isArchived, isOwner, type Access, type Role } from '@/features/auth';
 import type { CatalogSegment } from './api/catalogApi';
 
 // UX only, mirrors backend RBAC for `registry:parties` (PLAN-registry): OWNER full, ACCOUNTANT create/update/void,
@@ -24,8 +24,9 @@ const CATALOG_WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 
 // UX only, «Tənzimləmələr» (S3 RS4a, BW4): by default only the Sahib writes; the Manager, the Accountant and the
 // Viewer read (owner Q340 b, ⑧ sources/wiki/Decisions.md:22; the backend PATCH is owner only). No toggle opens it yet
-// (owner question Q578; AN-12, AN-271).
-export const canWriteSettings = (access: Access) => isOwner(access);
+// (owner question Q578; AN-12, AN-271). An archived farm's settings are not written (owner decision 6a: the backend
+// takes only its lock date and lock notice there, which the period-lock dialog writes).
+export const canWriteSettings = (access: Access) => isOwner(access) && !isArchived(access);
 
 // UX only, a person's salary amount, pay day and the move into or out of monthly pay (W8-26, OWNER-QERARLAR-2.md:359;
 // vault `finance:salary-amounts`): «Maaşı dəyişə bilər», on for the Sahib and the Accountant by default (Q575 c); the
@@ -41,6 +42,6 @@ export function catalogPermissions(access: Access, segment?: CatalogSegment) {
   if (segment === 'categories' || segment === 'staff') return partyPermissions(access);
   return {
     canWrite: allows(access, { module: 'registry', write: true, roles: CATALOG_WRITERS }),
-    canDelete: isOwner(access),
+    canDelete: isOwner(access) && !isArchived(access),
   };
 }

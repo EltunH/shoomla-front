@@ -1,4 +1,4 @@
-import { allows, isOwner, type Access, type Role } from '@/features/auth';
+import { allows, isArchived, isOwner, type Access, type Role } from '@/features/auth';
 
 // UX only, mirrors backend RBAC for plantings (3.05 S5:46-58, PLANTINGS_SPEC 1.4): OWNER and MANAGER write plantings
 // and losses; VIEWER reads. ACCOUNTANT, AGRONOMIST and OPERATOR do not see the module (prototype matrix). Writers may delete
@@ -9,7 +9,7 @@ const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 export function plantingPermissions(access: Access) {
   return {
     canWrite: allows(access, { module: 'plantings', write: true, roles: WRITERS }),
-    // Season close / reopen: Sahib only (R-07a, Q13 a; PM:233). Manager gets 403.
-    canManageSeasons: isOwner(access),
+    // Season close / reopen: Sahib only (R-07a, Q13 a; PM:233). Manager gets 403. Not on an archived farm (owner 6a).
+    canManageSeasons: isOwner(access) && !isArchived(access),
   };
 }

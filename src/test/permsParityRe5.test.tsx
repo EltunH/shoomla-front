@@ -55,6 +55,8 @@ const BEFORE: Record<string, { nav: ModuleId[]; landing: ModuleId; rights: strin
       'fieldWork.canWriteAttendance',
       'fieldWork.canApproveAttendance',
       'finance.canWrite',
+      // FX3b (owner 6a): the settlement part of `canWrite`, equal to it on an active farm.
+      'finance.canSettle',
       'finance.canPayWages',
       'finance.canLock',
       'finance.canCloseShipment',
@@ -95,6 +97,8 @@ const BEFORE: Record<string, { nav: ModuleId[]; landing: ModuleId; rights: strin
       'fieldWork.readsStaff',
       'fieldWork.seesMoney',
       'finance.canWrite',
+      // FX3b (owner 6a): the settlement part of `canWrite`, equal to it on an active farm.
+      'finance.canSettle',
       'finance.canPayWages',
       'materials.seesMoney',
       'parties.canWrite',

@@ -89,8 +89,8 @@ function DueCard({
 }: DueCardProps) {
   const { t } = useTranslation();
   // Gate G-1: the salary rows are SALARIES READ (Sahib, Mühasib; AN-126), so «Təsdiqlə» needs finance write, like the
-  // Məsrəf banner (OQ-25 a).
-  const { canWrite } = useFinancePermissions();
+  // Məsrəf banner (OQ-25 a). The salary calculation and a payment settle: an archived farm takes them (owner 6a).
+  const { canSettle } = useFinancePermissions();
   const [salary, setSalary] = useState<{ farmId: string; month: string } | null>(null);
   const [payee, setPayee] = useState<PaymentPayee | null>(null);
   return (
@@ -142,7 +142,7 @@ function DueCard({
           <span className="flex-none text-control font-bold text-warning-strong tnum">
             {formatMoney(group.amount)}
           </span>
-          {canWrite && (
+          {canSettle && (
             <button
               type="button"
               onClick={() => setSalary({ farmId: group.farmId, month: group.month })}

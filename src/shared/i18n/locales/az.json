@@ -36,6 +36,7 @@
       "unavailable": "Server müvəqqəti məşğuldur — bir az sonra yenidən cəhd edin.",
       "forbidden": "Bu əməliyyat üçün icazəniz yoxdur.",
       "noCashPermission": "Seçilən şəxsin bu kassa əməliyyatı üçün icazəsi yoxdur — icazəli şəxsi seçin.",
+      "archivedFarm": "Bu bağ arxivdədir — yalnız hesablaşma yazıları qəbul olunur (ödəniş, kassa əməliyyatı, ləğv, maaş, dövr kilidi).",
       "notFound": "Qeyd tapılmadı.",
       "stale": "Qeyd başqa istifadəçi tərəfindən dəyişdirilib — siyahını yeniləyib yenidən cəhd edin.",
       "lastOwner": "Son aktiv Sahibin rolu endirilə və ya hesabı deaktiv edilə bilməz.",
@@ -140,6 +141,7 @@
     "allFarmsKind": "Təşkilat",
     "farmKind": "Bağ",
     "archivedFarm": "arxiv",
+    "archivedFarmNotice": "Bu bağ arxivdədir — yalnız baxış. Burada yalnız hesablaşma yazılır: ödənişlər, kassa əməliyyatları, ləğvlər, maaş hesablanması və dövr kilidi.",
     "farmSwitcher": "Bağ seçimi",
     "farmCreate": {
       "open": "Yeni bağ yarat",

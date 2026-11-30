@@ -36,6 +36,7 @@
       "unavailable": "The server is busy — please try again in a moment.",
       "forbidden": "You do not have permission for this action.",
       "noCashPermission": "The chosen person may not do this cash operation — pick a permitted person.",
+      "archivedFarm": "This orchard is archived — it takes settlement only (payments, cash operations, voids, salaries, the period lock).",
       "notFound": "Record not found.",
       "stale": "Someone else changed this record — refresh the list and try again.",
       "lastOwner": "The last active Owner cannot be demoted or deactivated.",
@@ -140,6 +141,7 @@
     "allFarmsKind": "Organisation",
     "farmKind": "Orchard",
     "archivedFarm": "archived",
+    "archivedFarmNotice": "This orchard is archived — view only. Only settlement is written here: payments, cash operations, voids, the salary calculation and the period lock.",
     "farmSwitcher": "Select orchard",
     "farmCreate": {
       "open": "Create a new orchard",

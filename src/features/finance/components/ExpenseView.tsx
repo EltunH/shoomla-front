@@ -22,7 +22,8 @@ import { VoidExpenseDialog } from './VoidExpenseDialog';
  */
 export function ExpenseView({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
-  const { canWrite } = financePermissions(useAccess());
+  // Paying and the salary calculation settle: an archived farm takes them (owner decision 6a).
+  const { canSettle: canWrite } = financePermissions(useAccess());
   const [filters, setFilters] = useState<ExpenseFilters>(EMPTY_FILTERS);
   const [payableLimit, setPayableLimit] = useState(EXPENSE_FIRST);
   const [restLimit, setRestLimit] = useState(EXPENSE_FIRST);

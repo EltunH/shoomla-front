@@ -2,7 +2,7 @@ import { Pencil, Sprout, Trash2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate } from 'react-router';
-import { levelIn } from '@/features/auth';
+import { isArchived, levelIn } from '@/features/auth';
 import {
   termVars,
   useAccess,
@@ -398,7 +398,8 @@ export function ParcelDetailView({
       scope={farm ? [farm] : farms}
       parcelId={parcelId}
       roleCanWrite={canWrite}
-      isViewOnly={levelIn(access, 'orchards') === 'view' || !canWrite}
+      // On an archived farm the shell's notice gives the reason (owner decision 6a), not the role.
+      isViewOnly={(levelIn(access, 'orchards') === 'view' || !canWrite) && !isArchived(access)}
       plantings={plantings}
       fieldMaterials={fieldMaterials}
       rowMaterials={rowMaterials}

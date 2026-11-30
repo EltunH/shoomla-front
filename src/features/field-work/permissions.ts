@@ -1,4 +1,12 @@
-import { allows, allowsToggle, isOwner, type Access, type Role } from '@/features/auth';
+import {
+  allows,
+  allowsToggle,
+  isArchived,
+  isOwner,
+  settling,
+  type Access,
+  type Role,
+} from '@/features/auth';
 
 // UX only, mirrors backend RBAC for field work (3.06 S6:50-62, PLAN-field-work F-o, F-12). The backend enforces it. The
 // role lists are the rules at the default levels; the farm's levels and «əlavə icazə» toggles narrow or widen them
@@ -15,8 +23,11 @@ export function fieldWorkPermissions(access: Access) {
     /** Morning plan and evening «Tamamla»: Operator completes any pending line of its farm (D26⑤). */
     canPlan: plans,
     canComplete: plans,
-    /** Cancel of a pending line: «Planı ləğv edə bilər» (owner Q461 a; FW-19, P:11049; backend AN-185, BR-17). */
-    canCancel: allowsToggle(access, 'fieldWork.CANCEL_PLAN'),
+    /**
+     * Cancel of a pending line: «Planı ləğv edə bilər» (owner Q461 a; FW-19, P:11049; backend AN-185, BR-17); an
+     * archived farm's pending work too (owner decision 6a, `POST /work-entries/:id/cancel` takes it).
+     */
+    canCancel: allowsToggle(settling(access), 'fieldWork.CANCEL_PLAN'),
     /** Water fact written or corrected from the detail: Sahib and Menecer (owner Q30 b; prototype S M O, P:8588 + P:15315). */
     canWriteWater: allows(access, { module: 'fieldWork', write: true, roles: MANAGERS }),
     /** PHI harvest lot «Partiya həll edildi» / «Geri al»: «PHI-ni bağlaya bilər» (owner Q37 b, BR-16; P:15306). */
@@ -34,7 +45,7 @@ export function fieldWorkPermissions(access: Access) {
     seesMoney: allowsToggle(access, 'finance.SEE_MONEY'),
     /** Daily attendance record: written by S M O (briqadir, PF F-w). */
     canWriteAttendance: plans,
-    /** PENDING -> CONFIRMED: Sahib only (PF F-u). */
-    canApproveAttendance: isOwner(access),
+    /** PENDING -> CONFIRMED: Sahib only (PF F-u); not on an archived farm (owner decision 6a). */
+    canApproveAttendance: isOwner(access) && !isArchived(access),
   };
 }

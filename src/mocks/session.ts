@@ -124,10 +124,36 @@ const MODULE_OF: readonly [RegExp, ModuleId][] = [
   ],
 ];
 
-const moduleOf = (request: Request) => {
-  const path = new URL(request.url).pathname.replace(/^.*?(\/v1\/)/, '$1');
-  return MODULE_OF.find(([pattern]) => pattern.test(path))?.[1] ?? null;
-};
+const pathOf = (request: Request) => new URL(request.url).pathname.replace(/^.*?(\/v1\/)/, '$1');
+
+const moduleOf = (request: Request) =>
+  MODULE_OF.find(([pattern]) => pattern.test(pathOf(request)))?.[1] ?? null;
+
+/**
+ * The writes an archived farm still takes (owner decision 6a; BE `@AllowsArchivedFarm`, pinned by
+ * test/land/archived-farm.spec.ts:21-43): settlement, its own rename and the period lock. The mock's own dry runs
+ * (`…/preview`, BR-08) write nothing and pass too.
+ */
+const ARCHIVED_WRITES: readonly (readonly [method: string, path: RegExp])[] = [
+  ['PATCH', /^\/v1\/farms\/[^/]+$/],
+  ['POST', /^\/v1\/payments(\/wages|\/employees)?$/],
+  ['POST', /^\/v1\/payments\/[^/]+\/cancel$/],
+  ['POST', /^\/v1\/cash-operations$/],
+  ['POST', /^\/v1\/cash-operations\/[^/]+\/cancel$/],
+  ['POST', /^\/v1\/finance\/(events|opening-balances|damage-entries)\/[^/]+\/cancel$/],
+  ['POST', /^\/v1\/(purchases|fuel-moves)\/[^/]+\/void$/],
+  ['POST', /^\/v1\/finance\/salaries\/calculate$/],
+  ['POST', /^\/v1\/work-entries\/[^/]+\/cancel$/],
+  ['PUT', /^\/v1\/farm-settings\/(lock-date|lock-notice)$/],
+  ['POST', /\/preview$/],
+];
+
+const takesArchived = (request: Request) =>
+  ARCHIVED_WRITES.some(([method, path]) => request.method === method && path.test(pathOf(request)));
+
+/** Whether a farm of the demo organisations is archived (its status on the session farms, as `/me` sends it). */
+const isArchivedFarm = (farmId: string) =>
+  USERS.some((user) => user.farms.some((farm) => farm.id === farmId && farm.status === 'ARCHIVED'));
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null;
@@ -218,6 +244,12 @@ export async function guard(
         ? passed.length === farms.length
         : passed.length > 0;
   if (!isAllowed) return apiError(403, 'FORBIDDEN_SCOPE', 'Not allowed on this farm');
+  if (write && farmId && isArchivedFarm(farmId) && !takesArchived(request)) {
+    return apiError(422, 'VALIDATION', 'The farm is archived: it takes settlement only', {
+      rule: 'F09-1',
+      details: { field: 'farmId' },
+    });
+  }
   const roles = [...new Set(farms.map((id) => roleOn(user, id)))];
   settled.set(request, {
     farmId,

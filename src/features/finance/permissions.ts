@@ -1,4 +1,12 @@
-import { allows, allowsToggle, isOwner, type Access, type Role } from '@/features/auth';
+import {
+  allows,
+  allowsToggle,
+  isArchived,
+  isOwner,
+  settling,
+  type Access,
+  type Role,
+} from '@/features/auth';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 
 // UX only, mirrors backend RBAC for finance (FINANCE_SPEC 1.4; S8:52-68, S9:40-57, S16:165). The backend enforces it.
@@ -8,21 +16,28 @@ const WAGE_PAYERS: readonly Role[] = ['OWNER', 'ACCOUNTANT', 'MANAGER'];
 
 export function financePermissions(access: Access) {
   const owner = isOwner(access);
+  // An archived farm takes settlement only (owner decision 6a): the rights below that read `settling` stay there.
+  const ownerWrites = owner && !isArchived(access);
   return {
     /** Events, sales, cash operations, payments, voids, salaries: Sahib and Mühasib. */
     canWrite: allows(access, { module: 'finance', write: true, roles: WRITERS }),
-    /** Menecer pays wage and employee debts only (`finance:wage-payments`, AC-7, owner Q3). */
-    canPayWages: allows(access, { module: 'finance', write: true, roles: WAGE_PAYERS }),
-    /** Period lock and its reopening: Sahib only (S16:166). */
+    /**
+     * The settlement part of `canWrite` (payments, cash operations, their cancel, the void of a record, the salary
+     * calculation): on an archived farm too (owner decision 6a; BE `@AllowsArchivedFarm`).
+     */
+    canSettle: allows(settling(access), { module: 'finance', write: true, roles: WRITERS }),
+    /** Menecer pays wage and employee debts only (`finance:wage-payments`, AC-7, owner Q3); a payment settles (6a). */
+    canPayWages: allows(settling(access), { module: 'finance', write: true, roles: WAGE_PAYERS }),
+    /** Period lock and its reopening: Sahib only (S16:166); an archived farm's too (6a, `PUT …/lock-date`). */
     canLock: owner,
     /** «Dövrü bağlaya bilər»: the lock moved forward only, by the role on the farm (owner Q489 a; BR-10). */
     canLockForward: allowsToggle(access, 'finance.LOCK_PERIOD'),
     /** Close / reopen a load (Göndərmə): Sahib only, like the lots (R-42, P:16019). */
-    canCloseShipment: owner,
+    canCloseShipment: ownerWrites,
     /** Close / reopen a storage lot (R-42, P:12242). */
-    canCloseLot: owner,
+    canCloseLot: ownerWrites,
     /** «İlkin sərmayə»: Sahib only (N2, P:10807). */
-    canEditCapital: owner,
+    canEditCapital: ownerWrites,
   };
 }
 
@@ -36,6 +51,7 @@ export function useFinancePermissions() {
   if (!isAllFarms) return rights;
   return {
     canWrite: false,
+    canSettle: false,
     canPayWages: false,
     canLock: false,
     canLockForward: false,

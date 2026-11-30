@@ -2,6 +2,7 @@ import { ClipboardCheck, FileInput, FileOutput, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { isArchived } from '@/features/auth';
 import { ExportDrawer } from '@/features/exports';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { farmScopeQuery } from '@/shared/api';
@@ -155,7 +156,10 @@ export function MaterialsView() {
           </>
         }
       />
-      {!permissions.canWrite && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
+      {/* On an archived farm the shell's notice gives the reason (owner decision 6a), not the role. */}
+      {!permissions.canWrite && !isArchived(access) && (
+        <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>
+      )}
       <div className="mb-[14px] flex flex-wrap items-center gap-[10px]">
         <div className="inline-flex overflow-hidden rounded-[10px] border border-border bg-surface">
           <button

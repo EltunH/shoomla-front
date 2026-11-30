@@ -2,6 +2,7 @@ import { Eye, X } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { settling } from '@/features/auth';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { materialPermissions } from '@/features/materials';
 import { cn } from '@/shared/lib/cn';
@@ -175,14 +176,14 @@ export function ExpenseRowActions({
 }) {
   const { t } = useTranslation();
   const access = useAccess();
-  const { canWrite } = useFinancePermissions();
+  const { canSettle } = useFinancePermissions();
   const { isAllFarms } = useSelectedFarm();
-  // A purchase is voided in its orchard too (OQ-2 c).
-  const canVoidPurchase = materialPermissions(access).canWrite && !isAllFarms;
+  // A purchase is voided in its orchard too (OQ-2 c). A void settles: an archived farm takes it (owner decision 6a).
+  const canVoidPurchase = materialPermissions(settling(access)).canWrite && !isAllFarms;
   const canVoid =
     row.state !== 'VOID' &&
     row.source !== 'FIELD_WORK' &&
-    (row.source === 'PURCHASE' ? canVoidPurchase && row.sourceId !== null : canWrite);
+    (row.source === 'PURCHASE' ? canVoidPurchase && row.sourceId !== null : canSettle);
   const isOwed = (row.state === 'OWED' || row.state === 'PARTIAL') && row.remaining > 0;
   return (
     // The cell keeps its clicks (and those of the dialogs it opens) from opening the row.

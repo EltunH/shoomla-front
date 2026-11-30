@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { PARTY_TABS } from '@/shared/config/routes';
+import { isArchived, settling } from '@/features/auth';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { saveText } from '@/shared/lib/saveText';
@@ -38,10 +39,11 @@ export function PartiesView({ type }: { type: PartyType }) {
   const [isImportOpen, setIsImportOpen] = useState(false);
   const exporting = useInFlight();
 
-  const { canWrite: roleCanWrite, canDelete: roleCanDelete } = partyPermissions(access);
+  // The role's rights; the farm decides below: «Bütün bağlar» and an archived farm are view only (owner OQ-2 c, 6a).
+  const { canWrite: roleCanWrite, canDelete: roleCanDelete } = partyPermissions(settling(access));
   // "All orchards" is view-only: parties belong to one orchard (REGISTRY_SPEC.md 2.6).
-  const canWrite = roleCanWrite && farmId !== null;
-  const canDelete = roleCanDelete && farmId !== null;
+  const canWrite = roleCanWrite && farmId !== null && !isArchived(access);
+  const canDelete = roleCanDelete && farmId !== null && !isArchived(access);
   // The banner follows the parties RBAC, not the nav matrix: the Accountant writes parties (G-17).
   const isViewOnlyRole = !roleCanWrite;
   const total = query.data?.pages[0]?.meta.total;

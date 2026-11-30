@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { levelIn } from '@/features/auth';
+import { isArchived, levelIn } from '@/features/auth';
 import { termVars, useAccess, useSelectedFarm, useTerm } from '@/features/farm-scope';
 import { Callout } from '@/shared/ui';
 import { landPermissions } from '../permissions';
@@ -24,7 +24,9 @@ export function LandView() {
   const { canWrite: roleCanWrite } = landPermissions(access);
   // A parcel is written inside one orchard.
   const canWrite = roleCanWrite && farmId !== null;
-  const isViewOnly = levelIn(access, 'orchards') === 'view' || !roleCanWrite;
+  // On an archived farm the shell's notice gives the reason (owner decision 6a), not the role.
+  const isViewOnly =
+    (levelIn(access, 'orchards') === 'view' || !roleCanWrite) && !isArchived(access);
   const create = useCreateParcelWizard(farmId);
   const onCreate = canWrite ? create.open : undefined;
   const scope = farm ? [farm] : farms;

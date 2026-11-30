@@ -97,6 +97,11 @@ export type FarmAccess = {
   role: string;
   modules: Record<ModuleId, AccessLevel>;
   toggles: readonly string[];
+  /**
+   * The farm is archived: it takes settlement writes only (owner decision 6a, 2026-11-30; BE farm-scope.guard.ts:90-99,
+   * 422 F09-1). Every write and toggle is off on it, deny by default; the settlement rights read `settling(access)`.
+   */
+  archived?: true;
 };
 
 /** The farms a screen covers: the header farm, or every farm of the caller under «Bütün bağlar». */
@@ -234,10 +239,27 @@ export function accessOf(
   user: Pick<CurrentUser, 'role' | 'farms' | 'permissions'>,
   farmId: string | null,
 ): Access {
-  if (user.role === 'OWNER') return [defaultAccess('OWNER', farmId ?? 'all')];
+  // An archived farm's entry is marked (owner decision 6a): `/me` `farms` carries the status.
+  const marked = (entry: FarmAccess): FarmAccess =>
+    user.farms.some((farm) => farm.id === entry.farmId && farm.status === 'ARCHIVED')
+      ? { ...entry, archived: true }
+      : entry;
+  if (user.role === 'OWNER') return [marked(defaultAccess('OWNER', farmId ?? 'all'))];
   const all = user.permissions ?? user.farms.map((farm) => defaultAccess(user.role, farm.id));
-  return farmId === null ? all : all.filter((entry) => entry.farmId === farmId);
+  return (farmId === null ? all : all.filter((entry) => entry.farmId === farmId)).map(marked);
 }
+
+/** Whether the screen's farm is archived (owner decision 6a): view only, settlement aside. */
+export const isArchived = (access: Access) => access.some((entry) => entry.archived === true);
+
+/**
+ * The rights of the settlement writes an archived farm still takes (owner decision 6a; the backend's
+ * `@AllowsArchivedFarm` list, test/land/archived-farm.spec.ts:21-43): payments, cash operations and their cancel, the
+ * cancel / void of an old record, the salary calculation, the cancel of pending work, the Sahib's lock date. The caller
+ * opts in per right, as each backend route does.
+ */
+export const settling = (access: Access): Access =>
+  access.map(({ archived: _archived, ...entry }) => entry);
 
 const RANK = { none: 0, view: 1, full: 2 } as const;
 
@@ -260,6 +282,8 @@ export type Rule = { module: ModuleId; write: boolean; roles: readonly Role[] };
  * rights the other roles hold at that level by default: «Tam» their writes, «Baxır» / «Tam» their reads.
  */
 export function allowsOn(entry: FarmAccess, { module, write, roles }: Rule) {
+  // An archived farm takes no write unless the caller opted in with `settling` (owner decision 6a).
+  if (write && entry.archived) return false;
   const base = hasRole(roles, entry.role);
   if (entry.role === 'OWNER') return base;
   const now = RANK[entry.modules[module]];
@@ -289,9 +313,11 @@ export const allows = (access: Access, rule: Rule) =>
  * the Tam rule is the backend's, it turns a `requiresFull` toggle off below Tam).
  */
 export const toggleOn = (entry: FarmAccess, toggle: ToggleId) =>
-  entry.role === 'OWNER' ||
-  (entry.toggles.includes(toggle) &&
-    (toggle === 'finance.SEE_MONEY' || entry.modules[toggle.split('.')[0] as ModuleId] !== N));
+  // On an archived farm only the money read stays (owner decision 6a); a settlement toggle reads `settling`.
+  (!entry.archived || toggle === 'finance.SEE_MONEY') &&
+  (entry.role === 'OWNER' ||
+    (entry.toggles.includes(toggle) &&
+      (toggle === 'finance.SEE_MONEY' || entry.modules[toggle.split('.')[0] as ModuleId] !== N)));
 
 /** A toggle on every covered farm. */
 export const allowsToggle = (access: Access, toggle: ToggleId) =>

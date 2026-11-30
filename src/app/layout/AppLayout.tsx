@@ -3,7 +3,7 @@ import { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router';
 import { RequireAuth } from '@/features/auth';
-import { useRereadOnFarmSwitch } from '@/features/farm-scope';
+import { ArchivedFarmNotice, useRereadOnFarmSwitch } from '@/features/farm-scope';
 import { ListSkeleton } from '@/shared/ui';
 import { cn } from '@/shared/lib/cn';
 import { SidebarNav } from './SidebarNav';
@@ -52,6 +52,7 @@ function Shell() {
           <SidebarNav onNavigate={() => undefined} isCollapsed={isCollapsed} />
         </aside>
         <main className="min-w-0 flex-1 px-[14px] pt-4 pb-[88px] md:px-[30px] md:pt-[26px] md:pb-[60px]">
+          <ArchivedFarmNotice />
           <Suspense fallback={<ListSkeleton />}>
             <Outlet />
           </Suspense>

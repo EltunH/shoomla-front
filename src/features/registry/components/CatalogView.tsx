@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
+import { isArchived, settling } from '@/features/auth';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { Button, Callout, Card, PageHeader, SearchInput } from '@/shared/ui';
 import { useCatalogListQuery } from '../api/catalogApi';
@@ -45,13 +46,15 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
     if (target && tab.detail) setDialog({ kind: 'detail', row: target });
   }
 
+  // The role's rights; the farm decides below.
   const { canWrite: roleCanWrite, canDelete: roleCanDelete } = catalogPermissions(
-    access,
+    settling(access),
     tab.segment,
   );
   const isAllFarms = farm === null;
-  // «Bütün bağlar» is view only on every catalogue tab, units too (owner OQ-2 c; Q200 a, planned).
-  const canWrite = roleCanWrite && !isAllFarms;
+  // «Bütün bağlar» is view only on every catalogue tab, units too (owner OQ-2 c; Q200 a, planned); so is an archived
+  // farm (owner decision 6a: the backend refuses its catalogue writes, F09-1).
+  const canWrite = roleCanWrite && !isAllFarms && !isArchived(access);
   const canDelete = roleCanDelete && canWrite;
   // A writer in «Bütün bağlar» still sees which rows are off, as text; a read role sees the base columns (P:9756).
   const writeMode: StatusMode = canWrite ? 'switch' : roleCanWrite ? 'text' : 'none';

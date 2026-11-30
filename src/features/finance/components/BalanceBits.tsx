@@ -81,7 +81,8 @@ export function PayButton({
   const can = useFinancePermissions();
   const isWage = payee.partyType === 'WORKER';
   const isPayroll = isWage || payee.partyType === 'EMPLOYEE';
-  if (!(can.canWrite || (can.canPayWages && isPayroll))) return null;
+  // A payment settles: an archived farm takes it too (owner decision 6a).
+  if (!(can.canSettle || (can.canPayWages && isPayroll))) return null;
   // A wage debt is only paid out (`/payments/wages`, AC-7): taking a crew's advance back has no endpoint (AN-118).
   if (isWage && payee.direction === 'IN') return null;
   return (

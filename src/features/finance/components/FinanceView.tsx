@@ -102,6 +102,8 @@ export function FinanceView() {
   const [params, setParams] = useSearchParams();
   const tab = toFinanceTab(params.get('tab'));
   const primary = PRIMARY[tab];
+  // A cash operation settles: an archived farm takes it (owner decision 6a); the other tabs' forms do not.
+  const canWriteTab = tab === 'cash' ? permissions.canSettle : permissions.canWrite;
   // One drawer at a time: «Sahibkar qoyuluşu yaz» swaps the money drawer for a prefilled kassa one (P:15606).
   const [drawer, setDrawer] = useState<
     | { kind: 'cash'; topUp?: TopUp; returnOf?: InterFarmPair }
@@ -173,7 +175,9 @@ export function FinanceView() {
           farmId={farmId}
           canCount={permissions.canWrite}
           onReturn={
-            permissions.canWrite ? (pair) => setDrawer({ kind: 'cash', returnOf: pair }) : undefined
+            permissions.canSettle
+              ? (pair) => setDrawer({ kind: 'cash', returnOf: pair })
+              : undefined
           }
         />
       );
@@ -240,13 +244,13 @@ export function FinanceView() {
               <FileOutput aria-hidden className="size-[15px]" />
               {t('finance.export')}
             </Button>
-            {permissions.canWrite && primary && LIVE.has(tab) && (
+            {canWriteTab && primary && LIVE.has(tab) && (
               <Button size="page" onClick={() => setDrawer({ kind: DRAWER_OF[tab] ?? 'expense' })}>
                 <Plus aria-hidden className="size-[15px]" />
                 {t(primary)}
               </Button>
             )}
-            {permissions.canWrite && primary && !LIVE.has(tab) && (
+            {canWriteTab && primary && !LIVE.has(tab) && (
               // Each sub-tab's form comes with its sub-phase (FINANCE_SPEC 8).
               <ComingSoon className="*:flex-1">
                 <Button size="page" disabled>

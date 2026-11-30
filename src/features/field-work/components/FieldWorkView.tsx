@@ -1,7 +1,7 @@
 import { FileInput, FileOutput, Plus } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { accessOf, levelIn, useCurrentUser } from '@/features/auth';
+import { accessOf, isArchived, levelIn, useCurrentUser } from '@/features/auth';
 import { ExportDrawer } from '@/features/exports';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
@@ -358,7 +358,9 @@ export function FieldWorkView() {
   const tab: Tab = journalView.tab;
   const setTab = (next: Tab) => setJournalView({ tab: next });
   const canPlan = permissions.canPlan;
-  const isViewOnly = levelIn(access, 'fieldWork') === 'view' || !rolePermissions.canPlan;
+  // On an archived farm the shell's notice gives the reason (owner decision 6a), not the role.
+  const isViewOnly =
+    (levelIn(access, 'fieldWork') === 'view' || !rolePermissions.canPlan) && !isArchived(access);
 
   return (
     <>

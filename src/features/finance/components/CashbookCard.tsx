@@ -39,8 +39,9 @@ export function CashbookCard({ farmId }: { farmId: string | null }) {
   const [kind, setKind] = useState<CashbookKind | null>(null);
   const [open, setOpen] = useState<CashbookRow | null>(null);
   const [voiding, setVoiding] = useState<CashbookRow | null>(null);
-  // Voids are Sahib and Mühasib (FN-5); a Menecer wage receipt is voided by them too (backend RBAC).
-  const { canWrite } = useFinancePermissions();
+  // Voids are Sahib and Mühasib (FN-5); a Menecer wage receipt is voided by them too (backend RBAC). A void settles:
+  // an archived farm takes it too (owner decision 6a).
+  const { canSettle } = useFinancePermissions();
   const q = useDebouncedValue(search.trim(), 300);
   const book = useCashbookQuery(farmId, { q, kind });
   const sum = useCashbookSummaryQuery(farmId, { q, kind });
@@ -155,7 +156,7 @@ export function CashbookCard({ farmId }: { farmId: string | null }) {
                     row={row}
                     onOpen={() => setOpen(row)}
                     onVoid={
-                      canWrite &&
+                      canSettle &&
                       (row.paymentId ?? row.cashOperationId) &&
                       row.status === 'CONFIRMED'
                         ? () => setVoiding(row)

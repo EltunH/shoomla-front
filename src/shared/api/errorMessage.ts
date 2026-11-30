@@ -20,6 +20,8 @@ export function errorMessageKey(error: unknown): ParseKeys {
   // R-53: the named payer / receiver has no cash grant (403, not a missing right of the signed-in user).
   if (error.code === 'FORBIDDEN_SCOPE' && error.rule === 'R-53')
     return 'common.errors.noCashPermission';
+  // F09-1: a write on an archived farm, which takes settlement only (owner decision 6a; BE archived-farm.helper.ts).
+  if (error.code === 'VALIDATION' && error.rule === 'F09-1') return 'common.errors.archivedFarm';
   return MESSAGE_BY_CODE[error.code] ?? 'common.errors.generic';
 }
 

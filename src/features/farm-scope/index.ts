@@ -17,6 +17,7 @@ export {
   type LockNotice,
   type LockOpenItems,
 } from './api/farmSettings';
+export { ArchivedFarmNotice } from './components/ArchivedFarmNotice';
 export { FarmSwitcher } from './components/FarmSwitcher';
 export { RequireModule } from './components/RequireModule';
 export {

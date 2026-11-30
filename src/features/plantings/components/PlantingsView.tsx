@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { productName, varietyChipName } from '@/features/registry';
 import { useSearchParams } from 'react-router';
-import { levelIn } from '@/features/auth';
+import { isArchived, levelIn } from '@/features/auth';
 import {
   allParcelsQueryOptions,
   parcelLabelOf,
@@ -475,7 +475,9 @@ export function PlantingsView() {
   const { canWrite: roleCanWrite, canManageSeasons } = plantingPermissions(access);
   // Plantings belong to one orchard's parcels; "all orchards" is read-only, like land.
   const canWrite = roleCanWrite && farmId !== null;
-  const isViewOnly = levelIn(access, 'plantings') === 'view' || !roleCanWrite;
+  // On an archived farm the shell's notice gives the reason (owner decision 6a), not the role.
+  const isViewOnly =
+    (levelIn(access, 'plantings') === 'view' || !roleCanWrite) && !isArchived(access);
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(new Set());
   // After a save the record is expanded; no panel opens, so it shows where its kvartal panel is open (P:13544, gate G-1).
   const drawer = usePlantingDrawer(farmId, (planting) =>

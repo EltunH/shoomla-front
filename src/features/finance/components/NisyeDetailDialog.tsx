@@ -24,10 +24,11 @@ export function NisyeDetailDialog({
   onPay: (sale: ExpenseDetail) => void;
 }) {
   const { t } = useTranslation();
-  const { canWrite } = useFinancePermissions();
+  // A collection settles: an archived farm takes it too (owner decision 6a).
+  const { canSettle } = useFinancePermissions();
   const detail = useExpenseDetailQuery(saleId);
   const data = detail.data;
-  const canPay = canWrite && (data?.remaining ?? 0) > 0;
+  const canPay = canSettle && (data?.remaining ?? 0) > 0;
 
   return (
     <Modal
