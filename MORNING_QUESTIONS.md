@@ -3290,3 +3290,19 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - 5 su düzəlişi: a — yalnız Sahib və Menecer (Q30 b, BR-45).
 - 6 arxiv bağ: a — yalnız hesablaşma yazıları (backend §54.4, 422 `F09-1`); frontend də belə qurulur.
 - 7 suvarmanı oxumaq: a — backend kimi, «Sahə işləri» oxusu olmadan suvarma yoxdur.
+
+## FX2 su faktı — 2026-11-30
+
+### Q587 - Göl oxusu alınmayanda suvarma / fertiqasiya «Tamamla» (Q584-ün yenidən qərarı, Q538 b ilə)
+
+- Kontekst: Q538 b (2026-11-30) və backend `main` `cdf4568` su faktını tamamlamanın içinə alır: hər WATER qrupu işində
+  `waterHoursMilli` (1 .. 24000) və `waterLakeId` açarı məcburidir, `null` = «Göl yoxdur», yoxdursa 422 `3.6.5-water`
+  (`work-completion.service.ts:1148-1167`; `docs/backend/main-2026-11/bx1-b-fieldwork.md` C1, C5). Q584 a (2026-11-22)
+  göl oxusu alınmayanda işi susuz tamamlamağa icazə verirdi; indi real backend susuz tamamlamanı rədd edir, `null`
+  göndərmək isə «göl yoxdur» kimi səhv yazılardı.
+- a) göl oxusu alınmayanda su bloku xəta mətni və «Yenidən cəhd et» göstərir, «Tamamla» bu işdə bağlı qalır (başqa
+  sahələr yazılı qalır); göllər gələn kimi açılır; b) «Göl yoxdur» (`null`) ilə tamamlamaq (gölün qalığı səhv olur);
+  c) Q584 a kimi susuz tamamlamaq (real backend 422 verir).
+- Tövsiyəm: a (yalnız düzgün fakt yazılır; b və c ya səhv məlumat, ya rədd verir) [Ehtimal]. Default: a. Built: hələ
+  yox (FX2 bununla qurulacaq).
+- Cavab:
