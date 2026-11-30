@@ -2695,6 +2695,7 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
 - Tövsiyəm: a (iş və onun maaşı su faktına görə heç vaxt itmir; Q526 a ilə eyni qismən saxlama yolu; b bütöv iş qrupunu
   bağlayır, c sizin məcburi saydığınız sahəni gizlədir). Built: a (BW8g3, 2026-11-21).
 - Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — su faktı (`water {lakeId, hoursMilli}`) tamamlamanın içində gedir, ayrıca PUT yalnız Sahib / Menecer düzəlişi üçün; BR-45. Qurulmuş kod dəyişir (OA12; Q584 bununla yenidən baxılır).
+- Built: b (FX2, 2026-11-30)
 - Cavab:
 
 ### Q539 - Jurnalın backend-də olmayan süzgəcləri (`keepPending`, `phi`, bir neçə kvartal) və sıra
@@ -3305,4 +3306,21 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
   c) Q584 a kimi susuz tamamlamaq (real backend 422 verir).
 - Tövsiyəm: a (yalnız düzgün fakt yazılır; b və c ya səhv məlumat, ya rədd verir) [Ehtimal]. Default: a. Built: hələ
   yox (FX2 bununla qurulacaq).
+- Built: a (FX2, 2026-11-30)
+- Cavab:
+
+### Q588 - Sahibin yaratdığı rolu istifadəçiyə verəndə hansı əsas rol göndərilir (FX2)
+
+- Kontekst: backend `main` `cdf4568` istifadəçidə rolu iki açarla saxlayır: `role` (altı sistem rolundan biri) və
+  `customRoleId` (yaradılmış rol); `customRoleId` göndəriləndə `role` həmin yaradılmış rolun əsas rolu olmalıdır, yoxsa
+  422 `3.2.5-custom-role` (openapi `CreateUserRequestDTO.customRoleId`; `docs/backend/main-2026-11/bx1-a-core.md` C5).
+  Sizin Q482 a: yaradılmış rol əsas rolsuz, hər yerdə «Görmür» ilə başlayır (BR-10b, qərar #2, 2026-11-30); ona görə
+  proqramda yaradılmış rolun əsas rolu yoxdur. FX2 istifadəçi formasını backend açarlarına keçirdi: ekran eyni qalır,
+  yaradılmış rol seçiləndə `customRoleId` = rolun id-si gedir, `role` üçün isə bir dəyər lazımdır.
+- a) `role` = Baxış (`VIEWER`, ən az hüquqlu sistem rolu; istifadəçinin hüquqları yenə də yaradılmış rolun matrisidir);
+  b) BR-10b cavabına qədər yaradılmış rolu istifadəçiyə vermək bağlıdır; c) yaradılmış rol yaradılanda Sahib əsas rolu da
+  seçir (Q482 a dəyişir).
+- Tövsiyəm: a (ekran və axın dəyişmir; BR-10b cavabında backend əsassız rolun istifadəçisinə hansı `role`-u gözlədiyini
+  deyəndə bir sabit dəyişir) [Ehtimal]. Default: a. Built: a (FX2, 2026-11-30;
+  `src/features/registry/api/usersApi.ts` `CUSTOM_ROLE_BASE`, mock `src/mocks/handlers/users.ts`).
 - Cavab:
