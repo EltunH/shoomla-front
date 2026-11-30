@@ -52,7 +52,8 @@ export function OwnerField({ form }: FormProps) {
   return (
     <>
       <Field
-        label={t('land.wizard.owner')}
+        // On a sublease the counterparty is the first lessee (owner Q472 b); the list stays the landowners.
+        label={t(tenure === 'SUBLEASE' ? 'land.wizard.sublessor' : 'land.wizard.owner')}
         size="large"
         required
         hint={t('land.wizard.ownerHint')}

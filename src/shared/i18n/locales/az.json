@@ -1555,6 +1555,7 @@
       "materialNotePlaceholder": "məs. Parsinkalar yerin 3 m dərinliyinə basdırılıb; məftil hazırda 2 sıra, payızda 3-cü çəkiləcək",
       "tenure": "Mülkiyyət",
       "owner": "Torpaq sahibi",
+      "sublessor": "İcarəyə verən",
       "ownerPlaceholder": "— torpaq sahibini seçin",
       "ownerHint": "Reyestr → Tərəflər → Torpaq sahibləri (təchizatçı, kateqoriya «Torpaq sahibi»)",
       "leasePanel": "İcarə şərtləri",

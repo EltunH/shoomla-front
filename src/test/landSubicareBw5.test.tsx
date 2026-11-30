@@ -9,7 +9,8 @@ import { renderApp, signInAs } from './renderApp';
 import { recordRequests } from './requests';
 
 // Group BW, slice BW5 (docs/inventory/drafts/bw5-subicare.md S-1 .. S-18; owner Z-21.1 a «Subicarə qalır», Q471 a: we
-// are the sublessee, the fee is our cost, the form is the İcarə form; Q472 a: the field stays «Torpaq sahibi»). The
+// are the sublessee, the fee is our cost, the form is the İcarə form; Q472 b, owner 2026-11-30: on «Subicarə» the field reads «İcarəyə verən», same landowner
+// list). The
 // kvartal tenure select offers «Subicarə» again; every reader of a lease already treats it as a lease.
 const t = i18n.t.bind(i18n);
 const BASE_TERMS = { Term: 'Kvartal', term: 'kvartal', Term3: 'Seksiya', term3: 'seksiya' };
@@ -60,11 +61,15 @@ test('S-1, S-15: the tenure select offers Mülkiyyət, İcarə, İcarə (pai), S
   expect(i18n.getFixedT('en')('land.tenure.types.SUBLEASE')).toBe('Sublease');
 });
 
-test('S-2, S-13: «Subicarə» shows «Torpaq sahibi» and the lease panel; the schedule is İllik / Rüblük only', async () => {
+test('S-2, S-13: «Subicarə» shows «İcarəyə verən» and the lease panel; the schedule is İllik / Rüblük only', async () => {
   const { user, drawer } = await openWizard();
   expect(within(drawer).queryByLabelText(t('land.wizard.owner'), { exact: false })).toBeNull();
   await user.selectOptions(field(drawer, 'land.wizard.tenure'), 'SUBLEASE');
-  const owner = field(drawer, 'land.wizard.owner') as HTMLSelectElement;
+  const owner = field(drawer, 'land.wizard.sublessor') as HTMLSelectElement;
+  // Q472 b: the label names the first lessee; İcarə keeps «Torpaq sahibi» (OA1-1, OA1-2).
+  expect(within(drawer).getByText('İcarəyə verən')).toBeInTheDocument();
+  expect(within(drawer).queryByText('Torpaq sahibi')).toBeNull();
+  expect(i18n.getFixedT('en')('land.wizard.sublessor')).toBe('Lessor');
   expect([...owner.options].map((option) => option.text)).toContain(t('land.wizard.ownerNew'));
   expect(within(drawer).getByRole('region', { name: t('land.wizard.leasePanel') })).toBeVisible();
   for (const key of [
@@ -77,6 +82,9 @@ test('S-2, S-13: «Subicarə» shows «Torpaq sahibi» and the lease panel; the 
   }
   const pay = field(drawer, 'land.wizard.leasePay') as HTMLSelectElement;
   expect([...pay.options].map((option) => option.value)).toEqual(['ANNUAL', 'QUARTERLY']);
+  await user.selectOptions(field(drawer, 'land.wizard.tenure'), 'LEASE');
+  expect(within(drawer).getByText('Torpaq sahibi')).toBeInTheDocument();
+  expect(within(drawer).queryByText('İcarəyə verən')).toBeNull();
 });
 
 test('S-3: «Subicarə» with no owner: «Bu sahə məcburidir» only after leaving the field', async () => {
@@ -84,7 +92,7 @@ test('S-3: «Subicarə» with no owner: «Bu sahə məcburidir» only after leav
   await user.selectOptions(field(drawer, 'land.wizard.tenure'), 'SUBLEASE');
   expect(nextButton(drawer)).toBeDisabled();
   expect(within(drawer).queryByText(t('validation.required'))).toBeNull();
-  await user.click(field(drawer, 'land.wizard.owner'));
+  await user.click(field(drawer, 'land.wizard.sublessor'));
   await user.tab();
   expect(await within(drawer).findByText(t('validation.required'))).toBeInTheDocument();
 });
@@ -92,7 +100,7 @@ test('S-3: «Subicarə» with no owner: «Bu sahə məcburidir» only after leav
 test('S-4, S-5: a fee that is no number and a start after the end block the step as on İcarə', async () => {
   const { user, drawer } = await openWizard();
   await user.selectOptions(field(drawer, 'land.wizard.tenure'), 'SUBLEASE');
-  await user.selectOptions(field(drawer, 'land.wizard.owner'), 'Quba Bələdiyyəsi');
+  await user.selectOptions(field(drawer, 'land.wizard.sublessor'), 'Quba Bələdiyyəsi');
   await user.type(field(drawer, 'land.wizard.leaseFee'), 'abc');
   await user.type(field(drawer, 'land.wizard.leaseStart'), '2026-05-01');
   await user.type(field(drawer, 'land.wizard.leaseEnd'), '2026-01-01');
@@ -106,7 +114,7 @@ test('S-6, S-7: a created «Subicarə» kvartal: POST with tenure SUBLEASE, deta
   const parcels = new Set(db.parcels.map((parcel) => parcel.id));
   const { user, drawer } = await openWizard();
   await user.selectOptions(field(drawer, 'land.wizard.tenure'), 'SUBLEASE');
-  await user.selectOptions(field(drawer, 'land.wizard.owner'), 'Quba Bələdiyyəsi');
+  await user.selectOptions(field(drawer, 'land.wizard.sublessor'), 'Quba Bələdiyyəsi');
   await user.type(field(drawer, 'land.wizard.leaseFee'), '120');
   await user.type(field(drawer, 'land.wizard.leaseArea'), '3');
   await user.selectOptions(field(drawer, 'land.wizard.leasePay'), 'QUARTERLY');

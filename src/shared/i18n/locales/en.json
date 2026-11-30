@@ -1555,6 +1555,7 @@
       "materialNotePlaceholder": "e.g. Posts are buried 3 m deep; wire is 2 rows now, the 3rd goes up in autumn",
       "tenure": "Tenure",
       "owner": "Landowner",
+      "sublessor": "Lessor",
       "ownerPlaceholder": "— choose the landowner",
       "ownerHint": "Registry → Parties → Landowners (supplier, category «Landowner»)",
       "leasePanel": "Lease terms",
