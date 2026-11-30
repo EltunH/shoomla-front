@@ -10,6 +10,13 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-12-01): owner answers of 2026-11-30 built (Phase OA), backend `main` `cdf4568` reviewed and one request
+document `docs/backend/REQUESTS-2026-12.md` written with the owner's seven decisions (the owner sends it), the
+frontend moved to the new contract (Phase FX: `/me`, water inside the completion, tenure money, role editor, archived
+farm, FERTIGATION lock) and the [[Irrigation]] module built (IR1 .. IR3).** NEXT: OA7, OA8, OA10, OA13 re-checked
+against the new contract, the P2 lines of `docs/backend/main-2026-11/FRONTEND_FIXES.md`, BW8h1 leftover, BW8h2 ..,
+BW8j, then the BW group gate; exact steps in repo `progress.md` «RESUME HERE» and `task_plan.md` Phase FX.
+
 **Latest (2026-11-22, stop point): BW8h1 done (materials stock / batch / disposal reads on the backend contract; BW8h drift 27 -> 21); everything committed and pushed.** NEXT: fix the BW8h1 390 live-run locators, BW8h2 .. h6, BW8j1 .., then the BW group gate; exact steps in repo `progress.md` «RESUME HERE» (STOP POINT 2026-11-22).
 
 **Latest (2026-11-22): group BW8g done (field work + attendance on the backend contract, BW8g drift 0; no gate yet).** NEXT: BW8h1 .. h6 (materials / tara), BW8j1 .. j9 (finance / exports), then the BW group gate; exact steps in repo `progress.md` «RESUME HERE».
@@ -264,6 +271,7 @@ Open owner questions: Q56 / OQ-35 (sort modal dates for a role that cannot write
 - [[Orchards and Land]] - kvartal list, detail, row groups, wizard, tenure, archive.
 - [[Plantings and Seasons]] - plantings, losses, replant / fill, seasons close / reopen with maya.
 - [[Field Work]] - journal, plan, complete (materials, dose, piece pay, full size, machinery, water, gates), cancel, detail, attendance; done.
+- [[Irrigation]] - «Suvarma & Göllər»: Jurnal (logs, cancel), Qrafik (schedules, end / delete / repeat), Göllər (cards, form, archive / delete); built 2026-12-01 (IR1 .. IR3).
 - [[Finance]] - kassa, cashbook, payments, Məsrəf, Sərmayə, Gəlir, Maya, salary, period lock; Ziyan, Göndərmələr, Saxlama lotları (mocked); 17a-17q, 17r-1..17r-3b done, 17r-4 next.
 - [[Materials and Stock]] - stock states, batches, purchase, stocktake, price, transfer, tara; stock views, purchase drawer, roles, bulk price, stocktake, transfer, beh done; 16h next.
 

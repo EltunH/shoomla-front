@@ -1683,3 +1683,14 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   tabel `AttendanceResponseDTO` + BR-47 extras (AN-60 stays open). Tests contractBW8g5 34 (24 red), full 3301,
   e2e 42. BW8g drift 15 -> 0. Gate note: the drift guard lets undeclared routes through (`contractGuard.ts:121`).
   Next: BW8h1 (materials / tara), BW8j, then the BW group gate.
+
+## [2026-12-01] ingest | Owner answers, backend main review, Phase FX, Irrigation module
+- Owner answered 29 questions (2026-11-30); new rule «frontend logic first» (repo CLAUDE.md); 22 recommendations
+  re-decided; OA1 .. OA11 built (`4d68943` .. `006b929`), bundle check split app / mock (`c0b2a3b`).
+- Backend `main` `cdf4568` reviewed read-only (`docs/backend/main-2026-11/`); `docs/backend/REQUESTS-2026-12.md`
+  final with the owner's seven decisions (1b 2a 3a 4a 5a 6a 7a), BR-81 added for irrigation.
+- FX1 `/me` both shapes (`c928301`), FX2 new contract + water inside the completion (`ab3ae82`), FX3a role editor
+  (`bb4cf8e`), FX3b FERTIGATION lock, base «Suvarma» out of the plan, lakes subject, archived farm (`4c144b1` ..
+  `92e2148`); e2e date fix (`0bc04bc`).
+- [[Irrigation]] IR1 `da9f65e`, IR2 `9da760b`, IR3 `925ba2f` from [[Irrigation Logic]]; bundle limit 670 -> 690 KB
+  (`54409ac`). Verify: slice tests red then green (30 / 22 / 22), the pre-push full verify + e2e of the push.
