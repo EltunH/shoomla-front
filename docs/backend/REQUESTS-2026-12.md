@@ -7,50 +7,42 @@
   old references still hold. A letter (BR-10a) marks one part of a request. NEW-n is a point the earlier document did not have.
 - **Evidence:** backend paths are files of `cdf4568` (`file.ts:line`). Field names are the names in your `openapi.json`.
 - **How to answer:** fill in the reply table at the end: `done` / `will do by <date>` / `will not: <reason>`.
-- **Owner decision ids** (Q-n, Z-n, §n, «Müzakirə») are the product owner's recorded answers. Items marked **OWNER
-  DECISION PENDING** wait for the owner before they are sent.
+- **Owner decision ids** (Q-n, Z-n, §n, «Müzakirə») are the product owner's recorded answers. The seven points that
+  waited for the owner were settled on 2026-11-30 (next section); nothing in this document waits for the owner.
 
-## Owner decisions pending (settle before sending)
+## Owner decisions of 2026-11-30
 
-| #   | item                                      | option a                                                                                  | option b                                                                                                                 |
-| --- | ----------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| 1   | BR-01 `.env` tracked                      | Q445 a: untrack `.env` / `.env.develop`, rotate every secret                              | backend runbook (`docs/runbook.md:46`): keep both tracked as dev-only values, never reused in production                 |
-| 2   | BR-10b custom role start                  | Q482 a: `baseRole` optional; absent = every cell NONE («Görmür»)                          | backend today: `baseRole` required, the role starts with that role's defaults                                            |
-| 3   | BR-31 FERTIGATION                         | Q493 a: a plain switch (only HARVEST locked); drop the lock and the DB CHECK              | backend today: locked, material always required (it matches Z-25 b «gübrə məcburidir»)                                   |
-| 4   | BR-10c toggles                            | Q483 a / Q484 a / Q488 a / Q489 a / Müzakirə 1a: seven toggles per farm, set by the Sahib | backend today: PHI and period lock owner-only, no cancel / delete cell, money = Finance read                             |
-| 5   | BR-45 water correction rights             | Q30 b: `PUT …/water` for Sahib / Menecer only                                             | backend today: any FIELD_WORK UPDATE role (Operator too; DD:75 «rol məhdudiyyəti yox»)                                   |
-| 6   | NEW-1 archived farm                       | confirm owner §54.4 / §54.6 as built (settlement writes only)                             | the owner does not recognise §54.4: the backend shows its source and the rule is re-decided                              |
-| 7   | BR-46c irrigation read without field work | backend today: IRRIGATION needs FIELD_WORK read (G2 parent, W12-15)                       | irrigation readable on its own (Z-25 b, own module); the journal leaves out WORK rows for a role without field-work read |
+1. BR-01 `.env` tracked: keep `.env` / `.env.develop` tracked as development values (your runbook, `docs/runbook.md:46`);
+   no longer a request, see the Done table.
+2. BR-10b custom role start: Q482 a confirmed, the request stands (`baseRole` optional; absent = every cell NONE).
+3. BR-31 FERTIGATION: your lock is accepted (material always required, Z-25 b; replaces Q493 a); no longer a request.
+4. BR-10c toggles: Q483 a / Q484 a / Q488 a / Q489 a / Müzakirə 1a confirmed, the request stands.
+5. BR-45 water correction rights: Q30 b confirmed, the request stands (Sahib / Menecer only).
+6. NEW-1 archived farm: your rule (settlement writes only, §54.4) is confirmed; no longer a request.
+7. BR-46c irrigation read: your rule (irrigation needs field-work read) is accepted; no longer a request.
 
 ## Done: thank you, please confirm
 
-| BR                                | what we found at `cdf4568`                                                                                                                                                                                                                                                                                                                  | please confirm                                                                        |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| BR-03 password-set page           | `ResetPasswordRequestDTO {token, password}`; link `${APP_PUBLIC_URL}/parol-teyin-et?token=` (`account-mail.service.ts:55`); new: policy 422 before the token check, 401 for an invitation already accepted elsewhere, one forgot-password mail per 60 s                                                                                     | the contract stays                                                                    |
-| BR-14 Aqronom reads               | AGRONOMIST: LAND, FIELD_WORK, ALERTS, IRRIGATION, lakes and catalogue names READ (`rbac-matrix.ts:265,276,294,297-298,304`)                                                                                                                                                                                                                 | —                                                                                     |
-| BR-18 Operator day rate           | `field-work:wage-rates`: OPERATOR NONE (`rbac-matrix.ts:331`), grantable [N, F] (`grant-rules.ts:110`), else 422 `3.6.4-rate`                                                                                                                                                                                                               | per farm is open: BR-10a                                                              |
-| BR-21 one unit list               | units have no farm column; `seedUnits(manager, orgId, cause)`                                                                                                                                                                                                                                                                               | —                                                                                     |
-| BR-23, BR-24, BR-54, BR-70 (keep) | name key and `?similarTo`; `systemKey`; no automatic tara expense (`tara-move.controller.ts:92-104`); `salary-month.helper.ts:12-17`                                                                                                                                                                                                        | keep them as they are                                                                 |
-| BR-45 water inside the completion | `CompleteWorkEntryRequestDTO.waterHoursMilli` (1 .. 24000) + `waterLakeId` on every WATER-group work, one transaction, 422 `3.6.5-water` (`work-completion.service.ts:1148-1167`); FERTIGATION needs preparations (`:155-160`); Operator reads `GET /v1/lakes?active=true` (`rbac-matrix.ts:345`); `PUT /v1/work-entries/{id}/water` exists | the open part is the correction rights: BR-45 in P1                                   |
-| BR-46 «Suvarma & Göllər»          | `/v1/irrigation/*` (logs + cancel, journal + summary, plans + end / delete / summary, lakes water, season water); hours only, no money; base IRRIGATION refused in field work (422 `3.6.5-irrigation`); lake card with volume, dimensions, note, archive with reason                                                                        | three open points: BR-46a, BR-46b, BR-46c                                             |
-| BR-69 salary drafts               | `GET /v1/finance/salaries/pending`, `POST /v1/finance/salaries/calculate`, `PUT /v1/farm-settings/salary-start` (all present)                                                                                                                                                                                                               | (1) the start month can be set only once; (2) an unconfirmed month reaches no balance |
-| BR-09 (part)                      | «Baxır» includes export (`effective-permissions.ts:17-24`); R-63 on the lease register (`lease-register.service.ts:38-45`); CORS exposes `Content-Disposition`, `Retry-After`                                                                                                                                                               | the rest: BR-09 in P3                                                                 |
-| BR-10 (part)                      | `PUT /v1/roles/{role}/permissions`, `POST/PATCH/DELETE /v1/custom-roles`, `PUT /v1/custom-roles/{id}/permissions`; owner row fixed; a used role refused (422 `3.2.5-role-used`)                                                                                                                                                             | the rest: BR-10a .. BR-10d                                                            |
-| BR-13 (part)                      | `MeResponseDTO.permissions [{subject, actions}]` + `customRole`                                                                                                                                                                                                                                                                             | per farm and levels: BR-13 in P1                                                      |
-| BR-15 (part)                      | VIEWER reads ATTENDANCE and ATTENDANCE_DAYS (`rbac-matrix.ts:372-373`)                                                                                                                                                                                                                                                                      | the rest: BR-15 in P2                                                                 |
+| BR                                      | what we found at `cdf4568`                                                                                                                                                                                                                                                                                                                  | please confirm                                                                        |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| BR-03 password-set page                 | `ResetPasswordRequestDTO {token, password}`; link `${APP_PUBLIC_URL}/parol-teyin-et?token=` (`account-mail.service.ts:55`); new: policy 422 before the token check, 401 for an invitation already accepted elsewhere, one forgot-password mail per 60 s                                                                                     | the contract stays                                                                    |
+| BR-14 Aqronom reads                     | AGRONOMIST: LAND, FIELD_WORK, ALERTS, IRRIGATION, lakes and catalogue names READ (`rbac-matrix.ts:265,276,294,297-298,304`)                                                                                                                                                                                                                 | —                                                                                     |
+| BR-18 Operator day rate                 | `field-work:wage-rates`: OPERATOR NONE (`rbac-matrix.ts:331`), grantable [N, F] (`grant-rules.ts:110`), else 422 `3.6.4-rate`                                                                                                                                                                                                               | per farm is open: BR-10a                                                              |
+| BR-21 one unit list                     | units have no farm column; `seedUnits(manager, orgId, cause)`                                                                                                                                                                                                                                                                               | —                                                                                     |
+| BR-23, BR-24, BR-54, BR-70 (keep)       | name key and `?similarTo`; `systemKey`; no automatic tara expense (`tara-move.controller.ts:92-104`); `salary-month.helper.ts:12-17`                                                                                                                                                                                                        | keep them as they are                                                                 |
+| BR-45 water inside the completion       | `CompleteWorkEntryRequestDTO.waterHoursMilli` (1 .. 24000) + `waterLakeId` on every WATER-group work, one transaction, 422 `3.6.5-water` (`work-completion.service.ts:1148-1167`); FERTIGATION needs preparations (`:155-160`); Operator reads `GET /v1/lakes?active=true` (`rbac-matrix.ts:345`); `PUT /v1/work-entries/{id}/water` exists | the open part is the correction rights: BR-45 in P1                                   |
+| BR-46 «Suvarma & Göllər»                | `/v1/irrigation/*` (logs + cancel, journal + summary, plans + end / delete / summary, lakes water, season water); hours only, no money; base IRRIGATION refused in field work (422 `3.6.5-irrigation`); lake card with volume, dimensions, note, archive with reason                                                                        | two open points: BR-46a, BR-46b                                                       |
+| BR-69 salary drafts                     | `GET /v1/finance/salaries/pending`, `POST /v1/finance/salaries/calculate`, `PUT /v1/farm-settings/salary-start` (all present)                                                                                                                                                                                                               | (1) the start month can be set only once; (2) an unconfirmed month reaches no balance |
+| BR-09 (part)                            | «Baxır» includes export (`effective-permissions.ts:17-24`); R-63 on the lease register (`lease-register.service.ts:38-45`); CORS exposes `Content-Disposition`, `Retry-After`                                                                                                                                                               | the rest: BR-09 in P3                                                                 |
+| BR-10 (part)                            | `PUT /v1/roles/{role}/permissions`, `POST/PATCH/DELETE /v1/custom-roles`, `PUT /v1/custom-roles/{id}/permissions`; owner row fixed; a used role refused (422 `3.2.5-role-used`)                                                                                                                                                             | the rest: BR-10a .. BR-10d                                                            |
+| BR-13 (part)                            | `MeResponseDTO.permissions [{subject, actions}]` + `customRole`                                                                                                                                                                                                                                                                             | per farm and levels: BR-13 in P1                                                      |
+| BR-01 (closed by the owner, 2026-11-30) | `.env` / `.env.develop` stay tracked as development values                                                                                                                                                                                                                                                                                  | please confirm they are never reused in production (as `docs/runbook.md:46` says)     |
+| BR-31 FERTIGATION                       | locked with material required (`registry.constant.ts:60-62`, migration LockFertigationTask): accepted by the owner 2026-11-30 (replaces Q493 a)                                                                                                                                                                                             | —                                                                                     |
+| NEW-1 archived farm                     | archived farm takes settlement writes only (422 `F09-1`, `farm-scope.guard.ts`): confirmed by the owner 2026-11-30 (§54.4)                                                                                                                                                                                                                  | —                                                                                     |
+| BR-46c irrigation read                  | irrigation read needs field-work read (G2 parent, W12-15): accepted by the owner 2026-11-30                                                                                                                                                                                                                                                 | —                                                                                     |
+| BR-15 (part)                            | VIEWER reads ATTENDANCE and ATTENDANCE_DAYS (`rbac-matrix.ts:372-373`)                                                                                                                                                                                                                                                                      | the rest: BR-15 in P2                                                                 |
 
 ## P0: security, data loss, sign-in
-
-### BR-01 — Committed secrets (OWNER DECISION PENDING #1)
-
-- **Why:** JWT secrets, DB passwords, the SMTP key and the super-admin password are in git history (Q445 a).
-- **Now:** `.env` and `.env.develop` are tracked (`git ls-files`); `.gitignore:10-13` and `docs/runbook.md:46` say the
-  owner keeps them as dev values; `.env` changed again in `f5ca6a9f` (2026-11-26).
-- **Request (if option a):** `git rm --cached` both files, add them to `.gitignore`, rotate every secret they held on
-  every environment that ever used them. **(if option b):** state in writing that no value in them is used by staging or
-  production, and that production secrets come from elsewhere.
-- **Done when:** (a) `git ls-files` lists only `*.example`, and the old JWT secret no longer validates a token; (b) the
-  runbook names where the production secrets live.
 
 ### BR-02 — Refresh token in an httpOnly cookie
 
@@ -134,25 +126,27 @@ expiresIn}`; `/auth/refresh` and `/auth/logout` require `RefreshTokenRequestDTO`
 - **Done when:** OPERATOR `materials` set to NONE on farm A → farm B unchanged, and the Operator's `/me` shows the
   difference per farm.
 
-#### BR-10b — New custom role starts at «Görmür» (OWNER DECISION PENDING #2)
+#### BR-10b — New custom role starts at «Görmür»
 
 - **Why:** Q482 a: a role is created once for the organisation, shows on every farm, and starts at NONE everywhere.
+  Owner decision: Q482 a, confirmed 2026-11-30.
 - **Now:** `CreateCustomRoleRequestDTO.baseRole` required (ACCOUNTANT, MANAGER, AGRONOMIST, OPERATOR, VIEWER); the role
   starts with that role's code defaults.
-- **Request (option a):** `baseRole` optional; absent = every cell NONE on every farm. Rules for what a role with no
+- **Request:** `baseRole` optional; absent = every cell NONE on every farm. Rules for what a role with no
   base may be granted stay yours (state them in the reply).
 - **Done when:** POST without `baseRole` → 201 and `GET /v1/roles` shows every cell NONE for it.
 
-#### BR-10c — Extra toggles per farm (OWNER DECISION PENDING #4)
+#### BR-10c — Extra toggles per farm
 
 - **Why:** seven toggles under the modules, set per farm by the Sahib (Müzakirə 1a; Q483 a placement; Q484 a «only at
-  Tam»; Q488 a money; Q489 a period lock).
+  Tam»; Q488 a money; Q489 a period lock). Owner decision: Q483 a / Q484 a / Q488 a / Q489 a / Müzakirə 1a,
+  confirmed 2026-11-30.
 - **Now:** `SET_DAY_RATE` = `field-work:wage-rates` [N, F] and `SET_SALARY` = `finance:salary-amounts` [N, F] exist;
   `field-work:phi-resolution` and `settings:period-lock` are OWNER_ONLY (`grant-rules.ts:63,71`); cancel-plan and delete
   have no cell (VOID sits inside FULL); «sees money» = Finance read (G3). With no Finance read, land, plantings,
   materials and registry are cut to read + export and GATED cells to nothing (`effective-permissions.ts:100-105`), so an
   Operator cannot get Materials FULL. A toggle needs only the parent's READ (`:100`).
-- **Request (option a):** per farm and role, these grantable [N, F] cells:
+- **Request:** per farm and role, these grantable [N, F] cells:
   `field-work:wage-rates` (exists), `finance:salary-amounts` (exists), `field-work:phi-resolution` (grantable, no
   longer owner-only), `settings:period-lock` (grantable, forward only; moving the lock back stays the owner's, Q489 a),
   a cancel-plan cell (cancel of a PENDING plan), a delete cell on each module that deletes (land, plantings, materials,
@@ -218,16 +212,6 @@ null}]` (sent only when roles differ; `role` + scope stay for the common case); 
 - **Request:** refuse a PIECE plan from a role without `field-work:wage-rates`: 422 with a rule.
 - **Done when:** Operator PIECE plan → 422; DAILY plan → 201.
 
-### Registry
-
-#### BR-31 — FERTIGATION task type (OWNER DECISION PENDING #3)
-
-- **Why / Now:** you locked it (`registry.constant.ts:60-62`, `task-type.service.ts:124` 422 `3.10.5-system`, migration
-  `1790395200000-LockFertigationTask.ts` with a CHECK). The owner's later answer Q493 a made it a plain switch.
-- **Request (option a):** remove FERTIGATION from `LOCKED_SYSTEM_KEYS` and drop the CHECK; HARVEST stays locked.
-  **(option b):** no change; the frontend follows the lock.
-- **Done when (a):** PATCH FERTIGATION `active:false` / `needsMaterial:false` → 200.
-
 ### Land
 
 #### BR-37 — Archive with a reason; who and when kept
@@ -254,12 +238,12 @@ null}]` (sent only when roles differ; `role` + scope stay for the common case); 
 
 ### Field work and irrigation
 
-#### BR-45 — Water correction rights (OWNER DECISION PENDING #5)
+#### BR-45 — Water correction rights
 
-- **Why:** Q30 b: correcting the water fact from the detail is the Sahib's / Menecer's.
+- **Why:** Q30 b: correcting the water fact from the detail is the Sahib's / Menecer's (confirmed 2026-11-30).
 - **Now:** `PUT /v1/work-entries/{id}/water` needs FIELD_WORK UPDATE (`work-entry.controller.ts:159-160`), so the Operator can correct too.
-- **Request (option a):** require OWNER or MANAGER (or a separate grantable cell defaulting to them).
-- **Done when (a):** Operator PUT water → 403; Manager → 200.
+- **Request:** require OWNER or MANAGER (or a separate grantable cell defaulting to them).
+- **Done when:** Operator PUT water → 403; Manager → 200.
 
 #### BR-46a — Göllər: the Operator has full rights
 
@@ -277,11 +261,6 @@ null}]` (sent only when roles differ; `role` + scope stay for the common case); 
 - **Request:** refuse any WATER-group task type other than FERTIGATION in a field-work plan (same rule), and mark base
   IRRIGATION so field-work pickers can leave it out (or leave it out of `/task-types?group=` for plans: your choice).
 - **Done when:** a plan with a farm's own WATER task → 422 `3.6.5-irrigation`.
-
-#### BR-46c — Reading irrigation without field work (OWNER DECISION PENDING #7)
-
-- **Now:** IRRIGATION has FIELD_WORK as G2 parent (`grant-rules.ts:104`, W12-15) because the journal lists WATER work rows.
-- **Request (option b):** irrigation readable on its own; for a role without field-work read the journal leaves out the WORK rows.
 
 ### Materials and tara
 
@@ -344,17 +323,6 @@ null}]` (sent only when roles differ; `role` + scope stay for the common case); 
 - **Now:** `CreateFinEventRequestDTO.amount` required (min 1).
 - **Request:** `amount` optional when `lines` are given (the server sums them; if both are given they must match); the expense preview (BR-08) returns the total.
 - **Done when:** POST with lines 30 + 70 and no amount → event of 100.
-
-### Cross-cutting
-
-#### NEW-1 — Archived farm takes settlement writes only (OWNER DECISION PENDING #6)
-
-- **Now:** every write naming an archived farm → 422 rule `F09-1` (`farm-scope.guard.ts`, `archived-farm.helper.ts`),
-  except payments, cash operations and their cancel, event / damage / opening-balance cancel, salary calculate,
-  purchase void, work-entry cancel, farm PATCH, lock date / notice; a tara transfer to an archived farm too
-  (`tara-move.service.ts:193`). Your code cites owner §54.4 / §54.6, which is not in the material we have.
-- **Request:** send us the §54.4 / §54.6 text, and keep the list of allowed writes in openapi (e.g. one line per route
-  description) so the frontend can follow it.
 
 ## P2: figures, previews, reads
 
@@ -501,84 +469,80 @@ blocked?, stock?, balance?}` for task types, worker categories, varieties, mater
 
 ## Reply table
 
-| BR                     | priority | backend answer (done / will do by &lt;date&gt; / will not: reason) |
-| ---------------------- | -------- | ------------------------------------------------------------------ |
-| BR-01 (owner #1)       | P0       |                                                                    |
-| BR-02                  | P0       |                                                                    |
-| BR-35                  | P0       |                                                                    |
-| BR-36                  | P0       |                                                                    |
-| BR-04                  | P1       |                                                                    |
-| BR-05                  | P1       |                                                                    |
-| BR-71                  | P1       |                                                                    |
-| BR-10a                 | P1       |                                                                    |
-| BR-10b (owner #2)      | P1       |                                                                    |
-| BR-10c (owner #4)      | P1       |                                                                    |
-| BR-10d                 | P1       |                                                                    |
-| BR-11                  | P1       |                                                                    |
-| BR-12                  | P1       |                                                                    |
-| BR-13                  | P1       |                                                                    |
-| BR-16                  | P1       |                                                                    |
-| BR-17                  | P1       |                                                                    |
-| BR-19                  | P1       |                                                                    |
-| BR-31 (owner #3)       | P1       |                                                                    |
-| BR-37                  | P1       |                                                                    |
-| BR-38                  | P1       |                                                                    |
-| BR-42                  | P1       |                                                                    |
-| BR-45 (owner #5)       | P1       |                                                                    |
-| BR-46a                 | P1       |                                                                    |
-| BR-46b                 | P1       |                                                                    |
-| BR-46c (owner #7)      | P1       |                                                                    |
-| BR-50                  | P1       |                                                                    |
-| BR-73                  | P1       |                                                                    |
-| BR-77                  | P1       |                                                                    |
-| BR-62a                 | P1       |                                                                    |
-| BR-67                  | P1       |                                                                    |
-| BR-78                  | P1       |                                                                    |
-| BR-79                  | P1       |                                                                    |
-| NEW-1 (owner #6)       | P1       |                                                                    |
-| BR-06                  | P2       |                                                                    |
-| BR-07                  | P2       |                                                                    |
-| BR-08                  | P2       |                                                                    |
-| BR-15                  | P2       |                                                                    |
-| BR-20                  | P2       |                                                                    |
-| BR-22                  | P2       |                                                                    |
-| BR-25                  | P2       |                                                                    |
-| BR-26                  | P2       |                                                                    |
-| BR-29                  | P2       |                                                                    |
-| BR-30                  | P2       |                                                                    |
-| BR-39                  | P2       |                                                                    |
-| BR-40                  | P2       |                                                                    |
-| BR-43                  | P2       |                                                                    |
-| BR-47                  | P2       |                                                                    |
-| BR-48                  | P2       |                                                                    |
-| BR-52                  | P2       |                                                                    |
-| BR-55                  | P2       |                                                                    |
-| BR-56                  | P2       |                                                                    |
-| BR-61                  | P2       |                                                                    |
-| BR-62                  | P2       |                                                                    |
-| BR-63                  | P2       |                                                                    |
-| BR-64                  | P2       |                                                                    |
-| BR-66                  | P2       |                                                                    |
-| BR-09                  | P3       |                                                                    |
-| BR-72                  | P3       |                                                                    |
-| BR-27                  | P3       |                                                                    |
-| BR-28                  | P3       |                                                                    |
-| BR-32                  | P3       |                                                                    |
-| BR-33                  | P3       |                                                                    |
-| BR-34                  | P3       |                                                                    |
-| BR-74                  | P3       |                                                                    |
-| BR-75                  | P3       |                                                                    |
-| BR-76                  | P3       |                                                                    |
-| BR-80                  | P3       |                                                                    |
-| BR-41                  | P3       |                                                                    |
-| BR-44                  | P3       |                                                                    |
-| BR-49                  | P3       |                                                                    |
-| BR-51                  | P3       |                                                                    |
-| BR-53                  | P3       |                                                                    |
-| BR-57                  | P3       |                                                                    |
-| BR-58                  | P3       |                                                                    |
-| BR-59                  | P3       |                                                                    |
-| BR-60                  | P3       |                                                                    |
-| BR-65                  | P3       |                                                                    |
-| BR-68                  | P3       |                                                                    |
-| BR-03, BR-69 (confirm) | done     |                                                                    |
+| BR                                                  | priority | backend answer (done / will do by &lt;date&gt; / will not: reason) |
+| --------------------------------------------------- | -------- | ------------------------------------------------------------------ |
+| BR-02                                               | P0       |                                                                    |
+| BR-35                                               | P0       |                                                                    |
+| BR-36                                               | P0       |                                                                    |
+| BR-04                                               | P1       |                                                                    |
+| BR-05                                               | P1       |                                                                    |
+| BR-71                                               | P1       |                                                                    |
+| BR-10a                                              | P1       |                                                                    |
+| BR-10b                                              | P1       |                                                                    |
+| BR-10c                                              | P1       |                                                                    |
+| BR-10d                                              | P1       |                                                                    |
+| BR-11                                               | P1       |                                                                    |
+| BR-12                                               | P1       |                                                                    |
+| BR-13                                               | P1       |                                                                    |
+| BR-16                                               | P1       |                                                                    |
+| BR-17                                               | P1       |                                                                    |
+| BR-19                                               | P1       |                                                                    |
+| BR-37                                               | P1       |                                                                    |
+| BR-38                                               | P1       |                                                                    |
+| BR-42                                               | P1       |                                                                    |
+| BR-45                                               | P1       |                                                                    |
+| BR-46a                                              | P1       |                                                                    |
+| BR-46b                                              | P1       |                                                                    |
+| BR-50                                               | P1       |                                                                    |
+| BR-73                                               | P1       |                                                                    |
+| BR-77                                               | P1       |                                                                    |
+| BR-62a                                              | P1       |                                                                    |
+| BR-67                                               | P1       |                                                                    |
+| BR-78                                               | P1       |                                                                    |
+| BR-79                                               | P1       |                                                                    |
+| BR-06                                               | P2       |                                                                    |
+| BR-07                                               | P2       |                                                                    |
+| BR-08                                               | P2       |                                                                    |
+| BR-15                                               | P2       |                                                                    |
+| BR-20                                               | P2       |                                                                    |
+| BR-22                                               | P2       |                                                                    |
+| BR-25                                               | P2       |                                                                    |
+| BR-26                                               | P2       |                                                                    |
+| BR-29                                               | P2       |                                                                    |
+| BR-30                                               | P2       |                                                                    |
+| BR-39                                               | P2       |                                                                    |
+| BR-40                                               | P2       |                                                                    |
+| BR-43                                               | P2       |                                                                    |
+| BR-47                                               | P2       |                                                                    |
+| BR-48                                               | P2       |                                                                    |
+| BR-52                                               | P2       |                                                                    |
+| BR-55                                               | P2       |                                                                    |
+| BR-56                                               | P2       |                                                                    |
+| BR-61                                               | P2       |                                                                    |
+| BR-62                                               | P2       |                                                                    |
+| BR-63                                               | P2       |                                                                    |
+| BR-64                                               | P2       |                                                                    |
+| BR-66                                               | P2       |                                                                    |
+| BR-09                                               | P3       |                                                                    |
+| BR-72                                               | P3       |                                                                    |
+| BR-27                                               | P3       |                                                                    |
+| BR-28                                               | P3       |                                                                    |
+| BR-32                                               | P3       |                                                                    |
+| BR-33                                               | P3       |                                                                    |
+| BR-34                                               | P3       |                                                                    |
+| BR-74                                               | P3       |                                                                    |
+| BR-75                                               | P3       |                                                                    |
+| BR-76                                               | P3       |                                                                    |
+| BR-80                                               | P3       |                                                                    |
+| BR-41                                               | P3       |                                                                    |
+| BR-44                                               | P3       |                                                                    |
+| BR-49                                               | P3       |                                                                    |
+| BR-51                                               | P3       |                                                                    |
+| BR-53                                               | P3       |                                                                    |
+| BR-57                                               | P3       |                                                                    |
+| BR-58                                               | P3       |                                                                    |
+| BR-59                                               | P3       |                                                                    |
+| BR-60                                               | P3       |                                                                    |
+| BR-65                                               | P3       |                                                                    |
+| BR-68                                               | P3       |                                                                    |
+| BR-01, BR-03, BR-31, BR-46c, BR-69, NEW-1 (confirm) | done     |                                                                    |

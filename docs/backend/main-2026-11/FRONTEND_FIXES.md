@@ -2,8 +2,9 @@
 
 The frontend changes the three BX1 reviews list where the backend is right, or where the frontend adopts the backend
 contract (Q441 a). Sources: `bx1-a-core.md` (A), `bx1-b-fieldwork.md` (B), `bx1-c-registry-land-finance.md` (C), all in
-this folder. What the backend still owes is in `docs/backend/REQUESTS-2026-12.md`; items that wait for an owner
-decision say so. File paths are under `src/`; line numbers are from the 2026-11-30 working tree (uncommitted changes in
+this folder. What the backend still owes is in `docs/backend/REQUESTS-2026-12.md`; the owner settled its seven open
+decisions on 2026-11-30 (its «Owner decisions of 2026-11-30»). Decision #1 (BR-01, `.env` stays tracked as dev values)
+needs nothing from the frontend. File paths are under `src/`; line numbers are from the 2026-11-30 working tree (uncommitted changes in
 field work, users and drift), so check them before editing.
 
 Priority: P0 = the real backend breaks sign-in or a screen today; P1 = a contract mismatch that makes a real write or
@@ -56,7 +57,8 @@ reason?}` (`waterLakeId` always sent, null allowed); the frontend sends `{farmId
       are [NONE, VIEW]; a FULL send is 422 `4.3-grant`). Files: `rolesApi.ts:10,24`. Source: A C9.
 - [ ] **P1 custom role create.** Body `{clientUuid, name (≤ 60), baseRole}`; answer is `RoleResponseDTO`, not
       `{id, name, userCount}`; duplicate name = 422 `3.10.5-unique` (not 409 DUPLICATE); limit 20 = 422 `3.2.5-role-limit`.
-      Which `baseRole` to send waits for owner decision #2 (BR-10b; Q482 a says «Görmür» everywhere). Rename = `PATCH
+      Owner decision #2 (2026-11-30): Q482 a stands, BR-10b asks the backend to make `baseRole` optional (absent =
+      «Görmür» everywhere); until it ships, `baseRole` is required. Rename = `PATCH
 /v1/custom-roles/{id} {updatedAt, name}` (whether the prototype has rename: not verified). Files: `rolesApi.ts:65-69,107-121`;
       `features/registry/components/NewRoleDialog.tsx:32`. Source: A C3, A §3.3.
 - [ ] **P1 custom role delete refusal.** Read rule `3.2.5-role-used` (not `role-in-use`); `details.userCount` is absent
@@ -67,7 +69,8 @@ reason?}` (`waterLakeId` always sent, null allowed); the frontend sends `{farmId
       Source: A C5, A §3.4. Expect `userRowSchema` typecheck to fail on `customRoleId` after regeneration [Ehtimal].
 - [ ] **P1 toggles and money gate (no change yet).** The frontend toggle model (`rolesApi.ts:44-52`) differs from the
       backend cells (A C6), the backend cuts writes without Finance read (A C7) and allows toggles below Tam (A C8). Keep
-      the frontend logic (owner rule «frontend logic first»); revisit after owner decision #4 (BR-10c).
+      the frontend logic (owner rule «frontend logic first»): owner decision #4 (2026-11-30) confirmed Q483 a / Q484 a /
+      Q488 a / Q489 a / Müzakirə 1a, and BR-10c asks the backend to match it.
 - [ ] **P2 user mail limit and scope.** Map 429 rule `3.2.5-mail-limit` (100 mails / 24 h) on create, resend and reset
       to its own text; check the 403 for a Sahib whose scope covers only some farms (not verified). Files:
       `shared/api/errorMessage.ts:12`. Source: A C12.
@@ -94,13 +97,16 @@ reason?}` (`waterLakeId` always sent, null allowed); the frontend sends `{farmId
 - [ ] **P1 «Bu sezon su» from the irrigation read.** Read `GET /v1/irrigation/parcels/{parcelId}/season-water?farmId`
       → `{seasonStartOn | null, count, hoursMilli}` (needs only land read); drop the mock-only `parcel.seasonWater`. Files:
       `features/land/schemas.ts:97-104`; `features/land/components/ParcelAttributes.tsx:119-140`, `:255`. Source: C 2.11, B §3.8.
-- [ ] **P1 archived farm.** A view-only state for an archived farm except the settlement writes (payments, cash
-      operations and cancel, event / damage / opening-balance cancel, salary calculate, purchase void, work-entry cancel, farm
-      PATCH, lock date / notice) and a text for 422 rule `F09-1`. Waits for owner decision #6 (NEW-1). Files:
+- [ ] **P1 archived farm.** A view-only state for an archived farm except the settlement writes the backend allows
+      (payments, cash operations and cancel, event / damage / opening-balance cancel, salary calculate, purchase void,
+      work-entry cancel, farm PATCH, lock date / notice) and a text for 422 rule `F09-1`. The owner confirmed the backend
+      rule on 2026-11-30 (decision #6, §54.4). Files:
       `features/farm-scope/components/FarmSwitcher.tsx:79-80` and every write button of the modules. Source: C 2.3, A C13.
-- [ ] **P1 FERTIGATION material cell.** Only if the owner keeps the backend lock (decision #3, option b): show
-      «always» for `systemKey === 'FERTIGATION'` and drop the toggle (today a switch-off is 422 `3.10.5-system`). Files:
-      `features/registry/components/TaskMaterialCell.tsx:20-27`; comments `features/registry/catalogTabs.ts:174`, `features/registry/schemas.ts:370`. Source: C 2.2.
+- [ ] **P1 FERTIGATION task type.** The owner accepted the backend lock on 2026-11-30 (decision #3, replaces Q493 a):
+      its material cell shows «always» as text for `systemKey === 'FERTIGATION'` (no toggle; a switch-off is 422
+      `3.10.5-system`), and its active switch follows `row.locked`. Fix the comments that cite Q493 a
+      (`features/registry/catalogTabs.ts:174`, `features/registry/schemas.ts:370`). Files:
+      `features/registry/components/TaskMaterialCell.tsx:20-27`. Source: C 2.2.
 - [ ] **P1 salary drafts.** Read `GET /v1/finance/salaries/pending` for the month drafts (the frontend does not read it
       today, grep). Files: finance salary screen. Source: C BR-69.
 - [ ] **P2 geometry 422.** Map 422 `3.4.5-amount` on a geometry field (`rowGroups`, `rowSpacingCm`, `treeSpacingCm`,
@@ -135,8 +141,9 @@ the map (B §5).
       200, owner only today, B C9); `GET /v1/irrigation/lakes` for year hours and the parcels each lake waters.
 - [ ] Names by id (parcelNo, lakeId, responsible user / employee, taskTypeId, docNo); `farmId=all` works on these reads.
       Whether the Operator can read user names for `responsibleUserId`: not verified (B §5).
-- [ ] Permission mirror defaults: Owner, Manager, Operator O Y D L; Agronomist and Viewer O; Accountant none; no
-      field-work read = no irrigation (until owner decision #7).
+- [ ] Permission mirror defaults: Owner, Manager, Operator O Y D L; Agronomist and Viewer O; Accountant none.
+- [ ] Irrigation module rights follow the backend: no irrigation without field-work read (G2 parent, W12-15; owner
+      decision #7, 2026-11-30).
 
 ## P3: contract re-vendor and drift
 
