@@ -815,7 +815,7 @@ goes to `docs/backend/w9/BACKEND_REQUESTS.md`. Every slice: behaviour table, tes
 - OA8 Q494: the hand norm is a live input again (`TaskNormCell.tsx:14`, `TaskTypeFormDialog.tsx:308-309`), sent on a
   `pending` path (BR-29). complete (`275a8ba`)
 - OA9 Q496 a: system unit «dəst» in the mock and its label (BR-74). complete (`6574d22`)
-- OA10 Q499 b: «bağ üzrə dəyişdirilib» marker back, fed by a backend flag `overridesBase` (BR-75; mock sends it). pending
+- OA10 Q499 b: «bağ üzrə dəyişdirilib» marker back, fed by a backend flag `overridesBase` (BR-75; mock sends it). complete (`6ade742`)
 - OA11 Q519 b: the user note is sent (`UserFormDialog.tsx:249-250`, BR-71; an emptied note sends `null`). complete (`006b929`)
 - OA12 Q538 b (+ Q584): the water fact goes inside the completion again (`fieldWorkApi.ts:236`); `PUT …/water` stays
   for the correction; a failed lake read blocks «Tamamla» of a fertigation line with a retry. pending
