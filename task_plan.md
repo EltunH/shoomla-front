@@ -849,16 +849,18 @@ Source: `docs/backend/main-2026-11/FRONTEND_FIXES.md` (39 lines). Owner's seven 
 `MORNING_QUESTIONS.md` (1b 2a 3a 4a 5a 6a 7a). One agent in `src/` at a time.
 
 - FX1 `/me` accepts the backend's `{subject, actions}[]` + `customRole` and the per-farm shape (BR-13), normalised to
-  the app's per-farm model. Status: in_progress
+  the app's per-farm model. Status: complete (`c928301`)
 - FX2 re-vendor `api/openapi.json` to `cdf4568` + regenerate; with it the 15 typecheck breaks
   (`main-2026-11/bx2-typecheck.txt`): water inside the completion with flat `waterHoursMilli` / `waterLakeId`, the
   PUT body and the flat reads (= OA12, Q538 b; Q584 re-decided with it), tenure `leaseFee` / `leasePay` optional for
   roles without finance read, the six lake keys, users `customRoleId`; drift entries satisfied: custom-roles POST /
-  DELETE, PUT water. Status: pending
+  DELETE, PUT water. Status: complete (`ab3ae82`; e2e date fix `0bc04bc`; pushed `0bc04bc`)
 - FX3 P1 lines: role-editor contract (A C2-C5, C9, C10), FERTIGATION material «always» (decision 3a), archived farm
   view-only except settlement writes + `F09-1` (decision 6a), IRRIGATION task out of the plan, lakes read,
-  hours ≤ 24 h. Status: pending
-- FX4 P2 mappings and bounds; the irrigation module (logic map first; rights follow decision 7a). Status: pending
+  hours ≤ 24 h. Status: complete (FX3a `bb4cf8e`, FX3b `4c144b1` .. `92e2148`; deferred: toggles / wage cells BR-10c,
+  salary drafts read -> finance slice)
+- FX4 the irrigation module: map `wiki/prototype/Irrigation Logic.md` `645c543`, BR-81, Q590; IR1 page + Jurnal
+  (in_progress), IR2 Qrafik, IR3 Göllər; then the P2 mappings and bounds of FRONTEND_FIXES. Status: in_progress
 - Then OA7, OA8, OA10, OA13 (re-checked against the new contract), BW8h1 leftover, BW8h2 ..
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
