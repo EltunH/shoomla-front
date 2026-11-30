@@ -2828,6 +2828,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
   alınmır.
 - Tövsiyəm: a (istifadəçinin yazdığı səbəb qaydanın qoruduğu audit izidir; b hər silmə üçün eyni mətni yazardı).
   Built: hələ yox.
+- Built: a — toplu qiymət hissəsi: 422 R-07f-dən sonra «Gecikmə səbəbi» sahəsi (3+), təkrar göndərmə `lateReason` ilə (BW8h2, 2026-12-01); tara növü silmə səbəbi BW8h4-də.
 - Cavab:
 
 ### Q548 - Nisyə material alışında «Beh»
@@ -2841,6 +2842,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
   və bildiriş behin yazılmadığını deyir).
 - Tövsiyəm: c (indi real backend-də öz qaydaları ilə işləyir: overdraft, R-53; heç nə gizlənmir; `targets[].eventId`-in
   material alışının id-sini qəbul etdiyi yoxlanmayıb, qaralamanın 14-cü bölməsi). Built: hələ yox.
+- Built: a — `advance {amount, paidById}` nisyə alışın öz sorğusunda qalır, ikinci ödəniş sorğusu yoxdur; drift `pending` BR-73 (BW8h2, 2026-12-01).
 - Cavab: a + backend request: the beh stays in the credit purchase (owner: «nisye alisdada beh ola bilir ... Backend bunu duzeltmelidir») (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q549 - Tərəf taranı başqa bağa qaytarır (sizin Q91 a)

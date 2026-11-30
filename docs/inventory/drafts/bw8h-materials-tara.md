@@ -1,7 +1,7 @@
 # BW8h - Materials (stock, purchases, counts, import) and tara move to the backend contract - inventory and behaviour table (draft)
 
 Status: draft (2026-11-20, docs only; no prototype live run for this draft). BW8h1 built 2026-11-22 (see «BW8h1 built»
-under its table). Written while another
+under its table); BW8h2 built 2026-12-01 («BW8h2 built»). Written while another
 agent edits `src/`: every `src/` line number was read on 2026-11-20 from the working tree (materials, finance, auth,
 registry and field-work files modified and uncommitted; the materials API files differ from `HEAD` by line endings
 only). The BW8h block of `src/mocks/contractDrift.ts` is `:625-727` at the last read (27 entries). Grep again before
@@ -448,6 +448,57 @@ BulkPriceDialog joins name / unit / place itself (the BR-56 extras are now optio
 | H2-16 | a batch a work row used in a closed season                                  | 422 `R-07f` → Q547 a: a «Gecikmə səbəbi» field (3+ letters) appears; resend with `lateReason`; 201                                                                                                                                                   | openapi `lateReason`; cmp M28                                   | H2-16 |
 | H2-17 | a batch spent in a closed period                                            | 423 `LOCKED` → lock text; the list refreshes (`usePriceOverridesMutation` 423)                                                                                                                                                                       | `useMaterialsMutations.ts:55-61`; OWNER-QERARLAR-2 `:228`       | H2-17 |
 | H2-18 | «Bütün bağlar»: «Alış» / «Toplu qiymət»                                     | asks for one farm as today; no request                                                                                                                                                                                                               | Q47 b                                                           | H2-18 |
+
+**BW8h2 built** (2026-12-01, against backend `main` `cdf4568`: `CreatePurchaseRequestDTO`, `PurchaseResponseDTO`,
+`CreatePriceOverridesRequestDTO`, `PriceOverrideResponseDTO` re-read in `src/shared/api/openapi.gen.ts`; the key sets
+equal the `82533ed` ones of section 2). Rows re-decided by the owner on 2026-11-30: **H2-5 / H2-6 per Q548 a** (not c):
+the beh stays inside the credit purchase as `advance {amount, paidById}`, no `POST /v1/payments`; H2-5 tests the purchase
+body with `advance` and no payment call, H2-6 the 409 `OVERDRAFT` of the whole purchase (beh text, nothing else
+posted); the new key «beh yazılmadı» was not added. H2-16 per Q547 a (bulk price part; the tara type delete reason is
+BW8h4). Tests `src/test/contractBW8h2.test.tsx` (27: H2-1 .. H2-18 plus the mock's own answers: H2-1 the mock DTO keys,
+H2-2 two (bank / credit), H2-4 the mock replay, H2-5 the mock `advance` extra, H2-8 two (404 / a preview still on its
+way), H2-9 two (OVERDRAFT / HARD_CAP_RETRO), H2-15 the mock body / array / replay / bare array refused, H2-16 the mock
+422, the drift end state). First run on the old code 15 of 27 red; the 12 that held are «as today» rows (H2-4 UI and the mock
+replay, H2-5 UI, H2-6, H2-7, H2-9 OVERDRAFT, H2-10 .. H2-13, H2-17, H2-18). After the red run only lint casts (`as unknown` on
+asymmetric matchers) and prettier changed in the test file, no input or matcher. Drift: #16 `POST /v1/purchases`
+`advance` (body) and #17 `POST /v1/purchases/preview` (route) re-tagged `pending` (BR-73, BR-08) and moved to the pending
+block; deleting them first made 3 existing tests fail on the guard's 422 (`materials.test.tsx`: the two beh tests and
+«R-52: a purchase with a beh …»); the route entry passes either way. `grep -c "slice: 'BW8h'"` 21 → 19.
+Code: `purchaseSchema` = every `PurchaseResponseDTO` key (`satisfies Record<keyof …>`: `retro` for `isRetro`,
+`paidByUser`, `updatedAt`) plus the BR-73 extra `advance`; `CreatePurchaseRequest` = `ApiBody<'/v1/purchases','post'>`
+with `retro` optional (openapi `default: false` is generated as required) and the pending `advance`;
+`PriceOverrideRequest` = `ApiBody<'/v1/price-overrides','post'>`, answer `PriceOverrideResponseDTO[]`. PurchaseDrawer:
+the save waits only for a complete form and a fresh overdraft / beh answer, never for the preview itself; without a
+preview answer the kassa line shows «—» (it was hidden); 409 `HARD_CAP_RETRO` shows its own text
+(`materials.purchaseForm.errors.hardCapRetro`, az + en) in the form's danger box like OVERDRAFT. BulkPriceDialog: name and
+unit from the stock row by `materialId` (label, unit short), place from the `place` extra else «{farm} anbarı»
+(`materials.stock.storePlace`), the mock extras only as a fallback; body `{clientUuid, farmId, items}` with one
+`clientUuid` per set of prices; toast count = rows answered; 422 R-07f shows «Gecikmə səbəbi» (`materials.bulkPrice.lateReason`
+/ `lateReasonHint`, az + en), fewer than 3 letters is refused in the form (`validation.reasonTooShort`, no request),
+the resend carries `lateReason` and the same `clientUuid`. Mock: the store keeps its shape (D-h1: `PurchaseRecord` with
+`isRetro`, read by the finance mocks); `POST` / `GET /v1/purchases` answer the DTO via `purchaseView` (`updatedAt` =
+`voidedAt ?? createdAt`, `paidByUser: false`, `advance` only on a beh); `POST /v1/price-overrides` reads the DTO body
+(a bare array is 422), replays a `clientUuid` with its first answer, refuses a batch of another farm (`3.10.5-fk`),
+answers the array 201, and refuses 422 rule `R-07f` `details {field: 'lateReason', seasonIds}` (as
+`season-gate.service.ts:58`) for a batch with the new mock flag `closedSeasonIds`: seed Parsinka MA-004 (`bt-7`) carries
+`sz-f1-alma-2025` (a mock fact for DoD 5: the seed's purchase date 2026-04-10 is after that season). Flipped tests: none
+(`materials.test.tsx`, `contractBW8h1`, `contractBW8c4`, `finance.test.tsx`, `financeKassaRest`, `materialsImportIm3`,
+`materialsStockLf5`, `registryCatalogRc6Readers`, `oa2PickerQuickAdd`, `registryStaffRs1Gaps`, `auFixReaders`,
+`financeRequestButtons`, `apiContractBw8a`: 363 / 363 green unchanged). Live run `scripts/parity/s3-bw/bw8h2-app.mjs`
+(out `bw8h2-app-1280.txt`, `-390.txt`), both widths: cash purchase MA-010 (body = the 10 DTO keys), credit with a 2 ₼ beh
+MA-011 (body + `advance {amount, paidById}`, no `/payments` call, toast «Alış + beh 2 ₼ ödənildi»), retro MA-012 (7 keys,
+«Xərc» 0 ₼ as the prototype); the Anbar Karbamid lines show the three new batches; bulk price rows «Karbamid Quba Bağı
+anbarı · 50 kq», a priced Karbamid + Parsinka save got the intended 422 R-07f, the reason field, the resend with
+`lateReason` and «2 qeydə qiymət verildi»; the Anbar and the «Tamamla» picker show the new prices; finance «Məsrəf» lists
+MA-010 / MA-012, «Kassa» the beh ÖD-; «Bütün bağlar», Operator, Viewer, Mühasib: no «Alış» / «Toplu qiymət ver». 4xx:
+only the intended 422 R-07f; no overflow. Deviations: (1) H2-6 re-decided by Q548 a (no second request, no «beh
+yazılmadı» key); (2) the bulk price piece unit is the short «əd» (was the mock's «ədəd»), as BW8h1 deviation 1;
+(3) the R-07f seed flag is a mock fact without a matching work row; (4) the mock still checks the batch refusals before the
+423 lock (the backend holds the lock first, `price-override.service.ts:57-58`), pre-existing order kept; (5) the real
+422 R-07f `details.seasonIds` are not shown (the field hint names no season). Next sub-slice's first concern (BW8h3):
+the stocktake body needs `clientUuid` (one per open dialog) and its save still waits for the pending preview
+(`StocktakeDialog`), the transfer stays on its pending routes (BR-57), and the opening import moves to
+`POST /v1/imports/opening-stock` with the CSV header `Material;Miqdar;Qiymət (₼/vahid);Qeyd`.
 
 ### BW8h3 - stocktake, stock transfer, opening stock import (16 rows; drift #13, #18 .. #20)
 

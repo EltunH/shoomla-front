@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-11-17
+updated: 2026-12-01
 tags: [module, materials, stock]
 ---
 # Materials and Stock
@@ -310,3 +310,4 @@ Commit `1fe106c` (budget `9786da9`, 904 KB); tests `src/test/materialsTaraDeposi
 `scripts/parity/s3-bw/bw3b-app.mjs`.
 
 - BW8h1 (2026-11-22): the Anbar reads parse `StockLineResponseDTO`, `BatchResponseDTO` and `DisposalResponseDTO`: a base material by its label, the unit by its short from `unitId` (a piece «əd»), the category and the «Bütün bağlar» farm from the catalogue row (a role without the catalogue read sees no categories, Q585); the batch read sends no `state` (also field work's «Tamamla») and the readers keep the batches with stock; line labels by source («MA-… · date», «{farm} anbarı», «Sayım · date»); the summary, the field state and the orphan moves stay called (`pending` BR-56 / BR-41) and their failure leaves «—» while the groups render. Drift BW8h 27 → 21. Tests `src/test/contractBW8h1.test.tsx`; draft «BW8h1 built».
+- BW8h2 (2026-12-01): the purchase sends `CreatePurchaseRequestDTO` and reads `PurchaseResponseDTO` (`retro`, `paidByUser`); the beh stays inside the credit purchase (`advance`, owner Q548 a, `pending` BR-73, no payment request); the preview stays called (`pending` BR-08) and the save no longer waits for it (no answer: «Xərc» and the kassa balance «—»; 409 `HARD_CAP_RETRO` has its own text); the bulk price sends `{clientUuid, farmId, items}`, counts the rows answered, names its batches from the stock rows and asks «Gecikmə səbəbi» after a 422 R-07f (owner Q547 a). Drift BW8h 21 → 19. Tests `src/test/contractBW8h2.test.tsx`; draft «BW8h2 built».
