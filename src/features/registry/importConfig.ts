@@ -1,3 +1,4 @@
+import { NAME_MAX, NAME_MIN, PHONE_MAX } from './schemas';
 import type { PartyType } from './types';
 
 // Header words that map a column to a party field automatically (`_impSyn`, P:9409; matched as «header contains
@@ -59,6 +60,36 @@ export const partyImportCsv = (rows: readonly Record<string, string | number>[])
       TEMPLATE_FIELDS.map((field) => csvCell(String(row[field] ?? ''))).join(';'),
     ),
   ].join('\n');
+
+/** The backend's name key (case and İ / I / ı folded, Z-18; mock `names.ts`). */
+const nameKey = (name: string) => name.trim().replace(/[İIı]/g, 'i').toLowerCase();
+const PHONE_TEXT = /^[+\d\s()-]+$/;
+
+/**
+ * The prototype's row rules the backend lacks (P:9485-9497, owner Q542 b, BR-76; input checks, no figure): a name of one
+ * character (an empty one is the backend's own refusal), a name over 120 (Q168 a), a phone that is not digits / «+» /
+ * spaces / «()-», has fewer than 5 digits or is over 20 characters, a name a party of another type of the orchard holds
+ * (Z-17 b). The first broken rule, or null.
+ */
+export function partyImportRule(
+  { name, phone }: { name: string; phone: string },
+  type: PartyType,
+  parties: readonly { name: string; type: PartyType }[],
+) {
+  if (name !== '' && name.length < NAME_MIN) return { code: 'NAME_SHORT', value: name } as const;
+  if (name.length > NAME_MAX) return { code: 'NAME_LONG', value: name } as const;
+  if (
+    phone !== '' &&
+    (!PHONE_TEXT.test(phone) || phone.replace(/\D/g, '').length < 5 || phone.length > PHONE_MAX)
+  ) {
+    return { code: 'PHONE_INVALID', value: phone } as const;
+  }
+  const key = nameKey(name);
+  if (name !== '' && parties.some((party) => party.type !== type && nameKey(party.name) === key)) {
+    return { code: 'NAME_TAKEN', value: name } as const;
+  }
+  return null;
+}
 
 /**
  * «Nümunə şablon (CSV)» files (owner Q164 a): the owner's own `sources/import-sablonlar/1-techizatcilar.csv` as it is;

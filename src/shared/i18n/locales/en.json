@@ -692,6 +692,12 @@
     "importSkip": {
       "REPEATED": "repeated in the file"
     },
+    "importRule": {
+      "NAME_SHORT": "name empty or too short",
+      "NAME_LONG": "name longer than 120 characters",
+      "PHONE_INVALID": "phone is not valid: {{value}}",
+      "NAME_TAKEN": "this name belongs to another party"
+    },
     "importFormat": "The file is not the template — line {{line}}",
     "importTooLarge": "The file is too large (over 100 KB) — split it and import the parts one by one",
     "importDone": "Import: {{created}} new, {{skipped}} skipped",

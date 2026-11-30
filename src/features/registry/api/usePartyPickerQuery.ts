@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 import type { PartyType } from '../types';
 import { partiesApi, partyKeys } from './partiesApi';
 
@@ -15,11 +15,15 @@ export function usePartyPickerQuery(farmId: string, type: PartyType) {
 
 /**
  * Every party of a farm, switched-off ones too, for records that name a party by id only (the opening balance rows,
- * owner Q514 a, AN-288); under the lists key, so a party write refreshes it.
+ * owner Q514 a, AN-288) and the import's «another type» rule (owner Q542 b); under the lists key, so a party write
+ * refreshes it.
  */
-export function usePartyNamesQuery(farmId: string) {
-  return useQuery({
+export const partyNamesQuery = (farmId: string) =>
+  queryOptions({
     queryKey: [...partyKeys.lists(farmId), 'names'],
     queryFn: ({ signal }) => partiesApi.farmAll(farmId, signal),
   });
+
+export function usePartyNamesQuery(farmId: string) {
+  return useQuery(partyNamesQuery(farmId));
 }

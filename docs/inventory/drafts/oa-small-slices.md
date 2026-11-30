@@ -318,3 +318,66 @@ The marker lives only in the detail's «Mənbə» (P:9878); the list has no mark
   qeydi» / «base record», the edit form's PATCH (`ripening` only changed), then the marker in the detail, the read row
   `overridesBase: true` for it and false for the rest; Mühasib (own browser, seed state) «baza qeydi»; no /v1 >= 400,
   no console error, no overflow (detail open).
+
+## OA13 - the party import preview keeps the prototype's row rules (owner Q542 re-decided b, Z-17 b, BR-76)
+
+Before: BW8c2 (owner Q511 a, Q442 b) moved the party import onto the backend's dry run
+(`src/features/registry/components/PartyImportDialog.tsx`); the backend checks only a name, each text ≤ 200, and skips a
+name the orchard holds under any type (`party-import.service.ts`); the prototype's rules (name 2 .. 120, the phone
+format, a name under another party type = XƏTA) left the preview (`src/test/registryImportIm1b.test.tsx:7-10`). Now
+(Q542 b, «frontend logic first»): the preview applies those input rules itself on top of the backend's answer, for the
+real backend as for the mock, and BR-76 asks the backend for the same. These are input checks, no figure.
+
+Rules (the old IM1b mock rules, `0810c37e^:src/mocks/handlers/parties.ts`, from P:9485-9497 with the owner answers): a
+name of 1 character «ad boş və ya çox qısadır» (an empty name is the backend's own refusal «A party has a name», so the
+app adds nothing there); a name over 120 (owner Q168 a, the form's limit) «ad 120 simvoldan uzundur»; a phone that is not
+digits / «+» / spaces / «()-», has fewer than 5 digits, or is over 20 characters (the form's limit) «telefon düzgün
+deyil: {phone}» (P:9494; the 20 is the old IM1b rule); a name that a party of another type of this orchard holds, on
+the backend's name key (case and İ / I / ı folded, Z-18) «bu ad başqa tərəfdə var» (Z-17 b). The first broken rule of
+a row is its app error; the backend's own errors of the row follow it. One XƏTA row and «Yaz» writes nothing (Q160 b).
+The orchard's parties come from the existing `usePartyNamesQuery` read (every type, switched-off too, `farmAll`).
+
+| #      | input / action                                                                                          | expected                                                                                                                    | source                        |
+| ------ | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| S13-1  | sahib@, Müştərilər › İmport, a row «C»                                                                  | «XƏTA C — ad boş və ya çox qısadır»                                                                                         | P:9488; Q542 b                |
+| S13-2  | a row «Ab»                                                                                              | YENİ (2 is enough)                                                                                                          | P:9488                        |
+| S13-3  | a name of 121 characters                                                                                | XƏTA «ad 120 simvoldan uzundur»                                                                                             | Q168 a; old IM1b NAME_LONG    |
+| S13-4  | a name of exactly 120                                                                                   | YENİ                                                                                                                        | Q168 a                        |
+| S13-5  | a name of 201                                                                                           | XƏTA «ad 120 simvoldan uzundur; «Ad»: At most 200 characters» (app, then backend)                                           | Q542 b; backend rule          |
+| S13-6  | an empty name with a note                                                                               | XƏTA ««Ad»: A party has a name» only (the backend's)                                                                        | backend rule                  |
+| S13-7  | phone «050 1» (4 digits), «abc 1234567», «+994 50 123 45 67 89 00 11» (26)                              | XƏTA «telefon düzgün deyil: {phone}» each                                                                                   | P:9494; old IM1b PHONE_MAX 20 |
+| S13-8  | phone «+994 (12) 555-10-21», «050 123 45 67»                                                            | YENİ                                                                                                                        | P:9494                        |
+| S13-9  | customers tab, «AgroKimya MMC» (a supplier), «quba bələdiyyəsi» (a landowner)                           | XƏTA «bu ad başqa tərəfdə var» (case folded)                                                                                | Z-17 b; Q542 b; BR-76         |
+| S13-10 | customers tab, «BAKI MARKETLƏRİ ASC» (an own-type customer)                                             | DƏYİŞİKSİZ (unchanged, Q160 b)                                                                                              | Q160 b                        |
+| S13-11 | suppliers tab, «Bakı Marketləri ASC» (a customer)                                                       | XƏTA «bu ad başqa tərəfdə var»                                                                                              | Z-17 b                        |
+| S13-12 | landowners tab, «Araz Market ASC» (a customer)                                                          | XƏTA «bu ad başqa tərəfdə var»                                                                                              | Z-17 b; Q165 b                |
+| S13-13 | a file with one app XƏTA row and valid rows                                                             | counts «n yeni · m dəyişiksiz (ötürülür) · 1 xəta»; «Yaz — 0 qeyd» off; no write request                                    | Q160 b                        |
+| S13-14 | the backend answers no such rule (the real backend: a dry run 200 with skipped EXISTS for another type) | still XƏTA for that row (the app's own rule)                                                                                | Q542 b «frontend logic first» |
+| S13-15 | the parties read fails (500)                                                                            | the preview's failure text «Yoxlama alınmadı: …», «Yaz» off                                                                 | ImportModal failure (B-20)    |
+| S13-16 | en                                                                                                      | «name empty or too short», «name longer than 120 characters», «phone is not valid: …», «this name belongs to another party» | i18n parity                   |
+| S13-17 | baxis@ / menecer@                                                                                       | no İmport for a reader (IM1a, unchanged); a party writer as the Sahib                                                       | Q161 b                        |
+| S13-18 | phone 390, the preview with XƏTA rows                                                                   | the rows wrap, no page overflow                                                                                             | live run `oa13-app.mjs`       |
+
+### OA13 results (2026-12-01)
+
+- Code: `partyImportRule` (`src/features/registry/importConfig.ts`, the form's `NAME_MIN` / `NAME_MAX` / `PHONE_MAX`);
+  the dry run of `PartyImportDialog.tsx` reads the orchard's parties with the existing names query (now
+  `partyNamesQuery` options in `api/usePartyPickerQuery.ts`, the same key; `queryClient.query` with `staleTime:
+Infinity`, so it is read once and again after a party write invalidates it) next to the backend's
+  dry run, puts the app's rule first in a row's error and the backend's after it, and counts the listed rows when any
+  row is XƏTA («Yaz — 0 qeyd», Q160 b); with no XƏTA the backend's counts as before. i18n az + en
+  `registry.importRule.*` (the old IM1b texts). No mock change (the mock stays the backend of today; BR-76 asks the
+  backend for the rule), no drift entry (`GET /v1/parties?farmId` is in the contract).
+- Deviations: (1) an empty name gets no app message (the backend refuses it itself, «A party has a name»), so the
+  prototype's «ad boş …» shows only for a 1-character name. (2) The phone's 20-character cap is the old IM1b / form rule,
+  not in the prototype (P:9494 checks the characters and 5 digits only).
+- Tests `src/test/oa13PartyImportRules.test.tsx` (7): red on the BW8c2 code 7 / 7 failed; S13-7's 4-digit phone input
+  changed after the first green run («050 12» has 5 digits), red re-run on the old code by hand: 7 / 7 failed; green 7 / 7.
+  S13-14 is S13-9 (the mock answers another type's name as the backend does today: skipped EXISTS); S13-17 by IM1a.
+- Flipped (Q542 b): `registryImportIm1b` B-1 .. B-6 (1 character, over 120 and the 26-character phone are XƏTA; counts
+  «2 yeni · 0 · 7 xəta»), B-7 .. B-9 (AgroKimya MMC, Quba Bələdiyyəsi XƏTA «bu ad başqa tərəfdə var»), B-10 (a
+  customer's name on the suppliers tab XƏTA); its header comment.
+- Live: `scripts/parity/s3-bw/oa13-app.mjs`, `out/oa13-app-{1280,390}.txt`: customers / suppliers / landowners (az) and
+  customers (en): every rule's XƏTA row with its text, own-type DƏYİŞİKSİZ, «Yaz — 0 qeyd» off; the dry-run POST keys
+  `csv, dryRun, farmId, partyType` and one `GET /v1/parties?farmId=f1` per dialog; no /v1 >= 400, no console error, no
+  overflow with the dialog open.

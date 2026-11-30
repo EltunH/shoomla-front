@@ -2754,6 +2754,7 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
 - a) qaydalar backend-ə sorğu (BR) kimi yazılır, gələnə qədər backend-in qaydası; b) backend-in qaydası qalır.
 - Tövsiyəm: a (Q442 b: qayda fərqi backend-ə sorğu olur). Built: mock backend-in qaydası ilə (BW8c2, 2026-11-20).
 - Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — prototipin import qaydaları (ad 2..120, telefon formatı, başqa növdə ad = XƏTA) önbaxışda qalır; yeni BR-76. Qurulmuş kod dəyişir (OA13).
+- Built: b (OA13, 2026-12-01)
 - Cavab:
 
 ## BW8h / BW8j materiallar, tara, maliyyə — 2026-11-20

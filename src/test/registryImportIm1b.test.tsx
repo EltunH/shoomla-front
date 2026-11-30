@@ -7,7 +7,8 @@
 // BW8c2 (owner Q511 a, Q442 b «the mock follows the backend contract»): the rules are the backend's
 // (BE:src/modules/imports/services/party-import.service.ts): a name, each text at most 200, the customer «Növ» Fiziki /
 // Hüquqi (BR-28 mock extra); a name the orchard holds, of any type, or an earlier line holds, is skipped (OQ2 §49
-// Z-17). The prototype's name 2..120, phone and «another type = XƏTA» rules are gone (owner question Q542).
+// Z-17). OA13 (owner Q542 re-decided b, BR-76): the app keeps the prototype's name 2..120, phone and «another type =
+// XƏTA» rules on top of the backend's answer (oa13PartyImportRules.test.tsx).
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http } from 'msw';
 import { db } from '@/mocks/db';
@@ -62,18 +63,19 @@ test('B-1 .. B-6, I-2 .. I-5, I-7 .. I-11, I-14: the rules, counts, badges, the 
     ].join('\n'),
   );
   // All or nothing: the 422 lists the broken rows only; the rest show YENİ.
-  await counts(dialog, '5 yeni · 0 dəyişiksiz (ötürülür) · 4 xəta');
+  // OA13 (Q542 b): 1 character, over 120 and the 26-character phone are the app's XƏTA rows too.
+  await counts(dialog, '2 yeni · 0 dəyişiksiz (ötürülür) · 7 xəta');
   expect(within(dialog).getByText('ÖNİZLƏMƏ')).toBeInTheDocument();
   expect(rows(dialog)).toEqual([
-    `2 XƏTA ${'A'.repeat(90)} — «Ad»: At most 200 characters`,
-    `3 YENİ ${'B'.repeat(90)}`,
-    '4 YENİ C',
+    `2 XƏTA ${'A'.repeat(90)} — ad 120 simvoldan uzundur; «Ad»: At most 200 characters`,
+    `3 XƏTA ${'B'.repeat(90)} — ad 120 simvoldan uzundur`,
+    '4 XƏTA C — ad boş və ya çox qısadır',
     '5 XƏTA Fiziki — «Ad»: A party has a name',
     // The cells as typed (the backend answers no stored values).
     '6 YENİ Kiçik növ · hüquqi',
     '7 YENİ FİZİKİ böyük · FİZİKİ',
     '8 XƏTA Cüt Ad · Şirkət — «Növ»: Növ must be Fiziki or Hüquqi',
-    '9 YENİ Uzun tel · +994 50 123 45 67 89 00 11',
+    '9 XƏTA Uzun tel · +994 50 123 45 67 89 00 11 — telefon düzgün deyil: +994 50 123 45 67 89 00 11',
     `10 XƏTA ${`Uzun qeyd · ${'q'.repeat(201)}`.slice(0, 90)} — «Qeyd»: At most 200 characters`,
   ]);
   const badge = within(dialog).getAllByText('YENİ')[0] as HTMLElement;
@@ -103,7 +105,7 @@ test('B-4 (Q168 a): a name an earlier line holds is skipped «faylda təkrar», 
   await waitFor(() => expect(saveButton(dialog)).toHaveTextContent('Yaz — 2 qeyd'));
 });
 
-test('B-7 .. B-9 (Q160 b, Q168 a, Z-17): an existing name of any type is DƏYİŞİKSİZ', async () => {
+test("B-7 .. B-9 (Q160 b, Q168 a, Z-17 b): an own-type name is DƏYİŞİKSİZ, another type's XƏTA (OA13)", async () => {
   const { dialog, paste } = await openImport();
   paste(
     [
@@ -116,7 +118,7 @@ test('B-7 .. B-9 (Q160 b, Q168 a, Z-17): an existing name of any type is DƏYİ�
       'Quba Bələdiyyəsi;;',
     ].join('\n'),
   );
-  await counts(dialog, '1 yeni · 5 dəyişiksiz (ötürülür) · 0 xəta');
+  await counts(dialog, '1 yeni · 3 dəyişiksiz (ötürülür) · 2 xəta');
   expect(rows(dialog)).toEqual([
     // Folded as the backend name key (Z-18, 3.10-registry.md:95): case and ı / i do not count.
     '2 DƏYİŞİKSİZ BAKI MARKETLƏRİ ASC · Bakı, Nizami küç. · 1401234567',
@@ -125,23 +127,23 @@ test('B-7 .. B-9 (Q160 b, Q168 a, Z-17): an existing name of any type is DƏYİ�
     '4 DƏYİŞİKSİZ Araz Market ASC',
     // A deactivated party still holds its name.
     '5 DƏYİŞİKSİZ Fermer Kooperativi · x',
-    // A supplier's and a landowner's name: skipped too (OQ2 §49 Z-17: one name, one type; was XƏTA before BW8c2).
-    '6 DƏYİŞİKSİZ AgroKimya MMC',
-    '7 DƏYİŞİKSİZ Quba Bələdiyyəsi',
+    // A supplier's and a landowner's name: XƏTA again (Z-17 b, owner Q542 b, OA13; skipped in BW8c2).
+    '6 XƏTA AgroKimya MMC — bu ad başqa tərəfdə var',
+    '7 XƏTA Quba Bələdiyyəsi — bu ad başqa tərəfdə var',
   ]);
   expect(within(dialog).getAllByText('DƏYİŞİKSİZ')[0]).toHaveClass('bg-canvas', 'text-subtle');
 });
 
-test('B-10: suppliers take any «Növ»; a customer name is skipped there', async () => {
+test('B-10: suppliers take any «Növ»; a customer name is XƏTA there (OA13, Q542 b)', async () => {
   const { dialog, paste } = await openImport('suppliers');
   paste(
     'Ad;Növ;Telefon\nGübrə Satan;Gübrə-dərman;050 123 45 67\nYara Azerbaijan;Gübrə;\nBakı Marketləri ASC;;',
   );
-  await counts(dialog, '1 yeni · 2 dəyişiksiz (ötürülür) · 0 xəta');
+  await counts(dialog, '1 yeni · 1 dəyişiksiz (ötürülür) · 1 xəta');
   expect(rows(dialog)).toEqual([
     '2 YENİ Gübrə Satan · Gübrə-dərman · 050 123 45 67',
     '3 DƏYİŞİKSİZ Yara Azerbaijan · Gübrə',
-    '4 DƏYİŞİKSİZ Bakı Marketləri ASC',
+    '4 XƏTA Bakı Marketləri ASC — bu ad başqa tərəfdə var',
   ]);
 });
 
