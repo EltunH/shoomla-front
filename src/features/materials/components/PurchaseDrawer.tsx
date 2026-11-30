@@ -6,15 +6,15 @@ import { useTranslation } from 'react-i18next';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { useCurrentUser } from '@/features/auth';
 import { MILLI, QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
+import { useQuickParty } from '@/features/finance';
 import { todayIso } from '@/features/plantings';
 import {
   MaterialFormDialog,
   PartyFormDialog,
-  useCreatePartyMutation,
   useNewStaff,
   usePartyPickerQuery,
 } from '@/features/registry';
-import { errorMessageKey, isApiError, isFieldRefusal } from '@/shared/api';
+import { isApiError, isFieldRefusal } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useFieldError } from '@/shared/i18n';
 import { formatDate, formatMoney } from '@/shared/lib/format';
@@ -148,7 +148,6 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
   const catalog = useCatalogQuery(farmId);
   const employees = useEmployeesQuery(farmId);
   const suppliers = usePartyPickerQuery(farmId, 'SUPPLIER');
-  const createParty = useCreatePartyMutation(farmId);
   const [isAddingSupplier, setIsAddingSupplier] = useState(false);
   const [isAddingMaterial, setIsAddingMaterial] = useState(false);
   const [idempotencyKeys] = useState(() => new Map<string, string>());
@@ -188,6 +187,9 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
   // A supplier added from the picker's add row is picked like a choice from the list.
   const pickSupplier = (id: string) =>
     form.setValue('partyId', id, { shouldDirty: true, shouldValidate: form.formState.isSubmitted });
+  // Prototype `_addParty` (P:15307): a typed name becomes a supplier of the farm with only its name; a used name
+  // answers like the full party form (owner Q436 a, AN-278; the finance pickers' `useQuickParty`).
+  const quickSupplier = useQuickParty(farmId, 'SUPPLIER', pickSupplier);
 
   const previewBody = toPreview(farmId, values);
   const previewJson = JSON.stringify(previewBody);
@@ -227,9 +229,8 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
 
   // One save and one quick supplier at a time (owner rule 2026-11-09): taken at the click, before the validation.
   const inFlight = useInFlight();
-  const quickAdd = useInFlight();
   // A close mid quick add would drop the pick of the new supplier (gate G-4).
-  const isBusy = inFlight.pending || quickAdd.pending;
+  const isBusy = inFlight.pending || quickSupplier.isPending;
   const submit = form.handleSubmit((formValues) => {
     setFormError(null);
     if (isDuePast) return;
@@ -275,28 +276,6 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
   }));
   // The worker and material full forms belong to modules not built yet: their rows show «tezliklə» (Q17).
   const staff = useNewStaff();
-  // Prototype `_addParty` (P:15307): a typed name becomes a supplier of the farm with only its name.
-  const quickSupplier = (name: string) =>
-    quickAdd.run(() =>
-      createParty.mutateAsync(
-        {
-          name,
-          legalForm: null,
-          category: null,
-          phone: null,
-          address: null,
-          taxId: null,
-          note: null,
-          clientUuid: crypto.randomUUID(),
-          farmId,
-          type: 'SUPPLIER',
-        },
-        {
-          onSuccess: (party) => pickSupplier(party.id),
-          onError: (error) => toast.error(t(errorMessageKey(error))),
-        },
-      ),
-    );
 
   return (
     <Drawer
@@ -547,12 +526,12 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
                   options={supplierOptions}
                   placeholder={t('materials.purchaseForm.supplierPlaceholder')}
                   emptyText={t('materials.purchaseForm.noSupplier')}
-                  loading={quickAdd.pending}
+                  loading={quickSupplier.isPending}
                   add={{
                     fullLabel: t('materials.purchaseForm.addSupplier'),
                     onFull: () => setIsAddingSupplier(true),
                     quickLabel: (name) => t('materials.purchaseForm.quickSupplier', { name }),
-                    onQuick: quickSupplier,
+                    onQuick: quickSupplier.add,
                   }}
                 />
                 {/* Shown on every priced credit purchase, like the prototype (`matPartyNeed`, P:5114). */}

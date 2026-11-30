@@ -183,3 +183,86 @@ describe('Q436 a: a used name in the quick party add answers like the full form'
     expect(picker).toHaveValue('');
   });
 });
+
+// OA2b (owner Q436 a, «one rule for both adds»): the Alış drawer's own quick supplier answers a used name like the
+// full party form and `useQuickParty` (AN-278 `details.existing`).
+async function openPurchaseSupplier() {
+  signInAs('sahib@shoomla.az');
+  const view = renderApp(MODULE_PATHS.materials);
+  await view.user.click(await screen.findByRole('button', { name: t('materials.purchase') }));
+  const drawer = within(
+    await screen.findByRole('dialog', { name: t('materials.purchaseForm.title') }),
+  );
+  const picker = await drawer.findByRole('combobox', {
+    name: new RegExp(`^${t('materials.purchaseForm.supplier')}`),
+  });
+  return { ...view, drawer, picker };
+}
+async function quickSupplierAdd(name: string) {
+  const view = await openPurchaseSupplier();
+  await view.user.click(view.picker);
+  await view.user.type(view.picker, name);
+  await view.user.click(
+    await screen.findByRole('button', {
+      name: t('materials.purchaseForm.quickSupplier', { name }),
+    }),
+  );
+  return view;
+}
+
+describe('OA2b: the Alış quick supplier on a used name (Q436 a)', () => {
+  test('P-1: «Aaf Meyvə MMC» (a customer) → the clash text, nothing picked or written', async () => {
+    const { picker } = await quickSupplierAdd('Aaf Meyvə MMC');
+    expect(
+      await screen.findByText(
+        t('registry.form.clash', {
+          name: 'Aaf Meyvə MMC',
+          type: t('registry.form.typeLower.CUSTOMER'),
+          typed: 'Aaf Meyvə MMC',
+          own: t('registry.form.typeLower.SUPPLIER'),
+        }),
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(t('common.errors.generic'))).toBeNull();
+    expect(picker).toHaveValue('');
+    expect(db.parties.filter((party) => party.name === 'Aaf Meyvə MMC')).toHaveLength(1);
+  });
+
+  test('P-2: a switched-off supplier «Box Pak MMC» → the «söndürülüb» text, nothing picked', async () => {
+    const party = db.parties.find((item) => item.id === 'pty-s-03');
+    if (!party) throw new Error('No seed supplier pty-s-03');
+    party.active = false;
+    const { picker } = await quickSupplierAdd('Box Pak MMC');
+    expect(
+      await screen.findByText(t('registry.form.switchedOff', { name: 'Box Pak MMC' })),
+    ).toBeInTheDocument();
+    expect(picker).toHaveValue('');
+  });
+
+  test('P-3: a supplier another writer added after the picker loaded → picked with «mövcud tərəf seçildi»', async () => {
+    const view = await openPurchaseSupplier();
+    const base = db.parties.find((item) => item.id === 'pty-s-01');
+    db.parties = [...db.parties, { ...base!, id: 'pty-oa2b-late', name: 'OA2b Gec Satıcı' }];
+    await view.user.click(view.picker);
+    await view.user.type(view.picker, 'OA2b Gec Satıcı');
+    await view.user.click(
+      await screen.findByRole('button', {
+        name: t('materials.purchaseForm.quickSupplier', { name: 'OA2b Gec Satıcı' }),
+      }),
+    );
+    expect(
+      await screen.findByText(
+        t('registry.form.quickDuplicateSelected', { name: 'OA2b Gec Satıcı' }),
+      ),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(view.picker).toHaveValue('OA2b Gec Satıcı'));
+    expect(db.parties.filter((item) => item.name === 'OA2b Gec Satıcı')).toHaveLength(1);
+  });
+
+  test('P-4: a failed POST (500) → the generic toast, nothing picked', async () => {
+    server.use(http.post(`${env.apiBaseUrl}/v1/parties`, () => apiError(500, 'INTERNAL', 'boom')));
+    const { picker } = await quickSupplierAdd('OA2b Yeni Satıcı');
+    expect(await screen.findByText(t('common.errors.generic'))).toBeInTheDocument();
+    expect(picker).toHaveValue('');
+  });
+});

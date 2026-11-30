@@ -15,7 +15,7 @@ lotu seller, Alış supplier). A picker with only the full-form row keeps the pr
 Q436 a: the quick party add of the four finance drawers (`useQuickParty`) already answers like the full form since
 `0fb7f576` (AU-R2); the «Built: b» line of Q436 was stale. The Alış drawer's own quick supplier
 (`PurchaseDrawer.tsx:279-299`) is not `useQuickParty` and still ends a used name with the generic toast: outside Q436's
-list (Gəlir, Məsrəf, Sərmayə, Saxlama lotu), reported, not built.
+list (Gəlir, Məsrəf, Sərmayə, Saxlama lotu), reported, not built in OA2; built in OA2b below.
 
 ## Behaviour table (Gəlir «Müştəri» picker unless named; seed f1 customers «Bakı Marketləri ASC», «Aaf Meyvə MMC»,
 
@@ -42,3 +42,24 @@ list (Gəlir, Məsrəf, Sərmayə, Saxlama lotu), reported, not built.
 
 Tests: `src/test/oa2PickerQuickAdd.test.tsx`. Live run: `scripts/parity/s3-bw/oa2-app.mjs` →
 `scripts/parity/s3-bw/out/oa2-app-1280.txt`, `oa2-app-390.txt`.
+
+## OA2b - the Alış drawer's quick supplier (owner Q436 a: «one rule for both adds»)
+
+The Alış drawer's own quick supplier (`PurchaseDrawer.tsx`, was `:279-299`) ended every refused name with the generic
+toast. It now uses the finance pickers' `useQuickParty(farmId, 'SUPPLIER', pickSupplier)` (exported from
+`@/features/finance`; materials already imports that index). Seed f1 suppliers «AgroKimya MMC», «Yara Azerbaijan»,
+«Box Pak MMC»; customer «Aaf Meyvə MMC».
+
+| #   | input / action (Alış «Təchizatçı» picker)                         | expected                                                                                   | source                                    |
+| --- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| P-1 | «Aaf Meyvə MMC» (a customer), quick add                           | 422 → the full form's clash toast (own type «təchizatçı»), nothing picked, no second party | Q436 a; Z-17; `useQuickParty.ts` (AN-278) |
+| P-2 | «Box Pak MMC» switched off, quick add                             | 422 → «‹Box Pak MMC› söndürülüb — Reyestrdə aktiv edin», nothing picked                    | Q436 a; Q505 a                            |
+| P-3 | a supplier another writer added after the picker loaded           | 422 → picked after the list refetch, «… artıq var — mövcud tərəf seçildi.»                 | Q436 a; P:15493                           |
+| P-4 | the POST fails (500)                                              | generic toast «Xəta baş verdi. Yenidən cəhd edin.», nothing picked                         | `errorMessageKey`                         |
+| P-5 | a new name, a double click, the busy picker, Cancel off meanwhile | unchanged: one POST, picked; `aria-busy`, Cancel disabled                                  | owner rule 2026-11-09; `materials` RB-18  |
+| P-6 | «box pak mmc» (same type, listed)                                 | no quick add (OA2 rule: equal under the backend key)                                       | Q462 b                                    |
+
+Tests: `src/test/oa2PickerQuickAdd.test.tsx` P-1 .. P-4 (P-1 .. P-3 red before the change, P-4 green before and after);
+P-5: `src/test/materials.test.tsx` RB-18 and the purchase drawer picker test. Live run: `scripts/parity/s3-bw/oa2b-app.mjs`
+→ `scripts/parity/s3-bw/out/oa2b-app-1280.txt`, `oa2b-app-390.txt` (P-1, P-5 new name, P-6; P-2 / P-3 need a mock db
+edit or a second writer and are covered by the tests only).
