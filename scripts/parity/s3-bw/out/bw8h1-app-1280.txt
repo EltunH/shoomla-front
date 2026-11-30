@@ -23,7 +23,7 @@ Quba after refresh calls: []
 Quba after refresh bad: []
 Şamaxı groups: [{"group":"Sahədə işlək","rows":["Məftil 2 yer 2 500 metr","Tənək (Üzüm) — Mədrəsə 1 yer 17 680 ədəd","Tənək (Üzüm) — Bayanşirə 1 yer 7 392 ədəd","Ağac (Alma) — Golden 2 yer 1 350 ədəd"]},{"group":"Anbarda","rows":["Topaz 100 EC 1 yer Transfer Sayım 1 L","Anker 0 yer Sayım 0 əd","Məftil 1 yer Transfer Sayım 3 120 metr"]},{"group":"Yararsız","rows":["Məftil 1 yer 80 metr"]}]
 H1-7 count toasts: ["✓ Artıq yazıldı — anbar artırıldı ×"]
-H1-7 Anker lines: ["Sayım · 22.11.2026 — 3 əd"]
+H1-7 Anker lines: ["Sayım · 01.12.2026 — 3 əd"]
 H1-7 count write calls: ["GET /v1/materials/stock-summary ?farmId=f2","GET /v1/materials/stock ?farmId=f2&page&limit","GET /v1/units ?page&limit","GET /v1/materials/catalog ?farmId=f2&page&limit","GET /v1/materials/batches ?farmId=f2&page&limit","GET /v1/stock-disposals ?farmId=f2&page&limit","GET /v1/materials/field ?farmId=f2&page&limit","POST /v1/stocktakes/preview ? body {farmId,lines}","POST /v1/stocktakes ? body {farmId,lines}"]
 H1-7 count write bad: []
 Şamaxı refresh calls: ["GET /v1/materials/stock-summary ?farmId=f2","GET /v1/materials/stock ?farmId=f2&page&limit","GET /v1/units ?page&limit","GET /v1/materials/catalog ?farmId=f2&page&limit","GET /v1/materials/batches ?farmId=f2&page&limit","GET /v1/stock-disposals ?farmId=f2&page&limit","GET /v1/materials/field ?farmId=f2&page&limit"]
@@ -33,13 +33,16 @@ H1-2 overflow: false
 H1-2 all farms calls: ["GET /v1/materials/stock-summary ?farmId=all","GET /v1/materials/stock ?farmId=all&page&limit","GET /v1/units ?page&limit","GET /v1/materials/catalog ?farmId=f1&page&limit","GET /v1/materials/catalog ?farmId=f2&page&limit","GET /v1/materials/batches ?farmId=all&page&limit","GET /v1/stock-disposals ?farmId=all&page&limit","GET /v1/materials/field ?farmId=all&page&limit"]
 H1-2 all farms bad: []
 H1-15 options: ["Məhsul","Material","Texnika","İnfrastruktur","Digər","Quba Bağı","Şamaxı Bağı","Topaz 100 EC — anbarda 7,50 L","Bordo qarışığı — anbarda 25 kq","Karbamid — anbarda 50 kq","Alma tingi (M9) — anbarda 200 əd","Parsinka (stolba) — anbarda 1 465 əd"]
-H1-15 finance Ziyan «Material» picker FAILED: "TimeoutError: locator.click: Timeout 30000ms exceeded."
+H1-15 unit field: "litr"
+H1-15 overflow: false
+H1-15 Ziyan picker calls: ["GET /v1/materials/stock-summary ?farmId=f1","GET /v1/materials/stock ?farmId=f1&page&limit","GET /v1/units ?page&limit","GET /v1/materials/catalog ?farmId=f1&page&limit","GET /v1/materials/batches ?farmId=f1&page&limit","GET /v1/stock-disposals ?farmId=f1&page&limit","GET /v1/materials/field ?farmId=f1&page&limit"]
+H1-15 Ziyan picker bad: []
 H1-16 options: ["Bordo qarışığı — 25 kq · 3,50 ₼/kq","Topaz 100 EC — 2,50 L · 48 ₼/L","Karbamid — 50 kq · qiymətsiz","Topaz 100 EC — 5 L · 52 ₼/L","Parsinka (stolba) — 1 465 ədəd · qiymətsiz","Əsas çən","Ehtiyat çən"]
 H1-16 overflow: false
-H1-16 complete picker calls: ["GET /v1/materials/stock-summary ?farmId=f1","GET /v1/materials/stock ?farmId=f1&page&limit","GET /v1/units ?page&limit","GET /v1/materials/catalog ?farmId=f1&page&limit","GET /v1/materials/batches ?farmId=f1&page&limit","GET /v1/stock-disposals ?farmId=f1&page&limit","GET /v1/materials/field ?farmId=f1&page&limit"]
+H1-16 complete picker calls: ["GET /v1/units ?page&limit","GET /v1/materials/batches ?farmId=f1&page&limit"]
 H1-16 complete picker bad: []
 H1-14 operator@shoomla.az refresh calls: ["GET /v1/materials/stock-summary ?farmId=f1","GET /v1/materials/stock ?farmId=f1&page&limit","GET /v1/units ?page&limit","GET /v1/materials/catalog ?farmId=f1&page&limit","GET /v1/materials/batches ?farmId=f1&page&limit","GET /v1/stock-disposals ?farmId=f1&page&limit","GET /v1/materials/field ?farmId=f1&page&limit"]
-H1-14 operator@shoomla.az refresh bad: ["console: Failed to load resource: the server responded with a status of 403 (Forbidden)","403 GET /v1/materials/catalog?farmId=f1&page=1&limit=100 {\"error\":{\"code\":\"FORBIDDEN_SCOPE\",\"message\":\"Not allowed on this farm\",\"requestId\":\"mock-3c769ff9-a6b0-4a2f-b808-1944cac775d8\"}}"]
+H1-14 operator@shoomla.az refresh bad: ["console: Failed to load resource: the server responded with a status of 403 (Forbidden)","403 GET /v1/materials/catalog?farmId=f1&page=1&limit=100 {\"error\":{\"code\":\"FORBIDDEN_SCOPE\",\"message\":\"Not allowed on this farm\",\"requestId\":\"mock-3224f390-ed33-4ece-b133-b6b2b8527347\"}}"]
 H1-14 operator@shoomla.az groups: [{"group":"Sahədə işlək","rows":["Məftil 1 yer 8 400 metr","Tros 1 yer 1 200 metr","Gripler diqqət 1 yer 2 400 ədəd","Anker diqqət 1 yer 120 ədəd","Ağac (Alma) — Golden 3 yer 10 736 ədəd","Ağac (Alma) — Fuji 2 yer 1 930 ədəd","Ağac (Alma) — Rozblov 1 yer 260 ədəd","Ağac (Alma) — Gala 1 yer 1 600 ədəd","Ağac (Şaftalı) — Cresthaven 1 yer 552 ədəd","Ağac (Şaftalı) — Redhaven 1 yer 368 ədəd"]},{"group":"Anbarda","rows":["Topaz 100 EC 2 yer 7,50 L","Bordo qarışığı 1 yer 25 kq","Karbamid 1 yer 50 kq","Alma tingi (M9) 1 yer 200 əd","Parsinka (stolba) 1 yer 1 465 əd"]},{"group":"Yararsız","rows":["Parsinka (stolba) 1 yer 35 əd"]}]
 H1-14 operator@shoomla.az write buttons: 0
 H1-14 operator@shoomla.az Topaz lines: ["MA-001 · 02.09.2026 2,50 L","MA-002 · 05.10.2026 5 L"]

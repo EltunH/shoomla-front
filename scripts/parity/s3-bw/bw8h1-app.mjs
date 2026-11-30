@@ -102,18 +102,23 @@ const stateCards = () =>
       .map((b) => b.innerText.replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim())
       .filter(Boolean),
   );
-/** The opened lines of a material row in a group. */
+/**
+ * The opened lines of a material row in a group. The row toggle covers the whole row; at 390 the row wraps and its
+ * «Transfer» / «Sayım» buttons sit on the toggle's centre (they intercept a centre click), so click near the row start,
+ * where a user taps the name.
+ */
 const linesOf = async (group, name) => {
   const section = page.locator('section', { has: page.getByRole('heading', { name: group }) });
   const button = section.getByRole('button', { name }).first();
-  await button.click();
+  const atStart = { position: { x: 8, y: 8 } };
+  await button.click(atStart);
   await wait(page, 400);
   const lines = await button
     .locator('xpath=../..')
     .evaluate((row) =>
       [...row.children].slice(1).map((line) => line.innerText.replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim()),
     );
-  await button.click();
+  await button.click(atStart);
   return lines;
 };
 const openAs = async (email, path = '/materials') => {
@@ -224,7 +229,8 @@ await step('H1-15 finance Ziyan «Material» picker', async () => {
   await material.click();
   await wait(page, 800);
   show('H1-15 options', (await dialog.getByRole('option').allInnerTexts()).map(clean));
-  await dialog.getByRole('option').first().click();
+  // The dialog's native selects (Kateqoriya, farm) list `option`s too and are not clickable: pick a stock option.
+  await dialog.getByRole('option', { name: /— anbarda/ }).first().click();
   await wait(page, 400);
   show('H1-15 unit field', await dialog.getByRole('textbox', { name: /^Vahid/ }).inputValue().catch(() => 'n/a'));
   show('H1-15 overflow', await overflow(page));
