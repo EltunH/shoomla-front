@@ -1,9 +1,11 @@
 // Bundle budget (owner 2026-11-10), run after `vite build` in verify: what the user downloads must not grow unseen.
 // Limits (gzip KB) live in bundle-budget.json: the entry chunk (loaded on every first visit), any single chunk, and all
-// JS together. The MSW mock chunk is built but only fetched when VITE_API_MOCKING is true (src/main.tsx).
+// app JS together. The MSW mock chunks are built but only fetched when VITE_API_MOCKING is true (src/main.tsx): they
+// have their own limit `mockGzipKB` and do not count in `totalGzipKB` (owner Q500 a, OA5; split by the Vite manifest).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { appFiles } from './bundle-split.mjs';
 
 const root = join(import.meta.dirname, '..');
 const assets = join(root, 'dist', 'assets');
@@ -22,7 +24,15 @@ const chunks = readdirSync(assets)
   .filter((file) => file.endsWith('.js'))
   .map((file) => ({ file, gz: kb(gzipSync(readFileSync(join(assets, file))).length) }))
   .sort((a, b) => b.gz - a.gz);
-const total = kb(chunks.reduce((sum, c) => sum + c.gz * 1024, 0));
+const manifestPath = join(root, 'dist', '.vite', 'manifest.json');
+if (!existsSync(manifestPath)) {
+  console.error('bundle check: no dist/.vite/manifest.json (build.manifest in vite.config.ts)');
+  process.exit(2);
+}
+const app = appFiles(JSON.parse(readFileSync(manifestPath, 'utf8')));
+const sum = (list) => kb(list.reduce((s, c) => s + c.gz * 1024, 0));
+const total = sum(chunks.filter((c) => app.has(c.file)));
+const mock = sum(chunks.filter((c) => !app.has(c.file)));
 const entryGz = chunks.find((c) => c.file === entry)?.gz ?? 0;
 
 const failures = [];
@@ -31,9 +41,10 @@ if (entryGz > budget.entryGzipKB)
 for (const c of chunks)
   if (c.gz > budget.chunkGzipKB)
     failures.push(`chunk ${c.file}: ${c.gz} KB > ${budget.chunkGzipKB} KB`);
-if (total > budget.totalGzipKB) failures.push(`all JS: ${total} KB > ${budget.totalGzipKB} KB`);
+if (total > budget.totalGzipKB) failures.push(`app JS: ${total} KB > ${budget.totalGzipKB} KB`);
+if (mock > budget.mockGzipKB) failures.push(`mock JS: ${mock} KB > ${budget.mockGzipKB} KB`);
 
-const summary = `entry ${entryGz}/${budget.entryGzipKB} KB, largest ${chunks[0].file} ${chunks[0].gz}/${budget.chunkGzipKB} KB, total ${total}/${budget.totalGzipKB} KB (gzip)`;
+const summary = `entry ${entryGz}/${budget.entryGzipKB} KB, largest ${chunks[0].file} ${chunks[0].gz}/${budget.chunkGzipKB} KB, app ${total}/${budget.totalGzipKB} KB, mock ${mock}/${budget.mockGzipKB} KB (gzip)`;
 if (failures.length) {
   console.error(
     `bundle check FAILED (bundle-budget.json):\n  ${failures.join('\n  ')}\n${summary}`,

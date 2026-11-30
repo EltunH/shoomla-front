@@ -14,6 +14,10 @@ export default defineConfig({
   server: {
     port: 5173,
   },
+  // The manifest lets scripts/check-bundle.mjs tell the app chunks from the MSW mock chunks (owner Q500 a).
+  build: {
+    manifest: true,
+  },
   preview: {
     port: 4173,
   },
