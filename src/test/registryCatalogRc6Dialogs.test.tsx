@@ -79,7 +79,7 @@ test('I-8 .. I-10, I-13 (L-3; Q204): the create form, its units and categories, 
   const { user, name, unit, category, minStock, save, phi, crop } = await openCreate();
   expect(name).toHaveAttribute('placeholder', 'məs. Damcı borusu');
   // One unit catalogue (Q204 a, 3.10-registry.md:18, :73): the active rows, system then user.
-  // BW8b1: a system unit by its short (owner Q346 b); «dəst» is a user unit (Q496 b).
+  // BW8b1: a system unit by its short (owner Q346 b); OA9: «dəst» is the last system unit (Q496 a).
   expect(optionsOf(unit)).toEqual([
     'əd',
     'metr',

@@ -264,6 +264,10 @@
         "MANAT": {
           "name": "Manat",
           "short": "₼"
+        },
+        "SET": {
+          "name": "Set",
+          "short": "set"
         }
       },
       "losses": {

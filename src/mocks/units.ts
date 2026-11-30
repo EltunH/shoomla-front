@@ -15,6 +15,8 @@ const SYSTEM: [key: string, name: string, shortName: string][] = [
   ['HECTARE', 'Hectare', 'ha'],
   ['TON', 'Ton', 't'],
   ['MANAT', 'Manat', '₼'],
+  // The ninth system unit the backend is asked to seed (owner Q496 a, BR-74; OA9): name and short «dəst» as BR-74 asks.
+  ['SET', 'dəst', 'dəst'],
 ];
 
 /**
@@ -30,6 +32,7 @@ const STORED_TEXT: Record<string, [name: string, short: string]> = {
   HECTARE: ['ha', 'ha'],
   TON: ['t', 't'],
   MANAT: ['₼', '₼'],
+  SET: ['dəst', 'dəst'],
 };
 
 /** (mock) A unit's texts as the other mock records name it: a system unit's stored az texts, a user unit's own. */
@@ -51,8 +54,8 @@ const user = (index: number, id: string, name: string, shortName: string, active
 
 /**
  * (mock) «Reyestr › Vahidlər», the one unit catalogue of the organisation (openapi `/v1/units`, owner Q204 a): the
- * backend's eight system rows, then the owner data's user units: «dəst» (no system row, owner Q496 b, BW8b1), the four
- * owner data units, «cüt» (the tara form's old own unit) and «Bağlama», switched off (the dimmed row, the «Deaktiv» card).
+ * backend's eight system rows and «dəst» (SET, owner Q496 a, BR-74), then the owner data's user units: the four owner
+ * data units, «cüt» (the tara form's old own unit) and «Bağlama», switched off (the dimmed row, the «Deaktiv» card).
  */
 export const seedUnits = (): Unit[] => [
   ...SYSTEM.map(([key, name, shortName]) => ({
@@ -64,7 +67,6 @@ export const seedUnits = (): Unit[] => [
     shortName,
     active: true,
   })),
-  user(1, 'set', 'dəst', 'dəst'),
   user(2, 'test', 'test', 'tst'),
   user(3, 'qa-box', 'QA-Qutu', 'qut'),
   user(4, 'qa-tree', 'QA-S Ağac', 'ağ'),

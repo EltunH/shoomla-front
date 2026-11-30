@@ -4,7 +4,10 @@ import type { TFunction } from 'i18next';
 // in the user's language (owner Q449 a). Texts: `registry.system.<catalogue>.<KEY>` in az.json / en.json. A key the map
 // does not have shows the backend's own name (BW8b B1-12).
 
-/** The backend's system units (BE registry-seed.constant.ts:18-27) in the list order of the tab (AN-202, Q202 a). */
+/**
+ * The backend's system units (BE registry-seed.constant.ts:18-27) in the list order of the tab (AN-202, Q202 a), and
+ * «dəst» (SET), the ninth the backend is asked to seed (owner Q496 a, BR-74; OA9).
+ */
 const UNIT_KEYS = [
   'PIECE',
   'METRE',
@@ -14,6 +17,7 @@ const UNIT_KEYS = [
   'HECTARE',
   'TON',
   'MANAT',
+  'SET',
 ] as const;
 type UnitKey = (typeof UNIT_KEYS)[number];
 
@@ -27,6 +31,8 @@ const UNIT_KIND: Record<UnitKey, 'WEIGHT' | 'COUNT' | 'AREA' | 'MONEY' | 'NONE'>
   HECTARE: 'AREA',
   TON: 'WEIGHT',
   MANAT: 'MONEY',
+  // The prototype's units table has no «Tip» for «dəst» (P:7114-7116): «—» like metr / litr.
+  SET: 'NONE',
 };
 
 type UnitLike = { systemKey: string | null; name: string; shortName: string };
@@ -64,6 +70,7 @@ const UNIT_STORED: Record<UnitKey, string> = {
   HECTARE: 'ha',
   TON: 't',
   MANAT: '₼',
+  SET: 'dəst',
 };
 
 /** The stored text of a unit row (see `UNIT_STORED`): a system unit's old az text, a user unit's own name. */

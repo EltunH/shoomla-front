@@ -28,7 +28,7 @@ const tableRows = async () => {
 };
 const names = async () => (await tableRows()).map((cells) => cells[0]);
 // One unit catalogue (owner Q204 a): the backend's system rows by their labels (Q449 a, long names Q346 b) in the map
-// order, then the user rows by creation, «dəst» first (no system row, Q496 b; src/mocks/units.ts, BW8b1).
+// order («dəst» last, OA9, Q496 a), then the user rows by creation (src/mocks/units.ts).
 const SEED_NAMES = [
   'Ədəd',
   'metr',
@@ -188,7 +188,8 @@ describe('step 2: list', () => {
       ['çəki', 2],
       // No İ/I folding (P:17104): «ÇƏKİ» lower-cases to «çəki̇».
       ['ÇƏKİ', 0],
-      ['İstifadəçi', 7],
+      // OA9 (owner Q496 a): «dəst» is a system unit, so six user rows read «İstifadəçi əlavəsi».
+      ['İstifadəçi', 6],
       ['tst', 1],
       [' test ', 1],
       ['   ', SEED_NAMES.length],

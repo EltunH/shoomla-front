@@ -74,7 +74,7 @@ test('I-1, I-3, I-7, I-12: «Tara növü» opens the empty new form; Escape keep
       .map((o) => o.textContent),
   ).toEqual([
     // One unit catalogue (Q204 a, 3.10-registry.md:18, :73): the active «Vahidlər» rows, system then user; «dəst» is
-    // a user unit since BW8b1 (owner Q496 b).
+    // the last system unit (OA9, owner Q496 a).
     'ədəd',
     'metr',
     'kq',

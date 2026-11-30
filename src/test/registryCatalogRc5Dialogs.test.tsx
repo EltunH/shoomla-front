@@ -153,7 +153,7 @@ describe('step 6: create', () => {
     expect(name).toHaveAttribute('placeholder', 'məs. Kölgələmə toru çəkilməsi');
     // One unit catalogue (Q204 a, 3.10-registry.md:18, :73): the active system units, «müşahidə», the active user units.
     expect([...unit()!.options].map((option) => option.text)).toEqual([
-      // BW8b1: a system unit by its short (owner Q346 b); «dəst» is a user unit (Q496 b).
+      // BW8b1: a system unit by its short (owner Q346 b); OA9: «dəst» is a system unit (Q496 a).
       'əd',
       'metr',
       'kq',
@@ -162,8 +162,8 @@ describe('step 6: create', () => {
       'ha',
       't',
       '₼',
-      'müşahidə',
       'dəst',
+      'müşahidə',
       'test',
       'QA-Qutu',
       'QA-S Ağac',

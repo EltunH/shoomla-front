@@ -821,7 +821,8 @@ purchase form (Q548, 2026-11-30: «nisyə alışda da beh ola bilir … Backend 
 ### BR-74 System unit «dəst»
 
 The prototype's material units are nine system rows; the backend seeds eight (`registry-seed.constant.ts:18-27`).
-Seed a ninth system unit «dəst» (`systemKey: SET`, short name «dəst»), read-only like the others.
+Seed a ninth system unit «dəst» (`systemKey: SET`, short name «dəst»), read-only like the others. The frontend shows
+it by the key in az and en (OA9, 2026-11-30).
 
 - Owner decision: rule of 2026-11-30 (Q496 re-decided).
 

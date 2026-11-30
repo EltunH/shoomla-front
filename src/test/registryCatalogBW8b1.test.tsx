@@ -424,7 +424,8 @@ describe('BW8b1 units: the list', () => {
       ['Hektar', 'Sahə', 'ha'],
       ['Ton', 'Çəki', 't'],
       ['Manat', 'Pul', '₼'],
-      ['dəst', 'İstifadəçi əlavəsi', 'dəst'],
+      // OA9 (owner Q496 a): «dəst» is the ninth system unit, «Tip» «—».
+      ['dəst', '—', 'dəst'],
       ['test', 'İstifadəçi əlavəsi', 'tst'],
       ['QA-Qutu', 'İstifadəçi əlavəsi', 'qut'],
       ['QA-S Ağac', 'İstifadəçi əlavəsi', 'ağ'],

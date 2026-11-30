@@ -2248,6 +2248,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
 - a) backend-dən «dəst» sistem sətri istənir (yeni AN); b) «dəst» sistem sətri olmur, bağ özü əlavə edir.
 - Tövsiyəm: b (vault-un statik vahidləri backend-in siyahısıdır; ad bir dəfə yazılır). Built: b (BW8b1, 2026-11-20).
 - Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): a — «dəst» sistem vahidi qalır, backend-dən 9-cu sistem sətri istənir (yeni BR-74). Qurulmuş kod dəyişir (OA9).
+- Built: a (OA9, 2026-11-30)
 - Cavab:
 
 ### Q497 - İtki səbəbinin adı: ən azı 3 yoxsa 2 hərf

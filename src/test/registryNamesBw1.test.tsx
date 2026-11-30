@@ -70,7 +70,8 @@ describe('the unit form (E-3)', () => {
     expect(requests.some((url) => url.includes('similarTo'))).toBe(false);
   });
 
-  // BW8b1: system units are stored in English (Q449 a), so the examples are the user unit «dəst» (Q496 b); the 422
+  // BW8b1: system units are stored in English (Q449 a); the examples are «dəst», stored «dəst» as BR-74 asks (OA9,
+  // Q496 a); the 422
   // has no `details` (BR-26): the duplicate text names the typed name.
   test('B-2, B-10: «dest» shows the note with «dəst», the save creates the row; a cleared name drops it', async () => {
     const { user, dialog, name, short, add } = await openUnitCreate();
