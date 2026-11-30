@@ -53,6 +53,13 @@
 
 ## RESUME HERE (next session)
 
+**Session 2026-11-30 (2).** Phase OA: OA2 `38218ff` + OA2b `2a3a048`, OA3 `a260329`, OA4 `ef96ad5`, OA5 `c0b2a3b` +
+`a4264d8` (bundle split: app 660 / 670, mock 286 / 300 KB), OA6 `a53e282`, OA9 `6574d22`, OA11 `006b929`. Phase BX:
+backend `main` `cdf4568` reviewed read-only (`docs/backend/main-2026-11/`), one request document
+`docs/backend/REQUESTS-2026-12.md` final with the owner's seven decisions (1b 2a 3a 4a 5a 6a 7a, end of MORNING_QUESTIONS)
+`4cfc836` — the owner sends it. Phase FX: FX1 `/me` accepts the backend shape `c928301`; FX2 (re-vendor + water inside
+the completion + tenure money + lakes + users) with an agent. Owner: never stop until «dayan». Last Q: Q587. Not pushed.
+
 **Session 2026-11-30: owner answers read, Phase OA started.** The owner answered 29 questions in
 `docs/questions/open-2026-11-23.md` (the phone page got 4, same choices; Q548 taken from the file's text), copied to
 their «Cavab:» lines `5dd6dc6`. New owner rule «frontend logic first» (CLAUDE.md, memory
