@@ -3360,4 +3360,5 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
   mətni olduğu kimi; IQ-13 gölü arxivləmə icazə yoxlaması ilə.
 - Tövsiyəm: default-lar. Default: default-lar. Built: hələ yox (FX4 suvarma modulu bununla qurulacaq).
 - Built: defaults, IR1 part (IR1, 2026-12-01)
+- Built: defaults, IR2 part (IR2, 2026-12-01)
 - Cavab:
