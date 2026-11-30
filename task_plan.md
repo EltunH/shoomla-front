@@ -813,7 +813,7 @@ goes to `docs/backend/w9/BACKEND_REQUESTS.md`. Every slice: behaviour table, tes
   Q586 filed (§48 trio Q223 / Q232 / Q493, built on a). Built code that changes:
 - OA7 Q464 b: «Qayıtmır» tara line shows the backend residual value from the sale preview, «—» meanwhile. complete (`0301385`)
 - OA8 Q494: the hand norm is a live input again (`TaskNormCell.tsx:14`, `TaskTypeFormDialog.tsx:308-309`), sent on a
-  `pending` path (BR-29). pending
+  `pending` path (BR-29). complete (`275a8ba`)
 - OA9 Q496 a: system unit «dəst» in the mock and its label (BR-74). complete (`6574d22`)
 - OA10 Q499 b: «bağ üzrə dəyişdirilib» marker back, fed by a backend flag `overridesBase` (BR-75; mock sends it). pending
 - OA11 Q519 b: the user note is sent (`UserFormDialog.tsx:249-250`, BR-71; an emptied note sends `null`). complete (`006b929`)
