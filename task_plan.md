@@ -811,7 +811,7 @@ goes to `docs/backend/w9/BACKEND_REQUESTS.md`. Every slice: behaviour table, tes
 - Re-check of the 190 open questions under the new rule (worker-deep, 2026-11-30): 22 recommendations changed
   (lines «Tövsiyəm (yenilənib 2026-11-30 …)» in `MORNING_QUESTIONS.md`), BR-08 .. BR-71 extended, BR-73 .. BR-80 new,
   Q586 filed (§48 trio Q223 / Q232 / Q493, built on a). Built code that changes:
-- OA7 Q464 b: «Qayıtmır» tara line shows the backend residual value from the sale preview, «—» meanwhile. pending
+- OA7 Q464 b: «Qayıtmır» tara line shows the backend residual value from the sale preview, «—» meanwhile. complete (`0301385`)
 - OA8 Q494: the hand norm is a live input again (`TaskNormCell.tsx:14`, `TaskTypeFormDialog.tsx:308-309`), sent on a
   `pending` path (BR-29). pending
 - OA9 Q496 a: system unit «dəst» in the mock and its label (BR-74). complete (`6574d22`)
