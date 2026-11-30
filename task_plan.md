@@ -795,13 +795,16 @@ goes to `docs/backend/w9/BACKEND_REQUESTS.md`. Every slice: behaviour table, tes
   front feature). Status: in_progress
 - OA1 Q472 b: «Subicarə» counterparty label «İcarəyə verən» (same landowner list). Status: pending
 - OA2 Q462 b + Q436 a: `SearchSelect` quick add for every name not equal under the backend key (case, İ/I/ı) with the
-  amber «Oxşar ad var» note; `useQuickParty` answers a used name like the full form (AN-278). Status: pending
+  amber «Oxşar ad var» note; `useQuickParty` answers a used name like the full form (AN-278). Status: complete
+  (`38218ff` Q462 b; Q436 a was already built in AU-R2 `0fb7f57`, tests added; OA2b `2a3a048` the Alış drawer's quick
+  supplier reuses `useQuickParty`; live `oa2-app-*`, `oa2b-app-*`)
 - OA3 Q463 b: kvartal and season show the product's current name while it exists (`useProductName` order), plantings
-  / work lines / finance keep the written name; RC3 R-5 back. Status: pending
+  / work lines / finance keep the written name; RC3 R-5 back. Status: complete (`a260329`; live `oa3-app-*`)
 - OA4 Q395 a + owner note: a driver can be monthly or day / hour paid; the tabel counts both (test with the seed's
   DAILY / HOURLY drivers, `src/mocks/fieldWork.ts:494`, `:509`). Status: pending
 - OA5 Q500 a: `scripts/check-bundle.mjs` counts the MSW mock chunks under their own limit; the total limit is reset to
-  the real code (own commit for `bundle-budget.json`). Status: pending
+  the real code (own commit for `bundle-budget.json`). Status: complete (`c0b2a3b`, `a4264d8`: app 660.2 / 670 KB,
+  mock 286 / 300 KB)
 - OA6 Q585 b: read the stock line's own category when the backend sends it (BR-56); today's catalogue fallback stays.
   Status: pending
 - OA1 done `4d68943` (live `scripts/parity/s3-bw/out/oa1-app-{1280,390}.txt`).

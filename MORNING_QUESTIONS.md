@@ -2296,6 +2296,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   Built: b — RE5 ümumi limiti 926 -> 929 KB qaldırdı (`50961ab`, 926,7 KB; 2026-11-20).
   Built: b — BW8e3 ümumi limiti 929 -> 932 KB qaldırdı (`1c3be97`, 929,6 KB; 2026-11-21).
   Built: b — BW8f3 ümumi limiti 932 -> 935 KB qaldırdı (`34d2361`, 933,7 KB; 2026-11-21).
+- Built: a (OA5, 2026-11-30: `c0b2a3b` split by the Vite manifest, `a4264d8` app 670 KB, mock 300 KB; app 660.2, mock 286 at the split).
 - Cavab: a (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q506 - Backend-in TARA maliyyə kateqoriyasının Azərbaycanca adı
