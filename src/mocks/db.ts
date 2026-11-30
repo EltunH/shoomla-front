@@ -4,6 +4,7 @@ import type { Party } from '@/features/registry';
 import {
   FARM_SETTINGS,
   resetFarms,
+  resetLakes,
   resetProducts,
   resetUsers,
   seedFarmSettings,
@@ -288,6 +289,8 @@ export function resetMockDb() {
   db.workEntries = seedWorkEntries();
   db.irrigationLogs = seedIrrigationLogs();
   db.irrigationPlans = seedIrrigationPlans();
+  // IR3: the irrigation module writes the lakes.
+  resetLakes();
   db.attendanceDays = seedAttendanceDays();
   db.stockBatches = seedStockBatches();
   db.purchases = seedPurchases();

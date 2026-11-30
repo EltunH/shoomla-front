@@ -548,24 +548,55 @@ const SEASON_GROUPS: [farmId: string, productId: string, count: number][] = [
  * second f1 lake (mock) lists f1k1 and f1k3 as the kvartals it serves (`kvIds`, P:10696; S3 B15a seed S-3); f2 has
  * none, so its irrigation offers only «Göl yoxdur». `parcelIds` and `archived` stay inside the mock (AN-180).
  */
-// `source` (AN-131) uses the prototype's lake source names (P:10311).
-export const LAKES: {
+// `source` (AN-131) uses the prototype's lake source names (P:10311). IR3: the lake card keys (W12, absent = null /
+// ACTIVE) and `sources`, the four kinds of «Necə dolur» (AN-320, not in the backend yet); the irrigation module writes
+// them (`POST /v1/lakes`, `PATCH`, `DELETE`), so the lakes are reset after every test.
+export type LakeSeed = {
   id: string;
   farmId: string;
   name: string;
   source: string | null;
   parcelIds?: string[];
   archived?: boolean;
-}[] = [
-  { id: 'lake-f1-1', farmId: 'f1', name: 'Göl №1', source: 'Kanal / çay' },
+  status?: 'PLANNED' | 'UNDER_CONSTRUCTION' | 'ACTIVE';
+  volumeMilli?: number | null;
+  dimensions?: { widthCm: number; lengthCm: number; depthCm: number } | null;
+  note?: string | null;
+  sources?: string[];
+  archiveReason?: string | null;
+  archivedAt?: string | null;
+  archivedById?: string | null;
+  updatedAt?: string;
+};
+
+const seedLakes = (): LakeSeed[] => [
+  {
+    id: 'lake-f1-1',
+    farmId: 'f1',
+    name: 'Göl №1',
+    source: 'Kanal / çay',
+    // The prototype's «QA-Göl» (live `irr-proto` «goller»): 50 × 80 × 3 m = 12 000 m³.
+    dimensions: { widthCm: 5000, lengthCm: 8000, depthCm: 300 },
+    volumeMilli: 12_000_000,
+    sources: ['CANAL'],
+  },
   {
     id: 'lake-f1-2',
     farmId: 'f1',
     name: 'Göl №2',
     source: 'Quyu / artezian',
     parcelIds: ['f1k1', 'f1k3'],
+    status: 'UNDER_CONSTRUCTION',
+    note: 'Yayda quyudan doldurulur',
   },
 ];
+
+export const LAKES: LakeSeed[] = seedLakes();
+
+/** The seed lakes again, in the same array (tests and handlers hold it). */
+export function resetLakes() {
+  LAKES.splice(0, LAKES.length, ...seedLakes());
+}
 
 export type ParcelSeed = Omit<
   Parcel,

@@ -3046,6 +3046,94 @@
         "done": "Schedule deleted — the journal records stay",
         "running": "The schedule is still running — end it first."
       }
+    },
+    "lakes": {
+      "add": "New pond",
+      "list": "Ponds",
+      "empty": "No ponds yet",
+      "emptyText": "Add a pond: its volume, how it fills, the pump rate and the {{term}} it waters.",
+      "status": {
+        "ACTIVE": "Active",
+        "UNDER_CONSTRUCTION": "Being built",
+        "PLANNED": "Planned"
+      },
+      "sources": {
+        "CANAL": "Canal / river",
+        "WELL": "Well / artesian",
+        "RAIN": "Rain / snow",
+        "PUMP_FROM_LAKE": "From another pond (pump)"
+      },
+      "volume": "Volume",
+      "volumeValue": "{{volume}} m³",
+      "dimensions": "{{dims}} m",
+      "notSet": "not set",
+      "source": "Source",
+      "serves": "Waters",
+      "noParcels": "no {{term}} chosen",
+      "yearHours": "Irrigation this year",
+      "noYearHours": "no irrigation this year",
+      "edit": "Edit",
+      "archive": {
+        "closed": "▸ Archived ponds ({{count}})",
+        "open": "▾ Archived ponds ({{count}})",
+        "row": "archived: {{when}} · {{who}} · reason: {{reason}}",
+        "restore": "Restore"
+      },
+      "form": {
+        "new": "New pond",
+        "edit": "Edit pond",
+        "name": "Name",
+        "namePlaceholder": "e.g. Pond No 1",
+        "duplicate": "This orchard already has a pond with this name.",
+        "status": "Status",
+        "sources": "How it fills",
+        "sourcesHint": "you can pick several",
+        "volume": "Volume",
+        "byVolume": "I type the volume (m³)",
+        "byDimensions": "From the dimensions",
+        "volumeLabel": "Volume, m³",
+        "volumePlaceholder": "e.g. 12000",
+        "unit": "m³",
+        "width": "width, m",
+        "length": "length, m",
+        "depth": "depth, m",
+        "dimensionsHint": "width × length × depth (m)",
+        "volumeWarn": "The volume is for information — optional.",
+        "parcels": "{{Term}} it waters",
+        "note": "Note",
+        "notePlaceholder": "optional",
+        "remove": "Delete / Archive",
+        "cancel": "Cancel",
+        "save": "Save",
+        "created": "Pond added",
+        "updated": "Pond updated",
+        "badNumber": "The number in «{{field}}» could not be read or is negative: «{{raw}}».",
+        "fields": {
+          "volume": "Volume",
+          "width": "Width",
+          "length": "Length",
+          "depth": "Depth"
+        }
+      },
+      "remove": {
+        "deleteTitle": "Delete pond: {{name}}",
+        "deleteText": "The pond is deleted for good. If it has records or a {{term}} draws water from it, it is not deleted — you are offered to archive it instead.",
+        "delete": "Delete",
+        "deleted": "Pond deleted",
+        "archiveTitle": "Archive pond: {{name}}",
+        "facts": "This pond has {{count}} records (irrigation, filling, measurement).",
+        "parcels": "{{count}} {{term}} draw water from this pond.",
+        "archiveText": "The pond is not deleted — it goes to the archive: it leaves the list, the {{term}} choice and the alerts; the water history per {{term}} stays. It can be restored from the archive.",
+        "reason": "Reason",
+        "reasonPlaceholder": "e.g. test pond",
+        "archive": "Archive",
+        "archived": "Pond archived",
+        "cancel": "Cancel",
+        "restoreTitle": "Restore pond: {{name}}",
+        "restoreText": "The pond returns to the list and to the {{term}} and irrigation choices.",
+        "restore": "Restore",
+        "restored": "Pond restored from the archive"
+      }
     }
   },
   "materials": {

@@ -90,6 +90,19 @@ export const planSummarySchema: z.ZodType<ApiSchemas['IrrigationPlanSummaryDTO']
   overdue: z.number().int(),
 });
 
+/** A lake's water this calendar year and the parcels it waters (bound, a fact drew from it; AN-321 adds the served). */
+export const lakeWaterSchema: z.ZodType<ApiSchemas['LakeWaterDTO']> = z.object({
+  lakeId: z.string(),
+  yearHoursMilli: z.number().int(),
+  parcelIds: z.array(z.string()),
+});
+
+/** The kinds of «Necə dolur» (P:10311 `_lkSrcL`) as AN-320 asks them, in the prototype's order. */
+export const LAKE_SOURCES = ['CANAL', 'WELL', 'RAIN', 'PUMP_FROM_LAKE'] as const;
+export type LakeSource = (typeof LAKE_SOURCES)[number];
+export const LAKE_STATUSES = ['ACTIVE', 'UNDER_CONSTRUCTION', 'PLANNED'] as const;
+
+export type LakeWater = ApiSchemas['LakeWaterDTO'];
 export type JournalRow = ApiSchemas['IrrigationJournalRowDTO'];
 export type Plan = ApiSchemas['IrrigationPlanResponseDTO'];
 export type JournalSummary = ApiSchemas['IrrigationJournalSummaryDTO'];

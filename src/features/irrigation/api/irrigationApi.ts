@@ -82,6 +82,7 @@ export const irrigationKeys = {
     [...irrigationKeys.scope(farmId), 'plans', segment, filter] as const,
   planSummary: (farmId: string | null) =>
     [...irrigationKeys.scope(farmId), 'plan-summary'] as const,
+  lakeWater: (farmId: string | null) => [...irrigationKeys.scope(farmId), 'lake-water'] as const,
 };
 
 const id = (value: string) => encodeURIComponent(value);

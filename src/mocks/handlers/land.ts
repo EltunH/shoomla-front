@@ -18,6 +18,7 @@ import {
   FARMS,
   LAKES,
   newFarmSettings,
+  type LakeSeed,
   PRODUCTS,
   STAMP,
   USERS,
@@ -64,6 +65,115 @@ const ALL_ROLES: readonly Role[] = [
 const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER', 'AGRONOMIST'];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
 const LAKE_READERS: readonly Role[] = [...READERS, 'OPERATOR'];
+// LAKES: Owner every letter, Manager / Operator R C U; the archive, restore and delete need VOID (rbac-matrix.ts:157-250).
+const LAKE_WRITERS: readonly Role[] = ['OWNER', 'MANAGER', 'OPERATOR'];
+const LAKE_VOIDERS: readonly Role[] = ['OWNER'];
+
+/** The lake as `LakeResponseDTO` (W12 keys absent on a seed = null / ACTIVE) and the pending `sources` (AN-320). */
+const lakeDto = (lake: LakeSeed) => ({
+  id: lake.id,
+  createdAt: STAMP,
+  updatedAt: lake.updatedAt ?? STAMP,
+  farmId: lake.farmId,
+  name: lake.name,
+  capacity: null,
+  source: lake.source,
+  status: lake.status ?? 'ACTIVE',
+  active: !lake.archived,
+  volumeMilli: lake.volumeMilli ?? null,
+  dimensions: lake.dimensions ?? null,
+  note: lake.note ?? null,
+  archiveReason: lake.archiveReason ?? null,
+  archivedAt: lake.archivedAt ?? null,
+  archivedById: lake.archivedById ?? null,
+  sources: lake.sources ?? [],
+});
+
+/** Backend `LAKE_LIMIT` (land.constant.ts): 10^9 m³ in thousandths, 10 km a side, a 500-character note. */
+const lakeDimensions = z.object({
+  widthCm: z.number().int().min(1).max(1_000_000),
+  lengthCm: z.number().int().min(1).max(1_000_000),
+  depthCm: z.number().int().min(1).max(1_000_000),
+});
+const lakeVolume = z.number().int().min(1).max(1_000_000_000_000);
+const lakeSource = z.enum(['CANAL', 'WELL', 'RAIN', 'PUMP_FROM_LAKE']);
+const lakeCreateBody = z.object({
+  clientUuid: z.string().min(1),
+  farmId: z.string(),
+  name: z.string().trim().min(1).max(200),
+  capacity: z.string().max(200).optional(),
+  source: z.string().trim().max(200).optional(),
+  status: z.enum(['PLANNED', 'UNDER_CONSTRUCTION', 'ACTIVE']).default('ACTIVE'),
+  volumeMilli: lakeVolume.optional(),
+  dimensions: lakeDimensions.optional(),
+  note: z.string().trim().max(500).optional(),
+  sources: z.array(lakeSource).optional(),
+  parcelIds: z.array(z.string()).optional(),
+});
+const lakeUpdateBody = z.object({
+  farmId: z.string(),
+  updatedAt: z.string(),
+  name: z.string().trim().min(1).max(200).optional(),
+  capacity: z.string().max(200).optional(),
+  source: z.string().trim().max(200).optional(),
+  status: z.enum(['PLANNED', 'UNDER_CONSTRUCTION', 'ACTIVE']).optional(),
+  active: z.boolean().optional(),
+  archiveReason: z.string().trim().min(3).max(200).optional(),
+  volumeMilli: lakeVolume.nullable().optional(),
+  dimensions: lakeDimensions.nullable().optional(),
+  note: z.string().trim().max(500).optional(),
+  sources: z.array(lakeSource).optional(),
+  parcelIds: z.array(z.string()).optional(),
+});
+/** `clientUuid` → the lake it created (3.0.5). */
+const lakesByClient = new Map<string, string>();
+
+/** A typed volume, or the dimensions with the volume the backend's trigger writes (half up to the litre). */
+const volumeOf = (
+  volumeMilli: number | null,
+  dimensions: z.infer<typeof lakeDimensions> | null,
+): Pick<LakeSeed, 'volumeMilli' | 'dimensions'> =>
+  dimensions
+    ? {
+        dimensions,
+        volumeMilli: Math.round(
+          (dimensions.widthCm * dimensions.lengthCm * dimensions.depthCm) / 1000,
+        ),
+      }
+    : { volumeMilli, dimensions: null };
+
+/** AN-321: the served kvartals the write names, the farm's own only. */
+const servedOf = (farmId: string, parcelIds: readonly string[]) =>
+  parcelIds.filter((id) =>
+    db.parcels.some((parcel) => parcel.id === id && parcel.farmId === farmId),
+  );
+
+/** A lake name the farm already has (any case, archived lakes too) or a volume with dimensions. */
+function lakeWriteRefusal(
+  farmId: string,
+  ownId: string | null,
+  name: string,
+  volumeMilli: number | null | undefined,
+  dimensions: z.infer<typeof lakeDimensions> | null | undefined,
+) {
+  if (volumeMilli && dimensions) {
+    return apiError(422, 'VALIDATION', 'Type the volume or give the dimensions, not both', {
+      rule: '3.3.5-lake-volume',
+      details: { field: 'dimensions' },
+    });
+  }
+  const taken = LAKES.some(
+    (lake) =>
+      lake.farmId === farmId &&
+      lake.id !== ownId &&
+      lake.name.toLocaleLowerCase('az') === name.toLocaleLowerCase('az'),
+  );
+  return taken
+    ? apiError(422, 'VALIDATION', 'This farm already has a lake with this name', {
+        rule: '3.10.5-unique',
+      })
+    : null;
+}
 
 // `ParcelRowGroupDTO`; AN-21 / BR-40 extra: a group may come with `lengthCm: null` when it has trees per row, the
 // length is derived below. `treesPerRow` is optional, not nullable (as the backend).
@@ -932,9 +1042,9 @@ export const landHandlers = [
   }),
 
   // Lakes are managed in the irrigation module (LAND_SPEC L-52); the seed is the one the water fact uses. The answer is
-  // `LakeResponseDTO` (BW8e4; the W12 card keys, backend `cdf4568`: none set on the seed); `active` filters by the
-  // mock's `archived` (a switched-off lake), left out = every lake. The Operator reads them for the water fact
-  // (`registry:lakes` READ, B §3.4).
+  // `LakeResponseDTO` (BW8e4; the W12 card keys, backend `cdf4568`) and `sources` (AN-320, pending); by name, as the
+  // backend; `active` filters by the mock's `archived` (a switched-off lake), left out = every lake. The Operator reads
+  // them for the water fact (`registry:lakes` READ, B §3.4).
   http.get(`${v1}/lakes`, async ({ request }) => {
     const denied = await guard(request, LAKE_READERS);
     if (denied) return denied;
@@ -944,24 +1054,138 @@ export const landHandlers = [
         (lake) =>
           lake.farmId === farmIdOf(request) &&
           (active === null || String(!lake.archived) === active),
-      ).map((lake) => ({
-        id: lake.id,
-        createdAt: STAMP,
-        updatedAt: STAMP,
-        farmId: lake.farmId,
-        name: lake.name,
-        capacity: null,
-        source: lake.source,
-        status: 'ACTIVE',
-        active: !lake.archived,
-        volumeMilli: null,
-        dimensions: null,
-        note: null,
+      )
+        .toSorted((a, b) => a.name.localeCompare(b.name, 'az'))
+        .map(lakeDto),
+      request,
+    );
+  }),
+
+  // IR3 «Göllər» writes (backend lake.service.ts): one live name per farm (3.10.5-unique, any case), a typed volume or
+  // the dimensions (3.3.5-lake-volume), the lock on `updatedAt` (409), `active` false / true = archive with a reason /
+  // restore, LAKES VOID (the owner); the delete refuses a lake a parcel draws on (R-33 `parcelCount`) or with water facts
+  // (R-33 `factCount`). `sources` and `parcelIds` are the pending AN-320 / AN-321 keys.
+  http.post(`${v1}/lakes`, async ({ request }) => {
+    const denied = await guard(request, LAKE_WRITERS);
+    if (denied) return denied;
+    const parsed = lakeCreateBody.safeParse(await request.json());
+    if (!parsed.success) return apiError(422, 'VALIDATION', 'Invalid lake');
+    const body = parsed.data;
+    const replayed = LAKES.find((lake) => lake.id === lakesByClient.get(body.clientUuid));
+    if (replayed) return ok(lakeDto(replayed), 201);
+    const refused = lakeWriteRefusal(
+      body.farmId,
+      null,
+      body.name,
+      body.volumeMilli,
+      body.dimensions,
+    );
+    if (refused) return refused;
+    const lake: LakeSeed = {
+      id: `lake-${crypto.randomUUID()}`,
+      farmId: body.farmId,
+      name: body.name,
+      source: body.source ?? null,
+      status: body.status,
+      ...volumeOf(body.volumeMilli ?? null, body.dimensions ?? null),
+      note: body.note || null,
+      sources: body.sources ?? [],
+      parcelIds: servedOf(body.farmId, body.parcelIds ?? []),
+      updatedAt: new Date().toISOString(),
+    };
+    LAKES.push(lake);
+    lakesByClient.set(body.clientUuid, lake.id);
+    return ok(lakeDto(lake), 201);
+  }),
+
+  http.patch(`${v1}/lakes/:id`, async ({ request, params }) => {
+    const denied = await guard(request, LAKE_WRITERS);
+    if (denied) return denied;
+    const parsed = lakeUpdateBody.safeParse(await request.json());
+    if (!parsed.success) return apiError(422, 'VALIDATION', 'Invalid lake');
+    const body = parsed.data;
+    const lake = LAKES.find((item) => item.id === params.id && item.farmId === body.farmId);
+    if (!lake) return apiError(404, 'NOT_FOUND', 'Lake not found');
+    const archives = body.active === false && !lake.archived;
+    const restores = body.active === true && lake.archived === true;
+    if (archives || restores) {
+      const voidDenied = await guard(request, LAKE_VOIDERS);
+      if (voidDenied) return voidDenied;
+    }
+    if (archives && body.archiveReason === undefined) {
+      return apiError(422, 'VALIDATION', 'A lake is archived with a reason', {
+        rule: '3.3.5-lake-archive',
+        details: { field: 'archiveReason' },
+      });
+    }
+    if (new Date(lake.updatedAt ?? STAMP).getTime() !== new Date(body.updatedAt).getTime()) {
+      return apiError(409, 'STALE_UPDATE', 'The lake was changed after you read it', {
+        rule: '3.0.4',
+      });
+    }
+    const refused = lakeWriteRefusal(
+      lake.farmId,
+      lake.id,
+      body.name ?? lake.name,
+      body.volumeMilli,
+      body.dimensions,
+    );
+    if (refused) return refused;
+    if (body.name !== undefined) lake.name = body.name;
+    if (body.source !== undefined) lake.source = body.source || null;
+    if (body.status !== undefined) lake.status = body.status;
+    if (body.note !== undefined) lake.note = body.note || null;
+    if (body.volumeMilli !== undefined) Object.assign(lake, volumeOf(body.volumeMilli, null));
+    if (body.dimensions !== undefined && !body.volumeMilli)
+      Object.assign(lake, volumeOf(null, body.dimensions));
+    if (body.sources !== undefined) lake.sources = body.sources;
+    if (body.parcelIds !== undefined) lake.parcelIds = servedOf(lake.farmId, body.parcelIds);
+    if (archives) {
+      Object.assign(lake, {
+        archived: true,
+        archiveReason: body.archiveReason,
+        archivedAt: new Date().toISOString(),
+        archivedById: userFromRequest(request)?.id ?? null,
+      });
+    }
+    if (restores) {
+      Object.assign(lake, {
+        archived: false,
         archiveReason: null,
         archivedAt: null,
         archivedById: null,
-      })),
-      request,
-    );
+      });
+    }
+    lake.updatedAt = new Date().toISOString();
+    return ok(lakeDto(lake));
+  }),
+
+  http.delete(`${v1}/lakes/:id`, async ({ request, params }) => {
+    const denied = await guard(request, LAKE_VOIDERS);
+    if (denied) return denied;
+    const farmId = farmIdOf(request);
+    const index = LAKES.findIndex((lake) => lake.id === params.id && lake.farmId === farmId);
+    const lake = LAKES[index];
+    if (!lake) return apiError(404, 'NOT_FOUND', 'Lake not found');
+    const parcelCount = db.parcels.filter(
+      (parcel) => parcel.farmId === farmId && parcel.lakeId === lake.id,
+    ).length;
+    if (parcelCount > 0) {
+      return apiError(422, 'VALIDATION', 'Parcels still draw on this lake', {
+        rule: 'R-33',
+        details: { parcelCount },
+      });
+    }
+    const factCount =
+      db.irrigationLogs.filter((log) => log.lakeId === lake.id).length +
+      db.workEntries.filter((entry) => entry.water?.lakeId === lake.id).length;
+    if (factCount > 0) {
+      return apiError(422, 'VALIDATION', 'Water facts draw on this lake: archive it instead', {
+        rule: 'R-33',
+        details: { factCount },
+      });
+    }
+    LAKES.splice(index, 1);
+    return ok(lakeDto(lake));
   }),
 ];

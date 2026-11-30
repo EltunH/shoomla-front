@@ -376,7 +376,10 @@ export const productSchema = z.object({
   active: z.boolean(),
 });
 /** `LakeResponseDTO` (BW8e4); `active` false = kept for history, offered to no new parcel (R-25). */
-export const lakeSchema: z.ZodType<ApiSchemas['LakeResponseDTO']> = z.object({
+const lakeSourceSchema = z.enum(['CANAL', 'WELL', 'RAIN', 'PUMP_FROM_LAKE']);
+export const lakeSchema: z.ZodType<
+  ApiSchemas['LakeResponseDTO'] & { sources?: z.infer<typeof lakeSourceSchema>[] }
+> = z.object({
   id: z.string(),
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -396,6 +399,11 @@ export const lakeSchema: z.ZodType<ApiSchemas['LakeResponseDTO']> = z.object({
   archiveReason: z.string().nullable(),
   archivedAt: z.string().nullable(),
   archivedById: z.string().nullable(),
+  /**
+   * NOT IN BACKEND YET (docs/API_NEEDS.md AN-320): the kinds of «Necə dolur» (P:3623, P:10311), in the order chosen;
+   * the irrigation module's lake card and form (IR3). Absent: the free `source` text stands for them.
+   */
+  sources: z.array(lakeSourceSchema).optional(),
 });
 
 /**

@@ -190,7 +190,9 @@ describe('E4-1 .. E4-3 lakes', () => {
     expect(lakeSchema.parse(dto)).toEqual(dto);
     const read = await call('sahib@shoomla.az', 'GET', '/lakes?farmId=f1&page=1&limit=100');
     const rows = read.json?.data as unknown as Record<string, unknown>[];
-    expect(rows.map((row) => Object.keys(row).toSorted())).toEqual([LAKE_KEYS, LAKE_KEYS]);
+    // IR3: the mock also answers the pending `sources` (AN-320, BR-81); the schema takes it as optional.
+    const rowKeys = [...LAKE_KEYS, 'sources'].toSorted();
+    expect(rows.map((row) => Object.keys(row).toSorted())).toEqual([rowKeys, rowKeys]);
     expect(rows.map((row) => [row.name, row.active])).toEqual([
       ['Göl №1', true],
       ['Göl №2', true],

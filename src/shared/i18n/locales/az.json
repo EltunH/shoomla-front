@@ -3046,6 +3046,94 @@
         "done": "Qrafik silindi — jurnal qeydləri qalır",
         "running": "Qrafik hələ bitməyib — əvvəl onu sonlandırın."
       }
+    },
+    "lakes": {
+      "add": "Yeni göl",
+      "list": "Göllər",
+      "empty": "Hələ göl yoxdur",
+      "emptyText": "Gölü əlavə edin: həcmi, necə dolduğu, nasosun sərfi və suvardığı {{term}}.",
+      "status": {
+        "ACTIVE": "Aktiv",
+        "UNDER_CONSTRUCTION": "Tikilir",
+        "PLANNED": "Plan"
+      },
+      "sources": {
+        "CANAL": "Kanal / çay",
+        "WELL": "Quyu / artezian",
+        "RAIN": "Yağış / qar",
+        "PUMP_FROM_LAKE": "Başqa göldən (nasos)"
+      },
+      "volume": "Həcm",
+      "volumeValue": "{{volume}} m³",
+      "dimensions": "{{dims}} m",
+      "notSet": "yazılmayıb",
+      "source": "Mənbə",
+      "serves": "Suvarır",
+      "noParcels": "{{term}} seçilməyib",
+      "yearHours": "Bu il suvarma",
+      "noYearHours": "bu il suvarma yazılmayıb",
+      "edit": "Redaktə",
+      "archive": {
+        "closed": "▸ Arxiv göllər ({{count}})",
+        "open": "▾ Arxiv göllər ({{count}})",
+        "row": "arxiv: {{when}} · {{who}} · səbəb: {{reason}}",
+        "restore": "Geri qaytar"
+      },
+      "form": {
+        "new": "Yeni göl",
+        "edit": "Gölü redaktə et",
+        "name": "Ad",
+        "namePlaceholder": "məs. Göl №1",
+        "duplicate": "Bu bağda bu adla göl artıq var.",
+        "status": "Status",
+        "sources": "Necə dolur",
+        "sourcesHint": "bir neçəsini seçmək olar",
+        "volume": "Həcm",
+        "byVolume": "Həcm yazıram (m³)",
+        "byDimensions": "Ölçülərdən hesabla",
+        "volumeLabel": "Həcm, m³",
+        "volumePlaceholder": "məs. 12000",
+        "unit": "m³",
+        "width": "en, m",
+        "length": "uzunluq, m",
+        "depth": "dərinlik, m",
+        "dimensionsHint": "en × uzunluq × dərinlik (m)",
+        "volumeWarn": "Həcm məlumat üçündür — istəyə bağlı.",
+        "parcels": "Suvardığı {{term}}",
+        "note": "Qeyd",
+        "notePlaceholder": "istəyə görə",
+        "remove": "Sil / Arxiv",
+        "cancel": "İmtina",
+        "save": "Yadda saxla",
+        "created": "Göl əlavə edildi",
+        "updated": "Göl yeniləndi",
+        "badNumber": "«{{field}}» sahəsində rəqəm anlaşılmadı və ya mənfidir: «{{raw}}».",
+        "fields": {
+          "volume": "Həcm",
+          "width": "En",
+          "length": "Uzunluq",
+          "depth": "Dərinlik"
+        }
+      },
+      "remove": {
+        "deleteTitle": "Gölü sil: {{name}}",
+        "deleteText": "Göl tam silinir. Gölün qeydi varsa və ya bir {{term}} ondan su alırsa, göl silinmir — onda arxivə göndərmək təklif olunur.",
+        "delete": "Sil",
+        "deleted": "Göl silindi",
+        "archiveTitle": "Gölü arxivə göndər: {{name}}",
+        "facts": "Bu gölün {{count}} qeydi var (suvarma, doldurma, ölçü).",
+        "parcels": "{{count}} {{term}} bu göldən su alır.",
+        "archiveText": "Göl silinmir — arxivə gedir: siyahıdan, {{term}} seçimindən və xəbərdarlıqlardan çıxır, {{term}} üzrə su tarixçəsi qalır. Arxivdən geri qaytarmaq olar.",
+        "reason": "Səbəb",
+        "reasonPlaceholder": "məs. test gölü",
+        "archive": "Arxivə göndər",
+        "archived": "Göl arxivə göndərildi",
+        "cancel": "İmtina",
+        "restoreTitle": "Gölü arxivdən qaytar: {{name}}",
+        "restoreText": "Göl yenidən siyahıya, {{term}} və suvarma seçimlərinə qayıdır.",
+        "restore": "Geri qaytar",
+        "restored": "Göl arxivdən qaytarıldı"
+      }
     }
   },
   "materials": {

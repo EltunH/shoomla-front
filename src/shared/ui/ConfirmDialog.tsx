@@ -23,8 +23,8 @@ type ConfirmDialogProps = {
   icon?: ReactNode;
   /** `primary` for a confirm that restores rather than removes (e.g. back from the archive). */
   tone?: 'danger' | 'primary';
-  /** The card width; `wide` by default (the confirm frame). */
-  width?: 'wide' | 'salaryStart';
+  /** The card width; `wide` by default (the confirm frame); `compact` 420 at every width (the lake dialogs, P:3644). */
+  width?: 'wide' | 'salaryStart' | 'compact';
   /** false: Escape and an outside click keep it open, like a prototype dialog without an overlay handler. */
   dismissible?: boolean;
 };

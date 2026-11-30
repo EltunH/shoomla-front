@@ -1,16 +1,18 @@
-import { Plus, Waves } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
-import { Button, Callout, EmptyState, PageHeader } from '@/shared/ui';
+import type { Lake } from '@/features/land';
+import { Button, Callout, PageHeader } from '@/shared/ui';
 import { todayIso } from '@/features/plantings';
 import { NO_FILTER, type JournalFilter, type PlanSegment } from '../api/irrigationApi';
 import { irrigationPermissions } from '../permissions';
 import type { JournalRow } from '../schemas';
 import { CancelLogDialog } from './CancelLogDialog';
 import { JournalTab } from './JournalTab';
+import { LakesTab } from './LakesTab';
 import { LogDialog } from './LogDialog';
 import type { PlanDraft } from './PlanForm';
 import { ScheduleTab } from './ScheduleTab';
@@ -26,14 +28,14 @@ const FARM_BOUND = { productId: '', parcelId: '', lakeId: '' } as const;
 
 /**
  * «Suvarma & Göllər» (P:2362-2517, map wiki/prototype/Irrigation Logic.md): the head, the three tabs, the add button of
- * the open tab, the read-only banner. IR1 built «Jurnal», IR2 «Suvarma qrafiki»; «Göllər» (IR3) comes next.
+ * the open tab, the read-only banner. IR1 built «Jurnal», IR2 «Suvarma qrafiki», IR3 «Göllər».
  */
 export function IrrigationView() {
   const { t } = useTranslation();
   const [params] = useSearchParams();
   const { farmId, farms } = useSelectedFarm();
   const access = useAccess();
-  const { canWrite, isViewOnly } = irrigationPermissions(access, farmId);
+  const { canWrite, canVoidLakes, isViewOnly } = irrigationPermissions(access, farmId);
   // The tab stays on a farm switch (map §1, live); the filters too, except the farm's own lists.
   const [tab, setTab] = useState<Tab>(() => tabOf(params.get('tab')));
   const [filterState, setFilterState] = useState({ farmId, filter: NO_FILTER });
@@ -49,6 +51,10 @@ export function IrrigationView() {
   );
   const openPlanForm = (draft: PlanDraft | null) =>
     setPlanForm(draft && farmId ? { farmId, draft, id: Date.now() } : null);
+  // The lake dialog of one farm: a lake to edit, or null for «Yeni göl» (P:10475 `lkNew`).
+  const [lakeForm, setLakeForm] = useState<{ farmId: string; lake: Lake | null } | null>(null);
+  const openLakeForm = (form: { lake: Lake | null } | null) =>
+    setLakeForm(form && farmId ? { farmId, lake: form.lake } : null);
   const [isLogOpen, setLogOpen] = useState(false);
   const [cancelOf, setCancelOf] = useState<{ row: JournalRow; parcelName: string } | null>(null);
   const farmNames = Object.fromEntries(farms.map((farm) => [farm.id, farm.name]));
@@ -111,6 +117,12 @@ export function IrrigationView() {
               {t('irrigation.log.add')}
             </Button>
           )}
+          {tab === 'lakes' && canWrite && (
+            <Button size="page" className="min-h-11" onClick={() => openLakeForm({ lake: null })}>
+              <Plus aria-hidden className="size-[15px]" />
+              {t('irrigation.lakes.add')}
+            </Button>
+          )}
         </div>
       </div>
       {tab === 'schedule' ? (
@@ -141,12 +153,15 @@ export function IrrigationView() {
           onCancel={(row, parcelName) => setCancelOf({ row, parcelName })}
         />
       ) : (
-        // «Göllər» is the next slice IR3 (owner Q590, docs/inventory/drafts/irrigation-ir.md I-8): the module placeholder
-        // text until then.
-        <EmptyState
-          icon={<Waves aria-hidden className="size-[22px]" />}
-          title={t(`irrigation.tabs.${tab}`)}
-          description={t('common.comingSoon')}
+        <LakesTab
+          key={farmId ?? 'all'}
+          farmId={farmId}
+          farmIds={farmId ? [farmId] : farms.map((farm) => farm.id)}
+          farmNames={farmNames}
+          canWrite={canWrite}
+          canVoid={canVoidLakes}
+          form={lakeForm?.farmId === farmId && canWrite ? lakeForm : null}
+          onForm={openLakeForm}
         />
       )}
       {isLogOpen && farmId && <LogDialog farmId={farmId} onClose={() => setLogOpen(false)} />}

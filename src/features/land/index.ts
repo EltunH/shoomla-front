@@ -15,6 +15,7 @@ export {
 } from './components/ParcelDetailView';
 export {
   irrigationSchema,
+  lakeSchema,
   leasePaySchema,
   materialUnitSchema,
   parcelStatusSchema,
@@ -23,6 +24,7 @@ export {
 export type {
   ImpactBlock,
   Irrigation,
+  Lake,
   MaterialUnit,
   Parcel,
   ParcelHistoryEntry,

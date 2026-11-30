@@ -493,11 +493,13 @@ export const irrigationHandlers = [
               (fact) => fact.lakeId === lake.id && fact.day >= yearStart && fact.day <= day,
             ),
           ).hoursMilli,
+          // Bound to it, a fact drew from it, or (AN-321, pending) named on the lake as served.
           parcelIds: db.parcels
             .filter(
               (parcel) =>
                 parcel.farmId === lake.farmId &&
                 (parcel.lakeId === lake.id ||
+                  lake.parcelIds?.includes(parcel.id) === true ||
                   facts.some((fact) => fact.lakeId === lake.id && fact.parcelId === parcel.id)),
             )
             .map((parcel) => parcel.id),
