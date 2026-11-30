@@ -55,5 +55,41 @@ export const logSchema: z.ZodType<ApiSchemas['IrrigationLogResponseDTO']> = z.ob
   ),
 });
 
+/**
+ * One schedule with its state on its farm's today (`irrigation_plan_states`): the chip, the next day and the missed day
+ * are the backend's (P:10331-10335); the frontend only formats them.
+ */
+export const planSchema: z.ZodType<ApiSchemas['IrrigationPlanResponseDTO']> = z.object({
+  id: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  farmId: z.string(),
+  parcelId: z.string(),
+  parcelNo: z.number().int().nullable(),
+  everyDays: z.number().int(),
+  hoursMilli: z.number().int(),
+  startOn: z.string(),
+  endOn: z.string().nullable(),
+  note: z.string().nullable(),
+  status: z.enum(['ACTIVE', 'ENDED']),
+  state: z.enum(['FUTURE', 'WAIT', 'DUE', 'DONE', 'EXPIRED', 'ENDED']),
+  nextOn: z.string().nullable(),
+  overdueSince: z.string().nullable(),
+  createdById: z.string().nullable(),
+  endedOn: z.string().nullable(),
+  endedAt: z.string().nullable(),
+  endedById: z.string().nullable(),
+  endReason: z.string().nullable(),
+});
+
+/** The scope's counts (no filters, AN-316): running, finished, due today and not watered, running and late. */
+export const planSummarySchema: z.ZodType<ApiSchemas['IrrigationPlanSummaryDTO']> = z.object({
+  active: z.number().int(),
+  finished: z.number().int(),
+  dueToday: z.number().int(),
+  overdue: z.number().int(),
+});
+
 export type JournalRow = ApiSchemas['IrrigationJournalRowDTO'];
+export type Plan = ApiSchemas['IrrigationPlanResponseDTO'];
 export type JournalSummary = ApiSchemas['IrrigationJournalSummaryDTO'];

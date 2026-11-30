@@ -1,11 +1,12 @@
 import { useQueries } from '@tanstack/react-query';
 import { Search, X } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { termVars, useTerm } from '@/features/farm-scope';
 import { allParcelsQueryOptions, productsQueryOptions } from '@/features/land';
 import { productName } from '@/features/registry';
 import { cn } from '@/shared/lib/cn';
-import { isFiltered, type JournalFilter } from '../api/irrigationApi';
+import { isFiltered, NO_FILTER, planFilterOf, type JournalFilter } from '../api/irrigationApi';
 import { useFarmLookups } from '../hooks/useFarmLookups';
 
 type JournalFiltersProps = {
@@ -15,6 +16,8 @@ type JournalFiltersProps = {
   farmIds: readonly string[];
   filter: JournalFilter;
   onChange: (next: Partial<JournalFilter>) => void;
+  /** «Suvarma qrafiki» (IR2): no kvartal / lake filters (the schedules read has none), its segments at the end. */
+  plans?: { segments: ReactNode };
 };
 
 // Filter controls of P:2455-2458: 44 high, radius 9, #e2e8f0 border, 13px.
@@ -102,10 +105,12 @@ export function JournalFilters({
   farmNames,
   filter,
   onChange,
+  plans,
 }: JournalFiltersProps & { farmNames: Record<string, string> }) {
   const { t } = useTranslation();
   const vars = termVars(useTerm(farmId ?? undefined));
   const products = useProductOptions(farmIds, farmNames);
+  const isSet = isFiltered(plans ? { ...NO_FILTER, ...planFilterOf(filter) } : filter);
   return (
     <div className="mb-3 flex flex-wrap items-center gap-2">
       <div className="relative flex min-w-0 flex-[1_1_220px] items-center">
@@ -135,7 +140,9 @@ export function JournalFilters({
           </option>
         ))}
       </select>
-      {farmId !== null && <FarmFilters farmId={farmId} filter={filter} onChange={onChange} />}
+      {farmId !== null && !plans && (
+        <FarmFilters farmId={farmId} filter={filter} onChange={onChange} />
+      )}
       <div className="flex flex-[0_1_auto] flex-wrap items-center gap-1.5">
         <input
           type="date"
@@ -157,7 +164,7 @@ export function JournalFilters({
           className={control}
         />
       </div>
-      {isFiltered(filter) && (
+      {isSet && (
         <button
           type="button"
           onClick={() =>
@@ -169,6 +176,7 @@ export function JournalFilters({
           {t('irrigation.filters.clear')}
         </button>
       )}
+      {plans?.segments}
     </div>
   );
 }

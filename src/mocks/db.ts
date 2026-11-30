@@ -24,7 +24,7 @@ import {
   resetWorkerCategories,
   seedWorkEntries,
 } from './fieldWork';
-import { seedIrrigationLogs } from './irrigation';
+import { seedIrrigationLogs, seedIrrigationPlans } from './irrigation';
 import { seedFuelIssues } from './machinery';
 import {
   seedCashOperations,
@@ -102,6 +102,8 @@ export const db = {
   workEntries: seedWorkEntries(),
   /** «Suvarma & Göllər» logs (IR1, `irrigation_logs`); the work facts are `workEntries` with water. */
   irrigationLogs: seedIrrigationLogs(),
+  /** «Suvarma & Göllər» schedules (IR2, `irrigation_plans`); their state is derived on each read, as the backend. */
+  irrigationPlans: seedIrrigationPlans(),
   attendanceDays: seedAttendanceDays(),
   stockBatches: seedStockBatches(),
   purchases: seedPurchases(),
@@ -285,6 +287,7 @@ export function resetMockDb() {
   db.seasonMarks = seedSeasonMarks();
   db.workEntries = seedWorkEntries();
   db.irrigationLogs = seedIrrigationLogs();
+  db.irrigationPlans = seedIrrigationPlans();
   db.attendanceDays = seedAttendanceDays();
   db.stockBatches = seedStockBatches();
   db.purchases = seedPurchases();

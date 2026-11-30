@@ -6,6 +6,7 @@ export {
   useTaskTypesQuery,
 } from './api/useFieldWorkQueries';
 export {
+  addDaysIso,
   daysBefore,
   fromScaled,
   headsOf,

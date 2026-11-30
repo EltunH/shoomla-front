@@ -5,12 +5,15 @@ import { useSearchParams } from 'react-router';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { cn } from '@/shared/lib/cn';
 import { Button, Callout, EmptyState, PageHeader } from '@/shared/ui';
-import { NO_FILTER, type JournalFilter } from '../api/irrigationApi';
+import { todayIso } from '@/features/plantings';
+import { NO_FILTER, type JournalFilter, type PlanSegment } from '../api/irrigationApi';
 import { irrigationPermissions } from '../permissions';
 import type { JournalRow } from '../schemas';
 import { CancelLogDialog } from './CancelLogDialog';
 import { JournalTab } from './JournalTab';
 import { LogDialog } from './LogDialog';
+import type { PlanDraft } from './PlanForm';
+import { ScheduleTab } from './ScheduleTab';
 
 const TABS = ['schedule', 'journal', 'lakes'] as const;
 type Tab = (typeof TABS)[number];
@@ -23,7 +26,7 @@ const FARM_BOUND = { productId: '', parcelId: '', lakeId: '' } as const;
 
 /**
  * «Suvarma & Göllər» (P:2362-2517, map wiki/prototype/Irrigation Logic.md): the head, the three tabs, the add button of
- * the open tab, the read-only banner. IR1 builds «Jurnal»; «Suvarma qrafiki» (IR2) and «Göllər» (IR3) come next.
+ * the open tab, the read-only banner. IR1 built «Jurnal», IR2 «Suvarma qrafiki»; «Göllər» (IR3) comes next.
  */
 export function IrrigationView() {
   const { t } = useTranslation();
@@ -38,6 +41,14 @@ export function IrrigationView() {
     filterState.farmId === farmId ? filterState.filter : { ...filterState.filter, ...FARM_BOUND };
   const onFilter = (next: Partial<JournalFilter>) =>
     setFilterState({ farmId, filter: { ...filter, ...next } });
+  // The segment stays while the page lives (P:10338 `irFSt`, «Aktiv» by default).
+  const [segment, setSegment] = useState<PlanSegment>('ACTIVE');
+  // The new-schedule panel of one farm; `id` remounts it on every open (a fresh, untried form).
+  const [planForm, setPlanForm] = useState<{ farmId: string; draft: PlanDraft; id: number } | null>(
+    null,
+  );
+  const openPlanForm = (draft: PlanDraft | null) =>
+    setPlanForm(draft && farmId ? { farmId, draft, id: Date.now() } : null);
   const [isLogOpen, setLogOpen] = useState(false);
   const [cancelOf, setCancelOf] = useState<{ row: JournalRow; parcelName: string } | null>(null);
   const farmNames = Object.fromEntries(farms.map((farm) => [farm.id, farm.name]));
@@ -74,6 +85,26 @@ export function IrrigationView() {
           ))}
         </div>
         <div className="flex gap-2 pb-2">
+          {tab === 'schedule' && canWrite && (
+            // P:10432 `irOpenAdd`: every day, from today.
+            <Button
+              size="page"
+              className="min-h-11"
+              onClick={() =>
+                openPlanForm({
+                  parcelId: '',
+                  every: '1',
+                  hours: '',
+                  start: todayIso(),
+                  end: '',
+                  note: '',
+                })
+              }
+            >
+              <Plus aria-hidden className="size-[15px]" />
+              {t('irrigation.plans.add')}
+            </Button>
+          )}
           {tab === 'journal' && canWrite && (
             <Button size="page" className="min-h-11" onClick={() => setLogOpen(true)}>
               <Plus aria-hidden className="size-[15px]" />
@@ -82,7 +113,22 @@ export function IrrigationView() {
           )}
         </div>
       </div>
-      {tab === 'journal' ? (
+      {tab === 'schedule' ? (
+        <ScheduleTab
+          // Another farm is another list: its dialogs start fresh.
+          key={farmId ?? 'all'}
+          farmId={farmId}
+          farmIds={farmId ? [farmId] : farms.map((farm) => farm.id)}
+          farmNames={farmNames}
+          filter={filter}
+          onFilter={onFilter}
+          segment={segment}
+          onSegment={setSegment}
+          canWrite={canWrite}
+          form={planForm?.farmId === farmId && canWrite ? planForm : null}
+          onForm={openPlanForm}
+        />
+      ) : tab === 'journal' ? (
         <JournalTab
           // Another farm is another journal: its pages and dialogs start fresh.
           key={farmId ?? 'all'}
@@ -95,8 +141,8 @@ export function IrrigationView() {
           onCancel={(row, parcelName) => setCancelOf({ row, parcelName })}
         />
       ) : (
-        // «Suvarma qrafiki» and «Göllər» are the next slices IR2 / IR3 (owner Q590, docs/inventory/drafts/irrigation-ir.md
-        // I-8): the module placeholder text until then.
+        // «Göllər» is the next slice IR3 (owner Q590, docs/inventory/drafts/irrigation-ir.md I-8): the module placeholder
+        // text until then.
         <EmptyState
           icon={<Waves aria-hidden className="size-[22px]" />}
           title={t(`irrigation.tabs.${tab}`)}

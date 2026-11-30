@@ -232,6 +232,13 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'the journal filter line «Süzgəc: …» under the search (IR1, P:10428, IQ-2 a): BR-81 (AN-315)',
   },
   {
+    op: 'GET /v1/irrigation/plans',
+    key: 'q',
+    kind: 'query',
+    slice: 'pending',
+    note: 'irrigation schedules text search «Axtar: kvartal, məsul, qeyd, göl…» (IR2, P:10342, owner Q590 IQ-2 a): BR-81 (AN-315)',
+  },
+  {
     op: 'PUT /v1/roles/{id}/modules/{id}',
     kind: 'route',
     slice: 'pending',

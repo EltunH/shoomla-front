@@ -15,11 +15,20 @@ const HOURS_MAX_MILLI = 24_000;
 const NOTE_MAX = 500;
 
 /**
- * «Suvarma yaz» (P:2430-2444, P:10391-10404) in its free mode: kvartal, day (today; never later), hours, an optional lake
- * of the farm, the responsible person (me by default) and a note. The first failing rule shows after a try; the
- * same-day facts of the kvartal warn but never block. Escape and an outside click keep it open (no overlay handler).
+ * «Suvarma yaz» (P:2430-2444, P:10391-10404): kvartal, day (today; never later), hours, an optional lake of the farm, the
+ * responsible person (me by default) and a note. The first failing rule shows after a try; the same-day facts of the
+ * kvartal warn but never block. Escape and an outside click keep it open (no overlay handler). From a schedule's
+ * «Suvarıldı» (`fixed`, P:10356) the kvartal is fixed (its name, no select) and the hours are the schedule's.
  */
-export function LogDialog({ farmId, onClose }: { farmId: string; onClose: () => void }) {
+export function LogDialog({
+  farmId,
+  fixed,
+  onClose,
+}: {
+  farmId: string;
+  fixed?: { parcelId: string; parcelNo: number | null; hours: string };
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   const vars = termVars(useTerm(farmId));
   const lookups = useFarmLookups(farmId);
@@ -28,9 +37,9 @@ export function LogDialog({ farmId, onClose }: { farmId: string; onClose: () => 
   const today = todayIso();
   // One retry key per open dialog (3.0.5): a repeated send returns the log it created.
   const [clientUuid] = useState(() => crypto.randomUUID());
-  const [parcelId, setParcelId] = useState('');
+  const [parcelId, setParcelId] = useState(fixed?.parcelId ?? '');
   const [day, setDay] = useState(today);
-  const [hours, setHours] = useState('');
+  const [hours, setHours] = useState(fixed?.hours ?? '');
   const [lakeId, setLakeId] = useState('');
   const [personId, setPersonId] = useState(lookups.me.id);
   const [note, setNote] = useState('');
@@ -126,25 +135,32 @@ export function LogDialog({ farmId, onClose }: { farmId: string; onClose: () => 
       }
     >
       <div className="flex flex-col gap-3">
-        <Field label={t('irrigation.log.parcel', vars)} required>
-          {(control) => (
-            <Select
-              {...control}
-              value={parcelId}
-              onChange={(event) => {
-                setParcelId(event.target.value);
-                setLakeId('');
-              }}
-            >
-              <option value="">{t('irrigation.log.pickParcel', vars)}</option>
-              {lookups.parcels.map((parcel) => (
-                <option key={parcel.id} value={parcel.id}>
-                  {lookups.parcelName(parcel.id, parcel.position)}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
+        {fixed ? (
+          // P:2432 `irLKvFixed`: the schedule's kvartal, 14px / 600.
+          <div className="text-input font-semibold text-ink">
+            {lookups.parcelName(fixed.parcelId, fixed.parcelNo)}
+          </div>
+        ) : (
+          <Field label={t('irrigation.log.parcel', vars)} required>
+            {(control) => (
+              <Select
+                {...control}
+                value={parcelId}
+                onChange={(event) => {
+                  setParcelId(event.target.value);
+                  setLakeId('');
+                }}
+              >
+                <option value="">{t('irrigation.log.pickParcel', vars)}</option>
+                {lookups.parcels.map((parcel) => (
+                  <option key={parcel.id} value={parcel.id}>
+                    {lookups.parcelName(parcel.id, parcel.position)}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        )}
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,150px),1fr))] gap-3">
           <Field label={t('irrigation.log.date')} required>
             {(control) => (

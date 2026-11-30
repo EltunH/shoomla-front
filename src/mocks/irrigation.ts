@@ -92,3 +92,133 @@ export function seedIrrigationLogs(): IrrigationLogRecord[] {
     }),
   ];
 }
+
+/**
+ * One `irrigation_plans` row as the mock keeps it (IR2, backend `irrigation-plan.entity.ts`): the stored keys only; the
+ * state, the next day and the missed day are derived on each read (the handler's `stateOf`, `irrigation_plan_states`).
+ */
+export type IrrigationPlanRecord = {
+  id: string;
+  clientUuid: string;
+  createdAt: string;
+  updatedAt: string;
+  farmId: string;
+  parcelId: string;
+  parcelNo: number | null;
+  everyDays: number;
+  hoursMilli: number;
+  startOn: string;
+  endOn: string | null;
+  note: string | null;
+  status: 'ACTIVE' | 'ENDED';
+  createdById: string | null;
+  endedOn: string | null;
+  endedAt: string | null;
+  endedById: string | null;
+  endReason: string | null;
+  archivedAt: string | null;
+};
+
+/** The mock's local day moved by whole days (the farm's today, as the handlers read it). */
+function dayFromToday(offset: number) {
+  const date = new Date();
+  date.setDate(date.getDate() + offset);
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+const plan = (
+  seed: Pick<
+    IrrigationPlanRecord,
+    'id' | 'farmId' | 'parcelId' | 'parcelNo' | 'everyDays' | 'hoursMilli' | 'startOn'
+  > &
+    Partial<IrrigationPlanRecord>,
+): IrrigationPlanRecord => ({
+  clientUuid: `seed-${seed.id}`,
+  createdAt: '2026-10-19T15:36:00.000Z',
+  updatedAt: '2026-10-19T15:36:00.000Z',
+  endOn: null,
+  note: null,
+  status: 'ACTIVE',
+  createdById: 'u-owner',
+  endedOn: null,
+  endedAt: null,
+  endedById: null,
+  endReason: null,
+  archivedAt: null,
+  ...seed,
+});
+
+/**
+ * The schedules of every state the prototype shows (P:10347, live `irr-proto-*.txt` QA-SEZON / Quba), dated from today so
+ * each keeps its state: due today (no water yet), waiting and late since its start («Gecikib»), starting later, past its
+ * last day, ended by its author with a reason; one on «Üzüm» (f2). «Test Bağı» (yeni@) has none: the empty tab.
+ */
+export function seedIrrigationPlans(): IrrigationPlanRecord[] {
+  return [
+    plan({
+      id: 'ip-f1-due',
+      farmId: 'f1',
+      parcelId: 'f1k1',
+      parcelNo: 1,
+      everyDays: 1,
+      hoursMilli: 2_500,
+      startOn: dayFromToday(0),
+    }),
+    plan({
+      id: 'ip-f1-late',
+      farmId: 'f1',
+      parcelId: 'f1k2',
+      parcelNo: 2,
+      everyDays: 7,
+      hoursMilli: 6_000,
+      startOn: dayFromToday(-5),
+      endOn: dayFromToday(30),
+      createdById: 'u-op',
+    }),
+    plan({
+      id: 'ip-f1-future',
+      farmId: 'f1',
+      parcelId: 'f1k3',
+      parcelNo: 3,
+      everyDays: 3,
+      hoursMilli: 4_000,
+      startOn: dayFromToday(2),
+      note: 'gələcək',
+    }),
+    plan({
+      id: 'ip-f1-expired',
+      farmId: 'f1',
+      parcelId: 'f1k1',
+      parcelNo: 1,
+      everyDays: 1,
+      hoursMilli: 2_000,
+      startOn: dayFromToday(-45),
+      endOn: dayFromToday(-42),
+      note: 'Test ucundur',
+    }),
+    plan({
+      id: 'ip-f1-ended',
+      farmId: 'f1',
+      parcelId: 'f1k4',
+      parcelNo: 1,
+      everyDays: 3,
+      hoursMilli: 4_500,
+      startOn: dayFromToday(-20),
+      status: 'ENDED',
+      endedOn: dayFromToday(-3),
+      endedAt: '2026-11-28T08:15:00.000Z',
+      endedById: 'u-owner',
+      endReason: 'yağış başladı',
+    }),
+    plan({
+      id: 'ip-f2-future',
+      farmId: 'f2',
+      parcelId: 'f2k1',
+      parcelNo: 1,
+      everyDays: 2,
+      hoursMilli: 3_000,
+      startOn: dayFromToday(1),
+    }),
+  ];
+}

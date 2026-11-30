@@ -1,0 +1,68 @@
+qrafik head: ["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Suvarma qrafiki","Jurnal","Göllər","Yeni qrafik","1 kvartal bu gün suvarılmalıdır · 1 gecikmə","Bütün bağlar","Alma bağı","Şaftalı bağı","—","Aktiv (3)","Bitmiş (2)","Hamısı","Alma bağı · 3-cü kvartal","Başlayır: 03.12.2026","3 gündən bir · 4 saat","03.12.2026-dən · bitmə tarixi yoxdur · Yaradan: Elçin Şəfa · 19.10.2026 19:36","gələcək","Sonlandır"]
+overflow qrafik: {"scrollW":390,"clientW":390}
+rows aktiv: [["Alma bağı · 3-cü kvartal","Başlayır: 03.12.2026","3 gündən bir · 4 saat","03.12.2026-dən · bitmə tarixi yoxdur · Yaradan: Elçin Şəfa · 19.10.2026 19:36","gələcək","Sonlandır"],["Alma bağı · 1-ci kvartal","Bu gün suvarma günü","hər gün · 2,5 saat","01.12.2026-dən · bitmə tarixi yoxdur · Yaradan: Elçin Şəfa · 19.10.2026 19:36","Suvarıldı","Sonlandır"],["Alma bağı · 2-ci kvartal","Növbəti: 03.12.2026","7 gündən bir · 6 saat","26.11.2026-dən 31.12.2026-dək · Yaradan: — · 19.10.2026 19:36","Gecikib: 26.11.2026 suvarma günü idi, iş yazılmayıb","Suvarıldı","Sonlandır"]]
+form values: ["","1","","2026-12-01","",""]
+form labels: ["Kvartal *","Neçə gündən bir *","Neçə saat *","Başlama *","Bitmə (istəyə bağlı)","Qeyd (istəyə bağlı)"]
+form placeholders: ["1 = hər gün","məs. 2","","","məs. aqronom tövsiyəsi — isti havada"]
+form width: 362
+save ready empty: "false"
+err empty: ["Kvartal seçin."]
+every «2.5»: ["Suvarma müddəti (saat) yazılmalıdır."]
+every «»: ["«Neçə gündən bir» 1 və ya çox olmalıdır."]
+every «366»: ["«Neçə gündən bir» 365-dən çox ola bilməz."]
+every «-1»: ["«Neçə gündən bir» 1 və ya çox olmalıdır."]
+every «0»: ["«Neçə gündən bir» 1 və ya çox olmalıdır."]
+hours «25»: ["Suvarma müddəti 24 saatdan çox ola bilməz."]
+hours «0»: ["Suvarma müddəti (saat) yazılmalıdır."]
+hours «abc»: ["Suvarma müddəti (saat) yazılmalıdır."]
+hours «2.5»: ["Suvarma günləri: —"]
+hours «0,25»: ["Suvarma günləri: —"]
+start cleared: ["Başlama tarixi yazılmalıdır."]
+end < start: ["Bitmə tarixi başlamadan əvvəl ola bilməz."]
+every 3 end +6: ["Suvarma günləri: —"]
+after Ləğv et: []
+toasts: ["✓\nSuvarma qrafiki yaradıldı\n×","✓\nSuvarma qrafiki yaradıldı\n×","✓\nSuvarma qrafiki yaradıldı\n×"]
+qrafik after create: ["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Suvarma qrafiki","Jurnal","Göllər","Yeni qrafik","2 kvartal bu gün suvarılmalıdır · 3 gecikmə","Bütün bağlar","Alma bağı","Şaftalı bağı","—","Aktiv (6)","Bitmiş (2)","Hamısı","Alma bağı · 3-cü kvartal","Başlayır: 03.12.2026","3 gündən bir · 4 saat","03.12.2026-dən · bitmə tarixi yoxdur · Yaradan: Elçin Şəfa · 01.12.2026 01:19","gələcək","Sonlandır"]
+rows after create: [["Alma bağı · 3-cü kvartal","Başlayır: 03.12.2026","3 gündən bir · 4 saat","03.12.2026-dən · bitmə tarixi yoxdur · Yaradan: Elçin Şəfa · 01.12.2026 01:19","gələcək","Sonlandır"],["Alma bağı · 3-cü kvartal","Başlayır: 03.12.2026","3 gündən bir · 4 saat","03.12.2026-dən · bitmə tarixi yoxdur · Yaradan: Elçin Şəfa · 19.10.2026 19:36","gələcək","Sonlandır"],["Alma bağı · 1-ci kvartal","Bu gün suvarma günü","hər gün · 2,5 saat","01.12.2026-dən · bitmə tarixi yoxdur · Yaradan: Elçin Şəfa · 19.10.2026 19:36","Suvarıldı","Sonlandır"],["Alma bağı · 2-ci kvartal","Növbəti: 03.12.2026","3 gündən bir · 1,5 saat","30.11.2026-dən 31.12.2026-dək · Yaradan: Elçin Şəfa · 01.12.2026 01:19","gözləyir","Gecikib: 30.11.2026 suvarma günü idi, iş yazılmayıb","Suvarıldı","Sonlandır"],["Şaftalı bağı · 1-ci kvartal","Bu gün suvarma günü","2 gündən bir · 24 saat","29.11.2026-dən · bitmə tarixi yoxdur · Yaradan: Elçin Şəfa · 01.12.2026 01:19","Gecikib: 29.11.2026 suvarma günü idi, iş yazılmayıb","Suvarıldı","Sonlandır"],["Alma bağı · 2-ci kvartal","Növbəti: 03.12.2026","7 gündən bir · 6 saat","26.11.2026-dən 31.12.2026-dək · Yaradan: — · 19.10.2026 19:36","Gecikib: 26.11.2026 suvarma günü idi, iş yazılmayıb","Suvarıldı","Sonlandır"]]
+overflow rows: {"scrollW":390,"clientW":390}
+log from plan hours: "24"
+log from plan: [{"w":358,"text":["Suvarma yaz","Şaftalı bağı · 1-ci kvartal","Tarix *","Neçə saat *","Göl (istəyə bağlı)","— göl yoxdur / bilinmir","Göl №1","Göl №2","Məsul şəxs *","Elçin Şəfa","Elşən Quliyev","Rauf Hüseynov","Elnur Məmmədov","Kamran Əliyev","Qeyd (istəyə bağlı)","Bağla","Yadda saxla"]}]
+row after log: ["Şaftalı bağı · 1-ci kvartal","Bu gün suvarılıb","2 gündən bir · 24 saat","29.11.2026-dən · bitmə tarixi yoxdur · Yaradan: Elçin Şəfa · 01.12.2026 01:19","Sonlandır"]
+search «gələcək»: ["1 kvartal bu gün suvarılmalıdır · 2 gecikmə","Aktiv (6)","Bitmiş (2)","Alma bağı · 3-cü kvartal","Alma bağı · 3-cü kvartal"]
+search «2-ci»: ["1 kvartal bu gün suvarılmalıdır · 2 gecikmə","Aktiv (6)","Bitmiş (2)","Alma bağı · 2-ci kvartal","Alma bağı · 2-ci kvartal"]
+search «elçin»: ["1 kvartal bu gün suvarılmalıdır · 2 gecikmə","Aktiv (6)","Bitmiş (2)","Alma bağı · 3-cü kvartal","Alma bağı · 3-cü kvartal","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Şaftalı bağı · 1-ci kvartal"]
+search «zzzz»: ["1 kvartal bu gün suvarılmalıdır · 2 gecikmə","Aktiv (6)","Bitmiş (2)","Bu süzgəcə uyğun qrafik yoxdur. Bitmiş qrafiklər üçün «Bitmiş» seçin."]
+product options: ["Bütün bağlar","Alma bağı","Şaftalı bağı"]
+product 2: ["1 kvartal bu gün suvarılmalıdır · 2 gecikmə","Aktiv (6)","Bitmiş (2)","Şaftalı bağı · 1-ci kvartal"]
+from +1: ["1 kvartal bu gün suvarılmalıdır · 2 gecikmə","Aktiv (6)","Bitmiş (2)","Alma bağı · 3-cü kvartal","Alma bağı · 3-cü kvartal","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Şaftalı bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal"]
+to today: ["1 kvartal bu gün suvarılmalıdır · 2 gecikmə","Aktiv (6)","Bitmiş (2)","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Şaftalı bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal"]
+end dialog: [{"w":350,"text":["Qrafiki sonlandır","Alma bağı · 3-cü kvartal · 3 gündən bir · 4 saat","Səbəb *","Sonlandırılandan sonra bu qrafik üzrə xəbərdarlıq çıxmır. Qrafiki başqası yaradıbsa, ona bildiriş gedir.","Bağla","Sonlandır"]}]
+end after Escape: 1
+end after outside click: 1
+end placeholder: "məs. havalar düzəldi, yağış başladı"
+end «  ab  » disabled: true
+end toasts: ["✓\nQrafik sonlandırıldı — xəbərdarlıq çıxmayacaq\n×"]
+bitmis: ["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Suvarma qrafiki","Jurnal","Göllər","Yeni qrafik","1 kvartal bu gün suvarılmalıdır · 2 gecikmə","Bütün bağlar","Alma bağı","Şaftalı bağı","—","Aktiv (5)","Bitmiş (3)","Hamısı","Alma bağı · 3-cü kvartal","Sonlandırılıb","3 gündən bir · 4 saat","03.12.2026-dən · bitmə tarixi yoxdur · Yaradan: Elçin Şəfa · 01.12.2026 01:19","gələcək","Sonlandırdı: Elçin Şəfa · 01.12.2026 01:19 · səbəb: yağış başladı","Təkrarla","Sil","Şaftalı bağı · 1-ci kvartal","Sonlandırılıb","3 gündən bir · 4,5 saat","11.11.2026-dən · bitmə tarixi yoxdur · Yaradan: Elçin Şəfa · 19.10.2026 19:36","Sonlandırdı: Elçin Şəfa · 28.11.2026 12:15 · səbəb: yağış başladı","Təkrarla","Sil","Alma bağı · 1-ci kvartal","Müddəti bitib","hər gün · 2 saat","17.10.2026-dən 20.10.2026-dək · Yaradan: Elçin Şəfa · 19.10.2026 19:36","Test ucundur","Təkrarla","Sil"]
+finished titles: [["Təkrarla","Eyni kvartal, qayda və saatla yeni qrafik — bu gündən"],["Sil","Qrafik siyahıdan çıxır — jurnal qeydləri qalır"]]
+repeat values: ["f1k3","3","4","2026-12-01","","gələcək"]
+repeat expired values: ["f1k1","1","2","2026-12-01","2026-12-04","Test ucundur"]
+delete dialog: [{"w":350,"text":["Qrafiki sil","Alma bağı · 3-cü kvartal · 3 gündən bir · 4 saat · 03.12.2026","Qrafik siyahıdan çıxır. Bu qrafik üzrə yazılmış suvarmalar Jurnalda qalır, saat cəmləri dəyişmir. Audit jurnalına yazılır.","Bağla","Sil"]}]
+delete after Escape: 1
+delete after outside click: 1
+delete after Bağla: 0
+delete toasts: ["✓\nQrafik silindi — jurnal qeydləri qalır\n×"]
+hamisi: ["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Suvarma qrafiki","Jurnal","Göllər","Yeni qrafik","1 kvartal bu gün suvarılmalıdır · 2 gecikmə","Bütün bağlar","Alma bağı","Şaftalı bağı","—","Aktiv (5)","Bitmiş (2)","Hamısı","Alma bağı · 3-cü kvartal","Başlayır: 03.12.2026","3 gündən bir · 4 saat","03.12.2026-dən · bitmə tarixi yoxdur · Yaradan: Elçin Şəfa · 19.10.2026 19:36","gələcək","Sonlandır","Alma bağı · 1-ci kvartal","Bu gün suvarma günü","hər gün · 2,5 saat","01.12.2026-dən · bitmə tarixi yoxdur · Yaradan: Elçin Şəfa · 19.10.2026 19:36","Suvarıldı","Sonlandır","Alma bağı · 2-ci kvartal","Növbəti: 03.12.2026","3 gündən bir · 1,5 saat","30.11.2026-dən 31.12.2026-dək · Yaradan: Elçin Şəfa · 01.12.2026 01:19","gözləyir","Gecikib: 30.11.2026 suvarma günü idi, iş yazılmayıb","Suvarıldı","Sonlandır","Şaftalı bağı · 1-ci kvartal","Bu gün suvarılıb","2 gündən bir · 24 saat","29.11.2026-dən · bitmə tarixi yoxdur · Yaradan: Elçin Şəfa · 01.12.2026 01:19","Sonlandır","Alma bağı · 2-ci kvartal","Növbəti: 03.12.2026","7 gündən bir · 6 saat","26.11.2026-dən 31.12.2026-dək · Yaradan: — · 19.10.2026 19:36","Gecikib: 26.11.2026 suvarma günü idi, iş yazılmayıb","Suvarıldı","Sonlandır","Şaftalı bağı · 1-ci kvartal","Sonlandırılıb","3 gündən bir · 4,5 saat","11.11.2026-dən · bitmə tarixi yoxdur · Yaradan: Elçin Şəfa · 19.10.2026 19:36","Sonlandırdı: Elçin Şəfa · 28.11.2026 12:15 · səbəb: yağış başladı","Təkrarla","Sil","Alma bağı · 1-ci kvartal","Müddəti bitib","hər gün · 2 saat","17.10.2026-dən 20.10.2026-dək · Yaradan: Elçin Şəfa · 19.10.2026 19:36","Test ucundur","Təkrarla","Sil"]
+overflow hamisi: {"scrollW":390,"clientW":390}
+operator@shoomla.az buttons: ["Yeni qrafik","Sonlandır","Suvarıldı","Sonlandır","Suvarıldı","Sonlandır"]
+operator@shoomla.az banner: []
+menecer@shoomla.az buttons: ["Yeni qrafik","Sonlandır","Suvarıldı","Sonlandır","Suvarıldı","Sonlandır"]
+menecer@shoomla.az banner: []
+aqronom@shoomla.az buttons: []
+aqronom@shoomla.az banner: ["Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin."]
+baxis@shoomla.az buttons: []
+baxis@shoomla.az banner: ["Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin."]
+all farms: ["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Bütün bağlar seçilib — hər bağın suvarma qeydləri bir siyahıda, yalnız baxış. Suvarma yazmaq və ləğv etmək üçün yuxarıdan bir bağ seçin.","Suvarma qrafiki","Jurnal","Göllər","1 kvartal bu gün suvarılmalıdır · 1 gecikmə","Bütün bağlar","Alma bağı · Quba Bağı","Alma bağı · Şamaxı Bağı","Şaftalı bağı","Üzüm bağı","—","Aktiv (4)","Bitmiş (2)","Hamısı","Alma bağı · 3-cü kvartal","Başlayır: 03.12.2026","3 gündən bir · 4 saat","03.12.2026-dən · bitmə tarixi yoxdur · Yaradan: Elçin Şəfa · 19.10.2026 19:36","gələcək","Üzüm bağı · 1-ci parsel","Başlayır: 02.12.2026","2 gündən bir · 3 saat","02.12.2026-dən · bitmə tarixi yoxdur · Yaradan: Elçin Şəfa · 19.10.2026 19:36","Alma bağı · 1-ci kvartal","Bu gün suvarma günü","hər gün · 2,5 saat","01.12.2026-dən · bitmə tarixi yoxdur · Yaradan: Elçin Şəfa · 19.10.2026 19:36","Alma bağı · 2-ci kvartal"]
+all farms buttons: []
+empty farm: ["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Suvarma qrafiki","Jurnal","Göllər","Yeni qrafik","Bu gün suvarma günü yoxdur","Bütün bağlar","—","Aktiv (0)","Bitmiş (0)","Hamısı","Hələ suvarma qrafiki yoxdur. «Yeni qrafik» ilə kvartal seçin, neçə gündən bir və neçə saat suvarılacağını yazın — suvarma günü gələndə xəbərdarlıq çıxacaq."]
+/v1 >= 400: []
+console errors: []

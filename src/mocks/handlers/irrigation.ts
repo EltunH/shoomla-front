@@ -6,7 +6,7 @@ import { formatOrdinalAz } from '@/shared/lib/format';
 import { db } from '../db';
 import { EMPLOYEES } from '../fieldWork';
 import { LAKES, USERS } from '../fixtures';
-import type { IrrigationLogRecord } from '../irrigation';
+import type { IrrigationLogRecord, IrrigationPlanRecord } from '../irrigation';
 import { apiError, ok, paged } from '../respond';
 import { askedFarmId, guard, userFromRequest } from '../session';
 
@@ -24,6 +24,8 @@ const WRITERS: readonly Role[] = ['OWNER', 'MANAGER', 'OPERATOR'];
 const HOURS_MAX_MILLI = 24_000;
 const NOTE_MAX = 500;
 const JOURNAL_PAGE = 30;
+/** A schedule's interval, days (`IRRIGATION_LIMIT.everyDays`). */
+const EVERY_MAX = 365;
 
 /** The farm's today (the backend's farm time zone; the mock's local day). */
 function today() {
@@ -205,7 +207,244 @@ const cancelBody = z.object({
 });
 const createdByClient = new Map<string, string>();
 
+// ---------- Schedules (IR2; backend irrigation-plan.service.ts, irrigation-plan.repo.ts, migration
+// 1790395800000-PlanStatesAllParcels `irrigation_plan_states`) ----------
+
+/** Whole days from `a` to `b` (ISO days, no time zone). */
+const daysFrom = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / 864e5;
+const plusDays = (iso: string, days: number) =>
+  new Date(Date.parse(iso) + days * 864e5).toISOString().slice(0, 10);
+const FINISHED = ['ENDED', 'EXPIRED'];
+
+/** `irrigation_plan_states` on the farm's today: the state, the next watering day, the missed day without water. */
+function stateOf(plan: IrrigationPlanRecord, day: string) {
+  const watered = (from: string, to: string) =>
+    factsOf([plan.farmId]).some(
+      (fact) =>
+        isFact(fact) && fact.parcelId === plan.parcelId && fact.day >= from && fact.day <= to,
+    );
+  const k = daysFrom(plan.startOn, day);
+  const every = plan.everyDays;
+  const expired = plan.endOn !== null && day > plan.endOn;
+  const due = k >= 0 && k % every === 0;
+  const prevOn =
+    k < 0
+      ? null
+      : due
+        ? k >= every
+          ? plusDays(day, -every)
+          : null
+        : plusDays(plan.startOn, Math.floor(k / every) * every);
+  const state =
+    plan.status === 'ENDED'
+      ? 'ENDED'
+      : k < 0
+        ? 'FUTURE'
+        : expired
+          ? 'EXPIRED'
+          : due
+            ? watered(day, day)
+              ? 'DONE'
+              : 'DUE'
+            : 'WAIT';
+  const following = prevOn === null ? null : plusDays(prevOn, every);
+  const nextOn =
+    plan.status === 'ENDED' || expired
+      ? null
+      : k < 0
+        ? plan.startOn
+        : due
+          ? day
+          : following !== null && (plan.endOn === null || following <= plan.endOn)
+            ? following
+            : null;
+  const overdueSince =
+    plan.status === 'ACTIVE' && k >= 0 && !expired && prevOn !== null && !watered(prevOn, day)
+      ? prevOn
+      : null;
+  return { state, nextOn, overdueSince } as const;
+}
+
+/** `IrrigationPlanResponseDTO`: the stored row and its state on the farm's today. */
+function planAnswer(plan: IrrigationPlanRecord) {
+  const { clientUuid: _clientUuid, archivedAt: _archivedAt, ...row } = plan;
+  return { ...row, ...stateOf(plan, today()) };
+}
+
+const isLiveParcel = (parcelId: string) =>
+  db.parcels.some((parcel) => parcel.id === parcelId && parcel.status === 'ACTIVE');
+
+/** The words the mock's `q` searches on a schedule (P:10342: kvartal, note, creator, end reason). */
+const planWords = (plan: IrrigationPlanRecord) =>
+  [parcelWords(plan.parcelId), plan.note, personName(plan.createdById, null), plan.endReason]
+    .join(' ')
+    .toLocaleLowerCase('az');
+
+const createPlanBody = z.object({
+  clientUuid: z.string().min(1),
+  farmId: z.string().min(1),
+  parcelId: z.string().min(1),
+  everyDays: z.number().int().min(1).max(EVERY_MAX),
+  hoursMilli: z.number().int().min(1).max(HOURS_MAX_MILLI),
+  startOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  endOn: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  note: z.string().max(NOTE_MAX).optional(),
+});
+
+const planHandlers = [
+  http.get(`${v1}/irrigation/plans/summary`, async ({ request }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const farmIds = farmsOf(request);
+    const plans = db.irrigationPlans
+      .filter((plan) => farmIds.includes(plan.farmId) && plan.archivedAt === null)
+      .map((plan) => ({ plan, ...stateOf(plan, today()) }));
+    // The running counts ask a live, ACTIVE parcel; the finished ones are all kept (review R2-1).
+    const running = plans.filter(
+      (item) => !FINISHED.includes(item.state) && isLiveParcel(item.plan.parcelId),
+    );
+    return ok({
+      active: running.length,
+      finished: plans.filter((item) => FINISHED.includes(item.state)).length,
+      dueToday: running.filter((item) => item.state === 'DUE').length,
+      overdue: running.filter((item) => item.overdueSince !== null).length,
+    });
+  }),
+
+  http.get(`${v1}/irrigation/plans`, async ({ request }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const farmIds = farmsOf(request);
+    const params = new URL(request.url).searchParams;
+    const status = params.get('status') ?? 'ACTIVE';
+    const productId = params.get('productId');
+    const from = params.get('from');
+    const to = params.get('to');
+    const q = params.get('q')?.trim().toLocaleLowerCase('az') ?? '';
+    const rows = db.irrigationPlans
+      .filter((plan) => farmIds.includes(plan.farmId) && plan.archivedAt === null)
+      .map(planAnswer)
+      .filter((plan) => {
+        const finished = FINISHED.includes(plan.state);
+        const record = db.irrigationPlans.find((item) => item.id === plan.id);
+        return (
+          (status === 'ALL' ||
+            (status === 'FINISHED' ? finished : !finished && isLiveParcel(plan.parcelId))) &&
+          (!productId ||
+            db.parcels.find((parcel) => parcel.id === plan.parcelId)?.productId === productId) &&
+          (!from || plan.endOn === null || plan.endOn >= from) &&
+          (!to || plan.startOn <= to) &&
+          (!q || (record !== undefined && planWords(record).includes(q)))
+        );
+      })
+      // Start ↓, then id (irrigation-plan.repo.ts view).
+      .sort((a, b) => b.startOn.localeCompare(a.startOn) || a.id.localeCompare(b.id));
+    return paged(rows, request);
+  }),
+
+  http.post(`${v1}/irrigation/plans`, async ({ request }) => {
+    const denied = await guard(request, WRITERS);
+    if (denied) return denied;
+    const parsed = createPlanBody.safeParse(await request.json());
+    if (!parsed.success) return apiError(422, 'VALIDATION', 'Invalid irrigation schedule');
+    const body = parsed.data;
+    const replayed = db.irrigationPlans.find(
+      (plan) => plan.clientUuid === body.clientUuid && plan.farmId === body.farmId,
+    );
+    if (replayed) return ok(planAnswer(replayed), 201);
+    if (body.endOn !== undefined && body.endOn < body.startOn) {
+      return refused('3.18-plan-days', 'A schedule’s last day is not before its first', {
+        field: 'endOn',
+      });
+    }
+    const parcel = db.parcels.find(
+      (item) =>
+        item.id === body.parcelId && item.farmId === body.farmId && item.status === 'ACTIVE',
+    );
+    if (!parcel) {
+      return refused('3.10.5-fk', 'parcelId must name a live, active row of this farm', {
+        field: 'parcelId',
+      });
+    }
+    const now = new Date().toISOString();
+    const created: IrrigationPlanRecord = {
+      id: crypto.randomUUID(),
+      clientUuid: body.clientUuid,
+      createdAt: now,
+      updatedAt: now,
+      farmId: body.farmId,
+      parcelId: parcel.id,
+      parcelNo: parcel.position,
+      everyDays: body.everyDays,
+      hoursMilli: body.hoursMilli,
+      startOn: body.startOn,
+      endOn: body.endOn ?? null,
+      note: body.note === undefined || body.note === '' ? null : body.note,
+      status: 'ACTIVE',
+      createdById: userFromRequest(request)?.id ?? null,
+      endedOn: null,
+      endedAt: null,
+      endedById: null,
+      endReason: null,
+      archivedAt: null,
+    };
+    db.irrigationPlans.push(created);
+    return ok(planAnswer(created), 201);
+  }),
+
+  http.post(`${v1}/irrigation/plans/:id/end`, async ({ request, params }) => {
+    const denied = await guard(request, WRITERS);
+    if (denied) return denied;
+    const parsed = cancelBody.safeParse(await request.json());
+    if (!parsed.success) return apiError(422, 'VALIDATION', 'Invalid end');
+    const plan = db.irrigationPlans.find(
+      (item) =>
+        item.id === params.id && item.farmId === parsed.data.farmId && item.archivedAt === null,
+    );
+    if (!plan) return apiError(404, 'NOT_FOUND', 'Irrigation schedule not found');
+    if (plan.status === 'ENDED') {
+      return apiError(409, 'STALE_UPDATE', 'The irrigation schedule is already ended or deleted', {
+        rule: 'STATUS_TRANSITION',
+      });
+    }
+    const now = new Date().toISOString();
+    Object.assign(plan, {
+      status: 'ENDED',
+      endedOn: today(),
+      endedAt: now,
+      endedById: userFromRequest(request)?.id ?? null,
+      endReason: parsed.data.reason,
+      updatedAt: now,
+    });
+    return ok(planAnswer(plan));
+  }),
+
+  http.delete(`${v1}/irrigation/plans/:id`, async ({ request, params }) => {
+    const denied = await guard(request, WRITERS);
+    if (denied) return denied;
+    const farmId = new URL(request.url).searchParams.get('farmId');
+    const plan = db.irrigationPlans.find(
+      (item) => item.id === params.id && item.farmId === farmId && item.archivedAt === null,
+    );
+    if (!plan) return apiError(404, 'NOT_FOUND', 'Irrigation schedule not found');
+    const before = planAnswer(plan);
+    if (!FINISHED.includes(before.state)) {
+      return refused(
+        '3.18-plan-finished',
+        'Only an ended or expired irrigation schedule is deleted; end it first',
+        { state: before.state },
+      );
+    }
+    plan.archivedAt = new Date().toISOString();
+    return ok(before);
+  }),
+];
+
 export const irrigationHandlers = [
+  ...planHandlers,
   // `GET /v1/irrigation/journal/summary` before the list's `:id`-free path (MSW matches in order; both are literal).
   http.get(`${v1}/irrigation/journal/summary`, async ({ request }) => {
     const denied = await guard(request, READERS);
