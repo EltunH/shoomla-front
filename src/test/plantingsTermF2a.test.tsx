@@ -198,7 +198,8 @@ test('en: Şamaxı reads «Parsel list», «Parsel: N», «No Parsel found.», �
     expect(
       screen.getByPlaceholderText('Search: customer, Parsel, document no.…'),
     ).toBeInTheDocument();
-    const panel = await screen.findByRole('region', { name: 'Alma · parsel 1' });
+    // The kvartal shows its product's current name (owner Q463 b): a system product's label in the UI language (Q449 a).
+    const panel = await screen.findByRole('region', { name: 'Apple · parsel 1' });
     expect(within(panel).getByRole('button', { name: '‹ Parsel list' })).toBeInTheDocument();
     expect(
       within(panel).getByRole('button', { name: '+ Planting in this Parsel' }),

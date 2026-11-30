@@ -322,7 +322,8 @@ function useMergedGroups(farms: Farm[], search: string) {
     const parcelLabel = parcelLabelOf(t, termsOf(settings?.[farmIndex], t).level2);
     return [...(parcels[farmIndex]?.data ?? []), ...(archived[farmIndex]?.data ?? [])].flatMap(
       (parcel) => {
-        const productName = parcel.productName ?? productNames.get(parcel.productId) ?? '—';
+        // The current name of a listed product, the stored one after a delete (owner Q463 b).
+        const productName = productNames.get(parcel.productId) ?? parcel.productName ?? '—';
         const names = (plantings[farmIndex]?.data ?? [])
           .filter((planting) => planting.parcelId === parcel.id)
           .map((planting) => planting.varietyName ?? varietyNames.get(planting.varietyId) ?? '');

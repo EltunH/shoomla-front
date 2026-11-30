@@ -1,0 +1,10 @@
+setup: {"product":201,"productError":null,"parcel":201,"parcelError":null,"sort":201,"sortError":null,"planting":201,"injected":{"seasons":6,"sameParcel":true}}
+rename: {"toast":true,"productListed":["Apple","Peach","Pomegranate","Pear","Fındıq","Heyva","OA3 Yeni"],"sortRename":200}
+land: {"headers":["Alma bağı","Şaftalı bağı","OA3 Yeni bağı"],"rowNew":true,"rowOld":false,"overflow":false}
+land detail: {"newName":true,"oldName":false,"overflow":false}
+plantings list: {"headings":["Alma","OA3 Yeni","Şaftalı"],"seasons":["Quba Bağı · Alma · 01.01.2026 → açıq","Quba Bağı · Şaftalı · 01.01.2026 → açıq","Quba Bağı · OA3 Yeni · 01.01.2026 → açıq"],"sortOld":true,"sortNew":false,"overflow":false}
+plantings panel: {"panel":1,"title":"OA3 Yeni · 1-ci kvartal","sortWritten":true,"overflow":false}
+seasons panel: {"open":1,"newLabel":true,"oldLabel":false,"overflow":false}
+journal: {"line":"24.10.2026 Sİ-OA3 Məhsul yığımı OA3 Yeni bağı · 1-ci kvartal OA3 Sort Həmyəlidən gələnlər 4 nəfər 80 ₼ 4×20 ₼ ~1 t, OA3 Sort — gözləyir Tamamla","pickerOptions":["OA3 Yeni bağı · 1-ci kvartal"],"overflow":false}
+/v1 >= 400: []
+console errors: []

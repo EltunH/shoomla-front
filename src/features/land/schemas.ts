@@ -23,7 +23,8 @@ export const parcelSchema = z.object({
   productId: z.string(),
   /**
    * NOT IN BACKEND YET (docs/API_NEEDS.md AN-280, owner Q450 a): the product's name when the parcel was written (R-25);
-   * a deleted product is no longer listed, so every reader of the parcel shows this one. (inferred)
+   * a deleted product is no longer listed, so the readers show this one after a delete; while the product is listed they
+   * show its current name (owner Q463 b). (inferred)
    */
   productName: z.string().nullable().optional(),
   position: z.number().int().nullable(), // (inferred) null after a delete leaves a gap

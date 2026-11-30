@@ -55,7 +55,7 @@ test('R-4: a switched-off product keeps its name on the records that hold it (th
   ).toBeInTheDocument();
 });
 
-test('R-5 (Q450 a, Q463 default a): a registry rename leaves the kvartals written before it (R-25)', async () => {
+test('R-5 (owner Q463 b): a registry rename reaches the kvartals written before it', async () => {
   useFarmScopeStore.setState({ selection: 'f4' });
   signInAs('sezon@shoomla.az');
   const { user, router } = renderApp(MODULE_PATHS.orchards);
@@ -81,12 +81,13 @@ test('R-5 (Q450 a, Q463 default a): a registry rename leaves the kvartals writte
   expect(
     await screen.findByText(t('registry.toast.updated', { name: 'Albalı-Gilas' })),
   ).toBeInTheDocument();
-  // The kvartals store the product name they were written with (AN-280, BR-22): the old name stays on them.
+  // A kvartal shows its product's current name while the product is listed (owner Q463 b; the stored name of AN-280
+  // only after a delete).
   await router.navigate(MODULE_PATHS.orchards);
-  expect(await screen.findByRole('columnheader', { name: /^Gilas bağı/ })).toBeInTheDocument();
   expect(
-    screen.queryByRole('columnheader', { name: /^Albalı-Gilas bağı/ }),
-  ).not.toBeInTheDocument();
+    await screen.findByRole('columnheader', { name: /^Albalı-Gilas bağı/ }),
+  ).toBeInTheDocument();
+  expect(screen.queryByRole('columnheader', { name: /^Gilas bağı/ })).not.toBeInTheDocument();
 });
 
 test('R-3 (pre-gate live run): a product switched off in this orchard leaves the open purchase list of the lot form', async () => {

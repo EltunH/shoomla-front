@@ -1902,6 +1902,7 @@ proto|app [width]`).
 - Tövsiyəm: b (a typo fix in «Məhsullar» should reach the land list; a kvartal is not a history line, and with a the
   group header and new kvartals of one product can read two names). Built: a (`useProductName` reads the stored name
   first; b is a one-line order change in `useProductName` for the parcel and season readers plus R-5 back).
+- Built: b (OA3, 2026-11-30)
 - Cavab: b (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q464 - BW3: the «Qayıtmır» tara line in the sale form: which figure, if any?
