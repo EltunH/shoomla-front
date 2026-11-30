@@ -499,8 +499,8 @@ test('D-e1 the bearing-year route went to BW8f (BW8f4 removed it, owner Q535 a);
   expect(
     contractDrift.find((entry) => entry.op === 'PUT /v1/parcels/{id}/maturity'),
   ).toBeUndefined();
+  // FX2: `GET /v1/lakes/options` is gone (the field work reads `GET /v1/lakes?active=true`, backend cdf4568).
   for (const op of [
-    'GET /v1/lakes/options',
     'GET /v1/parcels/{id}/field-materials',
     'GET /v1/parcels/{id}/field-records',
     'GET /v1/parcels/{id}/rows/{id}/materials',

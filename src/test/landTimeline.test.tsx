@@ -435,7 +435,8 @@ test('G-10: a water fact write refreshes the kvartal read («Bu sezon su») of o
     result.current
       .mutateAsync({
         entry: db.workEntries.find((item) => item.id === 'we-13')!,
-        body: { lakeId: null, hoursMilli: 3_000 },
+        // openapi `PutWorkEntryWaterRequestDTO` keys (backend cdf4568).
+        body: { waterLakeId: null, waterHoursMilli: 3_000 },
       })
       .catch(() => undefined),
   );

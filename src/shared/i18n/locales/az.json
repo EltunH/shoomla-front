@@ -2620,6 +2620,7 @@
       "hoursShortPlaceholder": "neçə saat",
       "hoursUnit": "saat",
       "hoursMissing": "Neçə saat suvarıldığını yazın — məcburidir.",
+      "hoursMax": "Su saatı 24-dən çox ola bilməz.",
       "line": "Su: {{lake}} · {{hours}} saat",
       "lineNoLake": "Su: göl yoxdur · {{hours}} saat",
       "missing": "Su yazılmayıb",
@@ -2632,8 +2633,7 @@
       "reasonPlaceholder": "səbəb, məs. saat səhv yazılıb",
       "saved": "Su faktı yazıldı",
       "lakeUnavailable": "{{name}} (artıq seçilə bilmir)",
-      "rejected": "Su faktı yazılmadı — göl və ya iş bu fakta uyğun deyil. Siyahını yeniləyib yenidən yoxlayın.",
-      "notSaved": "Su faktı yazılmadı — iş tamamlandı; suyu Sahib və ya Menecer iş qeydinin detalından yazır."
+      "rejected": "Su faktı yazılmadı — göl və ya iş bu fakta uyğun deyil. Siyahını yeniləyib yenidən yoxlayın."
     },
     "plan": {
       "title": "Yeni əməliyyat",

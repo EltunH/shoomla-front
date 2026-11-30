@@ -4,7 +4,7 @@ export { useEmployeesQuery, useMachineOptionsQuery } from './api/useFieldWorkQue
 export { daysBefore, fromScaled, MILLI, QEPIK_PER_MANAT, toRowRanges, toScaled } from './format';
 export { isDecimal } from './schemas';
 export { factText } from './fact';
-export { needsWaterFact } from './water';
+export { needsWaterFact, WATER_HOURS_MAX_MILLI } from './water';
 export type {
   AttendanceDay,
   AttendanceReport,

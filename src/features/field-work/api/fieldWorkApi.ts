@@ -18,7 +18,6 @@ import {
   fuelTankOptionSchema,
   journalImportDryRunSchema,
   journalImportResultSchema,
-  lakeOptionSchema,
   machineOptionDtoSchema,
   machineTypeSchema,
   planPreviewSchema,
@@ -132,7 +131,6 @@ export const fieldWorkKeys = {
   /** Machinery options read by the forms; under the farm key so a 409 R-47 refresh reloads the tank balances. */
   machines: (farmId: string) => [...fieldWorkKeys.farm(farmId), 'machine-options'] as const,
   fuelTanks: (farmId: string) => [...fieldWorkKeys.farm(farmId), 'fuel-tank-options'] as const,
-  lakes: (farmId: string) => [...fieldWorkKeys.farm(farmId), 'lake-options'] as const,
   attendanceDays: (farmId: string | null, from: string, to: string) =>
     [...fieldWorkKeys.farm(farmId ?? ALL_FARMS_KEY), 'attendance-days', from, to] as const,
   attendanceReport: (farmId: string | null, month: string) =>
@@ -202,12 +200,6 @@ export const fieldWorkApi = {
   },
   fuelTankOptions: (farmId: string, signal?: AbortSignal) =>
     apiAllPages('/fuel-tanks/options', fuelTankOptionSchema, { farmId }, signal),
-  /** Lakes for the water fact (AN-69): a plain array like the machinery options (inferred). */
-  lakeOptions: (farmId: string, signal?: AbortSignal) =>
-    apiRequest('/lakes/options', lakeOptionSchema.array(), {
-      query: { farmId },
-      ...signalOption(signal),
-    }),
   /** Not in the backend (`pending`, BR-08): a refusal leaves the drawer's figures «—» and the save works. */
   previewPlan: (body: PlanRequest, signal?: AbortSignal) =>
     apiRequest('/work-entries/preview', planPreviewSchema, {
@@ -231,9 +223,10 @@ export const fieldWorkApi = {
         body,
       }),
     ),
+  /** The detail's water fact (Q30 b): 200 `WorkEntryDetailResponseDTO`. */
   saveWater: async (entryId: string, body: WaterRequest) =>
     ofFarm(body.farmId)(
-      await apiRequest(`/work-entries/${id(entryId)}/water`, workEntrySchema, {
+      await apiRequest(`/work-entries/${id(entryId)}/water`, entryDetailSchema, {
         method: 'PUT',
         body,
       }),

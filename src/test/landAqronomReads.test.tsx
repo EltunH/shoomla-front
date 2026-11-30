@@ -69,11 +69,12 @@ test('B-3, B-4, B-12: the detail opens by URL with the banner, breadcrumb, «Sor
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
 
-test('B-5: a lease kvartal shows the lease terms with the fee and the annual amount', async () => {
+// FX2 (backend cdf4568, C 2.1): tenure money is the finance read's; the Aqronom has none, so no fee and no schedule.
+test('B-5: a lease kvartal shows the lease terms without the fee and the annual amount', async () => {
   open(ROUTES.parcel('f1k2'));
   expect(await heading(/2-ci kvartal/)).toBeInTheDocument();
-  expect(await screen.findByText(/120 ₼\/ha\/il/)).toBeInTheDocument();
-  expect(await screen.findByText(/illik ≈ 475 ₼/)).toBeInTheDocument();
+  expect(await screen.findByText(/^müqavilə: 1 Mart 2021 → 1 Mart 2031$/)).toBeInTheDocument();
+  expect(screen.queryByText(/₼\/ha\/il|illik ≈/)).not.toBeInTheDocument();
   // The landowner's name, as the Viewer reads it (live: no failed request for Aqronom).
   expect(await screen.findByText('İcarə — Quba Bələdiyyəsi')).toBeInTheDocument();
 });
@@ -180,12 +181,15 @@ test('B-16: the mock answers Aqronom’s land reads and refuses its writes', asy
     '/parcels/f1k1/rows?farmId=f1',
     '/parcels/f1k1/timeline?farmId=f1',
     '/parcels/f1k1/tenure?farmId=f1',
-    '/parcels/f1k2/lease-schedule?farmId=f1',
     '/lakes?farmId=f1',
     '/plantings?farmId=f1',
     '/varieties?farmId=f1',
   ])
     expect((await fetch(`${v1}${path}`, { headers })).status, path).toBe(200);
+  // FX2: the lease schedule is money only, refused without the finance read (BE tenure.service.ts:61-63).
+  expect((await fetch(`${v1}/parcels/f1k2/lease-schedule?farmId=f1`, { headers })).status).toBe(
+    403,
+  );
   // The parcel writes take their farm in the body (BW8e3, drift #11 and #16 gone): still the Aqronom's 403.
   const farmBody = JSON.stringify({ farmId: 'f1' });
   expect((await fetch(`${v1}/parcels`, { method: 'POST', headers, body: farmBody })).status).toBe(

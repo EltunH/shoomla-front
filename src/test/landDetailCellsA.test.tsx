@@ -229,7 +229,11 @@ test.each(['baxis@shoomla.az', 'muhasib@shoomla.az', 'aqronom@shoomla.az'])(
     await valueOf(DENSITY, '~1 515 ağac/ha · bar ili: 2027');
     await valueOf(WATER, /^Göl №1$/);
     await valueOf(SEASON, /4 saat/);
-    await valueOf(LEASE, /illik ≈ 475 ₼ \(sistem 3,96 ha\)/);
+    // FX2 (backend cdf4568, C 2.1): the Aqronom reads no finance, so its lease cell has no money.
+    await valueOf(
+      LEASE,
+      login === 'aqronom@shoomla.az' ? /^müqavilə: / : /illik ≈ 475 ₼ \(sistem 3,96 ha\)/,
+    );
     await valueOf(CREATOR, /^—$/);
   },
 );

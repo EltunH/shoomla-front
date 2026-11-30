@@ -2,8 +2,8 @@
 // completion moves to the backend contract (api/openapi.json at 82533ed: `POST /v1/work-entries/{id}/complete` with
 // `CompleteWorkEntryRequestDTO`, 200 `WorkEntryDetailResponseDTO`). «Tamamla» reads the line's detail by id first (a
 // journal row has no crew lines or staff); the body sends the flat piece keys (`pieceSplit`, `pieceRowRanges`,
-// `pieceTrees`), `reiReason`, never `fertigation` (owner Q537 a) or `water` (Q538 a: the water fact goes by its own
-// write after the 200); the refusals carry the backend's rule names and details (`3.6.5-piece-amount`, R-56, R-62,
+// `pieceTrees`), `reiReason`, never `fertigation` (owner Q537 a); a WATER line's `waterHoursMilli` / `waterLakeId` (FX2,
+// owner Q538 b, backend cdf4568); the refusals carry the backend's rule names and details (`3.6.5-piece-amount`, R-56, R-62,
 // R-30, R-36, R-07g, R-26, `3.6.5-crew`, 403 R-53, 409 HARD_CAP_RETRO); the preview stays called (`pending`, BR-08)
 // and a refused preview leaves «—»; the agronomy reason stays on the mock (Q541 b, `pending`).
 import { screen, waitFor, within } from '@testing-library/react';
@@ -55,6 +55,9 @@ const COMPLETE_KEYS = [
   'paidById',
   'lateReason',
   'machineHoursMilli',
+  // FX2: the water fact of a WATER work (backend cdf4568, owner Q538 b).
+  'waterHoursMilli',
+  'waterLakeId',
   'pieceRowRanges',
   'pieceTrees',
   'pieceSplit',
@@ -252,6 +255,8 @@ const rowDto = (patch: Partial<Row> = {}): Row => ({
   driverId: null,
   driverWage: null,
   machineHoursMilli: null,
+  waterHoursMilli: null,
+  waterLakeId: null,
   payMode: 'DAILY',
   responsible: null,
   pieceUnit: null,
@@ -809,7 +814,8 @@ test('G3-17: «Fertiqasiya»: no tick, the fertiliser in `materials`, no `fertig
   expect(screen.queryByRole('checkbox', { name: /fertiqasiya/i })).toBeNull();
 });
 
-test('G3-18: irrigation completes without `water`; the fact goes by `PUT …/water` after the 200', async () => {
+// G3-18 flipped in FX2 (owner Q538 b, backend cdf4568): the water fact is part of the completion, no `PUT …/water`.
+test('G3-18: irrigation completes with `waterHoursMilli` and `waterLakeId`; no `PUT …/water`', async () => {
   const bodies = completeBodies();
   const waters = waterBodies();
   const { user } = await openJournal();
@@ -829,28 +835,27 @@ test('G3-18: irrigation completes without `water`; the fact goes by `PUT …/wat
     ).toBeInTheDocument(),
   );
   expectContractKeys(bodies[0]);
-  expect(bodies[0]).not.toHaveProperty('water');
+  expect(bodies[0]).toMatchObject({ waterHoursMilli: 4_000, waterLakeId: 'lake-f1-1' });
   expect(bodies[0]).not.toHaveProperty('fertigation');
-  expect(waters).toEqual([{ farmId: 'f1', lakeId: 'lake-f1-1', hoursMilli: 4_000 }]);
+  expect(waters).toEqual([]);
 });
 
-test('G3-18: a refused water write leaves the line completed: toast, journal «Su yazılmayıb»', async () => {
+test('G3-18: a refused completion of the Operator (3.6.5-water) keeps the dialog and the line pending', async () => {
   server.use(
-    http.put(`${v1}/work-entries/:id/water`, () => errorOf(404, 'NOT_FOUND', 'not-found')),
+    http.post(`${v1}/work-entries/:id/complete`, () =>
+      errorOf(422, 'VALIDATION', '3.6.5-water', { field: 'waterHoursMilli' }),
+    ),
   );
   const { user } = await openJournal('operator@shoomla.az');
   const dialog = await openComplete(user, 'Sİ-016');
   await user.type(within(dialog).getByLabelText(t('fieldWork.complete.actual')), '10');
   await user.type(within(dialog).getByLabelText(t('fieldWork.water.hours'), { exact: false }), '4');
   await submit(user, dialog);
-  expect(await screen.findByText(t('fieldWork.water.notSaved'))).toBeInTheDocument();
-  await waitFor(() =>
-    expect(within(rowOf('Sİ-016')).getByText(t('fieldWork.status.COMPLETED'))).toBeInTheDocument(),
-  );
-  expect(within(rowOf('Sİ-016')).getByText(t('fieldWork.water.missing'))).toBeInTheDocument();
+  expect(await within(dialog).findByText(t('fieldWork.water.hoursMissing'))).toBeInTheDocument();
+  expect(within(rowOf('Sİ-016')).getByText(t('fieldWork.status.PENDING'))).toBeInTheDocument();
 });
 
-test('G3-18: the Operator writes the first water fact of the line it completed; a correction stays refused', async () => {
+test('G3-18: the Operator completes a water line with its fact; a later write of the fact is refused (Q30 b)', async () => {
   const waters = waterBodies();
   const { user } = await openJournal('operator@shoomla.az');
   const dialog = await openComplete(user, 'Sİ-016');
@@ -862,14 +867,19 @@ test('G3-18: the Operator writes the first water fact of the line it completed; 
       within(rowOf('Sİ-016')).getByText(t('fieldWork.water.line', { lake: 'Göl №1', hours: '4' })),
     ).toBeInTheDocument(),
   );
-  expect(waters).toHaveLength(1);
+  expect(waters).toEqual([]);
   const response = await fetch(`${v1}/work-entries/we-11/water`, {
     method: 'PUT',
     headers: {
       Authorization: `Bearer ${issueSession('u-op').accessToken}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ farmId: 'f1', lakeId: null, hoursMilli: 2_000, reason: 'Səhv' }),
+    body: JSON.stringify({
+      farmId: 'f1',
+      waterLakeId: null,
+      waterHoursMilli: 2_000,
+      reason: 'Səhv',
+    }),
   });
   expect(response.status).toBe(403);
   expect(((await response.json()) as { error: { code: string } }).error.code).toBe(

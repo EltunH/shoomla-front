@@ -22,6 +22,7 @@ import {
   parcelSchema,
   parcelTenureSchema,
   productSchema,
+  seasonWaterSchema,
   varietyFinderSchema,
 } from '../schemas';
 import type {
@@ -81,6 +82,9 @@ export const landKeys = {
     [...landKeys.parcel(farmId, parcelId), 'tenure'] as const,
   leaseSchedule: (farmId: string, parcelId: string) =>
     [...landKeys.parcel(farmId, parcelId), 'lease-schedule'] as const,
+  /** Under the parcel key: a field-work write (water) refreshes it with the parcel. */
+  seasonWater: (farmId: string, parcelId: string) =>
+    [...landKeys.parcel(farmId, parcelId), 'season-water'] as const,
   products: (farmId: string) => [...landKeys.farm(farmId), 'products'] as const,
   /** Every lake of the orchard; `activeOnly`: the ones a new parcel may name (R-25), under the same root. */
   lakes: (farmId: string, activeOnly = false) =>
@@ -163,6 +167,12 @@ export const landApi = {
     }),
   leaseSchedule: (farmId: string, parcelId: string, signal?: AbortSignal) =>
     apiRequest(`/parcels/${id(parcelId)}/lease-schedule`, leaseScheduleSchema, {
+      query: { farmId },
+      ...signalOption(signal),
+    }),
+  /** «Bu sezon su» (openapi `SeasonWaterDTO`, the irrigation read; land read is enough, C 2.11). */
+  seasonWater: (farmId: string, parcelId: string, signal?: AbortSignal) =>
+    apiRequest(`/irrigation/parcels/${id(parcelId)}/season-water`, seasonWaterSchema, {
       query: { farmId },
       ...signalOption(signal),
     }),

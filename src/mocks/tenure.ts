@@ -118,7 +118,10 @@ export function tenureViolation(next: Segment, farmId: string, before: Segment =
  * has it now, the parcel's area and the backend's derived values: the area basis, the contract / system difference
  * over 2 % (`50 × |contract − system| > system`), the days left and the expiry banner.
  */
-export function tenureCard(parcelId: string, today = new Date()): ParcelTenure {
+export function tenureCard(
+  parcelId: string,
+  today = new Date(),
+): ParcelTenure & Pick<Segment, 'leaseFee' | 'leasePay'> {
   const parcel = db.parcels.find((item) => item.id === parcelId);
   const farmId = parcel?.farmId ?? '';
   const areaM2 = parcel?.areaM2 ?? 0;
@@ -190,7 +193,9 @@ function installmentsOf(amount: number | null, pay: Segment['leasePay'], start: 
  * 5000, 10000) qəpik, null only without a fee (the contract area when set, else the system area, Z-21 3 b), and its
  * installments.
  */
-export function leaseSchedule(card: ParcelTenure): ApiSchemas['LeaseScheduleResponseDTO'] {
+export function leaseSchedule(
+  card: ReturnType<typeof tenureCard>,
+): ApiSchemas['LeaseScheduleResponseDTO'] {
   const basis = card.contractAreaM2 ?? card.areaM2;
   const annualAmount =
     card.leaseFee === null ? null : Math.floor((card.leaseFee * basis + 5000) / 10_000);

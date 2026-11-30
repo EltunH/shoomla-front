@@ -2,7 +2,7 @@ import { CalendarClock, StickyNote } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { canSee } from '@/features/auth';
+import { accessOf, canSee, useCurrentUser } from '@/features/auth';
 import { termVars, useAccess, useTerm } from '@/features/farm-scope';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import {
@@ -15,7 +15,7 @@ import {
   formatNumber,
   formatUpTo,
 } from '@/shared/lib/format';
-import { useLeaseScheduleQuery } from '../api/useLandQueries';
+import { useLeaseScheduleQuery, useSeasonWaterQuery } from '../api/useLandQueries';
 import type { Parcel, ParcelTenure } from '../types';
 
 // Measured on the prototype card (P:504-523): label 11px slate-400, value 13px/600 ink.
@@ -71,15 +71,21 @@ const haUpTo2 = (areaM2: number) => formatUpTo(areaM2 / 10_000, 2);
 
 function LeaseTerms({ parcel, tenure }: { parcel: Parcel; tenure: ParcelTenure }) {
   const { t } = useTranslation();
-  const schedule = useLeaseScheduleQuery(parcel.farmId, parcel.id).data;
+  // The schedule is money only: read by a role that reads finance on the parcel's orchard (C 2.1; the backend refuses
+  // it 403 otherwise and journals the denial).
+  const readsFinance = canSee(accessOf(useCurrentUser(), parcel.farmId), 'finance');
+  const schedule = useLeaseScheduleQuery(parcel.farmId, parcel.id, readsFinance).data;
   const parts = [
-    // The fee with its own decimals (`String(leaseFee)`, P:10689), grouped in the app's number format.
-    tenure.leaseFee === null
-      ? t('land.tenure.noFee')
-      : t('land.tenure.fee', { fee: `${formatUpTo(tenure.leaseFee / 100, 2)}\u00a0₼` }),
+    // The fee with its own decimals (`String(leaseFee)`, P:10689), grouped in the app's number format. Absent = hidden
+    // from a role without the finance read: left out, like every masked amount (not «no fee»).
+    tenure.leaseFee === undefined
+      ? null
+      : tenure.leaseFee === null
+        ? t('land.tenure.noFee')
+        : t('land.tenure.fee', { fee: `${formatUpTo(tenure.leaseFee / 100, 2)}\u00a0₼` }),
     // «illik ≈ {whole manat} ({müqavilə | sistem} {ha} ha)» from the backend (AN-179); out until the read answers. The
     // area is the one the backend's `areaBasis` names (Z-21 3 b), picked, not computed.
-    tenure.leaseFee === null || schedule?.annualAmount == null
+    tenure.leaseFee == null || schedule?.annualAmount == null
       ? null
       : t('land.tenure.annual', {
           amount: formatManat(schedule.annualAmount),
@@ -90,8 +96,12 @@ function LeaseTerms({ parcel, tenure }: { parcel: Parcel; tenure: ParcelTenure }
               : schedule.areaM2,
           ),
         }),
-    // «—» without a pay schedule (`leasePay || '—'`, P:10693).
-    tenure.leasePay ? t(`land.tenure.pay.${tenure.leasePay}`) : '—',
+    // «—» without a pay schedule (`leasePay || '—'`, P:10693); absent (hidden) left out.
+    tenure.leasePay === undefined
+      ? null
+      : tenure.leasePay
+        ? t(`land.tenure.pay.${tenure.leasePay}`)
+        : '—',
     tenure.contractNo ? t('land.tenure.contractNo', { no: tenure.contractNo }) : null,
     // Always printed, «—» for a missing date, the long date form (`leaseTermStr`, P:10692, audit LND-04).
     t('land.tenure.contract', {
@@ -115,10 +125,16 @@ function LeaseTerms({ parcel, tenure }: { parcel: Parcel; tenure: ParcelTenure }
   );
 }
 
-/** «Bu sezon su» (P:559-561, P:10698-10701): hours over the count and season start, from the backend (AN-181). */
-function SeasonWater({ water }: { water: NonNullable<Parcel['seasonWater']> }) {
+/**
+ * «Bu sezon su» (P:559-561, P:10698-10701): hours over the count and season start, from the irrigation read
+ * `GET /v1/irrigation/parcels/{id}/season-water` (C 2.11). No cell without an irrigation this season
+ * (`waterSznHas: irr.length > 0`, P:10699) or while the read has not answered.
+ */
+function SeasonWater({ parcel }: { parcel: Parcel }) {
   const { t } = useTranslation();
   const access = useAccess();
+  const water = useSeasonWaterQuery(parcel.farmId, parcel.id).data;
+  if (!water || water.count === 0) return null;
   const body = (
     <>
       <span className="block text-body font-semibold text-info">
@@ -127,22 +143,27 @@ function SeasonWater({ water }: { water: NonNullable<Parcel['seasonWater']> }) {
       <span className="mt-px block text-[11px] font-normal text-muted">
         {t('land.detail.seasonWaterSub', {
           count: water.count,
-          date: water.seasonStart ? formatDate(water.seasonStart) : '—',
+          date: water.seasonStartOn ? formatDate(water.seasonStartOn) : '—',
         })}
       </span>
     </>
   );
-  // A link only for a role with the irrigation module; the others read it as text (owner Q115 b).
-  if (!canSee(access, 'irrigation')) return body;
   return (
-    <Link
-      to={MODULE_PATHS.irrigation}
-      title={t('land.detail.seasonWaterTitle')}
-      // A block button is as wide as its text in the prototype (188 at 1280, the cell width 154 at 390).
-      className="block w-fit text-start"
-    >
-      {body}
-    </Link>
+    <Attribute label={t('land.detail.seasonWater')}>
+      {/* A link only for a role with the irrigation module; the others read it as text (owner Q115 b). */}
+      {canSee(access, 'irrigation') ? (
+        <Link
+          to={MODULE_PATHS.irrigation}
+          title={t('land.detail.seasonWaterTitle')}
+          // A block button is as wide as its text in the prototype (188 at 1280, the cell width 154 at 390).
+          className="block w-fit text-start"
+        >
+          {body}
+        </Link>
+      ) : (
+        body
+      )}
+    </Attribute>
   );
 }
 
@@ -252,11 +273,7 @@ export function ParcelAttributes({
         {waterSources.length > 0 && (
           <Attribute label={t('land.detail.waterSource')}>{waterSources.join(', ')}</Attribute>
         )}
-        {parcel.seasonWater && (
-          <Attribute label={t('land.detail.seasonWater')}>
-            <SeasonWater water={parcel.seasonWater} />
-          </Attribute>
-        )}
+        <SeasonWater parcel={parcel} />
         <Attribute label={t('land.detail.irrigation')}>
           {t(`land.irrigation.${parcel.irrigation ?? 'none'}`)}
         </Attribute>

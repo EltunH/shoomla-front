@@ -863,7 +863,7 @@ test('irrigation completion needs the hours; the lake defaults to the one servin
   await waitFor(() =>
     expect(within(rowOf('Sİ-016')).getByText(t('fieldWork.status.COMPLETED'))).toBeInTheDocument(),
   );
-  // The fact is its own write after the completion (owner Q538 a): the row shows it once that lands.
+  // The fact is part of the completion (owner Q538 b, FX2): the row shows it with the completed line.
   expect(
     await within(rowOf('Sİ-016')).findByText(
       t('fieldWork.water.line', { lake: 'Göl №2', hours: '4' }),
@@ -871,72 +871,54 @@ test('irrigation completion needs the hours; the lake defaults to the one servin
   ).toBeInTheDocument();
 });
 
-test('irrigation completion: «Göl yoxdur» goes out as null on the water write; its refusal leaves the line done (Q538 a)', async () => {
-  type Body = { lakeId?: string | null; hoursMilli?: number };
-  const bodies: Body[] = [];
+// Flipped in FX2 (owner Q538 b, backend cdf4568): the fact goes inside the completion; a refused lake keeps the dialog.
+test('irrigation completion: «Göl yoxdur» goes out as `waterLakeId: null` in the completion; a lake refusal keeps the dialog (Q538 b)', async () => {
   const completes: Record<string, unknown>[] = [];
   server.use(
-    http.put(`${env.apiBaseUrl}/v1/work-entries/:id/water`, async ({ request }) => {
-      bodies.push((await request.json()) as Body);
+    http.post(`${env.apiBaseUrl}/v1/work-entries/:id/complete`, async ({ request }) => {
+      completes.push((await request.json()) as Record<string, unknown>);
       return HttpResponse.json(
         {
           error: {
             code: 'VALIDATION',
             message: 'Rejected',
             rule: '3.10.5-fk',
-            details: { field: 'water' },
+            details: { field: 'waterLakeId' },
           },
         },
         { status: 422 },
       );
     }),
   );
-  const on = ({ request }: { request: Request }) => {
-    if (request.method === 'POST' && request.url.endsWith('/complete')) {
-      void request
-        .clone()
-        .json()
-        .then((body: Record<string, unknown>) => completes.push(body));
-    }
-  };
-  server.events.on('request:start', on);
-  try {
-    const { user } = await openJournal('sahib@shoomla.az');
-    const dialog = await openComplete(user, 'Sİ-016');
-    await user.type(
-      within(dialog).getByLabelText(t('fieldWork.water.hours'), { exact: false }),
-      '4',
-    );
-    const lake = within(dialog).getByRole('combobox', { name: t('fieldWork.water.lake') });
-    await waitFor(() => expect(lake).toBeEnabled());
-    await user.selectOptions(lake, 'none');
-    await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
-    // The refused fact says so; the line is completed without it.
-    expect(await screen.findByText(t('fieldWork.water.notSaved'))).toBeInTheDocument();
-    expect(bodies).toEqual([{ farmId: 'f1', lakeId: null, hoursMilli: 4000 }]);
-    expect(completes[0]).not.toHaveProperty('water');
-    await waitFor(() =>
-      expect(within(rowOf('Sİ-016')).getByText(t('fieldWork.water.missing'))).toBeInTheDocument(),
-    );
-  } finally {
-    server.events.removeListener('request:start', on);
-  }
+  const { user } = await openJournal('sahib@shoomla.az');
+  const dialog = await openComplete(user, 'Sİ-016');
+  await user.type(within(dialog).getByLabelText(t('fieldWork.water.hours'), { exact: false }), '4');
+  const lake = within(dialog).getByRole('combobox', { name: t('fieldWork.water.lake') });
+  await waitFor(() => expect(lake).toBeEnabled());
+  await user.selectOptions(lake, 'none');
+  await user.click(within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }));
+  // The refused lake says so under the select; the line stays pending.
+  expect(await within(dialog).findByText(t('fieldWork.water.rejected'))).toBeInTheDocument();
+  expect(completes).toHaveLength(1);
+  expect(completes[0]).toMatchObject({ waterHoursMilli: 4000, waterLakeId: null });
+  expect(within(rowOf('Sİ-016')).getByText(t('fieldWork.status.PENDING'))).toBeInTheDocument();
 });
 
 test('detail: a correction keeps the untouched hours and a lake no longer offered', async () => {
-  // Sİ-017 written on a lake that has since left the options, with hours that do not round to 2 decimals.
+  // Sİ-017 written on a lake that has since left the options, with hours that do not round to 2 decimals. FX2: the row
+  // names the lake by id only (backend cdf4568); a lake the lakes read no longer lists has no name («—»).
   db.workEntries = db.workEntries.map((item) =>
-    item.docNo === 'Sİ-017'
-      ? { ...item, water: { lakeId: 'lake-gone', lakeName: 'Köhnə göl', hoursMilli: 4_125 } }
-      : item,
+    item.docNo === 'Sİ-017' ? { ...item, water: { lakeId: 'lake-gone', hoursMilli: 4_125 } } : item,
   );
-  const bodies: { lakeId: string | null; hoursMilli: number }[] = [];
+  const bodies: { waterLakeId: string | null; waterHoursMilli: number }[] = [];
   const onRequest = ({ request }: { request: Request }) => {
     if (request.method === 'PUT' && request.url.endsWith('/water')) {
       void request
         .clone()
         .json()
-        .then((body) => bodies.push(body as { lakeId: string | null; hoursMilli: number }));
+        .then((body) =>
+          bodies.push(body as { waterLakeId: string | null; waterHoursMilli: number }),
+        );
     }
   };
   server.events.on('request:start', onRequest);
@@ -955,7 +937,7 @@ test('detail: a correction keeps the untouched hours and a lake no longer offere
     await waitFor(() => expect(lake).toHaveValue('lake-gone'));
     expect(
       within(lake).getByRole('option', {
-        name: t('fieldWork.water.lakeUnavailable', { name: 'Köhnə göl' }),
+        name: t('fieldWork.water.lakeUnavailable', { name: '—' }),
       }),
     ).toBeInTheDocument();
     await user.type(within(detail).getByLabelText(t('fieldWork.water.reason')), 'Göl yoxlanılır');
@@ -964,7 +946,7 @@ test('detail: a correction keeps the untouched hours and a lake no longer offere
     expect(await within(detail).findByText(t('fieldWork.water.rejected'))).toBeInTheDocument();
     expect(within(detail).queryByText(t('fieldWork.water.hoursMissing'))).not.toBeInTheDocument();
     await waitFor(() => expect(bodies).toHaveLength(1));
-    expect(bodies[0]).toMatchObject({ lakeId: 'lake-gone', hoursMilli: 4_125 });
+    expect(bodies[0]).toMatchObject({ waterLakeId: 'lake-gone', waterHoursMilli: 4_125 });
   } finally {
     server.events.removeListener('request:start', onRequest);
   }
@@ -1345,7 +1327,8 @@ test('Q30 b: the Operator reads the water fact but cannot write it; the API refu
   signInAs('operator@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
   const refused = await fieldWorkApi
-    .saveWater('we-13', { farmId: 'f1', lakeId: 'lake-f1-1', hoursMilli: 3000 })
+    // openapi `PutWorkEntryWaterRequestDTO` keys (backend cdf4568).
+    .saveWater('we-13', { farmId: 'f1', waterLakeId: 'lake-f1-1', waterHoursMilli: 3000 })
     .catch((error: unknown) => (isApiError(error) ? error.status : 'other'));
   expect(refused).toBe(403);
 });

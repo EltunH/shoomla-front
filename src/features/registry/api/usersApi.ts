@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
+import { isSystemRole, roleSchema, type Role } from '@/features/auth';
 import { apiAllPages, apiRequest, type ApiBody, type ApiSchemas } from '@/shared/api';
 import { useClientUuid } from './catalogApi';
 import { invalidateCustomRoles } from './rolesApi';
@@ -21,47 +22,69 @@ type UserExtras = {
 };
 
 /**
- * A role the Sahib created is the user's role too (group RE3, owner Q482 a): `role` carries its id where openapi has the
- * six-code `UserRole` enum (AN-310, pending BR-10).
+ * The base role a created role goes out with (`CreateUserRequestDTO.customRoleId` «whose base role is `role`»): a role
+ * the Sahib created has no base of its own (owner Q482 a, BR-10b open), so the default of MORNING_QUESTIONS Q588 is used.
  */
-type WithRoleId<T> = Omit<T, 'role'> & { role: string };
+const CUSTOM_ROLE_BASE = 'VIEWER' satisfies Role;
+
+/**
+ * The role keys of a user write (openapi `role` + `customRoleId`, backend `cdf4568`, A C5): a created role is its base
+ * role and its id; a system role alone, with `customRoleId: null` when the user held a created role before (`held`), so
+ * a system role of the same base takes it away too.
+ */
+export function roleFields(
+  role: string,
+  held?: string,
+): { role: Role; customRoleId?: string | null } {
+  if (!isSystemRole(role)) return { role: CUSTOM_ROLE_BASE, customRoleId: role };
+  return held !== undefined && !isSystemRole(held) ? { role, customRoleId: null } : { role };
+}
 
 /**
  * «Sistem girişi & Rollar» users: openapi `UserResponseDTO` (the Sahib's only). `status` is the backend's derived
  * value; the scope is `allFarms` or `farmIds` (names from the session orchards, `scopeFarmsOf`); `active`,
- * `createdAt`, `lastLoginAt`, `inviteSentAt` are parsed and not shown.
+ * `createdAt`, `lastLoginAt`, `inviteSentAt` are parsed and not shown. A created role (group RE3, owner Q482 a) comes
+ * as `customRoleId` beside its base `role`; the screens keep one role value, the created role's id when there is one.
  */
-export const userRowSchema: z.ZodType<WithRoleId<ApiSchemas['UserResponseDTO']> & UserExtras> =
-  z.object({
-    id: z.string(),
-    createdAt: z.string(),
-    updatedAt: z.string(),
-    name: z.string(),
-    email: z.string(),
-    role: z.string(),
-    active: z.boolean(),
-    allFarms: z.boolean(),
-    /** Z-20: the Sahib let this person move the period lock forward. */
-    periodLockDelegate: z.boolean(),
-    status: z.enum(['INACTIVE', 'LOCKED', 'INVITE_PENDING', 'ACTIVE']),
-    lockedUntil: z.string().nullish(),
-    lastLoginAt: z.string().nullish(),
-    inviteSentAt: z.string().nullish(),
-    farmIds: z.array(z.string()).optional(),
-    farmRoles: z.array(z.object({ farmId: z.string(), role: z.string() })).optional(),
-    employee: z.object({ id: z.string(), farmId: z.string() }).nullish(),
-    note: z.string().nullish(),
-    cash: z
-      .array(
-        z.object({
-          farmId: z.string(),
-          farmName: z.string(),
-          canPayOut: z.boolean(),
-          canReceive: z.boolean(),
-        }),
-      )
-      .optional(),
-  });
+const userDtoSchema = z.object({
+  id: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  name: z.string(),
+  email: z.string(),
+  role: roleSchema,
+  customRoleId: z.string().nullable(),
+  active: z.boolean(),
+  allFarms: z.boolean(),
+  /** Z-20: the Sahib let this person move the period lock forward. */
+  periodLockDelegate: z.boolean(),
+  status: z.enum(['INACTIVE', 'LOCKED', 'INVITE_PENDING', 'ACTIVE']),
+  lockedUntil: z.string().nullish(),
+  lastLoginAt: z.string().nullish(),
+  inviteSentAt: z.string().nullish(),
+  farmIds: z.array(z.string()).optional(),
+  farmRoles: z.array(z.object({ farmId: z.string(), role: z.string() })).optional(),
+  employee: z.object({ id: z.string(), farmId: z.string() }).nullish(),
+  note: z.string().nullish(),
+  cash: z
+    .array(
+      z.object({
+        farmId: z.string(),
+        farmName: z.string(),
+        canPayOut: z.boolean(),
+        canReceive: z.boolean(),
+      }),
+    )
+    .optional(),
+}) satisfies z.ZodType<ApiSchemas['UserResponseDTO'] & UserExtras>;
+
+/** The row for the screens: `role` = the created role's id when the user holds one, else the system role. */
+export const userRowSchema = userDtoSchema.transform(
+  ({ customRoleId, role, ...row }): typeof row & { role: string } => ({
+    ...row,
+    role: customRoleId ?? role,
+  }),
+);
 export type UserRow = z.infer<typeof userRowSchema>;
 
 /**
@@ -84,8 +107,8 @@ export function scopeFarmsOf(
  * the user note, `null` clears it (AN-261, pending BR-71, owner Q519 b).
  */
 type WithExtras = { farmRoles?: FarmRole[]; note?: string | null };
-type CreateBody = WithRoleId<ApiBody<'/v1/users', 'post'>> & WithExtras;
-type UpdateBody = WithRoleId<ApiBody<'/v1/users/{id}', 'patch'>> & WithExtras;
+type CreateBody = ApiBody<'/v1/users', 'post'> & WithExtras;
+type UpdateBody = ApiBody<'/v1/users/{id}', 'patch'> & WithExtras;
 
 /** The user's role on a farm: its farm role, else `role` when the farm is in its scope, else null (owner Q487 a). */
 export function roleOnFarm(

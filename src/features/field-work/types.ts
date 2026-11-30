@@ -12,7 +12,6 @@ import type {
   doseUnitSchema,
   employeeSchema,
   fuelTankOptionSchema,
-  lakeOptionSchema,
   machineOptionSchema,
   planFormSchema,
   planPreviewSchema,
@@ -52,7 +51,8 @@ export type AttendanceReport = z.infer<typeof attendanceReportSchema>;
 export type AttendanceFormValues = z.infer<typeof attendanceFormSchema>;
 export type MachineOption = z.infer<typeof machineOptionSchema>;
 export type FuelTankOption = z.infer<typeof fuelTankOptionSchema>;
-export type LakeOption = z.infer<typeof lakeOptionSchema>;
+/** A lake the water fact may name: a row of `GET /v1/lakes?farmId&active=true` (B §3.4). */
+export type LakeOption = { id: string; name: string };
 export type WaterFormValues = z.infer<typeof waterFormSchema>;
 
 /**
@@ -83,8 +83,9 @@ export type PlanRequest = Omit<CreatePlanRequest, 'clientUuid' | 'dayOverReason'
 
 /**
  * `POST /v1/work-entries/{id}/complete` (openapi `CompleteWorkEntryRequestDTO`, BW8g3): the piece pay as `pieceSplit` /
- * `pieceRowRanges` / `pieceTrees`, the re-entry reason as `reiReason`; no fertigation tick (owner Q537 a) and no water
- * fact (Q538 a: `PUT …/water` after the 200). `agronomyReason` is the mock's only (owner Q541 b, `pending` AN-75).
+ * `pieceRowRanges` / `pieceTrees`, the re-entry reason as `reiReason`; no fertigation tick (owner Q537 a); a WATER work
+ * carries `waterHoursMilli` and the `waterLakeId` key (null = no lake; owner Q538 b, backend `cdf4568`).
+ * `agronomyReason` is the mock's only (owner Q541 b, `pending` AN-75).
  */
 export type CompleteRequest = Omit<ApiBody<'/v1/work-entries/{id}/complete', 'post'>, 'isCapex'> & {
   /** openapi `default: false` (generated as required): left out with no wage. */
@@ -96,15 +97,11 @@ export type CompleteRequest = Omit<ApiBody<'/v1/work-entries/{id}/complete', 'po
 export type PhiResolutionRequest = ApiBody<'/v1/work-entries/{id}/phi-resolution', 'post'>;
 
 /**
- * PUT /v1/work-entries/{id}/water (AN-68; not in the backend, `pending` BR-45): write or correct the fact of a completed
- * line; `reason` when replacing.
+ * `PUT /v1/work-entries/{id}/water` (openapi `PutWorkEntryWaterRequestDTO`): the detail's first fact or correction of a
+ * completed WATER line, the Sahib's and the Menecer's (owner Q30 b); `waterLakeId` always sent, `reason` only when the
+ * line already has hours.
  */
-export type WaterRequest = {
-  farmId: string;
-  lakeId: string | null;
-  hoursMilli: number;
-  reason?: string;
-};
+export type WaterRequest = ApiBody<'/v1/work-entries/{id}/water', 'put'>;
 
 /**
  * POST /v1/work-entries/{id}/complete-preview (AN-57, AN-61, AN-64, AN-66; `pending` BR-08): the completion's own

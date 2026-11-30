@@ -82,12 +82,19 @@ async function userNamed(name: string) {
   return (data as User[]).find((item) => item.name === name)!;
 }
 
-/** The Sahib edits a user through the users API. */
+/**
+ * The Sahib edits a user through the users API; a created role in `role` goes as its base `role` + `customRoleId` (FX2,
+ * backend cdf4568; the mock's base is Q588's default). The farm roles still name it by id (pending BR-11).
+ */
 async function patchUser(name: string, body: Record<string, unknown>) {
   const user = await userNamed(name);
+  const role = body.role;
   return send('sahib@shoomla.az', 'PATCH', `/users/${user.id}`, {
     updatedAt: user.updatedAt,
     ...body,
+    ...(typeof role === 'string' && role.startsWith('role-')
+      ? { role: 'VIEWER', customRoleId: role }
+      : {}),
   });
 }
 

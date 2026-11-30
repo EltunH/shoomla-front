@@ -84,8 +84,8 @@ export const parcelSchema = z.object({
   /**
    * NOT IN BACKEND YET, single parcel read only (S3 B15a, inferred names): trees per ha from the spacings, null when a
    * spacing is 0 (AN-127); the first productive year, the Sahib's override or the earliest planting year + 2, null
-   * without a planting (AN-44); the names of the lakes that water the parcel, archived ones left out (AN-180); this
-   * season's completed irrigations with a water fact, null when none (AN-181).
+   * without a planting (AN-44); the names of the lakes that water the parcel, archived ones left out (AN-180). «Bu
+   * sezon su» is the irrigation read `seasonWaterSchema` (backend `cdf4568`, C 2.11).
    */
   densityPerHa: z.number().int().nullable().optional(),
   /** NOT IN BACKEND YET (AN-17, inferred): when, by whom and why an archived parcel was archived (P:865-866). */
@@ -94,14 +94,6 @@ export const parcelSchema = z.object({
   archiveReason: z.string().nullish(),
   matureFrom: z.number().int().nullable().optional(),
   waterSources: z.array(z.string()).optional(),
-  seasonWater: z
-    .object({
-      hoursMilli: z.number().int(),
-      count: z.number().int(),
-      seasonStart: z.string().nullable(),
-    })
-    .nullable()
-    .optional(),
   /** NOT IN BACKEND YET (docs/API_NEEDS.md AN-132): who created the parcel; null for old records. (inferred) */
   createdBy: z.object({ name: z.string(), at: z.string() }).nullish(),
   createdAt: z.string(),
@@ -395,7 +387,26 @@ export const lakeSchema: z.ZodType<ApiSchemas['LakeResponseDTO']> = z.object({
   source: z.string().nullable(),
   status: z.enum(['PLANNED', 'UNDER_CONSTRUCTION', 'ACTIVE']),
   active: z.boolean(),
+  // W12 lake card (backend `cdf4568`, C 2.10): parsed, not shown yet (the irrigation module's «Göllər»).
+  volumeMilli: z.number().int().nullable(),
+  dimensions: z
+    .object({ widthCm: z.number(), lengthCm: z.number(), depthCm: z.number() })
+    .nullable(),
+  note: z.string().nullable(),
+  archiveReason: z.string().nullable(),
+  archivedAt: z.string().nullable(),
+  archivedById: z.string().nullable(),
 });
+
+/**
+ * «Bu sezon su»: `GET /v1/irrigation/parcels/{parcelId}/season-water?farmId` (openapi `SeasonWaterDTO`, land read): the
+ * water facts since the open season of the parcel's product began; no open season = `seasonStartOn` null and zeros.
+ */
+export const seasonWaterSchema = z.object({
+  seasonStartOn: z.string().nullable(),
+  count: z.number().int(),
+  hoursMilli: z.number().int(),
+}) satisfies z.ZodType<ApiSchemas['SeasonWaterDTO']>;
 
 // ---- Wizard preview: POST /v1/parcels/preview. NOT IN BACKEND YET (docs/API_NEEDS.md AN-15, AN-127, AN-128). ----
 // Every figure the wizard shows while typing comes from here; the frontend only formats it. Names (inferred).
@@ -678,9 +689,12 @@ export const parcelTenureSchema: z.ZodType<ApiSchemas['ParcelTenureResponseDTO']
   tenure: tenureTypeSchema,
   ownerPartyId: z.string().nullable(),
   ownerName: z.string().nullable(),
-  /** qəpik per hectare per year. */
-  leaseFee: z.number().int().nullable(),
-  leasePay: leasePaySchema.nullable(),
+  /**
+   * qəpik per hectare per year. `leaseFee` / `leasePay` are absent for a role without the finance read (backend
+   * `cdf4568`, C 2.1): hidden, not «no fee».
+   */
+  leaseFee: z.number().int().nullable().optional(),
+  leasePay: leasePaySchema.nullable().optional(),
   contractNo: z.string().nullable(),
   leaseStart: z.string().nullable(),
   leaseEnd: z.string().nullable(),

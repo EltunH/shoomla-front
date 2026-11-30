@@ -12,10 +12,10 @@ import { ErrorState, Input, LoadingLabel, Select, toast } from '@/shared/ui';
 import { useSaveWaterMutation } from '../api/useFieldWorkMutations';
 import { fromScaled, MILLI, toScaled } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
-import { NO_LAKE, useLakeChoice } from '../hooks/useLakeChoice';
+import { NO_LAKE, useLakeChoice, useLakeName } from '../hooks/useLakeChoice';
 import { isDecimal, waterFormSchema } from '../schemas';
 import type { WaterFormValues, WorkEntry } from '../types';
-import { isDone, needsWaterFact, waterLine } from '../water';
+import { isDone, needsWaterFact, WATER_HOURS_MAX_MILLI, waterLine } from '../water';
 
 type EntryWaterBlockProps = {
   entry: WorkEntry;
@@ -30,7 +30,8 @@ const errorText = 'text-label text-danger-strong';
 
 /**
  * F4 water block (P:4496-4511, P:15121-15146): the water fact of an irrigation line, or «Su yazılmayıb» on a completed
- * / partial one, and the inline form that writes it or corrects it with a reason (AN-68). Hours only, no m³ (Q26).
+ * / partial one, and the inline form that writes it or corrects it with a reason (`PUT …/water`, the Sahib's and the
+ * Menecer's, owner Q30 b). Hours only, no m³ (Q26); the lake named by id from the orchard's lakes, archived ones too.
  */
 export function EntryWaterBlock({ entry, lookups, canWrite }: EntryWaterBlockProps) {
   const { t } = useTranslation();
@@ -42,6 +43,7 @@ export function EntryWaterBlock({ entry, lookups, canWrite }: EntryWaterBlockPro
   const needsWater = isDone(entry) && needsWaterFact(entry, lookups.taskType(entry.taskTypeId));
   // The line as the last save returned it; the journal behind refreshes on its own.
   const water = save.data ? save.data.water : entry.water;
+  const lakeName = useLakeName(entry.farmId, Boolean(water?.lakeId));
   const lakeChoice = useLakeChoice(entry.farmId, lookups.servingLakeId(entry.parcelId), isOpen);
   const form = useForm<WaterFormValues>({
     resolver: zodResolver(waterFormSchema),
@@ -56,11 +58,13 @@ export function EntryWaterBlock({ entry, lookups, canWrite }: EntryWaterBlockPro
   const isCorrection = water !== null;
   const canEdit = canWrite && needsWater;
   const tone = water ? 'text-info' : 'text-warning-strong';
-  const text = water ? waterLine(water, t) : t('fieldWork.water.missingDetail', term);
+  const text = water
+    ? waterLine(water, lakeName(water.lakeId), t)
+    : t('fieldWork.water.missingDetail', term);
   // A correction keeps its stored lake even when the options no longer offer it (archived): shown, never re-targeted.
   const storedLake =
     water?.lakeId && !lakeChoice.lakes.some((lake) => lake.id === water.lakeId)
-      ? { id: water.lakeId, name: water.lakeName ?? water.lakeId }
+      ? { id: water.lakeId, name: lakeName(water.lakeId) ?? '—' }
       : null;
   // «Su faktını yaz» / «Su faktını düzəlt» / «İmtina» (P:16860).
   const buttonKey = isOpen
@@ -80,12 +84,19 @@ export function EntryWaterBlock({ entry, lookups, canWrite }: EntryWaterBlockPro
 
   const submit = form.handleSubmit((values) => {
     const hoursMilli = isDecimal(values.hours) ? toScaled(values.hours, MILLI) : 0;
-    if (hoursMilli <= 0) form.setError('hours', { message: t('fieldWork.water.hoursMissing') });
-    // Replacing a written fact needs a reason (P:15142, Q30).
+    // 1 .. 24 000 thousandths (openapi `PutWorkEntryWaterRequestDTO.waterHoursMilli`).
+    const hoursIssue =
+      hoursMilli <= 0
+        ? t('fieldWork.water.hoursMissing')
+        : hoursMilli > WATER_HOURS_MAX_MILLI
+          ? t('fieldWork.water.hoursMax')
+          : null;
+    if (hoursIssue) form.setError('hours', { message: hoursIssue });
+    // Replacing a written fact needs a reason (P:15142, Q30; 3.6.5-water-reason).
     if (isCorrection && values.reason.trim().length < 3) {
       form.setError('reason', { message: t('validation.reasonTooShort') });
     }
-    if (hoursMilli <= 0 || (isCorrection && values.reason.trim().length < 3)) return;
+    if (hoursIssue || (isCorrection && values.reason.trim().length < 3)) return;
     // Save is disabled until the options are there (the default lake needs them).
     if (!lakeChoice.isReady) return;
     const lakeId = lakeChoice.resolve(values.lakeId);
@@ -93,8 +104,8 @@ export function EntryWaterBlock({ entry, lookups, canWrite }: EntryWaterBlockPro
       {
         entry,
         body: {
-          lakeId: lakeId === NO_LAKE ? null : lakeId,
-          hoursMilli,
+          waterHoursMilli: hoursMilli,
+          waterLakeId: lakeId === NO_LAKE ? null : lakeId,
           ...(isCorrection ? { reason: values.reason.trim() } : {}),
         },
       },
@@ -104,20 +115,23 @@ export function EntryWaterBlock({ entry, lookups, canWrite }: EntryWaterBlockPro
           setOpen(false);
         },
         onError: (error) => {
-          if (isApiError(error) && error.code === 'VALIDATION' && error.field === 'water') {
-            // Missing hours go on the field; a foreign lake or a line that is no irrigation is not about the hours.
-            if (error.rule === 'water-hours') {
-              form.setError('hours', { message: t('fieldWork.water.hoursMissing') });
-            } else {
-              form.setError('lakeId', { message: t('fieldWork.water.rejected') });
+          if (isApiError(error) && error.code === 'VALIDATION') {
+            // A DTO refusal of the hours (no rule) is the 24 h bound; 3.6.5-water (the line is no water work any
+            // more) and 3.10.5-fk (a lake that is not a live, active lake of the farm) are about the lake and the line.
+            if (error.field === 'waterHoursMilli' && !error.rule) {
+              form.setError('hours', { message: t('fieldWork.water.hoursMax') });
+              return;
             }
-            return;
+            if (error.field === 'waterHoursMilli' || error.field === 'waterLakeId') {
+              form.setError('lakeId', { message: t('fieldWork.water.rejected') });
+              return;
+            }
+            if (error.field === 'reason') {
+              form.setError('reason', { message: t('validation.reasonTooShort') });
+              return;
+            }
           }
-          if (isApiError(error) && error.code === 'VALIDATION' && error.field === 'reason') {
-            form.setError('reason', { message: t('validation.reasonTooShort') });
-            return;
-          }
-          // 423 R-52 (locked period) and 409 (no longer completed) end here; the journal is refreshed.
+          // 423 R-52 (locked period) and 409 (no longer completed, or raced) end here; the journal is refreshed.
           toast.error(t(errorMessageKey(error)));
         },
       },

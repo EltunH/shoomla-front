@@ -1,5 +1,6 @@
 export {
   allParcelsQueryOptions,
+  lakesQueryOptions,
   productsQueryOptions,
   useProductsQuery,
 } from './api/useLandQueries';

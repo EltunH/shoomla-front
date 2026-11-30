@@ -146,11 +146,23 @@ export function useParcelTenureQuery(farmId: string, parcelId: string) {
   });
 }
 
-/** Annual lease amount computed by the backend; only requested for leased parcels. */
-export function useLeaseScheduleQuery(farmId: string, parcelId: string) {
+/**
+ * Annual lease amount computed by the backend; only requested for leased parcels, and only by a role that reads finance
+ * (the backend refuses it 403 otherwise and journals the denial, C 2.1).
+ */
+export function useLeaseScheduleQuery(farmId: string, parcelId: string, enabled: boolean) {
   return useQuery({
     queryKey: landKeys.leaseSchedule(farmId, parcelId),
     queryFn: ({ signal }) => landApi.leaseSchedule(farmId, parcelId, signal),
+    enabled,
+  });
+}
+
+/** «Bu sezon su» of a parcel (the irrigation read, C 2.11). */
+export function useSeasonWaterQuery(farmId: string, parcelId: string) {
+  return useQuery({
+    queryKey: landKeys.seasonWater(farmId, parcelId),
+    queryFn: ({ signal }) => landApi.seasonWater(farmId, parcelId, signal),
   });
 }
 

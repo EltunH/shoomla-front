@@ -65,10 +65,14 @@ function bodiesOf(method: string, path: RegExp) {
 const detailsField = (details: unknown) =>
   Array.isArray(details) ? (details[0] as { field?: string } | undefined)?.field : undefined;
 const keysOf = (body: Record<string, unknown> | undefined) => Object.keys(body ?? {}).toSorted();
-/** The body keys openapi declares for an operation (the generated contract rows). */
+/**
+ * The body keys openapi declares for an operation (the generated contract rows); `customRoleId` goes only with a created
+ * role (FX2, `roleFields`), so a system role's body is the rest.
+ */
 const declared = (method: string, path: string) =>
   (contractRows.find((row) => row[0] === method && row[1] === path)?.[5] ?? '')
     .split(' ')
+    .filter((key) => key !== 'customRoleId')
     .toSorted();
 
 const DTO_KEYS = [
@@ -81,6 +85,8 @@ const DTO_KEYS = [
   'active',
   'allFarms',
   'periodLockDelegate',
+  // FX2: a created role beside its base `role` (backend cdf4568, A C5); null for a system role.
+  'customRoleId',
   'status',
   'lockedUntil',
   'lastLoginAt',
@@ -98,6 +104,7 @@ const dto = (over: Record<string, unknown>) => ({
   active: true,
   allFarms: false,
   periodLockDelegate: false,
+  customRoleId: null,
   status: 'ACTIVE',
   ...over,
 });
@@ -189,7 +196,7 @@ describe('D4-1 .. D4-4 the list', () => {
       expect(
         Object.keys(row).filter((key) => !DTO_KEYS.includes(key) && !EXTRAS.includes(key)),
       ).toEqual([]);
-      for (const key of DTO_KEYS.slice(0, 10)) expect(row).toHaveProperty(key);
+      for (const key of DTO_KEYS.slice(0, 11)) expect(row).toHaveProperty(key);
       expect(['INACTIVE', 'LOCKED', 'INVITE_PENDING', 'ACTIVE']).toContain(row.status);
       expect(row.allFarms ? 'farmIds' in row : Array.isArray(row.farmIds)).toBe(!row.allFarms);
     }

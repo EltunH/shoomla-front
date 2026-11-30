@@ -9,6 +9,7 @@ import { useCustomRolesQuery } from '../api/rolesApi';
 import {
   useCreateUser,
   useUpdateUser,
+  roleFields,
   roleOnFarm,
   useUserAction,
   type UserAction,
@@ -96,12 +97,13 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
     // The note only with text; an edit that empties a stored note clears it (BR-71).
     const noteText = note.trim();
     const noteField = noteText ? { note: noteText } : row?.note ? { note: null } : {};
-    // `farmRoles` only when the farms' roles differ; `role` is then the first farm's (AN-312).
+    // `farmRoles` only when the farms' roles differ; `role` is then the first farm's (AN-312). A created role goes out as
+    // its base `role` + `customRoleId` (`roleFields`, backend `cdf4568`).
     const fields = allFarms
-      ? { name: name.trim(), role, scope: { allFarms } }
+      ? { name: name.trim(), ...roleFields(role, row?.role), scope: { allFarms } }
       : {
           name: name.trim(),
-          role: roles[0] ?? '',
+          ...roleFields(roles[0] ?? '', row?.role),
           scope: { allFarms, farmIds: picked.map((item) => item.farm.id) },
           ...(new Set(roles).size > 1
             ? { farmRoles: picked.map((item) => ({ farmId: item.farm.id, role: item.role })) }

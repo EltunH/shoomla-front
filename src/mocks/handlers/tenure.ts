@@ -4,7 +4,8 @@ import type { Role } from '@/features/auth';
 import { env } from '@/shared/config/env';
 import { db } from '../db';
 import { apiError, ok } from '../respond';
-import { askedFarmId, guard } from '../session';
+import { accessOn } from '../roles';
+import { accountFromRequest, askedFarmId, guard } from '../session';
 import {
   dtoRefusal,
   leaseSchedule,
@@ -30,18 +31,40 @@ function parcelOf(id: unknown, farmId: string | null) {
 
 const farmIdOf = askedFarmId;
 
+/**
+ * Tenure money reaches only a role that reads finance on the farm (backend `cdf4568` `seesMoney` = FINANCE READ, C 2.1):
+ * the Aqronom by default, or a role the Sahib lowered.
+ */
+function readsFinance(request: Request, farmId: string) {
+  const user = accountFromRequest(request);
+  return user !== null && accessOn(user, farmId).modules.finance !== 'none';
+}
+
+/** The card as the caller may read it: without `leaseFee` / `leasePay` for a role without the finance read. */
+function cardFor(request: Request, parcelId: string, farmId: string) {
+  const { leaseFee, leasePay, ...card } = tenureCard(parcelId);
+  return readsFinance(request, farmId) ? { ...card, leaseFee, leasePay } : card;
+}
+
 export const tenureHandlers = [
   http.get(`${v1}/parcels/:id/tenure`, async ({ request, params }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
     const parcel = parcelOf(params.id, farmIdOf(request));
-    return parcel ? ok(tenureCard(parcel.id)) : apiError(404, 'NOT_FOUND', 'Parcel not found');
+    return parcel
+      ? ok(cardFor(request, parcel.id, parcel.farmId))
+      : apiError(404, 'NOT_FOUND', 'Parcel not found');
   }),
 
+  // Money only: a role without the finance read is refused before anything is read (BE tenure.service.ts:61-63).
   http.get(`${v1}/parcels/:id/lease-schedule`, async ({ request, params }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
-    const parcel = parcelOf(params.id, farmIdOf(request));
+    const farmId = farmIdOf(request);
+    if (farmId && !readsFinance(request, farmId)) {
+      return apiError(403, 'FORBIDDEN_SCOPE', 'Not allowed on this farm');
+    }
+    const parcel = parcelOf(params.id, farmId);
     if (!parcel) return apiError(404, 'NOT_FOUND', 'Parcel not found');
     return ok(leaseSchedule(tenureCard(parcel.id)));
   }),
@@ -63,6 +86,6 @@ export const tenureHandlers = [
     // The whole segment is replaced; OWNED leaves no row (PM:150, PM:161).
     if (fields.tenure === 'OWNED') db.tenures.delete(parcel.id);
     else db.tenures.set(parcel.id, { ...fields, updatedAt: new Date().toISOString() });
-    return ok(tenureCard(parcel.id));
+    return ok(cardFor(request, parcel.id, parcel.farmId));
   }),
 ];

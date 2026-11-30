@@ -31,11 +31,17 @@ const farmRolesSchema = z.array(z.object({ farmId: z.string(), role: z.string() 
 /** The user note (AN-261, owner Q519 b; pending BR-71): ≤ 500 characters, `null` clears it. */
 const NOTE_MAX = 500;
 const noteSchema = z.string().nullable().optional();
+/**
+ * The base role every created role of the mock has (MORNING_QUESTIONS Q588 default: the app creates roles without a
+ * base, owner Q482 a, BR-10b open). A user of a created role is `role` = it + `customRoleId` (backend `cdf4568`).
+ */
+const CUSTOM_ROLE_BASE = 'VIEWER';
 const createSchema = z.object({
   clientUuid: z.string(),
   name: z.string(),
   email: z.string(),
   role: z.string(),
+  customRoleId: z.string().nullish(),
   scope: scopeSchema,
   farmRoles: farmRolesSchema,
   note: noteSchema,
@@ -44,6 +50,7 @@ const updateSchema = z.object({
   updatedAt: z.string(),
   name: z.string().optional(),
   role: z.string().optional(),
+  customRoleId: z.string().nullish(),
   scope: scopeSchema.optional(),
   farmRoles: farmRolesSchema,
   note: noteSchema,
@@ -88,17 +95,22 @@ const employeeOf = (id: string | null) => {
   return person ? { id: person.id, farmId: person.farmId } : null;
 };
 
-/** openapi `UserResponseDTO` (`farmIds` only without «Bütün bağlar») + the BR-71 extras `employee`, `note`, `cash`. */
+/**
+ * openapi `UserResponseDTO` (`farmIds` only without «Bütün bağlar»; a created role as its base `role` + `customRoleId`)
+ * + the BR-71 extras `employee`, `note`, `cash`.
+ */
 function view(user: MockUser) {
   const meta = metaOf(user.id);
   const allFarms = user.farmIds.length === 0;
+  const isSystem = roleSchema.safeParse(user.role).success;
   return {
     id: user.id,
     createdAt: meta.createdAt,
     updatedAt: meta.updatedAt,
     name: user.name,
     email: user.email,
-    role: user.role,
+    role: isSystem ? user.role : CUSTOM_ROLE_BASE,
+    customRoleId: isSystem ? null : user.role,
     active: meta.active,
     allFarms,
     periodLockDelegate: meta.periodLockDelegate,
@@ -146,8 +158,30 @@ const hasOtherOwner = (user: MockUser) =>
   );
 
 /**
+ * The role a write names (openapi `role` + `customRoleId`): a system role (the DTO's enum, else 422), and a created role
+ * of the organisation (3.10.5-fk) whose base is `role` (3.2.5-custom-role); stored as the created role's id.
+ */
+function roleOfWrite(request: Request, role: string, customRoleId: string | null | undefined) {
+  if (!roleSchema.safeParse(role).success)
+    return invalid('role', 'role must be one of the following values');
+  if (customRoleId == null) return roleOf(request, role);
+  const created = roleOf(request, customRoleId);
+  if (created instanceof Response || roleSchema.safeParse(created).success) {
+    return fieldError('customRoleId', '3.10.5-fk', 'customRoleId must be a live custom role');
+  }
+  if (role !== CUSTOM_ROLE_BASE) {
+    return fieldError(
+      'customRoleId',
+      '3.2.5-custom-role',
+      'The custom role’s base role is not `role`',
+    );
+  }
+  return created;
+}
+
+/**
  * One of the six system roles or a role the Sahib created in the organisation (group RE3, owner Q482 a; AN-310), else
- * the DTO's enum refusal.
+ * the DTO's enum refusal. The farm roles still name a created role by its id (pending BR-11).
  */
 function roleOf(request: Request, role: string) {
   const system = roleSchema.safeParse(role);
@@ -268,7 +302,7 @@ export const usersHandlers = [
     const email = body.data.email.trim().toLowerCase();
     if (!name) return invalid('name', 'name should not be empty');
     if (!EMAIL.test(email)) return invalid('email', 'email must be an email');
-    const role = roleOf(request, body.data.role);
+    const role = roleOfWrite(request, body.data.role, body.data.customRoleId);
     if (role instanceof Response) return role;
     const scope = scopeOf(request, body.data.scope);
     if (scope instanceof Response) return scope;
@@ -323,7 +357,13 @@ export const usersHandlers = [
     }
     const name = (body.data.name ?? user.name).trim();
     if (!name) return invalid('name', 'name should not be empty');
-    const role = body.data.role === undefined ? user.role : roleOf(request, body.data.role);
+    // A role change without `customRoleId` takes the created role away (openapi PATCH); `customRoleId` alone keeps the
+    // base and sets it, null takes it away.
+    const sentRoles = body.data.role !== undefined || body.data.customRoleId !== undefined;
+    const baseNow = roleSchema.safeParse(user.role).success ? user.role : CUSTOM_ROLE_BASE;
+    const role = sentRoles
+      ? roleOfWrite(request, body.data.role ?? baseNow, body.data.customRoleId)
+      : user.role;
     if (role instanceof Response) return role;
     if (user.role === 'OWNER' && role !== 'OWNER' && meta.active && !hasOtherOwner(user)) {
       return lastOwner();
@@ -339,9 +379,9 @@ export const usersHandlers = [
     if (longNote) return longNote;
     if (nameTaken(request, name, user.id)) return fieldError('name', '3.2.5-name', 'Name exists');
     // A write naming a role, a scope or farm roles sets them anew; a name-only edit keeps the farm roles.
-    const { role: sentRole, scope: sentScope, farmRoles: sentFarmRoles } = body.data;
+    const { scope: sentScope, farmRoles: sentFarmRoles } = body.data;
     const roles =
-      sentRole !== undefined || sentScope !== undefined || sentFarmRoles !== undefined
+      sentRoles || sentScope !== undefined || sentFarmRoles !== undefined
         ? rolesToStore(role, farmRoles)
         : { role: user.role, farmRoles: user.farmRoles };
     Object.assign(user, { name, ...roles, ...scope });

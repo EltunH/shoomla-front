@@ -26,7 +26,7 @@ import { cn } from '@/shared/lib/cn';
 import { formatDate, formatKg, formatMoney, formatQuantity } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Field, FormSearchSelect, Input, Modal, toast } from '@/shared/ui';
-import { useCompleteMutation, useSaveWaterMutation } from '../api/useFieldWorkMutations';
+import { useCompleteMutation } from '../api/useFieldWorkMutations';
 import {
   useCompletePreviewQuery,
   useEntryQuery,
@@ -54,7 +54,7 @@ import type {
   StockBatch,
   WorkEntry,
 } from '../types';
-import { needsWaterFact } from '../water';
+import { needsWaterFact, WATER_HOURS_MAX_MILLI } from '../water';
 import { CompleteMachineBlock } from './CompleteMachineBlock';
 import { CompleteAgronomyGate } from './CompleteAgronomyGate';
 import { CompleteSprayGate } from './CompleteSprayGate';
@@ -105,6 +105,10 @@ const SERVER_FIELDS: Record<string, { name: Path<CompleteFormValues>; message: P
   // 422 3.12.5-hours (over 24 h, S12:264); fuel: no machine or a future plan day (S12:310-315).
   machineHoursMilli: { name: 'machineHours', message: 'fieldWork.machine.hoursInvalid' },
   fuel: { name: 'fuelLitres', message: 'fieldWork.machine.fuelInvalid' },
+  // 422 3.6.5-water (BE work-completion.service.ts `waterGate`): the hours or the lake key; 3.10.5-fk: a lake that is
+  // not a live, active lake of the farm.
+  waterHoursMilli: { name: 'waterHours', message: 'fieldWork.water.hoursMissing' },
+  waterLakeId: { name: 'waterLakeId', message: 'fieldWork.water.rejected' },
 };
 
 /** A refusal's `details` as an object (empty when absent). */
@@ -161,7 +165,6 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
   const term = termVars(useTerm(farmId));
   const fieldError = useFieldError();
   const complete = useCompleteMutation(farmId);
-  const writeWater = useSaveWaterMutation(farmId);
   // A `3.6.5-crew` refusal of an attendee, shown under the attendees until the ticks change.
   const [attendeeError, setAttendeeError] = useState<string | null>(null);
   const taskType = lookups.taskType(entry.taskTypeId);
@@ -786,9 +789,12 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
     ) {
       issues.push(['pieceRows', t('fieldWork.piece.rowsInvalid')]);
     }
-    // Hours are required for irrigation (P:14978, P:15037); m³ is gone (owner N5).
-    if (isIrrigation && !(isDecimal(values.waterHours) && toScaled(values.waterHours, MILLI) > 0)) {
+    // Hours are required for irrigation (P:14978, P:15037), at most 24 h (openapi `waterHoursMilli`); m³ is gone (N5).
+    const waterMilli = isDecimal(values.waterHours) ? toScaled(values.waterHours, MILLI) : 0;
+    if (isIrrigation && waterMilli <= 0) {
       issues.push(['waterHours', t('fieldWork.water.hoursMissing')]);
+    } else if (isIrrigation && waterMilli > WATER_HOURS_MAX_MILLI) {
+      issues.push(['waterHours', t('fieldWork.water.hoursMax')]);
     }
     // The system fertigation is refused right after the hours (P:15219-15220, step 4), before the other fields.
     if (isFertSys && isMaterialGateOpen && !issues.length) {
@@ -811,9 +817,9 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
     if (isCurrent && piece?.zeroPay) return;
     // Fuel over the tank balance stays blocked (F-43, Q29); the backend answers 409 R-47 anyway.
     if (isCurrent && fuelAnswer?.short) return;
-    // The lake default needs the options: while they load the submit button waits; a failed read (owner Q584 a) lets
-    // the completion go and skips the water write below (the block shows the error and a retry).
-    if (isIrrigation && !lakeChoice.isReady && !lakeChoice.isFailed) return;
+    // The lake is part of the fact: while the options load, or after their read failed, the submit waits (owner Q587 a;
+    // the block shows the error and a retry).
+    if (isIrrigation && !lakeChoice.isReady) return;
 
     const body: Omit<CompleteRequest, 'farmId'> = {
       attendeeIds: values.attendeeIds,
@@ -849,35 +855,16 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
         : {}),
       ...hoursPart,
       ...fuelPart,
+      // The water fact is part of the completion (owner Q538 b): the lake key always, null for «Göl yoxdur».
+      ...(isIrrigation
+        ? { waterHoursMilli: waterMilli, waterLakeId: waterLakeId === NO_LAKE ? null : waterLakeId }
+        : {}),
     };
     try {
       await complete.mutateAsync({ entry, body });
     } catch (error) {
       onCompleteError(error, values.attendeeIds);
       return;
-    }
-    // The water fact has no completion key (owner Q538 a, BR-45): its own write after the 200. A refusal leaves the
-    // line completed, without the fact («Su yazılmayıb» in the journal); so does a lake read that failed (Q584 a: no
-    // lake can be chosen, nothing is written).
-    if (isIrrigation && !lakeChoice.isReady) {
-      toast.error(t('fieldWork.water.notSaved'));
-      onClose();
-      return;
-    }
-    if (isIrrigation) {
-      try {
-        await writeWater.mutateAsync({
-          entry,
-          body: {
-            lakeId: waterLakeId === NO_LAKE ? null : waterLakeId,
-            hoursMilli: toScaled(values.waterHours, MILLI),
-          },
-        });
-      } catch {
-        toast.error(t('fieldWork.water.notSaved'));
-        onClose();
-        return;
-      }
     }
     toast.success(t('fieldWork.complete.done'));
     onClose();
@@ -902,6 +889,11 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
     }
     if (error.code === 'VALIDATION') {
       const field = error.field ?? '';
+      // A DTO refusal of the hours (no rule: over 24 h or not an integer) is the bound, not a missing value.
+      if (field === 'waterHoursMilli' && !error.rule) {
+        form.setError('waterHours', { message: t('fieldWork.water.hoursMax') });
+        return;
+      }
       if (error.rule === '3.6.5-piece-amount') {
         toast.error(t('fieldWork.piece.zeroPay'));
         return;
@@ -1066,9 +1058,8 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
             type="submit"
             form="work-complete"
             size="lg"
-            // Irrigation waits for the lake options (the default lake is part of the fact); a failed read does not
-            // hold the completion back (owner Q584 a).
-            disabled={isIrrigation && !lakeChoice.isReady && !lakeChoice.isFailed}
+            // Irrigation waits for the lake options: the lake is part of the fact, a failed read holds it (owner Q587 a).
+            disabled={isIrrigation && !lakeChoice.isReady}
             loading={inFlight.pending}
           >
             {t('fieldWork.complete.submit')}
@@ -1857,7 +1848,10 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
             onLakesRetry={() => void lakeChoice.query.refetch()}
             servingLakeId={servingLakeId}
             lakeId={waterLakeId}
-            onLakeChange={(id) => form.setValue('waterLakeId', id)}
+            onLakeChange={(id) => {
+              form.setValue('waterLakeId', id);
+              form.clearErrors('waterLakeId');
+            }}
           />
         )}
 

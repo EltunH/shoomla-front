@@ -2,7 +2,7 @@ import i18n from 'i18next';
 import { http } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
-import { factText, needsWaterFact } from '@/features/field-work';
+import { factText, needsWaterFact, WATER_HOURS_MAX_MILLI } from '@/features/field-work';
 import type { WorkEntryRecord as WorkEntry } from '../fieldWork';
 import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
@@ -262,8 +262,9 @@ function attendanceGate(body: Plan) {
 }
 const harvestBody = z.array(z.object({ varietyId: z.string(), quantityGram: z.number().int() }));
 /**
- * `CompleteWorkEntryRequestDTO` (BW8g3): the flat piece keys, `reiReason`; no fertigation tick (owner Q537 a) or water
- * fact (Q538 a: `PUT …/water`); `agronomyReason` the mock's own (owner Q541 b, `pending` AN-75).
+ * `CompleteWorkEntryRequestDTO` (BW8g3): the flat piece keys, `reiReason`; no fertigation tick (owner Q537 a); the water
+ * fact `waterHoursMilli` (1 .. 24 000) and `waterLakeId` (backend `cdf4568`, owner Q538 b); `agronomyReason` the mock's
+ * own (owner Q541 b, `pending` AN-75).
  */
 const rowRangeBody = z.object({ fromRow: z.number().int(), toRow: z.number().int() });
 const completeBody = z.object({
@@ -304,6 +305,8 @@ const completeBody = z.object({
   note: z.string().optional(),
   machineHoursMilli: z.number().int().min(0).optional(),
   fuel: z.object({ tankId: z.string(), litresMilli: z.number().int().min(1) }).optional(),
+  waterHoursMilli: z.number().int().min(1).max(WATER_HOURS_MAX_MILLI).optional(),
+  waterLakeId: z.string().nullable().optional(),
 });
 const previewCompleteBody = completeBody.pick({
   farmId: true,
@@ -329,11 +332,12 @@ const noPhiFlag = () =>
 const markTransition = (message: string) =>
   apiError(409, 'STALE_UPDATE', message, { rule: 'status-transition' });
 const cancelBody = z.object({ farmId: z.string(), reason: z.string().trim().min(3) });
+/** openapi `PutWorkEntryWaterRequestDTO`: `waterLakeId` always sent (null = none), `reason` 3 .. 200 on a correction. */
 const waterBody = z.object({
   farmId: z.string(),
-  lakeId: z.string().nullable(),
-  hoursMilli: z.number().int(),
-  reason: z.string().optional(),
+  waterHoursMilli: z.number().int().min(1).max(WATER_HOURS_MAX_MILLI),
+  waterLakeId: z.string().nullable(),
+  reason: z.string().trim().min(3).max(200).optional(),
 });
 /** openapi `PutAttendanceDayRequestDTO`: an omitted gender is «no gender chosen», the note a plain string or absent. */
 const attendanceBody = z.object({
@@ -478,7 +482,7 @@ function belowNormServed(entry: StoredWorkEntry) {
  * `WorkEntryDetailResponseDTO` when `detail`, plus the BR extras the app still reads (owner Q494 a): the stored task
  * name and unit (BR-43), the names a record keeps (BR-22), the crew text, the crew lines and staff, the plan size and
  * the wage total on a list row, the harvest, material and fuel lines on a list row (BR-48), the authors and the
- * finance records (AN-162), the water fact and the fertigation flag (BR-45), the agronomy diff (AN-75), the import
+ * finance records (AN-162), the fertigation flag (BR-45), the agronomy diff (AN-75), the import
  * marks (BR-49) and the row's orchard (BR-05). Money keys are left out for a role without the finance read (the
  * openapi list); the wage share, the crew total and the day rate go to the Operator too (owner §30 Q2 = b, Q540 a)
  * and only the Agronomist's are masked (Q120 a, its reads are the BR-14 extra). The mock-internal `voidedWage` stays
@@ -620,6 +624,8 @@ const served = (
     driverId: entry.driverId,
     ...(money ? { driverWage: entry.driverPay?.amount ?? null } : {}),
     machineHoursMilli: entry.machineHoursMilli,
+    waterHoursMilli: entry.water?.hoursMilli ?? null,
+    waterLakeId: entry.water?.lakeId ?? null,
     payMode: entry.payMode,
     responsible: entry.responsibleId
       ? {
@@ -661,7 +667,6 @@ const served = (
     responsibleName: entry.responsibleName,
     fullSize: fullSizeOf(entry),
     agronomy: entry.agronomy,
-    water: entry.water,
     createdAt: entry.createdAt,
     createdBy: entry.createdBy,
     completedBy: entry.completedBy,
@@ -1169,27 +1174,50 @@ function pieceOf(entry: WorkEntry, factMilli: number | undefined, body: PieceKey
 const isIrrigation = (entry: WorkEntry) =>
   needsWaterFact(entry, taskOf(entry.taskTypeId, entry.farmId));
 
+const waterRefusal = (field: string, message: string) =>
+  apiError(422, 'VALIDATION', message, { rule: '3.6.5-water', details: { field } });
+const lakeRefusal = (message: string) =>
+  apiError(422, 'VALIDATION', message, { rule: '3.10.5-fk', details: { field: 'waterLakeId' } });
+
 /**
- * The water fact as stored, or a 422 on field `water` (AN-68) whose rule says why: `water-hours` (hours missing or not
- * above 0, P:14978) or `3.10.5-fk` (a lake of another farm or unknown).
+ * A lake the fact may name (BE work-entry.repo `holdWaterLake`): a new choice is a live, active lake of the farm; one
+ * the line already names may stay archived (review C2). Null = none.
  */
-function waterOf(farmId: string, water: { lakeId: string | null; hoursMilli: number } | undefined) {
-  if (!water || water.hoursMilli <= 0) {
-    return apiError(422, 'VALIDATION', 'Irrigation needs the hours', {
-      rule: 'water-hours',
-      details: { field: 'water' },
-    });
+const lakeHolds = (farmId: string, lakeId: string | null, isNewChoice: boolean) =>
+  lakeId === null ||
+  LAKES.some(
+    (lake) => lake.id === lakeId && lake.farmId === farmId && (!isNewChoice || !lake.archived),
+  );
+
+/**
+ * W12 T-12.4 (BE work-completion.service.ts `waterGate`): a WATER work says its hours and names its lake, the key sent
+ * even for none (null); any other work carries neither (422 3.6.5-water on the field); the lake is a live, active lake
+ * of the farm (422 3.10.5-fk). Answers the fact to store, null for a work outside the group, or the refusal.
+ */
+function waterGate(
+  entry: WorkEntry,
+  body: { waterHoursMilli?: number; waterLakeId?: string | null },
+) {
+  if (!isIrrigation(entry)) {
+    if (body.waterHoursMilli === undefined && body.waterLakeId === undefined) return null;
+    return waterRefusal(
+      body.waterHoursMilli !== undefined ? 'waterHoursMilli' : 'waterLakeId',
+      'Only a water work carries water hours and a lake',
+    );
   }
-  const lake = water.lakeId
-    ? LAKES.find((item) => item.id === water.lakeId && item.farmId === farmId)
-    : null;
-  if (lake === undefined) {
-    return apiError(422, 'VALIDATION', 'Unknown lake', {
-      rule: '3.10.5-fk',
-      details: { field: 'water' },
-    });
+  if (body.waterHoursMilli === undefined) {
+    return waterRefusal('waterHoursMilli', 'A water work says how many hours the water ran');
   }
-  return { lakeId: lake?.id ?? null, lakeName: lake?.name ?? null, hoursMilli: water.hoursMilli };
+  if (body.waterLakeId === undefined) {
+    return waterRefusal(
+      'waterLakeId',
+      'A water work names its lake, or null for none (a tank, a canal)',
+    );
+  }
+  if (!lakeHolds(entry.farmId, body.waterLakeId, true)) {
+    return lakeRefusal('The lake is not a live, active lake of the farm');
+  }
+  return { lakeId: body.waterLakeId, hoursMilli: body.waterHoursMilli };
 }
 
 /**
@@ -1558,21 +1586,6 @@ export const fieldWorkHandlers = [
     const farmId = farmIdOf(request);
     if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
     return paged(machineTypesOf(farmId), request);
-  }),
-
-  // Lake options for the water fact (AN-69): unlike `/v1/lakes`, readable by the Operator who completes irrigation. A
-  // switched-off (archived) lake is no option (R-25, as the BW8e4 wizard's `active=true`); a line keeps its name.
-  http.get(`${v1}/lakes/options`, async ({ request }) => {
-    const denied = await guard(request, READERS);
-    if (denied) return denied;
-    const farmId = farmIdOf(request);
-    if (!farmId) return apiError(422, 'VALIDATION', 'farmId is required');
-    return ok(
-      LAKES.filter((item) => item.farmId === farmId && !item.archived).map((item) => ({
-        id: item.id,
-        name: item.name,
-      })),
-    );
   }),
 
   http.get(`${v1}/fuel-tanks/options`, async ({ request }) => {
@@ -1964,6 +1977,9 @@ export const fieldWorkHandlers = [
         '3.6.5-crew',
       );
     }
+    // The water fact is part of the completion (owner Q538 b, BE `waterGate`).
+    const water = waterGate(found, body.data);
+    if (water instanceof Response) return water;
     // R-07f on a closed season (backend branch `w4b-maya`, PM:243); the mock asks it for every task type (AN-77).
     const gates = seasonGates(
       found,
@@ -2245,6 +2261,7 @@ export const fieldWorkHandlers = [
       paidById: !operator && wageStatus === 'PAID' ? (body.data.paidById ?? null) : null,
       wageDocNo,
       machineHoursMilli: machineHoursMilli ?? null,
+      water,
       driverPay: driver && { ...driver.pay, financeDocNo },
       ...(piece
         ? {
@@ -2268,9 +2285,6 @@ export const fieldWorkHandlers = [
         : {}),
     };
     db.workEntries = db.workEntries.map((item) => (item.id === found.id ? completed : item));
-    // Its water fact comes next, by its own write (owner Q538 a).
-    const completer = userFromRequest(request)?.id;
-    if (isIrrigation(completed) && completer) db.waterDue.set(found.id, completer);
     return ok(served(completed, request));
   }),
 
@@ -2317,42 +2331,56 @@ export const fieldWorkHandlers = [
     return ok(served(updated, request, undefined, false));
   }),
 
-  // Write or correct the water fact after completion (AN-68, P:15315; `pending` BR-45): Sahib and Menecer (owner
-  // Q30 b), a correction with a reason; the completer writes the first fact of the line it just completed, Operator
-  // included (owner Q538 a: the completion has no water key).
+  // The water fact set afterwards (openapi `PUT …/water`, BE work-entry.service.ts `setWater`): the Sahib and the
+  // Menecer only (owner Q30 b, decision #5 of 2026-11-30; the backend lets every FIELD_WORK writer, BR-45). A completed
+  // WATER line (409 otherwise; 422 3.6.5-water for another group); a first fact (a line with no hours) without a
+  // reason, a correction with one (422 3.6.5-water-reason); a new lake live and active, the line's own one may stay
+  // archived (422 3.10.5-fk); 423 on a locked day. Answers the detail.
   http.put(`${v1}/work-entries/:id/water`, async ({ request, params: route }) => {
-    const denied = await guard(request, PLANNERS);
+    const denied = await guard(request, MANAGERS);
     if (denied) return denied;
     const body = waterBody.safeParse(await request.json());
-    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    if (!body.success) {
+      return apiError(422, 'VALIDATION', 'Validation failed', {
+        details: body.error.issues.map((issue) => ({
+          field: String(issue.path[0] ?? ''),
+          constraints: [issue.message],
+        })),
+      });
+    }
     const found = findEntry(route.id, body.data.farmId);
     if (!found) return apiError(404, 'NOT_FOUND', 'Work entry not found');
-    const isFirstByCompleter =
-      found.water === null && db.waterDue.get(found.id) === userFromRequest(request)?.id;
-    if (!isFirstByCompleter) {
-      const notManager = await guard(request, MANAGERS, { farmId: found.farmId });
-      if (notManager) return notManager;
-    }
-    if (found.status !== 'COMPLETED' && found.status !== 'PARTIAL') {
-      return apiError(409, 'STALE_UPDATE', 'Only a completed line has a water fact');
+    if (isLocked(found.farmId, found.businessDate))
+      return locked([found.farmId], found.businessDate);
+    if (found.status !== 'COMPLETED') {
+      return apiError(409, 'STALE_UPDATE', 'Only a completed work’s water is set afterwards', {
+        rule: 'status-transition',
+      });
     }
     if (!isIrrigation(found)) {
-      return apiError(422, 'VALIDATION', 'Only irrigation has a water fact', {
-        rule: 'water-irrigation',
-        details: { field: 'water' },
-      });
+      return waterRefusal('waterHoursMilli', 'Only a water work carries water hours and a lake');
     }
-    const water = waterOf(found.farmId, body.data);
-    if (water instanceof Response) return water;
-    if (found.water && (body.data.reason?.trim().length ?? 0) < 3) {
-      return apiError(422, 'VALIDATION', 'Correcting a water fact needs a reason', {
-        details: { field: 'reason' },
-      });
+    if (found.water !== null && body.data.reason === undefined) {
+      return apiError(
+        422,
+        'VALIDATION',
+        'A correction of water hours already written names its reason',
+        {
+          rule: '3.6.5-water-reason',
+          details: { field: 'reason' },
+        },
+      );
     }
-    const updated: WorkEntry = { ...found, water };
-    db.waterDue.delete(found.id);
+    const { waterLakeId, waterHoursMilli } = body.data;
+    if (!lakeHolds(found.farmId, waterLakeId, waterLakeId !== (found.water?.lakeId ?? null))) {
+      return lakeRefusal('The lake is not a live, active lake of the farm');
+    }
+    const updated: WorkEntry = {
+      ...found,
+      water: { lakeId: waterLakeId, hoursMilli: waterHoursMilli },
+    };
     db.workEntries = db.workEntries.map((item) => (item.id === found.id ? updated : item));
-    return ok(served(updated, request, undefined, false));
+    return ok(served(updated, request));
   }),
 
   http.get(`${v1}/attendance-days`, async ({ request }) => {

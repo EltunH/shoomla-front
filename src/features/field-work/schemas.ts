@@ -170,12 +170,6 @@ export const fuelTankOptionSchema = fuelTankOptionDtoSchema.transform(({ leftMil
   balanceMilli: leftMilli,
 }));
 
-/**
- * `GET /v1/lakes/options?farmId`: live, non-archived lakes of the farm for the water fact. NOT IN BACKEND YET
- * (docs/API_NEEDS.md AN-69; names (inferred)): `/v1/lakes` has no Operator read (PL:42), who completes irrigation.
- */
-export const lakeOptionSchema = z.object({ id: z.string(), name: z.string() });
-
 const rowRangeSchema = z.object({ fromRow: z.number().int(), toRow: z.number().int() });
 
 /**
@@ -309,7 +303,7 @@ const harvestLineSchema = z.object({ varietyId: z.string(), quantityGram: z.numb
 /**
  * The extras the mock answers beside the backend's keys (owner Q494 a; BR-05 farm, BR-43 task name and unit, BR-22
  * names, BR-48 crew / plan size / wage total / harvest / material / fuel lines on a list row, AN-162 authors and
- * finance records, AN-145 wage doc, BR-45 fertigation and water, AN-75 agronomy, AN-201 import marks, AN-299
+ * finance records, AN-145 wage doc, BR-45 fertigation, AN-75 agronomy, AN-201 import marks, AN-299
  * responsible name, AN-62 machine / implement / driver names, AN-64 driver pay). Absent from the real backend: every
  * reader shows «—» or joins the catalogue by id.
  */
@@ -327,14 +321,6 @@ const entryExtras = {
   responsibleName: z.string().nullable().optional(),
   fullSize: fullSizeSchema.nullable().optional(),
   agronomy: agronomyDiffSchema.extend({ reason: z.string() }).nullable().optional(),
-  water: z
-    .object({
-      lakeId: z.string().nullable(),
-      lakeName: z.string().nullable(),
-      hoursMilli: z.number().int(),
-    })
-    .nullable()
-    .optional(),
   createdAt: z.string().optional(),
   createdBy: stampSchema.nullable().optional(),
   completedBy: stampSchema.nullable().optional(),
@@ -409,6 +395,9 @@ const workEntryRowShape = {
   driverId: z.string().nullable(),
   driverWage: z.number().int().nullable().optional(),
   machineHoursMilli: z.number().int().nullable(),
+  /** A WATER work's hours (thousandths) and lake, written at the completion (owner Q538 b); null lake = none. */
+  waterHoursMilli: z.number().int().nullable(),
+  waterLakeId: z.string().nullable(),
   payMode: payModeSchema,
   responsible: z.object({ kind: z.enum(['USER', 'EMPLOYEE']), id: z.string() }).nullable(),
   pieceUnit: z.enum(['TASK', 'TREE']).nullable(),
@@ -635,7 +624,11 @@ function toEntry(row: RowIn, detail: DetailIn | null) {
             amount: row.driverWage,
             financeDocNo: null,
           }),
-    water: row.water ?? null,
+    /** The water fact from the flat keys; the lake's name is joined from `GET /v1/lakes` by the readers. */
+    water:
+      row.waterHoursMilli === null
+        ? null
+        : { lakeId: row.waterLakeId, hoursMilli: row.waterHoursMilli },
   };
 }
 

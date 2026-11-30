@@ -14,7 +14,7 @@ type CompleteWaterBlockProps = {
   errors: FieldErrors<CompleteFormValues>;
   /** Undefined while the options load or after they failed: the select waits, so the default can apply. */
   lakes: LakeOption[] | undefined;
-  /** The lake options failed: the select cannot be trusted until a retry. */
+  /** The lake options failed: the select and «Tamamla» wait for a retry (owner Q587 a). */
   lakesError: unknown;
   onLakesRetry: () => void;
   /** The parcel's serving lake: its option says « — bu T üzrə suvarma» (P:14973, owner Q154 a). */
@@ -30,7 +30,8 @@ const control = 'min-h-11 rounded-control px-3 py-0';
 
 /**
  * F2 irrigation block «Su — bu suvarmada nə qədər verildi» (P:4822-4830): lake and the required hours; no m³ (owner N5,
- * Q26). The amber warning appears once a submit found the hours missing.
+ * Q26). The amber warning appears once a submit found the hours missing or over 24 h; a refused lake (422 3.10.5-fk)
+ * shows under the select.
  */
 export function CompleteWaterBlock({
   term,
@@ -46,6 +47,7 @@ export function CompleteWaterBlock({
   const { t } = useTranslation();
   const fieldError = useFieldError();
   const hoursError = fieldError(errors.waterHours);
+  const lakeError = fieldError(errors.waterLakeId);
   // No «Göl yoxdur»-only list while loading: nothing could be picked before the serving-lake default exists.
   const options = lakes ? (
     <>
@@ -80,10 +82,16 @@ export function CompleteWaterBlock({
           onChange={(event) => onLakeChange(event.target.value)}
           disabled={!lakes}
           aria-busy={!lakes && lakesError === null}
+          aria-invalid={Boolean(lakeError)}
           className={control}
         >
           {options}
         </Select>
+        {lakeError && (
+          <p role="alert" className="mt-1.5 text-label text-danger-strong">
+            {lakeError}
+          </p>
+        )}
       </div>
       <div>
         <label htmlFor="work-complete-water-hours" className={label}>

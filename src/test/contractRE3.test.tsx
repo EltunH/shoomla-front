@@ -62,13 +62,16 @@ const createRole = async (name: string) =>
     })
   ).data as CustomRole;
 
-/** Gives the Sahib organisation's user `name` the role `role` through the users API. */
+/**
+ * Gives the Sahib organisation's user `name` the role `role` through the users API: a created role as its base `role` +
+ * `customRoleId` (FX2, backend cdf4568; the mock's base is Q588's default).
+ */
 async function giveRole(name: string, role: string) {
   const { data } = await send('sahib@shoomla.az', 'GET', '/users?page=1&limit=100');
   const user = (data as User[]).find((item) => item.name === name)!;
   const answer = await send('sahib@shoomla.az', 'PATCH', `/users/${user.id}`, {
     updatedAt: user.updatedAt,
-    role,
+    ...(role.startsWith('role-') ? { role: 'VIEWER', customRoleId: role } : { role }),
   });
   expect(answer.status).toBe(200);
 }
@@ -500,12 +503,11 @@ describe('RE3 mock rules (AN-310; pending BR-10)', () => {
     expect((await send('baxis@shoomla.az', 'GET', '/custom-roles')).status).toBe(403);
   });
 
+  // FX2: `POST` and `DELETE /v1/custom-roles` are in the backend contract (cdf4568); the list read stays the app's.
   test('the frontend-only routes are listed as pending drift (BR-10)', () => {
     const roleDrift = contractDrift.filter((entry) => entry.op.includes('/v1/custom-roles'));
     expect(roleDrift.map((entry) => `${entry.op} ${entry.kind}`)).toEqual([
       'GET /v1/custom-roles route',
-      'POST /v1/custom-roles route',
-      'DELETE /v1/custom-roles/{id} route',
     ]);
     for (const entry of roleDrift) expect(entry.slice).toBe('pending');
   });

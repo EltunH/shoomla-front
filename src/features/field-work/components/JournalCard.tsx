@@ -21,6 +21,7 @@ import { useJournalQuery, useJournalTotalQuery } from '../api/useFieldWorkQuerie
 import { factSearchText, factText } from '../fact';
 import { formatFigure, formatRate, formatRows, signedPct, STATUS_TONE } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
+import { useLakeName } from '../hooks/useLakeChoice';
 import { useMaterialName } from '../hooks/useMaterialName';
 import type { JournalFilters, TaskType, WorkEntry } from '../types';
 import { isDone, needsWaterFact, waterLine } from '../water';
@@ -639,10 +640,12 @@ function PhiChip({
  */
 function WaterLine({ entry, taskType }: { entry: WorkEntry; taskType: TaskType | undefined }) {
   const { t } = useTranslation();
+  // The lake's name by `waterLakeId` from the row's own orchard (also under «Bütün bağlar»).
+  const lakeName = useLakeName(entry.farmId, Boolean(entry.water?.lakeId));
   if (entry.water) {
     return (
       <div className="mt-0.5 text-[11px] font-semibold text-info tnum">
-        {waterLine(entry.water, t)}
+        {waterLine(entry.water, lakeName(entry.water.lakeId), t)}
       </div>
     );
   }

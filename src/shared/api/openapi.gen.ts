@@ -9,7 +9,7 @@ export interface paths {
     };
     /**
      * The organisation’s audit journal, newest first
-     * @description Owner, accountant, manager and viewer read it; agronomist and operator answer 403 (3.15.3). The window is from/to — instants with their zone (owner §32) — defaulting to the month up to now; from after to answers 422. Filters: q (text in the actor’s name, module, operation, change or role), module (repeatable), actorId, operation, entityId (an object’s history), farmId, rejected (refusals only, or none of them). A reader of some farms sees those farms’ rows only and no organisation-level rows; a farm outside the scope lists nothing. A member is named; the system and the platform only by kind. The total stops at 10 000 (meta.totalCapped).
+     * @description Owner, accountant, manager and viewer read it; agronomist and operator answer 403 (3.15.3). The window is from/to — instants with their zone (owner §32) — defaulting to the month up to now; from after to answers 422. Filters: q (text in the actor’s name, module, operation, change or role), module (repeatable), actorId, operation, entityId (an object’s history), farmId, rejected (refusals only, or none of them). A reader of some farms sees those farms’ rows only and no organisation-level rows; a farm outside the scope lists nothing. A reader other than the owner sees only the rows of modules its cells read (W10 review S3): users and roles, sign-ins and the platform’s acts are the owner’s; a module asked for that it does not read lists nothing (an empty page, not 403). A member is named; the system and the platform only by kind. The total stops at 10 000 (meta.totalCapped).
      */
     get: operations['AuditController_list'];
     put?: never;
@@ -91,7 +91,7 @@ export interface paths {
     put?: never;
     /**
      * Ask for a password-reset link
-     * @description Answers the same whether or not the address belongs to an account (3.01 §3.1.4 №7) — the prototype's "sent" screen is unconditional for the same reason. A deactivated account receives nothing.
+     * @description Answers the same whether or not the address belongs to an account (3.01 §3.1.4 №7) — the prototype's "sent" screen is unconditional for the same reason. A deactivated account receives nothing. The answer comes before the address is looked up — the link and the mail follow, detached. An account gets at most one link an interval (AUTH_RESET_RESEND_INTERVAL_SECONDS, 60 s): a request while its live link is younger sends nothing, and that link keeps working.
      */
     post: operations['AuthController_forgotPassword'];
     delete?: never;
@@ -111,7 +111,7 @@ export interface paths {
     put?: never;
     /**
      * Set a password with a link token
-     * @description The same endpoint accepts an invitation link and a reset link — choosing a password is one act (3.02 §3.2.3 defers both here). A missing, used, expired or wrongly signed token all answer 401. On success every live session of that user is revoked (§3.1.4 №6).
+     * @description The same endpoint accepts an invitation link and a reset link — choosing a password is one act (3.02 §3.2.3 defers both here). A missing, used, expired or wrongly signed token all answer 401 — so does an invitation whose address another organisation’s account accepted first (audit F-16: the first acceptance wins). On success every live session of that user is revoked (§3.1.4 №6).
      */
     post: operations['AuthController_resetPassword'];
     delete?: never;
@@ -1023,7 +1023,7 @@ export interface paths {
     put?: never;
     /**
      * Record trees of a planting that died (ağac itkisi)
-     * @description qty trees, the reason, the day. The reason is exactly one of lossReasonId — a live, active reason of the farm’s catalogue (GET /v1/loss-reasons?active=true) — and reason, one written (three letters at least): both or neither is 422 3.5.5-loss-reason, null is 422 VALIDATION. A written reason the farm has (any case) is named; one it has not joins the catalogue with this loss (T-3.3, P:13650). A deactivated or another farm’s reason, by id or by name, is 422 3.10.5-fk. The loss keeps the reason’s name as its text and its lossReasonId. fromRow and toRow name the run of the planting’s own rows the trees stood on, both or neither (422, rule 3.5.5-loss-rows); a loss without rows lowers only the total. The day lies between the planting date and today (422, rule 3.5.5-loss-date). The count fits in the planting’s live trees and, with rows, in what those rows still hold once the earlier losses have taken their share — in date order, from the start of each run (422, rule 3.5.5-loss-qty, with liveCount or room in details). Sending the same clientUuid again returns the loss it recorded.
+     * @description qty trees, the reason, the day. The reason is exactly one of lossReasonId — a live, active reason of the farm’s catalogue (GET /v1/loss-reasons?active=true) — and reason, one written (three letters at least): both or neither is 422 3.5.5-loss-reason, null is 422 VALIDATION. A written reason the farm has (any case) is named; one it has not joins the catalogue with this loss (T-3.3, P:13650). A deactivated or another farm’s reason, by id or by name, is 422 3.10.5-fk. The loss keeps the reason’s name as its text and its lossReasonId. fromRow and toRow name the run of the planting’s own rows the trees stood on, both or neither (422, rule 3.5.5-loss-rows); a loss without rows lowers only the total. The day lies between the planting date and today (422, rule 3.5.5-loss-date). The count fits in the planting’s live trees and, with rows, in what those rows still hold once the earlier losses have taken their share — in date order, from the start of each run (422, rule 3.5.5-loss-qty, with liveCount or room in details). Sending the same clientUuid again returns the loss it recorded; a clientUuid another record used — another farm’s, another planting’s loss, or a move — is 409 DUPLICATE (details.field clientUuid), a deleted one included.
      */
     post: operations['PlantingController_recordLoss'];
     delete?: never;
@@ -3102,7 +3102,7 @@ export interface paths {
     put?: never;
     /**
      * Create an account and send its invitation
-     * @description The account is created without a password; its owner sets one through the emailed link (3.02 §3.2.4 №9). Repeating the request with the same clientUuid returns the account the first one created (3.0.5) rather than a duplicate-e-mail error. A duplicate address answers 422 with a message that does not say which organisation holds it (§3.2.5). If the relay refuses the message the account still exists, with inviteSentAt null — use resend-invite. A scope naming a farm that is not one of the organisation’s answers 404 (§3.2.5).
+     * @description The account is created without a password; its owner sets one through the emailed link (3.02 §3.2.4 №9). Repeating the request with the same clientUuid returns the account the first one created (3.0.5) rather than a duplicate-e-mail error. An address already in this organisation answers 422 3.2.5-email (§3.2.5); another organisation’s address is no clash — an invitation holds the address only inside its organisation, the first acceptance wins, and an invitation to an address an account elsewhere has accepted is created and mailed like any other but its link answers 401 (audit F-16, owner §54.5). If the relay refuses the message the account still exists, with inviteSentAt null — use resend-invite. A scope naming a farm that is not one of the organisation’s answers 404 (§3.2.5). The organisation's owner-sent account mails (invitations, resent invitations, reset links) are capped at OWNER_MAIL_LIMIT a rolling 24 hours (100): past it 429 RATE_LIMITED 3.2.5-mail-limit, nothing written. At the cap no account is created. A caller covering some farms only (audit F-04) gives no scope of every farm and no farm past its own: 403 FORBIDDEN_SCOPE, journalled forbidden_farm, nothing written.
      */
     post: operations['UserController_create'];
     delete?: never;
@@ -3173,8 +3173,8 @@ export interface paths {
     options?: never;
     head?: never;
     /**
-     * Change a name, a role or a farm scope
-     * @description Optimistic locking on updatedAt (3.0.4): a stale value answers 409 and writes nothing. Demoting the last active owner answers 409 LAST_OWNER (§3.2.4 №2). The change is journalled with an old/new diff.
+     * Change a name, a role, a custom role or a farm scope
+     * @description Optimistic locking on updatedAt (3.0.4): a stale value answers 409 and writes nothing. Demoting the last active owner, or demoting or narrowing the last active owner covering every farm, answers 409 LAST_OWNER (§3.2.4 №2; audit F-04). A caller covering some farms only (audit F-04) gives no scope of every farm and no farm past its own, and changes no user covering a farm it does not: 403 FORBIDDEN_SCOPE, journalled forbidden_farm, nothing written. customRoleId (W10 T-10.2b) gives the user one of the organisation’s live custom roles — its base must be the user’s role after the change (else 422 3.2.5-custom-role); an unknown, deleted or another organisation’s role is 422 3.10.5-fk. null takes the custom role away; a change of role that names no customRoleId takes it away too; leaving customRoleId out otherwise keeps it. The change is journalled with an old/new diff (customRoleId among the fields).
      */
     patch: operations['UserController_update'];
     trace?: never;
@@ -3189,7 +3189,7 @@ export interface paths {
     get?: never;
     /**
      * Let a person move the period lock forward — the owner only (OQ2 §49 Z-20 b)
-     * @description Task 25 / P:7886 `canLock`: the grant is the person’s, for every farm of their scope, with no end date. A delegate moves a farm’s lock forward only (PUT /v1/farm-settings/lock-date/forward); earlier or lifted stays the owner’s. An owner needs no grant (422 R-52-delegate); a deactivated person is granted nothing (422 3.2.5-inactive), though a grant can always be taken away. The same value again changes nothing (200, no journal row); a change is journalled period_lock_delegated or period_lock_undelegated, with no farm.
+     * @description Task 25 / P:7886 `canLock`: the grant is the person’s, for every farm of their scope, with no end date. A delegate moves a farm’s lock forward only (PUT /v1/farm-settings/lock-date/forward); earlier or lifted stays the owner’s. An owner needs no grant (422 R-52-delegate); a deactivated person is granted nothing (422 3.2.5-inactive), though a grant can always be taken away. The same value again changes nothing (200, no journal row); a change is journalled period_lock_delegated or period_lock_undelegated, with no farm. Granted and taken away by a caller covering every farm only: else 403, journalled forbidden_farm (audit F-04).
      */
     put: operations['UserController_setPeriodLockDelegate'];
     post?: never;
@@ -3210,7 +3210,7 @@ export interface paths {
     put?: never;
     /**
      * Deactivate an account and end its sessions
-     * @description Conditional update (3.0.4 №2): an account that is already inactive answers 409. Every live session is revoked in the same transaction (3.01 §3.1.4 №6). The last active owner cannot be deactivated: 409 LAST_OWNER (§3.2.4 №2).
+     * @description Conditional update (3.0.4 №2): an account that is already inactive answers 409. Every live session is revoked in the same transaction (3.01 §3.1.4 №6), and every live invitation or reset link retired (audit H-1: reactivated, the account is sent a new one). The last active owner, or the last active owner covering every farm, cannot be deactivated: 409 LAST_OWNER (§3.2.4 №2; audit F-04). A caller covering some farms only deactivates no user covering a farm it does not: 403 (audit F-04).
      */
     post: operations['UserController_deactivate'];
     delete?: never;
@@ -3230,7 +3230,7 @@ export interface paths {
     put?: never;
     /**
      * Reactivate a deactivated account
-     * @description Conditional update: an account that is already active answers 409.
+     * @description Conditional update: an account that is already active answers 409. A caller covering some farms only reaches no user covering a farm it does not: 403, journalled forbidden_farm (audit F-04).
      */
     post: operations['UserController_activate'];
     delete?: never;
@@ -3250,7 +3250,7 @@ export interface paths {
     put?: never;
     /**
      * Clear a running lockout
-     * @description srs §11.1 "Kilidi aç". An account that is not locked answers 409 — the lock expires on its own after fifteen minutes, so there would be nothing to clear.
+     * @description srs §11.1 "Kilidi aç". An account that is not locked answers 409 — the lock expires on its own after fifteen minutes, so there would be nothing to clear. A caller covering some farms only reaches no user covering a farm it does not: 403, journalled forbidden_farm (audit F-04).
      */
     post: operations['UserController_unlock'];
     delete?: never;
@@ -3270,7 +3270,7 @@ export interface paths {
     put?: never;
     /**
      * Mail a password-reset link to a user
-     * @description A link only. The owner never sets another account's password (§3.2.3) — an owner who could would be able to act as any user in the journal. A deactivated account is refused (§3.2.5).
+     * @description A link only. The owner never sets another account's password (§3.2.3) — an owner who could would be able to act as any user in the journal. A deactivated account is refused (§3.2.5). One link an account an interval (AUTH_RESET_RESEND_INTERVAL_SECONDS, the forgot-password rule): while its live link is younger, 429 RATE_LIMITED 3.2.4-link-interval and nothing is sent. The organisation's owner-sent account mails (invitations, resent invitations, reset links) are capped at OWNER_MAIL_LIMIT a rolling 24 hours (100): past it 429 RATE_LIMITED 3.2.5-mail-limit, nothing written. A caller covering some farms only reaches no user covering a farm it does not: 403, journalled forbidden_farm (audit F-04).
      */
     post: operations['UserController_sendResetLink'];
     delete?: never;
@@ -3290,7 +3290,7 @@ export interface paths {
     put?: never;
     /**
      * Send the invitation again
-     * @description Refused with 422 once the invitation has been accepted, and with 429 inside the resend interval (§3.2.4 №9; the interval is provisional, ACIQ C1 #2).
+     * @description Refused with 422 once the invitation has been accepted, and with 429 inside the resend interval (§3.2.4 №9; the interval is provisional, ACIQ C1 #2). The organisation's owner-sent account mails (invitations, resent invitations, reset links) are capped at OWNER_MAIL_LIMIT a rolling 24 hours (100): past it 429 RATE_LIMITED 3.2.5-mail-limit, nothing written. A caller covering some farms only reaches no user covering a farm it does not: 403, journalled forbidden_farm (audit F-04).
      */
     post: operations['UserController_resendInvite'];
     delete?: never;
@@ -3307,11 +3307,95 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * The six roles and their permission matrix, read-only
-     * @description Derived from the matrix the server enforces (4.3). An empty action list means no access. A cell marked provisional is undecided in the sources and ships narrow until it is decided. Not editable in MVP-1.
+     * The six roles and their permission matrix, as the organisation has set it
+     * @description Each cell: the actions the guard enforces (the code default, the organisation’s override, then the gates), the code default, the level, what may be set. An empty action list means no access. A cell marked provisional is undecided in the sources and ships narrow until it is decided.
      */
     get: operations['RoleController_list'];
     put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/roles/{role}/permissions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Set one role’s permission cells (NONE, VIEW, FULL; null back to the default)
+     * @description The owner, covering every farm (else 403), sets cells of one role other than the owner. An OWNER_ONLY or FIXED cell, or a level the cell does not allow, is 422 4.3-grant; a cell other than NONE that the new row’s gates would cut — its level, or for null the code default — is 422 4.3-money (Finance read first) or 4.3-parent, naming what it needs, also when the same body lowers that gate, so the same body answers the same on every send. Lowering a cell, a gate key included, is never refused; the stored cells it cuts are rewritten in the same change and journalled in the same row — cut to read and export → VIEW, emptied → NONE, or deleted when the code default gives no more than they did — so reopening the gate gives back no more than the owner set. The same cells again change nothing and write no journal row. The answer is the role’s new row; it takes effect on the next request.
+     */
+    put: operations['RoleController_setPermissions'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/custom-roles': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create a custom role over a base role
+     * @description A name (1–60 characters, one live name an organisation, i/ı/I/İ one letter: else 422 3.10.5-unique) and a base role other than the owner, fixed once created. It starts as the base role’s code default — the base role’s organisation overrides do not pass to it. At most 20 live roles an organisation (422 3.2.5-role-limit). The owner covering every farm only (else 403). Sending the same clientUuid again returns the role it created — 404 when that role has been deleted since.
+     */
+    post: operations['CustomRoleController_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/custom-roles/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete a custom role (R-33)
+     * @description Soft delete: the role leaves GET /v1/roles, its name becomes free, its cells are deleted. A role a user holds — active or not — is 422 3.2.5-role-used (DH:409): give its users another role first. Returns the role as it was deleted (200, the R-33 catalogues’ answer): its updatedAt the deletion’s, its cells as they were; each cell a line of the custom_role_deleted journal row.
+     */
+    delete: operations['CustomRoleController_remove'];
+    options?: never;
+    head?: never;
+    /**
+     * Rename a custom role
+     * @description The name only (the base role is fixed). Optimistic lock on updatedAt (409 STALE_UPDATE); a name the organisation has is 422 3.10.5-unique; a deleted role is 404.
+     */
+    patch: operations['CustomRoleController_rename'];
+    trace?: never;
+  };
+  '/v1/custom-roles/{id}/permissions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Set a custom role’s permission cells (NONE, VIEW, FULL; null back to the base role’s default)
+     * @description As PUT /v1/roles/{role}/permissions, over the custom role’s base role: an OWNER_ONLY or FIXED cell, or a level the cell does not allow, is 422 4.3-grant; a cell other than NONE that the new row’s gates would cut — its level, or for null the base role’s code default — is 422 4.3-money or 4.3-parent, also when the same body lowers that gate; lowering is never refused, and the stored cells it cuts are rewritten (VIEW / NONE) or deleted in the same change and journalled. A deleted role is 404. It takes effect on its users’ next request.
+     */
+    put: operations['CustomRoleController_setPermissions'];
     post?: never;
     delete?: never;
     options?: never;
@@ -3453,10 +3537,50 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Enter an organisation as its owner
-     * @description ADR-0016, P6 (owner answers 3b, P4 b). The token opens that organisation's own /v1 routes as its owner over every farm; every write lands in its journal as PLATFORM. Read on every request: it stops working once the administrator is deactivated or the organisation suspended. A suspended organisation cannot be entered (422).
+     * Enter an organisation as its owner — start a session
+     * @description ADR-0016, P6 (owner answers 3b, P4 b); W11 (OQ2 §49 Z-30). The token opens that organisation's own /v1 routes as its owner over every farm for the session's life: 30 minutes, extendable by 15 up to 120 from the start. mode A (audited): every change lands in the organisation's journal as the platform; a reason of at least 10 characters is required (422 platform-session-reason). mode B (silent): the changes land in the platform's own journal only (GET /v1/platform/audit). Both modes journal the start, extensions and the end in the platform's journal. One live session per administrator: another is 409 platform-session-active until it is ended — the error's details.sessionId and details.orgId name the live session, so it can be ended (POST …/{orgId}/sessions/{sessionId}/end). Read on every request: the token stops working once the session ends or expires or the administrator is deactivated. A suspended organisation is entered and changed like an active one (Z-30.3 b); its members stay out.
      */
     post: operations['PlatformOrganizationController_enter'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/platform/organizations/{orgId}/sessions/{sessionId}/extend': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Extend a session by 15 minutes
+     * @description W11 (Z-30.4). Never past 120 minutes from the start: at the ceiling 422 platform-session-cap — start a new session with a new reason. An ended or expired session is 409 (3.0.4-2); another administrator's or another organisation's session, or none, 404. Journalled in the platform's journal (imp_extend). The token does not change.
+     */
+    post: operations['PlatformOrganizationController_extendSession'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/platform/organizations/{orgId}/sessions/{sessionId}/end': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * End a session now
+     * @description W11 (Z-30.4). The token stops opening the organisation on its next request. Journalled in the platform's journal (imp_end); ending an ended session changes nothing. A session that already expired unended is closed as expired — endedAt is its expiry, end code imp_expire — and no journal row is written (W11-6). Another administrator's or another organisation's session, or none, 404.
+     */
+    post: operations['PlatformOrganizationController_endSession'];
     delete?: never;
     options?: never;
     head?: never;
@@ -3501,6 +3625,230 @@ export interface paths {
      * @description Owner answer of 2026-09-24 (a new organisation starts with 1). R-51: the limit cannot go below the active farms the organisation has — 422 with rule R-51. Journalled in that organisation as PLATFORM; asking for the current limit changes nothing.
      */
     patch: operations['PlatformOrganizationController_changeFarmLimit'];
+    trace?: never;
+  };
+  '/v1/platform/audit': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The platform's own journal, every organisation's rows, newest first
+     * @description W11 (OQ2 §49 Z-30.5 b). The session board of every entry into an organisation — imp_start (with its mode and reason), imp_extend, imp_end, in both modes — and every change made in a silent (B) session (imp_change: module, operation, entity, diff), which the organisation's own journal does not carry. Filters: orgId, platformAdminId, action, mode. The total stops counting past 10 000 (totalCapped). No export yet (W11-4).
+     */
+    get: operations['PlatformAuditController_list'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/irrigation/logs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Log an irrigation (W12, S-v1 #5)
+     * @description One parcel watered on one day for hoursMilli thousandths of an hour (1…24 000), with or without a lake. The day is not after the farm’s today (3.0.9-3); no period lock (no money). The parcel and the lake are live and active in the farm (422 3.10.5-fk, the field named). The responsible person is the named one (an active employee of the farm or an active user who works on it — 422 3.6.5-responsible) or the writer. A second fact of the same parcel and day is accepted and listed in sameDay. The same clientUuid returns the log it created.
+     */
+    post: operations['IrrigationLogController_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/irrigation/logs/{id}/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Cancel an irrigation log with a reason (DL:451)
+     * @description The log stays, struck through, and counts in no sum. A reason of 3–200 characters is required. A log already cancelled answers 409 STALE_UPDATE; a log of another farm 404.
+     */
+    post: operations['IrrigationLogController_cancel'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/irrigation/journal': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The irrigation journal (W12, S-v1 #7)
+     * @description Every water fact — an irrigation log, or a completed WATER work with its hours (fertigation) — and, struck through, the cancelled logs; day ↓ then id ↑. Filters: from, to, productId (the parcels of that product), parcelId, lakeId. 30 rows a page by default. No text search (W12-10).
+     */
+    get: operations['IrrigationJournalController_list'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/irrigation/journal/summary': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The irrigation journal’s sums (W12, P:10389)
+     * @description The facts the filter keeps — count and hours — and this calendar year’s (the farm’s today). Cancelled logs count in neither.
+     */
+    get: operations['IrrigationJournalController_summary'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/irrigation/lakes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The lakes’ water (W12, DD:70)
+     * @description Each live lake: its hours this calendar year, and the live parcels it waters — bound to it, or a fact drew from it.
+     */
+    get: operations['IrrigationJournalController_lakes'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/irrigation/parcels/{parcelId}/season-water': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * A parcel’s season water (W12, P:10695)
+     * @description The water facts of the parcel since its product’s open season began, to the farm’s today — the module’s logs too (W12-11). No open season: seasonStartOn null, zeros.
+     */
+    get: operations['IrrigationJournalController_seasonWater'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/irrigation/plans': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The irrigation schedules (W12, P:10331–10372)
+     * @description status ACTIVE (default: running — not ended, not past the last day), FINISHED (ended or expired) or ALL; productId (its parcels), from (schedules whose days reach it), to (schedules that start by it). Each row carries its state on its farm’s today — FUTURE, WAIT, DUE, DONE, EXPIRED, ENDED — the next watering day and, when a watering day passed without water (a fertigation counts), overdueSince. Start ↓, then id.
+     */
+    get: operations['IrrigationPlanController_list'];
+    put?: never;
+    /**
+     * Schedule a parcel’s irrigation (W12, S-v1 #4)
+     * @description A live, active parcel of the farm (422 3.10.5-fk) every everyDays days (1…365) for hoursMilli (1…24 000), from startOn, until endOn (not before startOn — 422 3.18-plan-days) or for good. Several schedules a parcel are allowed. There is no edit: a repeat is a new schedule. No period lock (no money). The same clientUuid returns the schedule it created. The answer carries the state on the farm’s today.
+     */
+    post: operations['IrrigationPlanController_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/irrigation/plans/{id}/end': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * End an irrigation schedule with a reason (P:10351)
+     * @description Any writer ends any schedule of the farm, on the farm’s today, with a reason of 3–200 characters; who ended it is kept on the row. A schedule already ended answers 409 STALE_UPDATE; an archived one, or one of another farm, 404.
+     */
+    post: operations['IrrigationPlanController_end'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/irrigation/plans/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete a finished irrigation schedule (DL:394)
+     * @description Only an ended schedule, or one past its last day (422 3.18-plan-finished otherwise). It leaves every list; its row, its days and the water facts stay. Returns the schedule as it was deleted.
+     */
+    delete: operations['IrrigationPlanController_remove'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/irrigation/plans/summary': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The irrigation schedules’ counts (W12)
+     * @description active (running), finished (ended or expired, not deleted), dueToday (due and not yet watered), overdue (running and late).
+     */
+    get: operations['IrrigationPlanController_summary'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   '/v1/work-entries': {
@@ -3618,9 +3966,29 @@ export interface paths {
     put?: never;
     /**
      * Complete a pending row: the evening fact («Tamamla», 3.6.4 q.1)
-     * @description One transaction, once: a PENDING row becomes COMPLETED (an observation may close PARTIAL, «Yarımçıq»). A measured task takes its quantity in thousandths of its unit — 0 is allowed, «went, no work done» (owner §16 Q5 = b), and below the norm it asks its reason (R-27); an observation — a task with no unit — takes its finding in note and no quantity. The plan’s day may not have come yet (owner §16 Q6 = b): what the completion writes carries the plan’s day. The parcel must still exist. Monthly employees who worked are named in attendeeIds (R-32). A row with a wage share is PAID (who ordered and who paid) or PAYABLE (who ordered) (R-26); the operator does not settle wages — its completion is always PAYABLE with no people, whatever it sends (R-21). A completed row’s wage share is booked as labour (capital when it plants the orchard) under its Sİ- number with its target; PAID leaves the farm’s cash box now — 409 OVERDRAFT past its balance (R-01; a day from its date to today closing below zero: 409 HARD_CAP_RETRO, OQ2 §49 Z-06). A row no longer pending answers 409 STALE_UPDATE. Any operator of the farm may complete any pending row of it (D26⑤).
+     * @description One transaction, once: a PENDING row becomes COMPLETED (an observation may close PARTIAL, «Yarımçıq»). A measured task takes its quantity in thousandths of its unit — 0 is allowed, «went, no work done» (owner §16 Q5 = b), and below the norm it asks its reason (R-27); an observation — a task with no unit — takes its finding in note and no quantity. The plan’s day may not have come yet (owner §16 Q6 = b): what the completion writes carries the plan’s day. The parcel must still exist. Monthly employees who worked are named in attendeeIds (R-32). A row with a wage share is PAID (who ordered and who paid) or PAYABLE (who ordered) (R-26); the operator does not settle wages — its completion is always PAYABLE with no people, whatever it sends (R-21). A role that reads Finance without finance:wage-payments CREATE (an override, a custom role) sending wageStatus PAID, a paidById or isCapex true answers 403 FORBIDDEN_SCOPE, journalled (W10 review S1); PAYABLE with who ordered stays open to it. A completed row’s wage share is booked as labour (capital when it plants the orchard) under its Sİ- number with its target; PAID leaves the farm’s cash box now — 409 OVERDRAFT past its balance (R-01; a day from its date to today closing below zero: 409 HARD_CAP_RETRO, OQ2 §49 Z-06). A row no longer pending answers 409 STALE_UPDATE. Any operator of the farm may complete any pending row of it (D26⑤).
      */
     post: operations['WorkEntryController_complete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/work-entries/{id}/water': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Set a completed water work’s water afterwards (W12, DD:75)
+     * @description Only a COMPLETED row whose task type is of the WATER group now (409 STALE_UPDATE for a row not completed; 422 3.6.5-water otherwise). A row with no water hours yet (completed before W12) takes them with no reason; a row that has them is corrected only with a reason of 3–200 characters (422 3.6.5-water-reason). waterLakeId is a live, active lake of the farm or null for none (422 3.10.5-fk). The row’s plan day is under the period lock (423 LOCKED, R-52). A correction raced by another answers 409. Journalled old → new with the reason; nothing else of the row changes.
+     */
+    put: operations['WorkEntryController_setWater'];
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -3755,7 +4123,7 @@ export interface paths {
     put?: never;
     /**
      * Import suppliers or customers (templates 1-techizatcilar, 2-musteriler)
-     * @description MVP-1 import (owner B4). The CSV is the template’s: UTF-8, `;` between cells, the header on the first line exactly. Every row is checked first; if any breaks a rule, all are listed (line, column, why) under 422 and nothing is written. A name the farm already has, or an earlier line has, is skipped and reported — nothing is overwritten. dryRun checks and reports without writing. One transaction; one journal row per row written. Up to the request size limit (~100 KB). Header: Ad;Növ;Telefon;Ünvan;VÖEN;Qeyd — «Növ» is the supplier’s category. A name the farm has as any type of party is skipped as EXISTS (OQ2 §49 Z-17: one name, one type).
+     * @description MVP-1 import (owner B4). The CSV is the template’s: UTF-8, `;` between cells, the header on the first line exactly. Every row is checked first; if any breaks a rule, all are listed (line, column, why) under 422 and nothing is written. A name the farm already has, or an earlier line has, is skipped and reported — nothing is overwritten. dryRun checks and reports without writing. One transaction; one journal row per row written. Up to the request size limit (~100 KB): csv at most 102400 characters (422 VALIDATION) and 20000 data rows (422 IM-format, the first line over named). Header: Ad;Növ;Telefon;Ünvan;VÖEN;Qeyd — «Növ» is the supplier’s category. A name the farm has as any type of party is skipped as EXISTS (OQ2 §49 Z-17: one name, one type).
      */
     post: operations['ImportController_parties'];
     delete?: never;
@@ -3775,7 +4143,7 @@ export interface paths {
     put?: never;
     /**
      * Import the farm’s monthly staff
-     * @description MVP-1 import (owner B4). The CSV is the template’s: UTF-8, `;` between cells, the header on the first line exactly. Every row is checked first; if any breaks a rule, all are listed (line, column, why) under 422 and nothing is written. A name the farm already has, or an earlier line has, is skipped and reported — nothing is overwritten. dryRun checks and reports without writing. One transaction; one journal row per row written. Up to the request size limit (~100 KB). Header: Ad;Soyad;Vəzifə;Maaş ₼;Ödəniş günü;Cins (Kişi/Qadın)[;İşə giriş tarixi] — the salary in manat above zero (850 or 850,50), Kişi or Qadın; the same full name is one employee. The last column is optional (W8 review M1): the hiring day YYYY-MM-DD or DD.MM.YYYY, not after the farm’s today; left out or empty — the farm’s today.
+     * @description MVP-1 import (owner B4). The CSV is the template’s: UTF-8, `;` between cells, the header on the first line exactly. Every row is checked first; if any breaks a rule, all are listed (line, column, why) under 422 and nothing is written. A name the farm already has, or an earlier line has, is skipped and reported — nothing is overwritten. dryRun checks and reports without writing. One transaction; one journal row per row written. Up to the request size limit (~100 KB): csv at most 102400 characters (422 VALIDATION) and 20000 data rows (422 IM-format, the first line over named). Header: Ad;Soyad;Vəzifə;Maaş ₼;Ödəniş günü;Cins (Kişi/Qadın)[;İşə giriş tarixi] — the salary in manat above zero (850 or 850,50), Kişi or Qadın; the same full name is one employee. The last column is optional (W8 review M1): the hiring day YYYY-MM-DD or DD.MM.YYYY, not after the farm’s today; left out or empty — the farm’s today.
      */
     post: operations['ImportController_employees'];
     delete?: never;
@@ -3795,7 +4163,7 @@ export interface paths {
     put?: never;
     /**
      * Import what each supplier, customer or landowner owed when the farm started
-     * @description MVP-1 import (owner B4). The CSV is the template’s: UTF-8, `;` between cells, the header on the first line exactly. Every row is checked first; if any breaks a rule, all are listed (line, column, why) under 422 and nothing is written. A name the farm already has, or an earlier line has, is skipped and reported — nothing is overwritten. dryRun checks and reports without writing. One transaction; one journal row per row written. Up to the request size limit (~100 KB). Header: Tərəf;Növ (Təchizatçı/Müştəri/Torpaq sahibi);Məbləğ ₼;Tarix;Qeyd — the party by its name and type (Təchizatçı, Müştəri or Torpaq sahibi), imported first; a supplier’s or landowner’s amount is what the farm owes it (PAYABLE), a customer’s what it owes the farm (RECEIVABLE); the day YYYY-MM-DD or DD.MM.YYYY, not after today, not in the closed period. One live opening a farm × party × direction (OQ2 §49 Y12): a party that holds one its way is skipped. 409 DUPLICATE when another import or the form gave one of the parties its opening meanwhile.
+     * @description MVP-1 import (owner B4). The CSV is the template’s: UTF-8, `;` between cells, the header on the first line exactly. Every row is checked first; if any breaks a rule, all are listed (line, column, why) under 422 and nothing is written. A name the farm already has, or an earlier line has, is skipped and reported — nothing is overwritten. dryRun checks and reports without writing. One transaction; one journal row per row written. Up to the request size limit (~100 KB): csv at most 102400 characters (422 VALIDATION) and 20000 data rows (422 IM-format, the first line over named). Header: Tərəf;Növ (Təchizatçı/Müştəri/Torpaq sahibi);Məbləğ ₼;Tarix;Qeyd — the party by its name and type (Təchizatçı, Müştəri or Torpaq sahibi), imported first; a supplier’s or landowner’s amount is what the farm owes it (PAYABLE), a customer’s what it owes the farm (RECEIVABLE); the day YYYY-MM-DD or DD.MM.YYYY, not after today, not in the closed period. One live opening a farm × party × direction (OQ2 §49 Y12): a party that holds one its way is skipped. 409 DUPLICATE when another import or the form gave one of the parties its opening meanwhile.
      */
     post: operations['ImportController_openingBalances'];
     delete?: never;
@@ -3815,7 +4183,7 @@ export interface paths {
     put?: never;
     /**
      * Import what the warehouse held when the farm started — «Anbar ilkin qalığı» (OQ2 §49 Y12)
-     * @description MVP-1 import (owner B4). The CSV is the template’s: UTF-8, `;` between cells, the header on the first line exactly. Every row is checked first; if any breaks a rule, all are listed (line, column, why) under 422 and nothing is written. A name the farm already has, or an earlier line has, is skipped and reported — nothing is overwritten. dryRun checks and reports without writing. One transaction; one journal row per row written. Up to the request size limit (~100 KB). Header: Material;Miqdar;Qiymət (₼/vahid);Qeyd — a live material of the catalogue by its name, a quantity in its own unit (three decimals), a price in manat a unit or empty (unpriced, priced later). Each row is a batch dated today and first in FIFO; no purchase, cash, debt or expense. A row whose material, quantity and price an opening batch already carries is skipped. Owner and manager (Materials CREATE; the prototype gives the import to roles that see money). Today in the closed period: 423 LOCKED.
+     * @description MVP-1 import (owner B4). The CSV is the template’s: UTF-8, `;` between cells, the header on the first line exactly. Every row is checked first; if any breaks a rule, all are listed (line, column, why) under 422 and nothing is written. A name the farm already has, or an earlier line has, is skipped and reported — nothing is overwritten. dryRun checks and reports without writing. One transaction; one journal row per row written. Up to the request size limit (~100 KB): csv at most 102400 characters (422 VALIDATION) and 20000 data rows (422 IM-format, the first line over named). Header: Material;Miqdar;Qiymət (₼/vahid);Qeyd — a live material of the catalogue by its name, a quantity in its own unit (three decimals), a price in manat a unit or empty (unpriced, priced later). Each row is a batch dated today and first in FIFO; no purchase, cash, debt or expense. A row whose material, quantity and price an opening batch already carries is skipped. Owner and manager (Materials CREATE; the prototype gives the import to roles that see money). Today in the closed period: 423 LOCKED.
      */
     post: operations['ImportController_openingStock'];
     delete?: never;
@@ -3997,7 +4365,7 @@ export interface paths {
     };
     /**
      * The latest field-work rows (3.14)
-     * @description The journal’s newest rows in its own order — newest day, newer plan, the plan’s rows in turn — cancelled ones too; for `all` every farm’s mixed. Date, task, parcel, status and the row’s farm; no money. limit 1–20, default 5.
+     * @description The journal’s newest rows in its own order — newest day, newer plan, the plan’s rows in turn — cancelled ones too; for `all` every farm’s mixed. Date, task, parcel, status and the row’s farm; no money. limit 1–20, default 5. A reader whose row does not read field work answers 403 FORBIDDEN_SCOPE, journalled (W10 review S3).
      */
     get: operations['DashboardController_recentOperations'];
     put?: never;
@@ -4120,6 +4488,11 @@ export interface components {
       /** @description Checked against the password policy before the token is examined, so a rejected password answers 422 rather than consuming the link. */
       password: string;
     };
+    MeCustomRoleResponseDTO: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
     /** @enum {string} */
     UserRole: 'OWNER' | 'ACCOUNTANT' | 'MANAGER' | 'AGRONOMIST' | 'OPERATOR' | 'VIEWER';
     /** @enum {string} */
@@ -4129,6 +4502,58 @@ export interface components {
       id: string;
       name: string;
       status: components['schemas']['FarmStatus'];
+    };
+    /** @enum {string} */
+    PermissionSubject:
+      | 'dashboard'
+      | 'land'
+      | 'plantings'
+      | 'field-work'
+      | 'materials'
+      | 'finance'
+      | 'agronomy'
+      | 'machinery'
+      | 'registry'
+      | 'alerts'
+      | 'audit'
+      | 'irrigation'
+      | 'registry:users'
+      | 'registry:parties'
+      | 'registry:employees'
+      | 'registry:worker-categories'
+      | 'registry:task-types'
+      | 'registry:units'
+      | 'registry:varieties'
+      | 'registry:fin-categories'
+      | 'registry:products'
+      | 'registry:lakes'
+      | 'registry:loss-reasons'
+      | 'registry:materials'
+      | 'field-work:attendance'
+      | 'field-work:attendance-days'
+      | 'field-work:attendance-approval'
+      | 'field-work:phi-resolution'
+      | 'field-work:wage-rates'
+      | 'land:parcel-list'
+      | 'settings:farm'
+      | 'settings:period-lock'
+      | 'settings:initial-investment'
+      | 'settings:salary-start'
+      | 'settings:pay-schedules'
+      | 'finance:wage-payments'
+      | 'finance:seasons'
+      | 'finance:salaries'
+      | 'finance:cash-permissions'
+      | 'finance:shipments'
+      | 'finance:salary-amounts'
+      | 'agronomy:execution'
+      | 'machinery:machine-list'
+      | 'machinery:fuel-tank-list';
+    /** @enum {string} */
+    Action: 'read' | 'create' | 'update' | 'void' | 'export';
+    MePermissionResponseDTO: {
+      subject: components['schemas']['PermissionSubject'];
+      actions: components['schemas']['Action'][];
     };
     MeResponseDTO: {
       /** Format: uuid */
@@ -4143,11 +4568,15 @@ export interface components {
       role: components['schemas']['UserRole'];
       /** @description OQ2 §49 Z-20 b: the owner lets the caller move the period lock forward (PUT /v1/farm-settings/lock-date/forward) — the client shows that button. An owner always may; this is false on one. */
       periodLockDelegate: boolean;
+      /** @description W10 T-10.2b: the custom role the caller holds — its base role is `role`, its cells are `permissions` — else null. */
+      customRole: components['schemas']['MeCustomRoleResponseDTO'] | null;
       /** @description True when the user covers every farm; farmIds is then empty. */
       allFarms: boolean;
       farmIds: string[];
       /** @description Every farm the caller can open — all of the organisation’s farms when allFarms is true, archived ones included — newest first, as GET /v1/farms orders them. The farm picker of a role that cannot read GET /v1/farms (owner 2026-10-05). */
       farms: components['schemas']['MeFarmResponseDTO'][];
+      /** @description W10 T-10.1d (DH:409): the caller’s effective permission row — its role’s code default, the organisation’s overrides and the gates applied, exactly what the guard enforces on this request; every subject, an empty list meaning no access. The client draws the navigation from it. */
+      permissions: components['schemas']['MePermissionResponseDTO'][];
     };
     FarmResponseDTO: {
       /** Format: uuid */
@@ -4217,8 +4646,24 @@ export interface components {
       /** @example Bulaq + yağış */
       source: string | null;
       status: components['schemas']['LakeStatus'];
-      /** @description False: kept for history, offered to no new parcel (R-25). */
+      /** @description False: archived — kept for history, offered to no new parcel, log or fertigation (R-25). */
       active: boolean;
+      /** @description W12: thousandths of a m³, typed or computed from dimensions. */
+      volumeMilli: number | null;
+      dimensions: components['schemas']['LakeDimensionsDTO'] | null;
+      note: string | null;
+      archiveReason: string | null;
+      archivedAt: string | null;
+      /** @description Who archived it; null for the platform’s administrator (W11-9). */
+      archivedById: string | null;
+    };
+    LakeDimensionsDTO: {
+      /** @example 5000 */
+      widthCm: number;
+      /** @example 4000 */
+      lengthCm: number;
+      /** @example 300 */
+      depthCm: number;
     };
     CreateLakeRequestDTO: {
       /**
@@ -4242,6 +4687,15 @@ export interface components {
       source?: string;
       /** @default ACTIVE */
       status: components['schemas']['LakeStatus'];
+      /**
+       * Format: int64
+       * @description W12 T-12.2: the volume in thousandths of a m³ (12 500 m³ = 12 500 000). Or dimensions — not both (422 3.3.5-lake-volume).
+       * @example 12500000
+       */
+      volumeMilli?: number;
+      /** @description W12 T-12.2: the volume is computed from them in SQL, half up to the litre. */
+      dimensions?: components['schemas']['LakeDimensionsDTO'];
+      note?: string;
     };
     UpdateLakeRequestDTO: {
       /**
@@ -4260,8 +4714,16 @@ export interface components {
       /** @description An empty string clears it. */
       source?: string;
       status?: components['schemas']['LakeStatus'];
-      /** @description false takes the lake out of new parcels only (R-25). */
+      /** @description W12 T-12.2 (S-v1 #8, DD:76): false archives the lake — archiveReason required — and true restores it; either needs the lake cell’s delete letter (the owner by default; others 403). An archived lake stays on its parcels and in their history and is offered to no new parcel, log or fertigation (R-25). */
       active?: boolean;
+      /** @description Required with active: false. */
+      archiveReason?: string;
+      /** @description Thousandths of a m³; replaces the dimensions. null clears the volume. */
+      volumeMilli?: number | null;
+      /** @description Replaces a typed volume; null clears both. */
+      dimensions?: components['schemas']['LakeDimensionsDTO'] | null;
+      /** @description An empty string clears it. */
+      note?: string;
     };
     ParcelRowGroupResponseDTO: {
       /** @example 15 */
@@ -4861,7 +5323,7 @@ export interface components {
       /** @description false is refused on a CHEMICAL task type (422 3.10.5-work-group, details.field needsMaterial). */
       needsMaterial?: boolean;
       /**
-       * @description W8 T-8.5a. Refused on a base task type (422 3.10.5-system) unless it is the stored one. On the row after the change, CHEMICAL with the material gate off and WATER or CHEMICAL with no unit answer 422 3.10.5-work-group — details.field the sent needsMaterial or unitId that breaks it, else workGroup; the gate is never switched on for you.
+       * @description W8 T-8.5a. Refused on a base task type (422 3.10.5-system) unless it is the stored one. On the row after the change, CHEMICAL with the material gate off and WATER or CHEMICAL with no unit answer 422 3.10.5-work-group — details.field the sent needsMaterial or unitId that breaks it, else workGroup; the gate is never switched on for you. W12 review R4-3 (W12-17): WATER → another group is refused while completed work of the type carries water hours (422 3.10.5-water-facts, details.field workGroup); moving into WATER is free.
        * @enum {string}
        */
       workGroup?: 'GENERAL' | 'WATER' | 'CHEMICAL';
@@ -4984,9 +5446,9 @@ export interface components {
       name: string;
       /** @description Fixed once created (3.10.4 rule 5). */
       payType: components['schemas']['WorkerPayType'];
-      /** @description Qəpik per day, the men’s rate; required for a day-paid category (422, rule 3.10.5-rate). */
+      /** @description Qəpik per day, the men’s rate; required for a day-paid category (422, rule 3.10.5-rate). At most SALARY_LIMIT (100 000 000 qəpik; audit F-05). */
       rate?: number | null;
-      /** @description Qəpik per day for women; needs a rate to fall back to (422, rule 3.10.5-rate). */
+      /** @description Qəpik per day for women; needs a rate to fall back to (422, rule 3.10.5-rate). At most SALARY_LIMIT (audit F-05). */
       rateFemale?: number | null;
       /** @description T-8.3a: a day-paid category’s own pay schedule — every N days from a first day, or weekdays; null or left out: the farm’s general schedule. Only the role that writes the farm’s settings (the owner, W8-49) gives one (403 3.10.5-pay-schedule); a monthly category, both schedules, N without its first day, or a first day out of bounds answer 422 3.10.5-pay-schedule. */
       paySchedule?:
@@ -5006,7 +5468,7 @@ export interface components {
       name?: string;
       /** @description A different value than the stored one answers 422 (rule 3.10.4-5). */
       payType?: components['schemas']['WorkerPayType'];
-      /** @description Qəpik per day; checked with the stored pay type and women’s rate (422, rule 3.10.5-rate). */
+      /** @description Qəpik per day; checked with the stored pay type and women’s rate (422, rule 3.10.5-rate). At most SALARY_LIMIT (100 000 000 qəpik; audit F-05). */
       rate?: number | null;
       rateFemale?: number | null;
       /** @description false takes the category out of new crews only (R-25). */
@@ -8925,9 +9387,10 @@ export interface components {
       ownerPartyId: string | null;
       /** @description The landowner’s name, as the registry has it now. */
       ownerName: string | null;
-      /** @description Qəpik per hectare per year. */
-      leaseFee: number | null;
-      leasePay: ('ANNUAL' | 'QUARTERLY') | null;
+      /** @description Qəpik per hectare per year. Absent for a role with no Finance read (#24). */
+      leaseFee?: number | null;
+      /** @description Absent for a role with no Finance read (#24). */
+      leasePay?: ('ANNUAL' | 'QUARTERLY') | null;
       contractNo: string | null;
       leaseStart: string | null;
       leaseEnd: string | null;
@@ -9538,6 +10001,8 @@ export interface components {
       allFarms: boolean;
       /** @description OQ2 §49 Z-20 b: the owner lets this person move the period lock forward on the farms of their scope (PUT /v1/farm-settings/lock-date/forward). Always false on an owner, who always may. */
       periodLockDelegate: boolean;
+      /** @description W10 T-10.2b: the organisation’s custom role the user holds (its base role is `role`), else null. */
+      customRoleId: string | null;
       /** @description Derived from active, lockedUntil and whether a password is set — never stored. */
       status: components['schemas']['UserStatus'];
       lockedUntil?: string | null;
@@ -9579,6 +10044,8 @@ export interface components {
        */
       email: string;
       role: components['schemas']['UserRole'];
+      /** @description W10 T-10.2b: one of the organisation’s live custom roles (else 422 3.10.5-fk), whose base role is `role` (else 422 3.2.5-custom-role). The user’s permissions are then the custom role’s. */
+      customRoleId?: string | null;
       /** @description Required: an account with no scope sees nothing. */
       scope: components['schemas']['FarmScopeDTO'];
     };
@@ -9590,6 +10057,8 @@ export interface components {
       updatedAt: string;
       name?: string;
       role?: components['schemas']['UserRole'];
+      /** @description W10 T-10.2b: one of the organisation’s live custom roles (else 422 3.10.5-fk), whose base role is the user’s role after this change (else 422 3.2.5-custom-role); null takes it away. Left out keeps it — unless `role` changes, which takes it away. */
+      customRoleId?: string | null;
       /** @description Left out keeps the scope; null is refused (422 VALIDATION). */
       scope?: components['schemas']['FarmScopeDTO'];
     };
@@ -9608,65 +10077,93 @@ export interface components {
       /** @description true lets the person move every farm’s lock in their scope forward (never back); false takes it away. */
       enabled: boolean;
     };
+    CustomRoleRefResponseDTO: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+      /**
+       * Format: date-time
+       * @description For PATCH /v1/custom-roles/{id} (3.0.4).
+       */
+      updatedAt: string;
+    };
     /**
-     * @description A navigation module, or a registry tab that 4.3 gives a row of its own.
+     * @description OWNER_ONLY: the owner’s alone, never granted. FIXED: every role reads it, not set per role. GRANTABLE: set per role.
      * @enum {string}
      */
-    PermissionSubject:
-      | 'dashboard'
-      | 'land'
-      | 'plantings'
-      | 'field-work'
-      | 'materials'
-      | 'finance'
-      | 'agronomy'
-      | 'machinery'
-      | 'registry'
-      | 'alerts'
-      | 'audit'
-      | 'registry:users'
-      | 'registry:parties'
-      | 'registry:employees'
-      | 'registry:worker-categories'
-      | 'registry:task-types'
-      | 'registry:units'
-      | 'registry:varieties'
-      | 'registry:fin-categories'
-      | 'registry:products'
-      | 'registry:lakes'
-      | 'registry:loss-reasons'
-      | 'registry:materials'
-      | 'field-work:attendance'
-      | 'field-work:attendance-days'
-      | 'field-work:attendance-approval'
-      | 'field-work:phi-resolution'
-      | 'land:parcel-list'
-      | 'settings:farm'
-      | 'settings:period-lock'
-      | 'settings:initial-investment'
-      | 'settings:salary-start'
-      | 'settings:pay-schedules'
-      | 'finance:wage-payments'
-      | 'finance:seasons'
-      | 'finance:salaries'
-      | 'finance:cash-permissions'
-      | 'finance:shipments'
-      | 'finance:salary-amounts'
-      | 'agronomy:execution'
-      | 'machinery:machine-list'
-      | 'machinery:fuel-tank-list';
-    /** @enum {string} */
-    Action: 'read' | 'create' | 'update' | 'void' | 'export';
+    GrantKind: 'OWNER_ONLY' | 'FIXED' | 'GRANTABLE';
     RolePermissionResponseDTO: {
       /** @description A navigation module, or a registry tab that 4.3 gives a row of its own. */
       subject: components['schemas']['PermissionSubject'];
+      /** @description The navigation module the cell belongs to (its subject’s prefix); null for the farm settings’ cells. */
+      module:
+        | (
+            | 'dashboard'
+            | 'land'
+            | 'plantings'
+            | 'field-work'
+            | 'materials'
+            | 'finance'
+            | 'agronomy'
+            | 'machinery'
+            | 'registry'
+            | 'alerts'
+            | 'audit'
+            | 'irrigation'
+          )
+        | null;
       actions: components['schemas']['Action'][];
-      /** @description True where the sources leave the cell undecided: the actions shown are the narrow value that ships until it is decided, not a product decision. */
+      /** @description The code default of the role’s cell, before the organisation’s overrides and the gates. */
+      defaultActions: ('read' | 'create' | 'update' | 'void' | 'export')[];
+      /** @description The level the effective actions are — FULL (the owner’s cell), VIEW (its read and export), NONE — or null when they are none of the three (a code default between them). */
+      level: ('NONE' | 'VIEW' | 'FULL') | null;
+      /** @description True when the organisation’s owner has set this cell for the role (a row, whether or not a gate then cut it). */
+      overridden: boolean;
+      /** @description The levels the owner may set this cell to; empty for the owner’s column and for an OWNER_ONLY or FIXED cell. */
+      levels: ('NONE' | 'VIEW' | 'FULL')[];
+      /** @description OWNER_ONLY: the owner’s alone, never granted. FIXED: every role reads it, not set per role. GRANTABLE: set per role. */
+      grant: components['schemas']['GrantKind'];
+      /** @description Why the effective actions are narrower than the cell’s level: MONEY (no Finance read), PARENT (no read of the parent cell); null when nothing cut it. */
+      gatedBy: ('PARENT' | 'MONEY') | null;
+      /** @description True where the sources leave the cell undecided and the organisation has not set it: the actions shown are the narrow code default that ships until it is decided, not a product decision. A cell the owner set (overridden) is never provisional. */
       provisional: boolean;
     };
     RoleResponseDTO: {
+      /** @description The role; for a custom role, its base role. */
       role: components['schemas']['UserRole'];
+      /** @description W10 T-10.2b: the custom role this row is (its cells its own, over its base role’s code default); null for the six roles. */
+      customRole: components['schemas']['CustomRoleRefResponseDTO'] | null;
       permissions: components['schemas']['RolePermissionResponseDTO'][];
+    };
+    RolePermissionCellDTO: {
+      subject: components['schemas']['PermissionSubject'];
+      /** @description null: back to the code default. */
+      level: ('NONE' | 'VIEW' | 'FULL') | null;
+    };
+    SetRolePermissionsRequestDTO: {
+      cells: components['schemas']['RolePermissionCellDTO'][];
+    };
+    CreateCustomRoleRequestDTO: {
+      /**
+       * Format: uuid
+       * @description The retry key (3.0.5): the same key again answers the role it created.
+       */
+      clientUuid: string;
+      /** @description Trimmed; one live name an organisation, compared as the catalogues compare (i/ı/I/İ one letter). */
+      name: string;
+      /**
+       * @description The role whose code default the custom role starts from and whose rules bind it; fixed once created.
+       * @enum {string}
+       */
+      baseRole: 'ACCOUNTANT' | 'MANAGER' | 'AGRONOMIST' | 'OPERATOR' | 'VIEWER';
+    };
+    UpdateCustomRoleRequestDTO: {
+      /**
+       * Format: date-time
+       * @description The updatedAt the client read (3.0.4). A stale value answers 409 STALE_UPDATE and changes nothing.
+       */
+      updatedAt: string;
+      name: string;
     };
     PlatformSessionResponseDTO: {
       /** @description Bearer token for /v1/platform requests; refused everywhere else. */
@@ -9788,14 +10285,46 @@ export interface components {
       /** @description Refusal rows only. */
       rule: string | null;
     };
+    /** @enum {string} */
+    ImpersonationMode: 'A' | 'B';
     OrganizationSessionResponseDTO: {
-      /** @description Bearer token for this organisation's own /v1 routes, as its owner over every farm; refused at /v1/platform. */
+      /** @description Bearer token for this organisation's own /v1 routes, as its owner over every farm; refused at /v1/platform. Valid while its session is live. */
       accessToken: string;
       /**
-       * @description Seconds until the token expires.
-       * @example 3600
+       * @description Seconds until the session expires, unless extended.
+       * @example 1800
        */
       expiresIn: number;
+      /**
+       * Format: uuid
+       * @description For POST …/sessions/{sessionId}/extend and …/end.
+       */
+      sessionId: string;
+      mode: components['schemas']['ImpersonationMode'];
+      /** Format: date-time */
+      expiresAt: string;
+    };
+    StartPlatformSessionRequestDTO: {
+      /** @description A — audited: every change lands in the organisation's own journal as the platform («Shoomla dəstək»). B — silent: the customer sees nothing; the changes land in the platform's journal only. */
+      mode: components['schemas']['ImpersonationMode'];
+      /** @description Required for A — at least 10 characters after trimming (422 rule platform-session-reason); optional for B. */
+      reason?: string;
+    };
+    PlatformSessionStateResponseDTO: {
+      /** Format: uuid */
+      sessionId: string;
+      /** Format: uuid */
+      orgId: string;
+      mode: components['schemas']['ImpersonationMode'];
+      /** Format: date-time */
+      startedAt: string;
+      /**
+       * Format: date-time
+       * @description When the session stops opening the organisation; at most 120 minutes after startedAt.
+       */
+      expiresAt: string;
+      /** @description Null while the session has not been ended. */
+      endedAt: string | null;
     };
     OrganizationStatusResponseDTO: {
       /** Format: uuid */
@@ -9812,6 +10341,282 @@ export interface components {
     };
     ChangeOrganizationFarmLimitRequestDTO: {
       farmLimit: number;
+    };
+    /** @enum {string} */
+    PlatformAuditAction: 'imp_start' | 'imp_extend' | 'imp_end' | 'imp_change';
+    PlatformAuditLogEntryResponseDTO: {
+      /** Format: uuid */
+      id: string;
+      /** Format: date-time */
+      occurredAt: string;
+      /** Format: uuid */
+      platformAdminId: string;
+      /** @description The name the administrator has now. */
+      platformAdminName: string;
+      sessionId: string | null;
+      orgId: string | null;
+      action: components['schemas']['PlatformAuditAction'];
+      mode: ('A' | 'B') | null;
+      /** @description imp_change rows: the module the change was made in. */
+      sourceModule: string | null;
+      /** @description imp_change rows: the operation, as the organisation’s journal would name it. */
+      operation: string | null;
+      sourceEntityId: string | null;
+      farmId: string | null;
+      diff:
+        | {
+            field: string;
+            old: unknown;
+            new: unknown;
+          }[]
+        | null;
+      /** @description imp_start: the reason the session was opened with. */
+      reason: string | null;
+      docNo: string | null;
+      /** @description A silent session’s refusal rows only. */
+      errorCode: string | null;
+      /** @description A silent session’s refusal rows only. */
+      rule: string | null;
+    };
+    /** @enum {string} */
+    IrrigationFactSource: 'LOG' | 'WORK';
+    SameDayFactDTO: {
+      source: components['schemas']['IrrigationFactSource'];
+      /** @description A field-work row’s number; null for a log. */
+      docNo: string | null;
+      hoursMilli: number;
+    };
+    IrrigationLogResponseDTO: {
+      /** Format: uuid */
+      id: string;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      /** Format: uuid */
+      farmId: string;
+      /** Format: uuid */
+      parcelId: string;
+      /** @description The parcel’s number when the log was written. */
+      parcelNo: number | null;
+      /** Format: date */
+      irrigatedOn: string;
+      /** @description Thousandths of an hour. */
+      hoursMilli: number;
+      lakeId: string | null;
+      responsibleUserId: string | null;
+      responsibleEmployeeId: string | null;
+      note: string | null;
+      /** @description Who wrote it; null for the platform’s administrator (W11-9). */
+      createdById: string | null;
+      cancelledAt: string | null;
+      /** @description Who cancelled it; null for the platform’s administrator (W11-9). */
+      cancelledById: string | null;
+      cancelReason: string | null;
+      /** @description DL:454: the other facts of this parcel on this day (a double entry is marked, not refused). */
+      sameDay: components['schemas']['SameDayFactDTO'][];
+    };
+    CreateIrrigationLogRequestDTO: {
+      /**
+       * Format: uuid
+       * @description Retry key (3.0.5): sending it again returns the log it created.
+       */
+      clientUuid: string;
+      /** Format: uuid */
+      farmId: string;
+      /**
+       * Format: uuid
+       * @description A live, active parcel of the farm.
+       */
+      parcelId: string;
+      /**
+       * Format: date
+       * @description Not after the farm’s today (3.0.9-3); no earlier bound and no period lock (W12-9).
+       * @example 2026-11-20
+       */
+      irrigatedOn: string;
+      /**
+       * @description Thousandths of an hour: 1.5 h = 1500 (K-04); at most 24 h (W12-2).
+       * @example 1500
+       */
+      hoursMilli: number;
+      /**
+       * Format: uuid
+       * @description A live, active (not archived) lake of the farm; absent: no lake.
+       */
+      lakeId?: string;
+      /**
+       * Format: uuid
+       * @description A live, active employee of the farm or an active user who works on it (a work plan’s rule). Absent: the writer — the platform’s administrator must name one.
+       */
+      responsibleId?: string;
+      note?: string;
+    };
+    CancelIrrigationLogRequestDTO: {
+      /**
+       * Format: uuid
+       * @description The log’s farm; a log of another farm answers 404.
+       */
+      farmId: string;
+      /** @example Səhv kvartal yazılıb */
+      reason: string;
+    };
+    IrrigationJournalRowDTO: {
+      source: components['schemas']['IrrigationFactSource'];
+      /**
+       * Format: uuid
+       * @description The log’s id, or the work row’s.
+       */
+      id: string;
+      /** Format: uuid */
+      farmId: string;
+      /**
+       * Format: date
+       * @description The log’s day, or the work plan’s.
+       */
+      day: string;
+      /** Format: uuid */
+      parcelId: string;
+      /** @description The parcel’s number when the fact was written. */
+      parcelNo: number | null;
+      lakeId: string | null;
+      /** @description Thousandths of an hour. */
+      hoursMilli: number;
+      /** @description The responsible user, if a user. */
+      responsibleUserId: string | null;
+      /** @description The responsible employee, if an employee. */
+      responsibleEmployeeId: string | null;
+      /** @description A work’s document number (Sİ-); null for a log. */
+      docNo: string | null;
+      /** @description A work’s task type; null for a log. */
+      taskTypeId: string | null;
+      note: string | null;
+      /** @description A cancelled log: when; it counts in no sum. */
+      cancelledAt: string | null;
+      cancelReason: string | null;
+    };
+    WaterSumDTO: {
+      count: number;
+      /** @description Thousandths of an hour. */
+      hoursMilli: number;
+    };
+    WaterYearSumDTO: {
+      count: number;
+      /** @description Thousandths of an hour. */
+      hoursMilli: number;
+      /** @description The calendar year of the farm’s today; for all, of the latest farm’s today (the dashboard’s Db1). The sums count each farm’s own year. Null with no farm. */
+      year: number | null;
+    };
+    IrrigationJournalSummaryDTO: {
+      /** @description The facts the filter keeps. */
+      filtered: components['schemas']['WaterSumDTO'];
+      /** @description This calendar year’s facts (the farm’s today), the filter’s parcel, lake and product kept, its days not. */
+      year: components['schemas']['WaterYearSumDTO'];
+    };
+    LakeWaterDTO: {
+      /** Format: uuid */
+      lakeId: string;
+      /** @description This calendar year’s hours drawn from the lake, thousandths. */
+      yearHoursMilli: number;
+      /** @description The live parcels it waters: bound to it, or a fact drew from it. */
+      parcelIds: string[];
+    };
+    SeasonWaterDTO: {
+      /** @description The open season’s first day; null: no open season. */
+      seasonStartOn: string | null;
+      count: number;
+      /** @description Thousandths of an hour since the season began, to the farm’s today. */
+      hoursMilli: number;
+    };
+    /** @enum {string} */
+    IrrigationPlanStatus: 'ACTIVE' | 'ENDED';
+    /**
+     * @description On the farm’s today (P:10331–10335).
+     * @enum {string}
+     */
+    IrrigationPlanState: 'FUTURE' | 'WAIT' | 'DUE' | 'DONE' | 'EXPIRED' | 'ENDED';
+    IrrigationPlanResponseDTO: {
+      /** Format: uuid */
+      id: string;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+      /** Format: uuid */
+      farmId: string;
+      /** Format: uuid */
+      parcelId: string;
+      parcelNo: number | null;
+      everyDays: number;
+      /** @description Thousandths of an hour. */
+      hoursMilli: number;
+      /** Format: date */
+      startOn: string;
+      endOn: string | null;
+      note: string | null;
+      status: components['schemas']['IrrigationPlanStatus'];
+      /** @description On the farm’s today (P:10331–10335). */
+      state: components['schemas']['IrrigationPlanState'];
+      /** @description The next watering day; null when ended or past its last day. */
+      nextOn: string | null;
+      /** @description The missed day the parcel has had no water since (DL:457 — a fertigation counts); null: on time. */
+      overdueSince: string | null;
+      /** @description Who wrote it; null for the platform’s administrator. */
+      createdById: string | null;
+      endedOn: string | null;
+      endedAt: string | null;
+      endedById: string | null;
+      endReason: string | null;
+    };
+    CreateIrrigationPlanRequestDTO: {
+      /**
+       * Format: uuid
+       * @description Retry key (3.0.5): sending it again returns the schedule it created.
+       */
+      clientUuid: string;
+      /** Format: uuid */
+      farmId: string;
+      /**
+       * Format: uuid
+       * @description A live, active parcel of the farm (422 3.10.5-fk). Several schedules a parcel are allowed (W12-7).
+       */
+      parcelId: string;
+      /** @description Every N days (W12-2). */
+      everyDays: number;
+      /** @description Thousandths of an hour. */
+      hoursMilli: number;
+      /**
+       * Format: date
+       * @description The first day; any day, past or future.
+       */
+      startOn: string;
+      /**
+       * Format: date
+       * @description The last day, not before startOn (422 3.18-plan-days); left out: for good.
+       */
+      endOn?: string;
+      note?: string;
+    };
+    EndIrrigationPlanRequestDTO: {
+      /**
+       * Format: uuid
+       * @description The schedule’s farm; one of another farm answers 404.
+       */
+      farmId: string;
+      /** @example Mövsüm bitdi */
+      reason: string;
+    };
+    /** @enum {string} */
+    IrrigationPlanFilter: 'ACTIVE' | 'FINISHED' | 'ALL';
+    IrrigationPlanSummaryDTO: {
+      /** @description Running: not ended, not past the last day. */
+      active: number;
+      /** @description Ended, or past the last day; not archived. */
+      finished: number;
+      /** @description Due today and not yet watered. */
+      dueToday: number;
+      /** @description Running and overdue. */
+      overdue: number;
     };
     BelowNormResponseDTO: {
       reason: string;
@@ -10026,6 +10831,10 @@ export interface components {
       driverWage?: number | null;
       /** @description The engine hours of this work in thousandths, written at completion (M-8); the machine’s counter adds them. */
       machineHoursMilli: number | null;
+      /** @description W12 T-12.4: a WATER work’s hours of water in thousandths, written at completion; null otherwise. */
+      waterHoursMilli: number | null;
+      /** @description W12 T-12.4: the lake the water came from; null with hours = no lake (a tank, a canal). */
+      waterLakeId: string | null;
       /** @description W8 T-8.2: the plan’s pay mode (P:13970). */
       payMode: components['schemas']['WorkPayMode'];
       /** @description W8 T-8.2c «Məsul şəxs» of the row’s plan; null on a plan written before it was asked. */
@@ -10235,6 +11044,10 @@ export interface components {
       driverWage?: number | null;
       /** @description The engine hours of this work in thousandths, written at completion (M-8); the machine’s counter adds them. */
       machineHoursMilli: number | null;
+      /** @description W12 T-12.4: a WATER work’s hours of water in thousandths, written at completion; null otherwise. */
+      waterHoursMilli: number | null;
+      /** @description W12 T-12.4: the lake the water came from; null with hours = no lake (a tank, a canal). */
+      waterLakeId: string | null;
       /** @description W8 T-8.2: the plan’s pay mode (P:13970). */
       payMode: components['schemas']['WorkPayMode'];
       /** @description W8 T-8.2c «Məsul şəxs» of the row’s plan; null on a plan written before it was asked. */
@@ -10340,7 +11153,7 @@ export interface components {
       gender?: components['schemas']['Gender'];
       /**
        * Format: int64
-       * @description Qəpik per head per day, typed over the category’s rate (3.6.4 q.6) — only by a role that reads finance; the operator gets 422 3.6.4-rate (owner 2026-10-01). Omitted is the category’s rate.
+       * @description Qəpik per head per day, at most SALARY_LIMIT (100 000 000; audit F-05), typed over the category’s rate (3.6.4 q.6) — only by a role with the field-work:wage-rates cell (W10 T-10.5: the owner and the manager by default, any role the owner opens it to); else 422 3.6.4-rate. A rate away from the category’s is journalled listed → typed (rateOverrides). Omitted is the category’s rate.
        */
       rate?: number;
     };
@@ -10430,7 +11243,7 @@ export interface components {
        * @default DAILY
        */
       payMode: components['schemas']['WorkPayMode'];
-      /** @description W8 T-8.2 (P:13970–13978, P:14210): a PIECE plan’s rates, one line for each task type its rows name — none missing, none extra, none twice (422 3.6.5-piece-rate) — sent by a role that reads finance. The operator sends none (422 3.6.4-rate, W8-4): each task’s remembered rate and unit apply, and a task with none is 422 3.6.5-piece-rate. An observation is not paid by the work (422). A DAILY plan sends none (422). A new plan remembers each typed rate and unit on its task type (journalled there) for the next plan. */
+      /** @description W8 T-8.2 (P:13970–13978, P:14210): a PIECE plan’s rates, one line for each task type its rows name — none missing, none extra, none twice (422 3.6.5-piece-rate) — sent by a role with the field-work:wage-rates cell (W10 T-10.5). A role without it sends none (422 3.6.4-rate, W8-4): each task’s remembered rate and unit apply, and a task with none is 422 3.6.5-piece-rate. An observation is not paid by the work (422). A DAILY plan sends none (422). A new plan remembers each typed rate and unit on its task type (journalled there) for the next plan — when the role may edit task types. */
       pieceRates?: components['schemas']['PieceRateDTO'][];
       /**
        * @description W8 T-8.5c «adam-gün» (P:7523–7529): inside the N2 gate (today and the 3 days before, a farm that keeps attendance), when this plan’s day-paid heads with the farm’s other live plans of the day (a row not cancelled; completed and piece-paid plans count) exceed those who came of a category, why — else 422 3.6.5-day-over, details {field: dayOverReason, items: [{categoryId, used, need, came}]}. Trimmed; when needed, 5–200 characters (code points: an emoji is one, or two with its variation selector), else 422 3.6.5-day-over, details {field: dayOverReason, min, max}; kept with the plan (dayOver). Sent when not needed: neither refused nor kept.
@@ -10566,6 +11379,10 @@ export interface components {
        * @description «Bu işdə neçə saat» (M-8): the machine’s engine hours in thousandths (1.5 h = 1500), 0…24 000 — only on a row that has a machine, else 422 3.12.5-hours. Optional; the counter adds it.
        */
       machineHoursMilli?: number;
+      /** @description W12 T-12.4 (P:15219): a WATER work’s hours of water in thousandths (1.5 h = 1500), 1…24 000 — required on a work of the WATER group (422 3.6.5-water), refused on any other. */
+      waterHoursMilli?: number;
+      /** @description W12 T-12.4 (P:15155, W12-1): the lake the water came from — a live, active lake of the farm (422 3.10.5-fk), or null for none (a tank, a canal). The key is required on a WATER work (422 3.6.5-water) and refused on any other. */
+      waterLakeId?: string | null;
       /** @description W8 T-8.2d (P:14965): on a row paid by the tree, the rows the crew worked — inside the parcel, not overlapping (422 3.6.5-rows), inside the row’s target rows when it has them (422 3.6.5-rows, details.rowRanges), and as many as the fact’s rows (422 3.6.5-piece-rows, details.factRows); the trees on them are counted from the parcel’s geometry. Left out: the row’s own target rows — only when the fact counts them all; otherwise name the rows, or count the trees by hand (422 3.6.5-piece-rows) — or, with no target, the fact’s rows × the parcel’s trees per row (pieceEstimated). Only on a row paid by the tree with a fact above 0 (422 3.6.5-piece-rate otherwise). */
       pieceRowRanges?: components['schemas']['WorkRowRangeDTO'][];
       /**
@@ -10577,6 +11394,19 @@ export interface components {
       pieceSplit?: components['schemas']['PieceSplitLineDTO'][];
       /** @description F-7: the fuel the machine took, out of one tank — only on a row that has a machine (else 422 3.12.5-hours). Written in the same transaction as a YN- issue to the row’s machine on the plan’s day, its parcel the row’s, its driver the machine’s; no more than the tank holds (409 STOCK_INSUFFICIENT R-47 — nothing is written, the row stays pending), not before the tank’s latest count (422 R-47-cutoff), not on a plan whose day has not come (422 3.0.9-3 — a row may be completed early, but without fuel). It is crop cost: in a closed season it needs lateReason. Left out means no fuel; null is refused (422 VALIDATION). */
       fuel?: components['schemas']['CompletionFuelDTO'];
+    };
+    PutWorkEntryWaterRequestDTO: {
+      /**
+       * Format: uuid
+       * @description The row’s farm; a row of another farm answers 404.
+       */
+      farmId: string;
+      /** @description Thousandths of an hour. */
+      waterHoursMilli: number;
+      /** @description A live, active lake of the farm, or null for none (a tank, a canal) — sent either way. */
+      waterLakeId: string | null;
+      /** @description Required when the row already has water hours (a correction); none for a first fact. */
+      reason?: string;
     };
     ResolvePhiRequestDTO: {
       /**
@@ -10660,7 +11490,7 @@ export interface components {
        * @description The farm the rows are written to.
        */
       farmId: string;
-      /** @description The template’s CSV: UTF-8, `;` between cells, the template’s header on the first line. */
+      /** @description The template’s CSV: UTF-8, `;` between cells, the template’s header on the first line. At most 20000 data rows (422 IM-format). */
       csv: string;
       /**
        * @description Check every row and report what would happen, writing nothing. Null is refused.
@@ -10679,7 +11509,7 @@ export interface components {
        * @description The farm the rows are written to.
        */
       farmId: string;
-      /** @description The template’s CSV: UTF-8, `;` between cells, the template’s header on the first line. */
+      /** @description The template’s CSV: UTF-8, `;` between cells, the template’s header on the first line. At most 20000 data rows (422 IM-format). */
       csv: string;
       /**
        * @description Check every row and report what would happen, writing nothing. Null is refused.
@@ -10780,9 +11610,12 @@ export interface components {
         | 'fuel_count_shortage_streak'
         | 'fuel_norm_exceeded'
         | 'fuel_recount_due'
-        | 'period_lock_changed';
+        | 'period_lock_changed'
+        | 'irrigation_due_today'
+        | 'irrigation_overdue'
+        | 'irrigation_plan_ended_by_other';
       /** @enum {string} */
-      category: 'FINANCE' | 'FIELD' | 'LAND' | 'STOCK' | 'MACHINERY';
+      category: 'FINANCE' | 'FIELD' | 'LAND' | 'STOCK' | 'MACHINERY' | 'IRRIGATION';
       /** @enum {string} */
       severity: 'RED' | 'AMBER';
       /** Format: uuid */
@@ -10795,13 +11628,13 @@ export interface components {
       saleId: string | null;
       /** @description The work row’s Sİ- number; phi_sold, shipment_open_long: the sale’s GS- number. */
       docNo: string | null;
-      /** @description The work row’s plan day; attendance_*: the attendance day; phi_sold, shipment_open_long: the sale’s day. */
+      /** @description The work row’s plan day; attendance_*: the attendance day; phi_sold, shipment_open_long: the sale’s day; irrigation_due_today: today; irrigation_overdue: the watering day missed; irrigation_plan_ended_by_other: the day it was ended. */
       businessDate: string | null;
       /** @description debt_*: the earliest due day among the party’s open debts on that side. salary_pending: the earliest pay day of the month’s salaries — the next month’s, clamped to its length; null when none of them has a pay day. */
       dueDate: string | null;
       /** @description salary_pending: the month (YYYY-MM) whose salaries wait to be booked. */
       salaryMonth: string | null;
-      /** @description debt_*: days past dueDate, the most of any open debt (R-28); 0 when due today (D-19). shipment_open_long: days past the reminder threshold (age − threshold, ≥ 1). salary_pending: days past dueDate, 0 on it (then AMBER; RED past it); null before it or without one. */
+      /** @description debt_*: days past dueDate, the most of any open debt (R-28); 0 when due today (D-19). shipment_open_long: days past the reminder threshold (age − threshold, ≥ 1). salary_pending: days past dueDate, 0 on it (then AMBER; RED past it); null before it or without one. irrigation_overdue: days since the watering day missed (≥ 1). */
       overdueDays: number | null;
       /** @description debt_* (qəpik): in — what is open on the party’s credit sales; out — the party’s balance, all the farm owes it. salary_pending: the month’s card salaries summed. */
       amountOpen: number | null;
@@ -10811,7 +11644,7 @@ export interface components {
       varietyId: string | null;
       /** @description sales_exceed_harvest: harvested − sold, below zero. */
       balanceGram: number | null;
-      /** @description The parcel: a work row’s, phi_window’s and the REI windows’, a lease’s, rows_unplanted’s. */
+      /** @description The parcel: a work row’s, phi_window’s and the REI windows’, a lease’s, rows_unplanted’s, an irrigation schedule’s. */
       parcelId: string | null;
       /** @description phi_window: the first day the parcel is safe to harvest; rei_hand_window / rei_machine_window / wash_window: the first day hand work, machine work or rain-type irrigation is safe there. */
       safeOn: string | null;
@@ -10847,13 +11680,13 @@ export interface components {
       countedMilli: number | null;
       /** @description fuel_norm_exceeded: litres over the hours. */
       litresMilli: number | null;
-      /** @description fuel_norm_exceeded: the hours. */
+      /** @description fuel_norm_exceeded: the hours; irrigation_due_today, irrigation_overdue: the schedule’s hours a watering. */
       hoursMilli: number | null;
       /** @description fuel_norm_exceeded: the norm, litres an hour (thousandths). */
       normMilli: number | null;
       /** @description salary_pending: the employees whose month waits; payday_missing: how many have no pay day. shipment_open_long: how many shipments the row stands for — 1 for one sale; past three a farm, one row for them all (P:14715), with no docNo, partyId or sale, businessDate the oldest sale’s day and overdueDays the most days past a threshold. */
       count: number | null;
-      /** @description period_lock_changed: the delegate who moved the lock (owner only). */
+      /** @description period_lock_changed: the delegate who moved the lock (owner only); irrigation_plan_ended_by_other: who ended the schedule. */
       userId: string | null;
       /** @description period_lock_changed: the lock before the move; null when there was none. */
       lockDateOld: string | null;
@@ -10861,6 +11694,8 @@ export interface components {
       lockDateNew: string | null;
       /** @description period_lock_changed: when — what PUT /v1/farm-settings/lock-notice sends back to clear it («Gördüm»). */
       noticeAt: string | null;
+      /** @description irrigation_*: the irrigation schedule. */
+      planId: string | null;
     };
     AlertCategoryCountsDTO: {
       /** @description Category FINANCE. */
@@ -10873,6 +11708,8 @@ export interface components {
       stock: number;
       /** @description Category MACHINERY. */
       machinery: number;
+      /** @description Category IRRIGATION (W12). */
+      irrigation: number;
     };
     AlertSeverityCountsDTO: {
       /** @description Severity RED. */
@@ -16957,6 +17794,15 @@ export interface operations {
       };
       /** @description code: NOT_FOUND */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: DUPLICATE */
+      409: {
         headers: {
           [name: string]: unknown;
         };
@@ -26704,6 +27550,15 @@ export interface operations {
           'application/json': components['schemas']['ApiErrorEnvelope'];
         };
       };
+      /** @description code: RATE_LIMITED */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
       /** @description code: INTERNAL */
       500: {
         headers: {
@@ -27424,6 +28279,15 @@ export interface operations {
           'application/json': components['schemas']['ApiErrorEnvelope'];
         };
       };
+      /** @description code: RATE_LIMITED */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
       /** @description code: INTERNAL */
       500: {
         headers: {
@@ -27544,6 +28408,365 @@ export interface operations {
       };
       /** @description code: FORBIDDEN_SCOPE */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: INTERNAL */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+    };
+  };
+  RoleController_setPermissions: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        role: components['schemas']['UserRole'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SetRolePermissionsRequestDTO'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['RoleResponseDTO'];
+            meta: components['schemas']['ApiMeta'];
+          };
+        };
+      };
+      /** @description code: UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: FORBIDDEN_SCOPE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: VALIDATION */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: INTERNAL */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+    };
+  };
+  CustomRoleController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateCustomRoleRequestDTO'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['RoleResponseDTO'];
+            meta: components['schemas']['ApiMeta'];
+          };
+        };
+      };
+      /** @description code: UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: FORBIDDEN_SCOPE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: VALIDATION */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: INTERNAL */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+    };
+  };
+  CustomRoleController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['RoleResponseDTO'];
+            meta: components['schemas']['ApiMeta'];
+          };
+        };
+      };
+      /** @description code: UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: FORBIDDEN_SCOPE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: VALIDATION */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: INTERNAL */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+    };
+  };
+  CustomRoleController_rename: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateCustomRoleRequestDTO'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['RoleResponseDTO'];
+            meta: components['schemas']['ApiMeta'];
+          };
+        };
+      };
+      /** @description code: UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: FORBIDDEN_SCOPE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: STALE_UPDATE */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: VALIDATION */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: INTERNAL */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+    };
+  };
+  CustomRoleController_setPermissions: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SetRolePermissionsRequestDTO'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['RoleResponseDTO'];
+            meta: components['schemas']['ApiMeta'];
+          };
+        };
+      };
+      /** @description code: UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: FORBIDDEN_SCOPE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: VALIDATION */
+      422: {
         headers: {
           [name: string]: unknown;
         };
@@ -27966,7 +29189,11 @@ export interface operations {
       };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StartPlatformSessionRequestDTO'];
+      };
+    };
     responses: {
       200: {
         headers: {
@@ -27975,6 +29202,146 @@ export interface operations {
         content: {
           'application/json': {
             data: components['schemas']['OrganizationSessionResponseDTO'];
+            meta: components['schemas']['ApiMeta'];
+          };
+        };
+      };
+      /** @description code: UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: OVERLAP_CONFLICT */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: VALIDATION */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: INTERNAL */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+    };
+  };
+  PlatformOrganizationController_extendSession: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        orgId: string;
+        sessionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['PlatformSessionStateResponseDTO'];
+            meta: components['schemas']['ApiMeta'];
+          };
+        };
+      };
+      /** @description code: UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: STALE_UPDATE */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: VALIDATION */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: INTERNAL */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+    };
+  };
+  PlatformOrganizationController_endSession: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        orgId: string;
+        sessionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['PlatformSessionStateResponseDTO'];
             meta: components['schemas']['ApiMeta'];
           };
         };
@@ -28109,6 +29476,897 @@ export interface operations {
       };
       /** @description code: UNAUTHORIZED */
       401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: VALIDATION */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: INTERNAL */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+    };
+  };
+  PlatformAuditController_list: {
+    parameters: {
+      query?: {
+        page?: number;
+        /** @description Above the cap the request is refused, not trimmed. */
+        limit?: number;
+        /** @description One organisation's rows. */
+        orgId?: string;
+        /** @description One administrator's rows. */
+        platformAdminId?: string;
+        action?: components['schemas']['PlatformAuditAction'];
+        /** @description B — the silent sessions only. */
+        mode?: components['schemas']['ImpersonationMode'];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['PlatformAuditLogEntryResponseDTO'][];
+            meta: components['schemas']['ApiPaginatedMeta'];
+          };
+        };
+      };
+      /** @description code: UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: VALIDATION */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: INTERNAL */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+    };
+  };
+  IrrigationLogController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateIrrigationLogRequestDTO'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['IrrigationLogResponseDTO'];
+            meta: components['schemas']['ApiMeta'];
+          };
+        };
+      };
+      /** @description code: UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: FORBIDDEN_SCOPE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: VALIDATION */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: INTERNAL */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+    };
+  };
+  IrrigationLogController_cancel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CancelIrrigationLogRequestDTO'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['IrrigationLogResponseDTO'];
+            meta: components['schemas']['ApiMeta'];
+          };
+        };
+      };
+      /** @description code: UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: FORBIDDEN_SCOPE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: STALE_UPDATE */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: VALIDATION */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: INTERNAL */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+    };
+  };
+  IrrigationJournalController_list: {
+    parameters: {
+      query: {
+        /** @description One farm, or `all`: every farm you cover (an archived farm too — its money and signals do not go away). */
+        farmId: string & (string | 'all');
+        /** @description The first day, inclusive. */
+        from?: string;
+        /** @description The last day, inclusive. */
+        to?: string;
+        /** @description «Meyvə bağı»: the parcels of this product. */
+        productId?: string;
+        parcelId?: string;
+        /** @description The facts that drew from this lake. */
+        lakeId?: string;
+        page?: number;
+        /** @description Above the cap the request is refused, not trimmed. */
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['IrrigationJournalRowDTO'][];
+            meta: components['schemas']['ApiPaginatedMeta'];
+          };
+        };
+      };
+      /** @description code: UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: FORBIDDEN_SCOPE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: VALIDATION */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: INTERNAL */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+    };
+  };
+  IrrigationJournalController_summary: {
+    parameters: {
+      query: {
+        /** @description One farm, or `all`: every farm you cover (an archived farm too — its money and signals do not go away). */
+        farmId: string & (string | 'all');
+        /** @description The first day, inclusive. */
+        from?: string;
+        /** @description The last day, inclusive. */
+        to?: string;
+        /** @description «Meyvə bağı»: the parcels of this product. */
+        productId?: string;
+        parcelId?: string;
+        /** @description The facts that drew from this lake. */
+        lakeId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['IrrigationJournalSummaryDTO'];
+            meta: components['schemas']['ApiMeta'];
+          };
+        };
+      };
+      /** @description code: UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: FORBIDDEN_SCOPE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: VALIDATION */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: INTERNAL */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+    };
+  };
+  IrrigationJournalController_lakes: {
+    parameters: {
+      query: {
+        /** @description One farm, or `all`: every farm you cover (an archived farm too — its money and signals do not go away). */
+        farmId: string & (string | 'all');
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['LakeWaterDTO'][];
+            meta: components['schemas']['ApiMeta'];
+          };
+        };
+      };
+      /** @description code: UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: FORBIDDEN_SCOPE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: VALIDATION */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: INTERNAL */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+    };
+  };
+  IrrigationJournalController_seasonWater: {
+    parameters: {
+      query: {
+        /** @description A row of any other farm answers 404. */
+        farmId: string;
+      };
+      header?: never;
+      path: {
+        parcelId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['SeasonWaterDTO'];
+            meta: components['schemas']['ApiMeta'];
+          };
+        };
+      };
+      /** @description code: UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: FORBIDDEN_SCOPE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: VALIDATION */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: INTERNAL */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+    };
+  };
+  IrrigationPlanController_list: {
+    parameters: {
+      query: {
+        /** @description One farm, or `all`: every farm you cover (an archived farm too — its money and signals do not go away). */
+        farmId: string & (string | 'all');
+        /** @description ACTIVE: running (default, DL:394); FINISHED: ended or past its last day; ALL. */
+        status?: components['schemas']['IrrigationPlanFilter'];
+        /** @description The schedules of this product’s parcels. */
+        productId?: string;
+        /** @description Schedules whose days reach this day or later (end_on ≥ from, or none). */
+        from?: string;
+        /** @description Schedules that start on this day or earlier. */
+        to?: string;
+        page?: number;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['IrrigationPlanResponseDTO'][];
+            meta: components['schemas']['ApiPaginatedMeta'];
+          };
+        };
+      };
+      /** @description code: UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: FORBIDDEN_SCOPE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: VALIDATION */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: INTERNAL */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+    };
+  };
+  IrrigationPlanController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateIrrigationPlanRequestDTO'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['IrrigationPlanResponseDTO'];
+            meta: components['schemas']['ApiMeta'];
+          };
+        };
+      };
+      /** @description code: UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: FORBIDDEN_SCOPE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: VALIDATION */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: INTERNAL */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+    };
+  };
+  IrrigationPlanController_end: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['EndIrrigationPlanRequestDTO'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['IrrigationPlanResponseDTO'];
+            meta: components['schemas']['ApiMeta'];
+          };
+        };
+      };
+      /** @description code: UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: FORBIDDEN_SCOPE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: STALE_UPDATE */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: VALIDATION */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: INTERNAL */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+    };
+  };
+  IrrigationPlanController_remove: {
+    parameters: {
+      query: {
+        /** @description A row of any other farm answers 404. */
+        farmId: string;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['IrrigationPlanResponseDTO'];
+            meta: components['schemas']['ApiMeta'];
+          };
+        };
+      };
+      /** @description code: UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: FORBIDDEN_SCOPE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: VALIDATION */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: INTERNAL */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+    };
+  };
+  IrrigationPlanController_summary: {
+    parameters: {
+      query: {
+        /** @description One farm, or `all`: every farm you cover (an archived farm too — its money and signals do not go away). */
+        farmId: string & (string | 'all');
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['IrrigationPlanSummaryDTO'];
+            meta: components['schemas']['ApiMeta'];
+          };
+        };
+      };
+      /** @description code: UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: FORBIDDEN_SCOPE */
+      403: {
         headers: {
           [name: string]: unknown;
         };
@@ -28661,6 +30919,97 @@ export interface operations {
         };
       };
       /** @description code: STALE_UPDATE | OVERDRAFT | HARD_CAP_RETRO */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: VALIDATION */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: LOCKED */
+      423: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: INTERNAL */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+    };
+  };
+  WorkEntryController_setWater: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PutWorkEntryWaterRequestDTO'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: components['schemas']['WorkEntryDetailResponseDTO'];
+            meta: components['schemas']['ApiMeta'];
+          };
+        };
+      };
+      /** @description code: UNAUTHORIZED */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: FORBIDDEN_SCOPE */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorEnvelope'];
+        };
+      };
+      /** @description code: STALE_UPDATE */
       409: {
         headers: {
           [name: string]: unknown;
@@ -29741,7 +32090,7 @@ export interface operations {
         /** @description Above the cap the request is refused, not trimmed. */
         limit?: number;
         /** @description Keep one category; the others are not counted in meta.total either. */
-        category?: 'FINANCE' | 'FIELD' | 'LAND' | 'STOCK' | 'MACHINERY';
+        category?: 'FINANCE' | 'FIELD' | 'LAND' | 'STOCK' | 'MACHINERY' | 'IRRIGATION';
       };
       header?: never;
       path?: never;

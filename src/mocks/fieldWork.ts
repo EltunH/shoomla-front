@@ -158,7 +158,8 @@ export type WorkEntryRecord = {
     amount: number | null;
     financeDocNo: string | null;
   } | null;
-  water: { lakeId: string | null; lakeName: string | null; hoursMilli: number } | null;
+  /** The water fact of a WATER line (served as `waterHoursMilli` / `waterLakeId`); null lake = none. */
+  water: { lakeId: string | null; hoursMilli: number } | null;
 };
 type WorkEntry = WorkEntryRecord;
 
@@ -1021,7 +1022,7 @@ export function seedWorkEntries(): StoredWorkEntry[] {
       planText: 'Damcı suvarma',
       status: 'COMPLETED',
       actualMilli: 60_000,
-      water: { lakeId: 'lake-f1-1', lakeName: 'Göl №1', hoursMilli: 4_000 },
+      water: { lakeId: 'lake-f1-1', hoursMilli: 4_000 },
       // B19a B-6: the wage was booked twice and one record cancelled (prototype Sİ-092); MS-037 stays live.
       voidedWage: { docNo: 'MS-061', voidReason: 'Təkrar yazılıb' },
     }),

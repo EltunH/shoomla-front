@@ -256,6 +256,8 @@ const rowDto = (patch: Partial<Row> = {}): Row => ({
   implementId: null,
   driverId: null,
   machineHoursMilli: null,
+  waterHoursMilli: null,
+  waterLakeId: null,
   payMode: 'DAILY',
   responsible: { kind: 'USER', id: 'u-owner' },
   pieceUnit: null,

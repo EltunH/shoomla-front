@@ -236,18 +236,6 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'the created roles of the organisation with their user count (RE3, owner Q482 a): BR-10 (AN-310)',
   },
   {
-    op: 'POST /v1/custom-roles',
-    kind: 'route',
-    slice: 'pending',
-    note: '«Yeni rol» (RE3, owner Q458 b, P:16591-16592): BR-10 (AN-310)',
-  },
-  {
-    op: 'DELETE /v1/custom-roles/{id}',
-    kind: 'route',
-    slice: 'pending',
-    note: '«Rolu sil» of an unused created role (RE3, Müzakirə 1d, owner Q485 c): BR-10 (AN-310)',
-  },
-  {
     op: 'POST /v1/roles/copy',
     kind: 'route',
     slice: 'pending',
@@ -305,12 +293,6 @@ export const contractDrift: readonly ContractDrift[] = [
     kind: 'route',
     slice: 'pending',
     note: 'the merged kvartal timeline (BW8e1, AN-183): BR-39',
-  },
-  {
-    op: 'GET /v1/lakes/options',
-    kind: 'route',
-    slice: 'pending',
-    note: 'the lakes of the field-work water fact; the backend closes lakes to the Operator (AN-69, Q527 a): BR-45',
   },
   {
     op: 'GET /v1/parcels/{id}/field-materials',
@@ -441,12 +423,6 @@ export const contractDrift: readonly ContractDrift[] = [
     kind: 'route',
     slice: 'pending',
     note: 'the journal import «köhnə qeyd» (BW8g4, AN-201, owner Q160 b): a dry run per row, the write all or nothing; a refused dry run shows its error in the modal and nothing is written: BR-49',
-  },
-  {
-    op: 'PUT /v1/work-entries/{id}/water',
-    kind: 'route',
-    slice: 'pending',
-    note: 'the water fact of a completed irrigation line (BW8g4, AN-68): the completer’s first fact right after «Tamamla» (owner Q538 a), a correction by the Sahib / Menecer with a reason (Q30 b); a refused write leaves the line completed «Su yazılmayıb»: BR-45',
   },
   {
     op: 'GET /v1/materials/field',

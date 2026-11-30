@@ -31,16 +31,23 @@ type LakeDto = ApiSchemas['LakeResponseDTO'];
 // The backend's lake row parses: every key it sends fits the schema, none the schema requires is missing.
 expectTypeOf<LakeDto>().toExtend<z.input<typeof lakeSchema>>();
 
+// FX2: the six W12 lake-card keys of backend cdf4568 (C 2.10).
 const LAKE_KEYS = [
   'active',
+  'archiveReason',
+  'archivedAt',
+  'archivedById',
   'capacity',
   'createdAt',
+  'dimensions',
   'farmId',
   'id',
   'name',
+  'note',
   'source',
   'status',
   'updatedAt',
+  'volumeMilli',
 ];
 const lakeDto = (id: string, name: string, active = true): LakeDto => ({
   id,
@@ -52,6 +59,12 @@ const lakeDto = (id: string, name: string, active = true): LakeDto => ({
   source: null,
   status: 'ACTIVE',
   active,
+  volumeMilli: null,
+  dimensions: null,
+  note: null,
+  archiveReason: null,
+  archivedAt: null,
+  archivedById: null,
 });
 
 /** Switches a seed lake off for this test (`LAKES[].archived` is the mock's switched-off lake). */
@@ -210,7 +223,8 @@ describe('E4-1 .. E4-3 lakes', () => {
   });
 });
 
-test('E4-4 the Aqronom reads the lakes, the detail, the tenure and the schedule on the mock; no `/parties` read', async () => {
+// FX2 (backend cdf4568, C 2.1): tenure money is the finance read's; the Aqronom gets no fee and reads no schedule.
+test('E4-4 the Aqronom reads the lakes, the detail and the tenure without its money; no schedule, no `/parties` read', async () => {
   const parties = recordRequests('GET', '/v1/parties');
   openList('aqronom@shoomla.az');
   expect(await screen.findByText('Göl №1')).toBeInTheDocument();
@@ -221,23 +235,24 @@ test('E4-4 the Aqronom reads the lakes, the detail, the tenure and the schedule 
   await waitFor(async () =>
     expect(await cell('Mülkiyyət')).toHaveTextContent('İcarə — Quba Bələdiyyəsi'),
   );
-  await waitFor(() => expect(schedule).toHaveLength(1));
-  expect(await cell('İcarə şərtləri')).toHaveTextContent(/illik/);
+  expect(await cell('İcarə şərtləri')).toHaveTextContent(/^müqavilə: /);
+  expect(schedule).toEqual([]);
   expect(parties).toEqual([]);
 });
 
 describe('E4-5 .. E4-8 other modules’ routes', () => {
-  test('E4-5 irrigation completion still reads `/lakes/options`; a 404 shows the error and no longer holds «Tamamla» (Q584 a)', async () => {
-    expect(contractDrift.find((entry) => entry.op === 'GET /v1/lakes/options')?.slice).toBe(
-      'pending',
+  // FX2 (B §3.4, owner Q587 a): the options are the land read `GET /v1/lakes?active=true`; a failed read holds «Tamamla».
+  test('E4-5 irrigation completion reads `GET /v1/lakes?active=true`; a 404 shows the error and holds «Tamamla» (Q587 a)', async () => {
+    expect(contractDrift.find((entry) => entry.op === 'GET /v1/lakes/options')).toBeUndefined();
+    expect((await call('operator@shoomla.az', 'GET', '/lakes?farmId=f1&active=true')).status).toBe(
+      200,
     );
-    expect((await call('operator@shoomla.az', 'GET', '/lakes/options?farmId=f1')).status).toBe(200);
     server.use(
-      http.get(`${v1}/lakes/options`, () =>
+      http.get(`${v1}/lakes`, () =>
         HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'none' } }, { status: 404 }),
       ),
     );
-    const reads = recordRequests('GET', '/v1/lakes/options');
+    const reads = recordRequests('GET', /\/v1\/lakes$/);
     signInAs('sahib@shoomla.az');
     const { user } = renderApp(MODULE_PATHS.fieldWork);
     await screen.findByRole('heading', { name: t('fieldWork.journal.title') });
@@ -246,18 +261,20 @@ describe('E4-5 .. E4-8 other modules’ routes', () => {
     const row = (await screen.findByText('Sİ-016')).closest('tr')!;
     await user.click(within(row).getByRole('button', { name: t('fieldWork.journal.complete') }));
     const dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
-    await waitFor(() => expect(reads.length).toBeGreaterThan(0));
-    expect(new URL(reads[0]!).searchParams.get('farmId')).toBe('f1');
+    await waitFor(() =>
+      expect(reads.some((url) => new URL(url).searchParams.get('active') === 'true')).toBe(true),
+    );
+    expect(reads.every((url) => new URL(url).searchParams.get('farmId') === 'f1')).toBe(true);
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
       t('common.states.errorTitle'),
     );
     expect(
       within(dialog).getByRole('combobox', { name: t('fieldWork.water.lake') }),
     ).toBeDisabled();
-    // Owner Q584 a (BW8g4, was Q582 a): the completion goes, the water write is skipped.
+    // Owner Q587 a (replaces Q584 a): the lake is part of the fact, so «Tamamla» waits for the lakes.
     expect(
       within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') }),
-    ).toBeEnabled();
+    ).toBeDisabled();
   });
 
   test('E4-6 the Ziyan «Material» picker of a kvartal still reads `/parcels/{id}/field-materials`', async () => {
@@ -388,7 +405,6 @@ describe('E4-9 .. E4-10 rights', () => {
 test('E4-11 no drift entry is tagged BW8e; the land routes the backend lacks are `pending`', () => {
   expect(contractDrift.filter((entry) => entry.slice === 'BW8e')).toEqual([]);
   for (const op of [
-    'GET /v1/lakes/options',
     'GET /v1/parcels/{id}',
     'GET /v1/parcels/{id}/field-materials',
     'GET /v1/parcels/{id}/field-records',

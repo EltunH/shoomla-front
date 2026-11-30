@@ -1,10 +1,11 @@
 // Group BW8g, sub-slice BW8g4 (docs/inventory/drafts/bw8g-field-work-attendance.md «BW8g4», rows G4-1 .. G4-16): the
 // PHI mark, the water fact, the cancel, the machinery options, the journal import and the rights move to the backend
 // contract (api/openapi.json at 82533ed). The PHI lot is marked by `POST …/phi-resolution {farmId, reason}` and taken
-// back by `POST …/phi-reopen {farmId}` (the PUT / DELETE are gone); the water write and the import stay called
-// (`pending`, BR-45, BR-49), the completer's first water fact included (owner Q538 a, Q30 b); the machine and tank
-// options are paged (`MachineOptionResponseDTO` + `GET /v1/machine-types`, `FuelTankOptionResponseDTO`); the lake
-// options leave out an archived lake; a failed lake read no longer holds «Tamamla» back (owner Q584).
+// back by `POST …/phi-reopen {farmId}` (the PUT / DELETE are gone); the import stays called (`pending`, BR-49); the
+// water fact moved inside the completion and `PUT …/water` is the Sahib / Menecer correction (FX2: owner Q538 b, Q30 b,
+// backend cdf4568); the machine and tank options are paged (`MachineOptionResponseDTO` + `GET /v1/machine-types`,
+// `FuelTankOptionResponseDTO`); the lake options (`GET /v1/lakes?active=true`) leave out an archived lake; a failed lake
+// read holds «Tamamla» (owner Q587 a, replaces Q584 a).
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
@@ -113,6 +114,8 @@ const rowDto = (patch: Partial<Row> = {}): Row => ({
   driverId: null,
   driverWage: null,
   machineHoursMilli: null,
+  waterHoursMilli: null,
+  waterLakeId: null,
   payMode: 'DAILY',
   responsible: null,
   pieceUnit: null,
@@ -473,11 +476,13 @@ describe('G4-1 .. G4-6 PHI mark', () => {
   });
 });
 
-describe('G4-7 water fact (`pending` BR-45)', () => {
-  test('G4-7: the water write stays called (`pending`); a 404 toasts and leaves the detail unchanged', async () => {
+// G4-7 and the lakes rows flipped in FX2 (owner Q538 b, Q587 a, Q30 b; backend cdf4568): `PUT …/water` is in the
+// contract with `waterHoursMilli` / `waterLakeId`, the fact goes inside the completion, the options are `GET /v1/lakes`.
+describe('G4-7 water fact (backend `PUT …/water`, Q30 b)', () => {
+  test('G4-7: the detail write is no drift any more; a 404 toasts and leaves the detail unchanged', async () => {
     expect(
       contractDrift.find((entry) => entry.op === 'PUT /v1/work-entries/{id}/water'),
-    ).toMatchObject({ kind: 'route', slice: 'pending' });
+    ).toBeUndefined();
     const puts = bodiesOf('PUT', /\/work-entries\/we-13\/water$/);
     server.use(
       http.put(`${v1}/work-entries/:id/water`, () => errorOf(404, 'NOT_FOUND', 'not-found')),
@@ -492,74 +497,44 @@ describe('G4-7 water fact (`pending` BR-45)', () => {
     expect(await screen.findByText(t('common.errors.notFound'))).toBeInTheDocument();
     await waitFor(() =>
       expect(puts.map((item) => item.body)).toEqual([
-        { farmId: 'f1', lakeId: 'lake-f1-1', hoursMilli: 3_000 },
+        { farmId: 'f1', waterLakeId: 'lake-f1-1', waterHoursMilli: 3_000 },
       ]),
     );
     expect(within(detail).getByText(/Su yazılmayıb/)).toBeInTheDocument();
     expect(db.workEntries.find((entry) => entry.id === 'we-13')?.water).toBeNull();
   });
 
-  test('G4-7 waterDue: the Operator writes the first fact of the line it completed; a second write is refused', async () => {
-    const completed = await call('operator@shoomla.az', 'POST', '/work-entries/we-11/complete', {
-      farmId: 'f1',
-      actualMilli: 10_000,
-      attendeeIds: [],
-    });
-    expect([completed.status, completed.json?.error]).toEqual([200, undefined]);
-    const first = await call('operator@shoomla.az', 'PUT', '/work-entries/we-11/water', {
-      farmId: 'f1',
-      lakeId: 'lake-f1-1',
-      hoursMilli: 4_000,
-    });
-    expect(first.status).toBe(200);
-    expect(db.workEntries.find((entry) => entry.id === 'we-11')?.water).toMatchObject({
-      lakeId: 'lake-f1-1',
-      hoursMilli: 4_000,
-    });
-    const correction = await call('operator@shoomla.az', 'PUT', '/work-entries/we-11/water', {
-      farmId: 'f1',
-      lakeId: 'lake-f1-1',
-      hoursMilli: 5_000,
-      reason: 'Saat səhv yazılıb',
-    });
-    expect([correction.status, correction.json?.error?.code]).toEqual([403, 'FORBIDDEN_SCOPE']);
-  });
-
-  test('G4-7 waterDue: the Operator cannot write the first fact of a line it did not complete (Q30 b)', async () => {
+  test('G4-7: the Operator writes no fact through `PUT …/water`, a first one included (Q30 b)', async () => {
     const response = await call('operator@shoomla.az', 'PUT', '/work-entries/we-13/water', {
       farmId: 'f1',
-      lakeId: 'lake-f1-1',
-      hoursMilli: 3_000,
+      waterLakeId: 'lake-f1-1',
+      waterHoursMilli: 3_000,
     });
     expect([response.status, response.json?.error?.code]).toEqual([403, 'FORBIDDEN_SCOPE']);
     expect(db.workEntries.find((entry) => entry.id === 'we-13')?.water).toBeNull();
   });
 
-  test('G4-7 waterDue: the Sahib completes, the Menecer corrects the fact only with a reason', async () => {
+  test('G4-7: the Sahib completes with the fact, the Menecer corrects it only with a reason', async () => {
     const completed = await call('sahib@shoomla.az', 'POST', '/work-entries/we-11/complete', {
       farmId: 'f1',
       actualMilli: 10_000,
       attendeeIds: [],
       wageStatus: 'PAYABLE',
       assignedById: 'emp-f1-1',
+      waterHoursMilli: 4_000,
+      waterLakeId: null,
     });
     expect([completed.status, completed.json?.error]).toEqual([200, undefined]);
-    const first = await call('sahib@shoomla.az', 'PUT', '/work-entries/we-11/water', {
-      farmId: 'f1',
-      lakeId: null,
-      hoursMilli: 4_000,
-    });
-    expect(first.status).toBe(200);
     const noReason = await call('menecer@shoomla.az', 'PUT', '/work-entries/we-11/water', {
       farmId: 'f1',
-      lakeId: 'lake-f1-1',
-      hoursMilli: 5_000,
+      waterLakeId: 'lake-f1-1',
+      waterHoursMilli: 5_000,
     });
-    expect([noReason.status, noReason.json?.error?.code]).toEqual([422, 'VALIDATION']);
+    expect([noReason.status, noReason.json?.error?.rule]).toEqual([422, '3.6.5-water-reason']);
     const corrected = await call('menecer@shoomla.az', 'PUT', '/work-entries/we-11/water', {
       farmId: 'f1',
-      lakeId: 'lake-f1-1',
-      hoursMilli: 5_000,
+      waterLakeId: 'lake-f1-1',
+      waterHoursMilli: 5_000,
       reason: 'Saat səhv yazılıb',
     });
     expect(corrected.status).toBe(200);
@@ -568,18 +543,36 @@ describe('G4-7 water fact (`pending` BR-45)', () => {
       hoursMilli: 5_000,
     });
   });
+
+  test('G4-7: a WATER completion without the fact is refused (3.6.5-water); another line refuses the keys', async () => {
+    const noWater = await call('sahib@shoomla.az', 'POST', '/work-entries/we-11/complete', {
+      farmId: 'f1',
+      actualMilli: 10_000,
+      attendeeIds: [],
+      wageStatus: 'PAYABLE',
+      assignedById: 'emp-f1-1',
+      waterHoursMilli: 4_000,
+    });
+    expect([noWater.status, noWater.json?.error?.rule, noWater.json?.error?.details]).toEqual([
+      422,
+      '3.6.5-water',
+      { field: 'waterLakeId' },
+    ]);
+  });
 });
 
-describe('lakes: the archived lake and the failed lake read (owner Q584)', () => {
-  test('`GET /lakes/options` leaves out an archived lake; a line naming it still shows its name', async () => {
+describe('lakes: the archived lake and the failed lake read (owner Q587 a)', () => {
+  test('`GET /lakes?active=true` leaves out an archived lake; a line naming it still shows its name', async () => {
     switchOff('lake-f1-1');
-    const options = await call('operator@shoomla.az', 'GET', '/lakes/options?farmId=f1');
+    const options = await call('operator@shoomla.az', 'GET', '/lakes?farmId=f1&active=true');
     expect(options.status).toBe(200);
     expect((options.json?.data ?? []).map((item) => item.name)).toEqual(['Göl №2']);
 
     const { user } = await openJournal();
     expect(
-      within(rowOf('Sİ-017')).getByText(t('fieldWork.water.line', { lake: 'Göl №1', hours: '4' })),
+      await within(rowOf('Sİ-017')).findByText(
+        t('fieldWork.water.line', { lake: 'Göl №1', hours: '4' }),
+      ),
     ).toBeInTheDocument();
     const detail = await openDetail(user, 'Sİ-017');
     await user.click(within(detail).getByRole('button', { name: t('fieldWork.water.correct') }));
@@ -596,8 +589,8 @@ describe('lakes: the archived lake and the failed lake read (owner Q584)', () =>
     ]);
   });
 
-  test('Q584 a: a failed lake read does not hold «Tamamla»: the line completes, the water write is skipped', async () => {
-    server.use(http.get(`${v1}/lakes/options`, () => errorOf(404, 'NOT_FOUND', 'not-found')));
+  test('Q587 a: a failed lake read holds «Tamamla»; nothing is sent', async () => {
+    server.use(http.get(`${v1}/lakes`, () => errorOf(404, 'NOT_FOUND', 'not-found')));
     const completes = bodiesOf('POST', /\/work-entries\/we-11\/complete$/);
     const waters = recordRequests('PUT', /\/water$/);
     const { user } = await openJournal();
@@ -612,18 +605,9 @@ describe('lakes: the archived lake and the failed lake read (owner Q584)', () =>
     );
     await wageStep(user, dialog);
     const submit = within(dialog).getByRole('button', { name: t('fieldWork.complete.submit') });
-    expect(submit).toBeEnabled();
-    await user.click(submit);
-    expect(await screen.findByText(t('fieldWork.water.notSaved'))).toBeInTheDocument();
-    await waitFor(() => expect(dialog).not.toBeInTheDocument());
-    await waitFor(() =>
-      expect(
-        within(rowOf('Sİ-016')).getByText(t('fieldWork.status.COMPLETED')),
-      ).toBeInTheDocument(),
-    );
-    expect(within(rowOf('Sİ-016')).getByText(t('fieldWork.water.missing'))).toBeInTheDocument();
-    expect(completes).toHaveLength(1);
-    expect(completes[0]!.body).not.toHaveProperty('water');
+    expect(submit).toBeDisabled();
+    expect(within(rowOf('Sİ-016')).getByText(t('fieldWork.status.PENDING'))).toBeInTheDocument();
+    expect(completes).toEqual([]);
     expect(waters).toEqual([]);
   });
 });
@@ -906,7 +890,7 @@ describe('G4-12 .. G4-16 import, rights, drift', () => {
     expect([mark.status, mark.json?.error?.code]).toEqual([403, 'FORBIDDEN_SCOPE']);
   });
 
-  test('G4-16: after BW8g4 (and BW8g5, the attendance days `status`) no BW8g entry is left; import and water `pending`', () => {
+  test('G4-16: after BW8g4 (and BW8g5, the attendance days `status`) no BW8g entry is left; import `pending`, water in the contract (FX2)', () => {
     expect(
       contractDrift
         .filter((entry) => entry.slice === 'BW8g')
@@ -917,8 +901,12 @@ describe('G4-12 .. G4-16 import, rights, drift', () => {
         (entry) => entry.op.includes('phi-resolution') || entry.op.includes('phi-reopen'),
       ),
     ).toEqual([]);
-    for (const op of ['POST /v1/imports/work-entries', 'PUT /v1/work-entries/{id}/water']) {
-      expect(contractDrift.find((entry) => entry.op === op)?.slice).toBe('pending');
-    }
+    expect(contractDrift.find((entry) => entry.op === 'POST /v1/imports/work-entries')?.slice).toBe(
+      'pending',
+    );
+    // FX2: `PUT …/water` is in the backend contract (cdf4568) with the keys the app sends.
+    expect(
+      contractDrift.find((entry) => entry.op === 'PUT /v1/work-entries/{id}/water'),
+    ).toBeUndefined();
   });
 });

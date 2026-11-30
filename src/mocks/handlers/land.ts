@@ -63,6 +63,7 @@ const ALL_ROLES: readonly Role[] = [
 // AGRONOMIST reads the whole land module (owner LND-27, AN-178); OPERATOR has none.
 const READERS: readonly Role[] = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'VIEWER', 'AGRONOMIST'];
 const WRITERS: readonly Role[] = ['OWNER', 'MANAGER'];
+const LAKE_READERS: readonly Role[] = [...READERS, 'OPERATOR'];
 
 // `ParcelRowGroupDTO`; AN-21 / BR-40 extra: a group may come with `lengthCm: null` when it has trees per row, the
 // length is derived below. `treesPerRow` is optional, not nullable (as the backend).
@@ -195,28 +196,45 @@ const withTenure = (parcel: Parcel): Parcel => ({
 
 const CM2_PER_HA = 100_000_000;
 
-/**
- * What the backend adds to the single parcel read for the detail cells (S3 B15a): density (AN-127, the preview's
- * formula), the bearing year (AN-44), the lakes that water it (AN-180: its own lake and every lake listing it, archived
- * ones left out, each name once, P:10695-10697) and this season's irrigation (AN-181: completed irrigation entries with
- * a water fact since the open season of its fruit, P:10698).
- */
-function parcelDetail(parcel: Parcel) {
-  const season = db.seasons.find(
+/** The open season of the parcel's fruit: its first day, null without one. */
+const seasonStartOf = (parcel: Parcel) =>
+  db.seasons.find(
     (item) => item.farmId === parcel.farmId && item.productId === parcel.productId && !item.endOn,
-  );
-  const seasonStart = season?.startOn ?? null;
-  const lakes = LAKES.filter(
-    (lake) => !lake.archived && (lake.id === parcel.lakeId || lake.parcelIds?.includes(parcel.id)),
-  ).sort((a, b) => Number(b.id === parcel.lakeId) - Number(a.id === parcel.lakeId));
-  const names = [...new Set(lakes.map((lake) => lake.name))];
+  )?.startOn ?? null;
+
+/**
+ * `GET /v1/irrigation/parcels/{parcelId}/season-water` (openapi `SeasonWaterDTO`, backend `cdf4568`, C 2.11): the
+ * completed water lines with a fact since the open season of the parcel's fruit began (P:10698); no open season =
+ * `seasonStartOn` null and zeros. The mock has no irrigation logs (the module is not built): the work lines only.
+ */
+function seasonWater(parcel: Parcel) {
+  const seasonStartOn = seasonStartOf(parcel);
   const water = db.workEntries.filter(
     (entry) =>
       entry.parcelId === parcel.id &&
       entry.status === 'COMPLETED' &&
       entry.water !== null &&
-      (seasonStart === null || entry.businessDate >= seasonStart),
+      seasonStartOn !== null &&
+      entry.businessDate >= seasonStartOn,
   );
+  return {
+    seasonStartOn,
+    count: water.length,
+    hoursMilli: water.reduce((sum, entry) => sum + (entry.water?.hoursMilli ?? 0), 0),
+  };
+}
+
+/**
+ * What the backend adds to the single parcel read for the detail cells (S3 B15a): density (AN-127, the preview's
+ * formula), the bearing year (AN-44) and the lakes that water it (AN-180: its own lake and every lake listing it,
+ * archived ones left out, each name once, P:10695-10697). «Bu sezon su» is its own read (`seasonWater`).
+ */
+function parcelDetail(parcel: Parcel) {
+  const seasonStart = seasonStartOf(parcel);
+  const lakes = LAKES.filter(
+    (lake) => !lake.archived && (lake.id === parcel.lakeId || lake.parcelIds?.includes(parcel.id)),
+  ).sort((a, b) => Number(b.id === parcel.lakeId) - Number(a.id === parcel.lakeId));
+  const names = [...new Set(lakes.map((lake) => lake.name))];
   return {
     densityPerHa:
       parcel.rowSpacingCm > 0 && parcel.treeSpacingCm > 0
@@ -229,13 +247,6 @@ function parcelDetail(parcel: Parcel) {
       Number(seasonStart?.slice(0, 4) ?? new Date().getFullYear()),
     ).matureFrom,
     waterSources: names,
-    seasonWater: water.length
-      ? {
-          hoursMilli: water.reduce((sum, entry) => sum + (entry.water?.hoursMilli ?? 0), 0),
-          count: water.length,
-          seasonStart,
-        }
-      : null,
   };
 }
 
@@ -590,6 +601,15 @@ export const landHandlers = [
       : apiError(404, 'NOT_FOUND', 'Parcel not found');
   }),
 
+  // «Bu sezon su» (openapi `GET /v1/irrigation/parcels/{parcelId}/season-water`): the land read is enough (BE
+  // irrigation-journal.controller.ts:118-120, C 2.11).
+  http.get(`${v1}/irrigation/parcels/:parcelId/season-water`, async ({ request, params }) => {
+    const denied = await guard(request, READERS, { module: 'orchards' });
+    if (denied) return denied;
+    const parcel = findParcel(params.parcelId, farmIdOf(request));
+    return parcel ? ok(seasonWater(parcel)) : apiError(404, 'NOT_FOUND', 'Parcel not found');
+  }),
+
   http.get(`${v1}/parcels/:id/rows`, async ({ request, params }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
@@ -902,9 +922,11 @@ export const landHandlers = [
   }),
 
   // Lakes are managed in the irrigation module (LAND_SPEC L-52); the seed is the one the water fact uses. The answer is
-  // `LakeResponseDTO` (BW8e4); `active` filters by the mock's `archived` (a switched-off lake), left out = every lake.
+  // `LakeResponseDTO` (BW8e4; the W12 card keys, backend `cdf4568`: none set on the seed); `active` filters by the
+  // mock's `archived` (a switched-off lake), left out = every lake. The Operator reads them for the water fact
+  // (`registry:lakes` READ, B §3.4).
   http.get(`${v1}/lakes`, async ({ request }) => {
-    const denied = await guard(request, READERS);
+    const denied = await guard(request, LAKE_READERS);
     if (denied) return denied;
     const active = new URL(request.url).searchParams.get('active');
     return paged(
@@ -922,6 +944,12 @@ export const landHandlers = [
         source: lake.source,
         status: 'ACTIVE',
         active: !lake.archived,
+        volumeMilli: null,
+        dimensions: null,
+        note: null,
+        archiveReason: null,
+        archivedAt: null,
+        archivedById: null,
       })),
       request,
     );

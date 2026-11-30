@@ -2620,6 +2620,7 @@
       "hoursShortPlaceholder": "hours",
       "hoursUnit": "h",
       "hoursMissing": "Enter how many hours were irrigated — required.",
+      "hoursMax": "Water hours cannot be more than 24.",
       "line": "Water: {{lake}} · {{hours}} h",
       "lineNoLake": "Water: no lake · {{hours}} h",
       "missing": "No water recorded",
@@ -2632,8 +2633,7 @@
       "reasonPlaceholder": "reason, e.g. wrong hours entered",
       "saved": "Water fact recorded",
       "lakeUnavailable": "{{name}} (no longer available)",
-      "rejected": "The water fact was not saved — the lake or the work does not fit it. Refresh the list and check again.",
-      "notSaved": "The water fact was not saved — the work is completed; the Owner or the Manager writes the water from the record’s detail."
+      "rejected": "The water fact was not saved — the lake or the work does not fit it. Refresh the list and check again."
     },
     "plan": {
       "title": "New operation",
