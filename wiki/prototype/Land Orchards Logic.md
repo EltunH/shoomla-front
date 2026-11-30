@@ -192,7 +192,7 @@ Tiles from the Göllər cards (non-archived lakes of the active scope): border #
 bar 7px #f1f5f9 with fill width = balance % (colour from Göllər), or 0 % #e2e8f0; «Doluluq {pct or «ölçü yoxdur»} ·
 {volume «12 000 m³» or «yazılmayıb»}» 11.5px #94a3b8; «**Mənbə:** {sources joined « + » or «—»}», «**Suvarır:**
 {kvartal names joined «, » or «kvartal seçilməyib»}» 12px #475569. No lake: «Hələ göl yoxdur — «Göllər bölməsi →» ilə
-əlavə edin.» 12.5px #475569. The figures are the Göllər module's; map them there.
+əlavə edin.» 12.5px #475569. The figures are the Göllər module's; map them there ([[Irrigation Logic]]).
 
 ## 9. Kvartal export (P:14232, P:14253-14257, P:14277-14283)
 

@@ -296,6 +296,7 @@ Open owner questions: Q56 / OQ-35 (sort modal dates for a role that cannot write
 - [[Land Kvartal Detail Logic]] - kvartal detail: breadcrumb, attribute card, field materials, row groups, «Tarixçə» timeline, «Cərgələr → sort» row list (P:524-660, P:10589-10747).
 - [[Land Row Detail Logic]] - «Cərgə N» card: trees, sections, sort split, row share of materials; loss history in [[Plantings Loss Replant Logic]] (P:661-755, P:10748-10828).
 - [[Land Tenure Archive Logic]] - tenure and lease terms, contract-area and expiry warnings, «Sil» delete / archive dialog, «Arxiv kvartallar» and «Geri qaytar» (P:852-878, P:6897-6924, P:7942-7949, P:10675-10694, P:13219-13264).
+- [[Irrigation Logic]] - «Suvarma & Göllər»: Qrafik (schedule states, form, end / delete), Jurnal (logs + field-work water, cancel), Göllər (lake cards, form, archive / delete), alerts, dead lake-move code, roles, backend mapping and gaps (P:2362-2517, P:3614-3707, P:10310-10587, P:14687-14688).
 - [[Finance Tabs Logic]] - Maliyyə sub-tab bar and «Daha çox», heading and buttons per sub-tab, CSV export, roles, drawer frame, helpers, «Kassa icazəsi» (P:1430-1440, P:4411-4444, P:8202-8384, P:8656-8690, P:16618-16665).
 - [[Finance Period Lock Logic]] - lock chip, «Dövr kilidi» modal, per-farm lock, open items, every lock check (P:1436, P:3414-3440, P:7754-7759, P:16105-16146).
 - [[Finance Income Logic]] - Gəlir sub-tab: sales summary, denominator warning, Yerli / İxrac, other income, «Məhsul qalığı», filters, sales table (P:1441-1561, P:9041-9077, P:14385-14415).

@@ -3345,3 +3345,18 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - Tövsiyəm: a («frontend məntiqi əvvəl»: prototip iki eyni adlı rola yol vermir; 60 simvol rol adı üçün kifayətdir)
   [Ehtimal]. Default: a. Built: hələ yox (FX3a formanı dəyişmədi).
 - Cavab:
+
+## Suvarma & Göllər məntiq xəritəsi — 2026-11-30
+
+### Q590 - Suvarma modulunun 13 açıq sualı (IQ-1 .. IQ-13)
+
+- Kontekst: `wiki/prototype/Irrigation Logic.md` (67 element, prototip canlı yoxlanıb 1280 / 390). Sualların hər biri
+  xəritənin sonunda öz default-u ilə yazılıb. Əsas tapıntı: prototipdə gölün «doldurma / səviyyə / nasos» hərəkətləri
+  (P:10492-10579) heç bir düyməyə bağlı deyil, ölü koddur; sizin 19.10 qərarınız onları çıxarıb (P:14687).
+- Default-lar: IQ-1 göl hərəkətləri qurulmur; IQ-2 .. IQ-8, IQ-11 frontda qalır və backend-dən tələb olunur (BR-81:
+  axtarış, sıra və filtrli xülasə, günlərin önbaxışı, gözləyən işlər, gölün mənbə növləri, xidmət etdiyi kvartallar,
+  silmə / arxiv sayları, «Bütün bağlar»da göllər); IQ-9 qeydi olmayan amma kvartalı olan göl arxivə gedir (backend kimi);
+  IQ-10 yuxarı hədlər frontda yoxlanır (24 saat, 365 gün, qeyd 500, səbəb 3 .. 200), mətnlər təklifdir; IQ-12 boş göl
+  mətni olduğu kimi; IQ-13 gölü arxivləmə icazə yoxlaması ilə.
+- Tövsiyəm: default-lar. Default: default-lar. Built: hələ yox (FX4 suvarma modulu bununla qurulacaq).
+- Cavab:

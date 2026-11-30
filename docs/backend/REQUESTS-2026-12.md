@@ -389,6 +389,23 @@ blocked?, stock?, balance?}` for task types, worker categories, varieties, mater
   by and the finance records (AN-162), `fullSize` (AN-54), fuel `value` (FIFO, null for the Operator, AN-67), wage
   document number and piece amounts per line (AN-145), decimal head count (AN-146).
 
+### BR-81 — «Suvarma & Göllər»: what the screen needs beyond `/v1/irrigation/*`
+
+- **Why:** the frontend builds the irrigation module from the prototype (map `wiki/prototype/Irrigation Logic.md`,
+  IQ-2 .. IQ-8, IQ-11); owner Z-25 b (own module), rule «frontend logic first» (2026-11-30).
+- **Now:** plans, logs, journal, lakes and season water exist (`/v1/irrigation/*`, `/v1/lakes`); these are missing.
+- **Request:**
+  - text search `q` on `GET /v1/irrigation/plans` and `GET /v1/irrigation/journal` (today «No text search», W12-10);
+  - plans ordered running → due → parcel name, and `GET /v1/irrigation/plans/summary` taking the same filters as the list;
+  - a day preview of a new schedule (the list of irrigation days for start, end, every N days) before saving;
+  - pending water work entries on the journal (a `status` filter, PENDING rows and their count);
+  - lake `sources[]` as a structured multi-choice (four kinds) instead of free text;
+  - the served parcels on the lake write (`parcelIds[]`), a parcel may be served by more than one lake;
+  - on the lake read, the record count and parcel count that decide delete or archive, before the DELETE;
+  - `farmId=all` on `GET /v1/lakes` for «Bütün bağlar» (view only).
+- **Done when:** each list answers its new filter / order; the preview returns the days; a lake write with two
+  `sourceKinds` and two parcels reads back the same; the lake read carries both counts.
+
 ### Materials and tara
 
 - **BR-52 Tara age.** Per party, FIFO by batch: days the oldest open tara is out, and a «qayıtmır» signal after the
@@ -545,4 +562,5 @@ blocked?, stock?, balance?}` for task types, worker categories, varieties, mater
 | BR-60                                               | P3       |                                                                    |
 | BR-65                                               | P3       |                                                                    |
 | BR-68                                               | P3       |                                                                    |
+| BR-81                                               | P2       |                                                                    |
 | BR-01, BR-03, BR-31, BR-46c, BR-69, NEW-1 (confirm) | done     |                                                                    |
