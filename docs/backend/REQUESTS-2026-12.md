@@ -362,7 +362,8 @@ blocked?, stock?, balance?}` for task types, worker categories, varieties, mater
 - **BR-26 The duplicate answer carries the existing row.** Now: 422 `3.10.5-unique` with rule only (`party.service.ts:224-227`
   and 8 more services). Request: `details.existing {id, name, active, type?}` (Q422 a, Q319 a).
 - **BR-29 Hand norm per farm.** Now: norm = median only (`field-work.constant.ts:136-144`). Request:
-  `PUT /v1/task-types/{id}/norm {farmId, normMilli | null}`, read back on the task-type row with the median and counts;
+  `PUT /v1/task-types/{id}/norm {farmId, normMilli | null}`, read back on the task-type row as `normMilli` (int64 | null,
+  the app reads that key since OA8) with the median and counts;
   the below-norm check uses MANUAL before MEDIAN and stores the source (AN-225 .. AN-227, Q494).
 - **BR-30 Registry row figures.** Counts, `varietyNames`, `farmName`, balance on catalogue rows; party summary and
   source (AN-3); stock on the material catalogue row (AN-235); `GET /v1/varieties/{id}/usage` (AN-221).

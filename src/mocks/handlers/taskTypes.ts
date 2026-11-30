@@ -19,8 +19,9 @@ import { unitTexts } from '../units';
 // `CreateTaskTypeRequestDTO`, `UpdateTaskTypeRequestDTO`. `GET /v1/task-types` stays the one task-type list: field work
 // reads it (pickers, journal, complete) and the registry tab the same rows. The records keep the az name, the unit text
 // and the group the other mocks read (D-1); the API answers the English name of a base row, the unit by id and
-// `workGroup`. The hand norm, the median and the line counts are not in the backend (BR-29, BR-30): not in the row; the
-// delete impact keeps being served (contractDrift `pending`, BR-25, owner Q494 a).
+// `workGroup`. The hand norm is BR-29 (owner Q494 re-decided): the row carries `normMilli` and `PUT …/norm` writes it
+// (contractDrift `pending`); the median and the line counts are not in the backend (BR-30): not in the row; the delete
+// impact keeps being served (contractDrift `pending`, BR-25, owner Q494 a).
 const v1 = `${env.apiBaseUrl}/v1`;
 const READERS: readonly Role[] = [
   'OWNER',
@@ -54,6 +55,11 @@ const updateSchema = z.object({
   needsMaterial: z.boolean().optional(),
   workGroup: workGroup.optional(),
   active: z.boolean().optional(),
+});
+// BR-29: the orchard's hand norm × 1000, a whole number > 0 (owner Q236 a), null clears.
+const normSchema = z.object({
+  farmId: z.string(),
+  normMilli: z.number().int().positive().nullable(),
 });
 
 const WORK_GROUP: Record<TaskGroupRecord, WorkGroup> = {
@@ -103,15 +109,20 @@ function view(row: TaskTypeRecord, request: Request) {
     locked: LOCKED_TASK_KEYS.includes(row.systemKey ?? ''),
     ...(seesMoney(request) ? { pieceRateE4: remembered ? remembered.rate * 100 : null } : {}),
     pieceUnit: remembered ? (remembered.unit === 'WORK' ? 'TASK' : 'TREE') : null,
+    // BR-29 extra: the record keeps the norm per head and day; the API answers it × 1000.
+    normMilli: row.norm === null ? null : Math.round(row.norm * 1000),
   };
 }
 
-/** «Bütün bağlar» (AN-5): the held orchards' rows merged by name; on / material need while any orchard has it. */
+/**
+ * «Bütün bağlar» (AN-5): the held orchards' rows merged by name; on / material need while any orchard has it; no hand
+ * norm (it is per orchard, BR-29).
+ */
 function merged(rows: TaskTypeRecord[], request: Request) {
   const byName = new Map<string, ReturnType<typeof view>>();
   for (const row of rows) {
     const seen = byName.get(row.name);
-    const own = view(row, request);
+    const own = { ...view(row, request), normMilli: null };
     byName.set(
       row.name,
       seen
@@ -319,6 +330,34 @@ export const taskTypesHandlers = [
       group: RECORD_GROUP[group],
       needsMaterial: needsMaterial ?? current.needsMaterial,
       active: active ?? current.active,
+      updatedAt: nextStamp(current.updatedAt),
+    });
+    return ok(view(current, request));
+  }),
+
+  // BR-29 (owner Q494 re-decided): the orchard's hand norm of one task row; a row of another farm answers 404 (as the
+  // PATCH), an observation task has no norm (422 on `normMilli`).
+  http.put(`${v1}/task-types/:id/norm`, async ({ request, params }) => {
+    const denied = await guard(request, WRITERS);
+    if (denied) return denied;
+    const body = normSchema.safeParse(await request.json());
+    if (!body.success) {
+      return apiError(422, 'VALIDATION', z.prettifyError(body.error), {
+        details: { field: 'normMilli' },
+      });
+    }
+    const current = findTask(request, params.id);
+    if (!current || current.farmId !== body.data.farmId) {
+      return apiError(404, 'NOT_FOUND', 'Task type not found');
+    }
+    if (current.unit === null) {
+      return apiError(422, 'VALIDATION', 'An observation task has no norm', {
+        details: { field: 'normMilli' },
+      });
+    }
+    const { normMilli } = body.data;
+    Object.assign(current, {
+      norm: normMilli === null ? null : normMilli / 1000,
       updatedAt: nextStamp(current.updatedAt),
     });
     return ok(view(current, request));

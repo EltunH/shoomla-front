@@ -1039,11 +1039,17 @@
           "label": "Material need: {{name}}"
         },
         "norm": {
-          "observation": "— observation work (no quantity)"
+          "label": "Norm — per person/day: {{name}}",
+          "value": "{{value}} {{unit}}",
+          "none": "none — the median is used",
+          "observation": "— observation work (no quantity)",
+          "invalid": "The norm must be a number greater than 0 (e.g. 400 or 1.5).",
+          "refused": "The server does not accept a hand norm yet — the norm was not saved."
         },
         "systemRow": "system record — not switched off",
         "detail": {
           "norm": "Norm — per person/day",
+          "normManual": "{{value}} {{unit}} — set by hand (registry)",
           "median": "Median of the last 10 entries",
           "how": "How it is calculated",
           "howText": "per person/day = the volume of work ÷ the number of workers; median — the middle value of the last 10 entries of this task type in this orchard. Men and women are NOT separated — the day wage differs by gender, the norm is the same.",
@@ -1062,6 +1068,7 @@
           "group": "Group — what the form asks",
           "material": "Material need",
           "norm": "Norm — per person/day (for this orchard)",
+          "normPlaceholder": "e.g. 400 — when empty, the median of recent work is used",
           "unitLocked": "The unit cannot change: this task type has completed work (old facts, norm and pay are in this unit). Create a new task type if another unit is needed.",
           "workGroupError": "Not with this group: a chemical task needs material, water and chemical tasks need a unit."
         },

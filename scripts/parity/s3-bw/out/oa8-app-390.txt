@@ -1,0 +1,29 @@
+== sahib@ az @390
+cell Kölgələmə toru: "input[400] placeholder=yoxdur — median işləyir"
+cell Budama: "input[] placeholder=yoxdur — median işləyir"
+cell Baxış işi: "— müşahidə işi (kəmiyyətsiz)"
+Budama 1,5 + Enter saved toast: true
+cell Budama after: "input[1,5] placeholder=yoxdur — median işləyir"
+İplə bağlama «12abc» error: ["Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5)."]
+cell Budama after clear: "input[] placeholder=yoxdur — median işləyir"
+overflow: false
+form norm field: {"enabled":true,"placeholder":"məs. 400 — boşdursa son işlərin medianı işləyir","soon":0}
+overflow (form open): false
+cell OA8 iş 390: "input[2,5] placeholder=yoxdur — median işləyir"
+detail norm row: "Norma — adambaşı/gün | 400 metr — əl ilə (reyestr)"
+request bodies: ["PUT /v1/task-types/{id}/norm {\"farmId\":\"f1\",\"normMilli\":1500}","PUT /v1/task-types/{id}/norm {\"farmId\":\"f1\",\"normMilli\":null}","POST /v1/task-types {\"farmId\":\"f1\",\"name\":\"OA8 iş 390\",\"unitId\":\"unit-row\",\"workGroup\":\"GENERAL\",\"needsMaterial\":false,\"clientUuid\":\"27e66f6f-a24c-4653-9d29-c9dbaa5f7fe2\"}","PUT /v1/task-types/{id}/norm {\"farmId\":\"f1\",\"normMilli\":2500}"]
+/v1 >= 400: []
+console errors: []
+== muhasib@ az @390
+cell Kölgələmə toru: "400 metr"
+cell Budama: "—"
+inputs in the table: 0
+overflow: false
+/v1 >= 400: []
+console errors: []
+== sahib@ en @390
+first en label: "Norm — per person/day: Spraying"
+first en placeholder: "none — the median is used"
+en error: ["The norm must be a number greater than 0 (e.g. 400 or 1.5)."]
+/v1 >= 400: []
+console errors: []

@@ -198,3 +198,75 @@ drift entry (the guard checks request keys only); the preview route itself is al
   count; «Qalıq dəyəri: 9 ₼.» at 3, «15 ₼» at 5, each of two lines its own figure; preview lines carry
   `residualValueQepik`, the sent tara lines only `typeId, quantityMilli, returns`; no /v1 >= 400, no console error, no
   overflow with the drawer open.
+
+## OA8 - the hand norm of a task type is a live input again (owner Q494 re-decided, hand-norm part; BR-29)
+
+Before: BW8b4 (owner Q494 a) shows «—» under `<ComingSoon>` in the «Norma — adambaşı/gün» cell
+(`src/features/registry/components/TaskNormCell.tsx:14`) and a disabled field in the task form
+(`TaskTypeFormDialog.tsx:308-309`); nothing is sent. Now (Q494, 2026-11-30): the norm is a live input in the row (a
+writer on one orchard) and in the form, validated as Q236 a (empty, or a number > 0 with «,» or «.»; anything else is
+the field error and nothing is sent), sent on the `pending` path BR-29 names exactly:
+`PUT /v1/task-types/{id}/norm {farmId, normMilli | null}` (norm × 1000; empty = null clears). The mock stores it and
+answers the row; the row read carries `normMilli` (BR-29 says «read back on the task-type row» without a key name: the
+app reads `normMilli`, and BR-29 now names it). The real backend has no route: its 404 (or a 422 on the path) shows by
+name «Server hələ əl normasını qəbul etmir …» under the cell input; in the form, which saves the task first, the
+refusal is an error toast after the task's own save (the task is kept). The prototype saves every keystroke (P:9952);
+the row saves on leaving the field or Enter (owner Q237 a, as RC5 built it), Escape drops the typing.
+
+Roles: Sahib and Menecer write task types (mock `taskTypes.ts` WRITERS); Mühasib and Baxış read the registry tab's
+value as text (Aqronom has no Reyestr, Rc5 B-53; the Operator's tab was not checked) («{n} {unit}» or «—»). «Bütün bağlar» is view only (Q238 a): the merged row has no single orchard's norm,
+so the cell reads «—» (the per-orchard list P:9950 is not part of BR-29; not built). The inherited «digər bağdan»
+placeholder (P:9951) needs a backend value BR-29 does not ask for: not built, the placeholder says the median works.
+
+| #     | input / action                                                                   | expected                                                                                                    | source                              |
+| ----- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| S8-1  | sahib@, Quba Bağı, Reyestr › Əməliyyatlar, the «Kölgələmə toru» norm cell        | a text input with «400», no «Tezliklə»                                                                      | Q494; seed `fieldWork.ts:304`       |
+| S8-2  | type «450», leave the field (blur)                                               | one PUT `/v1/task-types/{id}/norm` `{farmId: 'f1', normMilli: 450000}`; toast «Yadda saxlanıldı»; reads 450 | BR-29; Q237 a                       |
+| S8-3  | type «1,5» + Enter on «Budama»                                                   | PUT `normMilli: 1500`; the input shows «1,5»                                                                | Q236 a (comma)                      |
+| S8-4  | type «0», «-3», «abc», «12abc», «.» then blur                                    | the field error «Norma 0-dan böyük rəqəm olmalıdır …»; no PUT                                               | Q236 a                              |
+| S8-5  | clear a stored norm, blur                                                        | PUT `normMilli: null`; the input is empty with the placeholder                                              | BR-29 (null clears)                 |
+| S8-6  | focus and blur without typing; or type the same value                            | no PUT                                                                                                      | RC5 (Q237 a)                        |
+| S8-7  | type, then Escape                                                                | the stored text is back, no PUT                                                                             | RC5                                 |
+| S8-8  | the backend has no route (404)                                                   | under the input «Server hələ əl normasını qəbul etmir …»; the typed text stays; blur again sends nothing    | task «refusal shows by name»; BR-29 |
+| S8-9  | the save fails (500)                                                             | the generic error toast; the typed text stays                                                               | `errorMessageKey`                   |
+| S8-10 | the PUT is slow                                                                  | the input is read-only + busy until the answer; one PUT                                                     | `useInFlight` (owner 2026-11-09)    |
+| S8-11 | an observation task («Baxış işi»)                                                | «— müşahidə işi (kəmiyyətsiz)», no input (unchanged)                                                        | Q242 a                              |
+| S8-12 | muhasib@ / baxis@ (aqronom@ has no Reyestr, Rc5 B-53)                            | «400 metr» text for Kölgələmə toru, «—» for a task without a norm; no input                                 | read roles                          |
+| S8-13 | menecer@                                                                         | the input, as the Sahib                                                                                     | mock WRITERS                        |
+| S8-14 | «Bütün bağlar» (sahib@)                                                          | «—» text, no input                                                                                          | Q238 a; merged row                  |
+| S8-15 | «Yeni əməliyyat növü», norm «2,5»                                                | POST `/v1/task-types` (no norm key), then PUT norm `normMilli: 2500`; the row reads 2,5                     | Q494; BR-29                         |
+| S8-16 | the form, norm «abc»                                                             | the field error under «Norma»; nothing is sent                                                              | Q236 a                              |
+| S8-17 | the form edit, norm unchanged                                                    | PATCH only, no PUT                                                                                          | task «send what changed»            |
+| S8-18 | the form edit, the norm route answers 404                                        | the task saves; an error toast «Server hələ əl normasını qəbul etmir …»                                     | BR-29                               |
+| S8-19 | the guard: `PUT /v1/task-types/{id}/norm`                                        | a `pending` route drift entry (BR-29)                                                                       | `contractDrift.ts`                  |
+| S8-20 | mock PUT with `normMilli: 0`, `1.5`, an observation task, another farm, a reader | 422 on `normMilli`; 422 on `normMilli`; 422; 404; 403                                                       | mock (BR-29 Q236 a)                 |
+| S8-21 | the detail of Kölgələmə toru                                                     | «Norma» «400 metr — əl ilə (reyestr)»; a task without a norm «—»                                            | RC5 detail; Q494                    |
+| S8-22 | en                                                                               | English texts (label, error, refusal, placeholder)                                                          | i18n parity                         |
+| S8-23 | phone 390                                                                        | the table scrolls inside its box (phoneTable, Q241 a), no page overflow                                     | live run `oa8-app.mjs`              |
+
+### OA8 results (2026-12-01)
+
+- Code: `taskTypeRowSchema` reads an optional `normMilli` (`src/features/registry/schemas.ts`); `tasksSource.api.setNorm`
+  / `useSetTaskNorm` / `normFailure` (`api/tasksApi.ts`); `TaskNormCell.tsx` is the RC5 input again (blur / Enter, one
+  request under `useInFlight`, Escape, Q236 a check before any request, the 404 refusal by name, the 500 toast) for a
+  writer on one orchard, read text for the others; the form's norm field is live (validated before any request, PUT
+  after the task's save when changed and the task has a unit, refusal toast); the detail shows «{n} {unit} — əl ilə
+  (reyestr)» or «—». The `<ComingSoon` and its AN-225 / Q494 a comments are gone (`npm run guards`). i18n az + en:
+  `norm.label`, `value`, `none`, `invalid`, `refused`, `form.normPlaceholder`, `detail.normManual` (the RC5 texts, plus
+  the new refusal). Mock: the row answers `normMilli`, the merged «Bütün bağlar» row null, `PUT …/norm` stores it (422
+  on `normMilli`, 404 another farm, 403 a reader, 422 an observation task). Drift: one `pending` route entry
+  `PUT /v1/task-types/{id}/norm` (BR-29). BR-29 in `REQUESTS-2026-12.md` now names the read key `normMilli`.
+- Deviations: (1) BR-29 names no read key; the app reads `normMilli` (the request document now says so). (2) In the form
+  a refused norm is a toast after the task's own save (the task stays; the cell shows it inline). (3) The inherited
+  «digər bağdan» placeholder and the «Bütün bağlar» per-orchard list (P:9950-9951) are not built: BR-29 asks no such
+  value.
+- Tests `src/test/oa8HandNorm.test.tsx` (22): red on the BW8b4 code 21 failed / 1 passed (S8-11 guards the observation
+  text), green 22 / 22 (no matcher changed after red).
+- Flipped (Q494 re-decided): `registryCatalogBW8b4` B4-7 (live input and field); `registryCatalogRc5` the row helper
+  reads an input as `input[value]`, Quba rows `input[]` / `input[400]`, Mühasib rows the hand norm or «—», Baxış on
+  Şamaxı «25 cərgə» / «1,5 ha» / «—», «Bütün bağlar» «—»; `registryCatalogRc5Dialogs` I-26 / B-51 detail «400 metr — əl
+  ilə (reyestr)», I-30 the live field with the RC5 placeholder, I-41 the edit prefill «400». Stale BW8b4 comments updated.
+- Live: `scripts/parity/s3-bw/oa8-app.mjs`, `out/oa8-app-{1280,390}.txt`: Sahib inputs (Kölgələmə toru 400, Budama
+  empty, observation text), «1,5» + Enter saved (PUT `normMilli` 1500), «12abc» the inline error and no request, a clear
+  sent `null`, the form's new task POST without a norm key then PUT 2500, the detail «400 metr — əl ilə (reyestr)»;
+  Mühasib «400 metr» / «—», no inputs; en label, placeholder and error; no /v1 >= 400, no console error, no overflow.

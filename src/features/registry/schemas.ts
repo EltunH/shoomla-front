@@ -369,10 +369,13 @@ export const taskGroupSchema = z.enum(['GENERAL', 'WATER', 'CHEMICAL']);
  * (its own schema); `farmId=all` = the «Bütün bağlar» merge. The unit comes by id (null = an observation task);
  * `locked` = a base row that is never switched off (HARVEST; FERTIGATION, always with material: owner decision 3a,
  * 2026-11-30, replaces Q493 a). A
- * base row (`systemKey`) is stored in English and shown through the label map (owner Q449 a). The hand norm, the
- * median and the work-line counts are not in the backend (BR-29, BR-30): «—» (owner Q494 a).
+ * base row (`systemKey`) is stored in English and shown through the label map (owner Q449 a). `normMilli` is the
+ * orchard's hand norm × 1000 (BR-29, owner Q494 re-decided: optional until the backend sends it); the median and the
+ * work-line counts are not in the backend (BR-30): «—» (owner Q494 a).
  */
-export const taskTypeRowSchema: z.ZodType<ApiSchemas['TaskTypeResponseDTO']> = z.object({
+export const taskTypeRowSchema: z.ZodType<
+  ApiSchemas['TaskTypeResponseDTO'] & { normMilli?: number | null }
+> = z.object({
   id: z.string(),
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -386,6 +389,7 @@ export const taskTypeRowSchema: z.ZodType<ApiSchemas['TaskTypeResponseDTO']> = z
   locked: z.boolean(),
   pieceRateE4: z.number().int().nullable().optional(),
   pieceUnit: z.enum(['TASK', 'TREE']).nullable(),
+  normMilli: z.number().int().nullable().optional(),
 });
 
 export const materialDoseUnitSchema = z.enum([

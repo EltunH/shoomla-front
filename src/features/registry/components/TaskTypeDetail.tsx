@@ -1,14 +1,15 @@
 import { useTranslation } from 'react-i18next';
 import { useSelectedFarm } from '@/features/farm-scope';
+import { formatUpTo } from '@/shared/lib/format';
 import { taskUnitText } from '../taskText';
 import type { TaskTypeRow } from '../types';
 import { CatalogDetailRow, CatalogRelations } from './CatalogDetailDialog';
 
 /**
  * Detail body of a task type (P:9882-9890; live L-9): «Qrup», «Vahid», «Material tələbi», the norm, on an orchard the
- * median of the last 10 completed lines, «Necə hesablanır», «Mənbə», and «İş qeydləri». The hand norm, the median and
- * the line counts are not in the backend (AN-225 .. AN-227, BR-29 / BR-30): «—» (owner Q494 a). An observation task has
- * no norm and no median (owner Q242 a, planned).
+ * median of the last 10 completed lines, «Necə hesablanır», «Mənbə», and «İş qeydləri». The norm is this orchard's hand
+ * norm (BR-29, owner Q494 re-decided), «—» without one; the median and the line counts are not in the backend
+ * (AN-226, AN-227, BR-30): «—» (owner Q494 a). An observation task has no norm and no median (owner Q242 a, planned).
  */
 export function TaskTypeDetail({ row }: { row: TaskTypeRow }) {
   const { t } = useTranslation();
@@ -31,7 +32,14 @@ export function TaskTypeDetail({ row }: { row: TaskTypeRow }) {
           )}
         </CatalogDetailRow>
         <CatalogDetailRow label={t('registry.catalog.tasks.detail.norm')}>
-          {isObservation ? t('registry.catalog.tasks.norm.observation') : '—'}
+          {isObservation
+            ? t('registry.catalog.tasks.norm.observation')
+            : row.normMilli == null
+              ? '—'
+              : t('registry.catalog.tasks.detail.normManual', {
+                  value: formatUpTo(row.normMilli / 1000, 2),
+                  unit: taskUnitText(row, t),
+                })}
         </CatalogDetailRow>
         {!isObservation && farmId !== null && (
           <CatalogDetailRow label={t('registry.catalog.tasks.detail.median')}>—</CatalogDetailRow>

@@ -35,6 +35,12 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'delete impact of a task type (AN-228): BR-25',
   },
   {
+    op: 'PUT /v1/task-types/{id}/norm',
+    kind: 'route',
+    slice: 'pending',
+    note: 'hand norm per orchard (AN-225, owner Q494 re-decided): BR-29',
+  },
+  {
     op: 'GET /v1/worker-categories/{id}/delete-impact',
     kind: 'route',
     slice: 'pending',

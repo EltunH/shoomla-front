@@ -3,9 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { errorMessageKey } from '@/shared/api';
-import { ComingSoon, Field, Input, Select, toast } from '@/shared/ui';
+import { Field, Input, Select, toast } from '@/shared/ui';
 import { useCatalogListQuery, useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
-import { taskRefusal, tasksSource } from '../api/tasksApi';
+import { normFailure, taskRefusal, tasksSource, useSetTaskNorm } from '../api/tasksApi';
 import { unitsSource } from '../api/unitsApi';
 import { NAME_MAX, taskTypeDuplicateSchema } from '../schemas';
 import { systemLabelClash, taskTypeName, unitOption } from '../systemLabels';
@@ -14,6 +14,7 @@ import { CatalogFormModal } from './CatalogFormModal';
 import { isUniqueClash } from '../uniqueClash';
 import { useSimilarNames } from '../api/useSimilarNames';
 import { SimilarNameNote } from './SimilarNameNote';
+import { normMilliOf, normTextOf } from '../taskText';
 
 const NAME_MIN = 2;
 const OBSERVATION = '__observation';
@@ -38,8 +39,10 @@ type TaskTypeFormDialogProps = {
  * «müşahidə» = observation; or a «+ Yeni vahid» with its short, both needed, P:16425), the group, the material need (a
  * «Dərman-gübrə» task always needs it, P:7631: the form never offers «off»). A «+ Yeni vahid» is its own
  * `POST /v1/units` first (owner Q495 a, until AN-284): a refused task leaves the unit, which the select then holds; a
- * caller who cannot write units (D20: not every orchard) does not see it. The hand norm is not in the backend (BR-29,
- * owner Q494 a). A unit change on a task with completed work is the backend's field error (rule `3.10.5-unit`). Every
+ * caller who cannot write units (D20: not every orchard) does not see it. The hand norm of this orchard (owner Q494
+ * re-decided, Q236 a: empty or a number > 0, else the field error and nothing is sent) goes after the task's own save
+ * on its pending path (BR-29), only when it changed and the task has a unit; its refusal is an error toast by name (the
+ * task stays saved). A unit change on a task with completed work is the backend's field error (rule `3.10.5-unit`). Every
  * duplicate is the field error with the prototype text (Q246 a, Q248 a; a base row by its label, owner Q498 a); «Sil»
  * from the pencil (Q244 b).
  */
@@ -59,6 +62,7 @@ export function TaskTypeFormDialog({
   const createUnit = useCreateCatalogRow(unitsSource);
   const create = useCreateCatalogRow(tasksSource);
   const update = useUpdateCatalogRow(tasksSource);
+  const setNorm = useSetTaskNorm();
   // Unit writes need a caller who covers every orchard (openapi `/v1/units`, D20; empty `farmIds` = every orchard).
   const canWriteUnits = user.farmIds.length === 0;
   const [name, setName] = useState(row?.name ?? '');
@@ -71,7 +75,9 @@ export function TaskTypeFormDialog({
   const [newShort, setNewShort] = useState('');
   const [group, setGroup] = useState<TaskGroup>(row?.workGroup ?? 'GENERAL');
   const [needsMaterial, setNeedsMaterial] = useState(row?.needsMaterial ?? false);
+  const [norm, setNormText] = useState(normTextOf(row?.normMilli));
   const [nameError, setNameError] = useState<string>();
+  const [normError, setNormError] = useState<string>();
   const [unitError, setUnitError] = useState<string>();
   const [groupError, setGroupError] = useState<string>();
   const [materialError, setMaterialError] = useState<string>();
@@ -139,6 +145,11 @@ export function TaskTypeFormDialog({
       clashed({ id: clash.id, name: taskTypeName(clash, t), active: clash.active }, typed);
       return;
     }
+    const normMilli = normMilliOf(norm);
+    if (normMilli === undefined) {
+      setNormError(t('registry.catalog.tasks.norm.invalid'));
+      return;
+    }
     let unitId = unit === OBSERVATION ? null : unit;
     if (isNewUnit) {
       try {
@@ -163,31 +174,46 @@ export function TaskTypeFormDialog({
       workGroup: group,
       needsMaterial: isChemical || needsMaterial,
     };
+    /** The changed hand norm of a task with a unit (BR-29); its failure is a toast, the task stays saved. */
+    const writeNorm = async (saved: TaskTypeRow) => {
+      if (unitId === null || normMilli === (row?.normMilli ?? null)) return;
+      try {
+        await setNorm.mutateAsync({ id: saved.id, farmId: saved.farmId, normMilli });
+      } catch (error) {
+        const kind = normFailure(error);
+        toast.error(
+          t(
+            kind === 'refused'
+              ? 'registry.catalog.tasks.norm.refused'
+              : kind === 'invalid'
+                ? 'registry.catalog.tasks.norm.invalid'
+                : errorMessageKey(error),
+          ),
+        );
+      }
+    };
     if (row) {
-      return update.mutateAsync(
-        { id: row.id, body: { ...fields, updatedAt: row.updatedAt } },
-        {
+      return update
+        .mutateAsync(
+          { id: row.id, body: { ...fields, updatedAt: row.updatedAt } },
+          { onError: handleError },
+        )
+        .then(async (saved) => {
+          await writeNorm(saved);
           // «{name} yeniləndi» also for an unchanged save (P:16510).
-          onSuccess: (saved) => {
-            toast.success(t('registry.toast.updated', { name: taskTypeName(saved, t) }));
-            onClose();
-          },
-          onError: handleError,
-        },
-      );
+          toast.success(t('registry.toast.updated', { name: taskTypeName(saved, t) }));
+          onClose();
+        });
     }
     if (!farmId) return;
-    return create.mutateAsync(
-      { farmId, ...fields },
-      {
-        onSuccess: (saved) => {
-          toast.success(t('registry.catalog.saved'));
-          onSaved?.(saved.id);
-          onClose();
-        },
-        onError: handleError,
-      },
-    );
+    return create
+      .mutateAsync({ farmId, ...fields }, { onError: handleError })
+      .then(async (saved) => {
+        await writeNorm(saved);
+        toast.success(t('registry.catalog.saved'));
+        onSaved?.(saved.id);
+        onClose();
+      });
   };
 
   return (
@@ -303,12 +329,18 @@ export function TaskTypeFormDialog({
           </Select>
         )}
       </Field>
-      <Field label={t('registry.catalog.tasks.form.norm')} showOptional>
+      <Field label={t('registry.catalog.tasks.form.norm')} showOptional error={normError}>
         {(control) => (
-          // The hand norm is not in the backend (AN-225, BR-29; owner Q494 a): nothing to send.
-          <ComingSoon className="w-full">
-            <Input {...control} className="tnum" value="" disabled placeholder="—" />
-          </ComingSoon>
+          <Input
+            {...control}
+            className="tnum"
+            value={norm}
+            onChange={(event) => {
+              setNormText(event.target.value);
+              setNormError(undefined);
+            }}
+            placeholder={t('registry.catalog.tasks.form.normPlaceholder')}
+          />
         )}
       </Field>
     </CatalogFormModal>

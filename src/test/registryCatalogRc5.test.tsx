@@ -23,13 +23,13 @@ const rowOf = (table: HTMLElement, name: string) =>
   within(table)
     .getAllByRole('row')
     .find((tr) => within(tr).queryAllByRole('cell')[0]?.textContent === name) as HTMLElement;
-/** A row as the prototype script reads it: text cells, a toggle as `btn[label]`, the norm input as `—Tezliklə`. */
+/** A row as the prototype script reads it: text cells, a toggle as `btn[label]`, the norm input as `input[value]`. */
 const cellKinds = (row: HTMLElement) =>
   within(row)
     .getAllByRole('cell')
     .map((cell) => {
       const input = cell.querySelector('input');
-      if (input) return `—Tezliklə`;
+      if (input) return `input[${input.value}]`;
       const sw = cell.querySelector('[role="switch"]');
       if (sw) return 'switch';
       const button = cell.querySelector('button');
@@ -54,20 +54,20 @@ async function openTasks(email = 'sahib@shoomla.az') {
   return { ...rendered, table };
 }
 
-// BW8b4: the norm «—» with the coming-soon note (Q494 a), PIECE «əd»; FX3b: FERTIGATION locked with material always
+// OA8 (owner Q494 re-decided, BR-29): the norm is a live input with the orchard's hand norm; BW8b4: PIECE «əd»; FX3b: FERTIGATION locked with material always
 // (owner decision 3a, replaces Q493 a).
 const QUBA = [
-  'Dərmanlama ¦ Dərman-gübrə ¦ cərgə ¦ həmişə (dərman-gübrə) ¦ —Tezliklə ¦ switch ¦ ',
-  'Suvarma ¦ Suvarma ¦ cərgə ¦ btn[Tələb olunmur] ¦ —Tezliklə ¦ switch ¦ ',
-  'Fertiqasiya ¦ Suvarma ¦ cərgə ¦ həmişə (fertiqasiya) ¦ —Tezliklə ¦ sistem qeydi — söndürülmür ¦ ',
-  'Budama ¦ Adi iş ¦ cərgə ¦ btn[Tələb olunmur] ¦ —Tezliklə ¦ switch ¦ ',
-  'Gübrələmə ¦ Dərman-gübrə ¦ cərgə ¦ həmişə (dərman-gübrə) ¦ —Tezliklə ¦ switch ¦ ',
-  'Parsinka basdırma ¦ Adi iş ¦ əd ¦ btn[Tələb olunur] ¦ —Tezliklə ¦ switch ¦ ',
-  'İplə bağlama ¦ Adi iş ¦ metr ¦ btn[Tələb olunur] ¦ —Tezliklə ¦ switch ¦ ',
-  'Ot biçini ¦ Adi iş ¦ cərgə ¦ btn[Tələb olunmur] ¦ —Tezliklə ¦ switch ¦ ',
-  'Məhsul yığımı ¦ Adi iş ¦ kq ¦ btn[Tələb olunmur] ¦ —Tezliklə ¦ sistem qeydi — söndürülmür ¦ ',
+  'Dərmanlama ¦ Dərman-gübrə ¦ cərgə ¦ həmişə (dərman-gübrə) ¦ input[] ¦ switch ¦ ',
+  'Suvarma ¦ Suvarma ¦ cərgə ¦ btn[Tələb olunmur] ¦ input[] ¦ switch ¦ ',
+  'Fertiqasiya ¦ Suvarma ¦ cərgə ¦ həmişə (fertiqasiya) ¦ input[] ¦ sistem qeydi — söndürülmür ¦ ',
+  'Budama ¦ Adi iş ¦ cərgə ¦ btn[Tələb olunmur] ¦ input[] ¦ switch ¦ ',
+  'Gübrələmə ¦ Dərman-gübrə ¦ cərgə ¦ həmişə (dərman-gübrə) ¦ input[] ¦ switch ¦ ',
+  'Parsinka basdırma ¦ Adi iş ¦ əd ¦ btn[Tələb olunur] ¦ input[] ¦ switch ¦ ',
+  'İplə bağlama ¦ Adi iş ¦ metr ¦ btn[Tələb olunur] ¦ input[] ¦ switch ¦ ',
+  'Ot biçini ¦ Adi iş ¦ cərgə ¦ btn[Tələb olunmur] ¦ input[] ¦ switch ¦ ',
+  'Məhsul yığımı ¦ Adi iş ¦ kq ¦ btn[Tələb olunmur] ¦ input[] ¦ sistem qeydi — söndürülmür ¦ ',
   'Scouting ¦ Adi iş ¦ müşahidə (kəmiyyətsiz) ¦ btn[Tələb olunmur] ¦ — müşahidə işi (kəmiyyətsiz) ¦ switch ¦ ',
-  'Kölgələmə toru ¦ Dərman-gübrə ¦ metr ¦ həmişə (dərman-gübrə) ¦ —Tezliklə ¦ switch ¦ pencil',
+  'Kölgələmə toru ¦ Dərman-gübrə ¦ metr ¦ həmişə (dərman-gübrə) ¦ input[400] ¦ switch ¦ pencil',
   'Baxış işi ¦ Adi iş ¦ müşahidə (kəmiyyətsiz) ¦ btn[Tələb olunmur] ¦ — müşahidə işi (kəmiyyətsiz) ¦ switch ¦ pencil',
 ];
 
@@ -282,12 +282,12 @@ describe('step 3: material toggle and norm', () => {
     expect(await screen.findByText('Yadda saxlanıldı')).toBeInTheDocument();
   });
 
-  // I-18, B-1 .. B-11 (the norm input) went in BW8b4: the backend has no hand norm (BR-29, owner Q494 a); the cell is
-  // «—» (registryCatalogBW8b4 B-4-7).
+  // I-18, B-1 .. B-11 (the norm input) went in BW8b4 and came back in OA8 on the BR-29 path (owner Q494 re-decided):
+  // oa8HandNorm.test.tsx.
 });
 
 describe('step 4: roles and «Bütün bağlar»', () => {
-  test('I-51, B-51 (Q201 a): Mühasib reads the fixed columns as text: «—» norm (BW8b4: Q494 a), «aktiv», no primary, no actions', async () => {
+  test('I-51, B-51 (Q201 a): Mühasib reads the fixed columns as text: the hand norm or «—» (OA8, Q494 re-decided), «aktiv», no primary, no actions', async () => {
     const { table } = await openTasks('muhasib@shoomla.az');
     expect(screen.queryByRole('button', { name: 'Yeni əməliyyat' })).toBeNull();
     expect(
@@ -296,27 +296,27 @@ describe('step 4: roles and «Bütün bağlar»', () => {
         .map((th) => th.textContent),
     ).toEqual(['Əməliyyat', 'Qrup', 'Vahid', 'Material tələbi', 'Norma — adambaşı/gün', 'Status']);
     expect(tableRows(table)).toEqual([
-      'Dərmanlama ¦ Dərman-gübrə ¦ cərgə ¦ həmişə (dərman-gübrə) ¦ —Tezliklə ¦ aktiv',
-      'Suvarma ¦ Suvarma ¦ cərgə ¦ tələb olunmur ¦ —Tezliklə ¦ aktiv',
-      'Fertiqasiya ¦ Suvarma ¦ cərgə ¦ həmişə (fertiqasiya) ¦ —Tezliklə ¦ sistem qeydi — söndürülmür',
-      'Budama ¦ Adi iş ¦ cərgə ¦ tələb olunmur ¦ —Tezliklə ¦ aktiv',
-      'Gübrələmə ¦ Dərman-gübrə ¦ cərgə ¦ həmişə (dərman-gübrə) ¦ —Tezliklə ¦ aktiv',
-      'Parsinka basdırma ¦ Adi iş ¦ əd ¦ tələb olunur ¦ —Tezliklə ¦ aktiv',
-      'İplə bağlama ¦ Adi iş ¦ metr ¦ tələb olunur ¦ —Tezliklə ¦ aktiv',
-      'Ot biçini ¦ Adi iş ¦ cərgə ¦ tələb olunmur ¦ —Tezliklə ¦ aktiv',
-      'Məhsul yığımı ¦ Adi iş ¦ kq ¦ tələb olunmur ¦ —Tezliklə ¦ sistem qeydi — söndürülmür',
+      'Dərmanlama ¦ Dərman-gübrə ¦ cərgə ¦ həmişə (dərman-gübrə) ¦ — ¦ aktiv',
+      'Suvarma ¦ Suvarma ¦ cərgə ¦ tələb olunmur ¦ — ¦ aktiv',
+      'Fertiqasiya ¦ Suvarma ¦ cərgə ¦ həmişə (fertiqasiya) ¦ — ¦ sistem qeydi — söndürülmür',
+      'Budama ¦ Adi iş ¦ cərgə ¦ tələb olunmur ¦ — ¦ aktiv',
+      'Gübrələmə ¦ Dərman-gübrə ¦ cərgə ¦ həmişə (dərman-gübrə) ¦ — ¦ aktiv',
+      'Parsinka basdırma ¦ Adi iş ¦ əd ¦ tələb olunur ¦ — ¦ aktiv',
+      'İplə bağlama ¦ Adi iş ¦ metr ¦ tələb olunur ¦ — ¦ aktiv',
+      'Ot biçini ¦ Adi iş ¦ cərgə ¦ tələb olunmur ¦ — ¦ aktiv',
+      'Məhsul yığımı ¦ Adi iş ¦ kq ¦ tələb olunmur ¦ — ¦ sistem qeydi — söndürülmür',
       'Scouting ¦ Adi iş ¦ müşahidə (kəmiyyətsiz) ¦ tələb olunmur ¦ — müşahidə işi (kəmiyyətsiz) ¦ aktiv',
-      'Kölgələmə toru ¦ Dərman-gübrə ¦ metr ¦ həmişə (dərman-gübrə) ¦ —Tezliklə ¦ aktiv',
+      'Kölgələmə toru ¦ Dərman-gübrə ¦ metr ¦ həmişə (dərman-gübrə) ¦ 400 metr ¦ aktiv',
       'Baxış işi ¦ Adi iş ¦ müşahidə (kəmiyyətsiz) ¦ tələb olunmur ¦ — müşahidə işi (kəmiyyətsiz) ¦ aktiv',
     ]);
   });
 
-  test('B-52 (BW8b4, Q494 a): Baxış on Şamaxı reads «—» for every norm (the backend has none, BR-29)', async () => {
+  test("B-52 (OA8, Q494 re-decided): Baxış on Şamaxı reads the orchard's hand norms, «—» without one (BR-29)", async () => {
     useFarmScopeStore.setState({ selection: 'f2' });
     const { table } = await openTasks('baxis@shoomla.az');
-    expect(cellKinds(rowOf(table, 'Dərmanlama'))[4]).toBe('—Tezliklə');
-    expect(cellKinds(rowOf(table, 'Torpaq yumşaltma'))[4]).toBe('—Tezliklə');
-    expect(cellKinds(rowOf(table, 'Budama'))[4]).toBe('—Tezliklə');
+    expect(cellKinds(rowOf(table, 'Dərmanlama'))[4]).toBe('25 cərgə');
+    expect(cellKinds(rowOf(table, 'Torpaq yumşaltma'))[4]).toBe('1,5 ha');
+    expect(cellKinds(rowOf(table, 'Budama'))[4]).toBe('—');
   });
 
   test('Menecer writes (Q201 a): toggles, inputs and the primary', async () => {
@@ -367,12 +367,12 @@ describe('step 4: roles and «Bütün bağlar»', () => {
       'Dərman-gübrə',
       'cərgə',
       'həmişə (dərman-gübrə)',
-      // BW8b4: no norm per orchard (BR-29, owner Q494 a).
-      '—Tezliklə',
+      // OA8: the merged row has no single orchard's hand norm (BR-29, Q238 a).
+      '—',
       'aktiv',
     ]);
-    expect(cellKinds(rowOf(table, 'Budama'))[4]).toBe('—Tezliklə');
-    expect(cellKinds(rowOf(table, 'Torpaq yumşaltma'))[4]).toBe('—Tezliklə');
+    expect(cellKinds(rowOf(table, 'Budama'))[4]).toBe('—');
+    expect(cellKinds(rowOf(table, 'Torpaq yumşaltma'))[4]).toBe('—');
     expect(cellKinds(rowOf(table, 'Məhsul yığımı'))[5]).toBe('sistem qeydi — söndürülmür');
   });
 });

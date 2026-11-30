@@ -1039,11 +1039,17 @@
           "label": "Material tələbi: {{name}}"
         },
         "norm": {
-          "observation": "— müşahidə işi (kəmiyyətsiz)"
+          "label": "Norma — adambaşı/gün: {{name}}",
+          "value": "{{value}} {{unit}}",
+          "none": "yoxdur — median işləyir",
+          "observation": "— müşahidə işi (kəmiyyətsiz)",
+          "invalid": "Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5).",
+          "refused": "Server hələ əl normasını qəbul etmir — norma yazılmadı."
         },
         "systemRow": "sistem qeydi — söndürülmür",
         "detail": {
           "norm": "Norma — adambaşı/gün",
+          "normManual": "{{value}} {{unit}} — əl ilə (reyestr)",
           "median": "Son 10 qeydin medianı",
           "how": "Necə hesablanır",
           "howText": "adambaşı/gün = işin həcmi ÷ işləyən nəfər sayı; median — bu bağda bu iş növünün son 10 qeydinin ortanc dəyəri. Kişi və qadın AYRILMIR — gündəlik haqq cinsə görə fərqlidir, norma eynidir.",
@@ -1062,6 +1068,7 @@
           "group": "Qrup — formada nə soruşulur",
           "material": "Material tələbi",
           "norm": "Norma — adambaşı/gün (bu bağ üçün)",
+          "normPlaceholder": "məs. 400 — boşdursa son işlərin medianı işləyir",
           "unitLocked": "Vahid dəyişdirilmir: bu növdə tamamlanmış iş var (köhnə faktlar, norma və haqq bu vahiddədir). Başqa vahid lazımdırsa, yeni iş növü yaradın.",
           "workGroupError": "Bu qrupla olmur: dərman-gübrə işi material tələb edir, suvarma və dərman-gübrə işinin vahidi olmalıdır."
         },

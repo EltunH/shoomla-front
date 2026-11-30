@@ -410,13 +410,13 @@ describe('BW8b4 task types', () => {
     expect(dialog).toBeInTheDocument();
   });
 
-  test('B4-7 (Q494 a): the norm cell is «—» with the coming-soon note for a writer; the form sends no norm', async () => {
+  // OA8 (owner Q494 re-decided, BR-29): the hand norm is a live input again; its rows are oa8HandNorm.test.tsx.
+  test('B4-7 (OA8, Q494 re-decided): the norm cell is a live input for a writer, no coming-soon note; the form field is live', async () => {
     const { user, table } = await openTasks();
     const budama = rowOf(table, 'Budama');
-    expect(within(budama).queryByRole('textbox')).toBeNull();
+    expect(within(budama).getByRole('textbox')).toBeEnabled();
     const cell = within(budama).getAllByRole('cell')[4]!;
-    expect(cell.querySelector('[title]')).toHaveAttribute('title', t('common.soon'));
-    expect(cell.textContent).toBe(`—${t('common.soon')}`);
+    expect(cell.querySelector(`[title="${t('common.soon')}"]`)).toBeNull();
     expect(cellTexts(rowOf(table, 'Scouting'), 5)[4]).toBe(
       t('registry.catalog.tasks.norm.observation'),
     );
@@ -428,7 +428,7 @@ describe('BW8b4 task types', () => {
       within(dialog).getByLabelText(
         new RegExp(`^${escape(t('registry.catalog.tasks.form.norm'))}`),
       ),
-    ).toBeDisabled();
+    ).toBeEnabled();
   });
 
   test('B4-8 (Q494 a): the detail norm, median and «İş qeydləri» are «—»', async () => {

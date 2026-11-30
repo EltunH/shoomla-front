@@ -2229,6 +2229,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   çağırılır, `pending`). Built: a (BW8c3, 2026-11-20; işçinin silmə təsiri yolu `pending`, 404 verəndə sadə təsdiq;
   «İş qeydləri» / «Balans» mock-da qalır, yoxdursa «—»).
 - Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): a oxular üçün; amma əl norması «tezliklə» deyil, canlı sahədir və `pending` yolla göndərilir; BR-29-a norma yazısı. Qurulmuş kod dəyişir (OA8).
+- Built: a + live hand norm (OA8, 2026-12-01)
 - Cavab:
 
 ### Q495 - İş növü və material formasında «+ Yeni vahid»

@@ -15,8 +15,8 @@ import { renderApp, signInAs } from './renderApp';
 import { recordRequests, slowDoubleClick } from './requests';
 
 const t = i18n.t.bind(i18n);
-// BW8b4 (owner Q494 a): the backend has no hand norm, median or line counts (BR-29, BR-30): the detail shows «—», the
-// form's norm field is the disabled coming-soon note; a unit change on a task with completed work is the backend's
+// BW8b4 (owner Q494 a): the backend has no median or line counts (BR-30): the detail shows «—»; OA8 (owner Q494
+// re-decided, BR-29): the hand norm is back in the detail and a live form field; a unit change on a task with completed work is the backend's
 // 422 3.10.5-unit (registryCatalogBW8b4 B4-9), no lock box.
 const tasksPath = ROUTES.registryTab('tasks');
 const POST_PATH = /\/v1\/task-types$/;
@@ -105,7 +105,7 @@ describe('step 5: detail', () => {
       'Qrup | Dərman-gübrə',
       'Vahid | metr',
       'Material tələbi | tələb olunur',
-      'Norma — adambaşı/gün | —',
+      'Norma — adambaşı/gün | 400 metr — əl ilə (reyestr)',
       'Son 10 qeydin medianı | —',
       HOW,
       'Mənbə | istifadəçi əlavəsi',
@@ -143,7 +143,7 @@ describe('step 5: detail', () => {
   test('B-51: Mühasib on a user task: the wide card, no buttons', async () => {
     const { dialog } = await openDetail('Kölgələmə toru', 'muhasib@shoomla.az');
     expect(within(dialog).queryByRole('button', { name: t('common.actions.delete') })).toBeNull();
-    expect(detailRows(dialog)).toContain('Norma — adambaşı/gün | —');
+    expect(detailRows(dialog)).toContain('Norma — adambaşı/gün | 400 metr — əl ilə (reyestr)');
   });
 });
 
@@ -183,12 +183,12 @@ describe('step 6: create', () => {
       'Tələb olunur',
     ]);
     expect(material).toHaveDisplayValue('Tələb olunmur');
-    expect(norm).toBeDisabled();
-    expect(norm).toHaveAttribute('placeholder', '—');
+    expect(norm).toBeEnabled();
+    expect(norm).toHaveAttribute('placeholder', 'məs. 400 — boşdursa son işlərin medianı işləyir');
     expect(
       within(dialog).getByText('Norma — adambaşı/gün (bu bağ üçün)').parentElement!.textContent,
-      // BW8b4: the field is the coming-soon note (AN-225, BR-29).
-    ).toBe('Norma — adambaşı/gün (bu bağ üçün) (istəyə bağlı)Tezliklə');
+      // OA8 (owner Q494 re-decided): a live field, no coming-soon note (BR-29).
+    ).toBe('Norma — adambaşı/gün (bu bağ üçün) (istəyə bağlı)');
     expect(within(dialog).getByText(t('registry.form.createNote'))).toBeInTheDocument();
     for (const typed of ['', 'K', ' K ']) {
       await user.clear(name);
@@ -315,7 +315,7 @@ describe('step 7: edit, switch, delete', () => {
     expect(name).toHaveValue('Tor çəkmə');
     expect(group).toHaveDisplayValue('Adi iş');
     expect(material).toHaveDisplayValue('Tələb olunur');
-    expect(norm).toBeDisabled();
+    expect(norm).toHaveValue('400');
     expect(
       within(dialog).getByRole('button', { name: t('common.actions.delete') }),
     ).toBeInTheDocument();
