@@ -4,7 +4,7 @@
 // label map; a base sort has a registry and a chip text, Q225 a), Q493 a (= Q-BW8b-1: no «(məhsul)» suffix, Q232 b;
 // ripening as the backend's season and storage as two whole months, resolved Q234 b), Q494 a (= Q-BW8b-2: a route the
 // backend lacks keeps being called; its 404 shows «—» / the error toast), Q498 a (a typed system label is refused by
-// the app), Q499 a (= Q-BW8b-7: no «bağ üzrə dəyişdirilib» marker).
+// the app), Q499 a (= Q-BW8b-7: no «bağ üzrə dəyişdirilib» marker; re-decided b in OA10: the marker by the backend flag).
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
@@ -256,6 +256,8 @@ describe('BW8b3 varieties', () => {
         'farmId',
         'id',
         'name',
+        // OA10 (owner Q499 b): the BR-75 extra.
+        'overridesBase',
         'productId',
         'ripening',
         'storageMonthsMax',
@@ -266,6 +268,7 @@ describe('BW8b3 varieties', () => {
     );
     expect(golden).toMatchObject({
       name: 'Golden Delicious',
+      overridesBase: false,
       productId: 'prd-f1-alma',
       ripening: 'AUTUMN',
       storageMonthsMin: 6,
@@ -439,7 +442,9 @@ describe('BW8b3 varieties', () => {
     );
   });
 
-  test('Q499 a: a system sort with its own values reads «Mənbə» «baza»; no override marker', async () => {
+  // OA10 (owner Q499 re-decided b, Q229 a): the marker is back, fed by the backend flag `overridesBase` (BR-75; the
+  // mock sends it). The rows are oa10VarietyOverride.test.tsx.
+  test('Q499 b: a system sort with its own values reads «Mənbə» with the override marker', async () => {
     const golden = VARIETIES.find(
       (item) => item.farmId === 'f1' && item.systemKey === 'GOLDEN_DELICIOUS',
     )!;
@@ -447,8 +452,9 @@ describe('BW8b3 varieties', () => {
     const { user, table } = await openVarieties();
     await user.click(within(rowOf(table, 'Golden Delicious')).getByText('Golden Delicious'));
     const detail = await screen.findByRole('dialog', { name: 'Golden Delicious' });
-    expect(within(detail).getByText(t('registry.catalog.source.base'))).toBeInTheDocument();
-    expect(within(detail).queryByText(/override/)).toBeNull();
+    expect(
+      within(detail).getByText(t('registry.catalog.varieties.source.overridden')),
+    ).toBeInTheDocument();
   });
 
   test('B3-10 (Q494 a): a colour the backend has no route for (404) toasts the error; the colour stays', async () => {

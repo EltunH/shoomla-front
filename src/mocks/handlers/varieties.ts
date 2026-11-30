@@ -19,7 +19,7 @@ import { nameKey } from '../names';
 // `CreateVarietyRequestDTO`, `UpdateVarietyRequestDTO`. `GET /v1/varieties` is the one variety list: the registry tab and
 // every planting picker read it (by id, owner Q230 a). The colour, usage and delete impact are not in the backend
 // (BR-34, BR-30, BR-25): the mock keeps serving them (contractDrift `pending`, owner Q494 a) and keeps `color` in the
-// row as a BR-34 extra.
+// row as a BR-34 extra and `overridesBase` as a BR-75 extra (owner Q499 b).
 const v1 = `${env.apiBaseUrl}/v1`;
 const ALL_ROLES: readonly Role[] = [
   'OWNER',
@@ -74,7 +74,21 @@ const colorSchema = z.object({ color: z.enum(VARIETY_PALETTE) });
 const nextStamp = (current: string) =>
   new Date(Math.max(Date.now(), Date.parse(current) + 1)).toISOString();
 
-/** The row as openapi `VarietyResponseDTO` (+ the BR-34 `color`): a base sort by its English name. */
+/**
+ * BR-75 (owner Q499 b, Q229 a): a base sort whose ripening or storage months differ from its seed (P:7095-7110); a
+ * value equal to the seed is no override (vault 3.10-registry.md:76).
+ */
+function overridesBase(variety: VarietyRecord) {
+  const seed = BASE_VARIETIES.find((item) => item.key === variety.systemKey);
+  return (
+    seed !== undefined &&
+    (variety.ripening !== seed.ripening ||
+      variety.storageMonthsMin !== (seed.storage?.[0] ?? null) ||
+      variety.storageMonthsMax !== (seed.storage?.[1] ?? null))
+  );
+}
+
+/** The row as openapi `VarietyResponseDTO` (+ the BR-34 `color`, the BR-75 `overridesBase`): a base sort by its English name. */
 const view = (variety: VarietyRecord) => ({
   id: variety.id,
   createdAt: variety.createdAt,
@@ -88,6 +102,7 @@ const view = (variety: VarietyRecord) => ({
   storageMonthsMax: variety.storageMonthsMax,
   active: variety.active,
   color: variety.color,
+  overridesBase: overridesBase(variety),
 });
 
 /** Base sorts in their seed order (P:7095-7110), then user sorts by creation (P:9931). */

@@ -965,6 +965,9 @@
           "plantingCount": "{{n}} qeyd · {{k}} {{term}}",
           "none": "əkmə yoxdur"
         },
+        "source": {
+          "overridden": "baza qeydi · yetişmə/saxlama override edilib"
+        },
         "duplicate": "«{{name}}» adlı sort bu məhsulda artıq var — dublikat yaradılmadı.",
         "ripening": {
           "SUMMER": "Yay",

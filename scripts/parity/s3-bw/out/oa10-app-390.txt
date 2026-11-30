@@ -1,0 +1,17 @@
+== sahib@ az @390
+Golden Delicious before: {"text":"baza qeydi","overflow":false}
+Fuji: {"text":"baza qeydi","overflow":false}
+Golden Delicious after the edit: {"text":"baza qeydi · yetişmə/saxlama override edilib","overflow":false}
+read overridesBase (last list): {"Golden Delicious":true,"Fuji":false,"Gala":false,"Rozblov":false,"Cresthaven":false,"Redhaven":false,"Elegant Lady":false,"Conference":false,"Guloysha":false}
+PATCH bodies: ["{\"farmId\":\"f1\",\"ripening\":\"SUMMER\",\"storageMonthsMin\":6,\"storageMonthsMax\":8,\"updatedAt\":\"2026-09-24T08:00:00.000Z\"}"]
+overflow: false
+== sahib@ en @390 (mock reloaded: the edit is gone, the seed values)
+Golden Delicious en before: {"text":"base record","overflow":false}
+Golden Delicious en after the edit: {"text":"base record · ripening/storage overridden","overflow":false}
+/v1 >= 400: []
+console errors: []
+== muhasib@ az @390
+Golden Delicious: {"text":"baza qeydi","overflow":false}
+read overridesBase: {"Golden Delicious":false,"Fuji":false,"Gala":false,"Rozblov":false,"Cresthaven":false,"Redhaven":false,"Elegant Lady":false,"Conference":false,"Guloysha":false}
+/v1 >= 400: []
+console errors: []

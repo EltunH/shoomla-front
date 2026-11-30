@@ -965,6 +965,9 @@
           "plantingCount": "{{n}} record(s) · {{k}} {{term}}",
           "none": "no plantings"
         },
+        "source": {
+          "overridden": "base record · ripening/storage overridden"
+        },
         "duplicate": "A variety «{{name}}» already exists for this product — no duplicate was created.",
         "ripening": {
           "SUMMER": "Summer",

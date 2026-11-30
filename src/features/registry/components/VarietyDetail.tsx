@@ -11,8 +11,9 @@ import { ripeningText, storageText } from '../varietyText';
 import { CatalogDetailRow, CatalogRelations } from './CatalogDetailDialog';
 
 /**
- * Detail body of a variety (P:9873-9881): «Məhsul», «Yetişmə», «Saxlama (ay)» (this orchard's values), «Mənbə» (base or
- * user; no «override» marker, owner Q499 a: the backend keeps no base copy), and «Əkmə qeydləri»: the backend's count of
+ * Detail body of a variety (P:9873-9881): «Məhsul», «Yetişmə», «Saxlama (ay)» (this orchard's values), «Mənbə» (user, base,
+ * or a base sort this farm changed, P:9878: only the backend's `overridesBase` says so, owner Q499 b, BR-75; the app
+ * compares nothing), and «Əkmə qeydləri»: the backend's count of
  * the sort's plantings and their kvartals by id (AN-221, owner Q230 a), read again on each open, in the orchard's own
  * term (Q128). The backend has no usage route yet (BR-30 extension): its 404 shows «—» (owner Q494 a).
  */
@@ -25,7 +26,11 @@ export function VarietyDetail({ row }: { row: VarietyRow }) {
     staleTime: 0,
   });
   const missing = isApiError(usage.error) && usage.error.status === 404;
-  const source = row.systemKey ? 'registry.catalog.source.base' : 'registry.detail.sourceKind.USER';
+  const source = row.systemKey
+    ? row.overridesBase
+      ? 'registry.catalog.varieties.source.overridden'
+      : 'registry.catalog.source.base'
+    : 'registry.detail.sourceKind.USER';
   return (
     <>
       <dl>

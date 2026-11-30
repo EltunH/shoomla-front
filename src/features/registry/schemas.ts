@@ -336,10 +336,11 @@ export const catalogDuplicateSchema = z.object({
  * One variety row of «Reyestr › Sortlar»: openapi `VarietyResponseDTO` (BW8b3), the list the planting pickers read
  * too; a base sort (`systemKey`) is stored in English and shown through the label map, its registry name and its chip
  * name (owner Q449 a, Q225 a); ripening is the season, storage two whole months (resolved Q234 b); the product comes by
- * id. `color` is not in the backend yet (BR-34, AN-222): the mock keeps sending it (owner Q494 a).
+ * id. `color` is not in the backend yet (BR-34, AN-222): the mock keeps sending it (owner Q494 a). `overridesBase`: a
+ * system sort this farm changed (BR-75, owner Q499 b, Q229 a), optional until the backend sends it.
  */
 export const varietyRowSchema: z.ZodType<
-  ApiSchemas['VarietyResponseDTO'] & { color?: string | null }
+  ApiSchemas['VarietyResponseDTO'] & { color?: string | null; overridesBase?: boolean }
 > = z.object({
   id: z.string(),
   createdAt: z.string(),
@@ -353,6 +354,7 @@ export const varietyRowSchema: z.ZodType<
   storageMonthsMax: z.number().int().nullable(),
   active: z.boolean(),
   color: z.string().nullable().optional(),
+  overridesBase: z.boolean().optional(),
 });
 
 /** «Əkmə qeydləri» of a variety (AN-221): its plantings and their kvartals, by id (P:9879-9881). */

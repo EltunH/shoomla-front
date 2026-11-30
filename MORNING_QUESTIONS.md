@@ -2279,6 +2279,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
 - a) işarə çıxır, mənbə «Baza» göstərilir; b) app seed dəyərlərini öz label xəritəsində saxlayıb müqayisə edir.
 - Tövsiyəm: a (b backend datası üzərində frontend qaydasıdır). Built: a (BW8b3, 2026-11-20).
 - Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — «bağ üzrə dəyişdirilib» işarəsi qalır, backend bayrağı ilə (frontend müqayisəsi yox); yeni BR-75. Qurulmuş kod dəyişir (OA10).
+- Built: b (OA10, 2026-12-01)
 - Cavab:
 
 ### Q500 - Bundle limitinə mock chunk-ları daxil olsun?

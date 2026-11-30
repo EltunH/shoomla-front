@@ -270,3 +270,51 @@ placeholder (P:9951) needs a backend value BR-29 does not ask for: not built, th
   empty, observation text), «1,5» + Enter saved (PUT `normMilli` 1500), «12abc» the inline error and no request, a clear
   sent `null`, the form's new task POST without a norm key then PUT 2500, the detail «400 metr — əl ilə (reyestr)»;
   Mühasib «400 metr» / «—», no inputs; en label, placeholder and error; no /v1 >= 400, no console error, no overflow.
+
+## OA10 - a system variety changed on this farm is marked again (owner Q499 re-decided b, Q229 a, BR-75)
+
+Before: BW8b3 (owner Q499 a) removed the marker: the detail's «Mənbə» of a system sort is always «baza qeydi»
+(`src/features/registry/components/VarietyDetail.tsx:28`; test `registryCatalogBW8b3.test.tsx:442` «no override
+marker»). Now (Q499 b): «Mənbə» of a system sort whose ripening or storage months this farm changed shows the
+prototype's text «baza qeydi · yetişmə/saxlama override edilib» (P:9878, the text BW8b3 removed), fed only by the
+backend's flag `overridesBase` on the variety row (BR-75 names it); no frontend comparison with any base values. The
+flag is optional until the backend sends it: without it the detail reads «baza qeydi» (as today). The mock, as the
+backend to come, sends `overridesBase` = the system sort's ripening / months differ from its seed (BASE_VARIETIES,
+P:7095-7110); a user sort false. A response key needs no drift entry.
+
+The marker lives only in the detail's «Mənbə» (P:9878); the list has no marker column (P:9873-9881). «Bütün bağlar»
+(merged by name, view only) shows the first orchard's row as the merge does today (mock `varieties.ts` `merged`).
+
+| #      | input / action                                                                           | expected                                                 | source                                                                   |
+| ------ | ---------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------ |
+| S10-1  | sahib@, Quba, Reyestr › Sortlar, Golden Delicious with ripening changed to «Yay», detail | «Mənbə» «baza qeydi · yetişmə/saxlama override edilib»   | Q499 b; Q229 a; P:9878                                                   |
+| S10-2  | an unchanged system sort (Fuji), detail                                                  | «Mənbə» «baza qeydi»                                     | P:9878                                                                   |
+| S10-3  | a user sort, detail                                                                      | «Mənbə» «istifadəçi əlavəsi»                             | P:9878                                                                   |
+| S10-4  | the backend without `overridesBase` (today), a system sort whose values differ           | «baza qeydi» (no frontend comparison)                    | Q499 b «frontend müqayisəsi yox»                                         |
+| S10-5  | `overridesBase: true` on a sort whose values equal the seed                              | the marker (the backend decides)                         | Q499 b; BR-75                                                            |
+| S10-6  | only the storage months changed (Fuji 7-9 → 5-9)                                         | the marker                                               | Q229 a; BR-75 «ripening / storageMonths*»                                |
+| S10-7  | changed back to the seed values                                                          | «baza qeydi» again                                       | mock rule (as the vault: base-equal is no override, 3.10-registry.md:76) |
+| S10-8  | the edit form: Golden Delicious ripening → «Yay», save, open the detail                  | the marker after the save (the list re-read)             | Q499 b                                                                   |
+| S10-9  | en                                                                                       | «base record · ripening/storage overridden»              | i18n parity                                                              |
+| S10-10 | muhasib@ / baxis@ (readers)                                                              | the same marker in the detail                            | read roles                                                               |
+| S10-11 | mock `GET /v1/varieties?farmId=f1`                                                       | every row has a boolean `overridesBase`; user rows false | BR-75 (mock = the backend to come)                                       |
+| S10-12 | phone 390, the detail                                                                    | the text wraps, no page overflow                         | live run `oa10-app.mjs`                                                  |
+
+### OA10 results (2026-12-01)
+
+- Code: `varietyRowSchema` reads an optional `overridesBase` (`src/features/registry/schemas.ts`); the detail's
+  «Mənbə» of a system sort with the flag reads `registry.catalog.varieties.source.overridden` (az «baza qeydi ·
+  yetişmə/saxlama override edilib», en «base record · ripening/storage overridden», the texts BW8b3 removed) in
+  `VarietyDetail.tsx`. The mock row sends `overridesBase` (a base sort whose ripening / months differ from its seed;
+  user rows false; `src/mocks/handlers/varieties.ts`). No drift entry (a response key).
+- Deviation: the marker text is the prototype's verbatim (P:9878) and what the app showed before BW8b3, not the
+  question title's words «bağ üzrə dəyişdirilib» (Q499 names the marker by that description; P:9878 is the text).
+- Tests `src/test/oa10VarietyOverride.test.tsx` (12): red on the BW8b3 code 8 failed / 4 passed (S10-2, S10-3, S10-4,
+  S10-7 guard what stays: base, user, no flag, back to the seed), green 12 / 12 (no matcher changed after red).
+- Flipped (Q499 b): `registryCatalogBW8b3` «Q499 a … no override marker» is now «Q499 b … the override marker»; B3-1's
+  key list of the mock row adds `overridesBase` (false for an unchanged Golden Delicious). The other 34 test files that
+  read varieties pass unchanged.
+- Live: `scripts/parity/s3-bw/oa10-app.mjs`, `out/oa10-app-{1280,390}.txt`: Sahib az and en: Golden Delicious «baza
+  qeydi» / «base record», the edit form's PATCH (`ripening` only changed), then the marker in the detail, the read row
+  `overridesBase: true` for it and false for the rest; Mühasib (own browser, seed state) «baza qeydi»; no /v1 >= 400,
+  no console error, no overflow (detail open).
