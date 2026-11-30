@@ -93,13 +93,14 @@ export type PurchasePreviewRequest = Partial<Omit<PurchaseRequest, 'advance'>> &
 };
 
 /**
- * `POST /v1/stocktakes` (PMt:45): single step, many lines; `systemMilli` is the stock the user saw (409
- * `STALE_UPDATE` when it moved), `reason` (3+) on a line with a difference.
+ * `POST /v1/stocktakes` (openapi `CreateStocktakeRequestDTO`, BW8h3; PMt:45): single step, many lines; `systemMilli`
+ * is the stock the user saw (409 `STALE_UPDATE` when it moved), `reason` (3+) on a line with a difference (R-12);
+ * `clientUuid` one per open dialog.
  */
-export type StocktakeRequest = {
-  farmId: string;
-  lines: { materialId: string; countedMilli: number; systemMilli: number; reason?: string }[];
-};
+export type StocktakeRequest = ApiBody<'/v1/stocktakes', 'post'>;
+
+/** `POST /v1/imports/opening-stock` (openapi `ImportRequestDTO`, BW8h3): the template CSV of one orchard. */
+export type StockImportRequest = ApiBody<'/v1/imports/opening-stock', 'post'>;
 
 /** Preview body (AN-85): the lines without reasons. */
 export type StocktakePreviewRequest = {

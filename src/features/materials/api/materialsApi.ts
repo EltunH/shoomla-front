@@ -19,7 +19,6 @@ import {
   priceOverrideResultSchema,
   purchasePreviewSchema,
   purchaseSchema,
-  stockImportDryRunSchema,
   stockImportResultSchema,
   stockRowSchema,
   stockSummarySchema,
@@ -37,18 +36,13 @@ import type {
   StocktakeRequest,
   CreateTransferRequest,
   MaterialCategory,
+  StockImportRequest,
   StockLineDto,
   TransferPreviewRequest,
 } from '../types';
 
 /** Farm of the request; null = «Bütün bağlar»: no `farmId`, the org total of the user's farms (AN-92). */
 type FarmScope = string | null;
-
-/** The mapped opening stock import rows of one orchard (AN-200): each with its file line and its field cells. */
-export type StockImportRequest = {
-  farmId: string;
-  rows: readonly Record<string, string | number>[];
-};
 
 /** The kvartal detail's move of any record (AN-182). */
 export type FieldMoveExtra = { source?: 'PARCEL'; mode?: 'ZIYAN' | 'MAYA' };
@@ -191,18 +185,15 @@ export const materialsApi = {
     }),
   createPurchase: (body: CreatePurchaseRequest) =>
     apiRequest('/purchases', purchaseSchema, { method: 'POST', body }),
-  /** AN-200: the backend checks every opening stock row and writes nothing. */
-  importDryRun: (body: StockImportRequest, signal?: AbortSignal) =>
-    apiRequest('/imports/stock', stockImportDryRunSchema, {
+  /**
+   * The opening stock import (BW8h3): `dryRun` checks every row and writes nothing; else all or nothing (owner Q160 b),
+   * one batch per new row, the rows an opening batch already carries skipped.
+   */
+  importOpeningStock: (body: StockImportRequest, signal?: AbortSignal) =>
+    apiRequest('/imports/opening-stock', stockImportResultSchema, {
       method: 'POST',
-      body: { ...body, dryRun: true },
+      body,
       ...signalOption(signal),
-    }),
-  /** AN-200: all or nothing (owner Q160 b): one batch per new row, the rows imported before skipped. */
-  importWrite: (body: StockImportRequest) =>
-    apiRequest('/imports/stock', stockImportResultSchema, {
-      method: 'POST',
-      body: { ...body, dryRun: false },
     }),
   /** Late prices: no money moves, only maya (PMt:43). */
   overridePrices: (body: PriceOverrideRequest) =>
@@ -214,7 +205,7 @@ export const materialsApi = {
       body,
       ...signalOption(signal),
     }),
-  /** Moves no money; a shortage is a Ziyan source (PMt:45). */
+  /** Moves no money; a shortage is a Ziyan source (PMt:45). A `clientUuid` sent again returns the stocktake it recorded. */
   createStocktake: (body: StocktakeRequest) =>
     apiRequest('/stocktakes', stocktakeSchema, { method: 'POST', body }),
   /** FIFO split, value and debt (AN-86, inferred path). */

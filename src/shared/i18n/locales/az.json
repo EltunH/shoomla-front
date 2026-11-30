@@ -3172,7 +3172,13 @@
         "PRICE_NOT_NUMBER": "«Qiymət (₼/vahid)» rəqəm deyil",
         "UNKNOWN_MATERIAL": "material kataloqda yoxdur: «{{value}}» — əvvəl Reyestr → Materiallar",
         "QTY_NOT_POSITIVE": "miqdar 0-dan böyük olmalıdır",
-        "DUPLICATE_IN_FILE": "faylda təkrar sətir"
+        "EMPTY_MATERIAL": "material adı boşdur",
+        "PRICE_RANGE": "bu qiymətlə miqdarın dəyəri 1 qəpikdən azdır və ya çox böyükdür",
+        "NOTE_TOO_LONG": "qeyd 200 simvoldan uzundur",
+        "ROW": "sətir şablona uyğun deyil"
+      },
+      "skip": {
+        "REPEATED": "faylda təkrar"
       },
       "done": "İmport: {{created}} yeni, {{skipped}} ötürüldü",
       "info": "Hər sətir anbara bir partiya kimi düşür (aktiv bağ). Kassa, borc və məsrəf YARANMIR — «Köhnə qeyd» alışı ilə eyni. Material əvvəlcə Reyestr → Materiallar-da olmalıdır. Qiymət boşdursa partiya qiymətsiz qalır (maya üçün sonra «Toplu qiymət ver»). Əvvəl import olunmuş eyni material, miqdar və qiymət ötürülür. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin."
@@ -3688,7 +3694,8 @@
       "savedDebt": "Transfer edildi — {{amount}} borc yazıldı",
       "errors": {
         "quantity": "Miqdar 0-dan böyük olmalı və mövcud qalıqdan çox olmamalıdır.",
-        "noMaterial": "Qəbul edən bağın kataloqunda bu material yoxdur — əvvəl Reyestrdə əlavə edin."
+        "noMaterial": "Qəbul edən bağın kataloqunda bu material yoxdur — əvvəl Reyestrdə əlavə edin.",
+        "notOnBackend": "Anbarlararası köçürmə hələ backend-də yoxdur"
       }
     },
     "parcelField": {

@@ -1,18 +1,128 @@
 import { useTranslation } from 'react-i18next';
-import { ImportModal, toast } from '@/shared/ui';
+import { fromScaled, MILLI, QEPIK_PER_MANAT } from '@/features/field-work';
+import { isApiError } from '@/shared/api';
+import { ImportModal, toast, type ImportDryRun, type ImportRowInput } from '@/shared/ui';
 import { materialKeys, materialsApi } from '../api/materialsApi';
 import { useImportStockMutation } from '../api/useMaterialsMutations';
-import { STOCK_IMPORT_FIELDS, STOCK_IMPORT_SYNONYMS, STOCK_IMPORT_TEMPLATE } from '../importConfig';
+import {
+  STOCK_IMPORT_FIELDS,
+  STOCK_IMPORT_HEADER,
+  STOCK_IMPORT_SYNONYMS,
+  STOCK_IMPORT_TEMPLATE,
+  stockImportCells,
+  stockImportCsv,
+} from '../importConfig';
+import { stockImportRefusalSchema } from '../schemas';
 
 type StockImportDialogProps = { farmId: string; onClose: () => void };
+/** A refused line: its errors as one text, the app's words by the column the backend blames (AN-289). */
+type RowError = { code: string; value: string };
+
+/** The `details.errors` of a 422 `IM-rows` / `IM-format`, or null for any other failure. */
+function refusalOf(error: unknown, rule: 'IM-rows' | 'IM-format') {
+  if (!isApiError(error) || error.rule !== rule) return null;
+  const parsed = stockImportRefusalSchema.safeParse(error.details);
+  return parsed.success ? parsed.data.errors : null;
+}
 
 /**
- * «İmport — Anbar ilkin qalığı — «köhnə qeyd» kimi» (audit M-04, S3 IM3): the shared import modal on the opening stock
- * import endpoint (AN-200: the AN-197 dry run shape, all-or-nothing write, owner Q160 b).
+ * «İmport — Anbar ilkin qalığı — «köhnə qeyd» kimi» (audit M-04, S3 IM3, BW8h3): the shared import modal on
+ * `POST /v1/imports/opening-stock`: the mapped rows go as the backend's template CSV (numbers rounded per owner Q187 a);
+ * its answer is listed per line: a skipped line DƏYİŞİKSİZ (an earlier line's «faylda təkrar»), a line of the 422
+ * `IM-rows` XƏTA with the app's text for the column it blames, every line XƏTA on a 423 (today in the closed period), the
+ * rest YENİ. All or nothing (owner Q160 b).
  */
 export function StockImportDialog({ farmId, onClose }: StockImportDialogProps) {
   const { t } = useTranslation();
   const write = useImportStockMutation(farmId);
+  // A row with no mapped cell is a blank line to the backend (skipped unread), so it is not sent.
+  const filled = (rows: readonly ImportRowInput[]) =>
+    rows.filter((row) => STOCK_IMPORT_FIELDS.some((field) => String(row[field] ?? '').trim()));
+
+  /** The app's text for a cell the backend refused: by its column, the cell decides between the texts. */
+  const columnText = (row: ImportRowInput, column: string | undefined) => {
+    const cells = stockImportCells(row);
+    const [material, qty, price, note] = STOCK_IMPORT_HEADER;
+    const code =
+      column === material
+        ? cells.material
+          ? 'UNKNOWN_MATERIAL'
+          : 'EMPTY_MATERIAL'
+        : column === qty
+          ? cells.qtyMilli === null && cells.qty !== ''
+            ? 'QTY_NOT_NUMBER'
+            : 'QTY_NOT_POSITIVE'
+          : column === price
+            ? cells.priceQepik === null
+              ? 'PRICE_NOT_NUMBER'
+              : 'PRICE_RANGE'
+            : column === note
+              ? 'NOTE_TOO_LONG'
+              : 'ROW';
+    return t(`materials.import.errors.${code}`, { value: cells.material });
+  };
+
+  const dryRun = async (input: ImportRowInput[], signal: AbortSignal) => {
+    const rows = filled(input);
+    const answer = await materialsApi
+      .importOpeningStock({ farmId, csv: stockImportCsv(rows), dryRun: true }, signal)
+      .then(
+        (result) => ({ result, errors: null, locked: false }),
+        (error: unknown) => {
+          // Today in the closed period (R-52): every batch would be dated today, so every row is refused.
+          if (isApiError(error) && error.code === 'LOCKED') {
+            return { result: null, errors: null, locked: true };
+          }
+          const errors = refusalOf(error, 'IM-rows');
+          if (!errors) throw error;
+          return { result: null, errors, locked: false };
+        },
+      );
+    // The backend's line N is the sent row N - 2 (the header is line 1).
+    const listed = rows.map((row, index) => {
+      const line = index + 2;
+      const cells = stockImportCells(row);
+      // The preview writes a number as the stock keeps it, raw like the prototype (owner Q188 a), else as typed.
+      const raw = (scaled: number | null, typed: string, scale: number) =>
+        scaled === null ? typed : fromScaled(scaled, scale).replace(',', '.');
+      const values = {
+        material: cells.material,
+        qty: raw(cells.qtyMilli, cells.qty, MILLI),
+        price: raw(cells.priceQepik, cells.price, QEPIK_PER_MANAT),
+        note: cells.note,
+      };
+      const texts = answer.locked
+        ? [t('materials.import.errors.LOCKED')]
+        : (answer.errors ?? [])
+            .filter((item) => item.line === line)
+            .map((item) => columnText(row, item.column));
+      const skipped = answer.result?.skipped.find((item) => item.line === line);
+      const error: RowError | null = texts.length
+        ? { code: 'IM-rows', value: [...new Set(texts)].join('; ') }
+        : null;
+      return {
+        line: row.line,
+        status: error ? 'ERROR' : skipped ? 'UNCHANGED' : 'NEW',
+        error,
+        note: skipped?.reason === 'REPEATED' ? t('materials.import.skip.REPEATED') : null,
+        values,
+      } as const;
+    });
+    const count = (status: string) => listed.filter((row) => row.status === status).length;
+    return {
+      rows: listed,
+      // All or nothing (owner Q160 b): the listed rows are counted only when the backend refused them.
+      counts: answer.result
+        ? {
+            new: answer.result.created,
+            unchanged: answer.result.skipped.length,
+            error: 0,
+            writable: answer.result.created,
+          }
+        : { new: count('NEW'), unchanged: count('UNCHANGED'), error: count('ERROR'), writable: 0 },
+    } satisfies ImportDryRun<RowError>;
+  };
+
   return (
     <ImportModal
       title={t('materials.import.title')}
@@ -23,12 +133,26 @@ export function StockImportDialog({ farmId, onClose }: StockImportDialogProps) {
       }))}
       template={STOCK_IMPORT_TEMPLATE}
       dryRunKey={materialKeys.importDryRun(farmId)}
-      dryRun={(rows, signal) => materialsApi.importDryRun({ farmId, rows }, signal)}
-      errorText={(error) => t(`materials.import.errors.${error.code}`, { value: error.value })}
+      dryRun={dryRun}
+      errorText={(error) => error.value}
+      failureText={(error) => {
+        const format = refusalOf(error, 'IM-format');
+        if (format) return t('registry.importFormat', { line: format[0]?.line ?? 1 });
+        // Over the body limit (400) or the csv's 102 400 characters (422 on `csv`).
+        return isApiError(error) &&
+          (error.code === 'BAD_REQUEST' || (error.code === 'VALIDATION' && error.field === 'csv'))
+          ? t('registry.importTooLarge')
+          : null;
+      }}
       save={(rows) =>
-        write
-          .mutateAsync({ rows })
-          .then((result) => toast.success(t('materials.import.done', result)))
+        write.mutateAsync(stockImportCsv(filled(rows))).then((result) =>
+          toast.success(
+            t('materials.import.done', {
+              created: result.created,
+              skipped: result.skipped.length,
+            }),
+          ),
+        )
       }
       info={t('materials.import.info')}
       onClose={onClose}

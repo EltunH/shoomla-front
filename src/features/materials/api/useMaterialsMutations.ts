@@ -7,12 +7,7 @@ import type {
   PriceOverrideRequest,
   StocktakeRequest,
 } from '../types';
-import {
-  materialKeys,
-  materialsApi,
-  type FieldMoveExtra,
-  type StockImportRequest,
-} from './materialsApi';
+import { materialKeys, materialsApi, type FieldMoveExtra } from './materialsApi';
 
 /**
  * Re-reads the farm's materials and the «Bütün bağlar» total after a write that succeeded, or failed with `status`
@@ -67,8 +62,8 @@ export function usePriceOverridesMutation(farmId: string) {
 export function useStocktakeMutation(farmId: string) {
   const refreshAfter = useFarmRefresh(farmId);
   return useMutation({
-    mutationFn: (lines: StocktakeRequest['lines']) =>
-      materialsApi.createStocktake({ farmId, lines }),
+    mutationFn: (body: Omit<StocktakeRequest, 'farmId'>) =>
+      materialsApi.createStocktake({ ...body, farmId }),
     onSettled: (_data, error) => refreshAfter(error, 409),
   });
 }
@@ -126,14 +121,14 @@ export function useFieldMoveMutation(
 }
 
 /**
- * The opening stock import (AN-200): new batches change the farm's stock, summary and batches and the «Bütün bağlar»
- * total; no money moves (P:9558-9561). Also after a 422 (the rows turned out to have errors: the data changed).
+ * The opening stock import write (`POST /v1/imports/opening-stock`, the template CSV): new batches change the farm's
+ * stock, summary and batches and the «Bütün bağlar» total; no money moves (P:9558-9561). Also after a 422 (the rows
+ * turned out to have errors: the data changed).
  */
 export function useImportStockMutation(farmId: string) {
   const refreshAfter = useFarmRefresh(farmId);
   return useMutation({
-    mutationFn: (body: Omit<StockImportRequest, 'farmId'>) =>
-      materialsApi.importWrite({ ...body, farmId }),
+    mutationFn: (csv: string) => materialsApi.importOpeningStock({ farmId, csv, dryRun: false }),
     onSettled: (_data, error) => refreshAfter(error, 422),
   });
 }

@@ -27,7 +27,9 @@ import { parcelFigures, parcelRows } from '../land';
 import { MACHINES } from '../machinery';
 import { VARIETIES, withCounts } from '../plantings';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
+import { nameKey } from '../names';
 import { unitTexts } from '../units';
+import { csvRecords } from './parties';
 
 // Mock of /v1/materials, /v1/purchases and /v1/stock-disposals following backend 3.07 / PLAN-materials
 // (MATERIALS_SPEC section 4), plus the stock summary and purchase preview the backend does not have yet (AN-78,
@@ -82,7 +84,12 @@ const stocktakeLine = z.object({
   systemMilli: z.number().int(),
   reason: z.string().optional(),
 });
-const stocktakeBody = z.object({ farmId: z.string(), lines: z.array(stocktakeLine).min(1) });
+/** openapi `CreateStocktakeRequestDTO` (BW8h3). */
+const stocktakeBody = z.object({
+  clientUuid: z.string(),
+  farmId: z.string(),
+  lines: z.array(stocktakeLine).min(1).max(500),
+});
 const stocktakePreviewBody = z.object({
   farmId: z.string(),
   lines: z.array(stocktakeLine.omit({ reason: true })).min(1),
@@ -327,20 +334,24 @@ function stocktakeViolation(
 
 /**
  * M-n (PMt:45): shortage leaves the oldest batches first (FIFO `STOCKTAKE −`); surplus goes to the oldest live batch
- * (`STOCKTAKE +`), or to a new unpriced batch (`source = STOCKTAKE`) when the material has none.
+ * (`STOCKTAKE +`), or to a new unpriced batch (`source = STOCKTAKE`) when the material has none. Answers the shortfall's
+ * value at the batch prices and the unpriced batches it took (the backend's `StocktakeLineResponseDTO` figures).
  */
 function applyStocktake(farmId: string, materialId: string, countedMilli: number) {
   let delta = countedMilli - liveStock(materialId);
+  const shortfall = { unpricedBatchCount: 0, shortfallValue: 0 };
   if (delta < 0) {
     db.stockBatches = db.stockBatches.map((batch) => {
       if (delta === 0 || batch.materialId !== materialId || batch.inStockMilli <= 0) return batch;
       const cut = Math.min(-delta, batch.inStockMilli);
       delta += cut;
+      if (batch.effectivePrice === null) shortfall.unpricedBatchCount += 1;
+      else shortfall.shortfallValue += lineValue(cut, batch.effectivePrice);
       return { ...batch, inStockMilli: batch.inStockMilli - cut };
     });
-    return;
+    return shortfall;
   }
-  if (delta === 0) return;
+  if (delta === 0) return shortfall;
   const oldest = db.stockBatches.find(
     (batch) => batch.materialId === materialId && batch.inStockMilli > 0,
   );
@@ -348,7 +359,7 @@ function applyStocktake(farmId: string, materialId: string, countedMilli: number
     db.stockBatches = db.stockBatches.map((batch) =>
       batch === oldest ? { ...batch, inStockMilli: batch.inStockMilli + delta } : batch,
     );
-    return;
+    return shortfall;
   }
   const material = materialOf(materialId);
   const id = `st-${String(db.stocktakeSequence)}`;
@@ -372,6 +383,7 @@ function applyStocktake(farmId: string, materialId: string, countedMilli: number
       unusableMilli: 0,
     },
   ];
+  return shortfall;
 }
 
 const FIELD_UNITS = { PIECE: 'ədəd', METRE: 'metr', KG: 'kq', LITRE: 'litr', SET: 'dəst' } as const;
@@ -637,20 +649,16 @@ export function stockCsvRows(farms: readonly { id: string; name: string }[], mon
   return money ? all : all.map((line) => line.filter((_, index) => index !== 6));
 }
 
+/** openapi `ImportRequestDTO` (BW8h3): `csv` at most 102 400 characters (422 VALIDATION on `csv`, audit F-03). */
 const importBody = z.object({
   farmId: z.string().min(1),
-  dryRun: z.boolean(),
-  rows: z.array(
-    z.object({
-      line: z.number().int(),
-      material: z.string().optional(),
-      qty: z.string().optional(),
-      price: z.string().optional(),
-      note: z.string().optional(),
-    }),
-  ),
+  csv: z.string(),
+  dryRun: z.boolean().optional(),
 });
-type ImportBody = z.infer<typeof importBody>;
+const IMPORT_CSV_MAX = 102_400;
+const IMPORT_ROWS_MAX = 20_000;
+/** The template header (BE:src/modules/imports/imports.constant.ts:40). */
+const OPENING_HEADER = ['Material', 'Miqdar', 'Qiymət (₼/vahid)', 'Qeyd'] as const;
 
 /**
  * A whole-cell number (owner Q163 b): digits, groups of three after single spaces, one «,» or «.» decimal part; a
@@ -667,67 +675,125 @@ export function importNumber(cell: string, scale: number) {
   return Math.round(Number(`${(match[1] ?? '').replace(/ /g, '')}.${match[2] ?? '0'}`) * scale);
 }
 
-/**
- * The opening stock import dry run (AN-200, prototype rules P:9476-9483 in their order, owner answers Q160 b, Q163 b):
- * today in a closed period of the orchard; a filled Miqdar / Qiymət that is not a number; a name not in the orchard's
- * catalogue (trimmed, Azerbaijani lower case, no ə / e folding); a quantity ≤ 0; the same material, quantity and price
- * earlier in the file (the note does not count, an empty price = 0); an opening batch of the orchard imported before
- * with them = skipped; else new. The values are the catalogue spelling and the normalised numbers (raw when not one).
- */
-function planStockImport({ farmId, rows }: ImportBody) {
-  const isClosed = isLocked(farmId, todayIso());
-  // A switched-off material is not in the catalogue the import matches (`regMaterials`, P:9479; S3 RC6 R-9).
-  const catalogue = MATERIALS.filter((item) => item.farmId === farmId && item.active !== false);
-  const seen = new Set<string>();
-  const planned = rows.map((row) => {
-    const [name, qtyCell, priceCell, note] = [row.material, row.qty, row.price, row.note].map(
-      (value) => (value ?? '').trim(),
-    ) as [string, string, string, string];
-    const quantityMilli = qtyCell ? importNumber(qtyCell, 1000) : 0;
-    const price = priceCell ? importNumber(priceCell, 100) : 0;
-    const material = catalogue.find(
-      (item) => item.name.toLocaleLowerCase('az') === name.toLocaleLowerCase('az'),
-    );
-    const values = {
-      material: material?.name ?? name,
-      qty: quantityMilli === null || !qtyCell ? qtyCell : String(quantityMilli / 1000),
-      price: price === null || !priceCell ? priceCell : String(price / 100),
-      note,
-    };
-    const key = `${material?.id ?? ''}|${String(quantityMilli)}|${String(price)}`;
-    const error = (() => {
-      if (isClosed) return { code: 'LOCKED', value: todayIso() } as const;
-      if (quantityMilli === null) return { code: 'QTY_NOT_NUMBER', value: qtyCell } as const;
-      if (price === null) return { code: 'PRICE_NOT_NUMBER', value: priceCell } as const;
-      if (!material) return { code: 'UNKNOWN_MATERIAL', value: name } as const;
-      if (quantityMilli <= 0) return { code: 'QTY_NOT_POSITIVE', value: qtyCell } as const;
-      if (seen.has(key)) return { code: 'DUPLICATE_IN_FILE', value: name } as const;
-      seen.add(key);
-      return null;
-    })();
-    const existing =
-      !error &&
-      db.stockBatches.some(
-        (batch) =>
-          batch.farmId === farmId &&
-          batch.source === 'IMPORT' &&
-          batch.materialId === material?.id &&
-          batch.importedMilli === quantityMilli &&
-          (batch.unitPrice ?? 0) === price,
-      );
-    const status = error ? 'ERROR' : existing ? 'UNCHANGED' : 'NEW';
-    return {
-      line: row.line,
-      status,
-      error,
-      values,
-      write: { material, quantityMilli: quantityMilli ?? 0, price: price || null, note },
-    };
+/** The backend's cell grammar (BE csv.helper `parseMilli` / `parseManat`): at most 3 / 2 places; null = refused. */
+const CELL_NUMBER = {
+  3: /^(\d{1,3}(?:[ \u00A0]\d{3})+|\d+)(?:[.,](\d{1,3}))?$/,
+  2: /^(\d{1,3}(?:[ \u00A0]\d{3})+|\d+)(?:[.,](\d{1,2}))?$/,
+} as const;
+function scaledCell(cell: string, decimals: keyof typeof CELL_NUMBER) {
+  const match = CELL_NUMBER[decimals].exec(cell);
+  if (!match) return null;
+  return (
+    Number((match[1] ?? '').replace(/[ \u00A0]/g, '')) * 10 ** decimals +
+    Number((match[2] ?? '').padEnd(decimals, '0'))
+  );
+}
+
+const importFormat = (line: number, message: string) =>
+  apiError(422, 'VALIDATION', message, {
+    rule: 'IM-format',
+    details: { errors: [{ line, message }] },
   });
-  const count = (status: string) => planned.filter((row) => row.status === status).length;
-  const counts = { new: count('NEW'), unchanged: count('UNCHANGED'), error: count('ERROR') };
-  // All or nothing (owner Q160 b): one error row and «Yaz» writes nothing.
-  return { planned, counts: { ...counts, writable: counts.error > 0 ? 0 : counts.new } };
+
+/**
+ * The opening stock import as the backend runs it (BE:src/modules/imports/services/opening-stock-import.service.ts,
+ * owner Q160 b): the template header exactly, at most 20 000 rows, each the template's four cells, else 422 `IM-format`;
+ * every row checked first (a name, a quantity above zero with at most three decimals, a price with at most two or empty,
+ * a note of at most 200); then today in a closed period → 423; then a live, active material of the orchard by its name
+ * key (Z-18; a switched-off one is not matched, S3 RC6 R-9); all broken rows under 422 `IM-rows`. A row whose material,
+ * quantity and price an opening batch of the orchard already carries is skipped EXISTS, one an earlier line holds
+ * REPEATED (BE `splitFresh`; an empty or 0 price = none).
+ */
+function planOpeningStock(farmId: string, csv: string) {
+  const records = csvRecords(csv.startsWith('\uFEFF') ? csv.slice(1) : csv);
+  if (!records) return { refusal: importFormat(1, 'A quoted cell is never closed') };
+  if (records[0]?.cells.map((cell) => cell.trim()).join(';') !== OPENING_HEADER.join(';')) {
+    const message = `The first line must be the template’s header: ${OPENING_HEADER.join(';')}`;
+    return { refusal: importFormat(1, message) };
+  }
+  const data = records.slice(1).filter((record) => record.cells.some((cell) => cell.trim()));
+  const over = data[IMPORT_ROWS_MAX];
+  if (over)
+    return {
+      refusal: importFormat(over.line, `The file has more than ${String(IMPORT_ROWS_MAX)} rows`),
+    };
+  const wrong = data.find((record) => record.cells.length !== OPENING_HEADER.length);
+  if (wrong) {
+    const message = `The line has ${String(wrong.cells.length)} cells; the template has ${String(OPENING_HEADER.length)}`;
+    return { refusal: importFormat(wrong.line, message) };
+  }
+  const errors: { line: number; column: string; message: string }[] = [];
+  const rows = data.map(({ line, cells }) => {
+    const [name = '', qty = '', priceCell = '', note = ''] = cells.map((cell) => cell.trim());
+    if (name.length > 200)
+      errors.push({ line, column: 'Material', message: 'At most 200 characters' });
+    if (!name)
+      errors.push({
+        line,
+        column: 'Material',
+        message: 'The material’s name, as in the catalogue',
+      });
+    const quantityMilli = scaledCell(qty, 3);
+    if (!quantityMilli) {
+      errors.push({
+        line,
+        column: 'Miqdar',
+        message: 'A quantity above zero in the material’s unit, at most three decimals, e.g. 12,5',
+      });
+    }
+    const price = priceCell === '' ? 0 : scaledCell(priceCell, 2);
+    if (price === null) {
+      errors.push({
+        line,
+        column: 'Qiymət (₼/vahid)',
+        message: 'A price in manat a unit, e.g. 3,40 — or empty for none',
+      });
+    }
+    if (note.length > 200) errors.push({ line, column: 'Qeyd', message: 'At most 200 characters' });
+    return { line, name, quantityMilli: quantityMilli ?? 0, price: price || null, note };
+  });
+  // R-52: every batch is dated today, so today is held to the lock before the catalogue is read.
+  if (isLocked(farmId, todayIso())) return { refusal: locked([farmId], todayIso()) };
+  const catalogue = MATERIALS.filter((item) => item.farmId === farmId && item.active !== false);
+  const resolved = rows.map((row) => {
+    const material = catalogue.find((item) => nameKey(item.name) === nameKey(row.name));
+    if (row.name && !material) {
+      const message = 'The farm has no live material by this name; add it to the catalogue first';
+      errors.push({ line: row.line, column: 'Material', message });
+    }
+    return { ...row, material };
+  });
+  if (errors.length) {
+    return {
+      refusal: apiError(
+        422,
+        'VALIDATION',
+        `${String(errors.length)} row(s) break a rule; nothing was written`,
+        {
+          rule: 'IM-rows',
+          details: { errors: errors.toSorted((a, b) => a.line - b.line) },
+        },
+      ),
+    };
+  }
+  const seen = new Set<string>();
+  const skipped: { line: number; name: string; reason: 'EXISTS' | 'REPEATED' }[] = [];
+  const fresh = resolved.filter((row) => {
+    const key = `${row.material?.id ?? ''}/${String(row.quantityMilli)}/${String(row.price ?? '')}`;
+    const taken = db.stockBatches.some(
+      (batch) =>
+        batch.farmId === farmId &&
+        batch.source === 'IMPORT' &&
+        batch.materialId === row.material?.id &&
+        batch.importedMilli === row.quantityMilli &&
+        (batch.unitPrice ?? null) === row.price,
+    );
+    const reason = taken ? 'EXISTS' : seen.has(key) ? 'REPEATED' : null;
+    seen.add(key);
+    if (reason) skipped.push({ line: row.line, name: row.name, reason });
+    return reason === null;
+  });
+  return { fresh, skipped };
 }
 
 export const materialsHandlers = [
@@ -1328,29 +1394,67 @@ export const materialsHandlers = [
   }),
 
   // M-n (PMt:45): single step, many lines, the server stamps today (R52-D15). An equal line is stored too (audit).
-  // The mock keeps no stocktake rows: no screen reads them (MATERIALS_SPEC 8.2).
+  // The mock keeps no stocktake rows (no screen reads them, MATERIALS_SPEC 8.2): only the answer of a `clientUuid`,
+  // sent back when the same key comes again (openapi «returns the stocktake it recorded»).
   http.post(`${v1}/stocktakes`, async ({ request }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = stocktakeBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const { farmId, lines } = body.data;
+    const { clientUuid, farmId, lines } = body.data;
+    const replay = db.createdByClient.get(clientUuid);
+    if (replay) return ok(JSON.parse(replay), 201);
     const violation = stocktakeViolation(request, farmId, lines);
     if (violation) return violation;
-    for (const [index, line] of lines.entries()) {
+    if (isLocked(farmId, todayIso())) return locked([farmId], todayIso());
+    for (const line of lines) {
       const live = liveStock(line.materialId);
       if (line.systemMilli !== live) {
         return apiError(409, 'STALE_UPDATE', 'Stock changed since it was read', {
+          rule: '3.0.4-1',
           details: { materialId: line.materialId, systemMilli: live },
         });
       }
-      if (line.countedMilli !== live && (line.reason?.trim().length ?? 0) < 3) {
-        return fieldError(`lines.${String(index)}.reason`);
+      // R-12 (BE stocktake.service.ts): the reason as sent, at least three letters.
+      if (line.countedMilli !== live && (line.reason?.length ?? 0) < 3) {
+        return apiError(
+          422,
+          'VALIDATION',
+          'A count that differs needs a reason of at least three letters',
+          {
+            rule: 'R-12',
+            details: { materialId: line.materialId },
+          },
+        );
       }
     }
     db.stocktakeSequence += 1;
-    for (const line of lines) applyStocktake(farmId, line.materialId, line.countedMilli);
-    return ok({ id: `st-${String(db.stocktakeSequence)}`, farmId, businessDate: todayIso() }, 201);
+    const id = `st-${String(db.stocktakeSequence)}`;
+    const money = seesMoney(request);
+    const answer = {
+      id,
+      farmId,
+      businessDate: todayIso(),
+      createdAt: new Date().toISOString(),
+      lines: lines.map((line) => {
+        const { unpricedBatchCount, shortfallValue } = applyStocktake(
+          farmId,
+          line.materialId,
+          line.countedMilli,
+        );
+        return {
+          materialId: line.materialId,
+          systemMilli: line.systemMilli,
+          countedMilli: line.countedMilli,
+          differenceMilli: line.countedMilli - line.systemMilli,
+          reason: line.reason ?? null,
+          unpricedBatchCount,
+          ...(money ? { shortfallValue } : {}),
+        };
+      }),
+    };
+    db.createdByClient.set(clientUuid, JSON.stringify(answer));
+    return ok(answer, 201);
   }),
 
   // NOT IN BACKEND YET (AN-86): the preview has no ledger to go back in time with, so
@@ -1461,32 +1565,32 @@ export const materialsHandlers = [
     return ok(transfer, 201);
   }),
 
-  // NOT IN BACKEND YET (AN-200): the opening stock import. A dry run answers per row; a write re-runs the rules and is
-  // all or nothing; each new row is a batch without a document or date, first in FIFO, no kassa, debt or expense.
-  http.post(`${v1}/imports/stock`, async ({ request }) => {
+  // The opening stock import (openapi `POST /v1/imports/opening-stock`, BW8h3): the template CSV, checked as a whole
+  // (`planOpeningStock`); a dry run writes nothing; a write is all or nothing; each new row is a batch without a
+  // document or date (Q171 a: the mock keeps no date), first in FIFO, no kassa, debt or expense.
+  http.post(`${v1}/imports/opening-stock`, async ({ request }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = importBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const { farmId } = body.data;
+    const { farmId, csv } = body.data;
+    if (csv.length > IMPORT_CSV_MAX) {
+      return apiError(422, 'VALIDATION', 'Validation failed', {
+        details: [
+          { field: 'csv', constraints: ['csv must be shorter than or equal to 102400 characters'] },
+        ],
+      });
+    }
     if (!holdsFarm(request, farmId)) return apiError(404, 'NOT_FOUND', 'Farm not found');
-    const { planned, counts } = planStockImport(body.data);
-    if (body.data.dryRun) {
-      return ok({
-        rows: planned.map(({ line, status, error, values }) => ({ line, status, error, values })),
-        counts,
-      });
-    }
-    if (counts.error > 0) {
-      return apiError(422, 'VALIDATION', 'Import has error rows', {
-        rule: 'import-all-or-nothing',
-        details: { lines: planned.filter((row) => row.error).map((row) => row.line) },
-      });
-    }
+    const plan = planOpeningStock(farmId, csv);
+    if ('refusal' in plan) return plan.refusal;
+    const { fresh, skipped } = plan;
+    const dryRun = body.data.dryRun === true;
+    if (dryRun || fresh.length === 0) return ok({ dryRun, created: fresh.length, skipped });
     const farm = userFromRequest(request)?.farms.find((item) => item.id === farmId);
-    const created = planned.flatMap(({ status, write }): BatchRow[] => {
+    const created = fresh.flatMap((write): BatchRow[] => {
       const { material } = write;
-      if (status !== 'NEW' || !material) return [];
+      if (!material) return [];
       return [
         {
           id: `bt-im-${crypto.randomUUID()}`,
@@ -1517,6 +1621,6 @@ export const materialsHandlers = [
       at === -1
         ? [...db.stockBatches, ...created]
         : [...db.stockBatches.slice(0, at), ...created, ...db.stockBatches.slice(at)];
-    return ok({ created: created.length, skipped: counts.unchanged });
+    return ok({ dryRun: false, created: created.length, skipped });
   }),
 ];

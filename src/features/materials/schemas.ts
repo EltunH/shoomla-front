@@ -357,11 +357,26 @@ export const stocktakePreviewSchema = z.object({
   ),
 });
 
-/** `POST /v1/stocktakes` answer (PMt:45): the stocktake the server stamped with today. Names (inferred, AN-80). */
-export const stocktakeSchema = z.object({
+/**
+ * `POST /v1/stocktakes` answer (openapi `StocktakeResponseDTO`, BW8h3; PMt:45): the stocktake the server dated today, each
+ * line with its signed `differenceMilli` (counted − system); `shortfallValue` left out without the finance read.
+ */
+export const stocktakeSchema: z.ZodType<ApiSchemas['StocktakeResponseDTO']> = z.object({
   id: z.string(),
   farmId: z.string(),
   businessDate: z.string(),
+  createdAt: z.string(),
+  lines: z.array(
+    z.object({
+      materialId: z.string(),
+      systemMilli: z.number().int(),
+      countedMilli: z.number().int(),
+      differenceMilli: z.number().int(),
+      reason: z.string().nullable(),
+      unpricedBatchCount: z.number().int(),
+      shortfallValue: z.number().int().optional(),
+    }),
+  ),
 });
 
 /** One FIFO share of a transfer: the source batch, its price (null = unpriced) and the share's value. */
@@ -487,40 +502,29 @@ export const stocktakeFormSchema = (systemMilli: number) =>
       }
     });
 
-/** The opening stock import errors a dry-run row can carry (docs/API_NEEDS.md AN-200), each with the raw cell value. */
-export const stockImportErrorCodeSchema = z.enum([
-  'LOCKED',
-  'QTY_NOT_NUMBER',
-  'PRICE_NOT_NUMBER',
-  'UNKNOWN_MATERIAL',
-  'QTY_NOT_POSITIVE',
-  'DUPLICATE_IN_FILE',
-]);
-
 /**
- * NOT IN BACKEND YET (docs/API_NEEDS.md AN-200): the dry run of `POST /v1/imports/stock`, the AN-197 shape: per mapped
- * row its status, the error and the values as they would be stored (the catalogue spelling, normalised numbers); the
- * counts and `writable` (0 with any error row: all or nothing, owner Q160 b).
+ * `POST /v1/imports/opening-stock` answer (openapi `ImportResultDTO`, BW8h3): the opening batches written (on a dry run:
+ * the ones it would write) and the lines skipped, a material / quantity / price an opening batch already carries
+ * (EXISTS) or an earlier line holds (REPEATED). Lines count in the CSV sent, the header is line 1.
  */
-export const stockImportDryRunSchema = z.object({
-  rows: z.array(
+export const stockImportResultSchema: z.ZodType<ApiSchemas['ImportResultDTO']> = z.object({
+  dryRun: z.boolean(),
+  created: z.number().int(),
+  skipped: z.array(
     z.object({
       line: z.number().int(),
-      status: z.enum(['NEW', 'UNCHANGED', 'ERROR']),
-      error: z.object({ code: stockImportErrorCodeSchema, value: z.string() }).nullable(),
-      values: z.record(z.string(), z.string()),
+      name: z.string(),
+      reason: z.enum(['EXISTS', 'REPEATED']),
     }),
   ),
-  counts: z.object({
-    new: z.number().int(),
-    unchanged: z.number().int(),
-    error: z.number().int(),
-    writable: z.number().int(),
-  }),
 });
 
-/** NOT IN BACKEND YET (AN-200): the write: new opening batches created, rows imported before skipped (Q160 b). */
-export const stockImportResultSchema = z.object({
-  created: z.number().int(),
-  skipped: z.number().int(),
+/**
+ * `details` of the import's 422: `IM-rows` lists every broken row (the column to blame, the reason in English until
+ * AN-289), `IM-format` the line where the file stops being the template (BE:src/modules/imports/utils/import.helper.ts).
+ */
+export const stockImportRefusalSchema = z.object({
+  errors: z.array(
+    z.object({ line: z.number().int(), column: z.string().optional(), message: z.string() }),
+  ),
 });

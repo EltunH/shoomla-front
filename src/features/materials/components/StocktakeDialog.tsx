@@ -1,6 +1,7 @@
 import { ClipboardCheck } from 'lucide-react';
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useWriteErrorText } from '@/features/farm-scope';
 import { isDecimal, MILLI, toScaled } from '@/features/field-work';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
@@ -32,13 +33,17 @@ const inputClasses = 'min-h-0 rounded-control px-3 py-[10px] pointer-coarse:min-
 
 /**
  * F2 «{material} — sayım» (MATERIALS_SPEC 3.2, P:6079-6110, logic P:14650-14686): one material of «Anbarda». The
- * difference text comes from the backend preview (AN-85); the reason field opens when the typed count differs from
- * the shown stock (owner Q43 a). The write sends the stock the user saw; the server refuses it with 409 when the
- * stock moved meanwhile (PMt:45). A stocktake moves no money.
+ * difference text comes from the backend preview (AN-85, pending BR-08; «—» without it, the save never waits for it);
+ * the reason field opens when the typed count differs from the shown stock (owner Q43 a). The write
+ * (`CreateStocktakeRequestDTO`, BW8h3) sends the stock the user saw; the server refuses it with 409 when the stock moved
+ * meanwhile (PMt:45). A stocktake moves no money.
  */
 export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) {
   const { t } = useTranslation();
+  const writeErrorText = useWriteErrorText();
   const save = useStocktakeMutation(farmId);
+  // One per open dialog: a save sent again after a lost answer returns the stocktake it recorded.
+  const [clientUuid] = useState(() => crypto.randomUUID());
   const systemId = useId();
   const [counted, setCounted] = useState('');
   const [reason, setReason] = useState('');
@@ -74,10 +79,15 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
   const line = isFresh
     ? preview.data?.lines.find((item) => item.materialId === row.materialId)
     : undefined;
+  // The preview route is not on the backend yet (BR-08): its 404 is «—», not an error.
+  const previewError =
+    isFresh && preview.isError && !(isApiError(preview.error) && preview.error.status === 404)
+      ? preview.error
+      : null;
 
   const diffText = () => {
     if (!isCount) return t('materials.stocktake.diff.IDLE');
-    if (isFresh && preview.isError) return t(errorMessageKey(preview.error));
+    if (previewError) return t(errorMessageKey(previewError));
     if (!line) return '—';
     return t(`materials.stocktake.diff.${line.direction}`, {
       qty: rawQuantity(line.differenceMilli, row.unit),
@@ -90,37 +100,43 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
       setStaleFor(formKey);
       return;
     }
-    // Lines are blamed by path, `lines.0.reason` (inferred, AN-85); the modal sends one line.
-    const field =
-      isApiError(error) && error.code === 'VALIDATION' ? error.field?.split('.').at(-1) : undefined;
-    if (field === 'reason') {
+    // R-12: a differing line without a reason of 3+ letters (`details.materialId`; the modal sends one line).
+    if (isApiError(error) && error.code === 'VALIDATION' && error.rule === 'R-12') {
       setErrors({ reason: t('validation.reasonTooShort') });
       return;
     }
+    const field =
+      isApiError(error) && error.code === 'VALIDATION' ? error.field?.split('.').at(-1) : undefined;
     if (field === 'countedMilli') {
       setErrors({ counted: t('validation.nonNegativeNumber') });
       return;
     }
-    toast.error(t(errorMessageKey(error)));
+    toast.error(writeErrorText(error));
   };
 
   // One request at a time (owner rule 2026-11-09).
   const inFlight = useInFlight();
   const submit = () => {
-    if (!isComplete || !line) return;
-    const { direction } = line;
+    if (!isComplete) return;
     setStaleFor(null);
     return save.mutateAsync(
-      [
-        {
-          materialId: row.materialId,
-          countedMilli,
-          systemMilli: row.inStockMilli,
-          ...(differs ? { reason: reason.trim() } : {}),
-        },
-      ],
       {
-        onSuccess: () => {
+        clientUuid,
+        lines: [
+          {
+            materialId: row.materialId,
+            countedMilli,
+            systemMilli: row.inStockMilli,
+            ...(differs ? { reason: reason.trim() } : {}),
+          },
+        ],
+      },
+      {
+        onSuccess: (stocktake) => {
+          // The side of the backend's signed difference (counted − system): a sign check, no arithmetic.
+          const difference = stocktake.lines[0]?.differenceMilli ?? 0;
+          const direction: StocktakeDirection =
+            difference === 0 ? 'EQUAL' : difference < 0 ? 'SHORTAGE' : 'SURPLUS';
           toast.success(t(`materials.stocktake.saved.${direction}`));
           onClose();
         },
@@ -152,8 +168,8 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
             type="submit"
             form="material-stocktake"
             size="lg"
-            // The difference the user saves is the one shown: the save waits for a fresh preview answer.
-            disabled={!isComplete || !line}
+            // The save never waits for the preview (BR-08): the backend checks the stock and the reason on save.
+            disabled={!isComplete}
             loading={inFlight.pending}
           >
             {t('common.actions.save')}
@@ -216,7 +232,7 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
           className={cn(
             'rounded-control px-3 py-[10px] text-compact font-semibold',
             DIFF_TONES[isCount && line ? line.direction : 'IDLE'],
-            isFresh && preview.isError && DIFF_TONES.SHORTAGE,
+            previewError && DIFF_TONES.SHORTAGE,
           )}
         >
           {diffText()}

@@ -1,0 +1,85 @@
+== width 1280 ==
+open calls: []
+open bad: []
+Topaz lines before: ["","MA-001 · 02.09.2026 48 ₼/L 2,50 L","MA-002 · 05.10.2026 52 ₼/L 5 L"]
+H3-1 shortage title: "Topaz 100 EC — sayım"
+H3-1 shortage system: "7,5 L"
+H3-1 shortage difference: "Əskik 1,5 L — anbardan silinəcək"
+H3-1 shortage reason field: 1
+H3-1 shortage save enabled: true
+H3-1 shortage overflow: false
+H3-1 shortage dialog open: false
+H3-1 shortage toasts: ["✓ Əskik yazıldı — anbar azaldı, Ziyan jurnalına düşdü ×"]
+H3-1 shortage calls: ["POST /v1/stocktakes/preview ? body {farmId,lines} lines [{countedMilli,materialId,systemMilli}]","POST /v1/stocktakes ? body {clientUuid,farmId,lines} lines [{countedMilli,materialId,reason,systemMilli}]","GET /v1/materials/stock-summary ?farmId=f1","GET /v1/materials/stock ?farmId=f1&page&limit","GET /v1/materials/batches ?farmId=f1&page&limit"]
+H3-1 shortage bad: []
+H3-2 equal title: "Topaz 100 EC — sayım"
+H3-2 equal system: "6 L"
+H3-2 equal difference: "Uyğundur — düzəliş yoxdur"
+H3-2 equal reason field: 0
+H3-2 equal save enabled: true
+H3-2 equal overflow: false
+H3-2 equal dialog open: false
+H3-2 equal toasts: ["✓ Sayım uyğundur — düzəliş yoxdur ×"]
+H3-2 equal calls: ["POST /v1/stocktakes/preview ? body {farmId,lines} lines [{countedMilli,materialId,systemMilli}]","POST /v1/stocktakes ? body {clientUuid,farmId,lines} lines [{countedMilli,materialId,systemMilli}]","GET /v1/materials/stock-summary ?farmId=f1","GET /v1/materials/stock ?farmId=f1&page&limit","GET /v1/materials/batches ?farmId=f1&page&limit"]
+H3-2 equal bad: []
+Topaz lines after count: ["","MA-001 · 02.09.2026 48 ₼/L 1 L","MA-002 · 05.10.2026 52 ₼/L 5 L"]
+Topaz after count calls: []
+Topaz after count bad: []
+H3-8 split: "PARTİYA BÖLGÜSÜ — FIFO (ƏN KÖHNƏ ƏVVƏL) MA-001 · 48 ₼/L 1 L 48 ₼ MA-002 · 52 ₼/L 1 L 52 ₼ Dəyər 100 ₼ Şamaxı Bağı, Quba Bağı-a 100 ₼ borclu yazılacaq (Balanslar → Bağlararası)"
+H3-8 save enabled: true
+H3-8 overflow: false
+H3-8 dialog open: false
+H3-8 toasts: ["✓ Transfer edildi — 100 ₼ borc yazıldı ×"]
+H3-8 transfer calls: ["POST /v1/stock-transfers/preview ? body {businessDate,fromFarmId,materialId,quantityMilli}","POST /v1/stock-transfers ? body {businessDate,clientUuid,fromFarmId,handedOverById,materialId,quantityMilli,requestedById,toFarmId}","GET /v1/materials/stock-summary ?farmId=f1","GET /v1/materials/stock ?farmId=f1&page&limit","GET /v1/materials/batches ?farmId=f1&page&limit"]
+H3-8 transfer bad: []
+Topaz lines after transfer: ["","MA-002 · 05.10.2026 52 ₼/L 4 L"]
+H3-13 broken counts: "1 yeni · 0 dəyişiksiz (ötürülür) · 5 xəta"
+H3-13 broken rows: ["2 XƏTA Yoxdur · 5 — material kataloqda yoxdur: «Yoxdur» — əvvəl Reyestr → Materiallar","3 XƏTA Anker · abc — «Miqdar» rəqəm deyil","4 XƏTA Anker · 0 — miqdar 0-dan böyük olmalıdır","5 XƏTA Tros · 2 · 1.5.0 — «Qiymət (₼/vahid)» rəqəm deyil","6 XƏTA 5 — material adı boşdur","7 YENİ Anker · 2"]
+H3-13 broken save: "Yaz — 0 qeyd enabled=false"
+H3-13 broken overflow: false
+H3-13 broken calls: ["POST /v1/imports/opening-stock ? body {csv,dryRun,farmId} dryRun=true csv \"Material;Miqdar;Qiymət (₼/vahid);Qeyd\\nYoxdur;5;;\\nAnker;abc;;\\nAnker;0;;\\nTros;2;1.5.0;\\n;5;;\\nAnker;2;;\""]
+H3-13 broken bad: ["console: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","422 POST /v1/imports/opening-stock {\"error\":{\"code\":\"VALIDATION\",\"message\":\"5 row(s) break a rule; nothing was written\",\"requestId\":\"mock-1cace2d8-1467-40bc-81d0-7b7831a13e96\",\"rule\":\"IM-rows\",\"details\":{\"errors\":[{\"line\":2,\"column\":\"Material\",\"message\":\"The farm has no live material by this name; add it to the catalogue first\"},{\"li"]
+H3-15 clean counts: "3 yeni · 1 dəyişiksiz (ötürülür) · 0 xəta"
+H3-15 clean rows: ["2 YENİ Parsinka (stolba) · 10 · 7 · canlı; yoxlama","3 YENİ Anker · 3.5","4 DƏYİŞİKSİZ anker · 3.5 · 0 — faylda təkrar","5 YENİ Tros · 1000 · 0.81"]
+H3-15 clean save: "Yaz — 3 qeyd enabled=true"
+H3-15 clean overflow: false
+H3-15 clean toasts: ["✓ İmport: 3 yeni, 1 ötürüldü ×"]
+H3-15 clean calls: ["POST /v1/imports/opening-stock ? body {csv,dryRun,farmId} dryRun=true csv \"Material;Miqdar;Qiymət (₼/vahid);Qeyd\\nParsinka (stolba);10;7;\\\"canlı; yoxlama\\\"\\nAnker;3,5;;\\nanker;3,5;0;\\nTros;1000;0,81;\"","POST /v1/imports/opening-stock ? body {csv,dryRun,farmId} dryRun=false csv \"Material;Miqdar;Qiymət (₼/vahid);Qeyd\\nParsinka (stolba);10;7;\\\"canlı; yoxlama\\\"\\nAnker;3,5;;\\nanker;3,5;0;\\nTros;1000;0,81;\"","GET /v1/materials/stock-summary ?farmId=f1","GET /v1/materials/stock ?farmId=f1&page&limit","GET /v1/materials/batches ?farmId=f1&page&limit"]
+H3-15 clean bad: []
+H3-11 again counts: "1 yeni · 2 dəyişiksiz (ötürülür) · 0 xəta"
+H3-11 again rows: ["2 DƏYİŞİKSİZ Parsinka (stolba) · 10 · 7","3 DƏYİŞİKSİZ Anker · 3.5","4 YENİ Tros · 2"]
+H3-11 again save: "Yaz — 1 qeyd enabled=true"
+H3-11 again overflow: false
+H3-11 again calls: ["POST /v1/imports/opening-stock ? body {csv,dryRun,farmId} dryRun=true csv \"Material;Miqdar;Qiymət (₼/vahid);Qeyd\\nParsinka (stolba);10;7;\\nAnker;3,5;;\\nTros;2;;\""]
+H3-11 again bad: []
+Anker lines: ["","Quba Bağı anbarı — 3,50 əd"]
+Parsinka lines: ["","Quba Bağı anbarı 7 ₼/əd 10 əd","MA-004 · 10.04.2026 — 1 465 əd"]
+Anbar after import calls: []
+Anbar after import bad: []
+finance Ziyan Topaz lines: []
+Ziyan picker Topaz / Anker: ["Topaz 100 EC — anbarda 4 L","Anker — anbarda 3,50 əd"]
+Ziyan overflow: false
+finance Ziyan calls: []
+finance Ziyan bad: []
+complete picker Topaz / Anker: ["Parsinka (stolba) — 10 ədəd · 7 ₼/ədəd","Anker — 3,50 ədəd · qiymətsiz","Topaz 100 EC — 4 L · 52 ₼/L","Parsinka (stolba) — 1 465 ədəd · qiymətsiz"]
+complete picker calls: ["GET /v1/materials/batches ?farmId=f1&page&limit"]
+complete picker bad: []
+Şamaxı Topaz lines: ["","MA-009 · 15.09.2026 50 ₼/L 1 L","TR-001 · 01.12.2026 48 ₼/L 1 L","TR-001 · 01.12.2026 52 ₼/L 1 L"]
+Şamaxı calls: ["GET /v1/materials/stock-summary ?farmId=f2","GET /v1/materials/stock ?farmId=f2&page&limit","GET /v1/materials/batches ?farmId=f2&page&limit"]
+Şamaxı bad: []
+H3-16 all farms write buttons: 0
+H3-16 overflow: false
+H3-16 calls: ["GET /v1/materials/stock-summary ?farmId=all","GET /v1/materials/stock ?farmId=all&page&limit","GET /v1/materials/batches ?farmId=all&page&limit"]
+H3-16 bad: []
+operator@shoomla.az write buttons: 0
+operator@shoomla.az overflow: false
+operator@shoomla.az calls: []
+operator@shoomla.az bad: []
+baxis@shoomla.az write buttons: 0
+baxis@shoomla.az overflow: false
+baxis@shoomla.az calls: []
+baxis@shoomla.az bad: []
+muhasib@shoomla.az write buttons: 0
+muhasib@shoomla.az overflow: false
+muhasib@shoomla.az calls: []
+muhasib@shoomla.az bad: []

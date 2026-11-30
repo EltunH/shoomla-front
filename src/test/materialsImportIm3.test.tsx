@@ -4,7 +4,9 @@
 // (all or nothing; a row imported before is skipped, never filled), Q161 b / Q162 a (hidden without materials write and
 // in «Bütün bağlar»; the mock still refuses), Q163 b (strict number cells), Q164 a (the prototype's header-line
 // template), Q171 a (no date, place «{orchard} anbarı», first in FIFO), Q172 a (on the Tara segment too). The mock
-// (MSW) is the backend: every status, error, normalised value, count and stock effect comes from it.
+// (MSW) is the backend: every refusal, skip, count and stock effect comes from it. BW8h3: the rows go to
+// `POST /v1/imports/opening-stock` as the template CSV; a broken file is one 422 `IM-rows` (a line repeated in it is then
+// not reported), a repeated line of a clean file is skipped «faylda təkrar»; the preview shows the names as typed.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http } from 'msw';
@@ -20,7 +22,7 @@ import { renderApp, signInAs } from './renderApp';
 import { slowDoubleClick } from './requests';
 import { server } from './server';
 
-const URL_IMPORT = `${env.apiBaseUrl}/v1/imports/stock`;
+const URL_IMPORT = `${env.apiBaseUrl}/v1/imports/opening-stock`;
 const TITLE = 'İmport — Anbar ilkin qalığı — «köhnə qeyd» kimi';
 const HEAD = 'Material;Miqdar;Qiymət (₼/vahid);Qeyd';
 const INFO =
@@ -127,19 +129,17 @@ test('I-9, B-35 (Q162 a): no «İmport» in «Bütün bağlar»', async () => {
 });
 
 test('I-24, I-9 (Q161 b, Q162 a, Q160 b): the mock refuses a non-writer, no orchard, an unknown orchard and error rows', async () => {
-  const row = { line: 2, material: 'Anker', qty: '2', price: '', note: '' };
-  expect((await post('baxis@shoomla.az', { farmId: 'f1', dryRun: true, rows: [row] })).status).toBe(
-    403,
+  const csv = `${HEAD}\nAnker;2;;`;
+  expect((await post('baxis@shoomla.az', { farmId: 'f1', dryRun: true, csv })).status).toBe(403);
+  expect((await post('sahib@shoomla.az', { dryRun: false, csv })).status).toBe(422);
+  expect((await post('sahib@shoomla.az', { farmId: 'f-none', dryRun: false, csv })).status).toBe(
+    404,
   );
-  expect((await post('sahib@shoomla.az', { dryRun: false, rows: [row] })).status).toBe(422);
-  expect(
-    (await post('sahib@shoomla.az', { farmId: 'f-none', dryRun: false, rows: [row] })).status,
-  ).toBe(404);
   const before = db.stockBatches.length;
   const mixed = await post('sahib@shoomla.az', {
     farmId: 'f1',
     dryRun: false,
-    rows: [row, { line: 3, material: 'Yoxdur', qty: '1', price: '', note: '' }],
+    csv: `${csv}\nYoxdur;1;;`,
   });
   expect(mixed.status).toBe(422);
   expect(db.stockBatches).toHaveLength(before);
@@ -192,33 +192,34 @@ test('I-10 .. I-17, B-5 .. B-22 (Q163 b): the row rules in order, normalised val
       'Tros;2;1.5.0',
     ].join('\n'),
   );
-  await counts(dialog, '8 yeni · 0 dəyişiksiz (ötürülür) · 16 xəta');
+  await counts(dialog, '11 yeni · 0 dəyişiksiz (ötürülür) · 13 xəta');
   expect(rows(dialog)).toEqual([
     '2 YENİ Parsinka (stolba) · 10 · 7 · köhnə dəftər',
-    // The catalogue spelling, the same material, quantity and price (the note does not count).
-    '3 XƏTA Parsinka (stolba) · 10 · 7 — faylda təkrar sətir',
-    '4 XƏTA Parsinka (stolba) · 10 · 7 · başqa qeyd — faylda təkrar sətir',
+    // BW8h3: the same material, quantity and price again is a skip the backend reports only for a clean file (H3-12);
+    // the name shows as typed.
+    '3 YENİ parsinka (STOLBA) · 10 · 7',
+    '4 YENİ Parsinka (stolba) · 10 · 7 · başqa qeyd',
     `5 XƏTA Yoxdur · 5 — ${UNKNOWN('Yoxdur')}`,
     '6 XƏTA Parsinka (stolba) · 0 · 1 — miqdar 0-dan böyük olmalıdır',
     '7 XƏTA Parsinka (stolba) · 1 — miqdar 0-dan böyük olmalıdır',
     '8 XƏTA Parsinka (stolba) · -3 — «Miqdar» rəqəm deyil',
     '9 XƏTA Parsinka (stolba) · abc — «Miqdar» rəqəm deyil',
     '10 YENİ Anker · 3.5',
-    '11 XƏTA Anker · 3.5 — faylda təkrar sətir',
+    '11 YENİ Anker · 3.5',
     '12 YENİ Tros · 1000 · 0.8',
     // Q163 b: the whole cell must be a number (the prototype took 12).
     '13 XƏTA Tros · 12abc — «Miqdar» rəqəm deyil',
     '14 XƏTA Məftil · 2 · -1 — «Qiymət (₼/vahid)» rəqəm deyil',
     '15 YENİ Məftil · 2 · 0',
-    `16 XƏTA 5 — ${UNKNOWN('')}`,
+    '16 XƏTA 5 — material adı boşdur',
     '17 YENİ Topaz 100 EC · 1.5 · 2.25 · qeyd',
     // No ə / e folding, no partial names (P:9479).
     `18 XƏTA meftil · 4 — ${UNKNOWN('meftil')}`,
     `19 XƏTA Alma tingi · 5 — ${UNKNOWN('Alma tingi')}`,
     '20 YENİ Gripler · 1',
     '21 YENİ Gripler · 1.234',
-    // Azerbaijani case: «İ» is «i».
-    '22 YENİ Karbamid · 2 · 1',
+    // Azerbaijani case: «İ» is «i» (the backend's name key).
+    '22 YENİ KARBAMİD · 2 · 1',
     // Stored in thousandths, as the purchase form: below that it is 0.
     '23 XƏTA Tros · 0 — miqdar 0-dan böyük olmalıdır',
     '24 XƏTA Anker · 1 2345 — «Miqdar» rəqəm deyil',
@@ -235,8 +236,9 @@ test('B-26 .. B-28: header off (number before catalogue), tab paste in another o
   paste(`${HEAD}\nAnker;2`);
   await user.click(within(dialog).getByRole('switch', { name: 'İlk sətir başlıqdır' }));
   await counts(dialog, '1 yeni · 0 dəyişiksiz (ötürülür) · 1 xəta');
+  // BW8h3: the backend lists every broken cell of the line (its cell checks before the catalogue).
   expect(rows(dialog)).toEqual([
-    '1 XƏTA Material · Miqdar · Qiymət (₼/vahid) · Qeyd — «Miqdar» rəqəm deyil',
+    `1 XƏTA Material · Miqdar · Qiymət (₼/vahid) · Qeyd — «Miqdar» rəqəm deyil; «Qiymət (₼/vahid)» rəqəm deyil; ${UNKNOWN('Material')}`,
     '2 YENİ Anker · 2',
   ]);
   await user.click(within(dialog).getByRole('switch', { name: 'İlk sətir başlıqdır' }));
@@ -289,9 +291,9 @@ test('I-19, B-45 (gate IM G-4): the «Dövr kilidi» open items count an unprice
   const written = await post('sahib@shoomla.az', {
     farmId: 'f1',
     dryRun: false,
-    rows: [{ line: 2, material: 'Anker', qty: '3,5', price: '', note: 'gate' }],
+    csv: `${HEAD}\nAnker;3,5;;gate`,
   });
-  expect(await written.json()).toEqual({ data: { created: 1, skipped: 0 } });
+  expect(await written.json()).toEqual({ data: { dryRun: false, created: 1, skipped: [] } });
   // `_lkNoPr` P:16125 counts it (live `out/proto-lock-count.txt` P0 → P2); undated and first in FIFO (Q171 a), it is
   // inside any closed period (AN-200).
   expect(await unpriced('2026-10-31')).toBe(before + 1);
@@ -323,21 +325,25 @@ test('B-46 (gate IM G-4, live K1): the lock dialog opened again after an import 
   const written = await post('sahib@shoomla.az', {
     farmId: 'f1',
     dryRun: false,
-    rows: [{ line: 2, material: 'Anker', qty: '3,5', price: '', note: 'gate' }],
+    csv: `${HEAD}\nAnker;3,5;;gate`,
   });
-  expect(await written.json()).toEqual({ data: { created: 1, skipped: 0 } });
+  expect(await written.json()).toEqual({ data: { dryRun: false, created: 1, skipped: [] } });
   const n = Number(/(\d+) qiymətsiz/.exec(before)?.[1]);
   expect(await openItems()).toContain(`${String(n + 1)} qiymətsiz material partiyası`);
 });
 
 test('B-9, B-33: the catalogue is the orchard own; a seedling batch stays a seedling', async () => {
+  // BW8h3: a clean dry run answers 200 with the row to write, a broken one 422 IM-rows.
   const dry = async (farmId: string, material: string) => {
     const answer = await post('sahib@shoomla.az', {
       farmId,
       dryRun: true,
-      rows: [{ line: 2, material, qty: '5', price: '3', note: '' }],
+      csv: `${HEAD}\n${material};5;3;`,
     });
-    return ((await answer.json()) as { data: { rows: { status: string }[] } }).data.rows[0]?.status;
+    return answer.status === 200 &&
+      ((await answer.json()) as { data: { created: number } }).data.created === 1
+      ? 'NEW'
+      : 'ERROR';
   };
   expect(await dry('f2', 'Bordo qarışığı')).toBe('ERROR');
   expect(await dry('f2', 'Topaz 100 EC')).toBe('NEW');
@@ -345,7 +351,7 @@ test('B-9, B-33: the catalogue is the orchard own; a seedling batch stays a seed
   const write = await post('sahib@shoomla.az', {
     farmId: 'f1',
     dryRun: false,
-    rows: [{ line: 2, material: 'Alma tingi (M9)', qty: '5', price: '3', note: '' }],
+    csv: `${HEAD}\nAlma tingi (M9);5;3;`,
   });
   expect(write.status).toBe(200);
   expect(db.stockBatches.find((batch) => batch.source === 'IMPORT')).toMatchObject({
@@ -430,12 +436,9 @@ test('I-15, B-23, B-44: rows imported before are DƏYİŞİKSİZ (note aside, pr
   const first = await post('sahib@shoomla.az', {
     farmId: 'f1',
     dryRun: false,
-    rows: [
-      { line: 2, material: 'Parsinka (stolba)', qty: '10', price: '7', note: 'köhnə dəftər' },
-      { line: 3, material: 'Anker', qty: '3,5', price: '', note: '' },
-    ],
+    csv: `${HEAD}\nParsinka (stolba);10;7;köhnə dəftər\nAnker;3,5;;`,
   });
-  expect(await first.json()).toEqual({ data: { created: 2, skipped: 0 } });
+  expect(await first.json()).toEqual({ data: { dryRun: false, created: 2, skipped: [] } });
   const { dialog, paste } = await openImport();
   paste(`${HEAD}\nParsinka (stolba);10;7;başqa\nAnker;3.5;0\nAnker;3.5;1\nParsinka (stolba);10`);
   await counts(dialog, '2 yeni · 2 dəyişiksiz (ötürülür) · 0 xəta');
@@ -451,9 +454,15 @@ test('I-15, B-23, B-44: rows imported before are DƏYİŞİKSİZ (note aside, pr
   const again = await post('sahib@shoomla.az', {
     farmId: 'f1',
     dryRun: false,
-    rows: [{ line: 2, material: 'Parsinka (stolba)', qty: '10', price: '7', note: '' }],
+    csv: `${HEAD}\nParsinka (stolba);10;7;`,
   });
-  expect(await again.json()).toEqual({ data: { created: 0, skipped: 1 } });
+  expect(await again.json()).toEqual({
+    data: {
+      dryRun: false,
+      created: 0,
+      skipped: [{ line: 2, name: 'Parsinka (stolba)', reason: 'EXISTS' }],
+    },
+  });
 });
 
 test('B-42: a failed dry run shows the error in the preview; a failed write toasts and keeps the modal', async () => {

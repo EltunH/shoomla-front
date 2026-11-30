@@ -97,15 +97,17 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
   // Fresh = the answer to this quantity against the stock as now read (not while a 409 re-read refetches it).
   const isFresh = isFreshAnswer(preview, request.isCurrent);
   const figures = hasQuantity && isFresh ? preview.data : undefined;
-  const previewError = hasQuantity && isFresh && preview.isError ? preview.error : null;
+  // The preview route is not on the backend yet (BR-08 / BR-57): its 404 leaves the figures «—», not an error text.
+  const isPreviewMissing =
+    hasQuantity && isFresh && isApiError(preview.error) && preview.error.status === 404;
+  const previewError =
+    hasQuantity && isFresh && preview.isError && !isPreviewMissing ? preview.error : null;
   // «Miqdar 0-dan böyük …» (P:6432): a typed quantity that is not a positive number, or the backend's «over the stock».
   const isQuantityBad = values.quantity.trim() !== '' && (!hasQuantity || figures?.insufficient);
-  // Save grey until complete (`mtOk`, P:15275) and while the split is not the backend's answer to this quantity.
+  // Save grey until complete (`mtOk`, P:15275) and when the backend said the quantity does not fit; it never waits for
+  // the preview (BR-08): the backend refuses an over-quantity on save (409).
   const canSave =
-    transferFormSchema.safeParse(values).success &&
-    figures !== undefined &&
-    !figures.insufficient &&
-    !save.isPending;
+    transferFormSchema.safeParse(values).success && !figures?.insufficient && !save.isPending;
 
   // One request at a time (owner rule 2026-11-09): taken at the submit, before the async validation.
   const inFlight = useInFlight();
@@ -138,6 +140,11 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
           // 409: the stock moved since the preview; the mutation re-reads it, «mövcud» shows the new figure.
           if (isApiError(error) && error.code === 'STOCK_INSUFFICIENT') {
             toast.error(t('materials.transfer.errors.quantity'));
+            return;
+          }
+          // The transfer route is not on the backend yet (BR-57): nothing moved.
+          if (isApiError(error) && error.status === 404) {
+            toast.error(t('materials.transfer.errors.notOnBackend'));
             return;
           }
           const field = isApiError(error) && error.field ? FORM_FIELD[error.field] : undefined;
@@ -342,18 +349,20 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
             )}
           </Field>
         </div>
-        {figures && figures.lines.length > 0 && (
+        {((figures && figures.lines.length > 0) || isPreviewMissing) && (
           <SplitBox
-            figures={figures}
+            figures={figures ?? null}
             unit={material.unit}
             debtText={
-              figures.debt
-                ? t('materials.transfer.debt', {
-                    to: farmName(values.toFarmId),
-                    from: farmName(farmId),
-                    amount: formatMoney(figures.debt),
-                  })
-                : t('materials.transfer.noDebt')
+              !figures
+                ? '—'
+                : figures.debt
+                  ? t('materials.transfer.debt', {
+                      to: farmName(values.toFarmId),
+                      from: farmName(farmId),
+                      amount: formatMoney(figures.debt),
+                    })
+                  : t('materials.transfer.noDebt')
             }
           />
         )}
@@ -377,13 +386,16 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
   );
 }
 
-/** «PARTİYA BÖLGÜSÜ — FIFO» box (P:6442-6455): the backend's shares, value and debt, formatted. */
+/**
+ * «PARTİYA BÖLGÜSÜ — FIFO» box (P:6442-6455): the backend's shares, value and debt, formatted; without a preview
+ * answer (null) no share and the value «—».
+ */
 function SplitBox({
   figures,
   unit,
   debtText,
 }: {
-  figures: TransferPreview;
+  figures: TransferPreview | null;
   unit: string;
   debtText: string;
 }) {
@@ -393,7 +405,7 @@ function SplitBox({
       <div className="mb-[7px] text-[11px] font-bold tracking-[.03em] text-subtle">
         {t('materials.transfer.splitTitle')}
       </div>
-      {figures.lines.map((line) => (
+      {figures?.lines.map((line) => (
         <div key={line.batchId} className="flex items-center gap-[10px] py-[3px]">
           <span className="min-w-0 flex-1 text-label text-ink-3">
             {line.unitPrice === null || line.unitPrice === undefined
@@ -416,7 +428,7 @@ function SplitBox({
           {t('materials.transfer.value')}
         </span>
         <span className="text-input font-bold text-ink tnum">
-          {formatMoney(figures.value ?? 0)}
+          {figures ? formatMoney(figures.value ?? 0) : '—'}
         </span>
       </div>
       <div className="mt-[5px] text-badge leading-normal font-semibold text-info">{debtText}</div>

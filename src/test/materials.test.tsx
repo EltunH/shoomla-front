@@ -845,6 +845,8 @@ test('stocktake: surplus and equal texts; an equal count is saved without a reas
     await user.click(save);
     expect(await screen.findByText(t('materials.stocktake.saved.EQUAL'))).toBeVisible();
     expect(body).toEqual({
+      // BW8h3: one `clientUuid` per open dialog (`CreateStocktakeRequestDTO`).
+      clientUuid: expect.any(String) as unknown,
       farmId: 'f1',
       lines: [{ materialId: 'mat-f1-topaz', countedMilli: 7_500, systemMilli: 7_500 }],
     });
@@ -875,16 +877,25 @@ test('stocktake: a 409 when the stock moved shows the new system figure and keep
 
 test('stocktake: the backend refuses a differing line without a reason (422 on the field)', async () => {
   apiAs('sahib@shoomla.az');
+  // BW8h3: the backend's R-12 refusal names the material, not a field path (BE stocktake.service.ts).
   await expect(
     materialsApi.createStocktake({
+      clientUuid: crypto.randomUUID(),
       farmId: 'f1',
       lines: [{ materialId: 'mat-f1-topaz', countedMilli: 7_000, systemMilli: 7_500 }],
     }),
-  ).rejects.toMatchObject({ status: 422, field: 'lines.0.reason' });
+  ).rejects.toMatchObject({ status: 422, rule: 'R-12', details: { materialId: 'mat-f1-topaz' } });
   server.use(
     http.post(`${env.apiBaseUrl}/v1/stocktakes`, () =>
       HttpResponse.json(
-        { error: { code: 'VALIDATION', message: 'Invalid', details: { field: 'lines.0.reason' } } },
+        {
+          error: {
+            code: 'VALIDATION',
+            message: 'Invalid',
+            rule: 'R-12',
+            details: { materialId: 'mat-f1-topaz' },
+          },
+        },
         { status: 422 },
       ),
     ),
@@ -1050,7 +1061,8 @@ test('transfer: a 409 STOCK_INSUFFICIENT at save keeps the modal and says the qu
   expect(screen.getByRole('dialog')).toBeInTheDocument();
 });
 
-test('transfer: a failed preview says so under the quantity and keeps the save grey', async () => {
+// BW8h3 (BR-08, the caller's rule «a save must not wait for a pending preview»): the save no longer stays grey.
+test('transfer: a failed preview says so under the quantity and leaves the save to the backend', async () => {
   server.use(
     http.post(`${env.apiBaseUrl}/v1/stock-transfers/preview`, () =>
       HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
@@ -1060,7 +1072,7 @@ test('transfer: a failed preview says so under the quantity and keeps the save g
   await pickPersons();
   await user.type(quantity, '2');
   expect(await dialog.findByText(t('common.errors.generic'))).toBeVisible();
-  expect(submit).toBeDisabled();
+  expect(submit).toBeEnabled();
 });
 
 // Beh and payer permission (16i, AN-83, AN-91).

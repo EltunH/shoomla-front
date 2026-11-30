@@ -78,14 +78,20 @@ test('I-7 (L-13, R-2): a switched-off material is not a purchase option', async 
 });
 
 test('I-7, I-41 (R-9, Q189): the opening stock import refuses a switched-off material', async () => {
-  const response = await call('/imports/stock', {
+  // BW8h3: `POST /v1/imports/opening-stock` with the template CSV; an unknown material is a 422 IM-rows line.
+  const response = await call('/imports/opening-stock', {
     farmId: 'f1',
     dryRun: true,
-    rows: [{ line: 2, material: 'Mis kuporosu', qty: '5' }],
+    csv: 'Material;Miqdar;Qiymət (₼/vahid);Qeyd\nMis kuporosu;5;;',
   });
-  expect(response.status).toBe(200);
-  const body = (await response.json()) as { data: { rows: { error: { code: string } | null }[] } };
-  expect(body.data.rows[0]?.error?.code).toBe('UNKNOWN_MATERIAL');
+  expect(response.status).toBe(422);
+  const body = (await response.json()) as {
+    error: { rule: string; details: { errors: { line: number; column: string }[] } };
+  };
+  expect(body.error.rule).toBe('IM-rows');
+  expect(body.error.details.errors).toEqual([
+    expect.objectContaining({ line: 2, column: 'Material' }),
+  ]);
 });
 
 test('I-13 (R-5): a minimum set in the registry makes the stock row below minimum', async () => {

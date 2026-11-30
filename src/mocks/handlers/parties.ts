@@ -172,7 +172,7 @@ const IMPORT_KINDS: Record<string, 'INDIVIDUAL' | 'LEGAL'> = {
  * The backend's CSV records (BE:src/modules/imports/utils/csv.helper.ts `splitRecords`): «;» between cells, `"…"` around
  * a cell with `""` inside, LF or CRLF; each record with the line it starts on. null: a quoted cell never closed.
  */
-function csvRecords(text: string) {
+export function csvRecords(text: string) {
   const records: { line: number; cells: string[] }[] = [];
   let cells: string[] = [];
   let cell = '';

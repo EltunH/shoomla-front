@@ -510,6 +510,24 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'pending',
     note: '«Xərc», the kassa line, the overdraft box and the beh check of the purchase drawer (BW8h2, AN-81); a failed or slow preview leaves them «—» and the save goes on (the backend refuses on save): BR-08',
   },
+  {
+    op: 'POST /v1/stocktakes/preview',
+    kind: 'route',
+    slice: 'pending',
+    note: 'the difference text of the stocktake dialog (BW8h3, AN-85); a failed or slow preview leaves «—», the reason field follows the equality check (owner Q43 a) and the save goes on (the backend refuses on save, R-12): BR-08',
+  },
+  {
+    op: 'POST /v1/stock-transfers',
+    kind: 'route',
+    slice: 'pending',
+    note: 'the stock transfer between farms (BW8h3, AN-86, R-34); a 404 toasts that the transfer is not on the backend yet and moves nothing: BR-57',
+  },
+  {
+    op: 'POST /v1/stock-transfers/preview',
+    kind: 'route',
+    slice: 'pending',
+    note: 'the FIFO split, value, unpriced quantity and debt of the transfer dialog (BW8h3, AN-86); a failed or slow preview leaves «—» and the save goes on: BR-08 / BR-57',
+  },
   // BW8h: materials / tara
   { op: 'DELETE /v1/tara/types/{id}', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
   { op: 'GET /v1/tara/receipts', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
@@ -524,25 +542,6 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'not in the contract',
   },
   { op: 'PATCH /v1/tara/types/{id}', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
-  {
-    op: 'POST /v1/imports/stock',
-    kind: 'route',
-    slice: 'BW8h',
-    note: 'not in the contract (AN-200)',
-  },
-  { op: 'POST /v1/stock-transfers', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
-  {
-    op: 'POST /v1/stock-transfers/preview',
-    kind: 'route',
-    slice: 'BW8h',
-    note: 'not in the contract (AN-86)',
-  },
-  {
-    op: 'POST /v1/stocktakes/preview',
-    kind: 'route',
-    slice: 'BW8h',
-    note: 'not in the contract (AN-85)',
-  },
   { op: 'POST /v1/tara/counts', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
   { op: 'POST /v1/tara/counts/preview', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
   {
