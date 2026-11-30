@@ -84,7 +84,7 @@ reason?}` (`waterLakeId` always sent, null allowed); the frontend sends `{farmId
 
 ## P1: field work
 
-- [ ] **P1 base «Suvarma» out of the plan.** Remove task types with `systemKey === 'IRRIGATION'` from the plan options
+- [x] **P1 base «Suvarma» out of the plan.** (Done FX3b, 2026-12-01, `docs/inventory/drafts/fx3b-p1-fixes.md` FX3b-17 .. FX3b-19.) Remove task types with `systemKey === 'IRRIGATION'` from the plan options
       (the backend answers 422 `3.6.5-irrigation`; the prototype also leaves it out, P:13968). Make the mock refuse it the
       same way; pending base-IRRIGATION lines from before still complete, with hours. Files:
       `features/field-work/components/PlanDrawer.tsx:703-707` (filters only `LEGACY_FERTIGATION`). Source: B C4, B §3.5.
@@ -97,7 +97,12 @@ reason?}` (`waterLakeId` always sent, null allowed); the frontend sends `{farmId
 - [ ] **P1 wage cells.** Day rate and piece rates follow `field-work:wage-rates` (rate max 100 000 000 qəpik);
       `canSetWage` follows `finance:wage-payments` CREATE instead of the role code (a custom role without it gets 403 on
       PAID / paidById / isCapex). Files: `features/field-work/permissions.ts` (`canSetWage`). Source: B C10, B §3.7. Needs the P0 `/me` fix first.
-- [ ] **P2 mock lake rights.** The mock guards `/v1/lakes` as module `irrigation`; the backend uses `registry:lakes`
+      FX3b (2026-12-01): not built. The day rate already reads `field-work:wage-rates` (FX1 `TOGGLE_CELLS`
+      `fieldWork.SET_DAY_RATE`); `canSetWage` needs the `finance:wage-payments` cell, which the app's per-farm `Access`
+      (modules + toggles) does not carry, and the system roles' defaults give the same answer (OWNER, MANAGER,
+      ACCOUNTANT hold CREATE): it goes with the role-cell work of BR-10c.
+- [x] **P2 mock lake rights.** (Done FX3b, 2026-12-01, FX3b-20: `/v1/lakes` guarded as the Reyestr module; the mock has no
+      `GET /v1/irrigation/lakes` route yet, season water already reads `orchards`.) The mock guards `/v1/lakes` as module `irrigation`; the backend uses `registry:lakes`
       (lakes and `GET /v1/irrigation/lakes`) and `land` READ (season water). Files: `mocks/session.ts:105`. Source: B C8.
 
 ## P1 / P2: land, registry, finance
@@ -105,18 +110,24 @@ reason?}` (`waterLakeId` always sent, null allowed); the frontend sends `{farmId
 - [x] **P1 «Bu sezon su» from the irrigation read.** (Done FX2, 2026-11-30, `docs/inventory/drafts/fx2-contract-main.md` FX2-22, FX2-23.) Read `GET /v1/irrigation/parcels/{parcelId}/season-water?farmId`
       → `{seasonStartOn | null, count, hoursMilli}` (needs only land read); drop the mock-only `parcel.seasonWater`. Files:
       `features/land/schemas.ts:97-104`; `features/land/components/ParcelAttributes.tsx:119-140`, `:255`. Source: C 2.11, B §3.8.
-- [ ] **P1 archived farm.** A view-only state for an archived farm except the settlement writes the backend allows
+- [x] **P1 archived farm.** (Done FX3b, 2026-12-01, `docs/inventory/drafts/fx3b-p1-fixes.md` FX3b-7 .. FX3b-16: the archived
+      farm's `Access` entry denies every write and toggle, the settlement rights opt in with `settling`; one shell
+      notice; `F09-1` text; the mock refuses the rest. Not offered yet, safe side: opening-balance cancel (inside the
+      create dialog), write-off delete, fuel-move void and farm rename (no screen).) A view-only state for an archived farm except the settlement writes the backend allows
       (payments, cash operations and cancel, event / damage / opening-balance cancel, salary calculate, purchase void,
       work-entry cancel, farm PATCH, lock date / notice) and a text for 422 rule `F09-1`. The owner confirmed the backend
       rule on 2026-11-30 (decision #6, §54.4). Files:
       `features/farm-scope/components/FarmSwitcher.tsx:79-80` and every write button of the modules. Source: C 2.3, A C13.
-- [ ] **P1 FERTIGATION task type.** The owner accepted the backend lock on 2026-11-30 (decision #3, replaces Q493 a):
+- [x] **P1 FERTIGATION task type.** (Done FX3b, 2026-12-01, FX3b-1 .. FX3b-6; «Tamamla» keeps opening without a material
+      line, P:11027.) The owner accepted the backend lock on 2026-11-30 (decision #3, replaces Q493 a):
       its material cell shows «always» as text for `systemKey === 'FERTIGATION'` (no toggle; a switch-off is 422
       `3.10.5-system`), and its active switch follows `row.locked`. Fix the comments that cite Q493 a
       (`features/registry/catalogTabs.ts:174`, `features/registry/schemas.ts:370`). Files:
       `features/registry/components/TaskMaterialCell.tsx:20-27`. Source: C 2.2.
 - [ ] **P1 salary drafts.** Read `GET /v1/finance/salaries/pending` for the month drafts (the frontend does not read it
-      today, grep). Files: finance salary screen. Source: C BR-69.
+      today, grep). Files: finance salary screen. Source: C BR-69. FX3b (2026-12-01): not built; it changes where the
+      «Bu gün» salary rows and the Məsrəf salary banner get their months, a finance slice with its own behaviour table
+      against the prototype.
 - [ ] **P2 geometry 422.** Map 422 `3.4.5-amount` on a geometry field (`rowGroups`, `rowSpacingCm`, `treeSpacingCm`,
       `sectionLengthsCm`, `sectionGapCm`) to its own text (the yearly contract sum no longer fits), not the lease-amount text.
       Files: `features/land/wizardErrors.ts:84`. Source: C 2.4.
