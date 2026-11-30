@@ -46,6 +46,10 @@ machine only). Serve the prototype for parity checks from `sources/` (`python -I
 
 - The backend calculates everything (balances, totals, rules R-01..R-36). The frontend only formats. A missing
   value goes to `docs/API_NEEDS.md`, never into a frontend formula.
+- Frontend logic first (owner 2026-11-30): a sound frontend feature or rule that the backend lacks (archive reason,
+  «beh» on a credit purchase, tara deposit) stays in the frontend; write what the backend must add or change in
+  `docs/backend/w9/BACKEND_REQUESTS.md`. Never hide it, make it «tezliklə» or reshape it to fit today's backend. A
+  loss (itki) always needs a reason.
 - API shapes live in each feature's `schemas.ts` (Zod) until `openapi.json` is available; then codegen replaces them.
 - Every UI string in both `az.json` and `en.json`; run `npm run i18n:check`.
 - RTL-ready (owner 2026-11-04, Arabic market later): logical Tailwind utilities only (`ms/me`, `ps/pe`, `start-/end-`,

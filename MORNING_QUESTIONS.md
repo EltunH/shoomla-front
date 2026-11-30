@@ -1690,7 +1690,7 @@ proto|app [width]`).
   «mövcud kvartallara» became «mövcud {term} qeydlərinə toxunmur.»; and «Bütün bağlar» is view only (Q336 a), so the
   dose text drops that clause. Built: a. Choices: a) keep these texts; b) other wording (write it in «Cavab»).
   Default: a.
-- Cavab:
+- Cavab: a (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q359 - RS4a: row spacing shown with a decimal comma
 
@@ -1698,7 +1698,7 @@ proto|app [width]`).
   live `rs4-proto-1280-layout.txt`); the app stores whole cm (`defaultRowSpacingCm`, AN-23) and shows metres in the
   app's number format, «2,2» / «3,8», like the kvartal form (`formatMetres`). Typing accepts a comma or a dot. Built: a.
   Choices: a) keep the comma; b) show a dot as the prototype. Default: a.
-- Cavab:
+- Cavab: a (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q360 - RS4a: a failed settings save keeps the typed value
 
@@ -1783,7 +1783,7 @@ proto|app [width]`).
   The phone card has room: the capacity is one more chip after «5 710 ağac». Built: a. Choices: a) a second line in
   the cell; b) widen the column so both sit on one line (the other columns get narrower); c) the capacity only as the
   cell's title (hover). Default: a.
-- Cavab:
+- Cavab: a (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q403 - LF2: the tree KPI label «Ümumi ağac» replaces «Ağac (tutum)» (Q119 a)
 
@@ -1792,7 +1792,7 @@ proto|app [width]`).
   it; the app uses the prototype's «Ümumi ağac» (P:759-775) and the header «Ağac» (P:777-817). «Ümumi ağac» (10
   characters) is shorter than «Ağac (tutum)» (12); the KPI row height Q119 a protected was not measured in LF2. Built: a.
   Choices: a) «Ümumi ağac» / «Ağac»; b) «Canlı ağac» / «Canlı ağac»; c) your own words. Default: a.
-- Cavab:
+- Cavab: a (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q404 - LF3: a driver who came and drove, on the «Günlük tabel» day row
 
@@ -1803,7 +1803,7 @@ proto|app [width]`).
   (the mock's day rows read the same attendee-or-driver set; live 20.10 «İşdə — daimi (fakt): Elnur Məmmədov»,
   `scripts/parity/s3-lf/out/lf3-app-1280.txt`; AN-275). Choices: a) the day row lists the driver at work and never as
   unassigned, as his row; b) the prototype: the day row reads the attendee chips only. Default: a.
-- Cavab:
+- Cavab: a (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q405 - LF4: what a «Bağ» change keeps in the plan drawer
 
@@ -1814,7 +1814,7 @@ proto|app [width]`).
   the signed-in user and the piece rates empty (both are the orchard's), the date and the pay mode stay (the plan's,
   the prototype keeps them too, P:14122); b) everything back to the drawer's first values, the date to today too.
   Default: a.
-- Cavab:
+- Cavab: a (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q406 - LF5: the «Anbarda» row of a material at 0
 
@@ -1870,7 +1870,7 @@ proto|app [width]`).
   type: the clash toast), on AN-278; b) as now. Default: a.
 - Tövsiyəm: a (one rule for both adds; the generic error says nothing). Built: b (outside the AU2 rows; a small slice
   of its own: `useQuickParty` reads `partyDuplicateSchema`).
-- Cavab:
+- Cavab: a (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q462 - BW1: the pickers' «+ «{ad}» — yeni … kimi əlavə et» with a name that only looks like an existing one
 
@@ -1883,7 +1883,7 @@ proto|app [width]`).
   stricter than the backend). Default: c.
 - Tövsiyəm: b (Z-18 wants the warning wherever a similar name is created; c only blocks names the backend accepts).
   Built: c (`SearchSelect` is shared by every picker; a slice of its own with Q436).
-- Cavab:
+- Cavab: b (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q463 - BW2b: a product or sort renamed in the registry: do the kvartals, seasons and plantings written before keep the old name?
 
@@ -1900,7 +1900,7 @@ proto|app [width]`).
 - Tövsiyəm: b (a typo fix in «Məhsullar» should reach the land list; a kvartal is not a history line, and with a the
   group header and new kvartals of one product can read two names). Built: a (`useProductName` reads the stored name
   first; b is a one-line order change in `useProductName` for the parcel and season readers plus R-5 back).
-- Cavab:
+- Cavab: b (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q464 - BW3: the «Qayıtmır» tara line in the sale form: which figure, if any?
 
@@ -1975,7 +1975,7 @@ proto|app [width]`).
   from a lessee, the fee is our cost, the form is the İcarə form; b) we lease our leased land out (income, no field work
   on it, a backend change). Default: a.
 - Tövsiyəm: a (matches the backend; b needs a new money flow). Built: a (BW5, 2026-11-19).
-- Cavab:
+- Cavab: a (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q472 - BW5: the counterparty label on «Subicarə»
 
@@ -1983,7 +1983,7 @@ proto|app [width]`).
   first lessee (`3.04-tenure.md:59`), still picked from «Torpaq sahibləri» (`:125`). Choices: a) keep «Torpaq sahibi»;
   b) on Subicarə only, label «İcarəyə verən» with the same list. Default: a.
 - Tövsiyəm: b (the label then says who the person is; one new text, same list). Built: a (BW5, 2026-11-19: «Torpaq sahibi»).
-- Cavab:
+- Cavab: b (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q473 - BW6: one password-set page for the invite and the reset?
 
@@ -2289,7 +2289,7 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   Built: b — RE5 ümumi limiti 926 -> 929 KB qaldırdı (`50961ab`, 926,7 KB; 2026-11-20).
   Built: b — BW8e3 ümumi limiti 929 -> 932 KB qaldırdı (`1c3be97`, 929,6 KB; 2026-11-21).
   Built: b — BW8f3 ümumi limiti 932 -> 935 KB qaldırdı (`34d2361`, 933,7 KB; 2026-11-21).
-- Cavab:
+- Cavab: a (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q506 - Backend-in TARA maliyyə kateqoriyasının Azərbaycanca adı
 
@@ -2496,7 +2496,7 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   cavabı haqq sahəsinin altında öz mətni ilə görünür; arxiv səbəbi BW8e3-də).
   Built: a (BW8e3, 2026-11-21; arxiv PATCH-i `{farmId, updatedAt, status, archiveReason}` göndərir, mock səbəbi saxlayır,
   drift qeydi `pending` BR-37; real backend-in rəddi xəta toast-u ilə görünür, kvartal arxivə getmir).
-- Cavab:
+- Cavab: a (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q524 - Kvartalı «Sil»: backend bağlı qeydlərin sayını vermir
 
@@ -2512,7 +2512,7 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   `/links` alınmasa yalnız arxiv forması açılır, «Bağlı qeydlərin sayı alınmadı, ona görə kvartal silinmir, arxivə keçir…»
   mətni ilə; tam silmə yalnız backend sıfır say verəndə; silmə 200 ilə sətri qaytarır; 422 `3.3.5-fuel` sənəd
   nömrələri ilə toast verir, kvartal qalır).
-- Cavab:
+- Cavab: a (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q525 - Kvartal redaktəsinin təsiri: hər əkmə üçün seçim əvəzinə backend-in qərarı
 
@@ -2528,7 +2528,7 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   Built: a (BW8e3, 2026-11-21; 423 `{blocks, clips}`: kəsilənlər hər əkmə üçün çıxan və qalan cərgələrlə, bir «Razıyam»
   `applyImpact: true` göndərir; blok varsa «Bu dəyişiklik saxlanıla bilməz» başlığı, səbəblər, «Razıyam» yoxdur, heç nə
   saxlanmır; hissə seçimi çıxdı; köçürmə AN-292).
-- Cavab:
+- Cavab: a (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q526 - Kvartal sihirbazının 4-cü addımı (şpalera) backend sahəsi olmadan
 
@@ -2542,7 +2542,7 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   `POST /v1/parcels/{id}/trellis` (drift `pending`, BR-41); o alınmasa kvartal yaradılmış qalır və «Kvartal yaradıldı,
   materialı (4-cü addım) isə yazılmadı.» toast-u çıxır; real backend-də bu marşrut yoxdur, ona görə BR-41 gələnə qədər hər
   yaratmadan sonra bu toast görünəcək).
-- Cavab:
+- Cavab: a (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q527 - Başqa modulların yola görə BW8e-yə yazılmış drift qeydləri
 
@@ -2553,7 +2553,7 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
 - Tövsiyəm: a (BW8d-də harvest-window üçün verilən qərarın eynisi, Q522 a). Built: a (BW8e1, 2026-11-20; dörd
   marşrut `pending` oldu: `/lakes/options` BR-45, `/field-materials`, `/field-records`, `/rows/{n}/materials` BR-41;
   `PUT /parcels/{id}/maturity` BW8f-ə keçdi).
-- Cavab:
+- Cavab: a (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q528 - İcarə reyestri ekranı
 
@@ -2562,7 +2562,7 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
 - a) sonra ayrıca slice (prototipdən inventar, canlı yoxlama, sizə suallar), BW8e-də yox; b) BW8e-nin içində.
 - Tövsiyəm: a (BW8 mövcud ekranları backend kontraktına keçirir; yeni ekran əvvəlcə DoD inventarı istəyir).
   Built: a (BW8e4, 2026-11-21: BW8e qrupu reyestr ekranı olmadan bitdi; ekran öz sonrakı dilimidir).
-- Cavab:
+- Cavab: a (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q529 - Əkmədə sıra aralığına görə fərqli sort / tarix / yaş («sort/tarix fərqləndir»)
 
@@ -2576,7 +2576,7 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   seçimi işlədən saxlama aydın xəbərdarlıqla alınmır; AN-296 backend-dən istəyir.
 - Tövsiyəm: c (sizdə olan heç nə səssiz itmir, adi saxlamalara təsir yoxdur, bir əməliyyatda bölmək frontend-də
   yarımçıq dövrə əvəzinə backend-in işi qalır). Built: c (BW8f2, 2026-11-21).
-- Cavab:
+- Cavab: c (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q530 - Əkməni «Sil»: backend-də silmə yoxlaması yoxdur
 
@@ -2586,7 +2586,7 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
 - a) yoxlama alınmasa sadə təsdiq (Q494 a qaydası): real backend-də işi olan əkmə silinə bilər; b) yoxlama alınmasa
   «Sil» BR-36-ya qədər bağlı, «tezliklə» (Q18-in əvvəlki cavabı); mock yoxlaması ilə bu gün kimi.
 - Tövsiyəm: b (§46-ya zidd məlumat itkisi «—»-nun zərərsiz olmadığı yeganə haldır). Built: b (BW8f2, 2026-11-21).
-- Cavab:
+- Cavab: b (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q531 - İtkinin ləğvində səbəb
 
@@ -2596,7 +2596,7 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   nəzərə almır, bu yoxlanmayıb); b) səbəb sahəsi BR-42-yə qədər çıxır; c) səbəb sorğu açarı kimi (real backend 422 ilə
   rədd edir).
 - Tövsiyəm: a (funksiya qalır, ləğv hər ikisində işləyir; BR-42 artıq göndərilib). Built: a (BW8f3, 2026-11-21).
-- Cavab:
+- Cavab: a; a reason is always required for a loss (owner: «itkide falan sebeb mutleq yazilmalidir») (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q532 - İtən ağaclar və köçürülən ağaclar
 
@@ -2607,7 +2607,7 @@ bölməsi. Prototip bu qaralamalar üçün yenidən açılmayıb: P:sətirləri 
   qədər bir neytral nişan «−N ağac» (yeni mətn).
 - Tövsiyəm: b (a-da köçürülən ağaclar üçün «itki» sözü səhv olardı; b yalnız rəqəmin nə olduğunu deyir). Built: b (BW8f1,
   2026-11-21).
-- Cavab:
+- Cavab: b (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q533 - Mövsüm bağlama pəncərəsinin altı sətri
 
@@ -2759,7 +2759,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
   saxlanmır).
 - Tövsiyəm: a (Q460 a funksiyanı saxlayır; yalnız depoziti işlədən qəbz BR-50-ni gözləyir, heç nə səssiz itmir).
   Built: hələ yox.
-- Cavab:
+- Cavab: a + backend request (owner: «backendden bunu duzeltmesini isdemeliyik depozit qoyula biler tarada») (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q544 - Tara «Alış» pul bloku backend-də
 
@@ -2821,7 +2821,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
   və bildiriş behin yazılmadığını deyir).
 - Tövsiyəm: c (indi real backend-də öz qaydaları ilə işləyir: overdraft, R-53; heç nə gizlənmir; `targets[].eventId`-in
   material alışının id-sini qəbul etdiyi yoxlanmayıb, qaralamanın 14-cü bölməsi). Built: hələ yox.
-- Cavab:
+- Cavab: a + backend request: the beh stays in the credit purchase (owner: «nisye alisdada beh ola bilir ... Backend bunu duzeltmelidir») (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q549 - Tərəf taranı başqa bağa qaytarır (sizin Q91 a)
 
@@ -3228,4 +3228,4 @@ slice-lar bu tövsiyələrlə qurulacaq.
   yeni bənd); c) Operatora kataloqun yalnız oxu hüququnu vermək (backend RBAC, BR-14 kimi form-select əlavəsi).
 - Tövsiyəm: b (anbar sətri öz kateqoriyasını daşıyanda heç bir rol başqa siyahıdan asılı olmur; a ara həll kimi
   qalır). Default: a. Built: a (BW8h1, 2026-11-22).
-- Cavab:
+- Cavab: b (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
