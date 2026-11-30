@@ -3254,6 +3254,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
   yeni bənd); c) Operatora kataloqun yalnız oxu hüququnu vermək (backend RBAC, BR-14 kimi form-select əlavəsi).
 - Tövsiyəm: b (anbar sətri öz kateqoriyasını daşıyanda heç bir rol başqa siyahıdan asılı olmur; a ara həll kimi
   qalır). Default: a. Built: a (BW8h1, 2026-11-22).
+- Built: b (OA6, 2026-11-30)
 - Cavab: b (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ## «Frontend məntiqi əvvəl» qaydasından sonra — 2026-11-30

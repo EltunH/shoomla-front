@@ -80,6 +80,8 @@ export const stockRowSchema = z.object({
   hasBatches: z.boolean().optional(),
   /** BR-05 extra of a `farmId=all` answer; without it the catalogue join names the farm (D-h4). */
   farmName: z.string().optional(),
+  /** BR-56 extra (owner Q585 b): the material's own store category; without it the catalogue join decides (AN-79). */
+  category: materialCategorySchema.optional(),
 }) satisfies z.ZodType<ApiSchemas['StockLineResponseDTO']>;
 
 /** Records per stock state as the groups list them: batches with stock left (IN_STOCK), disposal rows (UNUSABLE). */

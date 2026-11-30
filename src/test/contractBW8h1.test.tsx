@@ -686,7 +686,8 @@ describe('H1-14 .. H1-18: roles, other readers, figures, search', () => {
 });
 
 describe('BW8h1 mock and drift', () => {
-  test('the mock stock row is the DTO plus hasBatches; the Operator gets no valueInStock key', async () => {
+  // OA6 (owner Q585 b): the mock row carries the material's own `category` too (BR-56).
+  test('the mock stock row is the DTO plus hasBatches and category; the Operator gets no valueInStock key', async () => {
     const owner = await get('sahib@shoomla.az', '/materials/stock?farmId=f1&limit=100');
     expect(Object.keys(owner.rows[0]!).sort()).toEqual(
       [
@@ -702,6 +703,7 @@ describe('BW8h1 mock and drift', () => {
         'unpricedBatchCount',
         'valueInStock',
         'hasBatches',
+        'category',
       ].sort(),
     );
     const operator = await get('operator@shoomla.az', '/materials/stock?farmId=f1&limit=100');

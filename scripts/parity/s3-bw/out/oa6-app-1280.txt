@@ -1,0 +1,36 @@
+== operator@shoomla.az @1280
+Hamısı rows: ["Topaz 100 EC","Bordo qarışığı","Karbamid","Alma tingi (M9)","Parsinka (stolba)"]
+card İnventar pressed: "true"
+card İnventar rows: ["Parsinka (stolba)"]
+card Gübrə-dərman pressed: "true"
+card Gübrə-dərman rows: ["Topaz 100 EC","Bordo qarışığı","Karbamid"]
+card Ting pressed: "true"
+card Ting rows: ["Alma tingi (M9)"]
+stock categories: ["Topaz 100 EC=AGROCHEMICAL","Bordo qarışığı=AGROCHEMICAL","Karbamid=AGROCHEMICAL","Alma tingi (M9)=SEEDLING","Əlcək=INVENTORY","Mis kuporosu=AGROCHEMICAL","Trellis post=INVENTORY","Anchor=INVENTORY","Wire=INVENTORY","Cable=INVENTORY","Irrigation hose=INVENTORY","Gripple=INVENTORY","Main line pipe (160 mm)=INVENTORY"]
+overflow: false
+/v1 >= 400: ["403 /v1/materials/catalog"]
+console errors: ["Failed to load resource: the server responded with a status of 403 (Forbidden)"]
+== sahib@shoomla.az @1280
+Hamısı rows: ["Topaz 100 EC","Bordo qarışığı","Karbamid","Alma tingi (M9)","Parsinka (stolba)"]
+card İnventar pressed: "true"
+card İnventar rows: ["Parsinka (stolba)"]
+card Gübrə-dərman pressed: "true"
+card Gübrə-dərman rows: ["Topaz 100 EC","Bordo qarışığı","Karbamid"]
+card Ting pressed: "true"
+card Ting rows: ["Alma tingi (M9)"]
+stock categories: ["Topaz 100 EC=AGROCHEMICAL","Bordo qarışığı=AGROCHEMICAL","Karbamid=AGROCHEMICAL","Alma tingi (M9)=SEEDLING","Əlcək=INVENTORY","Mis kuporosu=AGROCHEMICAL","Trellis post=INVENTORY","Anchor=INVENTORY","Wire=INVENTORY","Cable=INVENTORY","Irrigation hose=INVENTORY","Gripple=INVENTORY","Main line pipe (160 mm)=INVENTORY"]
+overflow: false
+/v1 >= 400: []
+console errors: []
+== baxis@shoomla.az @1280
+Hamısı rows: ["Topaz 100 EC","Bordo qarışığı","Karbamid","Alma tingi (M9)","Parsinka (stolba)"]
+card İnventar pressed: "true"
+card İnventar rows: ["Parsinka (stolba)"]
+card Gübrə-dərman pressed: "true"
+card Gübrə-dərman rows: ["Topaz 100 EC","Bordo qarışığı","Karbamid"]
+card Ting pressed: "true"
+card Ting rows: ["Alma tingi (M9)"]
+stock categories: ["Topaz 100 EC=AGROCHEMICAL","Bordo qarışığı=AGROCHEMICAL","Karbamid=AGROCHEMICAL","Alma tingi (M9)=SEEDLING","Əlcək=INVENTORY","Mis kuporosu=AGROCHEMICAL","Trellis post=INVENTORY","Anchor=INVENTORY","Wire=INVENTORY","Cable=INVENTORY","Irrigation hose=INVENTORY","Gripple=INVENTORY","Main line pipe (160 mm)=INVENTORY"]
+overflow: false
+/v1 >= 400: []
+console errors: []

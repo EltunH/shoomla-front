@@ -32,10 +32,11 @@ export type PayMethod = z.infer<typeof payMethodSchema>;
 export type StockLineDto = z.infer<typeof stockRowSchema>;
 /**
  * A stock row as the readers use it (`useStockQuery`): the material by its label, the unit's short (`unit`, shown) and
- * its stored text (`storedUnit`, written into other records, never by the UI language), the category and the farm from
- * the catalogue row; null / '' when the role may not read the list or the row is missing from it.
+ * its stored text (`storedUnit`, written into other records, never by the UI language), the category (the line's own,
+ * BR-56, else the catalogue row's) and the farm from the catalogue row; null / '' when the role may not read the list or
+ * the row is missing from it.
  */
-export type StockRow = Omit<StockLineDto, 'name' | 'farmName'> & {
+export type StockRow = Omit<StockLineDto, 'name' | 'farmName' | 'category'> & {
   materialName: string;
   unit: string;
   storedUnit: string;

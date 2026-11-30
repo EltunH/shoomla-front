@@ -663,10 +663,11 @@ inter-farm net per farm pair with the return link (`returnMilli`, «Qaytar»); t
 - On batches: `place` (AN-277), the effective price after a late price, `lockedBy` (AN-88).
 - On disposals: `origin`, `parcelName` and the unit price (AN-166).
 - On the material catalogue: `category` (AN-79), `level`, the stock (AN-230, AN-235).
-- On the stock line (`StockLineResponseDTO`): the material's own `category` (or `isPreparation` and
-  `seedlingProductId`), so every role that reads the stock can filter by the «İnventar · Gübrə-dərman · Ting» cards
-  without the catalogue read. Today the Operator reads the stock but not the catalogue (403), so its cards filter
-  nothing (owner Q585 b, 2026-11-30).
+- On the stock line (`StockLineResponseDTO`): the material's own `category: 'INVENTORY' | 'AGROCHEMICAL' |
+'SEEDLING'` (AGROCHEMICAL = `isPreparation`, SEEDLING = a `seedlingProductId`, else INVENTORY), so every role that
+  reads the stock can filter by the «İnventar · Gübrə-dərman · Ting» cards without the catalogue read. Today the
+  Operator reads the stock but not the catalogue (403), so its cards filter nothing (owner Q585 b, 2026-11-30). The
+  frontend reads it (OA6, 2026-11-30); without it the catalogue join decides.
 - One name for the retro flag: the purchase answer says `retro`, the tara move says `isRetro`.
 - Other open materials needs: details: see `cmp-fieldwork.md:156`.
 

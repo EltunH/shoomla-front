@@ -67,7 +67,7 @@ const emptyOn403 = (error: unknown): never[] => {
 };
 
 /** A stock row with its joins before the labels (`useStockQuery` names it in the UI language). */
-export type JoinedStockLine = StockLineDto & {
+export type JoinedStockLine = Omit<StockLineDto, 'category'> & {
   unitRow: Unit | null;
   category: MaterialCategory | null;
   /** The catalogue row's farm; null when the catalogue does not list the material. */
@@ -75,8 +75,9 @@ export type JoinedStockLine = StockLineDto & {
 };
 
 /**
- * The stock rows with their joins (BW8h1): the unit row by `unitId` from the organisation's units, the category and the
- * farm from the farms' catalogue rows (AN-79, D-h4; `farmIds` = the farm, or every farm under «Bütün bağlar»).
+ * The stock rows with their joins (BW8h1): the unit row by `unitId` from the organisation's units, the category (when
+ * the line has none) and the farm from the farms' catalogue rows (AN-79, D-h4; `farmIds` = the farm, or every farm
+ * under «Bütün bağlar»).
  */
 async function readStock(
   farmId: FarmScope,
@@ -99,7 +100,8 @@ async function readStock(
     return {
       ...row,
       unitRow: units.find((unit) => unit.id === row.unitId) ?? null,
-      category: material ? materialCategory(material) : null,
+      // The line's own category first (BR-56, owner Q585 b), so a role without the catalogue read filters too.
+      category: row.category ?? (material ? materialCategory(material) : null),
       farmId: material?.farmId ?? null,
     };
   });

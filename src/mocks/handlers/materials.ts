@@ -714,7 +714,8 @@ export const materialsHandlers = [
     if (denied) return denied;
     const isAllFarms = !askedFarmId(request);
     const money = seesMoney(request);
-    // `StockLineResponseDTO` (BW8h1) plus `hasBatches` (BR-56, AN-276) and `farmName` on `farmId=all` (BR-05).
+    // `StockLineResponseDTO` (BW8h1) plus `hasBatches` (BR-56, AN-276), the material's `category` (BR-56, owner Q585 b)
+    // and `farmName` on `farmId=all` (BR-05).
     return paged(
       farmsOf(request).flatMap((farm) =>
         stockRows(farm.id, db.stockBatches).map((row) => {
@@ -732,6 +733,7 @@ export const materialsHandlers = [
             unpricedBatchCount: row.unpricedBatchCount,
             ...(money ? { valueInStock: row.valueInStock } : {}),
             hasBatches: row.hasBatches,
+            category: row.category,
             ...(isAllFarms ? { farmName: farm.name } : {}),
           };
         }),
