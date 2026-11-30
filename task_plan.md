@@ -833,7 +833,7 @@ contract `api/openapi.json` = `82533ed` (264 commits behind). openapi diff: ops 
 roles / custom roles, irrigation, `PUT /work-entries/{id}/water`, platform sessions / audit), schemas +33, 24 changed.
 OA7, OA8, OA10, OA12, OA13 wait for this review (the new backend may change them).
 
-- BX1 research, 3 worker-deep agents in parallel (read-only, facts with file:line): A core (auth, users, roles,
+- BX1 done (`docs/backend/main-2026-11/bx1-*.md`). Was: research, 3 worker-deep agents in parallel: A core (auth, users, roles,
   custom roles, permissions, platform, settings, cash permissions), B field work + irrigation + water, C registry,
   land, plantings, materials, tara, finance. Each: the BR status (done / partial / not / contrary, with backend
   evidence), new conflicts with the built frontend, frontend changes needed. Status: in_progress
@@ -842,6 +842,24 @@ OA7, OA8, OA10, OA12, OA13 wait for this review (the new backend may change them
 - BX3 one document `docs/backend/REQUESTS-2026-12.md` (English): P0 security / data loss, P1 blocks real use, P2 figures
   and previews, P3 rest; each item what / why (owner decision) / exact endpoint, field, rule, error / acceptance check;
   a reply table (done / will not, why). Plus a frontend fix list. Owner reviews before it is sent. Status: pending
+
+## Phase FX - Frontend follows backend `main` (owner 2026-11-30: never stop until «dayan»)
+
+Source: `docs/backend/main-2026-11/FRONTEND_FIXES.md` (39 lines). Owner's seven decisions recorded at the end of
+`MORNING_QUESTIONS.md` (1b 2a 3a 4a 5a 6a 7a). One agent in `src/` at a time.
+
+- FX1 `/me` accepts the backend's `{subject, actions}[]` + `customRole` and the per-farm shape (BR-13), normalised to
+  the app's per-farm model. Status: in_progress
+- FX2 re-vendor `api/openapi.json` to `cdf4568` + regenerate; with it the 15 typecheck breaks
+  (`main-2026-11/bx2-typecheck.txt`): water inside the completion with flat `waterHoursMilli` / `waterLakeId`, the
+  PUT body and the flat reads (= OA12, Q538 b; Q584 re-decided with it), tenure `leaseFee` / `leasePay` optional for
+  roles without finance read, the six lake keys, users `customRoleId`; drift entries satisfied: custom-roles POST /
+  DELETE, PUT water. Status: pending
+- FX3 P1 lines: role-editor contract (A C2-C5, C9, C10), FERTIGATION material «always» (decision 3a), archived farm
+  view-only except settlement writes + `F09-1` (decision 6a), IRRIGATION task out of the plan, lakes read,
+  hours ≤ 24 h. Status: pending
+- FX4 P2 mappings and bounds; the irrigation module (logic map first; rights follow decision 7a). Status: pending
+- Then OA7, OA8, OA10, OA13 (re-checked against the new contract), BW8h1 leftover, BW8h2 ..
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

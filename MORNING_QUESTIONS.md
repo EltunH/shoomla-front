@@ -3278,3 +3278,15 @@ yeni). Qurulmuş kodu dəyişənlər `task_plan.md` Phase OA-da: OA7 .. OA13.
 - Tövsiyəm: a (heç bir funksiya itmir; §48 bu üç mövzunu sizin açıq qərarınızla bağlayıb; b üç kataloqun verilənlər
   modelini dəyişir) [Ehtimal]. Default: a. Built: a.
 - Cavab:
+
+## Backend `main` (`cdf4568`) yoxlamasının yeddi qərarı — 2026-11-30
+
+Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahibin cavabları (2026-11-30, söhbətdə):
+
+- 1 BR-01 `.env` faylları: b — repoda development dəyərləri kimi qalır (backend-in `docs/runbook.md:46`-ı doğrudur; Q445 a əvəz olunur).
+- 2 xüsusi rolun başlanğıcı: a — Q482 a qalır, `baseRole` istəyə bağlı, yoxdursa hər yer «Görmür» (BR-10b).
+- 3 FERTIGATION: a — backend-in kilidi qəbul olunur, material həmişə məcburidir (Z-25 b ilə uyğun; Q493 a əvəz olunur).
+- 4 əlavə icazə açarları: a — Q483 a / Q484 a / Q488 a / Q489 a / Müzakirə 1a qalır, backend-dən tələb (BR-10c).
+- 5 su düzəlişi: a — yalnız Sahib və Menecer (Q30 b, BR-45).
+- 6 arxiv bağ: a — yalnız hesablaşma yazıları (backend §54.4, 422 `F09-1`); frontend də belə qurulur.
+- 7 suvarmanı oxumaq: a — backend kimi, «Sahə işləri» oxusu olmadan suvarma yoxdur.
