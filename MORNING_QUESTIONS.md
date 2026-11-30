@@ -3361,4 +3361,5 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - Tövsiyəm: default-lar. Default: default-lar. Built: hələ yox (FX4 suvarma modulu bununla qurulacaq).
 - Built: defaults, IR1 part (IR1, 2026-12-01)
 - Built: defaults, IR2 part (IR2, 2026-12-01)
+- Built: defaults, IR3 part (IR3, 2026-12-01; IQ-8 interim: DELETE then the archive choice from the 422 counts)
 - Cavab:
