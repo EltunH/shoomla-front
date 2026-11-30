@@ -819,7 +819,7 @@ goes to `docs/backend/w9/BACKEND_REQUESTS.md`. Every slice: behaviour table, tes
 - OA11 Q519 b: the user note is sent (`UserFormDialog.tsx:249-250`, BR-71; an emptied note sends `null`). complete (`006b929`)
 - OA12 Q538 b (+ Q584): the water fact goes inside the completion again (`fieldWorkApi.ts:236`); `PUT …/water` stays
   for the correction; a failed lake read blocks «Tamamla» of a fertigation line with a retry. pending
-- OA13 Q542 b: the party import preview keeps the prototype row rules (BR-76). pending
+- OA13 Q542 b: the party import preview keeps the prototype row rules (BR-76). complete (`7860685`)
 - Not built yet, build to the new recommendation: Q544, Q546, Q551, Q552, Q554, Q556, Q558, Q559, Q561 .. Q566, Q569
   (BW8h / BW8j slices).
 - Then: BW8h1 leftover (390 live-run locators in `scripts/parity/s3-bw/bw8h1-app.mjs`), BW8h2 with Q548 = keep
