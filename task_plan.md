@@ -800,13 +800,13 @@ goes to `docs/backend/w9/BACKEND_REQUESTS.md`. Every slice: behaviour table, tes
   supplier reuses `useQuickParty`; live `oa2-app-*`, `oa2b-app-*`)
 - OA3 Q463 b: kvartal and season show the product's current name while it exists (`useProductName` order), plantings
   / work lines / finance keep the written name; RC3 R-5 back. Status: complete (`a260329`; live `oa3-app-*`)
-- OA4 Q395 a + owner note: a driver can be monthly or day / hour paid; the tabel counts both (test with the seed's
+- OA4 complete (`ef96ad5`, confirmation: the code already counted every pay mode; tests). Q395 a + owner note: a driver can be monthly or day / hour paid; the tabel counts both (test with the seed's
   DAILY / HOURLY drivers, `src/mocks/fieldWork.ts:494`, `:509`). Status: pending
 - OA5 Q500 a: `scripts/check-bundle.mjs` counts the MSW mock chunks under their own limit; the total limit is reset to
   the real code (own commit for `bundle-budget.json`). Status: complete (`c0b2a3b`, `a4264d8`: app 660.2 / 670 KB,
   mock 286 / 300 KB)
 - OA6 Q585 b: read the stock line's own category when the backend sends it (BR-56); today's catalogue fallback stays.
-  Status: pending
+  Status: complete (`a53e282`)
 - OA1 done `4d68943` (live `scripts/parity/s3-bw/out/oa1-app-{1280,390}.txt`).
 - Re-check of the 190 open questions under the new rule (worker-deep, 2026-11-30): 22 recommendations changed
   (lines «Tövsiyəm (yenilənib 2026-11-30 …)» in `MORNING_QUESTIONS.md`), BR-08 .. BR-71 extended, BR-73 .. BR-80 new,
@@ -814,9 +814,9 @@ goes to `docs/backend/w9/BACKEND_REQUESTS.md`. Every slice: behaviour table, tes
 - OA7 Q464 b: «Qayıtmır» tara line shows the backend residual value from the sale preview, «—» meanwhile. pending
 - OA8 Q494: the hand norm is a live input again (`TaskNormCell.tsx:14`, `TaskTypeFormDialog.tsx:308-309`), sent on a
   `pending` path (BR-29). pending
-- OA9 Q496 a: system unit «dəst» in the mock and its label (BR-74). pending
+- OA9 Q496 a: system unit «dəst» in the mock and its label (BR-74). complete (`6574d22`)
 - OA10 Q499 b: «bağ üzrə dəyişdirilib» marker back, fed by a backend flag `overridesBase` (BR-75; mock sends it). pending
-- OA11 Q519 b: the user note is sent (`UserFormDialog.tsx:249-250`, BR-71). pending
+- OA11 Q519 b: the user note is sent (`UserFormDialog.tsx:249-250`, BR-71; an emptied note sends `null`). complete (`006b929`)
 - OA12 Q538 b (+ Q584): the water fact goes inside the completion again (`fieldWorkApi.ts:236`); `PUT …/water` stays
   for the correction; a failed lake read blocks «Tamamla» of a fertigation line with a retry. pending
 - OA13 Q542 b: the party import preview keeps the prototype row rules (BR-76). pending
@@ -824,6 +824,24 @@ goes to `docs/backend/w9/BACKEND_REQUESTS.md`. Every slice: behaviour table, tes
   (BW8h / BW8j slices).
 - Then: BW8h1 leftover (390 live-run locators in `scripts/parity/s3-bw/bw8h1-app.mjs`), BW8h2 with Q548 = keep
   `advance` in the purchase, BW8h3 .. h6, BW8j1 .. j9, BW group gate.
+
+## Phase BX - Backend `main` review and one request document (owner 2026-11-30)
+
+Owner: the backend merged everything to `main` without the requested fixes; read its latest work, list the conflicts,
+send the backend ONE document. Clone (read-only, `.env*` never opened): scratchpad `zami/`, `main` `cdf4568`; our
+contract `api/openapi.json` = `82533ed` (264 commits behind). openapi diff: ops 250 -> 270 (+20, none removed;
+roles / custom roles, irrigation, `PUT /work-entries/{id}/water`, platform sessions / audit), schemas +33, 24 changed.
+OA7, OA8, OA10, OA12, OA13 wait for this review (the new backend may change them).
+
+- BX1 research, 3 worker-deep agents in parallel (read-only, facts with file:line): A core (auth, users, roles,
+  custom roles, permissions, platform, settings, cash permissions), B field work + irrigation + water, C registry,
+  land, plantings, materials, tara, finance. Each: the BR status (done / partial / not / contrary, with backend
+  evidence), new conflicts with the built frontend, frontend changes needed. Status: in_progress
+- BX2 the session runs the new contract against our tests (vendor `main` openapi in a scratch copy, `api:gen`,
+  typecheck + the contract tests) to get the real breakages. Status: pending
+- BX3 one document `docs/backend/REQUESTS-2026-12.md` (English): P0 security / data loss, P1 blocks real use, P2 figures
+  and previews, P3 rest; each item what / why (owner decision) / exact endpoint, field, rule, error / acceptance check;
+  a reply table (done / will not, why). Plus a frontend fix list. Owner reviews before it is sent. Status: pending
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
