@@ -102,6 +102,8 @@ export const holdsFarm = (request: Request, farmId: string) =>
 /** The nav module of a route (its backend subject) for the level check (group RE5); unknown = the role list alone. */
 const MODULE_OF: readonly [RegExp, ModuleId][] = [
   [/^\/v1\/(work-entries|attendance-days|imports\/work-entries)(\/|$)/, 'fieldWork'],
+  // The module's own routes (BE irrigation controllers, IRRIGATION); season water names `orchards` in its handler.
+  [/^\/v1\/irrigation\/(journal|logs|plans|lakes)(\/|$)/, 'irrigation'],
   // Lakes are the Reyestr subject `registry:lakes` (BE lake.controller.ts:32-33; FX3b, B C8), every system role reads
   // them (rbac-matrix.ts LAKES); season water is the land read (its handler names `orchards`).
   [/^\/v1\/lakes(\/|$)/, 'registry'],

@@ -1,0 +1,116 @@
+import { Plus, Waves } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
+import { useAccess, useSelectedFarm } from '@/features/farm-scope';
+import { cn } from '@/shared/lib/cn';
+import { Button, Callout, EmptyState, PageHeader } from '@/shared/ui';
+import { NO_FILTER, type JournalFilter } from '../api/irrigationApi';
+import { irrigationPermissions } from '../permissions';
+import type { JournalRow } from '../schemas';
+import { CancelLogDialog } from './CancelLogDialog';
+import { JournalTab } from './JournalTab';
+import { LogDialog } from './LogDialog';
+
+const TABS = ['schedule', 'journal', 'lakes'] as const;
+type Tab = (typeof TABS)[number];
+
+/** `?tab=journal` (the kvartal detail «Bu sezon su», P:10701 `irTab jurnal`); else «Suvarma qrafiki» (P:10324). */
+const tabOf = (value: string | null): Tab => TABS.find((tab) => tab === value) ?? 'schedule';
+
+/** The filters bound to a farm: its products, kvartals and lakes do not exist on another farm. */
+const FARM_BOUND = { productId: '', parcelId: '', lakeId: '' } as const;
+
+/**
+ * «Suvarma & Göllər» (P:2362-2517, map wiki/prototype/Irrigation Logic.md): the head, the three tabs, the add button of
+ * the open tab, the read-only banner. IR1 builds «Jurnal»; «Suvarma qrafiki» (IR2) and «Göllər» (IR3) come next.
+ */
+export function IrrigationView() {
+  const { t } = useTranslation();
+  const [params] = useSearchParams();
+  const { farmId, farms } = useSelectedFarm();
+  const access = useAccess();
+  const { canWrite, isViewOnly } = irrigationPermissions(access, farmId);
+  // The tab stays on a farm switch (map §1, live); the filters too, except the farm's own lists.
+  const [tab, setTab] = useState<Tab>(() => tabOf(params.get('tab')));
+  const [filterState, setFilterState] = useState({ farmId, filter: NO_FILTER });
+  const filter: JournalFilter =
+    filterState.farmId === farmId ? filterState.filter : { ...filterState.filter, ...FARM_BOUND };
+  const onFilter = (next: Partial<JournalFilter>) =>
+    setFilterState({ farmId, filter: { ...filter, ...next } });
+  const [isLogOpen, setLogOpen] = useState(false);
+  const [cancelOf, setCancelOf] = useState<{ row: JournalRow; parcelName: string } | null>(null);
+  const farmNames = Object.fromEntries(farms.map((farm) => [farm.id, farm.name]));
+
+  return (
+    <>
+      <PageHeader title={t('shell.nav.irrigation')} subtitle={t('irrigation.subtitle')} />
+      {isViewOnly && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
+      {/* Not in the prototype (it writes to the first farm, P:10393): why a writer finds no write here (OQ-2 c). */}
+      {farmId === null && !isViewOnly && (
+        <Callout tone="info" className="mb-[14px]">
+          {t('irrigation.allFarmsNotice')}
+        </Callout>
+      )}
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3 border-b border-border">
+        <div role="tablist" className="-mb-px flex flex-wrap gap-0.5">
+          {TABS.map((item) => (
+            <button
+              key={item}
+              type="button"
+              role="tab"
+              aria-selected={tab === item}
+              onClick={() => setTab(item)}
+              // P:10416 `_irTabS`: 44 high, 13.5px, the open tab bold with a 2px green underline.
+              className={cn(
+                'min-h-11 cursor-pointer border-b-2 px-[14px] text-control',
+                tab === item
+                  ? 'border-brand-600 font-bold text-ink'
+                  : 'border-transparent font-medium text-muted',
+              )}
+            >
+              {t(`irrigation.tabs.${item}`)}
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-2 pb-2">
+          {tab === 'journal' && canWrite && (
+            <Button size="page" className="min-h-11" onClick={() => setLogOpen(true)}>
+              <Plus aria-hidden className="size-[15px]" />
+              {t('irrigation.log.add')}
+            </Button>
+          )}
+        </div>
+      </div>
+      {tab === 'journal' ? (
+        <JournalTab
+          // Another farm is another journal: its pages and dialogs start fresh.
+          key={farmId ?? 'all'}
+          farmId={farmId}
+          farmIds={farmId ? [farmId] : farms.map((farm) => farm.id)}
+          farmNames={farmNames}
+          filter={filter}
+          onFilter={onFilter}
+          canWrite={canWrite}
+          onCancel={(row, parcelName) => setCancelOf({ row, parcelName })}
+        />
+      ) : (
+        // «Suvarma qrafiki» and «Göllər» are the next slices IR2 / IR3 (owner Q590, docs/inventory/drafts/irrigation-ir.md
+        // I-8): the module placeholder text until then.
+        <EmptyState
+          icon={<Waves aria-hidden className="size-[22px]" />}
+          title={t(`irrigation.tabs.${tab}`)}
+          description={t('common.comingSoon')}
+        />
+      )}
+      {isLogOpen && farmId && <LogDialog farmId={farmId} onClose={() => setLogOpen(false)} />}
+      {cancelOf && (
+        <CancelLogDialog
+          row={cancelOf.row}
+          parcelName={cancelOf.parcelName}
+          onClose={() => setCancelOf(null)}
+        />
+      )}
+    </>
+  );
+}

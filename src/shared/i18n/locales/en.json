@@ -2892,6 +2892,81 @@
       "splitMax": "The workers’ sum cannot be more than {{max}}."
     }
   },
+  "irrigation": {
+    "subtitle": "Irrigation schedules, the irrigation journal and ponds — measured in hours",
+    "tabs": {
+      "schedule": "Irrigation schedule",
+      "journal": "Journal",
+      "lakes": "Ponds"
+    },
+    "allFarmsNotice": "All orchards selected — every orchard's irrigation records in one list, view only. Pick one orchard at the top to log or cancel an irrigation.",
+    "hours": "{{hours}} h",
+    "filters": {
+      "search": "Search: {{term}}, responsible, note, pond…",
+      "product": "Orchard",
+      "allProducts": "All orchards",
+      "productOption": "{{product}} orchard",
+      "from": "Start date",
+      "to": "End date",
+      "parcel": "{{Term}}",
+      "allParcels": "{{Term}}: all",
+      "lake": "Pond",
+      "allLakes": "Pond: all",
+      "clear": "Clear"
+    },
+    "journal": {
+      "list": "Irrigation journal",
+      "year": "{{year}}: {{count}} irrigations · {{hours}} h",
+      "filtered": "Filter: {{count}} irrigations · {{hours}} h",
+      "noMatch": "No irrigation record matches the filter.",
+      "empty": "No irrigation logged yet. Log one with «Log irrigation» or with «Irrigated» on a schedule.",
+      "more": "Show 30 more ({{rest}} left)",
+      "log": "Irrigation",
+      "noNote": "no note",
+      "cancelled": "CANCELLED — {{reason}}",
+      "responsible": "responsible: {{name}}",
+      "noLake": "no pond",
+      "cancel": "Cancel",
+      "cancelTitle": "Cancel"
+    },
+    "log": {
+      "add": "Log irrigation",
+      "parcel": "{{Term}}",
+      "pickParcel": "— pick a {{term}}",
+      "date": "Date",
+      "hours": "Hours",
+      "lake": "Pond",
+      "noLake": "— no pond / unknown",
+      "person": "Responsible person",
+      "note": "Note",
+      "optional": "(optional)",
+      "close": "Close",
+      "save": "Save",
+      "saved": "Irrigation logged",
+      "sameDay": "This {{term}} already has an irrigation on this day: {{items}} — log it again? The hours will count twice.",
+      "sameDayLog": "irrigation, {{hours}} h ({{name}})",
+      "sameDayWork": "{{docNo}} {{type}}",
+      "sameDayWorkHours": "{{docNo}} {{type}}, {{hours}} h",
+      "errors": {
+        "parcel": "Pick a {{term}}.",
+        "date": "Enter the date.",
+        "future": "An irrigation is not logged on a future date.",
+        "hours": "Enter how many hours were irrigated.",
+        "hoursMax": "An irrigation cannot last more than 24 hours.",
+        "person": "Pick the responsible person."
+      }
+    },
+    "cancel": {
+      "title": "Cancel the irrigation record",
+      "line": "{{parcel}} · {{date}} · {{hours}} h",
+      "reason": "Reason",
+      "placeholder": "e.g. the wrong {{term}} was picked",
+      "note": "The record is not deleted — it stays struck through in the journal and leaves the sums and the schedule.",
+      "close": "Close",
+      "confirm": "Cancel record",
+      "done": "Irrigation record cancelled"
+    }
+  },
   "materials": {
     "subtitle": "Three-state material inventory: in the field / in stock / unusable",
     "export": "Export",

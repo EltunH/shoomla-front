@@ -107,6 +107,27 @@ export type FarmAccess = {
 /** The farms a screen covers: the header farm, or every farm of the caller under «Bütün bağlar». */
 export type Access = readonly FarmAccess[];
 
+/**
+ * A module that needs another one's read (owner decision 7a, 2026-11-30: «Sahə işləri» oxusu olmadan suvarma yoxdur; BE
+ * grant-rules.ts:104, IRRIGATION's parent is FIELD_WORK): at «Görmür» on the parent the child is «Görmür» too.
+ */
+const PARENT_OF: Partial<Record<ModuleId, ModuleId>> = { irrigation: 'fieldWork' };
+
+/** The entry with every child module cut to «Görmür» where its parent is «Görmür» (decision 7a). */
+export function withParents(entry: FarmAccess): FarmAccess {
+  const cut = MODULES.filter((module) => {
+    const parent = PARENT_OF[module];
+    return (
+      parent !== undefined && entry.modules[parent] === 'none' && entry.modules[module] !== 'none'
+    );
+  });
+  if (cut.length === 0) return entry;
+  const modules = Object.fromEntries(
+    MODULES.map((module) => [module, cut.includes(module) ? N : entry.modules[module]]),
+  ) as Record<ModuleId, AccessLevel>;
+  return { ...entry, modules };
+}
+
 /** A role's rights on a new farm (the seeded defaults, cut by the Tam rule). */
 export function defaultAccess(role: string, farmId: string): FarmAccess {
   const modules = Object.fromEntries(
@@ -246,7 +267,9 @@ export function accessOf(
       : entry;
   if (user.role === 'OWNER') return [marked(defaultAccess('OWNER', farmId ?? 'all'))];
   const all = user.permissions ?? user.farms.map((farm) => defaultAccess(user.role, farm.id));
-  return (farmId === null ? all : all.filter((entry) => entry.farmId === farmId)).map(marked);
+  return (farmId === null ? all : all.filter((entry) => entry.farmId === farmId)).map((entry) =>
+    marked(withParents(entry)),
+  );
 }
 
 /** Whether the screen's farm is archived (owner decision 6a): view only, settlement aside. */

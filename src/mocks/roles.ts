@@ -4,6 +4,7 @@ import {
   defaultLevel,
   roleSchema,
   TOGGLES,
+  withParents,
   type FarmAccess,
   type Role,
 } from '@/features/auth';
@@ -231,7 +232,8 @@ export function accessOn(user: MockUser, farmId: string): FarmAccess {
   const role = roleOn(user, farmId);
   if (role === 'OWNER') return defaultAccess('OWNER', farmId);
   const row = roleMatrixOf(farmId).find((item) => item.role === role);
-  return {
+  // The backend cuts a child subject whose parent is off (grant-rules.ts:104, decision 7a).
+  return withParents({
     farmId,
     role,
     modules: Object.fromEntries(
@@ -240,7 +242,7 @@ export function accessOn(user: MockUser, farmId: string): FarmAccess {
     toggles: (row?.toggles ?? [])
       .filter((toggle) => toggle.on)
       .map((toggle) => `${toggle.module}.${toggle.key}`),
-  };
+  });
 }
 
 /** `/me` `permissions` of one farm in the wire shape (AN-314): levels as the matrix sends them, the toggles that are on. */

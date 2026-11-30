@@ -1,7 +1,19 @@
 export { FieldWorkEntryDetail, FieldWorkView } from './components/FieldWorkView';
 export { fieldWorkPermissions } from './permissions';
-export { useEmployeesQuery, useMachineOptionsQuery } from './api/useFieldWorkQueries';
-export { daysBefore, fromScaled, MILLI, QEPIK_PER_MANAT, toRowRanges, toScaled } from './format';
+export {
+  useEmployeesQuery,
+  useMachineOptionsQuery,
+  useTaskTypesQuery,
+} from './api/useFieldWorkQueries';
+export {
+  daysBefore,
+  fromScaled,
+  headsOf,
+  MILLI,
+  QEPIK_PER_MANAT,
+  toRowRanges,
+  toScaled,
+} from './format';
 export { isDecimal } from './schemas';
 export { factText } from './fact';
 export { needsWaterFact, WATER_HOURS_MAX_MILLI } from './water';

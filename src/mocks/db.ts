@@ -24,6 +24,7 @@ import {
   resetWorkerCategories,
   seedWorkEntries,
 } from './fieldWork';
+import { seedIrrigationLogs } from './irrigation';
 import { seedFuelIssues } from './machinery';
 import {
   seedCashOperations,
@@ -99,6 +100,8 @@ export const db = {
   /** «Yığım bitdi» marks and harvest windows written by the sort modal (AN-141). */
   seasonMarks: seedSeasonMarks(),
   workEntries: seedWorkEntries(),
+  /** «Suvarma & Göllər» logs (IR1, `irrigation_logs`); the work facts are `workEntries` with water. */
+  irrigationLogs: seedIrrigationLogs(),
   attendanceDays: seedAttendanceDays(),
   stockBatches: seedStockBatches(),
   purchases: seedPurchases(),
@@ -281,6 +284,7 @@ export function resetMockDb() {
   db.maturityOverrides = seedMaturityOverrides();
   db.seasonMarks = seedSeasonMarks();
   db.workEntries = seedWorkEntries();
+  db.irrigationLogs = seedIrrigationLogs();
   db.attendanceDays = seedAttendanceDays();
   db.stockBatches = seedStockBatches();
   db.purchases = seedPurchases();

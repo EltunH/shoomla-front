@@ -218,6 +218,20 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'the role matrix of one farm (RE1, Müzakirə 1b, owner Q481 a): BR-10 (AN-308)',
   },
   {
+    op: 'GET /v1/irrigation/journal',
+    key: 'q',
+    kind: 'query',
+    slice: 'pending',
+    note: 'irrigation journal text search «Axtar: kvartal, məsul, qeyd, göl…» (IR1, P:10383, owner Q590 IQ-2 a): BR-81 (AN-315)',
+  },
+  {
+    op: 'GET /v1/irrigation/journal/summary',
+    key: 'q',
+    kind: 'query',
+    slice: 'pending',
+    note: 'the journal filter line «Süzgəc: …» under the search (IR1, P:10428, IQ-2 a): BR-81 (AN-315)',
+  },
+  {
     op: 'PUT /v1/roles/{id}/modules/{id}',
     kind: 'route',
     slice: 'pending',

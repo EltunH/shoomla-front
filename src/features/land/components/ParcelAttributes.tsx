@@ -153,7 +153,8 @@ function SeasonWater({ parcel }: { parcel: Parcel }) {
       {/* A link only for a role with the irrigation module; the others read it as text (owner Q115 b). */}
       {canSee(access, 'irrigation') ? (
         <Link
-          to={MODULE_PATHS.irrigation}
+          // On its «Jurnal» tab (P:10701 `irTab jurnal`).
+          to={`${MODULE_PATHS.irrigation}?tab=journal`}
           title={t('land.detail.seasonWaterTitle')}
           // A block button is as wide as its text in the prototype (188 at 1280, the cell width 154 at 390).
           className="block w-fit text-start"

@@ -204,8 +204,9 @@ const seasonStartOf = (parcel: Parcel) =>
 
 /**
  * `GET /v1/irrigation/parcels/{parcelId}/season-water` (openapi `SeasonWaterDTO`, backend `cdf4568`, C 2.11): the
- * completed water lines with a fact since the open season of the parcel's fruit began (P:10698); no open season =
- * `seasonStartOn` null and zeros. The mock has no irrigation logs (the module is not built): the work lines only.
+ * completed water lines with a fact and the live «Suvarma & Göllər» logs since the open season of the parcel's fruit
+ * began (`irrigation_facts`, W12-11: the module's logs count, unlike the prototype's P:10698); no open season =
+ * `seasonStartOn` null and zeros.
  */
 function seasonWater(parcel: Parcel) {
   const seasonStartOn = seasonStartOf(parcel);
@@ -217,10 +218,19 @@ function seasonWater(parcel: Parcel) {
       seasonStartOn !== null &&
       entry.businessDate >= seasonStartOn,
   );
+  const logs = db.irrigationLogs.filter(
+    (log) =>
+      log.parcelId === parcel.id &&
+      log.cancelledAt === null &&
+      seasonStartOn !== null &&
+      log.irrigatedOn >= seasonStartOn,
+  );
   return {
     seasonStartOn,
-    count: water.length,
-    hoursMilli: water.reduce((sum, entry) => sum + (entry.water?.hoursMilli ?? 0), 0),
+    count: water.length + logs.length,
+    hoursMilli:
+      water.reduce((sum, entry) => sum + (entry.water?.hoursMilli ?? 0), 0) +
+      logs.reduce((sum, log) => sum + log.hoursMilli, 0),
   };
 }
 

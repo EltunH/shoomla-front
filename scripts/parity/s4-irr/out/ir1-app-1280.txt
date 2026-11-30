@@ -1,0 +1,49 @@
+head+qrafik: ["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Suvarma qrafiki","Jurnal","Göllər","Suvarma qrafiki","Bu modul növbəti mərhələdə qurulacaq."]
+tab styles: [["Suvarma qrafiki","700","2px solid rgb(22, 163, 74)",44],["Jurnal","500","2px solid rgba(0, 0, 0, 0)",44],["Göllər","500","2px solid rgba(0, 0, 0, 0)",44]]
+jurnal: ["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Suvarma qrafiki","Jurnal","Göllər","Suvarma yaz","2026 il: 3 suvarma işi · 8,5 saat","Bütün bağlar","Alma bağı","Şaftalı bağı","Kvartal: hamısı","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Şaftalı bağı · 1-ci kvartal","Göl: hamısı","Göl №1","Göl №2","—","Alma bağı · 3-cü kvartal","20.11.2026 · Suvarma · qeyd yoxdur · məsul: Elçin Şəfa","Göl №2","2,5 saat","Ləğv","Şaftalı bağı · 1-ci kvartal","19.10.2026 · Suvarma · Test · məsul: Elşən Quliyev","göl yoxdur","2 saat","Ləğv","Alma bağı · 2-ci kvartal","18.10.2026 · Sİ-017 · Suvarma · məsul: Elşən Quliyev","Göl №1","4 saat","Alma bağı · 1-ci kvartal","29.09.2026 · Suvarma · LƏĞV — Test · məsul: Elçin Şəfa","göl yoxdur","2 saat"]
+overflow jurnal: {"scrollW":1280,"clientW":1280}
+log dialog free: [{"w":460,"text":["Suvarma yaz","Kvartal *","— kvartal seçin","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Şaftalı bağı · 1-ci kvartal","Tarix *","Neçə saat *","Göl (istəyə bağlı)","— göl yoxdur / bilinmir","Göl №1","Göl №2","Məsul şəxs *","Elçin Şəfa","Elşən Quliyev","Rauf Hüseynov","Elnur Məmmədov","Kamran Əliyev","Qeyd (istəyə bağlı)","Bağla","Yadda saxla"]}]
+save ready empty: "false"
+log err empty: ["Kvartal seçin."]
+lake options: ["— göl yoxdur / bilinmir","Göl №1","Göl №2"]
+resp options: ["Elçin Şəfa","Elşən Quliyev","Rauf Hüseynov","Elnur Məmmədov","Kamran Əliyev"]
+hours «»: {"err":["Neçə saat suvarıldığını yazın."],"ready":"false","open":1}
+hours «0»: {"err":["Neçə saat suvarıldığını yazın."],"ready":"false","open":1}
+hours «abc»: {"err":["Neçə saat suvarıldığını yazın."],"ready":"false","open":1}
+hours «25»: {"err":["Suvarma müddəti 24 saatdan çox ola bilməz."],"ready":"false","open":1}
+date cleared: ["Tarix yazılmalıdır."]
+date future: ["Gələcək tarixə suvarma yazılmır."]
+same-day warning: ["Bu gün bu kvartal üçün artıq yazılıb: suvarma, 2,5 saat (Elçin Şəfa) — yenə yazırsınız? Saat iki dəfə sayılacaq."]
+lake before kv change: "Göl №1"
+lake after kv change: "— göl yoxdur / bilinmir"
+log dialog after Escape: 1
+log dialog after outside click: 1
+log saved toasts: ["✓\nSuvarma yazıldı\n×"]
+dialogs after save: 0
+jurnal after save: ["Suvarma yaz","2026 il: 4 suvarma işi · 11 saat","Bütün bağlar","Alma bağı","Şaftalı bağı","Kvartal: hamısı","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Şaftalı bağı · 1-ci kvartal","Göl: hamısı","Göl №1","Göl №2","—","Alma bağı · 1-ci kvartal"]
+cancel dialog: [{"w":440,"text":["Suvarma qeydini ləğv et","Alma bağı · 1-ci kvartal · 01.12.2026 · 2,5 saat","Səbəb *","Qeyd silinmir — jurnalda xətli qalır, cəmlərə və qrafikə düşmür.","Bağla","Ləğv et"]}]
+cancel after Escape: 1
+cancel after outside click: 1
+cancel ab disabled: true
+cancel toasts: ["✓\nSuvarma yazıldı\n×","✓\nSuvarma qeydi ləğv edildi\n×"]
+jurnal after cancel: ["Suvarma yaz","2026 il: 3 suvarma işi · 8,5 saat","Bütün bağlar","Alma bağı","Şaftalı bağı","Kvartal: hamısı","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Şaftalı bağı · 1-ci kvartal","Göl: hamısı","Göl №1","Göl №2","—","Alma bağı · 1-ci kvartal"]
+product options: ["Bütün bağlar","Alma bağı","Şaftalı bağı"]
+jurnal product filter: ["Suvarma yaz","2026 il: 3 suvarma işi · 8,5 saat","Bütün bağlar","Alma bağı","Şaftalı bağı","Kvartal: hamısı","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Şaftalı bağı · 1-ci kvartal","Göl: hamısı","Göl №1","Göl №2","—","Təmizlə","Süzgəc: 2 suvarma · 6,5 saat","Alma bağı · 1-ci kvartal"]
+jurnal after Təmizlə: ["Suvarma yaz","2026 il: 3 suvarma işi · 8,5 saat","Bütün bağlar","Alma bağı","Şaftalı bağı","Kvartal: hamısı","Alma bağı · 1-ci kvartal"]
+jurnal no match: ["Süzgəc: 0 suvarma · 0 saat","Süzgəcə uyğun suvarma qeydi yoxdur."]
+jurnal from 01.11: ["Suvarma yaz","2026 il: 3 suvarma işi · 8,5 saat","Bütün bağlar","Alma bağı","Şaftalı bağı","Kvartal: hamısı","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Şaftalı bağı · 1-ci kvartal","Göl: hamısı","Göl №1","Göl №2"]
+overflow jurnal end: {"scrollW":1280,"clientW":1280}
+operator@shoomla.az jurnal buttons: ["Suvarma yaz","Ləğv","Ləğv"]
+operator@shoomla.az banner: []
+menecer@shoomla.az jurnal buttons: ["Suvarma yaz","Ləğv","Ləğv"]
+menecer@shoomla.az banner: []
+aqronom@shoomla.az jurnal buttons: []
+aqronom@shoomla.az banner: ["Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin."]
+baxis@shoomla.az jurnal buttons: []
+baxis@shoomla.az banner: ["Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin."]
+muhasib /irrigation lands on: "/"
+all farms jurnal: ["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Bütün bağlar seçilib — hər bağın suvarma qeydləri bir siyahıda, yalnız baxış. Suvarma yazmaq və ləğv etmək üçün yuxarıdan bir bağ seçin.","Suvarma qrafiki","Jurnal","Göllər","2026 il: 4 suvarma işi · 11,5 saat","Bütün bağlar","Alma bağı · Quba Bağı","Alma bağı · Şamaxı Bağı","Şaftalı bağı","Üzüm bağı","—","Alma bağı · 3-cü kvartal","20.11.2026 · Suvarma · qeyd yoxdur · məsul: Elçin Şəfa","Göl №2","2,5 saat","Üzüm bağı · 1-ci parsel","10.11.2026 · Suvarma · qeyd yoxdur · məsul: Vasif Məmmədov","göl yoxdur","3 saat","Şaftalı bağı · 1-ci kvartal","19.10.2026 · Suvarma · Test · məsul: Elşən Quliyev","göl yoxdur","2 saat","Alma bağı · 2-ci kvartal","18.10.2026 · Sİ-017 · Suvarma · məsul: Elşən Quliyev","Göl №1","4 saat","Alma bağı · 1-ci kvartal"]
+all farms write buttons: []
+empty farm jurnal: ["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Suvarma qrafiki","Jurnal","Göllər","Suvarma yaz","2026 il: 0 suvarma işi · 0 saat","Bütün bağlar","Kvartal: hamısı","Göl: hamısı","—","Hələ suvarma yazılmayıb. «Suvarma yaz» və ya qrafikdə «Suvarıldı» ilə yazın."]
+/v1 >= 400: []
+console errors: []

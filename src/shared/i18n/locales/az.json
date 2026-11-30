@@ -2892,6 +2892,81 @@
       "splitMax": "İşçilərin cəmi {{max}}-dən çox ola bilməz."
     }
   },
+  "irrigation": {
+    "subtitle": "Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla",
+    "tabs": {
+      "schedule": "Suvarma qrafiki",
+      "journal": "Jurnal",
+      "lakes": "Göllər"
+    },
+    "allFarmsNotice": "Bütün bağlar seçilib — hər bağın suvarma qeydləri bir siyahıda, yalnız baxış. Suvarma yazmaq və ləğv etmək üçün yuxarıdan bir bağ seçin.",
+    "hours": "{{hours}} saat",
+    "filters": {
+      "search": "Axtar: {{term}}, məsul, qeyd, göl…",
+      "product": "Bağ",
+      "allProducts": "Bütün bağlar",
+      "productOption": "{{product}} bağı",
+      "from": "Başlanğıc tarix",
+      "to": "Son tarix",
+      "parcel": "{{Term}}",
+      "allParcels": "{{Term}}: hamısı",
+      "lake": "Göl",
+      "allLakes": "Göl: hamısı",
+      "clear": "Təmizlə"
+    },
+    "journal": {
+      "list": "Suvarma jurnalı",
+      "year": "{{year}} il: {{count}} suvarma işi · {{hours}} saat",
+      "filtered": "Süzgəc: {{count}} suvarma · {{hours}} saat",
+      "noMatch": "Süzgəcə uyğun suvarma qeydi yoxdur.",
+      "empty": "Hələ suvarma yazılmayıb. «Suvarma yaz» və ya qrafikdə «Suvarıldı» ilə yazın.",
+      "more": "Daha 30 göstər ({{rest}} qalıb)",
+      "log": "Suvarma",
+      "noNote": "qeyd yoxdur",
+      "cancelled": "LƏĞV — {{reason}}",
+      "responsible": "məsul: {{name}}",
+      "noLake": "göl yoxdur",
+      "cancel": "Ləğv",
+      "cancelTitle": "Ləğv et"
+    },
+    "log": {
+      "add": "Suvarma yaz",
+      "parcel": "{{Term}}",
+      "pickParcel": "— {{term}} seçin",
+      "date": "Tarix",
+      "hours": "Neçə saat",
+      "lake": "Göl",
+      "noLake": "— göl yoxdur / bilinmir",
+      "person": "Məsul şəxs",
+      "note": "Qeyd",
+      "optional": "(istəyə bağlı)",
+      "close": "Bağla",
+      "save": "Yadda saxla",
+      "saved": "Suvarma yazıldı",
+      "sameDay": "Bu gün bu {{term}} üçün artıq yazılıb: {{items}} — yenə yazırsınız? Saat iki dəfə sayılacaq.",
+      "sameDayLog": "suvarma, {{hours}} saat ({{name}})",
+      "sameDayWork": "{{docNo}} {{type}}",
+      "sameDayWorkHours": "{{docNo}} {{type}}, {{hours}} saat",
+      "errors": {
+        "parcel": "{{Term}} seçin.",
+        "date": "Tarix yazılmalıdır.",
+        "future": "Gələcək tarixə suvarma yazılmır.",
+        "hours": "Neçə saat suvarıldığını yazın.",
+        "hoursMax": "Suvarma müddəti 24 saatdan çox ola bilməz.",
+        "person": "Məsul şəxs seçin."
+      }
+    },
+    "cancel": {
+      "title": "Suvarma qeydini ləğv et",
+      "line": "{{parcel}} · {{date}} · {{hours}} saat",
+      "reason": "Səbəb",
+      "placeholder": "məs. səhv {{term}} seçilmişdi",
+      "note": "Qeyd silinmir — jurnalda xətli qalır, cəmlərə və qrafikə düşmür.",
+      "close": "Bağla",
+      "confirm": "Ləğv et",
+      "done": "Suvarma qeydi ləğv edildi"
+    }
+  },
   "materials": {
     "subtitle": "3 vəziyyətli material inventarı: sahədə / anbarda / yararsız",
     "export": "İxrac",
