@@ -497,6 +497,19 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'pending',
     note: 'an orphan field record into «Yararsız» with its Ziyan row (BW8h1, AN-87, AN-182); a failed write (404) toasts and moves nothing: BR-41',
   },
+  {
+    op: 'POST /v1/purchases',
+    key: 'advance',
+    kind: 'body',
+    slice: 'pending',
+    note: 'the beh `{amount, paidById}` inside a credit material purchase (BW8h2, AN-83, owner Q548 a: one request, no separate payment); the real backend refuses the whole purchase with a beh until then: BR-73',
+  },
+  {
+    op: 'POST /v1/purchases/preview',
+    kind: 'route',
+    slice: 'pending',
+    note: '«Xərc», the kassa line, the overdraft box and the beh check of the purchase drawer (BW8h2, AN-81); a failed or slow preview leaves them «—» and the save goes on (the backend refuses on save): BR-08',
+  },
   // BW8h: materials / tara
   { op: 'DELETE /v1/tara/types/{id}', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
   { op: 'GET /v1/tara/receipts', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
@@ -516,19 +529,6 @@ export const contractDrift: readonly ContractDrift[] = [
     kind: 'route',
     slice: 'BW8h',
     note: 'not in the contract (AN-200)',
-  },
-  {
-    op: 'POST /v1/purchases',
-    key: 'advance',
-    kind: 'body',
-    slice: 'BW8h',
-    note: 'body key `advance` is not in the request DTO',
-  },
-  {
-    op: 'POST /v1/purchases/preview',
-    kind: 'route',
-    slice: 'BW8h',
-    note: 'not in the contract (AN-176)',
   },
   { op: 'POST /v1/stock-transfers', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
   {

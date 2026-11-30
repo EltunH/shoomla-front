@@ -231,8 +231,18 @@ export const materialBatchSchema = z.object({
   lockedBy: z.object({ docNo: z.string(), date: z.string() }).nullish(),
 });
 
-/** `POST /v1/price-overrides` answer (PMt:43): how many batches got a price. Shape (inferred, AN-80). */
-export const priceOverrideResultSchema = z.object({ count: z.number().int() });
+/**
+ * `POST /v1/price-overrides` answer (openapi `PriceOverrideResponseDTO[]`, PMt:43): one row per batch priced; the
+ * dialog's count is the rows answered (a row count, Q398 a).
+ */
+export const priceOverrideResultSchema = z.array(
+  z.object({
+    id: z.string(),
+    batchId: z.string(),
+    unitPrice: z.number().int(),
+    createdAt: z.string(),
+  } satisfies Record<keyof ApiSchemas['PriceOverrideResponseDTO'], z.ZodType>),
+);
 
 /** openapi `DisposalResponseDTO` (BW8h1): `IN_STOCK → UNUSABLE`, no void (PMt:44). */
 const disposalDtoShape = {
@@ -263,36 +273,44 @@ export const disposalSchema = z.object({
   unitPrice: money.default(null),
 });
 
-/** `POST /v1/purchases` answer and `GET /v1/purchases` row (PMt:40-41; names (inferred) from S7:29, AN-80). */
-export const purchaseSchema = z.object({
+/** openapi `PurchaseResponseDTO` (BW8h2): every key of it, so a renamed or dropped backend key fails the typecheck. */
+const purchaseDtoShape = {
   id: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
   farmId: z.string(),
   docNo: z.string(),
+  businessDate: z.string(),
   materialId: z.string(),
   batchId: z.string(),
-  businessDate: z.string(),
   quantityMilli: z.number().int(),
   /** Null on an unpriced «Köhnə qeyd». */
-  unitPrice: money,
-  amount: money,
+  unitPrice: z.number().int().nullable(),
+  amount: z.number().int().nullable(),
   kind: purchaseKindSchema,
-  isRetro: z.boolean(),
+  retro: z.boolean(),
   payMethod: payMethodSchema.nullable(),
   partyId: z.string().nullable(),
   dueDate: z.string().nullable(),
   assignedById: z.string().nullable(),
   paidById: z.string().nullable(),
+  /** The payer is a system user, not an employee (OQ2 §49 Y5). */
+  paidByUser: z.boolean(),
+  status: purchaseStatusSchema,
+  voidReason: z.string().nullable(),
+  voidedAt: z.string().nullable(),
+} satisfies Record<keyof ApiSchemas['PurchaseResponseDTO'], z.ZodType>;
+
+/** `POST /v1/purchases` answer and `GET /v1/purchases` row (PMt:40-41). */
+export const purchaseSchema = z.object({
+  ...purchaseDtoShape,
   /**
-   * Beh on a credit purchase: paid out of the kassa at once as an `ÖD-` receipt against this purchase's debt. NOT IN
-   * BACKEND YET (docs/API_NEEDS.md AN-83), names (inferred).
+   * The beh of a credit purchase, paid out of the kassa at once as an `ÖD-` receipt against this purchase's debt: the
+   * mock's pending extra (owner Q548 a, BR-73, AN-83); absent on the backend.
    */
   advance: z
     .object({ amount: z.number().int(), paidById: z.string(), docNo: z.string() })
     .nullish(),
-  status: purchaseStatusSchema,
-  voidedAt: z.string().nullable(),
-  voidReason: z.string().nullable(),
-  createdAt: z.string(),
 });
 
 /**

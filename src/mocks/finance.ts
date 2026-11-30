@@ -1,7 +1,6 @@
 import type { ManualWriteOffCategory, ShipmentFigures } from '@/features/finance';
-import type { Purchase } from '@/features/materials';
 import { FARMS, STAMP } from './fixtures';
-import { materialOf, seedPurchases } from './materials';
+import { materialOf, seedPurchases, type PurchaseRecord } from './materials';
 import { isDepositTaken, type TaraMove } from './tara';
 
 // Finance seed and the backend's derived kassa (PLAN-finance FN-c `farm_cash_balances`; FINANCE_SPEC section 7),
@@ -594,7 +593,7 @@ const TARGET_BALANCES: Record<string, number> = { f1: 1_250_000, f2: 300_000 };
 type Ledger = {
   operations: CashOperation[];
   events: FinanceEvent[];
-  purchases: Purchase[];
+  purchases: PurchaseRecord[];
   payments: Payment[];
   /** Tara receipts whose deposit the kassa booked (BR-50, owner Q460 a). */
   taraMoves?: readonly TaraMove[];
@@ -721,7 +720,11 @@ export type PartyItem = {
   remaining: number;
 };
 
-type PartyLedger = { events: FinanceEvent[]; purchases: Purchase[]; openings: PartyOpening[] };
+type PartyLedger = {
+  events: FinanceEvent[];
+  purchases: PurchaseRecord[];
+  openings: PartyOpening[];
+};
 
 /** The booked items of a (party, farm), before payments. */
 export function partyItems(

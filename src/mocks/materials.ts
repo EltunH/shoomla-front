@@ -308,6 +308,8 @@ export type BatchRow = Omit<StockBatch, 'category'> & {
   unusableMilli: number;
   /** AN-88: the work entry that spent this unpriced batch in a locked period. */
   lockedBy?: { docNo: string; date: string } | null;
+  /** (mock) The closed seasons whose work rows used this unpriced batch: a late price asks `lateReason` (R-07f). */
+  closedSeasonIds?: string[];
   /** (mock) An imported opening batch's quantity as written, its re-import key (prototype `qty0`, P:9482), and note. */
   importedMilli?: number;
   note?: string;
@@ -346,7 +348,15 @@ export type StockFigures = {
 };
 
 /** A seed purchase as the API returns it; `batchId` is the batch it created. */
-function toPurchase(seed: PurchaseSeed, batchId: string, farmId: string): Purchase {
+/**
+ * (mock) A stored purchase. The finance mocks read this shape (D-h1, `isRetro`); `POST` / `GET /v1/purchases` answer it
+ * as `PurchaseResponseDTO` (`purchaseView`, BW8h2).
+ */
+export type PurchaseRecord = Omit<Purchase, 'retro' | 'paidByUser' | 'updatedAt'> & {
+  isRetro: boolean;
+};
+
+function toPurchase(seed: PurchaseSeed, batchId: string, farmId: string): PurchaseRecord {
   const { pay } = seed;
   const isRetro = pay === 'RETRO';
   const [assignedById, paidById] = EMPLOYEE_PAIRS[farmId] ?? [null, null];
@@ -377,11 +387,15 @@ function toPurchase(seed: PurchaseSeed, batchId: string, farmId: string): Purcha
 const batchIdOf = (index: number) => `bt-${String(index + 1)}`;
 const farmOf = (materialId: string) => materialOf(materialId)?.farmId ?? 'f1';
 
-export const seedPurchases = (): Purchase[] =>
+export const seedPurchases = (): PurchaseRecord[] =>
   PURCHASES.map((seed, index) => toPurchase(seed, batchIdOf(index), farmOf(seed.materialId)));
 
 /** The batch a purchase receives (`RECEIPT`); `inStockMilli` is the stock left now. */
-export function toBatch(purchase: Purchase, inStockMilli: number, unusableMilli: number): BatchRow {
+export function toBatch(
+  purchase: PurchaseRecord,
+  inStockMilli: number,
+  unusableMilli: number,
+): BatchRow {
   const material = materialOf(purchase.materialId);
   const price = purchase.unitPrice ?? null;
   return {
@@ -408,7 +422,10 @@ export function seedStockBatches(): BatchRow[] {
   return PURCHASES.flatMap((seed, index) => {
     const purchase = purchases[index];
     if (!purchase || purchase.status === 'VOID') return [];
-    return [toBatch(purchase, seed.inStockMilli, seed.unusableMilli ?? 0)];
+    const batch = toBatch(purchase, seed.inStockMilli, seed.unusableMilli ?? 0);
+    // (mock, BW8h2 H2-16) Parsinka MA-004: a work row of the closed 2025 apple season used it, so its late price
+    // needs a reason (R-07f, owner Q547 a).
+    return [seed.docNo === 'MA-004' ? { ...batch, closedSeasonIds: ['sz-f1-alma-2025'] } : batch];
   }).concat(SEASON_BATCH, SPENT_BATCH);
 }
 

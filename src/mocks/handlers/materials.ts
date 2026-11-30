@@ -18,6 +18,7 @@ import {
   toBatch,
   transferSplit,
   type BatchRow,
+  type PurchaseRecord,
 } from '../materials';
 import { apiError, noCashGrant, ok, page } from '../respond';
 import { isLocked, locked } from './finance';
@@ -64,9 +65,16 @@ const purchaseBody = z.object({
   advance: z.object({ amount: z.number().int(), paidById: z.string() }).optional(),
 });
 type PurchaseBody = z.infer<typeof purchaseBody>;
-const priceOverrideBody = z
-  .array(z.object({ batchId: z.string(), unitPrice: z.number().int() }))
-  .min(1);
+/** openapi `CreatePriceOverridesRequestDTO` (BW8h2). */
+const priceOverrideBody = z.object({
+  clientUuid: z.string(),
+  farmId: z.string(),
+  items: z
+    .array(z.object({ batchId: z.string(), unitPrice: z.number().int() }))
+    .min(1)
+    .max(500),
+  lateReason: z.string().optional(),
+});
 const createBody = purchaseBody.extend({ clientUuid: z.string() });
 const stocktakeLine = z.object({
   materialId: z.string(),
@@ -136,6 +144,21 @@ function batchView(item: BatchRow, money: boolean, place: string) {
     category: materialOf(item.materialId)?.category ?? null,
     place,
     ...(item.lockedBy === undefined ? {} : { lockedBy: item.lockedBy }),
+  };
+}
+
+/**
+ * The stored purchase as `PurchaseResponseDTO` (BW8h2): `retro`, `paidByUser` (the mock's payers are employees),
+ * `updatedAt` (a purchase is never edited, only voided); the beh `advance` is the pending extra of a credit purchase
+ * that carried one (owner Q548 a, BR-73).
+ */
+function purchaseView({ isRetro, advance, ...record }: PurchaseRecord): Purchase {
+  return {
+    ...record,
+    updatedAt: record.voidedAt ?? record.createdAt,
+    retro: isRetro,
+    paidByUser: false,
+    ...(advance ? { advance } : {}),
   };
 }
 
@@ -1097,7 +1120,8 @@ export const materialsHandlers = [
             (!from || item.businessDate >= from) &&
             (!to || item.businessDate <= to),
         )
-        .toSorted((a, b) => b.businessDate.localeCompare(a.businessDate)),
+        .toSorted((a, b) => b.businessDate.localeCompare(a.businessDate))
+        .map(purchaseView),
       request,
     );
   }),
@@ -1137,32 +1161,61 @@ export const materialsHandlers = [
     if (denied) return denied;
     const body = priceOverrideBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { clientUuid, farmId, items, lateReason } = body.data;
+    // Retry key (3.0.5): the same clientUuid answers the prices it set (price-override.service.ts:45-48). The mock keeps
+    // the answer itself under the key.
+    const replay = db.createdByClient.get(clientUuid);
+    if (replay) return ok(JSON.parse(replay), 201);
+    if (lateReason !== undefined && (lateReason.trim().length < 3 || lateReason.length > 200)) {
+      return fieldError('lateReason');
+    }
     const scope = userFromRequest(request)?.farmIds ?? [];
     // One override per batch (PMt:43).
-    if (new Set(body.data.map((item) => item.batchId)).size !== body.data.length) {
+    if (new Set(items.map((item) => item.batchId)).size !== items.length) {
       return fieldError('batchId');
     }
-    for (const item of body.data) {
+    for (const item of items) {
       const batch = db.stockBatches.find((row) => row.id === item.batchId);
-      if (!batch || (scope.length > 0 && !scope.includes(batch.farmId))) {
+      if (
+        !batch ||
+        batch.farmId !== farmId ||
+        (scope.length > 0 && !scope.includes(batch.farmId))
+      ) {
         return fieldError('batchId', '3.10.5-fk');
       }
       if (!batch.unpriced || item.unitPrice <= 0) return fieldError('unitPrice');
     }
-    const locked = body.data.filter(
-      (item) => db.stockBatches.find((row) => row.id === item.batchId)?.lockedBy,
-    );
+    const named = items.map((item) => db.stockBatches.find((row) => row.id === item.batchId));
+    const locked = items.filter((_item, index) => named[index]?.lockedBy);
     if (locked.length > 0) {
       return apiError(423, 'LOCKED', 'Batch spent in a locked period', {
         rule: 'R-52',
         details: { batchIds: locked.map((item) => item.batchId) },
       });
     }
+    // R-07f: a batch a work row used in a closed season moves that season's crop cost: it needs `lateReason`
+    // (season-gate.service.ts:58, details `{field, seasonIds}`).
+    const closedSeasonIds = [...new Set(named.flatMap((batch) => batch?.closedSeasonIds ?? []))];
+    if (closedSeasonIds.length > 0 && lateReason === undefined) {
+      return apiError(422, 'VALIDATION', 'A batch was used in a closed season: say why', {
+        rule: 'R-07f',
+        details: { field: 'lateReason', seasonIds: closedSeasonIds },
+      });
+    }
     db.stockBatches = db.stockBatches.map((row) => {
-      const price = body.data.find((item) => item.batchId === row.id)?.unitPrice;
+      const price = items.find((item) => item.batchId === row.id)?.unitPrice;
       return price === undefined ? row : { ...row, effectivePrice: price, unpriced: false };
     });
-    return ok({ count: body.data.length });
+    // `PriceOverrideResponseDTO[]`, one row per batch.
+    const createdAt = new Date().toISOString();
+    const rows = items.map((item) => ({
+      id: crypto.randomUUID(),
+      batchId: item.batchId,
+      unitPrice: item.unitPrice,
+      createdAt,
+    }));
+    db.createdByClient.set(clientUuid, JSON.stringify(rows));
+    return ok(rows, 201);
   }),
 
   http.post(`${v1}/purchases`, async ({ request }) => {
@@ -1172,7 +1225,7 @@ export const materialsHandlers = [
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const { data } = body;
     const retry = db.purchases.find((item) => item.id === db.createdByClient.get(data.clientUuid));
-    if (retry) return ok(retry, 201);
+    if (retry) return ok(purchaseView(retry), 201);
     const violation = purchaseViolation(data);
     if (violation) return violation;
     // R-52 (S7:248): the purchase and its beh are money on that day.
@@ -1191,7 +1244,7 @@ export const materialsHandlers = [
     db.purchaseSequence += 1;
     const sequence = String(db.purchaseSequence);
     const batchId = `bt-${sequence}`;
-    const purchase: Purchase = {
+    const purchase: PurchaseRecord = {
       id: `pu-${batchId}`,
       farmId: data.farmId,
       docNo: `MA-${sequence.padStart(3, '0')}`,
@@ -1259,7 +1312,7 @@ export const materialsHandlers = [
       ];
     }
     db.createdByClient.set(data.clientUuid, purchase.id);
-    return ok(purchase, 201);
+    return ok(purchaseView(purchase), 201);
   }),
 
   // NOT IN BACKEND YET (AN-85): the difference of each line against the live stock; nothing is written.

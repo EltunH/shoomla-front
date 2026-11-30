@@ -100,7 +100,8 @@ function toRequest(farmId: string, values: PurchaseFormValues): PurchaseRequest 
       payMethod: pay,
       assignedById: values.assignedById,
       ...(values.dueDate ? { dueDate: values.dueDate } : {}),
-      // Beh (AN-83): out of the kassa now, by the «Ödəyən».
+      // Beh (AN-83): out of the kassa now, by the «Ödəyən»; inside the purchase, one request (owner Q548 a, pending
+      // BR-73).
       ...(isPrice(values.advance)
         ? {
             advance: {
@@ -204,13 +205,17 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
 
   const farmName = user.farms.find((farm) => farm.id === farmId)?.name ?? '';
   const handleError = (error: unknown) => {
-    // R-01: the kassa moved since the preview; the mutation re-reads it, the box below shows the new answer.
-    if (isApiError(error) && error.code === 'OVERDRAFT') {
+    // R-01: the kassa moved since the preview (or no preview answered, BR-08); the mutation re-reads it, the box below
+    // shows the new answer. HARD_CAP_RETRO: a day from the purchase date to today would close below zero (OQ2 §49
+    // Z-06); the text names no figure the backend did not send.
+    if (isApiError(error) && (error.code === 'OVERDRAFT' || error.code === 'HARD_CAP_RETRO')) {
       setFormError({
         text: t(
-          isCredit
-            ? 'materials.purchaseForm.errors.overdraftAdvance'
-            : 'materials.purchaseForm.errors.overdraft',
+          error.code === 'HARD_CAP_RETRO'
+            ? 'materials.purchaseForm.errors.hardCapRetro'
+            : isCredit
+              ? 'materials.purchaseForm.errors.overdraftAdvance'
+              : 'materials.purchaseForm.errors.overdraft',
         ),
         previewJson,
       });
@@ -294,9 +299,9 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
             type="submit"
             form="material-purchase"
             size="lg"
-            // The backend's overdraft answer blocks the save like the prototype (P:13764), so the save waits for a
-            // fresh answer; 409 OVERDRAFT anyway.
-            disabled={!isComplete || !isFresh || overdraft !== null || advanceIssue !== null}
+            // A fresh overdraft answer blocks the save like the prototype (P:13764). The save does not wait for the
+            // preview (BW8h2, BR-08: it is not on the backend yet): the backend refuses an overdraft on save (409).
+            disabled={!isComplete || overdraft !== null || advanceIssue !== null}
             loading={inFlight.pending}
           >
             {t('common.actions.save')}
@@ -567,14 +572,13 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
             {figures ? formatMoney(figures.amount ?? 0) : '—'}
           </span>
         </div>
-        {preview.data && (
-          <p className="tnum text-[11px] font-semibold text-subtle">
-            {t('materials.purchaseForm.kassa', {
-              farm: farmName,
-              balance: formatMoney(preview.data.cashBalance),
-            })}
-          </p>
-        )}
+        {/* Without a preview answer (pending BR-08) the balance is «—». */}
+        <p className="tnum text-[11px] font-semibold text-subtle">
+          {t('materials.purchaseForm.kassa', {
+            farm: farmName,
+            balance: preview.data ? formatMoney(preview.data.cashBalance) : '—',
+          })}
+        </p>
         {/* On credit only a beh takes cash: its overdraft shows on the beh field. */}
         {overdraft && !isCredit && (
           <Callout tone="danger" className="font-semibold">

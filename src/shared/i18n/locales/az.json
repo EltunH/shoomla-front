@@ -3329,7 +3329,8 @@
         "advanceInvalid": "Beh 0-dan böyük və alış məbləğindən az olmalıdır.",
         "noCashPermission": "Bu şəxsin kassadan ödəmə icazəsi yoxdur — icazəli şəxsi seçin.",
         "advanceOverPastDate": "{{farm}} kassasında {{date}} tarixindən sonra ən aşağı qalıq {{balance}} olub — beh bundan çox ola bilməz (R-01).",
-        "overdraftAdvance": "Kassada beh üçün kifayət qədər qalıq yoxdur (R-01) — kassa dəyişib; behi azaldın."
+        "overdraftAdvance": "Kassada beh üçün kifayət qədər qalıq yoxdur (R-01) — kassa dəyişib; behi azaldın.",
+        "hardCapRetro": "Bu tarixdən bu günə qədər bir günün kassa qalığı mənfiyə düşür (R-01) — «Nisyə» və ya «Köhnə qeyd» seçin, ya da tarixi düzəldin."
       },
       "noMaterial": "Uyğun material tapılmadı.",
       "noPerson": "Tapılmadı.",
@@ -3352,7 +3353,9 @@
       "save": "Qiymətləri yadda saxla",
       "saved": "{{count}} qeydə qiymət verildi",
       "lockedError": "Dövr bağlıdır — {{list}} bağlı dövrdə sərf olunub; qiymət o dövrün mayasını dəyişərdi. Əvvəl kilidi açın, qiyməti yazın, sonra yenidən bağlayın. Heç nə yazılmadı.",
-      "lockedNow": "Dövr bağlıdır — partiyalardan biri bağlı dövrdə sərf olunub; heç nə yazılmadı. Siyahı yeniləndi."
+      "lockedNow": "Dövr bağlıdır — partiyalardan biri bağlı dövrdə sərf olunub; heç nə yazılmadı. Siyahı yeniləndi.",
+      "lateReason": "Gecikmə səbəbi",
+      "lateReasonHint": "Partiyalardan biri bağlanmış mövsümdə işlənib — qiymət o mövsümün mayasını dəyişir; səbəbi yazın (ən azı 3 simvol). Heç nə yazılmadı."
     },
     "stocktake": {
       "title": "{{name}} — sayım",

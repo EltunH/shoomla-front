@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
 import { QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { formatDate } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, ErrorState, ListSkeleton, Modal, toast } from '@/shared/ui';
+import { Button, ErrorState, Field, Input, ListSkeleton, Modal, toast } from '@/shared/ui';
 import { usePriceOverridesMutation } from '../api/useMaterialsMutations';
 import { rawQuantity } from '../format';
-import { useBatchesQuery } from '../api/useMaterialsQueries';
+import { useBatchesQuery, useStockQuery } from '../api/useMaterialsQueries';
 import { isPrice } from '../schemas';
 import type { MaterialBatch } from '../types';
 
@@ -21,16 +22,34 @@ const UNPRICED = { unpriced: true } as const;
 /**
  * F3 «Toplu qiymət — qiymətsiz qeydlər» (MATERIALS_SPEC 3.3, P:3930-3954, logic P:11786-11800). The list is the
  * backend's unpriced batches, spent ones included (owner Q46 a); the lock flag is the backend's (AN-88). A late price
- * moves no money, it only enters maya (PMt:43).
+ * moves no money, it only enters maya (PMt:43). BW8h2: a batch is named by its stock row (the material's label and
+ * unit short) and placed in the orchard's store when the backend sends no `place` (AN-277); a batch a work row used in
+ * a closed season is refused 422 R-07f until a «Gecikmə səbəbi» is written (owner Q547 a).
  */
 export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
   const { t } = useTranslation();
+  const { farms } = useCurrentUser();
   const batches = useBatchesQuery(farmId, UNPRICED);
+  const stock = useStockQuery(farmId);
   const save = usePriceOverridesMutation(farmId);
   // Typed manat per batch id, like the prototype draft `priceFixDraft`.
   const [prices, setPrices] = useState<Record<string, string>>({});
+  // Shown after a 422 R-07f; its text goes with the resend.
+  const [lateReason, setLateReason] = useState<{ text: string; error?: string } | null>(null);
+  // Retry key per set of prices: a lost answer resent does not price twice; other prices are a new request.
+  const [idempotencyKeys] = useState(() => new Map<string, string>());
   const rows = batches.data ?? [];
   const priced = rows.filter((batch) => isPrice(prices[batch.id] ?? ''));
+
+  const farmName = farms.find((farm) => farm.id === farmId)?.name ?? '';
+  const stockRow = (batch: MaterialBatch) =>
+    stock.data?.find((row) => row.materialId === batch.materialId);
+  const nameOf = (batch: MaterialBatch) =>
+    stockRow(batch)?.materialName ?? batch.materialName ?? '—';
+  const unitOf = (batch: MaterialBatch) => stockRow(batch)?.unit ?? batch.unit ?? '';
+  // The record's place as the backend sends it (P:11947, AN-277), else the orchard's store (Q171 a).
+  const placeOf = (batch: MaterialBatch) =>
+    batch.place ?? t('materials.stock.storePlace', { farm: farmName });
 
   const lockText = (batch: MaterialBatch) =>
     batch.lockedBy ? `${batch.lockedBy.docNo} · ${formatDate(batch.lockedBy.date)}` : null;
@@ -38,9 +57,7 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
   const lockedToast = (locked: MaterialBatch[]) =>
     toast.error(
       t('materials.bulkPrice.lockedError', {
-        list: locked
-          .map((batch) => `${batch.materialName ?? '—'} (${lockText(batch) ?? ''})`)
-          .join(', '),
+        list: locked.map((batch) => `${nameOf(batch)} (${lockText(batch) ?? ''})`).join(', '),
       }),
     );
 
@@ -52,20 +69,38 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
       lockedToast(locked);
       return;
     }
+    if (lateReason && lateReason.text.trim().length < 3) {
+      setLateReason({ ...lateReason, error: t('validation.reasonTooShort') });
+      return;
+    }
+    const items = priced.map((batch) => ({
+      batchId: batch.id,
+      unitPrice: toScaled(prices[batch.id] ?? '', QEPIK_PER_MANAT),
+    }));
+    const json = JSON.stringify(items);
+    const clientUuid = idempotencyKeys.get(json) ?? crypto.randomUUID();
+    idempotencyKeys.set(json, clientUuid);
     return save.mutateAsync(
-      priced.map((batch) => ({
-        batchId: batch.id,
-        unitPrice: toScaled(prices[batch.id] ?? '', QEPIK_PER_MANAT),
-      })),
       {
-        onSuccess: ({ count }) => {
-          toast.success(t('materials.bulkPrice.saved', { count }));
+        clientUuid,
+        farmId,
+        items,
+        ...(lateReason ? { lateReason: lateReason.text.trim() } : {}),
+      },
+      {
+        onSuccess: (written) => {
+          toast.success(t('materials.bulkPrice.saved', { count: written.length }));
           onClose();
         },
         onError: (error) => {
           // 423 R-52: a batch was spent in a locked period after the list was read; the list re-reads with the flag.
           if (isApiError(error) && error.code === 'LOCKED') {
             toast.error(t('materials.bulkPrice.lockedNow'));
+            return;
+          }
+          // R-07f: a batch was used in a closed season; the price moves its crop cost, so the user says why.
+          if (isApiError(error) && error.rule === 'R-07f') {
+            setLateReason((current) => current ?? { text: '' });
             return;
           }
           toast.error(t(errorMessageKey(error)));
@@ -108,24 +143,21 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
       <ul className="flex flex-col gap-2">
         {rows.map((batch) => {
           const lock = lockText(batch);
+          const unit = unitOf(batch);
           return (
             <li
               key={batch.id}
               className="flex items-center gap-[10px] rounded-[10px] border border-divider px-3 py-[9px]"
             >
               <div className="min-w-0 flex-1">
-                <div className="truncate text-[12.5px] font-semibold text-ink">
-                  {batch.materialName ?? '—'}
-                </div>
+                <div className="truncate text-[12.5px] font-semibold text-ink">{nameOf(batch)}</div>
                 <div className="tnum text-[11px] text-subtle">
                   {t('materials.bulkPrice.meta', {
-                    // The record's place as the backend sends it (P:11947, AN-277).
-                    // BW8h1: the place, name and unit are the mock's BR-56 extras («—» / none without them, BW8h2).
-                    place: batch.place ?? '—',
+                    place: placeOf(batch),
                     qty:
                       batch.inStockMilli > 0
-                        ? rawQuantity(batch.inStockMilli, batch.unit ?? '')
-                        : t('materials.bulkPrice.spent', { qty: rawQuantity(0, batch.unit ?? '') }),
+                        ? rawQuantity(batch.inStockMilli, unit)
+                        : t('materials.bulkPrice.spent', { qty: rawQuantity(0, unit) }),
                   })}
                   {lock && t('materials.bulkPrice.locked', { lock })}
                 </div>
@@ -136,9 +168,9 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
                 inputMode="decimal"
                 placeholder="0.00"
                 aria-label={t('materials.bulkPrice.priceOf', {
-                  name: batch.materialName ?? '—',
+                  name: nameOf(batch),
                   // An opening batch has no document (BW8h1): its place, as the old `docNo` text.
-                  docNo: batch.docNo ?? batch.place ?? '—',
+                  docNo: batch.docNo ?? placeOf(batch),
                 })}
                 value={prices[batch.id] ?? ''}
                 onChange={(event) =>
@@ -147,12 +179,32 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
                 className="tnum w-[92px] flex-none rounded-[8px] border border-border bg-surface px-[9px] py-2 text-end text-[12.5px] text-ink outline-none focus-visible:border-brand-400 pointer-coarse:text-[16px]"
               />
               <span className="w-14 flex-none text-[11px] text-subtle">
-                {t('materials.bulkPrice.unit', { unit: batch.unit ?? '' })}
+                {t('materials.bulkPrice.unit', { unit })}
               </span>
             </li>
           );
         })}
       </ul>
+      {lateReason && (
+        <div className="mt-[14px]">
+          <Field
+            label={t('materials.bulkPrice.lateReason')}
+            hint={t('materials.bulkPrice.lateReasonHint')}
+            required
+            size="compact"
+            error={lateReason.error}
+          >
+            {(control) => (
+              <Input
+                {...control}
+                value={lateReason.text}
+                maxLength={200}
+                onChange={(event) => setLateReason({ text: event.target.value })}
+              />
+            )}
+          </Field>
+        </div>
+      )}
     </Modal>
   );
 }

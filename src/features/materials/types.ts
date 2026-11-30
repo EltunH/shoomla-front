@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import type { ApiBody } from '@/shared/api';
 import type {
   catalogMaterialSchema,
   disposalSchema,
@@ -65,31 +66,24 @@ export type BatchFilters = {
 };
 
 /**
- * POST /v1/purchases (PMt:40). «Köhnə qeyd» = `retro`: no
- * pay method and no persons. CASH / BANK_TRANSFER take `assignedById` + `paidById`, CREDIT `assignedById` + `partyId`
- * (R-26). `unitPrice` is qepik per whole unit, required unless `retro`.
+ * `POST /v1/purchases` (openapi `CreatePurchaseRequestDTO`, BW8h2; PMt:40). «Köhnə qeyd» = `retro`: no pay method and
+ * no persons. CASH / BANK_TRANSFER take `assignedById` + `paidById`, CREDIT `assignedById` + `partyId` (R-26).
+ * `unitPrice` is qepik per whole unit, required unless `retro`. `advance` is the pending beh on CREDIT (owner Q548 a:
+ * inside the purchase, one request; BR-73, AN-83): qepik out of the kassa now, paid by a person with the cash grant.
  */
-export type PurchaseRequest = {
-  farmId: string;
-  materialId: string;
-  quantityMilli: number;
-  kind: PurchaseKind;
-  businessDate: string;
-  unitPrice?: number;
-  payMethod?: PayMethod;
-  partyId?: string;
-  dueDate?: string;
-  assignedById?: string;
-  paidById?: string;
+export type CreatePurchaseRequest = Omit<ApiBody<'/v1/purchases', 'post'>, 'retro'> & {
+  /** openapi `default: false` (generated as required): sent only on «Köhnə qeyd». */
   retro?: boolean;
-  /** Beh on CREDIT (AN-83, inferred): qepik out of the kassa now, paid by a person with cash-out permission. */
   advance?: { amount: number; paidById: string };
 };
 
-export type CreatePurchaseRequest = PurchaseRequest & { clientUuid: string };
+export type PurchaseRequest = Omit<CreatePurchaseRequest, 'clientUuid'>;
 
-/** `POST /v1/price-overrides` (PMt:43): retro prices of unpriced batches, qepik per whole unit; shape (inferred). */
-export type PriceOverrideRequest = { batchId: string; unitPrice: number }[];
+/**
+ * `POST /v1/price-overrides` (openapi `CreatePriceOverridesRequestDTO`, PMt:43): late prices of unpriced batches,
+ * qepik per whole unit, all or nothing; `lateReason` only after a 422 R-07f (owner Q547 a).
+ */
+export type PriceOverrideRequest = ApiBody<'/v1/price-overrides', 'post'>;
 
 /** Preview body (AN-81): the drawer asks while the form is still incomplete, so every field but the farm is optional. */
 export type PurchasePreviewRequest = Partial<Omit<PurchaseRequest, 'advance'>> & {
