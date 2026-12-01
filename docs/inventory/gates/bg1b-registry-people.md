@@ -540,7 +540,7 @@ the 2026-11-30 rule; the role-name limit is Q589 (open, not asked again).
 
 ## Round 2
 
-Date: 2026-12-02. Wall time: 00:22 - 00:58 (about 36 min, one agent, scripts one at a time).
+Date: 2026-12-02. Wall time: 00:22 - 00:54 (about 32 min to the report commit, one agent, scripts one at a time).
 Scope: only the round 1 fixes (5c70c145, 3d9f3411, b1812b26, ab332dc0, 2239f166, 429c982a, 5bddf3bc, e55ed71a, 6406f4d0,
 7dd433bb, efe0e09e, 6ff01ae7, eb7ce3cb, 736386ee) and the controls that read the data or helpers they changed. App
 http://localhost:5173 (MSW mock) at 1280 and 390; prototype facts from the round 1 live runs (`out/A-proto-pickers-1280.txt`,
