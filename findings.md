@@ -194,3 +194,14 @@ Built in IM1a (2026-11-17): `read-excel-file` 9.3.14 exact (published 2026-10-29
 `scripts/parity/s3-im/out/im1a-app-1280-sahib.txt` X1). Its dependency `worker-f` is pinned to 0.1.21 (2026-10-26) by
 `overrides` in package.json: the caret range would take 0.1.25, published the same day. Entry 226.5 / 230 KB gzip,
 total 814.2 / 820 KB after the build (bundle-budget.json unchanged; the total has 5.8 KB left).
+
+## 2026-12-01 - Phase BG: BW-era inventories stay in drafts after their gate
+
+- Fact (agent run of `node scripts/check-inventory.mjs` on each BG1a / BG4 draft): the BW-era drafts are not in the
+  guard format. rc3 / rc4 / rc7 / lf3 / lf4 use P- / V- / A- ids instead of I-n; bw1, bw8b, bw8g, oa4, fx2 hold only
+  behaviour tables (no status / ref column); rc5 / rc6 have about 95 `built` refs without a `path:line`.
+- Decision (builder, process call): they are not moved to `docs/inventory/`. Writing new inventory rows to satisfy the
+  guard would be invented content. The domain gate report plus its closeout (`Result: closed`, one row per bug / risk
+  of both rounds) is the evidence; the task_plan step «drafts move first» is dropped for Phase BG.
+- Guard change `6790c46`: a report with «Overall:» lines is judged by the last one; a closeout then needs a row for
+  every bug / risk id of every round (as the old rule already did for a «Result: fail» report).
