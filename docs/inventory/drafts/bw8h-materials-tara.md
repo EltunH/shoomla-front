@@ -1,7 +1,8 @@
 # BW8h - Materials (stock, purchases, counts, import) and tara move to the backend contract - inventory and behaviour table (draft)
 
 Status: draft (2026-11-20, docs only; no prototype live run for this draft). BW8h1 built 2026-11-22 (see «BW8h1 built»
-under its table); BW8h2 built 2026-12-01 («BW8h2 built»); BW8h3 built 2026-12-01 («BW8h3 built»). Written while another
+under its table); BW8h2 built 2026-12-01 («BW8h2 built»); BW8h3 built 2026-12-01 («BW8h3 built»); BW8h4 built
+2026-12-01 («BW8h4 built»). Written while another
 agent edits `src/`: every `src/` line number was read on 2026-11-20 from the working tree (materials, finance, auth,
 registry and field-work files modified and uncommitted; the materials API files differ from `HEAD` by line endings
 only). The BW8h block of `src/mocks/contractDrift.ts` is `:625-727` at the last read (27 entries). Grep again before
@@ -613,6 +614,79 @@ conflict 4).
 | H4-15 | life 0 or 60                                                                | field error before any request (1..50); empty → the key left out (PATCH: `lifeYears` not nullable)                                                                                                  | openapi                                           | H4-15 |
 | H4-16 | Menecer; Mühasib, Viewer, Operator                                          | Menecer writes types; the others read only, no «Yeni», toggle, pencil or trash                                                                                                                      | openapi «Owner and manager»; `rbac-matrix.ts:165` | H4-16 |
 | H4-17 | a type of a party-held balance switched off; «Qaytar» of it                 | the off type still shown on that return under its own name (Q97 a); its PATCH unchanged                                                                                                             | Q97 a                                             | H4-17 |
+
+**BW8h4 built** (2026-12-01, against backend `main` `cdf4568`; rows H4-1 .. H4-17 built). Contract re-check against
+`82533ed`: the tara-type DTOs gained only `@MaxCodePoints(120)` on `name` (no key change) and the money visibility moved
+to `seesMoney(principal)`; the routes, keys and refusals of section 2 hold. Read in the BE code (`tara-type.service.ts`,
+`tara-move.guard.ts`, `materials.constant.ts`): a taken name is 422 `3.10.5-unique` `details {field: 'name'}` (not the
+409 DUPLICATE the draft named; openapi still lists 409 DUPLICATE, the app maps both to «Ad»); an opening stock without a
+price is 422 `3.7.5-tara-opening` `details {field: 'price'}`, on a type with movements `{field: 'openingMilli'}`, on an
+inactive type 422 `3.7.5-tara-inactive` `{field: 'active'}`; a unit change of a used type 422 `3.7.5-unit` `{field:
+'unitId'}`; a used type's delete 422 `3.7.5-tara-type-used`; `lifeYears` absent on a create = 5 (`TARA_LIMIT
+.lifeYearsDefault`; settles section 14's open point; the generated type marks it required because of `default: 5`, typed
+optional as BW8h2 did for `retro`). `POST /v1/units` is for a caller who covers every farm only (D20). Tests
+`src/test/contractBW8h4.test.tsx` (31: H4-1 .. H4-17 plus the mock's own answers — DTO keys and no `price` without
+money, the clientUuid replay, the opening / unit / stale / delete refusals, life 0 / 51 — and the drift end state). First
+run on the old code 30 of 31 red; the one that held is H4-3 «Bütün bağlar» delete asks for a farm (as today). After the
+red run three test inputs changed, no matcher: H4-4 clears «Ömür» (the row says «life and note empty»; the form opens
+with 5), the `bareList` stub answers through the mock pager (its meta lacked `totalCapped`), and the page wait reads the
+foot note's fixed start (Şamaxı has its own terms). Drift: removed #1 `DELETE /v1/tara/types/{id}`, #10 `GET
+/v1/tara/types`, #12 `PATCH /v1/tara/types/{id}`, #25 `POST /v1/tara/types`, #27 `PUT /v1/tara/types/{id}`; re-tagged
+`pending` #26 `POST /v1/tara/types/preview` (BR-08). All six are `route` entries, which the guard always passes: deleting
+them first made no existing test red (`materialsTaraTypes`, `materialsTaraTypeForm`, `apiContractBw8a`: 55 / 55 green).
+`grep -c "slice: 'BW8h'"` 15 → 9.
+Code: `taraApi` reads `/tara-types` with `apiAllPages` and joins the unit rows (`readUnits`, a 403 joins none);
+`useTaraTypesQuery` names the unit by its short (`unitShort`, a piece «əd») and the farm from the BR-05 extra or the
+session; the row shows the BR-55 `totalMilli` / `inFarmMilli` / `outMilli` or «—» (the app no longer sums in + out; the
+mock now sends `totalMilli`, added to BR-55 in `docs/backend/REQUESTS-2026-12.md`). The type form reads the units from
+«Reyestr › Vahidlər» by id (`unitOption`; edit keeps its own unit), writes a «+ Yeni vahid» first (`POST /v1/units {name,
+shortName}` = the typed text; the select then holds it, so a refused type does not write it twice), takes a listed unit
+for a text equal except for case (Q95 a), hides «+ Yeni vahid» for a writer who does not cover every farm (Q495 a), keeps
+one `clientUuid` per open form, renders once the units answer and never waits for the preview (a fresh duplicate answer
+still blocks; the similar warning shows only for the typed name, no reason field, Q252 a), checks life 1 .. 50 whole
+(empty or ≤ 0 left out, Q592), sends `CreateTaraTypeRequestDTO` / `UpdateTaraTypeRequestDTO` (`price` / `note` null when
+emptied on a PATCH) and maps 422 / 409 to «Ad», «Vahid», «İlkin qalıq» (new keys `unitLocked`, `lifeRange`,
+`initRefused`); the `similar` text lost its «write a reason» sentence and `similarPlaceholder` is gone. The toggle is a
+`PATCH {farmId, updatedAt, active}`; the edit reads the row as last read (a save after a 409 toast and re-read goes
+through); the delete confirm asks «Silmə səbəbi» (3+, Q547 a, new keys `deleteReason`, `deleteReasonPlaceholder`) and
+toasts `hasReceipts` on 422 `3.7.5-tara-type-used`. Mock: `GET /v1/tara-types` (DTO + BR-55 extras, BR-05 `farmName` on
+`farmId=all`, no `price` key without money), `POST` (replay, scope 403, name, unit 3.10.5-fk, opening rules, lock 423,
+3.10.5-unique), `PATCH` (404 of another farm, lock, 3.7.5-unit, opening rules, 409 STALE_UPDATE, unique), `DELETE`
+(reason 3 .. 200, 422 used, 200 with the row) replace the `/tara/types` writes and list; the store keeps its unit text
+(D-h1) and gains optional `createdAt` / `updatedAt`; the type preview no longer lists units.
+Flipped tests (same intent unless named): `materialsTaraTypes` I-1 (the unit short «əd»), I-16 and I-22 (the new
+route); `materialsTaraTypeForm` I-1 and the edit test (option values are unit ids, a system unit by its short), I-13 (the
+route), I-6 (intent changed by owner Q252 a, «Tövsiyəm» a built: a warning without a reason field), I-10 / I-14 (the type
+is switched on first: the backend refuses an opening stock on an inactive type, 3.7.5-tara-inactive; the intent «an edit
+takes an opening stock» stays); `materialsTaraBalance` I-14, G-14 («harada nə qədər» reads the type's unit short);
+`materialsTaraCount` I-14 .. I-16 (the delete types the reason, Q547 a); `contractBW8h3` drift count (≤ 15). The HEAD
+copies run on the new code failed exactly those 12 tests. Full `npm run test` 3681 / 3681 (223 files); `npm run e2e`
+42 / 42. Bundle app 683.8 → 685.0 / 690 KB, mock 295.5 → 296.1 / 300 KB gzip (no raise). Code commit `3417bc71`.
+Live run `scripts/parity/s3-bw/bw8h4-app.mjs` (out `bw8h4-app-1280.txt`, `-390.txt`), both widths: the Quba rows
+(«Plastik yeşik 78 əd bağda 43 · kənarda 35 3 ₼»), a new «Plastik qutu» (body `{clientUuid, farmId, name, price,
+unitId}`), «Yeni yeşik» with «+ Yeni vahid» «yeşik» and opening 10 (`POST /v1/units` then the type with that `unitId`,
+`openingMilli` 10000; its row «10 yeşik», its journal line «İlkin qalıq», «harada nə qədər» «cəmi 10 yeşik · 1 yer»),
+«ƏDƏD» → `unit-piece` and no unit write, «bim» (preview duplicate, save off), «Anker qutusu» (the warning, no reason
+box), life 60 (field error, no request), the «Taxta palet» edit (PATCH keys `farmId, lifeYears, name, note, price,
+unitId, updatedAt`, `note: null`), «Plastik yeşik» → kq (the intended 422 `3.7.5-unit` under «Vahid»), «Bim» off and on
+(PATCH `{active, farmId, updatedAt}`, the second with the new stamp), «Plastik yeşik» delete (the «qəbzlər var» toast, no
+request), «Köhnə səbət» delete (confirm off until the reason, `?farmId=f1&reason=səhv yaradılıb`, row gone); the readers:
+«Yeni tara qəbzi» type select and the journal type filter list the new types, the finance «Yeni gəlir» tara lines list
+them, «Reyestr › Vahidlər» lists «yeşik»; Şamaxı, «Bütün bağlar» («Plastik yeşik · Quba Bağı», the pencil asks for a
+farm), Menecer (writes), Operator (prices «—», no write control), Viewer, Mühasib (no write control). 4xx: only the
+intended 422 `3.7.5-unit` (with its console line «Failed to load resource»). No overflow. Deviations: (1) the type rows
+and «harada nə qədər» read the unit short «əd» while the balance block, the receipt form's balance line and the journal
+still read the mock's text «ədəd» (BW8h5 / BW8h6 move them to `unitId`); (2) H4-15: life 0 (or empty) leaves the key out
+as the prototype's «≤ 0 → 5» (P:11720) instead of the draft's field error, and on an edit keeps the stored life (Q592);
+(3) an opening stock on an inactive type is refused by the backend with no field of the form: a generic toast; (4) the
+journal still labels the opening receipt «Sayım» (the mock store's kind; the OPENING chip is H5-9); (5) 409 DUPLICATE is
+mapped to the name field although the backend code answers a taken name with 422 (openapi lists the 409; kept per H4-7).
+New Q592 (life 0; Tövsiyəm a, built a).
+Next sub-slice's first concern (BW8h5): the balance read becomes paged flat rows (`GET /v1/tara/balances` `{typeId,
+typeName, unitId, partyId, partyName, balanceMilli}`, grouped by place in the order sent, no app sum), `/tara/types/{id}
+/places` goes to `balances?typeId=`, the journal moves to `GET /v1/tara-moves` (enum kinds with an OPENING chip, `docNo`,
+pages of 30 under `limit ≤ 100`, no `q`: Q546 a filters the loaded rows), and the summary, transfers and receipt detail
+stay on pending routes (BR-55); the unit texts of those readers then follow `unitId` (deviation 1).
 
 ### BW8h5 - tara balance, places, inter-farm block, journal (17 rows; drift #6 .. #9, #11)
 

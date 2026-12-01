@@ -2241,6 +2241,8 @@ xəritələnib). Built: hələ yox — BW8b bu tövsiyələrlə qurulacaq.
   ilə; rədd olunan iş növündə vahid qalır və seçimdə görünür; hamı bağlarını əhatə etməyən yazıçıya «+ Yeni vahid»
   görünmür. Material forması BW8b5-dədir). Built: a (BW8b5, 2026-11-20; material formasında eyni qayda: əvvəl
   `POST /v1/units`, sonra material həmin `unitId` ilə; rədd olunan materialda vahid qalır).
+- Built: a (BW8h4, 2026-12-01; tara növü formasında eyni qayda: əvvəl `POST /v1/units`, sonra növ həmin `unitId` ilə;
+  rədd olunan növdə vahid seçimdə qalır; hamı bağlarını əhatə etməyən yazıçıya «+ Yeni vahid» görünmür)
 - Cavab:
 
 ### Q496 - Sistem vahidi «dəst»
@@ -2829,6 +2831,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - Tövsiyəm: a (istifadəçinin yazdığı səbəb qaydanın qoruduğu audit izidir; b hər silmə üçün eyni mətni yazardı).
   Built: hələ yox.
 - Built: a — toplu qiymət hissəsi: 422 R-07f-dən sonra «Gecikmə səbəbi» sahəsi (3+), təkrar göndərmə `lateReason` ilə (BW8h2, 2026-12-01); tara növü silmə səbəbi BW8h4-də.
+- Built: a — tara növü silmə təsdiqində «Silmə səbəbi» sahəsi (3+), `DELETE /v1/tara-types/{id}?farmId&reason` (BW8h4, 2026-12-01).
 - Cavab:
 
 ### Q548 - Nisyə material alışında «Beh»
@@ -3386,4 +3389,20 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - Tövsiyəm: c (kataloq yazılışı backend-in qərarıdır; frontda onun ad açarını təkrarlamaq iki yerdə fərqli nəticə riski
   yaradır) [Ehtimal]. Default: c.
 - Built: c with its interim a (BW8h3, 2026-12-01; the request is not yet in `docs/backend/REQUESTS-2026-12.md`)
+- Cavab:
+
+## Materiallar — tara növləri (BW8h4) — 2026-12-01
+
+### Q592 - Tara növündə «Ömür (il)» 0 yazılanda
+
+- Kontekst: prototip «Ömür» sahəsində boş və ya 0-dan kiçik/bərabər rəqəmi 5 il sayır (P:11720). Backend
+  `lifeYears`-i yalnız 1 .. 50 tam il qəbul edir; yaradılışda açar göndərilməsə özü 5 yazır, redaktədə göndərilməsə
+  köhnə ömür qalır (`CreateTaraTypeRequestDTO` default 5, BE `tara-type.service.ts`). BW8h qaralaması (H4-15) 0 üçün
+  sahə xətası təklif edirdi; BW8h4 prototipi saxlayıb: boş və ya ≤ 0 → açar göndərilmir (yeni növ 5 il alır), 50-dən
+  böyük və ya kəsr → «1-dən 50-yə qədər tam il yazın».
+- a) indiki kimi (prototip: 0 = standart 5 il; redaktədə 0 ömrü dəyişmir); b) 0 da sahə xətası verir (qaralamadakı
+  kimi); c) redaktədə 0 yazılanda da 5 il göndərilir (prototip redaktədə də 5 edir).
+- Tövsiyəm: a (prototipin qaydası qalır, yeni növdə nəticə eynidir; redaktədə 0 yazmaq səhv yazıdır və köhnə dəyəri
+  pozmur) [Ehtimal]. Default: a.
+- Built: a (BW8h4, 2026-12-01)
 - Cavab:

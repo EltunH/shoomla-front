@@ -415,7 +415,8 @@ blocked?, stock?, balance?}` for task types, worker categories, varieties, mater
   farm's `taraWarnDays` (default 30) (Q455 item 10).
 - **BR-55 Tara reads.** Balance totals `inFarmMilli`, `outsideMilli`, `partyCount`; places of a type; inter-farm net per
   farm pair with `returnMilli`; receipt detail; `GET /v1/tara-moves?q=` (party name, type name, note; Q546) with party /
-  type names; on the type row `inFarmMilli`, `outMilli`, `hasReceipts` (AN-90).
+  type names; on the type row `inFarmMilli`, `outMilli`, their total `totalMilli` and `hasReceipts` (AN-90; the app
+  shows «—» without them and sums nothing, BW8h4).
 - **BR-56 Materials fields.** `hasBatches` on the stock row (Q399 a, AN-276); stock summary cards, value strip,
   unpriced counts (AN-78, AN-172); batch `place`, effective price after a late price, `lockedBy` (AN-88, AN-277);
   disposal `origin`, `parcelName`, unit price (AN-166); catalogue `category`, `level`, stock (AN-79, AN-230, AN-235);
