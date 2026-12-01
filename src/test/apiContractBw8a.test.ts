@@ -269,7 +269,7 @@ test('C-13 an all-farms read of a feature carries farmId=all', async () => {
   };
   server.events.on('request:start', listen);
   try {
-    await financeApi.cash(null).catch(() => undefined);
+    await financeApi.cashbook(null, { q: '', kind: null }).catch(() => undefined);
     await plantingsApi.kpis(null).catch(() => undefined);
   } finally {
     server.events.removeListener('request:start', listen);

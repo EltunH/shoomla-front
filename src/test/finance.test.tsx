@@ -380,23 +380,19 @@ test('kassa cards show the backend balances; «Bütün bağlar» adds the backen
   expect(screen.queryByText(t('finance.cash.total'))).toBeNull();
   cleanup();
 
-  // Deliberately not the sum of the farms: the page shows what the backend sends (AN-117).
+  // Deliberately not the sum of the farms: the page shows what the backend sends (dashboard `cash`, Q550 a).
   server.use(
     http.get(`${env.apiBaseUrl}/v1/accounts/cash`, () =>
-      ok({
-        farms: [
-          { farmId: 'f1', farmName: 'Quba Bağı', balance: 100, lastCount: null, hasOpening: true },
-          {
-            farmId: 'f2',
-            farmName: 'Şamaxı Bağı',
-            balance: 200,
-            lastCount: { date: '2026-10-20', difference: -1_500 },
-            hasOpening: true,
-          },
-        ],
-        total: 999_900,
-      }),
+      ok([
+        { farmId: 'f1', balance: 100, lastCount: null },
+        {
+          farmId: 'f2',
+          balance: 200,
+          lastCount: { businessDate: '2026-10-20', difference: -1_500 },
+        },
+      ]),
     ),
+    http.get(`${env.apiBaseUrl}/v1/dashboard/summary`, () => ok({ cash: 999_900 })),
   );
   useFarmScopeStore.setState({ selection: ALL_FARMS });
   await openCash();
@@ -432,7 +428,9 @@ test('F8: a shortage needs a reason of 5; the count row and the last count follo
   await waitFor(() => expect(confirm).toBeEnabled());
   await user.click(confirm);
   expect(
-    await screen.findByText(t('finance.count.done', { amount: money(1_240_000) })),
+    await screen.findByText(
+      t('finance.count.done', { difference: `−${money(10_000)}`, amount: money(1_240_000) }),
+    ),
   ).toBeVisible();
   const count = db.cashOperations.find((item) => item.op === 'COUNT');
   expect(count).toMatchObject({ amount: -10_000, countedAmount: 1_240_000, note: 'xərci' });
@@ -442,9 +440,7 @@ test('F8: a shortage needs a reason of 5; the count row and the last count follo
     ),
   ).toBeVisible();
   expect(
-    await screen.findByText(
-      `Kassa sayımı — əskik çıxdı · sayılan ${money(1_240_000)} — xərci · ${count?.docNo ?? ''}`,
-    ),
+    await screen.findByText(`Kassa sayımı — əskik çıxdı — xərci · ${count?.docNo ?? ''}`),
   ).toBeVisible();
 });
 
@@ -459,7 +455,7 @@ test('F8 mock: a match needs no reason, a difference needs one; the count moves 
       countedAmount: 1_260_000,
       clientUuid: crypto.randomUUID(),
     }),
-  ).rejects.toMatchObject({ code: 'VALIDATION', rule: 'R-60' });
+  ).rejects.toMatchObject({ code: 'VALIDATION', rule: '3.9.5-count' });
   await expect(
     financeApi.createCashCount({
       farmId: 'f1',
@@ -473,12 +469,13 @@ test('F8 mock: a match needs no reason, a difference needs one; the count moves 
     reason: 'qəbz itib',
     clientUuid: crypto.randomUUID(),
   });
-  expect(surplus).toMatchObject({ difference: 10_000, balance: 1_260_000 });
-  // A wrong count is voided in the cashbook (P:6603): the answer parses and the kassa goes back.
-  await expect(financeApi.cancelCashOperation(surplus.id, 'səhv sayım')).resolves.toMatchObject({
-    op: 'COUNT',
-    status: 'VOID',
+  expect(surplus).toMatchObject({
+    difference: 10_000,
+    systemAmount: 1_250_000,
+    countedAmount: 1_260_000,
   });
+  // A wrong count is voided in the cashbook (P:6603; Q552 re-decided b, pending BR-68): the kassa goes back.
+  await financeApi.voidCashCount(surplus.id, { farmId: 'f1', reason: 'səhv sayım' });
   expect((await financeApi.cashCountPreview({ farmId: 'f1' })).systemBalance).toBe(1_250_000);
 });
 
@@ -494,16 +491,16 @@ test('cashbook: newest first, search and kind go to the backend, detail opens on
     await screen.findByText('Sərmayə — Quyu / su infrastrukturu · SR-001');
     // Row 0 is the header row: the newest movement (the cash sale of 20.09) comes first, then 15.09.
     const rows = screen.getAllByRole('row');
-    expect(rows[1]).toHaveTextContent('Satış — Alma — Golden · GS-001');
+    expect(rows[1]).toHaveTextContent('Satış — Bakı Marketləri ASC · Alma — Golden · GS-001');
     expect(rows[2]).toHaveTextContent('Sərmayə — Quyu / su infrastrukturu · SR-001');
     // A transfer shows on the sending farm's book as money out.
-    expect(screen.getByText('Köçürmə → Şamaxı Bağı · KS-004')).toBeVisible();
+    expect(screen.getByText('Köçürmə — Şamaxı Bağı · KS-004')).toBeVisible();
     expect(screen.getByText(`−${money(100_000)}`)).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: t('finance.cashbook.kinds.PURCHASE') }));
     expect(await screen.findByText(t('finance.cashbook.hints.PURCHASE'))).toBeVisible();
     await waitFor(() => expect(requests.at(-1)?.searchParams.get('kind')).toBe('PURCHASE'));
-    await waitFor(() => expect(screen.queryByText('Köçürmə → Şamaxı Bağı · KS-004')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Köçürmə — Şamaxı Bağı · KS-004')).toBeNull());
 
     await user.click(screen.getByRole('button', { name: t('finance.cashbook.all') }));
     await user.type(
@@ -538,23 +535,16 @@ test('cashbook says how many older movements the backend has beyond this page', 
       HttpResponse.json({
         data: [
           {
+            source: 'PAYMENT',
             id: 'x',
-            farmId: 'f1',
-            farmName: 'Quba Bağı',
             businessDate: '2026-10-01',
-            kind: 'PAYMENT_OUT',
-            description: 'Borc ödənildi — AgroKimya MMC · ÖD-009',
+            what: 'PARTY',
+            direction: 'OUT',
+            amount: 5_000,
+            description: 'AgroKimya MMC',
             docNo: 'ÖD-009',
-            partyName: 'AgroKimya MMC',
-            assignedByName: null,
-            executedByName: null,
-            note: null,
-            amountIn: 0,
-            amountOut: 5_000,
             status: 'VOID',
             voidReason: 'ikiqat yazılıb',
-            paymentId: 'pay-009',
-            cashOperationId: null,
           },
         ],
         meta: { page: 1, limit: 25, total: 40, totalCapped: false },
@@ -597,7 +587,7 @@ test('bağlararası: NET per pair with the gross once money came back; «Qaytar�
     amount: 40_000,
     businessDate: '2026-10-20',
     assignedById: 'emp-f2-1',
-    executedById: 'emp-f2-2',
+    paidById: 'u-owner',
     clientUuid: crypto.randomUUID(),
   });
   cleanup();
@@ -997,9 +987,7 @@ test('payment: a picked record, the backend overpay, one receipt; the balance an
   expect(await screen.findByText(money(70_000))).toBeVisible();
   expect(await screen.findByText(money(1_200_000))).toBeVisible();
   expect(
-    await screen.findByText(
-      'Borc ödənildi — Box Pak MMC · ÖD-001 · tapşırdı: Elşən Quliyev · icra: Rauf Hüseynov',
-    ),
+    await screen.findByText('Borc ödənildi — Box Pak MMC · Elşən Quliyev · Rauf Hüseynov · ÖD-001'),
   ).toBeVisible();
 });
 
@@ -1152,7 +1140,9 @@ test('payment mock rules: FIFO and advance, overdraft, date before the debt, spe
     paidById: 'emp-f2-2',
     clientUuid: crypto.randomUUID(),
   });
-  await expect(financeApi.cancelPayment(collected.id, 'səhv')).rejects.toMatchObject({
+  await expect(
+    financeApi.cancelPayment(collected.id, { farmId: 'f2', reason: 'səhv' }),
+  ).rejects.toMatchObject({
     code: 'OVERDRAFT',
   });
 });
@@ -1203,7 +1193,7 @@ test('kassa drawer: «Pul gətir» sends the other farm as the source, with the 
     await pick(
       user,
       drawer.getByRole('combobox', { name: new RegExp(t('finance.payment.paidBy')) }),
-      'Vasif Məmmədov',
+      'Elçin Şəfa',
     );
     const save = drawer.getByRole('button', { name: t('finance.cashOp.save') });
     await waitFor(() => expect(save).toBeEnabled());
@@ -1217,7 +1207,7 @@ test('kassa drawer: «Pul gətir» sends the other farm as the source, with the 
       debt: true,
       amount: 40_000,
       assignedById: 'emp-f1-1',
-      executedById: 'emp-f2-1',
+      paidById: 'u-owner',
     });
     expect(await screen.findByText(money(1_290_000))).toBeVisible();
   } finally {
@@ -1296,12 +1286,12 @@ test('kassa void: × on a KS row, the operation leaves the book and the kassa', 
 test('cash operation mock rules: one opening, scope, locks, spent transfer void', async () => {
   signInAs('sahib@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
-  const accounts = await financeApi.cash(null);
-  expect(accounts.farms.every((farm) => farm.hasOpening)).toBe(true);
+  expect(await financeApi.hasOpening('f1')).toBe(true);
+  expect(await financeApi.hasOpening('f2')).toBe(true);
   const base = { businessDate: '2026-10-20', clientUuid: crypto.randomUUID() };
   await expect(
     financeApi.createCashOperation({ ...base, op: 'OPENING', farmId: 'f1', amount: 1_000 }),
-  ).rejects.toMatchObject({ code: 'VALIDATION', rule: 'FN-h' });
+  ).rejects.toMatchObject({ code: 'VALIDATION', rule: '3.9.5-opening' });
   // R-52 on the receiving farm of a transfer too.
   FARM_SETTINGS.f1 = { ...FARM_SETTINGS.f1!, lockDate: '2026-10-25' };
   try {
@@ -1314,7 +1304,7 @@ test('cash operation mock rules: one opening, scope, locks, spent transfer void'
         counterFarmId: 'f1',
         amount: 1_000,
         assignedById: 'emp-f2-1',
-        executedById: 'emp-f2-2',
+        paidById: 'u-owner',
       }),
     ).rejects.toMatchObject({ code: 'LOCKED' });
   } finally {
@@ -1329,7 +1319,7 @@ test('cash operation mock rules: one opening, scope, locks, spent transfer void'
     counterFarmId: 'f2',
     amount: 100_000,
     assignedById: 'emp-f1-1',
-    executedById: 'emp-f1-2',
+    paidById: 'u-owner',
   });
   await financeApi.createCashOperation({
     ...base,
@@ -1338,9 +1328,11 @@ test('cash operation mock rules: one opening, scope, locks, spent transfer void'
     farmId: 'f2',
     amount: 350_000,
     assignedById: 'emp-f2-1',
-    executedById: 'emp-f2-2',
+    paidById: 'emp-f2-2',
   });
-  await expect(financeApi.cancelCashOperation(transfer.id, 'səhv')).rejects.toMatchObject({
+  await expect(
+    financeApi.cancelCashOperation(transfer.id, { farmId: 'f1', reason: 'səhv' }),
+  ).rejects.toMatchObject({
     code: 'OVERDRAFT',
   });
 });
@@ -1841,8 +1833,8 @@ test('Məsrəf drawer: a paid whole-farm expense names both persons and leaves t
     });
     expect(sent.bodies.at(-1)).not.toHaveProperty('lines');
     // The kassa read follows the record (FN-c).
-    const { farms } = await financeApi.cash('f1');
-    expect(farms[0]?.balance).toBe(1_250_000 - 15_050);
+    const boxes = await financeApi.cash();
+    expect(boxes.find((box) => box.farmId === 'f1')?.balance).toBe(1_250_000 - 15_050);
   } finally {
     sent.stop();
   }

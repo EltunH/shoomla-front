@@ -224,7 +224,18 @@ export const employeesHandlers = [
     if (denied) return denied;
     const farms = heldFarmsOf(request);
     if (!farms) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm not held');
-    const rows = farms.flatMap((farm) => EMPLOYEES.filter((item) => item.farmId === farm.id));
+    // openapi `active` (true: the rows a form may offer) and `cashDirection` (OUT: who may pay out of the farm's cash,
+    // IN: who may take cash in; DD:83), read by the kassa payer lists (BW8j1).
+    const query = new URL(request.url).searchParams;
+    const active = query.get('active');
+    const cash = query.get('cashDirection');
+    const rows = farms
+      .flatMap((farm) => EMPLOYEES.filter((item) => item.farmId === farm.id))
+      .filter((item) => active === null || item.active === (active === 'true'))
+      .filter(
+        (item) =>
+          cash === null || (cash === 'OUT' ? item.canPayOut === true : item.canReceive === true),
+      );
     return paged(
       listed(request, rows, staffName).map((person) => view(person, request)),
       request,

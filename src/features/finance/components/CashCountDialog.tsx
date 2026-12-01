@@ -3,25 +3,30 @@ import { useTranslation } from 'react-i18next';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
+import { isFieldRefusal } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, Input, Modal, toast } from '@/shared/ui';
+import { Button, Input, Modal, toast } from '@/shared/ui';
 import { useCreateCashCountMutation } from '../api/useFinanceMutations';
 import { useCashCountPreviewQuery } from '../api/useFinanceQueries';
 import { FORM_LABEL } from '../formInput';
 import { isMoney } from '../schemas';
 
-/** The prototype's reason minimum on a difference (P:12554); the backend asks ≥ 3 (S9:74), AN-101. */
+/** The reason of a difference: 5 .. 200 letters (P:12554; openapi `CreateCashCountRequestDTO.reason`). */
 const MIN_REASON = 5;
+const MAX_REASON = 200;
+const signed = (amount: number) =>
+  `${amount > 0 ? '+' : amount < 0 ? '−' : ''}${formatMoney(Math.abs(amount))}`;
 // Controls of the card (P:6591-6597): 44px high, 9px radius, 14px text.
 const CONTROL = 'min-h-11 rounded-control px-3 text-input';
 
 /**
  * F8 «Kassa sayımı — {bağ}» (FINANCE_SPEC 3.7, P:6586-6608, logic P:12540-12563): the cash counted today against the
  * system balance; a difference needs a reason and becomes a «sayım» kassa record (out of maya, voidable in the
- * cashbook). Every figure comes from the backend preview (AN-101, mocked); the frontend only parses the typed sum.
+ * cashbook). Every figure comes from the backend preview (pending BR-08); without it the figures are «—», the reason
+ * field stays open and the backend decides on save (`POST /v1/cash-counts`, 422 `3.9.5-count` without a reason).
  */
 export function CashCountDialog({
   farmId,
@@ -31,8 +36,8 @@ export function CashCountDialog({
 }: {
   farmId: string;
   farmName: string;
-  /** The kassa card's backend balance (`/accounts/cash`), shown until the preview answers. */
-  balance: number;
+  /** The kassa card's backend balance (`/accounts/cash`), shown until the preview answers; null = no row («—»). */
+  balance: number | null;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -40,6 +45,7 @@ export function CashCountDialog({
   const save = useCreateCashCountMutation();
   const [amount, setAmount] = useState('');
   const [reason, setReason] = useState('');
+  const [reasonError, setReasonError] = useState<string | null>(null);
   // A new body is a new write: a retried key would get the first answer back (idempotency, S0:133).
   const [clientUuid, setClientUuid] = useState(() => crypto.randomUUID());
   const typed = amount.replace(/\s/g, '');
@@ -48,24 +54,34 @@ export function CashCountDialog({
   const { debounced, isCurrent } = useDebouncedBody({ farmId, countedAmount: counted });
   const preview = useCashCountPreviewQuery(debounced);
   const isFresh = isFreshAnswer(preview, isCurrent);
+  // No preview (pending BR-08: 404, or any failure): no figure, the backend checks the reason on save (D-j1).
+  const noPreview = preview.isError;
   const difference = isFresh && hasAmount ? (preview.data?.difference ?? null) : null;
   // The last answer keeps the reason field while a corrected sum reloads; saving waits for the fresh one.
-  const shownDifference = hasAmount ? (preview.data?.difference ?? null) : null;
-  const needsReason = shownDifference !== null && shownDifference !== 0;
+  const shownDifference = hasAmount && !noPreview ? (preview.data?.difference ?? null) : null;
+  const needsReason =
+    hasAmount && (noPreview || (shownDifference !== null && shownDifference !== 0));
+  const trimmed = reason.trim();
+  const reasonFits =
+    trimmed.length <= MAX_REASON && (trimmed.length === 0 || trimmed.length >= MIN_REASON);
   const canSave =
-    difference !== null &&
-    (difference === 0 || reason.trim().length >= MIN_REASON) &&
-    !save.isPending;
+    !save.isPending &&
+    (noPreview
+      ? hasAmount && reasonFits
+      : difference !== null && (difference === 0 || (trimmed.length >= MIN_REASON && reasonFits)));
 
+  const system = noPreview ? null : (preview.data?.systemBalance ?? balance);
   const diffText = !hasAmount
     ? t('finance.count.typeAmount')
-    : shownDifference === null
-      ? '…'
-      : shownDifference === 0
-        ? t('finance.count.matched')
-        : shownDifference > 0
-          ? t('finance.count.over', { amount: formatMoney(shownDifference) })
-          : t('finance.count.short', { amount: formatMoney(-shownDifference) });
+    : noPreview
+      ? '—'
+      : shownDifference === null
+        ? '…'
+        : shownDifference === 0
+          ? t('finance.count.matched')
+          : shownDifference > 0
+            ? t('finance.count.over', { amount: formatMoney(shownDifference) })
+            : t('finance.count.short', { amount: formatMoney(-shownDifference) });
 
   // One request at a time (owner rule 2026-11-09): held from the click to the answer.
   const inFlight = useInFlight();
@@ -75,7 +91,7 @@ export function CashCountDialog({
       {
         farmId,
         countedAmount: counted,
-        ...(difference !== 0 ? { reason: reason.trim() } : {}),
+        ...((noPreview ? trimmed !== '' : difference !== 0) ? { reason: trimmed } : {}),
         clientUuid,
       },
       {
@@ -83,11 +99,21 @@ export function CashCountDialog({
           toast.success(
             result.difference === 0
               ? t('finance.count.doneMatched')
-              : t('finance.count.done', { amount: formatMoney(result.balance) }),
+              : t('finance.count.done', {
+                  difference: signed(result.difference),
+                  amount: formatMoney(result.countedAmount),
+                }),
           );
           onClose();
         },
-        onError: (error) => toast.error(writeErrorText(error)),
+        onError: (error) => {
+          // A difference without its reason (422 `3.9.5-count` on `reason`): the field says so.
+          if (isFieldRefusal(error) && error.field === 'reason') {
+            setReasonError(t('finance.count.reasonNeeded'));
+            return;
+          }
+          toast.error(writeErrorText(error));
+        },
       },
     );
   };
@@ -136,7 +162,7 @@ export function CashCountDialog({
               'flex items-center border border-hairline bg-canvas font-bold text-ink tnum',
             )}
           >
-            {formatMoney(preview.data?.systemBalance ?? balance)}
+            {system === null ? '—' : formatMoney(system)}
           </div>
         </div>
         <div>
@@ -169,11 +195,6 @@ export function CashCountDialog({
       >
         {diffText}
       </p>
-      {preview.isError && (
-        <Callout tone="danger" className="mt-2">
-          {writeErrorText(preview.error)}
-        </Callout>
-      )}
       {needsReason && (
         <>
           <label htmlFor="count-reason" className={cn(FORM_LABEL, 'mt-[14px]')}>
@@ -184,11 +205,17 @@ export function CashCountDialog({
             value={reason}
             onChange={(event) => {
               setReason(event.target.value);
+              setReasonError(null);
               setClientUuid(crypto.randomUUID());
             }}
             placeholder={t('finance.count.reasonPlaceholder')}
             className={CONTROL}
           />
+          {(reasonError !== null || trimmed.length > MAX_REASON) && (
+            <p role="alert" className="mt-1 text-label text-danger">
+              {reasonError ?? t('validation.textTooLong')}
+            </p>
+          )}
         </>
       )}
       <p className="mt-[14px] text-[11.5px] leading-normal text-subtle">

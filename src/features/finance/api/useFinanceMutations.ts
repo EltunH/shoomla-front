@@ -14,6 +14,7 @@ import type {
   ExpenseRow,
   IncomeRequest,
   PaymentRequest,
+  VoidRequest,
 } from '../types';
 import { financeApi, financeKeys } from './financeApi';
 
@@ -49,8 +50,8 @@ export function useCreatePaymentMutation() {
 export function useCancelPaymentMutation() {
   const refresh = useFinanceRefresh();
   return useMutation({
-    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
-      financeApi.cancelPayment(id, reason),
+    mutationFn: ({ id, ...body }: VoidRequest & { id: string }) =>
+      financeApi.cancelPayment(id, body),
     onSettled: (_data, error) => refresh(error),
   });
 }
@@ -228,8 +229,18 @@ export function useCancelOpeningBalanceMutation() {
 export function useCancelCashOperationMutation() {
   const refresh = useFinanceRefresh();
   return useMutation({
-    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
-      financeApi.cancelCashOperation(id, reason),
+    mutationFn: ({ id, ...body }: VoidRequest & { id: string }) =>
+      financeApi.cancelCashOperation(id, body),
+    onSettled: (_data, error) => refresh(error),
+  });
+}
+
+/** The void of a kassa count (owner Q552 re-decided b, pending BR-68). */
+export function useVoidCashCountMutation() {
+  const refresh = useFinanceRefresh();
+  return useMutation({
+    mutationFn: ({ id, ...body }: VoidRequest & { id: string }) =>
+      financeApi.voidCashCount(id, body),
     onSettled: (_data, error) => refresh(error),
   });
 }

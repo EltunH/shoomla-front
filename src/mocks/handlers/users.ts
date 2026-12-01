@@ -6,8 +6,8 @@ import { db, isLive } from '../db';
 import { EMPLOYEES } from '../fieldWork';
 import { USERS, type MockRoleId, type MockUser } from '../fixtures';
 import { apiError, ok, page } from '../respond';
-import { guard, userFromRequest } from '../session';
-import { ACCOUNTS, metaOf, orgUsers, type AccountMeta } from '../users';
+import { guard, holdsFarm, userFromRequest } from '../session';
+import { ACCOUNTS, cashUsersOf, metaOf, orgUsers, type AccountMeta } from '../users';
 import { similarKey } from '../names';
 import { customRoles } from '../roles';
 
@@ -272,7 +272,26 @@ const action = (
     return run(user, meta, request);
   });
 
+/** «registry:employees READ» (openapi `GET /v1/users/cash-persons` reads with the employee list's right). */
+const STAFF_READERS = ['OWNER', 'MANAGER', 'ACCOUNTANT', 'OPERATOR', 'VIEWER'] as const;
+
 export const usersHandlers = [
+  // openapi `GET /v1/users/cash-persons?farmId&direction` (BW8j1): the system users a farm's payer (OUT) or receiver
+  // (IN) list offers, id and name, one page by name.
+  http.get(`${v1}/cash-persons`, async ({ request }) => {
+    const denied = await guard(request, STAFF_READERS);
+    if (denied) return denied;
+    const params = new URL(request.url).searchParams;
+    const farmId = params.get('farmId') ?? '';
+    const direction = params.get('direction');
+    if (direction !== 'OUT' && direction !== 'IN')
+      return apiError(422, 'VALIDATION', 'direction must be OUT or IN', {
+        details: { field: 'direction' },
+      });
+    if (!holdsFarm(request, farmId)) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm not held');
+    const rows = cashUsersOf(userFromRequest(request)?.id ?? '', farmId, direction);
+    return page(rows, { page: 1, limit: 100, total: rows.length });
+  }),
   // The organisation's accounts newest first (BE user.repo `created_at DESC`); offset paging 20 / 100.
   http.get(v1, async ({ request }) => {
     const caller = await ownerOf(request);

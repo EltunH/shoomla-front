@@ -50,9 +50,17 @@ async function openCashOperation() {
 // Kamran Əliyev neither. R-53: a person without the kassa permission is not offered (P:15427-15428).
 test('RSX-2: «Kassa əməliyyatı» offers as «Ödəyən» only people who may pay, as «Qəbul edən» only who may take in (P:16178-16179)', async () => {
   const { user, host } = await openCashOperation();
+  // BW8j1: the farm's cash list (`/v1/employees?cashDirection` + `/v1/users/cash-persons`): the employees with the
+  // grant, then the system users (the owner, the accountant with the f1 grant); a transfer's sender is a user only.
+  await user.selectOptions(
+    within(host).getByRole('combobox', { name: t('finance.cashOp.kind') }),
+    'CASH_OUT',
+  );
   expect(await optionsOf(user, host, startsWith(t('finance.payment.paidBy')))).toEqual([
     'Elşən Quliyev',
     'Rauf Hüseynov',
+    'Elçin Şəfa',
+    'Leyla Məmmədova',
   ]);
   expect(await optionsOf(user, host, startsWith(t('finance.cashOp.assignedBy')))).toEqual(
     expect.arrayContaining(['Elnur Məmmədov', 'Kamran Əliyev']),
@@ -63,6 +71,8 @@ test('RSX-2: «Kassa əməliyyatı» offers as «Ödəyən» only people who may
   );
   expect(await optionsOf(user, host, startsWith(t('finance.payment.receivedBy')))).toEqual([
     'Elşən Quliyev',
+    'Elçin Şəfa',
+    'Leyla Məmmədova',
   ]);
 });
 

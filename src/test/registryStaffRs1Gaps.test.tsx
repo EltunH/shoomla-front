@@ -223,7 +223,8 @@ describe('RS1 gaps (a): the worker form row in every person picker, staff writer
         const box = within(host).getByRole('combobox', { name: label });
         await user.click(box);
         const list = within(box.parentElement!);
-        expect(list.getAllByRole('option').length).toBeGreaterThan(0);
+        // The kassa drawer's payer list is its own read (BW8j1 `/v1/users/cash-persons`): it may still be loading.
+        expect((await list.findAllByRole('option')).length).toBeGreaterThan(0);
         const add = list.getByRole('button', { name: ADD_FULL });
         expect(add).toBeEnabled();
         await user.click(add);

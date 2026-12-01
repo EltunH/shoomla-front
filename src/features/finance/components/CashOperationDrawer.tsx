@@ -4,15 +4,20 @@ import { useCurrentUser } from '@/features/auth';
 import { termVars, useTerm, useWriteErrorText } from '@/features/farm-scope';
 import { QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
-import { useNewStaff } from '@/features/registry';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { useNewStaff, usePartyNamesQuery } from '@/features/registry';
+import { isApiError, isFieldRefusal } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Drawer, Field, Input, SearchSelect, Select, toast } from '@/shared/ui';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useCreateCashOperationMutation } from '../api/useFinanceMutations';
-import { useCashAccountsQuery, useCashOperationPreviewQuery } from '../api/useFinanceQueries';
+import {
+  useCashAccountsQuery,
+  useCashOperationPreviewQuery,
+  useCashPersonsQuery,
+  useHasOpeningQuery,
+} from '../api/useFinanceQueries';
 import { FORM_INPUT } from '../formInput';
 import { isMoney } from '../schemas';
 import type {
@@ -34,7 +39,10 @@ const BOX =
 const SUB = 'mt-[5px] text-[11px] font-semibold text-subtle tnum';
 
 type Errors = Partial<
-  Record<'amount' | 'date' | 'farm' | 'other' | 'note' | 'assignedById' | 'executedById', string>
+  Record<
+    'amount' | 'date' | 'farm' | 'other' | 'note' | 'party' | 'assignedById' | 'executedById',
+    string
+  >
 >;
 
 /** Request fields the backend blames (`details.field`) -> form field. */
@@ -43,15 +51,22 @@ const FORM_FIELD: Record<string, keyof Errors> = {
   businessDate: 'date',
   counterFarmId: 'other',
   note: 'note',
+  partyId: 'party',
   assignedById: 'assignedById',
-  executedById: 'executedById',
+  paidById: 'executedById',
+  receivedById: 'executedById',
 };
+/** The backend's «one live opening a farm» (FN-h, BE finance.constant.ts `3.9.5-opening`). */
+const OPENING_EXISTS = '3.9.5-opening';
 
 /**
  * F4 «Kassa əməliyyatı» (FINANCE_SPEC 3.4, P:5993-6044, logic P:15707-15745): transfer between farms, owner withdrawal,
- * other cash in / out, and the farm's opening (Q52 a). The kassa is the farm picked above («Bütün bağlar» is view only,
- * OQ-2 c, BW7); a transfer asks the direction and the other farm. The balances are
- * `/accounts/cash`; the overdraft is the backend's preview answer (AN-96). `POST /v1/cash-operations` (FN-3).
+ * other cash in / out, and the farm's opening (Q52 a, offered while `GET /v1/cash-operations?op=OPENING` has none). The
+ * kassa is the farm picked above («Bütün bağlar» is view only, OQ-2 c, BW7); a transfer asks the direction and the
+ * other farm. The balances are `/accounts/cash`; the overdraft is the pending preview's answer (BR-08: without it no
+ * figure, the save goes and the backend's 409 decides). `POST /v1/cash-operations`: who paid (`paidById`) or received
+ * (`receivedById`) is an employee or a system user of the farm's cash list (OQ2 §49 Y5); a transfer keeps `debt`
+ * (pending BR-62a, owner Q51 a, Q554 re-decided b).
  */
 export function CashOperationDrawer({
   activeFarmId,
@@ -76,7 +91,8 @@ export function CashOperationDrawer({
   const writeErrorText = useWriteErrorText();
   const user = useCurrentUser();
   const save = useCreateCashOperationMutation();
-  const accounts = useCashAccountsQuery(null);
+  const accounts = useCashAccountsQuery();
+  const opening = useHasOpeningQuery(activeFarmId);
   const [clientUuid] = useState(() => crypto.randomUUID());
   const [op, setOp] = useState<CashOperationKind>(initial?.op ?? 'TRANSFER');
   // With one farm open the transfer runs from or to it; a prefill says which side that farm is on.
@@ -87,12 +103,17 @@ export function CashOperationDrawer({
   const [debt, setDebt] = useState(true);
   const [amount, setAmount] = useState(initial?.amount ?? '');
   const [date, setDate] = useState(initial?.date ?? todayIso());
-  const [counterparty, setCounterparty] = useState('');
+  const [partyId, setPartyId] = useState('');
   const [note, setNote] = useState(initial?.note ?? '');
   const [assignedById, setAssignedById] = useState('');
+  // Who paid (money out) or received (money in): `paidById` / `receivedById` on the wire.
   const [executedById, setExecutedById] = useState('');
   const [errors, setErrors] = useState<Errors>({});
-  const [overdraftFor, setOverdraftFor] = useState<string | null>(null);
+  // The save's 409 (the kassa moved, or a day after the date goes below zero), for the amount it was sent with.
+  const [refusedFor, setRefusedFor] = useState<{
+    json: string;
+    code: 'OVERDRAFT' | 'HARD_CAP_RETRO';
+  } | null>(null);
 
   const isTransfer = op === 'TRANSFER';
   // The kassa the money leaves (or, for money in, enters) and, for a transfer, the receiving one.
@@ -104,9 +125,8 @@ export function CashOperationDrawer({
   const isIn = op === 'CASH_IN';
   const isNoteShort = op === 'CASH_OUT' && note.trim().length < MIN_NOTE;
 
-  const farms = accounts.data?.farms ?? [];
   const nameOf = (id: string) => user.farms.find((farm) => farm.id === id)?.name ?? '';
-  const balanceOf = (id: string) => farms.find((farm) => farm.farmId === id)?.balance;
+  const balanceOf = (id: string) => accounts.data?.find((box) => box.farmId === id)?.balance;
   const balanceLine = (id: string) => {
     const balance = balanceOf(id);
     return t('finance.cashOp.balanceOf', {
@@ -122,7 +142,7 @@ export function CashOperationDrawer({
       amount: balance === undefined ? '…' : formatMoney(balance),
     });
   };
-  const canOpen = farms.some((farm) => farm.farmId === activeFarmId && !farm.hasOpening);
+  const canOpen = opening.data === false;
   const ops = canOpen ? [...OPS, 'OPENING' as const] : OPS;
 
   // The payer (or receiver) is at the kassa the money leaves (or enters); a transfer may be ordered from either farm.
@@ -132,11 +152,26 @@ export function CashOperationDrawer({
     people
       .filter((person) => person.active)
       .map((person) => ({ value: person.id, label: person.name }));
-  // «Ödəyən» needs the kassa-out permission, «Qəbul edən» the kassa-in one (R-53, P:16178-16179); the flags are the
-  // backend's (AN-91, AN-116).
-  const executorOptions = toOptions(
-    (sourceEmployees.data ?? []).filter((person) => (isIn ? person.canReceive : person.canPayOut)),
-  );
+  // «Ödəyən» / «Qəbul edən»: the farm's cash list for the direction, the backend's (R-53, P:16178-16179; OQ2 §49 Y5):
+  // its employees with the owner's grant and its system users. A transfer's sender is a system user only (BE
+  // cash-operation.service.ts `userOnly`, P selKsO).
+  // Until a transfer's other farm is picked, the open farm's list (the pick resets with the farms, as before).
+  const payers = useCashPersonsQuery(isOut ? farmId || activeFarmId : '', 'OUT');
+  const receivers = useCashPersonsQuery(isIn ? activeFarmId : '', 'IN');
+  const cashPeople = (isIn ? receivers : payers).data;
+  const listedEmployees = isTransfer ? [] : (cashPeople?.employees ?? []);
+  // A login that is also a listed employee (the same person, AN-262) is offered once, as the employee.
+  const executorOptions = [
+    ...listedEmployees,
+    ...(cashPeople?.users ?? []).filter(
+      (person) => !listedEmployees.some((employee) => employee.name === person.name),
+    ),
+  ].map((person) => ({ value: person.id, label: person.name }));
+  // Who brought / took the cash (Q553 a): a live party of the farm; a name that is no party goes in the note.
+  const parties = usePartyNamesQuery(activeFarmId);
+  const partyOptions = (parties.data ?? [])
+    .filter((party) => party.active)
+    .map((party) => ({ value: party.id, label: party.name }));
   const orderOptions = [
     ...new Map(
       toOptions([...(sourceEmployees.data ?? []), ...(counterEmployees.data ?? [])]).map(
@@ -144,8 +179,8 @@ export function CashOperationDrawer({
       ),
     ).values(),
   ];
-  // Other farms, other people: a picked person of the old farms is not sent.
-  const farmsKey = `${farmId}|${counterFarmId}`;
+  // Other farms or another cash list (in / out, a transfer's users only): a picked person of the old list is not sent.
+  const farmsKey = `${farmId}|${counterFarmId}|${String(isIn)}|${String(isTransfer)}`;
   const [personsFor, setPersonsFor] = useState(farmsKey);
   if (personsFor !== farmsKey) {
     setPersonsFor(farmsKey);
@@ -153,7 +188,7 @@ export function CashOperationDrawer({
     setExecutedById('');
   }
   // «Açılış qalığı» belongs to a kassa without one: another kassa drops it back to the default operation.
-  if (op === 'OPENING' && accounts.data && !canOpen) setOp('TRANSFER');
+  if (op === 'OPENING' && opening.data === true) setOp('TRANSFER');
   const staff = useNewStaff();
 
   const previewBody: CashOperationPreviewRequest | null =
@@ -169,8 +204,10 @@ export function CashOperationDrawer({
   const { debounced, isCurrent } = useDebouncedBody(previewBody);
   const preview = useCashOperationPreviewQuery(debounced);
   const isFresh = isFreshAnswer(preview, isCurrent);
+  // No preview (pending BR-08: a 404 or any failure) is no figure: the save goes, the backend's 409 decides (D-j1).
   const figures = isFresh ? preview.data : undefined;
   const overdraft = figures?.overdraft ?? null;
+  const refused = refusedFor?.json === previewJson ? refusedFor.code : null;
 
   const personsOk = isOut
     ? assignedById !== '' && executedById !== ''
@@ -187,24 +224,26 @@ export function CashOperationDrawer({
   const touch = () => setErrors({});
 
   const handleError = (error: Error) => {
-    if (isApiError(error) && error.code === 'OVERDRAFT') {
-      setOverdraftFor(previewJson);
+    if (isApiError(error) && (error.code === 'OVERDRAFT' || error.code === 'HARD_CAP_RETRO')) {
+      setRefusedFor({ json: previewJson, code: error.code });
       return;
     }
-    if (isApiError(error) && error.rule === 'FN-h') {
+    if (isApiError(error) && error.rule === OPENING_EXISTS) {
       toast.error(t('finance.cashOp.errors.openingExists'));
       return;
     }
     const field = isApiError(error) && error.field ? FORM_FIELD[error.field] : undefined;
-    if (isApiError(error) && error.code === 'VALIDATION' && field) {
+    if (isFieldRefusal(error) && field) {
       const message =
         error.rule === '3.0.9-3'
           ? t('finance.payment.errors.futureDate')
-          : field === 'note'
-            ? t('finance.cashOp.noteNeeded')
-            : field === 'amount'
-              ? t('validation.positiveNumber')
-              : t('validation.required');
+          : error.rule === 'R-53'
+            ? t('finance.expenseForm.errors.noCashPermission')
+            : field === 'note'
+              ? t('finance.cashOp.noteNeeded')
+              : field === 'amount'
+                ? t('validation.positiveNumber')
+                : t('validation.required');
       setErrors({ [field]: message });
       return;
     }
@@ -214,8 +253,9 @@ export function CashOperationDrawer({
   // One request at a time (owner rule 2026-11-09): held from the click to the answer.
   const inFlight = useInFlight();
   const submit = () => {
-    if (!isComplete || !figures || overdraft || !farmId) return;
-    setOverdraftFor(null);
+    if (!isComplete || overdraft || !farmId) return;
+    setRefusedFor(null);
+    const hasParty = (op === 'CASH_IN' || op === 'CASH_OUT') && partyId !== '';
     const body: CashOperationRequest = {
       op,
       farmId,
@@ -223,11 +263,9 @@ export function CashOperationDrawer({
       businessDate: date,
       clientUuid,
       ...(isTransfer && counterFarmId ? { counterFarmId, debt } : {}),
-      ...((op === 'CASH_IN' || op === 'CASH_OUT') && counterparty.trim()
-        ? { counterparty: counterparty.trim() }
-        : {}),
-      ...(isOut ? { assignedById, executedById } : {}),
-      ...(isIn ? { executedById } : {}),
+      ...(hasParty ? { partyId } : {}),
+      ...(isOut ? { assignedById, paidById: executedById } : {}),
+      ...(isIn ? { receivedById: executedById } : {}),
       ...(note.trim() ? { note: note.trim() } : {}),
     };
     return save.mutateAsync(body, {
@@ -306,8 +344,8 @@ export function CashOperationDrawer({
             type="submit"
             form="finance-cash-operation"
             size="lg"
-            // R-01 is the backend's answer for this amount: the save waits for it.
-            disabled={!isComplete || !figures || overdraft !== null}
+            // R-01 is the backend's answer for this amount: a preview's overdraft holds the save, no preview does not.
+            disabled={!isComplete || overdraft !== null}
             loading={inFlight.pending}
           >
             {t('finance.cashOp.save')}
@@ -325,12 +363,6 @@ export function CashOperationDrawer({
         // The prototype's blocks sit 15px apart on a phone and 19px from 768px up (measured), the checkbox 15px.
         className="flex flex-col gap-[15px] md:gap-[19px]"
       >
-        {overdraftFor === previewJson && (
-          <Callout tone="danger">{t('finance.payment.errors.overdraftSaved')}</Callout>
-        )}
-        {isFresh && preview.isError && (
-          <Callout tone="danger">{t(errorMessageKey(preview.error))}</Callout>
-        )}
         <Field label={t('finance.cashOp.kind')} size="compact">
           {(control) => (
             <div>
@@ -432,15 +464,22 @@ export function CashOperationDrawer({
           <Field
             label={t('finance.cashOp.counterparty')}
             labelNote={t('finance.cashOp.optional')}
+            labelHint={t('finance.cashOp.counterpartyHint')}
             size="compact"
+            error={errors.party}
           >
             {(control) => (
-              <Input
+              <SearchSelect
                 {...control}
-                value={counterparty}
-                onChange={(event) => setCounterparty(event.target.value)}
+                options={partyOptions}
+                value={partyId}
+                onChange={(id) => {
+                  setPartyId(id);
+                  touch();
+                }}
                 placeholder={t('finance.cashOp.counterpartyPlaceholder')}
-                className={inputClasses}
+                emptyText={t('finance.payment.noPerson')}
+                inputClassName="px-3 py-[10px]"
               />
             )}
           </Field>
@@ -485,6 +524,16 @@ export function CashOperationDrawer({
               farm: nameOf(farmId),
               amount: formatMoney(overdraft.balance),
             })}
+          </Callout>
+        )}
+        {refused && (
+          // The save's own refusal, at the amount it refuses (no figure the backend did not send).
+          <Callout tone="danger" className="text-label font-semibold">
+            {t(
+              refused === 'HARD_CAP_RETRO'
+                ? 'finance.cashOp.hardCapRetro'
+                : 'finance.payment.errors.overdraftSaved',
+            )}
           </Callout>
         )}
 

@@ -4,6 +4,7 @@ import type { Role } from '@/features/auth';
 import type { WorkEntryRecord as WorkEntry } from '../fieldWork';
 import type { Party } from '@/features/registry';
 import {
+  cashbookKindOf,
   cashbookKindSchema,
   manualWriteOffCategorySchema,
   writeOffCategorySchema,
@@ -57,6 +58,7 @@ import { lineValue, materialOf } from '../materials';
 import { harvestDoneOn, VARIETIES, withCounts } from '../plantings';
 import { apiError, noCashGrant, noContent, ok, page, paged } from '../respond';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm, userFromRequest } from '../session';
+import { cashUsersOf } from '../users';
 import { taraMoveBody, taraMoveRefusal, writeTaraMove } from './tara';
 
 // Mock of the finance reads (PLAN-finance FN-8, 3.09 S9:170-177; FINANCE_SPEC section 4). Names beyond the quoted
@@ -80,7 +82,6 @@ const payeeName = (payment: Pick<Payment, 'partyId' | 'partyKind'>) =>
   payment.partyKind === 'WAGE'
     ? (WORKER_CATEGORIES.find((item) => item.id === payment.partyId)?.name ?? '')
     : (partyName(payment.partyId) ?? '');
-const withDoc = (text: string, docNo: string | null) => (docNo ? `${text} · ${docNo}` : text);
 
 /**
  * The farms a read covers: the asked one, or every farm of the user's scope («Bütün bağlar», AN-117); null = a farm
@@ -107,21 +108,60 @@ export const kassaOf = (farmId: string) =>
     taraMoves: db.taraMoves,
   });
 
-type RowDefaults =
-  'farmName' | 'status' | 'voidReason' | 'paymentId' | 'cashOperationId' | 'link' | 'isDeposit';
-type RowSeed = Omit<CashbookRow, RowDefaults> & {
-  createdAt: string;
-} & Partial<Pick<CashbookRow, Exclude<RowDefaults, 'farmName'>>>;
-const row = (seed: RowSeed): CashbookRow & { createdAt: string } => ({
+/** A cashbook row: the backend's `CashbookLineResponseDTO` + the pending extras (BR-63, AN-169) + the farm and order. */
+type BookRow = CashbookRow & { farmId: string; createdAt: string };
+type RowSeed = Pick<
+  CashbookRow,
+  'source' | 'id' | 'docNo' | 'businessDate' | 'what' | 'direction' | 'amount' | 'description'
+> & { farmId: string; createdAt: string } & Partial<
+    Pick<
+      CashbookRow,
+      | 'status'
+      | 'voidReason'
+      | 'partyName'
+      | 'assignedByName'
+      | 'executedByName'
+      | 'note'
+      | 'link'
+      | 'isDeposit'
+    >
+  >;
+const row = (seed: RowSeed): BookRow => ({
   status: 'CONFIRMED',
   voidReason: null,
-  paymentId: null,
-  cashOperationId: null,
+  partyName: null,
+  assignedByName: null,
+  executedByName: null,
+  note: null,
   link: null,
   isDeposit: false,
   ...seed,
-  farmName: farmName(seed.farmId),
 });
+/**
+ * The backend's `description`: the row's words joined by « · » (party or payee, the other farm of a transfer, category,
+ * product, material, a payment's people, note; BE cashbook-line-response.dto.ts:43-48).
+ */
+const words = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(' · ');
+/** The backend's names of the rows, which `q` also finds (BE cashbook-kind-label.constant.ts) + the tara deposit. */
+const WHAT_AZ: Record<string, string> = {
+  OPENING: 'Açılış qalığı',
+  CASH_IN: 'Mədaxil',
+  CASH_OUT: 'Məxaric',
+  OWNER_WITHDRAWAL: 'Sahibkar çıxışı',
+  TRANSFER: 'Köçürmə',
+  EXPENSE: 'Məsrəf',
+  CAPEX: 'Sərmayə',
+  INCOME: 'Satış',
+  PURCHASE: 'Anbar alışı',
+  CASH_COUNT: 'Kassa sayımı',
+  TARA_DEPOSIT: 'Tara depoziti',
+};
+const nameOfRow = (item: BookRow) =>
+  item.source === 'PAYMENT'
+    ? item.direction === 'IN'
+      ? 'Ödəniş alındı'
+      : 'Borc ödənildi'
+    : (WHAT_AZ[item.what] ?? item.what);
 
 /**
  * AN-169: the record a targeted receipt names first (P:9383-9388): a sale with its current remainder from the party
@@ -181,9 +221,9 @@ function cashbookFiltered(farmIds: string[], kind: string | null, search: string
   return cashbook().filter(
     (item) =>
       farmIds.includes(item.farmId) &&
-      (!kind || item.kind === kind) &&
+      (!kind || cashbookKindOf(item) === kind) &&
       (!q ||
-        [item.description, item.docNo ?? '', item.partyName ?? '', item.note ?? '']
+        [nameOfRow(item), item.description, item.docNo, item.partyName ?? '', item.note ?? '']
           .join(' ')
           .toLocaleLowerCase('az')
           .includes(q)),
@@ -191,101 +231,72 @@ function cashbookFiltered(farmIds: string[], kind: string | null, search: string
 }
 
 /**
- * The cashbook like `GET /v1/accounts/cashbook` (FN-8, D-22): every live cash movement of the farm, a transfer as two
- * rows, descriptions as the prototype writes them (P:9187-9198). Void events and operations are gone from the kassa
- * and from the book; void payment receipts stay struck (17e). Newest first.
+ * The cashbook like `GET /v1/accounts/cashbook` (FN-8, D-22; BW8j1 the backend's `CashbookLineResponseDTO`): every live
+ * cash movement of the farm, a transfer as a row on each farm (the operation's id on both), `what` and `description`
+ * as the backend builds them. Void events and operations are gone from the kassa and from the book; void payment
+ * receipts stay struck (17e, the mock's pending extra `status`, BR-63). Newest first.
  */
-function cashbook() {
+function cashbook(): BookRow[] {
   const operations = db.cashOperations.filter((op) => op.status !== 'VOID');
-  const rows = operations.flatMap((op) => {
+  const rows = operations.flatMap((op): BookRow[] => {
     const base = {
+      id: op.id,
       businessDate: op.businessDate,
       docNo: op.docNo,
       assignedByName: personName(op.assignedById),
       executedByName: personName(op.executedById),
-      partyName: op.counterparty,
       note: op.note,
       createdAt: op.createdAt,
-      cashOperationId: op.id,
     };
-    const noted = (label: string) => withDoc(op.note ? `${label} — ${op.note}` : label, op.docNo);
-    switch (op.op) {
-      case 'TRANSFER':
-        return [
-          row({
-            ...base,
-            id: `${op.id}-out`,
-            farmId: op.farmId,
-            kind: 'TRANSFER',
-            description: withDoc(`Köçürmə → ${farmName(op.counterFarmId)}`, op.docNo),
-            amountIn: 0,
-            amountOut: op.amount,
-          }),
-          row({
-            ...base,
-            id: `${op.id}-in`,
-            farmId: op.counterFarmId ?? op.farmId,
-            kind: 'TRANSFER',
-            description: withDoc(`Köçürmə ← ${farmName(op.farmId)}`, op.docNo),
-            amountIn: op.amount,
-            amountOut: 0,
-          }),
-        ];
-      case 'OWNER_WITHDRAWAL':
-        return [
-          row({
-            ...base,
-            id: op.id,
-            farmId: op.farmId,
-            kind: 'OWNER_WITHDRAWAL',
-            description: noted('Sahibkar çıxışı'),
-            amountIn: 0,
-            amountOut: op.amount,
-          }),
-        ];
-      case 'COUNT': {
-        // P:9196: «Kassa sayımı — uyğun / artıq çıxdı / əskik çıxdı · sayılan X — səbəb».
-        const result =
-          op.amount === 0 ? 'uyğun (fərq yoxdur)' : op.amount > 0 ? 'artıq çıxdı' : 'əskik çıxdı';
-        const counted = `Kassa sayımı — ${result} · sayılan ${formatMoney(op.countedAmount ?? 0)}`;
-        return [
-          row({
-            ...base,
-            id: op.id,
-            farmId: op.farmId,
-            kind: 'CASH_OP',
-            description: withDoc(op.note ? `${counted} — ${op.note}` : counted, op.docNo),
-            amountIn: Math.max(op.amount, 0),
-            amountOut: Math.max(-op.amount, 0),
-          }),
-        ];
-      }
-      case 'CASH_OUT':
-        return [
-          row({
-            ...base,
-            id: op.id,
-            farmId: op.farmId,
-            kind: 'CASH_OP',
-            description: noted('Məxaric'),
-            amountIn: 0,
-            amountOut: op.amount,
-          }),
-        ];
-      default:
-        // CASH_IN and OPENING bring money in; the prototype has no opening operation (Q52).
-        return [
-          row({
-            ...base,
-            id: op.id,
-            farmId: op.farmId,
-            kind: 'CASH_OP',
-            description: noted(op.op === 'OPENING' ? 'Açılış qalığı' : 'Mədaxil'),
-            amountIn: op.amount,
-            amountOut: 0,
-          }),
-        ];
+    if (op.op === 'COUNT') {
+      // A count's difference: in a surplus or a match, out a shortage; its reason is the note (BE dto `what`).
+      return [
+        row({
+          ...base,
+          source: 'CASH_COUNT',
+          farmId: op.farmId,
+          what: 'CASH_COUNT',
+          direction: op.amount < 0 ? 'OUT' : 'IN',
+          amount: Math.abs(op.amount),
+          description: words(op.note),
+        }),
+      ];
     }
+    if (op.op === 'TRANSFER') {
+      return [
+        row({
+          ...base,
+          source: 'CASH_OPERATION',
+          farmId: op.farmId,
+          what: 'TRANSFER',
+          direction: 'OUT',
+          amount: op.amount,
+          description: words(farmName(op.counterFarmId), op.note),
+        }),
+        row({
+          ...base,
+          source: 'CASH_OPERATION',
+          farmId: op.counterFarmId ?? op.farmId,
+          what: 'TRANSFER',
+          direction: 'IN',
+          amount: op.amount,
+          description: words(farmName(op.farmId), op.note),
+        }),
+      ];
+    }
+    const party = partyName(op.partyId ?? null) ?? op.counterparty;
+    return [
+      row({
+        ...base,
+        source: 'CASH_OPERATION',
+        farmId: op.farmId,
+        what: op.op,
+        direction: isCashOut(op.op) ? 'OUT' : 'IN',
+        amount: op.amount,
+        description: words(party, op.note),
+        partyName: party,
+      }),
+    ];
   });
   for (const item of db.financeEvents) {
     if (item.status === 'VOID' || item.payment !== 'PAID') continue;
@@ -294,24 +305,19 @@ function cashbook() {
     const isIncome = item.kind === 'INCOME';
     rows.push(
       row({
+        source: 'FIN_EVENT',
         id: item.id,
         farmId: item.farmId,
         businessDate: item.businessDate,
-        kind: isIncome ? 'SALE' : 'EVENT',
-        // P:9189-9190: a sale names its product (else the party); an expense its category and party.
-        description: withDoc(
-          isIncome
-            ? `Satış — ${item.product ?? party ?? 'gəlir'}`
-            : `${item.kind === 'CAPEX' ? 'Sərmayə' : 'Məsrəf'} — ${category}${party ? ` · ${party}` : ''}`,
-          item.docNo,
-        ),
+        what: item.kind,
+        direction: isIncome ? 'IN' : 'OUT',
+        amount: item.amount,
+        description: words(party, isIncome ? null : category, item.product, item.note),
         docNo: item.docNo,
         partyName: party,
         assignedByName: personName(item.assignedById),
         executedByName: personName(item.paidById),
         note: item.note,
-        amountIn: isIncome ? item.amount : 0,
-        amountOut: isIncome ? 0 : item.amount,
         createdAt: item.createdAt,
       }),
     );
@@ -323,42 +329,43 @@ function cashbook() {
     const material = materialOf(item.materialId)?.name ?? 'material';
     rows.push(
       row({
+        source: 'FIN_EVENT',
         id: item.id,
         farmId: item.farmId,
         businessDate: item.businessDate,
-        kind: 'PURCHASE',
-        description: `Anbar alışı — ${material}${party ? ` · ${party}` : ''}`,
+        what: 'PURCHASE',
+        direction: 'OUT',
+        amount: item.amount ?? 0,
+        description: words(party, material),
         docNo: item.docNo,
         partyName: party,
         assignedByName: personName(item.assignedById),
         executedByName: personName(item.paidById),
         note: material,
-        amountIn: 0,
-        amountOut: item.amount ?? 0,
         createdAt: item.createdAt,
       }),
     );
   }
   // A tara deposit the kassa booked (BR-50, owner Q460 a; row name Q467 d): no void of its own, a receipt is put
-  // right by a counter receipt.
+  // right by a counter receipt. The backend books none yet: `what` TARA_DEPOSIT is the mock's pending row.
   for (const move of db.taraMoves) {
     if (!move.depositKassa || !move.depozit) continue;
     const isIn = isDepositTaken(move.kind);
     const party = (isIn ? move.to : move.from)?.slice(2) ?? null;
     rows.push(
       row({
+        source: 'CASH_OPERATION',
         id: `tara-deposit-${move.id}`,
         farmId: move.depositKassa.farmId,
         businessDate: move.date,
-        kind: 'CASH_OP',
-        description: `Tara depoziti — ${move.id}${party ? ` · ${party}` : ''}`,
+        what: 'TARA_DEPOSIT',
+        direction: isIn ? 'IN' : 'OUT',
+        amount: move.depozit,
+        description: words(party, move.note),
         docNo: move.id,
         partyName: party,
-        assignedByName: null,
         executedByName: personName(move.depositKassa.personId),
         note: move.note || null,
-        amountIn: isIn ? move.depozit : 0,
-        amountOut: isIn ? 0 : move.depozit,
         createdAt: move.createdAt,
       }),
     );
@@ -371,26 +378,21 @@ function cashbook() {
     const isIn = item.direction === 'IN';
     rows.push(
       row({
+        source: 'PAYMENT',
         id: item.id,
         farmId: item.farmId,
         businessDate: item.businessDate,
-        kind: isIn ? 'PAYMENT_IN' : 'PAYMENT_OUT',
-        description: [
-          `${isIn ? 'Ödəniş alındı' : 'Borc ödənildi'} — ${party}`,
-          item.docNo,
-          ...(assigned ? [`tapşırdı: ${assigned}`] : []),
-          ...(executed ? [`icra: ${executed}`] : []),
-        ].join(' · '),
+        what: item.partyKind === 'WAGE' ? 'WAGE' : 'PARTY',
+        direction: isIn ? 'IN' : 'OUT',
+        amount: item.amount,
+        description: words(party, assigned, executed, item.note),
         docNo: item.docNo,
         partyName: party,
         assignedByName: assigned,
         executedByName: executed,
         note: item.note,
-        amountIn: isIn ? item.amount : 0,
-        amountOut: isIn ? 0 : item.amount,
         status: item.status,
         voidReason: item.voidReason,
-        paymentId: item.id,
         link: receiptLink(item),
         // The beh of a nisyə sale is its automatic receipt «Beh — GS-n» (R-37), as the prototype reads it (P:9389).
         isDeposit: /beh/i.test(item.note ?? ''),
@@ -645,6 +647,12 @@ const paymentPreviewBody = z.object({
   recordId: z.string().optional(),
 });
 const cancelBody = z.object({ reason: z.string() });
+/**
+ * `VoidFinanceRequestDTO` of the kassa voids (BW8j1, D-j2): the row's farm (a transfer's either farm; another farm 404)
+ * and a reason of 3 .. 200.
+ */
+const voidBody = z.object({ farmId: z.string(), reason: z.string() });
+const voidReasonFits = (reason: string) => reason.trim().length >= 3 && reason.trim().length <= 200;
 const businessDateBody = z.object({ businessDate: z.iso.date() });
 
 type Payee = { id: string; kind: Payment['partyKind']; farmId: string };
@@ -795,16 +803,19 @@ function recordPayment(request: Request, payee: Payee, data: PaymentData) {
 // `counterparty` and the preview (AN-96, AN-119) are NOT IN BACKEND YET. ----
 
 const CASH_OPS = ['OPENING', 'CASH_IN', 'CASH_OUT', 'OWNER_WITHDRAWAL', 'TRANSFER'] as const;
+/** `CreateCashOperationRequestDTO` (openapi, BW8j1) + the pending `debt` of a transfer (BR-62a). */
 const cashOpBody = z.object({
   op: z.enum(CASH_OPS),
   farmId: z.string(),
-  counterFarmId: z.string().nullish(),
+  counterFarmId: z.string().optional(),
   debt: z.boolean().optional(),
   amount: z.number().int(),
   businessDate: z.string(),
-  counterparty: z.string().nullish(),
-  ...personsBody,
-  note: z.string().nullish(),
+  partyId: z.string().optional(),
+  assignedById: z.string().optional(),
+  paidById: z.string().optional(),
+  receivedById: z.string().optional(),
+  note: z.string().optional(),
   clientUuid: z.string(),
 });
 const cashOpPreviewBody = z.object({
@@ -1103,20 +1114,58 @@ const lastCount = (farmId: string) => {
       (a, b) =>
         b.businessDate.localeCompare(a.businessDate) || b.createdAt.localeCompare(a.createdAt),
     )[0];
-  return count ? { date: count.businessDate, difference: count.amount } : null;
+  return count ? { businessDate: count.businessDate, difference: count.amount } : null;
 };
 const countBody = z.object({
   farmId: z.string(),
   countedAmount: z.number().int().min(0),
-  reason: z.string().optional(),
+  reason: z.string().nullish(),
   clientUuid: z.string(),
 });
 const countPreviewBody = z.object({
   farmId: z.string(),
   countedAmount: z.number().int().min(0).optional(),
 });
-/** R-60 reason minimum on a difference (S9:74); the prototype asks 5 (P:12554), AN-101. */
-const COUNT_REASON = 3;
+/** The reason of a count that differs: 5 .. 200 letters (openapi `CreateCashCountRequestDTO.reason`, P:12719). */
+const COUNT_REASON = 5;
+/** `CashCountResponseDTO` of a count operation: the box held `system`, holds `countedAmount` from now on. */
+const countAnswer = (count: CashOperation) => ({
+  id: count.id,
+  farmId: count.farmId,
+  docNo: count.docNo,
+  businessDate: count.businessDate,
+  systemAmount: (count.countedAmount ?? 0) - count.amount,
+  countedAmount: count.countedAmount ?? 0,
+  difference: count.amount,
+  reason: count.note,
+});
+/** `CashOperationResponseDTO` (openapi): who paid or received is an employee or, `…ByUser`, a system user. */
+const cashOperationAnswer = (op: CashOperation) => {
+  const isUser = (id: string | null) => USERS.some((user) => user.id === id);
+  const isIn = op.op === 'CASH_IN';
+  const payer = isIn ? null : op.executedById;
+  const receiver = isIn ? op.executedById : null;
+  return {
+    id: op.id,
+    createdAt: op.createdAt,
+    updatedAt: op.createdAt,
+    farmId: op.farmId,
+    docNo: op.docNo,
+    op: op.op,
+    businessDate: op.businessDate,
+    counterFarmId: op.counterFarmId,
+    amount: op.amount,
+    partyId: op.partyId ?? null,
+    assignedById: op.assignedById,
+    paidById: payer,
+    paidByUser: isUser(payer),
+    receivedById: receiver,
+    receivedByUser: isUser(receiver),
+    note: op.note,
+    status: op.status,
+    voidReason: op.voidReason,
+  };
+};
 const hasOpening = (farmId: string) =>
   db.cashOperations.some(
     (op) => op.farmId === farmId && op.op === 'OPENING' && op.status !== 'VOID',
@@ -1481,6 +1530,30 @@ function expenseViolation(request: Request, data: ExpenseData) {
   return null;
 }
 
+/**
+ * R-53 (OQ2 §49 Y5, BE cash-balance.service.ts `assertPersons`): who pays out of (OUT) or takes into (IN) a farm's box is
+ * a system user of its cash list (`cashUsersOf`) or, except a transfer's sender, its active employee with the owner's
+ * grant; without the grant 403 R-53, nobody known 422 R-26.
+ */
+function cashPersonRefusal(
+  request: Request,
+  field: string,
+  id: string,
+  farmId: string,
+  direction: 'OUT' | 'IN',
+  userOnly: boolean,
+) {
+  const callerId = userFromRequest(request)?.id ?? '';
+  if (cashUsersOf(callerId, farmId, direction).some((user) => user.id === id)) return null;
+  if (USERS.some((user) => user.id === id)) return noCashGrant(field, id, direction);
+  const person = userOnly
+    ? undefined
+    : EMPLOYEES.find((item) => item.id === id && item.farmId === farmId && item.active);
+  if (!person) return fieldError(field, 'R-26');
+  const granted = direction === 'OUT' ? person.canPayOut === true : person.canReceive === true;
+  return granted ? null : noCashGrant(field, person.id, direction);
+}
+
 /** The checks of `POST /v1/cash-operations` in the backend's order: 403 → 422 → 423 → 409 (S8:199). */
 function cashOpViolation(request: Request, data: CashOpData) {
   const isTransfer = data.op === 'TRANSFER';
@@ -1496,24 +1569,52 @@ function cashOpViolation(request: Request, data: CashOpData) {
   } else if (data.counterFarmId) {
     return fieldError('counterFarmId');
   }
-  // FN-h: one opening per farm.
-  if (data.op === 'OPENING' && hasOpening(data.farmId)) return fieldError('op', 'FN-h');
-  // S9:90: a cash out names its reason.
-  if (data.op === 'CASH_OUT' && (data.note?.trim().length ?? 0) < 3) return fieldError('note');
-  // R-26 v4 (F-6): money out names who ordered it and who paid; money in who received it; an opening nobody.
-  // The payer / receiver works at the kassa the money leaves / enters; a transfer may be ordered from either farm.
-  if (isCashOut(data.op)) {
-    if (!isEmployee(data.assignedById, farms)) return fieldError('assignedById', 'R-26');
-    if (!isEmployee(data.executedById, [data.farmId])) return fieldError('executedById', 'R-26');
-  } else if (data.op === 'CASH_IN') {
-    if (data.assignedById) return fieldError('assignedById', 'R-26');
-    if (!isEmployee(data.executedById, [data.farmId])) return fieldError('executedById', 'R-26');
-  } else if (data.assignedById || data.executedById) {
-    return fieldError('executedById', 'R-26');
-  }
+  // FN-a (BE cash-operation.service.ts assertShape): a party only on money in or out; a cash out says what for.
+  if (data.partyId !== undefined && data.op !== 'CASH_IN' && data.op !== 'CASH_OUT')
+    return fieldError('partyId', '3.9.5-cash');
+  if (data.op === 'CASH_OUT' && (data.note?.trim().length ?? 0) < 3)
+    return fieldError('note', '3.9.5-cash');
+  // R-26: money out names who ordered it and who paid; money in who received it; an opening nobody.
+  const wanted =
+    data.op === 'CASH_IN'
+      ? ['receivedById']
+      : data.op === 'OPENING'
+        ? []
+        : ['assignedById', 'paidById'];
+  const named = (['assignedById', 'paidById', 'receivedById'] as const).filter(
+    (field) => data[field] !== undefined,
+  );
+  const missing = wanted.find((field) => !named.some((item) => item === field));
+  const extra = named.find((field) => !wanted.includes(field));
+  if (missing ?? extra) return fieldError(missing ?? extra ?? 'paidById', 'R-26');
+  // A transfer may be ordered from either farm; the payer / receiver is on the cash list of the box the money leaves /
+  // enters (R-53, OQ2 §49 Y5), a transfer's sender a system user only.
+  if (data.assignedById !== undefined && !isEmployee(data.assignedById, farms))
+    return fieldError('assignedById', 'R-26');
+  const person =
+    data.paidById !== undefined
+      ? cashPersonRefusal(request, 'paidById', data.paidById, data.farmId, 'OUT', isTransfer)
+      : data.receivedById !== undefined
+        ? cashPersonRefusal(request, 'receivedById', data.receivedById, data.farmId, 'IN', false)
+        : null;
+  if (person) return person;
+  if (
+    data.partyId !== undefined &&
+    !db.parties.some(
+      (party) =>
+        party.id === data.partyId && party.farmId === data.farmId && party.active && isLive(party),
+    )
+  )
+    return fieldError('partyId', '3.9.5-cash');
   // R-52 on both farms of a transfer (S16:194).
   if (farms.some((farmId) => isLocked(farmId, data.businessDate)))
     return locked(farms, data.businessDate);
+  // FN-h: one live opening a farm (BE `3.9.5-opening`, checked under the lock).
+  if (data.op === 'OPENING' && hasOpening(data.farmId)) {
+    return apiError(422, 'VALIDATION', 'The farm’s cash already has its opening balance', {
+      rule: '3.9.5-opening',
+    });
+  }
   const balance = kassaOf(data.farmId);
   if (isCashOut(data.op) && data.amount > balance) {
     return apiError(409, 'OVERDRAFT', 'Operation is over the farm cash balance', {
@@ -5117,23 +5218,59 @@ export const financeHandlers = [
     db.createdByClient.set(data.clientUuid, data.month);
     return ok({ count: data.rows.length }, 201);
   }),
-  // FN-8: one row per farm; the all-farms total and the last count are AN-117 / AN-101.
+  // openapi `GET /v1/accounts/cash` (no query): `CashBalanceResponseDTO` of every farm the user covers.
   http.get(`${v1}/accounts/cash`, async ({ request }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const scoped = heldFarmsOf(request) ?? [];
+    return ok(
+      scoped.map((farm) => ({
+        farmId: farm.id,
+        balance: kassaOf(farm.id),
+        lastCount: lastCount(farm.id),
+      })),
+    );
+  }),
+
+  // openapi `GET /v1/dashboard/summary` (DASHBOARD READ: every finance reader, BE rbac-matrix.ts): the cash boxes
+  // summed is the kassa tab's «Ümumi kassa qalığı» (owner Q550 a). The other figures are the mock's simple sums of the
+  // same ledgers (no app screen reads them yet).
+  http.get(`${v1}/dashboard/summary`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
-    const farms = scoped.map((farm) => ({
-      farmId: farm.id,
-      farmName: farm.name,
-      balance: kassaOf(farm.id),
-      lastCount: lastCount(farm.id),
-      hasOpening: hasOpening(farm.id),
-    }));
-    const isAllFarms = !askedFarmId(request);
+    const farmIds = scoped.map((farm) => farm.id);
+    const cashByFarm = farmIds.map((farmId) => ({ farmId, balance: kassaOf(farmId) }));
+    const cash = cashByFarm.reduce((sum, farm) => sum + farm.balance, 0);
+    const rows = balanceRows(farmIds);
+    const owed = rows.filter((item) => item.amount > 0).reduce((sum, item) => sum + item.amount, 0);
+    const owing = -rows
+      .filter((item) => item.amount < 0)
+      .reduce((sum, item) => sum + item.amount, 0);
+    const year = Number(todayIso().slice(0, 4));
+    const confirmed = db.financeEvents.filter(
+      (item) => item.status !== 'VOID' && farmIds.includes(item.farmId),
+    );
+    const sumOf = (kind: string, inYear: boolean) =>
+      confirmed
+        .filter(
+          (item) => item.kind === kind && (!inYear || item.businessDate.startsWith(String(year))),
+        )
+        .reduce((sum, item) => sum + item.amount, 0);
+    const income = sumOf('INCOME', true);
+    const expense = sumOf('EXPENSE', true);
     return ok({
-      farms,
-      total: isAllFarms ? farms.reduce((sum, farm) => sum + farm.balance, 0) : null,
+      cash,
+      cashByFarm,
+      receivable: { total: owed, parties: owed, ofWhichNisye: 0, employeeAdvances: 0 },
+      payable: { total: owing, parties: owing, employees: 0, wages: 0 },
+      expected: cash + owed - owing,
+      year,
+      income,
+      expense,
+      profit: income - expense,
+      capexAllYears: sumOf('CAPEX', false),
     });
   }),
 
@@ -5149,17 +5286,15 @@ export const financeHandlers = [
       scoped.map((farm) => farm.id),
       kind,
       query.get('q') ?? '',
-    ).filter(
-      (item) =>
-        item.status !== 'VOID' && (item.kind === 'PAYMENT_IN' || item.kind === 'PAYMENT_OUT'),
-    );
+    ).filter((item) => item.status !== 'VOID' && item.source === 'PAYMENT');
     return ok({
-      amount: rows.reduce((sum, item) => sum + item.amountIn + item.amountOut, 0),
+      amount: rows.reduce((sum, item) => sum + item.amount, 0),
       count: rows.length,
     });
   }),
 
-  // FN-8 + M0.4b `q` (S9:177); `kind` filter is AN-105.
+  // openapi: `farmId`, `page`, `limit`, `from`, `to`, `q` (2 .. 100 letters); `kind` is pending (Q551 b, BR-63). The
+  // rows are `CashbookLineResponseDTO` + the pending extras; `farmId` on each row is the BR-05 extra of `farmId=all`.
   http.get(`${v1}/accounts/cashbook`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
@@ -5168,13 +5303,15 @@ export const financeHandlers = [
     if (kind && !cashbookKindSchema.safeParse(kind).success) {
       return apiError(422, 'VALIDATION', 'Unknown kind');
     }
+    const q = query.get('q');
+    if (q !== null && (q.length < 2 || q.length > 100)) return fieldError('q');
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
     const rows = cashbookFiltered(
       scoped.map((farm) => farm.id),
       kind,
-      query.get('q') ?? '',
-    );
+      q ?? '',
+    ).map(({ createdAt: _createdAt, ...item }) => item);
     const pageNumber = Math.max(1, Number(query.get('page') ?? 1));
     const limit = Math.min(100, Math.max(1, Number(query.get('limit') ?? 20)));
     const start = (pageNumber - 1) * limit;
@@ -5470,8 +5607,11 @@ export const financeHandlers = [
     if (userFromRequest(request)?.role === 'MANAGER' && payment.partyKind !== 'WAGE') {
       return apiError(403, 'FORBIDDEN_SCOPE', 'Role not allowed');
     }
-    const body = cancelBody.safeParse(await request.json());
-    if (!body.success || body.data.reason.trim().length < 3) return fieldError('reason');
+    // openapi `VoidFinanceRequestDTO` (BW8j1, D-j2): the receipt's farm (another farm's 404) and a reason of 3 .. 200.
+    const body = voidBody.safeParse(await request.json());
+    if (!body.success) return fieldError(body.error.issues[0]?.path.join('.') || 'reason');
+    if (body.data.farmId !== payment.farmId) return apiError(404, 'NOT_FOUND', 'No such payment');
+    if (!voidReasonFits(body.data.reason)) return fieldError('reason');
     if (payment.status === 'VOID') return apiError(409, 'STALE_UPDATE', 'Already void');
     if (isLocked(payment.farmId, payment.businessDate))
       return locked([payment.farmId], payment.businessDate);
@@ -6178,7 +6318,8 @@ export const financeHandlers = [
     });
   }),
 
-  // AN-101 (S9:31-32, S9:53): the count writes its difference as a kassa record of today, out of maya.
+  // openapi `POST /v1/cash-counts` (S9:31-32, S9:53): the count writes its difference as a kassa record of today, out of
+  // maya; a difference says why (5 .. 200 letters, 422 `3.9.5-count`); the answer is `CashCountResponseDTO`.
   http.post(`${v1}/cash-counts`, async ({ request }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
@@ -6188,21 +6329,14 @@ export const financeHandlers = [
     const retry = db.cashOperations.find(
       (item) => item.id === db.createdByClient.get(data.clientUuid),
     );
-    if (retry) {
-      return ok(
-        {
-          id: retry.id,
-          docNo: retry.docNo,
-          difference: retry.amount,
-          balance: kassaOf(retry.farmId),
-        },
-        201,
-      );
-    }
+    if (retry) return ok(countAnswer(retry), 201);
     if (!inUserScope(request, data.farmId)) return outOfScope();
     const difference = data.countedAmount - kassaOf(data.farmId);
     const reason = data.reason?.trim() ?? '';
-    if (difference !== 0 && reason.length < COUNT_REASON) return fieldError('reason', 'R-60');
+    if (reason.length > 200 || (reason !== '' && reason.length < COUNT_REASON))
+      return fieldError('reason');
+    if (difference !== 0 && reason.length < COUNT_REASON)
+      return fieldError('reason', '3.9.5-count');
     const today = todayIso();
     if (isLocked(data.farmId, today)) return locked([data.farmId], today);
     const sequence = String(db.cashOperations.length + 1).padStart(3, '0');
@@ -6226,10 +6360,39 @@ export const financeHandlers = [
     };
     db.cashOperations = [...db.cashOperations, operation];
     db.createdByClient.set(data.clientUuid, operation.id);
-    return ok(
-      { id: operation.id, docNo: operation.docNo, difference, balance: kassaOf(data.farmId) },
-      201,
+    return ok(countAnswer(operation), 201);
+  }),
+
+  // Pending BR-68 (owner Q552 re-decided b): the void of a wrong count, `{farmId, reason}`; the difference leaves the box
+  // (a surplus already spent: 409 OVERDRAFT, R-01), a void one 409 STALE_UPDATE.
+  http.post(`${v1}/cash-counts/:id/void`, async ({ request, params: path }) => {
+    const denied = await guard(request, WRITERS);
+    if (denied) return denied;
+    const body = voidBody.safeParse(await request.json());
+    if (!body.success) return fieldError(body.error.issues[0]?.path.join('.') || 'reason');
+    const count = db.cashOperations.find(
+      (item) => item.id === path.id && item.op === 'COUNT' && item.farmId === body.data.farmId,
     );
+    if (!count || !inUserScope(request, count.farmId)) {
+      return apiError(404, 'NOT_FOUND', 'No such count');
+    }
+    if (!voidReasonFits(body.data.reason)) return fieldError('reason');
+    if (count.status === 'VOID') return apiError(409, 'STALE_UPDATE', 'Already void');
+    if (isLocked(count.farmId, count.businessDate))
+      return locked([count.farmId], count.businessDate);
+    if (count.amount > 0 && count.amount > kassaOf(count.farmId)) {
+      return apiError(409, 'OVERDRAFT', 'The surplus is spent', {
+        rule: 'R-01',
+        details: { balance: kassaOf(count.farmId), farmId: count.farmId },
+      });
+    }
+    const voided: CashOperation = {
+      ...count,
+      status: 'VOID',
+      voidReason: body.data.reason.trim(),
+    };
+    db.cashOperations = db.cashOperations.map((item) => (item.id === count.id ? voided : item));
+    return ok(countAnswer(voided));
   }),
 
   // AN-96 (inferred path): the source kassa and its overdraft before the save; nothing is written.
@@ -6248,7 +6411,41 @@ export const financeHandlers = [
     });
   }),
 
-  // FN-3 (PFn:89, S9:44): one operation; a transfer moves both kassas.
+  // openapi `GET /v1/cash-operations?farmId&op&status&from&to&page&limit` (BW8j1): one farm's `KS-` operations, a
+  // transfer it received included, newest first; a void one stays unless `status` narrows it.
+  http.get(`${v1}/cash-operations`, async ({ request }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const query = params(request);
+    const farmId = query.get('farmId') ?? '';
+    if (!inUserScope(request, farmId)) return outOfScope();
+    const op = query.get('op');
+    const status = query.get('status');
+    const from = query.get('from');
+    const to = query.get('to');
+    const rows = db.cashOperations
+      .filter(
+        (item) =>
+          item.op !== 'COUNT' &&
+          (item.farmId === farmId || item.counterFarmId === farmId) &&
+          (!op || item.op === op) &&
+          (!status || item.status === status) &&
+          (!from || item.businessDate >= from) &&
+          (!to || item.businessDate <= to),
+      )
+      .toSorted(
+        (a, b) =>
+          b.businessDate.localeCompare(a.businessDate) || b.createdAt.localeCompare(a.createdAt),
+      )
+      .map(cashOperationAnswer);
+    const pageNumber = Math.max(1, Number(query.get('page') ?? 1));
+    const limit = Math.min(100, Math.max(1, Number(query.get('limit') ?? 20)));
+    const start = (pageNumber - 1) * limit;
+    return page(rows.slice(start, start + limit), { page: pageNumber, limit, total: rows.length });
+  }),
+
+  // openapi `POST /v1/cash-operations` (FN-3, PFn:89, S9:44): one operation; a transfer moves both kassas. `debt` of a
+  // transfer is pending (BR-62a): the mock books the inter-farm debt.
   http.post(`${v1}/cash-operations`, async ({ request }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
@@ -6258,7 +6455,7 @@ export const financeHandlers = [
     const retry = db.cashOperations.find(
       (item) => item.id === db.createdByClient.get(data.clientUuid),
     );
-    if (retry) return ok(retry, 201);
+    if (retry) return ok(cashOperationAnswer(retry), 201);
     const violation = cashOpViolation(request, data);
     if (violation) return violation;
     // `KS-` numbers run on from the seed (one series per organisation).
@@ -6270,39 +6467,48 @@ export const financeHandlers = [
       op: data.op,
       counterFarmId: data.op === 'TRANSFER' ? (data.counterFarmId ?? null) : null,
       debt: data.op === 'TRANSFER' && (data.debt ?? true),
-      counterparty: data.counterparty?.trim() || null,
+      counterparty: null,
+      partyId: data.partyId ?? null,
       amount: data.amount,
       businessDate: data.businessDate,
       note: data.note?.trim() || null,
       assignedById: data.assignedById ?? null,
-      executedById: data.executedById ?? null,
+      executedById: data.paidById ?? data.receivedById ?? null,
       status: 'CONFIRMED',
       voidReason: null,
       createdAt: new Date().toISOString(),
     };
     db.cashOperations = [...db.cashOperations, operation];
     db.createdByClient.set(data.clientUuid, operation.id);
-    return ok(operation, 201);
+    return ok(cashOperationAnswer(operation), 201);
   }),
 
-  // FN-5 (S9:45): the operation leaves the kassa and the book; a transfer needs both farms in scope.
+  // FN-5 (S9:45, openapi `VoidFinanceRequestDTO`): the operation leaves the kassa and the book; the row's farm or a
+  // transfer's other farm names it (another farm 404); a transfer needs both farms in scope.
   http.post(`${v1}/cash-operations/:id/cancel`, async ({ request, params: path }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
-    const operation = db.cashOperations.find((item) => item.id === path.id);
-    if (!operation || !inUserScope(request, operation.farmId)) {
+    const body = voidBody.safeParse(await request.json());
+    if (!body.success) return fieldError(body.error.issues[0]?.path.join('.') || 'reason');
+    const operation = db.cashOperations.find(
+      (item) =>
+        item.id === path.id &&
+        item.op !== 'COUNT' &&
+        (item.farmId === body.data.farmId || item.counterFarmId === body.data.farmId),
+    );
+    if (!operation || !inUserScope(request, body.data.farmId)) {
       return apiError(404, 'NOT_FOUND', 'No such operation');
     }
     if (operation.counterFarmId && !inUserScope(request, operation.counterFarmId))
       return outOfScope();
-    const body = cancelBody.safeParse(await request.json());
-    if (!body.success || body.data.reason.trim().length < 3) return fieldError('reason');
+    if (!inUserScope(request, operation.farmId)) return outOfScope();
+    if (!voidReasonFits(body.data.reason)) return fieldError('reason');
     if (operation.status === 'VOID') return apiError(409, 'STALE_UPDATE', 'Already void');
     const farms = [operation.farmId, ...(operation.counterFarmId ? [operation.counterFarmId] : [])];
     if (farms.some((farmId) => isLocked(farmId, operation.businessDate)))
       return locked(farms, operation.businessDate);
     // Money that came in (an opening, a cash in, a transfer's receiving side) may be spent already (R-01).
-    const cameIn = operation.op === 'COUNT' ? operation.amount > 0 : !isCashOut(operation.op);
+    const cameIn = operation.op === 'OPENING' || operation.op === 'CASH_IN';
     const receiver =
       operation.op === 'TRANSFER' ? operation.counterFarmId : cameIn ? operation.farmId : null;
     if (receiver && operation.amount > kassaOf(receiver)) {
@@ -6317,6 +6523,6 @@ export const financeHandlers = [
       voidReason: body.data.reason.trim(),
     };
     db.cashOperations = db.cashOperations.map((item) => (item.id === operation.id ? voided : item));
-    return ok(voided);
+    return ok(cashOperationAnswer(voided));
   }),
 ];

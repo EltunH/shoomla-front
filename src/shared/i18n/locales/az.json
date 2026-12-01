@@ -3856,7 +3856,8 @@
       "dismiss": "İmtina",
       "confirm": "Sayımı qeyd et",
       "doneMatched": "Sayım qeyd edildi — kassa uyğundur",
-      "done": "Sayım qeyd edildi — qalıq {{amount}}-a düzəldi"
+      "done": "Sayım qeyd edildi — fərq {{difference}}, qalıq {{amount}}-a düzəldi",
+      "reasonNeeded": "Kassa sistem qalığından fərqlənir — fərqin səbəbini yazın (ən azı 5 simvol)."
     },
     "cashbook": {
       "title": "Kassa hərəkətləri",
@@ -3891,7 +3892,26 @@
       "sumIn_one": "Cəmi alınan: +{{amount}} · {{count}} qəbz",
       "sumIn_other": "Cəmi alınan: +{{amount}} · {{count}} qəbz",
       "sumOut_one": "Cəmi verilən: −{{amount}} · {{count}} qəbz",
-      "sumOut_other": "Cəmi verilən: −{{amount}} · {{count}} qəbz"
+      "sumOut_other": "Cəmi verilən: −{{amount}} · {{count}} qəbz",
+      "sumInUnknown": "Cəmi alınan: —",
+      "sumOutUnknown": "Cəmi verilən: —",
+      "whats": {
+        "OPENING": "Açılış qalığı",
+        "CASH_IN": "Mədaxil",
+        "CASH_OUT": "Məxaric",
+        "OWNER_WITHDRAWAL": "Sahibkar çıxışı",
+        "TRANSFER": "Köçürmə",
+        "EXPENSE": "Məsrəf",
+        "CAPEX": "Sərmayə",
+        "INCOME": "Satış",
+        "PURCHASE": "Anbar alışı",
+        "PAYMENT_IN": "Ödəniş alındı",
+        "PAYMENT_OUT": "Borc ödənildi",
+        "CASH_COUNT_MATCH": "Kassa sayımı — uyğun (fərq yoxdur)",
+        "CASH_COUNT_IN": "Kassa sayımı — artıq çıxdı",
+        "CASH_COUNT_OUT": "Kassa sayımı — əskik çıxdı",
+        "TARA_DEPOSIT": "Tara depoziti"
+      }
     },
     "movement": {
       "date": "Tarix",
@@ -4339,6 +4359,10 @@
       "buttonOp": "{{docNo}} əməliyyatını ləğv et",
       "buttonOpTitle": "Əməliyyatı ləğv et",
       "textOp": "Əməliyyat jurnaldan çıxır; kassa təsiri avtomatik geri qayıdır (köçürmədə hər iki kassada).",
+      "buttonCount": "{{docNo}} sayımını ləğv et",
+      "buttonCountTitle": "Sayımı ləğv et",
+      "textCount": "Səhv sayım ləğv olunur: fərq kassadan geri çıxır, qalıq sayımdan əvvəlki kimi qalır; kim və nə vaxt ləğv etdiyi saxlanır.",
+      "doneCount": "{{docNo}} sayımı ləğv olundu",
       "transferScope": "Bu köçürmə iki bağ arasındadır — ləğv etmək üçün hər iki bağ sizin əhatənizdə olmalıdır. Sahibə və ya hər iki bağa girişi olan istifadəçiyə müraciət edin."
     },
     "cashOp": {
@@ -4383,6 +4407,8 @@
       "counterparty": "Tərəf",
       "optional": "(istəyə görə)",
       "counterpartyPlaceholder": "pul kimdən gəlir / kimə gedir",
+      "counterpartyHint": "tərəf deyilsə, adını qeydə yazın",
+      "hardCapRetro": "Bu tarixdən bu günə qədər bir günün kassa qalığı mənfiyə düşür (R-01) — tarixi düzəldin və ya əvvəl kassaya mədaxil yazın.",
       "overdraft": "{{farm}} kassasında qalıq {{amount}} — bundan artıq çıxarmaq olmaz, kassa mənfiyə düşə bilməz.",
       "overdraftTransfer": "{{farm}} kassasında qalıq {{amount}} — bundan artıq köçürmək olmaz, kassa mənfiyə düşə bilməz.",
       "noteHint": "məxaricdə məcburi",

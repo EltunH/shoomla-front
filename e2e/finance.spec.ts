@@ -25,7 +25,7 @@ test('owner pays Box Pak MMC 500 ₼ and the payable drops to 700 ₼', async ({
   await expect(dialog).toBeHidden();
   await expect(page.getByText('ÖD-005 — ödəniş qeyd olundu')).toBeVisible();
   await expect(page.getByText('700 ₼', { exact: true })).toBeVisible();
-  await expect(page.getByText(/^Borc ödənildi — Box Pak MMC · ÖD-005/)).toBeVisible();
+  await expect(page.getByText(/^Borc ödənildi — Box Pak MMC · .*ÖD-005$/)).toBeVisible();
 });
 
 // Məsrəf drawer F2 (17h): Sahib splits a 500 ₼ expense over two apple kvartals, the first aimed at Gala rows 45-60;

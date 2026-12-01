@@ -4,6 +4,7 @@ import type { TFunction } from 'i18next';
 import { formatDate, formatMoney, formatQuantity, formatWeight } from '@/shared/lib/format';
 import { cn } from '@/shared/lib/cn';
 import { Button, Modal } from '@/shared/ui';
+import { cashbookKindOf, useCashbookText } from '../cashbook';
 import type { CashbookRow } from '../types';
 
 type Link = NonNullable<CashbookRow['link']>;
@@ -34,22 +35,31 @@ function linkContent(link: Link, t: TFunction): string {
 const signedAmount = (row: CashbookRow) =>
   // A voided receipt shows its amount without a sign (P:9338 `fmt(a)`, gate G-6).
   row.status === 'VOID'
-    ? formatMoney(row.amountIn + row.amountOut)
-    : row.amountIn > 0
-      ? `+${formatMoney(row.amountIn)}`
-      : `−${formatMoney(row.amountOut)}`;
+    ? formatMoney(row.amount)
+    : `${row.direction === 'IN' ? '+' : '−'}${formatMoney(row.amount)}`;
 
 /**
- * Cashbook row detail (F-N3, P:3309-3326, logic P:9227-9256): kind title and explanation, the backend description and
- * amount, then the row's fields. A payment receipt's targeted record lines come with the payments (17e, AN-95).
+ * Cashbook row detail (F-N3, P:3309-3326, logic P:9227-9256): kind title and explanation, the row's text and amount,
+ * then its fields. The people, party, link and beh lines are the mock's pending extras (BR-63, AN-169): a row without
+ * them shows only what the backend sends.
  */
-export function MovementDialog({ row, onClose }: { row: CashbookRow; onClose: () => void }) {
+export function MovementDialog({
+  row,
+  farmName,
+  onClose,
+}: {
+  row: CashbookRow;
+  farmName: string;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
+  const text = useCashbookText();
+  const kind = cashbookKindOf(row);
   const isVoid = row.status === 'VOID';
   const { link } = row;
-  const lines: [label: string, value: string | null][] = [
+  const lines: [label: string, value: string | null | undefined][] = [
     [t('finance.movement.date'), formatDate(row.businessDate)],
-    [t('finance.movement.kassa'), t('finance.movement.kassaOf', { farm: row.farmName })],
+    [t('finance.movement.kassa'), t('finance.movement.kassaOf', { farm: farmName })],
     [t('finance.movement.party'), row.partyName],
     [t('finance.movement.docNo'), row.docNo],
     // A targeted receipt's record (P:9383-9388, AN-169).
@@ -84,8 +94,8 @@ export function MovementDialog({ row, onClose }: { row: CashbookRow; onClose: ()
       width="movement"
       grows
       variant="confirm"
-      title={t(`finance.movement.kinds.${row.kind}.title`)}
-      description={row.description}
+      title={t(`finance.movement.kinds.${kind}.title`)}
+      description={text(row)}
       icon={
         <span className="flex size-[34px] shrink-0 items-center justify-center rounded-control bg-brand-50">
           <BookOpen aria-hidden className="size-[18px] text-brand-600" />
@@ -100,7 +110,11 @@ export function MovementDialog({ row, onClose }: { row: CashbookRow; onClose: ()
       <div
         className={cn(
           'text-[20px] font-extrabold tnum',
-          isVoid ? 'text-subtle line-through' : row.amountIn > 0 ? 'text-brand-700' : 'text-danger',
+          isVoid
+            ? 'text-subtle line-through'
+            : row.direction === 'IN'
+              ? 'text-brand-700'
+              : 'text-danger',
         )}
       >
         {signedAmount(row)}
@@ -120,7 +134,7 @@ export function MovementDialog({ row, onClose }: { row: CashbookRow; onClose: ()
       </dl>
       <p className="mt-3 flex items-start gap-[7px] rounded-[10px] border border-divider bg-canvas px-[13px] py-[11px] text-badge leading-[1.55] text-muted">
         <Info aria-hidden className="mt-px size-[13px] flex-none text-subtle" />
-        <span>{t(`finance.movement.kinds.${row.kind}.explain`)}</span>
+        <span>{t(`finance.movement.kinds.${kind}.explain`)}</span>
       </p>
     </Modal>
   );

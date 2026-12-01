@@ -89,6 +89,9 @@ export function spentKassa(error: unknown): { balance: number; farmId: string | 
   return { balance: details.balance, farmId };
 }
 
+/** A pending route's 404 (owner Q494 a): its figure or section shows «—», not an error. */
+export const isMissingRoute = (error: unknown) => isApiError(error) && error.status === 404;
+
 /** A per-kq figure (₼/kq × 10⁴) without its unit, or «—». */
 export const perKgText = (value: number | null) =>
   value === null ? '—' : formatPerKg(value, { unit: false });

@@ -1,5 +1,7 @@
 import { z } from 'zod';
+import { employeeSchema } from '@/features/field-work';
 import {
+  ALL_FARMS_ID,
   apiAllPages,
   apiCommand,
   apiPage,
@@ -7,6 +9,7 @@ import {
   farmScopeQuery,
   queryRoots,
   signalOption,
+  type ApiQuery,
 } from '@/shared/api';
 import {
   balanceListSchema,
@@ -31,7 +34,9 @@ import {
   incomeSummarySchema,
   productBalanceSchema,
   saleListSchema,
-  cashAccountsSchema,
+  cashBalanceSchema,
+  cashPersonSchema,
+  cashTotalSchema,
   cashbookRowSchema,
   cashbookSummarySchema,
   fieldMaterialSchema,
@@ -56,6 +61,8 @@ import {
 } from '../schemas';
 import type {
   CashCountRequest,
+  CashDirection,
+  VoidRequest,
   ShipmentFilters,
   StorageLotFilters,
   StorageLotPreviewRequest,
@@ -101,11 +108,18 @@ export const LONG_LIST_FIRST = 100;
 
 /** The prototype shows the newest 25 movements and says how many older ones are left (P:9214, P:9225). */
 export const CASHBOOK_LIMIT = 25;
+/** The cashbook search's shortest `q` (openapi minLength 2): one letter searches nothing (Q508 a precedent). */
+export const CASHBOOK_SEARCH_MIN = 2;
 
 export const financeKeys = {
   all: queryRoots.finance,
   farm: (farmId: FarmScope) => [...financeKeys.all, farmId] as const,
-  cash: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'cash'] as const,
+  /** Every box of the user (one read for every farm scope). */
+  cash: () => [...financeKeys.all, 'cash'] as const,
+  cashTotal: () => [...financeKeys.all, 'cash-total'] as const,
+  hasOpening: (farmId: string) => [...financeKeys.farm(farmId), 'has-opening'] as const,
+  cashPersons: (farmId: string, direction: CashDirection) =>
+    [...financeKeys.farm(farmId), 'cash-persons', direction] as const,
   cashbook: (farmId: FarmScope, filters: CashbookFilters) =>
     [...financeKeys.farm(farmId), 'cashbook', filters] as const,
   cashbookSummary: (farmId: FarmScope, filters: CashbookFilters) =>
@@ -244,27 +258,66 @@ const mayaQuery = (
 });
 
 export const financeApi = {
-  cash: (farmId: FarmScope, signal?: AbortSignal) =>
-    apiRequest('/accounts/cash', cashAccountsSchema, {
-      query: farmScopeQuery(farmId),
+  /** Every box the user covers (openapi: no query); the screens keep the farms they show. */
+  cash: (signal?: AbortSignal) =>
+    apiRequest('/accounts/cash', z.array(cashBalanceSchema), signalOption(signal)),
+  /** «Ümumi kassa qalığı» of «Bütün bağlar» (owner Q550 a): the dashboard's sum of the same boxes. */
+  cashTotal: (signal?: AbortSignal) =>
+    apiRequest('/dashboard/summary', cashTotalSchema, {
+      query: { farmId: ALL_FARMS_ID } satisfies ApiQuery<'/v1/dashboard/summary', 'get'>,
       ...signalOption(signal),
     }),
+  /** The newest page; `q` from 2 letters (openapi minLength 2); `kind` is pending (owner Q551 re-decided b, BR-63). */
   cashbook: (farmId: FarmScope, filters: CashbookFilters, signal?: AbortSignal) =>
     apiPage('/accounts/cashbook', cashbookRowSchema, {
       query: {
         ...farmScopeQuery(farmId),
-        ...(filters.q ? { q: filters.q } : {}),
+        page: 1,
+        limit: CASHBOOK_LIMIT,
+        ...(filters.q.length >= CASHBOOK_SEARCH_MIN ? { q: filters.q } : {}),
         ...(filters.kind ? { kind: filters.kind } : {}),
-        limit: String(CASHBOOK_LIMIT),
+      } satisfies Omit<ApiQuery<'/v1/accounts/cashbook', 'get'>, 'farmId'> & {
+        farmId: string;
+        kind?: string;
       },
       ...signalOption(signal),
     }),
-  /** ÖD strip sum (AN-105, inferred path): the same filters as the cashbook. */
+  /** A live `OPENING` of the box (one a farm, FN-h): the drawer offers «Açılış qalığı» until it has one (Q52 a). */
+  hasOpening: async (farmId: string, signal?: AbortSignal) => {
+    const page = await apiPage('/cash-operations', cashOperationSchema, {
+      query: {
+        farmId,
+        op: 'OPENING',
+        status: 'CONFIRMED',
+        page: 1,
+        limit: 1,
+      } satisfies ApiQuery<'/v1/cash-operations', 'get'>,
+      ...signalOption(signal),
+    });
+    return page.meta.total > 0;
+  },
+  /**
+   * Who may pay out of (OUT) or take into (IN) the farm's box: its employees with the owner's grant and the system users
+   * (owners always, others with the grant), one list (OQ2 §49 Y5, Q512 a, Q63 b). A transfer's sender is a system user.
+   */
+  cashPersons: async (farmId: string, direction: CashDirection, signal?: AbortSignal) => {
+    const [employees, users] = await Promise.all([
+      apiAllPages(
+        '/employees',
+        employeeSchema,
+        { farmId, active: 'true', cashDirection: direction },
+        signal,
+      ),
+      apiAllPages('/users/cash-persons', cashPersonSchema, { farmId, direction }, signal),
+    ]);
+    return { employees: employees.map(({ id, name }) => ({ id, name })), users };
+  },
+  /** ÖD strip sum (pending BR-63, AN-105): the same filters as the cashbook. */
   cashbookSummary: (farmId: FarmScope, filters: CashbookFilters, signal?: AbortSignal) =>
     apiRequest('/accounts/cashbook/summary', cashbookSummarySchema, {
       query: {
         ...farmScopeQuery(farmId),
-        ...(filters.q ? { q: filters.q } : {}),
+        ...(filters.q.length >= CASHBOOK_SEARCH_MIN ? { q: filters.q } : {}),
         ...(filters.kind ? { kind: filters.kind } : {}),
       },
       ...signalOption(signal),
@@ -439,9 +492,11 @@ export const financeApi = {
       body,
       ...signalOption(signal),
     }),
-  /** AN-101 (inferred path). */
   createCashCount: (body: CashCountRequest) =>
     apiRequest('/cash-counts', cashCountSchema, { method: 'POST', body }),
+  /** The void of a count (owner Q552 re-decided b): pending BR-68, the backend answers 404 until it has the route. */
+  voidCashCount: (id: string, body: VoidRequest) =>
+    apiCommand(`/cash-counts/${encodeURIComponent(id)}/void`, { method: 'POST', body }),
   /** «+ İlkin qalıq» of one farm, every page, newest first (openapi); write; void with a reason. */
   openingBalances: (farmId: string, signal?: AbortSignal) =>
     apiAllPages('/finance/opening-balances', openingBalanceSchema, { farmId }, signal),
@@ -454,10 +509,10 @@ export const financeApi = {
     }),
   createCashOperation: (body: CashOperationRequest) =>
     apiRequest('/cash-operations', cashOperationSchema, { method: 'POST', body }),
-  cancelCashOperation: (id: string, reason: string) =>
+  cancelCashOperation: (id: string, body: VoidRequest) =>
     apiRequest(`/cash-operations/${encodeURIComponent(id)}/cancel`, cashOperationSchema, {
       method: 'POST',
-      body: { reason },
+      body,
     }),
   /** AN-96 (inferred path). */
   expensePreview: (body: ExpensePreviewRequest, signal?: AbortSignal) =>
@@ -636,9 +691,9 @@ export const financeApi = {
       method: 'POST',
       body: { reason },
     }),
-  cancelPayment: (id: string, reason: string) =>
+  cancelPayment: (id: string, body: VoidRequest) =>
     apiRequest(`/payments/${encodeURIComponent(id)}/cancel`, paymentSchema, {
       method: 'POST',
-      body: { reason },
+      body,
     }),
 };

@@ -5,6 +5,7 @@ import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { ErrorState, ListSkeleton } from '@/shared/ui';
 import { useInterFarmQuery } from '../api/useFinanceQueries';
+import { isMissingRoute } from '../records';
 import type { InterFarmPair } from '../types';
 import { SECTION_CARD } from './BalanceBits';
 
@@ -55,7 +56,13 @@ export function InterFarmSection({
           {total === null ? '' : formatMoney(total)}
         </span>
       </header>
-      {list.isError && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}
+      {/* The read is pending (BR-62): its 404 is «—», another failure offers a retry. */}
+      {list.isError &&
+        (isMissingRoute(list.error) ? (
+          <p className="px-[18px] py-4 text-compact text-muted">—</p>
+        ) : (
+          <ErrorState error={list.error} onRetry={() => void list.refetch()} />
+        ))}
       {list.isPending && <ListSkeleton rows={2} />}
       {rows?.length === 0 && (
         <p className="px-[18px] py-4 text-compact text-muted">

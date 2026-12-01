@@ -121,3 +121,22 @@ export const orgUsers = (userId: string) => {
   const orgId = ACCOUNTS[userId]?.orgId;
   return USERS.filter((user) => ACCOUNTS[user.id]?.orgId === orgId);
 };
+
+/**
+ * The system users a farm's cash list offers (openapi `GET /v1/users/cash-persons`, OQ2 §49 Y5, BE P `_persOptsFor`):
+ * every active owner of the organisation, and every active user on the farm with the owner's grant for the direction
+ * («Pul verir» OUT, «Pul qəbul edir» IN); by name.
+ */
+export function cashUsersOf(callerId: string, farmId: string, direction: 'OUT' | 'IN') {
+  return orgUsers(callerId)
+    .filter((user) => {
+      const meta = metaOf(user.id);
+      if (!meta.active) return false;
+      if (user.role === 'OWNER') return true;
+      const onFarm = user.farmIds.length === 0 || user.farmIds.includes(farmId);
+      const grant = meta.cash[farmId];
+      return onFarm && (direction === 'OUT' ? grant?.out : grant?.in) === true;
+    })
+    .map((user) => ({ id: user.id, name: user.name }))
+    .toSorted((a, b) => a.name.localeCompare(b.name, 'az'));
+}

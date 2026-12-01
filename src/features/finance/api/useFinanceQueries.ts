@@ -12,6 +12,7 @@ import type {
   MayaForecastRequest,
   BalanceFilters,
   CashbookFilters,
+  CashDirection,
   CashOperationPreviewRequest,
   ExpenseFilters,
   ExpenseGroup,
@@ -26,10 +27,35 @@ import { LONG_LIST_FIRST, financeApi, financeKeys } from './financeApi';
 
 // `farmId` null = «Bütün bağlar» (AN-117).
 
-export function useCashAccountsQuery(farmId: string | null) {
+/** Every box the user covers (`GET /v1/accounts/cash`); the readers pick their farms. */
+export function useCashAccountsQuery() {
   return useQuery({
-    queryKey: financeKeys.cash(farmId),
-    queryFn: ({ signal }) => financeApi.cash(farmId, signal),
+    queryKey: financeKeys.cash(),
+    queryFn: ({ signal }) => financeApi.cash(signal),
+  });
+}
+
+/** «Ümumi kassa qalığı» under «Bütün bağlar» only (owner Q550 a). */
+export function useCashTotalQuery(enabled: boolean) {
+  return useQuery({
+    queryKey: financeKeys.cashTotal(),
+    queryFn: ({ signal }) => financeApi.cashTotal(signal),
+    enabled,
+  });
+}
+
+export function useHasOpeningQuery(farmId: string) {
+  return useQuery({
+    queryKey: financeKeys.hasOpening(farmId),
+    queryFn: ({ signal }) => financeApi.hasOpening(farmId, signal),
+  });
+}
+
+/** The payer (OUT) or receiver (IN) list of a farm's box; skipped until the farm is known. */
+export function useCashPersonsQuery(farmId: string, direction: CashDirection) {
+  return useQuery({
+    queryKey: financeKeys.cashPersons(farmId, direction),
+    queryFn: farmId ? ({ signal }) => financeApi.cashPersons(farmId, direction, signal) : skipToken,
   });
 }
 

@@ -135,8 +135,10 @@ export type CashOperation = {
   counterFarmId: string | null;
   /** TRANSFER: the receiving farm owes the sender (Q51 a, AN-102; inter-farm debts are read in 17o). */
   debt: boolean;
-  /** CASH_IN / CASH_OUT: who the money comes from / goes to, free text like the prototype (AN-119). */
+  /** CASH_IN / CASH_OUT: who the money comes from / goes to, free text like the prototype (AN-119; the seed's). */
   counterparty: string | null;
+  /** CASH_IN / CASH_OUT: the live party named (openapi `partyId`, owner Q553 a; BW8j1). */
+  partyId?: string | null;
   /** COUNT (AN-101): the signed difference, counted − system; every other op a positive amount. */
   amount: number;
   /** COUNT: the cash the person counted; null for every other op. */

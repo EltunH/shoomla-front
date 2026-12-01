@@ -8,8 +8,8 @@ export {
 export { financePermissions } from './permissions';
 export { useQuickParty } from './hooks/useQuickParty';
 export { useMayaSeasonViewStore } from './store/useMayaSeasonViewStore';
+export { cashbookKindOf } from './cashbook';
 export type {
-  CashAccounts,
   CashbookKind,
   CashbookRow,
   InterFarmPair,

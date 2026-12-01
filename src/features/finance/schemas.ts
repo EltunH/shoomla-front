@@ -5,30 +5,31 @@ import type { ApiSchemas } from '@/shared/api';
 // (inferred) must be confirmed against openapi.json (docs/API_NEEDS.md AN-0). Every figure is computed by the backend.
 
 /**
- * `GET /v1/accounts/cash[?farmId]` (FN-8, S9:170): the kassa of each farm, derived from records (FN-c). The object
- * shape is (inferred). `total` is the «Ümumi kassa qalığı» of «Bütün bağlar» and `lastCount` the last kassa count:
- * NOT IN BACKEND YET (docs/API_NEEDS.md AN-117, AN-101).
+ * `GET /v1/accounts/cash` (openapi, no query): the cash box of every farm the user covers, derived from records (FN-c).
+ * No name: the screens name the farm from the session (BW8j1).
  */
-export const cashAccountsSchema = z.object({
-  farms: z.array(
-    z.object({
-      farmId: z.string(),
-      farmName: z.string(),
-      balance: z.number().int(),
-      lastCount: z.object({ date: z.string(), difference: z.number().int() }).nullable(),
-      /**
-       * The farm has a live `OPENING` (FN-h: one per farm); the drawer offers «Açılış qalığı» until then (Q52). NOT IN
-       * BACKEND YET (AN-106): without it the option stays hidden and the backend's FN-h decides.
-       */
-      hasOpening: z.boolean().default(true),
-    }),
-  ),
-  total: z.number().int().nullable(),
+export const cashBalanceSchema: z.ZodType<ApiSchemas['CashBalanceResponseDTO']> = z.object({
+  farmId: z.string(),
+  balance: z.number().int(),
+  /** The box's last count (OQ2 §49 Y13); null when it was never counted. */
+  lastCount: z.object({ businessDate: z.string(), difference: z.number().int() }).nullable(),
+});
+
+/** «Ümumi kassa qalığı» of «Bütün bağlar»: `GET /v1/dashboard/summary?farmId=all` `cash` (owner Q550 a). */
+export const cashTotalSchema = z.object({
+  cash: z.number().int(),
+}) satisfies z.ZodType<Pick<ApiSchemas['DashboardSummaryResponseDTO'], 'cash'>>;
+
+/** `GET /v1/users/cash-persons`: a system user a payer or receiver list offers (OQ2 §49 Y5). */
+export const cashPersonSchema: z.ZodType<ApiSchemas['CashPersonResponseDTO']> = z.object({
+  id: z.string(),
+  name: z.string(),
 });
 
 /**
- * Cashbook kinds for the kind chips (P:9207). The backend names the row type `what` (S9:177) without published values:
- * NOT IN BACKEND YET as a filter (docs/API_NEEDS.md AN-105), values (inferred).
+ * Cashbook kinds for the kind chips (P:9207). The backend filters by `from`, `to`, `q` only: the chips send `kind`
+ * (pending, owner Q551 re-decided b, BR-63); a row's kind comes from its `source`, `what` and `direction`
+ * (`cashbook.ts`).
  */
 export const cashbookKindSchema = z.enum([
   'SALE',
@@ -42,31 +43,31 @@ export const cashbookKindSchema = z.enum([
 ]);
 
 /**
- * `GET /v1/accounts/cashbook?farmId&q&kind&page&limit` row (FN-8, S9:177): one live cash movement, newest first;
- * a transfer is two rows. `description` is the backend's text; the other names are (inferred, AN-105).
+ * `GET /v1/accounts/cashbook?farmId&page&limit&q` row (openapi `CashbookLineResponseDTO`): one cash movement of the
+ * farm, newest first; `id` is the record behind it (the operation, event, payment or count: the void's id), `what` its
+ * kind for the client to name, `description` the backend's words joined by « · » (shown as sent, AN-302). The fields
+ * after `description` are the mock's pending extras (BR-63: AN-105, AN-119, AN-169; BR-50 for a tara deposit), absent
+ * on the backend: a missing one shows nothing or «—».
  */
 export const cashbookRowSchema = z.object({
+  source: z.enum(['CASH_OPERATION', 'FIN_EVENT', 'PAYMENT', 'CASH_COUNT']),
   id: z.string(),
-  farmId: z.string(),
-  farmName: z.string(),
+  docNo: z.string(),
   businessDate: z.string(),
-  kind: cashbookKindSchema,
+  what: z.string(),
+  direction: z.enum(['IN', 'OUT']),
+  /** Qepik. */
+  amount: z.number().int(),
   description: z.string(),
-  docNo: z.string().nullable(),
-  partyName: z.string().nullable(),
-  assignedByName: z.string().nullable(),
-  executedByName: z.string().nullable(),
-  note: z.string().nullable(),
-  /** Qepik; one of the two is 0. A void receipt keeps its amount (shown struck, P:9190). */
-  amountIn: z.number().int(),
-  amountOut: z.number().int(),
-  /** VOID only for payment receipts, which stay struck (D-22). */
-  status: z.enum(['CONFIRMED', 'VOID']),
-  voidReason: z.string().nullable(),
-  /** The payment receipt behind an `ÖD-` row, for its void (FN-5 `/payments/{id}/cancel`); (inferred). */
-  paymentId: z.string().nullable().default(null),
-  /** The `KS-` operation behind the row (both rows of a transfer), for its void (FN-5, Q53); (inferred, AN-119). */
-  cashOperationId: z.string().nullable().default(null),
+  /** BR-05 extra of a `farmId=all` answer: the row's farm (the card's farm otherwise). */
+  farmId: z.string().optional(),
+  /** A void payment receipt stays struck in the book (D-22); the backend lists live rows only. */
+  status: z.enum(['CONFIRMED', 'VOID']).optional(),
+  voidReason: z.string().nullish(),
+  partyName: z.string().nullish(),
+  assignedByName: z.string().nullish(),
+  executedByName: z.string().nullish(),
+  note: z.string().nullish(),
   /**
    * The record a targeted payment receipt covers (P:9383-9388, audit M-5): its number, kind and content, total and
    * date; `remaining` for a nisyə sale only. AN-169 (inferred).
@@ -91,7 +92,7 @@ export const cashbookRowSchema = z.object({
     .default(null),
   /** A beh (advance) receipt: «Növ: Beh» (P:9389). AN-169 (inferred). */
   isDeposit: z.boolean().default(false),
-});
+}) satisfies z.ZodType<ApiSchemas['CashbookLineResponseDTO']>;
 
 /**
  * `GET /v1/accounts/cashbook/summary?farmId&kind&q` (AN-105 «sum for payment kinds», inferred): the live (not void)
@@ -605,12 +606,16 @@ export const cashCountPreviewSchema = z.object({
   difference: z.number().int().nullable(),
 });
 
-/** `POST /v1/cash-counts` answer (AN-101, inferred): the kassa record of the difference and the kassa after it. */
-export const cashCountSchema = z.object({
+/** `POST /v1/cash-counts` answer (openapi): the box holds `countedAmount` from now on; `difference` = counted − system. */
+export const cashCountSchema: z.ZodType<ApiSchemas['CashCountResponseDTO']> = z.object({
   id: z.string(),
+  farmId: z.string(),
   docNo: z.string(),
+  businessDate: z.string(),
+  systemAmount: z.number().int(),
+  countedAmount: z.number().int(),
   difference: z.number().int(),
-  balance: z.number().int(),
+  reason: z.string().nullable(),
 });
 
 export const cashOperationKindSchema = z.enum([
@@ -710,14 +715,16 @@ export const openingBalanceSchema: z.ZodType<ApiSchemas['OpeningBalanceResponseD
   voidReason: z.string().nullable(),
 });
 
+/** `CashOperationResponseDTO`: the fields the kassa screens read (the answer of a write, the opening list). */
 export const cashOperationSchema = z.object({
   id: z.string(),
   docNo: z.string(),
-  // A count (AN-101) is a kassa record too: its void answers through the same endpoint.
-  op: z.union([cashOperationKindSchema, z.literal('COUNT')]),
+  op: cashOperationKindSchema,
   amount: z.number().int(),
   status: z.enum(['CONFIRMED', 'VOID']),
-});
+}) satisfies z.ZodType<
+  Pick<ApiSchemas['CashOperationResponseDTO'], 'id' | 'docNo' | 'op' | 'amount' | 'status'>
+>;
 
 /**
  * Payment state of a money record (FINANCE_SPEC 2.2, P:9003-9008): booked paid, owed, partly or fully closed by

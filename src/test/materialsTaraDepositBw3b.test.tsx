@@ -4,6 +4,7 @@ import i18n from 'i18next';
 import { delay, http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
 import { financeApi } from '@/features/finance/api/financeApi';
+import { cashbookVoidOf } from '@/features/finance/cashbook';
 import { taraApi } from '@/features/materials/api/taraApi';
 import { todayIso } from '@/features/plantings';
 import { db } from '@/mocks/db';
@@ -65,7 +66,7 @@ async function fillReturn(user: UserEvent, form: Form) {
   await pick(user, form, /^Haradan/, PARTY);
   await form.findByRole('spinbutton', { name: /^Depozit qaytarıldı/ });
 }
-const kassa = async () => (await financeApi.cash('f1')).farms[0]!.balance;
+const kassa = async () => (await financeApi.cash()).find((box) => box.farmId === 'f1')!.balance;
 const depositRows = async () =>
   (await financeApi.cashbook('f1', { q: 'Tara depoziti', kind: null })).items;
 const openDeposit = async () =>
@@ -95,18 +96,18 @@ test('T-19: gonder with a deposit of 20 ₼: «Qəbul edən» from the kassa-in 
   expect(await kassa()).toBe(before + 2000);
   expect(await depositRows()).toMatchObject([
     {
-      description: `Tara depoziti — TA-035 · ${PARTY}`,
+      // BW8j1: the cashbook row as `CashbookLineResponseDTO`; the tara deposit is the mock's pending row (BR-50).
+      what: 'TARA_DEPOSIT',
+      description: PARTY,
       docNo: 'TA-035',
-      kind: 'CASH_OP',
       partyName: PARTY,
       executedByName: 'Elşən Quliyev',
-      amountIn: 2000,
-      amountOut: 0,
-      // A receipt is put right by a counter receipt: the kassa row has no void of its own.
-      cashOperationId: null,
-      paymentId: null,
+      direction: 'IN',
+      amount: 2000,
     },
   ]);
+  // A receipt is put right by a counter receipt: the kassa row has no void of its own.
+  expect(cashbookVoidOf((await depositRows())[0]!)).toBeNull();
   expect(await openDeposit()).toBe(11_000);
 });
 
@@ -156,7 +157,7 @@ test('T-19 edge: a decimal deposit 12.5 books 12,50 ₼', async () => {
   await user.click(save(form));
   expect(await screen.findByText('TA-035 yazıldı')).toBeVisible();
   expect(await kassa()).toBe(before + 1250);
-  expect((await depositRows())[0]).toMatchObject({ amountIn: 1250 });
+  expect((await depositRows())[0]).toMatchObject({ direction: 'IN', amount: 1250 });
 });
 
 test('T-20: qayıt with 10 ₼ paid back: «Ödəyən» from the kassa-out persons, the kassa pays 10 ₼, open deposit 80 ₼', async () => {
@@ -180,10 +181,11 @@ test('T-20: qayıt with 10 ₼ paid back: «Ödəyən» from the kassa-out perso
   expect(await kassa()).toBe(before - 1000);
   expect(await depositRows()).toMatchObject([
     {
-      description: `Tara depoziti — TA-035 · ${PARTY}`,
+      what: 'TARA_DEPOSIT',
+      description: PARTY,
       executedByName: 'Rauf Hüseynov',
-      amountIn: 0,
-      amountOut: 1000,
+      direction: 'OUT',
+      amount: 1000,
     },
   ]);
   expect(await openDeposit()).toBe(8000);

@@ -1,12 +1,13 @@
 import type { z } from 'zod';
-import type { ApiBody } from '@/shared/api';
+import type { ApiBody, ApiSchemas } from '@/shared/api';
 import type {
   ageBucketSchema,
   balanceListSchema,
   balancePartyTypeSchema,
   balancesTodaySchema,
   balanceSummarySchema,
-  cashAccountsSchema,
+  cashBalanceSchema,
+  cashPersonSchema,
   cashbookKindSchema,
   cashbookRowSchema,
   cashOperationKindSchema,
@@ -57,7 +58,8 @@ import type {
   salaryMonthSchema,
 } from './schemas';
 
-export type CashAccounts = z.infer<typeof cashAccountsSchema>;
+export type CashBalance = z.infer<typeof cashBalanceSchema>;
+export type CashPerson = z.infer<typeof cashPersonSchema>;
 export type CashbookKind = z.infer<typeof cashbookKindSchema>;
 export type CashbookRow = z.infer<typeof cashbookRowSchema>;
 
@@ -218,12 +220,16 @@ export type ShipmentCard = z.infer<typeof shipmentCardSchema>;
 export type ShipmentFigures = z.infer<typeof shipmentFiguresSchema>;
 export type ShipmentLine = ShipmentFigures['lines'][number];
 export type ShipmentFilters = { status: ShipmentStatus; season: string; q: string };
-export type CashCountRequest = {
-  farmId: string;
-  countedAmount: number;
+/**
+ * `CreateCashCountRequestDTO`: openapi types `reason` as an object (a swagger quirk of `string | null`); the backend DTO
+ * is a string of 5 .. 200 (BE create-cash-count-request.dto.ts:22-28).
+ */
+export type CashCountRequest = Omit<ApiBody<'/v1/cash-counts', 'post'>, 'reason'> & {
   reason?: string;
-  clientUuid: string;
 };
+/** `{farmId, reason}` of a void (`VoidFinanceRequestDTO`; the count void is pending BR-68 with the same body). */
+export type VoidRequest = ApiBody<'/v1/cash-operations/{id}/cancel', 'post'>;
+export type CashDirection = ApiSchemas['CashDirection'];
 
 /** `POST /v1/cash-operations/preview` body (AN-96): `farmId` is the kassa the money leaves (or enters). */
 export type CashOperationPreviewRequest = {
@@ -234,19 +240,11 @@ export type CashOperationPreviewRequest = {
 };
 
 /**
- * `POST /v1/cash-operations` body (FN-3, PFn:89): a transfer goes from `farmId` to `counterFarmId`; `debt` (Q51) and
- * `counterparty` are AN-102 / AN-119.
+ * `POST /v1/cash-operations` body (openapi): a transfer goes from `farmId` to `counterFarmId`; money out names
+ * `assignedById` + `paidById`, money in `receivedById`. `debt` on a transfer is pending (owner Q51 a, Q554 re-decided b,
+ * BR-62a).
  */
-export type CashOperationRequest = CashOperationPreviewRequest & {
-  amount: number;
-  businessDate: string;
-  debt?: boolean;
-  counterparty?: string;
-  assignedById?: string;
-  executedById?: string;
-  note?: string;
-  clientUuid: string;
-};
+export type CashOperationRequest = ApiBody<'/v1/cash-operations', 'post'> & { debt?: boolean };
 
 export type ExpensePayment = 'PAID' | 'OWED' | 'RETRO';
 /** The money records of `/v1/finance/events` the Məsrəf and Sərmayə tabs list. */

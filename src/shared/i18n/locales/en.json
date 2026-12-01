@@ -3856,7 +3856,8 @@
       "dismiss": "Cancel",
       "confirm": "Record the count",
       "doneMatched": "Count recorded — the kassa matches",
-      "done": "Count recorded — the balance is now {{amount}}"
+      "done": "Count recorded — difference {{difference}}, the balance is now {{amount}}",
+      "reasonNeeded": "The cash differs from the system balance — write why (at least 5 letters)."
     },
     "cashbook": {
       "title": "Cash movements",
@@ -3891,7 +3892,26 @@
       "sumIn_one": "Total received: +{{amount}} · {{count}} receipt",
       "sumIn_other": "Total received: +{{amount}} · {{count}} receipts",
       "sumOut_one": "Total paid: −{{amount}} · {{count}} receipt",
-      "sumOut_other": "Total paid: −{{amount}} · {{count}} receipts"
+      "sumOut_other": "Total paid: −{{amount}} · {{count}} receipts",
+      "sumInUnknown": "Total received: —",
+      "sumOutUnknown": "Total paid: —",
+      "whats": {
+        "OPENING": "Opening balance",
+        "CASH_IN": "Cash in",
+        "CASH_OUT": "Cash out",
+        "OWNER_WITHDRAWAL": "Owner withdrawal",
+        "TRANSFER": "Transfer",
+        "EXPENSE": "Expense",
+        "CAPEX": "Capex",
+        "INCOME": "Sale",
+        "PURCHASE": "Stock purchase",
+        "PAYMENT_IN": "Payment received",
+        "PAYMENT_OUT": "Debt paid",
+        "CASH_COUNT_MATCH": "Cash count — matched (no difference)",
+        "CASH_COUNT_IN": "Cash count — surplus",
+        "CASH_COUNT_OUT": "Cash count — shortage",
+        "TARA_DEPOSIT": "Container deposit"
+      }
     },
     "movement": {
       "date": "Date",
@@ -4339,6 +4359,10 @@
       "buttonOp": "Void operation {{docNo}}",
       "buttonOpTitle": "Void the operation",
       "textOp": "The operation leaves the journal; its cash effect goes back automatically (both cash boxes for a transfer).",
+      "buttonCount": "Void count {{docNo}}",
+      "buttonCountTitle": "Void the count",
+      "textCount": "A wrong count is voided: its difference leaves the cash box, the balance is as before the count; who voided it and when is kept.",
+      "doneCount": "Count {{docNo}} voided",
       "transferScope": "This transfer is between two farms — to void it, both farms must be in your scope. Ask the owner or a user with access to both farms."
     },
     "cashOp": {
@@ -4383,6 +4407,8 @@
       "counterparty": "Party",
       "optional": "(optional)",
       "counterpartyPlaceholder": "who the money comes from / goes to",
+      "counterpartyHint": "not a party: write the name in the note",
+      "hardCapRetro": "A day from this date to today would close the cash box below zero (R-01) — fix the date or record a cash in first.",
       "overdraft": "The {{farm}} cash box holds {{amount}} — you cannot take out more, the cash box cannot go below zero.",
       "overdraftTransfer": "The {{farm}} cash box holds {{amount}} — you cannot transfer more, the cash box cannot go below zero.",
       "noteHint": "required for cash out",

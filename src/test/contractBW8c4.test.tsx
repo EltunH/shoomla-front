@@ -176,9 +176,17 @@ function stubEmployees(rows: unknown[]) {
     http.get(`${v1}/employees`, ({ request }) => {
       const params = new URL(request.url).searchParams;
       if (params.get('farmId') !== 'f1' || params.has('similarTo')) return undefined;
+      // `cashDirection` (openapi): the backend lists only those with the grant (the kassa lists read it, BW8j1).
+      const direction = params.get('cashDirection');
+      const listed = direction
+        ? rows.filter(
+            (row) =>
+              (row as Record<string, unknown>)[direction === 'OUT' ? 'cashPay' : 'cashReceive'],
+          )
+        : rows;
       return HttpResponse.json({
-        data: rows,
-        meta: { page: 1, limit: 100, total: rows.length, totalCapped: false },
+        data: listed,
+        meta: { page: 1, limit: 100, total: listed.length, totalCapped: false },
       });
     }),
   );
@@ -222,7 +230,8 @@ describe('BW8c4 flags on the rows and in the pickers', () => {
       within(list)
         .getAllByRole('option')
         .map((item) => item.textContent),
-    ).toEqual(['Bəhruz Abbasov']);
+      // BW8j1: the farm's cash list adds its system users with the grant (`/v1/users/cash-persons`, Q512 a).
+    ).toEqual(['Bəhruz Abbasov', 'Elçin Şəfa', 'Leyla Məmmədova']);
   });
 });
 
