@@ -266,6 +266,24 @@ describe('RS2b create form', () => {
     );
   });
 
+  test('BG1b G-59 (P:16428, P:16553): a women rate of «.», «,» or «..» keeps «Əlavə et» on and saves no women rate', async () => {
+    const { user, name, rate, rateFemale, save } = await openCreate();
+    await type(user, name(), 'QA Tək nöqtə');
+    await type(user, rate(), '25');
+    for (const women of ['.', ',', '..']) {
+      await type(user, rateFemale(), women);
+      expect(save()).toHaveProperty('disabled', false);
+    }
+    await type(user, rateFemale(), '.');
+    await user.click(save());
+    await waitFor(() =>
+      expect(WORKER_CATEGORIES.find((row) => row.name === 'QA Tək nöqtə')).toMatchObject({
+        rate: 2500,
+        rateFemale: null,
+      }),
+    );
+  });
+
   test('WF-9, BF-12 (Q315 a): «Hər N…» with no start day starts today', async () => {
     const { user, table, name, rate, schedule, everyDays, save } = await openCreate();
     await type(user, name(), 'QA Onluq');

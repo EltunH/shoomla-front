@@ -109,8 +109,8 @@ export function WorkerCategoryFormDialog({
     name.trim().length >= NAME_MIN &&
     targetFarm !== null &&
     isAmount(rate) &&
-    // The women's rate is optional: «0» saves the category without one (P:16553 `rtF>0`).
-    (rateFemale === '' || isNumber(rateFemale)) &&
+    // The women's rate is optional and never blocks the save (P:16428): «0» or «.» saves the category without one
+    // (P:16553 `rtF>0`; BG1b G-59).
     (mode !== 'EVERY_N' || (isEveryDays(everyDays) && !startEmpty)) &&
     (mode !== 'WEEKDAYS' || weekdays.length > 0);
 

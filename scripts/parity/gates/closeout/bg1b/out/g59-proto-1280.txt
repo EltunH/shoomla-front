@@ -1,0 +1,20 @@
+G59 women «.» field: "text=.|ph=boşsa kişi qiyməti işlədilir|max=100000|mode=decimal|812x44|13.5px|rgb(226, 232, 240)"
+G59 women «.» save: "Əlavə et|rgb(22, 163, 74)|rgb(255, 255, 255)|pointer|91x39|14px/600|rgb(255, 255, 255)"
+G59 women «.» open after save: false
+G59 women «.» toasts: ["✓","Yadda saxlanıldı","×"]
+G59 women «.» stored: [{"name":"QA Nöqtə .","rate":25,"monthly":false,"farm":"f1"}]
+G59 women «,» field: "text=,|ph=boşsa kişi qiyməti işlədilir|max=100000|mode=decimal|812x44|13.5px|rgb(226, 232, 240)"
+G59 women «,» save: "Əlavə et|rgb(22, 163, 74)|rgb(255, 255, 255)|pointer|91x39|14px/600|rgb(255, 255, 255)"
+G59 women «,» open after save: false
+G59 women «,» toasts: ["✓","Yadda saxlanıldı","×"]
+G59 women «,» stored: [{"name":"QA Nöqtə ,","rate":25,"monthly":false,"farm":"f1"}]
+G59 women «..» field: "text=..|ph=boşsa kişi qiyməti işlədilir|max=100000|mode=decimal|812x44|13.5px|rgb(226, 232, 240)"
+G59 women «..» save: "Əlavə et|rgb(22, 163, 74)|rgb(255, 255, 255)|pointer|91x39|14px/600|rgb(255, 255, 255)"
+G59 women «..» open after save: false
+G59 women «..» toasts: ["✓","Yadda saxlanıldı","×"]
+G59 women «..» stored: [{"name":"QA Nöqtə ..","rate":25,"monthly":false,"farm":"f1"}]
+G59 women «12.» field: "text=12.|ph=boşsa kişi qiyməti işlədilir|max=100000|mode=decimal|812x44|13.5px|rgb(226, 232, 240)"
+G59 women «12.» save: "Əlavə et|rgb(22, 163, 74)|rgb(255, 255, 255)|pointer|91x39|14px/600|rgb(255, 255, 255)"
+G59 women «12.» open after save: false
+G59 women «12.» toasts: ["✓","Yadda saxlanıldı","×"]
+G59 women «12.» stored: [{"name":"QA Nöqtə 12.","rate":25,"rateF":12,"monthly":false,"farm":"f1"}]
