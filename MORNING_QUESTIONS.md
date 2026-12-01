@@ -3072,6 +3072,9 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - a) alış lotları backend marşrutunda, öz lotlar pending marşrutlarda, bir cədvəldə; forma kataloqdan sort seçir
   (sərbəst mətn yox); b) bütün tab pending marşrutlarda.
 - Tövsiyəm: a (qaralamada ayrıca səbəb yazılmayıb; a-da alış lotları real backend marşrutundan gəlir). Built: hələ yox.
+- Built: a (BW8j6, 2026-12-01): alış lotları `GET / POST /v1/finance/lots`, öz lotlar `pending` marşrutda, bir cədvəl
+  tarixə görə; forma məhsulu və sortu kataloq id-si ilə seçir. «Frontend məntiqi əvvəl»: alış lotunun yeri, öz
+  xəbərdarlıq günləri, «Yekunlaşdır» / «Yenidən aç» qalır (`pending`, BR-59); backend göndərmədiyi rəqəm «—».
 - Cavab:
 
 ### Q568 - Önbaxış olmadan maaş pəncərəsində «Ödənildi»
@@ -3587,4 +3590,20 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
   sort cədvəli bir cədvəldə mövsüm sütunu ilə; c) hər ikisi çıxsın, ümumi baxış (BR-64) gələnə qədər «—».
 - Tövsiyəm: a (backend mövsüm üzrə oxuyur; seçim olmadan istifadəçi başqa mövsümün xərcini görə bilmir) [Ehtimal].
   Default: a. Built: a (BW8j5, 2026-12-01).
+- Cavab:
+
+## BW8j6 göndərmələr və lotlar — 2026-12-01
+
+### Q602 - Alış lotunda başqa bağın məhsulu
+
+- Kontekst: prototip «Yeni lot › Alış»da istifadəçinin bütün bağlarındakı məhsul adlarını təklif edir (P:12329; Quba
+  Bağında Şamaxının «Üzüm»ü də). Backend-də alış lotu (`POST /v1/finance/lots`) `productId` istəyir və o «a live,
+  active product of the farm» olmalıdır (openapi `CreateLotRequestDTO`): başqa bağın məhsulu 422 ilə rədd olunur. BW8j6
+  siyahını bu bağın kataloqundakı aktiv və aktiv sortu olan məhsullarla qurub; «Üzüm» Quba-da artıq görünmür (test
+  `registryCatalogRc3Readers` R-3 buna görə dəyişib).
+- a) indiki kimi: yalnız bu bağın kataloqu (başqa məhsul lazımdırsa əvvəl Reyestr › Məhsullar-da əlavə olunur);
+  b) prototip kimi bütün bağların məhsulları; bu bağda olmayan seçiləndə backend həmin məhsulu bu bağa özü əlavə etsin
+  (yeni BR); c) b, amma seçimdən sonra proqram «Reyestrdə əlavə et» təklif edir.
+- Tövsiyəm: a (backend-in qaydasıdır, alınan mal bağın kataloqunda olmalıdır; seçim bir kliklə Reyestrdə əlavə olunur)
+  [Ehtimal]. Default: a. Built: a (BW8j6, 2026-12-01).
 - Cavab:

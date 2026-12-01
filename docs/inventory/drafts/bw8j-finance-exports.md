@@ -1,7 +1,7 @@
 # BW8j - Finance (kassa, records, balances, payments, maya, sales, lots, salaries, Ziyan) and the exports move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20, docs only; no prototype live run for this draft). BW8j1 .. BW8j5 built
-2026-12-01 (see «BW8j1 built» .. «BW8j5 built» under their tables). Every `src/` line
+Status: draft (2026-11-20, docs only; no prototype live run for this draft). BW8j1 .. BW8j6 built
+2026-12-01 (see «BW8j1 built» .. «BW8j6 built» under their tables). Every `src/` line
 number was read on 2026-11-20 from the working tree while BW8c was being built in `src/` (`contractDrift.ts`,
 `finance/schemas.ts`, `finance/types.ts`, `finance/index.ts`, `LotLinks.tsx`, `MayaExplain.tsx`, `ShipmentLinks.tsx`
 uncommitted); grep again before editing. Opening balances (`/finance/opening-balances`) are BW8c2, the payer flags and
@@ -775,6 +775,44 @@ the code before). Contract re-checked at `cdf4568` (`api/openapi.json`): the ope
 | J6-16 | lot card                           | purchase `GET /v1/finance/lots/{id}?farmId`; own `/finance/storage-lots/{id}` (#35 `pending`)                                                                                            | openapi              | J6-16 |
 | J6-17 | the sale form's lot block          | purchase lots `GET /v1/finance/lots?farmId&varietyId&on=<sale day>`; own lots `/storage-lots/options` (#34 `pending`)                                                                    | openapi              | J6-17 |
 | J6-18 | «Bütün bağlar»                     | `farmId=all`; no close / reopen / new                                                                                                                                                    | OQ-2 c               | J6-18 |
+
+**BW8j6 built** (2026-12-01; rows J6-1 .. J6-18 built, tests `src/test/contractBW8j6.test.tsx`, 20 tests, 18 red on the
+code before; J6-8 was green before: the Accountant had no button and the mock refused the old route). Contract re-checked
+at `cdf4568`: no key of this sub-slice changed since `82533ed` except `CreateLotRequestDTO.note` (also `MaxCodePoints(500)`);
+§2 left out that `GET /v1/finance/lots` is a page (`page`, `limit` ≤ 100), that close / reopen / reminder answer the card
+(`ShipmentCardResponseDTO`), that the card / lot of another farm is 404, that the close 422 carries `details.field
+productionCost` and the reminder 422 `days`, and that a void sale is 409 on close and reminder. Voiding the sale of a
+closed shipment (409 STALE_UPDATE `3.8.5-shipment`, `BE:fin-event.service.ts:249`) was built in BW8j4
+(`VoidExpenseDialog.tsx`, mock void path). Owner answers used: Q567 a (purchase lots `GET / POST /v1/finance/lots`, own
+lots pending, one table by date). Owner rule «frontend logic first» (unlike the draft): the load card keeps its cost lines,
+per-kq figures, the Logistika category and the closer's name as pending keys read when sent (BR-61, AN-305; without the
+lines the one production row is `productionCost`, per-kq «—»); party, price and destination come from the sale record
+already read (no second read); the list keeps its tabs, season, search and stats on the pending route, a 404 / 422 is the
+empty list with «—» stats (J6-1). Lots: the status chip and search go to the pending own-lot route and pick the purchase
+rows in the browser (no figure); the count line is the pending route's, over every lot (BR-59), «—» without it; a
+purchase lot row and card read the `LotResponseDTO` (product, sorts, supplier by id; the kq of its one sort, «—» over
+several; the purchase line's ₼/kq as a unit of `price`) and the card's other keys when sent (BR-59); unlike J6-15 a
+purchase lot keeps «Yekunlaşdır» / «Yenidən aç» on the pending routes, which now send `{farmId}` / `{farmId, reason}`
+(D-j2). The lot form names product and sorts by catalogue id: a purchase picks from the farm catalogue (its live products
+with a live sort: `CreateLotRequestDTO.productId` is «a live, active product of the farm», so another orchard's product is
+no longer offered; Q602), an own lot from the pending options (planted sorts by id + the warning days); a purchase posts
+`/v1/finance/lots` with `payMethod` CASH / CREDIT and keeps another party's place and its own warning days as pending body
+keys sent only when set (`location`, `warnDays`, BR-59); the own lot, its preview and options send ids
+(`productId`, `lines[{varietyId, …}]`). The lot preview missing (D-j1) shows «—» and the save goes. Override 3: the sale
+drawer's lot-only sorts come from `GET /v1/finance/lots` by `varietyId` (`lot:{varietyId}`), the preview and the sale
+send that `varietyId` (no `lotVariety` name pair); the mock maps a sort the farm does not grow to its lot block. Mock:
+`/finance/sales/:id/card|close|reopen|reminder` answer the DTO (+ pending keys), with the backend rules (`3.8.5-shipment`
+422 / 409, `3.8.5-shipment-unwatched` for an old record or a product-name sale; the third backend case, a variety sale
+whose season holds no harvest, is not modelled); `/finance/lots` (GET page, `{id}`, POST) over the same lots; the
+own-lot list answers own lots only. Drift: removed 4 (#32, #62, #63, #74), re-tagged pending 8 (#31 BR-61; #33, #34, #35,
+#64, #66, #67 BR-59; #65 BR-08), added pending 2 body (`location`, `warnDays` on `POST /v1/finance/lots`, BR-59). All 12
+draft entries are routes: deleting them cannot turn a test red (the guard passes an unknown route); the 2 new body entries
+went red when deleted (J6-12 pending test: 422 VALIDATION) and green when restored. Flipped tests (same intent):
+`financeShipmentLotRows` and `financeTaraBw3a` (`shipmentCard(id, 'f1')`, `closeShipment(id, 'f1')`),
+`financeRequestButtons` RB-45 (the close path `/v1/finance/sales/{id}/close`); changed intent by the contract (no owner
+answer yet, Q602): `registryCatalogRc3Readers` R-3 (the purchase product list is the orchard's own catalogue, no «Üzüm»
+of Şamaxı). Live run `scripts/parity/s3-bw/bw8j6-app.mjs` at 1280 and 390 (`out/bw8j6-app-*.txt`): every step ran, no
+answer >= 400, no console error, no overflow, no undeclared query or body key.
 
 ### BW8j7 - salaries (16 rows; drift #50 .. #52)
 

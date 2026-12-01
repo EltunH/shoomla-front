@@ -373,7 +373,8 @@ lastMovementDate, schedule {period, nextDue}, openCount}`; and a crew's detail b
   calls (shape your choice; each returns the figures the save would produce, writes nothing):
   finance `/payments/preview`, `/cash-operations/preview`, `/cash-counts/preview`, `/finance/events/preview` (with the
   BR-79 total), `/finance/sales/preview` (per «qayıtmır» tara line `residualValueQepik`, Z-07 b, Q464),
-  `/finance/salaries/preview`, `/finance/storage-lots/preview`, `/finance/write-offs/preview`,
+  `/finance/salaries/preview`, `/finance/storage-lots/preview` (by ids since BW8j6: `productId`,
+  `lines[{varietyId, quantityGram, price?}]`), `/finance/write-offs/preview`,
   `/finance/maya/forecast/preview`; `POST /farm-settings/lock-date/preview` (open items); `POST /work-entries/preview`,
   `POST /work-entries/{id}/complete-preview` (heads, wage split, shortfall, dose, busy machine, fuel, PHI / REI / season);
   `/purchases/preview` (with `advanceAmount`, BR-73), `/stocktakes/preview`, `/stock-transfers/preview`,
@@ -468,6 +469,13 @@ blocked?, stock?, balance?}` for task types, worker categories, varieties, mater
 ### Finance
 
 - **BR-61 Shipments.** The shipment list and its figures; on the card the N5 links, tara lines and lot lines (Y-09, AN-112, AN-171).
+  BW8j6 (2026-12-01): the card, close, reopen and reminder are on `/v1/finance/sales/{id}/…`; the app still calls
+  `GET /v1/finance/shipments?farmId&status=OPEN|CLOSED|ALL&season=<year>&q&limit` (a 404 / 422 shows the empty list with
+  «—» stats) → `{stats{count, revenue, net, completeCount, incompleteCount}, counts{open, closed, all}, seasons[],
+rows[{id (the sale), docNo, businessDate, partyName, product, quantityGram, revenue, fullCost, net, marginPercent,
+closedAt, ageDays, reminderDays, isOverdue}]}`, and reads on `ShipmentCardResponseDTO` when sent: `lines[]` (PRODUCTION
+  / LOT / EXPENSE / TARA rows with amount, share and ₼/kq × 10⁴), `fullPerKgE4`, `revenuePerKgE4`, `netPerKgE4`,
+  `costCategoryId` (the Logistika category «+ Xərc əlavə et» starts with) and `closedByName` (AN-305).
 - **BR-62 Summaries (rest).** `/balances/today` (AN-103; called again since the Q596 b fix after BW8j2, 2026-12-01:
   `GET /v1/balances/today?farmId` `{payables: [{partyId, partyName, partyType, farmId, amount, overdueDays, openCount,
 partyTotal}]}`, the registry parties' debts due today or earlier for «Verəcəyik — bu gün»; the real backend matches
@@ -573,6 +581,18 @@ partyTotal}]}`, the registry parties' debts due today or earlier for «Verəcəy
 
 - **BR-58 Change the business date of a money record.** Old and new date both checked by the period lock (R-52, AN-108). Called as `PATCH /v1/finance/events/{id}/business-date {businessDate}` (pending since BW8j4; a 404 is an error toast).
 - **BR-59 Own-harvest storage lot (N8).** `LotSource` own harvest; close and reopen (Sahib); remainder to Ziyan; expense `lotLinks` (AN-111).
+  BW8j6 (2026-12-01, owner Q567 a): purchase lots use `GET / POST /v1/finance/lots` (+ `/{id}`); the app still calls for
+  the rest (a 404 / 422 lists no own lot and shows «—»): `GET /v1/finance/storage-lots?farmId&status&q` (own-harvest
+  lots, `counts{all, open}` over every lot of the farm, purchase ones included), `GET …/storage-lots/{id}` (own lot
+  card), `GET …/storage-lots/options?farmId` (`{defaultWarnDays, products[{id, varieties[{id}]}]}`, the sorts the farm
+  plants), `POST …/storage-lots {clientUuid, farmId, businessDate, productId, lines[{varietyId, quantityGram}], location
+{kind OWN | EXTERNAL, partyName?}, warnDays, note?, overReason?}`, `POST …/storage-lots/{id}/close {farmId}` and
+  `…/reopen {farmId, reason ≥ 3}` for a lot of either source (Sahib; the remainder to Ziyan and back). On
+  `POST /v1/finance/lots` it sends, only when set, `location {kind: EXTERNAL, partyName}` (another party's place) and
+  `warnDays` (not the orchard default). On `LotResponseDTO` it reads when sent the card's keys: `location`,
+  `quantityGram`, `soldGram`, `remainingGram` (lot totals), `fullCost`, `isComplete`, `costPerKgE4`, `ageDays`,
+  `warnDays`, `isOverdue`, `status`, `costCategoryId`, `remainderValue`, `createdByName`, `createdAt`, `closed`,
+  `reopened[]`, `purchase{docNo, partyName, amount, state, remaining, dueDate}`, `varietyRows[]`, `expenses[]`.
 - **BR-60 Expense line links.** `FinEventLineDTO` object group (AN-120, AN-170), shipment links `gsLinks` (AN-112), lot links `lotLinks` (AN-111). Sent since BW8j4 when filled (owner Q562 b): top-level `objectGroup` (`ALL` or a product id) of a Sərmayə, `shipmentIds[]` / `lotIds[]` of a load or lot cost, and a split line `{objectGroup, amount, varietyId?}` without `parcelId`.
 - **BR-65 Other income.** `CreateFinEventRequestDTO.kind` INCOME («Xidmət / Digər gəlir», AN-97). The list (BW8j3,
   Q560 a): `GET /v1/finance/other-income?farmId` → a page of `FinEventResponseDTO` (income without a product, live
