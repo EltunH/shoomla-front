@@ -88,6 +88,34 @@ describe('G-3 (Q495 a, D20): unit write controls only for a caller who covers ev
   });
 });
 
+describe('G-9: a base category no product uses, typed in «Yeni kateqoriya»', () => {
+  test('P-G9 «Üzüm»: the prototype toast, the modal closes, the list is not filtered (no chip to press)', async () => {
+    const posts = recordRequests('POST', '/v1/product-categories');
+    useFarmScopeStore.setState({ selection: 'f1' });
+    signInAs('sahib@shoomla.az');
+    const { user } = renderApp(ROUTES.registryTab('products'));
+    const table = await screen.findByRole('table');
+    await within(table).findByText('Alma');
+    const strip = screen.getByRole('group', { name: 'Kateqoriyalar' });
+    const rows = within(table).getAllByRole('row').length;
+    await user.click(within(strip).getByRole('button', { name: 'Yeni kateqoriya' }));
+    const dialog = await screen.findByRole('dialog', {
+      name: t('registry.catalog.newTitle.prodcat'),
+    });
+    await user.type(within(dialog).getByLabelText(/Ad/), 'Üzüm');
+    await user.click(within(dialog).getByRole('button', { name: t('common.actions.add') }));
+    expect(await screen.findByText('«Üzüm» kateqoriyası artıq var.')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(within(table).getAllByRole('row')).toHaveLength(rows);
+    expect(
+      within(strip)
+        .getAllByRole('button', { pressed: true })
+        .map((button) => button.textContent),
+    ).toEqual([expect.stringMatching(/^Hamısı · /)]);
+    expect(posts).toHaveLength(0);
+  });
+});
+
 describe('G-1 (Q498 a, Q207 a): a user unit named like a system unit is refused by the app', () => {
   test.each([
     ['Kiloqram', 'kq2', '«Kiloqram» adlı vahid artıq var.'],

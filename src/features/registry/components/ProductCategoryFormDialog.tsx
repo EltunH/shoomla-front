@@ -15,8 +15,11 @@ const NAME_MIN = 2;
 type ProductCategoryFormDialogProps = {
   row: ProductCategory | null;
   onClose: () => void;
-  /** The category the save ended on: an existing one a create picked (Q345 b), or the renamed one. */
-  onPicked?: (category: ProductCategory) => void;
+  /**
+   * The category the save ended on: an existing one a create picked (Q345 b), or the renamed one. False: no chip shows
+   * that category (a base one no product uses), nothing was picked.
+   */
+  onPicked?: (category: ProductCategory) => boolean;
 };
 
 /**
@@ -43,8 +46,16 @@ export function ProductCategoryFormDialog({
   const label = (item: ProductCategory) => productCategoryName(item, t);
 
   const picked = (existing: ProductCategory) => {
-    toast.success(t('registry.catalog.prodcat.existingPicked', { name: label(existing) }));
-    onPicked?.(existing);
+    // No chip to pick (gate BG1a G-9): the prototype's own toast, the list stays as it is (P:16576).
+    const isPicked = onPicked?.(existing) !== false;
+    toast.success(
+      t(
+        isPicked
+          ? 'registry.catalog.prodcat.existingPicked'
+          : 'registry.catalog.prodcat.existingNoChip',
+        { name: label(existing) },
+      ),
+    );
     onClose();
   };
 

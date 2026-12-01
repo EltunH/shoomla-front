@@ -451,17 +451,18 @@ describe('step 7: product categories', () => {
   // BW8b2: resolved Q345 b replaces Q215 a here (a known name picks the existing category, openapi POST).
   test('P-26 (Q345 b): a folded duplicate of a category picks that chip with «… artıq var — o seçildi»; nothing is added', async () => {
     const { user } = await openProducts();
-    for (const [typed, existing] of [
-      ['MEYVƏ', 'Meyvə'],
-      ['SIRF TEST UCUN', 'Sirf test ucun'],
-      ['Üzüm', 'Üzüm'],
+    // Gate BG1a G-9: «Üzüm» (a base category no product uses) has no chip to pick: the prototype's own toast.
+    for (const [typed, existing, key] of [
+      ['MEYVƏ', 'Meyvə', 'existingPicked'],
+      ['SIRF TEST UCUN', 'Sirf test ucun', 'existingPicked'],
+      ['Üzüm', 'Üzüm', 'existingNoChip'],
     ] as const) {
       await user.click(within(strip()).getByRole('button', { name: 'Yeni kateqoriya' }));
       const dialog = await screen.findByRole('dialog', { name: 'Məhsul kateqoriyası' });
       await user.type(within(dialog).getByLabelText(/^Ad/), typed);
       await user.click(within(dialog).getByRole('button', { name: t('common.actions.add') }));
       expect(
-        await screen.findByText(t('registry.catalog.prodcat.existingPicked', { name: existing })),
+        await screen.findByText(t(`registry.catalog.prodcat.${key}`, { name: existing })),
       ).toBeInTheDocument();
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     }

@@ -172,8 +172,13 @@ export function ProductCategoryChips({
         <ProductCategoryFormDialog
           row={null}
           onClose={close}
-          // Q345 b: a known name picks the existing category's chip.
-          onPicked={(category) => onSelect(categoryChipKey(category))}
+          // Q345 b: a known name picks the existing category's chip; one with no chip is not a filter (gate BG1a G-9).
+          onPicked={(category) => {
+            const key = categoryChipKey(category);
+            if (!chips.some((chip) => chip.key === key)) return false;
+            onSelect(key);
+            return true;
+          }}
         />
       )}
       {dialog.kind === 'edit' && (
@@ -183,6 +188,7 @@ export function ProductCategoryChips({
           // A user category's chip is its name: a picked chip follows the rename.
           onPicked={(saved) => {
             if (selected === categoryChipKey(dialog.row)) onSelect(categoryChipKey(saved));
+            return true;
           }}
         />
       )}

@@ -945,7 +945,8 @@
       },
       "prodcat": {
         "namePlaceholder": "məs. Sitrus",
-        "existingPicked": "{{name}} artıq var — o seçildi"
+        "existingPicked": "{{name}} artıq var — o seçildi",
+        "existingNoChip": "«{{name}}» kateqoriyası artıq var."
       },
       "varieties": {
         "columns": {

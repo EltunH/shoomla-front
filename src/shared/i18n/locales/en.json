@@ -945,7 +945,8 @@
       },
       "prodcat": {
         "namePlaceholder": "e.g. Citrus",
-        "existingPicked": "{{name}} already exists — it was selected"
+        "existingPicked": "{{name}} already exists — it was selected",
+        "existingNoChip": "«{{name}}» category already exists."
       },
       "varieties": {
         "columns": {
