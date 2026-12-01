@@ -383,6 +383,15 @@ test('G1-8: a DAILY row without the crew extras: crew «—», the amount is the
   expect(crew.textContent).not.toMatch(/×/);
 });
 
+// Gate BG4 G-18 (P:11051 `wageMain: _allMon ? 'Aylıq maaşlı'`): a day-paid row whose share is 0 has no day-paid worker.
+test('W-G18: a DAILY DTO row with `wageShare` 0 (monthly staff only) reads «Aylıq maaşlı», not «0 ₼»', async () => {
+  answerJournal({ range: [rowDto({ wageShare: 0 })] });
+  await openDefault();
+  const crew = within(await rowOf('Sİ-501')).getAllByRole('cell')[3]!;
+  expect(within(crew).getByText(t('fieldWork.monthlyPaid'))).toBeInTheDocument();
+  expect(crew.textContent).not.toContain(formatMoney(0));
+});
+
 test('G1-9: the mock rows with their extras keep every cell as today', async () => {
   await openCleared();
   const split = within(await rowOf('Sİ-010'));
