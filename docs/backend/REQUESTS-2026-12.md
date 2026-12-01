@@ -542,6 +542,17 @@ partyTotal}]}`, the registry parties' debts due today or earlier for «Verəcəy
   `POST /v1/finance/export` or `GET /v1/exports?type=`, AN-115) with R-63 (no finance export for a role that does not see
   money); stock CSV `type=anbar` (AN-89), field-work journal «fw» (AN-144), monthly tabel as a sheet (AN-164), parties
   (AN-199); kvartal export header with the farm's term and cells «1-ci kvartal» (`parcel-export-csv.helper.ts:12-14,46`).
+  BW8j9 (2026-12-01, owner Q571 b, Q606, rule «frontend logic first»): the kvartal list reads `GET /v1/parcels/export`
+  and saves it under the `Content-Disposition` name. Still sent: every other type on `GET /v1/exports?type=` (`fin`,
+  `maya`, `mayaiz`, `ziyan`, `fw`, `anbar`, and `tabel` with `month`: the monthly sheet, not the day-by-day
+  `/attendance-days/export`); the Ziyan file with the journal's filters `category` (the backend values since BW8j8:
+  PRODUCT, STOCKTAKE, MATERIAL, TREE_LOSS, MACHINERY, INFRASTRUCTURE, OTHER), `q`, `from`, `to`; the row count before
+  every download `GET /v1/exports/preview?type=…` → `{rowCount}`, the CSV routes too (AN-307; a refusal shows «—» and
+  the file still downloads). Kvartal file: the farm's term in its name too (owner Q132 b; the app's name
+  `agri-<term>-siyahisi-<day>.csv`, the backend's `shoomla-kvartallar-<day>.csv`) and `farmId=all` for «Bütün bağlar»
+  (BR-05; today 422, `CatalogueFarmQueryDTO` `@IsUUID`). «Baxır» includes export (Müzakirə 1f) on the code defaults
+  too: the Agronomist's Land READ_ONLY (`rbac-matrix.ts:265`) has no EXPORT, so his kvartal file is 403
+  (`effective-permissions.ts` gives read + export only to a stored VIEW level).
 - **BR-72 Global search.** A search read across modules (AN-25).
 
 ### Registry

@@ -3108,6 +3108,9 @@ slice-lar bu tövsiyələrlə qurulacaq.
   (BW8j qaralaması).
 - a) «—» (AN-307); b) bunun üçün `/exports/preview` çağırılmağa davam edir.
 - Tövsiyəm: a (qaralamada ayrıca səbəb yazılmayıb). Built: hələ yox.
+- Built: b, «frontend məntiqi əvvəl» qaydasına görə (BW8j9, 2026-12-01): «N sətir» izahı qalır və hər tip üçün, kvartal
+  da, `/exports/preview` (pending, BR-09, AN-307) oxunur; backend sayı vermədikdə (404 / 422) izah «— sətir» göstərir və
+  fayl yenə yüklənir. a izahı həmişə «—» edərdi, yəni funksiyanı zəiflədərdi (qayda buna icazə vermir); Q606-ya bax.
 - Cavab:
 
 ### Q571 - «Tabel» faylı
@@ -3116,6 +3119,8 @@ slice-lar bu tövsiyələrlə qurulacaq.
   etdiyi cədvəli yox (AN-164) (BW8j qaralaması).
 - a) backend-in faylı; b) BR-09-a qədər `/exports?type=tabel` (pending) qalır.
 - Tövsiyəm: b (eyni ad altında başqa fayl yanıldardı). Built: hələ yox.
+- Built: b (BW8j9, 2026-12-01): tabel faylı `/exports?type=tabel&month=` (pending, BR-09, AN-164) ilə qalır;
+  `GET /v1/attendance-days/export` çağırılmır.
 - Cavab:
 
 ### Q572 - Mətn limitləri
@@ -3656,4 +3661,19 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
   b) prototip kimi anbar və sahə sətrində də «×» (yalnız jurnaldan çıxır, stok qayıtmır) — backend-ə yeni BR lazımdır.
 - Tövsiyəm: a (b jurnalla anbarı bir-birindən ayırar: stok azalıb, amma itki yazılmayıb görünərdi) [Ehtimal]. Default: a.
   Built: a (BW8j8, 2026-12-01).
+- Cavab:
+
+## BW8j9 İxrac — 2026-12-01
+
+### Q606 - İxrac pəncərəsində «N sətir» izahı (Q570 tövsiyəsindən fərqli quruldu)
+
+- Kontekst: backend kvartal siyahısını özü CSV kimi verir (`GET /v1/parcels/export`), amma faylın neçə sətir olacağını
+  əvvəlcədən deyən marşrut yoxdur (AN-307). Q570-in tövsiyəsi «—» idi (a); «frontend məntiqi əvvəl» qaydası (2026-11-30)
+  funksiyanı zəiflətməyi qadağan etdiyinə görə BW8j9 b qurdu: say hər tip üçün `/exports/preview` (pending, BR-09)
+  ilə oxunur; backend rədd edəndə izah «— sətir» olur və «İxrac et» yenə işləyir (əvvəl səhv qutusu çıxır, düymə bağlı
+  qalırdı).
+- a) indiki kimi: say gözlənilən marşrutdan, rədd olunanda «—», fayl yüklənir; b) Q570 a: backend CSV-si olan tiplərdə
+  (kvartal) say heç oxunmur, həmişə «—».
+- Tövsiyəm: a (qayda ilə uyğundur; real backend-də də fayl bloklanmır) [Ehtimal]. Default: a.
+  Built: a (BW8j9, 2026-12-01).
 - Cavab:

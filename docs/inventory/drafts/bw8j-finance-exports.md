@@ -1,7 +1,7 @@
 # BW8j - Finance (kassa, records, balances, payments, maya, sales, lots, salaries, Ziyan) and the exports move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20, docs only; no prototype live run for this draft). BW8j1 .. BW8j7 built
-2026-12-01 (see «BW8j1 built» .. «BW8j7 built» under their tables). Every `src/` line
+Status: draft (2026-11-20, docs only; no prototype live run for this draft). BW8j1 .. BW8j9 built
+2026-12-01 (see «BW8j1 built» .. «BW8j9 built» under their tables; «Group BW8j closed» after the J9 table). Every `src/` line
 number was read on 2026-11-20 from the working tree while BW8c was being built in `src/` (`contractDrift.ts`,
 `finance/schemas.ts`, `finance/types.ts`, `finance/index.ts`, `LotLinks.tsx`, `MayaExplain.tsx`, `ShipmentLinks.tsx`
 uncommitted); grep again before editing. Opening balances (`/finance/opening-balances`) are BW8c2, the payer flags and
@@ -959,6 +959,64 @@ damage-entries POST), `financeZiyanField` (a reason; G-2 / G-3 no × on a field 
 | J9-13 | Viewer exports «fin»                             | allowed (FINANCE READ_EXPORT); Operator never sees it                                                                                | `rbac-matrix.ts:335`; Müzakirə 1f  | J9-13 |
 | J9-14 | a 404 / network error on a file                  | error toast; the drawer stays open                                                                                                   | Q494 a                             | J9-14 |
 | J9-15 | double click «Yüklə»                             | one request                                                                                                                          | owner 2026-11-09                   | J9-15 |
+
+**BW8j9 built** (2026-12-01; rows J9-1 .. J9-15 built, tests `src/test/contractBW8j9.test.tsx`, 15 tests, 9 red on the
+code before; J9-1, J9-5, J9-7, J9-9, J9-12 and J9-13 (unchanged behaviour: the type lists, the tabel and Ziyan routes,
+the «tezliklə» types, the Operator's 403, the Baxış's «fin» file) were green before). Contract re-checked at `cdf4568`
+(openapi and `BE:src/modules/land/controllers/parcel.controller.ts:53-66`, `…/tenure/controllers/lease-register.controller.ts`,
+`…/field-work/controllers/attendance-day.controller.ts`, `BE:src/common/helper/cors.helper.ts`): the backend builds three
+CSV files only (`/v1/parcels/export?farmId`, `/v1/tenure/lease-register/export?farmId&status`,
+`/v1/attendance-days/export?farmId&month`), each `text/csv; charset=utf-8` with `attachment; filename="…"`; CORS exposes
+`Content-Disposition` and `Retry-After`; the parcel file is `shoomla-kvartallar-<day>.csv` with a fixed «Kvartal»
+header (no farm term) and its `farmId` is `@IsUUID` (no `all`); the lease register refuses a role without money (R-63,
+`lease-register.service.ts:38-45`); «Baxır» includes export only for a stored VIEW level (`effective-permissions.ts`),
+so the Agronomist's code-default Land READ_ONLY (`rbac-matrix.ts:265`) has no EXPORT. Changes against the draft rows:
+J9-4 is Q606 a (the count stays from the pending preview, owner rule «frontend logic first») instead of Q570 a; J9-9
+holds for the Operator (no Bağlar read); the Agronomist keeps the kvartal type (Müzakirə 1f) and gets a 403 from the
+real backend (BR-09 line); J9-11 `farmId=all` is a 422 on the real backend (BR-05 / BR-09 line). The app has no lease
+register screen, so its export is n-a. Owner answers used: Q571 b (tabel stays on `/exports?type=tabel&month=`), Q570
+built b by the rule (Q606, default a), Q131 b. Built per row: J9-1 the type lists unchanged; J9-2 / J9-3 / J9-8
+`exportsApi.file('kvartal')` reads `GET /v1/parcels/export?farmId` through `apiFile` (`src/shared/api/apiClient.ts`,
+beside `apiRequest`: the same `respond` with the bearer, one refresh-and-retry on 401, `ApiError` from the envelope on a
+4xx) and saves the bytes as sent (BOM, «;», CRLF) under the `Content-Disposition` name (`saveText` takes the bytes);
+J9-4 the hint reads `/exports/preview`, a refused count shows «— sətir» (`exports.hintUnknown`, az + en) and «İxrac et»
+is on once the count settles (D-j1; the drawer's error box went); J9-5 / J9-6 / J9-12 the other types and their filters
+on `/exports?type=` (pending); J9-7 audit / cilame «tezliklə» as before; J9-10 the fee column by `seesMoney`; J9-11
+`farmId=all`; J9-14 a 404 / network error is the error toast, the drawer stays; J9-15 one request (`useInFlight`).
+Mock: `GET /v1/parcels/export` answers `text/csv` with `Content-Disposition` (rows and name as the frontend file, owner
+Q132 b), Bağlar readers only (403 `FORBIDDEN_SCOPE` otherwise); the export handlers now sit before the land handlers.
+Drift: re-tagged pending 2 (#8 `GET /v1/exports`, #9 `GET /v1/exports/preview`, both route entries: they cannot go red,
+the guard passes an unknown route through; the J9-6 test went red on their `BW8j` tag), removed 0, added 0. Flipped
+test (same intent): `landKvartalExport` B-15 (one file request on a double click, now on `/parcels/export`). Live run
+`scripts/parity/s3-bw/bw8j9-app.mjs` at 1280 and 390 (`out/bw8j9-app-*.txt`).
+
+**Group BW8j closed** (2026-12-01). Drift entries tagged `BW8j`: 74 at the group start (`953400f4~1`; the draft's 75
+less #72, removed by BW8d5) → 0 now; every entry of `contractDrift.ts` is `pending` (149), 52 of them name a BW8j
+sub-slice. What stays pending (the backend's answer removes it): the form previews (BR-08), the exports and their counts
+(BR-09), own-harvest storage lots (BR-59), summaries, «Bu gün», inter-farm and the kassa total (BR-62), list filters,
+names and record states (BR-63), the Maya overview and explain filters (BR-64), other income (BR-65), the Ziyan value
+and search (BR-66), the date fix (BR-58), the expense links (BR-60), the shipment list (BR-61), the crew rows (BR-78),
+the field-material loss (BR-41). BRs this group extended (one line each, from the sub-slice docs commits):
+
+- BR-08 previews: BW8j6 (the storage-lot preview by ids); 8 pending preview entries name a BW8j sub-slice (D-j1).
+- BR-09 exports: BW8j9 (other types, the Ziyan filters, the counts, the kvartal term and `farmId=all`, export on code-default reads).
+- BR-41 field material: BW8j8 (a kvartal's field-material loss on the pending write-offs route).
+- BR-50 tara deposit in the kassa: BW8j1.
+- BR-53 sale and tara: BW8j4.
+- BR-58 date fix: BW8j4.
+- BR-59 own-harvest lots: BW8j6.
+- BR-60 expense links: BW8j4.
+- BR-61 shipment list and card lines: BW8j6.
+- BR-62 summaries: BW8j1, BW8j2, BW8j3.
+- BR-63 list filters and names: BW8j1, BW8j3.
+- BR-64 Maya: BW8j5.
+- BR-65 other income: BW8j3.
+- BR-66 Ziyan: BW8j8.
+- BR-67 beh and reminder: BW8j4.
+- BR-68 cash count void: BW8j1.
+- BR-69b salary month figures: BW8j7.
+- BR-78 crew rows: BW8j2.
+- BR-79 split amount: BW8j4.
 
 Rows: J1 20, J2 19, J3 20, J4 20, J5 19, J6 18, J7 16, J8 17, J9 15 = 164.
 
