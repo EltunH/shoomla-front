@@ -5844,6 +5844,27 @@ export const financeHandlers = [
     });
   }),
 
+  // Pending `GET /v1/balances/today` (owner Q596 b, BR-62, AN-103): the registry parties' debts due today or earlier,
+  // one row per party and farm (the crews and employees are `/finance/payroll-today`'s). NOT IN BACKEND YET.
+  http.get(`${v1}/balances/today`, async ({ request }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    return ok({
+      payables: dueRows(partyBalanceRows(scoped.map((farm) => farm.id)), -1).map((row) => ({
+        partyId: row.partyId,
+        partyName: row.partyName,
+        partyType: row.partyType,
+        farmId: row.farmId,
+        amount: row.amount,
+        overdueDays: row.overdueDays,
+        openCount: row.openCount,
+        partyTotal: row.partyTotal,
+      })),
+    });
+  }),
+
   // openapi `GET /v1/finance/salaries/pending` (BW8j2 «Bu gün»): the months whose salaries are not booked, by farm.
   http.get(`${v1}/finance/salaries/pending`, async ({ request }) => {
     const denied = await guard(request, READERS);

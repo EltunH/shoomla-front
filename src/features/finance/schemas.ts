@@ -544,6 +544,27 @@ export const payrollTodaySchema = z.object({
 });
 export type PayrollToday = z.infer<typeof payrollTodaySchema>;
 
+/**
+ * Pending `GET /v1/balances/today?farmId` (owner Q596 b, BR-62, AN-103): what the farm owes the registry parties
+ * (suppliers, landowners) due today or earlier, one row per party and farm, with the party's whole debt. NOT IN
+ * BACKEND YET: a 404 / 422 lists none.
+ */
+export const partyDuesSchema = z.object({
+  payables: z.array(
+    z.object({
+      partyId: z.string(),
+      partyName: z.string(),
+      partyType: balancePartyTypeSchema,
+      farmId: z.string(),
+      amount: z.number().int(),
+      /** 0 = due today. */
+      overdueDays: z.number().int(),
+      openCount: z.number().int(),
+      partyTotal: z.number().int(),
+    }),
+  ),
+});
+
 /** `GET /v1/finance/salaries/pending` row (openapi `SalaryPendingResponseDTO`): a month's salaries not yet booked. */
 export const salaryPendingSchema = z.object({
   farmId: z.string(),

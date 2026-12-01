@@ -661,6 +661,12 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'the ÖD chips sum strip (BW8j1, AN-105; a 404 shows «—»): BR-63',
   },
   {
+    op: 'GET /v1/balances/today',
+    kind: 'route',
+    slice: 'pending',
+    note: 'the parties’ dues in «Verəcəyik — bu gün» (owner Q596 b; a 404 / 422 lists none): BR-62',
+  },
+  {
     op: 'GET /v1/balances/wages/categories',
     kind: 'route',
     slice: 'pending',

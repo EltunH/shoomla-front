@@ -1,0 +1,8 @@
+Quba rows: ["Oktyabr 2026 maaşları · 2 işçi Maaş · təsdiq gözləyir gecikib 30 gün hesaba düşməyib — əvvəl təsdiq 1 600 ₼ Təsdiqlə","Noyabr 2026 maaşları · 2 işçi Maaş · təsdiq gözləyir bu gün hesaba düşməyib — əvvəl təsdiq 1 600 ₼ Təsdiqlə","Ümumi ödəniş qrafiki İşçi / briqada gecikib 60 gün 9 qeyd 535 ₼","Qonaqkənddən İşçi / briqada gecikib 37 gün 2 qeyd 100 ₼ Ödə","AgroKimya MMC Təchizatçı gecikib 16 gün 1 qeyd · cəmi borc 6 390 ₼ 250 ₼ Ödə"]
+Quba calls: []
+Quba bad: []
+Quba overflow: false
+all farms rows: ["Oktyabr 2026 maaşları · 2 işçi Maaş · təsdiq gözləyir gecikib 30 gün Quba Bağı · hesaba düşməyib — əvvəl təsdiq 1 600 ₼","Noyabr 2026 maaşları · 2 işçi Maaş · təsdiq gözləyir bu gün Quba Bağı · hesaba düşməyib — əvvəl təsdiq 1 600 ₼","Ümumi ödəniş qrafiki İşçi / briqada gecikib 60 gün Quba Bağı · 9 qeyd 535 ₼","Qonaqkənddən İşçi / briqada gecikib 37 gün Quba Bağı · 2 qeyd 100 ₼","Ümumi ödəniş qrafiki İşçi / briqada gecikib 32 gün Şamaxı Bağı · 1 qeyd 60 ₼","AgroKimya MMC Təchizatçı gecikib 16 gün Quba Bağı · 1 qeyd · cəmi borc 6 390 ₼ 250 ₼"]
+all farms calls: ["GET /v1/finance/payroll-today ?farmId=all","GET /v1/balances/nisye ?farmId=all&page=1&limit=100","GET /v1/finance/salaries/pending ?farmId=all&dueOnly=true&page=1&limit=100","GET /v1/balances/today ?farmId=all"]
+all farms bad: []
+all farms overflow: false

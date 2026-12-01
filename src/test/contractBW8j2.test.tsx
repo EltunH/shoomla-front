@@ -408,7 +408,8 @@ describe('BW8j2 Bu gün and the cards', () => {
     expect(credit).toHaveTextContent(money(150_000));
     expect(credit).toHaveTextContent('GS-002');
     expect(collect.queryByText(money(99_000))).toBeNull();
-    expect(legacy).toEqual([]);
+    // Owner Q596 b: the pending party-dues read is called again (BR-62).
+    expect(queryOf(legacy.at(-1))).toEqual({ farmId: 'f1' });
     expect(queryOf(payroll.at(-1))).toEqual({ farmId: 'f1' });
     expect(queryOf(pending.at(-1))).toMatchObject({ farmId: 'f1', dueOnly: 'true' });
     expect(queryOf(nisyeReads.at(-1))).toEqual({ farmId: 'f1', page: '1', limit: '100' });
@@ -427,6 +428,66 @@ describe('BW8j2 Bu gün and the cards', () => {
     server.use(http.get(`${v1}/balances/summary`, () => refuse(404, 'NOT_FOUND')));
     await openCash();
     await waitFor(() => expect(sectionCard(t('finance.balances.today'))).toHaveTextContent('—'));
+  });
+
+  // Owner Q596 b (frontend logic first): the parties' dues stay in «Verəcəyik — bu gün» from the pending
+  // `GET /v1/balances/today` (BR-62); the real backend matches it as `/balances/{partyId}` (422) or lacks it (404):
+  // no party rows, no error, the payroll rows stay.
+  test('Q596 b', async () => {
+    const legacy = recordRequests('GET', /\/v1\/balances\/today$/);
+    expectPending(/BR-62/, 'GET /v1/balances/today');
+    server.use(
+      http.get(`${v1}/balances/today`, () =>
+        HttpResponse.json({
+          data: {
+            payables: [
+              {
+                partyId: 'pty-s-01',
+                partyName: 'AgroKimya MMC',
+                partyType: 'SUPPLIER',
+                farmId: 'f1',
+                amount: 64_000,
+                overdueDays: 16,
+                openCount: 2,
+                partyTotal: 640_000,
+              },
+            ],
+          },
+        }),
+      ),
+    );
+    const { user } = await openCash();
+    const payCard = async () =>
+      within(
+        (await screen.findByRole('heading', { name: t('finance.balances.payToday') })).closest(
+          'section',
+        )!,
+      );
+    const pay = await payCard();
+    const row = (await pay.findByText('AgroKimya MMC')).parentElement!.parentElement!;
+    expect(row).toHaveTextContent(money(64_000));
+    expect(row).toHaveTextContent(t('finance.balances.late', { count: 16 }));
+    expect(row).toHaveTextContent(t('finance.balances.records', { count: 2 }));
+    expect(row).toHaveTextContent(t('finance.balances.partyOwes', { amount: money(640_000) }));
+    expect(queryOf(legacy.at(-1))).toEqual({ farmId: 'f1' });
+    await user.click(
+      within(row).getByRole('button', {
+        name: t('finance.payment.titleOut', { party: 'AgroKimya MMC' }),
+      }),
+    );
+    expect(await payDialog(t('finance.payment.titleOut', { party: 'AgroKimya MMC' }))).toBeTruthy();
+    cleanup();
+
+    for (const answer of [() => refuse(422, 'VALIDATION'), () => refuse(404, 'NOT_FOUND')]) {
+      server.use(http.get(`${v1}/balances/today`, answer));
+      await openCash();
+      const card = await payCard();
+      // The payroll rows of the mock still show; the party rows are none, and no error replaces the card.
+      expect(await card.findByText(t('finance.balances.generalSchedule'))).toBeVisible();
+      expect(card.queryByText('AgroKimya MMC')).toBeNull();
+      expect(screen.queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
+      cleanup();
+    }
   });
 });
 

@@ -464,7 +464,10 @@ blocked?, stock?, balance?}` for task types, worker categories, varieties, mater
 ### Finance
 
 - **BR-61 Shipments.** The shipment list and its figures; on the card the N5 links, tara lines and lot lines (Y-09, AN-112, AN-171).
-- **BR-62 Summaries (rest).** `/balances/today` (AN-103); balances summary with aging and filters (AN-104); finance and
+- **BR-62 Summaries (rest).** `/balances/today` (AN-103; called again since the Q596 b fix after BW8j2, 2026-12-01:
+  `GET /v1/balances/today?farmId` `{payables: [{partyId, partyName, partyType, farmId, amount, overdueDays, openCount,
+partyTotal}]}`, the registry parties' debts due today or earlier for «Verəcəyik — bu gün»; the real backend matches
+  it as `/balances/{partyId}` and answers 422, the app lists no party rows); balances summary with aging and filters (AN-104); finance and
   capex summaries (AN-94); BW8j2: the section totals, the «+N tərəf · X» rest and the date range sum of the balance
   lists (Q555 a shows «—»), the due day and days late of what the farm owes a party (`DebtCoverResponseDTO` has no
   `dueDate`; Q596), the party detail's sales total, payments in and last movement (AN-104); inter-farm balances per pair (AN-102, `GET /v1/inter-farm` called since BW8j1). No longer

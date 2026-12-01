@@ -3494,6 +3494,9 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - Tövsiyəm: b (qayda funksiyanı gizlətməməyi deyir; mock-da sətirlər qalır, real backend-də 404 → «—»)
   [Ehtimal]. Default: a (Q557 a necə yazılıb).
 - Built: a (BW8j2, 2026-12-01)
+- Built: b (fix after BW8j2, 2026-12-01) — «Verəcəyik — bu gün» tərəflərin (təchizatçı, torpaq sahibi) bu gün və ya
+  gecikmiş borclarını `GET /v1/balances/today` oxumasından göstərir (`pending`, BR-62); real backend 404 / 422 verəndə
+  tərəf sətri yoxdur, kartın cəmi «—» (xülasə BR-62), maaş və briqada sətirləri qalır.
 - Cavab:
 
 ### Q597 - «Bu gün»də ümumi qrafikli briqadaların «Ödə»si

@@ -20,6 +20,7 @@ import {
   openCreditSchema,
   partyBalanceDetailSchema,
   partyBalanceRowSchema,
+  partyDuesSchema,
   payrollTodaySchema,
   salaryPendingSchema,
   wageDebtSchema,
@@ -491,11 +492,12 @@ export const financeApi = {
     }),
   /**
    * «Bu gün» (owner Q557 a): the wages and salaries due by the farm's today (`/finance/payroll-today`), the open credits
-   * due today or late (`/balances/nisye`) and the salary months not booked yet (`/finance/salaries/pending`).
+   * due today or late (`/balances/nisye`), the salary months not booked yet (`/finance/salaries/pending`) and the
+   * parties' dues (pending `/balances/today`, owner Q596 b, BR-62; a 404 / 422 lists none).
    */
   today: async (farmId: FarmScope, signal?: AbortSignal) => {
     const scope = farmScopeQuery(farmId);
-    const [payroll, credits, salaries] = await Promise.all([
+    const [payroll, credits, salaries, parties] = await Promise.all([
       apiRequest('/finance/payroll-today', payrollTodaySchema, {
         query: scope satisfies ApiQuery<'/v1/finance/payroll-today', 'get'>,
         ...signalOption(signal),
@@ -507,11 +509,19 @@ export const financeApi = {
         { ...scope, dueOnly: 'true' },
         signal,
       ),
+      apiRequest('/balances/today', partyDuesSchema, {
+        query: scope,
+        ...signalOption(signal),
+      }).catch((error: unknown) => {
+        if (isMissingRead(error)) return { payables: [] };
+        throw error;
+      }),
     ]);
     return {
       payroll,
       credits: credits.filter((item) => item.dueToday || item.overdueDays !== null),
       salaries,
+      parties: parties.payables,
     };
   },
   /**

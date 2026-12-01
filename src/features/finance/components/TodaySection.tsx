@@ -16,7 +16,8 @@ import { SalaryDialog } from './SalaryDialog';
 /**
  * «Bu gün» (FINANCE_SPEC 2.3 item 2, P:2026-2070; owner Q557 a): what is due by the farm's today, as the backend lists
  * it. «Verəcəyik»: the salary months not booked yet (`/finance/salaries/pending?dueOnly`, audit F-2, they open the
- * salary modal), the crews' wages per pay schedule and the monthly employees (`/finance/payroll-today`). «Alacağıq»: the
+ * salary modal), the crews' wages per pay schedule and the monthly employees (`/finance/payroll-today`), the parties'
+ * dues (pending `/balances/today`, owner Q596 b, BR-62). «Alacağıq»: the
  * open credits due today or late, record by record (`/balances/nisye`). The card sums are the pending summary's (BR-62).
  */
 export function TodaySection({
@@ -35,7 +36,7 @@ export function TodaySection({
   const [payee, setPayee] = useState<PaymentPayee | null>(null);
   if (today.isError) return <ErrorState error={today.error} onRetry={() => void today.refetch()} />;
   if (!today.data) return <ListSkeleton rows={3} />;
-  const { payroll, credits, salaries } = today.data;
+  const { payroll, credits, salaries, parties } = today.data;
   // The farm is named under «Bütün bağlar» only.
   const farmOf = (id: string) =>
     farmId === null ? (farms.find((farm) => farm.id === id)?.name ?? null) : null;
@@ -51,7 +52,9 @@ export function TodaySection({
           totalClass="text-danger"
           note={t('finance.balances.payTodayNote')}
           total={totals?.payable ?? null}
-          isEmpty={salaries.length + payroll.wages.length + payroll.employees.length === 0}
+          isEmpty={
+            salaries.length + payroll.wages.length + payroll.employees.length + parties.length === 0
+          }
         >
           {salaries.map((group) => (
             // P:2074-2081: amber row, before the debts.
@@ -144,6 +147,34 @@ export function TodaySection({
               </DueRow>
             );
           })}
+          {/* The parties' dues (owner Q596 b, pending BR-62, P:9244-9258): none when the backend lacks the read. */}
+          {parties.map((row) => (
+            <DueRow
+              key={`${row.partyId}-${row.farmId}`}
+              name={row.partyName}
+              type={row.partyType}
+              overdueDays={row.overdueDays}
+              sub={sub(
+                farmOf(row.farmId),
+                t('finance.balances.records', { count: row.openCount }),
+                row.partyTotal > row.amount
+                  ? t('finance.balances.partyOwes', { amount: formatMoney(row.partyTotal) })
+                  : null,
+              )}
+              amount={row.amount}
+            >
+              <PayButton
+                payee={{
+                  partyId: row.partyId,
+                  partyName: row.partyName,
+                  partyType: row.partyType,
+                  farmId: row.farmId,
+                  direction: 'OUT',
+                  open: row.partyTotal,
+                }}
+              />
+            </DueRow>
+          ))}
         </DueCard>
         <DueCard
           icon={ArrowDownLeft}
