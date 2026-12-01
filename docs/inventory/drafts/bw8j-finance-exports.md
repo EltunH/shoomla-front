@@ -1,7 +1,7 @@
 # BW8j - Finance (kassa, records, balances, payments, maya, sales, lots, salaries, Ziyan) and the exports move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20, docs only; no prototype live run for this draft). BW8j1, BW8j2 and BW8j3 built 2026-12-01
-(see «BW8j1 built», «BW8j2 built» and «BW8j3 built» under their tables). Every `src/` line
+Status: draft (2026-11-20, docs only; no prototype live run for this draft). BW8j1, BW8j2, BW8j3 and BW8j4 built
+2026-12-01 (see «BW8j1 built» .. «BW8j4 built» under their tables). Every `src/` line
 number was read on 2026-11-20 from the working tree while BW8c was being built in `src/` (`contractDrift.ts`,
 `finance/schemas.ts`, `finance/types.ts`, `finance/index.ts`, `LotLinks.tsx`, `MayaExplain.tsx`, `ShipmentLinks.tsx`
 uncommitted); grep again before editing. Opening balances (`/finance/opening-balances`) are BW8c2, the payer flags and
@@ -648,6 +648,58 @@ mock 302,6 / 320 KB gzip.
 | J4-18 | change a record's date                                | `PATCH …/business-date` still called (#39 `pending`, BR-58); 404 → error toast                                                                                                                                   | AN-108                 | J4-18 |
 | J4-19 | void a paid sale whose cash is spent; a closed load   | 409 OVERDRAFT → text; 409 `3.8.5-shipment` → «göndərmə bağlıdır» text                                                                                                                                            | openapi cancel / close | J4-19 |
 | J4-20 | double click «Yadda saxla»; retry after a lost answer | one POST; the retry carries the same `clientUuid`, one record                                                                                                                                                    | owner 2026-11-09; BW8b | J4-20 |
+
+**BW8j4 built** (2026-12-01; rows J4-1 .. J4-20, drift #39, #44 .. #47, #49, #53 .. #61; contract `cdf4568`). Contract
+re-check: the request and answer DTOs of the rows (`CreateFinEventRequestDTO`, `FinEventLineDTO`, `WorkRowRangeDTO`,
+`CreateSaleRequestDTO`, `SaleLotTakeDTO`, `VoidFinanceRequestDTO`, `VoidPurchaseRequestDTO`,
+`SetShipmentReminderRequestDTO`, `CreatePaymentRequestDTO`, `CreateTaraPartyMoveRequestDTO`, `FinEventResponseDTO`,
+`PurchaseResponseDTO`) dump equal at `82533ed` and `cdf4568` (scratchpad `j4dto.py`, diff empty). Behaviour changed in BE
+code between them: audit F-09 (`BE:src/common/guards/farm-scope.guard.ts`, `@AllowsArchivedFarm`): an archived farm takes
+settlement writes only (422 `F09-1` else); the event cancel (`fin-event.controller.ts:74`) and the purchase void
+(`purchase.controller.ts:64`) are settlement, the event create, the sale create and the reminder are not. The app already
+hides the record writes on an archived farm and keeps the × there (`finance/permissions.ts:19-31`, owner decision 6a): no
+change. `SUMMED_AMOUNT_MAX` (100 000 000 000 qəpik, `BE:src/common/constant/money.constant.ts:8`) caps purchases, fuel,
+work wages and damage `value`; no finance event or sale check uses it (grep `aboveSummedAmount`). The closed-shipment void
+refusal is 409 `STALE_UPDATE` rule `3.8.5-shipment` (`BEf:services/fin-event.service.ts:246-249`). Owner decisions built
+(overrides of the rows, «frontend logic first»): Q561 re-decided b (J4-3: no typed «Cəmi»; a split sends the preview's
+total as `amount`, without the preview `amount` is left out, BR-79; the mock sums the lines), Q562 b (J4-4 / J4-5: the
+Sərmayə `objectGroup`, the load / lot links `shipmentIds`, `lotIds` and a split line's `objectGroup` are sent when filled,
+BR-60), Q563 b (J4-12 / J4-13: `advance {amount, receivedById}` and `shipReminderDays` inside the sale, no second write;
+on a credit sale the receiver goes with the beh, no top-level `receivedById`), Q564 b (J4-14: `taraLines` inside the
+sale, no `/v1/tara-moves/sales`). Built per row: J4-1 the expense body from `ApiBody<'/v1/finance/events'>` (+ the
+pending keys), the answer `FinEventResponseDTO` (`finEventSchema`); J4-2 the rows «1-15, 20» parsed to
+`[{fromRow, toRow}]`, «15-1», «a» or row 0 is the line's «Cərgə intervalı xətalıdır» and no save (`rowRangesOf`,
+`ExpenseDrawer.tsx`); J4-6 / J4-15 D-j1: a failed preview is «—» (kassa, «CƏMİ», «Məbləğ»), no error box, the save goes;
+409 OVERDRAFT keeps the saved-overdraft text; a 422 `lateReason` (R-07f) marks «Qeyd» and the next save sends
+`lateReason`; J4-7 .. J4-11 the sale body from `ApiBody<'/v1/finance/sales'>`: `saleType`, `destCountry` /
+`destMarket`, `lotTakes` (only with «Lotdan»; «Öz yığımı» sends none), a lot-only sort by its catalogue id (joined by
+name and product from `GET /v1/varieties`; `useVarietiesQuery` now exported by plantings), no `isExport`, `dest`,
+`lotTake`, `lotSource`, `lotVariety`; the preview body (pending BR-08) keeps its own shape; J4-16 the other income stays
+on `POST /finance/other-income` (pending BR-65), a 404 is the toast «… hələ backend-də yazılmır»; J4-17 the voids send
+`{farmId: row.farmId, reason}`; J4-18 the date fix unchanged (pending BR-58); J4-19 a 409 `3.8.5-shipment` is the toast
+«Göndərmə bağlıdır …»; J4-20 held (one POST, the same `clientUuid` on the retry). Deviations: J4-3, J4-4, J4-5, J4-12,
+J4-13, J4-14 follow the owner's b answers, not the rows' a; J4-17 «a work row → the backend's 422 shown»: a work row
+has no × since BW8j3 (voided at its work line); J4-10 the late-due reason and the PHI reason still come from the preview
+only (new Q600, default b as built). Mock: `POST /finance/events` reads `rowRanges` objects (every range checked, R-05),
+`amount` optional with lines, answers `FinEventResponseDTO` (`recordDto`, also on a repeat); `POST /finance/sales`
+parses the sale DTO + pending keys (`saleBody`, mapped onto the income checks by `saleData`), refusals name `destCountry`
+/ `lotTakes`; cancel and purchase void need `farmId` (another farm 404), the void of a closed load's sale 409
+`3.8.5-shipment`, the answers `FinEventResponseDTO` (+ `taraReceiptId`) and `PurchaseResponseDTO`. Tests
+`src/test/contractBW8j4.test.tsx` (23: the 20 rows, J4-6 as one test with its three refusals, J4-11 in three, the drift
+check); first run on the old code 22 of 23 red (held: J4-20). Drift: deleted first, the guard refused 33 existing tests
+in 7 files (`finance` 9, `financeShipmentLotRows` 9, `financeIncomeLotTake` 7, `financeIncomeTaraFc2` 3,
+`financeTaraBw3a` 2, `financeRequestButtons` 2, `financeIncomeStock` 1); the route entries #39, #47, #49, #61 cannot go
+red. Removed 5: #54 `dest`, #55 `isExport`, #56 `lotSource`, #57 `lotTake`, #58 `lotVariety` (body); re-tagged `pending`
+10: #44 `lotIds`, #45 `objectGroup`, #46 `shipmentIds` (body, BR-60), #53 `advance`, #59 `shipReminderDays` (body,
+BR-67), #60 `taraLines` (body, BR-53), #47 `/finance/events/preview`, #61 `/finance/sales/preview` (route, BR-08), #49
+`POST /finance/other-income` (route, BR-65), #39 `PATCH …/business-date` (route, BR-58). The guard does not see the
+left-out `amount` (no body `required` check) nor the nested `lines[].objectGroup`. Flipped tests (same intent):
+`finance.test` (void bodies with `farmId`, the split's `rowRanges` objects, sale bodies with `saleType`, the beh
+`{amount, receivedById}`), `financeExpenseGroups` I-13 (a group line's rows as objects), `financeIncomeLotTake`
+(`saleType`, `lotTakes`, the refusal field `lotTakes`, a lot-only sort by `varietyId`, the purchase lot's sort added to
+the catalogue), `financeIncomeStock` I-14, `financeIncomeTaraFc2`, `financeShipmentLotRows` (`saleType`, `lotTakes`, no
+`lotSource`). Live run `scripts/parity/s3-bw/bw8j4-app.mjs` at 1280 and 390 (`out/bw8j4-app-*.txt`): every step ran, no
+answer >= 400, no console error, no overflow, no undeclared body key.
 
 ### BW8j5 - maya, income summary, product balance, forecast (19 rows; drift #20 .. #30, #48, #73)
 

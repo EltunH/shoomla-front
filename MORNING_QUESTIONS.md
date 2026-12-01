@@ -3003,6 +3003,8 @@ slice-lar bu tövsiyələrlə qurulacaq.
   çıxarıb sətirləri özünün toplamasını istəyir; b) bölmə önbaxış gələnə qədər «tezliklə».
 - Tövsiyəm: a (cəmi istifadəçi yazır, proqram heç nə toplamır, Q455 a pozulmur). Built: hələ yox.
 - Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — bölünmüş xərcin cəmi backend-dən (önbaxış və ya sətirlərin cəmi), gələnə qədər «—»; əl ilə «Cəmi» sahəsi yox; yeni BR-79.
+- Built: b (BW8j4, 2026-12-01) — önbaxış cəmi verəndə `amount` odur; önbaxış yoxdursa (404) «CƏMİ —», saxlama açıqdır və
+  `amount` göndərilmir (BR-79, real backend bu gün 422 verir); sətirlərin cərgələri `rowRanges[{fromRow, toRow}]`.
 - Cavab:
 
 ### Q562 - Sərmayə obyekt qrupu və xərc bağlantıları
@@ -3011,6 +3013,8 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - a) qrup seçimi və bağlantı bloku bağlı, «tezliklə»; b) saxlama proqramda adı çəkilən xəta ilə rədd edilir.
 - Tövsiyəm: a (qaralamada ayrıca səbəb yazılmayıb). Built: hələ yox.
 - Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — obyekt qrupu və bağlantılar qalır, doldurulanda göndərilir; real backend-in rəddi adı ilə; BR-60 / BR-61.
+- Built: b (BW8j4, 2026-12-01) — `objectGroup`, `shipmentIds`, `lotIds` (və bölgü sətrinin qrupu) doldurulanda gedir,
+  drift `pending` BR-60.
 - Cavab:
 
 ### Q563 - Satışda beh və xatırlatma
@@ -3020,6 +3024,8 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - a) satışdan sonra iki ayrı yazma, hər alınmama adı ilə deyilir, satış qalır; b) hər iki sahə «tezliklə».
 - Tövsiyəm: a [Ehtimal: satışı hədəf göstərən IN ödənişi elə behdir; backend ilə təsdiqlənməyib]. Built: hələ yox.
 - Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — beh və xatırlatma satış sorğusunun içində qalır (Q548 kimi); BR-67.
+- Built: b (BW8j4, 2026-12-01) — satış sorğusunda `advance {amount, receivedById}` (nisyədə qəbul edən behlə gedir) və
+  `shipReminderDays`; ikinci yazma yoxdur; drift `pending` BR-67.
 - Cavab:
 
 ### Q564 - Satışla birlikdə tara
@@ -3030,6 +3036,8 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - a) satışdan sonra hər tara sətri üçün `/v1/tara-moves/sales`-ə ikinci yazma; b) tara bloku BR-53-ə qədər «tezliklə».
 - Tövsiyəm: a (siz sətirləri istəyirsiniz; qeyd hər iki halda yaranır). Built: hələ yox.
 - Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — tara sətirləri satış sorğusunun içində (bir sənəd, Q453 b); BR-53.
+- Built: b (BW8j4, 2026-12-01) — `taraLines[{typeId, quantityMilli, returns}]` satış sorğusunda, `/v1/tara-moves/sales`
+  çağırılmır; drift `pending` BR-53.
 - Cavab:
 
 ### Q565 - Mövsümə bağlı oxumalar (Maya, Gəlir xülasəsi, məhsul qalığı)
@@ -3541,4 +3549,19 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - a) seçicidə və süzgəcdə göstərməmək (BW8j3 kimi; qeyd sətirlərində adları id ilə qalır); b) göstərmək.
 - Tövsiyəm: a (əl ilə «Aylıq maaş» məsrəfi maaş hesabını ikiləşdirər) [Təxmin edirəm]. Default: a.
 - Built: a (BW8j3, 2026-12-01)
+- Cavab:
+
+## Maliyyə — qeyd yazıları backend-də (BW8j4) — 2026-12-01
+
+### Q600 - Önbaxış olmadan satışda «ödəniş tarixi keçib» səbəbi
+
+- Kontekst: «Yeni gəlir» formunda nisyənin ödəniş tarixi bu gündən əvvəldirsə səbəb sahəsi (`dueLateReason`, ≥ 5) və PHI
+  səbəbi yalnız önbaxışın cavabından çıxır (`dueLateDays`, `phi`; `/finance/sales/preview` `pending`, BR-08). Real
+  backend-də önbaxış yoxdur (404): forma saxlanır, backend keçmiş tarixi 422 `dueLateReason` ilə rədd edir və proqram
+  yalnız ümumi «yoxlama xətası» bildirişi göstərir; istifadəçi səbəbi yaza bilmir.
+- a) önbaxış yoxdursa ödəniş tarixi bu gündən əvvəl olanda səbəb sahəsi yenə görünür (tarix müqayisəsidir, rəqəm deyil;
+  «gecikib N gün» yerinə «—»); PHI yalnız önbaxışla qalır (backend-in 422-si bildirişlə); b) indiki kimi: hər ikisi yalnız
+  önbaxışla, BR-08 gələnə qədər.
+- Tövsiyəm: a (forma real backend-də də işləyir, «frontend məntiqi əvvəl») [Ehtimal]. Default: b (BW8j4 belə qurulub).
+- Built: b (BW8j4, 2026-12-01)
 - Cavab:

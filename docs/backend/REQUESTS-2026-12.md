@@ -332,7 +332,9 @@ null}]` (sent only when roles differ; `role` + scope stay for the common case); 
 #### BR-67 — Sale: beh and shipment reminder at create
 
 - **Why:** Q563; same pattern as BR-73.
-- **Now:** `CreateSaleRequestDTO` has neither; both are 422.
+- **Now:** `CreateSaleRequestDTO` has neither; both are 422. Since BW8j4 the app sends both inside the sale (owner Q563
+  b): `advance {amount, receivedById}` on a credit sale with a beh (no top-level `receivedById` then) and
+  `shipReminderDays` on every sale, so a sale is refused until this lands.
 - **Request:** `advance {amount, receivedById}` (cash-in in the same transaction, the rest stays a receivable) and `shipReminderDays` (integer ≥ 1).
 - **Done when:** a credit sale with an advance → receivable = total − advance; the reminder is set.
 
@@ -351,7 +353,9 @@ lastMovementDate, schedule {period, nextDue}, openCount}`; and a crew's detail b
 #### BR-79 — Split expense: the backend sums the lines
 
 - **Why:** no typed «Cəmi» on a split expense (Q561, AN-303).
-- **Now:** `CreateFinEventRequestDTO.amount` required (min 1).
+- **Now:** `CreateFinEventRequestDTO.amount` required (min 1). Since BW8j4 a split expense sends the preview's total as
+  `amount`; without the preview (BR-08, 404) it leaves `amount` out, so the real backend refuses it (422) until this
+  lands.
 - **Request:** `amount` optional when `lines` are given (the server sums them; if both are given they must match); the expense preview (BR-08) returns the total.
 - **Done when:** POST with lines 30 + 70 and no amount → event of 100.
 
@@ -548,15 +552,15 @@ partyTotal}]}`, the registry parties' debts due today or earlier for «Verəcəy
 - **Done when:** a line typed «topaz 100 ec» answers `materialName: "Topaz 100 EC"` with its id.
 
 - **BR-51 Tara «onlarda qaldı».** A `TaraMoveKind` that books tara left with the party as income: party balance and income record in one transaction (Q455 item 10). The app's mock lists such a move in `GET /v1/tara-moves` with the pending kind `LEFT` (BW8h5).
-- **BR-53 Sale and tara in one document.** `CreateSaleRequestDTO` accepts tara lines (`taraLines`), written with the sale (Q453 b).
+- **BR-53 Sale and tara in one document.** `CreateSaleRequestDTO` accepts tara lines (`taraLines`), written with the sale (Q453 b). Sent inside the sale since BW8j4 (`[{typeId, quantityMilli, returns}]`, owner Q564 b): a sale with tara is refused (422) until then.
 - **BR-57 Stock transfer between farms (R-34).** `POST /v1/stock-transfers` (requested by / handed over by, FIFO lines,
   inter-farm debt); `MaterialBatchSource` TRANSFER (AN-86).
 
 ### Finance
 
-- **BR-58 Change the business date of a money record.** Old and new date both checked by the period lock (R-52, AN-108).
+- **BR-58 Change the business date of a money record.** Old and new date both checked by the period lock (R-52, AN-108). Called as `PATCH /v1/finance/events/{id}/business-date {businessDate}` (pending since BW8j4; a 404 is an error toast).
 - **BR-59 Own-harvest storage lot (N8).** `LotSource` own harvest; close and reopen (Sahib); remainder to Ziyan; expense `lotLinks` (AN-111).
-- **BR-60 Expense line links.** `FinEventLineDTO` object group (AN-120, AN-170), shipment links `gsLinks` (AN-112), lot links `lotLinks` (AN-111).
+- **BR-60 Expense line links.** `FinEventLineDTO` object group (AN-120, AN-170), shipment links `gsLinks` (AN-112), lot links `lotLinks` (AN-111). Sent since BW8j4 when filled (owner Q562 b): top-level `objectGroup` (`ALL` or a product id) of a Sərmayə, `shipmentIds[]` / `lotIds[]` of a load or lot cost, and a split line `{objectGroup, amount, varietyId?}` without `parcelId`.
 - **BR-65 Other income.** `CreateFinEventRequestDTO.kind` INCOME («Xidmət / Digər gəlir», AN-97). The list (BW8j3,
   Q560 a): `GET /v1/finance/other-income?farmId` → a page of `FinEventResponseDTO` (income without a product, live
   only, newest first) with `meta.groupTotal` (the card's sum); called since BW8j3, a 404 / 422 shows no card.
