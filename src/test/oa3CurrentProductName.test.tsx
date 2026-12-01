@@ -104,12 +104,21 @@ test('C-4 / C-6: the kvartal panel reads the new product name and the written so
   expect(within(panel).queryByText('Fuji Yeni')).not.toBeInTheDocument();
 });
 
-test("C-14 (Q463 b, AN-41; gate BG1b G-48): after a sort rename the land row reads the plantings' written sort, as Əkmələr", async () => {
+test("C-17 (Q463 b, AN-41; gate BG1b G-48): after a sort rename the land row reads the plantings' written sort, as Əkmələr", async () => {
   renameFuji();
   const { table } = await openLand();
   await within(table).findAllByText('Alma ·');
   expect(within(table).queryByText(/Fuji Yeni/)).not.toBeInTheDocument();
   expect(within(table).getAllByText(/Fuji/).length).toBeGreaterThan(0);
+});
+
+test('C-17b (Q463 b; gate BG1b G-48): after a sort rename the kvartal detail rows read the written sort', async () => {
+  renameFuji();
+  signInAs('sahib@shoomla.az');
+  renderApp(ROUTES.parcel('f1k1'));
+  // «Sortlar» and the row list («Cərgə 60 · Fuji», «boş · əvvəl Fuji»).
+  await waitFor(() => expect(screen.getAllByText(/Fuji/).length).toBeGreaterThan(2));
+  expect(screen.queryByText(/Fuji Yeni/)).not.toBeInTheDocument();
 });
 
 test('C-5: the season panel names the season by the new product name', async () => {

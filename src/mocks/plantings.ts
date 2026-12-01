@@ -1111,12 +1111,14 @@ export function parcelRowList(parcel: Parcel, records: PlantingRecord[], losses:
     let lossTotal = 0;
     for (const record of touching) {
       const sort = VARIETIES.find((item) => item.id === record.varietyId);
+      // The planting's written sort name (Q463 b; gate BG1b G-48), the colour of the sort it points at.
+      const name = writtenSortOf(record) ?? sort?.name;
       const live = liveOnRows(record, parcel, losses, row, row);
       liveTrees += live;
       lossTotal += plantedIn(record, parcel, row) - live;
-      if (sort && !previous.includes(sort.name)) previous.push(sort.name);
-      if (sort && live > 0 && !varieties.some((item) => item.name === sort.name))
-        varieties.push({ name: sort.name, color: sort.color });
+      if (sort && name && !previous.includes(name)) previous.push(name);
+      if (sort && name && live > 0 && !varieties.some((item) => item.name === name))
+        varieties.push({ name, color: sort.color });
     }
     const state =
       touching.length === 0 ? 'EMPTY' : liveTrees === 0 && lossTotal > 0 ? 'CLEARED' : 'PLANTED';
@@ -1176,9 +1178,11 @@ export function parcelRowDetail(
     for (const { record, trees } of cells) {
       const sort = sortOf(record);
       if (!sort || trees <= 0) continue;
-      const same = out.find((item) => item.name === sort.name);
+      // The planting's written sort name (Q463 b; gate BG1b G-48), the colour of the sort it points at.
+      const name = writtenSortOf(record) ?? sort.name;
+      const same = out.find((item) => item.name === name);
       if (same) same.trees += trees;
-      else out.push({ name: sort.name, color: sort.color, trees });
+      else out.push({ name, color: sort.color, trees });
     }
     return out;
   };
@@ -1227,7 +1231,7 @@ export function parcelRowDetail(
       );
       if (!record || loss.fromRow === null) return [];
       if (row < loss.fromRow || row > (loss.toRow ?? loss.fromRow)) return [];
-      return [{ ...loss, varietyName: sortOf(record)?.name ?? '', who: null }];
+      return [{ ...loss, varietyName: writtenSortOf(record) ?? '', who: null }];
     }),
   };
 }

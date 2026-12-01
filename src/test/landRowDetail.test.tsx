@@ -89,6 +89,8 @@ test('B-15: section plantings: exact tiles, an empty tile, two sorts in the spli
     ...golden,
     id: 'e-x',
     varietyId: 'var-f4-fuji',
+    // A planting carries the name it was written with (the mock reads it, Q463 b; gate BG1b G-48).
+    varietyName: 'Fuji',
     sectionIndex: 2,
     rowRanges: [{ fromRow: 1, toRow: 1 }],
   });
