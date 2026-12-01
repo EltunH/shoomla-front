@@ -1,0 +1,32 @@
+(lock wait 0 s)
+== sahib @390
+type «A»: {"typed":"A","note":null,"noteColor":null,"dialog":"20,274 350x352","saveDisabled":true}
+type «Qu»: {"typed":"Qu","note":null,"noteColor":null,"dialog":"20,274 350x352","saveDisabled":false}
+type «Quba Bağı.»: {"typed":"Quba Bağı.","note":"Oxşar ad var: «Quba Bağı». Eyni şeydirsə, mövcudu istifadə edin.","noteColor":"rgb(146, 64, 14)","dialog":"20,253 350x394","saveDisabled":false}
+type «quba  bağı»: {"typed":"quba  bağı","note":"Oxşar ad var: «Quba Bağı». Eyni şeydirsə, mövcudu istifadə edin.","noteColor":"rgb(146, 64, 14)","dialog":"20,253 350x394","saveDisabled":false}
+type «Samaxi Bagi»: {"typed":"Samaxi Bagi","note":"Oxşar ad var: «Şamaxı Bağı». Eyni şeydirsə, mövcudu istifadə edin.","noteColor":"rgb(146, 64, 14)","dialog":"20,253 350x394","saveDisabled":false}
+type «QUBA BAĞI»: {"typed":"QUBA BAĞI","note":null,"noteColor":null,"dialog":"20,274 350x352","saveDisabled":false}
+type «quba bağı »: {"typed":"quba bağı ","note":null,"noteColor":null,"dialog":"20,274 350x352","saveDisabled":false}
+save «quba bağı » (same name, trailing space): {"writes":["POST /v1/farms {\"clientUuid\":\"ec51ae50-5412-443f-b36c-71c68efa3016\",\"name\":\"quba bağı\"}"],"bad":["422 POST /v1/farms VALIDATION"],"dialogOpen":1,"fieldError":["Bu adda bağ artıq var."],"switcher":"(dialog open)"}
+save «QUBA BAĞI»: {"writes":["POST /v1/farms {\"clientUuid\":\"ec51ae50-5412-443f-b36c-71c68efa3016\",\"name\":\"QUBA BAĞI\"}"],"bad":["422 POST /v1/farms VALIDATION"],"dialogOpen":1,"fieldError":["Bu adda bağ artıq var."],"switcher":"(dialog open)"}
+B-17 «Quba Bagi»: {"typed":"Quba Bagi","note":"Oxşar ad var: «Quba Bağı». Eyni şeydirsə, mövcudu istifadə edin.","noteColor":"rgb(146, 64, 14)","dialog":"20,253 350x394","saveDisabled":false}
+B-17 save: {"writes":["POST /v1/farms {\"clientUuid\":\"ec51ae50-5412-443f-b36c-71c68efa3016\",\"name\":\"Quba Bagi\"}"],"bad":["422 POST /v1/farms VALIDATION"],"dialogOpen":0,"fieldError":null,"switcher":"Quba Bagi"}
+overflow: 0
+reopen: name / note: ["",0]
+«quba bagı» after «Quba Bagi» exists: {"typed":"quba bagı","note":"Oxşar ad var: «Quba Bağı». Eyni şeydirsə, mövcudu istifadə edin.","noteColor":"rgb(146, 64, 14)","dialog":"20,253 350x394","saveDisabled":false}
+save «quba bagı»: {"writes":["POST /v1/farms {\"clientUuid\":\"96154c14-c3f6-4a59-9e46-baef5ce2fcd0\",\"name\":\"quba bagı\"}"],"bad":["422 POST /v1/farms VALIDATION"],"dialogOpen":1,"fieldError":["Bu adda bağ artıq var."],"switcher":"(dialog open)"}
+«Quba Bəgi» (two look-alikes): {"typed":"Quba Bəgi","note":null,"noteColor":null,"dialog":"20,274 350x352","saveDisabled":false}
+overflow: 0
+sahib /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED","422 POST /v1/farms VALIDATION","422 POST /v1/farms VALIDATION","422 POST /v1/farms VALIDATION"]
+sahib console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
+== teskilat (another organisation) @390
+«Sezon Bagi»: {"typed":"Sezon Bagi","note":"Oxşar ad var: «Sezon Bağı». Eyni şeydirsə, mövcudu istifadə edin.","noteColor":"rgb(146, 64, 14)","dialog":"20,253 350x394","saveDisabled":false}
+«Quba Bagi» (a farm of another organisation): {"typed":"Quba Bagi","note":null,"noteColor":null,"dialog":"20,274 350x352","saveDisabled":false}
+save «Quba Bağı» (used only in another organisation): {"writes":["POST /v1/farms {\"clientUuid\":\"e724adb4-8f7c-4346-a9ed-184b453f2adc\",\"name\":\"Quba Bağı\"}"],"bad":["401 POST /v1/auth/refresh UNAUTHORIZED"],"dialogOpen":0,"fieldError":null,"switcher":"Quba Bağı"}
+teskilat /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+teskilat console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+== menecer @390
+«Quba Bagi»: {"typed":"Quba Bagi","note":"Oxşar ad var: «Quba Bağı». Eyni şeydirsə, mövcudu istifadə edin.","noteColor":"rgb(146, 64, 14)","dialog":"20,253 350x394","saveDisabled":false}
+«quba bağı»: {"typed":"quba bağı","note":null,"noteColor":null,"dialog":"20,274 350x352","saveDisabled":false}
+menecer /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+menecer console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

@@ -1,0 +1,6 @@
+(lock wait 44 s)
+«Quba Bagi» form before save: {"box":"880x338","text":["Yeni bağ","Bağın adı","Bölgə (istəyə bağlı)","Bağ yaradılandan sonra ilk kvartalı torpaq səhifəsindəki bələdçi ilə əlavə edəcəksiniz.","İmtina","Bağı yarat"],"inputs":["input:text=Quba Bagi|ph=məs. Xaçmaz Bağı|max=-1|mode=","input:text=|ph=məs. Xaçmaz rayonu|max=-1|mode="],"buttons":["İmtina|rgb(255, 255, 255)|pointer","Bağı yarat|rgb(22, 163, 74)|pointer"]}
+«Quba Bagi» after save: {"open":false,"toasts":["✓\nYadda saxlanıldı\n×"],"label":"Quba Bagi"}
+«QUBA BAĞI» form before save: {"box":"880x338","text":["Yeni bağ","Bağın adı","Bölgə (istəyə bağlı)","Bağ yaradılandan sonra ilk kvartalı torpaq səhifəsindəki bələdçi ilə əlavə edəcəksiniz.","İmtina","Bağı yarat"],"inputs":["input:text=QUBA BAĞI|ph=məs. Xaçmaz Bağı|max=-1|mode=","input:text=|ph=məs. Xaçmaz rayonu|max=-1|mode="],"buttons":["İmtina|rgb(255, 255, 255)|pointer","Bağı yarat|rgb(22, 163, 74)|pointer"]}
+«QUBA BAĞI» after save: {"open":false,"toasts":["✓\nYadda saxlanıldı\n×","✓\nYadda saxlanıldı\n×"],"label":"QUBA BAĞI"}
+menu: ["Bütün bağlar | Org","Quba Bağı | Bağ","Şamaxı Bağı | Bağ","Test | Bağ","QA-Bağ | Bağ","qa-bağ | Bağ","QA-SEZON | Bağ","QA-SEZON-2 | Bağ","Quba Bagi | Bağ","QUBA BAĞI | Bağ","Yeni bağ yarat | 9 / 20 bağ","Lisenziya | 9 / 20 bağ"]
