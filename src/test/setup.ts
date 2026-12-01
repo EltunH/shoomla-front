@@ -8,6 +8,7 @@ import { usePlantingDraftStore } from '@/features/plantings/store/usePlantingDra
 import { usePlantSearchStore } from '@/features/plantings/store/usePlantSearchStore';
 import { useRegistrySortStore } from '@/features/registry/store/useRegistrySortStore';
 import { useJournalViewStore } from '@/features/field-work/store/useJournalViewStore';
+import { useIrrigationViewStore } from '@/features/irrigation/store/useIrrigationViewStore';
 import { useStockViewStore } from '@/features/materials/store/useStockViewStore';
 import { resetMockDb } from '@/mocks/db';
 import { configureApiAuth } from '@/shared/api';
@@ -56,6 +57,7 @@ afterEach(() => {
   usePlantSearchStore.setState({ search: '' });
   useRegistrySortStore.setState({ sort: null });
   useJournalViewStore.setState({ view: null });
+  useIrrigationViewStore.setState({ view: null });
   useStockViewStore.setState({
     category: null,
     machine: null,

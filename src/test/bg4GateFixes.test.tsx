@@ -1,6 +1,6 @@
 // Gate BG4 round 1 fixes (docs/inventory/gates/bg4-field-work-irrigation.md). Each block names its finding and the
 // behaviour-table line it was added to (docs/inventory/drafts/irrigation-ir.md, bw8g-field-work-attendance.md).
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
@@ -159,6 +159,41 @@ describe('G-2 (Q590 IQ-13): lake archive / restore by the `registry:lakes` VOID 
     sessionStorage.removeItem(ME_SHAPE_KEY);
     server.resetHandlers();
     expect(await removeButton('sahib@shoomla.az')).toBeInTheDocument();
+  });
+});
+
+describe('G-4: the tab and the filters stay when the user leaves «Suvarma» and comes back (P:10324, P:10338)', () => {
+  test('I-G4 Qrafik «Bitmiş» or the Göllər tab, Sahə işləri, back: the same segment and tab', async () => {
+    useFarmScopeStore.setState({ selection: 'f1' });
+    signInAs('sahib@shoomla.az');
+    const { user, router } = renderApp(MODULE_PATHS.irrigation);
+    await user.click(await screen.findByRole('button', { name: /^Bitmiş/ }));
+    await router.navigate(MODULE_PATHS.fieldWork);
+    await screen.findByRole('heading', { name: t('fieldWork.journal.title') });
+    await router.navigate(MODULE_PATHS.irrigation);
+    expect(await screen.findByRole('button', { name: /^Bitmiş/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await user.click(screen.getByRole('tab', { name: 'Göllər' }));
+    await router.navigate(MODULE_PATHS.fieldWork);
+    await screen.findByRole('heading', { name: t('fieldWork.journal.title') });
+    await router.navigate(MODULE_PATHS.irrigation);
+    expect(await screen.findByRole('tab', { name: 'Göllər' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+
+  test('I-G4 the kvartal link `?tab=journal` still opens Jurnal over a kept tab', async () => {
+    useFarmScopeStore.setState({ selection: 'f1' });
+    signInAs('sahib@shoomla.az');
+    const { user, router } = renderApp(MODULE_PATHS.irrigation);
+    await user.click(await screen.findByRole('tab', { name: 'Göllər' }));
+    await router.navigate(`${MODULE_PATHS.irrigation}?tab=journal`);
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: 'Jurnal' })).toHaveAttribute('aria-selected', 'true'),
+    );
   });
 });
 

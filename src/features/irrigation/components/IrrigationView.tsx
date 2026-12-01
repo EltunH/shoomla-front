@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
@@ -9,6 +9,7 @@ import { Button, Callout, PageHeader } from '@/shared/ui';
 import { todayIso } from '@/features/plantings';
 import { NO_FILTER, type JournalFilter, type PlanSegment } from '../api/irrigationApi';
 import { irrigationPermissions } from '../permissions';
+import { useIrrigationViewStore, type IrrigationTab } from '../store/useIrrigationViewStore';
 import type { JournalRow } from '../schemas';
 import { CancelLogDialog } from './CancelLogDialog';
 import { JournalTab } from './JournalTab';
@@ -17,8 +18,8 @@ import { LogDialog } from './LogDialog';
 import type { PlanDraft } from './PlanForm';
 import { ScheduleTab } from './ScheduleTab';
 
-const TABS = ['schedule', 'journal', 'lakes'] as const;
-type Tab = (typeof TABS)[number];
+const TABS: readonly IrrigationTab[] = ['schedule', 'journal', 'lakes'];
+type Tab = IrrigationTab;
 
 /** `?tab=journal` (the kvartal detail «Bu sezon su», P:10701 `irTab jurnal`); else «Suvarma qrafiki» (P:10324). */
 const tabOf = (value: string | null): Tab => TABS.find((tab) => tab === value) ?? 'schedule';
@@ -36,15 +37,24 @@ export function IrrigationView() {
   const { farmId, farms } = useSelectedFarm();
   const access = useAccess();
   const { canWrite, canVoidLakes, isViewOnly } = irrigationPermissions(access, farmId);
-  // The tab stays on a farm switch (map §1, live); the filters too, except the farm's own lists.
-  const [tab, setTab] = useState<Tab>(() => tabOf(params.get('tab')));
-  const [filterState, setFilterState] = useState({ farmId, filter: NO_FILTER });
+  // The tab, the filters and the segment stay for the session, on a farm switch and when the user leaves the module and
+  // comes back (map §1; P:10324, P:10338 root state; gate BG4 G-4), except the farm's own lists. `?tab=` (the kvartal
+  // detail «Bu sezon su») opens its tab.
+  const { view, setView } = useIrrigationViewStore();
+  const linked = params.get('tab');
+  useLayoutEffect(() => {
+    if (linked) setView({ tab: tabOf(linked) });
+  }, [linked, setView]);
+  const tab = view?.tab ?? tabOf(linked);
+  const setTab = (next: Tab) => setView({ tab: next });
+  const filterState = view?.filterState ?? { farmId, filter: NO_FILTER };
   const filter: JournalFilter =
     filterState.farmId === farmId ? filterState.filter : { ...filterState.filter, ...FARM_BOUND };
   const onFilter = (next: Partial<JournalFilter>) =>
-    setFilterState({ farmId, filter: { ...filter, ...next } });
-  // The segment stays while the page lives (P:10338 `irFSt`, «Aktiv» by default).
-  const [segment, setSegment] = useState<PlanSegment>('ACTIVE');
+    setView({ filterState: { farmId, filter: { ...filter, ...next } } });
+  // «Aktiv» by default (P:10338 `irFSt`).
+  const segment = view?.segment ?? 'ACTIVE';
+  const setSegment = (next: PlanSegment) => setView({ segment: next });
   // The new-schedule panel of one farm; `id` remounts it on every open (a fresh, untried form).
   const [planForm, setPlanForm] = useState<{ farmId: string; draft: PlanDraft; id: number } | null>(
     null,

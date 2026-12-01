@@ -5,6 +5,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
+import { useSessionStore } from '@/features/auth';
 import { addDaysIso, todayIso } from '@/features/field-work/format';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { db } from '@/mocks/db';
@@ -597,6 +598,8 @@ describe('IR2 roles and scope (C-19 .. C-21)', () => {
       expect(screen.queryByRole('button', { name: 'Təkrarla' })).toBeNull();
       expect(screen.queryByRole('button', { name: 'Sil' })).toBeNull();
       cleanup();
+      // The next user signs in after a sign-out: the kept view (gate BG4 G-4) is cleared with the session.
+      useSessionStore.getState().endSession();
     }
   });
 
