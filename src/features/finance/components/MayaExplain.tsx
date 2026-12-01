@@ -305,7 +305,7 @@ export function MayaExplain({
       )}
       {full?.eventId && (
         <ExpenseDetailDialog
-          row={{ id: full.eventId, docNo: full.docNo, categoryName: full.description }}
+          row={{ id: full.eventId, docNo: full.docNo, categoryName: full.description, farmId }}
           onClose={() => setFull(null)}
         />
       )}

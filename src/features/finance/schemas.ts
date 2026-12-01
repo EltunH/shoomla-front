@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { ApiSchemas } from '@/shared/api';
+import { pageMetaSchema, type ApiSchemas } from '@/shared/api';
 
 // Contract for the finance reads (backend 3.08 / 3.09, PLAN-finance FN-8, M0.4b; FINANCE_SPEC section 4). Names marked
 // (inferred) must be confirmed against openapi.json (docs/API_NEEDS.md AN-0). Every figure is computed by the backend.
@@ -903,48 +903,72 @@ export const expenseStateSchema = z.enum(['PAID', 'OWED', 'PARTIAL', 'SETTLED', 
 export const expenseSourceSchema = z.enum(['MANUAL', 'PURCHASE', 'FIELD_WORK', 'SALARY', 'SALE']);
 
 /**
- * One Məsrəf row (`GET /v1/finance/events?kind=EXPENSE`, S8:54) with the auto rows of purchases and field work. The
- * joins (`categoryName`, `partyName`, persons), `source`, `state`, `remaining` and the payee are AN-93 (inferred).
+ * What the mock keeps serving on a record beside `FinEventResponseDTO` (owner rule «frontend logic first», Q494 a): the
+ * state with what is left (BR-63, AN-93), the payee's open balance, the stored texts (BR-22) and a sale's covered part.
+ * Shown when present; without them the screens show the DTO's own fields, names joined by id (D-j3) and «—».
  */
-export const expenseRowSchema = z.object({
+const recordExtras = {
+  source: expenseSourceSchema.optional(),
+  state: expenseStateSchema.optional(),
+  remaining: z.number().int().optional(),
+  partyOwed: z.number().int().nullable().optional(),
+  partyType: balancePartyTypeSchema.nullable().optional(),
+  categoryName: z.string().optional(),
+  partyName: z.string().nullable().optional(),
+  description: z.string().optional(),
+  assignedByName: z.string().nullable().optional(),
+  paidByName: z.string().nullable().optional(),
+  product: z.string().nullable().optional(),
+  covered: z.number().int().optional(),
+};
+
+/** One record of `GET /v1/finance/events` (openapi `FinEventResponseDTO`, the fields the screens read) + the extras. */
+export const finEventSchema = z.object({
   id: z.string(),
-  kind: z.enum(['EXPENSE', 'CAPEX', 'INCOME']),
+  createdAt: z.string(),
   farmId: z.string(),
-  farmName: z.string(),
-  docNo: z.string().nullable(),
-  source: expenseSourceSchema,
-  /** The purchase or work entry behind an auto row (`sourceId`, S8:26); its void goes there. */
-  sourceId: z.string().nullable(),
+  docNo: z.string(),
+  kind: z.enum(['EXPENSE', 'CAPEX', 'INCOME']),
   businessDate: z.string(),
-  categoryName: z.string(),
-  /** A registry party, or the worker category of a labour row (`partyType` WORKER). */
+  categoryId: z.string().nullable(),
   partyId: z.string().nullable(),
-  partyName: z.string().nullable(),
-  partyType: balancePartyTypeSchema.nullable(),
-  description: z.string(),
-  assignedByName: z.string().nullable(),
-  paidByName: z.string().nullable(),
   amount: z.number().int(),
-  state: expenseStateSchema,
-  /** Left to pay on an OWED / PARTIAL row; 0 otherwise. */
-  remaining: z.number().int(),
-  /** The payee's whole open balance, for the payment modal; null when nothing is owed to it. */
-  partyOwed: z.number().int().nullable(),
+  payment: z.enum(['PAID', 'OWED', 'RETRO']),
+  sourceModule: z.string().nullable(),
+  sourceId: z.string().nullable(),
+  assignedById: z.string().nullable(),
+  paidById: z.string().nullable(),
+  receivedById: z.string().nullable(),
+  varietyId: z.string().nullable(),
+  employeeId: z.string().nullable(),
+  salaryMonth: z.string().nullable(),
+  productName: z.string().nullable(),
+  quantityGram: z.number().int().nullable(),
+  price: z.number().int().nullable(),
+  saleType: z.enum(['LOCAL', 'EXPORT']).nullable(),
+  destCountry: z.string().nullable(),
+  destMarket: z.string().nullable(),
+  dueDate: z.string().nullable(),
+  note: z.string().nullable(),
+  status: z.enum(['CONFIRMED', 'VOID']),
   voidReason: z.string().nullable(),
-});
+  machineId: z.string().nullable(),
+  ...recordExtras,
+}) satisfies z.ZodType<
+  Omit<
+    ApiSchemas['FinEventResponseDTO'],
+    'updatedAt' | 'paidByUser' | 'receivedByUser' | 'seasonId' | 'channelId' | 'phiFlag' | 'lines'
+  >
+>;
 
 /**
- * A Məsrəf group page: rows, paging and the group's card figure (Σ remaining of «Ödəniləsilər», Σ live amounts of
- * «Bütün məsrəflər», P:9030-9033). The object wrapper and `groupTotal` are AN-93 / AN-94 (inferred).
+ * The page window of a record list and the figures the mock keeps serving beside it (BR-62 / BR-63): the group's card
+ * sum, the rows matching the filters in both Məsrəf groups, every row before the filters. Without them «—».
  */
-export const expenseListSchema = z.object({
-  items: z.array(expenseRowSchema),
-  total: z.number().int(),
-  groupTotal: z.number().int(),
-  /** Rows matching the filters in both groups («{N} nəticə», P:9034). */
-  matchedTotal: z.number().int(),
-  /** Every row of the kind in the farm scope, before the filters («N / M qeyd», P:10794). */
-  scopeTotal: z.number().int(),
+export const recordListMetaSchema = pageMetaSchema.extend({
+  groupTotal: z.number().int().optional(),
+  matchedTotal: z.number().int().optional(),
+  scopeTotal: z.number().int().optional(),
 });
 
 /** `GET /v1/finance/summary?farmId&kind=EXPENSE&year`: «Ümumi məsrəf» card. NOT IN BACKEND YET (AN-94), (inferred). */
@@ -965,22 +989,6 @@ export const capexSummarySchema = z.object({
   grandTotal: z.number().int(),
   categories: z.array(z.object({ name: z.string(), ids: z.string() })),
 });
-
-/**
- * One income row of `GET /v1/finance/events?kind=INCOME` (S8:54): a sale, or `group=OTHER` income without a product
- * (AN-97). `unitPrice` is qəpik per kq; `isExport`, `product` and the `group` are AN-93 / AN-98 (inferred).
- */
-export const saleRowSchema = expenseRowSchema.extend({
-  product: z.string().nullable(),
-  /** What payments closed of it: a void turns that into the customer's advance (F-S3, AN-93). */
-  covered: z.number().int(),
-  quantityGram: z.number().int().nullable(),
-  unitPrice: z.number().int().nullable(),
-  isExport: z.boolean(),
-  payment: z.enum(['PAID', 'OWED', 'RETRO']),
-  note: z.string().nullable(),
-});
-export const saleListSchema = expenseListSchema.extend({ items: z.array(saleRowSchema) });
 
 /**
  * `GET /v1/finance/income-summary?farmId` (W4b, S8:208) as «Satış xülasəsi» reads it (owner 2026-10-30, Q54: as the
@@ -1350,12 +1358,27 @@ export const mayaCategoriesSchema = z.array(
   }),
 );
 
-/** Registry finance category (PRg:58) as `GET /v1/finance/categories?farmId&kind` lists it; (inferred path). */
-export const financeCategorySchema = z.object({
+/** A finance category as `GET /v1/fin-categories` lists it (openapi `FinCategoryResponseDTO`, the fields read). */
+export const finCategorySchema = z.object({
   id: z.string(),
   farmId: z.string(),
+  systemKey: z.string().nullable(),
   name: z.string(),
-});
+  type: z.enum(['INCOME', 'EXPENSE', 'CAPEX', 'CHANNEL']),
+  active: z.boolean(),
+}) satisfies z.ZodType<
+  Pick<
+    ApiSchemas['FinCategoryResponseDTO'],
+    'id' | 'farmId' | 'systemKey' | 'name' | 'type' | 'active'
+  >
+>;
+
+/** A sort of `GET /v1/varieties` for the sale rows' names (openapi `VarietyResponseDTO`, the fields read). */
+export const recordVarietySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  systemKey: z.string().nullable(),
+}) satisfies z.ZodType<Pick<ApiSchemas['VarietyResponseDTO'], 'id' | 'name' | 'systemKey'>>;
 
 /**
  * `GET /v1/finance/salaries?farmId&month` (W4a, S8:215): the banner's counts and the rows of F10. Field names are
@@ -1437,80 +1460,66 @@ export const salaryPreviewSchema = z.object({
 export const salaryCalculatedSchema = z.object({ count: z.number().int() });
 
 /**
- * `GET /v1/finance/events/{id}` (FN-4, S8:55) as the record detail F6 reads it (P:15840-15877). Paid and remaining,
- * the targeted / FIFO split, the payments, persons, the labour breakdown and the source are AN-95 (inferred).
+ * `GET /v1/finance/events/{id}?farmId` (FN-4, S8:55): `FinEventResponseDTO` and what the record detail F6 reads beside
+ * it (P:15840-15877). Paid and remaining, the targeted / FIFO split, the payments, the labour breakdown, the source and
+ * the date fix are the mock's extras (AN-95, BR-63; owner Q494 a), «—» without.
  */
-export const expenseDetailSchema = z.object({
-  id: z.string(),
+export const expenseDetailSchema = finEventSchema.extend({
   /** A live sale with a weight: one load, its card is `GET /v1/finance/shipments/{id}` (AN-112, inferred). */
-  isShipment: z.boolean(),
-  kind: z.enum(['EXPENSE', 'CAPEX', 'INCOME']),
-  docNo: z.string().nullable(),
-  source: expenseSourceSchema,
-  /** Category, or the material of a purchase. */
-  title: z.string(),
-  partyName: z.string().nullable(),
-  businessDate: z.string(),
-  amount: z.number().int(),
-  state: expenseStateSchema,
+  isShipment: z.boolean().optional(),
+  /** Category, or the material of a purchase (the stored text, BR-22). */
+  title: z.string().optional(),
   /** A purchase paid at the buy: how (P:15842). */
-  paidVia: z.enum(['CASH', 'BANK_TRANSFER']).nullable(),
-  machineName: z.string().nullable(),
-  note: z.string().nullable(),
-  assignedByName: z.string().nullable(),
-  paidByName: z.string().nullable(),
-  dueDate: z.string().nullable(),
-  overdueDays: z.number().int().nullable(),
-  paid: z.number().int(),
+  paidVia: z.enum(['CASH', 'BANK_TRANSFER']).nullable().optional(),
+  machineName: z.string().nullable().optional(),
+  overdueDays: z.number().int().nullable().optional(),
+  paid: z.number().int().optional(),
   /**
    * Paid by payments that named this record after it was written (the sale's beh excluded), and the share of the
    * party's other payments (R-24 FIFO).
    */
-  targetedPaid: z.number().int(),
+  targetedPaid: z.number().int().optional(),
   /** A nisyə sale's beh taken at the sale (R-37, AN-99); 0 for any other record. */
-  advancePaid: z.number().int(),
-  generalPaid: z.number().int(),
-  remaining: z.number().int(),
-  payments: z.array(
-    z.object({
-      id: z.string(),
-      docNo: z.string(),
-      businessDate: z.string(),
-      amount: z.number().int(),
-      farmName: z.string(),
-      assignedByName: z.string().nullable(),
-      executedByName: z.string().nullable(),
-      note: z.string().nullable(),
-      /** The sale's beh receipt (R-37). */
-      isAdvance: z.boolean(),
-    }),
-  ),
-  /** Nisyə sale detail extras (P:12775-12788, AN-95 extension, inferred). */
-  farmName: z.string(),
-  quantityGram: z.number().int().nullable(),
-  /** Qəpik per kq of a sale with a weight. */
-  unitPrice: z.number().int().nullable(),
-  destination: z.object({ country: z.string(), market: z.string().nullable() }).nullable(),
+  advancePaid: z.number().int().optional(),
+  generalPaid: z.number().int().optional(),
+  payments: z
+    .array(
+      z.object({
+        id: z.string(),
+        docNo: z.string(),
+        businessDate: z.string(),
+        amount: z.number().int(),
+        farmName: z.string(),
+        assignedByName: z.string().nullable(),
+        executedByName: z.string().nullable(),
+        note: z.string().nullable(),
+        /** The sale's beh receipt (R-37). */
+        isAdvance: z.boolean(),
+      }),
+    )
+    .optional(),
   /** Stock taken from storage lots by the sale. */
-  lotTakes: z.array(
-    z.object({ docNo: z.string(), sortName: z.string(), quantityGram: z.number().int() }),
-  ),
-  createdByName: z.string().nullable(),
-  createdAt: z.string(),
+  lotTakes: z
+    .array(z.object({ docNo: z.string(), sortName: z.string(), quantityGram: z.number().int() }))
+    .optional(),
+  createdByName: z.string().nullable().optional(),
   /** «TƏRƏFİN AÇILIŞI» of a labour row: crew lines of the source work entry; rate null = monthly or masked. */
-  workers: z.array(
-    z.object({
-      name: z.string(),
-      headcount: z.number().int(),
-      rate: z.number().int().nullable(),
-      gender: z.enum(['MALE', 'FEMALE']).nullable(),
-      /** Monthly staff of the line: «· aylıq maaşlı» instead of a rate (P:16076). */
-      monthly: z.boolean().default(false),
-    }),
-  ),
+  workers: z
+    .array(
+      z.object({
+        name: z.string(),
+        headcount: z.number().int(),
+        rate: z.number().int().nullable(),
+        gender: z.enum(['MALE', 'FEMALE']).nullable(),
+        /** Monthly staff of the line: «· aylıq maaşlı» instead of a rate (P:16076). */
+        monthly: z.boolean().default(false),
+      }),
+    )
+    .optional(),
   workSource: z
     .object({ docNo: z.string(), taskName: z.string(), parcelLabel: z.string().nullable() })
-    .nullable(),
+    .nullable()
+    .optional(),
   /**
    * «TARİXİ DÜZƏLT» (AN-108 extension, inferred): a finance record that is not void takes a date fix (`fdCanEdit`
    * P:16090, D-19); null for a void record or a purchase. Backend figures for the two refusal lines: the farm lock
@@ -1518,7 +1527,8 @@ export const expenseDetailSchema = z.object({
    */
   dateFix: z
     .object({ lockedThrough: z.string().nullable(), latestAllowed: z.string().nullable() })
-    .nullable(),
+    .nullable()
+    .optional(),
 });
 
 /** Answer of an event cancel / purchase void (FN-5, PMt:41); (inferred). */

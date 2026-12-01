@@ -4,6 +4,7 @@ import { formatDate, formatDateTime, formatMoney, formatWeight } from '@/shared/
 import { Button, ErrorState, ListSkeleton, Modal } from '@/shared/ui';
 import { useExpenseDetailQuery } from '../api/useFinanceQueries';
 import { useFinancePermissions } from '../permissions';
+import { moneyText } from '../records';
 import type { ExpenseDetail } from '../types';
 
 /**
@@ -14,11 +15,14 @@ import type { ExpenseDetail } from '../types';
  */
 export function NisyeDetailDialog({
   saleId,
+  farmId,
   docNo,
   onClose,
   onPay,
 }: {
   saleId: string;
+  /** The sale's farm: the read names it (openapi `farmId` required). */
+  farmId: string;
   docNo: string | null;
   onClose: () => void;
   onPay: (sale: ExpenseDetail) => void;
@@ -26,9 +30,11 @@ export function NisyeDetailDialog({
   const { t } = useTranslation();
   // A collection settles: an archived farm takes it too (owner decision 6a).
   const { canSettle } = useFinancePermissions();
-  const detail = useExpenseDetailQuery(saleId);
+  const detail = useExpenseDetailQuery(saleId, farmId);
   const data = detail.data;
-  const canPay = canSettle && (data?.remaining ?? 0) > 0;
+  // What is left is the mock's extra (BR-63): unknown (null) keeps «Ödəniş al» on an open sale.
+  const canPay =
+    canSettle && (data?.state === 'OWED' || data?.state === 'PARTIAL') && data.remaining !== 0;
 
   return (
     <Modal
@@ -47,7 +53,7 @@ export function NisyeDetailDialog({
       }
       footer={
         <>
-          {canPay && data && (
+          {canPay && (
             <Button className="px-4 py-[9px] text-[12.5px] font-bold" onClick={() => onPay(data)}>
               {t('finance.nisye.pay')}
             </Button>
@@ -106,14 +112,14 @@ function NisyeBody({ data }: { data: ExpenseDetail }) {
     [t('finance.nisye.lines.total'), money(data.amount)],
     [
       t('finance.nisye.lines.advance'),
-      data.advancePaid > 0 ? `${money(data.advancePaid)} — ${behDocs.join(', ')}` : null,
+      data.advancePaid ? `${money(data.advancePaid)} — ${behDocs.join(', ')}` : null,
     ],
-    [t('finance.nisye.lines.targeted'), data.targetedPaid > 0 ? money(data.targetedPaid) : null],
+    [t('finance.nisye.lines.targeted'), data.targetedPaid ? money(data.targetedPaid) : null],
     [
       t('finance.nisye.lines.general'),
-      data.generalPaid > 0 ? t('finance.nisye.general', { amount: money(data.generalPaid) }) : null,
+      data.generalPaid ? t('finance.nisye.general', { amount: money(data.generalPaid) }) : null,
     ],
-    [t('finance.nisye.lines.remaining'), money(data.remaining)],
+    [t('finance.nisye.lines.remaining'), moneyText(data.remaining)],
     [
       t('finance.nisye.lines.due'),
       data.dueDate ? [formatDate(data.dueDate), late].filter(Boolean).join(' — ') : null,
@@ -128,7 +134,7 @@ function NisyeBody({ data }: { data: ExpenseDetail }) {
   return (
     <>
       <div className="mt-0.5 mb-[10px] text-[20px] font-extrabold text-danger tnum">
-        {t('finance.nisye.amount', { amount: money(data.remaining) })}
+        {t('finance.nisye.amount', { amount: moneyText(data.remaining) })}
       </div>
       <dl>
         {lines

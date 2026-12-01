@@ -6,8 +6,12 @@ import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { Badge, ErrorState, ListSkeleton } from '@/shared/ui';
 import { LONG_LIST_FIRST, EXPENSE_MORE } from '../api/financeApi';
-import { useCapexSummaryQuery, useExpensesQuery } from '../api/useFinanceQueries';
-import { EMPTY_FILTERS, RECORD_TH, STATE_TONE } from '../records';
+import {
+  useCapexSummaryQuery,
+  useCategoryFilterOptions,
+  useExpensesQuery,
+} from '../api/useFinanceQueries';
+import { EMPTY_FILTERS, RECORD_TH, STATE_TONE, moneyText } from '../records';
 import type { ExpenseFilters, ExpenseRow, ExpenseState } from '../types';
 import { CapexCards } from './CapexCards';
 import { ExpenseDetailDialog } from './ExpenseDetailDialog';
@@ -26,6 +30,7 @@ export function CapexView({ farmId }: { farmId: string | null }) {
   const [open, setOpen] = useState<ExpenseRow | null>(null);
   const [voiding, setVoiding] = useState<ExpenseRow | null>(null);
   const summary = useCapexSummaryQuery(farmId);
+  const fallbackOptions = useCategoryFilterOptions(farmId, 'CAPEX');
   // Text and dates are asked once the typing stops (a date input fires on every partial year).
   const q = useDebouncedValue(filters.q.trim(), 300);
   const from = useDebouncedValue(filters.from, 300);
@@ -47,7 +52,8 @@ export function CapexView({ farmId }: { farmId: string | null }) {
           setFilters((current) => ({ ...current, ...patch }));
           setLimit(LONG_LIST_FIRST);
         }}
-        categories={summary.data?.categories ?? []}
+        // The summary's names hold the «… — anbar alışı» rows too; without it (pending BR-62) the registry's.
+        categories={summary.data?.categories ?? fallbackOptions}
         searchPlaceholder={t('finance.capex.search')}
         searchLabel={t('finance.capex.searchLabel')}
         searchClass="min-w-[190px]"
@@ -55,8 +61,8 @@ export function CapexView({ farmId }: { farmId: string | null }) {
         categoryClass="min-w-[145px]"
         stateName={stateName}
         results={t('finance.capex.results', {
-          shown: data?.matchedTotal ?? 0,
-          all: data?.scopeTotal ?? 0,
+          shown: data?.matchedTotal ?? '—',
+          all: data?.scopeTotal ?? '—',
         })}
       />
       {rows.isError && <ErrorState error={rows.error} onRetry={() => void rows.refetch()} />}
@@ -164,7 +170,7 @@ function CapexRow({
         <Badge tone={STATE_TONE[row.state]}>
           {t(`finance.expenses.states.${row.state}`)}
           {row.state === 'PARTIAL' &&
-            ` ${t('finance.capex.remaining', { amount: formatMoney(row.remaining) })}`}
+            ` ${t('finance.capex.remaining', { amount: moneyText(row.remaining) })}`}
         </Badge>
       </td>
       <td

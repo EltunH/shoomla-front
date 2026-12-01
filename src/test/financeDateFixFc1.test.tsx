@@ -4,7 +4,7 @@ import { http } from 'msw';
 import { createSessionBridge } from '@/features/auth';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
-import { financeApi } from '@/features/finance/api/financeApi';
+import { expenseEventQuery, financeApi } from '@/features/finance/api/financeApi';
 import { db } from '@/mocks/db';
 import { FARM_SETTINGS } from '@/mocks/fixtures';
 import { apiError } from '@/mocks/respond';
@@ -14,6 +14,15 @@ import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
+
+/** A record list as the app reads it (BW8j3: pages of 100 of `GET /v1/finance/events`, the rows with the mock's extras). */
+const expensesOf = (
+  farmId: string,
+  kind: 'EXPENSE' | 'CAPEX',
+  group: 'PAYABLE' | 'REST' | 'ALL',
+  filters: Parameters<typeof expenseEventQuery>[2],
+  limit: number,
+) => financeApi.events(farmId, expenseEventQuery(kind, group, filters), Math.ceil(limit / 100));
 
 // S3 group FC, slice FC1 (docs/inventory/drafts/finance-date-fix-fc1.md): «TARİXİ DÜZƏLT» in the record detail works on
 // the mock (AN-108): date input, «Tarixi saxla», the lock and payment lines from the detail's `dateFix` figures, the save
@@ -296,18 +305,18 @@ describe('mock PATCH /v1/finance/events/{id}/business-date', () => {
       paidById: 'emp-f1-2',
       clientUuid: crypto.randomUUID(),
     });
-    expect((await financeApi.expenseDetail('ev-ms-002')).dateFix).toEqual({
+    expect((await financeApi.expenseDetail('ev-ms-002', 'f1')).dateFix).toEqual({
       lockedThrough: '2026-08-31',
       latestAllowed: '2026-10-20',
     });
-    expect((await financeApi.expenseDetail('ev-ms-006')).dateFix).toBeNull();
+    expect((await financeApi.expenseDetail('ev-ms-006', 'f1')).dateFix).toBeNull();
     const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;
-    const rows = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 200);
+    const rows = await expensesOf('f1', 'EXPENSE', 'ALL', empty, 200);
     const purchase = rows.items.find((row) => row.source === 'PURCHASE')!;
-    expect((await financeApi.expenseDetail(purchase.id)).dateFix).toBeNull();
+    expect((await financeApi.expenseDetail(purchase.id, 'f1')).dateFix).toBeNull();
     // A sale takes the box; its incoming payments set no limit (`fdMinPay` reads outgoing ones, P:16095).
     const sale = db.financeEvents.find((item) => item.docNo === 'GS-001')!;
-    expect((await financeApi.expenseDetail(sale.id)).dateFix).toEqual({
+    expect((await financeApi.expenseDetail(sale.id, 'f1')).dateFix).toEqual({
       lockedThrough: '2026-08-31',
       latestAllowed: null,
     });
@@ -365,13 +374,13 @@ describe('mock PATCH /v1/finance/events/{id}/business-date', () => {
   test('a wage record moves its own date: the Məsrəf row and Maya follow, the work line keeps its day', async () => {
     as('sahib@shoomla.az');
     const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;
-    const before = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 200);
+    const before = await expensesOf('f1', 'EXPENSE', 'ALL', empty, 200);
     const wage = before.items.find((row) => row.docNo === 'MS-021')!;
     const entry = db.workEntries.find((item) => item.id === wage.id)!;
     const workDay = entry.businessDate;
     const answer = await financeApi.setBusinessDate(wage.id, '2026-10-02');
     expect(answer.businessDate).toBe('2026-10-02');
-    const after = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 200);
+    const after = await expensesOf('f1', 'EXPENSE', 'ALL', empty, 200);
     expect(after.items.find((row) => row.id === wage.id)?.businessDate).toBe('2026-10-02');
     expect(entry.businessDate).toBe(workDay);
     // A driver-pay record (its own id) in the Maya explain list.
@@ -388,10 +397,10 @@ describe('mock PATCH /v1/finance/events/{id}/business-date', () => {
   test('a wage record date fix leaves its void twin MS-061 on the work day', async () => {
     as('sahib@shoomla.az');
     const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;
-    const before = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 200);
+    const before = await expensesOf('f1', 'EXPENSE', 'ALL', empty, 200);
     const wage = before.items.find((row) => row.docNo === 'MS-037')!;
     await financeApi.setBusinessDate(wage.id, '2026-10-01');
-    const after = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 200);
+    const after = await expensesOf('f1', 'EXPENSE', 'ALL', empty, 200);
     expect(after.items.find((row) => row.docNo === 'MS-037')?.businessDate).toBe('2026-10-01');
     expect(after.items.find((row) => row.docNo === 'MS-061')?.businessDate).toBe('2026-10-18');
   });
@@ -404,7 +413,7 @@ describe('mock PATCH /v1/finance/events/{id}/business-date', () => {
     // MS-037 (Sİ-017, 18.10) due 25.10, Sİ-018 (19.10) due 26.10: 5 days late on 30.10.
     expect((await crew())?.overdueDays).toBe(5);
     const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;
-    const rows = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 200);
+    const rows = await expensesOf('f1', 'EXPENSE', 'ALL', empty, 200);
     const wage = rows.items.find((row) => row.docNo === 'MS-037')!;
     await financeApi.setBusinessDate(wage.id, '2026-10-01');
     // Its own schedule (the mock's 7 days, AN-254): due 08.10, 22 days late.

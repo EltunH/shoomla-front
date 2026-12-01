@@ -188,7 +188,7 @@ export function ShipmentsView({ farmId }: { farmId: string | null }) {
       )}
       {open && (
         <ExpenseDetailDialog
-          row={{ id: open.id, docNo: open.docNo, categoryName: open.product }}
+          row={{ id: open.id, docNo: open.docNo, categoryName: open.product, farmId }}
           onClose={() => setOpen(null)}
         />
       )}

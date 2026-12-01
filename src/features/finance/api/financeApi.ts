@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import { employeeSchema } from '@/features/field-work';
+import { partySchema } from '@/features/registry';
 import {
   ALL_FARMS_ID,
   apiAllPages,
   apiCommand,
   apiPage,
+  apiPageWith,
   apiRequest,
   farmScopeQuery,
   isApiError,
@@ -42,7 +44,6 @@ import {
   mayaOverviewSchema,
   incomeSummarySchema,
   productBalanceSchema,
-  saleListSchema,
   cashBalanceSchema,
   cashPersonSchema,
   cashTotalSchema,
@@ -57,9 +58,11 @@ import {
   cashOperationSchema,
   openingBalanceSchema,
   expenseDetailSchema,
-  expenseListSchema,
   expenseSummarySchema,
-  financeCategorySchema,
+  finCategorySchema,
+  finEventSchema,
+  recordListMetaSchema,
+  recordVarietySchema,
   paymentPreviewSchema,
   paymentSchema,
   salaryCalculatedSchema,
@@ -106,6 +109,9 @@ import type {
   PaymentRequest,
   SaleFilters,
   SaleSort,
+  ExpenseState,
+  FinEvent,
+  RecordListMeta,
 } from '../types';
 
 /** Farm of the request; null = «Bütün bağlar»: `farmId=all`, every farm of the user's scope (AN-117, owner Q446 a). */
@@ -120,6 +126,14 @@ export const EXPENSE_MORE = 25;
 
 /** The prototype lists every Sərmayə and sale row (P:3169, P:1496); the backend pages: «Daha N göstər» past this. */
 export const LONG_LIST_FIRST = 100;
+/**
+ * The system categories only the backend books to (the monthly salary `MW-`, a purchased lot): never a picker option,
+ * as before the registry read (the mock's SYSTEM rows, owner Q281).
+ */
+const BOOKED_ONLY = new Set(['MONTHLY_SALARY', 'PURCHASED_GOODS']);
+
+/** The backend's largest page (openapi `limit` ≤ 100): a list reads as many pages as its shown rows need. */
+export const RECORD_PAGE = 100;
 
 /** The prototype shows the newest 25 movements and says how many older ones are left (P:9214, P:9225). */
 export const CASHBOOK_LIMIT = 25;
@@ -165,13 +179,14 @@ export const financeKeys = {
     [...financeKeys.farm(body.farmId), 'cash-count-preview', body] as const,
   expensePreview: (body: ExpensePreviewRequest) =>
     [...financeKeys.farm(body.farmId), 'expense-preview', body] as const,
+  /** `pages`: how many pages of 100 the shown rows need («Daha N göstər» past 100 reads page 2). */
   expenses: (
     farmId: FarmScope,
     kind: FinanceKind,
     group: ExpenseGroup,
     filters: ExpenseFilters,
-    limit: number,
-  ) => [...financeKeys.farm(farmId), 'expenses', kind, group, filters, limit] as const,
+    pages: number,
+  ) => [...financeKeys.farm(farmId), 'expenses', kind, group, filters, pages] as const,
   expenseSummary: (farmId: FarmScope, year: string) =>
     [...financeKeys.farm(farmId), 'expense-summary', year] as const,
   mayaOverview: (farmId: FarmScope, seasons: readonly string[]) =>
@@ -193,12 +208,14 @@ export const financeKeys = {
     [...financeKeys.farm(body.farmId), 'income-preview', body] as const,
   incomeSummary: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'income-summary'] as const,
   productBalance: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'product-balance'] as const,
-  sales: (farmId: FarmScope, filters: SaleFilters, sort: SaleSort, limit: number) =>
-    [...financeKeys.farm(farmId), 'sales', filters, sort, limit] as const,
+  sales: (farmId: FarmScope, filters: SaleFilters, sort: SaleSort, pages: number) =>
+    [...financeKeys.farm(farmId), 'sales', filters, sort, pages] as const,
   otherIncome: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'other-income'] as const,
   capexSummary: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'capex-summary'] as const,
   categories: (farmId: FarmScope, kind: FinanceKind | 'INCOME' | 'OTHER_INCOME') =>
     [...financeKeys.farm(farmId), 'categories', kind] as const,
+  /** The catalogues a farm's records are named from (D-j3). */
+  recordNames: (farmId: string) => [...financeKeys.farm(farmId), 'record-names'] as const,
   expenseDetails: [...queryRoots.finance, 'expense-detail'] as const,
   expenseDetail: (id: string) => [...financeKeys.expenseDetails, id] as const,
   shipmentCard: (id: string) => [...financeKeys.all, 'shipment-card', id] as const,
@@ -215,19 +232,60 @@ export const financeKeys = {
     [...financeKeys.all, 'salary-preview', body] as const,
 };
 
-function saleQuery(filters: SaleFilters, sort: SaleSort): Record<string, string> {
-  const query: Record<string, string> = {};
-  if (filters.q) query.q = filters.q;
-  if (filters.channel) query.channel = filters.channel;
-  if (filters.payment) query.payment = filters.payment;
-  if (filters.status) query.status = filters.status;
-  if (filters.from) query.from = filters.from;
-  if (filters.to) query.to = filters.to;
-  if (sort) {
-    query.sort = sort.key;
-    query.order = sort.order;
-  }
-  return query;
+/**
+ * The record list filters on the wire (openapi `FinEventListQueryDTO` + the pending keys, owner rule «frontend logic
+ * first»): the declared keys where they say the same thing, the pending ones else (BR-63; the real backend refuses a
+ * request with one, `BE:src/app.module.ts:119-124`).
+ */
+type EventQuery = Omit<ApiQuery<'/v1/finance/events', 'get'>, 'farmId' | 'page' | 'limit'> & {
+  /** «Ödəniləsilər» / the rest (owner Q558 re-decided b). */
+  group?: 'PAYABLE' | 'REST';
+  /** A state that needs what is still open: OWED (fully), PARTIAL, PAID with the settled ones (Q558 b). */
+  state?: ExpenseState;
+  /** Search, sales channel, column sort (owner Q559 re-decided b). */
+  q?: string;
+  channel?: 'LOCAL' | 'EXPORT';
+  sort?: string;
+  order?: 'asc' | 'desc';
+};
+
+/** A state chip: «Ləğv» and «Köhnə qeyd» are the DTO's `status` / `payment`; the rest need the pending `state`. */
+const stateQuery = (state: ExpenseState | null): EventQuery =>
+  state === 'VOID'
+    ? { status: 'VOID' }
+    : state === 'RETRO'
+      ? { payment: 'RETRO', status: 'CONFIRMED' }
+      : state
+        ? { state }
+        : {};
+
+export function expenseEventQuery(
+  kind: FinanceKind,
+  group: ExpenseGroup,
+  filters: ExpenseFilters,
+): EventQuery {
+  return {
+    kind,
+    ...(group === 'ALL' ? {} : { group }),
+    ...(filters.q ? { q: filters.q } : {}),
+    ...stateQuery(filters.state),
+    ...(filters.categoryIds ? { categoryId: filters.categoryIds } : {}),
+    ...(filters.from ? { from: filters.from } : {}),
+    ...(filters.to ? { to: filters.to } : {}),
+  };
+}
+
+export function saleEventQuery(filters: SaleFilters, sort: SaleSort): EventQuery {
+  return {
+    kind: 'INCOME',
+    ...(filters.q ? { q: filters.q } : {}),
+    ...(filters.channel ? { channel: filters.channel } : {}),
+    ...(filters.payment ? { payment: filters.payment } : {}),
+    ...(filters.status ? { status: filters.status } : {}),
+    ...(filters.from ? { from: filters.from } : {}),
+    ...(filters.to ? { to: filters.to } : {}),
+    ...(sort ? { sort: sort.key, order: sort.order } : {}),
+  };
 }
 
 const AGING_KEYS: Record<AgeBucket, keyof Aging> = {
@@ -242,7 +300,7 @@ const oldestAge = (aging: Aging | null) =>
   aging ? (OLDEST_FIRST.find((bucket) => aging[AGING_KEYS[bucket]] > 0) ?? null) : null;
 
 /** A pending read (D-j6): the backend lacks the route (404) or matches it as another one (422). */
-const isMissingRead = (error: unknown) =>
+export const isMissingRead = (error: unknown) =>
   isApiError(error) && (error.status === 404 || error.status === 422);
 
 /**
@@ -263,27 +321,6 @@ export function pickBalances(rows: BalanceRow[], filters: BalanceFilters): Balan
     types: [...new Set(rows.map((row) => row.partyType))],
     more: items.length < sorted.length,
   };
-}
-
-function expenseQuery(
-  farmId: FarmScope,
-  kind: FinanceKind,
-  group: ExpenseGroup,
-  filters: ExpenseFilters,
-  limit: number,
-): Record<string, string> {
-  const query: Record<string, string> = {
-    ...farmScopeQuery(farmId),
-    kind,
-    group,
-    limit: String(limit),
-  };
-  if (filters.q) query.q = filters.q;
-  if (filters.state) query.state = filters.state;
-  if (filters.categoryIds) query.categoryId = filters.categoryIds;
-  if (filters.from) query.from = filters.from;
-  if (filters.to) query.to = filters.to;
-  return query;
 }
 
 /** Only the filters that are set: an empty one is «all». */
@@ -769,19 +806,50 @@ export const financeApi = {
   /** FN-4 (PFn:78). */
   createExpense: (body: ExpenseRequest) =>
     apiRequest('/finance/events', financeEventSchema, { method: 'POST', body }),
-  /** Məsrəf or Sərmayə rows with the purchase and field-work auto rows (S8:54; group, state, `q`: AN-93). */
-  expenses: (
-    farmId: FarmScope,
-    kind: FinanceKind,
-    group: ExpenseGroup,
-    filters: ExpenseFilters,
-    limit: number,
-    signal?: AbortSignal,
-  ) =>
-    apiRequest('/finance/events', expenseListSchema, {
-      query: expenseQuery(farmId, kind, group, filters, limit),
-      ...signalOption(signal),
-    }),
+  /**
+   * Record rows, newest first (openapi `GET /v1/finance/events`): the first `pages` pages of 100, and the last page's
+   * `meta` with the mock's list figures (BR-62 / BR-63). Every Məsrəf, Sərmayə and sale list reads here.
+   */
+  events: async (farmId: FarmScope, query: EventQuery, pages: number, signal?: AbortSignal) => {
+    const items: FinEvent[] = [];
+    let meta: RecordListMeta = { page: 1, limit: RECORD_PAGE, total: 0, totalCapped: false };
+    for (let page = 1; page <= pages; page += 1) {
+      const answer = await apiPageWith('/finance/events', finEventSchema, recordListMetaSchema, {
+        query: { ...farmScopeQuery(farmId), ...query, page, limit: RECORD_PAGE },
+        ...signalOption(signal),
+      });
+      items.push(...answer.items);
+      meta = answer.meta;
+      if (page * answer.meta.limit >= answer.meta.total) break;
+    }
+    return { items, meta };
+  },
+  /** The catalogues a farm's records are named from (D-j3); a list the role may not read names nothing. */
+  recordNames: async (farmId: string, signal?: AbortSignal) => {
+    const named = <T>(read: Promise<T[]>) =>
+      read.catch((error: unknown) => {
+        if (isApiError(error)) return [];
+        throw error;
+      });
+    const [categories, parties, employees, payers, receivers, varieties] = await Promise.all([
+      named(apiAllPages('/fin-categories', finCategorySchema, { farmId }, signal)),
+      named(apiAllPages('/parties', partySchema, { farmId }, signal)),
+      named(apiAllPages('/employees', employeeSchema, { farmId }, signal)),
+      named(
+        apiAllPages('/users/cash-persons', cashPersonSchema, { farmId, direction: 'OUT' }, signal),
+      ),
+      named(
+        apiAllPages('/users/cash-persons', cashPersonSchema, { farmId, direction: 'IN' }, signal),
+      ),
+      named(apiAllPages('/varieties', recordVarietySchema, { farmId }, signal)),
+    ]);
+    return {
+      categories,
+      parties,
+      persons: [...employees, ...payers, ...receivers].map(({ id, name }) => ({ id, name })),
+      varieties,
+    };
+  },
   /** «Ümumi məsrəf» per calendar year, `year` = «all» for every year (AN-94, inferred path). */
   expenseSummary: (farmId: FarmScope, year: string, signal?: AbortSignal) =>
     apiRequest('/finance/summary', expenseSummarySchema, {
@@ -859,24 +927,14 @@ export const financeApi = {
       query: farmScopeQuery(farmId),
       ...signalOption(signal),
     }),
-  /** Sales (`group=SALES`) or income without a product (`group=OTHER`, AN-97) of `kind INCOME` (S8:54, AN-93). */
-  sales: (
-    farmId: FarmScope,
-    group: 'SALES' | 'OTHER',
-    filters: SaleFilters,
-    sort: SaleSort,
-    limit: number,
-    signal?: AbortSignal,
-  ) =>
-    apiRequest('/finance/events', saleListSchema, {
-      query: {
-        ...farmScopeQuery(farmId),
-        kind: 'INCOME',
-        group,
-        limit: String(limit),
-        ...saleQuery(filters, sort),
-      },
+  /** «Xidmət / Digər gəlir» (owner Q560 a, pending BR-65, AN-97): a 404 / 422 lists none. */
+  otherIncome: (farmId: FarmScope, signal?: AbortSignal) =>
+    apiPageWith('/finance/other-income', finEventSchema, recordListMetaSchema, {
+      query: farmScopeQuery(farmId),
       ...signalOption(signal),
+    }).catch((error: unknown) => {
+      if (isMissingRead(error)) return null;
+      throw error;
     }),
   /** Sərmayə cards and category filter (AN-94, AN-113, inferred path). */
   capexSummary: (farmId: FarmScope, signal?: AbortSignal) =>
@@ -884,27 +942,49 @@ export const financeApi = {
       query: farmScopeQuery(farmId),
       ...signalOption(signal),
     }),
-  categories: (
-    farmId: FarmScope,
+  /**
+   * The live categories of the farms of one kind (openapi `GET /v1/fin-categories`, every page, never CHANNEL); the other
+   * income takes the Gəlir ones but the crop sale (P:15342, AN-97).
+   */
+  categories: async (
+    farmIds: readonly string[],
     kind: FinanceKind | 'INCOME' | 'OTHER_INCOME',
     signal?: AbortSignal,
-  ) =>
-    apiRequest('/finance/categories', z.array(financeCategorySchema), {
-      query: { ...farmScopeQuery(farmId), kind },
-      ...signalOption(signal),
-    }),
+  ) => {
+    const type = kind === 'OTHER_INCOME' ? 'INCOME' : kind;
+    const lists = await Promise.all(
+      farmIds.map((farmId) =>
+        apiAllPages(
+          '/fin-categories',
+          finCategorySchema,
+          { farmId, type, active: 'true' } satisfies Omit<
+            ApiQuery<'/v1/fin-categories', 'get'>,
+            'active'
+          > & { active: string },
+          signal,
+        ),
+      ),
+    );
+    return lists
+      .flat()
+      .filter(
+        (row) =>
+          !(kind === 'OTHER_INCOME' && row.systemKey === 'CROP_SALES') &&
+          !BOOKED_ONLY.has(row.systemKey ?? ''),
+      );
+  },
   /** W4a `GET /v1/finance/salaries` (S8:215); the banner's counts are (inferred). */
   salaries: (farmId: FarmScope, month: string, signal?: AbortSignal) =>
     apiRequest('/finance/salaries', salaryMonthSchema, {
       query: { ...farmScopeQuery(farmId), month },
       ...signalOption(signal),
     }),
-  expenseDetail: (id: string, signal?: AbortSignal) =>
-    apiRequest(
-      `/finance/events/${encodeURIComponent(id)}`,
-      expenseDetailSchema,
-      signalOption(signal),
-    ),
+  /** The record with its farm (openapi `farmId` required): the row's own farm. */
+  expenseDetail: (id: string, farmId: FarmScope, signal?: AbortSignal) =>
+    apiRequest(`/finance/events/${encodeURIComponent(id)}`, expenseDetailSchema, {
+      query: farmScopeQuery(farmId) satisfies ApiQuery<'/v1/finance/events/{id}', 'get'>,
+      ...signalOption(signal),
+    }),
   /** AN-108 (inferred): 423 R-52 on the old or new date, 422 rule `date-after-payment`; answers the detail. */
   setBusinessDate: (id: string, businessDate: string) =>
     apiRequest(`/finance/events/${encodeURIComponent(id)}/business-date`, expenseDetailSchema, {

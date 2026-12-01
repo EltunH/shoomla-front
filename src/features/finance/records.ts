@@ -89,6 +89,9 @@ export function spentKassa(error: unknown): { balance: number; farmId: string | 
   return { balance: details.balance, farmId };
 }
 
+/** A backend figure, or «—» when the backend does not send it (owner Q455 note). */
+export const moneyText = (value: number | null) => (value === null ? '—' : formatMoney(value));
+
 /** A pending route's 404 (owner Q494 a): its figure or section shows «—», not an error. */
 export const isMissingRoute = (error: unknown) => isApiError(error) && error.status === 404;
 

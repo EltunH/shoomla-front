@@ -47,9 +47,11 @@ test('B-9 (B19a, Q130 a): a completed observation names its completer', () => {
 
 type Row = { docNo: string; source: string; sourceId: string | null; state: string };
 test('S-2 (B19a): linked finance records: wage + driver, and a cancelled duplicate listed as void (Q129 a)', async () => {
-  const { items } = await read<{ items: Row[] }>(
-    '/finance/events?farmId=f1&kind=EXPENSE&group=ALL&limit=500',
-  );
+  // Pages of 100 (openapi `limit` ≤ 100, BW8j3); `source` and `state` are the mock's extras on the DTO.
+  const items = [
+    ...(await read<Row[]>('/finance/events?farmId=f1&kind=EXPENSE&page=1&limit=100')),
+    ...(await read<Row[]>('/finance/events?farmId=f1&kind=EXPENSE&page=2&limit=100')),
+  ];
   const linked = (docNo: string) =>
     items.filter((row) => row.source === 'FIELD_WORK' && row.sourceId === byDoc(docNo).id);
   expect(linked('Sİ-007').map((row) => row.docNo)).toEqual(

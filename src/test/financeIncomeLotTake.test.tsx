@@ -430,7 +430,7 @@ test('G-11: the record detail names the lots the sale took', async () => {
     phiReason: 'Yalnız şirəyə gedir',
     lotTake: [{ lotId: 'lot-001', quantityGram: 20_000 }],
   });
-  const detail = await financeApi.expenseDetail(sale.id);
+  const detail = await financeApi.expenseDetail(sale.id, 'f1');
   expect(detail.lotTakes).toEqual([{ docNo: 'LT-001', sortName: 'Golden', quantityGram: 20_000 }]);
 });
 

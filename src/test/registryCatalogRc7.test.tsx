@@ -4,7 +4,12 @@
 // pickers' `/v1/finance/categories`. BW8b3: `/v1/fin-categories` answers `FinCategoryResponseDTO` (base rows in English,
 // read here by their az label, owner Q449 a; `type`, `locked`; `clientUuid` on a create, `farmId` on a PATCH).
 import i18n from 'i18next';
+import { createSessionBridge } from '@/features/auth';
+import { financeApi } from '@/features/finance/api/financeApi';
+import { finCategoryName } from '@/features/registry';
 import { USERS } from '@/mocks/fixtures';
+import { configureApiAuth } from '@/shared/api';
+import { signInAs } from './renderApp';
 import { issueSession } from '@/mocks/session';
 import { env } from '@/shared/config/env';
 
@@ -230,10 +235,12 @@ describe('step 1: writes (AN-240 .. AN-242)', () => {
       active: false,
       updatedAt: kommunal.updatedAt,
     });
-    const expense = (await owner('GET', '/finance/categories?farmId=f1&kind=EXPENSE')).data as {
-      name: string;
-    }[];
-    expect(expense.map((row) => row.name)).toEqual([
+    // The finance pickers read `GET /v1/fin-categories?type&active=true` (BW8j3), a base row by its label.
+    signInAs('sahib@shoomla.az');
+    configureApiAuth(createSessionBridge(() => undefined));
+    const picker = async (kind: 'EXPENSE' | 'CAPEX' | 'OTHER_INCOME') =>
+      (await financeApi.categories(['f1'], kind)).map((row) => finCategoryName(row, t));
+    expect(await picker('EXPENSE')).toEqual([
       'Əməliyyat',
       'Əmək',
       'Təmir',
@@ -244,14 +251,8 @@ describe('step 1: writes (AN-240 .. AN-242)', () => {
       'Yanacaq',
       'QA-Sığorta',
     ]);
-    const capex = (await owner('GET', '/finance/categories?farmId=f1&kind=CAPEX')).data as {
-      name: string;
-    }[];
-    expect(capex.map((row) => row.name)).toContain('Tikili (anbar, hasar…)');
-    const other = (await owner('GET', '/finance/categories?farmId=f1&kind=OTHER_INCOME')).data as {
-      name: string;
-    }[];
-    expect(other.map((row) => row.name)).toEqual(['Xidmət', 'dwawd']);
+    expect(await picker('CAPEX')).toContain('Tikili (anbar, hasar…)');
+    expect(await picker('OTHER_INCOME')).toEqual(['Xidmət', 'dwawd']);
   });
 });
 

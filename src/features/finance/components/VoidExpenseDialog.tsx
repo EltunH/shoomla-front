@@ -38,8 +38,8 @@ export function VoidExpenseDialog({
   onClose,
 }: {
   row: ExpenseRow;
-  /** A sale: what payments closed of it, the amber F-S3 line (P:16071). */
-  covered?: number;
+  /** A sale: what payments closed of it, the amber F-S3 line (P:16071); null = not sent (AN-93), no line. */
+  covered?: number | null;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -147,7 +147,7 @@ export function VoidExpenseDialog({
           placeholder={t('finance.voidPayment.reason')}
           className="rounded-control px-3 py-[10px] text-body"
         />
-        {covered > 0 && (
+        {covered !== null && covered > 0 && (
           <Callout tone="warning" className="text-label">
             {t('finance.voidExpense.coveredWarn', {
               amount: formatMoney(covered),

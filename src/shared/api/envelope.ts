@@ -22,8 +22,12 @@ export function dataEnvelopeSchema<T extends z.ZodType>(data: T) {
   return z.object({ data, meta: z.unknown().optional() });
 }
 
-export function pageEnvelopeSchema<T extends z.ZodType>(item: T) {
-  return z.object({ data: z.array(item), meta: pageMetaSchema });
+/** `meta`: a list may read the mock's pending extras beside the page window (owner Q494 a). */
+export function pageEnvelopeSchema<T extends z.ZodType, M extends z.ZodType<PageMeta>>(
+  item: T,
+  meta: M,
+) {
+  return z.object({ data: z.array(item), meta });
 }
 
 export const errorEnvelopeSchema = z.object({

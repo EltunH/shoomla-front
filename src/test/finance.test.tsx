@@ -6,7 +6,7 @@ import { createSessionBridge } from '@/features/auth';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { fieldWorkApi } from '@/features/field-work/api/fieldWorkApi';
-import { financeApi } from '@/features/finance/api/financeApi';
+import { expenseEventQuery, financeApi } from '@/features/finance/api/financeApi';
 import { materialsApi } from '@/features/materials/api/materialsApi';
 import { db } from '@/mocks/db';
 import { nextFinanceDocNo } from '@/mocks/financeDocNo';
@@ -28,6 +28,15 @@ import {
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 import { BASE_TERMS } from './terms';
+
+/** A record list as the app reads it (BW8j3: pages of 100 of `GET /v1/finance/events`, the rows with the mock's extras). */
+const expensesOf = (
+  farmId: string,
+  kind: 'EXPENSE' | 'CAPEX',
+  group: 'PAYABLE' | 'REST' | 'ALL',
+  filters: Parameters<typeof expenseEventQuery>[2],
+  limit: number,
+) => financeApi.events(farmId, expenseEventQuery(kind, group, filters), Math.ceil(limit / 100));
 
 const t = i18n.t.bind(i18n);
 
@@ -1541,7 +1550,7 @@ test('wage record detail round 1: a line completed now names its author (G-1, R2
     wageStatus: 'PAYABLE',
     assignedById: 'emp-f1-1',
   } as never);
-  const detail = await financeApi.expenseDetail(entry.id);
+  const detail = await financeApi.expenseDetail(entry.id, 'f1');
   expect(detail.createdByName).toBe('Tural Quliyev');
 });
 
@@ -1709,7 +1718,7 @@ test('Məsrəf mock rules: event cancel and purchase void, order 409 → 423 →
     FARM_SETTINGS.f1 = { ...FARM_SETTINGS.f1, lockDate: null };
   }
   // A purchase whose batch moved: 423 R-13; an untouched one leaves the list struck.
-  const rows = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 50);
+  const rows = await expensesOf('f1', 'EXPENSE', 'ALL', empty, 50);
   const credit = rows.items.find((item) => item.docNo === 'MA-002');
   const cash = rows.items.find((item) => item.docNo === 'MA-001');
   const touched = db.purchases.find((item) => item.id === credit?.sourceId);
@@ -1721,14 +1730,14 @@ test('Məsrəf mock rules: event cancel and purchase void, order 409 → 423 →
     rule: 'R-13',
   });
   await financeApi.voidPurchase(cash?.sourceId ?? '', 'səhv');
-  const after = await financeApi.expenses('f1', 'EXPENSE', 'ALL', { ...empty, state: 'VOID' }, 50);
+  const after = await expensesOf('f1', 'EXPENSE', 'ALL', { ...empty, state: 'VOID' }, 50);
   expect(after.items.map((item) => item.docNo)).toEqual(
     expect.arrayContaining(['MA-001', 'MS-003']),
   );
   // Auto rows answer the detail; field work has no void here (422 from the source module).
   const labour = rows.items.find((item) => item.docNo === 'MS-021');
-  const detail = await financeApi.expenseDetail(labour?.id ?? '');
-  expect(detail.workers.length).toBeGreaterThan(0);
+  const detail = await financeApi.expenseDetail(labour?.id ?? '', 'f1');
+  expect(detail.workers?.length).toBeGreaterThan(0);
 });
 
 /** Requests to one endpoint, as sent (the tests read the body the drawer built). */
@@ -1910,7 +1919,7 @@ test('Məsrəf drawer: a split sends the lines, CƏMİ and the row checks are th
     expect(sent.bodies.at(-1)).not.toHaveProperty('paidById');
     // The new record is still owed, with the scope text of both lines (`finScopeStr`, P:8114).
     const docNo = saved.textContent.split(' ')[0] ?? '';
-    const rows = await financeApi.expenses(
+    const rows = await expensesOf(
       'f1',
       'EXPENSE',
       'PAYABLE',
@@ -2192,9 +2201,9 @@ test('Sərmayə create mock rules: R-06, no machine, no closed-season gate, seri
   const old = await send({ businessDate: '2025-05-01' });
   expect(old.docNo).toBe('SR-003');
   const filters = { q: '', state: null, categoryIds: '', from: '', to: '' };
-  const expenses = await financeApi.expenses('f1', 'EXPENSE', 'ALL', filters, 200);
+  const expenses = await expensesOf('f1', 'EXPENSE', 'ALL', filters, 200);
   expect(expenses.items.some((row) => row.docNo === 'SR-003')).toBe(false);
-  const capex = await financeApi.expenses('f1', 'CAPEX', 'ALL', filters, 200);
+  const capex = await expensesOf('f1', 'CAPEX', 'ALL', filters, 200);
   expect(capex.items.some((row) => row.docNo === 'SR-003')).toBe(true);
 });
 
@@ -4755,7 +4764,7 @@ test('Məsrəf: a wage row reads like the prototype list «{kvartal}: {fmt} · h
   signInAs('sahib@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
   const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;
-  const rows = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 50);
+  const rows = await expensesOf('f1', 'EXPENSE', 'ALL', empty, 50);
   const wage = rows.items.find((item) => item.docNo === 'MS-021');
   expect(wage?.description).toBe(
     'Şaftalı bağı · 1-ci kvartal: 50\u00a0₼ · hədəf: Golden · cərgə 46-50 · qeyd: Avto — Sİ-001 Budama (Şaftalı bağı · 1-ci kvartal)',
@@ -4769,7 +4778,7 @@ test('Sərmayə: a set-up wage row reads «{party} · {note} · {kvartal} · {SR
   signInAs('sahib@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
   const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;
-  const rows = await financeApi.expenses('f1', 'CAPEX', 'ALL', empty, 50);
+  const rows = await expensesOf('f1', 'CAPEX', 'ALL', empty, 50);
   const wage = rows.items.find((item) => item.docNo === 'SR-050');
   expect(wage?.description).toBe(
     'Həmyəlidən gələnlər · Avto — Sİ-001 Budama (Şaftalı bağı · 1-ci kvartal) · Şaftalı bağı · 1-ci kvartal · SR-050',
@@ -4808,7 +4817,7 @@ test('crew «Ödə»: a per-worker piece note and the exact tree bracket counts 
   signInAs('sahib@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
   const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;
-  const rows = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 50);
+  const rows = await expensesOf('f1', 'EXPENSE', 'ALL', empty, 50);
   expect(rows.items.find((item) => item.docNo === 'MS-021')?.description).toContain(
     'qeyd: Avto — Sİ-001 Budama (Şaftalı bağı · 1-ci kvartal) · işə görə: Rauf Hüseynov 1200×0,2=240',
   );
@@ -4933,7 +4942,7 @@ test('Q67 c: a wage record party names the monthly staff after the crews (owner 
   mixed.staffIds = ['emp-f1-1', 'emp-f1-2'];
   const party = 'Həmyəlidən gələnlər + Göylərdən + Elşən Quliyev + Rauf Hüseynov · 7 nəfər';
   const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;
-  const rows = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 100);
+  const rows = await expensesOf('f1', 'EXPENSE', 'ALL', empty, 100);
   expect(rows.items.find((item) => item.docNo === mixed.wageDocNo)?.partyName).toBe(party);
   const none = { parcelId: '', varietyId: '', type: '', q: '', categoryId: '' } as const;
   const explain = await financeApi.mayaExplain('f1', none, 200);
@@ -4943,7 +4952,7 @@ test('Q67 c: a wage record party names the monthly staff after the crews (owner 
   expect(found.records.some((record) => record.docNo === mixed.wageDocNo)).toBe(true);
   // A staff id with no employee is left out of the names, still counted.
   mixed.staffIds = ['emp-f1-1', 'emp-gone'];
-  const counted = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 100);
+  const counted = await expensesOf('f1', 'EXPENSE', 'ALL', empty, 100);
   expect(counted.items.find((item) => item.docNo === mixed.wageDocNo)?.partyName).toBe(
     'Həmyəlidən gələnlər + Göylərdən + Elşən Quliyev · 7 nəfər',
   );
@@ -4953,20 +4962,20 @@ test('Məsrəf: the driver-pay record is a row with its note, and a crew wage na
   signInAs('sahib@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
   const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;
-  const rows = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 100);
+  const rows = await expensesOf('f1', 'EXPENSE', 'ALL', empty, 100);
   const entry = db.workEntries.find((item) => item.docNo === 'Sİ-007')!;
   const driver = rows.items.find((item) => item.docNo === 'MS-060');
   expect(driver?.partyName).toBe(entry.driverName);
-  expect(driver?.description.replaceAll(String.fromCharCode(160), ' ')).toBe(
+  expect(driver?.description?.replaceAll(String.fromCharCode(160), ' ')).toBe(
     'Alma bağı · 1-ci kvartal: 52 ₼ · qeyd: Avto — sürücü haqqı: 6.5 motor-saat × 8 ₼/saat · Sİ-007 (Məhsul yığımı)',
   );
   // Its record detail: the note, the date block, the line's crew.
-  const detail = await financeApi.expenseDetail(driver!.id);
+  const detail = await financeApi.expenseDetail(driver!.id, 'f1');
   expect(detail.note).toBe(
     'Avto — sürücü haqqı: 6.5 motor-saat × 8 ₼/saat · Sİ-007 (Məhsul yığımı)',
   );
   expect(detail.dateFix).not.toBeNull();
-  expect(detail.workers.length).toBeGreaterThan(0);
+  expect(detail.workers?.length).toBeGreaterThan(0);
   // The Maya row links to it.
   const none = { parcelId: '', varietyId: '', type: '', q: '', categoryId: '' } as const;
   const explain = await financeApi.mayaExplain('f1', none, 200);
@@ -4983,7 +4992,7 @@ test('driver-pay record round 1: owed, its own number, the assigner, the rows, t
   configureApiAuth(createSessionBridge(() => undefined));
   const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;
   // G-1: the seed driver record is owed («veriləcək», P:15199 `paid:false`).
-  let rows = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 100);
+  let rows = await expensesOf('f1', 'EXPENSE', 'ALL', empty, 100);
   const seed = rows.items.find((item) => item.docNo === 'MS-060')!;
   expect(seed.state).toBe('OWED');
   expect(seed.remaining).toBe(5_200);
@@ -5004,7 +5013,7 @@ test('driver-pay record round 1: owed, its own number, the assigner, the rows, t
     machineHoursMilli: 2_000,
   } as never);
   const done = db.workEntries.find((item) => item.id === line.id)!;
-  rows = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 100);
+  rows = await expensesOf('f1', 'EXPENSE', 'ALL', empty, 100);
   const crew = rows.items.find((item) => item.id === line.id)!;
   const driver = rows.items.find((item) => item.id === `${line.id}-driver`);
   if (driver) {
@@ -5013,7 +5022,7 @@ test('driver-pay record round 1: owed, its own number, the assigner, the rows, t
     // G-4: the rows of the line on the driver record too.
     expect(driver.description).toContain('cərgə 1-5');
     // G-5: the author of a driver record is who completed the line.
-    expect((await financeApi.expenseDetail(driver.id)).createdByName).toBe('Tural Quliyev');
+    expect((await financeApi.expenseDetail(driver.id, 'f1')).createdByName).toBe('Tural Quliyev');
   }
   expect(done.driverPay?.financeDocNo ?? null).not.toBeNull();
   // G-3: «Tapşırıq verən» is the assigner picked at completion, not the line's responsible person.
@@ -5034,7 +5043,7 @@ test('driver-pay record closeout: the current user picked as «Tapşırıq verə
     paidById: 'u-owner',
   } as never);
   const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;
-  const rows = await financeApi.expenses('f1', 'EXPENSE', 'ALL', empty, 100);
+  const rows = await expensesOf('f1', 'EXPENSE', 'ALL', empty, 100);
   const crew = rows.items.find((item) => item.id === line.id)!;
   expect(crew.assignedByName).toBe('Elçin Şəfa');
   expect(crew.paidByName).toBe('Elçin Şəfa');

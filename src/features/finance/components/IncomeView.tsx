@@ -153,8 +153,8 @@ export function IncomeView({
             <>
               <span className="flex-none rounded-chip border border-brand-100 bg-brand-50 px-[10px] py-1.5 text-badge font-bold text-brand-700 tnum">
                 {t('finance.income.results', {
-                  shown: data?.matchedTotal ?? 0,
-                  all: data?.scopeTotal ?? 0,
+                  shown: data?.matchedTotal ?? '—',
+                  all: data?.scopeTotal ?? '—',
                 })}
               </span>
               <button

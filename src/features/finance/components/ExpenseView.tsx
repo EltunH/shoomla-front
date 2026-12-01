@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { ErrorState, ListSkeleton } from '@/shared/ui';
 import { EXPENSE_FIRST, EXPENSE_MORE } from '../api/financeApi';
-import { useExpensesQuery, useFinanceCategoriesQuery } from '../api/useFinanceQueries';
+import { useCategoryFilterOptions, useExpensesQuery } from '../api/useFinanceQueries';
 import { financePermissions } from '../permissions';
 import { EMPTY_FILTERS } from '../records';
 import type { ExpenseFilters, ExpenseRow } from '../types';
@@ -29,7 +29,7 @@ export function ExpenseView({ farmId }: { farmId: string | null }) {
   const [restLimit, setRestLimit] = useState(EXPENSE_FIRST);
   const [open, setOpen] = useState<ExpenseRow | null>(null);
   const [voiding, setVoiding] = useState<ExpenseRow | null>(null);
-  const categories = useFinanceCategoriesQuery(farmId, 'EXPENSE');
+  const options = useCategoryFilterOptions(farmId, 'EXPENSE');
   // Text and dates are asked once the typing stops (a date input fires on every partial year).
   const q = useDebouncedValue(filters.q.trim(), 300);
   const from = useDebouncedValue(filters.from, 300);
@@ -47,18 +47,8 @@ export function ExpenseView({ farmId }: { farmId: string | null }) {
     setRestLimit(EXPENSE_FIRST);
   };
 
-  // «Bütün bağlar»: one option per name, carrying the category of every farm (`categoryId` comma list, AN-93).
-  const names = [...new Set((categories.data ?? []).map((category) => category.name))];
-  const options = names
-    .map((name) => ({
-      name,
-      ids: (categories.data ?? [])
-        .filter((category) => category.name === name)
-        .map((category) => category.id)
-        .join(','),
-    }))
-    .toSorted((a, b) => a.name.localeCompare(b.name, 'az'));
-  const count = rest.data?.matchedTotal ?? 0;
+  // Rows matching the filters in both groups: the backend's count, «—» when it is not sent (BR-63).
+  const count = rest.data?.matchedTotal ?? null;
 
   return (
     <div className="flex flex-col gap-[14px]">
@@ -76,7 +66,7 @@ export function ExpenseView({ farmId }: { farmId: string | null }) {
         stateClass="min-w-[135px]"
         categoryClass="min-w-[150px]"
         stateName={(state) => t(`finance.expenses.states.${state}`)}
-        results={t('finance.expenses.results', { count })}
+        results={count === null ? '—' : t('finance.expenses.results', { count })}
       />
       {(payable.isError || rest.isError) && (
         <ErrorState
@@ -100,8 +90,8 @@ export function ExpenseView({ farmId }: { farmId: string | null }) {
           onVoid={setVoiding}
         />
       )}
-      {/* Waits for «Ödəniləsilər» so the cards do not jump; a failed one does not hide the loaded list. */}
-      {rest.data && (!splits || payable.data || payable.isError) && (
+      {/* Waits for «Ödəniləsilər» so the cards do not jump; a failed or refused one does not hide the loaded list. */}
+      {rest.data && (!splits || !payable.isPending) && (
         <ExpenseTable
           title={t('finance.expenses.allGroup')}
           data={rest.data}

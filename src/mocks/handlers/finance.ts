@@ -1,4 +1,4 @@
-import { http } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
 import type { WorkEntryRecord as WorkEntry } from '../fieldWork';
@@ -2289,10 +2289,15 @@ const newestFirst = (a: ExpenseMockRow, b: ExpenseMockRow) =>
 function expenseMatch(query: URLSearchParams) {
   const q = query.get('q')?.trim().toLocaleLowerCase('az') ?? '';
   const state = query.get('state');
+  const status = query.get('status');
+  const payment = query.get('payment');
   const categories = query.get('categoryId')?.split(',').filter(Boolean) ?? [];
   const from = query.get('from');
   const to = query.get('to');
   return (row: ExpenseMockRow) => {
+    // openapi `status` / `payment` (BW8j3): «Ləğv», «Köhnə qeyd».
+    if (status && (row.state === 'VOID') !== (status === 'VOID')) return false;
+    if (payment && eventDto(row).payment !== payment) return false;
     // «ödənilib» is booked paid or closed by payments alike (P:9003).
     if (state && row.state !== state && !(state === 'PAID' && row.state === 'SETTLED'))
       return false;
@@ -2372,6 +2377,111 @@ const incomeRows = (farmIds: string[]) =>
     .map(saleRow);
 /** Sales (with a product) of the farms. */
 const salesOf = (farmIds: string[]) => incomeRows(farmIds).filter((row) => row.product !== null);
+/** Income without a product (`finAct`, P:10030): live records only. */
+const otherIncomeOf = (farmIds: string[]) =>
+  incomeRows(farmIds).filter((row) => row.product === null && row.state !== 'VOID');
+
+/**
+ * A row as openapi `FinEventResponseDTO` (BW8j3) and the extras the screens read when present (owner rule «frontend
+ * logic first», Q494 a): the state with what is left and the payee's balance (BR-63, AN-93), the stored texts (BR-22),
+ * a sale's covered part and product text. The auto rows carry their source (`materials`, `field-work`).
+ */
+function eventDto(row: ExpenseMockRow) {
+  const event = db.financeEvents.find((item) => item.id === row.id);
+  const purchase =
+    row.source === 'PURCHASE' ? db.purchases.find((item) => item.id === row.sourceId) : undefined;
+  const entry =
+    row.source === 'FIELD_WORK'
+      ? db.workEntries.find((item) => item.id === row.sourceId)
+      : undefined;
+  const sale = row.kind === 'INCOME' ? saleRow(row) : null;
+  const payment =
+    event?.payment ??
+    (purchase
+      ? purchase.isRetro
+        ? 'RETRO'
+        : purchase.payMethod === 'CREDIT'
+          ? 'OWED'
+          : 'PAID'
+      : entry?.wageStatus === 'PAID'
+        ? 'PAID'
+        : 'OWED');
+  const isIncomeFrom = (id: string | null | undefined) =>
+    row.kind === 'INCOME' ? (id ?? null) : null;
+  return {
+    id: row.id,
+    createdAt: row.createdAt,
+    updatedAt: row.createdAt,
+    farmId: row.farmId,
+    docNo: row.docNo ?? '',
+    kind: row.kind,
+    businessDate: row.businessDate,
+    categoryId: row.categoryId,
+    partyId: row.partyId,
+    amount: row.amount,
+    payment,
+    sourceModule:
+      row.source === 'PURCHASE' ? 'materials' : row.source === 'FIELD_WORK' ? 'field-work' : null,
+    sourceId: row.sourceId,
+    assignedById: event?.assignedById ?? purchase?.assignedById ?? entry?.assignedById ?? null,
+    paidById:
+      row.kind === 'INCOME'
+        ? null
+        : (event?.paidById ?? purchase?.paidById ?? entry?.paidById ?? null),
+    paidByUser: false,
+    receivedById: isIncomeFrom(event?.paidById),
+    receivedByUser: false,
+    varietyId: null,
+    seasonId: null,
+    employeeId: null,
+    salaryMonth: null,
+    productName: null,
+    quantityGram: event?.quantityGram ?? null,
+    price: sale?.unitPrice ?? null,
+    channelId: null,
+    saleType: row.kind === 'INCOME' ? (event?.isExport ? 'EXPORT' : 'LOCAL') : null,
+    destCountry: event?.isExport ? (event.dest?.country ?? null) : null,
+    destMarket: event?.isExport ? (event.dest?.market ?? null) : null,
+    dueDate: event?.dueDate ?? purchase?.dueDate ?? null,
+    phiFlag: null,
+    note: event?.note ?? null,
+    status: row.state === 'VOID' ? 'VOID' : 'CONFIRMED',
+    voidReason: row.voidReason,
+    machineId: event?.machineId ?? null,
+    lines: [],
+    // The extras (BR-63, BR-22).
+    source: row.source,
+    state: row.state,
+    remaining: row.remaining,
+    partyOwed: row.partyOwed,
+    partyType: row.partyType,
+    categoryName: row.categoryName,
+    partyName: row.partyName,
+    description: row.description,
+    assignedByName: row.assignedByName,
+    paidByName: row.paidByName,
+    ...(sale ? { product: sale.product, covered: sale.covered } : {}),
+  };
+}
+
+/**
+ * One page of records (openapi `page`, `limit` 1 .. 100) and the list figures beside the window (BR-62 / BR-63): the
+ * group's card sum, the rows matching the filters in both Məsrəf groups, every row of the kind before the filters.
+ */
+function recordPage(
+  rows: ExpenseMockRow[],
+  request: Request,
+  figures: { groupTotal: number; matchedTotal: number; scopeTotal: number },
+) {
+  const query = params(request);
+  const pageNumber = Math.max(1, Number(query.get('page') ?? 1));
+  const limit = Math.min(100, Math.max(1, Number(query.get('limit') ?? 20)));
+  const start = (pageNumber - 1) * limit;
+  return HttpResponse.json({
+    data: rows.slice(start, start + limit).map(eventDto),
+    meta: { page: pageNumber, limit, total: rows.length, totalCapped: false, ...figures },
+  });
+}
 
 /** Harvest facts minus sales per farm and variety, like `stockRows` (P:14218); void sales stay out. */
 /** Per orchard · variety; with `views` (the Maya) only the facts dated in the season each row shows (P:14392-14398). */
@@ -4261,10 +4371,7 @@ function detailOf(request: Request, id: string) {
   const today = todayIso();
   const machine = MACHINES.find((item) => item.id === event?.machineId)?.name ?? null;
   return ok({
-    id: row.id,
-    kind: row.kind,
-    docNo: row.docNo,
-    source: row.source,
+    ...eventDto(row),
     title:
       row.source === 'PURCHASE'
         ? (materialOf(purchase?.materialId ?? '')?.name ?? '')
@@ -4916,8 +5023,9 @@ export const financeHandlers = [
     return ok({ id: purchase.id, docNo: purchase.docNo, status: 'VOID' });
   }),
 
-  // FN-4 list `GET /v1/finance/events?kind=` with the auto rows; `group`, `state`, `q`, the comma `categoryId` and the
-  // object answer are AN-93 / AN-94 (inferred).
+  // openapi `GET /v1/finance/events` (FN-4, BW8j3): a page of `FinEventResponseDTO` with the auto rows, the declared
+  // filters `kind, payment, status, categoryId, from, to` (a comma `categoryId` under «Bütün bağlar», owner Q559
+  // re-decided b) and the pending `group`, `state`, `q`, the sales' `channel`, `sort`, `order` (Q558 b, Q559 b, BR-63).
   http.get(`${v1}/finance/events`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
@@ -4925,15 +5033,10 @@ export const financeHandlers = [
     if (!scoped) return outOfScope();
     const query = params(request);
     const group = query.get('group') ?? 'ALL';
-    const limit = Number(query.get('limit') ?? '25');
     const kind = query.get('kind') ?? 'EXPENSE';
+    const farmIds = scoped.map((farm) => farm.id);
     if (kind === 'INCOME') {
-      const farmIds = scoped.map((farm) => farm.id);
-      // Other income lists live records only (`finAct`, P:10030); void sales stay struck in the table.
-      const all =
-        group === 'OTHER'
-          ? incomeRows(farmIds).filter((row) => row.product === null && row.state !== 'VOID')
-          : salesOf(farmIds);
+      const all = salesOf(farmIds);
       const found = all.filter(saleMatch(query));
       const sort = SALE_SORT[query.get('sort') ?? ''];
       const sign = query.get('order') === 'asc' ? 1 : -1;
@@ -4943,9 +5046,7 @@ export const financeHandlers = [
             return (left < right ? -1 : left > right ? 1 : 0) * sign;
           })
         : found.toSorted(newestFirst);
-      return ok({
-        items: sorted.slice(0, limit),
-        total: sorted.length,
+      return recordPage(sorted, request, {
         matchedTotal: sorted.length,
         scopeTotal: all.length,
         groupTotal: all
@@ -4953,16 +5054,13 @@ export const financeHandlers = [
           .reduce((sum, row) => sum + row.amount, 0),
       });
     }
-    const rows = expenseRows(scoped.map((farm) => farm.id)).filter((row) => row.kind === kind);
+    const rows = expenseRows(farmIds).filter((row) => row.kind === kind);
     const matched = rows.filter(expenseMatch(query));
     const shown =
       group === 'PAYABLE'
         ? matched.filter(isPayable).toSorted((a, b) => a.businessDate.localeCompare(b.businessDate))
         : matched.filter((row) => group !== 'REST' || !isPayable(row)).toSorted(newestFirst);
-    return ok({
-      // The mock's own keys (`categoryId`, `createdAt`) ride along; the client schema drops them.
-      items: shown.slice(0, limit),
-      total: shown.length,
+    return recordPage(shown, request, {
       matchedTotal: matched.length,
       scopeTotal: rows.length,
       // «Ödəniləsilər»: what is left on the shown rows; the list card: every live row of the farms (P:9030-9033).
@@ -4970,6 +5068,24 @@ export const financeHandlers = [
         group === 'PAYABLE'
           ? shown.reduce((sum, row) => sum + row.remaining, 0)
           : rows.filter((row) => row.state !== 'VOID').reduce((sum, row) => sum + row.amount, 0),
+    });
+  }),
+  // «Xidmət / Digər gəlir» (owner Q560 a, pending BR-65, AN-97): income without a product, one page.
+  http.get(`${v1}/finance/other-income`, async ({ request }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    const rows = otherIncomeOf(scoped.map((farm) => farm.id)).toSorted(newestFirst);
+    return HttpResponse.json({
+      data: rows.map(eventDto),
+      meta: {
+        page: 1,
+        limit: rows.length,
+        total: rows.length,
+        totalCapped: false,
+        groupTotal: rows.reduce((sum, row) => sum + row.amount, 0),
+      },
     });
   }),
   // AN-96 (inferred path): what F1 shows live.
@@ -5254,26 +5370,6 @@ export const financeHandlers = [
         (a, b) => b.localeCompare(a),
       ),
     });
-  }),
-  // Registry finance categories (PRg:58), read by the finance filters; (inferred path).
-  http.get(`${v1}/finance/categories`, async ({ request }) => {
-    const denied = await guard(request, READERS);
-    if (denied) return denied;
-    const scoped = farmsOf(request);
-    if (!scoped) return outOfScope();
-    const kind = params(request).get('kind');
-    // `OTHER_INCOME`: the Gəlir categories but the product sale (P:15342, AN-97).
-    const isOther = kind === 'OTHER_INCOME';
-    return ok(
-      FINANCE_CATEGORIES.filter(
-        (category) =>
-          scoped.some((farm) => farm.id === category.farmId) &&
-          // A switched-off row leaves the pickers only (R-25/B7, D-14); the registry writes reach them (AN-239).
-          category.active &&
-          (!kind || category.kind === (isOther ? 'INCOME' : kind)) &&
-          !(isOther && category.id.endsWith('-crop-sales')),
-      ).map(({ id, farmId, name }) => ({ id, farmId, name })),
-    );
   }),
   // W4a `GET /v1/finance/salaries?farmId&month` (S8:215) as the banner reads it: monthly staff (no hour / day pay)
   // and how many have the month's `MW-` record; the counts are (inferred).

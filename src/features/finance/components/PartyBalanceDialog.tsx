@@ -166,6 +166,7 @@ export function PartyBalanceDialog({
         {item?.kind === 'SALE' && data && (
           <NisyeDetailDialog
             saleId={item.id}
+            farmId={data.farmId}
             docNo={item.docNo}
             onClose={onClose}
             onPay={(sale) => {
@@ -177,7 +178,7 @@ export function PartyBalanceDialog({
                 partyType: data.partyType,
                 farmId: data.farmId,
                 direction: 'IN',
-                open: sale.remaining,
+                open: sale.remaining ?? 0,
                 target: sale.id,
                 targetKind: 'EVENT',
                 targetDocNo: sale.docNo ?? undefined,
@@ -187,7 +188,12 @@ export function PartyBalanceDialog({
         )}
         {item && item.kind !== 'SALE' && (
           <ExpenseDetailDialog
-            row={{ id: item.id, docNo: item.docNo, categoryName: item.description }}
+            row={{
+              id: item.id,
+              docNo: item.docNo,
+              categoryName: item.description,
+              farmId: data?.farmId ?? farmId,
+            }}
             onClose={onClose}
           />
         )}

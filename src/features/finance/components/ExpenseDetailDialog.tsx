@@ -10,6 +10,7 @@ import { Button, ErrorState, ListSkeleton, Modal, toast } from '@/shared/ui';
 import { useSetBusinessDateMutation } from '../api/useFinanceMutations';
 import { useExpenseDetailQuery } from '../api/useFinanceQueries';
 import { useFinancePermissions } from '../permissions';
+import { moneyText } from '../records';
 import type { ExpenseDetail, ExpenseRow } from '../types';
 import { ShipmentActions, ShipmentCard } from './ShipmentCard';
 
@@ -27,11 +28,12 @@ export function ExpenseDetailDialog({
   row,
   onClose,
 }: {
-  row: Pick<ExpenseRow, 'id' | 'docNo' | 'categoryName'>;
+  /** `farmId`: the record's farm, the read names it (openapi `farmId` required); null = «Bütün bağlar». */
+  row: Pick<ExpenseRow, 'id' | 'docNo' | 'categoryName'> & { farmId: string | null };
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const detail = useExpenseDetailQuery(row.id);
+  const detail = useExpenseDetailQuery(row.id, row.farmId);
   const data = detail.data;
   const title = data ?? row;
 
@@ -106,7 +108,7 @@ function DetailBody({ data }: { data: ExpenseDetail }) {
   }
   if (isDebt) {
     lines.push([t('finance.expenseDetail.paid'), paidText(data, t)]);
-    lines.push([t('finance.expenseDetail.remaining'), formatMoney(data.remaining)]);
+    lines.push([t('finance.expenseDetail.remaining'), moneyText(data.remaining)]);
   }
 
   return (
@@ -168,7 +170,7 @@ function DetailBody({ data }: { data: ExpenseDetail }) {
         </div>
       )}
       {data.isShipment && <ShipmentCard id={data.id} />}
-      {(data.payments.length > 0 || data.generalPaid > 0) && (
+      {(data.payments.length > 0 || Boolean(data.generalPaid)) && (
         <div className={BLOCK}>
           <div className={BLOCK_TITLE}>{t('finance.expenseDetail.paymentsTitle')}</div>
           {data.payments.map((payment) => (
@@ -190,7 +192,7 @@ function DetailBody({ data }: { data: ExpenseDetail }) {
                 .join(' · ')}
             </div>
           ))}
-          {data.generalPaid > 0 && (
+          {data.generalPaid !== null && data.generalPaid > 0 && (
             <div className="py-[3px] text-label text-ink-2 tnum">
               {t('finance.expenseDetail.generalLine', { amount: formatMoney(data.generalPaid) })}
             </div>
@@ -329,17 +331,23 @@ function stateText(data: ExpenseDetail, t: T) {
   }
 }
 
-/** «Ödənilib» with where it came from: this record's own payments and the share of the party's other ones. */
+/**
+ * «Ödənilib» with where it came from: this record's own payments and the share of the party's other ones; «—» when the
+ * backend does not send it (AN-95).
+ */
 function paidText(data: ExpenseDetail, t: T) {
+  if (data.paid === null) return '—';
   const paid = formatMoney(data.paid);
-  if (data.targetedPaid > 0 && data.generalPaid > 0) {
+  const targeted = data.targetedPaid ?? 0;
+  const general = data.generalPaid ?? 0;
+  if (targeted > 0 && general > 0) {
     return t('finance.expenseDetail.paidBoth', {
       paid,
-      targeted: formatMoney(data.targetedPaid),
-      general: formatMoney(data.generalPaid),
+      targeted: formatMoney(targeted),
+      general: formatMoney(general),
     });
   }
-  if (data.generalPaid > 0) return t('finance.expenseDetail.paidGeneral', { paid });
-  if (data.targetedPaid > 0) return t('finance.expenseDetail.paidTargeted', { paid });
+  if (general > 0) return t('finance.expenseDetail.paidGeneral', { paid });
+  if (targeted > 0) return t('finance.expenseDetail.paidTargeted', { paid });
   return paid;
 }

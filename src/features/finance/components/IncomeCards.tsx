@@ -7,6 +7,7 @@ import { formatDate, formatKg, formatMoney, formatPerKg, formatTons } from '@/sh
 import { ErrorState, ListSkeleton } from '@/shared/ui';
 import { useOtherIncomeQuery, useProductBalanceQuery } from '../api/useFinanceQueries';
 import { useFinancePermissions } from '../permissions';
+import { moneyText } from '../records';
 import type { IncomeSummary, SaleRow } from '../types';
 import { VoidExpenseDialog } from './VoidExpenseDialog';
 
@@ -237,7 +238,7 @@ export function OtherIncomeCard({ farmId }: { farmId: string | null }) {
         <span className="ms-auto text-label text-muted tnum">
           {t('finance.income.otherSum', {
             count: other.data?.total ?? 0,
-            amount: formatMoney(other.data?.groupTotal ?? 0),
+            amount: moneyText(other.data?.groupTotal ?? null),
           })}
         </span>
       </div>

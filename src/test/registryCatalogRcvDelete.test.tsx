@@ -124,7 +124,10 @@ describe('RCV-1 B3: a used row warns and is soft-deleted', () => {
       'QA-Sığorta',
     );
     // The Məsrəf detail titles a manual expense by its category (expenseRows joins it by id).
-    const row = (await owner('GET', `/finance/events/${event.id}`)).data as { title: string };
+    // The record's farm on the read (openapi `farmId` required, BW8j3).
+    const row = (await owner('GET', `/finance/events/${event.id}?farmId=f1`)).data as {
+      title: string;
+    };
     expect(row.title).toBe('QA-Sığorta');
   });
 });

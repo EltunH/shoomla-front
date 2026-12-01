@@ -5,8 +5,10 @@ import {
   dataEnvelopeSchema,
   errorEnvelopeSchema,
   pageEnvelopeSchema,
+  pageMetaSchema,
   toKnownCode,
   type Page,
+  type PageMeta,
 } from './envelope';
 
 const API_PREFIX = '/v1';
@@ -166,7 +168,17 @@ export async function apiPage<T>(
   itemSchema: z.ZodType<T>,
   options: RequestOptions = {},
 ): Promise<Page<T>> {
+  return apiPageWith(path, itemSchema, pageMetaSchema, options);
+}
+
+/** A page whose `meta` carries more than the window (pending list figures, owner Q494 a). */
+export async function apiPageWith<T, M extends PageMeta>(
+  path: string,
+  itemSchema: z.ZodType<T>,
+  metaSchema: z.ZodType<M>,
+  options: RequestOptions = {},
+): Promise<{ items: T[]; meta: M }> {
   const payload = await request(path, options);
-  const parsed = parseOrThrow(pageEnvelopeSchema(itemSchema), payload, path);
+  const parsed = parseOrThrow(pageEnvelopeSchema(itemSchema, metaSchema), payload, path);
   return { items: parsed.data, meta: parsed.meta };
 }

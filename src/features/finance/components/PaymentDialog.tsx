@@ -66,7 +66,7 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
   const [clientUuid] = useState(() => crypto.randomUUID());
   const [values, setValues] = useState<PaymentFormValues>({
     amount: fromScaled(payee.open, QEPIK_PER_MANAT),
-    assignedById: '',
+    assignedById: payee.assignedById ?? '',
     executedById: '',
     date: todayIso(),
     note: '',

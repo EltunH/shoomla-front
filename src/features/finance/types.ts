@@ -36,8 +36,9 @@ import type {
   paymentPreviewSchema,
   paymentSchema,
   expenseDetailSchema,
-  expenseListSchema,
-  expenseRowSchema,
+  expenseSourceSchema,
+  finEventSchema,
+  recordListMetaSchema,
   expenseStateSchema,
   expenseSummarySchema,
   capexSummarySchema,
@@ -49,9 +50,6 @@ import type {
   mayaOverviewSchema,
   incomeSummarySchema,
   productBalanceSchema,
-  saleListSchema,
-  saleRowSchema,
-  financeCategorySchema,
   salaryMonthSchema,
   BalanceRow,
 } from './schemas';
@@ -110,6 +108,8 @@ export type PaymentPayee = {
   targetKind?: 'OPENING' | 'EVENT';
   /** The target's number: the head names it until a pick changes the picks (P:3265, P:16024). */
   targetDocNo?: string;
+  /** The record's «tapşıran»: the modal opens with it (owner Q63 b). */
+  assignedById?: string;
 };
 
 /** `POST /v1/payments/preview` body (AN-96): a wage debt names its category instead of a party. */
@@ -308,13 +308,65 @@ export type ExpenseRequest = {
 
 export type ExpensePreview = z.infer<typeof expensePreviewSchema>;
 export type ExpenseState = z.infer<typeof expenseStateSchema>;
-export type ExpenseRow = z.infer<typeof expenseRowSchema>;
-export type ExpenseList = z.infer<typeof expenseListSchema>;
+/** A record as `GET /v1/finance/events` answers it, with the mock's extras when present (BR-63). */
+export type FinEvent = z.infer<typeof finEventSchema>;
+export type RecordListMeta = z.infer<typeof recordListMetaSchema>;
+export type ExpenseSource = z.infer<typeof expenseSourceSchema>;
+/**
+ * One Məsrəf / Sərmayə / Gəlir row as the lists show it: the DTO with its names joined by id (D-j3; an unknown id «—»)
+ * and the state, what is left and the payee's balance from the mock's extras (BR-63, AN-93); `remaining` null = not
+ * known, `partyOwed` left out = not known.
+ */
+export type ExpenseRow = {
+  id: string;
+  kind: FinEvent['kind'];
+  farmId: string;
+  farmName: string;
+  docNo: string | null;
+  source: ExpenseSource;
+  /** The purchase or work entry behind an auto row (`sourceId`, S8:26); its void goes there. */
+  sourceId: string | null;
+  businessDate: string;
+  categoryName: string;
+  /** A registry party, or the worker category of a labour row (`partyType` WORKER). */
+  partyId: string | null;
+  partyName: string | null;
+  partyType: BalancePartyType | null;
+  description: string;
+  assignedById: string | null;
+  assignedByName: string | null;
+  paidByName: string | null;
+  amount: number;
+  state: ExpenseState;
+  /** Left to pay on an OWED / PARTIAL row; null when the backend does not say (AN-93). */
+  remaining: number | null;
+  /** The payee's whole open balance; null when nothing is owed to it; left out when not known. */
+  partyOwed?: number | null;
+  voidReason: string | null;
+};
+/** A list's rows shown so far and its backend counts; null = not sent (BR-62 / BR-63). */
+export type ExpenseList = {
+  items: ExpenseRow[];
+  total: number;
+  groupTotal: number | null;
+  matchedTotal: number | null;
+  scopeTotal: number | null;
+};
 export type ExpenseSummary = z.infer<typeof expenseSummarySchema>;
 export type CapexSummary = z.infer<typeof capexSummarySchema>;
 export type IncomeSummary = z.infer<typeof incomeSummarySchema>;
 export type ProductBalanceRow = z.infer<typeof productBalanceSchema>[number];
-export type SaleRow = z.infer<typeof saleRowSchema>;
+export type SaleRow = ExpenseRow & {
+  product: string | null;
+  /** What payments closed of it: a void turns that into the customer's advance (F-S3); null when not sent (AN-93). */
+  covered: number | null;
+  quantityGram: number | null;
+  /** Qəpik per kq (`price`). */
+  unitPrice: number | null;
+  isExport: boolean;
+  payment: FinEvent['payment'];
+  note: string | null;
+};
 export type MayaOverview = z.infer<typeof mayaOverviewSchema>;
 export type MayaFruit = MayaOverview['fruits'][number];
 export type MayaParcel = MayaOverview['parcels'][number];
@@ -391,7 +443,7 @@ export type IncomeRequest = IncomePreviewRequest & {
   /** A pending «qaldı» tara receipt (S3 B11d2, AN-90): the backend writes it together with this income. */
   taraMove?: Record<string, unknown>;
 };
-export type SaleList = z.infer<typeof saleListSchema>;
+export type SaleList = Omit<ExpenseList, 'items'> & { items: SaleRow[] };
 /** Table columns the backend sorts by (P:8937). */
 export type SaleSortKey =
   'party' | 'date' | 'product' | 'qty' | 'price' | 'channel' | 'pay' | 'amount';
@@ -405,7 +457,8 @@ export type SaleFilters = {
   from: string;
   to: string;
 };
-export type FinanceCategory = z.infer<typeof financeCategorySchema>;
+/** A picker option of `GET /v1/fin-categories`: `name` is the label (a system row by `finCategoryName`). */
+export type FinanceCategory = { id: string; farmId: string; name: string };
 export type SalaryMonth = z.infer<typeof salaryMonthSchema>;
 
 /**
@@ -421,4 +474,45 @@ export type ExpenseFilters = {
 };
 /** «Ödəniləsilər» (rows still to pay, oldest first), the rest (newest first), or every row (read-only roles). */
 export type ExpenseGroup = 'PAYABLE' | 'REST' | 'ALL';
-export type ExpenseDetail = z.infer<typeof expenseDetailSchema>;
+type RawDetail = z.infer<typeof expenseDetailSchema>;
+export type ExpenseDetailRaw = RawDetail;
+/**
+ * The record detail as F6 shows it: the DTO, names joined by id (D-j3), and the mock's extras (AN-95); a figure the
+ * backend does not send is null («—»), a list empty.
+ */
+export type ExpenseDetail = {
+  id: string;
+  farmId: string;
+  isShipment: boolean;
+  kind: FinEvent['kind'];
+  docNo: string | null;
+  source: ExpenseSource;
+  title: string;
+  partyName: string | null;
+  businessDate: string;
+  amount: number;
+  state: ExpenseState;
+  paidVia: 'CASH' | 'BANK_TRANSFER' | null;
+  machineName: string | null;
+  note: string | null;
+  assignedByName: string | null;
+  paidByName: string | null;
+  dueDate: string | null;
+  overdueDays: number | null;
+  paid: number | null;
+  targetedPaid: number | null;
+  advancePaid: number | null;
+  generalPaid: number | null;
+  remaining: number | null;
+  payments: NonNullable<RawDetail['payments']>;
+  farmName: string;
+  quantityGram: number | null;
+  unitPrice: number | null;
+  destination: { country: string; market: string | null } | null;
+  lotTakes: NonNullable<RawDetail['lotTakes']>;
+  createdByName: string | null;
+  createdAt: string;
+  workers: NonNullable<RawDetail['workers']>;
+  workSource: RawDetail['workSource'] | null;
+  dateFix: RawDetail['dateFix'] | null;
+};

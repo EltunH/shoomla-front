@@ -1,6 +1,16 @@
-import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  skipToken,
+  useQueries,
+  useQuery,
+  type QueryObserverResult,
+} from '@tanstack/react-query';
+import { useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
-import { EMPTY_SALE_FILTERS } from '../records';
+import { finCategoryName } from '@/features/registry';
+import { isApiError } from '@/shared/api';
+import { recordDetail, recordNames, recordRow, saleRow, type RecordNameLists } from '../recordRows';
 import { useMayaSeasons } from '../store/useMayaSeasonViewStore';
 import type {
   SalaryPreviewRequest,
@@ -24,8 +34,20 @@ import type {
   PaymentPreviewRequest,
   SaleFilters,
   SaleSort,
+  ExpenseDetailRaw,
+  ExpenseList,
+  FinEvent,
+  RecordListMeta,
+  SaleList,
 } from '../types';
-import { LONG_LIST_FIRST, financeApi, financeKeys, pickBalances } from './financeApi';
+import {
+  RECORD_PAGE,
+  expenseEventQuery,
+  financeApi,
+  financeKeys,
+  pickBalances,
+  saleEventQuery,
+} from './financeApi';
 
 // `farmId` null = «Bütün bağlar» (AN-117).
 
@@ -298,20 +320,95 @@ export function useIncomePreviewQuery(body: IncomePreviewRequest | null) {
   });
 }
 
+const namedLists = (results: QueryObserverResult<RecordNameLists>[]) =>
+  results.flatMap((result) => (result.data ? [result.data] : []));
+
 /**
- * One group of Məsrəf (or, with `kind`, Sərmayə) rows; `enabled` false for «Ödəniləsilər» when the role cannot pay (the
- * rows go to the one list).
+ * The names of the records of the farm (every farm of the session under «Bütün bağlar»), joined by id (D-j3, Q514 a);
+ * a list still loading names nothing yet.
+ */
+function useRecordNames(farmId: string | null) {
+  const { t } = useTranslation();
+  const { farms } = useCurrentUser();
+  const farmIds = farmId ? [farmId] : farms.map((farm) => farm.id);
+  const lists = useQueries({
+    queries: farmIds.map((id) => ({
+      queryKey: financeKeys.recordNames(id),
+      queryFn: ({ signal }: { signal: AbortSignal }) => financeApi.recordNames(id, signal),
+    })),
+    combine: namedLists,
+  });
+  const names = useMemo(() => recordNames(lists, t), [lists, t]);
+  const farmName = useCallback(
+    (id: string) => farms.find((farm) => farm.id === id)?.name ?? '',
+    [farms],
+  );
+  return { names, farmName };
+}
+
+type EventsAnswer = { items: FinEvent[]; meta: RecordListMeta };
+/** The pages the shown rows need: «Daha N göstər» past 100 reads the next page. */
+const pagesFor = (shown: number) => Math.max(1, Math.ceil(shown / RECORD_PAGE));
+/** The rows shown so far and the backend's counts; `exact`: the list's own total is the filters' match count. */
+function shownList<R>(
+  answer: EventsAnswer,
+  shown: number,
+  row: (event: FinEvent) => R,
+  exact: boolean,
+) {
+  return {
+    items: answer.items.slice(0, shown).map(row),
+    total: answer.meta.total,
+    groupTotal: answer.meta.groupTotal ?? null,
+    matchedTotal: answer.meta.matchedTotal ?? (exact ? answer.meta.total : null),
+    scopeTotal: answer.meta.scopeTotal ?? null,
+  };
+}
+/** The real backend refuses a request with a pending key (422, `BE:src/app.module.ts:119-124`). */
+const isRefused = (error: unknown) => isApiError(error) && error.status === 422;
+
+/**
+ * One group of Məsrəf (or, with `kind`, Sərmayə) rows, `shown` of them; `enabled` false for «Ödəniləsilər» when the role
+ * cannot pay (the rows go to the one list). The groups ride on the pending `group` (owner Q558 re-decided b, BR-63):
+ * when the backend refuses it, «Ödəniləsilər» is null (left out) and the rest reads as the one list.
  */
 export function useExpensesQuery(
   farmId: string | null,
   group: ExpenseGroup,
   filters: ExpenseFilters,
-  limit: number,
+  shown: number,
   { enabled = true, kind = 'EXPENSE' }: { enabled?: boolean; kind?: FinanceKind } = {},
 ) {
+  const { names, farmName } = useRecordNames(farmId);
+  const pages = pagesFor(shown);
+  const select = useCallback(
+    (answer: EventsAnswer | null): ExpenseList | null =>
+      answer &&
+      shownList(
+        answer,
+        shown,
+        (event) => recordRow(event, names, farmName(event.farmId)),
+        group === 'ALL',
+      ),
+    [names, farmName, shown, group],
+  );
   return useQuery({
-    queryKey: financeKeys.expenses(farmId, kind, group, filters, limit),
-    queryFn: ({ signal }) => financeApi.expenses(farmId, kind, group, filters, limit, signal),
+    queryKey: financeKeys.expenses(farmId, kind, group, filters, pages),
+    queryFn: async ({ signal }) => {
+      try {
+        return await financeApi.events(
+          farmId,
+          expenseEventQuery(kind, group, filters),
+          pages,
+          signal,
+        );
+      } catch (error) {
+        if (group === 'ALL' || !isRefused(error)) throw error;
+        if (group === 'PAYABLE') return null;
+        return financeApi.events(farmId, expenseEventQuery(kind, 'ALL', filters), pages, signal);
+      }
+    },
+    select,
     placeholderData: keepPreviousData,
     enabled,
   });
@@ -380,25 +477,47 @@ export function useProductBalanceQuery(farmId: string | null) {
   });
 }
 
+/** The sales list, `shown` rows; search, channel and sort ride on pending keys (owner Q559 re-decided b, BR-63). */
 export function useSalesQuery(
   farmId: string | null,
   filters: SaleFilters,
   sort: SaleSort,
-  limit: number,
+  shown: number,
 ) {
+  const { names, farmName } = useRecordNames(farmId);
+  const pages = pagesFor(shown);
+  const select = useCallback(
+    (answer: EventsAnswer): SaleList =>
+      shownList(answer, shown, (event) => saleRow(event, names, farmName(event.farmId)), true),
+    [names, farmName, shown],
+  );
   return useQuery({
-    queryKey: financeKeys.sales(farmId, filters, sort, limit),
-    queryFn: ({ signal }) => financeApi.sales(farmId, 'SALES', filters, sort, limit, signal),
+    queryKey: financeKeys.sales(farmId, filters, sort, pages),
+    queryFn: ({ signal }) =>
+      financeApi.events(farmId, saleEventQuery(filters, sort), pages, signal),
+    select,
     placeholderData: keepPreviousData,
   });
 }
 
-/** «Xidmət / Digər gəlir» (AN-97): no filters in the prototype. */
+/** «Xidmət / Digər gəlir» (owner Q560 a, pending BR-65): null when the backend has no such read. */
 export function useOtherIncomeQuery(farmId: string | null) {
+  const { names, farmName } = useRecordNames(farmId);
+  const select = useCallback(
+    (answer: EventsAnswer | null): SaleList | null =>
+      answer &&
+      shownList(
+        answer,
+        answer.items.length,
+        (event) => saleRow(event, names, farmName(event.farmId)),
+        true,
+      ),
+    [names, farmName],
+  );
   return useQuery({
     queryKey: financeKeys.otherIncome(farmId),
-    queryFn: ({ signal }) =>
-      financeApi.sales(farmId, 'OTHER', EMPTY_SALE_FILTERS, null, LONG_LIST_FIRST, signal),
+    queryFn: ({ signal }) => financeApi.otherIncome(farmId, signal),
+    select,
   });
 }
 
@@ -409,13 +528,40 @@ export function useCapexSummaryQuery(farmId: string | null) {
   });
 }
 
+/**
+ * The filter bar's category options: one per label, carrying the category of every farm under «Bütün bağlar» (the
+ * `categoryId` comma list, owner Q559 re-decided b, BR-63).
+ */
+export function useCategoryFilterOptions(farmId: string | null, kind: FinanceKind) {
+  const categories = useFinanceCategoriesQuery(farmId, kind).data ?? [];
+  return [...new Set(categories.map((category) => category.name))]
+    .map((name) => ({
+      name,
+      ids: categories
+        .filter((category) => category.name === name)
+        .map((category) => category.id)
+        .join(','),
+    }))
+    .toSorted((a, b) => a.name.localeCompare(b.name, 'az'));
+}
+
+/** The pickers' categories (one farm, or every farm of the session under «Bütün bağlar»), a system row by its label. */
 export function useFinanceCategoriesQuery(
   farmId: string | null,
   kind: FinanceKind | 'INCOME' | 'OTHER_INCOME',
 ) {
+  const { t } = useTranslation();
+  const { farms } = useCurrentUser();
+  const select = useCallback(
+    (rows: Awaited<ReturnType<typeof financeApi.categories>>) =>
+      rows.map((row) => ({ id: row.id, farmId: row.farmId, name: finCategoryName(row, t) })),
+    [t],
+  );
   return useQuery({
     queryKey: financeKeys.categories(farmId, kind),
-    queryFn: ({ signal }) => financeApi.categories(farmId, kind, signal),
+    queryFn: ({ signal }) =>
+      financeApi.categories(farmId ? [farmId] : farms.map((farm) => farm.id), kind, signal),
+    select,
   });
 }
 
@@ -434,10 +580,16 @@ export function useSalaryPreviewQuery(body: SalaryPreviewRequest, enabled: boole
   });
 }
 
-/** Record detail F6 (FN-4, AN-95). */
-export function useExpenseDetailQuery(id: string) {
+/** Record detail F6 (FN-4, AN-95), read with the record's farm (`farmId` required; null = «Bütün bağlar»). */
+export function useExpenseDetailQuery(id: string, farmId: string | null) {
+  const { names, farmName } = useRecordNames(farmId);
+  const select = useCallback(
+    (raw: ExpenseDetailRaw) => recordDetail(raw, names, farmName(raw.farmId)),
+    [names, farmName],
+  );
   return useQuery({
     queryKey: financeKeys.expenseDetail(id),
-    queryFn: ({ signal }) => financeApi.expenseDetail(id, signal),
+    queryFn: ({ signal }) => financeApi.expenseDetail(id, farmId, signal),
+    select,
   });
 }

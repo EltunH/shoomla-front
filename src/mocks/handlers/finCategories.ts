@@ -168,8 +168,12 @@ export const finCategoriesHandlers = [
     if (!farms) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm not held');
     const params = new URL(request.url).searchParams;
     const type = params.get('type');
-    const rows = listedRows(new Set(farms.map((farm) => farm.id))).filter((row) =>
-      type ? view(row).type === type : row.kind !== 'CHANNEL',
+    // openapi `active`: the finance pickers read the switched-on rows only (BW8j3).
+    const active = params.get('active');
+    const rows = listedRows(new Set(farms.map((farm) => farm.id))).filter(
+      (row) =>
+        (type ? view(row).type === type : row.kind !== 'CHANNEL') &&
+        (active === null || row.active === (active === 'true')),
     );
     const asked = askedFarmId(request);
     const typed = params.get('similarTo');

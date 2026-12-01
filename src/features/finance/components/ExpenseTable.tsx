@@ -10,7 +10,7 @@ import { formatDate, formatMoney } from '@/shared/lib/format';
 import { Badge } from '@/shared/ui';
 import { EXPENSE_MORE } from '../api/financeApi';
 import { useFinancePermissions } from '../permissions';
-import { RECORD_TH, STATE_TONE } from '../records';
+import { RECORD_TH, STATE_TONE, moneyText } from '../records';
 import type { ExpenseList, ExpenseRow } from '../types';
 import { PayButton } from './BalanceBits';
 
@@ -35,9 +35,7 @@ export function ExpenseTable({ title, data, isStale, onMore, onOpen, onVoid }: E
     <section className="overflow-hidden rounded-card border border-border bg-surface">
       <div className="flex items-center justify-between border-b border-divider px-5 py-[13px]">
         <h2 className="text-input font-semibold text-ink">{title}</h2>
-        <span className="text-input font-bold text-caution tnum">
-          {formatMoney(data.groupTotal)}
-        </span>
+        <span className="text-input font-bold text-caution tnum">{moneyText(data.groupTotal)}</span>
       </div>
       {/* Scrolls sideways on a phone; the action column stays pinned on the right (P:1797, P:1807). */}
       <div className={cn('overflow-x-auto', isStale && 'opacity-60')} aria-busy={isStale}>
@@ -147,7 +145,7 @@ function ExpenseLine({
           strike,
         )}
       >
-        {formatMoney(shown)}
+        {moneyText(shown)}
       </td>
       <ExpenseRowActions row={row} canPay onOpen={onOpen} onVoid={onVoid} />
     </tr>
@@ -184,7 +182,8 @@ export function ExpenseRowActions({
     row.state !== 'VOID' &&
     row.source !== 'FIELD_WORK' &&
     (row.source === 'PURCHASE' ? canVoidPurchase && row.sourceId !== null : canSettle);
-  const isOwed = (row.state === 'OWED' || row.state === 'PARTIAL') && row.remaining > 0;
+  // What is left is the mock's extra (BR-63): unknown (null) keeps «Ödə», the payment reads the open records.
+  const isOwed = (row.state === 'OWED' || row.state === 'PARTIAL') && row.remaining !== 0;
   return (
     // The cell keeps its clicks (and those of the dialogs it opens) from opening the row.
     <td
@@ -204,9 +203,11 @@ export function ExpenseRowActions({
                   farmId: row.farmId,
                   direction: 'OUT',
                   // The record's own remaining (P:9152, audit M-6), named in the head.
-                  open: row.remaining,
+                  open: row.remaining ?? 0,
                   target: row.id,
                   targetDocNo: row.docNo ?? undefined,
+                  // «Tapşıran» opens with the record's own (Q63 b, BW8j2 J2-17).
+                  assignedById: row.assignedById ?? undefined,
                 }}
               />
             )}

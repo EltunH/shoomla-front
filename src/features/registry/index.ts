@@ -45,6 +45,7 @@ export { isUniqueClash, partyHolderOf } from './uniqueClash';
 export { useLossReasonPickerQuery, useLossReasonsQuery } from './api/lossReasonsApi';
 // System rows by their label (owner Q449 a): the readers of the catalogue lists in other modules (BW8b2).
 export {
+  finCategoryName,
   lossReasonName,
   machineTypeName,
   materialName,

@@ -1,5 +1,12 @@
 export { apiAllPages, signalOption } from './allPages';
-export { apiCommand, apiPage, apiRequest, configureApiAuth, type QueryParams } from './apiClient';
+export {
+  apiCommand,
+  apiPage,
+  apiPageWith,
+  apiRequest,
+  configureApiAuth,
+  type QueryParams,
+} from './apiClient';
 export { ApiError, isApiError, isFieldRefusal, type ApiErrorCode } from './ApiError';
 export type { ApiBody, ApiQuery, ApiSchemas } from './contract';
 export { ALL_FARMS_ID, farmScopeQuery } from './farmScope';

@@ -13,6 +13,7 @@ import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { formatMoney } from '@/shared/lib/format';
 import { ConfirmDialog, ErrorState, LoadingLabel, toast } from '@/shared/ui';
+import { isMissingRead } from '../api/financeApi';
 import { financePermissions } from '../permissions';
 import { isMoney } from '../schemas';
 import type { CapexSummary } from '../types';
@@ -40,7 +41,8 @@ export function CapexCards({
       </div>
       <div className="rounded-card-sm border border-s-4 border-border border-s-info-accent bg-surface px-[18px] py-4">
         <h2 className={LABEL}>{t('finance.capex.recorded')}</h2>
-        {summary.isError ? (
+        {/* The summary route is pending (BR-62): its 404 / 422 is «—», another failure offers a retry. */}
+        {summary.isError && !isMissingRead(summary.error) ? (
           <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
         ) : (
           <div className={cn(FIGURE, 'text-info')}>{data ? formatMoney(data.total) : '—'}</div>
