@@ -199,6 +199,9 @@ export const TOGGLE_CELLS: Record<string, { subjects: readonly Subject[]; action
     subjects: ['registry:parties', 'registry:fin-categories', 'registry:employees'],
     action: 'void',
   },
+  // Not a role-editor toggle (not in TOGGLES): the lakes' archive / restore / delete right, the owner's by default and
+  // grantable in the backend (grant-rules.ts:105; owner Q590 IQ-13 «by the right»; gate BG4 G-2).
+  'irrigation.VOID_LAKES': { subjects: ['registry:lakes'], action: 'void' },
 };
 
 const WRITES: readonly string[] = ['create', 'update', 'void'];
@@ -223,7 +226,7 @@ function entriesOfRow(role: string, farmIds: readonly string[], row: BackendRow)
       return [module, level === backendDefault ? own : level];
     }),
   ) as Record<ModuleId, AccessLevel>;
-  const toggles = TOGGLES.map(({ module, key }) => `${module}.${key}`).filter((toggle) => {
+  const toggles = Object.keys(TOGGLE_CELLS).filter((toggle) => {
     const cell = TOGGLE_CELLS[toggle];
     return (
       cell !== undefined &&

@@ -1,11 +1,14 @@
 // Gate BG4 round 1 fixes (docs/inventory/gates/bg4-field-work-irrigation.md). Each block names its finding and the
 // behaviour-table line it was added to (docs/inventory/drafts/irrigation-ir.md, bw8g-field-work-attendance.md).
-import { fireEvent, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { cancelFormSchema, planFormSchema } from '@/features/field-work/schemas';
+import { ME_SHAPE_KEY } from '@/mocks/backendMe';
 import { db } from '@/mocks/db';
+import { USERS } from '@/mocks/fixtures';
+import { issueSession } from '@/mocks/session';
 import { MACHINES } from '@/mocks/machinery';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
@@ -120,6 +123,42 @@ describe('G-17 (openapi CancelWorkEntryRequestDTO.reason 3..200, ResolvePhiReque
     expect((reason as HTMLInputElement).value).toHaveLength(200);
     await user.click(within(dialog).getByRole('button', { name: t('fieldWork.cancel.submit') }));
     expect(await within(dialog).findByText(t('validation.textTooLong'))).toBeInTheDocument();
+  });
+});
+
+describe('G-2 (Q590 IQ-13): lake archive / restore by the `registry:lakes` VOID cell, not the role', () => {
+  /** The backend-shape `/me` of the Menecer with the lakes cell's actions replaced. */
+  async function managerWithLakes(actions: string[]) {
+    sessionStorage.setItem(ME_SHAPE_KEY, 'backend');
+    const user = USERS.find((item) => item.email === 'menecer@shoomla.az')!;
+    const response = await fetch(`${env.apiBaseUrl}/v1/auth/me`, {
+      headers: { Authorization: `Bearer ${issueSession(user.id).accessToken}` },
+    });
+    const body = ((await response.json()) as { data: { permissions: { subject: string }[] } }).data;
+    body.permissions = body.permissions.map((cell) =>
+      cell.subject === 'registry:lakes' ? { subject: cell.subject, actions } : cell,
+    );
+    server.use(http.get(`${env.apiBaseUrl}/v1/auth/me`, () => HttpResponse.json({ data: body })));
+  }
+  const removeButton = async (email: string) => {
+    const app = await openLakes(email);
+    await app.user.click(within(await lakeCard('Göl №1')).getByRole('button', { name: 'Redaktə' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Gölü redaktə et' });
+    return within(dialog).queryByRole('button', { name: 'Sil / Arxiv' });
+  };
+
+  test('L-G2 a Menecer granted VOID on lakes gets «Sil / Arxiv»', async () => {
+    await managerWithLakes(['read', 'create', 'update', 'void']);
+    expect(await removeButton('menecer@shoomla.az')).toBeInTheDocument();
+  });
+
+  test('L-G2 control: the Menecer at the default cell (no VOID) has none; the Sahib has it', async () => {
+    await managerWithLakes(['read', 'create', 'update']);
+    expect(await removeButton('menecer@shoomla.az')).toBeNull();
+    cleanup();
+    sessionStorage.removeItem(ME_SHAPE_KEY);
+    server.resetHandlers();
+    expect(await removeButton('sahib@shoomla.az')).toBeInTheDocument();
   });
 });
 

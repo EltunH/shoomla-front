@@ -1,4 +1,4 @@
-import { allows, isArchived, levelIn, type Access, type Role } from '@/features/auth';
+import { allows, allowsToggle, isArchived, levelIn, type Access, type Role } from '@/features/auth';
 
 // UX only, mirrors the backend's IRRIGATION subject (rbac-matrix.ts:156-391): Owner / Manager / Operator read, write and
 // void (cancel a log); Agronomist / Viewer read; the Accountant has none (no nav, P:7864-7869). The farm's levels narrow
@@ -12,10 +12,10 @@ export function irrigationPermissions(access: Access, farmId: string | null) {
     canWrite: writes && farmId !== null,
     /**
      * A lake's «Sil / Arxiv» and «Geri qaytar» (P:10460 `lkIsSahib`): the LAKES VOID right, the owner's by default (owner
-     * Q590 IQ-13: by the right, not the role name; backend lake.service.ts `refuseCell`).
+     * Q590 IQ-13: by the right, not the role name; backend lake.service.ts `refuseCell`): `/me`'s `registry:lakes` VOID
+     * cell (auth `TOGGLE_CELLS`; gate BG4 G-2).
      */
-    canVoidLakes:
-      allows(access, { module: 'irrigation', write: true, roles: ['OWNER'] }) && farmId !== null,
+    canVoidLakes: allowsToggle(access, 'irrigation.VOID_LAKES') && farmId !== null,
     /**
      * The shell's read-only banner (P:8587): a «Baxır» level or a role without the writes; an archived farm's notice
      * gives its own reason (owner decision 6a).
