@@ -874,6 +874,10 @@ These were proposed in `docs/inventory/drafts/` and never filed:
   inline (Q247 a, Q495).
 - AN-286: party search from one letter: `GET /v1/parties?q=` accepts 1 character (today `minLength 2`) (Q508).
 - AN-287: party note and address longer than 200 characters (owner rule 19.10, REGISTRY_SPEC 2.7) (Q509).
+- AN-288: `partyName` as written on the opening balance rows (`OpeningBalanceResponseDTO` has only `partyId`; the app
+  joins the farm's parties meanwhile, owner Q514 a) (gate BG1b G-52).
+- AN-289: a stable `code` and field key on each import row error of the 422 `IM-rows` (parties, stock), next to the
+  English `message`, so the app shows its own words (e.g. the customer «Növ») (gate BG1b G-52, G-50).
 
 - Owner decision: rule of 2026-11-30.
 

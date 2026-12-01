@@ -434,6 +434,12 @@ blocked?, stock?, balance?}` for task types, worker categories, varieties, mater
   `{parcels}` (active kvartals of the product, AN-215), `GET /v1/fin-categories/{id}/usage` → `{recordCount, amount}`
   (the farm's live records of the category and their sum, AN-243); task-type counts `entryCount` and `completedCount`
   on the row (AN-227). Done when: each route answers 200 with those keys.
+- **BR-85 Party search columns.** `GET /v1/parties?q=` searches the names only («q to names holding a piece», openapi
+  `cdf4568`); the prototype filters every cell of the row (P:17104), the app's placeholder promises «this list», and
+  the mock matches name, phone, VÖEN (`taxId`), note, category, address and, under «Bütün bağlar», the orchard label
+  (`src/mocks/handlers/parties.ts` `matches`). Request: `q` also matches `phone`, `taxId`, `note`, `category`,
+  `address` (case-insensitive, az locale), and the farm name in the organisation-wide list (AN-5). Done when:
+  `q=012 345` finds the customer whose phone holds it (AN-8; rule «frontend logic first», gate BG1b G-53).
 
 ### Land
 
@@ -617,7 +623,10 @@ partyTotal}]}`, the registry parties' debts due today or earlier for «Verəcəy
   «skipped» (`party-import.service.ts:33-34,64`) (Z-17 b, Q542); a name an earlier line holds is a row error, not
   skipped REPEATED (P:9487, Q610 default a; gate BG1b G-50).
 - **BR-80 Small registry items.** `POST /v1/task-types` and `POST /v1/materials/catalog` accept a new unit inline
-  (AN-284, Q495); `GET /v1/parties?q=` from 1 character (today `minLength 2`, Q508); party `note` / `address` longer than 200 (Q509).
+  (AN-284, Q495); `GET /v1/parties?q=` from 1 character (today `minLength 2`, Q508); party `note` / `address` longer than 200 (Q509);
+  `partyName` (as written, the BR-22 pattern) on `OpeningBalanceResponseDTO` rows (AN-288, Q514 a); a stable `code` (and
+  the field key) on every row error of the import 422 `IM-rows`, next to the English `message`, so the app words it (AN-289;
+  gate BG1b G-52).
 
 ### Land
 
@@ -760,4 +769,5 @@ description, quantityMilli, unit?, value?, reason}` (FIFO from the field records
 | BR-69b                                              | P3       |                                                                    |
 | BR-81                                               | P2       |                                                                    |
 | BR-82                                               | P3       |                                                                    |
+| BR-85                                               | P2       |                                                                    |
 | BR-01, BR-03, BR-31, BR-46c, BR-69, NEW-1 (confirm) | done     |                                                                    |
