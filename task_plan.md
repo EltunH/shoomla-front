@@ -841,7 +841,14 @@ OA7, OA8, OA10, OA12, OA13 wait for this review (the new backend may change them
   typecheck + the contract tests) to get the real breakages. Status: pending
 - BX3 one document `docs/backend/REQUESTS-2026-12.md` (English): P0 security / data loss, P1 blocks real use, P2 figures
   and previews, P3 rest; each item what / why (owner decision) / exact endpoint, field, rule, error / acceptance check;
-  a reply table (done / will not, why). Plus a frontend fix list. Owner reviews before it is sent. Status: pending
+  a reply table (done / will not, why). Plus a frontend fix list. Owner reviews before it is sent. Status: complete (draft `4cfc836`)
+- BX4 FINAL backend document (owner 2026-12-01: «tam bitsin sonra sənədi verək, hissə-hissə etməyək, tam xırdalığına
+  və tam dəqiqlik»): NOT sent in parts. Only after BW8j9 AND the BW group gate + closeout: (1) per `pending` route /
+  key, the exact request / response fields (name, type, required) extracted from the code's schemas, not typed by
+  hand — every BR-08 preview included; (2) the whole document read end to end, contradictions and duplicates removed;
+  (3) a fresh agent reads it as a backend developer and lists every place it could not build from; (4) fixes; then one
+  file to the owner. Audit 2026-12-01: 33 detailed items all have Why / Now / Request / Done when, every drift BR is
+  in the document; weak spots: P2 / P3 compressed, BR-08 shapes «your choice». Status: pending
 
 ## Phase FX - Frontend follows backend `main` (owner 2026-11-30: never stop until «dayan»)
 
