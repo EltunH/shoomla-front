@@ -1,0 +1,27 @@
+(lock wait 0 s)
+RELOAD (mock reset): http://localhost:5173/orchards
+before menecer kvartal f1k4: {"sil":["Sil"],"voidTrash":0,"writes":["Kvartal əlavə et","Redaktə"],"total":47}
+before menecer kvartal f1k1: {"sil":["Sil"],"voidTrash":0,"writes":["Kvartal əlavə et","Redaktə"],"total":92}
+before menecer Əkmələr panel f1k1: {"sil":["Sil"],"voidTrash":0,"writes":["Yeni əkmə","Redaktə","İtki / köçür"],"total":17}
+switch Bağlar & Torpaq: Silə bilər: false
+switch Əkmələr & Mövsümlər: Silə bilər: false
+after menecer kvartal f1k4: {"sil":[],"voidTrash":0,"writes":["Kvartal əlavə et","Redaktə"],"total":46}
+after menecer kvartal f1k1: {"sil":[],"voidTrash":0,"writes":["Kvartal əlavə et","Redaktə"],"total":91}
+after menecer Əkmələr panel f1k1: {"sil":[],"voidTrash":0,"writes":["Yeni əkmə","Redaktə","İtki / köçür"],"total":16}
+after menecer API archive / planting delete / loss void: [403,403,403]
+after menecer overflow: 0
+after sahib kvartal f1k4: {"sil":["Sil"],"voidTrash":0,"writes":["Kvartal əlavə et","Redaktə"],"total":47}
+after sahib kvartal f1k1: {"sil":["Sil"],"voidTrash":0,"writes":["Kvartal əlavə et","Redaktə"],"total":92}
+after sahib Əkmələr panel f1k1: {"sil":["Sil"],"voidTrash":0,"writes":["Yeni əkmə","Redaktə","İtki / köçür"],"total":17}
+/v1 >= 400 (403 expected on the three API calls): ["403 PATCH /v1/parcels/f1k4","403 DELETE /v1/plantings/e2","403 DELETE /v1/plantings/e2/losses/ls-e2-1"]
+console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+RELOAD (mock reset): http://localhost:5173/orchards
+sort / planting / loss / rename: [201,201,201,200]
+land lines with R2 Sort: ["Alma · R2 Sort"]
+Sort tapıcı chip «R2 Sort…»: none in main
+detail lines with R2 Sort (line before | line): ["Sortlar | R2 Sort","Cərgə 1 | R2 Sort","Cərgə 2 | R2 Sort"]
+row 1 detail lines with R2 Sort: ["R2 Sort","R2 Sort","R2 Sort","R2 Sort","R2 Sort","R2 Sort"]
+Əkmələr lines with R2 Sort: ["R2 Sort"]
+overflow: 0
+/v1 >= 400: []
+console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

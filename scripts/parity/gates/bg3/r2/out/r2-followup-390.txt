@@ -1,0 +1,42 @@
+(lock wait 42 s)
+RELOAD (mock reset): http://localhost:5173/orchards
+before menecer kvartal f1k1 «Tarixçə» tabs: 0
+before menecer kvartal f1k1 loss lines: ["16 hadisə · struktur, əkmə, itki, sahə işləri, yığım","210 m · × 50 ağac · −20 itki","210 m · × 0 ağac · −70 itki","210 m · × 0 ağac · −70 itki"]
+before menecer kvartal f1k1 void trash: 0
+before menecer kvartal f1k1 replant buttons: 0
+before menecer Əkmələr panel f1k1 «Tarixçə» tabs: 1
+before menecer Əkmələr panel f1k1 loss lines: ["− 150 itki","150 ağac · Quruma","− 20 itki"]
+before menecer Əkmələr panel f1k1 void trash: 2
+before menecer Əkmələr panel f1k1 replant buttons: 2
+switch Əkmələr & Mövsümlər: Silə bilər: false
+after menecer kvartal f1k1 «Tarixçə» tabs: 0
+after menecer kvartal f1k1 loss lines: ["16 hadisə · struktur, əkmə, itki, sahə işləri, yığım","210 m · × 50 ağac · −20 itki","210 m · × 0 ağac · −70 itki","210 m · × 0 ağac · −70 itki"]
+after menecer kvartal f1k1 void trash: 0
+after menecer kvartal f1k1 replant buttons: 0
+after menecer Əkmələr panel f1k1 «Tarixçə» tabs: 1
+after menecer Əkmələr panel f1k1 loss lines: ["− 150 itki","150 ağac · Quruma","− 20 itki"]
+after menecer Əkmələr panel f1k1 void trash: 0
+after menecer Əkmələr panel f1k1 replant buttons: 2
+after sahib kvartal f1k1 «Tarixçə» tabs: 0
+after sahib kvartal f1k1 loss lines: ["16 hadisə · struktur, əkmə, itki, sahə işləri, yığım","210 m · × 50 ağac · −20 itki","210 m · × 0 ağac · −70 itki","210 m · × 0 ağac · −70 itki"]
+after sahib kvartal f1k1 void trash: 0
+after sahib kvartal f1k1 replant buttons: 0
+after sahib Əkmələr panel f1k1 «Tarixçə» tabs: 1
+after sahib Əkmələr panel f1k1 loss lines: ["− 150 itki","150 ağac · Quruma","− 20 itki"]
+after sahib Əkmələr panel f1k1 void trash: 2
+after sahib Əkmələr panel f1k1 replant buttons: 2
+G-31 overflow: 0
+G-31 /v1 >= 400: []
+RELOAD (mock reset): http://localhost:5173/orchards
+sort / planting / rename: [201,201,200]
+finder chips: ["Təmizlə ×","Mədrəsə","Bayanşirə","Golden","R2 Sort"]
+finder hits: ["— sort seçin: hansı parsel, hansı cərgələr","Alma bağı · 2-ci parsel","cərgə 1–2 · 2 cərgə"]
+G-48 overflow: 0
+G-48 /v1 >= 400: []
+RELOAD (mock reset): http://localhost:5173/field-work
+date inputs: 2
+counter from 01.08.2026: ["27 / 28 qeyd"]
+search Sİ-035: ["Davamiyyət tabeli","Bütün statuslar","Bütün iş qrupları","1 / 28 qeyd","Sİ-035","1,5 t, Golden\t1,5 t (Golden 1,5 t)"]
+search Sİ-036: ["Davamiyyət tabeli","Bütün statuslar","Bütün iş qrupları","1 / 28 qeyd","Sİ-036","4 t, Redhaven\t4 t (Redhaven 4 t)"]
+G-26 overflow: 0
+G-26 /v1 >= 400: []

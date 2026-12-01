@@ -1,0 +1,40 @@
+(lock wait 0 s)
+RELOAD (mock reset): http://localhost:5173/plantings
+== width 390 ==
+KPI: ["Əkili sahə 11,1 ha 4 kvartal","Ağac 15 446 6 sort","Bu sezon yığım 10 t mayaya girən · +120 kq cavan"]
+kvartal rows / cards: ["1-ci kvartal Golden · Fuji · Rozblov 3,88 ha 5 710 ağac məhsuldar 4 t","2-ci kvartal Golden · Gala 3,96 ha 6 000 ağac cavan · 2027 +120 kq cavan","3-cü kvartal Golden · Fuji 1,84 ha 2 816 ağac məhsuldar 2 t","1-ci kvartal Cresthaven · Redhaven 1,44 ha 920 ağac məhsuldar 4 t"]
+overflow list: 0
+sort rows: ["Fuji 25.09–08.10 ! pəncərə bitib — bitdi işarələnsin? 1 t 328 ₼ · +120 ₼ keçən sezondan 0,3280 ₼/kq","Gala — təyin edin ● davam edir 0 kq 0 ₼ —","Golden 10.09–25.09 ✓ bitdi · 25.09.2026 5 t (+120 cavan) 1 422 ₼ · −226 ₼ növbəti sezona 0,2845 ₼/kq","Rozblov 20.08–15.12 ● davam edir 0 kq 0 ₼ —","Cresthaven 20.07–10.08 ✓ bitdi · 12.08.2026 0 kq 0 ₼ —","Redhaven 25.07–20.08 ✓ bitdi · 20.08.2026 4 t 175 ₼ · −425 ₼ növbəti sezona 0,0437 ₼/kq"]
+mayaya lines: ["mayaya girən · +120 kq cavan","mayaya: 6 t · 1 750 ₼ · cavan kvartal üzrə +120 kq (sərmayə)","mayaya: 4 t · 175 ₼"]
+overflow panel: 0
+close dialog 0 title + harvest fact: ["Quba Bağı · Alma — sezonu bağla","Yığım faktı var — 6 t · yığımsız kvartal üzrə 2 168 ₼ xərc qalır (mayaya girmir)","Yığımı bitməyən sort: Fuji, Gala, Rozblov — bağlasanız, sonrakı yığım yeni sezona düşəcək.","9 iş qeydi hələ «gözləyir»: Sİ-012 · Məhsul yığımı · 27.10.2026; Sİ-014 · Dərmanlama · 27.10.2026; Sİ-015 · Budama · 27.10.2026 … — tamamlanmasa sezona düşməyəcək. İlk qeydi aç"]
+close dialog 1 title + harvest fact: ["Quba Bağı · Şaftalı — sezonu bağla","Yığım faktı var — 4 t","Bütün sortların yığımı bitib","Satış öz yığımını üstələmir"]
+Maya lines with weights: ["Sezon xərcləri ÷ yığım çəkisi — qeyd-qeyd izahatla","6 000 kq","4 000 kq","4 000 kq","0 kq","yığım yoxdur","2 000 kq","4 000 kq","6 000 kq"]
+overflow maya: 0
+Gəlir lines with weights: ["3,5 t","Canlı maya 0,2917 ₼/kq (sezon xərcləri ÷ yığım çəkisi — sizin qeydlər) satılan 3,2 t-a tətbiq olunub. Sort-səviyyəli dəqiq bölgü: Məsrəf → Maya paneli.","0,3 t satışın (Armud) mayası yoxdur — maya dəyərinə və marjaya daxil deyil.","Golden\t3,2 t\t2 460 ₼\t0,77 ₼/kq\t0,2845 ₼/kq\t910,26 ₼\t1 549,74 ₼","Fuji\t0 t\t0 ₼\t—\t0,3280 ₼/kq\t0 ₼\t0 ₼","Yerli: 2 910 ₼ · 3,2 t · 3 satış","Redhaven\t0 t\t0 ₼\t—\t0,0437 ₼/kq\t0 ₼\t0 ₼","Törəmə hesab: tamamlanmış yığım faktları − satışlar (bağ + sort, sezon başlanğıcından). Stok modeli deyil — qeydlərdən canlı.","yığılıb 1 000 kq","satılıb 0 kq","qalıq 1 000 kq","yığılıb 5 000 kq","satılıb 3 200 kq","qalıq 1 800 kq","yığılıb 4 000 kq","satılıb 0 kq"]
+Golden stock line: ["Bu sezon: yığılıb 5 000 kq · satılıb 3 200 kq · qalıq 1 800 kq — bunun 1 800 kq-ı açıq lotlardadır (sərbəst 0 kq)"]
+Miqdar 100: PHI / stock texts: ["Bu sezon: yığılıb 5 000 kq · satılıb 3 200 kq · qalıq 1 800 kq — bunun 1 800 kq-ı açıq lotlardadır (sərbəst 0 kq)","Bu sortdan 2 AÇIQ saxlama lotu var (LT-002, LT-001). Məhsul lotdadırsa «Lotdan götür»ü açın — maya lotdan gəlsin, qalıq lotdan düşsün. Açmasanız satış lota TOXUNMUR (bağdan birbaşa satış).","PHI POZULMUŞ YIĞIM: bu satış (FIFO: 3 200 kq – 3 300 kq) «Golden» sortunun gözləmə müddəti bitmədən yığılmış partiyasına düşür — Sİ-027 · 23.10.2026 · partiya 3 000 kq – 3 500 kq · Topaz 100 EC: 04.11.2026 tarixinə qədər. Səbəb yazın (məs. analiz nəticəsi, hansı partiyadır).","Lotdan götür (saxlama lotu) — maya lotdan gəlir, qalıq lotdan düşür (R-43)","Quba Bağı kassası · qalıq 13 440 ₼"]
+Miqdar 500: PHI / stock texts: ["Bu sezon: yığılıb 5 000 kq · satılıb 3 200 kq · qalıq 1 800 kq — bunun 1 800 kq-ı açıq lotlardadır (sərbəst 0 kq)","Bu sortdan 2 AÇIQ saxlama lotu var (LT-002, LT-001). Məhsul lotdadırsa «Lotdan götür»ü açın — maya lotdan gəlsin, qalıq lotdan düşsün. Açmasanız satış lota TOXUNMUR (bağdan birbaşa satış).","PHI POZULMUŞ YIĞIM: bu satış (FIFO: 3 200 kq – 3 700 kq) «Golden» sortunun gözləmə müddəti bitmədən yığılmış partiyasına düşür — Sİ-027 · 23.10.2026 · partiya 3 000 kq – 3 500 kq · Topaz 100 EC: 04.11.2026 tarixinə qədər | Sİ-035 · 24.10.2026 · partiya 3 500 kq – 5 000 kq · Topaz 100 EC: 04.11.2026 tarixinə qədər. Səbəb yazın (məs. analiz nəticəsi, hansı partiyadır).","Lotdan götür (saxlama lotu) — maya lotdan gəlir, qalıq lotdan düşür (R-43)","Quba Bağı kassası · qalıq 13 440 ₼"]
+Miqdar 2000: PHI / stock texts: ["Bu sezon: yığılıb 5 000 kq · satılıb 3 200 kq · qalıq 1 800 kq — bunun 1 800 kq-ı açıq lotlardadır (sərbəst 0 kq)","Yazdığın 2 000 kq bu sezonun qalığından 200 kq ÇOXDUR — yığım faktını yoxla. Qeydə mane olmur.","Bu sortdan 2 AÇIQ saxlama lotu var (LT-002, LT-001). Məhsul lotdadırsa «Lotdan götür»ü açın — maya lotdan gəlsin, qalıq lotdan düşsün. Açmasanız satış lota TOXUNMUR (bağdan birbaşa satış).","PHI POZULMUŞ YIĞIM: bu satış (FIFO: 3 200 kq – 5 200 kq) «Golden» sortunun gözləmə müddəti bitmədən yığılmış partiyasına düşür — Sİ-027 · 23.10.2026 · partiya 3 000 kq – 3 500 kq · Topaz 100 EC: 04.11.2026 tarixinə qədər | Sİ-035 · 24.10.2026 · partiya 3 500 kq – 5 000 kq · Topaz 100 EC: 04.11.2026 tarixinə qədər. Səbəb yazın (məs. analiz nəticəsi, hansı partiyadır).","Lotdan götür (saxlama lotu) — maya lotdan gəlir, qalıq lotdan düşür (R-43)","Quba Bağı kassası · qalıq 13 440 ₼"]
+overflow drawer: 0
+journal counter: ["11 / 28 qeyd"]
+search Sİ-035: ["0 / 28 qeyd"]
+search Sİ-036: ["0 / 28 qeyd"]
+overflow journal: 0
+f1k1 harvest lines: []
+f1k1 timeline head: Tarixçə 16 hadisə · struktur, əkmə, itki, sahə işləri, yığım
+f1k1 timeline Sİ-035/036/harvest rows: ["Sİ-024 · Məhsul yığımı · gözləyir plan: ~1 t, Fuji · Həmyəlidən gələnlər 4 nəfər 24.10.2026","Sİ-007 · Məhsul yığımı · tamamlandı 4 000 kq (Golden 3 000, Fuji 1 000) · Həmyəlidən gələnlər 8 nəfər 20.10.2026"]
+f1k1 overflow: 0
+f1k3 harvest lines: ["plan: ~1 t, Golden · Həmyəlidən gələnlər 4 nəfər","1 500 kq (Golden 1 500)","500 kq (Golden 500) · Həmyəlidən gələnlər 4 nəfər"]
+f1k3 timeline head: Tarixçə 11 hadisə · struktur, əkmə, itki, sahə işləri, yığım
+f1k3 timeline Sİ-035/036/harvest rows: ["Sİ-026 · Məhsul yığımı · gözləyir plan: ~1 t, Golden · Həmyəlidən gələnlər 4 nəfər 26.10.2026","Sİ-035 · Məhsul yığımı · tamamlandı 1 500 kq (Golden 1 500) 24.10.2026","Sİ-027 · Məhsul yığımı · tamamlandı 500 kq (Golden 500) · Həmyəlidən gələnlər 4 nəfər 23.10.2026"]
+f1k3 overflow: 0
+f1k4 harvest lines: ["4 000 kq (Redhaven 4 000)"]
+f1k4 timeline head: Tarixçə 10 hadisə · struktur, əkmə, itki, sahə işləri, yığım
+f1k4 timeline Sİ-035/036/harvest rows: ["Sİ-036 · Məhsul yığımı · tamamlandı 4 000 kq (Redhaven 4 000) 15.08.2026"]
+f1k4 overflow: 0
+Anbar lines: 105
+Anbar harvest / fruit lines: ["Ağac (Alma) — Golden","Ağac (Şaftalı) — Redhaven"]
+overflow anbar: 0
+/v1 >= 400: []
+console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

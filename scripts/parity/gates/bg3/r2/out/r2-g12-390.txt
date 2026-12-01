@@ -1,0 +1,32 @@
+(lock wait 0 s)
+RELOAD (mock reset): http://localhost:5173/
+A1 emp-f1-1 before / PATCH: ["Elşən Quliyev",200]
+A1 «Suvarma» task type id / PATCH: ["tt-f1-irrigate",200]
+A1 journal: ["20.11.2026 · Suvarma · qeyd yoxdur · məsul: Elçin Şəfa","19.10.2026 · Suvarma · Test · məsul: Elşənr2 Quliyev","18.10.2026 · Sİ-017 · Suvarma r2 · məsul: Elşənr2 Quliyev","29.09.2026 · Suvarma · LƏĞV — Test · məsul: Elçin Şəfa"]
+A1 /v1 >= 400: []
+RELOAD (mock reset): http://localhost:5173/
+A emp-f1-1 before / PATCH «Elşənr2»: ["Elşən Quliyev",200]
+A DELETE emp-f1-1: 200
+A «Suvarma» task type renamed «Suvarma r2», then deleted: ["tt-f1-irrigate",200,200]
+A journal rows wire (names): ["LOG  2026-11-20 resp=Elçin Şəfa task=null","LOG  2026-10-19 resp=Elşən Quliyev task=null","WORK Sİ-017 2026-10-18 resp=Elşən Quliyev task=Suvarma","LOG  2026-09-29 resp=Elçin Şəfa task=null"]
+A journal after rename + delete (expect the written names): ["20.11.2026 · Suvarma · qeyd yoxdur · məsul: Elçin Şəfa","19.10.2026 · Suvarma · Test · məsul: Elşən Quliyev","18.10.2026 · Sİ-017 · Suvarma · məsul: Elşən Quliyev","29.09.2026 · Suvarma · LƏĞV — Test · məsul: Elçin Şəfa"]
+A same-day f1k4 2026-10-19: ["Bu gün bu kvartal üçün artıq yazılıb: suvarma, 2 saat (Elşən Quliyev) — yenə yazırsınız? Saat iki dəfə sayılacaq."]
+A same-day f1k2 2026-10-18: ["Bu gün bu kvartal üçün artıq yazılıb: Sİ-017 Suvarma, 4 saat — yenə yazırsınız? Saat iki dəfə sayılacaq."]
+A same-day f1k3 2026-11-20: ["Bu gün bu kvartal üçün artıq yazılıb: suvarma, 2,5 saat (Elçin Şəfa) — yenə yazırsınız? Saat iki dəfə sayılacaq."]
+A overflow: 0
+A /v1 >= 400: []
+A console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+RELOAD (mock reset): http://localhost:5173/irrigation
+B Menecer POST log (responsible = self): [201,"Tural Quliyev"]
+B menecer@shoomla.az journal: ["25.11.2026 · Suvarma · r2 menecer · məsul: Tural Quliyev","20.11.2026 · Suvarma · qeyd yoxdur · məsul: Elçin Şəfa","19.10.2026 · Suvarma · Test · məsul: Elşən Quliyev","18.10.2026 · Sİ-017 · Suvarma · məsul: Elşən Quliyev","29.09.2026 · Suvarma · LƏĞV — Test · məsul: Elçin Şəfa"]
+B menecer@shoomla.az overflow: 0
+B operator@shoomla.az journal: ["25.11.2026 · Suvarma · r2 menecer · məsul: Tural Quliyev","20.11.2026 · Suvarma · qeyd yoxdur · məsul: Elçin Şəfa","19.10.2026 · Suvarma · Test · məsul: Elşən Quliyev","18.10.2026 · Sİ-017 · Suvarma · məsul: Elşən Quliyev","29.09.2026 · Suvarma · LƏĞV — Test · məsul: Elçin Şəfa"]
+B operator@shoomla.az overflow: 0
+B aqronom@shoomla.az journal: ["25.11.2026 · Suvarma · r2 menecer · məsul: Tural Quliyev","20.11.2026 · Suvarma · qeyd yoxdur · məsul: Elçin Şəfa","19.10.2026 · Suvarma · Test · məsul: Elşən Quliyev","18.10.2026 · Sİ-017 · Suvarma · məsul: Elşən Quliyev","29.09.2026 · Suvarma · LƏĞV — Test · məsul: Elçin Şəfa"]
+B aqronom@shoomla.az overflow: 0
+B baxis@shoomla.az journal: ["25.11.2026 · Suvarma · r2 menecer · məsul: Tural Quliyev","20.11.2026 · Suvarma · qeyd yoxdur · məsul: Elçin Şəfa","19.10.2026 · Suvarma · Test · məsul: Elşən Quliyev","18.10.2026 · Sİ-017 · Suvarma · məsul: Elşən Quliyev","29.09.2026 · Suvarma · LƏĞV — Test · məsul: Elçin Şəfa"]
+B baxis@shoomla.az overflow: 0
+B sahib@shoomla.az journal: ["25.11.2026 · Suvarma · r2 menecer · məsul: Tural Quliyev","20.11.2026 · Suvarma · qeyd yoxdur · məsul: Elçin Şəfa","19.10.2026 · Suvarma · Test · məsul: Elşən Quliyev","18.10.2026 · Sİ-017 · Suvarma · məsul: Elşən Quliyev","29.09.2026 · Suvarma · LƏĞV — Test · məsul: Elçin Şəfa"]
+B sahib@shoomla.az overflow: 0
+B /v1 >= 400: []
+B console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
