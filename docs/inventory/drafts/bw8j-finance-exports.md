@@ -1,7 +1,7 @@
 # BW8j - Finance (kassa, records, balances, payments, maya, sales, lots, salaries, Ziyan) and the exports move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20, docs only; no prototype live run for this draft). BW8j1 .. BW8j6 built
-2026-12-01 (see «BW8j1 built» .. «BW8j6 built» under their tables). Every `src/` line
+Status: draft (2026-11-20, docs only; no prototype live run for this draft). BW8j1 .. BW8j7 built
+2026-12-01 (see «BW8j1 built» .. «BW8j7 built» under their tables). Every `src/` line
 number was read on 2026-11-20 from the working tree while BW8c was being built in `src/` (`contractDrift.ts`,
 `finance/schemas.ts`, `finance/types.ts`, `finance/index.ts`, `LotLinks.tsx`, `MayaExplain.tsx`, `ShipmentLinks.tsx`
 uncommitted); grep again before editing. Opening balances (`/finance/opening-balances`) are BW8c2, the payer flags and
@@ -834,6 +834,41 @@ answer >= 400, no console error, no overflow, no undeclared query or body key.
 | J7-14 | Manager opens Maliyyə                               | no «Maaş hesabla»; the mock answers 403 to the read and the write                                                                                              | `rbac-matrix.ts:187`                | J7-14 |
 | J7-15 | «Bu gün» salary groups                              | `GET /v1/finance/salaries/pending?farmId=f1` (`all` under «Bütün bağlar») → month, `employeeCount`, `amount`, `dueOn`                                          | openapi                             | J7-15 |
 | J7-16 | double click «Təsdiqlə»                             | one POST, same `clientUuid` on retry                                                                                                                           | owner 2026-11-09                    | J7-16 |
+
+**BW8j7 built** (2026-12-01; rows J7-1 .. J7-16 built, tests `src/test/contractBW8j7.test.tsx`, 19 tests, 16 red on the
+code before; J7-5 (the pay day), J7-6 (`farmId=all`, no write) and J7-16 (one POST, the same key) were green before).
+Contract re-checked at `cdf4568`: the salary keys are as §2 says (`BookSalariesRequestDTO`, `SalaryRowRequestDTO`
+`amount` 1 .. 100 000 000 = `SALARY_LIMIT`, not `SUMMED_AMOUNT_MAX`, which caps the field-work wages; `paidNow` ≥ 1);
+§2 left out that the list is SALARIES READ (Sahib, Mühasib; Menecer and Baxış 403), that `/salaries/pending` is the same
+right, that 409 DUPLICATE names `details {month, employeeIds[], docNos[]}`, that a row refusal is 422 `3.8.5-salary` with
+`details.field` `rows[i].amount | note | paidNow` (+ `payable`), that `earlyReason` is 5 .. 200 and refused as null, that
+the calculation is a settlement write an archived farm takes (`@AllowsArchivedFarm`, F09-1; already built FX3b) and that
+deleting an employee owed salary months by a role without the salary read is 403 `3.10.5-pending-salary` (registry, not
+a row here: the Menecer has no employee delete by default; not built). Owner answers used: Q568 a (Built). Owner rule
+«frontend logic first» (unlike J7-2 / J7-4): the banner's booked / left counts, a booked month's state, remainder and
+note and the earlier open months stay as pending keys read when sent (`meta.calculatedCount`, `meta.pendingCount`,
+`booked.state | remaining | note`, `previous[]`; BR-69b filed in `docs/backend/REQUESTS-2026-12.md`), «—» without (an
+old record without the state reads «köhnə qeyd»). Deviations: J7-6 the banner under «Bütün bağlar» sends `farmId=all`
+(owner Q446 a, BR-05) instead of one read per farm, because its staff count would then be a frontend sum (Q455 a); J7-3
+`attendanceDays` / `workDays` are read, not shown (not in the prototype rows, P:11974-11990: Q604, default a); J7-14 the
+Menecer / Baxış banner stays with «—» and sends no read (Q603, default a); J7-11 the late reason is its own field shown
+after the backend's 422 `lateReason` (the mock does not model R-07f); the preview error callout went with D-j1 (a failed
+preview is «—», as in the other money forms); a paid booking's toast names its payments (`savedPaid`). The payer list of
+the dialog and of the lot form is the farm's cash list (`useCashPayerOptions`: cash-persons employees + system users,
+J1-18). Mock: `GET /v1/finance/salaries` answers the page (`SalaryListItemResponseDTO` + pending keys, `month` checked),
+Sahib / Mühasib only, like `/salaries/pending`; calculate follows `salary.service.ts` book (reasons, period lock, R-26,
+R-53, rows, stamp, cash; replay by key) and answers `SalaryBookingResponseDTO`; `/parties` no longer lists the mock's
+ledger copy of a paid employee (its console contract error showed after a booking). Drift: removed 2 (#50 query `farmId`,
+test-only: `registryStaffRs1a` sends it in the body; #51 body `executedById`), re-tagged pending 1 (#52 route, BR-08).
+With #50 and #51 deleted the guard failed 7 tests in 3 files (registryStaffRs1a 3, financeRequestButtons RB-48 1,
+finance 3); the route #52 cannot go red. Flipped tests (same intent): `finance.test` F10 (the paid toast names ÖD-;
+DUPLICATE `employeeIds`; the mock test on the DTO body and answer; a reader is 403, no pay rows), `registryStaffRs1a`
+(`owe()` sends the DTO), `registryStaffRs1Gaps` (the page's name and surname, the row count); changed intent by the
+contract: `finance.test` «F10 mock» no longer refuses a month not started (the backend books it with `earlyReason`), it
+refuses the running month without the reason; `financeKassaRest` S-1 / S-3 (gate G-1) the Menecer no longer sees the
+«Bu gün» salary group (SALARIES READ, Q603); `permsParityRe5` leaves the new `finance.canReadSalaries` out of the
+pre-RE5 parity like `canLockForward`. Live run `scripts/parity/s3-bw/bw8j7-app.mjs` at 1280 and 390
+(`out/bw8j7-app-*.txt`): every step ran, no answer >= 400, no console error, no overflow, no undeclared query or body key.
 
 ### BW8j8 - Ziyan (17 rows; drift #1, #37, #68, #69, #75)
 

@@ -598,6 +598,12 @@ partyTotal}]}`, the registry parties' debts due today or earlier for «Verəcəy
   Q560 a): `GET /v1/finance/other-income?farmId` → a page of `FinEventResponseDTO` (income without a product, live
   only, newest first) with `meta.groupTotal` (the card's sum); called since BW8j3, a 404 / 422 shows no card.
 - **BR-68 Cash count void.** `POST /v1/cash-counts/{id}/void {farmId, reason (≥ 3)}`, who / when kept, the kassa difference reversed in the same transaction (Q552 re-decided b: the × stays on the count row and sends this since BW8j1; a surplus already spent 409 OVERDRAFT; on an archived farm refused like the count itself, F09-1).
+- **BR-69b Salary month figures.** BW8j7 (2026-12-01, owner rule «frontend logic first», AN-126): the «Maaş hesabla»
+  banner and dialog read `GET /v1/finance/salaries` and keep, read when sent (without them «—»): `meta.calculatedCount`
+  and `meta.pendingCount` (the banner's «{n} hesablanıb, {m} qalır»); on `booked`: `state` (PAID / SETTLED / OWED /
+  PARTIAL), `remaining` (what the month still owes, its «Ödə — qalıq»), `note` (the note of a changed amount); on a row:
+  `previous[{eventId, docNo, month, remaining}]` (earlier months still open, their «Ödə»). Under «Bütün bağlar» the
+  banner asks `farmId=all` (BR-05). The dialog figures are `/finance/salaries/preview` (BR-08).
 
 ## Reply table
 
@@ -679,6 +685,7 @@ partyTotal}]}`, the registry parties' debts due today or earlier for «Verəcəy
 | BR-60                                               | P3       |                                                                    |
 | BR-65                                               | P3       |                                                                    |
 | BR-68                                               | P3       |                                                                    |
+| BR-69b                                              | P3       |                                                                    |
 | BR-81                                               | P2       |                                                                    |
 | BR-82                                               | P3       |                                                                    |
 | BR-01, BR-03, BR-31, BR-46c, BR-69, NEW-1 (confirm) | done     |                                                                    |

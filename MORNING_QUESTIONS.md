@@ -3083,6 +3083,9 @@ slice-lar bu tövsiyələrlə qurulacaq.
   (`SalaryDialog.tsx:166`) (BW8j qaralaması).
 - a) `paidNow` = sətrin məbləği; backend rədd edərsə rədd sətri adlandırır; b) hər sətirdə əllə yazılan «ödənilən».
 - Tövsiyəm: a (qaralamada ayrıca səbəb yazılmayıb). Built: hələ yox.
+- Built: a (BW8j7, 2026-12-01): önbaxış yoxdursa «Ödənildi» sətri öz məbləğini, «qismən ödə» ilə yazılmış hissəni
+  göndərir; önbaxış varsa onun rəqəmini (avans çıxılandan sonra); 0 heç vaxt göndərilmir. Backend-in sətir rəddi
+  (`rows[i].paidNow`, `payable`) həmin sətrin altında yazılır.
 - Cavab:
 
 ### Q569 - Ziyan statistikası, ay cəmləri, axtarış
@@ -3606,4 +3609,31 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
   (yeni BR); c) b, amma seçimdən sonra proqram «Reyestrdə əlavə et» təklif edir.
 - Tövsiyəm: a (backend-in qaydasıdır, alınan mal bağın kataloqunda olmalıdır; seçim bir kliklə Reyestrdə əlavə olunur)
   [Ehtimal]. Default: a. Built: a (BW8j6, 2026-12-01).
+- Cavab:
+
+## BW8j7 maaşlar — 2026-12-01
+
+### Q603 - Menecer və Baxış üçün «Aylıq maaşlar» zolağı
+
+- Kontekst: Məsrəf tabındakı «Aylıq maaşlar» zolağı (P:1715-1722) əvvəllər hər maliyyə oxuyucusuna işçi sayını və
+  «{n} hesablanıb, {m} qalır» göstərirdi (köhnə mock). Backend-də `GET /v1/finance/salaries` yalnız Sahib və Mühasibindir
+  (`rbac-matrix.ts` SALARIES: Menecer və Baxış NONE, 403). BW8j7 bu rollar üçün oxumanı göndərmir, zolaq qalır, rəqəmlər
+  «—» («— aylıq işçi · 2026-12: — hesablanıb, — qalır»), «Maaş hesabla» düyməsi yoxdur. Eyni səbəbdən Kassa «Bu gün»
+  kartında «{ay} maaşları · təsdiq gözləyir» sətirləri onlara görünmür (`/finance/salaries/pending` də SALARIES READ-dir;
+  əvvəl Menecer bu sətri «Təsdiqlə»siz görürdü, gate G-1).
+- a) indiki kimi: zolaq «—» ilə; b) bu rollar üçün zolaq gizlənsin; c) backend maliyyə oxuyucusuna yalnız sayları versin
+  (yeni BR), proqram onları göstərsin.
+- Tövsiyəm: a (rəqəm frontend-də hesablanmır, hüquq backend-in qaydasıdır; sayları görmək lazımdırsa c) [Ehtimal].
+  Default: a. Built: a (BW8j7, 2026-12-01).
+- Cavab:
+
+### Q604 - Maaş pəncərəsində işçinin gəldiyi günlər
+
+- Kontekst: backend ayın siyahısında hər işçi üçün `attendanceDays` (davamiyyətdə adı olan günlər) və `workDays` (bağlanmış
+  iş sətirlərində olduğu günlər) göndərir; openapi «məbləğin yanında göstərilir, maaşı hesablamır» deyir. Prototipin maaş
+  pəncərəsinin sətirlərində (`salaryRows`, P:11974-11990, açıb oxunub) bu günlər yoxdur; qayda: prototipdə olmayan UI sizin razılığınızsız əlavə olunmur. BW8j7
+  onları oxuyur, göstərmir.
+- a) göstərilməsin (indiki kimi); b) sətrin alt yazısında «{n} gün gəlib · {m} iş günü» kimi göstərilsin.
+- Tövsiyəm: b (məbləği dəyişəndə səbəb üçün faydalı faktdır, rəqəm backend-indir) [Təxmin edirəm]. Default: a.
+  Built: a (BW8j7, 2026-12-01).
 - Cavab:
