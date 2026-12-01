@@ -373,10 +373,17 @@ export const taskGroupSchema = z.enum(['GENERAL', 'WATER', 'CHEMICAL']);
  * 2026-11-30, replaces Q493 a). A
  * base row (`systemKey`) is stored in English and shown through the label map (owner Q449 a). `normMilli` is the
  * orchard's hand norm × 1000 (BR-29, owner Q494 re-decided: optional until the backend sends it); the median and the
- * work-line counts are not in the backend (BR-30): «—» (owner Q494 a).
+ * work-line counts are not in the backend (BR-30): «—» (owner Q494 a). BR-29 also asks (AN-225, P:9950-9951; absent
+ * until then): `inheritedNorm`, another orchard's hand norm while this one has none, and on the «Bütün bağlar» row
+ * `normByFarm`, each orchard's; `value` in the unit of `normMilli` (× 1000).
  */
+const farmNormSchema = z.object({ farmName: z.string(), value: z.number().int() });
 export const taskTypeRowSchema: z.ZodType<
-  ApiSchemas['TaskTypeResponseDTO'] & { normMilli?: number | null }
+  ApiSchemas['TaskTypeResponseDTO'] & {
+    normMilli?: number | null;
+    inheritedNorm?: z.infer<typeof farmNormSchema> | null;
+    normByFarm?: z.infer<typeof farmNormSchema>[];
+  }
 > = z.object({
   id: z.string(),
   createdAt: z.string(),
@@ -392,6 +399,8 @@ export const taskTypeRowSchema: z.ZodType<
   pieceRateE4: z.number().int().nullable().optional(),
   pieceUnit: z.enum(['TASK', 'TREE']).nullable(),
   normMilli: z.number().int().nullable().optional(),
+  inheritedNorm: farmNormSchema.nullable().optional(),
+  normByFarm: z.array(farmNormSchema).optional(),
 });
 
 export const materialDoseUnitSchema = z.enum([

@@ -1052,6 +1052,9 @@
           "label": "Norm — per person/day: {{name}}",
           "value": "{{value}} {{unit}}",
           "none": "none — the median is used",
+          "inherited": "from another orchard: {{norm}}",
+          "byFarm": "{{farm}}: {{norm}}",
+          "allFarmsNone": "— (pick an orchard — the norm is edited per orchard)",
           "observation": "— observation work (no quantity)",
           "invalid": "The norm must be a number greater than 0 (e.g. 400 or 1.5).",
           "refused": "The server does not accept a hand norm yet — the norm was not saved."
@@ -1060,6 +1063,8 @@
         "detail": {
           "norm": "Norm — per person/day",
           "normManual": "{{value}} {{unit}} — set by hand (registry)",
+          "normNone": "not set — the median of the last 10 entries is used",
+          "normAllFarms": "pick an orchard — the norm is per orchard",
           "median": "Median of the last 10 entries",
           "how": "How it is calculated",
           "howText": "per person/day = the volume of work ÷ the number of workers; median — the middle value of the last 10 entries of this task type in this orchard. Men and women are NOT separated — the day wage differs by gender, the norm is the same.",

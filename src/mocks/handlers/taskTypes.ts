@@ -11,7 +11,7 @@ import {
   type TaskTypeRecord,
 } from '../fieldWork';
 import { apiError, ok, paged } from '../respond';
-import { askedFarmId, guard, heldFarmsOf, holdsFarm, seesMoney } from '../session';
+import { askedFarmId, guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
 import { nameKey } from '../names';
 import { unitTexts } from '../units';
 
@@ -115,14 +115,44 @@ function view(row: TaskTypeRecord, request: Request) {
 }
 
 /**
- * «Bütün bağlar» (AN-5): the held orchards' rows merged by name; on / material need while any orchard has it; no hand
- * norm (it is per orchard, BR-29).
+ * BR-29 extras (AN-225, P:9950-9951): the hand norms of the task of the same name on the caller's orchards, in their
+ * order, × 1000.
+ */
+const farmNorms = (row: TaskTypeRecord, request: Request) =>
+  (userFromRequest(request)?.farms ?? []).flatMap((farm) => {
+    const same = TASK_TYPES.find(
+      (item) => item.farmId === farm.id && item.name === row.name && isLive(item),
+    );
+    return same?.norm
+      ? [{ farmId: farm.id, farmName: farm.name, value: Math.round(same.norm * 1000) }]
+      : [];
+  });
+
+/** An orchard's row: while it has no hand norm, the first other orchard's as `inheritedNorm` (BR-29). */
+function farmRow(row: TaskTypeRecord, request: Request) {
+  const other =
+    row.norm === null
+      ? farmNorms(row, request).find((item) => item.farmId !== row.farmId)
+      : undefined;
+  return {
+    ...view(row, request),
+    inheritedNorm: other ? { farmName: other.farmName, value: other.value } : null,
+  };
+}
+
+/**
+ * «Bütün bağlar» (AN-5): the held orchards' rows merged by name; on / material need while any orchard has it; no own
+ * hand norm (it is per orchard, BR-29): each orchard's as `normByFarm`.
  */
 function merged(rows: TaskTypeRecord[], request: Request) {
   const byName = new Map<string, ReturnType<typeof view>>();
   for (const row of rows) {
     const seen = byName.get(row.name);
-    const own = { ...view(row, request), normMilli: null };
+    const own = {
+      ...view(row, request),
+      normMilli: null,
+      normByFarm: farmNorms(row, request).map(({ farmName, value }) => ({ farmName, value })),
+    };
     byName.set(
       row.name,
       seen
@@ -207,7 +237,7 @@ export const taskTypesHandlers = [
           request,
           ordered(TASK_TYPES.filter((item) => item.farmId === asked)),
           taskTypeApiName,
-        ).map((row) => view(row, request)),
+        ).map((row) => farmRow(row, request)),
         request,
       );
     }

@@ -367,12 +367,12 @@ describe('step 4: roles and «Bütün bağlar»', () => {
       'Dərman-gübrə',
       'cərgə',
       'həmişə (dərman-gübrə)',
-      // OA8: the merged row has no single orchard's hand norm (BR-29, Q238 a).
-      '—',
+      // Gate BG1a G-15: the merged row lists each orchard's hand norm (P:9950, BR-29 `normByFarm`, Q238 a).
+      'Şamaxı Bağı: 25 cərgə',
       'aktiv',
     ]);
-    expect(cellKinds(rowOf(table, 'Budama'))[4]).toBe('—');
-    expect(cellKinds(rowOf(table, 'Torpaq yumşaltma'))[4]).toBe('—');
+    expect(cellKinds(rowOf(table, 'Budama'))[4]).toBe('— (bağ seçin — redaktə bağ-bağdır)');
+    expect(cellKinds(rowOf(table, 'Torpaq yumşaltma'))[4]).toBe('Şamaxı Bağı: 1,5 ha');
     expect(cellKinds(rowOf(table, 'Məhsul yığımı'))[5]).toBe('sistem qeydi — söndürülmür');
   });
 });

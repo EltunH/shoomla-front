@@ -8,7 +8,8 @@ import { CatalogDetailRow, CatalogRelations } from './CatalogDetailDialog';
 /**
  * Detail body of a task type (P:9882-9890; live L-9): «Qrup», «Vahid», «Material tələbi», the norm, on an orchard the
  * median of the last 10 completed lines, «Necə hesablanır», «Mənbə», and «İş qeydləri». The norm is this orchard's hand
- * norm (BR-29, owner Q494 re-decided), «—» without one; the median and the line counts are not in the backend
+ * norm (BR-29, owner Q494 re-decided), without one «yazılmayıb — son 10 qeydin medianı işləyir», under «Bütün bağlar»
+ * «bağ seçin — norma bağ-bağdır» (P:9885; frontend texts, no figure); the median and the line counts are not in the backend
  * (AN-226, AN-227, BR-30): «—» (owner Q494 a). An observation task has no norm and no median (owner Q242 a, planned).
  */
 export function TaskTypeDetail({ row }: { row: TaskTypeRow }) {
@@ -34,12 +35,14 @@ export function TaskTypeDetail({ row }: { row: TaskTypeRow }) {
         <CatalogDetailRow label={t('registry.catalog.tasks.detail.norm')}>
           {isObservation
             ? t('registry.catalog.tasks.norm.observation')
-            : row.normMilli == null
-              ? '—'
-              : t('registry.catalog.tasks.detail.normManual', {
-                  value: formatUpTo(row.normMilli / 1000, 2),
-                  unit: taskUnitText(row, t),
-                })}
+            : farmId === null
+              ? t('registry.catalog.tasks.detail.normAllFarms')
+              : row.normMilli == null
+                ? t('registry.catalog.tasks.detail.normNone')
+                : t('registry.catalog.tasks.detail.normManual', {
+                    value: formatUpTo(row.normMilli / 1000, 2),
+                    unit: taskUnitText(row, t),
+                  })}
         </CatalogDetailRow>
         {!isObservation && farmId !== null && (
           <CatalogDetailRow label={t('registry.catalog.tasks.detail.median')}>—</CatalogDetailRow>

@@ -254,13 +254,14 @@ describe('readers, the Manager, «Bütün bağlar»', () => {
     expect(await waitFor(() => normInput('Kölgələmə toru'))).toHaveValue('400');
   });
 
-  test('S8-14 (Q238 a): «Bütün bağlar» reads «—», no input', async () => {
+  // Gate BG1a G-15: the writer reads each orchard's norm (P:9950, BR-29 `normByFarm`), no input.
+  test('S8-14 (Q238 a): «Bütün bağlar» reads each orchard’s norm, no input', async () => {
     useFarmScopeStore.setState({ selection: 'all' });
     signInAs('sahib@shoomla.az');
     renderApp(ROUTES.registryTab('tasks'));
     const table = await screen.findByRole('table');
     await waitFor(() => expect(rowOf(table, 'Kölgələmə toru')).toBeTruthy());
-    expect(normCell(table, 'Kölgələmə toru').textContent).toBe('—');
+    expect(normCell(table, 'Kölgələmə toru').textContent).toBe('Quba Bağı: 400 metr');
     expect(normCell(table, 'Kölgələmə toru').textContent).not.toContain(t('common.soon'));
     expect(within(table).queryAllByRole('textbox')).toHaveLength(0);
   });

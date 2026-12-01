@@ -431,14 +431,17 @@ describe('BW8b4 task types', () => {
     ).toBeEnabled();
   });
 
-  test('B4-8 (Q494 a): the detail norm, median and «İş qeydləri» are «—»', async () => {
+  // Gate BG1a G-16: no hand norm reads «yazılmayıb — son 10 qeydin medianı işləyir» (P:9885), a frontend text.
+  test('B4-8 (Q494 a): the detail median and «İş qeydləri» are «—»; no norm is the prototype text', async () => {
     const { user, table } = await openTasks();
     await user.click(within(rowOf(table, 'Budama')).getByRole('button', { name: 'Budama' }));
     const dialog = await screen.findByRole('dialog', { name: 'Budama' });
     const rows = [...dialog.querySelectorAll('dl > div')].map((row) =>
       [...row.children].map((part) => part.textContent).join(' | '),
     );
-    expect(rows).toContain(`${t('registry.catalog.tasks.detail.norm')} | —`);
+    expect(rows).toContain(
+      `${t('registry.catalog.tasks.detail.norm')} | yazılmayıb — son 10 qeydin medianı işləyir`,
+    );
     expect(rows).toContain(`${t('registry.catalog.tasks.detail.median')} | —`);
     expect(rows).toContain(`${t('registry.catalog.tasks.detail.entries')} | —`);
     expect(rows).toContain(`${t('registry.catalog.tasks.columns.unit')} | cərgə`);

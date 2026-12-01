@@ -1052,6 +1052,9 @@
           "label": "Norma — adambaşı/gün: {{name}}",
           "value": "{{value}} {{unit}}",
           "none": "yoxdur — median işləyir",
+          "inherited": "digər bağdan: {{norm}}",
+          "byFarm": "{{farm}}: {{norm}}",
+          "allFarmsNone": "— (bağ seçin — redaktə bağ-bağdır)",
           "observation": "— müşahidə işi (kəmiyyətsiz)",
           "invalid": "Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5).",
           "refused": "Server hələ əl normasını qəbul etmir — norma yazılmadı."
@@ -1060,6 +1063,8 @@
         "detail": {
           "norm": "Norma — adambaşı/gün",
           "normManual": "{{value}} {{unit}} — əl ilə (reyestr)",
+          "normNone": "yazılmayıb — son 10 qeydin medianı işləyir",
+          "normAllFarms": "bağ seçin — norma bağ-bağdır",
           "median": "Son 10 qeydin medianı",
           "how": "Necə hesablanır",
           "howText": "adambaşı/gün = işin həcmi ÷ işləyən nəfər sayı; median — bu bağda bu iş növünün son 10 qeydinin ortanc dəyəri. Kişi və qadın AYRILMIR — gündəlik haqq cinsə görə fərqlidir, norma eynidir.",

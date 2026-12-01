@@ -89,7 +89,8 @@ describe('step 5: detail', () => {
       'Qrup | Adi iş',
       'Vahid | cərgə',
       'Material tələbi | tələb olunmur',
-      'Norma — adambaşı/gün | —',
+      // Gate BG1a G-16 (P:9885): no hand norm on this orchard.
+      'Norma — adambaşı/gün | yazılmayıb — son 10 qeydin medianı işləyir',
       'Son 10 qeydin medianı | —',
       HOW,
       'Mənbə | baza qeydi',
@@ -135,7 +136,7 @@ describe('step 5: detail', () => {
   test('B-27: «Bütün bağlar»: «bağ seçin — norma bağ-bağdır», no median row, entries of every orchard', async () => {
     useFarmScopeStore.setState({ selection: 'all' });
     const { dialog } = await openDetail('Budama');
-    expect(detailRows(dialog)).toContain('Norma — adambaşı/gün | —');
+    expect(detailRows(dialog)).toContain('Norma — adambaşı/gün | bağ seçin — norma bağ-bağdır');
     expect(detailRows(dialog).some((row) => row.startsWith('Son 10 qeydin medianı'))).toBe(false);
     expect(detailRows(dialog)).toContain('İş qeydləri | —');
   });

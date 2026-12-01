@@ -1,6 +1,6 @@
 // Gate BG1a round 1 fixes (docs/inventory/gates/bg1a-registry-catalogues.md). Each block names its finding and the
 // behaviour-table line it was added to (docs/inventory/drafts/...).
-import { screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { db } from '@/mocks/db';
@@ -142,6 +142,64 @@ describe('G-11: «Bütün bağlar» merges sorts per product, not by name alone'
     ]);
     // Golden of Quba and of Şamaxı (both Alma) is still one merged row.
     expect(within(table).getAllByText('Golden Delicious')).toHaveLength(1);
+  });
+});
+
+describe('G-15, G-16: the hand norm from another orchard and per orchard (P:9885, P:9950-9952; BR-29 AN-225)', () => {
+  const rowOf = (table: HTMLElement, name: string) =>
+    within(table)
+      .getAllByRole('row')
+      .find((tr) => within(tr).queryAllByRole('cell')[0]?.textContent === name) as HTMLElement;
+  const normCell = (table: HTMLElement, name: string) =>
+    within(rowOf(table, name)).getAllByRole('cell')[4]!;
+  const openTasks = async (selection: string) => {
+    useFarmScopeStore.setState({ selection });
+    signInAs('sahib@shoomla.az');
+    const rendered = renderApp(ROUTES.registryTab('tasks'));
+    const table = await screen.findByRole('table');
+    await waitFor(() => expect(rowOf(table, 'Budama')).toBeTruthy());
+    return { ...rendered, table };
+  };
+  const detailNorm = async (user: ReturnType<typeof renderApp>['user'], table: HTMLElement) => {
+    await user.click(within(table).getByRole('button', { name: 'Budama' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Budama' });
+    const label = within(dialog).getByText(t('registry.catalog.tasks.detail.norm'));
+    return label.nextElementSibling?.textContent;
+  };
+
+  test("T-G15a Quba: an empty norm reads Şamaxı's as the placeholder «digər bağdan: …»; none there: «yoxdur — median işləyir»", async () => {
+    await openTasks('f1');
+    const input = (name: string) =>
+      screen.getByRole<HTMLInputElement>('textbox', {
+        name: t('registry.catalog.tasks.norm.label', { name }),
+      });
+    await waitFor(() => expect(input('Dərmanlama')).toHaveValue(''));
+    expect(input('Dərmanlama')).toHaveAttribute('placeholder', 'digər bağdan: 25 cərgə');
+    expect(input('Parsinka basdırma')).toHaveAttribute(
+      'placeholder',
+      // The task unit as the app shows it everywhere (`taskUnitText`, the system short; prototype «ədəd», G-22).
+      'digər bağdan: 150 əd',
+    );
+    expect(input('Budama')).toHaveAttribute('placeholder', 'yoxdur — median işləyir');
+  });
+
+  test("T-G15b «Bütün bağlar» (writer): each orchard's norm «{bağ}: {v} {vahid}», none: «— (bağ seçin — redaktə bağ-bağdır)»", async () => {
+    const { table } = await openTasks('all');
+    await waitFor(() =>
+      expect(normCell(table, 'Dərmanlama').textContent).toBe('Şamaxı Bağı: 25 cərgə'),
+    );
+    expect(normCell(table, 'Kölgələmə toru').textContent).toBe('Quba Bağı: 400 metr');
+    expect(normCell(table, 'Budama').textContent).toBe('— (bağ seçin — redaktə bağ-bağdır)');
+  });
+
+  test('T-G16 the detail: an orchard without a hand norm «yazılmayıb — son 10 qeydin medianı işləyir»; «Bütün bağlar» «bağ seçin — norma bağ-bağdır»', async () => {
+    const quba = await openTasks('f1');
+    expect(await detailNorm(quba.user, quba.table)).toBe(
+      'yazılmayıb — son 10 qeydin medianı işləyir',
+    );
+    cleanup();
+    const all = await openTasks('all');
+    expect(await detailNorm(all.user, all.table)).toBe('bağ seçin — norma bağ-bağdır');
   });
 });
 
