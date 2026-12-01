@@ -53,6 +53,18 @@
 
 ## RESUME HERE (next session)
 
+**CLEAN POINT 2026-12-01 (3): group BW8j closed, everything pushed `6ffc9ef` (pre-push 3934 unit + e2e 42).** Since
+(2): BW8j1 kassa `50063e1` + Q594 b fix `80c8df0`, BW8j2 `0254072`, Q596 b `74c4104`, BW8j3 `0fabac4`, BW8j4 `4cd1a7f`
+(+ race fix `07127dc`), Q600 a `dee287a`, BW8j5 `e68dc38`, G3-19 flake `ff12999`, BW8j6 `bfba67f`, BW8j7 `080e13e`,
+BW8j8 `e78e151`, BW8j9 `414b8c4`. Drift: no `slice: 'BW8…'` entry left; all 149 are `pending` with a BR. Bundle app
+702.7 / 710, mock 308.2 / 320 KB. Open owner questions filed today (default built): Q591 .. Q606 (Q601 new season UI,
+Q605 × on loss rows, Q606 export count). NEXT (task_plan): Phase BG — the BW group gate split by domain (BG1 .. BG6,
+two at a time, `docs/process/PARITY_GATE.md`, drafts move to `docs/inventory/` per domain first, edge set + one e2e
+by hand before round 1), then push + wiki ingest, then BX4 — the FINAL backend document (owner 2026-12-01: one file,
+full field-level detail extracted from the code, a fresh agent reads it as a backend developer; never sent in parts).
+Known: the Operator's Anbar page logs a 403 on `GET /v1/materials/catalog` (Q585 / BR-56; OA6 reads the line's own
+category; the catalogue call remains — a gate item). Owner rule: never stop until «dayan».
+
 **Session 2026-12-01 (2).** Pushed `953400f` (pre-push 3744 unit + e2e 42). Group BW8h closed: BW8h1 leftover
 `aeffd44` (390 locators, not an app bug), BW8h2 `53dfa23` (beh inside the purchase, Q548), BW8h3 `87156da`, BW8h4 `3417bc7`,
 BW8h5 `37d82a4` (Q546 b: `q` sent), BW8h6 `3ae175c` (deposit in the receipt Q543, tara purchase Q544 b); BW8h drift 27 ->

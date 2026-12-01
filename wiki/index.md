@@ -10,6 +10,11 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-12-01, clean point): every BW8 group done on backend `main` `cdf4568` (BW8h materials / tara and BW8j
+finance / exports closed; no BW8 drift entry left, all pending with a BR); pushed `6ffc9ef`.** NEXT: the BW group
+parity gate split by domain (repo `task_plan.md` Phase BG), then the final backend document (Phase BX4, one file, full
+detail). Exact steps in repo `progress.md` «RESUME HERE».
+
 **Latest (2026-12-01): owner answers of 2026-11-30 built (Phase OA), backend `main` `cdf4568` reviewed and one request
 document `docs/backend/REQUESTS-2026-12.md` written with the owner's seven decisions (the owner sends it), the
 frontend moved to the new contract (Phase FX: `/me`, water inside the completion, tenure money, role editor, archived

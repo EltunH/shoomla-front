@@ -1694,3 +1694,8 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   `92e2148`); e2e date fix (`0bc04bc`).
 - [[Irrigation]] IR1 `da9f65e`, IR2 `9da760b`, IR3 `925ba2f` from [[Irrigation Logic]]; bundle limit 670 -> 690 KB
   (`54409ac`). Verify: slice tests red then green (30 / 22 / 22), the pre-push full verify + e2e of the push.
+
+## [2026-12-01] build | Groups BW8h and BW8j closed
+- Materials / tara (BW8h1 .. h6) and finance / exports (BW8j1 .. j9) on backend `cdf4568`; owner fixes Q594 b, Q596 b, Q600 a;
+  two test races fixed (`07127dc`, `ff12999`); bundle limits 710 / 320 KB. Verify: pre-push 3934 unit + e2e 42 at `6ffc9ef`.
+  Next: Phase BG (domain gates), then BX4.
