@@ -20,7 +20,6 @@ import {
   plantingSchema,
   plantingSeasonSchema,
   rowTreesSchema,
-  seasonMayaSchema,
   seasonParcelSchema,
   seasonSchema,
   seasonStatusDetailSchema,
@@ -60,8 +59,6 @@ export const plantingKeys = {
   card: (farmId: string, plantingId: string) =>
     [...plantingKeys.farm(farmId), 'card', plantingId] as const,
   seasons: (farmId: string) => [...plantingKeys.farm(farmId), 'seasons'] as const,
-  maya: (farmId: string, seasonId: string) =>
-    [...plantingKeys.farm(farmId), 'maya', seasonId] as const,
   varieties: (farmId: string) => [...plantingKeys.farm(farmId), 'varieties'] as const,
   summary: (farmId: string) => [...plantingKeys.farm(farmId), 'summary'] as const,
   /** null = «Bütün bağlar»; outside the farm keys, so a farm write refreshes it by its own key. */
@@ -214,12 +211,6 @@ export const plantingsApi = {
     apiRequest(`/plantings/${id(plantingId)}/losses/${id(lossId)}/fill`, plantingLossSchema, {
       method: 'POST',
       body: { farmId },
-    }),
-  // The maya belongs to the finance module; the season panel is its only reader until that module exists.
-  maya: (farmId: string, seasonId: string, signal?: AbortSignal) =>
-    apiRequest('/finance/maya', seasonMayaSchema, {
-      query: { farmId, seasonId },
-      ...signalOption(signal),
     }),
   closeSeason: (seasonId: string, body: CloseSeasonRequest) =>
     apiRequest(`/seasons/${id(seasonId)}/close`, seasonSchema, { method: 'POST', body }),

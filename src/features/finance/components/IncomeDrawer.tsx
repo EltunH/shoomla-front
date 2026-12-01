@@ -374,15 +374,16 @@ export function IncomeDrawer({
   ].toSorted((a, b) => a.name.localeCompare(b.name, 'az'));
   const productOptions: { value: string; label: string }[] = [
     ...varieties.map(({ id, name, product }) => {
-      const line = balance.data?.find((row) => row.farmId === farmId && row.varietyName === name);
+      // The season's product balance by variety id (owner Q565 re-decided a).
+      const line = balance.data?.find((row) => row.farmId === farmId && row.varietyId === id);
       return {
         value: id,
         label: [
           t('finance.incomeForm.productOption', { variety: name, product }),
-          line && line.harvestedGram > 0
+          line && line.harvestGram > 0
             ? t('finance.incomeForm.productStock', {
-                harvested: formatKg(line.harvestedGram),
-                left: formatKg(Math.max(0, line.remainingGram)),
+                harvested: formatKg(line.harvestGram),
+                left: formatKg(Math.max(0, line.balanceGram)),
               })
             : '',
         ].join(''),

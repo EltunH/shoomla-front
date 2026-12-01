@@ -8,8 +8,12 @@ import { useToggleSet } from '@/shared/hooks/useToggleSet';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatKg, formatMoney, formatPerKg } from '@/shared/lib/format';
 import { Button, ErrorState, Input, ListSkeleton, Modal, SearchSelect, Select } from '@/shared/ui';
-import { useMayaCategoriesQuery, useMayaExplainQuery } from '../api/useFinanceQueries';
-import { EMPTY_MAYA_FILTERS, FILTER_CONTROL, MAYA_PAGE, percentText } from '../records';
+import {
+  useMayaCategoriesQuery,
+  useMayaExplainQuery,
+  useRecordNames,
+} from '../api/useFinanceQueries';
+import { EMPTY_MAYA_FILTERS, FILTER_CONTROL, percentText } from '../records';
 import type {
   MayaCategory,
   MayaFilters,
@@ -17,7 +21,9 @@ import type {
   MayaLineType,
   MayaParcel,
   MayaRecord,
+  MayaScopeSeason,
 } from '../types';
+import { recordsOf } from '../mayaRecords';
 import { ExpenseDetailDialog } from './ExpenseDetailDialog';
 
 const TYPE_FILTERS = ['TARGETED', 'SHARED', 'FARM', 'MATERIAL'] as const;
@@ -29,6 +35,8 @@ const CHIP_TONE: Partial<Record<MayaLineType, string>> = {
 const CHIP_PLAIN = 'bg-divider text-muted';
 const STRIP_LABEL = 'text-[10.5px] font-bold tracking-[.03em] text-subtle';
 const STRIP_VALUE = 'mt-0.5 text-base font-bold tnum';
+/** A page of shares (openapi `limit` ≤ 100). */
+const MAYA_SHARE_PAGE = 100;
 /** The rule text of a type the prototype has no sentence for is the shared one (P:12382). */
 const RULE_KEY = {
   TARGETED: 'TARGETED',
@@ -39,42 +47,58 @@ const RULE_KEY = {
   FUEL: 'SHARED',
   WRITE_OFF: 'SHARED',
   PACKAGING: 'SHARED',
+  CARRY_IN: 'SHARED',
+  CARRY_OUT: 'SHARED',
 } as const satisfies Record<MayaLineType, string>;
+const uniqueCount = (values: (string | null)[]) => new Set(values).size;
+const shareText = (value: number | null) => (value === null ? '—' : percentText(value));
 
-const uniqueCount = (values: string[]) => new Set(values).size;
-/** One decimal only when there is one: «44,4%», «40%» (P:12379). */
+/** The figure the card explains (J5-8): its amount, harvest and ₼/kq from the season read; null is «—». */
+export type MayaFigure = {
+  amount: number | null;
+  harvestGram: number | null;
+  costPerKgE4: number | null;
+};
+type ExplainSeason = MayaScopeSeason & { name: string };
 
 /** The full chip of one line (P:12386): a targeted or whole line shows no percent. */
 function useLineChip() {
   const { t } = useTranslation();
   return (line: MayaLine) => {
     const label = t(`finance.maya.explain.typeChip.${line.type}`);
-    return line.type !== 'TARGETED' && line.sharePercent < 99.95
+    return line.type !== 'TARGETED' && line.sharePercent !== null && line.sharePercent < 99.95
       ? `${label} ${percentText(line.sharePercent)}%`
       : label;
   };
 }
 
 /**
- * «Xərc-izahat — qeyd-qeyd» (FINANCE_SPEC 2.4, P:1641-1702, logic P:12441-12518): one row per record with its split
- * inside, read from `/finance/maya/explain` and `/finance/maya/categories` (S8:63-64, AN-124). Sums, shares and the
- * average come from the backend; a category narrows the rows, never the average (P:12509).
+ * «Xərc-izahat — qeyd-qeyd» (FINANCE_SPEC 2.4, P:1641-1702, logic P:12441-12518): the shares of one season's figure
+ * from `GET /v1/finance/maya/explain`, grouped by record, and the bars from `/maya/categories` (owner Q566 re-decided
+ * b: the type, search and category filters stay and are sent, pending BR-64). The head is the figure explained (J5-8).
  */
 export function MayaExplain({
   id,
-  farmId,
+  seasons,
+  season,
+  onSeason,
+  figure,
   parcels,
   filters,
-  limit,
+  pages,
   onFilters,
   onMore,
 }: {
   /** The card's id: a variety or kvartal click scrolls to it (owner Q55 b). */
   id: string;
-  farmId: string | null;
+  seasons: ExplainSeason[];
+  season: MayaScopeSeason | null;
+  onSeason: (seasonId: string) => void;
+  figure: MayaFigure;
+  /** The kvartals of every season shown: the filters offer the explained season's, the lines are named from all. */
   parcels: MayaParcel[];
   filters: MayaFilters;
-  limit: number;
+  pages: number;
   onFilters: (next: MayaFilters) => void;
   onMore: () => void;
 }) {
@@ -83,8 +107,11 @@ export function MayaExplain({
   // Only typing waits: a cleared search must not ride along with the next filter.
   const q = filters.q.trim() ? typed : '';
   const { categoryId, ...rest } = { ...filters, q };
-  const explain = useMayaExplainQuery(farmId, { ...rest, categoryId }, limit);
-  const categories = useMayaCategoriesQuery(farmId, rest);
+  const farmId = season?.farmId ?? null;
+  const seasonId = season?.seasonId ?? null;
+  const explain = useMayaExplainQuery(farmId, seasonId, { ...rest, categoryId }, pages);
+  const categories = useMayaCategoriesQuery(farmId, seasonId, rest);
+  const { names } = useRecordNames(farmId);
   const [expanded, toggle] = useToggleSet();
   const [picked, setPicked] = useState<{ record: MayaRecord; line: MayaLine } | null>(null);
   const [full, setFull] = useState<MayaRecord | null>(null);
@@ -96,14 +123,33 @@ export function MayaExplain({
     useTerm(parcels.find((parcel) => parcel.parcelId === data?.filters.parcelId)?.farmId),
   );
 
-  const parcelOptions = parcels.toSorted((a, b) =>
+  const seasonParcels = parcels.filter((parcel) => parcel.seasonId === seasonId);
+  const parcelOptions = seasonParcels.toSorted((a, b) =>
     a.name.localeCompare(b.name, 'az', { numeric: true }),
   );
   const varieties = new Map(
+    seasonParcels.flatMap((parcel) => parcel.varieties).map((row) => [row.id, row.name]),
+  );
+  const allVarieties = new Map(
     parcels.flatMap((parcel) => parcel.varieties).map((row) => [row.id, row.name]),
   );
   const varietyOptions = [...varieties].map(([value, label]) => ({ value, label }));
   const isFiltered = Object.values(filters).some((value) => value.trim());
+  const nameOf = {
+    parcel: (parcelId: string, written?: string) =>
+      parcels.find((parcel) => parcel.parcelId === parcelId)?.name ?? written ?? '—',
+    variety: (varietyId: string) =>
+      allVarieties.get(varietyId) ?? names.varieties.get(varietyId) ?? '—',
+    category: (id: string) => names.categories.get(id) ?? '—',
+  };
+  const records = data ? recordsOf(data.shares, nameOf, t) : [];
+  const bars: MayaCategory[] = (categories.data ?? []).map((row) => ({
+    id: row.categoryId ?? row.source,
+    name: row.categoryId ? nameOf.category(row.categoryId) : t(`finance.maya.source.${row.source}`),
+    amount: row.amount,
+    sharePercent: row.sharePercent ?? null,
+  }));
+  const money = (value: number | null) => (value === null ? '—' : formatMoney(value));
 
   return (
     // scroll-mt: the sticky 60 px top bar must not cover the card's title after the scroll.
@@ -119,15 +165,29 @@ export function MayaExplain({
         {data && (
           <span className="text-[11.5px] font-semibold text-muted tnum">
             {t('finance.maya.explain.count', {
-              records: data.summary.recordCount,
-              lines: data.summary.lineCount,
-              amount: formatMoney(data.summary.amount),
+              records: data.recordCount ?? '—',
+              lines: data.total,
+              amount: money(figure.amount),
             })}
           </span>
         )}
       </div>
 
       <div className="mb-3 flex flex-wrap gap-2">
+        {seasons.length > 1 && (
+          <Select
+            value={season?.seasonId ?? ''}
+            onChange={(event) => onSeason(event.target.value)}
+            aria-label={t('finance.maya.explain.season')}
+            className={cn(FILTER_CONTROL, 'w-0 min-w-[150px] flex-1')}
+          >
+            {seasons.map((item) => (
+              <option key={item.seasonId} value={item.seasonId}>
+                {item.name}
+              </option>
+            ))}
+          </Select>
+        )}
         <Select
           value={filters.parcelId}
           onChange={(event) => onFilters({ ...filters, parcelId: event.target.value })}
@@ -189,18 +249,24 @@ export function MayaExplain({
       {explain.isError ? (
         <ErrorState error={explain.error} onRetry={() => void explain.refetch()} />
       ) : !data ? (
-        <ListSkeleton rows={4} />
+        season ? (
+          <ListSkeleton rows={4} />
+        ) : (
+          <div className="rounded-[10px] bg-canvas p-[14px] text-compact text-muted">
+            {t('finance.maya.explain.empty', terms)}
+          </div>
+        )
       ) : (
         <>
           <div className="mb-3 flex flex-wrap gap-x-[26px] gap-y-[14px] rounded-[10px] bg-canvas px-[14px] py-[11px]">
             <div>
               <div className={STRIP_LABEL}>{t('finance.maya.explain.sum')}</div>
-              <div className={cn(STRIP_VALUE, 'text-ink')}>{formatMoney(data.summary.amount)}</div>
+              <div className={cn(STRIP_VALUE, 'text-ink')}>{money(figure.amount)}</div>
             </div>
             <div>
               <div className={STRIP_LABEL}>{t('finance.maya.explain.harvest')}</div>
               <div className={cn(STRIP_VALUE, 'text-ink')}>
-                {formatKg(data.summary.harvestGram)}
+                {figure.harvestGram === null ? '—' : formatKg(figure.harvestGram)}
               </div>
             </div>
             <div className="max-w-[340px] min-w-0">
@@ -218,20 +284,20 @@ export function MayaExplain({
               <div
                 className={cn(
                   STRIP_VALUE,
-                  data.summary.costPerKgE4 === null ? 'text-subtle' : 'text-brand-700',
+                  figure.costPerKgE4 === null ? 'text-subtle' : 'text-brand-700',
                 )}
               >
-                {data.summary.costPerKgE4 !== null
-                  ? formatPerKg(data.summary.costPerKgE4)
+                {figure.costPerKgE4 !== null
+                  ? formatPerKg(figure.costPerKgE4)
                   : data.filters.varietyId
                     ? '—'
                     : t('finance.maya.explain.pickVariety')}
               </div>
-              {data.summary.noHarvestCost > 0 && (
+              {data.noHarvestCost > 0 && (
                 <div className="mt-[3px] text-[11px] leading-[1.4] text-pretty text-warning">
                   {t('finance.maya.explain.noHarvestCost', {
                     ...stripTerms,
-                    amount: formatMoney(data.summary.noHarvestCost),
+                    amount: formatMoney(data.noHarvestCost),
                   })}
                 </div>
               )}
@@ -243,9 +309,9 @@ export function MayaExplain({
               <ErrorState error={categories.error} onRetry={() => void categories.refetch()} />
             </div>
           )}
-          {categories.data && categories.data.length > 0 && (
+          {bars.length > 0 && (
             <CategoryBars
-              rows={categories.data}
+              rows={bars}
               selected={filters.categoryId}
               onPick={(id) =>
                 onFilters({ ...filters, categoryId: filters.categoryId === id ? '' : id })
@@ -253,12 +319,12 @@ export function MayaExplain({
             />
           )}
 
-          {data.records.length === 0 && (
+          {records.length === 0 && (
             <div className="rounded-[10px] bg-canvas p-[14px] text-compact text-muted">
               {t('finance.maya.explain.empty', terms)}
             </div>
           )}
-          {data.records.map((record) => (
+          {records.map((record) => (
             <RecordRow
               key={record.key}
               record={record}
@@ -268,12 +334,12 @@ export function MayaExplain({
               onLine={(line) => setPicked({ record, line })}
             />
           ))}
-          {data.summary.recordCount > data.records.length && (
+          {data.total > data.shares.length && (
             <div className="flex flex-wrap items-center justify-between gap-[10px] px-1 pt-3 pb-1">
               <span className="text-label font-semibold text-muted tnum">
                 {t('finance.maya.explain.shown', {
-                  shown: data.records.length,
-                  total: data.summary.recordCount,
+                  shown: data.shares.length,
+                  total: data.total,
                 })}
               </span>
               <button
@@ -283,8 +349,8 @@ export function MayaExplain({
               >
                 <ChevronsDown aria-hidden className="size-[14px]" />
                 {t('finance.maya.explain.more', {
-                  left: data.summary.recordCount - data.records.length,
-                  count: Math.min(MAYA_PAGE, data.summary.recordCount - data.records.length),
+                  left: data.total - data.shares.length,
+                  count: Math.min(MAYA_SHARE_PAGE, data.total - data.shares.length),
                 })}
               </button>
             </div>
@@ -355,7 +421,7 @@ function CategoryBars({
             {formatMoney(row.amount)}
           </span>
           <span className="w-[52px] flex-none text-end text-[11px] font-semibold text-subtle tnum">
-            {percentText(row.sharePercent)}%
+            {shareText(row.sharePercent)}%
           </span>
         </button>
       ))}
@@ -381,7 +447,7 @@ function RecordRow({
   const { lines } = record;
   const first = lines[0];
   // A record is one orchard's: its sub line names that orchard's term (owner Q147 b).
-  const terms = termVars(useTerm(first?.farmId));
+  const terms = termVars(useTerm(first?.farmId ?? undefined));
   if (!first) return null;
   const isGroup = lines.length > 1;
   const types = [...new Set(lines.map((line) => line.type))];
@@ -441,11 +507,13 @@ function RecordRow({
             {formatMoney(record.fullAmount)}
           </span>
           <span className="mt-0.5 block text-[10.5px] text-muted tnum">
-            {isVarietyPicked
-              ? t('finance.maya.explain.toVariety', { amount: formatMoney(record.amount) })
-              : record.amount !== record.fullAmount
-                ? t('finance.maya.explain.toMaya', { amount: formatMoney(record.amount) })
-                : ''}
+            {record.amount === null
+              ? ''
+              : isVarietyPicked
+                ? t('finance.maya.explain.toVariety', { amount: formatMoney(record.amount) })
+                : record.amount !== record.fullAmount
+                  ? t('finance.maya.explain.toMaya', { amount: formatMoney(record.amount) })
+                  : ''}
           </span>
         </span>
       </button>
@@ -468,7 +536,7 @@ function RecordRow({
                 </span>
               </span>
               <span className="flex-none text-[11px] font-semibold text-subtle tnum">
-                {percentText(line.sharePercent)}%
+                {shareText(line.sharePercent)}%
               </span>
               <span className="min-w-[78px] flex-none text-end text-compact font-bold text-ink tnum">
                 {formatMoney(line.amount)}
@@ -505,8 +573,8 @@ function LineDialog({
 }) {
   const { t } = useTranslation();
   // The line's own orchard term, also under «Bütün bağlar» (owner Q147 b, AN-192).
-  const terms = termVars(useTerm(line.farmId));
-  const percent = percentText(line.sharePercent);
+  const terms = termVars(useTerm(line.farmId ?? undefined));
+  const percent = shareText(line.sharePercent);
   const people = peopleOf(record, t);
   const rows: [string, string][] = [
     [t('finance.maya.explain.line.date'), formatDate(record.businessDate)],

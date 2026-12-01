@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { termVars, useTerm } from '@/features/farm-scope';
-import { useMayaSeasonViewStore } from '@/features/finance';
+import { type SeasonMaya, useMayaSeasonViewStore, useSeasonMayaQuery } from '@/features/finance';
 import { useParcelLabel, useProductName, type Parcel } from '@/features/land';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
@@ -21,7 +21,6 @@ import { errorMessageKey } from '@/shared/api';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { isNoRoute } from '../api/plantingsApi';
 import {
-  useSeasonMayaQuery,
   useSeasonParcelsQuery,
   useSeasonsQuery,
   useSeasonStatusQuery,
@@ -30,7 +29,7 @@ import { useSetBearingYearMutation } from '../api/usePlantingMutations';
 import { distinctVarietyIds, seasonStatusText } from '../format';
 import { useActiveParcels } from '../hooks/useActiveParcels';
 import { usePlantingsByParcel } from '../hooks/useParcelPlantings';
-import type { Season, SeasonMaya, SeasonParcel, SeasonStatusDetail } from '../types';
+import type { Season, SeasonParcel, SeasonStatusDetail } from '../types';
 import { CloseSeasonDialog } from './CloseSeasonDialog';
 import { ReopenSeasonDialog } from './ReopenSeasonDialog';
 import { SeasonSortDialog, type SortMark } from './SeasonSortDialog';
@@ -61,25 +60,28 @@ const dayMonth = (monthDay: string) => monthDay.split('-').reverse().join('.');
 
 type MayaRow = SeasonMaya['varieties'][number];
 
-/** The row's harvest, cost (with the R-07g carry suffixes) and maya, shared by the row and its sort modal (P:14482). */
+/**
+ * The row's harvest, cost (with the R-07g carry suffixes) and maya, shared by the row and its sort modal (P:14482):
+ * openapi `GET /v1/finance/maya` (BW8j5, `totalAmount`); the young harvest and the carry out / in are read when the
+ * backend sends them (pending BR-64, AN-135).
+ */
 function figuresOf(row: MayaRow | undefined, t: TFunction) {
   const harvest = formatWeight(row?.harvestGram ?? 0);
+  const young = row?.youngHarvestGram ?? 0;
+  const deferred = row?.deferredAmount ?? 0;
+  const carried = row?.carriedInAmount ?? 0;
   return {
     harvest:
-      row && row.youngHarvestGram > 0
+      young > 0
         ? t('plantings.season.harvestYoung', {
             kg: harvest,
-            young: formatKg(row.youngHarvestGram, { unit: false }),
+            young: formatKg(young, { unit: false }),
           })
         : harvest,
     cost: [
-      formatManat(row?.costQepik ?? 0),
-      row && row.deferredQepik > 0
-        ? t('plantings.season.costDeferred', { amount: formatManat(row.deferredQepik) })
-        : '',
-      row && row.carriedInQepik > 0
-        ? t('plantings.season.costCarried', { amount: formatManat(row.carriedInQepik) })
-        : '',
+      formatManat(row?.totalAmount ?? 0),
+      deferred > 0 ? t('plantings.season.costDeferred', { amount: formatManat(deferred) }) : '',
+      carried > 0 ? t('plantings.season.costCarried', { amount: formatManat(carried) }) : '',
     ].join(''),
     maya: row?.costPerKgE4 != null ? formatPerKg(row.costPerKgE4) : '—',
   };
@@ -429,7 +431,7 @@ function SeasonBlock({
   };
   // Shown while its row exists (P:14484): a closed season or a removed variety closes it.
   const sortMark = sortId && ids.includes(sortId) ? markOf(sortId) : undefined;
-  const totals = maya.data?.totals;
+  const totals = maya.data?.fruit;
   // Only a closed season of this block is an archive view (`szViewId`, P:7277-7278): a view reopened meanwhile is not.
   const viewedId = useMayaSeasonViewStore(
     (state) => state.views[`${season.farmId}|${season.productId}`],
@@ -481,11 +483,11 @@ function SeasonBlock({
             <span className="text-compact font-semibold text-ink tnum">
               {t('plantings.season.totals', {
                 kg: formatWeight(totals.harvestGram),
-                cost: formatManat(totals.costQepik),
+                cost: formatManat(totals.totalAmount),
               })}
-              {totals.youngHarvestGram > 0 &&
+              {(totals.youngHarvestGram ?? 0) > 0 &&
                 t('plantings.season.totalsYoung', {
-                  kg: formatWeight(totals.youngHarvestGram),
+                  kg: formatWeight(totals.youngHarvestGram ?? 0),
                   ...terms,
                 })}
             </span>

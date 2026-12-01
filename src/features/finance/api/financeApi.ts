@@ -39,12 +39,16 @@ import {
   capexSummarySchema,
   incomePreviewSchema,
   mayaCategoriesSchema,
-  mayaExplainSchema,
   mayaForecastFiguresSchema,
   mayaForecastSavedSchema,
   mayaOverviewSchema,
+  mayaShareMetaSchema,
+  mayaShareSchema,
   incomeSummarySchema,
   productBalanceSchema,
+  seasonForecastSchema,
+  seasonIncomeSchema,
+  seasonMayaSchema,
   cashBalanceSchema,
   cashPersonSchema,
   cashTotalSchema,
@@ -85,6 +89,8 @@ import type {
   SalaryRequest,
   MayaFilters,
   MayaForecastRequest,
+  MayaShare,
+  MayaShareMeta,
   AgeBucket,
   Aging,
   BalanceFilters,
@@ -192,23 +198,23 @@ export const financeKeys = {
     [...financeKeys.farm(farmId), 'expense-summary', year] as const,
   mayaOverview: (farmId: FarmScope, seasons: readonly string[]) =>
     [...financeKeys.farm(farmId), 'maya-overview', seasons] as const,
-  mayaExplain: (
-    farmId: FarmScope,
-    filters: MayaFilters,
-    limit: number,
-    seasons: readonly string[],
-  ) => [...financeKeys.farm(farmId), 'maya-explain', filters, limit, seasons] as const,
+  seasonMaya: (farmId: string, seasonId: string) =>
+    [...financeKeys.farm(farmId), 'maya', seasonId] as const,
+  mayaForecast: (farmId: string, seasonId: string) =>
+    [...financeKeys.farm(farmId), 'maya-forecast', seasonId] as const,
+  mayaExplain: (farmId: string, seasonId: string, filters: MayaFilters, pages: number) =>
+    [...financeKeys.farm(farmId), 'maya-explain', seasonId, filters, pages] as const,
   mayaForecastPreview: (body: MayaForecastRequest) =>
     [...financeKeys.all, 'maya-forecast-preview', body] as const,
-  mayaCategories: (
-    farmId: FarmScope,
-    filters: Omit<MayaFilters, 'categoryId'>,
-    seasons: readonly string[],
-  ) => [...financeKeys.farm(farmId), 'maya-categories', filters, seasons] as const,
+  mayaCategories: (farmId: string, seasonId: string, filters: Omit<MayaFilters, 'categoryId'>) =>
+    [...financeKeys.farm(farmId), 'maya-categories', seasonId, filters] as const,
   incomePreview: (body: IncomePreviewRequest) =>
     [...financeKeys.farm(body.farmId), 'income-preview', body] as const,
   incomeSummary: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'income-summary'] as const,
-  productBalance: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'product-balance'] as const,
+  seasonIncome: (farmId: string, seasonId: string) =>
+    [...financeKeys.farm(farmId), 'income-summary', seasonId] as const,
+  productBalance: (farmId: string, seasonId: string) =>
+    [...financeKeys.farm(farmId), 'product-balance', seasonId] as const,
   sales: (farmId: FarmScope, filters: SaleFilters, sort: SaleSort, pages: number) =>
     [...financeKeys.farm(farmId), 'sales', filters, sort, pages] as const,
   otherIncome: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'other-income'] as const,
@@ -335,6 +341,9 @@ const mayaQuery = (
   ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value)),
   ...(seasons.length ? { season: seasons.join(',') } : {}),
 });
+
+/** Xərc-izahat shares per page: the backend maximum (openapi `limit` ≤ 100). */
+const MAYA_SHARE_PAGE = 100;
 
 export const financeApi = {
   /** Every box the user covers (openapi: no query); the screens keep the farms they show. */
@@ -857,22 +866,61 @@ export const financeApi = {
       query: { ...farmScopeQuery(farmId), kind: 'EXPENSE', year },
       ...signalOption(signal),
     }),
-  /** AN-123 (inferred path); `seasons` AN-173. */
+  /** The Maya overview (pending BR-64, AN-123; owner Q565 re-decided a); `seasons` AN-173. */
   mayaOverview: (farmId: FarmScope, seasons: readonly string[] = [], signal?: AbortSignal) =>
     apiRequest('/finance/maya/overview', mayaOverviewSchema, {
       query: mayaQuery(farmId, {}, seasons),
       ...signalOption(signal),
     }),
-  /** S8:64; record grouping, summary and three filters AN-124. */
-  mayaExplain: (
-    farmId: FarmScope,
+  /** openapi `GET /v1/finance/maya`: one season's figures (owner Q565 re-decided a). */
+  seasonMaya: (farmId: string, seasonId: string, signal?: AbortSignal) =>
+    apiRequest('/finance/maya', seasonMayaSchema, {
+      query: { farmId, seasonId } satisfies ApiQuery<'/v1/finance/maya', 'get'>,
+      ...signalOption(signal),
+    }),
+  /**
+   * openapi `GET /v1/finance/maya/explain`, `pages` pages of 100 shares of one season's figure; the type, search and
+   * category filters ride on pending keys (owner Q566 re-decided b, BR-64).
+   */
+  mayaExplain: async (
+    farmId: string,
+    seasonId: string,
     filters: MayaFilters,
-    limit: number,
-    seasons: readonly string[] = [],
+    pages: number,
     signal?: AbortSignal,
-  ) =>
-    apiRequest('/finance/maya/explain', mayaExplainSchema, {
-      query: { ...mayaQuery(farmId, filters, seasons), limit: String(limit) },
+  ) => {
+    const shares: MayaShare[] = [];
+    let meta: MayaShareMeta | null = null;
+    for (let page = 1; page <= pages; page += 1) {
+      const answer = await apiPageWith(
+        '/finance/maya/explain',
+        mayaShareSchema,
+        mayaShareMetaSchema,
+        {
+          query: {
+            ...mayaQuery(farmId, filters, []),
+            seasonId,
+            page,
+            limit: MAYA_SHARE_PAGE,
+          } satisfies ApiQuery<'/v1/finance/maya/explain', 'get'> & Partial<MayaFilters>,
+          ...signalOption(signal),
+        },
+      );
+      shares.push(...answer.items);
+      meta = answer.meta;
+      if (page * MAYA_SHARE_PAGE >= answer.meta.total) break;
+    }
+    return {
+      shares,
+      total: meta?.total ?? 0,
+      recordCount: meta?.recordCount ?? null,
+      noHarvestCost: meta?.noHarvestCost ?? 0,
+    };
+  },
+  /** openapi `GET /v1/finance/maya/forecast`: the season's kvartals with a forecast. */
+  mayaForecast: (farmId: string, seasonId: string, signal?: AbortSignal) =>
+    apiRequest('/finance/maya/forecast', seasonForecastSchema, {
+      query: { farmId, seasonId } satisfies ApiQuery<'/v1/finance/maya/forecast', 'get'>,
       ...signalOption(signal),
     }),
   /** AN-125 (inferred path). */
@@ -882,25 +930,24 @@ export const financeApi = {
       body,
       ...signalOption(signal),
     }),
-  /** AN-125 (inferred path): null clears the kvartal's forecast. */
-  saveMayaForecast: (body: {
-    parcelId: string;
-    expectedGram: number | null;
-    price: number | null;
-  }) =>
+  /** openapi `PUT /v1/finance/maya/forecast`: null tons clear the forecast with its price. */
+  saveMayaForecast: (body: ApiBody<'/v1/finance/maya/forecast', 'put'>) =>
     apiRequest('/finance/maya/forecast', mayaForecastSavedSchema, {
       method: 'PUT',
       body,
     }),
-  /** S8:63. */
+  /** openapi `GET /v1/finance/maya/categories`; the type and search filters pending (owner Q566 re-decided b). */
   mayaCategories: (
-    farmId: FarmScope,
+    farmId: string,
+    seasonId: string,
     filters: Omit<MayaFilters, 'categoryId'>,
-    seasons: readonly string[] = [],
     signal?: AbortSignal,
   ) =>
     apiRequest('/finance/maya/categories', mayaCategoriesSchema, {
-      query: mayaQuery(farmId, filters, seasons),
+      query: {
+        ...mayaQuery(farmId, filters, []),
+        seasonId,
+      } satisfies ApiQuery<'/v1/finance/maya/categories', 'get'> & Partial<MayaFilters>,
       ...signalOption(signal),
     }),
   /** AN-96 (inferred path). */
@@ -919,16 +966,25 @@ export const financeApi = {
       method: 'POST',
       body,
     }),
-  /** «Satış xülasəsi» and the Yerli / İxrac cards (W4b, S8:208; AN-100). */
+  /**
+   * The farm totals of «Satış xülasəsi» and the Yerli / İxrac cards across seasons: read without `seasonId` (pending
+   * BR-64, AN-100; owner Q565 re-decided a); the real backend refuses it and the card shows «—».
+   */
   incomeSummary: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/finance/income-summary', incomeSummarySchema, {
       query: farmScopeQuery(farmId),
       ...signalOption(signal),
     }),
-  /** «Məhsul qalığı — bu sezon» (W4b, S8:208; AN-100). */
-  productBalance: (farmId: FarmScope, signal?: AbortSignal) =>
+  /** openapi `GET /v1/finance/income-summary`: one season's varieties and sale types. */
+  seasonIncome: (farmId: string, seasonId: string, signal?: AbortSignal) =>
+    apiRequest('/finance/income-summary', seasonIncomeSchema, {
+      query: { farmId, seasonId } satisfies ApiQuery<'/v1/finance/income-summary', 'get'>,
+      ...signalOption(signal),
+    }),
+  /** openapi `GET /v1/finance/product-balance`: «Məhsul qalığı — bu sezon», one season by variety id. */
+  productBalance: (farmId: string, seasonId: string, signal?: AbortSignal) =>
     apiRequest('/finance/product-balance', productBalanceSchema, {
-      query: farmScopeQuery(farmId),
+      query: { farmId, seasonId } satisfies ApiQuery<'/v1/finance/product-balance', 'get'>,
       ...signalOption(signal),
     }),
   /** «Xidmət / Digər gəlir» (owner Q560 a, pending BR-65, AN-97): a 404 / 422 lists none. */

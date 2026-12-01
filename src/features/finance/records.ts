@@ -94,6 +94,9 @@ export const moneyText = (value: number | null) => (value === null ? '—' : for
 
 /** A pending route's 404 (owner Q494 a): its figure or section shows «—», not an error. */
 export const isMissingRoute = (error: unknown) => isApiError(error) && error.status === 404;
+/** A pending read the real backend refuses: a 404, or a 422 for a key it requires (D-j6): «—», not an error. */
+export const isPendingGone = (error: unknown) =>
+  isApiError(error) && (error.status === 404 || error.status === 422);
 
 /** A per-kq figure (₼/kq × 10⁴) without its unit, or «—». */
 export const perKgText = (value: number | null) =>

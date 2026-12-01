@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { varietyChipName } from '@/features/registry';
@@ -31,12 +31,29 @@ export function useSeasonsQuery(farmId: string) {
   });
 }
 
-/** Orchard × variety maya figures of one season («Sezonlar» panel). */
-export function useSeasonMayaQuery(farmId: string, seasonId: string) {
-  return useQuery({
-    queryKey: plantingKeys.maya(farmId, seasonId),
-    queryFn: ({ signal }) => plantingsApi.maya(farmId, seasonId, signal),
+/** The seasons of several orchards (the Maya and Gəlir blocks read one season at a time, owner Q565 re-decided a). */
+export function useSeasonsOf(farmIds: readonly string[]) {
+  return useQueries({
+    queries: farmIds.map((farmId) => ({
+      queryKey: plantingKeys.seasons(farmId),
+      queryFn: ({ signal }: { signal: AbortSignal }) => plantingsApi.seasons(farmId, signal),
+    })),
   });
+}
+
+/** Variety names over several orchards' catalogues, named as `useVarietiesQuery` names them; «—» for an unknown id. */
+export function useVarietyNames(farmIds: readonly string[]) {
+  const { t } = useTranslation();
+  const lists = useQueries({
+    queries: farmIds.map((farmId) => ({
+      queryKey: plantingKeys.varieties(farmId),
+      queryFn: ({ signal }: { signal: AbortSignal }) => plantingsApi.varieties(farmId, signal),
+    })),
+  });
+  const names = new Map(
+    lists.flatMap((list) => list.data ?? []).map((row) => [row.id, varietyChipName(row, t)]),
+  );
+  return (varietyId: string) => names.get(varietyId) ?? '—';
 }
 
 /**

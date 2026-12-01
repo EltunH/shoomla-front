@@ -1,0 +1,93 @@
+-- Maya tab
+maya card: "Maya dəyəri — canlı, sezon üzrə Bütün sezonlar cari · 2 (bağ · məhsul) Sezonları idarə et Maya hesabında diqqət tələb edən 1 məqam Göstər Bağ üzrə meyvə mayası — sortlar üçün meyvəyə klikləyin MEYVƏ / SORT YIĞIM SEZON XƏRCİ MAYA SATIŞ MARJA Alma 2 sort 4 500 kq 1 750 ₼ 0,3889 ₼/kq 0,77 ₼/kq +0,3811 ₼/kq Kvartal üzrə — 4 kvartal · sətrə bas, sort-sort açılışı gör Hamısı Alma bağı Şaftalı bağı Proqnoz KVARTAL ▲ SORTLAR YIĞIM SEZON XƏRCİ MAYA Alma bağı · Kvartal 1 Golden, Fuji 4 000 kq 1 224 ₼ 0,2986–0,3280 ₼/kq ▼ Alma bağı · Kvartal 2 — 0 kq 1 012 ₼ — yığım yoxdur ▼ Alma bağı · Kvartal 3 Golden 500 kq 527 ₼ 1,0531 ₼/kq ▼ Şaftalı bağı · Kvartal 1 — 0 kq 600 ₼ — yığım yoxdur ▼"
+Maya reads: []
+Maya writes: []
+Maya undeclared: []
+Maya bad: []
+Maya toasts: []
+Maya overflow: false
+-- fruit row and variety rows
+fruit row: "Alma 2 sort 4 500 kq 1 750 ₼ 0,3889 ₼/kq 0,77 ₼/kq +0,3811 ₼/kq"
+golden row: "Golden 3 500 kq 1 422 ₼ 0,4064 ₼/kq 0,77 ₼/kq satış +0,3636 ₼/kq marja"
+explain head: "Xərc-izahat — qeyd-qeyd 12 qeyd · 17 bölgü sətri · cəmi 1 422,28 ₼ Alma Şaftalı Kvartal: hamısı Alma bağı · Kvartal 1 Alma bağı · Kvartal 2 Alma bağı · Kvartal 3 × Bütün tiplər Hədəfli Ortaq (kvartal) Ümumi bağ Material sərfi Təmizlə SEÇİM ÜZRƏ XƏRC 1 422,28 ₼ YIĞIM 3 500 kq ORTA MAYA — bağ üzrə (Kvartal: hamısı) 0,4064 ₼/kq PUL HARA GEDİB — kateqoriya üzrə, seçimə tabe · bara bas → altında həmin kateqoriyanın qeydləri Qablaşdırma 512,57 ₼ 31,1% Əmək 494,63 ₼ 30% Kommunal 256,28 ₼ 15,6% Əməliyya"
+variety explain reads: ["/v1/finance/maya/explain?farmId&limit&page&seasonId&varietyId f1/sz-f1-alma","/v1/finance/maya/categories?farmId&seasonId&varietyId f1/sz-f1-alma"]
+variety explain writes: []
+variety explain undeclared: []
+variety explain bad: []
+variety explain toasts: []
+variety explain overflow: false
+-- kvartal cells
+kvartal open: "SORT YIĞIM HƏDƏFLİ XƏRC ORTAQ PAY CƏMİ MAYA Golden 3 000 kq 0 ₼ 984 ₼ 896 ₼ · −88 ₼ növbəti sezona 0,2986 ₼/kq Fuji 1 000 kq 0 ₼ 328 ₼ 328 ₼ 0,3280 ₼/kq"
+kvartal reads: []
+kvartal writes: []
+kvartal undeclared: []
+kvartal bad: []
+kvartal toasts: []
+kvartal overflow: false
+-- search and bar
+search + bar reads: ["/v1/finance/maya/explain?farmId&limit&page&q&seasonId&varietyId f1/sz-f1-alma","/v1/finance/maya/categories?farmId&q&seasonId&varietyId f1/sz-f1-alma","/v1/finance/maya/explain?categoryId&farmId&limit&page&q&seasonId&varietyId f1/sz-f1-alma"]
+search + bar writes: []
+search + bar undeclared: []
+search + bar bad: []
+search + bar toasts: []
+search + bar overflow: false
+-- forecast save and clear
+forecast save reads: ["/v1/finance/maya/overview (pending BR-64)","/v1/finance/maya?farmId&seasonId f1/sz-f1-alma","/v1/finance/maya?farmId&seasonId f1/sz-f1-saftali","/v1/finance/maya/forecast?farmId&seasonId f1/sz-f1-alma","/v1/finance/maya/forecast?farmId&seasonId f1/sz-f1-saftali","/v1/finance/maya/categories?farmId&q&seasonId&varietyId f1/sz-f1-alma","/v1/finance/maya/explain?categoryId&farmId&limit&page&q&seasonId&varietyId f1/sz-f1-alma"]
+forecast save writes: ["POST /v1/finance/maya/forecast/preview {\"parcelId\":\"f1k1\",\"expectedGram\":12000000,\"price\":80}","PUT /v1/finance/maya/forecast {\"farmId\":\"f1\",\"seasonId\":\"sz-f1-alma\",\"parcelId\":\"f1k1\",\"expectedGram\":12000000,\"expectedPrice\":80}","POST /v1/finance/maya/forecast/preview {\"parcelId\":\"f1k1\",\"expectedGram\":12000000,\"price\":80}"]
+forecast save undeclared: []
+forecast save bad: []
+forecast save toasts: ["✓ Proqnoz yazıldı ×"]
+forecast save overflow: false
+forecast clear reads: ["/v1/finance/maya/overview (pending BR-64)","/v1/finance/maya?farmId&seasonId f1/sz-f1-alma","/v1/finance/maya?farmId&seasonId f1/sz-f1-saftali","/v1/finance/maya/forecast?farmId&seasonId f1/sz-f1-alma","/v1/finance/maya/forecast?farmId&seasonId f1/sz-f1-saftali","/v1/finance/maya/categories?farmId&q&seasonId&varietyId f1/sz-f1-alma","/v1/finance/maya/explain?categoryId&farmId&limit&page&q&seasonId&varietyId f1/sz-f1-alma"]
+forecast clear writes: ["PUT /v1/finance/maya/forecast {\"farmId\":\"f1\",\"seasonId\":\"sz-f1-alma\",\"parcelId\":\"f1k1\",\"expectedGram\":null}"]
+forecast clear undeclared: []
+forecast clear bad: []
+forecast clear toasts: ["✓ Proqnoz yazıldı ×"]
+forecast clear overflow: false
+-- Gəlir: season blocks, product balance
+season tables: ["Alma — sezonun satışı"]
+product balance: "Məhsul qalığı — bu sezon Törəmə hesab: tamamlanmış yığım faktları − satışlar (bağ + sort, sezon başlanğıcından). Stok modeli deyil — qeydlərdən canlı. Quba Bağı · Fuji yığılıb 1 000 kq satılıb 0 kq qalıq 1 000 kq Quba Bağı · Golden yığılıb 3 500 kq satılıb 3 200 kq qalıq 300 kq"
+Gəlir reads: ["/v1/finance/income-summary?farmId&seasonId f1/sz-f1-alma","/v1/finance/income-summary?farmId&seasonId f1/sz-f1-saftali","/v1/finance/product-balance?farmId&seasonId f1/sz-f1-alma","/v1/finance/product-balance?farmId&seasonId f1/sz-f1-saftali","/v1/finance/income-summary?farmId f1/-"]
+Gəlir writes: []
+Gəlir undeclared: []
+Gəlir bad: []
+Gəlir toasts: []
+Gəlir overflow: false
+-- sale drawer product options
+product options: ["Quba Bağı","Şamaxı Bağı","Cresthaven — Şaftalı","Fuji — Alma · yığılıb 1 000 kq · qalıq 1 000 kq","Gala — Alma","Golden — Alma · yığılıb 3 500 kq · qalıq 300 kq"]
+sale drawer reads: []
+sale drawer writes: []
+sale drawer undeclared: []
+sale drawer bad: []
+sale drawer toasts: []
+sale drawer overflow: false
+-- Əkmələr › Sezonlar
+season panel: "Sezonlar Sezon = məhsul: bütün sortlar birgə bağlanır. Hər sortun öz mayası var; sort fərqi «yığım bitdi» işarəsi ilə. ▾ Quba Bağı · Alma 01.01.2026 → açıq açıq · 1/4 sort bitdi mayaya: 4,5 t · 1 750 ₼ · cavan kvartal üzrə +120 kq (sərmayə) Sezonu bağla SORT PƏNCƏRƏ STATUS YIĞIM XƏRC MAYA Fuji 25.09–08.10 ! pəncərə bitib — bitdi işarələnsin? 1 t 328 ₼ · +120 ₼ keçən sezondan 0,3280 ₼/kq Gala — təyin edin ● davam edir 0 kq 0 ₼ — Golden 10.09–25.09 ✓ bitdi · 25.09.2026 3,5 t (+120 cavan) 1 422 ₼ ·"
+Sezonlar reads: []
+Sezonlar writes: []
+Sezonlar undeclared: []
+Sezonlar bad: []
+Sezonlar toasts: []
+Sezonlar overflow: false
+-- dashboard
+dashboard reads: []
+dashboard writes: []
+dashboard undeclared: []
+dashboard bad: []
+dashboard toasts: []
+dashboard overflow: false
+-- reload Maya
+reload reads: ["/v1/finance/maya/overview (pending BR-64)","/v1/finance/maya?farmId&seasonId f1/sz-f1-alma","/v1/finance/maya?farmId&seasonId f1/sz-f1-saftali","/v1/finance/maya/forecast?farmId&seasonId f1/sz-f1-alma","/v1/finance/maya/forecast?farmId&seasonId f1/sz-f1-saftali","/v1/finance/maya/explain?farmId&limit&page&seasonId f1/sz-f1-alma","/v1/finance/maya/categories?farmId&seasonId f1/sz-f1-alma"]
+reload writes: []
+reload undeclared: []
+reload bad: []
+reload toasts: []
+reload overflow: false
+-- Bütün bağlar
+all farms maya: "Maya dəyəri — canlı, sezon üzrə Bütün sezonlar cari · 4 (bağ · məhsul) Sezonları idarə et Maya hesabında diqqət tələb edən 1 məqam Göstər Bağ üzrə meyvə mayası — sortlar üçün meyvəyə klikləyin MEYVƏ / SORT YIĞIM SEZON XƏRCİ MAYA SATIŞ MARJA Alma Quba Bağı · 2 sort 4 500 kq 1 750 ₼ 0,3889 ₼/kq 0,77 ₼/kq +0,3811 ₼/kq Kvartal üzrə — 5 kvartal · sətrə bas, sort-sort açılışı gör Hamısı Alma bağı Şaftalı bağı Üzüm bağı Proqnoz KVARTAL ▲ SORTLAR YIĞIM SEZON XƏRCİ MAYA Alma bağı · Kvartal 1 Golden, Fuji"
+Bütün bağlar reads: ["/v1/finance/maya/overview (pending BR-64)","/v1/finance/maya?farmId&seasonId f2/sz-f2-alma","/v1/finance/maya?farmId&seasonId f2/sz-f2-uzum","/v1/finance/maya/forecast?farmId&seasonId f2/sz-f2-alma","/v1/finance/maya/forecast?farmId&seasonId f2/sz-f2-uzum"]
+Bütün bağlar writes: []
+Bütün bağlar undeclared: []
+Bütün bağlar bad: []
+Bütün bağlar toasts: []
+Bütün bağlar overflow: false

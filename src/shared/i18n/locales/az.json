@@ -4616,6 +4616,19 @@
       "otherSum": "{{count}} qeyd · {{amount}}",
       "otherNote": "Satış cədvəlinə və maya hesabına GİRMİR — məhsul satışından ayrı gəlir axını.",
       "stockTitle": "Məhsul qalığı — bu sezon",
+      "season": {
+        "title": "{{season}} — sezonun satışı",
+        "variety": "Sort",
+        "sold": "Satılıb",
+        "revenue": "Gəlir",
+        "average": "Orta qiymət",
+        "maya": "Canlı maya",
+        "costOfSold": "Satılanın mayası",
+        "margin": "Marja",
+        "saleType": "{{type}}: {{revenue}} · {{tons}} · {{count}} satış",
+        "suspect": "məxrəc şübhəli",
+        "empty": "{{season}}: bu sezon satış yoxdur."
+      },
       "stockNote": "Törəmə hesab: tamamlanmış yığım faktları − satışlar (bağ + sort, sezon başlanğıcından). Stok modeli deyil — qeydlərdən canlı.",
       "stockEmpty": "Bu sezon hələ yığım/satış qeydi yoxdur.",
       "stockHarvested": "yığılıb {{value}}",
@@ -4834,6 +4847,17 @@
       "title": "Maya dəyəri — canlı, sezon üzrə",
       "seasonsCurrent": "Bütün sezonlar cari · {{count}} (bağ · məhsul)",
       "seasonsLeft": "qalan {{count}} sezon cari",
+      "source": {
+        "EVENT": "Xərc qeydi",
+        "MATERIAL": "Material sərfi",
+        "FUEL": "Yanacaq sərfi",
+        "TARA": "Tara amortizasiyası",
+        "CARRY_IN": "Əvvəlki sezondan keçən",
+        "CARRY_OUT": "Növbəti sezona keçən"
+      },
+      "seasonIncomplete": "{{season}}: mayanın bir hissəsi qiyməti olmayan partiyadandır — maya NATAMAMDIR.",
+      "seasonUnassigned": "{{season}}: məhsul yığılmayan sahələrdəki {{amount}} xərc heç bir sortun mayasına girmir.",
+      "seasonYoung": "{{season}}: cavan bağ qoyuluşu {{amount}} — kapitaldır, mayaya girmir.",
       "archiveBadge": "ARXİV",
       "backToCurrent": "Cari sezona qayıt",
       "manageSeasons": "Sezonları idarə et",
@@ -4946,6 +4970,7 @@
         "levelParcel": "— bu {{term}} üzrə",
         "levelFarm": "— bağ üzrə ({{Term}}: hamısı)",
         "pickVariety": "— sort seçin",
+        "season": "Sezon",
         "noHarvestCost": "o cümlədən yığımı olmayan {{term}} üzrə xərc {{amount}} — həmin {{term}} yığım verəndə rəqəm düşəcək",
         "barsTitle": "PUL HARA GEDİB — kateqoriya üzrə, seçimə tabe · ",
         "barsHint": "bara bas → altında həmin kateqoriyanın qeydləri",
@@ -4972,7 +4997,9 @@
           "OVER_NORM": "məcburi artıq sərf",
           "FUEL": "yanacaq sərfi",
           "WRITE_OFF": "yararsız → maya",
-          "PACKAGING": "tara amortizasiyası"
+          "PACKAGING": "tara amortizasiyası",
+          "CARRY_IN": "əvvəlki sezondan",
+          "CARRY_OUT": "növbəti sezona"
         },
         "line": {
           "date": "Tarix",

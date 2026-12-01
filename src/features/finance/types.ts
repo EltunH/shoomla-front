@@ -43,13 +43,16 @@ import type {
   expenseSummarySchema,
   capexSummarySchema,
   incomePreviewSchema,
-  mayaCategoriesSchema,
   salaryPreviewSchema,
-  mayaExplainSchema,
   mayaLineTypeSchema,
   mayaOverviewSchema,
+  mayaShareMetaSchema,
+  mayaShareSchema,
   incomeSummarySchema,
   productBalanceSchema,
+  seasonForecastSchema,
+  seasonIncomeSchema,
+  seasonMayaSchema,
   salaryMonthSchema,
   BalanceRow,
 } from './schemas';
@@ -347,7 +350,26 @@ export type ExpenseList = {
 export type ExpenseSummary = z.infer<typeof expenseSummarySchema>;
 export type CapexSummary = z.infer<typeof capexSummarySchema>;
 export type IncomeSummary = z.infer<typeof incomeSummarySchema>;
-export type ProductBalanceRow = z.infer<typeof productBalanceSchema>[number];
+/** One season's variety line of `GET /v1/finance/product-balance` with the season it belongs to. */
+export type ProductBalanceRow = z.infer<typeof productBalanceSchema>['varieties'][number] & {
+  farmId: string;
+  seasonId: string;
+};
+export type SeasonIncome = z.infer<typeof seasonIncomeSchema>;
+export type SeasonMaya = z.infer<typeof seasonMayaSchema>;
+export type SeasonForecast = z.infer<typeof seasonForecastSchema>;
+export type MayaShare = z.infer<typeof mayaShareSchema>;
+export type MayaShareMeta = z.infer<typeof mayaShareMetaSchema>;
+/** A season the Maya / Gəlir blocks read (owner Q565 re-decided a): its orchard, product and dates. */
+export type MayaScopeSeason = {
+  farmId: string;
+  seasonId: string;
+  productId: string;
+  productName: string;
+  startOn: string;
+  endOn: string | null;
+  status: 'OPEN' | 'CLOSED';
+};
 export type SaleRow = ExpenseRow & {
   product: string | null;
   /** What payments closed of it: a void turns that into the customer's advance (F-S3); null when not sent (AN-93). */
@@ -360,8 +382,27 @@ export type SaleRow = ExpenseRow & {
   note: string | null;
 };
 export type MayaOverview = z.infer<typeof mayaOverviewSchema>;
-export type MayaFruit = MayaOverview['fruits'][number];
-export type MayaParcel = MayaOverview['parcels'][number];
+/**
+ * A farm × fruit row: one season's `fruit` and `varieties` (owner Q565 re-decided a); the sale price and margin are the
+ * pending overview's (BR-64), null with `saleKnown` false when it did not answer.
+ */
+export type MayaFruit = MayaOverview['fruits'][number] & {
+  seasonId: string;
+  farmId: string;
+  saleKnown: boolean;
+  costPerKgE4: number | null;
+};
+/**
+ * A kvartal row: the season's cells of that kvartal (`lines`); its totals and range are the pending overview's
+ * (BR-64), null when it did not answer; the forecast is `GET /v1/finance/maya/forecast`'s.
+ */
+export type MayaParcel = Omit<MayaOverview['parcels'][number], 'harvestGram' | 'cost'> & {
+  seasonId: string;
+  harvestGram: number | null;
+  cost: number | null;
+  /** Cost on it and no harvest yet («məhsulsuz»): only cells without a variety. */
+  isPoolOnly: boolean;
+};
 /** Preview of unsaved tons and price; `price` in qəpik per kq. */
 export type MayaForecastRequest = { parcelId: string; expectedGram: number; price: number | null };
 export type SalaryRow = z.infer<typeof salaryMonthSchema>['rows'][number];
@@ -378,11 +419,41 @@ export type SalaryRequest = {
   earlyReason: string | null;
   rows: { employeeId: string; amount: number; reason: string | null; paidNow: number }[];
 };
-export type MayaExplain = z.infer<typeof mayaExplainSchema>;
-export type MayaRecord = MayaExplain['records'][number];
-export type MayaLine = MayaRecord['lines'][number];
 export type MayaLineType = z.infer<typeof mayaLineTypeSchema>;
-export type MayaCategory = z.infer<typeof mayaCategoriesSchema>[number];
+/** A share of a record in the explained figure; the kvartal, variety and percent when the backend sends them (BR-64). */
+export type MayaLine = {
+  farmId: string | null;
+  parcelId: string | null;
+  parcelName: string;
+  varietyId: string | null;
+  varietyName: string;
+  type: MayaLineType;
+  sharePercent: number | null;
+  amount: number;
+  crew: string[];
+  materialText: string | null;
+};
+/** The shares of one record, grouped in the browser by its key (owner Q566 re-decided b), no sums. */
+export type MayaRecord = {
+  key: string;
+  eventId: string | null;
+  businessDate: string;
+  docNo: string;
+  description: string;
+  partyName: string | null;
+  assignedByName: string | null;
+  paidByName: string | null;
+  fullAmount: number;
+  /** The record's part in the figure: one share as sent, several only from the backend (pending BR-64). */
+  amount: number | null;
+  lines: MayaLine[];
+};
+export type MayaCategory = {
+  id: string;
+  name: string;
+  amount: number;
+  sharePercent: number | null;
+};
 /** Xərc-izahat filters; an empty string is «all» (P:12441). */
 export type MayaFilters = {
   parcelId: string;

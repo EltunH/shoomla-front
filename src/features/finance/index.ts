@@ -8,12 +8,14 @@ export {
 export { financePermissions } from './permissions';
 export { useQuickParty } from './hooks/useQuickParty';
 export { useMayaSeasonViewStore } from './store/useMayaSeasonViewStore';
+export { useSeasonMayaQuery } from './api/useFinanceQueries';
 export { cashbookKindOf } from './cashbook';
 export type {
   CashbookKind,
   CashbookRow,
   InterFarmPair,
   ManualWriteOffCategory,
+  SeasonMaya,
   ShipmentCard,
   ShipmentFigures,
   TaraIncomeState,

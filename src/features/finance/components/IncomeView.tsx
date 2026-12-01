@@ -6,11 +6,17 @@ import { formatDate, formatMoney, formatWeight } from '@/shared/lib/format';
 import { Badge, ErrorState, Input, ListSkeleton, Select } from '@/shared/ui';
 import { LONG_LIST_FIRST, EXPENSE_MORE } from '../api/financeApi';
 import { useIncomeSummaryQuery, useSalesQuery } from '../api/useFinanceQueries';
-import { EMPTY_SALE_FILTERS, FILTER_CONTROL, RECORD_TH } from '../records';
+import { EMPTY_SALE_FILTERS, FILTER_CONTROL, isPendingGone, RECORD_TH } from '../records';
 import type { SaleFilters, SaleRow, SaleSort, SaleSortKey } from '../types';
 import { ExpenseDetailDialog } from './ExpenseDetailDialog';
 import { ExpenseRowActions } from './ExpenseTable';
-import { ChannelsCard, OtherIncomeCard, ProductBalanceCard, SalesSummaryCard } from './IncomeCards';
+import {
+  ChannelsCard,
+  OtherIncomeCard,
+  ProductBalanceCard,
+  SalesSummaryCard,
+  SeasonSales,
+} from './IncomeCards';
 import { VoidExpenseDialog } from './VoidExpenseDialog';
 
 /** Heads in prototype order with their widths (P:8935-8937); the rest of the row goes to «Məhsul». */
@@ -68,13 +74,16 @@ export function IncomeView({
 
   return (
     <div>
+      {/* The farm totals are a pending read (BR-64, AN-100): its 404 / 422 is «—», not an error box. */}
       <SalesSummaryCard
         summary={summary.data}
-        isError={summary.isError}
+        isError={summary.isError && !isPendingGone(summary.error)}
         error={summary.error}
         onRetry={() => void summary.refetch()}
         onOpenWriteOffs={onOpenWriteOffs}
-      />
+      >
+        <SeasonSales farmId={farmId} />
+      </SalesSummaryCard>
       <ChannelsCard summary={summary.data} />
       <OtherIncomeCard farmId={farmId} />
       <ProductBalanceCard farmId={farmId} />

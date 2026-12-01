@@ -9,7 +9,6 @@ import type {
   PlantingSeason,
   RowRange,
   Season,
-  SeasonMaya,
   Variety,
 } from '@/features/plantings';
 import { PRODUCTS, seedProductName, STAMP } from './fixtures';
@@ -424,6 +423,17 @@ export function seedSeasons(): SeasonRecord[] {
   ];
 }
 
+type MayaFigures = { harvestGram: number; youngHarvestGram: number; costQepik: number };
+/** The seed of the plantings golden figures; `GET /v1/finance/maya` reads its young harvest and carry in (BW8j5). */
+type SeasonMaya = {
+  varieties: (MayaFigures & {
+    varietyId: string;
+    costPerKgE4: number | null;
+    deferredQepik: number;
+    carriedInQepik: number;
+  })[];
+  totals: MayaFigures;
+};
 const figures = (harvestKg: number, costQepik: number, youngHarvestKg = 0) => ({
   harvestGram: harvestKg * 1000,
   youngHarvestGram: youngHarvestKg * 1000,

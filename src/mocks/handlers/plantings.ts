@@ -1430,15 +1430,4 @@ export const plantingsHandlers = [
       return ok(seasonDto(season, db.seasonMarks));
     }),
   ),
-
-  http.get(`${v1}/finance/maya`, async ({ request }) => {
-    const denied = await guard(request, READERS);
-    if (denied) return denied;
-    const seasonId = new URL(request.url).searchParams.get('seasonId') ?? '';
-    if (!seasonOf(seasonId, farmIdOf(request))) {
-      return apiError(404, 'NOT_FOUND', 'Season not found');
-    }
-    const empty = { harvestGram: 0, youngHarvestGram: 0, costQepik: 0 };
-    return ok(SEASON_MAYA[seasonId] ?? { varieties: [], totals: empty });
-  }),
 ];

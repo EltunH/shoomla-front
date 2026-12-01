@@ -228,7 +228,8 @@ test('the season panel shows variety marks, windows and parcel maturity; the Sah
   expect(within(panel).getByText(t('plantings.season.state.windowEnded'))).toBeInTheDocument();
   expect(within(panel).getAllByText(t('plantings.season.windowUnset')).length).toBeGreaterThan(0);
   expect(within(panel).getByText(/açıq · 1\/4 sort bitdi/)).toBeInTheDocument();
-  expect(within(panel).getByText(/−415\s₼ növbəti sezona/)).toBeInTheDocument();
+  // BW8j5: the carry out is the pending `deferredAmount` beside `/finance/maya` (BR-64), the finance mock's model.
+  expect(within(panel).getByText(/−226\s₼ növbəti sezona/)).toBeInTheDocument();
 
   const toggle = within(panel).getByRole('button', {
     name: /Kvartal: 3 · 1 cavan — 41\s₼ sərmayə/,

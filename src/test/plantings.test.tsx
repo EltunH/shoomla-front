@@ -115,9 +115,10 @@ test('the Sahib closes a season: backend warnings make the reason required', asy
   signInAs('sahib@shoomla.az');
   const { user } = renderApp(MODULE_PATHS.plantings);
   const panel = await openSeasons(user);
-  // Orchard × variety maya from GET /v1/finance/maya, 4 decimals (backend golden data).
-  expect(await within(panel).findByText('0,1601 ₼/kq')).toBeInTheDocument();
-  expect(within(panel).getByText('5 t (+120 cavan)')).toBeInTheDocument();
+  // Orchard × variety maya from GET /v1/finance/maya, 4 decimals (BW8j5: the finance mock's records; the young
+  // harvest is the pending key beside the DTO, BR-64).
+  expect(await within(panel).findByText('0,4064 ₼/kq')).toBeInTheDocument();
+  expect(within(panel).getByText('3,5 t (+120 cavan)')).toBeInTheDocument();
 
   const [appleClose] = within(panel).getAllByRole('button', { name: t('plantings.season.close') });
   await user.click(appleClose!);
@@ -171,7 +172,7 @@ test('a manager reads the season panel but cannot close or reopen', async () => 
   signInAs('menecer@shoomla.az');
   const { user } = renderApp(MODULE_PATHS.plantings);
   const panel = await openSeasons(user);
-  expect(await within(panel).findByText('0,1601 ₼/kq')).toBeInTheDocument();
+  expect(await within(panel).findByText('0,4064 ₼/kq')).toBeInTheDocument();
   expect(
     within(panel).queryByRole('button', { name: t('plantings.season.close') }),
   ).not.toBeInTheDocument();

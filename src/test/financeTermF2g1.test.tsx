@@ -1,14 +1,13 @@
 import { screen, within } from '@testing-library/react';
 import i18n from 'i18next';
-import { http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { FARM_SETTINGS } from '@/mocks/fixtures';
-import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
+import { mayaHandlers } from './mayaFixtures';
 
 // S3 F2g1 (inventory docs/inventory/finance-term-maya-f2g1.md, owner Q128 / Q137 a / Q147 b / Q149 a / Q158 a /
 // Q159 a): the Maya card, the kvartal table, the row notes and the attention list name the orchard's own term with no
@@ -83,10 +82,7 @@ const overview = (parcels: ReturnType<typeof parcel>[], attention: Over = {}) =>
   parcels,
   unallocated: [],
 });
-const answerWith = (body: ReturnType<typeof overview>) =>
-  server.use(
-    http.get(`${env.apiBaseUrl}/v1/finance/maya/overview`, () => HttpResponse.json({ data: body })),
-  );
+const answerWith = (body: ReturnType<typeof overview>) => server.use(...mayaHandlers(body));
 
 async function openMaya(selection: string, user = 'sahib@shoomla.az') {
   useFarmScopeStore.setState({ selection });

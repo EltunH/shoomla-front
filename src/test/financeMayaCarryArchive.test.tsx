@@ -215,9 +215,10 @@ test('I-13, I-16, I-19: views per orchard · product; every row viewed hides the
   expect(screen.getByRole('group', { name: /Quba Bağı · Alma/ })).toBeVisible();
   expect(screen.queryByText(/sezon(lar)? cari/)).toBeNull();
   await waitFor(() => expect(explained.length).toBeGreaterThan(0));
-  expect(new URL(explained.at(-1)!).searchParams.get('season')).toBe(
-    `${CLOSED},sz-f1-saftali-2025`,
-  );
+  // BW8j5: Xərc-izahat explains one viewed season's figure (`seasonId`, the first block), no `season` list.
+  const query = new URL(explained.at(-1)!).searchParams;
+  expect(query.get('seasonId')).toBe(CLOSED);
+  expect(query.has('season')).toBe(false);
 });
 
 test('I-20, I-21: a reopen, a sign-out clear the views; a close clears its orchard · product', async () => {

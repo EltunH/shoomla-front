@@ -8,11 +8,15 @@ import {
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
-import { finCategoryName } from '@/features/registry';
+import { finCategoryName, productName } from '@/features/registry';
 import { isApiError } from '@/shared/api';
 import { recordDetail, recordNames, recordRow, saleRow, type RecordNameLists } from '../recordRows';
-import { useMayaSeasons } from '../store/useMayaSeasonViewStore';
+import { productsQueryOptions } from '@/features/land';
+import { useSeasonsOf } from '@/features/plantings';
+import { useMayaSeasons, useMayaSeasonViewStore } from '../store/useMayaSeasonViewStore';
 import type {
+  MayaScopeSeason,
+  ProductBalanceRow,
   SalaryPreviewRequest,
   ShipmentFilters,
   StorageLotFilters,
@@ -327,7 +331,7 @@ const namedLists = (results: QueryObserverResult<RecordNameLists>[]) =>
  * The names of the records of the farm (every farm of the session under «Bütün bağlar»), joined by id (D-j3, Q514 a);
  * a list still loading names nothing yet.
  */
-function useRecordNames(farmId: string | null) {
+export function useRecordNames(farmId: string | null) {
   const { t } = useTranslation();
   const { farms } = useCurrentUser();
   const farmIds = farmId ? [farmId] : farms.map((farm) => farm.id);
@@ -430,15 +434,108 @@ export function useMayaOverviewQuery(farmId: string | null) {
   });
 }
 
-export function useMayaExplainQuery(farmId: string | null, filters: MayaFilters, limit: number) {
-  const seasons = useMayaSeasons();
+/**
+ * The seasons the Maya and Gəlir blocks read, one read each (owner Q565 re-decided a): per orchard and product the
+ * closed season the Maya views (`withViews`, AN-173), else every open one; under «Bütün bağlar» every orchard of the
+ * user, each with its own `farmId`. The product is named by the orchard catalogue, else by the season's stored name.
+ */
+export function useMayaScope(farmId: string | null, withViews: boolean) {
+  const { t } = useTranslation();
+  const user = useCurrentUser();
+  const farmIds = farmId ? [farmId] : user.farms.map((farm) => farm.id);
+  const lists = useSeasonsOf(farmIds);
+  const products = useQueries({ queries: farmIds.map((id) => productsQueryOptions(id)) });
+  const views = useMayaSeasonViewStore((state) => state.views);
+  const productNames = new Map(
+    products.flatMap((list) => list.data?.items ?? []).map((row) => [row.id, productName(row, t)]),
+  );
+  const seasons: MayaScopeSeason[] = lists.flatMap((list) => {
+    const rows = list.data ?? [];
+    return rows
+      .filter((season) => {
+        const viewed = withViews ? views[`${season.farmId}|${season.productId}`] : undefined;
+        const shown = rows.find((row) => row.id === viewed && row.status === 'CLOSED');
+        return shown ? season.id === shown.id : season.status === 'OPEN';
+      })
+      .map((season) => ({
+        farmId: season.farmId,
+        seasonId: season.id,
+        productId: season.productId,
+        productName: productNames.get(season.productId) ?? season.productName ?? '—',
+        startOn: season.startOn,
+        endOn: season.endOn,
+        status: season.status,
+      }))
+      .toSorted((a, b) => a.productName.localeCompare(b.productName, 'az'));
+  });
+  const failed = lists.find((list) => list.isError);
+  return {
+    seasons,
+    isPending: lists.some((list) => list.isPending),
+    error: failed?.error ?? null,
+    refetch: () => {
+      for (const list of lists) void list.refetch();
+    },
+  };
+}
+
+/** openapi `GET /v1/finance/maya` of one season (the Maya blocks, the plantings sort table). */
+export function useSeasonMayaQuery(farmId: string, seasonId: string) {
   return useQuery({
-    queryKey: financeKeys.mayaExplain(farmId, filters, limit, seasons),
-    // The answer carries its filters: a previous answer on screen must not read under the new ones.
-    queryFn: async ({ signal }) => ({
-      ...(await financeApi.mayaExplain(farmId, filters, limit, seasons, signal)),
-      filters,
-    }),
+    queryKey: financeKeys.seasonMaya(farmId, seasonId),
+    queryFn: ({ signal }) => financeApi.seasonMaya(farmId, seasonId, signal),
+  });
+}
+
+export function useSeasonMayaQueries(seasons: readonly MayaScopeSeason[]) {
+  return useQueries({
+    queries: seasons.map((season) => ({
+      queryKey: financeKeys.seasonMaya(season.farmId, season.seasonId),
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        financeApi.seasonMaya(season.farmId, season.seasonId, signal),
+    })),
+  });
+}
+
+/** openapi `GET /v1/finance/maya/forecast` per season. */
+export function useMayaForecastQueries(seasons: readonly MayaScopeSeason[]) {
+  return useQueries({
+    queries: seasons.map((season) => ({
+      queryKey: financeKeys.mayaForecast(season.farmId, season.seasonId),
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        financeApi.mayaForecast(season.farmId, season.seasonId, signal),
+    })),
+  });
+}
+
+/** openapi `GET /v1/finance/income-summary` per open season (owner Q565 re-decided a). */
+export function useSeasonIncomeQueries(seasons: readonly MayaScopeSeason[]) {
+  return useQueries({
+    queries: seasons.map((season) => ({
+      queryKey: financeKeys.seasonIncome(season.farmId, season.seasonId),
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        financeApi.seasonIncome(season.farmId, season.seasonId, signal),
+    })),
+  });
+}
+
+/** Xərc-izahat of one season's figure; none without a season. The answer carries its filters and season. */
+export function useMayaExplainQuery(
+  farmId: string | null,
+  seasonId: string | null,
+  filters: MayaFilters,
+  pages: number,
+) {
+  return useQuery({
+    queryKey: financeKeys.mayaExplain(farmId ?? '', seasonId ?? '', filters, pages),
+    queryFn:
+      farmId && seasonId
+        ? async ({ signal }) => ({
+            ...(await financeApi.mayaExplain(farmId, seasonId, filters, pages, signal)),
+            filters,
+            seasonId,
+          })
+        : skipToken,
     placeholderData: keepPreviousData,
   });
 }
@@ -453,12 +550,15 @@ export function useMayaForecastPreviewQuery(body: MayaForecastRequest, enabled: 
 
 export function useMayaCategoriesQuery(
   farmId: string | null,
+  seasonId: string | null,
   filters: Omit<MayaFilters, 'categoryId'>,
 ) {
-  const seasons = useMayaSeasons();
   return useQuery({
-    queryKey: financeKeys.mayaCategories(farmId, filters, seasons),
-    queryFn: ({ signal }) => financeApi.mayaCategories(farmId, filters, seasons, signal),
+    queryKey: financeKeys.mayaCategories(farmId ?? '', seasonId ?? '', filters),
+    queryFn:
+      farmId && seasonId
+        ? ({ signal }) => financeApi.mayaCategories(farmId, seasonId, filters, signal)
+        : skipToken,
     placeholderData: keepPreviousData,
   });
 }
@@ -470,11 +570,41 @@ export function useIncomeSummaryQuery(farmId: string | null) {
   });
 }
 
+/**
+ * «Məhsul qalığı — bu sezon»: one `GET /v1/finance/product-balance` per open season (owner Q565 re-decided a), the
+ * season's variety lines side by side (no sum across seasons).
+ */
 export function useProductBalanceQuery(farmId: string | null) {
-  return useQuery({
-    queryKey: financeKeys.productBalance(farmId),
-    queryFn: ({ signal }) => financeApi.productBalance(farmId, signal),
+  const scope = useMayaScope(farmId, false);
+  const reads = useQueries({
+    queries: scope.seasons.map((season) => ({
+      queryKey: financeKeys.productBalance(season.farmId, season.seasonId),
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        financeApi.productBalance(season.farmId, season.seasonId, signal),
+    })),
   });
+  const failed = reads.find((read) => read.isError);
+  const error = scope.error ?? failed?.error ?? null;
+  const data: ProductBalanceRow[] | undefined =
+    scope.isPending || reads.some((read) => read.isPending)
+      ? undefined
+      : reads.flatMap((read, index) =>
+          (read.data?.varieties ?? []).map((row) => ({
+            ...row,
+            farmId: scope.seasons[index]?.farmId ?? '',
+            seasonId: scope.seasons[index]?.seasonId ?? '',
+          })),
+        );
+  return {
+    data,
+    error,
+    isError: error !== null,
+    isPending: data === undefined && error === null,
+    refetch: () => {
+      scope.refetch();
+      for (const read of reads) void read.refetch();
+    },
+  };
 }
 
 /** The sales list, `shown` rows; search, channel and sort ride on pending keys (owner Q559 re-decided b, BR-63). */

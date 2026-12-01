@@ -25,7 +25,8 @@ const NO_DRAFT: ForecastDraft = { tons: null, price: null };
 
 /**
  * Forecast columns of a kvartal row (D-12, P:1601-1610, logic P:12044-12069): expected tons × price, typed by hand. The
- * figures are the backend's (AN-125): saved ones from the overview, unsaved ones from the preview. Facts stay untouched.
+ * figures are the backend's: saved ones from `GET /v1/finance/maya/forecast`, unsaved ones from the preview (pending
+ * BR-08, AN-125). Facts stay untouched.
  * Emptying a saved forecast deletes it, so it asks first (owner rule 2026-10-29).
  */
 export function ForecastCells({
@@ -69,11 +70,13 @@ export function ForecastCells({
   // One save at a time (owner rule 2026-11-09); the clear runs through ConfirmDialog's own guard.
   const inFlight = useInFlight();
   const busy = inFlight.pending || save.isPending;
+  // openapi `PutForecastRequestDTO`: the season's kvartal; null tons clear the forecast with its price.
+  const target = { farmId: parcel.farmId, seasonId: parcel.seasonId, parcelId: parcel.parcelId };
   const write = () =>
     save.mutateAsync(
       expectedGram > 0
-        ? { parcelId: parcel.parcelId, expectedGram, price: priceQepik }
-        : { parcelId: parcel.parcelId, expectedGram: null, price: null },
+        ? { ...target, expectedGram, expectedPrice: priceQepik }
+        : { ...target, expectedGram: null },
       {
         onSuccess: () => {
           toast.success(t('finance.maya.fc.saved'));

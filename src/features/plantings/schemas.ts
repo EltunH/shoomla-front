@@ -364,32 +364,6 @@ export const seasonStatusDetailSchema = z.object({
   youngCostQepik: z.number().int(),
 });
 
-const mayaFiguresSchema = z.object({
-  /** Harvest that enters the maya (mature parcels), grams. */
-  harvestGram: z.number().int(),
-  /** Harvest on young parcels («cavan», capitalised, not in the maya), grams. */
-  youngHarvestGram: z.number().int(),
-  /** Cost that enters the maya, qepik. */
-  costQepik: z.number().int(),
-});
-
-/**
- * GET /v1/finance/maya?farmId=&seasonId= (W4b, PM:229): orchard × variety figures of one season. Only `costPerKgE4`
- * (₼/kq × 10⁴, null when nothing was harvested) is named in the sources; the other names are (inferred) (AN-0).
- */
-export const seasonMayaSchema = z.object({
-  varieties: z.array(
-    mayaFiguresSchema.extend({
-      varietyId: z.string(),
-      costPerKgE4: z.number().int().nullable(),
-      /** R-07g carry-over (AN-135, inferred names): cost moved to the next season / brought from the last one. */
-      deferredQepik: z.number().int().default(0),
-      carriedInQepik: z.number().int().default(0),
-    }),
-  ),
-  totals: mayaFiguresSchema,
-});
-
 /**
  * GET /v1/seasons/{id}/close-checks?farmId=&endOn= (AN-140, inferred shape): the six `season_close_checks` (PM:239)
  * with their figures, before the save (P:14490-14503). `ok` is the backend's verdict; the dialog only words it.

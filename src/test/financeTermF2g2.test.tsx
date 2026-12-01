@@ -5,7 +5,6 @@ import { onTestFinished } from 'vitest';
 import { createSessionBridge } from '@/features/auth';
 import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
-import { financeApi } from '@/features/finance/api/financeApi';
 import { db } from '@/mocks/db';
 import { FARM_SETTINGS } from '@/mocks/fixtures';
 import { configureApiAuth } from '@/shared/api';
@@ -13,6 +12,8 @@ import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
+import { explainRecords } from './mayaRecords';
+import { mayaHandlers, sharePage } from './mayaFixtures';
 
 // S3 F2g2 (inventory docs/inventory/finance-term-maya-f2g2.md, owner Q128 / Q137 a / Q147 b / Q149 a / Q159 a):
 // the Xərc-izahat filters, average strip and empty text name the screen orchard's term (base under «Bütün bağlar»; the
@@ -115,14 +116,12 @@ const explain = (records: ReturnType<typeof record>[], noHarvestCost = 0) => ({
 });
 function answerWith(parcels: ReturnType<typeof parcel>[], records: ReturnType<typeof record>[]) {
   server.use(
-    http.get(`${env.apiBaseUrl}/v1/finance/maya/overview`, () =>
-      HttpResponse.json({ data: overview(parcels) }),
-    ),
+    ...mayaHandlers(overview(parcels)),
     http.get(`${env.apiBaseUrl}/v1/finance/maya/explain`, ({ request }) => {
       const query = new URL(request.url).searchParams;
-      return HttpResponse.json({
-        data: explain(records, query.get('varietyId') && !query.get('parcelId') ? 5_000 : 0),
-      });
+      return sharePage(
+        explain(records, query.get('varietyId') && !query.get('parcelId') ? 5_000 : 0),
+      );
     }),
     http.get(`${env.apiBaseUrl}/v1/finance/maya/categories`, () => HttpResponse.json({ data: [] })),
   );
@@ -280,7 +279,11 @@ describe('«Bütün bağlar» (owner Q137 a, Q147 b)', () => {
     expect(rule(shamakhi)).toMatch(
       /^Heç bir parsel üzrə yazılmayan ÜMUMİ BAĞ xərcidir — əvvəl parsel arasında/,
     );
-    // The strip names the picked kvartal's orchard.
+    // The strip names the picked kvartal's orchard (BW8j5: one season explained at a time, Şamaxı's picked first).
+    await user.selectOptions(
+      scope.getByRole('combobox', { name: t('finance.maya.explain.season') }),
+      'Şamaxı Bağı · Alma',
+    );
     await user.selectOptions(parcels, 'f2k1');
     expect(await scope.findByText('— bu parsel üzrə')).toBeVisible();
     expect(card.textContent).not.toContain('{{');
@@ -290,7 +293,7 @@ describe('«Bütün bağlar» (owner Q137 a, Q147 b)', () => {
     signInAs('sahib@shoomla.az');
     configureApiAuth(createSessionBridge(() => undefined));
     const none = { parcelId: '', varietyId: '', type: '', q: '', categoryId: '' } as const;
-    const { records } = await financeApi.mayaExplain(null, none, 500);
+    const { records } = await explainRecords(null, none);
     const lines = records.flatMap((item) => item.lines);
     expect(lines.length).toBeGreaterThan(0);
     for (const item of lines) {

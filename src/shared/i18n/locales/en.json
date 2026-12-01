@@ -4616,6 +4616,19 @@
       "otherSum": "{{count}} records · {{amount}}",
       "otherNote": "NOT in the sales table or the cost calculation — an income stream apart from product sales.",
       "stockTitle": "Product balance — this season",
+      "season": {
+        "title": "{{season}} — sales of the season",
+        "variety": "Variety",
+        "sold": "Sold",
+        "revenue": "Revenue",
+        "average": "Average price",
+        "maya": "Live cost price",
+        "costOfSold": "Cost of sold",
+        "margin": "Margin",
+        "saleType": "{{type}}: {{revenue}} · {{tons}} · {{count}} sales",
+        "suspect": "denominator suspect",
+        "empty": "{{season}}: no sales this season."
+      },
       "stockNote": "Derived: completed harvest facts − sales (farm + variety, from the season start). Not a stock model — live from the records.",
       "stockEmpty": "No harvest or sale records this season yet.",
       "stockHarvested": "harvested {{value}}",
@@ -4834,6 +4847,17 @@
       "title": "Cost price — live, by season",
       "seasonsCurrent": "All seasons current · {{count}} (farm · product)",
       "seasonsLeft": "{{count}} seasons still current",
+      "source": {
+        "EVENT": "Expense record",
+        "MATERIAL": "Material used",
+        "FUEL": "Fuel used",
+        "TARA": "Packaging depreciation",
+        "CARRY_IN": "Carried in from the last season",
+        "CARRY_OUT": "Carried to the next season"
+      },
+      "seasonIncomplete": "{{season}}: part of the cost comes from an unpriced batch — the cost price is INCOMPLETE.",
+      "seasonUnassigned": "{{season}}: {{amount}} of cost on areas with no harvest enters no variety’s cost price.",
+      "seasonYoung": "{{season}}: young orchard investment {{amount}} — capital, not in the cost price.",
       "archiveBadge": "ARCHIVE",
       "backToCurrent": "Back to the current season",
       "manageSeasons": "Manage seasons",
@@ -4946,6 +4970,7 @@
         "levelParcel": "— this {{Term}}",
         "levelFarm": "— farm ({{Term}}: all)",
         "pickVariety": "— pick a variety",
+        "season": "Season",
         "noHarvestCost": "including {{amount}} from {{Term}} without harvest; the figure drops once they yield",
         "barsTitle": "WHERE THE MONEY WENT — by category, follows the selection · ",
         "barsHint": "click a bar to see that category's records below",
@@ -4972,7 +4997,9 @@
           "OVER_NORM": "forced overuse",
           "FUEL": "fuel use",
           "WRITE_OFF": "unusable → cost",
-          "PACKAGING": "crate depreciation"
+          "PACKAGING": "crate depreciation",
+          "CARRY_IN": "from the last season",
+          "CARRY_OUT": "to the next season"
         },
         "line": {
           "date": "Date",

@@ -19,7 +19,6 @@ import type {
   reopenSeasonFormSchema,
   replantFormSchema,
   rowRangeSchema,
-  seasonMayaSchema,
   seasonParcelSchema,
   seasonSchema,
   varietySchema,
@@ -43,7 +42,6 @@ export type LossRef = Pick<
 export type Season = z.infer<typeof seasonSchema>;
 export type PlantingFormValues = z.infer<typeof plantingFormSchema>;
 export type LossFormValues = z.infer<typeof lossFormSchema>;
-export type SeasonMaya = z.infer<typeof seasonMayaSchema>;
 export type CloseSeasonFormValues = z.infer<typeof closeSeasonFormSchema>;
 export type ReopenSeasonFormValues = z.infer<typeof reopenSeasonFormSchema>;
 export type ReplantFormValues = z.infer<typeof replantFormSchema>;

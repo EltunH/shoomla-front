@@ -9,6 +9,7 @@ import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { recordRequests, slowDoubleClick } from './requests';
 import { BASE_TERMS } from './terms';
+import { explainRecords } from './mayaRecords';
 
 // Group BW, slice BW3a (docs/inventory/drafts/bw3-tara.md T-1 .. T-18; owner Q453 b, Z-07 b, Q464 a, Q465 a, Q466 a):
 // tara that leaves with a sale writes no automatic «Qablaşdırma» expense, the tara receipt satış opens no Məsrəf form,
@@ -141,7 +142,7 @@ test('T-5, T-8: one save on a double click: TA gonder + TA satis, no «Qablaşd�
 test('T-6, T-7: after a sale with non-returning tara the maya and the load card carry no tara expense', async () => {
   const { user, counts, types, save, taraOn, noReturn, fillSale } = await openDrawer();
   const none = { parcelId: '', varietyId: '', type: '' as const, q: '', categoryId: '' };
-  const mayaBefore = (await financeApi.mayaExplain('f1', none, 500)).summary;
+  const mayaBefore = await explainRecords('f1', none);
   await fillSale();
   await taraOn();
   await user.selectOptions(types()[0]!, 'Taxta palet');
@@ -150,7 +151,7 @@ test('T-6, T-7: after a sale with non-returning tara the maya and the load card 
   await waitFor(() => expect(save()).toBeEnabled());
   await user.click(save());
   expect(await screen.findByText('GS-007 — gəlir qeyd olundu')).toBeVisible();
-  const mayaAfter = (await financeApi.mayaExplain('f1', none, 500)).summary;
+  const mayaAfter = await explainRecords('f1', none);
   expect(mayaAfter.amount).toBe(mayaBefore.amount);
   expect(mayaAfter.recordCount).toBe(mayaBefore.recordCount);
   const sale = db.financeEvents.find((item) => item.docNo === 'GS-007')!;

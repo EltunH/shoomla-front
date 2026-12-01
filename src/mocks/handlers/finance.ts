@@ -54,7 +54,7 @@ import { FARM_SETTINGS, FARMS, PRODUCTS, settingOf, STAMP, USERS } from '../fixt
 import { parcelFigures } from '../land';
 import { MACHINES } from '../machinery';
 import { lineValue, materialOf } from '../materials';
-import { harvestDoneOn, VARIETIES, withCounts } from '../plantings';
+import { harvestDoneOn, SEASON_MAYA, VARIETIES, withCounts } from '../plantings';
 import { apiError, noCashGrant, noContent, ok, page, paged } from '../respond';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm, userFromRequest } from '../session';
 import { cashUsersOf } from '../users';
@@ -1566,6 +1566,14 @@ const forecastBody = z.object({
   expectedGram: z.number().int().positive().nullable(),
   price: z.number().int().positive().nullable(),
 });
+/** openapi `PutForecastRequestDTO` (BW8j5). */
+const forecastPut = z.strictObject({
+  farmId: z.string(),
+  seasonId: z.string(),
+  parcelId: z.string(),
+  expectedGram: z.number().int().positive().nullable().optional(),
+  expectedPrice: z.number().int().positive().nullable().optional(),
+});
 type ExpenseLineData = z.infer<typeof expenseLineBody>;
 type ExpenseData = z.infer<typeof expenseBody>;
 
@@ -2610,6 +2618,7 @@ function productBalance(farmIds: string[], views?: MayaViews) {
     .map((row) => ({
       farmId: row.farmId,
       farmName: farmName(row.farmId),
+      varietyId: row.varietyId,
       varietyName: VARIETIES.find((entry) => entry.id === row.varietyId)?.name ?? '',
       harvestedGram: row.harvested,
       soldGram: row.sold,
@@ -3781,12 +3790,16 @@ function footed(values: number[]) {
 type MayaLineRow = ReturnType<typeof mayaLines>[number];
 
 /** The rows both Xərc-izahat reads start from (P:12443): everything but the category. */
-function mayaFiltered(farmIds: string[], query: URLSearchParams) {
+function mayaFiltered(
+  farmIds: string[],
+  query: URLSearchParams,
+  views: MayaViews = mayaViews(farmIds, query),
+) {
   const parcelId = query.get('parcelId');
   const varietyId = query.get('varietyId');
   const type = query.get('type');
   const q = query.get('q')?.trim().toLowerCase();
-  return mayaLines(farmIds, mayaViews(farmIds, query)).filter(
+  return mayaLines(farmIds, views).filter(
     (row) =>
       (!parcelId || row.parcel.id === parcelId) &&
       (!varietyId || row.varietyId === varietyId) &&
@@ -3825,6 +3838,7 @@ function mayaRecords(lines: MayaLineRow[]) {
           businessDate: event.businessDate,
           docNo: event.docNo,
           description: mayaDescription(event),
+          categoryId: event.categoryId,
           partyName: WAGE_EVENTS.get(event)?.party ?? partyName(event.partyId),
           assignedByName: personName(event.assignedById),
           paidByName: personName(event.paidById),
@@ -3853,32 +3867,310 @@ function mayaRecords(lines: MayaLineRow[]) {
     );
 }
 
-/** The figures that do not follow the type, search and category filters (P:12506-12518), from the same model as the tables. */
-function mayaYield(farmIds: string[], query: URLSearchParams) {
-  const parcelId = query.get('parcelId');
-  const varietyId = query.get('varietyId');
-  const parcels = mayaOverview(farmIds, mayaViews(farmIds, query)).parcels.filter(
-    (item) => !parcelId || item.parcelId === parcelId,
+type MockSeason = (typeof db.seasons)[number];
+/** The season a season-scoped read names (openapi `farmId` + `seasonId`), in the caller's scope; else none (404). */
+function seasonOfRead(request: Request) {
+  const query = params(request);
+  const scoped = farmsOf(request);
+  const farmId = query.get('farmId');
+  return (
+    db.seasons.find(
+      (item) =>
+        item.id === query.get('seasonId') &&
+        item.farmId === farmId &&
+        (scoped ?? []).some((farm) => farm.id === farmId),
+    ) ?? null
   );
-  if (!varietyId) {
-    return {
-      harvestGram: parcels.reduce((sum, item) => sum + item.harvestGram, 0),
-      costPerKgE4: null,
-      noHarvestCost: 0,
-    };
-  }
-  const rows = parcels.flatMap((item) => item.varieties).filter((row) => row.id === varietyId);
-  const harvestGram = rows.reduce((sum, row) => sum + row.harvestGram, 0);
+}
+/** The model of `mayaOverview` on one season: its (farm, product) row shows exactly that season. */
+const seasonView = (season: MockSeason): MayaViews =>
+  new Map([[viewKey(season.farmId, season.productId), season.id]]);
+const mayaSeasonDto = (season: MockSeason) => ({
+  id: season.id,
+  productId: season.productId,
+  startOn: season.startOn,
+  endOn: season.endOn,
+  status: season.status,
+});
+const MAYA_BASIS = { TARGETED: 'VARIETY', SHARED: 'PARCEL', FARM: 'FARM' } as const;
+
+/**
+ * openapi `GET /v1/finance/maya` (`MayaResponseDTO`, BW8j5; moved from the plantings mock, draft §13 item 8): one
+ * season's cells, fruit and varieties from the model of `mayaOverview`. Beside the DTO the keys the plantings sort table
+ * reads when present (pending BR-64, AN-135): a variety's young harvest, its R-07g carry out and carry in.
+ */
+function seasonMaya(season: MockSeason, parcelId: string | null, varietyId: string | null) {
+  const overview = mayaOverview([season.farmId], seasonView(season));
+  const rows = overview.parcels.filter((row) => row.productId === season.productId);
+  const fruit = overview.fruits.find(
+    (item) => item.key === viewKey(season.farmId, season.productId),
+  );
+  const golden = SEASON_MAYA[season.id];
+  const fruitRate = fruit?.costPerKgE4 ?? null;
+  const lines = rows
+    .flatMap((row) =>
+      row.varieties.length
+        ? row.varieties.map((variety) => ({
+            parcelId: row.parcelId,
+            varietyId: variety.id as string | null,
+            young: false,
+            harvestGram: variety.harvestGram,
+            directAmount: variety.direct,
+            sharedAmount: variety.share,
+            carriedAmount: variety.deferred,
+            totalAmount: variety.total,
+            costPerKgE4: variety.costPerKgE4,
+            unpriced: false,
+          }))
+        : [
+            {
+              parcelId: row.parcelId,
+              varietyId: null,
+              young: false,
+              harvestGram: 0,
+              directAmount: 0,
+              sharedAmount: row.cost,
+              carriedAmount: 0,
+              totalAmount: row.cost,
+              costPerKgE4: null,
+              unpriced: false,
+            },
+          ],
+    )
+    .filter(
+      (line) =>
+        (!parcelId || line.parcelId === parcelId) && (!varietyId || line.varietyId === varietyId),
+    );
   return {
-    harvestGram,
-    costPerKgE4: perKgE4(
-      rows.reduce((sum, row) => sum + row.total, 0),
-      harvestGram,
-    ),
-    noHarvestCost:
-      harvestGram > 0 && !parcelId
-        ? rows.filter((row) => row.harvestGram === 0).reduce((sum, row) => sum + row.total, 0)
+    season: mayaSeasonDto(season),
+    lines,
+    fruit: {
+      harvestGram: fruit?.harvestGram ?? 0,
+      totalAmount: fruit?.cost ?? 0,
+      costPerKgE4: fruitRate,
+      unpriced: false,
+      youngHarvestGram: golden?.totals.youngHarvestGram ?? 0,
+    },
+    varieties: (fruit?.varieties ?? []).map((variety) => {
+      const off =
+        variety.costPerKgE4 !== null && fruitRate
+          ? (variety.costPerKgE4 - fruitRate) / fruitRate
+          : null;
+      const seed = golden?.varieties.find((item) => item.varietyId === variety.id);
+      return {
+        varietyId: variety.id,
+        harvestGram: variety.harvestGram,
+        totalAmount: variety.cost,
+        costPerKgE4: variety.costPerKgE4,
+        unpriced: false,
+        deviationBp: off === null ? null : Math.round(off * 10_000),
+        deviates: off !== null && Math.abs(off) > 0.2,
+        youngHarvestGram: seed?.youngHarvestGram ?? 0,
+        deferredAmount: rows
+          .flatMap((row) => row.varieties)
+          .filter((item) => item.id === variety.id)
+          .reduce((sum, item) => sum + item.deferred, 0),
+        carriedInAmount: seed?.carriedInQepik ?? 0,
+      };
+    }),
+    youngCapitalAmount: 0,
+    unassignedAmount: rows
+      .filter((row) => row.harvestGram === 0 && row.pool > 0)
+      .reduce((sum, row) => sum + row.pool, 0),
+    incomplete: false,
+  };
+}
+
+/** Xərc-izahat lines of one season under the filters (the pending `type`, `q`, `categoryId` too, BR-64). */
+function seasonLines(season: MockSeason, query: URLSearchParams, withCategory: boolean) {
+  const categoryId = withCategory ? query.get('categoryId') : null;
+  return mayaFiltered([season.farmId], query, seasonView(season)).filter(
+    (row) =>
+      row.parcel.productId === season.productId &&
+      (!categoryId || row.event.categoryId === categoryId),
+  );
+}
+
+/**
+ * openapi `GET /v1/finance/maya/explain` (`MayaShareResponseDTO` page, BW8j5): one row per share, records newest
+ * first. Beside the DTO the keys the record rows read when present (owner Q566 re-decided b, pending BR-64, AN-124):
+ * the record key and its amount in the figure, the texts, the share's kvartal, variety and percent; `meta.recordCount`.
+ */
+function seasonShares(season: MockSeason, query: URLSearchParams) {
+  const records = mayaRecords(seasonLines(season, query, true));
+  const shares = records.flatMap((record) =>
+    record.lines.map((line) => ({
+      source: 'EVENT',
+      eventId: record.eventId,
+      workEntryId: null,
+      materialId: null,
+      docNo: record.docNo,
+      businessDate: record.businessDate,
+      categoryId: record.categoryId,
+      basis: MAYA_BASIS[line.type as keyof typeof MAYA_BASIS],
+      overNorm: false,
+      unpriced: false,
+      amount: line.amount,
+      itemAmount: record.fullAmount,
+      recordKey: record.key,
+      recordAmount: record.amount,
+      description: record.description,
+      partyName: record.partyName,
+      assignedByName: record.assignedByName,
+      paidByName: record.paidByName,
+      farmId: line.farmId,
+      parcelId: line.parcelId,
+      parcelName: line.parcelName,
+      varietyId: line.varietyId,
+      sharePercent: line.sharePercent,
+      crew: line.crew,
+      materialText: line.materialText,
+    })),
+  );
+  const pageNumber = Math.max(1, Number(query.get('page') ?? 1));
+  const limit = Math.min(100, Math.max(1, Number(query.get('limit') ?? 20)));
+  const start = (pageNumber - 1) * limit;
+  // A variety without a kvartal: its cost on kvartals without its harvest (P:12518).
+  const varietyId = query.get('varietyId');
+  const cells =
+    varietyId && !query.get('parcelId') ? seasonMaya(season, null, varietyId).lines : [];
+  const harvested = cells.some((cell) => cell.harvestGram > 0);
+  return HttpResponse.json({
+    data: shares.slice(start, start + limit),
+    meta: {
+      page: pageNumber,
+      limit,
+      total: shares.length,
+      totalCapped: false,
+      recordCount: records.length,
+      noHarvestCost: harvested
+        ? cells
+            .filter((cell) => cell.harvestGram === 0)
+            .reduce((sum, cell) => sum + cell.totalAmount, 0)
         : 0,
+    },
+  });
+}
+
+/** openapi `GET /v1/finance/maya/categories` (BW8j5); `sharePercent` beside it is pending AN-304. */
+function seasonCategories(season: MockSeason, query: URLSearchParams) {
+  const lines = seasonLines(season, query, false);
+  const total = lines.reduce((sum, row) => sum + row.exact, 0);
+  const byCategory = new Map<string, number>();
+  for (const row of lines) {
+    const id = row.event.categoryId;
+    byCategory.set(id, (byCategory.get(id) ?? 0) + row.exact);
+  }
+  return [...byCategory]
+    .toSorted((a, b) => b[1] - a[1])
+    .map(([categoryId, exact]) => ({
+      source: 'EVENT',
+      categoryId,
+      amount: Math.round(exact),
+      sharePercent: Math.round((exact / total) * 1000) / 10,
+    }));
+}
+
+/** The season's sales of its product (a sale names «{meyvə} — {sort}», matched exactly), live and dated in it. */
+function seasonSales(season: MockSeason) {
+  const product = PRODUCTS.find((item) => item.id === season.productId)?.name ?? '';
+  const views = seasonView(season);
+  return salesOf([season.farmId]).filter(
+    (row) =>
+      row.state !== 'VOID' &&
+      row.product?.split(' — ')[0] === product &&
+      inView(views, season.farmId, season.productId, row.businessDate),
+  );
+}
+
+/** openapi `GET /v1/finance/maya/forecast` (`SeasonForecastResponseDTO`, BW8j5): the season's kvartals with a forecast. */
+function seasonForecast(season: MockSeason) {
+  const overview = mayaOverview([season.farmId], seasonView(season));
+  const parcels = db.parcels
+    .filter(
+      (item) =>
+        item.farmId === season.farmId &&
+        item.productId === season.productId &&
+        db.mayaForecasts.has(item.id),
+    )
+    .map((parcel) => {
+      const saved = db.mayaForecasts.get(parcel.id) ?? { expectedGram: 0, price: null };
+      const row = overview.parcels.find((item) => item.parcelId === parcel.id);
+      const cost = row?.cost ?? 0;
+      const harvest = row?.harvestGram ?? 0;
+      const figures = forecastFigures(cost, harvest, saved.expectedGram, saved.price);
+      return {
+        parcelId: parcel.id,
+        expectedGram: saved.expectedGram,
+        expectedPrice: saved.price,
+        expectedRevenue: figures.revenue,
+        seasonCost: cost,
+        margin: figures.margin,
+        harvestedGram: harvest,
+        harvestedBp: Math.round((harvest / saved.expectedGram) * 10_000),
+        forecastCostPerKgE4: perKgE4(cost, saved.expectedGram) ?? 0,
+      };
+    });
+  const expectedRevenue = parcels.reduce((sum, row) => sum + (row.expectedRevenue ?? 0), 0);
+  const actualRevenue = seasonSales(season).reduce((sum, row) => sum + row.amount, 0);
+  return {
+    parcels,
+    expectedRevenue,
+    actualRevenue,
+    actualBp: expectedRevenue > 0 ? Math.round((actualRevenue / expectedRevenue) * 10_000) : null,
+  };
+}
+
+/** openapi `GET /v1/finance/income-summary` with `seasonId` (`IncomeSummaryResponseDTO`, BW8j5). */
+function seasonIncome(season: MockSeason) {
+  const sales = seasonSales(season);
+  const fruit = mayaOverview([season.farmId], seasonView(season)).fruits.find(
+    (item) => item.key === viewKey(season.farmId, season.productId),
+  );
+  const varieties = VARIETIES.filter(
+    (item) => item.farmId === season.farmId && item.productId === season.productId,
+  ).flatMap((variety) => {
+    const sold = sales.filter((row) => row.product?.split(' — ')[1] === variety.name);
+    const soldGram = sold.reduce((sum, row) => sum + (row.quantityGram ?? 0), 0);
+    const revenue = sold.reduce((sum, row) => sum + row.amount, 0);
+    const maya = fruit?.varieties.find((item) => item.id === variety.id);
+    const harvestGram = maya?.harvestGram ?? 0;
+    const totalAmount = maya?.cost ?? 0;
+    if (soldGram === 0 && harvestGram === 0) return [];
+    const costOfSold = harvestGram > 0 ? Math.round((totalAmount * soldGram) / harvestGram) : null;
+    return [
+      {
+        varietyId: variety.id,
+        soldGram,
+        revenue,
+        averagePriceE4: soldGram > 0 ? Math.round((revenue * 100_000) / soldGram) : null,
+        harvestGram,
+        totalAmount,
+        costPerKgE4: maya?.costPerKgE4 ?? null,
+        costOfSold,
+        margin: costOfSold === null ? null : revenue - costOfSold,
+        denominatorSuspect: soldGram > harvestGram,
+      },
+    ];
+  });
+  const saleTypes = (['LOCAL', 'EXPORT'] as const)
+    .map((saleType) => {
+      const rows = sales.filter((row) => row.isExport === (saleType === 'EXPORT'));
+      return {
+        saleType,
+        soldGram: rows.reduce((sum, row) => sum + (row.quantityGram ?? 0), 0),
+        revenue: rows.reduce((sum, row) => sum + row.amount, 0),
+        saleCount: rows.length,
+      };
+    })
+    .filter((row) => row.saleCount > 0)
+    .toSorted((a, b) => b.revenue - a.revenue);
+  return {
+    season: mayaSeasonDto(season),
+    varieties,
+    saleTypes,
+    revenueAmount: varieties.reduce((sum, row) => sum + row.revenue, 0),
+    soldGram: varieties.reduce((sum, row) => sum + row.soldGram, 0),
   };
 }
 
@@ -5236,7 +5528,16 @@ export const financeHandlers = [
     if (answer.status === 201) writeTaraMove(request, move.data);
     return answer;
   }),
-  // AN-123 (inferred path): the Maya tab.
+  // openapi `GET /v1/finance/maya` (BW8j5): one season's figures; the plantings sort table reads it too.
+  http.get(`${v1}/finance/maya`, async ({ request }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const season = seasonOfRead(request);
+    if (!season) return apiError(404, 'NOT_FOUND', 'Season not found');
+    const query = params(request);
+    return ok(seasonMaya(season, query.get('parcelId'), query.get('varietyId')));
+  }),
+  // Pending BR-64 (AN-123, owner Q565 re-decided a): the overview the season blocks cannot give.
   http.get(`${v1}/finance/maya/overview`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
@@ -5245,7 +5546,7 @@ export const financeHandlers = [
     const farmIds = scoped.map((farm) => farm.id);
     return ok(mayaOverview(farmIds, mayaViews(farmIds, new URL(request.url).searchParams)));
   }),
-  // AN-125 (inferred path): the figures of unsaved tons and price.
+  // Pending BR-08 (AN-125): the figures of unsaved tons and price.
   http.post(`${v1}/finance/maya/forecast/preview`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
@@ -5260,75 +5561,68 @@ export const financeHandlers = [
     if (!row) return apiError(404, 'NOT_FOUND', 'No such kvartal');
     return ok(forecastFigures(row.cost, row.harvestGram, expectedGram ?? 0, price));
   }),
-  // AN-125 (inferred path): null tons clear the kvartal's forecast.
+  // openapi `GET /v1/finance/maya/forecast` (BW8j5).
+  http.get(`${v1}/finance/maya/forecast`, async ({ request }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const season = seasonOfRead(request);
+    if (!season) return apiError(404, 'NOT_FOUND', 'Season not found');
+    return ok(seasonForecast(season));
+  }),
+  // openapi `PUT /v1/finance/maya/forecast` (BW8j5): an omitted figure keeps the stored one; null tons clear both.
   http.put(`${v1}/finance/maya/forecast`, async ({ request }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
-    const body = forecastBody.safeParse(await request.json());
+    const body = forecastPut.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const { parcelId, expectedGram, price } = body.data;
-    const parcel = db.parcels.find((item) => item.id === parcelId);
-    if (!parcel || !inUserScope(request, parcel.farmId)) {
-      return apiError(404, 'NOT_FOUND', 'No such kvartal');
+    const { farmId, seasonId, parcelId, expectedGram, expectedPrice } = body.data;
+    if (!inUserScope(request, farmId)) return outOfScope();
+    const season = db.seasons.find((item) => item.id === seasonId && item.farmId === farmId);
+    const parcel = db.parcels.find((item) => item.id === parcelId && item.farmId === farmId);
+    if (!season || !parcel) return apiError(404, 'NOT_FOUND', 'No such season or kvartal');
+    if (season.status !== 'OPEN' || parcel.productId !== season.productId) {
+      return apiError(422, 'VALIDATION', 'Not a kvartal of this open season', {
+        rule: '3.8.5-forecast',
+      });
     }
-    if (expectedGram) db.mayaForecasts.set(parcelId, { expectedGram, price });
+    const stored = db.mayaForecasts.get(parcelId);
+    const gram = expectedGram === undefined ? (stored?.expectedGram ?? null) : expectedGram;
+    const price =
+      gram === null ? null : expectedPrice === undefined ? (stored?.price ?? null) : expectedPrice;
+    if (gram) db.mayaForecasts.set(parcelId, { expectedGram: gram, price });
     else db.mayaForecasts.delete(parcelId);
-    return ok({ parcelId });
+    return ok({
+      seasonId,
+      parcelId,
+      expectedGram: gram || null,
+      expectedPrice: gram ? price : null,
+    });
   }),
-  // S8:64, Xərc-izahat; the grouping, `summary` and three filters AN-124.
+  // openapi `GET /v1/finance/maya/explain` (BW8j5); the type / search / category filters pending BR-64.
   http.get(`${v1}/finance/maya/explain`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
-    const scoped = farmsOf(request);
-    if (!scoped) return outOfScope();
-    const farmIds = scoped.map((farm) => farm.id);
-    const query = new URL(request.url).searchParams;
-    const categoryId = query.get('categoryId');
-    const lines = mayaFiltered(farmIds, query).filter(
-      (row) => !categoryId || row.event.categoryId === categoryId,
-    );
-    const records = mayaRecords(lines);
-    return ok({
-      summary: {
-        recordCount: records.length,
-        lineCount: lines.length,
-        amount: records.reduce((sum, item) => sum + item.amount, 0),
-        ...mayaYield(farmIds, query),
-      },
-      records: records.slice(0, Number(query.get('limit') ?? 50)),
-    });
+    const season = seasonOfRead(request);
+    if (!season) return apiError(404, 'NOT_FOUND', 'Season not found');
+    return seasonShares(season, params(request));
   }),
-  // S8:63, «PUL HARA GEDİB».
+  // openapi `GET /v1/finance/maya/categories` (BW8j5), «PUL HARA GEDİB».
   http.get(`${v1}/finance/maya/categories`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
-    const scoped = farmsOf(request);
-    if (!scoped) return outOfScope();
-    const lines = mayaFiltered(
-      scoped.map((farm) => farm.id),
-      new URL(request.url).searchParams,
-    );
-    const total = lines.reduce((sum, row) => sum + row.exact, 0);
-    const byCategory = new Map<string, number>();
-    for (const row of lines) {
-      const id = row.event.categoryId;
-      byCategory.set(id, (byCategory.get(id) ?? 0) + row.exact);
-    }
-    return ok(
-      [...byCategory]
-        .toSorted((a, b) => b[1] - a[1])
-        .map(([id, exact]) => ({
-          id,
-          name: categoryName(id),
-          amount: Math.round(exact),
-          sharePercent: Math.round((exact / total) * 1000) / 10,
-        })),
-    );
+    const season = seasonOfRead(request);
+    if (!season) return apiError(404, 'NOT_FOUND', 'Season not found');
+    return ok(seasonCategories(season, params(request)));
   }),
   // W4b `GET /v1/finance/income-summary` (S8:208) as «Satış xülasəsi» reads it; totals, cards and the warning AN-100.
   http.get(`${v1}/finance/income-summary`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
+    // openapi with `seasonId` (BW8j5); without it the farm totals across seasons (pending BR-64, AN-100).
+    if (params(request).has('seasonId')) {
+      const season = seasonOfRead(request);
+      return season ? ok(seasonIncome(season)) : apiError(404, 'NOT_FOUND', 'Season not found');
+    }
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
     const farmIds = scoped.map((farm) => farm.id);
@@ -5424,13 +5718,24 @@ export const financeHandlers = [
       })(),
     });
   }),
-  // W4b `GET /v1/finance/product-balance` (S8:208); field names AN-100.
+  // openapi `GET /v1/finance/product-balance` (BW8j5): one season, by variety id.
   http.get(`${v1}/finance/product-balance`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
-    const scoped = farmsOf(request);
-    if (!scoped) return outOfScope();
-    return ok(productBalance(scoped.map((farm) => farm.id)));
+    const season = seasonOfRead(request);
+    if (!season) return apiError(404, 'NOT_FOUND', 'Season not found');
+    const varieties = productBalance([season.farmId], seasonView(season)).filter(
+      (row) => VARIETIES.find((item) => item.id === row.varietyId)?.productId === season.productId,
+    );
+    return ok({
+      season: mayaSeasonDto(season),
+      varieties: varieties.map((row) => ({
+        varietyId: row.varietyId,
+        harvestGram: row.harvestedGram,
+        soldGram: row.soldGram,
+        balanceGram: row.remainingGram,
+      })),
+    });
   }),
   // AN-94, AN-113 (inferred path): the Sərmayə cards and the category filter of its rows (P:10792).
   http.get(`${v1}/finance/capex-summary`, async ({ request }) => {

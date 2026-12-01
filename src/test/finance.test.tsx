@@ -28,6 +28,8 @@ import {
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 import { BASE_TERMS } from './terms';
+import { explainRecords } from './mayaRecords';
+import { mayaHandlers, sharePage } from './mayaFixtures';
 
 /** A record list as the app reads it (BW8j3: pages of 100 of `GET /v1/finance/events`, the rows with the mock's extras). */
 const expensesOf = (
@@ -2592,7 +2594,7 @@ const mayaAnswer = {
   forecastSales: [],
   fruits: [
     {
-      key: 'f1|alma',
+      key: 'f1|prd-f1-alma',
       farmName: 'Quba Bağı',
       productName: 'Alma',
       harvestGram: 6_000_000,
@@ -2658,11 +2660,12 @@ const mayaAnswer = {
 };
 
 test('Maya shows the backend figures: fruit average first, varieties and kvartals open on a click', async () => {
-  server.use(http.get(`${env.apiBaseUrl}/v1/finance/maya/overview`, () => ok(mayaAnswer)));
+  server.use(...mayaHandlers(mayaAnswer));
   signInAs('sahib@shoomla.az');
   const { user } = renderApp(`${MODULE_PATHS.finance}?tab=cost-price`);
   await screen.findByText(t('finance.maya.title'));
-  expect(screen.getByText('Bütün sezonlar cari · 3 (bağ · məhsul)')).toBeVisible();
+  // BW8j5: the open seasons read (Quba: Alma, Şaftalı), one block each.
+  expect(screen.getByText('Bütün sezonlar cari · 2 (bağ · məhsul)')).toBeVisible();
   const fruit = screen.getByRole('button', { name: /^Alma.*sort/ });
   expect(fruit).toHaveTextContent('0,1952');
   expect(fruit).toHaveTextContent('1 sort ortadan ±20%-dən çox fərqlənir');
@@ -2772,26 +2775,29 @@ const explainAnswer = (costPerKgE4: number | null) => ({
 test('Xərc-izahat: a variety row filters it, a record opens its split and its line, a bar narrows the rows', async () => {
   const queries: URLSearchParams[] = [];
   server.use(
-    http.get(`${env.apiBaseUrl}/v1/finance/maya/overview`, () => ok(mayaAnswer)),
+    ...mayaHandlers(mayaAnswer),
     http.get(`${env.apiBaseUrl}/v1/finance/maya/explain`, ({ request }) => {
       const query = new URL(request.url).searchParams;
       queries.push(query);
-      return ok(explainAnswer(query.get('varietyId') ? 3_711 : null));
+      return sharePage(explainAnswer(query.get('varietyId') ? 3_711 : null));
     }),
+    // BW8j5: a bar names its category by `categoryId` (the catalogue's), its percent pending AN-304.
     http.get(`${env.apiBaseUrl}/v1/finance/maya/categories`, () =>
-      ok([{ id: 'c1', name: 'Gübrə', amount: 8_000, sharePercent: 100 }]),
+      ok([{ source: 'EVENT', categoryId: 'fc-f1-operations', amount: 8_000, sharePercent: 100 }]),
     ),
   );
   signInAs('sahib@shoomla.az');
   const { user } = renderApp(`${MODULE_PATHS.finance}?tab=cost-price`);
-  await screen.findByText('2 qeyd · 3 bölgü sətri · cəmi 80 ₼');
+  // BW8j5 (J5-8): the head sums nothing; its amount is the figure explained, the fruit's `totalAmount`.
+  await screen.findByText('2 qeyd · 3 bölgü sətri · cəmi 1 171,38 ₼');
   expect(screen.getByText(t('finance.maya.explain.pickVariety'))).toBeVisible();
   expect(screen.getByText('mayaya düşən: 30 ₼')).toBeVisible();
 
   await user.click(screen.getByRole('button', { name: /^Alma.*sort/ }));
   await user.click(screen.getByTitle(t('finance.maya.explainVariety')));
   await screen.findByText('bu sorta: 30 ₼');
-  expect(queries.at(-1)?.get('varietyId')).toBe('v-fuji');
+  // BW8j5: the fixture's Fuji is the catalogue's (names are joined by id).
+  expect(queries.at(-1)?.get('varietyId')).toBe('var-f1-fuji');
   expect(queries.at(-1)?.get('parcelId')).toBeNull();
   // The table shows the same figure: the strip adds one more.
   expect(screen.getAllByText('0,3711 ₼/kq').length).toBeGreaterThan(1);
@@ -2809,9 +2815,9 @@ test('Xərc-izahat: a variety row filters it, a record opens its split and its l
   ).toBeVisible();
   await user.keyboard('{Escape}');
 
-  await user.click(screen.getByRole('button', { name: /Gübrə.*100%/ }));
-  await waitFor(() => expect(queries.at(-1)?.get('categoryId')).toBe('c1'));
-  expect(queries.at(-1)?.get('varietyId')).toBe('v-fuji');
+  await user.click(screen.getByRole('button', { name: /100%$/ }));
+  await waitFor(() => expect(queries.at(-1)?.get('categoryId')).toBe('fc-f1-operations'));
+  expect(queries.at(-1)?.get('varietyId')).toBe('var-f1-fuji');
   // The picker's own «×» carries the same name; the bar's button comes last.
   const clear = screen.getAllByRole('button', { name: t('common.actions.clear') }).at(-1);
   if (!clear) throw new Error('No clear button');
@@ -3110,37 +3116,49 @@ test('Q55 b: with reduced motion the jump is instant', async () => {
   }
 });
 
-test('Maya mock: Xərc-izahat foots to the qəpik, and a variety average equals the table', async () => {
+test('Maya mock: Xərc-izahat foots to the qəpik, and a variety figure equals the table', async () => {
   signInAs('sahib@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
   const none = { parcelId: '', varietyId: '', type: '', q: '', categoryId: '' } as const;
-  const { fruits } = await financeApi.mayaOverview('f1');
-  const variety = fruits.flatMap((fruit) => fruit.varieties).find((row) => row.harvestGram > 0);
+  // BW8j5: the season read and the pending overview are one model in the mock.
+  const season = await financeApi.seasonMaya('f1', 'sz-f1-alma');
+  const variety = season.varieties.find((row) => row.harvestGram > 0);
   if (!variety) throw new Error('No variety with harvest');
+  const { fruits } = await financeApi.mayaOverview('f1');
+  const table = fruits
+    .flatMap((fruit) => fruit.varieties)
+    .find((row) => row.id === variety.varietyId);
+  expect(variety.costPerKgE4).toBe(table?.costPerKgE4);
+  expect(variety.harvestGram).toBe(table?.harvestGram);
 
-  const all = await financeApi.mayaExplain('f1', none, 500);
+  const all = await explainRecords('f1', none);
   expect(all.records.length).toBeGreaterThan(0);
-  expect(all.summary.costPerKgE4).toBeNull();
-  for (const record of all.records) {
-    expect(record.lines.reduce((sum, line) => sum + line.amount, 0)).toBe(record.amount);
+  // A record's shares foot to its part in the figure (the pending `recordAmount`, BR-64).
+  for (const share of all.shares) {
+    const sum = all.shares
+      .filter((item) => item.recordKey === share.recordKey)
+      .reduce((total, item) => total + item.amount, 0);
+    expect(sum).toBe(share.recordAmount);
   }
-  expect(all.records.reduce((sum, row) => sum + row.amount, 0)).toBe(all.summary.amount);
 
-  const picked = await financeApi.mayaExplain('f1', { ...none, varietyId: variety.id }, 500);
-  expect(picked.summary.costPerKgE4).toBe(variety.costPerKgE4);
-  expect(picked.summary.harvestGram).toBe(variety.harvestGram);
+  const picked = await explainRecords('f1', { ...none, varietyId: variety.varietyId });
+  expect(picked.records.length).toBeGreaterThan(0);
+  expect(picked.shares.every((share) => share.varietyId === variety.varietyId)).toBe(true);
 
-  const category = (await financeApi.mayaCategories('f1', none))[0];
-  if (!category) throw new Error('No category');
-  const narrowed = await financeApi.mayaExplain('f1', { ...none, categoryId: category.id }, 500);
-  expect(narrowed.summary.amount).toBeLessThanOrEqual(all.summary.amount);
-  const typed = await financeApi.mayaExplain('f1', { ...none, q: 'tapılmayan-söz' }, 500);
-  expect(typed.summary.lineCount).toBe(0);
-  expect(await financeApi.mayaCategories('f1', { ...none, q: 'tapılmayan-söz' })).toEqual([]);
+  const category = (await financeApi.mayaCategories('f1', 'sz-f1-alma', none))[0];
+  if (!category?.categoryId) throw new Error('No category');
+  const narrowed = await explainRecords('f1', { ...none, categoryId: category.categoryId });
+  expect(narrowed.amount).toBeLessThanOrEqual(all.amount);
+  const typed = await explainRecords('f1', { ...none, q: 'tapılmayan-söz' });
+  expect(typed.shares).toHaveLength(0);
+  expect(
+    await financeApi.mayaCategories('f1', 'sz-f1-alma', { ...none, q: 'tapılmayan-söz' }),
+  ).toEqual([]);
 
-  const small = await financeApi.mayaExplain('f1', none, 1);
-  expect(small.records).toHaveLength(1);
-  expect(small.summary.recordCount).toBe(all.summary.recordCount);
+  // One page of 100 names the whole count (`meta.total`) and the record count (pending BR-64).
+  const page = await financeApi.mayaExplain('f1', 'sz-f1-alma', none, 1);
+  expect(page.total).toBeGreaterThanOrEqual(page.shares.length);
+  expect(page.recordCount).toBeGreaterThan(0);
 });
 
 test('Xərc-izahat: an old answer keeps its own labels, a failed bars read says so, a line without a record has no link', async () => {
@@ -3149,12 +3167,12 @@ test('Xərc-izahat: an old answer keeps its own labels, a failed bars read says 
     release = resolve;
   });
   server.use(
-    http.get(`${env.apiBaseUrl}/v1/finance/maya/overview`, () => ok(mayaAnswer)),
+    ...mayaHandlers(mayaAnswer),
     http.get(`${env.apiBaseUrl}/v1/finance/maya/explain`, async ({ request }) => {
       const picked = new URL(request.url).searchParams.get('varietyId');
       if (picked) await gate;
       const answer = explainAnswer(picked ? 3_711 : null);
-      return ok({
+      return sharePage({
         ...answer,
         records: answer.records.map((row) => ({ ...row, eventId: null })),
       });
@@ -3202,7 +3220,7 @@ test('Maya attention: closed until asked, each point opens its detail, the backe
         unpriced: { count: 2, samples: ['Topaz'] },
       }),
     ),
-    http.get(`${env.apiBaseUrl}/v1/finance/maya/explain`, () => ok(explainAnswer(null))),
+    http.get(`${env.apiBaseUrl}/v1/finance/maya/explain`, () => sharePage(explainAnswer(null))),
     http.get(`${env.apiBaseUrl}/v1/finance/maya/categories`, () => ok([])),
   );
   signInAs('sahib@shoomla.az');
@@ -3254,7 +3272,12 @@ test('Maya forecast: a read-only role sees it, cannot type, and the mock refuses
   signInAs('baxis@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
   await expect(
-    financeApi.saveMayaForecast({ parcelId: 'x', expectedGram: 1000, price: null }),
+    financeApi.saveMayaForecast({
+      farmId: 'f1',
+      seasonId: 'sz-f1-alma',
+      parcelId: 'f1k1',
+      expectedGram: 1000,
+    }),
   ).rejects.toMatchObject({ status: 403 });
   const { user } = renderApp(`${MODULE_PATHS.finance}?tab=cost-price`);
   await user.click(await screen.findByRole('button', { name: t('finance.maya.forecast') }));
@@ -4681,9 +4704,7 @@ test('Y-4: «yığım yoxdur» only for a kvartal without sort rows that has a c
     // Gate Y-4 G-1: sortless harvest, no sort rows, a cost: `poolOnly` wins the chip, both notes show (P:12180, P:12210).
     { ...poolOnly, parcelId: 'y4-d', name: 'Kvartal D', unassignedHarvestGram: 25_000 },
   ];
-  server.use(
-    http.get(`${env.apiBaseUrl}/v1/finance/maya/overview`, () => ok({ ...mayaAnswer, parcels })),
-  );
+  server.use(...mayaHandlers({ ...mayaAnswer, parcels }));
   signInAs('sahib@shoomla.az');
   const { user } = renderApp(`${MODULE_PATHS.finance}?tab=cost-price`);
   await screen.findByText(t('finance.maya.title'));
@@ -4719,7 +4740,7 @@ test('Maya: kvartal, fruit and attention money in whole manat; «Cəmi» carries
       ...mayaAnswer.parcels.slice(1),
     ],
   };
-  server.use(http.get(`${env.apiBaseUrl}/v1/finance/maya/overview`, () => ok(answer)));
+  server.use(...mayaHandlers(answer));
   signInAs('sahib@shoomla.az');
   const { user } = renderApp(`${MODULE_PATHS.finance}?tab=cost-price`);
   await screen.findByText(t('finance.maya.title'));
@@ -4856,7 +4877,7 @@ test('Maya Xərc-izahat: the automatic wage records are in the cost price «Əm�
   signInAs('sahib@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
   const none = { parcelId: '', varietyId: '', type: '', q: '', categoryId: '' } as const;
-  const explain = await financeApi.mayaExplain('f1', none, 200);
+  const explain = await explainRecords('f1', none);
   // Their share falls only on kvartals with a harvest, like every record (P:12563-12575).
   const wages = explain.records.filter((record) => record.description === 'Əmək (avto — iş haqqı)');
   expect(wages.length).toBeGreaterThan(0);
@@ -4868,11 +4889,11 @@ test('Maya wage rows round 1: party, persons, crew lines, search, a yarımçıq 
   signInAs('sahib@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
   const none = { parcelId: '', varietyId: '', type: '', q: '', categoryId: '' } as const;
-  const wageOf = (records: Awaited<ReturnType<typeof financeApi.mayaExplain>>['records']) =>
+  const wageOf = (records: Awaited<ReturnType<typeof explainRecords>>['records']) =>
     records.filter((record) => record.description === 'Əmək (avto — iş haqqı)');
   // G-5: a yarımçıq (PARTIAL) line books its wage too (P:15238, P:8209).
   // A line with a wage row in the explain that is not itself a harvest (its kvartal keeps its harvest weight).
-  const before = wageOf((await financeApi.mayaExplain('f1', none, 200)).records);
+  const before = wageOf((await explainRecords('f1', none)).records);
   const partial = db.workEntries.find(
     (entry) =>
       entry.harvest.length === 0 &&
@@ -4880,7 +4901,7 @@ test('Maya wage rows round 1: party, persons, crew lines, search, a yarımçıq 
       before.some((record) => record.docNo === entry.wageDocNo),
   )!;
   partial.status = 'PARTIAL';
-  const explain = await financeApi.mayaExplain('f1', none, 200);
+  const explain = await explainRecords('f1', none);
   const rows = wageOf(explain.records);
   const row = rows.find((record) => record.docNo === partial.wageDocNo)!;
   expect(row).toBeDefined();
@@ -4907,7 +4928,7 @@ test('Maya wage rows round 1: party, persons, crew lines, search, a yarımçıq 
     `${WORKER_CATEGORIES.find((item) => item.id === first.categoryId)!.name} — ${String(first.headcount)} nəfər × ${String((first.rate ?? 0) / 100)} ₼/gün = ${String((first.headcount * (first.rate ?? 0)) / 100)} ₼`,
   );
   // G-4: the search reads the description and the party too (P:12614).
-  const found = await financeApi.mayaExplain('f1', { ...none, q: 'avto' }, 200);
+  const found = await explainRecords('f1', { ...none, q: 'avto' });
   expect(wageOf(found.records).length).toBe(rows.length);
 });
 
@@ -4925,7 +4946,7 @@ test('Maya wage rows round 1: several sorts split by the kvartal trees, each tar
   expect(sorts.length).toBeGreaterThan(1);
   entry.varietyIds = sorts.slice(0, 2);
   const none = { parcelId: '', varietyId: '', type: '', q: '', categoryId: '' } as const;
-  const explain = await financeApi.mayaExplain('f1', none, 200);
+  const explain = await explainRecords('f1', none);
   const row = explain.records.find((record) => record.docNo === entry.wageDocNo)!;
   expect(row.lines.length).toBe(2);
   expect(row.lines.every((line) => line.type === 'TARGETED')).toBe(true);
@@ -4938,7 +4959,7 @@ test('Maya wage rows closeout: the driver record of a Sərmayə line, its row fi
   const driven = db.workEntries.find((entry) => (entry.driverPay?.amount ?? 0) > 0)!;
   // R2-1: «Sərmayə» changes only the crew record; the driver's pay stays a Məsrəf in the maya (P:15196-15200).
   driven.isCapex = true;
-  const explain = await financeApi.mayaExplain('f1', none, 200);
+  const explain = await explainRecords('f1', none);
   const driver = explain.records.find((record) => record.docNo === driven.driverPay!.financeDocNo)!;
   expect(driver).toBeDefined();
   // R2-2: «Tam qeydə bax» opens the driver-pay record (its row id; wage detail gate G-6).
@@ -4949,7 +4970,7 @@ test('Maya wage rows closeout: the driver record of a Sərmayə line, its row fi
   const mixed = db.workEntries.find((entry) => entry.docNo === 'Sİ-009')!;
   const row = explain.records.find((record) => record.docNo === mixed.wageDocNo);
   if (row) expect(row.partyName).toBe('Həmyəlidən gələnlər + Göylərdən · 5 nəfər');
-  const party = await financeApi.mayaExplain('f1', { ...none, q: 'Göylərdən · 5' }, 200);
+  const party = await explainRecords('f1', { ...none, q: 'Göylərdən · 5' });
   expect(party.records.some((record) => record.docNo === mixed.wageDocNo)).toBe(true);
 });
 
@@ -4963,10 +4984,10 @@ test('Q67 c: a wage record party names the monthly staff after the crews (owner 
   const rows = await expensesOf('f1', 'EXPENSE', 'ALL', empty, 100);
   expect(rows.items.find((item) => item.docNo === mixed.wageDocNo)?.partyName).toBe(party);
   const none = { parcelId: '', varietyId: '', type: '', q: '', categoryId: '' } as const;
-  const explain = await financeApi.mayaExplain('f1', none, 200);
+  const explain = await explainRecords('f1', none);
   expect(explain.records.find((record) => record.docNo === mixed.wageDocNo)?.partyName).toBe(party);
   // The Maya search finds the line by a staff name.
-  const found = await financeApi.mayaExplain('f1', { ...none, q: 'Rauf' }, 200);
+  const found = await explainRecords('f1', { ...none, q: 'Rauf' });
   expect(found.records.some((record) => record.docNo === mixed.wageDocNo)).toBe(true);
   // A staff id with no employee is left out of the names, still counted.
   mixed.staffIds = ['emp-f1-1', 'emp-gone'];
@@ -4996,7 +5017,7 @@ test('Məsrəf: the driver-pay record is a row with its note, and a crew wage na
   expect(detail.workers?.length).toBeGreaterThan(0);
   // The Maya row links to it.
   const none = { parcelId: '', varietyId: '', type: '', q: '', categoryId: '' } as const;
-  const explain = await financeApi.mayaExplain('f1', none, 200);
+  const explain = await explainRecords('f1', none);
   expect(explain.records.find((record) => record.docNo === 'MS-060')?.eventId).toBe(driver!.id);
   // A crew of two categories (P:14185).
   const mixed = db.workEntries.find((item) => item.docNo === 'Sİ-009')!;
@@ -5086,7 +5107,7 @@ test('Maya Xərc-izahat: a monthly salary record reads «{cat} (maaş)» (Maya w
     businessDate: '2026-10-15',
   });
   const none = { parcelId: '', varietyId: '', type: '', q: '', categoryId: '' } as const;
-  const explain = await financeApi.mayaExplain('f1', none, 200);
+  const explain = await explainRecords('f1', none);
   expect(explain.records.find((record) => record.docNo === 'MW-900')?.description).toBe(
     'Əmək (maaş)',
   );

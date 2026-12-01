@@ -14,6 +14,7 @@ import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
+import { explainRecords } from './mayaRecords';
 
 /** A record list as the app reads it (BW8j3: pages of 100 of `GET /v1/finance/events`, the rows with the mock's extras). */
 const expensesOf = (
@@ -387,7 +388,7 @@ describe('mock PATCH /v1/finance/events/{id}/business-date', () => {
     const driver = after.items.find((row) => row.docNo === 'MS-060')!;
     await financeApi.setBusinessDate(driver.id, '2026-10-03');
     const none = { parcelId: '', varietyId: '', type: '', q: '', categoryId: '' } as const;
-    const explain = await financeApi.mayaExplain('f1', none, 200);
+    const explain = await explainRecords('f1', none);
     expect(explain.records.find((record) => record.docNo === 'MS-060')?.businessDate).toBe(
       '2026-10-03',
     );

@@ -1141,16 +1141,184 @@ export const incomePreviewSchema = z.object({
   advanceOver: z.boolean(),
 });
 
-/** `GET /v1/finance/product-balance?farmId` (W4b, S8:208): one row per farm and variety; names AN-100 (inferred). */
-export const productBalanceSchema = z.array(
-  z.object({
-    farmId: z.string(),
-    farmName: z.string(),
-    varietyName: z.string(),
-    harvestedGram: z.number().int(),
-    soldGram: z.number().int(),
-    remainingGram: z.number().int(),
+const mayaSeasonSchema = z.object({
+  id: z.string(),
+  productId: z.string(),
+  startOn: z.string(),
+  endOn: z.string().nullable(),
+  status: z.enum(['OPEN', 'CLOSED']),
+}) satisfies z.ZodType<ApiSchemas['MayaSeasonDTO']>;
+
+/** openapi `GET /v1/finance/product-balance?farmId&seasonId` (BW8j5): one season, by variety id. */
+export const productBalanceSchema = z.object({
+  season: mayaSeasonSchema,
+  varieties: z.array(
+    z.object({
+      varietyId: z.string(),
+      harvestGram: z.number().int(),
+      soldGram: z.number().int(),
+      balanceGram: z.number().int(),
+    }),
+  ),
+}) satisfies z.ZodType<ApiSchemas['ProductBalanceResponseDTO']>;
+
+/**
+ * openapi `GET /v1/finance/income-summary?farmId&seasonId` (BW8j5): one season's varieties and sale types; the figures
+ * across seasons are the pending farm read (`incomeSummarySchema`, BR-64).
+ */
+export const seasonIncomeSchema = z.object({
+  season: mayaSeasonSchema,
+  varieties: z.array(
+    z.object({
+      varietyId: z.string(),
+      soldGram: z.number().int(),
+      revenue: z.number().int(),
+      averagePriceE4: z.number().int().nullable(),
+      harvestGram: z.number().int(),
+      totalAmount: z.number().int(),
+      costPerKgE4: z.number().int().nullable(),
+      costOfSold: z.number().int().nullable(),
+      margin: z.number().int().nullable(),
+      denominatorSuspect: z.boolean(),
+    }),
+  ),
+  saleTypes: z.array(
+    z.object({
+      saleType: z.enum(['LOCAL', 'EXPORT']),
+      soldGram: z.number().int(),
+      revenue: z.number().int(),
+      saleCount: z.number().int(),
+    }),
+  ),
+  revenueAmount: z.number().int(),
+  soldGram: z.number().int(),
+}) satisfies z.ZodType<ApiSchemas['IncomeSummaryResponseDTO']>;
+
+/**
+ * openapi `GET /v1/finance/maya?farmId&seasonId` (BW8j5, owner Q565 re-decided a): one season's cells, fruit and
+ * varieties. The optional keys beside the DTO are read when present (pending BR-64, AN-135): the plantings sort table's
+ * young harvest and the R-07g carry out / carry in of a variety.
+ */
+export const seasonMayaSchema = z.object({
+  season: mayaSeasonSchema,
+  lines: z.array(
+    z.object({
+      parcelId: z.string(),
+      varietyId: z.string().nullable(),
+      young: z.boolean(),
+      harvestGram: z.number().int(),
+      directAmount: z.number().int(),
+      sharedAmount: z.number().int(),
+      carriedAmount: z.number().int(),
+      totalAmount: z.number().int(),
+      costPerKgE4: z.number().int().nullable(),
+      unpriced: z.boolean(),
+    }),
+  ),
+  fruit: z.object({
+    harvestGram: z.number().int(),
+    totalAmount: z.number().int(),
+    costPerKgE4: z.number().int().nullable(),
+    unpriced: z.boolean(),
+    youngHarvestGram: z.number().int().optional(),
   }),
+  varieties: z.array(
+    z.object({
+      varietyId: z.string(),
+      harvestGram: z.number().int(),
+      totalAmount: z.number().int(),
+      costPerKgE4: z.number().int().nullable(),
+      unpriced: z.boolean(),
+      deviationBp: z.number().int().nullable(),
+      deviates: z.boolean(),
+      youngHarvestGram: z.number().int().optional(),
+      deferredAmount: z.number().int().optional(),
+      carriedInAmount: z.number().int().optional(),
+    }),
+  ),
+  youngCapitalAmount: z.number().int(),
+  unassignedAmount: z.number().int(),
+  incomplete: z.boolean(),
+}) satisfies z.ZodType<ApiSchemas['MayaResponseDTO']>;
+
+/** openapi `GET /v1/finance/maya/forecast?farmId&seasonId` (BW8j5). */
+export const seasonForecastSchema = z.object({
+  parcels: z.array(
+    z.object({
+      parcelId: z.string(),
+      expectedGram: z.number().int(),
+      expectedPrice: z.number().int().nullable(),
+      expectedRevenue: z.number().int().nullable(),
+      seasonCost: z.number().int(),
+      margin: z.number().int().nullable(),
+      harvestedGram: z.number().int(),
+      harvestedBp: z.number().int(),
+      forecastCostPerKgE4: z.number().int(),
+    }),
+  ),
+  expectedRevenue: z.number().int(),
+  actualRevenue: z.number().int(),
+  actualBp: z.number().int().nullable(),
+}) satisfies z.ZodType<ApiSchemas['SeasonForecastResponseDTO']>;
+
+/** What openapi `PUT /v1/finance/maya/forecast` answers (`ForecastResponseDTO`). */
+export const mayaForecastSavedSchema = z.object({
+  seasonId: z.string(),
+  parcelId: z.string(),
+  expectedGram: z.number().int().nullable(),
+  expectedPrice: z.number().int().nullable(),
+}) satisfies z.ZodType<ApiSchemas['ForecastResponseDTO']>;
+
+/**
+ * openapi `GET /v1/finance/maya/explain` (BW8j5): one share of a record in the figure. The optional keys beside the DTO
+ * are read when present (owner Q566 re-decided b, pending BR-64, AN-124): the record key and its amount in the figure,
+ * its texts, the share's kvartal, variety and percent, the crew and material lines.
+ */
+export const mayaShareSchema = z.object({
+  source: z.enum(['EVENT', 'MATERIAL', 'FUEL', 'CARRY_IN', 'CARRY_OUT', 'TARA']),
+  eventId: z.string().nullable(),
+  workEntryId: z.string().nullable(),
+  materialId: z.string().nullable(),
+  docNo: z.string().nullable(),
+  businessDate: z.string(),
+  categoryId: z.string().nullable(),
+  basis: z.enum(['VARIETY', 'PARCEL', 'FARM']),
+  overNorm: z.boolean(),
+  unpriced: z.boolean(),
+  amount: z.number().int(),
+  itemAmount: z.number().int(),
+  recordKey: z.string().optional(),
+  recordAmount: z.number().int().optional(),
+  description: z.string().optional(),
+  partyName: z.string().nullable().optional(),
+  assignedByName: z.string().nullable().optional(),
+  paidByName: z.string().nullable().optional(),
+  farmId: z.string().optional(),
+  parcelId: z.string().optional(),
+  /** The kvartal's name as written (BR-22 pattern), read when its id is in no list here. */
+  parcelName: z.string().optional(),
+  varietyId: z.string().optional(),
+  sharePercent: z.number().optional(),
+  crew: z.array(z.string()).optional(),
+  materialText: z.string().nullable().optional(),
+}) satisfies z.ZodType<ApiSchemas['MayaShareResponseDTO']>;
+/**
+ * The page `meta` with what the head reads when present (pending BR-64, AN-124): the record count, and with a variety
+ * and no kvartal its cost on kvartals without its harvest (P:12518).
+ */
+export const mayaShareMetaSchema = pageMetaSchema.extend({
+  recordCount: z.number().int().optional(),
+  noHarvestCost: z.number().int().optional(),
+});
+
+/** openapi `GET /v1/finance/maya/categories` (BW8j5); `sharePercent` beside it is pending AN-304. */
+export const mayaCategoriesSchema = z.array(
+  z.object({
+    source: z.enum(['EVENT', 'MATERIAL', 'FUEL', 'CARRY_IN', 'CARRY_OUT', 'TARA']),
+    categoryId: z.string().nullable(),
+    amount: z.number().int(),
+    sharePercent: z.number().optional(),
+  }) satisfies z.ZodType<ApiSchemas['MayaCategoryResponseDTO']>,
 );
 
 /** Forecast of one kvartal (P:12049-12053), by the backend: null `margin` until a price is typed. AN-125, (inferred). */
@@ -1160,9 +1328,6 @@ export const mayaForecastFiguresSchema = z.object({
   margin: z.number().int().nullable(),
   harvestPercent: z.number().int().nullable(),
 });
-
-/** What `PUT /finance/maya/forecast` answers (AN-125). */
-export const mayaForecastSavedSchema = z.object({ parcelId: z.string() });
 
 /**
  * `GET /v1/finance/maya/overview?farmId`: the Maya tab of the farm scope, current seasons. NOT IN BACKEND YET in this
@@ -1288,67 +1453,9 @@ export const mayaLineTypeSchema = z.enum([
   'FUEL',
   'WRITE_OFF',
   'PACKAGING',
+  'CARRY_IN',
+  'CARRY_OUT',
 ]);
-
-/**
- * `GET /v1/finance/maya/explain?farmId&parcelId&varietyId&type&q&categoryId&limit` (S8:64): Xərc-izahat, one record per
- * row and its split in `lines` (P:12445). The record grouping, `summary` and the `q` / `type` / `categoryId` filters are
- * NOT IN BACKEND YET (AN-124, AN-114), (inferred). `summary.costPerKgE4` is set only with a variety and ignores the type,
- * search and category filters (P:12512); `noHarvestCost` is the variety's cost in kvartals without its harvest (P:12518).
- * `sharePercent` has one decimal.
- */
-export const mayaExplainSchema = z.object({
-  summary: z.object({
-    recordCount: z.number().int(),
-    lineCount: z.number().int(),
-    amount: z.number().int(),
-    harvestGram: z.number().int(),
-    costPerKgE4: z.number().int().nullable(),
-    noHarvestCost: z.number().int(),
-  }),
-  records: z.array(
-    z.object({
-      key: z.string(),
-      /** Null for a line with no financial record behind it (material, fuel, write-off, crates: P:12403-12426). */
-      eventId: z.string().nullable(),
-      businessDate: z.string(),
-      docNo: z.string(),
-      description: z.string(),
-      partyName: z.string().nullable(),
-      assignedByName: z.string().nullable(),
-      paidByName: z.string().nullable(),
-      fullAmount: z.number().int(),
-      amount: z.number().int(),
-      lines: z.array(
-        z.object({
-          /** The line's orchard: its texts name that orchard's term (owner Q147 b). AN-192 (inferred). */
-          farmId: z.string(),
-          parcelId: z.string(),
-          parcelName: z.string(),
-          varietyId: z.string(),
-          varietyName: z.string(),
-          type: mayaLineTypeSchema,
-          sharePercent: z.number(),
-          amount: z.number().int(),
-          /** «Kimə nə qədər» of a labour record (P:12377). */
-          crew: z.array(z.string()),
-          /** «Material (miqdar × qiymət)» (P:12494). */
-          materialText: z.string().nullable(),
-        }),
-      ),
-    }),
-  ),
-});
-
-/** `GET /v1/finance/maya/categories` (S8:63), «PUL HARA GEDİB»: the same filters without `categoryId` (P:12499). */
-export const mayaCategoriesSchema = z.array(
-  z.object({
-    id: z.string(),
-    name: z.string(),
-    amount: z.number().int(),
-    sharePercent: z.number(),
-  }),
-);
 
 /** A finance category as `GET /v1/fin-categories` lists it (openapi `FinCategoryResponseDTO`, the fields read). */
 export const finCategorySchema = z.object({
