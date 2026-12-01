@@ -53,7 +53,7 @@ test("I-1, I-2, I-9 .. I-12: the farm's receipts newest first with the counter a
   expect(first.slice(2)).toEqual([
     'Göndərmə',
     'Plastik yeşik',
-    '5 ədəd',
+    '5 əd',
     'Quba Bağı → Bakı Marketləri ASC',
     '—',
     '',
@@ -130,9 +130,9 @@ test('I-14 .. I-17: a row opens «Tara qəbzi — {id}» with the backend value;
   expect(pairs()).toEqual(
     expect.arrayContaining([
       'Qəbz növüSayım',
-      'Tara növüBim (ədəd)',
-      'Sayım — fakt580 ədəd',
-      'Sayım — fərq−20 ədəd',
+      'Tara növüBim (əd)',
+      'Sayım — fakt580 əd',
+      'Sayım — fərq−20 əd',
       'HaradanQuba Bağı',
       'Hara—',
       'Dəyər (kataloq qiyməti ilə)20 ₼',
@@ -145,7 +145,7 @@ test('I-14 .. I-17: a row opens «Tara qəbzi — {id}» with the backend value;
   await user.click(await rowOf('TA-004'));
   dialog = within(await screen.findByRole('dialog', { name: 'Tara qəbzi — TA-004' }));
   expect(pairs()).toEqual(
-    expect.arrayContaining(['Depozit150 ₼', 'Dəyər (kataloq qiyməti ilə)150 ₼', 'Say50 ədəd']),
+    expect.arrayContaining(['Depozit150 ₼', 'Dəyər (kataloq qiyməti ilə)150 ₼', 'Say50 əd']),
   );
   await user.click(dialog.getByRole('button', { name: 'Bağla' }));
   await user.click(await rowOf('TA-006'));
@@ -187,7 +187,7 @@ test('I-19: the journal filters survive a farm switch', async () => {
 
 test('I-20: a failed journal read shows an error with retry', async () => {
   server.use(
-    http.get(`${env.apiBaseUrl}/v1/tara/receipts`, () =>
+    http.get(`${env.apiBaseUrl}/v1/tara-moves`, () =>
       HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
     ),
   );
@@ -377,6 +377,6 @@ test('G-20: the journal refuses a farm outside the user scope', async () => {
   signInAs('operator@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
   await expect(
-    taraApi.receipts('f2', { q: '', kind: '', typeId: '', from: '', to: '', limit: 30 }),
+    taraApi.moves('f2', { q: '', kind: '', typeId: '', from: '', to: '' }, 1, 30),
   ).rejects.toMatchObject({ status: 403 });
 });

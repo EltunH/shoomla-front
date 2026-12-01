@@ -14,7 +14,11 @@ export { PartiesView } from './components/PartiesView';
 export { PartyFormDialog } from './components/PartyFormDialog';
 export { partyKeys } from './api/partiesApi';
 export { useCreatePartyMutation } from './api/usePartyMutations';
-export { usePartyNamesQuery, usePartyPickerQuery } from './api/usePartyPickerQuery';
+export {
+  partyNamesQuery,
+  usePartyNamesQuery,
+  usePartyPickerQuery,
+} from './api/usePartyPickerQuery';
 export { CatalogView } from './components/CatalogView';
 export { UsersView } from './components/UsersView';
 export { SettingsView } from './components/SettingsView';

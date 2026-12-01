@@ -13,6 +13,7 @@ import {
   useTaraSummaryQuery,
   useTaraTransfersQuery,
   useTaraTypesQuery,
+  useTaraUnitOf,
   type TaraTypeRow,
 } from '../api/taraApi';
 import { taraQty, taraRaw } from '../format';
@@ -61,9 +62,13 @@ function CardHead({
 const SUBHEAD = 'px-[18px] pt-[10px] pb-1 text-[10.5px] font-bold tracking-[.06em] text-muted';
 const ROW = 'flex items-center gap-[10px] border-t border-canvas px-[18px] py-[10px]';
 
+/** A pending read (BR-55) the backend does not serve yet: its 404 reads «—» or hides the block (owner Q494 a). */
+const isMissing = (error: unknown) => isApiError(error) && error.status === 404;
+
 /**
- * «Bağlararası köçürmə» (P:3021-3047, map `Materials Tara Logic.md` §7, AN-90): the nets per farm pair from the backend,
- * shown only with a row; «Qaytar» (writers, one farm, qR from the backend) opens the kocur return receipt (P:11478).
+ * «Bağlararası köçürmə» (P:3021-3047, map `Materials Tara Logic.md` §7, pending BR-55): the nets per farm pair from the
+ * backend, shown only with a row (a 404 hides it); «Qaytar» (writers, one farm, qR from the backend) opens the kocur
+ * return receipt (P:11478). The unit is the type's short (the types read).
  */
 function TransferBlock({
   farmId,
@@ -75,8 +80,10 @@ function TransferBlock({
   const id = useId();
   const { t } = useTranslation();
   const transfers = useTaraTransfersQuery(farmId);
-  const data = transfers.data;
-  if (!transfers.isError && !data?.inRows.length && !data?.outRows.length) return null;
+  const { isReady, unitOf } = useTaraUnitOf(farmId);
+  const data = isReady ? transfers.data : undefined;
+  const failed = transfers.isError && !isMissing(transfers.error);
+  if (!failed && !data?.inRows.length && !data?.outRows.length) return null;
   return (
     <section
       aria-labelledby={id}
@@ -88,7 +95,7 @@ function TransferBlock({
         title={t('materials.tara.blocks.transfer.title')}
         subtitle={t('materials.tara.blocks.transfer.subtitle')}
       />
-      {transfers.isError && (
+      {failed && (
         <div className="p-4">
           <ErrorState error={transfers.error} onRetry={() => void transfers.refetch()} />
         </div>
@@ -106,7 +113,7 @@ function TransferBlock({
                   </span>
                 </span>
                 <span className="flex-none text-[13px] font-bold text-info tnum">
-                  {taraQty(row.qtyMilli, row.unit)}
+                  {taraQty(row.qtyMilli, unitOf(row.typeId))}
                 </span>
                 {onReturn && returnMilli !== null && (
                   <button
@@ -146,7 +153,7 @@ function TransferBlock({
                   </span>
                 </span>
                 <span className="flex-none text-[13px] font-bold text-warning tnum">
-                  {taraQty(row.qtyMilli, row.unit)}
+                  {taraQty(row.qtyMilli, unitOf(row.typeId))}
                 </span>
               </li>
             ))}
@@ -346,7 +353,7 @@ export function TaraView({
   return (
     <>
       <p className="mb-3 text-badge text-subtle">{t('materials.tara.intro')}</p>
-      {summary.isError && (
+      {summary.isError && !isMissing(summary.error) && (
         <div className="mb-4">
           <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
         </div>
@@ -362,9 +369,12 @@ export function TaraView({
       {/* «Bağlararası köçürmə» (P:3021-3047) under the empty card (P:3015, gate G-2): «Bütün bağlar» is view only (owner OQ-2 c). */}
       <TransferBlock farmId={farmId} onReturn={canWrite && farmId ? onTransferReturn : undefined} />
       {/* «Balans — kimdə nə var» (P:3048-3072, map §8). */}
-      {(summary.data?.locationCount ?? 0) > 0 && (
+      {/* Without the pending summary (a 404) the block shows the balance rows it reads itself. */}
+      {((summary.data?.locationCount ?? 0) > 0 || isMissing(summary.error)) && (
         <TaraBalanceBlock
-          farmId={farmId} // «Bütün bağlar» is view only (owner OQ-2 c, gate B11d1 G-1).
+          farmId={farmId}
+          sums={summary.data}
+          // «Bütün bağlar» is view only (owner OQ-2 c, gate B11d1 G-1).
           onReturn={canWrite && farmId ? onReturn : undefined}
         />
       )}

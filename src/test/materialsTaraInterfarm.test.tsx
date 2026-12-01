@@ -59,9 +59,9 @@ test('B-1, B-6: Quba Bağı: the in and out lists; «Qaytar» opens the kocur re
   expect(await rows()).toEqual([
     TITLE,
     'BAŞQA BAĞDAN KÖÇÜRÜLÜB — BİZDƏDİR',
-    'Bim Şamaxı Bağı-dan köçürülüb 55 ədəd Qaytar',
+    'Bim Şamaxı Bağı-dan köçürülüb 55 əd Qaytar',
     'BİZİM TARA BAŞQA BAĞDADIR',
-    'Plastik yeşik Şamaxı Bağı-a köçürülüb 10 ədəd',
+    'Plastik yeşik Şamaxı Bağı-a köçürülüb 10 əd',
   ]);
   expect((await block()).queryByText(t('common.soon'))).toBeNull();
   const form = await openReturn(user, 'Bim');
@@ -103,7 +103,7 @@ test('B-7, B-10: a double click writes one return with typeIdTo and ret; the pai
     expect(await rows()).toEqual([
       TITLE,
       'BİZİM TARA BAŞQA BAĞDADIR',
-      'Plastik yeşik Şamaxı Bağı-a köçürülüb 10 ədəd',
+      'Plastik yeşik Şamaxı Bağı-a köçürülüb 10 əd',
     ]),
   );
   server.events.removeAllListeners();
@@ -114,9 +114,9 @@ test('B-2: Şamaxı Bağı: the yeşik held there with «Qaytar», the Bim at Qu
   expect(await rows()).toEqual([
     TITLE,
     'BAŞQA BAĞDAN KÖÇÜRÜLÜB — BİZDƏDİR',
-    'Plastik yeşik Quba Bağı-dan köçürülüb 10 ədəd Qaytar',
+    'Plastik yeşik Quba Bağı-dan köçürülüb 10 əd Qaytar',
     'BİZİM TARA BAŞQA BAĞDADIR',
-    'Bim Quba Bağı-a köçürülüb 55 ədəd',
+    'Bim Quba Bağı-a köçürülüb 55 əd',
   ]);
 });
 
@@ -132,14 +132,14 @@ test('B-4: «Bütün bağlar»: every held pair, no «Qaytar», no out list', as
   expect(await rows()).toEqual([
     TITLE,
     'BAŞQA BAĞDAN KÖÇÜRÜLÜB — BİZDƏDİR',
-    'Plastik yeşik Quba Bağı-dan köçürülüb 10 ədəd',
-    'Bim Şamaxı Bağı-dan köçürülüb 55 ədəd',
+    'Plastik yeşik Quba Bağı-dan köçürülüb 10 əd',
+    'Bim Şamaxı Bağı-dan köçürülüb 55 əd',
   ]);
 });
 
 test('B-5: a role that reads materials (Mühasib) sees the rows without «Qaytar»', async () => {
   await openTara('muhasib@shoomla.az', 'f1');
-  expect(await rows()).toContain('Bim Şamaxı Bağı-dan köçürülüb 55 ədəd');
+  expect(await rows()).toContain('Bim Şamaxı Bağı-dan köçürülüb 55 əd');
   expect((await block()).queryByRole('button', { name: 'Qaytar' })).toBeNull();
 });
 
@@ -185,14 +185,14 @@ test('B-8, B-9: a decimal net held below its balance returns qR, then stays with
     },
   ];
   const { user } = await openTara('sahib@shoomla.az', 'f2');
-  expect(await rows()).toContain('Taxta palet Quba Bağı-dan köçürülüb 3.5 ədəd Qaytar');
+  expect(await rows()).toContain('Taxta palet Quba Bağı-dan köçürülüb 3.5 əd Qaytar');
   const form = await openReturn(user, 'Taxta palet');
   expect(qty(form)).toHaveValue(1.5);
   await waitFor(() => expect(save(form)).toBeEnabled());
   await user.click(save(form));
   expect(await screen.findByText('TA-037 yazıldı')).toBeVisible();
   await waitFor(async () =>
-    expect(await rows()).toContain('Taxta palet Quba Bağı-dan köçürülüb 2 ədəd'),
+    expect(await rows()).toContain('Taxta palet Quba Bağı-dan köçürülüb 2 əd'),
   );
 });
 
@@ -211,7 +211,7 @@ test('B-11: a type change clears typeIdTo / ret: the receipt is a «Köçürmə�
   expect(move).toMatchObject({ kind: 'kocur', note: 'Qaytarma — Şamaxı Bağı-dan köçürülmüş tara' });
   expect(move?.ret).toBeFalsy();
   await waitFor(async () =>
-    expect(await rows()).toContain('Bim Şamaxı Bağı-dan köçürülüb 50 ədəd Qaytar'),
+    expect(await rows()).toContain('Bim Şamaxı Bağı-dan köçürülüb 50 əd Qaytar'),
   );
 });
 
@@ -251,7 +251,7 @@ test('B-17: English strings', async () => {
   }
 });
 
-test('R-1: tara figures print raw with a dot (P:11476-11587): the journal «1.5 ədəd», the balance place «6.5 ədəd»', async () => {
+test('R-1: tara figures print raw with a dot (P:11476-11587): the journal «1.5 əd», the balance place «6.5 ədəd»', async () => {
   const base = { depozit: null, who: 'Elçin Şəfa', createdAt: '2026-10-02T09:00:00', note: '' };
   db.taraMoves = [
     ...db.taraMoves,
@@ -271,7 +271,7 @@ test('R-1: tara figures print raw with a dot (P:11476-11587): the journal «1.5 
     (await screen.findByRole('heading', { name: 'Qəbz jurnalı' })).closest('section')!,
   );
   const row = (await journal.findByText('TA-035')).closest('tr')!;
-  expect(words(row)).toContain('1.5 ədəd');
+  expect(words(row)).toContain('1.5 əd');
   const balance = within(
     (await screen.findByRole('heading', { name: /Balans/ })).closest('section')!,
   );
@@ -298,7 +298,7 @@ test('G-1 a: «Qaytar» of an off holder type keeps and saves that type (P:11446
     ret: true,
   });
   await waitFor(async () =>
-    expect(await rows()).not.toContain('Plastik yeşik Quba Bağı-dan köçürülüb 10 ədəd Qaytar'),
+    expect(await rows()).not.toContain('Plastik yeşik Quba Bağı-dan köçürülüb 10 əd Qaytar'),
   );
 });
 

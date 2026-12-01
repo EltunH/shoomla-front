@@ -48,8 +48,10 @@ test('I-1 .. I-3, I-7 .. I-9: the block, its sums, rows in order with tags, ages
   expect(plain(card.getByText(/^Bizdə /).textContent)).toBe('Bizdə 684 · Kənarda 48 — 3 tərəfdə');
   await card.findAllByRole('listitem');
   const list = await placeRows();
+  // BW8h5: the places in the backend's order (by type name, the store first, then the parties by name; H5-1).
   expect(list.map(text)).toEqual([
     expect.stringMatching(/^Quba Bağıbağ.*684 ədəd · 3 növ$/),
+    expect.stringMatching(/^Aaf Meyvə MMCtərəf20 gündür kənarda5 ədəd · 1 növ$/),
     expect.stringMatching(
       new RegExp(
         `^Bakı Marketləri ASCtərəf${daysSince('2026-08-05')} gündür kənarda · açıq depozit 90 ₼35 ədəd · 1 növ$`,
@@ -60,11 +62,10 @@ test('I-1 .. I-3, I-7 .. I-9: the block, its sums, rows in order with tags, ages
         `^Fermer Kooperativitərəf${daysSince('2026-08-12')} gündür kənarda8 ədəd · 1 növ$`,
       ),
     ),
-    expect.stringMatching(/^Aaf Meyvə MMCtərəf20 gündür kənarda5 ədəd · 1 növ$/),
   ]);
   // Over 30 days: the warn background; 20 days: none (P:11567).
-  expect(within(list[1]!).getByRole('button')).toHaveClass('bg-warning-faint');
-  expect(within(list[3]!).getByRole('button')).not.toHaveClass('bg-warning-faint');
+  expect(within(list[2]!).getByRole('button')).toHaveClass('bg-warning-faint');
+  expect(within(list[1]!).getByRole('button')).not.toHaveClass('bg-warning-faint');
 });
 
 test('I-4 .. I-6: the type filter and the place search narrow the rows, not the sums', async () => {
@@ -73,9 +74,10 @@ test('I-4 .. I-6: the type filter and the place search narrow the rows, not the 
   await card.findAllByRole('listitem');
   await user.selectOptions(card.getByRole('combobox', { name: 'Növ — hamısı' }), 'Plastik yeşik');
   const list = await placeRows();
+  // BW8h5: the type's unit by its short (`unitId`).
   expect(list.map(text)).toEqual([
-    expect.stringMatching(/^Quba Bağıbağ43 ədəd$/),
-    expect.stringMatching(/^Bakı Marketləri ASCtərəf.*35 ədəd$/),
+    expect.stringMatching(/^Quba Bağıbağ43 əd$/),
+    expect.stringMatching(/^Bakı Marketləri ASCtərəf.*35 əd$/),
   ]);
   expect(plain(card.getByText(/^Bizdə /).textContent)).toBe('Bizdə 684 · Kənarda 48 — 3 tərəfdə');
   await user.selectOptions(card.getByRole('combobox', { name: 'Növ — hamısı' }), '');
@@ -117,14 +119,15 @@ test('I-13: more than four batches → the first four and «+ daha n partiya»',
   expect(dialog.getByText('+ daha 1 partiya (qəbz jurnalında)')).toBeVisible();
 });
 
-test('I-11: the orchard row lists its types by quantity, no «Qaytar»', async () => {
+test('I-11: the orchard row lists its types as the backend sends them, no «Qaytar»', async () => {
   const { user } = await openTara();
   await user.click(await (await balance()).findByRole('button', { name: /^Quba Bağı/ }));
   const dialog = within(await screen.findByRole('dialog', { name: /Quba Bağı/ }));
+  // BW8h5: by type name (the backend order) and the unit short.
   expect(dialog.getAllByRole('listitem').map(text)).toEqual([
-    'Bim630 ədəd',
-    'Plastik yeşik43 ədəd',
-    'Taxta palet11 ədəd',
+    'Bim630 əd',
+    'Plastik yeşik43 əd',
+    'Taxta palet11 əd',
   ]);
   expect(dialog.queryByRole('button', { name: 'Qaytar' })).toBeNull();
 });

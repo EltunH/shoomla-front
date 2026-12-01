@@ -68,7 +68,7 @@ const kassa = async () => (await financeApi.cash('f1')).farms[0]!.balance;
 const depositRows = async () =>
   (await financeApi.cashbook('f1', { q: 'Tara depoziti', kind: null })).items;
 const openDeposit = async () =>
-  (await taraApi.balances('f1')).rows.find((row) => row.label === PARTY)?.deposit ?? null;
+  (await taraApi.balances('f1', null)).find((row) => row.partyName === PARTY)?.deposit ?? null;
 
 test('T-19: gonder with a deposit of 20 ₼: «Qəbul edən» from the kassa-in persons, the kassa takes 20 ₼ in', async () => {
   const { user, form } = await openForm();

@@ -100,27 +100,31 @@ const ageOf = (iso: string | null) => {
 const labelOf = (loc: TaraLocation) =>
   loc.startsWith('f:') ? farmName(loc.slice(2)) : loc.slice(2);
 
+/** The registry party a tara place `p:{name}` names in the type's farm (switched-off ones too), else a stand-in id. */
+const partyOf = (loc: TaraLocation, farmId: string) => {
+  const name = loc.slice(2);
+  const party = db.parties.find((item) => item.farmId === farmId && item.name === name);
+  return { id: party?.id ?? `party:${name}`, name };
+};
+
 /**
- * The balance places of the farms in scope (P:11513-11574): farm stores, then parties by their own share; per type the
- * quantity, the party age (oldest in-scope batch, else the last send) and the FIFO batches.
+ * The balance places of the farms in scope (P:11513-11574): farm stores and parties by their own share, each with its
+ * types (the party age: the oldest in-scope batch, else the last send; the FIFO batches) and the place figures the app
+ * shows but does not compute: the total, the oldest age, the warning (`cfgTaraDays`), the open deposit, the owning farms.
  */
-function balanceRows(farmIds: string[], money: boolean, isAllFarms: boolean) {
+function placeFigures(farmIds: string[]) {
   const calc = taraCalc(db.taraMoves, db.taraTypes);
   const types = db.taraTypes.filter((type) => farmIds.includes(type.farmId));
+  const days = taraDays(farmIds);
   const qtyAt = (loc: TaraLocation, typeId: string) =>
     loc.startsWith('f:') ? calc.balanceOf(loc, typeId) : calc.ownAt(loc, typeId, farmIds);
-  const farms = farmIds
-    .map((farm): TaraLocation => `f:${farm}`)
-    .filter((loc) => types.some((type) => Math.abs(qtyAt(loc, type.id)) > 4));
-  const parties = calc.parties.filter((loc) =>
-    types.some((type) => Math.abs(qtyAt(loc, type.id)) > 4),
-  );
-  const listed = types.filter((type) =>
-    [...farms, ...parties].some((loc) => Math.abs(qtyAt(loc, type.id)) > 4),
-  );
-  const build = (loc: TaraLocation) => {
+  const locations: TaraLocation[] = [
+    ...farmIds.map((farm): TaraLocation => `f:${farm}`),
+    ...calc.parties,
+  ];
+  const places = locations.map((loc) => {
     const isParty = loc.startsWith('p:');
-    const items = listed
+    const items = types
       .map((type) => {
         const qtyMilli = qtyAt(loc, type.id);
         const batches = isParty ? calc.batchesAt(loc, type.id, farmIds) : [];
@@ -130,85 +134,104 @@ function balanceRows(farmIds: string[], money: boolean, isAllFarms: boolean) {
             : null;
         return {
           typeId: type.id,
-          name: type.name,
-          unit: type.unit,
           qtyMilli,
           ageDays: age,
-          isWarn: (age ?? 0) > taraDays(farmIds),
+          isWarn: (age ?? 0) > days,
           batchCount: batches.length,
           batches: batches.map((batch) => ({ ...batch, ageDays: ageOf(batch.date) })),
         };
       })
-      .filter((item) => Math.abs(item.qtyMilli) > 4)
-      .toSorted((a, b) => b.qtyMilli - a.qtyMilli);
+      .filter((item) => Math.abs(item.qtyMilli) > 4);
     const ages = items.map((item) => item.ageDays).filter((age): age is number => age !== null);
     const oldest = ages.length ? Math.max(...ages) : null;
-    const deposit = isParty ? calc.depositAt(loc, farmIds) : 0;
     return {
-      location: loc,
-      label: labelOf(loc),
-      kind: isParty ? ('PARTY' as const) : ('FARM' as const),
-      // «Bütün bağlar»: the farms owning tara at a party (`_tSrc`, P:11455).
-      sourceFarms:
-        isAllFarms && isParty
-          ? farmIds
-              .filter((farm) => listed.some((type) => calc.ownAt(loc, type.id, [farm]) > 4))
-              .map(farmName)
-          : [],
+      loc,
+      isParty,
+      totalMilli: items.reduce((sum, item) => sum + item.qtyMilli, 0),
       ageDays: oldest,
       ageTypeCount: ages.length,
-      isWarn: (oldest ?? 0) > taraDays(farmIds),
-      // R-63: no money for a role without finance read (owner Q88 a).
-      deposit: money && deposit > 0 ? deposit : null,
-      totalMilli: items.reduce((sum, item) => sum + item.qtyMilli, 0),
+      isWarn: (oldest ?? 0) > days,
+      deposit: isParty ? calc.depositAt(loc, farmIds) : 0,
+      // «Bütün bağlar»: the farms owning tara at a party (`_tSrc`, P:11455).
+      sourceFarms: farmIds
+        .filter((farm) => types.some((type) => calc.ownAt(loc, type.id, [farm]) > 4))
+        .map(farmName),
       items,
     };
-  };
-  const byLabel = (a: TaraLocation, b: TaraLocation) => labelOf(a).localeCompare(labelOf(b), 'az');
-  const farmRows = farms.toSorted(byLabel).map(build);
-  const partyRows = parties
-    .toSorted(byLabel)
-    .map(build)
-    .toSorted((a, b) => b.totalMilli - a.totalMilli);
-  return {
-    // The type filter lists the types in the types table order (P:11531, P:11571, gate B11b G-2).
-    types: listed.map((type) => ({ typeId: type.id, name: type.name })),
-    inFarmMilli: farmRows.reduce((sum, row) => sum + row.totalMilli, 0),
-    outsideMilli: partyRows.reduce((sum, row) => sum + row.totalMilli, 0),
-    partyCount: partyRows.length,
-    rows: [...farmRows, ...partyRows],
-  };
+  });
+  return new Map(
+    places.filter((place) => place.items.length > 0).map((place) => [place.loc, place]),
+  );
 }
 
-/** «{type} — harada nə qədər» (P:11494-11507): every in-scope store and party with that type; the own store at 0 stays. */
-function typePlaces(typeId: string, farmIds: string[], isAllFarms: boolean) {
-  const calc = taraCalc(db.taraMoves, db.taraTypes);
-  // A store with no receipt at all is not a balance location (P:11497, gate B11b G-14).
-  const farms = farmIds
-    .map((farm): TaraLocation => `f:${farm}`)
-    .filter((loc) => calc.locations.has(loc));
-  const rows = [...farms, ...calc.parties]
-    .map((loc) => {
-      const isParty = loc.startsWith('p:');
-      const qtyMilli = isParty ? calc.ownAt(loc, typeId, farmIds) : calc.balanceOf(loc, typeId);
-      const batches = isParty ? calc.batchesAt(loc, typeId, farmIds) : [];
-      const age = isParty && qtyMilli > 4 ? ageOf(batches[0]?.date ?? null) : null;
-      return {
-        location: loc,
-        label: labelOf(loc),
-        kind: isParty ? ('PARTY' as const) : ('FARM' as const),
-        sourceFarms:
-          isAllFarms && isParty
-            ? farmIds.filter((farm) => calc.ownAt(loc, typeId, [farm]) > 4).map(farmName)
-            : [],
-        ageDays: age,
-        isWarn: (age ?? 0) > taraDays(farmIds),
-        qtyMilli,
-      };
-    })
-    .filter((row) => Math.abs(row.qtyMilli) > 4 || (!isAllFarms && row.kind === 'FARM'))
-    .toSorted((a, b) => (a.kind === b.kind ? b.qtyMilli - a.qtyMilli : a.kind === 'FARM' ? -1 : 1));
-  return { totalMilli: rows.reduce((sum, row) => sum + row.qtyMilli, 0), rows };
+/**
+ * `GET /v1/tara/balances` (openapi `TaraBalanceResponseDTO`, BW8h5): one row per type and place, by type name, the
+ * store first, then the parties by name; zero balances left out. The row extras carry what the backend lacks: BR-55
+ * `placeTotalMilli`, BR-52 the ages and batches, BR-50 `deposit` (money roles, R-63), BR-05 `farmId` and `sourceFarms`
+ * on `farmId=all`.
+ */
+function balanceRows(
+  farmIds: string[],
+  money: boolean,
+  isAllFarms: boolean,
+  typeId: string | null,
+) {
+  const places = placeFigures(farmIds);
+  const byLabel = (a: TaraLocation, b: TaraLocation) => labelOf(a).localeCompare(labelOf(b), 'az');
+  const parties = [...places.values()]
+    .filter((place) => place.isParty)
+    .map((place) => place.loc)
+    .toSorted(byLabel);
+  return db.taraTypes
+    .filter((type) => farmIds.includes(type.farmId) && (!typeId || type.id === typeId))
+    .toSorted((a, b) => a.name.localeCompare(b.name, 'az') || a.id.localeCompare(b.id))
+    .flatMap((type) =>
+      [`f:${type.farmId}` as TaraLocation, ...parties].flatMap((loc) => {
+        const place = places.get(loc);
+        const item = place?.items.find((entry) => entry.typeId === type.id);
+        if (!place || !item) return [];
+        const party = place.isParty ? partyOf(loc, type.farmId) : null;
+        return [
+          {
+            typeId: type.id,
+            typeName: type.name,
+            unitId: unitIdOf(type.unit),
+            partyId: party?.id ?? null,
+            partyName: party?.name ?? null,
+            balanceMilli: item.qtyMilli,
+            ...(isAllFarms ? { farmId: type.farmId } : {}),
+            placeTotalMilli: place.totalMilli,
+            ...(place.isParty
+              ? {
+                  ageDays: item.ageDays,
+                  isWarn: item.isWarn,
+                  batchCount: item.batchCount,
+                  batches: item.batches,
+                  placeAgeDays: place.ageDays,
+                  placeAgeTypeCount: place.ageTypeCount,
+                  placeIsWarn: place.isWarn,
+                  ...(money ? { deposit: place.deposit > 0 ? place.deposit : null } : {}),
+                  ...(isAllFarms ? { sourceFarms: place.sourceFarms } : {}),
+                }
+              : {}),
+          },
+        ];
+      }),
+    );
+}
+
+/** The BR-55 totals of the balance block (P:11513-11516): in the stores, at the parties, and how many parties. */
+function balanceTotals(farmIds: string[]) {
+  const places = [...placeFigures(farmIds).values()];
+  const sum = (isParty: boolean) =>
+    places
+      .filter((place) => place.isParty === isParty)
+      .reduce((total, place) => total + place.totalMilli, 0);
+  return {
+    inFarmMilli: sum(false),
+    outsideMilli: sum(true),
+    partyCount: places.filter((place) => place.isParty).length,
+  };
 }
 
 /**
@@ -255,7 +278,7 @@ function transfers(farmIds: readonly string[], activeFarm: string | null) {
           typeId: pair.tHold,
           typeIdTo: pair.tOwn,
           name: typeOf(pair.tHold)?.name ?? '—',
-          unit: typeOf(pair.tHold)?.unit ?? 'ədəd',
+          unitId: unitIdOf(typeOf(pair.tHold)?.unit ?? 'ədəd'),
           qtyMilli: pair.qtyMilli,
           ownerFarmId: pair.owner,
           ownerLabel: farmName(pair.owner),
@@ -267,8 +290,9 @@ function transfers(farmIds: readonly string[], activeFarm: string | null) {
       .filter((pair) => activeFarm !== null && pair.owner === activeFarm)
       .map((pair) => ({
         key: pair.key,
+        typeId: pair.tOwn,
         name: typeOf(pair.tOwn)?.name ?? '—',
-        unit: typeOf(pair.tOwn)?.unit ?? 'ədəd',
+        unitId: unitIdOf(typeOf(pair.tOwn)?.unit ?? 'ədəd'),
         qtyMilli: pair.qtyMilli,
         holderLabel: farmName(pair.holder),
       })),
@@ -306,83 +330,121 @@ const scopeOf = (request: Request) => {
   return scope.length ? scope : FARMS.map((farm) => farm.id);
 };
 
-/** A journal row (P:11585-11588); money only for a role with money (R-63, owner Q88 a). */
-function receiptRow(move: TaraMove, money: boolean) {
+/** The backend kind of a stored receipt (D-h6); «qaldı» has none yet: `LEFT` is the pending kind of BR-51. */
+const WIRE_KIND = {
+  alis: 'PURCHASE',
+  gonder: 'SHIP',
+  qayit: 'RETURN',
+  satis: 'SALE',
+  qaldi: 'LEFT',
+  itki: 'LOSS',
+  kocur: 'TRANSFER',
+  sayim: 'COUNT',
+} as const;
+const wireKind = (move: TaraMove) => (move.opening ? 'OPENING' : WIRE_KIND[move.kind]);
+
+/**
+ * A journal row as `TaraMoveResponseDTO` (BW8h5): the receipt's farm (its type's), the party by its registry id, the
+ * receiving farm of a transfer (or of a return into another farm, owner Q91 a), the note as `reason`; the money keys
+ * only for a role with money (R-63, owner Q88 a; a purchase's price and amount at the type price). Extras: BR-55
+ * `partyName` and `ret` (a transfer back, P:11586), BR-50 `deposit`.
+ */
+function moveDto(move: TaraMove, money: boolean) {
   const type = db.taraTypes.find((item) => item.id === move.typeId);
+  const farmId = type?.farmId ?? farmOf(move.from) ?? farmOf(move.to) ?? '';
+  const partySide = [move.from, move.to].find((loc) => loc?.startsWith('p:')) ?? null;
+  const toFarm = farmOf(move.to);
+  const kind = wireKind(move);
+  const price = kind === 'PURCHASE' ? (type?.price ?? null) : null;
   return {
     id: move.id,
-    date: move.date,
-    kind: move.kind,
-    ret: !!move.ret,
+    createdAt: move.createdAt,
+    updatedAt: move.createdAt,
+    farmId,
+    docNo: move.id,
+    businessDate: move.date,
+    kind,
     typeId: move.typeId,
-    typeName: type?.name ?? null,
-    unit: type?.unit ?? 'ədəd',
-    qtyMilli: move.qtyMilli,
+    quantityMilli: move.qtyMilli,
     // A count without its figure reads «—» (P:11587, gate B11c G-13).
-    totalMilli: move.kind === 'sayim' ? (move.totalMilli ?? null) : null,
-    fromLabel: move.from ? labelOf(move.from) : null,
-    toLabel: move.to ? labelOf(move.to) : null,
-    deposit: money && move.depozit ? move.depozit : null,
-    note: move.note,
+    countedMilli: move.kind === 'sayim' ? (move.totalMilli ?? null) : null,
+    partyId: partySide ? partyOf(partySide, farmId).id : null,
+    toFarmId: toFarm && toFarm !== farmId ? toFarm : null,
+    toTypeId: move.typeIdTo ?? null,
+    reason: move.note || null,
+    isRetro: false,
+    ...(money
+      ? {
+          unitPrice: price,
+          amount: price ? Math.round((move.qtyMilli * price) / 1000) : null,
+          payMethod: null,
+          dueDate: null,
+          assignedById: null,
+          paidById: null,
+          paidByUser: false,
+        }
+      : {}),
+    partyName: partySide ? partySide.slice(2) : null,
+    ...(money ? { deposit: move.depozit || null } : {}),
+    ret: !!move.ret,
   };
 }
 
 /**
  * «Qəbz jurnalı» (P:11575-11589): newest first; an active farm keeps the receipts with it on a side and those with no
- * farm side; kind, type (`typeId` or `typeIdTo`), date range (inclusive) and text filters; the first `limit` rows.
+ * farm side; kind (the backend enum), type (`typeId` or `typeIdTo`), date range (inclusive) and the pending text search
+ * `q` (BR-55, owner Q546 b).
  */
-function receiptRows(request: Request, farmIds: string[], money: boolean) {
+function moveRows(request: Request, farmIds: string[], money: boolean) {
   const query = new URL(request.url).searchParams;
   const kind = query.get('kind') ?? '';
   const typeId = query.get('typeId') ?? '';
   const from = query.get('from') ?? '';
   const to = query.get('to') ?? '';
   const text = fold((query.get('q') ?? '').trim());
-  const limit = Math.max(1, Number(query.get('limit') ?? 30));
   const scope = scopeOf(request);
-  const matched = db.taraMoves
-    .toSorted(
-      (a, b) => b.date.localeCompare(a.date) || Number(b.id.slice(3)) - Number(a.id.slice(3)),
-    )
-    // An active farm keeps the receipts with it on a side; a receipt without an orchard side shows in every farm
-    // (P:11578-11579), but only to a user who may read its type's farm (gate B11c G-10, G-19).
-    .filter((move) => {
-      const sides = farmSides(move).map((loc) => loc.slice(2));
-      return sides.length
-        ? sides.some((farm) => farmIds.includes(farm))
-        : receiptFarms(move).some((farm) => scope.includes(farm));
-    })
-    .filter((move) => !kind || move.kind === kind)
-    .filter((move) => !typeId || move.typeId === typeId || move.typeIdTo === typeId)
-    .filter((move) => (!from || move.date >= from) && (!to || move.date <= to))
-    .filter((move) => {
-      if (!text) return true;
-      const type = db.taraTypes.find((item) => item.id === move.typeId)?.name ?? '';
-      const hay = [
-        move.id,
-        type,
-        KIND_LABELS[move.kind],
-        move.note,
-        move.from ? labelOf(move.from) : '',
-        move.to ? labelOf(move.to) : '',
-      ].join(' ');
-      return fold(hay).includes(text);
-    });
-  return {
-    // Every receipt the user may read, of every farm in scope (P:11757).
-    total: db.taraMoves.filter((move) => receiptFarms(move).some((farm) => scope.includes(farm)))
-      .length,
-    matched: matched.length,
-    rows: matched.slice(0, limit).map((move) => receiptRow(move, money)),
-  };
+  return (
+    db.taraMoves
+      .toSorted(
+        (a, b) => b.date.localeCompare(a.date) || Number(b.id.slice(3)) - Number(a.id.slice(3)),
+      )
+      // An active farm keeps the receipts with it on a side; a receipt without an orchard side shows in every farm
+      // (P:11578-11579), but only to a user who may read its type's farm (gate B11c G-10, G-19).
+      .filter((move) => {
+        const sides = farmSides(move).map((loc) => loc.slice(2));
+        return sides.length
+          ? sides.some((farm) => farmIds.includes(farm))
+          : receiptFarms(move).some((farm) => scope.includes(farm));
+      })
+      .filter((move) => !kind || wireKind(move) === kind)
+      .filter((move) => !typeId || move.typeId === typeId || move.typeIdTo === typeId)
+      .filter((move) => (!from || move.date >= from) && (!to || move.date <= to))
+      .filter((move) => {
+        if (!text) return true;
+        const type = db.taraTypes.find((item) => item.id === move.typeId)?.name ?? '';
+        const hay = [
+          move.id,
+          type,
+          KIND_LABELS[move.kind],
+          move.note,
+          move.from ? labelOf(move.from) : '',
+          move.to ? labelOf(move.to) : '',
+        ].join(' ');
+        return fold(hay).includes(text);
+      })
+      .map((move) => moveDto(move, money))
+  );
 }
 
-/** «Tara qəbzi — {id}» (P:11590-11609): the row, its value at the type's price and the money record it needs. */
+/**
+ * «Tara qəbzi — {docNo}» (P:11590-11609, pending BR-55): the journal row, its value at the type's price, the money
+ * record it needs and who wrote it.
+ */
 function receiptDetail(move: TaraMove, money: boolean) {
   const type = db.taraTypes.find((item) => item.id === move.typeId);
   const value = type?.price ? Math.round((Math.abs(move.qtyMilli) * type.price) / 1000) : 0;
   return {
-    ...receiptRow(move, money),
+    ...moveDto(move, money),
     value: money && value > 0 ? value : null,
     // The income whose note names a qaldı receipt «({id})» (P:11600-11606); satış writes none (owner Q453 b).
     moneyRecord:
@@ -399,7 +461,6 @@ function receiptDetail(move: TaraMove, money: boolean) {
           }
         : null,
     who: move.who,
-    createdAt: move.createdAt,
   };
 }
 
@@ -1010,6 +1071,7 @@ function writeOpening(request: Request, type: TaraType, quantityMilli: number) {
       to: null,
       depozit: null,
       note: 'İlkin qalıq',
+      opening: true,
       who: userFromRequest(request)?.name ?? '',
       createdAt: new Date().toISOString(),
     },
@@ -1035,7 +1097,9 @@ export const taraHandlers = [
   http.get(`${v1}/tara/summary`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
-    return ok({ locationCount: locationCount(farmsOf(request).map((farm) => farm.id)) });
+    const farmIds = farmsOf(request).map((farm) => farm.id);
+    // Pending BR-55: the location count of the empty card and the totals of the balance block.
+    return ok({ locationCount: locationCount(farmIds), ...balanceTotals(farmIds) });
   }),
 
   http.get(`${v1}/tara/transfers`, async ({ request }) => {
@@ -1049,35 +1113,23 @@ export const taraHandlers = [
     );
   }),
 
+  // openapi `GET /v1/tara/balances` (BW8h5): paged flat rows; `typeId` narrows to one type («harada nə qədər»).
   http.get(`${v1}/tara/balances`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
-    const isAllFarms = !askedFarmId(request);
-    return ok(
+    return paged(
       balanceRows(
         farmsOf(request).map((farm) => farm.id),
         seesMoney(request),
-        isAllFarms,
+        !askedFarmId(request),
+        new URL(request.url).searchParams.get('typeId'),
       ),
+      request,
     );
   }),
 
-  http.get(`${v1}/tara/types/:id/places`, async ({ request, params }) => {
-    const denied = await guard(request, READERS);
-    if (denied) return denied;
-    const type = db.taraTypes.find((item) => item.id === params.id);
-    if (!type) return apiError(404, 'NOT_FOUND', 'Tara type not found');
-    const isAllFarms = !askedFarmId(request);
-    return ok(
-      typePlaces(
-        type.id,
-        farmsOf(request).map((farm) => farm.id),
-        isAllFarms,
-      ),
-    );
-  }),
-
-  http.get(`${v1}/tara/receipts`, async ({ request }) => {
+  // openapi `GET /v1/tara-moves` (BW8h5): the journal, one page.
+  http.get(`${v1}/tara-moves`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
     // A farm outside the user scope is refused (gate B11c G-20).
@@ -1085,12 +1137,13 @@ export const taraHandlers = [
     if (asked && !scopeOf(request).includes(asked)) {
       return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
     }
-    return ok(
-      receiptRows(
+    return paged(
+      moveRows(
         request,
         farmsOf(request).map((farm) => farm.id),
         seesMoney(request),
       ),
+      request,
     );
   }),
 

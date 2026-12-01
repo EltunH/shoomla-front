@@ -3536,7 +3536,8 @@
         "qaldi": "Onlarda qaldı",
         "itki": "İtki",
         "kocur": "Köçürmə",
-        "sayim": "Sayım"
+        "sayim": "Sayım",
+        "ilkin": "İlkin qalıq"
       },
       "journal": {
         "counter": "{{shown}} / {{total}} qəbz",
@@ -3548,6 +3549,7 @@
         "clear": "Filtri təmizlə",
         "none": "Qəbz yoxdur.",
         "noMatch": "Filtrə uyğun qəbz tapılmadı.",
+        "searchRefused": "Mətnlə axtarış hələ serverdə yoxdur — axtarışı təmizləyin; növ, tara və tarix süzgəcləri işləyir.",
         "return": "Qaytarma",
         "columns": {
           "doc": "SƏNƏD",

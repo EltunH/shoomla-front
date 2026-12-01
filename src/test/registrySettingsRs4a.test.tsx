@@ -384,12 +384,13 @@ describe('RS4a mock backend (AN-269 .. AN-272)', () => {
     // Tara: a party row older than the setting is flagged.
     FARM_SETTINGS.f1!.taraWarnDays = 1;
     const tara = await api('sahib@shoomla.az', '/tara/balances?farmId=f1');
-    const rows = (
-      tara.json.data as unknown as {
-        rows: { kind: string; ageDays: number | null; isWarn: boolean }[];
-      }
-    ).rows;
-    const aged = rows.filter((row) => row.kind === 'PARTY' && (row.ageDays ?? 0) > 1);
+    // BW8h5: flat `TaraBalanceResponseDTO` rows; a party row carries the BR-52 age extras.
+    const rows = tara.json.data as unknown as {
+      partyId: string | null;
+      ageDays?: number | null;
+      isWarn?: boolean;
+    }[];
+    const aged = rows.filter((row) => row.partyId !== null && (row.ageDays ?? 0) > 1);
     expect(aged.length).toBeGreaterThan(0);
     expect(aged.every((row) => row.isWarn)).toBe(true);
   });

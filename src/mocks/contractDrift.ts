@@ -534,17 +534,32 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'pending',
     note: 'the duplicate name and the similar inventory material warning of the tara type form (BW8h4, AN-90, owner Q252 a: a warning, no reason); a failed or slow preview shows no warning and the save goes on (the backend refuses a duplicate with 422 3.10.5-unique): BR-08',
   },
-  // BW8h: materials / tara
-  { op: 'GET /v1/tara/receipts', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
-  { op: 'GET /v1/tara/receipts/{id}', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
-  { op: 'GET /v1/tara/summary', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
-  { op: 'GET /v1/tara/transfers', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
   {
-    op: 'GET /v1/tara/types/{id}/places',
-    kind: 'route',
-    slice: 'BW8h',
-    note: 'not in the contract',
+    op: 'GET /v1/tara-moves',
+    key: 'q',
+    kind: 'query',
+    slice: 'pending',
+    note: 'the tara journal text search «axtar: №, növ, tərəf, qeyd…» (BW8h5, P:11582, owner Q546 re-decided b): the real backend refuses it by name and the journal says so: BR-55',
   },
+  {
+    op: 'GET /v1/tara/receipts/{id}',
+    kind: 'route',
+    slice: 'pending',
+    note: '«Tara qəbzi — {docNo}» by the move id: the writer, the value at the type price and the «qaldı» income link (BW8h5, AN-90); a 404 shows the detail from the journal row with «—» for those: BR-55',
+  },
+  {
+    op: 'GET /v1/tara/summary',
+    kind: 'route',
+    slice: 'pending',
+    note: 'the balance totals «Bizdə · Kənarda — N tərəfdə» and the location count of the empty card (BW8h5, AN-90); a 404 reads «—» and the balance block still renders: BR-55',
+  },
+  {
+    op: 'GET /v1/tara/transfers',
+    kind: 'route',
+    slice: 'pending',
+    note: '«Bağlararası köçürmə»: the net per farm pair and its «Qaytar» (BW8h5, AN-90); a 404 hides the block: BR-55',
+  },
+  // BW8h: materials / tara
   { op: 'POST /v1/tara/counts', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
   { op: 'POST /v1/tara/counts/preview', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
   {

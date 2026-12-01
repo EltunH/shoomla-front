@@ -1,0 +1,103 @@
+== width 390 ==
+Quba transfers: ["Bim Şamaxı Bağı-dan köçürülüb 55 əd Qaytar","Plastik yeşik Şamaxı Bağı-a köçürülüb 10 əd"]
+Quba balance sum: "Bizdə 684 · Kənarda 48 — 3 tərəfdə"
+Quba balance places: ["Quba Bağı bağ 684 ədəd · 3 növ","Aaf Meyvə MMC tərəf 20 gündür kənarda 5 ədəd · 1 növ","Bakı Marketləri ASC tərəf 118 gündür kənarda · açıq depozit 90 ₼ 35 ədəd · 1 növ","Fermer Kooperativi tərəf 111 gündür kənarda 8 ədəd · 1 növ"]
+Quba journal counter: "20 / 34 qəbz"
+Quba journal first rows: ["TA-015 01.12.2026 Göndərmə Plastik yeşik 5 əd Quba Bağı → Bakı Marketləri ASC —","TA-020 27.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-019 23.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-018 19.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —"]
+Quba overflow: false
+Quba open calls: ["GET /v1/tara/transfers ?farmId=f1","GET /v1/tara-types ?farmId=f1&page=1&limit=100","GET /v1/tara-moves ?farmId=f1&page=1&limit=30","GET /v1/tara-moves ?farmId=all&page=1&limit=1","GET /v1/tara/summary ?farmId=f1","GET /v1/tara/balances ?farmId=f1&page=1&limit=100"]
+Quba open bad: []
+filter Plastik yeşik places: ["Quba Bağı bağ 43 əd","Bakı Marketləri ASC tərəf 118 gündür kənarda · açıq depozit 90 ₼ 35 əd"]
+Bakı detail: {"title":"Bakı Marketləri ASC tərəf","rows":["Plastik yeşik ən köhnəsi 118 gün · 2 partiya 35 əd Qaytar 30 əd 05.08.2026 — 118 gündür kənarda 5 əd 01.12.2026 — bu gün gedib"]}
+Bakı detail overflow: false
+Quba store detail: {"title":"Quba Bağı bağ","rows":["Bim 630 əd","Plastik yeşik 43 əd","Taxta palet 11 əd"]}
+H5-1 detail calls: []
+H5-1 detail bad: []
+Plastik yeşik places: {"title":"Plastik yeşik — harada nə qədər","rows":["Quba Bağı bağ 43 əd","Bakı Marketləri ASC tərəf 118 gündür kənarda 35 əd"],"sum":"cəmi 78 əd · 2 yer — Quba Bağı-nın tarası"}
+Köhnə səbət places: {"title":"Köhnə səbət — harada nə qədər","rows":["Quba Bağı bağ 0 əd"],"sum":"cəmi 0 əd · 1 yer — Quba Bağı-nın tarası"}
+H5-6 calls: ["GET /v1/tara/balances ?farmId=f1&typeId=tt-f1-box&page=1&limit=100","GET /v1/tara/balances ?farmId=f1&typeId=tt-f1-basket&page=1&limit=100"]
+H5-6 bad: []
+kind Göndərmə: {"counter":"8 / 34 qəbz","rows":["TA-015 01.12.2026 Göndərmə Plastik yeşik 5 əd Quba Bağı → Bakı Marketləri ASC —","TA-020 27.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-019 23.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-018 19.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-017 15.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-016 11.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-005 12.08.2026 Göndərmə Taxta palet 9 əd Quba Bağı → Fermer Kooperativi —","TA-004 05.08.2026 Göndərmə Plastik yeşik 50 əd Quba Bağı → Bakı Marketləri ASC 150 ₼"]}
+kind + type + dates: {"counter":"1 / 34 qəbz","rows":["TA-004 05.08.2026 Göndərmə Plastik yeşik 50 əd Quba Bağı → Bakı Marketləri ASC 150 ₼"]}
+search Bakı: {"counter":"3 / 34 qəbz","rows":["TA-015 01.12.2026 Göndərmə Plastik yeşik 5 əd Quba Bağı → Bakı Marketləri ASC —","TA-007 25.08.2026 Qayıtma Plastik yeşik 20 əd Bakı Marketləri ASC → Quba Bağı 60 ₼","TA-004 05.08.2026 Göndərmə Plastik yeşik 50 əd Quba Bağı → Bakı Marketləri ASC 150 ₼"]}
+kind İlkin qalıq: {"counter":"0 / 34 qəbz","empty":"Filtrə uyğun qəbz tapılmadı."}
+journal overflow: false
+H5-10..13 calls: ["GET /v1/tara-moves ?farmId=f1&kind=SHIP&page=1&limit=30","GET /v1/tara-moves ?farmId=f1&kind=SHIP&typeId=tt-f1-box&page=1&limit=30","GET /v1/tara-moves ?farmId=f1&kind=SHIP&typeId=tt-f1-box&from=2026-08-01&page=1&limit=30","GET /v1/tara-moves ?farmId=f1&kind=SHIP&typeId=tt-f1-box&from=2026-08-01&to=2026-08-31&page=1&limit=30","GET /v1/tara-moves ?farmId=f1&q=Bakı&page=1&limit=30","GET /v1/tara-moves ?farmId=f1&kind=OPENING&page=1&limit=30"]
+H5-10..13 bad: []
+TA-011 detail: {"title":"Tara qəbzi — TA-011","rows":["Sənəd № TA-011","Tarix 10.09.2026","Qəbz növü Sayım","Tara növü Bim (əd)","Sayım — fakt 580 əd","Sayım — fərq −20 əd","Haradan Quba Bağı","Hara —","Dəyər (kataloq qiyməti ilə) 20 ₼","Yazan Elçin Şəfa","Nə vaxt 10.09.2026 09:00"]}
+TA-004 detail: {"title":"Tara qəbzi — TA-004","rows":["Sənəd № TA-004","Tarix 05.08.2026","Qəbz növü Göndərmə","Tara növü Plastik yeşik (əd)","Say 50 əd","Haradan Quba Bağı","Hara Bakı Marketləri ASC","Depozit 150 ₼","Dəyər (kataloq qiyməti ilə) 150 ₼","Yazan Elçin Şəfa","Nə vaxt 05.08.2026 09:00"]}
+detail overflow: false
+H5-14 calls: ["GET /v1/tara/receipts/TA-011 ?","GET /v1/tara/receipts/TA-004 ?"]
+H5-14 bad: []
+write toasts: ["✓ TA-035 yazıldı ×"]
+after write transfers: ["Bim Şamaxı Bağı-dan köçürülüb 55 əd Qaytar","Plastik yeşik Şamaxı Bağı-a köçürülüb 10 əd"]
+after write balance sum: "Bizdə 682 · Kənarda 50 — 3 tərəfdə"
+after write balance places: ["Quba Bağı bağ 682 ədəd · 3 növ","Aaf Meyvə MMC tərəf 20 gündür kənarda 5 ədəd · 1 növ","Bakı Marketləri ASC tərəf 118 gündür kənarda · açıq depozit 90 ₼ 37 ədəd · 1 növ","Fermer Kooperativi tərəf 111 gündür kənarda 8 ədəd · 1 növ"]
+after write journal counter: "21 / 35 qəbz"
+after write journal first rows: ["TA-035 01.12.2026 Göndərmə Plastik yeşik 2 əd Quba Bağı → Bakı Marketləri ASC —","TA-015 01.12.2026 Göndərmə Plastik yeşik 5 əd Quba Bağı → Bakı Marketləri ASC —","TA-020 27.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-019 23.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —"]
+after write overflow: false
+write calls: ["POST /v1/tara/receipts/preview ? body {depositQepik,farmId,from,kind,qtyMilli,to,typeId}","POST /v1/tara/receipts ? body {date,depositQepik,farmId,from,kind,note,qtyMilli,to,typeId}","GET /v1/tara-types ?farmId=f1&page=1&limit=100","GET /v1/tara/summary ?farmId=f1","GET /v1/tara/transfers ?farmId=f1","GET /v1/tara-moves ?farmId=f1&page=1&limit=30","GET /v1/tara-moves ?farmId=all&page=1&limit=1","GET /v1/tara/balances ?farmId=f1&page=1&limit=100"]
+write bad: []
+after reload transfers: ["Bim Şamaxı Bağı-dan köçürülüb 55 əd Qaytar","Plastik yeşik Şamaxı Bağı-a köçürülüb 10 əd"]
+after reload balance sum: "Bizdə 684 · Kənarda 48 — 3 tərəfdə"
+after reload balance places: ["Quba Bağı bağ 684 ədəd · 3 növ","Aaf Meyvə MMC tərəf 20 gündür kənarda 5 ədəd · 1 növ","Bakı Marketləri ASC tərəf 118 gündür kənarda · açıq depozit 90 ₼ 35 ədəd · 1 növ","Fermer Kooperativi tərəf 111 gündür kənarda 8 ədəd · 1 növ"]
+after reload journal counter: "20 / 34 qəbz"
+after reload journal first rows: ["TA-015 01.12.2026 Göndərmə Plastik yeşik 5 əd Quba Bağı → Bakı Marketləri ASC —","TA-020 27.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-019 23.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-018 19.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —"]
+after reload overflow: false
+reload calls: ["GET /v1/tara/transfers ?farmId=f1","GET /v1/tara-types ?farmId=f1&page=1&limit=100","GET /v1/tara-moves ?farmId=f1&page=1&limit=30","GET /v1/tara-moves ?farmId=all&page=1&limit=1","GET /v1/tara/summary ?farmId=f1","GET /v1/tara/balances ?farmId=f1&page=1&limit=100"]
+reload bad: []
+income tara type options: ["Plastik yeşik","Taxta palet","Bim"]
+income overflow: false
+finance income calls: ["GET /v1/parties ?farmId=f1&type=CUSTOMER&active=true&page=1&limit=100"]
+finance income bad: []
+settings toasts: ["✓ Yadda saxlanıldı ×"]
+Bakı amber after 200 days: false
+registry warning days calls: ["GET /v1/tara/transfers ?farmId=f1","GET /v1/tara-types ?farmId=f1&page=1&limit=100","GET /v1/tara/balances ?farmId=f1&page=1&limit=100","GET /v1/tara-moves ?farmId=f1&page=1&limit=30","GET /v1/tara-moves ?farmId=all&page=1&limit=1","GET /v1/tara/summary ?farmId=f1"]
+registry warning days bad: []
+Şamaxı transfers: ["Plastik yeşik Quba Bağı-dan köçürülüb 10 əd Qaytar","Bim Quba Bağı-a köçürülüb 55 əd"]
+Şamaxı balance sum: "Bizdə 55 · Kənarda 0"
+Şamaxı balance places: ["Şamaxı Bağı bağ 55 ədəd · 2 növ"]
+Şamaxı journal counter: "19 / 34 qəbz"
+Şamaxı journal first rows: ["TA-014 01.10.2026 Onlarda qaldı Taxta palet 1 əd Fermer Kooperativi → — — Onlarda qaldı — sındırılıb","TA-034 26.09.2026 Qaytarma Plastik yeşik 2 əd Şamaxı Bağı → Quba Bağı — Qaytarma — Quba Bağı-dan köçürülmüş tara","TA-033 25.09.2026 Köçürmə Plastik yeşik 2 əd Quba Bağı → Şamaxı Bağı —","TA-013 24.09.2026 Köçürmə Bim 55 əd Şamaxı Bağı → Quba Bağı —"]
+Şamaxı overflow: false
+Şamaxı calls: ["GET /v1/tara/transfers ?farmId=f2","GET /v1/tara-types ?farmId=f2&page=1&limit=100","GET /v1/tara-moves ?farmId=f2&page=1&limit=30","GET /v1/tara/summary ?farmId=f2","GET /v1/tara/balances ?farmId=f2&page=1&limit=100","GET /v1/tara-types ?farmId=all&page=1&limit=100"]
+Şamaxı bad: []
+all farms transfers: ["Plastik yeşik Quba Bağı-dan köçürülüb 10 əd","Bim Şamaxı Bağı-dan köçürülüb 55 əd"]
+all farms balance sum: "Bizdə 739 · Kənarda 48 — 3 tərəfdə"
+all farms balance places: ["Quba Bağı bağ 684 ədəd · 3 növ","Aaf Meyvə MMC tərəf Quba Bağı-dan · 20 gündür kənarda 5 ədəd · 1 növ","Şamaxı Bağı bağ 55 ədəd · 2 növ","Bakı Marketləri ASC tərəf Quba Bağı-dan · 118 gündür kənarda · açıq depozit 90 ₼ 35 ədəd · 1 növ","Fermer Kooperativi tərəf Quba Bağı-dan · 111 gündür kənarda 8 ədəd · 1 növ"]
+all farms journal counter: "30 / 34 qəbz"
+all farms journal first rows: ["TA-015 01.12.2026 Göndərmə Plastik yeşik 5 əd Quba Bağı → Bakı Marketləri ASC —","TA-020 27.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-019 23.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-018 19.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —"]
+all farms overflow: false
+all farms after more: {"counter":"34 / 34 qəbz","rows":34}
+all farms calls: ["GET /v1/tara/transfers ?farmId=all","GET /v1/tara-moves ?farmId=all&page=1&limit=30","GET /v1/tara/summary ?farmId=all","GET /v1/tara/balances ?farmId=all&page=1&limit=100","GET /v1/tara-moves ?farmId=all&page=2&limit=30"]
+all farms bad: []
+operator@shoomla.az transfers: ["Bim Şamaxı Bağı-dan köçürülüb 55 əd","Plastik yeşik Şamaxı Bağı-a köçürülüb 10 əd"]
+operator@shoomla.az balance sum: "Bizdə 684 · Kənarda 48 — 3 tərəfdə"
+operator@shoomla.az balance places: ["Quba Bağı bağ 684 ədəd · 3 növ","Aaf Meyvə MMC tərəf 20 gündür kənarda 5 ədəd · 1 növ","Bakı Marketləri ASC tərəf 118 gündür kənarda 35 ədəd · 1 növ","Fermer Kooperativi tərəf 111 gündür kənarda 8 ədəd · 1 növ"]
+operator@shoomla.az journal counter: "20 / 20 qəbz"
+operator@shoomla.az journal first rows: ["TA-015 01.12.2026 Göndərmə Plastik yeşik 5 əd Quba Bağı → Bakı Marketləri ASC —","TA-020 27.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-019 23.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-018 19.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —"]
+operator@shoomla.az overflow: false
+operator@shoomla.az receipt button: 0
+operator@shoomla.az TA-004 detail: {"title":"Tara qəbzi — TA-004","rows":["Sənəd № TA-004","Tarix 05.08.2026","Qəbz növü Göndərmə","Tara növü Plastik yeşik (əd)","Say 50 əd","Haradan Quba Bağı","Hara Bakı Marketləri ASC","Yazan Elçin Şəfa","Nə vaxt 05.08.2026 09:00"]}
+operator@shoomla.az calls: ["GET /v1/tara/transfers ?farmId=f1","GET /v1/tara-types ?farmId=f1&page=1&limit=100","GET /v1/tara-moves ?farmId=f1&page=1&limit=30","GET /v1/tara-moves ?farmId=all&page=1&limit=1","GET /v1/tara/summary ?farmId=f1","GET /v1/tara/balances ?farmId=f1&page=1&limit=100","GET /v1/tara/receipts/TA-004 ?"]
+operator@shoomla.az bad: []
+baxis@shoomla.az transfers: ["Bim Şamaxı Bağı-dan köçürülüb 55 əd","Plastik yeşik Şamaxı Bağı-a köçürülüb 10 əd"]
+baxis@shoomla.az balance sum: "Bizdə 684 · Kənarda 48 — 3 tərəfdə"
+baxis@shoomla.az balance places: ["Quba Bağı bağ 684 ədəd · 3 növ","Aaf Meyvə MMC tərəf 20 gündür kənarda 5 ədəd · 1 növ","Bakı Marketləri ASC tərəf 118 gündür kənarda · açıq depozit 90 ₼ 35 ədəd · 1 növ","Fermer Kooperativi tərəf 111 gündür kənarda 8 ədəd · 1 növ"]
+baxis@shoomla.az journal counter: "20 / 34 qəbz"
+baxis@shoomla.az journal first rows: ["TA-015 01.12.2026 Göndərmə Plastik yeşik 5 əd Quba Bağı → Bakı Marketləri ASC —","TA-020 27.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-019 23.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-018 19.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —"]
+baxis@shoomla.az overflow: false
+baxis@shoomla.az receipt button: 0
+baxis@shoomla.az TA-004 detail: {"title":"Tara qəbzi — TA-004","rows":["Sənəd № TA-004","Tarix 05.08.2026","Qəbz növü Göndərmə","Tara növü Plastik yeşik (əd)","Say 50 əd","Haradan Quba Bağı","Hara Bakı Marketləri ASC","Depozit 150 ₼","Dəyər (kataloq qiyməti ilə) 150 ₼","Yazan Elçin Şəfa","Nə vaxt 05.08.2026 09:00"]}
+baxis@shoomla.az calls: ["GET /v1/tara/transfers ?farmId=f1","GET /v1/tara-types ?farmId=f1&page=1&limit=100","GET /v1/tara-moves ?farmId=f1&page=1&limit=30","GET /v1/tara-moves ?farmId=all&page=1&limit=1","GET /v1/tara/summary ?farmId=f1","GET /v1/tara/balances ?farmId=f1&page=1&limit=100","GET /v1/tara/receipts/TA-004 ?"]
+baxis@shoomla.az bad: []
+muhasib@shoomla.az transfers: ["Bim Şamaxı Bağı-dan köçürülüb 55 əd","Plastik yeşik Şamaxı Bağı-a köçürülüb 10 əd"]
+muhasib@shoomla.az balance sum: "Bizdə 684 · Kənarda 48 — 3 tərəfdə"
+muhasib@shoomla.az balance places: ["Quba Bağı bağ 684 ədəd · 3 növ","Aaf Meyvə MMC tərəf 20 gündür kənarda 5 ədəd · 1 növ","Bakı Marketləri ASC tərəf 118 gündür kənarda · açıq depozit 90 ₼ 35 ədəd · 1 növ","Fermer Kooperativi tərəf 111 gündür kənarda 8 ədəd · 1 növ"]
+muhasib@shoomla.az journal counter: "20 / 34 qəbz"
+muhasib@shoomla.az journal first rows: ["TA-015 01.12.2026 Göndərmə Plastik yeşik 5 əd Quba Bağı → Bakı Marketləri ASC —","TA-020 27.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-019 23.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-018 19.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —"]
+muhasib@shoomla.az overflow: false
+muhasib@shoomla.az receipt button: 0
+muhasib@shoomla.az TA-004 detail: {"title":"Tara qəbzi — TA-004","rows":["Sənəd № TA-004","Tarix 05.08.2026","Qəbz növü Göndərmə","Tara növü Plastik yeşik (əd)","Say 50 əd","Haradan Quba Bağı","Hara Bakı Marketləri ASC","Depozit 150 ₼","Dəyər (kataloq qiyməti ilə) 150 ₼","Yazan Elçin Şəfa","Nə vaxt 05.08.2026 09:00"]}
+muhasib@shoomla.az calls: ["GET /v1/tara/transfers ?farmId=f1","GET /v1/tara-types ?farmId=f1&page=1&limit=100","GET /v1/tara-moves ?farmId=f1&page=1&limit=30","GET /v1/tara-moves ?farmId=all&page=1&limit=1","GET /v1/tara/summary ?farmId=f1","GET /v1/tara/balances ?farmId=f1&page=1&limit=100","GET /v1/tara/receipts/TA-004 ?"]
+muhasib@shoomla.az bad: []

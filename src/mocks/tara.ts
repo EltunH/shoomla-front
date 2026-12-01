@@ -48,6 +48,8 @@ export type TaraMove = {
   note: string;
   /** A transfer back (journal «Qaytarma»). */
   ret?: boolean;
+  /** The type's opening stock (a `sayim` in the store): the backend's OPENING kind (BW8h5). */
+  opening?: boolean;
   who: string;
   /** When it was written (ISO date-time). */
   createdAt: string;
