@@ -8,7 +8,13 @@ import { useCatalogListQuery, useCreateCatalogRow, useUpdateCatalogRow } from '.
 import { normFailure, taskRefusal, tasksSource, useSetTaskNorm } from '../api/tasksApi';
 import { unitsSource } from '../api/unitsApi';
 import { NAME_MAX, taskTypeDuplicateSchema } from '../schemas';
-import { systemLabelClash, taskTypeName, unitOption } from '../systemLabels';
+import {
+  systemLabelClash,
+  taskTypeName,
+  unitLabelClash,
+  unitName,
+  unitOption,
+} from '../systemLabels';
 import type { TaskGroup, TaskTypeRow } from '../types';
 import { CatalogFormModal } from './CatalogFormModal';
 import { isUniqueClash } from '../uniqueClash';
@@ -152,6 +158,12 @@ export function TaskTypeFormDialog({
     }
     let unitId = unit === OBSERVATION ? null : unit;
     if (isNewUnit) {
+      // A system unit's label is the backend's duplicate too (owner Q498 a, until AN-285).
+      const unitClash = unitLabelClash(units.data ?? [], newName.trim(), t);
+      if (unitClash) {
+        setUnitError(t('registry.catalog.units.duplicate', { name: unitName(unitClash, t) }));
+        return;
+      }
       try {
         const created = await createUnit.mutateAsync({
           name: newName.trim(),
@@ -278,7 +290,10 @@ export function TaskTypeFormDialog({
             <Input
               aria-label={t('registry.catalog.tasks.form.newUnitName')}
               value={newName}
-              onChange={(event) => setNewName(event.target.value)}
+              onChange={(event) => {
+                setNewName(event.target.value);
+                setUnitError(undefined);
+              }}
               placeholder={t('registry.catalog.tasks.form.newUnitNamePlaceholder')}
               className={`min-w-0 flex-[2] ${newUnitInput}`}
             />

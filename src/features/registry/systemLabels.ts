@@ -185,6 +185,21 @@ export const systemLabelClash = <R extends { systemKey: string | null }>(
 ) => rows.find((row) => row.systemKey !== null && fold(label(row)) === fold(typed));
 
 /**
+ * The system unit a typed unit name equals by its long or its short label (owner Q498 a, Q207 a narrow key; until
+ * AN-285): «Kiloqram» and «kq» both meet KILOGRAM, stored in English as «Kilogram».
+ */
+export const unitLabelClash = <R extends UnitLike>(
+  rows: readonly R[],
+  typed: string,
+  t: TFunction,
+) =>
+  rows.find(
+    (row) =>
+      row.systemKey !== null &&
+      [unitName(row, t), unitShort(row, t)].some((text) => fold(text) === fold(typed)),
+  );
+
+/**
  * The backend's base sorts (BE registry-seed.constant.ts:81-92) in the prototype's order (P:7095-7110). A base sort has
  * two texts (owner Q225 a): its registry name («Golden Delicious») and the chip name the pickers, chips and plantings
  * show («Golden», P:7953).

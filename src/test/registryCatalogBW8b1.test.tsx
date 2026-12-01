@@ -499,15 +499,16 @@ describe('BW8b1 units: rules and gaps', () => {
       farms: FARMS.filter((farm) => farm.id === 'f1'),
     });
     ACCOUNTS['u-man-f1'] = { ...ACCOUNTS['u-man']! };
-    const answers = recordAnswers('POST', '/v1/units');
-    const { user, name, short, add } = await openUnitCreate('menecer-f1@shoomla.az');
-    await user.type(name, 'Qutu');
-    await user.type(short, 'qt');
-    await user.click(add);
-    expect(await screen.findByText(t('common.errors.forbidden'))).toBeInTheDocument();
-    await waitFor(() => expect(answers[0]?.json).not.toBeNull());
-    expect(answers[0]!.status).toBe(403);
-    expect((answers[0]!.json as { error: { code: string } }).error.code).toBe('FORBIDDEN_SCOPE');
+    // Gate BG1a G-3 (Q495 a): such a writer sees no «Yeni vahid»; the backend refuses the write itself.
+    const { table } = await openUnits('menecer-f1@shoomla.az');
+    expect(screen.queryByRole('button', { name: 'Yeni vahid' })).toBeNull();
+    expect(within(table).queryAllByRole('switch')).toHaveLength(0);
+    const refused = await send('menecer-f1@shoomla.az', 'POST', '/units', {
+      clientUuid: crypto.randomUUID(),
+      name: 'Qutu',
+      shortName: 'qt',
+    });
+    expect([refused.status, refused.error?.code]).toEqual([403, 'FORBIDDEN_SCOPE']);
     expect(db.units.some((unit) => unit.name === 'Qutu')).toBe(false);
   });
 

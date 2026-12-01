@@ -14,7 +14,7 @@ import {
 import { useParcelLabel, useProductName } from '@/features/land';
 import { useStockQuery } from '@/features/materials';
 import { todayIso, useActiveParcels } from '@/features/plantings';
-import { machineTypeName, readUnits, unitOption } from '@/features/registry';
+import { catalogKeys, machineTypeName, readUnits, unitOption } from '@/features/registry';
 import { isApiError, isFieldRefusal } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
@@ -31,7 +31,6 @@ import {
   Select,
   toast,
 } from '@/shared/ui';
-import { financeKeys } from '../api/financeApi';
 import { useCreateWriteOffMutation } from '../api/useFinanceMutations';
 import { useFieldMaterialsQuery, useWriteOffPreviewQuery } from '../api/useFinanceQueries';
 import { FORM_INPUT } from '../formInput';
@@ -84,8 +83,9 @@ export function WriteOffRecordDialog({
   const [value, setValue] = useState('');
   const [reason, setReason] = useState('');
   const [errors, setErrors] = useState<Errors>({});
+  // The units tab's own key: a unit write or switch refreshes this picker too (gate BG1a G-2, P:8172).
   const units = useQuery({
-    queryKey: financeKeys.units(),
+    queryKey: catalogKeys.list('units', null),
     queryFn: ({ signal }) => readUnits(signal),
   });
 

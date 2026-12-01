@@ -5,8 +5,13 @@ import { termsOf, useFarmSettingsList } from '@/features/farm-scope';
 import { allParcelsQueryOptions, parcelLabelOf, productsQueryOptions } from '@/features/land';
 import { useMachinesQuery, useStockQuery, useTaraTypesQuery } from '@/features/materials';
 import { useVarietyNames } from '@/features/plantings';
-import { lossReasonName, productName, readUnits, unitShort } from '@/features/registry';
-import { financeKeys } from './api/financeApi';
+import {
+  catalogKeys,
+  lossReasonName,
+  productName,
+  readUnits,
+  unitShort,
+} from '@/features/registry';
 import type { DamageJournalRow, WriteOffRow } from './types';
 
 /** «HH:MM» of a stored instant, local. */
@@ -38,7 +43,7 @@ export function useWriteOffRows(farmId: string | null, rows: readonly DamageJour
   const machines = useMachinesQuery(farmId, needs('machineId'));
   const taraTypes = useTaraTypesQuery(farmId, needs('taraTypeId'));
   const units = useQuery({
-    queryKey: financeKeys.units(),
+    queryKey: catalogKeys.list('units', null),
     queryFn: ({ signal }) => readUnits(signal),
     enabled: needs('unitId'),
   });

@@ -15,7 +15,14 @@ import { CatalogFormModal } from './CatalogFormModal';
 import { isUniqueClash } from '../uniqueClash';
 import { useSimilarNames } from '../api/useSimilarNames';
 import { SimilarNameNote } from './SimilarNameNote';
-import { materialName, productName, systemLabelClash, unitOption } from '../systemLabels';
+import {
+  materialName,
+  productName,
+  systemLabelClash,
+  unitLabelClash,
+  unitName,
+  unitOption,
+} from '../systemLabels';
 
 const NAME_MIN = 2;
 const NEW_UNIT = '__new';
@@ -233,6 +240,12 @@ export function MaterialFormDialog({
     }
     let unitId = unit;
     if (isNewUnit) {
+      // A system unit's label is the backend's duplicate too (owner Q498 a, until AN-285).
+      const unitClash = unitLabelClash(units.data ?? [], newName.trim(), t);
+      if (unitClash) {
+        setUnitError(t('registry.catalog.units.duplicate', { name: unitName(unitClash, t) }));
+        return;
+      }
       try {
         const created = await createUnit.mutateAsync({
           name: newName.trim(),
@@ -398,7 +411,10 @@ export function MaterialFormDialog({
               <Input
                 aria-label={t('registry.catalog.tasks.form.newUnitName')}
                 value={newName}
-                onChange={(event) => setNewName(event.target.value)}
+                onChange={(event) => {
+                  setNewName(event.target.value);
+                  setUnitError(undefined);
+                }}
                 placeholder={t('registry.catalog.tasks.form.newUnitNamePlaceholder')}
                 className={`min-w-0 flex-[2] ${newUnitInput}`}
               />

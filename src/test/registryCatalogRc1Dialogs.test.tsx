@@ -208,12 +208,13 @@ describe('step 4: add and edit', () => {
   });
 
   // BW8b1: the backend's 3.10.5-unique has no `details` yet (BR-26), so the error names the typed name and cannot say
-  // the unit is off; a system unit is stored in English, so «KQ» meets no row (owner Q498, AN-285: not built in BW8b1).
+  // the unit is off. A system unit is stored in English: the app refuses its label itself and names it (owner Q498 a,
+  // gate BG1a G-1; AN-285).
   test('I-54 (Q207 a): a folded duplicate of any unit keeps the modal with the field error', async () => {
     const { user, dialog, name, short, add } = await openCreate();
     await user.type(short, 'x');
     for (const [typed, text] of [
-      ['DƏST', '«DƏST» adlı vahid artıq var.'],
+      ['DƏST', '«dəst» adlı vahid artıq var.'],
       ['TEST', '«TEST» adlı vahid artıq var.'],
       ['bağlama', '«bağlama» adlı vahid artıq var.'],
     ] as const) {
@@ -232,8 +233,8 @@ describe('step 4: add and edit', () => {
   test('I-54: a failed create keeps the modal and toasts the error', async () => {
     server.use(http.post(`${env.apiBaseUrl}/v1/units`, down));
     const { user, dialog, name, short, add } = await openCreate();
-    await user.type(name, 'Litr');
-    await user.type(short, 'l');
+    await user.type(name, 'Qab');
+    await user.type(short, 'q');
     await user.click(add);
     expect(await screen.findByText(t('common.errors.unavailable'))).toBeInTheDocument();
     expect(dialog).toBeInTheDocument();

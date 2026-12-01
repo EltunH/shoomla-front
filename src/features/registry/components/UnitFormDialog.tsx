@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey } from '@/shared/api';
 import { Field, Input, toast } from '@/shared/ui';
-import { useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
+import { useCatalogListQuery, useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
 import { unitsSource } from '../api/unitsApi';
 import { NAME_MAX, catalogDuplicateSchema } from '../schemas';
 import type { Unit } from '../types';
 import { CatalogFormModal } from './CatalogFormModal';
 import { isUniqueClash } from '../uniqueClash';
 import { useSimilarNames } from '../api/useSimilarNames';
-import { unitName } from '../systemLabels';
+import { unitLabelClash, unitName } from '../systemLabels';
 import { SimilarNameNote } from './SimilarNameNote';
 
 const NAME_MIN = 2;
@@ -29,6 +29,7 @@ type UnitFormDialogProps = {
  */
 export function UnitFormDialog({ row, onClose, onDelete }: UnitFormDialogProps) {
   const { t } = useTranslation();
+  const units = useCatalogListQuery(unitsSource, null);
   const create = useCreateCatalogRow(unitsSource);
   const update = useUpdateCatalogRow(unitsSource);
   const [name, setName] = useState(row?.name ?? '');
@@ -58,6 +59,22 @@ export function UnitFormDialog({ row, onClose, onDelete }: UnitFormDialogProps) 
 
   const submit = () => {
     const fields = { name: name.trim(), shortName: short.trim() };
+    // A system unit's label is the backend's duplicate too (owner Q498 a, until AN-285).
+    const clash = unitLabelClash(units.data ?? [], fields.name, t);
+    if (clash) {
+      const shown = unitName(clash, t);
+      setNameError(
+        row
+          ? t('registry.catalog.renameDuplicate', { name: shown })
+          : t(
+              clash.active
+                ? 'registry.catalog.units.duplicate'
+                : 'registry.catalog.units.duplicateOff',
+              { name: shown },
+            ),
+      );
+      return;
+    }
     if (row) {
       return update.mutateAsync(
         { id: row.id, body: { ...fields, updatedAt: row.updatedAt } },

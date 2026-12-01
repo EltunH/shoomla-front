@@ -177,8 +177,6 @@ export const financeKeys = {
     [...financeKeys.farm(farmId), 'write-offs', filters] as const,
   writeOffSummary: (farmId: FarmScope) =>
     [...financeKeys.farm(farmId), 'write-off-summary'] as const,
-  /** The organisation's units (the Ziyan quantity's unit, by id). */
-  units: () => [...financeKeys.all, 'units'] as const,
   shipments: (farmId: FarmScope, filters: ShipmentFilters, limit: number) =>
     [...financeKeys.farm(farmId), 'shipments', filters, limit] as const,
   today: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'today'] as const,

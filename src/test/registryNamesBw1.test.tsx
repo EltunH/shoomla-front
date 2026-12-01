@@ -90,6 +90,7 @@ describe('the unit form (E-3)', () => {
     expect(db.units.some((unit) => unit.name === 'dest')).toBe(true);
   });
 
+  // Gate BG1a G-1 (Q498 a): «DƏST» is the system unit's label, refused by the app and named by its label.
   test('B-3: «DƏST» has no note and the save answers the duplicate', async () => {
     const { user, dialog, name, short, add } = await openUnitCreate();
     await user.type(name, 'DƏST');
@@ -98,7 +99,7 @@ describe('the unit form (E-3)', () => {
     expect(within(dialog).queryByText(/Oxşar ad var/)).not.toBeInTheDocument();
     await user.click(add);
     expect(
-      await within(dialog).findByText(t('registry.catalog.units.duplicate', { name: 'DƏST' })),
+      await within(dialog).findByText(t('registry.catalog.units.duplicate', { name: 'dəst' })),
     ).toBeInTheDocument();
   });
 
