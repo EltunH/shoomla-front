@@ -2,7 +2,8 @@
 
 Status: draft (2026-11-20, docs only; no prototype live run for this draft). BW8h1 built 2026-11-22 (see «BW8h1 built»
 under its table); BW8h2 built 2026-12-01 («BW8h2 built»); BW8h3 built 2026-12-01 («BW8h3 built»); BW8h4 built
-2026-12-01 («BW8h4 built»); BW8h5 built 2026-12-01 («BW8h5 built»). Written while another
+2026-12-01 («BW8h4 built»); BW8h5 built 2026-12-01 («BW8h5 built»); BW8h6 built 2026-12-01 («BW8h6 built», with the
+group-close note: the BW8h drift count is 0). Written while another
 agent edits `src/`: every `src/` line number was read on 2026-11-20 from the working tree (materials, finance, auth,
 registry and field-work files modified and uncommitted; the materials API files differ from `HEAD` by line endings
 only). The BW8h block of `src/mocks/contractDrift.ts` is `:625-727` at the last read (27 entries). Grep again before
@@ -805,6 +806,103 @@ id), and the form's fallback without the preview (Q545) reads holders from `GET 
 | H6-16 | counted equal to the balance; a difference without a reason             | 422 `3.7.5-tara-count-same` → «Fərq yoxdur — qəbz yazılmadı.»; 422 `R-12` → reason field error                                                                                                                                                                                                                         | openapi                           | H6-16 |
 | H6-17 | the count card's system figure and difference                           | `POST /tara/counts/preview` still sent (#22 `pending`, BR-08); its 404 → system figure from the balances row of that place and type (a pick), difference «—», the reason field shown, save enabled                                                                                                                     | drift #22; Q545                   | H6-17 |
 | H6-18 | Mühasib, Viewer, Operator                                               | no «Qəbz yaz» / «Sayım»; Menecer writes moves without money or deposit fields (owner Q3, Q467 b)                                                                                                                                                                                                                       | openapi «Owner and manager»; Q467 | H6-18 |
+
+**BW8h6 built** (2026-12-01, against backend `main` `cdf4568`; rows H6-1 .. H6-18 built). Contract re-check against
+`82533ed` (`git diff 82533ed cdf4568 -- src/modules/materials` in the `zami` clone): no tara-move DTO key changed; the
+services moved money visibility to `seesMoney(principal)`, a transfer into an archived farm is now refused (422,
+`archivedFarm('toFarmId')`), and a tara value above `SUMMED_AMOUNT_MAX` is 422 `3.0.9-2`. Read in the BE code: 409
+STOCK_INSUFFICIENT rule `3.7.5-tara-stock` `details {typeId, partyId, requestedMilli, availableMilli}`; 422
+`3.7.5-tara-backdate` / `3.0.9-3` on `businessDate`, `3.10.5-fk` on `partyId`, `3.7.5-tara-count-same` on
+`countedMilli`, `R-12` on `reason` (settles the section 14 point); a credit purchase needs `partyId` (422
+`3.7.5-payment`), a ship / sale party is an active customer or supplier, a return / loss party any live party; every
+party move and transfer needs an active type (`3.7.5-tara-inactive`). Owner decisions built: Q543 a (the deposit on
+ships, sales and returns, pending BR-50; sales added: the form takes a deposit with a sale, P:11777), Q544 re-decided b
+(the form unchanged: `unitPrice` = the type's price when it has one, a typed «Cəm məbləğ» → `totalQepik`, the switch off
+or the Menecer → `noMoneyRecord: true`, pending BR-77 — replaces the draft's H6-7 / H6-8 `retro: true` and the «Növün
+qiyməti yoxdur» error), Q545 a, Q549 a (new BR-83). Tests `src/test/contractBW8h6.test.tsx` (34: H6-1 .. H6-18 plus the
+mock's own answers — the replay, 409 stock, backdate / inactive, count-same / R-12 — one live-run row and the drift end
+state). First run on the old code 32 of 34 red; the 2 that held were H6-18 Mühasib / Operator (no write buttons, as
+today). After the red run one test input changed, no row intent: H6-14 «Hara» compares with the farm's active customers
+and suppliers read from the mock (the guessed list had a landowner). A row added after the live run (red on the HEAD
+calc, then green): a party count moves the balance block's party figure. Drift: removed #21 `POST /v1/tara/counts`;
+re-tagged `pending` #22 `POST /v1/tara/counts/preview` and #24 `POST /v1/tara/receipts/preview` (BR-08), #23 `POST
+/v1/tara/receipts` («qaldı» only, BR-51) — all four `route`, which the guard always passes: deleting them first made no
+existing test red (68 / 68). Added `pending` `body`: `ships`, `sales`, `returns` × `depositQepik`, `depositPersonId`
+(BR-50), `returns` `toFarmId` (BR-83), `purchases` `totalQepik`, `noMoneyRecord` (BR-77); removed for a check (ships
+`depositQepik`, returns `toFarmId`, purchases `noMoneyRecord`), H6-10 / H6-11 / H6-8 went red on the guard's 422,
+restored. `grep -c "slice: 'BW8h'"` 4 → 0.
+Code: `taraApi.createMove(body, clientUuid)` maps the form's draft per kind (`moveWire`: the farm whose store or type
+moves — the `f:` side, else the active farm; a return is the active farm's, owner Q91 a — the party by id, `note` →
+`reason`, deposit and `toFarmId` only when used, `toTypeId` only for the «Qaytar» link) and answers `{docNo, isLoss}`
+from `TaraMoveResponseDTO`; «qaldı» keeps today's body on `/tara/receipts`. `createCount` sends `{clientUuid, farmId (the
+place's farm), typeId, partyId?, countedMilli, reason}` and reads the signed difference from `quantityMilli`. Places are
+`f:{farmId}` / `p:{partyId}` (the balance «Qaytar», the previews' options). The receipt form keeps one `clientUuid` per
+open form, toasts the `docNo` (an alış with money «TA-NNN yazıldı · TA-NNN sərmayəyə düşdü»: the Sərmayə event shares the
+number), shows 409 STOCK_INSUFFICIENT under «Say» («Balans çatmır — {yer}», new key `errors.overServer`), backdate under
+«Tarix» (`errors.backdate`), inactive under «Tara növü» (`errors.inactive`), held until the draft changes (save off
+meanwhile), and a whitelist refusal of a pending key by name as `materials.tara.move.refused.{deposit,toFarm,purchase}`;
+a preview 404 is not asked again and `useTaraMoveFallback` builds the options from `GET /v1/tara-types` (active),
+the session's farms, the farm's active customers and suppliers (`partyNamesQuery`) and the holders of
+`GET /v1/tara/balances?typeId` («var» = that row; a place without a row 0, openapi «zero balances are left out»); value,
+«sonra», the over and open-deposit checks are the backend's; save open. The count form does the same
+(`useTaraCountFallback`: system figure from the balances row, difference «—», reason open, save on a typed figure) and
+maps `3.7.5-tara-count-same` to «Fərq yoxdur — qəbz yazılmadı.» (closes) and `R-12` under the reason
+(`count.reasonRefused`). Mock: `POST /v1/tara-moves/{ships,sales,returns,losses,transfers,purchases,counts}` (replay
+by `clientUuid`, scope, type of the farm, inactive, future, backdate, party, transfer farm, period lock, 409 stock, the
+deposit as BW3b incl. R-53 / R-26 / R-01, the purchase's finance-write guard and persons) write the store receipt and
+answer the DTO; a transfer that takes back an earlier one is the store's `ret` (BR-55 extra), and such a return or a
+party return of a switched-off type is allowed (owner Q97 a, new BR-84); the Sərmayə event takes the receipt's TA-
+number; the previews name parties by id; `storeLoc` maps `p:{partyId}` to the store's `p:{name}` for the finance
+callers too; a party count now moves the party's share in `taraCalc`; `/tara/counts` POST deleted.
+Flipped tests (same intent): `materialsTaraReceiptForm` I-20 (the lock stub on `/tara-moves/ships`);
+`materialsTaraReceiptMoney` I-10 ×2 (the Sərmayə number is the receipt's TA-035), G-4 (the direct call's money uses
+`totalQepik`); `materialsTaraDepositBw3b` T-19 edge ×3 (the ships route; no deposit leaves `depositQepik` out), T-23
+backend (the party by id, dated today: a past date is now a backdate refusal); `materialsTaraInterfarm` B-7 (the body
+`toFarmId`, `toTypeId`, no `ret`), G-1 b (no `toTypeId`); `materialsTaraCount` I-3 / I-4, I-3 / I-5 / I-7 (the party
+place `p:pty-c-01`), I-12 / I-13 (the counts route); `contractBW8h5` drift count (≤ 4). Full `npm run test` 3744 / 3744
+(225 files, before the 8-line party-count fix of the mock calc; the 17 tara files re-ran green after it, 206 / 206);
+`npm run e2e` 42 / 42. Bundle app 686.2 → 688.4 / 690 KB, mock 296.5 → 298.8 / 300 KB gzip (no raise). Code commit
+`3ae175c1`.
+Live run `scripts/parity/s3-bw/bw8h6-app.mjs` (out `bw8h6-app-1280.txt`, `-390.txt`), both widths: the Sahib on Quba
+writes a ship 20 with a 20 ₼ deposit (`/ships` keys `businessDate, clientUuid, depositPersonId, depositQepik, farmId,
+partyId, quantityMilli, reason, typeId`), a return 10 with 10 ₼ back, a sale 5, a loss at the store and at Bakı, a
+transfer 10 to Şamaxı, the inter-farm «Qaytar» (`toTypeId`, no `ret`), a cash purchase («TA-042 yazıldı · TA-042
+sərmayəyə düşdü»), a credit purchase with a typed 4 ₼ (`totalQepik`), a purchase with the switch off (`noMoneyRecord`),
+«qaldı» without the toggle (`/tara/receipts`), a party return into Şamaxı (`toFarmId`), a store count +4 and a Bakı count
+−1 («ziyana düşdü»); the readers after them: the balance (Quba 708, Bakı «açıq depozit 100 ₼ 39»), the inter-farm block,
+the journal (TA-035 .. TA-048), «harada» (Quba 122, Bakı 39), the finance kassa rows «Tara depoziti — TA-035 · Bakı … +20
+₼» and «— TA-036 … −10 ₼», the Sərmayə rows TA-042 (300 ₼ ödənilib) and TA-043 (4 ₼ veriləcək), the «Yeni gəlir» tara
+lines, a reload (the in-browser mock reseeds), Şamaxı; the Menecer (no deposit field, no money switch: `/ships` without
+the deposit keys, `/purchases` with `noMoneyRecord`), Operator, Viewer, Mühasib (no «Yeni tara qəbzi», no «Sayım»).
+4xx: only the intended 422 `3.7.5-tara-backdate` of a loss dated 2026-01-05 (shown under «Tarix», with its console line
+«Failed to load resource»). No overflow, no other console error.
+Deviations: (1) H6-5 sends no `toTypeId` for a plain transfer: the backend's own rule picks the receiving farm's
+same-name type (openapi `toTypeId` «Absent: its live type of the same name»), so the app copies no name match; only the
+«Qaytar» link sends it; (2) H6-7 / H6-8 follow Q544 re-decided b, not the draft's Q544 a (`retro: true`, field error);
+(3) H6-10: the deposit keys also ride on `/sales` (the form shows the deposit for a sale, P:11777; BR-50 extended); (4)
+a credit purchase without a supplier stays possible (the form's «(istəyə bağlı)»), which the real backend refuses — new
+Q593 (default a, built a; added to BR-77); (5) the mock still values a tara loss and a count shortfall at the catalogue
+price in the Ziyan journal (conflict 6, section 6 said «no value»): the count note text says «dəyəri kataloq
+qiymətindən» and the finance Ziyan readers are BW8j's; (6) the 3.0.9-3 future date is not mapped to a field (no row asks
+it; the generic toast shows); (7) the live run's Ziyan list probe found no tara row by its selector (the Vitest rows
+cover `db.writeOffs`), not verified live; (8) the fallback forms (preview 404) are tested in Vitest only (the live mock
+serves both previews).
+
+**BW8h group closed** (2026-12-01): `grep -c "slice: 'BW8h'" src/mocks/contractDrift.ts` = 0 (27 at the start: 11
+removed — #1, #2, #4, #6, #10 .. #13, #21, #25, #27 —; 16 re-tagged `pending`: the draft's 15 plus #16 `advance`, which
+owner Q548 a kept as a pending key, BR-73; besides those, BW8h added `pending` keys: Q546 `q`, and the BW8h6 nine of BR-50,
+BR-83, BR-77). What stays
+pending for BW8h's screens, each with its BR in `docs/backend/REQUESTS-2026-12.md`: the stock summary, `/materials/field`
+and the field return / write-off (BR-56, BR-41), the purchase preview and beh (BR-08, BR-73), the stock transfer and its
+preview (BR-57, BR-08), the stocktake preview (BR-08), the tara type preview (BR-08), the tara summary, inter-farm net,
+receipt detail and journal `q` (BR-55), the tara receipt and count previews (BR-08), «qaldı» (BR-51), the deposit keys
+(BR-50), the return into another farm (BR-83), the typed purchase total and the purchase without a money record (BR-77);
+BR-84 (a return of a switched-off type) has no drift entry: it is a backend rule, not a key.
+Next group's first concern (BW8j1, `docs/inventory/drafts/bw8j-finance-exports.md` J1-1 .. J1-20): the kassa moves to
+`GET /v1/accounts/cash` and the cashbook `CashbookLineResponseDTO`; the mock's tara deposit rows («Tara depoziti — TA-NNN
+· {tərəf}», booked by the BW8h6 `/tara-moves/ships|sales|returns` mock from `depositKassa`) must keep reaching the new
+cashbook shape (pending BR-50), and BW8j4's sale `taraLines` / «qaldı» income `taraMove` keep calling the mock's
+`taraMoveRefusal` / `writeTaraMove`, which now take a party as `p:{partyId}` or `p:{name}`.
 
 Rows: H1 18, H2 18, H3 16, H4 17, H5 17, H6 18 = 104.
 

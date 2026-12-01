@@ -268,10 +268,10 @@ null}]` (sent only when roles differ; `role` + scope stay for the common case); 
 
 - **Why:** the deposit is real money (Q460 a, Q543).
 - **Now:** `CreateTaraPartyMoveRequestDTO` has no deposit; the frontend sends `depositQepik` and `depositPersonId`, so
-  `POST /v1/tara-moves/ships` / `returns` are refused (422).
+  `POST /v1/tara-moves/ships` / `sales` / `returns` are refused (422) when a deposit is typed (BW8h6).
 - **Request:** optional `depositQepik` (integer > 0) and `depositPersonId` (uuid; a person with kassa permission) on
-  ships and returns. In one transaction: the move and a kassa entry (ship: cash in, return: cash out; text «Tara
-  depoziti — {docNo} · {party}»). A return over the party's open deposit, or a kassa that cannot pay it, → 422 with a
+  ships, sales (the form takes a deposit with a sale too, P:11777) and returns. In one transaction: the move and a kassa
+  entry (ship and sale: cash in, return: cash out; text «Tara depoziti — {docNo} · {party}»). A return over the party's open deposit, or a kassa that cannot pay it, → 422 with a
   rule. The open deposit per party is readable (a field on the party tara balance, or a read).
 - **Done when:** ship with 50 ₼ deposit → kassa +50; return of 60 ₼ against 50 open → 422; nothing written on a refusal.
 
@@ -290,7 +290,31 @@ null}]` (sent only when roles differ; `role` + scope stay for the common case); 
 - **Why:** the form takes a total; with the money switch off, or for the Menecer, no money is written (Q3, Q544).
 - **Now:** `CreateTaraPurchaseRequestDTO` needs `unitPrice ≥ 1` and always writes a CAPEX event.
 - **Request:** accept `totalQepik` in place of `unitPrice`, and `noMoneyRecord: true` (no CAPEX event, no kassa entry).
+  The frontend sends `unitPrice` only when the type has a price, so a type without one comes with `totalQepik` or
+  `noMoneyRecord` alone (BW8h6). A credit purchase may leave the supplier out (the form's «Təchizatçı (istəyə bağlı)»,
+  Q593); today `partyId` is required on credit (422 `3.7.5-payment`).
 - **Done when:** a purchase with `noMoneyRecord: true` → stock only, no finance row.
+
+#### BR-83 — Tara: a party's return into another farm
+
+- **Why:** a party gives back one farm's tara into another farm's store, onto that farm's same-name type (Q91 a, Q549 a,
+  AN-300).
+- **Now:** `POST /v1/tara-moves/returns` writes into `farmId`'s own store only; the frontend sends `toFarmId` and is
+  refused (422) (BW8h6).
+- **Request:** optional `toFarmId` (another farm of the organisation in the caller's scope) and `toTypeId?` on returns:
+  in one transaction the party's balance of `farmId`'s type goes down and the receiving farm's type (named, else the
+  same-name one, else a new one, as a transfer) goes up.
+- **Done when:** Bakı holds 35 of Quba's «Plastik yeşik»; a return of 2 with `toFarmId` Şamaxı → Bakı 33, Şamaxı's
+  «Plastik yeşik» +2.
+
+#### BR-84 — Tara: a return of a switched-off type
+
+- **Why:** a type switched off while a party or another farm still holds it stays returnable (Q97 a, BW8h4 H4-17).
+- **Now:** ships, returns and transfers need «a live, active tara type» (`3.7.5-tara-inactive`), so the balance «Qaytar»
+  and the inter-farm «Qaytar» of such a type are refused.
+- **Request:** a RETURN, and a TRANSFER that takes back an earlier transfer (the journal's «Qaytarma»), accept a live
+  inactive type.
+- **Done when:** «Taxta palet» off with 8 at Fermer → a return of 8 is written; a ship of it is still refused.
 
 ### Finance
 
@@ -531,6 +555,8 @@ blocked?, stock?, balance?}` for task types, worker categories, varieties, mater
 | BR-50                                               | P1       |                                                                    |
 | BR-73                                               | P1       |                                                                    |
 | BR-77                                               | P1       |                                                                    |
+| BR-83                                               | P1       |                                                                    |
+| BR-84                                               | P1       |                                                                    |
 | BR-62a                                              | P1       |                                                                    |
 | BR-67                                               | P1       |                                                                    |
 | BR-78                                               | P1       |                                                                    |

@@ -1,0 +1,151 @@
+== width 390 ==
+before transfers: ["Bim Şamaxı Bağı-dan köçürülüb 55 əd Qaytar","Plastik yeşik Şamaxı Bağı-a köçürülüb 10 əd"]
+before balance places: ["Quba Bağı bağ 684 ədəd · 3 növ","Aaf Meyvə MMC tərəf 20 gündür kənarda 5 ədəd · 1 növ","Bakı Marketləri ASC tərəf 118 gündür kənarda · açıq depozit 90 ₼ 35 ədəd · 1 növ","Fermer Kooperativi tərəf 111 gündür kənarda 8 ədəd · 1 növ"]
+before journal first rows: ["TA-015 01.12.2026 Göndərmə Plastik yeşik 5 əd Quba Bağı → Bakı Marketləri ASC —","TA-020 27.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-019 23.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-018 19.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-017 15.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-016 11.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —"]
+before overflow: false
+before calls: []
+before bad: []
+ship form alert: ""
+ship form overflow: false
+ship toasts: ["✓ TA-035 yazıldı ×"]
+ship form still open: 0
+ship calls: ["POST /v1/tara/receipts/preview body {depositQepik,farmId,from,kind,qtyMilli,to,typeId}","POST /v1/tara-moves/ships body {businessDate,clientUuid,depositPersonId,depositQepik,farmId,partyId,quantityMilli,reason,typeId}"]
+ship bad: []
+return form alert: ""
+return form overflow: false
+return toasts: ["✓ TA-036 yazıldı ×"]
+return form still open: 0
+return calls: ["POST /v1/tara/receipts/preview body {depositQepik,farmId,from,kind,qtyMilli,to,typeId}","POST /v1/tara-moves/returns body {businessDate,clientUuid,depositPersonId,depositQepik,farmId,partyId,quantityMilli,typeId}"]
+return bad: []
+sale form alert: ""
+sale form overflow: false
+sale toasts: ["✓ TA-037 yazıldı ×"]
+sale form still open: 0
+sale calls: ["POST /v1/tara/receipts/preview body {depositQepik,farmId,from,kind,qtyMilli,to,typeId}","POST /v1/tara-moves/sales body {businessDate,clientUuid,farmId,partyId,quantityMilli,typeId}"]
+sale bad: []
+loss store form alert: ""
+loss store form overflow: false
+loss store toasts: ["✓ TA-038 yazıldı — ziyan jurnalına düşdü ×"]
+loss store form still open: 0
+loss party form alert: ""
+loss party form overflow: false
+loss party toasts: ["✓ TA-039 yazıldı — ziyan jurnalına düşdü ×"]
+loss party form still open: 0
+loss calls: ["POST /v1/tara/receipts/preview body {depositQepik,farmId,from,kind,qtyMilli,to,typeId}","POST /v1/tara-moves/losses body {businessDate,clientUuid,farmId,quantityMilli,reason,typeId}","POST /v1/tara-moves/losses body {businessDate,clientUuid,farmId,partyId,quantityMilli,reason,typeId}"]
+loss bad: []
+loss backdated form alert: ""
+loss backdated form overflow: false
+loss backdated toasts: []
+loss backdated form still open: 1
+date field error: "Bu tarixdən sonra bu tara növünün hərəkəti var — daha gec tarix seçin"
+loss backdated calls: ["POST /v1/tara/receipts/preview body {depositQepik,farmId,from,kind,qtyMilli,to,typeId}","POST /v1/tara-moves/losses body {businessDate,clientUuid,farmId,quantityMilli,reason,typeId}"]
+loss backdated bad: ["console: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","422 POST /v1/tara-moves/losses {\"error\":{\"code\":\"VALIDATION\",\"message\":\"This tara type moved later\",\"requestId\":\"mock-3f359229-9d55-4f5c-a028-cf82190016e4\",\"rule\":\"3.7.5-tara-backdate\",\"details\":{\"field\":\"businessDate\"}}}"]
+transfer form alert: ""
+transfer form overflow: false
+transfer toasts: ["✓ TA-040 yazıldı ×"]
+transfer form still open: 0
+transfer calls: ["POST /v1/tara/receipts/preview body {depositQepik,farmId,from,kind,qtyMilli,to,typeId}","POST /v1/tara-moves/transfers body {businessDate,clientUuid,farmId,quantityMilli,toFarmId,typeId}"]
+transfer bad: []
+inter-farm return form alert: ""
+inter-farm return form overflow: false
+inter-farm return toasts: ["✓ TA-041 yazıldı ×"]
+inter-farm return form still open: 0
+inter-farm return calls: ["POST /v1/tara/receipts/preview body {depositQepik,farmId,from,kind,qtyMilli,to,typeId}","POST /v1/tara-moves/transfers body {businessDate,clientUuid,farmId,quantityMilli,reason,toFarmId,toTypeId,typeId}"]
+inter-farm return bad: []
+purchase cash form alert: ""
+purchase cash form overflow: false
+purchase cash toasts: ["✓ TA-042 yazıldı · TA-042 sərmayəyə düşdü ×"]
+purchase cash form still open: 0
+purchase cash calls: ["POST /v1/tara/receipts/preview body {depositQepik,farmId,from,kind,qtyMilli,to,typeId}","POST /v1/tara-moves/purchases body {assignedById,businessDate,clientUuid,farmId,paidById,payMethod,quantityMilli,typeId,unitPrice}"]
+purchase cash bad: []
+purchase credit form alert: ""
+purchase credit form overflow: false
+purchase credit toasts: ["✓ TA-043 yazıldı · TA-043 sərmayəyə düşdü (nisyə → verəcək) ×"]
+purchase credit form still open: 0
+purchase credit calls: ["POST /v1/tara/receipts/preview body {depositQepik,farmId,from,kind,qtyMilli,to,typeId}","POST /v1/tara-moves/purchases body {assignedById,businessDate,clientUuid,dueDate,farmId,partyId,payMethod,quantityMilli,totalQepik,typeId,unitPrice}"]
+purchase credit bad: []
+purchase no money form alert: ""
+purchase no money form overflow: false
+purchase no money toasts: ["✓ TA-044 yazıldı ×"]
+purchase no money form still open: 0
+purchase no money calls: ["POST /v1/tara/receipts/preview body {depositQepik,farmId,from,kind,qtyMilli,to,typeId}","POST /v1/tara-moves/purchases body {businessDate,clientUuid,farmId,noMoneyRecord,quantityMilli,typeId,unitPrice}"]
+purchase no money bad: []
+left form alert: ""
+left form overflow: false
+left toasts: ["✓ TA-045 yazıldı ×"]
+left form still open: 0
+left calls: ["POST /v1/tara/receipts/preview body {depositQepik,farmId,from,kind,qtyMilli,to,typeId}","POST /v1/tara/receipts body {date,depositQepik,farmId,from,kind,note,qtyMilli,to,typeId}"]
+left bad: []
+return into Şamaxı form alert: ""
+return into Şamaxı form overflow: false
+return into Şamaxı toasts: ["✓ TA-046 yazıldı ×"]
+return into Şamaxı form still open: 0
+return into Şamaxı calls: ["POST /v1/tara/receipts/preview body {depositQepik,farmId,from,kind,qtyMilli,to,typeId}","POST /v1/tara-moves/returns body {businessDate,clientUuid,farmId,partyId,quantityMilli,toFarmId,typeId}"]
+return into Şamaxı bad: []
+count system: "118 ədəd"
+count diff: "Fərq: +4 ədəd — ARTIQ balansa əlavə olunacaq"
+count overflow: false
+count toasts: ["✓ Sayım yazıldı — fərq +4 ×"]
+count store calls: ["POST /v1/tara/counts/preview body {farmId,location,totalMilli,typeId}","POST /v1/tara-moves/counts body {clientUuid,countedMilli,farmId,reason,typeId}"]
+count store bad: []
+party count system: "40 ədəd"
+party count toasts: ["✓ Sayım yazıldı — fərq -1 · ziyana düşdü ×"]
+count party calls: ["POST /v1/tara/counts/preview body {farmId,location,totalMilli,typeId}","POST /v1/tara-moves/counts body {clientUuid,countedMilli,farmId,partyId,reason,typeId}"]
+count party bad: []
+after writes transfers: ["Plastik yeşik Şamaxı Bağı-a köçürülüb 20 əd"]
+after writes balance places: ["Quba Bağı bağ 708 ədəd · 3 növ","Aaf Meyvə MMC tərəf 20 gündür kənarda 5 ədəd · 1 növ","Bakı Marketləri ASC tərəf 118 gündür kənarda · açıq depozit 100 ₼ 39 ədəd · 1 növ","Fermer Kooperativi tərəf 111 gündür kənarda 8 ədəd · 1 növ"]
+after writes journal first rows: ["TA-048 01.12.2026 Sayım Plastik yeşik 39 (−1) Bakı Marketləri ASC → — — itib","TA-047 01.12.2026 Sayım Plastik yeşik 122 (+4) Quba Bağı → — — sayıldı","TA-045 01.12.2026 Onlarda qaldı Plastik yeşik 1 əd Bakı Marketləri ASC → — —","TA-044 01.12.2026 Alış Plastik yeşik 2 əd — → Quba Bağı —","TA-043 01.12.2026 Alış Plastik yeşik 1 əd — → Quba Bağı —","TA-042 01.12.2026 Alış Plastik yeşik 100 əd — → Quba Bağı —"]
+after writes overflow: false
+harada Plastik yeşik: ["Quba Bağı bağ 122 əd","Bakı Marketləri ASC tərəf 118 gündür kənarda 39 əd"]
+readers calls: []
+readers bad: []
+kassa deposit rows: ["01.12.2026 Tara depoziti — TA-036 · Bakı Marketləri ASC Quba Bağı −10 ₼","01.12.2026 Tara depoziti — TA-035 · Bakı Marketləri ASC Quba Bağı +20 ₼"]
+kassa overflow: false
+kassa calls: []
+kassa bad: []
+ziyan tara rows: []
+ziyan calls: []
+ziyan bad: []
+capex tara rows: ["Tara — Plastik yeşik TA-043 01.12.2026 Bakı Marketləri ASC Bakı Marketləri ASC · Tara alışı — 1 ədəd (TA-043) · TA-043 veriləcək 4 ₼","Tara — Plastik yeşik TA-042 01.12.2026 — Tara alışı — 100 ədəd (TA-042) · TA-042 ödənilib 300 ₼"]
+capex calls: []
+capex bad: []
+income tara type options: ["Plastik yeşik","Taxta palet","Bim"]
+income overflow: false
+finance income calls: []
+finance income bad: []
+after reload transfers: ["Bim Şamaxı Bağı-dan köçürülüb 55 əd Qaytar","Plastik yeşik Şamaxı Bağı-a köçürülüb 10 əd"]
+after reload balance places: ["Quba Bağı bağ 684 ədəd · 3 növ","Aaf Meyvə MMC tərəf 20 gündür kənarda 5 ədəd · 1 növ","Bakı Marketləri ASC tərəf 118 gündür kənarda · açıq depozit 90 ₼ 35 ədəd · 1 növ","Fermer Kooperativi tərəf 111 gündür kənarda 8 ədəd · 1 növ"]
+after reload journal first rows: ["TA-015 01.12.2026 Göndərmə Plastik yeşik 5 əd Quba Bağı → Bakı Marketləri ASC —","TA-020 27.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-019 23.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-018 19.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-017 15.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-016 11.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —"]
+after reload overflow: false
+reload calls: []
+reload bad: []
+Şamaxı transfers: ["Plastik yeşik Quba Bağı-dan köçürülüb 10 əd Qaytar","Bim Quba Bağı-a köçürülüb 55 əd"]
+Şamaxı balance places: ["Şamaxı Bağı bağ 55 ədəd · 2 növ"]
+Şamaxı journal first rows: ["TA-014 01.10.2026 Onlarda qaldı Taxta palet 1 əd Fermer Kooperativi → — — Onlarda qaldı — sındırılıb","TA-034 26.09.2026 Qaytarma Plastik yeşik 2 əd Şamaxı Bağı → Quba Bağı — Qaytarma — Quba Bağı-dan köçürülmüş tara","TA-033 25.09.2026 Köçürmə Plastik yeşik 2 əd Quba Bağı → Şamaxı Bağı —","TA-013 24.09.2026 Köçürmə Bim 55 əd Şamaxı Bağı → Quba Bağı —","TA-012 24.09.2026 Köçürmə Plastik yeşik 10 əd Quba Bağı → Şamaxı Bağı —","TA-032 08.09.2026 İtki Bim 1 əd Şamaxı Bağı → — — Sınıq"]
+Şamaxı overflow: false
+Şamaxı calls: []
+Şamaxı bad: []
+menecer deposit field: 0
+menecer ship form alert: ""
+menecer ship form overflow: false
+menecer ship toasts: ["✓ TA-035 yazıldı ×"]
+menecer ship form still open: 0
+menecer money switch: 0
+menecer purchase form alert: ""
+menecer purchase form overflow: false
+menecer purchase toasts: ["✓ TA-036 yazıldı ×"]
+menecer purchase form still open: 0
+menecer calls: ["POST /v1/tara/receipts/preview body {depositQepik,farmId,from,kind,qtyMilli,to,typeId}","POST /v1/tara-moves/ships body {businessDate,clientUuid,farmId,partyId,quantityMilli,typeId}","POST /v1/tara-moves/purchases body {businessDate,clientUuid,farmId,noMoneyRecord,quantityMilli,typeId,unitPrice}"]
+menecer bad: []
+operator@shoomla.az receipt / count buttons: [0,0]
+operator@shoomla.az journal first rows: ["TA-015 01.12.2026 Göndərmə Plastik yeşik 5 əd Quba Bağı → Bakı Marketləri ASC —","TA-020 27.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-019 23.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —"]
+operator@shoomla.az calls: []
+operator@shoomla.az bad: []
+baxis@shoomla.az receipt / count buttons: [0,0]
+baxis@shoomla.az journal first rows: ["TA-015 01.12.2026 Göndərmə Plastik yeşik 5 əd Quba Bağı → Bakı Marketləri ASC —","TA-020 27.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-019 23.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —"]
+baxis@shoomla.az calls: []
+baxis@shoomla.az bad: []
+muhasib@shoomla.az receipt / count buttons: [0,0]
+muhasib@shoomla.az journal first rows: ["TA-015 01.12.2026 Göndərmə Plastik yeşik 5 əd Quba Bağı → Bakı Marketləri ASC —","TA-020 27.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —","TA-019 23.11.2026 Göndərmə Bim 1 əd Quba Bağı → Aaf Meyvə MMC —"]
+muhasib@shoomla.az calls: []
+muhasib@shoomla.az bad: []

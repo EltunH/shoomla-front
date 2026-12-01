@@ -2779,6 +2779,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
   saxlanmır).
 - Tövsiyəm: a (Q460 a funksiyanı saxlayır; yalnız depoziti işlədən qəbz BR-50-ni gözləyir, heç nə səssiz itmir).
   Built: hələ yox.
+- Built: a — depozit göndərmə / satış / qaytarma sorğusunun içində qalır (`depositQepik`, `depositPersonId` — `POST /v1/tara-moves/{ships,sales,returns}`, `pending` drift BR-50); real backend açarı adı ilə rədd edəndə forma «Depozit hələ backend-də yoxdur — depozitsiz yazın» deyir (BW8h6, 2026-12-01).
 - Cavab: a + backend request (owner: «backendden bunu duzeltmesini isdemeliyik depozit qoyula biler tarada») (owner 2026-11-30, `docs/questions/open-2026-11-23.md`)
 
 ### Q544 - Tara «Alış» pul bloku backend-də
@@ -2796,6 +2797,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - Tövsiyəm: a (bu gün real backend-də işləyir; iki boşluq frontend-də məbləğ hesablamaq əvəzinə backend-ə gedir).
   Built: hələ yox.
 - Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — forma olduğu kimi qalır (yazılan «Cəm məbləğ», düymə söndürülüb / Menecer = pul qeydi yox, Q3), `pending` yolla; yeni BR-77 (`totalQepik`, `noMoneyRecord`).
+- Built: b — forma dəyişmədi; alış `POST /v1/tara-moves/purchases`-a gedir: növün qiyməti `unitPrice`, «Nağd» → CASH, «Nisyə» → CREDIT, yazılan «Cəm məbləğ» → `totalQepik`, düymə söndürülüb / Menecer → `noMoneyRecord: true` (hər ikisi `pending` drift BR-77); Sərmayə qeydi qəbzin TA- nömrəsini daşıyır (BW8h6, 2026-12-01).
 - Cavab:
 
 ### Q545 - Önbaxış (preview) olmayanda tara qəbz və sayım formaları
@@ -2807,6 +2809,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
   saxlayanlar), «var» həmin qalıq sətridir, dəyər / «sonra» / artıq miqdar yoxlaması «—»; artıq miqdarı backend
   saxlamada rədd edir; b) önbaxışlar gələnə qədər formalar «tezliklə».
 - Tövsiyəm: a (siyahı və seçim hesablama deyil; b real backend-də bütün tara yazmalarını bağlayır). Built: hələ yox.
+- Built: a — önbaxış 404 qaytaranda forma bir daha soruşmur: növlər `GET /v1/tara-types`-dan, yerlər sessiyanın bağları və bağın aktiv müştəri / təchizatçılarından, saxlayanlar və «var» `GET /v1/tara/balances?typeId`-dən (sətri olmayan yer 0: sıfır qalıqlar göndərilmir, openapi); dəyər, «sonra», artıq miqdar yoxlaması yoxdur, saxla açıqdır; sayımda sistem rəqəmi həmin sətirdən, fərq «—», səbəb sahəsi açıq (BW8h6, 2026-12-01).
 - Cavab:
 
 ### Q546 - Tara jurnalında mətn axtarışı
@@ -2858,6 +2861,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
   yalnız sahib bağı təklif edir.
 - Tövsiyəm: a (bir əməliyyat backend-in işi qalır, BW8f Q529 c kimi; sahib bağa adi qaytarmaya təsir yoxdur).
   Built: hələ yox.
+- Built: a — başqa bağa qaytarma `POST /v1/tara-moves/returns {farmId: sahib bağ, toFarmId}` göndərir (`pending` drift, yeni BR-83); mock onu həmin bağın eyni adlı növünə yazır; real backend rədd edəndə forma «… hələ backend-də yoxdur — sahib bağa qaytarın» deyir (BW8h6, 2026-12-01).
 - Cavab:
 
 ### Q550 - «Bütün bağlar»da «Ümumi kassa qalığı»
@@ -3406,4 +3410,22 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - Tövsiyəm: a (prototipin qaydası qalır, yeni növdə nəticə eynidir; redaktədə 0 yazmaq səhv yazıdır və köhnə dəyəri
   pozmur) [Ehtimal]. Default: a.
 - Built: a (BW8h4, 2026-12-01)
+- Cavab:
+
+## Materiallar — tara qəbzləri backend-də (BW8h6) — 2026-12-01
+
+### Q593 - Nisyə tara alışında «Təchizatçı» boş qala bilərmi
+
+- Kontekst: «Yeni tara alışı»nın pul blokunda «Təchizatçı» «(istəyə bağlı)» yazılıb və forma onu nə «Nağd», nə də
+  «Nisyə»də tələb etmir (`TaraMoneyBlock.tsx:141-143`, prototipdən; BW8h6 formanı dəyişmədi, owner Q544 b). Backend-in
+  `POST /v1/tara-moves/purchases` sorğusunda isə nisyə alış təchizatçısız 422 `3.7.5-payment` (`partyId`) ilə rədd
+  olunur (openapi «required on credit»; BE `purchase-shape.helper.ts`). Təchizatçısız nisyədə borcun kimə olduğu
+  bilinmir.
+- a) indiki kimi: təchizatçı hər yerdə istəyə bağlı qalır, backend-dən nisyədə də boş təchizatçı istənir (BR-77-yə
+  əlavə edildi); real backend rədd edəndə ümumi xəta bildirişi çıxır; b) «Nisyə» seçiləndə «Təchizatçı» məcburi olur
+  (backend qaydası; prototipdən fərq); c) a, amma real backend-in rəddi «Nisyə üçün təchizatçı seçin» kimi sahədə
+  göstərilir.
+- Tövsiyəm: a (sizin Q544 b «forma olduğu kimi qalır» qərarınız bunu bağlayır); amma b-ni ciddi düşünün: tərəfsiz borcu
+  heç kim ödəyə bilməz [Ehtimal]. Default: a.
+- Built: a (BW8h6, 2026-12-01; mock nisyəni təchizatçısız da yazır)
 - Cavab:
