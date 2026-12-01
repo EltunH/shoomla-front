@@ -63,7 +63,7 @@ const MIN_DEST = 2;
 /** Reminder days when the field is empty or unreadable (P:15520). */
 const DEFAULT_SHIP_DAYS = 30;
 /** Fields only the preview can explain: on their 422 the form asks it again. */
-const PREVIEW_FIELDS = new Set(['phiReason', 'dueLateReason', 'advance', 'lotTakes']);
+const PREVIEW_FIELDS = new Set(['phiReason', 'advance', 'lotTakes']);
 const OPEN_LOTS = { status: 'OPEN', q: '' } as const;
 /** A sort only in the farm's open purchase lots (P:15502-15515): `lot:{product}|{sort}`. */
 const LOT_ONLY = 'lot:';
@@ -94,6 +94,7 @@ type Errors = Partial<
     | 'price'
     | 'dest'
     | 'due'
+    | 'dueReason'
     | 'receivedBy',
     string
   >
@@ -110,6 +111,7 @@ const FORM_FIELD: Record<string, keyof Errors> = {
   price: 'price',
   destCountry: 'dest',
   dueDate: 'due',
+  dueLateReason: 'dueReason',
   receivedById: 'receivedBy',
 };
 
@@ -297,6 +299,13 @@ export function IncomeDrawer({
   const stock = shown?.stock ?? null;
   const phi = shown?.phi ?? null;
   const dueLateDays = shown?.dueLateDays ?? null;
+  // Owner Q600 a: a due day already past (sale day <= due < today) asks the reason from the dates as typed, also without
+  // the preview (BE sale.service.ts:319); the days are the preview's. A backend refusal on it shows the field too.
+  const isDueLate =
+    isOwed &&
+    ((dueDate !== '' && dueDate >= date && dueDate < todayIso()) ||
+      dueLateDays !== null ||
+      errors.dueReason !== undefined);
 
   const needsReceiver = payment === 'PAID' || advanceAmount > 0;
   const isReady =
@@ -314,11 +323,11 @@ export function IncomeDrawer({
     (!needsReceiver || receivedById !== '');
   const canSave =
     isReady &&
+    (!isDueLate || dueReason.trim().length >= MIN_REASON) &&
     (isPreviewMissing ||
       (figures !== undefined &&
         !figures.dueBeforeSale &&
         !figures.advanceOver &&
-        (figures.dueLateDays === null || dueReason.trim().length >= MIN_REASON) &&
         (figures.phi === null || phiReason.trim().length >= MIN_REASON) &&
         (!isSale || isLotOk(figures.lots, lotState, lineGram)) &&
         // Tara (`giTaraOk2` P:15565): off, or every line a type and a count the backend finds within the farm balance.
@@ -457,7 +466,9 @@ export function IncomeDrawer({
                   ? t('finance.incomeForm.destNeeded')
                   : field === 'due'
                     ? t('finance.incomeForm.dueBeforeSale')
-                    : t('validation.required');
+                    : field === 'dueReason'
+                      ? t('finance.incomeForm.errors.dueReason')
+                      : t('validation.required');
       setErrors({ [field]: message });
       return;
     }
@@ -497,7 +508,7 @@ export function IncomeDrawer({
         }
       : {}),
     ...(isOwed && dueDate ? { dueDate } : {}),
-    ...(dueLateDays !== null ? { dueLateReason: dueReason.trim() } : {}),
+    ...(isDueLate ? { dueLateReason: dueReason.trim() } : {}),
     ...(phi ? { phiReason: phiReason.trim() } : {}),
     // Cash in names its receiver (R-26); on credit the beh's receiver goes with the beh.
     ...(payment === 'PAID' ? { receivedById } : {}),
@@ -535,7 +546,7 @@ export function IncomeDrawer({
           amount: otherAmount,
           partyId,
           clientUuid,
-          ...(dueLateDays !== null ? { dueLateReason: dueReason.trim() } : {}),
+          ...(isDueLate ? { dueLateReason: dueReason.trim() } : {}),
           ...(needsReceiver ? { receivedById } : {}),
           ...(note.trim() ? { note: note.trim() } : {}),
           ...(tara ? { taraMove: tara.move } : {}),
@@ -1058,7 +1069,7 @@ export function IncomeDrawer({
                     {t('finance.incomeForm.dueBeforeSale')}
                   </p>
                 )}
-                {dueLateDays !== null && (
+                {isDueLate && (
                   <div className="mt-1.5 flex flex-col gap-2 rounded-control border border-warning-border bg-warning-tint px-3 py-[10px]">
                     <div className="flex items-start gap-1.5">
                       <TriangleAlert
@@ -1068,18 +1079,25 @@ export function IncomeDrawer({
                       <span className="text-label leading-normal text-warning-strong">
                         {t('finance.incomeForm.dueLate', {
                           date: formatDate(dueDate),
-                          days: dueLateDays,
+                          days: dueLateDays ?? '—',
                         })}
                       </span>
                     </div>
                     <Input
                       aria-label={t('finance.incomeForm.dueReason')}
+                      aria-invalid={errors.dueReason ? true : undefined}
                       value={dueReason}
                       onChange={(event) => setDueReason(event.target.value)}
                       placeholder={t('finance.incomeForm.dueReason')}
                       maxLength={120}
                       className={FORM_INPUT}
                     />
+                    {errors.dueReason && (
+                      <p className="flex items-center gap-1.5 text-badge font-semibold text-danger">
+                        <CircleAlert aria-hidden className="size-3 flex-none" />
+                        {errors.dueReason}
+                      </p>
+                    )}
                   </div>
                 )}
               </div>

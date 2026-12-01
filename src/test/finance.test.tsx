@@ -2454,7 +2454,8 @@ test('credit sale: due date gates, a late one wants a reason, a beh is its own r
   await user.type(drawer.getByLabelText(/^Tarix/), '2026-10-01');
   await user.type(due, '2026-10-10');
   const reason = await drawer.findByRole('textbox', { name: t('finance.incomeForm.dueReason') });
-  expect(drawer.getByText(/gecikib 20 gün/)).toBeVisible();
+  // The field shows from the dates (owner Q600 a); the days are the preview's, debounced.
+  expect(await drawer.findByText(/gecikib 20 gün/)).toBeVisible();
   await user.type(drawer.getByRole('textbox', { name: /^Beh/ }), '300');
   expect(await drawer.findByText(/Beh satış məbləğinə bərabər/)).toBeVisible();
   await user.clear(drawer.getByRole('textbox', { name: /^Beh/ }));

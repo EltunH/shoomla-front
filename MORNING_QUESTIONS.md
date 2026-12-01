@@ -3564,4 +3564,7 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
   önbaxışla, BR-08 gələnə qədər.
 - Tövsiyəm: a (forma real backend-də də işləyir, «frontend məntiqi əvvəl») [Ehtimal]. Default: b (BW8j4 belə qurulub).
 - Built: b (BW8j4, 2026-12-01)
+- Built: a (fix after BW8j4, 2026-12-01): səbəb sahəsi tarix müqayisəsindən (satış günü ≤ ödəniş tarixi < bu gün,
+  BE `sale.service.ts:319`) önbaxışsız da görünür, günlər önbaxışdan, yoxdursa «—»; backend-in `dueLateReason` 422-si
+  sahənin altında yazılır. PHI yalnız önbaxışla qalır (partiya və təhlükəsiz gün backend rəqəmidir), 422-si bildirişlə.
 - Cavab:

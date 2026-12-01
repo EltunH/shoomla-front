@@ -4731,7 +4731,8 @@
       "errors": {
         "category": "Bu kateqoriya gəlir üçün deyil.",
         "party": "Müştəri silinib və ya aktiv deyil.",
-        "noCashPermission": "Bu şəxsin kassaya pul qəbul etmə icazəsi yoxdur — icazəli şəxsi seçin."
+        "noCashPermission": "Bu şəxsin kassaya pul qəbul etmə icazəsi yoxdur — icazəli şəxsi seçin.",
+        "dueReason": "Ödəniş tarixi keçib — səbəbi yazın (ən azı 5 simvol)."
       },
       "advanceInvalid": "Beh məbləği düzgün deyil.",
       "lots": {

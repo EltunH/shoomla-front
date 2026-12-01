@@ -24,7 +24,7 @@ import { db } from '@/mocks/db';
 import { VARIETIES } from '@/mocks/plantings';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
-import { formatMoney } from '@/shared/lib/format';
+import { formatDate, formatMoney } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
 import { holdRequests, recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
@@ -776,6 +776,90 @@ describe('BW8j4 sales', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(writes).toHaveLength(2);
     expectPending(/BR-65/, 'POST /v1/finance/other-income');
+  });
+});
+
+describe('Q600 a: a past due date without the preview', () => {
+  /** A credit sale of Fuji dated `saleDay`, due `dueDay`, on the real backend's missing preview (404, BR-08). */
+  async function owedSale(saleDay: string, dueDay: string) {
+    server.use(http.post(`${v1}/finance/sales/preview`, missing));
+    const view = await incomeDrawer();
+    const { drawer } = view;
+    fireEvent.change(drawer.getByLabelText(startsWith(t('finance.expenseForm.date'))), {
+      target: { value: saleDay },
+    });
+    await fillSale(view, drawer);
+    await view.user.click(drawer.getByRole('button', { name: t('finance.incomeForm.pay.OWED') }));
+    fireEvent.change(drawer.getByLabelText(startsWith(t('finance.incomeForm.due'))), {
+      target: { value: dueDay },
+    });
+    return view;
+  }
+
+  test('the reason field from the date comparison, «—» for the days', async () => {
+    const writes = bodiesOf('POST', /\/v1\/finance\/sales$/);
+    const dueDay = addDaysIso(todayIso(), -3);
+    const view = await owedSale(addDaysIso(todayIso(), -10), dueDay);
+    const { drawer } = view;
+    const reason = await drawer.findByRole('textbox', { name: t('finance.incomeForm.dueReason') });
+    expect(
+      drawer.getByText(t('finance.incomeForm.dueLate', { date: formatDate(dueDay), days: '—' })),
+    ).toBeVisible();
+    // The preview's 404 is in (the kassa «—»), and the save still waits for the reason (5 letters or more).
+    expect(
+      await drawer.findByText(t('finance.cashOp.kassaOf', { farm: 'Quba Bağı', amount: '—' })),
+    ).toBeVisible();
+    await view.user.type(reason, 'gec');
+    expect(saleSave(drawer)).toBeDisabled();
+    await view.user.type(reason, ' yazıldı');
+    await waitFor(() => expect(saleSave(drawer)).toBeEnabled());
+    await view.user.click(saleSave(drawer));
+    await waitFor(() => expect(writes.count()).toBe(1));
+    const [body] = await writes.all();
+    expect(body).toMatchObject({ dueDate: dueDay, dueLateReason: 'gec yazıldı' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  test('a due date ahead asks no reason and sends none', async () => {
+    const writes = bodiesOf('POST', /\/v1\/finance\/sales$/);
+    const view = await owedSale(todayIso(), todayIso());
+    const { drawer } = view;
+    await waitFor(() => expect(saleSave(drawer)).toBeEnabled());
+    expect(drawer.queryByRole('textbox', { name: t('finance.incomeForm.dueReason') })).toBeNull();
+    await view.user.click(saleSave(drawer));
+    await waitFor(() => expect(writes.count()).toBe(1));
+    const [body] = await writes.all();
+    expect(body).not.toHaveProperty('dueLateReason');
+  });
+
+  test('the backend 422 on `dueLateReason` lands on the field', async () => {
+    const writes = bodiesOf('POST', /\/v1\/finance\/sales$/);
+    const view = await owedSale(todayIso(), todayIso());
+    const { drawer } = view;
+    await waitFor(() => expect(saleSave(drawer)).toBeEnabled());
+    // The backend's day is already past the browser's (BE sale.service.ts:319-320).
+    server.use(
+      http.post(
+        `${v1}/finance/sales`,
+        () =>
+          refuse(422, 'VALIDATION', {
+            rule: '3.8.5-due',
+            details: { field: 'dueLateReason', today: addDaysIso(todayIso(), 1) },
+          }),
+        { once: true },
+      ),
+    );
+    await view.user.click(saleSave(drawer));
+    expect(await drawer.findByText(t('finance.incomeForm.errors.dueReason'))).toBeVisible();
+    await view.user.type(
+      drawer.getByRole('textbox', { name: t('finance.incomeForm.dueReason') }),
+      'dəftərdən köçürmə',
+    );
+    await waitFor(() => expect(saleSave(drawer)).toBeEnabled());
+    await view.user.click(saleSave(drawer));
+    await waitFor(() => expect(writes.count()).toBe(2));
+    const all = await writes.all();
+    expect(all[1]).toMatchObject({ dueLateReason: 'dəftərdən köçürmə' });
   });
 });
 

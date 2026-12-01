@@ -4731,7 +4731,8 @@
       "errors": {
         "category": "This category is not for income.",
         "party": "The customer was deleted or is inactive.",
-        "noCashPermission": "This person may not take money into the cash box — choose a permitted person."
+        "noCashPermission": "This person may not take money into the cash box — choose a permitted person.",
+        "dueReason": "The payment date has passed — enter the reason (at least 5 characters)."
       },
       "advanceInvalid": "The advance amount is not valid.",
       "lots": {
