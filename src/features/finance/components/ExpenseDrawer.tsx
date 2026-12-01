@@ -616,6 +616,7 @@ export function ExpenseDrawer({
                 value={pickedCategory}
                 onChange={(id) => {
                   setCategoryId(id);
+                  quickCategory.clear();
                   touch();
                 }}
                 placeholder={t('finance.expenseForm.categoryPlaceholder')}

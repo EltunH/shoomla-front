@@ -98,5 +98,7 @@ export function useQuickFinCategory(
       setSimilar(null);
       write(similar.typed);
     },
+    /** A hand pick in the picker drops the note and its pending name (gate BG1a G-39). */
+    clear: () => setSimilar(null),
   };
 }

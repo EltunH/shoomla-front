@@ -393,6 +393,7 @@ export function CapexDrawer({
                 value={categoryId}
                 onChange={(id) => {
                   setCategoryId(id);
+                  quickCategory.clear();
                   touch();
                 }}
                 placeholder={t('finance.capexForm.categoryPlaceholder')}

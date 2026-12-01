@@ -263,6 +263,46 @@ describe('G-23 (Q265 a): the Məsrəf quick add of a look-alike name offers the 
     await waitFor(() => expect(input).toHaveValue('Kommunal.'));
     expect(posts).toHaveLength(1);
   });
+
+  // Round 2 G-39: the note and its pending name must not outlive a hand pick (else «Yenisini yaz» writes the old name
+  // over the picked row). Məsrəf and Sərmayə share `useQuickFinCategory`.
+  test.each([
+    ['opex', 'expenseForm', 'Kommunal.', 'Kommunal', 'Yanacaq'],
+    [
+      'capex',
+      'capexForm',
+      'Quyu / su infrastrukturu.',
+      'Quyu / su infrastrukturu',
+      'Texnika (traktor, çiləyici…)',
+    ],
+  ] as const)(
+    'F-G23 %s: a hand pick after the note clears it and its buttons, nothing written',
+    async (tab, form, typed, shown, picked) => {
+      const posts = recordRequests('POST', '/v1/fin-categories');
+      signInAs('sahib@shoomla.az');
+      const { user } = renderApp(`${MODULE_PATHS.finance}?tab=${tab}`);
+      await user.click(
+        await screen.findByRole('button', { name: t(`finance.tabs.${tab}.action`) }),
+      );
+      const drawer = within(
+        await screen.findByRole('dialog', { name: t(`finance.${form}.title`) }),
+      );
+      const input = drawer.getByRole('combobox', { name: /^Kateqoriya/ });
+      await user.type(input, typed);
+      await user.click(
+        await drawer.findByRole('button', { name: `+ «${typed}» — yeni kateqoriya kimi əlavə et` }),
+      );
+      expect(await drawer.findByText(`Oxşar ad var: «${shown}»`)).toBeInTheDocument();
+      await user.clear(input);
+      await user.type(input, picked.slice(0, 6));
+      await user.click(await drawer.findByRole('option', { name: picked }));
+      await waitFor(() => expect(input).toHaveValue(picked));
+      expect(drawer.queryByText(`Oxşar ad var: «${shown}»`)).toBeNull();
+      expect(drawer.queryByRole('button', { name: 'Yenisini yaz' })).toBeNull();
+      expect(drawer.queryByRole('button', { name: 'Mövcudu seç' })).toBeNull();
+      expect(posts).toHaveLength(0);
+    },
+  );
 });
 
 describe('G-27 (Z-18 / Q451 b): «oxşar ad var» also for a system row’s shown label', () => {
