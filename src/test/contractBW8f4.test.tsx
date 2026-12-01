@@ -482,6 +482,9 @@ describe('F4-13 .. F4-17 close and reopen', () => {
     const closes = sent('POST', /\/v1\/seasons\/sz-f1-alma\/close$/);
     const { user, dialog } = await openClose();
     const reason = await within(dialog).findByLabelText(c('reason'));
+    // No route is «—», not the «Qeyd tapılmadı.» alert (Q494 a, BW8f1; gate BG3 G-25).
+    expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument();
+    expect(within(dialog).getByText('—')).toBeInTheDocument();
     await user.type(reason, 'ab');
     expect(save(dialog)).toBeDisabled();
     await user.type(reason, 'c');
@@ -490,6 +493,13 @@ describe('F4-13 .. F4-17 close and reopen', () => {
     expect(await screen.findByText(c('done'))).toBeInTheDocument();
     await waitFor(() => expect(closes[0]?.body).not.toBeNull());
     expect(closes[0]!.body).toEqual({ endOn: todayIso(), farmId: 'f1', reason: 'abc' });
+  });
+
+  test('F4-14b a failed checks read (500) keeps the error alert and the reason box (BW8f1)', async () => {
+    server.use(http.get(`${v1}/seasons/:id/close-checks`, () => refusal(500, 'INTERNAL')));
+    const { dialog } = await openClose();
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(t('common.errors.generic'));
+    expect(within(dialog).getByLabelText(c('reason'))).toBeInTheDocument();
   });
 
   test('F4-15 a 422 R-07a-checks opens the reason box and names the backend checks', async () => {

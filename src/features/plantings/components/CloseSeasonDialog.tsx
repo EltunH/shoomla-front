@@ -11,7 +11,7 @@ import { cn } from '@/shared/lib/cn';
 import { formatDate, formatManat, formatWeight } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Input, Modal, Textarea, toast } from '@/shared/ui';
-import { plantingKeys } from '../api/plantingsApi';
+import { isNoRoute, plantingKeys } from '../api/plantingsApi';
 import { useCloseSeasonMutation } from '../api/usePlantingMutations';
 import { useCloseChecksQuery } from '../api/usePlantingQueries';
 import { nextDayIso, todayIso } from '../format';
@@ -284,7 +284,10 @@ export function CloseSeasonDialog({
         noValidate
         className="flex flex-col gap-[14px]"
       >
-        {checks.isError ? (
+        {checks.isError && isNoRoute(checks.error) ? (
+          // No route yet (BR-08) is «—», not an error (Q494 a, BW8f1; gate BG3 G-25); the reason box stays.
+          <p className="text-body text-muted">—</p>
+        ) : checks.isError ? (
           <p role="alert" className="text-body text-warning-strong">
             {t(errorMessageKey(checks.error))}
           </p>
