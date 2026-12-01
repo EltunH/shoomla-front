@@ -245,3 +245,45 @@ describe('G-21: the lock delegation for a deactivated user', () => {
     expect(ACCOUNTS['u-sebuhi']?.periodLockDelegate).toBe(false);
   });
 });
+
+/** The Sahib picks a level in the role editor (RE1 API). */
+async function setLevel(farmId: string, role: string, module: string, level: string) {
+  const { data } = await send('sahib@shoomla.az', 'GET', `/roles?farmId=${farmId}`);
+  const row = (data as { role: string; updatedAt: string }[]).find((item) => item.role === role)!;
+  const result = await send('sahib@shoomla.az', 'PUT', `/roles/${role}/modules/${module}`, {
+    farmId,
+    level,
+    updatedAt: row.updatedAt,
+  });
+  expect(result.status).toBe(200);
+}
+
+describe('G-28 / G-29: Operator · Maliyyə «Baxır» on Quba (money off, its default)', () => {
+  const reads = ['/seasons?farmId=f1', '/fin-categories?farmId=f1', '/parties?farmId=f1'];
+
+  test('G-28: the Maliyyə screen’s reads pass the mock once the level is raised; not before', async () => {
+    const before = await Promise.all(reads.map((path) => send('operator@shoomla.az', 'GET', path)));
+    expect(before.map((answer) => [answer.status, answer.error?.code])).toEqual(
+      reads.map(() => [403, 'FORBIDDEN_SCOPE']),
+    );
+    await setLevel('f1', 'OPERATOR', 'finance', 'VIEW');
+    const after = await Promise.all(reads.map((path) => send('operator@shoomla.az', 'GET', path)));
+    expect(after.map((answer) => answer.status)).toEqual([200, 200, 200]);
+    // Another farm keeps the Operator's default.
+    expect((await send('operator@shoomla.az', 'GET', '/seasons?farmId=f2')).status).toBe(403);
+  });
+
+  test('G-28 / G-29: the screen opens without a refusal; «İxrac» offers no money file', async () => {
+    await setLevel('f1', 'OPERATOR', 'finance', 'VIEW');
+    useFarmScopeStore.setState({ selection: 'f1' });
+    signInAs('operator@shoomla.az');
+    const { user } = renderApp('/finance?tab=opex');
+    await user.click(await screen.findByRole('button', { name: t('finance.export') }));
+    const drawer = await screen.findByRole('dialog');
+    const offered = within(drawer).getByText(t('exports.types.ziyan'));
+    expect(offered).toBeTruthy();
+    for (const type of ['fin', 'maya', 'mayaiz', 'audit'] as const)
+      expect(within(drawer).queryByText(t(`exports.types.${type}`))).toBeNull();
+    expect(screen.queryByText(t('common.errors.forbidden'))).toBeNull();
+  });
+});

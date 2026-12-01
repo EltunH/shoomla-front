@@ -262,6 +262,16 @@ export async function guard(
 }
 
 /**
+ * A read the Maliyyə screen makes on another module's route (seasons, finance categories, parties): the route's own
+ * rule, or a Maliyyə read on that farm. A role the Sahib raised to «Baxır» in Maliyyə then opens the screen as the
+ * roles that read Maliyyə by default do (group RE5, RE5-2 / RE5-3, owner Q579 a; BG1b G-28).
+ */
+export async function guardFinanceRead(request: Request, allowed: readonly Role[]) {
+  const denied = await guard(request, allowed);
+  return denied && guard(request, allowed, { module: 'finance' });
+}
+
+/**
  * Whether a toggle is on for the caller on every farm the request is about (the Sahib always; group RE5): the guard's
  * farm, else the asked one, else the farms the guard let it touch (or the given ones).
  */

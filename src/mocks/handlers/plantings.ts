@@ -38,7 +38,7 @@ import { FARMS, PRODUCTS } from '../fixtures';
 import { lossReasonText } from '../lossReasons';
 import { MATERIALS } from '../materials';
 import { apiError, noContent, ok, page } from '../respond';
-import { askedFarmId, guard, userFromRequest } from '../session';
+import { askedFarmId, guard, guardFinanceRead, userFromRequest } from '../session';
 import { isLocked, locked } from './finance';
 import { lossReasonByText } from './lossReasons';
 
@@ -1212,7 +1212,8 @@ export const plantingsHandlers = [
   }),
 
   http.get(`${v1}/seasons`, async ({ request }) => {
-    const denied = await guard(request, READERS);
+    // The Maliyyə screen's season chips read them too: a role raised to Maliyyə «Baxır» (BG1b G-28).
+    const denied = await guardFinanceRead(request, READERS);
     if (denied) return denied;
     const farmId = farmIdOf(request);
     return paged(

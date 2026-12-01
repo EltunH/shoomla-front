@@ -2,7 +2,7 @@ import { FileOutput, Plus } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { useCurrentUser } from '@/features/auth';
+import { allowsToggle, useCurrentUser } from '@/features/auth';
 import { useAccess, useFarmLockDates, useSelectedFarm } from '@/features/farm-scope';
 import { farmScopeQuery } from '@/shared/api';
 import { formatDate } from '@/shared/lib/format';
@@ -278,7 +278,8 @@ export function FinanceView() {
           initialType={tab === 'cost-price' ? 'maya' : 'fin'}
           farmName={farms.find((farm) => farm.id === farmId)?.name ?? null}
           query={farmScopeQuery(farmId)}
-          seesMoney
+          // «Pul məbləğlərini görür» keeps the money files away (P:14231 `_exM`, R-63, Q488 a; BG1b G-29).
+          seesMoney={allowsToggle(access, 'finance.SEE_MONEY')}
           onClose={() => setIsExportOpen(false)}
         />
       )}

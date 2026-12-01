@@ -5,7 +5,7 @@ import { env } from '@/shared/config/env';
 import { db, isLive, softDelete } from '../db';
 import { FINANCE_CATEGORIES, type FinanceCategoryRecord } from '../finance';
 import { apiError, ok, paged } from '../respond';
-import { askedFarmId, guard, heldFarmsOf, holdsFarm } from '../session';
+import { askedFarmId, guard, guardFinanceRead, heldFarmsOf, holdsFarm } from '../session';
 import { categoryUsage } from './finance';
 import { nameKey, similarTo } from '../names';
 
@@ -162,7 +162,8 @@ const nextStamp = (current: string) =>
 export const finCategoriesHandlers = [
   // `type` narrows to one type; a sales channel is listed only when asked for (hidden since 12.A, owner Q263 a).
   http.get(base, async ({ request }) => {
-    const denied = await guard(request, READERS);
+    // A role raised to Maliyyə «Baxır» reads them for that screen (BG1b G-28).
+    const denied = await guardFinanceRead(request, READERS);
     if (denied) return denied;
     const farms = heldFarmsOf(request);
     if (!farms) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm not held');

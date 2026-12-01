@@ -5,7 +5,8 @@ import { farmScopeQuery } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
-import { useCurrentUser } from '@/features/auth';
+import { allowsToggle, useCurrentUser } from '@/features/auth';
+import { useAccess } from '@/features/farm-scope';
 import { ExportDrawer } from '@/features/exports';
 import { ErrorState, Input, ListSkeleton } from '@/shared/ui';
 import { useWriteOffSummaryQuery, useWriteOffsQuery } from '../api/useFinanceQueries';
@@ -48,6 +49,7 @@ export function WriteOffsView({
   exportRequest?: number;
 }) {
   const { t } = useTranslation();
+  const access = useAccess();
   const [open, setOpen] = useState<{
     kind: 'detail' | 'value' | 'delete';
     row: WriteOffRow;
@@ -291,8 +293,8 @@ export function WriteOffsView({
               ...(filters.to ? { to: filters.to } : {}),
             },
           }}
-          // Every role that sees Maliyyə sees money (financePermissions).
-          seesMoney
+          // «Pul məbləğlərini görür» keeps the money files away (P:14231 `_exM`, Q488 a; BG1b G-29).
+          seesMoney={allowsToggle(access, 'finance.SEE_MONEY')}
           onClose={() => setIsExportOpen(false)}
         />
       )}

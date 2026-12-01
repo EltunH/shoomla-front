@@ -9,7 +9,7 @@ import { activeOpenings, allocate, partyItems } from '../finance';
 import { USERS } from '../fixtures';
 import { nameKey, similarTo } from '../names';
 import { apiError, ok, paged } from '../respond';
-import { askedFarmId, guard, heldFarmsOf, holdsFarm } from '../session';
+import { askedFarmId, guard, guardFinanceRead, heldFarmsOf, holdsFarm } from '../session';
 import { taraCalc } from '../tara';
 import { csvText, formulaSafe } from './exports';
 
@@ -405,8 +405,9 @@ export const partiesHandlers = [
 
   http.get(base, async ({ request }) => {
     const params = new URL(request.url).searchParams;
-    // The tenure card names its landowner (`ownerName`, BW8e2): the Aqronom no longer reads landowners here.
-    const denied = await guard(request, READERS);
+    // The tenure card names its landowner (`ownerName`, BW8e2): the Aqronom no longer reads landowners here. A role
+    // raised to Maliyyə «Baxır» reads them for that screen (BG1b G-28).
+    const denied = await guardFinanceRead(request, READERS);
     if (denied) return denied;
     const farmId = askedFarmId(request);
     // No farm = «Bütün bağlar»: every orchard the user holds (AN-5, P:9627, P:9803).
