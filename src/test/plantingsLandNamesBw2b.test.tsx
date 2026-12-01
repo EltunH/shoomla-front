@@ -187,13 +187,16 @@ test('N-16: a deleted variety keeps its name in the journal and the entry detail
   ).toBeInTheDocument();
 });
 
-test('N-17: a product and a variety renamed after their records keep the old names on those records', async () => {
+test('N-17 (Q463 b): a renamed product reads its current name; a renamed variety keeps the written one on plantings', async () => {
+  // A system product is never renamed (its label comes from i18n by key), so «Alma» becomes a user product first;
+  // otherwise the heading reads «Alma» whatever the name read does (gate BG3 G-10).
+  product('prd-f1-alma').systemKey = null;
   product('prd-f1-alma').name = 'Alma Yeni';
   variety('var-f1-fuji').name = 'Fuji Yeni';
   await openPlantings();
   expect(await screen.findByText('Golden · Fuji · Rozblov')).toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: 'Alma' })).toBeInTheDocument();
-  const { panel } = await openPanel('f1k1', 'Alma · 1-ci kvartal');
+  expect(await screen.findByRole('heading', { name: 'Alma Yeni' })).toBeInTheDocument();
+  const { panel } = await openPanel('f1k1', 'Alma Yeni · 1-ci kvartal');
   expect(within(panel).getAllByText('Fuji').length).toBeGreaterThan(0);
 });
 
