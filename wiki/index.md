@@ -10,6 +10,10 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-12-01, stop point, usage limit): BW group gate in progress — BG1a and BG4 round 1 done and their
+16 bug / risk findings fixed with tests; pushed `a05cef0`.** NEXT: round 2 of BG1a / BG4, round 1 of BG1b, BG2, BG3,
+BG5, BG6, then the final backend document (BX4). Exact steps in repo `progress.md` «RESUME HERE».
+
 **Latest (2026-12-01, clean point): every BW8 group done on backend `main` `cdf4568` (BW8h materials / tara and BW8j
 finance / exports closed; no BW8 drift entry left, all pending with a BR); pushed `6ffc9ef`.** NEXT: the BW group
 parity gate split by domain (repo `task_plan.md` Phase BG), then the final backend document (Phase BX4, one file, full

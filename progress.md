@@ -53,6 +53,22 @@
 
 ## RESUME HERE (next session)
 
+**STOP POINT 2026-12-01 (4): weekly usage limit at 92 % (resets 2026-12-03 07:00); everything pushed `a05cef0`
+(pre-push 3980 unit + e2e 42).** Phase BG (the BW group gate split by domain, `task_plan.md`): round 1 done for
+BG1a registry catalogues (report `docs/inventory/gates/bg1a-registry-catalogues.md`: 4 bug, 12 risk, 22 nit, 35 min)
+and BG4 field work + irrigation (`docs/inventory/gates/bg4-field-work-irrigation.md`: 4 bug, 4 risk, 26 nit, 77 min);
+docs fixes `023bfc8`; code fixes `73d8ead` .. `487da95` (all 16 bug / risk, each with a red-then-green test in
+`src/test/bg1aGateFixes.test.tsx`, `bg4GateFixes.test.tsx`, contractBW8g1 / g3 / g4; recheck
+`scripts/parity/gates/fix-r1/out/`); reports + gate scripts `0f41d0a`. Nits of both reports are open (not fixed).
+NEXT, in order: (1) round 2 of BG1a and BG4 — a fresh worker-deep per gate, the brief names only the round-1 fixes
+(the table above) and the controls that read the changed data (PARITY_GATE «Round limit» 2); then closeout if needed;
+(2) round 1 of BG1b (registry people / roles: RS1a .. RS4b, AU1, AU2, BW8c, RE, OA2, OA11, OA13), BG2, BG3, BG5, BG6,
+two at a time; (3) push + wiki ingest; (4) BX4 — the final backend document (one file, field-level detail from the
+code, read by a fresh agent as a backend developer). Flakes seen in pre-push today: J4-11 / J4-15 (fixed `07127dc`),
+G3-19 (fixed `ff12999`), J6-5 (fixed `a05cef0`), land.test RB-12 / RB-13 spinner (passes alone 3 / 3; NOT fixed — a
+spinner check races the mock answer under load; give the handler a controlled delay). The Claude Code process crashed
+once (0xC0000409) mid-fix; the fix agent was resumed and finished. Last Q: Q606.
+
 **CLEAN POINT 2026-12-01 (3): group BW8j closed, everything pushed `6ffc9ef` (pre-push 3934 unit + e2e 42).** Since
 (2): BW8j1 kassa `50063e1` + Q594 b fix `80c8df0`, BW8j2 `0254072`, Q596 b `74c4104`, BW8j3 `0fabac4`, BW8j4 `4cd1a7f`
 (+ race fix `07127dc`), Q600 a `dee287a`, BW8j5 `e68dc38`, G3-19 flake `ff12999`, BW8j6 `bfba67f`, BW8j7 `080e13e`,
