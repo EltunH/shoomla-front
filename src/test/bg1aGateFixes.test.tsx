@@ -4,6 +4,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { db } from '@/mocks/db';
+import { VARIETIES } from '@/mocks/plantings';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { recordRequests } from './requests';
@@ -113,6 +114,34 @@ describe('G-9: a base category no product uses, typed in «Yeni kateqoriya»', (
         .map((button) => button.textContent),
     ).toEqual([expect.stringMatching(/^Hamısı · /)]);
     expect(posts).toHaveLength(0);
+  });
+});
+
+describe('G-11: «Bütün bağlar» merges sorts per product, not by name alone', () => {
+  test('V-G11 a user «Fuji» under Armud stays next to the base «Fuji» of Alma', async () => {
+    VARIETIES.push({
+      ...VARIETIES.find((item) => item.id === 'var-f1-fuji')!,
+      id: 'var-f1-u-fuji-armud',
+      productId: 'prd-f1-armud',
+      systemKey: null,
+      name: 'Fuji',
+    });
+    useFarmScopeStore.setState({ selection: 'all' });
+    signInAs('sahib@shoomla.az');
+    renderApp(ROUTES.registryTab('varieties'));
+    const table = await screen.findByRole('table');
+    await within(table).findAllByText('Golden Delicious');
+    const fujiRows = () =>
+      within(table)
+        .getAllByRole('row')
+        .filter((tr) => within(tr).queryAllByRole('cell')[0]?.textContent === 'Fuji');
+    await waitFor(() => expect(fujiRows()).toHaveLength(2));
+    expect(fujiRows().map((tr) => within(tr).getAllByRole('cell')[1]?.textContent)).toEqual([
+      'Alma',
+      'Armud',
+    ]);
+    // Golden of Quba and of Şamaxı (both Alma) is still one merged row.
+    expect(within(table).getAllByText('Golden Delicious')).toHaveLength(1);
   });
 });
 

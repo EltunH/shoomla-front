@@ -112,15 +112,20 @@ const rank = (variety: VarietyRecord) => {
 };
 const ordered = (rows: VarietyRecord[]) => rows.toSorted((a, b) => rank(a) - rank(b));
 
-/** «Bütün bağlar» (AN-5): the orchards' rows merged by name, active while any orchard has it on (as AN-210). */
+/**
+ * «Bütün bağlar» (AN-5): the orchards' rows merged by product and name, active while any orchard has it on (as AN-210).
+ * The product is matched across orchards by its system key, else its name (each orchard has its own product rows), so a
+ * same-named sort of another product stays its own row (owner Q232 b, gate BG1a G-11).
+ */
 function merged(rows: VarietyRecord[]) {
-  const byName = new Map<string, ReturnType<typeof view>>();
+  const byKey = new Map<string, ReturnType<typeof view>>();
   for (const row of rows) {
-    const name = varietyApiName(row);
-    const seen = byName.get(name);
-    byName.set(name, seen ? { ...seen, active: seen.active || row.active } : view(row));
+    const product = PRODUCTS.find((item) => item.id === row.productId);
+    const key = `${product?.systemKey ?? product?.name ?? row.productId}|${varietyApiName(row)}`;
+    const seen = byKey.get(key);
+    byKey.set(key, seen ? { ...seen, active: seen.active || row.active } : view(row));
   }
-  return [...byName.values()];
+  return [...byKey.values()];
 }
 
 /**
