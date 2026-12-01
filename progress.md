@@ -58,7 +58,11 @@ differs between the two question files + nit G-11), closeout `a4d6b60` (doc fixe
 the updated «Tövsiyəm» b). BG1b round 2 `6d0bd0e` + `bcd5d93` (32 min): 21 of 22 fixed; G-58 risk (Operator at
 Maliyyə «Baxır» with «Pul məbləğlərini görür» off still sees every Maliyyə amount; Q488 Built says money only with the
 toggle), G-59 nit (women's rate «.»). Fix agent F3 running: G-58 (Q611, default a: «—», mock omits), G-59, BG1b
-closeout, then BG3 G-26 harvest seeds. NEXT: BG3 round 2 with BG5 round 1, then BG6 round 1; e2e by hand before them.
+closeout, then BG3 G-26 harvest seeds. Result: BG1b CLOSED `59908e2` (G-59 fixed `533c093`; G-58 closed as a
+doc fix with Q611 filed `42ffcff`: Default a, Built still b, because a = 146 nullable money fields / 192 TS errors in
+37 files, own slice after the owner's answer). G-26: first plan broke PHI FIFO (`phiOfSale`), the I-17 stock warning
+and the Q70 helper (30 tests in 13 files); reverted; route A' chosen (golden kept, we-28 dated after we-22, scenario
+inputs kept), same agent continues. NEXT: BG3 round 2 with BG5 round 1, then BG6 round 1; e2e by hand before them.
 
 **Session 2026-12-01 (7).** BG1b round 1 report `3e8f355`. Fix agent F1 (61 min) closed BG1b G-1, G-2, G-7, G-12,
 G-14, G-18, G-19, G-20, G-21, G-28, G-29, G-30, G-31, G-36, G-37, G-41 (= BG2 G-7) and BG2 G-8 in `5c70c14` ..
