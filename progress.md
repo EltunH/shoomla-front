@@ -62,7 +62,10 @@ closeout, then BG3 G-26 harvest seeds. Result: BG1b CLOSED `59908e2` (G-59 fixed
 doc fix with Q611 filed `42ffcff`: Default a, Built still b, because a = 146 nullable money fields / 192 TS errors in
 37 files, own slice after the owner's answer). G-26: first plan broke PHI FIFO (`phiOfSale`), the I-17 stock warning
 and the Q70 helper (30 tests in 13 files); reverted; route A' chosen (golden kept, we-28 dated after we-22, scenario
-inputs kept), same agent continues. NEXT: BG3 round 2 with BG5 round 1, then BG6 round 1; e2e by hand before them.
+inputs kept), same agent continues. G-26 DONE `78e37ad` (Sİ-035 f1k3 Golden 1,5 t 24.10 after the PHI lot,
+Sİ-036 f1k4 Redhaven 4 t; parity test harvestSeedParity red then green; full suite 4028 green; re-pins listed in the
+commit body). e2e by hand 42/42 (`scripts/parity/s3-bw/out/e2e-pre-bg3r2.txt`). Running: BG3 round 2 and BG5 round 1.
+NEXT: BG3 round 2 with BG5 round 1, then BG6 round 1; e2e by hand before them.
 
 **Session 2026-12-01 (7).** BG1b round 1 report `3e8f355`. Fix agent F1 (61 min) closed BG1b G-1, G-2, G-7, G-12,
 G-14, G-18, G-19, G-20, G-21, G-28, G-29, G-30, G-31, G-36, G-37, G-41 (= BG2 G-7) and BG2 G-8 in `5c70c14` ..
