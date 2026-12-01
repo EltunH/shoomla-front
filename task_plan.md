@@ -885,6 +885,10 @@ builder runs the point-5 edge set and one `npm run e2e` by hand.
 - BG2 Auth, shell, roles, settings, users: AU3, AU4, AU5, BW4, BW6, BW8d, Z-20, FX1, FX3a, FX3b (archived farm), OA11.
 - BG3 Land and plantings: LF1, LF2, land-detail-cells, BW2, BW5, BW8e, BW8f, OA1, plantings-drawer-next.
 - BG4 Field work and irrigation: LF3, LF4, OA4, BW8g, FX2 (water), IR (irrigation-ir).
+  - BG-follow: irrigation alerts (I-133). The alerts «… bu gün suvarma günüdür», «… suvarma gecikib», «…
+    sonlandırdı» (P:10358-10360, P:2426; backend `irrigation_due_today`, `irrigation_overdue`,
+    `irrigation_plan_ended_by_other`) had no owning slice; the end dialog promises «ona bildiriş gedir» (gate BG4 G-3).
+    Status: pending
 - BG5 Materials and tara: LF5, B11e, BW3, BW8h, OA6, OA7.
 - BG6 Finance: FC1 .. FC5, BW7, BW8j1 .. j9, OA8 (task norm is registry — move to BG1 if the gate prefers).
 - Then: push, wiki ingest, BX4 (the final backend document).
