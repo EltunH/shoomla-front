@@ -23,7 +23,7 @@ import { VoidExpenseDialog } from './VoidExpenseDialog';
 export function ExpenseView({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
   // Paying and the salary calculation settle: an archived farm takes them (owner decision 6a).
-  const { canSettle: canWrite } = financePermissions(useAccess());
+  const { canSettle: canWrite, canReadSalaries } = financePermissions(useAccess());
   const [filters, setFilters] = useState<ExpenseFilters>(EMPTY_FILTERS);
   const [payableLimit, setPayableLimit] = useState(EXPENSE_FIRST);
   const [restLimit, setRestLimit] = useState(EXPENSE_FIRST);
@@ -53,7 +53,7 @@ export function ExpenseView({ farmId }: { farmId: string | null }) {
   return (
     <div className="flex flex-col gap-[14px]">
       <ExpenseTotalCard farmId={farmId} />
-      <SalaryBanner farmId={farmId} canWrite={canWrite} />
+      <SalaryBanner farmId={farmId} canWrite={canWrite} canRead={canReadSalaries} />
       <PayablesStrip farmId={farmId} />
       {/* The prototype bar has its own 14px bottom margin on top of the gap (P:1774). */}
       <RecordFilterBar

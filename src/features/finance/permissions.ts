@@ -21,6 +21,8 @@ export function financePermissions(access: Access) {
   return {
     /** Events, sales, cash operations, payments, voids, salaries: Sahib and Mühasib. */
     canWrite: allows(access, { module: 'finance', write: true, roles: WRITERS }),
+    /** The monthly payroll and its pending months: Sahib and Mühasib (BE `rbac-matrix.ts` SALARIES READ; J7-14). */
+    canReadSalaries: allows(access, { module: 'finance', write: false, roles: WRITERS }),
     /**
      * The settlement part of `canWrite` (payments, cash operations, their cancel, the void of a record, the salary
      * calculation): on an archived farm too (owner decision 6a; BE `@AllowsArchivedFarm`).
@@ -50,6 +52,7 @@ export function useFinancePermissions() {
   const { isAllFarms } = useSelectedFarm();
   if (!isAllFarms) return rights;
   return {
+    canReadSalaries: rights.canReadSalaries,
     canWrite: false,
     canSettle: false,
     canPayWages: false,

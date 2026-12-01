@@ -53,7 +53,7 @@ import type {
   seasonForecastSchema,
   seasonIncomeSchema,
   seasonMayaSchema,
-  salaryMonthSchema,
+  salaryRowSchema,
   BalanceRow,
 } from './schemas';
 
@@ -434,20 +434,14 @@ export type MayaParcel = Omit<MayaOverview['parcels'][number], 'harvestGram' | '
 };
 /** Preview of unsaved tons and price; `price` in qəpik per kq. */
 export type MayaForecastRequest = { parcelId: string; expectedGram: number; price: number | null };
-export type SalaryRow = z.infer<typeof salaryMonthSchema>['rows'][number];
+export type SalaryRow = z.infer<typeof salaryRowSchema>;
 export type SalaryPreview = z.infer<typeof salaryPreviewSchema>;
 export type SalaryPreviewRequest = {
   month: string;
   rows: { employeeId: string; amount: number; isPaid: boolean; paidNow: number | null }[];
 };
-export type SalaryRequest = {
-  month: string;
-  clientUuid: string;
-  assignedById: string;
-  executedById: string | null;
-  earlyReason: string | null;
-  rows: { employeeId: string; amount: number; reason: string | null; paidNow: number }[];
-};
+/** openapi `BookSalariesRequestDTO`: an undeclared key fails typecheck. */
+export type SalaryRequest = ApiBody<'/v1/finance/salaries/calculate', 'post'>;
 export type MayaLineType = z.infer<typeof mayaLineTypeSchema>;
 /** A share of a record in the explained figure; the kvartal, variety and percent when the backend sends them (BR-64). */
 export type MayaLine = {
@@ -556,7 +550,13 @@ export type SaleFilters = {
 };
 /** A picker option of `GET /v1/fin-categories`: `name` is the label (a system row by `finCategoryName`). */
 export type FinanceCategory = { id: string; farmId: string; name: string };
-export type SalaryMonth = z.infer<typeof salaryMonthSchema>;
+/** The month's payroll (every page): the staff count is `meta.total`; the booked / left counts are pending (BR-69b). */
+export type SalaryMonth = {
+  staffCount: number;
+  calculatedCount: number | null;
+  pendingCount: number | null;
+  rows: SalaryRow[];
+};
 
 /**
  * Məsrəf list filters (P:1774-1792): search, state, category ids (several when «Bütün bağlar» joins one name of every

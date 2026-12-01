@@ -31,7 +31,11 @@ import {
 } from '@/shared/ui';
 import { isMissingRead } from '../api/financeApi';
 import { useCreateStorageLotMutation } from '../api/useFinanceMutations';
-import { useStorageLotOptionsQuery, useStorageLotPreviewQuery } from '../api/useFinanceQueries';
+import {
+  useCashPayerOptions,
+  useStorageLotOptionsQuery,
+  useStorageLotPreviewQuery,
+} from '../api/useFinanceQueries';
 import { FORM_INPUT, FORM_LABEL, SEG, SEG_OFF, SEG_ON } from '../formInput';
 import { useQuickParty } from '../hooks/useQuickParty';
 import type {
@@ -651,10 +655,8 @@ function PurchaseBlock(props: {
 
   const people = (employees.data ?? []).filter((person) => person.active);
   const personOptions = people.map((person) => ({ value: person.id, label: person.name }));
-  // «Ödəyən»: only people allowed to pay out of the kassa (R-53).
-  const payerOptions = people
-    .filter((person) => person.canPayOut)
-    .map((person) => ({ value: person.id, label: person.name }));
+  // «Ödəyən»: the farm's cash list, system users too (R-53, J1-18; BW8j7 override 3).
+  const payerOptions = useCashPayerOptions(props.farmId);
   const figures = props.figures;
   return (
     <div className="rounded-card-sm border border-border bg-canvas px-[14px] py-3">

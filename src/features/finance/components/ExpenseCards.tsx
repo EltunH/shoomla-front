@@ -73,12 +73,22 @@ export function ExpenseTotalCard({ farmId }: { farmId: string | null }) {
  * month's salary record (W4a `GET /v1/finance/salaries`). «Maaş hesabla» opens F10; adding staff comes with the employee
  * registry.
  */
-export function SalaryBanner({ farmId, canWrite }: { farmId: string | null; canWrite: boolean }) {
+export function SalaryBanner({
+  farmId,
+  canWrite,
+  canRead,
+}: {
+  farmId: string | null;
+  canWrite: boolean;
+  /** The salaries read (Sahib, Mühasib): another role is not asked and sees the line with «—» (J7-14, Q603). */
+  canRead: boolean;
+}) {
   const { t } = useTranslation();
   const month = todayIso().slice(0, 7);
-  const salaries = useSalaryMonthQuery(farmId, month);
+  const salaries = useSalaryMonthQuery(farmId, month, canRead);
   const data = salaries.data;
   const noStaff = data?.staffCount === 0;
+  const dash = '—';
   const [isOpen, setIsOpen] = useState(false);
   const [payee, setPayee] = useState<PaymentPayee | null>(null);
   const staff = useNewStaff();
@@ -90,18 +100,21 @@ export function SalaryBanner({ farmId, canWrite }: { farmId: string | null; canW
         <div className="min-w-[220px] flex-1">
           <h2 className="text-input font-semibold text-ink">{t('finance.expenses.salaryTitle')}</h2>
           <p className="mt-0.5 text-badge text-subtle">
-            {salaries.isError
-              ? t('finance.expenses.salaryError')
-              : data
-                ? noStaff
-                  ? t('finance.expenses.salaryNoStaff')
-                  : t('finance.expenses.salaryLine', {
-                      count: data.staffCount,
-                      month: data.month,
-                      done: data.calculatedCount,
-                      left: data.pendingCount,
-                    })
-                : ' '}
+            {!canRead
+              ? t('finance.expenses.salaryLine', { count: dash, month, done: dash, left: dash })
+              : salaries.isError
+                ? t('finance.expenses.salaryError')
+                : data
+                  ? noStaff
+                    ? t('finance.expenses.salaryNoStaff')
+                    : t('finance.expenses.salaryLine', {
+                        count: data.staffCount,
+                        month,
+                        // The pending counts (BR-69b, AN-126): «—» when the backend does not send them.
+                        done: data.calculatedCount ?? dash,
+                        left: data.pendingCount ?? dash,
+                      })
+                  : ' '}
           </p>
         </div>
         {staff.canAdd && farmId !== null && data && noStaff && (

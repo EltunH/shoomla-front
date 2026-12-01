@@ -4841,7 +4841,12 @@
       "cancel": "Cancel",
       "confirm": "Confirm",
       "saved_one": "{{count}} salary record created ({{month}})",
-      "saved_other": "{{count}} salary records created ({{month}})"
+      "saved_other": "{{count}} salary records created ({{month}})",
+      "savedPaid_one": "{{count}} salary record created ({{month}}) · payment {{docNos}}",
+      "savedPaid_other": "{{count}} salary records created ({{month}}) · payments {{docNos}}",
+      "stateRetro": "old record",
+      "late": "This month's cost day falls in a closed season: the salary is written late. A reason is required.",
+      "lateReason": "Reason for the late record (required)"
     },
     "maya": {
       "title": "Cost price — live, by season",

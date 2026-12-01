@@ -103,6 +103,8 @@ export const employeeSchema = z
     isDriver: z.boolean(),
     /** MONTHLY for a monthly person (AN-245); null from an older answer. */
     payMode: driverPayModeSchema.nullable(),
+    /** A monthly person's pay day («5», «1-5»): the salary dialog's row joins it by id (BW8j7 J7-5, D-j3). */
+    payday: z.string().nullish(),
     /** Qepik per motor-hour (HOURLY) and per day (DAILY); left out for a role without the finance read (null here). */
     hourRate: z.number().int().nullish(),
     dayRate: z.number().int().nullish(),
@@ -118,8 +120,9 @@ export const employeeSchema = z
     cashReceive: z.boolean(),
   })
   // «{name} {surname}» (P:9776): every picker, journal and report shows the full name.
-  .transform(({ surname, hourRate, dayRate, cashPay, cashReceive, ...person }) => ({
+  .transform(({ surname, hourRate, dayRate, cashPay, cashReceive, payday, ...person }) => ({
     ...person,
+    payday: payday ?? null,
     name: [person.name, surname].filter(Boolean).join(' '),
     hourRate: hourRate ?? null,
     dayRate: dayRate ?? null,

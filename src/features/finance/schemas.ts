@@ -1487,49 +1487,54 @@ export const recordVarietySchema = z.object({
 }) satisfies z.ZodType<Pick<ApiSchemas['VarietyResponseDTO'], 'id' | 'name' | 'systemKey'>>;
 
 /**
- * `GET /v1/finance/salaries?farmId&month` (W4a, S8:215): the banner's counts and the rows of F10. Field names are
- * (inferred); `advance` is the employee's balance in the farm's favour, `previous` the open salaries of earlier months
- * (P:11858) and `record` the month's `MW-`. AN-126.
+ * A row of `GET /v1/finance/salaries?farmId&month` (openapi `SalaryListItemResponseDTO`, BW8j7): the month's payroll by
+ * name with the card salary (`salary`), the balance (positive = the farm owes; negative = an advance it holds) and the
+ * month's `MW-` stamp (`booked`). Pending keys read when sent (owner rule «frontend logic first», BR-69b, AN-126): the
+ * stamp's state, remainder and note, and the open salaries of earlier months (P:11858); without them «—».
  */
-export const salaryMonthSchema = z.object({
-  month: z.string(),
-  staffCount: z.number().int(),
-  calculatedCount: z.number().int(),
-  /** Monthly staff without the month's record yet («{m} qalır»). */
-  pendingCount: z.number().int(),
-  rows: z.array(
-    z.object({
-      employeeId: z.string(),
-      name: z.string(),
-      position: z.string().nullable(),
-      payday: z.string().nullable(),
-      farmId: z.string(),
-      farmName: z.string(),
-      cardSalary: z.number().int(),
-      advance: z.number().int(),
-      record: z
-        .object({
-          eventId: z.string(),
-          docNo: z.string(),
-          amount: z.number().int(),
-          /** Set when the month's amount differs from the card. */
-          cardAmount: z.number().int().nullable(),
-          reason: z.string().nullable(),
-          state: expenseStateSchema,
-          remaining: z.number().int(),
-          businessDate: z.string(),
-        })
-        .nullable(),
-      previous: z.array(
-        z.object({
-          eventId: z.string(),
-          docNo: z.string(),
-          month: z.string(),
-          remaining: z.number().int(),
-        }),
-      ),
-    }),
-  ),
+const salaryStampSchema = z.object({
+  eventId: z.string(),
+  docNo: z.string(),
+  amount: z.number().int(),
+  retro: z.boolean(),
+  businessDate: z.string(),
+}) satisfies z.ZodType<ApiSchemas['SalaryStampResponseDTO']>;
+const salaryListItemSchema = z.object({
+  employeeId: z.string(),
+  name: z.string(),
+  surname: z.string().nullable(),
+  position: z.string().nullable(),
+  salary: z.number().int().nullable(),
+  active: z.boolean(),
+  leftOn: z.string().nullable(),
+  attendanceDays: z.number().int(),
+  workDays: z.number().int(),
+  balance: z.number().int(),
+  booked: salaryStampSchema.nullable(),
+}) satisfies z.ZodType<ApiSchemas['SalaryListItemResponseDTO']>;
+export const salaryRowSchema = salaryListItemSchema.extend({
+  booked: salaryStampSchema
+    .extend({
+      state: expenseStateSchema.optional(),
+      remaining: z.number().int().optional(),
+      note: z.string().nullable().optional(),
+    })
+    .nullable(),
+  previous: z
+    .array(
+      z.object({
+        eventId: z.string(),
+        docNo: z.string(),
+        month: z.string(),
+        remaining: z.number().int(),
+      }),
+    )
+    .optional(),
+});
+/** The page's pending counts of the month («{n} hesablanıb, {m} qalır», BR-69b, AN-126); «—» without. */
+export const salaryMetaSchema = pageMetaSchema.extend({
+  calculatedCount: z.number().int().optional(),
+  pendingCount: z.number().int().optional(),
 });
 
 /**
@@ -1562,8 +1567,23 @@ export const salaryPreviewSchema = z.object({
   ),
 });
 
-/** `POST /v1/finance/salaries/calculate` (S8:214); the answer's shape is (inferred). */
-export const salaryCalculatedSchema = z.object({ count: z.number().int() });
+/** `POST /v1/finance/salaries/calculate` answer (openapi `SalaryBookingResponseDTO`): one row per booked employee. */
+export const salaryBookingSchema = z.object({
+  month: z.string(),
+  businessDate: z.string(),
+  rows: z.array(
+    z.object({
+      employeeId: z.string(),
+      eventId: z.string(),
+      docNo: z.string(),
+      amount: z.number().int(),
+      retro: z.boolean(),
+      paidNow: z.number().int(),
+      paymentId: z.string().nullable(),
+      paymentDocNo: z.string().nullable(),
+    }),
+  ),
+}) satisfies z.ZodType<ApiSchemas['SalaryBookingResponseDTO']>;
 
 /**
  * `GET /v1/finance/events/{id}?farmId` (FN-4, S8:55): `FinEventResponseDTO` and what the record detail F6 reads beside

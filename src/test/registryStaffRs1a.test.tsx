@@ -63,13 +63,13 @@ async function openStaff(email = 'sahib@shoomla.az', farm = 'f1', first = 'Elş�
 
 /** A salary record of the month with nothing paid: the orchard owes the person (`employee_balances` < 0). */
 async function owe(employeeId: string, amount: number) {
-  const answer = await send('sahib@shoomla.az', 'POST', '/finance/salaries/calculate?farmId=f1', {
-    month: '2026-10',
+  // openapi `BookSalariesRequestDTO`: the farm in the body (drift #50 gone, BW8j7); another amount than the card names why.
+  const answer = await send('sahib@shoomla.az', 'POST', '/finance/salaries/calculate', {
     clientUuid: crypto.randomUUID(),
+    farmId: 'f1',
+    month: '2026-10',
     assignedById: 'emp-f1-1',
-    executedById: null,
-    earlyReason: null,
-    rows: [{ employeeId, amount, reason: null, paidNow: 0 }],
+    rows: [{ employeeId, amount, note: 'test məbləği' }],
   });
   expect(answer.status).toBe(201);
 }

@@ -70,9 +70,10 @@ import {
   recordVarietySchema,
   paymentPreviewSchema,
   paymentSchema,
-  salaryCalculatedSchema,
-  salaryMonthSchema,
+  salaryBookingSchema,
+  salaryMetaSchema,
   salaryPreviewSchema,
+  salaryRowSchema,
   voidedRecordSchema,
 } from '../schemas';
 import type {
@@ -88,6 +89,7 @@ import type {
   WriteOffFilters,
   WriteOffPreviewRequest,
   WriteOffRequest,
+  SalaryMonth,
   SalaryPreviewRequest,
   SalaryRequest,
   MayaFilters,
@@ -602,9 +604,10 @@ export const financeApi = {
   /**
    * «Bu gün» (owner Q557 a): the wages and salaries due by the farm's today (`/finance/payroll-today`), the open credits
    * due today or late (`/balances/nisye`), the salary months not booked yet (`/finance/salaries/pending`) and the
-   * parties' dues (pending `/balances/today`, owner Q596 b, BR-62; a 404 / 422 lists none).
+   * parties' dues (pending `/balances/today`, owner Q596 b, BR-62; a 404 / 422 lists none). The salary months are a
+   * salaries read (Sahib, Mühasib; BE `rbac-matrix.ts` SALARIES): another role does not ask (BW8j7, J7-15).
    */
-  today: async (farmId: FarmScope, signal?: AbortSignal) => {
+  today: async (farmId: FarmScope, readsSalaries: boolean, signal?: AbortSignal) => {
     const scope = farmScopeQuery(farmId);
     const [payroll, credits, salaries, parties] = await Promise.all([
       apiRequest('/finance/payroll-today', payrollTodaySchema, {
@@ -612,12 +615,14 @@ export const financeApi = {
         ...signalOption(signal),
       }),
       apiAllPages('/balances/nisye', openCreditSchema, scope, signal),
-      apiAllPages(
-        '/finance/salaries/pending',
-        salaryPendingSchema,
-        { ...scope, dueOnly: 'true' },
-        signal,
-      ),
+      readsSalaries
+        ? apiAllPages(
+            '/finance/salaries/pending',
+            salaryPendingSchema,
+            { ...scope, dueOnly: 'true' },
+            signal,
+          )
+        : [],
       apiRequest('/balances/today', partyDuesSchema, {
         query: scope,
         ...signalOption(signal),
@@ -1095,12 +1100,44 @@ export const financeApi = {
           !BOOKED_ONLY.has(row.systemKey ?? ''),
       );
   },
-  /** W4a `GET /v1/finance/salaries` (S8:215); the banner's counts are (inferred). */
-  salaries: (farmId: FarmScope, month: string, signal?: AbortSignal) =>
-    apiRequest('/finance/salaries', salaryMonthSchema, {
-      query: { ...farmScopeQuery(farmId), month },
-      ...signalOption(signal),
-    }),
+  /**
+   * openapi `GET /v1/finance/salaries?farmId&month` (every page of 100): the staff count is `meta.total`, the booked /
+   * left counts the pending meta keys (BR-69b, AN-126). «Bütün bağlar» sends `farmId=all` (owner Q446 a, BR-05): one sum
+   * over farms would be a frontend figure (Q455 a).
+   */
+  salaries: async (
+    farmId: FarmScope,
+    month: string,
+    signal?: AbortSignal,
+  ): Promise<SalaryMonth> => {
+    const rows: SalaryMonth['rows'] = [];
+    for (let page = 1; ; page += 1) {
+      const query = {
+        ...farmScopeQuery(farmId),
+        month,
+        page,
+        limit: RECORD_PAGE,
+      } satisfies ApiQuery<'/v1/finance/salaries', 'get'>;
+      const { items, meta } = await apiPageWith(
+        '/finance/salaries',
+        salaryRowSchema,
+        salaryMetaSchema,
+        {
+          query,
+          ...signalOption(signal),
+        },
+      );
+      rows.push(...items);
+      if (page * meta.limit >= meta.total) {
+        return {
+          staffCount: meta.total,
+          calculatedCount: meta.calculatedCount ?? null,
+          pendingCount: meta.pendingCount ?? null,
+          rows,
+        };
+      }
+    }
+  },
   /** The record with its farm (openapi `farmId` required): the row's own farm. */
   expenseDetail: (id: string, farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest(`/finance/events/${encodeURIComponent(id)}`, expenseDetailSchema, {
@@ -1113,16 +1150,20 @@ export const financeApi = {
       method: 'PATCH',
       body: { businessDate },
     }),
-  /** AN-126 (inferred path). */
+  /** Pending `POST /v1/finance/salaries/preview` (BR-08, AN-126): a 404 shows «—» and the booking still goes (D-j1). */
   salaryPreview: (body: SalaryPreviewRequest, signal?: AbortSignal) =>
     apiRequest('/finance/salaries/preview', salaryPreviewSchema, {
       method: 'POST',
       body,
       ...signalOption(signal),
     }),
-  /** W4a (S8:214): 409 `DUPLICATE`, 422 `3.8.5-salary`, R-01 on the paid sum. */
+  /**
+   * openapi `POST /v1/finance/salaries/calculate` (`BookSalariesRequestDTO`): 409 `DUPLICATE` naming `employeeIds`, 409
+   * OVERDRAFT on the paid sum (R-01), 422 `3.8.5-salary` (`earlyReason`, a row's `amount` / `note` / `paidNow`), 422 R-07f
+   * (`lateReason`), 403 R-53 (the payer). A settlement write: an archived farm takes it (F09-1).
+   */
   calculateSalaries: (body: SalaryRequest) =>
-    apiRequest('/finance/salaries/calculate', salaryCalculatedSchema, {
+    apiRequest('/finance/salaries/calculate', salaryBookingSchema, {
       method: 'POST',
       body,
     }),

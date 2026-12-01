@@ -30,8 +30,8 @@ export function TodaySection({
 }) {
   const { t } = useTranslation();
   const { farms } = useCurrentUser();
-  const { canSettle } = useFinancePermissions();
-  const today = useTodayQuery(farmId);
+  const { canSettle, canReadSalaries } = useFinancePermissions();
+  const today = useTodayQuery(farmId, canReadSalaries);
   const [salary, setSalary] = useState<{ farmId: string; month: string } | null>(null);
   const [payee, setPayee] = useState<PaymentPayee | null>(null);
   if (today.isError) return <ErrorState error={today.error} onRetry={() => void today.refetch()} />;

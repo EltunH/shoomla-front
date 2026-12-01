@@ -1,7 +1,8 @@
 // Group RE5 parity (session brief 2026-11-20): with the seeded default matrix every system role keeps the nav, the landing
 // and the write rights it had before the app read `/me` `permissions`. BEFORE was printed from the code at 37e31bc
 // (`canSee` / `landingModule` / the per-feature role lists of each role) before RE5 changed it; the rights are those
-// that were true. The new keys `fieldWork.canSetRate` and `finance.canLockForward` (RE5-10, RE5-14) are not in it.
+// that were true. The new keys `fieldWork.canSetRate` and `finance.canLockForward` (RE5-10, RE5-14) are not in it, nor
+// `finance.canReadSalaries` (BW8j7, the backend's SALARIES READ).
 import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { accessOf, canSee, currentUserSchema, landingModule, type Access } from '@/features/auth';
@@ -202,6 +203,7 @@ async function accessFor(email: string, farmId: string) {
   return accessOf(me, farmId);
 }
 
+const NEW_KEYS = new Set(['canSetRate', 'canLockForward', 'canReadSalaries']);
 function rightsOf(access: Access) {
   const groups: Record<string, Record<string, boolean> | boolean> = {
     fieldWork: fieldWorkPermissions(access),
@@ -223,7 +225,7 @@ function rightsOf(access: Access) {
         ? [group]
         : []
       : Object.entries(value)
-          .filter(([key, on]) => on && key !== 'canSetRate' && key !== 'canLockForward')
+          .filter(([key, on]) => on && !NEW_KEYS.has(key))
           .map(([key]) => `${group}.${key}`),
   );
 }

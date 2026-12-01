@@ -1,0 +1,96 @@
+-- Məsrəf banner
+banner: "Aylıq maaşlar 2 aylıq işçi · 2026-12: 0 hesablanıb, 2 qalır Maaş hesabla"
+banner reads: []
+banner writes: []
+banner undeclared: []
+banner bad: []
+banner toasts: []
+banner overflow: false
+-- «Maaş hesabla» 2026-11
+dialog: "Noyabr 2026 maaşları Quba Bağı · məsrəf (Əmək) ⓘ necə işləyir Elşən Quliyev Briqadir · ödəniş: 1-5 Ödənildi Veriləcək qismən ödə › Rauf Hüseynov Bağban · ödəniş: 1-5 Ödənildi Veriləcək qismən ödə › + İşçi əlavə et (aylıq maaşlı) Tapşırıq verən * Ödəyən * 2 işçi · 1 600 ₼ Quba Bağı kassası qalıq 13 440 ₼ İmtina Təsdiqlə"
+dialog reads: ["/v1/users/cash-persons?direction&farmId&limit&page farmId=f1","/v1/finance/salaries?farmId&limit&month&page farmId=f1"]
+dialog writes: ["POST /v1/finance/salaries/preview {\"month\":\"2026-12\",\"rows\":[{\"employeeId\":\"emp-f1-1\",\"amount\":80000,\"isPaid\":true,\"paidNow\":null},{\"employeeId\":\"emp-f1-2\",\"amount\":80000,\"isPaid\":true,\"paidNow\":null}]}","POST /v1/finance/salaries/preview {\"month\":\"2026-12\",\"rows\":[{\"employeeId\":\"emp-f1-1\",\"amount\":80000,\"isPaid\":true,\"paidNow\":null},{\"employeeId\":\"emp-f1-2\",\"amount\":80000,\"isPaid\":true,\"paidNow\":null}]}","POST /v1/finance/salaries/preview {\"month\":\"2026-11\",\"rows\":[{\"employeeId\":\"emp-f1-1\",\"amount\":80000,\"isPaid\":true,\"paidNow\":null},{\"employeeId\":\"emp-f1-2\",\"amount\":80000,\"isPaid\":true,\"paidNow\":null}]}"]
+dialog undeclared: []
+dialog bad: []
+dialog toasts: []
+dialog overflow: false
+-- book: Elşən paid, Rauf owed
+payer options: ["Elşən Quliyev","Rauf Hüseynov","Elçin Şəfa","Leyla Məmmədova"]
+footer: "Noyabr 2026 maaşları Quba Bağı · məsrəf (Əmək) ⓘ necə işləyir Elşən Quliyev Briqadir · ödəniş: 1-5 Ödənildi Veriləcək qismən ödə › Rauf Hüseynov Bağban · ödəniş: 1-5 Ödənildi Veriləcək + İşçi əlavə et (aylıq maaşlı) Tapşırıq verən * × Ödəyən * × 2 işçi · 1 600 ₼ · indi kassadan: 800 ₼ · borca: 800 ₼ Quba Bağı kassası qalıq 13 440 ₼ İmtina Təsdiqlə"
+booking reads: ["/v1/users/cash-persons?direction&farmId&limit&page farmId=f1","/v1/finance/salaries?farmId&limit&month&page farmId=f1"]
+booking writes: ["POST /v1/finance/salaries/preview {\"month\":\"2026-11\",\"rows\":[{\"employeeId\":\"emp-f1-1\",\"amount\":80000,\"isPaid\":true,\"paidNow\":null},{\"employeeId\":\"emp-f1-2\",\"amount\":80000,\"isPaid\":false,\"paidNow\":null}]}","POST /v1/finance/salaries/calculate {\"clientUuid\":\"9d63bb76-e50a-491b-a73f-f54bc40ea881\",\"farmId\":\"f1\",\"month\":\"2026-11\",\"assignedById\":\"emp-f1-2\",\"paidById\":\"u-owner\",\"rows\":[{\"employeeId\":\"emp-f1-1\",\"paidNow\":80000},{\"employeeId\":\"emp-f1-2\"}]}","POST /v1/finance/salaries/preview {\"month\":\"2026-11\",\"rows\":[{\"employeeId\":\"emp-f1-1\",\"amount\":80000,\"isPaid\":true,\"paidNow\":null},{\"employeeId\":\"emp-f1-2\",\"amount\":80000,\"isPaid\":false,\"paidNow\":null}]}"]
+booking undeclared: []
+booking bad: []
+booking toasts: ["✓ 2 maaş qeydi yaradıldı (2026-11) · ödənişlər ÖD-005 ×"]
+booking overflow: false
+-- the booked month again
+booked dialog: "Noyabr 2026 maaşları Quba Bağı · məsrəf (Əmək) ⓘ necə işləyir Elşən Quliyev Briqadir · ödəniş: 1-5 800 ₼ hesablanıb — MW-001 · ödənilib — ödənişlə bağlanıb · 30.11.2026 Rauf Hüseynov Bağban · ödəniş: 1-5 800 ₼ hesablanıb — MW-002 · veriləcək · 30.11.2026 Ödə — qalıq 800 ₼ + İşçi əlavə et (aylıq maaşlı) 0 işçi · — İmtina Təsdiqlə"
+banner after: "Aylıq maaşlar 2 aylıq işçi · 2026-12: 0 hesablanıb, 2 qalır Maaş hesabla"
+booked month reads: []
+booked month writes: ["POST /v1/finance/salaries/preview {\"month\":\"2026-12\",\"rows\":[{\"employeeId\":\"emp-f1-1\",\"amount\":80000,\"isPaid\":true,\"paidNow\":null},{\"employeeId\":\"emp-f1-2\",\"amount\":80000,\"isPaid\":true,\"paidNow\":null}]}","POST /v1/finance/salaries/preview {\"month\":\"2026-12\",\"rows\":[{\"employeeId\":\"emp-f1-1\",\"amount\":80000,\"isPaid\":true,\"paidNow\":null},{\"employeeId\":\"emp-f1-2\",\"amount\":80000,\"isPaid\":true,\"paidNow\":null}]}"]
+booked month undeclared: []
+booked month bad: []
+booked month toasts: []
+booked month overflow: false
+-- readers: Kassa «Bu gün» and balances
+cash main: "Maliyyə Kassa, alacaq/verəcək, nisyə və sahibkar çıxışı İxrac Kassa əməliyyatı Gəlir Məsrəf Kassa Maya Daha çox ▾ Dövr kilidi Bu gün 885 ₼ / 1 300 ₼ verəcəyik 4 · alacağıq 1 Alacaq — kənar 20 100 ₼ Alacaq — bağlararası 1 000 ₼ Verəcək — kənar 9 625 ₼ Verəcək — bağlararası 0 ₼ Verəcəyik — bu gün 885 ₼ Ödəniş günü bu gün olan və ya keçmiş açıq borclar: işçi/briqada (kateqoriyanın qrafiki ilə) və təchizatçı. Oktyabr 2026 maaşları · 2 işçi Maaş · təsdiq gözləyir gecikib 30 gün hesaba düşməyib — əvvəl təsdiq 1 600 ₼ Təsdiqlə Ümumi ödəniş qrafiki İşçi / briqada gecikib 60 gün 9 qeyd 535 ₼ Qonaqkənddən İşçi / briqada gecikib 37 gün 2 qeyd 100 ₼ Ödə Rauf Hüseynov İşçi gecikib 1 gün 800 ₼ Ödə AgroKimya MMC Təchizatçı gecikib 16 gün 1 qeyd · cəmi borc 6 390 ₼ 250 ₼ Ödə Alacağıq — bu gün 1 300 ₼ Ödəniş tarixi bu gün olan və ya keçmiş açıq nisyə qeydləri. Aaf Meyvə MMC Müştəri gecikib 11 gün GS-002 1 300 ₼ Ödəniş al İşçi ödəniş qrafiki: Reyestr → Günəmuzd kateqoriyaları → kateqoriyanı redaktə et → «Ödəniş qrafiki». Quba Bağı — kassa qalığı 12 640 ₼ indi kassada olan real pul sayım aparılmayıb Kassanı say Kassa hərəkətləri — TƏK jurnal: seçilmiş bağın BÜTÜN pul giriş-çıxışları + ödəniş qəbzləri (ləğv də burada), ən yenisi üstdə · sətrə klik → ətraflı Hamısı Satış Məsrəf & Sərmayə Anbar alışı Köçürmə Mədaxil/Məxaric Sahibkar çıxışı ÖD — alınan ÖD — verilən TARİX TƏSVİR KASSA MƏDAXİL MƏXARİC 01.12.2026 Borc ödənildi — Elşən Quliyev · Rauf Hüseynov · Elçin Şəfa · 2026-11 maaşı · ÖD-005 Quba Bağı −800 ₼ 08.10.2026 Satış — Fermer Kooperativi · Alma · GS-007 Quba Bağı +450 ₼ 07.10.2026 Borc ö"
+Kassa reads: ["/v1/finance/payroll-today?farmId farmId=f1","/v1/finance/salaries/pending?dueOnly&farmId&limit&page farmId=f1"]
+Kassa writes: []
+Kassa undeclared: []
+Kassa bad: []
+Kassa toasts: []
+Kassa overflow: false
+-- readers: Reyestr › İşçilər
+staff: "Ad SoyadVəzifəÖdənişÖdəniş qrafikiStatusKassa icazəsiƏməliyyatlarElşən QuliyevBriqadir · Kişi · Quba Bağı800 ₼/ay1-5verir, qəbul edirRauf HüseynovBağban · Kişi · Quba Bağı800 ₼/ay1-5verirElnur MəmmədovSürücü · Kişi · Quba Bağı8 ₼/motor-saatsaatlıq (iş qeydindən)İcazə yoxdurKamran ƏliyevSürücü · Kişi · Quba Bağı40 ₼/güngünəmuzd (iş qeydindən)İcazə yoxdur"
+Reyestr staff reads: []
+Reyestr staff writes: []
+Reyestr staff undeclared: []
+Reyestr staff bad: []
+Reyestr staff toasts: []
+Reyestr staff overflow: false
+-- readers: dashboard
+dashboard reads: []
+dashboard writes: []
+dashboard undeclared: []
+dashboard bad: []
+dashboard toasts: []
+dashboard overflow: false
+-- reload Məsrəf
+banner after reload: "Aylıq maaşlar 2 aylıq işçi · 2026-12: 0 hesablanıb, 2 qalır Maaş hesabla"
+reload reads: ["/v1/finance/salaries?farmId&limit&month&page farmId=f1","/v1/users/cash-persons?direction&farmId&limit&page farmId=f1"]
+reload writes: []
+reload undeclared: []
+reload bad: []
+reload toasts: []
+reload overflow: false
+-- Bütün bağlar
+all farms banner: "Aylıq maaşlar 4 aylıq işçi · 2026-12: 0 hesablanıb, 4 qalır Maaş hesabla"
+Maaş hesabla disabled: true
+Bütün bağlar opex reads: ["/v1/finance/salaries?farmId&limit&month&page farmId=all","/v1/users/cash-persons?direction&farmId&limit&page farmId=f2"]
+Bütün bağlar opex writes: []
+Bütün bağlar opex undeclared: []
+Bütün bağlar opex bad: []
+Bütün bağlar opex toasts: []
+Bütün bağlar opex overflow: false
+Bütün bağlar cash reads: ["/v1/finance/payroll-today?farmId farmId=all","/v1/finance/salaries/pending?dueOnly&farmId&limit&page farmId=all"]
+Bütün bağlar cash writes: []
+Bütün bağlar cash undeclared: []
+Bütün bağlar cash bad: []
+Bütün bağlar cash toasts: []
+Bütün bağlar cash overflow: false
+-- Menecer
+manager banner: "Aylıq maaşlar — aylıq işçi · 2026-12: — hesablanıb, — qalır"
+Maaş hesabla buttons: 0
+Menecer opex reads: []
+Menecer opex writes: []
+Menecer opex undeclared: []
+Menecer opex bad: []
+Menecer opex toasts: []
+Menecer opex overflow: false
+manager cash: "Maliyyə Kassa, alacaq/verəcək, nisyə və sahibkar çıxışı İxrac Gəlir Məsrəf Kassa Maya Daha çox ▾ Dövr kilidi Bu gün 885 ₼ / 1 300 ₼ verəcəyik 4 · alacağıq 1 Alacaq — kənar 20 100 ₼ Alacaq — bağlararası 1 000 ₼ Verəcək — kənar 8 825 ₼ Verəcək — bağlararası 0 ₼ Verəcəyik — bu gün 885 ₼ Ödəniş günü bu gün olan və ya keçmiş açıq borclar: işçi/briqada (kateqoriyanın qrafiki ilə) və təchizatçı. Ümumi ödəniş qrafiki İşçi / briqada gecikib 60 gün 9 qeyd 535 ₼ Qonaqkənddən İşçi / briqada gecikib 37 gün 2 qeyd 100 ₼ Ödə AgroKimya MMC Təchizatçı gecikib 16 gün 1 qeyd · cəmi borc 6 390 ₼ 250 ₼ Alacağıq — bu gün 1 300 ₼ Ödəniş tarixi bu gün olan və ya keçmiş açıq nisyə qeydləri. Aaf Meyvə MMC Müştəri gecikib 11 gün GS-002 1 300 ₼ İşçi ödəniş qrafiki: Reyestr → Günəmuzd kateqoriyaları → kateqoriyanı redaktə et → «Ödəniş qrafiki». Quba Bağı — kassa qalığı 13 440 ₼ indi kassada olan real pul sayım aparı"
+Menecer cash reads: ["/v1/finance/payroll-today?farmId farmId=f1"]
+Menecer cash writes: []
+Menecer cash undeclared: []
+Menecer cash bad: []
+Menecer cash toasts: []
+Menecer cash overflow: false

@@ -428,6 +428,8 @@ export const partiesHandlers = [
       .filter(
         (party) =>
           held.includes(party.farmId) &&
+          // The finance mock's ledger copy of a paid employee (`ensureEmployeeParty`) is no registry party (BW8j7).
+          (party.type as string) !== 'EMPLOYEE' &&
           (!type || party.type === type) &&
           (!activeOnly || party.active) &&
           matches(party, q, labelOf(party.farmId)),

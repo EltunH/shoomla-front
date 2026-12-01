@@ -314,8 +314,11 @@ describe('RS1 gaps (b): the Operator completes without person pickers', () => {
 });
 
 describe('RS1 gaps (c): a leaver in the salary month (AN-252)', () => {
+  // openapi `SalaryListItemResponseDTO` page (BW8j7): the name and surname apart, one row per employee.
   const names = (data: unknown) =>
-    (data as { rows: { name: string }[] }).rows.map((row) => row.name);
+    (data as { name: string; surname: string | null }[]).map((row) =>
+      [row.name, row.surname].filter(Boolean).join(' '),
+    );
 
   test('GET /v1/finance/salaries: Nərmin Testova (left 2026-10-17) is in 2026-10, not in 2026-11', async () => {
     const october = await send(
@@ -331,9 +334,7 @@ describe('RS1 gaps (c): a leaver in the salary month (AN-252)', () => {
     expect([october.status, november.status]).toEqual([200, 200]);
     expect(names(october.data)).toContain('Nərmin Testova');
     expect(names(november.data)).not.toContain('Nərmin Testova');
-    expect((october.data as { staffCount: number }).staffCount).toBe(
-      (november.data as { staffCount: number }).staffCount + 1,
-    );
+    expect((october.data as unknown[]).length).toBe((november.data as unknown[]).length + 1);
   });
 
   test('«Maaş hesabla» on Şamaxı Bağı: the leaver is listed for October, gone for November', async () => {

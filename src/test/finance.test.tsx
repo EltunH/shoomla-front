@@ -3327,7 +3327,8 @@ test('F10: a salary paid now leaves the kassa, a changed amount needs a reason, 
   await waitFor(() => expect(confirm).toBeEnabled());
   const before = db.payments.length;
   await user.click(confirm);
-  await screen.findByText(`1 maaş qeydi yaradıldı (${salaryMonth})`);
+  // BW8j7 J7-13: a paid booking names its payment after the count.
+  await screen.findByText(new RegExp(`^1 maaş qeydi yaradıldı \\(${salaryMonth}\\) · ödəniş ÖD-`));
   expect(db.payments).toHaveLength(before + 1);
   expect(db.financeEvents[0]).toMatchObject({ docNo: 'MW-001', amount: 70_000 });
 });
@@ -3340,7 +3341,8 @@ test('F10: «Veriləcək» takes no payer and no kassa; a 409 DUPLICATE marks th
           error: {
             code: 'DUPLICATE',
             message: 'Already',
-            details: { employeeId: 'emp-f1-1' },
+            // openapi: the stamped employees of the month (BW8j7).
+            details: { month: salaryMonth, employeeIds: ['emp-f1-1'], docNos: ['MW-001'] },
           },
         },
         { status: 409 },
@@ -3412,33 +3414,35 @@ test('F10 mock: paidNow is capped by the salary, the kassa refuses more than it 
   });
   expect(owed).toMatchObject({ paidNowTotal: 0, debtTotal: 80_000 });
 
+  // BW8j7: openapi `BookSalariesRequestDTO` (the farm in the body, the card amount by default, nothing paid left out).
   const body = {
-    month: salaryMonth,
     clientUuid: crypto.randomUUID(),
+    farmId: 'f1',
+    month: salaryMonth,
     assignedById: 'emp-f1-2',
-    executedById: null,
-    earlyReason: 'tez',
-    rows: [{ employeeId: 'emp-f1-1', amount: 80_000, reason: null, paidNow: 0 }],
+    earlyReason: 'tez yazılır',
+    rows: [{ employeeId: 'emp-f1-1' }],
   };
-  await financeApi.calculateSalaries(body);
+  const first = await financeApi.calculateSalaries(body);
   // The same key is a retry and answers like the first call; a new key is a duplicate.
-  await expect(financeApi.calculateSalaries(body)).resolves.toMatchObject({ count: 1 });
+  await expect(financeApi.calculateSalaries(body)).resolves.toEqual(first);
   await expect(
     financeApi.calculateSalaries({ ...body, clientUuid: crypto.randomUUID() }),
   ).rejects.toMatchObject({ code: 'DUPLICATE' });
   const month = await financeApi.salaries('f1', salaryMonth);
   expect(month.calculatedCount).toBe(1);
-  expect(month.rows.find((item) => item.employeeId === 'emp-f1-1')?.record).toMatchObject({
+  expect(month.rows.find((item) => item.employeeId === 'emp-f1-1')?.booked).toMatchObject({
     docNo: 'MW-001',
     state: 'OWED',
     remaining: 80_000,
   });
+  // The month under way without its reason (Z-03 b; the backend books a later month too, with the reason).
+  const { earlyReason: _reason, ...noReason } = body;
   await expect(
     financeApi.calculateSalaries({
-      ...body,
+      ...noReason,
       clientUuid: crypto.randomUUID(),
-      month: '2999-01',
-      rows: [{ employeeId: 'emp-f1-2', amount: 80_000, reason: null, paidNow: 0 }],
+      rows: [{ employeeId: 'emp-f1-2' }],
     }),
   ).rejects.toMatchObject({ status: 422 });
 });
@@ -3486,8 +3490,9 @@ test('F10 mock: an employee advance lowers what may leave the kassa, readers get
     advanceUsed: 20_000,
     debt: 0,
   });
+  // SALARIES READ is the Sahib's and the Mühasib's (BE rbac-matrix; BW8j7 J7-14): a reader is refused.
   signInAs('baxis@shoomla.az');
-  expect((await financeApi.salaries('f1', month)).rows).toEqual([]);
+  await expect(financeApi.salaries('f1', month)).rejects.toMatchObject({ status: 403 });
 });
 
 // V8 Ziyan journal (FINANCE_SPEC 2.8, 17p-1, AN-110 mocked).

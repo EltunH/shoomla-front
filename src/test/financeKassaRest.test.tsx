@@ -91,9 +91,12 @@ test('S-7: under «Bütün bağlar» the sub starts with the farm name', async (
   ).toBeGreaterThan(0);
 });
 
-test('S-1, S-3 (gate G-1): a reader sees the group, «Təsdiqlə» only with finance write (the salary rows are SALARIES READ, AN-126)', async () => {
+// BW8j7 (changed by the contract): `/finance/salaries/pending` is SALARIES READ, the Sahib's and the Mühasib's (BE
+// rbac-matrix; the Menecer 403): the Menecer is not asked and sees no salary group, no «Təsdiqlə» (Q603).
+test('S-1, S-3 (gate G-1): the Menecer sees no salary group and no «Təsdiqlə» (the salary rows are SALARIES READ, AN-126)', async () => {
   await openCash('menecer@shoomla.az');
-  expect(await screen.findByText(/^Oktyabr 2026 maaşları · /)).toBeVisible();
+  expect(await screen.findByText(t('finance.balances.scheduleHint'))).toBeVisible();
+  expect(screen.queryByText(/^Oktyabr 2026 maaşları · /)).toBeNull();
   expect(screen.queryByRole('button', { name: 'Təsdiqlə' })).toBeNull();
 });
 

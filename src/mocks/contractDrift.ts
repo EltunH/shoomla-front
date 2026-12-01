@@ -913,24 +913,10 @@ export const contractDrift: readonly ContractDrift[] = [
     note: '«Xidmət / Digər gəlir» write (BW8j4, owner Q494 a, AN-97; a 404 is a toast naming it): BR-65',
   },
   {
-    op: 'POST /v1/finance/salaries/calculate',
-    key: 'farmId',
-    kind: 'query',
-    slice: 'BW8j',
-    note: 'sends `farmId`, the operation does not declare it',
-  },
-  {
-    op: 'POST /v1/finance/salaries/calculate',
-    key: 'executedById',
-    kind: 'body',
-    slice: 'BW8j',
-    note: 'body key `executedById` is not in the request DTO',
-  },
-  {
     op: 'POST /v1/finance/salaries/preview',
     kind: 'route',
-    slice: 'BW8j',
-    note: 'not in the contract (AN-126)',
+    slice: 'pending',
+    note: 'the salary dialog figures: kassa out, advance used, debt, the kassa check (BW8j7, D-j1, AN-126; a 404 shows «—» and the booking goes): BR-08',
   },
   {
     op: 'POST /v1/finance/sales',

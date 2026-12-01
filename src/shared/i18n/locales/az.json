@@ -4841,7 +4841,12 @@
       "cancel": "İmtina",
       "confirm": "Təsdiqlə",
       "saved_one": "{{count}} maaş qeydi yaradıldı ({{month}})",
-      "saved_other": "{{count}} maaş qeydi yaradıldı ({{month}})"
+      "saved_other": "{{count}} maaş qeydi yaradıldı ({{month}})",
+      "savedPaid_one": "{{count}} maaş qeydi yaradıldı ({{month}}) · ödəniş {{docNos}}",
+      "savedPaid_other": "{{count}} maaş qeydi yaradıldı ({{month}}) · ödənişlər {{docNos}}",
+      "stateRetro": "köhnə qeyd",
+      "late": "Bu ayın xərc günü bağlanmış mövsümə düşür — maaş gec yazılır. Səbəb məcburidir.",
+      "lateReason": "Gec yazılma səbəbi (məcburi)"
     },
     "maya": {
       "title": "Maya dəyəri — canlı, sezon üzrə",

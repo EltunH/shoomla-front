@@ -1545,24 +1545,44 @@ const salaryPreviewBody = z.object({
     }),
   ),
 });
+const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
+/** openapi `BookSalariesRequestDTO` (BW8j7): `paidNow` ≥ 1 or left out, `amount` 1 .. 1 000 000 ₼ (`SALARY_LIMIT`). */
 const salaryBody = z.object({
-  month: z.string(),
   clientUuid: z.string(),
-  assignedById: z.string().min(1),
-  executedById: z.string().nullable(),
-  earlyReason: z.string().nullable(),
+  farmId: z.string(),
+  month: z.string().regex(MONTH_PATTERN),
+  assignedById: z.string().optional(),
+  paidById: z.string().optional(),
+  lateReason: z.string().trim().min(3).max(200).optional(),
+  earlyReason: z.string().trim().min(5).max(200).optional(),
   rows: z
     .array(
       z.object({
         employeeId: z.string(),
-        amount: z.number().int().positive(),
-        reason: z.string().nullable(),
-        paidNow: z.number().int().min(0),
+        amount: z.number().int().min(1).max(100_000_000).optional(),
+        note: z.string().trim().max(200).optional(),
+        paidNow: z.number().int().min(1).optional(),
+        retro: z.boolean().optional(),
       }),
     )
     .min(1)
     .max(100),
 });
+/** `SalaryBookingResponseDTO`, kept under the request's key so a retry answers it (3.0.5). */
+type SalaryBooking = {
+  month: string;
+  businessDate: string;
+  rows: {
+    employeeId: string;
+    eventId: string;
+    docNo: string;
+    amount: number;
+    retro: boolean;
+    paidNow: number;
+    paymentId: string | null;
+    paymentDocNo: string | null;
+  }[];
+};
 const forecastBody = z.object({
   parcelId: z.string(),
   expectedGram: z.number().int().positive().nullable(),
@@ -3172,6 +3192,8 @@ function salaryRows(farmIds: string[], month: string) {
     const balance = balances.find((item) => item.partyId === person.id)?.amount ?? 0;
     return {
       employeeId: person.id,
+      /** The backend's sign (`SalaryListItemResponseDTO.balance`): positive = the farm owes, negative = an advance. */
+      owed: -balance,
       name: staffName(person),
       position: person.position,
       payday: person.payday,
@@ -3209,6 +3231,40 @@ function salaryRows(farmIds: string[], month: string) {
         }),
     };
   });
+}
+
+/**
+ * A row of `GET /v1/finance/salaries` (openapi `SalaryListItemResponseDTO`) + the pending keys (BR-69b, AN-126): the stamp's
+ * state, remainder and note, the open salaries of earlier months. The attended days are not modelled (0; not shown).
+ */
+function salaryRowDto(row: ReturnType<typeof salaryRows>[number]) {
+  const person = EMPLOYEES.find((item) => item.id === row.employeeId);
+  const { record } = row;
+  return {
+    employeeId: row.employeeId,
+    name: person?.name ?? row.name,
+    surname: person?.surname ?? null,
+    position: row.position,
+    salary: person?.salary ?? null,
+    active: person?.active ?? true,
+    leftOn: person?.leftOn ?? null,
+    attendanceDays: 0,
+    workDays: 0,
+    balance: row.owed,
+    booked: record
+      ? {
+          eventId: record.eventId,
+          docNo: record.docNo,
+          amount: record.amount,
+          retro: false,
+          businessDate: record.businessDate,
+          state: record.state,
+          remaining: record.remaining,
+          note: record.reason,
+        }
+      : null,
+    previous: row.previous,
+  };
 }
 
 /** F10 figures: `paidNow ≤ min(amount, max(0, balance + amount))` (S8:214). */
@@ -6107,28 +6163,38 @@ export const financeHandlers = [
       ),
     });
   }),
-  // W4a `GET /v1/finance/salaries?farmId&month` (S8:215) as the banner reads it: monthly staff (no hour / day pay)
-  // and how many have the month's `MW-` record; the counts are (inferred).
+  // openapi `GET /v1/finance/salaries?farmId&month` (BW8j7): the month's payroll page, `SalaryListItemResponseDTO` + the
+  // pending keys (BR-69b, AN-126) and the pending meta counts; SALARIES READ: Sahib and Mühasib (BE rbac-matrix).
+  // `farmId=all` serves every held farm (pending BR-05, owner Q446 a).
   http.get(`${v1}/finance/salaries`, async ({ request }) => {
-    const denied = await guard(request, READERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const scoped = heldFarmsOf(request);
     if (!scoped) return outOfScope();
-    const month = params(request).get('month') ?? todayIso().slice(0, 7);
-    const farmIds = scoped.map((farm) => farm.id);
-    const staff = salaryStaff(farmIds, month);
-    const rows = salaryRows(farmIds, month);
-    const calculated = rows.filter((row) => row.record).length;
-    return ok({
+    const query = params(request);
+    const month = query.get('month') ?? '';
+    if (!MONTH_PATTERN.test(month)) return fieldError('month');
+    const rows = salaryRows(
+      scoped.map((farm) => farm.id),
       month,
-      staffCount: staff.length,
-      calculatedCount: calculated,
-      pendingCount: Math.max(0, staff.length - calculated),
-      // Pay is SALARIES READ, Sahib and Mühasib (S8:215): the banner's other readers get the counts only (AN-126).
-      rows: WRITERS.some((role) => role === userFromRequest(request)?.role) ? rows : [],
+    );
+    const calculated = rows.filter((row) => row.record).length;
+    const pageNumber = Math.max(1, Number(query.get('page') ?? 1));
+    const limit = Math.min(100, Math.max(1, Number(query.get('limit') ?? 20)));
+    const start = (pageNumber - 1) * limit;
+    return HttpResponse.json({
+      data: rows.slice(start, start + limit).map(salaryRowDto),
+      meta: {
+        page: pageNumber,
+        limit,
+        total: rows.length,
+        totalCapped: false,
+        calculatedCount: calculated,
+        pendingCount: rows.length - calculated,
+      },
     });
   }),
-  // AN-126 (inferred path): the figures of F10.
+  // AN-126 (pending, BR-08): the figures of F10.
   http.post(`${v1}/finance/salaries/preview`, async ({ request }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
@@ -6143,64 +6209,126 @@ export const financeHandlers = [
       ),
     );
   }),
-  // W4a `POST /v1/finance/salaries/calculate` (S8:214): one `MW-` per row; `paidNow` leaves as a targeted payment.
+  // openapi `POST /v1/finance/salaries/calculate` (BW8j7, BE salary.service.ts book): one `MW-` per row on the month's
+  // last day (today for the month under way, with `earlyReason`); `paidNow` leaves today as a payment naming it. The
+  // backend's order: the reasons, the period lock, the persons (R-26, R-53), the rows (card amount unless a note,
+  // `paidNow` ≤ what is owed after an advance), the stamp (409 DUPLICATE), the cash (409 OVERDRAFT). R-07f
+  // (`lateReason` for a closed season) is not modelled.
   http.post(`${v1}/finance/salaries/calculate`, async ({ request }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
-    const scoped = heldFarmsOf(request);
-    if (!scoped) return outOfScope();
     const body = salaryBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const { data } = body;
-    if (db.createdByClient.has(data.clientUuid)) return ok({ count: data.rows.length }, 201);
-    const farmIds = scoped.map((farm) => farm.id);
-    if (data.month > todayIso().slice(0, 7)) {
-      return apiError(422, 'VALIDATION', 'Month has not started', { rule: '3.8.5-salary' });
-    }
-    // The month's last day, today while it runs (S8:214).
-    const [year = 0, monthNumber = 0] = data.month.split('-').map(Number);
-    const lastDay = new Date(Date.UTC(year, monthNumber, 0)).toISOString().slice(0, 10);
-    const businessDate = lastDay < todayIso() ? lastDay : todayIso();
-    // R-52 on each employee's farm (S16:190 #4); a paid-now part is today, never before the record's day.
-    const salaryFarms = [
-      ...new Set(
-        data.rows.flatMap((row) => {
-          const farmId = EMPLOYEES.find((item) => item.id === row.employeeId)?.farmId;
-          return farmId && farmIds.includes(farmId) ? [farmId] : [];
-        }),
-      ),
-    ];
-    if (salaryFarms.some((farmId) => isLocked(farmId, businessDate))) {
-      return locked(salaryFarms, businessDate);
-    }
-    const staff = salaryRows(farmIds, data.month);
-    const taken = data.rows.find(
-      (row) => staff.find((item) => item.employeeId === row.employeeId)?.record,
-    );
-    if (taken) {
-      return apiError(409, 'DUPLICATE', 'Salary already calculated', {
-        details: { employeeId: taken.employeeId },
+    // 3.0.5: the same key answers what it booked.
+    const stored = db.createdByClient.get(data.clientUuid);
+    if (stored?.startsWith('{')) return ok(JSON.parse(stored) as SalaryBooking, 201);
+    if (!inUserScope(request, data.farmId)) return outOfScope();
+    const today = todayIso();
+    if (data.month >= today.slice(0, 7) && data.earlyReason === undefined) {
+      return apiError(422, 'VALIDATION', 'The month is not over: say why it is booked now', {
+        rule: '3.8.5-salary',
+        details: { field: 'earlyReason', today },
       });
     }
-    const figures = salaryPreview(farmIds, {
-      month: data.month,
-      rows: data.rows.map((row) => ({ ...row, isPaid: row.paidNow > 0 })),
-    });
-    const short = figures.kassas.find((kassa) => kassa.isOver);
-    if (short) {
+    const [year = 0, monthNumber = 0] = data.month.split('-').map(Number);
+    const lastDay = new Date(Date.UTC(year, monthNumber, 0)).toISOString().slice(0, 10);
+    const businessDate = lastDay <= today ? lastDay : today;
+    const paying = data.rows.some((row) => (row.paidNow ?? 0) > 0);
+    // R-52: the salaries' day, and today when part is paid now.
+    for (const date of paying ? [businessDate, today] : [businessDate]) {
+      if (isLocked(data.farmId, date)) return locked([data.farmId], date);
+    }
+    // R-26: who ordered names every record that is not an old one; who paid, money that leaves, and only then.
+    const ordering = data.rows.some((row) => row.retro !== true);
+    for (const [field, needed] of [
+      ['assignedById', ordering],
+      ['paidById', paying],
+    ] as const) {
+      if ((data[field] !== undefined) !== needed) return fieldError(field, 'R-26');
+    }
+    if (data.assignedById !== undefined && !isEmployee(data.assignedById, [data.farmId])) {
+      return fieldError('assignedById', 'R-26');
+    }
+    if (paying) {
+      const refused = cashPersonRefusal(
+        request,
+        'paidById',
+        data.paidById ?? '',
+        data.farmId,
+        'OUT',
+        false,
+      );
+      if (refused) return refused;
+    }
+    const staff = salaryRows([data.farmId], data.month);
+    const planned = [];
+    for (const [index, row] of data.rows.entries()) {
+      const field = (key: string) => `rows[${String(index)}].${key}`;
+      const listed = staff.find((item) => item.employeeId === row.employeeId);
+      const person = EMPLOYEES.find((item) => item.id === row.employeeId);
+      if (!listed || !person || person.salary === null) {
+        return apiError(422, 'VALIDATION', 'Not a monthly employee of the month', {
+          rule: '3.8.5-payroll',
+          details: { field: field('employeeId') },
+        });
+      }
+      const amount = row.amount ?? person.salary;
+      if (amount > 100_000_000) {
+        return apiError(422, 'VALIDATION', 'More than a monthly salary may be', {
+          rule: '3.8.5-salary',
+          details: { field: field('amount'), max: 100_000_000 },
+        });
+      }
+      if (amount !== person.salary && (row.note ?? '').length < 3) {
+        return apiError(422, 'VALIDATION', 'An amount other than the card salary says why', {
+          rule: '3.8.5-salary',
+          details: { field: field('note'), salary: person.salary },
+        });
+      }
+      if (row.retro === true && row.paidNow !== undefined) {
+        return apiError(422, 'VALIDATION', 'An old record moves no cash', {
+          rule: '3.8.5-salary',
+          details: { field: field('paidNow') },
+        });
+      }
+      const paidNow = row.paidNow ?? 0;
+      const payable = Math.max(0, Math.min(amount, listed.owed + amount));
+      if (paidNow > payable) {
+        return apiError(422, 'VALIDATION', 'More than the farm owes the employee', {
+          rule: '3.8.5-salary',
+          details: { field: field('paidNow'), payable },
+        });
+      }
+      planned.push({ row, person, listed, amount, paidNow });
+    }
+    const stamped = planned.filter((item) => item.listed.record);
+    if (stamped.length > 0) {
+      return apiError(409, 'DUPLICATE', 'The month is already booked for these employees', {
+        details: {
+          month: data.month,
+          employeeIds: stamped.map((item) => item.row.employeeId),
+          docNos: stamped.map((item) => item.listed.record?.docNo),
+        },
+      });
+    }
+    const paid = planned.reduce((sum, item) => sum + item.paidNow, 0);
+    const balance = kassaOf(data.farmId);
+    if (paid > balance) {
       return apiError(409, 'OVERDRAFT', 'Over the farm cash balance', {
-        details: { balance: short.balance, farmId: short.farmId },
+        rule: 'R-01',
+        details: { balance, farmId: data.farmId },
       });
     }
     // One transaction: a refused payment leaves no salary behind.
     const before = { events: db.financeEvents, payments: db.payments };
-    for (const row of data.rows) {
-      const person = EMPLOYEES.find((item) => item.id === row.employeeId);
-      if (!person) continue;
+    const rows: SalaryBooking['rows'] = [];
+    for (const { row, person, amount, paidNow } of planned) {
       ensureEmployeeParty(person);
       const sequence = String(
         db.financeEvents.filter((item) => item.docNo.startsWith('MW-')).length + 1,
       ).padStart(3, '0');
+      const retro = row.retro === true;
       const record: FinanceEvent = {
         id: `ev-mw-${sequence}`,
         farmId: person.farmId,
@@ -6208,13 +6336,14 @@ export const financeHandlers = [
         kind: 'EXPENSE',
         categoryId: `fc-${person.farmId}-labour`,
         partyId: person.id,
-        amount: row.amount,
+        amount,
         payment: 'OWED',
         businessDate,
         machineId: null,
         lines: null,
+        // The mock keys the month on the note; the row's own note is kept as the record's reason.
         note: `${data.month} aylıq maaşı`,
-        lateReason: row.reason,
+        lateReason: row.note ?? null,
         objectGroup: null,
         isExport: false,
         dest: null,
@@ -6226,7 +6355,7 @@ export const financeHandlers = [
         product: null,
         quantityGram: null,
         dueDate: null,
-        assignedById: data.assignedById,
+        assignedById: retro ? null : (data.assignedById ?? null),
         paidById: null,
         status: 'CONFIRMED',
         voidReason: null,
@@ -6234,31 +6363,45 @@ export const financeHandlers = [
         createdById: userFromRequest(request)?.id ?? null,
       };
       db.financeEvents = [record, ...db.financeEvents];
-      if (row.paidNow > 0) {
-        const paid = recordPayment(
+      let payment: Payment | undefined;
+      if (paidNow > 0) {
+        const key = `${data.clientUuid}-${row.employeeId}`;
+        const answer = recordPayment(
           request,
           { id: person.id, kind: 'PARTY', farmId: person.farmId },
           {
             farmId: person.farmId,
             direction: 'OUT',
-            amount: row.paidNow,
-            businessDate,
+            amount: paidNow,
+            businessDate: today,
             targets: [record.id],
-            paidById: data.executedById ?? '',
-            assignedById: data.assignedById,
+            paidById: data.paidById ?? '',
+            assignedById: data.assignedById ?? '',
             note: `${data.month} maaşı`,
-            clientUuid: `${data.clientUuid}-${row.employeeId}`,
+            clientUuid: key,
           },
         );
-        if (paid.status >= 400) {
+        if (answer.status >= 400) {
           db.financeEvents = before.events;
           db.payments = before.payments;
-          return paid;
+          return answer;
         }
+        payment = db.payments.find((item) => item.id === db.createdByClient.get(key));
       }
+      rows.push({
+        employeeId: row.employeeId,
+        eventId: record.id,
+        docNo: record.docNo,
+        amount,
+        retro,
+        paidNow,
+        paymentId: payment?.id ?? null,
+        paymentDocNo: payment?.docNo ?? null,
+      });
     }
-    db.createdByClient.set(data.clientUuid, data.month);
-    return ok({ count: data.rows.length }, 201);
+    const booking: SalaryBooking = { month: data.month, businessDate, rows };
+    db.createdByClient.set(data.clientUuid, JSON.stringify(booking));
+    return ok(booking, 201);
   }),
   // openapi `GET /v1/accounts/cash` (no query): `CashBalanceResponseDTO` of every farm the user covers.
   http.get(`${v1}/accounts/cash`, async ({ request }) => {
@@ -6697,9 +6840,10 @@ export const financeHandlers = [
     });
   }),
 
-  // openapi `GET /v1/finance/salaries/pending` (BW8j2 «Bu gün»): the months whose salaries are not booked, by farm.
+  // openapi `GET /v1/finance/salaries/pending` (BW8j2 «Bu gün»): the months whose salaries are not booked, by farm;
+  // SALARIES READ, Sahib and Mühasib (BE rbac-matrix, BW8j7 J7-15).
   http.get(`${v1}/finance/salaries/pending`, async ({ request }) => {
-    const denied = await guard(request, READERS);
+    const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();

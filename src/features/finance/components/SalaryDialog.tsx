@@ -1,35 +1,40 @@
 import type { TFunction } from 'i18next';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useCurrentUser } from '@/features/auth';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { fromScaled, QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
 import { useNewStaff } from '@/features/registry';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import {
-  Button,
-  Callout,
-  ErrorState,
-  Field,
-  ListSkeleton,
-  Modal,
-  SearchSelect,
-  toast,
-} from '@/shared/ui';
+import { Button, ErrorState, Field, ListSkeleton, Modal, SearchSelect, toast } from '@/shared/ui';
 import { useCalculateSalariesMutation } from '../api/useFinanceMutations';
-import { useSalaryMonthQuery, useSalaryPreviewQuery } from '../api/useFinanceQueries';
+import {
+  useCashPayerOptions,
+  useSalaryMonthQuery,
+  useSalaryPreviewQuery,
+} from '../api/useFinanceQueries';
 import { isMoney } from '../schemas';
-import type { PaymentPayee, SalaryPreview, SalaryRow } from '../types';
+import type { PaymentPayee, SalaryPreview, SalaryRequest, SalaryRow } from '../types';
 
 const REASON_MIN = 3;
+/** `earlyReason` 5 .. 200 (openapi `BookSalariesRequestDTO`, Z-03 b). */
+const EARLY_MIN = 5;
 const AMOUNT =
   'min-h-11 w-[92px] flex-none rounded-lg border bg-surface px-[10px] text-end text-[13.5px] font-bold text-ink tnum outline-none';
 const REASON =
   'min-h-11 w-full rounded-lg border border-warning-border bg-warning-tint px-[10px] text-compact text-ink outline-none';
 const LINK = 'self-start py-1 text-label font-semibold text-brand-700';
+const NOTICE =
+  'my-2 flex flex-col gap-2 rounded-control border border-warning-border bg-warning-tint px-3 py-[10px]';
+const NOTICE_TEXT = 'text-label leading-normal font-semibold text-warning-strong';
+const NOTICE_INPUT =
+  'min-h-11 w-full rounded-lg border border-warning-border bg-surface px-[10px] text-compact text-ink outline-none';
+/** A row field of a backend refusal: `rows[2].paidNow`. */
+const ROW_FIELD = /^rows\[(\d+)\]\.(\w+)$/;
 
 type Draft = {
   isOn: boolean;
@@ -48,12 +53,15 @@ const DRAFT: Omit<Draft, 'amount'> = {
 };
 const toQepik = (value: string) => toScaled(value, QEPIK_PER_MANAT);
 const text = (qepik: number) => fromScaled(qepik, QEPIK_PER_MANAT);
+const fullName = (row: SalaryRow) => [row.name, row.surname].filter(Boolean).join(' ');
 
 /**
- * F10 «{ay} maaşları» (FINANCE_SPEC 3.9, P:3962-4018, logic P:11808-11925): one `MW-` per picked employee from
- * `/finance/salaries` (W4a). Amounts come from the card and may change for the month with a reason; «Ödənildi» pays out
- * now, «Veriləcək» leaves a debt. The advance, what leaves the kassa and the kassa check are the backend's
- * (`/finance/salaries/preview`, AN-126); nothing is added up here. «Təsdiqlə» waits for a fresh answer.
+ * F10 «{ay} maaşları» (FINANCE_SPEC 3.9, P:3962-4018, logic P:11808-11925): one `MW-` per picked employee of the
+ * farm's month (`GET /v1/finance/salaries`, BW8j7). Amounts come from the card and may change for the month with a note;
+ * «Ödənildi» pays out now, «Veriləcək» leaves a debt. The advance, what leaves the kassa and the kassa check are the
+ * pending preview's (`/finance/salaries/preview`, BR-08, AN-126); nothing is added up here. Without the preview the
+ * figures are «—» and the booking goes (D-j1): a paid row pays its amount or the typed part (owner Q568 a), the
+ * backend's refusal is named under the row.
  */
 export function SalaryDialog({
   farmId,
@@ -70,36 +78,47 @@ export function SalaryDialog({
 }) {
   const { t } = useTranslation();
   const writeErrorText = useWriteErrorText();
+  const { farms } = useCurrentUser();
   const [month, setMonth] = useState(firstMonth);
   const list = useSalaryMonthQuery(farmId, month);
   const save = useCalculateSalariesMutation();
   const rows = useMemo(() => list.data?.rows ?? [], [list.data]);
   const employees = useEmployeesQuery(farmId);
+  const payerOptions = useCashPayerOptions(farmId);
   const staff = useNewStaff();
   const [drafts, setDrafts] = useState<Record<string, Partial<Draft>>>({});
   const [assignedById, setAssignedById] = useState('');
-  const [executedById, setExecutedById] = useState('');
+  const [paidById, setPaidById] = useState('');
   const [earlyReason, setEarlyReason] = useState('');
+  const [lateReason, setLateReason] = useState('');
+  // A closed season on the month's cost day: the backend asked the reason (422 R-07f `lateReason`) for this month.
+  const [lateAskedFor, setLateAskedFor] = useState<string | null>(null);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
   const [duplicates, setDuplicates] = useState<ReadonlySet<string>>(new Set());
+  // The backend's refusal of one row (`rows[i].…`), named under it until that row changes (Q568 a).
+  const [refusals, setRefusals] = useState<Record<string, string>>({});
   const [clientUuid, setClientUuid] = useState(() => crypto.randomUUID());
 
   const draftOf = (row: SalaryRow): Draft => ({
     ...DRAFT,
-    amount: text(row.cardSalary),
+    amount: row.salary === null ? '' : text(row.salary),
     ...drafts[row.employeeId],
   });
-  const change = (id: string, patch: Partial<Draft>) =>
+  const change = (id: string, patch: Partial<Draft>) => {
     setDrafts((current) => ({ ...current, [id]: { ...current[id], ...patch } }));
+    setRefusals(({ [id]: _gone, ...rest }) => rest);
+  };
   const changeMonth = (next: string) => {
     if (!next) return;
     setMonth(next);
     setDrafts({});
     setDuplicates(new Set());
+    setRefusals({});
+    setLateAskedFor(null);
     setClientUuid(crypto.randomUUID());
   };
 
-  const picked = rows.filter((row) => !row.record && draftOf(row).isOn);
+  const picked = rows.filter((row) => !row.booked && draftOf(row).isOn);
   const body = {
     month,
     rows: picked.flatMap((row) => {
@@ -121,15 +140,32 @@ export function SalaryDialog({
   const isFresh = isFreshAnswer(preview, isCurrent);
   // A failed read keeps its last data: no old figures under a failure.
   const answer = isFresh && !preview.isError ? preview.data : undefined;
+  // No preview (pending BR-08: a 404 or any failure) is no figure: «—», and the booking goes (D-j1).
+  const isPreviewMissing = isFresh && preview.isError;
   const lineOf = (id: string) => answer?.rows.find((line) => line.employeeId === id);
+  /**
+   * What leaves the kassa today for a row (`paidNow`): the preview's, after an advance; without it the typed part, else
+   * the row's amount (owner Q568 a). Zero is left out of the request (openapi `paidNow` ≥ 1).
+   */
+  const paidNowOf = (row: SalaryRow) => {
+    const draft = draftOf(row);
+    if (!draft.isPaid) return 0;
+    const line = lineOf(row.employeeId);
+    if (line) return line.paidNow;
+    if (draft.isPartial && draft.paidNow.trim() !== '' && isMoney(draft.paidNow)) {
+      return toQepik(draft.paidNow);
+    }
+    return isMoney(draft.amount) ? toQepik(draft.amount) : 0;
+  };
 
-  const hasPayout = (answer?.paidNowTotal ?? 0) > 0;
+  const hasPayout = picked.some((row) => paidNowOf(row) > 0);
   const isOverKassa = answer?.kassas.some((kassa) => kassa.isOver) ?? false;
   const isEarly = month >= today.slice(0, 7);
+  const isLate = lateAskedFor === month;
   const isRowBad = (row: SalaryRow) => {
     const draft = draftOf(row);
     if (!isMoney(draft.amount) || toQepik(draft.amount) === 0) return true;
-    const isChanged = toQepik(draft.amount) !== row.cardSalary;
+    const isChanged = toQepik(draft.amount) !== row.salary;
     // A typo must not fall back to the full salary.
     if (draft.isPartial && draft.paidNow.trim() !== '' && !isMoney(draft.paidNow)) return true;
     return (
@@ -139,58 +175,85 @@ export function SalaryDialog({
   };
   const isOk =
     picked.length > 0 &&
-    answer !== undefined &&
+    (answer !== undefined || isPreviewMissing) &&
     !isOverKassa &&
     !picked.some(isRowBad) &&
     assignedById !== '' &&
-    (!hasPayout || executedById !== '') &&
-    (!isEarly || earlyReason.trim() !== '');
+    (!hasPayout || paidById !== '') &&
+    (!isEarly || earlyReason.trim().length >= EARLY_MIN) &&
+    (!isLate || lateReason.trim().length >= REASON_MIN);
 
   // One request at a time (owner rule 2026-11-09): held from the click to the answer.
   const inFlight = useInFlight();
   const submit = () => {
     if (!isOk) return;
-    return save.mutateAsync(
-      {
-        month,
-        clientUuid,
-        assignedById,
-        executedById: hasPayout ? executedById : null,
-        earlyReason: isEarly ? earlyReason.trim() : null,
-        rows: picked.map((row) => {
-          const draft = draftOf(row);
-          const amount = toQepik(draft.amount);
-          return {
-            employeeId: row.employeeId,
-            amount,
-            reason: amount === row.cardSalary ? null : draft.reason.trim(),
-            paidNow: lineOf(row.employeeId)?.paidNow ?? 0,
-          };
-        }),
+    const sentIds = picked.map((row) => row.employeeId);
+    const request: SalaryRequest = {
+      clientUuid,
+      farmId,
+      month,
+      assignedById,
+      ...(hasPayout ? { paidById } : {}),
+      ...(isEarly ? { earlyReason: earlyReason.trim() } : {}),
+      ...(isLate ? { lateReason: lateReason.trim() } : {}),
+      rows: picked.map((row) => {
+        const amount = toQepik(draftOf(row).amount);
+        const paidNow = paidNowOf(row);
+        return {
+          employeeId: row.employeeId,
+          // The card salary is the default (openapi): another amount goes with its note.
+          ...(amount === row.salary ? {} : { amount, note: draftOf(row).reason.trim() }),
+          ...(paidNow > 0 ? { paidNow } : {}),
+        };
+      }),
+    };
+    return save.mutateAsync(request, {
+      onSuccess: (result) => {
+        const payments = result.rows.flatMap((row) => row.paymentDocNo ?? []);
+        toast.success(
+          payments.length > 0
+            ? t('finance.salary.savedPaid', {
+                count: result.rows.length,
+                month,
+                docNos: payments.join(', '),
+              })
+            : t('finance.salary.saved', { count: result.rows.length, month }),
+        );
+        onClose();
       },
-      {
-        onSuccess: (result) => {
-          toast.success(t('finance.salary.saved', { count: result.count, month }));
-          onClose();
-        },
-        onError: (error) => {
-          // One employee already has the month's record: mark the row, the list is reloaded.
-          const details = isApiError(error) ? error.details : null;
-          if (
-            isApiError(error) &&
-            error.code === 'DUPLICATE' &&
-            typeof details === 'object' &&
-            details !== null &&
-            'employeeId' in details &&
-            typeof details.employeeId === 'string'
-          ) {
-            setDuplicates(new Set([details.employeeId]));
-            void list.refetch();
+      onError: (error) => {
+        const details: unknown = isApiError(error) ? error.details : null;
+        const field = isApiError(error) ? error.field : undefined;
+        const rowField = field ? ROW_FIELD.exec(field) : null;
+        const rowId = rowField ? sentIds[Number(rowField[1])] : undefined;
+        if (isApiError(error) && error.code === 'DUPLICATE') {
+          // Employees already booked for the month (`details.employeeIds`): mark the rows, the list is reloaded.
+          const named =
+            typeof details === 'object' && details !== null && 'employeeIds' in details
+              ? details.employeeIds
+              : null;
+          if (Array.isArray(named)) {
+            setDuplicates(new Set(named.filter((id): id is string => typeof id === 'string')));
           }
-          toast.error(writeErrorText(error));
-        },
+          void list.refetch();
+        } else if (field === 'lateReason') {
+          setLateAskedFor(month);
+        } else if (rowId) {
+          const payable =
+            typeof details === 'object' && details !== null && 'payable' in details
+              ? details.payable
+              : null;
+          setRefusals((current) => ({
+            ...current,
+            [rowId]:
+              rowField?.[2] === 'paidNow' && typeof payable === 'number'
+                ? t('finance.salary.paidOver', { amount: formatMoney(payable) })
+                : writeErrorText(error),
+          }));
+        }
+        toast.error(writeErrorText(error));
       },
-    );
+    });
   };
 
   const title =
@@ -199,7 +262,8 @@ export function SalaryDialog({
       month: t(`finance.salary.months.m${month.slice(5, 7)}` as 'finance.salary.months.m01'),
       year: month.slice(0, 4),
     });
-  const farmNames = [...new Set(rows.map((row) => row.farmName))].join(', ');
+  const farmName = farms.find((farm) => farm.id === farmId)?.name ?? '';
+  const paydayOf = (id: string) => employees.data?.find((person) => person.id === id)?.payday;
 
   return (
     <Modal
@@ -221,7 +285,7 @@ export function SalaryDialog({
       }
       description={
         <span className="flex flex-wrap items-center gap-1.5">
-          {t('finance.salary.subtitle', { farms: farmNames })}
+          {t('finance.salary.subtitle', { farms: farmName })}
           <button
             type="button"
             aria-expanded={isInfoOpen}
@@ -266,19 +330,14 @@ export function SalaryDialog({
         </div>
       }
     >
-      {isFresh && preview.isError && (
-        <div className="my-2">
-          <Callout tone="danger">{t(errorMessageKey(preview.error))}</Callout>
-        </div>
-      )}
       {isInfoOpen && (
         <p className="my-2 rounded-control bg-canvas px-3 py-[10px] text-label leading-[1.55] text-ink-3">
           {t('finance.salary.info')}
         </p>
       )}
       {isEarly && picked.length > 0 && (
-        <div className="my-2 flex flex-col gap-2 rounded-control border border-warning-border bg-warning-tint px-3 py-[10px]">
-          <p className="text-label leading-normal font-semibold text-warning-strong">
+        <div className={NOTICE}>
+          <p className={NOTICE_TEXT}>
             {/* The dialog's month, «Noyabr 2026 hələ bitməyib» (P:17027). */}
             {t('finance.salary.early', {
               month: t(
@@ -292,7 +351,20 @@ export function SalaryDialog({
             aria-label={t('finance.salary.earlyReason')}
             placeholder={t('finance.salary.earlyReason')}
             onChange={(event) => setEarlyReason(event.target.value)}
-            className="min-h-11 w-full rounded-lg border border-warning-border bg-surface px-[10px] text-compact text-ink outline-none"
+            className={NOTICE_INPUT}
+          />
+        </div>
+      )}
+      {isLate && picked.length > 0 && (
+        // R-07f: the month's cost day is in a closed season; the backend asked why (422 `lateReason`).
+        <div className={NOTICE}>
+          <p className={NOTICE_TEXT}>{t('finance.salary.late')}</p>
+          <input
+            value={lateReason}
+            aria-label={t('finance.salary.lateReason')}
+            placeholder={t('finance.salary.lateReason')}
+            onChange={(event) => setLateReason(event.target.value)}
+            className={NOTICE_INPUT}
           />
         </div>
       )}
@@ -306,9 +378,12 @@ export function SalaryDialog({
             <SalaryRowItem
               key={row.employeeId}
               row={row}
+              farmId={farmId}
+              payday={paydayOf(row.employeeId) ?? null}
               draft={draftOf(row)}
               line={lineOf(row.employeeId)}
               isDuplicate={duplicates.has(row.employeeId)}
+              refusal={refusals[row.employeeId] ?? null}
               onChange={(patch) => change(row.employeeId, patch)}
               onPay={onPay}
             />
@@ -343,15 +418,14 @@ export function SalaryDialog({
             )}
           </Field>
           {hasPayout && (
+            // The farm's cash list: employees with the grant and the system users (R-53, J1-18).
             <Field label={t('finance.salary.executedBy')} required>
               {(control) => (
                 <SearchSelect
                   {...control}
-                  options={(employees.data ?? [])
-                    .filter((item) => item.active && item.canPayOut)
-                    .map((item) => ({ value: item.id, label: item.name }))}
-                  value={executedById}
-                  onChange={setExecutedById}
+                  options={payerOptions}
+                  value={paidById}
+                  onChange={setPaidById}
                   placeholder={t('finance.salary.personSearch')}
                   emptyText={t('finance.salary.noMatch')}
                 />
@@ -403,56 +477,76 @@ const STATE_KEY = {
   OWED: 'finance.salary.stateOwed',
 } as const;
 
+/** The booked month's state: the pending key's (BR-69, AN-126) when sent, else an old record's own word or «—». */
+function stateText(booked: NonNullable<SalaryRow['booked']>, t: TFunction): string {
+  if (booked.state === undefined) return booked.retro ? t('finance.salary.stateRetro') : '—';
+  if (booked.state === 'PARTIAL') {
+    return t('finance.salary.statePartial', { amount: formatMoney(booked.remaining ?? 0) });
+  }
+  return t(
+    STATE_KEY[booked.state === 'RETRO' ? 'PAID' : booked.state === 'VOID' ? 'OWED' : booked.state],
+  );
+}
+
 function SalaryRowItem({
   row,
+  farmId,
+  payday,
   draft,
   line,
   isDuplicate,
+  refusal,
   onChange,
   onPay,
 }: {
   row: SalaryRow;
+  farmId: string;
+  payday: string | null;
   draft: Draft;
   line: SalaryPreview['rows'][number] | undefined;
   isDuplicate: boolean;
+  refusal: string | null;
   onChange: (patch: Partial<Draft>) => void;
   onPay: (payee: PaymentPayee) => void;
 }) {
   const { t } = useTranslation();
-  const { record } = row;
-  const isControlled = !record && draft.isOn;
+  const { booked } = row;
+  const name = fullName(row);
+  const isControlled = !booked && draft.isOn;
   const isAmountOk = isMoney(draft.amount) && toQepik(draft.amount) > 0;
-  const isChanged = isAmountOk && toQepik(draft.amount) !== row.cardSalary;
-  const recordChanged = record?.cardAmount != null && record.cardAmount !== record.amount;
+  const isChanged = isAmountOk && toQepik(draft.amount) !== row.salary;
+  const recordChanged = booked !== null && row.salary !== null && booked.amount !== row.salary;
   const payee = (open: number, target: string, targetDocNo?: string): PaymentPayee => ({
     partyId: row.employeeId,
-    partyName: row.name,
+    partyName: name,
     partyType: 'EMPLOYEE',
-    farmId: row.farmId,
+    farmId,
     direction: 'OUT',
     open,
     target,
     targetDocNo,
   });
-  const previousTotal = row.previous.reduce((sum, item) => sum + item.remaining, 0);
-  const first = row.previous[0];
+  const previous = row.previous ?? [];
+  const previousTotal = previous.reduce((sum, item) => sum + item.remaining, 0);
+  const first = previous[0];
+  const remaining = booked?.remaining ?? 0;
 
   return (
     <div className="flex flex-col gap-[7px] border-b border-divider py-[11px]">
       <div className="flex flex-wrap items-center gap-[10px]">
-        {!record && (
+        {!booked && (
           <label className="-my-1.5 -me-2 -ms-[10px] flex size-11 flex-none cursor-pointer items-center justify-center">
             <input
               type="checkbox"
               checked={draft.isOn}
-              aria-label={row.name}
+              aria-label={name}
               onChange={() => onChange({ isOn: !draft.isOn })}
               className="size-[18px] accent-brand-600"
             />
           </label>
         )}
         <div className="min-w-[170px] flex-1">
-          <div className="text-[13.5px] font-semibold text-ink">{row.name}</div>
+          <div className="text-[13.5px] font-semibold text-ink">{name}</div>
           <div
             className={cn(
               'text-[11.5px]',
@@ -461,15 +555,15 @@ function SalaryRowItem({
           >
             {recordChanged
               ? t('finance.salary.cardToMonth', {
-                  card: formatMoney(record.cardAmount ?? 0),
-                  amount: formatMoney(record.amount),
-                  reason: record.reason ? ` · ${record.reason}` : '',
+                  card: formatMoney(row.salary ?? 0),
+                  amount: formatMoney(booked.amount),
+                  reason: booked.note ? ` · ${booked.note}` : '',
                 })
               : isChanged
-                ? t('finance.salary.cardChanged', { card: formatMoney(row.cardSalary) })
+                ? t('finance.salary.cardChanged', { card: formatMoney(row.salary ?? 0) })
                 : t('finance.salary.sub', {
                     position: row.position ?? '—',
-                    payday: row.payday ?? '—',
+                    payday: payday ?? '—',
                   })}
           </div>
         </div>
@@ -480,7 +574,7 @@ function SalaryRowItem({
               inputMode="decimal"
               value={draft.amount}
               aria-invalid={!isAmountOk}
-              aria-label={t('finance.salary.amount', { name: row.name })}
+              aria-label={t('finance.salary.amount', { name })}
               onChange={(event) => onChange({ amount: event.target.value, paidNow: '' })}
               className={cn(AMOUNT, isChanged ? 'border-warning' : 'border-border')}
             />
@@ -510,9 +604,9 @@ function SalaryRowItem({
             </div>
           </>
         )}
-        {record && (
+        {booked && (
           <span className="flex-none text-[13.5px] font-bold text-ink tnum">
-            {formatMoney(record.amount)}
+            {formatMoney(booked.amount)}
           </span>
         )}
       </div>
@@ -522,7 +616,7 @@ function SalaryRowItem({
           <span className="min-w-[160px] flex-1 text-[11.5px] font-semibold text-warning-strong">
             {t('finance.salary.previous', {
               amount: formatMoney(previousTotal),
-              months: row.previous.map((item) => item.month).join(', '),
+              months: previous.map((item) => item.month).join(', '),
             })}
           </span>
           <button
@@ -535,33 +629,22 @@ function SalaryRowItem({
         </div>
       )}
 
-      {record && (
+      {booked && (
         <div className="flex flex-wrap items-center gap-[9px] text-[11.5px] font-semibold text-brand-700">
           <span className="min-w-[160px] flex-1">
             {t('finance.salary.done', {
-              docNo: record.docNo,
-              state:
-                record.state === 'PARTIAL'
-                  ? t('finance.salary.statePartial', { amount: formatMoney(record.remaining) })
-                  : t(
-                      STATE_KEY[
-                        record.state === 'RETRO'
-                          ? 'PAID'
-                          : record.state === 'VOID'
-                            ? 'OWED'
-                            : record.state
-                      ],
-                    ),
-              date: formatDate(record.businessDate),
+              docNo: booked.docNo,
+              state: stateText(booked, t),
+              date: formatDate(booked.businessDate),
             })}
           </span>
-          {record.remaining > 0 && (
+          {remaining > 0 && (
             <button
               type="button"
-              onClick={() => onPay(payee(record.remaining, record.eventId, record.docNo))}
+              onClick={() => onPay(payee(remaining, booked.eventId, booked.docNo))}
               className="min-h-11 flex-none rounded-lg bg-brand-600 px-[14px] text-label font-bold text-white"
             >
-              {t('finance.salary.payRemaining', { amount: formatMoney(record.remaining) })}
+              {t('finance.salary.payRemaining', { amount: formatMoney(remaining) })}
             </button>
           )}
         </div>
@@ -574,6 +657,7 @@ function SalaryRowItem({
               {t('finance.salary.duplicate')}
             </p>
           )}
+          {refusal && <p className="text-[11.5px] font-semibold text-danger">{refusal}</p>}
           {isChanged && (
             <input
               value={draft.reason}

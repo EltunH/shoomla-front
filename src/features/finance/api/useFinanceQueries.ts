@@ -98,6 +98,23 @@ export function useCashPersonsQuery(farmId: string, direction: CashDirection) {
   });
 }
 
+/**
+ * «Ödəyən» options of a form that pays out of the farm's box: its cash list (employees with the owner's grant, then the
+ * system users not named alike; R-53, OQ2 §49 Y5, Q512 a), as the payment dialog builds it (J1-18).
+ */
+export function useCashPayerOptions(farmId: string) {
+  const people = useCashPersonsQuery(farmId, 'OUT').data;
+  return useMemo(() => {
+    const employees = people?.employees ?? [];
+    return [
+      ...employees,
+      ...(people?.users ?? []).filter(
+        (person) => !employees.some((employee) => employee.name === person.name),
+      ),
+    ].map((person) => ({ value: person.id, label: person.name }));
+  }, [people]);
+}
+
 export function useCashbookQuery(farmId: string | null, filters: CashbookFilters) {
   return useQuery({
     queryKey: financeKeys.cashbook(farmId, filters),
@@ -309,10 +326,10 @@ export function useInterFarmQuery(farmId: string | null) {
 }
 
 /** «Bu gün» (owner Q557 a): payroll-today, the due credits and the salary months not booked. */
-export function useTodayQuery(farmId: string | null) {
+export function useTodayQuery(farmId: string | null, readsSalaries: boolean) {
   return useQuery({
     queryKey: financeKeys.today(farmId),
-    queryFn: ({ signal }) => financeApi.today(farmId, signal),
+    queryFn: ({ signal }) => financeApi.today(farmId, readsSalaries, signal),
   });
 }
 
@@ -800,10 +817,12 @@ export function useFinanceCategoriesQuery(
   });
 }
 
-export function useSalaryMonthQuery(farmId: string | null, month: string) {
+/** The month's payroll; off for a role without the salaries read (BE SALARIES: Sahib, Mühasib; J7-14). */
+export function useSalaryMonthQuery(farmId: string | null, month: string, enabled = true) {
   return useQuery({
     queryKey: financeKeys.salaries(farmId, month),
     queryFn: ({ signal }) => financeApi.salaries(farmId, month, signal),
+    enabled,
   });
 }
 
