@@ -4,9 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { MODULE_PATHS } from '@/shared/config/routes';
+import { looksAlike } from '@/shared/lib/nameKeys';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Field, Input, Modal, toast } from '@/shared/ui';
 import { useCreateFarmMutation } from '../api/farms';
+import { useSelectedFarm } from '../hooks/useSelectedFarm';
 import { useFarmScopeStore } from '../store/useFarmScopeStore';
 
 const NAME_MIN = 2;
@@ -29,6 +31,12 @@ export function FarmCreateDialog({ onClose }: { onClose: () => void }) {
   // One retry key per open form (the dialog mounts per open): a save sent again gets the farm the first one created.
   const [clientUuid] = useState(() => crypto.randomUUID());
   const canSave = name.trim().length >= NAME_MIN;
+  // The creator holds every orchard (`/me` farms): a name that only looks like one of them gets the amber note, no
+  // block (owner Q451 b, Q435 a; the backend has no farm `?similarTo=`, AN-155).
+  const { farms } = useSelectedFarm();
+  const similar = farms
+    .filter((farm) => looksAlike(farm.name, name))
+    .map((farm) => `«${farm.name}»`);
 
   const save = () =>
     inFlight.run(() =>
@@ -108,6 +116,11 @@ export function FarmCreateDialog({ onClose }: { onClose: () => void }) {
             />
           )}
         </Field>
+        {similar.length > 0 && (
+          <p role="status" className="-mt-1 text-[11.5px] leading-[1.5] text-warning-strong">
+            {t('registry.catalog.similarName', { names: similar.join(', ') })}
+          </p>
+        )}
         <Field label={t('shell.farmCreate.region')} showOptional>
           {(control) => (
             <Input

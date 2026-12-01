@@ -40,7 +40,7 @@ import { askedFarmId, deleteRefusal, guard, userFromRequest } from '../session';
 import { segmentOf, tenureBodySchema, tenureCard, tenureViolation } from '../tenure';
 import { parcelTimeline } from '../timeline';
 import { ACCOUNTS, orgUsers } from '../users';
-import { similarKey } from '../names';
+import { nameKey } from '../names';
 
 /** `CreateFarmRequestDTO` (BW8d5): `location?` not nullable. */
 const farmCreateSchema = z.object({
@@ -618,7 +618,8 @@ export const landHandlers = [
     );
     // A retry carries the same body, so the same location.
     if (earlier) return ok(farmView(earlier, body.data.location?.trim() || null), 201);
-    if (orgFarms.some((farm) => similarKey(farm.name) === similarKey(name))) {
+    // The backend name key (case and İ/I/ı only, Q451 b, Q435 a): «Quba Bagi» next to «Quba Bağı» is a new name.
+    if (orgFarms.some((farm) => nameKey(farm.name) === nameKey(name))) {
       return apiError(422, 'VALIDATION', 'Farm name already exists', {
         details: { field: 'name' },
       });

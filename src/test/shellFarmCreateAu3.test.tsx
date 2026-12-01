@@ -161,6 +161,24 @@ test('N-11: a used name («quba bağı») is refused under the field; the form s
   expect(name).toHaveValue('quba bağı');
 });
 
+test('N-11b, B-17 (Q451 b, Q435 a; gate BG2 G-1): a look-alike («Quba Bagi») gets the amber note and is created', async () => {
+  const { user, dialog, name, save } = await openForm();
+  await user.type(name, 'Quba Bagi');
+  expect(
+    within(dialog).getByText(t('registry.catalog.similarName', { names: '«Quba Bağı»' })),
+  ).toBeInTheDocument();
+  await user.click(save);
+  expect(await screen.findByText(t('shell.farmCreate.saved'))).toBeInTheDocument();
+});
+
+test('N-11c, B-18: the same name under the backend key («QUBA BAĞI») is refused; no look-alike note', async () => {
+  const { user, dialog, name, save } = await openForm();
+  await user.type(name, 'QUBA BAĞI');
+  expect(within(dialog).queryByRole('status')).not.toBeInTheDocument();
+  await user.click(save);
+  expect(await within(dialog).findByText(t('shell.farmCreate.duplicate'))).toBeInTheDocument();
+});
+
 test('N-12 (Q425 a): the 422 `R-51` limit shows the limit text in the form; the form keeps its values', async () => {
   server.use(
     http.post(`${env.apiBaseUrl}/v1/farms`, () =>
