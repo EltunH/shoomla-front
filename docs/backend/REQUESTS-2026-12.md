@@ -392,17 +392,42 @@ lastMovementDate, schedule {period, nextDue}, openCount}`; and a crew's detail b
 
 - **BR-22 Records keep the name they were written with.** Return the catalogue name as written (R-25, R-55) on every
   record that names a catalogue row, e.g. product and variety names on plantings (`PlantingResponseDTO` has none) (Q450 a).
+  Next to each such name snapshot that has no row id, also send the row's `systemKey` (the pattern of
+  `DamageJournalRowResponseDTO.lossReasonSystemKey`), so a system row reads in the user's language and not as its
+  stored English name («Apple»). At `cdf4568` these carry `productName` with no key: `FinEventResponseDTO`,
+  `LeaseRegisterRowResponseDTO`, `LeaseContractParcelDTO`, `CreateSaleRequestDTO` (AN-283, Q449 a, BR-24). Done when:
+  each of those carries the product's `systemKey` (null for a user row) next to `productName` (key name your choice).
+- **BR-23a System labels in the name key.** BR-23 (name key, `?similarTo=`) stays as it is. Request: the unique key
+  and `?similarTo=` of every catalogue also match a system row's az and en labels (the frontend's label map, sent to
+  you as a static table keyed by `systemKey`), so «Quruma» or «kq» typed by a user meets the system row («Dried out»,
+  «Kilogram») instead of creating a twin. Until then the app checks the typed name against its own label map (AN-285,
+  Q498 a, Q449 a, Q451 b). Done when: `POST /v1/units {name: "Kiloqram"}` → 422 `3.10.5-unique`, and
+  `GET /v1/varieties?similarTo=Fuji.` lists the system «Fuji».
 - **BR-25 Delete impact.** No delete-impact read exists. `GET /v1/{catalogue}/{id}/delete-impact` → `{linkedCount,
 blocked?, stock?, balance?}` for task types, worker categories, varieties, materials, units (count only, never
-  blocks), parties, employees; rule B3: open balance blocks, zero balance with history warns, unused deletes freely (Q455 item 8).
+  blocks), parties, employees, and also loss reasons (`GET /v1/loss-reasons/{id}/delete-impact`), products
+  (`GET /v1/products/{id}/delete-impact`), product categories (`GET /v1/product-categories/{id}/delete-impact`, with the
+  BR-33 delete) and finance categories (`GET /v1/fin-categories/{id}/delete-impact`): the app calls all eleven before a
+  delete (a 404 asks the plain confirm); rule B3: open balance blocks, zero balance with history warns, unused deletes freely (Q455 item 8).
 - **BR-26 The duplicate answer carries the existing row.** Now: 422 `3.10.5-unique` with rule only (`party.service.ts:224-227`
   and 8 more services). Request: `details.existing {id, name, active, type?}` (Q422 a, Q319 a).
 - **BR-29 Hand norm per farm.** Now: norm = median only (`field-work.constant.ts:136-144`). Request:
   `PUT /v1/task-types/{id}/norm {farmId, normMilli | null}`, read back on the task-type row as `normMilli` (int64 | null,
   the app reads that key since OA8) with the median and counts;
   the below-norm check uses MANUAL before MEDIAN and stores the source (AN-225 .. AN-227, Q494).
+  Also on the task-type row (AN-225, prototype P:9950-9951; the app shows «—» until they come): `inheritedNorm
+{farmName, value}` while this farm has no hand norm (the first other farm of the caller that holds a task type of the
+  same name with a hand norm; the app shows it as the placeholder «digər bağdan: {value} {unit}»), and in the
+  «Bütün bağlar» read (`farmId=all`, BR-05) `normByFarm [{farmName, value}]` (each farm's hand norm > 0; the app lists
+  «{farm}: {value} {unit}»); `value` in the unit of `normMilli`. Done when: farm A writes a norm, farm B's row of the
+  same task type carries `inheritedNorm` with farm A's name, and the all-farms row lists both farms.
 - **BR-30 Registry row figures.** Counts, `varietyNames`, `farmName`, balance on catalogue rows; party summary and
-  source (AN-3); stock on the material catalogue row (AN-235); `GET /v1/varieties/{id}/usage` (AN-221).
+  source (AN-3); stock on the material catalogue row (AN-235); `GET /v1/varieties/{id}/usage` → `{plantings, parcels}`
+  (AN-221). The same detail read «Əlaqəli qeydlər» for three more catalogues (the app calls them; a 404 shows «—»):
+  `GET /v1/units/{id}/usage` → `{stockLines}` (stock lines in that unit, AN-205), `GET /v1/products/{id}/usage` →
+  `{parcels}` (active kvartals of the product, AN-215), `GET /v1/fin-categories/{id}/usage` → `{recordCount, amount}`
+  (the farm's live records of the category and their sum, AN-243); task-type counts `entryCount` and `completedCount`
+  on the row (AN-227). Done when: each route answers 200 with those keys.
 
 ### Land
 
@@ -669,6 +694,7 @@ description, quantityMilli, unit?, value?, reason}` (FIFO from the field records
 | BR-15                                               | P2       |                                                                    |
 | BR-20                                               | P2       |                                                                    |
 | BR-22                                               | P2       |                                                                    |
+| BR-23a                                              | P2       |                                                                    |
 | BR-25                                               | P2       |                                                                    |
 | BR-26                                               | P2       |                                                                    |
 | BR-29                                               | P2       |                                                                    |

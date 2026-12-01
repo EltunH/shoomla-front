@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-11-17
+updated: 2026-12-01
 tags: [module, registry, parties]
 ---
 # Registry (Reyestr - master data)
@@ -264,8 +264,10 @@ section 4, `findings.md`.
 
 The system seed data (units such as kq, ha, metr; the 7 system materials; system finance categories, task types,
 products, varieties) ships with the backend, one copy per orchard with a `systemKey`. It is never edited or deleted,
-only deactivated and activated again. Locked keys `LABOUR`, `ORCHARD_PLANTING_LABOUR`, `HARVEST` cannot even be
-deactivated (backend PLAN-registry R-c; delete 422 `R-33`, R-g). The prototype does the same: base rows get only the
+only deactivated and activated again. Locked keys cannot even be deactivated (backend PLAN-registry R-c; delete 422
+`R-33`, R-g): finance categories `LABOUR`, `ORCHARD_PLANTING_LABOUR`, `MONTHLY_SALARY` (Q262 a, Q281 b; mock
+`src/mocks/handlers/finCategories.ts:50`) and task types `HARVEST`, `FERTIGATION` (backend `registry.constant.ts:60-62`,
+owner decision of 2026-11-30 replacing Q493 a; mock `src/mocks/fieldWork.ts:218`). The prototype does the same: base rows get only the
 status switch (P:9737-9749), edit / delete only on user rows (P:10046, P:10049). The AZ name of a system row comes
 from i18n by `systemKey`; the backend name is English (R-b). Contract: AN-136 in [[API Needs]].
 Exception (owner 2026-11-04, OQ-26 a): on a base variety the name stays locked, but ripening and storage months can be
@@ -292,9 +294,12 @@ all-orchards list (built on the mock), AN-7 sort, AN-8 search
 columns, AN-9 import / export (built on the mock in group IM: AN-196 .. AN-199), AN-10 text limits, AN-11 name rule on the backend, AN-12 effective permissions - see
 [[API Needs]]. Owner questions Q4, Q8, Q9, Q10, Q11 are answered - see [[Open Questions]].
 
-Not started: the other registry tabs (İşçilər, Günəmuzd kateqoriyaları, Məhsullar, Sortlar, Əməliyyatlar,
-Materiallar, Vahidlər, İtki səbəbləri, Maliyyə kateqoriyaları, Sistem girişi & Rollar, Tənzimləmələr); their
-prototype columns, forms and backend gaps are in `REGISTRY_SPEC.md` section 5.
+The other registry tabs are built (groups RC / RS, then BW8b .. BW8d, see «Backend contract (BW8b)» below): İşçilər,
+Günəmuzd kateqoriyaları, Məhsullar, Sortlar, Əməliyyatlar, Materiallar, Vahidlər, İtki səbəbləri, Maliyyə
+kateqoriyaları, Sistem girişi & Rollar, Tənzimləmələr. Gate BG1a (2026-12-01, round 1,
+`docs/inventory/gates/bg1a-registry-catalogues.md`) checked the catalogue tabs live. Their prototype columns, forms and
+backend gaps are in `REGISTRY_SPEC.md` section 5. Not built: the materials catalogue «İmport» / «İxrac» (Q250 a, plan
+item «BG1a-follow» in `task_plan.md` Phase BG).
 
 Source: `docs/API_NEEDS.md`, `MORNING_QUESTIONS.md`, `docs/design/REGISTRY_SPEC.md` section 5.
 
@@ -368,11 +373,28 @@ settings read-only text is its own (Q468 a). Tests `src/test/registryManagerBw4.
 
 ## Backend contract (BW8b)
 
-- BW8b1 (2026-11-20): the catalogue frame and «Vahidlər» follow openapi `/v1/units` (paged lists, `clientUuid` on creates, `farmId` on per-farm PATCH / DELETE, system rows by `systemKey` through `src/features/registry/systemLabels.ts`, owner Q494 a, Q496 b, Q346 b); draft `docs/inventory/drafts/bw8b-registry-catalogues.md`.
+- BW8b1 (2026-11-20): the catalogue frame and «Vahidlər» follow openapi `/v1/units` (paged lists, `clientUuid` on creates, `farmId` on per-farm PATCH / DELETE, system rows by `systemKey` through `src/features/registry/systemLabels.ts`, owner Q494 a, Q496 b (re-decided a in OA9: «dəst» is a system unit again, below), Q346 b); draft `docs/inventory/drafts/bw8b-registry-catalogues.md`.
 - BW8b2 (2026-11-20): «İtki səbəbləri», «Məhsullar» and their categories follow openapi (`clientUuid`, `farmId`, DELETE 200 with the row, categories per orchard, a product's category and unit by id joined from their lists, sorts joined from the variety list, a known category name picks the existing chip); system rows by label (losses, categories, products; land and plantings product readers too); loss reason name ≥ 3 (Q497 a); a typed system label is refused by the app (Q498 a); tests `src/test/registryCatalogBW8b2.test.tsx`.
-- BW8b3 (2026-11-20): «Sortlar» and «Maliyyə kateqoriyaları» follow openapi (`VarietyResponseDTO`: product by id, season select and two whole storage months, no «(məhsul)» suffix, Q493 a; `FinCategoryResponseDTO`: `type`, `locked`), system sorts by their registry and chip labels (planting readers by the chip, Q225 a), finance base rows by label, no override marker (Q499 a), the colour / usage / impact routes `pending` (Q494 a); tests `src/test/registryCatalogBW8b3.test.tsx`.
-- BW8b4 (2026-11-20): «Əməliyyatlar» and «Günəmuzd kateqoriyaları» follow openapi (`TaskTypeResponseDTO`: unit by id joined from «Vahidlər» and shown by its short label, `workGroup`, `locked` (HARVEST only; FERTIGATION a real switch, Q493 a); `WorkerCategoryResponseDTO`: `payType`, `paySchedule` with the first day prefilled and never empty, its 403 / 422 as field errors); «+ Yeni vahid» posts the unit first and is hidden for a writer of one orchard (Q495 a); norm, median and line counts «—» (Q494 a); base task types by label in the registry and the field-work pickers, field work keeps the stored unit text for its rules and shows the label (AU-fix); tests `src/test/registryCatalogBW8b4.test.tsx`.
+- BW8b3 (2026-11-20): «Sortlar» and «Maliyyə kateqoriyaları» follow openapi (`VarietyResponseDTO`: product by id, season select and two whole storage months, no «(məhsul)» suffix, Q493 a; `FinCategoryResponseDTO`: `type`, `locked`), system sorts by their registry and chip labels (planting readers by the chip, Q225 a), finance base rows by label, no override marker at the time (Q499 a; re-decided b, the marker is back since OA10, below), the colour / usage / impact routes `pending` (Q494 a); tests `src/test/registryCatalogBW8b3.test.tsx`.
+- BW8b4 (2026-11-20): «Əməliyyatlar» and «Günəmuzd kateqoriyaları» follow openapi (`TaskTypeResponseDTO`: unit by id joined from «Vahidlər» and shown by its short label, `workGroup`, `locked` (HARVEST and FERTIGATION; FERTIGATION was a real switch under Q493 a until the owner decision of 2026-11-30); `WorkerCategoryResponseDTO`: `payType`, `paySchedule` with the first day prefilled and never empty, its 403 / 422 as field errors); «+ Yeni vahid» posts the unit first and is hidden for a writer of one orchard (Q495 a); median and line counts «—» (Q494 a; the hand norm is live again since OA8, below); base task types by label in the registry and the field-work pickers, field work keeps the stored unit text for its rules and shows the label (AU-fix); tests `src/test/registryCatalogBW8b4.test.tsx`.
 - BW8b5 (2026-11-20): «Materiallar» follows openapi (`MaterialResponseDTO`: unit by id joined from «Vahidlər» and shown by its short label, `isPreparation` / `seedlingProductId` as the form's category, thousandths for the dose and the minimum); base materials and their «Səviyyə» from the label map (Q449 a); whole numbers checked in the form (Q253 a); the tara warning without a reason (Q252 a); the category change confirm is app-only and the PATCH clears the label fields (Q257 a); «+ Yeni vahid» as in the task form (Q495 a); stock relations «—» without the mock extra, delete impact and preview `pending` (Q494 a); the purchase drawer names base materials by label; last BW8b sub-slice, no `BW8b` drift entry left; tests `src/test/registryCatalogBW8b5.test.tsx`.
+- OA9 `6574d222` (owner Q496 a): «dəst» (`systemKey` SET, short «dəst») is the ninth system unit, read-only like the
+  other system rows and named by its key in az and en (`src/features/registry/systemLabels.ts`); the mock seeds it in
+  place of the user row; BR-74 asks the backend for it. Tests `src/test/oa9DestUnit.test.tsx`.
+- OA8 `275a8baa` (owner Q494 re-decided 2026-11-30, hand-norm part): the orchard's hand norm is a live input again in
+  the «Əməliyyatlar» row (`TaskNormCell.tsx`; a writer on one orchard: blur or Enter sends one request, Escape drops
+  the typing) and in the task form, validated as Q236 a (empty, or a number > 0 with «,» or «.»; anything else is the
+  field error and nothing is sent), and sent on the pending route `PUT /v1/task-types/{id}/norm {farmId, normMilli |
+  null}` (BR-29). The row reads `normMilli`; readers and «Bütün bağlar» show it as text («400 metr» or «—»); the detail
+  shows «{n} {unit} — əl ilə (reyestr)». The real backend's 404 shows under the input; in the form the norm goes after
+  the task's save and a refusal is a toast. Open (gate BG1a G-15, G-16): the prototype's inherited placeholder «digər
+  bağdan: {v} {unit}» and the «Bütün bağlar» per-orchard list (P:9950-9951) were cut and are now requested in BR-29
+  (`inheritedNorm`, `normByFarm`, AN-225); the detail texts «yazılmayıb — son 10 qeydin medianı işləyir» / «bağ seçin —
+  norma bağ-bağdır» (P:9885) show «—»; the code fix comes later. Tests `src/test/oa8HandNorm.test.tsx`.
+- OA10 `6ade7425` (owner Q499 re-decided b, Q229 a): the detail «Mənbə» of a system variety whose ripening or storage
+  months this farm changed reads «baza qeydi · yetişmə/saxlama override edilib» (P:9878), fed only by the backend flag
+  `overridesBase` on the variety row (BR-75); the app compares nothing, and without the flag (the backend today) it
+  reads «baza qeydi». The mock sends the flag. Tests `src/test/oa10VarietyOverride.test.tsx`.
 - BW8c1 (2026-11-20): parties follow openapi (`PartyResponseDTO`, `ApiBody` create / PATCH with the row's `farmId`, one `clientUuid` per open form); no `sort`, the list is by name in every scope (Q507 a); search from 2 letters (Q508 a); category / address / tax id / note capped at 200 (Q509 a); balance a mock extra, «—» without it (Q510 a); summary 404 «—», delete impact 404 the plain confirm, export route kept (`pending` BR-30 / BR-25 / BR-09, Q494 a); the refusal names an open balance, fuel or held tara; pickers read every page of `active=true`; draft `docs/inventory/drafts/bw8c-parties-employees.md`, tests `src/test/contractBW8c1.test.tsx`.
 - BW8c2 (2026-11-20): the party import sends the backend's template CSV (`POST /v1/imports/parties {farmId, csv, partyType, dryRun}`, header `Ad;Növ;Telefon;Ünvan;VÖEN;Qeyd`, quoted cells) and lists `ImportResultDTO` per line: skipped EXISTS «DƏYİŞİKSİZ», REPEATED «DƏYİŞİKSİZ — faylda təkrar», a 422 `IM-rows` line «XƏTA» with «column»: the backend's English reason (AN-289), IM-format names the line, 400 «too large» (Q511 a); LANDOWNER and the customer «Növ» → `legalForm` stay mock extras (BR-27 / BR-28); the prototype's name 2..120 / phone / other-type rules are gone (Q542). Opening balances moved to `/v1/finance/opening-balances` (RECEIVABLE / PAYABLE, CONFIRMED / VOID, every page, cancel `{farmId, reason}`, no `note` key when empty, 422 `3.9.5-opening-balance` in the form); the party name joined from the farm's parties, a deleted one «—» (Q514 a); tests `src/test/contractBW8c2.test.tsx`.
 - AU-units (2026-11-20): the units mock lets the Agronomist read `GET /v1/units` (read only), so «Sahə işləri» shows the task units instead of a 403 and «—»; a BR-14 extra like the task types, worker categories, varieties and products (the backend still gives the Agronomist no catalogue read, RBAC_PENDING; owner Q573 a). A real 403 keeps «—». Draft `docs/inventory/drafts/au-pregate-readers.md` «AU-units».

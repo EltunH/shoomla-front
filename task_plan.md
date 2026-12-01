@@ -880,6 +880,8 @@ parallel. Before round 1 of each domain: its drafts move from `docs/inventory/dr
 builder runs the point-5 edge set and one `npm run e2e` by hand.
 
 - BG1 Registry: RC1 .. RC7, RS1a .. RS4b, AU1, AU2, BW1, BW8b, BW8c (parties / staff part), RE, OA2 / OA3 / OA9 / OA13.
+  - BG1a-follow: materials catalogue import (Q250 a). The registry «İmport» / «İxrac» of Materiallar (RC6 I-40,
+    deferred to a later RC slice) had no planned slice (gate BG1a G-19). Status: pending
 - BG2 Auth, shell, roles, settings, users: AU3, AU4, AU5, BW4, BW6, BW8d, Z-20, FX1, FX3a, FX3b (archived farm), OA11.
 - BG3 Land and plantings: LF1, LF2, land-detail-cells, BW2, BW5, BW8e, BW8f, OA1, plantings-drawer-next.
 - BG4 Field work and irrigation: LF3, LF4, OA4, BW8g, FX2 (water), IR (irrigation-ir).
