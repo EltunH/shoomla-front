@@ -79,6 +79,9 @@ describe('Q462 b: the quick add follows the backend name key', () => {
     await user.type(picker, 'Temir');
     expect(await screen.findByText(similar('Təmir'))).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: quickCategory('Temir') }));
+    // Gate BG1a G-23 (Q265 a): the quick add of a look-alike asks «Mövcudu seç» / «Yenisini yaz» first.
+    expect(posts).toHaveLength(0);
+    await user.click(await screen.findByRole('button', { name: 'Yenisini yaz' }));
     await waitFor(() => expect(picker).toHaveValue('Temir'));
     expect(posts).toHaveLength(1);
   });

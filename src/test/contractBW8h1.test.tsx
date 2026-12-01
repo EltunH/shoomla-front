@@ -231,7 +231,11 @@ describe('H1-1 .. H1-3: the stock read', () => {
   test('H1-3: the direct reads send farmId=all; the rows are the DTO (name, unitId); drift #4 gone', async () => {
     const sezon = await get('teskilat@shoomla.az', '/materials/stock?farmId=all&limit=100');
     expect(sezon.status).toBe(200);
-    expect([...new Set(sezon.rows.map((row) => row.farmName))]).toEqual(['Sezon Bağı']);
+    // Gate BG1a G-18: both season orchards hold the base materials (seeded on every farm).
+    expect([...new Set(sezon.rows.map((row) => row.farmName))].toSorted()).toEqual([
+      'Böyük Bağ',
+      'Sezon Bağı',
+    ]);
     expect(sezon.rows.find((row) => row.inStockMilli === 50_000)).toMatchObject({
       name: 'Karbamid',
       systemKey: null,

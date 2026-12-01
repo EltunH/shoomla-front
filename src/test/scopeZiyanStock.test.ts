@@ -61,7 +61,8 @@ test('I-3: teskilat@ «Bütün bağlar» stock names only its own orchards', asy
   // BW8h1: «Bütün bağlar» is `farmId=all` on the wire (owner Q446 a; drift #4 removed).
   const { body } = await get('teskilat@shoomla.az', '/materials/stock?farmId=all&limit=100');
   const names = [...new Set(body.data!.map((row) => row.farmName))];
-  expect(names).toEqual(['Sezon Bağı']);
+  // Gate BG1a G-18: «Böyük Bağ» holds the base materials too (the backend seeds them on every farm).
+  expect(names.toSorted()).toEqual(['Böyük Bağ', 'Sezon Bağı']);
 });
 
 test('I-3: the field records of «Bütün bağlar» hold no Quba / Şamaxı row for teskilat@', async () => {
