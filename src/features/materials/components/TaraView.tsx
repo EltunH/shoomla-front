@@ -28,6 +28,8 @@ type TaraViewProps = {
   farmName: string | null;
   /** «Aktiv» toggle, edit, delete (`matCanWrite`, P:3095-3099). */
   canWrite: boolean;
+  /** The type's delete also needs Materiallar «Silə bilər» (owner Q580 a; BG1b G-31). */
+  canDelete: boolean;
   /** Writers: the location detail «Qaytar» opens the return receipt (P:11561). */
   onReturn: (location: string, typeId: string, qtyMilli: number) => void;
   /** Writers: the inter-farm «Qaytar» opens the kocur return receipt (P:11478). */
@@ -335,6 +337,7 @@ export function TaraView({
   farmId,
   farmName,
   canWrite,
+  canDelete,
   onReturn,
   onTransferReturn,
 }: TaraViewProps) {
@@ -480,7 +483,7 @@ export function TaraView({
                       >
                         <Pencil aria-hidden className="size-[13px] text-ink-3" />
                       </button>
-                      <DeleteType type={type} farmId={farmId} />
+                      {canDelete && <DeleteType type={type} farmId={farmId} />}
                     </span>
                   ) : (
                     <span className="w-[148px] flex-none px-[11px] py-1 text-badge font-semibold text-muted">

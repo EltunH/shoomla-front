@@ -166,6 +166,8 @@ function ParcelDetail({
   const [dialog, setDialog] = useState<Dialog>('none');
   const { row } = useSelectedRow(parcel.rowCount);
   const navigate = useNavigate();
+  // «Sil» (delete or archive) also needs Bağlar & Torpaq «Silə bilər» (owner Q580 a; BG1b G-31).
+  const { canDelete } = landPermissions(useAccess());
   // «Sil» reads the linked records first (AN-17, P:13225-13231): busy meanwhile. A failed read (NOT IN BACKEND YET,
   // BR-35) opens the archive form: the backend's delete takes the plantings with it, so no hard delete without the
   // counts (owner Q524 a, §46).
@@ -235,16 +237,18 @@ function ParcelDetail({
                   <Pencil aria-hidden className="size-[13px]" />
                   {t('land.detail.edit')}
                 </Button>
-                <Button
-                  variant="dangerOutline"
-                  size="sm"
-                  className={`${ACTION} text-danger`}
-                  onClick={openDelete}
-                  loading={linksRead.pending}
-                >
-                  <Trash2 aria-hidden className="size-[13px]" />
-                  {t('land.detail.delete')}
-                </Button>
+                {canDelete && (
+                  <Button
+                    variant="dangerOutline"
+                    size="sm"
+                    className={`${ACTION} text-danger`}
+                    onClick={openDelete}
+                    loading={linksRead.pending}
+                  >
+                    <Trash2 aria-hidden className="size-[13px]" />
+                    {t('land.detail.delete')}
+                  </Button>
+                )}
               </div>
             )}
           </div>

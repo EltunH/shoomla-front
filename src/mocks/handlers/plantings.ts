@@ -38,7 +38,7 @@ import { FARMS, PRODUCTS } from '../fixtures';
 import { lossReasonText } from '../lossReasons';
 import { MATERIALS } from '../materials';
 import { apiError, noContent, ok, page } from '../respond';
-import { askedFarmId, guard, guardFinanceRead, userFromRequest } from '../session';
+import { askedFarmId, deleteRefusal, guard, guardFinanceRead, userFromRequest } from '../session';
 import { isLocked, locked } from './finance';
 import { lossReasonByText } from './lossReasons';
 
@@ -674,6 +674,9 @@ export const plantingsHandlers = [
   http.delete(`${v1}/plantings/:id`, async ({ request, params }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
+    // Əkmələr «Silə bilər» (owner Q580 a; BG1b G-31).
+    const off = deleteRefusal(request, 'plantings.DELETE');
+    if (off) return off;
     const farmId = farmIdOf(request);
     const found = findPlanting(params.id, farmId);
     if (!found) return apiError(404, 'NOT_FOUND', 'Planting not found');
@@ -1170,6 +1173,8 @@ export const plantingsHandlers = [
   http.delete(`${v1}/plantings/:id/losses/:lossId`, async ({ request, params }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
+    const off = deleteRefusal(request, 'plantings.DELETE');
+    if (off) return off;
     const text = await request.text();
     const body = voidLossBody.safeParse(text ? JSON.parse(text) : {});
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));

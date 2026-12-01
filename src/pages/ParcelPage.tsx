@@ -46,7 +46,8 @@ export function ParcelPage() {
           onReplant: canPlant
             ? (loss, kvartalName) => setReplant({ loss, kvartalName })
             : undefined,
-          onVoid: canPlant ? setVoiding : undefined,
+          // A loss's void also needs Əkmələr «Silə bilər» (owner Q580 a; BG1b G-31).
+          onVoid: canPlant && plantingPermissions(access).canDelete ? setVoiding : undefined,
           plantingName,
           varieties: (parcel) => (
             <ParcelVarieties

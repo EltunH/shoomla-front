@@ -36,7 +36,7 @@ import {
   varietyFinder,
 } from '../plantings';
 import { apiError, ok, page } from '../respond';
-import { askedFarmId, guard, userFromRequest } from '../session';
+import { askedFarmId, deleteRefusal, guard, userFromRequest } from '../session';
 import { segmentOf, tenureBodySchema, tenureCard, tenureViolation } from '../tenure';
 import { parcelTimeline } from '../timeline';
 import { ACCOUNTS, orgUsers } from '../users';
@@ -915,6 +915,9 @@ export const landHandlers = [
   http.delete(`${v1}/parcels/:id`, async ({ request, params }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
+    // Bağlar & Torpaq «Silə bilər» (owner Q580 a; BG1b G-31).
+    const off = deleteRefusal(request, 'orchards.DELETE');
+    if (off) return off;
     const parcel = findParcel(params.id, farmIdOf(request));
     if (!parcel) return apiError(404, 'NOT_FOUND', 'Parcel not found');
     const pending = new Set(
@@ -950,6 +953,13 @@ export const landHandlers = [
   http.patch(`${v1}/parcels/:id`, async ({ request, params }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
+    // The archive is the kvartal's delete: Bağlar & Torpaq «Silə bilər» (owner Q580 a; BG1b G-31).
+    const asked = (await request
+      .clone()
+      .json()
+      .catch(() => null)) as { status?: unknown } | null;
+    const off = asked?.status === 'ARCHIVED' ? deleteRefusal(request, 'orchards.DELETE') : null;
+    if (off) return off;
     const body = updateBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const current = findParcel(params.id, body.data.farmId);

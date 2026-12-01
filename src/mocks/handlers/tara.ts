@@ -7,7 +7,7 @@ import { FINANCE_CATEGORIES, type FinanceEvent } from '../finance';
 import { EMPLOYEES } from '../fieldWork';
 import { FARMS, settingOf, STAMP } from '../fixtures';
 import { apiError, noCashGrant, ok } from '../respond';
-import { askedFarmId, guard, seesMoney, userFromRequest } from '../session';
+import { askedFarmId, deleteRefusal, guard, seesMoney, userFromRequest } from '../session';
 import { isLocked, kassaOf, locked, WRITERS as FINANCE_WRITERS } from './finance';
 import { MATERIALS } from '../materials';
 import { isDepositTaken, taraCalc, type TaraLocation, type TaraMove, type TaraType } from '../tara';
@@ -1779,6 +1779,9 @@ export const taraHandlers = [
   http.delete(`${v1}/tara-types/:id`, async ({ request, params }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
+    // Materiallar «Silə bilər» (owner Q580 a; BG1b G-31).
+    const off = deleteRefusal(request, 'materials.DELETE');
+    if (off) return off;
     const query = new URL(request.url).searchParams;
     const farmId = query.get('farmId') ?? '';
     const reason = (query.get('reason') ?? '').trim();

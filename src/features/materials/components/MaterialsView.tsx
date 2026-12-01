@@ -223,6 +223,7 @@ export function MaterialsView() {
           farmId={farmId}
           farmName={farm?.name ?? null}
           canWrite={permissions.canWrite}
+          canDelete={permissions.canDelete}
           onReturn={(location, typeId, qtyMilli) =>
             setReceipt({
               kind: 'qayit',

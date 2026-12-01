@@ -54,7 +54,14 @@ import { MACHINES } from '../machinery';
 import { lineValue, materialOf } from '../materials';
 import { harvestDoneOn, SEASON_MAYA, VARIETIES, withCounts } from '../plantings';
 import { apiError, noCashGrant, noContent, ok, page, paged } from '../respond';
-import { askedFarmId, guard, heldFarmsOf, holdsFarm, userFromRequest } from '../session';
+import {
+  askedFarmId,
+  deleteRefusal,
+  guard,
+  heldFarmsOf,
+  holdsFarm,
+  userFromRequest,
+} from '../session';
 import { unitTexts } from '../units';
 import { cashUsersOf } from '../users';
 import { taraMoveBody, taraMoveRefusal, writeTaraMove } from './tara';
@@ -5696,6 +5703,9 @@ export const financeHandlers = [
   http.post(`${v1}/finance/opening-balances/:id/cancel`, async ({ request, params: path }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
+    // Maliyyə «Silə bilər» (owner Q580 a; BG1b G-31).
+    const off = deleteRefusal(request, 'finance.DELETE');
+    if (off) return off;
     const body = openingCancelBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const reason = body.data.reason.trim();
@@ -5852,6 +5862,9 @@ export const financeHandlers = [
   http.post(`${v1}/finance/events/:id/cancel`, async ({ request, params: path }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
+    // Maliyyə «Silə bilər» (owner Q580 a; BG1b G-31).
+    const off = deleteRefusal(request, 'finance.DELETE');
+    if (off) return off;
     const body = voidBody.safeParse(await request.json());
     if (!body.success)
       return fieldError(body.error.issues[0]?.path[0] === 'farmId' ? 'farmId' : 'reason');
@@ -5901,6 +5914,9 @@ export const financeHandlers = [
   http.post(`${v1}/purchases/:id/void`, async ({ request, params: path }) => {
     const denied = await guard(request, ['OWNER', 'MANAGER']);
     if (denied) return denied;
+    // Materiallar «Silə bilər» (owner Q580 a; BG1b G-31).
+    const off = deleteRefusal(request, 'materials.DELETE');
+    if (off) return off;
     const body = voidBody.safeParse(await request.json());
     if (!body.success)
       return fieldError(body.error.issues[0]?.path[0] === 'farmId' ? 'farmId' : 'reason');
@@ -7126,6 +7142,9 @@ export const financeHandlers = [
   http.post(`${v1}/payments/:id/cancel`, async ({ request, params: path }) => {
     const denied = await guard(request, WAGE_PAYERS);
     if (denied) return denied;
+    // Maliyyə «Silə bilər» (owner Q580 a; BG1b G-31).
+    const off = deleteRefusal(request, 'finance.DELETE');
+    if (off) return off;
     const payment = db.payments.find((item) => item.id === path.id);
     if (!payment || !inUserScope(request, payment.farmId)) {
       return apiError(404, 'NOT_FOUND', 'No such payment');
@@ -7751,6 +7770,9 @@ export const financeHandlers = [
   http.post(`${v1}/finance/damage-entries/:id/cancel`, async ({ request, params: path }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
+    // Maliyyə «Silə bilər» (owner Q580 a; BG1b G-31).
+    const off = deleteRefusal(request, 'finance.DELETE');
+    if (off) return off;
     const body = z
       .object({ farmId: z.string(), reason: z.string() })
       .safeParse(await request.json());
@@ -7919,6 +7941,9 @@ export const financeHandlers = [
   http.post(`${v1}/cash-counts/:id/void`, async ({ request, params: path }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
+    // Maliyyə «Silə bilər» (owner Q580 a; BG1b G-31).
+    const off = deleteRefusal(request, 'finance.DELETE');
+    if (off) return off;
     const body = voidBody.safeParse(await request.json());
     if (!body.success) return fieldError(body.error.issues[0]?.path.join('.') || 'reason');
     const count = db.cashOperations.find(
@@ -8039,6 +8064,9 @@ export const financeHandlers = [
   http.post(`${v1}/cash-operations/:id/cancel`, async ({ request, params: path }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
+    // Maliyyə «Silə bilər» (owner Q580 a; BG1b G-31).
+    const off = deleteRefusal(request, 'finance.DELETE');
+    if (off) return off;
     const body = voidBody.safeParse(await request.json());
     if (!body.success) return fieldError(body.error.issues[0]?.path.join('.') || 'reason');
     const operation = db.cashOperations.find(

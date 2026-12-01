@@ -103,6 +103,7 @@ function OrchardPlantings({
 }) {
   const { t } = useTranslation();
   const panel = usePanelParams();
+  const { canDelete } = plantingPermissions(useAccess());
   const parcelLabel = useParcelLabel();
   const productName = useProductName(farmId);
   const data = useParcelPlantings(farmId);
@@ -174,9 +175,10 @@ function OrchardPlantings({
             onAdd={canWritePanel ? () => drawer.openCreate(selected.id) : undefined}
             onEdit={canWritePanel ? drawer.openEdit : undefined}
             onLoss={canWritePanel ? setLossFor : undefined}
-            onDelete={canWritePanel ? setDeleteFor : undefined}
+            // The delete and a loss's void also need Əkmələr «Silə bilər» (owner Q580 a; BG1b G-31).
+            onDelete={canWritePanel && canDelete ? setDeleteFor : undefined}
             onReplant={canWritePanel ? setReplantFor : undefined}
-            onVoid={canWritePanel ? setVoidFor : undefined}
+            onVoid={canWritePanel && canDelete ? setVoidFor : undefined}
           />
         )}
       </div>

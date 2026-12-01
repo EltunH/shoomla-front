@@ -262,6 +262,23 @@ export async function guard(
 }
 
 /**
+ * A delete, archive, void or cancel of a module's record after its guard passed: the module's «Silə bilər» must be on
+ * for the caller on the request's farm (the Sahib always; group RE5, owner Q580 a; BG1b G-31). An archived farm's
+ * settlement cancels keep going (owner decision 6a): the toggle is read without the archive mark.
+ */
+export function deleteRefusal(request: Request, toggle: ToggleId) {
+  const user = accountFromRequest(request);
+  const seen = settled.get(request);
+  if (!user || !seen) return null;
+  const farms = seen.farmId ? [seen.farmId] : seen.farmIds;
+  const off = farms.some((id) => {
+    const { archived: _archived, ...entry } = accessOn(user, id);
+    return !toggleOn(entry, toggle);
+  });
+  return off ? apiError(403, 'FORBIDDEN_SCOPE', 'The role may not delete here') : null;
+}
+
+/**
  * A read the Maliyyə screen makes on another module's route (seasons, finance categories, parties): the route's own
  * rule, or a Maliyyə read on that farm. A role the Sahib raised to «Baxır» in Maliyyə then opens the screen as the
  * roles that read Maliyyə by default do (group RE5, RE5-2 / RE5-3, owner Q579 a; BG1b G-28).

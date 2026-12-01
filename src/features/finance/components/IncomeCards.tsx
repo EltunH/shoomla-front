@@ -336,8 +336,10 @@ export function ChannelsCard({ summary }: { summary: IncomeSummary | undefined }
 /** «Xidmət / Digər gəlir» (FINANCE_SPEC 2.1 item 3, P:1438-1457): only when rows exist (AN-97). */
 export function OtherIncomeCard({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
-  // The void of a record settles: an archived farm takes it too (owner decision 6a).
-  const { canSettle } = useFinancePermissions();
+  // The void of a record settles: an archived farm takes it too (owner decision 6a); it also needs Maliyyə «Silə bilər»
+  // (owner Q580 a; BG1b G-31).
+  const { canSettle: settles, canDelete } = useFinancePermissions();
+  const canSettle = settles && canDelete;
   const other = useOtherIncomeQuery(farmId);
   const [voiding, setVoiding] = useState<SaleRow | null>(null);
   const rows = other.data?.items ?? [];

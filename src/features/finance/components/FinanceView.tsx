@@ -214,7 +214,8 @@ export function FinanceView() {
           key={view}
           farmId={farmId}
           canWrite={permissions.canWrite}
-          canSettle={permissions.canSettle}
+          // The × of a record is a delete: also Maliyyə «Silə bilər» (owner Q580 a; BG1b G-31).
+          canSettle={permissions.canSettle && permissions.canDelete}
           exportRequest={exportRequest}
         />
       );

@@ -76,6 +76,8 @@ export function OpeningBalanceDialog({
   onClose,
 }: OpeningBalanceDialogProps) {
   const { t } = useTranslation();
+  // A record's cancel also needs Maliyyə «Silə bilər» (owner Q580 a; BG1b G-31).
+  const { canDelete } = financePermissions(useAccess());
   const [direction, setDirection] = useState<Direction>(initialDirection);
   const [partyId, setPartyId] = useState('');
   const [amountText, setAmountText] = useState('');
@@ -420,7 +422,7 @@ export function OpeningBalanceDialog({
                   <span className="text-[13px] font-bold whitespace-nowrap text-ink tnum">
                     {formatMoney(row.amount)}
                   </span>
-                  {row.status === 'CONFIRMED' && (
+                  {row.status === 'CONFIRMED' && canDelete && (
                     <button
                       type="button"
                       onClick={() => {

@@ -210,8 +210,10 @@ describe('an archived farm takes settlement only (owner 6a, F09-1)', () => {
       canSettle: true,
       canEditCapital: true,
     });
+    // BG1b G-31: the purchase void is a settlement write, so «Silə bilər» stays readable there (6a).
     expect(materialPermissions(accessOf(user('MANAGER'), 'f2'))).toEqual({
       canWrite: false,
+      canDelete: true,
       seesMoney: true,
     });
   });
@@ -219,7 +221,11 @@ describe('an archived farm takes settlement only (owner 6a, F09-1)', () => {
   test('FX3b-11: land, plantings, materials, parties, catalogues and settings write nothing there', () => {
     const access = accessOf(user('OWNER'), 'f2');
     expect(landPermissions(access).canWrite).toBe(false);
-    expect(plantingPermissions(access)).toEqual({ canWrite: false, canManageSeasons: false });
+    expect(plantingPermissions(access)).toEqual({
+      canWrite: false,
+      canDelete: false,
+      canManageSeasons: false,
+    });
     expect(materialPermissions(access).canWrite).toBe(false);
     expect(partyPermissions(access)).toEqual({ canWrite: false, canDelete: false });
     expect(catalogPermissions(access)).toEqual({ canWrite: false, canDelete: false });

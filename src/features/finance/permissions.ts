@@ -28,6 +28,11 @@ export function financePermissions(access: Access) {
      * calculation): on an archived farm too (owner decision 6a; BE `@AllowsArchivedFarm`).
      */
     canSettle: allows(settling(access), { module: 'finance', write: true, roles: WRITERS }),
+    /**
+     * The cancel / void of a finance row (events, sales, payments, cash operations and counts, opening balances, Ziyan):
+     * also «Silə bilər» (owner Q580 a; BG1b G-31); a settlement write, so an archived farm's too (6a).
+     */
+    canDelete: allowsToggle(settling(access), 'finance.DELETE'),
     /** Menecer pays wage and employee debts only (`finance:wage-payments`, AC-7, owner Q3); a payment settles (6a). */
     canPayWages: allows(settling(access), { module: 'finance', write: true, roles: WAGE_PAYERS }),
     /** Period lock and its reopening: Sahib only (S16:166); an archived farm's too (6a, `PUT …/lock-date`). */
@@ -55,6 +60,7 @@ export function useFinancePermissions() {
     canReadSalaries: rights.canReadSalaries,
     canWrite: false,
     canSettle: false,
+    canDelete: false,
     canPayWages: false,
     canLock: false,
     canLockForward: false,

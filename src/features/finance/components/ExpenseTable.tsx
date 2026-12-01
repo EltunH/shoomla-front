@@ -174,14 +174,16 @@ export function ExpenseRowActions({
 }) {
   const { t } = useTranslation();
   const access = useAccess();
-  const { canSettle } = useFinancePermissions();
+  const { canSettle, canDelete } = useFinancePermissions();
   const { isAllFarms } = useSelectedFarm();
   // A purchase is voided in its orchard too (OQ-2 c). A void settles: an archived farm takes it (owner decision 6a).
-  const canVoidPurchase = materialPermissions(settling(access)).canWrite && !isAllFarms;
+  // Each void also needs its module's «Silə bilər» (owner Q580 a; BG1b G-31).
+  const purchase = materialPermissions(settling(access));
+  const canVoidPurchase = purchase.canWrite && purchase.canDelete && !isAllFarms;
   const canVoid =
     row.state !== 'VOID' &&
     row.source !== 'FIELD_WORK' &&
-    (row.source === 'PURCHASE' ? canVoidPurchase && row.sourceId !== null : canSettle);
+    (row.source === 'PURCHASE' ? canVoidPurchase && row.sourceId !== null : canSettle && canDelete);
   // What is left is the mock's extra (BR-63): unknown (null) keeps «Ödə», the payment reads the open records.
   const isOwed = (row.state === 'OWED' || row.state === 'PARTIAL') && row.remaining !== 0;
   return (

@@ -5,7 +5,12 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { delay, http } from 'msw';
 import { onTestFinished } from 'vitest';
+import { accessOf } from '@/features/auth';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { financePermissions } from '@/features/finance/permissions';
+import { landPermissions } from '@/features/land/permissions';
+import { materialPermissions } from '@/features/materials/permissions';
+import { plantingPermissions } from '@/features/plantings/permissions';
 import { FARM_SETTINGS, FARMS, MOCK_PASSWORD, USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
 import { ACCOUNTS } from '@/mocks/users';
@@ -342,5 +347,102 @@ describe('G-28 / G-29: Operator · Maliyyə «Baxır» on Quba (money off, its d
     for (const type of ['fin', 'maya', 'mayaiz', 'audit'] as const)
       expect(within(drawer).queryByText(t(`exports.types.${type}`))).toBeNull();
     expect(screen.queryByText(t('common.errors.forbidden'))).toBeNull();
+  });
+});
+
+/** The Sahib switches a role's «əlavə icazə» on one farm (RE2 API). */
+async function setToggle(farmId: string, role: string, toggle: string, on: boolean) {
+  const [module, key] = toggle.split('.');
+  const { data } = await send('sahib@shoomla.az', 'GET', `/roles?farmId=${farmId}`);
+  const row = (data as { role: string; updatedAt: string }[]).find((item) => item.role === role)!;
+  const result = await send(
+    'sahib@shoomla.az',
+    'PUT',
+    `/roles/${role}/modules/${module}/toggles/${key}`,
+    { farmId, on, updatedAt: row.updatedAt },
+  );
+  expect(result.status).toBe(200);
+}
+
+describe('G-31: the four «Silə bilər» toggles take effect (Q580 a)', () => {
+  // [toggle, role, email, the deletes of that module] — a made-up id: the toggle answers before the record lookup.
+  const CASES = [
+    [
+      'orchards.DELETE',
+      'MANAGER',
+      'menecer@shoomla.az',
+      [
+        ['DELETE', '/parcels/x?farmId=f1', undefined],
+        ['PATCH', '/parcels/x', { farmId: 'f1', status: 'ARCHIVED', archiveReason: 'qa' }],
+      ],
+    ],
+    [
+      'plantings.DELETE',
+      'MANAGER',
+      'menecer@shoomla.az',
+      [
+        ['DELETE', '/plantings/x?farmId=f1', undefined],
+        ['DELETE', '/plantings/x/losses/y?farmId=f1', undefined],
+      ],
+    ],
+    [
+      'materials.DELETE',
+      'MANAGER',
+      'menecer@shoomla.az',
+      [
+        ['DELETE', '/tara-types/x?farmId=f1&reason=qa%20yox', undefined],
+        ['POST', '/purchases/x/void', { farmId: 'f1', reason: 'qa yox' }],
+      ],
+    ],
+    [
+      'finance.DELETE',
+      'ACCOUNTANT',
+      'muhasib@shoomla.az',
+      [
+        ['POST', '/finance/events/x/cancel', { farmId: 'f1', reason: 'qa yox' }],
+        ['POST', '/payments/x/cancel', { farmId: 'f1', reason: 'qa yox' }],
+        ['POST', '/cash-operations/x/cancel', { farmId: 'f1', reason: 'qa yox' }],
+        ['POST', '/cash-counts/x/void', { farmId: 'f1', reason: 'qa yox' }],
+        ['POST', '/finance/opening-balances/x/cancel', { farmId: 'f1', reason: 'qa yox' }],
+        ['POST', '/finance/damage-entries/x/cancel', { farmId: 'f1', reason: 'qa yox' }],
+      ],
+    ],
+  ] as const;
+
+  test.each(CASES)(
+    'mock: %s off for %s → 403 on each delete; on (default) → not 403',
+    async (toggle, role, email, calls) => {
+      const statuses = async () => {
+        const answers = [];
+        for (const [method, path, body] of calls)
+          answers.push(await send(email, method, path, body));
+        return answers.map((answer) => answer.status);
+      };
+      expect((await statuses()).every((status) => status !== 403)).toBe(true);
+      await setToggle('f1', role, toggle, false);
+      expect(await statuses()).toEqual(calls.map(() => 403));
+    },
+  );
+
+  test('app: the helpers read the toggles', () => {
+    const rights = (email: string) => {
+      const user = USERS.find((item) => item.email === email)!;
+      return accessOf({ role: user.role, farms: user.farms }, 'f1');
+    };
+    const manager = rights('menecer@shoomla.az');
+    const off = (toggle: string) =>
+      manager.map((entry) => ({
+        ...entry,
+        toggles: entry.toggles.filter((item) => item !== toggle),
+      }));
+    expect(landPermissions(manager).canDelete).toBe(true);
+    expect(landPermissions(off('orchards.DELETE')).canDelete).toBe(false);
+    expect(plantingPermissions(off('plantings.DELETE')).canDelete).toBe(false);
+    expect(materialPermissions(off('materials.DELETE')).canDelete).toBe(false);
+    const accountant = rights('muhasib@shoomla.az');
+    expect(financePermissions(accountant).canDelete).toBe(true);
+    expect(
+      financePermissions(accountant.map((entry) => ({ ...entry, toggles: [] }))).canDelete,
+    ).toBe(false);
   });
 });
