@@ -41,7 +41,11 @@ for (const name of files) {
     // and test, in `<report>.closeout.md` (owner 2026-11-04, PARITY_GATE «Round limit»).
     const closeoutPath = resolve(ROOT, gate.replace(/\.md$/, '.closeout.md'));
     const closeout = existsSync(closeoutPath) ? readFileSync(closeoutPath, 'utf8') : '';
-    if (!/^Result:\s*pass\b/m.test(report)) {
+    // A group report holds several sections and rounds; its last «Overall:» line is the verdict (gate BG4 round 2:
+    // a section's «Result: pass» let an overall fail through).
+    const overall = [...report.matchAll(/^Overall[^:\n]*:\s*(\w+)/gm)].at(-1)?.[1];
+    const passed = overall ? overall === 'pass' : /^Result:\s*pass\b/m.test(report);
+    if (!passed) {
       if (!/^Result:\s*closed\b/m.test(closeout)) {
         fail(
           `gate report ${gate} does not say «Result: pass» and has no closeout «Result: closed»`,

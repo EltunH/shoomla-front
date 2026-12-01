@@ -53,6 +53,15 @@
 
 ## RESUME HERE (next session)
 
+**Session 2026-12-01 (5).** Round 2 done (44 min each, in parallel): BG1a 0 bug / 2 risk (G-39 quick-add note not
+cleared by a hand pick; G-41 doc, fixed in `aa2fd20`), BG4 1 bug / 1 risk (G-35 «Aylıq maaşlı» on a row nobody worked;
+G-36 piece rows block «İşi tamamla» where the prototype only warns). Reports + r2 scripts `aa2fd20`. Closeout fixes
+(G-39, G-35, G-36, doc nit G-38, land.test RB-12/13 flake via `holdRequests`) with one worker-deep agent, then
+closeout files. Gate tool note (BG4 r2): `scripts/check-inventory.mjs:44` accepts a report if ANY line says
+`Result: pass` — a multi-section report with an overall fail passes the guard; fix after the closeout agent. NEXT:
+e2e by hand, round 1 BG1b + BG2 (inventory lists chosen: BG1b rs1a .. rs4b, au1, au2, bw8c, re, oa2, oa3, OA13; BG2
+au3, au4, au5, au-pregate, bw4, bw6, bw8d, z20, fx1, fx3a, fx3b, OA11).
+
 **STOP POINT 2026-12-01 (4): weekly usage limit at 92 % (resets 2026-12-03 07:00); everything pushed `a05cef0`
 (pre-push 3980 unit + e2e 42).** Phase BG (the BW group gate split by domain, `task_plan.md`): round 1 done for
 BG1a registry catalogues (report `docs/inventory/gates/bg1a-registry-catalogues.md`: 4 bug, 12 risk, 22 nit, 35 min)
