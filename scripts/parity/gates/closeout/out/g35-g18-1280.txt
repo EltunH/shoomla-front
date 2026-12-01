@@ -1,0 +1,28 @@
+== width 1280 ==
+G-18 sahib@shoomla.az Quba Bağı rows mock / dto: [26,26]
+G-18 diff Sİ-008: {"mock":"22.10.2026 Sİ-008 İplə bağlama Alma bağı · 1-ci kvartal Elşən Quliyev + Rauf Hüseynov · 2 nəfər Aylıq maaşlı 2 nəfər aylıq 2 cərgə 420 metr tamamlandı","dto":"22.10.2026 Sİ-008 İplə bağlama Alma bağı · 1-ci kvartal — 2 cərgə 420 metr tamamlandı"}
+G-18 sahib@shoomla.az dto «Aylıq maaşlı» rows: []
+overflow: 0
+bad: ["401 POST /v1/auth/refresh"]
+G-18 sahib@shoomla.az Şamaxı Bağı rows mock / dto: [4,4]
+G-18 diff Sİ-034: {"mock":"13.08.2026 Sİ-034 Tor çəkmə Üzüm bağı · 1-ci parsel Vasif Məmmədov 1 nəfər Aylıq maaşlı 1 nəfər aylıq Dolu toru 400 metr tamamlandı","dto":"13.08.2026 Sİ-034 Tor çəkmə Üzüm bağı · 1-ci parsel — Dolu toru 400 metr tamamlandı"}
+G-18 diff Sİ-033: {"mock":"12.08.2026 Sİ-033 Tor çəkmə Üzüm bağı · 1-ci parsel Vasif Məmmədov 1 nəfər Aylıq maaşlı 1 nəfər aylıq Dolu toru 400 metr tamamlandı","dto":"12.08.2026 Sİ-033 Tor çəkmə Üzüm bağı · 1-ci parsel — Dolu toru 400 metr tamamlandı"}
+G-18 sahib@shoomla.az dto «Aylıq maaşlı» rows: []
+overflow: 0
+bad: ["401 POST /v1/auth/refresh"]
+G-18 operator@shoomla.az null rows mock / dto: [26,26]
+G-18 diff Sİ-008: {"mock":"22.10.2026 Sİ-008 İplə bağlama Alma bağı · 1-ci kvartal Elşən Quliyev + Rauf Hüseynov · 2 nəfər Aylıq maaşlı 2 nəfər aylıq 2 cərgə 420 metr tamamlandı","dto":"22.10.2026 Sİ-008 İplə bağlama Alma bağı · 1-ci kvartal — 2 cərgə 420 metr tamamlandı"}
+G-18 operator@shoomla.az dto «Aylıq maaşlı» rows: []
+overflow: 0
+bad: ["401 POST /v1/auth/refresh","403 GET /v1/materials/catalog"]
+G-18 aqronom@shoomla.az null rows mock / dto: [26,26]
+G-18 diff Sİ-008: {"mock":"22.10.2026 Sİ-008 İplə bağlama Alma bağı · 1-ci kvartal Elşən Quliyev + Rauf Hüseynov · 2 nəfər Aylıq maaşlı 2 nəfər aylıq 2 cərgə 420 metr tamamlandı","dto":"22.10.2026 Sİ-008 İplə bağlama Alma bağı · 1-ci kvartal — 2 cərgə 420 metr tamamlandı"}
+G-18 aqronom@shoomla.az dto «Aylıq maaşlı» rows: []
+overflow: 0
+bad: ["401 POST /v1/auth/refresh","403 GET /v1/materials/catalog"]
+G-18 baxis@shoomla.az null rows mock / dto: [26,26]
+G-18 diff Sİ-008: {"mock":"22.10.2026 Sİ-008 İplə bağlama Alma bağı · 1-ci kvartal Elşən Quliyev + Rauf Hüseynov · 2 nəfər Aylıq maaşlı 2 nəfər aylıq 2 cərgə 420 metr tamamlandı","dto":"22.10.2026 Sİ-008 İplə bağlama Alma bağı · 1-ci kvartal — 2 cərgə 420 metr tamamlandı"}
+G-18 baxis@shoomla.az dto «Aylıq maaşlı» rows: []
+overflow: 0
+bad: ["401 POST /v1/auth/refresh"]
+console: ["console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

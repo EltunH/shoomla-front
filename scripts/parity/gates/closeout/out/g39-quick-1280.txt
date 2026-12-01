@@ -1,0 +1,35 @@
+Q sahib@shoomla.az opex first category: "Kommunal"
+Q sahib@shoomla.az opex «Kommunal.»: {"opts":[],"value":"Əməliyyat","note":["Oxşar ad var: «Kommunal»\nMövcudu seç\nYenisini yaz"],"toasts":[],"writes":[]}
+Q sahib@shoomla.az opex note layout: {"note":[866,195,366,53],"categoryField":[488,189,366,59],"gridCols":"366px 366px","next":[488,260,366,59],"nextLabel":"Tərəf — «veriləcək»də məcburi"}
+Q sahib@shoomla.az opex «Mövcudu seç»: {"value":"Kommunal","note":[],"toasts":[],"writes":[]}
+Q sahib@shoomla.az opex «Kommunal.» again: {"opts":[],"value":"Kommunal","note":["Oxşar ad var: «Kommunal»\nMövcudu seç\nYenisini yaz"],"toasts":[],"writes":[]}
+Q sahib@shoomla.az opex «Yenisini yaz» (double click): {"value":"Kommunal.","note":[],"toasts":["Yadda saxlanıldı"],"writes":["sahib@shoomla.az POST /v1/fin-categories {\"farmId\":\"f1\",\"type\":\"EXPENSE\",\"name\":\"Kommunal.\",\"clientUuid\":\"3942e9f2-8fc2-467a-be77-87c21c9242dd\"}"]}
+Q sahib@shoomla.az opex «kommunal» (key-equal): {"opts":["Kommunal","Kommunal."],"quick":"no quick add item"}
+Q sahib@shoomla.az opex «Temir» (Təmir look-alike): {"opts":["Təmir"],"value":"Kommunal.","note":["Oxşar ad var: «Təmir»\nMövcudu seç\nYenisini yaz"],"toasts":["Yadda saxlanıldı"],"writes":[]}
+Q sahib@shoomla.az opex after picking «Yanacaq» by hand: {"opts":["Yanacaq"],"value":"Yanacaq","note":[],"toasts":[]}
+Q sahib@shoomla.az opex «Komunal» (not similar): {"opts":[],"value":"Komunal","note":[],"toasts":["Yadda saxlanıldı"],"writes":["sahib@shoomla.az POST /v1/fin-categories {\"farmId\":\"f1\",\"type\":\"EXPENSE\",\"name\":\"Komunal\",\"clientUuid\":\"3a28d77f-021c-41ef-a2c3-364a0e65326b\"}"]}
+Q sahib@shoomla.az opex «Su xərci R2» (new): {"opts":[],"value":"Su xərci R2","note":[],"toasts":["Yadda saxlanıldı","Yadda saxlanıldı"],"writes":["sahib@shoomla.az POST /v1/fin-categories {\"farmId\":\"f1\",\"type\":\"EXPENSE\",\"name\":\"Su xərci R2\",\"clientUuid\":\"f7269867-17c7-4feb-a583-1703076ba3aa\"}"]}
+Q sahib@shoomla.az opex reopened drawer note: {"value":"Əməliyyat","note":[],"toasts":[]}
+Q sahib@shoomla.az opex overflow: 0
+Q sahib@shoomla.az capex first category: "Quyu / su infrastrukturu"
+Q sahib@shoomla.az capex «Quyu / su infrastrukturu.»: {"opts":[],"value":"","note":["Oxşar ad var: «Quyu / su infrastrukturu»\nMövcudu seç\nYenisini yaz"],"toasts":[],"writes":[]}
+Q sahib@shoomla.az capex note layout: {"note":[866,275,366,76],"categoryField":[488,269,366,82],"gridCols":"366px 366px","next":[488,363,366,59],"nextLabel":"Obyekt"}
+Q sahib@shoomla.az capex «Mövcudu seç»: {"value":"Quyu / su infrastrukturu","note":[],"toasts":[],"writes":[]}
+Q sahib@shoomla.az capex «Quyu / su infrastrukturu.» again: {"opts":[],"value":"Quyu / su infrastrukturu","note":["Oxşar ad var: «Quyu / su infrastrukturu»\nMövcudu seç\nYenisini yaz"],"toasts":[],"writes":[]}
+Q sahib@shoomla.az capex «Yenisini yaz» (double click): {"value":"Quyu / su infrastrukturu.","note":[],"toasts":["Yadda saxlanıldı"],"writes":["sahib@shoomla.az POST /v1/fin-categories {\"farmId\":\"f1\",\"type\":\"CAPEX\",\"name\":\"Quyu / su infrastrukturu.\",\"clientUuid\":\"0d5e5b69-d3ed-4a5d-a1f6-4c7c4af20767\"}"]}
+Q sahib@shoomla.az capex overflow: 0
+Q muhasib@shoomla.az opex first category: "Kommunal"
+Q muhasib@shoomla.az opex «Kommunal.»: {"opts":[],"value":"Əməliyyat","note":["Oxşar ad var: «Kommunal»\nMövcudu seç\nYenisini yaz"],"toasts":[],"writes":[]}
+Q muhasib@shoomla.az opex note layout: {"note":[866,195,366,53],"categoryField":[488,189,366,59],"gridCols":"366px 366px","next":[488,260,366,59],"nextLabel":"Tərəf — «veriləcək»də məcburi"}
+Q muhasib@shoomla.az opex «Mövcudu seç»: {"value":"Kommunal","note":[],"toasts":[],"writes":[]}
+Q muhasib@shoomla.az opex «Kommunal.» again: {"opts":[],"value":"Kommunal","note":["Oxşar ad var: «Kommunal»\nMövcudu seç\nYenisini yaz"],"toasts":[],"writes":[]}
+Q muhasib@shoomla.az opex «Yenisini yaz» (double click): {"value":"Kommunal.","note":[],"toasts":["Yadda saxlanıldı"],"writes":["muhasib@shoomla.az POST /v1/fin-categories {\"farmId\":\"f1\",\"type\":\"EXPENSE\",\"name\":\"Kommunal.\",\"clientUuid\":\"e54f20cc-80cc-42ab-b444-4c58b1fd3870\"}"]}
+Q muhasib@shoomla.az opex «kommunal» (key-equal): {"opts":["Kommunal","Kommunal."],"quick":"no quick add item"}
+Q muhasib@shoomla.az opex «Temir» (Təmir look-alike): {"opts":["Təmir"],"value":"Kommunal.","note":["Oxşar ad var: «Təmir»\nMövcudu seç\nYenisini yaz"],"toasts":["Yadda saxlanıldı"],"writes":[]}
+Q muhasib@shoomla.az opex after picking «Yanacaq» by hand: {"opts":["Yanacaq"],"value":"Yanacaq","note":[],"toasts":[]}
+Q muhasib@shoomla.az opex «Komunal» (not similar): {"opts":[],"value":"Komunal","note":[],"toasts":["Yadda saxlanıldı"],"writes":["muhasib@shoomla.az POST /v1/fin-categories {\"farmId\":\"f1\",\"type\":\"EXPENSE\",\"name\":\"Komunal\",\"clientUuid\":\"2a2ce648-9728-45a6-805a-b8fd2b8b04cb\"}"]}
+Q muhasib@shoomla.az opex «Su xərci R2» (new): {"opts":[],"value":"Su xərci R2","note":[],"toasts":["Yadda saxlanıldı","Yadda saxlanıldı"],"writes":["muhasib@shoomla.az POST /v1/fin-categories {\"farmId\":\"f1\",\"type\":\"EXPENSE\",\"name\":\"Su xərci R2\",\"clientUuid\":\"a52c49ca-4445-43d2-b374-a560ce743955\"}"]}
+Q muhasib@shoomla.az opex reopened drawer note: {"value":"Əməliyyat","note":[],"toasts":[]}
+Q muhasib@shoomla.az opex overflow: 0
+writes: ["sahib@shoomla.az POST /v1/fin-categories {\"farmId\":\"f1\",\"type\":\"EXPENSE\",\"name\":\"Kommunal.\",\"clientUuid\":\"3942e9f2-8fc2-467a-be77-87c21c9242dd\"}","sahib@shoomla.az POST /v1/fin-categories {\"farmId\":\"f1\",\"type\":\"EXPENSE\",\"name\":\"Komunal\",\"clientUuid\":\"3a28d77f-021c-41ef-a2c3-364a0e65326b\"}","sahib@shoomla.az POST /v1/fin-categories {\"farmId\":\"f1\",\"type\":\"EXPENSE\",\"name\":\"Su xərci R2\",\"clientUuid\":\"f7269867-17c7-4feb-a583-1703076ba3aa\"}","sahib@shoomla.az POST /v1/fin-categories {\"farmId\":\"f1\",\"type\":\"CAPEX\",\"name\":\"Quyu / su infrastrukturu.\",\"clientUuid\":\"0d5e5b69-d3ed-4a5d-a1f6-4c7c4af20767\"}","muhasib@shoomla.az POST /v1/fin-categories {\"farmId\":\"f1\",\"type\":\"EXPENSE\",\"name\":\"Kommunal.\",\"clientUuid\":\"e54f20cc-80cc-42ab-b444-4c58b1fd3870\"}","muhasib@shoomla.az POST /v1/fin-categories {\"farmId\":\"f1\",\"type\":\"EXPENSE\",\"name\":\"Komunal\",\"clientUuid\":\"2a2ce648-9728-45a6-805a-b8fd2b8b04cb\"}","muhasib@shoomla.az POST /v1/fin-categories {\"farmId\":\"f1\",\"type\":\"EXPENSE\",\"name\":\"Su xərci R2\",\"clientUuid\":\"a52c49ca-4445-43d2-b374-a560ce743955\"}"]
+errors: []
