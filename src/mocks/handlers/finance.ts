@@ -6445,7 +6445,7 @@ export const financeHandlers = [
   }),
 
   // openapi `POST /v1/cash-operations` (FN-3, PFn:89, S9:44): one operation; a transfer moves both kassas. `debt` of a
-  // transfer is pending (BR-62a): the mock books the inter-farm debt.
+  // transfer is pending (BR-62a): the mock books the inter-farm debt; without the key there is none (Q594 b).
   http.post(`${v1}/cash-operations`, async ({ request }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
@@ -6466,7 +6466,7 @@ export const financeHandlers = [
       docNo: `KS-${sequence}`,
       op: data.op,
       counterFarmId: data.op === 'TRANSFER' ? (data.counterFarmId ?? null) : null,
-      debt: data.op === 'TRANSFER' && (data.debt ?? true),
+      debt: data.op === 'TRANSFER' && data.debt === true,
       counterparty: null,
       partyId: data.partyId ?? null,
       amount: data.amount,

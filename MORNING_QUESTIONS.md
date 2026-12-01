@@ -3453,6 +3453,8 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - Tövsiyəm: b (borcsuz köçürmə real backend-də işləyir, borclu köçürmə BR-62a-nı gözləyir; açar özü dəyişmir)
   [Ehtimal]. Default: a (Q554 b necə yazılıb).
 - Built: a (BW8j1, 2026-12-01)
+- Built: b (fix after BW8j1, 2026-12-01) — `debt: true` yalnız «Borc münasibəti» açıq olanda gedir; açar söndürülübsə
+  açar sorğuda yoxdur (real backend köçürməni bu gün qəbul edir), mock-da borc yazılmır (Q554 yenidən qərar b).
 - Cavab:
 
 ### Q595 - Arxivlənmiş bağda kassa sayımının × ləğvi

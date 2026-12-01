@@ -549,6 +549,45 @@ describe('BW8j1 cash operations', () => {
     expect(body).toMatchObject({ counterFarmId: 'f2', debt: true, paidById: 'u-owner' });
   });
 
+  // Q594 b (fix after BW8j1): `debt` goes only with «Borc münasibəti» on. With it off the key is left out, so the real
+  // backend (no `debt` in `CreateCashOperationRequestDTO`, unknown keys 422) takes the transfer; the mock books no debt.
+  test('J1-14b', async () => {
+    const writes = bodiesOf('POST', /\/v1\/cash-operations$/);
+    const { user } = await openCash();
+    const drawer = await openDrawer(user, 'TRANSFER');
+    await user.click(drawer.getByRole('button', { name: t('finance.cashOp.send') }));
+    await user.selectOptions(
+      drawer.getByRole('combobox', { name: startsWith(t('finance.cashOp.otherFarm')) }),
+      'f2',
+    );
+    await user.type(amountBox(drawer), '100');
+    const debtSwitch = drawer.getByRole('checkbox', { name: startsWith(t('finance.cashOp.debt')) });
+    expect(debtSwitch).toBeChecked();
+    await user.click(debtSwitch);
+    expect(debtSwitch).not.toBeChecked();
+    await pick(user, drawer, startsWith(t('finance.cashOp.assignedBy')), 'Elşən Quliyev');
+    await pick(user, drawer, /^Ödəyən/, OWNER);
+    await waitFor(() => expect(saveButton(drawer)).toBeEnabled());
+    await user.click(saveButton(drawer));
+    await waitFor(() => expect(writes.count()).toBe(1));
+    const [body] = await writes.all();
+    expect(keysOf(body!)).toEqual([
+      'amount',
+      'assignedById',
+      'businessDate',
+      'clientUuid',
+      'counterFarmId',
+      'farmId',
+      'op',
+      'paidById',
+    ]);
+    await waitFor(() => expect(db.createdByClient.has(body!.clientUuid as string)).toBe(true));
+    const saved = db.cashOperations.find(
+      (item) => item.id === db.createdByClient.get(body!.clientUuid as string),
+    );
+    expect(saved).toMatchObject({ op: 'TRANSFER', debt: false });
+  });
+
   test('J1-15', async () => {
     const reads = recordRequests('GET', /\/v1\/cash-operations$/);
     let { user } = await openCash();

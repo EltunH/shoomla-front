@@ -323,7 +323,8 @@ null}]` (sent only when roles differ; `role` + scope stay for the common case); 
 #### BR-62a — Transfer between farms as a debt
 
 - **Why:** Q51 a, Q554 (AN-102).
-- **Now:** `CreateCashOperationRequestDTO` has no `debt`; the frontend sends it, so the transfer is refused.
+- **Now:** `CreateCashOperationRequestDTO` has no `debt`; the frontend sends `debt: true` only with the «Borc münasibəti»
+  switch on (Q594 b), so a debt transfer is refused (422) and a transfer with the switch off goes through.
 - **Request:** `debt: boolean` on TRANSFER; when true, an inter-farm receivable / payable in the same transaction,
   readable per farm pair (BR-62).
 - **Done when:** TRANSFER A→B 100 ₼ with `debt: true` → B owes A 100 ₼.

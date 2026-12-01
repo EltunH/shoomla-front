@@ -242,7 +242,7 @@ export type CashOperationPreviewRequest = {
 /**
  * `POST /v1/cash-operations` body (openapi): a transfer goes from `farmId` to `counterFarmId`; money out names
  * `assignedById` + `paidById`, money in `receivedById`. `debt` on a transfer is pending (owner Q51 a, Q554 re-decided b,
- * BR-62a).
+ * BR-62a) and goes only as `true` with the switch on (Q594 b).
  */
 export type CashOperationRequest = ApiBody<'/v1/cash-operations', 'post'> & { debt?: boolean };
 

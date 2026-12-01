@@ -908,7 +908,7 @@ export const contractDrift: readonly ContractDrift[] = [
     key: 'debt',
     kind: 'body',
     slice: 'pending',
-    note: 'a transfer as an inter-farm debt, the «Borc münasibəti» switch (BW8j1, owner Q51 a, Q554 re-decided b): BR-62a',
+    note: 'a transfer as an inter-farm debt, the «Borc münasibəti» switch (BW8j1, owner Q51 a, Q554 re-decided b), sent only when on (Q594 b): BR-62a',
   },
   {
     op: 'POST /v1/cash-operations/preview',

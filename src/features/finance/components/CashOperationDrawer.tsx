@@ -66,7 +66,7 @@ const OPENING_EXISTS = '3.9.5-opening';
  * other farm. The balances are `/accounts/cash`; the overdraft is the pending preview's answer (BR-08: without it no
  * figure, the save goes and the backend's 409 decides). `POST /v1/cash-operations`: who paid (`paidById`) or received
  * (`receivedById`) is an employee or a system user of the farm's cash list (OQ2 §49 Y5); a transfer keeps `debt`
- * (pending BR-62a, owner Q51 a, Q554 re-decided b).
+ * (pending BR-62a, owner Q51 a, Q554 re-decided b), sent only with the switch on (Q594 b).
  */
 export function CashOperationDrawer({
   activeFarmId,
@@ -262,7 +262,8 @@ export function CashOperationDrawer({
       amount: toScaled(amount, QEPIK_PER_MANAT),
       businessDate: date,
       clientUuid,
-      ...(isTransfer && counterFarmId ? { counterFarmId, debt } : {}),
+      // Q594 b: `debt` only with the switch on; the real backend takes a transfer without it today (BR-62a).
+      ...(isTransfer && counterFarmId ? { counterFarmId, ...(debt ? { debt } : {}) } : {}),
       ...(hasParty ? { partyId } : {}),
       ...(isOut ? { assignedById, paidById: executedById } : {}),
       ...(isIn ? { receivedById: executedById } : {}),
