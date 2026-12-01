@@ -1,13 +1,16 @@
 // Gate BG4 round 1 fixes (docs/inventory/gates/bg4-field-work-irrigation.md). Each block names its finding and the
 // behaviour-table line it was added to (docs/inventory/drafts/irrigation-ir.md, bw8g-field-work-attendance.md).
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import i18n from 'i18next';
+import { http, HttpResponse } from 'msw';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
-import { planFormSchema } from '@/features/field-work/schemas';
+import { cancelFormSchema, planFormSchema } from '@/features/field-work/schemas';
 import { db } from '@/mocks/db';
 import { MACHINES } from '@/mocks/machinery';
+import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { server } from './server';
 
 vi.setConfig({ testTimeout: 30_000 });
 const t = i18n.t.bind(i18n);
@@ -80,6 +83,43 @@ describe('G-16 (openapi WorkRowRangeDTO minimum 1): a plan row 0 is the rows fie
   );
   test.each(['', '5', '1-10', '7 - 9'])('W-G16 control: plan rows «%s» pass', (typed) => {
     expect(rows.safeParse(typed).success).toBe(true);
+  });
+});
+
+describe('G-17 (openapi CancelWorkEntryRequestDTO.reason 3..200, ResolvePhiRequestDTO.reason 5..200)', () => {
+  test('W-G17 the cancel schema: 200 characters pass, 201 are «Ən çox 200 simvol yazın»', () => {
+    expect(cancelFormSchema.safeParse({ reason: 'x'.repeat(200) }).success).toBe(true);
+    expect(cancelFormSchema.safeParse({ reason: 'x'.repeat(201) }).error?.issues[0]?.message).toBe(
+      'validation.textTooLong',
+    );
+  });
+
+  test('W-G17 the cancel dialog keeps 200 characters; a backend 422 on `reason` is the field error, not a toast', async () => {
+    server.use(
+      http.post(`${env.apiBaseUrl}/v1/work-entries/:id/cancel`, () =>
+        HttpResponse.json(
+          { error: { code: 'VALIDATION', message: 'reason', details: { field: 'reason' } } },
+          { status: 422 },
+        ),
+      ),
+    );
+    signInAs('sahib@shoomla.az');
+    const { user } = renderApp(MODULE_PATHS.fieldWork);
+    await screen.findByRole('heading', { name: t('fieldWork.journal.title') });
+    const clear = screen.queryByRole('button', { name: t('common.actions.clear') });
+    if (clear) await user.click(clear);
+    await user.click(
+      await screen.findByRole('button', {
+        name: t('fieldWork.journal.cancelEntry', { docNo: 'Sİ-011' }),
+      }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: t('fieldWork.cancel.title') });
+    const reason = within(dialog).getByRole('textbox');
+    fireEvent.change(reason, { target: { value: 'y'.repeat(150) } });
+    await user.type(reason, 'z'.repeat(60));
+    expect((reason as HTMLInputElement).value).toHaveLength(200);
+    await user.click(within(dialog).getByRole('button', { name: t('fieldWork.cancel.submit') }));
+    expect(await within(dialog).findByText(t('validation.textTooLong'))).toBeInTheDocument();
   });
 });
 

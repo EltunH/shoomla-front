@@ -8,6 +8,7 @@ import { useInFlight } from '@/shared/lib/useInFlight';
 import { ConfirmDialog, Input, LoadingLabel, toast } from '@/shared/ui';
 import { usePhiResolutionMutation } from '../api/useFieldWorkMutations';
 import { useMaterialName } from '../hooks/useMaterialName';
+import { REASON_MAX } from '../schemas';
 import type { WorkEntry } from '../types';
 
 type EntryPhiBlockProps = {
@@ -64,8 +65,11 @@ export function EntryPhiBlock({ entry, canResolve }: EntryPhiBlockProps) {
             return;
           }
           // Only the resolve form shows the inline reason error; an undo has no reason.
+          // The backend takes 5..200 (openapi `ResolvePhiRequestDTO`; gate BG4 G-17).
           if (body && isApiError(failure) && failure.code === 'VALIDATION') {
-            setError(t('fieldWork.phi.reasonShort'));
+            setError(
+              body.reason.length < 5 ? t('fieldWork.phi.reasonShort') : t('validation.textTooLong'),
+            );
             return;
           }
           toast.error(t(errorMessageKey(failure)));
@@ -149,6 +153,7 @@ export function EntryPhiBlock({ entry, canResolve }: EntryPhiBlockProps) {
               setReason(event.target.value);
               setError('');
             }}
+            maxLength={REASON_MAX}
             aria-label={t('fieldWork.phi.resolveReason')}
             aria-invalid={Boolean(error)}
             placeholder={t('fieldWork.phi.resolvePlaceholder')}

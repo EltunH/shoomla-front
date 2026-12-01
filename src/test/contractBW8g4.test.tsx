@@ -292,7 +292,18 @@ describe('G4-1 .. G4-6 PHI mark', () => {
     ).toBeInTheDocument();
   });
 
-  test('G4-2: a reason under 5 is refused on the form, no request; a 422 on `reason` shows the same text', async () => {
+  // Gate BG4 G-17: the reason is 5..200 (openapi `ResolvePhiRequestDTO`); a 422 for a reason of 5+ names the maximum.
+  test('W-G17: the PHI reason keeps 200 characters', async () => {
+    const { user } = await openJournal();
+    const detail = await openPhi(user, 'Sİ-027');
+    await user.click(within(detail).getByRole('button', { name: t('fieldWork.phi.resolve') }));
+    const input = within(detail).getByLabelText<HTMLInputElement>(t('fieldWork.phi.resolveReason'));
+    fireEvent.change(input, { target: { value: 'p'.repeat(195) } });
+    await user.type(input, 'q'.repeat(10));
+    expect(input.value).toHaveLength(200);
+  });
+
+  test('G4-2: a reason under 5 is refused on the form, no request; a 422 on `reason` names the 200 maximum', async () => {
     const posts = bodiesOf('POST', /\/phi-resolution$/);
     const { user } = await openJournal();
     const detail = await openPhi(user, 'Sİ-027');
@@ -311,7 +322,7 @@ describe('G4-1 .. G4-6 PHI mark', () => {
     await user.click(
       within(detail).getByRole('button', { name: t('fieldWork.phi.resolveConfirm') }),
     );
-    expect(await within(detail).findByText(t('fieldWork.phi.reasonShort'))).toBeInTheDocument();
+    expect(await within(detail).findByText(t('validation.textTooLong'))).toBeInTheDocument();
     expect(posts).toHaveLength(1);
     expect(screen.queryByText(t('fieldWork.phi.resolved'))).toBeNull();
   });

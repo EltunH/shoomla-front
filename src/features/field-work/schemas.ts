@@ -1097,8 +1097,15 @@ export const waterFormSchema = z.object({
   reason: z.string(),
 });
 
+/** openapi `CancelWorkEntryRequestDTO.reason` 3..200, `ResolvePhiRequestDTO.reason` 5..200 (gate BG4 G-17). */
+export const REASON_MAX = 200;
+
 export const cancelFormSchema = z.object({
-  reason: z.string().trim().min(3, { error: VALIDATION_KEYS.reasonTooShort }),
+  reason: z
+    .string()
+    .trim()
+    .min(3, { error: VALIDATION_KEYS.reasonTooShort })
+    .max(REASON_MAX, { error: VALIDATION_KEYS.textTooLong }),
 });
 
 // ---- Attendance (N2, PF F-11, F-s..F-w): openapi `AttendanceDayResponseDTO` / `AttendanceResponseDTO` (BW8g5). ----

@@ -5,12 +5,12 @@ import type { TFunction } from 'i18next';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { errorMessageKey, isApiError } from '@/shared/api';
-import { useFieldError } from '@/shared/i18n';
+import { useFieldError, VALIDATION_KEYS } from '@/shared/i18n';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Field, Input, Modal, toast } from '@/shared/ui';
 import { useCancelMutation } from '../api/useFieldWorkMutations';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
-import { cancelFormSchema } from '../schemas';
+import { cancelFormSchema, REASON_MAX } from '../schemas';
 import type { CancelFormValues, WorkEntry } from '../types';
 
 type CancelDialogProps = {
@@ -76,6 +76,16 @@ export function CancelDialog({ farmId, entry, lookups, onClose }: CancelDialogPr
                   })
                 : t('fieldWork.cancel.fuelLinkedNoDocs'),
             );
+            return;
+          }
+          // The backend's length refusal of the reason (3..200) goes under the field (gate BG4 G-17).
+          if (isApiError(error) && error.code === 'VALIDATION' && error.field === 'reason') {
+            form.setError('reason', {
+              message:
+                reason.trim().length < 3
+                  ? VALIDATION_KEYS.reasonTooShort
+                  : VALIDATION_KEYS.textTooLong,
+            });
             return;
           }
           toast.error(t(errorMessageKey(error)));
@@ -146,6 +156,7 @@ export function CancelDialog({ farmId, entry, lookups, onClose }: CancelDialogPr
             <Input
               {...control}
               {...form.register('reason')}
+              maxLength={REASON_MAX}
               placeholder={t('fieldWork.cancel.reasonPlaceholder')}
               // Prototype input: 13.5px, 10px 12px padding, 9px radius (P:6069).
               className="min-h-0 rounded-control px-3 py-[10px] pointer-coarse:min-h-11"
