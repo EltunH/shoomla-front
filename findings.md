@@ -195,6 +195,15 @@ Built in IM1a (2026-11-17): `read-excel-file` 9.3.14 exact (published 2026-10-29
 `overrides` in package.json: the caret range would take 0.1.25, published the same day. Entry 226.5 / 230 KB gzip,
 total 814.2 / 820 KB after the build (bundle-budget.json unchanged; the total has 5.8 KB left).
 
+## 2026-12-02 - Parity scripts: `page.route` does not stub MSW-served requests
+
+- Fact (gate BG5 round 1, four checkers): Playwright `page.route` never sees a `/v1` request that the MSW service
+  worker answers, so a failure stubbed that way goes through to the mock. Working helpers that wrap `window.fetch`
+  from an init script: `scripts/parity/gates/bg5/{A/h.mjs, B/blib.mjs, C/fail.mjs, D/stub.mjs}`.
+- Decision: gate and builder briefs point to the fetch-wrapper helpers for failed-request rows. Older parity scripts
+  that stub MSW-served calls with `page.route` did not test what they claim; their rows count as not verified until
+  re-run.
+
 ## 2026-12-01 - Phase BG: BW-era inventories stay in drafts after their gate
 
 - Fact (agent run of `node scripts/check-inventory.mjs` on each BG1a / BG4 draft): the BW-era drafts are not in the

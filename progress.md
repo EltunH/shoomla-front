@@ -67,7 +67,14 @@ Sİ-036 f1k4 Redhaven 4 t; parity test harvestSeedParity red then green; full su
 commit body). e2e by hand 42/42 (`scripts/parity/s3-bw/out/e2e-pre-bg3r2.txt`). BG3 CLOSED by round 2 `3303f0b` (Overall pass, 46 min, 25 of
 them lock waits behind BG5): 13 fixes hold; nits G-31 (stale line refs) open, G-32 (B-36 «writer» text) fixed; not
 verified: loss void in the row card under the toggle, whether a harvest after a sort's «bitdi» belongs to the open
-season (no rule in the docs). BG5 round 1 running. NEXT: BG3 round 2 with BG5 round 1, then BG6 round 1; e2e by hand before them.
+season (no rule in the docs). BG5 round 1 `d70aba0` (1 h 47 min, lock waits): 7 bug (G-1 LF5 built on Q398 a, the
+accepted answer is b; G-9 purchase drawer does not keep the last picks P:16648; G-18 tara «Vahid» lists every unit
+P:11714; G-23 tara sort orders P:11536-11538; G-24 journal «İlkin qalıq» kind vs prototype «Sayım»; G-25 tara mock
+`scopeOf` falls back to f1/f2: teskilat@ / bos@ 403; G-31 failed sale preview drops the «Qayıtmır» line), 4 risk (G-6
+min-stock alert no row, G-10 stocktake clientUuid replay, G-11 import «Yaz» refusal generic, G-27 deposit refusal
+reason), 22 nit, q G-30 filed as Q612 (default b: deposit text input with «,»). Method finding (findings.md): Playwright
+`page.route` does not stub MSW-served /v1 calls; use the fetch-wrapper helpers. BG6 round 1 running; BG5 fix agent
+after it (src lock). NEXT: BG3 round 2 with BG5 round 1, then BG6 round 1; e2e by hand before them.
 
 **Session 2026-12-01 (7).** BG1b round 1 report `3e8f355`. Fix agent F1 (61 min) closed BG1b G-1, G-2, G-7, G-12,
 G-14, G-18, G-19, G-20, G-21, G-28, G-29, G-30, G-31, G-36, G-37, G-41 (= BG2 G-7) and BG2 G-8 in `5c70c14` ..

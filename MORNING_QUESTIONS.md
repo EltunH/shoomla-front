@@ -3760,3 +3760,12 @@ pieceRowRanges`) bunu yalnız hədəf cərgəsi olmayan sətirdə təxminlə qə
   ayrıca dilimdə qurulur; o vaxta qədər Maliyyə tablarında məbləğlər Maliyyə səviyyəsinə görə görünür, ixrac isə
   düyməyə görə (pul faylları yox, «₼» sütunları yox).
 - Cavab:
+
+### Q612 - Tara depozitində onluq vergül
+
+- Kontekst: tara depoziti sahəsinə «12,5» yazanda rəqəm sahəsi vergülü atır və 125 ₼ yazılır; prototip də belədir
+  (gate BG5 G-30, ölçü `scripts/parity/gates/bg5/D/`).
+- a) rəqəm sahəsi qalır (prototip kimi); b) mətn sahəsi, «,» və «.» onluq ayırıcı kimi qəbul olunur.
+- Tövsiyəm: b (12,5 → 125 səhvi məbləği 10 dəfə artırır, istifadəçi görməyə bilər) [Ehtimal]. Default: b. Built: a
+  (2026-12-02); b BG5 düzəlişlərində qurulur.
+- Cavab:
