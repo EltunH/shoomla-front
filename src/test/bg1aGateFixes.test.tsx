@@ -265,6 +265,34 @@ describe('G-23 (Q265 a): the Məsrəf quick add of a look-alike name offers the 
   });
 });
 
+describe('G-27 (Z-18 / Q451 b): «oxşar ad var» also for a system row’s shown label', () => {
+  test.each([
+    ['units', 'Ədəd.', 'Ədəd'],
+    ['varieties', 'Gülöyşə.', 'Gülöyşə'],
+    ['tasks', 'Ot-biçini', 'Ot biçini'],
+    ['materials', 'Anker.', 'Anker'],
+    ['categories', 'Məhsul satışı.', 'Məhsul satışı'],
+  ] as const)(
+    'N-G27 %s «%s»: the note names «%s»; the save stays on',
+    async (segment, typed, shown) => {
+      useFarmScopeStore.setState({ selection: 'f1' });
+      signInAs('sahib@shoomla.az');
+      const { user } = renderApp(ROUTES.registryTab(segment));
+      await screen.findByRole('table');
+      await user.click(
+        await screen.findByRole('button', { name: t(`registry.catalog.primary.${segment}`) }),
+      );
+      const dialog = await screen.findByRole('dialog', {
+        name: t(`registry.catalog.newTitle.${segment}`),
+      });
+      await user.type(within(dialog).getAllByRole('textbox')[0]!, typed);
+      expect(
+        await within(dialog).findByText(new RegExp(`^Oxşar ad var: .*«${shown}»`)),
+      ).toBeInTheDocument();
+    },
+  );
+});
+
 describe('G-1 (Q498 a, Q207 a): a user unit named like a system unit is refused by the app', () => {
   test.each([
     ['Kiloqram', 'kq2', '«Kiloqram» adlı vahid artıq var.'],

@@ -48,8 +48,13 @@ export function VarietyFormDialog({ row, onClose, onDelete }: VarietyFormDialogP
   const update = useUpdateCatalogRow(varietiesSource);
   const isBase = row?.systemKey != null;
   const [name, setName] = useState(row?.name ?? '');
-  const similar = useSimilarNames('/varieties', farmId, name, row?.id, (item) =>
-    varietyName(item, t),
+  const similar = useSimilarNames(
+    '/varieties',
+    farmId,
+    name,
+    row?.id,
+    (item) => varietyName(item, t),
+    varieties.data,
   );
   const [choice, setChoice] = useState(row?.productId ?? '');
   const [ripening, setRipening] = useState<Ripening | ''>(row?.ripening ?? '');

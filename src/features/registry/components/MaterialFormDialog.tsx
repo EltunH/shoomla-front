@@ -93,8 +93,13 @@ export function MaterialFormDialog({
   // Unit writes need a caller who covers every orchard (openapi `/v1/units`, D20; empty `farmIds` = every orchard).
   const canWriteUnits = user.farmIds.length === 0;
   const [name, setName] = useState(row?.name ?? '');
-  const similarNames = useSimilarNames('/materials/catalog', farmId, name, row?.id, (item) =>
-    materialName(item, t),
+  const similarNames = useSimilarNames(
+    '/materials/catalog',
+    farmId,
+    name,
+    row?.id,
+    (item) => materialName(item, t),
+    materials.data,
   );
   // null = the default: the row's own unit, a new material's PIECE (owner Q346 b) once the units are read.
   const [picked, setPicked] = useState<string | null>(row?.unitId ?? null);

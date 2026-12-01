@@ -112,8 +112,10 @@ describe('the unit form (E-3)', () => {
       ),
     );
     const { user, dialog, name, short, add } = await openUnitCreate();
-    await user.type(name, 'edəd');
-    await user.type(short, 'ed');
+    // A look-alike of a user unit (QA-Qutu) only the request finds; a system label («edəd» / «Ədəd») is the app's own
+    // check since gate BG1a G-27.
+    await user.type(name, 'qa qutu');
+    await user.type(short, 'qq');
     await new Promise((resolve) => setTimeout(resolve, 400));
     expect(within(dialog).queryByText(/Oxşar ad var/)).not.toBeInTheDocument();
     expect(add).toBeEnabled();

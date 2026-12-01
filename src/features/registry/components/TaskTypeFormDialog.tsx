@@ -72,8 +72,13 @@ export function TaskTypeFormDialog({
   // Unit writes need a caller who covers every orchard (openapi `/v1/units`, D20; empty `farmIds` = every orchard).
   const canWriteUnits = user.farmIds.length === 0;
   const [name, setName] = useState(row?.name ?? '');
-  const similar = useSimilarNames('/task-types', farmId, name, row?.id, (item) =>
-    taskTypeName(item, t),
+  const similar = useSimilarNames(
+    '/task-types',
+    farmId,
+    name,
+    row?.id,
+    (item) => taskTypeName(item, t),
+    tasks.data,
   );
   // null = the default: the row's own unit, a new task's «cərgə» (P:16404) once the units are read.
   const [picked, setPicked] = useState<string | null>(row ? (row.unitId ?? OBSERVATION) : null);

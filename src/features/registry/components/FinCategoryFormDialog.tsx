@@ -50,11 +50,16 @@ export function FinCategoryFormDialog({
     (row?.type as FinCategoryKind | undefined) ?? drawer?.kind ?? 'EXPENSE',
   );
   const [name, setName] = useState(row?.name ?? '');
-  const similar = useSimilarNames('/fin-categories', row?.farmId ?? farmId, name, row?.id, (item) =>
-    finCategoryName(item, t),
-  );
   // The orchard's rows: a typed base row's label is refused here (owner Q498 a, until AN-285).
   const rows = useCatalogListQuery(finCategoriesSource, row?.farmId ?? farmId);
+  const similar = useSimilarNames(
+    '/fin-categories',
+    row?.farmId ?? farmId,
+    name,
+    row?.id,
+    (item) => finCategoryName(item, t),
+    rows.data,
+  );
   const [nameError, setNameError] = useState<string>();
   const hasKindField = row === null && drawer === undefined;
   const canSave = name.trim().length >= NAME_MIN && (row !== null || farmId !== null);

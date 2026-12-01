@@ -33,7 +33,14 @@ export function UnitFormDialog({ row, onClose, onDelete }: UnitFormDialogProps) 
   const create = useCreateCatalogRow(unitsSource);
   const update = useUpdateCatalogRow(unitsSource);
   const [name, setName] = useState(row?.name ?? '');
-  const similar = useSimilarNames('/units', undefined, name, row?.id, (item) => unitName(item, t));
+  const similar = useSimilarNames(
+    '/units',
+    undefined,
+    name,
+    row?.id,
+    (item) => unitName(item, t),
+    units.data,
+  );
   const [short, setShort] = useState(row?.shortName ?? '');
   const [nameError, setNameError] = useState<string>();
   const canSave = name.trim().length >= NAME_MIN && short.trim().length >= 1;
