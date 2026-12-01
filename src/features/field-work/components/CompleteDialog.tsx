@@ -724,6 +724,10 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
       issues.push(['actual', t('fieldWork.complete.actualMissing')]);
     }
     if (rowsIssue) issues.push(['actual', rowsIssue]);
+    // The rows the trees were counted on: a token that is no row or range is refused, never dropped (gate BG4 G-16).
+    if (isPiece && isTreePaid && !isNoWork && rowList && 'bad' in rowList) {
+      issues.push(['pieceRowsText', t('validation.rowSpan')]);
+    }
     if (isObservation && !values.note.trim()) {
       issues.push(['note', t('fieldWork.complete.observationNote')]);
     }

@@ -3,6 +3,7 @@
 import { screen, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { planFormSchema } from '@/features/field-work/schemas';
 import { db } from '@/mocks/db';
 import { MACHINES } from '@/mocks/machinery';
 import { MODULE_PATHS } from '@/shared/config/routes';
@@ -64,6 +65,21 @@ describe('G-15: the machine name on the real DTO (machine id only) is joined fro
         exact: false,
       }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('G-16 (openapi WorkRowRangeDTO minimum 1): a plan row 0 is the rows field error', () => {
+  const rows = planFormSchema.shape.lines.element.shape.rows;
+  test.each(['0', '0-5', '5-0', '00'])(
+    'W-G16 plan rows «%s»: refused with the rows error',
+    (typed) => {
+      const parsed = rows.safeParse(typed);
+      expect(parsed.success).toBe(false);
+      expect(parsed.error?.issues[0]?.message).toBe('validation.rowSpan');
+    },
+  );
+  test.each(['', '5', '1-10', '7 - 9'])('W-G16 control: plan rows «%s» pass', (typed) => {
+    expect(rows.safeParse(typed).success).toBe(true);
   });
 });
 

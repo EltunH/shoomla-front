@@ -120,7 +120,8 @@ export function parseRowList(
   if (parts.length === 0) return null;
   const ranges: { fromRow: number; toRow: number }[] = [];
   for (const part of parts) {
-    const match = /^(\d+)(?:-(\d+))?$/.exec(part);
+    // Rows start at 1 (openapi `WorkRowRangeDTO` minimum 1; gate BG4 G-16).
+    const match = /^([1-9]\d*)(?:-([1-9]\d*))?$/.exec(part);
     if (!match) return { bad: part };
     const [from, to] = [Number(match[1]), Number(match[2] ?? match[1])];
     ranges.push({ fromRow: Math.min(from, to), toRow: Math.max(from, to) });

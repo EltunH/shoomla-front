@@ -914,8 +914,8 @@ export const completePreviewSchema = z.object({
 /** «2», «2,5», «2.5»: a typed decimal (surrounding spaces ignored). */
 export const isDecimal = (value: string) => /^\d+([.,]\d+)?$/.test(value.trim());
 
-/** «5» or «1-10»: one row range on a parcel line (prototype P:5232). */
-export const ROW_RANGE = /^(\d+)(?:\s*[-–]\s*(\d+))?$/;
+/** «5» or «1-10»: one row range on a parcel line (prototype P:5232); rows start at 1 (openapi `WorkRowRangeDTO`). */
+export const ROW_RANGE = /^([1-9]\d*)(?:\s*[-–]\s*([1-9]\d*))?$/;
 
 export const planFormSchema = z.object({
   farmId: z.string().min(1, { error: VALIDATION_KEYS.required }),
