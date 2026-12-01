@@ -35,6 +35,8 @@ type RolePermissionsDialogProps = {
   label: string;
   /** A role the Sahib created (group RE3; its user count is the row's); null for the six system roles. */
   custom: CustomRole | null;
+  /** «Rolu sil» needs a Sahib covering every orchard (403 rule 4.4; BG1b G-30). */
+  canDelete: boolean;
   onClose: () => void;
 };
 
@@ -57,6 +59,7 @@ export function RolePermissionsDialog({
   row,
   label: roleLabel,
   custom,
+  canDelete,
   onClose,
 }: RolePermissionsDialogProps) {
   const { t } = useTranslation();
@@ -125,16 +128,18 @@ export function RolePermissionsDialog({
           </p>
         ) : (
           // «Rolu sil» at the end, P:4164-4166: border #fecaca, radius 9, padding 8px 14px, 12.5px / 600 #dc2626.
-          <Button
-            variant="dangerOutline"
-            size="sm"
-            disabled={inFlight.pending}
-            onClick={() => setAsking(true)}
-            className="ms-auto gap-[7px] px-[14px] py-2 text-compact text-danger"
-          >
-            <Trash2 aria-hidden className="size-[13px]" />
-            {t('registry.roles.delete')}
-          </Button>
+          canDelete && (
+            <Button
+              variant="dangerOutline"
+              size="sm"
+              disabled={inFlight.pending}
+              onClick={() => setAsking(true)}
+              className="ms-auto gap-[7px] px-[14px] py-2 text-compact text-danger"
+            >
+              <Trash2 aria-hidden className="size-[13px]" />
+              {t('registry.roles.delete')}
+            </Button>
+          )
         ))
       }
     >

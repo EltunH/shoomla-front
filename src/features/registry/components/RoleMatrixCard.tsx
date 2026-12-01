@@ -1,7 +1,7 @@
 import { Copy, Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import type { Role } from '@/features/auth';
+import { useCurrentUser, type Role } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { MODULES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
@@ -40,6 +40,10 @@ export function RoleMatrixCard() {
   const [creating, setCreating] = useState(false);
   const [copying, setCopying] = useState(false);
   const active = farms.filter((item) => item.status === 'ACTIVE');
+  // An organisation-wide role change (a new role, a created role's delete) needs a Sahib covering every orchard (BE
+  // role.service.ts:298-306, 403 rule 4.4; empty `farmIds` = every orchard): no such control for anyone else (BG1b G-30,
+  // the BG1a G-3 pattern). The per-farm level picks stay.
+  const coversAll = useCurrentUser().farmIds.length === 0;
   const title = t('registry.roles.card');
 
   const body = () => {
@@ -55,6 +59,11 @@ export function RoleMatrixCard() {
       );
     }
     const levels = new Map(query.data.map((row) => [row.role, row.modules]));
+    // On the organisation's rows (today's backend, FX3a) every pick is an organisation-wide write (403 rule 4.4 below
+    // every orchard): no pencil then for a Sahib of part of the orchards.
+    const editable = new Set(
+      query.data.filter((row) => coversAll || row.mode === 'farm').map((row) => row.role),
+    );
     // The roles the backend sends: the system ones in the owner's order, then the created ones in creation order.
     const columns = [...COLUMNS, ...custom.data.map((role) => role.id)].flatMap((role) => {
       const modules = levels.get(role);
@@ -69,7 +78,7 @@ export function RoleMatrixCard() {
             {columns.map(({ role }) => (
               <Th key={role} className="px-[6px] text-center">
                 {label(role)}
-                {role !== 'OWNER' && (
+                {role !== 'OWNER' && editable.has(role) && (
                   // Pencil P:2728: «Rolun icazələrini redaktə et» → the role modal (owner Q458 b).
                   <button
                     type="button"
@@ -155,16 +164,18 @@ export function RoleMatrixCard() {
           )}
           {/* «Yeni rol» (P:2725, the Sahib's): a role of the organisation (owner Q482 a); under «Bütün bağlar» the
               editor's actions wait for a farm (owner Q481 a, RE1-17). */}
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={!farm}
-            onClick={() => setCreating(true)}
-            className="gap-[6px] px-[13px]"
-          >
-            <Plus aria-hidden className="size-[13px]" />
-            {t('registry.roles.add')}
-          </Button>
+          {coversAll && (
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={!farm}
+              onClick={() => setCreating(true)}
+              className="gap-[6px] px-[13px]"
+            >
+              <Plus aria-hidden className="size-[13px]" />
+              {t('registry.roles.add')}
+            </Button>
+          )}
         </div>
       </div>
       {body()}
@@ -175,6 +186,7 @@ export function RoleMatrixCard() {
           row={editingRow}
           label={label(editingRow.role)}
           custom={editingCustom}
+          canDelete={coversAll}
           onClose={() => setEditing(null)}
         />
       )}

@@ -246,6 +246,63 @@ describe('G-21: the lock delegation for a deactivated user', () => {
   });
 });
 
+describe('G-30: a Sahib who does not cover every orchard (sezon@)', () => {
+  const MATRIX = 'Rol – icazə matrisi';
+
+  async function openMatrix(email: string, farm: string) {
+    useFarmScopeStore.setState({ selection: farm });
+    signInAs(email);
+    const app = renderApp('/registry/users');
+    const matrix = (await screen.findByRole('heading', { name: MATRIX })).closest('section, div')!
+      .parentElement as HTMLElement;
+    await within(matrix).findByRole('table');
+    return { ...app, matrix };
+  }
+
+  test('no «Yeni rol» and no «Rolu sil» (the backend refuses both, 403 rule 4.4); a level pencil stays', async () => {
+    const created = await send('teskilat@shoomla.az', 'POST', '/custom-roles', {
+      clientUuid: crypto.randomUUID(),
+      name: 'QA Sezon Rol',
+      baseRole: 'VIEWER',
+    });
+    expect(created.status).toBe(201);
+    const { user, matrix } = await openMatrix('sezon@shoomla.az', 'f4');
+    expect(within(matrix).queryByRole('button', { name: t('registry.roles.add') })).toBeNull();
+    const pencil = await within(matrix).findByRole('button', {
+      name: `${t('registry.roles.edit')}: QA Sezon Rol`,
+    });
+    expect(
+      within(matrix).getByRole('button', { name: `${t('registry.roles.edit')}: Operator` }),
+    ).toBeTruthy();
+    await user.click(pencil);
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).queryByRole('button', { name: t('registry.roles.delete') })).toBeNull();
+    // «Başqa bağdan köçür» stays: it needs only the two orchards (mock `/roles/copy`, holds both).
+    const copy = await send('sezon@shoomla.az', 'POST', '/roles/copy', {
+      sourceFarmId: 'f5',
+      farmId: 'f4',
+    });
+    expect(copy.status).toBe(200);
+  });
+
+  test('teskilat@ (every orchard of the same organisation) keeps «Yeni rol» and «Rolu sil»', async () => {
+    await send('teskilat@shoomla.az', 'POST', '/custom-roles', {
+      clientUuid: crypto.randomUUID(),
+      name: 'QA Sezon Rol',
+      baseRole: 'VIEWER',
+    });
+    const { user, matrix } = await openMatrix('teskilat@shoomla.az', 'f4');
+    expect(within(matrix).getByRole('button', { name: t('registry.roles.add') })).toBeTruthy();
+    await user.click(
+      await within(matrix).findByRole('button', {
+        name: `${t('registry.roles.edit')}: QA Sezon Rol`,
+      }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('button', { name: t('registry.roles.delete') })).toBeTruthy();
+  });
+});
+
 /** The Sahib picks a level in the role editor (RE1 API). */
 async function setLevel(farmId: string, role: string, module: string, level: string) {
   const { data } = await send('sahib@shoomla.az', 'GET', `/roles?farmId=${farmId}`);

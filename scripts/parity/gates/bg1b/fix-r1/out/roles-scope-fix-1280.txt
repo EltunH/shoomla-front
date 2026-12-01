@@ -1,0 +1,16 @@
+sezon@shoomla.az @1280 matrix buttons: ["Başqa bağdan köçür","Rolun icazələrini redaktə et: Operator","Rolun icazələrini redaktə et: Aqronom","Rolun icazələrini redaktə et: Baxış","Rolun icazələrini redaktə et: Mühasib","Rolun icazələrini redaktə et: Menecer"]
+sezon@shoomla.az level pick toast: ["✓","Yadda saxlanıldı","×"]
+sezon@shoomla.az «Rolu sil» in a system role: 0
+no side scroll: true
+yeni@shoomla.az @1280 matrix buttons: ["Rolun icazələrini redaktə et: Operator","Rolun icazələrini redaktə et: Aqronom","Rolun icazələrini redaktə et: Baxış","Rolun icazələrini redaktə et: Mühasib","Rolun icazələrini redaktə et: Menecer"]
+yeni@shoomla.az level pick toast: ["✓","Yadda saxlanıldı","×"]
+yeni@shoomla.az «Rolu sil» in a system role: 0
+no side scroll: true
+teskilat@shoomla.az @1280 matrix buttons: ["Başqa bağdan köçür","Yeni rol","Rolun icazələrini redaktə et: Operator","Rolun icazələrini redaktə et: Aqronom","Rolun icazələrini redaktə et: Baxış","Rolun icazələrini redaktə et: Mühasib","Rolun icazələrini redaktə et: Menecer"]
+teskilat@shoomla.az level pick toast: ["✓","Yadda saxlanıldı","×"]
+teskilat@shoomla.az «Rolu sil» in a system role: 0
+no side scroll: true
+sahib@shoomla.az @1280 matrix buttons: ["Başqa bağdan köçür","Yeni rol","Rolun icazələrini redaktə et: Operator","Rolun icazələrini redaktə et: Aqronom","Rolun icazələrini redaktə et: Baxış","Rolun icazələrini redaktə et: Mühasib","Rolun icazələrini redaktə et: Menecer"]
+sahib@shoomla.az level pick toast: ["✓","Yadda saxlanıldı","×"]
+sahib@shoomla.az «Rolu sil» in a system role: 0
+no side scroll: true

@@ -341,12 +341,16 @@ describe('FX3a organisation shape: the role modal (FX3a-5 .. FX3a-15)', () => {
     expect(pressed(dialog, 'Texnika')).toEqual(['Görmür']);
   });
 
-  test('FX3a-14: a Sahib who does not cover every farm is refused (403) with its own text', async () => {
+  // BG1b G-30 (the BG1a G-3 pattern): the backend refuses (403 rule 4.4), so no pencil is shown to that caller.
+  test('FX3a-14: a Sahib who does not cover every farm gets no pencil on the organisation rows; the backend refuses', async () => {
     backendShape();
-    const { dialog, user } = await openRole('Operator', 'sezon@shoomla.az', 'f4');
-    await user.click(option(dialog, 'Aqronomluq', 'Tam'));
-    expect(await screen.findByText(ALL_FARMS_ONLY)).toBeTruthy();
-    expect(pressed(dialog, 'Aqronomluq')).toEqual(['Görmür']);
+    const { table } = await openMatrix('sezon@shoomla.az', 'f4');
+    await within(table).findByText('Operator');
+    expect(within(table).queryByRole('button', { name: `${EDIT}: Operator` })).toBeNull();
+    const refused = await send('sezon@shoomla.az', 'PUT', '/roles/OPERATOR/permissions', {
+      cells: [{ subject: 'agronomy', level: 'FULL' }],
+    });
+    expect([refused.status, refused.error?.rule]).toEqual([403, '4.4']);
   });
 
   test('FX3a-15: a 500 shows the error toast; the segment at the server value', async () => {
@@ -410,10 +414,17 @@ describe('FX3a created roles (FX3a-16 .. FX3a-22)', () => {
     expect(screen.getByRole('dialog', { name: 'Yeni rol' })).toBeTruthy();
   });
 
-  test('FX3a-19: a create by a Sahib who does not cover every farm: 403 with its text', async () => {
+  // BG1b G-30: no «Yeni rol» for that caller; the backend's 403 stays.
+  test('FX3a-19: a Sahib who does not cover every farm: no «Yeni rol»; the create is refused 403', async () => {
     backendShape();
-    await createInForm('QA Rol', 'sezon@shoomla.az', 'f4');
-    expect(await screen.findByText(ALL_FARMS_ONLY)).toBeTruthy();
+    await openMatrix('sezon@shoomla.az', 'f4');
+    expect(screen.queryByRole('button', { name: 'Yeni rol' })).toBeNull();
+    const refused = await send('sezon@shoomla.az', 'POST', '/custom-roles', {
+      clientUuid: crypto.randomUUID(),
+      name: 'QA Rol',
+      baseRole: 'VIEWER',
+    });
+    expect([refused.status, refused.error?.rule]).toEqual([403, '4.4']);
   });
 
   test('FX3a-20: org: «Rolu sil» on a created role, confirmed: one DELETE, the toast, the column gone', async () => {
