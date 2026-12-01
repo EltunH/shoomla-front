@@ -3574,3 +3574,17 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
   BE `sale.service.ts:319`) önbaxışsız da görünür, günlər önbaxışdan, yoxdursa «—»; backend-in `dueLateReason` 422-si
   sahənin altında yazılır. PHI yalnız önbaxışla qalır (partiya və təhlükəsiz gün backend rəqəmidir), 422-si bildirişlə.
 - Cavab:
+
+## BW8j5 maya — 2026-12-01
+
+### Q601 - Prototipdə olmayan iki yeni UI: Xərc-izahatda mövsüm seçimi və «Satış xülasəsi»ndə mövsüm üzrə sort cədvəli
+
+- Kontekst: Q565 ilə maya və gəlir xülasəsi indi hər açıq mövsüm üçün ayrıca oxunur (backend `seasonId` istəyir). Bir
+  neçə mövsüm görünəndə BW8j5 (`e68dc38`) iki yeni element əlavə edib: Xərc-izahatda mövsüm seçimi (birdən çox mövsüm
+  olanda) və «Satış xülasəsi»ndə hər mövsüm üçün sort cədvəli. Prototipdə bunlar yoxdur (orada maya bir dəfəyə bütün
+  mövsümlərdən hesablanırdı). Qaydaya görə prototipdə olmayan UI sizin razılığınızsız qalmamalıdır.
+- a) qalsın: mövsümlər ayrı oxunduğu üçün seçim lazımdır; b) seçim çıxsın, Xərc-izahat ən son açıq mövsümü göstərsin,
+  sort cədvəli bir cədvəldə mövsüm sütunu ilə; c) hər ikisi çıxsın, ümumi baxış (BR-64) gələnə qədər «—».
+- Tövsiyəm: a (backend mövsüm üzrə oxuyur; seçim olmadan istifadəçi başqa mövsümün xərcini görə bilmir) [Ehtimal].
+  Default: a. Built: a (BW8j5, 2026-12-01).
+- Cavab:
