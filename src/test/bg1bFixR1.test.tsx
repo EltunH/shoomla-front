@@ -349,6 +349,27 @@ describe('G-28 / G-29: Operator · Maliyyə «Baxır» on Quba (money off, its d
       expect(within(drawer).queryByText(t(`exports.types.${type}`))).toBeNull();
     expect(screen.queryByText(t('common.errors.forbidden'))).toBeNull();
   });
+
+  // Round 2 note (G-58, «not verified»): the money-free files carry no «₼» column (P:14236 `_exRows`); the Mühasib
+  // (money on) keeps it. A check of the mock as built (RE5), not a fix: Q611 holds the Maliyyə tabs' amounts.
+  test('G-58 CSV (P:14236): money off, «Ziyan jurnalı» and «Anbar balansı» drop their «₼» columns; the Mühasib keeps them', async () => {
+    await setLevel('f1', 'OPERATOR', 'finance', 'VIEW');
+    const header = async (email: string, type: string) => {
+      const user = USERS.find((item) => item.email === email)!;
+      const response = await fetch(`${v1}/exports?type=${type}&farmId=f1`, {
+        headers: { Authorization: `Bearer ${issueSession(user.id).accessToken}` },
+      });
+      expect(response.status).toBe(200);
+      return (await response.text()).split('\r\n')[0];
+    };
+    for (const type of ['ziyan', 'anbar']) {
+      expect(await header('operator@shoomla.az', type)).not.toContain('₼');
+      expect(await header('muhasib@shoomla.az', type)).toContain('₼');
+    }
+    expect((await send('operator@shoomla.az', 'GET', '/exports?type=fin&farmId=f1')).status).toBe(
+      403,
+    );
+  });
 });
 
 /** The Sahib switches a role's «əlavə icazə» on one farm (RE2 API). */

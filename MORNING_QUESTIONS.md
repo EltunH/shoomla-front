@@ -2147,7 +2147,9 @@ yoxlanıb, 1280 / 390). Hamısında «Built: hələ yox» — RE slice-ları bu 
   Operator və Aqronom bağlı. Məbləğlərin gizlənməsi RE5-dədir.
   Built: a (RE5, 2026-11-20): məbləğlər (sahə işi haqqı, material qiyməti və dəyəri, pul faylları ixracı) yalnız bu
   düymə o bağda açıq olanda görünür; mock da pulu yalnız onda göndərir. Prototipdən fərq: prototipdə Maliyyə «Baxır»
-  olan Operator pulu görür (P:7871), app-də düymə açılmayınca görmür.
+  olan Operator pulu görür (P:7871), app-də düymə açılmayınca bu modullarda görmür.
+  Düzəliş (2026-12-02, gate BG1b G-58): Maliyyə səhifəsinin tabları (Gəlir, Məsrəf, Kassa, Maya …) bu siyahıya
+  düşməyib: orada məbləğlər hələ Maliyyə səviyyəsinə görə görünür (prototip kimi); bu hal üçün sual Q611.
 - Cavab:
 
 ### Q489 - «Dövrü bağlaya bilər» və şəxsi səlahiyyət
@@ -3736,4 +3738,25 @@ pieceRowRanges`) bunu yalnız hədəf cərgəsi olmayan sətirdə təxminlə qə
   əlavə olunur; b) backend kimi: DƏYİŞİKSİZ «faylda təkrar», qalan sətirlər yazılır.
 - Tövsiyəm: a (OA13-ün bərpa etdiyi qaydalarla eyni növdür; faylda təkrar ad adətən xətadır və sahibi faylı düzəldir)
   [Ehtimal]. Default: a. Built: a (BG1b G-50, 2026-12-01; müştəri «Növ» yoxlaması da prototipin sözləri ilə, P:9491).
+- Cavab:
+
+### Q611 - Maliyyə «Baxır» olan, amma «Pul məbləğlərini görür» bağlı rol Maliyyə tablarında pulu görsünmü
+
+- Kontekst: prototipdə pul = Maliyyə ≥ Baxır (`canSeeMoney`, P:7871); ayrıca düymə yoxdur. Q488 a ilə düymə ayrıca
+  quruldu və RE5-də məbləğləri sahə işlərində, materiallarda və ixracda gizlədir (pul faylları təklif olunmur, Ziyan və
+  Anbar CSV-dən «₼» sütunu çıxır, P:14236). Maliyyə səhifəsinin özü bu siyahıya düşməyib: Sahib Operatoru Maliyyədə
+  «Baxır»a qaldıranda (pul düyməsi bağlı qalır) Operator Gəlir, Məsrəf, Kassa, Maya tablarında bütün məbləğləri görür,
+  mock da onları göndərir (gate BG1b G-58, ölçü `scripts/parity/gates/bg1b/r2/out/finance-r2*.txt`). Bu hal (Maliyyə ≥
+  Baxır, pul bağlı) üçün sizin qərarınız yoxdur. Backend-də də `seesMoney` = Maliyyə oxuma hüququdur (mock şərhi
+  `src/mocks/handlers/tenure.ts:35`, backend `cdf4568`; backend kodunda yoxlanmayıb). Ölçü: Maliyyə sxemlərində 146 pul
+  sahəsini «boş ola bilər» etmək 37 faylda 192 tip xətası verir (`src/features/finance/schemas.ts`, 2026-12-02 sınağı,
+  geri qaytarıldı); Mühasib «Tam» + pul bağlı olanda ödəniş və maaş pəncərələrində qalıq və limitlərin necə
+  göstəriləcəyi də ayrıca qərar istəyir.
+- a) Maliyyə tablarında məbləğlər «—», mock göndərmir (Q488 Built ilə eyni); backend-ə istək (R-63) - Maliyyə
+  cavablarında pul sahələri yalnız düymə açıq olanda gəlsin;
+  b) Maliyyə ≥ Baxır olan Maliyyə tablarında pulu görür, düymə yalnız başqa modullara aiddir (prototip P:7871).
+- Tövsiyəm: a (düymənin adı «Pul məbləğlərini görür»dür; bağlı olub məbləğ göstərməsi çaşdırır) [Subyektiv].
+  Default: a. Built: hələ b (prototip kimi, 2026-12-02): a böyük işdir (yuxarıdakı ölçü), sizin cavabınızdan sonra
+  ayrıca dilimdə qurulur; o vaxta qədər Maliyyə tablarında məbləğlər Maliyyə səviyyəsinə görə görünür, ixrac isə
+  düyməyə görə (pul faylları yox, «₼» sütunları yox).
 - Cavab:
