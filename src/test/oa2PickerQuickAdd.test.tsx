@@ -73,6 +73,19 @@ describe('Q462 b: the quick add follows the backend name key', () => {
     expect(screen.queryByText(t('common.errors.generic'))).toBeNull();
   });
 
+  test('O-17 (gate BG1b G-45): the note follows the backend similar key: two spaces, a dot, a hyphen and ə/e', async () => {
+    const { user, picker } = await openCustomer();
+    for (const typed of ['aaf meyvə  mmc', 'Aaf Meyvə MMC.', 'Bakı Marketleri-ASC']) {
+      await user.clear(picker);
+      await user.type(picker, typed);
+      const shown = typed.startsWith('Bak') ? 'Bakı Marketləri ASC' : 'Aaf Meyvə MMC';
+      expect({ typed, note: screen.queryByText(similar(shown)) !== null }).toEqual({
+        typed,
+        note: true,
+      });
+    }
+  });
+
   test('O-6: Məsrəf category «Temir» («Təmir» exists) → the note and the quick add; a click creates and picks it', async () => {
     const posts = recordRequests('POST', /\/v1\/fin-categories$/);
     const { user, picker } = await openCategory();

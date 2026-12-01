@@ -2,6 +2,7 @@ import { LoaderCircle } from 'lucide-react';
 import { useId, useState, type KeyboardEvent, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
+import { looksAlike, nameKey } from '@/shared/lib/nameKeys';
 import type { FieldControlProps } from './Field';
 import { Input } from './Input';
 
@@ -46,12 +47,6 @@ type SearchSelectProps = Partial<FieldControlProps> & {
 const fold = (text: string) =>
   text.replace(/İ/g, 'i').replace(/I/g, 'ı').toLowerCase().replace(/ə/g, 'e').replace(/ı/g, 'i');
 
-/**
- * The backend name key `catalogue_name_key` (owner Z-18 / Q462 b, vault 3.10-registry.md:95): only case and İ/I/ı, so
- * «Kelem» next to «Kələm» is a new name for the quick add (with the «oxşar ad var» note), not an option.
- */
-const nameKey = (text: string) => text.replace(/[İIı]/g, 'i').toLowerCase();
-
 /** The prototype shows at most 50 matches (P:7662). */
 const MAX_ITEMS = 50;
 
@@ -89,13 +84,15 @@ export function SearchSelect({
     .filter((option) => !typed || fold(option.label).includes(fold(typed)))
     .slice(0, MAX_ITEMS);
   const isQuick = Boolean(add?.onQuick) && typed.length >= 2;
-  // The quick add follows the backend key (Q462 b); the full-form row keeps the prototype fold (P:7660).
+  // The quick add follows the backend key (Q462 b): «Kelem» next to «Kələm» is a new name for the quick add (with the
+  // «oxşar ad var» note), not an option; the full-form row keeps the prototype fold (P:7660).
   const key = isQuick ? nameKey : fold;
   const isExact = options.some((option) => key(option.label) === key(typed));
   const showAdd = Boolean(add) && !(typed.length >= 2 && isExact);
-  // Options that only look like the typed name (equal under the fold): the registry forms' amber note (BW1).
+  // Options that only look like the typed name under the backend similar key: the registry forms' amber note (BW1;
+  // gate BG1b G-45).
   const similar =
-    isQuick && showAdd ? options.filter((option) => fold(option.label) === fold(typed)) : [];
+    isQuick && showAdd ? options.filter((option) => looksAlike(option.label, typed)) : [];
   const addLabel = isQuick && add?.quickLabel ? add.quickLabel(typed) : add?.fullLabel;
   const addHandler = isQuick ? () => add?.onQuick?.(typed) : add?.onFull;
   const current = options.find((option) => option.value === value);

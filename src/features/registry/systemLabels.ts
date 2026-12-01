@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import { looksAlike } from '@/shared/lib/nameKeys';
 
 // System rows of the catalogues are stored in English with a `systemKey` (backend D16); the app shows them by that key
 // in the user's language (owner Q449 a). Texts: `registry.system.<catalogue>.<KEY>` in az.json / en.json. A key the map
@@ -174,24 +175,8 @@ export const orderProducts = <R extends Ordered>(rows: readonly R[]) =>
 /** The backend's unique key (case and i / ı / I / İ folded, owner Q451 b). */
 const fold = (name: string) => name.trim().replace(/[İIı]/g, 'i').toLowerCase();
 
-/**
- * The backend's similar key (`catalogue_similar_key`, the prototype `_nrmNm` P:7747; owner Z-18 / Q451 b): no marks,
- * ə → e, ı → i, lower case, letters and digits only.
- */
-const similarKey = (name: string) =>
-  name
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .replace(/ə/g, 'e')
-    .replace(/ı/g, 'i')
-    .replace(/[^a-z0-9]+/g, '');
-
 /** A shown name that only looks like the typed one («Kommunal.» / «Kommunal»): an «oxşar ad var» warning, no block. */
-export const looksLike = (shown: string, typed: string) =>
-  typed.trim().length >= 2 &&
-  similarKey(shown) === similarKey(typed) &&
-  fold(shown) !== fold(typed);
+export const looksLike = looksAlike;
 
 /**
  * The system row a typed name equals by its shown label (owner Q498 a, until AN-285): the backend compares only the
