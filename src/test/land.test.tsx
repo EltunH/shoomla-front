@@ -6,7 +6,7 @@ import i18n, { type ParseKeys } from 'i18next';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
 import { db } from '@/mocks/db';
 import { renderApp, signInAs } from './renderApp';
-import { recordRequests, slowDoubleClick } from './requests';
+import { holdRequests, recordRequests, slowDoubleClick } from './requests';
 
 const t = i18n.t.bind(i18n);
 // Quba's base terms in the texts that carry them (owner Q128, S3 F1a1).
@@ -983,16 +983,21 @@ describe('S4 request buttons', () => {
     await next(user, drawer);
     await next(user, drawer);
     const save = within(drawer).getByRole('button', { name: t('common.actions.save') });
+    // The answers are held while the busy state is read, so a fast mock cannot end it first (flake under load).
+    const releaseSave = holdRequests('patch', '/v1/parcels/f1k1');
     await slowDoubleClick(save);
     expect(save).toHaveAttribute('aria-busy', 'true');
     expect(within(drawer).getByRole('button', { name: t('common.actions.cancel') })).toBeDisabled();
     // Gate G-7: «Geri» would leave the last step mid-save.
     expect(within(drawer).getByRole('button', { name: t('land.wizard.back') })).toBeDisabled();
+    releaseSave();
     const modal = await screen.findByRole('dialog', { name: t('land.impact.title') });
     const apply = within(modal).getByRole('button', { name: t('land.impact.apply') });
+    const releaseApply = holdRequests('patch', '/v1/parcels/f1k1');
     await slowDoubleClick(apply);
     expect(apply).toHaveAttribute('aria-busy', 'true');
     expect(within(modal).getByRole('button', { name: t('land.impact.cancel') })).toBeDisabled();
+    releaseApply();
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(patches).toHaveLength(2);
   });
