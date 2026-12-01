@@ -3123,6 +3123,7 @@
         "length": "length, m",
         "depth": "depth, m",
         "dimensionsHint": "width × length × depth (m)",
+        "dimensionsVolume": "= {{volume}} m³",
         "volumeWarn": "The volume is for information — optional.",
         "parcels": "{{Term}} it waters",
         "note": "Note",

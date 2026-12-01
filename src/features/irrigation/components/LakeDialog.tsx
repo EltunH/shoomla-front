@@ -16,7 +16,7 @@ import {
   type CreateLakeBody,
   type UpdateLakeBody,
 } from '../api/lakesApi';
-import { CM_PER_M, metresText, scaledOf, typedNumber } from '../format';
+import { CM_PER_M, metresText, scaledOf, typedNumber, volumeText } from '../format';
 import { useFarmLookups } from '../hooks/useFarmLookups';
 import { LAKE_SOURCES, LAKE_STATUSES, type LakeSource } from '../schemas';
 import { LakeRemoveDialog } from './LakeRemoveDialog';
@@ -118,7 +118,7 @@ type LakeDialogProps = {
 
 /**
  * «Yeni göl» / «Gölü redaktə et» (P:3614-3640, P:10442-10489): name (unique in the farm), stage, how it fills, the volume
- * typed or the three dimensions (the backend computes the volume: no «= … m³» line here), the kvartals it waters, a
+ * typed or the three dimensions (the backend computes the volume: «= … m³» only from its figure, AN-324), the kvartals it waters, a
  * note; «Sil / Arxiv» opens the delete or archive dialog. Escape and an outside click keep it open (no overlay handler).
  */
 export function LakeDialog({ farmId, lake, served, canVoid, onClose }: LakeDialogProps) {
@@ -156,6 +156,18 @@ export function LakeDialog({ farmId, lake, served, canVoid, onClose }: LakeDialo
       ? { widthCm: dims[0], lengthCm: dims[1], depthCm: dims[2] }
       : null;
   const hasVolume = draft.mode === 'volume' ? volumeMilli !== null : dimensions !== null;
+  // P:10448 «= {w·l·d} m³»: the volume is the backend's (`trg_lakes_volume`), so the app prints only the saved lake's own
+  // figure for its own dimensions; other dimensions wait for the preview (AN-324, BR-81; gate BG4 G-1).
+  const saved = lake?.dimensions;
+  const savedVolume =
+    dimensions &&
+    saved &&
+    lake.volumeMilli &&
+    dimensions.widthCm === saved.widthCm &&
+    dimensions.lengthCm === saved.lengthCm &&
+    dimensions.depthCm === saved.depthCm
+      ? volumeText(lake.volumeMilli)
+      : '—';
   // Active kvartals of the farm by name (P:10452).
   const parcels = [...lookups.parcels]
     .map((parcel) => ({ id: parcel.id, name: lookups.parcelName(parcel.id, parcel.position) }))
@@ -365,9 +377,10 @@ export function LakeDialog({ farmId, lake, served, canVoid, onClose }: LakeDialo
                       t('irrigation.lakes.form.depth'),
                     )}
                   </div>
-                  {/* The prototype prints «= {w·l·d} m³» (P:10448); the volume is the backend's (trg_lakes_volume). */}
                   <div className="mt-[6px] text-compact font-semibold text-info">
-                    {t('irrigation.lakes.form.dimensionsHint')}
+                    {dimensions
+                      ? t('irrigation.lakes.form.dimensionsVolume', { volume: savedVolume })
+                      : t('irrigation.lakes.form.dimensionsHint')}
                   </div>
                 </>
               )}

@@ -3123,6 +3123,7 @@
         "length": "uzunluq, m",
         "depth": "dərinlik, m",
         "dimensionsHint": "en × uzunluq × dərinlik (m)",
+        "dimensionsVolume": "= {{volume}} m³",
         "volumeWarn": "Həcm məlumat üçündür — istəyə bağlı.",
         "parcels": "Suvardığı {{term}}",
         "note": "Qeyd",

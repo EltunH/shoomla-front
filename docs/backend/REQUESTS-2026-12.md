@@ -467,6 +467,9 @@ blocked?, stock?, balance?}` for task types, worker categories, varieties, mater
   - `farmId=all` on `GET /v1/lakes` for «Bütün bağlar» (view only).
   - `cancelledById` on `IrrigationJournalRowDTO`, so a cancelled log shows who cancelled it (IR1, AN-319; the log
     answer already carries it).
+  - a dimensions → volume preview for the lake form (width, length, depth → `volumeMilli`, the same figure
+    `trg_lakes_volume` stores on save), so the form prints «= {v} m³» while typing (P:3626, P:10448; AN-324, gate BG4
+    G-1); until then the app shows «= — m³» for new dimensions and the saved lake's own volume for its own.
 - **Done when:** each list answers its new filter / order; the preview returns the days; a lake write with two
   `sourceKinds` and two parcels reads back the same; the lake read carries both counts.
 

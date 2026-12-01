@@ -193,6 +193,7 @@ describe('IR3 lake dialog (D-6 .. D-17)', () => {
     expect(save(dialog)).toHaveAttribute('data-ready', 'true');
   });
 
+  // Gate BG4 G-1: three dimensions > 0 print «= — m³» until the backend preview (AN-324); the app computes no volume.
   test('D-9, D-10: chips toggle; the dimensions mode shows the hint, never a computed volume', async () => {
     const app = await openLakes();
     const dialog = await openNew(app);
@@ -216,8 +217,8 @@ describe('IR3 lake dialog (D-6 .. D-17)', () => {
     expect(within(dialog).getByText('Həcm məlumat üçündür — istəyə bağlı.')).toBeInTheDocument();
     await app.user.type(within(dialog).getByRole('textbox', { name: 'dərinlik, m' }), '2,5');
     expect(within(dialog).queryByText('Həcm məlumat üçündür — istəyə bağlı.')).toBeNull();
-    expect(within(dialog).queryByText(/= .* m³/)).toBeNull();
-    expect(within(dialog).getByText('en × uzunluq × dərinlik (m)')).toBeInTheDocument();
+    expect(within(dialog).queryByText('= 500 m³')).toBeNull();
+    expect(within(dialog).getByText('= — m³')).toBeInTheDocument();
   });
 
   test('D-11: a number that does not parse or is negative: the prototype toast, nothing sent', async () => {
