@@ -53,6 +53,16 @@
 
 ## RESUME HERE (next session)
 
+**Session 2026-12-01 (7).** BG1b round 1 report `3e8f355`. Fix agent F1 (61 min) closed BG1b G-1, G-2, G-7, G-12,
+G-14, G-18, G-19, G-20, G-21, G-28, G-29, G-30, G-31, G-36, G-37, G-41 (= BG2 G-7) and BG2 G-8 in `5c70c14` ..
+`6406f4d` (tests red then green, live scripts `scripts/parity/gates/bg1b/fix-r1/`); Q609 filed (same-named day-labour
+categories under «Bütün bağlar», default a = «Bağ» column, built). Notes from F1: operator@ GET
+`/v1/materials/catalog` 403 is pre-existing (baseline F0); Ziyan × with the G-31 toggle only mock-tested (no seed
+row); Kamran −1 600 ₼ seed now shows in Maliyyə balances (57 reader tests green, e2e not run). Fix agent F2 running:
+BG1b G-45, G-48, G-49, G-50, G-52, G-53; BG2 G-1 (+ AN-155 text); BG3 G-25, G-12, G-10, G-26. NEXT: round 2 of BG1b
+
+- BG2, then BG3 round 2 with BG5 round 1, BG6; closeouts; e2e by hand; push; wiki ingest; AU5; BX4.
+
 **Session 2026-12-01 (6).** BG1a + BG4 CLOSED (closeouts `950367a`, round 1 rows `9cfbf4a`; guard `6790c46`; wiki
 `723505f`). Decision (findings.md): BW-era drafts stay in `docs/inventory/drafts/` after their gate (not guard format).
 BG2 round 1 `a8bcff2`: 1 bug 3 risk — doc fixes done (G-4 AU5 rows deferred Q421 + task_plan BG2-follow «build AU5
