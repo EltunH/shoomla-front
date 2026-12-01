@@ -1,0 +1,21 @@
+== width 390 ==
+sahib@shoomla.az grant false archive toggle: ["▸ Arxiv göllər (1)"]
+sahib@shoomla.az grant false «Geri qaytar»: 1
+sahib@shoomla.az grant false archive rows: ["arxiv: 20.11.2026 14:00 · — · səbəb: sınaq"]
+sahib@shoomla.az bad: []
+menecer@shoomla.az grant false archive toggle: ["▸ Arxiv göllər (1)"]
+menecer@shoomla.az grant false «Geri qaytar»: 0
+menecer@shoomla.az grant false archive rows: ["arxiv: 20.11.2026 14:00 · — · səbəb: sınaq"]
+menecer@shoomla.az bad: []
+menecer@shoomla.az grant true archive toggle: ["▸ Arxiv göllər (1)"]
+menecer@shoomla.az grant true «Geri qaytar»: 1
+menecer@shoomla.az grant true archive rows: ["arxiv: 20.11.2026 14:00 · — · səbəb: sınaq"]
+menecer@shoomla.az bad: []
+operator@shoomla.az grant true archive toggle: ["▸ Arxiv göllər (1)"]
+operator@shoomla.az grant true «Geri qaytar»: 1
+operator@shoomla.az grant true archive rows: ["arxiv: 20.11.2026 14:00 · — · səbəb: sınaq"]
+operator@shoomla.az bad: []
+baxis@shoomla.az grant false archive toggle: ["▸ Arxiv göllər (1)"]
+baxis@shoomla.az grant false «Geri qaytar»: 0
+baxis@shoomla.az grant false archive rows: ["arxiv: 20.11.2026 14:00 · — · səbəb: sınaq"]
+baxis@shoomla.az bad: []

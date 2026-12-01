@@ -415,7 +415,8 @@ blocked?, stock?, balance?}` for task types, worker categories, varieties, mater
   `PUT /v1/task-types/{id}/norm {farmId, normMilli | null}`, read back on the task-type row as `normMilli` (int64 | null,
   the app reads that key since OA8) with the median and counts;
   the below-norm check uses MANUAL before MEDIAN and stores the source (AN-225 .. AN-227, Q494).
-  Also on the task-type row (AN-225, prototype P:9950-9951; the app shows «—» until they come): `inheritedNorm
+  Also on the task-type row (AN-225, prototype P:9950-9951; the app already reads both keys and, while they are absent,
+  shows «yoxdur — median işləyir»): `inheritedNorm
 {farmName, value}` while this farm has no hand norm (the first other farm of the caller that holds a task type of the
   same name with a hand norm; the app shows it as the placeholder «digər bağdan: {value} {unit}»), and in the
   «Bütün bağlar» read (`farmId=all`, BR-05) `normByFarm [{farmName, value}]` (each farm's hand norm > 0; the app lists

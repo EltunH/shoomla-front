@@ -1,0 +1,25 @@
+P sahib@shoomla.az: {"url":"/registry/units","farm":"Quba Bağı","subtitle":"Reyestr · 15 qeyd","newUnit":1,"switches":6,"pencils":0,"deletes":0,"first":["ƏdədSayəd","metr—metr"],"user":["testİstifadəçi əlavəsitst","QA-Qutuİstifadəçi əlavəsiqut"]}
+P sahib@shoomla.az material unit options: ["cüt","+ Yeni vahid əlavə et"]
+P sahib@shoomla.az overflow: 0
+P menecer@shoomla.az: {"url":"/registry/units","farm":"Quba Bağı","subtitle":"Reyestr · 15 qeyd","newUnit":1,"switches":6,"pencils":0,"deletes":0,"first":["ƏdədSayəd","metr—metr"],"user":["testİstifadəçi əlavəsitst","QA-Qutuİstifadəçi əlavəsiqut"]}
+P menecer@shoomla.az material unit options: ["cüt","+ Yeni vahid əlavə et"]
+P menecer@shoomla.az overflow: 0
+P muhasib@shoomla.az: {"url":"/registry/units","farm":"Quba Bağı","subtitle":"Reyestr · 15 qeyd","newUnit":0,"switches":0,"pencils":0,"deletes":0,"first":["ƏdədSayəd","metr—metr"],"user":["testİstifadəçi əlavəsitst","QA-Qutuİstifadəçi əlavəsiqut"]}
+P muhasib@shoomla.az overflow: 0
+P baxis@shoomla.az: {"url":"/registry/units","farm":"Quba Bağı","subtitle":"Reyestr · 15 qeyd","newUnit":0,"switches":0,"pencils":0,"deletes":0,"first":["ƏdədSayəd","metr—metr"],"user":["testİstifadəçi əlavəsitst","QA-Qutuİstifadəçi əlavəsiqut"]}
+P baxis@shoomla.az overflow: 0
+P yeni@shoomla.az: {"url":"/registry/units","farm":"Test Bağı","subtitle":"Reyestr · 15 qeyd","newUnit":0,"switches":0,"pencils":0,"deletes":0,"first":["ƏdədSayəd","metr—metr"],"user":["testİstifadəçi əlavəsitstaktiv","QA-Qutuİstifadəçi əlavəsiqutaktiv"]}
+P yeni@shoomla.az material unit options: ["QA-S Yeşik","cüt"]
+P yeni@shoomla.az overflow: 0
+P sezon@shoomla.az: {"url":"/registry/units","farm":"Sezon Bağı","subtitle":"Reyestr · 15 qeyd","newUnit":0,"switches":0,"pencils":0,"deletes":0,"first":["ƏdədSayəd","metr—metr"],"user":["testİstifadəçi əlavəsitstaktiv","QA-Qutuİstifadəçi əlavəsiqutaktiv"]}
+P sezon@shoomla.az material unit options: ["QA-S Yeşik","cüt"]
+P sezon@shoomla.az overflow: 0
+P sezonbaxis@shoomla.az: {"url":"/registry/units","farm":"Sezon Bağı","subtitle":"Reyestr · 15 qeyd","newUnit":0,"switches":0,"pencils":0,"deletes":0,"first":["ƏdədSayəd","metr—metr"],"user":["testİstifadəçi əlavəsitst","QA-Qutuİstifadəçi əlavəsiqut"]}
+P sezonbaxis@shoomla.az overflow: 0
+P teskilat@shoomla.az: {"url":"/registry/units","farm":"Sezon Bağı","subtitle":"Reyestr · 15 qeyd","newUnit":1,"switches":6,"pencils":0,"deletes":0,"first":["ƏdədSayəd","metr—metr"],"user":["testİstifadəçi əlavəsitst","QA-Qutuİstifadəçi əlavəsiqut"]}
+P teskilat@shoomla.az material unit options: ["cüt","+ Yeni vahid əlavə et"]
+P teskilat@shoomla.az overflow: 0
+P bos@shoomla.az: {"url":"/registry/units","farm":"Test Bağı","subtitle":"Reyestr · 15 qeyd","newUnit":1,"switches":6,"pencils":0,"deletes":0,"first":["ƏdədSayəd","metr—metr"],"user":["testİstifadəçi əlavəsitst","QA-Qutuİstifadəçi əlavəsiqut"]}
+P bos@shoomla.az overflow: 0
+writes: []
+console errors: []

@@ -387,10 +387,12 @@ settings read-only text is its own (Q468 a). Tests `src/test/registryManagerBw4.
   field error and nothing is sent), and sent on the pending route `PUT /v1/task-types/{id}/norm {farmId, normMilli |
   null}` (BR-29). The row reads `normMilli`; readers and «Bütün bağlar» show it as text («400 metr» or «—»); the detail
   shows «{n} {unit} — əl ilə (reyestr)». The real backend's 404 shows under the input; in the form the norm goes after
-  the task's save and a refusal is a toast. Open (gate BG1a G-15, G-16): the prototype's inherited placeholder «digər
-  bağdan: {v} {unit}» and the «Bütün bağlar» per-orchard list (P:9950-9951) were cut and are now requested in BR-29
-  (`inheritedNorm`, `normByFarm`, AN-225); the detail texts «yazılmayıb — son 10 qeydin medianı işləyir» / «bağ seçin —
-  norma bağ-bağdır» (P:9885) show «—»; the code fix comes later. Tests `src/test/oa8HandNorm.test.tsx`.
+  the task's save and a refusal is a toast. Gate BG1a G-15 / G-16 fix `8fa29a46`: the input's placeholder «digər
+  bağdan: {v} {unit}» reads the BR-29 key `inheritedNorm` and the «Bütün bağlar» writer row lists `normByFarm` as
+  «{bağ}: {norm}» joined « · », else «— (bağ seçin — redaktə bağ-bağdır)» (P:9950-9951, AN-225; the mock serves both
+  keys, without them the row keeps «yoxdur — median işləyir»); the detail without a hand norm reads «yazılmayıb — son 10
+  qeydin medianı işləyir», under «Bütün bağlar» «bağ seçin — norma bağ-bağdır» (P:9885). Tests
+  `src/test/oa8HandNorm.test.tsx`, `src/test/bg1aGateFixes.test.tsx` T-G15a / T-G15b / T-G16.
 - OA10 `6ade7425` (owner Q499 re-decided b, Q229 a): the detail «Mənbə» of a system variety whose ripening or storage
   months this farm changed reads «baza qeydi · yetişmə/saxlama override edilib» (P:9878), fed only by the backend flag
   `overridesBase` on the variety row (BR-75); the app compares nothing, and without the flag (the backend today) it

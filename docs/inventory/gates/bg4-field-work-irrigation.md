@@ -9,6 +9,8 @@ owner data `agri-data-2026-11-03.json`, contract `api/openapi.json` (backend `ma
 Scripts: `scripts/parity/gates/bg4/ir/` (irrigation), `scripts/parity/gates/bg4/bw8g/` (BW8g), `scripts/parity/gates/bg4/fw/`
 (LF3, LF4, OA4, FX2); outputs in each `out/`.
 Overall: fail (4 bug, 4 risk, 26 nit, 0 q).
+Overall after round 2: fail (round 1 G-1 .. G-4, G-15, G-17 confirmed; G-16 and G-18 hold for what they named but their
+fixes opened G-36 (risk) and G-35 (bug); 4 new nits; see «Round 2» at the end).
 
 ## irrigation-ir.md
 
@@ -215,3 +217,121 @@ Result: pass (no field-work or irrigation rows in this inventory; nothing to che
 None new. G-1 maps onto Q590 IQ-4 a by analogy (a backend preview request; the line waits), G-2 onto Q590 IQ-13 (by the
 permission), G-18 onto Q494 a («a missing value is «—»») and BR-48; G-16 / G-17 are contract bounds. Q537 .. Q541
 (`docs/questions/open-2026-11-23.md`) and Q590 are built on their defaults and are not re-asked.
+
+---
+
+# Round 2 (re-check of the round 1 fixes)
+
+Date: 2026-12-01
+Scope (PARITY_GATE «Round limit» 2): the fix commits 776a5b8 (G-1), 73e3a88 (G-2), be8052f (G-3), 48f23e1 (G-4), a9b3bc2
+(G-15), ca8e87b (G-16), 4dbc148 (G-17), 25fd9c9 (G-18), and the controls that read the changed data or helper:
+
+- G-1 `LakeDialog` dimensions line (new / edit, every writer role), the lake cards (`volumeText`).
+- G-2 `auth/permissions.ts` `entriesOfRow` now loops over `Object.keys(TOGGLE_CELLS)` (every toggle of a backend-shape
+  `/me`): `canVoidLakes` → «Sil / Arxiv» (`LakeDialog.tsx:277`) and «Geri qaytar» (`LakesTab.tsx:125`); the other toggles
+  (field-work cancel / PHI) spot-checked. Before the change every `TOGGLES` key was already in `TOGGLE_CELLS`, so the
+  loop adds only `irrigation.VOID_LAKES` (code read, `permissions.ts:40-52`, `:187-203`).
+- G-4 `useIrrigationViewStore` → `IrrigationView` tab, `JournalTab` filters, `ScheduleTab` segment, the farm switch
+  (FARM_BOUND), the kvartal detail link `/irrigation?tab=journal` (FX2-22), reload, sign-out.
+- G-15 `useMachineName` → `EntryDetailDialog` MachineBox, `CompleteMachineBlock`; the shared options cache
+  `fieldWorkKeys.machines` (plan drawer `MachineFields`; `ExpenseDrawer`, `WriteOffRecordDialog` call it with the default
+  `enabled`, unchanged).
+- G-16 `ROW_RANGE` → plan form schema (`schemas.ts:985`) and `toRowRanges` (`PlanDrawer.tsx:234`); `parseRowList` →
+  `CompleteDialog` piece rows (`:355`, the new issue `:727-730`, the trees text `:542-557`).
+- G-17 `REASON_MAX` / `cancelFormSchema` → `CancelDialog`, `EntryPhiBlock`.
+- G-18 `JournalCard` `WageLines` (the only reader of the new branch).
+  Environment: app http://localhost:5173 (MSW mock, working tree = HEAD de5d9830 plus line-ending-only changes in the
+  field-work files), prototype http://127.0.0.1:8090 with `agri-data-2026-11-03.json`; widths 1280 / 390; roles Sahib,
+  Menecer, Operator, Aqronom, Baxış, teskilat@ («Bütün bağlar»), yeni@. «DTO-only» = the work-entry answers cut to the
+  openapi DTO by a `window.fetch` wrapper (as round 1); «backend /me» = the mock's organisation-wide row shape
+  (`sessionStorage shoomla.mock.meShape = backend`, `src/mocks/backendMe.ts:294-296`).
+  Scripts: `scripts/parity/gates/bg4/r2/` (`fw-r2.mjs`, `fw-r2b.mjs`, `fw-r2c.mjs`, `ir-r2-app.mjs`, `ir-r2-proto.mjs`,
+  `ir-r2-restore.mjs`, `ir-r2-g4b.mjs`, `lib.mjs`), outputs in `out/`; the builder's `fix-r1/recheck.mjs` re-run into
+  `out/builder-recheck-{1280,390}.txt` (its 390 G-4 step times out on the hidden nav link: script, covered by `ir-r2-g4b`).
+  `npx vitest run src/test/bg4GateFixes.test.tsx`: 17 passed.
+  Wall time: 19:37 .. 20:21 (about 44 min), one headless browser at a time.
+  Every script ran at 1280 and 390 with the same results, except `ir-r2-app.mjs` SECTION=g4 at 390, which stops at its
+  first click on the sidebar link (hidden behind the menu at 390: script); its rows at 390 are covered by `ir-r2-g4b-390`
+  (the link, Back, sign-out) and the lines it printed before the stop (tab, filters, segment, Göllər, farm switch); the
+  reload row at 390 is not verified (1280 only).
+  Overall (round 2): fail (1 bug, 1 risk, 4 nit, 0 q).
+
+## irrigation-ir.md - Round 2 findings
+
+Result: pass
+
+| id   | severity | finding                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | prototype                      | app                                                                  |
+| ---- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | -------------------------------------------------------------------- |
+| G-38 | nit      | Doc fix G-3 holds (`task_plan.md:888-891` BG-follow item; P:10358-10360 texts and P:2426 «bildiriş gedir» verified; `irrigation_due_today` / `irrigation_overdue` / `irrigation_plan_ended_by_other` present in `api/openapi.json`), but the inventory row I-133 still reads «its slice lists these texts» and does not point at the BG-follow item. Stale rows after the fixes: D-10 still says «app the hint … only (… no preview route)» (now the saved figure or «= — m³», L-G1); I-118 cites `permissions.ts:17` (now :18) and `LakeDialog.tsx:272` (now :277); L-G1 «depth 4 not run live» (run here: prototype «= 16 000 m³»). | P:10358-10360, P:2426, P:10448 | `docs/inventory/drafts/irrigation-ir.md:187`, `:331`, `:167`, `:352` |
+
+## irrigation-ir.md - Checked again and equal (round 2)
+
+- G-1 (`ir-r2-app-g1-*`, `ir-r2-proto-*`): edit Göl №1 (50 × 80 × 3): app «= 12 000 m³» = prototype; depth «» / «0» /
+  «abc» / «-3» → the hint «en × uzunluq × dərinlik (m)» on both sides; depth «4» → app «= — m³» (prototype «= 16 000
+  m³»: the AN-324 api-need, `docs/API_NEEDS.md:332`, `docs/backend/REQUESTS-2026-12.md` BR-81); depth back to «3», « 3 »,
+  width «50,0» → «= 12 000 m³» again; volume mode hides the line, back to dimensions shows it; Göl №2 (saved by volume)
+  switched to dimensions: empty → hint, 10 × 20 × 3 → «= — m³»; a new lake: empty / one field → hint, 10 × 20 × 2,5 →
+  «= — m³», a double click sends one POST `dimensions {1000, 2000, 250}`, the card «500 m³ · 10 × 20 × 2,5 m», reopened
+  «= 500 m³» (the prototype's «= 500 m³» for the same dims, round 1 `irr-proto-1280`); Menecer and Operator the same;
+  az / en key `irrigation.lakes.form.dimensionsVolume` in both. Edge «0,004» (4 mm): prototype «= 16 m³», app the hint
+  (under 1 cm, `scaledOf`): inside AN-324, not a finding.
+- G-2 (`ir-r2-app-g2-*`, `ir-r2-restore-*`): default rows: Sahib «Sil / Arxiv» 1, «Geri qaytar» 1; Menecer / Operator 0 / 0
+  (per-farm and backend `/me` shapes); Aqronom, Baxış, teskilat@ «Bütün bağlar», yeni@ no «Redaktə»; backend `/me` with
+  `void` added to `registry:lakes`: Menecer and Operator «Sil / Arxiv» 1 and «Geri qaytar» 1 (Q590 IQ-13 «by the
+  right»), Aqronom still none (no irrigation write); the Sahib with the cell's `void` removed keeps both (OWNER, as
+  before); the granted Menecer's DELETE reaches the mock, which answers 403 «Bu əməliyyat üçün icazəniz yoxdur» (the mock
+  guards by role; the backend decides by the cell). Prototype: Operator 0 / 0 (`lkIsSahib`, P:10460). Menecer
+  field-work cancel buttons 11 (toggle loop unchanged); no /v1 >= 400 besides the expected login refresh 401.
+- G-4 (`ir-r2-app-g4-1280`, `ir-r2-g4b-*`, `ir-r2-proto-*`): prototype live (first time): Jurnal, then Sahə işləri and
+  back → Jurnal with search «Alma» kept; Göllər round trip → Göllər; farm switch → Göllər, search kept. App: Jurnal with
+  search «Göl» and «Başlanğıc tarix» 2026-09-01 → Sahə işləri → back: Jurnal, both kept, list the same; segment
+  «Hamısı» kept; Göllər after /orchards → Göllər; farm switch keeps the tab and search / dates, the kvartal select resets
+  (FARM_BOUND, I-17); kept Göllər + the f1k3 link «2,5 saat · 1 suvarma» → `/irrigation?tab=journal` opens Jurnal (FX2-22),
+  then Göllər on that URL, Sahə işləri, browser Back → Jurnal (the link's tab, as the URL says); reload → Qrafik (not
+  persisted; the prototype's root state is not persisted either, code); sign-out then Menecer → Qrafik, empty search
+  (Q66 b). No overflow at 1280 / 390.
+- G-3: see G-38.
+
+## bw8g-field-work-attendance.md - Round 2 findings
+
+Result: fail
+
+| id   | severity | finding                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | prototype / contract                                                                                    | app                                                                                                                                                                                                        |
+| ---- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| G-35 | bug      | G-18 fix over-reaches: on the list DTO a `wageShare` of 0 is read as «monthly staff only», but the list DTO carries no worker data (`WorkEntryResponseDTO` has no `workers` / staff field; the detail's `workers[]` is not on the list), and the backend sends 0 for every row with no day wage, also a row nobody worked. DTO-only, the Scouting row Sİ-032 (no crew, no staff) now reads «— Aylıq maaşlı» where the mock-extras row and the prototype show nothing (`_allMon` needs `_ws.length > 0`). Sahib, Operator, Baxış, 1280 and 390. The monthly row also lacks the prototype's «N nəfər aylıq» sub line on the DTO (the count is in `workers[]`, AN-58 / BR-48).                                                                                                                                                                                                                                                                                                                                  | P:11039-11040 `_ws`, `_allMon = w.monthly \|\| (_ws.length>0 && _dayWs.length===0)`, P:11051 `wageMain` | `src/features/field-work/components/JournalCard.tsx:693-698`; `out/fw-r2-g18-{1280,390}.txt` «G-18 diff Sİ-032»                                                                                            |
+| G-36 | risk     | G-16 fix in «Tamamla» piece rows blocks the completion («İşi tamamla» sends nothing, field error «Cərgə nömrəsi və ya aralıq yazın — məs. 61 və ya 60-68») for any token that is no row: «0», «0-5», «05», «abc», «5-3x». The prototype never blocks there: it shows the warning and completes with the estimate (`_cPcRng.bad` only feeds `cPcConvStr` / `cPcConvWarn` and `cPcTrees` falls back to `fact × avg`). The app's own warning above the field still says «… İndi təxmini: 30 cərgə × orta 70 ≈ 2100 ağac», so the screen offers an estimate and refuses it. Not an owner decision (the W-G16 row cites only openapi minimum 1, which is met by leaving `pieceRowRanges` out, as the estimate path does). Also changed by the fix: «0» now reads ««0» anlaşılmadı» where the prototype says «kvartalda {rows} cərgə var — «0»» (P:14969 `a<1`), and «05» is refused in both the plan rows and the piece rows where the prototype reads it as row 5 (P:14056-14057 `^(\d+)` then `a>=1`; P:14969). | P:14967-14978; wiki `Field Work Complete Pay Logic.md:28`, `:163` (live: «x» → estimate, completes)     | `src/features/field-work/components/CompleteDialog.tsx:727-730`, `:544-550`; `format.ts:124`; `schemas.ts:918`; `out/fw-r2b-piece-*.txt` («0» / «0-5» / «05» / «abc» / «5-3x» posts 0), `out/fw-r2c-*.txt` |
+| G-37 | nit      | PHI resolve: any 422 VALIDATION on a valid-length reason now reads «Ən çox 200 simvol yazın» under the reason (a 10-character reason with a 422 on `farmId` measured); the cancel dialog checks `error.field === 'reason'` first, the PHI block does not. Round 1 G-26 lineage.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | openapi `ResolvePhiRequestDTO.reason` 5..200                                                            | `src/features/field-work/components/EntryPhiBlock.tsx:66-72`; `out/fw-r2b-phi-*.txt` «phi 422 other field on 10»                                                                                           |
+| G-39 | nit      | G-15 fix covers only what `/v1/machines/options` serves: openapi «Every role that reads machinery, and the operator … Live cards». The Aqronom's backend row has no `machinery:machine-list` read (`src/mocks/backendMe.ts:192`), so with the contract's 403 his detail reads «— — saat yazılmayıb» (two 403 reads); a retired machine (not «live») reads the same for every role. The mock serves both (guard `READERS`, no live filter, `src/mocks/handlers/fieldWork.ts:1576-1590`), so it is invisible on the mock. AN-62 (open) already asks for `machineName` on the entry, so not a silent cut; the W-G15 row does not state the limit, and the double dash is round 1 G-25's.                                                                                                                                                                                                                                                                                                                        | Detail map «{machine ad} — bu işdə …»; openapi `MachineController_options`                              | `src/features/field-work/hooks/useMachineName.ts:9-15`; `out/fw-r2-g15-*.txt` «Aqronom 403», «not live»                                                                                                    |
+| G-40 | nit      | The new row and piece field errors are shown under the field (red, 4-6 px below) but the input has `aria-invalid="true"` with no `aria-describedby`, unlike the other fields of the form (round 1 G-34 lineage).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | -                                                                                                       | `out/fw-r2c-1280.txt` «describedby: null» (plan rows and piece rows)                                                                                                                                       |
+
+## bw8g-field-work-attendance.md - Checked again and equal (round 2)
+
+- G-15 (`fw-r2-g15-*`): DTO-only Sahib, Menecer, Operator, Aqronom, Baxış: Sİ-011 «Belarus MTZ-82 — saat yazılmayıb»,
+  Sİ-007 «Belarus MTZ-82 — bu işdə 6,50 m/saat»; «Tamamla» of Sİ-011 (Sahib, Menecer, Operator) «Motor-saat — Belarus
+  MTZ-82 bu işdə neçə saat işlədi (istəyə bağlı)»; Aqronom / Baxış no «Tamamla»; «Bütün bağlar» with the BR-05 `farmId`
+  the name shows, without it the detail does not open (round 1 G-24); the plan drawer's machine select after a detail
+  still lists «— texnika istifadə olunmur», «Belarus MTZ-82 (Traktor)» (shared cache); no /v1 >= 400 on the mock.
+- G-16 (`fw-r2b-plan-*`, `fw-r2c-*`): plan rows «0», «0-5», «5-0», «00», «1-0», «0 - 3», «abc» → no POST, field
+  error «Cərgə nömrəsi və ya aralıq yazın — məs. 61 və ya 60-68» (red, under the field); «» → `rowRanges` null; «5»,
+  «1-10», «7 - 9» → one POST each with `{5,5}`, `{1,10}`, `{7,9}`; a double click → one POST. Piece rows «» (estimate,
+  no `pieceRowRanges`), «1-5», «1-2 4-6», «3 - 1» → one POST each with the ranges (`{1,3}` swapped). «05» see G-36.
+- G-17 (`fw-r2b-cancel-*`, `fw-r2b-phi-*`): cancel «», 5 spaces, «ab», « ab », «0» → «Ləğv et» disabled, no POST;
+  200 characters → POST reason 200; 201 typed → the input keeps 200 (`maxLength`), POST 200; a 422 on `reason` → the
+  field error «Ən çox 200 simvol yazın», no toast; a 422 on `farmId` → the generic toast; double click → one POST;
+  Escape closes (owner rule OQ-18 / OQ-24, round 1 «Dismissed»). PHI «», «abcd», « abcd » → «Səbəb yazın (ən azı 5
+  simvol) …», no POST; 200 → POST 200; 201 typed → 200; a 422 on `reason` → «Ən çox 200 simvol yazın»; double click →
+  one POST. Prototype: no maxlength on either input (2 `maxlength` in the whole file, none there; the cap is the
+  contract's).
+- G-18 (`fw-r2-g18-*`): DTO-only Sİ-008 (two monthly workers) «— Aylıq maaşlı» (Sahib, Operator, Baxış), Şamaxı Sİ-033 /
+  Sİ-034 «Aylıq maaşlı»; no «— 0 ₼» row left; rows 26 / 26 and 4 / 4; no overflow. The Aqronom's DTO row Sİ-008 shows no
+  wage line (the mock masks `wageShare` to null for him; whether the backend masks it is not verified).
+
+## fieldwork-staff-complete-lf3.md, fieldwork-plan-orchard-lf4.md, oa4-driver-tabel.md, fx2-contract-main.md, oa-small-slices.md
+
+No round 1 fix touched these inventories' controls (the fix diffs do not reach `AttendanceView`, `PlanDrawer` orchard
+select, the driver tabel or the water block). Result unchanged: pass.
+
+## Owner questions (round 2)
+
+None new. G-36 is a deviation to fix (warn and complete with the estimate, as P:14967-14978), not a question, unless
+the builder wants the block kept: then it is a new owner question.

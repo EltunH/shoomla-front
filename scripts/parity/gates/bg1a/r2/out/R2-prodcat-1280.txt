@@ -1,0 +1,20 @@
+PC start: {"subtitle":"Reyestr · 6 qeyd","chips":["Hamısı · 6*","Meyvə · 6","Sirf test ucun · 0"],"rows":["Alma Meyvə kq Golden, Fuji, Gala, Rozblov","Armud Meyvə — Konfrans","Şaftalı Meyvə — Cresthaven, Redhaven, Elegant Lady","Nar Meyvə kq Gülöyşə","Fındıq Meyvə kq —","Heyva Meyvə — —"]}
+PC «Üzüm»: {"disabled":false,"toasts":["«Üzüm» kateqoriyası artıq var."],"modal":null,"subtitle":"Reyestr · 6 qeyd","pressed":["Hamısı · 6*"],"rows":6,"writes":[]}
+PC «üzüm»: {"disabled":false,"toasts":["«Üzüm» kateqoriyası artıq var.","«Üzüm» kateqoriyası artıq var."],"modal":null,"subtitle":"Reyestr · 6 qeyd","pressed":["Hamısı · 6*"],"rows":6,"writes":[]}
+PC «ÜZÜM»: {"disabled":false,"toasts":["«Üzüm» kateqoriyası artıq var.","«Üzüm» kateqoriyası artıq var."],"modal":null,"subtitle":"Reyestr · 6 qeyd","pressed":["Hamısı · 6*"],"rows":6,"writes":[]}
+PC « Üzüm »: {"disabled":false,"toasts":["«Üzüm» kateqoriyası artıq var.","«Üzüm» kateqoriyası artıq var."],"modal":null,"subtitle":"Reyestr · 6 qeyd","pressed":["Hamısı · 6*"],"rows":6,"writes":[]}
+PC «Uzum»: {"disabled":false,"toasts":["«Üzüm» kateqoriyası artıq var.","Yadda saxlanıldı"],"modal":null,"subtitle":"Reyestr · 6 qeyd","pressed":["Hamısı · 6*"],"rows":6,"writes":["sahib@shoomla.az POST /v1/product-categories {\"farmId\":\"f1\",\"name\":\"Uzum\",\"clientUuid\":\"dad315ee-7acf-46b9-a9d4-eb10a67931e9\"}"]}
+PC «Meyvə»: {"disabled":false,"toasts":["Yadda saxlanıldı","Meyvə artıq var — o seçildi"],"modal":null,"subtitle":"Reyestr · 6 qeyd","pressed":["Meyvə · 6*"],"rows":6,"writes":[]}
+PC «MEYVƏ»: {"disabled":false,"toasts":["Meyvə artıq var — o seçildi","Meyvə artıq var — o seçildi"],"modal":null,"subtitle":"Reyestr · 6 qeyd","pressed":["Meyvə · 6*"],"rows":6,"writes":[]}
+PC «»: {"disabled":true,"toasts":["Meyvə artıq var — o seçildi"],"modal":{"box":"430,317 420x266","notes":[],"buttons":["Əlavə et|disabled","Ləğv et|on"]},"subtitle":"Reyestr · 6 qeyd","pressed":["Meyvə · 6*"],"rows":6,"writes":[]}
+PC «Ü»: {"disabled":true,"toasts":[],"modal":{"box":"430,317 420x266","notes":[],"buttons":["Əlavə et|disabled","Ləğv et|on"]},"subtitle":"Reyestr · 6 qeyd","pressed":["Meyvə · 6*"],"rows":6,"writes":[]}
+PC dblclick «Üzüm»: {"disabled":false,"toasts":["«Üzüm» kateqoriyası artıq var."],"modal":{"box":"200,259 880x383","notes":[],"buttons":["Sil|on","Redaktə et|on"]},"subtitle":"Reyestr · 6 qeyd","pressed":["Meyvə · 6*"],"rows":6,"writes":[]}
+PC pressed before «Üzüm»: ["Meyvə · 6*"]
+PC «Üzüm» while «Meyvə» chip pressed: {"disabled":false,"toasts":["«Üzüm» kateqoriyası artıq var.","«Üzüm» kateqoriyası artıq var."],"modal":null,"subtitle":"Reyestr · 6 qeyd","pressed":["Meyvə · 6*"],"rows":6,"writes":[]}
+PC new «Sitrus R2»: {"disabled":false,"toasts":["«Üzüm» kateqoriyası artıq var.","Yadda saxlanıldı"],"modal":null,"subtitle":"Reyestr · 6 qeyd","pressed":["Meyvə · 6*"],"rows":6,"writes":["sahib@shoomla.az POST /v1/product-categories {\"farmId\":\"f1\",\"name\":\"Sitrus R2\",\"clientUuid\":\"f079106c-9114-4051-947a-b4b0f26a06cb\"}"]}
+PC «sitrus r2» (user category, no product): {"disabled":false,"toasts":["Yadda saxlanıldı","Sitrus R2 artıq var — o seçildi"],"modal":null,"subtitle":"Reyestr · 0 qeyd","pressed":["Sitrus R2 · 0*"],"rows":0,"writes":["sahib@shoomla.az POST /v1/product-categories {\"farmId\":\"f1\",\"name\":\"sitrus r2\",\"clientUuid\":\"a68ed210-2a0c-4dd1-9672-131098747a5b\"}"]}
+PC Escape: {"modal":null,"toasts":["Yadda saxlanıldı","Sitrus R2 artıq var — o seçildi"]}
+PC product form category options: ["Meyvə","Tumlu meyvə","Çəyirdəkli meyvə","Giləmeyvə","Qərzəkli","Sitrus","Üzüm","Tərəvəz","Dənli","Digər","Sirf test ucun","Uzum","Sitrus R2","+ Yeni kateqoriya əlavə et"]
+PC overflow: 0
+writes: ["sahib@shoomla.az POST /v1/product-categories {\"farmId\":\"f1\",\"name\":\"Uzum\",\"clientUuid\":\"dad315ee-7acf-46b9-a9d4-eb10a67931e9\"}","sahib@shoomla.az POST /v1/product-categories {\"farmId\":\"f1\",\"name\":\"Sitrus R2\",\"clientUuid\":\"f079106c-9114-4051-947a-b4b0f26a06cb\"}","sahib@shoomla.az POST /v1/product-categories {\"farmId\":\"f1\",\"name\":\"sitrus r2\",\"clientUuid\":\"a68ed210-2a0c-4dd1-9672-131098747a5b\"}"]
+errors: []

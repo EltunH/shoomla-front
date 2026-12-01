@@ -1,0 +1,20 @@
+PC start: {"subtitle":"Reyestr · 6 qeyd","chips":["Hamısı · 6*","Meyvə · 6","Sirf test ucun · 0"],"rows":["AlmaMeyvəkqGolden, Fuji, Gala, Rozblov","ArmudMeyvə—Konfrans","ŞaftalıMeyvə—Cresthaven, Redhaven, Elegant Lady","NarMeyvəkqGülöyşə","FındıqMeyvəkq—","HeyvaMeyvə——"]}
+PC «Üzüm»: {"disabled":false,"toasts":["«Üzüm» kateqoriyası artıq var."],"modal":null,"subtitle":"Reyestr · 6 qeyd","pressed":["Hamısı · 6*"],"rows":6,"writes":[]}
+PC «üzüm»: {"disabled":false,"toasts":["«Üzüm» kateqoriyası artıq var.","«Üzüm» kateqoriyası artıq var."],"modal":null,"subtitle":"Reyestr · 6 qeyd","pressed":["Hamısı · 6*"],"rows":6,"writes":[]}
+PC «ÜZÜM»: {"disabled":false,"toasts":["«Üzüm» kateqoriyası artıq var.","«Üzüm» kateqoriyası artıq var."],"modal":null,"subtitle":"Reyestr · 6 qeyd","pressed":["Hamısı · 6*"],"rows":6,"writes":[]}
+PC « Üzüm »: {"disabled":false,"toasts":["«Üzüm» kateqoriyası artıq var.","«Üzüm» kateqoriyası artıq var."],"modal":null,"subtitle":"Reyestr · 6 qeyd","pressed":["Hamısı · 6*"],"rows":6,"writes":[]}
+PC «Uzum»: {"disabled":false,"toasts":["«Üzüm» kateqoriyası artıq var.","Yadda saxlanıldı"],"modal":null,"subtitle":"Reyestr · 6 qeyd","pressed":["Hamısı · 6*"],"rows":6,"writes":["sahib@shoomla.az POST /v1/product-categories {\"farmId\":\"f1\",\"name\":\"Uzum\",\"clientUuid\":\"bc634a0b-66ba-473f-a700-8d7f3138345c\"}"]}
+PC «Meyvə»: {"disabled":false,"toasts":["Yadda saxlanıldı","Meyvə artıq var — o seçildi"],"modal":null,"subtitle":"Reyestr · 6 qeyd","pressed":["Meyvə · 6*"],"rows":6,"writes":[]}
+PC «MEYVƏ»: {"disabled":false,"toasts":["Meyvə artıq var — o seçildi","Meyvə artıq var — o seçildi"],"modal":null,"subtitle":"Reyestr · 6 qeyd","pressed":["Meyvə · 6*"],"rows":6,"writes":[]}
+PC «»: {"disabled":true,"toasts":["Meyvə artıq var — o seçildi"],"modal":{"box":"20,320 350x260","notes":[],"buttons":["Əlavə et|disabled","Ləğv et|on"]},"subtitle":"Reyestr · 6 qeyd","pressed":["Meyvə · 6*"],"rows":6,"writes":[]}
+PC «Ü»: {"disabled":true,"toasts":[],"modal":{"box":"20,320 350x260","notes":[],"buttons":["Əlavə et|disabled","Ləğv et|on"]},"subtitle":"Reyestr · 6 qeyd","pressed":["Meyvə · 6*"],"rows":6,"writes":[]}
+PC dblclick «Üzüm»: {"disabled":false,"toasts":["«Üzüm» kateqoriyası artıq var."],"modal":{"box":"20,259 350x381","notes":[],"buttons":[]},"subtitle":"Reyestr · 6 qeyd","pressed":["Meyvə · 6*"],"rows":6,"writes":[]}
+PC pressed before «Üzüm»: ["Meyvə · 6*"]
+PC «Üzüm» while «Meyvə» chip pressed: {"disabled":false,"toasts":["«Üzüm» kateqoriyası artıq var.","«Üzüm» kateqoriyası artıq var."],"modal":null,"subtitle":"Reyestr · 6 qeyd","pressed":["Meyvə · 6*"],"rows":6,"writes":[]}
+PC new «Sitrus R2»: {"disabled":false,"toasts":["«Üzüm» kateqoriyası artıq var.","Yadda saxlanıldı"],"modal":null,"subtitle":"Reyestr · 6 qeyd","pressed":["Meyvə · 6*"],"rows":6,"writes":["sahib@shoomla.az POST /v1/product-categories {\"farmId\":\"f1\",\"name\":\"Sitrus R2\",\"clientUuid\":\"1a49f566-976e-40fa-baa1-6f0c7e1c3b23\"}"]}
+PC «sitrus r2» (user category, no product): {"disabled":false,"toasts":["Yadda saxlanıldı","Sitrus R2 artıq var — o seçildi"],"modal":null,"subtitle":"Reyestr · 0 qeyd","pressed":["Sitrus R2 · 0*"],"rows":0,"writes":["sahib@shoomla.az POST /v1/product-categories {\"farmId\":\"f1\",\"name\":\"sitrus r2\",\"clientUuid\":\"84d2174a-748b-4ba8-9faa-232007f1fd37\"}"]}
+PC Escape: {"modal":null,"toasts":["Yadda saxlanıldı","Sitrus R2 artıq var — o seçildi"]}
+PC product form category options: ["Meyvə","Tumlu meyvə","Çəyirdəkli meyvə","Giləmeyvə","Qərzəkli","Sitrus","Üzüm","Tərəvəz","Dənli","Digər","Sirf test ucun","Uzum","Sitrus R2","+ Yeni kateqoriya əlavə et"]
+PC overflow: 0
+writes: ["sahib@shoomla.az POST /v1/product-categories {\"farmId\":\"f1\",\"name\":\"Uzum\",\"clientUuid\":\"bc634a0b-66ba-473f-a700-8d7f3138345c\"}","sahib@shoomla.az POST /v1/product-categories {\"farmId\":\"f1\",\"name\":\"Sitrus R2\",\"clientUuid\":\"1a49f566-976e-40fa-baa1-6f0c7e1c3b23\"}","sahib@shoomla.az POST /v1/product-categories {\"farmId\":\"f1\",\"name\":\"sitrus r2\",\"clientUuid\":\"84d2174a-748b-4ba8-9faa-232007f1fd37\"}"]
+errors: []

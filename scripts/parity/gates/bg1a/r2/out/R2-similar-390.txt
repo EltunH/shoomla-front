@@ -1,0 +1,25 @@
+N /registry/units «Ədəd.»: {"box":"20,260 350x380","notes":["Oxşar ad var: «Ədəd». Eyni şeydirsə, mövcudu istifadə edin."],"buttons":["Əlavə et|disabled","Ləğv et|on"]}
+N /registry/units «Kiloqram.»: {"box":"20,260 350x380","notes":["Oxşar ad var: «Kiloqram». Eyni şeydirsə, mövcudu istifadə edin."],"buttons":["Əlavə et|disabled","Ləğv et|on"]}
+N /registry/units «Hektar-»: {"box":"20,260 350x380","notes":["Oxşar ad var: «Hektar». Eyni şeydirsə, mövcudu istifadə edin."],"buttons":["Əlavə et|disabled","Ləğv et|on"]}
+N /registry/units «Litr»: {"box":"20,281 350x339","notes":[],"buttons":["Əlavə et|disabled","Ləğv et|on"]}
+N /registry/varieties «Gülöyşə.»: {"box":"20,176 350x549","notes":["Oxşar ad var: «Gülöyşə». Eyni şeydirsə, mövcudu istifadə edin."],"buttons":["Əlavə et|on","Ləğv et|on"]}
+N /registry/varieties «GOLDEN-DELICIOUS»: {"box":"20,176 350x549","notes":["Oxşar ad var: «Golden Delicious». Eyni şeydirsə, mövcudu istifadə edin."],"buttons":["Əlavə et|on","Ləğv et|on"]}
+N /registry/varieties «Fuji.»: {"box":"20,176 350x549","notes":["Oxşar ad var: «Fuji». Eyni şeydirsə, mövcudu istifadə edin."],"buttons":["Əlavə et|on","Ləğv et|on"]}
+N /registry/varieties «fuji»: {"box":"20,196 350x508","notes":[],"buttons":["Əlavə et|on","Ləğv et|on"]}
+N /registry/varieties «Simirenko.»: {"box":"20,196 350x508","notes":[],"buttons":["Əlavə et|on","Ləğv et|on"]}
+N /registry/tasks «Dərmanlama.»: {"box":"20,137 350x626","notes":["Oxşar ad var: «Dərmanlama». Eyni şeydirsə, mövcudu istifadə edin.","Norma — adambaşı/gün (bu bağ üçün) (istəyə bağlı)"],"buttons":["Əlavə et|on","Ləğv et|on"]}
+N /registry/tasks «Ot-biçini»: {"box":"20,137 350x626","notes":["Oxşar ad var: «Ot biçini». Eyni şeydirsə, mövcudu istifadə edin.","Norma — adambaşı/gün (bu bağ üçün) (istəyə bağlı)"],"buttons":["Əlavə et|on","Ləğv et|on"]}
+N /registry/tasks «ot bicini»: {"box":"20,137 350x626","notes":["Oxşar ad var: «Ot biçini». Eyni şeydirsə, mövcudu istifadə edin.","Norma — adambaşı/gün (bu bağ üçün) (istəyə bağlı)"],"buttons":["Əlavə et|on","Ləğv et|on"]}
+N /registry/tasks «Budama»: {"box":"20,158 350x585","notes":["Norma — adambaşı/gün (bu bağ üçün) (istəyə bağlı)"],"buttons":["Əlavə et|on","Ləğv et|on"]}
+N /registry/materials «Parsinka (stolba).»: {"box":"20,183 350x534","notes":["Oxşar ad var: «Parsinka (stolba)». Eyni şeydirsə, mövcudu istifadə edin."],"buttons":["Əlavə et|on","Ləğv et|on"]}
+N /registry/materials «Anker.»: {"box":"20,183 350x534","notes":["Oxşar ad var: «Anker». Eyni şeydirsə, mövcudu istifadə edin."],"buttons":["Əlavə et|on","Ləğv et|on"]}
+N /registry/materials «Karbamid.»: {"box":"20,183 350x534","notes":["Oxşar ad var: «Karbamid». Eyni şeydirsə, mövcudu istifadə edin."],"buttons":["Əlavə et|on","Ləğv et|on"]}
+N /registry/categories «Məhsul satışı.»: {"box":"20,261 350x378","notes":["Oxşar ad var: «Məhsul satışı». Eyni şeydirsə, mövcudu istifadə edin."],"buttons":["Əlavə et|on","Ləğv et|on"]}
+N /registry/categories «Kommunal.»: {"box":"20,261 350x378","notes":["Oxşar ad var: «Kommunal». Eyni şeydirsə, mövcudu istifadə edin."],"buttons":["Əlavə et|on","Ləğv et|on"]}
+N /registry/categories «Emek»: {"box":"20,261 350x378","notes":["Oxşar ad var: «Əmək». Eyni şeydirsə, mövcudu istifadə edin."],"buttons":["Əlavə et|on","Ləğv et|on"]}
+N /registry/losses «Quruma.»: {"box":"20,320 350x260","notes":[],"buttons":["Əlavə et|on","Ləğv et|on"]}
+N /registry/products «Alma.»: {"box":"20,223 350x455","notes":["Oxşar ad var: «Alma». Eyni şeydirsə, mövcudu istifadə edin."],"buttons":["Əlavə et|on","Ləğv et|on"]}
+N edit base Fuji (own row): null
+N overflow: 0
+writes: []
+errors: []

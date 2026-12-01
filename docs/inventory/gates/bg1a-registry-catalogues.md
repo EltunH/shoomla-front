@@ -10,6 +10,7 @@ muhasib, baxis, sezonbaxis, aqronom, operator, teskilat, yeni, sezon, and «Büt
 Contract `api/openapi.json` (`cdf4568`). Scripts `scripts/parity/gates/bg1a/` (prefix A units / frame / BW1, B losses /
 varieties / OA10, C products / tasks / OA8, D materials / fin categories, E BW8b cross-cutting), outputs in `out/`.
 Result: fail
+Overall: fail (round 2, 2026-12-01: 0 bug, 2 risk, 5 nit, 0 q; see «Round 2» at the end)
 
 Round 1 ran as five parallel checkers under one gate agent. Counts: 4 bug, 12 risk, 22 nit, 0 q. Two candidate
 findings were withdrawn after checking the owner answers (end of file).
@@ -269,3 +270,231 @@ Result: fail
 None. Each would-be question maps onto an existing answer: G-1 onto Q498 a and Q207 a; G-3 onto Q495 a; G-23 onto
 Q265 a; G-27 onto Z-18 / Q451 b; G-15 / G-16 onto the 2026-11-30 «frontend logic first» rule with AN-225; G-22 onto
 Q346; G-19 onto Q250 a (a plan decision, not a question).
+
+# Round 2 (2026-12-01)
+
+Scope (PARITY_GATE «Round limit» 2): the round 1 fixes `73d8ead` (G-1, G-2, G-3), `7a15b53` (G-9), `09647a5` (G-11),
+`8fa29a4` (G-15, G-16), `b995e8f` + `0b11707` (G-18), `d49761f` + `0b11707` (G-23), `f841998` (G-27), docs `023bfc8`
+and `be8052f` (G-19, G-29 .. G-33), and the controls that read the changed data, helper, query key or mock seed. The
+working tree had no content change against `de5d9830` (`git diff --stat` empty; only line-ending warnings), so the
+dev server served the committed fixes.
+
+Readers traced from the diffs (grep in `src/`): `unitLabelClash` (Vahidlər form, «+ Yeni vahid» of the material and
+task type forms; the tara type form's inline unit does not call it, `TaraTypeForm.tsx:106-125`); the units key
+`catalogKeys.list('units', null)` (Vahidlər, Ziyan picker `WriteOffRecordDialog.tsx:87-90`, Ziyan journal
+`damageRows.ts:45-49`; `readUnits` joins in `materialsApi.ts:83`, `taraApi.ts:629`, `fieldWorkApi.ts:166` keep their
+own keys and are unchanged); `coversTab` (`CatalogView.tsx:58`, every catalogue tab, only units are not per farm);
+`ProductCategoryFormDialog` `onPicked` (only `ProductCategoryChips.tsx:172-193`); the varieties merge (Sortlar under
+«Bütün bağlar», Məhsullar detail «Sortlar»); `inheritedNorm` / `normByFarm` (`TaskNormCell.tsx`, `TaskTypeDetail.tsx`,
+the field-work task read `fieldWorkApi.ts:160-175`); `SEEDED_FARM_IDS` (materials, finance categories, stock, Ziyan
+stock, purchase drawer, Məsrəf drawer default); `useQuickFinCategory` + `QuickSimilarChoice` (Məsrəf and Sərmayə
+drawers only); `looksLike` in `useSimilarNames` (units, varieties, task types, materials, fin categories forms; other
+callers pass no `systemRows`).
+
+Checked: app http://localhost:5173 (MSW) at 1280 and 390, roles sahib, menecer, muhasib, baxis, yeni, sezon,
+sezonbaxis, teskilat, bos (units); sahib, menecer, muhasib, baxis (tasks); sahib, muhasib (finance drawers); yeni,
+sezon, teskilat, bos (seed). Prototype `sources/agri FMS.dc.html` at 127.0.0.1:8090 with `agri-data-2026-11-03.json`,
+Sahib and the Mühasib login, 1280 and 390. Scripts `scripts/parity/gates/bg1a/r2/` (`R2-units.mjs`,
+`R2-catalogs.mjs`, `R2-proto.mjs`, `R2-seed-purchase.mjs`, `R2-probe.mjs`), outputs in `r2/out/`. The builder's
+`scripts/parity/gates/fix-r1/recheck.mjs` re-run by this agent: `r2/out/builder-recheck-1280.txt` all BG1a steps as
+claimed, `-390.txt` the same (its BG4 G-4 step fails at 390 on a hidden nav link; not this gate). Vitest on the 28
+test files the fixes touch or that read the seeded orchards: 28 files, 500 tests passed (`r2/out/vitest-targeted.txt`).
+Not run: `npm run e2e` (the builder's pre-push hook), the full `npm run test`.
+
+Wall time of round 2: 19:37 .. 20:21 (44 min), one agent, one headless browser at a time.
+
+## R2-1. registry-catalog-frame-units-rc1.md
+
+Result: pass
+
+### Round 2 findings
+
+| id   | severity | finding                                                                                                                                                                                                                                                                                                                                                                                                                      | prototype                                                                                                                  | app                                                                                                                                              |
+| ---- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| G-42 | nit      | Row U-G1 says the prototype refuses «kq» as a new unit's name («prototype: refused, no row»). The prototype saves it: «kq» / «kq» gives «Yadda saxlanıldı» (round 2 live, and round 1 `out/A-units-proto-1280.txt:5`, rows 10). The app's refusal is right (Q498 a names exactly «kq»); only the row's prototype half is wrong.                                                                                              | P:16569 (`regUnitNames.includes(nm)` and the name key only); `r2/out/R2-proto-1280.txt`, `-390.txt` «U create «kq» / «kq»» | `docs/inventory/drafts/registry-catalog-frame-units-rc1.md:341`                                                                                  |
+| G-45 | nit      | The tara type form's «+ Yeni vahid» (a units reader, untouched by the G-1 fix) matches the typed text only against active units, so a switched-off user unit's name («Bağlama») sends `POST /v1/units`, gets the 422 and shows the generic toast «Xəta baş verdi. Yenidən cəhd edin.» instead of naming the off unit. Active system units typed by name or short («Kiloqram», «kq») pick the existing unit (Q95 a), no twin. | not verified (prototype tara form not run in round 2)                                                                      | `TaraTypeForm.tsx:79`, `:106-125` (`listed` = active units, `errorMessageKey`); `r2/out/R2-units-off-1280.txt` «O tara «+ Yeni vahid» «Bağlama»» |
+
+### Checked again and equal (round 2)
+
+- G-1 fixed: Vahidlər create «Kiloqram» / «kq2», «kq» / «kq», «KİLOQRAM», «kiloqram », «dəst», «Hektar», «ha», «Litr»
+  each the field error naming the system unit, no POST, at 1280 (880×366 at 200,267) and 390 (350×360 at 20,270);
+  «Kilogram» (stored English name) goes to the mock and comes back as the same field error; «L», «K», empty: «Əlavə et»
+  disabled; double click on a refused «Ədəd» sends nothing; «Ədəd.» / «əd.» saves with the «Oxşar ad var: «Ədəd»» note;
+  retyping clears the error; Escape closes; rename «test» → «Litr» / «kq» is the rename error naming «litr» /
+  «Kiloqram», → «Kiloqram.» saves with the note (`R2-units-create-*.txt`, `R2-units-rename-1280.txt`). Inline «+ Yeni
+  vahid»: «Yeni material» «Ton» / «Kiloqram» and «Yeni əməliyyat növü» «kq» / «Ton» are the «Vahid» error, no unit POST
+  (`R2-units-off-1280.txt`). Prototype: «Kiloqram» and «Hektar» refused, «Kilo» / «kq» saved in both (the short is not
+  checked on either side) (`R2-proto-*.txt`). System units carry no switch on either side (app probe: rows 1-9 have no
+  `[role=switch]`), so the «switched-off system unit» state is n-a.
+- G-2 fixed: Ziyan picker before «… QA-Qutu …»; QA-Qutu switched off and «Qutu9» added in Vahidlər; the picker opened
+  at once lists «Qutu9» and no «QA-Qutu»; switched on again, QA-Qutu is back at once (`R2-units-ziyan-1280.txt`). The
+  Ziyan journal (same key) still reads «35 əd».
+- G-3 fixed: yeni@ (Test Bağı) and sezon@ (Sezon Bağı): 0 «Yeni vahid», 0 switches, 0 pencils, the detail of «test» has
+  no button, status as text «aktiv», the material form's unit select has no «+ Yeni vahid»; sahib@, teskilat@ (Sezon
+  Bağı), bos@ (Test Bağı): «Yeni vahid», 6 switches, 6 pencils, detail «Sil» + «Redaktə et»; menecer@: the same without
+  «Sil»; muhasib@, baxis@, sezonbaxis@: none, detail 460 wide with no button; no write request, no console error, no
+  overflow, at 1280 and 390 (`R2-units-roles-*.txt`). G-4 (yeni@ / bos@ see org-main's units) stays a nit.
+
+## R2-2. registry-catalog-losses-rc2.md
+
+Result: pass
+
+No round 1 fix touches this tab. Round 2 only confirmed that «Quruma.» shows no «oxşar ad var» note (loss reasons are
+outside the Z-18 note list, BW1 E-5, round 1 «Withdrawn») at 1280 and 390 (`R2-similar-*.txt`).
+
+## R2-3. registry-catalog-products-rc3.md
+
+Result: pass
+
+### Round 2 findings
+
+None.
+
+### Checked again and equal (round 2)
+
+- G-9 fixed: «Yeni kateqoriya» «Üzüm», «üzüm», «ÜZÜM», « Üzüm »: toast ««Üzüm» kateqoriyası artıq var.», the modal
+  closes, no request, the list stays as it was (6 rows, «Hamısı · 6» pressed; with «Meyvə · 6» pressed before, «Meyvə»
+  stays pressed); the prototype gives the same toast text for «Üzüm» and «ÜZÜM» (`R2-proto-1280.txt`). «Meyvə» /
+  «MEYVƏ» still pick the chip «Meyvə artıq var — o seçildi» (Q345 b; the prototype toasts ««Meyvə» kateqoriyası artıq
+  var.», the known Q345 b difference). A user category with no product («Sitrus R2» then «sitrus r2») picks its
+  «Sitrus R2 · 0» chip (0 rows, a real chip). «Uzum» is a new category (Q451 b; G-10 nit stands). Empty and «Ü»:
+  «Əlavə et» disabled. Escape closes with no toast. 1280 and 390, no overflow (`R2-prodcat-*.txt`).
+- Reader: the product form's category select lists the base categories («Üzüm» included) and the user ones.
+
+## R2-4. registry-catalog-varieties-rc4.md
+
+Result: pass
+
+### Round 2 findings
+
+None.
+
+### Checked again and equal (round 2)
+
+- G-11 fixed: after «Fuji» under Armud on Quba, «Bütün bağlar» lists «Fuji · Alma · Payız · 7-9» and «Fuji · Armud · —»
+  (12 rows, «Reyestr · 12 qeyd»); Golden Delicious of Quba and Şamaxı stays one row. Gala switched off on Quba (its only
+  orchard) shows «deaktiv» in the merge. Reader: Məhsullar detail under «Bütün bağlar» «Alma: 3 sort: Golden, Fuji,
+  Rozblov», «Armud: 2 sort: Konfrans, Fuji». teskilat@ «Bütün bağlar» (f4 / f5): 2 rows. No overflow
+  (`R2-varieties-1280.txt`). The prototype merges by name and its names are unique (`R2-proto-1280.txt` «V Bütün
+  bağlar rows», 23 rows), so the per-product case has no prototype counterpart; the real backend's merge stays not
+  verified (as V-G11 says).
+
+## R2-5. registry-catalog-tasks-rc5.md
+
+Result: pass
+
+### Round 2 findings
+
+None.
+
+### Checked again and equal (round 2)
+
+- G-15 fixed, live on both sides with each side's data. Quba placeholders: app «digər bağdan: 25 cərgə» (Dərmanlama),
+  «digər bağdan: 150 əd» (Parsinka), others «yoxdur — median işləyir»; prototype the same texts for its own values
+  («25 cərgə», «6 cərgə», «150 ədəd», «15 cərgə», «600 kq»). The unit text «əd» against «ədəd» is the G-22 / Q346
+  unit-short difference the T-G15a row already records. Budama 7 + Enter on Quba: one PUT 7000, «Yadda saxlanıldı»;
+  Şamaxı then shows «digər bağdan: 7 cərgə»; Şamaxı 2,5 → «Bütün bağlar» «Quba Bağı: 7 cərgə · Şamaxı Bağı: 2,5 cərgə»;
+  rows with no norm «— (bağ seçin — redaktə bağ-bağdır)», observation rows «— müşahidə işi (kəmiyyətsiz)» (prototype:
+  «QA-SEZON: 25 cərgə», the same «— (…)» text). Clearing Quba's Budama sends `normMilli: null` and the placeholder
+  becomes «digər bağdan: 2,5 cərgə». menecer@ (writer) the same; muhasib@ / baxis@ (readers): «—» on Quba and under
+  «Bütün bağlar», as the prototype's Mühasib (P:9949). 1280 and 390, no overflow, no 4xx (`R2-tasks-*.txt`,
+  `R2-proto-*.txt`).
+- G-16 fixed: detail «Norma — adambaşı/gün» Quba without a hand norm «yazılmayıb — son 10 qeydin medianı işləyir», with
+  7 «7 cərgə — əl ilə (reyestr)», «Bütün bağlar» «bağ seçin — norma bağ-bağdır», for Sahib, Menecer, Mühasib, Baxış;
+  the prototype gives the same texts for Sahib and Mühasib (P:9885).
+- Reader: the field-work «Yeni əməliyyat» drawer opens with the task list after the norm writes (no console error).
+
+## R2-6. registry-catalog-materials-rc6.md
+
+Result: pass
+
+### Round 2 findings
+
+None.
+
+### Checked again and equal (round 2)
+
+- G-18 fixed: Materiallar «Reyestr · 7 qeyd» with the 7 base rows on Test Bağı (yeni@) and Böyük Bağ (sezon@, term
+  «Parsel» in the «Səviyyə» text), 8 on Sezon Bağı (+ Karbamid); «Bütün bağlar» teskilat@ 8, bos@ 7, status as text.
+  Maliyyə kateqoriyaları «Reyestr · 19 qeyd», chips «Hamısı · 19 / Gəlir · 2 / Xərc · 11 / Sərmayə · 6» on f3, f4, f5
+  and both «Bütün bağlar» (Quba's 21 are these 19 plus its two user rows). Readers: the Məsrəf drawer opens on
+  «Əməliyyat» with the base list on f3 / f4 / f5; the purchase drawer's material picker on Test Bağı lists the 7 base
+  materials; Anbar stays empty on f3 / f5 («0 qeyd» per category, «0 qiymətli partiya»), base materials add no stock
+  line (`R2-seed-1280.txt`, `R2-seed-purchase-1280.txt`).
+- G-19 doc fixed: `task_plan.md` Phase BG «BG1a-follow: materials catalogue import (Q250 a) … Status: pending»; the wiki
+  page names it as not built.
+
+## R2-7. registry-catalog-fincats-rc7.md
+
+Result: fail
+
+### Round 2 findings
+
+| id   | severity | finding                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | prototype                                                          | app                                                                                                                                                                                                                                  |
+| ---- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| G-39 | risk     | The G-23 note goes stale: after the quick add of «Temir» shows «Oxşar ad var: «Təmir»», the user picks «Yanacaq» by hand in the same picker; the note and its buttons stay, and «Yenisini yaz» then writes «Temir» (`POST /fin-categories {"name":"Temir"}`) and replaces the hand-picked «Yanacaq» with «Temir» («Mövcudu seç» would replace it with «Təmir» the same way). A hand pick or new typing does not clear the choice. Measured as sahib@ and muhasib@ in the Məsrəf drawer. | n-a (P:15485-15487 writes nothing; the choice is Q265 a, app-only) | `hooks/useQuickFinCategory.ts:35`, `:79-100` (`similar` cleared only by `add`, `pickSimilar`, `writeSimilar`); `ExpenseDrawer.tsx` category `onChange` (`setCategoryId`, `touch`) leaves it; `r2/out/R2-quick-1280.txt` «stale note» |
+| G-40 | nit      | The note is not under the picker as row F-G23 and the component doc say: `QuickSimilarChoice` is a child of the drawer's `grid grid-cols-2`, so it takes the second column beside «Kateqoriya» and pushes the next field down a row while it shows (Məsrəf: note 866,195 366×53 next to the picker 488,189; «Tərəf» moves to 488,260; Sərmayə: «Obyekt» to 488,363); at 390 the note is squeezed to 165 px beside the picker (201,198 165×101). No overflow.                            | n-a (no such note in the prototype)                                | `ExpenseDrawer.tsx:604`, `:634`; `CapexDrawer.tsx:381`, `:411`; `QuickSimilarChoice.tsx:7`; `docs/inventory/drafts/registry-catalog-fincats-rc7.md:243`; `r2/out/R2-quick-1280.txt`, `-390.txt` «note layout»                        |
+
+### Checked again and equal (round 2)
+
+- G-23 fixed (the base path): Məsrəf «Kommunal.» → no request, the note «Oxşar ad var: «Kommunal»» with «Mövcudu seç» and
+  «Yenisini yaz»; «Mövcudu seç» picks «Kommunal», no request, the note closes; «Yenisini yaz» (double click) one POST
+  «Kommunal.», picked, «Yadda saxlanıldı»; «kommunal» lists «Kommunal» / «Kommunal.» and offers no quick add; «Komunal»
+  (not similar by the key) and «Su xərci R2» write at once; a reopened drawer has no note. Sərmayə «Quyu / su
+  infrastrukturu.» the same note and both buttons work. Mühasib (Q268 a) the same. 1280 and 390, no overflow, no 4xx
+  (`R2-quick-*.txt`).
+- G-18 on this tab: see R2-6.
+
+## R2-8. registry-names-bw1.md
+
+Result: pass
+
+### Round 2 findings
+
+None.
+
+### Checked again and equal (round 2)
+
+- G-27 fixed: «Oxşar ad var: «{label}». Eyni şeydirsə, mövcudu istifadə edin.» for units «Ədəd.», «Kiloqram.», «Hektar-»;
+  varieties «Gülöyşə.», «GOLDEN-DELICIOUS» («Golden Delicious»), «Fuji.»; tasks «Dərmanlama.», «Ot-biçini», «ot bicini»
+  («Ot biçini»); materials «Parsinka (stolba).», «Anker.», «Karbamid.»; fin categories «Məhsul satışı.», «Kommunal.»,
+  «Emek» («Əmək»); products «Alma.»; no note for a key-equal name («fuji», «Budama», «Litr»: the save's error) or for
+  loss reasons; the save stays on; editing base «Fuji» shows no note for its own row; 1280 and 390, no request, no
+  overflow (`R2-similar-*.txt`).
+
+## R2-9. bw8b-registry-catalogues.md
+
+Result: fail
+
+### Round 2 findings
+
+| id   | severity | finding                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | prototype           | app                                                                                                    |
+| ---- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------- | ------------------------------------------------------------------------------------------------------ |
+| G-41 | risk     | The G-33 wiki fix (`023bfc8`, written before the G-15 / G-16 code `8fa29a4`) now contradicts the app: `wiki/modules/Registry.md:388` «readers and «Bütün bağlar» show it as text («400 metr» or «—»)» and `:390-393` «the inherited placeholder … and the «Bütün bağlar» per-orchard list … were cut …; the detail texts «yazılmayıb …» / «bağ seçin …» show «—»; the code fix comes later». Live the app shows «digər bağdan: 25 cərgə», «Quba Bağı: 7 cərgə · Şamaxı Bağı: 2,5 cərgə», «— (bağ seçin — redaktə bağ-bağdır)» and both detail texts. BR-29 says the same stale thing («the app shows «—» until they come»; it shows «yoxdur — median işləyir» / «— (bağ seçin — redaktə bağ-bağdır)»). | P:9885, P:9950-9952 | `wiki/modules/Registry.md:386-393`; `docs/backend/REQUESTS-2026-12.md:418`; `r2/out/R2-tasks-1280.txt` |
+| G-43 | nit      | Rest of G-29: AN-284 (the inline unit write of Q495 a) is still filed only inside the BR-80 text (`REQUESTS-2026-12.md:600`); `docs/API_NEEDS.md` has AN-283 and AN-285 now but no AN-284 row, while `TaskTypeFormDialog.tsx:47` cites it. The request reaches the backend through BR-80.                                                                                                                                                                                                                                                                                                                                                                                                              | —                   | `docs/API_NEEDS.md:296-297`; `REQUESTS-2026-12.md:600`; `TaskTypeFormDialog.tsx:47`                    |
+| G-44 | nit      | Rest of G-31: the drift notes still call the usage routes a «BR-30 extension» though BR-30 now names them (`REQUESTS-2026-12.md` BR-30: `/units/{id}/usage`, `/products/{id}/usage`, `/fin-categories/{id}/usage`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | —                   | `src/mocks/contractDrift.ts:138`, `:168`, `:186`, `:198`                                               |
+
+### Checked again and equal (round 2)
+
+- G-29: `docs/API_NEEDS.md:296` AN-283 and `:297` AN-285 filed; BR-23a asks AN-285 with a «Done when»
+  (`REQUESTS-2026-12.md`, after BR-22) and is in the priority table.
+- G-30: BR-25 now names loss reasons, products, product categories and fin categories with their delete-impact routes.
+- G-31: BR-30 names the unit, product and fin-category usage routes with AN-205, AN-215, AN-243 (all three exist,
+  `API_NEEDS.md:218`, `:228`, `:256`) and AN-227 (`:240`); wording rest is G-44.
+- G-32: BR-22 asks AN-283 for `FinEventResponseDTO`, `LeaseRegisterRowResponseDTO`, `LeaseContractParcelDTO`,
+  `CreateSaleRequestDTO`.
+- G-33: the wiki's locked keys (`finCategories.ts:50` LABOUR, ORCHARD_PLANTING_LABOUR, MONTHLY_SALARY;
+  `fieldWork.ts:218` HARVEST, FERTIGATION), the built-tabs sentence, Q496 a / OA9 «dəst», Q499 b / OA10 marker and the
+  FERTIGATION lock now match the app and the code; the OA8 paragraph is G-41.
+
+## R2-10. oa-small-slices.md (catalogue rows OA8, OA9, OA10)
+
+Result: fail
+
+- OA8: S8-14 and S8-21 (the G-15 / G-16 rows) now hold live (R2-5); fails through G-41 (its wiki ingest paragraph and
+  BR-29 sentence describe the cut that `8fa29a4` undid).
+- OA9, OA10: no change in round 2 (G-33's OA9 / OA10 wiki parts checked under R2-9).
+
+## Round 2 owner questions
+
+None. G-39 and G-40 follow Q265 a (the choice is app-only); G-41 .. G-44 are doc fixes; G-45 maps onto Q95 a / Q495 a.

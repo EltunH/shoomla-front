@@ -1,0 +1,10 @@
+== width 390 ==
+link count: 1
+after the link: ["/irrigation?tab=journal","Jurnal"]
+after Göllər on the linked URL: ["/irrigation?tab=journal","Göllər"]
+after Back to the linked URL: ["/irrigation?tab=journal","Jurnal"]
+sign-out buttons: 0
+after sign-out: "/login"
+next user tab: ["/irrigation","Suvarma qrafiki"]
+next user search: ""
+bad: ["401 POST /v1/auth/refresh"]
