@@ -766,7 +766,7 @@
         "tasks": "work entry",
         "materials": "stock line",
         "categories": "finance / product record(s)",
-        "staff": "work entry",
+        "staff": "record(s)",
         "workers": "work entry"
       },
       "baseHint": {

@@ -409,6 +409,8 @@ blocked?, stock?, balance?}` for task types, worker categories, varieties, mater
   (`GET /v1/products/{id}/delete-impact`), product categories (`GET /v1/product-categories/{id}/delete-impact`, with the
   BR-33 delete) and finance categories (`GET /v1/fin-categories/{id}/delete-impact`): the app calls all eleven before a
   delete (a 404 asks the plain confirm); rule B3: open balance blocks, zero balance with history warns, unused deletes freely (Q455 item 8).
+  For an employee `linkedCount` is one count of every record that names the person: work lines, attendance, finance
+  events, payments, cash operations, purchases, machines (owner Q350 b; BG1b G-1), not the work lines only.
 - **BR-26 The duplicate answer carries the existing row.** Now: 422 `3.10.5-unique` with rule only (`party.service.ts:224-227`
   and 8 more services). Request: `details.existing {id, name, active, type?}` (Q422 a, Q319 a).
 - **BR-29 Hand norm per farm.** Now: norm = median only (`field-work.constant.ts:136-144`). Request:

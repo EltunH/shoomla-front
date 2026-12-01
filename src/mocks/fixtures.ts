@@ -326,6 +326,16 @@ function party(seed: PartySeed): Party {
 
 export function seedParties(): Party[] {
   return [
+    // (mock, BG1b G-2, DoD point 5) The orchard owes Kamran Əliyev 1 600 ₼ as the owner data owes its Quba staff: the
+    // staff delete's B3 «open balance» block is reachable. The finance ledger's copy of a staff person
+    // (`ensureEmployeeParty`), no registry party.
+    party({
+      id: 'emp-f1-4',
+      farmId: 'f1',
+      type: 'EMPLOYEE' as Party['type'],
+      name: 'Kamran Əliyev',
+      balance: -160_000,
+    }),
     party({
       id: 'pty-c-01',
       farmId: 'f1',

@@ -766,7 +766,7 @@
         "tasks": "iş qeydi",
         "materials": "anbar sətri",
         "categories": "maliyyə/məhsul qeydi",
-        "staff": "iş qeydi",
+        "staff": "qeyd",
         "workers": "iş qeydi"
       },
       "baseHint": {

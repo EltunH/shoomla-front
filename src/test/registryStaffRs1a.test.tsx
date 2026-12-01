@@ -316,9 +316,17 @@ describe('RS1a delete (B3, Q305 b)', () => {
     const detail = await screen.findByRole('dialog', { name: 'Elnur Məmmədov' });
     await user.click(within(detail).getByRole('button', { name: 'Sil' }));
     const dialog = await screen.findByRole('dialog', { name: 'Silinsin?' });
+    // BG1b G-1 (owner Q350 b): one count of every record kind that names him, not only the two work lines.
+    const impact = await send(
+      'sahib@shoomla.az',
+      'GET',
+      '/employees/emp-f1-3/delete-impact?farmId=f1',
+    );
+    const linked = (impact.data as { linkedCount: number }).linkedCount;
+    expect(linked).toBeGreaterThanOrEqual(2);
     expect(
       await within(dialog).findByText(
-        'Bu qeydlə bağlı 2 iş qeydi var — silinsə tarixçə köhnə adla qalır (kağız-dəftər prinsipi).',
+        `Bu qeydlə bağlı ${linked} qeyd var — silinsə tarixçə köhnə adla qalır (kağız-dəftər prinsipi).`,
       ),
     ).toBeTruthy();
     await user.click(within(dialog).getByRole('button', { name: 'Sil' }));

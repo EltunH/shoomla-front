@@ -156,8 +156,8 @@ const workEntriesOf = (id: string) =>
  * (mock) Any record that names the person: work lines, attendance, finance records, payments, kassa operations,
  * machines. Such a person is soft-deleted (B3), the records keep the id and the name.
  */
-const isUsed = (id: string) =>
-  JSON.stringify([
+const recordsOf = (id: string) =>
+  [
     db.workEntries,
     db.attendanceDays,
     db.financeEvents,
@@ -165,7 +165,12 @@ const isUsed = (id: string) =>
     db.cashOperations,
     db.purchases,
     MACHINES,
-  ]).includes(`"${id}"`);
+  ].reduce(
+    (count, list: readonly unknown[]) =>
+      count + list.filter((item) => JSON.stringify(item).includes(`"${id}"`)).length,
+    0,
+  );
+const isUsed = (id: string) => recordsOf(id) > 0;
 
 /**
  * The API row: openapi `EmployeeResponseDTO` (BW8c3), the money keys and `payModeSince` left out for a role without the
@@ -428,7 +433,8 @@ export const employeesHandlers = [
     if (!current) return apiError(404, 'NOT_FOUND', 'Employee not found');
     const balance = employeeBalance(current);
     return ok({
-      linkedCount: workEntriesOf(current.id),
+      // Every record kind that names the person, one number (owner Q350 b, B3; BG1b G-1; BR-25).
+      linkedCount: recordsOf(current.id),
       blocked: balance !== 0,
       balance: balance === 0 ? null : balance,
     });

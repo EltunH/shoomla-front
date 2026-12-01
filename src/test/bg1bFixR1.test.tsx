@@ -11,6 +11,7 @@ import { financePermissions } from '@/features/finance/permissions';
 import { landPermissions } from '@/features/land/permissions';
 import { materialPermissions } from '@/features/materials/permissions';
 import { plantingPermissions } from '@/features/plantings/permissions';
+import { db } from '@/mocks/db';
 import { FARM_SETTINGS, FARMS, MOCK_PASSWORD, USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
 import { ACCOUNTS } from '@/mocks/users';
@@ -444,5 +445,44 @@ describe('G-31: the four «Silə bilər» toggles take effect (Q580 a)', () => {
     expect(
       financePermissions(accountant.map((entry) => ({ ...entry, toggles: [] }))).canDelete,
     ).toBe(false);
+  });
+});
+
+describe('G-1 / G-2: the staff delete (B3, Q350 b)', () => {
+  test('G-1: the warning counts every record that names the person, not only work lines', async () => {
+    const free = await send(
+      'sahib@shoomla.az',
+      'GET',
+      '/employees/emp-f2-3/delete-impact?farmId=f2',
+    );
+    expect(free.data).toMatchObject({ linkedCount: 0, blocked: false });
+    // A kassa operation that names Nərmin as «Tapşırıq verən» (she has no work line).
+    db.cashOperations.push({
+      ...structuredClone(db.cashOperations.find((item) => item.farmId === 'f2')!),
+      id: 'qa-cash-g1',
+      assignedById: 'emp-f2-3',
+    });
+    const used = await send(
+      'sahib@shoomla.az',
+      'GET',
+      '/employees/emp-f2-3/delete-impact?farmId=f2',
+    );
+    expect(used.data).toMatchObject({ linkedCount: 1, blocked: false });
+  });
+
+  test('G-2: a seeded person with an open balance is blocked in the dialog and by the mock', async () => {
+    useFarmScopeStore.setState({ selection: 'f1' });
+    signInAs('sahib@shoomla.az');
+    const { user } = renderApp('/registry/staff');
+    const table = await screen.findByRole('table');
+    const row = await within(table).findByRole('button', { name: 'Kamran Əliyev' });
+    await user.click(row);
+    const detail = await screen.findByRole('dialog', { name: 'Kamran Əliyev' });
+    await user.click(within(detail).getByRole('button', { name: 'Sil' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Silinsin?' });
+    expect(await within(dialog).findByText(/borc bağlanmamış qeyd silinmir/)).toBeTruthy();
+    expect(within(dialog).getByRole('button', { name: 'Sil' })).toHaveProperty('disabled', true);
+    const refused = await send('sahib@shoomla.az', 'DELETE', '/employees/emp-f1-4?farmId=f1');
+    expect([refused.status, refused.error?.rule]).toEqual([422, '3.10.5-balance']);
   });
 });
