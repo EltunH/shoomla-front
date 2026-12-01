@@ -687,17 +687,11 @@ function WageLines({ entry, workUnit }: { entry: WorkEntry; workUnit: string | n
       </>
     );
   }
-  // A backend row has no crew lines (BR-48, AN-58): the row's share only, nothing computed (BW8g1 G1-8). A share of 0
-  // means no day-paid worker: the monthly staff worked it, «Aylıq maaşlı» (P:11051; gate BG4 G-18).
+  // A backend row has no crew lines (BR-48, AN-55 / AN-58): the row's share only, nothing computed (BW8g1 G1-8). A
+  // share of 0 is a row nobody worked or one worked only by monthly staff; the list DTO cannot tell, and the prototype's
+  // «Aylıq maaşlı» needs a worker (P:11039-11040 `_allMon`), so no line, not «0 ₼» (gate BG4 G-18, G-35).
   if (entry.crew === null) {
-    if (entry.wageShare === 0) {
-      return (
-        <div className="mt-[3px] text-[13.5px] font-bold text-subtle">
-          {t('fieldWork.monthlyPaid')}
-        </div>
-      );
-    }
-    return entry.wageShare === null ? null : (
+    return entry.wageShare === null || entry.wageShare === 0 ? null : (
       <div className="mt-[3px] text-[13.5px] font-bold text-brand-700 tnum">
         {formatMoney(entry.wageShare)}
       </div>
