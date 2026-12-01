@@ -1,0 +1,31 @@
+LOCKS: bg3 held after 0 s
+G-14 «12.» / «0» @1280: {"disabled":false,"writes":["201 {\"farmId\":\"f1\",\"payType\":\"DAILY\",\"name\":\"R2 Nöqtə\",\"rate\":1200,\"rateFemale\":null,\"paySchedule\":null,\"clientUuid\":\"9b494355-65b9-4c0a-8ba7-a4517dde0c98\"}"]}
+G-14 row R2 Nöqtə: ["R2 Nöqtə\tGünəmuzd\t12 ₼/gün\tkişi qiyməti\tümumi |"]
+G-14 «,5» / «,5» @1280: {"disabled":false,"writes":["201 {\"farmId\":\"f1\",\"payType\":\"DAILY\",\"name\":\"R2 Vergül\",\"rate\":50,\"rateFemale\":50,\"paySchedule\":null,\"clientUuid\":\"8d63738c-13e4-4143-ac0c-4f925a3c319d\"}"]}
+G-14 row R2 Vergül: ["R2 Vergül\tGünəmuzd\t0,50 ₼/gün\t0,50 ₼/gün\tümumi |"]
+G-14 «20» / «.» @1280: {"disabled":true,"writes":[]}
+G-14 edit R2 Nöqtə rates: ["12",""]
+G-14 edit women 15 writes: ["PATCH 200 {\"farmId\":\"f1\",\"name\":\"R2 Nöqtə\",\"rate\":1200,\"rateFemale\":1500,\"paySchedule\":null,\"updatedAt\":\"2026-12-01T20:37:59.046Z\"}"]
+G-14 edit women back to 0 writes: ["PATCH 200 {\"farmId\":\"f1\",\"name\":\"R2 Nöqtə\",\"rate\":1200,\"rateFemale\":null,\"paySchedule\":null,\"updatedAt\":\"2026-12-01T20:38:05.045Z\"}"]
+G-14 row after: ["R2 Nöqtə\tGünəmuzd\t12 ₼/gün\tkişi qiyməti\tümumi |"]
+G-2 Kamran row @1280: ["Kamran Əliyev\tSürücü · Kişi · Quba Bağı\t40 ₼/gün\tgünəmuzd (iş qeydindən) | İcazə yoxdur"]
+G-2 Kamran status switch: count / enabled: [1,true]
+G-2 Kassa «Verəcək — kənar» around Kamran: ["6 390 ₼","Ödə","Kamran Əliyev","İşçi","son ödəniş —","1 600 ₼"]
+G-2 Kamran lines count: 1
+G-2 4xx: []
+G-12 teskilat@shoomla.az all: headers @1280: []
+G-12 teskilat@shoomla.az all: rows: ["Bu siyahıda hələ qeyd yoxdur."]
+G-12 teskilat@shoomla.az all staff headers: []
+G-12 teskilat@shoomla.az all customers headers: []
+G-12 teskilat@shoomla.az all suppliers headers: []
+G-12 teskilat@shoomla.az one farm (Sezon Bağı): headers: []
+G-12 4xx: []
+G-12 sahib@shoomla.az all: headers @1280: ["KATEQORİYA","BAĞ","ÖDƏNİŞ TİPİ","KİŞİ","QADIN","ÖDƏNİŞ QRAFİKİ","STATUS"]
+G-12 sahib@shoomla.az all: rows: ["Həmyəlidən gələnlər\tQuba Bağı\tGünəmuzd\t25 ₼/gün\t20 ₼/gün\tümumi\taktiv","Qonaqkənddən\tQuba Bağı\tGünəmuzd\t25 ₼/gün\tkişi qiyməti\thəftə: B.e, C.\taktiv","Göylərdən\tQuba Bağı\tGünəmuzd\t30 ₼/gün\tkişi qiyməti\thər 5 gündən bir · 02.10.2026-dən\taktiv","Alətli işçi\tQuba Bağı\tGünəmuzd\t35 ₼/gün\tkişi qiyməti\tümumi\taktiv","Yığım fəhləsi\tQuba Bağı\tGünəmuzd\t25 ₼/gün\t25 ₼/gün\tümumi\tdeaktiv","Həmyəlidən gələnlər\tŞamaxı Bağı\tGünəmuzd\t25 ₼/gün\t20 ₼/gün\tümumi\taktiv","Qonaqkənddən\tŞamaxı Bağı\tGünəmuzd\t25 ₼/gün\tkişi qiyməti\tümumi\taktiv","Göylərdən\tŞamaxı Bağı\tGünəmuzd\t30 ₼/gün\tkişi qiyməti\tümumi\taktiv","Alətli işçi\tŞamaxı Bağı\tGünəmuzd\t35 ₼/gün\tkişi qiyməti\tümumi\taktiv"]
+G-12 sahib@shoomla.az all staff headers: ["AD SOYAD","VƏZİFƏ","ÖDƏNİŞ","ÖDƏNİŞ QRAFİKİ","STATUS","KASSA İCAZƏSİ"]
+G-12 sahib@shoomla.az all customers headers: ["AD","NÖV","TELEFON","ÜNVAN","VÖEN","QEYD","BALANS"]
+G-12 sahib@shoomla.az all suppliers headers: ["AD","KATEQORİYA","TELEFON","ÜNVAN","VÖEN","QEYD","BALANS"]
+G-12 sahib@shoomla.az one farm (Şamaxı Bağı): headers: ["KATEQORİYA","ÖDƏNİŞ TİPİ","KİŞİ","QADIN","ÖDƏNİŞ QRAFİKİ","STATUS","ƏMƏLİYYATLAR"]
+G-12 4xx: []
+no side scroll: true
+RUN: 49 s

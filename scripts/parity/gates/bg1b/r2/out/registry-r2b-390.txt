@@ -1,0 +1,28 @@
+LOCKS: bg3 held after 0 s
+G-14 «12.» / «0» @390: {"disabled":false,"writes":["201 {\"farmId\":\"f1\",\"payType\":\"DAILY\",\"name\":\"R2 Nöqtə\",\"rate\":1200,\"rateFemale\":null,\"paySchedule\":null,\"clientUuid\":\"0bfcdb86-5b7b-4265-8cb8-44bcd47f5b43\"}"]}
+G-14 row R2 Nöqtə: ["R2 Nöqtə | Günəmuzd · 12 ₼/gün · kişi qiyməti · ümumi | Aktiv | Redaktə"]
+G-14 «,5» / «,5» @390: {"disabled":false,"writes":["201 {\"farmId\":\"f1\",\"payType\":\"DAILY\",\"name\":\"R2 Vergül\",\"rate\":50,\"rateFemale\":50,\"paySchedule\":null,\"clientUuid\":\"68fc703d-68d9-4f79-9f28-ca85054a312b\"}"]}
+G-14 row R2 Vergül: ["R2 Vergül | Günəmuzd · 0,50 ₼/gün · 0,50 ₼/gün · ümumi | Aktiv | Redaktə"]
+G-14 «20» / «.» @390: {"disabled":true,"writes":[]}
+G-14 edit reads back FAILED: "TimeoutError: locator.click: Timeout 30000ms exceeded."
+G-2 Kamran row @390: ["Kamran Əliyev | Sürücü · Kişi · Quba Bağı · 40 ₼/gün · günəmuzd (iş qeydindən) | İcazə yoxdur | Aktiv | Redaktə"]
+G-2 Kamran status switch: count / enabled: [0,null]
+G-2 Kassa «Verəcək — kənar» around Kamran: ["6 390 ₼","Ödə","Kamran Əliyev","İşçi","son ödəniş —","1 600 ₼"]
+G-2 Kamran lines count: 1
+G-2 4xx: []
+G-12 teskilat@shoomla.az all: headers @390: []
+G-12 teskilat@shoomla.az all: rows: ["Bu siyahıda hələ qeyd yoxdur."]
+G-12 teskilat@shoomla.az all staff headers: "phone: cards"
+G-12 teskilat@shoomla.az all customers headers: "phone: cards"
+G-12 teskilat@shoomla.az all suppliers headers: "phone: cards"
+G-12 teskilat@shoomla.az one farm (Sezon Bağı): headers: []
+G-12 4xx: []
+G-12 sahib@shoomla.az all: headers @390: []
+G-12 sahib@shoomla.az all: rows: ["Həmyəlidən gələnlər | Quba Bağı · Günəmuzd · 25 ₼/gün · 20 ₼/gün · ümumi | Aktiv","Qonaqkənddən | Quba Bağı · Günəmuzd · 25 ₼/gün · kişi qiyməti · həftə: B.e, C. | Aktiv","Göylərdən | Quba Bağı · Günəmuzd · 30 ₼/gün · kişi qiyməti · hər 5 gündən bir · 02.10.2026","Alətli işçi | Quba Bağı · Günəmuzd · 35 ₼/gün · kişi qiyməti · ümumi | Aktiv","Yığım fəhləsi | Quba Bağı · Günəmuzd · 25 ₼/gün · 25 ₼/gün · ümumi | Deaktiv","Həmyəlidən gələnlər | Şamaxı Bağı · Günəmuzd · 25 ₼/gün · 20 ₼/gün · ümumi | Aktiv","Qonaqkənddən | Şamaxı Bağı · Günəmuzd · 25 ₼/gün · kişi qiyməti · ümumi | Aktiv","Göylərdən | Şamaxı Bağı · Günəmuzd · 30 ₼/gün · kişi qiyməti · ümumi | Aktiv","Alətli işçi | Şamaxı Bağı · Günəmuzd · 35 ₼/gün · kişi qiyməti · ümumi | Aktiv"]
+G-12 sahib@shoomla.az all staff headers: "phone: cards"
+G-12 sahib@shoomla.az all customers headers: "phone: cards"
+G-12 sahib@shoomla.az all suppliers headers: "phone: cards"
+G-12 sahib@shoomla.az one farm (Şamaxı Bağı): headers: []
+G-12 4xx: []
+no side scroll: true
+RUN: 74 s

@@ -1,0 +1,38 @@
+LOCKS: bg3 held after 0 s
+G-2 Kassa lines with Kamran @390: []
+G-2 balances heading seen: 1
+G-2 4xx: []
+Operator modal switches: ["Bağlar & Torpaq: Silə bilər=false","Əkmələr & Mövsümlər: Silə bilər=false","Sahə işləri: Günlük haqqı dəyişə bilər=false","Sahə işləri: Planı ləğv edə bilər=true","Sahə işləri: PHI-ni bağlaya bilər=false","Materiallar & Anbar: Silə bilər=false","Maliyyə: Pul məbləğlərini görür=false","Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=false","Reyestr: Maaşı dəyişə bilər=false","Reyestr: Silə bilər=false"]
+Operator switches after Baxır: ["Maliyyə: Pul məbləğlərini görür=false","Maliyyə: Dövrü bağlaya bilər=false","Maliyyə: Silə bilər=false"]
+G-28 operator Gəlir @390: {"refusals":[],"bad":[],"moneyLines":18}
+G-28 operator Məsrəf @390: {"refusals":[],"bad":[],"moneyLines":27}
+G-28 operator Sərmayə @390: {"refusals":[],"bad":[],"moneyLines":5}
+G-28 operator Kassa @390: {"refusals":[],"bad":[],"moneyLines":30}
+G-28 operator Ziyan @390: {"refusals":[],"bad":["403 GET /v1/materials/catalog"],"moneyLines":1}
+G-28 operator Saxlama lotları @390: {"refusals":[],"bad":[],"moneyLines":3}
+G-28 operator Göndərmələr @390: {"refusals":[],"bad":[],"moneyLines":7}
+G-28 operator Maya @390: {"refusals":[],"bad":[],"moneyLines":34}
+G-29 operator money off Məsrəf export types: ["Ziyan jurnalı (filtrə tabe)","Sahə işləri jurnalı","Anbar balansı (materiallar + istinad bayrağı)","Çiləmə jurnalı (dərman/gübrə işləri — sertifikasiya)","Davamiyyət tabeli (seçilmiş ay)"]
+Operator Maliyyə: Pul məbləğlərini görür: "true"
+G-29 operator money ON Məsrəf export types: ["Ziyan jurnalı (filtrə tabe)","Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa)","Sahə işləri jurnalı","Maya dəyəri cədvəli","Maya izahatı (qeyd-qeyd)","Audit jurnalı","Anbar balansı (materiallar + istinad bayrağı)","Çiləmə jurnalı (dərman/gübrə işləri — sertifikasiya)","Davamiyyət tabeli (seçilmiş ay)"]
+G-29 operator money ON Ziyan export types: ["Ziyan jurnalı (filtrə tabe)","Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa)","Sahə işləri jurnalı","Maya dəyəri cədvəli","Maya izahatı (qeyd-qeyd)","Audit jurnalı","Anbar balansı (materiallar + istinad bayrağı)","Çiləmə jurnalı (dərman/gübrə işləri — sertifikasiya)","Davamiyyət tabeli (seçilmiş ay)"]
+G-29 4xx: ["403 GET /v1/materials/catalog"]
+G-31 muhasib before Gəlir @390: {"refusals":[],"bad":[],"deletes":["GS-006 — ləğv et","GS-007 — ləğv et","GS-002 — ləğv et","GS-001 — ləğv et","GS-004 — ləğv et"],"writes":1}
+G-31 muhasib before Məsrəf @390: {"refusals":[],"bad":[],"deletes":["MS-002 — ləğv et","MS-004 — ləğv et","MS-007 — ləğv et","MS-001 — ləğv et","MS-003 — ləğv et"],"writes":2}
+G-31 muhasib before Sərmayə @390: {"refusals":[],"bad":[],"deletes":["SR-001 — ləğv et"],"writes":1}
+G-31 muhasib before Kassa @390: {"refusals":[],"bad":[],"deletes":["ÖD-003 ödənişini ləğv et","ÖD-002 ödənişini ləğv et","ÖD-001 ödənişini ləğv et","KS-006 əməliyyatını ləğv et","KS-005 əməliyyatını ləğv et","KS-004 əməliyyatını ləğv et","KS-001 əməliyyatını ləğv et"],"writes":7}
+G-31 muhasib before Ziyan @390: {"refusals":[],"bad":[],"deletes":[],"writes":1}
+G-31 muhasib before Saxlama lotları @390: {"refusals":[],"bad":[],"deletes":[],"writes":1}
+G-31 muhasib before Göndərmələr @390: {"refusals":[],"bad":[],"deletes":[],"writes":1}
+G-31 muhasib before Maya @390: {"refusals":[],"bad":[],"deletes":[],"writes":0}
+Mühasib Maliyyə: Silə bilər: "false"
+G-31 muhasib after Gəlir @390: {"refusals":[],"bad":[],"deletes":[],"writes":1}
+G-31 muhasib after Məsrəf @390: {"refusals":[],"bad":[],"deletes":[],"writes":2}
+G-31 muhasib after Sərmayə @390: {"refusals":[],"bad":[],"deletes":[],"writes":1}
+G-31 muhasib after Kassa @390: {"refusals":[],"bad":[],"deletes":[],"writes":7}
+G-31 muhasib after Ziyan @390: {"refusals":[],"bad":[],"deletes":[],"writes":1}
+G-31 muhasib after Saxlama lotları @390: {"refusals":[],"bad":[],"deletes":[],"writes":1}
+G-31 muhasib after Göndərmələr @390: {"refusals":[],"bad":[],"deletes":[],"writes":1}
+G-31 muhasib after Maya @390: {"refusals":[],"bad":[],"deletes":[],"writes":0}
+no side scroll: true
+RUN: 105 s

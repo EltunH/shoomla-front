@@ -1,0 +1,19 @@
+LOCKS: bg3 held after 0 s
+S «Tapşırıq verən» @390 options / add rows: [4,["+ Yeni işçi əlavə et… (tam forma)|on"]]
+S «Tapşırıq verən» @390 dialogs after add: ["Dekabr 2026 maaşları","Yeni işçi"]
+S «Tapşırıq verən» @390 farm note: ["Bu qeyd Quba Bağı bağına yazılacaq — işçilər bağ-bağ saxlanır."]
+S «Tapşırıq verən» @390 dialogs after cancel: ["Dekabr 2026 maaşları"]
+S «Ödəyən» options / add rows: [4,["+ Yeni işçi əlavə et… (tam forma)|on"]]
+S «Ödəyən» dialogs after add: ["Dekabr 2026 maaşları","Yeni işçi"]
+S «Ödəyən» farm note: ["Bu qeyd Quba Bağı bağına yazılacaq — işçilər bağ-bağ saxlanır."]
+S «Ödəyən» dialogs after cancel: ["Dekabr 2026 maaşları"]
+L «Tapşıran» @390 options / add rows: [4,["+ Yeni işçi əlavə et… (tam forma)|on"]]
+L «Tapşıran» @390 dialogs after add: ["Yeni saxlama lotu","Yeni işçi"]
+L «Tapşıran» @390 farm note: ["Bu qeyd Quba Bağı bağına yazılacaq — işçilər bağ-bağ saxlanır."]
+L «Tapşıran» @390 dialogs after cancel: ["Yeni saxlama lotu"]
+L «Ödəyən» options / add rows: [4,["+ Yeni işçi əlavə et… (tam forma)|on"]]
+L «Ödəyən» dialogs after add: ["Yeni saxlama lotu","Yeni işçi"]
+L «Ödəyən» farm note: ["Bu qeyd Quba Bağı bağına yazılacaq — işçilər bağ-bağ saxlanır."]
+L «Ödəyən» dialogs after cancel: ["Yeni saxlama lotu"]
+no side scroll: true
+RUN: 18 s

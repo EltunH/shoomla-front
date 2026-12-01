@@ -1,0 +1,32 @@
+LOCKS: bg3 held after 0 s
+O-9 empty: {"rows":["Aaf Meyvə MMC","Araz Market ASC","Bakı Marketləri ASC"],"note":null,"noteColor":null,"add":"+ Yeni müştəri əlavə et… (tam forma)","box":"201,318 165x158","overflowX":false}
+O-9 «A»: {"rows":["Aaf Meyvə MMC","Araz Market ASC","Bakı Marketləri ASC"],"note":null,"noteColor":null,"add":"+ Yeni müştəri əlavə et… (tam forma)","box":"201,318 165x158","overflowX":false}
+O-1 «Aaf Meyvə MMC»: {"rows":["Aaf Meyvə MMC"],"note":null,"noteColor":null,"add":null,"box":"201,318 165x37","overflowX":false}
+O-2 «aaf meyvə mmc»: {"rows":["Aaf Meyvə MMC"],"note":null,"noteColor":null,"add":null,"box":"201,318 165x37","overflowX":false}
+O-3 «BAKI MARKETLƏRI ASC»: {"rows":["Bakı Marketləri ASC"],"note":null,"noteColor":null,"add":null,"box":"201,318 165x37","overflowX":false}
+O-7 «Aaf Meyvə MMC   »: {"rows":["Aaf Meyvə MMC"],"note":null,"noteColor":null,"add":null,"box":"201,318 165x37","overflowX":false}
+O-10 «meyve»: {"rows":["Aaf Meyvə MMC"],"note":null,"noteColor":null,"add":"+ «meyve» — yeni müştəri kimi əlavə et","box":"201,318 165x88","overflowX":false}
+X «aaf  meyvə mmc» (double space): {"rows":[],"note":"Oxşar ad var: «Aaf Meyvə MMC». Eyni şeydirsə, mövcudu istifadə edin.","noteColor":"rgb(146, 64, 14)","add":"+ «aaf meyvə mmc» — yeni müştəri kimi əlavə et","box":"201,318 165x154","overflowX":false}
+O-4 «Aaf Meyve MMC»: {"rows":["Aaf Meyvə MMC"],"note":"Oxşar ad var: «Aaf Meyvə MMC». Eyni şeydirsə, mövcudu istifadə edin.","noteColor":"rgb(146, 64, 14)","add":"+ «Aaf Meyve MMC» — yeni müştəri kimi əlavə et","box":"201,318 165x189","overflowX":false}
+O-14 after Escape: {"list":null,"value":"","dialogs":1,"posts":0}
+O-16 type then clear: [{"rows":["Aaf Meyvə MMC"],"note":"Oxşar ad var: «Aaf Meyvə MMC». Eyni şeydirsə, mövcudu istifadə edin.","noteColor":"rgb(146, 64, 14)","add":"+ «Aaf Meyve MMC» — yeni müştəri kimi əlavə et","box":"201,318 165x189","overflowX":false},{"rows":["Aaf Meyvə MMC","Araz Market ASC","Bakı Marketləri ASC"],"note":null,"noteColor":null,"add":"+ Yeni müştəri əlavə et… (tam forma)","box":"201,318 165x158","overflowX":false}]
+O-5/8/15 after double click: {"picker":"Aaf Meyve MMC","toasts":[],"newPosts":["/v1/parties {\"name\":\"Aaf Meyve MMC\",\"legalForm\":null,\"category\":null,\"phone\":null,\"address\":null,\"taxId\":null,\"note\":null,\"clientUui"]}
+O-11 «agrokimya mmc»: {"rows":[],"note":null,"noteColor":null,"add":"+ «agrokimya mmc» — yeni müştəri kimi əlavə et","box":"201,318 165x68","overflowX":false}
+O-11 after click: {"picker":"Aaf Meyve MMC","toasts":["! «AgroKimya MMC» bu bağda artıq təchizatçı kimi var — eyni ad iki tərəfdə balansı qarışdırar. Fərqli ad yazın (məs. «agrokimya mmc (müştəri)»). ×"]}
+Q505 «fermer kooperativi» (switched off): {"rows":[],"note":null,"noteColor":null,"add":"+ «fermer kooperativi» — yeni müştəri kimi əlavə et","box":"201,318 165x68","overflowX":false}
+Q505 after click: {"picker":"Aaf Meyve MMC","toasts":["! «AgroKimya MMC» bu bağda artıq təchizatçı kimi var — eyni ad iki tərəfdə balansı qarışdırar. Fərqli ad yazın (məs. «agrokimya mmc (müştəri)»). ×","! «Fermer Kooperativi» söndürülüb — Reyestrdə aktiv edin ×"]}
+A overflow: false
+B «TƏMIR»: {"rows":["Təmir"],"note":null,"noteColor":null,"add":null,"box":"24,138 165x37","overflowX":false}
+O-6 «Temir»: {"rows":["Təmir"],"note":"Oxşar ad var: «Təmir». Eyni şeydirsə, mövcudu istifadə edin.","noteColor":"rgb(146, 64, 14)","add":"+ «Temir» — yeni kateqoriya kimi əlavə et","box":"24,138 165x172","overflowX":false}
+O-6 after click: {"picker":"Əməliyyat","toasts":[]}
+P-6 «box pak mmc» list: {"rows":["Box Pak MMC"],"note":null,"noteColor":null,"add":null,"box":"24,394 165x37","overflowX":false}
+P-1 «Aaf Meyvə MMC» list: {"rows":[],"note":null,"noteColor":null,"add":"+ «Aaf Meyvə MMC» — yeni təchizatçı kimi əlavə et","box":"24,394 165x68","overflowX":false}
+P-1 «Aaf Meyvə MMC» busy: "false|null"
+P-1 «Aaf Meyvə MMC» after: {"picker":"","toasts":["! «Aaf Meyvə MMC» bu bağda artıq müştəri kimi var — eyni ad iki tərəfdə balansı qarışdırar. Fərqli ad yazın (məs. «Aaf Meyvə MMC (təchizatçı)»). ×"],"newPosts":1}
+P-5 «F Yeni Satıcı» list: {"rows":[],"note":null,"noteColor":null,"add":"+ «F Yeni Satıcı» — yeni təchizatçı kimi əlavə et","box":"24,394 165x68","overflowX":false}
+P-5 «F Yeni Satıcı» busy: "false|null"
+P-5 «F Yeni Satıcı» after: {"picker":"F Yeni Satıcı","toasts":["! «Aaf Meyvə MMC» bu bağda artıq müştəri kimi var — eyni ad iki tərəfdə balansı qarışdırar. Fərqli ad yazın (məs. «Aaf Meyvə MMC (təchizatçı)»). ×"],"newPosts":1}
+POST bodies: ["/v1/parties {\"name\":\"Aaf Meyve MMC\",\"legalForm\":null,\"category\":null,\"phone\":null,\"address\":null,\"taxId\":null,\"note\":null,\"clientUui","/v1/parties {\"name\":\"agrokimya mmc\",\"legalForm\":null,\"category\":null,\"phone\":null,\"address\":null,\"taxId\":null,\"note\":null,\"clientUui","/v1/parties {\"name\":\"fermer kooperativi\",\"legalForm\":null,\"category\":null,\"phone\":null,\"address\":null,\"taxId\":null,\"note\":null,\"clie","/v1/parties {\"name\":\"Aaf Meyvə MMC\",\"legalForm\":null,\"category\":null,\"phone\":null,\"address\":null,\"taxId\":null,\"note\":null,\"clientUui","/v1/parties {\"name\":\"F Yeni Satıcı\",\"legalForm\":null,\"category\":null,\"phone\":null,\"address\":null,\"taxId\":null,\"note\":null,\"clientUui"]
+/v1 answers >= 400: ["422 POST /v1/parties","422 POST /v1/parties","422 POST /v1/parties"]
+console errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
+RUN: 23 s

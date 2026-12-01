@@ -1,0 +1,8 @@
+LOCKS: bg3 held after 0 s
+Kamran Əliyev @1280: {"text":["Açıq balans var: −1 600 ₼ — borc bağlanmamış qeyd silinmir. Əvvəl Kassa & Balanslarda hesabı bağlayın, sonra silin. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.","Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin."],"confirmDisabled":true}
+Elşən Quliyev @1280: {"text":["Bu qeydlə bağlı 44 qeyd var — silinsə tarixçə köhnə adla qalır (kağız-dəftər prinsipi).","Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin."],"confirmDisabled":false}
+Rauf Hüseynov @1280: {"text":["Bu qeydlə bağlı 10 qeyd var — silinsə tarixçə köhnə adla qalır (kağız-dəftər prinsipi).","Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin."],"confirmDisabled":false}
+Elnur Məmmədov @1280: {"text":["Bu qeydlə bağlı 4 qeyd var — silinsə tarixçə köhnə adla qalır (kağız-dəftər prinsipi).","Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin."],"confirmDisabled":false}
+Nərmin Testova @1280: {"text":["Heç bir qeyddə istifadə olunmayıb — sərbəst silinir.","Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin."],"confirmDisabled":false}
+no side scroll: true
+RUN: 18 s

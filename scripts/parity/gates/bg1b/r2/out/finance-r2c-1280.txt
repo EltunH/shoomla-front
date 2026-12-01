@@ -1,0 +1,9 @@
+LOCKS: bg3 held after 0 s
+money switch: "false"
+G-29 operator money off Gəlir @1280: ₼ lines (first 8): ["3 120 ₼","0,89 ₼/kq","1 244,61 ₼","1 665,39 ₼","Canlı maya 0,3889 ₼/kq (sezon xərcləri ÷ yığım çəkisi — sizin qeydlər) satılan 3,2 t-a tətbiq olunub. Sort-səviyyəli dəqiq bölgü: Məsrəf → Maya paneli.","Ziyan — bu il: 0 ₼ · 3 qeyd · məlumat üçün — mənfəətə/mayaya daxil deyil · Ətraflı bax →","Golden\t3,2 t\t2 460 ₼\t0,77 ₼/kq\t0,4064 ₼/kq\t1 300,37 ₼\t1 159,63 ₼","Fuji\t0 t\t0 ₼\t—\t0,3280 ₼/kq\t0 ₼\t0 ₼"]
+G-29 operator money off Kassa @1280: ₼ lines (first 8): ["885 ₼ / 1 300 ₼","20 100 ₼","1 000 ₼","10 425 ₼","0 ₼","885 ₼","535 ₼","100 ₼"]
+G-29 operator money off Məsrəf @1280: ₼ lines (first 8): ["4 381,50 ₼","6 390 ₼","1 600 ₼","1 200 ₼","600 ₼","465 ₼ · 8 qeyd","4 981,50 ₼","Alma bağı · 1-ci kvartal: 67,50 ₼ · qeyd: Avto — Sİ-009 Budama (Alma bağı · 1-ci kvartal) · tapşırıq verən: Elşən Quliyev"]
+G-29 amount fields in the GET answers (first 6): ["/v1/finance/other-income \"amount\":18000 \"total\":1","/v1/finance/income-summary \"amount\":21000 \"amount\":312000 \"amount\":0","/v1/finance/events \"amount\":45000 \"amount\":40000 \"amount\":150000","/v1/finance/income-summary \"totalAmount\":142228 \"totalAmount\":32795","/v1/finance/product-balance \"balanceGram\":1000000 \"balanceGram\":300000","/v1/finance/summary \"total\":438150"]
+G-29 operator export «Ziyan jurnalı (filtrə tabe)»: {"toast":["✓","CSV yükləndi — Excel-də açılır","×"],"bad":[]}
+G-29 operator export «Anbar balansı (materiallar + istinad bayrağı)»: {"toast":["✓","CSV yükləndi — Excel-də açılır","×"],"bad":[]}
+RUN: 23 s

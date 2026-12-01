@@ -1,0 +1,27 @@
+LOCKS: bg3 held after 0 s
+G-19 scopes @390: [["Aysel Quliyeva","Bütün bağlar"],["Səbuhi Nəsirov","Quba Bağı · Şamaxı Bağı"],["Elşən Quliyev","Quba Bağı"],["Nigar Həsənova","Bütün bağlar"],["Rəşad Hüseynov","Quba Bağı"],["Zaur Əliyev","Bütün bağlar"],["Tural Quliyev","Bütün bağlar"],["Leyla Məmmədova","Bütün bağlar"],["Elçin Şəfa","Bütün bağlar"]]
+G-19 edit Leyla Məmmədova: ticked: ["Bütün bağlar"]
+G-19 edit Leyla Məmmədova: save enabled: true
+G-19 edit Səbuhi Nəsirov: ticked: ["Quba Bağı","Şamaxı Bağı"]
+G-19 edit Səbuhi Nəsirov: save enabled: true
+G-21 Leyla toast: ["✓","Leyla Məmmədova — dövr kilidi həvaləsi verildi","×"]
+G-21 Leyla switch before / after: ["false","true"]
+G-21 Leyla writes: ["PUT /v1/users/u-acc/period-lock-delegate 200"]
+G-21 active user FAILED: "TimeoutError: locator.getAttribute: Timeout 30000ms exceeded."
+G-36 three quick saves @390: ["PATCH /v1/farm-settings 200 {\"farmId\":\"f1\",\"updatedAt\":\"2026-09-24T08:00:00.000Z\",\"leaseWarnDays\":101}","PATCH /v1/farm-settings 200 {\"farmId\":\"f1\",\"updatedAt\":\"2026-12-01T20:48:10.106Z\",\"taraWarnDays\":26}","PATCH /v1/farm-settings 200 {\"farmId\":\"f1\",\"updatedAt\":\"2026-12-01T20:48:10.172Z\",\"leaseWarnDays\":102}"]
+G-36 alerts: []
+G-36 values: ["102","26"]
+G-36 real stale: writes: ["PATCH /v1/farm-settings 409"]
+G-36 real stale: alerts: ["Qeyd başqa istifadəçi tərəfindən dəyişdirilib — siyahını yeniləyib yenidən cəhd edin."]
+G-36 after refetch: writes: ["PATCH /v1/farm-settings 200"]
+G-36 after refetch: alerts: []
+G-37 menecer@shoomla.az callout: ["Tənzimləmələri yalnız Sahib yazır. Dəyişiklik lazımdırsa Sahibə müraciət edin."]
+G-37 baxis@shoomla.az callout: ["Tənzimləmələri yalnız Sahib yazır. Dəyişiklik lazımdırsa Sahibə müraciət edin."]
+G-30 sezon copy sources: ["— bağ seçin —","Böyük Bağ"]
+G-30 sezon copy toast: ["✓","Yadda saxlanıldı","×"]
+G-30 sezon copy writes / 4xx: [["POST /v1/roles/copy 200"],[]]
+G-30 teskilat «Yeni rol» enabled: true
+G-30 teskilat new role toast: ["✓","Yadda saxlanıldı","×"]
+G-30 teskilat writes / 4xx: [["POST /v1/custom-roles 201"],[]]
+no side scroll: true
+RUN: 68 s
