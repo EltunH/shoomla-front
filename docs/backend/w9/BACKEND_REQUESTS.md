@@ -837,9 +837,11 @@ the base `ripening` / `storageMonths*` of a system variety).
 ### BR-76 Party import: the prototype's row rules
 
 The party import validates each row as the prototype does: name 2 .. 120 characters, the phone format, and a name that
-exists under another party type is a row-level error (XƏTA, Z-17 b), not «skipped».
+exists under another party type is a row-level error (XƏTA, Z-17 b), not «skipped». Also (gate BG1b G-50): a name an
+earlier line of the file holds is a row error «faylda təkrar ad», not skipped REPEATED (P:9487, Q610 default a); the
+customer «Növ» refusal carries a stable code (AN-289) so the app shows it in its own words (P:9491).
 
-- Owner decision: Z-17 b; rule of 2026-11-30 (Q542 re-decided).
+- Owner decision: Z-17 b; rule of 2026-11-30 (Q542 re-decided); Q610 (open, default a).
 
 ### BR-77 Tara purchase: typed total and no money record
 

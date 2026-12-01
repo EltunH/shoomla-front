@@ -244,13 +244,13 @@ describe('BW8c2 import', () => {
     );
   });
 
-  test('C2-7: a name twice in the file: the second line is skipped REPEATED «faylda təkrar»', async () => {
+  test('C2-7 (Q610 a): a name twice in the file: the backend skips it REPEATED, the app lists it XƏTA «faylda təkrar ad»', async () => {
     const { dialog, paste } = await openImport();
     paste('Ad\nTəkrar Ad\ntəkrar ad');
-    await counts(dialog, countText(1, 1, 0));
+    await counts(dialog, countText(1, 0, 1));
     expect(rows(dialog)).toEqual([
       '2 YENİ Təkrar Ad',
-      `3 DƏYİŞİKSİZ təkrar ad — ${t('registry.importSkip.REPEATED')}`,
+      `3 XƏTA təkrar ad — ${t('registry.importRule.NAME_REPEATED')}`,
     ]);
   });
 
@@ -304,7 +304,7 @@ describe('BW8c2 import', () => {
       `${HEAD}\nHüquqi Alıcı;hüquqi;;;;\nYanlış Növ;Topdan;;;;`,
     );
     expect(rows(dialog)[1]).toBe(
-      `3 XƏTA Yanlış Növ · Topdan — ${t('registry.importRowError', { column: 'Növ', message: 'Növ must be Fiziki or Hüquqi' })}`,
+      `3 XƏTA Yanlış Növ · Topdan — ${t('registry.importRule.NOV_INVALID', { value: 'Topdan' })}`,
     );
     paste('Ad;Növ\nHüquqi Alıcı;hüquqi');
     await counts(dialog, countText(1, 0, 0));

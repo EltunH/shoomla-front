@@ -3724,3 +3724,16 @@ pieceRowRanges`) bunu yalnız hədəf cərgəsi olmayan sətirdə təxminlə qə
 - Tövsiyəm: a (heyət tabı da bağ adını göstərir; Q313 a-nın bağ-bağ sətirlərini saxlayır, yeni backend sahəsi istəmir)
   [Subyektiv]. Default: a. Built: a (BG1b G-12, 2026-12-01).
 - Cavab:
+
+### Q610 - Tərəf importunda faylda təkrar ad: XƏTA, yoxsa DƏYİŞİKSİZ
+
+- Kontekst: prototip faylda əvvəlki sətirdə olan adı XƏTA «faylda təkrar ad» edir (P:9487; canlı:
+  `scripts/parity/gates/bg1b/out/F-oa13-proto-1280.txt` sətir 16-17). Backend həmin sətri ötürür (REPEATED, import
+  davam edir); app bu günə qədər DƏYİŞİKSİZ «faylda təkrar» göstərirdi (BW8c2, Q511 a «Tövsiyəm»; Q511-in cavabı
+  yoxdur və təkrar adı ayrıca həll etmir). Q542 b (yenilənmiş tövsiyə, «frontend məntiqi əvvəl») prototipin import
+  qaydalarını önbaxışda saxlayır, amma təkrar adı adlandırmır (gate BG1b G-50).
+- a) prototip kimi: XƏTA «faylda təkrar ad»; bir XƏTA sətri varsa heç nə yazılmır (Q160 b); backend-ə istək BR-76-ya
+  əlavə olunur; b) backend kimi: DƏYİŞİKSİZ «faylda təkrar», qalan sətirlər yazılır.
+- Tövsiyəm: a (OA13-ün bərpa etdiyi qaydalarla eyni növdür; faylda təkrar ad adətən xətadır və sahibi faylı düzəldir)
+  [Ehtimal]. Default: a. Built: a (BG1b G-50, 2026-12-01; müştəri «Növ» yoxlaması da prototipin sözləri ilə, P:9491).
+- Cavab:

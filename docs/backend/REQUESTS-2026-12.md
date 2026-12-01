@@ -608,7 +608,8 @@ partyTotal}]}`, the registry parties' debts due today or earlier for «Verəcəy
 - **BR-74 System unit «dəst».** Seed a ninth system unit, `systemKey: SET`, short name «dəst», read-only (Q496).
 - **BR-75 Variety changed on this farm.** `overridesBase: boolean` on the variety row, or the base `ripening` / `storageMonths*` (Q229 a, Q499).
 - **BR-76 Party import row rules.** Name 2 .. 120, phone format; a name under another party type is a row error, not
-  «skipped» (`party-import.service.ts:33-34,64`) (Z-17 b, Q542).
+  «skipped» (`party-import.service.ts:33-34,64`) (Z-17 b, Q542); a name an earlier line holds is a row error, not
+  skipped REPEATED (P:9487, Q610 default a; gate BG1b G-50).
 - **BR-80 Small registry items.** `POST /v1/task-types` and `POST /v1/materials/catalog` accept a new unit inline
   (AN-284, Q495); `GET /v1/parties?q=` from 1 character (today `minLength 2`, Q508); party `note` / `address` longer than 200 (Q509).
 

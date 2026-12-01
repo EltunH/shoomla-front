@@ -698,7 +698,9 @@
       "NAME_SHORT": "ad boş və ya çox qısadır",
       "NAME_LONG": "ad 120 simvoldan uzundur",
       "PHONE_INVALID": "telefon düzgün deyil: {{value}}",
-      "NAME_TAKEN": "bu ad başqa tərəfdə var"
+      "NAME_TAKEN": "bu ad başqa tərəfdə var",
+      "NAME_REPEATED": "faylda təkrar ad",
+      "NOV_INVALID": "«Növ» yalnız Fiziki və ya Hüquqi ola bilər: {{value}}"
     },
     "importFormat": "Fayl şablona uyğun deyil — sətir {{line}}",
     "importTooLarge": "Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin",

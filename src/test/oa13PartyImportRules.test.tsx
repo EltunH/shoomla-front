@@ -164,6 +164,51 @@ test("S13-15: the orchard's parties read fails: the preview's failure text, «Ya
   expect(saveButton(dialog)).toBeDisabled();
 });
 
+test('S13-19 (P:9487, Q610 a; gate BG1b G-50): a name an earlier line holds is XƏTA «faylda təkrar ad»', async () => {
+  const { dialog, paste } = await openImport();
+  paste(['Ad;Növ', 'F13 Yeni Alıcı;', 'Ab;', 'F13 Yeni Alıcı;', 'ab;'].join('\n'));
+  await counts(dialog, '2 yeni · 0 dəyişiksiz (ötürülür) · 2 xəta');
+  expect(rows(dialog)).toEqual([
+    '2 YENİ F13 Yeni Alıcı',
+    '3 YENİ Ab',
+    '4 XƏTA F13 Yeni Alıcı — faylda təkrar ad',
+    '5 XƏTA ab — faylda təkrar ad',
+  ]);
+  expect(saveButton(dialog)).toHaveTextContent('Yaz — 0 qeyd');
+  expect(saveButton(dialog)).toBeDisabled();
+});
+
+test('S13-20 (P:9491, Q167 a; gate BG1b G-50): a customer «Növ» other than Fiziki / Hüquqi is XƏTA in the app words', async () => {
+  const { dialog, paste } = await openImport();
+  paste(['Ad;Növ', 'Növ Bir;Şirkət', 'Növ İki;hüquqi', 'Növ Üç;FİZİKİ'].join('\n'));
+  await counts(dialog, '2 yeni · 0 dəyişiksiz (ötürülür) · 1 xəta');
+  expect(rows(dialog)).toEqual([
+    '2 XƏTA Növ Bir · Şirkət — «Növ» yalnız Fiziki və ya Hüquqi ola bilər: Şirkət',
+    '3 YENİ Növ İki · hüquqi',
+    '4 YENİ Növ Üç · FİZİKİ',
+  ]);
+});
+
+test('S13-21 (P:9494-9496, Q160 b; gate BG1b G-49): on a refused file an own-type name is DƏYİŞİKSİZ and the counts are true', async () => {
+  const { dialog, paste } = await openImport();
+  paste(
+    [
+      'Ad;Növ;Telefon;Ünvan;VÖEN;Qeyd',
+      ';;;;;x',
+      'BAKI MARKETLƏRİ ASC;;',
+      'S21 Yeni Bir;;',
+      'S21 Yeni İki;;',
+    ].join('\n'),
+  );
+  await counts(dialog, '2 yeni · 1 dəyişiksiz (ötürülür) · 1 xəta');
+  expect(rows(dialog)).toEqual([
+    '2 XƏTA x — «Ad»: A party has a name',
+    '3 DƏYİŞİKSİZ BAKI MARKETLƏRİ ASC',
+    '4 YENİ S21 Yeni Bir',
+    '5 YENİ S21 Yeni İki',
+  ]);
+});
+
 test('S13-16: the English rule texts', async () => {
   await i18n.changeLanguage('en');
   onTestFinished(async () => {
@@ -173,4 +218,8 @@ test('S13-16: the English rule texts', async () => {
   expect(t('registry.importRule.NAME_LONG')).toBe('name longer than 120 characters');
   expect(t('registry.importRule.PHONE_INVALID', { value: '12' })).toBe('phone is not valid: 12');
   expect(t('registry.importRule.NAME_TAKEN')).toBe('this name belongs to another party');
+  expect(t('registry.importRule.NAME_REPEATED')).toBe('name repeated in the file');
+  expect(t('registry.importRule.NOV_INVALID', { value: 'X' })).toBe(
+    '«Type» can only be Fiziki or Hüquqi: X',
+  );
 });

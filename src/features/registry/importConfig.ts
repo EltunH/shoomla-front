@@ -64,27 +64,37 @@ export const partyImportCsv = (rows: readonly Record<string, string | number>[])
 /** The backend's name key (case and İ / I / ı folded, Z-18; mock `names.ts`). */
 const nameKey = (name: string) => name.trim().replace(/[İIı]/g, 'i').toLowerCase();
 const PHONE_TEXT = /^[+\d\s()-]+$/;
+/** The customer «Növ» values, any case and İ/I/ı (P:9491; the backend's `legalForm`, BR-28). */
+const LEGAL_FORMS = ['fiziki', 'hüquqi'];
 
 /**
  * The prototype's row rules the backend lacks (P:9485-9497, owner Q542 b, BR-76; input checks, no figure): a name of one
  * character (an empty one is the backend's own refusal), a name over 120 (Q168 a), a phone that is not digits / «+» /
  * spaces / «()-», has fewer than 5 digits or is over 20 characters, a name a party of another type of the orchard holds
- * (Z-17 b). The first broken rule, or null.
+ * (Z-17 b); in the prototype's order also a name an earlier line of the file holds (P:9487, Q610 a) and a customer
+ * «Növ» other than Fiziki / Hüquqi (P:9491, Q167 a; gate BG1b G-50). The first broken rule, or null.
  */
 export function partyImportRule(
-  { name, phone }: { name: string; phone: string },
+  { name, phone, nov = '' }: { name: string; phone: string; nov?: string },
   type: PartyType,
   parties: readonly { name: string; type: PartyType }[],
+  earlier: readonly string[] = [],
 ) {
   if (name !== '' && name.length < NAME_MIN) return { code: 'NAME_SHORT', value: name } as const;
   if (name.length > NAME_MAX) return { code: 'NAME_LONG', value: name } as const;
+  const key = nameKey(name);
+  if (name !== '' && earlier.some((other) => nameKey(other) === key)) {
+    return { code: 'NAME_REPEATED', value: name } as const;
+  }
+  if (type === 'CUSTOMER' && nov !== '' && !LEGAL_FORMS.includes(nameKey(nov))) {
+    return { code: 'NOV_INVALID', value: nov } as const;
+  }
   if (
     phone !== '' &&
     (!PHONE_TEXT.test(phone) || phone.replace(/\D/g, '').length < 5 || phone.length > PHONE_MAX)
   ) {
     return { code: 'PHONE_INVALID', value: phone } as const;
   }
-  const key = nameKey(name);
   if (name !== '' && parties.some((party) => party.type !== type && nameKey(party.name) === key)) {
     return { code: 'NAME_TAKEN', value: name } as const;
   }

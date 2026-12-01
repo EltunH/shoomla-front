@@ -698,7 +698,9 @@
       "NAME_SHORT": "name empty or too short",
       "NAME_LONG": "name longer than 120 characters",
       "PHONE_INVALID": "phone is not valid: {{value}}",
-      "NAME_TAKEN": "this name belongs to another party"
+      "NAME_TAKEN": "this name belongs to another party",
+      "NAME_REPEATED": "name repeated in the file",
+      "NOV_INVALID": "«Type» can only be Fiziki or Hüquqi: {{value}}"
     },
     "importFormat": "The file is not the template — line {{line}}",
     "importTooLarge": "The file is too large (over 100 KB) — split it and import the parts one by one",

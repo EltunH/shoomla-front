@@ -74,7 +74,8 @@ test('B-1 .. B-6, I-2 .. I-5, I-7 .. I-11, I-14: the rules, counts, badges, the 
     // The cells as typed (the backend answers no stored values).
     '6 YENİ Kiçik növ · hüquqi',
     '7 YENİ FİZİKİ böyük · FİZİKİ',
-    '8 XƏTA Cüt Ad · Şirkət — «Növ»: Növ must be Fiziki or Hüquqi',
+    // The app's words, the backend's English reason not repeated (P:9491; gate BG1b G-50).
+    '8 XƏTA Cüt Ad · Şirkət — «Növ» yalnız Fiziki və ya Hüquqi ola bilər: Şirkət',
     '9 XƏTA Uzun tel · +994 50 123 45 67 89 00 11 — telefon düzgün deyil: +994 50 123 45 67 89 00 11',
     `10 XƏTA ${`Uzun qeyd · ${'q'.repeat(201)}`.slice(0, 90)} — «Qeyd»: At most 200 characters`,
   ]);
@@ -90,19 +91,19 @@ test('B-1 .. B-6, I-2 .. I-5, I-7 .. I-11, I-14: the rules, counts, badges, the 
   expect(saveButton(dialog)).toBeDisabled();
 });
 
-test('B-4 (Q168 a): a name an earlier line holds is skipped «faylda təkrar», folded as the backend name key', async () => {
+test('B-4 (Q168 a, Q610 a): a name an earlier line holds is XƏTA «faylda təkrar ad», folded as the backend name key', async () => {
   const { dialog, paste } = await openImport();
   paste(['Ad', 'Ab', 'Ab', 'ab', 'Baki Yeni Alıcı', 'Bakı Yenı Alıcı'].join('\n'));
-  await counts(dialog, '2 yeni · 3 dəyişiksiz (ötürülür) · 0 xəta');
+  await counts(dialog, '2 yeni · 0 dəyişiksiz (ötürülür) · 3 xəta');
   expect(rows(dialog)).toEqual([
     '2 YENİ Ab',
-    '3 DƏYİŞİKSİZ Ab — faylda təkrar',
-    '4 DƏYİŞİKSİZ ab — faylda təkrar',
+    '3 XƏTA Ab — faylda təkrar ad',
+    '4 XƏTA ab — faylda təkrar ad',
     '5 YENİ Baki Yeni Alıcı',
     // Case and ı / i do not count (owner Q168 a, Z-18).
-    '6 DƏYİŞİKSİZ Bakı Yenı Alıcı — faylda təkrar',
+    '6 XƏTA Bakı Yenı Alıcı — faylda təkrar ad',
   ]);
-  await waitFor(() => expect(saveButton(dialog)).toHaveTextContent('Yaz — 2 qeyd'));
+  expect(saveButton(dialog)).toHaveTextContent('Yaz — 0 qeyd');
 });
 
 test("B-7 .. B-9 (Q160 b, Q168 a, Z-17 b): an own-type name is DƏYİŞİKSİZ, another type's XƏTA (OA13)", async () => {
