@@ -3677,3 +3677,25 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - Tövsiyəm: a (qayda ilə uyğundur; real backend-də də fayl bloklanmır) [Ehtimal]. Default: a.
   Built: a (BW8j9, 2026-12-01).
 - Cavab:
+
+## BG4 closeout (gate G-36) — 2026-12-01
+
+### Q607 - «Tamamla»: ağacla ödənən işdə «Cərgələr» anlaşılmayanda iş necə tamamlansın
+
+- Kontekst: prototip «Cərgələr» xanasında cərgə olmayan yazını («0», «0-5», «abc», «5-3x») bloklamır: xəbərdarlıq
+  göstərir («Cərgələr: «abc» anlaşılmadı» / «kvartalda N cərgə var — «0»» … «İndi təxmini: fakt × orta ≈ N ağac») və
+  işi təxminlə tamamlayır (P:14967-14978, `_cPcRng.bad` yalnız mətnə gedir, `cPcTrees` = fakt × orta; «05» 5-ci
+  cərgədir, P:14970 `+m[1]`). G-16 düzəlişi bunu bloklamışdı (gate BG4 round 2 G-36); indi app prototip kimidir:
+  xəbərdarlıq, sonra `pieceRowRanges` göndərilmədən tamamlama. Müqavilə (openapi `CompleteWorkEntryRequestDTO.
+pieceRowRanges`) bunu yalnız hədəf cərgəsi olmayan sətirdə təxminlə qəbul edir («the fact's rows × the parcel's trees
+  per row»); hədəf cərgələri olan sətirdə fakt onların hamısını saymırsa, backend 422 `3.6.5-piece-rows` qaytarır və app
+  «Cərgələr» altında «Yazılan cərgələr faktdakı N cərgəyə bərabər olmalıdır.» yazır (mock bu halı yoxlamır, tamamlayır;
+  real backend-də yoxlanmayıb). Prototip bu halı ayırmır: orada da təxmin gedir.
+- a) indiki kimi: xəbərdarlıq + `pieceRowRanges`-siz göndəriş; hədəfsiz sətir təxminlə tamamlanır (prototip), hədəfli
+  sətirdə backend-in 422-si sahə xətası olur (cərgələri düzəldin və ya ağacı əl ilə yazın);
+  b) G-16 kimi: anlaşılmayan cərgədə app göndərmir, sahə xətası verir (prototipdən fərqli);
+  c) a + backend-ə istək: hədəfli sətirdə də cərgələr yazılmayanda fakt × kvartalın orta cərgə-ağacı ilə təxmin
+  (prototipin özü kimi).
+- Tövsiyəm: a (prototipə ən yaxın, müqaviləni pozmur; c yalnız hədəfli sətirlər üçün fərq yaradırsa) [Ehtimal].
+  Default: a. Built: a (BG4 closeout, 2026-12-01).
+- Cavab:

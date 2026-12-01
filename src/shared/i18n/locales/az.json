@@ -2887,6 +2887,7 @@
       "convBad": "Cərgələr: {{why}} — yazılış: 1-2, 4-6 və ya 1-2 4-6. İndi təxmini: {{fact}} cərgə × orta {{avg}} ≈ {{trees}} ağac",
       "unclear": "«{{token}}» anlaşılmadı",
       "outside": "bu {{term}} üzrə {{rows}} cərgə var",
+      "outsideToken": "bu {{term}} üzrə {{rows}} cərgə var — «{{token}}»",
       "convExact": "{{rows}} cərgədə {{trees}} ağac (dəqiq)",
       "convRowsDiffer": " — yazılan cərgələr {{rows}}, fakt {{fact}} cərgə — yoxlayın",
       "convEstimate": "{{fact}} cərgə × orta {{avg}} ağac ≈ {{trees}} ağac (təxmini — cərgə nömrələrini yazsanız dəqiq olar)",

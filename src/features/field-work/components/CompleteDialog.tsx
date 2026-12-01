@@ -543,7 +543,14 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
     ? ''
     : rowList && 'bad' in rowList
       ? t('fieldWork.piece.convBad', {
-          why: t('fieldWork.piece.unclear', { token: rowList.bad }),
+          // A row under 1 reads the parcel's rows as the prototype (P:14970 `a<1`; gate BG4 G-36).
+          why: rowList.belowOne
+            ? t('fieldWork.piece.outsideToken', {
+                ...term,
+                rows: trees.parcelRows,
+                token: rowList.bad,
+              })
+            : t('fieldWork.piece.unclear', { token: rowList.bad }),
           fact: trees.factRows,
           avg: formatQuantity(trees.avgPerRowMilli, null),
           trees: trees.count,
@@ -724,10 +731,8 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
       issues.push(['actual', t('fieldWork.complete.actualMissing')]);
     }
     if (rowsIssue) issues.push(['actual', rowsIssue]);
-    // The rows the trees were counted on: a token that is no row or range is refused, never dropped (gate BG4 G-16).
-    if (isPiece && isTreePaid && !isNoWork && rowList && 'bad' in rowList) {
-      issues.push(['pieceRowsText', t('validation.rowSpan')]);
-    }
+    // Piece rows that name no row only warn (the trees text); the line completes with the backend's estimate, no
+    // `pieceRowRanges` (P:14967-14978; gate BG4 G-36).
     if (isObservation && !values.note.trim()) {
       issues.push(['note', t('fieldWork.complete.observationNote')]);
     }

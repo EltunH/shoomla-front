@@ -2887,6 +2887,7 @@
       "convBad": "Rows: {{why}} — write 1-2, 4-6 or 1-2 4-6. Estimate for now: {{fact}} rows × average {{avg}} ≈ {{trees}} trees",
       "unclear": "«{{token}}» not understood",
       "outside": "the {{Term}} has {{rows}} rows",
+      "outsideToken": "the {{Term}} has {{rows}} rows — «{{token}}»",
       "convExact": "{{trees}} trees in {{rows}} rows (exact)",
       "convRowsDiffer": " — {{rows}} rows entered, actual {{fact}} rows — check",
       "convEstimate": "{{fact}} rows × average {{avg}} trees ≈ {{trees}} trees (estimate — enter the row numbers for an exact count)",

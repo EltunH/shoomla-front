@@ -4,6 +4,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { toRowRanges } from '@/features/field-work/format';
 import { cancelFormSchema, planFormSchema } from '@/features/field-work/schemas';
 import { ME_SHAPE_KEY } from '@/mocks/backendMe';
 import { db } from '@/mocks/db';
@@ -86,6 +87,14 @@ describe('G-16 (openapi WorkRowRangeDTO minimum 1): a plan row 0 is the rows fie
   );
   test.each(['', '5', '1-10', '7 - 9'])('W-G16 control: plan rows «%s» pass', (typed) => {
     expect(rows.safeParse(typed).success).toBe(true);
+  });
+  // Gate BG4 G-36: a leading zero is the row itself (P:14056-14057 `+m[1]`, then `a>=1`).
+  test.each([
+    ['05', [{ fromRow: 5, toRow: 5 }]],
+    ['03-07', [{ fromRow: 3, toRow: 7 }]],
+  ])('W-G36 plan rows «%s» pass and send %j', (typed, ranges) => {
+    expect(rows.safeParse(typed).success).toBe(true);
+    expect(toRowRanges(typed)).toEqual(ranges);
   });
 });
 

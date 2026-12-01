@@ -436,22 +436,47 @@ test('G3-3: piece CREW on a tree-paid line: rows «1-30» and a hand count go fl
   expect(bodies[0]).not.toHaveProperty('pieceSplit');
 });
 
-// Gate BG4 G-16 (openapi `WorkRowRangeDTO` minimum 1): a row 0 is the field error under «Cərgələr», nothing is sent.
-test.each(['0', '0-5'])(
-  'W-G16: piece rows «%s» on a tree-paid line: the rows field error, no POST',
-  async (typed) => {
+// Gate BG4 G-36 (P:14967-14978): piece rows that name no row only warn; the line completes with the estimate (no
+// `pieceRowRanges`, openapi «Left out: … the fact's rows × the parcel's trees per row»). A row below 1 reads
+// «kvartalda N cərgə var» (P:14970 `a<1`), any other token «… anlaşılmadı».
+test.each([
+  ['0', /^Cərgələr: bu kvartal üzrə \d+ cərgə var — «0» — /],
+  ['0-5', /^Cərgələr: bu kvartal üzrə \d+ cərgə var — «0-5» — /],
+  ['abc', /^Cərgələr: «abc» anlaşılmadı — /],
+  ['5-3x', /^Cərgələr: «5-3x» anlaşılmadı — /],
+])(
+  'W-G36: piece rows «%s» on a tree-paid line: the warning, then one POST with the estimate (no ranges)',
+  async (typed, warning) => {
     const bodies = completeBodies();
     const { user } = await openJournal();
     const dialog = await openComplete(user, 'Sİ-015');
     await user.type(within(dialog).getByLabelText(t('fieldWork.complete.actual')), '30');
     const rows = within(dialog).getByLabelText(t('fieldWork.piece.rows'), { exact: false });
     await user.type(rows, typed);
+    expect(await within(dialog).findByText(warning)).toBeInTheDocument();
     await wageStep(user, dialog);
     await submit(user, dialog);
-    expect(await within(dialog).findByText(t('validation.rowSpan'))).toBeInTheDocument();
-    expect(bodies).toHaveLength(0);
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    expect(bodies[0]).toMatchObject({ actualMilli: 30_000 });
+    expect(bodies[0]).not.toHaveProperty('pieceRowRanges');
+    expect(within(dialog).queryByText(t('validation.rowSpan'))).toBeNull();
   },
 );
+
+test('W-G36: piece rows «01-30» read row 1 (P:14970 `+m[1]`): one POST with {1, 30}', async () => {
+  const bodies = completeBodies();
+  const { user } = await openJournal();
+  const dialog = await openComplete(user, 'Sİ-015');
+  await user.type(within(dialog).getByLabelText(t('fieldWork.complete.actual')), '30');
+  await user.type(
+    within(dialog).getByLabelText(t('fieldWork.piece.rows'), { exact: false }),
+    '01-30',
+  );
+  await wageStep(user, dialog);
+  await submit(user, dialog);
+  await waitFor(() => expect(bodies).toHaveLength(1));
+  expect(bodies[0]).toMatchObject({ pieceRowRanges: [{ fromRow: 1, toRow: 30 }] });
+});
 
 test('G3-4: piece EACH: each worker a `pieceSplit` line (label, quantityMilli), no hand count', async () => {
   const bodies = completeBodies();

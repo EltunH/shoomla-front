@@ -108,11 +108,12 @@ export function toRowRanges(value: string): { fromRow: number; toRow: number }[]
 
 /**
  * «1-2 4-6, 8-12» -> row ranges (prototype P:14785: comma, space or semicolon between, spaces around «-»); the first
- * token that is not a row or a range comes back as `bad`; '' -> null.
+ * token that is not a row or a range comes back as `bad`, with `belowOne` when it is a row under 1 (P:14970 `a<1`,
+ * «05» is row 5); '' -> null.
  */
 export function parseRowList(
   value: string,
-): { ranges: { fromRow: number; toRow: number }[] } | { bad: string } | null {
+): { ranges: { fromRow: number; toRow: number }[] } | { bad: string; belowOne: boolean } | null {
   const parts = value
     .replace(/\s*[-–]\s*/g, '-')
     .split(/[\s,;]+/)
@@ -120,10 +121,11 @@ export function parseRowList(
   if (parts.length === 0) return null;
   const ranges: { fromRow: number; toRow: number }[] = [];
   for (const part of parts) {
-    // Rows start at 1 (openapi `WorkRowRangeDTO` minimum 1; gate BG4 G-16).
-    const match = /^([1-9]\d*)(?:-([1-9]\d*))?$/.exec(part);
-    if (!match) return { bad: part };
+    const match = /^(\d+)(?:-(\d+))?$/.exec(part);
+    if (!match) return { bad: part, belowOne: false };
     const [from, to] = [Number(match[1]), Number(match[2] ?? match[1])];
+    // Rows start at 1 (openapi `WorkRowRangeDTO` minimum 1; gate BG4 G-16, G-36).
+    if (Math.min(from, to) < 1) return { bad: part, belowOne: true };
     ranges.push({ fromRow: Math.min(from, to), toRow: Math.max(from, to) });
   }
   return { ranges };
