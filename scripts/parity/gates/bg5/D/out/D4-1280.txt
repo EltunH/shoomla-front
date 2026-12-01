@@ -1,0 +1,32 @@
+(lock wait 183 s)
+menecer: {"url":"/materials","taraTab":1,"receiptBtn":1,"receiptBtnDisabled":false,"countBtn":1,"mainText":"Materiallar & Anbar 3 vəziyyətli material inventarı: sahədə / anbarda / yararsız İmport İxrac Yeni tara qəbzi Anbar Tara Sayım Tara növü Hərəkət yalnız qəbzlə (","formText":"Tara qəbzi hərəkət yalnız qəbzlə — balansı sistem törədir Qəbz növü Çeşidləməyə / kənara göndərmə Geri qayıtma Satışla çıxış (alıcıya) Yeni tara alışı Onlarda qaldı / satıldı İtki / zədə Bağlar arası ","kinds":{"gonder":{"deposit":0,"switches":0,"labels":[]},"satis":{"deposit":0,"switches":0,"labels":[]},"qayit":{"deposit":0,"switches":0,"labels":[]},"qaldi":{"deposit":0,"switches":0,"labels":[]},"alis":{"deposit":0,"switches":0,"labels":[]}},"financeUrl":"/finance","newIncome":0}
+menecer /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+menecer console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+muhasib: {"url":"/materials","taraTab":1,"receiptBtn":0,"receiptBtnDisabled":null,"countBtn":0,"mainText":"Materiallar & Anbar 3 vəziyyətli material inventarı: sahədə / anbarda / yararsız İxrac Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişikli","financeUrl":"/finance","newIncome":1,"residual":["Qalıq dəyəri: 9 ₼. Qalıq dəyəri amortizasiya ilə mayaya düşür — ayrıca xərc yazılmır, kassaya toxunmur."]}
+muhasib /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+muhasib console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+operator: {"url":"/materials","taraTab":1,"receiptBtn":0,"receiptBtnDisabled":null,"countBtn":0,"mainText":"Materiallar & Anbar 3 vəziyyətli material inventarı: sahədə / anbarda / yararsız İxrac Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişikli","financeUrl":"/field-work","newIncome":0}
+operator /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED","403 GET /v1/materials/catalog FORBIDDEN_SCOPE"]
+operator console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 403 (Forbidden)"]
+baxis: {"url":"/materials","taraTab":1,"receiptBtn":0,"receiptBtnDisabled":null,"countBtn":0,"mainText":"Materiallar & Anbar 3 vəziyyətli material inventarı: sahədə / anbarda / yararsız İxrac Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişikli","financeUrl":"/finance","newIncome":0}
+baxis /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+baxis console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+aqronom: {"url":"/orchards","taraTab":0,"financeUrl":"/orchards","newIncome":0}
+aqronom /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+aqronom console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+teskilat: {"url":"/materials","taraTab":1,"receiptBtn":1,"receiptBtnDisabled":false,"countBtn":1,"mainText":"Materiallar & Anbar 3 vəziyyətli material inventarı: sahədə / anbarda / yararsız İmport İxrac Yeni tara qəbzi Anbar Tara Sayım Tara növü Hərəkət yalnız qəbzlə (","failed":"TimeoutError: locator.innerText: Timeout 30000ms exceeded."}
+teskilat /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED","403 GET /v1/tara-moves FORBIDDEN_SCOPE"]
+teskilat console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 403 (Forbidden)"]
+bos: {"url":"/materials","taraTab":1,"receiptBtn":1,"receiptBtnDisabled":false,"countBtn":1,"mainText":"Materiallar & Anbar 3 vəziyyətli material inventarı: sahədə / anbarda / yararsız İmport İxrac Yeni tara qəbzi Anbar Tara Sayım Tara növü Hərəkət yalnız qəbzlə (","failed":"TimeoutError: locator.innerText: Timeout 30000ms exceeded."}
+bos /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED","403 GET /v1/tara-moves FORBIDDEN_SCOPE"]
+bos console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 403 (Forbidden)"]
+sezon: {"url":"/materials","taraTab":1,"receiptBtn":1,"receiptBtnDisabled":false,"countBtn":1,"mainText":"Materiallar & Anbar 3 vəziyyətli material inventarı: sahədə / anbarda / yararsız İmport İxrac Yeni tara qəbzi Anbar Tara Sayım Tara növü Hərəkət yalnız qəbzlə (","failed":"TimeoutError: locator.innerText: Timeout 30000ms exceeded."}
+sezon /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+sezon console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+yeni: {"url":"/materials","taraTab":1,"receiptBtn":1,"receiptBtnDisabled":false,"countBtn":1,"mainText":"Materiallar & Anbar 3 vəziyyətli material inventarı: sahədə / anbarda / yararsız İmport İxrac Yeni tara qəbzi Anbar Tara Sayım Tara növü Hərəkət yalnız qəbzlə (","failed":"TimeoutError: locator.innerText: Timeout 30000ms exceeded."}
+yeni /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+yeni console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+RELOAD (run void): http://localhost:5173/finance
+en lines: ["Residual value: 9 ₼. Its residual value reaches the cost price through depreciation — no separate expense is written, the cash is not touched.","«Returns» → an ordinary dispatch (expected back). «Does not return» (export crate) → the tara leaves with the sale; its residual value reaches the cost price through depreciation, no expense record is written and the cash is not touched."]
+en /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+en console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

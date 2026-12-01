@@ -1,0 +1,91 @@
+(lock wait 338 s)
+open /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+open console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+H2-15 after 500: {"open":true,"toasts":["!","Xəta baş verdi. Yenidən cəhd edin.","×"],"rows":["Karbamid Quba Bağı anbarı · 50 kq ₼/kq","Parsinka (stolba) Quba Bağı anbarı · 1465 əd ₼/əd"]}
+H2-15 resend toasts: ["!","Xəta baş verdi. Yenidən cəhd edin.","×","✓","1 qeydə qiymət verildi","×"]
+H2-15 POSTs: ["{\"clientUuid\":\"e12e3d1b-f11c-4623-852f-53a252626916\",\"farmId\":\"f1\",\"items\":[{\"batchId\":\"bt-4\",\"unitPrice\":300}]}","{\"clientUuid\":\"e12e3d1b-f11c-4623-852f-53a252626916\",\"farmId\":\"f1\",\"items\":[{\"batchId\":\"bt-4\",\"unitPrice\":300}]}"]
+H2-15 /v1>=400: []
+H2-15 console errors: []
+Q46 retro toasts: ["✓","Alış yazıldı — MA-010","×"]
+Q46 Tros system: 2 metr
+Q46 count toasts: ["✓","Əskik yazıldı — anbar azaldı, Ziyan jurnalına düşdü","×"]
+Q46 rows: ["Parsinka (stolba) Quba Bağı anbarı · 1465 əd ₼/əd","Tros Quba Bağı anbarı · 0 metr — tam sərf olunub ₼/metr"]
+Q46 labels: ["Parsinka (stolba) (MA-004) — qiymət, ₼","Tros (MA-010) — qiymət, ₼"]
+Q46 price spent toasts: ["✓","1 qeydə qiymət verildi","×"]
+Q46 writes: ["{\"clientUuid\":\"c0eca85a-45e1-4507-acee-c78dba3c7d54\",\"farmId\":\"f1\",\"items\":[{\"batchId\":\"bt-10\",\"unitPrice\":400}]}"]
+Q46 /v1>=400: []
+Q46 console errors: []
+IMP box: 280,256 720x388
+IMP text: İmport — Anbar ilkin qalığı — «köhnə qeyd» kimi CSV faylı seçin və ya Excel-dən sütunları kopyalayıb yapışdırın; yazmazdan əvvəl hamısı yoxlanır Nümunə şablon (CSV) İlk sətir başlıqdır Hələ data yoxdur — yapışdırın və ya fayl seçin. Sütun sırası sərbəstdir: başlıqlara görə avto tanınır, «Nümunə şablon» düyməsi hazır CSV verir. Bağla Yaz — 0 qeyd
+IMP template: {"name":"import-sablon-anb.csv","text":"\"﻿Material;Miqdar;Qiymət (₼/vahid);Qeyd\\n\""}
+IMP paste «""»: {"counts":"","rows":[],"save":"Yaz — 0 qeyd disabled","other":"Nümunə şablon (CSV) | Hələ data yoxdur — yapışdırın və ya fayl seçin. Sütun sırası sərbəstdir: başlıqlara görə avto tanınır, «Nümunə şablon» düyməsi hazır CSV verir."}
+IMP paste «""» writes: []
+IMP paste «""» stub: []
+IMP paste «"   "»: {"counts":"","rows":[],"save":"Yaz — 0 qeyd disabled","other":"Nümunə şablon (CSV) | Hələ data yoxdur — yapışdırın və ya fayl seçin. Sütun sırası sərbəstdir: başlıqlara görə avto tanınır, «Nümunə şablon» düyməsi hazır CSV verir."}
+IMP paste «"   "» writes: []
+IMP paste «"   "» stub: []
+IMP paste «"\n\n"»: {"counts":"","rows":[],"save":"Yaz — 0 qeyd disabled","other":"Nümunə şablon (CSV) | Hələ data yoxdur — yapışdırın və ya fayl seçin. Sütun sırası sərbəstdir: başlıqlara görə avto tanınır, «Nümunə şablon» düyməsi hazır CSV verir."}
+IMP paste «"\n\n"» writes: []
+IMP paste «"\n\n"» stub: []
+IMP after Escape open: false
+IMP after outside click open: false
+IMP open /v1>=400: []
+IMP open console errors: []
+H3-10 mock dry run: {"counts":"4 yeni · 0 dəyişiksiz (ötürülür) · 0 xəta","rows":["2 YENİ Parsinka (stolba) · 10 · 7 · a; b","3 YENİ Anker · 3.5 · 0.81 · qeyd x","4 YENİ Tros · 1000","6 YENİ Karbamid · 2.5 · 1.23"],"save":"Yaz — 4 qeyd enabled","other":"Nümunə şablon (CSV)"}
+H3-10 mock dry run writes: ["{\"farmId\":\"f1\",\"csv\":\"Material;Miqdar;Qiymət (₼/vahid);Qeyd\\nParsinka (stolba);10;7;\\\"a; b\\\"\\nAnker;3,5;0,81;qeyd x\\nTros;1000;;\\nKarbamid;2,5;1,23;\",\"dryRun\":true}"]
+H3-10 mock dry run stub: []
+H3-10 /v1>=400: []
+H3-10 console errors: []
+H3-12 mock: {"counts":"2 yeni · 1 dəyişiksiz (ötürülür) · 0 xəta","rows":["2 YENİ Anker · 2 · 1","3 DƏYİŞİKSİZ Anker · 2 · 1 — faylda təkrar","4 YENİ anker · 5 · 1"],"save":"Yaz — 2 qeyd enabled","other":"Nümunə şablon (CSV)"}
+H3-12 mock writes: ["{\"farmId\":\"f1\",\"csv\":\"Material;Miqdar;Qiymət (₼/vahid);Qeyd\\nAnker;2;1;\\nAnker;2;1;\\nanker;5;1;\",\"dryRun\":true}"]
+H3-12 mock stub: []
+H3-12 /v1>=400: []
+H3-12 console errors: []
+H3-13 mock: {"counts":"1 yeni · 0 dəyişiksiz (ötürülür) · 6 xəta","rows":["2 XƏTA Yoxdur · 5 — material kataloqda yoxdur: «Yoxdur» — əvvəl Reyestr → Materiallar","3 XƏTA Anker · abc — «Miqdar» rəqəm deyil","4 XƏTA Anker · 0 — miqdar 0-dan böyük olmalıdır","5 XƏTA Tros · 2 · 1.5.0 — «Qiymət (₼/vahid)» rəqəm deyil","6 XƏTA 5 — material adı boşdur","7 YENİ Anker · 2 · 0","8 XƏTA Anker · -2 — «Miqdar» rəqəm deyil"],"save":"Yaz — 0 qeyd disabled","other":"Nümunə şablon (CSV) | — miqdar 0-dan böyük olmalıdır"}
+H3-13 mock writes: ["{\"farmId\":\"f1\",\"csv\":\"Material;Miqdar;Qiymət (₼/vahid);Qeyd\\nYoxdur;5;;\\nAnker;abc;;\\nAnker;0;;\\nTros;2;1.5.0;\\n;5;;\\nAnker;2;0;\\nAnker;-2;;\",\"dryRun\":true}"]
+H3-13 mock stub: []
+H3-13 /v1>=400: ["422 POST /v1/imports/opening-stock VALIDATION IM-rows"]
+H3-13 console errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
+H3-11 EXISTS: {"counts":"2 yeni · 1 dəyişiksiz (ötürülür) · 0 xəta","rows":["2 YENİ Anker · 2 · 1","3 DƏYİŞİKSİZ Tros · 3","4 YENİ Parsinka (stolba) · 4 · 7"],"save":"Yaz — 2 qeyd enabled","other":"Nümunə şablon (CSV)"}
+H3-11 EXISTS writes: []
+H3-11 EXISTS stub: ["POST /v1/imports/opening-stock -> 200 {\"farmId\":\"f1\",\"csv\":\"Material;Miqdar;Qiymət (₼/vahid);Qeyd\\nAnker;2;1;\\nTros;3;;\\nParsinka (stolba);4;7;\",\"dryRun\":true}"]
+H3-11 EXISTS /v1>=400: []
+H3-11 EXISTS console errors: []
+H3-13 IM-rows: {"counts":"0 yeni · 0 dəyişiksiz (ötürülür) · 3 xəta","rows":["2 XƏTA Anker · 2 · 1 — material kataloqda yoxdur: «Anker» — əvvəl Reyestr → Materiallar","3 XƏTA Tros · 3 — miqdar 0-dan böyük olmalıdır","4 XƏTA Parsinka (stolba) · 4 · 7 — bu qiymətlə miqdarın dəyəri 1 qəpikdən azdır və ya çox böyükdür; qeyd 200 simvoldan uzundur"],"save":"Yaz — 0 qeyd disabled","other":"Nümunə şablon (CSV) | — miqdar 0-dan böyük olmalıdır | — bu qiymətlə miqdarın dəyəri 1 qəpikdən azdır və ya çox böyükdür; qeyd 200 simvoldan uzundur"}
+H3-13 IM-rows writes: []
+H3-13 IM-rows stub: ["POST /v1/imports/opening-stock -> 422 {\"farmId\":\"f1\",\"csv\":\"Material;Miqdar;Qiymət (₼/vahid);Qeyd\\nAnker;2;1;\\nTros;3;;\\nParsinka (stolba);4;7;\",\"dryRun\":true}"]
+H3-13 IM-rows /v1>=400: []
+H3-13 IM-rows console errors: []
+H3-14 LOCKED: {"counts":"0 yeni · 0 dəyişiksiz (ötürülür) · 3 xəta","rows":["2 XƏTA Anker · 2 · 1 — bu günün tarixi bağlı dövrdədir","3 XƏTA Tros · 3 — bu günün tarixi bağlı dövrdədir","4 XƏTA Parsinka (stolba) · 4 · 7 — bu günün tarixi bağlı dövrdədir"],"save":"Yaz — 0 qeyd disabled","other":"Nümunə şablon (CSV)"}
+H3-14 LOCKED writes: []
+H3-14 LOCKED stub: ["POST /v1/imports/opening-stock -> 423 {\"farmId\":\"f1\",\"csv\":\"Material;Miqdar;Qiymət (₼/vahid);Qeyd\\nAnker;2;1;\\nTros;3;;\\nParsinka (stolba);4;7;\",\"dryRun\":true}"]
+H3-14 LOCKED /v1>=400: []
+H3-14 LOCKED console errors: []
+IM-format: {"counts":"","rows":[],"save":"Yaz — 0 qeyd disabled","other":"Nümunə şablon (CSV) | Yoxlama alınmadı: Fayl şablona uyğun deyil — sətir 1"}
+IM-format writes: []
+IM-format stub: ["POST /v1/imports/opening-stock -> 422 {\"farmId\":\"f1\",\"csv\":\"Material;Miqdar;Qiymət (₼/vahid);Qeyd\\nAnker;2;1;\\nTros;3;;\\nParsinka (stolba);4;7;\",\"dryRun\":true}"]
+IM-format /v1>=400: []
+IM-format console errors: []
+422 csv: {"counts":"","rows":[],"save":"Yaz — 0 qeyd disabled","other":"Nümunə şablon (CSV) | Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin"}
+422 csv writes: []
+422 csv stub: ["POST /v1/imports/opening-stock -> 422 {\"farmId\":\"f1\",\"csv\":\"Material;Miqdar;Qiymət (₼/vahid);Qeyd\\nAnker;2;1;\\nTros;3;;\\nParsinka (stolba);4;7;\",\"dryRun\":true}"]
+422 csv /v1>=400: []
+422 csv console errors: []
+dry 500: {"counts":"","rows":[],"save":"Yaz — 0 qeyd disabled","other":"Nümunə şablon (CSV) | Yoxlama alınmadı: Xəta baş verdi. Yenidən cəhd edin."}
+dry 500 writes: []
+dry 500 stub: ["POST /v1/imports/opening-stock -> 500 {\"farmId\":\"f1\",\"csv\":\"Material;Miqdar;Qiymət (₼/vahid);Qeyd\\nAnker;2;1;\\nTros;3;;\\nParsinka (stolba);4;7;\",\"dryRun\":true}"]
+dry 500 /v1>=400: []
+dry 500 console errors: []
+dry 403 FAILED: Error: locator.count: Target crashed 
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.waitForTimeout: Page crashed
+    at wait (C:\Users\user\Desktop\Shoomla Front\scripts\parity\gates\bg2\lib.mjs:12:40)
+    at step (C:\Users\user\Desktop\Shoomla Front\scripts\parity\gates\bg5\B\import.mjs:17:11)
+    at async file:///C:/Users/user/Desktop/Shoomla%20Front/scripts/parity/gates/bg5/B/import.mjs:181:3 {
+  log: []
+}
+
+Node.js v24.22.0

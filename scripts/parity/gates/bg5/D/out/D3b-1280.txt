@@ -1,0 +1,12 @@
+(lock wait 18 s)
+S7-3 no residualValueQepik (count 7) 1.5 s: ["Qalıq dəyəri: —. Qalıq dəyəri amortizasiya ilə mayaya düşür — ayrıca xərc yazılmır, kassaya toxunmur."]
+S7-5 sent 1234 (count 8) 1.5 s: ["Qalıq dəyəri: 12,34 ₼. Qalıq dəyəri amortizasiya ilə mayaya düşür — ayrıca xərc yazılmır, kassaya toxunmur."]
+S7-6 sent 0 (count 9) 1.5 s: ["Qalıq dəyəri: 0 ₼. Qalıq dəyəri amortizasiya ilə mayaya düşür — ayrıca xərc yazılmır, kassaya toxunmur."]
+S7-8 hasPrice false (count 10) 1.5 s: ["Kataloqda qiymət yoxdur — maya sətri yazılmayacaq; növə qiymət verin."]
+S7-4 500 (count 11) 1.5 s: []
+500 drawer text at 1.5 s: Yeni gəlir Nağd satış kassaya düşür; nisyə satış müştəri borcunu yaradır Bağ Quba Bağı Şamaxı Bağı Tarix * Gəlir növü Məhsul satışı Xidmət / Digər gəlir Məhsul & sort * — bağın əkmə qeydlərindən Miqdar (kq) * Qiymət (₼/kq) * Məbləğ — Satış növü Yerli İxrac Müştəri * — Reyestrdən Ödəniş Ödənildi Nisyə (borc) Köhnə qeyd Kassa — bağa bağlıdır Quba Bağı kassası · qalıq — Göndərmə xatırlatması (gün) — 
+500 at 8.5 s: []
+500 save button: true
+stub off, count 3: ["Qalıq dəyəri: 9 ₼. Qalıq dəyəri amortizasiya ilə mayaya düşür — ayrıca xərc yazılmır, kassaya toxunmur."]
+end /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+end console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

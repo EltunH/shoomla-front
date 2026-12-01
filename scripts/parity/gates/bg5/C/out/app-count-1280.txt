@@ -1,0 +1,57 @@
+(lock wait 366 s)
+C-1 Sayım: 1043,154 87x35 bg rgb(255, 255, 255) color rgb(51, 65, 85) 12.5px/600 pad 9px 14px rad 9px cursor pointer
+C-1 Tara növü: 1140,154 110x35 bg rgb(255, 255, 255) color rgb(51, 65, 85) 12.5px/600 pad 9px 14px rad 9px cursor pointer
+C-1 overflow: 0
+C-2 card: 200,246 880x407
+C-2 text: ["Tara sayımı","Cari cəmi yazın — fərqi sistem tapır («cəm yaz» prinsipi)","Yer","Quba Bağı","Şamaxı Bağı","Aaf Meyvə MMC","AgroKimya MMC","Araz Market ASC","Bakı Marketləri ASC","Box Pak MMC","Yara Azerbaijan","Tara növü","Plastik yeşik","Taxta palet"]
+C-3 Yer options: ["Quba Bağı","Şamaxı Bağı","Aaf Meyvə MMC","AgroKimya MMC","Araz Market ASC","Bakı Marketləri ASC","Box Pak MMC","Yara Azerbaijan"]
+C-4 type options: ["Plastik yeşik","Taxta palet","Bim"]
+C-5 initial: {"system":"43 ədəd","diff":"Faktı yazın — fərqi sistem tapacaq | rgb(248, 250, 252) rgb(100, 116, 139)","save":"disabled rgb(203, 213, 225)","reason":0}
+C-12 open after Escape: 1
+C-12 open after outside click: 1
+open /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+open console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+C-5 Bim system: 630
+C-7 total «»: {"system":"630 ədəd","diff":"Faktı yazın — fərqi sistem tapacaq | rgb(248, 250, 252) rgb(100, 116, 139)","save":"disabled rgb(203, 213, 225)","reason":0}
+C-7 total «630»: {"system":"630 ədəd","diff":"Fərq yoxdur ✓ | rgb(240, 253, 244) rgb(21, 128, 61)","save":"enabled rgb(22, 163, 74)","reason":0}
+C-7 total «630.004»: {"system":"630 ədəd","diff":"Fərq yoxdur ✓ | rgb(240, 253, 244) rgb(21, 128, 61)","save":"enabled rgb(22, 163, 74)","reason":0}
+C-7 total «625»: {"system":"630 ədəd","diff":"Fərq: -5 ədəd — ƏSKİK ziyan jurnalına düşəcək | rgb(254, 242, 242) rgb(220, 38, 38)","save":"disabled rgb(203, 213, 225)","reason":1}
+C-7 total «635»: {"system":"630 ədəd","diff":"Fərq: +5 ədəd — ARTIQ balansa əlavə olunacaq | rgb(255, 251, 235) rgb(180, 83, 9)","save":"disabled rgb(203, 213, 225)","reason":1}
+C-7 total «-1»: {"system":"630 ədəd","diff":"Fərq: -630 ədəd — ƏSKİK ziyan jurnalına düşəcək | rgb(254, 242, 242) rgb(220, 38, 38)","save":"disabled rgb(203, 213, 225)","reason":1}
+C-7 total «1.5»: {"system":"630 ədəd","diff":"Fərq: -628.5 ədəd — ƏSKİK ziyan jurnalına düşəcək | rgb(254, 242, 242) rgb(220, 38, 38)","save":"disabled rgb(203, 213, 225)","reason":1}
+C-7 total «0»: {"system":"630 ədəd","diff":"Fərq: -630 ədəd — ƏSKİK ziyan jurnalına düşəcək | rgb(254, 242, 242) rgb(220, 38, 38)","save":"disabled rgb(203, 213, 225)","reason":1}
+C-7 total « »: {"system":"630 ədəd","diff":"Faktı yazın — fərqi sistem tapacaq | rgb(248, 250, 252) rgb(100, 116, 139)","save":"disabled rgb(203, 213, 225)","reason":0}
+C-8 reason «»: disabled rgb(203, 213, 225)
+C-8 reason «   »: disabled rgb(203, 213, 225)
+C-8 reason «ab»: disabled rgb(203, 213, 225)
+C-8 reason « ab »: disabled rgb(203, 213, 225)
+C-8 reason «abc»: enabled rgb(22, 163, 74)
+C-10 card with diff: 200,213 880x474
+C-4 party Aaf Meyvə MMC: {"system":"5 ədəd","diff":"Fərq: +623 ədəd — ARTIQ balansa əlavə olunacaq | rgb(255, 251, 235) rgb(180, 83, 9)","save":"enabled rgb(22, 163, 74)","reason":1,"type":"Bim","types":["Plastik yeşik","Taxta palet","Bim"]}
+C-4 Şamaxı (was Bim): {"system":"5 ədəd","diff":"Fərq: +623 ədəd — ARTIQ balansa əlavə olunacaq | rgb(255, 251, 235) rgb(180, 83, 9)","save":"enabled rgb(22, 163, 74)","reason":1,"type":"Bim","types":["Plastik yeşik","Bim"]}
+C-4 requests: ["POST /v1/tara/counts/preview","POST /v1/tara/counts/preview","POST /v1/tara/counts/preview"]
+C-12 after İmtina: 0
+edges /v1>=400: []
+edges console errors: []
+C-11 toasts: ["!","Fərq yoxdur — qəbz yazılmadı.","×"]
+C-11 toast kind: ["alert"]
+C-11 open: 0
+C-11 writes: []
+C-11 slow save, busy, double click FAILED: TimeoutError: locator.evaluate: Timeout 30000ms exceeded.
+C-11 500 toasts: ["✓","Sayım yazıldı — fərq -1 · ziyana düşdü","×"]
+C-11 failure 500 FAILED: TimeoutError: locator.innerText: Timeout 30000ms exceeded.
+C-11 422 toasts: ["✓","Sayım yazıldı — fərq -1 · ziyana düşdü","×"]
+C-11 failure 422 FAILED: TimeoutError: locator.innerText: Timeout 30000ms exceeded.
+C-11 423 toasts: ["✓","Sayım yazıldı — fərq -1 · ziyana düşdü","×"]
+C-11 failure 423 FAILED: TimeoutError: locator.innerText: Timeout 30000ms exceeded.
+Q545 initial: {"system":"43 ədəd","diff":"Faktı yazın — fərqi sistem tapacaq | rgb(248, 250, 252) rgb(100, 116, 139)","save":"disabled rgb(203, 213, 225)","reason":0}
+Q545 Yer options: ["Quba Bağı","Şamaxı Bağı","Aaf Meyvə MMC","AgroKimya MMC","Araz Market ASC","Bakı Marketləri ASC","Box Pak MMC","Yara Azerbaijan"]
+Q545 total 3: {"system":"43 ədəd","diff":"Fərq: -40 ədəd — ƏSKİK ziyan jurnalına düşəcək | rgb(254, 242, 242) rgb(220, 38, 38)","save":"disabled rgb(203, 213, 225)","reason":1}
+Q545 /v1>=400: []
+Q545 console errors: []
+C-1 all farms Sayım: 0
+all overflow: 0
+C-1 yeni toasts: ["!","Əvvəl tara növü əlavə edin — «+ Tara növü».","×"]
+C-1 yeni dialog: 0
+yeni /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+yeni console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

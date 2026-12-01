@@ -1,0 +1,21 @@
+(lock wait 98 s)
+teskilat: {"switcher":"Sezon Bağı","sections":["Tara növləri · Sezon Bağı Hər bağın öz növü və qiyməti — qiymət itki/maya hesabına gedir N","Tara növləri · Sezon Bağı","Qəbz jurnalı Silinmir — düzəliş əks qəbzlə (kağız-dəftər prinsipi) Növ — hamısı Alış Satış","Qəbz jurnalı"],"alerts":["Məlumat yüklənmədi Bu əməliyyat üçün icazəniz yoxdur. Yenidən cəhd et"],"Yeni tara qəbzi":{"toasts":["! Əvvəl tara növü əlavə edin — «+ Tara növü». ×"],"dialogs":0,"dialogText":null},"Sayım":{"toasts":["! Əvvəl tara növü əlavə edin — «+ Tara növü». ×","! Əvvəl tara növü əlavə edin — «+ Tara növü». ×"],"dialogs":0,"dialogText":null}}
+teskilat >=400 urls: ["403 GET /v1/tara-moves?farmId=f4&page=1&limit=30"]
+teskilat /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED","403 GET /v1/tara-moves FORBIDDEN_SCOPE"]
+teskilat console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 403 (Forbidden)"]
+bos: {"switcher":"Test Bağı","sections":["Tara növləri · Test Bağı Hər bağın öz növü və qiyməti — qiymət itki/maya hesabına gedir Nö","Tara növləri · Test Bağı","Qəbz jurnalı Silinmir — düzəliş əks qəbzlə (kağız-dəftər prinsipi) Növ — hamısı Alış Satış","Qəbz jurnalı"],"alerts":["Məlumat yüklənmədi Bu əməliyyat üçün icazəniz yoxdur. Yenidən cəhd et"],"Yeni tara qəbzi":{"toasts":["! Əvvəl tara növü əlavə edin — «+ Tara növü». ×"],"dialogs":0,"dialogText":null},"Sayım":{"toasts":["! Əvvəl tara növü əlavə edin — «+ Tara növü». ×","! Əvvəl tara növü əlavə edin — «+ Tara növü». ×"],"dialogs":0,"dialogText":null}}
+bos >=400 urls: ["403 GET /v1/tara-moves?farmId=f3&page=1&limit=30"]
+bos /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED","403 GET /v1/tara-moves FORBIDDEN_SCOPE"]
+bos console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 403 (Forbidden)"]
+sezon: {"switcher":"Sezon Bağı","sections":["Tara növləri · Sezon Bağı Hər bağın öz növü və qiyməti — qiymət itki/maya hesabına gedir N","Tara növləri · Sezon Bağı","Qəbz jurnalı Silinmir — düzəliş əks qəbzlə (kağız-dəftər prinsipi) 0 / 0 qəbz Növ — hamısı","Qəbz jurnalı"],"alerts":[],"Yeni tara qəbzi":{"toasts":["! Əvvəl tara növü əlavə edin — «+ Tara növü». ×"],"dialogs":0,"dialogText":null},"Sayım":{"toasts":["! Əvvəl tara növü əlavə edin — «+ Tara növü». ×","! Əvvəl tara növü əlavə edin — «+ Tara növü». ×"],"dialogs":0,"dialogText":null}}
+sezon >=400 urls: []
+sezon /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+sezon console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+sezon / Sezon Bağı: {"switcher":"Sezon Bağı","sections":["Tara növləri · Sezon Bağı Hər bağın öz növü və qiyməti — qiymət itki/maya hesabına gedir N","Tara növləri · Sezon Bağı","Qəbz jurnalı Silinmir — düzəliş əks qəbzlə (kağız-dəftər prinsipi) 0 / 0 qəbz Növ — hamısı","Qəbz jurnalı"],"alerts":[],"Yeni tara qəbzi":{"toasts":["! Əvvəl tara növü əlavə edin — «+ Tara növü». ×"],"dialogs":0,"dialogText":null},"Sayım":{"toasts":["! Əvvəl tara növü əlavə edin — «+ Tara növü». ×","! Əvvəl tara növü əlavə edin — «+ Tara növü». ×"],"dialogs":0,"dialogText":null}}
+sezon >=400 urls: []
+sezon /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+sezon console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+yeni: {"switcher":"Test Bağı","sections":["Tara növləri · Test Bağı Hər bağın öz növü və qiyməti — qiymət itki/maya hesabına gedir Nö","Tara növləri · Test Bağı","Qəbz jurnalı Silinmir — düzəliş əks qəbzlə (kağız-dəftər prinsipi) 0 / 0 qəbz Növ — hamısı","Qəbz jurnalı"],"alerts":[],"Yeni tara qəbzi":{"toasts":["! Əvvəl tara növü əlavə edin — «+ Tara növü». ×"],"dialogs":0,"dialogText":null},"Sayım":{"toasts":["! Əvvəl tara növü əlavə edin — «+ Tara növü». ×","! Əvvəl tara növü əlavə edin — «+ Tara növü». ×"],"dialogs":0,"dialogText":null}}
+yeni >=400 urls: []
+yeni /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+yeni console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

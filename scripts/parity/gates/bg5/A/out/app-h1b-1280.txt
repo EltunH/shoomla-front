@@ -1,0 +1,102 @@
+(lock wait 179 s)
+== H1-2 all teskilat@shoomla.az mode=- @1280
+switcher: Bütün bağlar
+calls: ["GET /v1/materials/stock-summary?farmId=all","GET /v1/materials/stock?farmId=all&page=1&limit=100","GET /v1/materials/batches?farmId=all&page=1&limit=100","GET /v1/stock-disposals?farmId=all&page=1&limit=100","GET /v1/materials/field?farmId=all&page=1&limit=100"]
+cards: ["Anbar","Tara","İnventar 2 qeyd · Alət, ehtiyat hissə, trellis, suvarma —","Gübrə-dərman 1 qeyd · Gübrə, pestisid, herbisid (PHI) —","Ting 0 qeyd · Əkin materialı —","Texnika 0 maşın · Özügedən — reyestrə keçid 0 ₼","Aqreqat 0 maşın · Traktora qoşulan — reyestrə keçid 0 ₼","Sahədə işlək Sahəyə qoyulub, istifadədədir 2","Anbarda Alınıb, hələ sahəyə çıxmayıb 1","Yararsız Qırılıb / korlanıb 0"]
+groups: ["Sahədə işlək · 2 qeyd · 1: Ağac (Alma) — Golden Sezon Bağı 2 yer 516 ədəd","Anbarda · 1 qeyd · 1: Karbamid Sezon Bağı 1 yer 50 kq","Yararsız · 0 qeyd · 0: "]
+Anbarda lines: ["Karbamid Sezon Bağı 1 yer 50 kq => Sayım · 01.09.2026 — 50 kq"]
+buttons: ["İxrac"]
+notices: ["Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Alış yazmaq üçün yuxarıdan bir bağ seçin.","1 material qeydinin alış qiyməti yoxdur — maya dəyərində iştirak etmir"]
+H1-2 all teskilat@shoomla.az overflow: 0
+H1-2 all teskilat@shoomla.az writes: ["POST /v1/auth/refresh ","POST /v1/auth/login {\"email\":\"teskilat@shoomla.az\",\"password\":\"demo1234\",\"rememberMe\":true}"]
+H1-2 all teskilat@shoomla.az /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+H1-2 all teskilat@shoomla.az console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+== H1-2 all sezonbaxis@shoomla.az mode=- @1280
+switcher: Sezon Bağı
+calls: ["GET /v1/materials/stock-summary?farmId=f4","GET /v1/materials/stock?farmId=f4&page=1&limit=100","GET /v1/materials/batches?farmId=f4&page=1&limit=100","GET /v1/stock-disposals?farmId=f4&page=1&limit=100","GET /v1/materials/field?farmId=f4&page=1&limit=100"]
+cards: ["Anbar","Tara","İnventar 2 qeyd · Alət, ehtiyat hissə, trellis, suvarma —","Gübrə-dərman 1 qeyd · Gübrə, pestisid, herbisid (PHI) —","Ting 0 qeyd · Əkin materialı —","Texnika 0 maşın · Özügedən — reyestrə keçid 0 ₼","Aqreqat 0 maşın · Traktora qoşulan — reyestrə keçid 0 ₼","Sahədə işlək Sahəyə qoyulub, istifadədədir 2","Anbarda Alınıb, hələ sahəyə çıxmayıb 1","Yararsız Qırılıb / korlanıb 0"]
+groups: ["Sahədə işlək · 2 qeyd · 1: Ağac (Alma) — Golden 2 yer 516 ədəd","Anbarda · 1 qeyd · 1: Karbamid 1 yer 50 kq","Yararsız · 0 qeyd · 0: "]
+Anbarda lines: ["Karbamid 1 yer 50 kq => Sayım · 01.09.2026 — 50 kq"]
+buttons: ["İxrac"]
+notices: ["Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin.","1 material qeydinin alış qiyməti yoxdur — maya dəyərində iştirak etmir"]
+H1-2 all sezonbaxis@shoomla.az overflow: 0
+H1-2 all sezonbaxis@shoomla.az writes: ["POST /v1/auth/refresh ","POST /v1/auth/login {\"email\":\"sezonbaxis@shoomla.az\",\"password\":\"demo1234\",\"rememberMe\":true}"]
+H1-2 all sezonbaxis@shoomla.az /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+H1-2 all sezonbaxis@shoomla.az console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+== H1-2 all bos@shoomla.az mode=- @1280
+switcher: Bütün bağlar
+calls: ["GET /v1/materials/stock-summary?farmId=all","GET /v1/materials/stock?farmId=all&page=1&limit=100","GET /v1/materials/batches?farmId=all&page=1&limit=100","GET /v1/stock-disposals?farmId=all&page=1&limit=100","GET /v1/materials/field?farmId=all&page=1&limit=100"]
+cards: ["Anbar","Tara","İnventar 0 qeyd · Alət, ehtiyat hissə, trellis, suvarma —","Gübrə-dərman 0 qeyd · Gübrə, pestisid, herbisid (PHI) —","Ting 0 qeyd · Əkin materialı —","Texnika 0 maşın · Özügedən — reyestrə keçid 0 ₼","Aqreqat 0 maşın · Traktora qoşulan — reyestrə keçid 0 ₼","Sahədə işlək Sahəyə qoyulub, istifadədədir 0","Anbarda Alınıb, hələ sahəyə çıxmayıb 0","Yararsız Qırılıb / korlanıb 0"]
+groups: ["Sahədə işlək · 0 qeyd · 0: ","Anbarda · 0 qeyd · 0: ","Yararsız · 0 qeyd · 0: "]
+Anbarda lines: []
+buttons: ["İxrac"]
+notices: ["Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Alış yazmaq üçün yuxarıdan bir bağ seçin."]
+H1-2 all bos@shoomla.az overflow: 0
+H1-2 all bos@shoomla.az writes: ["POST /v1/auth/refresh ","POST /v1/auth/login {\"email\":\"bos@shoomla.az\",\"password\":\"demo1234\",\"rememberMe\":true}"]
+H1-2 all bos@shoomla.az /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+H1-2 all bos@shoomla.az console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+== H1-11 mode=sum404 @1280
+cards: ["Anbar","Tara","İnventar Alət, ehtiyat hissə, trellis, suvarma","Gübrə-dərman Gübrə, pestisid, herbisid (PHI)","Ting Əkin materialı","Texnika Özügedən — reyestrə keçid","Aqreqat Traktora qoşulan — reyestrə keçid","Sahədə işlək Sahəyə qoyulub, istifadədədir —","Anbarda Alınıb, hələ sahəyə çıxmayıb —","Yararsız Qırılıb / korlanıb —"]
+groups: ["Sahədə işlək · no count · 10: Məftil 1 yer 8 400 metr ; Tros 1 yer 1 200 metr ; Gripler diqqət 1 yer 2 400 ədəd ; Anker diqqət 1 yer 120 ədəd ; Ağac (Alma) — Golden 3 yer 10 736 ədəd ; Ağac (Alma) — Fuji 2 yer 1 930 ədəd ; Ağac (Alma) — Rozblov 1 yer 260 ədəd ; Ağac (Alma) — Gala 1 yer 1 600 ədəd","Anbarda · no count · 5: Topaz 100 EC 2 yer Transfer Sayım 7,50 L ; Bordo qarışığı 1 yer Transfer Sayım 25 kq ; Karbamid 1 yer Transfer Sayım 50 kq ; Alma tingi (M9) 1 yer Sayım 200 əd ; Parsinka (stolba) 1 yer Transfer Sayım 1 465 əd","Yararsız · no count · 1: Parsinka (stolba) 1 yer 35 əd"]
+strip/banner: []
+skeleton / error: {"busy":0,"retry":0}
+search parsinka groups: ["Anbarda · 1 qeyd · 1: Parsinka (stolba) 1 yer Transfer Sayım 1 465 əd","Yararsız · 1 qeyd · 1: Parsinka (stolba) 1 yer 35 əd"]
+H1-11 overflow: 0
+H1-11 writes: ["POST /v1/auth/refresh ","POST /v1/auth/login {\"email\":\"sahib@shoomla.az\",\"password\":\"demo1234\",\"rememberMe\":true}"]
+H1-11 /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+H1-11 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+== H1-12 mode=field404 @1280
+cards: ["Anbar","Tara","İnventar 15 qeyd · Alət, ehtiyat hissə, trellis, suvarma —","Gübrə-dərman 4 qeyd · Gübrə, pestisid, herbisid (PHI) 467,50 ₼","Ting 1 qeyd · Əkin materialı 600 ₼","Texnika 1 maşın · Özügedən — reyestrə keçid 38 000 ₼","Aqreqat 1 maşın · Traktora qoşulan — reyestrə keçid 6 500 ₼","Sahədə işlək Sahəyə qoyulub, istifadədədir —","Anbarda Alınıb, hələ sahəyə çıxmayıb 6","Yararsız Qırılıb / korlanıb 1"]
+groups: ["Sahədə işlək · no count · 0: ","Anbarda · 6 qeyd · 5: Topaz 100 EC 2 yer Transfer Sayım 7,50 L ; Bordo qarışığı 1 yer Transfer Sayım 25 kq ; Karbamid 1 yer Transfer Sayım 50 kq ; Alma tingi (M9) 1 yer Sayım 200 əd ; Parsinka (stolba) 1 yer Transfer Sayım 1 465 əd","Yararsız · 1 qeyd · 1: Parsinka (stolba) 1 yer 35 əd"]
+H1-12 overflow: 0
+H1-12 writes: ["POST /v1/auth/refresh ","POST /v1/auth/login {\"email\":\"sahib@shoomla.az\",\"password\":\"demo1234\",\"rememberMe\":true}"]
+H1-12 /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+H1-12 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+== H1-2 refused all mode=stockFail @1280
+main: Materiallar & Anbar 3 vəziyyətli material inventarı: sahədə / anbarda / yararsız İxrac Anbar Tara Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Alış yazmaq üçün yuxarıdan bir bağ seçin. Məlumat yüklənmədi Xəta baş verdi. Yenidən cəhd edin. Yenidən cəhd et
+retry: 1
+H1-2 refused all overflow: 0
+H1-2 refused all writes: ["POST /v1/auth/refresh ","POST /v1/auth/login {\"email\":\"sahib@shoomla.az\",\"password\":\"demo1234\",\"rememberMe\":true}"]
+H1-2 refused all /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+H1-2 refused all console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+== H1-18 mode=noPlace @1280
+chip: 0 qeyd
+groups: []
+H1-18 overflow: 0
+H1-18 writes: ["POST /v1/auth/refresh ","POST /v1/auth/login {\"email\":\"sahib@shoomla.az\",\"password\":\"demo1234\",\"rememberMe\":true}"]
+H1-18 /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+H1-18 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+== H1-18 with place mode=- @1280
+chip: 6 qeyd
+groups: ["Anbarda · 6 qeyd · 5: Topaz 100 EC 2 yer Transfer Sayım 7,50 L ; Bordo qarışığı 1 yer Transfer Sayım 25 kq ; Karbamid 1 yer Transfer Sayım 50 kq ; Alma tingi (M9) 1 yer Sayım 200 əd ; Parsinka (stolba) 1 yer Transfer Sayım 1 465 əd"]
+H1-18 with place overflow: 0
+H1-18 with place writes: ["POST /v1/auth/refresh ","POST /v1/auth/login {\"email\":\"sahib@shoomla.az\",\"password\":\"demo1234\",\"rememberMe\":true}"]
+H1-18 with place /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+H1-18 with place console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+== H1-13 mode=orphan404 @1280
+first field row: ["Məftil diqqət 1 yer 8 400 metr => Alma · 1-ci kvartal silinmiş cərgəyə istinad anbara qaytar ziyan yaz — 8 400 metr"]
+return pills: 1
+dialog: Anbara qaytarılsın? | 8 400 metr «Məftil» — «Alma · 1-ci kvartal» yerindən Quba Bağı anbarına köçürüləcək. Material yenidən istifadəyə açılır (götürmə/sərf/transfer); kvartal-cərgə istinadı təmizlənir, əməliyyat auditə yazılır. Pul hərəkəti yoxdur. | Qaytarılan miqdar (maks 8 400 metr) | Az yazsan qalanı sahədə (istinadlı) qalır — ona sonra ayrıca qərar verərsən (məs. qalanını ziyan yaz). | İmtina | Anbara qaytar
+toasts: ["!","Qeyd tapılmadı.","×"]
+writes after dblclick: []
+dialog still open: 1
+confirm enabled: true
+dialog after Escape: 1
+H1-13 FAILED: TimeoutError: locator.click: Timeout 30000ms exceeded.
+H1-13 overflow: 0
+H1-13 writes: []
+H1-13 /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+H1-13 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+== H1-15 Ziyan picker mode=- @1280
+options: ["Məhsul","Material","Texnika","İnfrastruktur","Digər","Quba Bağı","Şamaxı Bağı","Topaz 100 EC — anbarda 7,50 L","Bordo qarışığı — anbarda 25 kq","Karbamid — anbarda 50 kq","Alma tingi (M9) — anbarda 200 əd","Parsinka (stolba) — anbarda 1 465 əd"]
+H1-15 Ziyan picker overflow: 0
+H1-15 Ziyan picker writes: ["POST /v1/auth/refresh ","POST /v1/auth/login {\"email\":\"sahib@shoomla.az\",\"password\":\"demo1234\",\"rememberMe\":true}","POST /v1/finance/write-offs/preview {\"farmId\":\"f1\",\"businessDate\":\"2026-12-02\"}","POST /v1/finance/write-offs/preview {\"farmId\":\"f1\",\"businessDate\":\"2026-12-02\"}"]
+H1-15 Ziyan picker /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+H1-15 Ziyan picker console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+== H1-16 Tamamla picker mode=- @1280
+Sİ-014 rows: 1
+options: ["Bordo qarışığı — 25 kq · 3,50 ₼/kq","Topaz 100 EC — 2,50 L · 48 ₼/L","Karbamid — 50 kq · qiymətsiz","Topaz 100 EC — 5 L · 52 ₼/L","Parsinka (stolba) — 1 465 ədəd · qiymətsiz","Əsas çən","Ehtiyat çən"]
+H1-16 Tamamla picker overflow: 0
+H1-16 Tamamla picker writes: ["POST /v1/auth/refresh ","POST /v1/auth/login {\"email\":\"sahib@shoomla.az\",\"password\":\"demo1234\",\"rememberMe\":true}","POST /v1/work-entries/we-9/complete-preview {\"farmId\":\"f1\"}","POST /v1/work-entries/we-9/complete-preview {\"farmId\":\"f1\"}"]
+H1-16 Tamamla picker /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+H1-16 Tamamla picker console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

@@ -1,0 +1,19 @@
+(lock wait 54 s)
+receipt dialog: 320,53 640x794
+deposit input: 376,503 528x36
+person input: 376,589 528x36
+hint: 376,543 528x13 10.5px rgb(148, 163, 184)
+receipt overflow: {"page":0,"inner":[]}
+count dialog: 200,246 880x407
+count overflow: {"page":0,"inner":[]}
+detail dialog: 350,165 580x570
+detail overflow: 0
+sale tara block: {"box":"488,748 744x187","lines":["Qalıq dəyəri: 9 ₼. Qalıq dəyəri amortiza… | 503,831 714x13","«Qayıdır» → adi göndərmə (geri gözlənili… | 503,890 714x32"],"rows":["503,792 714x35"]}
+sale overflow: {"page":0,"inner":[]}
+sahib /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+sahib console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+teskilat all: main: Materiallar & Anbar 3 vəziyyətli material inventarı: sahədə / anbarda / yararsız İxrac Anbar Tara Tara növü Hərəkət yalnız qəbzlə («Yeni tara qəbzi» — yuxarı sağda) — düzəliş əks qəbzdir; sayımda cəmi yazırsınız, fərqi sistem tapır. Hələ tara balansı yoxdur Əvvəl «+ Tara növü» ilə növləri reyestrdən əlavə edin (bim, yeşik, palet…), sonra «Yeni qəbz» → Alış ilə başlanğıc sayı yazın. Tara növləri · 
+teskilat all: buttons: {"receipt":0,"count":0}
+teskilat all: overflow: 0
+teskilat /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+teskilat console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

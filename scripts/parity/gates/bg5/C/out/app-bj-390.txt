@@ -1,0 +1,77 @@
+(lock wait 0 s)
+K-1 box: 14,294 362x270
+K-1 text: ["Bağlararası köçürmə","netto: geri köçürmə avtomatik qaytarma sayılır","BAŞQA BAĞDAN KÖÇÜRÜLÜB — BİZDƏDİR","Bim","Şamaxı Bağı-dan köçürülüb","55 əd","Qaytar","BİZİM TARA BAŞQA BAĞDADIR","Plastik yeşik","Şamaxı Bağı-a köçürülüb","10 əd"]
+K-5 rows: ["360x105 Bim Şamaxı Bağı-dan köçürülüb 55 əd Qaytar","360x51 Plastik yeşik Şamaxı Bağı-a köçürülüb 10 əd"]
+K-3 Qaytar: 33,431 71x44 rgb(240, 249, 255) rgb(3, 105, 161) rgb(186, 230, 253) 12.5px/700
+overflow: 0
+reads: ["GET /v1/tara/transfers?farmId=f1","GET /v1/tara-types?farmId=f1&page=1&limit=100","GET /v1/tara-moves?farmId=f1&page=1&limit=30","GET /v1/tara-moves?farmId=all&page=1&limit=1","GET /v1/tara/summary?farmId=f1","GET /v1/tara/balances?farmId=f1&page=1&limit=100"]
+block /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+block console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+K-3 form: {"box":"20,164 350x572","values":["=kocur","=tt-f1-bim","=55","=2026-12-02","=Quba Bağı","=Şamaxı Bağı","=Qaytarma — Şamaxı Bağı-dan köçürülmüş tara"],"text":["Tara qəbzi","hərəkət yalnız qəbzlə — balansı sistem törədir","Qəbz növü","Çeşidləməyə / kənara göndərmə","Geri qayıtma","Satışla çıxış (alıcıya)","Yeni tara alışı","Onlarda qaldı / satıldı","İtki / zədə","Bağlar arası köçürmə","Tara növü *","Plastik yeşik · 3 ₼","Taxta palet · 15 ₼","Bim · 1 ₼","Say *","Quba Bağı — anbarda: 630 ədəd","Tarix *","Dəyər: 55 ₼ (55 × 1 ₼)","Haradan *","×","Hara *","×","Qeyd","İmtina","Qəbzi yaz"]}
+K-3 open after Escape + outside: 1
+K-6 toasts: ["✓","TA-035 yazıldı","×"]
+K-6 writes: ["POST /v1/tara-moves/transfers {\"clientUuid\":\"784121d2-e7d5-409a-a570-c90aba3797cf\",\"typeId\":\"tt-f1-bim\",\"businessDate\":\"2026-12-02\",\"quantityMilli\":55000,\"farmId\":\"f1\",\"toFarmId\":\"f2\",\"toTypeId\":\"tt-f2-bim\",\"reason\":\"Qaytarma — Şamaxı Bağı-dan köçürülmüş tara\"}","POST /v1/tara/receipts/preview {\"farmId\":\"f1\",\"kind\":\"kocur\",\"typeId\":\"tt-f1-bim\",\"from\":\"f:f1\",\"to\":\"f:f2\",\"qtyMilli\":55000,\"depositQepik\":null}"]
+K-6 journal first: ["TA-035 02.12.2026 Qaytarma Bim 55 əd Quba Bağı → Şamaxı Bağı — Qaytarma — Şamaxı Bağı-dan köçürülmüş tara","TA-015 02.12.2026 Göndərmə Plastik yeşik 5 əd Quba Bağı → Bakı Marketləri ASC —"]
+K-6 block after: ["Bağlararası köçürmə","netto: geri köçürmə avtomatik qaytarma sayılır","BİZİM TARA BAŞQA BAĞDADIR","Plastik yeşik","Şamaxı Bağı-a köçürülüb","10 əd"]
+qaytar /v1>=400: []
+qaytar console errors: []
+H5-2 sum: Bizdə 629 · Kənarda 48 — 3 tərəfdə
+H5-1 places: ["Quba Bağı bağ 629 ədəd · 3 növ","Aaf Meyvə MMC tərəf 20 gündür kənarda 5 ədəd · 1 növ","Bakı Marketləri ASC tərəf 119 gündür kənarda · açıq depozit 90 ₼ 35 ədəd · 1 növ","Fermer Kooperativi tərəf 112 gündür kənarda 8 ədəd · 1 növ"]
+H5 search «bakı»: ["Bakı Marketləri ASC"]
+H5 search «BAKI»: ["Bakı Marketləri ASC"]
+H5 search «   »: ["Quba Bağı","Aaf Meyvə MMC","Bakı Marketləri ASC","Fermer Kooperativi"]
+H5 search «zzz»: ["Axtarışa/filtrə uyğun yer tapılmadı."]
+H5 search «»: ["Quba Bağı","Aaf Meyvə MMC","Bakı Marketləri ASC","Fermer Kooperativi"]
+H5 filter Plastik yeşik: {"sum":"Bizdə 629 · Kənarda 48 — 3 tərəfdə","places":["Quba Bağı bağ 43 əd","Bakı Marketləri ASC tərəf 119 gündür kənarda · açıq depozit 90 ₼ 35 əd"]}
+H5 Bakı detail: {"box":"20,302 350x297","text":["Bakı Marketləri ASC","tərəf","119 gündür kənarda · açıq depozit 90 ₼","35 ədəd · 1 növ","Plastik yeşik","ən köhnəsi 119 gün · 2 partiya","35 əd","Qaytar","30 əd","05.08.2026 — 119 gündür kənarda","5 əd","02.12.2026 — bu gün gedib","Bağla"]}
+H5 detail open after Escape: 1
+H5-6 harada: {"box":"20,332 350x236","text":["Plastik yeşik — harada nə qədər","cəmi 78 əd · 2 yer — Quba Bağı-nın tarası","Quba Bağı","bağ","43 əd","Bakı Marketləri ASC","tərəf","119 gündür kənarda","35 əd","Bağla"]}
+balance /v1>=400: []
+balance console errors: []
+H5-12 counter: 21 / 35 qəbz
+H5-9 kind options: ["Növ — hamısı","Alış","Satışla çıxış","Göndərmə","Qayıtma","Onlarda qaldı","İtki","Köçürmə","Sayım","İlkin qalıq"]
+H5-13 search «Bakı»: {"counter":"3 / 35 qəbz","rows":3,"empty":[],"reqs":["GET /v1/tara-moves?farmId=f1&q=Bak%C4%B1&page=1&limit=30"]}
+H5-13 search «  »: {"counter":"21 / 35 qəbz","rows":21,"empty":[],"reqs":["GET /v1/tara-moves?farmId=f1&page=1&limit=30"]}
+H5-13 search «zzz»: {"counter":"0 / 35 qəbz","rows":0,"empty":["Filtrə uyğun qəbz tapılmadı."],"reqs":["GET /v1/tara-moves?farmId=f1&q=zzz&page=1&limit=30"]}
+H5-13 search «TA-01»: {"counter":"9 / 35 qəbz","rows":9,"empty":[],"reqs":["GET /v1/tara-moves?farmId=f1&q=TA-01&page=1&limit=30"]}
+H5-13 search «qaytarma»: {"counter":"2 / 35 qəbz","rows":2,"empty":[],"reqs":["GET /v1/tara-moves?farmId=f1&q=qaytarma&page=1&limit=30"]}
+H5-10 reversed range: {"counter":"0 / 35 qəbz","rows":0}
+journal /v1>=400: []
+journal console errors: []
+H5-11 click 1: {"label":"Daha çox göstər (100 qalır)","counter":"60 / 35 qəbz","rows":60}
+H5-11 click 2: {"label":"Daha çox göstər (70 qalır)","counter":"90 / 35 qəbz","rows":90}
+H5-11 click 3: {"label":"Daha çox göstər (40 qalır)","counter":"120 / 35 qəbz","rows":120}
+H5-11 click 4: {"label":"Daha çox göstər (10 qalır)","counter":"130 / 35 qəbz","rows":130}
+H5-11 more after: 0
+H5-11 reqs: ["GET /v1/tara-moves?farmId=f1&kind=SHIP&page=2&limit=30","GET /v1/tara-moves?farmId=f1&kind=SHIP&page=3&limit=30","GET /v1/tara-moves?farmId=f1&kind=SHIP&page=4&limit=30","GET /v1/tara-moves?farmId=f1&kind=SHIP&page=5&limit=30"]
+H5-11 widened reads: ["/v1/tara-moves?farmId=f1&kind=SHIP&page=1&limit=30","/v1/tara-moves?farmId=f1&kind=SHIP&page=2&limit=30","/v1/tara-moves?farmId=f1&kind=SHIP&page=3&limit=30","/v1/tara-moves?farmId=f1&kind=SHIP&page=4&limit=30","/v1/tara-moves?farmId=f1&kind=SHIP&page=5&limit=30"]
+H5-11 after clear: {"counter":"21 / 35 qəbz","rows":21}
+paging /v1>=400: []
+paging console errors: []
+H5-14 TA-011: {"box":"20,175 350x550","text":["Tara qəbzi — TA-011","Sənəd №","TA-011","Tarix","10.09.2026","Qəbz növü","Sayım","Tara növü","Bim (əd)","Sayım — fakt","580 əd","Sayım — fərq","−20 əd","Haradan","Quba Bağı","Hara","—","Dəyər (kataloq qiyməti ilə)","20 ₼","Yazan","Elçin Şəfa","Nə vaxt","10.09.2026 09:00","Bağla"]}
+H5-14 TA-004 on 404: ["Tara qəbzi — TA-004","Sənəd №","TA-004","Tarix","05.08.2026","Qəbz növü","Göndərmə","Tara növü","Plastik yeşik (əd)","Say","50 əd","Haradan","Quba Bağı","Hara","Bakı Marketləri ASC","Depozit","150 ₼","Dəyər (kataloq qiyməti ilə)","—","Yazan","—","Nə vaxt","05.08.2026 09:00","Bağla"]
+detail /v1>=400: []
+detail console errors: []
+S purchase toasts: ["✓","TA-036 yazıldı · TA-036 sərmayəyə düşdü","×"]
+S capex row: Tara — Plastik yeşik TA-036 02.12.2026 — Tara alışı — 2 ədəd (TA-036) · TA-036 ödənilib 6 ₼
+S-1 toasts: ["✓","TA-036 ləğv olundu","×"]
+S-2 card: {"box":"20,330 350x240","text":["Say balansı köhnə qaldı","TA-036 pul qeydi TA-036 tara qəbzinə bağlı idi. Ləğv yalnız PULU geri götürdü — say balansı dəyişmədi (iki ayrı sənəd). Alış özü səhv idisə, sayımla balansı da düzəldin.","Aydındır","Sayıma keç"],"buttons":["Aydındır","Sayıma keç"]}
+S-2 open after Escape + outside: 1
+S-3 after: {"url":"/materials","dialog":["Tara sayımı","","Cari cəmi yazın — fərqi sistem tapır («cəm yaz» prinsipi)"]}
+stale /v1>=400: []
+stale console errors: []
+transfers 500 headings: ["Bağlararası köçürmə","Balans — kimdə nə var","Tara növləri · Quba Bağı","Qəbz jurnalı"]
+transfers 500 alerts: ["Məlumat yüklənmədi Xəta baş verdi. Yenidən cəhd edin. Yenidən cəhd et"]
+transfers 500 balance sum: Bizdə 684 · Kənarda 48 — 3 tərəfdə
+transfers 404 headings: ["Balans — kimdə nə var","Tara növləri · Quba Bağı","Qəbz jurnalı"]
+transfers 404 alerts: []
+transfers 404 balance sum: Bizdə 684 · Kənarda 48 — 3 tərəfdə
+summary 404 headings: ["Bağlararası köçürmə","Balans — kimdə nə var","Tara növləri · Quba Bağı","Qəbz jurnalı"]
+summary 404 alerts: []
+summary 404 balance sum: Bizdə — · Kənarda —
+moves 500 headings: ["Bağlararası köçürmə","Balans — kimdə nə var","Tara növləri · Quba Bağı","Qəbz jurnalı"]
+moves 500 alerts: ["Məlumat yüklənmədi Xəta baş verdi. Yenidən cəhd edin. Yenidən cəhd et"]
+moves 500 balance sum: Bizdə 684 · Kənarda 48 — 3 tərəfdə
+balances 500 headings: ["Bağlararası köçürmə","Balans — kimdə nə var","Tara növləri · Quba Bağı","Qəbz jurnalı"]
+balances 500 alerts: ["Məlumat yüklənmədi Xəta baş verdi. Yenidən cəhd edin. Yenidən cəhd et"]
+balances 500 balance sum: none

@@ -1,0 +1,87 @@
+(lock wait 4 s)
+RELOAD (run void): http://localhost:5173/materials
+== S6-1..4/9/11 operator@shoomla.az mode=- lang=az @1280
+Hamısı rows: ["Topaz 100 EC","Bordo qarışığı","Karbamid","Alma tingi (M9)","Parsinka (stolba)"]
+card İnventar pressed=true: ["Parsinka (stolba)"]
+card İnventar groups: ["Sahədə işlək","Anbarda","Yararsız"]
+card Gübrə-dərman pressed=true: ["Topaz 100 EC","Bordo qarışığı","Karbamid"]
+card Gübrə-dərman groups: ["Anbarda","Yararsız"]
+card Ting pressed=true: ["Alma tingi (M9)"]
+card Ting groups: ["Anbarda","Yararsız"]
+stock keys/categories: ["active,belowMinimum,category,hasBatches,inStockMilli,materialId,minQuantityMilli,name,systemKey,unitId,unpricedBatchCount,unusableMilli","Topaz 100 EC=AGROCHEMICAL","Bordo qarışığı=AGROCHEMICAL","Karbamid=AGROCHEMICAL","Alma tingi (M9)=SEEDLING","Əlcək=INVENTORY","Mis kuporosu=AGROCHEMICAL","Trellis post=INVENTORY","Anchor=INVENTORY","Wire=INVENTORY","Cable=INVENTORY","Irrigation hose=INVENTORY","Gripple=INVENTORY","Main line pipe (160 mm)=INVENTORY"]
+overflow: 0
+h2 headings: ["Sahədə işlək","Anbarda","Yararsız"]
+S6-1..4/9/11 /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED","403 GET /v1/materials/catalog FORBIDDEN_SCOPE","403 GET /v1/materials/catalog FORBIDDEN_SCOPE"]
+S6-1..4/9/11 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 403 (Forbidden)","Failed to load resource: the server responded with a status of 403 (Forbidden)"]
+RELOAD (run void): http://localhost:5173/materials
+== S6-1..4/9/11 sahib@shoomla.az mode=- lang=az @1280
+Hamısı rows: ["Topaz 100 EC","Bordo qarışığı","Karbamid","Alma tingi (M9)","Parsinka (stolba)"]
+card İnventar pressed=true: ["Parsinka (stolba)"]
+card İnventar groups: ["Sahədə işlək","Anbarda","Yararsız"]
+card Gübrə-dərman pressed=true: ["Topaz 100 EC","Bordo qarışığı","Karbamid"]
+card Gübrə-dərman groups: ["Anbarda","Yararsız"]
+card Ting pressed=true: ["Alma tingi (M9)"]
+card Ting groups: ["Anbarda","Yararsız"]
+stock keys/categories: ["active,belowMinimum,category,hasBatches,inStockMilli,materialId,minQuantityMilli,name,systemKey,unitId,unpricedBatchCount,unusableMilli,valueInStock","Topaz 100 EC=AGROCHEMICAL","Bordo qarışığı=AGROCHEMICAL","Karbamid=AGROCHEMICAL","Alma tingi (M9)=SEEDLING","Əlcək=INVENTORY","Mis kuporosu=AGROCHEMICAL","Trellis post=INVENTORY","Anchor=INVENTORY","Wire=INVENTORY","Cable=INVENTORY","Irrigation hose=INVENTORY","Gripple=INVENTORY","Main line pipe (160 mm)=INVENTORY"]
+overflow: 0
+h2 headings: ["Sahədə işlək","Anbarda","Yararsız"]
+S6-1..4/9/11 /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+S6-1..4/9/11 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+RELOAD (run void): http://localhost:5173/materials
+== S6-1..4/9/11 baxis@shoomla.az mode=- lang=az @1280
+Hamısı rows: ["Topaz 100 EC","Bordo qarışığı","Karbamid","Alma tingi (M9)","Parsinka (stolba)"]
+card İnventar pressed=true: ["Parsinka (stolba)"]
+card İnventar groups: ["Sahədə işlək","Anbarda","Yararsız"]
+card Gübrə-dərman pressed=true: ["Topaz 100 EC","Bordo qarışığı","Karbamid"]
+card Gübrə-dərman groups: ["Anbarda","Yararsız"]
+card Ting pressed=true: ["Alma tingi (M9)"]
+card Ting groups: ["Anbarda","Yararsız"]
+stock keys/categories: ["active,belowMinimum,category,hasBatches,inStockMilli,materialId,minQuantityMilli,name,systemKey,unitId,unpricedBatchCount,unusableMilli,valueInStock","Topaz 100 EC=AGROCHEMICAL","Bordo qarışığı=AGROCHEMICAL","Karbamid=AGROCHEMICAL","Alma tingi (M9)=SEEDLING","Əlcək=INVENTORY","Mis kuporosu=AGROCHEMICAL","Trellis post=INVENTORY","Anchor=INVENTORY","Wire=INVENTORY","Cable=INVENTORY","Irrigation hose=INVENTORY","Gripple=INVENTORY","Main line pipe (160 mm)=INVENTORY"]
+overflow: 0
+h2 headings: ["Sahədə işlək","Anbarda","Yararsız"]
+S6-1..4/9/11 /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+S6-1..4/9/11 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+RELOAD (run void): http://localhost:5173/materials
+== S6-1..4/9/11 muhasib@shoomla.az mode=- lang=az @1280
+Hamısı rows: ["Topaz 100 EC","Bordo qarışığı","Karbamid","Alma tingi (M9)","Parsinka (stolba)"]
+card İnventar pressed=true: ["Parsinka (stolba)"]
+card İnventar groups: ["Sahədə işlək","Anbarda","Yararsız"]
+card Gübrə-dərman pressed=true: ["Topaz 100 EC","Bordo qarışığı","Karbamid"]
+card Gübrə-dərman groups: ["Anbarda","Yararsız"]
+card Ting pressed=true: ["Alma tingi (M9)"]
+card Ting groups: ["Anbarda","Yararsız"]
+stock keys/categories: ["active,belowMinimum,category,hasBatches,inStockMilli,materialId,minQuantityMilli,name,systemKey,unitId,unpricedBatchCount,unusableMilli,valueInStock","Topaz 100 EC=AGROCHEMICAL","Bordo qarışığı=AGROCHEMICAL","Karbamid=AGROCHEMICAL","Alma tingi (M9)=SEEDLING","Əlcək=INVENTORY","Mis kuporosu=AGROCHEMICAL","Trellis post=INVENTORY","Anchor=INVENTORY","Wire=INVENTORY","Cable=INVENTORY","Irrigation hose=INVENTORY","Gripple=INVENTORY","Main line pipe (160 mm)=INVENTORY"]
+overflow: 0
+h2 headings: ["Sahədə işlək","Anbarda","Yararsız"]
+S6-1..4/9/11 /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+S6-1..4/9/11 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+RELOAD (run void): http://localhost:5173/materials
+== S6-1..4/9/11 menecer@shoomla.az mode=- lang=az @1280
+Hamısı rows: ["Topaz 100 EC","Bordo qarışığı","Karbamid","Alma tingi (M9)","Parsinka (stolba)"]
+card İnventar pressed=true: ["Parsinka (stolba)"]
+card İnventar groups: ["Sahədə işlək","Anbarda","Yararsız"]
+card Gübrə-dərman pressed=true: ["Topaz 100 EC","Bordo qarışığı","Karbamid"]
+card Gübrə-dərman groups: ["Anbarda","Yararsız"]
+card Ting pressed=true: ["Alma tingi (M9)"]
+card Ting groups: ["Anbarda","Yararsız"]
+stock keys/categories: ["active,belowMinimum,category,hasBatches,inStockMilli,materialId,minQuantityMilli,name,systemKey,unitId,unpricedBatchCount,unusableMilli,valueInStock","Topaz 100 EC=AGROCHEMICAL","Bordo qarışığı=AGROCHEMICAL","Karbamid=AGROCHEMICAL","Alma tingi (M9)=SEEDLING","Əlcək=INVENTORY","Mis kuporosu=AGROCHEMICAL","Trellis post=INVENTORY","Anchor=INVENTORY","Wire=INVENTORY","Cable=INVENTORY","Irrigation hose=INVENTORY","Gripple=INVENTORY","Main line pipe (160 mm)=INVENTORY"]
+overflow: 0
+h2 headings: ["Sahədə işlək","Anbarda","Yararsız"]
+S6-1..4/9/11 /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+S6-1..4/9/11 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.fill: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('E-poçt')[22m
+
+    at open (C:\Users\user\Desktop\Shoomla Front\scripts\parity\gates\bg2\lib.mjs:36:37)
+    at async run (C:\Users\user\Desktop\Shoomla Front\scripts\parity\gates\bg5\A\app-oa6.mjs:50:34)
+    at async file:///C:/Users/user/Desktop/Shoomla%20Front/scripts/parity/gates/bg5/A/app-oa6.mjs:92:3 {
+  log: [ "  - waiting for getByLabel('E-poçt')" ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.0

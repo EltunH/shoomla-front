@@ -1,0 +1,33 @@
+(lock wait 265 s)
+C-11 in flight: ["İmtina disabled=true busy=null svg=0","Yadda saxla disabled=true busy=true svg=1"]
+C-11 held requests: 1
+C-11 toasts: ["✓","Sayım yazıldı — fərq -2 · ziyana düşdü","×"]
+C-11 open: 0
+C-11 writes: ["POST /v1/tara/counts/preview {\"farmId\":\"f1\",\"location\":\"f:f1\",\"typeId\":\"tt-f1-box\",\"totalMilli\":null}","POST /v1/tara/counts/preview {\"farmId\":\"f1\",\"location\":\"f:f1\",\"typeId\":\"tt-f1-box\",\"totalMilli\":null}","POST /v1/tara/counts/preview {\"farmId\":\"f1\",\"location\":\"f:f1\",\"typeId\":\"tt-f1-bim\",\"totalMilli\":null}","POST /v1/tara/counts/preview {\"farmId\":\"f1\",\"location\":\"f:f1\",\"typeId\":\"tt-f1-bim\",\"totalMilli\":628000}","POST /v1/tara-moves/counts {\"clientUuid\":\"f89d39ed-19a4-4bfd-8e54-fe816ccac040\",\"farmId\":\"f1\",\"typeId\":\"tt-f1-bim\",\"countedMilli\":628000,\"reason\":\"sınıb\"}","POST /v1/tara/counts/preview {\"farmId\":\"f1\",\"location\":\"f:f1\",\"typeId\":\"tt-f1-bim\",\"totalMilli\":628000}"]
+C-11 journal first rows: ["TA-035 02.12.2026 Sayım Bim 628 (−2) Quba Bağı → — — sınıb","TA-015 02.12.2026 Göndərmə Plastik yeşik 5 əd Quba Bağı → Bakı Marketləri ASC — "]
+C-11 500 toasts: ["!","Xəta baş verdi. Yenidən cəhd edin.","×"]
+C-11 500 card: {"open":1,"save":"enabled rgb(21, 128, 61)","errors":["Fərqin səbəbi *"]}
+failure 500 /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+failure 500 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+C-11 422 toasts: []
+C-11 422 card: {"open":1,"save":"enabled rgb(21, 128, 61)","errors":["Fərqin səbəbi *","Fərq var — səbəbini yazın (ən azı 3 hərf)"]}
+failure 422 /v1>=400: []
+failure 422 console errors: []
+C-11 423 toasts: ["!","Bu dövr bağlanıb — dəyişiklik edilə bilməz.","×"]
+C-11 423 card: {"open":1,"save":"enabled rgb(21, 128, 61)","errors":["Fərqin səbəbi *"]}
+failure 423 /v1>=400: []
+failure 423 console errors: []
+Q545 initial: {"system":"43 ədəd","diff":"Faktı yazın — fərqi sistem tapacaq | rgb(248, 250, 252) rgb(100, 116, 139)","save":"disabled rgb(203, 213, 225)","reason":0}
+Q545 Yer options: ["Quba Bağı","Şamaxı Bağı","Aaf Meyvə MMC","AgroKimya MMC","Araz Market ASC","Bakı Marketləri ASC","Box Pak MMC","Yara Azerbaijan"]
+Q545 total 3: {"system":"43 əd","diff":"— | rgb(248, 250, 252) rgb(100, 116, 139)","save":"enabled rgb(22, 163, 74)","reason":1}
+Q545 save toasts: []
+Q545 writes: ["POST /v1/tara-moves/counts {\"clientUuid\":\"98d7cf5b-7bf6-459d-b4ac-25224bd3fa4f\",\"farmId\":\"f1\",\"typeId\":\"tt-f1-box\",\"countedMilli\":3000}"]
+Q545 open: 1
+Q545 /v1>=400: ["422 POST /v1/tara-moves/counts VALIDATION R-12"]
+Q545 console errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
+C-1 all farms Sayım: 0
+all overflow: 0
+C-1 yeni toasts: ["!","Əvvəl tara növü əlavə edin — «+ Tara növü».","×"]
+C-1 yeni dialog: 0
+yeni /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+yeni console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
