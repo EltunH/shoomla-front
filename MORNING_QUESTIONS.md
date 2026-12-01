@@ -3048,6 +3048,9 @@ slice-lar bu tövsiyələrlə qurulacaq.
   overview marşrutu çıxır; b) `/maya/overview` (pending, BR-64) və köhnə çağırışlar `seasonId`-siz qalır.
 - Tövsiyəm: a (b real backend-də heç nə göstərmir). Built: hələ yox.
 - Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): a mövsüm blokları üçün; ümumi baxış və bağ × meyvə cəmləri `pending` oxu ilə «—»; BR-64.
+- Built: a + pending (BW8j5, 2026-12-01): `/finance/maya`, `/maya/forecast`, `/income-summary`, `/product-balance`
+  hər açıq mövsüm üçün `seasonId` ilə (arxiv baxışında o bağlı mövsüm); `/maya/overview` (satış qiyməti, marja, kvartal
+  cəmləri, diqqət bloku) və `seasonId`-siz gəlir cəmləri `pending` BR-64, 404 / 422 → «—».
 - Cavab:
 
 ### Q566 - Xərc-izahat qruplaşması və süzgəcləri
@@ -3057,6 +3060,9 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - a) hər pay bir sətir, süzgəclər «tezliklə»; b) yüklənmiş sətirlər brauzerdə `eventId` üzrə qruplaşdırılır (cəmsiz).
 - Tövsiyəm: a (qaralamada ayrıca səbəb yazılmayıb). Built: hələ yox.
 - Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — süzgəclər qalır və göndərilir (`pending`), qeyd üzrə qruplaşma backend-dən; BR-64.
+- Built: b (BW8j5, 2026-12-01): `type`, `q`, `categoryId` göndərilir (`pending` BR-64); paylar brauzerdə qeyd üzrə
+  qruplaşır, cəm yoxdur (qeydin mayaya düşən hissəsi tək paydırsa onun məbləği, çoxdursa backend-in `recordAmount`-u,
+  yoxdursa boş); səhifə 100 pay.
 - Cavab:
 
 ### Q567 - Saxlama lotları

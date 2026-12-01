@@ -503,6 +503,19 @@ partyTotal}]}`, the registry parties' debts due today or earlier for «Verəcəy
   (AN-95). Without them the screens show «—» (figures) or join the names by id (D-j3).
 - **BR-64 Maya.** Overview farm × fruit (AN-123); `maya/explain` filters by type, search, category and grouping
   (AN-114, AN-124); archived-season list (AN-173); deferred / carried-in cost per variety, the Y-04 carry (AN-135); income summary farm totals (AN-100).
+  BW8j5 (2026-12-01, owner Q565 / Q566 re-decided): the app reads `GET /v1/finance/maya`, `/maya/forecast`,
+  `/income-summary`, `/product-balance` once per open season with `seasonId` and shows each block as sent; it still
+  calls (a 404 / 422 is «—»): `GET /v1/finance/maya/overview?farmId[&season=<closed ids>]` (the farm × fruit sale
+  price ₼/kq and margin, each kvartal's harvest, cost and maya range, the attention block, the unallocated farm cost,
+  the unpriced samples) and `GET /v1/finance/income-summary?farmId` without `seasonId` (the farm totals across seasons
+  of «Satış xülasəsi», the Yerli / İxrac cards with their share, the Ziyan line). `GET /v1/finance/maya/explain` gets
+  `type` (TARGETED / SHARED / FARM / MATERIAL), `q` (party, doc, description) and `categoryId`, `/maya/categories`
+  gets `type` and `q`; the app groups the shares by record in the browser and reads when present on each share
+  `recordKey`, `recordAmount` (the record's part in the figure), `description`, `partyName`, `assignedByName`,
+  `paidByName`, `farmId`, `parcelId`, `parcelName`, `varietyId`, `sharePercent`, `crew[]`, `materialText`, and on the
+  page `meta.recordCount` and `meta.noHarvestCost` (a variety's cost on kvartals without its harvest); on a category
+  bar `sharePercent` (AN-304); on a `MayaVarietyResponseDTO` `youngHarvestGram`, `deferredAmount`, `carriedInAmount`
+  and on `fruit` `youngHarvestGram` (the Əkmələr sort table, AN-135).
 - **BR-66 Ziyan.** Set the value later (AN-110); manual category MATERIAL (`DamageCategory` lacks it); damage list `q`; summary totals for cards and month rows (AN-306, Q569).
 
 ## P3: other open requests

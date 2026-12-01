@@ -1,7 +1,7 @@
 # BW8j - Finance (kassa, records, balances, payments, maya, sales, lots, salaries, Ziyan) and the exports move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20, docs only; no prototype live run for this draft). BW8j1, BW8j2, BW8j3 and BW8j4 built
-2026-12-01 (see «BW8j1 built» .. «BW8j4 built» under their tables). Every `src/` line
+Status: draft (2026-11-20, docs only; no prototype live run for this draft). BW8j1 .. BW8j5 built
+2026-12-01 (see «BW8j1 built» .. «BW8j5 built» under their tables). Every `src/` line
 number was read on 2026-11-20 from the working tree while BW8c was being built in `src/` (`contractDrift.ts`,
 `finance/schemas.ts`, `finance/types.ts`, `finance/index.ts`, `LotLinks.tsx`, `MayaExplain.tsx`, `ShipmentLinks.tsx`
 uncommitted); grep again before editing. Opening balances (`/finance/opening-balances`) are BW8c2, the payer flags and
@@ -724,6 +724,34 @@ answer >= 400, no console error, no overflow, no undeclared body key.
 | J5-17 | a season with no harvest                          | `costPerKgE4: null` → «—»                                                                                                                                                                                                        | openapi                     | J5-17 |
 | J5-18 | Gəlir note «Canlı maya»                           | the variety's `costPerKgE4` from the income summary                                                                                                                                                                              | Q54                         | J5-18 |
 | J5-19 | Manager, Viewer save the forecast (mock)          | 403; the UI shows no pencil to them (Owner + Accountant write)                                                                                                                                                                   | openapi PUT                 | J5-19 |
+
+**BW8j5 built** (2026-12-01; rows J5-1 .. J5-19 built, tests `src/test/contractBW8j5.test.tsx`, 20 tests, 18 red on
+the code before). Contract re-checked at `cdf4568` (`api/openapi.json`): the operations of this sub-slice read as in
+§2 (written at `82533ed`); no key changed. Owner answers used (re-decided «Tövsiyəm», «frontend logic first»): Q565 a
+
+- pending: one `GET /v1/finance/maya`, `/maya/forecast`, `/income-summary`, `/product-balance` per open season with
+  `seasonId` (the viewed closed season under an archive view, J5-5; per farm under «Bütün bağlar», J5-16); unlike J5-2
+  the overview `/finance/maya/overview` stays called (pending BR-64) for the sale price and margin, the kvartal totals
+  and range, the attention block and the farm notes, and the farm totals of «Satış xülasəsi» / Yerli / İxrac stay a read
+  without `seasonId` (#20 re-tagged pending BR-64); a 404 / 422 of either is «—» (no error box). Q566 b (unlike J5-7):
+  `type`, `q`, `categoryId` stay and are sent (#22, #25, #26 re-tagged pending BR-64; new pending `type` on explain and
+  categories); the shares are grouped by record in the browser (`finance/mayaRecords.ts`), nothing added up: a record's
+  part in the figure is its one share or the pending `recordAmount`; the head (J5-8) is the figure explained from the
+  season read (cell, variety, fruit; a kvartal total from the overview). New: a season select on Xərc-izahat when more
+  than one season shows; the season's own notes (`incomplete`, `unassignedAmount`, `youngCapitalAmount`, J5-4) while the
+  overview does not answer; a per-season variety table in «Satış xülasəsi» (J5-10, J5-18). The product balance and the
+  sale drawer's stock text join by `varietyId`. The plantings sort table reads the same `/finance/maya` hook from
+  finance (`totalAmount`, `fruit`; young harvest and carry out / in from pending keys, AN-135); the plantings handler moved
+  into the finance mock (§13 item 8), its figures now the finance model's (Golden 0,4064 ₼/kq). Drift: removed 7 (#21
+  `seasonId`, #23 `season`, #24 `seasonId`, #27 `season`, #28 `limit`, #30 `seasonId`, #73 `price`), re-tagged pending 6
+  (#20, #22, #25, #26 BR-64; #29 route BR-64; #48 route BR-08), added pending 2 (`type` on explain and categories). With
+  all 13 deleted first the guard failed 20 tests in 3 files (finance 16, F2g2 2, request buttons 2); the route entries
+  #29, #48 cannot go red. Flipped tests (same intent): `finance.test` (Maya fixtures served through
+  `src/test/mayaFixtures.ts`, the season count 2, the head amount = the fruit figure, the catalogue Fuji id, a bar by
+  `categoryId`, the explain mock tests through `src/test/mayaRecords.ts`, the forecast 403 body), `financeTermF2g1` /
+  `F2g2` (fixtures through the adapter; «Bütün bağlar» picks the Şamaxı season first), `financeMayaCarryArchive` I-13
+  (`seasonId`, no `season`), `plantings` (the finance model's figures), `financeDateFixFc1`, `financeTaraBw3a` (explain
+  through the helper). Live run `scripts/parity/s3-bw/bw8j5-app.mjs` at 1280 and 390 (`out/bw8j5-app-*.txt`).
 
 ### BW8j6 - shipments and storage lots (18 rows; drift #31 .. #35, #62 .. #67, #74)
 
