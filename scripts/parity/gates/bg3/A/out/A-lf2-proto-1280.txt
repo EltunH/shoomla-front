@@ -1,0 +1,11 @@
+L KPIs: ["Bağ | 1","Kvartal | 8","Ümumi sahə | 21,3 ha","Ümumi ağac | 18 262","Mülkiyyət / İcarə | Mülkiyyət 72% · İcarə 28%"]
+L summaries: ["8 kvartal · 21,3 ha · 18 262 ağac","4 kvartal · 9,8 ha · 15 322 ağac","3 kvartal · 11,4 ha · 2 940 ağac","1 kvartal · 0,0 ha · 0 ağac"]
+L rows: ["1-ci kvartal | Alma · Fuji, Rozblov, Golden | Mülkiyyət | 84 | 3.9 | 5 925 | Damla | 982x53","2-ci kvartal | Alma · Golden, Gala, Fuji | İcarə | 60 | 4.0 | 6 001 | Damla | 982x53","3-cü kvartal | Alma · Golden, Fuji | İcarə | 44 | 1.8 | 2 816 | Su çəni (traktor) | 982x53","4-cü kvartal | Alma · Golden | İcarə | 4 | 0.1 | 580 | Damla | 982x53","1-ci kvartal | Şaftalı · Cresthaven, Redhaven | Mülkiyyət | 40 | 1.4 | 920 | Damla | 982x53","2-ci kvartal | Şaftalı · Cresthaven, Redhaven, Elegant Lady | Mülkiyyət | 65 | 9.3 | 220 | Damla | 982x53","3-cü kvartal | Şaftalı · Cresthaven, Elegant Lady | Mülkiyyət | 15 | 0.7 | 1 800 | Damla | 982x53","1-ci kvartal | Nar · — | Mülkiyyət | 1 | 0.0 | 0 | Damla | 982x53"]
+L tree head: [["SPAN","AĞAC","84x13","","10.5px","700","rgb(148, 163, 184)","right","normal"]]
+L tree cells: [["SPAN","5 925","37x16","","13px","700","rgb(21, 128, 61)","right"],["SPAN","580","25x16","","13px","700","rgb(21, 128, 61)","right"],["SPAN","220","25x16","","13px","700","rgb(21, 128, 61)","right"]]
+L chip «ağac»: [["SPAN","Ümumi ağac","69x14","","11.5px","500","rgb(100, 116, 139)"],["SPAN","8 kvartal · 21,3 ha · 18 262 ağac","181x14","","11.5px","600","rgb(148, 163, 184)"],["SPAN","4 kvartal · 9,8 ha · 15 322 ağac","166x14","","11px","600","rgb(148, 163, 184)"],["SPAN","3 kvartal · 11,4 ha · 2 940 ağac","166x14","","11px","600","rgb(148, 163, 184)"],["SPAN","1 kvartal · 0,0 ha · 0 ağac","135x14","","11px","600","rgb(148, 163, 184)"]]
+L scrollWidth: 1280
+D 1-ci kvartal Alma · Fuji, Rozblov, Golden Ölçü: "3,9 ha · 5 925 ağac · 84 cərgə"
+D 2-ci kvartal Alma · Golden, Gala, Fuji Ölçü: "4,0 ha · 6 001 ağac · 60 cərgə"
+D 3-cü kvartal Alma · Golden, Fuji Ölçü: "1,8 ha · 2 816 ağac · 44 cərgə"
+D 4-cü kvartal Alma · Golden Ölçü: "0,1 ha · 580 ağac · tutum ≈665 · 4 cərgə"

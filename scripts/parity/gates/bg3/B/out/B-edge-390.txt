@@ -1,0 +1,14 @@
+E0 Subicarə, nothing typed: {"open":true,"step":["Yeni kvartal","1\nYer"],"next":{"disabled":true,"ariaDisabled":null},"alerts":[]}
+E1 «Növbəti» with owner empty: {"open":true,"step":["Yeni kvartal","1\nYer"],"next":{"disabled":true,"ariaDisabled":null},"alerts":[]}
+E2 fee «abc» on blur: {"open":true,"step":["Yeni kvartal","1\nYer"],"next":{"disabled":true,"ariaDisabled":null},"alerts":["0 və ya daha böyük rəqəm yazın"]}
+E2 fee «abc» after «Növbəti»: {"open":true,"step":["Yeni kvartal","1\nYer"],"next":{"disabled":true,"ariaDisabled":null},"alerts":["0 və ya daha böyük rəqəm yazın"]}
+E2 fee «-5» on blur: {"open":true,"step":["Yeni kvartal","1\nYer"],"next":{"disabled":true,"ariaDisabled":null},"alerts":["0 və ya daha böyük rəqəm yazın"]}
+E2 fee «-5» after «Növbəti»: {"open":true,"step":["Yeni kvartal","1\nYer"],"next":{"disabled":true,"ariaDisabled":null},"alerts":["0 və ya daha böyük rəqəm yazın"]}
+E2 fee «0» on blur: {"open":true,"step":["Yeni kvartal","1\nYer"],"next":{"disabled":false,"ariaDisabled":null},"alerts":[]}
+E2 fee «1,5» on blur: {"open":true,"step":["Yeni kvartal","1\nYer"],"next":{"disabled":false,"ariaDisabled":null},"alerts":[]}
+E3 start after end, typed: {"open":true,"step":["Yeni kvartal","1\nYer"],"next":{"disabled":true,"ariaDisabled":null},"alerts":["Başlama tarixi bitmə tarixindən sonra ola bilməz."]}
+E3 start after end, after «Növbəti»: {"open":true,"step":["Yeni kvartal","1\nYer"],"next":{"disabled":true,"ariaDisabled":null},"alerts":["Başlama tarixi bitmə tarixindən sonra ola bilməz."]}
+E4 after Escape: {"open":true,"step":["Yeni kvartal","1\nYer"],"next":{"disabled":true,"ariaDisabled":null},"alerts":["Başlama tarixi bitmə tarixindən sonra ola bilməz."]}
+E4 dialog texts: ["Yeni kvartal Addım 1 / 4 · Alma bağı · 4-cü kvartal — Quba Bağı 1 Yer 2 Cərgələr 3 Seksiya 4 Material Alma bağı · 4-cü kvartal — Quba Bağı. Nömrə meyvə qrupu daxilində avtomatik verilir (sonuna əlavə)"]
+E5 after outside click: {"open":true,"step":["Yeni kvartal","1\nYer"],"next":{"disabled":true,"ariaDisabled":null},"alerts":["Başlama tarixi bitmə tarixindən sonra ola bilməz."]}
+writes: ["POST /v1/parcels/preview"]

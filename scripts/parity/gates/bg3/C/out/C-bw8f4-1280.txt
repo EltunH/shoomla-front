@@ -1,0 +1,47 @@
+== width 1280 ==
+strip: ["Quba Bağı · Alma · 01.01.2026 → açıq","Quba Bağı · Şaftalı · 01.01.2026 → açıq"]
+blocks: ["▾\nQuba Bağı · Alma","▾\nQuba Bağı · Şaftalı"]
+sort rows: ["Fuji 25.09–08.10 ! pəncərə bitib — bitdi işarələnsin? 1 t 328 ₼ · +120 ₼ keçən sezondan 0,3280 ₼/kq","Gala — təyin edin ● davam edir 0 kq 0 ₼ —","Golden 10.09–25.09 ✓ bitdi · 25.09.2026 3,5 t (+120 cavan) 1 422 ₼ · −226 ₼ növbəti sezona 0,4064 ₼/kq","Rozblov 20.08–15.12 ● davam edir 0 kq 0 ₼ —","Cresthaven 20.07–10.08 ✓ bitdi · 12.08.2026 0 kq 0 ₼ —","Redhaven 25.07–20.08 ✓ bitdi · 20.08.2026 0 kq 0 ₼ —"]
+overflow panel: {"page":false}
+F4-1 calls: ["GET /v1/seasons ?farmId,page,limit","GET /v1/seasons/sz-f1-alma/status ?farmId","GET /v1/seasons/sz-f1-saftali/status ?farmId","GET /v1/finance/maya ?farmId,seasonId","GET /v1/seasons/sz-f1-alma/parcels ?farmId,page,limit","GET /v1/seasons/sz-f1-saftali/parcels ?farmId,page,limit"]
+F4-1 bad: []
+F4-5 dialog: ["Alma · Fuji","1 t · 328 ₼ · +120 ₼ keçən sezondan · maya 0,3280 ₼/kq","1 yığım pəncərədən kənar · pəncərə bitib","Yığım pəncərəsi — başlanğıc","Pəncərə — son","Pəncərə hər il təkrarlanır (yalnız ay-gün), bu bağ üçündür. Dəyişikliklər auditə düşür.","Maya izahatına bax ›","Bağla","Yığım bitdi"]
+overflow dialog: {"page":false}
+F4-5 toasts: ["✓ Yadda saxlanıldı ×"]
+F4-5 Fuji row: ["Fuji 25.09–08.10 ✓ bitdi · 01.12.2026 1 t 328 ₼ · +120 ₼ keçən sezondan 0,3280 ₼/kq"]
+F4-6 Fuji row: ["Fuji 25.09–08.10 ! pəncərə bitib — bitdi işarələnsin? 1 t 328 ₼ · +120 ₼ keçən sezondan 0,3280 ₼/kq"]
+F4-5 calls: ["POST /v1/seasons/sz-f1-alma/varieties/var-f1-fuji/harvest-done ? body {farmId}","GET /v1/seasons ?farmId,page,limit","GET /v1/seasons/sz-f1-alma/status ?farmId","GET /v1/seasons/sz-f1-saftali/status ?farmId","GET /v1/seasons/sz-f1-alma/parcels ?farmId,page,limit","GET /v1/seasons/sz-f1-saftali/parcels ?farmId,page,limit","GET /v1/finance/maya ?farmId,seasonId","POST /v1/seasons/sz-f1-alma/varieties/var-f1-fuji/harvest-reopen ? body {farmId}"]
+F4-5 bad: []
+F4-8 toasts: ["✓ Yadda saxlanıldı ×","✓ Yığım pəncərəsi yeniləndi ×"]
+F4-8 Fuji row: ["Fuji 01.09–08.10 ! pəncərə bitib — bitdi işarələnsin? 1 t 328 ₼ · +120 ₼ keçən sezondan 0,3280 ₼/kq"]
+F4-8 calls: ["PUT /v1/farms/f1/varieties/var-f1-fuji/harvest-window ? body {from,to}","GET /v1/seasons ?farmId,page,limit","GET /v1/seasons/sz-f1-alma/status ?farmId","GET /v1/seasons/sz-f1-saftali/status ?farmId","GET /v1/seasons/sz-f1-alma/parcels ?farmId,page,limit","GET /v1/seasons/sz-f1-saftali/parcels ?farmId,page,limit","GET /v1/finance/maya ?farmId,seasonId"]
+F4-8 bad: []
+F4-10 1-ci kvartal: ["Alma · 1-ci kvartal","əkmə 2018","məhsuldar","məhsuldar:","avtomatik"]
+F4-10 2-ci kvartal: ["Alma · 2-ci kvartal","əkmə 2020","cavan — sərmayə","qoyuluş 41 ₼","məhsuldar:","əl ilə","Avtomatik","120 kq yığım var — cavan kvartal üzrə ilk yığım: məhsuldar sayılsın?","Bu sezondan məhsuldar"]
+F4-10 3-cü kvartal: ["Alma · 3-cü kvartal","əkmə 2019","məhsuldar","məhsuldar:","avtomatik"]
+F4-11 toasts: ["✓ Məhsuldarlıq ili yeniləndi ×"]
+F4-11 row: ["Alma · 1-ci kvartal","əkmə 2018","cavan — sərmayə","məhsuldar:","əl ilə","Avtomatik","4,1 t yığım var — cavan kvartal üzrə ilk yığım: məhsuldar sayılsın?","Bu sezondan məhsuldar"]
+F4-11 row after reset: ["Alma · 1-ci kvartal","əkmə 2018","məhsuldar","məhsuldar:","avtomatik"]
+overflow parcels: {"page":false}
+F4-11 calls: ["PATCH /v1/seasons/sz-f1-alma/parcels/f1k1 ? body {bearingYear,farmId,updatedAt}","GET /v1/seasons ?farmId,page,limit","GET /v1/seasons/sz-f1-alma/status ?farmId","GET /v1/seasons/sz-f1-saftali/status ?farmId","GET /v1/seasons/sz-f1-alma/parcels ?farmId,page,limit","GET /v1/seasons/sz-f1-saftali/parcels ?farmId,page,limit","GET /v1/finance/maya ?farmId,seasonId"]
+F4-11 bad: []
+F4-13 checks: ["✓\nYığım faktı var — 6 t · yığımsız kvartal üzrə 2 168 ₼ xərc qalır (mayaya girmir)","!\nYığımı bitməyən sort: Fuji, Gala, Rozblov — bağlasanız, sonrakı yığım yeni sezona düşəcək.","!\n9 iş qeydi hələ «gözləyir»: Sİ-012 · Məhsul yığımı · 27.10.2026; Sİ-014 · Dərmanlama · 27.10.2026; Sİ-015 · Budama · 27.10.2026 … — tamamlanmasa sezona düşməyəcək. İlk qeydi aç","✓\nSon tarixdən sonrakı lotsuz satış yoxdur","✓\nYığımı bitmiş sortlardan sonrakı sahə xərci — 415 ₼ — yeni sezonun həmin sortlarının mayasına keçəcək (R-07g).","✓\nSatış öz yığımını üstələmir"]
+overflow close: {"page":false}
+F4-13 toasts: ["✓ Sezon bağlandı ×"]
+F4-13 calls: ["GET /v1/seasons/sz-f1-alma/close-checks ?farmId,endOn","POST /v1/seasons/sz-f1-alma/close ? body {endOn,farmId,reason}","GET /v1/seasons ?farmId,page,limit","GET /v1/seasons/sz-f1-alma/status ?farmId","GET /v1/seasons/sz-f1-saftali/status ?farmId","GET /v1/seasons/sz-f1-alma/parcels ?farmId,page,limit","GET /v1/seasons/sz-f1-saftali/parcels ?farmId,page,limit","GET /v1/finance/maya ?farmId,seasonId","GET /v1/seasons/sz-648cd6f0-8448-4279-8ced-0b2eba00751a/status ?farmId","GET /v1/seasons/sz-648cd6f0-8448-4279-8ced-0b2eba00751a/parcels ?farmId,page,limit"]
+F4-13 bad: []
+archive lines: ["bağladı: Elçin Şəfa · 01.12.2026 21:48","bağladı: Elçin Şəfa · 03.01.2026 19:32"]
+F4-17 toasts: ["✓ Sezon yenidən açıldı ×"]
+blocks after: ["▾\nQuba Bağı · Alma","▾\nQuba Bağı · Şaftalı"]
+F4-17 calls: ["POST /v1/seasons/sz-f1-alma/reopen ? body {farmId,reason}","GET /v1/seasons ?farmId,page,limit","GET /v1/seasons/sz-f1-saftali/status ?farmId","GET /v1/seasons/sz-f1-saftali/parcels ?farmId,page,limit","GET /v1/seasons/sz-648cd6f0-8448-4279-8ced-0b2eba00751a/status ?farmId","GET /v1/seasons/sz-648cd6f0-8448-4279-8ced-0b2eba00751a/parcels ?farmId,page,limit","GET /v1/finance/maya ?farmId,seasonId","GET /v1/seasons/sz-f1-alma/status ?farmId","GET /v1/seasons/sz-f1-alma/parcels ?farmId,page,limit"]
+F4-17 bad: []
+maya headings: ["Maliyyə","Maya dəyəri — canlı, sezon üzrə","Xərc-izahat — qeyd-qeyd"]
+overflow maya: {"page":false}
+field-work headings: ["Sahə işləri","Sahə işləri jurnalı"]
+readers calls: []
+readers bad: []
+F4-18 close buttons: 0
+F4-18 mark buttons: 0
+F4-18 window disabled: true
+F4-18 calls: ["GET /v1/finance/maya ?farmId,seasonId","GET /v1/seasons/sz-f1-alma/parcels ?farmId,page,limit","GET /v1/seasons/sz-f1-saftali/parcels ?farmId,page,limit"]
+F4-18 bad: []

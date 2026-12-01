@@ -1,0 +1,58 @@
+== width 1280 ==
+Quba KPI: ["Bağ 1","Kvartal 4","Ümumi sahə 11,1 ha","Ümumi ağac 15 446","Mülkiyyət / İcarə Mülkiyyət 48% · İcarə 52%"]
+Quba group headers: ["ALMA BAĞI 3 kvartal · 9,7 ha · 14 526 ağac","ŞAFTALI BAĞI 1 kvartal · 1,4 ha · 920 ağac"]
+Quba rows: ["Quba Bağı Alma · Şaftalı 4 kvartal · 11,1 ha · 15 446 ağac","ALMA BAĞI 3 kvartal · 9,7 ha · 14 526 ağac","1-ci kvartal Alma · Golden, Fuji, Rozblov Mülkiyyət 84 3.9 5 710 tutum ≈5 880 Damla","2-ci kvartal Alma · Golden, Gala İcarə 60 4.0 6 000 Damla","3-cü kvartal Alma · Golden, Fuji İcarə 44 1.8 2 816 Su çəni (traktor)","ŞAFTALI BAĞI 1 kvartal · 1,4 ha · 920 ağac","1-ci kvartal Şaftalı · Cresthaven, Redhaven Mülkiyyət 40 1.4 920 Damla"]
+Quba cards: []
+overflow Quba: {"page":false,"dialogScrollX":[]}
+Quba land/farm requests: ["GET /v1/farms/f1 ?","GET /v1/parcels ?farmId,page,limit","GET /v1/parcels/groups ?farmId"]
+Quba bad: []
+finder hits: ["Sort tapıcı","— sort seçin: hansı kvartal, hansı cərgələr","Təmizlə ×","Golden","Fuji","Rozblov","Gala","Cresthaven","Redhaven","Alma bağı · 1-ci kvartal"]
+finder land/farm requests: ["GET /v1/parcels/variety-finder ?farmId","GET /v1/parcels/variety-finder ?farmId,variety"]
+finder bad: []
+Şamaxı KPI: ["Bağ 1","Parsel 4","Ümumi sahə 9,6 ha","Ümumi ağac 26 422","Mülkiyyət / İcarə Mülkiyyət 22% · İcarə 78%"]
+Şamaxı group headers: ["ÜZÜM BAĞI 2 parsel · 7,5 ha · 25 072 ağac","ALMA BAĞI 2 parsel · 2,1 ha · 1 350 ağac"]
+Şamaxı land/farm requests: ["GET /v1/farms/f2 ?","GET /v1/parcels ?farmId,page,limit","GET /v1/parcels/groups ?farmId"]
+Şamaxı bad: []
+all KPI: ["Bağ 2","Kvartal 8","Ümumi sahə 20,7 ha","Ümumi ağac 41 868","Mülkiyyət / İcarə Mülkiyyət 36% · İcarə 64%"]
+all headers: ["KVARTAL","MEYVƏ · SORT","MÜLKİYYƏT","CƏRGƏ","SAHƏ (HA)","AĞAC","SUVARMA","AÇ","ALMA BAĞI 3 kvartal · 9,7 ha · 14 526 ağac","ŞAFTALI BAĞI 1 kvartal · 1,4 ha · 920 ağac","ÜZÜM BAĞI 2 parsel · 7,5 ha · 25 072 ağac","ALMA BAĞI 2 parsel · 2,1 ha · 1 350 ağac"]
+overflow all: {"page":false,"dialogScrollX":[]}
+all land/farm requests: ["GET /v1/farms/rollup ?"]
+all bad: []
+f2k1 (all) cells: ["Sortlar → Mədrəsə","Ölçü → 5,3 ha · 17 680 ağac · 130 cərgə","Blok → 2 blok · 110 + 95 m","Aralıq → Cərgə 2 m · ağac 1,5 m","Sıxlıq · bar ili → ~3 333 ağac/ha · bar ili: 2019","Mülkiyyət → İcarə — Şamaxı Bələdiyyəsi","Başlanğıc nöqtəsi → Kənd tərəfi","İcarə şərtləri → 95 ₼/ha/il · illik ≈ 532 ₼ (müqavilə 5,6 ha) · İllik · müqavilə: 1 May 2019 → 1 May 2029Müqavilədəki sahə (5,6 ha) sistemin hesabladığından (5,33 ha) fərqlidir — icarə müqavilə ilə hesablanır; cərgə/uzunluq məlumatını və ya müqaviləni yoxlayın.","Bu sezon su → 3 saat1 suvarma · sezon 01.01.2026-dən","Suvarma → Damla","Yaradan → —"]
+all detail land/farm requests: ["GET /v1/parcels/f2k1 ?farmId","GET /v1/parcels/f2k1/row-list ?farmId","GET /v1/parcels/f2k1/field-records ?page,limit","GET /v1/parcels/f2k1/timeline ?farmId,group,page,limit","GET /v1/parcels/variety-finder ?farmId,variety","GET /v1/parcels/f2k1/tenure ?farmId","GET /v1/parcels/f2k1/lease-schedule ?farmId"]
+all detail bad: []
+f1k1 cells: ["Sortlar → Golden, Fuji, Rozblov","Ölçü → 3,9 ha · 5 710 ağac · tutum ≈5 880 · 84 cərgə","Seksiya → 2 seksiya · 105 + 105 m","Aralıq → Cərgə 2,2 m · ağac 3 m","Sıxlıq · bar ili → ~1 515 ağac/ha · bar ili: 2020","Mülkiyyət → Mülkiyyət","Başlanğıc nöqtəsi → Kənd tərəfi","Su mənbəyi → Göl №1, Göl №2","Suvarma → Damla","Yaradan → —","Ağac sayı → ≈ 70","Cərgə uzunluğu → 210 m","Seksiya sayı → 2"]
+f1k1 headings: ["1-ci kvartal · Alma","Cərgələr → sort","Cərgə 3","Göllər & Suvarma"]
+overflow f1k1: {"page":false,"dialogScrollX":[]}
+f1k1 land/farm requests: ["GET /v1/parcels/f2k1 ?farmId","GET /v1/parcels/f1k1 ?farmId","GET /v1/parcels/f1k1/row-list ?farmId","GET /v1/parcels/f1k1/field-records ?page,limit","GET /v1/parcels/f1k1/timeline ?farmId,group,page,limit","GET /v1/parcels/f1k1/rows/3 ?farmId","GET /v1/parcels/f1k1/tenure ?farmId","GET /v1/parcels/f1k1/rows/3/materials ?page,limit"]
+f1k1 bad: ["console: Failed to load resource: the server responded with a status of 404 (Not Found)","404 GET /v1/parcels/f2k1?farmId=f1 {\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Parcel not found\",\"requestId\":\"mock-859e7384-6d24-4910-a44c-f81ae6a5a1a7\"}}"]
+f1k2 cells: ["Sortlar → Golden, Gala","Ölçü → 4,0 ha · 6 000 ağac · 60 cərgə","Seksiya → Seksiya bölgüsü yoxdur · 300 m","Aralıq → Cərgə 2,2 m · ağac 3 m","Sıxlıq · bar ili → ~1 515 ağac/ha · bar ili: 2027","Mülkiyyət → İcarə — Quba Bələdiyyəsi","Başlanğıc nöqtəsi → Kənd tərəfi","İcarə şərtləri → 120 ₼/ha/il · illik ≈ 475 ₼ (sistem 3,96 ha) · İllik · müqavilə: 1 Mart 2021 → 1 Mart 2031","Su mənbəyi → Göl №1","Bu sezon su → 4 saat1 suvarma · sezon 01.01.2026-dən","Suvarma → Damla","Yaradan → —"]
+f1k2 land/farm requests: ["GET /v1/parcels/f1k2 ?farmId","GET /v1/parcels/f1k2/row-list ?farmId","GET /v1/parcels/f1k2/field-records ?page,limit","GET /v1/parcels/f1k2/timeline ?farmId,group,page,limit","GET /v1/parcels/f1k2/tenure ?farmId","GET /v1/parcels/f1k2/lease-schedule ?farmId"]
+f1k2 bad: []
+field-work at: {"url":"/field-work","dialogs":0,"heading":"Sahə işləri","plan":["enabled null shown "]}
+field-work kvartal options: []
+field-work drawer kvartal lines: ["Kvartal","— hər kvartal: əməliyyat + plan","kvartal seçin","Kvartal əlavə et"]
+field-work kvartal picker: [["Kvartal: hamısı","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Şaftalı bağı · 1-ci kvartal"]]
+overflow field-work drawer: {"page":false,"dialogScrollX":["LABEL.sr-only 124/1","LABEL.sr-only 96/1","LABEL.sr-only 99/1","LABEL.sr-only 96/1","LABEL.sr-only 99/1"]}
+field-work land/farm requests: []
+field-work bad: []
+plantings headings: ["Kvartal siyahısı","ALMA","ŞAFTALI"]
+drawer geometry: "Cərgə uz. 210 m · cərgə arası 2,2 m · ağac arası 3 m"
+drawer kvartal options: ["Quba Bağı","Şamaxı Bağı","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Şaftalı bağı · 1-ci kvartal","Bütün cərgə boyu","1-ci seksiya (105 m)"]
+overflow drawer: {"page":false,"dialogScrollX":[]}
+plantings land/farm requests: []
+plantings bad: []
+sezon@shoomla.az KPI: ["Bağ 1","Parsel 43","Ümumi sahə 34,4 ha","Ümumi ağac 0","Mülkiyyət / İcarə Mülkiyyət 100% · İcarə 0%"]
+sezon@shoomla.az archive rows: ["Armud bağı · 4-cü parsel Böyük Bağ · arxivə: 21.10.2026 18:04 · Səbinə Rzayeva Səbəb: QA-S arxiv sınağı Geri qaytar"]
+sezon@shoomla.az write buttons: 1
+sezon@shoomla.az overflow list: {"page":false,"dialogScrollX":[]}
+sezon@shoomla.az detail cells: ["Sortlar → — hələ əkmə yoxdur","Ölçü → 0,8 ha · 0 ağac · tutum ≈660 · 20 cərgə","Blok → Blok bölgüsü yoxdur · 100 m","Aralıq → Cərgə 4 m · ağac 3 m","Sıxlıq · bar ili → ~833 ağac/ha · bar ili: əkmə yoxdur","Mülkiyyət → Mülkiyyət","Başlanğıc nöqtəsi → Kənd tərəfi","Suvarma → Damla"]
+sezon@shoomla.az land/farm requests: ["GET /v1/farms/f4 ?","GET /v1/parcels ?farmId,page,limit","GET /v1/parcels/groups ?farmId","GET /v1/farms/f5 ?","GET /v1/parcels/f5k1 ?farmId","GET /v1/parcels/f5k1/row-list ?farmId","GET /v1/parcels/f5k1/field-records ?page,limit","GET /v1/parcels/f5k1/timeline ?farmId,group,page,limit","GET /v1/parcels/f5k1/tenure ?farmId"]
+sezon@shoomla.az bad: []
+aqronom@shoomla.az KPI: ["Bağ 1","Kvartal 4","Ümumi sahə 11,1 ha","Ümumi ağac 15 446","Mülkiyyət / İcarə Mülkiyyət 48% · İcarə 52%"]
+aqronom@shoomla.az archive rows: "no archive section"
+aqronom@shoomla.az write buttons: 0
+aqronom@shoomla.az overflow list: {"page":false,"dialogScrollX":[]}
+aqronom@shoomla.az detail cells: ["Sortlar → Golden, Gala","Ölçü → 4,0 ha · 6 000 ağac · 60 cərgə","Seksiya → Seksiya bölgüsü yoxdur · 300 m","Aralıq → Cərgə 2,2 m · ağac 3 m","Sıxlıq · bar ili → ~1 515 ağac/ha · bar ili: 2027","Mülkiyyət → İcarə — Quba Bələdiyyəsi","Başlanğıc nöqtəsi → Kənd tərəfi","İcarə şərtləri → müqavilə: 1 Mart 2021 → 1 Mart 2031"]
+aqronom@shoomla.az land/farm requests: ["GET /v1/farms/f1 ?","GET /v1/parcels ?farmId,page,limit","GET /v1/parcels/groups ?farmId","GET /v1/parcels/f1k2 ?farmId","GET /v1/parcels/f1k2/row-list ?farmId","GET /v1/parcels/f1k2/field-records ?page,limit","GET /v1/parcels/f1k2/timeline ?farmId,group,page,limit","GET /v1/parcels/f1k2/tenure ?farmId"]
+aqronom@shoomla.az bad: []

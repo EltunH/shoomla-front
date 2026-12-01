@@ -1,0 +1,10 @@
+P-0 row: {"row":"362x26 x 14 mb 10px","label":"10.5px 700 rgb(148, 163, 184) ls 0.315px","buttons":["Kvartal | 78x26 | 11.5px 700 rgb(51, 65, 85) | pad 5px 10px | filter none | icon 11 rgb(148, 163, 184)","Seksiya | 82x26 | 11.5px 700 rgb(51, 65, 85) | pad 5px 10px | filter none | icon 11 rgb(148, 163, 184)"]}
+P-0 hover l2: "Kvartal | 78x26 | 11.5px 700 rgb(51, 65, 85) | pad 5px 10px | filter brightness(0.955) | icon 11 rgb(148, 163, 184)"
+P-0 scrollWidth: 390
+P-1 toasts: ["✓\nYadda saxlanıldı\n×"]
+P-1 row: ["Parsel","Seksiya"]
+P-F Test: {"row":"362x26 x 14 mb 10px","label":"10.5px 700 rgb(148, 163, 184) ls 0.315px","buttons":["Parsel | 73x26 | 11.5px 700 rgb(51, 65, 85) | pad 5px 10px | filter brightness(0.955) | icon 11 rgb(148, 163, 184)","Seksiya | 82x26 | 11.5px 700 rgb(51, 65, 85) | pad 5px 10px | filter none | icon 11 rgb(148, 163, 184)"]}
+P-F Bütün bağlar: {"row":"362x26 x 14 mb 10px","label":"10.5px 700 rgb(148, 163, 184) ls 0.315px","buttons":["Parsel | 73x26 | 11.5px 700 rgb(51, 65, 85) | pad 5px 10px | filter none | icon 11 rgb(148, 163, 184)","Seksiya | 82x26 | 11.5px 700 rgb(51, 65, 85) | pad 5px 10px | filter none | icon 11 rgb(148, 163, 184)"]}
+P-R baxis row: ["Kvartal","Seksiya"]
+P-R baxis toasts: ["!\nRolunuz bu modulda YALNIZ BAXIR — dəyişiklik yazılmadı.\n×"]
+P-R baxis after: ["Kvartal","Seksiya"]

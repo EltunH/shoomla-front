@@ -3699,3 +3699,15 @@ pieceRowRanges`) bunu yalnız hədəf cərgəsi olmayan sətirdə təxminlə qə
 - Tövsiyəm: a (prototipə ən yaxın, müqaviləni pozmur; c yalnız hədəfli sətirlər üçün fərq yaradırsa) [Ehtimal].
   Default: a. Built: a (BG4 closeout, 2026-12-01).
 - Cavab:
+
+### Q608 - Aqronom kvartalda icarə haqqını, payı və illik məbləği görsünmü
+
+- Kontekst: prototip kvartalın icarə şərtlərində haqqı, payı və illik məbləği hər oxuyana göstərir (P:553-554,
+  P:10689). Backend `main` `cdf4568` bu pul sahələrini maliyyə oxuma hüququ olmayan rola göndərmir (FX2-19,
+  `docs/inventory/drafts/fx2-contract-main.md:31`); app indi Aqronoma yalnız «müqavilə: 1 Mart 2021 → 1 Mart 2031»
+  göstərir, `lease-schedule` sorğusu getmir (gate BG3 G-15 / G-17, ölçü `scripts/parity/gates/bg3/B/out/`). Mövcud
+  cavablar (Q120 a, Q27 b, LND-27) icarə haqqını birbaşa adlandırmır.
+- a) indiki kimi: pul sahələri gizlidir, yalnız müddət görünür (backend-in hüquq qaydası);
+  b) prototip kimi: Aqronom da görür; backend-ə istək (BR) - bu sahələr kvartal oxuyan hər rola getsin.
+- Tövsiyəm: a (Aqronom başqa yerdə də pul görmür; backend artıq belə qurub) [Ehtimal]. Default: a. Built: a (FX2).
+- Cavab:

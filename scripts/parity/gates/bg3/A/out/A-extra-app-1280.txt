@@ -1,0 +1,9 @@
+T-1 yeni@ toggle: ["SPAN TERMİNOLOGİYA","BUTTON Kvartal","BUTTON Seksiya"]
+T-1 yeni@ first lines: ["Bağlar & Torpaq","Bağlar, kvartal siyahısı və sahələr","Filtr","İxrac","Kvartal əlavə et","TERMİNOLOGİYA","Kvartal","Seksiya"]
+Q115 sahib@shoomla.az f1k2: "4 saat | 1 suvarma · sezon 01.01.2026-dən | link /irrigation?tab=journal"
+Q115 menecer@shoomla.az f1k2: "4 saat | 1 suvarma · sezon 01.01.2026-dən | link /irrigation?tab=journal"
+Q115 baxis@shoomla.az f1k2: "4 saat | 1 suvarma · sezon 01.01.2026-dən | link /irrigation?tab=journal"
+Q115 muhasib@shoomla.az f1k2: "4 saat | 1 suvarma · sezon 01.01.2026-dən | link none"
+Q115 aqronom@shoomla.az f1k2: "4 saat | 1 suvarma · sezon 01.01.2026-dən | link /irrigation?tab=journal"
+B-46 chips: ["Hamısı · 3","Sahə işləri · 0","Əkmə & itki · 2","Struktur · 1"]
+B-46 after Sahə işləri: {"rows":0,"empty":"Bu süzgəcdə hadisə yoxdur. 12px rgb(148, 163, 184) pad 6px 0px"}

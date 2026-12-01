@@ -1,0 +1,11 @@
+L KPIs: ["Bağ | 1","Kvartal | 8","Ümumi sahə | 21,3 ha","Ümumi ağac | 18 262","Mülkiyyət / İcarə | Mülkiyyət 72% · İcarə 28%"]
+L summaries: ["8 kvartal · 21,3 ha · 18 262 ağac","4 kvartal · 9,8 ha · 15 322 ağac","3 kvartal · 11,4 ha · 2 940 ağac","1 kvartal · 0,0 ha · 0 ağac"]
+L rows: ["1-ci kvartal | Alma · Fuji, Rozblov, Golden | Mülkiyyət | 84 cərgə | 3.9 ha | 5 925 ağac | 362x107","1-ci kvartal | Alma · Fuji, Rozblov, Golden | 330x34","1-ci kvartal | Alma · Fuji, Rozblov, Golden | 258x31","2-ci kvartal | Alma · Golden, Gala, Fuji | İcarə | 60 cərgə | 4.0 ha | 6 001 ağac | 362x107","2-ci kvartal | Alma · Golden, Gala, Fuji | 330x34","2-ci kvartal | Alma · Golden, Gala, Fuji | 258x31","3-cü kvartal | Alma · Golden, Fuji | İcarə | 44 cərgə | 1.8 ha | 2 816 ağac | 362x107","3-cü kvartal | Alma · Golden, Fuji | 330x34"]
+L tree head: []
+L tree cells: [["SPAN","5 925","33x14","","11.5px","700","rgb(21, 128, 61)","start"],["SPAN","580","22x14","","11.5px","700","rgb(21, 128, 61)","start"],["SPAN","220","22x14","","11.5px","700","rgb(21, 128, 61)","start"]]
+L chip «ağac»: [["SPAN","Ümumi ağac","69x14","","11.5px","500","rgb(100, 116, 139)"],["SPAN","8 kvartal · 21,3 ha · 18 262 ağac","173x14","","11px","600","rgb(148, 163, 184)"],["SPAN","4 kvartal · 9,8 ha · 15 322 ağac","166x14","","11px","600","rgb(148, 163, 184)"],["SPAN","5 925 ağac","63x14","","11.5px","700","rgb(21, 128, 61)"],["SPAN","6 001 ağac","63x14","","11.5px","700","rgb(21, 128, 61)"],["SPAN","2 816 ağac","63x14","","11.5px","700","rgb(21, 128, 61)"]]
+L scrollWidth: 390
+D 1-ci kvartal Alma · Fuji, Rozblov, Golden Ölçü: "3,9 ha · 5 925 ağac · 84 cərgə"
+D 1-ci kvartal Alma · Fuji, Rozblov, Golden Ölçü: "3,9 ha · 5 925 ağac · 84 cərgə"
+D 1-ci kvartal Alma · Fuji, Rozblov, Golden Ölçü: "3,9 ha · 5 925 ağac · 84 cərgə"
+D 2-ci kvartal Alma · Golden, Gala, Fuji Ölçü: "4,0 ha · 6 001 ağac · 60 cərgə"

@@ -1,0 +1,37 @@
+B-1 Quba KPI: {"label":"11.5px 500 rgb(100, 116, 139)","cards":["Bağ |  | 1","Kvartal |  | 4","Ümumi sahə |  | 11,1 ha","Ümumi ağac |  | 15 446","Mülkiyyət / İcarə |  | Mülkiyyət 48% · İcarə 52%"]}
+B-1 Quba ledger: {"head":"KVARTAL / MEYVƏ · SORT / MÜLKİYYƏT / CƏRGƏ / SAHƏ (HA) / AĞAC / SUVARMA / AÇ | tree head 10.5px 700 rgb(148, 163, 184) start title -","rows":["1-ci kvartal | 84 · 3.9 · 5 710 / tutum ≈5 880 (13px 700 rgb(21, 128, 61) end) | cap 10.5px 600 rgb(148, 163, 184) | cell 84x30 | row 53","2-ci kvartal | 60 · 4.0 · 6 000 (13px 700 rgb(21, 128, 61) end) | cell 84x16 | row 53","3-cü kvartal | 44 · 1.8 · 2 816 (13px 700 rgb(21, 128, 61) end) | cell 84x16 | row 53","1-ci kvartal | 40 · 1.4 · 920 (13px 700 rgb(21, 128, 61) end) | cell 84x16 | row 53"],"summaries":["4 kvartal · 11,1 ha · 15 446 ağac","3 kvartal · 9,7 ha · 14 526 ağac","1 kvartal · 1,4 ha · 920 ağac"]}
+B-1 Quba scrollWidth: 1280
+detail f1k2 Ölçü: "4,0 ha · 6 000 ağac · 60 cərgə"
+detail f1k1 Ölçü: "3,9 ha · 5 710 ağac · tutum ≈5 880 · 84 cərgə"
+detail f1k3 Ölçü: "1,8 ha · 2 816 ağac · 44 cərgə"
+detail f1k4 Ölçü: "1,4 ha · 920 ağac · 40 cərgə"
+B-10 detail Ölçü after void: "3,9 ha · 5 860 ağac · 84 cərgə"
+B-10 Quba after void KPI: {"label":"11.5px 500 rgb(100, 116, 139)","cards":["Bağ |  | 1","Kvartal |  | 4","Ümumi sahə |  | 11,1 ha","Ümumi ağac |  | 15 596","Mülkiyyət / İcarə |  | Mülkiyyət 48% · İcarə 52%"]}
+B-10 Quba after void ledger: {"head":"KVARTAL / MEYVƏ · SORT / MÜLKİYYƏT / CƏRGƏ / SAHƏ (HA) / AĞAC / SUVARMA / AÇ | tree head 10.5px 700 rgb(148, 163, 184) start title -","rows":["1-ci kvartal | 84 · 3.9 · 5 860 (13px 700 rgb(21, 128, 61) end) | cell 84x16 | row 53","2-ci kvartal | 60 · 4.0 · 6 000 (13px 700 rgb(21, 128, 61) end) | cell 84x16 | row 53","3-cü kvartal | 44 · 1.8 · 2 816 (13px 700 rgb(21, 128, 61) end) | cell 84x16 | row 53","1-ci kvartal | 40 · 1.4 · 920 (13px 700 rgb(21, 128, 61) end) | cell 84x16 | row 53"],"summaries":["4 kvartal · 11,1 ha · 15 596 ağac","3 kvartal · 9,7 ha · 14 676 ağac","1 kvartal · 1,4 ha · 920 ağac"]}
+B-10 Quba after void scrollWidth: 1280
+Şamaxı KPI: {"label":"11.5px 500 rgb(100, 116, 139)","cards":["Bağ |  | 1","Parsel |  | 4","Ümumi sahə |  | 9,6 ha","Ümumi ağac |  | 26 422","Mülkiyyət / İcarə |  | Mülkiyyət 22% · İcarə 78%"]}
+Şamaxı ledger: {"head":"PARSEL / MEYVƏ · SORT / MÜLKİYYƏT / CƏRGƏ / SAHƏ (HA) / AĞAC / SUVARMA / AÇ | tree head 10.5px 700 rgb(148, 163, 184) start title -","rows":["1-ci parsel | 130 · 5.3 · 17 680 (13px 700 rgb(21, 128, 61) end) | cell 84x16 | row 53","2-ci parsel | 96 · 2.2 · 7 392 (13px 700 rgb(21, 128, 61) end) | cell 84x16 | row 53","1-ci parsel | 30 · 1.4 · 1 350 / tutum ≈1 800 (13px 700 rgb(21, 128, 61) end) | cap 10.5px 600 rgb(148, 163, 184) | cell 84x30 | row 53","2-ci parsel | 20 · 0.6 · 0 / tutum ≈800 (13px 700 rgb(21, 128, 61) end) | cap 10.5px 600 rgb(148, 163, 184) | cell 84x30 | row 53"],"summaries":["4 parsel · 9,6 ha · 26 422 ağac","2 parsel · 7,5 ha · 25 072 ağac","2 parsel · 2,1 ha · 1 350 ağac"]}
+Şamaxı scrollWidth: 1280
+detail f2k4 Ölçü: "0,6 ha · 0 ağac · tutum ≈800 · 20 cərgə"
+detail f2k3 Ölçü: "1,4 ha · 1 350 ağac · tutum ≈1 800 · 30 cərgə"
+B-8 all KPI: {"label":"11.5px 500 rgb(100, 116, 139)","cards":["Bağ |  | 2","Kvartal |  | 8","Ümumi sahə |  | 20,7 ha","Ümumi ağac |  | 42 018","Mülkiyyət / İcarə |  | Mülkiyyət 36% · İcarə 64%"]}
+B-8 all ledger: {"head":"KVARTAL / MEYVƏ · SORT / MÜLKİYYƏT / CƏRGƏ / SAHƏ (HA) / AĞAC / SUVARMA / AÇ | tree head 10.5px 700 rgb(148, 163, 184) start title -","rows":["1-ci kvartal | 84 · 3.9 · 5 860 (13px 700 rgb(21, 128, 61) end) | cell 84x16 | row 53","2-ci kvartal | 60 · 4.0 · 6 000 (13px 700 rgb(21, 128, 61) end) | cell 84x16 | row 53","3-cü kvartal | 44 · 1.8 · 2 816 (13px 700 rgb(21, 128, 61) end) | cell 84x16 | row 53","1-ci kvartal | 40 · 1.4 · 920 (13px 700 rgb(21, 128, 61) end) | cell 84x16 | row 53","1-ci parsel | 130 · 5.3 · 17 680 (13px 700 rgb(21, 128, 61) end) | cell 84x16 | row 53","2-ci parsel | 96 · 2.2 · 7 392 (13px 700 rgb(21, 128, 61) end) | cell 84x16 | row 53","1-ci parsel | 30 · 1.4 · 1 350 / tutum ≈1 800 (13px 700 rgb(21, 128, 61) end) | cap 10.5px 600 rgb(148, 163, 184) | cell 84x30 | row 53","2-ci parsel | 20 · 0.6 · 0 / tutum ≈800 (13px 700 rgb(21, 128, 61) end) | cap 10.5px 600 rgb(148, 163, 184) | cell 84x30 | row 53"],"summaries":["4 kvartal · 11,1 ha · 15 596 ağac","3 kvartal · 9,7 ha · 14 676 ağac","1 kvartal · 1,4 ha · 920 ağac","4 parsel · 9,6 ha · 26 422 ağac","2 parsel · 7,5 ha · 25 072 ağac","2 parsel · 2,1 ha · 1 350 ağac"]}
+B-8 all scrollWidth: 1280
+B-7 Test KPI: ["Bağ |  | 0","Kvartal |  | 0","Ümumi sahə |  | 0,0 ha","Ümumi ağac |  | 0","Mülkiyyət / İcarə |  | Mülkiyyət 0% · İcarə 100%"]
+B-7 Test summaries: []
+B-7 Test rows: []
+B-12 Aqronom KPI: ["Bağ |  | 1","Kvartal |  | 4","Ümumi sahə |  | 11,1 ha","Ümumi ağac |  | 15 446","Mülkiyyət / İcarə |  | Mülkiyyət 48% · İcarə 52%"]
+B-12 Aqronom summaries: ["4 kvartal · 11,1 ha · 15 446 ağac","3 kvartal · 9,7 ha · 14 526 ağac","1 kvartal · 1,4 ha · 920 ağac"]
+B-12 Aqronom rows: ["1-ci kvartal | 84 · 3.9 · 5 710 / tutum ≈5 880","2-ci kvartal | 60 · 4.0 · 6 000","3-cü kvartal | 44 · 1.8 · 2 816","1-ci kvartal | 40 · 1.4 · 920"]
+B-12 Baxış KPI: ["Bağ |  | 1","Kvartal |  | 4","Ümumi sahə |  | 11,1 ha","Ümumi ağac |  | 15 446","Mülkiyyət / İcarə |  | Mülkiyyət 48% · İcarə 52%"]
+B-12 Baxış summaries: ["4 kvartal · 11,1 ha · 15 446 ağac","3 kvartal · 9,7 ha · 14 526 ağac","1 kvartal · 1,4 ha · 920 ağac"]
+B-12 Baxış rows: ["1-ci kvartal | 84 · 3.9 · 5 710 / tutum ≈5 880","2-ci kvartal | 60 · 4.0 · 6 000","3-cü kvartal | 44 · 1.8 · 2 816","1-ci kvartal | 40 · 1.4 · 920"]
+B-12 Mühasib KPI: ["Bağ |  | 1","Kvartal |  | 4","Ümumi sahə |  | 11,1 ha","Ümumi ağac |  | 15 446","Mülkiyyət / İcarə |  | Mülkiyyət 48% · İcarə 52%"]
+B-12 Mühasib summaries: ["4 kvartal · 11,1 ha · 15 446 ağac","3 kvartal · 9,7 ha · 14 526 ağac","1 kvartal · 1,4 ha · 920 ağac"]
+B-12 Mühasib rows: ["1-ci kvartal | 84 · 3.9 · 5 710 / tutum ≈5 880","2-ci kvartal | 60 · 4.0 · 6 000","3-cü kvartal | 44 · 1.8 · 2 816","1-ci kvartal | 40 · 1.4 · 920"]
+sezon KPI: ["Bağ |  | 1","Kvartal |  | 38","Ümumi sahə |  | 30,4 ha","Ümumi ağac |  | 516","Mülkiyyət / İcarə |  | Mülkiyyət 100% · İcarə 0%"]
+sezon summaries: ["38 kvartal · 30,4 ha · 516 ağac","10 kvartal · 8,0 ha · 516 ağac","6 kvartal · 4,8 ha · 0 ağac","8 kvartal · 6,4 ha · 0 ağac","5 kvartal · 4,0 ha · 0 ağac","5 kvartal · 4,0 ha · 0 ağac","4 kvartal · 3,2 ha · 0 ağac"]
+sezon rows: ["1-ci kvartal | 20 · 0.8 · 396 / tutum ≈660","2-ci kvartal | 20 · 0.8 · 0 / tutum ≈660","3-cü kvartal | 20 · 0.8 · 120 / tutum ≈660","4-cü kvartal | 20 · 0.8 · 0 / tutum ≈660"]
+teskilat KPI: ["Bağ |  | 1","Kvartal |  | 38","Ümumi sahə |  | 30,4 ha","Ümumi ağac |  | 516","Mülkiyyət / İcarə |  | Mülkiyyət 100% · İcarə 0%"]
+teskilat summaries: ["38 kvartal · 30,4 ha · 516 ağac","10 kvartal · 8,0 ha · 516 ağac","6 kvartal · 4,8 ha · 0 ağac","8 kvartal · 6,4 ha · 0 ağac","5 kvartal · 4,0 ha · 0 ağac","5 kvartal · 4,0 ha · 0 ağac","4 kvartal · 3,2 ha · 0 ağac"]
+teskilat rows: ["1-ci kvartal | 20 · 0.8 · 396 / tutum ≈660","2-ci kvartal | 20 · 0.8 · 0 / tutum ≈660","3-cü kvartal | 20 · 0.8 · 120 / tutum ≈660","4-cü kvartal | 20 · 0.8 · 0 / tutum ≈660"]

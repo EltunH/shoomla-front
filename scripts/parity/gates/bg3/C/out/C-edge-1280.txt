@@ -1,0 +1,60 @@
+== width 1280 ==
+loss open: ["Ağac itkisi / köçürmə","İtki (ziyan)","Başqa yerə köçürmə","KVARTAL","Alma bağı · 1-ci kvartal","CƏRGƏLƏR","60–75","SORT","Fuji","HAZIRDA","970 ağac","İtən ağac sayı","Tarix *","Səbəb","Quruma","Məhsuldar deyil — çıxarıldı","Zərərverici / xəstəlik","Mexaniki zədə","Şaxta / dolu","+ Başqa səbəb…","Cərgə №si (istəyə bağlı)","Bu əkmə: cərgə 60–75. Yazsanız xəritədə həmin cərgədə «−N itki» görünəcək.","Qeyd geri alınmır — canlı say azalır (anbardakı «sahədə işlək» ağac sətri də), audit jurnalına düşür. Yeri doldurulanda yeni əkin kimi qeyd edin.","İmtina","İtkini qeyd et"]
+loss reason value: "lr-f1-dried_out"
+loss box: {"left":200,"right":1080,"vw":1280}
+empty: save disabled: true
+empty click: "TimeoutError: locator.click: Timeout 30000ms exceeded."
+empty after click: ["Ağac itkisi / köçürmə","İtki (ziyan)","Başqa yerə köçürmə","KVARTAL","Alma bağı · 1-ci kvartal","CƏRGƏLƏR","60–75","SORT","Fuji","HAZIRDA","970 ağac","İtən ağac sayı","Tarix *","Səbəb","Quruma","Məhsuldar deyil — çıxarıldı","Zərərverici / xəstəlik","Mexaniki zədə","Şaxta / dolu","+ Başqa səbəb…","Cərgə №si (istəyə bağlı)","Bu əkmə: cərgə 60–75. Yazsanız xəritədə həmin cərgədə «−N itki» görünəcək.","Qeyd geri alınmır — canlı say azalır (anbardakı «sahədə işlək» ağac sətri də), audit jurnalına düşür. Yeri doldurulanda yeni əkin kimi qeyd edin.","İmtina","İtkini qeyd et"]
+qty 0: value / disabled / alerts: ["0",true,["Say 1 ilə mövcud ağac sayı arasında olmalıdır."]]
+qty abc: value / disabled / alerts: ["abc",true,["Say 1 ilə mövcud ağac sayı arasında olmalıdır."]]
+qty -3: value / disabled / alerts: ["-3",true,["Say 1 ilə mövcud ağac sayı arasında olmalıdır."]]
+qty 2.5: value / disabled / alerts: ["2.5",true,["Say 1 ilə mövcud ağac sayı arasında olmalıdır."]]
+typed «Su»: disabled: true
+typed «Su» after: ["Ağac itkisi / köçürmə","İtki (ziyan)","Başqa yerə köçürmə","KVARTAL","Alma bağı · 1-ci kvartal","CƏRGƏLƏR","60–75","SORT","Fuji","HAZIRDA","970 ağac","İtən ağac sayı","Tarix *","Səbəb","Quruma","Məhsuldar deyil — çıxarıldı","Zərərverici / xəstəlik","Mexaniki zədə","Şaxta / dolu","+ Başqa səbəb…","Ən azı 3 simvol yazın","Cərgə №si (istəyə bağlı)","Bu əkmə: cərgə 60–75. Yazsanız xəritədə həmin cərgədə «−N itki» görünəcək.","Qeyd geri alınmır — canlı say azalır (anbardakı «sahədə işlək» ağac sətri də), audit jurnalına düşür. Yeri doldurulanda yeni əkin kimi qeyd edin.","İmtina","İtkini qeyd et"]
+typed empty: disabled: true
+Escape: dialogs open: 0
+loss edges writes: []
+loss edges bad: []
+outside click: dialogs open: 0
+loss outside writes: []
+loss outside bad: []
+dialogs open: 0
+loss dblclick writes: ["POST /v1/plantings/e2/losses {\"clientUuid\":\"96e594d4-fadd-4561-9462-4cc7397ebab8\",\"qty\":1,\"lossReasonId\":\"lr-f1-dried_out\",\"lossDate\":\"2026-12-01\",\"farmId\":\"f1\"}"]
+loss dblclick bad: []
+trash count: 3
+void open: ["İtki qeydi ləğv edilsin?","−1 Fuji · Quruma · 1 Dekabr 2026","Yanlış yazılmış qeydlər üçündür: cərgənin canlı sayı geri qayıdır, Ziyan jurnalındakı sətir də silinir. Ləğv səbəbi ilə audit jurnalına düşür — iz itmir. Düzgün say lazımdırsa, sonra yeni itki qeydi yazın.","Səbəb *","İmtina","Ləğv et"]
+void box: {"left":200,"right":1080,"vw":1280}
+void empty: disabled: false
+void «abcd»: disabled: false
+void «abcd» after: ["İtki qeydi ləğv edilsin?","−1 Fuji · Quruma · 1 Dekabr 2026","Yanlış yazılmış qeydlər üçündür: cərgənin canlı sayı geri qayıdır, Ziyan jurnalındakı sətir də silinir. Ləğv səbəbi ilə audit jurnalına düşür — iz itmir. Düzgün say lazımdırsa, sonra yeni itki qeydi yazın.","Səbəb *","İmtina","Ləğv et"]
+void «abcd» toasts / alerts: ["!\nLəğv səbəbini yazın (ən azı 5 simvol).\n×"]
+Escape: dialogs open: 0
+void reopened textbox: ""
+dialogs open: 0
+void writes: ["DELETE /v1/plantings/e2/losses/ls-352e45c8-7aed-49ad-b2bd-24fa2b126624?farmId=f1 {\"reason\":\"say səhv yazılıb\"}"]
+void bad: []
+replant open: ["Fuji — yenidən əkin","Alma bağı · 1-ci kvartal · cərgə 60–62 · çıxarılan: 150 ağac (Quruma, 22 İyul 2026)","Əkilən ağac sayı","maksimum 140 ağac (boş yer)","Əkin tarixi *","İtki qeydi tarixçədə qalır — üstünə «yeri doldurulub» yazılır. Yeni əkmə ayrıca qeyd kimi Əkmələr siyahısına düşür (yaş: 1 — ting); cərgə canlı sayı və xəritə avtomatik yenilənir.","İmtina","Əkildi qeyd et"]
+replant box: {"left":200,"right":1080,"vw":1280}
+dialogs open: 0
+replant writes: ["POST /v1/plantings/e2/losses/ls-e2-1/replant {\"clientUuid\":\"ae4aaeac-9551-4834-ae5b-7139c1811aaa\",\"qty\":140,\"plantDate\":\"2026-12-01\",\"farmId\":\"f1\"}"]
+replant bad: []
+drawer box: {"left":330,"right":1280,"vw":1280}
+dialogs open: 0
+drawer writes: ["POST /v1/plantings/preview {\"farmId\":\"f1\",\"parcelId\":\"f1k1\",\"plantingId\":null,\"sectionIndex\":null,\"productId\":\"prd-f1-alma\",\"mode\":\"RETROSPECTIVE\",\"varietyId\":null,\"varietyName\":null,\"plantDate\":\"2026-12-01\",\"treeAge\":1,\"rowRanges\":[{\"fromRow\":null,\"toRow\":null,\"treesPerRow\":null,\"varie","POST /v1/plantings/preview {\"farmId\":\"f1\",\"parcelId\":\"f1k1\",\"plantingId\":null,\"sectionIndex\":null,\"productId\":\"prd-f1-alma\",\"mode\":\"RETROSPECTIVE\",\"varietyId\":null,\"varietyName\":null,\"plantDate\":\"2026-12-01\",\"treeAge\":1,\"rowRanges\":[{\"fromRow\":null,\"toRow\":null,\"treesPerRow\":null,\"varie","POST /v1/plantings/preview {\"farmId\":\"f2\",\"parcelId\":\"f2k1\",\"plantingId\":null,\"sectionIndex\":null,\"productId\":\"prd-f2-uzum\",\"mode\":\"RETROSPECTIVE\",\"varietyId\":\"var-f2-medrese\",\"varietyName\":null,\"plantDate\":\"2026-12-01\",\"treeAge\":1,\"rowRanges\":[{\"fromRow\":null,\"toRow\":null,\"treesPerRow\"","POST /v1/plantings/preview {\"farmId\":\"f2\",\"parcelId\":\"f2k4\",\"plantingId\":null,\"sectionIndex\":null,\"productId\":\"prd-f2-alma\",\"mode\":\"RETROSPECTIVE\",\"varietyId\":\"var-f2-golden\",\"varietyName\":null,\"plantDate\":\"2026-12-01\",\"treeAge\":1,\"rowRanges\":[{\"fromRow\":15,\"toRow\":16,\"treesPerRow\":null","POST /v1/plantings {\"varietyId\":\"var-f2-golden\",\"rowRanges\":[{\"fromRow\":15,\"toRow\":16}],\"plantDate\":\"2026-12-01\",\"treeAge\":1,\"clientUuid\":\"22976a81-4c42-40a9-9497-79bb479e7d5b\",\"parcelId\":\"f2k4\",\"mode\":\"RETROSPECTIVE\",\"farmId\":\"f2\"}","POST /v1/plantings/preview {\"farmId\":\"f2\",\"parcelId\":\"f2k4\",\"plantingId\":null,\"sectionIndex\":null,\"productId\":\"prd-f2-alma\",\"mode\":\"RETROSPECTIVE\",\"varietyId\":\"var-f2-golden\",\"varietyName\":null,\"plantDate\":\"2026-12-01\",\"treeAge\":1,\"rowRanges\":[{\"fromRow\":15,\"toRow\":16,\"treesPerRow\":null"]
+drawer bad: []
+3-cü before: ["2021",["Alma · 3-cü kvartal","əkmə 2019","məhsuldar","məhsuldar:","avtomatik"]]
+focus+Tab row: ["Alma · 3-cü kvartal","əkmə 2019","məhsuldar","məhsuldar:","avtomatik"]
+focus+Tab writes: []
+focus+Tab bad: []
+1900 row: ["2021",["Alma · 3-cü kvartal","əkmə 2019","məhsuldar","məhsuldar:","avtomatik"]]
+year 1900 writes: []
+year 1900 bad: []
+2200 row: ["2021",["Alma · 3-cü kvartal","əkmə 2019","məhsuldar","məhsuldar:","avtomatik"]]
+year 2200 writes: []
+year 2200 bad: []
+close box: {"left":380,"right":900,"vw":1280}
+close no reason: disabled: true
+close «ab»: disabled: true
+dialogs open: 0
+close writes: ["POST /v1/seasons/sz-f1-alma/close {\"endOn\":\"2026-12-01\",\"reason\":\"Yığım bitdi\",\"farmId\":\"f1\"}"]
+close bad: []

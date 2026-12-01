@@ -1,0 +1,46 @@
+A list reads: []
+A1 default: {"tenure":{"value":"OWNED","options":["Mülkiyyət","İcarə","İcarə (pai)","Subicarə"],"box":"774,383 458x43"},"ownerLabel":null,"ownerOptions":null,"ownerBox":null,"ownerHint":null,"alerts":[],"panel":null,"labels":["Bağ","Meyvə","Cərgə arası (m)","Ağac arası (m)","Suvarma","Mülkiyyət","Başlanğıc nöqtəsi * — cərgə 1 haradan sayılır","Sıra nömrəsi — meyvə qrupunda mövqe","Su mənbəyi — göl/hovuz (istəyə bağlı)"],"overflow":false}
+A2 SUBLEASE: {"tenure":{"value":"SUBLEASE","options":["Mülkiyyət","İcarə","İcarə (pai)","Subicarə"],"box":"774,383 458x43"},"ownerLabel":"İcarəyə verən *","ownerOptions":["— torpaq sahibini seçin","Quba Bələdiyyəsi","+ Yeni torpaq sahibi…"],"ownerBox":"304,512 928x43","ownerHint":["Reyestr → Tərəflər → Torpaq sahibləri (təchizatçı, kateqoriya «Torpaq sahibi»)"],"alerts":[],"panel":"304,668 928x237","labels":["Bağ","Meyvə","Cərgə arası (m)","Ağac arası (m)","Suvarma","Mülkiyyət","İcarəyə verən *","Başlanğıc nöqtəsi * — cərgə 1 haradan sayılır","Haqq (₼/ha/il)","Müqavilə sahəsi (ha)","Ödəniş qrafiki","Müqavilə başlayır","Müqavilə bitir","Müqavilə nömrəsi","Sıra nömrəsi — meyvə qrupunda mövqe","Su mənbəyi — göl/hovuz (istəyə bağlı)"],"overflow":false}
+A3 owner left empty (alerts): ["Bu sahə məcburidir"]
+A wizard open FAILED: "TimeoutError: locator.click: Timeout 30000ms exceeded."
+A7 step 1 filled alerts: []
+A8 POST /v1/parcels count after dblclick: 1
+A8 POST body: [{"body":"clientUuid,farmId,irrigation,productId,rowGroups,rowSpacingCm,sectionGapCm,startPoint,tenure,treeSpacingCm","tenureKeys":"contractAreaM2,contractNo,leaseEnd,leaseFee,leasePay,leaseStart,ownerPartyId,tenure","tenure":{"tenure":"SUBLEASE","ownerPartyId":"pty-l-01","leaseFee":12000,"contractAreaM2":30000,"leasePay":"QUARTERLY","contractNo":null,"leaseStart":"2026-01-01","leaseEnd":"2036-01-01"}}]
+A8 url: "/orchards/prc-a2a97471-04b1-46ab-889b-b79a1bbf4faa"
+A9 detail lines: ["Mülkiyyət","Subicarə — Quba Bələdiyyəsi","İcarə şərtləri","120 ₼/ha/il · illik ≈ 360 ₼ (müqavilə 3 ha) · Rüblük · müqavilə: 1 Yanvar 2026 → 1 Yanvar 2036","Müqavilədəki sahə (3 ha) sistemin hesabladığından (0,22 ha) fərqlidir — icarə müqavilə ilə hesablanır; cərgə/uzunluq məlumatını və ya müqaviləni yoxlayın."]
+A10 edit opens on: {"tenure":{"value":"SUBLEASE","options":["Mülkiyyət","İcarə","İcarə (pai)","Subicarə"],"box":"774,383 458x43"},"ownerLabel":"İcarəyə verən *","ownerOptions":["— torpaq sahibini seçin","Quba Bələdiyyəsi","+ Yeni torpaq sahibi…"],"ownerBox":"304,512 928x43","ownerHint":["Reyestr → Tərəflər → Torpaq sahibləri (təchizatçı, kateqoriya «Torpaq sahibi»)"],"alerts":[],"panel":"304,668 928x237","labels":["Bağ","Cərgə arası (m)","Ağac arası (m)","Suvarma","Mülkiyyət","İcarəyə verən *","Başlanğıc nöqtəsi * — cərgə 1 haradan sayılır","Haqq (₼/ha/il)","Müqavilə sahəsi (ha)","Ödəniş qrafiki","Müqavilə başlayır","Müqavilə bitir","Müqavilə nömrəsi","Su mənbəyi — göl/hovuz (istəyə bağlı)"],"overflow":false}
+A11 writes: [{"m":"PATCH","path":"/v1/parcels/prc-a2a97471-04b1-46ab-889b-b79a1bbf4faa","q":"","body":"farmId,irrigation,lakeId,materialNote,rowGroups,rowSpacingCm,sectionGapCm,sectionLengthsCm,startPoint,treeSpacingCm,updatedAt"},{"m":"POST","path":"/v1/parcels/preview","q":"","body":"farmId,parcelId,position,productId,rowGroups,rowSpacingCm,sectionGapCm,sectionLengthsCm,treeSpacingCm,trellis"},{"m":"PATCH","path":"/v1/parcels/prc-a2a97471-04b1-46ab-889b-b79a1bbf4faa/tenure","q":"","body":"contractAreaM2,contractNo,farmId,leaseEnd,leaseFee,leasePay,leaseStart,ownerPartyId,tenure,updatedAt","full":{"tenure":"OWNED","ownerPartyId":null,"leaseFee":null,"contractAreaM2":null,"leasePay":null,"contractNo":null,"leaseStart":null,"leaseEnd":null,"farmId":"f1","updatedAt":"2026-12-01T17:45:34.726Z"}},{"m":"POST","path":"/v1/parcels/preview","q":"","body":"farmId,parcelId,position,productId,rowGroups,rowSpacingCm,sectionGapCm,sectionLengthsCm,treeSpacingCm,trellis"}]
+A11 tenure PATCH bodies: [{"tenure":"OWNED","ownerPartyId":null,"leaseFee":null,"contractAreaM2":null,"leasePay":null,"contractNo":null,"leaseStart":null,"leaseEnd":null,"farmId":"f1","updatedAt":"2026-12-01T17:45:34.726Z"}]
+A11 detail lines: ["Mülkiyyət","Mülkiyyət"]
+A12 f1k2 before: ["Mülkiyyət","İcarə — Quba Bələdiyyəsi","İcarə şərtləri","120 ₼/ha/il · illik ≈ 475 ₼ (sistem 3,96 ha) · İllik · müqavilə: 1 Mart 2021 → 1 Mart 2031"]
+A12 edit label: "İcarəyə verən *"
+A13 writes: [{"m":"PATCH","path":"/v1/parcels/f1k2","q":"","body":"farmId,irrigation,lakeId,materialNote,rowGroups,rowSpacingCm,sectionGapCm,sectionLengthsCm,startPoint,treeSpacingCm,updatedAt"},{"m":"POST","path":"/v1/parcels/preview","q":"","body":"farmId,parcelId,position,productId,rowGroups,rowSpacingCm,sectionGapCm,sectionLengthsCm,treeSpacingCm,trellis"},{"m":"PATCH","path":"/v1/parcels/f1k2/tenure","q":"","body":"contractAreaM2,contractNo,farmId,leaseEnd,leaseFee,leasePay,leaseStart,ownerPartyId,tenure,updatedAt","full":{"tenure":"SUBLEASE","ownerPartyId":"pty-l-01","leaseFee":12000,"contractAreaM2":null,"leasePay":"ANNUAL","contractNo":null,"leaseStart":"2021-03-01","leaseEnd":"2031-03-01","farmId":"f1","updatedAt":"2026-09-24T08:00:00.000Z"}},{"m":"POST","path":"/v1/parcels/preview","q":"","body":"farmId,parcelId,position,productId,rowGroups,rowSpacingCm,sectionGapCm,sectionLengthsCm,treeSpacingCm,trellis"}]
+A13 tenure PATCH bodies: [{"tenure":"SUBLEASE","ownerPartyId":"pty-l-01","leaseFee":12000,"contractAreaM2":null,"leasePay":"ANNUAL","contractNo":null,"leaseStart":"2021-03-01","leaseEnd":"2031-03-01","farmId":"f1","updatedAt":"2026-09-24T08:00:00.000Z"}]
+A13 f1k2 after: ["Mülkiyyət","Subicarə — Quba Bələdiyyəsi","İcarə şərtləri","120 ₼/ha/il · illik ≈ 475 ₼ (sistem 3,96 ha) · İllik · müqavilə: 1 Mart 2021 → 1 Mart 2031"]
+A13 overflow: false
+A all >=400: []
+A console errors: []
+B aqronom@shoomla.az f1k2 lines: ["İcarə — Quba Bələdiyyəsi","İcarə şərtləri","müqavilə: 1 Mart 2021 → 1 Mart 2031"]
+B aqronom@shoomla.az reads: ["GET /v1/parcels/f1k2/tenure?farmId","GET /v1/parcels/f1k2/tenure?farmId"]
+B aqronom@shoomla.az write buttons: 0
+B aqronom@shoomla.az >=400: []
+B aqronom@shoomla.az console errors: []
+B muhasib@shoomla.az f1k2 lines: ["İcarə — Quba Bələdiyyəsi","İcarə şərtləri","120 ₼/ha/il · illik ≈ 475 ₼ (sistem 3,96 ha) · İllik · müqavilə: 1 Mart 2021 → 1 Mart 2031"]
+B muhasib@shoomla.az reads: ["GET /v1/parcels/f1k2/tenure?farmId","GET /v1/parcels/f1k2/tenure?farmId","GET /v1/parcels/f1k2/lease-schedule?farmId","GET /v1/parcels/f1k2/lease-schedule?farmId"]
+B muhasib@shoomla.az write buttons: 0
+B muhasib@shoomla.az >=400: []
+B muhasib@shoomla.az console errors: []
+B baxis@shoomla.az f1k2 lines: ["İcarə — Quba Bələdiyyəsi","İcarə şərtləri","120 ₼/ha/il · illik ≈ 475 ₼ (sistem 3,96 ha) · İllik · müqavilə: 1 Mart 2021 → 1 Mart 2031"]
+B baxis@shoomla.az reads: ["GET /v1/parcels/f1k2/tenure?farmId","GET /v1/parcels/f1k2/tenure?farmId","GET /v1/parcels/f1k2/lease-schedule?farmId","GET /v1/parcels/f1k2/lease-schedule?farmId"]
+B baxis@shoomla.az write buttons: 0
+B baxis@shoomla.az >=400: []
+B baxis@shoomla.az console errors: []
+C scope buttons at start: ["Sezon Bağı"]
+C scope after pick: ["Bütün bağlar"]
+C list add buttons: 0
+C list note: ["Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmək üçün yuxarıdan bir bağ seçin."]
+C kvartal: "/orchards/f4k1"
+C kvartal write buttons: 0
+C >=400: []
+C console errors: []
+D en SUBLEASE: {"tenure":{"value":"SUBLEASE","options":["Owned","Lease","Share lease","Sublease"],"box":"774,383 458x43"},"ownerLabel":"Lessor *","ownerOptions":["— choose the landowner","Quba Bələdiyyəsi","+ New landowner…"],"ownerHint":["Registry → Parties → Landowners (supplier, category «Landowner»)"]}
