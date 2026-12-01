@@ -53,6 +53,12 @@
 
 ## RESUME HERE (next session)
 
+**Session 2026-12-01 (2).** Pushed `953400f` (pre-push 3744 unit + e2e 42). Group BW8h closed: BW8h1 leftover
+`aeffd44` (390 locators, not an app bug), BW8h2 `53dfa23` (beh inside the purchase, Q548), BW8h3 `87156da`, BW8h4 `3417bc7`,
+BW8h5 `37d82a4` (Q546 b: `q` sent), BW8h6 `3ae175c` (deposit in the receipt Q543, tara purchase Q544 b); BW8h drift 27 ->
+0 (11 removed, 16 pending). BR-82 .. BR-84 added. Bundle limits app 710 / mock 320 KB (`953400f`). Now: group BW8j
+(finance), BW8j1 kassa with an agent. Last Q: Q593.
+
 **Session 2026-12-01.** Pushed `9ffcc89` (+ wiki `6339593`): pre-push 3551 unit + e2e 42. Done since 2026-11-30 (2):
 FX2 new contract `ab3ae82`, e2e date fix `0bc04bc`, FX3a role editor `bb4cf8e`, FX3b `4c144b1` .. `92e2148`, irrigation
 module IR1 `da9f65e` IR2 `9da760b` IR3 `925ba2f` (bundle 670 -> 690 `54409ac`), OA7 `0301385` OA8 `275a8ba` OA10 `6ade742` OA13
