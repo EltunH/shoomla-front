@@ -104,6 +104,14 @@ test('C-4 / C-6: the kvartal panel reads the new product name and the written so
   expect(within(panel).queryByText('Fuji Yeni')).not.toBeInTheDocument();
 });
 
+test("C-14 (Q463 b, AN-41; gate BG1b G-48): after a sort rename the land row reads the plantings' written sort, as Əkmələr", async () => {
+  renameFuji();
+  const { table } = await openLand();
+  await within(table).findAllByText('Alma ·');
+  expect(within(table).queryByText(/Fuji Yeni/)).not.toBeInTheDocument();
+  expect(within(table).getAllByText(/Fuji/).length).toBeGreaterThan(0);
+});
+
 test('C-5: the season panel names the season by the new product name', async () => {
   renameAlma();
   const { user } = await openPlantings();

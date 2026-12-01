@@ -397,6 +397,9 @@ lastMovementDate, schedule {period, nextDue}, openCount}`; and a crew's detail b
   stored English name («Apple»). At `cdf4568` these carry `productName` with no key: `FinEventResponseDTO`,
   `LeaseRegisterRowResponseDTO`, `LeaseContractParcelDTO`, `CreateSaleRequestDTO` (AN-283, Q449 a, BR-24). Done when:
   each of those carries the product's `systemKey` (null for a user row) next to `productName` (key name your choice).
+  Also `liveVarieties` on `GET /v1/parcels` (AN-41) and the land sort finder (AN-19): the planting's sort name as
+  written, not the catalogue's current name, so after a sort rename one kvartal reads one sort name on the land row
+  and in Əkmələr (Q463 b; gate BG1b G-48).
 - **BR-23a System labels in the name key.** BR-23 (name key, `?similarTo=`) stays as it is. Request: the unique key
   and `?similarTo=` of every catalogue also match a system row's az and en labels (the frontend's label map, sent to
   you as a static table keyed by `systemKey`), so «Quruma» or «kq» typed by a user meets the system row («Dried out»,

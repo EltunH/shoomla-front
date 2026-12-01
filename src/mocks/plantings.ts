@@ -970,9 +970,13 @@ export function treeFiguresOf(parcel: Parcel, records: PlantingRecord[], losses:
   return { liveTreeCount, isBelowCapacity: liveTreeCount < Math.round(parcel.treeCount * 0.98) };
 }
 
+/** The sort name a planting was written with (Q463 b: plantings keep their names; AN-41, gate BG1b G-48). */
+const writtenSortOf = (record: PlantingRecord) =>
+  record.varietyName ?? VARIETIES.find((item) => item.id === record.varietyId)?.name;
+
 /**
  * The land list's «Meyvə · Sort» cell and variety band (AN-41, AN-40, AN-19; P:10595, P:10869-10871): sort names of
- * the plantings that still have live trees, in record order (creation order; owner Q101 open, default a), each name once;
+ * the plantings that still have live trees, as written, in record order (creation order; owner Q101 open, default a), each name once;
  * and the band, where each planting in record order paints its rows in its sort colour (later ones over earlier ones, dead plantings too), rows without a
  * planting have no colour, and equal neighbours merge into one run.
  */
@@ -989,7 +993,8 @@ export function parcelVarietyOverlay(
       if (row >= 1 && row <= parcel.rowCount) rowColors[row - 1] = sort?.color ?? null;
     }
     const live = withCounts(record, parcel, losses).liveCount > 0;
-    if (sort && live && !names.includes(sort.name)) names.push(sort.name);
+    const name = writtenSortOf(record);
+    if (name && live && !names.includes(name)) names.push(name);
   }
   const band: NonNullable<Parcel['varietyBand']> = [];
   rowColors.forEach((color, index) => {
@@ -1039,13 +1044,14 @@ export function varietyFinder(
   losses: LossRecord[],
   variety: string | null,
 ) {
-  const nameOf = (record: PlantingRecord) =>
-    VARIETIES.find((item) => item.id === record.varietyId)?.name;
+  const nameOf = writtenSortOf;
   const varieties: { name: string; color: string | null }[] = [];
   for (const parcel of parcels) {
     for (const name of parcelVarietyOverlay(parcel, records, losses).liveVarieties ?? []) {
       if (varieties.some((item) => item.name === name)) continue;
-      const sort = VARIETIES.find((item) => item.farmId === parcel.farmId && item.name === name);
+      // The colour of the sort a planting of that written name points at (a renamed sort keeps its colour).
+      const record = records.find((item) => item.parcelId === parcel.id && nameOf(item) === name);
+      const sort = VARIETIES.find((item) => item.id === record?.varietyId);
       varieties.push({ name, color: sort?.color ?? null });
     }
   }
