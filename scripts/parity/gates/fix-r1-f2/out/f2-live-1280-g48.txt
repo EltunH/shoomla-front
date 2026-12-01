@@ -1,0 +1,7 @@
+sort / planting / rename: [201,201,200]
+C-14 land lines with F2 Sort: ["Alma · F2 Sort"]
+C-14 detail lines with F2 Sort (with the line before): ["Sortlar | F2 Sort","Cərgə 1 | F2 Sort","Cərgə 2 | F2 Sort"]
+C-14 Əkmələr lines with F2 Sort: ["F2 Sort"]
+overflow: 0
+/v1 >= 400: []
+console: []
