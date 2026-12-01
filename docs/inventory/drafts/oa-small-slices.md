@@ -100,11 +100,12 @@ Before: BW8b1 (owner Q496 b) dropped «dəst» as a system unit; the mock seeds 
 
 Source of the letter (gate BG2 G-9): Q519 has no «Cavab:» (`MORNING_QUESTIONS.md` `### Q519`). Its options there are
 a) not sent, «tezliklə» in the form; b) the field shows («sahə çıxır» = the field appears). The 2026-11-30 re-check under
-the owner's «frontend logic first» rule changed «Tövsiyəm» to b and built it; an empty «Cavab:» accepts «Tövsiyəm»
-(owner rule 2026-11-25). The older draft question Q-BW8d-5 used b for «drop the note»; that wording is superseded by
+the owner's «frontend logic first» rule (CLAUDE.md, owner 2026-11-30) changed «Tövsiyəm» to b and built it. The owner's
+answer file `docs/questions/open-2026-11-23.md` was copied on 2026-11-23, before that change; its Q519 now carries the
+same updated «Tövsiyəm: b» line (gate BG2 G-10), so the owner answers the current recommendation. The older draft question Q-BW8d-5 used b for «drop the note»; that wording is superseded by
 the Q519 text above.
 
-Before: BW8d4 (owner Q519 a) shows the note field disabled under «Tezliklə» and never sends it
+Before: BW8d4 (Q519 «Tövsiyəm» a of 2026-11-20, no owner answer) shows the note field disabled under «Tezliklə» and never sends it
 (`src/features/registry/components/UserFormDialog.tsx:247-260`); the mock's seeded note shows in the list (cut at 45,
 `UsersView.tsx:30`, `:131-148`) and in the disabled field. Now: the note is a live textarea (≤ 500 characters, BR-71),
 sent as `note` on `POST /v1/users` and `PATCH /v1/users/{id}` when it has text; the mock stores it and returns it on the
