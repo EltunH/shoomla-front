@@ -241,6 +241,31 @@ describe('RS2b create form', () => {
     });
   });
 
+  test('BG1b G-14 (P:8379-8382, P:16553): «12.» and «,5» are amounts in either rate; women «0» saves without a women rate', async () => {
+    const { user, name, rate, rateFemale, save } = await openCreate();
+    await type(user, name(), 'QA Nöqtə');
+    for (const [men, women] of [
+      ['12.', ''],
+      [',5', ''],
+      ['25', '12.'],
+      ['25', ',5'],
+      ['25', '0'],
+    ] as const) {
+      await type(user, rate(), men);
+      await type(user, rateFemale(), women);
+      expect(save()).toHaveProperty('disabled', false);
+    }
+    await type(user, rate(), '12.');
+    await type(user, rateFemale(), '0');
+    await user.click(save());
+    await waitFor(() =>
+      expect(WORKER_CATEGORIES.find((row) => row.name === 'QA Nöqtə')).toMatchObject({
+        rate: 1200,
+        rateFemale: null,
+      }),
+    );
+  });
+
   test('WF-9, BF-12 (Q315 a): «Hər N…» with no start day starts today', async () => {
     const { user, table, name, rate, schedule, everyDays, save } = await openCreate();
     await type(user, name(), 'QA Onluq');

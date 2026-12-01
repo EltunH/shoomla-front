@@ -23,9 +23,11 @@ type Mode = 'GENERAL' | 'EVERY_N' | 'WEEKDAYS';
 
 /** Number fields keep digits, «.» and «,» only (P:16423): «abc» → '', «-5» → «5». */
 const amountFilter = (value: string) => value.replace(/[^\d.,]/g, '');
-const isAmount = (value: string) =>
-  /^\d+([.,]\d+)?$/.test(value) && Number(value.replace(',', '.')) > 0;
-const toQepik = (value: string) => Math.round(Number(value.replace(',', '.')) * QEPIK);
+/** One number as the prototype's `nn` reads it (P:8379-8382): «12.» is 12, «,5» is 0,5 (BG1b G-14). */
+const isNumber = (value: string) => /^(\d+[.,]?\d*|[.,]\d+)$/.test(value);
+const amountOf = (value: string) => Number(value.replace(',', '.'));
+const isAmount = (value: string) => isNumber(value) && amountOf(value) > 0;
+const toQepik = (value: string) => Math.round(amountOf(value) * QEPIK);
 const fromQepik = (value: number | null) => (value ? String(value / QEPIK) : '');
 /** The device's day, `YYYY-MM-DD`: the first pay day's prefill (resolved Q315 a); the backend judges by the orchard's day. */
 const today = () => {
@@ -107,14 +109,15 @@ export function WorkerCategoryFormDialog({
     name.trim().length >= NAME_MIN &&
     targetFarm !== null &&
     isAmount(rate) &&
-    (rateFemale === '' || isAmount(rateFemale)) &&
+    // The women's rate is optional: «0» saves the category without one (P:16553 `rtF>0`).
+    (rateFemale === '' || isNumber(rateFemale)) &&
     (mode !== 'EVERY_N' || (isEveryDays(everyDays) && !startEmpty)) &&
     (mode !== 'WEEKDAYS' || weekdays.length > 0);
 
   const fields = () => ({
     name: name.trim(),
     rate: toQepik(rate),
-    rateFemale: rateFemale ? toQepik(rateFemale) : null,
+    rateFemale: isAmount(rateFemale) ? toQepik(rateFemale) : null,
     paySchedule:
       mode === 'EVERY_N'
         ? { everyDays: Number(everyDays), startOn: startDate }
