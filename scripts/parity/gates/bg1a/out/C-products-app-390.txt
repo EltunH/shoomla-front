@@ -1,0 +1,46 @@
+== sahib@shoomla.az @390
+head: {"h1":"Məhsullar","sub":"Məhsullar /  / Reyestr · 6 qeyd","th":["Məhsul","Kateqoriya","Vahid","Sortlar","Status","Əməliyyatlar"],"overflow":false}
+chips: {"box":[14,247,362,64],"buttons":["Hamısı · 6[on]","Meyvə · 6","Sirf test ucun · 0","Adı dəyiş: Sirf test ucun","Sil: Sirf test ucun","Yeni kateqoriya"]}
+rows: ["Alma · Meyvə · kq · Golden, Fuji, Gala, Rozblov · Aktiv","Armud · Meyvə · Konfrans · Aktiv","Şaftalı · Meyvə · Cresthaven, Redhaven, Elegant Lady · Aktiv","Nar · Meyvə · kq · Gülöyşə · Aktiv","Fındıq · Meyvə · kq · Aktiv · Redaktə","Heyva · Meyvə · Deaktiv · Redaktə"]
+primary: 1
+gets: []
+form box: [20,252,350,414]
+labels: ["Ad *","Kateqoriya *","Vahid (istəyə bağlı)"]
+category options: ["Meyvə","Tumlu meyvə","Çəyirdəkli meyvə","Giləmeyvə","Qərzəkli","Sitrus","Üzüm","Tərəvəz","Dənli","Digər","Sirf test ucun","+ Yeni kateqoriya əlavə et"]
+unit options: ["—","əd","metr","kq","L","cərgə","ha","t","₼","dəst","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt"]
+gate «»: false
+gate «A»: false
+gate « A »: false
+gate «   »: false
+gate «Al»: true
+gate «12»: true
+dup «alma»: {"error":["«alma» adlı məhsul artıq var."],"open":true,"toasts":[]}
+dup «ALMA»: {"error":["«ALMA» adlı məhsul artıq var."],"open":true,"toasts":[]}
+dup «Nar »: {"error":["«Nar» adlı məhsul artıq var."],"open":true,"toasts":[]}
+dup «saftali»: {"error":[],"open":false,"toasts":["✓ Yadda saxlanıldı ×"]}
+form FAILED: "TimeoutError: locator.fill: Timeout 30000ms exceeded."
+newcat gate «»: false
+newcat gate «S»: false
+newcat gate « S »: false
+newcat gate «Si»: true
+create toasts: ["✓ Kateqoriya əlavə olundu: meyve ×","✓ Yadda saxlanıldı ×"]
+dialog open: false
+rows after create: ["Alma · Meyvə · kq · Golden, Fuji, Gala, Rozblov · Aktiv","Armud · Meyvə · Konfrans · Aktiv","Şaftalı · Meyvə · Cresthaven, Redhaven, Elegant Lady · Aktiv","Nar · Meyvə · kq · Gülöyşə · Aktiv","Fındıq · Meyvə · kq · Aktiv · Redaktə","Heyva · Meyvə · Deaktiv · Redaktə","saftali · Meyvə · Aktiv · Redaktə","Liçi C · meyve · əd · Aktiv · Redaktə"]
+chips after: {"box":[14,247,362,99],"buttons":["Hamısı · 8[on]","Meyvə · 7","meyve · 1","Adı dəyiş: meyve","Sil: meyve","Sirf test ucun · 0","Adı dəyiş: Sirf test ucun","Sil: Sirf test ucun","Yeni kateqoriya"]}
+cat dialog title: "Məhsul kateqoriyası"
+cat box: [20,332,350,260]
+cat gate «»: false
+cat gate «A»: false
+cat gate « A »: false
+cat gate «Ab»: true
+cat «meyve»: {"open":false,"err":[],"toasts":["✓ Kateqoriya əlavə olundu: meyve ×","✓ Yadda saxlanıldı ×","✓ meyve artıq var — o seçildi ×"]}
+cat «Üzüm»: {"open":false,"err":[],"toasts":["✓ meyve artıq var — o seçildi ×","✓ Üzüm artıq var — o seçildi ×"]}
+cat « Tropik C »: {"open":false,"err":[],"toasts":["✓ meyve artıq var — o seçildi ×","✓ Üzüm artıq var — o seçildi ×","✓ Yadda saxlanıldı ×"]}
+chips after cats: {"box":[14,247,362,99],"buttons":["Hamısı · 8","Meyvə · 7","meyve · 1","Adı dəyiş: meyve","Sil: meyve","Sirf test ucun · 0","Adı dəyiş: Sirf test ucun","Sil: Sirf test ucun","Tropik C · 0","Adı dəyiş: Tropik C","Sil: Tropik C","Yeni kateqoriya"]}
+chip Meyvə · 7 rows: 7
+chip again rows: 8
+chip dblclick rows: 8
+detail: ["Alma","Kateqoriya","Meyvə","Vahid","kq","Mənbə","baza qeydi","ƏLAQƏLİ QEYDLƏR — CANLI","Sortlar","4 sort: Golden, Fuji, Gala, Rozblov","Kvartal","5 kvartal bu məhsuldadır","Baza qeydidir — bu tabda baza redaktəsi «təmiz başlanğıc» işinə bağlıdır; deaktiv üçün cədvəldəki status açarı."]
+writes: ["POST /v1/products {\"farmId\":\"f1\",\"name\":\"saftali\",\"categoryId\":\"pc-f1-fruit\",\"unitId\":null,\"clientUuid\":\"003abd36-a17e-42a2-a806-aa8e01319e0b\"}","POST /v1/product-categories {\"farmId\":\"f1\",\"name\":\"meyve\",\"clientUuid\":\"cd893e1f-7d2d-4feb-b46c-93146165bc0b\"}","POST /v1/products {\"farmId\":\"f1\",\"name\":\"Liçi C\",\"categoryId\":\"pc-e6e98c57-a51d-4f40-8bd4-a98621d6254a\",\"unitId\":\"unit-piece\",\"clientUuid\":\"dc342c5b-d860-461f-b477-8f6db3c57928\"}","POST /v1/product-categories {\"farmId\":\"f1\",\"name\":\"meyve\",\"clientUuid\":\"1a7931ae-c39f-4877-8cd2-e3f7ebc7743b\"}","POST /v1/product-categories {\"farmId\":\"f1\",\"name\":\"Tropik C\",\"clientUuid\":\"d71c46ea-5b4e-4267-9628-9e5d2ebd3311\"}"]
+/v1 >= 400: []
+console errors: []

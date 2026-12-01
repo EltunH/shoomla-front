@@ -1,0 +1,51 @@
+== menecer@shoomla.az @1280
+h1: "Əməliyyatlar"
+banner: "Yeni iş növü üçün yuxarıdakı «+ Yeni əməliyyat» düyməsindən istifadə edin — material tələbi isə hər sətirdəki açarla dəyişir.\nNorma necə hesablanır: adambaşı/gün = işin həcmi ÷ işləyən nəfər sayı. Xana boşdursa, bu bağda bu iş növünün son 10 qeydinin medianı (ortanc dəyəri) işləyir. Kişi və qadın üçün norma eynidir — fərq yalnız gündəlik haqdadır."
+th: ["ƏMƏLİYYAT","QRUP","VAHİD","MATERİAL TƏLƏBİ","NORMA — ADAMBAŞI/GÜN","STATUS","ƏMƏLİYYATLAR"]
+rows: ["Dərmanlama | Dərman-gübrə | cərgə | həmişə (dərman-gübrə) | input[|yoxdur — median işləyir] | switch(true) | ","Suvarma | Suvarma | cərgə | Tələb olunmur | input[|yoxdur — median işləyir] | switch(true) | ","Fertiqasiya | Suvarma | cərgə | həmişə (fertiqasiya) | input[|yoxdur — median işləyir] | sistem qeydi — söndürülmür | ","Budama | Adi iş | cərgə | Tələb olunmur | input[|yoxdur — median işləyir] | switch(true) | ","Gübrələmə | Dərman-gübrə | cərgə | həmişə (dərman-gübrə) | input[|yoxdur — median işləyir] | switch(true) | ","Parsinka basdırma | Adi iş | əd | Tələb olunur | input[|yoxdur — median işləyir] | switch(true) | ","İplə bağlama | Adi iş | metr | Tələb olunur | input[|yoxdur — median işləyir] | switch(true) | ","Ot biçini | Adi iş | cərgə | Tələb olunmur | input[|yoxdur — median işləyir] | switch(true) | ","Məhsul yığımı | Adi iş | kq | Tələb olunmur | input[|yoxdur — median işləyir] | sistem qeydi — söndürülmür | ","Scouting | Adi iş | müşahidə (kəmiyyətsiz) | Tələb olunmur | — müşahidə işi (kəmiyyətsiz) | switch(true) | ","Kölgələmə toru | Dərman-gübrə | metr | həmişə (dərman-gübrə) | input[400|yoxdur — median işləyir] | switch(true) | ","Baxış işi | Adi iş | müşahidə (kəmiyyətsiz) | Tələb olunmur | — müşahidə işi (kəmiyyətsiz) | switch(true) | "]
+primary: 1
+page overflow: false
+norm «0»: {"alerts":["Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5)."],"writes":[],"value":"0"}
+norm «-3»: {"alerts":["Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5)."],"writes":[],"value":"-3"}
+norm «abc»: {"alerts":["Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5)."],"writes":[],"value":"abc"}
+norm «12abc»: {"alerts":["Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5)."],"writes":[],"value":"12abc"}
+norm «.»: {"alerts":["Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5)."],"writes":[],"value":"."}
+norm «,»: {"alerts":["Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5)."],"writes":[],"value":","}
+norm «1.2.3»: {"alerts":["Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5)."],"writes":[],"value":"1.2.3"}
+norm «1e3»: {"alerts":["Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5)."],"writes":[],"value":"1e3"}
+norm « »: {"alerts":[],"writes":[],"value":" "}
+focus+Tab: []
+2,5 Enter: {"writes":["PUT /v1/task-types/tt-f1-prune/norm {\"farmId\":\"f1\",\"normMilli\":2500}"],"toasts":["✓ Yadda saxlanıldı ×"],"value":"2,5"}
+2,50 same value: []
+Escape restores: {"value":"2,5","writes":[]}
+clear: {"writes":["PUT /v1/task-types/tt-f1-prune/norm {\"farmId\":\"f1\",\"normMilli\":null}"],"value":""}
+huge: {"writes":["PUT /v1/task-types/tt-f1-prune/norm {\"farmId\":\"f1\",\"normMilli\":99999999999000}"],"alerts":[],"toasts":["✓ Yadda saxlanıldı ×"]}
+toggle dbl writes: ["PATCH /v1/task-types/tt-f1-mow {\"farmId\":\"f1\",\"needsMaterial\":true,\"updatedAt\":\"2026-10-01T08:00:00.000Z\"}"]
+toggle label: "Tələb olunur"
+form box: [200,171,880,576]
+labels: ["Ad *","Vahid *","Qrup — formada nə soruşulur (istəyə bağlı)","Material tələbi *","Norma — adambaşı/gün (bu bağ üçün) (istəyə bağlı)"]
+unit options: ["əd","metr","kq","L","cərgə","ha","t","₼","dəst","müşahidə","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt","+ Yeni vahid əlavə et"]
+group options: ["Adi iş","Suvarma","Dərman-gübrə"]
+material options: ["Tələb olunmur","Tələb olunur"]
+gate «»: false
+gate «K»: false
+gate « K »: false
+gate «Kö»: true
+gate « Kö »: true
+newunit «»/«»: false
+newunit «b»/«»: false
+newunit « »/«b»: false
+newunit «b»/«b»: true
+dup budama + new unit: {"writes":[],"err":["«Budama» adlı əməliyyat növü artıq var — yenisi yaradılmadı."],"toasts":["✓ Yadda saxlanıldı ×"],"open":true,"unitNow":"+ Yeni vahid əlavə et"}
+dup exact Ot biçini: {"writes":[],"err":["«Ot biçini» adlı əməliyyat növü artıq var — yenisi yaradılmadı."]}
+Ot-biçini: {"writes":["POST /v1/units {\"name\":\"bağlama C\",\"shortName\":\"bğc\",\"clientUuid\":\"c9b78821-8314-46ab-8a51-13d40610b65e\"}","POST /v1/task-types {\"farmId\":\"f1\",\"name\":\"Ot-biçini\",\"unitId\":\"unit-96aee411-91f4-4c7a-827f-9510a597a3ae\",\"workGroup\":\"GENERAL\",\"needsMaterial\":false,\"clientUuid\":\"10fd3278-e194-4268-b74d-e5d46a45ed10\"}"],"err":[],"similar":[]}
+Escape closes form: true
+obs + norm abc: {"writes":[],"err":["Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5)."]}
+obs + norm 5: {"writes":["POST /v1/task-types {\"farmId\":\"f1\",\"name\":\"Gate C obs\",\"unitId\":null,\"workGroup\":\"GENERAL\",\"needsMaterial\":false,\"clientUuid\":\"d1f95b73-6d61-481b-b313-4e6ea6943409\"}"],"toasts":["✓ Yadda saxlanıldı ×"],"open":false}
+obs row: ["Gate C obs | Adi iş | müşahidə (kəmiyyətsiz) | Tələb olunmur | — müşahidə işi (kəmiyyətsiz) | switch(true) | "]
+dg material options: ["Tələb olunur"]
+metr dg 1,25 dblclick: {"writes":["POST /v1/task-types {\"farmId\":\"f1\",\"name\":\"Gate C metr\",\"unitId\":\"unit-metre\",\"workGroup\":\"CHEMICAL\",\"needsMaterial\":true,\"clientUuid\":\"4c8bccb5-0414-4a01-a352-591eee1bd083\"}","PUT /v1/task-types/tt-f1-7b2bbb5d-3023-44ae-860f-53b529742f87/norm {\"farmId\":\"f1\",\"normMilli\":1250}"],"toasts":["✓ Yadda saxlanıldı ×","✓ Yadda saxlanıldı ×"]}
+metr row: ["Gate C metr | Dərman-gübrə | metr | həmişə (dərman-gübrə) | input[1,25|yoxdur — median işləyir] | switch(true) | "]
+writes: ["PUT /v1/task-types/tt-f1-prune/norm {\"farmId\":\"f1\",\"normMilli\":2500}","PUT /v1/task-types/tt-f1-prune/norm {\"farmId\":\"f1\",\"normMilli\":null}","PUT /v1/task-types/tt-f1-prune/norm {\"farmId\":\"f1\",\"normMilli\":99999999999000}","PATCH /v1/task-types/tt-f1-mow {\"farmId\":\"f1\",\"needsMaterial\":true,\"updatedAt\":\"2026-10-01T08:00:00.000Z\"}","POST /v1/units {\"name\":\"bağlama C\",\"shortName\":\"bğc\",\"clientUuid\":\"c9b78821-8314-46ab-8a51-13d40610b65e\"}","POST /v1/task-types {\"farmId\":\"f1\",\"name\":\"Ot-biçini\",\"unitId\":\"unit-96aee411-91f4-4c7a-827f-9510a597a3ae\",\"workGroup\":\"GENERAL\",\"needsMaterial\":false,\"clientUuid\":\"10fd3278-e194-4268-b74d-e5d46a45ed10\"}","POST /v1/task-types {\"farmId\":\"f1\",\"name\":\"Gate C obs\",\"unitId\":null,\"workGroup\":\"GENERAL\",\"needsMaterial\":false,\"clientUuid\":\"d1f95b73-6d61-481b-b313-4e6ea6943409\"}","POST /v1/task-types {\"farmId\":\"f1\",\"name\":\"Gate C metr\",\"unitId\":\"unit-metre\",\"workGroup\":\"CHEMICAL\",\"needsMaterial\":true,\"clientUuid\":\"4c8bccb5-0414-4a01-a352-591eee1bd083\"}","PUT /v1/task-types/tt-f1-7b2bbb5d-3023-44ae-860f-53b529742f87/norm {\"farmId\":\"f1\",\"normMilli\":1250}"]
+/v1 >= 400: []
+console errors: []

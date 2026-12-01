@@ -1,0 +1,13 @@
+== aqronom@shoomla.az @1280
+h1: "Bağlar & Torpaq"
+banner: null
+th: []
+rows: []
+primary: 0
+page overflow: false
+inputs: 0
+switches: 0
+toggle buttons: 0
+writes: []
+/v1 >= 400: []
+console errors: []

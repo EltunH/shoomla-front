@@ -1,0 +1,5 @@
+units after: ["test İstifadəçi əlavəsi tst ","QA-Qutu İstifadəçi əlavəsi qut ","QA-S Ağac İstifadəçi əlavəsi ağ ","QA-S Yeşik İstifadəçi əlavəsi yşk ","cüt İstifadəçi əlavəsi cüt ","Bağlama İstifadəçi əlavəsi bğl ","Qutu9 İstifadəçi əlavəsi q9 "]
+Yeni material selects: ["Vahid *: əd, metr, kq, L, cərgə, ha, t, ₼, dəst, test, QA-S Ağac, QA-S Yeşik, cüt, Qutu9, + Yeni vahid əlavə et","Kateqoriya *: İnventar, Gübrə-dərman, Ting"]
+Yeni əməliyyat selects: ["Vahid *: əd, metr, kq, L, cərgə, ha, t, ₼, dəst, müşahidə, test, QA-S Ağac, QA-S Yeşik, cüt, Qutu9, + Yeni vahid əlavə et","Qrup — formada nə soruşulur (istəyə bağlı): Adi iş, Suvarma, Dərman-gübrə","Material tələbi *: Tələb olunmur, Tələb olunur"]
+tara type button: 1
+tara type selects: ["Vahid: əd, metr, kq, L, cərgə, ha, t, ₼, dəst, test, QA-S Ağac, QA-S Yeşik, cüt, Qutu9, + Yeni vahid əlavə et…"]

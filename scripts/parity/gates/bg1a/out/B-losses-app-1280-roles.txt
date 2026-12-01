@@ -1,0 +1,35 @@
+muhasib url: "/registry/losses"
+muhasib heads: ["SƏBƏB","MƏNBƏ"]
+muhasib rows: ["Quruma | baza (op 1)","Məhsuldar deyil — çıxarıldı | baza (op 1)","Zərərverici / xəstəlik | baza (op 1)","Mexaniki zədə | baza (op 1)","Şaxta / dolu | baza (op 1)"]
+muhasib primary/switch/pencil: [0,0,0]
+muhasib banner: []
+baxis url: "/registry/losses"
+baxis heads: ["SƏBƏB","MƏNBƏ"]
+baxis rows: ["Quruma | baza (op 1)","Məhsuldar deyil — çıxarıldı | baza (op 1)","Zərərverici / xəstəlik | baza (op 1)","Mexaniki zədə | baza (op 1)","Şaxta / dolu | baza (op 1)"]
+baxis primary/switch/pencil: [0,0,0]
+baxis banner: []
+aqronom url: "/orchards"
+aqronom heads: []
+aqronom rows: []
+aqronom primary/switch/pencil: [0,0,0]
+aqronom banner: []
+menecer url: "/registry/losses"
+menecer heads: ["SƏBƏB","MƏNBƏ","STATUS","ƏMƏLİYYATLAR"]
+menecer rows: ["Quruma | baza | switch[true|Aktivdir] |  (op 1)","Məhsuldar deyil — çıxarıldı | baza | switch[true|Aktivdir] |  (op 1)","Zərərverici / xəstəlik | baza | switch[true|Aktivdir] |  (op 1)","Mexaniki zədə | baza | switch[true|Aktivdir] |  (op 1)","Şaxta / dolu | baza | switch[true|Aktivdir] |  (op 1)"]
+menecer primary/switch/pencil: [1,10,0]
+menecer banner: []
+operator url: "/field-work"
+operator heads: ["TARİX / SƏNƏD","İŞ","KVARTAL","BRİQADA / İŞÇİ","SƏHƏR: PLAN","AXŞAM: FAKT","STATUS","ƏMƏLİYYAT"]
+operator rows: ["27.10.2026\nSİ-015 | Budama | Alma bağı · 1-ci kvartal | Həmyəlidən gələnlər 3 nəfər\nİşə görə | Budama, ağac başına | — | gözləyir | Tamamla (op 1)","27.10.2026\nSİ-014 | Dərmanlama | Alma bağı · 3-cü kvartal | Alətli işçi 2 nəfər\n70 ₼\n2×35 ₼ | Topaz, bütün kvartal | — | gözləyir | Tamamla (op 1)","27.10.2026\nSİ-012 | Məhsul yığımı | Alma bağı · 2-ci kvartal\nGolden | Həmyəlidən gələnlər 4 nəfər\n80 ₼\n4×20 ₼ | ~2 t, Golden | — | gözləyir | Tamamla (op 1)","26.10.2026\nSİ-031 | Dərmanlama | Alma bağı · 2-ci kvartal | Alətli işçi 2 nəfər\n70 ₼\n2×35 ₼ | Aqronom tövsiyəsi AQ-001: Topaz | — | gözləyir | Tamamla (op 1)","26.10.2026\nSİ-026 | Məhsul yığımı | Alma bağı · 3-cü kvartal\nGolden | Həmyəlidən gələnlər 4 nəfər\n80 ₼\n4×20 ₼ | ~1 t, Golden | — | gözləyir | Tamamla (op 1)","26.10.2026\nSİ-016 | Suvarma | Alma bağı · 1-ci kvartal | Qonaqkənddən 2 nəfər\n50 ₼\n2×25 ₼ | Damcı suvarma, bütün kvartal | — | gözləyir | Tamamla (op 1)"]
+operator primary/switch/pencil: [0,0,0]
+operator banner: []
+teskilat url: "/registry/losses"
+teskilat heads: ["SƏBƏB","MƏNBƏ","STATUS","ƏMƏLİYYATLAR"]
+teskilat rows: ["Quruma | baza | switch[true|Aktivdir] |  (op 1)","Məhsuldar deyil — çıxarıldı | baza | switch[true|Aktivdir] |  (op 1)","Zərərverici / xəstəlik | baza | switch[true|Aktivdir] |  (op 1)","Mexaniki zədə | baza | switch[true|Aktivdir] |  (op 1)","Şaxta / dolu | baza | switch[true|Aktivdir] |  (op 1)"]
+teskilat primary/switch/pencil: [1,10,0]
+teskilat banner: []
+yeni url: "/registry/losses"
+yeni heads: ["SƏBƏB","MƏNBƏ","STATUS","ƏMƏLİYYATLAR"]
+yeni rows: ["Quruma | baza | switch[true|Aktivdir] |  (op 1)","Məhsuldar deyil — çıxarıldı | baza | switch[true|Aktivdir] |  (op 1)","Zərərverici / xəstəlik | baza | switch[true|Aktivdir] |  (op 1)","Mexaniki zədə | baza | switch[true|Aktivdir] |  (op 1)","Şaxta / dolu | baza | switch[true|Aktivdir] |  (op 1)"]
+yeni primary/switch/pencil: [1,10,0]
+yeni banner: []

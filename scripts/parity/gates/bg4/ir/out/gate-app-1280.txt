@@ -1,0 +1,88 @@
+tabs: [["Suvarma qrafiki","13.5px","700","rgb(15, 23, 42)","2px rgb(22, 163, 74)",44,"pointer"],["Jurnal","13.5px","500","rgb(100, 116, 139)","2px rgba(0, 0, 0, 0)",44,"pointer"],["Göllər","13.5px","500","rgb(100, 116, 139)","2px rgba(0, 0, 0, 0)",44,"pointer"]]
+Yeni qrafik button: {"w":117,"h":44,"fs":"13px","fw":"600","color":"rgb(255, 255, 255)","bg":"rgb(22, 163, 74)","border":"0px rgb(255, 255, 255)","radius":"9px","cursor":"pointer"}
+search box: {"w":240,"h":44,"fs":"13px","fw":"400","color":"rgb(15, 23, 42)","bg":"rgb(255, 255, 255)","border":"1px rgb(226, 232, 240)","radius":"9px","cursor":"text"}
+product select: {"w":170,"h":44,"fs":"13px","fw":"400","color":"rgb(15, 23, 42)","bg":"rgb(255, 255, 255)","border":"1px rgb(226, 232, 240)","radius":"9px","cursor":"pointer"}
+segment Aktiv: {"w":76,"h":36,"fs":"12.5px","fw":"600","color":"rgb(15, 23, 42)","bg":"rgb(255, 255, 255)","border":"0px rgb(15, 23, 42)","radius":"7px","cursor":"pointer"}
+qrafik lines: ["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Suvarma qrafiki","Jurnal","Göllər","Yeni qrafik","1 kvartal bu gün suvarılmalıdır · 1 gecikmə","Bütün bağlar","Alma bağı","Şaftalı bağı","—","Aktiv (3)","Bitmiş (2)","Hamısı","Alma bağı · 3-cü kvartal","Başlayır: 03.12.2026","3 gündən bir · 4 saat","03.12.2026-dən · bitmə tarixi yoxdur · Yaradan: Elçin Şəfa · 19.10.2026 19:36","gələcək","Sonlandır","Alma bağı · 1-ci kvartal","Bu gün suvarma günü","hər gün · 2,5 saat","01.12.2026-dən · bitmə tarixi yoxdur · Yaradan: Elçin Şəfa · 19.10.2026 19:36","Suvarıldı","Sonlandır","Alma bağı · 2-ci kvartal","Növbəti: 03.12.2026","7 gündən bir · 6 saat","26.11.2026-dən 31.12.2026-dək · Yaradan: — · 19.10.2026 19:36","Gecikib: 26.11.2026 suvarma günü idi, iş yazılmayıb","Suvarıldı","Sonlandır"]
+plan row buttons: [["Sonlandır",44,"12.5px","pointer",""],["Suvarıldı",44,"12.5px","pointer",""],["Sonlandır",44,"12.5px","pointer",""],["Suvarıldı",44,"12.5px","pointer",""],["Sonlandır",44,"12.5px","pointer",""]]
+overflow qrafik: {"scrollW":1280,"clientW":1280}
+plan form box: {"w":984,"h":331,"fs":"16px","fw":"400","color":"rgb(15, 23, 42)","bg":"rgb(255, 255, 255)","border":"1px rgb(187, 247, 208)","radius":"14px","cursor":"auto"}
+plan form fields: [["select-one","","",42],["number","1 = hər gün","1",44],["text","məs. 2","",44],["date","","2026-12-01",44],["date","","",44],["text","məs. aqronom tövsiyəsi — isti havada","",44]]
+plan double click writes: ["POST /v1/irrigation/plans"]
+plan toasts: []
+qrafik hamisi: ["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Suvarma qrafiki","Jurnal","Göllər","Yeni qrafik","2 kvartal bu gün suvarılmalıdır · 1 gecikmə","Bütün bağlar","Alma bağı","Şaftalı bağı","—","Aktiv (4)","Bitmiş (2)","Hamısı","Alma bağı · 3-cü kvartal","Başlayır: 03.12.2026","3 gündən bir · 4 saat","03.12.2026-dən · bitmə tarixi yoxdur · Yaradan: Elçin Şəfa · 19.10.2026 19:36","gələcək","Sonlandır","Alma bağı · 1-ci kvartal","Bu gün suvarma günü","hər gün · 2 saat","01.12.2026-dən · bitmə tarixi yoxdur · Yaradan: Elçin Şəfa · 01.12.2026 16:23","Suvarıldı","Sonlandır","Alma bağı · 1-ci kvartal","Bu gün suvarma günü","hər gün · 2,5 saat","01.12.2026-dən · bitmə tarixi yoxdur · Yaradan: Elçin Şəfa · 19.10.2026 19:36","Suvarıldı","Sonlandır","Alma bağı · 2-ci kvartal","Növbəti: 03.12.2026","7 gündən bir · 6 saat","26.11.2026-dən 31.12.2026-dək · Yaradan: — · 19.10.2026 19:36","Gecikib: 26.11.2026 suvarma günü idi, iş yazılmayıb","Suvarıldı","Sonlandır","Şaftalı bağı · 1-ci kvartal","Sonlandırılıb","3 gündən bir · 4,5 saat","11.11.2026-dən · bitmə tarixi yoxdur · Yaradan: Elçin Şəfa · 19.10.2026 19:36","Sonlandırdı: Elçin Şəfa · 28.11.2026 12:15 · səbəb: yağış başladı","Təkrarla","Sil","Alma bağı · 1-ci kvartal","Müddəti bitib","hər gün · 2 saat","17.10.2026-dən 20.10.2026-dək · Yaradan: Elçin Şəfa · 19.10.2026 19:36","Test ucundur","Təkrarla","Sil"]
+end dialog: [{"w":440,"title":"Qrafiki sonlandır"}]
+end dialog open after Escape / outside click: [1,1]
+end «» confirm disabled: true
+end «  ab  » confirm disabled: true
+end «abc» confirm disabled: false
+end confirm box: {"w":100,"h":39,"fs":"14px","fw":"600","color":"rgb(255, 255, 255)","bg":"rgb(220, 38, 38)","border":"0px rgb(255, 255, 255)","radius":"9px","cursor":"pointer"}
+end double click writes: ["POST /v1/irrigation/plans/ip-f1-future/end"]
+end toasts: []
+delete dialog: [{"w":440,"title":"Qrafiki sil"}]
+delete dialog open after Escape / outside click: [1,1]
+delete double click writes: ["DELETE /v1/irrigation/plans/ip-f1-future"]
+jurnal lines: ["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Suvarma qrafiki","Jurnal","Göllər","Suvarma yaz","2026 il: 3 suvarma işi · 8,5 saat","Bütün bağlar","Alma bağı","Şaftalı bağı","Kvartal: hamısı","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Şaftalı bağı · 1-ci kvartal","Göl: hamısı","Göl №1","Göl №2","—","Alma bağı · 3-cü kvartal","20.11.2026 · Suvarma · qeyd yoxdur · məsul: Elçin Şəfa","Göl №2","2,5 saat","Ləğv","Şaftalı bağı · 1-ci kvartal","19.10.2026 · Suvarma · Test · məsul: Elşən Quliyev","göl yoxdur","2 saat","Ləğv","Alma bağı · 2-ci kvartal"]
+journal cancel button: {"w":54,"h":40,"fs":"12px","fw":"600","color":"rgb(185, 28, 28)","bg":"rgb(255, 255, 255)","border":"1px rgb(254, 202, 202)","radius":"8px","cursor":"pointer"}
+journal row height: 60
+log dialog: [{"w":460,"title":"Suvarma yaz"}]
+log dialog open after Escape / outside click: [1,1]
+log hours « »: {"ready":"false","alert":["Neçə saat suvarıldığını yazın."]}
+log hours «-3»: {"ready":"false","alert":["Neçə saat suvarıldığını yazın."]}
+log hours «24»: {"ready":"true","alert":[]}
+log hours «24,001»: {"ready":"false","alert":["Suvarma müddəti 24 saatdan çox ola bilməz."]}
+log hours «0,0001»: {"ready":"false","alert":["Neçə saat suvarıldığını yazın."]}
+log save box: {"w":117,"h":39,"fs":"14px","fw":"600","color":"rgb(255, 255, 255)","bg":"rgb(203, 213, 225)","border":"0px rgb(255, 255, 255)","radius":"9px","cursor":"pointer"}
+log double click writes: ["POST /v1/irrigation/logs"]
+log toasts: []
+cancel «  ab » disabled: true
+cancel double click writes: ["POST /v1/irrigation/logs/94e3b856-aa8d-4241-8341-675c44f579f4/cancel"]
+jurnal kvartal filter: ["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Suvarma qrafiki","Jurnal","Göllər","Suvarma yaz","2026 il: 3 suvarma işi · 8,5 saat","Bütün bağlar","Alma bağı","Şaftalı bağı","Kvartal: hamısı","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal"]
+qrafik after a Jurnal kvartal filter: {"clear":false,"lines":["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Suvarma qrafiki","Jurnal","Göllər","Yeni qrafik","2 kvartal bu gün suvarılmalıdır · 1 gecikmə","Bütün bağlar","Alma bağı","Şaftalı bağı","—","Aktiv (3)","Bitmiş (2)","Hamısı"]}
+goller lines: ["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Suvarma qrafiki","Jurnal","Göllər","Yeni göl","Göl №1","Aktiv","HƏCM","12 000 m³","50 × 80 × 3 m","MƏNBƏ","Kanal / çay","SUVARIR","Alma bağı · 1-ci kvartal · Alma bağı · 2-ci kvartal","Bu il suvarma","4 saat","Redaktə","Göl №2","Tikilir","HƏCM","yazılmayıb","MƏNBƏ","Quyu / artezian","SUVARIR","Alma bağı · 1-ci kvartal · Alma bağı · 3-cü kvartal","Yayda quyudan doldurulur","Bu il suvarma","2,5 saat","Redaktə"]
+cards: [320,320]
+status chips: [["Aktiv","rgb(21, 128, 61)","rgb(240, 253, 244)","11px"],["Tikilir","rgb(180, 83, 9)","rgb(255, 251, 235)","11px"]]
+lake dialog: [{"w":880,"title":"Yeni göl"}]
+lake dialog open after Escape / outside click: [1,1]
+lake chip box: {"w":59,"h":44,"fs":"12.5px","fw":"600","color":"rgb(3, 105, 161)","bg":"rgb(240, 249, 255)","border":"1px rgb(14, 165, 233)","radius":"10px","cursor":"pointer"}
+lake save «A»: {"w":117,"h":39,"fs":"14px","fw":"600","color":"rgb(255, 255, 255)","bg":"rgb(203, 213, 225)","border":"0px rgb(255, 255, 255)","radius":"9px","cursor":"not-allowed"}
+lake «A» click writes: []
+lake one dim: warning: true
+lake double click writes: ["POST /v1/lakes"]
+lake toasts: []
+goller after new: ["Gate Göl","yazılmayıb","yazılmayıb","bu il suvarma yazılmayıb","yazılmayıb"]
+edit dialog values: [["məs. Göl №1","Göl №2"],["Həcm, m³",""],["istəyə görə","Yayda quyudan doldurulur"]]
+remove dialogs: [{"w":880,"title":"Gölü redaktə et"},{"w":420,"title":"Gölü sil: Göl №2"}]
+remove dialog open after Escape / outside click: [2,2]
+remove double click writes: ["DELETE /v1/lakes/lake-f1-2"]
+remove after 422: [{"w":880,"title":"Gölü redaktə et"},{"w":420,"title":"Gölü arxivə göndər: Göl №2"}]
+remove body: "Gölü arxivə göndər: Göl №2\n\nBu gölün 1 qeydi var (suvarma, doldurma, ölçü). Göl silinmir — arxivə gedir: siyahıdan, kvartal seçimindən və xəbərdarlıqlardan çıxır, kvartal üzrə su tarixçəsi qalır. Arxivdən geri qaytarmaq olar.\n\nSəbəb *\nİmtina\nArxivə göndər"
+archive double click writes: ["PATCH /v1/lakes/lake-f1-2"]
+archive toasts: []
+archive list: ["▾ Arxiv göllər (1)","Göl №2","arxiv: 01.12.2026 16:24 · Elçin Şəfa · səbəb: sınaq","Geri qaytar"]
+restore dialog: [{"w":420,"title":"Gölü arxivdən qaytar: Göl №2"}]
+restore dialog open after Escape / outside click: [0,0]
+restore double click writes: ["PATCH /v1/lakes/lake-f1-2"]
+overflow goller: {"scrollW":1280,"clientW":1280}
+role sahib@shoomla.az: {"nav":true,"path":"/irrigation","banner":false,"Suvarma qrafiki":["Yeni qrafik","Sonlandır","Suvarıldı","Təkrarla","Sil"],"Jurnal":["Suvarma yaz","Ləğv"],"Göllər":["Yeni göl","Redaktə"]}
+role menecer@shoomla.az: {"nav":true,"path":"/irrigation","banner":false,"Suvarma qrafiki":["Yeni qrafik","Sonlandır","Suvarıldı","Təkrarla","Sil"],"Jurnal":["Suvarma yaz","Ləğv"],"Göllər":["Yeni göl","Redaktə"]}
+role operator@shoomla.az: {"nav":true,"path":"/irrigation","banner":false,"Suvarma qrafiki":["Yeni qrafik","Sonlandır","Suvarıldı","Təkrarla","Sil"],"Jurnal":["Suvarma yaz","Ləğv"],"Göllər":["Yeni göl","Redaktə"]}
+role aqronom@shoomla.az: {"nav":true,"path":"/irrigation","banner":true,"Suvarma qrafiki":[],"Jurnal":[],"Göllər":[]}
+role baxis@shoomla.az: {"nav":true,"path":"/irrigation","banner":true,"Suvarma qrafiki":[],"Jurnal":[],"Göllər":[]}
+role muhasib@shoomla.az: {"nav":false,"path":"/"}
+teskilat@shoomla.az Suvarma qrafiki: {"lines":["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Bütün bağlar seçilib — hər bağın suvarma qeydləri bir siyahıda, yalnız baxış. Suvarma yazmaq və ləğv etmək üçün yuxarıdan bir bağ seçin.","Suvarma qrafiki","Jurnal","Göllər","Bu gün suvarma günü yoxdur","Bütün bağlar","Albalı bağı","Alma bağı · Böyük Bağ","Alma bağı · Sezon Bağı","Armud bağı · Böyük Bağ","Armud bağı · Sezon Bağı","Gilas bağı","Qoz-fındıq bağı","Şaftalı bağı","—","Aktiv (0)","Bitmiş (0)","Hamısı","Hələ suvarma qrafiki yoxdur. «Yeni qrafik» ilə kvartal seçin, neçə gündən bir və neçə saat suvarılacağını yazın — suvarma günü gələndə xəbərdarlıq çıxacaq."],"buttons":[]}
+teskilat@shoomla.az Jurnal: {"lines":["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Bütün bağlar seçilib — hər bağın suvarma qeydləri bir siyahıda, yalnız baxış. Suvarma yazmaq və ləğv etmək üçün yuxarıdan bir bağ seçin.","Suvarma qrafiki","Jurnal","Göllər","2026 il: 0 suvarma işi · 0 saat","Bütün bağlar","Albalı bağı","Alma bağı · Böyük Bağ","Alma bağı · Sezon Bağı","Armud bağı · Böyük Bağ","Armud bağı · Sezon Bağı","Gilas bağı","Qoz-fındıq bağı","Şaftalı bağı","—","Hələ suvarma yazılmayıb. «Suvarma yaz» və ya qrafikdə «Suvarıldı» ilə yazın."],"buttons":[]}
+teskilat@shoomla.az Göllər: {"lines":["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Bütün bağlar seçilib — hər bağın suvarma qeydləri bir siyahıda, yalnız baxış. Suvarma yazmaq və ləğv etmək üçün yuxarıdan bir bağ seçin.","Suvarma qrafiki","Jurnal","Göllər","Hələ göl yoxdur","Gölü əlavə edin: həcmi, necə dolduğu, nasosun sərfi və suvardığı kvartal."],"buttons":[]}
+teskilat@shoomla.az overflow: {"scrollW":1280,"clientW":1280}
+bos@shoomla.az Suvarma qrafiki: {"lines":["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Bütün bağlar seçilib — hər bağın suvarma qeydləri bir siyahıda, yalnız baxış. Suvarma yazmaq və ləğv etmək üçün yuxarıdan bir bağ seçin.","Suvarma qrafiki","Jurnal","Göllər","Bu gün suvarma günü yoxdur","Bütün bağlar","—","Aktiv (0)","Bitmiş (0)","Hamısı","Hələ suvarma qrafiki yoxdur. «Yeni qrafik» ilə kvartal seçin, neçə gündən bir və neçə saat suvarılacağını yazın — suvarma günü gələndə xəbərdarlıq çıxacaq."],"buttons":[]}
+bos@shoomla.az Jurnal: {"lines":["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Bütün bağlar seçilib — hər bağın suvarma qeydləri bir siyahıda, yalnız baxış. Suvarma yazmaq və ləğv etmək üçün yuxarıdan bir bağ seçin.","Suvarma qrafiki","Jurnal","Göllər","2026 il: 0 suvarma işi · 0 saat","Bütün bağlar","—","Hələ suvarma yazılmayıb. «Suvarma yaz» və ya qrafikdə «Suvarıldı» ilə yazın."],"buttons":[]}
+bos@shoomla.az Göllər: {"lines":["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Bütün bağlar seçilib — hər bağın suvarma qeydləri bir siyahıda, yalnız baxış. Suvarma yazmaq və ləğv etmək üçün yuxarıdan bir bağ seçin.","Suvarma qrafiki","Jurnal","Göllər","Hələ göl yoxdur","Gölü əlavə edin: həcmi, necə dolduğu, nasosun sərfi və suvardığı kvartal."],"buttons":[]}
+bos@shoomla.az overflow: {"scrollW":1280,"clientW":1280}
+season f1k1: null
+season f1k2: {"text":"4 saat | 1 suvarma · sezon 01.01.2026-dən","href":"/irrigation?tab=journal","color":"rgb(3, 105, 161)","title":"Göllər bölməsinə keç"}
+season f1k3: {"text":"2,5 saat | 1 suvarma · sezon 01.01.2026-dən","href":"/irrigation?tab=journal","color":"rgb(3, 105, 161)","title":"Göllər bölməsinə keç"}
+season f1k4: {"text":"2 saat | 1 suvarma · sezon 01.01.2026-dən","href":"/irrigation?tab=journal","color":"rgb(3, 105, 161)","title":"Göllər bölməsinə keç"}
+season click lands: {"url":"/irrigation?tab=journal","tab":"Jurnal"}
+season f1k3 after a 3 h log: {"text":"5,5 saat | 2 suvarma · sezon 01.01.2026-dən","href":"/irrigation?tab=journal","color":"rgb(3, 105, 161)","title":"Göllər bölməsinə keç"}
+/v1 >= 400: ["sahib@shoomla.az 422 DELETE /v1/lakes/lake-f1-2"]
+console errors: ["sahib@shoomla.az Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]

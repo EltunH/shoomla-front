@@ -1,0 +1,90 @@
+== width 390 ==
+open calls: ["GET /v1/work-entries ?farmId&page&limit","GET /v1/work-entries ?farmId&from&to&page&limit","GET /v1/work-entries ?farmId&status&page&limit"]
+open write bodies: []
+open bad: []
+Bordo stock before: ["Bordo qarışığı","1 yer","Transfer","Sayım","25 kq","Karbamid","1 yer","Transfer","Sayım","50 kq"]
+readers before calls: []
+readers before write bodies: []
+readers before bad: []
+attendee chips: ["Verildi — kassadan çıxdı=true","Veriləcək — işçi borcu=false","Elşən Quliyev=false","Rauf Hüseynov=false"]
+overflow complete: false
+toasts: ["✓ İş tamamlandı ×"]
+dialog still open: false
+Sİ-011 row: "26.10.2026 Sİ-011 Budama Şaftalı bağı · 1-ci kvartal Həmyəlidən gələnlər 2 nəfər 50 ₼ 2×25 ₼ 10 cərgə 10 cərgə tamamlandı"
+detail Sİ-011: ["Sİ-011 · 26.10.2026 · Budama","tamamlandı","Şaftalı bağı · 1-ci kvartal","Səhər: plan","10 cərgə","Axşam: fakt","10 cərgə","KİM — tapşırıq · məsuliyyət · icra · ödəniş","Məsul şəxs","Elşən Quliyev","işin üstündə duran","Səhər yazan","Rəşad Hüseynov","26.10.2026 11:00","Tamamlayan","Elçin Şəfa","01.12.2026 16:31","Tapşırıq verən","Elşən Quliyev","haqqı təsdiqləyən","İş haqqı · 50 ₼","Həmyəlidən gələnlər 2 nəfər","verildi — ödəyən: Elçin Şəfa · MS-062","İcra edənlər","Həmyəlidən gələnlər","2 nəfər · Kişi · 25 ₼/gün","50 ₼","Günəmuzd haqqı","50 ₼","TEXNİKA","Texnika","Belarus MTZ-82 — saat yazılmayıb","Yanacaq","yazılmayıb","Sürücü","Elnur Məmmədov","Bağla"]
+G3-1 calls: ["GET /v1/work-entries/{id} ?farmId","POST /v1/work-entries/{id}/complete-preview ? body {farmId}","POST /v1/work-entries/{id}/complete ? body {actualMilli,assignedById,attendeeIds,farmId,isCapex,paidById,wageStatus}","GET /v1/work-entries ?farmId&page&limit","POST /v1/work-entries/{id}/complete-preview ? body {actualMilli,farmId}"]
+G3-1 write bodies: ["POST /v1/work-entries/{id}/complete {\"attendeeIds\":[],\"actualMilli\":10000,\"wageStatus\":\"PAID\",\"isCapex\":false,\"assignedById\":\"emp-f1-1\",\"paidById\":\"u-owner\",\"farmId\":\"f1\"}"]
+G3-1 bad: []
+piece box: ["Budama, ağac başına","0,20 ₼ / ağac","30 cərgədə 2100 ağac (dəqiq)","Ödəniləcək ağac sayı:","ağac","əl ilə dəyişdirilib — hesablanan 2100 ağac"]
+toasts: ["✓ İş tamamlandı ×"]
+dialog still open: false
+Sİ-015 row: "27.10.2026 Sİ-015 Budama Alma bağı · 1-ci kvartal Həmyəlidən gələnlər 3 nəfər 28 ₼ 0,20 ₼/ağac · 140 ağac Budama, ağac başına 30 cərgə tamamlandı"
+detail Sİ-015: ["0,20 ₼","hər ağac üçün","30 cərgə","Budanan / işlənən cərgələr","30 cərgə","cərgə 1–30","Ödənilən ağac","140 ağac","140 ağac × 0,20 ₼","28 ₼","Budama, ağac başına","30 cərgə","İş haqqı · 28 ₼","İşə görə","28 ₼"]
+G3-3 calls: ["GET /v1/work-entries/{id} ?farmId","POST /v1/work-entries/{id}/complete-preview ? body {farmId}","POST /v1/work-entries/{id}/complete-preview ? body {actualMilli,farmId,pieceRowRanges,pieceTrees}","POST /v1/work-entries/{id}/complete ? body {actualMilli,assignedById,attendeeIds,farmId,isCapex,pieceRowRanges,pieceTrees,wageStatus}","GET /v1/work-entries ?farmId&page&limit"]
+G3-3 write bodies: ["POST /v1/work-entries/{id}/complete {\"attendeeIds\":[],\"actualMilli\":30000,\"pieceRowRanges\":[{\"fromRow\":1,\"toRow\":30}],\"pieceTrees\":140,\"wageStatus\":\"PAYABLE\",\"isCapex\":false,\"assignedById\":\"emp-f1-1\",\"farmId\":\"f1\"}"]
+G3-3 bad: []
+toasts: ["✓ İş tamamlandı ×"]
+dialog still open: false
+Sİ-012 row: "27.10.2026 Sİ-012 Məhsul yığımı Alma bağı · 2-ci kvartal Golden Həmyəlidən gələnlər 4 nəfər 80 ₼ 4×20 ₼ ~2 t, Golden 100 kq (Golden 100 kq) tamamlandı"
+harvest calls: ["GET /v1/work-entries/{id} ?farmId","POST /v1/work-entries/{id}/complete-preview ? body {farmId}","POST /v1/work-entries/{id}/complete-preview ? body {farmId,harvest}","POST /v1/work-entries/{id}/complete ? body {assignedById,attendeeIds,farmId,harvest,harvestDoneReason,isCapex,wageStatus}","GET /v1/work-entries ?farmId&page&limit"]
+harvest write bodies: ["POST /v1/work-entries/{id}/complete {\"attendeeIds\":[],\"harvest\":[{\"varietyId\":\"var-f1-golden\",\"quantityGram\":100000}],\"harvestDoneReason\":\"yoxlanılıb, səbəb yazıldı\",\"wageStatus\":\"PAYABLE\",\"isCapex\":false,\"assignedById\":\"emp-f1-1\",\"farmId\":\"f1\"}"]
+harvest bad: []
+rei gate: ["SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI: «Topaz 100 EC» 21.10.2026-də bu kvartal sahəsinə vurulub, əl işləri üçün çıxış müddəti 7 gündür — iş 28.10.2026-dən təhlükəsizdir. Səbəb yazın (məs. qoruyucu geyimlə) — qeydə mane olmur."]
+toasts: ["✓ İş tamamlandı ×"]
+dialog still open: false
+Sİ-028 row: "24.10.2026 Sİ-028 Budama Alma bağı · 3-cü kvartal Həmyəlidən gələnlər 2 nəfər 50 ₼ 2×25 ₼ 10 cərgə 10 cərgə tamamlandı"
+G3-8 calls: ["GET /v1/work-entries/{id} ?farmId","POST /v1/work-entries/{id}/complete-preview ? body {farmId}","POST /v1/work-entries/{id}/complete-preview ? body {actualMilli,farmId}","POST /v1/work-entries/{id}/complete ? body {actualMilli,assignedById,attendeeIds,farmId,isCapex,reiReason,wageStatus}","GET /v1/work-entries ?farmId&page&limit"]
+G3-8 write bodies: ["POST /v1/work-entries/{id}/complete {\"attendeeIds\":[],\"actualMilli\":10000,\"reiReason\":\"yoxlanılıb, səbəb yazıldı\",\"wageStatus\":\"PAYABLE\",\"isCapex\":false,\"assignedById\":\"emp-f1-1\",\"farmId\":\"f1\"}"]
+G3-8 bad: []
+phi gate: ["PHI XƏBƏRDARLIĞI: «Topaz 100 EC» 21.10.2026-də bu kvartal sahəsinə vurulub, gözləmə 14 gündür — təhlükəsiz yığım 04.11.2026-dən başlayır. Səbəb yazın — qeydə mane olmur; satış/ixrac üçün qalıq (MRL) riskidir."]
+toasts: ["✓ İş tamamlandı ×"]
+dialog still open: false
+Sİ-026 row: "26.10.2026 Sİ-026 Məhsul yığımı Alma bağı · 3-cü kvartal Golden Həmyəlidən gələnlər 4 nəfər 80 ₼ 4×20 ₼ ~1 t, Golden 700 kq (Golden 700 kq) tamamlandı PHI"
+G3-9 calls: ["GET /v1/work-entries/{id} ?farmId","POST /v1/work-entries/{id}/complete-preview ? body {farmId}","POST /v1/work-entries/{id}/complete-preview ? body {farmId,harvest}","POST /v1/work-entries/{id}/complete ? body {assignedById,attendeeIds,farmId,harvest,harvestDoneReason,isCapex,phiReason,wageStatus}","GET /v1/work-entries ?farmId&page&limit"]
+G3-9 write bodies: ["POST /v1/work-entries/{id}/complete {\"attendeeIds\":[],\"harvest\":[{\"varietyId\":\"var-f1-golden\",\"quantityGram\":700000}],\"harvestDoneReason\":\"yoxlanılıb, səbəb yazıldı\",\"phiReason\":\"yoxlanılıb, səbəb yazıldı\",\"wageStatus\":\"PAYABLE\",\"isCapex\":false,\"assignedById\":\"emp-f1-1\",\"farmId\":\"f1\"}"]
+G3-9 bad: []
+dose box: ["Məhsuldarlıq normadan aşağıdır: 5 cərgə vs 25 cərgə /nəfər. Səbəb yazılmalıdır — sahibkar jurnalda «norma altı» işarəsini və səbəbi görəcək.","DOZA YOXLAMASI","Bordo qarışığı — fakt 0,54 vs norma 3 kq/ha · 1,84 ha — bütün kvartal (-82%) · lazım 5,52 kq, yazılıb 1 kq","Doza etiket normasından ±20%-dən çox kənardadır: Bordo qarışığı -82% (bu sahəyə norma ilə 5,52 kq lazımdır, yazılıb 1 kq). Səbəb yazılmalıdır — qeydə mane olmur, jurnalda «doza kənarı» işarəsi görünəcək."]
+toasts: ["✓ İş tamamlandı ×"]
+dialog still open: false
+Sİ-014 row: "27.10.2026 Sİ-014 Dərmanlama Alma bağı · 3-cü kvartal Alətli işçi 2 nəfər 70 ₼ 2×35 ₼ Topaz, bütün kvartal 10 cərgə tamamlandı norma altı doza kənarı"
+G3-10 calls: ["GET /v1/work-entries/{id} ?farmId","POST /v1/work-entries/{id}/complete-preview ? body {farmId}","POST /v1/work-entries/{id}/complete-preview ? body {actualMilli,farmId,materials}","POST /v1/work-entries/{id}/complete ? body {actualMilli,assignedById,attendeeIds,belowNormReason,doseReason,farmId,isCapex,materials,wageStatus}","GET /v1/work-entries ?farmId&page&limit"]
+G3-10 write bodies: ["POST /v1/work-entries/{id}/complete {\"attendeeIds\":[],\"actualMilli\":10000,\"materials\":[{\"materialId\":\"mat-f1-bordo\",\"batchId\":\"bt-2\",\"quantityMilli\":1000}],\"doseReason\":\"yoxlanılıb, səbəb yazıldı\",\"belowNormReason\":\"yoxlanılıb, səbəb yazıldı\",\"wageStatus\":\"PAYABLE\",\"isCapex\":false,\"assignedById\":\"emp-f1-1\",\"farmId\":\"f1\"}"]
+G3-10 bad: []
+fertigation tick: 0
+toasts: ["✓ İş tamamlandı ×"]
+dialog still open: false
+Sİ-016 row: "26.10.2026 Sİ-016 Suvarma Alma bağı · 1-ci kvartal Qonaqkənddən 2 nəfər 50 ₼ 2×25 ₼ Damcı suvarma, bütün kvartal 10 cərgə Su: Göl №1 · 4 saat tamamlandı"
+detail Sİ-016: ["Sİ-016 · 26.10.2026 · Suvarma","Su: Göl №1 · 4 saat","Su faktını düzəlt"]
+G3-18 calls: ["GET /v1/work-entries/{id} ?farmId","POST /v1/work-entries/{id}/complete-preview ? body {farmId}","POST /v1/work-entries/{id}/complete ? body {actualMilli,assignedById,attendeeIds,farmId,isCapex,wageStatus,waterHoursMilli,waterLakeId}","GET /v1/work-entries ?farmId&page&limit","POST /v1/work-entries/{id}/complete-preview ? body {actualMilli,farmId}"]
+G3-18 write bodies: ["POST /v1/work-entries/{id}/complete {\"attendeeIds\":[],\"actualMilli\":10000,\"wageStatus\":\"PAYABLE\",\"isCapex\":false,\"assignedById\":\"emp-f1-1\",\"waterHoursMilli\":4000,\"waterLakeId\":\"lake-f1-1\",\"farmId\":\"f1\"}"]
+G3-18 bad: []
+agronomy gate: ["Aqronom tövsiyəsi AQ-001: Topaz","Tövsiyə AQ-001 ilə fərq: tövsiyədə var, sərfdə yoxdur — Topaz 100 EC · tövsiyədə olmayan preparat — Bordo qarışığı. Səbəb yazın — qeydə mane olmur, tövsiyə kartında görünür."]
+toasts: ["✓ İş tamamlandı ×"]
+dialog still open: false
+Sİ-031 row: "26.10.2026 Sİ-031 Dərmanlama Alma bağı · 2-ci kvartal Alətli işçi 2 nəfər 70 ₼ 2×35 ₼ Aqronom tövsiyəsi AQ-001: Topaz 10 cərgə tamamlandı norma altı doza kənarı"
+G3-19 calls: ["GET /v1/work-entries/{id} ?farmId","POST /v1/work-entries/{id}/complete-preview ? body {farmId}","POST /v1/work-entries/{id}/complete-preview ? body {actualMilli,farmId,materials}","POST /v1/work-entries/{id}/complete ? body {actualMilli,agronomyReason,assignedById,attendeeIds,belowNormReason,doseReason,farmId,isCapex,materials,wageStatus}","GET /v1/work-entries ?farmId&page&limit"]
+G3-19 write bodies: ["POST /v1/work-entries/{id}/complete {\"attendeeIds\":[],\"actualMilli\":10000,\"materials\":[{\"materialId\":\"mat-f1-bordo\",\"batchId\":\"bt-2\",\"quantityMilli\":1000}],\"doseReason\":\"yoxlanılıb, səbəb yazıldı\",\"belowNormReason\":\"yoxlanılıb, səbəb yazıldı\",\"agronomyReason\":\"yoxlanılıb, səbəb yazıldı\",\"wageStatus\":\"PAYABLE\",\"isCapex\":false,\"assignedById\":\"emp-f1-1\",\"farmId\":\"f1\"}"]
+G3-19 bad: []
+Bordo stock after: ["Bordo qarışığı","1 yer","Transfer","Sayım","23 kq","Karbamid","1 yer","Transfer","Sayım","50 kq"]
+sheet staff rows: ["Bu gün: 4 daimi · 80 günəmuzd — Elşən Quliyev","Elnur Məmmədov","Elşən Quliyev","Rauf Hüseynov","Kamran Əliyev","İşdə — daimi (fakt): Kamran Əliyev"]
+overflow sheet: false
+finance wage records: ["Kamran Əliyev · MS-068","Həmyəlidən gələnlər 2 nəfər · MS-062","Şaftalı bağı · 1-ci kvartal: 50 ₼ · qeyd: Avto — Sİ-011 Budama (Şaftalı bağı · 1-ci kvartal) · tapşırıq verən: Elşən Quliyev · ödəyən: Elçin Şəfa"]
+overflow finance: false
+readers after calls: ["GET /v1/work-entries/attendance ?farmId&month"]
+readers after write bodies: []
+readers after bad: []
+overflow journal: false
+wage block: ["Haqq «veriləcək» kimi yazılır — ödənişi sahib/müdür Kassa & Balanslarda «Ödə» ilə bağlayır.","Qeyd avtomatik Məsrəf/Sərmayə siyahısına düşür (sənəd №-si ilə); «veriləcək» seçilsə Kassa & Balanslarda işçi borcu yaranır və «Ödə» ilə bağlanır."]
+toasts: ["✓ İş tamamlandı ×"]
+dialog still open: false
+Sİ-029 row: "21.10.2026 Sİ-029 Suvarma Alma bağı · 3-cü kvartal Qonaqkənddən 2 nəfər 50 ₼ 2×25 ₼ Çiləmədən sonra suvarma 10 cərgə Su: Göl №1 · 3 saat tamamlandı"
+operator calls: ["GET /v1/work-entries/{id} ?farmId","POST /v1/work-entries/{id}/complete-preview ? body {farmId}","POST /v1/work-entries/{id}/complete-preview ? body {actualMilli,farmId}","POST /v1/work-entries/{id}/complete ? body {actualMilli,attendeeIds,farmId,reiReason,waterHoursMilli,waterLakeId}","GET /v1/work-entries ?farmId&page&limit"]
+operator write bodies: ["POST /v1/work-entries/{id}/complete {\"attendeeIds\":[],\"actualMilli\":10000,\"reiReason\":\"yoxlanılıb, səbəb yazıldı\",\"waterHoursMilli\":3000,\"waterLakeId\":\"lake-f1-1\",\"farmId\":\"f1\"}"]
+operator bad: []
+season gates: ["Tarix (24.10.2026) bu sortların yığım pəncərəsindən kənardır: Fuji — tarix və sort düzgündürmü? (blok yox, yalnız xəbərdarlıq)"]
+toasts: ["✓ İş tamamlandı ×"]
+dialog still open: false
+Sİ-024 row: "24.10.2026 Sİ-024 Məhsul yığımı Alma bağı · 1-ci kvartal Fuji Həmyəlidən gələnlər 4 nəfər 80 ₼ 4×20 ₼ ~1 t, Fuji 200 kq (Fuji 200 kq) tamamlandı"
+manager calls: ["GET /v1/work-entries/{id} ?farmId","POST /v1/work-entries/{id}/complete-preview ? body {farmId}","POST /v1/work-entries/{id}/complete-preview ? body {farmId,harvest}","POST /v1/work-entries/{id}/complete ? body {assignedById,attendeeIds,farmId,harvest,isCapex,wageStatus}","GET /v1/work-entries ?farmId&page&limit"]
+manager write bodies: ["POST /v1/work-entries/{id}/complete {\"attendeeIds\":[],\"harvest\":[{\"varietyId\":\"var-f1-fuji\",\"quantityGram\":200000}],\"wageStatus\":\"PAYABLE\",\"isCapex\":false,\"assignedById\":\"emp-f1-1\",\"farmId\":\"f1\"}"]
+manager bad: []

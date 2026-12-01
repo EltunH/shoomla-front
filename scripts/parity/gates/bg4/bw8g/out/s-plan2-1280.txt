@@ -1,0 +1,30 @@
+== width 1280 ==
+G2-8 checkboxes: 0
+G2-8 fertig texts: []
+G2-8 posts: 1
+G2-8 last entries: [{"parcelId":"f1k1","taskTypeId":"tt-f1-fertigation"}]
+G2-8 toasts: ["✓ İş qeydi yaradıldı — Sİ-035 ×"]
+G2-3 rows box after 2 varieties: 0
+G2-2 two posts: 1
+G2-2 two last entries: [{"parcelId":"f1k1","taskTypeId":"tt-f1-prune","varietyIds":["var-f1-golden","var-f1-fuji"]}]
+G2-2 two toasts: ["✓ İş qeydi yaradıldı — Sİ-036 ×"]
+G2-3 rows «0» posts: 1
+G2-3 rows «0» last entries: [{"parcelId":"f1k1","taskTypeId":"tt-f1-prune","varietyId":"var-f1-golden","rowRanges":[{"fromRow":0,"toRow":0}]}]
+G2-3 rows «0» toasts: ["! Xəta baş verdi. Yenidən cəhd edin. ×"]
+G2-3 rows «0» errors: ["* [x803-812]","* [x369-379]"]
+G2-3 rows «12-5» posts: 1
+G2-3 rows «12-5» last entries: [{"parcelId":"f1k1","taskTypeId":"tt-f1-prune","varietyId":"var-f1-golden","rowRanges":[{"fromRow":12,"toRow":5}]}]
+G2-3 rows «12-5» toasts: ["! Xəta baş verdi. Yenidən cəhd edin. ×"]
+G2-3 rows «12-5» errors: ["* [x803-812]","* [x369-379]","Cərgə intervalı xətalıdır — «5» və ya «1-10» yazın, kvartal cərgə sayı daxilində. [x803-1207]"]
+G2-3 rows «abc» posts: 0
+G2-3 rows «abc» last entries: undefined
+G2-3 rows «abc» toasts: []
+G2-3 rows «abc» errors: ["* [x803-812]","* [x369-379]","Cərgə nömrəsi və ya aralıq yazın — məs. 61 və ya 60-68 [x803-1207]"]
+G2-3 rows «5-999» posts: 1
+G2-3 rows «5-999» last entries: [{"parcelId":"f1k1","taskTypeId":"tt-f1-prune","varietyId":"var-f1-golden","rowRanges":[{"fromRow":5,"toRow":999}]}]
+G2-3 rows «5-999» toasts: []
+G2-3 rows «5-999» errors: ["* [x803-812]","* [x369-379]","Cərgə intervalı xətalıdır — «5» və ya «1-10» yazın, kvartal cərgə sayı daxilində. [x803-1207]"]
+G2-3 rows 5-12 posts: 1
+G2-3 rows 5-12 last entries: [{"parcelId":"f1k1","taskTypeId":"tt-f1-prune","varietyId":"var-f1-golden","rowRanges":[{"fromRow":5,"toRow":12}]}]
+G2-3 rows 5-12 toasts: ["✓ İş qeydi yaradıldı — Sİ-037 ×"]
+console: ["console: Failed to load resource: the server responded with a status of 401 (Unauthorized)","console: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","console: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","console: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","console: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]

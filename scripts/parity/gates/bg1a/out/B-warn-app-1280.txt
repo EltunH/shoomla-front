@@ -1,0 +1,8 @@
+loss saved: {"open":0,"toasts":["✓ Yadda saxlanıldı ×"]}
+losses row: "Su basması test\tistifadəçi əlavəsi\t\n\t"
+loss reason delete (warn): {"text":["Silinsin?","Su basması test — İtki səbəbləri siyahısından silinəcək.","Bu qeydlə bağlı 1 itki qeydi var — silinsə tarixçə köhnə adla qalır (kağız-dəftər prinsipi).","Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.","Ləğv et","Sil"],"toasts":["✓ Su basması test silindi ×"]}
+planting saved: {"toasts":["✓ Yadda saxlanıldı ×"],"open":0}
+sort row: "Aport test\tAlma\t—\t—\t\n\t\n\t"
+sort delete (warn): {"text":["Silinsin?","Aport test — Sortlar siyahısından silinəcək.","Bu qeydlə bağlı 1 əkmə qeydi var — silinsə tarixçə köhnə adla qalır (kağız-dəftər prinsipi).","Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.","Ləğv et","Sil"],"toasts":["✓ Aport test silindi ×"]}
+sort row after delete: "missing"
+plantings still name it: 1

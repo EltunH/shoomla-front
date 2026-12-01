@@ -1,0 +1,52 @@
+== sahib@shoomla.az @1280
+head: {"h1":"Məhsullar","sub":"Məhsullar /  / Reyestr · 6 qeyd","th":["MƏHSUL","KATEQORİYA","VAHİD","SORTLAR","STATUS","ƏMƏLİYYATLAR"],"overflow":false}
+chips: {"box":[266,154,984,29],"buttons":["Hamısı · 6[on]","Meyvə · 6","Sirf test ucun · 0","Adı dəyiş: Sirf test ucun","Sil: Sirf test ucun","Yeni kateqoriya"]}
+rows: ["Alma | Meyvə | kq | Golden, Fuji, Gala, Rozblov | switch(true,Aktivdir) | ","Armud | Meyvə | — | Konfrans | switch(true,Aktivdir) | ","Şaftalı | Meyvə | — | Cresthaven, Redhaven, Elegant Lady | switch(true,Aktivdir) | ","Nar | Meyvə | kq | Gülöyşə | switch(true,Aktivdir) | ","Fındıq | Meyvə | kq | — | switch(true,Aktivdir) | ","Heyva | Meyvə | — | — | switch(false,Deaktivdir — seçimlərdə görünmür) | "]
+primary: 1
+gets: []
+form box: [200,249,880,420]
+labels: ["Ad *","Kateqoriya *","Vahid (istəyə bağlı)"]
+category options: ["Meyvə","Tumlu meyvə","Çəyirdəkli meyvə","Giləmeyvə","Qərzəkli","Sitrus","Üzüm","Tərəvəz","Dənli","Digər","Sirf test ucun","+ Yeni kateqoriya əlavə et"]
+unit options: ["—","əd","metr","kq","L","cərgə","ha","t","₼","dəst","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt"]
+gate «»: false
+gate «A»: false
+gate « A »: false
+gate «   »: false
+gate «Al»: true
+gate «12»: true
+dup «alma»: {"error":["«alma» adlı məhsul artıq var."],"open":true,"toasts":[]}
+dup «ALMA»: {"error":["«ALMA» adlı məhsul artıq var."],"open":true,"toasts":[]}
+dup «Nar »: {"error":["«Nar» adlı məhsul artıq var."],"open":true,"toasts":[]}
+dup «saftali»: {"error":[],"open":false,"toasts":["✓ Yadda saxlanıldı ×"]}
+form FAILED: "TimeoutError: locator.fill: Timeout 30000ms exceeded."
+newcat gate «»: false
+newcat gate «S»: false
+newcat gate « S »: false
+newcat gate «Si»: true
+create toasts: ["✓ Kateqoriya əlavə olundu: meyve ×","✓ Yadda saxlanıldı ×"]
+dialog open: false
+rows after create: ["Alma | Meyvə | kq | Golden, Fuji, Gala, Rozblov | switch(true,Aktivdir) | ","Armud | Meyvə | — | Konfrans | switch(true,Aktivdir) | ","Şaftalı | Meyvə | — | Cresthaven, Redhaven, Elegant Lady | switch(true,Aktivdir) | ","Nar | Meyvə | kq | Gülöyşə | switch(true,Aktivdir) | ","Fındıq | Meyvə | kq | — | switch(true,Aktivdir) | ","Heyva | Meyvə | — | — | switch(false,Deaktivdir — seçimlərdə görünmür) | ","saftali | Meyvə | — | — | switch(true,Aktivdir) | ","Liçi C | meyve | əd | — | switch(true,Aktivdir) | "]
+chips after: {"box":[266,154,984,29],"buttons":["Hamısı · 8[on]","Meyvə · 7","meyve · 1","Adı dəyiş: meyve","Sil: meyve","Sirf test ucun · 0","Adı dəyiş: Sirf test ucun","Sil: Sirf test ucun","Yeni kateqoriya"]}
+cat dialog title: "Məhsul kateqoriyası"
+cat box: [430,328,420,266]
+cat gate «»: false
+cat gate «A»: false
+cat gate « A »: false
+cat gate «Ab»: true
+cat «meyve»: {"open":false,"err":[],"toasts":["✓ Kateqoriya əlavə olundu: meyve ×","✓ Yadda saxlanıldı ×","✓ meyve artıq var — o seçildi ×"]}
+cat «Üzüm»: {"open":false,"err":[],"toasts":["✓ meyve artıq var — o seçildi ×","✓ Üzüm artıq var — o seçildi ×"]}
+cat « Tropik C »: {"open":false,"err":[],"toasts":["✓ Üzüm artıq var — o seçildi ×","✓ Yadda saxlanıldı ×"]}
+chips after cats: {"box":[266,154,984,29],"buttons":["Hamısı · 8","Meyvə · 7","meyve · 1","Adı dəyiş: meyve","Sil: meyve","Sirf test ucun · 0","Adı dəyiş: Sirf test ucun","Sil: Sirf test ucun","Tropik C · 0","Adı dəyiş: Tropik C","Sil: Tropik C","Yeni kateqoriya"]}
+chip Meyvə · 7 rows: 7
+chip again rows: 8
+chip dblclick rows: 8
+confirm: ["«Nar» deaktiv edilsin?","Qeyd Reyestrdə qalır, amma heç bir seçimdə görünməyəcək. İstənilən vaxt yenidən aktiv edə bilərsiniz.","Ləğv et","Deaktiv et"]
+toasts: ["✓ Nar — deaktiv edildi ×"]
+rows after off: ["Alma | Meyvə | kq | Golden, Fuji, Gala, Rozblov | switch(true,Aktivdir) | ","Armud | Meyvə | — | Konfrans | switch(true,Aktivdir) | ","Şaftalı | Meyvə | — | Cresthaven, Redhaven, Elegant Lady | switch(true,Aktivdir) | ","Nar | Meyvə | kq | Gülöyşə | switch(false,Deaktivdir — seçimlərdə görünmür) | ","Fındıq | Meyvə | kq | — | switch(true,Aktivdir) | ","Heyva | Meyvə | — | — | switch(false,Deaktivdir — seçimlərdə görünmür) | ","saftali | Meyvə | — | — | switch(true,Aktivdir) | ","Liçi C | meyve | əd | — | switch(true,Aktivdir) | "]
+detail: ["Alma","Kateqoriya","Meyvə","Vahid","kq","Mənbə","baza qeydi","ƏLAQƏLİ QEYDLƏR — CANLI","Sortlar","4 sort: Golden, Fuji, Gala, Rozblov","Kvartal","5 kvartal bu məhsuldadır","Baza qeydidir — bu tabda baza redaktəsi «təmiz başlanğıc» işinə bağlıdır; deaktiv üçün cədvəldəki status açarı."]
+wizard products: ["Alma","Şaftalı","Armud","Fındıq","saftali","Liçi C"]
+drawer products: ["Alma","Şaftalı","Armud","Fındıq","saftali","Liçi C"]
+sort form products: ["Alma","Armud","Şaftalı","Fındıq","saftali","Liçi C"]
+writes: ["POST /v1/products {\"farmId\":\"f1\",\"name\":\"saftali\",\"categoryId\":\"pc-f1-fruit\",\"unitId\":null,\"clientUuid\":\"3e7b4616-d80b-4e00-beb2-63c9ab42eb1a\"}","POST /v1/product-categories {\"farmId\":\"f1\",\"name\":\"meyve\",\"clientUuid\":\"985d570c-0bdd-4c53-acae-5672f0f8c21d\"}","POST /v1/products {\"farmId\":\"f1\",\"name\":\"Liçi C\",\"categoryId\":\"pc-aedf3ac8-9e4b-4c20-936e-988eb51e8076\",\"unitId\":\"unit-piece\",\"clientUuid\":\"44b27262-e167-4e9a-9c39-3e0d270df2b1\"}","POST /v1/product-categories {\"farmId\":\"f1\",\"name\":\"meyve\",\"clientUuid\":\"417b3079-23f3-4ecb-90d4-702426b5debb\"}","POST /v1/product-categories {\"farmId\":\"f1\",\"name\":\"Tropik C\",\"clientUuid\":\"dc1de3bf-3b9c-4f32-9c5f-90058eb77c98\"}","PATCH /v1/products/prd-f1-nar {\"farmId\":\"f1\",\"active\":false,\"updatedAt\":\"2026-09-24T08:00:00.000Z\"}","POST /v1/parcels/preview {\"farmId\":\"f1\",\"productId\":\"prd-f1-alma\",\"parcelId\":null,\"position\":null,\"rowSpacingCm\":220,\"treeSpacingCm\":300,\"rowGroups\":[{\"rowCount\":null,\"lengthCm\":null,\"treesPerRow\":null}],\"sectionLengthsCm\":null,\"sectionGapCm\":0,\"trellis\":{\"wireRows\":2,\"cablesPerRow\":1,\"lines\":[],\"custom\":[]}}","POST /v1/plantings/preview {\"farmId\":\"f1\",\"parcelId\":\"f1k1\",\"plantingId\":null,\"sectionIndex\":null,\"productId\":\"prd-f1-alma\",\"mode\":\"RETROSPECTIVE\",\"varietyId\":null,\"varietyName\":null,\"plantDate\":\"2026-12-01\",\"treeAge\":1,\"rowRanges\":[{\"fromRow\":null,\"toRow\":null,\"treesPerRow\":null,\"varietyId\":null,\"varietyName\":null,\"plantDate\":null,\"treeAge\":null}]}","POST /v1/plantings/preview {\"farmId\":\"f1\",\"parcelId\":\"f1k1\",\"plantingId\":null,\"sectionIndex\":null,\"productId\":\"prd-f1-alma\",\"mode\":\"RETROSPECTIVE\",\"varietyId\":null,\"varietyName\":null,\"plantDate\":\"2026-12-01\",\"treeAge\":1,\"rowRanges\":[{\"fromRow\":null,\"toRow\":null,\"treesPerRow\":null,\"varietyId\":null,\"varietyName\":null,\"plantDate\":null,\"treeAge\":null}]}"]
+/v1 >= 400: []
+console errors: []

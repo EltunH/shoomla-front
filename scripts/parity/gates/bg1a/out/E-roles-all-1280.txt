@@ -1,0 +1,16 @@
+== teskilat @1280 farm: Bütün bağlar
+products: {"url":"/registry/products","h1":"Məhsullar","rows":6,"writes":[],"writeCount":0,"switches":0,"switchesEnabled":0,"firstRow":"Alma Meyvə kq Golden, Fuji aktiv"}
+varieties: {"url":"/registry/varieties","h1":"Sortlar","rows":2,"writes":[],"writeCount":0,"switches":0,"switchesEnabled":0,"firstRow":"Golden Delicious Alma Payız 6-8 aktiv"}
+tasks: {"url":"/registry/tasks","h1":"Əməliyyatlar","rows":10,"writes":[],"writeCount":0,"switches":0,"switchesEnabled":0,"firstRow":"Dərmanlama Dərman-gübrə cərgə həmişə (dərman-gübrə) — aktiv"}
+materials: {"url":"/registry/materials","h1":"Materiallar","rows":1,"writes":[],"writeCount":0,"switches":0,"switchesEnabled":0,"firstRow":"Karbamid kq istifadəçi əlavəsi aktiv"}
+units: {"url":"/registry/units","h1":"Vahidlər","rows":15,"writes":[],"writeCount":0,"switches":0,"switchesEnabled":0,"firstRow":"Ədəd Say əd "}
+losses: {"url":"/registry/losses","h1":"İtki səbəbləri","rows":5,"writes":[],"writeCount":0,"switches":0,"switchesEnabled":0,"firstRow":"Quruma baza aktiv"}
+categories: {"url":"/registry/categories","h1":"Maliyyə kateqoriyaları","rows":0,"writes":[],"writeCount":0,"switches":0,"switchesEnabled":0,"firstRow":null}
+== sahib @1280 farm: Bütün bağlar
+products: {"url":"/registry/products","h1":"Məhsullar","rows":7,"writes":[],"writeCount":0,"switches":0,"switchesEnabled":0,"firstRow":"Alma Meyvə kq Golden, Fuji, Gala, Rozblov aktiv"}
+varieties: {"url":"/registry/varieties","h1":"Sortlar","rows":11,"writes":[],"writeCount":0,"switches":0,"switchesEnabled":0,"firstRow":"Golden Delicious Alma Payız 6-8 aktiv"}
+tasks: {"url":"/registry/tasks","h1":"Əməliyyatlar","rows":14,"writes":[],"writeCount":0,"switches":0,"switchesEnabled":0,"firstRow":"Dərmanlama Dərman-gübrə cərgə həmişə (dərman-gübrə) — aktiv"}
+materials: {"url":"/registry/materials","h1":"Materiallar","rows":13,"writes":[],"writeCount":0,"switches":0,"switchesEnabled":0,"firstRow":"Parsinka (stolba) əd Cərgə · 10 m-ə bir aktiv"}
+units: {"url":"/registry/units","h1":"Vahidlər","rows":15,"writes":[],"writeCount":0,"switches":0,"switchesEnabled":0,"firstRow":"Ədəd Say əd "}
+losses: {"url":"/registry/losses","h1":"İtki səbəbləri","rows":5,"writes":[],"writeCount":0,"switches":0,"switchesEnabled":0,"firstRow":"Quruma baza aktiv"}
+categories: {"url":"/registry/categories","h1":"Maliyyə kateqoriyaları","rows":22,"writes":[],"writeCount":0,"switches":0,"switchesEnabled":0,"firstRow":"Məhsul satışı Gəlir aktiv"}

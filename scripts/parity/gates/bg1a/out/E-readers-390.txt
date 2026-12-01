@@ -1,0 +1,21 @@
+units: ["Ədəd","metr","Kiloqram","litr","cərgə","Hektar","Ton","Manat","dəst","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt","Bağlama"]
+units en: ["Piece","Metre","Kilogram","Litre","Row","Hectare","Ton","Manat","Set","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt","Bağlama"]
+losses en: ["Dried out","Unproductive — removed","Pest / disease","Mechanical damage","Frost / hail"]
+tasks en: ["Spraying","Irrigation","Fertigation","Pruning","Fertilizing","Post setting","Trellis tying","Mowing","Harvest","Scouting","Kölgələmə toru","Baxış işi"]
+Mexaniki zədə switch now: "false"
+loss options: ["Quruma","Məhsuldar deyil — çıxarıldı","Zərərverici / xəstəlik","Şaxta / dolu","+ Başqa səbəb…"]
+Bağlama switch now: "true"
+task form units: ["əd","metr","kq","L","cərgə","ha","t","₼","dəst","müşahidə","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt","Bağlama","+ Yeni vahid əlavə et"]
+material form units: ["əd","metr","kq","L","cərgə","ha","t","₼","dəst","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt","Bağlama","+ Yeni vahid əlavə et"]
+Nar switch now: "false"
+drawer products: ["Alma","Şaftalı","Armud","Fındıq"]
+wizard products: ["Alma","Şaftalı","Armud","Fındıq"]
+Gala switch now: "false"
+drawer sorts (Alma): ["Golden","Fuji","Rozblov","Digər sort…"]
+Ot biçini switch now: "false"
+field-work task options: ["Quba Bağı","Şamaxı Bağı","— texnika istifadə olunmur","Belarus MTZ-82 (Traktor)","— aqreqat yoxdur","Çiləyici (Çiləyici)","Elçin Şəfa (siz)","Elşən Quliyev","Rauf Hüseynov","Elnur Məmmədov","Kamran Əliyev","Dərmanlama","Fertiqasiya","Budama","Gübrələmə","Parsinka basdırma","İplə bağlama","Məhsul yığımı","Scouting","Kölgələmə toru","Baxış işi"]
+Anker switch now: "false"
+purchase material options: ["Parsinka (stolba)","Məftil","Tros","Suvarma şlanqı","Gripler","Ana xətt turba (160-lıq)","Topaz 100 EC","Bordo qarışığı","Karbamid","Alma tingi (M9)","Əlcək","Sərmayə","Məsrəf","Nağd","Köçürmə","Nisyə (borc)","Köhnə qeyd — pul hərəkəti yoxdur"]
+Kommunal switch now: "false"
+expense category options: ["Quba Bağı","Şamaxı Bağı","Əməliyyat","Əmək","Təmir","Nəqliyyat","Qablaşdırma","Logistika","Material alışı","Yanacaq","QA-Sığorta","+ lota bağla…","LT-002 · 05.10.2026 · Alma · Quba Bağı — öz","LT-001 · 20.07.2026 · Alma · Quba Soyuducu MMC — kənar","— texnikaya bağlı deyil","Belarus MTZ-82 (Quba Bağı)","Çiləyici (Quba Bağı)"]
+catalogue calls: ["GET /v1/loss-reasons?farmId=f1&page=1&limit=100 ","GET /v1/task-types?farmId=f1&page=1&limit=100 ","GET /v1/units?page=1&limit=100 ","PATCH /v1/loss-reasons/lr-f1-mechanical_damage [\"farmId\",\"active\",\"updatedAt\"]","GET /v1/products?farmId=f1&limit=100 ","GET /v1/varieties?farmId=f1&page=1&limit=100 ","PATCH /v1/units/unit-bundle [\"active\",\"updatedAt\"]","GET /v1/materials/catalog?farmId=f1&page=1&limit=100 ","GET /v1/products?farmId=f1&page=1&limit=100 ","GET /v1/product-categories?farmId=f1&page=1&limit=100 ","PATCH /v1/products/prd-f1-nar [\"farmId\",\"active\",\"updatedAt\"]","PATCH /v1/varieties/var-f1-gala [\"farmId\",\"active\",\"updatedAt\"]","PATCH /v1/task-types/tt-f1-mow [\"farmId\",\"active\",\"updatedAt\"]","GET /v1/worker-categories?farmId=f1&page=1&limit=100 ","PATCH /v1/materials/catalog/mat-f1-anchor [\"farmId\",\"active\",\"updatedAt\"]","GET /v1/fin-categories?farmId=f1&page=1&limit=100 ","PATCH /v1/fin-categories/fc-f1-utilities [\"farmId\",\"active\",\"updatedAt\"]","GET /v1/fin-categories?farmId=f1&type=EXPENSE&active=true&page=1&limit=100 "]

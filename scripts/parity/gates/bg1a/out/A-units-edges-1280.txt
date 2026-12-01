@@ -1,0 +1,9 @@
+dblclick «Yeni vahid» dialogs: 1
+disabled save: {"disabled":true,"cursor":"not-allowed","bg":"rgb(203, 213, 225)"}
+outside click «Yeni vahid» dialogs: 0
+dblclick pencil dialogs: 1
+dblclick name dialogs: 1
+row hover: {"bg":"rgb(248, 250, 252)","cellBg":"rgba(0, 0, 0, 0)","cursor":"pointer"}
+click 2nd cell opens detail: 1
+outside click switch confirm: {"dialogs":0,"checked":"true"}
+base row controls: {"switches":0,"buttons":1}

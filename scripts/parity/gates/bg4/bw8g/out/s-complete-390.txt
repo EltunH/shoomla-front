@@ -1,0 +1,179 @@
+== width 390 ==
+G3-2 dialog: ["İşi tamamla — axşam faktı","50 ₼","Verildi — kassadan çıxdı","Veriləcək — işçi borcu","Bağ salınma işidir → Sərmayə. Bağ bar verənə qədərki quruluş işçiliyi (əkin, trellis) kapitallaşdırılır — maya dəyərinə girmir. İşarəsizdirsə haqq bu kvartal üzrə «Əmək» məsrəfi kimi yazılır.","Motor-saat — Belarus MTZ-82 bu işdə neçə saat işlədi (istəyə bağlı)","Yanacaq — bu işdə neçə litr işlənib (istəyə bağlı)","Əsas çən · qalıq 500 L — Verilmə iş qeydinə (Sİ-011) avto-bağlanır — maya bu kvartal üzrə yazılır.","İştirak edən aylıq işçilər — davamiyyət üçün · 0 seçilib","Qeyd — istəyə bağlı","Fakt yalnız kəmiyyət xanasından götürülür — qeyd mətnindəki rəqəmlər nəzərə alınmır. Təsdiqlənəndə material sərfi birbaşa anbardan çıxır, iş maya dəyəri / AKEA jurnalına düşür."]
+fact «» posts: 0
+fact «» toasts: []
+fact «» open: true
+fact «» new texts: ["Faktiki kəmiyyət yazılmadan iş tamamlanmaz — heç nə görülməyibsə 0 yazın."]
+fact «0» posts: 1
+fact «0» body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","wageStatus"]
+fact «0» toasts: ["! Xəta baş verdi. Yenidən cəhd edin. ×"]
+fact «0» open: true
+fact «0» new texts: []
+fact «abc» posts: 0
+fact «abc» toasts: []
+fact «abc» open: true
+fact «abc» new texts: []
+fact «-3» posts: 0
+fact «-3» toasts: []
+fact «-3» open: true
+fact «-3» new texts: []
+fact «12,5» posts: 1
+fact «12,5» body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","wageStatus"]
+fact «12,5» toasts: ["! Xəta baş verdi. Yenidən cəhd edin. ×"]
+fact «12,5» open: true
+fact «12,5» new texts: []
+G3-7 R-56 posts: 1
+G3-7 R-56 body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","wageStatus"]
+G3-7 R-56 toasts: []
+G3-7 R-56 open: true
+G3-7 R-56 new texts: ["Cərgə faktı tam ədəd olmalı və bu kvartal üzrə (hədəf) cərgə sayını keçməməlidir."]
+G3-8 R-62 posts: 1
+G3-8 R-62 body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","wageStatus"]
+G3-8 R-62 toasts: []
+G3-8 R-62 open: true
+G3-8 R-62 new texts: ["SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI: «Bordo qarışığı» — əl işləri üçün çıxış 28.10.2026-dən təhlükəsizdir. Səbəb yazın — qeydə mane olmur.","İş tamamlanmadı — sahəyə çıxış müddəti keçmədən iş üçün səbəb yazın."]
+G3-8 R-62 resend posts: 1
+G3-8 R-62 resend body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","reiReason","wageStatus"]
+G3-8 R-62 resend toasts: ["! Xəta baş verdi. Yenidən cəhd edin. ×"]
+G3-8 R-62 resend open: true
+G3-8 R-62 resend new texts: []
+G3-8 R-62 resend reasons: [["reiReason"]]
+G3-10 R-27 posts: 1
+G3-10 R-27 body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","wageStatus"]
+G3-10 R-27 toasts: []
+G3-10 R-27 open: true
+G3-10 R-27 new texts: ["Məhsuldarlıq normadan aşağıdır — səbəb yazılmalıdır; sahibkar jurnalda «norma altı» işarəsini və səbəbi görəcək.","Ən azı 3 simvol yazın"]
+G3-10 R-27 resend posts: 1
+G3-10 R-27 resend body keys: ["actualMilli","assignedById","attendeeIds","belowNormReason","farmId","isCapex","wageStatus"]
+G3-10 R-27 resend toasts: ["! Xəta baş verdi. Yenidən cəhd edin. ×"]
+G3-10 R-27 resend open: true
+G3-10 R-27 resend new texts: []
+G3-10 R-27 resend reasons: [["belowNormReason"]]
+G3-10 R-36 posts: 1
+G3-10 R-36 body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","wageStatus"]
+G3-10 R-36 toasts: ["! Doza normadan kənardadır — səbəb yazın (ən azı 3 simvol). ×"]
+G3-10 R-36 open: true
+G3-10 R-36 new texts: []
+G3-10 R-07f posts: 1
+G3-10 R-07f body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","wageStatus"]
+G3-10 R-07f toasts: []
+G3-10 R-07f open: true
+G3-10 R-07f new texts: ["Bu işin tarixi (26.10.2026) bağlı sezona düşür — yığım/sərf arxivin mayasını dəyişəcək. Qeyd sahəsində səbəb yazın (məcburi).","Qeyd — məcburi: bağlı sezona düşür","İş tamamlanmadı — tarix bağlı sezona düşür, Qeyd sahəsində səbəb yazın."]
+G3-15 R-26 wageStatus posts: 1
+G3-15 R-26 wageStatus body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","wageStatus"]
+G3-15 R-26 wageStatus toasts: []
+G3-15 R-26 wageStatus open: true
+G3-15 R-26 wageStatus new texts: ["«Verildi» və ya «Veriləcək» seçin."]
+G3-15 R-26 assignedById posts: 1
+G3-15 R-26 assignedById body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","wageStatus"]
+G3-15 R-26 assignedById toasts: []
+G3-15 R-26 assignedById open: true
+G3-15 R-26 assignedById new texts: ["Bu sahə məcburidir"]
+G3-16 crew attendee posts: 1
+G3-16 crew attendee body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","wageStatus"]
+G3-16 crew attendee toasts: []
+G3-16 crew attendee open: true
+G3-16 crew attendee new texts: ["Elşən Quliyev aylıq işçi deyil (gündəlik / saatlıq ödənilir) — iştirakçılardan çıxarın."]
+G3-5 piece-amount posts: 1
+G3-5 piece-amount body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","wageStatus"]
+G3-5 piece-amount toasts: ["! İş görülüb, amma haqq 0 ₼ — ödəniləcək miqdarı yazın (iş görülməyibsə faktı 0 yazın). ×"]
+G3-5 piece-amount open: true
+G3-5 piece-amount new texts: []
+G3-12 STOCK_INSUFFICIENT posts: 1
+G3-12 STOCK_INSUFFICIENT body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","wageStatus"]
+G3-12 STOCK_INSUFFICIENT toasts: ["! Anbarda kifayət qədər material yoxdur — qalıqlar yeniləndi, sərfi yoxlayın. ×"]
+G3-12 STOCK_INSUFFICIENT open: true
+G3-12 STOCK_INSUFFICIENT new texts: []
+G3-13 HARD_CAP_RETRO posts: 1
+G3-13 HARD_CAP_RETRO body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","wageStatus"]
+G3-13 HARD_CAP_RETRO toasts: []
+G3-13 HARD_CAP_RETRO open: true
+G3-13 HARD_CAP_RETRO new texts: []
+G3-14 R-53 posts: 1
+G3-14 R-53 body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","wageStatus"]
+G3-14 R-53 toasts: []
+G3-14 R-53 open: true
+G3-14 R-53 new texts: []
+423 lock posts: 1
+423 lock body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","wageStatus"]
+423 lock toasts: ["! Bu işin tarixi (26.10.2026) bağlı dövrdədir — tamamlamaq üçün Sahib kilidi açmalıdır (sərf/yığım o dövrün mayasını dəyişər). ×"]
+423 lock open: true
+423 lock new texts: []
+500 posts: 1
+500 body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","wageStatus"]
+500 toasts: ["! Xəta baş verdi. Yenidən cəhd edin. ×"]
+500 open: true
+500 new texts: []
+G3-13 OVERDRAFT (PAID) posts: 1
+G3-13 OVERDRAFT (PAID) body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","paidById","wageStatus"]
+G3-13 OVERDRAFT (PAID) toasts: []
+G3-13 OVERDRAFT (PAID) open: true
+G3-13 OVERDRAFT (PAID) new texts: ["Kassada kifayət qədər vəsait yoxdur — «Veriləcək» seçin və ya əvvəl kassaya mədaxil yazın."]
+G3-20 STALE posts: 1
+G3-20 STALE body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","wageStatus"]
+G3-20 STALE toasts: ["! Qeyd başqa istifadəçi tərəfindən dəyişdirilib — siyahını yeniləyib yenidən cəhd edin. ×"]
+G3-20 STALE open: false
+G3-20 dbl busy: {"disabled":true,"ariaBusy":"true"}
+G3-20 dbl posts: 1
+G3-20 dbl body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","wageStatus"]
+G3-20 dbl toasts: []
+G3-20 dbl open: true
+G3-20 dbl new texts: ["SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI: «Topaz 100 EC» — əl işləri üçün çıxış 28.10.2026-dən təhlükəsizdir. Səbəb yazın — qeydə mane olmur.","İş tamamlanmadı — sahəyə çıxış müddəti keçmədən iş üçün səbəb yazın."]
+G3-9 posts: 1
+G3-9 body keys: ["assignedById","attendeeIds","farmId","harvest","isCapex","wageStatus"]
+G3-9 toasts: []
+G3-9 open: true
+G3-9 new texts: ["PHI XƏBƏRDARLIĞI: «Bordo qarışığı» — təhlükəsiz yığım 04.11.2026-dən başlayır. Səbəb yazın — qeydə mane olmur; satış/ixrac üçün qalıq (MRL) riskidir.","İş tamamlanmadı — PHI müddəti keçmədən yığım üçün səbəb yazın."]
+G3-11 R-07g after PHI resend posts: 1
+G3-11 R-07g after PHI resend body keys: ["assignedById","attendeeIds","farmId","harvest","isCapex","phiReason","wageStatus"]
+G3-11 R-07g after PHI resend toasts: []
+G3-11 R-07g after PHI resend open: true
+G3-11 R-07g after PHI resend new texts: ["«Yığım bitdi» işarəli sort: Golden — yenə yığım yazılır. Səbəb yazın (qeydə mane olmur).","İş tamamlanmadı — «yığım bitdi» işarəli sort üçün səbəb yazın."]
+G3-9 resend reasons: [["phiReason"]]
+G3-11 resend (to the mock) posts: 1
+G3-11 resend (to the mock) body keys: ["assignedById","attendeeIds","farmId","harvest","harvestDoneReason","isCapex","phiReason","wageStatus"]
+G3-11 resend (to the mock) toasts: ["✓ İş tamamlandı ×"]
+G3-11 resend (to the mock) open: false
+G3-11 resend reasons: [["harvestDoneReason","phiReason"]]
+G3-6 trees max posts: 1
+G3-6 trees max body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","pieceRowRanges","pieceTrees","wageStatus"]
+G3-6 trees max toasts: []
+G3-6 trees max open: true
+G3-6 trees max new texts: ["Ödəniləcək ağac sayı 120-dən çox ola bilməz."]
+G3-6 rows outside posts: 1
+G3-6 rows outside body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","pieceRowRanges","pieceTrees","wageStatus"]
+G3-6 rows outside toasts: []
+G3-6 rows outside open: true
+G3-6 rows outside new texts: ["Cərgələr bu kvartal üzrə 1–25 aralığında olmalı və üst-üstə düşməməlidir."]
+G3-6 rows fact posts: 1
+G3-6 rows fact body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","pieceRowRanges","pieceTrees","wageStatus"]
+G3-6 rows fact toasts: []
+G3-6 rows fact open: true
+G3-6 rows fact new texts: ["Yazılan cərgələr faktdakı 30 cərgəyə bərabər olmalıdır."]
+G3-6 rows «0» posts: 1
+G3-6 rows «0» body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","pieceRowRanges","wageStatus"]
+G3-6 rows «0» toasts: ["! Xəta baş verdi. Yenidən cəhd edin. ×"]
+G3-6 rows «0» open: true
+G3-6 rows «0» new texts: []
+G3-6 rows «0» sent: [[{"fromRow":0,"toRow":0}]]
+G3-6 rows «30-1» posts: 1
+G3-6 rows «30-1» body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","pieceRowRanges","wageStatus"]
+G3-6 rows «30-1» toasts: ["! Xəta baş verdi. Yenidən cəhd edin. ×"]
+G3-6 rows «30-1» open: true
+G3-6 rows «30-1» new texts: []
+G3-6 rows «30-1» sent: [[{"fromRow":1,"toRow":30}]]
+G3-6 rows «abc» posts: 1
+G3-6 rows «abc» body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","wageStatus"]
+G3-6 rows «abc» toasts: ["! Xəta baş verdi. Yenidən cəhd edin. ×"]
+G3-6 rows «abc» open: true
+G3-6 rows «abc» new texts: []
+G3-6 rows «abc» sent: [null]
+G3-6 rows «» posts: 1
+G3-6 rows «» body keys: ["actualMilli","assignedById","attendeeIds","farmId","isCapex","wageStatus"]
+G3-6 rows «» toasts: ["! Xəta baş verdi. Yenidən cəhd edin. ×"]
+G3-6 rows «» open: true
+G3-6 rows «» new texts: []
+G3-6 rows «» sent: [null]
+esc dialogs: 0
+esc alertdialog: 0
+console: ["console: Failed to load resource: the server responded with a status of 401 (Unauthorized)","console: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]

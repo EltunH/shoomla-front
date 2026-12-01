@@ -1,0 +1,63 @@
+== width 390 ==
+G4-2 422 reason writes: ["POST /{id}/phi-resolution [\"farmId\",\"reason\"]"]
+G4-2 422 reason toasts: []
+G4-2 422 reason alerts: ["Səbəb yazın (ən azı 5 simvol) — məs. «partiya ayrıca satıldı», «atıldı», «analiz №…»."]
+G4-2 422 reason block: ["PHI pozulmuş yığım — «Topaz 100 EC» 21.10.2026-də vurulub, təhlükəsiz yığım 04.11.2026-dən; səbəb: Yalnız şirəyə gedir, MRL analizi edilib · satışda xəbərdarlıq verilir"]
+G4-4 422 R-30 writes: ["POST /{id}/phi-resolution [\"farmId\",\"reason\"]"]
+G4-4 422 R-30 toasts: ["! Bu iş qeydində PHI xəbərdarlığı yoxdur — siyahını yeniləyin. ×"]
+G4-4 422 R-30 alerts: ["Səbəb yazın (ən azı 5 simvol) — məs. «partiya ayrıca satıldı», «atıldı», «analiz №…»."]
+G4-4 422 R-30 block: ["PHI pozulmuş yığım — «Topaz 100 EC» 21.10.2026-də vurulub, təhlükəsiz yığım 04.11.2026-dən; səbəb: Yalnız şirəyə gedir, MRL analizi edilib · satışda xəbərdarlıq verilir"]
+G4-4 409 writes: ["POST /{id}/phi-resolution [\"farmId\",\"reason\"]"]
+G4-4 409 toasts: ["! Qeyd başqa istifadəçi tərəfindən dəyişdirilib — siyahını yeniləyib yenidən cəhd edin. ×"]
+G4-4 409 alerts: ["Səbəb yazın (ən azı 5 simvol) — məs. «partiya ayrıca satıldı», «atıldı», «analiz №…»."]
+G4-4 409 block: ["PHI pozulmuş yığım — «Topaz 100 EC» 21.10.2026-də vurulub, təhlükəsiz yığım 04.11.2026-dən; səbəb: Yalnız şirəyə gedir, MRL analizi edilib · satışda xəbərdarlıq verilir"]
+500 writes: ["POST /{id}/phi-resolution [\"farmId\",\"reason\"]"]
+500 toasts: ["! Xəta baş verdi. Yenidən cəhd edin. ×"]
+500 alerts: ["Səbəb yazın (ən azı 5 simvol) — məs. «partiya ayrıca satıldı», «atıldı», «analiz №…»."]
+500 block: ["PHI pozulmuş yığım — «Topaz 100 EC» 21.10.2026-də vurulub, təhlükəsiz yığım 04.11.2026-dən; səbəb: Yalnız şirəyə gedir, MRL analizi edilib · satışda xəbərdarlıq verilir"]
+mark dbl writes: ["POST /{id}/phi-resolution [\"farmId\",\"reason\"]"]
+mark dbl toasts: ["✓ PHI partiyası həll edildi — satışda xəbərdarlıq verilməyəcək ×"]
+mark dbl alerts: []
+mark dbl block: ["PHI pozulmuş yığım — «Topaz 100 EC» 21.10.2026-də vurulub, təhlükəsiz yığım 04.11.2026-dən; səbəb: Yalnız şirəyə gedir, MRL analizi edilib · HƏLL EDİLDİ: analiz №12 (Elçin Şəfa, 01.12.2026)"]
+reopen confirm shown: 1
+reopen 409 writes: ["POST /{id}/phi-reopen [\"farmId\"]"]
+reopen 409 toasts: ["! Qeyd başqa istifadəçi tərəfindən dəyişdirilib — siyahını yeniləyib yenidən cəhd edin. ×"]
+G4-6 block: ["PHI pozulmuş yığım — 2 preparat, təhlükəsiz yığım 06.11.2026-dən; səbəb: iki preparat · satışda xəbərdarlıq verilir","Partiya həll edildi","«Bordo qarışığı» 20.10.2026-də vurulub · gözləmə 14 gün · təhlükəsiz yığım 03.11.2026-dən","«—» 22.10.2026-də vurulub · gözləmə 15 gün · təhlükəsiz yığım 06.11.2026-dən"]
+G4-6 chip: ["PHI: «—» 22.10.2026-də vurulub — təhlükəsiz yığım 06.11.2026-dən · səbəb: iki preparat · detal üçün klik edin"]
+G4-5 403 writes: ["POST /{id}/phi-resolution [\"farmId\",\"reason\"]"]
+G4-5 403 toasts: ["! Bu əməliyyat üçün icazəniz yoxdur. ×"]
+G4-5 403 alerts: []
+G4-5 403 block: ["PHI pozulmuş yığım — «Topaz 100 EC» 21.10.2026-də vurulub, təhlükəsiz yığım 04.11.2026-dən; səbəb: Yalnız şirəyə gedir, MRL analizi edilib · satışda xəbərdarlıq verilir"]
+cancel empty button disabled: true
+cancel empty typed length: 0
+cancel empty writes: []
+cancel empty toasts: []
+cancel empty open: 1
+cancel empty alerts: []
+cancel 2 chars button disabled: true
+cancel 2 chars typed length: 2
+cancel 2 chars writes: []
+cancel 2 chars toasts: []
+cancel 2 chars open: 1
+cancel 2 chars alerts: []
+cancel 3.6.5-fuel button disabled: false
+cancel 3.6.5-fuel typed length: 9
+cancel 3.6.5-fuel writes: ["POST /{id}/cancel [\"farmId\",\"reason\"]"]
+cancel 3.6.5-fuel toasts: ["! Bu işə yanacaq verilib (YN-004, YN-007) — ləğv olunmur. İşi tamamlayın (görülməyibsə fakt 0 yazılır), yanacaq sərfi qeyddə qalır. ×"]
+cancel 3.6.5-fuel open: 1
+cancel 3.6.5-fuel alerts: []
+cancel 409 button disabled: false
+cancel 409 typed length: 9
+cancel 409 writes: ["POST /{id}/cancel [\"farmId\",\"reason\"]"]
+cancel 409 toasts: ["! Qeyd başqa istifadəçi tərəfindən dəyişdirilib — siyahını yeniləyib yenidən cəhd edin. ×"]
+cancel 409 open: 0
+cancel 201 (DTO 422 stub) writes: ["POST /{id}/cancel [\"farmId\",\"reason\"]"]
+cancel 201 (DTO 422 stub) toasts: ["! Qeyd başqa istifadəçi tərəfindən dəyişdirilib — siyahını yeniləyib yenidən cəhd edin. ×","! Xəta baş verdi. Yenidən cəhd edin. ×"]
+cancel 201 (DTO 422 stub) alerts: []
+cancel dbl writes: ["POST /{id}/cancel [\"farmId\",\"reason\"]"]
+G4-9 writes: ["POST /{id}/cancel [\"farmId\",\"reason\"]"]
+G4-9 toasts: ["! Bu əməliyyat üçün icazəniz yoxdur. ×"]
+G4-9 row: "26.10.2026 Sİ-011 Budama Şaftalı bağı · 1-ci kvartal Həmyəlidən gələnlər 2 nəfər 50 ₼ 2×25 ₼ 10 cərgə — gözləyir Tamamla"
+G4-12 dialog: ["Sütun 5 — Say","Sütun 6 — Fakt","Sütun 7 — Qeyd","ÖNİZLƏMƏ","Yoxlama alınmadı: Qeyd tapılmadı.","Hər sətir «tamamlandı» jurnal qeydi kimi yazılır — pul, anbar və davamiyyət dəyişmir. Bu bağda eyni tarix, iş növü, kvartal və miqdarla olan qeyd ötürülür (ləğv olunmuş qeyd sayılmır). Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin.","Bağla","Yaz — 0 qeyd"]
+G4-12 toasts: []
+console: ["console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

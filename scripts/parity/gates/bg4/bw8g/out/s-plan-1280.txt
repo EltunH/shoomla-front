@@ -1,0 +1,120 @@
+== width 1280 ==
+probe body keys: ["businessDate","clientUuid","entries","farmId","payMode","responsibleId","staffIds","workers"]
+probe entries keys: [["parcelId","taskTypeId"]]
+probe workers: [{"categoryId":"wc-f1-hemyeli","headcount":4,"gender":"MALE"}]
+500 toasts: ["! Xəta baş verdi. Yenidən cəhd edin. ×"]
+500 drawer open: true
+500 new texts: []
+500 errors: ["* [x803-812]","* [x369-379]"]
+500 overflow: false
+G2-10 N2 businessDate posts: 1
+G2-10 N2 businessDate toasts: ["! 01.12.2026 üçün davamiyyət yazılmayıb — əvvəl Sahə işləri → Davamiyyət tabelində «bu gün gələnlər»i yaz (iş qeydi gələnlərə bağlıdır). ×"]
+G2-10 N2 businessDate drawer open: true
+G2-10 N2 businessDate new texts: []
+G2-10 N2 businessDate errors: ["* [x803-812]","* [x369-379]"]
+G2-11 N2 workers posts: 1
+G2-11 N2 workers toasts: ["! «Həmyəlidən gələnlər» — bu işdə 6 nəfər yazılıb, amma 01.12.2026 davamiyyətində 4 nəfər gəlib. Gəlməyən işə təyin olunmur — əvvəl davamiyyəti düzəlt (Davamiyyət tabeli). ×"]
+G2-11 N2 workers drawer open: true
+G2-11 N2 workers new texts: []
+G2-11 N2 workers errors: ["* [x803-812]","* [x369-379]"]
+G2-11 N2 staffIds[1] (no staff in body) posts: 1
+G2-11 N2 staffIds[1] (no staff in body) toasts: []
+G2-11 N2 staffIds[1] (no staff in body) drawer open: true
+G2-11 N2 staffIds[1] (no staff in body) new texts: ["Bu günün davamiyyəti yazılmayıb və ya adam sayı davamiyyətdən çoxdur — əvvəl davamiyyəti yazın."]
+G2-11 N2 staffIds[1] (no staff in body) errors: ["* [x803-812]","* [x369-379]"]
+G2-13 day-over length posts: 1
+G2-13 day-over length toasts: []
+G2-13 day-over length drawer open: true
+G2-13 day-over length new texts: []
+G2-13 day-over length errors: ["* [x803-812]","* [x369-379]"]
+G2-14 piece-rate pieceRates posts: 1
+G2-14 piece-rate pieceRates toasts: []
+G2-14 piece-rate pieceRates drawer open: true
+G2-14 piece-rate pieceRates new texts: ["İşə görə ödənişdə hər iş növü üçün qiymət (₼/vahid) yazılmalıdır."]
+G2-14 piece-rate pieceRates errors: ["* [x803-812]","* [x369-379]"]
+G2-14 crew (day plan) posts: 1
+G2-14 crew (day plan) toasts: []
+G2-14 crew (day plan) drawer open: true
+G2-14 crew (day plan) new texts: ["Briqada boşdur — ən azı bir işçi əlavə edin."]
+G2-14 crew (day plan) errors: ["* [x803-812]","* [x369-379]"]
+G2-15 responsible posts: 1
+G2-15 responsible toasts: []
+G2-15 responsible drawer open: true
+G2-15 responsible new texts: ["Seçilmiş məsul şəxs artıq aktiv deyil — başqasını seçin."]
+G2-15 responsible errors: ["* [x803-812]","* [x369-379]","Seçilmiş məsul şəxs artıq aktiv deyil — başqasını seçin. [x304-1232]"]
+G2-16 R-17 posts: 1
+G2-16 R-17 toasts: []
+G2-16 R-17 drawer open: true
+G2-16 R-17 new texts: ["Yığım bu kvartal üzrə ilk əkindən əvvəlki tarixə yazıla bilməz."]
+G2-16 R-17 errors: ["* [x803-812]","Yığım bu kvartal üzrə ilk əkindən əvvəlki tarixə yazıla bilməz. [x774-1232]","* [x369-379]"]
+G2-16 rows posts: 1
+G2-16 rows toasts: []
+G2-16 rows drawer open: true
+G2-16 rows new texts: ["Cərgə intervalı xətalıdır — «5» və ya «1-10» yazın, kvartal cərgə sayı daxilində."]
+G2-16 rows errors: ["* [x803-812]","* [x369-379]","Cərgə intervalı xətalıdır — «5» və ya «1-10» yazın, kvartal cərgə sayı daxilində. [x803-1207]"]
+G2-16 variety posts: 1
+G2-16 variety toasts: []
+G2-16 variety drawer open: true
+G2-16 variety new texts: ["Seçilmiş sort bu kvartal üzrə əkilməyib."]
+G2-16 variety errors: ["* [x803-812]","* [x369-379]","Seçilmiş sort bu kvartal üzrə əkilməyib. [x803-1207]"]
+G2-17 driver posts: 1
+G2-17 driver toasts: []
+G2-17 driver drawer open: true
+G2-17 driver new texts: []
+G2-17 driver errors: ["* [x803-812]","* [x369-379]"]
+G2-17 implement posts: 1
+G2-17 implement toasts: []
+G2-17 implement drawer open: true
+G2-17 implement new texts: ["Aqreqat seçilib — onu çəkən traktoru (özügedən) da seçin."]
+G2-17 implement errors: ["* [x803-812]","* [x369-379]"]
+G2-5 rate posts: 1
+G2-5 rate toasts: []
+G2-5 rate drawer open: true
+G2-5 rate new texts: ["Tarifi yalnız Sahib və ya Menecer dəyişə bilər."]
+G2-5 rate errors: ["* [x803-812]","* [x369-379]"]
+fk archived posts: 1
+fk archived toasts: []
+fk archived drawer open: true
+fk archived new texts: ["Seçilmiş kvartal, iş növü, kateqoriya və ya texnika artıq aktiv deyil — siyahını yeniləyin."]
+fk archived errors: ["* [x803-812]","* [x369-379]"]
+423 lock posts: 1
+423 lock toasts: ["! Bu dövr bağlanıb — dəyişiklik edilə bilməz. ×"]
+423 lock drawer open: true
+423 lock new texts: []
+423 lock errors: ["* [x803-812]","* [x369-379]"]
+403 posts: 1
+403 toasts: ["! Bu əməliyyat üçün icazəniz yoxdur. ×"]
+403 drawer open: true
+403 new texts: []
+403 errors: ["* [x803-812]","* [x369-379]"]
+G2-12 items toasts: ["✓ «Həmyəlidən gələnlər» — 01.12.2026 günü artıq 30 adam-gün yazılıb, bu iş 6, davamiyyətdə 20 nəfər gəlib. Eyni adam iki işdə idisə — formada səbəb yazın. ×"]
+G2-12 items drawer open: true
+G2-12 items new texts: ["Günün adam-günü davamiyyətdən çoxdur — səbəb yazın *","«Həmyəlidən gələnlər»: bu gün artıq 30 adam-gün yazılıb, bu iş 6, davamiyyətdə isə 20 nəfər gəlib.","Gündəlik haqq artıq yazıla bilər. Məs. eyni adamlar günorta başqa işə keçib. Səbəb iş qeydində qalır."]
+G2-12 items errors: ["* [x803-812]","* [x369-379]"]
+G2-12 reason visible: true
+G2-12 reason focused: true
+G2-12 box: ["Bağ","Quba Bağı","Şamaxı Bağı","Tarix *","Texnika (özügedən) — motor-saat Tamamlamada","— texnika istifadə olunmur"]
+G2-12 posts: 2
+G2-12 dayOverReason sent: "iki növbə işlədi"
+G2-6/7 after 201 toasts: ["✓ 2 iş qeydi yaradıldı ×","! SAHƏYƏ ÇIXIŞ XƏBƏRDARLIĞI — Alma bağı · 1-ci kvartal · Budama: maşın işi üçün çıxış 05.12.2026-dən təhlükəsizdir. Plan yazıldı; işçilər qoruyucu geyimsiz girməməlidir. Tamamlamada səbəb soruşulacaq. ×"]
+G2-6/7 after 201 drawer open: false
+G2-9 footer: ["Günəmuzd haqqı · — nəfər"]
+G2-9 save disabled: false
+G2-9 posts: 1
+G2-9 toasts: ["✓ İş qeydi yaradıldı — Sİ-036 ×"]
+G2-9 drawer open: false
+G2-18 busy: {"disabled":true,"ariaBusy":"true","spinner":true}
+G2-18 posts: 1
+G2-18 toasts: ["✓ İş qeydi yaradıldı — Sİ-037 ×"]
+G2-18 drawer open: false
+esc drawer open: false
+esc confirm: []
+heads «» posts: 0
+heads «» errors: ["* [x803-812]","* [x369-379]","1 və ya daha böyük tam ədəd yazın [x329-733]"]
+heads «0» posts: 0
+heads «0» errors: ["* [x803-812]","* [x369-379]","1 və ya daha böyük tam ədəd yazın [x329-733]"]
+heads «2,5» posts: 0
+heads «2,5» errors: ["* [x803-812]","* [x369-379]","1 və ya daha böyük tam ədəd yazın [x329-733]"]
+heads «-1» posts: 0
+heads «-1» errors: ["* [x803-812]","* [x369-379]","1 və ya daha böyük tam ədəd yazın [x329-733]"]
+console: ["console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

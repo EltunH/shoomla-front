@@ -1,0 +1,32 @@
+FX2-3 retry buttons: 0
+FX2-3 save disabled while failed: false
+FX2-3 water block texts: ["Göl","Göl №1 — bu kvartal üzrə suvarma","Göl №2","Göl yoxdur (su çəni / kanal)"]
+FX2-3 after retry: lake value: "lake-f1-1"
+FX2-3 after retry: save disabled: false
+FX2-3 typed fact / hours kept: ["10","4"]
+FX2-8 waterLakeId: dialog open: 1
+FX2-8 waterLakeId: lake field messages: []
+FX2-8 waterLakeId: hours field messages: []
+FX2-8 waterLakeId: toasts: ["Su faktı yazılmadı — göl və ya iş bu fakta uyğun deyil. Siyahını yeniləyib yenidən yoxlayın."]
+FX2-8 waterHoursMilli: dialog open: 1
+FX2-8 waterHoursMilli: lake field messages: []
+FX2-8 waterHoursMilli: hours field messages: ["Neçə saat suvarıldığını yazın — məcburidir."]
+FX2-8 waterHoursMilli: toasts: ["Neçə saat suvarıldığını yazın — məcburidir."]
+FX2-16 lake options (422 reason): ["Yüklənir…"]
+FX2-13 422 reason: detail open: 1
+FX2-13 422 reason: block still open (save button): 1
+FX2-13 422 reason: texts: ["Yazılmış su faktını dəyişirsiniz — gölün qalığı və itki hesabı geriyə doğru dəyişəcək. Səbəb məcburidir, audit jurnalına düşür.","Ən azı 3 simvol yazın"]
+FX2-13 422 reason: toasts: ["Ən azı 3 simvol yazın"]
+FX2-13 422 reason: overflow: false
+FX2-16 lake options (409): ["Yüklənir…"]
+FX2-13 409: detail open: 1
+FX2-13 409: block still open (save button): 1
+FX2-13 409: texts: ["Yazılmış su faktını dəyişirsiniz — gölün qalığı və itki hesabı geriyə doğru dəyişəcək. Səbəb məcburidir, audit jurnalına düşür."]
+FX2-13 409: toasts: ["! Qeyd başqa istifadəçi tərəfindən dəyişdirilib — siyahını yeniləyib yenidən cəhd edin. ×"]
+FX2-13 409: overflow: false
+FX2-16 lake options (423): ["Yüklənir…"]
+FX2-13 423: detail open: 1
+FX2-13 423: block still open (save button): 1
+FX2-13 423: texts: ["Yazılmış su faktını dəyişirsiniz — gölün qalığı və itki hesabı geriyə doğru dəyişəcək. Səbəb məcburidir, audit jurnalına düşür."]
+FX2-13 423: toasts: ["! Bu dövr bağlanıb — dəyişiklik edilə bilməz. ×"]
+FX2-13 423: overflow: false

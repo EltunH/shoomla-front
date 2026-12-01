@@ -1,0 +1,4 @@
+== width 1280 ==
+Sİ-010 detail: ["Sİ-010 · 25.10.2026 · Budama","tamamlandı","Alma bağı · 3-cü kvartal","Səhər: plan","5 cərgə","Axşam: fakt","5 cərgə","KİM — tapşırıq · məsuliyyət · icra · ödəniş","Məsul şəxs","Elşən Quliyev","işin üstündə duran","Səhər yazan","—","Tamamlayan","—","İcra edənlər","Həmyəlidən gələnlər","3 nəfər · Kişi · 25 ₼/gün","Göylərdən","2 nəfər · Kişi · 30 ₼/gün","Günəmuzd haqqı","135 ₼","Bu iş həmin gün 2 kvartal arasında bölünüb — bu kvartal üzrə əmək payı: 67,50 ₼","Bağla"]
+Sİ-011 detail texnika: ["Texnika","— — saat yazılmayıb","Yanacaq","Sürücü","Elnur Məmmədov"]
+Sİ-011 complete machine lines: ["Motor-saat — — bu işdə neçə saat işlədi (istəyə bağlı)","Texnika kartındakı sayğac bu saatla artır.","Yanacaq — bu işdə neçə litr işlənib (istəyə bağlı)"]

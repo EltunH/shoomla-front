@@ -1,0 +1,5 @@
+end: [{"title":"Qrafiki sonlandır","fs":"16px","fw":"700","svgInHead":false}]
+log: [{"title":"Suvarma yaz","fs":"16px","fw":"700","svgInHead":false}]
+cancel: [{"title":"Suvarma qeydini ləğv et","fs":"16px","fw":"700","svgInHead":false}]
+lake: [{"title":"Gölü redaktə et","fs":"16px","fw":"700","svgInHead":false}]
+lake + remove: [{"title":"Gölü redaktə et","fs":"16px","fw":"700","svgInHead":false},{"title":"Gölü sil: Göl №1","fs":"16px","fw":"700","svgInHead":false}]

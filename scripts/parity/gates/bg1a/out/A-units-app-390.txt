@@ -1,0 +1,69 @@
+head: ["Vahidlər","Reyestr · 15 qeyd"]
+th: []
+rows: ["Ədəd | Say · əd | Aktiv sw=0 op=1 h=88","metr | metr | Aktiv sw=0 op=1 h=88","Kiloqram | Çəki · kq | Aktiv sw=0 op=1 h=88","litr | L | Aktiv sw=0 op=1 h=88","cərgə | cərgə | Aktiv sw=0 op=1 h=88","Hektar | Sahə · ha | Aktiv sw=0 op=1 h=88","Ton | Çəki · t | Aktiv sw=0 op=1 h=88","Manat | Pul · ₼ | Aktiv sw=0 op=1 h=88","dəst | dəst | Aktiv sw=0 op=1 h=88","test | İstifadəçi əlavəsi · tst | Aktiv | Redaktə sw=1 op=1 h=112","QA-Qutu | İstifadəçi əlavəsi · qut | Aktiv | Redaktə sw=1 op=1 h=112","QA-S Ağac | İstifadəçi əlavəsi · ağ | Aktiv | Redaktə sw=1 op=1 h=112","QA-S Yeşik | İstifadəçi əlavəsi · yşk | Aktiv | Redaktə sw=1 op=1 h=112","cüt | İstifadəçi əlavəsi · cüt | Aktiv | Redaktə sw=1 op=1 h=112","Bağlama | İstifadəçi əlavəsi · bğl | Deaktiv | Redaktə sw=1 op=0.6 h=112"]
+hScroll: false
+search «kilo»: {"n":1,"sub":"Reyestr · 15 qeyd","empty":null,"clear":1}
+search «KILO»: {"n":1,"sub":"Reyestr · 15 qeyd","empty":null,"clear":1}
+search «Kq»: {"n":1,"sub":"Reyestr · 15 qeyd","empty":null,"clear":1}
+search «çəki»: {"n":2,"sub":"Reyestr · 15 qeyd","empty":null,"clear":1}
+search «ÇƏKİ»: {"n":0,"sub":"Reyestr · 15 qeyd","empty":"Axtarışa uyğun qeyd yoxdur.","clear":1}
+search «İstifadəçi»: {"n":6,"sub":"Reyestr · 15 qeyd","empty":null,"clear":1}
+search «tst»: {"n":1,"sub":"Reyestr · 15 qeyd","empty":null,"clear":1}
+search « »: {"n":15,"sub":"Reyestr · 15 qeyd","empty":null,"clear":0}
+search « test »: {"n":1,"sub":"Reyestr · 15 qeyd","empty":null,"clear":1}
+search «zzzz»: {"n":0,"sub":"Reyestr · 15 qeyd","empty":"Axtarışa uyğun qeyd yoxdur.","clear":1}
+search «dəst»: {"n":1,"sub":"Reyestr · 15 qeyd","empty":null,"clear":1}
+search «Set»: {"n":0,"sub":"Reyestr · 15 qeyd","empty":"Axtarışa uyğun qeyd yoxdur.","clear":1}
+detail Kiloqram: {"box":"350x279@20,311","text":"Kiloqram Qısaltma kq Mənbə baza qeydi ƏLAQƏLİ QEYDLƏR — CANLI Anbar sətirlərində 4 sətir Baza qeydidir — ad və qısaltma sistemə bağlıdır.","buttons":["Bağla"]}
+detail Kiloqram after Escape open: false
+detail dəst: {"box":"350x279@20,311","text":"dəst Qısaltma dəst Mənbə baza qeydi ƏLAQƏLİ QEYDLƏR — CANLI Anbar sətirlərində istifadə yoxdur Baza qeydidir — ad və qısaltma sistemə bağlıdır.","buttons":["Bağla"]}
+detail dəst after Escape open: false
+detail test: {"box":"350x295@20,303","text":"test Qısaltma tst Mənbə istifadəçi əlavəsi ƏLAQƏLİ QEYDLƏR — CANLI Anbar sətirlərində istifadə yoxdur Sil Redaktə et","buttons":["Bağla","Sil","Redaktə et"]}
+detail test after Escape open: false
+new dialog: {"box":"350x339@20,281","text":"Yeni vahid Vahid adı * Qısaltma * Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur. Əlavə et Ləğv et","buttons":["Bağla","Əlavə et(dis)","Ləğv et"]}
+gate «»/«» save enabled: false
+gate «L»/«l» save enabled: false
+gate « L »/«l» save enabled: false
+gate «Li»/«l» save enabled: true
+gate «Litr»/« » save enabled: false
+gate «Litr»/«0» save enabled: true
+gate «12»/«1» save enabled: true
+name len after 130: 120
+create «Kiloqram»/«kq2»: {"noteBefore":null,"open":false,"err":null,"toasts":["✓\nYadda saxlanıldı\n×"],"n":16}
+create «kq»/«kq»: {"noteBefore":null,"open":false,"err":null,"toasts":["✓\nYadda saxlanıldı\n×","✓\nYadda saxlanıldı\n×"],"n":17}
+create «Kilogram»/«kg»: {"noteBefore":null,"open":true,"err":"«Kilogram» adlı vahid artıq var. Qısaltma * Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur","toasts":["✓\nYadda saxlanıldı\n×"],"n":17}
+create «KILOGRAM»/«k»: {"noteBefore":null,"open":true,"err":"«KILOGRAM» adlı vahid artıq var. Qısaltma * Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur","toasts":[],"n":17}
+create «dəst»/«d»: {"noteBefore":null,"open":true,"err":"«dəst» adlı vahid artıq var. Qısaltma * Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur","toasts":[],"n":17}
+create «DƏST»/«d»: {"noteBefore":null,"open":true,"err":"«DƏST» adlı vahid artıq var. Qısaltma * Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur","toasts":[],"n":17}
+create «dest»/«d»: {"noteBefore":"Oxşar ad var: «dəst»","open":false,"err":null,"toasts":["✓\nYadda saxlanıldı\n×"],"n":18}
+create «test»/«t»: {"noteBefore":null,"open":true,"err":"«test» adlı vahid artıq var. Qısaltma * Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur","toasts":["✓\nYadda saxlanıldı\n×"],"n":18}
+create «TEST»/«t»: {"noteBefore":null,"open":true,"err":"«TEST» adlı vahid artıq var. Qısaltma * Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur","toasts":[],"n":18}
+create « test »/«t»: {"noteBefore":null,"open":true,"err":"«test» adlı vahid artıq var. Qısaltma * Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur","toasts":[],"n":18}
+create «Bağlama»/«b»: {"noteBefore":null,"open":true,"err":"«Bağlama» adlı vahid artıq var. Qısaltma * Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur","toasts":[],"n":18}
+create «bağlama»/«b»: {"noteBefore":null,"open":true,"err":"«bağlama» adlı vahid artıq var. Qısaltma * Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur","toasts":[],"n":18}
+create «Kilo gram»/«kg»: {"noteBefore":"Oxşar ad var: «Kiloqram»","open":false,"err":null,"toasts":["✓\nYadda saxlanıldı\n×"],"n":19}
+create « Qab »/« q »: {"noteBefore":null,"open":false,"err":null,"toasts":["✓\nYadda saxlanıldı\n×","✓\nYadda saxlanıldı\n×"],"n":20}
+rows after creates: ["Ədəd | Say · əd | Aktiv sw=0 op=1 h=88","metr | metr | Aktiv sw=0 op=1 h=88","Kiloqram | Çəki · kq | Aktiv sw=0 op=1 h=88","litr | L | Aktiv sw=0 op=1 h=88","cərgə | cərgə | Aktiv sw=0 op=1 h=88","Hektar | Sahə · ha | Aktiv sw=0 op=1 h=88","Ton | Çəki · t | Aktiv sw=0 op=1 h=88","Manat | Pul · ₼ | Aktiv sw=0 op=1 h=88","dəst | dəst | Aktiv sw=0 op=1 h=88","test | İstifadəçi əlavəsi · tst | Aktiv | Redaktə sw=1 op=1 h=112","QA-Qutu | İstifadəçi əlavəsi · qut | Aktiv | Redaktə sw=1 op=1 h=112","QA-S Ağac | İstifadəçi əlavəsi · ağ | Aktiv | Redaktə sw=1 op=1 h=112","QA-S Yeşik | İstifadəçi əlavəsi · yşk | Aktiv | Redaktə sw=1 op=1 h=112","cüt | İstifadəçi əlavəsi · cüt | Aktiv | Redaktə sw=1 op=1 h=112","Bağlama | İstifadəçi əlavəsi · bğl | Deaktiv | Redaktə sw=1 op=0.6 h=112","Kiloqram | İstifadəçi əlavəsi · kq2 | Aktiv | Redaktə sw=1 op=1 h=112","kq | İstifadəçi əlavəsi · kq | Aktiv | Redaktə sw=1 op=1 h=112","dest | İstifadəçi əlavəsi · d | Aktiv | Redaktə sw=1 op=1 h=112","Kilo gram | İstifadəçi əlavəsi · kg | Aktiv | Redaktə sw=1 op=1 h=112","Qab | İstifadəçi əlavəsi · q | Aktiv | Redaktə sw=1 op=1 h=112"]
+dblclick create rows with Çəllək: 1
+rename test → «test»: {"note":null,"open":true,"err":"«test» adlı qeyd artıq var — ad dəyişdirilmədi (hərf ölçüsü və i/ı fərqi eyni ad sayılır). Qısaltma * Köhnə qeydlər dəyişdirilmir (kağız-dəftər prinsipi) — onlarda əvvəlki ad yazılı qalır","toasts":["✓\nYadda saxlanıldı\n×"]}
+rename test → «TEST»: {"note":null,"open":true,"err":"«TEST» adlı qeyd artıq var — ad dəyişdirilmədi (hərf ölçüsü və i/ı fərqi eyni ad sayılır). Qısaltma * Köhnə qeydlər dəyişdirilmir (kağız-dəftər prinsipi) — onlarda əvvəlki ad yazılı qalır","toasts":[]}
+rename test → «Kiloqram»: {"note":null,"open":true,"err":"«Kiloqram» adlı qeyd artıq var — ad dəyişdirilmədi (hərf ölçüsü və i/ı fərqi eyni ad sayılır). Qısaltma * Köhnə qeydlər dəyişdirilmir (kağız-dəftər prinsipi) — onlarda əvvəlki ad yazılı qalır","toasts":[]}
+rename test → «kq»: {"note":null,"open":true,"err":"«kq» adlı qeyd artıq var — ad dəyişdirilmədi (hərf ölçüsü və i/ı fərqi eyni ad sayılır). Qısaltma * Köhnə qeydlər dəyişdirilmir (kağız-dəftər prinsipi) — onlarda əvvəlki ad yazılı qalır","toasts":[]}
+rename test → «QA-Qutu»: {"note":null,"open":true,"err":"«QA-Qutu» adlı qeyd artıq var — ad dəyişdirilmədi (hərf ölçüsü və i/ı fərqi eyni ad sayılır). Qısaltma * Köhnə qeydlər dəyişdirilmir (kağız-dəftər prinsipi) — onlarda əvvəlki ad yazılı qalır","toasts":[]}
+rename test → «dəst»: {"note":"Oxşar ad var: «dest»","open":true,"err":"«dəst» adlı qeyd artıq var — ad dəyişdirilmədi (hərf ölçüsü və i/ı fərqi eyni ad sayılır). Qısaltma * Köhnə qeydlər dəyişdirilmir (kağız-dəftər prinsipi) — onlarda əvvəlki ad yazılı qalır","toasts":["Oxşar ad var: «dest». Eyni şeydirsə, mövcudu istifadə edin."]}
+edit dialog: {"box":"350x417@20,241","text":"Redaktə — vahid Vahid adı * Qısaltma * Köhnə qeydlər dəyişdirilmir (kağız-dəftər prinsipi) — onlarda əvvəlki ad yazılı qalır. Amma ad dəyişsə də hesabat, balans və qalıqda köhnə və yeni ad BİR sətirdə toplanır (tərəf, maliyyə kateqoriyası, material, sort). Yadda saxla Ləğv et Sil","buttons":["Bağla","Yadda saxla","Ləğv et","Sil"]}
+unchanged save toasts: ["✓\nQA-S Ağac yeniləndi\n×"]
+switch off confirm: {"box":"350x222@20,339","text":"«QA-Qutu» deaktiv edilsin? Qeyd Reyestrdə qalır, amma heç bir seçimdə görünməyəcək. İstənilən vaxt yenidən aktiv edə bilərsiniz. Ləğv et Deaktiv et","buttons":["Ləğv et","Deaktiv et"]}
+after Escape switch: "true"
+confirm buttons: ["Ləğv et","Deaktiv et"]
+switch off result: {"checked":"false","toasts":["✓\nQA-S Ağac yeniləndi\n×","✓\nQA-Qutu — deaktiv edildi\n×"],"row":"QA-Qutu | İstifadəçi əlavəsi · qut | Deaktiv | Redaktə sw=1 op=0.6 h=112"}
+switch dblclick from off: {"checked":"true","dialog":null,"toasts":["✓\nQA-Qutu — deaktiv edildi\n×","✓\nQA-Qutu — aktivləşdirildi\n×"]}
+delete dialog QA-S Yeşik: {"box":"350x278@20,311","text":"Silinsin? QA-S Yeşik — Vahidlər siyahısından silinəcək. Heç bir qeyddə istifadə olunmayıb — sərbəst silinir. Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin. Ləğv et Sil","buttons":["Ləğv et","Sil"]}
+delete dialog QA-S Yeşik after Escape: "Silinsin? QA-S Yeşik — Vahidlər siyahısı"
+deleted QA-S Yeşik: {"toasts":["✓\nQA-S Yeşik silindi\n×"],"left":0,"dialogs":0}
+delete dialog cüt: {"box":"350x278@20,311","text":"Silinsin? cüt — Vahidlər siyahısından silinəcək. Heç bir qeyddə istifadə olunmayıb — sərbəst silinir. Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin. Ləğv et Sil","buttons":["Ləğv et","Sil"]}
+delete dialog cüt after Escape: "Silinsin? cüt — Vahidlər siyahısından si"
+deleted cüt: {"toasts":["✓\ncüt silindi\n×"],"left":0,"dialogs":0}
+final rows: ["Ədəd | Say · əd | Aktiv sw=0 op=1 h=88","metr | metr | Aktiv sw=0 op=1 h=88","Kiloqram | Çəki · kq | Aktiv sw=0 op=1 h=88","litr | L | Aktiv sw=0 op=1 h=88","cərgə | cərgə | Aktiv sw=0 op=1 h=88","Hektar | Sahə · ha | Aktiv sw=0 op=1 h=88","Ton | Çəki · t | Aktiv sw=0 op=1 h=88","Manat | Pul · ₼ | Aktiv sw=0 op=1 h=88","dəst | dəst | Aktiv sw=0 op=1 h=88","test | İstifadəçi əlavəsi · tst | Aktiv | Redaktə sw=1 op=1 h=112","QA-Qutu | İstifadəçi əlavəsi · qut | Aktiv | Redaktə sw=1 op=1 h=112","QA-S Ağac | İstifadəçi əlavəsi · ağ | Aktiv | Redaktə sw=1 op=1 h=112","Bağlama | İstifadəçi əlavəsi · bğl | Deaktiv | Redaktə sw=1 op=0.6 h=112","Kiloqram | İstifadəçi əlavəsi · kq2 | Aktiv | Redaktə sw=1 op=1 h=112","kq | İstifadəçi əlavəsi · kq | Aktiv | Redaktə sw=1 op=1 h=112","dest | İstifadəçi əlavəsi · d | Aktiv | Redaktə sw=1 op=1 h=112","Kilo gram | İstifadəçi əlavəsi · kg | Aktiv | Redaktə sw=1 op=1 h=112","Qab | İstifadəçi əlavəsi · q | Aktiv | Redaktə sw=1 op=1 h=112","Çəllək | İstifadəçi əlavəsi · çl | Aktiv | Redaktə sw=1 op=1 h=112"]
+/v1 >= 400: ["422 POST /v1/units","422 POST /v1/units","422 POST /v1/units","422 POST /v1/units","422 POST /v1/units","422 POST /v1/units","422 POST /v1/units","422 POST /v1/units","422 POST /v1/units","422 PATCH /v1/units/unit-qa-tree","422 PATCH /v1/units/unit-qa-tree","422 PATCH /v1/units/unit-qa-tree","422 PATCH /v1/units/unit-qa-tree","422 PATCH /v1/units/unit-qa-tree","422 PATCH /v1/units/unit-qa-tree"]
+console errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]

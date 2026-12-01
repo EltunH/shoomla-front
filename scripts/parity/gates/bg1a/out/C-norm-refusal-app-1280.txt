@@ -1,0 +1,6 @@
+404: {"puts":0,"alerts":[],"value":"5"}
+404 blur again: {"puts":0}
+500: {"puts":0,"alerts":[],"toasts":["✓ Yadda saxlanıldı ×","✓ Yadda saxlanıldı ×"],"value":"6"}
+slow while pending: {"puts":0,"readOnly":false,"busy":null}
+slow after: {"puts":0,"value":"7","toasts":[]}
+form 404: {"puts":0,"toasts":["✓ Yadda saxlanıldı ×"],"open":false,"row":1}

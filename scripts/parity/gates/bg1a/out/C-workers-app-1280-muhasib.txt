@@ -1,0 +1,7 @@
+== muhasib@shoomla.az @1280
+th: ["KATEQORİYA","ÖDƏNİŞ TİPİ","KİŞİ","QADIN","ÖDƏNİŞ QRAFİKİ"]
+rows: ["Həmyəlidən gələnlər | Günəmuzd | 25 ₼/gün | 20 ₼/gün | ümumi","Qonaqkənddən | Günəmuzd | 25 ₼/gün | kişi qiyməti | həftə: B.e, C.","Göylərdən | Günəmuzd | 30 ₼/gün | kişi qiyməti | hər 5 gündən bir · 02.10.2026-dən","Alətli işçi | Günəmuzd | 35 ₼/gün | kişi qiyməti | ümumi","Yığım fəhləsi | Günəmuzd | 25 ₼/gün | 25 ₼/gün | ümumi"]
+gets: []
+primary: 0
+/v1 >= 400: []
+console errors: []

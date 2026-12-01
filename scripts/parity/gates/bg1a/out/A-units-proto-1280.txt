@@ -1,0 +1,8 @@
+rows: ["Kiloqram | Çəki | kq |  | ","Ton | Çəki | t |  | ","Ədəd | Say | əd |  | ","Hektar | Sahə | ha |  | ","Manat | Pul | ₼ |  | ","test | İstifadəçi əlavəsi | tst | [btn] | [btn]","QA-Qutu | İstifadəçi əlavəsi | qut | [btn] | [btn]","QA-S Ağac | İstifadəçi əlavəsi | ağ | [btn] | [btn]","QA-S Yeşik | İstifadəçi əlavəsi | yşk | [btn] | [btn]"]
+detail Kiloqram: "Kiloqram Qısaltma kq Mənbə baza qeydi ƏLAQƏLI QEYDLƏR — CANLI Anbar sətirlərində istifadə yoxdur Baza qeydidir — bu tabda baza redaktəsi «təmiz başlanğıc» işinə bağlıdır; deaktiv üçün cədvəldəki status açarı."
+detail closed: false
+create «Kiloqram»: {"modal":"","toasts":[],"rows":9}
+create «kq»: {"modal":"✓ Yadda saxlanıldı ×","toasts":["✓","Yadda saxlanıldı","×"],"rows":10}
+create «Ədəd.»: {"modal":"","toasts":[],"rows":10}
+create «TEST»: {"modal":"✓ Yadda saxlanıldı ×","toasts":["✓","Yadda saxlanıldı","×"],"rows":11}
+rows after: ["Kiloqram | Çəki | kq |  | ","Ton | Çəki | t |  | ","Ədəd | Say | əd |  | ","Hektar | Sahə | ha |  | ","Manat | Pul | ₼ |  | ","test | İstifadəçi əlavəsi | tst | [btn] | [btn]","QA-Qutu | İstifadəçi əlavəsi | qut | [btn] | [btn]","QA-S Ağac | İstifadəçi əlavəsi | ağ | [btn] | [btn]","QA-S Yeşik | İstifadəçi əlavəsi | yşk | [btn] | [btn]","kq | İstifadəçi əlavəsi | kq | [btn] | [btn]","TEST | İstifadəçi əlavəsi | t | [btn] | [btn]"]

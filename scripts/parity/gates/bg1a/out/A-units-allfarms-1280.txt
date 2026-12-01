@@ -1,0 +1,10 @@
+== teskilat @1280
+initial: {"farm":["Sezon Bağı","EN","on"],"primary":true,"switches":6,"pencils":6,"th":["VAHİD","TİP","QISALTMA","STATUS","ƏMƏLİYYATLAR"],"lead":["Vahidlər","Reyestr · 15 qeyd","Yeni vahid","VAHİD\tTİP\tQISALTMA\tSTATUS\t","ƏMƏLİYYATLAR","Ədəd\tSay\təd\t\t"],"statusCells":["","","","","",""]}
+switcher label: "Sezon Bağı"
+after «Bütün bağlar»: {"farm":["Bütün bağlar","EN"],"primary":false,"switches":0,"pencils":0,"th":["VAHİD","TİP","QISALTMA","STATUS"],"lead":["Vahidlər","Reyestr · 15 qeyd","VAHİD\tTİP\tQISALTMA\tSTATUS","Ədəd\tSay\təd\t","metr\t—\tmetr\t","Kiloqram\tÇəki\tkq\t"],"statusCells":["aktiv","aktiv","aktiv","aktiv","aktiv","deaktiv"]}
+== sahib @1280
+initial: {"farm":["Quba Bağı","EN","on"],"primary":true,"switches":6,"pencils":6,"th":["VAHİD","TİP","QISALTMA","STATUS","ƏMƏLİYYATLAR"],"lead":["Vahidlər","Reyestr · 15 qeyd","Yeni vahid","VAHİD\tTİP\tQISALTMA\tSTATUS\t","ƏMƏLİYYATLAR","Ədəd\tSay\təd\t\t"],"statusCells":["","","","","",""]}
+switcher label: "Quba Bağı"
+after «Bütün bağlar»: {"farm":["Bütün bağlar","EN"],"primary":false,"switches":0,"pencils":0,"th":["VAHİD","TİP","QISALTMA","STATUS"],"lead":["Vahidlər","Reyestr · 15 qeyd","VAHİD\tTİP\tQISALTMA\tSTATUS","Ədəd\tSay\təd\t","metr\t—\tmetr\t","Kiloqram\tÇəki\tkq\t"],"statusCells":["aktiv","aktiv","aktiv","aktiv","aktiv","deaktiv"]}
+muhasib banner: ["Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin."]
+yeni create: {"dialogOpen":1,"toasts":["!\nBu əməliyyat üçün icazəniz yoxdur.\n×"],"dialog":"Yeni vahid Vahid adı * Qısaltma * Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur. Əlavə et Ləğv et","bodyTail":"t\t\n\t\n\nQA-S Ağac\tİstifadəçi əlavəsi\tağ\t\n\t\n\nQA-S Yeşik\tİstifadəçi əlavəsi\tyşk\t\n\t\n\ncüt\tİstifadəçi əlavəsi\tcüt\t\n\t\n\nBağlama\tİstifadəçi əlavəsi\tbğl\t\n\t\n!\nBu əməliyyat üçün icazəniz yoxdur.\n×\nYeni vahid\nVahid adı *\nQısaltma *\n\nQeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.\n\nƏlavə et\nLəğv et"}

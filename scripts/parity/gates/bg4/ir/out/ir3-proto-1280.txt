@@ -1,0 +1,39 @@
+goller: ["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Suvarma qrafiki","Jurnal","Göllər","Yeni göl","QA-Göl","Aktiv","HƏCM","12 000 m³","50 × 80 × 3 m","MƏNBƏ","Kanal / çay","SUVARIR","Alma bağı · 1-ci kvartal","Bu il suvarma","2 saat","Redaktə","Testtttt","Aktiv","HƏCM","16 500 m³","50 × 110 × 3 m","MƏNBƏ","Başqa göldən (nasos)","SUVARIR","Alma bağı · 2-ci kvartal · Alma bağı · 3-cü kvartal · Alma bağı · 1-ci kvartal","Bu il suvarma","2 saat","Redaktə"]
+cards: [{"cols":"repeat(auto-fill, minmax(min(100%, 300px), 1fr))","cards":[320,320]}]
+overflow goller: {"scrollW":1280,"clientW":1280}
+edit dialog: [{"z":"60","w":880,"text":["Gölü redaktə et","Ad *","Status","Aktiv","Tikilir","Plan","Necə dolur — bir neçəsini seçmək olar","Kanal / çay","Quyu / artezian","Yağış / qar","Başqa göldən (nasos)","Həcm","Həcm yazıram (m³)","Ölçülərdən hesabla","= 12 000 m³","Suvardığı kvartallar","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Alma bağı · 4-cü kvartal","Nar bağı · 1-ci kvartal","Şaftalı bağı · 1-ci kvartal","Şaftalı bağı · 2-ci kvartal","Şaftalı bağı · 3-cü kvartal","Qeyd","Sil / Arxiv","İmtina","Yadda saxla"]}]
+edit inputs: [["məs. Göl №1","QA-Göl"],["en, m","50"],["uzunluq, m","80"],["dərinlik, m","3"],["istəyə görə",""]]
+edit chips: ["Aktiv [on]","Tikilir","Plan","Kanal / çay [on]","Quyu / artezian","Yağış / qar","Başqa göldən (nasos)","Həcm yazıram (m³)","Ölçülərdən hesabla [on]","Alma bağı · 1-ci kvartal [on]","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Alma bağı · 4-cü kvartal","Nar bağı · 1-ci kvartal","Şaftalı bağı · 1-ci kvartal","Şaftalı bağı · 2-ci kvartal","Şaftalı bağı · 3-cü kvartal"]
+edit dims line: ["= 12 000 m³"]
+after Escape dialogs: 1
+after outside click dialogs: 1
+chips after toggles: ["Aktiv","Tikilir [on]","Plan","Kanal / çay [on]","Quyu / artezian [on]","Yağış / qar [on]","Başqa göldən (nasos)","Həcm yazıram (m³)","Ölçülərdən hesabla [on]","Alma bağı · 1-ci kvartal [on]","Alma bağı · 2-ci kvartal [on]","Alma bağı · 3-cü kvartal","Alma bağı · 4-cü kvartal","Nar bağı · 1-ci kvartal","Şaftalı bağı · 1-ci kvartal","Şaftalı bağı · 2-ci kvartal","Şaftalı bağı · 3-cü kvartal"]
+m3 value after mode switch: "12000"
+save vol «abc» toasts: ["«Həcm» sahəsində rəqəm anlaşılmadı və ya mənfidir: «abc»."]
+save vol «abc» dialogs: 1
+save vol «-5» toasts: ["«Həcm» sahəsində rəqəm anlaşılmadı və ya mənfidir: «abc».","«Həcm» sahəsində rəqəm anlaşılmadı və ya mənfidir: «-5»."]
+save vol «-5» dialogs: 1
+save vol «12 000,5» toasts: ["«Həcm» sahəsində rəqəm anlaşılmadı və ya mənfidir: «abc».","«Həcm» sahəsində rəqəm anlaşılmadı və ya mənfidir: «-5».","Göl yeniləndi"]
+save vol «12 000,5» dialogs: 0
+goller after vol save: ["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Suvarma qrafiki","Jurnal","Göllər","Yeni göl","QA-Göl","Tikilir","HƏCM","12 001 m³","MƏNBƏ","Kanal / çay","Yağış / qar","Quyu / artezian","SUVARIR","Alma bağı · 1-ci kvartal · Alma bağı · 2-ci kvartal","Bu il suvarma","2 saat","Redaktə","Testtttt","Aktiv","HƏCM","16 500 m³","50 × 110 × 3 m","MƏNBƏ"]
+archive dialog: [{"z":"60","w":880,"head":["Gölü redaktə et","Ad *"]},{"z":"62","w":420,"head":["Gölü arxivə göndər: QA-Göl","Bu gölün 5 qeydi var (suvarma, doldurma, ölçü). Göl silinmir — arxivə gedir: siyahıdan, kvartal seçimindən və xəbərdarlıqlardan çıxır, kvartalların su tarixçəsi qalır. Arxivdən geri qaytarmaq olar."]}]
+archive placeholder: "məs. test gölü"
+archive after Escape: ["60","62"]
+archive after outside click: ["60","62"]
+archive after İmtina: ["60"]
+after archive dialogs: 0
+archive section closed: ["▸ Arxiv göllər (1)"]
+archive section open: ["▾ Arxiv göllər (1)","arxiv: 01.12.2026 16:23 · Elçin Şəfa · səbəb: sınaq","Geri qaytar"]
+new values: [["məs. Göl №1",""],["məs. 12000",""],["istəyə görə",""]]
+new chips: ["Aktiv [on]","Tikilir","Plan","Kanal / çay","Quyu / artezian","Yağış / qar","Başqa göldən (nasos)","Həcm yazıram (m³) [on]","Ölçülərdən hesabla","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Alma bağı · 4-cü kvartal","Nar bağı · 1-ci kvartal","Şaftalı bağı · 1-ci kvartal","Şaftalı bağı · 2-ci kvartal","Şaftalı bağı · 3-cü kvartal"]
+name «A» save style: ["rgb(203, 213, 225)","not-allowed"]
+name «A» warn: []
+new saved: ["Sil-Göl"]
+new card: ["Sil-Göl","Aktiv","HƏCM","yazılmayıb","MƏNBƏ","yazılmayıb","SUVARIR","kvartal seçilməyib","Bu il suvarma","bu il suvarma yazılmayıb","Redaktə"]
+delete dialog: [{"z":"60","w":880,"text":["Gölü redaktə et","Ad *","Status","Aktiv","Tikilir","Plan","Necə dolur — bir neçəsini seçmək olar","Kanal / çay","Quyu / artezian","Yağış / qar","Başqa göldən (nasos)","Həcm","Həcm yazıram (m³)","Ölçülərdən hesabla","m³","Həcm məlumat üçündür — istəyə bağlı.","Suvardığı kvartallar","Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Alma bağı · 4-cü kvartal","Nar bağı · 1-ci kvartal","Şaftalı bağı · 1-ci kvartal","Şaftalı bağı · 2-ci kvartal","Şaftalı bağı · 3-cü kvartal","Qeyd","Sil / Arxiv","İmtina","Yadda saxla"]},{"z":"62","w":420,"text":["Gölü sil: Sil-Göl","Bu gölün heç bir qeydi yoxdur — tam silinir.","İmtina","Sil"]}]
+delete after Escape: ["60","62"]
+after İmtina both: 0
+all farms goller: ["Suvarma & Göllər","Suvarma qrafiki, suvarma jurnalı və göllər — ölçü saatla","Suvarma qrafiki","Jurnal","Göllər","Yeni göl","Testtttt","Quba Bağı","Aktiv","HƏCM","16 500 m³","50 × 110 × 3 m","MƏNBƏ","Başqa göldən (nasos)","SUVARIR","Alma bağı · 2-ci kvartal · Alma bağı · 3-cü kvartal · Alma bağı · 1-ci kvartal","Bu il suvarma","2 saat","Redaktə","QA-S Göl Şimal","QA-SEZON","Aktiv","HƏCM","12 000 m³","MƏNBƏ","Kanal / çay","SUVARIR","Alma bağı · 1-ci kvartal · Alma bağı · 2-ci kvartal · Alma bağı · 3-cü kvartal · Armud bağı · 2-ci kvartal · Gilas bağı · 2-ci kvartal","Bu il suvarma","16,5 saat","Redaktə","QA-S Göl Cənub","QA-SEZON","Aktiv","HƏCM","8 501 m³","MƏNBƏ","Quyu / artezian","SUVARIR","Gilas bağı · 1-ci kvartal · Gilas bağı · 2-ci kvartal","Bu il suvarma","bu il suvarma yazılmayıb","Redaktə","QA-S Göl Kiçik","QA-SEZON","Aktiv","HƏCM","3 000 m³","MƏNBƏ","Yağış / qar","SUVARIR","Şaftalı bağı · 1-ci kvartal","Bu il suvarma","bu il suvarma yazılmayıb","Redaktə","Sil-Göl","Quba Bağı","Aktiv","HƏCM","yazılmayıb"]
+all farms new dialog: [{"w":880,"text":["Yeni göl","Ad *","Bağ","Quba Bağı","Şamaxı Bağı","Test","QA-Bağ","qa-bağ"]}]
+all farms farm options: ["Quba Bağı","Şamaxı Bağı","Test","QA-Bağ","qa-bağ","QA-SEZON","QA-SEZON-2"]
+operator edit buttons: ["İmtina","Yadda saxla"]

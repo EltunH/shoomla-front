@@ -1,0 +1,5 @@
+detail: ["Fındıq","Kateqoriya","Meyvə","Vahid","kq","Mənbə","istifadəçi əlavəsi","ƏLAQƏLİ QEYDLƏR — CANLI","Sortlar","sort yoxdur — Sortlar tabından əlavə edin","Kvartal","istifadə yoxdur","Sil","Redaktə et"]
+confirm: ["Silinsin?","Fındıq — Məhsullar siyahısından silinəcək.","Heç bir qeyddə istifadə olunmayıb — sərbəst silinir.","Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.","Ləğv et","Sil"]
+writes: ["DELETE /v1/products/prd-f1-findiq?farmId=f1"]
+toasts: ["✓ Fındıq silindi ×"]
+rows: ["Alma","Armud","Şaftalı","Nar","Heyva"]
