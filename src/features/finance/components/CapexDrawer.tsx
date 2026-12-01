@@ -9,6 +9,7 @@ import { todayIso, useActiveParcels } from '@/features/plantings';
 import {
   FinCategoryFormDialog,
   PartyFormDialog,
+  QuickSimilarChoice,
   usePartyPickerQuery,
   useNewStaff,
   useQuickFinCategory,
@@ -90,7 +91,11 @@ export function CapexDrawer({
     setErrors({});
   };
   // The registry's quick add and `srcat` form (P:15857-15863, P:16349; audit D-8): the drawer's orchard (Q266 a).
-  const quickCategory = useQuickFinCategory(farmId, 'CAPEX', pickCategory);
+  const categoryOptions = (categories.data ?? []).map((category) => ({
+    value: category.id,
+    label: category.name,
+  }));
+  const quickCategory = useQuickFinCategory(farmId, 'CAPEX', pickCategory, categoryOptions);
   const suppliers = usePartyPickerQuery(farmId, 'SUPPLIER');
   const employees = useEmployeesQuery(farmId);
   const staff = useNewStaff();
@@ -140,10 +145,6 @@ export function CapexDrawer({
   const personOptions = toOptions(active);
   // «Ödəyən» lists only people allowed to pay out of the kassa (R-53, P:15954); the flag is the backend's (AN-91).
   const payerOptions = toOptions(active.filter((person) => person.canPayOut));
-  const categoryOptions = (categories.data ?? []).map((category) => ({
-    value: category.id,
-    label: category.name,
-  }));
   const partyOptions = (suppliers.data ?? []).map((party) => ({
     value: party.id,
     label: party.name,
@@ -407,6 +408,7 @@ export function CapexDrawer({
               />
             )}
           </Field>
+          <QuickSimilarChoice quick={quickCategory} />
           <Field label={t('finance.capexForm.object')} size="compact">
             {(control) => (
               <SearchSelect

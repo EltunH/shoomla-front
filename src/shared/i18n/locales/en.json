@@ -1017,6 +1017,9 @@
         },
         "duplicate": "«{{name}}» ({{kind}}) already exists.",
         "drawerDuplicate": "«{{name}}» already exists — the existing category is selected.",
+        "quickSimilar": "A similar name exists: {{names}}",
+        "quickPick": "Pick the existing one",
+        "quickWrite": "Write a new one",
         "related": {
           "records": "Records",
           "count": "{{n}} record(s) · {{sum}}",

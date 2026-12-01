@@ -1017,6 +1017,9 @@
         },
         "duplicate": "«{{name}}» ({{kind}}) artıq var.",
         "drawerDuplicate": "«{{name}}» artıq var — mövcud kateqoriya seçildi.",
+        "quickSimilar": "Oxşar ad var: {{names}}",
+        "quickPick": "Mövcudu seç",
+        "quickWrite": "Yenisini yaz",
         "related": {
           "records": "Qeydlər",
           "count": "{{n}} qeyd · {{sum}}",

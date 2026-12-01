@@ -175,6 +175,25 @@ export const orderProducts = <R extends Ordered>(rows: readonly R[]) =>
 const fold = (name: string) => name.trim().replace(/[İIı]/g, 'i').toLowerCase();
 
 /**
+ * The backend's similar key (`catalogue_similar_key`, the prototype `_nrmNm` P:7747; owner Z-18 / Q451 b): no marks,
+ * ə → e, ı → i, lower case, letters and digits only.
+ */
+const similarKey = (name: string) =>
+  name
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/ə/g, 'e')
+    .replace(/ı/g, 'i')
+    .replace(/[^a-z0-9]+/g, '');
+
+/** A shown name that only looks like the typed one («Kommunal.» / «Kommunal»): an «oxşar ad var» warning, no block. */
+export const looksLike = (shown: string, typed: string) =>
+  typed.trim().length >= 2 &&
+  similarKey(shown) === similarKey(typed) &&
+  fold(shown) !== fold(typed);
+
+/**
  * The system row a typed name equals by its shown label (owner Q498 a, until AN-285): the backend compares only the
  * stored English name, so «Quruma» or «Alma» typed in az would meet no system row there; the app refuses it itself.
  */

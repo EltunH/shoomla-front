@@ -20,6 +20,7 @@ import {
 import {
   FinCategoryFormDialog,
   PartyFormDialog,
+  QuickSimilarChoice,
   usePartyPickerQuery,
   useNewStaff,
   useQuickFinCategory,
@@ -205,7 +206,11 @@ export function ExpenseDrawer({
     setErrors({});
   };
   // The registry's quick add and `xcat` form (P:15484-15487, P:16348; audit D-8): the drawer's orchard (Q266 a).
-  const quickCategory = useQuickFinCategory(farmId, 'EXPENSE', pickCategory);
+  const categoryOptions = (categories.data ?? []).map((category) => ({
+    value: category.id,
+    label: category.name,
+  }));
+  const quickCategory = useQuickFinCategory(farmId, 'EXPENSE', pickCategory, categoryOptions);
   const suppliers = usePartyPickerQuery(farmId, 'SUPPLIER');
   const landowners = usePartyPickerQuery(farmId, 'LANDOWNER');
   const quickSupplier = useQuickParty(farmId, 'SUPPLIER', pickParty);
@@ -339,10 +344,6 @@ export function ExpenseDrawer({
   const partyOptions = [...(suppliers.data ?? []), ...(landowners.data ?? [])].map((party) => ({
     value: party.id,
     label: party.name,
-  }));
-  const categoryOptions = (categories.data ?? []).map((category) => ({
-    value: category.id,
-    label: category.name,
   }));
   // The farm-wide and per-product groups (P:15488-15499, AN-170) and every active kvartal, sorted together (P:7765).
   // A group counts and reads its archived kvartals too (`_groupOptsFor`, P:15495-15500, as owner OQ-27 b).
@@ -630,6 +631,7 @@ export function ExpenseDrawer({
               />
             )}
           </Field>
+          <QuickSimilarChoice quick={quickCategory} />
           <Field
             label={t('finance.expenseForm.party')}
             labelNote={t('finance.expenseForm.partyHint')}

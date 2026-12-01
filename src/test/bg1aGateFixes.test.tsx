@@ -226,6 +226,45 @@ describe('G-18 (DoD 5): the base materials and finance categories exist on every
   );
 });
 
+describe('G-23 (Q265 a): the Məsrəf quick add of a look-alike name offers the choice', () => {
+  const openExpense = async () => {
+    signInAs('sahib@shoomla.az');
+    const view = renderApp(`${MODULE_PATHS.finance}?tab=opex`);
+    await view.user.click(
+      await screen.findByRole('button', { name: t('finance.tabs.opex.action') }),
+    );
+    const drawer = within(
+      await screen.findByRole('dialog', { name: t('finance.expenseForm.title') }),
+    );
+    const input = drawer.getByRole('combobox', { name: /^Kateqoriya/ });
+    await view.user.type(input, 'Kommunal.');
+    await view.user.click(
+      await drawer.findByRole('button', { name: '+ «Kommunal.» — yeni kateqoriya kimi əlavə et' }),
+    );
+    return { ...view, drawer, input };
+  };
+
+  test('F-G23 «Kommunal.»: «Oxşar ad var: «Kommunal»», nothing written; «Mövcudu seç» picks Kommunal', async () => {
+    const posts = recordRequests('POST', '/v1/fin-categories');
+    const { user, drawer, input } = await openExpense();
+    expect(await drawer.findByText('Oxşar ad var: «Kommunal»')).toBeInTheDocument();
+    expect(posts).toHaveLength(0);
+    await user.click(drawer.getByRole('button', { name: 'Mövcudu seç' }));
+    await waitFor(() => expect(input).toHaveValue('Kommunal'));
+    expect(drawer.queryByText('Oxşar ad var: «Kommunal»')).toBeNull();
+    expect(posts).toHaveLength(0);
+  });
+
+  test('F-G23 «Kommunal.» → «Yenisini yaz» writes the typed name once and picks it', async () => {
+    const posts = recordRequests('POST', '/v1/fin-categories');
+    const { user, drawer, input } = await openExpense();
+    await user.click(await drawer.findByRole('button', { name: 'Yenisini yaz' }));
+    expect(await screen.findByText('Yadda saxlanıldı')).toBeInTheDocument();
+    await waitFor(() => expect(input).toHaveValue('Kommunal.'));
+    expect(posts).toHaveLength(1);
+  });
+});
+
 describe('G-1 (Q498 a, Q207 a): a user unit named like a system unit is refused by the app', () => {
   test.each([
     ['Kiloqram', 'kq2', '«Kiloqram» adlı vahid artıq var.'],

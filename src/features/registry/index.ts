@@ -37,6 +37,7 @@ export { TaskTypeFormDialog } from './components/TaskTypeFormDialog';
 export { NewWorkerDialog } from './components/WorkerForms';
 export { FinCategoryFormDialog } from './components/FinCategoryFormDialog';
 export { useQuickFinCategory } from './hooks/useQuickFinCategory';
+export { QuickSimilarChoice } from './components/QuickSimilarChoice';
 export { useNewStaff } from './hooks/useNewStaff';
 export { MaterialFormDialog } from './components/MaterialFormDialog';
 export { catalogKeys, useCatalogListQuery, useCreateCatalogRow } from './api/catalogApi';
