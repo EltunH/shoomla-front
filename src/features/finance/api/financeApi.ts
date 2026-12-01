@@ -35,7 +35,8 @@ import {
   storageLotOptionsSchema,
   storageLotPreviewSchema,
   shipmentListSchema,
-  writeOffJournalSchema,
+  damageJournalRowSchema,
+  damageSummarySchema,
   writeOffPreviewSchema,
   capexSummarySchema,
   incomePreviewSchema,
@@ -86,6 +87,7 @@ import type {
   StorageLotFilters,
   StorageLotPreviewRequest,
   StorageLotRequest,
+  DamageCancel,
   WriteOffFilters,
   WriteOffPreviewRequest,
   WriteOffRequest,
@@ -173,6 +175,10 @@ export const financeKeys = {
     [...financeKeys.farm(body.farmId), 'write-off-preview', body] as const,
   writeOffs: (farmId: FarmScope, filters: WriteOffFilters) =>
     [...financeKeys.farm(farmId), 'write-offs', filters] as const,
+  writeOffSummary: (farmId: FarmScope) =>
+    [...financeKeys.farm(farmId), 'write-off-summary'] as const,
+  /** The organisation's units (the Ziyan quantity's unit, by id). */
+  units: () => [...financeKeys.all, 'units'] as const,
   shipments: (farmId: FarmScope, filters: ShipmentFilters, limit: number) =>
     [...financeKeys.farm(farmId), 'shipments', filters, limit] as const,
   today: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'today'] as const,
@@ -450,16 +456,30 @@ export const financeApi = {
       },
       ...signalOption(signal),
     }),
-  /** Ziyan journal (AN-110, inferred path); empty filters are left out. */
+  /**
+   * openapi `GET /v1/finance/damage-journal` every page, newest first; empty filters are left out. `q` is the pending
+   * search (owner Q569 re-decided, BR-66): the real backend refuses the key until then.
+   */
   writeOffs: (farmId: FarmScope, filters: WriteOffFilters, signal?: AbortSignal) =>
-    apiRequest('/finance/write-offs', writeOffJournalSchema, {
-      query: {
-        ...farmScopeQuery(farmId),
+    apiAllPages(
+      '/finance/damage-journal',
+      damageJournalRowSchema,
+      {
+        ...(farmScopeQuery(farmId) satisfies Pick<
+          ApiQuery<'/v1/finance/damage-journal', 'get'>,
+          'farmId'
+        >),
         ...(filters.category ? { category: filters.category } : {}),
         ...(filters.q ? { q: filters.q } : {}),
         ...(filters.from ? { from: filters.from } : {}),
         ...(filters.to ? { to: filters.to } : {}),
       },
+      signal,
+    ),
+  /** openapi `GET /v1/finance/damage-journal/summary`: the farm's rows per category × source (the chips). */
+  writeOffSummary: (farmId: FarmScope, signal?: AbortSignal) =>
+    apiRequest('/finance/damage-journal/summary', z.array(damageSummarySchema), {
+      query: farmScopeQuery(farmId) satisfies ApiQuery<'/v1/finance/damage-journal/summary', 'get'>,
       ...signalOption(signal),
     }),
   /** Göndərmələr (pending BR-61, AN-112); an empty season or search is left out. */
@@ -577,18 +597,31 @@ export const financeApi = {
       body,
       ...signalOption(signal),
     }),
-  /** AN-110 (inferred path). */
-  createWriteOff: (body: WriteOffRequest) =>
-    apiRequest('/finance/write-offs', z.object({ id: z.string() }), { method: 'POST', body }),
-  /** AN-110 (inferred path): null clears the value. */
+  /**
+   * «+ Yeni qeyd»: openapi `POST /v1/finance/damage-entries` (a record by hand), `POST /v1/stock-disposals` (a store
+   * material), or the pending field-material loss (BR-41). The answers are not read: the journal reads again.
+   */
+  createWriteOff: (request: WriteOffRequest) =>
+    apiCommand(
+      request.kind === 'entry'
+        ? '/finance/damage-entries'
+        : request.kind === 'disposal'
+          ? '/stock-disposals'
+          : '/finance/write-offs',
+      { method: 'POST', body: request.body },
+    ),
+  /** Pending BR-66 (AN-110): a value written later on any journal row; null clears it. */
   setWriteOffValue: (id: string, value: number | null) =>
     apiCommand(`/finance/write-offs/${encodeURIComponent(id)}/value`, {
       method: 'PUT',
       body: { value },
     }),
-  /** AN-110 (inferred path). */
-  deleteWriteOff: (id: string) =>
-    apiCommand(`/finance/write-offs/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  /** openapi `POST /v1/finance/damage-entries/{id}/cancel`: a record by hand leaves the journal (the audit keeps it). */
+  cancelWriteOff: (id: string, body: DamageCancel) =>
+    apiCommand(`/finance/damage-entries/${encodeURIComponent(id)}/cancel`, {
+      method: 'POST',
+      body,
+    }),
   /** Inter-farm NET debts (AN-102, inferred path). */
   interFarm: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/inter-farm', interFarmSchema, {

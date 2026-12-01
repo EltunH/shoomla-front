@@ -7,11 +7,14 @@ import { env } from '@/shared/config/env';
 // Şamaxı. Seed: Sezon Bağı f4 has the tree loss ls-s2-1 (120 Fuji trees) and, seed S-1, one stock batch of «Karbamid»;
 // teskilat@ holds f4 + f5 under «Bütün bağlar»; sezon@ holds f4 + f5; sahib@ holds Quba + Şamaxı.
 
-type Row = { farmId?: string; farmName?: string; name?: string; inStockMilli?: number };
-type Answer = {
-  data?: { stats?: { rowCount: number; treeTotal: number } } & Row[];
-  error?: { code: string };
+type Row = {
+  farmId?: string;
+  farmName?: string;
+  name?: string;
+  inStockMilli?: number;
+  trees?: number | null;
 };
+type Answer = { data?: Row[]; error?: { code: string } };
 async function get(email: string, path: string) {
   const user = USERS.find((item) => item.email === email)!;
   const response = await fetch(`${env.apiBaseUrl}/v1${path}`, {
@@ -20,27 +23,28 @@ async function get(email: string, path: string) {
   return { status: response.status, body: (await response.json()) as Answer };
 }
 
+// BW8j8: the journal is `GET /v1/finance/damage-journal` (a page of rows; «Bütün bağlar» is `farmId=all`, BR-05).
+const JOURNAL = '/finance/damage-journal?limit=100&farmId=';
+
 test('I-1: sezon@ on Sezon Bağı reads its own Ziyan rows (the 120-tree loss)', async () => {
-  const { status, body } = await get('sezon@shoomla.az', '/finance/write-offs?farmId=f4');
+  const { status, body } = await get('sezon@shoomla.az', `${JOURNAL}f4`);
   expect(status).toBe(200);
-  expect(body.data!.stats!.rowCount).toBe(1);
-  expect(body.data!.stats!.treeTotal).toBe(120);
+  expect(body.data!.map((row) => row.trees)).toEqual([120]);
 });
 
 test('I-1: teskilat@ «Bütün bağlar» reads only Sezon Bağı and Böyük Bağ rows', async () => {
-  const { status, body } = await get('teskilat@shoomla.az', '/finance/write-offs');
+  const { status, body } = await get('teskilat@shoomla.az', `${JOURNAL}all`);
   expect(status).toBe(200);
-  expect(body.data!.stats!.rowCount).toBe(1);
-  expect(body.data!.stats!.treeTotal).toBe(120);
+  expect(body.data!.map((row) => row.trees)).toEqual([120]);
 });
 
 test('I-1 regression: sahib@ «Bütün bağlar» keeps Quba and Şamaxı (4 rows)', async () => {
-  const { body } = await get('sahib@shoomla.az', '/finance/write-offs');
-  expect(body.data!.stats!.rowCount).toBe(4);
+  const { body } = await get('sahib@shoomla.az', `${JOURNAL}all`);
+  expect(body.data).toHaveLength(4);
 });
 
 test('I-5: an orchard the user does not hold answers 403 FORBIDDEN_SCOPE', async () => {
-  const { status, body } = await get('sezon@shoomla.az', '/finance/write-offs?farmId=f1');
+  const { status, body } = await get('sezon@shoomla.az', `${JOURNAL}f1`);
   expect(status).toBe(403);
   expect(body.error!.code).toBe('FORBIDDEN_SCOPE');
 });

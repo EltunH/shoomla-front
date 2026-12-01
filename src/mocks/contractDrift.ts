@@ -83,6 +83,31 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'delete impact of a task type (AN-228): BR-25',
   },
   {
+    op: 'GET /v1/finance/damage-journal',
+    key: 'q',
+    kind: 'query',
+    slice: 'pending',
+    note: 'the Ziyan search over the object, the reason and the writer (BW8j8, owner Q569 re-decided, AN-306): BR-66',
+  },
+  {
+    op: 'POST /v1/finance/write-offs',
+    kind: 'route',
+    slice: 'pending',
+    note: "a Ziyan «Material» loss from a kvartal's field material (BW8j8, AN-87; the store material is POST /v1/stock-disposals): BR-41",
+  },
+  {
+    op: 'POST /v1/finance/write-offs/preview',
+    kind: 'route',
+    slice: 'pending',
+    note: "the Ziyan form figures: the material's stock and FIFO value, the kvartal's recent works (BW8j8, AN-110; a 404 shows none and the save goes): BR-08",
+  },
+  {
+    op: 'PUT /v1/finance/write-offs/{id}/value',
+    kind: 'route',
+    slice: 'pending',
+    note: 'a Ziyan value written later on any journal row (BW8j8, AN-110; a 404 is an error toast): BR-66',
+  },
+  {
     op: 'POST /v1/finance/maya/forecast/preview',
     kind: 'route',
     slice: 'pending',
@@ -696,12 +721,6 @@ export const contractDrift: readonly ContractDrift[] = [
   },
   // BW8j: finance
   {
-    op: 'DELETE /v1/finance/write-offs/{id}',
-    kind: 'route',
-    slice: 'BW8j',
-    note: 'not in the contract (AN-110)',
-  },
-  {
     op: 'GET /v1/accounts/cashbook',
     key: 'kind',
     kind: 'query',
@@ -821,12 +840,6 @@ export const contractDrift: readonly ContractDrift[] = [
     kind: 'route',
     slice: 'pending',
     note: '«Xidmət / Digər gəlir» list (BW8j3, owner Q560 a, AN-97; a 404 / 422 lists none): BR-65',
-  },
-  {
-    op: 'GET /v1/finance/write-offs',
-    kind: 'route',
-    slice: 'BW8j',
-    note: 'not in the contract (AN-110)',
   },
   {
     op: 'GET /v1/inter-farm',
@@ -970,18 +983,6 @@ export const contractDrift: readonly ContractDrift[] = [
     note: '«Yenidən aç» of a lot with a reason, `{farmId, reason}` (BW8j6, R-42): BR-59',
   },
   {
-    op: 'POST /v1/finance/write-offs',
-    kind: 'route',
-    slice: 'BW8j',
-    note: 'not in the contract (AN-110)',
-  },
-  {
-    op: 'POST /v1/finance/write-offs/preview',
-    kind: 'route',
-    slice: 'BW8j',
-    note: 'not in the contract (AN-110)',
-  },
-  {
     op: 'POST /v1/payments/preview',
     kind: 'route',
     slice: 'pending',
@@ -993,11 +994,5 @@ export const contractDrift: readonly ContractDrift[] = [
     kind: 'body',
     slice: 'pending',
     note: 'a crew paid by its day-labour category (BW8j2, owner Q556 re-decided b): BR-78',
-  },
-  {
-    op: 'PUT /v1/finance/write-offs/{id}/value',
-    kind: 'route',
-    slice: 'BW8j',
-    note: 'not in the contract (AN-110)',
   },
 ];

@@ -87,10 +87,11 @@ export function useFieldQuery(farmId: string | null) {
 }
 
 /** The «Reyestrə güzgü» rows, read while a machine card is open (AN-176). */
-export function useMachinesQuery(farmId: string | null) {
+export function useMachinesQuery(farmId: string | null, enabled = true) {
   return useQuery({
     queryKey: materialKeys.machines(farmId),
     queryFn: ({ signal }) => materialsApi.machines(farmId, signal),
+    enabled,
   });
 }
 

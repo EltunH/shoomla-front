@@ -252,6 +252,8 @@ describe('Ziyan record form (I-11 .. I-18, I-20)', () => {
       await within(material.parentElement!).findByRole('option', { name: /^Məftil/ }),
     );
     await user.type(dialog.getByRole('textbox', { name: /^Miqdar/ }), '5');
+    // A loss always names its reason (owner 2026-11-30, BW8j8).
+    await user.type(dialog.getByRole('textbox', { name: /^Səbəb/ }), 'qırıldı');
     const save = dialog.getByRole('button', { name: t('finance.writeOffForm.save') });
     await waitFor(() => expect(save).toBeEnabled());
     server.use(
@@ -291,7 +293,7 @@ describe("Ziyan detail (I-10, owner Q147 b: the row's own orchard)", () => {
         id: 'wo-f2e',
         farmId: 'f2',
         businessDate: '2026-11-01',
-        category: 'PRODUCE',
+        category: 'PRODUCT',
         parcelId: 'f2k4',
         description: 'Şamaxı itki',
         quantityMilli: null,

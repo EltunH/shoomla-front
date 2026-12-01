@@ -213,7 +213,8 @@ test('B-12, B-13: «yalnız jurnala düşür» only for Məhsul and Digər (P:16
   const note = t('finance.writeOffForm.journalOnly');
   const category = dialog.getByRole('combobox', { name: t('finance.writeOffForm.category') });
   for (const [value, shown] of [
-    ['PRODUCE', true],
+    // BW8j8: the backend's names (openapi `DamageCategory` PRODUCT).
+    ['PRODUCT', true],
     ['OTHER', true],
     ['MATERIAL', false],
     ['MACHINERY', false],

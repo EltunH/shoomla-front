@@ -154,13 +154,14 @@ test('G-2, G-3, G-4: a loss shows in «Yararsız» at its place and writes one Z
   );
   expect(disposals.map((item) => item.reason)).toContain('Alma · 1-ci kvartal · cərgə 1–90');
   const journal = await financeApi.writeOffs('f1', { category: null, q: '', from: '', to: '' });
-  const rows = journal.months
-    .flatMap((month) => month.rows)
-    .filter((row) => row.object.includes('Anker') || (row.description ?? '').includes('Anker'));
+  // BW8j8: the journal rows carry ids and the typed description (`DamageJournalRowResponseDTO`).
+  const rows = journal.filter(
+    (row) => row.materialId === 'mat-f1-anchor' || (row.description ?? '').includes('Anker'),
+  );
   expect(rows).toHaveLength(1);
   expect(rows[0]).toMatchObject({
     source: 'MANUAL',
-    object: 'Silinmiş cərgəyə istinad — Anker («Alma · 1-ci kvartal · cərgə 1–90»)',
+    description: 'Silinmiş cərgəyə istinad — Anker («Alma · 1-ci kvartal · cərgə 1–90»)',
     reason: 'cərgə azaldılması',
   });
 });

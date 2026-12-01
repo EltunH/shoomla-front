@@ -159,12 +159,20 @@ export function useWriteOffPreviewQuery(body: WriteOffPreviewRequest) {
   });
 }
 
-/** Ziyan journal (AN-110); the last answer stays while a filter reloads. */
+/** Ziyan journal rows (`/finance/damage-journal`); the last answer stays while a filter reloads. */
 export function useWriteOffsQuery(farmId: string | null, filters: WriteOffFilters) {
   return useQuery({
     queryKey: financeKeys.writeOffs(farmId, filters),
     queryFn: ({ signal }) => financeApi.writeOffs(farmId, filters, signal),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** Ziyan chips: the farm's summary rows, before the filters (owner Q569 a). */
+export function useWriteOffSummaryQuery(farmId: string | null) {
+  return useQuery({
+    queryKey: financeKeys.writeOffSummary(farmId),
+    queryFn: ({ signal }) => financeApi.writeOffSummary(farmId, signal),
   });
 }
 

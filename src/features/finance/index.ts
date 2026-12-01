@@ -19,5 +19,4 @@ export type {
   ShipmentCard,
   ShipmentFigures,
   TaraIncomeState,
-  WriteOffRow,
 } from './types';

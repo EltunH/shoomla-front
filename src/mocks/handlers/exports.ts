@@ -46,9 +46,9 @@ const guardExport = (request: Request) => {
 };
 const CATEGORY = {
   TREE_LOSS: 'Ağac itkisi',
-  PRODUCE: 'Məhsul',
+  PRODUCT: 'Məhsul',
   MATERIAL: 'Material',
-  COUNT_DIFF: 'Sayım fərqi',
+  STOCKTAKE: 'Sayım fərqi',
   MACHINERY: 'Texnika',
   INFRASTRUCTURE: 'İnfrastruktur',
   OTHER: 'Digər',
@@ -85,7 +85,7 @@ function ziyanRows(request: Request, farmIds: string[]) {
     row.createdByName ?? '',
     row.source === 'TREE_LOSS'
       ? 'ağac itkisi (D-11)'
-      : row.source === 'COUNT'
+      : row.source === 'STOCKTAKE'
         ? 'sayım fərqi'
         : row.source === 'DISPOSAL'
           ? row.fromParcelName

@@ -74,6 +74,8 @@ test('I-1 .. I-10: a kvartal with field material: label, options, flow, over, FI
   expect(save).toBeDisabled();
   await user.clear(quantity);
   await user.type(quantity, '5');
+  // BW8j8: a loss always names its reason (owner 2026-11-30).
+  await user.type(dialog.getByRole('textbox', { name: /^Səbəb/ }), 'qırıldı');
   expect(
     await dialog.findByText((_, node) =>
       plain(node?.textContent).startsWith('Dəyər partiya qiymətindən (FIFO): ≈ 10 ₼'),
@@ -113,7 +115,7 @@ test('I-11: a stock pick is dropped when a kvartal is chosen (app decision Q77)'
 });
 
 // Gate round 1 (docs/inventory/gates/finance-ziyan-field-material.md).
-async function saveTros(reason = '') {
+async function saveTros(reason = 'qırıldı') {
   const view = await openRecord();
   const { user, dialog } = view;
   await choose(user, dialog.getByRole('combobox', { name: /^Kvartal/ }), /^Alma bağı · 1-ci/);
@@ -127,7 +129,7 @@ async function saveTros(reason = '') {
   return view;
 }
 
-test('G-2, G-3: the field loss detail goes to its kvartal; the delete names «Material · Tros» and the field source', async () => {
+test('G-2, G-3: the field loss detail goes to its kvartal; like a store disposal it has no × (BW8j8 J8-13)', async () => {
   const { user } = await saveTros();
   await user.click(
     await screen.findByRole('button', {
@@ -140,21 +142,16 @@ test('G-2, G-3: the field loss detail goes to its kvartal; the delete names «Ma
   expect(
     detail.getByRole('button', { name: t('finance.writeOffs.detail.goToParcel', BASE_TERMS) }),
   ).toBeVisible();
+  expect(
+    detail.getByText('sahədən (Alma bağı · 1-ci kvartal) yararsıza köçürmə — stok azalıb'),
+  ).toBeVisible();
   await user.click(detail.getAllByRole('button', { name: t('common.actions.close') }).at(-1)!);
-  await user.click(
-    (
-      await screen.findAllByRole('button', {
-        name: t('finance.writeOffs.deleteOf', { object: 'Tros — Alma bağı · 1-ci kvartal' }),
-      })
-    )[0]!,
-  );
-  const confirm = within(await screen.findByRole('dialog'));
-  expect(plain(confirm.getByText(/ziyan jurnalından silinəcək/).textContent)).toBe(
-    'Material · Tros — ziyan jurnalından silinəcək.',
-  );
-  expect(plain(confirm.getByText(/stoku REAL azaldıb/).textContent)).toContain(
-    '(5 metr Tros sahədən (Alma bağı · 1-ci kvartal) → yararsız)',
-  );
+  // A material that left the stock is corrected by a count, not deleted from the journal (openapi, owner Q605 default).
+  expect(
+    screen.queryByRole('button', {
+      name: t('finance.writeOffs.deleteOf', { object: 'Tros — Alma bağı · 1-ci kvartal' }),
+    }),
+  ).toBeNull();
 });
 
 test('G-4, G-5, G-7, G-10: field read error with retry; a field 409 says field; +0.004 is not over; Escape keeps it', async () => {
@@ -172,6 +169,7 @@ test('G-4, G-5, G-7, G-10: field read error with retry; a field 409 says field; 
   await user.click(dialog.getByRole('button', { name: t('common.actions.retry') }));
   await choose(user, dialog.getByRole('combobox', { name: /^Material/ }), /^Tros/);
   await user.type(dialog.getByRole('textbox', { name: /^Miqdar/ }), '1200,004');
+  await user.type(dialog.getByRole('textbox', { name: /^Səbəb/ }), 'qırıldı');
   const save = dialog.getByRole('button', { name: 'Qeyd et' });
   await waitFor(() => expect(save).toBeEnabled());
   expect(dialog.queryByText(/^Qalıqdan çox/)).toBeNull();
@@ -191,10 +189,11 @@ test('G-4, G-5, G-7, G-10: field read error with retry; a field 409 says field; 
 test('R2-1: every journal row names its kvartal like the picker («Alma bağı · 1-ci kvartal», P:13726, P:13732-13736)', async () => {
   const { user, dialog } = await openRecord();
   fireEvent.change(dialog.getByRole('combobox', { name: 'Kateqoriya' }), {
-    target: { value: 'PRODUCE' },
+    target: { value: 'PRODUCT' },
   });
   await choose(user, dialog.getByRole('combobox', { name: /^Kvartal/ }), /^Alma bağı · 1-ci/);
   await user.type(dialog.getByRole('textbox', { name: /^Nə zərər gördü/ }), 'Dolu vurdu');
+  await user.type(dialog.getByRole('textbox', { name: /^Səbəb/ }), 'dolu');
   const save = dialog.getByRole('button', { name: 'Qeyd et' });
   await waitFor(() => expect(save).toBeEnabled());
   await user.click(save);

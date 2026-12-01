@@ -1,5 +1,6 @@
 export { materialKeys } from './api/materialsApi';
-export { useCatalogQuery, useStockQuery } from './api/useMaterialsQueries';
+export { useCatalogQuery, useMachinesQuery, useStockQuery } from './api/useMaterialsQueries';
+export { useTaraTypesQuery } from './api/taraApi';
 export { MaterialsView } from './components/MaterialsView';
 export { ParcelFieldMaterials } from './components/ParcelFieldMaterials';
 export { ParcelRowMaterials } from './components/ParcelRowMaterials';

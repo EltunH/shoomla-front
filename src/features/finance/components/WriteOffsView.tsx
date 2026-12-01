@@ -4,12 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { farmScopeQuery } from '@/shared/api';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
-import { formatDate, formatMoney, formatNumber } from '@/shared/lib/format';
+import { formatDate, formatMoney } from '@/shared/lib/format';
 import { useCurrentUser } from '@/features/auth';
 import { ExportDrawer } from '@/features/exports';
 import { ErrorState, Input, ListSkeleton } from '@/shared/ui';
-import { useWriteOffsQuery } from '../api/useFinanceQueries';
+import { useWriteOffSummaryQuery, useWriteOffsQuery } from '../api/useFinanceQueries';
+import { useWriteOffRows } from '../damageRows';
 import { FILTER_CONTROL } from '../records';
+import { writeOffCategorySchema } from '../schemas';
 import type { WriteOffCategory, WriteOffFilters, WriteOffRow } from '../types';
 import { writeOffQuantity } from '../records';
 import { WriteOffDeleteDialog, WriteOffDetailDialog, WriteOffValueDialog } from './WriteOffDialogs';
@@ -17,9 +19,9 @@ import { WriteOffDeleteDialog, WriteOffDetailDialog, WriteOffValueDialog } from 
 // Category chip colours (P:13548): background, text.
 const CHIP: Record<WriteOffCategory, string> = {
   TREE_LOSS: 'bg-danger-soft text-danger',
-  PRODUCE: 'bg-produce-soft text-warning',
+  PRODUCT: 'bg-produce-soft text-warning',
   MATERIAL: 'bg-info-soft text-info',
-  COUNT_DIFF: 'bg-warning-soft text-warning',
+  STOCKTAKE: 'bg-warning-soft text-warning',
   MACHINERY: 'bg-machinery-soft text-machinery',
   INFRASTRUCTURE: 'bg-infra-soft text-infra',
   OTHER: 'bg-divider text-ink-3',
@@ -27,17 +29,21 @@ const CHIP: Record<WriteOffCategory, string> = {
 
 /**
  * V8 «Ziyan jurnalı» (FINANCE_SPEC 2.8, P:1940-2012, logic P:13548-13633): losses are not expenses - out of maya and
- * profit. Stat cards, category chips, search and a date range go to the backend (AN-110, mocked); rows by month with
- * the server's sums. A row opens its detail; writers set a value and delete (17p-2); the new record is 17p-3, CSV the
- * export (AN-115).
+ * profit. The rows are `GET /v1/finance/damage-journal` (every page; chip, dates and the pending search `q`, owner Q569
+ * re-decided, BR-66) grouped by month here; the chips count from the summary, one row each (Q569 a). The stat cards and
+ * the month sums are «—»: adding the rows up is the backend's (Q455 a, AN-306). A row opens its detail; writers set a
+ * value (pending BR-66) and cancel a record by hand (a settlement, also on an archived farm); CSV is the export (AN-115).
  */
 export function WriteOffsView({
   farmId,
   canWrite,
+  canSettle,
   exportRequest = 0,
 }: {
   farmId: string | null;
   canWrite: boolean;
+  /** The × of a record by hand: a settlement write (owner decision 6a, F09-1). */
+  canSettle: boolean;
   /** Counts the header «İxrac» clicks on this tab: each one opens the export drawer (P:17129, gate G-1). */
   exportRequest?: number;
 }) {
@@ -71,7 +77,16 @@ export function WriteOffsView({
     to: isRangeBad ? '' : dateTo,
   };
   const journal = useWriteOffsQuery(farmId, filters);
+  const summary = useWriteOffSummaryQuery(farmId);
+  const toRow = useWriteOffRows(farmId, journal.data ?? []);
   const data = journal.data;
+  // Rows by the month of their day, newest first as sent (no sums: AN-306).
+  const months = data
+    ? [...new Set(data.map((row) => row.businessDate.slice(0, 7)))].map((month) => ({
+        month,
+        rows: data.filter((row) => row.businessDate.startsWith(month)).map(toRow),
+      }))
+    : [];
   const hasFilter = (applied: WriteOffFilters) =>
     applied.category !== null || applied.q !== '' || applied.from !== '' || applied.to !== '';
   // «— SEÇİM» and the empty text describe the answer on screen, not filters still on their way (keepPreviousData).
@@ -88,52 +103,29 @@ export function WriteOffsView({
   const isFiltered = category !== null || search.trim() !== '' || from !== '' || to !== '';
   const picked = isShownFiltered ? t('finance.writeOffs.picked') : '';
 
+  // The figures are the backend's sums (Q455 a): «—» until the summary carries them (owner Q569 a, AN-306).
   const stats = data
-    ? [
-        {
-          label: t('finance.writeOffs.value') + picked,
-          value: formatMoney(data.stats.value),
-          valueClass: 'text-ink',
-          sub: t('finance.writeOffs.valueSub', {
-            valued: data.stats.valuedCount,
-            count: data.stats.rowCount,
-          }),
-        },
-        {
-          label: t('finance.writeOffs.trees') + picked,
-          value:
-            data.stats.treeTotal > 0
-              ? t('finance.writeOffs.treeCount', {
-                  count: data.stats.treeTotal,
-                  n: formatNumber(data.stats.treeTotal),
-                })
-              : '—',
-          valueClass: 'text-danger',
-          sub:
-            data.stats.treeRowCount > 0
-              ? t('finance.writeOffs.treesSub', { count: data.stats.treeRowCount })
-              : t('finance.writeOffs.noTrees'),
-        },
-        {
-          label: t('finance.writeOffs.records') + picked,
-          value: String(data.stats.rowCount),
-          valueClass: 'text-ink',
-          sub: t('finance.writeOffs.recordsSub', {
-            manual: data.stats.manualCount,
-            auto: data.stats.autoCount,
-          }),
-        },
-      ]
+    ? (['value', 'trees', 'records'] as const).map((key) => ({
+        label: t(`finance.writeOffs.${key}`) + picked,
+        value: '—',
+        valueClass: key === 'trees' ? 'text-danger' : 'text-ink',
+      }))
     : [];
 
+  // A chip counts its own summary row; a category with rows from several sources would need a sum: no count (Q569 a).
+  const countOf = (chip: WriteOffCategory) => {
+    const own = (summary.data ?? []).filter((item) => item.category === chip);
+    return own.length === 1 ? (own[0]?.count ?? 0) : 0;
+  };
+  const shown = writeOffCategorySchema.options.filter((item) =>
+    (summary.data ?? []).some((row) => row.category === item && row.count > 0),
+  );
   const chips: { id: WriteOffCategory | null; count: number }[] = data
     ? [
-        { id: null, count: data.categories.reduce((sum, item) => sum + item.count, 0) },
-        ...data.categories.map((item) => ({ id: item.category, count: item.count })),
+        { id: null, count: 0 },
+        ...shown.map((item) => ({ id: item, count: countOf(item) })),
         // The picked chip stays even when its rows are gone, so it can be unpicked (P:13579).
-        ...(category && !data.categories.some((item) => item.category === category)
-          ? [{ id: category, count: 0 }]
-          : []),
+        ...(category && !shown.includes(category) ? [{ id: category, count: 0 }] : []),
       ]
     : [];
 
@@ -156,7 +148,6 @@ export function WriteOffsView({
               <div className={cn('mt-1 text-[20px] font-bold tnum', card.valueClass)}>
                 {card.value}
               </div>
-              <div className="mt-1 text-[11px] leading-[1.45] text-subtle">{card.sub}</div>
             </div>
           ))}
         </div>
@@ -242,12 +233,12 @@ export function WriteOffsView({
           </button>
         </div>
       </div>
-      {data?.months.length === 0 && (
+      {data?.length === 0 && (
         <p className="rounded-[12px] bg-canvas p-4 text-compact leading-[1.6] text-muted">
           {t(isShownFiltered ? 'finance.writeOffs.emptyFiltered' : 'finance.writeOffs.empty')}
         </p>
       )}
-      {data?.months.map((month) => (
+      {months.map((month) => (
         <section
           key={month.month}
           className="rounded-card border border-border bg-surface px-[18px] py-[14px]"
@@ -261,25 +252,15 @@ export function WriteOffsView({
                 year: month.month.slice(0, 4),
               })}
             </h3>
-            <span className="text-badge font-semibold text-muted tnum">
-              {[
-                t('finance.writeOffs.monthRecords', { count: month.rowCount }),
-                month.treeTotal > 0 &&
-                  t('finance.writeOffs.monthTrees', {
-                    count: month.treeTotal,
-                    n: formatNumber(month.treeTotal),
-                  }),
-                month.value > 0 && formatMoney(month.value),
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </span>
+            {/* The month's count, trees and value are the backend's sums (AN-306): «—». */}
+            <span className="text-badge font-semibold text-muted tnum">—</span>
           </div>
           {month.rows.map((row) => (
             <WriteOffLine
-              key={row.id}
+              key={`${row.source}-${row.id}`}
               row={row}
               canWrite={canWrite}
+              canSettle={canSettle}
               onOpen={(kind) => setOpen({ kind, row })}
             />
           ))}
@@ -291,9 +272,11 @@ export function WriteOffsView({
       {open?.kind === 'value' && (
         <WriteOffValueDialog row={open.row} onClose={() => setOpen(null)} />
       )}
-      {open?.kind === 'delete' && (
-        <WriteOffDeleteDialog row={open.row} onClose={() => setOpen(null)} />
-      )}
+      {open?.kind === 'delete' &&
+        // The × is a settlement on one orchard: `farmId` is set (none under «Bütün bağlar»).
+        farmId && (
+          <WriteOffDeleteDialog row={open.row} farmId={farmId} onClose={() => setOpen(null)} />
+        )}
       {isExportOpen && (
         <ExportDrawer
           initialType="ziyan"
@@ -324,10 +307,12 @@ export function WriteOffsView({
 function WriteOffLine({
   row,
   canWrite,
+  canSettle,
   onOpen,
 }: {
   row: WriteOffRow;
   canWrite: boolean;
+  canSettle: boolean;
   onOpen: (kind: 'detail' | 'value' | 'delete') => void;
 }) {
   const { t } = useTranslation();
@@ -341,7 +326,7 @@ function WriteOffLine({
         ? t('finance.writeOffs.fromField', { parcel: row.fromParcelName })
         : t('finance.writeOffs.fromStock')
       : null,
-    row.source === 'COUNT' ? t('finance.writeOffs.fromCount') : null,
+    row.source === 'STOCKTAKE' ? t('finance.writeOffs.fromCount') : null,
   ].filter((item): item is string => item !== null);
   return (
     <div className="relative -mx-1 flex flex-wrap items-start gap-[10px] rounded-[8px] border-b border-canvas px-1 py-[10px] hover:bg-canvas">
@@ -405,7 +390,12 @@ function WriteOffLine({
       ) : (
         <span className="mt-0.5 min-w-[84px] flex-none text-end text-label text-disabled">—</span>
       )}
-      {canWrite && row.canDelete && (
+      {row.unpriced && (
+        <span className="mt-0.5 flex-none text-caption font-semibold text-warning">
+          {t('finance.writeOffs.unpriced')}
+        </span>
+      )}
+      {canSettle && row.canDelete && (
         <button
           type="button"
           onClick={() => onOpen('delete')}

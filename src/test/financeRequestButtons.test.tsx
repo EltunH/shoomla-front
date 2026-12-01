@@ -645,20 +645,41 @@ describe('S4 request buttons (finance)', () => {
     expect(puts).toHaveLength(1);
   });
 
-  test('RB-52: the Ziyan delete confirm «Sil» sends one DELETE, busy meanwhile', async () => {
-    const deletes = recordRequests('DELETE', /\/v1\/finance\/write-offs\/[^/]+$/);
-    const disposal = db.disposals.find((item) => item.farmId === 'f1')!;
+  test('RB-52: the Ziyan delete confirm «Sil» sends one cancel, busy meanwhile', async () => {
+    // BW8j8: a record by hand is cancelled with a reason (`…/damage-entries/{id}/cancel`); a disposal has no ×.
+    const deletes = recordRequests('POST', /\/v1\/finance\/damage-entries\/[^/]+\/cancel$/);
+    db.writeOffs.push({
+      id: 'wo-rb52',
+      farmId: 'f1',
+      businessDate: '2026-10-05',
+      category: 'PRODUCT',
+      parcelId: null,
+      description: 'Dolu vurdu',
+      quantityMilli: null,
+      unit: null,
+      value: null,
+      reason: 'dolu',
+      materialId: null,
+      machineId: null,
+      createdByName: null,
+      createdAt: '2026-10-05T10:00:00.000Z',
+    });
     const { user } = await openWriteOffs();
     await user.click(
       screen.getByRole('button', {
-        name: t('finance.writeOffs.deleteOf', { object: disposal.materialName }),
+        name: t('finance.writeOffs.deleteOf', { object: 'Dolu vurdu' }),
       }),
     );
     const dialog = within(
       await screen.findByRole('dialog', { name: t('finance.writeOffs.deleteTitle') }),
     );
+    await user.type(
+      dialog.getByRole('textbox', { name: t('finance.writeOffs.cancelReason') }),
+      'səhv yazılıb',
+    );
     const confirm = dialog.getByRole('button', { name: t('finance.writeOffs.delete') });
-    const release = hold('delete', '/v1/finance/write-offs/:id');
+    await waitFor(() => expect(confirm).toBeEnabled());
+    const release = hold('post', '/v1/finance/damage-entries/:id/cancel');
     await slowDoubleClick(confirm);
     expect(confirm).toHaveAttribute('aria-busy', 'true');
     release();
@@ -667,7 +688,8 @@ describe('S4 request buttons (finance)', () => {
   });
 
   test('RB-53: the Ziyan record «Qeyd et» sends one POST, busy, «İmtina» locked meanwhile', async () => {
-    const posts = recordRequests('POST', /\/v1\/finance\/write-offs$/);
+    // BW8j8: a record by hand is `POST /v1/finance/damage-entries`.
+    const posts = recordRequests('POST', /\/v1\/finance\/damage-entries$/);
     const { user } = await openWriteOffs();
     await user.click(screen.getByRole('button', { name: t('finance.tabs.write-offs.action') }));
     const title = t('finance.writeOffForm.title');
@@ -681,7 +703,7 @@ describe('S4 request buttons (finance)', () => {
     await user.type(dialog.getByRole('textbox', { name: /^Səbəb/ }), 'dolu');
     const save = dialog.getByRole('button', { name: t('finance.writeOffForm.save') });
     await waitFor(() => expect(save).toBeEnabled());
-    const release = hold('post', '/v1/finance/write-offs');
+    const release = hold('post', '/v1/finance/damage-entries');
     await slowDoubleClick(save);
     expect(save).toHaveAttribute('aria-busy', 'true');
     expect(dialog.getByRole('button', { name: t('finance.writeOffForm.dismiss') })).toBeDisabled();

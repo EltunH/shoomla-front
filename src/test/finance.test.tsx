@@ -3496,11 +3496,11 @@ test('F10 mock: an employee advance lowers what may leave the kassa, readers get
 });
 
 // V8 Ziyan journal (FINANCE_SPEC 2.8, 17p-1, AN-110 mocked).
-test('Ziyan: stats, months and rows come from the backend; chips, search and a reversed range filter', async () => {
+test('Ziyan: the rows come from the backend, the cards «—» (Q569 a); chips, search and a reversed range filter', async () => {
   const requests: URL[] = [];
   const onRequest = ({ request }: { request: Request }) => {
     const url = new URL(request.url);
-    if (url.pathname.endsWith('/finance/write-offs')) requests.push(url);
+    if (url.pathname.endsWith('/finance/damage-journal')) requests.push(url);
   };
   server.events.on('request:start', onRequest);
   try {
@@ -3513,14 +3513,14 @@ test('Ziyan: stats, months and rows come from the backend; chips, search and a r
           parcel.id === db.plantings.find((item) => item.id === loss.plantingId)?.parcelId,
       ),
     );
-    const trees = fruitLosses.reduce((sum, loss) => sum + loss.qty, 0);
-    expect(trees).toBeGreaterThan(0);
+    expect(fruitLosses.length).toBeGreaterThan(0);
+    // The card sums are the backend's (Q455 a, AN-306): «—» until it sends them (BW8j8).
+    const tile = (await screen.findByText(t('finance.writeOffs.trees'))).parentElement!;
+    expect(within(tile).getByText('—')).toBeVisible();
+    const loss = fruitLosses[0]!;
     expect(
       await screen.findByText(
-        t('finance.writeOffs.treeCount', { count: trees, n: formatNumber(trees) }),
-        {
-          selector: 'div',
-        },
+        t('finance.writeOffs.treeCount', { count: loss.qty, n: formatNumber(loss.qty) }),
       ),
     ).toBeVisible();
     expect(screen.getByText(t('finance.writeOffs.note'))).toBeVisible();
@@ -3599,25 +3599,43 @@ test('Ziyan: a value on a tree loss joins the total; the detail shows the source
   );
 });
 
-test('Ziyan: a disposal is deleted after the confirm with the stock warning; tree losses have no ×', async () => {
+test('Ziyan: a record by hand is cancelled with a reason; disposals and tree losses have no ×', async () => {
   const disposal = db.disposals.find((item) => item.farmId === 'f1');
   expect(disposal).toBeDefined();
+  db.writeOffs.push({
+    id: 'wo-fin',
+    farmId: 'f1',
+    businessDate: '2026-10-05',
+    category: 'PRODUCT',
+    parcelId: null,
+    description: 'Dolu vurdu',
+    quantityMilli: null,
+    unit: null,
+    value: null,
+    reason: 'dolu',
+    materialId: null,
+    machineId: null,
+    createdByName: null,
+    createdAt: '2026-10-05T10:00:00.000Z',
+  });
   const { user } = await openWriteOffs();
-  const remove = screen.getAllByRole('button', { name: /— sil$/ });
-  // Only the non-tree rows have ×: one per disposal of Quba Bağı.
-  expect(remove).toHaveLength(db.disposals.filter((item) => item.farmId === 'f1').length);
+  // BW8j8 (J8-13): only the record by hand has ×; a disposal is corrected by a count.
+  expect(screen.getAllByRole('button', { name: /— sil$/ })).toHaveLength(1);
   await user.click(
     screen.getByRole('button', {
-      name: t('finance.writeOffs.deleteOf', { object: disposal?.materialName ?? '' }),
+      name: t('finance.writeOffs.deleteOf', { object: 'Dolu vurdu' }),
     }),
   );
   const dialog = within(
     await screen.findByRole('dialog', { name: t('finance.writeOffs.deleteTitle') }),
   );
-  expect(dialog.getByText(/stoku REAL azaldıb/)).toBeVisible();
+  await user.type(
+    dialog.getByRole('textbox', { name: t('finance.writeOffs.cancelReason') }),
+    'səhv yazılıb',
+  );
   await user.click(dialog.getByRole('button', { name: t('finance.writeOffs.delete') }));
   expect(await screen.findByText(t('finance.writeOffs.deleted'))).toBeVisible();
-  expect(db.writeOffDeleted.has(`disp-${disposal?.id ?? ''}`)).toBe(true);
+  expect(db.writeOffDeleted.has('wo-fin')).toBe(true);
 });
 
 test('Ziyan: readers open the detail but write no value and delete nothing', async () => {
@@ -3677,7 +3695,7 @@ test('Ziyan record: a produce loss goes into the journal only; a kvartal shows i
   await user.click(save);
   expect(await screen.findByText(t('finance.writeOffForm.done'))).toBeVisible();
   expect(db.writeOffs[0]).toMatchObject({
-    category: 'PRODUCE',
+    category: 'PRODUCT',
     parcelId: 'f1k4',
     description: '300 kq alma zay',
     reason: 'dolu',
@@ -3709,6 +3727,8 @@ test('Ziyan record: material leaves the stock to unusable with its FIFO value; m
   expect(save).toBeDisabled();
   await user.clear(quantity);
   await user.type(quantity, '1');
+  // BW8j8: a loss always names its reason (owner 2026-11-30).
+  await user.type(dialog.getByRole('textbox', { name: /^Səbəb/ }), 'qırıldı');
   expect(await dialog.findByText(/^Dəyər partiya qiymətindən/)).toBeVisible();
   await waitFor(() => expect(save).toBeEnabled());
   const unusableOf = () =>
@@ -3719,10 +3739,14 @@ test('Ziyan record: material leaves the stock to unusable with its FIFO value; m
   await user.click(save);
   expect(await screen.findByText(t('finance.writeOffForm.doneStock'))).toBeVisible();
   expect(unusableOf()).toBe(before + 1_000);
-  // Materials sees the same event as a disposal.
-  expect(db.disposals.some((item) => item.id.startsWith('dsp-wo-'))).toBe(true);
-  expect(db.writeOffs[0]).toMatchObject({ category: 'MATERIAL', quantityMilli: 1_000 });
-  expect(db.writeOffs[0]?.value).toBeGreaterThan(0);
+  // BW8j8: the loss is a store disposal (`POST /v1/stock-disposals`), Materials and Ziyan read the same row.
+  expect(db.disposals.at(-1)).toMatchObject({
+    materialId: batch?.materialId,
+    quantityMilli: 1_000,
+    origin: 'WRITE_OFF',
+  });
+  expect(db.disposals.at(-1)?.value).toBeGreaterThan(0);
+  expect(db.writeOffs).toHaveLength(0);
 });
 
 test('Ziyan record: machinery needs a machine of the registry', async () => {
@@ -3731,6 +3755,7 @@ test('Ziyan record: machinery needs a machine of the registry', async () => {
     target: { value: 'MACHINERY' },
   });
   await user.type(dialog.getByRole('textbox', { name: /^Nə zərər gördü/ }), 'şin partladı');
+  await user.type(dialog.getByRole('textbox', { name: /^Səbəb/ }), 'yol');
   const save = dialog.getByRole('button', { name: t('finance.writeOffForm.save') });
   expect(save).toBeDisabled();
   fireEvent.change(await dialog.findByRole('combobox', { name: /^Texnika/ }), {
@@ -4246,7 +4271,8 @@ test('lot close: the remainder becomes a valued Ziyan row; reopen with a reason 
   expect(await screen.findByText(t('finance.lots.closedLeft', { docNo: 'LT-001' }))).toBeVisible();
   expect(db.storageLots.find((lot) => lot.docNo === 'LT-001')?.status).toBe('CLOSED');
   expect(db.writeOffs[0]).toMatchObject({
-    category: 'PRODUCE',
+    // BW8j8: the backend's name (openapi `DamageCategory` PRODUCT).
+    category: 'PRODUCT',
     lotId: 'lot-001',
     value: 12_192,
     quantityMilli: 300_000,

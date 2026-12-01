@@ -214,6 +214,7 @@ export function FinanceView() {
           key={view}
           farmId={farmId}
           canWrite={permissions.canWrite}
+          canSettle={permissions.canSettle}
           exportRequest={exportRequest}
         />
       );

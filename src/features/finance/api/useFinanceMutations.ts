@@ -6,6 +6,7 @@ import { isApiError } from '@/shared/api';
 import type {
   PurchaseLotRequest,
   StorageLotRequest,
+  DamageCancel,
   WriteOffRequest,
   CashCountRequest,
   CashOperationRequest,
@@ -58,19 +59,19 @@ export function useCancelPaymentMutation() {
   });
 }
 
-/** Ziyan record (AN-110): a material record also moves stock to unusable. */
+/** Ziyan record: a store or field material also moves stock to unusable. */
 export function useCreateWriteOffMutation() {
   const refresh = useFinanceRefresh();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: WriteOffRequest) => financeApi.createWriteOff(body),
-    onSettled: (_data, error, body) =>
+    mutationFn: (request: WriteOffRequest) => financeApi.createWriteOff(request),
+    onSettled: (_data, error, request) =>
       Promise.all([
         refresh(error),
-        body.category === 'MATERIAL' &&
+        request.kind !== 'entry' &&
           (!error || (isApiError(error) && error.status === 409)) &&
           Promise.all([
-            queryClient.invalidateQueries({ queryKey: materialKeys.farm(body.farmId) }),
+            queryClient.invalidateQueries({ queryKey: materialKeys.farm(request.body.farmId) }),
             queryClient.invalidateQueries({ queryKey: materialKeys.farm(null) }),
           ]),
       ]),
@@ -144,11 +145,12 @@ export function useShipmentCloseMutation() {
   });
 }
 
-/** Ziyan delete (AN-110). */
-export function useDeleteWriteOffMutation() {
+/** Ziyan cancel of a record by hand (`…/damage-entries/{id}/cancel`, a settlement write). */
+export function useCancelWriteOffMutation() {
   const refresh = useFinanceRefresh();
   return useMutation({
-    mutationFn: (id: string) => financeApi.deleteWriteOff(id),
+    mutationFn: ({ id, ...body }: DamageCancel & { id: string }) =>
+      financeApi.cancelWriteOff(id, body),
     onSettled: (_data, error) => refresh(error),
   });
 }

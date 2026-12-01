@@ -139,56 +139,78 @@ export const interFarmSchema = z.object({
   payable: z.array(interFarmPairSchema),
 });
 
-/** Ziyan categories (P:13578): tree loss, produce, material, count difference, machinery, infrastructure, other. */
+/**
+ * Ziyan chips (P:13578; openapi `DamageJournalCategory`): tree loss, product, material, count difference, machinery,
+ * infrastructure, other.
+ */
 export const writeOffCategorySchema = z.enum([
   'TREE_LOSS',
-  'PRODUCE',
+  'PRODUCT',
   'MATERIAL',
-  'COUNT_DIFF',
+  'STOCKTAKE',
   'MACHINERY',
   'INFRASTRUCTURE',
   'OTHER',
-]);
+]) satisfies z.ZodType<ApiSchemas['DamageJournalCategory']>;
 
-/** The categories of «+ Yeni qeyd» (P:13547): tree losses and count differences come by themselves. */
+/**
+ * The categories of «+ Yeni qeyd» (P:13547): tree losses and count differences come by themselves. MATERIAL is a store
+ * disposal (`POST /v1/stock-disposals`) or a kvartal's field material (pending BR-41); the rest a damage entry.
+ */
 export const manualWriteOffCategorySchema = writeOffCategorySchema.exclude([
   'TREE_LOSS',
-  'COUNT_DIFF',
+  'STOCKTAKE',
 ]);
 
-/** One Ziyan row (P:13552-13571): a tree loss, a stock disposal or a manual record; names (inferred), AN-110. */
-const writeOffRowSchema = z.object({
-  id: z.string(),
-  /** The row's orchard: its texts name that orchard's term (owner Q147 b). AN-192 (inferred). */
-  farmId: z.string(),
-  /** Where it comes from: auto rows (tree loss, disposal, count) or a manual record (17p-2). */
-  source: z.enum(['TREE_LOSS', 'DISPOSAL', 'COUNT', 'MANUAL']),
+/** Where a Ziyan row lives (openapi `DamageSource`); with `id` the row's key. */
+export const damageSourceSchema = z.enum([
+  'TREE_LOSS',
+  'DISPOSAL',
+  'STOCKTAKE',
+  'MANUAL',
+  'SEASON_NO_HARVEST',
+  'TARA_LOSS',
+  'TARA_COUNT',
+]) satisfies z.ZodType<ApiSchemas['DamageSource']>;
+
+/** `GET /v1/finance/damage-journal` row: ids only, no names and no farm (AN-192); the screen names them (D-j3). */
+export const damageJournalRowSchema = z.object({
+  source: damageSourceSchema,
   category: writeOffCategorySchema,
+  id: z.string(),
   businessDate: z.string(),
-  /** «HH:MM» of the writing on that day, when known. */
-  time: z.string().nullable(),
-  /** What was lost and where («Qızıl əhmədi — Alma bağı · Kvartal 4 · cərgə 60–62»). */
-  object: z.string(),
-  /** The typed description, when it is not already the object. */
+  createdAt: z.string(),
+  writtenBy: z.string().nullable(),
+  parcelId: z.string().nullable(),
+  plantingId: z.string().nullable(),
+  varietyId: z.string().nullable(),
+  fromRow: z.number().int().nullable(),
+  toRow: z.number().int().nullable(),
+  trees: z.number().int().nullable(),
+  materialId: z.string().nullable(),
+  quantityMilli: z.number().int().nullable(),
+  unitId: z.string().nullable(),
+  machineId: z.string().nullable(),
+  seasonId: z.string().nullable(),
+  productId: z.string().nullable(),
+  value: z.number().int().nullable(),
+  unpriced: z.boolean(),
   description: z.string().nullable(),
   reason: z.string().nullable(),
-  treeCount: z.number().int().nullable(),
-  quantityMilli: z.number().int().nullable(),
-  unit: z.string().nullable(),
-  /** Value in qəpik, written later and optional; null = not written. */
-  value: z.number().int().nullable(),
-  createdByName: z.string().nullable(),
-  /** Writers may take it out of the journal; a tree loss is deleted in plantings (P:13562 `canDel`). */
-  canDelete: z.boolean(),
-  /** The kvartal of a tree loss, for «Kvartal/cərgə detalına keç» (P:13627). */
-  parcelId: z.string().nullable(),
-  /** A material loss taken from a kvartal's field material: that kvartal's name (P:13870 `matSrcStr`, AN-87). */
-  fromParcelName: z.string().nullable().default(null),
-  /** A manual record's typed description, the delete label «{category} · {title}» (P:13883). AN-110 (inferred). */
-  title: z.string().nullable().default(null),
-  /** The material a disposal moved, for the delete warning (P:13885 `matName`). AN-110 (inferred). */
-  materialName: z.string().nullable().default(null),
-});
+  lossReasonId: z.string().nullable(),
+  lossReasonSystemKey: z.string().nullable(),
+  taraTypeId: z.string().nullable(),
+}) satisfies z.ZodType<ApiSchemas['DamageJournalRowResponseDTO']>;
+
+/** `GET /v1/finance/damage-journal/summary`: one row per category × source (the chips, owner Q569 a). */
+export const damageSummarySchema = z.object({
+  category: writeOffCategorySchema,
+  source: damageSourceSchema,
+  count: z.number().int(),
+  valuedCount: z.number().int(),
+  valueTotal: z.number().int(),
+  trees: z.number().int(),
+}) satisfies z.ZodType<ApiSchemas['DamageJournalSummaryResponseDTO']>;
 
 /**
  * `GET /v1/parcels/{id}/field-materials` (AN-87 field state read, inferred): the kvartal's material «sahədə», one row per
@@ -226,33 +248,6 @@ export const writeOffPreviewSchema = z.object({
       }),
     )
     .nullable(),
-});
-
-/**
- * `GET /v1/finance/write-offs?farmId&category&q&from&to` (V8, P:1940-2012): the Ziyan journal. Stats, chip counts and
- * month sums are the server's. NOT IN BACKEND YET: AN-110, path and names (inferred), mocked in MSW.
- */
-export const writeOffJournalSchema = z.object({
-  stats: z.object({
-    value: z.number().int(),
-    valuedCount: z.number().int(),
-    rowCount: z.number().int(),
-    treeTotal: z.number().int(),
-    treeRowCount: z.number().int(),
-    manualCount: z.number().int(),
-    autoCount: z.number().int(),
-  }),
-  /** Every category with rows before the filters (the chip counts). */
-  categories: z.array(z.object({ category: writeOffCategorySchema, count: z.number().int() })),
-  months: z.array(
-    z.object({
-      month: z.string(),
-      rowCount: z.number().int(),
-      treeTotal: z.number().int(),
-      value: z.number().int(),
-      rows: z.array(writeOffRowSchema),
-    }),
-  ),
 });
 
 /**

@@ -28,7 +28,9 @@ import type {
   shipmentListSchema,
   shipmentStatusSchema,
   writeOffCategorySchema,
-  writeOffJournalSchema,
+  damageJournalRowSchema,
+  damageSourceSchema,
+  damageSummarySchema,
   writeOffPreviewSchema,
   manualWriteOffCategorySchema,
   paymentDirectionSchema,
@@ -149,8 +151,40 @@ export type OpeningBalanceCancel = ApiBody<'/v1/finance/opening-balances/{id}/ca
 export type CashCountPreview = z.infer<typeof cashCountPreviewSchema>;
 export type CashCount = z.infer<typeof cashCountSchema>;
 export type WriteOffCategory = z.infer<typeof writeOffCategorySchema>;
-export type WriteOffJournal = z.infer<typeof writeOffJournalSchema>;
-export type WriteOffRow = WriteOffJournal['months'][number]['rows'][number];
+export type DamageSource = z.infer<typeof damageSourceSchema>;
+export type DamageJournalRow = z.infer<typeof damageJournalRowSchema>;
+export type DamageSummaryRow = z.infer<typeof damageSummarySchema>;
+/** A Ziyan row as the journal shows it: the backend row with its ids named from the catalogues (D-j3). */
+export type WriteOffRow = {
+  id: string;
+  source: DamageSource;
+  category: WriteOffCategory;
+  businessDate: string;
+  /** «HH:MM» of the writing, for the rows written by hand or by a tara move. */
+  time: string | null;
+  /** The row's orchard when known (its kvartal's), for the texts with its term (owner Q147 b; AN-192). */
+  farmId: string | null;
+  /** What was lost and where («Qızıl əhmədi — Alma bağı · 4-cü kvartal · cərgə 60–62»). */
+  object: string;
+  /** The typed description, when it is not already the object. */
+  description: string | null;
+  reason: string | null;
+  treeCount: number | null;
+  quantityMilli: number | null;
+  unit: string | null;
+  /** Qəpik; null = not known. */
+  value: number | null;
+  /** Part of the value has no price yet. */
+  unpriced: boolean;
+  createdByName: string | null;
+  /** A record by hand only: the others are undone where they were written (J8-13). */
+  canDelete: boolean;
+  parcelId: string | null;
+  /** A material loss from a kvartal's field material: that kvartal's name (P:13870 `matSrcStr`, AN-87). */
+  fromParcelName: string | null;
+  /** A record's typed description, the delete label «{category} · {title}» (P:13883). */
+  title: string | null;
+};
 export type WriteOffPreview = z.infer<typeof writeOffPreviewSchema>;
 export type WriteOffPreviewRequest = {
   farmId: string;
@@ -162,21 +196,30 @@ export type WriteOffPreviewRequest = {
   quantityMilli?: number;
 };
 export type ManualWriteOffCategory = z.infer<typeof manualWriteOffCategorySchema>;
-export type WriteOffRequest = {
-  farmId: string;
-  businessDate: string;
-  category: ManualWriteOffCategory;
-  parcelId?: string;
-  description: string;
-  quantityMilli?: number;
-  unit?: string;
-  value?: number;
-  reason?: string;
-  materialId?: string;
-  fieldMaterial?: string;
-  machineId?: string;
-  clientUuid: string;
-};
+/**
+ * «+ Yeni qeyd»: a record by hand (`POST /v1/finance/damage-entries`), a store material (`POST /v1/stock-disposals`) or a
+ * kvartal's field material (pending `POST /v1/finance/write-offs`, BR-41, the body as before BW8j8).
+ */
+export type WriteOffRequest =
+  | { kind: 'entry'; body: ApiBody<'/v1/finance/damage-entries', 'post'> }
+  | { kind: 'disposal'; body: ApiBody<'/v1/stock-disposals', 'post'> }
+  | {
+      kind: 'field';
+      body: {
+        clientUuid: string;
+        farmId: string;
+        businessDate: string;
+        category: 'MATERIAL';
+        parcelId: string;
+        fieldMaterial: string;
+        description: string;
+        quantityMilli: number;
+        unit?: string;
+        value?: number;
+        reason: string;
+      };
+    };
+export type DamageCancel = ApiBody<'/v1/finance/damage-entries/{id}/cancel', 'post'>;
 export type WriteOffFilters = {
   category: WriteOffCategory | null;
   q: string;

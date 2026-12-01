@@ -120,6 +120,11 @@ export type ManualWriteOff = {
   /** A material row written by hand (an orphan field loss): the journal shows it as a manual record. */
   isManual?: boolean;
   machineId: string | null;
+  /** The unit of a record by hand by id (openapi `unitId`, BW8j8); older rows keep only the text. */
+  unitId?: string | null;
+  /** A tara move's row (Anbar › Tara): its journal source and type (openapi `TARA_LOSS`, `TARA_COUNT`). */
+  source?: 'TARA_LOSS' | 'TARA_COUNT';
+  taraTypeId?: string;
   /** The lot whose closing wrote this remainder row (R-42, P:12278); its reopening removes it. */
   lotId?: string;
   createdByName: string | null;

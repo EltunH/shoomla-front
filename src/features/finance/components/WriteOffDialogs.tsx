@@ -6,13 +6,17 @@ import { termVars, useTerm, useWriteErrorText } from '@/features/farm-scope';
 import { fromScaled, QEPIK_PER_MANAT, toScaled } from '@/features/field-work';
 import { ROUTES } from '@/shared/config/routes';
 import { formatDate, formatMoney } from '@/shared/lib/format';
+import { isApiError } from '@/shared/api';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, ConfirmDialog, Input, Modal, toast } from '@/shared/ui';
-import { useDeleteWriteOffMutation, useSetWriteOffValueMutation } from '../api/useFinanceMutations';
+import { Button, Callout, ConfirmDialog, Input, Modal, Textarea, toast } from '@/shared/ui';
+import { useCancelWriteOffMutation, useSetWriteOffValueMutation } from '../api/useFinanceMutations';
 import { FORM_INPUT } from '../formInput';
 import { writeOffQuantity } from '../records';
 import { isMoney } from '../schemas';
 import type { WriteOffRow } from '../types';
+
+/** The cancel reason's minimum (openapi `VoidFinanceRequestDTO.reason` 3 .. 200). */
+const MIN_REASON = 3;
 
 /**
  * «İtkinin ₼ dəyəri» (P:6703-6713, logic P:13708): a value written later on any Ziyan row; empty clears it. Out of maya
@@ -98,7 +102,7 @@ export function WriteOffDetailDialog({ row, onClose }: { row: WriteOffRow; onClo
   const { t } = useTranslation();
   const navigate = useNavigate();
   // The row's own orchard term, also under «Bütün bağlar» (owner Q147 b, AN-192).
-  const terms = termVars(useTerm(row.farmId));
+  const terms = termVars(useTerm(row.farmId ?? undefined));
   const quantity = writeOffQuantity(t, row);
   const lines: [string, string][] = [
     [
@@ -186,27 +190,53 @@ export function WriteOffDetailDialog({ row, onClose }: { row: WriteOffRow; onClo
   );
 }
 
-/** «Silinsin?» (P:6715-6730, logic P:13713-13719): the row leaves the journal, its copy stays in the audit. */
-export function WriteOffDeleteDialog({ row, onClose }: { row: WriteOffRow; onClose: () => void }) {
+/**
+ * «Silinsin?» (P:6715-6730, logic P:13713-13719): a record by hand leaves the journal with a reason
+ * (`POST /v1/finance/damage-entries/{id}/cancel {farmId, reason}`, no hard delete), its copy stays in the audit. Already
+ * void (409) and a closed period (423) say so.
+ */
+export function WriteOffDeleteDialog({
+  row,
+  farmId,
+  onClose,
+}: {
+  row: WriteOffRow;
+  /** The screen's orchard: the journal rows carry none (AN-192). */
+  farmId: string;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   const writeErrorText = useWriteErrorText();
-  const remove = useDeleteWriteOffMutation();
-  const quantity = writeOffQuantity(t, row);
+  const cancel = useCancelWriteOffMutation();
+  const [reason, setReason] = useState('');
+  const isComplete = reason.trim().length >= MIN_REASON;
   return (
     <ConfirmDialog
       open
       onOpenChange={(open) => !open && onClose()}
       title={t('finance.writeOffs.deleteTitle')}
       confirmLabel={t('finance.writeOffs.delete')}
-      isPending={remove.isPending}
+      isPending={cancel.isPending}
+      isBlocked={!isComplete}
       onConfirm={() =>
-        remove.mutateAsync(row.id, {
-          onSuccess: () => {
-            toast.success(t('finance.writeOffs.deleted'));
-            onClose();
+        isComplete &&
+        cancel.mutateAsync(
+          { id: row.id, farmId, reason: reason.trim() },
+          {
+            onSuccess: () => {
+              toast.success(t('finance.writeOffs.deleted'));
+              onClose();
+            },
+            onError: (error) => {
+              if (isApiError(error) && error.code === 'STALE_UPDATE') {
+                toast.error(t('finance.writeOffs.alreadyVoid'));
+                onClose();
+                return;
+              }
+              toast.error(writeErrorText(error));
+            },
           },
-          onError: (error) => toast.error(writeErrorText(error)),
-        })
+        )
       }
     >
       <p className="mb-2 text-control leading-[1.55] text-ink-2">
@@ -219,23 +249,14 @@ export function WriteOffDeleteDialog({ row, onClose }: { row: WriteOffRow; onClo
           components={{ b: <b /> }}
         />
       </p>
-      {/* A disposal really took the stock down; the journal delete does not give it back (P:13715). */}
-      {row.source === 'DISPOSAL' && (
-        <Callout tone="warning" className="mb-2 text-label">
-          {t('finance.writeOffs.deleteStockWarn', {
-            // P:13885: «{qty} {unit} {material} {anbardan | sahədən (kvartal)}» (gate G-3).
-            what: [
-              quantity,
-              row.materialName ?? row.object,
-              row.fromParcelName
-                ? t('finance.writeOffs.fromFieldShort', { parcel: row.fromParcelName })
-                : t('finance.writeOffForm.stockSource'),
-            ]
-              .filter(Boolean)
-              .join(' '),
-          })}
-        </Callout>
-      )}
+      <Textarea
+        rows={2}
+        value={reason}
+        onChange={(event) => setReason(event.target.value)}
+        aria-label={t('finance.writeOffs.cancelReason')}
+        placeholder={t('finance.writeOffs.cancelReasonPlaceholder')}
+        className="mb-2 rounded-control px-3 py-[10px] text-body"
+      />
       <p className="text-label leading-[1.55] text-muted">{t('finance.writeOffs.deleteAudit')}</p>
     </ConfirmDialog>
   );

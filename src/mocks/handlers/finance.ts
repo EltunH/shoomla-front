@@ -6,13 +6,12 @@ import type { Party } from '@/features/registry';
 import {
   cashbookKindOf,
   cashbookKindSchema,
-  manualWriteOffCategorySchema,
   writeOffCategorySchema,
   type CashbookRow,
   type InterFarmPair,
   type ShipmentFigures,
-  type WriteOffRow,
 } from '@/features/finance';
+import type { ApiSchemas } from '@/shared/api';
 import { env } from '@/shared/config/env';
 import {
   formatDate,
@@ -56,6 +55,7 @@ import { lineValue, materialOf } from '../materials';
 import { harvestDoneOn, SEASON_MAYA, VARIETIES, withCounts } from '../plantings';
 import { apiError, noCashGrant, noContent, ok, page, paged } from '../respond';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm, userFromRequest } from '../session';
+import { unitTexts } from '../units';
 import { cashUsersOf } from '../users';
 import { taraMoveBody, taraMoveRefusal, writeTaraMove } from './tara';
 
@@ -1081,12 +1081,69 @@ function interFarmPairs() {
   }
   return pairs.sort((x, y) => y.amount - x.amount);
 }
+type DamageSource = ApiSchemas['DamageSource'];
+type DamageCategory = ApiSchemas['DamageJournalCategory'];
 /**
- * AN-110 (prototype P:13552-13571): the Ziyan rows of a farm scope, newest first - tree losses (plantings), stock
- * disposals (materials); manual records come with 17p-2. Mock only: the figures below are the backend's job.
+ * (mock) One Ziyan row with the texts the export file writes (AN-115) and the ids `GET /v1/finance/damage-journal`
+ * answers (`damageRowDto`).
  */
-function writeOffRows(farmIds: string[]): (WriteOffRow & { createdAt: string })[] {
-  const trees = db.losses.flatMap((loss) => {
+type DamageRow = {
+  id: string;
+  farmId: string;
+  source: DamageSource;
+  category: DamageCategory;
+  businessDate: string;
+  createdAt: string;
+  object: string;
+  /** The typed description when it is not already the object (the export's «Təsvir»). */
+  description: string | null;
+  /** The text the row's description field carries on the wire (a record by hand, a field material's name). */
+  wireDescription: string | null;
+  reason: string | null;
+  /** The reason on the wire: a system loss reason's stored English name (BW8f). */
+  wireReason: string | null;
+  createdByName: string | null;
+  treeCount: number | null;
+  quantityMilli: number | null;
+  unit: string | null;
+  unitId: string | null;
+  value: number | null;
+  parcelId: string | null;
+  fromParcelName: string | null;
+  plantingId: string | null;
+  varietyId: string | null;
+  fromRow: number | null;
+  toRow: number | null;
+  materialId: string | null;
+  machineId: string | null;
+  taraTypeId: string | null;
+  lossReasonId: string | null;
+  lossReasonSystemKey: string | null;
+};
+
+const unitIdOf = (text: string | null) =>
+  text === null ? null : (db.units.find((unit) => unitTexts(unit).includes(text))?.id ?? null);
+
+/**
+ * AN-110 (prototype P:13552-13571): the Ziyan rows of a farm scope, newest first - tree losses (plantings), store
+ * disposals (materials), the records by hand, the tara losses and count shortfalls, a kvartal's field-material loss
+ * (pending BR-41, a disposal with no store material). Mock only: the figures below are the backend's job.
+ */
+function writeOffRows(farmIds: string[]): DamageRow[] {
+  const none = {
+    plantingId: null,
+    varietyId: null,
+    fromRow: null,
+    toRow: null,
+    materialId: null,
+    machineId: null,
+    taraTypeId: null,
+    lossReasonId: null,
+    lossReasonSystemKey: null,
+    fromParcelName: null,
+    unitId: null,
+  };
+  const trees = db.losses.flatMap((loss): DamageRow[] => {
     const planting = db.plantings.find((item) => item.id === loss.plantingId);
     const parcel = db.parcels.find((item) => item.id === planting?.parcelId);
     if (!planting || !parcel || !farmIds.includes(parcel.farmId)) return [];
@@ -1095,98 +1152,109 @@ function writeOffRows(farmIds: string[]): (WriteOffRow & { createdAt: string })[
       loss.fromRow === null
         ? ''
         : ` · cərgə ${String(loss.fromRow)}${loss.toRow !== null && loss.toRow > loss.fromRow ? `–${String(loss.toRow)}` : ''}`;
+    const system = db.lossReasons.find(
+      (item) => item.id === loss.lossReasonId && item.systemKey !== null,
+    );
     return [
       {
+        ...none,
         id: `tree-${loss.id}`,
         farmId: parcel.farmId,
-        source: 'TREE_LOSS' as const,
-        category: 'TREE_LOSS' as const,
+        source: 'TREE_LOSS',
+        category: 'TREE_LOSS',
         businessDate: loss.lossDate,
-        time: null,
+        createdAt: loss.createdAt,
         // The kvartal named like the picker and the prototype (P:13726, gate R2-1).
         object: `${variety} — ${blockText(parcel.id)}${rows}`,
         description: null,
+        wireDescription: null,
         reason: loss.reason || null,
+        wireReason: system ? system.name : loss.reason || null,
+        createdByName: null,
         treeCount: loss.qty,
         quantityMilli: null,
         unit: null,
         value: null,
-        createdByName: null,
-        canDelete: false,
         parcelId: parcel.id,
-        createdAt: loss.createdAt,
+        plantingId: planting.id,
+        varietyId: planting.varietyId,
+        fromRow: loss.fromRow,
+        toRow: loss.toRow,
+        lossReasonId: loss.lossReasonId ?? null,
+        lossReasonSystemKey: system?.systemKey ?? null,
       },
     ];
   });
-  // A material Ziyan record also wrote a disposal (`dsp-wo-…`): the record row stands for both.
+  // A field record's disposal (`dsp-wo-`) is not a second Ziyan row: the record row stands for both.
   const disposals = db.disposals
     .filter((item) => farmIds.includes(item.farmId) && !item.id.startsWith('dsp-wo-'))
-    .map((item) => ({
+    .map((item): DamageRow => ({
+      ...none,
       id: `disp-${item.id}`,
       farmId: item.farmId,
-      source: 'DISPOSAL' as const,
-      category: 'MATERIAL' as const,
+      source: 'DISPOSAL',
+      category: 'MATERIAL',
       businessDate: item.businessDate,
-      time: null,
+      createdAt: item.createdAt,
       object: item.materialName,
       description: null,
+      wireDescription: null,
       reason: item.reason || null,
+      wireReason: item.reason || null,
+      createdByName: null,
       treeCount: null,
       quantityMilli: item.quantityMilli,
       unit: item.unit,
       value: item.value ?? null,
-      createdByName: null,
-      canDelete: true,
       parcelId: null,
-      materialName: item.materialName,
-      createdAt: item.createdAt,
+      materialId: item.materialId,
     }));
   const manual = db.writeOffs
     .filter((item) => farmIds.includes(item.farmId))
-    .map((item) => {
+    .map((item): DamageRow => {
       const named =
         item.fieldMaterial ??
         materialOf(item.materialId ?? '')?.name ??
         MACHINES.find((machine) => machine.id === item.machineId)?.name ??
         null;
+      const source: DamageSource =
+        item.source ??
+        (item.fieldMaterial || (item.category === 'MATERIAL' && !item.isManual)
+          ? 'DISPOSAL'
+          : 'MANUAL');
       return {
+        ...none,
         id: item.id,
         farmId: item.farmId,
-        source:
-          item.category === 'MATERIAL' && !item.isManual
-            ? ('DISPOSAL' as const)
-            : ('MANUAL' as const),
+        source,
         category: item.category,
         businessDate: item.businessDate,
-        time: new Date(item.createdAt).toTimeString().slice(0, 5),
+        createdAt: item.createdAt,
         // A loss from the field names the kvartal block like the prototype (P:13870 «Tros — Alma bağı · 1-ci kvartal»).
         object:
           item.fieldMaterial && item.parcelId
             ? `${item.fieldMaterial} — ${blockText(item.parcelId)}`
             : `${named ?? item.description}${item.parcelId ? ` — ${blockText(item.parcelId)}` : ''}`,
         description: named && item.description !== named ? item.description : null,
+        wireDescription: source === 'MANUAL' ? item.description : (item.fieldMaterial ?? null),
         reason: item.reason,
+        wireReason: item.reason,
+        createdByName: item.createdByName,
         treeCount: null,
         quantityMilli: item.quantityMilli,
         unit: item.unit,
+        unitId: item.materialId ? null : (item.unitId ?? unitIdOf(item.unit)),
         value: item.value,
-        createdByName: item.createdByName,
-        canDelete: true,
         // Every manual row with a kvartal opens it from the detail (P:6631, P:13733, gate G-2).
         parcelId: item.parcelId,
-        title: item.description,
-        materialName: item.category === 'MATERIAL' ? named : null,
-        createdAt: item.createdAt,
+        fromParcelName: item.fieldMaterial && item.parcelId ? blockText(item.parcelId) : null,
+        materialId: item.category === 'MATERIAL' ? (item.materialId ?? null) : null,
+        machineId: item.machineId,
+        taraTypeId: item.taraTypeId ?? null,
       };
     });
-  // A value written later wins; a deleted row leaves the journal (its copy stays in the audit map).
+  // A value written later wins; a cancelled row leaves the journal (the audit keeps it).
   return [...trees, ...disposals, ...manual]
-    .map((row) => ({
-      title: null,
-      materialName: null,
-      ...row,
-      fromParcelName: row.source === 'DISPOSAL' ? fromFieldOf(row.id) : null,
-    }))
     .filter((row) => !db.writeOffDeleted.has(row.id))
     .map((row) => ({ ...row, value: db.writeOffValues.get(row.id) ?? row.value }))
     .sort(
@@ -1195,11 +1263,34 @@ function writeOffRows(farmIds: string[]): (WriteOffRow & { createdAt: string })[
     );
 }
 
-/** The kvartal block a manual material loss took from its field material (AN-87), else null. */
-function fromFieldOf(id: string) {
-  const item = db.writeOffs.find((entry) => entry.id === id);
-  return item?.fieldMaterial && item.parcelId ? blockText(item.parcelId) : null;
-}
+/** openapi `DamageJournalRowResponseDTO`: ids only, no names and no farm (AN-192). */
+const damageRowDto = (row: DamageRow): ApiSchemas['DamageJournalRowResponseDTO'] => ({
+  source: row.source,
+  category: row.category,
+  id: row.id,
+  businessDate: row.businessDate,
+  createdAt: row.createdAt,
+  writtenBy: row.createdByName,
+  parcelId: row.parcelId,
+  plantingId: row.plantingId,
+  varietyId: row.varietyId,
+  fromRow: row.fromRow,
+  toRow: row.toRow,
+  trees: row.treeCount,
+  materialId: row.materialId,
+  quantityMilli: row.quantityMilli,
+  unitId: row.unitId,
+  machineId: row.machineId,
+  seasonId: null,
+  productId: null,
+  value: row.value !== null && row.value > 0 ? row.value : null,
+  unpriced: row.source !== 'TREE_LOSS' && row.source !== 'MANUAL' && row.value === null,
+  description: row.wireDescription,
+  reason: row.wireReason,
+  lossReasonId: row.lossReasonId,
+  lossReasonSystemKey: row.lossReasonSystemKey,
+  taraTypeId: row.taraTypeId,
+});
 
 /** The Ziyan journal filters (chip, search, dates; P:13743-13759), shared by the journal and its export. */
 export function filterWriteOffs(
@@ -1231,20 +1322,61 @@ const writeOffPreviewBody = z.object({
   fieldMaterial: z.string().optional(),
   quantityMilli: z.number().int().optional(),
 });
-const writeOffBody = z.object({
+/** Pending BR-41: a Ziyan «Material» loss from a kvartal's field material (the body as before BW8j8). */
+const fieldWriteOffBody = z.object({
   farmId: z.string(),
   businessDate: z.string(),
-  category: manualWriteOffCategorySchema,
-  parcelId: z.string().optional(),
+  category: z.literal('MATERIAL'),
+  parcelId: z.string(),
   description: z.string(),
-  quantityMilli: z.number().int().min(1).optional(),
+  quantityMilli: z.number().int().min(1),
   unit: z.string().optional(),
   value: z.number().int().min(1).optional(),
-  reason: z.string().optional(),
-  materialId: z.string().optional(),
-  fieldMaterial: z.string().optional(),
-  machineId: z.string().optional(),
+  reason: z.string(),
+  fieldMaterial: z.string(),
   clientUuid: z.string(),
+});
+/** openapi `CreateDamageEntryRequestDTO` (the guard has refused any other key). */
+const damageEntryBody = z.object({
+  clientUuid: z.string(),
+  farmId: z.string(),
+  businessDate: z.string(),
+  category: z.enum(['PRODUCT', 'MACHINERY', 'INFRASTRUCTURE', 'OTHER']),
+  description: z.string(),
+  parcelId: z.string().nullable().optional(),
+  machineId: z.string().nullable().optional(),
+  quantityMilli: z.number().int().min(1).nullable().optional(),
+  unitId: z.string().nullable().optional(),
+  value: z.number().int().min(1).max(100_000_000_000).nullable().optional(),
+  reason: z.string().nullable().optional(),
+});
+/** openapi `CreateDisposalRequestDTO`. */
+const disposalBody = z.object({
+  clientUuid: z.string(),
+  farmId: z.string(),
+  materialId: z.string(),
+  quantityMilli: z.number().int().min(1),
+  businessDate: z.string(),
+  reason: z.string(),
+  valueOverride: z.number().int().min(0).max(100_000_000_000).optional(),
+});
+
+/** openapi `DamageEntryResponseDTO` of a stored record by hand. */
+const damageEntryDto = (item: (typeof db.writeOffs)[number]) => ({
+  id: item.id,
+  farmId: item.farmId,
+  businessDate: item.businessDate,
+  category: item.category,
+  description: item.description,
+  parcelId: item.parcelId,
+  machineId: item.machineId,
+  quantityMilli: item.quantityMilli,
+  unitId: item.unitId ?? unitIdOf(item.unit),
+  value: item.value,
+  reason: item.reason,
+  status: db.writeOffDeleted.has(item.id) ? 'VOID' : 'CONFIRMED',
+  voidReason: (db.writeOffDeleted.get(item.id) as { reason?: string } | undefined)?.reason ?? null,
+  createdAt: item.createdAt,
 });
 
 /** A kvartal's field material of one name and the FIFO take of `quantityMilli` with its value (P:13855-13857). */
@@ -1274,6 +1406,20 @@ function fieldTake(parcelId: string, name: string, quantityMilli: number) {
   };
 }
 const FIELD_UNITS = { PIECE: 'ədəd', METRE: 'metr', KG: 'kq', LITRE: 'litr', SET: 'dəst' } as const;
+
+/** openapi `DisposalResponseDTO` of a stored disposal (the money keys for a writer, who reads finance). */
+const disposalDto = (item: (typeof db.disposals)[number]) => ({
+  id: item.id,
+  farmId: item.farmId,
+  businessDate: item.businessDate,
+  materialId: item.materialId,
+  quantityMilli: item.quantityMilli,
+  reason: item.reason,
+  unpricedBatchCount: item.value === null ? 1 : 0,
+  ...(item.value === null ? {} : { derivedValue: item.value }),
+  valueOverride: null,
+  createdAt: item.createdAt,
+});
 
 /** A material's stock at the farm and the FIFO take of `quantityMilli` with its value (P:13668-13671). */
 function stockTake(farmId: string, materialId: string, quantityMilli: number) {
@@ -7015,49 +7161,61 @@ export const financeHandlers = [
     db.payments = db.payments.map((item) => (item.id === payment.id ? voided : item));
     return ok(paymentAnswer(voided));
   }),
-  // AN-110 (inferred path): the Ziyan journal with its stats, chip counts and month sums.
-  http.get(`${v1}/finance/write-offs`, async ({ request }) => {
+  // openapi: the Ziyan journal, newest first, a page of rows with ids (the chip, the window and the pending `q`, BR-66).
+  http.get(`${v1}/finance/damage-journal`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = heldFarmsOf(request);
     if (!scoped) return outOfScope();
-    const all = writeOffRows(scoped.map((farm) => farm.id));
-    const rows = filterWriteOffs(all, params(request));
-    const sum = (items: typeof rows, pick: (row: (typeof rows)[number]) => number | null) =>
-      items.reduce((total, row) => total + (pick(row) ?? 0), 0);
-    const treeRows = rows.filter((row) => row.source === 'TREE_LOSS');
-    const autoCount = rows.filter(
-      (row) => row.source === 'TREE_LOSS' || row.source === 'COUNT',
-    ).length;
-    const monthKeys = [...new Set(rows.map((row) => row.businessDate.slice(0, 7)))];
-    return ok({
-      stats: {
-        value: sum(rows, (row) => row.value),
-        valuedCount: rows.filter((row) => (row.value ?? 0) > 0).length,
-        rowCount: rows.length,
-        treeTotal: sum(treeRows, (row) => row.treeCount),
-        treeRowCount: treeRows.length,
-        manualCount: rows.length - autoCount,
-        autoCount,
-      },
-      categories: writeOffCategorySchema.options
-        .map((item) => ({
-          category: item,
-          count: all.filter((row) => row.category === item).length,
-        }))
-        .filter((item) => item.count > 0),
-      months: monthKeys.map((month) => {
-        const inMonth = rows.filter((row) => row.businessDate.startsWith(month));
-        return {
-          month,
-          rowCount: inMonth.length,
-          treeTotal: sum(inMonth, (row) => row.treeCount),
-          value: sum(inMonth, (row) => row.value),
-          // `createdAt` only orders the mock rows; the schema leaves it out.
-          rows: inMonth,
-        };
-      }),
-    });
+    const query = params(request);
+    const from = query.get('from') ?? '';
+    const to = query.get('to') ?? '';
+    if (from && to && from > to) return fieldError('to', '3.8.5-damage-window');
+    const rows = filterWriteOffs(writeOffRows(scoped.map((farm) => farm.id)), query);
+    return paged(rows.map(damageRowDto), request);
+  }),
+
+  // openapi: per category × source, the count, the valued rows, the values and the trees (the chips add these up).
+  http.get(`${v1}/finance/damage-journal/summary`, async ({ request }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const scoped = heldFarmsOf(request);
+    if (!scoped) return outOfScope();
+    const query = params(request);
+    const window = new URLSearchParams();
+    for (const key of ['from', 'to']) {
+      const value = query.get(key);
+      if (value) window.set(key, value);
+    }
+    const rows = filterWriteOffs(writeOffRows(scoped.map((farm) => farm.id)), window).map(
+      damageRowDto,
+    );
+    const groups = new Map<string, ApiSchemas['DamageJournalSummaryResponseDTO']>();
+    for (const row of rows) {
+      const key = `${row.category}|${row.source}`;
+      const group = groups.get(key) ?? {
+        category: row.category,
+        source: row.source,
+        count: 0,
+        valuedCount: 0,
+        valueTotal: 0,
+        trees: 0,
+      };
+      group.count += 1;
+      if (row.value !== null) {
+        group.valuedCount += 1;
+        group.valueTotal += row.value;
+      }
+      group.trees += row.trees ?? 0;
+      groups.set(key, group);
+    }
+    return ok(
+      [...groups.values()].sort(
+        (a, b) =>
+          writeOffCategorySchema.options.indexOf(a.category) -
+          writeOffCategorySchema.options.indexOf(b.category),
+      ),
+    );
   }),
 
   // AN-112 (inferred path): V6 «Göndərmələr» (P:12339-12371). Tab counts after the season; stats and paging after
@@ -7280,7 +7438,7 @@ export const financeHandlers = [
           id: `wo-${lot.id}-${String(Date.now())}`,
           farmId: lot.farmId,
           businessDate: todayIso(),
-          category: 'PRODUCE',
+          category: 'PRODUCT',
           parcelId: null,
           description: `Lot qalığı — ${lot.docNo} ${lot.product} (${text})`,
           quantityMilli: Math.round(card.remainingGram) || null,
@@ -7485,109 +7643,48 @@ export const financeHandlers = [
     return ok([...byName.values()]);
   }),
 
-  // AN-110 (inferred path): «+ Yeni qeyd» (P:13675-13690). MATERIAL moves stock to unusable (FIFO) and takes the
-  // FIFO value when none is typed; no money moves. R-52 on the day.
+  // Pending BR-41 (AN-87): a Ziyan «Material» loss from a kvartal's field material (FIFO, nothing moves in the store);
+  // its value from the field batches when none is typed; no money moves. R-52 on the day.
   http.post(`${v1}/finance/write-offs`, async ({ request }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
-    const body = writeOffBody.safeParse(await request.json());
+    const body = fieldWriteOffBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const { data } = body;
     const retry = db.writeOffs.find((item) => item.id === db.createdByClient.get(data.clientUuid));
     if (retry) return ok({ id: retry.id }, 201);
     if (!holdsFarm(request, data.farmId)) return outOfScope();
-    if (data.description.trim().length < 3) return fieldError('description');
+    if (data.reason.trim().length < 3) return fieldError('reason');
     if (data.businessDate > todayIso()) return fieldError('businessDate', '3.0.9-3');
-    const fromField = data.category === 'MATERIAL' && data.parcelId && data.fieldMaterial;
-    if (data.category === 'MATERIAL' && ((!data.materialId && !fromField) || !data.quantityMilli)) {
-      return fieldError('materialId');
-    }
-    if (
-      data.category === 'MACHINERY' &&
-      !MACHINES.some((item) => item.id === data.machineId && item.farmId === data.farmId)
-    ) {
-      return fieldError('machineId');
-    }
     if (isLocked(data.farmId, data.businessDate)) return locked([data.farmId], data.businessDate);
-    let value = data.value ?? null;
-    let unit = data.unit?.trim() || null;
-    // AN-87 loss from the field: the kvartal's field material goes down (FIFO), nothing moves in the stock.
-    if (fromField && data.parcelId && data.fieldMaterial && data.quantityMilli) {
-      const take = fieldTake(data.parcelId, data.fieldMaterial, data.quantityMilli);
-      if (take.isOver) {
-        return apiError(409, 'STOCK_INSUFFICIENT', 'Not enough in the field', {
-          details: { availableMilli: take.availableMilli },
-        });
-      }
-      for (const { id: batchId, quantityMilli } of take.takes) {
-        db.fieldMaterials = db.fieldMaterials.map((item) =>
-          item.id === batchId
-            ? { ...item, quantityMilli: item.quantityMilli - quantityMilli }
-            : item,
-        );
-      }
-      value ??= take.value;
-      unit = take.unit ? FIELD_UNITS[take.unit] : unit;
-    } else if (data.category === 'MATERIAL' && data.materialId && data.quantityMilli) {
-      const take = stockTake(data.farmId, data.materialId, data.quantityMilli);
-      if (take.isOver) {
-        return apiError(409, 'STOCK_INSUFFICIENT', 'Not enough in stock', {
-          details: { availableMilli: take.availableMilli },
-        });
-      }
-      for (const { batchId, quantityMilli } of take.takes) {
-        db.stockBatches = db.stockBatches.map((batch) =>
-          batch.id === batchId
-            ? {
-                ...batch,
-                inStockMilli: batch.inStockMilli - quantityMilli,
-                unusableMilli: batch.unusableMilli + quantityMilli,
-              }
-            : batch,
-        );
-      }
-      value ??= take.value;
-      unit = materialOf(data.materialId)?.unit ?? unit;
+    const take = fieldTake(data.parcelId, data.fieldMaterial, data.quantityMilli);
+    if (take.isOver) {
+      return apiError(409, 'STOCK_INSUFFICIENT', 'Not enough in the field', {
+        details: { availableMilli: take.availableMilli },
+      });
+    }
+    for (const { id: batchId, quantityMilli } of take.takes) {
+      db.fieldMaterials = db.fieldMaterials.map((item) =>
+        item.id === batchId ? { ...item, quantityMilli: item.quantityMilli - quantityMilli } : item,
+      );
     }
     const id = `wo-${String(db.writeOffs.length + 1)}`;
-    if (data.category === 'MATERIAL' && data.materialId && data.quantityMilli) {
-      const material = materialOf(data.materialId);
-      db.disposals = [
-        ...db.disposals,
-        {
-          id: `dsp-${id}`,
-          farmId: data.farmId,
-          materialId: data.materialId,
-          materialName: material?.name ?? '',
-          unit: material?.unit ?? '',
-          quantityMilli: data.quantityMilli,
-          reason: data.reason?.trim() || data.description.trim(),
-          businessDate: data.businessDate,
-          value,
-          createdAt: new Date().toISOString(),
-          // AN-166: a Ziyan line, its place «anbar», no unit price («—», P:13866).
-          origin: 'WRITE_OFF' as const,
-          parcelName: null,
-          unitPrice: null,
-        },
-      ];
-    }
     db.writeOffs = [
       ...db.writeOffs,
       {
         id,
         farmId: data.farmId,
         businessDate: data.businessDate,
-        category: data.category,
-        parcelId: data.parcelId ?? null,
+        category: 'MATERIAL',
+        parcelId: data.parcelId,
         description: data.description.trim(),
-        quantityMilli: data.quantityMilli ?? null,
-        unit,
-        value,
-        reason: data.reason?.trim() || null,
-        materialId: data.category === 'MATERIAL' && !fromField ? (data.materialId ?? null) : null,
-        fieldMaterial: fromField ? (data.fieldMaterial ?? null) : null,
-        machineId: data.category === 'MACHINERY' ? (data.machineId ?? null) : null,
+        quantityMilli: data.quantityMilli,
+        unit: take.unit ? FIELD_UNITS[take.unit] : (data.unit?.trim() ?? null),
+        value: data.value ?? take.value,
+        reason: data.reason.trim(),
+        materialId: null,
+        fieldMaterial: data.fieldMaterial,
+        machineId: null,
         createdByName: userFromRequest(request)?.name ?? null,
         createdAt: new Date().toISOString(),
       },
@@ -7596,14 +7693,147 @@ export const financeHandlers = [
     return ok({ id }, 201);
   }),
 
-  // AN-110 (inferred path): a value written later on any Ziyan row; null clears it (P:13708).
+  // openapi: a record by hand (Məhsul, Texnika, İnfrastruktur, Digər); a material is a disposal. No money moves.
+  http.post(`${v1}/finance/damage-entries`, async ({ request }) => {
+    const denied = await guard(request, WRITERS);
+    if (denied) return denied;
+    const body = damageEntryBody.safeParse(await request.json());
+    if (!body.success) {
+      return apiError(422, 'VALIDATION', z.prettifyError(body.error), {
+        details: { field: String(body.error.issues[0]?.path[0] ?? '') },
+      });
+    }
+    const { data } = body;
+    const retry = db.writeOffs.find((item) => item.id === db.createdByClient.get(data.clientUuid));
+    if (retry) return ok(damageEntryDto(retry), 201);
+    if (!holdsFarm(request, data.farmId)) return outOfScope();
+    if (data.description.trim().length < 3) return fieldError('description');
+    if (data.businessDate > todayIso()) return fieldError('businessDate', '3.0.9-3');
+    const isMachinery = data.category === 'MACHINERY';
+    if (
+      isMachinery
+        ? !MACHINES.some((item) => item.id === data.machineId && item.farmId === data.farmId)
+        : (data.machineId ?? null) !== null
+    ) {
+      return fieldError('machineId', '3.8.5-damage');
+    }
+    if (((data.quantityMilli ?? null) === null) !== ((data.unitId ?? null) === null)) {
+      return fieldError('unitId', '3.8.5-damage');
+    }
+    const unit = db.units.find((item) => item.id === data.unitId && item.active);
+    if (data.unitId && !unit) return fieldError('unitId', '3.10.5-fk');
+    const reason = data.reason?.trim() ?? null;
+    if (reason !== null && (reason.length < 3 || reason.length > 200)) return fieldError('reason');
+    if (isLocked(data.farmId, data.businessDate)) return locked([data.farmId], data.businessDate);
+    const entry = {
+      id: crypto.randomUUID(),
+      farmId: data.farmId,
+      businessDate: data.businessDate,
+      category: data.category,
+      parcelId: data.parcelId ?? null,
+      description: data.description.trim(),
+      quantityMilli: data.quantityMilli ?? null,
+      unit: unit ? unitTexts(unit)[1] : null,
+      unitId: unit?.id ?? null,
+      value: data.value ?? null,
+      reason,
+      materialId: null,
+      machineId: isMachinery ? (data.machineId ?? null) : null,
+      createdByName: userFromRequest(request)?.name ?? null,
+      createdAt: new Date().toISOString(),
+    };
+    db.writeOffs = [...db.writeOffs, entry];
+    db.createdByClient.set(data.clientUuid, entry.id);
+    return ok(damageEntryDto(entry), 201);
+  }),
+
+  // openapi: a record by hand leaves the journal with a reason; the audit keeps it whole (a settlement write, F09-1).
+  http.post(`${v1}/finance/damage-entries/:id/cancel`, async ({ request, params: path }) => {
+    const denied = await guard(request, WRITERS);
+    if (denied) return denied;
+    const body = z
+      .object({ farmId: z.string(), reason: z.string() })
+      .safeParse(await request.json());
+    if (!body.success) return fieldError('reason');
+    const entry = db.writeOffs.find(
+      (item) => item.id === path.id && item.farmId === body.data.farmId,
+    );
+    if (!entry || !holdsFarm(request, entry.farmId)) {
+      return apiError(404, 'NOT_FOUND', 'No such damage entry');
+    }
+    const reason = body.data.reason.trim();
+    if (reason.length < 3 || reason.length > 200) return fieldError('reason');
+    if (db.writeOffDeleted.has(entry.id)) {
+      return apiError(409, 'STALE_UPDATE', 'Already void');
+    }
+    if (isLocked(entry.farmId, entry.businessDate)) {
+      return locked([entry.farmId], entry.businessDate);
+    }
+    db.writeOffDeleted.set(entry.id, { ...entry, reason });
+    return ok(damageEntryDto(entry));
+  }),
+
+  // openapi: a store material made unusable, FIFO, with a reason; more than the store holds is 409. No money moves.
+  http.post(`${v1}/stock-disposals`, async ({ request }) => {
+    const denied = await guard(request, WRITERS);
+    if (denied) return denied;
+    const body = disposalBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { data } = body;
+    const retry = db.disposals.find((item) => item.id === db.createdByClient.get(data.clientUuid));
+    if (retry) return ok(disposalDto(retry), 201);
+    if (!holdsFarm(request, data.farmId)) return outOfScope();
+    const material = materialOf(data.materialId);
+    if (!material || material.farmId !== data.farmId) return fieldError('materialId');
+    if (data.reason.trim().length < 3) return fieldError('reason');
+    if (data.businessDate > todayIso()) return fieldError('businessDate', '3.0.9-3');
+    if (isLocked(data.farmId, data.businessDate)) return locked([data.farmId], data.businessDate);
+    const take = stockTake(data.farmId, data.materialId, data.quantityMilli);
+    if (take.isOver) {
+      return apiError(409, 'STOCK_INSUFFICIENT', 'Not enough in stock', {
+        details: { availableMilli: take.availableMilli },
+      });
+    }
+    for (const { batchId, quantityMilli } of take.takes) {
+      db.stockBatches = db.stockBatches.map((batch) =>
+        batch.id === batchId
+          ? {
+              ...batch,
+              inStockMilli: batch.inStockMilli - quantityMilli,
+              unusableMilli: batch.unusableMilli + quantityMilli,
+            }
+          : batch,
+      );
+    }
+    const disposal = {
+      id: `dsp-${crypto.randomUUID()}`,
+      farmId: data.farmId,
+      materialId: material.id,
+      materialName: material.name,
+      unit: material.unit,
+      quantityMilli: data.quantityMilli,
+      reason: data.reason.trim(),
+      businessDate: data.businessDate,
+      value: data.valueOverride ?? take.value,
+      createdAt: new Date().toISOString(),
+      // AN-166: a Ziyan line, its place «anbar», no unit price («—», P:13866).
+      origin: 'WRITE_OFF' as const,
+      parcelName: null,
+      unitPrice: null,
+    };
+    db.disposals = [...db.disposals, disposal];
+    db.createdByClient.set(data.clientUuid, disposal.id);
+    return ok(disposalDto(disposal), 201);
+  }),
+
+  // Pending BR-66 (AN-110): a value written later on any Ziyan row; null clears it (P:13708).
   http.put(`${v1}/finance/write-offs/:id/value`, async ({ request, params: path }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const scoped = heldFarmsOf(request);
     if (!scoped) return outOfScope();
     const body = z
-      .object({ value: z.number().int().min(1).nullable() })
+      .object({ value: z.number().int().min(1).max(100_000_000_000).nullable() })
       .safeParse(await request.json());
     if (!body.success) return fieldError('value');
     const id = String(path.id);
@@ -7612,24 +7842,6 @@ export const financeHandlers = [
     }
     if (body.data.value === null) db.writeOffValues.delete(id);
     else db.writeOffValues.set(id, body.data.value);
-    return noContent();
-  }),
-
-  // AN-110 (inferred path): a Ziyan row leaves the journal, its copy goes to the audit (P:13717); tree losses are
-  // deleted where they were written (plantings).
-  http.delete(`${v1}/finance/write-offs/:id`, async ({ request, params: path }) => {
-    const denied = await guard(request, WRITERS);
-    if (denied) return denied;
-    const scoped = heldFarmsOf(request);
-    if (!scoped) return outOfScope();
-    const row = writeOffRows(scoped.map((farm) => farm.id)).find((item) => item.id === path.id);
-    if (!row) return apiError(404, 'NOT_FOUND', 'No such Ziyan row');
-    if (!row.canDelete) {
-      return apiError(422, 'VALIDATION', 'A tree loss is deleted in plantings', {
-        rule: 'write-off-tree',
-      });
-    }
-    db.writeOffDeleted.set(row.id, row);
     return noContent();
   }),
 

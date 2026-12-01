@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import { TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,8 +14,8 @@ import {
 import { useParcelLabel, useProductName } from '@/features/land';
 import { useStockQuery } from '@/features/materials';
 import { todayIso, useActiveParcels } from '@/features/plantings';
-import { machineTypeName } from '@/features/registry';
-import { isApiError } from '@/shared/api';
+import { machineTypeName, readUnits, unitOption } from '@/features/registry';
+import { isApiError, isFieldRefusal } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
@@ -30,24 +31,32 @@ import {
   Select,
   toast,
 } from '@/shared/ui';
+import { financeKeys } from '../api/financeApi';
 import { useCreateWriteOffMutation } from '../api/useFinanceMutations';
 import { useFieldMaterialsQuery, useWriteOffPreviewQuery } from '../api/useFinanceQueries';
 import { FORM_INPUT } from '../formInput';
 import { isMoney, manualWriteOffCategorySchema } from '../schemas';
-import type { ManualWriteOffCategory } from '../types';
+import type { ManualWriteOffCategory, WriteOffRequest } from '../types';
 
 const CATEGORIES = manualWriteOffCategorySchema.options;
 const MIN_DESCRIPTION = 3;
+/** A loss always names its reason (owner 2026-11-30); the backend's minimum (openapi `reason` 3 .. 200). */
+const MIN_REASON = 3;
+/** The backend's cap of a damage value (`SUMMED_AMOUNT_MAX`, openapi `value` ≤ 100 000 000 000 qəpik). */
+const MAX_VALUE = 100_000_000_000;
+
+type Errors = Partial<Record<'date' | 'machine' | 'unit', string>>;
 // The card's controls are 14px (P:6634-6690), one step over the drawers' FORM_INPUT.
 const CONTROL = cn(FORM_INPUT, 'text-input');
 const NOTE = 'mb-3 rounded-[8px] border px-[11px] py-2 text-badge leading-normal';
 
 /**
  * «Ziyan qeydi» (F12, P:6627-6700, logic P:13633-13690): a loss written by hand. Material takes the stock to unusable
- * (FIFO, its value from the batch price unless typed), machinery names a machine of the registry, the rest only goes
- * into the journal; no money moves. Stock, FIFO value and the kvartal's recent works come from the backend preview
- * (AN-110, mocked). With a kvartal picked the material comes from that kvartal's field material instead (audit F2-02,
- * P:13821-13858, AN-87).
+ * (`POST /v1/stock-disposals`, FIFO, its value from the batch price unless typed), machinery names a machine of the
+ * registry, the rest only goes into the journal (`POST /v1/finance/damage-entries`, a quantity with a unit of the
+ * Reyestr); no money moves. Stock, FIFO value and the kvartal's recent works come from the pending preview (BR-08): a
+ * failed one shows none and the save goes (D-j1). With a kvartal picked the material comes from that kvartal's field
+ * material instead (audit F2-02, P:13821-13858, AN-87; pending BR-41). A loss always names its reason (owner 2026-11-30).
  */
 export function WriteOffRecordDialog({
   activeFarmId,
@@ -63,7 +72,7 @@ export function WriteOffRecordDialog({
   const save = useCreateWriteOffMutation();
   const [clientUuid] = useState(() => crypto.randomUUID());
   const [date, setDate] = useState(todayIso());
-  const [category, setCategory] = useState<ManualWriteOffCategory>('PRODUCE');
+  const [category, setCategory] = useState<ManualWriteOffCategory>('PRODUCT');
   const [farmId, setFarmId] = useState(activeFarmId);
   const [parcelId, setParcelId] = useState('');
   const [materialId, setMaterialId] = useState('');
@@ -71,8 +80,14 @@ export function WriteOffRecordDialog({
   const [description, setDescription] = useState('');
   const [quantity, setQuantity] = useState('');
   const [unit, setUnit] = useState('');
+  const [unitId, setUnitId] = useState('');
   const [value, setValue] = useState('');
   const [reason, setReason] = useState('');
+  const [errors, setErrors] = useState<Errors>({});
+  const units = useQuery({
+    queryKey: financeKeys.units(),
+    queryFn: ({ signal }) => readUnits(signal),
+  });
 
   // A picked material or machine filled the description (and the unit); dropping the pick drops them too.
   const clearPicked = () => {
@@ -137,9 +152,13 @@ export function WriteOffRecordDialog({
   const quantityMilli =
     quantityText !== '' && isQuantityValid ? toScaled(quantityText, MILLI) : undefined;
   const valueText = value.trim();
-  const isValueValid = valueText === '' || isMoney(valueText);
+  const isValueValid =
+    valueText === '' || (isMoney(valueText) && toScaled(valueText, QEPIK_PER_MANAT) <= MAX_VALUE);
   const typedValue =
     valueText !== '' && isValueValid ? toScaled(valueText, QEPIK_PER_MANAT) : undefined;
+  // A record by hand names the unit of its quantity from the Reyestr (openapi: both or neither, 3.8.5-damage).
+  const needsUnit = !isMaterial && (quantityMilli ?? 0) > 0 && unitId === '';
+  const unitOptions = (units.data ?? []).filter((item) => item.active || item.id === unitId);
 
   const { debounced, isCurrent } = useDebouncedBody({
     farmId,
@@ -150,59 +169,120 @@ export function WriteOffRecordDialog({
   });
   const preview = useWriteOffPreviewQuery(debounced);
   const isFresh = isFreshAnswer(preview, isCurrent);
-  const material = isMaterial && materialId ? preview.data?.material : null;
-  const recent = parcelId ? preview.data?.recentWorks : null;
+  // No preview (pending BR-08: a 404 or any failure) is no figure, and the save goes; the backend decides (D-j1).
+  const isPreviewMissing = isFresh && preview.isError;
+  const figures = preview.isError ? undefined : preview.data;
+  const material = isMaterial && materialId ? figures?.material : null;
+  const recent = parcelId ? figures?.recentWorks : null;
   const isOver = material?.isOver === true;
 
   const canSave =
     date !== '' &&
     description.trim().length >= MIN_DESCRIPTION &&
+    reason.trim().length >= MIN_REASON &&
     isQuantityValid &&
     isValueValid &&
-    (!isMaterial || (materialId !== '' && (quantityMilli ?? 0) > 0 && isFresh && !isOver)) &&
+    !needsUnit &&
+    (!isMaterial ||
+      (materialId !== '' &&
+        (quantityMilli ?? 0) > 0 &&
+        (isPreviewMissing || (isFresh && !isOver)))) &&
     (!isMachinery || machine !== undefined) &&
     !save.isPending;
+
+  const request = (): WriteOffRequest => {
+    const shared = {
+      clientUuid,
+      farmId,
+      businessDate: date,
+      reason: reason.trim(),
+    };
+    const amount = typedValue !== undefined && typedValue > 0 ? typedValue : undefined;
+    const quantity = quantityMilli !== undefined && quantityMilli > 0 ? quantityMilli : undefined;
+    if (category === 'MATERIAL' && isField) {
+      return {
+        kind: 'field',
+        body: {
+          ...shared,
+          category: 'MATERIAL',
+          parcelId,
+          fieldMaterial: materialId,
+          description: description.trim(),
+          quantityMilli: quantity ?? 0,
+          ...(unit.trim() ? { unit: unit.trim() } : {}),
+          ...(amount !== undefined ? { value: amount } : {}),
+        },
+      };
+    }
+    if (category === 'MATERIAL') {
+      return {
+        kind: 'disposal',
+        body: {
+          ...shared,
+          materialId,
+          quantityMilli: quantity ?? 0,
+          ...(amount !== undefined ? { valueOverride: amount } : {}),
+        },
+      };
+    }
+    return {
+      kind: 'entry',
+      body: {
+        ...shared,
+        category,
+        description: description.trim(),
+        ...(parcelId ? { parcelId } : {}),
+        ...(isMachinery ? { machineId } : {}),
+        ...(quantity !== undefined ? { quantityMilli: quantity, unitId } : {}),
+        ...(amount !== undefined ? { value: amount } : {}),
+      },
+    };
+  };
+
+  const handleError = (error: Error) => {
+    if (isApiError(error) && error.code === 'STOCK_INSUFFICIENT') {
+      toast.error(
+        t(isField ? 'finance.writeOffForm.fieldShort' : 'finance.writeOffForm.stockShort', terms),
+      );
+      return;
+    }
+    // A refusal that names a field shows under it (3.0.9-3 a future day, 3.8.5-damage the machine or the unit).
+    if (isFieldRefusal(error)) {
+      if (error.field === 'businessDate') {
+        setErrors({
+          date:
+            error.rule === '3.0.9-3'
+              ? t('finance.payment.errors.futureDate')
+              : t('validation.required'),
+        });
+        return;
+      }
+      if (error.field === 'machineId') {
+        setErrors({ machine: t('finance.writeOffForm.machineNeeded') });
+        return;
+      }
+      if (error.field === 'unitId' || error.field === 'quantityMilli') {
+        setErrors({ unit: t('finance.writeOffForm.unitNeeded') });
+        return;
+      }
+    }
+    toast.error(writeErrorText(error));
+  };
 
   // One request at a time (owner rule 2026-11-09): held from the click to the answer.
   const inFlight = useInFlight();
   const submit = () => {
     if (!canSave) return;
-    return save.mutateAsync(
-      {
-        farmId,
-        businessDate: date,
-        category,
-        description: description.trim(),
-        clientUuid,
-        ...(parcelId ? { parcelId } : {}),
-        ...(quantityMilli !== undefined && quantityMilli > 0 ? { quantityMilli } : {}),
-        ...(unit.trim() ? { unit: unit.trim() } : {}),
-        ...(typedValue !== undefined && typedValue > 0 ? { value: typedValue } : {}),
-        ...(reason.trim() ? { reason: reason.trim() } : {}),
-        ...(isMaterial ? (isField ? { fieldMaterial: materialId } : { materialId }) : {}),
-        ...(isMachinery ? { machineId } : {}),
+    setErrors({});
+    return save.mutateAsync(request(), {
+      onSuccess: () => {
+        toast.success(
+          t(isMaterial ? 'finance.writeOffForm.doneStock' : 'finance.writeOffForm.done'),
+        );
+        onClose();
       },
-      {
-        onSuccess: () => {
-          toast.success(
-            t(isMaterial ? 'finance.writeOffForm.doneStock' : 'finance.writeOffForm.done'),
-          );
-          onClose();
-        },
-        onError: (error) => {
-          if (isApiError(error) && error.code === 'STOCK_INSUFFICIENT') {
-            toast.error(
-              t(
-                isField ? 'finance.writeOffForm.fieldShort' : 'finance.writeOffForm.stockShort',
-                terms,
-              ),
-            );
-            return;
-          }
-          toast.error(writeErrorText(error));
-        },
-      },
-    );
+      onError: handleError,
+    });
   };
 
   return (
@@ -238,14 +318,17 @@ export function WriteOffRecordDialog({
       }
     >
       <div className="mb-3 grid grid-cols-2 gap-3">
-        <Field label={t('finance.writeOffForm.date')} size="compact" required>
+        <Field label={t('finance.writeOffForm.date')} size="compact" required error={errors.date}>
           {(control) => (
             <Input
               {...control}
               type="date"
               value={date}
               max={todayIso()}
-              onChange={(event) => setDate(event.target.value)}
+              onChange={(event) => {
+                setDate(event.target.value);
+                setErrors({});
+              }}
               className={CONTROL}
             />
           )}
@@ -411,7 +494,12 @@ export function WriteOffRecordDialog({
       )}
       {isMachinery && (
         <>
-          <Field label={t('finance.writeOffForm.machine')} size="compact" required>
+          <Field
+            label={t('finance.writeOffForm.machine')}
+            size="compact"
+            required
+            error={errors.machine}
+          >
             {(control) => (
               <Select
                 {...control}
@@ -419,6 +507,7 @@ export function WriteOffRecordDialog({
                 onChange={(event) => {
                   const next = machines.data?.find((item) => item.id === event.target.value);
                   setMachineId(event.target.value);
+                  setErrors({});
                   if (next) setDescription(`${next.name} — ${machineTypeName(next.type, t)}`);
                 }}
                 className={cn(CONTROL, 'mb-2')}
@@ -480,17 +569,40 @@ export function WriteOffRecordDialog({
             />
           )}
         </Field>
-        <Field label={t('finance.writeOffForm.unit')} size="compact">
-          {(control) => (
-            <Input
-              {...control}
-              value={unit}
-              onChange={(event) => setUnit(event.target.value)}
-              placeholder={t('finance.writeOffForm.unitPlaceholder')}
-              disabled={isMaterial && picked !== undefined}
-              className={CONTROL}
-            />
-          )}
+        <Field
+          label={t('finance.writeOffForm.unit')}
+          size="compact"
+          error={needsUnit ? t('finance.writeOffForm.unitNeeded') : errors.unit}
+        >
+          {(control) =>
+            isMaterial ? (
+              // A material's own unit (the store's or the field record's): shown, not picked.
+              <Input
+                {...control}
+                value={unit}
+                placeholder={t('finance.writeOffForm.unitPlaceholder')}
+                disabled
+                className={CONTROL}
+              />
+            ) : (
+              <Select
+                {...control}
+                value={unitId}
+                onChange={(event) => {
+                  setUnitId(event.target.value);
+                  setErrors({});
+                }}
+                className={CONTROL}
+              >
+                <option value="">{t('finance.writeOffForm.unitPick')}</option>
+                {unitOptions.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {unitOption(item, t)}
+                  </option>
+                ))}
+              </Select>
+            )
+          }
         </Field>
         <Field label={t('finance.writeOffForm.value')} size="compact">
           {(control) => (
@@ -521,17 +633,12 @@ export function WriteOffRecordDialog({
           })}
         </p>
       )}
-      {preview.isError && (isMaterial || parcelId !== '') && (
-        <Callout tone="danger" className="mb-2 text-label">
-          {writeErrorText(preview.error)}
-        </Callout>
-      )}
       {(!isQuantityValid || !isValueValid) && (
         <Callout tone="danger" className="mb-2 text-label">
           {t('finance.writeOffForm.numberInvalid')}
         </Callout>
       )}
-      <Field label={t('finance.writeOffForm.reason')} size="compact" showOptional>
+      <Field label={t('finance.writeOffForm.reason')} size="compact" required>
         {(control) => (
           <Input
             {...control}
