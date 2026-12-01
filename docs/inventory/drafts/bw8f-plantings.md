@@ -263,16 +263,16 @@ delete guard and archive, AN-39), BR-39 (live trees AN-13, row-trees AN-19, AN-2
 who / when / why, AN-134 season history, AN-141 windows and «ready N / M»), BR-42 (void reason, AN-38), BR-64 (maya
 carry AN-135, BW8j).
 
-Open, no BR yet: AN-31 (replant maximum), AN-36 remainder (moved count, see AN-293), AN-59 (Operator reference read
-of plantings, Q536), AN-137 («Rows not turned into requests», `BACKEND_REQUESTS.md:800-801`: atomicity needs the owner;
-Q529).
+Open, no BR at the draft: AN-31 (replant maximum), AN-36 remainder (moved count, see AN-293), AN-59 (Operator reference
+read of plantings, Q536), AN-137 («Rows not turned into requests», `BACKEND_REQUESTS.md:800-801`: atomicity needs the
+owner; Q529). Filed 2026-12-01 (gate BG3 G-27): `docs/backend/REQUESTS-2026-12.md` BR-39 «Plantings» part names
+AN-31 / AN-295 (`replant-check`), AN-19 (`row-trees`), AN-293, AN-294, AN-296 (Q529 c) and AN-59 (Q536 a).
 
 Covered by the backend, to close after the build: AN-33 (typed sort, BW8b3), AN-36 (move route), AN-37 (a typed reason
 joins the catalogue), AN-43 marks part (`harvestDone[]`, harvest-done / reopen), AN-44 (bearing year, Z-09 b), AN-32 NEW
 seedlings (taken on create, given back on delete; the stock read for the preview stays AN-26).
 
-Proposed (not filed; temporary ids, because the BW8e draft written at the same time may take the next AN numbers; the
-builder numbers them after AN-291 at commit):
+Filed in `docs/API_NEEDS.md:301-304` (proposed here at the draft; the BR is BR-39 of `REQUESTS-2026-12.md`, above):
 
 - **AN-293** - Planting `movedCount` (trees moved out) and `lostCount` without moves, or a `kind` on the loss total,
   so «−N itki» and «N köçürülüb» show apart as in the prototype (P:8993 per `schemas.ts:53`) (Q532, either choice).

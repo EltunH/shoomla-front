@@ -438,6 +438,16 @@ blocked?, stock?, balance?}` for task types, worker categories, varieties, mater
   `/parcels/groups`, `/parcels/variety-finder`, `/parcels/{id}/row-list`, `/parcels/{id}/rows/{n}`,
   `/parcels/{id}/timeline`; harvest windows per variety, «ready N / M», out-of-window count (AN-141); other land needs
   AN-24, 27-30, 34, 35, 41, 42, 127, 132, 134, 153, 180, 181, 190.
+  Plantings (BW8f, rule «frontend logic first» 2026-11-30): routes `GET /v1/plantings/{id}/losses/{lossId}/replant-check`
+  → `{freeTrees, maxTrees, blocked}`, the replant maximum before the save (AN-31, AN-295; you compute `free` on save,
+  `planting.service.ts:615-620`), and `GET /v1/plantings/{id}/row-trees`, the live trees of a planting on the typed rows
+  for the tree-loss dialog (AN-19); `movedCount` (trees moved out) and a `lostCount` without moves on the planting row
+  (AN-293, Q532 b; today `lostCount` adds moves, `planting.repo.ts:525-528`); `details.shortage` (seedlings missing) on
+  `409 STOCK_INSUFFICIENT` of a new planting (AN-294); per-range variety / date / age on `POST` / `PATCH /v1/plantings`
+  in one transaction (AN-296, Q529 c; today a range is `{fromRow, toRow, treesPerRow}`,
+  `create-planting-request.dto.ts:96-97`); the Operator and the Agronomist read `GET /v1/plantings` for the field-work
+  forms' planted varieties (AN-59, Q536 a; `PLANTINGS` NONE for both at the BW8f review, `rbac-matrix.ts:244`, `:287`;
+  at `cdf4568` not verified).
 - **BR-40 Row-group length left empty.** Now: `ParcelRowGroupDTO.lengthCm` required, min 1. Request: accept
   `lengthCm: null` and derive trees per row × tree gap on the server (AN-21). Done when: a group with only trees per
   row → 201 with the derived length.

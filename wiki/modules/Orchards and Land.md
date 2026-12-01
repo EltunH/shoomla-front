@@ -654,7 +654,9 @@ Related: [[Registry]], [[Plantings and Seasons]], [[Field Work]], [[Auth and She
 
 Owner Z-21.1 a: the wizard and the tenure edit offer all four kinds again (`TenureFields.tsx` `OFFERED`); «Subicarə»
 uses the İcarə form and badge colours, we are the sublessee and the fee is our cost (Q471 a, vault `3.04-tenure.md:59`),
-the counterparty label stays «Torpaq sahibi» (Q472 a; recommended b «İcarəyə verən»). The «SUBLEASE not offered» note
+the counterparty label was «Torpaq sahibi» (Q472 a); since OA1 (`4d68943`, owner Q472 b 2026-11-30) it reads
+«İcarəyə verən» (en «Lessor») on «Subicarə» only, the list stays the landowners (`TenureFields.tsx:55-56`; draft
+`docs/inventory/drafts/bw5-subicare.md` rows OA1-1, OA1-2). The «SUBLEASE not offered» note
 above (L-10) is superseded. Commit `23e173c`; tests `src/test/landSubicareBw5.test.tsx`.
 
 - BW8e1 (2026-11-20): the parcel list is one read per orchard without `status` (the backend has no filter), split by the row's `status` for the ledger, the archive and every picker; parcels and the farm card follow openapi (`ParcelResponseDTO`, `FarmResponseDTO`), the values the backend does not send yet (`rowLengthCm`, live trees, «Bağ», the tenure split, the detail extras) stay mock extras and read «—» without them (BR-39, owner Q494 a); `/farms/rollup`, `/parcels/groups`, the sort finder, the rows / row card and the timeline stay called (`pending`, BR-39), a 404 there leaves «—» or the card's error. Draft `docs/inventory/drafts/bw8e-land-tenure.md` «BW8e1 built».
