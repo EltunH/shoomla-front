@@ -204,6 +204,44 @@ const HOSTS: Host[] = [
       { label: /^Ödəyən/, farm: QUBA },
     ],
   },
+  // BG1b G-7: the salary dialog and the storage lot's «Alış» (prototype P:16172-16184, `_wOpt` on both pickers).
+  {
+    name: 'SalaryDialog',
+    open: async () => {
+      const { user } = openApp(`${MODULE_PATHS.finance}?tab=opex`);
+      await user.click(
+        await screen.findByRole('button', { name: t('finance.expenses.calculateSalary') }),
+      );
+      const host = await screen.findByRole('dialog');
+      // «Ödəyən» shows once the preview has the payout.
+      await within(host).findByRole('combobox', {
+        name: startsWith(t('finance.salary.executedBy')),
+      });
+      return { user, host };
+    },
+    pickers: [
+      { label: startsWith(t('finance.salary.assignedBy')), farm: QUBA },
+      { label: startsWith(t('finance.salary.executedBy')), farm: QUBA },
+    ],
+  },
+  {
+    name: 'StorageLotForm',
+    open: async () => {
+      const { user } = openApp(`${MODULE_PATHS.finance}?tab=storage-lots`);
+      await user.click(
+        await screen.findByRole('button', { name: t('finance.tabs.storage-lots.action') }),
+      );
+      const host = await screen.findByRole('dialog', { name: t('finance.lotForm.title') });
+      await user.click(
+        within(host).getByRole('button', { name: t('finance.lotForm.sourcePurchase') }),
+      );
+      return { user, host };
+    },
+    pickers: [
+      { label: startsWith(t('finance.lotForm.assignedBy')), farm: QUBA },
+      { label: startsWith(t('finance.lotForm.paidBy')), farm: QUBA },
+    ],
+  },
   {
     name: 'CompleteDialog',
     open: () => openComplete('sahib@shoomla.az'),

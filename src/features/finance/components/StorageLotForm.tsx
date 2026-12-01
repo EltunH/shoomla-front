@@ -12,7 +12,7 @@ import {
 } from '@/features/field-work';
 import { useProductsQuery } from '@/features/land';
 import { todayIso, useVarietiesQuery } from '@/features/plantings';
-import { usePartyPickerQuery } from '@/features/registry';
+import { useNewStaff, usePartyPickerQuery } from '@/features/registry';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
@@ -657,9 +657,12 @@ function PurchaseBlock(props: {
   const personOptions = people.map((person) => ({ value: person.id, label: person.name }));
   // «Ödəyən»: the farm's cash list, system users too (R-53, J1-18; BW8j7 override 3).
   const payerOptions = useCashPayerOptions(props.farmId);
+  // «+ Yeni işçi əlavə et… (tam forma)» in both person pickers (P:4312-4313, P:16172-16173 `_wOpt`; BG1b G-7).
+  const staff = useNewStaff();
   const figures = props.figures;
   return (
     <div className="rounded-card-sm border border-border bg-canvas px-[14px] py-3">
+      {staff.dialog}
       <div className="mb-[10px] text-compact font-bold text-ink">
         {t('finance.lotForm.purchaseTitle')}
       </div>
@@ -723,6 +726,7 @@ function PurchaseBlock(props: {
               placeholder={t('finance.payment.personPlaceholder')}
               emptyText={t('finance.payment.noPerson')}
               inputClassName="px-3 py-[10px]"
+              add={staff.add(props.farmId, props.onAssigned)}
             />
           )}
         </Field>
@@ -737,6 +741,7 @@ function PurchaseBlock(props: {
                 placeholder={t('finance.payment.personPlaceholder')}
                 emptyText={t('finance.payment.noPerson')}
                 inputClassName="px-3 py-[10px]"
+                add={staff.add(props.farmId, props.onPaid)}
               />
             )}
           </Field>

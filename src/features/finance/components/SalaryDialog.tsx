@@ -414,6 +414,8 @@ export function SalaryDialog({
                 onChange={setAssignedById}
                 placeholder={t('finance.salary.personSearch')}
                 emptyText={t('finance.salary.noMatch')}
+                // «+ Yeni işçi əlavə et… (tam forma)» (P:4092-4093, P:16183-16184; BG1b G-7).
+                add={staff.add(farmId, setAssignedById)}
               />
             )}
           </Field>
@@ -428,6 +430,7 @@ export function SalaryDialog({
                   onChange={setPaidById}
                   placeholder={t('finance.salary.personSearch')}
                   emptyText={t('finance.salary.noMatch')}
+                  add={staff.add(farmId, setPaidById)}
                 />
               )}
             </Field>
