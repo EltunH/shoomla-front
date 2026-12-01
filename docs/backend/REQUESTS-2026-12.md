@@ -271,7 +271,9 @@ null}]` (sent only when roles differ; `role` + scope stay for the common case); 
   `POST /v1/tara-moves/ships` / `sales` / `returns` are refused (422) when a deposit is typed (BW8h6).
 - **Request:** optional `depositQepik` (integer > 0) and `depositPersonId` (uuid; a person with kassa permission) on
   ships, sales (the form takes a deposit with a sale too, P:11777) and returns. In one transaction: the move and a kassa
-  entry (ship and sale: cash in, return: cash out; text «Tara depoziti — {docNo} · {party}»). A return over the party's open deposit, or a kassa that cannot pay it, → 422 with a
+  entry (ship and sale: cash in, return: cash out; text «Tara depoziti — {docNo} · {party}»; in
+  `GET /v1/accounts/cashbook` a row with `what: TARA_DEPOSIT`, `docNo` the TA- number, `description` the party, as the
+  frontend mock answers since BW8j1). A return over the party's open deposit, or a kassa that cannot pay it, → 422 with a
   rule. The open deposit per party is readable (a field on the party tara balance, or a read).
 - **Done when:** ship with 50 ₼ deposit → kassa +50; return of 60 ₼ against 50 open → 422; nothing written on a refusal.
 
@@ -458,11 +460,19 @@ blocked?, stock?, balance?}` for task types, worker categories, varieties, mater
 
 - **BR-61 Shipments.** The shipment list and its figures; on the card the N5 links, tara lines and lot lines (Y-09, AN-112, AN-171).
 - **BR-62 Summaries (rest).** `/balances/today` (AN-103); balances summary with aging and filters (AN-104); finance and
-  capex summaries (AN-94); inter-farm balances per pair (AN-102); kassa total across farms (AN-117); `hasOpening` per farm (AN-106).
+  capex summaries (AN-94); inter-farm balances per pair (AN-102, `GET /v1/inter-farm` called since BW8j1). No longer
+  needed (BW8j1): the kassa total across farms (AN-117, read from `GET /v1/dashboard/summary?farmId=all` `cash`, Q550
+  a) and `hasOpening` per farm (AN-106, read from `GET /v1/cash-operations?op=OPENING&status=CONFIRMED`).
 - **BR-63 Finance list filters.** `GET /v1/finance/events`: `q`, `channel`, `sort`, `group`, `state`, category by name
   across farms; rows with `paymentState` (PAID / OWED / PARTIAL / SETTLED / RETRO / VOID), `remainingQepik` and joined
   names (AN-93, Q558, Q559); detail names (AN-95); `GET /v1/accounts/cashbook?kind=` with per-kind counts and void ids
-  (AN-105, Q551); cash-operation void id and counterparty (AN-119); sales list filters (AN-121); receipt link (AN-169).
+  (AN-105, Q551 re-decided b: the chips send `kind` = SALE / EVENT / PURCHASE / TRANSFER / CASH_OP / OWNER_WITHDRAWAL /
+  PAYMENT_IN / PAYMENT_OUT) and `GET /v1/accounts/cashbook/summary?farmId&kind&q` `{amount, count}` of the live
+  receipts (the ÖD chips' strip); cash-operation void id and counterparty (AN-119); sales list filters (AN-121); receipt
+  link (AN-169). Cashbook rows (BW8j1, the frontend reads them when present): `status` + `voidReason` with a void
+  receipt kept struck (D-22), `partyName`, `assignedByName`, `executedByName`, `note`, `isDeposit` (a beh), `link`
+  (the record a targeted receipt covers), `farmId` on a `farmId=all` page (BR-05), and the ids next to `description`
+  (`partyId`, `categoryId`, people; AN-302: `description` joins stored names, so a system category reads in English).
 - **BR-64 Maya.** Overview farm × fruit (AN-123); `maya/explain` filters by type, search, category and grouping
   (AN-114, AN-124); archived-season list (AN-173); deferred / carried-in cost per variety, the Y-04 carry (AN-135); income summary farm totals (AN-100).
 - **BR-66 Ziyan.** Set the value later (AN-110); manual category MATERIAL (`DamageCategory` lacks it); damage list `q`; summary totals for cards and month rows (AN-306, Q569).
@@ -524,7 +534,7 @@ blocked?, stock?, balance?}` for task types, worker categories, varieties, mater
 - **BR-59 Own-harvest storage lot (N8).** `LotSource` own harvest; close and reopen (Sahib); remainder to Ziyan; expense `lotLinks` (AN-111).
 - **BR-60 Expense line links.** `FinEventLineDTO` object group (AN-120, AN-170), shipment links `gsLinks` (AN-112), lot links `lotLinks` (AN-111).
 - **BR-65 Other income.** `CreateFinEventRequestDTO.kind` INCOME («Xidmət / Digər gəlir», AN-97).
-- **BR-68 Cash count void.** `POST /v1/cash-counts/{id}/void {farmId, reason (≥ 3)}`, who / when kept, the kassa difference reversed in the same transaction (Q552).
+- **BR-68 Cash count void.** `POST /v1/cash-counts/{id}/void {farmId, reason (≥ 3)}`, who / when kept, the kassa difference reversed in the same transaction (Q552 re-decided b: the × stays on the count row and sends this since BW8j1; a surplus already spent 409 OVERDRAFT; on an archived farm refused like the count itself, F09-1).
 
 ## Reply table
 

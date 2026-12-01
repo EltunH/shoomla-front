@@ -2871,6 +2871,8 @@ slice-lar bu tövsiyələrlə qurulacaq.
   hər maliyyə oxucusunda olduğu yoxlanmayıb (BW8j qaralaması).
 - a) kart dashboard-un `cash` rəqəmini oxuyur; b) BR-62-yə qədər «—».
 - Tövsiyəm: a (eyni backend rəqəmi, bir əlavə oxuma; proqramda hələ dashboard oxuyucusu yoxdur). Built: hələ yox.
+- Built: a (BW8j1, 2026-12-01) — «Bütün bağlar»da kart `GET /v1/dashboard/summary?farmId=all` `cash` rəqəmini göstərir
+  (dashboard oxumaq hüququ hər maliyyə oxucusunda var: BE `rbac-matrix.ts` DASHBOARD READ_EXPORT); oxuma alınmasa «—».
 - Cavab:
 
 ### Q551 - Kassa kitabında növ çipləri
@@ -2880,6 +2882,8 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - a) çiplər AN-105-ə qədər bağlı, «tezliklə»; b) yüklənmiş 25 sətri `what` üzrə süzmək (onda «köhnə N» sayı yalan olar).
 - Tövsiyəm: a (b-də «köhnə N» sayı səhv olar). Built: hələ yox.
 - Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — növ çipləri canlıdır, `kind` göndərir (`pending`); BR-63.
+- Built: b (BW8j1, 2026-12-01) — çiplər canlıdır, `kind` göndərir (`pending` drift, BR-63); ÖD zolağı
+  `/accounts/cashbook/summary` oxuyur, 404 olanda «Cəmi alınan: —».
 - Cavab:
 
 ### Q552 - Kassa sayımının ləğvi
@@ -2889,6 +2893,8 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - a) BR-68-ə qədər sayım sətrində × yoxdur; b) × qalır, backend-in 404 cavabı xəta bildirişi kimi çıxır.
 - Tövsiyəm: a (b həmişə alınmayan düymədir). Built: hələ yox.
 - Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — sayımda × qalır, səbəb ilə; BR-68 (`POST /cash-counts/{id}/void`).
+- Built: b (BW8j1, 2026-12-01) — sayım sətrində × qalır, `POST /v1/cash-counts/{id}/void {farmId, reason}` göndərir
+  (`pending` drift, BR-68); real backend 404 qaytaranda xəta bildirişi çıxır.
 - Cavab:
 
 ### Q553 - Kassaya pulu kim gətirdi / kim götürdü (CASH_IN / CASH_OUT)
@@ -2897,6 +2903,8 @@ slice-lar bu tövsiyələrlə qurulacaq.
   (cmp-finance sətir 8, `:55`, R-55) (BW8j qaralaması).
 - a) tərəf seçicisi; tərəf olmayan ad `note`-a gedir; b) mətn həmişə `note`-a.
 - Tövsiyəm: a (backend `partyId` gözləyir; tərəf olmayan ad da `note`-da qalır). Built: hələ yox.
+- Built: a (BW8j1, 2026-12-01) — «Tərəf» bağın aktiv tərəflərindən seçilir (`partyId`), yanında «tərəf deyilsə, adını
+  qeydə yazın».
 - Cavab:
 
 ### Q554 - Köçürmədə «Borc münasibəti»
@@ -2907,6 +2915,8 @@ slice-lar bu tövsiyələrlə qurulacaq.
   xəta ilə rədd edir.
 - Tövsiyəm: a (b real köçürməni bağlayır). Built: hələ yox.
 - Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — «Borc münasibəti» açarı qalır (sizin Q51 a), `debt` göndərilir (`pending`); BR-62.
+- Built: b (BW8j1, 2026-12-01) — açar qalır, köçürmə `debt` göndərir (`pending` drift, BR-62a); real backend bu açarı
+  tanıyana qədər köçürməni 422 ilə rədd edir (BR-62a bunu yazır).
 - Cavab:
 
 ### Q555 - Alacaq / Verəcək süzgəcləri, sıralama və cəmlər
@@ -3428,4 +3438,31 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - Tövsiyəm: a (sizin Q544 b «forma olduğu kimi qalır» qərarınız bunu bağlayır); amma b-ni ciddi düşünün: tərəfsiz borcu
   heç kim ödəyə bilməz [Ehtimal]. Default: a.
 - Built: a (BW8h6, 2026-12-01; mock nisyəni təchizatçısız da yazır)
+- Cavab:
+
+## Maliyyə — kassa backend-də (BW8j1) — 2026-12-01
+
+### Q594 - Köçürmədə `debt` hər dəfə, yoxsa yalnız «Borc münasibəti» açıq olanda göndərilsin
+
+- Kontekst: Q554 b ilə açar qalır və köçürmə `debt` göndərir (BW8j1). Backend-in `CreateCashOperationRequestDTO`-sunda
+  `debt` yoxdur və tanımadığı açarı olan sorğunu bütünlüklə 422 ilə rədd edir (`BE:src/app.module.ts:119-124`, BR-62a).
+  İndi açar söndürülsə də `debt: false` gedir, yəni real backend-də heç bir köçürmə yazılmır; mock isə hamısını yazır.
+- a) indiki kimi: `debt` hər köçürmədə gedir (true / false); BR-62a gələnə qədər real backend-də köçürmə yoxdur;
+  b) `debt` yalnız açar açıq olanda gedir; açar söndürülmüş köçürmə bu gün də real backend-də yazılır (mock: açar yoxdursa
+  borc yoxdur).
+- Tövsiyəm: b (borcsuz köçürmə real backend-də işləyir, borclu köçürmə BR-62a-nı gözləyir; açar özü dəyişmir)
+  [Ehtimal]. Default: a (Q554 b necə yazılıb).
+- Built: a (BW8j1, 2026-12-01)
+- Cavab:
+
+### Q595 - Arxivlənmiş bağda kassa sayımının × ləğvi
+
+- Kontekst: arxivlənmiş bağ yalnız hesablaşma yazıları qəbul edir (owner 6a, BE `@AllowsArchivedFarm`); kassa sayımı
+  bunlardan deyil (`POST /v1/cash-counts`-da `@AllowsArchivedFarm` yoxdur, F09-1), ona görə proqram orada «Kassanı say»
+  göstərmir. Sayımın ləğvi (Q552 b, BR-68) backend-də hələ yoxdur.
+- a) sayımın × ləğvi sayımın özü kimi: arxivlənmiş bağda yoxdur; b) ləğv hesablaşma sayılır: arxivlənmiş bağda da var
+  (BR-68-ə `@AllowsArchivedFarm` əlavə olunmalıdır).
+- Tövsiyəm: a (sayım arxivdə yazılmırsa, onun ləğvi də yazı deyil; arxivdə köhnə sayım səhvi nadirdir) [Təxmin edirəm].
+  Default: a.
+- Built: a (BW8j1, 2026-12-01)
 - Cavab:

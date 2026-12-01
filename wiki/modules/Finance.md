@@ -583,3 +583,7 @@ see `finance.allFarmsNotice` (Q478 a; Q480 asks about the Manager); the period l
 the all-farm lock stays reachable from one farm («Bütün bağlara eyni»). Drawers take one `activeFarmId`; the
 cash-operation free mode and the `?? farms[0]` fallbacks are gone. The prototype writes under «Bütün bağlar»; the owner
 answer wins. Tests `src/test/financeAllFarmsBw7.test.tsx`.
+
+## Kassa on the backend contract (BW8j1, 2026-12-01)
+
+`GET /v1/accounts/cash` without a query (the cards name the farm from the session, a farm without a row «—»), the «Bütün bağlar» total from `GET /v1/dashboard/summary?farmId=all` `cash` (Q550 a), the cashbook as `CashbookLineResponseDTO` rows («{name} — {backend description} · {docNo}», chips live with pending `kind`, Q551 b), the opening offer from `GET /v1/cash-operations?op=OPENING`, payers and receivers from `/v1/employees?cashDirection` + `/v1/users/cash-persons` (a transfer's sender a system user only), `partyId` / `paidById` / `receivedById` bodies with `debt` kept (Q553 a, Q554 b), voids with `{farmId, reason}` and the count's pending void (Q552 b, BR-68); previews, the ÖD strip and inter-farm stay pending (a 404 «—»). Details: `docs/inventory/drafts/bw8j-finance-exports.md` «BW8j1 built».

@@ -1,6 +1,7 @@
 # BW8j - Finance (kassa, records, balances, payments, maya, sales, lots, salaries, Ziyan) and the exports move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20, docs only; nothing built, no app or prototype live run for this draft). Every `src/` line
+Status: draft (2026-11-20, docs only; no prototype live run for this draft). BW8j1 built 2026-12-01 (see «BW8j1
+built» under its table). Every `src/` line
 number was read on 2026-11-20 from the working tree while BW8c was being built in `src/` (`contractDrift.ts`,
 `finance/schemas.ts`, `finance/types.ts`, `finance/index.ts`, `LotLinks.tsx`, `MayaExplain.tsx`, `ShipmentLinks.tsx`
 uncommitted); grep again before editing. Opening balances (`/finance/opening-balances`) are BW8c2, the payer flags and
@@ -418,6 +419,59 @@ J4 .. J8 reuse; nothing in J1 .. J9 needs a later one).
 | J1-18 | the payer picker of the drawer                              | employees `GET /v1/employees?farmId=f1&active=true&cashDirection=OUT` + `GET /v1/users/cash-persons?farmId=f1&direction=OUT`, one list; a user picked → `paidById` = the user id                                     | Q512 a; Q63 b; BW8c Q-BW8c-6                               | J1-18 |
 | J1-19 | «Bağlar arası» section                                      | `/inter-farm` still called (#38 `pending`, BR-62); a 404 → section «—»                                                                                                                                               | Q494 a                                                     | J1-19 |
 | J1-20 | Viewer, Manager; «Bütün bağlar»                             | read only, no «+ Əməliyyat», no ×; under «Bütün bağlar» no writes (BW7)                                                                                                                                              | `rbac-matrix.ts:211`, `:335`; OQ-2 c                       | J1-20 |
+
+**BW8j1 built** (2026-12-01, against backend `main` `cdf4568`; rows J1-1 .. J1-20 built). Contract re-check against the
+draft's `82533ed` (the openapi before FX2, `ab3ae823~1`, compared path by path and schema by schema): no kassa path or
+DTO changed (`/accounts/cash`, `/accounts/cashbook`, `/cash-operations` (+ cancel), `/cash-counts`, `/users/cash-persons`,
+`/dashboard/summary`, `/payments/{id}/cancel`, `/employees`). BE code (`git diff 82533ed cdf4568 -- src/modules/finance`):
+the cash operation write and its cancel and every payment route carry `@AllowsArchivedFarm` (rule `F09-1`, review
+`bx1-c` §2.3), `POST /v1/cash-counts` does not; the app keeps FX3b's split (`canSettle` for operations, payments and their
+voids, `canWrite` for the count and now for the count's void, Q595). Read in the BE code and built: a second opening is
+422 rule `3.9.5-opening` (the drawer's toast keys on it, was `FN-h`); a count difference without a reason 422
+`3.9.5-count` (the mock's was `R-60`, reason minimum 5); a party only on CASH_IN / CASH_OUT, a cash out note < 3 → 422
+`3.9.5-cash`; R-26 names exactly `receivedById` on money in, `assignedById` + `paidById` on money out, nobody on an
+opening; **a transfer's sender is a system user only** (`assertNamed` `userOnly`, P `selKsO`): the drawer offers the
+users of the sending farm's cash list there (the draft did not have this). Owner decisions built: Q550 a, Q551
+re-decided b (chips live, `kind` sent, `pending` BR-63), Q552 re-decided b (× on a count, `POST /v1/cash-counts/{id}/void
+{farmId, reason}`, `pending` BR-68), Q553 a (party picker, a name that is no party in the note), Q554 re-decided b
+(switch kept, `debt` sent, `pending` BR-62a; Q594 asks whether to send it only when on). Deviations from the rows: J1-5
+and J1-10 follow the re-decided answers (chips live; the count's ×); J1-7 a payment row is named by its direction as the
+backend names it (`cashbook-kind-label.constant.ts`: «Ödəniş alındı» / «Borc ödənildi»), not by PARTY / WAGE / EMPLOYEE,
+and a count by its result («Kassa sayımı — uyğun / artıq çıxdı / əskik çıxdı»); the row text is «{name} — {backend
+description} · {docNo}», so «sayılan X» and the arrow of a transfer are gone (not in the DTO); J1-16 the save's 409
+HARD_CAP_RETRO has its own text (`finance.cashOp.hardCapRetro`) next to OVERDRAFT's, both at the amount; J1-17 without a
+preview the reason field stays open and the backend's 422 on `reason` is the field's error; a login that is also a listed
+employee is offered once (as the employee). Kept as the mock's pending extras on a cashbook row (BR-63 text extended):
+`status` / `voidReason` (a void receipt stays struck, D-22), `partyName`, `assignedByName`, `executedByName`, `note`,
+`link`, `isDeposit`, `farmId` under «Bütün bağlar» (BR-05); the movement detail shows them when present. The tara deposit
+rows (`what: TARA_DEPOSIT`, BR-50 text extended) and the purchase beh `ÖD-` rows (BR-73) reach the new shape (live run:
+«Tara depoziti — Bakı Marketləri ASC · TA-035», «Borc ödənildi — AgroKimya MMC · … · Beh — alış avansı · ÖD-005»).
+Tests `src/test/contractBW8j1.test.tsx` (23: the 20 rows, J1-9's 409, J1-20 per role and «Bütün bağlar»); first run on
+the old code 19 of 23 red (the four that held: J1-9 409, J1-20 × 3, today's behaviour). J1-16's HARD_CAP_RETRO check was
+added after the build; seen red on a temporary copy of the drawer that showed the OVERDRAFT text for it, then green with
+the file restored. After the red run three test inputs changed, no row intent: label regexes escaped («Məbləğ (₼)»), J1-14
+compares the senders with the mock's cash list (a user with the grant, Elşən Quliyev's login, is in it), J1-15 re-renders
+after voiding the seed opening (the read is cached per screen). Drift (8
+J1 entries + 1 new): removed #2 `GET /v1/accounts/cash` `farmId` (query) and #42 `POST /v1/cash-operations`
+`executedById` (body) — deleted first, the guard refused them: `financeKassaRest` 7 and `registryStaffRsxReaders` 2 red
+on #2, `finance.test` «bağlararası» red on #42 («Validation failed»); re-tagged `pending` #3 `kind` (query, BR-63), #41
+`debt` (body, BR-62a), and the routes #4 cashbook summary (BR-63), #38 inter-farm (BR-62), #40 count preview, #43
+cash-operation preview (BR-08) — route entries cannot go red (the guard passes routes); added `pending` route `POST
+/v1/cash-counts/{id}/void` (BR-68). Flipped tests (same intent): `finance.test` (kassa cards / total from the dashboard
+read, count toast with the difference, the count row text, the mock rules' codes `3.9.5-count` / `3.9.5-opening`, the
+count's own void, the cashbook DTO row of the «older» test, row texts, transfer senders `u-owner`, void bodies `{farmId,
+reason}`, `cash()` as an array), `materialsTaraDepositBw3b` (deposit rows as DTO rows; «no void of its own» now
+`cashbookVoidOf` null), `registryStaffRsxReaders` RSX-2 (the cash list adds the users; a transfer's list is users only, so
+the check runs on CASH_OUT), `registryStaffRs1Gaps` (the payer list is its own read: `findAllByRole`),
+`financeRequestButtons` RB-37 (transfer sender `Elçin Şəfa`), `contractBW8c4` C4-2 (its `/employees` stub honours
+`cashDirection` like the backend; the receiver list adds the users with the grant, Q512 a), `apiContractBw8a` C-13 (the all-farms read is the cashbook
+now: `/accounts/cash` has no query), `e2e/finance.spec.ts` (the receipt text). Mock: `/accounts/cash` an array of the
+held farms; the cashbook builds `CashbookLineResponseDTO` (+ extras), `q` 2 .. 100 searches the backend's row names
+too; new `GET /v1/cash-operations`, `GET /v1/dashboard/summary`, `GET /v1/users/cash-persons`, `POST
+/v1/cash-counts/{id}/void`; `/employees` reads `active` and `cashDirection`; the cash operation POST reads the openapi
+body (+ `debt`) with the BE checks above and R-53 (403 for a person without the grant, `cashUsersOf`); the voids need
+`{farmId, reason 3 .. 200}` (another farm 404). Live run `scripts/parity/s3-bw/bw8j1-app.mjs` at 1280 and 390
+(`out/bw8j1-app-*.txt`): every step ran, no answer >= 400, no console error, no overflow.
 
 ### BW8j2 - Alacaq / Verəcək, «Bu gün», party detail, payments (19 rows; drift #5 .. #7, #70, #71)
 
