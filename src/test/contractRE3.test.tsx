@@ -278,6 +278,8 @@ describe('RE3 the new role elsewhere (RE3-10 .. RE3-13)', () => {
     const { user } = await openUsers();
     await user.click(screen.getByRole('button', { name: 'Yeni istifadəçi' }));
     const dialog = await screen.findByRole('dialog', { name: 'Yeni istifadəçi' });
+    // No orchard on open (BG1b G-19, Q354 b): «Bütün bağlar» gives the one role select.
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Bütün bağlar' }));
     await waitFor(() => expect(roleOptions(dialog)).toContain('QA Rol'));
     expect(roleOptions(dialog).slice(1)).toEqual([...SYSTEM_LABELS, 'QA Rol', 'Sahib']);
   });
@@ -366,6 +368,7 @@ describe('RE3 «Rolu sil» (RE3-14 .. RE3-19)', () => {
     expect(roleMatrixOf('f2').some((row) => row.role === role.id)).toBe(false);
     await user.click(screen.getByRole('button', { name: 'Yeni istifadəçi' }));
     const form = await screen.findByRole('dialog', { name: 'Yeni istifadəçi' });
+    await user.click(within(form).getByRole('checkbox', { name: 'Bütün bağlar' }));
     expect(roleOptions(form)).not.toContain('QA Rol');
     expect(customRoleAudit).toEqual([
       { action: 'created', name: 'QA Rol' },

@@ -116,7 +116,7 @@ function view(user: MockUser) {
     periodLockDelegate: meta.periodLockDelegate,
     status: statusOf(meta),
     lockedUntil: meta.lockedUntil,
-    lastLoginAt: null,
+    lastLoginAt: meta.lastLoginAt,
     inviteSentAt: meta.inviteSentAt,
     ...(allFarms ? {} : { farmIds: user.farmIds }),
     ...(user.farmRoles ? { farmRoles: user.farmRoles } : {}),
@@ -355,6 +355,7 @@ export const usersHandlers = [
       periodLockDelegate: false,
       cash: {},
       inviteSentAt: now,
+      lastLoginAt: null,
       createdAt: now,
       updatedAt: now,
     };

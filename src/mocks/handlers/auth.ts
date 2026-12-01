@@ -48,6 +48,7 @@ export const authHandlers = [
         details: { roles: roles.map((role) => ({ role, name: customRoleName(role) })) },
       });
     }
+    meta.lastLoginAt = new Date().toISOString();
     return ok(issueSession(user.id));
   }),
 

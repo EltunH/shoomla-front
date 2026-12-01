@@ -208,7 +208,8 @@
         "revoked": "{{name}} — period-lock delegation taken away",
         "ask": "{{name}} — take away the period-lock delegation?",
         "askText": "After this the person cannot change the period lock.",
-        "confirm": "Take it away"
+        "confirm": "Take it away",
+        "inactive": "A deactivated person is not given the period-lock delegation."
       },
       "summary": {
         "owner": "Owner — everywhere",
@@ -436,6 +437,7 @@
         "role": "Role",
         "scope": "Orchard scope",
         "status": "Status",
+        "lastLogin": "Last sign-in",
         "kassa": "Cash permission",
         "employee": "Staff record"
       },

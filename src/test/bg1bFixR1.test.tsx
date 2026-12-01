@@ -1,14 +1,16 @@
 // Group gate BG1b round 1 fixes (report docs/inventory/gates/bg1b-registry-people.md) and BG2 G-7 / G-8
 // (docs/inventory/gates/bg2-auth-shell-settings.md). One describe per finding; each test was seen red on the code
 // before its fix.
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { delay, http } from 'msw';
 import { onTestFinished } from 'vitest';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
-import { FARM_SETTINGS, FARMS, USERS } from '@/mocks/fixtures';
+import { FARM_SETTINGS, FARMS, MOCK_PASSWORD, USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
+import { ACCOUNTS } from '@/mocks/users';
 import { env } from '@/shared/config/env';
+import { formatDateTime } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
@@ -133,5 +135,113 @@ describe('G-41 / BG2 G-7: the salary start month on an archived farm', () => {
       [422, 'F09-1'],
     ]);
     expect(FARM_SETTINGS.f2?.salaryStart).toBeNull();
+  });
+});
+
+async function openUsers() {
+  useFarmScopeStore.setState({ selection: 'f1' });
+  signInAs('sahib@shoomla.az');
+  const app = renderApp('/registry/users');
+  const table = await screen.findByRole('table', { name: 'İstifadəçilər' });
+  await waitFor(() => expect(within(table).getByText('Leyla Məmmədova')).toBeTruthy());
+  return { ...app, table };
+}
+/** The JSON bodies of the app's requests by method and path. */
+function recordBodies(method: string, path: string) {
+  const bodies: Record<string, unknown>[] = [];
+  const on = ({ request }: { request: Request }) => {
+    if (request.method === method && new URL(request.url).pathname === path)
+      void request
+        .clone()
+        .json()
+        .then((body: Record<string, unknown>) => bodies.push(body));
+  };
+  server.events.on('request:start', on);
+  onTestFinished(() => {
+    server.events.removeListener('request:start', on);
+  });
+  return bodies;
+}
+const userRow = (table: HTMLElement, name: string) =>
+  within(table)
+    .getAllByRole('row')
+    .find((tr) => tr.querySelector('td p')?.textContent === name) as HTMLElement;
+
+describe('G-19: «Yeni istifadəçi» starts with no orchard (Q354 b)', () => {
+  test('nothing ticked, no role yet; saved only with an orchard and its role', async () => {
+    const { user } = await openUsers();
+    const posts = recordBodies('POST', '/v1/users');
+    await user.click(screen.getByRole('button', { name: 'Yeni istifadəçi' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Yeni istifadəçi' });
+    const save = within(dialog).getByRole('button', { name: 'Əlavə et' });
+    expect(
+      within(dialog)
+        .getAllByRole<HTMLInputElement>('checkbox')
+        .filter((box) => box.checked)
+        .map((box) => box.labels?.[0]?.textContent),
+    ).toEqual([]);
+    expect(within(dialog).queryByLabelText(/^Rol/)).toBeNull();
+    await user.type(within(dialog).getByLabelText(/^Ad Soyad/), 'Qala Bəyli');
+    await user.type(within(dialog).getByLabelText(/^E-poçt/), 'qala@shoomla.az');
+    expect(save.hasAttribute('disabled')).toBe(true);
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Quba Bağı' }));
+    expect(save.hasAttribute('disabled')).toBe(true);
+    await user.selectOptions(
+      within(dialog).getByLabelText(/Quba Bağı/, { selector: 'select' }),
+      'VIEWER',
+    );
+    expect(save.hasAttribute('disabled')).toBe(false);
+    await user.click(save);
+    await waitFor(() => expect(posts).toHaveLength(1));
+    expect(posts[0]).toMatchObject({ role: 'VIEWER', scope: { allFarms: false, farmIds: ['f1'] } });
+  });
+
+  test('«Bütün bağlar» ticked by hand gives the one role select', async () => {
+    const { user } = await openUsers();
+    await user.click(screen.getByRole('button', { name: 'Yeni istifadəçi' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Yeni istifadəçi' });
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Bütün bağlar' }));
+    expect(within(dialog).getByLabelText<HTMLSelectElement>(/^Rol/).value).toBe('');
+  });
+});
+
+describe('G-20: «Son giriş» on the desktop users table (Q355 b)', () => {
+  test('the column after «Status»; the date and time, «—» when never signed in', async () => {
+    const { table } = await openUsers();
+    const heads = within(table)
+      .getAllByRole('columnheader')
+      .map((th) => th.textContent);
+    expect(heads.slice(3, 5)).toEqual(['Status', 'Son giriş']);
+    const cell = (name: string) =>
+      within(userRow(table, name)).getAllByRole('cell')[4]?.textContent;
+    expect(cell('Leyla Məmmədova')).toBe(formatDateTime(ACCOUNTS['u-acc']!.lastLoginAt!));
+    expect(cell('Aysel Quliyeva')).toBe('—');
+  });
+
+  test('the mock writes it at sign-in', async () => {
+    expect(ACCOUNTS['u-view']?.lastLoginAt).toBeNull();
+    const response = await fetch(`${v1}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'baxis@shoomla.az', password: MOCK_PASSWORD }),
+    });
+    expect(response.status).toBe(200);
+    expect(ACCOUNTS['u-view']?.lastLoginAt).toMatch(/^\d{4}-\d\d-\d\dT/);
+  });
+});
+
+describe('G-21: the lock delegation for a deactivated user', () => {
+  test('the refusal says why, not «Xəta baş verdi. Yenidən cəhd edin.»', async () => {
+    const { table, user } = await openUsers();
+    await user.click(
+      within(userRow(table, 'Səbuhi Nəsirov')).getByRole('button', {
+        name: 'Kassa icazəsi — kim pul verə / qəbul edə bilər',
+      }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: 'Kassa icazəsi' });
+    await user.click(within(dialog).getByRole('switch', { name: 'Dövr kilidini idarə edir' }));
+    expect(await screen.findByText(t('registry.kassa.lock.inactive'))).toBeTruthy();
+    expect(screen.queryByText(t('common.errors.generic'))).toBeNull();
+    expect(ACCOUNTS['u-sebuhi']?.periodLockDelegate).toBe(false);
   });
 });

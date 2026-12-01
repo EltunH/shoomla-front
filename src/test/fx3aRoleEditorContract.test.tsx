@@ -219,6 +219,8 @@ describe('FX3a organisation shape: the matrix (FX3a-1 .. FX3a-3)', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Yeni istifadəçi' }));
     const form = await screen.findByRole('dialog', { name: 'Yeni istifadəçi' });
+    // No orchard on open (BG1b G-19, Q354 b): «Bütün bağlar» gives the one role select.
+    await user.click(within(form).getByRole('checkbox', { name: 'Bütün bağlar' }));
     await waitFor(() =>
       expect(
         [...within(form).getByLabelText<HTMLSelectElement>(/^Rol/).options].map(

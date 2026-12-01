@@ -208,7 +208,8 @@
         "revoked": "{{name}} — dövr kilidi həvaləsi alındı",
         "ask": "{{name}} — dövr kilidi həvaləsi alınsın?",
         "askText": "Bundan sonra bu şəxs dövr kilidini dəyişə bilməz.",
-        "confirm": "Həvaləni al"
+        "confirm": "Həvaləni al",
+        "inactive": "Deaktiv şəxsə dövr kilidi həvaləsi verilmir."
       },
       "summary": {
         "owner": "Sahib — hər yerdə",
@@ -436,6 +437,7 @@
         "role": "Rol",
         "scope": "Bağ əhatəsi",
         "status": "Status",
+        "lastLogin": "Son giriş",
         "kassa": "Kassa icazəsi",
         "employee": "İşçi qeydi"
       },

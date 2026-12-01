@@ -6,6 +6,7 @@ import { useCurrentUser } from '@/features/auth';
 import { useSelectedFarm } from '@/features/farm-scope';
 import { ROUTES } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
+import { formatDateTime } from '@/shared/lib/format';
 import {
   Button,
   Card,
@@ -118,6 +119,10 @@ export function UsersView() {
             <Th className={TH}>{t('registry.users.columns.role')}</Th>
             <Th className={TH}>{t('registry.users.columns.scope')}</Th>
             <Th className={TH}>{t('registry.users.columns.status')}</Th>
+            {/* «Son giriş» (owner Q355 b; vault 3.02-users.md:39, :120): desktop only. */}
+            <Th className={cn(TH, 'hidden md:table-cell')}>
+              {t('registry.users.columns.lastLogin')}
+            </Th>
             <Th className={TH}>{t('registry.users.columns.kassa')}</Th>
             <Th className={TH}>{t('registry.users.columns.employee')}</Th>
             <Th className={cn(TH, 'relative')}>
@@ -154,6 +159,14 @@ export function UsersView() {
                 <Td className={TD}>{scopeText(row)}</Td>
                 <Td className={TD}>
                   <UserStatusCell row={row} isOwn={isOwn} />
+                </Td>
+                <Td
+                  className={cn(
+                    TD,
+                    'hidden whitespace-nowrap text-compact text-muted md:table-cell',
+                  )}
+                >
+                  {row.lastLoginAt ? formatDateTime(row.lastLoginAt) : '—'}
                 </Td>
                 <Td className={TD}>
                   <UserKassaCell row={row} />

@@ -78,6 +78,8 @@ async function openCreate() {
   const { user } = opened;
   await user.type(within(dialog).getByLabelText(/^Ad Soyad/), 'Nərmin Qasımova');
   await user.type(within(dialog).getByLabelText(/^E-poçt/), 'nermin.oa11@shoomla.az');
+  // No orchard on open (BG1b G-19, Q354 b).
+  await user.click(within(dialog).getByRole('checkbox', { name: 'Bütün bağlar' }));
   await user.selectOptions(within(dialog).getByLabelText(/^Rol/), 'ACCOUNTANT');
   return {
     ...opened,

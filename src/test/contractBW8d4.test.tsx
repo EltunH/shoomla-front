@@ -165,11 +165,14 @@ async function fillCreate(
   const { dialog, user } = opened;
   await user.type(within(dialog).getByLabelText(/^Ad Soyad/), name);
   await user.type(within(dialog).getByLabelText(/^E-poçt/), email);
-  await user.selectOptions(within(dialog).getByLabelText(/^Rol/), role);
-  if (!all) {
-    await user.click(within(dialog).getByRole('checkbox', { name: 'Bütün bağlar' }));
-    await user.click(within(dialog).getByRole('checkbox', { name: 'Quba Bağı' }));
-  }
+  // The form opens with no orchard (BG1b G-19, Q354 b): «Bütün bağlar» + one role, or Quba + its role.
+  await user.click(
+    within(dialog).getByRole('checkbox', { name: all ? 'Bütün bağlar' : 'Quba Bağı' }),
+  );
+  await user.selectOptions(
+    within(dialog).getByLabelText(all ? /^Rol/ : /^Quba Bağı — rol/, { selector: 'select' }),
+    role,
+  );
 }
 
 async function openEdit(name: string) {

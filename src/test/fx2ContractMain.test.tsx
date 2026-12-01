@@ -570,6 +570,8 @@ describe('FX2-24, FX2-25 users: `customRoleId`', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Yeni istifadəçi' });
     await user.type(within(dialog).getByLabelText(/^Ad Soyad/), 'FX2 Nəfər');
     await user.type(within(dialog).getByLabelText(/^E-poçt/), 'fx2.nefer@shoomla.az');
+    // No orchard on open (BG1b G-19, Q354 b).
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Bütün bağlar' }));
     await user.selectOptions(within(dialog).getByLabelText(/^Rol/), role.id);
     await user.click(within(dialog).getByRole('button', { name: 'Əlavə et' }));
     await waitFor(() => expect(bodies).toHaveLength(1));

@@ -1,0 +1,15 @@
+G-20 visible headers @1280: ["AD","ROL","BAĞ ƏHATƏSİ","STATUS","SON GİRİŞ","KASSA İCAZƏSİ","İŞÇİ QEYDİ","ƏMƏLİYYATLAR"]
+G-20 row Elçin Şəfa: ["Sahib","Bütün bağlar","aktiv","01.12.2026 22:52","Sahib — hər yerdə"]
+G-20 row Leyla Məmmədova: ["Mühasib","Bütün bağlar","","28.11.2026 20:05","Quba: verir, qəbul edir"]
+G-20 row Aysel Quliyeva: ["Mühasib","Bütün bağlar","dəvət gözləyir","—","İcazə yoxdur"]
+no side scroll of the page: true
+G-19 ticked on open: []
+G-19 role selects on open: 0
+G-19 save disabled with name + e-mail only: true
+G-19 after Quba: selects / disabled: [1,true]
+G-19 after Quba role: disabled: false
+G-19 toast: ["✓","Canlı Yoxlama əlavə edildi — dəvət linki canli.g19@shoomla.az ünvanına göndərildi","×"]
+G-19 POST: ["201 {\"name\":\"Canlı Yoxlama\",\"role\":\"VIEWER\",\"scope\":{\"allFarms\":false,\"farmIds\":[\"f1\"]},\"email\":\"canli.g19@shoomla.az\",\"clientUuid\":\"03b5afbc-76aa-44fe-b03f-1b5ed0a25f33\"}"]
+G-19 new row: ["Baxış","Quba Bağı","dəvət gözləyir","—"]
+G-21 toast: ["!","Deaktiv şəxsə dövr kilidi həvaləsi verilmir.","×"]
+G-21 switch after: "false"

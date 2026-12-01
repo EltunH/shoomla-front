@@ -49,8 +49,9 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
   const [name, setName] = useState(row?.name ?? '');
   const [email, setEmail] = useState(row?.email ?? '');
   const [role, setRole] = useState(row?.role ?? '');
-  // The prototype's scope select starts at «Bütün bağlar» (P:16332).
-  const [allFarms, setAllFarms] = useState(row?.allFarms ?? true);
+  // A new user starts with no orchard ticked (owner Q354 b, BG1b G-19; the prototype starts at «Bütün bağlar»,
+  // P:16332): a role per orchard is picked on purpose, never given to every orchard in silence.
+  const [allFarms, setAllFarms] = useState(row?.allFarms ?? false);
   const [farmIds, setFarmIds] = useState<string[]>(row && !row.allFarms ? (row.farmIds ?? []) : []);
   // The role per picked farm (group RE4, Müzakirə 1b, owner Q486 a): a farm ticked later starts at the first picked
   // farm's role, else at the role picked above (the user's own picks; Q331 a still preselects nothing; Q577 a).

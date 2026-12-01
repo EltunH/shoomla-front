@@ -13,6 +13,7 @@ import { issueSession } from '@/mocks/session';
 import { ACCOUNTS } from '@/mocks/users';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS, ROUTES } from '@/shared/config/routes';
+import { formatDateTime } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
 import { recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
@@ -145,6 +146,8 @@ describe('RS3a users table (I-6 .. I-11, I-16, I-25)', () => {
       'Rol',
       'Bağ əhatəsi',
       'Status',
+      // BG1b G-20, owner Q355 b (desktop only).
+      'Son giriş',
       'Kassa icazəsi',
       'İşçi qeydi',
       'Əməliyyatlar',
@@ -174,6 +177,7 @@ describe('RS3a users table (I-6 .. I-11, I-16, I-25)', () => {
       'Sahib',
       'Bütün bağlar',
       'aktiv',
+      formatDateTime(ACCOUNTS['u-owner']!.lastLoginAt!),
       'Sahib — hər yerdə',
       '—',
       '',
@@ -185,18 +189,27 @@ describe('RS3a users table (I-6 .. I-11, I-16, I-25)', () => {
     expect(elsen[0]).toBe(
       'EQElşən Quliyevelsen@shoomla.azBriqadir; kassadan nağd verir, axşam hesabatı…',
     );
-    expect(elsen.slice(1, 6)).toEqual(['Operator', 'Quba Bağı', 'kilidli', 'verir', 'qeydə bax']);
-    expect(cellsOf(rowOf(table, 'Leyla Məmmədova')).slice(1, 6)).toEqual([
+    expect(elsen.slice(1, 7)).toEqual([
+      'Operator',
+      'Quba Bağı',
+      'kilidli',
+      '—',
+      'verir',
+      'qeydə bax',
+    ]);
+    expect(cellsOf(rowOf(table, 'Leyla Məmmədova')).slice(1, 7)).toEqual([
       'Mühasib',
       'Bütün bağlar',
       '',
+      formatDateTime(ACCOUNTS['u-acc']!.lastLoginAt!),
       'Quba: verir, qəbul edir',
       '—',
     ]);
-    expect(cellsOf(rowOf(table, 'Səbuhi Nəsirov')).slice(1, 5)).toEqual([
+    expect(cellsOf(rowOf(table, 'Səbuhi Nəsirov')).slice(1, 6)).toEqual([
       'Menecer',
       'Quba Bağı · Şamaxı Bağı',
       '',
+      '—',
       'İcazə yoxdur',
     ]);
     expect(cellsOf(rowOf(table, 'Aysel Quliyeva'))[3]).toBe('dəvət gözləyir');
@@ -310,7 +323,7 @@ describe('RS3a kassa for system users (I-16, I-17, I-19, I-22)', () => {
     await user.click(within(dialog).getByRole('switch', { name: 'Dövr kilidini idarə edir' }));
     expect(await screen.findByText('Tural Quliyev — dövr kilidi həvaləsi verildi')).toBeTruthy();
     expect(ACCOUNTS['u-man']?.periodLockDelegate).toBe(true);
-    await waitFor(() => expect(cellsOf(rowOf(table, 'Tural Quliyev'))[4]).toBe('dövr kilidi'));
+    await waitFor(() => expect(cellsOf(rowOf(table, 'Tural Quliyev'))[5]).toBe('dövr kilidi'));
     await user.click(within(dialog).getByRole('switch', { name: 'Dövr kilidini idarə edir' }));
     const ask = await screen.findByRole('dialog', {
       name: 'Tural Quliyev — dövr kilidi həvaləsi alınsın?',
@@ -387,16 +400,23 @@ describe('RS3a lock delegate in the period lock (I-22, Z-20)', () => {
 });
 
 describe('RS3a user form: create (I-26 .. I-30, Q331 a, Q332 a)', () => {
-  async function openCreate() {
+  /** The form opens with no orchard (BG1b G-19, Q354 b); `allFarms` ticks «Bütün bağlar» for the one role select. */
+  async function openCreate(allFarms = true) {
     const opened = await openUsers();
     await opened.user.click(screen.getByRole('button', { name: 'Yeni istifadəçi' }));
     const dialog = await screen.findByRole('dialog', { name: 'Yeni istifadəçi' });
     const save = within(dialog).getByRole('button', { name: 'Əlavə et' });
+    if (allFarms)
+      await opened.user.click(within(dialog).getByRole('checkbox', { name: 'Bütün bağlar' }));
     return { ...opened, dialog, save };
   }
 
-  test('fields; six roles, Sahib last, none picked; «Bütün bağlar» on; the gate', async () => {
-    const { dialog, user, save } = await openCreate();
+  test('fields; six roles, Sahib last, none picked; «Bütün bağlar» off (Q354 b); the gate', async () => {
+    const { dialog, user, save } = await openCreate(false);
+    expect(
+      within(dialog).getByRole<HTMLInputElement>('checkbox', { name: 'Bütün bağlar' }).checked,
+    ).toBe(false);
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Bütün bağlar' }));
     const role = within(dialog).getByLabelText<HTMLSelectElement>(/^Rol/);
     expect([...role.options].map((option) => option.text)).toEqual([
       '— seçin —',

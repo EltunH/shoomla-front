@@ -24,6 +24,8 @@ export type AccountMeta = {
   cash: Record<string, { out: boolean; in: boolean }>;
   /** openapi `UserResponseDTO.inviteSentAt`: the last invite mail (the resend interval counts from it). */
   inviteSentAt: string | null;
+  /** openapi `UserResponseDTO.lastLoginAt`: written at each sign-in (3.02-users.md:39 «yalnız `auth` yazır»). */
+  lastLoginAt: string | null;
   /** The list is newest first (BE user.repo `created_at DESC`). */
   createdAt: string;
   updatedAt: string;
@@ -40,6 +42,7 @@ const account = (orgId: string, extra: Partial<AccountMeta> = {}): AccountMeta =
   periodLockDelegate: false,
   cash: {},
   inviteSentAt: null,
+  lastLoginAt: null,
   createdAt: SEEDED,
   updatedAt: SEEDED,
   ...extra,
@@ -63,8 +66,11 @@ const inSeedOrder = (accounts: Record<string, AccountMeta>) =>
 // staff person emp-f1-1, a 63-letter note for the cut) pays on Quba and is locked out for ten minutes.
 const seedAccounts = (): Record<string, AccountMeta> =>
   inSeedOrder({
-    'u-owner': account('org-main'),
-    'u-acc': account('org-main', { cash: { f1: { out: true, in: true } } }),
+    'u-owner': account('org-main', { lastLoginAt: '2026-11-30T07:40:00.000Z' }),
+    'u-acc': account('org-main', {
+      cash: { f1: { out: true, in: true } },
+      lastLoginAt: '2026-11-28T16:05:00.000Z',
+    }),
     'u-man': account('org-main'),
     'u-agr': account('org-main'),
     'u-op': account('org-main'),

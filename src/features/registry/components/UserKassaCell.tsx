@@ -2,7 +2,7 @@ import { Ban } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
-import { errorMessageKey } from '@/shared/api';
+import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { ConfirmDialog, Switch, toast } from '@/shared/ui';
@@ -32,7 +32,13 @@ function LockBox({ row }: { row: UserRow }) {
           );
           setAsking(false);
         },
-        onError: (error) => toast.error(t(errorMessageKey(error))),
+        onError: (error) =>
+          toast.error(
+            // A deactivated person is granted nothing (422 3.2.5-inactive): no retry can pass (BG1b G-21).
+            isApiError(error) && error.rule === '3.2.5-inactive'
+              ? t('registry.kassa.lock.inactive')
+              : t(errorMessageKey(error)),
+          ),
       },
     );
   return (

@@ -339,6 +339,8 @@ describe('RE4 a role per farm in the user form and the users table (RE4-9 .. RE4
     await app.user.click(await screen.findByRole('button', { name: 'Yeni istifadəçi' }));
     const dialog = await screen.findByRole('dialog', { name: 'Yeni istifadəçi' });
     const save = within(dialog).getByRole<HTMLButtonElement>('button', { name: 'Əlavə et' });
+    // The form opens with no orchard (BG1b G-19, Q354 b); these rows start from «Bütün bağlar» ticked by hand.
+    await app.user.click(within(dialog).getByRole('checkbox', { name: 'Bütün bağlar' }));
     return { ...app, dialog, save };
   }
   const farmRole = (dialog: HTMLElement, farm: string) =>

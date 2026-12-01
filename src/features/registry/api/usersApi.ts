@@ -36,8 +36,8 @@ export function roleFields(
 
 /**
  * «Sistem girişi & Rollar» users: openapi `UserResponseDTO` (the Sahib's only). `status` is the backend's derived
- * value; the scope is `allFarms` or `farmIds` (names from the session orchards, `scopeFarmsOf`); `active`,
- * `createdAt`, `lastLoginAt`, `inviteSentAt` are parsed and not shown. A created role (group RE3, owner Q482 a) comes
+ * value; the scope is `allFarms` or `farmIds` (names from the session orchards, `scopeFarmsOf`); `lastLoginAt` is the
+ * «Son giriş» column (owner Q355 b); `active`, `createdAt`, `inviteSentAt` are parsed and not shown. A created role (group RE3, owner Q482 a) comes
  * as `customRoleId` beside its base `role`; the screens keep one role value, the created role's id when there is one.
  */
 const userDtoSchema = z.object({

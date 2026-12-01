@@ -379,7 +379,8 @@ describe('BW8c4 a user’s grants (GET / PUT /v1/users/{id}/cash-permission)', (
     const puts = recordRequests('PUT', /cash-permission/);
     const { table, user } = await openUsers();
     const own = userRowOf(table, 'Elçin Şəfa');
-    expect(cellsOf(own)[4]).toBe(t('registry.kassa.summary.owner'));
+    // Cell 4 is «Son giriş» (BG1b G-20).
+    expect(cellsOf(own)[5]).toBe(t('registry.kassa.summary.owner'));
     await user.click(within(own).getByRole('button', { name: HINT }));
     expect(await screen.findByText(t('registry.users.ownerKassa'))).toBeTruthy();
     expect(screen.queryByRole('dialog', { name: t('registry.kassa.title') })).toBeNull();
@@ -434,8 +435,8 @@ describe('BW8c4 a user’s grants (GET / PUT /v1/users/{id}/cash-permission)', (
       ),
     );
     const { table } = await openUsers();
-    expect(cellsOf(userRowOf(table, 'Rəşad Hüseynov'))[4]).toBe('—');
-    expect(cellsOf(userRowOf(table, 'Leyla Məmmədova'))[4]).toBe(
+    expect(cellsOf(userRowOf(table, 'Rəşad Hüseynov'))[5]).toBe('—');
+    expect(cellsOf(userRowOf(table, 'Leyla Məmmədova'))[5]).toBe(
       t('registry.kassa.summary.farm', { farm: 'Quba', text: t('registry.kassa.summary.both') }),
     );
   });
