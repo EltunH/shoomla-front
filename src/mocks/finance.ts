@@ -1,5 +1,5 @@
 import type { ManualWriteOffCategory, ShipmentFigures } from '@/features/finance';
-import { FARMS, STAMP } from './fixtures';
+import { FARMS, SEEDED_FARM_IDS, STAMP } from './fixtures';
 import { materialOf, seedPurchases, type PurchaseRecord } from './materials';
 import { isDepositTaken, type TaraMove } from './tara';
 
@@ -71,7 +71,7 @@ const USER_CATEGORY_SEED: [
 ];
 
 const seedFinanceCategories = (): FinanceCategoryRecord[] => [
-  ...FARMS.flatMap(({ id: farmId }) =>
+  ...SEEDED_FARM_IDS.flatMap((farmId) =>
     CATEGORY_SEED.map(([key, name, kind, locked]) => ({
       id: `fc-${farmId}-${key}`,
       farmId,

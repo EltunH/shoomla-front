@@ -6,7 +6,7 @@ import type {
   PurchaseKind,
   StockSummary,
 } from '@/features/materials';
-import { FARMS, settingOf, STAMP } from './fixtures';
+import { SEEDED_FARM_IDS, settingOf, STAMP } from './fixtures';
 import { MACHINES } from './machinery';
 
 // Material catalogue, purchases, stock batches, disposals and the backend's stock and dose computations
@@ -152,7 +152,7 @@ function seedMaterials(): MaterialSeed[] {
       category: 'AGROCHEMICAL',
       dose: null,
     },
-    ...FARMS.flatMap(({ id: farmId }) =>
+    ...SEEDED_FARM_IDS.flatMap((farmId) =>
       SYSTEM_MATERIALS.map(([id, key, name, , unit]): MaterialSeed => ({
         id: `mat-${farmId}-${id}`,
         farmId,

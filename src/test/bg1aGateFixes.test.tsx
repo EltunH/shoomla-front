@@ -203,6 +203,29 @@ describe('G-15, G-16: the hand norm from another orchard and per orchard (P:9885
   });
 });
 
+describe('G-18 (DoD 5): the base materials and finance categories exist on every seeded orchard', () => {
+  test.each([
+    ['yeni@shoomla.az', 'f3'],
+    ['sezon@shoomla.az', 'f4'],
+    ['sezon@shoomla.az', 'f5'],
+  ])(
+    'M-G18 %s on %s: the 7 base materials and the base finance categories',
+    async (email, farm) => {
+      useFarmScopeStore.setState({ selection: farm });
+      signInAs(email);
+      renderApp(ROUTES.registryTab('materials'));
+      const materials = await screen.findByRole('table');
+      expect(await within(materials).findByRole('button', { name: 'Anker' })).toBeInTheDocument();
+      expect(within(materials).getByRole('button', { name: 'Gripler' })).toBeInTheDocument();
+      cleanup();
+      renderApp(ROUTES.registryTab('categories'));
+      const categories = await screen.findByRole('table');
+      expect(await within(categories).findByText('Yanacaq')).toBeInTheDocument();
+      expect(within(categories).getByText('Kommunal')).toBeInTheDocument();
+    },
+  );
+});
+
 describe('G-1 (Q498 a, Q207 a): a user unit named like a system unit is refused by the app', () => {
   test.each([
     ['Kiloqram', 'kq2', '«Kiloqram» adlı vahid artıq var.'],

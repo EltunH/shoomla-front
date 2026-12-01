@@ -47,6 +47,13 @@ const SEASON_FARMS = [
 ] satisfies CurrentUser['farms'];
 
 /**
+ * Every seeded orchard: FARMS, «Test Bağı» and the season orchards. The backend seeds the system catalogue rows on each
+ * farm (registry-seed.constant.ts:127-169), so the mock's base materials and finance categories cover all five (gate
+ * BG1a G-18, DoD 5; the task types do the same, `fieldWork.ts` TASK_FARMS).
+ */
+export const SEEDED_FARM_IDS = ['f1', 'f2', EMPTY_FARM.id, ...SEASON_FARMS.map((farm) => farm.id)];
+
+/**
  * The accounts (3.02-users.md `users`); their status, link, kassa flags and organisation live in `mocks/users.ts`. The
  * last three (S3 RS3a seed S-1) cannot sign in: a locked operator linked to the staff person «Elşən Quliyev», a
  * deactivated manager over two orchards, an accountant whose invite is pending.
