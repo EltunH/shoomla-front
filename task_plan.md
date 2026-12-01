@@ -870,6 +870,24 @@ Source: `docs/backend/main-2026-11/FRONTEND_FIXES.md` (39 lines). Owner's seven 
   (in_progress), IR2 Qrafik, IR3 Göllər; then the P2 mappings and bounds of FRONTEND_FIXES. Status: in_progress
 - Then OA7, OA8, OA10, OA13 (re-checked against the new contract), BW8h1 leftover, BW8h2 ..
 
+## Phase BG - The BW group parity gate (after BW8j9)
+
+Scope: about 55 ungated inventories in `docs/inventory/drafts/` (groups RC, RS, FC, LF, AU, BW0 .. BW8j, RE, Z-20, OA,
+FX, IR). One agent cannot walk that in two rounds, so the group gate is split by domain (owner Q197 a set the
+precedent of splitting a group gate); each domain gate follows `docs/process/PARITY_GATE.md` (fresh worker-deep, no
+builder summary, at most two rounds, then closeout). Two domain gates run at a time (browser load), docs-only work in
+parallel. Before round 1 of each domain: its drafts move from `docs/inventory/drafts/` to `docs/inventory/`, the
+builder runs the point-5 edge set and one `npm run e2e` by hand.
+
+- BG1 Registry: RC1 .. RC7, RS1a .. RS4b, AU1, AU2, BW1, BW8b, BW8c (parties / staff part), RE, OA2 / OA3 / OA9 / OA13.
+- BG2 Auth, shell, roles, settings, users: AU3, AU4, AU5, BW4, BW6, BW8d, Z-20, FX1, FX3a, FX3b (archived farm), OA11.
+- BG3 Land and plantings: LF1, LF2, land-detail-cells, BW2, BW5, BW8e, BW8f, OA1, plantings-drawer-next.
+- BG4 Field work and irrigation: LF3, LF4, OA4, BW8g, FX2 (water), IR (irrigation-ir).
+- BG5 Materials and tara: LF5, B11e, BW3, BW8h, OA6, OA7.
+- BG6 Finance: FC1 .. FC5, BW7, BW8j1 .. j9, OA8 (task norm is registry — move to BG1 if the gate prefers).
+- Then: push, wiki ingest, BX4 (the final backend document).
+  Status: pending
+
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
 Status: complete 2026-11-07 (49 new map pages, 51 in all, audit P:line coverage check clean; wiki log 2026-11-07). Was: (owner 2026-11-06: «ümumiyyətlə hamısını elə edək, əkmələrdən sonrakı modullarda da xəritənin
