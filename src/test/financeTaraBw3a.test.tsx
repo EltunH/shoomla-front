@@ -155,7 +155,7 @@ test('T-6, T-7: after a sale with non-returning tara the maya and the load card 
   expect(mayaAfter.amount).toBe(mayaBefore.amount);
   expect(mayaAfter.recordCount).toBe(mayaBefore.recordCount);
   const sale = db.financeEvents.find((item) => item.docNo === 'GS-007')!;
-  const card = await financeApi.shipmentCard(sale.id);
+  const card = await financeApi.shipmentCard(sale.id, 'f1');
   expect(card.lines.map((line) => line.kind)).toEqual(['PRODUCTION']);
 });
 

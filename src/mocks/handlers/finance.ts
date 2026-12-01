@@ -10,7 +10,6 @@ import {
   writeOffCategorySchema,
   type CashbookRow,
   type InterFarmPair,
-  type ShipmentCard,
   type ShipmentFigures,
   type WriteOffRow,
 } from '@/features/finance';
@@ -1490,28 +1489,31 @@ const saleBody = z.object({
  * A sale as the mock's income checks read it (BW8j4): a sort the farm does not grow is sold from its purchase lots
  * (R-43, the forced lot block by the sort's name); «Öz yığımı» is a sale without `lotTakes`; the beh by its amount.
  */
-function saleData(sale: z.infer<typeof saleBody>): IncomeData {
-  const variety = VARIETIES.find((item) => item.id === sale.varietyId);
+/** A catalogue sort the farm does not grow: sold only from its purchase lots (R-43), which the mock keeps by name. */
+function lotOnlyVariety(farmId: string, varietyId: string | null | undefined) {
+  const variety = VARIETIES.find((item) => item.id === varietyId);
   const isGrown = db.plantings.some(
     (planting) =>
-      planting.varietyId === sale.varietyId &&
-      db.parcels.some((parcel) => parcel.id === planting.parcelId && parcel.farmId === sale.farmId),
+      planting.varietyId === varietyId &&
+      db.parcels.some((parcel) => parcel.id === planting.parcelId && parcel.farmId === farmId),
   );
-  const lotOnly = variety && !isGrown;
+  return variety && !isGrown
+    ? {
+        product: PRODUCTS.find((item) => item.id === variety.productId)?.name ?? '',
+        name: variety.name,
+      }
+    : null;
+}
+
+function saleData(sale: z.infer<typeof saleBody>): IncomeData {
+  const lotVariety = lotOnlyVariety(sale.farmId, sale.varietyId);
   return {
     clientUuid: sale.clientUuid,
     farmId: sale.farmId,
     businessDate: sale.businessDate,
     payment: sale.payment,
     partyId: sale.partyId,
-    ...(lotOnly
-      ? {
-          lotVariety: {
-            product: PRODUCTS.find((item) => item.id === variety.productId)?.name ?? '',
-            name: variety.name,
-          },
-        }
-      : { varietyId: sale.varietyId }),
+    ...(lotVariety ? { lotVariety } : { varietyId: sale.varietyId }),
     productName: sale.productName,
     quantityGram: sale.quantityGram,
     price: sale.price,
@@ -4376,6 +4378,24 @@ function storageLotCards(farmIds: string[], onlyId?: string) {
     });
 }
 
+/** The mock's load: the card figures and the sale facts the list and the pending card keys read (BR-61). */
+type LoadCard = ShipmentFigures & {
+  id: string;
+  farmId: string;
+  costCategoryId: string | null;
+  docNo: string;
+  partyName: string | null;
+  quantityGram: number;
+  unitPrice: number;
+  revenue: number;
+  isExport: boolean;
+  destination: { country: string; market: string | null } | null;
+  reminderDays: number;
+  ageDays: number;
+  isOverdue: boolean;
+  closed: { closedAt: string; closedByName: string | null } | null;
+};
+
 /** One load per live sale with a weight (P:12302); the card and the record's `isShipment` both ask this. */
 const isLoad = (sale: SaleMockRow) => sale.state !== 'VOID' && (sale.quantityGram ?? 0) > 0;
 
@@ -4404,7 +4424,7 @@ function shipmentCards(farmIds: string[]) {
       (a, b) =>
         b.businessDate.localeCompare(a.businessDate) || b.createdAt.localeCompare(a.createdAt),
     )
-    .map((sale): ShipmentCard & { businessDate: string; product: string; seasonDate: string } => {
+    .map((sale): LoadCard & { businessDate: string; product: string; seasonDate: string } => {
       const gram = sale.quantityGram ?? 0;
       const event = db.financeEvents.find((item) => item.id === sale.id);
       const closure = db.shipmentClosures.get(sale.id);
@@ -4584,43 +4604,213 @@ function lotShares(farmId: string, ids: string[], amount: number) {
   });
 }
 
-/** The card of one load in the user's farms; null = not a load (no weight, void, other income) or out of scope. */
-function shipmentCardOf(request: Request, id: string) {
+/**
+ * The card of one load in the user's farms, of the farm named when one is (another farm's answers 404); null = not a
+ * load (no weight, void, other income) or out of scope.
+ */
+function loadOf(request: Request, id: string, farmId = askedFarmId(request)) {
   const scoped = farmsOf(request);
-  return scoped
-    ? (shipmentCards(scoped.map((farm) => farm.id)).find((card) => card.id === id) ?? null)
-    : null;
+  const card = scoped
+    ? shipmentCards(scoped.map((farm) => farm.id)).find((item) => item.id === id)
+    : undefined;
+  return card && (!farmId || card.farmId === farmId) ? card : null;
 }
 
-const lotLineBody = z.object({
-  varietyName: z.string(),
+/** The backend's load refusal (`3.8.5-shipment`): 409 closed / open / void, 422 a cost not known. */
+const shipmentRefusal = (status: 409 | 422, message: string) =>
+  apiError(status, status === 409 ? 'STALE_UPDATE' : 'VALIDATION', message, {
+    rule: '3.8.5-shipment',
+  });
+
+/**
+ * A sale the reminder watches (openapi `SetShipmentReminderRequestDTO`): not an old record (RETRO) and a sale of a
+ * variety (a product-name sale has no cost). The mock leaves out the backend's third case (no lot, no season harvest).
+ */
+const isWatched = (event: FinanceEvent) =>
+  event.payment !== 'RETRO' &&
+  VARIETIES.some(
+    (item) => item.farmId === event.farmId && productNameOf(item.id) === event.product,
+  );
+
+/**
+ * openapi `ShipmentCardResponseDTO` of a load and the pending BR-61 keys the card reads when sent: the production cost
+ * is the stock and lot rows (null while one is not known), the full cost the mock's known part with the linked costs.
+ */
+function loadCardDto(card: ReturnType<typeof shipmentCards>[number]) {
+  const event = db.financeEvents.find((item) => item.id === card.id);
+  const closure = db.shipmentClosures.get(card.id);
+  const production = card.lines.filter((line) => line.kind === 'PRODUCTION' || line.kind === 'LOT');
+  const isKnown = card.net !== null;
+  return {
+    saleId: card.id,
+    docNo: card.docNo,
+    businessDate: card.businessDate,
+    weightGram: card.quantityGram,
+    revenue: card.revenue,
+    productionCost: production.some((line) => line.amount === null)
+      ? null
+      : production.reduce((sum, line) => sum + (line.amount ?? 0), 0),
+    fullCost: card.fullCost,
+    net: card.net,
+    marginBp: card.marginPercent === null ? null : Math.round(card.marginPercent * 100),
+    costKnown: isKnown,
+    closed: closure !== undefined,
+    closedAt: closure?.closedAt ?? null,
+    closedBy: closure?.closedById ?? null,
+    reminderDays: card.reminderDays,
+    ageDays: card.ageDays,
+    overdue: card.isOverdue && isKnown && event !== undefined && isWatched(event),
+    lines: card.lines,
+    fullPerKgE4: card.fullPerKgE4,
+    revenuePerKgE4: card.revenuePerKgE4,
+    netPerKgE4: card.netPerKgE4,
+    costCategoryId: card.costCategoryId,
+    closedByName: closure?.closedByName ?? null,
+  };
+}
+
+/** The lot as the mock keeps it (names, AN-111); the wire names the product and sorts by catalogue id (BW8j6). */
+type LotLineData = { varietyName: string; quantityGram: number; unitPrice?: number | null };
+type LotPreviewData = {
+  farmId: string;
+  businessDate: string;
+  isPurchase: boolean;
+  product: string;
+  lines: LotLineData[];
+  payment?: 'PAID' | 'OWED' | null | undefined;
+};
+type LotData = Omit<LotPreviewData, 'payment'> & {
+  location: { kind: 'OWN' | 'EXTERNAL'; partyName?: string | null | undefined };
+  warnDays: number;
+  note?: string | null | undefined;
+  overReason?: string | null | undefined;
+  purchase?:
+    | {
+        partyId: string;
+        payment: 'PAID' | 'OWED';
+        dueDate?: string | null | undefined;
+        assignedById: string;
+        paidById?: string | null | undefined;
+      }
+    | null
+    | undefined;
+  clientUuid: string;
+};
+const lotLineIds = z.object({
+  varietyId: z.string(),
   quantityGram: z.number().int(),
-  unitPrice: z.number().int().nullish(),
+  price: z.number().int().optional(),
 });
+/** Pending BR-08 `POST /v1/finance/storage-lots/preview`: own harvest or a purchase, by ids. */
 const lotPreviewBody = z.object({
   farmId: z.string(),
   businessDate: z.string(),
   isPurchase: z.boolean(),
-  product: z.string(),
-  lines: z.array(lotLineBody),
+  productId: z.string(),
+  lines: z.array(lotLineIds),
   payment: z.enum(['PAID', 'OWED']).nullish(),
 });
-const lotBody = lotPreviewBody.omit({ payment: true }).extend({
-  location: z.object({ kind: z.enum(['OWN', 'EXTERNAL']), partyName: z.string().nullish() }),
-  warnDays: z.number().int(),
-  note: z.string().nullish(),
-  overReason: z.string().nullish(),
-  purchase: z
-    .object({
-      partyId: z.string(),
-      payment: z.enum(['PAID', 'OWED']),
-      dueDate: z.string().nullish(),
-      assignedById: z.string(),
-      paidById: z.string().nullish(),
-    })
-    .nullish(),
-  clientUuid: z.string(),
+const lotLocationBody = z.object({
+  kind: z.enum(['OWN', 'EXTERNAL']),
+  partyName: z.string().nullish(),
 });
+/** Pending BR-59 `POST /v1/finance/storage-lots`: an own-harvest lot by ids. */
+const ownLotBody = z.object({
+  clientUuid: z.string(),
+  farmId: z.string(),
+  businessDate: z.string(),
+  productId: z.string(),
+  lines: z.array(lotLineIds),
+  location: lotLocationBody,
+  warnDays: z.number().int(),
+  note: z.string().optional(),
+  overReason: z.string().optional(),
+});
+/** openapi `CreateLotRequestDTO` and the pending BR-59 keys (another party's place, own warning days). */
+const purchaseLotBody = z.object({
+  clientUuid: z.string(),
+  farmId: z.string(),
+  businessDate: z.string(),
+  productId: z.string(),
+  lines: z.array(lotLineIds.required({ price: true })),
+  partyId: z.string(),
+  payMethod: z.enum(['CASH', 'BANK_TRANSFER', 'CREDIT']),
+  dueDate: z.string().optional(),
+  assignedById: z.string(),
+  paidById: z.string().optional(),
+  note: z.string().max(500).optional(),
+  location: lotLocationBody.optional(),
+  warnDays: z.number().int().optional(),
+});
+
+/** The farm catalogue's product of a lot and its sort by name (the mock lots keep names, AN-111). */
+const lotProductId = (farmId: string, product: string) =>
+  PRODUCTS.find((item) => item.farmId === farmId && item.name === product)?.id ?? '';
+const lotVarietyId = (farmId: string, productId: string, name: string) =>
+  VARIETIES.find(
+    (item) => item.farmId === farmId && item.productId === productId && item.name === name,
+  )?.id ?? '';
+/** The names a lot keeps of the wire ids; an id the farm does not hold is '' (refused by the checks). */
+function lotNames(
+  farmId: string,
+  productId: string,
+  lines: z.infer<typeof lotLineIds>[],
+): Pick<LotPreviewData, 'product' | 'lines'> {
+  const product = PRODUCTS.find((item) => item.id === productId && item.farmId === farmId);
+  return {
+    product: product?.name ?? '',
+    lines: lines.map((line) => ({
+      varietyName:
+        VARIETIES.find((item) => item.id === line.varietyId && item.productId === productId)
+          ?.name ?? '',
+      quantityGram: line.quantityGram,
+      unitPrice: line.price ?? null,
+    })),
+  };
+}
+
+/**
+ * openapi `LotResponseDTO` of a purchase lot (BW8j6, owner Q567 a) and the lot card's pending keys (BR-59: place,
+ * totals, cost, age, the closing, the purchase record's state, the linked costs). A line's amount is grams at its
+ * price, half up; its sold grams are the live sales' takes.
+ */
+function purchaseLotDto(lot: StorageLot) {
+  const [card] = storageLotCards([lot.farmId], lot.id);
+  if (!card) throw new Error(`mock: no card for ${lot.id}`);
+  const {
+    product: _product,
+    varieties: _varieties,
+    farmName: _farm,
+    isPurchase: _buy,
+    ...pending
+  } = card;
+  const purchase = db.financeEvents.find((item) => item.id === lot.purchaseEventId);
+  const productId = lotProductId(lot.farmId, lot.product);
+  const lines = lot.lines.map((line, index) => ({
+    id: `${lot.id}-${String(index + 1)}`,
+    varietyId: lotVarietyId(lot.farmId, productId, line.varietyName),
+    quantityGram: line.quantityGram,
+    price: line.unitPrice ?? 0,
+    amount: Math.round((line.quantityGram * (line.unitPrice ?? 0)) / 1000),
+    soldGram: card.varietyRows[index]?.soldGram ?? 0,
+    remainingGram: card.varietyRows[index]?.remainingGram ?? line.quantityGram,
+  }));
+  return {
+    ...pending,
+    id: lot.id,
+    farmId: lot.farmId,
+    docNo: lot.docNo,
+    businessDate: lot.businessDate,
+    source: 'PURCHASE' as const,
+    productId,
+    partyId: purchase?.partyId ?? '',
+    payMethod: purchase?.payment === 'OWED' ? ('CREDIT' as const) : ('CASH' as const),
+    dueDate: purchase?.dueDate ?? null,
+    amount: purchase?.amount ?? lines.reduce((sum, line) => sum + line.amount, 0),
+    note: lot.note,
+    lines,
+  };
+}
 /** Lots older than this many days get the amber date note (P:12195). */
 const LOT_OLD_DAYS = 30;
 /** A typed quantity over the free remainder needs a reason this long (QS-054, P:12204). */
@@ -4640,7 +4830,7 @@ function lotFreeOf(farmId: string, product: string) {
   };
 }
 
-function lotPreview(data: z.infer<typeof lotPreviewBody>) {
+function lotPreview(data: LotPreviewData) {
   const freeOf = lotFreeOf(data.farmId, data.product);
   const lines = data.lines.map((line, index) => {
     if (data.isPurchase || !line.varietyName) {
@@ -4674,11 +4864,138 @@ function lotPreview(data: z.infer<typeof lotPreviewBody>) {
   };
 }
 
+/**
+ * «Lotu yarat» (P:12207-12216): the checks of both sources and the lot; a purchase writes its record too (cash or
+ * nisyə, R-01, R-52), an own lot moves no money. The first write of a `clientUuid` answers a retry.
+ */
+function createLot(request: Request, data: LotData): Response | StorageLot {
+  const retry = db.storageLots.find((lot) => lot.id === db.createdByClient.get(data.clientUuid));
+  if (retry) return retry;
+  if (!inUserScope(request, data.farmId)) return outOfScope();
+  if (data.businessDate > todayIso()) return fieldError('businessDate', 'R-17');
+  if (!data.product.trim()) return fieldError('productId');
+  const names = data.lines.map((line) => line.varietyName.trim());
+  if (
+    names.length === 0 ||
+    names.some((name) => !name) ||
+    new Set(names).size !== names.length ||
+    data.lines.some((line) => line.quantityGram <= 0)
+  ) {
+    return fieldError('lines', 'R-40');
+  }
+  if (data.warnDays < 1) return fieldError('warnDays');
+  if (data.location.kind === 'EXTERNAL' && (data.location.partyName?.trim().length ?? 0) < 2) {
+    return fieldError('location');
+  }
+  const preview = lotPreview({ ...data, payment: data.purchase?.payment ?? null });
+  if (preview.isOver && (data.overReason?.trim().length ?? 0) < LOT_OVER_REASON) {
+    return fieldError('overReason', 'QS-054');
+  }
+  const purchase = data.purchase;
+  if (data.isPurchase) {
+    if (!purchase || data.lines.some((line) => (line.unitPrice ?? 0) <= 0)) {
+      return fieldError('purchase');
+    }
+    const seller = db.parties.find((party) => party.id === purchase.partyId);
+    if (!seller || !seller.active || seller.farmId !== data.farmId) {
+      return fieldError('partyId', '3.10.5-fk');
+    }
+    if (!isEmployee(purchase.assignedById, [data.farmId]))
+      return fieldError('assignedById', 'R-26');
+    if (purchase.payment === 'OWED' && !purchase.dueDate) return fieldError('dueDate');
+    if (purchase.payment === 'PAID' && !isEmployee(purchase.paidById, [data.farmId])) {
+      return fieldError('paidById', 'R-26');
+    }
+    if (isLocked(data.farmId, data.businessDate)) return locked([data.farmId], data.businessDate);
+    if (preview.purchase?.overdraft) {
+      return apiError(409, 'OVERDRAFT', 'Purchase is over the farm cash balance', {
+        rule: 'R-01',
+        details: { balance: preview.purchase.cashBalance },
+      });
+    }
+  }
+  const sequence = String(db.storageLots.length + 1).padStart(3, '0');
+  const user = userFromRequest(request);
+  const lot: StorageLot = {
+    id: `lot-${sequence}-${String(Date.now())}`,
+    docNo: `LT-${sequence}`,
+    farmId: data.farmId,
+    businessDate: data.businessDate,
+    product: data.product.trim(),
+    lines: data.lines.map((line) => ({
+      varietyName: line.varietyName.trim(),
+      quantityGram: line.quantityGram,
+      unitPrice: data.isPurchase ? (line.unitPrice ?? null) : null,
+    })),
+    isPurchase: data.isPurchase,
+    location:
+      data.location.kind === 'EXTERNAL'
+        ? { kind: 'EXTERNAL', partyName: data.location.partyName?.trim() ?? '' }
+        : { kind: 'OWN' },
+    warnDays: data.warnDays,
+    note: data.note?.trim() || null,
+    overReason: preview.isOver ? (data.overReason?.trim() ?? null) : null,
+    createdByName: user?.name ?? null,
+    createdAt: new Date().toISOString(),
+    status: 'OPEN',
+    closed: null,
+    reopened: [],
+    purchaseEventId: null,
+  };
+  if (data.isPurchase && purchase) {
+    const msNo = nextFinanceDocNo('MS').slice(3);
+    const record: FinanceEvent = {
+      id: `ev-ms-${msNo}`,
+      farmId: data.farmId,
+      docNo: `MS-${msNo}`,
+      kind: 'EXPENSE',
+      categoryId: `fc-${data.farmId}-trade-goods`,
+      partyId: purchase.partyId,
+      amount: preview.purchase?.amount ?? 0,
+      payment: purchase.payment,
+      businessDate: data.businessDate,
+      machineId: null,
+      lines: null,
+      note: `${lot.docNo} · ${lot.lines
+        .map(
+          (line) =>
+            `${line.varietyName} ${formatKgPlain(line.quantityGram)} kq × ${formatMoney(line.unitPrice ?? 0)}`,
+        )
+        .join(' + ')}`,
+      lateReason: null,
+      objectGroup: null,
+      product: null,
+      quantityGram: null,
+      dueDate: purchase.payment === 'OWED' ? (purchase.dueDate ?? null) : null,
+      isExport: false,
+      dest: null,
+      phiReason: null,
+      shipReminderDays: null,
+      shipmentIds: null,
+      lotIds: null,
+      purchaseLotId: lot.id,
+      assignedById: purchase.assignedById,
+      paidById: purchase.payment === 'PAID' ? (purchase.paidById ?? null) : null,
+      status: 'CONFIRMED',
+      voidReason: null,
+      createdAt: new Date().toISOString(),
+      createdById: userFromRequest(request)?.id ?? null,
+    };
+    db.financeEvents = [record, ...db.financeEvents];
+    lot.purchaseEventId = record.id;
+  }
+  db.storageLots = [lot, ...db.storageLots];
+  db.createdByClient.set(data.clientUuid, lot.id);
+  return lot;
+}
+
 /** Whole kilograms for a record note («300 kq»). */
 const formatKgPlain = (gram: number) => String(Math.round(gram / 1000));
 
-const shipReminderBody = z.object({ days: z.number().int() });
-const shipReopenBody = z.object({ reason: z.string() });
+const shipCloseBody = z.object({ farmId: z.string() });
+const shipReminderBody = shipCloseBody.extend({ days: z.number().int() });
+/** `VoidFinanceRequestDTO`; the pending lot reopen sends the same (BR-59). */
+const shipReopenBody = shipCloseBody.extend({ reason: z.string() });
 
 /**
  * A debt with payments on it is not voided directly (P:16077): the payment would stay with no record. The backend's
@@ -5497,7 +5814,10 @@ export const financeHandlers = [
     const body = incomePreviewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     if (!inUserScope(request, body.data.farmId)) return outOfScope();
-    return ok(incomePreview(body.data));
+    // A lot-only sort comes by its catalogue id like the sale (BW8j6); the mock's lot block reads it by name.
+    const lotVariety = lotOnlyVariety(body.data.farmId, body.data.varietyId);
+    const { varietyId: _varietyId, ...rest } = body.data;
+    return ok(incomePreview(lotVariety ? { ...rest, lotVariety } : body.data));
   }),
   // SL-3 (S8:205, PSl:29): openapi `CreateSaleRequestDTO` + the pending beh, reminder and tara lines (BW8j4); answers
   // `FinEventResponseDTO`.
@@ -6635,7 +6955,8 @@ export const financeHandlers = [
     });
   }),
 
-  // AN-111 (inferred path): V7 «Saxlama lotları» (P:12219-12233). Counts over the farm's lots before the filters.
+  // Pending BR-59 (BW8j6, owner Q567 a): V7 «Saxlama lotları» (P:12219-12233), the own-harvest lots; the purchase lots
+  // are `GET /v1/finance/lots`. Counts over every lot of the farms before the filters.
   http.get(`${v1}/finance/storage-lots`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
@@ -6649,6 +6970,7 @@ export const financeHandlers = [
       counts: { all: all.length, open: all.filter((lot) => lot.status === 'OPEN').length },
       rows: all.filter(
         (lot) =>
+          !lot.isPurchase &&
           (!status || lot.status === status) &&
           (!q ||
             [lot.docNo, lot.product, ...lot.varieties, lot.location.name, lot.note ?? '']
@@ -6659,15 +6981,13 @@ export const financeHandlers = [
     });
   }),
 
-  // AN-111 (inferred path): the form's products and varieties (P:12159-12166): own harvest = what the farm plants,
-  // a purchase = the product registry.
+  // Pending BR-59 (BW8j6): the own-lot form's products and the sorts the farm plants, by catalogue id (P:12159-12166),
+  // and the orchard's warning days. A purchase lot picks from the farm catalogue (`CreateLotRequestDTO`).
   http.get(`${v1}/finance/storage-lots/options`, async ({ request }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
-    const query = params(request);
     const farmId = askedFarmId(request) ?? '';
     if (!inUserScope(request, farmId)) return outOfScope();
-    const isPurchase = query.get('isPurchase') === 'true';
     const planted = new Set(
       db.plantings
         .filter((item) =>
@@ -6675,175 +6995,115 @@ export const financeHandlers = [
         )
         .map((item) => item.varietyId),
     );
-    // A purchase lists the product names of the user's orchards less the ones off in this orchard (P:12329,
-    // P:7634-7636, P:7959; AN-136): another orchard keeping a base product on does not bring it back here.
-    const held = new Set((userFromRequest(request)?.farms ?? []).map((farm) => farm.id));
-    const offHere = new Set(
-      PRODUCTS.filter((item) => item.farmId === farmId && !item.active).map((item) => item.name),
-    );
-    const products = PRODUCTS.filter((item) =>
-      isPurchase
-        ? held.has(item.farmId) && item.active && !offHere.has(item.name)
-        : item.farmId === farmId,
-    )
-      .map((product) => ({
-        name: product.name,
-        varieties: VARIETIES.filter(
-          (item) => item.productId === product.id && (isPurchase || planted.has(item.id)),
-        ).map((item) => item.name),
-      }))
-      .filter((item) => item.varieties.length > 0);
-    // One name once (two farms may both grow «Alma»).
-    const merged = new Map<string, Set<string>>();
-    for (const item of products) {
-      merged.set(item.name, new Set([...(merged.get(item.name) ?? []), ...item.varieties]));
-    }
     return ok({
       // The orchard's «Saxlama lotu xəbərdarlığı» (P:12142 `cfgLotDays`, AN-111).
       defaultWarnDays: settingOf(farmId, 'lotWarnDays'),
-      products: [...merged.entries()]
-        .map(([name, varieties]) => ({ name, varieties: [...varieties].toSorted() }))
-        .toSorted((a, b) => a.name.localeCompare(b.name, 'az')),
+      products: PRODUCTS.filter((item) => item.farmId === farmId)
+        .map((product) => ({
+          id: product.id,
+          varieties: VARIETIES.filter(
+            (item) => item.productId === product.id && planted.has(item.id),
+          ).map((item) => ({ id: item.id })),
+        }))
+        .filter((item) => item.varieties.length > 0),
     });
   }),
 
-  // AN-111 (inferred path): the form's figures (P:12168-12206): free remainder per line, total, the purchase sum and
-  // the kassa check. Nothing is written.
+  // Pending BR-08 (BW8j6): the form's figures (P:12168-12206), by ids: free remainder per line, total, the purchase
+  // sum and the kassa check. Nothing is written.
   http.post(`${v1}/finance/storage-lots/preview`, async ({ request }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = lotPreviewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    if (!inUserScope(request, body.data.farmId)) return outOfScope();
-    return ok(lotPreview(body.data));
+    const { productId, lines, ...data } = body.data;
+    if (!inUserScope(request, data.farmId)) return outOfScope();
+    return ok(lotPreview({ ...data, ...lotNames(data.farmId, productId, lines) }));
   }),
 
-  // AN-111 (inferred path): «Lotu yarat» (P:12207-12216). A purchase writes its record too (cash or nisyə, R-01,
-  // R-52); an own lot moves no money.
+  // Pending BR-59 (BW8j6): «Lotu yarat» of own harvest (P:12207-12216), by ids; moves no money.
   http.post(`${v1}/finance/storage-lots`, async ({ request }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
-    const body = lotBody.safeParse(await request.json());
+    const body = ownLotBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const { data } = body;
-    const retry = db.storageLots.find((lot) => lot.id === db.createdByClient.get(data.clientUuid));
-    if (retry) return ok({ id: retry.id, docNo: retry.docNo }, 201);
-    if (!inUserScope(request, data.farmId)) return outOfScope();
-    if (data.businessDate > todayIso()) return fieldError('businessDate', 'R-17');
-    if (!data.product.trim()) return fieldError('product');
-    const names = data.lines.map((line) => line.varietyName.trim());
-    if (
-      names.length === 0 ||
-      names.some((name) => !name) ||
-      new Set(names).size !== names.length ||
-      data.lines.some((line) => line.quantityGram <= 0)
-    ) {
-      return fieldError('lines', 'R-40');
+    const { productId, lines, ...data } = body.data;
+    const lot = createLot(request, {
+      ...data,
+      ...lotNames(data.farmId, productId, lines),
+      isPurchase: false,
+    });
+    return lot instanceof Response ? lot : ok({ id: lot.id, docNo: lot.docNo }, 201);
+  }),
+
+  // openapi `GET /v1/finance/lots` (BW8j6, owner Q567 a): the purchase lots of the farms, newest first; `varietyId`
+  // keeps those with some of it left, `on` those bought by that day. Each with the lot card's pending keys (BR-59).
+  http.get(`${v1}/finance/lots`, async ({ request }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    const query = params(request);
+    const varietyId = query.get('varietyId');
+    const on = query.get('on');
+    const rows = db.storageLots
+      .filter(
+        (lot) =>
+          lot.isPurchase &&
+          scoped.some((farm) => farm.id === lot.farmId) &&
+          (!on || lot.businessDate <= on),
+      )
+      .toSorted(
+        (a, b) => b.businessDate.localeCompare(a.businessDate) || b.docNo.localeCompare(a.docNo),
+      )
+      .map(purchaseLotDto)
+      .filter(
+        (lot) =>
+          !varietyId ||
+          lot.lines.some((line) => line.varietyId === varietyId && line.remainingGram > 0),
+      );
+    return paged(rows, request);
+  }),
+
+  // openapi `GET /v1/finance/lots/{id}?farmId`: one purchase lot; another farm's 404.
+  http.get(`${v1}/finance/lots/:id`, async ({ request, params: path }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const farmId = askedFarmId(request);
+    const lot = db.storageLots.find(
+      (item) => item.id === path.id && item.isPurchase && item.farmId === farmId,
+    );
+    if (!lot || !farmId || !holdsFarm(request, farmId)) {
+      return apiError(404, 'NOT_FOUND', 'No such lot');
     }
-    if (data.warnDays < 1) return fieldError('warnDays');
-    if (data.location.kind === 'EXTERNAL' && (data.location.partyName?.trim().length ?? 0) < 2) {
-      return fieldError('location');
-    }
-    const preview = lotPreview({ ...data, payment: data.purchase?.payment ?? null });
-    if (preview.isOver && (data.overReason?.trim().length ?? 0) < LOT_OVER_REASON) {
-      return fieldError('overReason', 'QS-054');
-    }
-    const purchase = data.purchase;
-    if (data.isPurchase) {
-      if (!purchase || data.lines.some((line) => (line.unitPrice ?? 0) <= 0)) {
-        return fieldError('purchase');
-      }
-      const seller = db.parties.find((party) => party.id === purchase.partyId);
-      if (!seller || !seller.active || seller.farmId !== data.farmId) {
-        return fieldError('partyId', '3.10.5-fk');
-      }
-      if (!isEmployee(purchase.assignedById, [data.farmId]))
-        return fieldError('assignedById', 'R-26');
-      if (purchase.payment === 'OWED' && !purchase.dueDate) return fieldError('dueDate');
-      if (purchase.payment === 'PAID' && !isEmployee(purchase.paidById, [data.farmId])) {
-        return fieldError('paidById', 'R-26');
-      }
-      if (isLocked(data.farmId, data.businessDate)) return locked([data.farmId], data.businessDate);
-      if (preview.purchase?.overdraft) {
-        return apiError(409, 'OVERDRAFT', 'Purchase is over the farm cash balance', {
-          rule: 'R-01',
-          details: { balance: preview.purchase.cashBalance },
-        });
-      }
-    }
-    const sequence = String(db.storageLots.length + 1).padStart(3, '0');
-    const user = userFromRequest(request);
-    const lot: StorageLot = {
-      id: `lot-${sequence}-${String(Date.now())}`,
-      docNo: `LT-${sequence}`,
-      farmId: data.farmId,
-      businessDate: data.businessDate,
-      product: data.product.trim(),
-      lines: data.lines.map((line) => ({
-        varietyName: line.varietyName.trim(),
-        quantityGram: line.quantityGram,
-        unitPrice: data.isPurchase ? (line.unitPrice ?? null) : null,
-      })),
-      isPurchase: data.isPurchase,
-      location:
-        data.location.kind === 'EXTERNAL'
-          ? { kind: 'EXTERNAL', partyName: data.location.partyName?.trim() ?? '' }
-          : { kind: 'OWN' },
-      warnDays: data.warnDays,
-      note: data.note?.trim() || null,
-      overReason: preview.isOver ? (data.overReason?.trim() ?? null) : null,
-      createdByName: user?.name ?? null,
-      createdAt: new Date().toISOString(),
-      status: 'OPEN',
-      closed: null,
-      reopened: [],
-      purchaseEventId: null,
-    };
-    if (data.isPurchase && purchase) {
-      const msNo = nextFinanceDocNo('MS').slice(3);
-      const record: FinanceEvent = {
-        id: `ev-ms-${msNo}`,
-        farmId: data.farmId,
-        docNo: `MS-${msNo}`,
-        kind: 'EXPENSE',
-        categoryId: `fc-${data.farmId}-trade-goods`,
-        partyId: purchase.partyId,
-        amount: preview.purchase?.amount ?? 0,
-        payment: purchase.payment,
-        businessDate: data.businessDate,
-        machineId: null,
-        lines: null,
-        note: `${lot.docNo} · ${lot.lines
-          .map(
-            (line) =>
-              `${line.varietyName} ${formatKgPlain(line.quantityGram)} kq × ${formatMoney(line.unitPrice ?? 0)}`,
-          )
-          .join(' + ')}`,
-        lateReason: null,
-        objectGroup: null,
-        product: null,
-        quantityGram: null,
-        dueDate: purchase.payment === 'OWED' ? (purchase.dueDate ?? null) : null,
-        isExport: false,
-        dest: null,
-        phiReason: null,
-        shipReminderDays: null,
-        shipmentIds: null,
-        lotIds: null,
-        purchaseLotId: lot.id,
-        assignedById: purchase.assignedById,
-        paidById: purchase.payment === 'PAID' ? (purchase.paidById ?? null) : null,
-        status: 'CONFIRMED',
-        voidReason: null,
-        createdAt: new Date().toISOString(),
-        createdById: userFromRequest(request)?.id ?? null,
-      };
-      db.financeEvents = [record, ...db.financeEvents];
-      lot.purchaseEventId = record.id;
-    }
-    db.storageLots = [lot, ...db.storageLots];
-    db.createdByClient.set(data.clientUuid, lot.id);
-    return ok({ id: lot.id, docNo: lot.docNo }, 201);
+    return ok(purchaseLotDto(lot));
+  }),
+
+  // openapi `POST /v1/finance/lots` (BW8j6): a purchase lot and its expense (cash or credit, R-01, R-52), the supplier
+  // always named; another party's place and own warning days ride along when sent (pending BR-59).
+  http.post(`${v1}/finance/lots`, async ({ request }) => {
+    const denied = await guard(request, WRITERS);
+    if (denied) return denied;
+    const body = purchaseLotBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { productId, lines, payMethod, partyId, dueDate, assignedById, paidById, ...data } =
+      body.data;
+    const isCredit = payMethod === 'CREDIT';
+    const lot = createLot(request, {
+      ...data,
+      ...lotNames(data.farmId, productId, lines),
+      isPurchase: true,
+      location: data.location ?? { kind: 'OWN' },
+      warnDays: data.warnDays ?? settingOf(data.farmId, 'lotWarnDays'),
+      purchase: {
+        partyId,
+        payment: isCredit ? 'OWED' : 'PAID',
+        dueDate,
+        assignedById,
+        paidById: isCredit ? null : paidById,
+      },
+    });
+    return lot instanceof Response ? lot : ok(purchaseLotDto(lot), 201);
   }),
 
   // AN-111 (inferred path): Sahib closes a lot (R-42, P:12277-12281): no more costs or sales; the unsold remainder
@@ -6937,46 +7197,57 @@ export const financeHandlers = [
     return ok(card);
   }),
 
-  // AN-112 (inferred path): a sale's load card (P:16000-16013).
-  http.get(`${v1}/finance/shipments/:id`, async ({ request, params: path }) => {
+  // openapi `GET /v1/finance/sales/{id}/card?farmId` (BW8j6, P:16000-16013): `ShipmentCardResponseDTO` and the pending
+  // BR-61 keys (cost lines, per-kq figures, the Logistika category, the closer's name).
+  http.get(`${v1}/finance/sales/:id/card`, async ({ request, params: path }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
-    const card = shipmentCardOf(request, String(path.id));
+    const card = loadOf(request, String(path.id));
     if (!card) return apiError(404, 'NOT_FOUND', 'No such shipment');
-    return ok(card);
+    return ok(loadCardDto(card));
   }),
 
-  // AN-112 (inferred path): reminder days of an open load (P:16044-16046); at least one day.
-  http.put(`${v1}/finance/shipments/:id/reminder`, async ({ request, params: path }) => {
+  // openapi `PUT /v1/finance/sales/{id}/reminder {farmId, days}` (P:16044-16046): at least one day; a closed load 409, a
+  // sale the reminder does not watch 422 `3.8.5-shipment-unwatched`. Answers the card.
+  http.put(`${v1}/finance/sales/:id/reminder`, async ({ request, params: path }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
     const body = shipReminderBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const card = shipmentCardOf(request, String(path.id));
+    const card = loadOf(request, String(path.id), body.data.farmId);
     const event = db.financeEvents.find((item) => item.id === path.id);
     if (!card || !event) return apiError(404, 'NOT_FOUND', 'No such shipment');
-    if (card.closed)
-      return apiError(409, 'STALE_UPDATE', 'Shipment is closed', { rule: 'ship-closed' });
+    if (card.closed) return shipmentRefusal(409, 'The shipment is closed');
+    if (!isWatched(event)) {
+      return apiError(422, 'VALIDATION', 'The reminder does not watch this sale', {
+        rule: '3.8.5-shipment-unwatched',
+      });
+    }
     if (body.data.days < 1) return fieldError('days', 'ship-reminder-min');
     event.shipReminderDays = body.data.days;
-    return noContent();
+    return ok(loadCardDto(loadOf(request, card.id) ?? card));
   }),
 
-  // AN-112 (inferred path): Sahib closes a load (Task 27, P:16016-16032): the figures freeze; an incomplete cost price
-  // cannot be frozen (P:16021).
-  http.post(`${v1}/finance/shipments/:id/close`, async ({ request, params: path }) => {
+  // openapi `POST /v1/finance/sales/{id}/close {farmId}` (Task 27, P:16016-16032): the Sahib freezes the figures; a cost
+  // not known 422, a closed or void load 409, both `3.8.5-shipment`. Answers the card.
+  http.post(`${v1}/finance/sales/:id/close`, async ({ request, params: path }) => {
     const denied = await guard(request, ['OWNER']);
     if (denied) return denied;
-    const card = shipmentCardOf(request, String(path.id));
-    if (!card) return apiError(404, 'NOT_FOUND', 'No such shipment');
-    if (card.closed)
-      return apiError(409, 'STALE_UPDATE', 'Shipment is closed', { rule: 'ship-closed' });
-    if (card.net === null) {
-      return apiError(422, 'VALIDATION', 'Cost price incomplete', { rule: 'ship-incomplete' });
+    const body = shipCloseBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const event = db.financeEvents.find((item) => item.id === path.id);
+    if (event?.kind === 'INCOME' && event.status === 'VOID') {
+      return shipmentRefusal(409, 'The sale is void');
     }
+    const card = loadOf(request, String(path.id), body.data.farmId);
+    if (!card) return apiError(404, 'NOT_FOUND', 'No such shipment');
+    if (card.closed) return shipmentRefusal(409, 'The shipment is closed');
+    if (card.net === null) return shipmentRefusal(422, 'The cost is not known');
+    const user = userFromRequest(request);
     db.shipmentClosures.set(card.id, {
       closedAt: new Date().toISOString(),
-      closedByName: userFromRequest(request)?.name ?? null,
+      closedById: user?.id ?? null,
+      closedByName: user?.name ?? null,
       figures: {
         lines: card.lines,
         fullCost: card.fullCost,
@@ -6987,22 +7258,22 @@ export const financeHandlers = [
         marginPercent: card.marginPercent,
       },
     });
-    return noContent();
+    return ok(loadCardDto(loadOf(request, card.id) ?? card));
   }),
 
-  // AN-112 (inferred path): Sahib reopens with a reason (P:16024: ≥ 3); the card is live again.
-  http.post(`${v1}/finance/shipments/:id/reopen`, async ({ request, params: path }) => {
+  // openapi `POST /v1/finance/sales/{id}/reopen {farmId, reason}` (P:16024: reason ≥ 3): the card is live again; not
+  // closed 409 `3.8.5-shipment`. Answers the card.
+  http.post(`${v1}/finance/sales/:id/reopen`, async ({ request, params: path }) => {
     const denied = await guard(request, ['OWNER']);
     if (denied) return denied;
     const body = shipReopenBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const card = shipmentCardOf(request, String(path.id));
+    const card = loadOf(request, String(path.id), body.data.farmId);
     if (!card) return apiError(404, 'NOT_FOUND', 'No such shipment');
-    if (!card.closed)
-      return apiError(409, 'STALE_UPDATE', 'Shipment is open', { rule: 'ship-open' });
+    if (!card.closed) return shipmentRefusal(409, 'The shipment is open');
     if (body.data.reason.trim().length < 3) return fieldError('reason', 'ship-reopen-reason');
     db.shipmentClosures.delete(card.id);
-    return noContent();
+    return ok(loadCardDto(loadOf(request, card.id) ?? card));
   }),
 
   // AN-110 (inferred path): the record modal's figures - the material's stock and FIFO value, the kvartal's works

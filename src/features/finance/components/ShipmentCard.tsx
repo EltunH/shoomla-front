@@ -15,7 +15,7 @@ import {
 import { useShipmentCardQuery } from '../api/useFinanceQueries';
 import { useFinancePermissions } from '../permissions';
 import { costLineRow, perKgText, percentText, signedMoney } from '../records';
-import type { ShipmentCard as Card, ExpenseLinkState } from '../types';
+import type { ShipmentCard as Card, ExpenseDetail, ExpenseLinkState } from '../types';
 
 /** Prototype column widths (P:3394-3399): MADDƏ · DETAL · PAY · MƏBLƏĞ · ₼/KQ. */
 const COL = {
@@ -27,53 +27,74 @@ const COL = {
 };
 const HEAD = 'text-caption font-extrabold tracking-[.05em] text-brand-700';
 const REOPEN_REASON = 3;
+/** The backend's load refusals (openapi `/v1/finance/sales/{id}/close|reopen|reminder`). */
+const SHIPMENT_RULE = '3.8.5-shipment';
+const UNWATCHED_RULE = '3.8.5-shipment-unwatched';
 
-/** The load's own refusals (AN-112 rules) in words; the rest through the shared write-error text. */
+/**
+ * The load's own refusals in words: a cost not known (422), closed / open / void meanwhile (409), a sale the reminder
+ * does not watch (422); the rest through the shared write-error text.
+ */
 function useShipmentErrorText() {
   const { t } = useTranslation();
   const writeErrorText = useWriteErrorText();
   return (error: unknown) => {
-    if (isApiError(error) && error.rule === 'ship-incomplete') {
+    if (isApiError(error) && error.rule === UNWATCHED_RULE) {
+      return t('finance.shipments.card.unwatched');
+    }
+    if (isApiError(error) && error.rule === SHIPMENT_RULE && error.status === 422) {
       return t('finance.shipments.card.closeIncomplete');
     }
-    if (isApiError(error) && (error.rule === 'ship-closed' || error.rule === 'ship-open')) {
+    if (isApiError(error) && error.rule === SHIPMENT_RULE) {
       return t('finance.shipments.card.stale');
     }
     return writeErrorText(error);
   };
 }
 
+const closedWhen = (closed: NonNullable<Card['closed']>) =>
+  closed.closedAt === null ? '—' : formatDateTime(closed.closedAt);
+
 /**
  * «PARTİYA KARTI» of a sale (FINANCE_SPEC 2.6, P:3391-3426, logic P:12313-12334, P:16000-16046): the load's full cost
  * part by part with the server's shares and per-kq figures, live until the Sahib closes it, then frozen. Open loads
- * take reminder days (writers). Everything is `GET /v1/finance/shipments/{id}` (AN-112, mocked).
+ * take reminder days (writers). The card is `GET /v1/finance/sales/{id}/card?farmId`; its party, price and destination
+ * are the sale record's (`detail`); the cost lines and per-kq figures are read when the backend sends them (BR-61).
  */
-export function ShipmentCard({ id }: { id: string }) {
+export function ShipmentCard({ detail }: { detail: ExpenseDetail }) {
   const { t } = useTranslation();
   const { canWrite } = useFinancePermissions();
   const navigate = useNavigate();
-  const card = useShipmentCardQuery(id);
+  const card = useShipmentCardQuery(detail.id, detail.farmId);
   if (card.isError) return <ErrorState error={card.error} onRetry={() => void card.refetch()} />;
   if (card.isPending) return <ListSkeleton rows={3} />;
   const data = card.data;
-  const isComplete = data.net !== null;
+  const isComplete = data.isComplete;
   const kg = formatKg(data.quantityGram);
   const rows = data.lines.map((line) => costLineRow(line, kg, t));
+  const destination = detail.destination;
   const totals = [
     {
       label: t('finance.shipments.card.full'),
       detail: isComplete
         ? t('finance.shipments.card.items', { count: rows.length })
         : t('finance.shipments.card.fullIncomplete'),
-      value: isComplete
-        ? formatMoney(data.fullCost)
-        : t('finance.shipments.fullPartial', { amount: formatMoney(data.fullCost) }),
+      value:
+        data.fullCost === null
+          ? '—'
+          : isComplete
+            ? formatMoney(data.fullCost)
+            : t('finance.shipments.fullPartial', { amount: formatMoney(data.fullCost) }),
       perKg: perKgText(data.fullPerKgE4),
       tone: 'text-warning',
     },
     {
       label: t('finance.shipments.card.sale'),
-      detail: `${kg} × ${t('finance.income.perKg', { price: formatMoney(data.unitPrice) })}`,
+      detail: `${kg} × ${
+        detail.unitPrice === null
+          ? '—'
+          : t('finance.income.perKg', { price: formatMoney(detail.unitPrice) })
+      }`,
       value: formatMoney(data.revenue),
       perKg: perKgText(data.revenuePerKgE4),
       tone: 'text-ink',
@@ -98,22 +119,21 @@ export function ShipmentCard({ id }: { id: string }) {
         <Truck aria-hidden className="size-[13px] flex-none text-brand-700" />
         <span className="min-w-0 flex-1 text-[11px] font-bold tracking-[.03em] text-brand-800">
           {data.closed
-            ? t('finance.shipments.card.titleClosed', {
-                when: formatDateTime(data.closed.closedAt),
-              })
+            ? t('finance.shipments.card.titleClosed', { when: closedWhen(data.closed) })
             : t('finance.shipments.card.title')}
         </span>
         <span
           className={cn(
             'inline-block flex-none rounded-[6px] px-[10px] py-[3px] text-[11px] font-bold tnum',
-            data.destination
+            destination
               ? 'bg-selected text-progress'
               : 'border border-brand-200 bg-surface text-brand-700',
           )}
         >
-          {t(`finance.income.channel.${data.isExport ? 'EXPORT' : 'LOCAL'}`)}
-          {data.destination &&
-            ` → ${[data.destination.country, data.destination.market].filter(Boolean).join(' · ')}`}
+          {/* An export names its country (R-44): the sale record's destination is its channel. */}
+          {t(`finance.income.channel.${destination ? 'EXPORT' : 'LOCAL'}`)}
+          {destination &&
+            ` → ${[destination.country, destination.market].filter(Boolean).join(' · ')}`}
         </span>
         {!data.closed && canWrite && (
           <button
@@ -198,7 +218,7 @@ export function ShipmentCard({ id }: { id: string }) {
       <p className="mt-[7px] text-caption leading-normal text-muted">
         {data.closed
           ? t('finance.shipments.card.hintClosed', {
-              when: formatDateTime(data.closed.closedAt),
+              when: closedWhen(data.closed),
               who: data.closed.closedByName ?? '—',
             })
           : t('finance.shipments.card.hint')}
@@ -227,7 +247,7 @@ function ReminderLine({ card }: { card: Card }) {
       return;
     }
     save.mutate(
-      { id: card.id, days },
+      { id: card.id, farmId: card.farmId, days },
       {
         onSuccess: () => toast.success(t('finance.shipments.card.reminderSaved', { count: days })),
         onError: (error) => {
@@ -262,10 +282,10 @@ function ReminderLine({ card }: { card: Card }) {
  * Footer buttons of F6 for a load (P:3439-3440): «Yenidən aç» / «Göndərməni sonlandır», Sahib only (R-42, P:16019),
  * and their confirm (P:4360-4375). An incomplete cost price cannot be frozen (P:16021).
  */
-export function ShipmentActions({ id }: { id: string }) {
+export function ShipmentActions({ detail }: { detail: ExpenseDetail }) {
   const { t } = useTranslation();
   const { canCloseShipment } = useFinancePermissions();
-  const card = useShipmentCardQuery(id);
+  const card = useShipmentCardQuery(detail.id, detail.farmId);
   const [asking, setAsking] = useState<'close' | 'reopen' | null>(null);
   const data = card.data;
   if (!canCloseShipment || !data) return null;
@@ -284,16 +304,24 @@ export function ShipmentActions({ id }: { id: string }) {
         <Button
           size="lg"
           onClick={() =>
-            data.net === null
-              ? toast.error(t('finance.shipments.card.closeIncomplete'))
-              : setAsking('close')
+            // `costKnown: false` (P:16229): the backend refuses it too (422 `3.8.5-shipment`).
+            data.isComplete
+              ? setAsking('close')
+              : toast.error(t('finance.shipments.card.closeIncomplete'))
           }
           className="min-h-11 bg-ink hover:bg-ink-2"
         >
           {t('finance.shipments.card.close')}
         </Button>
       )}
-      {asking && <ShipmentCloseDialog card={data} mode={asking} onClose={() => setAsking(null)} />}
+      {asking && (
+        <ShipmentCloseDialog
+          card={data}
+          partyName={detail.partyName}
+          mode={asking}
+          onClose={() => setAsking(null)}
+        />
+      )}
     </>
   );
 }
@@ -301,10 +329,12 @@ export function ShipmentActions({ id }: { id: string }) {
 /** «Göndərmə sonlandırılsın? / yenidən açılsın?» (P:4360-4375) through the shared confirm; reopen needs a reason. */
 function ShipmentCloseDialog({
   card,
+  partyName,
   mode,
   onClose,
 }: {
   card: Card;
+  partyName: string | null;
   mode: 'close' | 'reopen';
   onClose: () => void;
 }) {
@@ -313,9 +343,10 @@ function ShipmentCloseDialog({
   const action = useShipmentCloseMutation();
   const [reason, setReason] = useState('');
   const isReopen = mode === 'reopen';
+  const target = { id: card.id, farmId: card.farmId };
   const confirm = () =>
     action.mutateAsync(
-      isReopen ? { mode, id: card.id, reason: reason.trim() } : { mode, id: card.id },
+      isReopen ? { mode, ...target, reason: reason.trim() } : { mode, ...target },
       {
         onSuccess: () => {
           toast.success(
@@ -346,8 +377,8 @@ function ShipmentCloseDialog({
           ? t('finance.shipments.card.reopenInfo')
           : t('finance.shipments.card.closeInfo', {
               docNo: card.docNo,
-              party: card.partyName ?? '—',
-              full: formatMoney(card.fullCost),
+              party: partyName ?? '—',
+              full: card.fullCost === null ? '—' : formatMoney(card.fullCost),
               net: card.net === null ? '—' : signedMoney(card.net),
             })}
       </p>

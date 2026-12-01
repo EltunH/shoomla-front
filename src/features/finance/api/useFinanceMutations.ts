@@ -4,6 +4,7 @@ import { plantingKeys } from '@/features/plantings';
 import { partyKeys } from '@/features/registry';
 import { isApiError } from '@/shared/api';
 import type {
+  PurchaseLotRequest,
   StorageLotRequest,
   WriteOffRequest,
   CashCountRequest,
@@ -86,49 +87,59 @@ export function useSetWriteOffValueMutation() {
   });
 }
 
-/** A new lot (AN-111); a purchase also writes its record, so the money reads change. */
+/**
+ * A new lot: own harvest on the pending route (BR-59), a purchase `POST /v1/finance/lots` with its expense, so the money
+ * reads change. Both answer the new lot's id and number.
+ */
 export function useCreateStorageLotMutation() {
   const refresh = useFinanceRefresh();
   return useMutation({
-    mutationFn: (body: StorageLotRequest) => financeApi.createStorageLot(body),
+    mutationFn: (
+      lot:
+        | { isPurchase: false; body: StorageLotRequest }
+        | { isPurchase: true; body: PurchaseLotRequest },
+    ) =>
+      lot.isPurchase
+        ? financeApi.createPurchaseLot(lot.body)
+        : financeApi.createStorageLot(lot.body),
     onSettled: (_data, error) => refresh(error),
   });
 }
 
-/** Close or reopen a lot (AN-111, Sahib): the remainder's Ziyan row comes or goes, so every finance read changes. */
+type LotAction = { id: string; farmId: string } & (
+  { mode: 'close' } | { mode: 'reopen'; reason: string }
+);
+
+/** Close or reopen a lot (pending BR-59, Sahib): the remainder's Ziyan row comes or goes, so every finance read changes. */
 export function useStorageLotCloseMutation() {
   const refresh = useFinanceRefresh();
   return useMutation({
-    mutationFn: (
-      action: { mode: 'close'; id: string } | { mode: 'reopen'; id: string; reason: string },
-    ) =>
+    mutationFn: (action: LotAction) =>
       action.mode === 'close'
-        ? financeApi.closeStorageLot(action.id).then(() => undefined)
-        : financeApi.reopenStorageLot(action.id, action.reason),
+        ? financeApi.closeStorageLot(action.id, action.farmId).then(() => undefined)
+        : financeApi.reopenStorageLot(action.id, action.farmId, action.reason),
     onSettled: (_data, error) => refresh(error),
   });
 }
 
-/** Load reminder days (AN-112): the list's amber line changes. */
+/** Load reminder days (`PUT /v1/finance/sales/{id}/reminder`): the list's amber line changes. */
 export function useSetShipmentReminderMutation() {
   const refresh = useFinanceRefresh();
   return useMutation({
-    mutationFn: ({ id, days }: { id: string; days: number }) =>
-      financeApi.setShipmentReminder(id, days),
+    mutationFn: ({ id, farmId, days }: { id: string; farmId: string; days: number }) =>
+      financeApi.setShipmentReminder(id, farmId, days),
     onSettled: (_data, error) => refresh(error),
   });
 }
 
-/** Close or reopen a load (AN-112, Sahib): its figures freeze or go live again. */
+/** Close or reopen a load (`POST /v1/finance/sales/{id}/close|reopen`, Sahib): its figures freeze or go live again. */
 export function useShipmentCloseMutation() {
   const refresh = useFinanceRefresh();
   return useMutation({
-    mutationFn: (
-      action: { mode: 'close'; id: string } | { mode: 'reopen'; id: string; reason: string },
-    ) =>
+    mutationFn: (action: LotAction) =>
       action.mode === 'close'
-        ? financeApi.closeShipment(action.id)
-        : financeApi.reopenShipment(action.id, action.reason),
+        ? financeApi.closeShipment(action.id, action.farmId)
+        : financeApi.reopenShipment(action.id, action.farmId, action.reason),
     onSettled: (_data, error) => refresh(error),
   });
 }

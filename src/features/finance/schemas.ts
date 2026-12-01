@@ -390,30 +390,37 @@ export const shipmentFiguresSchema = z.object({
 });
 
 /**
- * `GET /v1/finance/shipments/{saleId}` (P:3391-3426, logic P:12313-12334, P:16000-16046): the load card of a sale -
- * every cost part with its share, the totals and per-kq figures, the reminder and the closing. NOT IN BACKEND YET:
- * AN-112, names (inferred), mocked.
+ * openapi `GET /v1/finance/sales/{id}/card?farmId` `ShipmentCardResponseDTO` (P:3391-3426, logic P:12313-12334,
+ * P:16000-16046): weight, revenue, the production and full cost, net, margin in basis points, the reminder and the
+ * closing; close, reopen and the reminder answer it too. Read when the backend sends them (pending BR-61, owner rule
+ * «frontend logic first»): the cost lines and per-kq figures, the Logistika category «+ Xərc əlavə et» starts with, and
+ * the closer's name (AN-305).
  */
-export const shipmentCardSchema = shipmentFiguresSchema.extend({
-  id: z.string(),
-  farmId: z.string(),
-  /** The farm's category «+ Xərc əlavə et» starts with (Logistika, P:16015); null when it has none. */
-  costCategoryId: z.string().nullable(),
+export const shipmentCardSchema = z.object({
+  saleId: z.string(),
   docNo: z.string(),
-  partyName: z.string().nullable(),
-  quantityGram: z.number().int(),
-  /** Qəpik per kq. */
-  unitPrice: z.number().int(),
+  businessDate: z.string(),
+  weightGram: z.number().int(),
   revenue: z.number().int(),
-  isExport: z.boolean(),
-  destination: z.object({ country: z.string(), market: z.string().nullable() }).nullable(),
+  productionCost: z.number().int().nullable(),
+  fullCost: z.number().int().nullable(),
+  net: z.number().int().nullable(),
+  marginBp: z.number().int().nullable(),
+  costKnown: z.boolean(),
+  closed: z.boolean(),
+  closedAt: z.string().nullable(),
+  closedBy: z.string().nullable(),
   reminderDays: z.number().int(),
   ageDays: z.number().int(),
-  isOverdue: z.boolean(),
-  /** Set once the Sahib closed it; the figures above are then the frozen ones. */
-  closed: z
-    .object({ closedAt: z.iso.datetime({ offset: true }), closedByName: z.string().nullable() })
-    .nullable(),
+  overdue: z.boolean(),
+}) satisfies z.ZodType<ApiSchemas['ShipmentCardResponseDTO']>;
+export const shipmentCardPendingSchema = shipmentCardSchema.extend({
+  lines: z.array(shipmentLineSchema).optional(),
+  fullPerKgE4: z.number().int().nullable().optional(),
+  revenuePerKgE4: z.number().int().nullable().optional(),
+  netPerKgE4: z.number().int().nullable().optional(),
+  costCategoryId: z.string().nullable().optional(),
+  closedByName: z.string().nullable().optional(),
 });
 
 /**
@@ -1647,7 +1654,10 @@ export const voidedRecordSchema = z.object({
 /** Lot status (P:12229): open, or closed «YEKUN» by the Sahib (R-42). */
 export const storageLotStatusSchema = z.enum(['OPEN', 'CLOSED']);
 
-/** One lot row (P:12224-12230); figures are the server's (AN-111, inferred). */
+/**
+ * One lot row (P:12224-12230); figures are the server's (AN-111, inferred). A purchase lot read from the backend
+ * (`LotResponseDTO`) lacks its place, totals over several sorts, cost and age: null there shows «—» (BR-59).
+ */
 const storageLotRowSchema = z.object({
   id: z.string(),
   docNo: z.string(),
@@ -1659,17 +1669,17 @@ const storageLotRowSchema = z.object({
   /** A bought lot (trade goods, «ALIŞ»). */
   isPurchase: z.boolean(),
   /** Our own place (the farm's name) or another party's. */
-  location: z.object({ kind: z.enum(['OWN', 'EXTERNAL']), name: z.string() }),
-  quantityGram: z.number().int(),
-  soldGram: z.number().int(),
-  remainingGram: z.number().int(),
+  location: z.object({ kind: z.enum(['OWN', 'EXTERNAL']), name: z.string() }).nullable(),
+  quantityGram: z.number().int().nullable(),
+  soldGram: z.number().int().nullable(),
+  remainingGram: z.number().int().nullable(),
   /** The known part while incomplete («X + ?», P:12227). */
-  fullCost: z.number().int(),
+  fullCost: z.number().int().nullable(),
   /** False while a variety has no cost price yet. */
   isComplete: z.boolean(),
   costPerKgE4: z.number().int().nullable(),
-  ageDays: z.number().int(),
-  warnDays: z.number().int(),
+  ageDays: z.number().int().nullable(),
+  warnDays: z.number().int().nullable(),
   /** Open past its warning days (P:12228). */
   isOverdue: z.boolean(),
   status: storageLotStatusSchema,
@@ -1690,10 +1700,10 @@ export const storageLotCardSchema = storageLotRowSchema.extend({
   /** The farm's Logistika category, the one «+ Xərc əlavə et» picks (P:12267); null = none. */
   costCategoryId: z.string().nullable(),
   /** The unsold remainder at the varieties' lot cost, for the closing's Ziyan row (P:12274); 0 = nothing valued. */
-  remainderValue: z.number().int(),
+  remainderValue: z.number().int().nullable(),
   note: z.string().nullable(),
   createdByName: z.string().nullable(),
-  createdAt: z.iso.datetime({ offset: true }),
+  createdAt: z.iso.datetime({ offset: true }).nullable(),
   closed: z
     .object({ closedAt: z.iso.datetime({ offset: true }), closedByName: z.string().nullable() })
     .nullable(),
@@ -1712,7 +1722,7 @@ export const storageLotCardSchema = storageLotRowSchema.extend({
       amount: z.number().int(),
       /** Paid at the buy, or nisyə: owed / partly / fully settled (the record's state, R-24 FIFO). */
       state: expenseStateSchema,
-      remaining: z.number().int(),
+      remaining: z.number().int().nullable(),
       dueDate: z.string().nullable(),
     })
     .nullable(),
@@ -1734,12 +1744,67 @@ export const storageLotCardSchema = storageLotRowSchema.extend({
   expenses: z.array(costExpenseLineSchema),
 });
 
-/** `GET /v1/finance/storage-lots/options?farmId&isPurchase` (P:12159-12166): products and their varieties for the lot form. AN-111. */
+/**
+ * `GET /v1/finance/storage-lots/options?farmId&isPurchase` (P:12159-12166, pending BR-59): the products and the sorts
+ * the farm grows, by catalogue id, for an own-harvest lot. A purchase lot picks from the farm catalogue.
+ */
 export const storageLotOptionsSchema = z.object({
   /** The settings' default warning days (P:12142); the lot keeps its own (R-45). */
   defaultWarnDays: z.number().int(),
-  products: z.array(z.object({ name: z.string(), varieties: z.array(z.string()) })),
+  products: z.array(
+    z.object({
+      id: z.string(),
+      varieties: z.array(z.object({ id: z.string() })),
+    }),
+  ),
 });
+
+/** openapi `LotLineResponseDTO`: one sort of a purchase lot, bought, sold by live sales, left. */
+const purchaseLotLineSchema = z.object({
+  id: z.string(),
+  varietyId: z.string(),
+  quantityGram: z.number().int(),
+  price: z.number().int(),
+  amount: z.number().int(),
+  soldGram: z.number().int(),
+  remainingGram: z.number().int(),
+}) satisfies z.ZodType<ApiSchemas['LotLineResponseDTO']>;
+
+/**
+ * openapi `GET /v1/finance/lots` (+ `/{id}`) `LotResponseDTO` (owner Q567 a): a purchased lot with its lines. Read when
+ * the backend sends them (pending BR-59, owner rule «frontend logic first»): the lot card's other keys (place, totals,
+ * cost, age, the closing, the purchase record's state, the linked costs).
+ */
+export const purchaseLotSchema = z
+  .object({
+    id: z.string(),
+    farmId: z.string(),
+    docNo: z.string(),
+    businessDate: z.string(),
+    source: z.literal('PURCHASE'),
+    productId: z.string(),
+    partyId: z.string(),
+    payMethod: z.enum(['CASH', 'BANK_TRANSFER', 'CREDIT']),
+    dueDate: z.string().nullable(),
+    amount: z.number().int(),
+    note: z.string().nullable(),
+    lines: z.array(purchaseLotLineSchema),
+  })
+  .extend(
+    storageLotCardSchema
+      .omit({
+        id: true,
+        docNo: true,
+        farmId: true,
+        farmName: true,
+        businessDate: true,
+        product: true,
+        varieties: true,
+        isPurchase: true,
+        note: true,
+      })
+      .partial().shape,
+  ) satisfies z.ZodType<ApiSchemas['LotResponseDTO']>;
 
 /**
  * `POST /v1/finance/storage-lots/preview` (P:12168-12206): the free remainder per own-harvest line (harvested − sold −

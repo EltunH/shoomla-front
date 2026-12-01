@@ -56,7 +56,7 @@ export function ExpenseDetailDialog({
       })}
       footer={
         <>
-          {data?.isShipment && <ShipmentActions id={data.id} />}
+          {data?.isShipment && <ShipmentActions detail={data} />}
           <Button variant="secondary" size="lg" onClick={onClose}>
             {t('common.actions.close')}
           </Button>
@@ -169,7 +169,7 @@ function DetailBody({ data }: { data: ExpenseDetail }) {
           )}
         </div>
       )}
-      {data.isShipment && <ShipmentCard id={data.id} />}
+      {data.isShipment && <ShipmentCard detail={data} />}
       {(data.payments.length > 0 || Boolean(data.generalPaid)) && (
         <div className={BLOCK}>
           <div className={BLOCK_TITLE}>{t('finance.expenseDetail.paymentsTitle')}</div>

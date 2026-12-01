@@ -38,13 +38,15 @@ export function LotLinks({
 }) {
   const { t } = useTranslation();
   const rows = open ?? [];
-  const label = (lot: Pick<Share, 'docNo' | 'businessDate' | 'product' | 'quantityGram'>) =>
-    // `qtyKgStr` (P:15828): tons from 1 000 kq (owner OQ-15).
+  const label = (
+    lot: Pick<Share, 'docNo' | 'businessDate' | 'product'> & { quantityGram: number | null },
+  ) =>
+    // `qtyKgStr` (P:15828): tons from 1 000 kq (owner OQ-15); a purchase lot of several sorts sends no total («—»).
     [
       lot.docNo,
       formatDate(lot.businessDate),
       lot.product,
-      formatWeight(lot.quantityGram, { exactKg: true }),
+      lot.quantityGram === null ? '—' : formatWeight(lot.quantityGram, { exactKg: true }),
     ].join(' · ');
   const lotOf = (id: string) =>
     shares?.find((item) => item.id === id) ?? rows.find((item) => item.id === id);

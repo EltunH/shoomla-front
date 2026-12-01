@@ -10,7 +10,8 @@ import {
   toScaled,
   useEmployeesQuery,
 } from '@/features/field-work';
-import { todayIso } from '@/features/plantings';
+import { useProductsQuery } from '@/features/land';
+import { todayIso, useVarietiesQuery } from '@/features/plantings';
 import { usePartyPickerQuery } from '@/features/registry';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { errorMessageKey, isApiError } from '@/shared/api';
@@ -28,19 +29,26 @@ import {
   Textarea,
   toast,
 } from '@/shared/ui';
+import { isMissingRead } from '../api/financeApi';
 import { useCreateStorageLotMutation } from '../api/useFinanceMutations';
 import { useStorageLotOptionsQuery, useStorageLotPreviewQuery } from '../api/useFinanceQueries';
 import { FORM_INPUT, FORM_LABEL, SEG, SEG_OFF, SEG_ON } from '../formInput';
 import { useQuickParty } from '../hooks/useQuickParty';
-import type { StorageLotPreview, StorageLotPreviewRequest, StorageLotRequest } from '../types';
+import type {
+  PurchaseLotRequest,
+  StorageLotPreview,
+  StorageLotPreviewRequest,
+  StorageLotRequest,
+} from '../types';
 
 /** The over-remainder reason (QS-054, P:12204). */
 const OVER_REASON = 5;
 const LINE_INPUT =
   'min-h-0 rounded-control px-[10px] py-[9px] text-compact pointer-coarse:min-h-11';
 
-type Line = { key: string; varietyName: string; kg: string; price: string };
-const newLine = (): Line => ({ key: crypto.randomUUID(), varietyName: '', kg: '', price: '' });
+type Line = { key: string; varietyId: string; kg: string; price: string };
+const newLine = (): Line => ({ key: crypto.randomUUID(), varietyId: '', kg: '', price: '' });
+type Option = { value: string; label: string };
 /** Typed kg as grams (three decimals), 0 when not a number. */
 const gramOf = (value: string) => (isDecimal(value) ? toScaled(value, MILLI) : 0);
 /** Typed ₼/kq as qəpik, 0 when not a number. */
@@ -48,8 +56,10 @@ const priceOf = (value: string) => (isDecimal(value) ? toScaled(value, QEPIK_PER
 
 /**
  * «Yeni saxlama lotu» (FINANCE_SPEC 2.7, P:4180-4248, logic P:12149-12216): an own-harvest batch or bought trade goods
- * kept without a sale, one product per lot, one line per variety. The free remainder, the total, the old-date note and
- * a purchase's sum and kassa check are the backend's preview; `POST /v1/finance/storage-lots` (AN-111, mocked).
+ * kept without a sale, one product per lot, one line per variety, all by catalogue id (owner Q567 a). The free
+ * remainder, the total, the old-date note and a purchase's sum and kassa check are the backend's preview (pending BR-08:
+ * without it «—» and the save still goes, D-j1). A purchase is `POST /v1/finance/lots` from the farm catalogue; an own
+ * lot the pending `POST /v1/finance/storage-lots` from the sorts the farm grows (BR-59).
  */
 export function StorageLotForm({
   activeFarmId,
@@ -59,7 +69,13 @@ export function StorageLotForm({
   /** The orchard picked in the header: a write needs one («Bütün bağlar» is view only, OQ-2 c). */
   activeFarmId: string;
   onClose: () => void;
-  onCreated: (lot: { id: string; docNo: string; product: string }) => void;
+  onCreated: (lot: {
+    id: string;
+    docNo: string;
+    product: string;
+    farmId: string;
+    isPurchase: boolean;
+  }) => void;
 }) {
   const { t } = useTranslation();
   const user = useCurrentUser();
@@ -83,15 +99,44 @@ export function StorageLotForm({
   const [assignedById, setAssignedById] = useState('');
   const [paidById, setPaidById] = useState('');
 
-  const options = useStorageLotOptionsQuery(farmId, isPurchase);
-  const warnText = warnDays ?? String(options.data?.defaultWarnDays ?? '');
-  const varieties = options.data?.products.find((item) => item.name === product)?.varieties ?? [];
+  // The own lot's products and sorts and the orchard's warning days (pending BR-59); a purchase picks from the catalogue.
+  const options = useStorageLotOptionsQuery(farmId);
+  const products = useProductsQuery(farmId);
+  const catalogue = useVarietiesQuery(farmId);
+  const productName = (id: string) => products.data?.find((item) => item.id === id)?.name ?? '—';
+  const varietyName = (id: string) => catalogue.data?.find((item) => item.id === id)?.name ?? '—';
+  const defaultWarn = options.data?.defaultWarnDays;
+  const warnText = warnDays ?? String(defaultWarn ?? '');
+  // A purchase: the farm's live products with a live sort (`CreateLotRequestDTO.productId`, P:12329); by name.
+  const productOptions: Option[] = (
+    isPurchase
+      ? (products.data ?? [])
+          .filter(
+            (item) =>
+              item.active &&
+              (catalogue.data ?? []).some((sort) => sort.productId === item.id && sort.active),
+          )
+          .map((item) => ({ value: item.id, label: item.name }))
+      : (options.data?.products ?? []).map((item) => ({
+          value: item.id,
+          label: productName(item.id),
+        }))
+  ).toSorted((a, b) => a.label.localeCompare(b.label, 'az'));
+  const varieties: Option[] = (
+    isPurchase
+      ? (catalogue.data ?? [])
+          .filter((item) => item.productId === product && item.active)
+          .map((item) => ({ value: item.id, label: item.name }))
+      : (options.data?.products.find((item) => item.id === product)?.varieties ?? []).map(
+          (item) => ({ value: item.id, label: varietyName(item.id) }),
+        )
+  ).toSorted((a, b) => a.label.localeCompare(b.label, 'az'));
   const requestLines = lines
-    .filter((line) => line.varietyName)
+    .filter((line) => line.varietyId)
     .map((line) => ({
-      varietyName: line.varietyName,
+      varietyId: line.varietyId,
       quantityGram: gramOf(line.kg),
-      ...(isPurchase && priceOf(line.price) > 0 ? { unitPrice: priceOf(line.price) } : {}),
+      ...(isPurchase && priceOf(line.price) > 0 ? { price: priceOf(line.price) } : {}),
     }));
   const previewBody: StorageLotPreviewRequest | null =
     farmId && date && product
@@ -99,7 +144,7 @@ export function StorageLotForm({
           farmId,
           businessDate: date,
           isPurchase,
-          product,
+          productId: product,
           lines: requestLines,
           ...(isPurchase ? { payment } : {}),
         }
@@ -107,33 +152,39 @@ export function StorageLotForm({
   const { debounced, isCurrent } = useDebouncedBody(previewBody);
   const preview = useStorageLotPreviewQuery(debounced);
   // Only the answer of this very form: a kept answer of another farm, product or line order would mislead.
-  const figures = isFreshAnswer(preview, isCurrent) ? preview.data : undefined;
+  const isFresh = isFreshAnswer(preview, isCurrent);
+  const figures = isFresh ? preview.data : undefined;
+  // No preview (pending BR-08: a 404 or any failure) is no figure: «—», and the save goes, the backend decides (D-j1).
+  const isPreviewMissing = isFresh && preview.isError;
 
   const isFuture = date > todayIso();
-  const names = lines.map((line) => line.varietyName).filter(Boolean);
-  const hasDuplicate = new Set(names).size !== names.length;
+  const picked = lines.map((line) => line.varietyId).filter(Boolean);
+  const hasDuplicate = new Set(picked).size !== picked.length;
   const needsReason = figures?.isOver ?? false;
   const warn = Number(warnText);
+  // A whole number of days (R-45); a purchase without the orchard default (its read missing) may leave it to the backend.
+  const isWarnOk =
+    (Number.isInteger(warn) && warn > 0) ||
+    (isPurchase && warnText === '' && defaultWarn === undefined);
   const linesOk = lines.every(
-    (line) => line.varietyName && gramOf(line.kg) > 0 && (!isPurchase || priceOf(line.price) > 0),
+    (line) => line.varietyId && gramOf(line.kg) > 0 && (!isPurchase || priceOf(line.price) > 0),
   );
   const purchaseOk =
     !isPurchase ||
     (sellerId !== '' &&
       assignedById !== '' &&
       (payment === 'OWED' ? dueDate !== '' : paidById !== '') &&
-      figures?.purchase?.overdraft === null);
+      (isPreviewMissing || figures?.purchase?.overdraft === null));
   const canSave =
     !isFuture &&
     product !== '' &&
     linesOk &&
     !hasDuplicate &&
-    Number.isInteger(warn) &&
-    warn > 0 &&
+    isWarnOk &&
     (!isExternal || partyName.trim().length >= 2) &&
     (!needsReason || overReason.trim().length >= OVER_REASON) &&
     purchaseOk &&
-    figures !== undefined &&
+    (figures !== undefined || isPreviewMissing) &&
     !save.isPending;
 
   const updateLine = (key: string, patch: Partial<Line>) =>
@@ -153,33 +204,51 @@ export function StorageLotForm({
   const isBusy = inFlight.pending || quickSeller.isPending;
   const submit = () => {
     if (!canSave) return;
-    const body: StorageLotRequest = {
-      farmId,
-      businessDate: date,
-      isPurchase,
-      product,
-      lines: requestLines,
-      location: isExternal ? { kind: 'EXTERNAL', partyName: partyName.trim() } : { kind: 'OWN' },
-      warnDays: warn,
-      clientUuid,
-      ...(note.trim() ? { note: note.trim() } : {}),
-      ...(needsReason ? { overReason: overReason.trim() } : {}),
-      ...(isPurchase
-        ? {
-            payment,
-            purchase: {
-              partyId: sellerId,
-              payment,
-              assignedById,
-              ...(payment === 'OWED' ? { dueDate } : { paidById }),
-            },
-          }
-        : {}),
-    };
-    return save.mutateAsync(body, {
-      onSuccess: (lot) => {
-        toast.success(t('finance.lotForm.saved', { docNo: lot.docNo }));
-        onCreated({ ...lot, product });
+    const outside = { kind: 'EXTERNAL' as const, partyName: partyName.trim() };
+    const withNote = note.trim() ? { note: note.trim() } : {};
+    const lot = isPurchase
+      ? {
+          isPurchase: true as const,
+          body: {
+            clientUuid,
+            farmId,
+            businessDate: date,
+            productId: product,
+            lines: requestLines.map((line) => ({ ...line, price: line.price ?? 0 })),
+            partyId: sellerId,
+            payMethod: payment === 'OWED' ? 'CREDIT' : 'CASH',
+            ...(payment === 'OWED' ? { dueDate } : { paidById }),
+            assignedById,
+            ...withNote,
+            // The keys the backend lacks, each only when set (owner rule «frontend logic first», BR-59).
+            ...(isExternal ? { location: outside } : {}),
+            ...(warnText !== '' && warn !== defaultWarn ? { warnDays: warn } : {}),
+          } satisfies PurchaseLotRequest,
+        }
+      : {
+          isPurchase: false as const,
+          body: {
+            clientUuid,
+            farmId,
+            businessDate: date,
+            productId: product,
+            lines: requestLines,
+            location: isExternal ? outside : { kind: 'OWN' as const },
+            warnDays: warn,
+            ...withNote,
+            ...(needsReason ? { overReason: overReason.trim() } : {}),
+          } satisfies StorageLotRequest,
+        };
+    return save.mutateAsync(lot, {
+      onSuccess: (created) => {
+        toast.success(t('finance.lotForm.saved', { docNo: created.docNo }));
+        onCreated({
+          id: created.id,
+          docNo: created.docNo,
+          product: productName(product),
+          farmId,
+          isPurchase,
+        });
       },
       onError: (error) => toast.error(writeErrorText(error)),
     });
@@ -217,7 +286,7 @@ export function StorageLotForm({
     >
       {/* The prototype header keeps 14px under it (P:4184): 7px more than the list header. */}
       <div className="mt-[7px] flex flex-col gap-3">
-        {preview.isError && isCurrent && (
+        {preview.isError && isCurrent && !isMissingRead(preview.error) && (
           <Callout tone="danger">{t(errorMessageKey(preview.error))}</Callout>
         )}
         <div>
@@ -311,9 +380,9 @@ export function StorageLotForm({
               className={FORM_INPUT}
             >
               <option value="">{t('finance.lotForm.productPick')}</option>
-              {(options.data?.products ?? []).map((item) => (
-                <option key={item.name} value={item.name}>
-                  {item.name}
+              {productOptions.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
                 </option>
               ))}
             </Select>
@@ -454,7 +523,7 @@ function LotLines({
   onRemove,
 }: {
   lines: Line[];
-  varieties: string[];
+  varieties: Option[];
   isPurchase: boolean;
   figures: StorageLotPreview | undefined;
   onChange: (key: string, patch: Partial<Line>) => void;
@@ -463,7 +532,7 @@ function LotLines({
 }) {
   const { t } = useTranslation();
   // The preview numbers the lines with a variety, in order.
-  const picked = lines.filter((line) => line.varietyName);
+  const picked = lines.filter((line) => line.varietyId);
   return (
     <div>
       <span className={FORM_LABEL}>
@@ -479,9 +548,9 @@ function LotLines({
               <div className="min-w-0 flex-1">
                 <SearchSelect
                   aria-label={t('finance.lotForm.lineVariety', { n: index + 1 })}
-                  options={varieties.map((name) => ({ value: name, label: name }))}
-                  value={line.varietyName}
-                  onChange={(name) => onChange(line.key, { varietyName: name })}
+                  options={varieties}
+                  value={line.varietyId}
+                  onChange={(id) => onChange(line.key, { varietyId: id })}
                   placeholder={t('finance.lotForm.varietyPlaceholder')}
                   emptyText={t('finance.lotForm.noVariety')}
                   inputClassName="px-[10px] py-[9px] text-compact"

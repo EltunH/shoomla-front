@@ -17,8 +17,8 @@ const TD = 'px-2 py-[11px]';
 
 /**
  * V7 «Saxlama lotları» (FINANCE_SPEC 2.7, P:1887-1938, logic P:12219-12235): batches kept without a sale - their
- * remainder, full cost, cost per kq and age are the backend's (AN-111, mocked). Search and the status chips go to it;
- * a row opens the lot card (17r-1). New lots, closing and links come in 17r-2..17r-4.
+ * remainder, full cost, cost per kq and age are the backend's. Purchase lots `GET /v1/finance/lots`, own-harvest lots
+ * the pending route (owner Q567 a, BR-59), one table by date; a row opens the lot card (17r-1).
  */
 export function StorageLotsView({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
@@ -62,7 +62,10 @@ export function StorageLotsView({ farmId }: { farmId: string | null }) {
           })}
           {data && (
             <span className="ms-auto text-badge font-semibold text-subtle tnum">
-              {t('finance.lots.count', { count: data.counts.all, open: data.counts.open })}
+              {/* The pending own-lot read's count over every lot (BR-59); «—» without it. */}
+              {data.counts
+                ? t('finance.lots.count', { count: data.counts.all, open: data.counts.open })
+                : '—'}
             </span>
           )}
         </div>
@@ -71,11 +74,15 @@ export function StorageLotsView({ farmId }: { farmId: string | null }) {
           <span>{t('finance.lots.note')}</span>
         </p>
       </div>
-      {lots.isError && <ErrorState error={lots.error} onRetry={() => void lots.refetch()} />}
+      {lots.isError && <ErrorState error={lots.error} onRetry={lots.refetch} />}
       {lots.isPending && <ListSkeleton rows={4} />}
       {data?.rows.length === 0 && (
         <p className="rounded-card-sm bg-canvas p-4 text-compact leading-[1.6] text-muted">
-          {t(data.counts.all > 0 ? 'finance.lots.emptyFiltered' : 'finance.lots.empty')}
+          {t(
+            (data.counts ? data.counts.all > 0 : status !== null || q !== '')
+              ? 'finance.lots.emptyFiltered'
+              : 'finance.lots.empty',
+          )}
         </p>
       )}
       {data && data.rows.length > 0 && (
@@ -142,25 +149,29 @@ function LotLine({ row, onOpen }: { row: StorageLotRow; onOpen: () => void }) {
       <td className={cn(TD, 'text-ink-3')}>{lotLocationText(t, row.location)}</td>
       <td className={cn(TD, 'text-end whitespace-nowrap text-ink-3')}>
         {/* `qtyKgStr` (P:12396): tons from 1 000 kq (owner OQ-15), two kq decimals below. */}
-        {formatWeight(row.quantityGram, { exactKg: true })}
+        {row.quantityGram === null ? '—' : formatWeight(row.quantityGram, { exactKg: true })}
       </td>
       <td className={cn(TD, 'text-end font-bold whitespace-nowrap text-ink')}>
         {/* A sale may take any kq: the rest keeps its decimals (`qtyKgStr`, P:12396). */}
-        {formatWeight(Math.max(0, row.remainingGram), { exactKg: true })}
+        {row.remainingGram === null
+          ? '—'
+          : formatWeight(Math.max(0, row.remainingGram), { exactKg: true })}
       </td>
       <td className={cn(TD, 'text-end font-bold whitespace-nowrap text-warning')}>
-        {row.isComplete
-          ? formatMoney(row.fullCost)
-          : row.fullCost > 0
-            ? t('finance.shipments.fullPartial', { amount: formatMoney(row.fullCost) })
-            : '—'}
+        {row.fullCost === null
+          ? '—'
+          : row.isComplete
+            ? formatMoney(row.fullCost)
+            : row.fullCost > 0
+              ? t('finance.shipments.fullPartial', { amount: formatMoney(row.fullCost) })
+              : '—'}
       </td>
       <td className={cn(TD, 'text-end whitespace-nowrap text-ink-3')}>
         {perKgText(row.costPerKgE4)}
       </td>
       <td className={cn(TD, 'text-end whitespace-nowrap')}>
         <span className={cn('text-label font-bold', row.isOverdue ? 'text-warning' : 'text-muted')}>
-          {isClosed ? '—' : t('finance.lots.age', { count: row.ageDays })}
+          {isClosed || row.ageDays === null ? '—' : t('finance.lots.age', { count: row.ageDays })}
         </span>
       </td>
       <td className={cn(TD, 'pe-5 text-center')}>

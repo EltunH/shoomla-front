@@ -123,6 +123,8 @@ export function FinanceView() {
     id: string;
     docNo: string;
     product: string;
+    farmId: string;
+    isPurchase: boolean;
   } | null>(null);
   // A load or lot card's «+ Xərc əlavə et» navigates here with its target: the drawer opens once per navigation
   // (React's «adjust state on change»), not again on a reload.

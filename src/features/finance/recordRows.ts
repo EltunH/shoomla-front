@@ -8,7 +8,9 @@ import type {
   ExpenseSource,
   ExpenseState,
   FinEvent,
+  PurchaseLot,
   SaleRow,
+  StorageLotCard,
 } from './types';
 
 /**
@@ -102,6 +104,87 @@ export function saleRow(event: FinEvent, names: RecordNames, farmName: string): 
     isExport: event.saleType === 'EXPORT',
     payment: event.payment,
     note: event.note,
+  };
+}
+
+/** Qəpik a kq as the card's ₼/kq × 10⁴ (a unit, no figure). */
+const PER_KG_E4 = 100;
+
+/**
+ * A purchase lot (`LotResponseDTO`, owner Q567 a) as a lot row and card: product, sorts and supplier by id (D-j3); the
+ * kq of its one sort, or «—» over several (no frontend sum); a purchase lot has no close on the backend, so it is open
+ * unless the pending card says otherwise. The card's other keys come when the backend sends them (BR-59), else «—».
+ */
+export function purchaseLotCard(
+  lot: PurchaseLot,
+  names: RecordNames,
+  farmName: string,
+  productName: string,
+): StorageLotCard {
+  const one = lot.lines.length === 1 ? lot.lines[0] : undefined;
+  const variety = (id: string) => names.varieties.get(id) ?? '—';
+  const {
+    id,
+    docNo,
+    farmId,
+    businessDate,
+    note,
+    source: _source,
+    productId: _productId,
+    partyId,
+    payMethod,
+    dueDate,
+    amount,
+    lines,
+    ...pending
+  } = lot;
+  return {
+    location: null,
+    quantityGram: one?.quantityGram ?? null,
+    soldGram: one?.soldGram ?? null,
+    remainingGram: one?.remainingGram ?? null,
+    fullCost: null,
+    isComplete: false,
+    costPerKgE4: null,
+    ageDays: null,
+    warnDays: null,
+    isOverdue: false,
+    status: 'OPEN',
+    costCategoryId: null,
+    remainderValue: null,
+    createdByName: null,
+    createdAt: null,
+    closed: null,
+    reopened: [],
+    purchase: {
+      docNo,
+      partyName: names.parties.get(partyId)?.name ?? null,
+      amount,
+      state: payMethod === 'CREDIT' ? 'OWED' : 'PAID',
+      remaining: null,
+      dueDate,
+    },
+    varietyRows: lines.map((line) => ({
+      varietyName: variety(line.varietyId),
+      quantityGram: line.quantityGram,
+      soldGram: line.soldGram,
+      remainingGram: line.remainingGram,
+      rateE4: line.price * PER_KG_E4,
+      production: line.amount,
+      amount: null,
+      costPerKgE4: null,
+    })),
+    expenses: [],
+    ...pending,
+    id,
+    docNo,
+    farmId,
+    farmName,
+    businessDate,
+    note,
+    product: productName,
+    varieties: lines.map((line) => variety(line.varietyId)),
+    isPurchase: true,
   };
 }
 

@@ -34,19 +34,20 @@ const HEAD = 'text-caption font-extrabold tracking-[.05em]';
 
 /**
  * Lot card «LT-n · {məhsul}» (FINANCE_SPEC 2.7, P:4250-4323, logic P:12238-12265): its facts, the per-variety
- * remainder and the live cost card (production + linked costs), all `GET /v1/finance/storage-lots/{id}` (AN-111,
- * mocked). The Sahib closes and reopens it (17r-3a); «+ Xərc əlavə et» opens the Məsrəf drawer with the lot linked (17r-3b).
+ * remainder and the live cost card (production + linked costs). A purchase lot is `GET /v1/finance/lots/{id}?farmId`, an
+ * own-harvest lot the pending route (owner Q567 a, BR-59); a figure the backend does not send is «—». The Sahib closes
+ * and reopens it (17r-3a); «+ Xərc əlavə et» opens the Məsrəf drawer with the lot linked (17r-3b).
  */
 export function StorageLotDialog({
   row,
   onClose,
 }: {
   /** The list row, or a lot just created (its card loads the rest). */
-  row: Pick<StorageLotRow, 'id' | 'docNo' | 'product' | 'status'>;
+  row: Pick<StorageLotRow, 'id' | 'docNo' | 'product' | 'status' | 'farmId' | 'isPurchase'>;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const lot = useStorageLotQuery(row.id);
+  const lot = useStorageLotQuery(row);
   const isClosed = (lot.data ?? row).status === 'CLOSED';
   return (
     <Modal
@@ -92,7 +93,10 @@ function LotBody({ lot }: { lot: StorageLotCard }) {
   const { canWrite } = useFinancePermissions();
   const navigate = useNavigate();
   const isClosed = lot.status === 'CLOSED';
-  const kg = formatKg(lot.quantityGram);
+  const kg = lot.quantityGram === null ? '—' : formatKg(lot.quantityGram);
+  const weight = (gram: number | null) =>
+    // `qtyKgStr` (P:12435): tons from 1 000 kq (owner OQ-15), sold and left keep two kq decimals below.
+    gram === null ? '—' : formatWeight(Math.max(0, gram), { exactKg: true });
   const purchase = lot.purchase;
   const meta: [string, string][] = [
     [t('finance.lots.metaDate'), formatDate(lot.businessDate)],
@@ -113,14 +117,19 @@ function LotBody({ lot }: { lot: StorageLotCard }) {
     [t('finance.lots.metaPlace'), lotLocationText(t, lot.location)],
     [
       t('finance.lots.metaAge'),
-      t('finance.lots.age', { count: lot.ageDays }) +
-        (lot.isOverdue ? t('finance.lots.ageOver') : ''),
+      lot.ageDays === null
+        ? '—'
+        : t('finance.lots.age', { count: lot.ageDays }) +
+          (lot.isOverdue ? t('finance.lots.ageOver') : ''),
     ],
-    [t('finance.lots.metaWarn'), t('finance.lots.warnValue', { count: lot.warnDays })],
+    [
+      t('finance.lots.metaWarn'),
+      lot.warnDays === null ? '—' : t('finance.lots.warnValue', { count: lot.warnDays }),
+    ],
     ...(lot.note ? [[t('finance.lots.metaNote'), lot.note] as [string, string]] : []),
     [
       t('finance.lots.metaCreated'),
-      `${lot.createdByName ?? '—'} · ${formatDateTime(lot.createdAt)}`,
+      `${lot.createdByName ?? '—'} · ${lot.createdAt === null ? '—' : formatDateTime(lot.createdAt)}`,
     ],
     ...(lot.closed
       ? [
@@ -182,9 +191,12 @@ function LotBody({ lot }: { lot: StorageLotCard }) {
           ? t('finance.shipments.card.items', { count: rows.length })
           : t('finance.shipments.card.fullIncomplete')) +
         (several ? t('finance.lots.averageNote') : ''),
-      value: lot.isComplete
-        ? formatMoney(lot.fullCost)
-        : t('finance.shipments.fullPartial', { amount: formatMoney(lot.fullCost) }),
+      value:
+        lot.fullCost === null
+          ? '—'
+          : lot.isComplete
+            ? formatMoney(lot.fullCost)
+            : t('finance.shipments.fullPartial', { amount: formatMoney(lot.fullCost) }),
       perKg: perKgText(lot.costPerKgE4),
       tone: 'text-warning',
     },
@@ -192,11 +204,10 @@ function LotBody({ lot }: { lot: StorageLotCard }) {
       key: 'left',
       label: t('finance.lots.left'),
       detail: t('finance.lots.leftDetail', {
-        // `qtyKgStr` (P:12435): tons from 1 000 kq (owner OQ-15), sold and left keep two kq decimals below.
-        sold: formatWeight(Math.max(0, lot.soldGram), { exactKg: true }),
-        all: formatWeight(lot.quantityGram, { exactKg: true }),
+        sold: weight(lot.soldGram),
+        all: weight(lot.quantityGram),
       }),
-      value: formatWeight(Math.max(0, lot.remainingGram), { exactKg: true }),
+      value: weight(lot.remainingGram),
       perKg: '',
       tone: 'text-ink',
     },
@@ -376,7 +387,8 @@ function paymentText(lot: StorageLotCard, t: TFunction) {
   }
   return (
     t(purchase.state === 'PARTIAL' ? 'finance.lots.payPartial' : 'finance.lots.payOwed', {
-      amount: formatMoney(purchase.remaining),
+      // What is left to pay is the backend's (BR-59); a purchase lot read alone does not send it.
+      amount: purchase.remaining === null ? '—' : formatMoney(purchase.remaining),
     }) + due
   );
 }
@@ -429,9 +441,10 @@ function LotCloseDialog({
   const leftText = left
     .map((item) => `${item.varietyName} ${formatKg(item.remainingGram)}`)
     .join(' + ');
+  const target = { id: lot.id, farmId: lot.farmId };
   const confirm = () =>
     action.mutateAsync(
-      isReopen ? { mode, id: lot.id, reason: reason.trim() } : { mode, id: lot.id },
+      isReopen ? { mode, ...target, reason: reason.trim() } : { mode, ...target },
       {
         onSuccess: (answer) => {
           const removed = answer !== undefined && answer.writeOffRemoved;
@@ -506,12 +519,12 @@ function LotCloseDialog({
           {t('finance.lots.closeInfo')}
           {left.length
             ? t(
-                lot.remainderValue > 0
+                lot.remainderValue !== null && lot.remainderValue > 0
                   ? 'finance.lots.closeLeftValued'
                   : 'finance.lots.closeLeftUnvalued',
                 {
                   left: leftText,
-                  value: formatMoney(lot.remainderValue),
+                  value: formatMoney(lot.remainderValue ?? 0),
                 },
               )
             : t('finance.lots.closeNoLeft')}

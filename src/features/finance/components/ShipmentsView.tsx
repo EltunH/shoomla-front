@@ -38,6 +38,8 @@ export function ShipmentsView({ farmId }: { farmId: string | null }) {
   const limit = paging.key === filterKey ? paging.limit : SHIPMENT_PAGE;
   const shipments = useShipmentsQuery(farmId, filters, limit);
   const data = shipments.data;
+  // The backend has no list yet (pending BR-61): the empty list with «—» stats (J6-1).
+  const isMissing = data === null;
   const left = data ? data.stats.count - data.rows.length : 0;
 
   return (
@@ -50,28 +52,28 @@ export function ShipmentsView({ farmId }: { farmId: string | null }) {
         <ErrorState error={shipments.error} onRetry={() => void shipments.refetch()} />
       )}
       {shipments.isPending && <ListSkeleton rows={4} />}
-      {data && (
+      {(data || isMissing) && (
         <div className="mt-[10px] mb-3 grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-[10px]">
           {[
             {
               label: t('finance.shipments.statCount'),
-              value: String(data.stats.count),
+              value: data ? String(data.stats.count) : '—',
               valueClass: 'text-ink',
               sub: '',
             },
             {
               label: t('finance.shipments.statRevenue'),
-              value: formatMoney(data.stats.revenue),
+              value: data ? formatMoney(data.stats.revenue) : '—',
               valueClass: 'text-ink',
               sub: '',
             },
             {
               label: t('finance.shipments.statNet'),
-              value: data.stats.net === null ? '—' : signedMoney(data.stats.net),
+              value: data && data.stats.net !== null ? signedMoney(data.stats.net) : '—',
               // A dash stays green like the prototype (P:12369: the sum of no rows is 0).
-              valueClass: (data.stats.net ?? 0) >= 0 ? 'text-brand-700' : 'text-danger',
+              valueClass: (data?.stats.net ?? 0) >= 0 ? 'text-brand-700' : 'text-danger',
               sub:
-                data.stats.incompleteCount > 0
+                data && data.stats.incompleteCount > 0
                   ? t('finance.shipments.statNetSub', {
                       complete: data.stats.completeCount,
                       incomplete: data.stats.incompleteCount,
@@ -185,6 +187,9 @@ export function ShipmentsView({ farmId }: { farmId: string | null }) {
             </div>
           )}
         </>
+      )}
+      {isMissing && (
+        <p className="px-0.5 py-[14px] text-compact text-muted">{t('finance.shipments.empty')}</p>
       )}
       {open && (
         <ExpenseDetailDialog

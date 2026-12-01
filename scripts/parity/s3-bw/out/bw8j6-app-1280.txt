@@ -1,0 +1,123 @@
+-- Göndərmələr
+list: "Göndərmələr — partiya mayası Göndərmə 3 Gəlir 2 670 ₼ Net mənfəət +839,52 ₼ 2 tam-mayalı · 1 natamam Açıq · 3 Sonlandırılmış · 0 Hamısı · 3 Bütün sezonlar Sezon 2026 SƏNƏD ALICI MƏHSUL ÇƏKİ GƏLİR TAM MAYA NET MƏNFƏƏT GS-002 · 25.09.2026 67 gündür açıqdır · hədd 30 Aaf Meyvə MMC Alma — Golden 2 t 1 500 ₼ 1 012,80 ₼ +487,20 ₼ marja 32,5% GS-001 · 20.09.2026 72 gündür açıqdır · hədd 30 Bakı Marketləri ASC Alma — Golden 1,2 t 960 ₼ 607,68 ₼ +352,32 ₼ marja 36,7% GS-004 · 10.08.2026 113 gündür açıqdır · hədd 30 — Armud 300 kq 210 ₼ — — maya natamam"
+Göndərmələr reads: []
+Göndərmələr writes: []
+Göndərmələr undeclared: []
+Göndərmələr bad: []
+Göndərmələr toasts: []
+Göndərmələr overflow: false
+-- GS-002 load card
+card: "GS-002 · Alma — Golden Tərəf Aaf Meyvə MMC Yaranma tarixi 25.09.2026 · Elçin Şəfa Qeydin məbləği 1 500 ₼ Status qismən alınıb Tapşırıq verən — Gözlənilən ödəniş 20.11.2026 — GECİKİB 11 gün Ödənilib 200 ₼ QALIQ 1 300 ₼ TARİXİ DÜZƏLT Məbləğ, tərəf və kateqoriya dəyişmir — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın). PARTİYA KARTI — yükün tam mayası (canlı) Yerli + Xərc əlavə et MADDƏ DETAL PAY MƏBLƏĞ ₼/KQ İstehsal 2 000 kq × 0,4064 ₼/kq — canlı sort-maya 100% 812,80 ₼ 0,4064 MS-007 · Logistika 26.09.2026 · köhnə qeyd · qeydin cəmi 320 ₼ 320 ₼ × 62,5% 200 ₼ 0,1000 CƏM MAYA 2 maddə 1 012,80 ₼ 0,5064 SATIŞ 2 000 kq × 0,75 ₼/kq 1 500 ₼ 0,7500 NET MƏNFƏƏT marja 32,5% +487,20 ₼ 0,2436 CANLI hesabdır — sezon xərcləri dəqiqləşdikcə istehsal mayası və net mənfəət özü yenilənir (möhürlənmir). Bir xərc bir neçə göndərməni örtəndə pay ÇƏKİYƏ görə bölünür. Göndərmə xərclər"
+card reads: ["/v1/finance/sales/:id/card?farmId farmId=f1"]
+card writes: []
+card undeclared: []
+card bad: []
+card toasts: []
+card overflow: false
+-- reminder 45
+reminder reads: ["/v1/finance/shipments?farmId&limit&status farmId=f1","/v1/finance/sales/:id/card?farmId farmId=f1"]
+reminder writes: ["PUT /v1/finance/sales/ev-gs-002/reminder {\"farmId\":\"f1\",\"days\":45}"]
+reminder undeclared: []
+reminder bad: []
+reminder toasts: ["✓ Xatırlatma: 45 gün ×"]
+reminder overflow: false
+-- close and reopen
+closed card: "GS-002 · Alma — Golden Tərəf Aaf Meyvə MMC Yaranma tarixi 25.09.2026 · Elçin Şəfa Qeydin məbləği 1 500 ₼ Status qismən alınıb Tapşırıq verən — Gözlənilən ödəniş 20.11.2026 — GECİKİB 11 gün Ödənilib 200 ₼ QALIQ 1 300 ₼ TARİXİ DÜZƏLT Məbləğ, tərəf və kateqoriya dəyişmir — səhv qeyd üçün «Ləğv et» + ye"
+close reads: ["/v1/finance/shipments?farmId&limit&status farmId=f1","/v1/finance/sales/:id/card?farmId farmId=f1"]
+close writes: ["POST /v1/finance/sales/ev-gs-002/close {\"farmId\":\"f1\"}"]
+close undeclared: []
+close bad: []
+close toasts: ["✓ GS-002 sonlandırıldı ×"]
+close overflow: false
+reopen reads: ["/v1/finance/shipments?farmId&limit&status farmId=f1","/v1/finance/sales/:id/card?farmId farmId=f1"]
+reopen writes: ["POST /v1/finance/sales/ev-gs-002/reopen {\"farmId\":\"f1\",\"reason\":\"hesab dəyişdi\"}"]
+reopen undeclared: []
+reopen bad: []
+reopen toasts: ["✓ GS-002 yenidən açıldı ×"]
+reopen overflow: false
+-- Saxlama lotları
+lots table: "LT-№ TARİX MƏHSUL · SORTLAR YER İLKİN QALIQ TAM MAYA ₼/KQ YAŞ STATUS LT-002 05.10.2026 Alma — Golden Quba Bağı — öz 1,5 t 1,5 t 609,60 ₼ 0,4064 57 gün açıq LT-001 20.07.2026 Alma — Golden Quba Soyuducu MMC — kənar 300 kq 300 kq 121,92 ₼ 0,4064 134 gün açıq"
+lots reads: ["/v1/finance/lots?farmId&limit&page farmId=f1","/v1/finance/storage-lots?farmId farmId=f1"]
+lots writes: []
+lots undeclared: []
+lots bad: []
+lots toasts: []
+lots overflow: false
+-- new purchase lot
+created card: "LT-003 · Armud saxlama lotu — kart CANLIDIR AÇIQ Tarix 01.12.2026 Mənbə ALIŞ — Box Pak MMC · MS-062 · 90 ₼ Ödəniş NAĞD — kassadan ödənilib (90 ₼) Alan bağ Quba Bağı Yer Quba Bağı — öz Yaş 0 gün Xəbərdarlıq həddi 90 gün — lotun öz sahəsi Yaradıb Elçin Şəfa · 01.12.2026 13:38 SORT-SORT QALIQ — satış lotdan götürdükcə azalır SORT İLKİN SATILIB QALIQ ₼/KQ Konfrans 100 kq 0 kq 100 kq 0,9000 LOT MAYA KARTI — istehsal + bağlı xərclər (canlı) + Xərc əlavə et MADDƏ DETAL PAY MƏBLƏĞ ₼/KQ Alış — Konfrans 100 kq × 0,9000 ₼/kq — alış qiyməti 100% 90 ₼ 0,9000 CƏM MAYA 1 maddə 90 ₼ 0,9000 QALIQ satılıb 0 kq / 100 kq 100 kq CANLI hesabdır — istehsal mayası sort-mayadan, xərclər bağlandıqca kart yenilənir (möhür yox). Lot xərci sort-mayaya GİRMİR (R-41 — ikiqat sayılmır). Satış lotdan götürəndə maya satışın partiya kartına keçir. Yekunlaşdır Bağla"
+purchase lot reads: ["/v1/finance/storage-lots/options?farmId farmId=f1","/v1/finance/lots?farmId&limit&page farmId=f1","/v1/finance/storage-lots?farmId farmId=f1","/v1/finance/lots/:id?farmId farmId=f1"]
+purchase lot writes: ["POST /v1/finance/storage-lots/preview {\"farmId\":\"f1\",\"businessDate\":\"2026-12-01\",\"isPurchase\":true,\"productId\":\"prd-f1-armud\",\"lines\":[],\"payment\":\"PAID\"}","POST /v1/finance/storage-lots/preview {\"farmId\":\"f1\",\"businessDate\":\"2026-12-01\",\"isPurchase\":true,\"productId\":\"prd-f1-armud\",\"lines\":[{\"varietyId\":\"var-f1-konfrans\",\"quantityGram\":100000,\"price\":90}],\"payment\":\"PAID\"}","POST /v1/finance/lots {\"clientUuid\":\"d268d18c-11a5-43d2-96e6-7d74d9dc0cff\",\"farmId\":\"f1\",\"businessDate\":\"2026-12-01\",\"productId\":\"prd-f1-armud\",\"lines\":[{\"varietyId\":\"var-f1-konfrans\",\"quantityGram\":100000,\"price\":90}],\"partyId\":\"pty-s-03\",\"payMethod\":\"CASH\",\"paidById\":\"emp-f1-1\",\"assignedById\":\"emp-f1-1\"}","POST /v1/finance/storage-lots/preview {\"farmId\":\"f1\",\"businessDate\":\"2026-12-01\",\"isPurchase\":true,\"productId\":\"prd-f1-armud\",\"lines\":[{\"varietyId\":\"var-f1-konfrans\",\"quantityGram\":100000,\"price\":90}],\"payment\":\"PAID\"}"]
+purchase lot undeclared: []
+purchase lot bad: []
+purchase lot toasts: ["✓ LT-003 yaradıldı ×"]
+purchase lot overflow: false
+-- sale drawer lot-only sort
+lot-only options: ["Quba Bağı","Şamaxı Bağı","Konfrans — Armud · alış lotu (bağda əkilmir)"]
+sale drawer reads: []
+sale drawer writes: []
+sale drawer undeclared: []
+sale drawer bad: []
+sale drawer toasts: []
+sale drawer overflow: false
+lot card again reads: []
+lot card again writes: []
+lot card again undeclared: []
+lot card again bad: []
+lot card again toasts: []
+lot card again overflow: false
+-- purchase lot closing (pending BR-59)
+lot close reads: ["/v1/finance/lots?farmId&limit&page farmId=f1","/v1/finance/storage-lots?farmId farmId=f1","/v1/finance/lots/:id?farmId farmId=f1"]
+lot close writes: ["POST /v1/finance/storage-lots/lot-003-1796117893093/close {\"farmId\":\"f1\"}"]
+lot close undeclared: []
+lot close bad: []
+lot close toasts: ["✓ LT-003 yekunlaşdı — qalıq Ziyan jurnalına düşdü ×"]
+lot close overflow: false
+lots table after: "LT-№ TARİX MƏHSUL · SORTLAR YER İLKİN QALIQ TAM MAYA ₼/KQ YAŞ STATUS LT-003 ALIŞ 01.12.2026 Armud — Konfrans Quba Bağı — öz 100 kq 100 kq 90 ₼ 0,9000 — YEKUN LT-002 05.10.2026 Alma — Golden Quba Bağı — öz 1,5 t 1,5 t 609,60 ₼ 0,4064 57 gün açıq LT-001 20.07.2026 Alma — Golden Quba Soyuducu MMC — kənar 300 kq 300 kq 121,92 ₼ 0,4064 134 gün açıq"
+lots after reads: []
+lots after writes: []
+lots after undeclared: []
+lots after bad: []
+lots after toasts: ["✓ LT-003 yekunlaşdı — qalıq Ziyan jurnalına düşdü ×"]
+lots after overflow: false
+-- readers: Gəlir, Maya, dashboard
+Gəlir reads: []
+Gəlir writes: []
+Gəlir undeclared: []
+Gəlir bad: []
+Gəlir toasts: []
+Gəlir overflow: false
+Maya reads: []
+Maya writes: []
+Maya undeclared: []
+Maya bad: []
+Maya toasts: []
+Maya overflow: false
+dashboard reads: []
+dashboard writes: []
+dashboard undeclared: []
+dashboard bad: []
+dashboard toasts: []
+dashboard overflow: false
+-- reload lots
+lots after reload: "LT-№ TARİX MƏHSUL · SORTLAR YER İLKİN QALIQ TAM MAYA ₼/KQ YAŞ STATUS LT-002 05.10.2026 Alma — Golden Quba Bağı — öz 1,5 t 1,5 t 609,60 ₼ 0,4064 57 gün açıq LT-001 20.07.2026 Alma — Golden Quba Soyuducu MMC — kənar 300 kq 300 kq 121,92 ₼ 0,4064 134 gün açıq"
+reload reads: ["/v1/finance/lots?farmId&limit&page farmId=f1","/v1/finance/storage-lots?farmId farmId=f1"]
+reload writes: []
+reload undeclared: []
+reload bad: []
+reload toasts: []
+reload overflow: false
+-- Bütün bağlar
+all farms lots: "LT-№ TARİX MƏHSUL · SORTLAR YER İLKİN QALIQ TAM MAYA ₼/KQ YAŞ STATUS LT-002 05.10.2026 Alma — Golden Quba Bağı — öz 1,5 t 1,5 t 609,60 ₼ 0,4064 57 gün açıq LT-001 20.07.2026 Alma — Golden Quba Soyuducu MMC — kənar 300 kq 300 kq 121,92 ₼ 0,4064 134 gün açıq"
+new lot button: 0
+Bütün bağlar lots reads: ["/v1/finance/lots?farmId&limit&page farmId=all","/v1/finance/storage-lots?farmId farmId=all"]
+Bütün bağlar lots writes: []
+Bütün bağlar lots undeclared: []
+Bütün bağlar lots bad: []
+Bütün bağlar lots toasts: []
+Bütün bağlar lots overflow: false
+Bütün bağlar shipments reads: ["/v1/finance/shipments?farmId&limit&status farmId=all"]
+Bütün bağlar shipments writes: []
+Bütün bağlar shipments undeclared: []
+Bütün bağlar shipments bad: []
+Bütün bağlar shipments toasts: []
+Bütün bağlar shipments overflow: false

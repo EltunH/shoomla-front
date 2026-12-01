@@ -16,7 +16,7 @@ import type {
   cashCountPreviewSchema,
   cashCountSchema,
   interFarmSchema,
-  shipmentCardSchema,
+  purchaseLotSchema,
   shipmentFiguresSchema,
   expenseLinkStateSchema,
   taraIncomeStateSchema,
@@ -190,35 +190,39 @@ export type StorageLotRow = StorageLotList['rows'][number];
 export type StorageLotCard = z.infer<typeof storageLotCardSchema>;
 export type StorageLotOptions = z.infer<typeof storageLotOptionsSchema>;
 export type StorageLotPreview = z.infer<typeof storageLotPreviewSchema>;
+/** A lot form line by catalogue id; a purchase line carries its price in qəpik a kq. */
 export type StorageLotLineRequest = {
-  varietyName: string;
+  varietyId: string;
   quantityGram: number;
-  unitPrice?: number;
+  price?: number;
 };
-/** `POST /v1/finance/storage-lots/preview` body (AN-111). */
+/** `POST /v1/finance/storage-lots/preview` body (pending BR-08): own harvest or a purchase, by ids. */
 export type StorageLotPreviewRequest = {
   farmId: string;
   businessDate: string;
   isPurchase: boolean;
-  product: string;
+  productId: string;
   lines: StorageLotLineRequest[];
   payment?: 'PAID' | 'OWED';
 };
-/** `POST /v1/finance/storage-lots` (AN-111): a purchase carries its seller, payment and persons (R-26). */
-export type StorageLotRequest = Omit<StorageLotPreviewRequest, 'payment'> & {
-  location: { kind: 'OWN' } | { kind: 'EXTERNAL'; partyName: string };
+type LotLocation = { kind: 'OWN' } | { kind: 'EXTERNAL'; partyName: string };
+/** `POST /v1/finance/storage-lots` (pending BR-59): an own-harvest lot by product and sort ids. */
+export type StorageLotRequest = Omit<StorageLotPreviewRequest, 'payment' | 'isPurchase'> & {
+  location: LotLocation;
   warnDays: number;
   note?: string;
   overReason?: string;
-  purchase?: {
-    partyId: string;
-    payment: 'PAID' | 'OWED';
-    dueDate?: string;
-    assignedById: string;
-    paidById?: string;
-  };
   clientUuid: string;
 };
+/**
+ * openapi `POST /v1/finance/lots` `CreateLotRequestDTO` (owner Q567 a) and the keys kept beside it (pending BR-59, rule
+ * «frontend logic first»): another party's place and the lot's own warning days, each sent only when set.
+ */
+export type PurchaseLotRequest = ApiBody<'/v1/finance/lots', 'post'> & {
+  location?: Extract<LotLocation, { kind: 'EXTERNAL' }>;
+  warnDays?: number;
+};
+export type PurchaseLot = z.infer<typeof purchaseLotSchema>;
 export type StorageLotFilters = { status: StorageLotStatus | null; q: string };
 export type ExpenseLinkState = z.infer<typeof expenseLinkStateSchema>;
 export type ExpenseLink = ExpenseLinkState['expenseFor'];
@@ -227,9 +231,34 @@ export type TaraIncomePending = TaraIncomeState['taraIncome'];
 export type ShipmentStatus = z.infer<typeof shipmentStatusSchema>;
 export type ShipmentList = z.infer<typeof shipmentListSchema>;
 export type ShipmentRow = ShipmentList['rows'][number];
-export type ShipmentCard = z.infer<typeof shipmentCardSchema>;
 export type ShipmentFigures = z.infer<typeof shipmentFiguresSchema>;
 export type ShipmentLine = ShipmentFigures['lines'][number];
+/**
+ * A load card as the screen shows it: the backend card (`ShipmentCardResponseDTO`) with the pending keys it reads when
+ * sent (BR-61, AN-305); a figure not sent is null («—»).
+ */
+export type ShipmentCard = {
+  id: string;
+  farmId: string;
+  docNo: string;
+  quantityGram: number;
+  revenue: number;
+  fullCost: number | null;
+  net: number | null;
+  /** `marginBp / 100`, a format of the backend's figure. */
+  marginPercent: number | null;
+  /** `costKnown`: the cost is known, the load can be closed. */
+  isComplete: boolean;
+  lines: ShipmentLine[];
+  fullPerKgE4: number | null;
+  revenuePerKgE4: number | null;
+  netPerKgE4: number | null;
+  costCategoryId: string | null;
+  reminderDays: number;
+  ageDays: number;
+  isOverdue: boolean;
+  closed: { closedAt: string | null; closedByName: string | null } | null;
+};
 export type ShipmentFilters = { status: ShipmentStatus; season: string; q: string };
 /**
  * `CreateCashCountRequestDTO`: openapi types `reason` as an object (a swagger quirk of `string | null`); the backend DTO
@@ -481,8 +510,6 @@ export type IncomePreviewRequest = {
   lotTake?: { lotId: string; quantityGram: number }[];
   /** The answer to «Öz yığımı» / «Lotdan» when the sort is grown and an open purchase lot exists. */
   lotSource?: 'OWN' | 'LOT';
-  /** A sort not grown on the farm, sold only from its open purchase lots (instead of `varietyId`). */
-  lotVariety?: { product: string; name: string };
   /**
    * The tara that went with the load (P:15711-15720, AN-90): the backend writes one `TA-` receipt per line with the
    * sale (`gonder` when it returns, else `satis`) and no expense record (owner Q453 b, BR-54).

@@ -28,7 +28,8 @@ import {
   salaryPendingSchema,
   wageDebtSchema,
   interFarmSchema,
-  shipmentCardSchema,
+  purchaseLotSchema,
+  shipmentCardPendingSchema,
   storageLotCardSchema,
   storageLotListSchema,
   storageLotOptionsSchema,
@@ -78,6 +79,8 @@ import type {
   CashCountRequest,
   CashDirection,
   VoidRequest,
+  PurchaseLotRequest,
+  ShipmentCard,
   ShipmentFilters,
   StorageLotFilters,
   StorageLotPreviewRequest,
@@ -228,9 +231,12 @@ export const financeKeys = {
   shipmentCard: (id: string) => [...financeKeys.all, 'shipment-card', id] as const,
   storageLots: (farmId: FarmScope, filters: StorageLotFilters) =>
     [...financeKeys.farm(farmId), 'storage-lots', filters] as const,
+  /** Every purchase lot of the scope, every page (owner Q567 a). */
+  purchaseLots: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'purchase-lots'] as const,
   storageLot: (id: string) => [...financeKeys.all, 'storage-lot', id] as const,
-  storageLotOptions: (farmId: string, isPurchase: boolean) =>
-    [...financeKeys.farm(farmId), 'storage-lot-options', isPurchase] as const,
+  purchaseLot: (id: string) => [...financeKeys.all, 'purchase-lot', id] as const,
+  storageLotOptions: (farmId: string) =>
+    [...financeKeys.farm(farmId), 'storage-lot-options'] as const,
   storageLotPreview: (body: StorageLotPreviewRequest) =>
     [...financeKeys.farm(body.farmId), 'storage-lot-preview', body] as const,
   salaries: (farmId: FarmScope, month: string) =>
@@ -309,6 +315,38 @@ const oldestAge = (aging: Aging | null) =>
 /** A pending read (D-j6): the backend lacks the route (404) or matches it as another one (422). */
 export const isMissingRead = (error: unknown) =>
   isApiError(error) && (error.status === 404 || error.status === 422);
+
+/**
+ * The load card as the screen reads it: the backend figures as sent, the margin's basis points as a percent (a format),
+ * and the pending keys when the backend sends them (BR-61, AN-305). Without the cost lines the one production row is the
+ * backend's `productionCost`; per-kq figures not sent are «—».
+ */
+function loadCard(card: z.infer<typeof shipmentCardPendingSchema>, farmId: string): ShipmentCard {
+  return {
+    id: card.saleId,
+    farmId,
+    docNo: card.docNo,
+    quantityGram: card.weightGram,
+    revenue: card.revenue,
+    fullCost: card.fullCost,
+    net: card.net,
+    marginPercent: card.marginBp === null ? null : card.marginBp / 100,
+    isComplete: card.costKnown,
+    lines: card.lines ?? [
+      { kind: 'PRODUCTION', rateE4: null, amount: card.productionCost, isRest: false },
+    ],
+    fullPerKgE4: card.fullPerKgE4 ?? null,
+    revenuePerKgE4: card.revenuePerKgE4 ?? null,
+    netPerKgE4: card.netPerKgE4 ?? null,
+    costCategoryId: card.costCategoryId ?? null,
+    reminderDays: card.reminderDays,
+    ageDays: card.ageDays,
+    isOverdue: card.overdue,
+    closed: card.closed
+      ? { closedAt: card.closedAt, closedByName: card.closedByName ?? null }
+      : null,
+  };
+}
 
 /**
  * The rows of one side as the screens filter them (owner Q555 a): the type and age chips and the sort pick from the
@@ -422,7 +460,7 @@ export const financeApi = {
       },
       ...signalOption(signal),
     }),
-  /** Göndərmələr (AN-112, inferred path); an empty season or search is left out. */
+  /** Göndərmələr (pending BR-61, AN-112); an empty season or search is left out. */
   shipments: (farmId: FarmScope, filters: ShipmentFilters, limit: number, signal?: AbortSignal) =>
     apiRequest('/finance/shipments', shipmentListSchema, {
       query: {
@@ -434,7 +472,7 @@ export const financeApi = {
       },
       ...signalOption(signal),
     }),
-  /** Saxlama lotları (AN-111, inferred path); an empty filter is left out. */
+  /** The own-harvest lots and the count over every lot (pending BR-59); an empty filter is left out. */
   storageLots: (farmId: FarmScope, filters: StorageLotFilters, signal?: AbortSignal) =>
     apiRequest('/finance/storage-lots', storageLotListSchema, {
       query: {
@@ -444,60 +482,84 @@ export const financeApi = {
       },
       ...signalOption(signal),
     }),
-  /** AN-111 (inferred path). */
-  storageLotOptions: (farmId: string, isPurchase: boolean, signal?: AbortSignal) =>
+  /** Pending BR-59: the own-lot form's products and sorts by id and the orchard's warning days. */
+  storageLotOptions: (farmId: string, signal?: AbortSignal) =>
     apiRequest('/finance/storage-lots/options', storageLotOptionsSchema, {
-      query: { farmId, isPurchase: String(isPurchase) },
+      query: { farmId },
       ...signalOption(signal),
     }),
-  /** AN-111 (inferred path). */
+  /** Pending BR-08: the lot form's figures, by ids. */
   storageLotPreview: (body: StorageLotPreviewRequest, signal?: AbortSignal) =>
     apiRequest('/finance/storage-lots/preview', storageLotPreviewSchema, {
       method: 'POST',
       body,
       ...signalOption(signal),
     }),
-  /** AN-111 (inferred path). */
+  /** Pending BR-59: an own-harvest lot. */
   createStorageLot: (body: StorageLotRequest) =>
     apiRequest('/finance/storage-lots', z.object({ id: z.string(), docNo: z.string() }), {
       method: 'POST',
       body,
     }),
-  /** AN-111 (inferred path): Sahib only. */
-  closeStorageLot: (id: string) =>
-    apiCommand(`/finance/storage-lots/${encodeURIComponent(id)}/close`, { method: 'POST' }),
-  /** AN-111 (inferred path): Sahib only, with a reason. */
-  reopenStorageLot: (id: string, reason: string) =>
+  /** Pending BR-59: Sahib only; a lot of either source, its farm named like every void (D-j2). */
+  closeStorageLot: (id: string, farmId: string) =>
+    apiCommand(`/finance/storage-lots/${encodeURIComponent(id)}/close`, {
+      method: 'POST',
+      body: { farmId },
+    }),
+  /** Pending BR-59: Sahib only, with a reason. */
+  reopenStorageLot: (id: string, farmId: string, reason: string) =>
     apiRequest(
       `/finance/storage-lots/${encodeURIComponent(id)}/reopen`,
       // Whether the closing's Ziyan row was removed (P:12292 `zyGone`).
       z.object({ writeOffRemoved: z.boolean() }),
-      { method: 'POST', body: { reason } },
+      { method: 'POST', body: { farmId, reason } },
     ),
-  /** A lot's card (AN-111, inferred path). */
+  /** An own-harvest lot's card (pending BR-59). */
   storageLot: (id: string, signal?: AbortSignal) =>
     apiRequest(`/finance/storage-lots/${encodeURIComponent(id)}`, storageLotCardSchema, {
       ...signalOption(signal),
     }),
-  /** A sale's load card (AN-112, inferred path). */
-  shipmentCard: (id: string, signal?: AbortSignal) =>
-    apiRequest(`/finance/shipments/${encodeURIComponent(id)}`, shipmentCardSchema, {
+  /** openapi `GET /v1/finance/lots` every page: the purchase lots of the scope (owner Q567 a). */
+  purchaseLots: (farmId: FarmScope, signal?: AbortSignal) =>
+    apiAllPages(
+      '/finance/lots',
+      purchaseLotSchema,
+      farmScopeQuery(farmId) satisfies Pick<ApiQuery<'/v1/finance/lots', 'get'>, 'farmId'>,
+      signal,
+    ),
+  /** openapi `GET /v1/finance/lots/{id}?farmId`: a purchase lot's card. */
+  purchaseLot: (id: string, farmId: string, signal?: AbortSignal) =>
+    apiRequest(`/finance/lots/${encodeURIComponent(id)}`, purchaseLotSchema, {
+      query: { farmId } satisfies ApiQuery<'/v1/finance/lots/{id}', 'get'>,
       ...signalOption(signal),
     }),
-  /** AN-112 (inferred path). */
-  setShipmentReminder: (id: string, days: number) =>
-    apiCommand(`/finance/shipments/${encodeURIComponent(id)}/reminder`, {
+  /** openapi `POST /v1/finance/lots`: a purchase lot and its expense in one write. */
+  createPurchaseLot: (body: PurchaseLotRequest) =>
+    apiRequest('/finance/lots', purchaseLotSchema, { method: 'POST', body }),
+  /** openapi `GET /v1/finance/sales/{id}/card?farmId`: a sale's load card. */
+  shipmentCard: (id: string, farmId: string, signal?: AbortSignal) =>
+    apiRequest(`/finance/sales/${encodeURIComponent(id)}/card`, shipmentCardPendingSchema, {
+      query: { farmId } satisfies ApiQuery<'/v1/finance/sales/{id}/card', 'get'>,
+      ...signalOption(signal),
+    }).then((card) => loadCard(card, farmId)),
+  /** openapi `PUT /v1/finance/sales/{id}/reminder`: an open load's reminder days. */
+  setShipmentReminder: (id: string, farmId: string, days: number) =>
+    apiCommand(`/finance/sales/${encodeURIComponent(id)}/reminder`, {
       method: 'PUT',
-      body: { days },
+      body: { farmId, days } satisfies ApiBody<'/v1/finance/sales/{id}/reminder', 'put'>,
     }),
-  /** AN-112 (inferred path): Sahib only. */
-  closeShipment: (id: string) =>
-    apiCommand(`/finance/shipments/${encodeURIComponent(id)}/close`, { method: 'POST' }),
-  /** AN-112 (inferred path): Sahib only, with a reason. */
-  reopenShipment: (id: string, reason: string) =>
-    apiCommand(`/finance/shipments/${encodeURIComponent(id)}/reopen`, {
+  /** openapi `POST /v1/finance/sales/{id}/close`: Sahib only. */
+  closeShipment: (id: string, farmId: string) =>
+    apiCommand(`/finance/sales/${encodeURIComponent(id)}/close`, {
       method: 'POST',
-      body: { reason },
+      body: { farmId } satisfies ApiBody<'/v1/finance/sales/{id}/close', 'post'>,
+    }),
+  /** openapi `POST /v1/finance/sales/{id}/reopen`: Sahib only, with a reason. */
+  reopenShipment: (id: string, farmId: string, reason: string) =>
+    apiCommand(`/finance/sales/${encodeURIComponent(id)}/reopen`, {
+      method: 'POST',
+      body: { farmId, reason } satisfies ApiBody<'/v1/finance/sales/{id}/reopen', 'post'>,
     }),
   /** AN-87 (inferred path): the kvartal's field material. */
   fieldMaterials: (parcelId: string, signal?: AbortSignal) =>

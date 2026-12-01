@@ -102,14 +102,16 @@ test('R-3 (pre-gate live run): a product switched off in this orchard leaves the
     const product = form.getByRole('combobox', {
       name: new RegExp(`^${t('finance.lotForm.product')}`),
     });
-    // The purchase answer, not the own-harvest one still on screen (that has no «Nar»).
-    await waitFor(() => expect(product).toHaveTextContent('Üzüm'));
+    // The purchase list, not the own-harvest one still on screen (that has no «Armud»).
+    await waitFor(() => expect(product).toHaveTextContent('Armud'));
     const names = [...(product as HTMLSelectElement).options].slice(1).map((o) => o.text);
     await user.keyboard('{Escape}');
     return names;
   };
-  // Prototype: a purchase lists every product name (P:12329) less the ones off in this orchard (P:7634-7636, P:7959).
-  expect(await purchaseOptions()).toEqual(['Alma', 'Armud', 'Nar', 'Şaftalı', 'Üzüm']);
+  // A purchase lists the orchard's live products with a live sort (BW8j6: openapi `CreateLotRequestDTO.productId` is
+  // «a live, active product of the farm», so another orchard's «Üzüm» is no longer offered, Q602), less the ones off
+  // in this orchard (P:7634-7636, P:7959).
+  expect(await purchaseOptions()).toEqual(['Alma', 'Armud', 'Nar', 'Şaftalı']);
   await router.navigate(ROUTES.registryTab('products'));
   await screen.findByRole('heading', { name: 'Məhsullar' });
   // Nar: Quba only; Alma: also Şamaxı's product (with sorts), which stays on there.
@@ -131,5 +133,5 @@ test('R-3 (pre-gate live run): a product switched off in this orchard leaves the
     expect(await screen.findByText(t('registry.toast.deactivated', { name }))).toBeInTheDocument();
   }
   await router.navigate(`${MODULE_PATHS.finance}?tab=storage-lots`);
-  expect(await purchaseOptions()).toEqual(['Armud', 'Şaftalı', 'Üzüm']);
+  expect(await purchaseOptions()).toEqual(['Armud', 'Şaftalı']);
 });

@@ -5232,6 +5232,7 @@
         "closedToast": "{{docNo}} sonlandırıldı",
         "reopened": "{{docNo}} yenidən açıldı",
         "stale": "Göndərmənin vəziyyəti dəyişib — kart yeniləndi.",
+        "unwatched": "Bu satışı xatırlatma izləmir (köhnə qeyd və ya mayası bilinməyən satış) — gün yazılmır.",
         "addCost": "+ Xərc əlavə et",
         "addCostHint": "Logistika, soyuducu, çeşidləmə… — bu göndərməyə bağlı xərc",
         "productionRest": "İstehsal — anbardan",

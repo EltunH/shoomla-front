@@ -5232,6 +5232,7 @@
         "closedToast": "{{docNo}} closed",
         "reopened": "{{docNo}} reopened",
         "stale": "The shipment changed meanwhile — the card was reloaded.",
+        "unwatched": "The reminder does not watch this sale (an old record or a sale without a known cost) — no days are set.",
         "addCost": "+ Add cost",
         "addCostHint": "Logistics, cold store, sorting… — a cost linked to this shipment",
         "productionRest": "Production — from stock",

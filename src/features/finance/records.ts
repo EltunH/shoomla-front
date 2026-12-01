@@ -113,9 +113,12 @@ export function costLineRow(line: ShipmentLine, kg: string, t: TFunction) {
             ? 'finance.shipments.card.productionRest'
             : 'finance.shipments.card.production',
         ),
+        // A backend cost without its rate (BR-61) is no missing harvest: its detail is «—».
         detail:
           line.rateE4 === null
-            ? t('finance.shipments.card.productionMissing')
+            ? line.amount === null
+              ? t('finance.shipments.card.productionMissing')
+              : '—'
             : t(
                 line.isRest
                   ? 'finance.shipments.card.productionRestDetail'
@@ -181,8 +184,10 @@ export function costLineRow(line: ShipmentLine, kg: string, t: TFunction) {
   }
 }
 
-/** «{bağ} — öz» / «{tərəf} — kənar» (P:12143). */
+/** «{bağ} — öz» / «{tərəf} — kənar» (P:12143); «—» when the backend does not send it (BR-59). */
 export const lotLocationText = (t: TFunction, location: StorageLotRow['location']) =>
-  t(location.kind === 'OWN' ? 'finance.lots.locOwn' : 'finance.lots.locExternal', {
-    name: location.name,
-  });
+  location === null
+    ? '—'
+    : t(location.kind === 'OWN' ? 'finance.lots.locOwn' : 'finance.lots.locExternal', {
+        name: location.name,
+      });

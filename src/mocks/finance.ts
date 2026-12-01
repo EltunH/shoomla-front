@@ -285,6 +285,8 @@ export const seedStorageLots = (): StorageLot[] => [
 export type ShipmentClosure = {
   /** ISO instant of the closing. */
   closedAt: string;
+  /** The closer (`ShipmentCardResponseDTO.closedBy`); a test seed may leave it out. */
+  closedById?: string | null;
   closedByName: string | null;
   figures: ShipmentFigures;
 };

@@ -10,16 +10,26 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { finCategoryName, productName } from '@/features/registry';
 import { isApiError } from '@/shared/api';
-import { recordDetail, recordNames, recordRow, saleRow, type RecordNameLists } from '../recordRows';
+import {
+  purchaseLotCard,
+  recordDetail,
+  recordNames,
+  recordRow,
+  saleRow,
+  type RecordNameLists,
+} from '../recordRows';
 import { productsQueryOptions } from '@/features/land';
 import { useSeasonsOf } from '@/features/plantings';
 import { useMayaSeasons, useMayaSeasonViewStore } from '../store/useMayaSeasonViewStore';
 import type {
   MayaScopeSeason,
   ProductBalanceRow,
+  PurchaseLot,
   SalaryPreviewRequest,
   ShipmentFilters,
   StorageLotFilters,
+  StorageLotList,
+  StorageLotRow,
   StorageLotPreviewRequest,
   WriteOffFilters,
   WriteOffPreviewRequest,
@@ -49,6 +59,7 @@ import {
   expenseEventQuery,
   financeApi,
   financeKeys,
+  isMissingRead,
   pickBalances,
   saleEventQuery,
 } from './financeApi';
@@ -140,39 +151,124 @@ export function useWriteOffsQuery(farmId: string | null, filters: WriteOffFilter
   });
 }
 
-/** Göndərmələr (AN-112); the last answer stays while a filter or the next page loads. */
+/**
+ * Göndərmələr (pending BR-61); the last answer stays while a filter or the next page loads. A 404 / 422 is null: the
+ * empty list with «—» stats (J6-1).
+ */
 export function useShipmentsQuery(farmId: string | null, filters: ShipmentFilters, limit: number) {
   return useQuery({
     queryKey: financeKeys.shipments(farmId, filters, limit),
-    queryFn: ({ signal }) => financeApi.shipments(farmId, filters, limit, signal),
+    queryFn: async ({ signal }) => {
+      try {
+        return await financeApi.shipments(farmId, filters, limit, signal);
+      } catch (error) {
+        if (isMissingRead(error)) return null;
+        throw error;
+      }
+    },
     placeholderData: keepPreviousData,
   });
 }
 
-/** A sale's load card (AN-112); its record says it is a load (`isShipment`). */
-export function useShipmentCardQuery(id: string) {
+/** A sale's load card (`GET /v1/finance/sales/{id}/card`); its record says it is a load (`isShipment`). */
+export function useShipmentCardQuery(id: string, farmId: string) {
   return useQuery({
     queryKey: financeKeys.shipmentCard(id),
-    queryFn: ({ signal }) => financeApi.shipmentCard(id, signal),
+    queryFn: ({ signal }) => financeApi.shipmentCard(id, farmId, signal),
   });
 }
 
-/** Saxlama lotları (AN-111); the last answer stays while a filter reloads. */
-export function useStorageLotsQuery(farmId: string | null, filters: StorageLotFilters) {
+/** The purchase lots of the scope as the backend sends them (owner Q567 a); the sale form's lot-only sorts read them. */
+export function usePurchaseLotsQuery(farmId: string | null) {
   return useQuery({
+    queryKey: financeKeys.purchaseLots(farmId),
+    queryFn: ({ signal }) => financeApi.purchaseLots(farmId, signal),
+  });
+}
+
+/** The product names of the farms' catalogues by id (a system product by its label, owner Q449 a). */
+function useProductNames(farmIds: string[]) {
+  const { t } = useTranslation();
+  const products = useQueries({ queries: farmIds.map((id) => productsQueryOptions(id)) });
+  return new Map(
+    products.flatMap((list) => list.data?.items ?? []).map((row) => [row.id, productName(row, t)]),
+  );
+}
+
+/** A purchase lot with the names of its ids (D-j3). */
+function usePurchaseLotNames(farmId: string | null) {
+  const { farms } = useCurrentUser();
+  const { names, farmName } = useRecordNames(farmId);
+  const products = useProductNames(farmId ? [farmId] : farms.map((farm) => farm.id));
+  return (lot: PurchaseLot) =>
+    purchaseLotCard(lot, names, farmName(lot.farmId), products.get(lot.productId) ?? '—');
+}
+
+const lotText = (row: StorageLotRow) =>
+  [row.docNo, row.product, ...row.varieties, row.location?.name ?? '']
+    .join(' ')
+    .toLocaleLowerCase('az');
+
+/**
+ * Saxlama lotları in one table by date (owner Q567 a): the purchase lots of `GET /v1/finance/lots` and the own-harvest
+ * lots of the pending route (BR-59), whose 404 / 422 lists none and leaves the count line «—». The status chip and the
+ * search go to the pending route and pick the purchase rows in the browser (no figure). The last answer stays while a
+ * filter reloads.
+ */
+export function useStorageLotsQuery(farmId: string | null, filters: StorageLotFilters) {
+  const named = usePurchaseLotNames(farmId);
+  const purchases = usePurchaseLotsQuery(farmId);
+  const own = useQuery({
     queryKey: financeKeys.storageLots(farmId, filters),
-    queryFn: ({ signal }) => financeApi.storageLots(farmId, filters, signal),
+    queryFn: async ({ signal }) => {
+      try {
+        return await financeApi.storageLots(farmId, filters, signal);
+      } catch (error) {
+        if (isMissingRead(error)) return null;
+        throw error;
+      }
+    },
     placeholderData: keepPreviousData,
   });
+  const q = filters.q.toLocaleLowerCase('az');
+  const data: { counts: StorageLotList['counts'] | null; rows: StorageLotRow[] } | undefined =
+    purchases.data && own.data !== undefined
+      ? {
+          counts: own.data?.counts ?? null,
+          rows: [
+            ...purchases.data
+              .map(named)
+              .filter(
+                (row) =>
+                  (!filters.status || row.status === filters.status) &&
+                  (!q || lotText(row).includes(q)),
+              ),
+            ...(own.data?.rows ?? []),
+          ].toSorted(
+            (a, b) =>
+              b.businessDate.localeCompare(a.businessDate) || b.docNo.localeCompare(a.docNo),
+          ),
+        }
+      : undefined;
+  const error = purchases.error ?? own.error;
+  return {
+    data,
+    error,
+    isError: error !== null,
+    isPending: data === undefined && error === null,
+    isPlaceholderData: own.isPlaceholderData,
+    refetch: () => {
+      void purchases.refetch();
+      void own.refetch();
+    },
+  };
 }
 
-/** Products and varieties of the lot form (AN-111). */
-export function useStorageLotOptionsQuery(farmId: string, isPurchase: boolean) {
+/** The own-lot form's products and sorts by id and the warning days (pending BR-59). */
+export function useStorageLotOptionsQuery(farmId: string) {
   return useQuery({
-    queryKey: financeKeys.storageLotOptions(farmId, isPurchase),
-    queryFn: farmId
-      ? ({ signal }) => financeApi.storageLotOptions(farmId, isPurchase, signal)
-      : skipToken,
+    queryKey: financeKeys.storageLotOptions(farmId),
+    queryFn: farmId ? ({ signal }) => financeApi.storageLotOptions(farmId, signal) : skipToken,
   });
 }
 
@@ -187,12 +283,21 @@ export function useStorageLotPreviewQuery(body: StorageLotPreviewRequest | null)
   });
 }
 
-/** A lot's card (AN-111). */
-export function useStorageLotQuery(id: string) {
-  return useQuery({
-    queryKey: financeKeys.storageLot(id),
-    queryFn: ({ signal }) => financeApi.storageLot(id, signal),
+/** A lot's card: a purchase lot `GET /v1/finance/lots/{id}?farmId`, an own-harvest lot the pending route (BR-59). */
+export function useStorageLotQuery(lot: Pick<StorageLotRow, 'id' | 'farmId' | 'isPurchase'>) {
+  const named = usePurchaseLotNames(lot.farmId);
+  const purchase = useQuery({
+    queryKey: financeKeys.purchaseLot(lot.id),
+    queryFn: lot.isPurchase
+      ? ({ signal }) => financeApi.purchaseLot(lot.id, lot.farmId, signal)
+      : skipToken,
   });
+  const own = useQuery({
+    queryKey: financeKeys.storageLot(lot.id),
+    queryFn: lot.isPurchase ? skipToken : ({ signal }) => financeApi.storageLot(lot.id, signal),
+  });
+  if (!lot.isPurchase) return own;
+  return { ...purchase, data: purchase.data && named(purchase.data) };
 }
 
 /** Inter-farm NET debts (AN-102). */

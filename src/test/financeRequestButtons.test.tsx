@@ -462,7 +462,7 @@ describe('S4 request buttons (finance)', () => {
   });
 
   test('RB-45: closing a load, the confirm «Təsdiqlə» sends one POST, busy meanwhile', async () => {
-    const posts = recordRequests('POST', /\/v1\/finance\/shipments\/[^/]+\/close$/);
+    const posts = recordRequests('POST', /\/v1\/finance\/sales\/[^/]+\/close$/);
     signInAs('sahib@shoomla.az');
     // The load's own orchard: closing is a write, «Bütün bağlar» is view only (OQ-2 c, BW7).
     useFarmScopeStore.setState({ selection: 'f1' });
@@ -479,7 +479,7 @@ describe('S4 request buttons (finance)', () => {
       await screen.findByRole('dialog', { name: t('finance.shipments.card.closeTitle') }),
     );
     const confirm = ask.getByRole('button', { name: t('finance.shipments.card.confirm') });
-    const release = hold('post', '/v1/finance/shipments/:id/close');
+    const release = hold('post', '/v1/finance/sales/:id/close');
     await slowDoubleClick(confirm);
     expect(confirm).toHaveAttribute('aria-busy', 'true');
     release();

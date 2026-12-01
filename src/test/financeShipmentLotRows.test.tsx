@@ -52,7 +52,7 @@ async function openLoad(docNo: string) {
 
 test('I-1, I-4, I-5: a mixed sale → «Lotdan — LT» at the lot maya and «İstehsal — anbardan» for the rest', async () => {
   const sale = await sell([{ lotId: 'lot-002', quantityGram: 20_000 }]);
-  const card = await financeApi.shipmentCard(sale.id);
+  const card = await financeApi.shipmentCard(sale.id, 'f1');
   const [lot, rest] = card.lines;
   expect(lot).toMatchObject({ kind: 'LOT', lotDocNo: 'LT-002', quantityGram: 20_000 });
   expect(rest).toMatchObject({
@@ -78,7 +78,7 @@ test('I-1, I-4, I-5: a mixed sale → «Lotdan — LT» at the lot maya and «İ
 
 test('I-1: a sale wholly from a lot has only its lot row', async () => {
   const sale = await sell([{ lotId: 'lot-002', quantityGram: 50_000 }]);
-  const card = await financeApi.shipmentCard(sale.id);
+  const card = await financeApi.shipmentCard(sale.id, 'f1');
   expect(card.lines.map((line) => line.kind)).toEqual(['LOT']);
 });
 
@@ -109,7 +109,7 @@ test('I-2, I-5: a lot sort without maya → «lot mayası natamamdır …», the
     phiReason: 'Yalnız şirəyə gedir',
     lotTakes: [{ lotId: 'lot-buy', quantityGram: 10_000 }],
   });
-  const card = await financeApi.shipmentCard(sale.id);
+  const card = await financeApi.shipmentCard(sale.id, 'f1');
   expect(card.lines[0]).toMatchObject({ kind: 'LOT', rateE4: null, amount: null });
   expect(card.net).toBeNull();
   const { text } = await openLoad(sale.docNo);
@@ -119,7 +119,7 @@ test('I-2, I-5: a lot sort without maya → «lot mayası natamamdır …», the
 test('I-3: a deleted lot → «Lotdan — silinmiş lot», a miss', async () => {
   const sale = await sell([{ lotId: 'lot-002', quantityGram: 50_000 }]);
   db.storageLots = db.storageLots.filter((lot) => lot.id !== 'lot-002');
-  const card = await financeApi.shipmentCard(sale.id);
+  const card = await financeApi.shipmentCard(sale.id, 'f1');
   expect(card.lines[0]).toMatchObject({ kind: 'LOT', lotDocNo: null, amount: null });
   expect(card.net).toBeNull();
   const { text } = await openLoad(sale.docNo);
@@ -128,15 +128,15 @@ test('I-3: a deleted lot → «Lotdan — silinmiş lot», a miss', async () => 
 
 test('I-6, I-7: the list row reads the same production; a closed load keeps its lot rows', async () => {
   const sale = await sell([{ lotId: 'lot-002', quantityGram: 20_000 }]);
-  const card = await financeApi.shipmentCard(sale.id);
+  const card = await financeApi.shipmentCard(sale.id, 'f1');
   const list = await financeApi.shipments('f1', { status: 'ALL', season: '', q: '' }, 50);
   expect(list.rows.find((row) => row.id === sale.id)).toMatchObject({
     fullCost: card.fullCost,
     net: card.net,
   });
-  await financeApi.closeShipment(sale.id);
+  await financeApi.closeShipment(sale.id, 'f1');
   db.storageLots = db.storageLots.filter((lot) => lot.id !== 'lot-002');
-  const frozen = await financeApi.shipmentCard(sale.id);
+  const frozen = await financeApi.shipmentCard(sale.id, 'f1');
   expect(frozen.lines[0]).toMatchObject({
     kind: 'LOT',
     lotDocNo: 'LT-002',
@@ -187,7 +187,7 @@ test('G-5: a lot row is valued at the unrounded lot maya (P:12487)', async () =>
     }),
   );
   const sale = await sell([{ lotId: 'lot-002', quantityGram: 499_000 }], 499_000);
-  const card = await financeApi.shipmentCard(sale.id);
+  const card = await financeApi.shipmentCard(sale.id, 'f1');
   const lots = await financeApi.storageLot('lot-002');
   const golden = lots.varietyRows.find((row) => row.varietyName === 'Golden')!;
   const exact = Math.round((499_000 * golden.amount!) / golden.quantityGram);

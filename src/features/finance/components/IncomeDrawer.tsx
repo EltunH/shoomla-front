@@ -37,7 +37,7 @@ import {
   useFinanceCategoriesQuery,
   useIncomePreviewQuery,
   useProductBalanceQuery,
-  useStorageLotsQuery,
+  usePurchaseLotsQuery,
 } from '../api/useFinanceQueries';
 import { FORM_INPUT, FORM_LABEL, SEG, SEG_OFF, SEG_ON } from '../formInput';
 import { useQuickParty } from '../hooks/useQuickParty';
@@ -64,14 +64,10 @@ const MIN_DEST = 2;
 const DEFAULT_SHIP_DAYS = 30;
 /** Fields only the preview can explain: on their 422 the form asks it again. */
 const PREVIEW_FIELDS = new Set(['phiReason', 'advance', 'lotTakes']);
-const OPEN_LOTS = { status: 'OPEN', q: '' } as const;
-/** A sort only in the farm's open purchase lots (P:15502-15515): `lot:{product}|{sort}`. */
+/** A sort only in the farm's open purchase lots (P:15502-15515): `lot:{varietyId}` (`LotLineResponseDTO.varietyId`). */
 const LOT_ONLY = 'lot:';
-const lotVarietyOf = (key: string) => {
-  if (!key.startsWith(LOT_ONLY)) return null;
-  const [product = '', name = ''] = key.slice(LOT_ONLY.length).split('|');
-  return { product, name };
-};
+const lotVarietyOf = (key: string) =>
+  key.startsWith(LOT_ONLY) ? key.slice(LOT_ONLY.length) : null;
 /** The `sortKey` of «Digər məhsul…» (P:15336): a free name, out of the cost price. */
 const OTHER_PRODUCT = 'other';
 /** The «+ Yeni gəlir kateqoriyası…» option of the category select (P:15526). */
@@ -204,7 +200,7 @@ export function IncomeDrawer({
   const parcels = useActiveParcels(farmId);
   const plantings = usePlantingsByParcel(farmId);
   const balance = useProductBalanceQuery(farmId);
-  const openLots = useStorageLotsQuery(farmId, OPEN_LOTS);
+  const purchaseLots = usePurchaseLotsQuery(farmId);
   const productNameOf = useProductName(farmId);
   const touch = () => setErrors({});
   const pickParty = (id: string) => {
@@ -214,15 +210,10 @@ export function IncomeDrawer({
   const quickCustomer = useQuickParty(farmId, 'CUSTOMER', pickParty);
 
   const isOtherProduct = productKey === OTHER_PRODUCT;
-  const lotVariety = lotVarietyOf(productKey);
   // A purchase lot's sort is a sort of the farm's catalogue (openapi `LotLineDTO.varietyId`): the sale names it by id.
+  const lotVarietyId = lotVarietyOf(productKey);
   const catalogue = useVarietiesQuery(farmId);
-  const lotVarietyId = lotVariety
-    ? catalogue.data?.find(
-        (item) =>
-          item.name === lotVariety.name && productNameOf(item.productId) === lotVariety.product,
-      )?.id
-    : undefined;
+  const varietyNameOf = (id: string) => catalogue.data?.find((item) => item.id === id)?.name ?? '—';
   const isOwed = payment === 'OWED';
   const gram = isMoney(quantity) ? toScaled(quantity, GRAM_PER_KG) : 0;
   const pricePerKg = isMoney(price) ? toScaled(price, QEPIK_PER_MANAT) : 0;
@@ -246,8 +237,7 @@ export function IncomeDrawer({
   }));
   const saleFields: Partial<IncomePreviewRequest> = isSale
     ? {
-        ...(productKey && !isOtherProduct && !lotVariety ? { varietyId: productKey } : {}),
-        ...(lotVariety ? { lotVariety } : {}),
+        ...(productKey && !isOtherProduct ? { varietyId: lotVarietyId ?? productKey } : {}),
         ...(isOtherProduct && productName.trim() ? { productName: productName.trim() } : {}),
         quantityGram: gram,
         price: pricePerKg,
@@ -389,24 +379,21 @@ export function IncomeDrawer({
         ].join(''),
       };
     }),
-    // Sorts of the farm's open purchase lots not grown there (P:15502-15515), sorted with the rest by label.
+    // Sorts of the farm's open purchase lots not grown there (P:15502-15515), by id, sorted with the rest by label.
     ...[
       ...new Map(
-        (openLots.data?.rows ?? [])
-          .filter((row) => row.isPurchase && row.farmId === farmId)
-          .flatMap((row) =>
-            row.varieties
-              .filter(
-                (name) =>
-                  !varieties.some((item) => item.name === name && item.product === row.product),
-              )
-              .map((name) => [
-                `${LOT_ONLY}${row.product}|${name}`,
+        (purchaseLots.data ?? [])
+          .filter((lot) => lot.farmId === farmId && lot.status !== 'CLOSED')
+          .flatMap((lot) =>
+            lot.lines
+              .filter((line) => !varieties.some((item) => item.id === line.varietyId))
+              .map((line) => [
+                line.varietyId,
                 {
-                  value: `${LOT_ONLY}${row.product}|${name}`,
+                  value: `${LOT_ONLY}${line.varietyId}`,
                   label: t('finance.incomeForm.productLotOnly', {
-                    variety: name,
-                    product: row.product,
+                    variety: varietyNameOf(line.varietyId),
+                    product: productNameOf(lot.productId),
                   }),
                 },
               ]),
@@ -491,13 +478,7 @@ export function IncomeDrawer({
     payment,
     partyId,
     // A lot-only sort is named by its catalogue id (the lot line's `varietyId`), a grown one by the picked id.
-    ...(lotVariety
-      ? lotVarietyId
-        ? { varietyId: lotVarietyId }
-        : {}
-      : productKey && !isOtherProduct
-        ? { varietyId: productKey }
-        : {}),
+    ...(productKey && !isOtherProduct ? { varietyId: lotVarietyId ?? productKey } : {}),
     ...(isOtherProduct && productName.trim() ? { productName: productName.trim() } : {}),
     quantityGram: gram,
     price: pricePerKg,
@@ -890,9 +871,7 @@ export function IncomeDrawer({
         {isSale && shown?.lots ? (
           <IncomeLotBlock
             lots={shown.lots}
-            varietyName={
-              lotVariety?.name ?? varieties.find((item) => item.id === productKey)?.name ?? ''
-            }
+            varietyName={varietyNameOf(lotVarietyId ?? productKey)}
             saleGram={gram}
             lineGram={lineGram}
             state={lotState}
