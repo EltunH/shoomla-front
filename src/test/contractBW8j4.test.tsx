@@ -234,13 +234,13 @@ async function fillSale(view: View, drawer: Scope, variety = 'Fuji') {
 }
 const receiver = (view: View, drawer: Scope) =>
   typePick(view, drawer, /^Qəbul edən/, 'Elşən', /^Elşən Quliyev$/);
-const phiReason = (view: View, drawer: Scope) =>
-  view.user
-    .type(
-      drawer.getByRole('textbox', { name: t('finance.incomeForm.phiReason') }),
-      'Yalnız şirəyə gedir',
-    )
-    .then(() => undefined);
+/** The PHI box is the preview's answer (debounced): wait for it, a busy run answers late. */
+const phiReason = async (view: View, drawer: Scope) => {
+  await view.user.type(
+    await drawer.findByRole('textbox', { name: t('finance.incomeForm.phiReason') }),
+    'Yalnız şirəyə gedir',
+  );
+};
 
 describe('BW8j4 Məsrəf and Sərmayə writes', () => {
   test('J4-1', async () => {
@@ -332,11 +332,12 @@ describe('BW8j4 Məsrəf and Sərmayə writes', () => {
     const { drawer } = view;
     await split(view, drawer, '');
     await persons(view, drawer);
-    // No typed «Cəmi» (owner Q561 re-decided b): the total is the backend's, «—» without its preview.
+    // The save opens once the preview's 404 is in (D-j1); then no typed «Cəmi» (owner Q561 re-decided b): the total is
+    // the backend's, «—» without its preview.
+    await waitFor(() => expect(expenseSave(drawer)).toBeEnabled());
     const total = drawer.getByText(t('finance.expenseForm.total')).parentElement!;
     expect(plain(total.textContent)).toBe(`${t('finance.expenseForm.total')}—`);
     expect(within(total).queryByRole('textbox')).toBeNull();
-    await waitFor(() => expect(expenseSave(drawer)).toBeEnabled());
     await view.user.click(expenseSave(drawer));
     await waitFor(() => expect(answers).toHaveLength(1));
     const [body] = await writes.all();
@@ -731,12 +732,12 @@ describe('BW8j4 sales', () => {
     const { drawer } = view;
     await fillSale(view, drawer);
     await receiver(view, drawer);
-    // No preview: «Məbləğ —», the kassa «—», the save goes (D-j1).
+    // No preview: the kassa «—» once its 404 is in (debounced, late on a busy run), «Məbləğ —», the save goes (D-j1).
+    expect(
+      await drawer.findByText(t('finance.cashOp.kassaOf', { farm: 'Quba Bağı', amount: '—' })),
+    ).toBeVisible();
     const amount = drawer.getByText(t('finance.incomeForm.amount')).parentElement!;
     expect(plain(amount.textContent)).toContain('—');
-    expect(
-      drawer.getByText(t('finance.cashOp.kassaOf', { farm: 'Quba Bağı', amount: '—' })),
-    ).toBeVisible();
     await waitFor(() => expect(saleSave(drawer)).toBeEnabled());
     await view.user.click(saleSave(drawer));
     await waitFor(() => expect(answers).toHaveLength(1));
