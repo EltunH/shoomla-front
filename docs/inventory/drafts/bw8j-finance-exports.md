@@ -1,7 +1,7 @@
 # BW8j - Finance (kassa, records, balances, payments, maya, sales, lots, salaries, Ziyan) and the exports move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20, docs only; no prototype live run for this draft). BW8j1 built 2026-12-01 (see «BW8j1
-built» under its table). Every `src/` line
+Status: draft (2026-11-20, docs only; no prototype live run for this draft). BW8j1 and BW8j2 built 2026-12-01 (see
+«BW8j1 built» and «BW8j2 built» under their tables). Every `src/` line
 number was read on 2026-11-20 from the working tree while BW8c was being built in `src/` (`contractDrift.ts`,
 `finance/schemas.ts`, `finance/types.ts`, `finance/index.ts`, `LotLinks.tsx`, `MayaExplain.tsx`, `ShipmentLinks.tsx`
 uncommitted); grep again before editing. Opening balances (`/finance/opening-balances`) are BW8c2, the payer flags and
@@ -496,6 +496,58 @@ body (+ `debt`) with the BE checks above and R-53 (403 for a person without the 
 | J2-17 | payer prefill                                                  | Q63 b: «Ödəyən» opens with the current Sahib (a cash person); «tapşıran» with the record's `assignedById`                                                                                                       | Q63 b                                                | J2-17               |
 | J2-18 | Manager, Viewer                                                | Manager pays wages / employees only; Viewer reads                                                                                                                                                               | `permissions.ts:13-14`; `rbac-matrix.ts:185`, `:335` | J2-18               |
 | J2-19 | «Bütün bağlar»                                                 | `farmId=all` on the balance lists (BR-05); payroll-today `farmId=all` (accepted); no «Ödə»                                                                                                                      | Q446 a                                               | J2-19               |
+
+**BW8j2 built** (2026-12-01; rows J2-1 .. J2-19, drift #5 .. #7, #70, #71; contract `cdf4568`). The 13 operations of the
+rows and every schema they reference are the same at `82533ed` and `cdf4568` (diff of `openapi.json` at both commits);
+the vendored `api/openapi.json` parses equal to `cdf4568`. Owner decisions built: Q555 a (one read per side, every page,
+`farmId, side, page, limit`; the type and age chips and the sort pick from the rows read, an age chip keeps the rows with
+`aging` open at that age; section total, the strip's total and «+N tərəf · X», the date range sum «—»; «hamısına bax»
+when rows were left out), Q556 re-decided b (crew rows per category from `GET /v1/balances/wages/categories`, a new
+`pending` route, BR-78 extended; «Ödə» posts `/payments/wages {categoryId, …}`, `categoryId` `pending`, picks as
+`eventIds`; the dialog's records are `/balances/wages` rows with the pending `categoryId`), Q557 a («Bu gün» from
+`/finance/payroll-today`, `/balances/nisye` (due today or late, record by record) and `/finance/salaries/pending?dueOnly=
+true`; `/balances/today` no longer called; the card sums stay the pending summary's). New: Q596 (supplier dues left
+«Bu gün»), Q597 (no «Ödə» on the payroll's general-schedule group). Built per row: J2-1 / J2-3 / J2-5 the parties, the
+monthly employees (`/balances/employees`, an advance on the receivable side) and the crews in one list per side; J2-2
+as Q555 a; J2-4 as Q556 b; J2-6 as Q557 a; J2-7 `/balances/summary` 404 / 422 → cards «—», no error state (D-j6); J2-8
+the detail from `PartyBalanceDetailResponseDTO` (the opening line from the OPENING cover; sales total, payments in, last
+movement, age, advance block are pending extras, «—» without); J2-9 `targets[{openingId} | {eventId}]` (the opening is
+pickable now), `paidById`; J2-10 `receivedById` only; J2-11 as Q556 b; J2-12 `/payments/employees {employeeId, …}`, a
+Manager's 403 → «finance.payment.errors.overEmployee»; J2-13 the preview failing is no figure (kassa line «—», no error
+callout) and the save goes (D-j1), the backend's 409 shows the overdraft text; J2-14 `PaymentResponseDTO` parsed (the
+mock answers it on every write and void); J2-15 `{farmId, reason}` (BW8j1), 422 `3.9.5-payee` →
+«finance.voidPayment.payeeGone»; J2-16 403 `R-53` `paidById` / `receivedById` → field error under the payer; J2-17
+«Ödəyən» opens with the signed-in user when the farm's cash list has them, the payer / receiver lists are the cash list
+(`useCashPersonsQuery`, employees with the grant + system users); J2-18, J2-19 as drafted. Deviations: J2-17's
+«tapşıran» prefill with the record's `assignedById` is not built (a Məsrəf row carries only `assignedByName` until BW8j3
+reads `FinEventResponseDTO`); J2-13 «the amount not prefilled» — the amount still opens with the row's own backend
+figure (the balance), only the preview's figures are «—»; J2-6 receivables are the nisyə records, not `/balances` rows
+with `dueToday` (the same credits, no duplicates); a crew's detail (an overpaid crew on the receivable side) reads
+`/balances/{categoryId}` — the mock answers it (type `WORKER`, pending extension of BR-78), the real backend 404s. Mock:
+`/balances` answers the DTO page (registry parties only, `balance` positive = the farm owes, `aging` on receivables) +
+extras `farmId`, `lastMovementDate`, `openCount` and the payable's days late (BR-62); new `/balances/employees` (+ `{id}`),
+`/balances/wages` (+ `categoryId`, `description`), `/balances/wages/categories`, `/balances/nisye`,
+`/finance/payroll-today`, `/finance/salaries/pending`, `/payments/employees`; `/balances/today` and the old object
+answers gone; payments read the openapi bodies (R-26 by direction, the payer / receiver on the cash list, R-53) and answer
+`PaymentResponseDTO`; a void of a deleted party's payment 422 `3.9.5-payee`; `/dashboard/summary` receivable / payable as
+the DTO defines them (parties and employees summed by sign, the wages, the nisyə inside the parties). Tests
+`src/test/contractBW8j2.test.tsx` (20: the 19 rows + the drift check); first run on the old code 19 of 20 red (J2-18
+held: today's role behaviour). Drift: removed #5 `bucket`, #6 `sort`, #7 `type` (query) and #70 `executedById` (body) —
+deleted first, the guard refused them: 15 existing tests red (`finance.test` 13, `financeRequestButtons` RB-42,
+`registryStaffRs1Gaps` PaymentDialog pickers); re-tagged `pending` #71 `POST /v1/payments/preview` (BR-08) — a route,
+cannot go red; added `pending` `POST /v1/payments/wages` `categoryId` (body, BR-78) and the route
+`GET /v1/balances/wages/categories` (BR-78). Flipped tests (same intent): `finance.test` («Bu gün» lists the crews per
+pay schedule: the general-schedule group; the age chip filters the read rows, no `bucket`; payables type / sort local, the
+range «—»; the Məsrəf strip total and its «hamısına bax»; the direct `createPayment` calls with `paidById` /
+`receivedById` and target objects; an employee advance on `/payments/employees`; the overpay advance read from the
+detail's advance block), `financeDateFixFc1` (`createPayment` bodies, `financeApi.balances(farmId, side)`),
+`registryStaffRsxReaders` RSX-2 (the payment dialog's payer list is the cash list: + the system users),
+`financeKassaRest` S-1 (the salary group sits before the crews' general-schedule row), `registrySettingsPayRs4b` (the
+salary months read from `/finance/salaries/pending`; its pending extra `overdueDays` keeps the «gecikib N gün» chip,
+BR-62). Full `npm run test` once before the last fixes: 3 788 tests, 3 red (those two files), fixed and their files
+re-run green (41); `npm run e2e` 42 passed. Live run
+`scripts/parity/s3-bw/bw8j2-app.mjs` at 1280 and 390 (`out/bw8j2-app-*.txt`): every step ran, no answer >= 400, no
+console error, no overflow; the supplier body carried `targets [{openingId}, {eventId}]`.
 
 ### BW8j3 - record lists and detail, categories (20 rows; drift #10 .. #19, #36)
 

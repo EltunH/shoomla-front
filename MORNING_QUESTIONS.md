@@ -2926,6 +2926,9 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - a) oxunmuş sətirlər növə / yaşa görə süzülür və sıralanır; bölmə cəmi, «+N tərəf» və tarix aralığının cəmi «—»
   (BR-62); b) çiplər də «tezliklə».
 - Tövsiyəm: a (süzmək və sıralamaq rəqəm hesablamaq deyil). Built: hələ yox.
+- Built: a (BW8j2, 2026-12-01) — `/v1/balances` yalnız `farmId, side, page, limit` ilə oxunur; növ / yaş çipləri və
+  sıralama oxunmuş sətirlərdən seçir; bölmə cəmi, «Veriləcəklər» cəmi, «+N tərəf · X» və tarix aralığının cəmi «—»
+  (BR-62); «hamısına bax» sətir qalanda görünür.
 - Cavab:
 
 ### Q556 - Briqadaya ödəniş
@@ -2937,6 +2940,9 @@ slice-lar bu tövsiyələrlə qurulacaq.
   qruplaşdırma: backend sahəsi lazımdır (AN).
 - Tövsiyəm: a [Ehtimal: prototipin kateqoriya üzrə sətri bununla qeyd üzrə sətrə çevrilir]. Built: hələ yox.
 - Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — briqadaya kateqoriya üzrə ödəniş qalır; yeni BR-78.
+- Built: b (BW8j2, 2026-12-01) — briqada sətirləri kateqoriya üzrə `GET /v1/balances/wages/categories` oxumasından
+  (`pending`, BR-78); «Ödə» `POST /v1/payments/wages {categoryId, amount, …}` göndərir (`categoryId` `pending`, BR-78),
+  seçilmiş qeydlər `eventIds` kimi; ödəniş pəncərəsindəki qeydlər `/v1/balances/wages` sətirlərindən (`categoryId` ilə).
 - Cavab:
 
 ### Q557 - «Bu gün» siyahısı
@@ -2946,6 +2952,10 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - a) siyahılar bu üç oxumadan qurulur, cəmlər «—»; b) `/balances/today` çağırılmağa davam edir (pending) və «—»
   göstərilir.
 - Tövsiyəm: a (siyahı real backend-in artıq verdiyi üç oxumadan qurulur). Built: hələ yox.
+- Built: a (BW8j2, 2026-12-01) — «Verəcəyik»: `/finance/salaries/pending?dueOnly=true` (təsdiq gözləyən aylar),
+  `/finance/payroll-today` (briqadalar qrafik üzrə, aylıq işçilər); «Alacağıq»: `/balances/nisye` sətirləri (bu gün və
+  ya gecikmiş, qeyd-qeyd); `/balances/today` çağırılmır; kartın cəmləri gözləyən xülasədəndir (BR-62), yoxdursa «—».
+  Təchizatçı borcları «Bu gün»dən çıxdı — Q596.
 - Cavab:
 
 ### Q558 - Məsrəf qrupları və PARTIAL / SETTLED vəziyyətləri
@@ -3467,4 +3477,31 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - Tövsiyəm: a (sayım arxivdə yazılmırsa, onun ləğvi də yazı deyil; arxivdə köhnə sayım səhvi nadirdir) [Təxmin edirəm].
   Default: a.
 - Built: a (BW8j1, 2026-12-01)
+- Cavab:
+
+## Maliyyə — Alacaq / Verəcək backend-də (BW8j2) — 2026-12-01
+
+### Q596 - «Bu gün»də təchizatçı borcları
+
+- Kontekst: Q557 a ilə «Verəcəyik — bu gün» `/finance/payroll-today` (briqada və aylıq işçilər) və təsdiq gözləyən
+  maaş aylarından qurulur. Təchizatçıya borcun ödəniş günü backend-in heç bir oxumasında yoxdur
+  (`DebtCoverResponseDTO`-da `dueDate` yoxdur; `/v1/balances` gecikməni yalnız bizə borclu tərəfə verir), ona görə
+  əvvəl görünən «AgroKimya MMC · gecikib 16 gün» kimi sətirlər «Bu gün»dən çıxdı (Verəcək siyahısında qalır). Kartın
+  qeydi hələ də «… və təchizatçı» deyir.
+- a) indiki kimi (BW8j2): «Bu gün»də təchizatçı yoxdur; BR-62-yə borcun ödəniş günü əlavə olunur, gələndə qayıdır;
+  b) «frontend məntiqi əvvəl»: köhnə `GET /v1/balances/today` (`pending`, BR-62) yalnız təchizatçı sətirləri üçün
+  çağırılır, real backend-də «—».
+- Tövsiyəm: b (qayda funksiyanı gizlətməməyi deyir; mock-da sətirlər qalır, real backend-də 404 → «—»)
+  [Ehtimal]. Default: a (Q557 a necə yazılıb).
+- Built: a (BW8j2, 2026-12-01)
+- Cavab:
+
+### Q597 - «Bu gün»də ümumi qrafikli briqadaların «Ödə»si
+
+- Kontekst: `/finance/payroll-today` öz qrafiki olmayan briqadaları bağ üzrə bir «Ümumi ödəniş qrafiki» qrupunda verir
+  (`scheduleCategoryId: null`); qrupda bir neçə kateqoriya ola bilər, ödəniş isə kateqoriya üzrədir (Q556 b), ona görə
+  bu sətirdə «Ödə» yoxdur (öz qrafiki olan kateqoriyada var).
+- a) indiki kimi: ödəniş «Verəcək — kənar» siyahısından kateqoriya üzrə; b) sətirdəki «Ödə» Verəcək bölməsini açır.
+- Tövsiyəm: a (yanlış kateqoriyaya ödəniş riski yoxdur) [Təxmin edirəm]. Default: a.
+- Built: a (BW8j2, 2026-12-01)
 - Cavab:

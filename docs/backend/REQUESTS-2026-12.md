@@ -341,7 +341,11 @@ null}]` (sent only when roles differ; `role` + scope stay for the common case); 
 - **Why:** a brigade is paid by category (Q556).
 - **Now:** `WageDebtResponseDTO` has no `categoryId`; `CreateWagePaymentRequestDTO` takes `eventIds`.
 - **Request:** `categoryId` on `/balances/wages` rows; a payment accepts `{categoryId, amount}` and allocates it to the
-  open wage events of that category oldest first, in one transaction.
+  open wage events of that category oldest first, in one transaction. The «Verəcək» crew rows read (BW8j2, called as
+  `GET /v1/balances/wages/categories?farmId`, `pending`): per category `{categoryId, name, balance, overdueDays,
+lastMovementDate, schedule {period, nextDue}, openCount}`; and a crew's detail by its category (the app reads it as
+  `GET /v1/balances/{categoryId}`: its wage records with what is covered and the advance block when we overpaid).
+  Until then the app sends `categoryId` (`pending` drift) and shows no crew rows on the real backend (404).
 - **Done when:** paying 100 ₼ against two open events of 60 + 60 → first closed, second 20 left.
 
 #### BR-79 — Split expense: the backend sums the lines
@@ -461,7 +465,9 @@ blocked?, stock?, balance?}` for task types, worker categories, varieties, mater
 
 - **BR-61 Shipments.** The shipment list and its figures; on the card the N5 links, tara lines and lot lines (Y-09, AN-112, AN-171).
 - **BR-62 Summaries (rest).** `/balances/today` (AN-103); balances summary with aging and filters (AN-104); finance and
-  capex summaries (AN-94); inter-farm balances per pair (AN-102, `GET /v1/inter-farm` called since BW8j1). No longer
+  capex summaries (AN-94); BW8j2: the section totals, the «+N tərəf · X» rest and the date range sum of the balance
+  lists (Q555 a shows «—»), the due day and days late of what the farm owes a party (`DebtCoverResponseDTO` has no
+  `dueDate`; Q596), the party detail's sales total, payments in and last movement (AN-104); inter-farm balances per pair (AN-102, `GET /v1/inter-farm` called since BW8j1). No longer
   needed (BW8j1): the kassa total across farms (AN-117, read from `GET /v1/dashboard/summary?farmId=all` `cash`, Q550
   a) and `hasOpening` per farm (AN-106, read from `GET /v1/cash-operations?op=OPENING&status=CONFIRMED`).
 - **BR-63 Finance list filters.** `GET /v1/finance/events`: `q`, `channel`, `sort`, `group`, `state`, category by name
