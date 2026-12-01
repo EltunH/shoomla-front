@@ -5,6 +5,7 @@ import { delay, http, HttpResponse } from 'msw';
 import { onTestFinished } from 'vitest';
 import { financeApi } from '@/features/finance/api/financeApi';
 import { taraApi } from '@/features/materials/api/taraApi';
+import { todayIso } from '@/features/plantings';
 import { db } from '@/mocks/db';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
@@ -110,10 +111,10 @@ test('T-19: gonder with a deposit of 20 ₼: «Qəbul edən» from the kassa-in 
 });
 
 test('T-19 edge: an empty deposit, 0 and a cleared figure show no person field and book nothing', async () => {
-  const sent = recordRequests('POST', /\/tara\/receipts$/);
+  const sent = recordRequests('POST', /\/tara-moves\/ships$/);
   const bodies: unknown[] = [];
   const listen = ({ request }: { request: Request }) => {
-    if (request.method === 'POST' && new URL(request.url).pathname.endsWith('/tara/receipts'))
+    if (request.method === 'POST' && new URL(request.url).pathname.endsWith('/tara-moves/ships'))
       void request
         .clone()
         .json()
@@ -138,7 +139,8 @@ test('T-19 edge: an empty deposit, 0 and a cleared figure show no person field a
   expect(await screen.findByText('TA-035 yazıldı')).toBeVisible();
   expect(sent).toHaveLength(1);
   await waitFor(() => expect(bodies).toHaveLength(1));
-  expect(bodies[0]).toMatchObject({ depositQepik: null });
+  // BW8h6: a receipt without a deposit leaves the pending keys out.
+  expect(bodies[0]).not.toHaveProperty('depositQepik');
   expect(bodies[0]).not.toHaveProperty('depositPersonId');
   expect(await kassa()).toBe(before);
   expect(await depositRows()).toEqual([]);
@@ -267,8 +269,9 @@ test('T-23 backend: a deposit from a role without finance write is refused 403; 
     typeId: 'tt-f1-box',
     qtyMilli: 1000,
     from: 'f:f1',
-    to: `p:${PARTY}`,
-    date: '2026-11-01',
+    // BW8h6: the party by its id, today (a date before the type's latest move is 422 3.7.5-tara-backdate).
+    to: 'p:pty-c-01',
+    date: todayIso(),
     note: '',
     depositQepik: 2000,
     depositPersonId: 'emp-f1-1',
@@ -290,7 +293,7 @@ test('T-23 backend: a deposit from a role without finance write is refused 403; 
 });
 
 test('T-19 edge: a double click with a deposit writes one receipt and one kassa row', async () => {
-  const sent = recordRequests('POST', /\/tara\/receipts$/);
+  const sent = recordRequests('POST', /\/tara-moves\/ships$/);
   const { user, form } = await openForm();
   await fillShip(user, form);
   await user.type(deposit(form), '20');
@@ -304,7 +307,7 @@ test('T-19 edge: a double click with a deposit writes one receipt and one kassa 
 
 test('T-19 edge: a failed save keeps the form with its deposit and person, books nothing', async () => {
   server.use(
-    http.post(`${env.apiBaseUrl}/v1/tara/receipts`, async () => {
+    http.post(`${env.apiBaseUrl}/v1/tara-moves/ships`, async () => {
       await delay(20);
       return HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 });
     }),

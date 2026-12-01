@@ -3407,7 +3407,8 @@
         "save": "Yadda saxla",
         "noDiff": "Fərq yoxdur — qəbz yazılmadı.",
         "saved": "Sayım yazıldı — fərq {{diff}}",
-        "savedLoss": "Sayım yazıldı — fərq {{diff}} · ziyana düşdü"
+        "savedLoss": "Sayım yazıldı — fərq {{diff}} · ziyana düşdü",
+        "reasonRefused": "Fərq var — səbəbini yazın (ən azı 3 hərf)"
       },
       "newType": "Tara növü",
       "intro": "Hərəkət yalnız qəbzlə («Yeni tara qəbzi» — yuxarı sağda) — düzəliş əks qəbzdir; sayımda cəmi yazırsınız, fərqi sistem tapır.",
@@ -3644,7 +3645,15 @@
           "depositReceiver": "Depoziti qəbul edəni seçin (kassaya mədaxil)",
           "depositPayer": "Depoziti ödəyəni seçin (kassadan məxaric)",
           "assigned": "Tapşırıq verəni seçin (pul qeydi üçün)",
-          "payer": "Ödəyəni seçin (nağd çıxış)"
+          "payer": "Ödəyəni seçin (nağd çıxış)",
+          "overServer": "Balans çatmır — {{place}}",
+          "backdate": "Bu tarixdən sonra bu tara növünün hərəkəti var — daha gec tarix seçin",
+          "inactive": "Bu tara növü deaktivdir — yeni hərəkət yazılmır"
+        },
+        "refused": {
+          "deposit": "Depozit hələ backend-də yoxdur — depozitsiz yazın",
+          "toFarm": "Tərəfdən başqa bağa qaytarma hələ backend-də yoxdur — sahib bağa qaytarın",
+          "purchase": "Yazılan cəm məbləğ və pul qeydisiz alış hələ backend-də yoxdur — növün qiyməti ilə, pul qeydi ilə yazın"
         }
       },
       "money": {

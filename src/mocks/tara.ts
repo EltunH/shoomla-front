@@ -242,7 +242,14 @@ export function taraCalc(moves: TaraMove[], types: TaraType[]) {
       add(move.from, t, -q);
       add(move.to, move.typeIdTo ?? t, q);
     }
-    if (move.kind === 'sayim' && move.from) add(move.from, t, q);
+    if (move.kind === 'sayim' && move.from) {
+      add(move.from, t, q);
+      // A count at a party moves the type's farm share there too (BW8h6: the party count of `POST /v1/tara-moves/counts`).
+      if (move.from.startsWith('p:')) {
+        if (q < 0) takeFromParty(move.from, t, -q, typeFarm(t));
+        else addOwn(move.from, t, typeFarm(t), q);
+      }
+    }
   }
   const round = (value: number) => Math.round(value);
   return {

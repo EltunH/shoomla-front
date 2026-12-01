@@ -5,17 +5,18 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { useCurrentUser } from '@/features/auth';
 import { financeKeys } from '@/features/finance';
-import { readUnits, unitShort, type Unit } from '@/features/registry';
+import { partyNamesQuery, readUnits, unitShort, type Unit } from '@/features/registry';
 import {
   apiAllPages,
   apiPage,
   apiRequest,
   farmScopeQuery,
+  isApiError,
   type ApiBody,
   type ApiQuery,
   type ApiSchemas,
@@ -115,7 +116,7 @@ export type TaraBalanceRow = z.infer<typeof balanceRowSchema>;
 export type TaraPlace = {
   /** The store `f:{farmId}` or the party's id. */
   key: string;
-  /** The place as the receipt form names it (`f:{farmId}` / `p:{name}`, the form's preview options). */
+  /** The place as the receipt form names it: the store `f:{farmId}`, a party by its id `p:{partyId}` (BW8h6). */
   location: string;
   label: string;
   kind: 'FARM' | 'PARTY';
@@ -153,7 +154,7 @@ export function groupTaraPlaces(
     const key = row.partyId === null ? `f:${farm}` : row.partyId;
     const place = places.get(key) ?? {
       key,
-      location: row.partyId === null ? `f:${farm}` : `p:${row.partyName ?? ''}`,
+      location: row.partyId === null ? `f:${farm}` : `p:${row.partyId}`,
       label: row.partyId === null ? names.farm(farm) : (row.partyName ?? '—'),
       kind: row.partyId === null ? ('FARM' as const) : ('PARTY' as const),
       sourceFarms: row.sourceFarms ?? [],
@@ -280,6 +281,8 @@ const moveDtoShape = {
   paidById: z.string().nullable().optional(),
   paidByUser: z.boolean().optional(),
 } satisfies Record<keyof ApiSchemas['TaraMoveResponseDTO'], z.ZodType>;
+/** The answer of a `POST /v1/tara-moves/*` write (BW8h6). */
+const moveDtoSchema = z.object(moveDtoShape);
 /**
  * A journal row: the DTO plus the BR extras — BR-55 `partyName` (without it the app joins the farm's parties) and `ret`
  * (a transfer back, «Qaytarma», P:11586), BR-50 `deposit` (qepik, money roles).
@@ -398,9 +401,12 @@ const movePreviewSchema = z.object({
 });
 export type TaraMovePreview = z.infer<typeof movePreviewSchema>;
 
-/** The alış «Pul qeydi — SƏRMAYƏ» block (P:6244-6275): the backend writes the `SR-NNN` record with the receipt. */
+/**
+ * The alış «Pul qeydi — SƏRMAYƏ» block (P:6244-6275): the backend writes the Sərmayə event under the receipt's TA-
+ * number. `totalQepik` is the typed «Cəm məbləğ» (null: the backend prices it at the type's price).
+ */
 export type TaraMoveMoney = {
-  amountQepik: number;
+  totalQepik: number | null;
   partyId: string | null;
   payment: 'PAID' | 'OWED';
   dueDate: string | null;
@@ -411,20 +417,150 @@ export type CreateTaraMoveRequest = Omit<TaraMoveDraft, 'farmId'> & {
   farmId: string | null;
   date: string;
   note: string;
+  /** alış: the type's price (qepik), the purchase's `unitPrice`; null without one. */
+  unitPrice?: number | null;
+  /** alış with a money record; without it the purchase is sent with `noMoneyRecord` (owner Q3, Q544 b). */
   money?: TaraMoveMoney;
   /** With a deposit only (BR-50, owner Q460 a, Q467 a): who takes it into / pays it out of the kassa. */
   depositPersonId?: string;
 } & Partial<TaraReturnLink>;
-/**
- * `POST /v1/tara/receipts` (AN-90, inferred): the `TA-NNN` number, whether an itki wrote its Ziyan row and the `SR-NNN`
- * of an alış money record. A deposit is booked into the kassa with the receipt (BR-50: 409 OVERDRAFT R-01 when one
- * paid back is over the kassa).
- */
+/** «Onlarda qaldı» on the pending `POST /v1/tara/receipts` (BR-51): the `TA-NNN` number and the Ziyan flag. */
 const createdMoveSchema = z.object({
   id: z.string(),
   lossRecorded: z.boolean(),
-  capexDocNo: z.string().nullable(),
 });
+/** A written receipt: its number and whether it is a loss (the toast «ziyan jurnalına düşdü», cmp M13). */
+export type TaraMoveSaved = { docNo: string; isLoss: boolean };
+
+/**
+ * `CreateTaraPartyMoveRequestDTO` (ships, sales, returns) plus the pending keys: BR-50 the deposit (owner Q543 a), BR-83
+ * a return into another farm's store (owner Q549 a).
+ */
+type PartyMoveBody = ApiBody<'/v1/tara-moves/ships', 'post'> & {
+  depositQepik?: number;
+  depositPersonId?: string;
+  toFarmId?: string;
+};
+/**
+ * `CreateTaraPurchaseRequestDTO` as the form writes it (owner Q544 b): `unitPrice` only when the type has a price,
+ * `retro` never; pending BR-77 `totalQepik` (the typed total) and `noMoneyRecord` (no Sərmayə event).
+ */
+type PurchaseBody = Omit<ApiBody<'/v1/tara-moves/purchases', 'post'>, 'unitPrice' | 'retro'> & {
+  unitPrice?: number;
+  totalQepik?: number;
+  noMoneyRecord?: true;
+};
+type MoveWire =
+  | {
+      path: '/tara-moves/ships' | '/tara-moves/sales' | '/tara-moves/returns';
+      body: PartyMoveBody;
+    }
+  | { path: '/tara-moves/losses'; body: ApiBody<'/v1/tara-moves/losses', 'post'> }
+  | { path: '/tara-moves/transfers'; body: ApiBody<'/v1/tara-moves/transfers', 'post'> }
+  | { path: '/tara-moves/purchases'; body: PurchaseBody };
+
+const farmOfPlace = (place: string | null) => (place?.startsWith('f:') ? place.slice(2) : null);
+const partyOfPlace = (place: string | null) => (place?.startsWith('p:') ? place.slice(2) : null);
+
+/**
+ * The backend body of a receipt (cmp M2, D-h6): the farm whose store or type moves (`f:` side, else the active farm; a
+ * return is the active farm's, owner Q91 a), the party by id, `note` as `reason`; null for «qaldı» (pending BR-51).
+ */
+function moveWire(body: CreateTaraMoveRequest, clientUuid: string): MoveWire | null {
+  const home = body.farmId ?? '';
+  const base = {
+    clientUuid,
+    typeId: body.typeId,
+    businessDate: body.date,
+    quantityMilli: body.qtyMilli,
+  };
+  const reason = body.note ? { reason: body.note } : {};
+  const deposit = body.depositQepik
+    ? {
+        depositQepik: body.depositQepik,
+        ...(body.depositPersonId ? { depositPersonId: body.depositPersonId } : {}),
+      }
+    : {};
+  switch (body.kind) {
+    case 'gonder':
+    case 'satis':
+      return {
+        path: body.kind === 'gonder' ? '/tara-moves/ships' : '/tara-moves/sales',
+        body: {
+          ...base,
+          farmId: farmOfPlace(body.from) ?? home,
+          partyId: partyOfPlace(body.to) ?? '',
+          ...reason,
+          ...deposit,
+        },
+      };
+    case 'qayit': {
+      const farmId = home || (farmOfPlace(body.to) ?? '');
+      const to = farmOfPlace(body.to);
+      return {
+        path: '/tara-moves/returns',
+        body: {
+          ...base,
+          farmId,
+          partyId: partyOfPlace(body.from) ?? '',
+          ...(to && to !== farmId ? { toFarmId: to } : {}),
+          ...reason,
+          ...deposit,
+        },
+      };
+    }
+    case 'itki': {
+      const party = partyOfPlace(body.from);
+      return {
+        path: '/tara-moves/losses',
+        body: {
+          ...base,
+          farmId: farmOfPlace(body.from) ?? home,
+          ...(party ? { partyId: party } : {}),
+          reason: body.note,
+        },
+      };
+    }
+    case 'kocur':
+      return {
+        path: '/tara-moves/transfers',
+        body: {
+          ...base,
+          farmId: farmOfPlace(body.from) ?? home,
+          toFarmId: farmOfPlace(body.to) ?? '',
+          ...(body.typeIdTo ? { toTypeId: body.typeIdTo } : {}),
+          ...reason,
+        },
+      };
+    case 'alis': {
+      const money = body.money;
+      return {
+        path: '/tara-moves/purchases',
+        body: {
+          ...base,
+          farmId: farmOfPlace(body.to) ?? home,
+          ...(body.unitPrice ? { unitPrice: body.unitPrice } : {}),
+          ...reason,
+          ...(money
+            ? {
+                payMethod: money.payment === 'OWED' ? ('CREDIT' as const) : ('CASH' as const),
+                assignedById: money.assignedById,
+                ...(money.partyId ? { partyId: money.partyId } : {}),
+                ...(money.payment === 'OWED'
+                  ? money.dueDate
+                    ? { dueDate: money.dueDate }
+                    : {}
+                  : { paidById: money.paidById ?? '' }),
+                ...(money.totalQepik === null ? {} : { totalQepik: money.totalQepik }),
+              }
+            : { noMoneyRecord: true as const }),
+        },
+      };
+    }
+    case 'qaldi':
+      return null;
+  }
+}
 
 /**
  * `POST /v1/tara/counts/preview` (AN-90, inferred): «Tara sayımı» for a draft (P:11804-11808) — the places (the user's
@@ -446,12 +582,9 @@ export type TaraCountDraft = {
   /** null while «İndi neçə var?» is empty; a negative figure is sent as 0 (`nn`, P:11806). */
   totalMilli: number | null;
 };
-/** `POST /v1/tara/counts` (AN-90, inferred): the `sayim` receipt and whether a shortfall wrote its Ziyan row. */
-const createdCountSchema = z.object({
-  id: z.string(),
-  diffMilli: z.number().int(),
-  lossRecorded: z.boolean(),
-});
+export type TaraCountSave = TaraCountDraft & { totalMilli: number; reason: string };
+/** A written count: the signed difference the backend found; a shortfall is a loss (cmp M13). */
+export type TaraCountSaved = { docNo: string; diffMilli: number; isLoss: boolean };
 
 /**
  * `POST /v1/tara/types/preview` (AN-90, pending BR-08): the type form checks (P:11712-11721) — a folded duplicate in the
@@ -548,16 +681,51 @@ export const taraApi = {
       body,
       ...(signal ? { signal } : {}),
     }),
-  createMove: (body: CreateTaraMoveRequest) =>
-    apiRequest('/tara/receipts', createdMoveSchema, { method: 'POST', body }),
+  /**
+   * A receipt on its kind's `POST /v1/tara-moves/*` (BW8h6); «qaldı» on the pending `POST /v1/tara/receipts` with its
+   * own body (BR-51). One `clientUuid` per open form: sent again it returns the move it wrote.
+   */
+  createMove: async (
+    body: CreateTaraMoveRequest,
+    clientUuid: string = crypto.randomUUID(),
+  ): Promise<TaraMoveSaved> => {
+    const wire = moveWire(body, clientUuid);
+    if (!wire) {
+      const created = await apiRequest('/tara/receipts', createdMoveSchema, {
+        method: 'POST',
+        body,
+      });
+      return { docNo: created.id, isLoss: created.lossRecorded };
+    }
+    const move = await apiRequest(wire.path, moveDtoSchema, { method: 'POST', body: wire.body });
+    return { docNo: move.docNo, isLoss: move.kind === 'LOSS' };
+  },
   previewCount: (body: TaraCountDraft, signal?: AbortSignal) =>
     apiRequest('/tara/counts/preview', countPreviewSchema, {
       method: 'POST',
       body,
       ...(signal ? { signal } : {}),
     }),
-  createCount: (body: TaraCountDraft & { totalMilli: number; reason: string }) =>
-    apiRequest('/tara/counts', createdCountSchema, { method: 'POST', body }),
+  /**
+   * `POST /v1/tara-moves/counts` (BW8h6): the place's farm (`f:{farmId}`, a party at the active farm's), the party by id,
+   * the counted total; the answer's `quantityMilli` is the signed difference.
+   */
+  createCount: async (
+    { farmId, location, typeId, totalMilli, reason }: TaraCountSave,
+    clientUuid: string = crypto.randomUUID(),
+  ): Promise<TaraCountSaved> => {
+    const party = partyOfPlace(location);
+    const body: ApiBody<'/v1/tara-moves/counts', 'post'> = {
+      clientUuid,
+      farmId: farmOfPlace(location) ?? farmId ?? '',
+      typeId,
+      countedMilli: totalMilli,
+      ...(party ? { partyId: party } : {}),
+      ...(reason ? { reason } : {}),
+    };
+    const move = await apiRequest('/tara-moves/counts', moveDtoSchema, { method: 'POST', body });
+    return { docNo: move.docNo, diffMilli: move.quantityMilli, isLoss: move.quantityMilli < 0 };
+  },
   previewType: (body: TaraTypeDraft, signal?: AbortSignal) =>
     apiRequest('/tara/types/preview', typePreviewSchema, {
       method: 'POST',
@@ -619,10 +787,11 @@ export function useTaraBalancesQuery(farmId: FarmScope) {
   });
 }
 
-export function useTaraPlacesQuery(farmId: FarmScope, typeId: string) {
+export function useTaraPlacesQuery(farmId: FarmScope, typeId: string, enabled = true) {
   return useQuery({
     queryKey: taraKeys.places(farmId, typeId),
     queryFn: ({ signal }) => taraApi.balances(farmId, typeId, signal),
+    enabled,
   });
 }
 
@@ -672,13 +841,134 @@ export function useTaraReceiptQuery(id: string) {
   });
 }
 
-/** The form figures for a draft (AN-90); the last answer stays while the next one loads. */
-export function useTaraMovePreviewQuery(body: TaraMoveDraft) {
+/**
+ * The form figures for a draft (AN-90, pending BR-08); the last answer stays while the next one loads. `enabled` false
+ * once the preview answered 404: the form reads the backend lists instead (owner Q545 a).
+ */
+export function useTaraMovePreviewQuery(body: TaraMoveDraft, enabled = true) {
   return useQuery({
     queryKey: [...materialKeys.farm(body.farmId), 'tara', 'move-preview', body],
     queryFn: ({ signal }) => taraApi.previewMove(body, signal),
     placeholderData: keepPreviousData,
+    enabled,
   });
+}
+
+/** A pending read or preview the backend does not serve yet (owner Q494 a, Q545 a). */
+export const isMissingRoute = (error: unknown) => isApiError(error) && error.status === 404;
+
+const typeShape = (type: TaraTypeRow) => ({
+  id: type.id,
+  name: type.name,
+  unit: type.unit,
+  price: type.price ?? null,
+});
+
+/**
+ * «Tara qəbzi» without its preview (owner Q545 a, BR-08): the active types of the draft's farm from `GET /v1/tara-types`,
+ * the farms of the session and the farm's active customers and suppliers, the holders of the type from
+ * `GET /v1/tara/balances?typeId` with «var» = that row (a place without a row holds 0: zero balances are left out,
+ * openapi); the value, «sonra», the over checks and the open deposit's check are left to the backend («—»).
+ */
+export function useTaraMoveFallback(
+  draft: TaraMoveDraft,
+  enabled: boolean,
+): TaraMovePreview | undefined {
+  const { farms } = useCurrentUser();
+  const home = draft.farmId ?? '';
+  // `_locFarm` (P:11448): a side's farm, else the active one; qayıt keeps the active farm's types (owner Q91 a).
+  const typeFarm =
+    draft.kind === 'qayit' ? home : (farmOfPlace(draft.from) ?? farmOfPlace(draft.to) ?? home);
+  const types = useTaraTypesQuery(typeFarm, enabled);
+  const parties = useQuery({ ...partyNamesQuery(home), enabled: enabled && !!home });
+  const holders = useTaraPlacesQuery(typeFarm, draft.typeId, enabled && !!draft.typeId);
+  return useMemo(() => {
+    if (!enabled || !types.data || !parties.data || (!!draft.typeId && !holders.data)) {
+      return undefined;
+    }
+    const rows = holders.data ?? [];
+    const farmName = (id: string) => farms.find((farm) => farm.id === id)?.name ?? '';
+    const farmOptions = farms.map((farm) => ({ value: `f:${farm.id}`, label: farm.name }));
+    const partyOptions = parties.data
+      .filter((party) => party.active && (party.type === 'CUSTOMER' || party.type === 'SUPPLIER'))
+      .map((party) => ({ value: `p:${party.id}`, label: party.name }));
+    const holderOptions = rows
+      .filter((row) => row.partyId !== null && row.balanceMilli > 0)
+      .map((row) => ({ value: `p:${row.partyId ?? ''}`, label: row.partyName ?? '' }));
+    const store = rows.find((row) => row.partyId === null);
+    const rowAt = (place: string) => {
+      const party = partyOfPlace(place);
+      return party ? rows.find((row) => row.partyId === party) : store;
+    };
+    const labelAt = (place: string) => {
+      const party = partyOfPlace(place);
+      if (!party) return farmName(farmOfPlace(place) ?? '');
+      return rowAt(place)?.partyName ?? parties.data.find((item) => item.id === party)?.name ?? '';
+    };
+    const found = types.data.find((type) => type.id === draft.typeId);
+    const kind = draft.kind;
+    const fromOptions =
+      kind === 'alis'
+        ? []
+        : kind === 'qayit' || kind === 'qaldi'
+          ? holderOptions
+          : kind === 'itki'
+            ? [
+                ...(store && store.balanceMilli > 0
+                  ? [{ value: `f:${typeFarm}`, label: farmName(typeFarm) }]
+                  : []),
+                ...holderOptions,
+              ]
+            : farmOptions;
+    const toOptions =
+      kind === 'alis' || kind === 'qayit' || kind === 'kocur'
+        ? farmOptions
+        : kind === 'gonder' || kind === 'satis'
+          ? partyOptions
+          : [];
+    const balance: TaraMovePreview['balance'] = !found
+      ? null
+      : kind === 'alis'
+        ? {
+            mode: 'ALIS',
+            label: farmName(farmOfPlace(draft.to) ?? home),
+            haveMilli: store?.balanceMilli ?? 0,
+            afterMilli: null,
+          }
+        : !draft.from
+          ? { mode: 'NO_FROM' }
+          : {
+              mode: 'FROM',
+              label: labelAt(draft.from),
+              side: partyOfPlace(draft.from) ? 'PARTY' : 'FARM',
+              haveMilli: rowAt(draft.from)?.balanceMilli ?? 0,
+              isOver: false,
+            };
+    return {
+      types: types.data.filter((type) => type.active).map(typeShape),
+      type: found ? typeShape(found) : null,
+      fromOptions,
+      toOptions,
+      balance,
+      value: null,
+      openDeposit:
+        draft.from && partyOfPlace(draft.from) ? (rowAt(draft.from)?.deposit ?? null) : null,
+      depositOver: false,
+      moneyLink: null,
+    };
+  }, [
+    enabled,
+    types.data,
+    parties.data,
+    holders.data,
+    farms,
+    home,
+    typeFarm,
+    draft.kind,
+    draft.typeId,
+    draft.from,
+    draft.to,
+  ]);
 }
 
 /**
@@ -688,33 +978,76 @@ export function useTaraMovePreviewQuery(body: TaraMoveDraft) {
 export function useCreateTaraMove() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: CreateTaraMoveRequest) => taraApi.createMove(body),
-    onSuccess: (created, body) => {
+    mutationFn: ({ body, clientUuid }: { body: CreateTaraMoveRequest; clientUuid: string }) =>
+      taraApi.createMove(body, clientUuid),
+    onSuccess: (saved, { body }) => {
       void queryClient.invalidateQueries({ queryKey: materialKeys.all });
-      if (created.lossRecorded || created.capexDocNo || body.depositPersonId)
+      if (saved.isLoss || body.money || body.depositPersonId)
         void queryClient.invalidateQueries({ queryKey: financeKeys.all });
     },
   });
 }
 
-/** The count figures for a draft (AN-90); the last answer stays while the next one loads. */
-export function useTaraCountPreviewQuery(body: TaraCountDraft) {
+/** The count figures for a draft (AN-90, pending BR-08); `enabled` false after a 404 (owner Q545 a). */
+export function useTaraCountPreviewQuery(body: TaraCountDraft, enabled = true) {
   return useQuery({
     queryKey: [...materialKeys.farm(body.farmId), 'tara', 'count-preview', body],
     queryFn: ({ signal }) => taraApi.previewCount(body, signal),
     placeholderData: keepPreviousData,
+    enabled,
   });
+}
+
+/**
+ * «Tara sayımı» without its preview (owner Q545 a, BR-08): the session's farms and the active farm's active customers
+ * and suppliers, the active types of the place's farm, the system figure from the balances row of that place and type
+ * (0 without a row: zero balances are left out, openapi); the difference is the backend's («—»).
+ */
+export function useTaraCountFallback(
+  draft: TaraCountDraft,
+  enabled: boolean,
+): TaraCountPreview | undefined {
+  const { farms } = useCurrentUser();
+  const home = draft.farmId ?? '';
+  const typeFarm = farmOfPlace(draft.location) ?? home;
+  const types = useTaraTypesQuery(typeFarm, enabled);
+  const parties = useQuery({ ...partyNamesQuery(home), enabled: enabled && !!home });
+  const rows = useTaraPlacesQuery(typeFarm, draft.typeId, enabled && !!draft.typeId);
+  return useMemo(() => {
+    if (!enabled || !types.data || !parties.data || (!!draft.typeId && !rows.data)) {
+      return undefined;
+    }
+    const party = partyOfPlace(draft.location);
+    const row = (rows.data ?? []).find((item) => item.partyId === party);
+    const found = types.data.find((type) => type.id === draft.typeId);
+    return {
+      places: [
+        ...farms.map((farm) => ({
+          value: `f:${farm.id}`,
+          label: farm.name,
+          kind: 'FARM' as const,
+        })),
+        ...parties.data
+          .filter((item) => item.active && (item.type === 'CUSTOMER' || item.type === 'SUPPLIER'))
+          .map((item) => ({ value: `p:${item.id}`, label: item.name, kind: 'PARTY' as const })),
+      ],
+      types: types.data.filter((type) => type.active).map(typeShape),
+      type: found ? typeShape(found) : null,
+      systemMilli: row?.balanceMilli ?? 0,
+      diffMilli: null,
+    };
+  }, [enabled, types.data, parties.data, rows.data, farms, draft.location, draft.typeId]);
 }
 
 /** «Tara sayımı» save (P:11701-11708): every tara list re-reads; a shortfall also writes a Ziyan row (finance). */
 export function useCreateTaraCount() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: TaraCountDraft & { totalMilli: number; reason: string }) =>
-      taraApi.createCount(body),
-    onSuccess: (created) => {
+    mutationFn: ({ body, clientUuid }: { body: TaraCountSave; clientUuid: string }) =>
+      taraApi.createCount(body, clientUuid),
+    onSuccess: (saved) => {
       void queryClient.invalidateQueries({ queryKey: materialKeys.all });
-      if (created.lossRecorded) void queryClient.invalidateQueries({ queryKey: financeKeys.all });
+      if (saved.isLoss) void queryClient.invalidateQueries({ queryKey: financeKeys.all });
     },
   });
 }

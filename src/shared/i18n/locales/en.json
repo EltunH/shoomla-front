@@ -3407,7 +3407,8 @@
         "save": "Save",
         "noDiff": "No difference — no receipt written.",
         "saved": "Count written — difference {{diff}}",
-        "savedLoss": "Count written — difference {{diff}} · booked as a loss"
+        "savedLoss": "Count written — difference {{diff}} · booked as a loss",
+        "reasonRefused": "There is a difference — write its reason (3 characters at least)"
       },
       "newType": "Tara type",
       "intro": "Every move is a receipt («New tara receipt», top right) — a correction is a reverse receipt; in a count you write the total, the system finds the difference.",
@@ -3644,7 +3645,15 @@
           "depositReceiver": "Choose who receives the deposit (cash in)",
           "depositPayer": "Choose who pays the deposit back (cash out)",
           "assigned": "Choose who assigned it (for the money record)",
-          "payer": "Choose who paid (cash out)"
+          "payer": "Choose who paid (cash out)",
+          "overServer": "Not enough balance — {{place}}",
+          "backdate": "This tara type has a move after this date — pick a later date",
+          "inactive": "This tara type is switched off — it takes no new move"
+        },
+        "refused": {
+          "deposit": "The deposit is not on the backend yet — write it without a deposit",
+          "toFarm": "A party's return into another orchard is not on the backend yet — return it to the owner orchard",
+          "purchase": "A typed total and a purchase without a money record are not on the backend yet — write it at the type price with a money record"
         }
       },
       "money": {

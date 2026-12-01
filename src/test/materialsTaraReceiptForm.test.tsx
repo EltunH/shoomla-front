@@ -274,7 +274,7 @@ test('I-24: Operator and Mühasib get no «Yeni tara qəbzi»; Menecer does', as
 test('I-20, I-25: one request while saving; a period lock answer shows its message and keeps the form', async () => {
   let posts = 0;
   server.use(
-    http.post(`${env.apiBaseUrl}/v1/tara/receipts`, async () => {
+    http.post(`${env.apiBaseUrl}/v1/tara-moves/ships`, async () => {
       posts += 1;
       await delay(150);
       return HttpResponse.json(

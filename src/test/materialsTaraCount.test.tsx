@@ -96,7 +96,8 @@ test('I-3, I-4: a party counts the active farm types; another farm takes its sam
   const { user } = await openTara();
   const form = await openCount(user);
   const place = form.getByRole('combobox', { name: 'Yer' });
-  await user.selectOptions(place, 'p:Bakı Marketləri ASC');
+  // A party place by its id (BW8h6).
+  await user.selectOptions(place, 'p:pty-c-01');
   await waitFor(() =>
     expect(system(form)).toBe(`${String(have('p:Bakı Marketləri ASC', 'tt-f1-box'))} ədəd`),
   );
@@ -140,7 +141,7 @@ test('I-12, I-13: a shortfall writes the count receipt and a Ziyan row in one re
   const { user } = await openTara();
   let posts = 0;
   server.events.on('request:start', ({ request }) => {
-    if (request.method === 'POST' && new URL(request.url).pathname.endsWith('/tara/counts'))
+    if (request.method === 'POST' && new URL(request.url).pathname.endsWith('/tara-moves/counts'))
       posts += 1;
   });
   let form = await openCount(user);
@@ -323,7 +324,8 @@ test('I-3, I-5, I-7: a «Yer» change with a figure typed shows no stale system 
   await waitFor(() => expect(diff(form)).toBe('Fərq: -3 ədəd — ƏSKİK ziyan jurnalına düşəcək'));
   await user.type(form.getByRole('textbox', { name: /^Fərqin səbəbi/ }), 'sınıb');
   fireEvent.change(form.getByRole('combobox', { name: 'Yer' }), {
-    target: { value: 'p:Bakı Marketləri ASC' },
+    // A party place by its id (BW8h6).
+    target: { value: 'p:pty-c-01' },
   });
   expect(system(form)).toBe('…');
   expect(diff(form)).toBe('…');

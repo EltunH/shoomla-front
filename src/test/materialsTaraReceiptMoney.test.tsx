@@ -5,7 +5,6 @@ import { taraApi } from '@/features/materials/api/taraApi';
 import { todayIso } from '@/features/plantings';
 import { db } from '@/mocks/db';
 import { EMPLOYEES, staffName } from '@/mocks/fieldWork';
-import { nextFinanceDocNo } from '@/mocks/financeDocNo';
 import { taraCalc } from '@/mocks/tara';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
@@ -167,7 +166,7 @@ test('I-4, I-7, I-8: supplier, «Tapşırıq verən» and «Ödəyən» lists wi
   expect(await screen.findByRole('dialog', { name: /təchizatçı/i })).toBeVisible();
 });
 
-test('I-10: alış with money: the receipt and a Sərmayə record, «TA-035 yazıldı · SR-… sərmayəyə düşdü»', async () => {
+test('I-10: alış with money: the receipt and a Sərmayə record under its TA- number (BW8h6)', async () => {
   const { user } = await openTara();
   const form = await openForm(user, 'alis');
   await setQty(user, form, '2');
@@ -175,7 +174,8 @@ test('I-10: alış with money: the receipt and a Sərmayə record, «TA-035 yaz�
   await pick(user, form, /^Təchizatçı/, 'Bakı Marketləri ASC');
   await pick(user, form, /^Tapşırıq verən/, 'Elşən Quliyev');
   await pick(user, form, /^Ödəyən/, 'Rauf Hüseynov');
-  const docNo = nextFinanceDocNo('SR');
+  // The Sərmayə event shares the receipt's number (openapi `POST /v1/tara-moves/purchases`).
+  const docNo = 'TA-035';
   await waitFor(() => expect(save(form)).toBeEnabled());
   await user.click(save(form));
   expect(await screen.findByText(`TA-035 yazıldı · ${docNo} sərmayəyə düşdü`)).toBeVisible();
@@ -205,7 +205,7 @@ test('I-10: alış on Nisyə with a due date: «(nisyə → verəcək)»; amount
   await user.click(form.getByRole('button', { name: 'Nisyə (veriləcək)' }));
   await user.type(form.getByLabelText(/^Gözlənilən ödəniş tarixi/), '2026-12-20');
   await pick(user, form, /^Tapşırıq verən/, 'Elşən Quliyev');
-  const docNo = nextFinanceDocNo('SR');
+  const docNo = 'TA-035';
   await waitFor(() => expect(save(form)).toBeEnabled());
   await user.click(save(form));
   expect(
@@ -424,7 +424,7 @@ test('G-4 (owner Q3): Menecer writes tara without finance: no money toggle, the 
       date: todayIso(),
       note: '',
       money: {
-        amountQepik: 300,
+        totalQepik: 300,
         partyId: null,
         payment: 'OWED',
         dueDate: null,

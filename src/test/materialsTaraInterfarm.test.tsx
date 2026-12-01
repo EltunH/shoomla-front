@@ -79,7 +79,7 @@ test('B-1, B-6: Quba Bağı: the in and out lists; «Qaytar» opens the kocur re
 test('B-7, B-10: a double click writes one return with typeIdTo and ret; the pair leaves both farms', async () => {
   const bodies: unknown[] = [];
   server.events.on('request:start', ({ request }) => {
-    if (request.method === 'POST' && request.url.endsWith('/v1/tara/receipts'))
+    if (request.method === 'POST' && request.url.endsWith('/v1/tara-moves/transfers'))
       void request
         .clone()
         .json()
@@ -91,7 +91,9 @@ test('B-7, B-10: a double click writes one return with typeIdTo and ret; the pai
   await user.dblClick(save(form));
   expect(await screen.findByText('TA-035 yazıldı')).toBeVisible();
   expect(bodies).toHaveLength(1);
-  expect(bodies[0]).toMatchObject({ kind: 'kocur', typeIdTo: 'tt-f2-bim', ret: true });
+  // BW8h6: the owner type as `toTypeId`; the return flag is the backend's (BR-55 `ret`), never sent.
+  expect(bodies[0]).toMatchObject({ toFarmId: 'f2', toTypeId: 'tt-f2-bim' });
+  expect(bodies[0]).not.toHaveProperty('ret');
   expect(db.taraMoves.find((move) => move.id === 'TA-035')).toMatchObject({
     kind: 'kocur',
     typeId: 'tt-f1-bim',
@@ -305,7 +307,7 @@ test('G-1 a: «Qaytar» of an off holder type keeps and saves that type (P:11446
 test('G-1 b: a derived type switch (another «Haradan» farm) clears the «Qaytar» link like a picked type (P:11774)', async () => {
   const bodies: unknown[] = [];
   server.events.on('request:start', ({ request }) => {
-    if (request.method === 'POST' && request.url.endsWith('/v1/tara/receipts'))
+    if (request.method === 'POST' && request.url.endsWith('/v1/tara-moves/transfers'))
       void request
         .clone()
         .json()
@@ -326,7 +328,7 @@ test('G-1 b: a derived type switch (another «Haradan» farm) clears the «Qayta
   const move = db.taraMoves.find((item) => item.id === 'TA-035');
   expect(move).toMatchObject({ typeId: 'tt-f1-box', from: 'f:f1', to: 'f:f2' });
   expect(move?.ret).toBeFalsy();
-  expect(bodies[0]).not.toHaveProperty('typeIdTo');
+  expect(bodies[0]).not.toHaveProperty('toTypeId');
   expect(bodies[0]).not.toHaveProperty('ret');
   server.events.removeAllListeners();
 });

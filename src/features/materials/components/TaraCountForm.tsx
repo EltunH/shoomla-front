@@ -3,12 +3,15 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { MILLI, toScaled } from '@/features/field-work';
+import { isApiError } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, ErrorState, Field, Input, ListSkeleton, Modal, Select, toast } from '@/shared/ui';
 import {
+  isMissingRoute,
   useCreateTaraCount,
+  useTaraCountFallback,
   useTaraCountPreviewQuery,
   type TaraCountPreview,
 } from '../api/taraApi';
@@ -42,9 +45,19 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
   // '' = no figure; a negative one counts as 0 (`nn`, P:11806); the backend takes it as typed.
   const totalMilli = total.trim() === '' ? null : Math.max(0, toScaled(total, MILLI)) || 0;
   const typed = useDebouncedBody({ totalMilli });
-  const preview = useTaraCountPreviewQuery({ farmId, location, typeId, ...typed.debounced });
-  const data = preview.data;
-  const isFresh = isFreshAnswer(preview, typed.isCurrent);
+  // One retry key per open form (openapi: the same `clientUuid` returns the count it wrote).
+  const [clientUuid] = useState(() => crypto.randomUUID());
+  // A preview the backend does not serve (404, BR-08) is not asked again: the places, types and the system figure come
+  // from the backend lists, the difference is the backend's on save (owner Q545 a).
+  const [noPreview, setNoPreview] = useState(false);
+  const draft = { farmId, location, typeId, ...typed.debounced };
+  const preview = useTaraCountPreviewQuery(draft, !noPreview);
+  if (!noPreview && preview.isError && isMissingRoute(preview.error)) setNoPreview(true);
+  const fallback = useTaraCountFallback(draft, noPreview);
+  const data = noPreview ? fallback : preview.data;
+  const isFresh = noPreview ? !!fallback : isFreshAnswer(preview, typed.isCurrent);
+  // The backend's R-12 refusal stays under the reason until it changes.
+  const [reasonRefused, setReasonRefused] = useState<string | null>(null);
   // A place in another farm takes its same-name type, else its first (owner Q89 a, as the receipt form).
   const [lastAnswer, setLastAnswer] = useState<TaraCountPreview | undefined>();
   // The last difference of this place and type, held while a new figure waits for its answer (the prototype works it
@@ -74,56 +87,69 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
   const hasDiff = diff !== null && diff !== 0;
   // A new place or type waits for its own answer: no stale figure, and the card keeps its reason field (gate R2-2).
   const isOtherPlace = heldDiff !== null && heldDiff.key !== key;
-  const isWaiting = isOtherPlace && totalMilli !== null;
-  const showsReason = hasDiff || (isWaiting && !!heldDiff.diff);
+  const isWaiting = !noPreview && isOtherPlace && totalMilli !== null;
+  // Without the preview the difference is unknown until the save: the reason field stays open.
+  const showsReason = noPreview || hasDiff || (isWaiting && !!heldDiff.diff);
   const canSave =
     !!data &&
     isFresh &&
     data.types.some((type) => type.id === typeId) &&
-    diff !== null &&
-    (!hasDiff || reason.trim().length >= 3);
+    (noPreview ? totalMilli !== null : diff !== null && (!hasDiff || reason.trim().length >= 3));
 
+  /** No difference: nothing is written (P:11701); the prototype's «!» toast is its error kind (P:7538, gate G-1). */
+  const noDifference = () => {
+    toast.error(t('materials.tara.count.noDiff'));
+    onClose();
+  };
   const submit = () => {
     if (!canSave || totalMilli === null) return;
-    // No difference: nothing is written (P:11701).
-    if (!hasDiff) {
-      // The prototype's «!» toast is its error kind (P:7538 `_toastKind`, gate G-1).
-      toast.error(t('materials.tara.count.noDiff'));
-      onClose();
+    if (!noPreview && !hasDiff) {
+      noDifference();
       return;
     }
-    return save.mutateAsync({ farmId, location, typeId, totalMilli, reason: reason.trim() }).then(
-      (created) => {
-        const signed = `${created.diffMilli > 0 ? '+' : ''}${taraRaw(created.diffMilli)}`;
+    const body = { farmId, location, typeId, totalMilli, reason: reason.trim() };
+    return save.mutateAsync({ body, clientUuid }).then(
+      (saved) => {
+        const signed = `${saved.diffMilli > 0 ? '+' : ''}${taraRaw(saved.diffMilli)}`;
         toast.success(
-          t(
-            created.lossRecorded ? 'materials.tara.count.savedLoss' : 'materials.tara.count.saved',
-            {
-              diff: signed,
-            },
-          ),
+          t(saved.isLoss ? 'materials.tara.count.savedLoss' : 'materials.tara.count.saved', {
+            diff: signed,
+          }),
         );
         onClose();
       },
-      (failure: unknown) => toast.error(writeErrorText(failure)),
+      (failure: unknown) => {
+        // openapi `POST /v1/tara-moves/counts`: no difference writes nothing; a difference says why (R-12).
+        if (isApiError(failure) && failure.rule === '3.7.5-tara-count-same') {
+          noDifference();
+          return;
+        }
+        if (isApiError(failure) && failure.rule === 'R-12') {
+          setReasonRefused(t('materials.tara.count.reasonRefused'));
+          return;
+        }
+        toast.error(writeErrorText(failure));
+      },
     );
   };
 
   const diffBox = isWaiting
     ? { text: WAIT, tone: 'bg-canvas text-muted' }
-    : diff === null
-      ? { text: t('materials.tara.count.diffNone'), tone: 'bg-canvas text-muted' }
-      : diff === 0
-        ? { text: t('materials.tara.count.diffZero'), tone: 'bg-brand-50 text-brand-700' }
-        : diff < 0
-          ? {
-              text: t('materials.tara.count.diffShort', { diff: taraRaw(diff), unit }),
-              tone: 'bg-danger-tint text-danger',
-            }
-          : {
-              text: t('materials.tara.count.diffOver', { diff: taraRaw(diff), unit }),
-              tone: 'bg-warning-tint text-warning',
-            };
+    : noPreview && totalMilli !== null
+      ? { text: '—', tone: 'bg-canvas text-muted' }
+      : diff === null
+        ? { text: t('materials.tara.count.diffNone'), tone: 'bg-canvas text-muted' }
+        : diff === 0
+          ? { text: t('materials.tara.count.diffZero'), tone: 'bg-brand-50 text-brand-700' }
+          : diff < 0
+            ? {
+                text: t('materials.tara.count.diffShort', { diff: taraRaw(diff), unit }),
+                tone: 'bg-danger-tint text-danger',
+              }
+            : {
+                text: t('materials.tara.count.diffOver', { diff: taraRaw(diff), unit }),
+                tone: 'bg-warning-tint text-warning',
+              };
 
   return (
     <Modal
@@ -160,7 +186,7 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
         </>
       }
     >
-      {preview.isError ? (
+      {!noPreview && preview.isError ? (
         <ErrorState error={preview.error} onRetry={() => void preview.refetch()} />
       ) : !data ? (
         <ListSkeleton rows={4} />
@@ -246,14 +272,22 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
           {showsReason && (
             // 8px under the reason input (P:6322, gate R2-3).
             <div className="-mb-1">
-              <Field label={t('materials.tara.count.reason')} required size="compact">
+              <Field
+                label={t('materials.tara.count.reason')}
+                required
+                size="compact"
+                error={reasonRefused ?? undefined}
+              >
                 {(control) => (
                   <Input
                     {...control}
                     className={CONTROL}
                     placeholder={t('materials.tara.count.reasonPlaceholder')}
                     value={reason}
-                    onChange={(event) => setReason(event.target.value)}
+                    onChange={(event) => {
+                      setReason(event.target.value);
+                      setReasonRefused(null);
+                    }}
                   />
                 )}
               </Field>
