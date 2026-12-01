@@ -13,7 +13,7 @@ import {
   useNewStaff,
   useQuickFinCategory,
 } from '@/features/registry';
-import { errorMessageKey, isApiError, isFieldRefusal } from '@/shared/api';
+import { isApiError, isFieldRefusal } from '@/shared/api';
 import { useDebouncedBody, isFreshAnswer } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
@@ -116,6 +116,8 @@ export function CapexDrawer({
   const preview = useExpensePreviewQuery(debounced);
   const isFresh = isFreshAnswer(preview, isCurrent);
   const figures = isFresh ? preview.data : undefined;
+  // No preview (pending BR-08: a 404 or any failure) is no figure: «—», and the save goes, the backend decides (D-j1).
+  const isPreviewMissing = isFresh && preview.isError;
   const overdraft = figures?.overdraft ?? null;
   // The last answer stays while an amount is retyped, but another farm's balance never shows under this name.
   const cashBalance = debounced?.farmId === farmId ? preview.data?.cashBalance : undefined;
@@ -128,8 +130,7 @@ export function CapexDrawer({
     (payment !== 'OWED' || partyId !== '') &&
     assignedById !== '' &&
     (!needsPayer || paidById !== '') &&
-    figures !== undefined &&
-    overdraft === null &&
+    (isPreviewMissing || (figures !== undefined && overdraft === null)) &&
     !save.isPending;
 
   const farmName = (id: string) => user.farms.find((farm) => farm.id === id)?.name ?? '';
@@ -226,7 +227,8 @@ export function CapexDrawer({
       farmId,
       businessDate: date,
       categoryId,
-      amount: figures.total,
+      // The typed amount (a Sərmayə is never split by lines here).
+      amount: qepik,
       payment,
       clientUuid,
       assignedById,
@@ -317,9 +319,6 @@ export function CapexDrawer({
       >
         {overdraftFor === previewJson && (
           <Callout tone="danger">{t('finance.payment.errors.overdraftSaved')}</Callout>
-        )}
-        {isFresh && preview.isError && (
-          <Callout tone="danger">{t(errorMessageKey(preview.error))}</Callout>
         )}
         <div className="flex items-start gap-[9px] rounded-[10px] border border-view-border bg-selected px-[13px] py-[11px]">
           <Info aria-hidden className="mt-px size-[15px] flex-none text-view" />
@@ -500,7 +499,12 @@ export function CapexDrawer({
             <div className="rounded-control border border-divider bg-canvas px-3 py-[10px] text-compact font-semibold text-muted tnum">
               {t('finance.cashOp.kassaOf', {
                 farm: farmName(farmId),
-                amount: cashBalance === undefined ? '…' : formatMoney(cashBalance),
+                amount:
+                  cashBalance !== undefined
+                    ? formatMoney(cashBalance)
+                    : isPreviewMissing
+                      ? '—'
+                      : '…',
               })}
             </div>
           </div>

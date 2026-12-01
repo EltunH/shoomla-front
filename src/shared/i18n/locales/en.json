@@ -4762,7 +4762,8 @@
       "stockOverWithLots": "With the lots, this sale takes the season's sales {{over}} past the harvest (harvest rest {{left}}): check the lot source and the harvest records. It does not block the record.",
       "productLotOnly": "{{variety}} — {{product}} · purchase lot (not grown here)",
       "taraSaved": "Income + tara receipt written together",
-      "taraDropped": "Tara receipt NOT written — the income form was cancelled."
+      "taraDropped": "Tara receipt NOT written — the income form was cancelled.",
+      "otherIncomeMissing": "«Service / other income» is not written by the backend yet — the record was not saved."
     },
     "salary": {
       "title": "{{month}} {{year}} salaries",
@@ -5115,6 +5116,7 @@
       "coveredWarn": "Payments (advance / targeted / general) put {{amount}} on this record — voiding turns that amount into an advance for {{party}} (the money is not lost, it shows as an excess on the balance).",
       "partyFallback": "the party",
       "spent": "This income's cash is already spent: the {{farm}} cash box holds {{balance}}, the income is {{amount}} — voiding would take the cash box below zero. Bring money with an inter-farm transfer first, then void.",
+      "shipmentClosed": "The shipment is closed — the sale cannot be voided. The owner reopens it on the shipment card first.",
       "taraStale": {
         "title": "The count balance is out of date",
         "ok": "Understood",

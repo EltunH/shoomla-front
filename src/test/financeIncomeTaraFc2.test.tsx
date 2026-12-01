@@ -295,6 +295,7 @@ describe('mock sale preview and save with tara lines', () => {
     varietyId: 'var-f1-fuji',
     quantityGram: 10_000,
     price: 200,
+    saleType: 'LOCAL' as const,
   };
   beforeEach(() => {
     signInAs('sahib@shoomla.az');

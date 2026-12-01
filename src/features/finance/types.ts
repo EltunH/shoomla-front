@@ -258,15 +258,15 @@ export type ExpensePayment = 'PAID' | 'OWED' | 'RETRO';
 /** The money records of `/v1/finance/events` the Məsrəf and Sərmayə tabs list. */
 export type FinanceKind = 'EXPENSE' | 'CAPEX';
 
-/** One parcel line of a split expense (PFn:78): variety and rows narrow the target; amounts are qəpik. */
-export type ExpenseLineRequest = {
+/**
+ * One parcel line of a split expense (openapi `FinEventLineDTO`, PFn:78): variety and rows narrow the target; amounts
+ * are qəpik. A group line names `objectGroup` instead of the kvartal (pending BR-60, AN-170).
+ */
+export type ExpenseLineRequest = Omit<ApiSchemas['FinEventLineDTO'], 'parcelId'> & {
   /** One kvartal, or instead `objectGroup`. */
   parcelId?: string;
   /** A group of kvartals (AN-170, extends AN-120): `ALL` or a product id; no rows on such a line. */
   objectGroup?: string;
-  varietyId?: string;
-  rowRanges?: string;
-  amount: number;
 };
 
 export type ExpensePreviewRequest = {
@@ -282,28 +282,20 @@ export type ExpensePreviewRequest = {
   lotIds?: string[];
 };
 
-/** `POST /v1/finance/events` (FN-4, PFn:78, S8:201, S8:202, S8:210); `objectGroup` is AN-120. */
-export type ExpenseRequest = {
-  kind: FinanceKind;
-  farmId: string;
-  businessDate: string;
-  categoryId: string;
-  partyId?: string;
-  amount: number;
-  payment: ExpensePayment;
+/**
+ * `POST /v1/finance/events` (openapi `CreateFinEventRequestDTO`) and the keys the owner keeps beside it (rule «frontend
+ * logic first»): a split leaves `amount` out while the preview has not given its total (Q561 re-decided b, BR-79);
+ * the Sərmayə object group and the load / lot links are sent when filled (Q562 b, BR-60).
+ */
+export type ExpenseRequest = Omit<ApiBody<'/v1/finance/events', 'post'>, 'amount' | 'lines'> & {
+  amount?: number;
   lines?: ExpenseLineRequest[];
-  assignedById?: string;
-  paidById?: string;
-  machineId?: string;
-  note?: string;
-  lateReason?: string;
   /** «Obyekt» of a Sərmayə over several kvartals: `ALL`, or a product id. */
   objectGroup?: string;
   /** AN-112: see `ExpensePreviewRequest`. */
   shipmentIds?: string[];
   /** AN-111: see `ExpensePreviewRequest`. */
   lotIds?: string[];
-  clientUuid: string;
 };
 
 export type ExpensePreview = z.infer<typeof expensePreviewSchema>;
@@ -427,16 +419,23 @@ export type IncomePreviewRequest = {
   taraLines?: { typeId: string; quantityMilli: number; returns: boolean }[];
 };
 /**
- * `POST /v1/finance/sales` (SL-3, PSl:16-31), or `/finance/other-income` (`categoryId`, AN-97). `isExport`, `dest`,
- * `dueLateReason`, `phiReason` are AN-98, `advance` AN-99, `shipReminderDays` AN-112.
+ * `POST /v1/finance/sales` (openapi `CreateSaleRequestDTO`) and the keys the owner keeps inside the sale (rule «frontend
+ * logic first»): the beh with its receiver and the reminder days (Q563 b, BR-67), the tara lines (Q564 b, BR-53).
  */
-export type IncomeRequest = IncomePreviewRequest & {
-  categoryId?: string;
-  partyId: string;
-  dest?: { country: string; market?: string };
-  dueLateReason?: string;
-  phiReason?: string;
+export type SaleRequest = ApiBody<'/v1/finance/sales', 'post'> & {
+  advance?: { amount: number; receivedById: string };
   shipReminderDays?: number;
+  taraLines?: NonNullable<IncomePreviewRequest['taraLines']>;
+};
+/**
+ * `POST /v1/finance/other-income` (pending BR-65, AN-97): income without a product, its amount typed. `advance` is the
+ * beh of a credit income (AN-99).
+ */
+export type IncomeRequest = Omit<IncomePreviewRequest, 'amount'> & {
+  categoryId: string;
+  amount: number;
+  partyId: string;
+  dueLateReason?: string;
   receivedById?: string;
   note?: string;
   clientUuid: string;

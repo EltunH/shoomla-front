@@ -32,10 +32,10 @@ async function sell(lotTake: { lotId: string; quantityGram: number }[], quantity
     varietyId: 'var-f1-golden',
     quantityGram,
     price: 100,
-    isExport: false,
+    saleType: 'LOCAL',
     partyId: party.id,
     phiReason: 'Yalnız şirəyə gedir',
-    lotTake,
+    lotTakes: lotTake,
   });
 }
 
@@ -104,11 +104,10 @@ test('I-2, I-5: a lot sort without maya → «lot mayası natamamdır …», the
     varietyId: 'var-f1-golden',
     quantityGram: 10_000,
     price: 100,
-    isExport: false,
+    saleType: 'LOCAL',
     partyId: party.id,
     phiReason: 'Yalnız şirəyə gedir',
-    lotSource: 'LOT',
-    lotTake: [{ lotId: 'lot-buy', quantityGram: 10_000 }],
+    lotTakes: [{ lotId: 'lot-buy', quantityGram: 10_000 }],
   });
   const card = await financeApi.shipmentCard(sale.id);
   expect(card.lines[0]).toMatchObject({ kind: 'LOT', rateE4: null, amount: null });

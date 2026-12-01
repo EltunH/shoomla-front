@@ -14,6 +14,7 @@ import type {
   ExpenseRow,
   IncomeRequest,
   PaymentRequest,
+  SaleRequest,
   VoidRequest,
 } from '../types';
 import { financeApi, financeKeys } from './financeApi';
@@ -179,14 +180,14 @@ export function useCreateIncomeMutation() {
   const refresh = useFinanceRefresh();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: IncomeRequest) => financeApi.createIncome(body),
+    mutationFn: (body: SaleRequest | IncomeRequest) => financeApi.createIncome(body),
     onSettled: (_data, error, body) =>
       Promise.all([
         refresh(error),
         // A pending «qaldı» tara receipt (S3 B11d2, gate G-1 / G-2) or the sale's tara lines (S3 FC2) were written
         // too: every tara list and the form preview (its next `TA-` number) re-read.
         !error &&
-          (body.taraMove || body.taraLines?.length) &&
+          ('categoryId' in body ? body.taraMove : body.taraLines?.length) &&
           queryClient.invalidateQueries({ queryKey: materialKeys.all }),
       ]),
   });
@@ -274,10 +275,12 @@ export function useVoidExpenseMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ row, reason }: { row: ExpenseRow; reason: string }) => {
-      if (row.source !== 'PURCHASE') return financeApi.cancelEvent(row.id, reason);
+      // The record's own farm (D-j2): a purchase is voided in its orchard too (OQ-2 c).
+      const body = { farmId: row.farmId, reason };
+      if (row.source !== 'PURCHASE') return financeApi.cancelEvent(row.id, body);
       // The table offers no × on a purchase row without its source.
       if (!row.sourceId) throw new Error('Purchase row without its purchase');
-      return financeApi.voidPurchase(row.sourceId, reason);
+      return financeApi.voidPurchase(row.sourceId, body);
     },
     onSettled: (_data, error, { row }) =>
       Promise.all([

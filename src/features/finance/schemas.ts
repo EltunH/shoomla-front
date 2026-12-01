@@ -858,14 +858,6 @@ export const expensePreviewSchema = z.object({
     .default([]),
 });
 
-/** `MS-` / `SR-` record as `POST /v1/finance/events` answers it (FN-4); names beyond `id`, `docNo`, `status` (inferred). */
-export const financeEventSchema = z.object({
-  id: z.string(),
-  docNo: z.string(),
-  amount: z.number().int(),
-  status: z.enum(['CONFIRMED', 'VOID']),
-});
-
 /** `KS-` operation as `POST /v1/cash-operations` / `/{id}/cancel` answer it (FN-3, FN-5); names (inferred). */
 /**
  * «+ İlkin qalıq» (audit F-1): a party debt from before the system, openapi `OpeningBalanceResponseDTO`: RECEIVABLE
@@ -1531,14 +1523,19 @@ export const expenseDetailSchema = finEventSchema.extend({
     .optional(),
 });
 
-/** Answer of an event cancel / purchase void (FN-5, PMt:41); (inferred). */
+/**
+ * Answer of an event cancel (`FinEventResponseDTO`) or a purchase void (`PurchaseResponseDTO`): the fields the void
+ * dialog reads. `taraReceiptId` is the mock's extra (AN-90, P:16312-16315): the tara receipt whose count balance did not
+ * move.
+ */
 export const voidedRecordSchema = z.object({
   id: z.string(),
   docNo: z.string(),
   status: z.literal('VOID'),
-  /** The tara receipt the record was tied to (AN-90, P:16312-16315): its count balance did not move. */
   taraReceiptId: z.string().nullish(),
-});
+}) satisfies z.ZodType<
+  Pick<ApiSchemas['FinEventResponseDTO'] & ApiSchemas['PurchaseResponseDTO'], 'id' | 'docNo'>
+>;
 
 /** Lot status (P:12229): open, or closed «YEKUN» by the Sahib (R-42). */
 export const storageLotStatusSchema = z.enum(['OPEN', 'CLOSED']);

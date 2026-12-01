@@ -6,6 +6,7 @@ export { usePlantingDrawer } from './hooks/usePlantingDrawer';
 export { useActiveParcels, useArchivedParcels } from './hooks/useActiveParcels';
 export { usePlantingNames, usePlantingsByParcel } from './hooks/useParcelPlantings';
 export { plantingKeys } from './api/plantingsApi';
+export { useVarietiesQuery } from './api/usePlantingQueries';
 export { plantingPermissions } from './permissions';
 export { distinctVarietyIds, formatRowRanges, todayIso } from './format';
 export type {

@@ -1684,11 +1684,15 @@ test('Məsrəf mock rules: event cancel and purchase void, order 409 → 423 →
   configureApiAuth(createSessionBridge(() => undefined));
   const empty = { q: '', state: null, categoryIds: '', from: '', to: '' };
   // Reason ≥ 3 (422), then the second void is 409 STALE_UPDATE.
-  await expect(financeApi.cancelEvent('ev-ms-003', 'ab')).rejects.toMatchObject({
+  await expect(
+    financeApi.cancelEvent('ev-ms-003', { farmId: 'f1', reason: 'ab' }),
+  ).rejects.toMatchObject({
     code: 'VALIDATION',
   });
-  await financeApi.cancelEvent('ev-ms-003', 'səhv');
-  await expect(financeApi.cancelEvent('ev-ms-003', 'səhv')).rejects.toMatchObject({
+  await financeApi.cancelEvent('ev-ms-003', { farmId: 'f1', reason: 'səhv' });
+  await expect(
+    financeApi.cancelEvent('ev-ms-003', { farmId: 'f1', reason: 'səhv' }),
+  ).rejects.toMatchObject({
     code: 'STALE_UPDATE',
   });
   // A debt with a payment on it: 423 `3.9.5-named`.
@@ -1703,14 +1707,18 @@ test('Məsrəf mock rules: event cancel and purchase void, order 409 → 423 →
     paidById: 'emp-f1-2',
     clientUuid: crypto.randomUUID(),
   });
-  await expect(financeApi.cancelEvent('ev-ms-002', 'səhv')).rejects.toMatchObject({
+  await expect(
+    financeApi.cancelEvent('ev-ms-002', { farmId: 'f1', reason: 'səhv' }),
+  ).rejects.toMatchObject({
     code: 'LOCKED',
     rule: '3.9.5-named',
   });
   // R-52 after the lock date.
   FARM_SETTINGS.f1 = { ...FARM_SETTINGS.f1!, lockDate: '2026-09-20' };
   try {
-    await expect(financeApi.cancelEvent('ev-ms-001', 'səhv')).rejects.toMatchObject({
+    await expect(
+      financeApi.cancelEvent('ev-ms-001', { farmId: 'f1', reason: 'səhv' }),
+    ).rejects.toMatchObject({
       code: 'LOCKED',
       rule: 'R-52',
     });
@@ -1725,11 +1733,13 @@ test('Məsrəf mock rules: event cancel and purchase void, order 409 → 423 →
   db.stockBatches = db.stockBatches.map((batch) =>
     batch.id === touched?.batchId ? { ...batch, inStockMilli: batch.inStockMilli - 1 } : batch,
   );
-  await expect(financeApi.voidPurchase(credit?.sourceId ?? '', 'səhv')).rejects.toMatchObject({
+  await expect(
+    financeApi.voidPurchase(credit?.sourceId ?? '', { farmId: 'f1', reason: 'səhv' }),
+  ).rejects.toMatchObject({
     code: 'LOCKED',
     rule: 'R-13',
   });
-  await financeApi.voidPurchase(cash?.sourceId ?? '', 'səhv');
+  await financeApi.voidPurchase(cash?.sourceId ?? '', { farmId: 'f1', reason: 'səhv' });
   const after = await expensesOf('f1', 'EXPENSE', 'ALL', { ...empty, state: 'VOID' }, 50);
   expect(after.items.map((item) => item.docNo)).toEqual(
     expect.arrayContaining(['MA-001', 'MS-003']),
@@ -1912,7 +1922,12 @@ test('Məsrəf drawer: a split sends the lines, CƏMİ and the row checks are th
       partyId: 'pty-s-03',
       assignedById: 'emp-f1-1',
       lines: [
-        { parcelId: 'f1k2', amount: 30_000, varietyId: 'var-f1-gala', rowRanges: '45-60' },
+        {
+          parcelId: 'f1k2',
+          amount: 30_000,
+          varietyId: 'var-f1-gala',
+          rowRanges: [{ fromRow: 45, toRow: 60 }],
+        },
         { parcelId: 'f1k3', amount: 20_000 },
       ],
     });
@@ -2522,6 +2537,7 @@ test('a sale over a PHI batch shows the amber gate and needs a reason', async ()
       varietyId: 'var-f1-golden',
       quantityGram: 100_000_000,
       price: 100,
+      saleType: 'LOCAL',
       partyId: 'pty-c-01',
       receivedById: 'emp-f1-1',
       clientUuid: crypto.randomUUID(),
@@ -2556,9 +2572,10 @@ test('a refused beh leaves no sale behind', async () => {
       productName: 'Odun',
       quantityGram: 100_000,
       price: 100,
+      saleType: 'LOCAL',
       dueDate: '2026-11-30',
-      advance: 1_000,
-      receivedById: 'emp-f2-1',
+      // The beh rides inside the sale with its receiver (owner Q563 b, BR-67).
+      advance: { amount: 1_000, receivedById: 'emp-f2-1' },
       partyId: 'pty-c-01',
       clientUuid: crypto.randomUUID(),
     }),
@@ -2670,7 +2687,7 @@ test('Maya mock: fruit and variety rows come from the records; a void expense st
   const total = (data: typeof before) => data.parcels.reduce((sum, row) => sum + row.cost, 0);
   const live = db.financeEvents.find((item) => item.docNo === 'MS-001');
   if (!live) throw new Error('No MS-001');
-  await financeApi.cancelEvent(live.id, 'səhv qeyd');
+  await financeApi.cancelEvent(live.id, { farmId: 'f1', reason: 'səhv qeyd' });
   expect(total(await financeApi.mayaOverview('f1'))).toBeLessThan(total(before));
 });
 

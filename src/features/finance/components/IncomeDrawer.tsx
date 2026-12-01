@@ -11,6 +11,7 @@ import {
   todayIso,
   useActiveParcels,
   usePlantingsByParcel,
+  useVarietiesQuery,
 } from '@/features/plantings';
 import {
   FinCategoryFormDialog,
@@ -18,7 +19,7 @@ import {
   useNewStaff,
   usePartyPickerQuery,
 } from '@/features/registry';
-import { errorMessageKey, isApiError, isFieldRefusal } from '@/shared/api';
+import { isApiError, isFieldRefusal } from '@/shared/api';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { cn } from '@/shared/lib/cn';
 import {
@@ -30,7 +31,7 @@ import {
   formatWeight,
 } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, Drawer, Field, Input, SearchSelect, Select, toast } from '@/shared/ui';
+import { Button, Drawer, Field, Input, SearchSelect, Select, toast } from '@/shared/ui';
 import { useCreateIncomeMutation } from '../api/useFinanceMutations';
 import {
   useFinanceCategoriesQuery,
@@ -46,6 +47,7 @@ import type {
   IncomePreview,
   IncomePreviewRequest,
   IncomeRequest,
+  SaleRequest,
   TaraIncomePending,
 } from '../types';
 import { isLotOk, lotStateFor, NO_LOTS, type LotState } from '../lotTake';
@@ -61,7 +63,7 @@ const MIN_DEST = 2;
 /** Reminder days when the field is empty or unreadable (P:15520). */
 const DEFAULT_SHIP_DAYS = 30;
 /** Fields only the preview can explain: on their 422 the form asks it again. */
-const PREVIEW_FIELDS = new Set(['phiReason', 'dueLateReason', 'advance', 'lotTake']);
+const PREVIEW_FIELDS = new Set(['phiReason', 'dueLateReason', 'advance', 'lotTakes']);
 const OPEN_LOTS = { status: 'OPEN', q: '' } as const;
 /** A sort only in the farm's open purchase lots (P:15502-15515): `lot:{product}|{sort}`. */
 const LOT_ONLY = 'lot:';
@@ -106,7 +108,7 @@ const FORM_FIELD: Record<string, keyof Errors> = {
   varietyId: 'product',
   quantityGram: 'quantity',
   price: 'price',
-  dest: 'dest',
+  destCountry: 'dest',
   dueDate: 'due',
   receivedById: 'receivedBy',
 };
@@ -211,6 +213,14 @@ export function IncomeDrawer({
 
   const isOtherProduct = productKey === OTHER_PRODUCT;
   const lotVariety = lotVarietyOf(productKey);
+  // A purchase lot's sort is a sort of the farm's catalogue (openapi `LotLineDTO.varietyId`): the sale names it by id.
+  const catalogue = useVarietiesQuery(farmId);
+  const lotVarietyId = lotVariety
+    ? catalogue.data?.find(
+        (item) =>
+          item.name === lotVariety.name && productNameOf(item.productId) === lotVariety.product,
+      )?.id
+    : undefined;
   const isOwed = payment === 'OWED';
   const gram = isMoney(quantity) ? toScaled(quantity, GRAM_PER_KG) : 0;
   const pricePerKg = isMoney(price) ? toScaled(price, QEPIK_PER_MANAT) : 0;
@@ -275,6 +285,8 @@ export function IncomeDrawer({
   const preview = useIncomePreviewQuery(debounced);
   const isFresh = isFreshAnswer(preview, isCurrent);
   const figures = isFresh ? preview.data : undefined;
+  // No preview (pending BR-08: a 404 or any failure) is no figure: «—», and the save goes, the backend decides (D-j1).
+  const isPreviewMissing = isFresh && preview.isError;
   // The last answer stays while a figure is retyped, but another farm's balance never shows under this name.
   const shown = debounced?.farmId === farmId ? preview.data : undefined;
   // Kept for the next render's body (React's «information from previous renders»): a lot-only sort's first line.
@@ -302,22 +314,23 @@ export function IncomeDrawer({
     (!needsReceiver || receivedById !== '');
   const canSave =
     isReady &&
-    figures !== undefined &&
-    !figures.dueBeforeSale &&
-    !figures.advanceOver &&
-    (figures.dueLateDays === null || dueReason.trim().length >= MIN_REASON) &&
-    (figures.phi === null || phiReason.trim().length >= MIN_REASON) &&
-    (!isSale || isLotOk(figures.lots, lotState, lineGram)) &&
-    // Tara (`giTaraOk2` P:15565): off, or every line a type and a count the backend finds within the farm balance.
-    (!isSale ||
-      !isTaraOn ||
-      (shownTara.length > 0 &&
-        shownTara.every(
-          (line, index) =>
-            line.typeId !== '' &&
-            taraMilli(line.qty) > 0 &&
-            figures.tara?.lines[index]?.isOver === false,
-        ))) &&
+    (isPreviewMissing ||
+      (figures !== undefined &&
+        !figures.dueBeforeSale &&
+        !figures.advanceOver &&
+        (figures.dueLateDays === null || dueReason.trim().length >= MIN_REASON) &&
+        (figures.phi === null || phiReason.trim().length >= MIN_REASON) &&
+        (!isSale || isLotOk(figures.lots, lotState, lineGram)) &&
+        // Tara (`giTaraOk2` P:15565): off, or every line a type and a count the backend finds within the farm balance.
+        (!isSale ||
+          !isTaraOn ||
+          (shownTara.length > 0 &&
+            shownTara.every(
+              (line, index) =>
+                line.typeId !== '' &&
+                taraMilli(line.qty) > 0 &&
+                figures.tara?.lines[index]?.isOver === false,
+            ))))) &&
     !save.isPending;
 
   const toOptions = (people: { id: string; name: string }[]) =>
@@ -419,9 +432,14 @@ export function IncomeDrawer({
       toast.error(t('finance.incomeForm.taraRefused'));
       return;
     }
-    if (isApiError(error) && error.field && PREVIEW_FIELDS.has(error.field)) {
+    if (isApiError(error) && error.field && PREVIEW_FIELDS.has(error.field) && !isPreviewMissing) {
       // The form was answered for an older state (another sale moved the batches): show the fresh gate.
       void preview.refetch();
+      return;
+    }
+    // The real backend has no other income yet (pending BR-65): the toast names it.
+    if (!isSale && isApiError(error) && error.status === 404) {
+      toast.error(t('finance.incomeForm.otherIncomeMissing'));
       return;
     }
     const field = isApiError(error) && error.field ? FORM_FIELD[error.field] : undefined;
@@ -453,36 +471,75 @@ export function IncomeDrawer({
     if (tara) toast.success(t('finance.incomeForm.taraDropped'));
     onClose();
   };
+  /** openapi `CreateSaleRequestDTO` and the keys kept inside the sale (owner Q563 b BR-67, Q564 b BR-53). */
+  const saleBody = (): SaleRequest => ({
+    clientUuid,
+    farmId,
+    businessDate: date,
+    payment,
+    partyId,
+    // A lot-only sort is named by its catalogue id (the lot line's `varietyId`), a grown one by the picked id.
+    ...(lotVariety
+      ? lotVarietyId
+        ? { varietyId: lotVarietyId }
+        : {}
+      : productKey && !isOtherProduct
+        ? { varietyId: productKey }
+        : {}),
+    ...(isOtherProduct && productName.trim() ? { productName: productName.trim() } : {}),
+    quantityGram: gram,
+    price: pricePerKg,
+    saleType: isExport ? 'EXPORT' : 'LOCAL',
+    ...(isExport
+      ? {
+          destCountry: destCountry.trim(),
+          ...(destMarket.trim() ? { destMarket: destMarket.trim() } : {}),
+        }
+      : {}),
+    ...(isOwed && dueDate ? { dueDate } : {}),
+    ...(dueLateDays !== null ? { dueLateReason: dueReason.trim() } : {}),
+    ...(phi ? { phiReason: phiReason.trim() } : {}),
+    // Cash in names its receiver (R-26); on credit the beh's receiver goes with the beh.
+    ...(payment === 'PAID' ? { receivedById } : {}),
+    ...(advanceAmount > 0 ? { advance: { amount: advanceAmount, receivedById } } : {}),
+    ...(note.trim() ? { note: note.trim() } : {}),
+    // «Öz yığımı» takes nothing from the lots; «Lotdan» the lines with a lot (R-43).
+    ...(lotState.isOn
+      ? {
+          lotTakes: lotState.lines
+            .filter((line) => line.lotId)
+            .map((line) => ({ lotId: line.lotId, quantityGram: lineGram(line.qty) })),
+        }
+      : {}),
+    shipReminderDays: Math.max(
+      1,
+      Math.round(Number(shipDays.replace(',', '.')) || DEFAULT_SHIP_DAYS),
+    ),
+    ...(isTaraOn
+      ? {
+          taraLines: shownTara.map((line) => ({
+            typeId: line.typeId,
+            quantityMilli: taraMilli(line.qty),
+            returns: line.returns,
+          })),
+        }
+      : {}),
+  });
   const submit = () => {
     if (!canSave || !previewBody) return;
-    const late = figures.dueLateDays !== null;
-    const body: IncomeRequest = {
-      ...previewBody,
-      partyId,
-      clientUuid,
-      ...(isSale ? {} : { categoryId }),
-      ...(isSale && isExport
-        ? {
-            dest: {
-              country: destCountry.trim(),
-              ...(destMarket.trim() ? { market: destMarket.trim() } : {}),
-            },
-          }
-        : {}),
-      ...(isSale
-        ? {
-            shipReminderDays: Math.max(
-              1,
-              Math.round(Number(shipDays.replace(',', '.')) || DEFAULT_SHIP_DAYS),
-            ),
-          }
-        : {}),
-      ...(late ? { dueLateReason: dueReason.trim() } : {}),
-      ...(figures.phi ? { phiReason: phiReason.trim() } : {}),
-      ...(needsReceiver ? { receivedById } : {}),
-      ...(note.trim() ? { note: note.trim() } : {}),
-      ...(tara ? { taraMove: tara.move } : {}),
-    };
+    const body: SaleRequest | IncomeRequest = isSale
+      ? saleBody()
+      : {
+          ...previewBody,
+          categoryId,
+          amount: otherAmount,
+          partyId,
+          clientUuid,
+          ...(dueLateDays !== null ? { dueLateReason: dueReason.trim() } : {}),
+          ...(needsReceiver ? { receivedById } : {}),
+          ...(note.trim() ? { note: note.trim() } : {}),
+          ...(tara ? { taraMove: tara.move } : {}),
+        };
     return save.mutateAsync(body, {
       onSuccess: (record) => {
         toast.success(
@@ -556,9 +613,6 @@ export function IncomeDrawer({
         noValidate
         className="flex flex-col gap-[15px] md:gap-[19px]"
       >
-        {isFresh && preview.isError && (
-          <Callout tone="danger">{t(errorMessageKey(preview.error))}</Callout>
-        )}
         <div className="grid grid-cols-2 gap-3">
           <Field label={t('finance.expenseForm.farm')} size="compact">
             {(control) => (
@@ -958,7 +1012,7 @@ export function IncomeDrawer({
             <div className="rounded-control border border-divider bg-canvas px-3 py-[10px] text-compact font-semibold text-muted tnum">
               {t('finance.cashOp.kassaOf', {
                 farm: user.farms.find((farm) => farm.id === farmId)?.name ?? '',
-                amount: shown ? formatMoney(shown.cashBalance) : '…',
+                amount: shown ? formatMoney(shown.cashBalance) : isPreviewMissing ? '—' : '…',
               })}
             </div>
           </div>

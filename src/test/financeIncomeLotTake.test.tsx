@@ -4,6 +4,7 @@ import { createSessionBridge } from '@/features/auth';
 import { financeApi } from '@/features/finance/api/financeApi';
 import { todayIso } from '@/features/plantings';
 import { db } from '@/mocks/db';
+import { VARIETIES } from '@/mocks/plantings';
 import { configureApiAuth, isApiError } from '@/shared/api';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { formatKg } from '@/shared/lib/format';
@@ -48,6 +49,16 @@ const lotQty = (drawer: Scope, n: number) =>
   drawer.getByRole('textbox', { name: f('lineQty', { n }) });
 
 function purchaseLot(varietyName = 'Golden', quantityGram = 400_000) {
+  // A purchase lot's sort is a sort of the farm's catalogue (`LotLineDTO.varietyId`, BW8j4), planted or not.
+  if (!VARIETIES.some((item) => item.farmId === 'f1' && item.name === varietyName)) {
+    const golden = VARIETIES.find((item) => item.id === 'var-f1-golden')!;
+    VARIETIES.push({
+      ...golden,
+      id: `var-f1-${varietyName.toLowerCase()}`,
+      name: varietyName,
+      systemKey: null,
+    });
+  }
   const own = db.storageLots[0]!;
   db.storageLots.push({
     ...structuredClone(own),
@@ -245,16 +256,16 @@ test('I-20: the backend refuses a take over the remainder, of a closed lot, twic
         varietyId: 'var-f1-golden',
         quantityGram: 100_000,
         price: 100,
-        isExport: false,
+        saleType: 'LOCAL',
         partyId: party.id,
         // Golden on Quba Bağı has a PHI batch: its reason is asked first (AN-98).
         phiReason: 'Yalnız şirəyə gedir',
-        lotTake,
+        lotTakes: lotTake,
       })
       .catch((caught: unknown) => caught);
   const rule = (error: unknown) => isApiError(error) && [error.field, error.rule];
   expect(rule(await sale([{ lotId: 'lot-001', quantityGram: 301_000 }]))).toEqual([
-    'lotTake',
+    'lotTakes',
     'R-43',
   ]);
   expect(
@@ -264,7 +275,7 @@ test('I-20: the backend refuses a take over the remainder, of a closed lot, twic
         { lotId: 'lot-001', quantityGram: 10_000 },
       ]),
     ),
-  ).toEqual(['lotTake', 'R-43']);
+  ).toEqual(['lotTakes', 'R-43']);
   expect(
     rule(
       await sale([
@@ -272,10 +283,10 @@ test('I-20: the backend refuses a take over the remainder, of a closed lot, twic
         { lotId: 'lot-002', quantityGram: 1_000 },
       ]),
     ),
-  ).toEqual(['lotTake', 'R-43']);
+  ).toEqual(['lotTakes', 'R-43']);
   db.storageLots[0]!.status = 'CLOSED';
   expect(rule(await sale([{ lotId: 'lot-001', quantityGram: 10_000 }]))).toEqual([
-    'lotTake',
+    'lotTakes',
     'R-43',
   ]);
 });
@@ -327,15 +338,15 @@ test('I-14, I-20: the backend refuses a lot-only sale whose lots do not cover it
       farmId: 'f1',
       businessDate: todayIso(),
       payment: 'RETRO',
-      lotVariety: { product: 'Alma', name: 'Aport' },
+      varietyId: 'var-f1-aport',
       quantityGram: 50_000,
       price: 100,
-      isExport: false,
+      saleType: 'LOCAL',
       partyId: party.id,
-      lotTake: [{ lotId: 'lot-buy', quantityGram: 20_000 }],
+      lotTakes: [{ lotId: 'lot-buy', quantityGram: 20_000 }],
     })
     .catch((caught: unknown) => caught);
-  expect(isApiError(error) && [error.field, error.rule]).toEqual(['lotTake', 'R-43']);
+  expect(isApiError(error) && [error.field, error.rule]).toEqual(['lotTakes', 'R-43']);
 });
 
 // ---- gate round 1 ----
@@ -370,10 +381,10 @@ test('G-2: a lot rest with decimals stays exact in the options, «qalıq:» and 
     varietyId: 'var-f1-golden',
     quantityGram: 2_500,
     price: 100,
-    isExport: false,
+    saleType: 'LOCAL',
     partyId: party.id,
     phiReason: 'Yalnız şirəyə gedir',
-    lotTake: [{ lotId: 'lot-002', quantityGram: 2_500 }],
+    lotTakes: [{ lotId: 'lot-002', quantityGram: 2_500 }],
   });
   const { user, drawer, pick, text } = await openDrawer();
   await pick(/^Məhsul & sort/, 'Golden', /^Golden — Alma/);
@@ -425,10 +436,10 @@ test('G-11: the record detail names the lots the sale took', async () => {
     varietyId: 'var-f1-golden',
     quantityGram: 50_000,
     price: 100,
-    isExport: false,
+    saleType: 'LOCAL',
     partyId: party.id,
     phiReason: 'Yalnız şirəyə gedir',
-    lotTake: [{ lotId: 'lot-001', quantityGram: 20_000 }],
+    lotTakes: [{ lotId: 'lot-001', quantityGram: 20_000 }],
   });
   const detail = await financeApi.expenseDetail(sale.id, 'f1');
   expect(detail.lotTakes).toEqual([{ docNo: 'LT-001', sortName: 'Golden', quantityGram: 20_000 }]);
@@ -448,11 +459,11 @@ test('G-18: the lot list and the lot card keep a decimal remainder (P:12396, P:1
     varietyId: 'var-f1-golden',
     quantityGram: 2_500,
     price: 100,
-    isExport: false,
+    saleType: 'LOCAL',
     partyId: party.id,
     phiReason: 'Yalnız şirəyə gedir',
     // LT-001 (300 kq) keeps the rest below 1 000 kq, where the cells keep two kq decimals (S3 FC4).
-    lotTake: [{ lotId: 'lot-001', quantityGram: 2_500 }],
+    lotTakes: [{ lotId: 'lot-001', quantityGram: 2_500 }],
   });
   const view = renderApp(`${MODULE_PATHS.finance}?tab=storage-lots`);
   const row = (await screen.findByText('LT-001')).closest('tr')!;

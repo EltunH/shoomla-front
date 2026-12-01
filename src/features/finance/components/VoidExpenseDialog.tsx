@@ -15,6 +15,8 @@ import type { ExpenseRow } from '../types';
 
 /** The prototype's void reason minimum (`fcReason`, P:16069; backend `…/cancel` ≥ 3). */
 const MIN_REASON = 3;
+/** The backend's rule of a closed shipment (`BEf:finance.constant.ts:63`): its sale is not voided until reopened. */
+const SHIPMENT_CLOSED = '3.8.5-shipment';
 
 /** Blocks the backend answers with 423 (S8:199, PMt:41): payments on the debt, or a touched purchase batch. */
 type Block = 'PAID' | 'BATCH';
@@ -81,7 +83,11 @@ export function VoidExpenseDialog({
             setSpent(kassa.balance);
             return;
           }
-          toast.error(writeErrorText(error));
+          // A sale whose load the Sahib closed (OQ2 §49 Y9): reopened first (409 `3.8.5-shipment`).
+          const isShipmentClosed = isApiError(error) && error.rule === SHIPMENT_CLOSED;
+          toast.error(
+            isShipmentClosed ? t('finance.voidExpense.shipmentClosed') : writeErrorText(error),
+          );
           // A second void (409 STALE_UPDATE) has nothing left to do here.
           if (isApiError(error) && error.code === 'STALE_UPDATE') onClose();
         },

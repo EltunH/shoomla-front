@@ -144,7 +144,7 @@ test('I-14: a receiver without the kassa-in permission is refused R-53', async (
       varietyId: 'var-f1-fuji',
       quantityGram: 1_000,
       price: 100,
-      isExport: false,
+      saleType: 'LOCAL',
       partyId: party.id,
       receivedById: 'emp-f1-2',
     })

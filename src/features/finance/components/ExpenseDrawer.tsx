@@ -24,7 +24,7 @@ import {
   useNewStaff,
   useQuickFinCategory,
 } from '@/features/registry';
-import { errorMessageKey, isApiError, isFieldRefusal } from '@/shared/api';
+import { isApiError, isFieldRefusal } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
@@ -66,6 +66,26 @@ type Line = { key: string; parcelId: string; amount: string; varietyId: string; 
 const GROUP_PREFIX = 'group:';
 const GROUP_ALL = `${GROUP_PREFIX}ALL`;
 const isGroup = (value: string) => value.startsWith(GROUP_PREFIX);
+
+/**
+ * A line's typed rows «1-15, 20» as openapi `WorkRowRangeDTO[]` (comma, space or semicolon between); '' → none. A
+ * token that is no row or range, row 0 or a range from high to low («15-1») is not one: null (R-05, «5» or «1-15»,
+ * P:15549-15556). Whether the rows are inside the kvartal is the backend's check.
+ */
+function rowRangesOf(text: string): NonNullable<ExpenseLineRequest['rowRanges']> | null {
+  const ranges: NonNullable<ExpenseLineRequest['rowRanges']> = [];
+  for (const part of text
+    .replace(/\s*[-–]\s*/g, '-')
+    .split(/[\s,;]+/)
+    .filter(Boolean)) {
+    const match = /^(\d+)(?:-(\d+))?$/.exec(part);
+    if (!match) return null;
+    const [fromRow, toRow] = [Number(match[1]), Number(match[2] ?? match[1])];
+    if (fromRow < 1 || toRow < fromRow) return null;
+    ranges.push({ fromRow, toRow });
+  }
+  return ranges;
+}
 type Errors = Partial<
   Record<
     | 'amount'
@@ -206,14 +226,19 @@ export function ExpenseDrawer({
   const pickedCategory = categoryId ?? categories.data?.[0]?.id ?? '';
   const farmName = (id: string) => user.farms.find((farm) => farm.id === id)?.name ?? '';
 
-  const toRequest = (line: Line): ExpenseLineRequest => ({
-    ...(isGroup(line.parcelId)
-      ? { objectGroup: line.parcelId.slice(GROUP_PREFIX.length) }
-      : { parcelId: line.parcelId }),
-    amount: isMoney(line.amount) ? toScaled(line.amount, QEPIK_PER_MANAT) : 0,
-    ...(line.varietyId ? { varietyId: line.varietyId } : {}),
-    ...(line.rows.trim() && !isGroup(line.parcelId) ? { rowRanges: line.rows.trim() } : {}),
-  });
+  // A group line has no rows (P:5970).
+  const rangesOf = (line: Line) => (isGroup(line.parcelId) ? [] : rowRangesOf(line.rows));
+  const toRequest = (line: Line): ExpenseLineRequest => {
+    const rowRanges = rangesOf(line);
+    return {
+      ...(isGroup(line.parcelId)
+        ? { objectGroup: line.parcelId.slice(GROUP_PREFIX.length) }
+        : { parcelId: line.parcelId }),
+      amount: isMoney(line.amount) ? toScaled(line.amount, QEPIK_PER_MANAT) : 0,
+      ...(line.varietyId ? { varietyId: line.varietyId } : {}),
+      ...(rowRanges?.length ? { rowRanges } : {}),
+    };
+  };
   // A line without its kvartal is not a backend line yet: the preview gets the picked ones, in order.
   const pickedLines = lines.filter((line) => line.parcelId !== '');
   const previewLines = pickedLines.map(toRequest);
@@ -237,6 +262,8 @@ export function ExpenseDrawer({
   const preview = useExpensePreviewQuery(debounced);
   const isFresh = isFreshAnswer(preview, isCurrent);
   const figures = isFresh ? preview.data : undefined;
+  // No preview (pending BR-08: a 404 or any failure) is no figure: «—», and the save goes, the backend decides (D-j1).
+  const isPreviewMissing = isFresh && preview.isError;
   // The last answer stays on screen while the next one is asked; the save waits for a fresh one.
   const shown = preview.data;
   // Never another farm's balance under this name.
@@ -252,7 +279,9 @@ export function ExpenseDrawer({
     setLateFor({ key: lateKey, seasons: figures.lateSeasons });
   }
   const late = lateFor?.key === lateKey ? lateFor.seasons : [];
-  const isLate = late.length > 0;
+  // Without the preview the backend's R-07f refusal asks the reason (422 `lateReason`) for this farm and date.
+  const [lateAskedFor, setLateAskedFor] = useState<string | null>(null);
+  const isLate = late.length > 0 || lateAskedFor === lateKey;
   const isReasonShort = isLate && note.trim().length < MIN_REASON;
   // Errors by position belong to the answer of these very lines: a stale one could name another kvartal's rows.
   const lineError = (key: string) => {
@@ -264,7 +293,9 @@ export function ExpenseDrawer({
   const needsPayer = payment === 'PAID';
   const linesOk =
     !isSplit ||
-    (pickedLines.length === lines.length && previewLines.every((line) => line.amount > 0));
+    (pickedLines.length === lines.length &&
+      previewLines.every((line) => line.amount > 0) &&
+      lines.every((line) => rangesOf(line) !== null));
   const isComplete =
     farmId !== '' &&
     date !== '' &&
@@ -282,12 +313,13 @@ export function ExpenseDrawer({
     (figures.lots.length < lotIds.length || figures.lots.some((item) => item.isClosed));
   const canSave =
     isComplete &&
-    figures !== undefined &&
-    figures.total > 0 &&
-    figures.lineErrors.length === 0 &&
-    !hasClosedLoad &&
-    !isLotBad &&
-    overdraft === null &&
+    (isPreviewMissing ||
+      (figures !== undefined &&
+        figures.total > 0 &&
+        figures.lineErrors.length === 0 &&
+        !hasClosedLoad &&
+        !isLotBad &&
+        overdraft === null)) &&
     !save.isPending;
 
   const touch = () => setErrors({});
@@ -370,6 +402,7 @@ export function ExpenseDrawer({
     }
     const field = isApiError(error) && error.field ? FORM_FIELD[error.field] : undefined;
     if (isFieldRefusal(error) && field) {
+      if (error.field === 'lateReason') setLateAskedFor(lateKey);
       const message =
         error.rule === '3.0.9-3'
           ? t('finance.payment.errors.futureDate')
@@ -413,13 +446,15 @@ export function ExpenseDrawer({
   const submit = () => {
     if (!canSave) return;
     setOverdraftFor(null);
+    // A split's total is the backend's (C13; owner Q561 re-decided b): the preview's Σ, else left out and the backend
+    // sums the lines (pending BR-79). A whole-farm expense is the typed amount.
+    const total = isSplit ? figures?.total : toScaled(amount, QEPIK_PER_MANAT);
     const body: ExpenseRequest = {
       kind: 'EXPENSE',
       farmId,
       businessDate: date,
       categoryId: pickedCategory,
-      // The backend's Σ of the lines (C13): the record amount the server checks the lines against (R-05).
-      amount: figures.total,
+      ...(total === undefined ? {} : { amount: total }),
       payment,
       clientUuid,
       ...(partyId ? { partyId } : {}),
@@ -515,9 +550,6 @@ export function ExpenseDrawer({
       >
         {overdraftFor === previewJson && (
           <Callout tone="danger">{t('finance.payment.errors.overdraftSaved')}</Callout>
-        )}
-        {isFresh && preview.isError && (
-          <Callout tone="danger">{t(errorMessageKey(preview.error))}</Callout>
         )}
         <div className="grid grid-cols-2 gap-3">
           <Field label={t('finance.expenseForm.farm')} size="compact">
@@ -757,7 +789,7 @@ export function ExpenseDrawer({
                       />
                     )}
                   </div>
-                  {problem?.rowsInvalid && (
+                  {(problem?.rowsInvalid || rangesOf(line) === null) && (
                     <p className="text-badge font-semibold text-danger">
                       {t('finance.expenseForm.rowsInvalid', terms)}
                     </p>
@@ -885,7 +917,12 @@ export function ExpenseDrawer({
             <div className="rounded-control border border-divider bg-canvas px-3 py-[10px] text-compact font-semibold text-muted tnum">
               {t('finance.cashOp.kassaOf', {
                 farm: farmName(farmId),
-                amount: cashBalance === undefined ? '…' : formatMoney(cashBalance),
+                amount:
+                  cashBalance !== undefined
+                    ? formatMoney(cashBalance)
+                    : isPreviewMissing
+                      ? '—'
+                      : '…',
               })}
             </div>
           </div>

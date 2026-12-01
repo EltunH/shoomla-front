@@ -1,0 +1,110 @@
+-- J4-1 paid expense 120 ₼
+kassa line: "Quba Bağı kassası · qalıq 13 440 ₼"
+save enabled: true
+J4-1 writes: ["POST /v1/finance/events/preview {businessDate,farmId,payment}","POST /v1/finance/events/preview {businessDate,farmId,payment}","POST /v1/finance/events/preview {amount,businessDate,farmId,payment}","POST /v1/finance/events {amount,assignedById,businessDate,categoryId,clientUuid,farmId,kind,note,paidById,payment}","POST /v1/finance/events/preview {amount,businessDate,farmId,payment}"]
+J4-1 undeclared: []
+J4-1 bad: []
+J4-1 toasts: ["✓ MS-062 — məsrəf qeyd olundu ×"]
+J4-1 overflow: false
+-- J4-2 split «1-15, 20» and «15-1»
+15-1 error: 1
+total: "CƏMİ 50 ₼"
+save enabled: true
+J4-2 writes: ["POST /v1/finance/events/preview {businessDate,farmId,payment}","POST /v1/finance/events/preview {businessDate,farmId,payment}","POST /v1/finance/events/preview {businessDate,farmId,lines,payment}","POST /v1/finance/events/preview {businessDate,farmId,lines,payment}","POST /v1/finance/events/preview {businessDate,farmId,lines,payment}","POST /v1/finance/events/preview {businessDate,farmId,lines,payment}","POST /v1/finance/events {amount,assignedById,businessDate,categoryId,clientUuid,farmId,kind,lines,paidById,payment}","  lines [{\"parcelId\":\"f1k2\",\"amount\":3000,\"rowRanges\":[{\"fromRow\":1,\"toRow\":15},{\"fromRow\":20,\"toRow\":20}]},{\"parcelId\":\"f1k3\",\"amount\":2000}]","POST /v1/finance/events/preview {businessDate,farmId,lines,payment}"]
+J4-2 undeclared: []
+J4-2 bad: []
+J4-2 toasts: ["✓ MS-063 — məsrəf qeyd olundu ×"]
+J4-2 overflow: false
+-- J4-4 Sərmayə over every kvartal
+save enabled: true
+J4-4 writes: ["POST /v1/finance/events/preview {businessDate,farmId,payment}","POST /v1/finance/events/preview {businessDate,farmId,payment}","POST /v1/finance/events/preview {amount,businessDate,farmId,payment}","POST /v1/finance/events {amount,assignedById,businessDate,categoryId,clientUuid,farmId,kind,objectGroup,paidById,payment}","POST /v1/finance/events/preview {amount,businessDate,farmId,payment}"]
+J4-4 undeclared: []
+J4-4 bad: []
+J4-4 toasts: ["✓ SR-003 — sərmayə qeyd olundu ×"]
+J4-4 overflow: false
+-- J4-7 local cash sale
+amount: "Məbləğ 20 ₼"
+save enabled: true
+J4-7 writes: ["POST /v1/finance/sales/preview {businessDate,farmId,isExport,payment,price,quantityGram}","POST /v1/finance/sales/preview {businessDate,farmId,isExport,payment,price,quantityGram}","POST /v1/finance/sales/preview {businessDate,farmId,isExport,payment,price,quantityGram,varietyId}","POST /v1/finance/sales/preview {businessDate,farmId,isExport,payment,price,quantityGram,varietyId}","POST /v1/finance/sales {businessDate,clientUuid,farmId,partyId,payment,price,quantityGram,receivedById,saleType,shipReminderDays,varietyId}","  sale {\"saleType\":\"LOCAL\",\"shipReminderDays\":30}","POST /v1/finance/sales/preview {businessDate,farmId,isExport,payment,price,quantityGram,varietyId}"]
+J4-7 undeclared: []
+J4-7 bad: []
+J4-7 toasts: ["✓ GS-008 — gəlir qeyd olundu ×"]
+J4-7 overflow: false
+-- J4-9 / J4-12 / J4-13 / J4-14 export on credit, beh, reminder, tara
+save enabled: true
+J4-9..14 writes: ["POST /v1/finance/sales/preview {businessDate,farmId,isExport,payment,price,quantityGram}","POST /v1/finance/sales/preview {businessDate,farmId,isExport,payment,price,quantityGram}","POST /v1/finance/sales/preview {businessDate,farmId,isExport,payment,price,quantityGram,varietyId}","POST /v1/finance/sales/preview {advance,businessDate,dueDate,farmId,isExport,payment,price,quantityGram,varietyId}","POST /v1/finance/sales/preview {advance,businessDate,dueDate,farmId,isExport,payment,price,quantityGram,taraLines,varietyId}","POST /v1/finance/sales/preview {advance,businessDate,dueDate,farmId,isExport,payment,price,quantityGram,taraLines,varietyId}","POST /v1/finance/sales {advance,businessDate,clientUuid,destCountry,destMarket,dueDate,farmId,partyId,payment,price,quantityGram,saleType,shipReminderDays,taraLines,varietyId}","  sale {\"saleType\":\"EXPORT\",\"destCountry\":\"Rusiya\",\"advance\":{\"amount\":500,\"receivedById\":\"emp-f1-1\"},\"shipReminderDays\":15,\"taraLines\":[{\"typeId\":\"tt-f1-box\",\"quantityMilli\":2000,\"returns\":true}]}","POST /v1/finance/sales/preview {advance,businessDate,dueDate,farmId,isExport,payment,price,quantityGram,taraLines,varietyId}"]
+J4-9..14 undeclared: []
+J4-9..14 bad: []
+J4-9..14 toasts: ["✓ GS-009 — gəlir qeyd olundu ×"]
+J4-9..14 overflow: false
+-- J4-16 other income 80 ₼
+save enabled: true
+J4-16 writes: ["POST /v1/finance/sales/preview {businessDate,farmId,isExport,payment,price,quantityGram}","POST /v1/finance/sales/preview {businessDate,farmId,isExport,payment,price,quantityGram}","POST /v1/finance/sales/preview {amount,businessDate,farmId,payment}","POST /v1/finance/other-income {amount,businessDate,categoryId,clientUuid,farmId,partyId,payment,receivedById}","POST /v1/finance/sales/preview {amount,businessDate,farmId,payment}"]
+J4-16 undeclared: []
+J4-16 bad: []
+J4-16 toasts: ["✓ GS-010 — gəlir qeyd olundu ×"]
+J4-16 overflow: false
+-- readers: Gəlir list after the writes
+sale rows: ["Bakı Marketləri ASC GS-009 01.12.2026 Alma — Fuji GS-009 · 01.12.2026 10 kq 2 ₼/kq İxrac nisyə 20 ₼","Bakı Marketləri ASC GS-008 01.12.2026 Alma — Fuji GS-008 · 01.12.2026 10 kq 2 ₼/kq Yerli ödənilib 20 ₼","Fermer Kooperativi GS-007 08.10.2026 Alma GS-007 · 08.10.2026 — — Yerli ödənilib 450 ₼"]
+other income: "Xidmət / Digər gəlir 2 qeyd · 260 ₼ Satış cədvəlinə və maya hesabına GİRMİR — məhsul satışından ayrı gəlir axını. GS-010 · 01.12.2026 Xidmət — Bakı Marketləri ASC ödənilib 80 ₼ GS-006 · 20.07.2026 Xidmət — Bakı Marketləri ASC ödənilib 180 ₼ Traktor xidməti"
+Gəlir readers writes: []
+Gəlir readers undeclared: []
+Gəlir readers bad: []
+Gəlir readers toasts: []
+Gəlir readers overflow: false
+-- J4-17 void the new expense and a purchase
+voiding: ["MS-062","MA-001"]
+MS-062 found: ["MS-062 01.12.2026 Əməliyyat Ümumi bağ xərci — Quba Bağı · qeyd: BW8j4 canlı yoxlama · tapşırıq verən: Elşən Quliyev · ödəyən: Rauf Hüseynov ödənilib 120 ₼"]
+MS-062 × count: 1
+MS-062 row: ["MS-062 01.12.2026 Əməliyyat Ümumi bağ xərci — Quba Bağı · qeyd: BW8j4 canlı yoxlama · tapşırıq verən: Elşən Quliyev · ödəyən: Rauf Hüseynov ləğv 120 ₼"]
+MA-001 found: ["MA-001 02.09.2026 Material alışı Topaz 100 EC — 2,5 L × 48 ₼ · tapşırıq verən: Elşən Quliyev · ödəyən: Rauf Hüseynov ödənilib 120 ₼"]
+MA-001 × count: 1
+MA-001 row: ["MA-001 02.09.2026 Material alışı Topaz 100 EC — 2,5 L × 48 ₼ · tapşırıq verən: Elşən Quliyev · ödəyən: Rauf Hüseynov ləğv 120 ₼"]
+J4-17 writes: ["POST /v1/finance/events/:id/cancel {farmId,reason}","POST /v1/purchases/:id/void {farmId,reason}"]
+J4-17 undeclared: []
+J4-17 bad: []
+J4-17 toasts: ["✓ MA-001 ləğv olundu ×"]
+J4-17 overflow: false
+-- J4-18 date fix on MS-001
+detail: "MS-001 · Kommunal Tərəf — Yaranma tarixi 30.11.2026 · Elçin Şəfa Qeydin məbləği 450 ₼ Status ödənilib — yaranarkən nağd Qeyd Elektrik — sentyabr Tapşırıq verən Elşən Quliyev Ödəyən Rauf Hüseynov TARİXİ DÜZƏLT Məbləğ, tərəf və kateqoriya dəyişmir — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın). Bağla"
+J4-18 writes: ["PATCH /v1/finance/events/:id/business-date {businessDate}"]
+J4-18 undeclared: []
+J4-18 bad: []
+J4-18 toasts: ["✓ Tarix yeniləndi: 30.11.2026 ×"]
+J4-18 overflow: false
+-- readers: Məsrəf / Sərmayə lists
+expense rows: ["Box Pak MMC · MS-002 15.09.2026 Qablaşdırma Ümumi bağ xərci — Quba Bağı · qeyd: Karton qutu və etiketlər — avqust veriləcək 1 200 ₼ Ödə","Yara Azerbaijan · MS-004 15.09.2026 Əməliyyat Ümumi bağ xərci — Quba Bağı veriləcək 600 ₼ Ödə","Həmyəlidən gələnlər 2 nəfər · MS-021 01.10.2026 Əmək Şaftalı bağı · 1-ci kvartal: 50 ₼ · qeyd: Avto — Sİ-001 Budama (Şaftalı bağı · 1-ci kvartal) · tapşırıq verən: Elşən Quliyev veriləcək 50 ₼ Ödə"]
+capex rows: ["Quyu / su infrastrukturu SR-003 01.12.2026 — Quba Bağı — bütün kvartallar · SR-003 ödənilib 50 ₼","Quyu / su infrastrukturu SR-001 15.09.2026 — SR-001 ödənilib 3 500 ₼"]
+lists writes: []
+lists undeclared: []
+lists bad: []
+lists toasts: []
+lists overflow: false
+-- readers: kassa and Alacaq
+kassa: "Maliyyə Kassa, alacaq/verəcək, nisyə və sahibkar çıxışı İxrac Kassa əməliyyatı Gəlir Məsrəf Kassa Maya Daha çox ▾ Dövr kilidi Bu gün 885 ₼ / 1 300 ₼ verəcəyik 4 · alacağıq 1 Alacaq — kənar 20 115 ₼ Alacaq — bağlararası 1 000 ₼ Verəcək — kənar 8 825 ₼ Verəcək — bağlararası 0 ₼ Verəcəyik — bu gün 885 ₼ Ödəniş günü bu gün olan və ya keçmiş açıq borclar: işçi/briqada (kateqoriyanın qrafiki ilə) və təc"
+kassa writes: []
+kassa undeclared: []
+kassa bad: []
+kassa toasts: []
+kassa overflow: false
+-- readers: tara journal
+tara journal: the sale receipt: true
+tara: "Materiallar & Anbar 3 vəziyyətli material inventarı: sahədə / anbarda / yararsız İmport İxrac Yeni tara qəbzi Anbar Tara Sayım Tara növü Hərəkət yalnız qəbzlə («Yeni tara qəbzi» — yuxarı sağda) — düzəliş əks qəbzdir; sayımda cəmi yazırsınız, fərqi sistem tapır. Bağlararası köçürmə netto: geri köçürmə avtomatik qaytarma sayılır BAŞQA BAĞDAN KÖÇÜRÜLÜB — BİZDƏDİR Bim Şamaxı Bağı-dan köçürülüb 55 əd Q"
+tara writes: []
+tara undeclared: []
+tara bad: []
+tara toasts: []
+tara overflow: false
+-- readers: dashboard
+dashboard writes: []
+dashboard undeclared: []
+dashboard bad: []
+dashboard toasts: []
+dashboard overflow: false
+-- reload
+sale rows after reload: ["Fermer Kooperativi GS-007 08.10.2026 Alma GS-007 · 08.10.2026 — — Yerli ödənilib 450 ₼","Bakı Marketləri ASC GS-005 02.10.2026 Alma — Golden GS-005 · 02.10.2026 500 kq 0,80 ₼/kq Yerli nisyə 400 ₼"]
+reload writes: []
+reload undeclared: []
+reload bad: []
+reload toasts: []
+reload overflow: false

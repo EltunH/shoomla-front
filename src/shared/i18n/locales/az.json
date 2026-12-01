@@ -4762,7 +4762,8 @@
       "stockOverWithLots": "Lot daxil bu satışla sezonda satılan cəmi yığımdan {{over}} ÇOXDUR (yığım qalığı {{left}}) — lotun mənbəyini və yığım faktını yoxla. Qeydə mane olmur.",
       "productLotOnly": "{{variety}} — {{product}} · alış lotu (bağda əkilmir)",
       "taraSaved": "Gəlir + tara qəbzi birgə yazıldı",
-      "taraDropped": "Tara qəbzi YAZILMADI — gəlir formundan imtina edildi."
+      "taraDropped": "Tara qəbzi YAZILMADI — gəlir formundan imtina edildi.",
+      "otherIncomeMissing": "«Xidmət / Digər gəlir» hələ backend-də yazılmır — qeyd saxlanmadı."
     },
     "salary": {
       "title": "{{month}} {{year}} maaşları",
@@ -5115,6 +5116,7 @@
       "coveredWarn": "Bu qeydə ödənişlərdən (beh / hədəfli / ümumi) {{amount}} pay düşüb — ləğv etsən həmin məbləğ {{party}} üçün avansa çevriləcək (pul itmir, balansda artıq kimi görünəcək).",
       "partyFallback": "tərəf",
       "spent": "Bu gəlirin pulu artıq xərclənib: {{farm}} kassasında qalıq {{balance}}, gəlir isə {{amount}} — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin.",
+      "shipmentClosed": "Göndərmə bağlıdır — satış ləğv olunmur. Əvvəl Sahib göndərmə kartında onu yenidən açmalıdır.",
       "taraStale": {
         "title": "Say balansı köhnə qaldı",
         "ok": "Aydındır",

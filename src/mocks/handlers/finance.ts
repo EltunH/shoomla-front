@@ -35,7 +35,6 @@ import {
   TASK_TYPES,
   WORKER_CATEGORIES,
 } from '../fieldWork';
-import { toRowRanges } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
 import {
   event as financeEvent,
@@ -794,7 +793,6 @@ const paymentPreviewBody = z.object({
   targets: z.array(z.string()).default([]),
   recordId: z.string().optional(),
 });
-const cancelBody = z.object({ reason: z.string() });
 /**
  * `VoidFinanceRequestDTO` of the kassa voids (BW8j1, D-j2): the row's farm (a transfer's either farm; another farm 404)
  * and a reason of 3 .. 200.
@@ -1390,7 +1388,11 @@ const expenseLineBody = z.object({
   parcelId: z.string().nullish(),
   objectGroup: z.string().nullish(),
   varietyId: z.string().nullish(),
-  rowRanges: z.string().nullish(),
+  /** openapi `WorkRowRangeDTO[]` (BW8j4). */
+  rowRanges: z
+    .array(z.object({ fromRow: z.number().int().min(1), toRow: z.number().int().min(1) }))
+    .max(100)
+    .nullish(),
   amount: z.number().int(),
 });
 const expensePreviewBody = z.object({
@@ -1406,7 +1408,8 @@ const expenseBody = expensePreviewBody.extend({
   kind: z.enum(['EXPENSE', 'CAPEX']),
   categoryId: z.string(),
   partyId: z.string().nullish(),
-  amount: z.number().int(),
+  /** Left out with `lines`: the server sums them (owner Q561 re-decided b, pending BR-79). */
+  amount: z.number().int().optional(),
   assignedById: z.string().nullish(),
   paidById: z.string().nullish(),
   machineId: z.string().nullish(),
@@ -1454,6 +1457,81 @@ const incomeBody = incomePreviewBody.extend({
 });
 type IncomeData = z.infer<typeof incomeBody>;
 type IncomePreviewData = z.infer<typeof incomePreviewBody>;
+/**
+ * openapi `CreateSaleRequestDTO` (BW8j4) and the keys the owner keeps inside the sale (rule «frontend logic first»): the
+ * beh with its receiver and the reminder days (Q563 b, BR-67), the tara lines (Q564 b, BR-53).
+ */
+const saleBody = z.object({
+  clientUuid: z.string(),
+  farmId: z.string(),
+  businessDate: z.string(),
+  varietyId: z.string().optional(),
+  productName: z.string().max(200).optional(),
+  seasonId: z.string().optional(),
+  quantityGram: z.number().int(),
+  price: z.number().int(),
+  saleType: z.enum(['LOCAL', 'EXPORT']),
+  destCountry: z.string().optional(),
+  destMarket: z.string().optional(),
+  payment: z.enum(['PAID', 'OWED', 'RETRO']),
+  partyId: z.string(),
+  dueDate: z.string().optional(),
+  dueLateReason: z.string().optional(),
+  phiReason: z.string().optional(),
+  receivedById: z.string().optional(),
+  note: z.string().max(200).optional(),
+  lotTakes: z.array(z.object({ lotId: z.string(), quantityGram: z.number().int() })).optional(),
+  advance: z.object({ amount: z.number().int(), receivedById: z.string() }).optional(),
+  shipReminderDays: z.number().int().optional(),
+  taraLines: incomePreviewBody.shape.taraLines,
+});
+
+/**
+ * A sale as the mock's income checks read it (BW8j4): a sort the farm does not grow is sold from its purchase lots
+ * (R-43, the forced lot block by the sort's name); «Öz yığımı» is a sale without `lotTakes`; the beh by its amount.
+ */
+function saleData(sale: z.infer<typeof saleBody>): IncomeData {
+  const variety = VARIETIES.find((item) => item.id === sale.varietyId);
+  const isGrown = db.plantings.some(
+    (planting) =>
+      planting.varietyId === sale.varietyId &&
+      db.parcels.some((parcel) => parcel.id === planting.parcelId && parcel.farmId === sale.farmId),
+  );
+  const lotOnly = variety && !isGrown;
+  return {
+    clientUuid: sale.clientUuid,
+    farmId: sale.farmId,
+    businessDate: sale.businessDate,
+    payment: sale.payment,
+    partyId: sale.partyId,
+    ...(lotOnly
+      ? {
+          lotVariety: {
+            product: PRODUCTS.find((item) => item.id === variety.productId)?.name ?? '',
+            name: variety.name,
+          },
+        }
+      : { varietyId: sale.varietyId }),
+    productName: sale.productName,
+    quantityGram: sale.quantityGram,
+    price: sale.price,
+    isExport: sale.saleType === 'EXPORT',
+    dest:
+      sale.saleType === 'EXPORT'
+        ? { country: sale.destCountry ?? '', market: sale.destMarket ?? null }
+        : null,
+    dueDate: sale.dueDate,
+    dueLateReason: sale.dueLateReason,
+    phiReason: sale.phiReason,
+    receivedById: sale.receivedById ?? sale.advance?.receivedById,
+    note: sale.note,
+    advance: sale.advance?.amount,
+    lotTake: sale.lotTakes ?? null,
+    lotSource: sale.lotTakes?.length ? 'LOT' : 'OWN',
+    shipReminderDays: sale.shipReminderDays,
+    taraLines: sale.taraLines,
+  };
+}
 const salaryPreviewBody = z.object({
   month: z.string(),
   rows: z.array(
@@ -1502,19 +1580,18 @@ function lineError(line: ExpenseLineData, index: number, farmId: string) {
     const planted = db.plantings.some(
       (item) => members.has(item.parcelId) && item.varietyId === line.varietyId,
     );
-    if (line.rowRanges?.trim()) return { index, rowsInvalid: true, missingRows: [] };
+    if (line.rowRanges?.length) return { index, rowsInvalid: true, missingRows: [] };
     return line.varietyId && !planted ? { index, rowsInvalid: false, missingRows: [] } : null;
   }
   const planted = db.plantings.filter(
     (item) => item.parcelId === line.parcelId && item.varietyId === line.varietyId,
   );
   if (line.varietyId && planted.length === 0) return { index, rowsInvalid: false, missingRows: [] };
-  const text = line.rowRanges?.trim() ?? '';
-  if (!text) return null;
+  const spans = line.rowRanges ?? [];
+  if (spans.length === 0) return null;
   const parcel = db.parcels.find((item) => item.id === line.parcelId);
-  const span = toRowRanges(text)?.[0];
   const rowCount = parcel ? parcelFigures(parcel).rowCount : 0;
-  if (!span || span.fromRow < 1 || span.toRow < span.fromRow || span.toRow > rowCount) {
+  if (spans.some((span) => span.toRow < span.fromRow || span.toRow > rowCount)) {
     return { index, rowsInvalid: true, missingRows: [] };
   }
   if (!line.varietyId) return null;
@@ -1526,7 +1603,9 @@ function lineError(line: ExpenseLineData, index: number, farmId: string) {
     ),
   );
   const missingRows: number[] = [];
-  for (let row = span.fromRow; row <= span.toRow; row++) if (!rows.has(row)) missingRows.push(row);
+  for (const span of spans)
+    for (let row = span.fromRow; row <= span.toRow; row++)
+      if (!rows.has(row)) missingRows.push(row);
   return missingRows.length ? { index, rowsInvalid: false, missingRows } : null;
 }
 
@@ -1649,8 +1728,8 @@ function expandLine(farmId: string, date: string, line: ExpenseLine): ExpenseLin
 const lineTotal = (lines: ExpenseLineData[] | undefined) =>
   (lines ?? []).reduce((sum, line) => sum + line.amount, 0);
 
-/** FN-4 checks in the backend's order: scope 403, fields 422, R-52 423, R-01 409. */
-function expenseViolation(request: Request, data: ExpenseData) {
+/** FN-4 checks in the backend's order: scope 403, fields 422, R-52 423, R-01 409; `amount` the sent or summed one. */
+function expenseViolation(request: Request, data: ExpenseData & { amount: number }) {
   if (!inUserScope(request, data.farmId)) return outOfScope();
   const category = FINANCE_CATEGORIES.find(
     (item) => item.id === data.categoryId && item.farmId === data.farmId,
@@ -2464,6 +2543,15 @@ function eventDto(row: ExpenseMockRow) {
   };
 }
 
+/** A stored record as `FinEventResponseDTO` with its extras: the answer of a write or a void (BW8j4). */
+function recordDto(record: FinanceEvent) {
+  const rows =
+    record.kind === 'INCOME' ? incomeRows([record.farmId]) : expenseRows([record.farmId]);
+  const row = rows.find((item) => item.id === record.id);
+  if (!row) throw new Error(`mock: no list row for ${record.id}`);
+  return eventDto(row);
+}
+
 /**
  * One page of records (openapi `page`, `limit` 1 .. 100) and the list figures beside the window (BR-62 / BR-63): the
  * group's card sum, the rows matching the filters in both Məsrəf groups, every row of the kind before the filters.
@@ -2800,7 +2888,9 @@ function incomeViolation(request: Request, data: IncomeData, isSale: boolean) {
     }
     if ((data.quantityGram ?? 0) <= 0) return fieldError('quantityGram');
     if ((data.price ?? 0) <= 0) return fieldError('price');
-    if (data.isExport && textOf(data.dest?.country).length < 2) return fieldError('dest', 'R-44');
+    if (data.isExport && textOf(data.dest?.country).length < 2) {
+      return fieldError('destCountry', 'R-44');
+    }
   } else {
     const category = FINANCE_CATEGORIES.find(
       (item) => item.id === data.categoryId && item.farmId === data.farmId,
@@ -2831,7 +2921,7 @@ function incomeViolation(request: Request, data: IncomeData, isSale: boolean) {
   }
   // The receipts go to the customer (P:15716): no customer, no tara.
   if (isSale && data.taraLines?.length && !party) return fieldError('partyId');
-  if (lotViolation(data, preview.lots)) return fieldError('lotTake', 'R-43');
+  if (lotViolation(data, preview.lots)) return fieldError('lotTakes', 'R-43');
   const takesCash = data.payment === 'PAID' || (data.advance ?? 0) > 0;
   if (data.payment !== 'RETRO' && takesCash) {
     if (!isEmployee(data.receivedById, [data.farmId])) return fieldError('receivedById', 'R-26');
@@ -2867,7 +2957,7 @@ function recordIncome(request: Request, data: IncomeData, isSale: boolean) {
   const retry = db.financeEvents.find(
     (item) => item.id === db.createdByClient.get(data.clientUuid),
   );
-  if (retry) return ok(retry, 201);
+  if (retry) return ok(recordDto(retry), 201);
   const violation = incomeViolation(request, data, isSale);
   if (violation) return violation;
   const sequence = String(
@@ -2943,7 +3033,7 @@ function recordIncome(request: Request, data: IncomeData, isSale: boolean) {
     }
   }
   if (isSale && data.taraLines?.length) writeSaleTara(request, data, record);
-  return ok(record, 201);
+  return ok(recordDto(record), 201);
 }
 
 /**
@@ -4888,11 +4978,14 @@ export const financeHandlers = [
     if (denied) return denied;
     const body = expenseBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const { data } = body;
     const retry = db.financeEvents.find(
-      (item) => item.id === db.createdByClient.get(data.clientUuid),
+      (item) => item.id === db.createdByClient.get(body.data.clientUuid),
     );
-    if (retry) return ok(retry, 201);
+    if (retry) return ok(recordDto(retry), 201);
+    // A split may leave `amount` out: the server sums its lines (owner Q561 re-decided b, pending BR-79); both given
+    // must match (R-05, `expenseViolation`).
+    const amount = body.data.amount ?? (body.data.lines?.length ? lineTotal(body.data.lines) : 0);
+    const data = { ...body.data, amount };
     const violation = expenseViolation(request, data);
     if (violation) return violation;
     // `MS-` and `SR-` numbers run on from the seed and the wage docs (one series per kind, crew-pay gate R2-4).
@@ -4914,7 +5007,7 @@ export const financeHandlers = [
             parcelId: line.objectGroup ? null : (line.parcelId ?? null),
             objectGroup: line.objectGroup ?? null,
             varietyId: line.varietyId ?? null,
-            rowRanges: line.rowRanges?.trim() || null,
+            rowRanges: rangesText(line.rowRanges ?? null),
             amount: line.amount,
           }))
         : null,
@@ -4940,21 +5033,27 @@ export const financeHandlers = [
     };
     db.financeEvents = [record, ...db.financeEvents];
     db.createdByClient.set(data.clientUuid, record.id);
-    return ok(record, 201);
+    return ok(recordDto(record), 201);
   }),
 
   // FN-5 `POST /v1/finance/events/{id}/cancel` (S8:57): typed-in and salary events; auto rows 422 (void the source).
-  // Order 409 → 423 → 422 (S8:199).
+  // Order 409 → 423 → 422 (S8:199). openapi `VoidFinanceRequestDTO {farmId, reason}`: the record's own farm (D-j2).
   http.post(`${v1}/finance/events/:id/cancel`, async ({ request, params: path }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
+    const body = voidBody.safeParse(await request.json());
+    if (!body.success)
+      return fieldError(body.error.issues[0]?.path[0] === 'farmId' ? 'farmId' : 'reason');
     const event = db.financeEvents.find((item) => item.id === path.id);
-    if (!event || !inUserScope(request, event.farmId)) {
+    if (!event || event.farmId !== body.data.farmId || !inUserScope(request, event.farmId)) {
       return apiError(404, 'NOT_FOUND', 'No such record');
     }
-    const body = cancelBody.safeParse(await request.json());
-    if (!body.success || body.data.reason.trim().length < 3) return fieldError('reason');
+    if (body.data.reason.trim().length < 3) return fieldError('reason');
     if (event.status === 'VOID') return apiError(409, 'STALE_UPDATE', 'Already void');
+    // OQ2 §49 Y9: a closed shipment's sale is voided only after the Sahib reopens it (BEf:fin-event.service.ts:246).
+    if (event.kind === 'INCOME' && db.shipmentClosures.has(event.id)) {
+      return apiError(409, 'STALE_UPDATE', 'The shipment is closed', { rule: '3.8.5-shipment' });
+    }
     // Taking back cash income must not push the kassa below zero (C14, P:16078).
     if (event.kind === 'INCOME' && event.payment === 'PAID') {
       const balance = kassaOf(event.farmId);
@@ -4980,24 +5079,29 @@ export const financeHandlers = [
     );
     // A record tied to a tara receipt (its note names «(TA-NNN)», P:16312-16315): the count balance did not move.
     const taraId = /\((TA-\d+)\)/.exec(event.note ?? '')?.[1];
+    const voided = db.financeEvents.find((item) => item.id === event.id) ?? event;
     return ok({
-      id: event.id,
-      docNo: event.docNo,
-      status: 'VOID',
+      ...recordDto(voided),
       taraReceiptId: taraId && db.taraMoves.some((move) => move.id === taraId) ? taraId : null,
     });
   }),
   // MS §4.1 `POST /v1/purchases/{id}/void` (PMt:41), offered from the Məsrəf rows (Q45 a); mocked here for its
-  // finance guard. Sahib and Menecer (materials write).
+  // finance guard. Sahib and Menecer (materials write). openapi `VoidPurchaseRequestDTO {farmId, reason}` (D-j2).
   http.post(`${v1}/purchases/:id/void`, async ({ request, params: path }) => {
     const denied = await guard(request, ['OWNER', 'MANAGER']);
     if (denied) return denied;
+    const body = voidBody.safeParse(await request.json());
+    if (!body.success)
+      return fieldError(body.error.issues[0]?.path[0] === 'farmId' ? 'farmId' : 'reason');
     const purchase = db.purchases.find((item) => item.id === path.id);
-    if (!purchase || !inUserScope(request, purchase.farmId)) {
+    if (
+      !purchase ||
+      purchase.farmId !== body.data.farmId ||
+      !inUserScope(request, purchase.farmId)
+    ) {
       return apiError(404, 'NOT_FOUND', 'No such purchase');
     }
-    const body = cancelBody.safeParse(await request.json());
-    if (!body.success || body.data.reason.trim().length < 3) return fieldError('reason');
+    if (body.data.reason.trim().length < 3) return fieldError('reason');
     if (purchase.status === 'VOID') return apiError(409, 'STALE_UPDATE', 'Already void');
     // R-13: a batch with movements besides its receipt (field work, disposal, stocktake) cannot go back.
     const batch = db.stockBatches.find((item) => item.id === purchase.batchId);
@@ -5010,17 +5114,23 @@ export const financeHandlers = [
       return locked([purchase.farmId], purchase.businessDate);
     // The batch the purchase received leaves the stock with it (PMt:41).
     db.stockBatches = db.stockBatches.filter((batch) => batch.id !== purchase.batchId);
+    const { isRetro, advance, ...voided } = {
+      ...purchase,
+      status: 'VOID' as const,
+      voidReason: body.data.reason.trim(),
+      voidedAt: new Date().toISOString(),
+    };
     db.purchases = db.purchases.map((item) =>
-      item.id === purchase.id
-        ? {
-            ...item,
-            status: 'VOID' as const,
-            voidReason: body.data.reason.trim(),
-            voidedAt: new Date().toISOString(),
-          }
-        : item,
+      item.id === purchase.id ? { ...voided, isRetro, ...(advance ? { advance } : {}) } : item,
     );
-    return ok({ id: purchase.id, docNo: purchase.docNo, status: 'VOID' });
+    // openapi `PurchaseResponseDTO` (as the materials mock's `purchaseView`, BW8h2).
+    return ok({
+      ...voided,
+      updatedAt: voided.voidedAt,
+      retro: isRetro,
+      paidByUser: false,
+      ...(advance ? { advance } : {}),
+    });
   }),
 
   // openapi `GET /v1/finance/events` (FN-4, BW8j3): a page of `FinEventResponseDTO` with the auto rows, the declared
@@ -5097,13 +5207,14 @@ export const financeHandlers = [
     if (!inUserScope(request, body.data.farmId)) return outOfScope();
     return ok(incomePreview(body.data));
   }),
-  // SL-3 (S8:205, PSl:29); `isExport`, `dest`, the late due reason, `phiReason`, `advance` are AN-98 / AN-99.
+  // SL-3 (S8:205, PSl:29): openapi `CreateSaleRequestDTO` + the pending beh, reminder and tara lines (BW8j4); answers
+  // `FinEventResponseDTO`.
   http.post(`${v1}/finance/sales`, async ({ request }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
-    const body = incomeBody.safeParse(await request.json());
+    const body = saleBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    return recordIncome(request, body.data, true);
+    return recordIncome(request, saleData(body.data), true);
   }),
   // AN-97 (inferred path): income without a product.
   http.post(`${v1}/finance/other-income`, async ({ request }) => {

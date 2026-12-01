@@ -176,7 +176,7 @@ test('I-13: a group line refuses rows and a sort none of its kvartals grows', as
   asSahib();
   const errors = (
     await preview([
-      { objectGroup: 'prd-f1-alma', amount: 1_000, rowRanges: '1-5' },
+      { objectGroup: 'prd-f1-alma', amount: 1_000, rowRanges: [{ fromRow: 1, toRow: 5 }] },
       { objectGroup: 'prd-f1-saftali', amount: 1_000, varietyId: 'var-f1-golden' },
       { objectGroup: 'prd-f1-alma', amount: 1_000, varietyId: 'var-f1-golden' },
     ])

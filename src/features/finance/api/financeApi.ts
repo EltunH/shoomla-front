@@ -12,6 +12,7 @@ import {
   isApiError,
   queryRoots,
   signalOption,
+  type ApiBody,
   type ApiQuery,
 } from '@/shared/api';
 import {
@@ -54,7 +55,6 @@ import {
   cashCountPreviewSchema,
   cashCountSchema,
   expensePreviewSchema,
-  financeEventSchema,
   cashOperationSchema,
   openingBalanceSchema,
   expenseDetailSchema,
@@ -108,6 +108,7 @@ import type {
   PaymentPreviewRequest,
   PaymentRequest,
   SaleFilters,
+  SaleRequest,
   SaleSort,
   ExpenseState,
   FinEvent,
@@ -803,9 +804,9 @@ export const financeApi = {
       body,
       ...signalOption(signal),
     }),
-  /** FN-4 (PFn:78). */
+  /** openapi `POST /v1/finance/events` (FN-4, PFn:78): answers `FinEventResponseDTO`. */
   createExpense: (body: ExpenseRequest) =>
-    apiRequest('/finance/events', financeEventSchema, { method: 'POST', body }),
+    apiRequest('/finance/events', finEventSchema, { method: 'POST', body }),
   /**
    * Record rows, newest first (openapi `GET /v1/finance/events`): the first `pages` pages of 100, and the last page's
    * `meta` with the mock's list figures (BR-62 / BR-63). Every Məsrəf, Sərmayə and sale list reads here.
@@ -909,9 +910,12 @@ export const financeApi = {
       body,
       ...signalOption(signal),
     }),
-  /** A sale goes to `/finance/sales` (SL-3), income without a product to `/finance/other-income` (AN-97). */
-  createIncome: (body: IncomeRequest) =>
-    apiRequest(body.categoryId ? '/finance/other-income' : '/finance/sales', financeEventSchema, {
+  /**
+   * A sale goes to openapi `POST /v1/finance/sales`, income without a product to the pending `/finance/other-income`
+   * (BR-65, AN-97); both answer `FinEventResponseDTO`.
+   */
+  createIncome: (body: SaleRequest | IncomeRequest) =>
+    apiRequest('categoryId' in body ? '/finance/other-income' : '/finance/sales', finEventSchema, {
       method: 'POST',
       body,
     }),
@@ -1004,17 +1008,17 @@ export const financeApi = {
       method: 'POST',
       body,
     }),
-  /** FN-5: typed-in and salary events (auto rows are voided at their source). */
-  cancelEvent: (id: string, reason: string) =>
+  /** FN-5: typed-in and salary events (auto rows are voided at their source); the record's farm (D-j2). */
+  cancelEvent: (id: string, body: ApiBody<'/v1/finance/events/{id}/cancel', 'post'>) =>
     apiRequest(`/finance/events/${encodeURIComponent(id)}/cancel`, voidedRecordSchema, {
       method: 'POST',
-      body: { reason },
+      body,
     }),
-  /** MS §4.1 purchase void, offered from the Məsrəf rows (Q45 a). */
-  voidPurchase: (id: string, reason: string) =>
+  /** MS §4.1 purchase void, offered from the Məsrəf rows (Q45 a); the purchase's farm (D-j2). */
+  voidPurchase: (id: string, body: ApiBody<'/v1/purchases/{id}/void', 'post'>) =>
     apiRequest(`/purchases/${encodeURIComponent(id)}/void`, voidedRecordSchema, {
       method: 'POST',
-      body: { reason },
+      body,
     }),
   cancelPayment: (id: string, body: VoidRequest) =>
     apiRequest(`/payments/${encodeURIComponent(id)}/cancel`, paymentSchema, {
