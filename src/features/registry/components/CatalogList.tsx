@@ -58,7 +58,7 @@ export function CatalogList<R extends CatalogRow, F>({
 }: CatalogListProps<R, F>) {
   const { t } = useTranslation();
   const terms = termVars(useTerm());
-  const { farms } = useSelectedFarm();
+  const { farm, farms } = useSelectedFarm();
   const { sort, setSort } = useRegistrySortStore();
 
   if (query.isPending) return <ListSkeleton />;
@@ -73,7 +73,8 @@ export function CatalogList<R extends CatalogRow, F>({
   const columns = tab.columns(
     t,
     terms,
-    (farmId) => farms.find((farm) => farm.id === farmId)?.name ?? '',
+    (farmId) => farms.find((item) => item.id === farmId)?.name ?? '',
+    farm === null,
   );
   // A base unit has no status at all, a base loss reason has its switch (P:10048); the text mode reads like the
   // prototype's level-1 cell (P:9747).

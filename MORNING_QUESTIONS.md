@@ -3711,3 +3711,16 @@ pieceRowRanges`) bunu yalnız hədəf cərgəsi olmayan sətirdə təxminlə qə
   b) prototip kimi: Aqronom da görür; backend-ə istək (BR) - bu sahələr kvartal oxuyan hər rola getsin.
 - Tövsiyəm: a (Aqronom başqa yerdə də pul görmür; backend artıq belə qurub) [Ehtimal]. Default: a. Built: a (FX2).
 - Cavab:
+
+### Q609 - «Bütün bağlar»da eyni adlı günəmuzd kateqoriyaları necə ayırd edilsin
+
+- Kontekst: «Bütün bağlar» seçiləndə Günəmuzd kateqoriyaları siyahısı hər bağın öz sətirlərini verir (Q313 a, Q200 a:
+  yalnız baxış). Quba və Şamaxının ikisində də «Həmyəlidən gələnlər», «Qonaqkənddən», «Göylərdən», «Alətli işçi» var;
+  sətirdə bağ adı yox idi, detallar fərqli idi («16 qeyd · −465 ₼» və «qeyd yoxdur · 0 ₼»), hansının hansı bağ olduğu
+  görünmürdü (gate BG1b G-12). Prototip əsas kateqoriyanı bir dəfə göstərir (P:9775, P:8161-8171).
+- a) «Bütün bağlar»da adın yanında «Bağ» sütunu (telefonda kartda bağ adı), detalda «Bağ» sətri; bir bağ seçiləndə
+  sütun yoxdur; b) bağ adı kateqoriya adının altında kiçik yazı ilə; c) prototip kimi eyni adlı sətirlər birləşsin
+  (rəqəmlər bağlar üzrə cəmlənir - backend-dən cəm lazımdır).
+- Tövsiyəm: a (heyət tabı da bağ adını göstərir; Q313 a-nın bağ-bağ sətirlərini saxlayır, yeni backend sahəsi istəmir)
+  [Subyektiv]. Default: a. Built: a (BG1b G-12, 2026-12-01).
+- Cavab:

@@ -208,10 +208,12 @@ export type CatalogTab<R extends CatalogRow, F> = {
   invalidates?: readonly QueryKey[];
   /** `terms`: the selected orchard's land terms, for a text naming the land level (materials' «Səviyyə», owner Q128). */
   /** `farmName`: an orchard's name by id from the session farms (staff «Vəzifə»: the row carries only `farmId`). */
+  /** `allFarms`: «Bütün bağlar» is selected (the rows of every orchard in one list). */
   columns: (
     t: TFunction,
     terms: TermVars,
     farmName: (farmId: string) => string,
+    allFarms: boolean,
   ) => CatalogColumn<R>[];
   /**
    * Non-text columns after the text ones (varieties: «Rəng», P:9756; tasks: «Material tələbi», «Norma», P:9942-9956);

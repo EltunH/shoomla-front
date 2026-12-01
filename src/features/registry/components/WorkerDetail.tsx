@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useSelectedFarm } from '@/features/farm-scope';
 import { formatMoney } from '@/shared/lib/format';
 import type { WorkerCategoryRow } from '../types';
 import { workerKindText, workerRateText } from '../workerText';
@@ -14,9 +15,16 @@ export function WorkerDetail({ row }: { row: WorkerCategoryRow }) {
   const { t } = useTranslation();
   // The live relations are not in the backend yet (BR-30, BR-25): a row without them shows «—» (owner Q494 a).
   const { entryCount, balance } = row;
+  const { farm, farms } = useSelectedFarm();
   return (
     <>
       <dl>
+        {/* «Bütün bağlar»: the row's orchard (BG1b G-12; same-named categories of two orchards). */}
+        {farm === null && (
+          <CatalogDetailRow label={t('registry.detail.farm')}>
+            {farms.find((item) => item.id === row.farmId)?.name ?? '—'}
+          </CatalogDetailRow>
+        )}
         <CatalogDetailRow label={t('registry.catalog.workers.columns.kind')}>
           {workerKindText(row, t)}
         </CatalogDetailRow>

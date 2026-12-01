@@ -1,0 +1,4 @@
+Quba @390 headers: []
+all cards: ["Həmyəlidən gələnlər | Quba Bağı · Günəmuzd · 25 ₼/gün · 20 ₼/gün · ümumi | Aktiv","Qonaqkənddən | Quba Bağı · Günəmuzd · 25 ₼/gün · kişi qiyməti · həftə: B.e, C. | Aktiv","Göylərdən | Quba Bağı · Günəmuzd · 30 ₼/gün · kişi qiyməti · hər 5 gündən bir · 02.10.2026-dən | Aktiv","Alətli işçi | Quba Bağı · Günəmuzd · 35 ₼/gün · kişi qiyməti · ümumi | Aktiv","Yığım fəhləsi | Quba Bağı · Günəmuzd · 25 ₼/gün · 25 ₼/gün · ümumi | Deaktiv","Həmyəlidən gələnlər | Şamaxı Bağı · Günəmuzd · 25 ₼/gün · 20 ₼/gün · ümumi | Aktiv","Qonaqkənddən | Şamaxı Bağı · Günəmuzd · 25 ₼/gün · kişi qiyməti · ümumi | Aktiv","Göylərdən | Şamaxı Bağı · Günəmuzd · 30 ₼/gün · kişi qiyməti · ümumi | Aktiv","Alətli işçi | Şamaxı Bağı · Günəmuzd · 35 ₼/gün · kişi qiyməti · ümumi | Aktiv"]
+detail of the second «Həmyəlidən gələnlər»: ["Həmyəlidən gələnlər","Bağ","Şamaxı Bağı","Ödəniş tipi","Günəmuzd","Qiymət — kişi","25 ₼/gün","Qiymət — qadın"]
+no side scroll: true

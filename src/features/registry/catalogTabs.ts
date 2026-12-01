@@ -352,8 +352,18 @@ export const workersTab: CatalogTab<WorkerCategoryRow, WorkerCategoryFields> = {
   ...workersSource,
   perFarm: true,
   baseSwitch: true,
-  columns: (t: TFunction) => [
+  columns: (t: TFunction, _terms, farmName, allFarms) => [
     { id: 'name', label: t('registry.catalog.workers.columns.name'), text: (row) => row.name },
+    // «Bütün bağlar» lists each orchard's own rows (Q313 a): the orchard tells same-named ones apart (BG1b G-12).
+    ...(allFarms
+      ? [
+          {
+            id: 'farm',
+            label: t('registry.detail.farm'),
+            text: (row: WorkerCategoryRow) => farmName(row.farmId),
+          },
+        ]
+      : []),
     {
       id: 'kind',
       label: t('registry.catalog.workers.columns.kind'),

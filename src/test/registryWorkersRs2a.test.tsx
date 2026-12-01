@@ -289,7 +289,32 @@ describe('RS2a roles and «Bütün bağlar»', () => {
     expect(screen.queryByRole('button', { name: 'Yeni kateqoriya' })).toBeNull();
     expect(within(table).queryAllByRole('switch')).toHaveLength(0);
     expect(within(table).queryAllByRole('button', { name: /^Redaktə et/ })).toHaveLength(0);
-    expect(cellsOf(rowOf(table, 'Yığım fəhləsi'))[5]).toBe('deaktiv');
+    // BG1b G-12: the orchard column after the name (cell 1) tells same-named categories apart.
+    expect(cellsOf(rowOf(table, 'Yığım fəhləsi'))[6]).toBe('deaktiv');
+  });
+
+  test('BG1b G-12: «Bütün bağlar» names each row’s orchard (column, card, detail); one orchard has no such column', async () => {
+    const { table, user } = await openWorkers('sahib@shoomla.az', 'all');
+    expect(within(table).getAllByRole('columnheader')[1]?.textContent).toBe('Bağ');
+    const same = within(table)
+      .getAllByRole('row')
+      .filter((tr) => cellsOf(tr)[0] === 'Həmyəlidən gələnlər')
+      .map((tr) => cellsOf(tr)[1]);
+    expect(same.toSorted()).toEqual(['Quba Bağı', 'Şamaxı Bağı']);
+    const row = rowOf(table, 'Göylərdən');
+    const orchard = cellsOf(row)[1];
+    await user.click(within(row).getByRole('button', { name: 'Göylərdən' }));
+    const detail = await screen.findByRole('dialog', { name: 'Göylərdən' });
+    expect(detailRows(detail)).toContain(`Bağ | ${orchard}`);
+  });
+
+  test('BG1b G-12: one orchard keeps the five columns, no «Bağ» line in the detail', async () => {
+    const { table } = await openWorkers();
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((th) => th.textContent),
+    ).not.toContain('Bağ');
   });
 
   test('WL-19: phone cards: name, then type · rates · schedule; «Redaktə» on each', async () => {
