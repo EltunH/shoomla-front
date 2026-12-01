@@ -236,6 +236,9 @@ export const farmSettingsHandlers = [
     if (!user) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
     if (user.role !== 'OWNER')
       return apiError(403, 'FORBIDDEN_SCOPE', 'Settings are written by the owner');
+    // An archived farm: 422 F09-1 (the route has no `@AllowsArchivedFarm`, owner decision 6a; BG1b G-41).
+    const archived = await guard(request, ['OWNER']);
+    if (archived) return archived;
     const body = (await request.json()) as Record<string, unknown>;
     const farmId = typeof body.farmId === 'string' ? body.farmId : '';
     const current = FARM_SETTINGS[farmId];
@@ -272,6 +275,9 @@ export const farmSettingsHandlers = [
     const user = userFromRequest(request);
     if (!user) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
     if (user.role !== 'OWNER') return apiError(403, 'FORBIDDEN_SCOPE', 'Only the owner sets it');
+    // An archived farm: 422 F09-1 (BE farm-settings.controller.ts:136-138 has no `@AllowsArchivedFarm`; BG2 G-7).
+    const archived = await guard(request, ['OWNER']);
+    if (archived) return archived;
     const body = salaryStartSchema.safeParse(await request.json());
     if (!body.success) return validation('3.16.5', 'month');
     const { farmId, month } = body.data;
@@ -339,6 +345,9 @@ export const farmSettingsHandlers = [
     const user = userFromRequest(request);
     if (!user) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
     if (user.role !== 'OWNER') return apiError(403, 'FORBIDDEN_SCOPE', 'Only the owner writes it');
+    // An archived farm: 422 F09-1 (owner decision 6a).
+    const archived = await guard(request, ['OWNER']);
+    if (archived) return archived;
     const body = initialInvestmentSchema.safeParse(await request.json());
     if (!body.success) return validation('3.16.5', 'amount');
     const { farmId, updatedAt, amount } = body.data;

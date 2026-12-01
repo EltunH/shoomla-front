@@ -1,7 +1,7 @@
 import { Bell, Sprout, Trees, Wallet, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCurrentUser } from '@/features/auth';
+import { isArchived, useCurrentUser } from '@/features/auth';
 import {
   termVars,
   type FarmSettingsFull,
@@ -105,7 +105,10 @@ export function SettingsView() {
   const { role } = useCurrentUser();
   const { farm, farmId } = useSelectedFarm();
   const query = useFarmSettingsFullQuery(farmId);
-  const canWrite = canWriteSettings(useAccess());
+  const access = useAccess();
+  const canWrite = canWriteSettings(access);
+  /** An archived farm takes no settings write (owner decision 6a); the shell's farm notice says so (FX3b, BG2 G-8). */
+  const archived = isArchived(access);
 
   return (
     <>
@@ -114,7 +117,9 @@ export function SettingsView() {
         subtitle={t('registry.settings.subtitle')}
       />
       <RegistrySectionSelect segment="config" />
-      {!canWrite && <Callout className="mb-[14px]">{t('registry.settings.readOnly')}</Callout>}
+      {!canWrite && !archived && (
+        <Callout className="mb-[14px]">{t('registry.settings.readOnly')}</Callout>
+      )}
       {farmId === null ? (
         <SettingsSections data={null} canWrite={false} isOwner={false} />
       ) : query.isPending ? (
@@ -128,6 +133,7 @@ export function SettingsView() {
           farmName={farm?.name ?? ''}
           canWrite={canWrite}
           isOwner={role === 'OWNER'}
+          archived={archived}
         />
       )}
     </>
@@ -140,6 +146,7 @@ function SettingsSections({
   farmName = '',
   canWrite,
   isOwner,
+  archived = false,
 }: {
   /** null = «Bütün bağlar». */
   data: FarmSettingsFull | null;
@@ -148,6 +155,8 @@ function SettingsSections({
   canWrite: boolean;
   /** The salary start month is the Sahib's only (Regression Checklist.md:455). */
   isOwner: boolean;
+  /** The farm is archived: no salary start either (BE 422 F09-1, owner decision 6a; BG1b G-41). */
+  archived?: boolean;
 }) {
   const { t } = useTranslation();
   const terms = useTerm(farmId ?? undefined);
@@ -348,6 +357,7 @@ function SettingsSections({
           farmId={farmId}
           farmName={farmName}
           isOwner={isOwner}
+          archived={archived}
         />
         {optionRow(
           'payDay',

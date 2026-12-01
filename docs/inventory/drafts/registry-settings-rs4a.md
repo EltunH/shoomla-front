@@ -394,3 +394,14 @@ dialog's dose limit (`doseCheck` `thresholdPct`), the below-norm check (`normChe
 Differences left (live vs `rs4-proto-*`): row spacing shows «2,2» with a comma (prototype «3.8» / «2.2» as typed;
 Q359); rows are 65 / 83 high against 67 / 100 (shorter dose text, Q358); the prototype saves '' / «0» / «abc» and
 audits every blur (Q337 a, Q338 a); Enter saves (Q338 a); a failed save keeps the typed value with the error (Q360).
+
+## Gate BG1b round 1 fixes (behaviour rows, 2026-12-01)
+
+Tests `src/test/bg1bFixR1.test.tsx` (seen red before the fix); live `scripts/parity/gates/bg1b/fix-r1/settings-fix.mjs`,
+outputs `out/settings-fix-1280.txt`, `-390.txt`.
+
+| row                    | input / action                                                                                | expected (source)                                                                                                                                                                                                                                                | P:line           |
+| ---------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| S-G36 (gate BG1b G-36) | Sahib, Quba: lease «100», then the tara row typed «25» and left before the first answer lands | prototype: every blur persists, no conflict. App: the saves run one at a time and the second sends the first answer's `updatedAt` (cache written from the answer): two PATCH 200, no «Qeyd başqa istifadəçi …» error; live both 200, second token `2026-12-01T…` | P:9972-9978      |
+| S-G37 (gate BG1b G-37) | Mühasib / Menecer / Baxış on «Tənzimləmələr»                                                  | the note «Tənzimləmələri yalnız Sahib yazır. Dəyişiklik lazımdırsa Sahibə müraciət edin.» (en «Only the Owner writes the settings. …»): no promise of a path no control opens (Q578 a)                                                                           | P:285-287 banner |
+| S-G8 (gate BG2 G-8)    | Sahib (and any role) on an archived farm                                                      | only the shell's farm notice «Bu bağ arxivdədir — yalnız baxış. …»; no role note (FX3b design); inputs none                                                                                                                                                      | n-a              |

@@ -21,8 +21,8 @@ import { server } from './server';
 vi.setConfig({ testTimeout: 20_000 });
 const t = i18n.t.bind(i18n);
 const v1 = `${env.apiBaseUrl}/v1`;
-const READ_ONLY =
-  'Tənzimləmələri Sahib yazır; Sahib bu bağda sizə aça bilər. Dəyişiklik lazımdırsa Sahibə müraciət edin.';
+// BG1b G-37: nothing opens the settings to another role (Q578 a), so the note promises no such path.
+const READ_ONLY = 'Tənzimləmələri yalnız Sahib yazır. Dəyişiklik lazımdırsa Sahibə müraciət edin.';
 const SALARY_HINT = 'Maaşı və ödəniş gününü Sahib və ya Mühasib dəyişir.';
 const FORBIDDEN = 'Bu əməliyyat üçün icazəniz yoxdur.';
 

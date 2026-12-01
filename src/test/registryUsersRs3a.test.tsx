@@ -123,8 +123,9 @@ describe('RS3a header, banner, footer (I-4, I-5, I-24, Q329 a)', () => {
         '«Yeni istifadəçi» ilə yaradılır: e-poçtuna dəvət linki gedir, parolu özü təyin edir. «İşçi qeydi» sütunu ' +
         'körpüdür: login sahibi eyni zamanda İşçilər tabında qeyddirsə «qeydə bax» keçidi çıxır, deyilsə «—».',
     );
-    expect(screen.getByText(/^Rollar sabitdir/).textContent).toBe(
-      'Rollar sabitdir (altı rol); giriş nəzarətini backend icra edir. «Kassa icazəsi»: ' +
+    // G-18 (BG1b): Q352 a / Q329 a, the roles are edited per orchard now (RE, Q458 b).
+    expect(screen.getByText(/^Rol icazələri hər bağda/).textContent).toBe(
+      'Rol icazələri hər bağda ayrıca seçilir; giriş nəzarətini backend icra edir. «Kassa icazəsi»: ' +
         'hər bağ üçün ayrıca «Pul verir» / «Pul qəbul edir». İcazəsi olmayan şəxs Ödəyən / Qəbul edən siyahısında ' +
         'görünmür (Sahib həmişə icazəlidir). Burada həm də «Dövr kilidini idarə edir» həvaləsi verilir.',
     );

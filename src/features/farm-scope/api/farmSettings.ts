@@ -221,11 +221,14 @@ export function useFarmSettingsFullQuery(farmId: string | null) {
 /**
  * `PATCH /v1/farm-settings` (`UpdateFarmSettingsRequestDTO`; the owner only). A setting feeds figures all over the app
  * (terms, the complete dialog's limits, the lease banner, tara warnings, lot defaults, wage due dates), each derived by
- * the backend: every cached read is refetched after a save or a 409.
+ * the backend: every cached read is refetched after a save or a 409. Saves run one at a time and each sends the
+ * newest token the cache holds (the answer of the save before it is written there), so a second row saved before the
+ * first answer lands is no false 409 (BG1b G-36).
  */
 export function useUpdateFarmSettingsMutation() {
   const queryClient = useQueryClient();
   return useMutation({
+    scope: { id: 'farm-settings' },
     mutationFn: ({
       farmId,
       updatedAt,
@@ -235,9 +238,17 @@ export function useUpdateFarmSettingsMutation() {
       updatedAt: string;
       patch: FarmSettingsPatch;
     }) => {
-      const body: SettingsPatchBody & PendingSettings = { farmId, updatedAt, ...patch };
+      const latest = queryClient.getQueryData<FarmSettingsFull>(
+        farmSettingsKeys.full(farmId),
+      )?.updatedAt;
+      const body: SettingsPatchBody & PendingSettings = {
+        farmId,
+        updatedAt: latest ?? updatedAt,
+        ...patch,
+      };
       return apiRequest('/farm-settings', farmSettingsFullSchema, { method: 'PATCH', body });
     },
+    onSuccess: (data, { farmId }) => queryClient.setQueryData(farmSettingsKeys.full(farmId), data),
     onSettled: (_data, error) =>
       !error || (isApiError(error) && error.status === 409)
         ? queryClient.invalidateQueries()

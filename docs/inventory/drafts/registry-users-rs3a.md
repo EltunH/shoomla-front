@@ -461,3 +461,9 @@ data (mock seed).
 - The kassa effect on the payer lists of the finance forms (code P:11338-11342, P:15407-15416 only).
 - The lock delegate's own forward-only lock in the period-lock dialog (finance map, not driven here).
 - Phone 390: the switch / pencil inside the sideways-scrolling table were not clicked (only measured).
+
+## Gate BG1b round 1 fixes (behaviour rows, 2026-12-01)
+
+| row                    | input / action        | expected (source)                                                                                                                                                                                                                                           | P:line |
+| ---------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| I-G18 (gate BG1b G-18) | the users card footer | «Rol icazələri hər bağda ayrıca seçilir; giriş nəzarətini backend icra edir.» + the kassa / lock sentences unchanged (Q352 a, Q329 a; the role editor is built, Q458 b). Test `registryUsersRs3a` «banner and footer»; live `fix-r1/out/settings-fix-*.txt` | P:2719 |

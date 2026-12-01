@@ -43,12 +43,15 @@ export function SalaryStartRow({
   farmId,
   farmName,
   isOwner,
+  archived,
 }: {
   /** null = «Bütün bağlar». */
   data: FarmSettingsFull | null;
   farmId: string | null;
   farmName: string;
   isOwner: boolean;
+  /** An archived farm: the backend refuses the write (422 F09-1, owner decision 6a). */
+  archived: boolean;
 }) {
   const { t } = useTranslation();
   const mutation = useSetSalaryStartMutation();
@@ -87,6 +90,7 @@ export function SalaryStartRow({
         </>
       );
     }
+    if (archived) return <SettingText>{t('registry.settings.salaryStart.archived')}</SettingText>;
     if (!isOwner) return <SettingText>{t('registry.settings.salaryStart.ownerOnly')}</SettingText>;
     return (
       <>

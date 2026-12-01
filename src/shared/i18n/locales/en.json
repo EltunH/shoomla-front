@@ -430,7 +430,7 @@
       "primary": "New user",
       "banner": "<strong>Who signs in and what they can see</strong> — worker labour is not here (see <strong>Staff</strong> / <strong>Day-labour categories</strong>). A user who leaves is not deleted — the account is deactivated (common practice). A new user is created with «New user»: an invite link goes to the e-mail, they set the password themselves. The «Staff record» column is a bridge: when the login owner is also a record on the Staff tab, a «view record» link shows, otherwise «—».",
       "card": "Users",
-      "footer": "The roles are fixed (six roles); the backend enforces sign-in and access. «Cash permission»: «Pays out» / «Takes in» per orchard. A person without it is not shown in the Payer / Receiver lists (the Owner is always allowed). The «Manages the period lock» delegation is given here too.",
+      "footer": "Role permissions are chosen per orchard; the backend enforces sign-in and access. «Cash permission»: «Pays out» / «Takes in» per orchard. A person without it is not shown in the Payer / Receiver lists (the Owner is always allowed). The «Manages the period lock» delegation is given here too.",
       "columns": {
         "name": "Name",
         "role": "Role",
@@ -1262,7 +1262,7 @@
         "alerts": "Alert thresholds"
       },
       "allFarms": "Pick an orchard — each orchard has its own value",
-      "readOnly": "The Owner writes the settings; the Owner can open them to you on this orchard. Ask the Owner if a change is needed.",
+      "readOnly": "Only the Owner writes the settings. Ask the Owner if a change is needed.",
       "save": "Save",
       "saveField": "Save: {{label}}",
       "saved": "Saved",
@@ -1361,6 +1361,7 @@
         "set": "From {{month}} {{year}} · {{who}} · {{when}}",
         "locked": "not changeable",
         "ownerOnly": "not set — only the owner writes it",
+        "archived": "not set — an archived orchard takes no writes",
         "ask": "Confirm…",
         "future": "A month after the current one cannot be chosen.",
         "title": "Salary accounting start month",

@@ -430,7 +430,7 @@
       "primary": "Yeni istifadəçi",
       "banner": "<strong>Proqrama girənlər və görə bildikləri</strong> — işçi əməyi bura aid deyil (ona <strong>İşçilər</strong> / <strong>Günəmuzd kateqoriyaları</strong> baxır). İşdən çıxan istifadəçinin hesabı silinmir — deaktiv edilir (dünya praktikası). Yeni istifadəçi «Yeni istifadəçi» ilə yaradılır: e-poçtuna dəvət linki gedir, parolu özü təyin edir. «İşçi qeydi» sütunu körpüdür: login sahibi eyni zamanda İşçilər tabında qeyddirsə «qeydə bax» keçidi çıxır, deyilsə «—».",
       "card": "İstifadəçilər",
-      "footer": "Rollar sabitdir (altı rol); giriş nəzarətini backend icra edir. «Kassa icazəsi»: hər bağ üçün ayrıca «Pul verir» / «Pul qəbul edir». İcazəsi olmayan şəxs Ödəyən / Qəbul edən siyahısında görünmür (Sahib həmişə icazəlidir). Burada həm də «Dövr kilidini idarə edir» həvaləsi verilir.",
+      "footer": "Rol icazələri hər bağda ayrıca seçilir; giriş nəzarətini backend icra edir. «Kassa icazəsi»: hər bağ üçün ayrıca «Pul verir» / «Pul qəbul edir». İcazəsi olmayan şəxs Ödəyən / Qəbul edən siyahısında görünmür (Sahib həmişə icazəlidir). Burada həm də «Dövr kilidini idarə edir» həvaləsi verilir.",
       "columns": {
         "name": "Ad",
         "role": "Rol",
@@ -1262,7 +1262,7 @@
         "alerts": "Xəbərdarlıq hədləri"
       },
       "allFarms": "Bağ seçin — hər bağın öz dəyəri",
-      "readOnly": "Tənzimləmələri Sahib yazır; Sahib bu bağda sizə aça bilər. Dəyişiklik lazımdırsa Sahibə müraciət edin.",
+      "readOnly": "Tənzimləmələri yalnız Sahib yazır. Dəyişiklik lazımdırsa Sahibə müraciət edin.",
       "save": "Yadda saxla",
       "saveField": "Yadda saxla: {{label}}",
       "saved": "Yadda saxlanıldı",
@@ -1361,6 +1361,7 @@
         "set": "{{month}} {{year}}-dən · {{who}} · {{when}}",
         "locked": "dəyişdirilmir",
         "ownerOnly": "yazılmayıb — yalnız Sahib yazır",
+        "archived": "yazılmayıb — arxivdəki bağa yazılmır",
         "ask": "Təsdiqlə…",
         "future": "Cari aydan sonrakı ay seçilə bilməz.",
         "title": "Maaş uçotunun başlanğıc ayı",
