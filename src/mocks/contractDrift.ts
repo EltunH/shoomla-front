@@ -748,14 +748,14 @@ export const contractDrift: readonly ContractDrift[] = [
   {
     op: 'GET /v1/exports',
     kind: 'route',
-    slice: 'BW8j',
-    note: 'frontend-only JSON export; the backend serves CSV files on module routes (cmp-core #28; AN-89, AN-115, AN-144, AN-156, AN-174, AN-175): each module slice moves its own types',
+    slice: 'pending',
+    note: 'the export files the backend does not build: fin, maya, mayaiz, ziyan (its journal filters, PRODUCT / STOCKTAKE, `q`), fw, anbar and the monthly tabel sheet (BW8j9, owner Q571 b; AN-89, AN-115, AN-144, AN-164; the kvartal list moved to `GET /v1/parcels/export`): BR-09',
   },
   {
     op: 'GET /v1/exports/preview',
     kind: 'route',
-    slice: 'BW8j',
-    note: 'not in the contract (AN-115)',
+    slice: 'pending',
+    note: 'the row count of every export type, the backend CSV routes too (BW8j9, owner rule «frontend logic first», AN-115, AN-307; a refusal shows «—» and the file still downloads): BR-09',
   },
   {
     op: 'GET /v1/finance/capex-summary',

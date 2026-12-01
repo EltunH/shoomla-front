@@ -1,6 +1,7 @@
 export { apiAllPages, signalOption } from './allPages';
 export {
   apiCommand,
+  apiFile,
   apiPage,
   apiPageWith,
   apiRequest,

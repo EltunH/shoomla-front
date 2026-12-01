@@ -5,7 +5,7 @@ import { canSee } from '@/features/auth';
 import { useAccess, useTerm } from '@/features/farm-scope';
 import { saveText } from '@/shared/lib/saveText';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, Callout, Drawer, ErrorState, Field, Select, toast } from '@/shared/ui';
+import { Button, Callout, Drawer, Field, Select, toast } from '@/shared/ui';
 import {
   BUILT_EXPORTS,
   EXPORT_TYPES,
@@ -67,6 +67,10 @@ export function ExportDrawer({
     gcTime: 0,
   });
   const inFlight = useInFlight();
+  const hintOf = {
+    type: t(`exports.types.${type}`, { term }),
+    scope: farmName ? t('exports.farmScope', { farm: farmName }) : t('exports.allFarms'),
+  };
 
   const download = () =>
     exportsApi.file(type, query).then(
@@ -94,7 +98,8 @@ export function ExportDrawer({
           <Button
             size="lg"
             onClick={() => inFlight.run(download)}
-            disabled={!isBuilt || !preview.data}
+            // D-j1 (BW8j9): a refused count (the pending `/exports/preview`) does not hold the file back.
+            disabled={!isBuilt || preview.isPending}
             loading={inFlight.pending}
           >
             {t('exports.download')}
@@ -124,9 +129,6 @@ export function ExportDrawer({
             {t('exports.notBuilt', { need })}
           </Callout>
         )}
-        {isBuilt && preview.isError && (
-          <ErrorState error={preview.error} onRetry={() => void preview.refetch()} />
-        )}
         {isBuilt && preview.isPending && (
           // Gate G-7: the hint box says it is counting while the backend answers.
           // Gate R2-4: muted, not subtle, for AA contrast on the canvas.
@@ -134,14 +136,12 @@ export function ExportDrawer({
             {t('exports.counting')}
           </p>
         )}
-        {isBuilt && preview.data && (
-          // P:5735: the hint box.
+        {isBuilt && !preview.isPending && (
+          // P:5735: the hint box; a count the backend did not give is «—» (D-j1, AN-307).
           <p className="rounded-[10px] border border-border bg-canvas px-[13px] py-[10px] text-[12px] leading-[1.55] text-ink-3">
-            {t('exports.hint', {
-              type: t(`exports.types.${type}`, { term }),
-              scope: farmName ? t('exports.farmScope', { farm: farmName }) : t('exports.allFarms'),
-              count: preview.data.rowCount,
-            })}
+            {preview.data
+              ? t('exports.hint', { ...hintOf, count: preview.data.rowCount })
+              : t('exports.hintUnknown', hintOf)}
           </p>
         )}
         <p className="text-badge leading-normal text-subtle">{t('exports.note')}</p>

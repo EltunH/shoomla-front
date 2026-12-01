@@ -1,4 +1,5 @@
-import { http } from 'msw';
+import { http, HttpResponse } from 'msw';
+import type { ModuleId } from '@/shared/config/routes';
 import { todayIso } from '@/features/plantings';
 import { formatDate } from '@/shared/lib/format';
 import { env } from '@/shared/config/env';
@@ -32,13 +33,12 @@ const v1 = `${env.apiBaseUrl}/v1`;
  * caller's level of that module decides, and a money file needs «Pul məbləğlərini görür» (R-63; group RE5). An unknown
  * type reads as a finance one.
  */
+const readersOf = (module: ModuleId) =>
+  roleSchema.options.filter((role) => defaultLevel(role, module) !== 'none');
 const exportOf = (request: Request) => {
   const item = EXPORT_TYPES.find((type) => type.type === params(request).get('type'));
   const module = item?.module ?? 'finance';
-  return {
-    roles: roleSchema.options.filter((role) => defaultLevel(role, module) !== 'none'),
-    options: { module, money: item?.money ?? true },
-  };
+  return { roles: readersOf(module), options: { module, money: item?.money ?? true } };
 };
 const guardExport = (request: Request) => {
   const { roles, options } = exportOf(request);
@@ -147,7 +147,24 @@ function rowsOf(request: Request) {
   };
 }
 
+// Listed before the land handlers (`mocks/handlers.ts`), so «export» is not read as a parcel id.
 export const exportHandlers = [
+  // BW8j9: the backend's kvartal CSV `GET /v1/parcels/export?farmId` (LAND EXPORT): `text/csv` outside the envelope, the
+  // name in `Content-Disposition`. Rows and name as the frontend file had them (owner Q132 b: the orchard's term, asked of
+  // the backend in BR-09); «Baxır» includes export (Müzakirə 1f), so every Bağlar reader gets it.
+  http.get(`${v1}/parcels/export`, async ({ request }) => {
+    const denied = await guard(request, readersOf('orchards'), { module: 'orchards' });
+    if (denied) return denied;
+    const scoped = heldFarmsOf(request);
+    if (!scoped) return outOfScope();
+    const { name, rows } = kvartalCsv(scoped, askedFarmId(request) !== null, seesMoney(request));
+    return new HttpResponse(csvText(rows), {
+      headers: {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': `attachment; filename="agri-${name}-${todayIso()}.csv"`,
+      },
+    });
+  }),
   http.get(`${v1}/exports/preview`, async ({ request }) => {
     const denied = await guardExport(request);
     if (denied) return denied;

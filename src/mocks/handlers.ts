@@ -29,6 +29,8 @@ export const handlers = [
   contractGuard,
   ...authHandlers,
   ...farmSettingsHandlers,
+  // Before the land handlers: `GET /v1/parcels/export` (BW8j9) is not a parcel id.
+  ...exportHandlers,
   ...landHandlers,
   ...irrigationHandlers,
   ...tenureHandlers,
@@ -49,5 +51,4 @@ export const handlers = [
   ...materialsHandlers,
   ...taraHandlers,
   ...financeHandlers,
-  ...exportHandlers,
 ];

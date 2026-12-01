@@ -5456,6 +5456,7 @@
     },
     "hint_one": "{{type}} — {{scope}} · {{count}} row. «Export» downloads the file.",
     "hint_other": "{{type}} — {{scope}} · {{count}} rows. «Export» downloads the file.",
+    "hintUnknown": "{{type}} — {{scope}} · — rows. «Export» downloads the file.",
     "farmScope": "{{farm}} (orchard selected above)",
     "allFarms": "all orchards",
     "note": "The file is CSV UTF-8 (BOM) — Excel opens it directly. Native .xlsx generation is a backend stage.",

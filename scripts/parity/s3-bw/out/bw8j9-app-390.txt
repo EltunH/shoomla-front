@@ -1,0 +1,264 @@
+==== sahib@shoomla.az @ 390
+-- Maliyyə
+drawer: {"types":["ziyan","fin","fw","maya","mayaiz","audit","anbar","cilame","kvartal","tabel"],"selected":"fin","hint":"Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa) — Quba Bağı (yuxarıda seçilmiş bağ) · 45 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-maliyye-2026-12-01.csv","first":"BOM+\"Sənəd\";\"Növ\";\"Tarix\";\"Bağ\";\"Kateqoriya/Məhsul\";\"Tərəf\";\"Məbləğ (₼)\";\"Ödəniş\";\"Status\";\"Qeyd\"","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&type=fin","/v1/exports?farmId=f1&type=fin"]
+undeclared: []
+bad: []
+overflow: false
+-- Ziyan CSV
+drawer: {"types":["ziyan","fin","fw","maya","mayaiz","audit","anbar","cilame","kvartal","tabel"],"selected":"ziyan","hint":"Ziyan jurnalı (filtrə tabe) — Quba Bağı (yuxarıda seçilmiş bağ) · 3 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-ziyan-2026-12-01.csv","first":"BOM+\"Tarix\";\"Kateqoriya\";\"Nə itib\";\"Təsvir\";\"Miqdar\";\"Dəyər (₼)\";\"Səbəb\";\"Yazan\";\"Mənbə\"","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&type=ziyan","/v1/exports?farmId=f1&type=ziyan"]
+undeclared: []
+bad: []
+overflow: false
+-- Sahə işləri jurnal
+drawer: {"types":["ziyan","fin","fw","maya","mayaiz","audit","anbar","cilame","kvartal","tabel"],"selected":"fw","hint":"Sahə işləri jurnalı — Quba Bağı (yuxarıda seçilmiş bağ) · 26 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-sahe-isleri-2026-12-01.csv","first":"BOM+\"Sənəd\";\"Tarix\";\"Bağ\";\"Kvartal\";\"İş\";\"Plan\";\"Fakt\";\"Status\";\"Briqada\"","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&type=fw","/v1/exports?farmId=f1&type=fw"]
+undeclared: []
+bad: []
+overflow: false
+-- Sahə işləri tabel
+drawer: {"types":["ziyan","fin","fw","maya","mayaiz","audit","anbar","cilame","kvartal","tabel"],"selected":"tabel","hint":"Davamiyyət tabeli (seçilmiş ay) — Quba Bağı (yuxarıda seçilmiş bağ) · 8 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-davamiyyet-tabeli-2026-12-01.csv","first":"BOM+\"Tarix\";\"Bağ\";\"Növ\";\"Ad / kateqoriya\";\"Cins\";\"Say\";\"Status\";\"Yazan\";\"Qeyd\"","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&month=2026-12&type=tabel","/v1/exports?farmId=f1&month=2026-12&type=tabel"]
+undeclared: []
+bad: []
+overflow: false
+-- Bağlar & Torpaq
+drawer: {"types":["ziyan","fin","fw","maya","mayaiz","audit","anbar","cilame","kvartal","tabel"],"selected":"kvartal","hint":"Kvartal siyahısı (sahə, ağac, sort, torpaq sahibi, icarə) — Quba Bağı (yuxarıda seçilmiş bağ) · 4 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-kvartal-siyahisi-2026-12-01.csv","first":"BOM+\"Bağ\";\"Kvartal\";\"Məhsul\";\"Sahə (ha)\";\"Cərgə\";\"Ağac (əkilmiş)\";\"Tutum (ağac)\";\"Sortlar\";\"Suvarma\";\"İstifadə\";\"Torpaq sahibi\";\"Müqavilə sahəsi (ha)\";\"İcarə haqqı ","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&type=kvartal","/v1/parcels/export?farmId=f1"]
+undeclared: []
+bad: []
+overflow: false
+-- Anbar
+drawer: {"types":["ziyan","fin","fw","maya","mayaiz","audit","anbar","cilame","kvartal","tabel"],"selected":"anbar","hint":"Anbar balansı (materiallar + istinad bayrağı) — Quba Bağı (yuxarıda seçilmiş bağ) · 20 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-anbar-2026-12-01.csv","first":"BOM+\"Material\";\"Vəziyyət\";\"Bağ\";\"Yer\";\"Miqdar\";\"Vahid\";\"Qiymət (₼/vahid)\";\"Silinmiş cərgəyə istinad\"","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&type=anbar","/v1/exports?farmId=f1&type=anbar"]
+undeclared: []
+bad: []
+overflow: false
+-- Reyestr müştərilər
+direct: {"name":"agri-reyestr-customers-2026-12-01.csv","first":"BOM+\"Ad\";\"Növ\";\"Telefon\";\"Ünvan\";\"VÖEN\";\"Qeyd\";\"Mənbə\";\"Status\"","crlf":true}
+reads: ["/v1/parties/export?farmId=f1&type=CUSTOMER"]
+undeclared: []
+bad: []
+overflow: false
+-- Bütün bağlar kvartal
+drawer: {"types":["ziyan","fin","fw","maya","mayaiz","audit","anbar","cilame","kvartal","tabel"],"selected":"kvartal","hint":"Kvartal siyahısı (sahə, ağac, sort, torpaq sahibi, icarə) — bütün bağlar · 8 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-kvartal-siyahisi-2026-12-01.csv","first":"BOM+\"Bağ\";\"Kvartal\";\"Məhsul\";\"Sahə (ha)\";\"Cərgə\";\"Ağac (əkilmiş)\";\"Tutum (ağac)\";\"Sortlar\";\"Suvarma\";\"İstifadə\";\"Torpaq sahibi\";\"Müqavilə sahəsi (ha)\";\"İcarə haqqı ","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=all&type=kvartal","/v1/parcels/export?farmId=all"]
+undeclared: []
+bad: []
+overflow: false
+==== baxis@shoomla.az @ 390
+-- Maliyyə
+drawer: {"types":["ziyan","fin","fw","maya","mayaiz","audit","anbar","cilame","kvartal","tabel"],"selected":"fin","hint":"Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa) — Quba Bağı (yuxarıda seçilmiş bağ) · 45 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-maliyye-2026-12-01.csv","first":"BOM+\"Sənəd\";\"Növ\";\"Tarix\";\"Bağ\";\"Kateqoriya/Məhsul\";\"Tərəf\";\"Məbləğ (₼)\";\"Ödəniş\";\"Status\";\"Qeyd\"","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&type=fin","/v1/exports?farmId=f1&type=fin"]
+undeclared: []
+bad: []
+overflow: false
+-- Ziyan CSV
+drawer: {"types":["ziyan","fin","fw","maya","mayaiz","audit","anbar","cilame","kvartal","tabel"],"selected":"ziyan","hint":"Ziyan jurnalı (filtrə tabe) — Quba Bağı (yuxarıda seçilmiş bağ) · 3 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-ziyan-2026-12-01.csv","first":"BOM+\"Tarix\";\"Kateqoriya\";\"Nə itib\";\"Təsvir\";\"Miqdar\";\"Dəyər (₼)\";\"Səbəb\";\"Yazan\";\"Mənbə\"","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&type=ziyan","/v1/exports?farmId=f1&type=ziyan"]
+undeclared: []
+bad: []
+overflow: false
+-- Sahə işləri jurnal
+drawer: {"types":["ziyan","fin","fw","maya","mayaiz","audit","anbar","cilame","kvartal","tabel"],"selected":"fw","hint":"Sahə işləri jurnalı — Quba Bağı (yuxarıda seçilmiş bağ) · 26 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-sahe-isleri-2026-12-01.csv","first":"BOM+\"Sənəd\";\"Tarix\";\"Bağ\";\"Kvartal\";\"İş\";\"Plan\";\"Fakt\";\"Status\";\"Briqada\"","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&type=fw","/v1/exports?farmId=f1&type=fw"]
+undeclared: []
+bad: []
+overflow: false
+-- Sahə işləri tabel
+drawer: {"types":["ziyan","fin","fw","maya","mayaiz","audit","anbar","cilame","kvartal","tabel"],"selected":"tabel","hint":"Davamiyyət tabeli (seçilmiş ay) — Quba Bağı (yuxarıda seçilmiş bağ) · 8 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-davamiyyet-tabeli-2026-12-01.csv","first":"BOM+\"Tarix\";\"Bağ\";\"Növ\";\"Ad / kateqoriya\";\"Cins\";\"Say\";\"Status\";\"Yazan\";\"Qeyd\"","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&month=2026-12&type=tabel","/v1/exports?farmId=f1&month=2026-12&type=tabel"]
+undeclared: []
+bad: []
+overflow: false
+-- Bağlar & Torpaq
+drawer: {"types":["ziyan","fin","fw","maya","mayaiz","audit","anbar","cilame","kvartal","tabel"],"selected":"kvartal","hint":"Kvartal siyahısı (sahə, ağac, sort, torpaq sahibi, icarə) — Quba Bağı (yuxarıda seçilmiş bağ) · 4 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-kvartal-siyahisi-2026-12-01.csv","first":"BOM+\"Bağ\";\"Kvartal\";\"Məhsul\";\"Sahə (ha)\";\"Cərgə\";\"Ağac (əkilmiş)\";\"Tutum (ağac)\";\"Sortlar\";\"Suvarma\";\"İstifadə\";\"Torpaq sahibi\";\"Müqavilə sahəsi (ha)\";\"İcarə haqqı ","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&type=kvartal","/v1/parcels/export?farmId=f1"]
+undeclared: []
+bad: []
+overflow: false
+-- Anbar
+drawer: {"types":["ziyan","fin","fw","maya","mayaiz","audit","anbar","cilame","kvartal","tabel"],"selected":"anbar","hint":"Anbar balansı (materiallar + istinad bayrağı) — Quba Bağı (yuxarıda seçilmiş bağ) · 20 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-anbar-2026-12-01.csv","first":"BOM+\"Material\";\"Vəziyyət\";\"Bağ\";\"Yer\";\"Miqdar\";\"Vahid\";\"Qiymət (₼/vahid)\";\"Silinmiş cərgəyə istinad\"","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&type=anbar","/v1/exports?farmId=f1&type=anbar"]
+undeclared: []
+bad: []
+overflow: false
+-- Reyestr müştərilər
+direct: {"name":"agri-reyestr-customers-2026-12-01.csv","first":"BOM+\"Ad\";\"Növ\";\"Telefon\";\"Ünvan\";\"VÖEN\";\"Qeyd\";\"Mənbə\";\"Status\"","crlf":true}
+reads: ["/v1/parties/export?farmId=f1&type=CUSTOMER"]
+undeclared: []
+bad: []
+overflow: false
+==== muhasib@shoomla.az @ 390
+-- Maliyyə
+drawer: {"types":["ziyan","fin","maya","mayaiz","audit","anbar","kvartal"],"selected":"fin","hint":"Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa) — Quba Bağı (yuxarıda seçilmiş bağ) · 45 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-maliyye-2026-12-01.csv","first":"BOM+\"Sənəd\";\"Növ\";\"Tarix\";\"Bağ\";\"Kateqoriya/Məhsul\";\"Tərəf\";\"Məbləğ (₼)\";\"Ödəniş\";\"Status\";\"Qeyd\"","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&type=fin","/v1/exports?farmId=f1&type=fin"]
+undeclared: []
+bad: []
+overflow: false
+-- Ziyan CSV
+drawer: {"types":["ziyan","fin","maya","mayaiz","audit","anbar","kvartal"],"selected":"ziyan","hint":"Ziyan jurnalı (filtrə tabe) — Quba Bağı (yuxarıda seçilmiş bağ) · 3 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-ziyan-2026-12-01.csv","first":"BOM+\"Tarix\";\"Kateqoriya\";\"Nə itib\";\"Təsvir\";\"Miqdar\";\"Dəyər (₼)\";\"Səbəb\";\"Yazan\";\"Mənbə\"","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&type=ziyan","/v1/exports?farmId=f1&type=ziyan"]
+undeclared: []
+bad: []
+overflow: false
+-- Sahə işləri jurnal
+button: {"at":"/","button":"none (module not read)"}
+reads: []
+undeclared: []
+bad: []
+overflow: false
+-- Sahə işləri tabel
+button: {"at":"/","button":"none (module not read)"}
+reads: []
+undeclared: []
+bad: []
+overflow: false
+-- Bağlar & Torpaq
+drawer: {"types":["ziyan","fin","maya","mayaiz","audit","anbar","kvartal"],"selected":"kvartal","hint":"Kvartal siyahısı (sahə, ağac, sort, torpaq sahibi, icarə) — Quba Bağı (yuxarıda seçilmiş bağ) · 4 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-kvartal-siyahisi-2026-12-01.csv","first":"BOM+\"Bağ\";\"Kvartal\";\"Məhsul\";\"Sahə (ha)\";\"Cərgə\";\"Ağac (əkilmiş)\";\"Tutum (ağac)\";\"Sortlar\";\"Suvarma\";\"İstifadə\";\"Torpaq sahibi\";\"Müqavilə sahəsi (ha)\";\"İcarə haqqı ","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&type=kvartal","/v1/parcels/export?farmId=f1"]
+undeclared: []
+bad: []
+overflow: false
+-- Anbar
+drawer: {"types":["ziyan","fin","maya","mayaiz","audit","anbar","kvartal"],"selected":"anbar","hint":"Anbar balansı (materiallar + istinad bayrağı) — Quba Bağı (yuxarıda seçilmiş bağ) · 20 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-anbar-2026-12-01.csv","first":"BOM+\"Material\";\"Vəziyyət\";\"Bağ\";\"Yer\";\"Miqdar\";\"Vahid\";\"Qiymət (₼/vahid)\";\"Silinmiş cərgəyə istinad\"","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&type=anbar","/v1/exports?farmId=f1&type=anbar"]
+undeclared: []
+bad: []
+overflow: false
+-- Reyestr müştərilər
+direct: {"name":"agri-reyestr-customers-2026-12-01.csv","first":"BOM+\"Ad\";\"Növ\";\"Telefon\";\"Ünvan\";\"VÖEN\";\"Qeyd\";\"Mənbə\";\"Status\"","crlf":true}
+reads: ["/v1/parties/export?farmId=f1&type=CUSTOMER"]
+undeclared: []
+bad: []
+overflow: false
+==== menecer@shoomla.az @ 390
+-- Maliyyə
+drawer: {"types":["ziyan","fin","fw","maya","mayaiz","audit","anbar","cilame","kvartal","tabel"],"selected":"fin","hint":"Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa) — Quba Bağı (yuxarıda seçilmiş bağ) · 45 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-maliyye-2026-12-01.csv","first":"BOM+\"Sənəd\";\"Növ\";\"Tarix\";\"Bağ\";\"Kateqoriya/Məhsul\";\"Tərəf\";\"Məbləğ (₼)\";\"Ödəniş\";\"Status\";\"Qeyd\"","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&type=fin","/v1/exports?farmId=f1&type=fin"]
+undeclared: []
+bad: []
+overflow: false
+-- Ziyan CSV
+drawer: {"types":["ziyan","fin","fw","maya","mayaiz","audit","anbar","cilame","kvartal","tabel"],"selected":"ziyan","hint":"Ziyan jurnalı (filtrə tabe) — Quba Bağı (yuxarıda seçilmiş bağ) · 3 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-ziyan-2026-12-01.csv","first":"BOM+\"Tarix\";\"Kateqoriya\";\"Nə itib\";\"Təsvir\";\"Miqdar\";\"Dəyər (₼)\";\"Səbəb\";\"Yazan\";\"Mənbə\"","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&type=ziyan","/v1/exports?farmId=f1&type=ziyan"]
+undeclared: []
+bad: []
+overflow: false
+-- Sahə işləri jurnal
+drawer: {"types":["ziyan","fin","fw","maya","mayaiz","audit","anbar","cilame","kvartal","tabel"],"selected":"fw","hint":"Sahə işləri jurnalı — Quba Bağı (yuxarıda seçilmiş bağ) · 26 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-sahe-isleri-2026-12-01.csv","first":"BOM+\"Sənəd\";\"Tarix\";\"Bağ\";\"Kvartal\";\"İş\";\"Plan\";\"Fakt\";\"Status\";\"Briqada\"","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&type=fw","/v1/exports?farmId=f1&type=fw"]
+undeclared: []
+bad: []
+overflow: false
+-- Sahə işləri tabel
+drawer: {"types":["ziyan","fin","fw","maya","mayaiz","audit","anbar","cilame","kvartal","tabel"],"selected":"tabel","hint":"Davamiyyət tabeli (seçilmiş ay) — Quba Bağı (yuxarıda seçilmiş bağ) · 8 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-davamiyyet-tabeli-2026-12-01.csv","first":"BOM+\"Tarix\";\"Bağ\";\"Növ\";\"Ad / kateqoriya\";\"Cins\";\"Say\";\"Status\";\"Yazan\";\"Qeyd\"","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&month=2026-12&type=tabel","/v1/exports?farmId=f1&month=2026-12&type=tabel"]
+undeclared: []
+bad: []
+overflow: false
+-- Bağlar & Torpaq
+drawer: {"types":["ziyan","fin","fw","maya","mayaiz","audit","anbar","cilame","kvartal","tabel"],"selected":"kvartal","hint":"Kvartal siyahısı (sahə, ağac, sort, torpaq sahibi, icarə) — Quba Bağı (yuxarıda seçilmiş bağ) · 4 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-kvartal-siyahisi-2026-12-01.csv","first":"BOM+\"Bağ\";\"Kvartal\";\"Məhsul\";\"Sahə (ha)\";\"Cərgə\";\"Ağac (əkilmiş)\";\"Tutum (ağac)\";\"Sortlar\";\"Suvarma\";\"İstifadə\";\"Torpaq sahibi\";\"Müqavilə sahəsi (ha)\";\"İcarə haqqı ","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&type=kvartal","/v1/parcels/export?farmId=f1"]
+undeclared: []
+bad: []
+overflow: false
+-- Anbar
+drawer: {"types":["ziyan","fin","fw","maya","mayaiz","audit","anbar","cilame","kvartal","tabel"],"selected":"anbar","hint":"Anbar balansı (materiallar + istinad bayrağı) — Quba Bağı (yuxarıda seçilmiş bağ) · 20 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-anbar-2026-12-01.csv","first":"BOM+\"Material\";\"Vəziyyət\";\"Bağ\";\"Yer\";\"Miqdar\";\"Vahid\";\"Qiymət (₼/vahid)\";\"Silinmiş cərgəyə istinad\"","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&type=anbar","/v1/exports?farmId=f1&type=anbar"]
+undeclared: []
+bad: []
+overflow: false
+-- Reyestr müştərilər
+direct: {"name":"agri-reyestr-customers-2026-12-01.csv","first":"BOM+\"Ad\";\"Növ\";\"Telefon\";\"Ünvan\";\"VÖEN\";\"Qeyd\";\"Mənbə\";\"Status\"","crlf":true}
+reads: ["/v1/parties/export?farmId=f1&type=CUSTOMER"]
+undeclared: []
+bad: []
+overflow: false
+==== aqronom@shoomla.az @ 390
+-- Maliyyə
+button: {"at":"/orchards","button":"none (module not read)"}
+reads: []
+undeclared: []
+bad: []
+overflow: false
+-- Ziyan CSV
+button: {"at":"/orchards","button":"none (module not read)"}
+reads: []
+undeclared: []
+bad: []
+overflow: false
+-- Sahə işləri jurnal
+drawer: {"types":["fw","cilame","kvartal","tabel"],"selected":"fw","hint":"Sahə işləri jurnalı — Quba Bağı (yuxarıda seçilmiş bağ) · 26 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-sahe-isleri-2026-12-01.csv","first":"BOM+\"Sənəd\";\"Tarix\";\"Bağ\";\"Kvartal\";\"İş\";\"Plan\";\"Fakt\";\"Status\";\"Briqada\"","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&type=fw","/v1/exports?farmId=f1&type=fw"]
+undeclared: []
+bad: []
+overflow: false
+-- Sahə işləri tabel
+drawer: {"types":["fw","cilame","kvartal","tabel"],"selected":"tabel","hint":"Davamiyyət tabeli (seçilmiş ay) — Quba Bağı (yuxarıda seçilmiş bağ) · 8 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-davamiyyet-tabeli-2026-12-01.csv","first":"BOM+\"Tarix\";\"Bağ\";\"Növ\";\"Ad / kateqoriya\";\"Cins\";\"Say\";\"Status\";\"Yazan\";\"Qeyd\"","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&month=2026-12&type=tabel","/v1/exports?farmId=f1&month=2026-12&type=tabel"]
+undeclared: []
+bad: []
+overflow: false
+-- Bağlar & Torpaq
+drawer: {"types":["fw","cilame","kvartal","tabel"],"selected":"kvartal","hint":"Kvartal siyahısı (sahə, ağac, sort, torpaq sahibi, icarə) — Quba Bağı (yuxarıda seçilmiş bağ) · 4 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-kvartal-siyahisi-2026-12-01.csv","first":"BOM+\"Bağ\";\"Kvartal\";\"Məhsul\";\"Sahə (ha)\";\"Cərgə\";\"Ağac (əkilmiş)\";\"Tutum (ağac)\";\"Sortlar\";\"Suvarma\";\"İstifadə\";\"Torpaq sahibi\";\"Müqavilə sahəsi (ha)\";\"Status\"","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&type=kvartal","/v1/parcels/export?farmId=f1"]
+undeclared: []
+bad: []
+overflow: false
+-- Anbar
+button: {"at":"/orchards","button":"none (module not read)"}
+reads: []
+undeclared: []
+bad: []
+overflow: false
+-- Reyestr müştərilər
+button: {"at":"/orchards","button":"none (module not read)"}
+reads: []
+undeclared: []
+bad: []
+overflow: false
+==== operator@shoomla.az @ 390
+-- Maliyyə
+button: {"at":"/field-work","button":"none (module not read)"}
+reads: []
+undeclared: []
+bad: []
+overflow: false
+-- Ziyan CSV
+button: {"at":"/field-work","button":"none (module not read)"}
+reads: []
+undeclared: []
+bad: []
+overflow: false
+-- Sahə işləri jurnal
+drawer: {"types":["fw","anbar","cilame","tabel"],"selected":"fw","hint":"Sahə işləri jurnalı — Quba Bağı (yuxarıda seçilmiş bağ) · 26 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-sahe-isleri-2026-12-01.csv","first":"BOM+\"Sənəd\";\"Tarix\";\"Bağ\";\"Kvartal\";\"İş\";\"Plan\";\"Fakt\";\"Status\";\"Briqada\"","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&type=fw","/v1/exports?farmId=f1&type=fw"]
+undeclared: []
+bad: []
+overflow: false
+-- Sahə işləri tabel
+drawer: {"types":["fw","anbar","cilame","tabel"],"selected":"tabel","hint":"Davamiyyət tabeli (seçilmiş ay) — Quba Bağı (yuxarıda seçilmiş bağ) · 8 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-davamiyyet-tabeli-2026-12-01.csv","first":"BOM+\"Tarix\";\"Bağ\";\"Növ\";\"Ad / kateqoriya\";\"Cins\";\"Say\";\"Status\";\"Yazan\";\"Qeyd\"","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&month=2026-12&type=tabel","/v1/exports?farmId=f1&month=2026-12&type=tabel"]
+undeclared: []
+bad: []
+overflow: false
+-- Bağlar & Torpaq
+button: {"at":"/field-work","button":"none (module not read)"}
+reads: []
+undeclared: []
+bad: []
+overflow: false
+-- Anbar
+drawer: {"types":["fw","anbar","cilame","tabel"],"selected":"anbar","hint":"Anbar balansı (materiallar + istinad bayrağı) — Quba Bağı (yuxarıda seçilmiş bağ) · 20 sətir. «İxrac et» faylı yükləyir.","file":{"name":"agri-anbar-2026-12-01.csv","first":"BOM+\"Material\";\"Vəziyyət\";\"Bağ\";\"Yer\";\"Miqdar\";\"Vahid\";\"Silinmiş cərgəyə istinad\"","crlf":true},"open":false}
+reads: ["/v1/exports/preview?farmId=f1&type=anbar","/v1/exports?farmId=f1&type=anbar"]
+undeclared: []
+bad: ["console: Failed to load resource: the server responded with a status of 403 (Forbidden)","403 GET /v1/materials/catalog?farmId=f1&page=1&limit=100 {\"error\":{\"code\":\"FORBIDDEN_SCOPE\",\"message\":\"Not allowed on this farm\",\"requestId\":\"mock-283676a9-9d5f-490a-b806-5457b4e099ef\"}}"]
+overflow: false
+-- Reyestr müştərilər
+button: {"at":"/field-work","button":"none (module not read)"}
+reads: []
+undeclared: []
+bad: []
+overflow: false

@@ -235,7 +235,8 @@ test('B-10, B-11, I-13, I-15: Aqronom gets 13 columns without the fee; Mühasib 
 });
 
 test('B-15: a double click on «İxrac et» asks for one file', async () => {
-  const files = recordRequests('GET', /\/exports$/);
+  // BW8j9: the kvartal file is the backend's CSV route.
+  const files = recordRequests('GET', /\/parcels\/export$/);
   const view = await openLand();
   const drawer = await openExport(view);
   await drawer.findByText(/ · \d+ sətir\./);

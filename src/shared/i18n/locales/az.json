@@ -5456,6 +5456,7 @@
     },
     "hint_one": "{{type}} — {{scope}} · {{count}} sətir. «İxrac et» faylı yükləyir.",
     "hint_other": "{{type}} — {{scope}} · {{count}} sətir. «İxrac et» faylı yükləyir.",
+    "hintUnknown": "{{type}} — {{scope}} · — sətir. «İxrac et» faylı yükləyir.",
     "farmScope": "{{farm}} (yuxarıda seçilmiş bağ)",
     "allFarms": "bütün bağlar",
     "note": "Fayl CSV UTF-8 (BOM) formatındadır — Excel birbaşa açır. Native .xlsx generasiyası backend mərhələsindədir.",

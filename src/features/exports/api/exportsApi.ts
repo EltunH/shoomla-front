@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { apiRequest } from '@/shared/api';
+import { ALL_FARMS_ID, apiFile, apiRequest, type ApiQuery } from '@/shared/api';
 import type { ModuleId } from '@/shared/config/routes';
 
 /**
@@ -49,13 +49,29 @@ export const exportKeys = {
   preview: (type: ExportType, query: ExportQuery) => ['exports', 'preview', type, query] as const,
 };
 
-/** AN-115 (inferred paths): the row count for the hint and the file itself, both built by the backend. */
+/**
+ * The row count for the hint and the file itself, both built by the backend. The kvartal list is the backend's CSV
+ * `GET /v1/parcels/export?farmId` (BW8j9); every other type, and every count, stays on the frontend routes
+ * `/exports?type=` (AN-115, pending BR-09; the tabel sheet owner Q571 b, the count owner rule «frontend logic first»).
+ */
 export const exportsApi = {
   preview: (type: ExportType, query: ExportQuery, signal?: AbortSignal) =>
     apiRequest('/exports/preview', previewSchema, {
       query: { type, ...query },
       ...(signal ? { signal } : {}),
     }),
-  file: (type: ExportType, query: ExportQuery) =>
-    apiRequest('/exports', fileSchema, { query: { type, ...query } }),
+  file: async (
+    type: ExportType,
+    query: ExportQuery,
+  ): Promise<{ fileName: string; content: string | ArrayBuffer }> => {
+    if (type !== 'kvartal')
+      return apiRequest('/exports', fileSchema, { query: { type, ...query } });
+    const file = await apiFile('/parcels/export', {
+      query: { farmId: query.farmId ?? ALL_FARMS_ID } satisfies ApiQuery<
+        '/v1/parcels/export',
+        'get'
+      >,
+    });
+    return { fileName: file.fileName ?? `${type}.csv`, content: file.content };
+  },
 };

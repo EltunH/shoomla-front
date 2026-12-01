@@ -114,7 +114,8 @@ async function toApiError(response: Response): Promise<ApiError> {
   });
 }
 
-async function request(path: string, options: RequestOptions): Promise<unknown> {
+/** The answer of a call: the bearer, one refresh-and-retry on 401, a refusal thrown as `ApiError` (error envelope). */
+async function respond(path: string, options: RequestOptions): Promise<Response> {
   const sentUnder = authHooks?.getSessionId();
   let response = await send(path, options);
 
@@ -132,7 +133,30 @@ async function request(path: string, options: RequestOptions): Promise<unknown> 
   }
 
   if (!response.ok) throw await toApiError(response);
-  return readJson(response);
+  return response;
+}
+
+async function request(path: string, options: RequestOptions): Promise<unknown> {
+  return readJson(await respond(path, options));
+}
+
+/** `attachment; filename="shoomla-kvartallar-2026-12-01.csv"` → the name (the backend's CORS exposes the header). */
+const fileNameOf = (disposition: string | null) =>
+  /filename="([^"]+)"/.exec(disposition ?? '')?.[1] ?? null;
+
+/**
+ * A file endpoint (`text/csv` outside the envelope, cmp-core #28): the bytes as sent (a BOM kept: `text()` would drop
+ * it) and the `Content-Disposition` file name, null when the answer names none.
+ */
+export async function apiFile(
+  path: string,
+  options: RequestOptions = {},
+): Promise<{ fileName: string | null; content: ArrayBuffer }> {
+  const response = await respond(path, options);
+  return {
+    fileName: fileNameOf(response.headers.get('Content-Disposition')),
+    content: await response.arrayBuffer(),
+  };
 }
 
 function parseOrThrow<T>(schema: z.ZodType<T>, payload: unknown, path: string): T {
