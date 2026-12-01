@@ -1,0 +1,19 @@
+== width 1280 ==
+empty Yaz disabled: true
+amount 0 Yaz disabled: true
+amount 0 lines: ["Məbləğ (₼) *","Məbləğ 0-dan böyük olmalıdır"]
+C2-13 toasts: ["✓ İlkin qalıq yazıldı — yalnız tərəfin balansına ×"]
+C2-13 POSTs: ["POST /v1/finance/opening-balances body={\"farmId\":\"f1\",\"partyId\":\"pty-c-02\",\"direction\":\"RECEIVABLE\",\"amount\":50000,\"businessDate\":\"2026-12-01\",\"clientUuid\":\"9482da8c-a9d3-4e76-88e8-2970ce90b1fc\"}"]
+C2-13 dialog: ["İlkin borc qalığı — Quba Bağı","Sistemdən əvvəlki borc. Kassa, gəlir, xərc və maya DƏYİŞMİR — yalnız tərəfin balansı. Sonra borc ödənəndə «Ödəniş al» kassanı artırır, «Ödə» azaldır.","İstiqamət","Bizə borcludur","Biz borcluyuq","Müştəri *","— seçin","Aaf Meyvə MMC","Araz Market ASC","Bakı Marketləri ASC","Məbləğ (₼) *","Tarix *","Qeyd","Tərəfi seçin","Bağla","Yaz","BU BAĞIN İLKİN QALIQLARI","Aaf Meyvə MMC","bizə borcludur · 01.12.2026","500 ₼","Ləğv"]
+second Yaz disabled: true
+second Yaz click: "blocked"
+C2-14 dialog: ["İlkin borc qalığı — Quba Bağı","Sistemdən əvvəlki borc. Kassa, gəlir, xərc və maya DƏYİŞMİR — yalnız tərəfin balansı. Sonra borc ödənəndə «Ödəniş al» kassanı artırır, «Ödə» azaldır.","İstiqamət","Bizə borcludur","Biz borcluyuq","Müştəri *","— seçin","Aaf Meyvə MMC","Araz Market ASC","Bakı Marketləri ASC","Məbləğ (₼) *","Tarix *","Qeyd","Bu tərəfin ilkin qalığı artıq var (500 ₼) — əvvəl onu ləğv edin","Bağla","Yaz","BU BAĞIN İLKİN QALIQLARI","Aaf Meyvə MMC","bizə borcludur · 01.12.2026","500 ₼","Ləğv"]
+C2-14 reqs: []
+reason 2 letters disabled: true
+C2-16 toasts: ["✓ İlkin qalıq ləğv edildi ×"]
+C2-16 reqs: ["POST /v1/finance/opening-balances/ob-1/cancel body={\"farmId\":\"f1\",\"reason\":\"səhv\"}"]
+C2-16 dialog: ["İlkin borc qalığı — Quba Bağı","Sistemdən əvvəlki borc. Kassa, gəlir, xərc və maya DƏYİŞMİR — yalnız tərəfin balansı. Sonra borc ödənəndə «Ödəniş al» kassanı artırır, «Ödə» azaldır.","İstiqamət","Bizə borcludur","Biz borcluyuq","Müştəri *","— seçin","Aaf Meyvə MMC","Araz Market ASC","Bakı Marketləri ASC","Məbləğ (₼) *","Tarix *","Qeyd","Bağla","Yaz","BU BAĞIN İLKİN QALIQLARI","Aaf Meyvə MMC","bizə borcludur · 01.12.2026 · ləğv edilib — səhv","500 ₼"]
+overflow opening: {"page":false,"dialogScrollX":[]}
+VIOLATIONS: []
+problems: []
+seconds: 15

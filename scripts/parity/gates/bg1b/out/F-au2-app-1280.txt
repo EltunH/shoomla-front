@@ -1,0 +1,50 @@
+G box: "200,98 880x704"
+G «»: "disabled|rgb(203, 213, 225)|not-allowed"
+G «a»: "disabled|rgb(203, 213, 225)|not-allowed"
+G «  a  »: "disabled|rgb(203, 213, 225)|not-allowed"
+G «ab»: "enabled|rgb(22, 163, 74)|pointer"
+G « a b »: "enabled|rgb(22, 163, 74)|pointer"
+G «12»: "enabled|rgb(22, 163, 74)|pointer"
+G click at «a»: {"dialogs":["Yeni müştəri"],"toasts":[],"errors":[]}
+G 130 kept: 120
+G Enter on empty name: {"dialogs":["Yeni müştəri"],"errors":[],"posts":0}
+H attrs: "type tel inputmode tel max 20 ph məs. +994 50 123 45 67"
+H typed «+994 (50) abc-12 x34»: "+994 (50) -12 34"
+H typed «abc»: ""
+H typed «050.123.45.67»: "0501234567"
+H typed «50a1b»: "501"
+H typed «12345678901234567890123456»: "12345678901234567890"
+H pasted (insertText): "+994  12 345 67 8"
+T maxLength: ["name:120","phone:20","address:-1","taxId:-1","note:-1"]
+T address 201: {"errors":["Ən çox 200 simvol yazın"],"newPosts":0,"dialogs":["Yeni müştəri"]}
+T note 201: {"errors":["Ən çox 200 simvol yazın"],"newPosts":0}
+E after Escape: []
+E after outside click: []
+F Yeni müştəri: ["Ad *=məs. Rəşad Fermer","Növ (istəyə bağlı)=","Telefon (istəyə bağlı)=məs. +994 50 123 45 67","Ünvan (istəyə bağlı)=şəhər / rayon, küçə, bina…","VÖEN / rekvizit (istəyə bağlı)=rəsmi qeydiyyat varsa","Qeyd (istəyə bağlı)=sərbəst qeyd"]
+F Yeni müştəri text: ["Yeni müştəri","Ad *","Növ (istəyə bağlı)","—","Fiziki","Hüquqi","Telefon (istəyə bağlı)","Ünvan (istəyə bağlı)","VÖEN / rekvizit (istəyə bağlı)","Qeyd (istəyə bağlı)","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.","Əlavə et","Ləğv et"]
+F Yeni təchizatçı: ["Ad *=məs. AqroTing MMC","Kateqoriya (istəyə bağlı)=məs. Gübrə, Ting, Nəqliyyat…","Telefon (istəyə bağlı)=məs. +994 12 555 00 11","Ünvan (istəyə bağlı)=şəhər / rayon, küçə, bina…","VÖEN / rekvizit (istəyə bağlı)=rəsmi qeydiyyat varsa","Qeyd (istəyə bağlı)=sərbəst qeyd"]
+F Yeni təchizatçı text: ["Yeni təchizatçı","Ad *","Kateqoriya (istəyə bağlı)","Telefon (istəyə bağlı)","Ünvan (istəyə bağlı)","VÖEN / rekvizit (istəyə bağlı)","Qeyd (istəyə bağlı)","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.","Əlavə et","Ləğv et"]
+F Yeni torpaq sahibi: ["Ad *=məs. Rəşid Məmmədov və ya Quba Bələdiyyəsi","Telefon (istəyə bağlı)=məs. +994 50 123 45 67","Ünvan (istəyə bağlı)=şəhər / rayon, kənd…","VÖEN / rekvizit (istəyə bağlı)=rəsmi qeydiyyat varsa","Qeyd (istəyə bağlı)=sərbəst qeyd — müqavilə şərtləri, əlaqə vaxtı…"]
+F Yeni torpaq sahibi text: ["Yeni torpaq sahibi","Ad *","Telefon (istəyə bağlı)","Ünvan (istəyə bağlı)","VÖEN / rekvizit (istəyə bağlı)","Qeyd (istəyə bağlı)","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.","Əlavə et","Ləğv et"]
+D «bakı  marketləri asc» note before save: ["Oxşar ad var: «Bakı Marketləri ASC». Eyni şeydirsə, mövcudu istifadə edin."]
+D «bakı  marketləri asc»: {"toasts":["✓ bakı marketləri asc əlavə edildi ×"],"dialogs":[],"rows":"4 -> 5"}
+D «BAKI MARKETLƏRI ASC» note before save: ["Oxşar ad var: «bakı marketləri asc». Eyni şeydirsə, mövcudu istifadə edin."]
+D «BAKI MARKETLƏRI ASC»: {"toasts":["✓ «Bakı Marketləri ASC» artıq var — mövcud müştəri seçildi. ×"],"dialogs":[],"rows":"4 -> 5"}
+D «fermer kooperativi» note before save: []
+D «fermer kooperativi»: {"toasts":["! «Fermer Kooperativi» söndürülüb — Reyestrdə aktiv edin ×"],"dialogs":["Yeni müştəri"],"rows":"4 -> 5"}
+D «Aaf Meyve MMC» (ə/e) note: ["Oxşar ad var: «Aaf Meyvə MMC». Eyni şeydirsə, mövcudu istifadə edin."]
+D «Aaf Meyve MMC» save: "enabled|rgb(22, 163, 74)|pointer"
+S «AGROKIMYA MMC»: {"toasts":["✓ «AgroKimya MMC» artıq var — mövcud təchizatçı seçildi. ×"],"dialogs":[],"rows":"3 -> 3"}
+O «QUBA BƏLƏDIYYƏSI»: {"toasts":["✓ «Quba Bələdiyyəsi» artıq var — mövcud torpaq sahibi seçildi. ×"],"dialogs":[]}
+X Yeni müştəri «agrokimya mmc»: {"toasts":["! «AgroKimya MMC» bu bağda artıq təchizatçı kimi var — eyni ad iki tərəfdə balansı qarışdırar. Fərqli ad yazın (məs. «agrokimya mmc (müştəri)»). ×"],"dialogs":["Yeni müştəri"]}
+X Yeni müştəri «quba bələdiyyəsi»: {"toasts":["! «Quba Bələdiyyəsi» bu bağda artıq torpaq sahibi kimi var — eyni ad iki tərəfdə balansı qarışdırar. Fərqli ad yazın (məs. «quba bələdiyyəsi (müştəri)»). ×"],"dialogs":["Yeni müştəri"]}
+X Yeni torpaq sahibi «Bakı Marketləri ASC»: {"toasts":["! «Bakı Marketləri ASC» bu bağda artıq müştəri kimi var — eyni ad iki tərəfdə balansı qarışdırar. Fərqli ad yazın (məs. «Bakı Marketləri ASC (torpaq sahibi)»). ×"],"dialogs":["Yeni torpaq sahibi"]}
+X Yeni təchizatçı «Araz Market ASC»: {"toasts":["! «Araz Market ASC» bu bağda artıq müştəri kimi var — eyni ad iki tərəfdə balansı qarışdırar. Fərqli ad yazın (məs. «Araz Market ASC (təchizatçı)»). ×"],"dialogs":["Yeni təchizatçı"]}
+R → «fermer kooperativi»: {"toasts":["! «Fermer Kooperativi» adlı qeyd artıq var — ad dəyişdirilmədi (hərf ölçüsü və i/ı fərqi eyni ad sayılır). ×"],"dialogs":["Redaktə — müştəri"]}
+R → «Yara Azerbaijan»: {"toasts":["! «Yara Azerbaijan» bu bağda artıq təchizatçı kimi var — ad dəyişdirilmədi. ×"],"dialogs":["Redaktə — müştəri"]}
+R «a» save: "disabled|rgb(203, 213, 225)|not-allowed"
+R → «Aaf Meyvə MMC»: {"toasts":["✓ Aaf Meyvə MMC yeniləndi ×"],"dialogs":[]}
+R → «AAF MEYVƏ MMC»: {"toasts":["✓ AAF MEYVƏ MMC yeniləndi ×"],"dialogs":[]}
+N busy during: "gone"
+N double click FAILED: "Error: page.waitForTimeout: Page crashed"
+A all farms FAILED: "Error: locator.click: Target crashed "

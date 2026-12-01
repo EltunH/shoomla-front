@@ -1,0 +1,8 @@
+== operator@shoomla.az @1280
+registry url: "http://localhost:5173/field-work"
+field-work url: "http://localhost:5173/field-work"
+Yeni iş qeydi: 1
+crew options: ["Həmyəlidən gələnlər","Qonaqkənddən","Göylərdən","Alətli işçi"]
+full form row: 0
+/v1 >= 400: []
+console errors: []

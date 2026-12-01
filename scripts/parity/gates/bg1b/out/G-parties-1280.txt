@@ -1,0 +1,47 @@
+== width 1280 ==
+C1-1/C1-4 customers: ["Aaf Meyvə MMC | Hüquqi | +994 12 408 77 33","Araz Market ASC | — | 012 345 67 89","Bakı Marketləri ASC | Hüquqi | +994 12 555 10 20","Fermer Kooperativi | Hüquqi | +994 70 100 22 88"]
+C1-4 sorted by name (az): true
+overflow customers: {"page":false,"dialogScrollX":[]}
+C1-1 reqs: ["GET /v1/parties?farmId=f1&type=CUSTOMER&page=1&limit=20","GET /v1/parties?farmId=f1&type=CUSTOMER&page=1&limit=20"]
+«B» rows: 4
+«B» reqs: []
+«Ba» rows: ["Araz Market ASC | — | 012 345 67 89","Bakı Marketləri ASC | Hüquqi | +994 12 555 10 20"]
+«Ba» reqs: ["GET /v1/parties?farmId=f1&type=CUSTOMER&q=Ba&page=1&limit=20"]
+phone «012 345» rows (backend q = names only): ["Araz Market ASC | — | 012 345 67 89"]
+phone reqs: ["GET /v1/parties?farmId=f1&type=CUSTOMER&q=012+345&page=1&limit=20"]
+empty save disabled: true
+save disabled with 201 address: false
+C1-7 address 201 errors: ["Ən çox 200 simvol yazın"]
+C1-7 dialog text: ["Ən çox 200 simvol yazın"]
+C1-7 reqs (none expected): []
+overflow form: {"page":false,"dialogScrollX":[]}
+C1-6 toasts: ["✓ Gate G MMC əlavə edildi ×"]
+C1-6 POSTs: ["POST /v1/parties body={\"name\":\"Gate G MMC\",\"legalForm\":null,\"category\":null,\"phone\":null,\"address\":\"Quba, Gate küçəsi\",\"taxId\":null,\"note\":null,\"clientUuid\":\"a969f9ae-75a6-41e1-bae2-595f557576d9\",\"farmId\":\"f1\",\"type\":\"CUSTOMER\"}"]
+C1-18 hint: []
+C1-8 dialog: ["Yeni təchizatçı","Ad *","Kateqoriya (istəyə bağlı)","Telefon (istəyə bağlı)","Ünvan (istəyə bağlı)","VÖEN / rekvizit (istəyə bağlı)","Qeyd (istəyə bağlı)","Qeyd birbaşa Reyestrə yazılır və formada avtomatik seçili olur.","Əlavə et","Ləğv et"]
+C1-8 errors: []
+C1-8 reqs: ["POST /v1/parties body={\"name\":\"Gate G MMC\",\"legalForm\":null,\"category\":null,\"phone\":null,\"address\":null,\"taxId\":null,\"note\":null,\"clientUuid\":\"60543322-1e50-44ac-b6a8-1b7899d5f752\",\"farmId\":\"f1\",\"type\":\"SUPPLIER\"}"]
+dialog closed by Escape: true
+C1-17 toasts: ["✓ CSV yükləndi — import formatı ilə uyğundur ×"]
+C1-17 reqs: ["GET /v1/parties/export?type=SUPPLIER&farmId=f1"]
+C1-9 toasts: ["✓ Gate G MMC yeniləndi ×"]
+C1-10 toasts: ["✓ Gate G MMC yeniləndi ×","✓ Gate G MMC — deaktiv edildi ×"]
+C1-9/10 reqs: ["PATCH /v1/parties/pty-d24ea7ab-64f9-4e13-97af-69f3955acf1c body={\"name\":\"Gate G MMC\",\"legalForm\":null,\"category\":null,\"phone\":\"+994 50 123 45 67\",\"address\":\"Quba, Gate küçəsi\",\"taxId\":null,\"note\":null,\"farmId\":\"f1\",\"updatedAt\":\"2026-12-01T17:24:11.255Z\"}","GET /v1/parties?farmId=f1&type=CUSTOMER&page=1&limit=20","PATCH /v1/parties/pty-d24ea7ab-64f9-4e13-97af-69f3955acf1c body={\"farmId\":\"f1\",\"updatedAt\":\"2026-12-01T17:24:26.688Z\",\"active\":false}","GET /v1/parties?farmId=f1&type=CUSTOMER&page=1&limit=20"]
+detail: ["Bakı Marketləri ASC","Tip","Müştəri","Bağ","Quba Bağı — bu bağın tərəfi (digər bağda eyni ad AYRI tərəfdir)","Növ","Hüquqi","Telefon","+994 12 555 10 20","Ünvan","—","VÖEN / rekvizit","—","Qeyd","—","Mənbə","istifadəçi əlavəsi","Balans — canlı","12 100 ₼","ƏLAQƏLİ QEYDLƏR — CANLI","Satışlar","2 qeyd · 1 140 ₼","Açıq nisyə","yoxdur","Alınan ödənişlər","1 qeyd · 300 ₼","Sil","Redaktə et"]
+overflow detail: {"page":false,"dialogScrollX":[]}
+detail reqs: ["GET /v1/parties/pty-c-01/summary?farmId=f1","GET /v1/parties/pty-c-01/summary?farmId=f1"]
+Bakı delete: ["Silinsin?","Bakı Marketləri ASC — Müştərilər siyahısından silinəcək.","Açıq balans var: 12 100 ₼ — borc bağlanmamış qeyd silinmir. Əvvəl Kassa & Balanslarda hesabı bağlayın, sonra silin. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz.","Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.","Ləğv et","Sil"]
+Sil disabled: true
+Gate delete: ["Silinsin?","Gate G MMC — Müştərilər siyahısından silinəcək.","Heç bir qeyddə istifadə olunmayıb — sərbəst silinir.","Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.","Ləğv et","Sil"]
+C1-14 toasts: ["✓ Gate G MMC silindi ×"]
+C1-14 reqs: ["GET /v1/parties/pty-d24ea7ab-64f9-4e13-97af-69f3955acf1c/summary?farmId=f1","GET /v1/parties/pty-d24ea7ab-64f9-4e13-97af-69f3955acf1c/summary?farmId=f1","GET /v1/parties/pty-d24ea7ab-64f9-4e13-97af-69f3955acf1c/delete-impact?farmId=f1","GET /v1/parties/pty-d24ea7ab-64f9-4e13-97af-69f3955acf1c/delete-impact?farmId=f1","DELETE /v1/parties/pty-d24ea7ab-64f9-4e13-97af-69f3955acf1c?farmId=f1","GET /v1/parties?farmId=f1&type=CUSTOMER&page=1&limit=20"]
+customers after: false
+landowners: ["Quba Bələdiyyəsi | — | Quba rayonu"]
+overflow landowners: {"page":false,"dialogScrollX":[]}
+landowner reqs: ["GET /v1/parties?farmId=f1&type=LANDOWNER&page=1&limit=20","GET /v1/parties?farmId=f1&type=LANDOWNER&page=1&limit=20"]
+all-farms customers: ["Aaf Meyvə MMC · Quba Bağı | Hüquqi | +994 12 408 77 33 | —","Araz Market ASC · Quba Bağı | — | 012 345 67 89 | Bakı","Bakı Marketləri ASC · Quba Bağı | Hüquqi | +994 12 555 10 20 | —","Bakı Marketləri ASC · Şamaxı Bağı | Hüquqi | +994 12 555 10 20 | —","Fermer Kooperativi · Quba Bağı | Hüquqi | +994 70 100 22 88 | —","Gənclik Şərab MMC · Şamaxı Bağı | Hüquqi | +994 55 212 90 11 | —","Şərab Zavodu №2 · Şamaxı Bağı | Hüquqi | +994 50 333 44 55 | —"]
+all-farms write buttons: 0
+all-farms switches: 0
+all-farms reqs: ["GET /v1/parties?farmId=all&type=LANDOWNER&page=1&limit=20","GET /v1/parties?farmId=all&type=CUSTOMER&page=1&limit=20","GET /v1/parties?farmId=all&type=CUSTOMER&page=1&limit=20"]
+VIOLATIONS: ["UNDECLARED-QUERY type GET /v1/parties/{id}","NO-ROUTE GET /v1/parties/pty-c-01/summary","NO-ROUTE GET /v1/parties/pty-c-01/summary","NO-ROUTE GET /v1/parties/pty-c-01/summary","NO-ROUTE GET /v1/parties/pty-c-01/summary","NO-ROUTE GET /v1/parties/pty-c-01/delete-impact","NO-ROUTE GET /v1/parties/pty-c-01/delete-impact","NO-ROUTE GET /v1/parties/pty-d24ea7ab-64f9-4e13-97af-69f3955acf1c/summary","NO-ROUTE GET /v1/parties/pty-d24ea7ab-64f9-4e13-97af-69f3955acf1c/summary","NO-ROUTE GET /v1/parties/pty-d24ea7ab-64f9-4e13-97af-69f3955acf1c/delete-impact","NO-ROUTE GET /v1/parties/pty-d24ea7ab-64f9-4e13-97af-69f3955acf1c/delete-impact"]
+problems: ["console: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","422 POST /v1/parties {\"error\":{\"code\":\"VALIDATION\",\"message\":\"Name already exists\",\"requestId\":\"mock-2248ba7d-6e89-4ead-a6a1-3fc0af516b83\",\"rule\":\"3.10.5-unique\",\"details\":{\"field\":\"name\",\"existing\":{\"id\":\"pty-d24ea7ab-64"]

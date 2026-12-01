@@ -1,0 +1,47 @@
+cards: ["Brauzer yaddaşı|266,154 984x111","Bağ & Torpaq defaultları|266,279 984x340","Aqro nəzarət hədləri|266,633 984x228","Əmək & Ödəniş|266,876 984x294","Xəbərdarlıq hədləri|266,1183 984x426"]
+ROW: "İstifadə: 0,56 MB (limit ≈ 5 MB) · real data 0,53 MB || Köhnə test nüsxəsi yoxdur. || ctl«»  [] h65"
+ROW: "Kvartal başlanğıc nöqtəsi || Yeni kvartal formasına avto düşür; mövcud kvartallara toxunmur. || ctl«» text=«Kənd tərəfi»ph«məs. kənd tərəfi» [] h67"
+ROW: "Cərgə arası məsafə (m) || Yeni kvartal formasının başlanğıc dəyəri. || ctl«» text=«3.8»ph«2.2» [] h67"
+ROW: "2-ci səviyyənin adı || Bütün başlıq və formalarda işlənir — hazır seçimi bas və ya öz adını yaz. || ctl«Kvartal + Parsel + default: Kvartal» text=«Kvartal»ph«öz adını yaz…» [Kvartal*/Parsel] h80"
+ROW: "3-cü səviyyənin adı || Boş qalsa «Seksiya» işlənir. || ctl«Seksiya + Blok + default: Seksiya» text=«Seksiya»ph«öz adını yaz…» [Seksiya*/Blok] h80"
+ROW: "Doza kənarlaşma həddi (±%) || Faktiki doza etiket normasından bu qədər kənara çıxanda səbəb yazmaq məcburidir (qeyd bloklanmır). Hər bağın öz həddi var — yuxarıdan bağı seçin; «Bütün bağlar»da yazılan dəyər hamısına tətbiq olunur. || ctl«» text=«20»ph«20» [] h100"
+ROW: "Norma kənarlaşma həddi (%) || Adambaşı məhsuldarlıq normadan bu qədər aşağı olanda səbəb məcburidir. Norma: Reyestr → Əməliyyatlar. || ctl«» text=«20»ph«20» [] h83"
+ROW: "İşçi ödəniş dövrü || Günəmuzd borcunun ödəniş günü bu qrafikdən törəyir; briqada istisnası Kassa & Balanslardadır. || ctl«Həftəlik + 2 həftəlik + Aylıq»  [Həftəlik*/2 həftəlik/Aylıq] h83"
+ROW: "Maaş uçotunun başlanğıc ayı || Bir dəfə yazılır, sonra dəyişmir. Maaşlar bu aydan etibarən hər ay sonu avtomatik hazırlanır və təsdiqinizi gözləyir; əvvəlki aylara toxunulmur. Hər bağın öz ayı var — yuxarıdan bağı seçin. || ctl«İyul 2026-dən · Elçin Şəfa · 26.10.2026 14:25 + dəyişdirilmir»  [] h100"
+ROW: "Ödəniş günü (həftəlik dövrdə) || Pulun verildiyi həftə günü; aylıq dövrdə ayın son günü götürülür. || ctl«B.e + Ç.a + Ç. + C.a + C. + Ş. + B.»  [B.e/Ç.a/Ç./C.a/C.*/Ş./B.] h65"
+ROW: "İcarə bitmə xəbərdarlığı (gün) || İcarənin bitməsinə bu qədər gün qalanda Xəbərdarlıqlarda siqnal yanır. || ctl«» text=«180»ph«180» [] h67"
+ROW: "Kənar tara xəbərdarlığı (gün) || Tərəfə göndərilən tara bu qədər gündən çox qayıtmayanda Xəbərdarlıqlarda siqnal yanır. || ctl«» text=«30»ph«30» [] h83"
+ROW: "Yanacaq sayım toleransı (%) || Çən sayımında fakt ilə gözlənilən arasındakı fərq bu faizdən böyük olanda Xəbərdarlıqlarda siqnal yanır (fərq dəyəri FIFO ilə itki sayılır). || ctl«» text=«2»ph«» [] h83"
+ROW: "Saxlama lotu xəbərdarlığı (gün) — DEFAULT || Yalnız YENİ lot formasının ilkin dəyəridir — hər lot öz həddini daşıyır (lot açılanda yazılır); konfiqin sonrakı dəyişməsi köhnə lotlara toxunmur (R-45). || ctl«» text=«90»ph«» [] h83"
+ROW: "Norma-altı siqnal pəncərəsi || Norma-altı iş siqnallarının baxılan dövrü — Xəbərdarlıqlar tabındakı seçici ilə eynidir. || ctl«Bu gün + Son 7 gün + Son 30 gün + Hamısı»  [Bu gün/Son 7 gün/Son 30 gün/Hamısı*] h65"
+scroll: [1280,1280]
+ROW Şamaxı: "Doza kənarlaşma həddi (±%) || Faktiki doza etiket normasından bu qədər kənara çıxanda səbəb yazmaq məcburidir (qeyd bloklanmır). Hər bağın öz həddi var — yuxarıdan bağı seçin; «Bütün bağlar»da yazılan dəyər hamısına tətbiq olunur. || ctl«» text=«20»ph«20» [] h100"
+ROW Şamaxı: "Norma kənarlaşma həddi (%) || Adambaşı məhsuldarlıq normadan bu qədər aşağı olanda səbəb məcburidir. Norma: Reyestr → Əməliyyatlar. || ctl«» text=«20»ph«20» [] h83"
+ROW Şamaxı: "İşçi ödəniş dövrü || Günəmuzd borcunun ödəniş günü bu qrafikdən törəyir; briqada istisnası Kassa & Balanslardadır. || ctl«Həftəlik + 2 həftəlik + Aylıq»  [Həftəlik*/2 həftəlik/Aylıq] h83"
+ROW Şamaxı: "Maaş uçotunun başlanğıc ayı || Bir dəfə yazılır, sonra dəyişmir. Maaşlar bu aydan etibarən hər ay sonu avtomatik hazırlanır və təsdiqinizi gözləyir; əvvəlki aylara toxunulmur. Hər bağın öz ayı var — yuxarıdan bağı seçin. || ctl«Təsdiqlə…» month=«»ph«» [Təsdiqlə…] h100"
+ROW Şamaxı: "İcarə bitmə xəbərdarlığı (gün) || İcarənin bitməsinə bu qədər gün qalanda Xəbərdarlıqlarda siqnal yanır. || ctl«» text=«180»ph«180» [] h67"
+ROW Şamaxı: "Norma-altı siqnal pəncərəsi || Norma-altı iş siqnallarının baxılan dövrü — Xəbərdarlıqlar tabındakı seçici ilə eynidir. || ctl«Bu gün + Son 7 gün + Son 30 gün + Hamısı»  [Bu gün/Son 7 gün/Son 30 gün/Hamısı*] h65"
+lease «99999999999»: {"stored":"99999999999","shown":"99999999999","audit":"Tənzimləmələr · dəyişdirildi · İcarə bitmə xəbərdarlığı: 180 → 99999999999","toast":["✓","Yadda saxlanıldı","×"]}
+lease « 45 »: {"stored":" 45 ","shown":" 45 ","audit":"Tənzimləmələr · dəyişdirildi · İcarə bitmə xəbərdarlığı: 99999999999 →  45 ","toast":["✓","Yadda saxlanıldı","×"]}
+lease «180»: {"stored":"180","shown":"180","audit":"Tənzimləmələr · dəyişdirildi · İcarə bitmə xəbərdarlığı:  45  → 180","toast":["✓","Yadda saxlanıldı","×"]}
+Escape while dirty: {"stored":"180","shown":"190","ok":1}
+month input: "|max |min |170x44"
+2019-01 modal: {"z":"90","box":"420,356 440x187","card":"14px|20px","text":["Maaş uçotunun başlanğıc ayı","Şamaxı Bağı: maaş uçotu Yanvar 2019-dən başlayır. Bundan əvvəlki aylar heç vaxt yoxlanmayacaq. Tarix sonra DƏYİŞDİRİLMİR.","Geri","Təsdiq edirəm"],"fields":[],"buttons":["Geri|rgb(255, 255, 255)|rgb(51, 65, 85)|pointer|62x44|14px/600|rgb(226, 232, 240)","Təsdiq edirəm|rgb(22, 163, 74)|rgb(255, 255, 255)|pointer|133x44|14px/600|rgb(255, 255, 255)"]}
+after Escape modal: true
+after outside click modal: true
+Mühasib role: ["Mühasib","Sahib"]
+ROW Mühasib: "Kvartal başlanğıc nöqtəsi || Yeni kvartal formasına avto düşür; mövcud kvartallara toxunmur. || ctl«Kənd tərəfi»  [] h65"
+ROW Mühasib: "Cərgə arası məsafə (m) || Yeni kvartal formasının başlanğıc dəyəri. || ctl«3.8»  [] h65"
+ROW Mühasib: "2-ci səviyyənin adı || Bütün başlıq və formalarda işlənir — hazır seçimi bas və ya öz adını yaz. || ctl«Kvartal + default: Kvartal»  [] h67"
+ROW Mühasib: "3-cü səviyyənin adı || Boş qalsa «Seksiya» işlənir. || ctl«Seksiya + default: Seksiya»  [] h67"
+ROW Mühasib: "Doza kənarlaşma həddi (±%) || Faktiki doza etiket normasından bu qədər kənara çıxanda səbəb yazmaq məcburidir (qeyd bloklanmır). Hər bağın öz həddi var — yuxarıdan bağı seçin; «Bütün bağlar»da yazılan dəyər hamısına tətbiq olunur. || ctl«20»  [] h100"
+ROW Mühasib: "Norma kənarlaşma həddi (%) || Adambaşı məhsuldarlıq normadan bu qədər aşağı olanda səbəb məcburidir. Norma: Reyestr → Əməliyyatlar. || ctl«20»  [] h83"
+ROW Mühasib: "İşçi ödəniş dövrü || Günəmuzd borcunun ödəniş günü bu qrafikdən törəyir; briqada istisnası Kassa & Balanslardadır. || ctl«—»  [] h83"
+ROW Mühasib: "Maaş uçotunun başlanğıc ayı || Bir dəfə yazılır, sonra dəyişmir. Maaşlar bu aydan etibarən hər ay sonu avtomatik hazırlanır və təsdiqinizi gözləyir; əvvəlki aylara toxunulmur. Hər bağın öz ayı var — yuxarıdan bağı seçin. || ctl«İyul 2026-dən · Elçin Şəfa · 26.10.2026 14:25 + dəyişdirilmir»  [] h100"
+ROW Mühasib: "Ödəniş günü (həftəlik dövrdə) || Pulun verildiyi həftə günü; aylıq dövrdə ayın son günü götürülür. || ctl«—»  [] h65"
+ROW Mühasib: "İcarə bitmə xəbərdarlığı (gün) || İcarənin bitməsinə bu qədər gün qalanda Xəbərdarlıqlarda siqnal yanır. || ctl«180»  [] h65"
+ROW Mühasib: "Kənar tara xəbərdarlığı (gün) || Tərəfə göndərilən tara bu qədər gündən çox qayıtmayanda Xəbərdarlıqlarda siqnal yanır. || ctl«30»  [] h83"
+ROW Mühasib: "Yanacaq sayım toleransı (%) || Çən sayımında fakt ilə gözlənilən arasındakı fərq bu faizdən böyük olanda Xəbərdarlıqlarda siqnal yanır (fərq dəyəri FIFO ilə itki sayılır). || ctl«2»  [] h83"
+ROW Mühasib: "Saxlama lotu xəbərdarlığı (gün) — DEFAULT || Yalnız YENİ lot formasının ilkin dəyəridir — hər lot öz həddini daşıyır (lot açılanda yazılır); konfiqin sonrakı dəyişməsi köhnə lotlara toxunmur (R-45). || ctl«90»  [] h83"
+ROW Mühasib: "Norma-altı siqnal pəncərəsi || Norma-altı iş siqnallarının baxılan dövrü — Xəbərdarlıqlar tabındakı seçici ilə eynidir. || ctl«—»  [] h65"
+ROW Mühasib Şamaxı: "Maaş uçotunun başlanğıc ayı || Bir dəfə yazılır, sonra dəyişmir. Maaşlar bu aydan etibarən hər ay sonu avtomatik hazırlanır və təsdiqinizi gözləyir; əvvəlki aylara toxunulmur. Hər bağın öz ayı var — yuxarıdan bağı seçin. || ctl«yazılmayıb — yalnız Sahib yazır»  [] h100"

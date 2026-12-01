@@ -1,0 +1,24 @@
+Quba row: "Maaş uçotunun başlanğıc ayı|h171: Oktyabr 2026-dən · Elçin Şəfa · 26.10.2026 14:25 +  + dəyişdirilmir"
+Şamaxı input: "|13px/400|rgb(15, 23, 42)|rgb(255, 255, 255)|11px 13px|8px|rgb(226, 232, 240)|default|35,1447 170x44"
+Şamaxı input max / type: "month|max 2026-12|min "
+ask empty: ["Təsdiqlə…|12.5px/700|rgb(255, 255, 255)|rgb(203, 213, 225)|0px 14px|8px|rgb(255, 255, 255)|not-allowed|213,1447 93x44",true]
+ask empty click: dialogs: 0
+month 2027-01: {"disabled":true,"alerts":["Cari aydan sonrakı ay seçilə bilməz."],"btn":"Təsdiqlə…|12.5px/700|rgb(255, 255, 255)|rgb(203, 213, 225)|0px 14px|8px|rgb(255, 255, 255)|not-allowed|213,428 93x44"}
+month 2026-12: {"disabled":false,"alerts":[],"btn":"Təsdiqlə…|12.5px/700|rgb(255, 255, 255)|rgb(22, 163, 74)|0px 14px|8px|rgb(255, 255, 255)|pointer|213,428 93x44"}
+month 2019-01: {"disabled":false,"alerts":[],"btn":"Təsdiqlə…|12.5px/700|rgb(255, 255, 255)|rgb(22, 163, 74)|0px 14px|8px|rgb(255, 255, 255)|pointer|213,428 93x44"}
+month 2026-08: {"disabled":false,"alerts":[],"btn":"Təsdiqlə…|12.5px/700|rgb(255, 255, 255)|rgb(22, 163, 74)|0px 14px|8px|rgb(255, 255, 255)|pointer|213,428 93x44"}
+2019-01 dialog text: "Maaş uçotunun başlanğıc ayı / Şamaxı Bağı: maaş uçotu Yanvar 2019-dən başlayır. Bundan əvvəlki aylar heç vaxt yoxlanmayacaq. Tarix sonra DƏYİŞDİRİLMİR. / Geri / Təsdiq edirəm"
+2019-01 confirm: {"req":["PUT /v1/farm-settings/salary-start {\"farmId\":\"f2\",\"month\":\"2019-01\"}"],"dialogs":0,"alerts":["Dekabr 2023 – Dekabr 2026 arası ay seçin."],"toast":[],"input":"2019-01"}
+alerts after a new month: []
+dialog box: "20,339 350x222|r16px|16px 24px|Maaş uçotunun başlanğıc ayı / Şamaxı Bağı: maaş uçotu Avqust 2026-dən başlayır. Bundan əvvəlki aylar heç vaxt yoxlanmayacaq. Tarix sonra DƏYİŞDİRİLMİR. / Geri / Təsdiq edirəm"
+dialog title / text: ["Maaş uçotunun başlanğıc ayı|16px/700|rgb(15, 23, 42)","Şamaxı Bağı: maaş uçotu Avqust 2026-dən başlayır. Bundan əvv|13.5px/400|rgb(51, 65, 85)"]
+dialog buttons: ["Geri|66x39|rgb(255, 255, 255)|rgb(51, 65, 85)","Təsdiq edirəm|133x39|rgb(22, 163, 74)|rgb(255, 255, 255)"]
+overlay: "rgba(15, 23, 42, 0.5)|z 60"
+Escape: {"dialogs":0,"input":"2026-08"}
+outside click: {"dialogs":0,"input":"2026-08"}
+Geri: {"dialogs":0,"input":"2026-08","req":["PUT /v1/farm-settings/salary-start {\"farmId\":\"f2\",\"month\":\"2019-01\"}"]}
+switch back: input: ""
+confirm busy: "dis=true|busy=true|Təsdiq edirəm|svg=true"
+after confirm: {"req":["PUT /v1/farm-settings/salary-start {\"farmId\":\"f2\",\"month\":\"2026-08\"}"],"dialogs":0,"toast":["✓","Maaş uçotu Avqust 2026-dən başlayır","×"],"row":"Maaş uçotunun başlanğıc ayı|h171: Avqust 2026-dən · Elçin Şəfa · 01.12.2026 21:52 +  + dəyişdirilmir"}
+Bu gün salary lines: ["Avqust 2026 maaşları · 3 işçi","Maaş · təsdiq gözləyir","Sentyabr 2026 maaşları · 3 işçi","Maaş · təsdiq gözləyir","Oktyabr 2026 maaşları · 3 işçi","Maaş · təsdiq gözləyir","Noyabr 2026 maaşları · 2 işçi","Maaş · təsdiq gözləyir"]
+time month: "24 s"

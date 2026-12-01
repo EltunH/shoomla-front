@@ -1,0 +1,15 @@
+E0 operator baseline landing / nav: ["/field-work",["Sahə işləri","Materiallar & Anbar","Suvarma & Göllər"]]
+E0 operator Materiallar (money): {"path":"/materials","banner":true,"writes":[],"money":0,"gizli":0,"ixrac":true}
+E1 operator landing (proto E2b /field-work): /field-work
+E1 operator nav (proto: Sahə işləri, Materiallar, Maliyyə, Suvarma, Texnika): ["Sahə işləri","Materiallar & Anbar","Maliyyə","Suvarma & Göllər","Texnika"]
+E1 Sahə işləri (Baxır): {"path":"/field-work","banner":true,"writes":["Davamiyyət tabeli"],"money":20,"gizli":0,"ixrac":true}
+E1 Texnika (Tam): {"path":"/machinery","banner":false,"writes":[],"money":0,"gizli":0,"ixrac":false}
+E1 Maliyyə (Baxır): {"path":"/finance","banner":false,"writes":["Yenidən cəhd et"],"money":19,"gizli":0,"ixrac":true}
+E1 Materiallar (Baxır, money toggle off): {"path":"/materials","banner":true,"writes":[],"money":0,"gizli":0,"ixrac":true}
+E1 /registry (Görmür) ->: {"path":"/field-work","banner":true,"writes":["Davamiyyət tabeli"],"money":20,"gizli":0,"ixrac":true}
+E1 /audit (Görmür) ->: /field-work
+E2 Materiallar with money toggle on: {"path":"/materials","banner":true,"writes":[],"money":5,"gizli":0,"ixrac":true}
+E3 Operator column Quba: ············
+E3 operator sign-in with no module: {"path":"/login","toasts":["✓\n«Operator» roluna hələ heç bir modul icazəsi verilməyib — Sahib matrisdə açmalıdır.\n×"],"alerts":[]}
+E9 overflow: false
+E9 bad: ["403 GET /v1/materials/catalog","console: Failed to load resource: the server responded with a status of 403 (Forbidden)","403 GET /v1/seasons","console: Failed to load resource: the server responded with a status of 403 (Forbidden)","403 GET /v1/fin-categories","console: Failed to load resource: the server responded with a status of 403 (Forbidden)","403 GET /v1/parties","console: Failed to load resource: the server responded with a status of 403 (Forbidden)","403 GET /v1/materials/catalog","console: Failed to load resource: the server responded with a status of 403 (Forbidden)","403 GET /v1/materials/catalog","console: Failed to load resource: the server responded with a status of 403 (Forbidden)","403 POST /v1/auth/login","console: Failed to load resource: the server responded with a status of 403 (Forbidden)"]

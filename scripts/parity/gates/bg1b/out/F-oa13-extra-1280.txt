@@ -1,0 +1,9 @@
+repeat only counts: "1 yeni · 2 dəyişiksiz (ötürülür) · 0 xəta"
+  2 YENİ F13 Bir
+  3 DƏYİŞİKSİZ F13 Bir — faylda təkrar
+  4 DƏYİŞİKSİZ f13 bir — faylda təkrar
+repeat only save: "Yaz — 1 qeyd"
+Növ invalid counts: "1 yeni · 0 dəyişiksiz (ötürülür) · 1 xəta"
+  2 XƏTA Növ Səhv · Şirkət — «Növ»: Növ must be Fiziki or Hüquqi
+  3 YENİ F13 İki
+Növ invalid save: "Yaz — 0 qeyd"

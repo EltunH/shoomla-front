@@ -1,0 +1,8 @@
+T form: ["Tara qəbzi","Yeni təchizatçı"]
+T «box pak mmc»: {"toasts":["✓ «Box Pak MMC» artıq var — mövcud təchizatçı seçildi. ×"],"dialogs":["Tara qəbzi"],"picker":"Box Pak MMC","posts":1}
+W after save: {"toasts":["✓ «Quba Bələdiyyəsi» artıq var — mövcud torpaq sahibi seçildi. ×"],"dialogs":["Yeni kvartal"],"owner":"Quba Bələdiyyəsi","posts":1}
+N: {"posts":["{\"name\":\"AU Yoxlama G\",\"legalForm\":null,\"category\":null,\"phone\":null,\"address\":n"],"rows":"4 -> 5","dialogs":[],"toasts":["✓ AU Yoxlama G əlavə edildi ×"]}
+A sahib@shoomla.az buttons: ["İxrac","Aaf Meyvə MMC · Quba Bağı\nHüquqi · +994 12 408 77 33","Araz Market ASC · Quba Bağı\n012 345 67 89 · Bakı · 1409876543 · sezon alıcısı","Bakı Marketləri ASC · Quba Bağı\nHüquqi · +994 12 555 10 20","Bakı Marketləri ASC · Şamaxı Bağı\nHüquqi · +994 12 555 10 20","Fermer Kooperativi · Quba Bağı\nHüquqi · +994 70 100 22 88","Gənclik Şərab MMC · Şamaxı Bağı\nHüquqi · +994 55 212 90 11","Şərab Zavodu №2 · Şamaxı Bağı\nHüquqi · +994 50 333 44 55"]
+A sahib@shoomla.az head: ["Müştərilər","","Reyestr · 7 qeyd",""]
+A teskilat@shoomla.az buttons: ["İxrac"]
+A teskilat@shoomla.az head: ["Müştərilər","","Reyestr · 0 qeyd",""]

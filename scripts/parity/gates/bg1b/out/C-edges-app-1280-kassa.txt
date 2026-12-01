@@ -1,0 +1,14 @@
+K Tural boxes: ["Quba Bağı","Şamaxı Bağı"]
+K double click toasts: ["✓","Tural Quliyev — Quba Bağı: pul vermə icazəsi verildi","×"]
+K double click PUTs: ["PUT /v1/users/u-man/cash-permission"]
+K switch after: "true"
+K after Escape open: []
+K Tural summary: "Quba: verir"
+K Səbuhi modal: ["Kassa icazəsi","Səbuhi Nəsirov","İcazəsi olan şəxs pul verən və ya qəbul edən kimi seçilə bilər. İcazəsi olmayan həmin siyahılarda görünmür. Köhnə qeydlərə təsir etmir.","Quba Bağı","Pul verir","Pul qəbul edir","Şamaxı Bağı","Pul verir","Pul qəbul edir","Bağlararası köçürmədə pul göndərən kimi yalnız sistem istifadəçiləri seçilir — bu şəxs «Pul verir» icazəsi olan bağdan göndərə bilər.","Dövr kilidini idarə edir","Yalnız irəli çəkə bilər (yeni dövrü bağlamaq). Bağlı dövrü açmaq yalnız Sahibdədir. Hər dəyişiklik sizə xəbərdarlıq kimi gəlir.","Bağla"]
+K Səbuhi grant toast: ["!","Deaktiv şəxsə kassa icazəsi verilmir.","×"]
+K Səbuhi switch after: "false"
+K Səbuhi lock toast: ["!","Xəta baş verdi. Yenidən cəhd edin.","×"]
+K after outside click open: []
+K Səbuhi summary: "İcazə yoxdur"
+K Aysel grant toast: ["✓","Aysel Quliyeva — Quba Bağı: pul qəbulu icazəsi verildi","×"]
+K Aysel summary: "Quba: qəbul edir"

@@ -1,0 +1,15 @@
+== teskilat@shoomla.az @1280
+view: {"url":"/registry/workers","h1":"Günəmuzd kateqoriyaları","sub":"Reyestr · 0 qeyd","primary":1,"th":[],"rows":[],"switches":0,"pencils":0,"callouts":["Günəmuzd briqada mənbələri — ad yazılmır: kateqoriya + say + cins kifayətdir; kişi/qadın günlük qiyməti iş qeydinə avto düşür. Adlı (aylıq maaşlı) işçilər burada deyil → İşçilər tabı."],"nav":["Reyestr","İşçilər","Günəmuzd kateqoriyaları"]}
+/v1 >= 400: []
+== bos@shoomla.az @1280
+view: {"url":"/registry/workers","h1":"Günəmuzd kateqoriyaları","sub":"Reyestr · 0 qeyd","primary":1,"th":[],"rows":[],"switches":0,"pencils":0,"callouts":["Günəmuzd briqada mənbələri — ad yazılmır: kateqoriya + say + cins kifayətdir; kişi/qadın günlük qiyməti iş qeydinə avto düşür. Adlı (aylıq maaşlı) işçilər burada deyil → İşçilər tabı."],"nav":["Reyestr","İşçilər","Günəmuzd kateqoriyaları"]}
+/v1 >= 400: []
+== yeni@shoomla.az @1280
+view: {"url":"/registry/workers","h1":"Günəmuzd kateqoriyaları","sub":"Reyestr · 0 qeyd","primary":1,"th":[],"rows":[],"switches":0,"pencils":0,"callouts":["Günəmuzd briqada mənbələri — ad yazılmır: kateqoriya + say + cins kifayətdir; kişi/qadın günlük qiyməti iş qeydinə avto düşür. Adlı (aylıq maaşlı) işçilər burada deyil → İşçilər tabı."],"nav":["Reyestr","İşçilər","Günəmuzd kateqoriyaları"]}
+/v1 >= 400: []
+== sezon@shoomla.az @1280
+view: {"url":"/registry/workers","h1":"Günəmuzd kateqoriyaları","sub":"Reyestr · 0 qeyd","primary":1,"th":[],"rows":[],"switches":0,"pencils":0,"callouts":["Günəmuzd briqada mənbələri — ad yazılmır: kateqoriya + say + cins kifayətdir; kişi/qadın günlük qiyməti iş qeydinə avto düşür. Adlı (aylıq maaşlı) işçilər burada deyil → İşçilər tabı."],"nav":["Reyestr","İşçilər","Günəmuzd kateqoriyaları"]}
+/v1 >= 400: []
+== sezonbaxis@shoomla.az @1280
+view: {"url":"/registry/workers","h1":"Günəmuzd kateqoriyaları","sub":"Reyestr · 0 qeyd","primary":0,"th":[],"rows":[],"switches":0,"pencils":0,"callouts":["Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin.","Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin.","Günəmuzd briqada mənbələri — ad yazılmır: kateqoriya + say + cins kifayətdir; kişi/qadın günlük qiyməti iş qeydinə avto düşür. Adlı (aylıq maaşlı) işçilər burada deyil → İşçilər tabı."],"nav":["Reyestr","İşçilər","Günəmuzd kateqoriyaları"]}
+/v1 >= 400: []

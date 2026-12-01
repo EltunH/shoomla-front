@@ -1,0 +1,28 @@
+settings labels: ["Parsel başlanğıc nöqtəsi","Yeni parsel formasına avto düşür; mövcud parsel qeydlərinə toxunmur.","Cərgə arası məsafə (m)","Yeni parsel formasının başlanğıc dəyəri."]
+/orchards term lines: ["Bağlar, parsel siyahısı və sahələr","Parsel əlavə et","Parsel","Blok","Parsel","4 parsel · 11,1 ha · 15 446 ağac","3 parsel · 9,7 ha · 14 526 ağac","1-ci parsel","2-ci parsel","3-cü parsel","1 parsel · 1,4 ha · 920 ağac","1-ci parsel"]
+/field-work term lines: ["Parsel: hamısı","Alma bağı · 1-ci parsel","Alma bağı · 2-ci parsel","Alma bağı · 3-cü parsel","Şaftalı bağı · 1-ci parsel","Alma bağı · 1-ci parsel","Alma bağı · 3-cü parsel","Topaz, bütün kvartal\t—","Alma bağı · 2-ci parsel","Alma bağı · 2-ci parsel","Alma bağı · 3-cü parsel","Alma bağı · 1-ci parsel","Damcı suvarma, bütün kvartal\t—","Şaftalı bağı · 1-ci parsel","Alma bağı · 3-cü parsel","Alma bağı · 1-ci parsel","Alma bağı · 3-cü parsel","Alma bağı · 1-ci parsel"]
+/plantings term lines: ["4 parsel","Parsel siyahısı","Parsel və ya sort axtar","1-ci parsel","2-ci parsel","3-cü parsel","1-ci parsel"]
+/finance term lines: []
+header / topbar: []
+/orchards after «Sahə»: ["Bağlar, sahə siyahısı və sahələr","Sahə əlavə et","Sahə","Sahə","Ümumi sahə","4 sahə · 11,1 ha · 15 446 ağac","3 sahə · 9,7 ha · 14 526 ağac","1-ci sahə","2-ci sahə","3-cü sahə","1 sahə · 1,4 ha · 920 ağac","1-ci sahə"]
+/orchards Şamaxı (own terms): ["Bağlar, parsel siyahısı və sahələr","Parsel əlavə et","Parsel","Parsel","Ümumi sahə","4 parsel · 9,6 ha · 26 422 ağac","2 parsel · 7,5 ha · 25 072 ağac","1-ci parsel","2-ci parsel","2 parsel · 2,1 ha · 1 350 ağac","1-ci parsel","2-ci parsel"]
+time terms: "15 s"
+saved: ["Çay tərəfi","3,5"]
+wizard inputs: ["_r_l_=«Alma»","rowSpacing=«3,5»","treeSpacing=«3»","startPoint=«Çay tərəfi»"]
+wizard text with Çay / 3,5: ["Cərgələr","Cərgə arası (m)","Başlanğıc nöqtəsi * — cərgə 1 haradan sayılır","Göl №1 (Kanal / çay)","Default-lar Reyestr → Tənzimləmələrdən gəlir (cərgə arası, başlanğıc nöqtəsi) — bu kvartal üçün burada dəyişə bilərsiniz."]
+Şamaxı start / row: ["Yol tərəfi","2"]
+time wizard: "11 s"
+Şamaxı lease: "180"
+f2k2 banner (default): ["İcarə müqaviləsi 40 günə bitir (10 Yanvar 2027) — yeniləməni planlaşdırın."]
+f2k2 banner (40): []
+f2k2 banner (41): ["İcarə müqaviləsi 40 günə bitir (10 Yanvar 2027) — yeniləməni planlaşdırın."]
+Quba lease unchanged: "180"
+time lease: "17 s"
+tara f1 (30): [404,[]]
+tara f1 (1): ["Aaf Meyvə MMC:Bim age 20 warn true","Bakı Marketləri ASC:Plastik yeşik age 118 warn true","Fermer Kooperativi:Taxta palet age 111 warn true"]
+lot options f1 before: 90
+lot options f1 (45): 45
+lot options f2: 90
+tara screen warn lines: ["10 əd","tərəf","20 gündür kənarda","tərəf","118 gündür kənarda · açıq depozit 90 ₼","tərəf","111 gündür kənarda","Göndərmə","Göndərmə","Göndərmə"]
+toasts: []
+time tara: "7 s"

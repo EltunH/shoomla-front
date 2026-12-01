@@ -1,0 +1,9 @@
+F scope «Bütün bağlar» ticked on open: true
+F after Escape open: []
+F after outside click open: []
+F double click toast: ["✓","QA Cüt Klik əlavə edildi — dəvət linki qa-cut@shoomla.az ünvanına göndərildi","×"]
+F double click POSTs: ["POST /v1/users"]
+F rows named QA Cüt Klik: 1
+F note 46 in row: "QQ\n\nQA Qeyd Uzun\n\nqa-qeyd@shoomla.az\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+F edit e-mail readonly: [true,"menecer@shoomla.az","rgb(255, 255, 255)"]
+F edit after Escape open: []

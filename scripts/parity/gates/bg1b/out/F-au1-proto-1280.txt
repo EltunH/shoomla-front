@@ -1,0 +1,18 @@
+T row 1 cells: ["Bakı Marketləri ASC|cursor pointer","Hüquqi|cursor pointer","+994 12 555 10 20|cursor pointer","—|cursor pointer","—|cursor pointer","—|cursor pointer","−52 399 ₼|cursor auto","|cursor auto","|cursor auto"]
+T click cell 0 «Bakı Marketləri ASC» 133x75: {"dialog":["Bakı Marketləri ASC","Tip","Müştəri"],"count":1}
+T click cell 1 «Hüquqi» 84x75: {"dialog":["Bakı Marketləri ASC","Tip","Müştəri"],"count":1}
+T click cell 2 «+994 12 555 10 20» 160x75: {"dialog":["Bakı Marketləri ASC","Tip","Müştəri"],"count":1}
+T click cell 3 «—» 94x75: {"dialog":["Bakı Marketləri ASC","Tip","Müştəri"],"count":1}
+T click cell 4 «—» 93x75: {"dialog":["Bakı Marketləri ASC","Tip","Müştəri"],"count":1}
+T click cell 5 «—» 109x75: {"dialog":["Bakı Marketləri ASC","Tip","Müştəri"],"count":1}
+T click cell 6 «−52 399 ₼» 149x75: {"dialog":null,"count":0}
+T click cell 7 «» 88x75: {"dialog":null,"count":0}
+T click cell 8 «» 72x75: {"dialog":null,"count":0}
+T double click: {"dialog":["Bakı Marketləri ASC","Tip","Müştəri"],"count":1}
+T row hover bg: "rgb(248, 250, 252)"
+T row focusables: ["A|+994 12 555 10 20|tel:+994125551020","BUTTON|−52 399 ₼|","BUTTON||","BUTTON||"]
+L row: ["dsfersefewdfw|cursor pointer","—|cursor pointer","—|cursor pointer","—|cursor pointer","—|cursor pointer","— hərəkət yoxdur|cursor auto","|cursor auto","|cursor auto"]
+L landowner detail: {"box":"880x623","text":["dsfersefewdfw","Tip","Torpaq sahibi","Bağ","Quba Bağı — bu bağın tərəfi (digər bağda eyni ad AYRI tərəfdir)","Kateqoriya","—","Telefon","—","Ünvan","—","VÖEN / rekvizit","—","Qeyd","—","Mənbə","istifadəçi əlavəsi","Balans — canlı","— hərəkət yoxdur","ƏLAQƏLI QEYDLƏR — CANLI","Anbar alışları","qeyd yoxdur","Məsrəf / Sərmayə","qeyd yoxdur","Verilən ödənişlər","qeyd yoxdur","Sil","Redaktə et"],"inputs":[],"buttons":["x|rgba(0, 0, 0, 0)|pointer","Sil|rgb(255, 255, 255)|pointer","Redaktə et|rgb(22, 163, 74)|pointer"]}
+R main: ["Müştərilər","Reyestr · 6 qeyd","İmport","İxrac","Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin.","AD\tNÖV\tTELEFON\tÜNVAN\tVÖEN\tQEYD\tBALANS","Bakı Marketləri ASC\tHüquqi\t+994 12 555 10 20\t—\t—\t—\t−52 399 ₼","Aaf Meyvə MMC\tHüquqi\t+994 12 408 77 33\t—\t—\t—\t−35 197 ₼","Şərab Zavodu №2\tHüquqi\t+994 50 333 44 55\t—\t—\t—\t0 ₼","Gənclik Şərab MMC\tHüquqi\t+994 55 212 90 11\t—\t—\t—\t−600 ₼","Fermer Kooperativi\tHüquqi\t+994 70 100 22 88\t—\t—\t—\t0 ₼","Fermer dostu\tHüquqi\t+994505442243\tCapayev\t65595oij\tuysadgnd test uygy iugy guyi ig8yui 7g87 yg u…\t— hərəkət yoxdur"]
+R row cells: ["Bakı Marketləri ASC|cursor pointer","Hüquqi|cursor pointer","+994 12 555 10 20|cursor pointer","—|cursor pointer","—|cursor pointer","—|cursor pointer","−52 399 ₼|cursor auto"]
+R Mühasib detail: {"box":"880x560","text":["Bakı Marketləri ASC","Tip","Müştəri","Bağ","Quba Bağı — bu bağın tərəfi (digər bağda eyni ad AYRI tərəfdir)","Növ","Hüquqi","Telefon","+994 12 555 10 20","Ünvan","—","VÖEN / rekvizit","—","Qeyd","—","Mənbə","istifadəçi əlavəsi","Balans — canlı","−52 399 ₼","ƏLAQƏLI QEYDLƏR — CANLI","Satışlar","1 qeyd · 1 ₼","Açıq nisyə","yoxdur","Alınan ödənişlər","1 qeyd · 52 400 ₼"],"inputs":[],"buttons":["x|rgba(0, 0, 0, 0)|pointer","−52 399 ₼|rgba(0, 0, 0, 0)|pointer"]}

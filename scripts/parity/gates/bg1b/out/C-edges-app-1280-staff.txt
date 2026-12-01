@@ -1,0 +1,3 @@
+T baxis@shoomla.az kassa buttons / texts: [0,0]
+T teskilat@shoomla.az kassa buttons / texts: [0,0]
+T sahib «Bütün bağlar» kassa buttons: 0

@@ -53,6 +53,17 @@
 
 ## RESUME HERE (next session)
 
+**Session 2026-12-01 (6).** BG1a + BG4 CLOSED (closeouts `950367a`, round 1 rows `9cfbf4a`; guard `6790c46`; wiki
+`723505f`). Decision (findings.md): BW-era drafts stay in `docs/inventory/drafts/` after their gate (not guard format).
+BG2 round 1 `a8bcff2`: 1 bug 3 risk — doc fixes done (G-4 AU5 rows deferred Q421 + task_plan BG2-follow «build AU5
+after BG», G-9 OA11 source); code open: G-7 salary-start writable on archived farm (`SalaryStartRow.tsx:90`, mock F09-1
+`farmSettings.ts:271`), G-1 mock farm-name similarKey refuses look-alikes vs Q451 b (`land.ts:621`, AN-155 text).
+BG3 round 1 `964a878`: 2 bug 9 risk 1 q (Q608 filed) — doc fixes `c053a58` (G-1, G-9, G-14, G-15, G-16, G-22,
+G-27); code open: G-25 CloseSeasonDialog no `isNoRoute` (`CloseSeasonDialog.tsx:287-290`), G-12 irrigation journal
+responsible name only from the list (`useFarmLookups.ts:33-46`, needs AN / BR), G-10 N-17 test can never fail, G-26
+two harvest figures for one season (finance vs plantings mock). BG1b round 1 still running. NEXT: one fix agent for
+BG2 + BG3 (+ BG1b) code findings after BG1b ends, then round 2 of BG1b / BG2 / BG3 (two at a time), BG5, BG6.
+
 **Session 2026-12-01 (5).** Round 2 done (44 min each, in parallel): BG1a 0 bug / 2 risk (G-39 quick-add note not
 cleared by a hand pick; G-41 doc, fixed in `aa2fd20`), BG4 1 bug / 1 risk (G-35 «Aylıq maaşlı» on a row nobody worked;
 G-36 piece rows block «İşi tamamla» where the prototype only warns). Reports + r2 scripts `aa2fd20`. Closeout fixes

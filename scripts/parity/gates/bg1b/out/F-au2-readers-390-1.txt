@@ -1,0 +1,10 @@
+I form: ["Yeni gəlir","Yeni müştəri"]
+I «BAKI MARKETLƏRI ASC»: {"toasts":["✓ «Bakı Marketləri ASC» artıq var — mövcud müştəri seçildi. ×"],"dialogs":["Yeni gəlir"],"picker":"Bakı Marketləri ASC","posts":1}
+I2 form: ["Yeni gəlir","Yeni müştəri"]
+I2 «F Yeni Alıcı»: {"toasts":["✓ F Yeni Alıcı əlavə edildi ×"],"dialogs":["Yeni gəlir"],"picker":"F Yeni Alıcı","posts":2}
+E form: ["Yeni məsrəf","Yeni təchizatçı"]
+E «agrokimya mmc»: {"toasts":["✓ «AgroKimya MMC» artıq var — mövcud təchizatçı seçildi. ×"],"dialogs":["Yeni məsrəf"],"picker":"AgroKimya MMC","posts":1}
+C form: ["Yeni sərmayə","Yeni təchizatçı"]
+C «YARA AZERBAIJAN»: {"toasts":["✓ «Yara Azerbaijan» artıq var — mövcud təchizatçı seçildi. ×"],"dialogs":["Yeni sərmayə"],"picker":"Yara Azerbaijan","posts":1}
+P form: ["Yeni anbar elementi","Yeni təchizatçı"]
+P «BOX PAK MMC»: {"toasts":["✓ «Box Pak MMC» artıq var — mövcud təchizatçı seçildi. ×"],"dialogs":["Yeni anbar elementi"],"picker":"Box Pak MMC","posts":1}

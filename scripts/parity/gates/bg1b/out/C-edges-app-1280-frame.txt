@@ -1,0 +1,6 @@
+N sidebar registry group texts: ["İşçilər [UP 10px/700 rgb(148, 163, 184)]","İşçilər","Günəmuzd kateqoriyaları","Kataloq [UP 10px/700 rgb(148, 163, 184)]","Maliyyə kateqoriyaları","Sistem [UP 10px/700 rgb(148, 163, 184)]","Sistem girişi & Rollar","Tənzimləmələr"]
+N «Yeni rol» on the page: 1
+N footer: "Rollar sabitdir (altı rol); giriş nəzarətini backend icra edir. «Kassa icazəsi»: hər bağ üçün ayrıca «Pul verir» / «Pul qəbul edir». İcazəsi olmayan şəxs Ödəyən / Qəbul edən siyahısında görünmür (Sahib həmişə icazəlidir). Burada həm də «Dövr kilidini idarə edir» həvaləsi verilir."
+N columns: ["AD","ROL","BAĞ ƏHATƏSİ","STATUS","KASSA İCAZƏSİ","İŞÇİ QEYDİ","ƏMƏLİYYATLAR"]
+N h1 / subtitle: "Sistem girişi & Rollar"
+N row hover bg: "rgb(248, 250, 252)"

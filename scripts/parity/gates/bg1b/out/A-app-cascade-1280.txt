@@ -1,0 +1,24 @@
+C Test Bağı card: ["Aylıq maaşlar","Aylıq maaşlı işçi hələ yoxdur — «İşçi əlavə et» ilə yaradın; qeydlər Reyestr → İşçilər tabında saxlanır.","İşçi əlavə et"]
+C add button: "103x35|rgb(255, 255, 255)|rgb(226, 232, 240)|9px|9px 15px|12.5px/600|rgb(51, 65, 85)|pointer|false"
+C form: ["Yeni işçi","Bu qeyd Test Bağı bağına yazılacaq — işçilər bağ-bağ saxlanır.","Növ *","Aylıq maaşlı","Sürücü","Ad *"]
+C kind: "MONTHLY[Aylıq maaşlı/Sürücü]"
+C toast: ["✓","Yadda saxlanıldı","×"]
+C card after: ["Aylıq maaşlar","1 aylıq işçi · 2026-12: 0 hesablanıb, 1 qalır","Maaş hesabla"]
+S dialog head: ["Dekabr 2026 maaşları","Quba Bağı · məsrəf (Əmək)","ⓘ necə işləyir","Dekabr 2026 hələ bitməyib — maaşı əvvəlcədən yazırsınız. Səbəb məcburidir (məs. işçi tezdən gedir, avansı maaşa çevirmək).","Elşən Quliyev","Briqadir · ödəniş: 1-5","Ödənildi","Veriləcək","qismən ödə ›","Rauf Hüseynov","Bağban · ödəniş: 1-5","Ödənildi","Veriləcək","qismən ödə ›"]
+S dashed row: "572x37|dashed rgb(203, 213, 225)|rgb(255, 255, 255)|12.5px/600|rgb(71, 85, 105)"
+S form over dialog: ["Dekabr 2026 maaşları","Yeni işçi"]
+S after cancel: ["Dekabr 2026 maaşları"]
+S save toast: ["✓","Yadda saxlanıldı","×"]
+S dialogs after save: ["Dekabr 2026 maaşları"]
+S month list has Səbinə: true
+S pickers: ["_r_a_","_r_c_"]
+S «Tapşırıq verən» add rows: []
+S «İcra edən» add rows: "no such picker"
+D pickers: ["_r_a_","_r_c_","_r_e_","_r_m_","_r_h_","_r_j_","_r_n_"]
+D «Tapşırıq verən» add rows: ["+ Yeni işçi əlavə et… (tam forma)|rgb(21, 128, 61)|700|on"]
+D form: ["Yeni işçi","Bu qeyd Quba Bağı bağına yazılacaq — işçilər bağ-bağ saxlanır.","Növ *","Aylıq maaşlı"]
+D toast: ["✓","Yadda saxlanıldı","×"]
+D «Tapşırıq verən» value: "Murad Əsədov"
+D «Ödəyən» add rows: ["+ Yeni işçi əlavə et… (tam forma)|rgb(21, 128, 61)|700|on"]
+L pickers: ["_r_b_","_r_c_","1-ci sətir: sort","_r_h_","_r_j_","_r_k_","_r_m_"]
+L «Tapşıran» add rows: []

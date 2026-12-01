@@ -1,0 +1,53 @@
+C card: ["Bakı Marketləri ASC","Hüquqi · +994 12 555 10 20","12 100 ₼","Aktiv","Redaktə"]
+C card cursor / box: "pointer 25,569 340x112"
+C click name 340x112: {"dialogs":["Bakı Marketləri ASC | Tip | Müştəri"],"url":"/registry/customers"}
+C click sub line 340x112: {"dialogs":["Bakı Marketləri ASC | Tip | Müştəri"],"url":"/registry/customers"}
+C click balance (right) 340x112: {"dialogs":["Bakı Marketləri ASC | Tip | Müştəri"],"url":"/registry/customers"}
+C click status badge 340x112: {"dialogs":["Bakı Marketləri ASC | Tip | Müştəri"],"url":"/registry/customers"}
+C click empty middle of the bottom row 340x112: {"dialogs":["Bakı Marketləri ASC | Tip | Müştəri"],"url":"/registry/customers"}
+C «Redaktə»: ["Redaktə — müştəri | Ad * | Növ (istəyə bağlı)"]
+C switch: ["«Bakı Marketləri ASC» deaktiv edilsin? | Qeyd Reyestrdə qalır, amma heç bir seçimdə görünməyəcək. İstənilən vaxt yenidən aktiv edə bilərsiniz. | Ləğv et"]
+C after the confirm «Ləğv et»: []
+C switch confirm then Escape: []
+C double click card: ["Bakı Marketləri ASC | Tip | Müştəri"]
+L card: ["Quba Bələdiyyəsi","Quba rayonu · icarə müqaviləsi 2031-ə qədər","Aktiv","Redaktə"]
+L card cursor / box: "pointer 25,314 340x112"
+L click name 340x112: {"dialogs":["Quba Bələdiyyəsi | Tip | Torpaq sahibi"],"url":"/registry/landowners"}
+L click sub line 340x112: {"dialogs":["Quba Bələdiyyəsi | Tip | Torpaq sahibi"],"url":"/registry/landowners"}
+L click balance (right) 340x112: {"dialogs":["Quba Bələdiyyəsi | Tip | Torpaq sahibi"],"url":"/registry/landowners"}
+L click status badge 340x112: {"dialogs":["Quba Bələdiyyəsi | Tip | Torpaq sahibi"],"url":"/registry/landowners"}
+L click empty middle of the bottom row 340x112: {"dialogs":["Quba Bələdiyyəsi | Tip | Torpaq sahibi"],"url":"/registry/landowners"}
+L «Redaktə»: ["Redaktə — torpaq sahibi | Ad * | Telefon (istəyə bağlı)"]
+L switch: ["«Quba Bələdiyyəsi» deaktiv edilsin? | Qeyd Reyestrdə qalır, amma heç bir seçimdə görünməyəcək. İstənilən vaxt yenidən aktiv edə bilərsiniz. | Ləğv et"]
+L after the confirm «Ləğv et»: []
+L switch confirm then Escape: []
+L double click card: ["Quba Bələdiyyəsi | Tip | Torpaq sahibi"]
+A card: ["AgroKimya MMC · Quba Bağı","Dərman/gübrə · +994 12 447 00 12","−6 390 ₼","Aktiv"]
+A card cursor / box: "pointer 25,400 340x88"
+A click name 340x88: {"dialogs":["AgroKimya MMC | Tip | Təchizatçı"],"url":"/registry/suppliers"}
+A click sub line 340x88: {"dialogs":["AgroKimya MMC | Tip | Təchizatçı"],"url":"/registry/suppliers"}
+A click balance (right) 340x88: {"dialogs":["AgroKimya MMC | Tip | Təchizatçı"],"url":"/registry/suppliers"}
+A click status badge 340x88: {"dialogs":["AgroKimya MMC | Tip | Təchizatçı"],"url":"/registry/suppliers"}
+A click empty middle of the bottom row 340x88: {"dialogs":["AgroKimya MMC | Tip | Təchizatçı"],"url":"/registry/suppliers"}
+R Viewer main: ["Müştərilər","Reyestr · 4 qeyd","İxrac","Bölmə","Müştərilər","Təchizatçılar","Torpaq sahibləri","İşçilər","Məhsullar","Sortlar","Əməliyyatlar","Vahidlər","İtki səbəbləri","Materiallar"]
+R Viewer card: ["Bakı Marketləri ASC","Hüquqi · +994 12 555 10 20","12 100 ₼","Aktiv"]
+R Viewer card cursor / box: "pointer 25,593 340x88"
+R Viewer click name 340x88: {"dialogs":["Bakı Marketləri ASC | Tip | Müştəri"],"url":"/registry/customers"}
+R Viewer click sub line 340x88: {"dialogs":["Bakı Marketləri ASC | Tip | Müştəri"],"url":"/registry/customers"}
+R Viewer click balance (right) 340x88: {"dialogs":["Bakı Marketləri ASC | Tip | Müştəri"],"url":"/registry/customers"}
+R Viewer click status badge 340x88: {"dialogs":["Bakı Marketləri ASC | Tip | Müştəri"],"url":"/registry/customers"}
+R Viewer click empty middle of the bottom row 340x88: {"dialogs":["Bakı Marketləri ASC | Tip | Müştəri"],"url":"/registry/customers"}
+M Mühasib main: ["Müştərilər","Reyestr · 4 qeyd","İmport","İxrac","Yeni müştəri","Bölmə","Müştərilər","Təchizatçılar","Torpaq sahibləri","İşçilər","Məhsullar","Sortlar","Əməliyyatlar","Vahidlər"]
+M Mühasib card: ["Bakı Marketləri ASC","Hüquqi · +994 12 555 10 20","12 100 ₼","Aktiv","Redaktə"]
+M Mühasib card cursor / box: "pointer 25,569 340x112"
+M Mühasib click name 340x112: {"dialogs":["Bakı Marketləri ASC | Tip | Müştəri"],"url":"/registry/customers"}
+M Mühasib click sub line 340x112: {"dialogs":["Bakı Marketləri ASC | Tip | Müştəri"],"url":"/registry/customers"}
+M Mühasib click balance (right) 340x112: {"dialogs":["Bakı Marketləri ASC | Tip | Müştəri"],"url":"/registry/customers"}
+M Mühasib click status badge 340x112: {"dialogs":["Bakı Marketləri ASC | Tip | Müştəri"],"url":"/registry/customers"}
+M Mühasib click empty middle of the bottom row 340x112: {"dialogs":["Bakı Marketləri ASC | Tip | Müştəri"],"url":"/registry/customers"}
+K teskilat (Bütün bağlar) main: ["Müştərilər","Reyestr · 0 qeyd","İmport","İxrac","Yeni müştəri","Bölmə","Müştərilər","Təchizatçılar","Torpaq sahibləri","İşçilər","Məhsullar","Sortlar","Əməliyyatlar","Vahidlər"]
+K teskilat (Bütün bağlar) rows: 0
+Z sezon (partial owner) main: ["Müştərilər","Reyestr · 0 qeyd","İmport","İxrac","Yeni müştəri","Bölmə","Müştərilər","Təchizatçılar","Torpaq sahibləri","İşçilər","Məhsullar","Sortlar","Əməliyyatlar","Vahidlər"]
+Z sezon (partial owner) rows: 0
+Y yeni (empty orchard) main: ["Müştərilər","Reyestr · 0 qeyd","İmport","İxrac","Yeni müştəri","Bölmə","Müştərilər","Təchizatçılar","Torpaq sahibləri","İşçilər","Məhsullar","Sortlar","Əməliyyatlar","Vahidlər"]
+Y yeni (empty orchard) rows: 0

@@ -1,0 +1,11 @@
+focus + Tab ×2 without typing: {"req":[],"toast":[]}
+same value 180 typed again: {"req":[],"toast":[],"ok":0}
+dirty ✓: "|16px/400|rgb(255, 255, 255)|rgb(22, 163, 74)|0px|8px|rgb(255, 255, 255)|pointer|245,428 30x30"
+Escape while dirty: {"value":"190","ok":1,"req":[]}
+Enter after Escape: {"value":"190","ok":0,"req":["PATCH /v1/farm-settings {\"farmId\":\"f1\",\"updatedAt\":\"2026-09-24T08:00:00.000Z\",\"leaseWarnDays\":190}"],"toast":["✓","Yadda saxlanıldı","×"]}
+✓ dblclick: {"value":"170","req":["PATCH /v1/farm-settings {\"farmId\":\"f1\",\"updatedAt\":\"2026-12-01T17:49:15.734Z\",\"leaseWarnDays\":170}"],"toast":["✓","Yadda saxlanıldı","×"],"ok":0,"focused":null}
+✓ while the request runs: "dis=true|busy=true|svg=lucide lucide-loader-circle lucide-loader-2 size-[15px] animate-spin"
+busy: second click + Enter: {"req":["PATCH /v1/farm-settings {\"farmId\":\"f1\",\"updatedAt\":\"2026-12-01T17:49:19.935Z\",\"leaseWarnDays\":160}"],"value":"160","toast":["✓","Yadda saxlanıldı","×"]}
+chip busy: ["Həftəlik|dis=true|true","2 həftəlik|dis=true|false","Aylıq|dis=true|false"]
+chip busy second pick: {"req":["PATCH /v1/farm-settings {\"farmId\":\"f1\",\"updatedAt\":\"2026-12-01T17:49:25.573Z\",\"wagePayPeriod\":\"BIWEEKLY\"}"],"pressed":["2 həftəlik"],"toast":["✓","İşçi ödəniş dövrü: 2 həftəlik","×"]}
+time keys: "21 s"

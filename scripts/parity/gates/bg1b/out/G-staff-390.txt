@@ -1,0 +1,52 @@
+== width 390 ==
+C3-1 staff: ["Elşən Quliyev · Briqadir · Kişi · Quba Bağı · 800 ₼/ay · 1-5 · verir, qəbul edir · Aktiv · Redaktə","Rauf Hüseynov · Bağban · Kişi · Quba Bağı · 800 ₼/ay · 1-5 · verir · Aktiv · Redaktə","Elnur Məmmədov · Sürücü · Kişi · Quba Bağı · 8 ₼/motor-saat · saatlıq (iş qeydindən) · İcazə yoxdur · Aktiv · Redaktə","Kamran Əliyev · Sürücü · Kişi · Quba Bağı · 40 ₼/gün · günəmuzd (iş qeydindən) · İcazə yoxdur · Aktiv · Redaktə"]
+overflow staff: {"page":false,"dialogScrollX":[]}
+C3-1 reqs: ["GET /v1/employees?farmId=f1&page=1&limit=100","GET /v1/employees?farmId=f1&page=1&limit=100"]
+detail: ["Elşən Quliyev","Vəzifə","Briqadir","Cinsiyyət","Kişi","Bağ","Quba Bağı","Ödəniş","800 ₼/ay","Ödəniş günləri","1-5","ƏLAQƏLİ QEYDLƏR — CANLI","İş qeydləri","1 qeyd","Balans","0 ₼","Sil","Redaktə et"]
+overflow detail: {"page":false,"dialogScrollX":[]}
+empty save disabled: true
+salary 0 save disabled: true
+salary 0 click: "blocked"
+salary 0 errors: []
+salary 0 writes: []
+C3-4 toasts: ["✓ Yadda saxlanıldı ×"]
+C3-4 writes: ["POST /v1/employees body={\"farmId\":\"f1\",\"isDriver\":false,\"name\":\"Gateqə\",\"gender\":\"MALE\",\"payMode\":\"MONTHLY\",\"salary\":75000,\"payday\":\"5\",\"clientUuid\":\"07ddc42a-003b-4ed1-8214-949142f7ab5c\"}"]
+driver form labels: ["Növ *","Ad *","Soyad (istəyə bağlı)","Cinsiyyət *","Ödəniş rejimi *","Günəmuzd (₼/gün) — işlədiyi hər gün bir dəfə borc yazılır *"]
+C3-5 toasts: ["✓ Yadda saxlanıldı ×"]
+C3-5 writes: ["POST /v1/employees body={\"farmId\":\"f1\",\"isDriver\":true,\"name\":\"Gatesürücü\",\"gender\":\"MALE\",\"payMode\":\"DAILY\",\"dayRate\":4000,\"clientUuid\":\"a80cd564-2653-4e3a-bf23-a738b87377b5\"}"]
+C3-7 toasts: ["✓ Yadda saxlanıldı ×","✓ Elşən Quliyev yeniləndi ×"]
+C3-7 writes: ["PATCH /v1/employees/emp-f1-1 body={\"farmId\":\"f1\",\"name\":\"Elşən\",\"surname\":\"Quliyev\",\"gender\":\"MALE\",\"position\":\"Gate briqadir\",\"payMode\":\"MONTHLY\",\"salary\":80000,\"payday\":\"1-5\",\"hourRate\":null,\"dayRate\":null,\"updatedAt\":\"2026-10-01T08:00:00.000Z\"}"]
+C4-1 kassa summaries: ["verir, qəbul edir","verir","İcazə yoxdur","İcazə yoxdur","İcazə yoxdur","İcazə yoxdur","verir, qəbul edir","verir","İcazə yoxdur","İcazə yoxdur","İcazə yoxdur","İcazə yoxdur"]
+before: ["Quba Bağı: Pul verir=false, Pul qəbul edir=false"]
+overflow kassa: {"page":false,"dialogScrollX":[]}
+C4-3 toasts: ["✓ Elşən Quliyev yeniləndi ×","✓ Gateqə — Quba Bağı: pul vermə icazəsi verildi ×"]
+after: ["Quba Bağı: Pul verir=true, Pul qəbul edir=false"]
+C4-3 PUTs: ["PUT /v1/employees/emp-f1-52c0ffdf-08cd-427d-9ff1-4ff8c4e0fa7c/cash-permission body={\"farmId\":\"f1\",\"pay\":true,\"receive\":false}"]
+C4-3b receive on: ["Quba Bağı: Pul verir=true, Pul qəbul edir=true"]
+C4-4 ask: ["Gateqə — Quba Bağı: pul vermə icazəsi alınsın?","İcazəsi olmayan şəxs həmin siyahılarda görünmür. Köhnə qeydlərə təsir etmir.","Ləğv et","İcazəni al"]
+C4-4 after Escape: ["Quba Bağı: Pul verir=true, Pul qəbul edir=true"]
+C4-4 after confirm: ["Quba Bağı: Pul verir=false, Pul qəbul edir=true"]
+C4-4 PUTs: ["PUT /v1/employees/emp-f1-52c0ffdf-08cd-427d-9ff1-4ff8c4e0fa7c/cash-permission body={\"farmId\":\"f1\",\"pay\":true,\"receive\":true}","PUT /v1/employees/emp-f1-52c0ffdf-08cd-427d-9ff1-4ff8c4e0fa7c/cash-permission body={\"farmId\":\"f1\",\"pay\":false,\"receive\":true}"]
+summaries after: ["verir, qəbul edir","verir","İcazə yoxdur","İcazə yoxdur","qəbul edir","İcazə yoxdur","verir, qəbul edir","verir","İcazə yoxdur","İcazə yoxdur","qəbul edir","İcazə yoxdur"]
+off dialog: ["«Gateqə» deaktiv edilsin?","İşçi çıxdığı ay maaş siyahısında qalır, ertəsi gündən seçimlərdə görünmür; tarixçə və balans qalır. Yenidən aktiv etsəniz tarix silinir.","İşdən çıxma tarixi — boş = bu gün","Ləğv et","Deaktiv et"]
+C3-8 toasts: ["✓ Gateqə — Quba Bağı: pul vermə icazəsi alındı ×","✓ Gateqə — deaktiv edildi ×"]
+C3-8 writes: ["PATCH /v1/employees/emp-f1-52c0ffdf-08cd-427d-9ff1-4ff8c4e0fa7c body={\"farmId\":\"f1\",\"active\":false,\"updatedAt\":\"2026-12-01T17:53:36.191Z\"}"]
+summaries after off: ["verir, qəbul edir","verir","İcazə yoxdur","İcazə yoxdur","İcazə yoxdur","İcazə yoxdur","verir, qəbul edir","verir","İcazə yoxdur","İcazə yoxdur","İcazə yoxdur","İcazə yoxdur"]
+C3-8 kassa of inactive: ["Quba Bağı: Pul verir=false, Pul qəbul edir=false"]
+C4-5 toasts: ["✓ Gateqə — deaktiv edildi ×","! Deaktiv şəxsə kassa icazəsi verilmir. ×"]
+C3-9 writes: ["PUT /v1/employees/emp-f1-52c0ffdf-08cd-427d-9ff1-4ff8c4e0fa7c/cash-permission body={\"farmId\":\"f1\",\"pay\":true,\"receive\":false}","PATCH /v1/employees/emp-f1-52c0ffdf-08cd-427d-9ff1-4ff8c4e0fa7c body={\"farmId\":\"f1\",\"active\":true,\"updatedAt\":\"2026-12-01T17:53:38.843Z\"}"]
+delete dialog: ["Silinsin?","Gatesürücü — İşçilər siyahısından silinəcək.","Heç bir qeyddə istifadə olunmayıb — sərbəst silinir.","Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin.","Ləğv et","Sil"]
+C3-12 toasts: ["✓ Gatesürücü silindi ×"]
+C3-12 reqs: ["GET /v1/employees/emp-f1-abf8380f-a811-4760-9753-86e9391ef965/delete-impact","GET /v1/employees/emp-f1-abf8380f-a811-4760-9753-86e9391ef965/delete-impact","DELETE /v1/employees/emp-f1-abf8380f-a811-4760-9753-86e9391ef965?farmId=f1"]
+users kassa: ["İcazə yoxdur","İcazə yoxdur","verir","İcazə yoxdur","İcazə yoxdur","İcazə yoxdur","İcazə yoxdur","Quba: verir, qəbul edir","Sahib — hər yerdə"]
+overflow users: {"page":false,"dialogScrollX":[]}
+Rəşad before: ["Quba Bağı: Pul verir=false, Pul qəbul edir=false"]
+C4-6 reqs: ["GET /v1/users/u-op/cash-permission?farmId=f1","GET /v1/users/u-op/cash-permission?farmId=f1"]
+C4-7 toasts: ["✓ Rəşad Hüseynov — Quba Bağı: pul qəbulu icazəsi verildi ×"]
+Rəşad after: ["Quba Bağı: Pul verir=false, Pul qəbul edir=true"]
+C4-7 reqs: ["PUT /v1/users/u-op/cash-permission body={\"farmId\":\"f1\",\"pay\":false,\"receive\":true}","GET /v1/users?page=1&limit=100","GET /v1/users/u-op/cash-permission?farmId=f1"]
+cash-op payer options: ["Bağlararası köçürmə","Sahibkar çıxışı","Mədaxil (digər)","Məxaric (digər)","Elşən Quliyev","Rauf Hüseynov","Elçin Şəfa","Leyla Məmmədova"]
+cash-op receiver options: ["Bağlararası köçürmə","Sahibkar çıxışı","Mədaxil (digər)","Məxaric (digər)","Elşən Quliyev","Elçin Şəfa","Leyla Məmmədova","Rəşad Hüseynov"]
+VIOLATIONS: ["NO-ROUTE GET /v1/employees/emp-f1-abf8380f-a811-4760-9753-86e9391ef965/delete-impact","NO-ROUTE GET /v1/employees/emp-f1-abf8380f-a811-4760-9753-86e9391ef965/delete-impact"]
+problems: ["console: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","422 PUT /v1/employees/emp-f1-52c0ffdf-08cd-427d-9ff1-4ff8c4e0fa7c/cash-permission {\"error\":{\"code\":\"VALIDATION\",\"message\":\"A deactivated employee is granted nothing\",\"requestId\":\"mock-ac8d99a5-1739-4d2e-96da-1e4bfd414e8f\",\"rule\":\"3.10.5-inactive\",\"details\":{\"field\":\"id\"}}}"]
+seconds: 45

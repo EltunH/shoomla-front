@@ -1,0 +1,19 @@
+D «bakı  marketləri asc» note before save: ["Oxşar ad var: «Bakı Marketləri ASC». Eyni şeydirsə, mövcudu istifadə edin."]
+D «bakı  marketləri asc»: {"toasts":["✓ bakı marketləri asc əlavə edildi ×"],"dialogs":[],"rows":"4 -> 5"}
+D «BAKI MARKETLƏRI ASC» note before save: ["Oxşar ad var: «bakı marketləri asc». Eyni şeydirsə, mövcudu istifadə edin."]
+D «BAKI MARKETLƏRI ASC»: {"toasts":["✓ «Bakı Marketləri ASC» artıq var — mövcud müştəri seçildi. ×"],"dialogs":[],"rows":"4 -> 5"}
+D «fermer kooperativi» note before save: []
+D «fermer kooperativi»: {"toasts":["! «Fermer Kooperativi» söndürülüb — Reyestrdə aktiv edin ×"],"dialogs":["Yeni müştəri"],"rows":"4 -> 5"}
+D «Aaf Meyve MMC» (ə/e) note: ["Oxşar ad var: «Aaf Meyvə MMC». Eyni şeydirsə, mövcudu istifadə edin."]
+D «Aaf Meyve MMC» save: "enabled|rgb(22, 163, 74)|pointer"
+S «AGROKIMYA MMC»: {"toasts":["✓ «AgroKimya MMC» artıq var — mövcud təchizatçı seçildi. ×"],"dialogs":[],"rows":"3 -> 3"}
+O «QUBA BƏLƏDIYYƏSI»: {"toasts":["✓ «Quba Bələdiyyəsi» artıq var — mövcud torpaq sahibi seçildi. ×"],"dialogs":[]}
+X Yeni müştəri «agrokimya mmc»: {"toasts":["! «AgroKimya MMC» bu bağda artıq təchizatçı kimi var — eyni ad iki tərəfdə balansı qarışdırar. Fərqli ad yazın (məs. «agrokimya mmc (müştəri)»). ×"],"dialogs":["Yeni müştəri"]}
+X Yeni müştəri «quba bələdiyyəsi»: {"toasts":["! «Quba Bələdiyyəsi» bu bağda artıq torpaq sahibi kimi var — eyni ad iki tərəfdə balansı qarışdırar. Fərqli ad yazın (məs. «quba bələdiyyəsi (müştəri)»). ×"],"dialogs":["Yeni müştəri"]}
+X Yeni torpaq sahibi «Bakı Marketləri ASC»: {"toasts":["! «Bakı Marketləri ASC» bu bağda artıq müştəri kimi var — eyni ad iki tərəfdə balansı qarışdırar. Fərqli ad yazın (məs. «Bakı Marketləri ASC (torpaq sahibi)»). ×"],"dialogs":["Yeni torpaq sahibi"]}
+X Yeni təchizatçı «Araz Market ASC»: {"toasts":["! «Araz Market ASC» bu bağda artıq müştəri kimi var — eyni ad iki tərəfdə balansı qarışdırar. Fərqli ad yazın (məs. «Araz Market ASC (təchizatçı)»). ×"],"dialogs":["Yeni təchizatçı"]}
+R → «fermer kooperativi»: {"toasts":["! «Fermer Kooperativi» adlı qeyd artıq var — ad dəyişdirilmədi (hərf ölçüsü və i/ı fərqi eyni ad sayılır). ×"],"dialogs":["Redaktə — müştəri"]}
+R → «Yara Azerbaijan»: {"toasts":["! «Yara Azerbaijan» bu bağda artıq təchizatçı kimi var — ad dəyişdirilmədi. ×"],"dialogs":["Redaktə — müştəri"]}
+R «a» save: "disabled|rgb(203, 213, 225)|not-allowed"
+R → «Aaf Meyvə MMC»: {"toasts":["✓ Aaf Meyvə MMC yeniləndi ×"],"dialogs":[]}
+R → «AAF MEYVƏ MMC»: {"toasts":["✓ AAF MEYVƏ MMC yeniləndi ×"],"dialogs":[]}

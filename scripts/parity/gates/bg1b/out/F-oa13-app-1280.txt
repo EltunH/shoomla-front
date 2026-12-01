@@ -1,0 +1,68 @@
+== sahib@ customers az @1280
+counts: "8 yeni · 0 dəyişiksiz (ötürülür) · 9 xəta"
+  2 XƏTA C — ad boş və ya çox qısadır
+  3 YENİ Ab
+  4 XƏTA NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN — ad 120 simvoldan uzundur
+  5 YENİ MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+  6 XƏTA KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK — ad 120 simvoldan uzundur; «Ad»: At most 200 characters
+  7 XƏTA bir qeyd — «Ad»: A party has a name
+  8 XƏTA Tel Az · 050 1 — telefon düzgün deyil: 050 1
+  9 XƏTA Tel Herf · abc 1234567 — telefon düzgün deyil: abc 1234567
+  10 XƏTA Tel Uzun · +994 50 123 45 67 89 00 11 — telefon düzgün deyil: +994 50 123 45 67 89 00 11
+  11 YENİ Tel Yaxşı · +994 (12) 555-10-21
+  12 YENİ Tel Yaxşı2 · 050 123 45 67
+  13 XƏTA AgroKimya MMC — bu ad başqa tərəfdə var
+  14 XƏTA quba bələdiyyəsi — bu ad başqa tərəfdə var
+  15 YENİ BAKI MARKETLƏRİ ASC
+  16 YENİ Fermer Kooperativi
+  17 YENİ F13 Yeni Alıcı
+  18 YENİ F13 Yeni Alıcı
+save: {"text":"Yaz — 0 qeyd","enabled":false}
+overflow (dialog open): false
+requests: ["POST imports keys=csv,dryRun,farmId,partyType dryRun=true","GET parties ?farmId=f1&page=1&limit=100"]
+/v1 >= 400: ["422 POST /v1/imports/parties"]
+console errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
+== sahib@ customers az @1280
+counts: "2 yeni · 1 dəyişiksiz (ötürülür) · 0 xəta"
+  2 YENİ F13 Bir
+  3 YENİ F13 İki
+  4 DƏYİŞİKSİZ BAKI MARKETLƏRİ ASC
+save: {"text":"Yaz — 2 qeyd","enabled":true}
+overflow (dialog open): false
+requests: ["POST imports keys=csv,dryRun,farmId,partyType dryRun=true","GET parties ?farmId=f1&page=1&limit=100"]
+/v1 >= 400: []
+console errors: []
+== sahib@ suppliers az @1280
+counts: "1 yeni · 1 dəyişiksiz (ötürülür) · 1 xəta"
+  2 XƏTA Bakı Marketləri ASC — bu ad başqa tərəfdə var
+  3 DƏYİŞİKSİZ Yara Azerbaijan · Gübrə
+  4 YENİ F13 Satıcı · Ting
+save: {"text":"Yaz — 0 qeyd","enabled":false}
+overflow (dialog open): false
+requests: ["POST imports keys=csv,dryRun,farmId,partyType dryRun=true","GET parties ?farmId=f1&page=1&limit=100"]
+/v1 >= 400: []
+console errors: []
+== sahib@ landowners az @1280
+counts: "1 yeni · 0 dəyişiksiz (ötürülür) · 1 xəta"
+  2 XƏTA Araz Market ASC — bu ad başqa tərəfdə var
+  3 YENİ F13 Sahib · 050 222 33 44
+save: {"text":"Yaz — 0 qeyd","enabled":false}
+overflow (dialog open): false
+requests: ["POST imports keys=csv,dryRun,farmId,partyType dryRun=true","GET parties ?farmId=f1&page=1&limit=100"]
+/v1 >= 400: []
+console errors: []
+== sahib@ customers en @1280
+counts: "1 new · 0 unchanged (skipped) · 4 errors"
+  2 ERROR C — name empty or too short
+  3 ERROR NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN — name longer than 120 characters
+  4 ERROR Tel Az · 050 1 — phone is not valid: 050 1
+  5 ERROR AgroKimya MMC — this name belongs to another party
+  6 NEW F13 New Buyer
+save: {"text":"Write — 0 records","enabled":false}
+overflow (dialog open): false
+requests: ["POST imports keys=csv,dryRun,farmId,partyType dryRun=true","GET parties ?farmId=f1&page=1&limit=100"]
+/v1 >= 400: []
+console errors: []
+role baxis@shoomla.az İmport: 0
+role menecer@shoomla.az İmport: 1
+role muhasib@shoomla.az İmport: 1

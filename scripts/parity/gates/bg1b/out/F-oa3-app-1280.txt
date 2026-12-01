@@ -1,0 +1,15 @@
+setup: {"product":201,"parcel":201,"sort":201,"planting":201,"injected":{"ok":true}}
+rename: {"listed":["F3 Yeni"],"sortRename":200}
+C-1/2 land F3 lines: ["Alma · Şaftalı · F3 Yeni","F3 YENİ BAĞI","F3 Yeni · F3 Sort Yeni","F3 Yeni yeniləndi"]
+C-1/2 land: {"newName":false,"oldName":false,"overflow":false}
+C-3 detail: {"newName":true,"oldName":false,"lines":["F3 Yeni bağı","1-ci kvartal · F3 Yeni","F3 Sort","F3 Sort Yeni","F3 Yeni yeniləndi"]}
+C-4 plantings F3 lines: ["Quba Bağı · F3 Yeni · 01.01.2026 → açıq","F3 YENİ","F3 Sort","F3 Yeni yeniləndi"]
+C-4/6 panel: {"panel":1,"title":"F3 Yeni · 1-ci kvartal","sortWritten":true,"overflow":false}
+C-5 seasons: {"open":1,"newLabel":true,"oldLabel":false}
+C-7/8 journal: {"line":"24.10.2026 Sİ-F3 Məhsul yığımı F3 Yeni bağı · 1-ci kvartal F3 Sort Həmyəlidən gələnlər 4 nəfər 80 ₼ 4×20 ₼ ~1 t, F3 Sort — gözləyir Tamamla","pickerOptions":["F3 Yeni bağı · 1-ci kvartal"]}
+C-9 all farms F3 lines: ["Quba Bağı · F3 Yeni · 01.01.2026 → açıq","QUBA BAĞI · F3 YENİ","F3 Sort"]
+S switched off: {"patch":200,"err":null,"lines":["Alma · Şaftalı · F3 Yeni","F3 YENİ BAĞI","F3 Yeni · F3 Sort Yeni"]}
+C-12 deleted land: {"del":200,"err":null,"lines":["Alma · Şaftalı · F3 Yeni","F3 YENİ BAĞI","F3 Yeni · F3 Sort Yeni"]}
+C-12 deleted plantings: ["Quba Bağı · F3 Yeni · 01.01.2026 → açıq","F3 YENİ","F3 Sort"]
+/v1 >= 400: []
+console errors: []
