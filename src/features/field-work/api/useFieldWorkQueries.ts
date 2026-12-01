@@ -102,10 +102,11 @@ export function useStockBatchesQuery(farmId: string, enabled: boolean) {
 }
 
 /** The farm's machines and implements for the plan drawer (W5a, AN-62). */
-export function useMachineOptionsQuery(farmId: string) {
+export function useMachineOptionsQuery(farmId: string, enabled = true) {
   return useQuery({
     queryKey: fieldWorkKeys.machines(farmId),
     queryFn: ({ signal }) => fieldWorkApi.machineOptions(farmId, signal),
+    enabled,
   });
 }
 

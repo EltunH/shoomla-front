@@ -6,6 +6,7 @@ import { useFieldError } from '@/shared/i18n';
 import { formatMoney, formatQuantity } from '@/shared/lib/format';
 import { ErrorState, Input, Select } from '@/shared/ui';
 import { formatRate } from '../format';
+import { useMachineName } from '../hooks/useMachineName';
 import type { CompleteFormValues, CompletePreview, FuelTankOption, WorkEntry } from '../types';
 
 type CompleteMachineBlockProps = {
@@ -51,6 +52,7 @@ export function CompleteMachineBlock({
   driverPay,
 }: CompleteMachineBlockProps) {
   const { t } = useTranslation();
+  const machineName = useMachineName(entry);
   const driverName = entry.driverName ?? '—';
   // Shown only with an amount above 0 (P:4920, P:15183): a monthly driver or no hours get no box. A role without
   // money read gets the amount without the rate (owner Q27 b, 2026-11-08).
@@ -81,7 +83,7 @@ export function CompleteMachineBlock({
     <div className="flex flex-col gap-[11px]">
       <div>
         <label htmlFor="work-complete-hours" className={label}>
-          {t('fieldWork.machine.hours', { machine: entry.machineName ?? '—' })}{' '}
+          {t('fieldWork.machine.hours', { machine: machineName })}{' '}
           <span className="font-medium text-subtle">{t('fieldWork.machine.hoursHint')}</span>
         </label>
         <Input

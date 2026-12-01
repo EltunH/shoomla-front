@@ -1,11 +1,15 @@
 // Gate BG4 round 1 fixes (docs/inventory/gates/bg4-field-work-irrigation.md). Each block names its finding and the
 // behaviour-table line it was added to (docs/inventory/drafts/irrigation-ir.md, bw8g-field-work-attendance.md).
 import { screen, within } from '@testing-library/react';
+import i18n from 'i18next';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
+import { db } from '@/mocks/db';
+import { MACHINES } from '@/mocks/machinery';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 
 vi.setConfig({ testTimeout: 30_000 });
+const t = i18n.t.bind(i18n);
 
 async function openLakes(email = 'sahib@shoomla.az') {
   useFarmScopeStore.setState({ selection: 'f1' });
@@ -18,6 +22,50 @@ const lakeCard = async (name: string) =>
   (await within(await screen.findByRole('list', { name: 'Göllər' })).findByText(name)).closest(
     'li',
   )!;
+
+describe('G-15: the machine name on the real DTO (machine id only) is joined from the machine options', () => {
+  const dropName = (docNo: string) => {
+    const entry = db.workEntries.find((item) => item.docNo === docNo)!;
+    entry.machineName = null;
+    return MACHINES.find((machine) => machine.id === entry.machineId)!.name;
+  };
+  const openJournal = async () => {
+    signInAs('sahib@shoomla.az');
+    const app = renderApp(MODULE_PATHS.fieldWork);
+    await screen.findByRole('heading', { name: t('fieldWork.journal.title') });
+    const clear = screen.queryByRole('button', { name: t('common.actions.clear') });
+    if (clear) await app.user.click(clear);
+    await screen.findByText('Sİ-001');
+    return app;
+  };
+  const rowOf = (docNo: string) => screen.getByText(docNo).closest('tr')!;
+
+  test('W-G15 the detail «TEXNİKA» row of Sİ-007 names the machine', async () => {
+    const name = dropName('Sİ-007');
+    const { user } = await openJournal();
+    await user.click(
+      within(rowOf('Sİ-007')).getByRole('button', {
+        name: t('fieldWork.journal.viewEntry', { docNo: 'Sİ-007' }),
+      }),
+    );
+    const detail = await screen.findByRole('dialog', { name: /Sİ-007/ });
+    expect(await within(detail).findByText(new RegExp(`^${name} — `))).toBeInTheDocument();
+  });
+
+  test('W-G15 «Tamamla» of Sİ-011: the motor-hours label names the machine', async () => {
+    const name = dropName('Sİ-011');
+    const { user } = await openJournal();
+    await user.click(
+      within(rowOf('Sİ-011')).getByRole('button', { name: t('fieldWork.journal.complete') }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: t('fieldWork.complete.title') });
+    expect(
+      await within(dialog).findByLabelText(t('fieldWork.machine.hours', { machine: name }), {
+        exact: false,
+      }),
+    ).toBeInTheDocument();
+  });
+});
 
 describe('G-1: the dimensions → volume line (P:3626, P:10448; AN-324, BR-81)', () => {
   test('L-G1 the saved lake: «= 12 000 m³» from the backend; other dimensions «= — m³»; one empty: the hint', async () => {

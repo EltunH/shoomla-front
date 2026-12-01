@@ -11,6 +11,7 @@ import { formatDate, formatDateTime, formatMoney, formatQuantity } from '@/share
 import { Badge, Button, Modal } from '@/shared/ui';
 import { formatFigure, formatRate, formatRows, signedPct, STATUS_TONE } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
+import { useMachineName } from '../hooks/useMachineName';
 import { useMaterialName } from '../hooks/useMaterialName';
 import type { WorkEntry } from '../types';
 import { EntryPhiBlock } from './EntryPhiBlock';
@@ -452,8 +453,8 @@ function doseText(
  */
 function MachineBox({ entry, lookups }: { entry: WorkEntry; lookups: FieldWorkLookups }) {
   const { t } = useTranslation();
-  // The names the line keeps (AN-62 extras); the driver else from the staff list by id (the machine options: BW8g4).
-  const name = entry.machineName ?? '—';
+  // The names the line keeps (AN-62 extras), else the machine options and the staff list by id (BW8g4, gate BG4 G-15).
+  const name = useMachineName(entry);
   const driverName =
     entry.driverName ?? (entry.driverId === null ? null : lookups.personName(entry.driverId));
   // One line per fuel issue; the value is left out when masked (AN-67).

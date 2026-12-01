@@ -854,3 +854,9 @@ block).
   uses.
 - The test files of section 8 were grepped, not read line by line; e2e specs not opened.
 - Q404 (a driver who came and drove, on the tabel day row) is open; G5-15 does not depend on it.
+
+## Gate BG4 round 1 fixes (behaviour rows, 2026-12-01)
+
+| row                       | input / action                                                                                                                                                       | expected (source)                                                                                                                | test                                     |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| W-G15 (gate BG4 G-15, §4) | a line with a machine whose row carries only `machineId` (openapi `WorkEntryResponseDTO`, no `machineName` extra): the detail «TEXNİKA», «Tamamla» motor-hours label | the machine name from `GET /v1/machines/options?farmId` by id (Detail map «{machine ad} — bu işdə …»); «—» when neither names it | `src/test/bg4GateFixes.test.tsx` «W-G15» |
