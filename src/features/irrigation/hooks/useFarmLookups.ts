@@ -29,10 +29,13 @@ export function useFarmLookups(farmId: string) {
       label: parcelLabel(parcel),
     });
   };
-  /** The signed-in user and the farm's staff by id; another user «—» (no user-name read, AN-299). */
-  const personName = (userId: string | null, employeeId: string | null) => {
-    if (userId !== null) return userId === me.id ? me.name : '—';
-    return employees.data?.find((person) => person.id === employeeId)?.name ?? '—';
+  /**
+   * The signed-in user and the farm's staff by id; else the name the row keeps (a deleted person, AN-325, Q463 b);
+   * another user «—» (no user-name read, AN-299).
+   */
+  const personName = (userId: string | null, employeeId: string | null, stored?: string | null) => {
+    if (userId !== null) return userId === me.id ? me.name : stored || '—';
+    return employees.data?.find((person) => person.id === employeeId)?.name ?? (stored || '—');
   };
   return {
     me,
@@ -42,8 +45,8 @@ export function useFarmLookups(farmId: string) {
     activeLakes: (lakes.data ?? []).filter((lake) => lake.active),
     lakes: lakes.data ?? [],
     lakeName: (lakeId: string) => lakes.data?.find((lake) => lake.id === lakeId)?.name ?? '—',
-    taskName: (taskTypeId: string | null) =>
-      taskTypes.data?.find((type) => type.id === taskTypeId)?.name ?? '—',
+    taskName: (taskTypeId: string | null, stored?: string | null) =>
+      taskTypes.data?.find((type) => type.id === taskTypeId)?.name ?? (stored || '—'),
     employees: (employees.data ?? []).filter((person) => person.active),
     personName,
   };

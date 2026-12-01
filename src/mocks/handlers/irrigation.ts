@@ -46,8 +46,11 @@ type Fact = {
   hoursMilli: number;
   responsibleUserId: string | null;
   responsibleEmployeeId: string | null;
+  /** AN-325 (mock extra): the names as written, so a deleted person or task type still reads. */
+  responsibleName: string | null;
   docNo: string | null;
   taskTypeId: string | null;
+  taskTypeName: string | null;
   note: string | null;
   cancelledAt: string | null;
   cancelReason: string | null;
@@ -82,8 +85,10 @@ function logFact(log: IrrigationLogRecord): Fact {
     hoursMilli: log.hoursMilli,
     responsibleUserId: log.responsibleUserId,
     responsibleEmployeeId: log.responsibleEmployeeId,
+    responsibleName: log.responsibleName,
     docNo: null,
     taskTypeId: null,
+    taskTypeName: null,
     note: log.note,
     cancelledAt: log.cancelledAt,
     cancelReason: log.cancelReason,
@@ -121,8 +126,10 @@ function factsOf(farmIds: readonly string[]): Fact[] {
         hoursMilli: entry.water?.hoursMilli ?? 0,
         responsibleUserId: isUser ? entry.responsibleId : null,
         responsibleEmployeeId: isUser ? null : entry.responsibleId,
+        responsibleName: entry.responsibleName ?? null,
         docNo: entry.docNo,
         taskTypeId: entry.taskTypeId,
+        taskTypeName: entry.taskName,
         note: entry.note,
         cancelledAt: null,
         cancelReason: null,
@@ -561,6 +568,8 @@ export const irrigationHandlers = [
       lakeId: body.lakeId ?? null,
       responsibleUserId: isUser ? responsibleId : null,
       responsibleEmployeeId: isUser ? null : responsibleId,
+      responsibleName:
+        personName(isUser ? responsibleId : null, isUser ? null : responsibleId) || null,
       note: body.note === undefined || body.note === '' ? null : body.note,
       createdById: writerId,
       cancelledAt: null,

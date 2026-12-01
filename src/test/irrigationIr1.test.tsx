@@ -7,7 +7,8 @@ import { onTestFinished } from 'vitest';
 import { accessOf, canSee } from '@/features/auth';
 import { addDaysIso, todayIso } from '@/features/field-work/format';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
-import { db } from '@/mocks/db';
+import { db, softDelete } from '@/mocks/db';
+import { EMPLOYEES, TASK_TYPES } from '@/mocks/fieldWork';
 import { seedIrrigationLogs } from '@/mocks/irrigation';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
@@ -133,6 +134,15 @@ describe('IR1 journal rows and lines (B-3 .. B-6, B-11, B-12, B-35)', () => {
     const row = await rowOf('29.09.2026 · Suvarma · LƏĞV — Test · məsul: Elçin Şəfa');
     expect(within(row).getByText('2 saat')).toHaveClass('line-through');
     expect(within(row).queryByRole('button', { name: 'Ləğv' })).toBeNull();
+  });
+
+  test('B-36 (Q450 a, Q463 b; gate BG3 G-12): a deleted responsible and task type keep the names the rows carry', async () => {
+    const work = db.workEntries.find((entry) => entry.docNo === 'Sİ-017')!;
+    softDelete(EMPLOYEES.find((item) => item.id === 'emp-f1-1')!);
+    softDelete(TASK_TYPES.find((item) => item.id === work.taskTypeId)!);
+    await openJournal();
+    expect(await rowOf('19.10.2026 · Suvarma · Test · məsul: Elşən Quliyev')).toBeTruthy();
+    expect(await rowOf('18.10.2026 · Sİ-017 · Suvarma · məsul: Elşən Quliyev')).toBeTruthy();
   });
 
   test('B-6: a field-work water fact: date · Sİ · task type · responsible, no «Ləğv»', async () => {
@@ -530,7 +540,8 @@ describe('IR1 roles and scope (B-31 .. B-33)', () => {
     for (const email of ['operator@shoomla.az', 'menecer@shoomla.az']) {
       await openJournal(email);
       expect(await screen.findByRole('button', { name: 'Suvarma yaz' })).toBeInTheDocument();
-      const row = await rowOf('20.11.2026 · Suvarma · qeyd yoxdur · məsul: —');
+      // Another user's name as the row keeps it (AN-325 mock extra, AN-299; gate BG3 G-12).
+      const row = await rowOf('20.11.2026 · Suvarma · qeyd yoxdur · məsul: Elçin Şəfa');
       expect(within(row).getByRole('button', { name: 'Ləğv' })).toBeInTheDocument();
       expect(screen.queryByText(/Bu modulda rolunuz yalnız baxışdır/)).toBeNull();
       cleanup();
@@ -541,7 +552,7 @@ describe('IR1 roles and scope (B-31 .. B-33)', () => {
     for (const email of ['aqronom@shoomla.az', 'baxis@shoomla.az']) {
       await openJournal(email);
       expect(await screen.findByText(/Bu modulda rolunuz yalnız baxışdır/)).toBeInTheDocument();
-      await rowOf('20.11.2026 · Suvarma · qeyd yoxdur · məsul: —');
+      await rowOf('20.11.2026 · Suvarma · qeyd yoxdur · məsul: Elçin Şəfa');
       expect(screen.queryByRole('button', { name: 'Suvarma yaz' })).toBeNull();
       expect(screen.queryByRole('button', { name: 'Ləğv' })).toBeNull();
       cleanup();

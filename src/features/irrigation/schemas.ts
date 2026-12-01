@@ -5,24 +5,33 @@ import type { ApiSchemas } from '@/shared/api';
 
 const factSource = z.enum(['LOG', 'WORK']);
 
+/**
+ * NOT IN BACKEND YET (AN-325, BR-81; owner Q450 a, Q463 b): the names the row keeps as written, the responsible person
+ * and a work row's task type, so a deleted person or task type still reads by name (gate BG3 G-12).
+ */
+type JournalRowNames = { responsibleName?: string | null; taskTypeName?: string | null };
+
 /** One journal row: a module log (`LOG`, cancelled ones struck through) or a completed water work (`WORK`). */
-export const journalRowSchema: z.ZodType<ApiSchemas['IrrigationJournalRowDTO']> = z.object({
-  source: factSource,
-  id: z.string(),
-  farmId: z.string(),
-  day: z.string(),
-  parcelId: z.string(),
-  parcelNo: z.number().int().nullable(),
-  lakeId: z.string().nullable(),
-  hoursMilli: z.number().int(),
-  responsibleUserId: z.string().nullable(),
-  responsibleEmployeeId: z.string().nullable(),
-  docNo: z.string().nullable(),
-  taskTypeId: z.string().nullable(),
-  note: z.string().nullable(),
-  cancelledAt: z.string().nullable(),
-  cancelReason: z.string().nullable(),
-});
+export const journalRowSchema: z.ZodType<ApiSchemas['IrrigationJournalRowDTO'] & JournalRowNames> =
+  z.object({
+    source: factSource,
+    id: z.string(),
+    farmId: z.string(),
+    day: z.string(),
+    parcelId: z.string(),
+    parcelNo: z.number().int().nullable(),
+    lakeId: z.string().nullable(),
+    hoursMilli: z.number().int(),
+    responsibleUserId: z.string().nullable(),
+    responsibleEmployeeId: z.string().nullable(),
+    responsibleName: z.string().nullish(),
+    docNo: z.string().nullable(),
+    taskTypeId: z.string().nullable(),
+    taskTypeName: z.string().nullish(),
+    note: z.string().nullable(),
+    cancelledAt: z.string().nullable(),
+    cancelReason: z.string().nullable(),
+  });
 
 const waterSum = z.object({ count: z.number().int(), hoursMilli: z.number().int() });
 
@@ -103,6 +112,6 @@ export type LakeSource = (typeof LAKE_SOURCES)[number];
 export const LAKE_STATUSES = ['ACTIVE', 'UNDER_CONSTRUCTION', 'PLANNED'] as const;
 
 export type LakeWater = ApiSchemas['LakeWaterDTO'];
-export type JournalRow = ApiSchemas['IrrigationJournalRowDTO'];
+export type JournalRow = ApiSchemas['IrrigationJournalRowDTO'] & JournalRowNames;
 export type Plan = ApiSchemas['IrrigationPlanResponseDTO'];
 export type JournalSummary = ApiSchemas['IrrigationJournalSummaryDTO'];

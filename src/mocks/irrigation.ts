@@ -15,6 +15,8 @@ export type IrrigationLogRecord = {
   lakeId: string | null;
   responsibleUserId: string | null;
   responsibleEmployeeId: string | null;
+  /** AN-325 (mock extra): the responsible person's name as written. */
+  responsibleName: string | null;
   note: string | null;
   createdById: string | null;
   cancelledAt: string | null;
@@ -34,6 +36,7 @@ const log = (
   lakeId: null,
   responsibleUserId: null,
   responsibleEmployeeId: null,
+  responsibleName: null,
   note: null,
   createdById: 'u-owner',
   cancelledAt: null,
@@ -58,6 +61,7 @@ export function seedIrrigationLogs(): IrrigationLogRecord[] {
       hoursMilli: 2_500,
       lakeId: 'lake-f1-2',
       responsibleUserId: 'u-owner',
+      responsibleName: 'Elçin Şəfa',
     }),
     log({
       id: 'il-f1-2',
@@ -67,6 +71,7 @@ export function seedIrrigationLogs(): IrrigationLogRecord[] {
       irrigatedOn: '2026-10-19',
       hoursMilli: 2_000,
       responsibleEmployeeId: 'emp-f1-1',
+      responsibleName: 'Elşən Quliyev',
       note: 'Test',
     }),
     log({
@@ -77,6 +82,7 @@ export function seedIrrigationLogs(): IrrigationLogRecord[] {
       irrigatedOn: '2026-09-29',
       hoursMilli: 2_000,
       responsibleUserId: 'u-owner',
+      responsibleName: 'Elçin Şəfa',
       cancelledAt: '2026-09-30T10:00:00.000Z',
       cancelledById: 'u-owner',
       cancelReason: 'Test',
@@ -89,6 +95,7 @@ export function seedIrrigationLogs(): IrrigationLogRecord[] {
       irrigatedOn: '2026-11-10',
       hoursMilli: 3_000,
       responsibleEmployeeId: 'emp-f2-1',
+      responsibleName: 'Vasif Məmmədov',
     }),
   ];
 }

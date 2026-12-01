@@ -483,6 +483,9 @@ blocked?, stock?, balance?}` for task types, worker categories, varieties, mater
   - a dimensions → volume preview for the lake form (width, length, depth → `volumeMilli`, the same figure
     `trg_lakes_volume` stores on save), so the form prints «= {v} m³» while typing (P:3626, P:10448; AN-324, gate BG4
     G-1); until then the app shows «= — m³» for new dimensions and the saved lake's own volume for its own.
+  - `responsibleName` and `taskTypeName` as written on `IrrigationJournalRowDTO` (the BR-22 pattern), so a deleted
+    employee or task type and another user still read by name on the journal and the same-day lines (P:10385,
+    P:10397; AN-325, gate BG3 G-12).
 - **Done when:** each list answers its new filter / order; the preview returns the days; a lake write with two
   `sourceKinds` and two parcels reads back the same; the lake read carries both counts.
 

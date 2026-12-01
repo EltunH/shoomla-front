@@ -70,12 +70,16 @@ export function LogDialog({
     fact.source === 'WORK'
       ? t(fact.hoursMilli > 0 ? 'irrigation.log.sameDayWorkHours' : 'irrigation.log.sameDayWork', {
           docNo: fact.docNo ?? '—',
-          type: lookups.taskName(fact.taskTypeId),
+          type: lookups.taskName(fact.taskTypeId, fact.taskTypeName),
           hours: hoursText(fact.hoursMilli),
         })
       : t('irrigation.log.sameDayLog', {
           hours: hoursText(fact.hoursMilli),
-          name: lookups.personName(fact.responsibleUserId, fact.responsibleEmployeeId),
+          name: lookups.personName(
+            fact.responsibleUserId,
+            fact.responsibleEmployeeId,
+            fact.responsibleName,
+          ),
         }),
   );
 

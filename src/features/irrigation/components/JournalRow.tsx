@@ -31,12 +31,16 @@ export function JournalRow({ row, canCancel, onCancel }: JournalRowProps) {
           ? t('irrigation.journal.cancelled', { reason: row.cancelReason ?? '' })
           : row.note || t('irrigation.journal.noNote'),
       ]
-    : [row.docNo ?? '—', lookups.taskName(row.taskTypeId)];
+    : [row.docNo ?? '—', lookups.taskName(row.taskTypeId, row.taskTypeName)];
   const sub = [
     formatDate(row.day),
     ...parts,
     t('irrigation.journal.responsible', {
-      name: lookups.personName(row.responsibleUserId, row.responsibleEmployeeId),
+      name: lookups.personName(
+        row.responsibleUserId,
+        row.responsibleEmployeeId,
+        row.responsibleName,
+      ),
     }),
   ].join(' · ');
 
