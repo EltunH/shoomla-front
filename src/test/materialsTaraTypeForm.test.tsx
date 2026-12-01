@@ -67,18 +67,18 @@ test('I-1, I-3, I-7, I-12: «Tara növü» opens the empty new form; Escape keep
   expect(nameBox(form)).toHaveValue('');
   expect(nameBox(form)).toHaveAttribute('placeholder', 'məs. Bim (böyük yeşik)');
   const unit = form.getByRole('combobox', { name: 'Vahid' });
-  expect(unit).toHaveValue('ədəd');
+  expect(unit).toHaveValue('unit-piece');
   expect(
     within(unit)
       .getAllByRole('option')
       .map((o) => o.textContent),
   ).toEqual([
-    // One unit catalogue (Q204 a, 3.10-registry.md:18, :73): the active «Vahidlər» rows, system then user; «dəst» is
-    // the last system unit (OA9, owner Q496 a).
-    'ədəd',
+    // One unit catalogue (Q204 a, 3.10-registry.md:18, :73): the active «Vahidlər» rows by id (BW8h4), system then
+    // user, a system unit by its short (owner Q346 b); «dəst» is the last system unit (OA9, owner Q496 a).
+    'əd',
     'metr',
     'kq',
-    'litr',
+    'L',
     'cərgə',
     'ha',
     't',
@@ -134,24 +134,17 @@ test('I-4, I-5: name ≥ 2; a folded duplicate of the farm list (also an off typ
   await settles(form, true);
 });
 
-test('I-6: a catalogue material with a shared root asks for a reason; the duplicate hides it', async () => {
+test('I-6 (owner Q252 a): a catalogue material with a shared root is a warning only; the duplicate hides it', async () => {
   const { user } = await openTara();
   const form = await openNew(user);
   await user.type(nameBox(form), 'Anker qutusu');
   expect(
     await form.findByText(
-      '«Anker» İnventar materialı kimi artıq var. Eyni əşyadırsa, iki yerdə dəyərləndiriləcək (Anbar + Tara). Davam etmək üçün səbəb yazın.',
+      '«Anker» İnventar materialı kimi artıq var. Eyni əşyadırsa, iki yerdə dəyərləndiriləcək (Anbar + Tara).',
     ),
   ).toBeVisible();
-  const reason = form.getByRole('textbox', { name: /^«Anker» İnventar materialı/ });
-  expect(reason).toHaveAttribute(
-    'placeholder',
-    'səbəb (məs. dövriyyədəki yeşiklər — anbardakı satış üçündür)',
-  );
-  await settles(form, false);
-  await user.type(reason, ' ab ');
-  await settles(form, false);
-  await retype(user, reason, 'abc');
+  // No reason field: the backend takes no `similarReason` (Q252 a, recheck M8).
+  expect(form.queryByRole('textbox', { name: /^«Anker» İnventar materialı/ })).toBeNull();
   await settles(form, true);
   // «Plastik» and «yeni» are stop words; the store chemicals and seedlings are not compared.
   for (const name of ['Plastik qutu', 'Taxta yeşik', 'Topaz qabı', 'Alma səbəti']) {
@@ -272,7 +265,7 @@ test('I-2, I-5, I-6, I-10, I-14: edit Plastik yeşik — current values, no open
   const { user } = await openTara();
   const form = await openEdit(user, 'Plastik yeşik');
   expect(nameBox(form)).toHaveValue('Plastik yeşik');
-  expect(form.getByRole('combobox', { name: 'Vahid' })).toHaveValue('ədəd');
+  expect(form.getByRole('combobox', { name: 'Vahid' })).toHaveValue('unit-piece');
   expect(price(form)).toHaveValue(3);
   expect(life(form)).toHaveValue(5);
   expect(init(form)).toBeNull();
@@ -299,6 +292,10 @@ test('I-2, I-5, I-6, I-10, I-14: edit Plastik yeşik — current values, no open
 });
 
 test('I-10, I-14: edit of a type without receipts takes an opening stock; a save with no change still saves', async () => {
+  // An opening stock needs an active type on the backend (BE tara-type.service.ts update(), 3.7.5-tara-inactive).
+  db.taraTypes = db.taraTypes.map((type) =>
+    type.id === 'tt-f1-basket' ? { ...type, active: true } : type,
+  );
   const { user } = await openTara();
   const form = await openEdit(user, 'Köhnə səbət');
   expect(price(form)).toHaveValue(null);
@@ -310,7 +307,7 @@ test('I-10, I-14: edit of a type without receipts takes an opening stock; a save
   expect(await screen.findByText('Köhnə səbət yeniləndi')).toBeVisible();
   expect(db.taraTypes.find((type) => type.id === 'tt-f1-basket')).toMatchObject({
     price: 300,
-    active: false,
+    active: true,
   });
   expect(db.taraMoves.filter((move) => move.typeId === 'tt-f1-basket')).toMatchObject([
     { kind: 'sayim', qtyMilli: 4000, totalMilli: 4000, note: 'İlkin qalıq' },
@@ -325,7 +322,7 @@ test('I-10, I-14: edit of a type without receipts takes an opening stock; a save
 
 test('I-13: a failed save keeps the form open and gives the button back', async () => {
   server.use(
-    http.post(`${env.apiBaseUrl}/v1/tara/types`, () =>
+    http.post(`${env.apiBaseUrl}/v1/tara-types`, () =>
       HttpResponse.json({ code: 'INTERNAL', message: 'x' }, { status: 500 }),
     ),
   );

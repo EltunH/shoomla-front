@@ -3417,8 +3417,10 @@
         "name": "Name",
         "namePlaceholder": "e.g. Bin (large crate)",
         "duplicate": "A type with this name already exists.",
-        "similar": "«{{material}}» already exists as an inventory material. If it is the same item, it will be valued in two places (Store + Tara). Write a reason to continue.",
-        "similarPlaceholder": "reason (e.g. crates in circulation — the store ones are for sale)",
+        "similar": "«{{material}}» already exists as an inventory material. If it is the same item, it will be valued in two places (Store + Tara).",
+        "unitLocked": "This type has movements — its unit does not change.",
+        "lifeRange": "Enter whole years from 1 to 50",
+        "initRefused": "Opening stock not written — the type needs a price and no movement yet.",
         "unit": "Unit",
         "unitNew": "+ Add a new unit…",
         "unitNewLabel": "New unit",
@@ -3464,6 +3466,8 @@
         "deleteTitle": "Delete «{{name}}»?",
         "deleteText": "This type has no receipts — it can be deleted. Types with receipts are not deleted but deactivated.",
         "deleteConfirm": "Delete",
+        "deleteReason": "Reason for deleting (at least 3 characters)",
+        "deleteReasonPlaceholder": "e.g. created by mistake",
         "deleted": "{{name}} deleted"
       },
       "blocks": {

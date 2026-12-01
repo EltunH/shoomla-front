@@ -1,29 +1,60 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
+import { useCurrentUser } from '@/features/auth';
 import { financeKeys } from '@/features/finance';
-import { apiAllPages, apiCommand, apiRequest, farmScopeQuery } from '@/shared/api';
-import { materialKeys } from './materialsApi';
+import { readUnits, unitShort, type Unit } from '@/features/registry';
+import {
+  apiAllPages,
+  apiRequest,
+  farmScopeQuery,
+  type ApiBody,
+  type ApiQuery,
+  type ApiSchemas,
+} from '@/shared/api';
+import { emptyOn403, materialKeys } from './materialsApi';
 
 type FarmScope = string | null;
 
-/** `GET /v1/tara/types?farmId` (AN-90, inferred): the farm's types with the backend totals «bağda / kənarda». */
-export const taraTypeSchema = z.object({
+/**
+ * `GET /v1/tara-types?farmId` (openapi `TaraTypeResponseDTO`, BW8h4): the farm's types, active and inactive, the unit
+ * by `unitId`. The figures «bağda / kənarda» and their total are BR-55 extras («—» without them, no app sum, Q455 note);
+ * `farmName` is the BR-05 extra of a `farmId=all` answer (else the session's farms name it, D-h4).
+ */
+const taraTypeDtoSchema = z.object({
   id: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
   farmId: z.string(),
-  farmName: z.string(),
   name: z.string(),
-  unit: z.string(),
-  /** Qepik per unit; null without a price or for a role without money (R-63, owner Q88 a). */
-  price: z.number().int().nullable(),
-  note: z.string(),
-  lifeYears: z.number(),
+  unitId: z.string(),
+  /** Qepik per unit; null without a price; left out for a role without money (R-63, owner Q88 a). */
+  price: z.number().int().nullable().optional(),
+  lifeYears: z.number().int(),
+  note: z.string().nullable(),
   active: z.boolean(),
-  inFarmMilli: z.number().int(),
-  outMilli: z.number().int(),
-  /** A receipt names it: it cannot be deleted (P:11493). */
-  hasReceipts: z.boolean(),
-});
-export type TaraTypeRow = z.infer<typeof taraTypeSchema>;
+  inFarmMilli: z.number().int().optional(),
+  outMilli: z.number().int().optional(),
+  totalMilli: z.number().int().optional(),
+  /** A receipt names it: it cannot be deleted (P:11493); without it the delete asks and the backend decides. */
+  hasReceipts: z.boolean().optional(),
+  farmName: z.string().optional(),
+}) satisfies z.ZodType<ApiSchemas['TaraTypeResponseDTO']>;
+type TaraTypeDto = z.infer<typeof taraTypeDtoSchema>;
+/** A type row with its unit row before the labels (`useTaraTypesQuery` names it in the UI language). */
+type JoinedTaraType = TaraTypeDto & { unitRow: Unit | null };
+export type TaraTypeRow = Omit<TaraTypeDto, 'farmName'> & {
+  /** The unit's short (a system unit by its label, owner Q449 a); empty when the unit is not readable. */
+  unit: string;
+  farmName: string;
+};
+export type CreateTaraTypeRequest = Omit<ApiBody<'/v1/tara-types', 'post'>, 'lifeYears'> & {
+  /** openapi `default: 5` (generated as required): left out when the form's life is empty or ≤ 0 (P:11720). */
+  lifeYears?: number;
+};
+export type UpdateTaraTypeRequest = ApiBody<'/v1/tara-types/{id}', 'patch'>;
+type DeleteTaraTypeQuery = ApiQuery<'/v1/tara-types/{id}', 'delete'>;
 
 /** `GET /v1/tara/summary?farmId` (AN-90, inferred): balance locations with a non-zero figure (P:11513). */
 const taraSummarySchema = z.object({ locationCount: z.number().int() });
@@ -315,30 +346,15 @@ const createdCountSchema = z.object({
 });
 
 /**
- * `POST /v1/tara/types/preview` (AN-90, new need): the type form checks (P:11712-11721) — a folded duplicate in the
- * farm's list, the first similar catalogue material of a new type, and the unit options (base units + «Reyestr →
- * Vahidlər», AN-136).
+ * `POST /v1/tara/types/preview` (AN-90, pending BR-08): the type form checks (P:11712-11721) — a folded duplicate in the
+ * farm's list and the first similar catalogue material of a new type (a warning only, owner Q252 a). The units come
+ * from «Reyestr › Vahidlər» (BW8h4).
  */
 const typePreviewSchema = z.object({
   duplicate: z.boolean(),
   similarMaterial: z.string().nullable(),
-  units: z.array(z.string()),
 });
 export type TaraTypeDraft = { farmId: string; typeId: string | null; name: string };
-/** The type form save (P:11724-11738); the backend trims, defaults and writes the opening count receipt. */
-export type TaraTypeBody = {
-  name: string;
-  /** A listed unit or a new one for the registry (owner Q95 a: one equal except for case takes the listed unit). */
-  unit: string;
-  /** Qepik; null without a positive price. */
-  price: number | null;
-  note: string;
-  /** null = the default 5 years. */
-  lifeYears: number | null;
-  /** The opening stock; 0 = none. */
-  initMilli: number;
-  similarReason: string | null;
-};
 
 export type TaraReceiptFilters = {
   q: string;
@@ -362,8 +378,17 @@ export const taraKeys = {
 };
 
 export const taraApi = {
-  types: (farmId: FarmScope, signal?: AbortSignal) =>
-    apiAllPages('/tara/types', taraTypeSchema, farmScopeQuery(farmId), signal),
+  /** The types with their unit rows (the organisation's units; a role that may not read them joins none). */
+  types: async (farmId: FarmScope, signal?: AbortSignal): Promise<JoinedTaraType[]> => {
+    const [rows, units] = await Promise.all([
+      apiAllPages('/tara-types', taraTypeDtoSchema, farmScopeQuery(farmId), signal),
+      readUnits(signal).catch(emptyOn403),
+    ]);
+    return rows.map((row) => ({
+      ...row,
+      unitRow: units.find((unit) => unit.id === row.unitId) ?? null,
+    }));
+  },
   summary: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/tara/summary', taraSummarySchema, {
       query: farmScopeQuery(farmId),
@@ -421,25 +446,43 @@ export const taraApi = {
       body,
       ...(signal ? { signal } : {}),
     }),
-  createType: (body: TaraTypeBody & { farmId: string }) =>
-    apiRequest('/tara/types', taraTypeSchema, { method: 'POST', body }),
-  updateType: (id: string, body: TaraTypeBody) =>
-    apiRequest(`/tara/types/${encodeURIComponent(id)}`, taraTypeSchema, { method: 'PUT', body }),
-  /** Only a type without receipts (P:11493); the backend refuses one with receipts (409). */
-  deleteType: (id: string) =>
-    apiCommand(`/tara/types/${encodeURIComponent(id)}`, { method: 'DELETE' }),
-  setActive: (id: string, active: boolean) =>
-    apiRequest(`/tara/types/${encodeURIComponent(id)}`, taraTypeSchema, {
+  /** A `clientUuid` sent again returns the type it created; an opening stock needs a price (422 3.7.5-tara-opening). */
+  createType: (body: CreateTaraTypeRequest) =>
+    apiRequest('/tara-types', taraTypeDtoSchema, { method: 'POST', body }),
+  /** The edit and the «Aktiv» toggle under the `updatedAt` read (409 STALE_UPDATE). */
+  updateType: (id: string, body: UpdateTaraTypeRequest) =>
+    apiRequest(`/tara-types/${encodeURIComponent(id)}`, taraTypeDtoSchema, {
       method: 'PATCH',
-      body: { active },
+      body,
+    }),
+  /** Only a type no movement names (P:11493, 422 3.7.5-tara-type-used); a reason of 3+ (owner Q547 a). */
+  deleteType: (id: string, query: DeleteTaraTypeQuery) =>
+    apiRequest(`/tara-types/${encodeURIComponent(id)}`, taraTypeDtoSchema, {
+      method: 'DELETE',
+      query,
     }),
 };
 
-/** `enabled` false: the materials header reads the list only on the Tara tab. */
+/**
+ * `enabled` false: the materials header reads the list only on the Tara tab. The unit by its short in the UI language
+ * (through `select`); under «Bütün bağlar» each row names its farm (the BR-05 extra, else the session's farms).
+ */
 export function useTaraTypesQuery(farmId: FarmScope, enabled = true) {
+  const { t } = useTranslation();
+  const { farms } = useCurrentUser();
+  const select = useCallback(
+    (rows: JoinedTaraType[]): TaraTypeRow[] =>
+      rows.map(({ unitRow, farmName, ...row }) => ({
+        ...row,
+        unit: unitRow ? unitShort(unitRow, t) : '',
+        farmName: farmName ?? farms.find((farm) => farm.id === row.farmId)?.name ?? '',
+      })),
+    [t, farms],
+  );
   return useQuery({
     queryKey: taraKeys.types(farmId),
     queryFn: ({ signal }) => taraApi.types(farmId, signal),
+    select,
     enabled,
   });
 }
@@ -544,20 +587,18 @@ export function useTaraTypePreviewQuery(body: TaraTypeDraft) {
   });
 }
 
-/** «Yadda saxla» of the type form (P:11724-11738): a new type (no id) or an edit; every tara list re-reads. */
+/**
+ * «Yadda saxla» of the type form (P:11724-11738): a new type (no id) or an edit; every tara list re-reads, also after a
+ * failure (a 409 STALE_UPDATE means the list is out of date).
+ */
 export function useSaveTaraType() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      id,
-      farmId,
-      body,
-    }: {
-      id: string | null;
-      farmId: string;
-      body: TaraTypeBody;
-    }) => (id ? taraApi.updateType(id, body) : taraApi.createType({ ...body, farmId })),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: materialKeys.all }),
+    mutationFn: (
+      save: { id: null; body: CreateTaraTypeRequest } | { id: string; body: UpdateTaraTypeRequest },
+    ) =>
+      save.id === null ? taraApi.createType(save.body) : taraApi.updateType(save.id, save.body),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: materialKeys.all }),
   });
 }
 
@@ -565,16 +606,18 @@ export function useSaveTaraType() {
 export function useDeleteTaraType() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => taraApi.deleteType(id),
+    mutationFn: ({ id, ...query }: DeleteTaraTypeQuery & { id: string }) =>
+      taraApi.deleteType(id, query),
     onSettled: () => queryClient.invalidateQueries({ queryKey: materialKeys.all }),
   });
 }
 
-/** «Aktiv» / «Deaktiv» (P:11489-11491); re-reads every tara list of the materials cache. */
+/** «Aktiv» / «Deaktiv» (P:11489-11491): a PATCH of `active` alone; re-reads every tara list of the materials cache. */
 export function useSetTaraTypeActive() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, active }: { id: string; active: boolean }) => taraApi.setActive(id, active),
+    mutationFn: ({ id, ...body }: UpdateTaraTypeRequest & { id: string }) =>
+      taraApi.updateType(id, body),
     onSettled: () => queryClient.invalidateQueries({ queryKey: materialKeys.all }),
   });
 }

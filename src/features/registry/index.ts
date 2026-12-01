@@ -35,7 +35,7 @@ export { FinCategoryFormDialog } from './components/FinCategoryFormDialog';
 export { useQuickFinCategory } from './hooks/useQuickFinCategory';
 export { useNewStaff } from './hooks/useNewStaff';
 export { MaterialFormDialog } from './components/MaterialFormDialog';
-export { catalogKeys } from './api/catalogApi';
+export { catalogKeys, useCatalogListQuery, useCreateCatalogRow } from './api/catalogApi';
 export { canWriteSettings, catalogPermissions } from './permissions';
 export { isUniqueClash, partyHolderOf } from './uniqueClash';
 export { useLossReasonPickerQuery, useLossReasonsQuery } from './api/lossReasonsApi';
@@ -46,10 +46,12 @@ export {
   materialName,
   productName,
   taskTypeName,
+  unitName,
+  unitOption,
   unitShort,
   unitStoredText,
   varietyChipName,
   varietyName,
 } from './systemLabels';
-export { readUnits } from './api/unitsApi';
+export { readUnits, unitsSource } from './api/unitsApi';
 export { materialCategory } from './materialPrep';

@@ -528,20 +528,23 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'pending',
     note: 'the FIFO split, value, unpriced quantity and debt of the transfer dialog (BW8h3, AN-86); a failed or slow preview leaves «—» and the save goes on: BR-08 / BR-57',
   },
+  {
+    op: 'POST /v1/tara/types/preview',
+    kind: 'route',
+    slice: 'pending',
+    note: 'the duplicate name and the similar inventory material warning of the tara type form (BW8h4, AN-90, owner Q252 a: a warning, no reason); a failed or slow preview shows no warning and the save goes on (the backend refuses a duplicate with 422 3.10.5-unique): BR-08',
+  },
   // BW8h: materials / tara
-  { op: 'DELETE /v1/tara/types/{id}', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
   { op: 'GET /v1/tara/receipts', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
   { op: 'GET /v1/tara/receipts/{id}', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
   { op: 'GET /v1/tara/summary', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
   { op: 'GET /v1/tara/transfers', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
-  { op: 'GET /v1/tara/types', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
   {
     op: 'GET /v1/tara/types/{id}/places',
     kind: 'route',
     slice: 'BW8h',
     note: 'not in the contract',
   },
-  { op: 'PATCH /v1/tara/types/{id}', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
   { op: 'POST /v1/tara/counts', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
   { op: 'POST /v1/tara/counts/preview', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
   {
@@ -558,9 +561,6 @@ export const contractDrift: readonly ContractDrift[] = [
     slice: 'BW8h',
     note: 'not in the contract',
   },
-  { op: 'POST /v1/tara/types', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
-  { op: 'POST /v1/tara/types/preview', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
-  { op: 'PUT /v1/tara/types/{id}', kind: 'route', slice: 'BW8h', note: 'not in the contract' },
   // BW8j: finance
   {
     op: 'DELETE /v1/finance/write-offs/{id}',

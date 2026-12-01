@@ -1,4 +1,4 @@
-import { http, HttpResponse } from 'msw';
+import { http } from 'msw';
 import { z } from 'zod';
 import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
@@ -6,7 +6,7 @@ import { db } from '../db';
 import { FINANCE_CATEGORIES, type FinanceEvent } from '../finance';
 import { nextFinanceDocNo } from '../financeDocNo';
 import { EMPLOYEES } from '../fieldWork';
-import { FARMS, settingOf } from '../fixtures';
+import { FARMS, settingOf, STAMP } from '../fixtures';
 import { apiError, noCashGrant, ok } from '../respond';
 import { askedFarmId, guard, seesMoney, userFromRequest } from '../session';
 import { isLocked, kassaOf, locked, WRITERS as FINANCE_WRITERS } from './finance';
@@ -20,28 +20,54 @@ import { farmsOf, paged, READERS, WRITERS } from './materials';
 const v1 = `${env.apiBaseUrl}/v1`;
 const farmName = (farmId: string) => FARMS.find((farm) => farm.id === farmId)?.name ?? '';
 
-/** The types of the farms in scope with their totals «bağda / kənarda» (P:11481-11482). */
-function typeRows(farmIds: string[], money: boolean) {
+/** The unit row a type's stored text names (mock `units.ts` `unitTexts`): the backend's `unitId`. */
+const unitIdOf = (text: string) =>
+  db.units.find((unit) => unitTexts(unit).includes(text))?.id ?? '';
+const hasMoves = (typeId: string) =>
+  db.taraMoves.some((move) => move.typeId === typeId || move.typeIdTo === typeId);
+
+/** `TaraTypeResponseDTO` (BW8h4): `price` left out for a role without finance read (R-63, owner Q88 a). */
+function typeDto(type: TaraType, money: boolean) {
+  return {
+    id: type.id,
+    createdAt: type.createdAt ?? STAMP,
+    updatedAt: type.updatedAt ?? STAMP,
+    farmId: type.farmId,
+    name: type.name,
+    unitId: unitIdOf(type.unit),
+    ...(money ? { price: type.price } : {}),
+    lifeYears: type.lifeYears,
+    note: type.note || null,
+    active: type.active,
+  };
+}
+
+/**
+ * The types of the farms in scope (P:11481-11482): the DTO plus the BR-55 extras (the totals «bağda / kənarda» and
+ * their sum, whether a receipt names the type) and, on `farmId=all`, the BR-05 `farmName`.
+ */
+function typeRows(farmIds: string[], money: boolean, isAllFarms: boolean) {
   const calc = taraCalc(db.taraMoves, db.taraTypes);
   return db.taraTypes
     .filter((type) => farmIds.includes(type.farmId))
-    .map((type) => ({
-      id: type.id,
-      farmId: type.farmId,
-      farmName: farmName(type.farmId),
-      name: type.name,
-      unit: type.unit,
-      // R-63: no money for a role without finance read (owner Q88 a; the prototype shows it to every role).
-      price: money ? type.price : null,
-      note: type.note,
-      lifeYears: type.lifeYears,
-      active: type.active,
-      inFarmMilli: farmIds.reduce((sum, farm) => sum + calc.balanceOf(`f:${farm}`, type.id), 0),
-      outMilli: calc.parties.reduce((sum, party) => sum + calc.ownAt(party, type.id, farmIds), 0),
-      hasReceipts: db.taraMoves.some(
-        (move) => move.typeId === type.id || move.typeIdTo === type.id,
-      ),
-    }));
+    .map((type) => {
+      const inFarmMilli = farmIds.reduce(
+        (sum, farm) => sum + calc.balanceOf(`f:${farm}`, type.id),
+        0,
+      );
+      const outMilli = calc.parties.reduce(
+        (sum, party) => sum + calc.ownAt(party, type.id, farmIds),
+        0,
+      );
+      return {
+        ...typeDto(type, money),
+        inFarmMilli,
+        outMilli,
+        totalMilli: inFarmMilli + outMilli,
+        hasReceipts: hasMoves(type.id),
+        ...(isAllFarms ? { farmName: farmName(type.farmId) } : {}),
+      };
+    });
 }
 
 /** Balance locations with a non-zero figure (`_locsWithStock`, P:11513): in-scope farms, parties by own share. */
@@ -376,8 +402,6 @@ function receiptDetail(move: TaraMove, money: boolean) {
     createdAt: move.createdAt,
   };
 }
-
-const toggleBody = z.object({ active: z.boolean() });
 
 const MOVE_KINDS = ['gonder', 'qayit', 'satis', 'alis', 'qaldi', 'itki', 'kocur'] as const;
 const draftBody = z.object({
@@ -892,44 +916,27 @@ export const isSimilar = (a: string, b: string) => {
   const roots = new Set(simRoots(b));
   return simRoots(a).some((root) => roots.has(root));
 };
-/** The active «Vahidlər» rows, system then user: the one unit catalogue (owner Q204 a; 3.10-registry.md:18, :73). */
-// A system unit by the text the tara records store (mock units.ts `unitTexts`) until BW8h sends `unitId`.
-const catalogUnits = () => db.units.filter((unit) => unit.active).map((unit) => unitTexts(unit)[0]);
-
 const typeDraft = z.object({
   farmId: z.string(),
   /** null = a new type. */
   typeId: z.string().nullable(),
   name: z.string(),
 });
-const typeBody = z.object({
-  name: z.string(),
-  unit: z.string(),
-  /** Qepik; null or ≤ 0 = no price. */
-  price: z.number().int().nullable(),
-  note: z.string(),
-  /** null or ≤ 0 = 5 years (P:11720). */
-  lifeYears: z.number().nullable(),
-  /** The opening stock; 0 = none. */
-  initMilli: z.number().int(),
-  /** The reason for a similar catalogue material (a new type only). */
-  similarReason: z.string().nullable(),
-});
-type TypeBody = z.infer<typeof typeBody>;
+/** A type of the farm with the same folded name (`_nrmNm`, P:7747), off types too, the edited one out. */
+const sameName = (farmId: string, name: string, exceptId: string | null) => {
+  const folded = foldName(name);
+  return db.taraTypes.some(
+    (type) => type.farmId === farmId && type.id !== exceptId && foldName(type.name) === folded,
+  );
+};
 
 /**
- * The checks of a type draft (P:11712-11721): a duplicate in the farm's list (off types too, the edited one out), the
- * first similar catalogue material of a new type (not the chemicals and seedlings), and the unit options (P:11714).
+ * The checks of a type draft (P:11712-11721, pending BR-08): a duplicate in the farm's list and the first similar
+ * catalogue material of a new type (not the chemicals and seedlings; a warning only, owner Q252 a).
  */
 function typePreview(draft: z.infer<typeof typeDraft>) {
   const name = draft.name.trim();
-  const folded = foldName(name);
-  const duplicate =
-    !!name &&
-    db.taraTypes.some(
-      (type) =>
-        type.farmId === draft.farmId && type.id !== draft.typeId && foldName(type.name) === folded,
-    );
+  const duplicate = !!name && sameName(draft.farmId, name, draft.typeId);
   const similar =
     !draft.typeId && name.length >= 2 && !duplicate
       ? MATERIALS.find(
@@ -940,103 +947,86 @@ function typePreview(draft: z.infer<typeof typeDraft>) {
             isSimilar(name, material.name),
         )
       : undefined;
-  const own = db.taraTypes.find((type) => type.id === draft.typeId)?.unit;
-  return {
-    duplicate,
-    similarMaterial: similar?.name ?? null,
-    units: [...new Set([...catalogUnits(), ...(own ? [own] : [])])],
-  };
+  return { duplicate, similarMaterial: similar?.name ?? null };
 }
 
+/** openapi `CreateTaraTypeRequestDTO` (BW8h4). */
+const createTypeBody = z.object({
+  clientUuid: z.string(),
+  farmId: z.string(),
+  name: z.string(),
+  unitId: z.string(),
+  price: z.number().int().min(0).optional(),
+  lifeYears: z.number().int().min(1).max(50).optional(),
+  note: z.string().max(200).optional(),
+  openingMilli: z.number().int().min(0).optional(),
+});
+/** openapi `UpdateTaraTypeRequestDTO`: `lifeYears` is not nullable. */
+const updateTypeBody = z.object({
+  farmId: z.string(),
+  updatedAt: z.string(),
+  name: z.string().optional(),
+  unitId: z.string().optional(),
+  price: z.number().int().min(0).nullable().optional(),
+  lifeYears: z.number().int().min(1).max(50).optional(),
+  note: z.string().max(200).nullable().optional(),
+  active: z.boolean().optional(),
+  openingMilli: z.number().int().min(0).optional(),
+});
+
+/** A domain refusal on one field (BE tara-type.service.ts). */
+const refused = (rule: string, field: string, message: string) =>
+  apiError(422, 'VALIDATION', message, { rule, details: { field } });
+/** The backend's `nameTaken()`: 422 rule 3.10.5-unique on `name`. */
+const nameTaken = () =>
+  refused('3.10.5-unique', 'name', 'This farm already has a live tara type with this name');
+const openingNeedsPrice = () =>
+  refused('3.7.5-tara-opening', 'price', 'An opening quantity needs the type’s price above 0');
+/** The DTO check of a name: 2 .. 120 after the trim (openapi). */
+const badName = (name: string) =>
+  name.length < 2 || name.length > 120
+    ? apiError(422, 'VALIDATION', 'Validation failed', {
+        details: [{ field: 'name', constraints: ['name must be 2 .. 120 characters'] }],
+      })
+    : null;
+const liveUnit = (unitId: string) => db.units.find((unit) => unit.id === unitId && unit.active);
+const outOfScope = () => apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
+
 /**
- * Writes a new or an edited type (P:11724-11738): a unit not yet listed goes to the registry, one equal except for case
- * takes the listed spelling (owner Q95 a); an opening stock writes a `sayim` receipt «İlkin qalıq» dated today. The
- * backend writes the audit «yaradıldı» / «dəyişdirildi».
+ * The opening stock (P:11716-11724): a `sayim` receipt «İlkin qalıq» dated today in the farm's store (D-h1: the store
+ * keeps its kinds; the backend writes a TA- OPENING with its value batch).
  */
-function writeType(request: Request, farmId: string, body: TypeBody, edited: TaraType | null) {
-  const name = body.name.trim();
-  const preview = typePreview({ farmId, typeId: edited?.id ?? null, name });
-  if (name.length < 2) return apiError(422, 'VALIDATION', 'Ad yazın');
-  if (preview.duplicate) return apiError(409, 'VALIDATION', 'Bu adda növ artıq var.');
-  if (preview.similarMaterial && (body.similarReason ?? '').trim().length < 3) {
-    return apiError(422, 'VALIDATION', 'Səbəb yazın');
-  }
-  const typed = body.unit.trim();
-  if (!typed) return apiError(422, 'VALIDATION', 'Vahid seçin');
-  const listed = preview.units.find((unit) => unit.toLowerCase() === typed.toLowerCase());
-  const unit = listed ?? typed;
-  const price = body.price && body.price > 0 ? body.price : null;
-  const hasReceipts =
-    !!edited &&
-    db.taraMoves.some((move) => move.typeId === edited.id || move.typeIdTo === edited.id);
-  const initMilli = hasReceipts ? 0 : body.initMilli;
-  if (initMilli < 0) return apiError(422, 'VALIDATION', 'İlkin qalıq mənfi ola bilməz');
-  if (initMilli > 0 && !price) {
-    return apiError(
-      422,
-      'VALIDATION',
-      'İlkin qalıq üçün qiymət yazın — amortizasiya bu qiymətdən hesablanır.',
-    );
-  }
-  const date = todayIso();
-  if (initMilli > 0 && isLocked(farmId, date)) return locked([farmId], date);
-  // The tara form names a new unit only: its catalogue row takes the name as the short (MORNING_QUESTIONS Q-RCV-2).
-  if (!listed) {
-    const stamp = new Date().toISOString();
-    db.units = [
-      ...db.units,
-      {
-        id: `unit-${crypto.randomUUID()}`,
-        createdAt: stamp,
-        updatedAt: stamp,
-        systemKey: null,
-        name: unit,
-        shortName: unit,
-        active: true,
-      },
-    ];
-  }
-  const fields = {
-    name,
-    unit,
-    price,
-    note: body.note.trim(),
-    lifeYears: body.lifeYears && body.lifeYears > 0 ? body.lifeYears : 5,
-  };
-  const id = edited?.id ?? `tt-${farmId}-${String(Date.now())}`;
-  db.taraTypes = edited
-    ? db.taraTypes.map((type): TaraType => (type.id === id ? { ...type, ...fields } : type))
-    : [...db.taraTypes, { id, farmId, active: true, ...fields }];
-  if (initMilli > 0) {
-    db.taraMoves = [
-      ...db.taraMoves,
-      {
-        id: nextMoveId(),
-        kind: 'sayim',
-        typeId: id,
-        qtyMilli: initMilli,
-        totalMilli: initMilli,
-        date,
-        from: `f:${farmId}`,
-        to: null,
-        depozit: null,
-        note: 'İlkin qalıq',
-        who: userFromRequest(request)?.name ?? '',
-        createdAt: new Date().toISOString(),
-      },
-    ];
-  }
-  return ok(typeRows([farmId], seesMoney(request)).find((type) => type.id === id));
+function writeOpening(request: Request, type: TaraType, quantityMilli: number) {
+  db.taraMoves = [
+    ...db.taraMoves,
+    {
+      id: nextMoveId(),
+      kind: 'sayim',
+      typeId: type.id,
+      qtyMilli: quantityMilli,
+      totalMilli: quantityMilli,
+      date: todayIso(),
+      from: `f:${type.farmId}`,
+      to: null,
+      depozit: null,
+      note: 'İlkin qalıq',
+      who: userFromRequest(request)?.name ?? '',
+      createdAt: new Date().toISOString(),
+    },
+  ];
 }
 
 export const taraHandlers = [
-  http.get(`${v1}/tara/types`, async ({ request }) => {
+  // «Tara növləri» (openapi `GET /v1/tara-types`, BW8h4): every role that reads the warehouse; `farmId=all` = the
+  // user's farms (BR-05).
+  http.get(`${v1}/tara-types`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
     return paged(
       typeRows(
         farmsOf(request).map((farm) => farm.id),
         seesMoney(request),
+        askedFarmId(request) === null,
       ),
       request,
     );
@@ -1226,62 +1216,140 @@ export const taraHandlers = [
     return ok(typePreview(body.data));
   }),
 
-  // «Yadda saxla» on a new type (P:11724-11738).
-  http.post(`${v1}/tara/types`, async ({ request }) => {
+  // «Yadda saxla» on a new type (P:11724-11738; openapi `POST /v1/tara-types`): owner and manager.
+  http.post(`${v1}/tara-types`, async ({ request }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
-    const body = typeBody.extend({ farmId: z.string() }).safeParse(await request.json());
-    if (!body.success) return apiError(422, 'VALIDATION', 'Invalid type');
-    if (!farmsOf(request).some((farm) => farm.id === body.data.farmId)) {
-      return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
-    }
-    return writeType(request, body.data.farmId, body.data, null);
+    const parsed = createTypeBody.safeParse(await request.json());
+    if (!parsed.success) return apiError(422, 'VALIDATION', z.prettifyError(parsed.error));
+    const body = parsed.data;
+    const money = seesMoney(request);
+    // «Sending the same clientUuid again returns the type it created» (openapi).
+    const earlier = db.taraTypes.find(
+      (type) => type.id === db.createdByClient.get(body.clientUuid),
+    );
+    if (earlier) return ok(typeDto(earlier, money), 201);
+    if (!farmsOf(request).some((farm) => farm.id === body.farmId)) return outOfScope();
+    const name = body.name.trim();
+    const bad = badName(name);
+    if (bad) return bad;
+    const unit = liveUnit(body.unitId);
+    if (!unit) return refused('3.10.5-fk', 'unitId', 'Not a live, active unit');
+    const opening = body.openingMilli ?? 0;
+    if (opening > 0 && !((body.price ?? 0) > 0)) return openingNeedsPrice();
+    const date = todayIso();
+    if (opening > 0 && isLocked(body.farmId, date)) return locked([body.farmId], date);
+    if (sameName(body.farmId, name, null)) return nameTaken();
+    const stamp = new Date().toISOString();
+    const created: TaraType = {
+      id: `tt-${body.farmId}-${crypto.randomUUID()}`,
+      farmId: body.farmId,
+      name,
+      // D-h1: the store keeps the unit text the other tara mocks read.
+      unit: unitTexts(unit)[0],
+      price: body.price ?? null,
+      note: body.note?.trim() ?? '',
+      lifeYears: body.lifeYears ?? 5,
+      active: true,
+      createdAt: stamp,
+      updatedAt: stamp,
+    };
+    db.taraTypes = [...db.taraTypes, created];
+    db.createdByClient.set(body.clientUuid, created.id);
+    if (opening > 0) writeOpening(request, created, opening);
+    return ok(typeDto(created, money), 201);
   }),
 
-  // «Yadda saxla» on an edit (P:11735): name, unit, price, note, life; the farm and «Aktiv» stay.
-  http.put(`${v1}/tara/types/:id`, async ({ request, params }) => {
+  // The edit (P:11735) and «Aktiv» / «Deaktiv» (P:11489-11491) (openapi `PATCH /v1/tara-types/{id}`): under the
+  // `updatedAt` the client read; a type with movements keeps its unit and takes no opening stock.
+  http.patch(`${v1}/tara-types/:id`, async ({ request, params }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
-    const body = typeBody.safeParse(await request.json());
-    if (!body.success) return apiError(422, 'VALIDATION', 'Invalid type');
-    const type = db.taraTypes.find((item) => item.id === params.id);
-    if (!type) return apiError(404, 'NOT_FOUND', 'Tara type not found');
-    if (!farmsOf(request).some((farm) => farm.id === type.farmId)) {
-      return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
+    const parsed = updateTypeBody.safeParse(await request.json());
+    if (!parsed.success) return apiError(422, 'VALIDATION', z.prettifyError(parsed.error));
+    const body = parsed.data;
+    if (!farmsOf(request).some((farm) => farm.id === body.farmId)) return outOfScope();
+    const current = db.taraTypes.find(
+      (type) => type.id === params.id && type.farmId === body.farmId,
+    );
+    if (!current) return apiError(404, 'NOT_FOUND', 'Tara type not found');
+    const opening = body.openingMilli ?? 0;
+    const date = todayIso();
+    if (opening > 0 && isLocked(current.farmId, date)) return locked([current.farmId], date);
+    const moved = hasMoves(current.id);
+    let unit = current.unit;
+    if (body.unitId !== undefined && body.unitId !== unitIdOf(current.unit)) {
+      const row = liveUnit(body.unitId);
+      if (!row) return refused('3.10.5-fk', 'unitId', 'Not a live, active unit');
+      if (moved) {
+        return refused('3.7.5-unit', 'unitId', 'A tara type that has movements keeps its unit');
+      }
+      unit = unitTexts(row)[0];
     }
-    return writeType(request, type.farmId, body.data, type);
+    const price = body.price === undefined ? current.price : body.price;
+    const active = body.active ?? current.active;
+    if (opening > 0) {
+      if (moved) {
+        return refused(
+          '3.7.5-tara-opening',
+          'openingMilli',
+          'An opening quantity is entered only on a type with no movement',
+        );
+      }
+      if (!((price ?? 0) > 0)) return openingNeedsPrice();
+      if (!active) return refused('3.7.5-tara-inactive', 'active', 'The tara type is inactive');
+    }
+    if ((current.updatedAt ?? STAMP) !== body.updatedAt) {
+      return apiError(409, 'STALE_UPDATE', 'The tara type was changed after you read it');
+    }
+    const name = body.name === undefined ? current.name : body.name.trim();
+    if (body.name !== undefined) {
+      const bad = badName(name);
+      if (bad) return bad;
+      if (sameName(current.farmId, name, current.id)) return nameTaken();
+    }
+    const updated: TaraType = {
+      ...current,
+      name,
+      unit,
+      price,
+      note: body.note === undefined ? current.note : (body.note?.trim() ?? ''),
+      lifeYears: body.lifeYears ?? current.lifeYears,
+      active,
+      updatedAt: new Date(
+        Math.max(Date.now(), Date.parse(current.updatedAt ?? STAMP) + 1),
+      ).toISOString(),
+    };
+    db.taraTypes = db.taraTypes.map((type) => (type.id === updated.id ? updated : type));
+    if (opening > 0) writeOpening(request, updated, opening);
+    return ok(typeDto(updated, seesMoney(request)));
   }),
 
-  // «Sil» (P:11739-11740): only a type no receipt names; the backend writes the audit «silindi».
-  http.delete(`${v1}/tara/types/:id`, async ({ request, params }) => {
+  // «Sil» (P:11739-11740; openapi `DELETE /v1/tara-types/{id}?farmId&reason`): a reason of 3+ (owner Q547 a); a type
+  // any movement names stays (422 3.7.5-tara-type-used); 200 with the row as it was deleted.
+  http.delete(`${v1}/tara-types/:id`, async ({ request, params }) => {
     const denied = await guard(request, WRITERS);
     if (denied) return denied;
-    const type = db.taraTypes.find((item) => item.id === params.id);
-    if (!type) return apiError(404, 'NOT_FOUND', 'Tara type not found');
-    if (!farmsOf(request).some((farm) => farm.id === type.farmId)) {
-      return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
+    const query = new URL(request.url).searchParams;
+    const farmId = query.get('farmId') ?? '';
+    const reason = (query.get('reason') ?? '').trim();
+    if (reason.length < 3 || reason.length > 200) {
+      return apiError(422, 'VALIDATION', 'Validation failed', {
+        details: [{ field: 'reason', constraints: ['reason must be 3 .. 200 characters'] }],
+      });
     }
-    if (db.taraMoves.some((move) => move.typeId === type.id || move.typeIdTo === type.id)) {
-      return apiError(409, 'STALE_UPDATE', 'Bu növdə qəbzlər var — silinmir; deaktiv edin.');
+    if (!farmsOf(request).some((farm) => farm.id === farmId)) return outOfScope();
+    const type = db.taraTypes.find((item) => item.id === params.id && item.farmId === farmId);
+    if (!type) return apiError(404, 'NOT_FOUND', 'Tara type not found');
+    if (hasMoves(type.id)) {
+      return apiError(
+        422,
+        'VALIDATION',
+        'The tara type has movements; it stays — deactivate it instead',
+        { rule: '3.7.5-tara-type-used' },
+      );
     }
     db.taraTypes = db.taraTypes.filter((item) => item.id !== type.id);
-    return new HttpResponse(null, { status: 204 });
-  }),
-
-  // «Aktiv» / «Deaktiv» (P:11489-11491); the backend writes the audit «aktivləşdirildi / deaktiv edildi».
-  http.patch(`${v1}/tara/types/:id`, async ({ request, params }) => {
-    const denied = await guard(request, WRITERS);
-    if (denied) return denied;
-    const body = toggleBody.safeParse(await request.json());
-    if (!body.success) return apiError(422, 'VALIDATION', 'active is required');
-    const type = db.taraTypes.find((item) => item.id === params.id);
-    if (!type) return apiError(404, 'NOT_FOUND', 'Tara type not found');
-    if (!farmsOf(request).some((farm) => farm.id === type.farmId)) {
-      return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
-    }
-    db.taraTypes = db.taraTypes.map((item): TaraType =>
-      item.id === type.id ? { ...item, active: body.data.active } : item,
-    );
-    return ok(typeRows([type.farmId], seesMoney(request)).find((item) => item.id === type.id));
+    return ok(typeDto(type, seesMoney(request)));
   }),
 ];

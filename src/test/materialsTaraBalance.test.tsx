@@ -137,19 +137,19 @@ test('I-14: a type row opens «harada nə qədər»; a type at zero shows the ow
     await screen.findByRole('dialog', { name: 'Plastik yeşik — harada nə qədər' }),
   );
   expect(plain(dialog.getByText(/^cəmi /).textContent)).toBe(
-    'cəmi 78 ədəd · 2 yer — Quba Bağı-nın tarası',
+    'cəmi 78 əd · 2 yer — Quba Bağı-nın tarası',
   );
   expect(dialog.getAllByRole('listitem').map(text)).toEqual([
-    'Quba Bağıbağ43 ədəd',
-    `Bakı Marketləri ASCtərəf${String(daysSince('2026-08-05'))} gündür kənarda35 ədəd`,
+    'Quba Bağıbağ43 əd',
+    `Bakı Marketləri ASCtərəf${String(daysSince('2026-08-05'))} gündür kənarda35 əd`,
   ]);
   await user.click(dialog.getByRole('button', { name: 'Bağla' }));
   await user.click(await types.findByRole('button', { name: /^Köhnə səbət/ }));
   const zero = within(await screen.findByRole('dialog', { name: 'Köhnə səbət — harada nə qədər' }));
   expect(plain(zero.getByText(/^cəmi /).textContent)).toBe(
-    'cəmi 0 ədəd · 1 yer — Quba Bağı-nın tarası',
+    'cəmi 0 əd · 1 yer — Quba Bağı-nın tarası',
   );
-  expect(zero.getAllByRole('listitem').map(text)).toEqual(['Quba Bağıbağ0 ədəd']);
+  expect(zero.getAllByRole('listitem').map(text)).toEqual(['Quba Bağıbağ0 əd']);
 });
 
 test('I-16: «Bütün bağlar» names the owning farms and the «harada» sum reads «bütün bağlar»', async () => {
@@ -255,7 +255,7 @@ test('G-14: an orchard store with no receipt is not a «harada» row: «0 yer» 
   await user.click(await types.findByRole('button', { name: /^Bim/ }));
   const dialog = within(await screen.findByRole('dialog', { name: 'Bim — harada nə qədər' }));
   expect(plain(dialog.getByText(/^cəmi /).textContent)).toBe(
-    'cəmi 0 ədəd · 0 yer — Şamaxı Bağı-nın tarası',
+    'cəmi 0 əd · 0 yer — Şamaxı Bağı-nın tarası',
   );
   expect(dialog.getByText('Bu növdə balans yoxdur — hamısı sıfırdadır.')).toBeVisible();
 });

@@ -55,7 +55,7 @@ function batchQuery(farmId: FarmScope, filters: BatchFilters): Record<string, st
 }
 
 /** A list the role may not read (403) joins as empty; any other failure fails the read. */
-const emptyOn403 = (error: unknown): never[] => {
+export const emptyOn403 = (error: unknown): never[] => {
   if (isApiError(error) && error.status === 403) return [];
   throw error;
 };

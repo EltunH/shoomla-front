@@ -3417,8 +3417,10 @@
         "name": "Ad",
         "namePlaceholder": "məs. Bim (böyük yeşik)",
         "duplicate": "Bu adda növ artıq var.",
-        "similar": "«{{material}}» İnventar materialı kimi artıq var. Eyni əşyadırsa, iki yerdə dəyərləndiriləcək (Anbar + Tara). Davam etmək üçün səbəb yazın.",
-        "similarPlaceholder": "səbəb (məs. dövriyyədəki yeşiklər — anbardakı satış üçündür)",
+        "similar": "«{{material}}» İnventar materialı kimi artıq var. Eyni əşyadırsa, iki yerdə dəyərləndiriləcək (Anbar + Tara).",
+        "unitLocked": "Bu növün hərəkəti var — vahidi dəyişmir.",
+        "lifeRange": "1-dən 50-yə qədər tam il yazın",
+        "initRefused": "İlkin qalıq yazılmadı — növün qiyməti olmalı və hələ hərəkəti olmamalıdır.",
         "unit": "Vahid",
         "unitNew": "+ Yeni vahid əlavə et…",
         "unitNewLabel": "Yeni vahid",
@@ -3464,6 +3466,8 @@
         "deleteTitle": "«{{name}}» silinsin?",
         "deleteText": "Bu növdə heç bir qəbz yoxdur — silinə bilər. Qəbzli növlər silinmir, deaktiv edilir.",
         "deleteConfirm": "Sil",
+        "deleteReason": "Silmə səbəbi (ən azı 3 simvol)",
+        "deleteReasonPlaceholder": "məs. səhv yaradılıb",
         "deleted": "{{name}} silindi"
       },
       "blocks": {

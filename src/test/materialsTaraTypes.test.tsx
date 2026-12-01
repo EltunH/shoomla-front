@@ -49,10 +49,10 @@ test('I-1, I-6, I-11, I-13, I-14: the Tara tab and its types with the backend co
   expect(card.getByText('AD')).toBeVisible();
   const rows = await card.findAllByRole('listitem');
   expect(rows.map(rowText)).toEqual([
-    expect.stringMatching(/^Plastik yeşik.*78 ədəd.*bağda 43 · kənarda 35.*3 ₼/),
-    expect.stringMatching(/^Taxta palet.*19 ədəd.*bağda 11 · kənarda 8.*15 ₼/),
-    expect.stringMatching(/^Bim.*635 ədəd.*bağda 630 · kənarda 5.*1 ₼/),
-    expect.stringMatching(/^Köhnə səbət.*0 ədəd.*bağda 0 · kənarda 0.*—/),
+    expect.stringMatching(/^Plastik yeşik.*78 əd.*bağda 43 · kənarda 35.*3 ₼/),
+    expect.stringMatching(/^Taxta palet.*19 əd.*bağda 11 · kənarda 8.*15 ₼/),
+    expect.stringMatching(/^Bim.*635 əd.*bağda 630 · kənarda 5.*1 ₼/),
+    expect.stringMatching(/^Köhnə səbət.*0 əd.*bağda 0 · kənarda 0.*—/),
   ]);
   expect(rows[3]).toHaveClass('opacity-55');
 });
@@ -84,11 +84,11 @@ test('I-7, I-12: no type, no balance → the empty card and «Növ yoxdur»', as
 });
 
 test('I-16: the toggle flips the type with one request and its toast', async () => {
-  const sent = recordRequests('PATCH', '/tara/types/');
+  const sent = recordRequests('PATCH', '/tara-types/');
   const { user } = await openTara();
   const card = await typesCard();
   const bim = (await card.findAllByRole('listitem')).find((row) => rowText(row).startsWith('Bim'))!;
-  const release = holdRequests('patch', '/v1/tara/types/:id');
+  const release = holdRequests('patch', '/v1/tara-types/:id');
   await slowDoubleClick(within(bim).getByRole('button', { name: 'Aktiv' }));
   expect(within(bim).getByRole('button', { name: 'Aktiv' })).toBeDisabled();
   release();
@@ -101,7 +101,7 @@ test('I-16: the toggle flips the type with one request and its toast', async () 
 });
 
 test('I-14, I-17: «Bütün bağlar» names each type with its farm; the toggle asks for a farm and writes nothing', async () => {
-  const sent = recordRequests('PATCH', '/tara/types/');
+  const sent = recordRequests('PATCH', '/tara-types/');
   useFarmScopeStore.setState({ selection: ALL_FARMS });
   const { user } = await openTara();
   const card = await typesCard();
@@ -141,7 +141,7 @@ test('I-3, I-5: a writer gets «Yeni tara qəbzi» (not «Alış»), «Sayım» 
 
 test('I-22: a failed types read shows an error with retry', async () => {
   server.use(
-    http.get(`${env.apiBaseUrl}/v1/tara/types`, () =>
+    http.get(`${env.apiBaseUrl}/v1/tara-types`, () =>
       HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 }),
     ),
   );

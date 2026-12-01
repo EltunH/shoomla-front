@@ -1,0 +1,136 @@
+== width 1280 ==
+H4-1 Quba rows: ["Plastik yeşik 78 əd bağda 43 · kənarda 35 3 ₼ Aktiv","Taxta palet 19 əd bağda 11 · kənarda 8 15 ₼ Aktiv","Bim 635 əd bağda 630 · kənarda 5 1 ₼ Aktiv","Köhnə səbət 0 əd bağda 0 · kənarda 0 — Deaktiv"]
+H4-1 overflow: false
+H4-1 calls: ["GET /v1/tara-types ?farmId=f1&page&limit"]
+H4-1 bad: []
+H4-4 Plastik qutu title: "Yeni tara növü · Quba Bağı"
+H4-4 unit options: ["əd","metr","kq","L","cərgə","ha","t","₼","dəst","test","QA-Qutu","QA-S Ağac","QA-S Yeşik","cüt","+ Yeni vahid əlavə et…"]
+H4-4 Plastik qutu warnings: []
+H4-4 Plastik qutu save enabled: true
+H4-4 Plastik qutu overflow: false
+H4-4 Plastik qutu dialog open: false
+H4-4 Plastik qutu toasts: ["✓ Plastik qutu əlavə olundu ×"]
+H4-4 Plastik qutu calls: ["POST /v1/tara/types/preview ? body {farmId,name,typeId} {\"farmId\":\"f1\",\"typeId\":null,\"name\":\"\"}","POST /v1/tara/types/preview ? body {farmId,name,typeId} {\"farmId\":\"f1\",\"typeId\":null,\"name\":\"Plastik qutu\"}","POST /v1/tara-types ? body {clientUuid,farmId,name,price,unitId} {\"clientUuid\":\"eeec4d3c-0149-432e-aff1-f2c226ac8de9\",\"farmId\":\"f1\",\"name\":\"Plastik qutu\",\"unitId\":\"unit-piece\",\"price\":300}","GET /v1/tara-types ?farmId=f1&page&limit"]
+H4-4 Plastik qutu bad: []
+H4-6 Yeni yeşik title: "Yeni tara növü · Quba Bağı"
+H4-6 Yeni yeşik warnings: []
+H4-6 Yeni yeşik save enabled: true
+H4-6 Yeni yeşik overflow: false
+H4-6 Yeni yeşik dialog open: false
+H4-6 Yeni yeşik toasts: ["✓ Yeni yeşik əlavə olundu ×"]
+H4-6 Yeni yeşik calls: ["POST /v1/tara/types/preview ? body {farmId,name,typeId} {\"farmId\":\"f1\",\"typeId\":null,\"name\":\"\"}","POST /v1/tara/types/preview ? body {farmId,name,typeId} {\"farmId\":\"f1\",\"typeId\":null,\"name\":\"Yeni yeşik\"}","POST /v1/units ? body {clientUuid,name,shortName} {\"name\":\"yeşik\",\"shortName\":\"yeşik\",\"clientUuid\":\"fc939145-abbd-4e6c-a05d-5f35ba711a0e\"}","POST /v1/tara-types ? body {clientUuid,farmId,lifeYears,name,openingMilli,price,unitId} {\"clientUuid\":\"1cec7baf-f7a2-4b0f-8950-e6632d59f1d9\",\"farmId\":\"f1\",\"name\":\"Yeni yeşik\",\"unitId\":\"unit-a99255b7-ee86-4f1c-bb40-25fabf24181d\",\"lifeYears\":5,\"openingMilli\":10000,\"price\":200}","GET /v1/tara-types ?farmId=f1&page&limit"]
+H4-6 Yeni yeşik bad: []
+H4-6 ƏDƏD title: "Yeni tara növü · Quba Bağı"
+H4-6 ƏDƏD warnings: []
+H4-6 ƏDƏD save enabled: true
+H4-6 ƏDƏD overflow: false
+H4-6 ƏDƏD dialog open: false
+H4-6 ƏDƏD toasts: ["✓ Ədəd səbət əlavə olundu ×"]
+H4-6 ƏDƏD calls: ["POST /v1/tara/types/preview ? body {farmId,name,typeId} {\"farmId\":\"f1\",\"typeId\":null,\"name\":\"\"}","POST /v1/tara/types/preview ? body {farmId,name,typeId} {\"farmId\":\"f1\",\"typeId\":null,\"name\":\"Ədəd səbət\"}","POST /v1/tara-types ? body {clientUuid,farmId,lifeYears,name,unitId} {\"clientUuid\":\"c8c9923d-9525-4b1d-8732-e38a3ded59e1\",\"farmId\":\"f1\",\"name\":\"Ədəd səbət\",\"unitId\":\"unit-piece\",\"lifeYears\":5}","GET /v1/tara-types ?farmId=f1&page&limit"]
+H4-6 ƏDƏD bad: []
+H4-7 bim title: "Yeni tara növü · Quba Bağı"
+H4-7 bim warnings: ["Bu adda növ artıq var."]
+H4-7 bim save enabled: false
+H4-7 bim overflow: false
+H4-7 bim dialog open: true
+H4-7 bim field errors: []
+H4-7 bim toasts: ["✓ Ədəd səbət əlavə olundu ×"]
+H4-7 bim calls: ["POST /v1/tara/types/preview ? body {farmId,name,typeId} {\"farmId\":\"f1\",\"typeId\":null,\"name\":\"\"}","POST /v1/tara/types/preview ? body {farmId,name,typeId} {\"farmId\":\"f1\",\"typeId\":null,\"name\":\"bim\"}"]
+H4-7 bim bad: []
+H4-8 Anker qutusu title: "Yeni tara növü · Quba Bağı"
+H4-8 text boxes: 2
+H4-8 Anker qutusu warnings: ["«Anker» İnventar materialı kimi artıq var. Eyni əşyadırsa, iki yerdə dəyərləndiriləcək (Anbar + Tara)."]
+H4-8 Anker qutusu save enabled: true
+H4-8 Anker qutusu overflow: false
+H4-8 Anker qutusu dialog open: true
+H4-8 Anker qutusu field errors: []
+H4-8 Anker qutusu toasts: []
+H4-8 Anker qutusu calls: ["POST /v1/tara/types/preview ? body {farmId,name,typeId} {\"farmId\":\"f1\",\"typeId\":null,\"name\":\"Anker qutusu\"}"]
+H4-8 Anker qutusu bad: []
+H4-15 life 60 title: "Yeni tara növü · Quba Bağı"
+H4-15 life 60 warnings: []
+H4-15 life 60 save enabled: true
+H4-15 life 60 overflow: false
+H4-15 life 60 dialog open: true
+H4-15 life 60 field errors: ["1-dən 50-yə qədər tam il yazın"]
+H4-15 life 60 toasts: []
+H4-15 life 60 calls: ["POST /v1/tara/types/preview ? body {farmId,name,typeId} {\"farmId\":\"f1\",\"typeId\":null,\"name\":\"Plastik qab\"}"]
+H4-15 life 60 bad: []
+H4-9 Taxta palet title: "Tara növü — redaktə · Quba Bağı"
+H4-9 Taxta palet warnings: []
+H4-9 Taxta palet save enabled: true
+H4-9 Taxta palet overflow: false
+H4-9 Taxta palet dialog open: false
+H4-9 Taxta palet toasts: ["✓ Taxta palet yeniləndi ×"]
+H4-9 Taxta palet calls: ["POST /v1/tara/types/preview ? body {farmId,name,typeId} {\"farmId\":\"f1\",\"typeId\":\"tt-f1-pallet\",\"name\":\"Taxta palet\"}","PATCH /v1/tara-types/tt-f1-pallet ? body {farmId,lifeYears,name,note,price,unitId,updatedAt} {\"farmId\":\"f1\",\"name\":\"Taxta palet\",\"unitId\":\"unit-piece\",\"lifeYears\":5,\"updatedAt\":\"2026-09-24T08:00:00.000Z\",\"price\":1600,\"note\":null}","GET /v1/tara-types ?farmId=f1&page&limit"]
+H4-9 Taxta palet bad: []
+H4-10 Plastik yeşik → kq title: "Tara növü — redaktə · Quba Bağı"
+H4-10 Plastik yeşik → kq warnings: []
+H4-10 Plastik yeşik → kq save enabled: true
+H4-10 Plastik yeşik → kq overflow: false
+H4-10 Plastik yeşik → kq dialog open: true
+H4-10 Plastik yeşik → kq field errors: ["Bu növün hərəkəti var — vahidi dəyişmir."]
+H4-10 Plastik yeşik → kq toasts: []
+H4-10 Plastik yeşik → kq calls: ["POST /v1/tara/types/preview ? body {farmId,name,typeId} {\"farmId\":\"f1\",\"typeId\":\"tt-f1-box\",\"name\":\"Plastik yeşik\"}","PATCH /v1/tara-types/tt-f1-box ? body {farmId,lifeYears,name,note,price,unitId,updatedAt} {\"farmId\":\"f1\",\"name\":\"Plastik yeşik\",\"unitId\":\"unit-kilogram\",\"lifeYears\":5,\"updatedAt\":\"2026-09-24T08:00:00.000Z\",\"price\":300,\"note\":null}","GET /v1/tara-types ?farmId=f1&page&limit"]
+H4-10 Plastik yeşik → kq bad: ["console: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","422 PATCH /v1/tara-types/tt-f1-box {\"error\":{\"code\":\"VALIDATION\",\"message\":\"A tara type that has movements keeps its unit\",\"requestId\":\"mock-bfb1aa4c-7871-4f3c-8e58-e94760974094\",\"rule\":\"3.7.5-unit\",\"details\":{\"field\":\"unitId\"}}}"]
+H4-12 off toasts: ["✓ Bim deaktiv edildi ×"]
+H4-12 on toasts: ["✓ Bim deaktiv edildi ×","✓ Bim aktivləşdi ×"]
+H4-12 calls: ["PATCH /v1/tara-types/tt-f1-bim ? body {active,farmId,updatedAt} {\"farmId\":\"f1\",\"updatedAt\":\"2026-09-24T08:00:00.000Z\",\"active\":false}","GET /v1/tara-types ?farmId=f1&page&limit","PATCH /v1/tara-types/tt-f1-bim ? body {active,farmId,updatedAt} {\"farmId\":\"f1\",\"updatedAt\":\"2026-12-01T00:28:05.695Z\",\"active\":true}"]
+H4-12 bad: []
+H4-14 dialog: 0
+H4-14 toasts: ["✓ Bim deaktiv edildi ×","✓ Bim aktivləşdi ×","! Bu növdə qəbzlər var — silinmir; deaktiv edin. ×"]
+H4-14 calls: []
+H4-14 bad: []
+H4-13 confirm enabled empty: false
+H4-13 confirm enabled: true
+H4-13 overflow: false
+H4-13 toasts: ["✓ Bim aktivləşdi ×","! Bu növdə qəbzlər var — silinmir; deaktiv edin. ×","✓ Köhnə səbət silindi ×"]
+H4-13 rows after: ["Plastik yeşik 78 əd bağda 43 · kənarda 35 3 ₼ Aktiv","Taxta palet 19 əd bağda 11 · kənarda 8 16 ₼ Aktiv","Bim 635 əd bağda 630 · kənarda 5 1 ₼ Aktiv","Plastik qutu 0 əd bağda 0 · kənarda 0 3 ₼ Aktiv","Yeni yeşik 10 yeşik bağda 10 · kənarda 0 2 ₼ Aktiv","Ədəd səbət 0 əd bağda 0 · kənarda 0 — Aktiv"]
+H4-13 calls: ["DELETE /v1/tara-types/tt-f1-basket ?farmId=f1&reason=səhv yaradılıb","GET /v1/tara-types ?farmId=f1&page&limit"]
+H4-13 bad: []
+receipt type options: ["Plastik yeşik · 3 ₼","Taxta palet · 16 ₼","Bim · 1 ₼","Plastik qutu · 3 ₼","Yeni yeşik · 2 ₼","Ədəd səbət"]
+receipt balance line: "Quba Bağı — anbarda: 43 ədəd"
+receipt form calls: []
+receipt form bad: []
+journal type options: ["Tara — hamısı","Plastik yeşik","Taxta palet","Bim","Plastik qutu","Yeni yeşik","Ədəd səbət"]
+journal İlkin qalıq lines: ["12.2026 Sayım Yeni yeşik 10 (+10) Quba Bağı → — — İlkin qalıq TA-015 01.12.2026 Göndərmə Pl"]
+journal calls: []
+journal bad: []
+places text: "Yeni yeşik — harada nə qədər cəmi 10 yeşik · 1 yer — Quba Bağı-nın tarası Quba Bağı bağ 10 yeşik Bağla"
+places calls: ["GET /v1/tara/types/tt-f1-b1c47ab4-77f4-45eb-9355-07eabbf4f0ea/places ?farmId=f1"]
+places bad: []
+income tara type options: ["Plastik yeşik","Taxta palet","Bim","Plastik qutu","Yeni yeşik","Ədəd səbət"]
+income overflow: false
+finance income calls: ["POST /v1/finance/sales/preview ? body {businessDate,farmId,isExport,payment,price,quantityGram} {\"farmId\":\"f1\",\"businessDate\":\"2026-12-01\",\"payment\":\"PAID\",\"quantityGram\":0,\"price\":0,\"isExport\":false}","POST /v1/finance/sales/preview ? body {businessDate,farmId,isExport,payment,price,quantityGram,taraLines} {\"farmId\":\"f1\",\"businessDate\":\"2026-12-01\",\"payment\":\"PAID\",\"quantityGram\":0,\"price\":0,\"isExport\":false,\"taraLines\":[{\"typeId\":\"tt-f1-box\",\"quantityMilli\":0,\"returns\":true}]}"]
+finance income bad: []
+units list has yeşik: true
+registry units calls: []
+registry units bad: []
+Şamaxı rows: ["Plastik yeşik 50 əd bağda 50 · kənarda 0 3 ₼ Aktiv","Bim 5 əd bağda 5 · kənarda 0 1 ₼ Aktiv"]
+Şamaxı calls: ["GET /v1/tara-types ?farmId=f2&page&limit"]
+Şamaxı bad: []
+all farms rows: ["Plastik yeşik · Quba Bağı 78 əd bağda 43 · kənarda 35 3 ₼ Aktiv","Taxta palet · Quba Bağı 19 əd bağda 11 · kənarda 8 16 ₼ Aktiv","Bim · Quba Bağı 635 əd bağda 630 · kənarda 5 1 ₼ Aktiv","Plastik yeşik · Şamaxı Bağı 50 əd bağda 50 · kənarda 0 3 ₼ Aktiv","Bim · Şamaxı Bağı 5 əd bağda 5 · kənarda 0 1 ₼ Aktiv","Plastik qutu · Quba Bağı 0 əd bağda 0 · kənarda 0 3 ₼ Aktiv","Yeni yeşik · Quba Bağı 10 yeşik bağda 10 · kənarda 0 2 ₼ Aktiv","Ədəd səbət · Quba Bağı 0 əd bağda 0 · kənarda 0 — Aktiv"]
+all farms pencil toasts: ["! Əvvəl bağ seçin — tara növləri bağa məxsusdur («Bütün bağlar» yalnız baxışdır). ×"]
+all farms overflow: false
+H4-3 calls: ["GET /v1/tara-types ?farmId=all&page&limit"]
+H4-3 bad: []
+menecer@shoomla.az rows: ["Plastik yeşik 78 əd bağda 43 · kənarda 35 3 ₼ Aktiv","Taxta palet 19 əd bağda 11 · kənarda 8 15 ₼ Aktiv","Bim 635 əd bağda 630 · kənarda 5 1 ₼ Aktiv","Köhnə səbət 0 əd bağda 0 · kənarda 0 — Deaktiv"]
+menecer@shoomla.az write buttons: 13
+menecer@shoomla.az overflow: false
+menecer@shoomla.az calls: ["GET /v1/tara-types ?farmId=f1&page&limit"]
+menecer@shoomla.az bad: []
+operator@shoomla.az rows: ["Plastik yeşik 78 əd bağda 43 · kənarda 35 — Aktiv","Taxta palet 19 əd bağda 11 · kənarda 8 — Aktiv","Bim 635 əd bağda 630 · kənarda 5 — Aktiv","Köhnə səbət 0 əd bağda 0 · kənarda 0 — Deaktiv"]
+operator@shoomla.az write buttons: 0
+operator@shoomla.az overflow: false
+operator@shoomla.az calls: ["GET /v1/tara-types ?farmId=f1&page&limit"]
+operator@shoomla.az bad: []
+baxis@shoomla.az rows: ["Plastik yeşik 78 əd bağda 43 · kənarda 35 3 ₼ Aktiv","Taxta palet 19 əd bağda 11 · kənarda 8 15 ₼ Aktiv","Bim 635 əd bağda 630 · kənarda 5 1 ₼ Aktiv","Köhnə səbət 0 əd bağda 0 · kənarda 0 — Deaktiv"]
+baxis@shoomla.az write buttons: 0
+baxis@shoomla.az overflow: false
+baxis@shoomla.az calls: ["GET /v1/tara-types ?farmId=f1&page&limit"]
+baxis@shoomla.az bad: []
+muhasib@shoomla.az rows: ["Plastik yeşik 78 əd bağda 43 · kənarda 35 3 ₼ Aktiv","Taxta palet 19 əd bağda 11 · kənarda 8 15 ₼ Aktiv","Bim 635 əd bağda 630 · kənarda 5 1 ₼ Aktiv","Köhnə səbət 0 əd bağda 0 · kənarda 0 — Deaktiv"]
+muhasib@shoomla.az write buttons: 0
+muhasib@shoomla.az overflow: false
+muhasib@shoomla.az calls: ["GET /v1/tara-types ?farmId=f1&page&limit"]
+muhasib@shoomla.az bad: []

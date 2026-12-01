@@ -2,11 +2,11 @@ import { ArrowLeftRight, Box, Pencil, Trash2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MILLI } from '@/features/field-work';
-import { errorMessageKey } from '@/shared/api';
+import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, ErrorState, ListSkeleton, Modal, toast } from '@/shared/ui';
+import { Button, ErrorState, Input, ListSkeleton, Modal, toast } from '@/shared/ui';
 import {
   useDeleteTaraType,
   useSetTaraTypeActive,
@@ -169,15 +169,25 @@ function ActiveToggle({ type, farmId }: { type: TaraTypeRow; farmId: string | nu
       return;
     }
     inFlight.run(() =>
-      setActive.mutateAsync({ id: type.id, active: !type.active }).then(
-        (next) =>
-          toast.success(
-            t(next.active ? 'materials.tara.types.activated' : 'materials.tara.types.deactivated', {
-              name: next.name,
-            }),
-          ),
-        (error: unknown) => toast.error(t(errorMessageKey(error))),
-      ),
+      setActive
+        .mutateAsync({
+          id: type.id,
+          farmId: type.farmId,
+          updatedAt: type.updatedAt,
+          active: !type.active,
+        })
+        .then(
+          (next) =>
+            toast.success(
+              t(
+                next.active ? 'materials.tara.types.activated' : 'materials.tara.types.deactivated',
+                {
+                  name: next.name,
+                },
+              ),
+            ),
+          (error: unknown) => toast.error(t(errorMessageKey(error))),
+        ),
     );
   };
   return (
@@ -197,12 +207,15 @@ function ActiveToggle({ type, farmId }: { type: TaraTypeRow; farmId: string | nu
 }
 
 /**
- * The row trash (P:3097, P:11493): «Bütün bağlar» asks for a farm (`_ttNeedF`), a type a receipt names is refused with an
- * error toast, any other asks ««{name}» silinsin?» (Modals map §7, P:6463-6474) first.
+ * The row trash (P:3097, P:11493): «Bütün bağlar» asks for a farm (`_ttNeedF`), a type a receipt names (the BR-55 extra)
+ * is refused with an error toast, any other asks ««{name}» silinsin?» (Modals map §7, P:6463-6474) with the reason the
+ * backend requires (3+, owner Q547 a); its 422 3.7.5-tara-type-used gives the same toast.
  */
 function DeleteType({ type, farmId }: { type: TaraTypeRow; farmId: string | null }) {
   const { t } = useTranslation();
+  const reasonId = useId();
   const [isAsking, setIsAsking] = useState(false);
+  const [reason, setReason] = useState('');
   const remove = useDeleteTaraType();
   const inFlight = useInFlight();
   const ask = () => {
@@ -215,15 +228,23 @@ function DeleteType({ type, farmId }: { type: TaraTypeRow; farmId: string | null
       toast.error(t('materials.tara.types.hasReceipts'));
       return;
     }
+    setReason('');
     setIsAsking(true);
   };
   const confirm = () =>
-    remove.mutateAsync(type.id).then(
+    remove.mutateAsync({ id: type.id, farmId: type.farmId, reason: reason.trim() }).then(
       () => {
         toast.success(t('materials.tara.types.deleted', { name: type.name }));
         setIsAsking(false);
       },
-      (error: unknown) => toast.error(t(errorMessageKey(error))),
+      (error: unknown) => {
+        if (isApiError(error) && error.rule === '3.7.5-tara-type-used') {
+          toast.error(t('materials.tara.types.hasReceipts'));
+          setIsAsking(false);
+          return;
+        }
+        toast.error(t(errorMessageKey(error)));
+      },
     );
   return (
     <>
@@ -267,6 +288,7 @@ function DeleteType({ type, farmId }: { type: TaraTypeRow; farmId: string | null
               <Button
                 variant="danger"
                 size="lg"
+                disabled={reason.trim().length < 3}
                 loading={inFlight.pending}
                 onClick={() => inFlight.run(confirm)}
               >
@@ -275,9 +297,23 @@ function DeleteType({ type, farmId }: { type: TaraTypeRow; farmId: string | null
             </>
           }
         >
-          <p className="-mt-1 -mb-1 text-compact leading-[1.5] text-muted">
+          <p className="-mt-1 text-compact leading-[1.5] text-muted">
             {t('materials.tara.types.deleteText')}
           </p>
+          <label
+            htmlFor={reasonId}
+            className="mt-3 mb-1.5 block text-label font-semibold text-ink-2"
+          >
+            {t('materials.tara.types.deleteReason')}
+          </label>
+          <Input
+            id={reasonId}
+            controlSize="compact"
+            className="px-3 py-[10px] text-[13.5px]"
+            placeholder={t('materials.tara.types.deleteReasonPlaceholder')}
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+          />
         </Modal>
       )}
     </>
@@ -401,14 +437,15 @@ export function TaraView({
                   <span className="min-w-[140px] flex-1 truncate text-control font-semibold text-ink">
                     {farmId ? type.name : `${type.name} · ${type.farmName}`}
                   </span>
+                  {/* The backend's figures (BR-55 extras); a missing one reads «—» (Q455 note: no app sum). */}
                   <span className="w-[120px] text-end">
                     <span className="block text-body font-bold text-ink tnum">
-                      {taraQty(type.inFarmMilli + type.outMilli, type.unit)}
+                      {type.totalMilli === undefined ? '—' : taraQty(type.totalMilli, type.unit)}
                     </span>
                     <span className="mt-px block whitespace-nowrap text-caption font-semibold text-muted">
                       {t('materials.tara.types.split', {
-                        inFarm: taraRaw(type.inFarmMilli),
-                        out: taraRaw(type.outMilli),
+                        inFarm: type.inFarmMilli === undefined ? '—' : taraRaw(type.inFarmMilli),
+                        out: type.outMilli === undefined ? '—' : taraRaw(type.outMilli),
                       })}
                     </span>
                   </span>
@@ -450,7 +487,8 @@ export function TaraView({
         <TaraTypeForm
           farmId={farmId}
           farmName={farmName}
-          type={editing}
+          // The row as last read: a save after a 409 STALE_UPDATE re-read sends the new `updatedAt`.
+          type={types.data?.find((row) => row.id === editing.id) ?? editing}
           onClose={() => setEditing(null)}
         />
       )}

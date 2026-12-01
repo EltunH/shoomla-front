@@ -17,6 +17,9 @@ export type TaraType = {
   /** Amortisation life in years (P:7465). */
   lifeYears: number;
   active: boolean;
+  /** The `/v1/tara-types` stamps (BW8h4); a seed type has none: the fixtures stamp. */
+  createdAt?: string;
+  updatedAt?: string;
 };
 
 export type TaraKind = 'alis' | 'gonder' | 'qayit' | 'satis' | 'qaldi' | 'itki' | 'kocur' | 'sayim';
