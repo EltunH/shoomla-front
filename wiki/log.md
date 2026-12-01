@@ -1699,3 +1699,11 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - Materials / tara (BW8h1 .. h6) and finance / exports (BW8j1 .. j9) on backend `cdf4568`; owner fixes Q594 b, Q596 b, Q600 a;
   two test races fixed (`07127dc`, `ff12999`); bundle limits 710 / 320 KB. Verify: pre-push 3934 unit + e2e 42 at `6ffc9ef`.
   Next: Phase BG (domain gates), then BX4.
+
+## [2026-12-01] build | Gates BG1a and BG4 closed
+- Round 2 (44 min each, in parallel, `aa2fd20`): BG1a 0 bug / 2 risk, BG4 1 bug / 1 risk. Closeout fixes with red-then-green
+  tests: G-39 hand pick clears the quick-add note (`2bc4dbd`), G-35 no wage line on a DTO row with share 0 (`8f4a672`),
+  G-36 unreadable piece rows warn and complete by the estimate, «05» = row 5 (`c39e5b2`, Q607), docs G-41 / G-38;
+  closeouts `950367a`; land.test RB-12 / RB-13 flake held with `holdRequests` (`a576215`); the inventory guard judges a
+  group report by its last «Overall:» line (`6790c46`). Verify: pre-commit verify:fast each commit, e2e 42 by hand.
+  Next: BG1b + BG2 round 1 running, then BG3, BG5, BG6, push, BX4.

@@ -10,6 +10,11 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-12-01, session 5): gates BG1a (registry catalogues) and BG4 (field work + irrigation) closed after
+round 2 and closeout (`950367a`); BG1b (registry people / roles / settings) and BG2 (auth, shell, settings) round 1
+running.** NEXT: their fixes, round 2, closeouts; then BG3, BG5, BG6; push; wiki ingest; BX4 (final backend
+document). Exact steps in repo `progress.md` «RESUME HERE».
+
 **Latest (2026-12-01, stop point, usage limit): BW group gate in progress — BG1a and BG4 round 1 done and their
 16 bug / risk findings fixed with tests; pushed `a05cef0`.** NEXT: round 2 of BG1a / BG4, round 1 of BG1b, BG2, BG3,
 BG5, BG6, then the final backend document (BX4). Exact steps in repo `progress.md` «RESUME HERE».
