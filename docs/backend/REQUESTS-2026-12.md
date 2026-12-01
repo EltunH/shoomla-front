@@ -474,6 +474,13 @@ blocked?, stock?, balance?}` for task types, worker categories, varieties, mater
 
 ### Materials and tara
 
+#### BR-82 — Opening-stock import answers the matched catalogue name
+
+- **Why:** the import preview should show the material as the catalogue spells it, not as typed (owner Q591).
+- **Now:** `POST /v1/imports/opening-stock` answers per line without the matched material's name.
+- **Request:** each answered line carries `materialId` and the catalogue `materialName` it matched (dry run and save).
+- **Done when:** a line typed «topaz 100 ec» answers `materialName: "Topaz 100 EC"` with its id.
+
 - **BR-51 Tara «onlarda qaldı».** A `TaraMoveKind` that books tara left with the party as income: party balance and income record in one transaction (Q455 item 10).
 - **BR-53 Sale and tara in one document.** `CreateSaleRequestDTO` accepts tara lines (`taraLines`), written with the sale (Q453 b).
 - **BR-57 Stock transfer between farms (R-34).** `POST /v1/stock-transfers` (requested by / handed over by, FIFO lines,
@@ -566,4 +573,5 @@ blocked?, stock?, balance?}` for task types, worker categories, varieties, mater
 | BR-65                                               | P3       |                                                                    |
 | BR-68                                               | P3       |                                                                    |
 | BR-81                                               | P2       |                                                                    |
+| BR-82                                               | P3       |                                                                    |
 | BR-01, BR-03, BR-31, BR-46c, BR-69, NEW-1 (confirm) | done     |                                                                    |
