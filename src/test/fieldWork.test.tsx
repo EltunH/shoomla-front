@@ -86,7 +86,8 @@ test('status filter goes to the backend', async () => {
   expect(screen.getByText('Sİ-006')).toBeInTheDocument();
   // N of the farm's M lines (P:10861): M is the backend total.
   expect(
-    screen.getByText(t('fieldWork.journal.counter', { shown: 1, total: 26 })),
+    // 28 since the two seeded harvests Sİ-035 / Sİ-036 (gate BG3 G-26).
+    screen.getByText(t('fieldWork.journal.counter', { shown: 1, total: 28 })),
   ).toBeInTheDocument();
 });
 

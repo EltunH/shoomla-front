@@ -14,7 +14,8 @@ import { renderApp, signInAs } from './renderApp';
 
 // S3 B8b (audit F2-01, plan 17r-4): the production rows of a lot sale on the load card (inventory
 // docs/inventory/drafts/finance-shipment-lot-rows.md, map wiki/prototype/Finance Shipments Logic.md §1.1, §3.1).
-// Mock seed, Quba Bağı: own lots of Golden LT-001 300 kq and LT-002 500 kq; Golden maya 0,4064 ₼/kq.
+// Mock seed, Quba Bağı: own lots of Golden LT-001 300 kq and LT-002 500 kq; Golden maya 0,2845 ₼/kq
+// (142 228 ÷ 5 000 kq, gate BG3 G-26).
 const t = i18n.t.bind(i18n);
 const c = (key: string, options: Record<string, unknown> = {}) =>
   t(`finance.shipments.card.${key}` as never, options as never) as unknown as string;
@@ -59,7 +60,7 @@ test('I-1, I-4, I-5: a mixed sale → «Lotdan — LT» at the lot maya and «İ
     kind: 'PRODUCTION',
     isRest: true,
     quantityGram: 30_000,
-    rateE4: 4_064,
+    rateE4: 2_845,
   });
   if (lot?.kind !== 'LOT' || rest?.kind !== 'PRODUCTION') throw new Error('rows');
   expect(lot.rateE4).not.toBeNull();
@@ -72,7 +73,7 @@ test('I-1, I-4, I-5: a mixed sale → «Lotdan — LT» at the lot maya and «İ
   );
   expect(text()).toContain(c('productionRest'));
   expect(text()).toContain(
-    plain(c('productionRestDetail', { kg: formatKg(30_000), rate: formatPerKg(4_064) })),
+    plain(c('productionRestDetail', { kg: formatKg(30_000), rate: formatPerKg(2_845) })),
   );
 });
 

@@ -2827,25 +2827,23 @@ test('Xərc-izahat: a variety row filters it, a record opens its split and its l
 });
 
 /** A peach harvest on f1k4 (Redhaven 2 t) and its sale, so the orchard has two fruits with harvest and sales. */
-function seedPeachHarvestAndSale({ harvest }: { harvest: boolean }) {
+function seedPeachHarvestAndSale() {
   const apple = db.workEntries.find((entry) => entry.docNo === 'Sİ-007')!;
-  if (harvest) {
-    db.workEntries.push({
-      ...apple,
-      id: 'we-peach',
-      planId: 'wp-peach',
-      docNo: 'Sİ-990',
-      parcelId: 'f1k4',
-      harvest: [{ varietyId: 'var-f1-redhaven', quantityGram: 2_000_000 }],
-      machineId: null,
-      machineHoursMilli: null,
-      driverPay: null,
-      wageStatus: null,
-      wageShare: null,
-      wageTotal: null,
-      wageDocNo: null,
-    });
-  }
+  db.workEntries.push({
+    ...apple,
+    id: 'we-peach',
+    planId: 'wp-peach',
+    docNo: 'Sİ-990',
+    parcelId: 'f1k4',
+    harvest: [{ varietyId: 'var-f1-redhaven', quantityGram: 2_000_000 }],
+    machineId: null,
+    machineHoursMilli: null,
+    driverPay: null,
+    wageStatus: null,
+    wageShare: null,
+    wageTotal: null,
+    wageDocNo: null,
+  });
   db.financeEvents.push({
     ...db.financeEvents.find((item) => item.docNo === 'GS-002')!,
     id: 'ev-gs-990',
@@ -2860,23 +2858,25 @@ test('Q54 a + Q70 a: the live maya per fruit; the maya of sold and the margin co
   signInAs('sahib@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
   // One fruit (the seed): the apple figure on the apple sales (GS-001 960 ₼, GS-002 1 500 ₼: 3,2 t), net of the Golden
-  // R-07g carry-out (8 813 + 13 750 of 197 586, S3 B7). The 300 kq
+  // R-07g carry-out (8 813 + 13 750 of 197 586, S3 B7), over the 6 t apple harvest (gate BG3 G-26). The 300 kq
   // «Armud» sale (GS-004, 210 ₼) has no harvest fact: no maya, out of the maya of sold and the margin, named apart.
+  // The seeded Redhaven harvest has no sale: no peach clause.
   const one = await financeApi.incomeSummary('f1');
   expect(one.costPerKgByFruit).toEqual([
-    { farmName: null, productName: 'Alma', costPerKgE4: 3_889, quantityGram: 3_200_000 },
+    { farmName: null, productName: 'Alma', costPerKgE4: 2_917, quantityGram: 3_200_000 },
   ]);
-  const appleCost = Math.round((3_200_000 * 175_023) / 4_500_000);
+  const appleCost = Math.round((3_200_000 * 175_023) / 6_000_000);
   expect(one.cost).toBe(appleCost);
   expect(one.margin).toBe(96_000 + 150_000 - appleCost);
   expect(one.uncosted).toEqual({ products: ['Armud'], quantityGram: 300_000, amount: 21_000 });
 
-  seedPeachHarvestAndSale({ harvest: true });
+  seedPeachHarvestAndSale();
   const two = await financeApi.incomeSummary('f1');
   const fruits = (await financeApi.mayaOverview('f1')).fruits;
   const peach = fruits.find((fruit) => fruit.productName === 'Şaftalı')!;
   const apple = fruits.find((fruit) => fruit.productName === 'Alma')!;
-  expect(peach.harvestGram).toBe(2_000_000);
+  // The seeded Redhaven 4 t (Sİ-036) and the test's 2 t.
+  expect(peach.harvestGram).toBe(6_000_000);
   expect(two.costPerKgByFruit).toEqual([
     {
       farmName: null,
@@ -2913,9 +2913,9 @@ test('Q54 a closeout R2-1: a sale of a sort without harvest belongs to its fruit
   });
   const summary = await financeApi.incomeSummary('f1');
   expect(summary.costPerKgByFruit).toEqual([
-    { farmName: null, productName: 'Alma', costPerKgE4: 3_889, quantityGram: 3_700_000 },
+    { farmName: null, productName: 'Alma', costPerKgE4: 2_917, quantityGram: 3_700_000 },
   ]);
-  const cost = Math.round((3_700_000 * 175_023) / 4_500_000);
+  const cost = Math.round((3_700_000 * 175_023) / 6_000_000);
   expect(summary.cost).toBe(cost);
   expect(summary.margin).toBe(96_000 + 150_000 + 40_000 - cost);
   expect(summary.uncosted).toEqual({ products: ['Armud'], quantityGram: 300_000, amount: 21_000 });
@@ -2924,12 +2924,20 @@ test('Q54 a closeout R2-1: a sale of a sort without harvest belongs to its fruit
 test('Q70 a: a fruit sold without a harvest fact has no clause; its sale is named apart', async () => {
   signInAs('sahib@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
-  seedPeachHarvestAndSale({ harvest: false });
+  // «Armud» (seed GS-004, 300 kq, 210 ₼): no planting and no variety of that fruit, so no harvest fact (the peach has
+  // the seeded Redhaven harvest since gate BG3 G-26). A second Armud sale is named in the same line.
+  db.financeEvents.push({
+    ...db.financeEvents.find((item) => item.docNo === 'GS-004')!,
+    id: 'ev-gs-992',
+    docNo: 'GS-992',
+    quantityGram: 1_000_000,
+    amount: 120_000,
+  });
   const summary = await financeApi.incomeSummary('f1');
   expect(summary.costPerKgByFruit.map((row) => row.productName)).toEqual(['Alma']);
-  expect(summary.cost).toBe(Math.round((3_200_000 * 175_023) / 4_500_000));
+  expect(summary.cost).toBe(Math.round((3_200_000 * 175_023) / 6_000_000));
   expect(summary.uncosted).toEqual({
-    products: ['Armud', 'Şaftalı'],
+    products: ['Armud'],
     quantityGram: 1_300_000,
     amount: 141_000,
   });
@@ -3133,12 +3141,17 @@ test('Maya mock: Xərc-izahat foots to the qəpik, and a variety figure equals t
 
   const all = await explainRecords('f1', none);
   expect(all.records.length).toBeGreaterThan(0);
-  // A record's shares foot to its part in the figure (the pending `recordAmount`, BR-64).
-  for (const share of all.shares) {
-    const sum = all.shares
-      .filter((item) => item.recordKey === share.recordKey)
-      .reduce((total, item) => total + item.amount, 0);
-    expect(sum).toBe(share.recordAmount);
+  // A record's shares foot to its part in the figure (the pending `recordAmount`, BR-64), per season: an orchard-wide
+  // record has a part in each season's figure (the peach season has harvest since gate BG3 G-26).
+  for (const seasonId of ['sz-f1-alma', 'sz-f1-saftali']) {
+    const { shares } = await financeApi.mayaExplain('f1', seasonId, none, 10);
+    expect(shares.length).toBeGreaterThan(0);
+    for (const share of shares) {
+      const sum = shares
+        .filter((item) => item.recordKey === share.recordKey)
+        .reduce((total, item) => total + item.amount, 0);
+      expect(sum).toBe(share.recordAmount);
+    }
   }
 
   const picked = await explainRecords('f1', { ...none, varietyId: variety.varietyId });
@@ -3779,8 +3792,8 @@ test('Göndərmələr: stats, tab counts and rows are the backend figures; filte
     const { user } = renderApp(`${MODULE_PATHS.finance}?tab=shipments`);
     expect(await screen.findByText(money(567_000))).toBeVisible();
     // Net over the complete loads only, with how many are incomplete (P:12369).
-    // Golden loads at 0,4064 ₼/kq, net of its R-07g carry-out (S3 B7).
-    expect(screen.getByText(`+${money(83_952)}`)).toBeVisible();
+    // Golden loads at 0,2845 ₼/kq (142 228 ÷ 5 000 kq, gate BG3 G-26), net of its R-07g carry-out (S3 B7).
+    expect(screen.getByText(`+${money(122_960)}`)).toBeVisible();
     expect(
       screen.getByText(t('finance.shipments.statNetSub', { complete: 2, incomplete: 2 })),
     ).toBeVisible();
@@ -3793,9 +3806,9 @@ test('Göndərmələr: stats, tab counts and rows are the backend figures; filte
 
     // GS-002: production at the variety cost price + its weight share of MS-007; net and margin.
     const load = rowOf('Aaf Meyvə MMC');
-    expect(load.getByText(money(101_280))).toBeVisible();
-    expect(load.getByText(`+${money(48_720)}`)).toBeVisible();
-    expect(load.getByText(t('finance.shipments.margin', { percent: '32,5' }))).toBeVisible();
+    expect(load.getByText(money(76_900))).toBeVisible();
+    expect(load.getByText(`+${money(73_100)}`)).toBeVisible();
+    expect(load.getByText(t('finance.shipments.margin', { percent: '48,7' }))).toBeVisible();
     expect(load.getByText(t('finance.shipments.overdue', { age: 35, days: 30 }))).toBeVisible();
     // No cost price for Mədrəsə yet: no net, «maya natamam».
     const incomplete = rowOf('Gənclik Şərab MMC');
@@ -3859,8 +3872,8 @@ test('load card: production at the variety cost, the weight share of a linked ex
     dialog.getByText(
       t('finance.shipments.card.productionDetail', {
         kg: formatKg(2_000_000),
-        // Golden net of its R-07g carry-out (S3 B7): 142 228 ÷ 3 500 kq.
-        rate: formatPerKg(4_064),
+        // Golden net of its R-07g carry-out (S3 B7): 142 228 ÷ 5 000 kq (gate BG3 G-26).
+        rate: formatPerKg(2_845),
       }).replaceAll(String.fromCharCode(160), ' '),
     ),
   ).toBeVisible();
@@ -3873,8 +3886,8 @@ test('load card: production at the variety cost, the weight share of a linked ex
     ),
   ).toBeVisible();
   expect(within(share).getByText(money(20_000))).toBeVisible();
-  expect(dialog.getByText(money(101_280))).toBeVisible();
-  expect(dialog.getByText(`+${money(48_720)}`)).toBeVisible();
+  expect(dialog.getByText(money(76_900))).toBeVisible();
+  expect(dialog.getByText(`+${money(73_100)}`)).toBeVisible();
   expect(
     dialog.getByRole('spinbutton', { name: t('finance.shipments.card.reminderLabel') }),
   ).toHaveValue(30);
@@ -3908,7 +3921,7 @@ test('load card: the Sahib closes a load (frozen) and reopens it with a reason',
   expect(
     await screen.findByText(t('finance.shipments.card.closedToast', { docNo: 'GS-002' })),
   ).toBeVisible();
-  expect(db.shipmentClosures.get('ev-gs-002')?.figures.net).toBe(48_720);
+  expect(db.shipmentClosures.get('ev-gs-002')?.figures.net).toBe(73_100);
   // The title carries the local closing time; the frozen prefix is enough here.
   const closedPrefix = t('finance.shipments.card.titleClosed', { when: '|' }).split('|')[0] ?? '';
   expect(await dialog.findByText((text) => text.startsWith(closedPrefix))).toBeVisible();
@@ -4057,10 +4070,11 @@ test('Saxlama lotları: rows and counts are the backend figures; chips and searc
     signInAs('sahib@shoomla.az');
     const { user } = renderApp(`${MODULE_PATHS.finance}?tab=storage-lots`);
     expect(await screen.findByText(t('finance.lots.count', { count: 2, open: 2 }))).toBeVisible();
-    // LT-001: 300 kq of Golden at the live variety cost price (0,4064 ₼/kq net of R-07g, S3 B7); past its 90 days.
+    // LT-001: 300 kq of Golden at the live variety cost price (0,2845 ₼/kq net of R-07g, S3 B7; gate BG3 G-26); past
+    // its 90 days.
     const old = rowOf('Quba Soyuducu MMC — kənar');
-    expect(old.getByText(money(12_192))).toBeVisible();
-    expect(old.getByText(formatPerKg(4_064, { unit: false }))).toBeVisible();
+    expect(old.getByText(money(8_535))).toBeVisible();
+    expect(old.getByText(formatPerKg(2_845, { unit: false }))).toBeVisible();
     expect(old.getByText(t('finance.lots.age', { count: 102 }))).toHaveClass('text-warning');
     expect(rowOf('Quba Bağı — öz').getByText(t('finance.lots.age', { count: 25 }))).toHaveClass(
       'text-muted',
@@ -4083,7 +4097,7 @@ test('Saxlama lotları: rows and counts are the backend figures; chips and searc
       card.getByText(t('finance.lots.age', { count: 102 }) + t('finance.lots.ageOver')),
     ).toBeVisible();
     expect(card.getByText(t('finance.lots.lineOwn', { variety: 'Golden' }))).toBeVisible();
-    expect(card.getAllByText(money(12_192)).length).toBeGreaterThan(0);
+    expect(card.getAllByText(money(8_535)).length).toBeGreaterThan(0);
     expect(
       card.getByText(
         t('finance.lots.leftDetail', { sold: formatKg(0), all: formatKg(300_000) }).replaceAll(
@@ -4264,7 +4278,7 @@ test('lot close: the remainder becomes a valued Ziyan row; reopen with a reason 
   const ask = within(await screen.findByRole('dialog', { name: t('finance.lots.closeTitle') }));
   expect(
     ask.getByText(
-      (text) => text.includes('Golden 300') && text.includes(money(12_192).replace(' ₼', '')),
+      (text) => text.includes('Golden 300') && text.includes(money(8_535).replace(' ₼', '')),
     ),
   ).toBeVisible();
   await user.click(ask.getByRole('button', { name: t('finance.lots.close') }));
@@ -4274,7 +4288,7 @@ test('lot close: the remainder becomes a valued Ziyan row; reopen with a reason 
     // BW8j8: the backend's name (openapi `DamageCategory` PRODUCT).
     category: 'PRODUCT',
     lotId: 'lot-001',
-    value: 12_192,
+    value: 8_535,
     quantityMilli: 300_000,
     reason: 'Lot yekunlaşdı — satılmamış qalıq',
   });

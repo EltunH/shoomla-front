@@ -123,7 +123,8 @@ test('I-12..I-17: a row shows live trees, the maturity chip and this season harv
   );
   const mature = rowOf('1-ci kvartal');
   expect(within(mature).getByText(t('plantings.panel.maturity.MATURE'))).toBeInTheDocument();
-  expect(within(mature).getByText('4,1 t')).toBeInTheDocument();
+  // 3 000 kq Golden + 1 000 kq Fuji, the finance work facts (gate BG3 G-26).
+  expect(within(mature).getByText('4 t')).toBeInTheDocument();
   const young = rowOf('2-ci kvartal');
   expect(within(young).getByText('6 000 ağac')).toBeInTheDocument();
   expect(within(young).getByText('cavan · 2027')).toBeInTheDocument();

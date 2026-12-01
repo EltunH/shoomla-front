@@ -196,7 +196,8 @@ describe('BW8j6 shipments', () => {
         t('finance.shipments.margin', { percent: percentText(card.marginPercent!) }),
       ),
     ).toBeVisible();
-    expect(dialog.getByText(`+${money(48_720)}`)).toBeVisible();
+    // Golden 0,2845 ₼/kq since the 5 t harvest (gate BG3 G-26).
+    expect(dialog.getByText(`+${money(73_100)}`)).toBeVisible();
   });
 
   test('J6-3', async () => {

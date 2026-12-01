@@ -1262,11 +1262,14 @@ export function moveRanges(parcel: Parcel, fromRow: number, toRow: number, qty: 
 // ---- Panel and season figures (AN-13, AN-30, AN-43, AN-44, AN-134): what the backend reads from its harvest and
 // cost records, seeded for the mock. ----
 
-/** Open-season harvest per parcel and variety, kg (Golden 3 500 + 1 500 mature + 120 young = SEASON_MAYA). */
+/**
+ * Open-season harvest per parcel and variety, kg (Golden 3 000 + 2 000 mature + 120 young = SEASON_MAYA): the completed
+ * harvest work of `mocks/fieldWork.ts` that the finance maya read sums (we-2, we-22, we-28, we-29; gate BG3 G-26).
+ */
 const PARCEL_HARVEST_KG: Record<string, Record<string, number>> = {
-  f1k1: { 'var-f1-golden': 3_500, 'var-f1-fuji': 600 },
+  f1k1: { 'var-f1-golden': 3_000, 'var-f1-fuji': 1_000 },
   f1k2: { 'var-f1-golden': 120 },
-  f1k3: { 'var-f1-golden': 1_500, 'var-f1-fuji': 400 },
+  f1k3: { 'var-f1-golden': 2_000 },
   f1k4: { 'var-f1-redhaven': 4_000 },
   // Young-only harvest on Şamaxı: KPI «— · mayaya girən · +50 kq cavan» (gate A3-PLL G-11).
   f2k3: { 'var-f2-golden': 50 },

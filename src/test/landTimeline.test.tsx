@@ -122,7 +122,8 @@ test('B-42: a cancelled line is grey; typed trees, a refill and used materials a
 });
 
 test('B-42: used materials of a completed line', async () => {
-  await openTimeline('f1k3', 10);
+  // f1k3: 11 events since the seeded Golden harvest Sİ-035 (gate BG3 G-26).
+  await openTimeline('f1k3', 11);
   expect(rowTexts()).toContain(
     'Sİ-019 · Dərmanlama · tamamlandı | 29 cərgə · Alətli işçi 2 nəfər · Topaz 100 EC 1 L | 21.10.2026',
   );
@@ -180,7 +181,7 @@ test('B-48: the open flag and the filter stay for the session (Q116 a); a sign-o
   await user.click(chip('Əkmə & itki · 5'));
   await user.click(chip('Əkmə & itki · 5'));
   await act(() => router.navigate(ROUTES.parcel('f1k3')));
-  expect(await head(10)).toHaveAttribute('aria-expanded', 'true');
+  expect(await head(11)).toHaveAttribute('aria-expanded', 'true');
   expect(await screen.findByRole('button', { name: 'Əkmə & itki · 2' })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -338,7 +339,7 @@ test('G-1: leaving the kvartal and coming back starts at the first 15 (Q116 a)',
   await user.click(more(1));
   await waitFor(() => expect(rows()).toHaveLength(16));
   await act(() => router.navigate(ROUTES.parcel('f1k3')));
-  await head(10);
+  await head(11);
   await act(() => router.navigate(ROUTES.parcel('f1k1')));
   await head(16);
   await waitFor(() => expect(rows()).toHaveLength(15));

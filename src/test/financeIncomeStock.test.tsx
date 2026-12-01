@@ -29,7 +29,7 @@ async function openDrawer() {
   return { ...view, drawer, pick, stockLine };
 }
 
-// Mock seed, Quba Bağı: Golden harvested 3 500 kq, sold 3 200 kq; Fuji harvested 1 000 kq, sold 0; own open lots of
+// Mock seed, Quba Bağı: Golden harvested 5 000 kq (gate BG3 G-26), sold 3 200 kq; Fuji harvested 1 000 kq, sold 0; own open lots of
 // Golden LT-001 300 kq + LT-002 1 500 kq (src/mocks/finance.ts, raised from 500 kq in S3 FC4).
 const lotPart = (inLots: number, free: number) =>
   plain(t('finance.incomeForm.stockLots', { inLots: formatKg(inLots), free: formatKg(free) }));
@@ -39,7 +39,7 @@ test('I-1, I-3, I-4: a sort with own open lots adds « — bunun {n} kq-ı açı
   await pick(/^Məhsul & sort/, 'Golden', /^Golden — Alma/);
   await waitFor(async () =>
     expect(await stockLine()).toBe(
-      `Bu sezon: yığılıb ${kg(3_500_000)} · satılıb ${kg(3_200_000)} · qalıq ${kg(300_000)}${lotPart(1_800_000, 0)}`,
+      `Bu sezon: yığılıb ${kg(5_000_000)} · satılıb ${kg(3_200_000)} · qalıq ${kg(1_800_000)}${lotPart(1_800_000, 0)}`,
     ),
   );
   expect(lotPart(1_800_000, 0)).toBe(' — bunun 1 800 kq-ı açıq lotlardadır (sərbəst 0 kq)');
@@ -69,14 +69,15 @@ test('I-5: closed and purchase lots are not counted; the free part is the remain
   });
   const { pick, stockLine } = await openDrawer();
   await pick(/^Məhsul & sort/, 'Golden', /^Golden — Alma/);
-  await waitFor(async () => expect(await stockLine()).toContain(lotPart(100_000, 200_000)));
+  // 1 800 kq remainder less the one open own lot's 100 kq.
+  await waitFor(async () => expect(await stockLine()).toContain(lotPart(100_000, 1_700_000)));
 });
 
-// Alma on Quba Bağı: harvest 3 500 + 1 000 kq = 4 500 kq; sales 3 200 kq.
+// Alma on Quba Bağı: harvest 5 000 + 1 000 kq = 6 000 kq (gate BG3 G-26); sales 3 200 kq.
 const journal = (soldGram: number) =>
   plain(
     t('finance.incomeForm.warnJournal', {
-      harvested: formatWeight(4_500_000),
+      harvested: formatWeight(6_000_000),
       sold: formatWeight(soldGram),
     }),
   );
@@ -87,7 +88,7 @@ test('I-7, I-10: sales of the product over its journal harvest → the journal w
   await user.type(drawer.getByRole('textbox', { name: /^Miqdar/ }), '99999');
   const expected = journal(3_200_000 + 99_999_000);
   expect(expected).toBe(
-    'Jurnaldakı yığım faktı cəmi 4,5 t göstərir, sizin satışların cəmi isə 103,2 t olur — satış yığımdan artıq görünür. Qeydə mane olmur, yoxlama xəbərdarlığıdır.',
+    'Jurnaldakı yığım faktı cəmi 6 t göstərir, sizin satışların cəmi isə 103,2 t olur — satış yığımdan artıq görünür. Qeydə mane olmur, yoxlama xəbərdarlığıdır.',
   );
   await waitFor(() => expect(plain(drawer.getByText(/^Jurnaldakı/).textContent)).toBe(expected));
   // Another sort of the same product: the same harvest and sales.

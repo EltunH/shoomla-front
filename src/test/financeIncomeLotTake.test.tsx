@@ -200,30 +200,31 @@ test('I-12: an open purchase lot of a grown sort → «Öz yığımı» / «Lotd
 test('I-17: with lots on, the stock amber names the part outside the lots, or the season with the own lots', async () => {
   const { user, drawer, pick, type, text } = await openDrawer();
   await pick(/^Məhsul & sort/, 'Golden', /^Golden — Alma/);
-  await type(/^Miqdar/, '500');
+  // The season's Golden remainder is 1 800 kq (harvest 5 t, the golden data, less 3,2 t sold; gate BG3 G-26).
+  await type(/^Miqdar/, '2000');
   await user.click(await lotSwitch(drawer));
   await type(new RegExp(`^${f('lineQty', { n: 1 })}`), '100');
-  // 400 kq outside the lots against a 300 kq remainder.
+  // 1 900 kq outside the lots against the 1 800 kq remainder.
   await waitFor(() =>
     expect(text()).toContain(
       plain(
         t('finance.incomeForm.stockOverNonLot', {
-          quantity: formatKg(400_000),
+          quantity: formatKg(1_900_000),
           over: formatKg(100_000),
         }),
       ),
     ),
   );
-  await type(/^Miqdar/, '400');
+  await type(/^Miqdar/, '1900');
   await user.selectOptions(lotSelect(drawer, 1), 'lot-002');
-  await type(new RegExp(`^${f('lineQty', { n: 1 })}`), '400');
-  // Nothing outside the lots; the own lot 400 kq against the 300 kq remainder.
+  await type(new RegExp(`^${f('lineQty', { n: 1 })}`), '1500');
+  // 400 kq outside the lots is within the remainder; with the own lot's 1 500 kq the sale is 100 kq over the 1 800 kq.
   await waitFor(() =>
     expect(text()).toContain(
       plain(
         t('finance.incomeForm.stockOverWithLots', {
           over: formatKg(100_000),
-          left: formatKg(300_000),
+          left: formatKg(1_800_000),
         }),
       ),
     ),

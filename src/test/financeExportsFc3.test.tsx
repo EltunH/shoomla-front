@@ -12,7 +12,9 @@ import { ALL_FARMS } from '@/features/farm-scope';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { todayIso } from '@/features/plantings';
 import { db } from '@/mocks/db';
+import { USERS } from '@/mocks/fixtures';
 import { apiError } from '@/mocks/respond';
+import { issueSession } from '@/mocks/session';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
@@ -193,7 +195,21 @@ test('B-2, B-5: `maya` on the Maya tab is the kvartal × sort table with the scr
 test('B-3, B-5: `mayaiz` counts every split line of Xərc-izahat and writes one row per line', async () => {
   const { drawer, type, user } = await openDrawer('sahib@shoomla.az', 'cost-price');
   const strip = await screen.findByText(/^\d+ qeyd · \d+ bölgü sətri · cəmi /);
-  const lines = Number(/ · (\d+) bölgü sətri/.exec(strip.textContent)?.[1]);
+  const shown = Number(/ · (\d+) bölgü sətri/.exec(strip.textContent)?.[1]);
+  // The screen's Xərc-izahat is one season's (the apple one here); the file is the orchard's: every open season's
+  // split lines (the peach season has its own since its harvest is seeded, gate BG3 G-26).
+  const totals = await Promise.all(
+    ['sz-f1-alma', 'sz-f1-saftali'].map(async (seasonId) => {
+      const sahib = USERS.find((item) => item.email === 'sahib@shoomla.az')!;
+      const answer = await fetch(
+        `${env.apiBaseUrl}/v1/finance/maya/explain?farmId=f1&seasonId=${seasonId}&limit=1`,
+        { headers: { Authorization: `Bearer ${issueSession(sahib.id).accessToken}` } },
+      );
+      return ((await answer.json()) as { meta: { total: number } }).meta.total;
+    }),
+  );
+  expect(totals[0]).toBe(shown);
+  const lines = totals[0]! + totals[1]!;
   await user.selectOptions(type, 'mayaiz');
   expect(
     await drawer.findByText(

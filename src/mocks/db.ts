@@ -137,7 +137,7 @@ export const db = {
   wageDates: new Map<string, string>(),
   /** Last `Sİ-` number issued (the seed uses Sİ-001..018). */
   // The highest seed «Sİ-n», so a new line never repeats one (FW-01 gate G-11).
-  docSequence: 34,
+  docSequence: 36,
   /** Fuel issues `YN-` (W5b); balances are purchases − issues (machinery.ts). */
   fuelIssues: seedFuelIssues(),
   /** Last `YN-` number issued (the seed uses YN-001). */
@@ -308,7 +308,7 @@ export function resetMockDb() {
   db.taskPieceRates.clear();
   db.wageAuthors.clear();
   db.wageDates.clear();
-  db.docSequence = 34;
+  db.docSequence = 36;
   db.fuelIssues = seedFuelIssues();
   db.fuelSequence = 1;
   db.mayaForecasts.clear();

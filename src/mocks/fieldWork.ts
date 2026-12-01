@@ -1213,6 +1213,42 @@ export function seedWorkEntries(): StoredWorkEntry[] {
       completedBy: 'Rəşad Hüseynov',
       note: 'Tələlərdə 3 kəpənək, hədd altı',
     }),
+    // Gate BG3 G-26: the rest of the open seasons' harvest as completed work, so the finance maya read (these facts)
+    // gives the plantings summary and the golden data `SEASON_MAYA`: Golden 5 t (f1k1 3 t, f1k3 0,5 + 1,5 t), Fuji 1 t,
+    // Redhaven 4 t (f1k4). No crew, so no wage record; outside the journal's default range. The Golden line comes after
+    // Sİ-027 (still in the Topaz PHI, so it carries the same reason): the sales' FIFO (`phiOfSale`) keeps the 3 000 ..
+    // 3 500 kq batch of Sİ-027 where a sale after the seeded 3 200 kq meets the PHI. Redhaven inside its window.
+    entry({
+      id: 'we-28',
+      planId: 'wp-28',
+      docNo: 'Sİ-035',
+      date: '2026-10-24',
+      parcelId: 'f1k3',
+      task: 'harvest',
+      planText: '1,5 t, Golden',
+      status: 'COMPLETED',
+      actualMilli: 1_500_000,
+      harvest: [{ varietyId: 'var-f1-golden', quantityGram: 1_500_000 }],
+      phi: {
+        reason: 'Yalnız şirəyə gedir, MRL analizi edilib',
+        materialName: 'Topaz 100 EC',
+        sprayedOn: '2026-10-21',
+        safeFrom: '2026-11-04',
+        resolved: null,
+      },
+    }),
+    entry({
+      id: 'we-29',
+      planId: 'wp-29',
+      docNo: 'Sİ-036',
+      date: '2026-08-15',
+      parcelId: 'f1k4',
+      task: 'harvest',
+      planText: '4 t, Redhaven',
+      status: 'COMPLETED',
+      actualMilli: 4_000_000,
+      harvest: [{ varietyId: 'var-f1-redhaven', quantityGram: 4_000_000 }],
+    }),
     entry({
       id: 'we-8',
       planId: 'wp-8',

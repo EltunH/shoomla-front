@@ -310,15 +310,16 @@ test('G-4: «Məxrəc» compares the harvest and the sales of the season each ro
     id: 'ev-gs-2025',
     docNo: 'GS-990',
     businessDate: '2025-10-01',
-    quantityGram: 10_000_000,
+    quantityGram: 18_000_000,
   });
   // The open season: the 2025 sale and harvest are out.
   expect((await financeApi.mayaOverview('f1')).attention.denominator).toEqual(before);
-  // The 2025 view: 10 t sold over 2 t harvested.
+  // The 2025 apple view beside the open peach season: 18 t sold over 2 t (apple 2025) + 4 t (the seeded Redhaven,
+  // gate BG3 G-26) harvested.
   expect((await financeApi.mayaOverview('f1', [CLOSED])).attention.denominator).toEqual({
-    harvestedGram: 2_000_000,
-    soldGram: 10_000_000,
-    ratio: 5,
+    harvestedGram: 6_000_000,
+    soldGram: 18_000_000,
+    ratio: 3,
   });
 });
 

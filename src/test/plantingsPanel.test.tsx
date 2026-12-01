@@ -21,11 +21,11 @@ test('the panel header shows live trees, maturity and this season harvest from t
   signInAs('sahib@shoomla.az');
   const { panel } = await openPanel('f1k1', 'Alma · 1-ci kvartal');
   expect(await within(panel).findByText(t('plantings.panel.maturity.MATURE'))).toBeInTheDocument();
-  // 3 500 kq Golden + 600 kq Fuji: tons from 1 000 kq (owner OQ-15).
-  expect(within(panel).getAllByText('4,1 t').length).toBeGreaterThan(0);
+  // 3 000 kq Golden + 1 000 kq Fuji (the finance work facts, gate BG3 G-26): tons from 1 000 kq (owner OQ-15).
+  expect(within(panel).getAllByText('4 t').length).toBeGreaterThan(0);
   expect(within(panel).getByText(/3,88 ha · .+ ağac · 3 sort/)).toBeInTheDocument();
   // Variety yield on the variety row, colour square before the name.
-  expect(within(panel).getByText('3,5 t')).toBeInTheDocument();
+  expect(within(panel).getByText('3 t')).toBeInTheDocument();
 });
 
 test('a young parcel shows «cavan · year» and its harvest as young', async () => {
