@@ -252,8 +252,13 @@ describe('BW8j6 shipments', () => {
     await user.clear(days);
     await user.type(days, '45');
     await user.tab();
+    // The toast follows the PUT; under the pre-push load it came after the default 1 s wait (2026-12-01).
     expect(
-      await screen.findByText(t('finance.shipments.card.reminderSaved', { count: 45 })),
+      await screen.findByText(
+        t('finance.shipments.card.reminderSaved', { count: 45 }),
+        {},
+        { timeout: 5_000 },
+      ),
     ).toBeVisible();
     expect(puts).toHaveLength(1);
     expect(puts[0]!.url.pathname).toMatch(/\/v1\/finance\/sales\/ev-gs-002\/reminder$/);
@@ -272,7 +277,9 @@ describe('BW8j6 shipments', () => {
     await user.clear(again);
     await user.type(again, '50');
     await user.tab();
-    expect(await screen.findByText(t('finance.shipments.card.unwatched'))).toBeVisible();
+    expect(
+      await screen.findByText(t('finance.shipments.card.unwatched'), {}, { timeout: 5_000 }),
+    ).toBeVisible();
   });
 
   test('J6-6', async () => {
