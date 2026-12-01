@@ -3096,6 +3096,10 @@ slice-lar bu tövsiyələrlə qurulacaq.
   toplanır.
 - Tövsiyəm: a (sizin qaydanız; b Q455-ə ziddir). Built: hələ yox.
 - Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): a rəqəmlər üçün (frontend hesablamır); axtarış canlıdır və `q` göndərir; BR-66.
+- Built: a rəqəmlər üçün + canlı axtarış (BW8j8, 2026-12-01): hər çip öz xülasə sətrinin `count`-unu göstərir; bir
+  kateqoriyanın bir neçə mənbə sətri varsa (məs. Digər = əl qeydi + tara) və «Hamısı» çipində say yoxdur (toplamaq
+  frontend cəmi olardı); kartlar və ay başlıqları «—»; axtarış `q` göndərir (`pending`, BR-66; real backend bu açarı
+  422 ilə rədd edir, yalnız axtarış yazılanda göndərilir).
 - Cavab:
 
 ### Q570 - CSV ixracının sətir sayı izahı
@@ -3636,4 +3640,20 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - a) göstərilməsin (indiki kimi); b) sətrin alt yazısında «{n} gün gəlib · {m} iş günü» kimi göstərilsin.
 - Tövsiyəm: b (məbləği dəyişəndə səbəb üçün faydalı faktdır, rəqəm backend-indir) [Təxmin edirəm]. Default: a.
   Built: a (BW8j7, 2026-12-01).
+- Cavab:
+
+## BW8j8 Ziyan — 2026-12-01
+
+### Q605 - Ziyan jurnalında anbar silinməsi, sahə materialı və tara sətirlərinin «×» düyməsi
+
+- Kontekst: prototipdə «×» əl qeydindən başqa anbardan yararsıza köçürülən material sətrində də var idi (P:13715:
+  «Silmək stoku GERİ QAYTARMIR»); köhnə mock tara itkisi / tara sayım əskiyi və sahə materialı sətirlərini də silirdi.
+  Backend-də yalnız əl qeydi ləğv olunur (`POST /v1/finance/damage-entries/{id}/cancel {farmId, reason}`); anbar
+  silinməsi «redaktə və ya silinmir — səhv sayımla düzəlir» (openapi `POST /v1/stock-disposals`), ağac itkisi Əkmələrdə,
+  tara sətri tara hərəkətinin ləğvi ilə gedir. BW8j8 «×»-u yalnız əl qeydində saxlayıb (qaralama J8-13), ləğv səbəb
+  istəyir (≥ 3 hərf) və arxiv bağda da işləyir (hesablaşma yazısı, F09-1).
+- a) indiki kimi: «×» yalnız əl qeydində; anbar / sahə / tara itkisi öz modulunda (sayım, tara ləğvi) düzəlir;
+  b) prototip kimi anbar və sahə sətrində də «×» (yalnız jurnaldan çıxır, stok qayıtmır) — backend-ə yeni BR lazımdır.
+- Tövsiyəm: a (b jurnalla anbarı bir-birindən ayırar: stok azalıb, amma itki yazılmayıb görünərdi) [Ehtimal]. Default: a.
+  Built: a (BW8j8, 2026-12-01).
 - Cavab:

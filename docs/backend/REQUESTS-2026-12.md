@@ -525,6 +525,14 @@ partyTotal}]}`, the registry parties' debts due today or earlier for «Verəcəy
   bar `sharePercent` (AN-304); on a `MayaVarietyResponseDTO` `youngHarvestGram`, `deferredAmount`, `carriedInAmount`
   and on `fruit` `youngHarvestGram` (the Əkmələr sort table, AN-135).
 - **BR-66 Ziyan.** Set the value later (AN-110); manual category MATERIAL (`DamageCategory` lacks it); damage list `q`; summary totals for cards and month rows (AN-306, Q569).
+  BW8j8 (2026-12-01, owner Q569 re-decided, rule «frontend logic first»): the app reads `GET /v1/finance/damage-journal`
+  every page and `/summary`, and still sends: `q` on the journal (the object, the reason, the writer; only when typed,
+  today a 422) and `PUT /v1/finance/write-offs/{id}/value {value: qəpik | null}` (a value written later on any journal
+  row by its `id`; a 404 is an error toast). It shows «—» for the stat cards and the month header until the summary
+  carries the totals across categories and per month (count, valued count, value, trees). A chip shows its category's
+  count only when the summary has one row for it (Digər from a record by hand and a tara loss shows no count, «Hamısı»
+  none). Owner rule 2026-11-30 «a loss always needs a reason»: the form requires `reason` (3 .. 200) on every record;
+  please make `CreateDamageEntryRequestDTO.reason` required.
 
 ## P3: other open requests
 
@@ -557,6 +565,10 @@ partyTotal}]}`, the registry parties' debts due today or earlier for «Verəcəy
 - **BR-41 Trellis step and «Sahədə işlək».** `trellis` on `CreateParcelRequestDTO` (AN-128); stock state IN_FIELD
   (`MaterialBatchSource` / stock state), field return and write-off, reads `GET /materials/field`,
   `/parcels/{id}/field-records`, `/parcels/{id}/rows/{n}/materials`, `/parcels/{id}/field-materials` (AN-87, AN-182, AN-189).
+  BW8j8 (2026-12-01): a Ziyan «Material» loss from a kvartal's field material is still sent as
+  `POST /v1/finance/write-offs {clientUuid, farmId, businessDate, category: MATERIAL, parcelId, fieldMaterial (name),
+description, quantityMilli, unit?, value?, reason}` (FIFO from the field records, no store move); the journal should
+  then list it as a DISPOSAL row with its `parcelId` and the material's name.
 
 ### Field work
 

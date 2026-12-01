@@ -892,6 +892,54 @@ pre-RE5 parity like `canLockForward`. Live run `scripts/parity/s3-bw/bw8j7-app.m
 | J8-16 | «Kvartal/cərgə detalına keç» on a tree loss | `parcelId` from the row                                                                                                                                                                                                                                                  | P:13627 (code comment `schemas.ts:181`) | J8-16 |
 | J8-17 | Viewer, Manager                             | read with values; no writes                                                                                                                                                                                                                                              | `rbac-matrix.ts:211`, `:335`            | J8-17 |
 
+**BW8j8 built** (2026-12-01; rows J8-1 .. J8-17 built, tests `src/test/contractBW8j8.test.tsx`, 21 tests, 20 red on the
+code before; J8-16 (the tree loss detail opens its kvartal) was green before). Contract re-checked at `cdf4568` (openapi
+and `BEf:controllers/damage-entry.controller.ts`): as written at `82533ed`, plus `CreateDamageEntryRequestDTO.value` ≤
+100 000 000 000 (`SUMMED_AMOUNT_MAX`, the form refuses more before the save), the cancel is FINANCE VOID with
+`@AllowsArchivedFarm` (a settlement write: the × shows on an archived farm, `canSettle`, F09-1), 409 on a second cancel
+is `STALE_UPDATE`, `CreateDisposalRequestDTO` takes an optional `valueOverride` (the typed value of a store material,
+min 0), the journal refuses `from` > `to` (422 `3.8.5-damage-window`; the app never sends a reversed range) and the
+summary takes `from` / `to` only (the app asks it with `farmId` alone: the chips count every row, as before). Owner
+answers used: Q569 re-decided (Built: the figures a, the search live with `q`, `pending`, BR-66) and the rule «a loss
+always needs a reason» (the form's «Səbəb» is required, 3 letters; BR-66 asks the backend to require it). Built per row:
+J8-1 `GET /v1/finance/damage-journal` every page (limit 100) + `/summary`, the chip `category`, the dates `from` / `to`;
+J8-2 the enums PRODUCT / STOCKTAKE (`writeOffCategorySchema` keeps its name; its readers are finance and the mocks only,
+grep 2026-12-01: no materials, plantings or export handler reads it, the export mock's label map renamed) and labels for
+STOCKTAKE, SEASON_NO_HARVEST, TARA_LOSS, TARA_COUNT; J8-3 a chip shows its own summary row's count, a category with
+several source rows and «Hamısı» show none (no sum, Q455 a), the cards «—»; J8-4 rows grouped by month, the month header
+«—»; J8-6 the texts from ids (`src/features/finance/damageRows.ts`: sorts, kvartals with their orchard's term, products,
+store materials, machines, tara types, units; a list read only when a row names it; «—» for an unknown id), the system
+loss reason by its key, «qiymətsiz» when `unpriced`; J8-7 `POST /v1/finance/damage-entries` with a unit picked from the
+Reyestr (`unitId`; a quantity without a unit is a field error before the save); J8-8 `POST /v1/stock-disposals` (409 →
+«Anbarda bu qədər yoxdur»); J8-9 / J8-15 the 422 `machineId` / `businessDate` (`3.0.9-3`) under their fields; J8-10 /
+J8-11 the preview and the value PUT still called (`pending`); J8-12 the × asks a reason and sends
+`…/damage-entries/{id}/cancel {farmId, reason}`, 409 «artıq silinib», 423 the period lock text; J8-13 × only on a record
+by hand (Q605, default a); J8-14 `farmId=all`, no writes; J8-17 readers without writes. Deviations: J8-5 the search is
+live (Q569 re-decided, not «tezliklə»); J8-8 a kvartal's field material stays on the pending `POST /v1/finance/write-offs`
+(its body as before, BR-41: no backend route moves field material; drift #68 re-tagged instead of removed); a field loss
+shows as a DISPOSAL row with no ×; the month and card texts with counts (`valueSub`, `treesSub`, `recordsSub`,
+`monthRecords`, `monthTrees`) and the disposal delete warning went with their figures (keys removed in az + en); a tree
+loss row's «cərgə» is a fixed word (`finance.writeOffs.rowSpan`), not the level-3 term («seksiya»). Not touched: the
+Expense and Capex payer pickers (`ExpenseDrawer.tsx:337`, `CapexDrawer.tsx:142` still `useEmployeesQuery` `canPayOut`):
+this slice does not touch those drawers. Mock: the journal answers `DamageJournalRowResponseDTO` pages (rows by hand,
+store disposals, tree losses with the system reason's key, tara rows as TARA_LOSS / TARA_COUNT, a field loss as a
+DISPOSAL without material), the summary per category × source, damage entries with the openapi checks (description,
+future day, machine, quantity + unit, reason, period lock, replay by key), cancel (404 another farm, 409, 423), store
+disposals (FIFO, 409 STOCK_INSUFFICIENT, replay); the old DELETE and the hand-made stats are gone. Drift: removed 2
+(#1 DELETE route, #37 GET route), re-tagged pending 3 (#68 POST route BR-41, #69 preview route BR-08, #75 value route
+BR-66), added pending 1 (`GET /v1/finance/damage-journal` query `q`, BR-66); the five route entries cannot go red; the
+new query entry went red when taken out (422 `Validation failed` on a search) and green back. Flipped tests (same intent
+unless noted): `finance.test` (the journal from `/damage-journal`, the cards «—» (Q569); the record PRODUCT, the store
+material a disposal, the machinery and material with a reason; the cancel of a record by hand instead of a disposal
+delete, changed by J8-13 / Q605; the lot remainder PRODUCT), `financeRequestButtons` RB-52 (the cancel POST), RB-53 (the
+damage-entries POST), `financeZiyanField` (a reason; G-2 / G-3 no × on a field loss, changed by J8-13 / Q605),
+`financeNitsFc5` B-12 (PRODUCT), `materialsTermF2e` (a reason; PRODUCT), `materialsFieldOrphans` G-2 (the DTO rows),
+`scopeZiyanStock` (`/damage-journal?farmId=…`). Live run `scripts/parity/s3-bw/bw8j8-app.mjs` at 1280 and 390
+(`out/bw8j8-app-*.txt`): the journal, a chip, the search (`q`), a date, three records (Məhsul with a kvartal, 2 əd and
+15 ₼; Texnika; a store Material), a value on a tree loss, the × with a reason, the detail, the CSV drawer, Anbar,
+Əkmələr, Maya, Gəlir, the dashboard, a reload, «Bütün bağlar» (`farmId=all`, no ×) and the Baxış (no × and no
+«₼ dəyər»): every step ran, no answer >= 400, no console error, no overflow, no undeclared query or body key.
+
 ### BW8j9 - exports (15 rows; drift #8, #9)
 
 | #     | input / action                                   | expected result                                                                                                                      | source                             | test  |
