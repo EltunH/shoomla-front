@@ -53,6 +53,13 @@
 
 ## RESUME HERE (next session)
 
+**Session 2026-12-02 (8).** BG2 CLOSED: round 2 `379e9ff` (16.5 min; G-1, G-4, G-7, G-8 fixed; G-9 open + G-10 Q519
+differs between the two question files + nit G-11), closeout `a4d6b60` (doc fixes; owner answer file Q519 now carries
+the updated «Tövsiyəm» b). BG1b round 2 `6d0bd0e` + `bcd5d93` (32 min): 21 of 22 fixed; G-58 risk (Operator at
+Maliyyə «Baxır» with «Pul məbləğlərini görür» off still sees every Maliyyə amount; Q488 Built says money only with the
+toggle), G-59 nit (women's rate «.»). Fix agent F3 running: G-58 (Q611, default a: «—», mock omits), G-59, BG1b
+closeout, then BG3 G-26 harvest seeds. NEXT: BG3 round 2 with BG5 round 1, then BG6 round 1; e2e by hand before them.
+
 **Session 2026-12-01 (7).** BG1b round 1 report `3e8f355`. Fix agent F1 (61 min) closed BG1b G-1, G-2, G-7, G-12,
 G-14, G-18, G-19, G-20, G-21, G-28, G-29, G-30, G-31, G-36, G-37, G-41 (= BG2 G-7) and BG2 G-8 in `5c70c14` ..
 `6406f4d` (tests red then green, live scripts `scripts/parity/gates/bg1b/fix-r1/`); Q609 filed (same-named day-labour
