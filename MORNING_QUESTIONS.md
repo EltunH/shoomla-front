@@ -2966,6 +2966,10 @@ slice-lar bu tövsiyələrlə qurulacaq.
   sətirləri (tam ödənmiş OWED sətri borclu kimi görünərdi).
 - Tövsiyəm: a (b səhv məlumat göstərir). Built: hələ yox.
 - Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — qruplar və çiplər qalır, vəziyyət süzgəci göndərilir (`pending`); BR-63.
+- Built: b (BW8j3, 2026-12-01) — «Ödəniləsilər» / «Bütün məsrəflər» `group=PAYABLE` / `REST` göndərir (`pending`);
+  real backend 422 verəndə «Ödəniləsilər» kartı yoxdur, qalan siyahı `group`-suz bir siyahı kimi oxunur. «Ləğv» =
+  `status=VOID`, «Köhnə qeyd» = `payment=RETRO&status=CONFIRMED` (openapi açarları); «Veriləcək», «Qismən»,
+  «Ödənilib» `state` göndərir (`pending`, BR-63; «Ödənilib» tam bağlanmış nisyəni də tutur — Q598).
 - Cavab:
 
 ### Q559 - Backend-də olmayan süzgəclər (Məsrəf / Gəlir axtarışı, satış kanalı, sütun sıralaması, «Bütün bağlar»da ada görə kateqoriya)
@@ -2975,6 +2979,9 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - a) bu idarələr «tezliklə» (AN-93, AN-121); b) yüklənmiş səhifələr brauzerdə süzülür / sıralanır.
 - Tövsiyəm: a (siyahılar səhifə-səhifə gəlir: b yarımçıq nəticə göstərir). Built: hələ yox.
 - Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — axtarış, kanal, sıralama və «Bütün bağlar»da ada görə kateqoriya qalır, parametrlər göndərilir (`pending`); BR-63.
+- Built: b (BW8j3, 2026-12-01) — `q`, `channel`, `sort`, `order` göndərilir (`pending`, BR-63; real backend 422 →
+  siyahıda xəta və «Yenidən cəhd et», süzgəc təmizlənəndə siyahı qayıdır); «Bütün bağlar»da kateqoriya hər bağın
+  `GET /v1/fin-categories` oxumasından ada görə birləşir və `categoryId` vergüllü siyahı kimi gedir.
 - Cavab:
 
 ### Q560 - «Xidmət / Digər gəlir» siyahısı
@@ -2983,6 +2990,8 @@ slice-lar bu tövsiyələrlə qurulacaq.
   (BW8j qaralaması).
 - a) frontend marşrutu `GET /v1/finance/other-income` (pending, mock cavab verir); b) kart «tezliklə».
 - Tövsiyəm: a (Q494 a: yazma marşrutu artıq qalır). Built: hələ yox.
+- Built: a (BW8j3, 2026-12-01) — `GET /v1/finance/other-income?farmId` (`pending`, BR-65); 404 / 422 → kart yoxdur
+  (kart yalnız qeyd olanda görünür).
 - Cavab:
 
 ### Q561 - Önbaxış olmadan bölünmüş xərcin məbləği
@@ -3507,4 +3516,29 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 - a) indiki kimi: ödəniş «Verəcək — kənar» siyahısından kateqoriya üzrə; b) sətirdəki «Ödə» Verəcək bölməsini açır.
 - Tövsiyəm: a (yanlış kateqoriyaya ödəniş riski yoxdur) [Təxmin edirəm]. Default: a.
 - Built: a (BW8j2, 2026-12-01)
+- Cavab:
+
+## Maliyyə — qeyd siyahıları backend-də (BW8j3) — 2026-12-01
+
+### Q598 - «Ödənilib» çipi real backend-də
+
+- Kontekst: Məsrəf / Sərmayə «Ödənilib» çipi həm ödənilmiş yazılan, həm də sonradan ödənişlə tam bağlanmış nisyə
+  qeydləri göstərir (`records.ts`, mock `expenseMatch`: PAID + SETTLED). Backend-in `GET /v1/finance/events`
+  oxumasında yalnız `payment` (PAID / OWED / RETRO) və `status` var, bağlanmış nisyə hələ `payment=OWED` qalır
+  (`FinEventResponseDTO`). Q558 b ilə çip `state=PAID` göndərir (`pending`, BR-63); real backend bu sorğunu 422 ilə
+  rədd edir, siyahıda xəta görünür.
+- a) indiki kimi: `state=PAID` (`pending`), backend `state` verəndə tam işləyir; b) `payment=PAID&status=CONFIRMED`
+  göndərmək: real backend-də işləyir, amma sonradan bağlanmış nisyə qeydləri «Ödənilib» altında görünmür.
+- Tövsiyəm: a (çip prototip mənasını saxlayır, «frontend məntiqi əvvəl») [Ehtimal]. Default: a.
+- Built: a (BW8j3, 2026-12-01)
+- Cavab:
+
+### Q599 - Sistemin özü yazdığı kateqoriyalar seçicilərdə
+
+- Kontekst: `GET /v1/fin-categories?type=EXPENSE` «Aylıq maaş» (`MONTHLY_SALARY`) və «Alınmış məhsul»
+  (`PURCHASED_GOODS`) sistem sətirlərini də EXPENSE kimi qaytarır. Əvvəlki `/finance/categories` oxuması onları
+  Məsrəf / Sərmayə / Gəlir pəncərələrinin seçicisinə vermirdi (maaşı `MW-`, lotu backend özü yazır).
+- a) seçicidə və süzgəcdə göstərməmək (BW8j3 kimi; qeyd sətirlərində adları id ilə qalır); b) göstərmək.
+- Tövsiyəm: a (əl ilə «Aylıq maaş» məsrəfi maaş hesabını ikiləşdirər) [Təxmin edirəm]. Default: a.
+- Built: a (BW8j3, 2026-12-01)
 - Cavab:

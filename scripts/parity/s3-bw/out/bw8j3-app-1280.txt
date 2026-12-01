@@ -1,0 +1,155 @@
+-- J3-1 Məsrəf groups
+payable head: "Ödəniləsilər — borc qalan qeydlər (14) 2 685 ₼"
+payable rows: ["Box Pak MMC · MS-002 15.09.2026 Qablaşdırma Ümumi bağ xərci — Quba Bağı · qeyd: Karton qutu və etiketlər — avqust veriləcək 1 200 ₼ Ödə","Yara Azerbaijan · MS-004 15.09.2026 Əməliyyat Ümumi bağ xərci — Quba Bağı veriləcək 600 ₼ Ödə","Həmyəlidən gələnlər 2 nəfər · MS-021 01.10.2026 Əmək Şaftalı bağı · 1-ci kvartal: 50 ₼ · qeyd: Avto — Sİ-001 Budama (Şaftalı bağı · 1-ci kvartal) · tapşırıq verən: Elşən Quliyev veriləcək 50 ₼ Ödə"]
+all head: "Bütün məsrəflər 4 981,50 ₼"
+all rows: ["Həmyəlidən gələnlər 8 nəfər · MS-027 20.10.2026 Əmək Alma bağı · 1-ci kvartal: 200 ₼ · qeyd: Avto — Sİ-007 Məhsul yığımı (Alma bağı · 1-ci kvartal) · tapşırıq verən və ödəyən: Elşən Quliyev ödənilib 200 ₼","Elnur Məmmədov · MS-060 20.10.2026 Əmək Alma bağı · 1-ci kvartal: 52 ₼ · qeyd: Avto — sürücü haqqı: 6.5 motor-saat × 8 ₼/saat · Sİ-007 (Məhsul yığımı) · tapşırıq verən və ödəyən: Elşən Quliyev veriləcək 52 ₼","Qonaqkənddən 2 nəfər · MS-061 18.10.2026 Əmək Alma bağı · 2-ci kvartal: 50 ₼ · qeyd: Avto — Sİ-017 Suvarma (Alma bağı · 2-ci kvartal) · tapşırıq verən: Elşən Quliyev ləğv 50 ₼"]
+total card: "Ümumi məsrəf 4 381,50 ₼ 2026 il · işçilik, dərman, gübrə, yanacaq, su"
+J3-1 calls: ["GET /v1/finance/summary ?farmId,kind,year","GET /v1/fin-categories ?active,farmId,limit,page,type type=EXPENSE active=true","GET /v1/fin-categories ?farmId,limit,page","GET /v1/parties ?farmId,limit,page","GET /v1/employees ?farmId,limit,page","GET /v1/users/cash-persons ?direction,farmId,limit,page","GET /v1/varieties ?farmId,limit,page","GET /v1/finance/events ?farmId,group,kind,limit,page kind=EXPENSE group=PAYABLE page=1","GET /v1/finance/events ?farmId,group,kind,limit,page kind=EXPENSE group=REST page=1"]
+J3-1 undeclared: []
+J3-1 bad: []
+J3-1 toasts: []
+J3-1 overflow: false
+-- J3-4 / J3-5 state chips
+state OWED rows: ["Elnur Məmmədov · MS-060 20.10.2026 Əmək Alma bağı · 1-ci kvartal: 52 ₼ · qeyd: Avto — sürücü haqqı: 6.5 motor-saat × 8 ₼/saat · Sİ-007 (Məhsul yığımı) · tapşırıq verən və ödəyən: Elşən Quliyev veriləcək 52 ₼"]
+state PARTIAL rows: []
+state PAID rows: ["Həmyəlidən gələnlər 8 nəfər · MS-027 20.10.2026 Əmək Alma bağı · 1-ci kvartal: 200 ₼ · qeyd: Avto — Sİ-007 Məhsul yığımı (Alma bağı · 1-ci kvartal) · tapşırıq verən və ödəyən: Elşən Quliyev ödənilib 200 ₼","MS-001 15.09.2026 Kommunal Ümumi bağ xərci — Quba Bağı · qeyd: Elektrik — sentyabr · tapşırıq verən: Elşən Quliyev · ödəyən: Rauf Hüseynov ödənilib 450 ₼"]
+state VOID rows: ["Qonaqkənddən 2 nəfər · MS-061 18.10.2026 Əmək Alma bağı · 2-ci kvartal: 50 ₼ · qeyd: Avto — Sİ-017 Suvarma (Alma bağı · 2-ci kvartal) · tapşırıq verən: Elşən Quliyev ləğv 50 ₼","MA-006 12.10.2026 Material alışı Karbamid — 20 kq × 1,2 ₼ · tapşırıq verən: Elşən Quliyev · ödəyən: Rauf Hüseynov ləğv 24 ₼"]
+state RETRO rows: ["MS-007 26.09.2026 Logistika Ümumi bağ xərci — Quba Bağı · qeyd: Göndərmə xərci — GS-001 + GS-002 köhnə qeyd 320 ₼","MA-003 10.09.2026 Material alışı Karbamid — 50 kq köhnə qeyd 0 ₼"]
+J3-5 calls: ["GET /v1/finance/events ?farmId,group,kind,limit,page,state kind=EXPENSE group=PAYABLE state=OWED page=1","GET /v1/finance/events ?farmId,group,kind,limit,page,state kind=EXPENSE group=REST state=OWED page=1","GET /v1/finance/events ?farmId,group,kind,limit,page,state kind=EXPENSE group=PAYABLE state=PARTIAL page=1","GET /v1/finance/events ?farmId,group,kind,limit,page,state kind=EXPENSE group=REST state=PARTIAL page=1","GET /v1/finance/events ?farmId,group,kind,limit,page,state kind=EXPENSE group=PAYABLE state=PAID page=1","GET /v1/finance/events ?farmId,group,kind,limit,page,state kind=EXPENSE group=REST state=PAID page=1","GET /v1/finance/events ?farmId,group,kind,limit,page,status kind=EXPENSE group=PAYABLE status=VOID page=1","GET /v1/finance/events ?farmId,group,kind,limit,page,status kind=EXPENSE group=REST status=VOID page=1","GET /v1/finance/events ?farmId,group,kind,limit,page,payment,status kind=EXPENSE group=PAYABLE payment=RETRO status=CONFIRMED page=1","GET /v1/finance/events ?farmId,group,kind,limit,page,payment,status kind=EXPENSE group=REST payment=RETRO status=CONFIRMED page=1"]
+J3-5 undeclared: []
+J3-5 bad: []
+J3-5 toasts: []
+J3-5 overflow: false
+-- J3-6 search
+search rows: []
+J3-6 calls: ["GET /v1/finance/events ?farmId,group,kind,limit,page,q kind=EXPENSE group=PAYABLE page=1 q=gübrə","GET /v1/finance/events ?farmId,group,kind,limit,page,q kind=EXPENSE group=REST page=1 q=gübrə"]
+J3-6 undeclared: []
+J3-6 bad: []
+J3-6 toasts: []
+J3-6 overflow: false
+-- J3-7 category
+options: ["Kateqoriya — hamısı","Əmək","Əməliyyat","Kommunal","Logistika","Material alışı","Nəqliyyat","QA-Sığorta","Qablaşdırma","Təmir","Yanacaq"]
+category rows: ["Həmyəlidən gələnlər 8 nəfər · MS-027 20.10.2026 Əmək Alma bağı · 1-ci kvartal: 200 ₼ · qeyd: Avto — Sİ-007 Məhsul yığımı (Alma bağı · 1-ci kvartal) · tapşırıq verən və ödəyən: Elşən Quliyev ödənilib 200 ₼","Elnur Məmmədov · MS-060 20.10.2026 Əmək Alma bağı · 1-ci kvartal: 52 ₼ · qeyd: Avto — sürücü haqqı: 6.5 motor-saat × 8 ₼/saat · Sİ-007 (Məhsul yığımı) · tapşırıq verən və ödəyən: Elşən Quliyev veriləcək 52 ₼","Qonaqkənddən 2 nəfər · MS-061 18.10.2026 Əmək Alma bağı · 2-ci kvartal: 50 ₼ · qeyd: Avto — Sİ-017 Suvarma (Alma bağı · 2-ci kvartal) · tapşırıq verən: Elşən Quliyev ləğv 50 ₼"]
+J3-7 calls: ["GET /v1/finance/events ?categoryId,farmId,group,kind,limit,page kind=EXPENSE group=PAYABLE page=1","GET /v1/finance/events ?categoryId,farmId,group,kind,limit,page kind=EXPENSE group=REST page=1"]
+J3-7 undeclared: []
+J3-7 bad: []
+J3-7 toasts: []
+J3-7 overflow: false
+-- J3-8 dates
+date rows: ["Həmyəlidən gələnlər 8 nəfər · MS-027 20.10.2026 Əmək Alma bağı · 1-ci kvartal: 200 ₼ · qeyd: Avto — Sİ-007 Məhsul yığımı (Alma bağı · 1-ci kvartal) · tapşırıq verən və ödəyən: Elşən Quliyev ödənilib 200 ₼","Elnur Məmmədov · MS-060 20.10.2026 Əmək Alma bağı · 1-ci kvartal: 52 ₼ · qeyd: Avto — sürücü haqqı: 6.5 motor-saat × 8 ₼/saat · Sİ-007 (Məhsul yığımı) · tapşırıq verən və ödəyən: Elşən Quliyev veriləcək 52 ₼","Qonaqkənddən 2 nəfər · MS-061 18.10.2026 Əmək Alma bağı · 2-ci kvartal: 50 ₼ · qeyd: Avto — Sİ-017 Suvarma (Alma bağı · 2-ci kvartal) · tapşırıq verən: Elşən Quliyev ləğv 50 ₼"]
+J3-8 calls: ["GET /v1/finance/events ?farmId,from,group,kind,limit,page kind=EXPENSE group=PAYABLE page=1","GET /v1/finance/events ?farmId,from,group,kind,limit,page kind=EXPENSE group=REST page=1","GET /v1/finance/events ?farmId,from,group,kind,limit,page,to kind=EXPENSE group=PAYABLE page=1","GET /v1/finance/events ?farmId,from,group,kind,limit,page,to kind=EXPENSE group=REST page=1"]
+J3-8 undeclared: []
+J3-8 bad: []
+J3-8 toasts: []
+J3-8 overflow: false
+-- J3-9 Daha 25
+more: "Daha 3 göstər (3 qalıb)"
+rows after: 13
+J3-9 calls: []
+J3-9 undeclared: []
+J3-9 bad: []
+J3-9 toasts: []
+J3-9 overflow: false
+-- J3-16 record detail
+detail: "MS-027 · Əmək Tərəf Həmyəlidən gələnlər 8 nəfər Yaranma tarixi 20.10.2026 · Elçin Şəfa Qeydin məbləği 200 ₼ Status ödənilib — yaranarkən nağd Qeyd Avto — Sİ-007 Məhsul yığımı (Alma bağı · 1-ci kvartal) Tapşırıq verən Elşən Quliyev Ödəyən Elşən Quliyev TARİXİ DÜZƏLT Məbləğ, tərəf və kateqoriya dəyişmir — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın). TƏRƏFİN AÇILIŞI — hansı briqada · neçə nəfər · qiymət Həmyəlidən gələnlər — 8 nəfər × 25 ₼/gün · Kişi Mənbə iş qeydi: Sİ-007 · Məhsul yığımı · Alma bağı · 1-ci kvartal — hər sətir bir mənbədir Bağla"
+J3-16 calls: ["GET /v1/finance/events/:id ?farmId"]
+J3-16 undeclared: []
+J3-16 bad: []
+J3-16 toasts: []
+J3-16 overflow: false
+-- J3-2 row «Ödə» with tapşıran
+payment dialog: "Ödə — Box Pak MMC · MS-002 Qeydin qalığı: 1 200 ₼ — bu ödəniş məhz MS-002 qeydinə bağlanır; qismən ödəniş mümkündür. BU BORC HANSI QEYDLƏRDƏN İBARƏTDİR — AÇIQ QALIQLAR MS-002 15.09.2026 Qablaşdırma · Karton qutu və etiketlər — avqust 1 200 ₼ SEÇİLİB Çıxar Seçilib: 1 qeyd — məbləğ seçilmişlərin qalıq cəmi ilə doldu; ödəniş əvvəl seçilmiş qeydləri bağlayır (köhnədən-yeniyə), artıq qalsa ümumi (FIFO) gedər. Məbləğ (₼) * Kassa — aktiv bağa bağlıdır Quba Bağı · qalıq 13 440 ₼ Ödənişi tapşıran * Ödəyən * × Sistemə yazan: Elçin Şəfa (profildən — iz). Ödənişi tapşıran qeydin tapşırıq verənindən fərqli ola bilər (öhdəlik təsdiqi ≠ ödəniş təsdiqi). Tarix * Qeyd İmtina Ödənişi qeyd et"
+J3-2 pay calls: ["GET /v1/employees ?farmId,limit,page","GET /v1/employees ?active,cashDirection,farmId,limit,page","GET /v1/users/cash-persons ?direction,farmId,limit,page"]
+J3-2 pay undeclared: []
+J3-2 pay bad: []
+J3-2 pay toasts: []
+J3-2 pay overflow: false
+-- J3-15 expense drawer picker
+drawer combobox: ""
+J3-15 calls: ["GET /v1/parties ?active,farmId,limit,page,type","GET /v1/varieties ?farmId,limit,page","POST /v1/finance/events/preview ?"]
+J3-15 undeclared: []
+J3-15 bad: []
+J3-15 toasts: []
+J3-15 overflow: false
+-- J3-11 Sərmayə
+capex rows: ["Quyu / su infrastrukturu SR-001 15.09.2026 — SR-001 ödənilib 3 500 ₼","Parsinka (stolba) — anbar alışı MA-004 10.04.2026 — 1500 ədəd köhnə qeyd 0 ₼","Alma tingi (M9) — anbar alışı MA-007 01.03.2026 — 200 ədəd × 3 ₼ ödənilib 600 ₼"]
+capex category options: ["Kateqoriya — hamısı","Alma tingi (M9) — anbar alışı","Parsinka (stolba) — anbar alışı","Quyu / su infrastrukturu"]
+J3-11 calls: ["GET /v1/finance/capex-summary ?farmId","GET /v1/fin-categories ?active,farmId,limit,page,type type=CAPEX active=true","GET /v1/finance/events ?farmId,kind,limit,page kind=CAPEX page=1"]
+J3-11 undeclared: []
+J3-11 bad: []
+J3-11 toasts: []
+J3-11 overflow: false
+-- J3-12 Gəlir sales
+sale rows: ["Fermer Kooperativi GS-007 08.10.2026 Alma GS-007 · 08.10.2026 — — Yerli ödənilib 450 ₼","Bakı Marketləri ASC GS-005 02.10.2026 Alma — Golden GS-005 · 02.10.2026 500 kq 0,80 ₼/kq Yerli nisyə 400 ₼","Aaf Meyvə MMC GS-002 25.09.2026 Alma — Golden GS-002 · 25.09.2026 2 t 0,75 ₼/kq Yerli nisyə 1 500 ₼"]
+export rows: []
+sorted rows: ["— GS-004 10.08.2026 Armud GS-004 · 10.08.2026 300 kq 0,70 ₼/kq Yerli köhnə qeyd 210 ₼","Bakı Marketləri ASC GS-005 02.10.2026 Alma — Golden GS-005 · 02.10.2026 500 kq 0,80 ₼/kq Yerli nisyə 400 ₼","Fermer Kooperativi GS-007 08.10.2026 Alma GS-007 · 08.10.2026 — — Yerli ödənilib 450 ₼"]
+J3-12 calls: ["GET /v1/fin-categories ?farmId,limit,page","GET /v1/parties ?farmId,limit,page","GET /v1/employees ?farmId,limit,page","GET /v1/users/cash-persons ?direction,farmId,limit,page","GET /v1/varieties ?farmId,limit,page","GET /v1/finance/other-income ?farmId","GET /v1/finance/events ?farmId,kind,limit,page kind=INCOME page=1","GET /v1/finance/events ?channel,farmId,kind,limit,page kind=INCOME page=1 channel=EXPORT","GET /v1/finance/events ?farmId,kind,limit,order,page,sort kind=INCOME page=1 sort=amount order=asc"]
+J3-12 undeclared: []
+J3-12 bad: []
+J3-12 toasts: []
+J3-12 overflow: false
+-- J3-14 other income
+other income: "Xidmət / Digər gəlir 1 qeyd · 180 ₼ Satış cədvəlinə və maya hesabına GİRMİR — məhsul satışından ayrı gəlir axını. GS-006 · 20.07.2026 Xidmət — Bakı Marketləri ASC ödənilib 180 ₼ Traktor xidməti"
+J3-14 calls: []
+J3-14 undeclared: []
+J3-14 bad: []
+J3-14 toasts: []
+J3-14 overflow: false
+-- J3-13 sale detail
+sale detail: "GS-004 · Armud Tərəf — Yaranma tarixi 10.08.2026 · Elçin Şəfa Qeydin məbləği 210 ₼ Status köhnə qeyd (pul hərəkətsiz) Tapşırıq verən — TARİXİ DÜZƏLT Məbləğ, tərəf və kateqoriya dəyişmir — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın). PARTİYA KARTI — yükün tam mayası (canlı) Yerli + Xərc əlavə et MADDƏ DETAL PAY MƏBLƏĞ ₼/KQ İstehsal bu sortda yığım faktı / sezon xərci hələ yoxdur — — — CƏM MAYA NATAMAM — istehsal mayası hələ yoxdur 0 ₼ + ? — SATIŞ 300 kq × 0,70 ₼/kq 210 ₼ 0,7000 NET MƏNFƏƏT maya natamamdır — net hesablanmır — — CANLI hesabdır — sezon xərcləri dəqiqləşdikcə istehsal mayası və net mənfəət özü yenilənir (möhürlənmir). Bir xərc bir neçə göndərməni ört"
+J3-13 calls: ["GET /v1/finance/events/:id ?farmId"]
+J3-13 undeclared: []
+J3-13 bad: []
+J3-13 toasts: []
+J3-13 overflow: false
+-- J3-17 nisyə detail
+nisyə: "GS-002 · açıq nisyə Nisyə satış — qeyd-qeyd izlənir, «Ödəniş al» məhz bu qeydi bağlayır 1 300 ₼ qalıq Müştəri Aaf Meyvə MMC Bağ / kassa Quba Bağı kassası Satış tarixi 25.09.2026 Məhsul Alma — Golden — 2 t × 0,75 ₼/kq Ümumi məbləğ 1 500 ₼ Beh (satış anında) 200 ₼ — ÖD-001 QALIQ — ödənilməli 1 300 ₼ Gözlənilən ödəniş 20.11.2026 — gecikib 11 gün Yaradan Elçin Şəfa · 24.09.2026 12:00 BU QEYDİN ÖDƏNİŞ QƏBZLƏRİ ÖD-001 · 26.09.2026 · 200 ₼ · BEH · qəbul edən: Elşən Quliyev «Ödəniş al» düyməsi MƏHZ bu qeydi bağlayır (hədəfli ÖD). Beh — satış anında alınan qabaqcadan ödənişdir: satış TAM borc yazılır, beh dərhal kassaya girir və bu qeydin borcunu azaldır; qəbzləri yuxarıdadır, kitabda da görünür. Ödə"
+J3-17 calls: ["GET /v1/finance/events/:id ?farmId"]
+J3-17 undeclared: []
+J3-17 bad: []
+J3-17 toasts: []
+J3-17 overflow: false
+-- dashboard
+dashboard calls: []
+dashboard undeclared: []
+dashboard bad: []
+dashboard toasts: []
+dashboard overflow: false
+-- plantings season panel
+plantings calls: ["GET /v1/varieties ?farmId,limit,page"]
+plantings undeclared: []
+plantings bad: []
+plantings toasts: []
+plantings overflow: false
+-- J3-18 Bütün bağlar
+all-farms rows: ["Həmyəlidən gələnlər 8 nəfər · MS-027 20.10.2026 Əmək Alma bağı · 1-ci kvartal: 200 ₼ · qeyd: Avto — Sİ-007 Məhsul yığımı (Alma bağı · 1-ci kvartal) · tapşırıq verən və ödəyən: Elşən Quliyev ödənilib 200 ₼","Elnur Məmmədov · MS-060 20.10.2026 Əmək Alma bağı · 1-ci kvartal: 52 ₼ · qeyd: Avto — sürücü haqqı: 6.5 motor-saat × 8 ₼/saat · Sİ-007 (Məhsul yığımı) · tapşırıq verən və ödəyən: Elşən Quliyev veriləcək 52 ₼","Qonaqkənddən 2 nəfər · MS-061 18.10.2026 Əmək Alma bağı · 2-ci kvartal: 50 ₼ · qeyd: Avto — Sİ-017 Suvarma (Alma bağı · 2-ci kvartal) · tapşırıq verən: Elşən Quliyev ləğv 50 ₼"]
+J3-18 calls: ["GET /v1/finance/summary ?farmId,kind,year","GET /v1/fin-categories ?active,farmId,limit,page,type type=EXPENSE active=true","GET /v1/finance/events ?farmId,group,kind,limit,page kind=EXPENSE group=PAYABLE page=1","GET /v1/finance/events ?farmId,group,kind,limit,page kind=EXPENSE group=REST page=1","GET /v1/finance/summary ?farmId,kind,year farmId=all","GET /v1/fin-categories ?farmId,limit,page","GET /v1/parties ?farmId,limit,page","GET /v1/employees ?farmId,limit,page","GET /v1/users/cash-persons ?direction,farmId,limit,page","GET /v1/varieties ?farmId,limit,page","GET /v1/finance/events ?farmId,group,kind,limit,page kind=EXPENSE group=PAYABLE page=1 farmId=all","GET /v1/finance/events ?farmId,group,kind,limit,page kind=EXPENSE group=REST page=1 farmId=all"]
+J3-18 undeclared: []
+J3-18 bad: []
+J3-18 toasts: []
+J3-18 overflow: false
+-- reload
+rows after reload: ["Həmyəlidən gələnlər 8 nəfər · MS-027 20.10.2026 Əmək Alma bağı · 1-ci kvartal: 200 ₼ · qeyd: Avto — Sİ-007 Məhsul yığımı (Alma bağı · 1-ci kvartal) · tapşırıq verən və ödəyən: Elşən Quliyev ödənilib 200 ₼","Elnur Məmmədov · MS-060 20.10.2026 Əmək Alma bağı · 1-ci kvartal: 52 ₼ · qeyd: Avto — sürücü haqqı: 6.5 motor-saat × 8 ₼/saat · Sİ-007 (Məhsul yığımı) · tapşırıq verən və ödəyən: Elşən Quliyev veriləcək 52 ₼"]
+reload calls: ["GET /v1/finance/summary ?farmId,kind,year","GET /v1/fin-categories ?active,farmId,limit,page,type type=EXPENSE active=true","GET /v1/fin-categories ?farmId,limit,page","GET /v1/parties ?farmId,limit,page","GET /v1/employees ?farmId,limit,page","GET /v1/users/cash-persons ?direction,farmId,limit,page","GET /v1/varieties ?farmId,limit,page","GET /v1/finance/events ?farmId,group,kind,limit,page kind=EXPENSE group=PAYABLE page=1","GET /v1/finance/events ?farmId,group,kind,limit,page kind=EXPENSE group=REST page=1"]
+reload undeclared: []
+reload bad: []
+reload toasts: []
+reload overflow: false
+-- J3-20 menecer@shoomla.az
+new expense: 0
+void buttons: 0
+rows: ["Həmyəlidən gələnlər + Göylərdən · 5 nəfər · MS-029 25.10.2026 Əmək Alma bağı · 1-ci kvartal: 67,50 ₼ · qeyd: Avto — Sİ-009 Budama (Alma bağı · 1-ci kvartal) · tapşırıq verən: Elşən Quliyev veriləcək 67,50 ₼ Ödə","Həmyəlidən gələnlər + Göylərdən · 5 nəfər · MS-030 25.10.2026 Əmək Alma bağı · 3-cü kvartal: 67,50 ₼ · qeyd: Avto — Sİ-010 Budama (Alma bağı · 3-cü kvartal) · tapşırıq verən: Elşən Quliyev veriləcək 67,50 ₼ Ödə"]
+J3-20 menecer@shoomla.az calls: []
+J3-20 menecer@shoomla.az undeclared: []
+J3-20 menecer@shoomla.az bad: []
+J3-20 menecer@shoomla.az toasts: []
+J3-20 menecer@shoomla.az overflow: false
+-- J3-20 baxis@shoomla.az
+new expense: 0
+void buttons: 0
+rows: ["Həmyəlidən gələnlər + Göylərdən · 5 nəfər · MS-029 25.10.2026 Əmək Alma bağı · 1-ci kvartal: 67,50 ₼ · qeyd: Avto — Sİ-009 Budama (Alma bağı · 1-ci kvartal) · tapşırıq verən: Elşən Quliyev veriləcək 67,50 ₼","Həmyəlidən gələnlər + Göylərdən · 5 nəfər · MS-030 25.10.2026 Əmək Alma bağı · 3-cü kvartal: 67,50 ₼ · qeyd: Avto — Sİ-010 Budama (Alma bağı · 3-cü kvartal) · tapşırıq verən: Elşən Quliyev veriləcək 67,50 ₼"]
+J3-20 baxis@shoomla.az calls: []
+J3-20 baxis@shoomla.az undeclared: []
+J3-20 baxis@shoomla.az bad: []
+J3-20 baxis@shoomla.az toasts: []
+J3-20 baxis@shoomla.az overflow: false

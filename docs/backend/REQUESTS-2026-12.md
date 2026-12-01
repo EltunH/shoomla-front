@@ -469,7 +469,10 @@ blocked?, stock?, balance?}` for task types, worker categories, varieties, mater
 partyTotal}]}`, the registry parties' debts due today or earlier for «Verəcəyik — bu gün»; the real backend matches
   it as `/balances/{partyId}` and answers 422, the app lists no party rows); balances summary with aging and filters (AN-104); finance and
   capex summaries (AN-94); BW8j2: the section totals, the «+N tərəf · X» rest and the date range sum of the balance
-  lists (Q555 a shows «—»), the due day and days late of what the farm owes a party (`DebtCoverResponseDTO` has no
+  lists (Q555 a shows «—»); BW8j3: `GET /v1/finance/summary?farmId&kind=EXPENSE&year` `{total, years[]}` («Ümumi
+  məsrəf») and `GET /v1/finance/capex-summary?farmId` `{total, initialCapital, grandTotal, categories[{name, ids}]}`
+  (the Sərmayə cards and its category filter, which holds the «… — anbar alışı» names) stay called, a 404 / 422 is
+  «—» (the Sərmayə filter then offers the registry's CAPEX categories); the due day and days late of what the farm owes a party (`DebtCoverResponseDTO` has no
   `dueDate`; Q596), the party detail's sales total, payments in and last movement (AN-104); inter-farm balances per pair (AN-102, `GET /v1/inter-farm` called since BW8j1). No longer
   needed (BW8j1): the kassa total across farms (AN-117, read from `GET /v1/dashboard/summary?farmId=all` `cash`, Q550
   a) and `hasOpening` per farm (AN-106, read from `GET /v1/cash-operations?op=OPENING&status=CONFIRMED`).
@@ -483,6 +486,17 @@ partyTotal}]}`, the registry parties' debts due today or earlier for «Verəcəy
   receipt kept struck (D-22), `partyName`, `assignedByName`, `executedByName`, `note`, `isDeposit` (a beh), `link`
   (the record a targeted receipt covers), `farmId` on a `farmId=all` page (BR-05), and the ids next to `description`
   (`partyId`, `categoryId`, people; AN-302: `description` joins stored names, so a system category reads in English).
+  Record lists (BW8j3, 2026-12-01; the app sends these on `GET /v1/finance/events` and the real backend answers 422 to
+  the whole request, `src/app.module.ts:119-124`): `group` = PAYABLE / REST («Ödəniləsilər» / the rest; refused →
+  the app drops the PAYABLE card and reads the rest without `group`, Q558 b), `state` = OWED (fully open) / PARTIAL /
+  PAID (with the settled ones) (Q558 b, Q598), `q`, `channel` = LOCAL / EXPORT, `sort` + `order` (Q559 b; refused →
+  the list shows its error and retry), `categoryId` as a comma list under «Bütün bağlar» (Q559 b; `@IsUUID`). On
+  each row the app reads when present: `state`, `remaining`, `partyOwed` (the payee's open balance), `partyType`, the
+  stored names (`categoryName`, `partyName`, `assignedByName`, `paidByName`, `description`, `product`), a sale's
+  `covered`; on the page `meta`: `groupTotal`, `matchedTotal` (both Məsrəf groups), `scopeTotal` (before the filters);
+  on the detail (`GET /v1/finance/events/{id}`) `paid`, `targetedPaid`, `advancePaid`, `generalPaid`, `payments[]`,
+  `workers[]`, `workSource`, `lotTakes[]`, `createdByName`, `machineName`, `paidVia`, `overdueDays`, `dateFix`
+  (AN-95). Without them the screens show «—» (figures) or join the names by id (D-j3).
 - **BR-64 Maya.** Overview farm × fruit (AN-123); `maya/explain` filters by type, search, category and grouping
   (AN-114, AN-124); archived-season list (AN-173); deferred / carried-in cost per variety, the Y-04 carry (AN-135); income summary farm totals (AN-100).
 - **BR-66 Ziyan.** Set the value later (AN-110); manual category MATERIAL (`DamageCategory` lacks it); damage list `q`; summary totals for cards and month rows (AN-306, Q569).
@@ -543,7 +557,9 @@ partyTotal}]}`, the registry parties' debts due today or earlier for «Verəcəy
 - **BR-58 Change the business date of a money record.** Old and new date both checked by the period lock (R-52, AN-108).
 - **BR-59 Own-harvest storage lot (N8).** `LotSource` own harvest; close and reopen (Sahib); remainder to Ziyan; expense `lotLinks` (AN-111).
 - **BR-60 Expense line links.** `FinEventLineDTO` object group (AN-120, AN-170), shipment links `gsLinks` (AN-112), lot links `lotLinks` (AN-111).
-- **BR-65 Other income.** `CreateFinEventRequestDTO.kind` INCOME («Xidmət / Digər gəlir», AN-97).
+- **BR-65 Other income.** `CreateFinEventRequestDTO.kind` INCOME («Xidmət / Digər gəlir», AN-97). The list (BW8j3,
+  Q560 a): `GET /v1/finance/other-income?farmId` → a page of `FinEventResponseDTO` (income without a product, live
+  only, newest first) with `meta.groupTotal` (the card's sum); called since BW8j3, a 404 / 422 shows no card.
 - **BR-68 Cash count void.** `POST /v1/cash-counts/{id}/void {farmId, reason (≥ 3)}`, who / when kept, the kassa difference reversed in the same transaction (Q552 re-decided b: the × stays on the count row and sends this since BW8j1; a surplus already spent 409 OVERDRAFT; on an archived farm refused like the count itself, F09-1).
 
 ## Reply table

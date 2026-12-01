@@ -1,7 +1,7 @@
 # BW8j - Finance (kassa, records, balances, payments, maya, sales, lots, salaries, Ziyan) and the exports move to the backend contract - inventory and behaviour table (draft)
 
-Status: draft (2026-11-20, docs only; no prototype live run for this draft). BW8j1 and BW8j2 built 2026-12-01 (see
-«BW8j1 built» and «BW8j2 built» under their tables). Every `src/` line
+Status: draft (2026-11-20, docs only; no prototype live run for this draft). BW8j1, BW8j2 and BW8j3 built 2026-12-01
+(see «BW8j1 built», «BW8j2 built» and «BW8j3 built» under their tables). Every `src/` line
 number was read on 2026-11-20 from the working tree while BW8c was being built in `src/` (`contractDrift.ts`,
 `finance/schemas.ts`, `finance/types.ts`, `finance/index.ts`, `LotLinks.tsx`, `MayaExplain.tsx`, `ShipmentLinks.tsx`
 uncommitted); grep again before editing. Opening balances (`/finance/opening-balances`) are BW8c2, the payer flags and
@@ -573,6 +573,56 @@ console error, no overflow; the supplier body carried `targets [{openingId}, {ev
 | J3-18 | «Bütün bağlar»                                        | `farmId=all`; the farm column by `farmId`                                                                                                                                                | Q446 a                         | J3-18 |
 | J3-19 | test: `limit=101`                                     | 422 from the guard; the app never sends it                                                                                                                                               | drift #18; cmp-core #33        | J3-19 |
 | J3-20 | Viewer, Manager                                       | read; no «+», no ×                                                                                                                                                                       | `rbac-matrix.ts:211`, `:335`   | J3-20 |
+
+**BW8j3 built** (2026-12-01; rows J3-1 .. J3-20, drift #10 .. #19, #36; contract `cdf4568`). Contract re-check: the
+operations the rows read (`GET /v1/finance/events`, `/{id}`, `/v1/fin-categories`, `/v1/parties`, `/v1/employees`,
+`/v1/users/cash-persons`, `/v1/varieties`) and their DTOs (`FinEventResponseDTO`, `FinCategoryResponseDTO`,
+`PartyResponseDTO`, `EmployeeResponseDTO`, `CashPersonResponseDTO`, `VarietyResponseDTO`) are equal at `82533ed` and
+`cdf4568`; the vendored `api/openapi.json` parses equal to `cdf4568`. BE code read: the list's `farmId` is `@IsUUID`
+(`FarmPageQueryDTO`, so `farmId=all` is refused, BR-05) and `categoryId` `@IsUUID`; `sourceModule` is `field-work`,
+`materials`, `fuel`, `tara`, `lot` or null (`BEf:finance.constant.ts:10-19`). Owner decisions built (overrides of the
+rows): Q558 re-decided b (groups `group=PAYABLE` / `REST`, state chips: «Ləğv» `status=VOID`, «Köhnə qeyd»
+`payment=RETRO&status=CONFIRMED`, «Veriləcək» / «Qismən» / «Ödənilib» the pending `state`; a refused `group` (422)
+drops «Ödəniləsilər» and reads the rest as one list without `group`), Q559 re-decided b (`q`, `channel`, `sort`,
+`order` sent pending; refused → the list's error with retry; «Bütün bağlar» categories read per farm from
+`/v1/fin-categories` and sent as the `categoryId` comma list), Q560 a (`GET /v1/finance/other-income?farmId`, a page,
+`meta.groupTotal`; 404 / 422 → no card). Built per row: J3-1 pages of 100 (`page`, `limit=100`), the groups show 10
+then 25 more out of the rows read, a second page is read when the shown rows pass 100 (J3-9); J3-2 names joined by id
+(`recordRows.ts`, one read per farm of `/fin-categories` (every type, on and off), `/parties` (switched-off too),
+`/employees`, `/users/cash-persons` OUT + IN, `/varieties`), a system category by `finCategoryName`; a join miss
+falls back to the mock's stored name (BR-22), else «—»; J3-3 `sourceModule` `materials` → purchase (void at
+`/purchases/{sourceId}/void`), any other source → no × (voided at its source), `employeeId` + `salaryMonth` → salary;
+J3-10 / J3-11 the summary cards «—» on 404 / 422 (no retry box), the Sərmayə category filter falls back to the
+registry's CAPEX categories; J3-12 / J3-13 `kind=INCOME` without `group`, Yerli / İxrac from `saleType`, `price` as
+qəpik/kq, the sort by `varietyId` (chip label) or `productName`, `covered` «—» without the extra; J3-15 the pickers read
+`GET /v1/fin-categories?farmId&type&active=true` every page (per farm under «Bütün bağlar»), labels by
+`finCategoryName`, never CHANNEL; J3-16 / J3-17 the detail reads `?farmId=<row's farm>` (the nisyə detail the party's
+farm), paid / remaining / payments / labour «—» or empty without the extras. Deviations: J3-4 / J3-5 follow Q558 b,
+not «one list» / «Nisyə = payment=OWED» (OWED is «fully open», a pending `state`); J3-6 follows Q559 b (the box sends
+`q`); J3-17 is reached from Alacaq's party detail (the nisyə dialog opens there, «Bu gün» opens the same dialog); the
+other income needs no `group=OTHER` any more, so the sales list sends no `group`; the machine name of the detail stays
+the mock's extra (no machines join; a missing one is no line); the system categories the backend books itself
+(`MONTHLY_SALARY`, `PURCHASED_GOODS`) are left out of the pickers and the filter (Q599, as before); `apiPageWith`
+(`shared/api/apiClient.ts`) reads a page's `meta` extras (`groupTotal`, `matchedTotal`, `scopeTotal`, BR-62 / BR-63).
+BW8j2's open J2-17 is built here: a row's «Ödə» opens the payment with the record's `assignedById` as «tapşıran»; «Ödə»
+stays on an owed row whose `remaining` is not sent (Q558 b), the party type comes from the party join. Mock: the list
+answers pages of `FinEventResponseDTO` + extras (`eventDto`), the declared `status` / `payment` filters, `meta`
+figures; new `GET /v1/finance/other-income`; the detail answers the DTO + its extras; `/finance/categories` gone;
+`/fin-categories` reads `active`. Tests `src/test/contractBW8j3.test.tsx` (24: the 20 rows with J3-14 404 and J3-20
+per role, the «Ödə» prefill, the drift check); first run on the old code 16 of 23 red (held: J3-6, J3-7, J3-8 — `q`,
+`categoryId`, dates were sent already —, J3-14 404, J3-18, J3-20 × 2); the «Ödə» prefill test was added after the build,
+seen red on a copy of `ExpenseTable.tsx` without the prefill. Drift: removed #11 `GET /v1/finance/categories` (route,
+cannot go red), #18 `limit` (limit) and #19 `/{id}` `farmId` (required) — deleted first, the guard refused: 22 existing
+tests red (`financeDateFixFc1` 17, `financeAllFarmsBw7` 2, `financeTermF2f` 1, `registryCatalogRcvDelete` 1,
+`fieldWorkSeedB19` 1); re-tagged `pending` #12 `channel`, #13 `group`, #14 `order`, #15 `q`, #16 `sort`, #17 `state`
+(query, BR-63) and the routes #10 `/finance/capex-summary`, #36 `/finance/summary` (BR-62); added `pending` route `GET
+/v1/finance/other-income` (BR-65). Flipped tests (same intent): `finance.test`, `financeDateFixFc1` (the direct list
+reads go through `financeApi.events` pages, the detail with `farmId`), `financeIncomeLotTake` (the detail with
+`farmId`), `fieldWorkSeedB19` S-2 (two pages of 100 instead of `limit=500`), `registryCatalogRc7` D-14 (the pickers
+read through `financeApi.categories`, labels by `finCategoryName`), `registryCatalogRcvDelete` D-5 (the detail with
+`farmId`). Live run `scripts/parity/s3-bw/bw8j3-app.mjs` at 1280 and 390 (`out/bw8j3-app-*.txt`): every step ran, no
+answer >= 400, no console error, no overflow, no undeclared query key on `/finance/events`. Bundle app 693,9 / 710,
+mock 302,6 / 320 KB gzip.
 
 ### BW8j4 - record writes: expense, capex, sale, other income, voids, date fix (20 rows; drift #39, #44 .. #47, #49, #53 .. #61)
 
