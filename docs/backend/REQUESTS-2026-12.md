@@ -416,7 +416,14 @@ blocked?, stock?, balance?}` for task types, worker categories, varieties, mater
 - **BR-55 Tara reads.** Balance totals `inFarmMilli`, `outsideMilli`, `partyCount`; places of a type; inter-farm net per
   farm pair with `returnMilli`; receipt detail; `GET /v1/tara-moves?q=` (party name, type name, note; Q546) with party /
   type names; on the type row `inFarmMilli`, `outMilli`, their total `totalMilli` and `hasReceipts` (AN-90; the app
-  shows «—» without them and sums nothing, BW8h4).
+  shows «—» without them and sums nothing, BW8h4). BW8h5: on each `GET /v1/tara/balances` row the place's total
+  `placeTotalMilli` (the app groups the flat rows by place and adds nothing up); on a TRANSFER move that takes back an
+  earlier transfer `ret: true` (the journal's «Qaytarma», P:11586); the move's `partyName`; the summary, the inter-farm
+  net and the receipt detail (by the move id: writer, value, «qaldı» income link) stay on the app's pending routes
+  `GET /v1/tara/summary`, `/tara/transfers`, `/tara/receipts/{id}` until then. With BR-52 on the same balance rows:
+  per type `ageDays`, `isWarn`, `batchCount`, `batches`, per place `placeAgeDays`, `placeAgeTypeCount`, `placeIsWarn`;
+  with BR-50 the party's open `deposit` on its rows and on the ship / return moves; with BR-05 on `farmId=all` the
+  store's `farmId` and the party's owning farms `sourceFarms`.
 - **BR-56 Materials fields.** `hasBatches` on the stock row (Q399 a, AN-276); stock summary cards, value strip,
   unpriced counts (AN-78, AN-172); batch `place`, effective price after a late price, `lockedBy` (AN-88, AN-277);
   disposal `origin`, `parcelName`, unit price (AN-166); catalogue `category`, `level`, stock (AN-79, AN-230, AN-235);
@@ -482,7 +489,7 @@ blocked?, stock?, balance?}` for task types, worker categories, varieties, mater
 - **Request:** each answered line carries `materialId` and the catalogue `materialName` it matched (dry run and save).
 - **Done when:** a line typed «topaz 100 ec» answers `materialName: "Topaz 100 EC"` with its id.
 
-- **BR-51 Tara «onlarda qaldı».** A `TaraMoveKind` that books tara left with the party as income: party balance and income record in one transaction (Q455 item 10).
+- **BR-51 Tara «onlarda qaldı».** A `TaraMoveKind` that books tara left with the party as income: party balance and income record in one transaction (Q455 item 10). The app's mock lists such a move in `GET /v1/tara-moves` with the pending kind `LEFT` (BW8h5).
 - **BR-53 Sale and tara in one document.** `CreateSaleRequestDTO` accepts tara lines (`taraLines`), written with the sale (Q453 b).
 - **BR-57 Stock transfer between farms (R-34).** `POST /v1/stock-transfers` (requested by / handed over by, FIFO lines,
   inter-farm debt); `MaterialBatchSource` TRANSFER (AN-86).

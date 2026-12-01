@@ -2817,6 +2817,7 @@ slice-lar bu tövsiyələrlə qurulacaq.
   sətirlərdə axtarır» izahı; b) axtarış qutusu BR-55-ə qədər «tezliklə»; c) proqram bütün səhifələri oxuyub süzür.
 - Tövsiyəm: a (növ / tip / tarix süzgəcləri backend-də qalır; c telefonda minlərlə sətir oxuya bilər). Built: hələ yox.
 - Tövsiyəm (yenilənib 2026-11-30, «frontend məntiqi əvvəl» qaydası): b — `q` göndərilir, real backend-in 422-si adı ilə görünür; BR-55.
+- Built: b — axtarış `GET /v1/tara-moves`-a `q` göndərir (`pending` drift, BR-55); real backend `q`-nu adı ilə rədd edəndə jurnal sətirlərin yerində «Mətnlə axtarış hələ serverdə yoxdur …» yazır, növ / tara / tarix süzgəcləri işləyir (BW8h5, 2026-12-01).
 - Cavab:
 
 ### Q547 - Backend-in istədiyi, prototipin soruşmadığı səbəblər

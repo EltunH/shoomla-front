@@ -2,7 +2,7 @@
 
 Status: draft (2026-11-20, docs only; no prototype live run for this draft). BW8h1 built 2026-11-22 (see «BW8h1 built»
 under its table); BW8h2 built 2026-12-01 («BW8h2 built»); BW8h3 built 2026-12-01 («BW8h3 built»); BW8h4 built
-2026-12-01 («BW8h4 built»). Written while another
+2026-12-01 («BW8h4 built»); BW8h5 built 2026-12-01 («BW8h5 built»). Written while another
 agent edits `src/`: every `src/` line number was read on 2026-11-20 from the working tree (materials, finance, auth,
 registry and field-work files modified and uncommitted; the materials API files differ from `HEAD` by line endings
 only). The BW8h block of `src/mocks/contractDrift.ts` is `:625-727` at the last read (27 entries). Grep again before
@@ -709,6 +709,79 @@ stay on pending routes (BR-55); the unit texts of those readers then follow `uni
 | H5-15 | columns «Haradan → Hara», «Depozit»                             | labels joined by kind: farms from the session, parties from the farm's parties read (switched-off ones too), a deleted party «—»; the deposit from the BR-50 row extra, else «—»                      | cmp M14; D-h4                               | H5-15 |
 | H5-16 | an inter-farm return row                                        | «Qaytarma» from the mock's BR-55 extra `ret`; without it «Köçürmə»                                                                                                                                    | BR-55; `TaraJournal.tsx:58`, `:330`         | H5-16 |
 | H5-17 | Operator, Viewer                                                | read the tabs; money keys absent → price, amount, deposit «—» (Q88 a); no write buttons                                                                                                               | openapi; Q88 a                              | H5-17 |
+
+**BW8h5 built** (2026-12-01, against backend `main` `cdf4568`; rows H5-1 .. H5-17 built). Contract re-check against
+`82533ed`: `GET /v1/tara/balances` (`page, limit ≤ 100, farmId*, typeId`; flat `TaraBalanceResponseDTO {typeId,
+typeName, unitId, partyId|null, partyName|null, balanceMilli}`, zero balances left out, by type name, the store first,
+then the parties by name; `BE:tara-read.repo.ts`) and `GET /v1/tara-moves` (`page, limit ≤ 100, farmId*, kind, typeId,
+from, to`, no `q`; `TaraMoveResponseDTO` with `docNo`, `isRetro`, money keys left out without the finance read; the
+farm's own moves and the transfers into it, newest first by `business_date, created_at, id`; `BE:tara-move.repo.ts`,
+`tara.converter.ts`) hold as section 2 wrote them; no `GET /v1/tara-moves/{id}` exists (the detail stays pending). Q546
+was re-decided b (2026-11-30): the search SENDS `q` (built, «Built: b» on Q546), not the draft's a.
+Tests `src/test/contractBW8h5.test.tsx` (29: H5-1 .. H5-17 plus the mock's own answers — DTO keys, backend order,
+money keys only for money roles, `limit` 101 refused — one live-run row and the drift end state). First run on the old
+code 22 of 28 red; the 6 that held were H5-2 (the sums the old mock already sent), H5-3 (amber), H5-5 («Bütün bağlar»
+owning farms), H5-12 (no receipt), H5-16 («Qaytarma»), H5-17 (Operator). After the red run three test inputs changed,
+no row intent: the text helper reads every whitespace (the money's no-break space), the H5-10 reset check accepts the
+cached unfiltered page, and H5-6 «a type at zero» follows deviation 2. Drift: removed #6 `GET /v1/tara/receipts` and
+#11 `GET /v1/tara/types/{id}/places` (both `route`: deleting them first made no existing test red, 82 / 82); re-tagged
+`pending` BR-55 #7 `GET /v1/tara/receipts/{id}`, #8 `GET /v1/tara/summary`, #9 `GET /v1/tara/transfers` (route); added
+`pending` `GET /v1/tara-moves` `q` (`query`, BR-55, Q546 b): removed for a check, the H5-13 search test went red on the
+guard's 422, restored. `grep -c "slice: 'BW8h'"` 9 → 4 (#21 .. #24, BW8h6).
+Code: `taraApi.balances` reads every page of `/tara/balances` (`typeId` for «harada»); `groupTaraPlaces` groups the
+rows by place in the order sent (the store `f:{farmId}`, a party by id; its `location` stays `p:{name}` for the receipt
+form until BW8h6); the place total, ages, batches, deposit and owning farms come from the row extras (BR-55
+`placeTotalMilli`, BR-52 `ageDays` / `isWarn` / `batchCount` / `batches` / `placeAgeDays` / `placeAgeTypeCount` /
+`placeIsWarn`, BR-50 `deposit`, BR-05 `farmId` / `sourceFarms`), «—» or nothing without them; the units of the
+balance, «harada», the inter-farm block and the journal follow `unitId` through the types read («əd», closing BW8h4
+deviation 1; the place total keeps the prototype's «ədəd» text, P:11562); the type filter lists the types read's
+types that have a row. The sums «Bizdə · Kənarda — N tərəfdə» come from the pending summary passed down by the view
+(a second summary observer refetched an errored read on mount and unmounted the block in a loop); a summary 404 reads
+«—» and the block renders; a transfers 404 hides the block; other failures keep their error box. The journal reads
+`/tara-moves` page by page (`useQueries`, 30 a page, a filter change keeps the page count, «Daha çox» reads only the
+next page), maps the enum to the app's kind keys (OPENING «İlkin qalıq», new key; `LEFT` is the mock's pending «qaldı»
+kind, BR-51), shows `docNo`, joins the type (the farm's types, else the receiving type of a transfer in, else the
+user's other farms' types — read only when a row needs them), the farms (session) and the party (BR-55 `partyName`,
+else the farm's parties incl. switched-off, read only when a row lacks the name), places by kind (P:11587); the
+counter's total is `meta.total` of `GET /v1/tara-moves?farmId=all&page=1&limit=1` (every receipt of the user's farms,
+P:11757; «—» without it); a refusal of `q` by name shows `materials.tara.journal.searchRefused` in place of the rows.
+The detail stays `GET /tara/receipts/{move id}`; its 404 shows the row with «Dəyər —», «Yazan —». Mock: `GET
+/v1/tara/balances` paged flat rows plus the extras; `GET /v1/tara-moves` paged DTO rows plus `partyName`, `ret`,
+`deposit` (money roles), `q` filter kept (pending); `/tara/receipts` list and `/tara/types/:id/places` deleted; summary
+gains the BR-55 totals; transfers answer `unitId` (and `typeId` on the out rows); the store keeps its shape (an
+`opening` flag marks the type's opening stock as OPENING).
+Flipped tests (same intent unless named): `materialsTaraBalance` I-1 (the backend's place order: Aaf, Bakı, Fermer by
+name instead of by quantity; H5-1), I-4 .. I-6 and I-11 (the unit short «əd»; I-11's order is the backend's, the same
+here); `materialsTaraJournal` I-1, I-14 .. I-17 («əd»), I-20 (the failed read stubs `/v1/tara-moves`), G-20
+(`taraApi.moves`); `materialsTaraInterfarm` B-1 .. B-11, R-1 («əd»); `materialsTaraDepositBw3b` (the open deposit from
+the flat rows' `deposit`); `registrySettingsRs4a` tara warning reader (flat party rows); `contractBW8h4` drift count
+(≤ 9). Full `npm run test` 3710 / 3710 (224 files); `npm run e2e` 42 / 42. Bundle app 685.0 → 686.2 / 690 KB, mock
+296.1 → 296.5 / 300 KB gzip (no raise). Code commit `37d82a4f`.
+Live run `scripts/parity/s3-bw/bw8h5-app.mjs` (out `bw8h5-app-1280.txt`, `-390.txt`), both widths: Quba inter-farm
+rows («Bim Şamaxı Bağı-dan köçürülüb 55 əd Qaytar»), the sums «Bizdə 684 · Kənarda 48 — 3 tərəfdə», the places (Quba
+684 ədəd · 3 növ, Aaf, Bakı «118 gündür kənarda · açıq depozit 90 ₼», Fermer), the type filter, the Bakı and Quba
+details, «harada» Plastik yeşik «cəmi 78 əd · 2 yer» and Köhnə səbət «0 əd · 1 yer»; the journal (counter «20 / 34
+qəbz», `kind=SHIP`, `typeId`, `from` / `to`, `q=Bakı` → 3 rows, `kind=OPENING` → «Filtrə uyğun …»), the TA-011 and
+TA-004 details; a «Göndərmə» 2 Plastik yeşik → Bakı written through the form (toast «TA-035 yazıldı»; then «Bizdə 682
+· Kənarda 50», Bakı 37, the journal «21 / 35» with TA-035 first), a reload, the finance «Yeni gəlir» tara lines, the
+warning days 200 in «Reyestr › Tənzimləmələr» (Bakı loses the amber), Şamaxı (TA-014 named «Taxta palet 1 əd»),
+«Bütün bağlar» (owning farms, «Daha çox» → `page=2`, 34 / 34), Operator (no deposit, no value, «20 / 20»), Viewer,
+Mühasib. 4xx: none (this slice has no intended refusal live); no console error; no overflow.
+Deviations: (1) the place order is the backend's (by type name, then the store, then parties by name; the prototype
+lists parties by quantity) — the app sorts nothing (H5-1); (2) «harada nə qədər» keeps the own store at 0 (P:11497,
+owner rule «frontend logic first») when the backend leaves the zero row out: in one farm whose store has any balance
+row, a missing store row is shown as 0 (the openapi says zero balances are left out; nothing is computed) — the
+draft said «rows as sent»; (3) the «harada» header total is the type row's BR-55 `totalMilli` (the same figure the
+draft placed in the summary); (4) the mock keeps the prototype's journal scope (a party receipt without an orchard
+side shows in every farm the user reads, P:11578-11579, gate G-19); the backend lists `farm_id = X OR to_farm_id = X`
+only; (5) the counter's total reads `farmId=all` (every farm of the user, P:11757), which the real backend may refuse
+(BR-05) → «—»; (6) the refusal of `q` by name and the 404 paths of summary / transfers / detail are tested in Vitest
+only (the live mock serves the pending routes); (7) the finance sale with tara lines was not written live (its tara
+type list was checked; `financeIncomeTaraFc2` / `financeTaraBw3a` green).
+Next sub-slice's first concern (BW8h6): every receipt kind moves to `/v1/tara-moves/{purchases,ships,returns,sales,
+losses,counts,transfers}`; the form's places are still `f:` / `p:{name}` strings from the pending preview and the
+balance «Qaytar» hands `p:{partyName}` — the per-kind bodies need `partyId` (the balance group already keys parties by
+id), and the form's fallback without the preview (Q545) reads holders from `GET /v1/tara/balances?typeId`.
 
 ### BW8h6 - tara receipts per kind, deposit, count (18 rows; drift #21 .. #24)
 
