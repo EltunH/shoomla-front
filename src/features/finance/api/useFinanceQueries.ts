@@ -1,4 +1,5 @@
 import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
+import { useCurrentUser } from '@/features/auth';
 import { EMPTY_SALE_FILTERS } from '../records';
 import { useMayaSeasons } from '../store/useMayaSeasonViewStore';
 import type {
@@ -11,6 +12,7 @@ import type {
   MayaFilters,
   MayaForecastRequest,
   BalanceFilters,
+  BalancePartyType,
   CashbookFilters,
   CashDirection,
   CashOperationPreviewRequest,
@@ -23,7 +25,7 @@ import type {
   SaleFilters,
   SaleSort,
 } from '../types';
-import { LONG_LIST_FIRST, financeApi, financeKeys } from './financeApi';
+import { LONG_LIST_FIRST, financeApi, financeKeys, pickBalances } from './financeApi';
 
 // `farmId` null = «Bütün bağlar» (AN-117).
 
@@ -175,18 +177,28 @@ export function useInterFarmQuery(farmId: string | null) {
   });
 }
 
-export function useBalancesTodayQuery(farmId: string | null) {
+/** «Bu gün» (owner Q557 a): payroll-today, the due credits and the salary months not booked. */
+export function useTodayQuery(farmId: string | null) {
   return useQuery({
-    queryKey: financeKeys.balancesToday(farmId),
-    queryFn: ({ signal }) => financeApi.balancesToday(farmId, signal),
+    queryKey: financeKeys.today(farmId),
+    queryFn: ({ signal }) => financeApi.today(farmId, signal),
   });
 }
 
+/** One side read once; the chips, the sort and the strip's first rows pick from it (Q555 a). */
 export function useBalancesQuery(farmId: string | null, filters: BalanceFilters) {
+  const { farms } = useCurrentUser();
   return useQuery({
-    queryKey: financeKeys.balances(farmId, filters),
-    queryFn: ({ signal }) => financeApi.balances(farmId, filters, signal),
-    placeholderData: keepPreviousData,
+    queryKey: financeKeys.balances(farmId, filters.side),
+    queryFn: ({ signal }) => financeApi.balances(farmId, filters.side, signal),
+    select: (rows) =>
+      pickBalances(
+        rows.map((row) => ({
+          ...row,
+          farmName: farms.find((farm) => farm.id === row.farmId)?.name ?? '',
+        })),
+        filters,
+      ),
   });
 }
 
@@ -203,9 +215,27 @@ export function usePartyBalanceQuery(
   partyId: string,
   { enabled = true }: { enabled?: boolean } = {},
 ) {
+  const { farms } = useCurrentUser();
   return useQuery({
     queryKey: financeKeys.partyBalance(farmId, partyId),
     queryFn: ({ signal }) => financeApi.partyBalance(farmId, partyId, signal),
+    select: (party) => ({
+      ...party,
+      farmName: farms.find((farm) => farm.id === party.farmId)?.name ?? '',
+    }),
+    enabled,
+  });
+}
+
+/** The open records a payment to this payee may pick (a party's debts, a crew's wages, an employee's salaries). */
+export function usePayeeItemsQuery(
+  payee: { farmId: string; partyType: BalancePartyType; partyId: string },
+  { enabled = true }: { enabled?: boolean } = {},
+) {
+  const { farmId, partyType, partyId } = payee;
+  return useQuery({
+    queryKey: financeKeys.payeeItems(farmId, partyType, partyId),
+    queryFn: ({ signal }) => financeApi.payeeItems(farmId, partyType, partyId, signal),
     enabled,
   });
 }

@@ -12,8 +12,9 @@ import { LateChip, PayButton } from './BalanceBits';
 const STRIP_LIMIT = 5;
 
 /**
- * «Veriləcəklər» (FINANCE_SPEC 2.2 item 3, P:1723-1773): what the farm owes, by party, biggest first, with «Ödə».
- * Rows, the total and the «+N tərəf · X» line are `GET /v1/balances?side=PAYABLE` (AN-104); shown only with debts.
+ * «Veriləcəklər» (FINANCE_SPEC 2.2 item 3, P:1723-1773): what the farm owes, by party, biggest first, with «Ödə»;
+ * shown only with debts. The rows are the payable side read once (BW8j2); the total and the «+N tərəf · X» line are not
+ * in the backend (owner Q555 a, BR-62): «—», and «hamısına bax» opens the full list when rows were left out.
  */
 export function PayablesStrip({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
@@ -41,8 +42,7 @@ export function PayablesStrip({ farmId }: { farmId: string | null }) {
         <div className="min-w-[220px] flex-1">
           <h2 className="text-input font-semibold text-ink">{t('finance.expenses.debtsTitle')}</h2>
           <p className="mt-0.5 text-badge text-subtle">
-            {t('finance.expenses.debtsSub', { scope })}{' '}
-            <b className="text-danger-strong tnum">{formatMoney(data.total)}</b>
+            {t('finance.expenses.debtsSub', { scope })} <b className="text-danger-strong tnum">—</b>
           </p>
         </div>
       </div>
@@ -57,23 +57,18 @@ export function PayablesStrip({ farmId }: { farmId: string | null }) {
             <PayButton look="strip" payee={payeeOf(row)} />
           </div>
         ))}
-        {data.rest && data.rest.count > 0 && (
+        {data.more && (
           <button
             type="button"
             onClick={() => setIsAllOpen(true)}
             className="inline-flex items-center gap-[7px] rounded-control border border-dashed border-danger-input bg-surface px-[14px] py-1.5 text-label font-bold text-danger-strong"
           >
             <List aria-hidden className="size-[13px]" />
-            {t('finance.expenses.debtsMore', {
-              count: data.rest.count,
-              amount: formatMoney(data.rest.amount),
-            })}
+            {t('finance.expenses.debtsMoreAll')}
           </button>
         )}
       </div>
-      {isAllOpen && (
-        <AllPayablesModal farmId={farmId} total={data.total} onClose={() => setIsAllOpen(false)} />
-      )}
+      {isAllOpen && <AllPayablesModal farmId={farmId} onClose={() => setIsAllOpen(false)} />}
     </section>
   );
 }
@@ -116,7 +111,7 @@ function DebtParts({
       <span
         className={`${size === 'strip' ? 'text-compact' : 'text-body'} font-bold text-danger-strong tnum`}
       >
-        {row.openCount > 1
+        {row.openCount !== null && row.openCount > 1
           ? t('finance.expenses.debtAmountCount', {
               amount: formatMoney(row.amount),
               count: row.openCount,
@@ -135,15 +130,7 @@ function DebtParts({
 }
 
 /** «Veriləcəklər — tam siyahı» (P:1748-1773): every payable party; the name search filters the returned rows. */
-function AllPayablesModal({
-  farmId,
-  total,
-  onClose,
-}: {
-  farmId: string | null;
-  total: number;
-  onClose: () => void;
-}) {
+function AllPayablesModal({ farmId, onClose }: { farmId: string | null; onClose: () => void }) {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const all = useBalancesQuery(farmId, { side: 'PAYABLE', sort: 'amount' });
@@ -163,7 +150,7 @@ function AllPayablesModal({
       description={
         <>
           {t('finance.expenses.allDebtsSub')}{' '}
-          <span className="font-bold text-danger-strong tnum">{formatMoney(total)}</span>
+          <span className="font-bold text-danger-strong tnum">—</span>
         </>
       }
     >

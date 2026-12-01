@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatMoney } from '@/shared/lib/format';
 import { ErrorState, ListSkeleton } from '@/shared/ui';
@@ -35,6 +36,13 @@ export function BalanceSections({
   // The cards wait for the summary; the sections load their own lists at the same time (no request waterfall).
   const summary = useBalanceSummaryQuery(farmId);
   const figures = summary.data;
+  // The summary is pending (BR-62): the backend's 404, or its 422 of the path read as `/balances/{partyId}` (D-j6),
+  // is no figure: the cards show «—» and stay clickable.
+  const isMissing =
+    summary.isError &&
+    isApiError(summary.error) &&
+    (summary.error.status === 404 || summary.error.status === 422);
+  const money = (value: number | undefined) => (value === undefined ? '—' : formatMoney(value));
 
   // A zero inter-farm card is compact and muted, still clickable (P:12688-12691, owner 07.10).
   const card = (
@@ -91,55 +99,57 @@ export function BalanceSections({
 
   return (
     <>
-      {summary.isError && (
+      {summary.isError && !isMissing && (
         <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
       )}
       {summary.isPending && <ListSkeleton rows={2} />}
-      {figures && (
+      {(figures || isMissing) && (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(185px,1fr))] gap-3">
           {card(
             'today',
             t('finance.balances.today'),
-            `${formatMoney(figures.today.payable)} / ${formatMoney(figures.today.receivable)}`,
+            `${money(figures?.today.payable)} / ${money(figures?.today.receivable)}`,
             'text-ink',
-            t('finance.balances.todaySub', {
-              out: figures.today.payableCount,
-              in: figures.today.receivableCount,
-            }),
+            figures
+              ? t('finance.balances.todaySub', {
+                  out: figures.today.payableCount,
+                  in: figures.today.receivableCount,
+                })
+              : undefined,
           )}
           {card(
             'receivable',
             t('finance.balances.receivableExternal'),
-            formatMoney(figures.receivableExternal),
+            money(figures?.receivableExternal),
             'text-info',
           )}
           {card(
             'receivableInterFarm',
             t('finance.balances.receivableInterFarm'),
-            formatMoney(figures.receivableInterFarm),
+            money(figures?.receivableInterFarm),
             'text-info',
             undefined,
-            figures.receivableInterFarm === 0,
+            figures?.receivableInterFarm === 0,
           )}
           {card(
             'payable',
             t('finance.balances.payableExternal'),
-            formatMoney(figures.payableExternal),
+            money(figures?.payableExternal),
             'text-danger',
           )}
           {card(
             'payableInterFarm',
             t('finance.balances.payableInterFarm'),
-            formatMoney(figures.payableInterFarm),
+            money(figures?.payableInterFarm),
             'text-danger',
             undefined,
-            figures.payableInterFarm === 0,
+            figures?.payableInterFarm === 0,
           )}
         </div>
       )}
       {section === 'today' && <TodaySection farmId={farmId} totals={figures?.today ?? null} />}
       {section === 'receivable' && (
-        <ReceivablesSection farmId={farmId} aging={figures?.receivableAging ?? []} />
+        <ReceivablesSection farmId={farmId} aging={figures?.receivableAging ?? null} />
       )}
       {section === 'payable' && <PayablesSection farmId={farmId} />}
       {(section === 'receivableInterFarm' || section === 'payableInterFarm') && (

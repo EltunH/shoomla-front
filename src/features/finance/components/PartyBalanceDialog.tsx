@@ -4,17 +4,22 @@ import { useTranslation } from 'react-i18next';
 import { formatDate, formatMoney, formatWeight } from '@/shared/lib/format';
 import { Button, ErrorState, ListSkeleton, Modal } from '@/shared/ui';
 import { usePartyBalanceQuery } from '../api/useFinanceQueries';
-import type { PartyBalance, PaymentPayee } from '../types';
+import type { PartyBalance, PayeeItem, PaymentPayee } from '../types';
 import { LateChip } from './BalanceBits';
 import { ExpenseDetailDialog } from './ExpenseDetailDialog';
 import { NisyeDetailDialog } from './NisyeDetailDialog';
 import { PaymentDialog } from './PaymentDialog';
 
-type OpenItem = Pick<PartyBalance['items'][number], 'id' | 'kind' | 'docNo' | 'description'>;
+type OpenItem = Pick<PayeeItem, 'id' | 'kind' | 'docNo' | 'description'>;
+
+/** A summary line the backend does not send yet (AN-104) is «—»; a zero one is left out like the prototype's. */
+const amountLine = (value: number | null) =>
+  value === null ? '—' : value > 0 ? formatMoney(value) : null;
 
 /**
  * «Alacaq — kənar tərəf» detail (F-B6, P:3370-3392, logic P:12795-12838): what the party's open receivable is made
- * of. Every line is the backend's (`GET /v1/balances/{partyId}`, AN-104). An open sale opens its nisyə detail, a
+ * of. Every line is the backend's (`GET /v1/balances/{partyId}`, BW8j2: the debts with what is open, the opening among
+ * them); sales total, payments in, the last movement and the advance block are pending extras, «—» without (AN-104). An open sale opens its nisyə detail, a
  * record or credit purchase its record detail (P:12828, audit M-1); the nisyə «Ödəniş al» pays that sale (M-3). A
  * party that is not a customer holding our advance gets the advance version (P:12802-12817, audit M-4, AN-147).
  */
@@ -80,7 +85,7 @@ export function PartyBalanceDialog({
     [t('finance.partyBalance.advance.left'), formatMoney(party.amount)],
     [
       t('finance.partyBalance.advance.lastMove'),
-      party.lastMovementDate ? formatDate(party.lastMovementDate) : null,
+      party.lastMovementDate ? formatDate(party.lastMovementDate) : '—',
     ],
   ];
   // The rows under the lines: open items, or the advance's covered records (booked amount, coverage).
@@ -97,19 +102,21 @@ export function PartyBalanceDialog({
         amount: record.amount,
         overdueDays: null,
       }))
-    : (data?.items ?? []).map((item) => ({
-        item,
-        businessDate: item.businessDate,
-        sub: [
-          item.description,
-          item.kind === 'SALE' ? item.docNo : null,
-          item.quantityGram ? formatWeight(item.quantityGram) : null,
-        ]
-          .filter(Boolean)
-          .join(' · '),
-        amount: item.remaining,
-        overdueDays: item.overdueDays,
-      }));
+    : (data?.items ?? [])
+        .filter((item) => item.kind !== 'OPENING')
+        .map((item) => ({
+          item,
+          businessDate: item.businessDate,
+          sub: [
+            item.description,
+            item.kind === 'SALE' ? item.docNo : null,
+            item.quantityGram ? formatWeight(item.quantityGram) : null,
+          ]
+            .filter(Boolean)
+            .join(' · '),
+          amount: item.remaining,
+          overdueDays: item.overdueDays,
+        }));
   const lines: [string, string | null][] =
     advance && data
       ? advanceLines(advance, data)
@@ -138,19 +145,16 @@ export function PartyBalanceDialog({
                     })
                 : null,
             ],
-            [
-              t('finance.partyBalance.sales'),
-              data.salesTotal > 0 ? formatMoney(data.salesTotal) : null,
-            ],
-            [
-              t('finance.partyBalance.paymentsIn'),
-              data.paymentsIn > 0 ? formatMoney(data.paymentsIn) : null,
-            ],
+            [t('finance.partyBalance.sales'), amountLine(data.salesTotal)],
+            [t('finance.partyBalance.paymentsIn'), amountLine(data.paymentsIn)],
             [
               t('finance.partyBalance.lastMove'),
-              data.lastMovementDate ? formatDate(data.lastMovementDate) : null,
+              data.lastMovementDate ? formatDate(data.lastMovementDate) : '—',
             ],
-            [t('finance.partyBalance.age'), t(`finance.balances.ages.${data.ageBucket}`)],
+            [
+              t('finance.partyBalance.age'),
+              data.ageBucket ? t(`finance.balances.ages.${data.ageBucket}`) : '—',
+            ],
             [t('finance.partyBalance.current'), formatMoney(data.amount)],
           ]
         : [];
@@ -175,6 +179,7 @@ export function PartyBalanceDialog({
                 direction: 'IN',
                 open: sale.remaining,
                 target: sale.id,
+                targetKind: 'EVENT',
                 targetDocNo: sale.docNo ?? undefined,
               });
             }}
@@ -244,7 +249,7 @@ export function PartyBalanceDialog({
                 {t(
                   advance
                     ? 'finance.partyBalance.advance.header'
-                    : data.items.every((item) => item.kind === 'SALE')
+                    : rows.every((row) => row.item.kind === 'SALE')
                       ? 'finance.partyBalance.openSales'
                       : 'finance.partyBalance.openRecords',
                 )}
@@ -295,4 +300,4 @@ export function PartyBalanceDialog({
   );
 }
 
-const OPENS: OpenItem['kind'][] = ['SALE', 'EVENT', 'PURCHASE'];
+const OPENS: OpenItem['kind'][] = ['SALE', 'EVENT'];

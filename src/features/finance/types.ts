@@ -2,9 +2,7 @@ import type { z } from 'zod';
 import type { ApiBody, ApiSchemas } from '@/shared/api';
 import type {
   ageBucketSchema,
-  balanceListSchema,
   balancePartyTypeSchema,
-  balancesTodaySchema,
   balanceSummarySchema,
   cashBalanceSchema,
   cashPersonSchema,
@@ -33,7 +31,6 @@ import type {
   writeOffJournalSchema,
   writeOffPreviewSchema,
   manualWriteOffCategorySchema,
-  partyBalanceSchema,
   paymentDirectionSchema,
   paymentFormSchema,
   paymentPreviewSchema,
@@ -56,6 +53,7 @@ import type {
   saleRowSchema,
   financeCategorySchema,
   salaryMonthSchema,
+  BalanceRow,
 } from './schemas';
 
 export type CashBalance = z.infer<typeof cashBalanceSchema>;
@@ -67,23 +65,30 @@ export type CashbookFilters = { q: string; kind: CashbookKind | null };
 export type AgeBucket = z.infer<typeof ageBucketSchema>;
 export type BalancePartyType = z.infer<typeof balancePartyTypeSchema>;
 export type BalanceSummary = z.infer<typeof balanceSummarySchema>;
-export type BalanceList = z.infer<typeof balanceListSchema>;
-export type BalanceRow = BalanceList['items'][number];
-export type BalancesToday = z.infer<typeof balancesTodaySchema>;
-export type DueRow = BalancesToday['payables'][number];
-export type PartyBalance = z.infer<typeof partyBalanceSchema>;
+export type {
+  Aging,
+  BalanceRow,
+  OpenCredit,
+  PartyBalance,
+  PayeeItem,
+  PayrollToday,
+  SalaryPending,
+} from './schemas';
 
-/** Filters of `GET /v1/balances` (AN-104). */
+/**
+ * What the balance lists ask for. Only `side` reaches `GET /v1/balances`; the type and age chips and the sort run over
+ * the rows read (owner Q555 a: picking rows is not a figure), the first `limit` rows for the Veriləcəklər strip.
+ */
 export type BalanceFilters = {
   side: 'RECEIVABLE' | 'PAYABLE';
   bucket?: AgeBucket | null;
   type?: BalancePartyType | null;
   sort?: 'amount' | 'date';
-  /** The first N parties; the rest come as `rest` (AN-104). */
   limit?: number;
-  from?: string;
-  to?: string;
 };
+
+/** A balance list: its rows; `more` when `limit` left rows out (their count and sum are «—», BR-62). */
+export type BalanceList = { items: BalanceRow[]; types: BalancePartyType[]; more: boolean };
 
 export type PaymentDirection = z.infer<typeof paymentDirectionSchema>;
 export type PaymentPreview = z.infer<typeof paymentPreviewSchema>;
@@ -101,6 +106,8 @@ export type PaymentPayee = {
   open: number;
   /** A record the payment closes first (a Məsrəf row's «Ödə», P:9012); the modal opens with it picked. */
   target?: string;
+  /** An opening goes as `{openingId}`, every other record as `{eventId}` (openapi `PaymentTargetRequestDTO`). */
+  targetKind?: 'OPENING' | 'EVENT';
   /** The target's number: the head names it until a pick changes the picks (P:3265, P:16024). */
   targetDocNo?: string;
 };
@@ -117,17 +124,18 @@ export type PaymentPreviewRequest = {
   recordId?: string;
 };
 
-/** `POST /v1/payments` (party) or `/payments/wages` (category, `direction` implied OUT) body (AC-4, AC-7). */
-export type PaymentRequest = {
-  farmId: string;
-  amount: number;
-  businessDate: string;
-  targets: string[];
-  assignedById?: string;
-  executedById: string;
-  note?: string;
-  clientUuid: string;
-} & ({ partyId: string; direction: PaymentDirection } | { categoryId: string });
+/**
+ * A payment body (BW8j2): a party on `POST /v1/payments`, a crew by its day-labour category on `/payments/wages`
+ * (`categoryId` pending BR-78, owner Q556 re-decided b; `eventIds` when records are picked), a monthly employee on
+ * `/payments/employees`.
+ */
+export type PaymentRequest =
+  | ApiBody<'/v1/payments', 'post'>
+  | (Omit<ApiBody<'/v1/payments/wages', 'post'>, 'eventIds'> & {
+      eventIds?: string[];
+      categoryId: string;
+    })
+  | ApiBody<'/v1/payments/employees', 'post'>;
 
 export type CashOperationKind = z.infer<typeof cashOperationKindSchema>;
 export type CashOperationPreview = z.infer<typeof cashOperationPreviewSchema>;

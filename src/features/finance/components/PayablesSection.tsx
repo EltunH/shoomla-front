@@ -1,6 +1,5 @@
 import { ArrowUpRight, CalendarClock } from 'lucide-react';
 import { useState } from 'react';
-import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
@@ -16,9 +15,10 @@ const DATE_INPUT =
 const SEPARATOR = <span aria-hidden className="mx-0.5 h-[18px] w-px bg-border" />;
 
 /**
- * «Verəcək — kənar tərəflər» (FINANCE_SPEC 2.3 item 4, P:2091-2118, logic P:9088-9103): suppliers and worker crews we
- * owe. Type, sort and the date range go to the backend (AN-104); the range sum is the backend's and leaves the list
- * (party balances) as it is.
+ * «Verəcək — kənar tərəflər» (FINANCE_SPEC 2.3 item 4, P:2091-2118, logic P:9088-9103): suppliers, monthly employees
+ * and crews we owe (`/balances?side=PAYABLE`, `/balances/employees`, the pending crew read BR-78). The type chips and
+ * the sort pick from the rows read (owner Q555 a); the section total and the date range's sum are not in the backend
+ * (BR-62): «—».
  */
 export function PayablesSection({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
@@ -26,16 +26,7 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
   const [sort, setSort] = useState<'amount' | 'date'>('amount');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
-  // A date input fires on every partial year (0002, 0020, …): ask once the typing stops.
-  const debouncedFrom = useDebouncedValue(from, 300);
-  const debouncedTo = useDebouncedValue(to, 300);
-  const list = useBalancesQuery(farmId, {
-    side: 'PAYABLE',
-    type,
-    sort,
-    from: debouncedFrom,
-    to: debouncedTo,
-  });
+  const list = useBalancesQuery(farmId, { side: 'PAYABLE', type, sort });
   const data = list.data;
 
   return (
@@ -50,9 +41,7 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
         </h3>
         <div className="flex items-center gap-[10px]">
           <OpeningBalanceButton direction="PAYABLE" />
-          <span className="text-input font-bold text-danger tnum">
-            {data ? formatMoney(data.total) : ''}
-          </span>
+          <span className="text-input font-bold text-danger tnum">{data ? '—' : ''}</span>
         </div>
       </header>
       <div className="flex flex-wrap items-center gap-[6px] border-b border-divider px-[18px] py-[10px]">
@@ -120,20 +109,12 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
           </button>
         )}
       </div>
-      {data?.range && (
-        <div
-          className={cn(
-            'flex flex-wrap items-center gap-2 border-b border-divider bg-warning-tint px-[18px] py-[9px]',
-            (list.isPlaceholderData || debouncedFrom !== from || debouncedTo !== to) &&
-              'opacity-60',
-          )}
-        >
+      {(from || to) && (
+        <div className="flex flex-wrap items-center gap-2 border-b border-divider bg-warning-tint px-[18px] py-[9px]">
           <CalendarClock aria-hidden className="size-[14px] flex-none text-warning" />
+          {/* The range's sum and count are not in the backend (Q555 a, BR-62). */}
           <span className="text-compact font-bold text-warning-strong tnum">
-            {t('finance.balances.rangeSum', {
-              amount: formatMoney(data.range.amount),
-              count: data.range.count,
-            })}
+            {t('finance.balances.rangeUnknown')}
           </span>
           <span className="text-[11px] text-warning">{t('finance.balances.rangeNote')}</span>
         </div>

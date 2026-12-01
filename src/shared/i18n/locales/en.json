@@ -3988,11 +3988,13 @@
       "scheduleHint": "Worker pay schedule: Registry → Day-wage categories → edit the category → «Pay schedule».",
       "late": "{{count}} days late",
       "dueToday": "today",
+      "dueOn": "due {{date}}",
       "records": "{{count}} records",
       "nisyeRecords": "{{count}} credit records",
       "partyOwes": "total debt {{amount}}",
       "partyDue": "total receivable {{amount}}",
       "scheduleOf": "schedule: {{schedule}}",
+      "generalSchedule": "General pay schedule",
       "periods": {
         "WEEKLY": "weekly",
         "BIWEEKLY": "every 2 weeks",
@@ -4031,7 +4033,7 @@
       "from": "From this date",
       "to": "To this date",
       "clearRange": "clear",
-      "rangeSum": "Due in this range: {{amount}} · {{count}} open records",
+      "rangeUnknown": "Payable in this range: — (the backend does not give this sum yet)",
       "rangeNote": "— date: expected payment, else the record date; the list below (party balances) does not change",
       "payableEmpty": "No open payables on the selected farm.",
       "payLate": "payment {{count}} days late",
@@ -4306,10 +4308,10 @@
       },
       "itemKinds": {
         "SALE": "Sale",
+        "OPENING": "Opening balance",
         "EVENT": "Expense",
-        "PURCHASE": "Stock purchase",
         "WAGE": "Labour",
-        "ADVANCE": "Advance"
+        "SALARY": "Salary"
       },
       "overpay": {
         "out": "You owe this party {{open}} — you are entering {{amount}}. The extra {{over}} goes to the party's balance as an advance (the party will owe you). Go on if you are sure.",
@@ -4337,6 +4339,7 @@
         "futureDate": "The payment date cannot be in the future.",
         "target": "A picked record is no longer open — the list is refreshed, pick again.",
         "overWage": "A manager cannot pay more than the wage debt — lower the amount.",
+        "overEmployee": "A manager cannot pay an employee more than is owed — only the owner or the accountant gives an advance. Lower the amount.",
         "overdraftSaved": "The cash balance changed meanwhile — the payment is over it."
       }
     },
@@ -4351,6 +4354,7 @@
       "spent": "This payment's cash is already spent: the {{farm}} cash box holds {{balance}}, the payment is {{amount}} — voiding would take the cash box below zero. Bring money with an inter-farm transfer first, then void.",
       "confirm": "Void",
       "done": "{{docNo}} voided",
+      "payeeGone": "This payment's party was deleted — the payment cannot be voided.",
       "button": "Void payment {{docNo}}",
       "buttonTitle": "Void the payment",
       "metaOp": "{{docNo}} · Cash box · {{amount}}",
@@ -4438,7 +4442,7 @@
       "debtsSub": "Unpaid debts (live balance by party, {{scope}}) — total",
       "allFarmsLower": "all farms",
       "debtAmountCount": "{{amount}} · {{count}} records",
-      "debtsMore": "+{{count}} parties · {{amount}} — see all",
+      "debtsMoreAll": "+ other parties — see all",
       "allDebtsTitle": "To pay — full list",
       "allDebtsSub": "Unpaid debts (live balance by party) — total",
       "allDebtsSearch": "Search by party name...",

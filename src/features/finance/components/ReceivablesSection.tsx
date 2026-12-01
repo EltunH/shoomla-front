@@ -34,20 +34,36 @@ const CHIP =
 
 type ReceivablesSectionProps = {
   farmId: string | null;
-  /** Bucket figures from the backend summary (AN-104); empty while it loads. */
-  aging: BalanceSummary['receivableAging'];
+  /** Bucket figures from the pending summary (BR-62, AN-104); null while it loads or when it is missing. */
+  aging: BalanceSummary['receivableAging'] | null;
+};
+
+const BUCKETS: readonly AgeBucket[] = ['AGE_0_30', 'AGE_31_60', 'AGE_61_90', 'AGE_OVER_90'];
+const AGING_OF: Record<AgeBucket, 'age0To30' | 'age31To60' | 'age61To90' | 'ageOver90'> = {
+  AGE_0_30: 'age0To30',
+  AGE_31_60: 'age31To60',
+  AGE_61_90: 'age61To90',
+  AGE_OVER_90: 'ageOver90',
 };
 
 /**
  * «Alacaq — kənar tərəflər» (FINANCE_SPEC 2.3 item 3, P:2071-2090): parties that owe us, with clickable aging chips
- * (D-20). Rows, buckets and totals come from `GET /v1/balances?side=RECEIVABLE` and the summary.
+ * (D-20). Rows from `GET /v1/balances?side=RECEIVABLE` (+ employees holding an advance); a chip keeps the rows with
+ * something open at that age (`aging`, owner Q555 a). The chip sums are the pending summary's, the total «—» (BR-62).
  */
 export function ReceivablesSection({ farmId, aging }: ReceivablesSectionProps) {
   const { t } = useTranslation();
   const [bucket, setBucket] = useState<AgeBucket | null>(null);
   const [detail, setDetail] = useState<BalanceRow | null>(null);
   const list = useBalancesQuery(farmId, { side: 'RECEIVABLE', bucket });
-  const shown = aging.filter((item) => item.amount > 0);
+  // The same read unfiltered (one request): the chips stay while one is picked.
+  const every = useBalancesQuery(farmId, { side: 'RECEIVABLE' });
+  // Without the summary: the ages the rows have open, their sums «—».
+  const shown: { bucket: AgeBucket; amount: number | null }[] = aging
+    ? aging.filter((item) => item.amount > 0)
+    : BUCKETS.filter((item) =>
+        every.data?.items.some((row) => (row.aging?.[AGING_OF[item]] ?? 0) > 0),
+      ).map((item) => ({ bucket: item, amount: null }));
 
   return (
     <section className={SECTION_CARD}>
@@ -62,10 +78,8 @@ export function ReceivablesSection({ farmId, aging }: ReceivablesSectionProps) {
           </h3>
           <div className="flex items-center gap-[10px]">
             <OpeningBalanceButton direction="RECEIVABLE" />
-            {/* The backend total of the shown parties: with an age chip picked, of that age (P:9136). */}
-            <span className="text-input font-bold text-brand-700 tnum">
-              {list.data ? formatMoney(list.data.total) : ''}
-            </span>
+            {/* The total of the shown parties is not in `/v1/balances` (Q555 a, BR-62): «—». */}
+            <span className="text-input font-bold text-brand-700 tnum">{list.data ? '—' : ''}</span>
           </div>
         </div>
         {shown.length > 0 && (
@@ -94,7 +108,7 @@ export function ReceivablesSection({ farmId, aging }: ReceivablesSectionProps) {
               >
                 {t('finance.balances.ageChip', {
                   age: t(`finance.balances.ages.${item.bucket}`),
-                  amount: formatMoney(item.amount),
+                  amount: item.amount === null ? '—' : formatMoney(item.amount),
                 })}
               </button>
             ))}
@@ -136,7 +150,7 @@ export function ReceivablesSection({ farmId, aging }: ReceivablesSectionProps) {
                 {farmId === null && `${row.farmName} · `}
                 {t('finance.balances.lastMove', {
                   date: row.lastMovementDate ? formatDate(row.lastMovementDate) : '—',
-                  age: t(`finance.balances.ages.${row.ageBucket}`),
+                  age: row.ageBucket ? t(`finance.balances.ages.${row.ageBucket}`) : '—',
                 })}
               </span>
             </button>

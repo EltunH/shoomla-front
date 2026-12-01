@@ -19,6 +19,8 @@ import type { CashbookRow } from '../types';
 /** The void reason: 3 .. 200 letters (`fcReason`, P:16069; openapi `VoidFinanceRequestDTO.reason`, owner Q572 a). */
 const MIN_REASON = 3;
 const MAX_REASON = 200;
+/** The backend's rule for a payment whose party was deleted (owner §38, openapi `POST /v1/payments/{id}/cancel`). */
+const PAYEE_GONE = '3.9.5-payee';
 
 /**
  * F7 «Maliyyə qeydini ləğv et?» for a cashbook row (FINANCE_SPEC 3.6, P:3906-3925, logic P:16069-16110): an `ÖD-`
@@ -90,7 +92,12 @@ export function VoidMovementDialog({
             setIsOutOfScope(true);
             return;
           }
-          toast.error(writeErrorText(error));
+          // A deleted party's payment is not voided (owner §38): 422 `3.9.5-payee`.
+          toast.error(
+            isApiError(error) && error.rule === PAYEE_GONE
+              ? t('finance.voidPayment.payeeGone')
+              : writeErrorText(error),
+          );
           // A second void (409 STALE_UPDATE) has nothing left to do here.
           if (isApiError(error) && error.code === 'STALE_UPDATE') onClose();
         },

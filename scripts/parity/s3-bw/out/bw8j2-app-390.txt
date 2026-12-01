@@ -1,0 +1,107 @@
+== width 390 ==
+-- J2-7 the section cards, J2-6 «Bu gün»
+cards: ["Bu gün 885 ₼ / 1 300 ₼ verəcəyik 4 · alacağıq 1","Alacaq — kənar 20 100 ₼","Alacaq — bağlararası 1 000 ₼","Verəcək — kənar 8 825 ₼","Verəcək — bağlararası 0 ₼"]
+pay today: "Verəcəyik — bu gün 885 ₼ Ödəniş günü bu gün olan və ya keçmiş açıq borclar: işçi/briqada (kateqoriyanın qrafiki ilə) və təchizatçı. Oktyabr 2026 maaşları · 2 işçi Maaş · təsdiq gözləyir ödəniş günü 01.11.2026 · hesaba düşməyib — əvvəl təsdiq 1 600 ₼ Təsdiqlə Noyabr 2026 maaşları · 2 işçi Maaş · təsdiq gözləyir ödəniş günü 01.12.2026 · hesaba düşməyib — əvvəl təsdiq 1 600 ₼ Təsdiqlə Ümumi ödəniş qrafiki İşçi / briqada gecikib 60 gün 9 qeyd 535 ₼ Qonaqkənddən İşçi / briqada gecikib 37 gün 2 qeyd 100 ₼ Ödə"
+collect today: "Alacağıq — bu gün 1 300 ₼ Ödəniş tarixi bu gün olan və ya keçmiş açıq nisyə qeydləri. Aaf Meyvə MMC Müştəri gecikib 11 gün GS-002 1 300 ₼ Ödəniş al"
+today calls: []
+today bad: []
+today toasts: []
+today overflow: false
+-- J2-1, J2-2, J2-5 Alacaq: rows, the age chip «90+», the party detail
+receivables: "Alacaq — kənar tərəflər — müştəri balansları + nisyə, bizə borcludurlar + İlkin qalıq — 90+ gün: 20 100 ₼ — çipə klik: yaşa görə süz Bakı Marketləri ASC son hərəkət 02.10.2026 · 90+ gün 12 100 ₼ Ödəniş al Aaf Meyvə MMC nisyə gecikib 11 gün son hərəkət 26.09.2026 · 90+ gün 8 000 ₼ Ödəniş al"
+receivables 90+: "Alacaq — kənar tərəflər — müştəri balansları + nisyə, bizə borcludurlar + İlkin qalıq — Hamısı × 90+ gün: 20 100 ₼ — çipə klik: yaşa görə süz Bakı Marketləri ASC son hərəkət 02.10.2026 · 90+ gün 12 100 ₼ Ödəniş al Aaf Meyvə MMC nisyə gecikib 11 gün son hərəkət 26.09.2026 · 90+ gün 8 000 ₼ Ödəniş al"
+party detail: "Aaf Meyvə MMC Alacaq — bizə borclu tərəf · açıq qalığın tərkibi 8 000 ₼ cari borc Müştəri Aaf Meyvə MMC Bağ / kassa Quba Bağı kassası Əvvəlki (açılış) qalıq 6 700 ₼ ödənilməmiş · cəmi 6 700 ₼ Nisyə satışlar — cəmi 1 500 ₼ Alınmış ödənişlər 200 ₼ Son hərəkət (satış və ya ödəniş) 26.09.2026 Yaş 90+ gün CARİ borc — açıq qalıq 8 000 ₼ AÇIQ SATIŞLAR — ÖDƏNİLMƏMİŞ GS-002 · 25.09.2026 gecikib 11 gün Alma — Golden · GS-002 · 2 t 1 300 ₼ Açıq qalıq — son satışların ÖDƏNİLMƏMİŞ hissəsidir. Əvvəlki (açılış) qalıq varsa yuxarıda ayrıca göstərilir — çoxdan ödənibsə «tam ödənilib ✓». Hər açıq satışa klik → tam detal; jurnalda axtarmağa ehtiyac yoxdur. Bağla"
+receivables calls: ["GET /v1/balances ?farmId,limit,page,side side=RECEIVABLE","GET /v1/balances/employees ?farmId,limit,page","GET /v1/balances/wages/categories ?farmId","GET /v1/balances/pty-c-02 ?farmId"]
+receivables bad: []
+receivables toasts: []
+receivables overflow: false
+-- J2-3 Verəcək: rows, type «Təchizatçı», sort «tarix», a date range
+payables: "Verəcək — kənar tərəflər — təchizatçı və işçi/briqada, biz borcluyuq + İlkin qalıq — Hamısı Təchizatçı İşçi / briqada Məbləğ ↓ Tarix ↓ — AgroKimya MMC ödəniş gecikib 16 gün Təchizatçı son ödəniş 06.10.2026 6 390 ₼ Ödə Box Pak MMC Təchizatçı son ödəniş 15.09.2026 1 200 ₼ Ödə Yara Azerbaijan Təchizatçı son ödəniş 15.09.2026 600 ₼ Ödə Həmyəlidən gələnlər ödəniş gecikib 60 gün İşçi / briqada həftəlik · növbəti 04.12.2026 Tezliklə son ödəniş 25.10.2026 465 ₼ Ödə Qonaqkənddən ödəniş gecikib 37 gün İşçi / briqada həftəlik · növbəti 08.12.2026 Tezliklə son ödəniş 19.10.2026 100 ₼ Ödə Alətli işçi ödəniş gecikib 39 gün İşçi / briqada həftəlik · növbəti 04.12.2026 Tezliklə son ödəniş 21.10.2026 70 ₼ Ödə"
+payables suppliers: "Verəcək — kənar tərəflər — təchizatçı və işçi/briqada, biz borcluyuq + İlkin qalıq — Hamısı Təchizatçı İşçi / briqada Məbləğ ↓ Tarix ↓ — AgroKimya MMC ödəniş gecikib 16 gün Təchizatçı son ödəniş 06.10.2026 6 390 ₼ Ödə Box Pak MMC Təchizatçı son ödəniş 15.09.2026 1 200 ₼ Ödə Yara Azerbaijan Təchizatçı son ödəniş 15.09.2026 600 ₼ Ödə"
+payables range: "Verəcək — kənar tərəflər — təchizatçı və işçi/briqada, biz borcluyuq + İlkin qalıq — Hamısı Təchizatçı İşçi / briqada Məbləğ ↓ Tarix ↓ — təmizlə Bu aralıqda veriləcək: — (bu cəmi backend hələ vermir) — tarix: gözlənilən ödəniş, yoxdursa yaranma; aşağıdakı siyahı (tərəf balansları) dəyişmir Həmyəlidən gələnlər ödəniş gecikib 60 gün İşçi / briqada həftəlik · növbəti 04.12.2026 Tezliklə son ödəniş 25"
+payables calls: ["GET /v1/balances ?farmId,limit,page,side side=PAYABLE","GET /v1/balances/employees ?farmId,limit,page","GET /v1/balances/wages/categories ?farmId"]
+payables bad: []
+payables toasts: []
+payables overflow: false
+-- J2-9, J2-17 pay AgroKimya MMC 1 ₼, two records picked, payer prefilled
+supplier dialog: "Ödə — AgroKimya MMC Qalıq borcunuz: 6 390 ₼ — qismən ödəniş mümkündür; ödəniş tərəfin köhnə borcundan başlayaraq bağlanır. BU BORC HANSI QEYDLƏRDƏN İBARƏTDİR — AÇIQ QALIQLAR — 01.01.2026 Açılış qalığı 6 140 ₼ Seç MA-002 05.10.2026 Anbar alışı · Topaz 100 EC 250 ₼ Seç «Seç» ilə bir və ya bir neçə qeydi işarələ — məbləğ qalıqların cəmi ilə dolur və ödəniş MƏHZ onlara bağlanır; seçmədən ümumi məbləğ yazsan köhnədən-yeniyə (FIFO) bölünür. Məbləğ (₼) * Kassa — aktiv bağa bağlıdır Quba Bağı · qalıq 13 440 ₼ Ödənişi tapşıran * Ödəyən * × Sistemə yazan: Elçin Şəfa (profildən — iz). Ödənişi tapşıran qeydin tapşırıq verənindən fərqli ola bilər (öhdəlik təsdiqi ≠ ödəniş təsdiqi). Tarix * Qeyd İmtina Ödənişi qeyd et"
+supplier payer prefill: "Elçin Şəfa"
+supplier save enabled: true
+supplier dialog overflow: false
+supplier dialog open: 0
+supplier calls: ["GET /v1/employees ?farmId,limit,page","GET /v1/balances/pty-s-01 ?farmId","GET /v1/employees ?active,cashDirection,farmId,limit,page","GET /v1/users/cash-persons ?direction,farmId,limit,page","POST /v1/payments/preview body {amount,direction,farmId,partyId,targets} targets=[]","POST /v1/payments/preview body {amount,direction,farmId,partyId,targets} targets=[\"op-pty-s-01-f1\"]","POST /v1/payments/preview body {amount,direction,farmId,partyId,targets} targets=[\"op-pty-s-01-f1\",\"pu-bt-5\"]","POST /v1/payments body {amount,assignedById,businessDate,clientUuid,direction,farmId,paidById,partyId,targets} targets=[{\"openingId\":\"op-pty-s-01-f1\"},{\"eventId\":\"pu-bt-5\"}]","GET /v1/accounts/cash ?","GET /v1/balances/summary ?farmId","GET /v1/accounts/cashbook ?farmId,limit,page","GET /v1/balances ?farmId,limit,page,side side=PAYABLE","GET /v1/balances/employees ?farmId,limit,page","GET /v1/balances/wages/categories ?farmId"]
+supplier bad: []
+supplier toasts: ["✓ ÖD-005 — ödəniş qeyd olundu ×"]
+supplier overflow: false
+-- J2-4, J2-11 pay the crew «Həmyəlidən gələnlər» 1 ₼
+crew dialog: "Ödə — Həmyəlidən gələnlər Qalıq borcunuz: 465 ₼ — qismən ödəniş mümkündür; ödəniş tərəfin köhnə borcundan başlayaraq bağlanır. BU BORC HANSI QEYDLƏRDƏN İBARƏTDİR — AÇIQ QALIQLAR MS-021 01.10.2026 Əmək · Avto — Sİ-001 Budama (Şaftalı bağı · 1-ci kvartal) 50 ₼ Seç MS-022 02.10.2026 Əmək · Avto — Sİ-002 Budama (Şaftalı bağı · 1-ci kvartal) 50 ₼ Seç MS-023 03.10.2026 Əmək · Avto — Sİ-003 Budama (Şaftalı bağı · 1-ci kvartal) 50 ₼ Seç MS-024 05.10.2026 Əmək · Avto — Sİ-004 Budama (Şaftalı bağı · 1-ci kvartal) 50 ₼ Seç MS-025 06.10.2026 Əmək · Avto — Sİ-005 Budama (Şaftalı bağı · 1-ci kvartal) 50 ₼ Seç MS-047 23.10.2026 Əmək · Avto — Sİ-027 Məhsul yığımı (Alma bağı · 3-cü kvartal) 80 ₼ Seç MS-029 25.10.2026 Əmək · Avto — Sİ-009 Budama (Alma bağı · 1-ci kvartal) 67,50 ₼ Seç MS-030 25.10.2026 Əmək · Avto — Sİ-010 Budama (Alma bağı · 3-cü kvartal) 67,50 ₼ Seç «Seç» ilə bir və ya bir neçə qeydi işa"
+crew payer prefill: "Elçin Şəfa"
+crew save enabled: true
+crew dialog overflow: false
+crew dialog open: 0
+crew calls: ["GET /v1/balances/wages ?farmId,limit,page","POST /v1/payments/preview body {amount,categoryId,direction,farmId,targets} targets=[]","POST /v1/payments/wages body {amount,assignedById,businessDate,categoryId,clientUuid,farmId,paidById}","GET /v1/accounts/cash ?","GET /v1/balances/summary ?farmId","GET /v1/accounts/cashbook ?farmId,limit,page","GET /v1/balances ?farmId,limit,page,side side=PAYABLE","GET /v1/balances/employees ?farmId,limit,page","GET /v1/balances/wages/categories ?farmId","GET /v1/employees ?active,cashDirection,farmId,limit,page","GET /v1/users/cash-persons ?direction,farmId,limit,page"]
+crew bad: []
+crew toasts: ["✓ ÖD-006 — ödəniş qeyd olundu ×"]
+crew overflow: false
+-- J2-12 pay an owed monthly employee 1 ₼ (when Verəcək lists one)
+employee chip: 0
+employee calls: []
+employee bad: []
+employee toasts: ["✓ ÖD-006 — ödəniş qeyd olundu ×"]
+employee overflow: false
+-- J2-10 Aaf Meyvə MMC pays 1 ₼, received by Elşən Quliyev
+customer dialog: "Ödəniş al — Aaf Meyvə MMC Qalıq borc: 8 000 ₼ — qismən ödəniş mümkündür. Müştəri ödənişi əvvəlcə ən köhnə nisyəni bağlayır, artığı balansa gedir. Məbləğ (₼) * Kassa — aktiv bağa bağlıdır Quba Bağı · qalıq 13 438 ₼ Qəbul edən * Sistemə yazan: Elçin Şəfa (profildən — iz). Ödənişi tapşıran qeydin tapşırıq verənindən fərqli ola bilər (öhdəlik təsdiqi ≠ ödəniş təsdiqi). Tarix * Qeyd İmtina Ödənişi qeyd et"
+customer save enabled: true
+customer dialog overflow: false
+customer dialog open: 0
+customer calls: ["GET /v1/balances ?farmId,limit,page,side side=RECEIVABLE","GET /v1/balances/employees ?farmId,limit,page","GET /v1/balances/wages/categories ?farmId","GET /v1/employees ?active,cashDirection,farmId,limit,page","GET /v1/users/cash-persons ?direction,farmId,limit,page","POST /v1/payments/preview body {amount,direction,farmId,partyId,targets} targets=[]","POST /v1/payments body {amount,businessDate,clientUuid,direction,farmId,partyId,receivedById}","GET /v1/accounts/cash ?","GET /v1/balances/summary ?farmId","GET /v1/accounts/cashbook ?farmId,limit,page"]
+customer bad: []
+customer toasts: ["✓ ÖD-007 — ödəniş qeyd olundu ×"]
+customer overflow: false
+-- J2-14, J2-15 the cashbook after the payments; void the last ÖD
+cashbook first rows: ["01.12.2026 Ödəniş alındı — Aaf Meyvə MMC · Elşən Quliyev · ÖD-007 Quba Bağı +1 ₼","01.12.2026 Borc ödənildi — Həmyəlidən gələnlər · Elşən Quliyev · Elçin Şəfa · ÖD-006 Quba Bağı −1 ₼","01.12.2026 Borc ödənildi — AgroKimya MMC · Elşən Quliyev · Elçin Şəfa · ÖD-005 Quba Bağı −1 ₼","08.10.2026 Satış — Fermer Kooperativi · Alma · GS-007 Quba Bağı +450 ₼","07.10.2026 Borc ödənildi — AgroKimya MMC · Elşən Quliyev · ÖD-004 LƏĞV · Səhv yazılıb · 5 ₼ Quba Bağı"]
+void button: "ÖD-007 ödənişini ləğv et"
+cards after: ["Bu gün 884 ₼ / 1 300 ₼ verəcəyik 4 · alacağıq 1","Alacaq — kənar 20 100 ₼","Alacaq — bağlararası 1 000 ₼","Verəcək — kənar 8 823 ₼","Verəcək — bağlararası 0 ₼"]
+void calls: ["POST /v1/payments/:id/cancel body {farmId,reason}","GET /v1/accounts/cash ?","GET /v1/balances/summary ?farmId","GET /v1/accounts/cashbook ?farmId,limit,page","GET /v1/balances ?farmId,limit,page,side side=RECEIVABLE","GET /v1/balances/employees ?farmId,limit,page","GET /v1/balances/wages/categories ?farmId"]
+void bad: []
+void toasts: ["✓ ÖD-007 — ödəniş qeyd olundu ×","✓ ÖD-007 ləğv olundu ×"]
+void overflow: false
+-- readers: the Məsrəf «Veriləcəklər» strip
+strip: "Veriləcəklər Ödənilməmiş borclar (tərəf üzrə canlı balans, Quba Bağı) — cəmi — AgroKimya MMC Təchizatçı 6 389 ₼ gecikib 16 gün Ödə Box Pak MMC Təchizatçı 1 200 ₼ Ödə Yara Azerbaijan Təchizatçı 600 ₼ Ödə Həmyəlidən gələnlər İşçi / briqada 464 ₼ · 8 qeyd gecikib 60 gün Ödə Qonaqkənddən İşçi / briqada 100 ₼ · 2 qeyd gecikib 37 gün Ödə + digər tərəflər — hamısına bax"
+strip calls: ["GET /v1/balances ?farmId,limit,page,side side=PAYABLE","GET /v1/balances/employees ?farmId,limit,page","GET /v1/balances/wages/categories ?farmId"]
+strip bad: []
+strip toasts: []
+strip overflow: false
+-- readers: Reyestr parties and staff (balances)
+parties: "Müştərilər Reyestr · 4 qeyd İmport İxrac Yeni müştəri Bölmə Müştərilər Təchizatçılar Torpaq sahibləri İşçilər Məhsullar Sortlar Əməliyyatlar Vahidlər İtki səbəbləri Materiallar Günəmuzd kateqoriyaları Maliyyə kateqoriyaları Sistem girişi & Rollar Tənzimləmələr Aaf Meyvə MMC Hüquqi · +994 12 408 77 33 8 000 ₼ Aktiv Redaktə Araz Market ASC 012 345 67 89 · Bakı · 1409876543 · sezon alıcısı — hərəkət yoxdur Aktiv Redaktə Bakı Marketləri ASC Hüquqi · +994 12 555 10 20 12 100 ₼ Aktiv Redaktə Fermer Ko"
+staff: "İşçilər Reyestr · 4 qeyd Yeni işçi Bölmə Müştərilər Təchizatçılar Torpaq sahibləri İşçilər Məhsullar Sortlar Əməliyyatlar Vahidlər İtki səbəbləri Materiallar Günəmuzd kateqoriyaları Maliyyə kateqoriyaları Sistem girişi & Rollar Tənzimləmələr Adlı heyət — aylıq maaşlılar və sürücülər: maaş, ödəniş günləri, adbaad davamiyyət. Günəmuzd gələnlər ada görə izlənmir → Günəmuzd kateqoriyaları tabı. Status"
+registry calls: ["GET /v1/employees ?farmId,limit,page"]
+registry bad: []
+registry toasts: []
+registry overflow: false
+-- J2-19 «Bütün bağlar»: Verəcək, no «Ödə»
+cards all: ["Bu gün 944 ₼ / 4 300 ₼ verəcəyik 5 · alacağıq 2","Alacaq — kənar 35 700 ₼","Alacaq — bağlararası 1 000 ₼","Verəcək — kənar 8 883 ₼","Verəcək — bağlararası 1 000 ₼"]
+payables all: "Verəcək — kənar tərəflər — təchizatçı və işçi/briqada, biz borcluyuq — Hamısı Təchizatçı İşçi / briqada Məbləğ ↓ Tarix ↓ — AgroKimya MMC ödəniş gecikib 16 gün Təchizatçı Quba Bağı · son ödəniş 01.12.2026 6 389 ₼ Box Pak MMC Təchizatçı Quba Bağı · son ödəniş 15.09.2026 1 200 ₼ Yara Azerbaijan Təchizatçı Quba Bağı · son ödəniş 15.09.2026 600 ₼ Həmyəlidən gələnlər ödəniş gecikib 60 gün İşçi / briqada həftəlik · növbəti 04.12.2026 Tezliklə Quba Bağı · son ödəniş 01.12.2026 464 ₼ Qonaqkənddən ödəniş gecikib 37 gün İşçi / briqada həftəlik · növbəti 08.12.2026 Tezliklə Quba Bağı · son ödəniş 19.10.2026 100 ₼ Alətli işçi ödəniş gecikib 39 gün İşçi / briqada həftəlik · növbəti 04.12.2026 Tezliklə Quba Bağı · son ödəniş 21.10.2026 70 ₼ Göylərdən ödəniş gecikib 32 gün İşçi / briqada həftəlik · növbəti 04.12.2026 Tezliklə Şamaxı Bağı · son ödəniş 25.10.2026 60 ₼"
+pay buttons all: 0
+all farms calls: ["GET /v1/finance/payroll-today ?farmId","GET /v1/balances/nisye ?farmId,limit,page","GET /v1/finance/salaries/pending ?dueOnly,farmId,limit,page","GET /v1/finance/payroll-today ?farmId farmId=all","GET /v1/balances/nisye ?farmId,limit,page farmId=all","GET /v1/finance/salaries/pending ?dueOnly,farmId,limit,page farmId=all","GET /v1/balances/summary ?farmId farmId=all","GET /v1/accounts/cashbook ?farmId,limit,page farmId=all","GET /v1/dashboard/summary ?farmId farmId=all","GET /v1/balances ?farmId,limit,page,side side=PAYABLE farmId=all","GET /v1/balances/employees ?farmId,limit,page farmId=all","GET /v1/balances/wages/categories ?farmId farmId=all"]
+all farms bad: []
+all farms toasts: []
+all farms overflow: false
+-- reload keeps the screen
+cards reload: ["Bu gün 885 ₼ / 1 300 ₼ verəcəyik 4 · alacağıq 1","Alacaq — kənar 20 100 ₼","Alacaq — bağlararası 1 000 ₼","Verəcək — kənar 8 825 ₼","Verəcək — bağlararası 0 ₼"]
+reload calls: ["GET /v1/finance/payroll-today ?farmId","GET /v1/balances/nisye ?farmId,limit,page","GET /v1/finance/salaries/pending ?dueOnly,farmId,limit,page","GET /v1/balances/summary ?farmId","GET /v1/accounts/cashbook ?farmId,limit,page","GET /v1/accounts/cash ?"]
+reload bad: []
+reload toasts: []
+reload overflow: false
+-- J2-18 menecer@shoomla.az
+menecer@shoomla.az pay buttons: ["Ödə — Həmyəlidən gələnlər","Ödə — Qonaqkənddən","Ödə — Alətli işçi"]
+menecer@shoomla.az calls: ["GET /v1/balances ?farmId,limit,page,side side=PAYABLE","GET /v1/balances/employees ?farmId,limit,page","GET /v1/balances/wages/categories ?farmId"]
+menecer@shoomla.az bad: []
+menecer@shoomla.az toasts: []
+menecer@shoomla.az overflow: false
+-- J2-18 baxis@shoomla.az
+baxis@shoomla.az pay buttons: []
+baxis@shoomla.az calls: ["GET /v1/balances ?farmId,limit,page,side side=PAYABLE","GET /v1/balances/employees ?farmId,limit,page","GET /v1/balances/wages/categories ?farmId"]
+baxis@shoomla.az bad: []
+baxis@shoomla.az toasts: []
+baxis@shoomla.az overflow: false

@@ -59,8 +59,8 @@ test('S-1, S-2, S-5: a pending salary month sits first in «Verəcəyik — bu g
   expect(inRow.getByText('hesaba düşməyib — əvvəl təsdiq')).toBeVisible();
   expect(inRow.getByText(money(monthly.length * 80_000))).toBeVisible();
   expect(inRow.getByRole('button', { name: 'Təsdiqlə' })).toBeVisible();
-  // Before the debt rows (P:2074 before P:2082).
-  const debt = scope.getByText('Həmyəlidən gələnlər');
+  // Before the debt rows (P:2074 before P:2082); the crews come per pay schedule (`/finance/payroll-today`, BW8j2).
+  const debt = scope.getByText('Ümumi ödəniş qrafiki');
   expect(row.compareDocumentPosition(debt) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   // One row per pending month.
   expect(card.querySelectorAll('[data-salary-group]')).toHaveLength(monthsPending().length);

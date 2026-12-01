@@ -3988,11 +3988,13 @@
       "scheduleHint": "İşçi ödəniş qrafiki: Reyestr → Günəmuzd kateqoriyaları → kateqoriyanı redaktə et → «Ödəniş qrafiki».",
       "late": "gecikib {{count}} gün",
       "dueToday": "bu gün",
+      "dueOn": "ödəniş günü {{date}}",
       "records": "{{count}} qeyd",
       "nisyeRecords": "{{count}} nisyə qeydi",
       "partyOwes": "cəmi borc {{amount}}",
       "partyDue": "cəmi alacaq {{amount}}",
       "scheduleOf": "qrafik: {{schedule}}",
+      "generalSchedule": "Ümumi ödəniş qrafiki",
       "periods": {
         "WEEKLY": "həftəlik",
         "BIWEEKLY": "2 həftəlik",
@@ -4031,7 +4033,7 @@
       "from": "Bu tarixdən",
       "to": "Bu tarixə",
       "clearRange": "təmizlə",
-      "rangeSum": "Bu aralıqda veriləcək: {{amount}} · {{count}} açıq qeyd",
+      "rangeUnknown": "Bu aralıqda veriləcək: — (bu cəmi backend hələ vermir)",
       "rangeNote": "— tarix: gözlənilən ödəniş, yoxdursa yaranma; aşağıdakı siyahı (tərəf balansları) dəyişmir",
       "payableEmpty": "Seçilmiş bağda açıq verəcək yoxdur.",
       "payLate": "ödəniş gecikib {{count}} gün",
@@ -4306,10 +4308,10 @@
       },
       "itemKinds": {
         "SALE": "Satış",
+        "OPENING": "İlkin qalıq",
         "EVENT": "Məsrəf",
-        "PURCHASE": "Anbar alışı",
         "WAGE": "Əmək",
-        "ADVANCE": "Avans"
+        "SALARY": "Maaş"
       },
       "overpay": {
         "out": "Bu tərəfə qalıq borcunuz {{open}}-dir — siz {{amount}} yazırsınız. Artıq {{over}} tərəfin balansına avans kimi düşəcək (tərəf sizə borclu görünəcək). Əminsinizsə davam edin.",
@@ -4337,6 +4339,7 @@
         "futureDate": "Ödəniş tarixi gələcəkdə ola bilməz.",
         "target": "Seçilmiş qeyd artıq açıq deyil — siyahı yeniləndi, yenidən seçin.",
         "overWage": "Menecer əmək borcundan artıq ödəyə bilməz — məbləği azaldın.",
+        "overEmployee": "Menecer işçiyə borcdan artıq ödəyə bilməz — avansı yalnız Sahib və Mühasib verir. Məbləği azaldın.",
         "overdraftSaved": "Kassa qalığı bu arada dəyişib — ödəniş qalıqdan artıqdır."
       }
     },
@@ -4351,6 +4354,7 @@
       "spent": "Bu ödənişin pulu artıq xərclənib: {{farm}} kassasında qalıq {{balance}}, ödəniş isə {{amount}} — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin.",
       "confirm": "Ləğv et",
       "done": "{{docNo}} ləğv olundu",
+      "payeeGone": "Bu ödənişin tərəfi silinib — ödəniş ləğv edilə bilməz.",
       "button": "{{docNo}} ödənişini ləğv et",
       "buttonTitle": "Ödənişi ləğv et",
       "metaOp": "{{docNo}} · Kassa · {{amount}}",
@@ -4438,7 +4442,7 @@
       "debtsSub": "Ödənilməmiş borclar (tərəf üzrə canlı balans, {{scope}}) — cəmi",
       "allFarmsLower": "bütün bağlar",
       "debtAmountCount": "{{amount}} · {{count}} qeyd",
-      "debtsMore": "+{{count}} tərəf · {{amount}} — hamısına bax",
+      "debtsMoreAll": "+ digər tərəflər — hamısına bax",
       "allDebtsTitle": "Veriləcəklər — tam siyahı",
       "allDebtsSub": "Ödənilməmiş borclar (tərəf üzrə canlı balans) — cəmi",
       "allDebtsSearch": "Tərəf adı ilə axtar...",

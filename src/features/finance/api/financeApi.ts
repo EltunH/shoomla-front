@@ -7,14 +7,22 @@ import {
   apiPage,
   apiRequest,
   farmScopeQuery,
+  isApiError,
   queryRoots,
   signalOption,
   type ApiQuery,
 } from '@/shared/api';
 import {
-  balanceListSchema,
-  balancesTodaySchema,
   balanceSummarySchema,
+  crewBalanceRowSchema,
+  employeeBalanceDetailSchema,
+  employeeBalanceRowSchema,
+  openCreditSchema,
+  partyBalanceDetailSchema,
+  partyBalanceRowSchema,
+  payrollTodaySchema,
+  salaryPendingSchema,
+  wageDebtSchema,
   interFarmSchema,
   shipmentCardSchema,
   storageLotCardSchema,
@@ -51,7 +59,6 @@ import {
   expenseListSchema,
   expenseSummarySchema,
   financeCategorySchema,
-  partyBalanceSchema,
   paymentPreviewSchema,
   paymentSchema,
   salaryCalculatedSchema,
@@ -74,7 +81,14 @@ import type {
   SalaryRequest,
   MayaFilters,
   MayaForecastRequest,
+  AgeBucket,
+  Aging,
   BalanceFilters,
+  BalanceList,
+  BalanceRow,
+  BalancePartyType,
+  PartyBalance,
+  PayeeItem,
   CashbookFilters,
   CashOperationPreviewRequest,
   CashOperationRequest,
@@ -134,11 +148,14 @@ export const financeKeys = {
     [...financeKeys.farm(farmId), 'write-offs', filters] as const,
   shipments: (farmId: FarmScope, filters: ShipmentFilters, limit: number) =>
     [...financeKeys.farm(farmId), 'shipments', filters, limit] as const,
-  balancesToday: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'balances-today'] as const,
-  balances: (farmId: FarmScope, filters: BalanceFilters) =>
-    [...financeKeys.farm(farmId), 'balances', filters] as const,
+  today: (farmId: FarmScope) => [...financeKeys.farm(farmId), 'today'] as const,
+  /** One read per side: the chips and the sort pick from it (Q555 a). */
+  balances: (farmId: FarmScope, side: BalanceFilters['side']) =>
+    [...financeKeys.farm(farmId), 'balances', side] as const,
   partyBalance: (farmId: string, partyId: string) =>
     [...financeKeys.farm(farmId), 'party-balance', partyId] as const,
+  payeeItems: (farmId: string, partyType: BalancePartyType, partyId: string) =>
+    [...financeKeys.farm(farmId), 'payee-items', partyType, partyId] as const,
   paymentPreview: (body: PaymentPreviewRequest) =>
     [...financeKeys.farm(body.farmId), 'payment-preview', body] as const,
   cashOperationPreview: (body: CashOperationPreviewRequest) =>
@@ -212,16 +229,39 @@ function saleQuery(filters: SaleFilters, sort: SaleSort): Record<string, string>
   return query;
 }
 
-/** Only the set filters go out; `side` always. */
-function balanceQuery(farmId: FarmScope, filters: BalanceFilters): Record<string, string> {
-  const query: Record<string, string> = { ...farmScopeQuery(farmId), side: filters.side };
-  if (filters.bucket) query.bucket = filters.bucket;
-  if (filters.type) query.type = filters.type;
-  if (filters.sort) query.sort = filters.sort;
-  if (filters.from) query.from = filters.from;
-  if (filters.to) query.to = filters.to;
-  if (filters.limit) query.limit = String(filters.limit);
-  return query;
+const AGING_KEYS: Record<AgeBucket, keyof Aging> = {
+  AGE_0_30: 'age0To30',
+  AGE_31_60: 'age31To60',
+  AGE_61_90: 'age61To90',
+  AGE_OVER_90: 'ageOver90',
+};
+const OLDEST_FIRST: readonly AgeBucket[] = ['AGE_OVER_90', 'AGE_61_90', 'AGE_31_60', 'AGE_0_30'];
+/** The oldest age a receivable still has open (a label of the backend's `aging`, no figure). */
+const oldestAge = (aging: Aging | null) =>
+  aging ? (OLDEST_FIRST.find((bucket) => aging[AGING_KEYS[bucket]] > 0) ?? null) : null;
+
+/** A pending read (D-j6): the backend lacks the route (404) or matches it as another one (422). */
+const isMissingRead = (error: unknown) =>
+  isApiError(error) && (error.status === 404 || error.status === 422);
+
+/**
+ * The rows of one side as the screens filter them (owner Q555 a): the type and age chips and the sort pick from the
+ * rows read, the strip takes the first `limit`; how many are left and their sum are not the backend's (BR-62).
+ */
+export function pickBalances(rows: BalanceRow[], filters: BalanceFilters): BalanceList {
+  const shown = rows
+    .filter((row) => !filters.type || row.partyType === filters.type)
+    .filter((row) => !filters.bucket || (row.aging?.[AGING_KEYS[filters.bucket]] ?? 0) > 0);
+  const sorted =
+    filters.sort === 'date'
+      ? shown.toSorted((a, b) => (b.lastMovementDate ?? '').localeCompare(a.lastMovementDate ?? ''))
+      : shown.toSorted((a, b) => b.amount - a.amount);
+  const items = filters.limit ? sorted.slice(0, filters.limit) : sorted;
+  return {
+    items,
+    types: [...new Set(rows.map((row) => row.partyType))],
+    more: items.length < sorted.length,
+  };
 }
 
 function expenseQuery(
@@ -443,28 +483,218 @@ export const financeApi = {
       query: farmScopeQuery(farmId),
       ...signalOption(signal),
     }),
-  /** Section totals and receivable aging (AN-104, inferred path). */
+  /** Section totals and receivable aging (pending BR-62, AN-104): a 404 / 422 shows «—» (D-j6). */
   balanceSummary: (farmId: FarmScope, signal?: AbortSignal) =>
     apiRequest('/balances/summary', balanceSummarySchema, {
       query: farmScopeQuery(farmId),
       ...signalOption(signal),
     }),
-  /** «Bu gün» lists (AN-103, inferred path). */
-  balancesToday: (farmId: FarmScope, signal?: AbortSignal) =>
-    apiRequest('/balances/today', balancesTodaySchema, {
-      query: farmScopeQuery(farmId),
-      ...signalOption(signal),
-    }),
-  balances: (farmId: FarmScope, filters: BalanceFilters, signal?: AbortSignal) =>
-    apiRequest('/balances', balanceListSchema, {
-      query: balanceQuery(farmId, filters),
-      ...signalOption(signal),
-    }),
-  partyBalance: (farmId: string, partyId: string, signal?: AbortSignal) =>
-    apiRequest(`/balances/${encodeURIComponent(partyId)}`, partyBalanceSchema, {
-      query: { farmId },
-      ...signalOption(signal),
-    }),
+  /**
+   * «Bu gün» (owner Q557 a): the wages and salaries due by the farm's today (`/finance/payroll-today`), the open credits
+   * due today or late (`/balances/nisye`) and the salary months not booked yet (`/finance/salaries/pending`).
+   */
+  today: async (farmId: FarmScope, signal?: AbortSignal) => {
+    const scope = farmScopeQuery(farmId);
+    const [payroll, credits, salaries] = await Promise.all([
+      apiRequest('/finance/payroll-today', payrollTodaySchema, {
+        query: scope satisfies ApiQuery<'/v1/finance/payroll-today', 'get'>,
+        ...signalOption(signal),
+      }),
+      apiAllPages('/balances/nisye', openCreditSchema, scope, signal),
+      apiAllPages(
+        '/finance/salaries/pending',
+        salaryPendingSchema,
+        { ...scope, dueOnly: 'true' },
+        signal,
+      ),
+    ]);
+    return {
+      payroll,
+      credits: credits.filter((item) => item.dueToday || item.overdueDays !== null),
+      salaries,
+    };
+  },
+  /**
+   * One side of the balances: the parties (`GET /v1/balances`, every page), the monthly employees
+   * (`/balances/employees`; one holding an advance is a receivable) and the crews by category (pending BR-78; a 404
+   * lists none). Signed `balance`: positive = the farm owes.
+   */
+  balances: async (
+    farmId: FarmScope,
+    side: BalanceFilters['side'],
+    signal?: AbortSignal,
+  ): Promise<BalanceRow[]> => {
+    const scope = farmScopeQuery(farmId);
+    const owes = side === 'PAYABLE';
+    const onSide = (balance: number) => (owes ? balance > 0 : balance < 0);
+    const [parties, people, crews] = await Promise.all([
+      apiAllPages('/balances', partyBalanceRowSchema, { ...scope, side }, signal),
+      apiAllPages('/balances/employees', employeeBalanceRowSchema, scope, signal),
+      apiRequest('/balances/wages/categories', z.array(crewBalanceRowSchema), {
+        query: scope,
+        ...signalOption(signal),
+      }).catch((error: unknown) => {
+        if (isMissingRead(error)) return [];
+        throw error;
+      }),
+    ]);
+    const farmOf = (id: string | undefined) => id ?? farmId ?? '';
+    const row = (
+      seed: Partial<BalanceRow> &
+        Pick<BalanceRow, 'partyId' | 'partyName' | 'partyType' | 'amount'>,
+    ) => ({
+      farmId: farmOf(undefined),
+      farmName: '',
+      lastMovementDate: null,
+      ageBucket: null,
+      aging: null,
+      overdueDays: null,
+      openCount: null,
+      schedule: null,
+      ...seed,
+    });
+    return [
+      ...parties.map((item) =>
+        row({
+          partyId: item.partyId,
+          partyName: item.name,
+          partyType: item.type,
+          farmId: farmOf(item.farmId),
+          amount: Math.abs(item.balance),
+          lastMovementDate: item.lastMovementDate ?? null,
+          ageBucket: oldestAge(item.aging),
+          aging: item.aging,
+          overdueDays: item.overdueDays,
+          openCount: item.openCount ?? null,
+        }),
+      ),
+      ...people
+        .filter((item) => onSide(item.balance))
+        .map((item) =>
+          row({
+            partyId: item.employeeId,
+            partyName: [item.name, item.surname].filter(Boolean).join(' '),
+            partyType: 'EMPLOYEE',
+            farmId: farmOf(item.farmId),
+            amount: Math.abs(item.balance),
+          }),
+        ),
+      ...crews
+        .filter((item) => onSide(item.balance))
+        .map((item) =>
+          row({
+            partyId: item.categoryId,
+            partyName: item.name,
+            partyType: 'WORKER',
+            farmId: farmOf(item.farmId),
+            amount: Math.abs(item.balance),
+            lastMovementDate: item.lastMovementDate,
+            overdueDays: item.overdueDays,
+            openCount: item.openCount,
+            schedule: item.schedule,
+          }),
+        ),
+    ];
+  },
+  /**
+   * The party detail (`PartyBalanceDetailResponseDTO`): the debts on the balance's side with what is open, the opening
+   * among them. Sales total, payments in, last movement and the advance block are pending extras (AN-104, AN-147).
+   */
+  partyBalance: async (farmId: string, partyId: string, signal?: AbortSignal) => {
+    const data = await apiRequest(
+      `/balances/${encodeURIComponent(partyId)}`,
+      partyBalanceDetailSchema,
+      {
+        query: { farmId } satisfies ApiQuery<'/v1/balances/{partyId}', 'get'>,
+        ...signalOption(signal),
+      },
+    );
+    const owes = data.balance > 0;
+    const covers = owes ? data.payables : data.receivables;
+    const opening = covers.find((item) => item.kind === 'OPENING');
+    const open = covers.filter((item) => item.open > 0);
+    const balance: PartyBalance = {
+      partyId: data.partyId,
+      partyName: data.name,
+      partyType: data.type,
+      farmId,
+      farmName: '',
+      amount: Math.abs(data.balance),
+      lastMovementDate: data.lastMovementDate ?? null,
+      ageBucket: OLDEST_FIRST.find((bucket) => open.some((item) => item.bucket === bucket)) ?? null,
+      opening: opening ? { amount: opening.amount, remaining: opening.open } : null,
+      salesTotal: data.salesTotal ?? null,
+      paymentsIn: data.paymentsIn ?? null,
+      items: open.map((item) => ({
+        id: item.id,
+        kind:
+          item.kind === 'OPENING'
+            ? 'OPENING'
+            : data.type === 'WORKER'
+              ? 'WAGE'
+              : owes
+                ? 'EVENT'
+                : 'SALE',
+        docNo: item.docNo,
+        businessDate: item.businessDate,
+        dueDate: item.dueDate ?? null,
+        description: item.description ?? '',
+        quantityGram: item.quantityGram ?? null,
+        remaining: item.open,
+        overdueDays: item.overdueDays ?? null,
+      })),
+      advance: data.advance ?? null,
+    };
+    return balance;
+  },
+  /**
+   * The open records a payment may pick: a party's debts (its detail), a crew's wages (`/balances/wages` rows of the
+   * category, pending `categoryId` BR-78: none on today's backend) or an employee's salaries.
+   */
+  payeeItems: async (
+    farmId: string,
+    partyType: BalancePartyType,
+    partyId: string,
+    signal?: AbortSignal,
+  ): Promise<PayeeItem[]> => {
+    if (partyType === 'WORKER') {
+      const wages = await apiAllPages('/balances/wages', wageDebtSchema, { farmId }, signal);
+      return wages
+        .filter((item) => item.categoryId === partyId && item.open > 0)
+        .map((item) => ({
+          id: item.eventId,
+          kind: 'WAGE',
+          docNo: item.docNo,
+          businessDate: item.businessDate,
+          dueDate: item.dueOn,
+          description: item.description ?? '',
+          quantityGram: null,
+          remaining: item.open,
+          overdueDays: item.overdueDays,
+        }));
+    }
+    if (partyType === 'EMPLOYEE') {
+      const data = await apiRequest(
+        `/balances/employees/${encodeURIComponent(partyId)}`,
+        employeeBalanceDetailSchema,
+        { query: { farmId }, ...signalOption(signal) },
+      );
+      return data.salaries
+        .filter((item) => item.open > 0)
+        .map((item) => ({
+          id: item.id,
+          kind: 'SALARY',
+          docNo: item.docNo,
+          businessDate: item.businessDate,
+          dueDate: null,
+          description: '',
+          quantityGram: null,
+          remaining: item.open,
+          overdueDays: null,
+        }));
+    }
+    return (await financeApi.partyBalance(farmId, partyId, signal)).items;
+  },
   /** AN-96 (inferred path). */
   paymentPreview: (body: PaymentPreviewRequest, signal?: AbortSignal) =>
     apiRequest('/payments/preview', paymentPreviewSchema, {
@@ -472,12 +702,17 @@ export const financeApi = {
       body,
       ...signalOption(signal),
     }),
-  /** A party payment goes to `/payments`, a wage debt to `/payments/wages` (AC-4, AC-7). */
+  /** A party pays on `/payments`, a crew on `/payments/wages`, a monthly employee on `/payments/employees`. */
   createPayment: (body: PaymentRequest) =>
-    apiRequest('categoryId' in body ? '/payments/wages' : '/payments', paymentSchema, {
-      method: 'POST',
-      body,
-    }),
+    apiRequest(
+      'categoryId' in body
+        ? '/payments/wages'
+        : 'employeeId' in body
+          ? '/payments/employees'
+          : '/payments',
+      paymentSchema,
+      { method: 'POST', body },
+    ),
   /** AN-96 (inferred path). */
   cashOperationPreview: (body: CashOperationPreviewRequest, signal?: AbortSignal) =>
     apiRequest('/cash-operations/preview', cashOperationPreviewSchema, {

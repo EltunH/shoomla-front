@@ -63,9 +63,9 @@ async function payMs002(businessDate: string) {
     direction: 'OUT',
     amount: 20_000,
     businessDate,
-    targets: ['ev-ms-002'],
+    targets: [{ eventId: 'ev-ms-002' }],
     assignedById: 'emp-f1-1',
-    executedById: 'emp-f1-2',
+    paidById: 'emp-f1-2',
     clientUuid: crypto.randomUUID(),
   });
   cleanup();
@@ -222,9 +222,9 @@ test('B-14: a payment written meanwhile: the 422 names its date, the refetched d
     direction: 'OUT',
     amount: 20_000,
     businessDate: '2026-10-20',
-    targets: ['ev-ms-002'],
+    targets: [{ eventId: 'ev-ms-002' }],
     assignedById: 'emp-f1-1',
-    executedById: 'emp-f1-2',
+    paidById: 'emp-f1-2',
     clientUuid: crypto.randomUUID(),
   });
   typeDate(dateInput(dialog), '2026-10-25');
@@ -280,9 +280,9 @@ describe('mock PATCH /v1/finance/events/{id}/business-date', () => {
       direction: 'OUT',
       amount: 10_000,
       businessDate: '2026-10-22',
-      targets: ['ev-ms-002'],
+      targets: [{ eventId: 'ev-ms-002' }],
       assignedById: 'emp-f1-1',
-      executedById: 'emp-f1-2',
+      paidById: 'emp-f1-2',
       clientUuid: crypto.randomUUID(),
     });
     await financeApi.createPayment({
@@ -291,9 +291,9 @@ describe('mock PATCH /v1/finance/events/{id}/business-date', () => {
       direction: 'OUT',
       amount: 10_000,
       businessDate: '2026-10-20',
-      targets: ['ev-ms-002'],
+      targets: [{ eventId: 'ev-ms-002' }],
       assignedById: 'emp-f1-1',
-      executedById: 'emp-f1-2',
+      paidById: 'emp-f1-2',
       clientUuid: crypto.randomUUID(),
     });
     expect((await financeApi.expenseDetail('ev-ms-002')).dateFix).toEqual({
@@ -338,9 +338,9 @@ describe('mock PATCH /v1/finance/events/{id}/business-date', () => {
       direction: 'OUT',
       amount: 10_000,
       businessDate: '2026-10-20',
-      targets: ['ev-ms-002'],
+      targets: [{ eventId: 'ev-ms-002' }],
       assignedById: 'emp-f1-1',
-      executedById: 'emp-f1-2',
+      paidById: 'emp-f1-2',
       clientUuid: crypto.randomUUID(),
     });
     await expect(financeApi.setBusinessDate('ev-ms-002', '2026-10-21')).rejects.toMatchObject({
@@ -400,9 +400,7 @@ describe('mock PATCH /v1/finance/events/{id}/business-date', () => {
   test('a wage record date fix moves its due day: the crew balance is late from the new date', async () => {
     as('sahib@shoomla.az');
     const crew = async () =>
-      (await financeApi.balances('f1', { side: 'PAYABLE' })).items.find(
-        (row) => row.partyId === 'wc-f1-qonaqkend',
-      );
+      (await financeApi.balances('f1', 'PAYABLE')).find((row) => row.partyId === 'wc-f1-qonaqkend');
     // MS-037 (Sİ-017, 18.10) due 25.10, Sİ-018 (19.10) due 26.10: 5 days late on 30.10.
     expect((await crew())?.overdueDays).toBe(5);
     const empty = { q: '', from: '', to: '', parcelId: '', categoryId: '', state: '' } as never;

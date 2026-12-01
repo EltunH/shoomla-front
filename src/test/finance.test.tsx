@@ -678,12 +678,14 @@ test('section cards show the backend totals; «Bu gün» is picked and lists due
   expect(
     await screen.findByRole('heading', { name: t('finance.balances.payToday') }),
   ).toBeVisible();
-  expect(screen.getByText('Həmyəlidən gələnlər')).toBeVisible();
+  // The crews' due wages per pay schedule (`/finance/payroll-today`, owner Q557 a): «Həmyəlidən gələnlər» has no
+  // schedule of its own, so it is in the farm's general one.
+  expect(await screen.findByText(t('finance.balances.generalSchedule'))).toBeVisible();
   expect(screen.getAllByText(t('finance.balances.types.WORKER')).length).toBeGreaterThan(0);
   expect(screen.getByText(t('finance.balances.nothingToday'))).toBeVisible();
 });
 
-test('receivables: aging chips filter through the backend; a row opens the party detail', async () => {
+test('receivables: aging chips filter the read rows (Q555 a); a row opens the party detail', async () => {
   const requests: URL[] = [];
   const onRequest = ({ request }: { request: Request }) => {
     const url = new URL(request.url);
@@ -721,7 +723,9 @@ test('receivables: aging chips filter through the backend; a row opens the party
     });
     await user.click(chip);
     expect(chip).toHaveAttribute('aria-pressed', 'true');
-    await waitFor(() => expect(requests.at(-1)?.searchParams.get('bucket')).toBe('AGE_OVER_90'));
+    // The rows read are filtered (owner Q555 a): `/v1/balances` declares no `bucket`.
+    expect(requests.length).toBeGreaterThan(0);
+    expect(requests.every((url) => !url.searchParams.has('bucket'))).toBe(true);
     await user.click(screen.getByRole('button', { name: t('finance.balances.allAges') }));
     // The unfiltered answer is still cached, so no new request: the chip and «Hamısı ×» reset.
     expect(chip).toHaveAttribute('aria-pressed', 'false');
@@ -867,7 +871,7 @@ test('F1: «Ödəniş al» in the nisyə detail pays that sale; a view role has 
   expect(view.dialog.queryByRole('button', { name: 'Ödəniş al' })).toBeNull();
 });
 
-test('payables: type and sort go to the backend; a date range shows the backend range sum', async () => {
+test('payables: type and sort pick from the read rows; a date range sum is «—» (Q555 a)', async () => {
   const { user } = await openCash();
   await user.click(
     await screen.findByRole('button', {
@@ -880,22 +884,10 @@ test('payables: type and sort go to the backend; a date range shows the backend 
   await waitFor(() => expect(screen.queryByText('Həmyəlidən gələnlər')).toBeNull());
   expect(screen.getByText('AgroKimya MMC')).toBeVisible();
 
-  server.use(
-    http.get(`${env.apiBaseUrl}/v1/balances`, ({ request }) => {
-      const url = new URL(request.url);
-      if (url.searchParams.get('side') !== 'PAYABLE') return undefined;
-      return ok({
-        items: [],
-        total: 0,
-        types: ['SUPPLIER'],
-        range: url.searchParams.get('from') ? { amount: 77_700, count: 3 } : null,
-      });
-    }),
-  );
+  // The range's sum is not in the backend (BR-62): «—», and the list stays as it is.
   await user.type(screen.getByLabelText(t('finance.balances.from')), '2026-09-01');
-  expect(
-    await screen.findByText(t('finance.balances.rangeSum', { amount: money(77_700), count: 3 })),
-  ).toBeVisible();
+  expect(await screen.findByText(t('finance.balances.rangeUnknown'))).toBeVisible();
+  expect(screen.getByText('AgroKimya MMC')).toBeVisible();
   await user.click(screen.getByRole('button', { name: t('finance.balances.clearRange') }));
   await waitFor(() => expect(screen.queryByText(t('finance.balances.rangeNote'))).toBeNull());
 });
@@ -1000,9 +992,8 @@ test('payment void: × on an ÖD row, reason required, the receipt stays struck'
     direction: 'OUT',
     amount: 20_000,
     businessDate: '2026-10-20',
-    targets: [],
     assignedById: 'emp-f1-1',
-    executedById: 'emp-f1-2',
+    paidById: 'emp-f1-2',
     clientUuid: crypto.randomUUID(),
   });
   cleanup();
@@ -1062,7 +1053,7 @@ test('payment roles: Menecer pays only wage debts, Baxış pays nothing', async 
   ).toBeNull();
   cleanup();
   await openCash('baxis@shoomla.az');
-  await screen.findByText('Həmyəlidən gələnlər');
+  await screen.findByText(t('finance.balances.generalSchedule'));
   expect(screen.queryByRole('button', { name: t('finance.balances.pay') })).toBeNull();
   expect(screen.queryByRole('button', { name: /^Ödə/ })).toBeNull();
 });
@@ -1074,12 +1065,12 @@ test('payment mock rules: FIFO and advance, overdraft, date before the debt, spe
     farmId: 'f1',
     partyId: 'pty-s-03',
     direction: 'OUT' as const,
-    targets: [],
     assignedById: 'emp-f1-1',
-    executedById: 'emp-f1-2',
+    paidById: 'emp-f1-2',
   };
+  const ask = { farmId: 'f1', partyId: 'pty-s-03', direction: 'OUT' as const, targets: [] };
   // Over the debt: the rest becomes an advance, the supplier owes us (the preview says how much).
-  const preview = await financeApi.paymentPreview({ ...base, amount: 150_000 });
+  const preview = await financeApi.paymentPreview({ ...ask, amount: 150_000 });
   expect(preview).toMatchObject({
     open: 120_000,
     overpay: 30_000,
@@ -1094,9 +1085,10 @@ test('payment mock rules: FIFO and advance, overdraft, date before the debt, spe
   });
   const party = await financeApi.partyBalance('f1', 'pty-s-03');
   expect(party.amount).toBe(30_000);
-  expect(party.items).toMatchObject([{ kind: 'ADVANCE', remaining: 30_000 }]);
+  // The advance is no debt record of the DTO (BW8j2): it is the advance block's (pending AN-147).
+  expect(party.advance).toMatchObject({ paidOut: 150_000 });
   // R-01: over the kassa.
-  const huge = await financeApi.paymentPreview({ ...base, partyId: 'pty-s-02', amount: 2_000_000 });
+  const huge = await financeApi.paymentPreview({ ...ask, partyId: 'pty-s-02', amount: 2_000_000 });
   expect(huge.overdraft).toEqual({ balance: 1_100_000 });
   await expect(
     financeApi.createPayment({
@@ -1124,8 +1116,7 @@ test('payment mock rules: FIFO and advance, overdraft, date before the debt, spe
     direction: 'IN',
     amount: 100_000,
     businessDate: '2026-10-20',
-    targets: [],
-    executedById: 'emp-f2-1',
+    receivedById: 'emp-f2-1',
     clientUuid: crypto.randomUUID(),
   });
   await materialsApi.createPurchase({
@@ -1364,9 +1355,10 @@ test('Məsrəf: year total, salary banner, Veriləcəklər and both groups are t
       t('finance.expenses.salaryLine', { count: 2, month: '2026-10', done: 0, left: 2 }),
     ),
   ).toBeVisible();
-  // Veriləcəklər: the five biggest debts, record counts and overdue chips, the rest behind «hamısına bax».
+  // Veriləcəklər: the five biggest debts, record counts and overdue chips, the rest behind «hamısına bax»; the total
+  // and the rest's count and sum are not in `/v1/balances` (owner Q555 a, BR-62): «—».
   const debts = sectionOf(t('finance.expenses.debtsTitle'));
-  expect(await debts.findByText(money(883_500))).toBeVisible();
+  expect(await debts.findByText('—')).toBeVisible();
   expect(debts.getByText(money(640_000))).toBeVisible();
   expect(
     debts.getByText(t('finance.expenses.debtAmountCount', { amount: money(46_500), count: 8 })),
@@ -1376,9 +1368,7 @@ test('Məsrəf: year total, salary banner, Veriləcəklər and both groups are t
   await user.click(
     debts.getByRole('button', {
       // The accessible name keeps the no-break space of the amount.
-      name: (name) =>
-        name.replace(/\u00a0/g, ' ') ===
-        t('finance.expenses.debtsMore', { count: 1, amount: money(7_000) }),
+      name: t('finance.expenses.debtsMoreAll'),
     }),
   );
   const all = within(
@@ -1475,9 +1465,9 @@ test('Məsrəf detail: state, remaining and payments from the backend; labour sh
     direction: 'OUT',
     amount: 50_000,
     businessDate: '2026-10-20',
-    targets: ['ev-ms-002'],
+    targets: [{ eventId: 'ev-ms-002' }],
     assignedById: 'emp-f1-1',
-    executedById: 'emp-f1-2',
+    paidById: 'emp-f1-2',
     clientUuid: crypto.randomUUID(),
   });
   cleanup();
@@ -1580,9 +1570,8 @@ test('Məsrəf void: reason required, the record stays struck; a paid-on debt is
     direction: 'OUT',
     amount: 10_000,
     businessDate: '2026-10-20',
-    targets: [],
     assignedById: 'emp-f1-1',
-    executedById: 'emp-f1-2',
+    paidById: 'emp-f1-2',
     clientUuid: crypto.randomUUID(),
   });
   cleanup();
@@ -1700,9 +1689,9 @@ test('Məsrəf mock rules: event cancel and purchase void, order 409 → 423 →
     direction: 'OUT',
     amount: 1_000,
     businessDate: '2026-10-20',
-    targets: ['ev-ms-002'],
+    targets: [{ eventId: 'ev-ms-002' }],
     assignedById: 'emp-f1-1',
-    executedById: 'emp-f1-2',
+    paidById: 'emp-f1-2',
     clientUuid: crypto.randomUUID(),
   });
   await expect(financeApi.cancelEvent('ev-ms-002', 'səhv')).rejects.toMatchObject({
@@ -2345,8 +2334,7 @@ test('sale void: a FIFO share warns and voids, spent cash shows the kassa', asyn
     direction: 'IN',
     amount: opening + 50_000,
     businessDate: '2026-10-20',
-    targets: [],
-    executedById: 'emp-f1-1',
+    receivedById: 'emp-f1-1',
     clientUuid: crypto.randomUUID(),
   });
   const { user } = await openIncome();
@@ -3431,13 +3419,11 @@ test('F10 mock: an employee advance lowers what may leave the kassa, readers get
   ];
   await financeApi.createPayment({
     farmId: 'f1',
-    partyId: 'emp-f1-1',
-    direction: 'OUT',
+    employeeId: 'emp-f1-1',
     amount: 20_000,
     businessDate: todayIso(),
-    targets: [],
     assignedById: 'emp-f1-2',
-    executedById: 'emp-f1-2',
+    paidById: 'emp-f1-2',
     clientUuid: crypto.randomUUID(),
   });
   const answer = await financeApi.salaryPreview({

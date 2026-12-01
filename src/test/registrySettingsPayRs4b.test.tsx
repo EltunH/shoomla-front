@@ -252,8 +252,8 @@ describe('RS4b mock backend (AN-272, AN-273)', () => {
 
   test('the «Bu gün» salary groups start at the orchard’s month', async () => {
     const groups = async () =>
-      ((await api('sahib@shoomla.az', '/balances/today?farmId=f1')).json.data?.salaryGroups ??
-        []) as {
+      // BW8j2: «Bu gün» reads the months from `GET /v1/finance/salaries/pending` (`/balances/today` is gone).
+      ((await api('sahib@shoomla.az', '/finance/salaries/pending?farmId=f1')).json.data ?? []) as {
         month: string;
       }[];
     const before = await groups();

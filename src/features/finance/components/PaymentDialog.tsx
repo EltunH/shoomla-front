@@ -6,14 +6,18 @@ import { useWriteErrorText } from '@/features/farm-scope';
 import { fromScaled, QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
 import { todayIso } from '@/features/plantings';
 import { useNewStaff } from '@/features/registry';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { isApiError, isFieldRefusal } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Field, Input, Modal, SearchSelect, toast } from '@/shared/ui';
 import { isFreshAnswer, useDebouncedBody } from '@/shared/hooks/useDebouncedBody';
 import { useCreatePaymentMutation } from '../api/useFinanceMutations';
-import { usePartyBalanceQuery, usePaymentPreviewQuery } from '../api/useFinanceQueries';
+import {
+  useCashPersonsQuery,
+  usePayeeItemsQuery,
+  usePaymentPreviewQuery,
+} from '../api/useFinanceQueries';
 import { FORM_INPUT } from '../formInput';
 import { isMoney, paymentFormSchema } from '../schemas';
 import type {
@@ -33,14 +37,19 @@ const FORM_FIELD: Record<string, keyof PaymentFormValues> = {
   amount: 'amount',
   businessDate: 'date',
   assignedById: 'assignedById',
-  executedById: 'executedById',
+  paidById: 'executedById',
+  receivedById: 'executedById',
 };
 
 /**
  * F5 «Ödə — {tərəf}» / «Ödəniş al — {tərəf}» (FINANCE_SPEC 3.5, P:3219-3270, logic P:15752-15790, P:16049-16058).
  * The open balance, the picked records' sum, the overpay, the kassa and its overdraft, and the earliest date come from
- * `POST /v1/payments/preview` (AN-96); nothing is added here. One receipt carries the picked records as `targets`
- * (owner §24 Q2 a; the prototype writes one receipt per record). A wage debt goes to `/payments/wages`.
+ * the pending `POST /v1/payments/preview` (BR-08, AN-96); nothing is added here, and without it the figures are «—»
+ * and the save is the backend's (D-j1). One receipt carries the picked records (owner §24 Q2 a): a party on
+ * `/payments` with `targets[{eventId} | {openingId}]`, a crew by its category on `/payments/wages` (owner Q556
+ * re-decided b, `categoryId` pending BR-78; the picks as `eventIds`), a monthly employee on `/payments/employees`. The
+ * payer / receiver is the farm's cash list (employees with the grant and system users, R-53); «Ödəyən» opens with the
+ * signed-in user when the list has them (Q63 b).
  */
 export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose: () => void }) {
   const { t } = useTranslation();
@@ -50,8 +59,10 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
   const employees = useEmployeesQuery(payee.farmId);
   const isOut = payee.direction === 'OUT';
   const isWage = payee.partyType === 'WORKER';
+  const isEmployee = payee.partyType === 'EMPLOYEE';
   // The open records are listed for money going out only, like the prototype (`payBreakRows`, P:15803).
-  const party = usePartyBalanceQuery(payee.farmId, payee.partyId, { enabled: isOut });
+  const party = usePayeeItemsQuery(payee, { enabled: isOut });
+  const cashPeople = useCashPersonsQuery(payee.farmId, isOut ? 'OUT' : 'IN').data;
   const [clientUuid] = useState(() => crypto.randomUUID());
   const [values, setValues] = useState<PaymentFormValues>({
     amount: fromScaled(payee.open, QEPIK_PER_MANAT),
@@ -104,13 +115,19 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
     }));
   }
 
+  // Q63 b: the signed-in user pays when the farm's cash list has them; a pick replaces it.
+  const ownPayer =
+    isOut && cashPeople?.users.some((person) => person.id === user.id) ? user.id : '';
+  const executedById = values.executedById || ownPayer;
+
   // The earliest date depends on the picked records: only the answer for this pick counts.
   const minDate = figures?.minDate ?? null;
   // An order check of two dates, not a figure: B10 is also the backend's 422.
   const isDateEarly = minDate !== null && values.date !== '' && values.date < minDate;
   const overdraft = figures?.overdraft ?? null;
   const isComplete =
-    paymentFormSchema.safeParse(values).success && (!isOut || values.assignedById !== '');
+    paymentFormSchema.safeParse({ ...values, executedById }).success &&
+    (!isOut || values.assignedById !== '');
   const farmName = user.farms.find((farm) => farm.id === payee.farmId)?.name ?? '';
 
   const toggle = (id: string) => {
@@ -127,29 +144,33 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
       setOverdraftFor(previewJson);
       return;
     }
-    // Menecer over the wage debt: 403 with the debt in `details.owed` (S9:180); a farm out of scope has none.
-    const details = isApiError(error) ? error.details : null;
-    if (
-      isApiError(error) &&
-      error.code === 'FORBIDDEN_SCOPE' &&
-      typeof details === 'object' &&
-      details !== null &&
-      'owed' in details
-    ) {
-      toast.error(t('finance.payment.errors.overWage'));
+    const field = isApiError(error) && error.field ? FORM_FIELD[error.field] : undefined;
+    if (isFieldRefusal(error) && field) {
+      const message =
+        error.rule === 'R-53'
+          ? t('finance.expenseForm.errors.noCashPermission')
+          : error.rule === 'B10'
+            ? t('finance.payment.errors.dateEarly', { date: formatDate(minDate ?? values.date) })
+            : error.rule === '3.0.9-3'
+              ? t('finance.payment.errors.futureDate')
+              : field === 'amount'
+                ? t('validation.positiveNumber')
+                : t('validation.required');
+      setErrors({ [field]: message });
       return;
     }
-    const field = isApiError(error) && error.field ? FORM_FIELD[error.field] : undefined;
-    if (isApiError(error) && error.code === 'VALIDATION' && field) {
-      const message =
-        error.rule === 'B10'
-          ? t('finance.payment.errors.dateEarly', { date: formatDate(minDate ?? values.date) })
-          : error.rule === '3.0.9-3'
-            ? t('finance.payment.errors.futureDate')
-            : field === 'amount'
-              ? t('validation.positiveNumber')
-              : t('validation.required');
-      setErrors({ [field]: message });
+    // Menecer over the wage or the employee's debt (S9:180; D26④: no advance from him): 403.
+    const details = isApiError(error) ? error.details : null;
+    if (isApiError(error) && error.code === 'FORBIDDEN_SCOPE' && (isWage || isEmployee)) {
+      toast.error(
+        t(
+          isEmployee
+            ? 'finance.payment.errors.overEmployee'
+            : typeof details === 'object' && details !== null && 'owed' in details
+              ? 'finance.payment.errors.overWage'
+              : 'common.errors.forbidden',
+        ),
+      );
       return;
     }
     if (isApiError(error) && error.rule === '3.9.5-target') {
@@ -162,21 +183,52 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
   // One request at a time (owner rule 2026-11-09): held from the click to the answer.
   const inFlight = useInFlight();
   const submit = () => {
-    if (!isComplete || !figures || overdraft || isDateEarly) return;
+    if (!isComplete || overdraft || isDateEarly) return;
     setOverdraftFor(null);
     const common = {
-      farmId: payee.farmId,
-      amount: toQepik(values.amount),
-      businessDate: values.date,
-      targets: selected,
-      executedById: values.executedById,
-      ...(isOut ? { assignedById: values.assignedById } : {}),
-      ...(values.note.trim() ? { note: values.note.trim() } : {}),
       clientUuid,
+      farmId: payee.farmId,
+      businessDate: values.date,
+      amount: toQepik(values.amount),
+      ...(values.note.trim() ? { note: values.note.trim() } : {}),
     };
+    // Money out names who ordered it and who paid, money in who received it (R-26).
+    const persons = isOut
+      ? { assignedById: values.assignedById, paidById: executedById }
+      : { receivedById: executedById };
+    // A pick of the breakdown (or the record the dialog was opened from) by its kind.
+    const kindOf = (id: string) =>
+      party.data?.find((item) => item.id === id)?.kind ??
+      (id === payee.target ? payee.targetKind : undefined);
     const body: PaymentRequest = isWage
-      ? { ...common, categoryId: payee.partyId }
-      : { ...common, partyId: payee.partyId, direction: payee.direction };
+      ? {
+          ...common,
+          assignedById: values.assignedById,
+          paidById: executedById,
+          categoryId: payee.partyId,
+          ...(selected.length > 0 ? { eventIds: selected } : {}),
+        }
+      : isEmployee
+        ? {
+            ...common,
+            assignedById: values.assignedById,
+            paidById: executedById,
+            employeeId: payee.partyId,
+            ...(selected.length > 0 ? { eventIds: selected } : {}),
+          }
+        : {
+            ...common,
+            ...persons,
+            partyId: payee.partyId,
+            direction: payee.direction,
+            ...(selected.length > 0
+              ? {
+                  targets: selected.map((id) =>
+                    kindOf(id) === 'OPENING' ? { openingId: id } : { eventId: id },
+                  ),
+                }
+              : {}),
+          };
     return save.mutateAsync(body, {
       onSuccess: (payment) => {
         toast.success(t('finance.payment.saved', { docNo: payment.docNo }));
@@ -186,21 +238,22 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
     });
   };
 
-  const toOptions = (people: typeof employees.data) =>
-    (people ?? [])
-      .filter((person) => person.active)
-      .map((person) => ({ value: person.id, label: person.name }));
-  const personOptions = toOptions(employees.data);
-  // «Ödəyən» needs the kassa-out permission, «Qəbul edən» the kassa-in one (R-53, P:16182); the backend's flags.
-  const executorOptions = toOptions(
-    employees.data?.filter((person) => (isOut ? person.canPayOut : person.canReceive)),
-  );
+  const personOptions = (employees.data ?? [])
+    .filter((person) => person.active)
+    .map((person) => ({ value: person.id, label: person.name }));
+  // «Ödəyən» / «Qəbul edən»: the farm's cash list for the direction (R-53, P:16182; OQ2 §49 Y5), the backend's: its
+  // employees with the owner's grant and its system users; a login that is also a listed employee is offered once.
+  const listedEmployees = cashPeople?.employees ?? [];
+  const executorOptions = [
+    ...listedEmployees,
+    ...(cashPeople?.users ?? []).filter(
+      (person) => !listedEmployees.some((employee) => employee.name === person.name),
+    ),
+  ].map((person) => ({ value: person.id, label: person.name }));
   // The full worker form belongs to a module not built yet: the add row shows «tezliklə» (Q17).
   const staff = useNewStaff();
   // Oldest first, like the allocator closes them (P:15824).
-  const rows = (party.data?.items ?? []).toSorted((a, b) =>
-    a.businessDate.localeCompare(b.businessDate),
-  );
+  const rows = (party.data ?? []).toSorted((a, b) => a.businessDate.localeCompare(b.businessDate));
   // The backend's maximum once it answered (a record's cap, P:9152), the row's figure before.
   const open = formatMoney(lastFigures?.open ?? payee.open);
   const intro = headDocNo
@@ -242,10 +295,8 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
             type="submit"
             form="finance-payment"
             size="lg"
-            // The overdraft and the overpay are the backend's answer for this amount: the save waits for it.
-            disabled={
-              !isComplete || !figures || overdraft !== null || isDateEarly || save.isPending
-            }
+            // An overdraft the preview found blocks; without a preview the backend's 409 decides (D-j1).
+            disabled={!isComplete || overdraft !== null || isDateEarly || save.isPending}
             loading={inFlight.pending}
           >
             {t('finance.payment.save')}
@@ -263,9 +314,6 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
         className="flex flex-col gap-3"
       >
         <p className="-mt-1 text-compact leading-normal text-muted tnum">{intro}</p>
-        {isFresh && preview.isError && (
-          <Callout tone="danger">{t(errorMessageKey(preview.error))}</Callout>
-        )}
         {overdraftFor === previewJson && (
           <Callout tone="danger">{t('finance.payment.errors.overdraftSaved')}</Callout>
         )}
@@ -353,7 +401,12 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
             <div className="rounded-control border border-divider bg-canvas px-3 py-[10px] text-compact font-semibold text-muted tnum">
               {t('finance.payment.kassaOf', {
                 farm: farmName,
-                amount: lastFigures ? formatMoney(lastFigures.cashBalance) : '…',
+                // No preview (pending BR-08) is no figure: «—».
+                amount: lastFigures
+                  ? formatMoney(lastFigures.cashBalance)
+                  : preview.isError
+                    ? '—'
+                    : '…',
               })}
             </div>
           </div>
@@ -390,7 +443,7 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
               <SearchSelect
                 {...control}
                 options={executorOptions}
-                value={values.executedById}
+                value={executedById}
                 onChange={(id) => change({ executedById: id })}
                 placeholder={t('finance.payment.personPlaceholder')}
                 emptyText={t('finance.payment.noPerson')}

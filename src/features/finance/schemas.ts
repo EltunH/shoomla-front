@@ -434,124 +434,251 @@ export const balanceSummarySchema = z.object({
   receivableAging: z.array(z.object({ bucket: ageBucketSchema, amount: z.number().int() })),
 });
 
-const balancePartySchema = z.object({
+/** Receivable aging totals of a party (openapi `AgingTotalsResponseDTO`): what it owes, by the age of each record. */
+const agingSchema = z.object({
+  age0To30: z.number().int(),
+  age31To60: z.number().int(),
+  age61To90: z.number().int(),
+  ageOver90: z.number().int(),
+}) satisfies z.ZodType<ApiSchemas['AgingTotalsResponseDTO']>;
+export type Aging = z.infer<typeof agingSchema>;
+
+/**
+ * `GET /v1/balances?farmId&side` row (openapi `PartyBalanceListItemResponseDTO`, BW8j2): `balance` positive = the farm
+ * owes. The mock adds pending extras the screens show when present: the row's farm under «Bütün bağlar» (BR-05), the
+ * last movement and the open record count (AN-104, BR-62).
+ */
+export const partyBalanceRowSchema = z.object({
+  partyId: z.string(),
+  name: z.string(),
+  type: z.enum(['CUSTOMER', 'SUPPLIER', 'LANDOWNER']),
+  balance: z.number().int(),
+  aging: agingSchema.nullable(),
+  overdueDays: z.number().int().nullable(),
+  dueToday: z.boolean(),
+  farmId: z.string().optional(),
+  lastMovementDate: z.string().nullable().optional(),
+  openCount: z.number().int().optional(),
+}) satisfies z.ZodType<ApiSchemas['PartyBalanceListItemResponseDTO']>;
+
+/** `GET /v1/balances/employees` row (openapi `EmployeeBalanceResponseDTO`): positive = the farm owes the salary. */
+export const employeeBalanceRowSchema = z.object({
+  employeeId: z.string(),
+  name: z.string(),
+  surname: z.string().nullable(),
+  active: z.boolean(),
+  balance: z.number().int(),
+  farmId: z.string().optional(),
+}) satisfies z.ZodType<ApiSchemas['EmployeeBalanceResponseDTO']>;
+
+/**
+ * `GET /v1/balances/wages/categories?farmId` (pending BR-78, owner Q556 re-decided b): a crew's open wages per day-labour
+ * category, `balance` positive = the farm owes, with the pay schedule's next day (AN-103). NOT IN BACKEND YET.
+ */
+export const crewBalanceRowSchema = z.object({
+  categoryId: z.string(),
+  name: z.string(),
+  balance: z.number().int(),
+  overdueDays: z.number().int().nullable(),
+  lastMovementDate: z.string().nullable(),
+  schedule: scheduleSchema,
+  /** Its open wage records («· N qeyd», P:9149). */
+  openCount: z.number().int(),
+  farmId: z.string().optional(),
+});
+
+/** `GET /v1/balances/wages` row (openapi `WageDebtResponseDTO`) + the pending `categoryId`, `description` (BR-78). */
+export const wageDebtSchema = z.object({
+  eventId: z.string(),
+  docNo: z.string(),
+  businessDate: z.string(),
+  amount: z.number().int(),
+  open: z.number().int(),
+  dueOn: z.string(),
+  overdueDays: z.number().int().nullable(),
+  categoryId: z.string().optional(),
+  description: z.string().optional(),
+}) satisfies z.ZodType<ApiSchemas['WageDebtResponseDTO']>;
+
+/** `GET /v1/balances/nisye` row (openapi `OpenCreditResponseDTO`): one open credit owed to the farm. */
+export const openCreditSchema = z.object({
+  kind: z.enum(['OPENING', 'EVENT']),
+  id: z.string(),
+  docNo: z.string().nullable(),
+  businessDate: z.string(),
+  amount: z.number().int(),
+  open: z.number().int(),
+  dueDate: z.string().nullable(),
+  overdueDays: z.number().int().nullable(),
+  dueToday: z.boolean(),
   partyId: z.string(),
   partyName: z.string(),
-  partyType: balancePartyTypeSchema,
-  farmId: z.string(),
-  farmName: z.string(),
-  schedule: scheduleSchema,
+  farmId: z.string().optional(),
 });
+export type OpenCredit = z.infer<typeof openCreditSchema>;
 
-/**
- * `GET /v1/balances?farmId&side&bucket&type&sort&from&to` (AC-9, S9:176): one row per (party, farm), amounts
- * unsigned. The object wrapper, `types`, `range`, `total` and the filters beyond `side` are AN-104 (inferred).
- */
-export const balanceListSchema = z.object({
-  items: z.array(
-    balancePartySchema.extend({
-      amount: z.number().int(),
-      lastMovementDate: z.string().nullable(),
-      ageBucket: ageBucketSchema,
-      /** Most overdue open item; null when nothing is past its due day. */
-      overdueDays: z.number().int().nullable(),
-      /** Open records behind the balance («· N qeyd», P:9149); AN-104 (inferred). */
-      openCount: z.number().int().default(1),
+/** `GET /v1/finance/payroll-today` (openapi `PayrollTodayResponseDTO`, T-8.3d): what is due by the farm's today. */
+export const payrollTodaySchema = z.object({
+  wages: z.array(
+    z.object({
+      farmId: z.string(),
+      scheduleCategoryId: z.string().nullable(),
+      count: z.number().int(),
+      open: z.number().int(),
+      oldestDueOn: z.string(),
+      overdueDays: z.number().int(),
+      today: z.boolean(),
     }),
   ),
-  total: z.number().int(),
-  /** With `limit`: the parties past it and their sum («+N tərəf · X — hamısına bax», P:9157); AN-104 (inferred). */
-  rest: z.object({ count: z.number().int(), amount: z.number().int() }).nullable().default(null),
-  types: z.array(balancePartyTypeSchema),
-  /** The open items whose payment day falls in `from`..`to` (payables). */
-  range: z.object({ amount: z.number().int(), count: z.number().int() }).nullable(),
+  employees: z.array(
+    z.object({
+      farmId: z.string(),
+      employeeId: z.string(),
+      name: z.string(),
+      surname: z.string().nullable(),
+      open: z.number().int(),
+      oldestDueOn: z.string(),
+      overdueDays: z.number().int(),
+    }),
+  ),
 });
+export type PayrollToday = z.infer<typeof payrollTodaySchema>;
 
-const dueRowSchema = balancePartySchema.extend({
-  /** Open amount due today or earlier. */
+/** `GET /v1/finance/salaries/pending` row (openapi `SalaryPendingResponseDTO`): a month's salaries not yet booked. */
+export const salaryPendingSchema = z.object({
+  farmId: z.string(),
+  month: z.string(),
+  employeeCount: z.number().int(),
+  amount: z.number().int().nullable(),
+  dueOn: z.string().nullable(),
+  /** Pending extra (BR-62): days past `dueOn` («gecikib N gün», P:2074-2081); without it the due day is shown. */
+  overdueDays: z.number().int().optional(),
+}) satisfies z.ZodType<ApiSchemas['SalaryPendingResponseDTO']>;
+export type SalaryPending = z.infer<typeof salaryPendingSchema>;
+
+/** A debt of the party detail (openapi `DebtCoverResponseDTO` / `ReceivableCoverResponseDTO`) + the mock's extras. */
+const coverSchema = z.object({
+  kind: z.enum(['OPENING', 'EVENT']),
+  id: z.string(),
+  docNo: z.string().nullable(),
+  businessDate: z.string(),
   amount: z.number().int(),
-  /** 0 = due today. */
-  overdueDays: z.number().int(),
-  openCount: z.number().int(),
-  /** The party's whole open balance. */
-  partyTotal: z.number().int(),
+  covered: z.number().int(),
+  open: z.number().int(),
+  /** A receivable's age, due day and days late (`ReceivableCoverResponseDTO`); a payable has none. */
+  bucket: ageBucketSchema.optional(),
+  dueDate: z.string().nullable().optional(),
+  overdueDays: z.number().int().nullable().optional(),
+  /** Pending extras (AN-104): the record's words and weight. */
+  description: z.string().optional(),
+  quantityGram: z.number().int().nullable().optional(),
 });
 
-/** `GET /v1/balances/today?farmId`: «Bu gün» lists. NOT IN BACKEND YET (docs/API_NEEDS.md AN-103), (inferred). */
-export const balancesTodaySchema = z.object({
-  payables: z.array(dueRowSchema),
-  receivables: z.array(dueRowSchema),
-  /**
-   * Monthly salaries not yet calculated whose pay day is today or earlier, one per farm × month (P:7906-7922, P:9261);
-   * `amount` is the sum of the card salaries. AN-109 (inferred).
-   */
-  salaryGroups: z
-    .array(
-      z.object({
-        farmId: z.string(),
-        farmName: z.string(),
-        month: z.string(),
-        count: z.number().int(),
-        amount: z.number().int(),
-        dueDate: z.string(),
-        overdueDays: z.number().int(),
-      }),
-    )
-    .default([]),
-});
-
-/**
- * `GET /v1/balances/{partyId}?farmId` (AC-9, S9:176): the party's open items with `remaining` and `overdueDays`. The
- * summary lines (opening, sales total, payments in) are AN-104 (inferred).
- */
-export const partyBalanceSchema = balancePartySchema.omit({ schedule: true }).extend({
-  amount: z.number().int(),
-  lastMovementDate: z.string().nullable(),
-  ageBucket: ageBucketSchema,
-  opening: z.object({ amount: z.number().int(), remaining: z.number().int() }).nullable(),
-  salesTotal: z.number().int(),
-  paymentsIn: z.number().int(),
-  items: z.array(
+/** A party that is not a customer holding our advance (P:12802-12817): pending extra (AN-147). */
+const advanceSchema = z.object({
+  paidOut: z.number().int(),
+  paidOutCount: z.number().int(),
+  refunded: z.number().int(),
+  refundedCount: z.number().int(),
+  owed: z.number().int(),
+  owedCount: z.number().int(),
+  opening: z.number().int(),
+  records: z.array(
     z.object({
       id: z.string(),
-      /** ADVANCE: a payment's part beyond every open item (R-24). */
-      kind: z.enum(['SALE', 'EVENT', 'PURCHASE', 'WAGE', 'ADVANCE']),
       docNo: z.string().nullable(),
       businessDate: z.string(),
-      dueDate: z.string().nullable(),
+      /** Category, or the material of a credit purchase. */
       description: z.string(),
-      quantityGram: z.number().int().nullable(),
-      remaining: z.number().int(),
-      overdueDays: z.number().int().nullable(),
+      amount: z.number().int(),
+      coverage: z.enum(['FULL', 'PART', 'OPEN']),
     }),
   ),
-  /**
-   * A party that is not a customer holding our advance (P:12802-12817, AN-147, inferred): what we paid it, what came
-   * back, its owed records the advance covered (newest first) and the opening rest; null otherwise.
-   */
-  advance: z
-    .object({
-      paidOut: z.number().int(),
-      paidOutCount: z.number().int(),
-      refunded: z.number().int(),
-      refundedCount: z.number().int(),
-      owed: z.number().int(),
-      owedCount: z.number().int(),
-      opening: z.number().int(),
-      records: z.array(
-        z.object({
-          id: z.string(),
-          docNo: z.string().nullable(),
-          businessDate: z.string(),
-          /** Category, or the material of a credit purchase. */
-          description: z.string(),
-          amount: z.number().int(),
-          coverage: z.enum(['FULL', 'PART', 'OPEN']),
-        }),
-      ),
-    })
-    .nullable(),
 });
+
+/**
+ * `GET /v1/balances/{partyId}?farmId` (openapi `PartyBalanceDetailResponseDTO`): the party's debts with what payments
+ * cover. The summary lines the dialog shows beyond them (sales total, payments in, last movement, the advance block)
+ * are the mock's pending extras (AN-104, AN-147); the real backend's answer shows «—» there.
+ */
+export const partyBalanceDetailSchema = z.object({
+  partyId: z.string(),
+  name: z.string(),
+  /** WORKER: a crew's detail by its category, the pending extension of BR-78 (the mock's). */
+  type: z.enum(['CUSTOMER', 'SUPPLIER', 'LANDOWNER', 'WORKER']),
+  balance: z.number().int(),
+  payables: z.array(coverSchema),
+  receivables: z.array(coverSchema),
+  lastMovementDate: z.string().nullable().optional(),
+  salesTotal: z.number().int().optional(),
+  paymentsIn: z.number().int().optional(),
+  advance: advanceSchema.nullable().optional(),
+});
+
+/** `GET /v1/balances/employees/{employeeId}` (openapi `EmployeeBalanceDetailResponseDTO`): its owed salaries. */
+export const employeeBalanceDetailSchema = z.object({
+  employeeId: z.string(),
+  salaries: z.array(
+    z.object({
+      id: z.string(),
+      docNo: z.string(),
+      businessDate: z.string(),
+      salaryMonth: z.string().nullable(),
+      amount: z.number().int(),
+      covered: z.number().int(),
+      open: z.number().int(),
+    }),
+  ),
+});
+
+/** The rows the screens show for a balance (parties, crews, employees), built from the reads above. */
+export type BalanceRow = {
+  partyId: string;
+  partyName: string;
+  partyType: z.infer<typeof balancePartyTypeSchema>;
+  farmId: string;
+  farmName: string;
+  /** What is owed, unsigned (the side says who owes). */
+  amount: number;
+  lastMovementDate: string | null;
+  /** The oldest open part of a receivable (`aging`); null when the backend gives none. */
+  ageBucket: z.infer<typeof ageBucketSchema> | null;
+  aging: Aging | null;
+  overdueDays: number | null;
+  openCount: number | null;
+  schedule: z.infer<typeof scheduleSchema>;
+};
+
+/** An open record of a payee: a party's debt, a crew's wage or an employee's salary (the payment picks these). */
+export type PayeeItem = {
+  id: string;
+  kind: 'OPENING' | 'EVENT' | 'SALE' | 'WAGE' | 'SALARY';
+  docNo: string | null;
+  businessDate: string;
+  dueDate: string | null;
+  description: string;
+  quantityGram: number | null;
+  remaining: number;
+  overdueDays: number | null;
+};
+
+/** The party detail as the dialog shows it. */
+export type PartyBalance = {
+  partyId: string;
+  partyName: string;
+  partyType: z.infer<typeof balancePartyTypeSchema>;
+  farmId: string;
+  farmName: string;
+  amount: number;
+  lastMovementDate: string | null;
+  ageBucket: z.infer<typeof ageBucketSchema> | null;
+  opening: { amount: number; remaining: number } | null;
+  salesTotal: number | null;
+  paymentsIn: number | null;
+  /** Open records on the balance's side, the opening among them. */
+  items: PayeeItem[];
+  advance: z.infer<typeof advanceSchema> | null;
+};
 
 export const paymentDirectionSchema = z.enum(['IN', 'OUT']);
 
@@ -573,13 +700,33 @@ export const paymentPreviewSchema = z.object({
   minDate: z.string().nullable(),
 });
 
-/** `ÖD-` receipt as `POST /v1/payments` / `/payments/wages` / `/{id}/cancel` answer it (AC-4, AC-7); (inferred). */
+/** `ÖD-` receipt (openapi `PaymentResponseDTO`): the answer of every payment write and of its void (BW8j2). */
 export const paymentSchema = z.object({
   id: z.string(),
   docNo: z.string(),
+  farmId: z.string(),
   direction: paymentDirectionSchema,
+  payee: z.enum(['PARTY', 'WAGE', 'EMPLOYEE']),
+  partyId: z.string().nullable(),
+  employeeId: z.string().nullable(),
+  businessDate: z.string(),
   amount: z.number().int(),
+  assignedById: z.string().nullable(),
+  paidById: z.string().nullable(),
+  paidByUser: z.boolean(),
+  receivedById: z.string().nullable(),
+  receivedByUser: z.boolean(),
+  note: z.string().nullable(),
   status: z.enum(['CONFIRMED', 'VOID']),
+  voidReason: z.string().nullable(),
+  targets: z.array(
+    z.object({
+      seq: z.number().int(),
+      eventId: z.string().nullable(),
+      openingId: z.string().nullable(),
+      amount: z.number().int().nullable(),
+    }),
+  ),
 });
 
 /** A typed manat amount: digits with up to two decimals, comma or point. */

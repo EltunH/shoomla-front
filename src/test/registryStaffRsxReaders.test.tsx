@@ -87,9 +87,12 @@ test('RSX-2: the payment dialog «Ödəyən» lists only people who may pay (P:1
   const title = t('finance.payment.titleOut', { party: 'Box Pak MMC' });
   await user.click(await screen.findByRole('button', { name: title }));
   const host = await screen.findByRole('dialog', { name: title });
+  // BW8j2: the same cash list as the kassa drawer (the employees with the grant, then the system users).
   expect(await optionsOf(user, host, startsWith(t('finance.payment.paidBy')))).toEqual([
     'Elşən Quliyev',
     'Rauf Hüseynov',
+    'Elçin Şəfa',
+    'Leyla Məmmədova',
   ]);
   expect(await optionsOf(user, host, startsWith(t('finance.payment.assignedBy')))).toContain(
     'Kamran Əliyev',

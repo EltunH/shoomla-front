@@ -615,27 +615,175 @@ function dueRows(rows: ReturnType<typeof balanceRows>, side: 1 | -1) {
     .toSorted((a, b) => b.amount - a.amount);
 }
 
-// ---- Payments `ÖD-` (AC-4..AC-9a, S9:174-180; FINANCE_SPEC 3.5, 3.6). Request names beyond `direction` and
-// `targets` are (inferred); the preview is NOT IN BACKEND YET (AN-96). ----
+/** The registry parties' balance rows (openapi `PartyType`); employees and crews have their own reads (BW8j2). */
+const PARTY_TYPES: readonly string[] = ['CUSTOMER', 'SUPPLIER', 'LANDOWNER'];
+const partyBalanceRows = (farmIds: string[]) =>
+  balanceRows(farmIds).filter((row) => PARTY_TYPES.includes(row.partyType));
 
-const personsBody = {
-  assignedById: z.string().nullish(),
-  executedById: z.string().nullish(),
-};
-const paymentBody = z.object({
-  farmId: z.string(),
-  partyId: z.string(),
-  direction: z.enum(['IN', 'OUT']),
-  amount: z.number().int(),
-  businessDate: z.string(),
-  targets: z.array(z.string()).default([]),
-  ...personsBody,
-  note: z.string().nullish(),
-  clientUuid: z.string(),
+/** The monthly employees of the farms with a non-zero balance (the mock books them as ledger parties, AN-126). */
+function employeeBalanceRows(farmIds: string[]) {
+  const rows = balanceRows(farmIds);
+  return EMPLOYEES.filter((person) => farmIds.includes(person.farmId))
+    .flatMap((person) => {
+      const row = rows.find((item) => item.partyId === person.id && item.farmId === person.farmId);
+      return row && row.amount !== 0 ? [{ person, amount: row.amount, items: row.items }] : [];
+    })
+    .toSorted((a, b) => staffName(a.person).localeCompare(staffName(b.person), 'az'));
+}
+
+/** What a party owes by the age of each open record (openapi `AgingTotalsResponseDTO`). */
+function agingOf(open: PartyItem[], today: string) {
+  const sum = (bucket: (typeof AGE_BUCKETS)[number]) =>
+    open
+      .filter((item) => item.remaining > 0 && bucketOf(item.businessDate, today) === bucket)
+      .reduce((total, item) => total + item.remaining, 0);
+  return {
+    age0To30: sum('AGE_0_30'),
+    age31To60: sum('AGE_31_60'),
+    age61To90: sum('AGE_61_90'),
+    ageOver90: sum('AGE_OVER_90'),
+  };
+}
+
+/** An open receivable as openapi `ReceivableCoverResponseDTO` / `OpenCreditResponseDTO` read it. */
+function receivableCover(item: PartyItem, today: string) {
+  const overdue = overdueDays(item, today);
+  return {
+    kind: item.kind === 'OPENING' ? ('OPENING' as const) : ('EVENT' as const),
+    id: item.id,
+    docNo: item.docNo,
+    businessDate: item.businessDate,
+    amount: item.amount,
+    covered: item.amount - item.remaining,
+    open: item.remaining,
+    ageDays: Math.max(0, daysSince(item.businessDate, today)),
+    bucket: bucketOf(item.businessDate, today),
+    dueDate: item.dueDate,
+    overdueDays: item.remaining > 0 ? overdue : null,
+    dueToday: item.remaining > 0 && item.dueDate === today,
+  };
+}
+
+/** One page of rows as the backend pages a list (`page`, `limit` ≤ 100). */
+function pageOfRows(rows: unknown[], query: URLSearchParams) {
+  const pageNumber = Math.max(1, Number(query.get('page') ?? 1));
+  const limit = Math.min(100, Math.max(1, Number(query.get('limit') ?? 20)));
+  const start = (pageNumber - 1) * limit;
+  return page(rows.slice(start, start + limit), { page: pageNumber, limit, total: rows.length });
+}
+
+/**
+ * AN-147 (pending): a party that is not a customer holding our advance (P:12802-12817): what we paid it, what came
+ * back, its owed records the advance covered (newest first) and the opening rest; null otherwise.
+ */
+function advanceOf(found: ReturnType<typeof balanceRows>[number]) {
+  if (found.partyType === 'CUSTOMER' || found.amount <= 0) return null;
+  const live = found.paid.filter((item) => item.status !== 'VOID');
+  const sum = (list: { amount: number }[]) =>
+    list.reduce((total, item) => total + Math.abs(item.amount), 0);
+  const out = live.filter((item) => item.direction === 'OUT');
+  const back = live.filter((item) => item.direction === 'IN');
+  // Owed records: expense / Sərmayə rows, credit purchases and a crew's wage lines (gate F3 G-1).
+  const records = found.items.filter(
+    (item) => item.kind === 'EVENT' || item.kind === 'PURCHASE' || item.kind === 'WAGE',
+  );
+  // Coverage like the prototype's `_debtAlloc` (P:9100-9109): a pool of what was paid on them (Σ − what is still
+  // owed on the balance) covers the records oldest first (gate F3 G-2).
+  let pool = sum(records) - Math.max(0, -found.amount);
+  const covered = new Map(
+    records
+      .toSorted((a, b) => a.businessDate.localeCompare(b.businessDate))
+      .map((item) => {
+        const amount = Math.abs(item.amount);
+        const used = Math.max(0, Math.min(pool, amount));
+        pool -= used;
+        return [item.id, used === amount ? 'FULL' : used > 0 ? 'PART' : 'OPEN'] as const;
+      }),
+  );
+  return {
+    paidOut: sum(out),
+    paidOutCount: out.length,
+    refunded: sum(back),
+    refundedCount: back.length,
+    owed: sum(records),
+    owedCount: records.length,
+    opening: found.amount - (sum(out) - sum(back) - sum(records)),
+    // Newest first; on one date the later booked first (P:12809, gate F3 G-7).
+    records: records
+      .toReversed()
+      .toSorted((a, b) => b.businessDate.localeCompare(a.businessDate))
+      .map((item) => {
+        const event = db.financeEvents.find((entry) => entry.id === item.id);
+        const purchase = db.purchases.find((entry) => entry.id === item.id);
+        const work = db.workEntries.find((entry) => entry.id === item.id);
+        return {
+          id: item.id,
+          // A wage line is named by its finance record (the Məsrəf row), like the prototype «MS-117».
+          docNo: work?.wageDocNo ?? item.docNo,
+          businessDate: item.businessDate,
+          description: event
+            ? (FINANCE_CATEGORIES.find((entry) => entry.id === event.categoryId)?.name ?? '')
+            : purchase
+              ? (materialOf(purchase.materialId)?.name ?? '')
+              : // A wage line: its finance record's category (Əmək, or set-up labour booked as Sərmayə).
+                work
+                ? categoryName(
+                    `fc-${work.farmId}-${work.isCapex ? 'orchard-planting-labour' : 'labour'}`,
+                  )
+                : item.description,
+          amount: Math.abs(item.amount),
+          coverage: covered.get(item.id) ?? ('OPEN' as const),
+        };
+      }),
+  };
+}
+
+// ---- Payments `ÖD-` (AC-4..AC-9a, S9:174-180; FINANCE_SPEC 3.5, 3.6). openapi bodies (BW8j2): a party on
+// `/payments` (`CreatePaymentRequestDTO`), a crew on `/payments/wages` (`CreateWagePaymentRequestDTO`; by category, the
+// pending `categoryId` of owner Q556 re-decided b, BR-78), a monthly employee on `/payments/employees`. The preview is
+// pending (BR-08, AN-96). The mock keeps one receipt store: `targets` = the debts named (event or opening ids),
+// `executedById` = `paidById` (out) or `receivedById` (in). ----
+
+const paymentTarget = z.object({
+  eventId: z.string().optional(),
+  openingId: z.string().optional(),
 });
-/** `POST /v1/payments/wages`: a worker category's day-wage debt, always paid out (AC-7). */
-const wagePaymentBody = paymentBody.omit({ partyId: true, direction: true }).extend({
+const paymentBody = z.object({
+  clientUuid: z.string(),
+  farmId: z.string(),
+  direction: z.enum(['IN', 'OUT']),
+  partyId: z.string(),
+  businessDate: z.string(),
+  amount: z.number().int(),
+  assignedById: z.string().optional(),
+  paidById: z.string().optional(),
+  receivedById: z.string().optional(),
+  note: z.string().max(200).optional(),
+  targets: z.array(paymentTarget).default([]),
+});
+/** `POST /v1/payments/wages`: a crew's day-wage debt, always paid out (AC-7); `eventIds` when records are picked. */
+const wagePaymentBody = z.object({
+  clientUuid: z.string(),
+  farmId: z.string(),
+  businessDate: z.string(),
+  amount: z.number().int(),
+  assignedById: z.string(),
+  paidById: z.string(),
+  eventIds: z.array(z.string()).default([]),
   categoryId: z.string(),
+  note: z.string().max(200).optional(),
+});
+/** `POST /v1/payments/employees`: a monthly employee's salary, or an advance (Owner / Accountant only). */
+const employeePaymentBody = z.object({
+  clientUuid: z.string(),
+  farmId: z.string(),
+  employeeId: z.string(),
+  businessDate: z.string(),
+  amount: z.number().int(),
+  assignedById: z.string(),
+  paidById: z.string(),
+  eventIds: z.array(z.string()).default([]),
+  note: z.string().max(200).optional(),
 });
 const paymentPreviewBody = z.object({
   farmId: z.string(),
@@ -743,17 +891,64 @@ function payeeOf(
     : null;
 }
 
-type PaymentData = z.infer<typeof paymentBody>;
+type PaymentData = {
+  clientUuid: string;
+  farmId: string;
+  direction: Payment['direction'];
+  amount: number;
+  businessDate: string;
+  /** The debts named first (event or opening ids). */
+  targets: string[];
+  assignedById?: string | undefined;
+  paidById?: string | undefined;
+  receivedById?: string | undefined;
+  note?: string | undefined;
+};
 
-/** One handler for party and wage payments: same checks, order 403 → 422 → 423 → 409 (S8:199). */
+/** The receipt as openapi `PaymentResponseDTO` (BW8j2): the payee kind, who paid or received, the debts named. */
+function paymentAnswer(payment: Payment) {
+  const isStaff =
+    payment.partyKind === 'PARTY' && EMPLOYEES.some((item) => item.id === payment.partyId);
+  const isOut = payment.direction === 'OUT';
+  const isUser = (id: string | null) => id !== null && USERS.some((user) => user.id === id);
+  return {
+    id: payment.id,
+    createdAt: payment.createdAt,
+    updatedAt: payment.createdAt,
+    farmId: payment.farmId,
+    docNo: payment.docNo,
+    direction: payment.direction,
+    payee: payment.partyKind === 'WAGE' ? 'WAGE' : isStaff ? 'EMPLOYEE' : 'PARTY',
+    partyId: payment.partyKind === 'PARTY' && !isStaff ? payment.partyId : null,
+    employeeId: isStaff ? payment.partyId : null,
+    businessDate: payment.businessDate,
+    amount: payment.amount,
+    assignedById: payment.assignedById,
+    paidById: isOut ? payment.executedById : null,
+    paidByUser: isOut && isUser(payment.executedById),
+    receivedById: isOut ? null : payment.executedById,
+    receivedByUser: !isOut && isUser(payment.executedById),
+    note: payment.note,
+    status: payment.status,
+    voidReason: payment.voidReason,
+    targets: payment.targets.map((id, index) => ({
+      seq: index + 1,
+      eventId: id.startsWith('op-') ? null : id,
+      openingId: id.startsWith('op-') ? id : null,
+      amount: null,
+    })),
+  };
+}
+
+/** One handler for party, wage and employee payments: same checks, order 403 → 422 → 423 → 409 (S8:199). */
 function recordPayment(request: Request, payee: Payee, data: PaymentData) {
   const retry = db.payments.find((item) => item.id === db.createdByClient.get(data.clientUuid));
-  if (retry) return ok(retry, 201);
+  if (retry) return ok(paymentAnswer(retry), 201);
   if (!inUserScope(request, data.farmId)) return outOfScope();
   const { items, open, minDate } = payeeState(payee, data.direction);
-  // Menecer may pay a wage debt, not more than it (S9:180).
+  // Menecer may pay a wage or an employee's debt, not more than it (S9:180; D26④: no advance from him).
   if (userFromRequest(request)?.role === 'MANAGER' && data.amount > open) {
-    return apiError(403, 'FORBIDDEN_SCOPE', 'Over the wage debt', { details: { owed: open } });
+    return apiError(403, 'FORBIDDEN_SCOPE', 'Over the debt', { details: { owed: open } });
   }
   if (data.amount <= 0) return fieldError('amount');
   if (data.businessDate > todayIso()) return fieldError('businessDate', '3.0.9-3');
@@ -762,14 +957,31 @@ function recordPayment(request: Request, payee: Payee, data: PaymentData) {
   const earliest = picked.at(-1)?.businessDate ?? minDate;
   if (earliest && data.businessDate < earliest) return fieldError('businessDate', 'B10');
   // R-26 v4: money in names who received it; money out who ordered it and who paid.
-  if (!isEmployee(data.executedById, [data.farmId])) return fieldError('executedById', 'R-26');
-  if (data.direction === 'OUT' && !isEmployee(data.assignedById, [data.farmId])) {
+  const isOut = data.direction === 'OUT';
+  const wanted = isOut ? ['assignedById', 'paidById'] : ['receivedById'];
+  const named = (['assignedById', 'paidById', 'receivedById'] as const).filter(
+    (field) => data[field] !== undefined,
+  );
+  const missing = wanted.find((field) => !named.some((item) => item === field));
+  const extra = named.find((field) => !wanted.includes(field));
+  if (missing ?? extra) return fieldError(missing ?? extra ?? 'paidById', 'R-26');
+  if (isOut && !isEmployee(data.assignedById, [data.farmId])) {
     return fieldError('assignedById', 'R-26');
   }
-  if (data.direction === 'IN' && data.assignedById) return fieldError('assignedById', 'R-26');
+  // The payer / receiver: an employee with the owner's grant or a system user of the farm's cash list (R-53, Y5).
+  const executedById = (isOut ? data.paidById : data.receivedById) ?? '';
+  const person = cashPersonRefusal(
+    request,
+    isOut ? 'paidById' : 'receivedById',
+    executedById,
+    data.farmId,
+    data.direction,
+    false,
+  );
+  if (person) return person;
   if (isLocked(data.farmId, data.businessDate)) return locked([data.farmId], data.businessDate);
   const balance = kassaOf(data.farmId);
-  if (data.direction === 'OUT' && data.amount > balance) {
+  if (isOut && data.amount > balance) {
     return apiError(409, 'OVERDRAFT', 'Payment is over the farm cash balance', {
       rule: 'R-01',
       details: { balance },
@@ -788,7 +1000,7 @@ function recordPayment(request: Request, payee: Payee, data: PaymentData) {
     businessDate: data.businessDate,
     targets: data.targets,
     assignedById: data.assignedById ?? null,
-    executedById: data.executedById ?? null,
+    executedById,
     note: data.note?.trim() || null,
     status: 'CONFIRMED',
     voidReason: null,
@@ -796,7 +1008,7 @@ function recordPayment(request: Request, payee: Payee, data: PaymentData) {
   };
   db.payments = [...db.payments, payment];
   db.createdByClient.set(data.clientUuid, payment.id);
-  return ok(payment, 201);
+  return ok(paymentAnswer(payment), 201);
 }
 
 // ---- Cash operations `KS-` (FN-3, FN-5; PFn:80-91, S9:44-90; FINANCE_SPEC 3.4). `debt` (Q51, AN-102),
@@ -2604,12 +2816,11 @@ function recordIncome(request: Request, data: IncomeData, isSale: boolean) {
       { id: data.partyId, kind: 'PARTY', farmId: data.farmId },
       {
         farmId: data.farmId,
-        partyId: data.partyId,
         direction: 'IN',
         amount: data.advance ?? 0,
         businessDate: data.businessDate,
         targets: [record.id],
-        executedById: data.receivedById ?? '',
+        receivedById: data.receivedById ?? '',
         note: `Beh — ${record.docNo}`,
         clientUuid: `${data.clientUuid}-beh`,
       },
@@ -5197,12 +5408,11 @@ export const financeHandlers = [
           { id: person.id, kind: 'PARTY', farmId: person.farmId },
           {
             farmId: person.farmId,
-            partyId: person.id,
             direction: 'OUT',
             amount: row.paidNow,
             businessDate,
             targets: [record.id],
-            executedById: data.executedById ?? '',
+            paidById: data.executedById ?? '',
             assignedById: data.assignedById,
             note: `${data.month} maaşı`,
             clientUuid: `${data.clientUuid}-${row.employeeId}`,
@@ -5233,8 +5443,9 @@ export const financeHandlers = [
   }),
 
   // openapi `GET /v1/dashboard/summary` (DASHBOARD READ: every finance reader, BE rbac-matrix.ts): the cash boxes
-  // summed is the kassa tab's «Ümumi kassa qalığı» (owner Q550 a). The other figures are the mock's simple sums of the
-  // same ledgers (no app screen reads them yet).
+  // summed is the kassa tab's «Ümumi kassa qalığı» (owner Q550 a). Receivable / payable as the DTO defines them: the
+  // parties of `/balances` and the employees of `/balances/employees` summed by sign, the wages of `/balances/wages`,
+  // the nisyə of `/balances/nisye` inside the parties (BW8j2). Income, expense and capex are the mock's simple sums.
   http.get(`${v1}/dashboard/summary`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
@@ -5243,11 +5454,33 @@ export const financeHandlers = [
     const farmIds = scoped.map((farm) => farm.id);
     const cashByFarm = farmIds.map((farmId) => ({ farmId, balance: kassaOf(farmId) }));
     const cash = cashByFarm.reduce((sum, farm) => sum + farm.balance, 0);
-    const rows = balanceRows(farmIds);
-    const owed = rows.filter((item) => item.amount > 0).reduce((sum, item) => sum + item.amount, 0);
-    const owing = -rows
-      .filter((item) => item.amount < 0)
-      .reduce((sum, item) => sum + item.amount, 0);
+    const parties = partyBalanceRows(farmIds);
+    const staff = employeeBalanceRows(farmIds);
+    const total = (amounts: number[]) => amounts.reduce((sum, item) => sum + item, 0);
+    // The mock's sign: + they owe the farm, − the farm owes.
+    const receivable = {
+      parties: total(parties.filter((row) => row.amount > 0).map((row) => row.amount)),
+      ofWhichNisye: total(
+        parties
+          .filter((row) => row.partyType === 'CUSTOMER' && row.amount > 0)
+          .flatMap((row) => row.items)
+          .filter((item) => (item.kind === 'SALE' || item.kind === 'OPENING') && item.remaining > 0)
+          .map((item) => item.remaining),
+      ),
+      employeeAdvances: total(staff.filter((row) => row.amount > 0).map((row) => row.amount)),
+    };
+    const payable = {
+      parties: -total(parties.filter((row) => row.amount < 0).map((row) => row.amount)),
+      employees: -total(staff.filter((row) => row.amount < 0).map((row) => row.amount)),
+      wages: -total(
+        wageRows(farmIds, todayIso())
+          .flatMap((row) => row.items)
+          .filter((item) => item.kind === 'WAGE' && item.remaining < 0)
+          .map((item) => item.remaining),
+      ),
+    };
+    const owed = receivable.parties + receivable.employeeAdvances;
+    const owing = payable.parties + payable.employees + payable.wages;
     const year = Number(todayIso().slice(0, 4));
     const confirmed = db.financeEvents.filter(
       (item) => item.status !== 'VOID' && farmIds.includes(item.farmId),
@@ -5263,8 +5496,8 @@ export const financeHandlers = [
     return ok({
       cash,
       cashByFarm,
-      receivable: { total: owed, parties: owed, ofWhichNisye: 0, employeeAdvances: 0 },
-      payable: { total: owing, parties: owing, employees: 0, wages: 0 },
+      receivable: { total: owed, ...receivable },
+      payable: { total: owing, ...payable },
       expected: cash + owed - owing,
       year,
       income,
@@ -5356,201 +5589,333 @@ export const financeHandlers = [
     });
   }),
 
-  // AN-103 (inferred path): open items due today or earlier, one row per (party, farm), with the party's total.
-  http.get(`${v1}/balances/today`, async ({ request }) => {
-    const denied = await guard(request, READERS);
-    if (denied) return denied;
-    const scoped = farmsOf(request);
-    if (!scoped) return outOfScope();
-    const rows = balanceRows(scoped.map((farm) => farm.id));
-    return ok({
-      payables: dueRows(rows, -1),
-      receivables: dueRows(rows, 1),
-      salaryGroups: salaryGroups(scoped.map((farm) => farm.id)),
-    });
-  }),
-
-  // AC-9 `GET /v1/balances?farmId&side` (S9:176): one row per (party, farm). `bucket`, `type`, `sort`, `from` / `to`
-  // (the payable range sum), the `types` facet and the section total are AN-104.
+  // openapi `GET /v1/balances?farmId&side` (BW8j2): `PartyBalanceListItemResponseDTO` pages by name, the registry parties
+  // only, `balance` positive = the farm owes; `aging` on what a party owes. Pending extras (shown when present):
+  // `farmId` (BR-05), `lastMovementDate`, `openCount` (AN-104), and the days late of a payable (BR-62).
   http.get(`${v1}/balances`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
     const query = params(request);
-    const sign = query.get('side') === 'PAYABLE' ? -1 : 1;
-    const bucket = query.get('bucket');
-    const type = query.get('type');
-    const from = query.get('from');
-    const to = query.get('to');
-    const sideRows = balanceRows(scoped.map((farm) => farm.id)).filter(
-      (item) => item.amount * sign > 0,
-    );
-    const shown = sideRows
-      .filter((item) => !bucket || item.ageBucket === bucket)
-      .filter((item) => !type || item.partyType === type);
-    const sorted =
-      query.get('sort') === 'date'
-        ? shown.toSorted((a, b) =>
-            (b.lastMovementDate ?? '').localeCompare(a.lastMovementDate ?? ''),
-          )
-        : shown.toSorted((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
-    // Range: open items whose expected payment day (else the record day) falls in it; the list itself does not change.
-    const inRange = shown
-      .flatMap((row) => row.items.filter((item) => item.remaining * sign > 0))
-      .filter((item) => {
-        const day = item.dueDate ?? item.businessDate;
-        return (!from || day >= from) && (!to || day <= to);
+    const side = query.get('side');
+    const today = todayIso();
+    const rows = partyBalanceRows(scoped.map((farm) => farm.id))
+      .filter((item) =>
+        side === 'PAYABLE' ? item.amount < 0 : side === 'RECEIVABLE' ? item.amount > 0 : true,
+      )
+      .toSorted((a, b) => a.partyName.localeCompare(b.partyName, 'az'))
+      .map((item) => {
+        const sign = Math.sign(item.amount);
+        const open = item.items.filter((entry) => entry.remaining * sign > 0);
+        return {
+          partyId: item.partyId,
+          name: item.partyName,
+          type: item.partyType,
+          balance: -item.amount,
+          aging: item.amount > 0 ? agingOf(open, today) : null,
+          overdueDays: item.overdueDays,
+          dueToday: open.some((entry) => entry.dueDate === today),
+          farmId: item.farmId,
+          lastMovementDate: item.lastMovementDate,
+          openCount: open.filter((entry) => entry.kind !== 'OPENING' && entry.kind !== 'ADVANCE')
+            .length,
+        };
       });
-    const limit = Number(query.get('limit') ?? '0');
-    const listed = limit > 0 ? sorted.slice(0, limit) : sorted;
-    const rest = limit > 0 ? sorted.slice(limit) : [];
-    return ok({
-      items: listed.map((item) => ({
-        partyId: item.partyId,
-        partyName: item.partyName,
-        partyType: item.partyType,
-        farmId: item.farmId,
-        farmName: item.farmName,
-        amount: Math.abs(item.amount),
-        lastMovementDate: item.lastMovementDate,
-        ageBucket: item.ageBucket,
-        overdueDays: item.overdueDays,
-        schedule: item.schedule,
-        openCount: item.items.filter(
-          (entry) =>
-            entry.kind !== 'OPENING' && entry.kind !== 'ADVANCE' && entry.remaining * sign > 0,
-        ).length,
-      })),
-      total: shown.reduce((sum, item) => sum + Math.abs(item.amount), 0),
-      rest:
-        limit > 0
-          ? {
-              count: rest.length,
-              amount: rest.reduce((sum, item) => sum + Math.abs(item.amount), 0),
-            }
-          : null,
-      types: [...new Set(sideRows.map((item) => item.partyType))],
-      range:
-        from || to
-          ? {
-              amount: Math.abs(inRange.reduce((sum, item) => sum + item.remaining, 0)),
-              count: inRange.length,
-            }
-          : null,
-    });
+    return pageOfRows(rows, query);
   }),
 
-  // AC-9 `GET /v1/balances/{partyId}?farmId` (S9:176): the party's open items; summary names (inferred, AN-104).
-  http.get(`${v1}/balances/:partyId`, async ({ request, params: path }) => {
+  // openapi `GET /v1/balances/employees` (BW8j2): monthly employees with a non-zero balance, positive = salary owed,
+  // negative = an advance they hold (owner §34 Q6 a). `farmId` is the BR-05 extra.
+  http.get(`${v1}/balances/employees`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
+    const farmIds = scoped.map((farm) => farm.id);
+    const rows = employeeBalanceRows(farmIds).map(({ person, amount }) => ({
+      employeeId: person.id,
+      name: person.name,
+      surname: person.surname ?? null,
+      active: person.active,
+      balance: -amount,
+      farmId: person.farmId,
+    }));
+    return pageOfRows(rows, params(request));
+  }),
+
+  // openapi `GET /v1/balances/employees/{employeeId}`: its owed salaries with what payments cover.
+  http.get(`${v1}/balances/employees/:employeeId`, async ({ request, params: path }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
     const farmId = askedFarmId(request);
-    const found = balanceRows(scoped.map((farm) => farm.id)).find(
-      (item) => item.partyId === path.partyId && (!farmId || item.farmId === farmId),
-    );
-    if (!found) return apiError(404, 'NOT_FOUND', 'No open balance');
-    const sign = found.amount > 0 ? 1 : -1;
-    const opening = found.items.find((item) => item.kind === 'OPENING');
-    // AN-147: a non-customer holding our advance (P:12802-12817).
-    const live = found.paid.filter((item) => item.status !== 'VOID');
-    const sum = (list: { amount: number }[]) =>
-      list.reduce((total, item) => total + Math.abs(item.amount), 0);
-    const out = live.filter((item) => item.direction === 'OUT');
-    const back = live.filter((item) => item.direction === 'IN');
-    // Owed records: expense / Sərmayə rows, credit purchases and a crew's wage lines (gate F3 G-1).
-    const records = found.items.filter(
-      (item) => item.kind === 'EVENT' || item.kind === 'PURCHASE' || item.kind === 'WAGE',
-    );
-    // Coverage like the prototype's `_debtAlloc` (P:9100-9109): a pool of what was paid on them (Σ − what is still
-    // owed on the balance) covers the records oldest first (gate F3 G-2).
-    let pool = sum(records) - Math.max(0, -found.amount);
-    const covered = new Map(
-      records
-        .toSorted((a, b) => a.businessDate.localeCompare(b.businessDate))
-        .map((item) => {
-          const amount = Math.abs(item.amount);
-          const used = Math.max(0, Math.min(pool, amount));
-          pool -= used;
-          return [item.id, used === amount ? 'FULL' : used > 0 ? 'PART' : 'OPEN'] as const;
-        }),
-    );
-    const advance =
-      found.partyType !== 'CUSTOMER' && found.amount > 0
-        ? {
-            paidOut: sum(out),
-            paidOutCount: out.length,
-            refunded: sum(back),
-            refundedCount: back.length,
-            owed: sum(records),
-            owedCount: records.length,
-            opening: found.amount - (sum(out) - sum(back) - sum(records)),
-            // Newest first; on one date the later booked first (P:12809, gate F3 G-7).
-            records: records
-              .toReversed()
-              .toSorted((a, b) => b.businessDate.localeCompare(a.businessDate))
-              .map((item) => {
-                const event = db.financeEvents.find((entry) => entry.id === item.id);
-                const purchase = db.purchases.find((entry) => entry.id === item.id);
-                const work = db.workEntries.find((entry) => entry.id === item.id);
-                return {
-                  id: item.id,
-                  // A wage line is named by its finance record (the Məsrəf row), like the prototype «MS-117».
-                  docNo: work?.wageDocNo ?? item.docNo,
-                  businessDate: item.businessDate,
-                  description: event
-                    ? (FINANCE_CATEGORIES.find((entry) => entry.id === event.categoryId)?.name ??
-                      '')
-                    : purchase
-                      ? (materialOf(purchase.materialId)?.name ?? '')
-                      : // A wage line: its finance record's category (Əmək, or set-up labour booked as Sərmayə).
-                        work
-                        ? categoryName(
-                            `fc-${work.farmId}-${work.isCapex ? 'orchard-planting-labour' : 'labour'}`,
-                          )
-                        : item.description,
-                  amount: Math.abs(item.amount),
-                  coverage: covered.get(item.id) ?? ('OPEN' as const),
-                };
-              }),
-          }
-        : null;
-    const open = found.items.filter((item) => item.kind !== 'OPENING' && item.remaining * sign > 0);
-    const today = todayIso();
+    const person = EMPLOYEES.find((item) => item.id === path.employeeId && item.farmId === farmId);
+    if (!person || !farmId || !inUserScope(request, farmId)) {
+      return apiError(404, 'NOT_FOUND', 'No such employee');
+    }
+    const found = balanceRows([farmId]).find((item) => item.partyId === person.id);
     return ok({
-      partyId: found.partyId,
-      partyName: found.partyName,
-      partyType: found.partyType,
-      farmId: found.farmId,
-      farmName: found.farmName,
-      amount: Math.abs(found.amount),
-      lastMovementDate: found.lastMovementDate,
-      ageBucket: found.ageBucket,
-      opening: opening
-        ? { amount: Math.abs(opening.amount), remaining: Math.abs(opening.remaining) }
-        : null,
-      salesTotal: found.items
-        .filter((item) => item.kind === 'SALE')
-        .reduce((sum, item) => sum + item.amount, 0),
-      paymentsIn: found.paid
-        .filter((item) => item.status !== 'VOID' && item.direction === 'IN')
-        .reduce((sum, item) => sum + item.amount, 0),
-      items: open
-        .toSorted((a, b) => b.businessDate.localeCompare(a.businessDate))
+      employeeId: person.id,
+      name: person.name,
+      surname: person.surname ?? null,
+      active: person.active,
+      balance: -(found?.amount ?? 0),
+      salaries: (found?.items ?? [])
+        .filter((item) => item.kind === 'EVENT' && item.amount < 0)
         .map((item) => ({
           id: item.id,
-          kind: item.kind,
-          docNo: item.docNo,
+          docNo: item.docNo ?? '',
           businessDate: item.businessDate,
-          dueDate: item.dueDate,
-          description: item.description,
-          quantityGram: item.quantityGram,
-          remaining: Math.abs(item.remaining),
-          overdueDays: overdueDays(item, today),
+          salaryMonth: null,
+          amount: -item.amount,
+          covered: item.remaining - item.amount,
+          open: -item.remaining,
         })),
-      advance,
+      salariesMore: false,
+    });
+  }),
+
+  // openapi `GET /v1/balances/wages` (BW8j2): every open wage event oldest first, `WageDebtResponseDTO` + the pending
+  // `categoryId`, `description` (BR-78): what `POST /v1/payments/wages` names.
+  http.get(`${v1}/balances/wages`, async ({ request }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    const today = todayIso();
+    const rows = wageRows(
+      scoped.map((farm) => farm.id),
+      today,
+    )
+      .flatMap((crew) =>
+        crew.items
+          .filter((item) => item.kind === 'WAGE' && item.remaining < 0)
+          .map((item) => {
+            const dueOn = item.dueDate ?? item.businessDate;
+            return {
+              eventId: item.id,
+              docNo: item.docNo ?? '',
+              businessDate: item.businessDate,
+              amount: -item.amount,
+              open: -item.remaining,
+              dueOn,
+              overdueDays: dueOn <= today ? daysSince(dueOn, today) : null,
+              categoryId: crew.partyId,
+              description: item.description,
+            };
+          }),
+      )
+      .toSorted((a, b) => a.businessDate.localeCompare(b.businessDate));
+    return pageOfRows(rows, params(request));
+  }),
+
+  // Pending BR-78 (owner Q556 re-decided b): the crews' open wages per day-labour category, `balance` positive = the
+  // farm owes, with the schedule's next pay day (AN-103). NOT IN BACKEND YET.
+  http.get(`${v1}/balances/wages/categories`, async ({ request }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    return ok(
+      wageRows(
+        scoped.map((farm) => farm.id),
+        todayIso(),
+      ).map((crew) => ({
+        categoryId: crew.partyId,
+        name: crew.partyName,
+        balance: -crew.amount,
+        overdueDays: crew.overdueDays,
+        lastMovementDate: crew.lastMovementDate,
+        schedule: crew.schedule,
+        openCount: crew.items.filter((item) => item.kind === 'WAGE' && item.remaining < 0).length,
+        farmId: crew.farmId,
+      })),
+    );
+  }),
+
+  // openapi `GET /v1/balances/nisye` (BW8j2): the credits still owed to the farm, record by record, oldest first.
+  http.get(`${v1}/balances/nisye`, async ({ request }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    const today = todayIso();
+    const rows = partyBalanceRows(scoped.map((farm) => farm.id))
+      .filter((row) => row.partyType === 'CUSTOMER' && row.amount > 0)
+      .flatMap((row) =>
+        row.items
+          .filter((item) => (item.kind === 'SALE' || item.kind === 'OPENING') && item.remaining > 0)
+          .map((item) => ({
+            ...receivableCover(item, today),
+            partyId: row.partyId,
+            partyName: row.partyName,
+            farmId: row.farmId,
+          })),
+      )
+      .toSorted((a, b) => a.businessDate.localeCompare(b.businessDate));
+    return pageOfRows(rows, params(request));
+  }),
+
+  // openapi `GET /v1/finance/payroll-today` (T-8.3d, BW8j2): the crews' wages due by today, one group a farm and
+  // schedule, and the monthly employees' salaries due; `farmId` a farm or `all`.
+  http.get(`${v1}/finance/payroll-today`, async ({ request }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    const farmIds = scoped.map((farm) => farm.id);
+    const today = todayIso();
+    const groups = new Map<
+      string,
+      { farmId: string; categoryId: string | null; due: { open: number; dueOn: string }[] }
+    >();
+    for (const crew of wageRows(farmIds, today)) {
+      const category = WORKER_CATEGORIES.find((item) => item.id === crew.partyId);
+      const categoryId = category?.schedule ? crew.partyId : null;
+      const key = `${crew.farmId}|${categoryId ?? ''}`;
+      const group = groups.get(key) ?? { farmId: crew.farmId, categoryId, due: [] };
+      for (const item of crew.items) {
+        const dueOn = item.dueDate ?? item.businessDate;
+        if (item.kind === 'WAGE' && item.remaining < 0 && dueOn <= today)
+          group.due.push({ open: -item.remaining, dueOn });
+      }
+      if (group.due.length > 0) groups.set(key, group);
+    }
+    const wages = [...groups.values()]
+      .map((group) => {
+        const oldestDueOn = group.due.map((item) => item.dueOn).toSorted()[0] ?? today;
+        const category = WORKER_CATEGORIES.find((item) => item.id === group.categoryId);
+        return {
+          farmId: group.farmId,
+          scheduleCategoryId: group.categoryId,
+          schedule:
+            category?.schedule?.mode === 'WEEKDAYS'
+              ? { weekdays: category.schedule.weekdays }
+              : category?.schedule?.mode === 'EVERY_N'
+                ? { everyDays: category.schedule.everyDays, startOn: category.schedule.startDate }
+                : {
+                    period: settingOf(group.farmId, 'payPeriod'),
+                    weekday: settingOf(group.farmId, 'payDay'),
+                  },
+          count: group.due.length,
+          open: group.due.reduce((sum, item) => sum + item.open, 0),
+          oldestDueOn,
+          overdueDays: daysSince(oldestDueOn, today),
+          today: group.due.some((item) => item.dueOn === today),
+        };
+      })
+      .toSorted((a, b) => b.open - a.open);
+    const employees = employeeBalanceRows(farmIds)
+      .filter(({ amount }) => amount < 0)
+      .flatMap(({ person, amount, items }) => {
+        const due = items.filter(
+          (item) =>
+            item.kind === 'EVENT' &&
+            item.remaining < 0 &&
+            (item.dueDate ?? item.businessDate) <= today,
+        );
+        if (due.length === 0) return [];
+        const oldestDueOn =
+          due.map((item) => item.dueDate ?? item.businessDate).toSorted()[0] ?? today;
+        return [
+          {
+            farmId: person.farmId,
+            employeeId: person.id,
+            name: person.name,
+            surname: person.surname ?? null,
+            open: Math.min(-due.reduce((sum, item) => sum + item.remaining, 0), -amount),
+            oldestDueOn,
+            overdueDays: daysSince(oldestDueOn, today),
+          },
+        ];
+      })
+      .toSorted((a, b) => b.open - a.open);
+    return ok({
+      wages,
+      wagesMore: false,
+      employees,
+      employeesMore: false,
+      totals: {
+        wages: wages.reduce((sum, item) => sum + item.open, 0),
+        wageCount: wages.reduce((sum, item) => sum + item.count, 0),
+        employees: employees.reduce((sum, item) => sum + item.open, 0),
+        employeeCount: employees.length,
+      },
+    });
+  }),
+
+  // openapi `GET /v1/finance/salaries/pending` (BW8j2 «Bu gün»): the months whose salaries are not booked, by farm.
+  http.get(`${v1}/finance/salaries/pending`, async ({ request }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const scoped = farmsOf(request);
+    if (!scoped) return outOfScope();
+    const rows = salaryGroups(scoped.map((farm) => farm.id)).map((group) => ({
+      farmId: group.farmId,
+      month: group.month,
+      employeeCount: group.count,
+      amount: group.amount,
+      dueOn: group.dueDate,
+      overdueDays: group.overdueDays,
+    }));
+    return pageOfRows(rows, params(request));
+  }),
+
+  // openapi `GET /v1/balances/{partyId}?farmId` (BW8j2): `PartyBalanceDetailResponseDTO`, the debts on each side with
+  // what is covered, the opening first. Pending extras (AN-104, AN-147): the records' words and weight, the last
+  // movement, sales total, payments in and the advance block of a non-customer holding our advance. A crew's detail by
+  // its day-labour category (type WORKER: its wage records, the advance we paid) is the pending extension of BR-78.
+  http.get(`${v1}/balances/:partyId`, async ({ request, params: path }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const farmId = askedFarmId(request);
+    const party = db.parties.find((item) => item.id === path.partyId && item.farmId === farmId);
+    const crew = party
+      ? undefined
+      : WORKER_CATEGORIES.find((item) => item.id === path.partyId && item.farmId === farmId);
+    if ((!party && !crew) || !farmId || !inUserScope(request, farmId)) {
+      return apiError(404, 'NOT_FOUND', 'No such party');
+    }
+    const today = todayIso();
+    const found = (party ? partyBalanceRows([farmId]) : wageRows([farmId], today)).find(
+      (item) => item.partyId === path.partyId,
+    );
+    const items = (found?.items ?? []).filter((item) => item.kind !== 'ADVANCE');
+    const byAge = (list: typeof items) =>
+      list.toSorted(
+        (a, b) =>
+          Number(b.kind === 'OPENING') - Number(a.kind === 'OPENING') ||
+          a.businessDate.localeCompare(b.businessDate),
+      );
+    const cover = (item: (typeof items)[number]) => ({
+      kind: item.kind === 'OPENING' ? ('OPENING' as const) : ('EVENT' as const),
+      id: item.id,
+      docNo: item.docNo,
+      businessDate: item.businessDate,
+      amount: Math.abs(item.amount),
+      covered: Math.abs(item.amount) - Math.abs(item.remaining),
+      open: Math.abs(item.remaining),
+      description: item.description,
+      quantityGram: item.quantityGram,
+    });
+    return ok({
+      partyId: party?.id ?? crew?.id,
+      name: party?.name ?? crew?.name,
+      type: party?.type ?? 'WORKER',
+      balance: -(found?.amount ?? 0),
+      payables: byAge(items.filter((item) => item.amount < 0)).map(cover),
+      receivables: byAge(items.filter((item) => item.amount > 0)).map((item) => ({
+        ...cover(item),
+        ...receivableCover(item, today),
+      })),
+      lastMovementDate: found?.lastMovementDate ?? null,
+      salesTotal: items
+        .filter((item) => item.kind === 'SALE')
+        .reduce((sum, item) => sum + item.amount, 0),
+      paymentsIn: (found?.paid ?? [])
+        .filter((item) => item.status !== 'VOID' && item.direction === 'IN')
+        .reduce((sum, item) => sum + item.amount, 0),
+      advance: found ? advanceOf(found) : null,
     });
   }),
   // AN-96 (inferred path): what the payment modal shows before the save; nothing is written.
@@ -5566,34 +5931,52 @@ export const financeHandlers = [
     return ok(previewOf(payee, direction, amount, targets, recordId));
   }),
 
-  // AC-4 (S9:174): a party payment, one receipt with its targets (owner §24 Q2 a).
+  // AC-4 (S9:174): a party payment, one receipt naming its debts (owner §24 Q2 a).
   http.post(`${v1}/payments`, async ({ request }) => {
     const denied = await guard(request, WAGE_PAYERS);
     if (denied) return denied;
     const body = paymentBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     // Menecer pays wage and employee debts only (AC-7, owner Q3).
-    if (
-      userFromRequest(request)?.role === 'MANAGER' &&
-      partyTypeOf(body.data.partyId) !== ('EMPLOYEE' as Party['type'])
-    ) {
+    if (userFromRequest(request)?.role === 'MANAGER') {
       return apiError(403, 'FORBIDDEN_SCOPE', 'Not allowed');
     }
     const payee = payeeOf(body.data.farmId, body.data.partyId, undefined);
     if (!payee) return fieldError('partyId', '3.9.5-payee');
-    return recordPayment(request, payee, body.data);
+    const { targets, ...data } = body.data;
+    return recordPayment(request, payee, {
+      ...data,
+      targets: targets.map((item) => item.eventId ?? item.openingId ?? ''),
+    });
   }),
 
-  // AC-7 (W2): a worker category's wage debt; Menecer too.
+  // AC-7 (W2): a crew's wage debt by its category (pending `categoryId`, BR-78); Menecer too.
   http.post(`${v1}/payments/wages`, async ({ request }) => {
     const denied = await guard(request, WAGE_PAYERS);
     if (denied) return denied;
     const body = wagePaymentBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const { categoryId, ...data } = body.data;
+    const { categoryId, eventIds, ...data } = body.data;
     const payee = payeeOf(data.farmId, undefined, categoryId);
     if (!payee) return fieldError('categoryId', '3.9.5-payee');
-    return recordPayment(request, payee, { ...data, partyId: categoryId, direction: 'OUT' });
+    return recordPayment(request, payee, { ...data, targets: eventIds, direction: 'OUT' });
+  }),
+
+  // openapi `POST /v1/payments/employees` (BW8j2): a monthly employee's salary, or an advance (not the Menecer's, 403).
+  http.post(`${v1}/payments/employees`, async ({ request }) => {
+    const denied = await guard(request, WAGE_PAYERS);
+    if (denied) return denied;
+    const body = employeePaymentBody.safeParse(await request.json());
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const { employeeId, eventIds, ...data } = body.data;
+    const person = EMPLOYEES.find((item) => item.id === employeeId && item.farmId === data.farmId);
+    if (!person) return apiError(404, 'NOT_FOUND', 'No such employee');
+    ensureEmployeeParty(person);
+    return recordPayment(
+      request,
+      { id: person.id, kind: 'PARTY', farmId: data.farmId },
+      { ...data, targets: eventIds, direction: 'OUT' },
+    );
   }),
 
   // FN-5 / AC-9a (S9:52): the receipt stays struck; its kassa and balance effects go back.
@@ -5613,6 +5996,14 @@ export const financeHandlers = [
     if (body.data.farmId !== payment.farmId) return apiError(404, 'NOT_FOUND', 'No such payment');
     if (!voidReasonFits(body.data.reason)) return fieldError('reason');
     if (payment.status === 'VOID') return apiError(409, 'STALE_UPDATE', 'Already void');
+    // A deleted party's payment stays (owner §38): after the 409, before the cash check.
+    if (
+      payment.partyKind === 'PARTY' &&
+      !db.parties.some((item) => item.id === payment.partyId) &&
+      !EMPLOYEES.some((item) => item.id === payment.partyId)
+    ) {
+      return fieldError('id', '3.9.5-payee');
+    }
     if (isLocked(payment.farmId, payment.businessDate))
       return locked([payment.farmId], payment.businessDate);
     const balance = kassaOf(payment.farmId);
@@ -5625,7 +6016,7 @@ export const financeHandlers = [
     }
     const voided: Payment = { ...payment, status: 'VOID', voidReason: body.data.reason.trim() };
     db.payments = db.payments.map((item) => (item.id === payment.id ? voided : item));
-    return ok(voided);
+    return ok(paymentAnswer(voided));
   }),
   // AN-110 (inferred path): the Ziyan journal with its stats, chip counts and month sums.
   http.get(`${v1}/finance/write-offs`, async ({ request }) => {

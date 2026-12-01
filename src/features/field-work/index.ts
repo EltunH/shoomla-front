@@ -4,6 +4,7 @@ export {
   useEmployeesQuery,
   useMachineOptionsQuery,
   useTaskTypesQuery,
+  useWorkerCategoriesQuery,
 } from './api/useFieldWorkQueries';
 export {
   addDaysIso,
