@@ -1,0 +1,52 @@
+== AU4 refusals @390
+unknown e-mail: {"url":"/login","posts":1,"callout":"E-poçt və ya parol yanlışdır. | border rgb(254, 202, 202)","fieldErrors":[],"toasts":[],"bad":["401 POST /v1/auth/refresh UNAUTHORIZED","401 POST /v1/auth/login UNAUTHORIZED"]}
+wrong password: {"url":"/login","posts":1,"callout":"E-poçt və ya parol yanlışdır. | border rgb(254, 202, 202)","fieldErrors":[],"toasts":[],"bad":["401 POST /v1/auth/refresh UNAUTHORIZED","401 POST /v1/auth/login UNAUTHORIZED"]}
+deactivated, right password: {"url":"/login","posts":1,"callout":"Bu hesab deaktiv edilib — giriş bağlıdır. Sahiblə əlaqə saxlayın. | border rgb(254, 202, 202)","fieldErrors":[],"toasts":[],"bad":["401 POST /v1/auth/refresh UNAUTHORIZED","403 POST /v1/auth/login FORBIDDEN_SCOPE 3.1-deactivated"]}
+deactivated, wrong password: {"url":"/login","posts":1,"callout":"E-poçt və ya parol yanlışdır. | border rgb(254, 202, 202)","fieldErrors":[],"toasts":[],"bad":["401 POST /v1/auth/refresh UNAUTHORIZED","401 POST /v1/auth/login UNAUTHORIZED"]}
+locked, right password: {"url":"/login","posts":1,"callout":"E-poçt və ya parol yanlışdır. | border rgb(254, 202, 202)","fieldErrors":[],"toasts":[],"bad":["401 POST /v1/auth/refresh UNAUTHORIZED","401 POST /v1/auth/login UNAUTHORIZED"]}
+invite pending: {"url":"/login","posts":1,"callout":"E-poçt və ya parol yanlışdır. | border rgb(254, 202, 202)","fieldErrors":[],"toasts":[],"bad":["401 POST /v1/auth/refresh UNAUTHORIZED","401 POST /v1/auth/login UNAUTHORIZED"]}
+upper-case e-mail: {"url":"/","posts":1,"callout":null,"fieldErrors":[],"toasts":[],"bad":["401 POST /v1/auth/refresh UNAUTHORIZED"]}
+spaces around e-mail: {"url":"/","posts":1,"callout":null,"fieldErrors":[],"toasts":[],"bad":["401 POST /v1/auth/refresh UNAUTHORIZED"]}
+== AU4 empty / invalid login @390
+empty submit: {"errors":["E-poçt ünvanı düzgün deyil","Bu sahə məcburidir"],"reqs":0}
+invalid e-mail «abc»: {"errors":["E-poçt ünvanı düzgün deyil"],"reqs":0}
+== AU4 forgot prefill / resend @390
+forgot prefill: {"url":"/forgot-password","value":"qa@shoomla.az","placeholder":"ad@sirket.az"}
+back to login, e-mail: qa@shoomla.az
+forgot again: qa@shoomla.az
+forgot empty send: {"errors":["E-poçt ünvanı düzgün deyil"],"posts":0}
+forgot «yox@» send: {"errors":["E-poçt ünvanı düzgün deyil"],"posts":0}
+sent screen: {"h1":"E-poçt göndərildi","text":"EN | E-poçt göndərildi | Bərpa linki qa@shoomla.az ünvanına göndərildi. Gələnlər qutunuzu yoxlayın. | Girişə qayıt | Link gəlmədi? Yenidən göndər | © 2026 Shoomla","posts":1,"body":["POST /v1/auth/forgot-password {\"email\":\"qa@shoomla.az\"}"]}
+after resend double click: {"h1":"E-poçt göndərildi","posts":2}
+back from sent: login e-mail: qa@shoomla.az
+overflow: 0
+bad: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+== R4 deep link /finance signed out -> forgot -> back -> sign in @390
+url: /finance
+after sign-in: /finance
+logout buttons: 1
+after logout: {"url":"/login","email":""}
+Back after logout: /forgot-password
+== BW6 set-password @390
+P-2 token undefined: {"h1":"Link etibarsızdır və ya vaxtı keçib","errors":[],"callout":null,"form":0,"links":["Yeni bərpa linki istə","Girişə qayıt"],"reqs":["POST /v1/auth/refresh"]}
+P-2 token "": {"h1":"Link etibarsızdır və ya vaxtı keçib","errors":[],"callout":null,"form":0,"links":["Yeni bərpa linki istə","Girişə qayıt"],"reqs":["POST /v1/auth/refresh"]}
+P-1 open: {"h1":"Yeni parol təyin edin","errors":[],"callout":null,"text":"EN | Girişə qayıt | Yeni parol təyin edin | Hesabınız üçün parol yazın. Sonra e-poçtunuz və bu parolla daxil olun. | Yeni parol | Ən azı 8 simvol | Parolu təkrarla | Parolu təyin et | © 2026 Shoomla","reqs":["POST /v1/auth/refresh"]}
+P-21 attrs: {"pw":["password","new-password"],"cf":["password","new-password"]}
+button box: 20,633 350x43
+P-4 tab without typing: []
+P-3 empty submit: {"errors":["Bu sahə məcburidir","Bu sahə məcburidir"],"posts":1}
+P-5 7 chars: {"errors":["Ən azı 8 simvol yazın"],"posts":1}
+P-6 mismatch: {"errors":["Parollar uyğun gəlmir"],"posts":0}
+P-15 37×ə (74 bytes): {"errors":["Parol çox uzundur."],"callout":"Parol çox uzundur. | border rgb(185, 28, 28)","bad":["422 POST /v1/auth/reset-password VALIDATION"],"values":[37]}
+P-19 EN: {"h1":"Set a new password","url":"/parol-teyin-et?token=demo-invite-aysel","pw":"bagbag2026"}
+P-7 / P-8 / P-9: {"h1":"Parol təyin edildi","errors":[],"callout":null,"writes":["POST /v1/auth/reset-password {\"token\":\"demo-invite-aysel\",\"password\":\"bagbag2026\"}"],"reqs":["POST /v1/auth/refresh"],"text":"EN | Parol təyin edildi | İndi e-poçtunuz və yeni parolla daxil olun. | Daxil ol | © 2026 Shoomla"}
+after «Daxil ol»: {"url":"/login","email":""}
+P-10 old password: {"url":"/login","callout":"E-poçt və ya parol yanlışdır. | border rgb(254, 202, 202)"}
+P-10 new password: {"url":"/","callout":null}
+P-20 signed-in visitor: {"url":"/parol-teyin-et?token=demo-invite-aysel","h1":"Yeni parol təyin edin"}
+P-11 used link: {"h1":"Link etibarsızdır və ya vaxtı keçib","errors":[],"callout":null,"links":["Yeni bərpa linki istə","Girişə qayıt"],"reqs":[],"bad":["401 POST /v1/auth/login UNAUTHORIZED","401 POST /v1/auth/reset-password UNAUTHORIZED"]}
+overflow: 0
+token "demo-expired": {"h1":"Link etibarsızdır və ya vaxtı keçib","errors":[],"callout":null,"body":["POST /v1/auth/refresh ","POST /v1/auth/reset-password {\"token\":\"demo-expired\",\"password\":\"bagbag2026\"}"],"refresh":["POST /v1/auth/refresh"],"overflow":0}
+token "abc": {"h1":"Link etibarsızdır və ya vaxtı keçib","errors":[],"callout":null,"body":["POST /v1/auth/refresh ","POST /v1/auth/reset-password {\"token\":\"abc\",\"password\":\"bagbag2026\"}"],"refresh":["POST /v1/auth/refresh"],"overflow":0}
+token " demo-reset-sahib": {"h1":"Link etibarsızdır və ya vaxtı keçib","errors":[],"callout":null,"body":["POST /v1/auth/refresh ","POST /v1/auth/reset-password {\"token\":\" demo-reset-sahib\",\"password\":\"bagbag2026\"}"],"refresh":["POST /v1/auth/refresh"],"overflow":0}
+token "demo-reset-sahib": {"h1":"Parol təyin edildi","errors":[],"callout":null,"body":["POST /v1/auth/refresh ","POST /v1/auth/reset-password {\"token\":\"demo-reset-sahib\",\"password\":\"        \"}"],"refresh":["POST /v1/auth/refresh"],"overflow":0}

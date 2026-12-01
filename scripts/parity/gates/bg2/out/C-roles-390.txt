@@ -1,0 +1,59 @@
+== sahib @390 /registry/config
+dump: {"callouts":[],"firstLines":["Tənzimləmələr","Reyestr · Sistem","Bölmə","Müştərilər","Təchizatçılar","Torpaq sahibləri"],"inputs":["select-one:Müştərilər Təchizatçılar Torpaq sahiblər=config","text:Kvartal başlanğıc nöqtəsi=Kənd tərəfi","text:Cərgə arası məsafə (m)=2,2","text:2-ci səviyyənin adı=Kvartal","text:3-cü səviyyənin adı=Seksiya","text:Doza kənarlaşma həddi (±%)=20","text:Norma kənarlaşma həddi (%)=20","text:İcarə bitmə xəbərdarlığı (gün)=180","text:Kənar tara xəbərdarlığı (gün)=30","text:Yanacaq sayım toleransı (%)=2 (disabled)","text:Saxlama lotu xəbərdarlığı (gün) — DEFAUL=90"],"buttons":["Kvartal","Parsel","Seksiya","Blok","Həftəlik","2 həftəlik","Aylıq","B.e","Ç.a","Ç.","C.a","C.","Ş.","B."],"pressed":["Kvartal","Seksiya","Həftəlik","C.","Son 7 gün"]}
+overflow: 0
+term row /orchards: {"text":"Bağlar & Torpaq | Bağlar, kvartal siyahısı və sahələr | Filtr | İxrac | Kvartal əlavə et | TERMİNOLOGİYA | Kvartal | Seksiya | Bağ | 1 | Kvartal | 4 | Ümumi sah","buttons":["Filtr","İxrac","Kvartal əlavə et","Kvartal","Seksiya"]}
+sahib /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+sahib console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+== menecer @390 /registry/config
+dump: {"callouts":["Tənzimləmələri Sahib yazır; Sahib bu bağda sizə aça bilər. Dəyişiklik lazımdırsa Sahibə müraciət edin."],"firstLines":["Tənzimləmələr","Reyestr · Sistem","Bölmə","Müştərilər","Təchizatçılar","Torpaq sahibləri"],"inputs":["select-one:Müştərilər Təchizatçılar Torpaq sahiblər=config"],"buttons":[],"pressed":[]}
+overflow: 0
+term row /orchards: {"text":"Bağlar & Torpaq | Bağlar, kvartal siyahısı və sahələr | Filtr | İxrac | Kvartal əlavə et | TERMİNOLOGİYA | Kvartal | Seksiya | Bağ | 1 | Kvartal | 4 | Ümumi sah","buttons":["Filtr","İxrac","Kvartal əlavə et"]}
+menecer /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+menecer console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+== muhasib @390 /registry/config
+dump: {"callouts":["Tənzimləmələri Sahib yazır; Sahib bu bağda sizə aça bilər. Dəyişiklik lazımdırsa Sahibə müraciət edin."],"firstLines":["Tənzimləmələr","Reyestr · Sistem","Bölmə","Müştərilər","Təchizatçılar","Torpaq sahibləri"],"inputs":["select-one:Müştərilər Təchizatçılar Torpaq sahiblər=config"],"buttons":[],"pressed":[]}
+overflow: 0
+muhasib /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+muhasib console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+== baxis @390 /registry/config
+dump: {"callouts":["Tənzimləmələri Sahib yazır; Sahib bu bağda sizə aça bilər. Dəyişiklik lazımdırsa Sahibə müraciət edin."],"firstLines":["Tənzimləmələr","Reyestr · Sistem","Bölmə","Müştərilər","Təchizatçılar","Torpaq sahibləri"],"inputs":["select-one:Müştərilər Təchizatçılar Torpaq sahiblər=config"],"buttons":[],"pressed":[]}
+overflow: 0
+baxis /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+baxis console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+== teskilat @390 /registry/config
+dump: {"callouts":[],"firstLines":["Tənzimləmələr","Reyestr · Sistem","Bölmə","Müştərilər","Təchizatçılar","Torpaq sahibləri"],"inputs":["select-one:Müştərilər Təchizatçılar Torpaq sahiblər=config","text:Kvartal başlanğıc nöqtəsi=Kənd tərəfi","text:Cərgə arası məsafə (m)=4","text:2-ci səviyyənin adı=Kvartal","text:3-cü səviyyənin adı=Seksiya","text:Doza kənarlaşma həddi (±%)=20","text:Norma kənarlaşma həddi (%)=20","month:Maaş uçotunun başlanğıc ayı=","text:İcarə bitmə xəbərdarlığı (gün)=180","text:Kənar tara xəbərdarlığı (gün)=30","text:Yanacaq sayım toleransı (%)=2 (disabled)","text:Saxlama lotu xəbərdarlığı (gün) — DEFAUL=90"],"buttons":["Kvartal","Parsel","Seksiya","Blok","Həftəlik","2 həftəlik","Aylıq","B.e","Ç.a","Ç.","C.a","C.","Ş.","B."],"pressed":["Kvartal","Seksiya","Həftəlik","C.","Son 7 gün"]}
+overflow: 0
+teskilat /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+teskilat console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+== sezon @390 /registry/config
+dump: {"callouts":[],"firstLines":["Tənzimləmələr","Reyestr · Sistem","Bölmə","Müştərilər","Təchizatçılar","Torpaq sahibləri"],"inputs":["select-one:Müştərilər Təchizatçılar Torpaq sahiblər=config","text:Kvartal başlanğıc nöqtəsi=Kənd tərəfi","text:Cərgə arası məsafə (m)=4","text:2-ci səviyyənin adı=Kvartal","text:3-cü səviyyənin adı=Seksiya","text:Doza kənarlaşma həddi (±%)=20","text:Norma kənarlaşma həddi (%)=20","month:Maaş uçotunun başlanğıc ayı=","text:İcarə bitmə xəbərdarlığı (gün)=180","text:Kənar tara xəbərdarlığı (gün)=30","text:Yanacaq sayım toleransı (%)=2 (disabled)","text:Saxlama lotu xəbərdarlığı (gün) — DEFAUL=90"],"buttons":["Kvartal","Parsel","Seksiya","Blok","Həftəlik","2 həftəlik","Aylıq","B.e","Ç.a","Ç.","C.a","C.","Ş.","B."],"pressed":["Kvartal","Seksiya","Həftəlik","C.","Son 7 gün"]}
+overflow: 0
+sezon /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+sezon console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+== sezonbaxis @390 /registry/config
+dump: {"callouts":["Tənzimləmələri Sahib yazır; Sahib bu bağda sizə aça bilər. Dəyişiklik lazımdırsa Sahibə müraciət edin."],"firstLines":["Tənzimləmələr","Reyestr · Sistem","Bölmə","Müştərilər","Təchizatçılar","Torpaq sahibləri"],"inputs":["select-one:Müştərilər Təchizatçılar Torpaq sahiblər=config"],"buttons":[],"pressed":[]}
+overflow: 0
+sezonbaxis /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+sezonbaxis console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+== sahib «Bütün bağlar» @390 /registry/config
+dump: {"callouts":[],"firstLines":["Tənzimləmələr","Reyestr · Sistem","Bölmə","Müştərilər","Təchizatçılar","Torpaq sahibləri"],"inputs":["select-one:Müştərilər Təchizatçılar Torpaq sahiblər=config"],"buttons":[],"pressed":[]}
+overflow: 0
+term row /orchards: {"text":"Bağlar & Torpaq | Bağlar, kvartal siyahısı və sahələr | Filtr | İxrac | Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmə","buttons":["Filtr","İxrac"]}
+sahib /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+sahib console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+== menecer «Bütün bağlar» @390 /registry/config
+dump: {"callouts":["Tənzimləmələri Sahib yazır; Sahib bu bağda sizə aça bilər. Dəyişiklik lazımdırsa Sahibə müraciət edin."],"firstLines":["Tənzimləmələr","Reyestr · Sistem","Bölmə","Müştərilər","Təchizatçılar","Torpaq sahibləri"],"inputs":["select-one:Müştərilər Təchizatçılar Torpaq sahiblər=config"],"buttons":[],"pressed":[]}
+overflow: 0
+term row /orchards: {"text":"Bağlar & Torpaq | Bağlar, kvartal siyahısı və sahələr | Filtr | İxrac | Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Kvartal əlavə etmək və dəyişmə","buttons":["Filtr","İxrac"]}
+menecer /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+menecer console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+== aqronom @390 /orchards
+dump: {"callouts":["Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin."],"firstLines":["Bağlar & Torpaq","Bağlar, kvartal siyahısı və sahələr","Filtr","İxrac","Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin.","TERMİNOLOGİYA"],"inputs":[],"buttons":["Filtr","İxrac"],"pressed":[]}
+overflow: 0
+aqronom /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+aqronom console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+== operator @390 /field-work
+dump: {"callouts":[],"firstLines":["Sahə işləri","İşçi + briqadir plan→fakt; tamamlanan iş aqronomik jurnala düşür","İmport","İxrac","Yeni iş qeydi","Jurnal"],"inputs":["search:axtar: sənəd №, iş, kvartal, briqada…=","date:Başlanğıc tarixi=2026-11-01","date:Son tarix=2026-12-01","select-one:Kvartal: hamısı=","select-one:Bütün statuslar=","select-one:Bütün iş qrupları="],"buttons":["İmport","İxrac","Yeni iş qeydi","Jurnal","Davamiyyət tabeli","Təmizlə","Tamamla","Sİ-015 — ətraflı bax","Sİ-015 — səhər planını ləğv et","Tamamla","Sİ-014 — ətraflı bax","Sİ-014 — səhər planını ləğv et","Tamamla","Sİ-012 — ətraflı bax","Sİ-012 — səhər planını ləğv et","Tamamla","Sİ-031 — ətraflı bax","Sİ-031 — səhər planını ləğv et","Tamamla","Sİ-026 — ətraflı bax","Sİ-026 — səhər planını ləğv et","Tamamla","Sİ-016 — ətraflı bax","Sİ-016 — səhər planını ləğv et","Tamamla","Sİ-011 — ətraflı bax","Sİ-011 — səhər planını ləğv et","Tamamla","Sİ-028 — ətraflı bax","Sİ-028 — səhər planını ləğv et","Tamamla","Sİ-024 — ətraflı bax","Sİ-024 — səhər planını ləğv et","Tamamla","Sİ-029 — ətraflı bax","Sİ-029 — səhər planını ləğv et","Tamamla","Sİ-025 — ətraflı bax","Sİ-025 — səhər planını ləğv et"],"pressed":["Jurnal"]}
+overflow: 0
+operator /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+operator console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

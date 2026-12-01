@@ -1,0 +1,6 @@
+fx1 sahib: {"landing":"/","nav":["/","/orchards","/plantings","/field-work","/materials","/finance","/agronomy","/irrigation","/machinery","/registry","/alerts","/audit"],"bad":[]}
+fx1 muhasib: {"landing":"/","nav":["/","/orchards","/materials","/finance","/machinery","/registry","/alerts","/audit"],"bad":[]}
+fx1 menecer: {"landing":"/","nav":["/","/orchards","/plantings","/field-work","/materials","/finance","/agronomy","/irrigation","/machinery","/registry","/alerts","/audit"],"bad":[]}
+fx1 aqronom: {"landing":"/orchards","nav":["/orchards","/field-work","/agronomy","/irrigation","/alerts"],"bad":[]}
+fx1 operator: {"landing":"/field-work","nav":["/field-work","/materials","/irrigation"],"bad":[]}
+fx1 baxis: {"landing":"/","nav":["/","/orchards","/plantings","/field-work","/materials","/finance","/agronomy","/irrigation","/machinery","/registry","/alerts","/audit"],"bad":[]}

@@ -1,0 +1,15 @@
+switch: {"count":1,"checked":"true"}
+confirm: «Tural Quliyev» deaktiv edilsin? | Hesab silinmir: giriş bağlanır, şəxs seçim siyahılarından çıxır. İstənilən vaxt yenidən aktiv edə bilərsiniz. | Ləğv et | Deaktiv et
+after Escape: {"writes":[],"checked":"true"}
+deactivated: {"writes":["POST /v1/users/u-man/deactivate "],"toasts":["✓","Tural Quliyev deaktiv edildi — girişi bağlandı","×"],"checked":"false"}
+own row switch: 0
+R4-4 deactivated sign-in: {"url":"/login","callout":["Bu hesab deaktiv edilib — giriş bağlıdır. Sahiblə əlaqə saxlayın."]}
+activate: {"confirm":null,"writes":["POST /v1/users/u-man/activate "],"toasts":["✓","Tural Quliyev aktivləşdirildi","×"],"checked":"true"}
+menecer signed in: /registry/customers
+Elşən status switch: 1
+leave dialog: «Elşən Quliyev» deaktiv edilsin? | İşçi çıxdığı ay maaş siyahısında qalır, ertəsi gündən seçimlərdə görünmür; tarixçə və balans qalır. Yenidən aktiv etsəniz tarix silinir. | İşdən çıxma tarixi — boş = bu gün | Ləğv et | Deaktiv et
+M-15 back-dated leave: {"writes":["PATCH /v1/employees/emp-f1-1 {\"farmId\":\"f1\",\"active\":false,\"updatedAt\":\"2026-10-01T08:00:00.000Z\",\"leftOn\":\"2026-01-10\"}"],"bad":["403 PATCH /v1/employees/emp-f1-1 FORBIDDEN_SCOPE 3.10.5-pending-salary"],"dialog":"«Elşən Quliyev» deaktiv edilsin? | İşçi çıxdığı ay maaş siyahısında qalır, ertəsi gündən seçimlərdə görünmür; tarixçə və balans qalır. Yenidən aktiv etsəniz tarix silinir. | İşdən çıxma tarixi — boş = bu gün | Bu əməliyyat üçün icazəniz yoxdur. | Ləğv et | Deaktiv et","toasts":[]}
+M-13 create form fields: ["Növ *","Ad *","Soyad (istəyə bağlı)","Cinsiyyət *","Vəzifə (istəyə bağlı","Aylıq maaş (₼) *","Ödəniş günləri (ayın","İşə giriş tarixi — b"]
+M-19 staff in Bütün bağlar: []
+F /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED","403 POST /v1/auth/login FORBIDDEN_SCOPE 3.1-deactivated","403 PATCH /v1/employees/emp-f1-1 FORBIDDEN_SCOPE 3.10.5-pending-salary"]
+F console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 403 (Forbidden)","Failed to load resource: the server responded with a status of 403 (Forbidden)"]

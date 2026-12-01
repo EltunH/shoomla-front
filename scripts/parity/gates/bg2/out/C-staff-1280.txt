@@ -1,0 +1,12 @@
+== menecer staff form @1280
+Elşən Quliyev: {"fields":["text:Ad *=Elşən","text:Soyad (istəyə bağlı)=Quliyev","select-one:Cinsiyyət *=MALE [Kişi/Qadın]","text:Vəzifə (istəyə bağlı)=Briqadir","text:Aylıq maaş (₼) *=800 (disabled)","text:Ödəniş günləri (ayın gün=1-5 (disabled)","date:İşə giriş tarixi — boş =="],"hints":["Maaşı və ödəniş gününü Sahib və ya Mühasib dəyişir."]}
+Tural Həsənov: {"fields":["text:Ad *=Tural","text:Soyad (istəyə bağlı)=Həsənov","select-one:Cinsiyyət *=MALE [Kişi/Qadın]","select-one:Ödəniş rejimi *=MONTHLY (disabled) [Günəmuzd (₼/gün)/Saatlıq (motor-saat)/Aylıq maaş]","text:Aylıq maaş (₼) *=800 (disabled)","text:Ödəniş günləri (ayın gün=1-5 (disabled)","date:İşə giriş tarixi — boş =="],"hints":["Maaşı və ödəniş gününü Sahib və ya Mühasib dəyişir."]}
+Kamran Əliyev: {"fields":["text:Ad *=Kamran","text:Soyad (istəyə bağlı)=Əliyev","select-one:Cinsiyyət *=MALE [Kişi/Qadın]","select-one:Ödəniş rejimi *=DAILY [Günəmuzd (₼/gün)/Saatlıq (motor-saat)]","text:Günəmuzd (₼/gün) — işləd=40"],"hints":[]}
+menecer /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+menecer console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+== muhasib staff form @1280
+Elşən Quliyev: {"fields":["text:Ad *=Elşən","text:Soyad (istəyə bağlı)=Quliyev","select-one:Cinsiyyət *=MALE [Kişi/Qadın]","text:Vəzifə (istəyə bağlı)=Briqadir","text:Aylıq maaş (₼) *=800","text:Ödəniş günləri (ayın gün=1-5","date:İşə giriş tarixi — boş =="],"hints":[]}
+Tural Həsənov: {"fields":["text:Ad *=Tural","text:Soyad (istəyə bağlı)=Həsənov","select-one:Cinsiyyət *=MALE [Kişi/Qadın]","select-one:Ödəniş rejimi *=MONTHLY [Günəmuzd (₼/gün)/Saatlıq (motor-saat)/Aylıq maaş]","text:Aylıq maaş (₼) *=800","text:Ödəniş günləri (ayın gün=1-5","date:İşə giriş tarixi — boş =="],"hints":[]}
+Kamran Əliyev: {"fields":["text:Ad *=Kamran","text:Soyad (istəyə bağlı)=Əliyev","select-one:Cinsiyyət *=MALE [Kişi/Qadın]","select-one:Ödəniş rejimi *=DAILY [Günəmuzd (₼/gün)/Saatlıq (motor-saat)/Aylıq maaş]","text:Günəmuzd (₼/gün) — işləd=40"],"hints":[]}
+muhasib /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+muhasib console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

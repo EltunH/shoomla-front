@@ -96,7 +96,13 @@ Before: BW8b1 (owner Q496 b) dropped «dəst» as a system unit; the mock seeds 
   without delete with the base hint; the material form lists «dəst=unit-set» / «set=unit-set»; no /v1 >= 400, no
   console error, no overflow.
 
-## OA11 - the user note is live (owner Q519 re-decided b, same as Q353 a; BR-71)
+## OA11 - the user note is live (Q519 recommendation updated to b on 2026-11-30, same as Q353 a; BR-71)
+
+Source of the letter (gate BG2 G-9): Q519 has no «Cavab:» (`MORNING_QUESTIONS.md` `### Q519`). Its options there are
+a) not sent, «tezliklə» in the form; b) the field shows («sahə çıxır» = the field appears). The 2026-11-30 re-check under
+the owner's «frontend logic first» rule changed «Tövsiyəm» to b and built it; an empty «Cavab:» accepts «Tövsiyəm»
+(owner rule 2026-11-25). The older draft question Q-BW8d-5 used b for «drop the note»; that wording is superseded by
+the Q519 text above.
 
 Before: BW8d4 (owner Q519 a) shows the note field disabled under «Tezliklə» and never sends it
 (`src/features/registry/components/UserFormDialog.tsx:247-260`); the mock's seeded note shows in the list (cut at 45,

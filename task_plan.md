@@ -883,6 +883,10 @@ builder runs the point-5 edge set and one `npm run e2e` by hand.
   - BG1a-follow: materials catalogue import (Q250 a). The registry «İmport» / «İxrac» of Materiallar (RC6 I-40,
     deferred to a later RC slice) had no planned slice (gate BG1a G-19). Status: pending
 - BG2 Auth, shell, roles, settings, users: AU3, AU4, AU5, BW4, BW6, BW8d, Z-20, FX1, FX3a, FX3b (archived farm), OA11.
+  - BG2-follow: AU5 global search (gate BG2 G-4). Not built: the header box is a disabled «Tezliklə» input. Q421
+    default b gives AU5 its own later slice; the owner's «frontend logic first» rule (2026-11-30) says build it against
+    the mock (`GET /v1/search`, AN-25, inventory `docs/inventory/drafts/shell-global-search-au5.md`) and file a BR.
+    Build after Phase BG, before BX4, so its BR is in the final document. Status: pending
 - BG3 Land and plantings: LF1, LF2, land-detail-cells, BW2, BW5, BW8e, BW8f, OA1, plantings-drawer-next.
 - BG4 Field work and irrigation: LF3, LF4, OA4, BW8g, FX2 (water), IR (irrigation-ir).
   - BG-follow: irrigation alerts (I-133). The alerts «… bu gün suvarma günüdür», «… suvarma gecikib», «…
