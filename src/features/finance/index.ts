@@ -5,7 +5,8 @@ export {
   manualWriteOffCategorySchema,
   writeOffCategorySchema,
 } from './schemas';
-export { financePermissions } from './permissions';
+export { financePermissions, useFinancePermissions } from './permissions';
+export { SalaryFlow } from './components/SalaryFlow';
 export { useQuickParty } from './hooks/useQuickParty';
 export { useMayaSeasonViewStore } from './store/useMayaSeasonViewStore';
 export { useSeasonMayaQuery } from './api/useFinanceQueries';

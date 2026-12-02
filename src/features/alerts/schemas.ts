@@ -88,6 +88,7 @@ export const alertSchema = z.object({
   leftGram: extraWhole,
   place: extraText,
   lotId: extraText,
+  isPurchase: z.boolean().nullish(),
   // AN-328: field figures.
   reason: extraText,
   doseLines: z.array(z.object({ materialName: z.string(), pct: z.number() })).nullish(),

@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { isArchived, isOwner, useCurrentUser } from '@/features/auth';
 import { useAccess, useSelectedFarm, useUpdateFarmSettingsMutation } from '@/features/farm-scope';
+import { SalaryFlow, useFinancePermissions } from '@/features/finance';
 import { errorMessageKey } from '@/shared/api';
+import { MODULE_PATHS } from '@/shared/config/routes';
 import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { ErrorState, ListSkeleton, LoadingLabel, PageHeader, toast } from '@/shared/ui';
@@ -47,10 +49,18 @@ export function AlertsView() {
   const rows = list.data?.pages.flatMap((page) => page.items) ?? [];
   const seenMark = useSeenMutation();
   const farmNameOf = (id: string) => farms.find((farm) => farm.id === id)?.name ?? '';
+  // The salary row opens its month's dialog over this page (P:14660) where the caller may approve salaries on one farm;
+  // else the Kassa «Bu gün» list of the salary months (a reader, «Bütün bağlar»: view only, OQ-2 c).
+  const canApproveSalary = useFinancePermissions().canSettle;
+  const [salary, setSalary] = useState<{ farmId: string; month: string } | null>(null);
 
   const open = (row: Alert) => {
     const target = alertTarget(row);
     if (target?.kind === 'path') void navigate(target.to, { state: target.state });
+    else if (target?.kind === 'salary') {
+      if (canApproveSalary) setSalary({ farmId: target.farmId, month: target.month });
+      else void navigate(`${MODULE_PATHS.finance}?tab=cash`);
+    }
   };
   const onSeen = (row: Alert) =>
     seenMark
@@ -69,6 +79,9 @@ export function AlertsView() {
   return (
     <>
       <PageHeader title={t('shell.nav.alerts')} subtitle={t('alerts.subtitle')} />
+      {salary && (
+        <SalaryFlow farmId={salary.farmId} month={salary.month} onClose={() => setSalary(null)} />
+      )}
       {category === 'FIELD' && (active.data?.belowNormRows ?? 1) > 0 && (
         <PeriodRow
           farmId={farmId}
@@ -139,7 +152,8 @@ export function AlertsView() {
               <AlertRow
                 key={`${row.seenKey ?? row.code}-${String(index)}`}
                 row={row}
-                farmName={farmId === null ? farmNameOf(row.farmId) : null}
+                farmName={farmNameOf(row.farmId)}
+                showFarm={farmId === null}
                 isSeenView={isSeenView}
                 onOpen={open}
                 onSeen={onSeen}

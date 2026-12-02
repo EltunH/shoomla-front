@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { useTerm } from '@/features/farm-scope';
 import { parcelLabelOf } from '@/features/land';
+import { formatDate, formatDateTime, formatKg, formatMoney } from '@/shared/lib/format';
 import type { Alert } from './schemas';
 
 // The words of a row (map `Alerts Logic.md` §3.1): display only. Every figure, date difference and amount is the
@@ -11,7 +12,7 @@ export const DASH = '—';
 
 export type AlertWords = { title: string; sub: string };
 
-/** The kinds whose own text names the farm (P:14660, P:14674, P:14711): no farm prefix under «Bütün bağlar». */
+/** The kinds whose own text names the farm (P:14660, P:14661, P:14674, P:14711): no farm prefix under «Bütün bağlar». */
 export const NAMES_FARM: ReadonlySet<string> = new Set([
   'salary_pending',
   'salary_start_missing',
@@ -21,20 +22,172 @@ export const NAMES_FARM: ReadonlySet<string> = new Set([
 
 type Context = {
   t: TFunction;
+  /** The row's farm. */
   farmName: string;
+  /** «Bütün bağlar»: the salary title names its farm (P:14660). */
+  showFarm: boolean;
   /** «Alma bağı · 3-cü kvartal» in the row farm's own term (owner Q128, Q147 b). */
   parcel: string;
 };
 
-export function wordsOf(row: Alert, { t: _t }: Context): AlertWords {
+const text = (value: string | null | undefined) => value ?? DASH;
+const whole = (value: number | null | undefined) => (value == null ? DASH : String(value));
+const money = (qepik: number | null | undefined) => (qepik == null ? DASH : formatMoney(qepik));
+const kg = (gram: number | null | undefined) => (gram == null ? DASH : formatKg(gram));
+const day = (iso: string | null | undefined) => (iso ? formatDate(iso) : DASH);
+
+/** The first three names and « +n» for the rest (P:9265 `_tdWkNames`). */
+const firstThree = (names: readonly string[] | null | undefined) => {
+  if (!names?.length) return DASH;
+  const rest = names.length - 3;
+  return `${names.slice(0, 3).join(', ')}${rest > 0 ? ` +${String(rest)}` : ''}`;
+};
+
+/** «Oktyabr 2026» of a `YYYY-MM` salary month (the salary dialog's month names). */
+const monthOf = (t: TFunction, month: string | null) =>
+  month
+    ? `${t(`finance.salary.months.m${month.slice(5, 7)}` as 'finance.salary.months.m01')} ${month.slice(0, 4)}`
+    : DASH;
+
+function financeWords(row: Alert, { t, farmName, showFarm }: Context): AlertWords | null {
+  const party = text(row.partyName);
   switch (row.code) {
+    case 'period_lock_changed':
+      return {
+        title: t('alerts.kinds.period_lock_changed.title', { who: text(row.userName) }),
+        sub: t('alerts.kinds.period_lock_changed.sub', {
+          old: day(row.lockDateOld),
+          new: day(row.lockDateNew),
+          when: row.noticeAt ? formatDateTime(row.noticeAt) : DASH,
+        }),
+      };
+    case 'salary_pending': {
+      const title = t('alerts.kinds.salary_pending.title', {
+        month: monthOf(t, row.salaryMonth),
+        n: whole(row.count),
+        sum: money(row.amountOpen),
+      });
+      // `overdueDays`: past the pay day, 0 on it, null before it (openapi:54074).
+      const late = row.overdueDays ?? -1;
+      const subKey =
+        row.dueDate === null ? 'noDay' : late > 0 ? 'late' : late === 0 ? 'today' : 'due';
+      return {
+        title: showFarm ? t('alerts.withFarm', { title, farm: farmName }) : title,
+        sub: t(`alerts.kinds.salary_pending.${subKey}`, {
+          date: day(row.dueDate),
+          days: whole(row.overdueDays),
+        }),
+      };
+    }
+    case 'salary_start_missing':
+      return {
+        title: t('alerts.kinds.salary_start_missing.title'),
+        sub: t('alerts.kinds.salary_start_missing.sub', { farms: farmName || DASH }),
+      };
+    case 'payday_missing':
+      return {
+        title: t('alerts.kinds.payday_missing.title', { n: whole(row.count) }),
+        sub: t('alerts.kinds.payday_missing.sub', { names: row.names?.join(', ') || DASH }),
+      };
+    case 'wage_payday_today':
+      return {
+        title: t('alerts.kinds.wage_payday_today.title', { names: firstThree(row.names) }),
+        sub: t('alerts.kinds.wage_payday_today.sub', {
+          sum: money(row.amountOpen),
+          n: whole(row.count),
+        }),
+      };
+    case 'debt_overdue_out':
+    case 'debt_overdue_in':
+    case 'debt_due_today_out':
+      return {
+        title: t(`alerts.kinds.${row.code}.title`, { party, days: whole(row.overdueDays) }),
+        sub: t(`alerts.kinds.${row.code}.sub`, { sum: money(row.amountOpen) }),
+      };
+    case 'debt_due_today_in': {
+      // The open nisyə, else the positive balance (P:14670).
+      const isBalance = !row.amountOpen && (row.balance ?? 0) > 0;
+      return {
+        title: t('alerts.kinds.debt_due_today_in.title', { party }),
+        sub: isBalance
+          ? t('alerts.kinds.debt_due_today_in.subBalance', { sum: money(row.balance) })
+          : t('alerts.kinds.debt_due_today_in.sub', { sum: money(row.amountOpen) }),
+      };
+    }
+    case 'maya_incomplete':
+      return {
+        title: t('alerts.kinds.maya_incomplete.title'),
+        // `mayaNoPriceStr` cut to 160 characters (P:12161, P:14671).
+        sub: t('alerts.kinds.maya_incomplete.sub', {
+          n: whole(row.count),
+          names: row.names?.slice(0, 3).join(' · ') || DASH,
+          more: (row.count ?? 0) > 3 ? ' …' : '',
+        }).slice(0, 160),
+      };
+    case 'sales_exceed_harvest':
+      return {
+        title: t('alerts.kinds.sales_exceed_harvest.title', {
+          farm: farmName || DASH,
+          variety: text(row.varietyName),
+        }),
+        sub: t('alerts.kinds.sales_exceed_harvest.sub', {
+          harvested: kg(row.harvestedGram),
+          sold: kg(row.soldGram),
+          diff: kg(row.balanceGram),
+        }),
+      };
+    case 'shipment_open_long':
+      // Past three, one row for the farm with no sale (openapi:54373, P:14715).
+      return (row.count ?? 1) > 1
+        ? {
+            title: t('alerts.kinds.shipment_open_long.manyTitle', { n: whole(row.count) }),
+            sub: t('alerts.kinds.shipment_open_long.manySub', { age: whole(row.ageDays) }),
+          }
+        : {
+            title: t('alerts.kinds.shipment_open_long.title', {
+              doc: text(row.docNo),
+              age: whole(row.ageDays),
+              limit: whole(row.thresholdDays),
+            }),
+            sub: t('alerts.kinds.shipment_open_long.sub', {
+              party,
+              product: text(row.productName),
+            }),
+          };
+    case 'lot_open_long':
+      return {
+        title: t('alerts.kinds.lot_open_long.title', {
+          doc: text(row.docNo),
+          age: whole(row.ageDays),
+          limit: whole(row.thresholdDays),
+        }),
+        sub: t('alerts.kinds.lot_open_long.sub', {
+          product: text(row.productName),
+          left: kg(row.leftGram),
+          place: text(row.place),
+        }),
+      };
+    case 'lot_maya_incomplete':
+      return {
+        title: t('alerts.kinds.lot_maya_incomplete.title', { doc: text(row.docNo) }),
+        sub: t('alerts.kinds.lot_maya_incomplete.sub', { sum: money(row.amountOpen) }),
+      };
+    case 'lot_ready_to_close':
+      return {
+        title: t('alerts.kinds.lot_ready_to_close.title', { doc: text(row.docNo) }),
+        sub: t('alerts.kinds.lot_ready_to_close.sub', { product: text(row.productName) }),
+      };
     default:
-      return { title: DASH, sub: '' };
+      return null;
   }
 }
 
+export function wordsOf(row: Alert, context: Context): AlertWords {
+  return financeWords(row, context) ?? { title: DASH, sub: '' };
+}
+
 /** The row's words with its farm's term and name. */
-export function useAlertWords(row: Alert, farmName: string): AlertWords {
+export function useAlertWords(row: Alert, farmName: string, showFarm: boolean): AlertWords {
   const { t } = useTranslation();
   const label = parcelLabelOf(t, useTerm(row.farmId).level2);
   const parcel =
@@ -44,5 +197,5 @@ export function useAlertWords(row: Alert, farmName: string): AlertWords {
           product: row.productName ?? DASH,
           label: row.parcelPosition == null ? DASH : label({ position: row.parcelPosition }),
         });
-  return wordsOf(row, { t, farmName, parcel });
+  return wordsOf(row, { t, farmName, showFarm, parcel });
 }

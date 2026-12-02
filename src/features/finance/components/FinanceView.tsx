@@ -46,6 +46,10 @@ const PRIMARY = {
   'write-offs': 'finance.tabs.write-offs.action',
 } as const satisfies Record<FinanceTab, string | null>;
 
+/** The navigation state of the alerts' lock row (`{ openLock: true }`, `features/alerts`). */
+const isLockAsk = (state: unknown) =>
+  typeof state === 'object' && state !== null && 'openLock' in state && state.openLock === true;
+
 /** Sub-tabs whose header form is built (FINANCE_SPEC 8): the others show «tezliklə». */
 const LIVE: ReadonlySet<FinanceTab> = new Set([
   'income',
@@ -135,8 +139,11 @@ export function FinanceView() {
   const location = useLocation();
   const navigate = useNavigate();
   // A «Tara qəbzi» arrives from another module: its prefill is read on the first render too (S3 B11d2).
+  // The alerts' lock row asks for the lock modal on arrival too (P:14657 `lockAsk`, group BF, BF2b).
   const [seenKey, setSeenKey] = useState<string | null>(() =>
-    taraIncomeStateSchema.safeParse(location.state).success ? null : location.key,
+    taraIncomeStateSchema.safeParse(location.state).success || isLockAsk(location.state)
+      ? null
+      : location.key,
   );
   if (location.key !== seenKey) {
     setSeenKey(location.key);
@@ -149,6 +156,8 @@ export function FinanceView() {
       setCreatedLot(null);
     } else if (taraIncome.success && permissions.canWrite) {
       setDrawer({ kind: 'income', tara: taraIncome.data.taraIncome });
+    } else if (isLockAsk(location.state)) {
+      setIsLockOpen(true);
     }
   }
   const subtitle = SUBTITLE[tab];

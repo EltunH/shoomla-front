@@ -80,7 +80,9 @@ const ICONS: Record<string, LucideIcon> = {
 type AlertRowProps = {
   row: Alert;
   /** The row's farm, named on the row under «Bütün bağlar» (owner OQ-2 c, S-12). */
-  farmName: string | null;
+  farmName: string;
+  /** «Bütün bağlar»: the row names its farm. */
+  showFarm: boolean;
   isSeenView: boolean;
   onOpen: (row: Alert) => void;
   onSeen: (row: Alert) => Promise<unknown>;
@@ -90,14 +92,14 @@ type AlertRowProps = {
  * One signal (P:2345-2355, P:14777-14782): icon box, title and sub, the category chip, «Görüldü» / «Geri qaytar»
  * (stops the row click, P:14778) and the chevron; a seen row is dimmed. The row is one button stretched over it.
  */
-export function AlertRow({ row, farmName, isSeenView, onOpen, onSeen }: AlertRowProps) {
+export function AlertRow({ row, farmName, showFarm, isSeenView, onOpen, onSeen }: AlertRowProps) {
   const { t } = useTranslation();
-  const words = useAlertWords(row, farmName ?? '');
+  const words = useAlertWords(row, farmName, showFarm);
   const seen = useInFlight();
   const Icon = ICONS[row.code] ?? TriangleAlert;
   const isRed = row.severity === 'RED';
   const sub =
-    farmName !== null && !NAMES_FARM.has(row.code)
+    showFarm && !NAMES_FARM.has(row.code)
       ? t('alerts.farmSub', { farm: farmName, sub: words.sub || DASH })
       : words.sub;
 

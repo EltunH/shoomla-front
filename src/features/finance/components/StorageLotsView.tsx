@@ -1,6 +1,8 @@
 import { Info } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router';
+import { z } from 'zod';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney, formatWeight } from '@/shared/lib/format';
@@ -11,6 +13,16 @@ import type { StorageLotRow, StorageLotStatus } from '../types';
 import { StorageLotDialog } from './StorageLotDialog';
 
 const CHIPS = [null, 'OPEN', 'CLOSED'] as const satisfies (StorageLotStatus | null)[];
+const openLotSchema = z.object({
+  openLot: z.object({
+    id: z.string(),
+    docNo: z.string(),
+    product: z.string(),
+    status: z.enum(['OPEN', 'CLOSED']),
+    farmId: z.string(),
+    isPurchase: z.boolean(),
+  }),
+});
 const TH =
   'px-2 py-[10px] text-caption font-bold tracking-[0.06em] whitespace-nowrap text-subtle uppercase';
 const TD = 'px-2 py-[11px]';
@@ -24,7 +36,11 @@ export function StorageLotsView({ farmId }: { farmId: string | null }) {
   const { t } = useTranslation();
   const [status, setStatus] = useState<StorageLotStatus | null>(null);
   const [search, setSearch] = useState('');
-  const [open, setOpen] = useState<StorageLotRow | null>(null);
+  // The alerts' lot rows arrive with their lot (`{ openLot }`, P:14716-14721 `goL`, group BF, BF2b).
+  const location = useLocation();
+  const [open, setOpen] = useState<Parameters<typeof StorageLotDialog>[0]['row'] | null>(
+    () => openLotSchema.safeParse(location.state).data?.openLot ?? null,
+  );
   const q = useDebouncedValue(search.trim(), 300);
   const lots = useStorageLotsQuery(farmId, { status, q });
   const data = lots.data;

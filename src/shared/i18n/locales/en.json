@@ -5569,6 +5569,75 @@
     "seen": "Seen",
     "unsee": "Restore",
     "farmSub": "{{farm}} · {{sub}}",
-    "parcel": "{{product}} orchard · {{label}}"
+    "parcel": "{{product}} orchard · {{label}}",
+    "withFarm": "{{title}} · {{farm}}",
+    "kinds": {
+      "period_lock_changed": {
+        "title": "{{who}} changed the period lock",
+        "sub": "{{old}} → {{new}} · {{when}} — «Seen» on the lock chip in Finance"
+      },
+      "salary_pending": {
+        "title": "{{month}} salaries are ready — awaiting approval · {{n}} employees · {{sum}}",
+        "late": "pay day {{date}} · {{days}} days late — click: check and approve",
+        "today": "pay day {{date}} · TODAY — click: check and approve",
+        "due": "pay day {{date}} — click: check and approve",
+        "noDay": "no pay day set — click: check and approve"
+      },
+      "salary_start_missing": {
+        "title": "The salary start month is not set — salaries are not prepared automatically",
+        "sub": "{{farms}} — Registry → Settings → Labour & Pay (Owner only, once)"
+      },
+      "payday_missing": {
+        "title": "{{n}} monthly employees have no pay day — salary delays are not tracked",
+        "sub": "{{names}} — Registry → Employees → edit the employee"
+      },
+      "wage_payday_today": {
+        "title": "TODAY is a wage pay day ({{names}})",
+        "sub": "to pay today: {{sum}} · {{n}} categories/brigades — schedule: Registry → Day-labour categories (no schedule — Settings)"
+      },
+      "debt_overdue_out": {
+        "title": "{{party}} — payment {{days}} days late",
+        "sub": "payable: {{sum}} — settle with «Pay» on the row"
+      },
+      "debt_overdue_in": {
+        "title": "{{party}} — credit {{days}} days late",
+        "sub": "receivable: {{sum}} — settle with «Receive payment»"
+      },
+      "debt_due_today_out": {
+        "title": "{{party}} — pay day TODAY (payable)",
+        "sub": "payable: {{sum}} — settle with «Pay» on the row"
+      },
+      "debt_due_today_in": {
+        "title": "{{party}} — pay day TODAY (receivable — credit)",
+        "sub": "receivable: {{sum}} — remind the customer / «Receive payment»",
+        "subBalance": "balance owed: {{sum}} (balance) — remind the customer / «Receive payment»"
+      },
+      "maya_incomplete": {
+        "title": "Cost price INCOMPLETE — unpriced use",
+        "sub": "{{n}} material uses this season have no purchase price at their source — cost price INCOMPLETE: {{names}}{{more}}. Fix: Materials & Stock → «Bulk price» (retro, no money move)."
+      },
+      "sales_exceed_harvest": {
+        "title": "{{farm}} · {{variety}} — sales exceed the harvest",
+        "sub": "harvested {{harvested}} · sold {{sold}} · difference {{diff}} — check the harvest fact or the sale"
+      },
+      "shipment_open_long": {
+        "title": "{{doc}} — open for {{age}} days (limit {{limit}} days)",
+        "sub": "{{party}} · {{product}} · not closed",
+        "manyTitle": "{{n}} shipments are past the reminder limit",
+        "manySub": "oldest {{age}} days · close them or change the limit"
+      },
+      "lot_open_long": {
+        "title": "{{doc}} — open for {{age}} days (limit {{limit}} days)",
+        "sub": "{{product}} · left {{left}} · {{place}} — sell or close"
+      },
+      "lot_maya_incomplete": {
+        "title": "{{doc}} — lot cost price INCOMPLETE",
+        "sub": "{{sum}} of costs are on the lot, but the production cost (harvest fact / season cost) is missing — no ₼/kg"
+      },
+      "lot_ready_to_close": {
+        "title": "{{doc}} — nothing left, can be closed",
+        "sub": "{{product}} is sold out, but the lot is still open — no auto close, the Owner presses «Close»"
+      }
+    }
   }
 }

@@ -1,0 +1,55 @@
+(lock wait 0 s)
+S head: 44 aktiv siqnal
+S subtitle: Xəbərdarlıqlar Bütün modullardan aktiv siqnallar — sətrə klik aid səhifəyə aparır
+S bell: 44
+S bell box: {"w":36,"h":36,"badge":"rgb(239, 68, 68)"}
+S chips: ["Hamısı · 44 [on]","Maliyyə · 14","Sahə · 18","Torpaq · 2","Anbar · 1","Texnika · 7","Suvarma · 2"]
+S rows: 20
+S row 1: {"title":"Noyabr 2026 maaşları hazırdır — təsdiq gözləyir · 3 işçi · 1 900 ₼","sub":"ödəniş günü 01.12.2026 · gecikib 1 gün — klik: yoxla və təsdiqlə","cat":"Maliyyə","icon":"rgb(254, 242, 242)","box":"982x63"}
+S row 2: {"title":"AgroKimya MMC — ödəniş gecikib 92 gün","sub":"verəcək: 1 200 ₼ — sətirdən «Ödə» ilə bağla","cat":"Maliyyə","icon":"rgb(254, 242, 242)","box":"982x63"}
+S row 3: {"title":"Kamran Əliyev — ödəniş gecikib 31 gün","sub":"verəcək: 1 600 ₼ — sətirdən «Ödə» ilə bağla","cat":"Maliyyə","icon":"rgb(254, 242, 242)","box":"982x63"}
+S row 4: {"title":"Aaf Meyvə MMC — nisyə gecikib 12 gün","sub":"alacaq: 8 200 ₼ — «Ödəniş al» ilə bağla","cat":"Maliyyə","icon":"rgb(254, 242, 242)","box":"982x63"}
+S row 5: {"title":"—","cat":"Texnika","icon":"rgb(254, 242, 242)","box":"982x63"}
+S row 6: {"title":"—","cat":"Texnika","icon":"rgb(254, 242, 242)","box":"982x63"}
+S row 7: {"title":"—","cat":"Torpaq","icon":"rgb(254, 242, 242)","box":"982x63"}
+S row 8: {"title":"Leyla Məmmədova dövr kilidini dəyişdi","sub":"30.09.2026 → 31.10.2026 · 01.12.2026 13:30 — Maliyyədəki kilid çipində «Gördüm»","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+S row 9: {"title":"2 aylıq işçinin ödəniş günü yazılmayıb — maaş gecikməsi izlənmir","sub":"Rauf Hüseynov, Elnur Məmmədov — Reyestr → İşçilər → işçini redaktə et","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+S row 10: {"title":"BU GÜN işçi ödəniş günüdür (Bağban briqadası, Yığımçılar)","sub":"bu gün ödəniləcək: 450 ₼ · 2 kateqoriya/briqada — qrafik: Reyestr → Günəmuzd kateqoriyaları (qrafiksiz kateqoriya — Tənzimləmələr)","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x80"}
+S row 11: {"title":"Yara Azerbaijan — BU GÜN ödəniş günüdür (verəcək)","sub":"verəcək: 450 ₼ — sətirdən «Ödə» ilə bağla","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+S row 12: {"title":"Bakı Marketləri ASC — BU GÜN ödəniş günüdür (alacaq — nisyə)","sub":"qalıq borc: 12 400 ₼ (balans) — müştəriyə xatırlat / «Ödəniş al»","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+S row 13: {"title":"Maya NATAMAMDIR — qiymətsiz sərf var","sub":"Sezonda 4 material sərfinin mənbəyində alış qiyməti yoxdur — maya NATAMAMDIR: Karbamid · Bordo qarışığı · Topaz 100 EC …. Həll: Materiallar & Anbar → «Toplu qiy","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x80"}
+S row 14: {"title":"—","cat":"Sahə","icon":"rgb(255, 251, 235)","box":"982x63"}
+S row 15: {"title":"—","cat":"Sahə","icon":"rgb(255, 251, 235)","box":"982x63"}
+S row 16: {"title":"Quba Bağı · Golden — satış yığımı üstələyir","sub":"yığılıb 5 kq · satılıb 1 516 kq · fərq −1 511 kq — yığım faktını və ya satış qeydini yoxla","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+S row 17: {"title":"—","cat":"Sahə","icon":"rgb(255, 251, 235)","box":"982x63"}
+S row 18: {"title":"—","cat":"Sahə","icon":"rgb(255, 251, 235)","box":"982x63"}
+S row 19: {"title":"—","cat":"Sahə","icon":"rgb(255, 251, 235)","box":"982x63"}
+S row 20: {"title":"—","cat":"Sahə","icon":"rgb(255, 251, 235)","box":"982x63"}
+S more: 1
+S reads: ["GET /v1/alerts/summary?farmId=f1&belowNormDays=7","GET /v1/alerts/summary?farmId=f1&belowNormDays=7&seen=true","GET /v1/alerts?farmId=f1&belowNormDays=7&page=1&limit=20","GET /v1/alerts/summary?farmId=f1&belowNormDays=7&seen=true","GET /v1/alerts?farmId=f1&belowNormDays=7&page=1&limit=20"]
+S overflow: 0
+A head: 48 aktiv siqnal
+A bell: 48
+A chips: ["Hamısı · 48 [on]","Maliyyə · 15","Sahə · 19","Torpaq · 3","Anbar · 2","Texnika · 7","Suvarma · 2"]
+A row 1: {"title":"Noyabr 2026 maaşları hazırdır — təsdiq gözləyir · 3 işçi · 1 900 ₼ · Quba Bağı","sub":"ödəniş günü 01.12.2026 · gecikib 1 gün — klik: yoxla və təsdiqlə","cat":"Maliyyə","icon":"rgb(254, 242, 242)","box":"982x63"}
+A row 2: {"title":"AgroKimya MMC — ödəniş gecikib 92 gün","sub":"Quba Bağı · verəcək: 1 200 ₼ — sətirdən «Ödə» ilə bağla","cat":"Maliyyə","icon":"rgb(254, 242, 242)","box":"982x63"}
+A row 3: {"title":"Kamran Əliyev — ödəniş gecikib 31 gün","sub":"Quba Bağı · verəcək: 1 600 ₼ — sətirdən «Ödə» ilə bağla","cat":"Maliyyə","icon":"rgb(254, 242, 242)","box":"982x63"}
+A row 4: {"title":"Aaf Meyvə MMC — nisyə gecikib 12 gün","sub":"Quba Bağı · alacaq: 8 200 ₼ — «Ödəniş al» ilə bağla","cat":"Maliyyə","icon":"rgb(254, 242, 242)","box":"982x63"}
+A row 5: {"title":"—","sub":"Quba Bağı · —","cat":"Texnika","icon":"rgb(254, 242, 242)","box":"982x63"}
+A row 6: {"title":"—","sub":"Quba Bağı · —","cat":"Texnika","icon":"rgb(254, 242, 242)","box":"982x63"}
+A row 7: {"title":"—","sub":"Quba Bağı · —","cat":"Torpaq","icon":"rgb(254, 242, 242)","box":"982x63"}
+A row 8: {"title":"Leyla Məmmədova dövr kilidini dəyişdi","sub":"Quba Bağı · 30.09.2026 → 31.10.2026 · 01.12.2026 13:30 — Maliyyədəki kilid çipində «Gördüm»","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+A row 9: {"title":"Maaş uçotunun başlanğıc ayı yazılmayıb — maaşlar avtomatik hazırlanmır","sub":"Şamaxı Bağı — Reyestr → Tənzimləmələr → Əmək & Ödəniş (yalnız Sahib, bir dəfə)","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+A row 10: {"title":"2 aylıq işçinin ödəniş günü yazılmayıb — maaş gecikməsi izlənmir","sub":"Quba Bağı · Rauf Hüseynov, Elnur Məmmədov — Reyestr → İşçilər → işçini redaktə et","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+A row 11: {"title":"BU GÜN işçi ödəniş günüdür (Bağban briqadası, Yığımçılar)","sub":"Quba Bağı · bu gün ödəniləcək: 450 ₼ · 2 kateqoriya/briqada — qrafik: Reyestr → Günəmuzd kateqoriyaları (qrafiksiz kateqoriya — Tənzimləmələr)","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x80"}
+A row 12: {"title":"Yara Azerbaijan — BU GÜN ödəniş günüdür (verəcək)","sub":"Quba Bağı · verəcək: 450 ₼ — sətirdən «Ödə» ilə bağla","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+A row 13: {"title":"Bakı Marketləri ASC — BU GÜN ödəniş günüdür (alacaq — nisyə)","sub":"Quba Bağı · qalıq borc: 12 400 ₼ (balans) — müştəriyə xatırlat / «Ödəniş al»","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+A row 14: {"title":"Maya NATAMAMDIR — qiymətsiz sərf var","sub":"Quba Bağı · Sezonda 4 material sərfinin mənbəyində alış qiyməti yoxdur — maya NATAMAMDIR: Karbamid · Bordo qarışığı · Topaz 100 EC …. Həll: Materiallar & Anbar → «Toplu qiy","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x80"}
+A row 15: {"title":"—","sub":"Quba Bağı · —","cat":"Sahə","icon":"rgb(255, 251, 235)","box":"982x63"}
+A row 16: {"title":"—","sub":"Quba Bağı · —","cat":"Sahə","icon":"rgb(255, 251, 235)","box":"982x63"}
+A row 17: {"title":"Quba Bağı · Golden — satış yığımı üstələyir","sub":"yığılıb 5 kq · satılıb 1 516 kq · fərq −1 511 kq — yığım faktını və ya satış qeydini yoxla","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+A row 18: {"title":"—","sub":"Quba Bağı · —","cat":"Sahə","icon":"rgb(255, 251, 235)","box":"982x63"}
+A row 19: {"title":"—","sub":"Quba Bağı · —","cat":"Sahə","icon":"rgb(255, 251, 235)","box":"982x63"}
+A row 20: {"title":"—","sub":"Quba Bağı · —","cat":"Sahə","icon":"rgb(255, 251, 235)","box":"982x63"}
+K 1 «Noyabr 2026 maaşları hazırdır — təsdiq gözləyir · 3 işçi · 1 900 ₼»: {"path":"/alerts","dialog":"Noyabr 2026 maaşları Quba Bağı · məsrəf (Əmək) ⓘ necə işləyir Elşən Quliyev Briq","h1":"Xəbərdarlıqlar"}
+K clicks FAILED: TimeoutError: locator.click: Timeout 30000ms exceeded.

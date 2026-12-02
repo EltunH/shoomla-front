@@ -5569,6 +5569,75 @@
     "seen": "Görüldü",
     "unsee": "Geri qaytar",
     "farmSub": "{{farm}} · {{sub}}",
-    "parcel": "{{product}} bağı · {{label}}"
+    "parcel": "{{product}} bağı · {{label}}",
+    "withFarm": "{{title}} · {{farm}}",
+    "kinds": {
+      "period_lock_changed": {
+        "title": "{{who}} dövr kilidini dəyişdi",
+        "sub": "{{old}} → {{new}} · {{when}} — Maliyyədəki kilid çipində «Gördüm»"
+      },
+      "salary_pending": {
+        "title": "{{month}} maaşları hazırdır — təsdiq gözləyir · {{n}} işçi · {{sum}}",
+        "late": "ödəniş günü {{date}} · gecikib {{days}} gün — klik: yoxla və təsdiqlə",
+        "today": "ödəniş günü {{date}} · BU GÜN — klik: yoxla və təsdiqlə",
+        "due": "ödəniş günü {{date}} — klik: yoxla və təsdiqlə",
+        "noDay": "ödəniş günü yazılmayıb — klik: yoxla və təsdiqlə"
+      },
+      "salary_start_missing": {
+        "title": "Maaş uçotunun başlanğıc ayı yazılmayıb — maaşlar avtomatik hazırlanmır",
+        "sub": "{{farms}} — Reyestr → Tənzimləmələr → Əmək & Ödəniş (yalnız Sahib, bir dəfə)"
+      },
+      "payday_missing": {
+        "title": "{{n}} aylıq işçinin ödəniş günü yazılmayıb — maaş gecikməsi izlənmir",
+        "sub": "{{names}} — Reyestr → İşçilər → işçini redaktə et"
+      },
+      "wage_payday_today": {
+        "title": "BU GÜN işçi ödəniş günüdür ({{names}})",
+        "sub": "bu gün ödəniləcək: {{sum}} · {{n}} kateqoriya/briqada — qrafik: Reyestr → Günəmuzd kateqoriyaları (qrafiksiz kateqoriya — Tənzimləmələr)"
+      },
+      "debt_overdue_out": {
+        "title": "{{party}} — ödəniş gecikib {{days}} gün",
+        "sub": "verəcək: {{sum}} — sətirdən «Ödə» ilə bağla"
+      },
+      "debt_overdue_in": {
+        "title": "{{party}} — nisyə gecikib {{days}} gün",
+        "sub": "alacaq: {{sum}} — «Ödəniş al» ilə bağla"
+      },
+      "debt_due_today_out": {
+        "title": "{{party}} — BU GÜN ödəniş günüdür (verəcək)",
+        "sub": "verəcək: {{sum}} — sətirdən «Ödə» ilə bağla"
+      },
+      "debt_due_today_in": {
+        "title": "{{party}} — BU GÜN ödəniş günüdür (alacaq — nisyə)",
+        "sub": "alacaq: {{sum}} — müştəriyə xatırlat / «Ödəniş al»",
+        "subBalance": "qalıq borc: {{sum}} (balans) — müştəriyə xatırlat / «Ödəniş al»"
+      },
+      "maya_incomplete": {
+        "title": "Maya NATAMAMDIR — qiymətsiz sərf var",
+        "sub": "Sezonda {{n}} material sərfinin mənbəyində alış qiyməti yoxdur — maya NATAMAMDIR: {{names}}{{more}}. Həll: Materiallar & Anbar → «Toplu qiymət ver» (retro, pul hərəkətsiz)."
+      },
+      "sales_exceed_harvest": {
+        "title": "{{farm}} · {{variety}} — satış yığımı üstələyir",
+        "sub": "yığılıb {{harvested}} · satılıb {{sold}} · fərq {{diff}} — yığım faktını və ya satış qeydini yoxla"
+      },
+      "shipment_open_long": {
+        "title": "{{doc}} — {{age}} gündür açıqdır (hədd {{limit}} gün)",
+        "sub": "{{party}} · {{product}} · sonlandırılmayıb",
+        "manyTitle": "{{n}} göndərmə xatırlatma həddini keçib",
+        "manySub": "ən köhnəsi {{age}} gün · sonlandırın və ya həddi dəyişin"
+      },
+      "lot_open_long": {
+        "title": "{{doc}} — {{age}} gündür açıqdır (hədd {{limit}} gün)",
+        "sub": "{{product}} · qalıq {{left}} · {{place}} — sat və ya yekunlaşdır"
+      },
+      "lot_maya_incomplete": {
+        "title": "{{doc}} — lot mayası NATAMAMDIR",
+        "sub": "lota {{sum}} xərc bağlanıb, amma istehsal mayası (yığım faktı / sezon xərci) hələ yoxdur — ₼/kq hesablanmır"
+      },
+      "lot_ready_to_close": {
+        "title": "{{doc}} — qalıq 0, yekunlaşdırmaq olar",
+        "sub": "{{product}} tam satılıb, lot isə açıq qalıb — avto-bağlama yoxdur, Sahib «Yekunlaşdır» bassın"
+      }
+    }
   }
 }

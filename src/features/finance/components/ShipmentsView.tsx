@@ -1,6 +1,8 @@
 import { Truck } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router';
+import { z } from 'zod';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney, formatWeight } from '@/shared/lib/format';
@@ -16,6 +18,10 @@ const COUNT_OF = { OPEN: 'open', CLOSED: 'closed', ALL: 'all' } as const;
 const TH = 'px-2 py-2 text-[11px] font-bold text-subtle uppercase';
 const TD = 'px-2 py-[9px] text-compact text-ink-3 tnum';
 
+const openShipmentSchema = z.object({
+  openShipment: z.object({ id: z.string(), docNo: z.string(), product: z.string() }),
+});
+
 const netClass = (value: number | null) =>
   value === null ? 'text-subtle' : value >= 0 ? 'text-brand-700' : 'text-danger';
 
@@ -29,7 +35,11 @@ export function ShipmentsView({ farmId }: { farmId: string | null }) {
   const [status, setStatus] = useState<ShipmentStatus>('OPEN');
   const [season, setSeason] = useState('');
   const [search, setSearch] = useState('');
-  const [open, setOpen] = useState<ShipmentRow | null>(null);
+  // The alerts' shipment row arrives with its sale (`{ openShipment }`, P:14714 `finDetail`, group BF, BF2b).
+  const location = useLocation();
+  const [open, setOpen] = useState<Pick<ShipmentRow, 'id' | 'docNo' | 'product'> | null>(
+    () => openShipmentSchema.safeParse(location.state).data?.openShipment ?? null,
+  );
   const q = useDebouncedValue(search.trim(), 300);
   const filters = { status, season, q };
   // Every filter starts again from the first page (P:12354-12361); the search once its debounced value is asked.

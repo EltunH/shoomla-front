@@ -320,6 +320,7 @@ function demoAlerts(farmId: string): MockAlert[] {
         productName: 'Alma',
         leftGram: 1_200_000,
         place: 'Soyuducu 1',
+        isPurchase: false,
       }),
       alert(
         'lot_maya_incomplete',
@@ -327,7 +328,13 @@ function demoAlerts(farmId: string): MockAlert[] {
         'AMBER',
         'f1',
         'lot-001',
-        { lotId: 'lot-001', docNo: 'LT-001', amountOpen: 35_000 },
+        {
+          lotId: 'lot-001',
+          docNo: 'LT-001',
+          amountOpen: 35_000,
+          productName: 'Alma',
+          isPurchase: false,
+        },
         ['amountOpen'],
       ),
       alert('fuel_tank_low', 'MACHINERY', 'AMBER', 'f1', 'tk-f1-reserve', {

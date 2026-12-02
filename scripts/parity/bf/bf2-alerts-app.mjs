@@ -135,27 +135,34 @@ try {
     });
   }
 
-  await step('K clicks', async () => {
-    const p = await page('sahib@shoomla.az');
-    const texts = (await rows(p)).map((r) => r.title);
-    for (let i = 0; i < texts.length; i += 1) {
-      await go(p, '/alerts');
-      await wait(p, 700);
-      const li = p.locator('main ul[aria-label="Siqnallar"] > li').nth(i);
-      if (!(await li.count())) break;
-      const title = clean(await li.locator('button span').first().innerText());
-      await li.locator('button').first().click();
-      await wait(p, 900);
-      const dialog = p.locator('[role="dialog"]').last();
-      show(`K ${i + 1} «${title}»`, {
-        path: new URL(p.url()).pathname + new URL(p.url()).search,
-        dialog: (await dialog.count()) ? clean(await dialog.innerText()).slice(0, 80) : null,
-        h1: clean(await p.locator('main h1').first().innerText().catch(() => '')),
-      });
-      if (await dialog.count()) await p.keyboard.press('Escape');
-    }
-    await p.context().close();
-  });
+  // Every row of every category chip once (a fresh mount of the screen before each click).
+  for (const cat of ['Maliyyə', 'Sahə', 'Torpaq', 'Anbar', 'Texnika', 'Suvarma']) {
+    await step(`K ${cat}`, async () => {
+      const p = await page('sahib@shoomla.az');
+      const pick = async () => {
+        await go(p, '/');
+        await go(p, '/alerts');
+        await p.getByRole('button', { name: new RegExp(`^${cat} · `) }).click();
+        await wait(p, 700);
+      };
+      await pick();
+      const count = (await rows(p)).length;
+      for (let i = 0; i < count; i += 1) {
+        if (i > 0) await pick();
+        const li = p.locator('main ul[aria-label="Siqnallar"] > li').nth(i);
+        const title = clean(await li.locator('button span').first().innerText());
+        await li.locator('button').first().click();
+        await wait(p, 1000);
+        const dialog = p.locator('[role="dialog"]').last();
+        show(`K ${cat} ${i + 1} «${title}»`, {
+          path: new URL(p.url()).pathname + new URL(p.url()).search,
+          dialog: (await dialog.count()) ? clean(await dialog.innerText()).slice(0, 60) : null,
+          h1: clean(await p.locator('main h1').first().innerText().catch(() => '')),
+        });
+      }
+      await p.context().close();
+    });
+  }
 } finally {
   await browser.close();
 }

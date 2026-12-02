@@ -1,0 +1,15 @@
+(lock wait 0 s)
+K Maliyyə 1 «Noyabr 2026 maaşları hazırdır — təsdiq gözləyir · 3 işçi · 1 900 ₼»: {"path":"/alerts","dialog":"Noyabr 2026 maaşları Quba Bağı · məsrəf (Əmək) ⓘ necə işləyi","h1":"Xəbərdarlıqlar"}
+K Maliyyə 2 «AgroKimya MMC — ödəniş gecikib 92 gün»: {"path":"/finance?tab=cash&section=payable","dialog":null,"h1":"Maliyyə"}
+K Maliyyə 3 «Kamran Əliyev — ödəniş gecikib 31 gün»: {"path":"/finance?tab=cash&section=payable","dialog":null,"h1":"Maliyyə"}
+K Maliyyə 4 «Aaf Meyvə MMC — nisyə gecikib 12 gün»: {"path":"/finance?tab=cash&section=receivable","dialog":null,"h1":"Maliyyə"}
+K Maliyyə 5 «Leyla Məmmədova dövr kilidini dəyişdi»: {"path":"/finance","dialog":"Dövr kilidi Seçilən tarix və ondan əvvəlki günlər bağlanır: ","h1":"Maliyyə"}
+K Maliyyə 6 «2 aylıq işçinin ödəniş günü yazılmayıb — maaş gecikməsi izlənmir»: {"path":"/registry/staff","dialog":null,"h1":"İşçilər"}
+K Maliyyə 7 «BU GÜN işçi ödəniş günüdür (Bağban briqadası, Yığımçılar)»: {"path":"/finance?tab=cash","dialog":null,"h1":"Maliyyə"}
+K Maliyyə 8 «Yara Azerbaijan — BU GÜN ödəniş günüdür (verəcək)»: {"path":"/finance?tab=cash&section=payable","dialog":null,"h1":"Maliyyə"}
+K Maliyyə 9 «Bakı Marketləri ASC — BU GÜN ödəniş günüdür (alacaq — nisyə)»: {"path":"/finance?tab=cash&section=receivable","dialog":null,"h1":"Maliyyə"}
+K Maliyyə 10 «Maya NATAMAMDIR — qiymətsiz sərf var»: {"path":"/finance?tab=cost-price","dialog":null,"h1":"Maliyyə"}
+K Maliyyə 11 «Quba Bağı · Golden — satış yığımı üstələyir»: {"path":"/finance?tab=income","dialog":null,"h1":"Maliyyə"}
+K Maliyyə 12 «GS-001 — 40 gündür açıqdır (hədd 14 gün)»: {"path":"/finance?tab=shipments","dialog":"GS-001 · Alma — Golden Tərəf Bakı Marketləri ASC Yaranma tar","h1":"Maliyyə"}
+K Maliyyə 13 «LT-002 — 75 gündür açıqdır (hədd 60 gün)»: {"path":"/finance?tab=storage-lots","dialog":"LT-002 · Alma saxlama lotu — kart CANLIDIR AÇIQ Tarix 05.10.","h1":"Maliyyə"}
+K Maliyyə 14 «LT-001 — lot mayası NATAMAMDIR»: {"path":"/finance?tab=storage-lots","dialog":"LT-001 · Alma saxlama lotu — kart CANLIDIR AÇIQ Tarix 20.07.","h1":"Maliyyə"}

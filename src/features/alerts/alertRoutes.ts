@@ -50,11 +50,28 @@ export function alertTarget(row: Alert): AlertTarget | null {
     case 'sales_exceed_harvest':
       return path(finance('income'));
     case 'shipment_open_long':
-      return path(finance('shipments'));
+      // One sale: its card (P:14714 `finDetail`); past three: the open list from page 1 (P:14715, the tab's default).
+      return row.saleId && row.docNo
+        ? path(finance('shipments'), {
+            openShipment: { id: row.saleId, docNo: row.docNo, product: row.productName ?? '' },
+          })
+        : path(finance('shipments'));
     case 'lot_open_long':
     case 'lot_maya_incomplete':
     case 'lot_ready_to_close':
-      return path(finance('storage-lots'));
+      // The lot's card (P:14716-14721 `goL`); an alert names an open lot only.
+      return row.lotId && row.docNo
+        ? path(finance('storage-lots'), {
+            openLot: {
+              id: row.lotId,
+              docNo: row.docNo,
+              product: row.productName ?? '',
+              status: 'OPEN',
+              farmId: row.farmId,
+              isPurchase: row.isPurchase ?? false,
+            },
+          })
+        : path(finance('storage-lots'));
     case 'attendance_unassigned_today':
     case 'attendance_pending':
       return path(MODULE_PATHS.fieldWork, {
