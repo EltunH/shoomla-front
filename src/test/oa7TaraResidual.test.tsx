@@ -113,6 +113,37 @@ test('S7-4: a failed preview shows «—» and the text; no figure from the fron
   expect(drawer.queryByText(valueLine(formatMoney(900)))).toBeNull();
 });
 
+// Gate BG5 G-31: the line must outlive the settled failure, not only the pending moment before it.
+test('S7-4 (G-31): after the 500 has settled the «Qayıtmır» line still shows «—» and the text', async () => {
+  const { drawer, counts, noReturn } = await openDrawer();
+  let failed = 0;
+  server.use(
+    http.post(previewUrl, () => {
+      failed += 1;
+      return HttpResponse.json({ error: { code: 'INTERNAL', message: 'down' } }, { status: 500 });
+    }),
+  );
+  await noReturn();
+  setCount(counts()[0]!, '3');
+  await waitFor(() => expect(failed).toBeGreaterThan(0));
+  await new Promise((resolve) => setTimeout(resolve, 800));
+  expect(drawer.getByText(valueLine('—'))).toBeVisible();
+  expect(drawer.getByText(explanation())).toBeVisible();
+});
+
+test('S7-4 (G-31): a preview that answers 404 from the start (AN-96) still gives the types and the «—» line', async () => {
+  server.use(
+    http.post(previewUrl, () =>
+      HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'no route' } }, { status: 404 }),
+    ),
+  );
+  const { drawer, counts, noReturn } = await openDrawer();
+  await noReturn();
+  setCount(counts()[0]!, '3');
+  expect(await drawer.findByText(valueLine('—'))).toBeVisible();
+  expect(drawer.getByText(explanation())).toBeVisible();
+});
+
 test('S7-5, S7-6: the sent figure is shown as it is (1234 → 12,34 ₼; 0 → 0 ₼), never qty × price', async () => {
   let value = 1234;
   previewWith(() => value);

@@ -206,6 +206,15 @@ drift entry (the guard checks request keys only); the preview route itself is al
   `residualValueQepik`, the sent tara lines only `typeId, quantityMilli, returns`; no /v1 >= 400, no console error, no
   overflow with the drawer open.
 
+### OA7 - BG5 fix round 1 (gate `docs/inventory/gates/bg5-materials-tara.md` G-31)
+
+| #     | input / action                                                                                 | expected                                                                                                     | source                                               |
+| ----- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| S7-4a | the preview answered once (types known), then the count retyped and the preview answers 500    | after the 500 has settled the line stays: «Qalıq dəyəri: —» and the BW3a text (the last answered types kept) | S7-4; Q464 b                                         |
+| S7-4b | the preview answers 404 from the start (the real backend, AN-96), tara on, «Qayıtmır», count 3 | the type list comes from the farm's active tara types (`GET /v1/tara-types`); «Qalıq dəyəri: —» + text       | S7-4 «has not answered»; P:15698 (types of the farm) |
+
+Test `oa7TaraResidual.test.tsx` «S7-4 (G-31) …» (2): red on the old code (the line gone, no type), green after.
+
 ## OA8 - the hand norm of a task type is a live input again (owner Q494 re-decided, hand-norm part; BR-29)
 
 Before: BW8b4 (owner Q494 a) shows «—» under `<ComingSoon>` in the «Norma — adambaşı/gün» cell

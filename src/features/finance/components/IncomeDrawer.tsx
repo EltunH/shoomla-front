@@ -6,6 +6,7 @@ import { useCurrentUser } from '@/features/auth';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { isDecimal, QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
 import { useProductName } from '@/features/land';
+import { useTaraTypesQuery } from '@/features/materials';
 import {
   distinctVarietyIds,
   todayIso,
@@ -228,7 +229,18 @@ export function IncomeDrawer({
   const lotState = lotStateFor(lastLots, lots, gram);
   // The farm's tara types from the last answer for this farm; a line without one of them shows the first (P:15698).
   const [lastTara, setLastTara] = useState<IncomePreview['tara']>(null);
-  const taraTypes = lastTara?.types ?? [];
+  // No preview answer at all (the real backend's 404, AN-96): the farm's active types from the tara read, without a
+  // balance, so a line can still be typed and read «—» (gate BG5 G-31).
+  // The preview state of the last render (the preview is read below, from the lines these types make).
+  const [isPreviewDown, setIsPreviewDown] = useState(false);
+  const typeRead = useTaraTypesQuery(farmId, isTaraOn && lastTara === null && isPreviewDown);
+  const readTypes = (typeRead.data ?? [])
+    .filter((type) => type.active)
+    .map((type): { id: string; name: string; inFarmMilli?: number } => ({
+      id: type.id,
+      name: type.name,
+    }));
+  const taraTypes = lastTara?.types ?? readTypes;
   const shownTara = taraLines.map((line) => ({
     ...line,
     typeId: taraTypes.some((type) => type.id === line.typeId)
@@ -285,7 +297,10 @@ export function IncomeDrawer({
   const answeredLots = shown?.lots ?? null;
   if (answeredLots !== lastLots) setLastLots(answeredLots);
   const answeredTara = shown?.tara ?? null;
-  if (answeredTara !== lastTara) setLastTara(answeredTara);
+  // A failed answer for this farm keeps the last answered types (gate BG5 G-31): the lines stay, their figures «—».
+  const isFailedHere = isPreviewMissing && debounced?.farmId === farmId;
+  if (answeredTara !== lastTara && !isFailedHere) setLastTara(answeredTara);
+  if (isFailedHere !== isPreviewDown) setIsPreviewDown(isFailedHere);
   const stock = shown?.stock ?? null;
   const phi = shown?.phi ?? null;
   const dueLateDays = shown?.dueLateDays ?? null;
@@ -1189,7 +1204,7 @@ export function IncomeDrawer({
             </button>
             {isTaraOn && (
               <>
-                {lastTara && taraTypes.length === 0 && (
+                {(lastTara ?? typeRead.data) && taraTypes.length === 0 && (
                   <p className="mt-2 text-badge font-semibold text-warning">
                     {t('finance.incomeForm.taraNoTypes')}
                   </p>
