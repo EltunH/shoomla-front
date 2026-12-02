@@ -1,6 +1,17 @@
-import { db } from './db';
+import { db, isLive } from './db';
 import { EMPLOYEES } from './fieldWork';
-import { settingOf, USERS } from './fixtures';
+import { FARM_SETTINGS, settingOf, USERS } from './fixtures';
+import {
+  balanceRows,
+  dueRows,
+  nisyeRows,
+  salaryGroups,
+  seasonProductBalance,
+  shipmentCards,
+  storageLotCards,
+  wageDue,
+  wageRows,
+} from './handlers/finance';
 import { MACHINES, tankOf } from './machinery';
 import { materialOf, stockRows } from './materials';
 import { VARIETIES } from './plantings';
@@ -8,8 +19,8 @@ import { tenureCard } from './tenure';
 
 // The «Xəbərdarlıqlar» feed of the mock backend (group BF, BF2; `GET /v1/alerts`, openapi:31659): derived on read, never
 // stored, so a solved cause drops its row by itself. The kinds whose module data the mock keeps are derived from it the
-// way the backend does (min stock, irrigation schedules, leases, work rows); the others are a fixed demo set per farm
-// with days counted from today (the mock keeps no salary drafts, debts by due day, fuel counts or machine counters).
+// way the backend does: min stock, irrigation schedules, leases, work rows, and every «Maliyyə» kind from the helpers the
+// finance reads use (BF gate G-13); the others are a fixed demo set per farm with days counted from today.
 // Mock extras beyond `AlertResponseDTO`: the names the row needs (AN-326), the figures of the texts (AN-327 .. AN-329),
 // `seenKey` (BR-90) and the codes the contract lacks (BR-93 .. BR-95).
 
@@ -150,116 +161,11 @@ const daysBetween = (from: string, to: string) =>
   Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
 
 const userIdOf = (email: string) => USERS.find((user) => user.email === email)?.id ?? null;
-const saleIdOf = (farmId: string, docNo: string) =>
-  db.financeEvents.find((event) => event.farmId === farmId && event.docNo === docNo)?.id ?? null;
-
-/** The salary month of last month and its pay day (the 1st of this month), with the days past it. */
-function salaryOfLastMonth() {
-  const today = dayOf();
-  const [year = 0, month = 1] = today.split('-').map(Number);
-  const last =
-    month === 1
-      ? `${String(year - 1)}-12`
-      : `${String(year)}-${String(month - 1).padStart(2, '0')}`;
-  const due = `${today.slice(0, 7)}-01`;
-  return { salaryMonth: last, dueDate: due, overdueDays: daysBetween(due, today) };
-}
 
 /** The fixed demo kinds per farm (the ones whose module data the mock does not keep). */
 function demoAlerts(farmId: string): MockAlert[] {
   if (farmId === 'f1') {
-    const salary = salaryOfLastMonth();
     return [
-      alert('period_lock_changed', 'FINANCE', 'AMBER', 'f1', 'lock', {
-        userId: userIdOf('muhasib@shoomla.az'),
-        lockDateOld: '2026-09-30',
-        lockDateNew: '2026-10-31',
-        noticeAt: `${dayOf(-1)}T09:30:00.000Z`,
-      }),
-      alert(
-        'salary_pending',
-        'FINANCE',
-        salary.overdueDays > 0 ? 'RED' : 'AMBER',
-        'f1',
-        salary.salaryMonth,
-        { ...salary, count: 3, amountOpen: 190_000 },
-        ['amountOpen'],
-      ),
-      alert('payday_missing', 'FINANCE', 'AMBER', 'f1', 'payday', {
-        count: 2,
-        employeeIds: ['emp-f1-2', 'emp-f1-3'],
-      }),
-      alert(
-        'wage_payday_today',
-        'FINANCE',
-        'AMBER',
-        'f1',
-        'wage-today',
-        {
-          businessDate: dayOf(),
-          count: 2,
-          amountOpen: 45_000,
-          names: ['Bağban briqadası', 'Yığımçılar'],
-        },
-        ['amountOpen'],
-      ),
-      alert(
-        'debt_overdue_out',
-        'FINANCE',
-        'RED',
-        'f1',
-        'pty-s-01',
-        { partyId: 'pty-s-01', dueDate: dayOf(-92), overdueDays: 92, amountOpen: 120_000 },
-        ['amountOpen'],
-      ),
-      alert(
-        'debt_overdue_out',
-        'FINANCE',
-        'RED',
-        'f1',
-        'emp-f1-4',
-        { partyId: 'emp-f1-4', dueDate: dayOf(-31), overdueDays: 31, amountOpen: 160_000 },
-        ['amountOpen'],
-      ),
-      alert(
-        'debt_overdue_in',
-        'FINANCE',
-        'RED',
-        'f1',
-        'pty-c-02',
-        { partyId: 'pty-c-02', dueDate: dayOf(-12), overdueDays: 12, amountOpen: 820_000 },
-        ['amountOpen'],
-      ),
-      alert(
-        'debt_due_today_out',
-        'FINANCE',
-        'AMBER',
-        'f1',
-        'pty-s-02',
-        { partyId: 'pty-s-02', dueDate: dayOf(), overdueDays: 0, amountOpen: 45_000 },
-        ['amountOpen'],
-      ),
-      alert(
-        'debt_due_today_in',
-        'FINANCE',
-        'AMBER',
-        'f1',
-        'pty-c-01',
-        // The open nisyə is paid; the party still owes on its balance (P:14670 «qalıq borc … (balans)», AN-327).
-        {
-          partyId: 'pty-c-01',
-          dueDate: dayOf(),
-          overdueDays: 0,
-          amountOpen: 0,
-          balance: 1_240_000,
-        },
-        ['amountOpen', 'balance'],
-      ),
-      alert('maya_incomplete', 'FINANCE', 'AMBER', 'f1', 'sz-f1-alma-2026', {
-        seasonId: 'sz-f1-alma-2026',
-        count: 4,
-        names: ['Karbamid', 'Bordo qarışığı', 'Topaz 100 EC', 'Mis kuporosu'],
-      }),
       alert('attendance_unassigned_today', 'FIELD', 'AMBER', 'f1', 'today', {
         businessDate: dayOf(),
         employeeIds: ['emp-f1-1', 'emp-f1-2'],
@@ -268,13 +174,6 @@ function demoAlerts(farmId: string): MockAlert[] {
         businessDate: dayOf(-3),
         count: 2,
         userId: userIdOf('menecer@shoomla.az'),
-      }),
-      alert('sales_exceed_harvest', 'FINANCE', 'AMBER', 'f1', 'var-f1-golden', {
-        seasonId: 'sz-f1-alma-2026',
-        varietyId: 'var-f1-golden',
-        balanceGram: -1_511_000,
-        harvestedGram: 5_000,
-        soldGram: 1_516_000,
       }),
       alert('phi_window', 'FIELD', 'AMBER', 'f1', 'f1k1', {
         parcelId: 'f1k1',
@@ -301,42 +200,6 @@ function demoAlerts(farmId: string): MockAlert[] {
         counterMilli: 1_250_000,
         targetMilli: 1_200_000,
       }),
-      alert('shipment_open_long', 'FINANCE', 'AMBER', 'f1', 'GS-001', {
-        saleId: saleIdOf('f1', 'GS-001'),
-        docNo: 'GS-001',
-        partyId: 'pty-c-01',
-        businessDate: dayOf(-40),
-        overdueDays: 26,
-        count: 1,
-        ageDays: 40,
-        thresholdDays: 14,
-        productName: 'Alma',
-      }),
-      alert('lot_open_long', 'FINANCE', 'AMBER', 'f1', 'lot-002', {
-        lotId: 'lot-002',
-        docNo: 'LT-002',
-        ageDays: 75,
-        thresholdDays: 60,
-        productName: 'Alma',
-        leftGram: 1_200_000,
-        place: 'Soyuducu 1',
-        isPurchase: false,
-      }),
-      alert(
-        'lot_maya_incomplete',
-        'FINANCE',
-        'AMBER',
-        'f1',
-        'lot-001',
-        {
-          lotId: 'lot-001',
-          docNo: 'LT-001',
-          amountOpen: 35_000,
-          productName: 'Alma',
-          isPurchase: false,
-        },
-        ['amountOpen'],
-      ),
       alert('fuel_tank_low', 'MACHINERY', 'AMBER', 'f1', 'tk-f1-reserve', {
         tankId: 'tk-f1-reserve',
         leftMilli: 40_000,
@@ -389,18 +252,8 @@ function demoAlerts(farmId: string): MockAlert[] {
       }),
     ];
   }
-  if (farmId === 'f2') {
-    return [alert('salary_start_missing', 'FINANCE', 'AMBER', 'f2', 'start')];
-  }
   if (farmId === 'f4') {
-    // Past three open shipments a farm gets one row for them all (P:14715; `count`, the oldest sale's day).
     return [
-      alert('shipment_open_long', 'FINANCE', 'AMBER', 'f4', 'many', {
-        businessDate: dayOf(-64),
-        overdueDays: 50,
-        count: 15,
-        ageDays: 64,
-      }),
       alert('machine_inspection_due', 'MACHINERY', 'AMBER', 'f4', 'mc-f4-inspection', {
         machineId: null,
         machineName: 'Belarus MTZ-1221',
@@ -410,6 +263,240 @@ function demoAlerts(farmId: string): MockAlert[] {
     ];
   }
   return [];
+}
+
+/** The monthly staff of a farm with a salary, as `_salPending` reads them (P:7910, P:7913: an archived card is out). */
+const salaryCards = (farmId: string) =>
+  EMPLOYEES.filter(
+    (person) =>
+      person.farmId === farmId &&
+      person.payMode === 'MONTHLY' &&
+      (person.salary ?? 0) > 0 &&
+      isLive(person) &&
+      (person.active || person.leftOn !== null),
+  );
+
+/** A pay day the salary rule can read: a day number 1-31 (P:7913 `d0`). */
+const hasPayday = (payday: string | null) => {
+  const day = Number(/\d+/.exec(payday ?? '')?.[0]);
+  return day >= 1 && day <= 31;
+};
+
+/** The «Maliyyə» debt rows of a farm (P:14665-14670): what we owe by its earliest due day, the nisyə owed to us. */
+function debtAlerts(farmId: string, today: string): MockAlert[] {
+  // The parties and crews we owe with a record due by today (`/balances/today` for the registry parties); the row
+  // carries the party's whole debt (P:14666 `b.balance`), the late days of its earliest due record.
+  const out = dueRows(balanceRows([farmId]), -1).map((row) =>
+    alert(
+      row.overdueDays > 0 ? 'debt_overdue_out' : 'debt_due_today_out',
+      'FINANCE',
+      row.overdueDays > 0 ? 'RED' : 'AMBER',
+      farmId,
+      row.partyId,
+      {
+        partyId: row.partyId,
+        partyName: row.partyName,
+        dueDate: dayOf(-row.overdueDays),
+        overdueDays: row.overdueDays,
+        amountOpen: row.partyTotal,
+      },
+      ['amountOpen'],
+    ),
+  );
+  // The open nisyə records (`/balances/nisye`): the earliest due day by today, the party's open nisyə sum (P:9123).
+  const nisye = nisyeRows([farmId]);
+  const incoming = [...new Set(nisye.map((row) => row.partyId))].flatMap((partyId) => {
+    const own = nisye.filter((row) => row.partyId === partyId);
+    const first = own
+      .map((row) => row.dueDate)
+      .filter((day): day is string => day !== null && day <= today)
+      .toSorted()[0];
+    if (!first) return [];
+    const late = daysBetween(first, today);
+    return [
+      alert(
+        late > 0 ? 'debt_overdue_in' : 'debt_due_today_in',
+        'FINANCE',
+        late > 0 ? 'RED' : 'AMBER',
+        farmId,
+        partyId,
+        {
+          partyId,
+          dueDate: first,
+          overdueDays: late,
+          amountOpen: own.reduce((sum, row) => sum + row.open, 0),
+        },
+        ['amountOpen'],
+      ),
+    ];
+  });
+  return [...out, ...incoming];
+}
+
+/**
+ * The «Maliyyə» kinds (map §3.1 A1-A9, A13, A24-A26), derived from the helpers the finance reads use, so a row equals
+ * the read it opens and goes when the cause is solved (BF gate G-13, G-9). `maya_incomplete` (A10) has no row: the
+ * mock's maya prices the season from finance records and keeps no unpriced material use (`/finance/maya/overview`
+ * `unpriced: null`), so the Maya tab it opens shows none either.
+ */
+function financeAlerts(farmId: string): MockAlert[] {
+  const today = dayOf();
+  const rows: MockAlert[] = [];
+  // A1: a delegate's lock move the Sahib has not marked «Gördüm» (Z-20 `lockNotice`, the lock dialog's notice).
+  const notice = FARM_SETTINGS[farmId]?.lockNotice;
+  if (notice) {
+    rows.push(
+      alert('period_lock_changed', 'FINANCE', 'AMBER', farmId, 'lock', {
+        userId: notice.byUserId,
+        lockDateOld: notice.oldDate,
+        lockDateNew: notice.newDate,
+        noticeAt: notice.at,
+      }),
+    );
+  }
+  // A2: one row per pending month (`/finance/salaries/pending`).
+  for (const group of salaryGroups([farmId])) {
+    rows.push(
+      alert(
+        'salary_pending',
+        'FINANCE',
+        group.overdueDays > 0 ? 'RED' : 'AMBER',
+        farmId,
+        group.month,
+        {
+          salaryMonth: group.month,
+          dueDate: group.dueDate,
+          overdueDays: group.overdueDays,
+          count: group.count,
+          amountOpen: group.amount,
+        },
+        ['amountOpen'],
+      ),
+    );
+  }
+  // A3 / A4: monthly staff and no start month; with one, the cards without a pay day (P:7911-7913).
+  const staff = salaryCards(farmId);
+  if (staff.length > 0 && !FARM_SETTINGS[farmId]?.salaryStart) {
+    rows.push(alert('salary_start_missing', 'FINANCE', 'AMBER', farmId, 'start'));
+  } else {
+    const noPay = staff.filter(
+      (person) => !hasPayday(person.payday) && (person.leftOn === null || person.leftOn >= today),
+    );
+    if (noPay.length > 0) {
+      rows.push(
+        alert('payday_missing', 'FINANCE', 'AMBER', farmId, 'payday', {
+          count: noPay.length,
+          employeeIds: noPay.map((person) => person.id),
+        }),
+      );
+    }
+  }
+  // A5: the crews with a wage line due today (P:9264-9265; `/finance/payroll-today` `today`), what each owes by today.
+  const wageToday = wageRows([farmId], today).flatMap((crew) => {
+    const due = wageDue(crew, today);
+    if (!due.some((item) => item.dueOn === today)) return [];
+    const open = due.reduce((sum, item) => sum + item.open, 0);
+    return [{ name: crew.partyName, amount: Math.min(open, -crew.amount) }];
+  });
+  if (wageToday.length > 0) {
+    rows.push(
+      alert(
+        'wage_payday_today',
+        'FINANCE',
+        'AMBER',
+        farmId,
+        'wage-today',
+        {
+          businessDate: today,
+          count: wageToday.length,
+          amountOpen: wageToday.reduce((sum, crew) => sum + crew.amount, 0),
+          names: wageToday.map((crew) => crew.name),
+        },
+        ['amountOpen'],
+      ),
+    );
+  }
+  rows.push(...debtAlerts(farmId, today));
+  // A13: per open season (the Gəlir tab's `/finance/product-balance`), a variety sold beyond its harvest.
+  for (const season of db.seasons.filter(
+    (item) => item.farmId === farmId && item.status === 'OPEN',
+  )) {
+    for (const line of seasonProductBalance(season).filter((item) => item.remainingGram < 0)) {
+      rows.push(
+        alert('sales_exceed_harvest', 'FINANCE', 'AMBER', farmId, line.varietyId, {
+          seasonId: season.id,
+          varietyId: line.varietyId,
+          balanceGram: line.remainingGram,
+          harvestedGram: line.harvestedGram,
+          soldGram: line.soldGram,
+        }),
+      );
+    }
+  }
+  // A24: open loads past their reminder days (the Göndərmələr cards); past three, one row for them all (P:14715).
+  const loads = shipmentCards([farmId]).filter((card) => card.isOverdue);
+  if (loads.length > 3) {
+    const oldest = loads.reduce((a, b) => (b.ageDays > a.ageDays ? b : a));
+    rows.push(
+      alert('shipment_open_long', 'FINANCE', 'AMBER', farmId, 'many', {
+        businessDate: oldest.businessDate,
+        overdueDays: oldest.ageDays - oldest.reminderDays,
+        count: loads.length,
+        ageDays: oldest.ageDays,
+      }),
+    );
+  } else {
+    for (const card of loads) {
+      rows.push(
+        alert('shipment_open_long', 'FINANCE', 'AMBER', farmId, card.docNo, {
+          saleId: card.id,
+          docNo: card.docNo,
+          partyId: db.financeEvents.find((event) => event.id === card.id)?.partyId ?? null,
+          businessDate: card.businessDate,
+          overdueDays: card.ageDays - card.reminderDays,
+          count: 1,
+          ageDays: card.ageDays,
+          thresholdDays: card.reminderDays,
+          productName: card.product,
+        }),
+      );
+    }
+  }
+  // A25 / A26: open lots past their own warning days; lots with linked costs and no production maya (the lot cards).
+  for (const lot of storageLotCards([farmId]).filter((item) => item.status === 'OPEN')) {
+    const lotFields = {
+      lotId: lot.id,
+      docNo: lot.docNo,
+      productName: lot.product,
+      isPurchase: lot.isPurchase,
+    };
+    if (lot.isOverdue) {
+      rows.push(
+        alert('lot_open_long', 'FINANCE', 'AMBER', farmId, lot.id, {
+          ...lotFields,
+          ageDays: lot.ageDays,
+          thresholdDays: lot.warnDays,
+          leftGram: Math.max(0, lot.remainingGram),
+          place: lot.location.name,
+        }),
+      );
+    }
+    const linked = lot.expenses.reduce((sum, line) => sum + line.amount, 0);
+    if (linked > 0 && !lot.isComplete) {
+      rows.push(
+        alert(
+          'lot_maya_incomplete',
+          'FINANCE',
+          'AMBER',
+          farmId,
+          lot.id,
+          { ...lotFields, amountOpen: linked },
+          ['amountOpen'],
+        ),
+      );
+    }
+  }
+  return rows;
 }
 
 /** Materials below their catalogue minimum, only where the farm holds a batch of them (owner 07-09, P:14707-14708). */
@@ -511,7 +598,10 @@ function withNames(row: MockAlert): MockAlert {
   const names = Array.isArray(row.names) ? row.names.map(String) : null;
   return {
     ...row,
-    partyName: partyId ? (db.parties.find((party) => party.id === partyId)?.name ?? null) : null,
+    // A crew is no registry party: its debt row brings the category's name (P:14666 `b.party`).
+    partyName: partyId
+      ? (db.parties.find((party) => party.id === partyId)?.name ?? text('partyName'))
+      : null,
     userName: USERS.find((user) => user.id === text('userId'))?.name ?? null,
     materialName: material?.name ?? null,
     unitName: material?.unit ?? null,
@@ -549,7 +639,8 @@ export function alertsOf(
   plans: (farmId: string, userId: string) => MockAlert[],
 ): MockAlert[] {
   const rows = farmIds.flatMap((farmId) => [
-    ...demoAlerts(farmId).filter((row) => row.code !== 'period_lock_changed' || ownerOn(farmId)),
+    ...financeAlerts(farmId).filter((row) => row.code !== 'period_lock_changed' || ownerOn(farmId)),
+    ...demoAlerts(farmId),
     ...workAlerts(farmId, windowOf(farmId, asked)),
     ...plans(farmId, userId),
     ...stockAlerts(farmId),

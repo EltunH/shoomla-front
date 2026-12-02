@@ -427,7 +427,7 @@ const overdueDays = (item: PartyItem, today: string) =>
  * (aging on receivables, S9:176); `overdueDays` = the most overdue item with a due date. Wage and employee debts join
  * the payable side in 17d-2.
  */
-function balanceRows(farmIds: string[]) {
+export function balanceRows(farmIds: string[]) {
   const today = todayIso();
   const ledger = {
     events: db.financeEvents,
@@ -582,8 +582,17 @@ export function wageRows(farmIds: string[], today: string) {
   );
 }
 
+/** A crew's open wage lines due by today (`/finance/payroll-today`; the wage pay day alert). */
+export const wageDue = (crew: ReturnType<typeof wageRows>[number], today: string) =>
+  crew.items.flatMap((item) => {
+    const dueOn = item.dueDate ?? item.businessDate;
+    return item.kind === 'WAGE' && item.remaining < 0 && dueOn <= today
+      ? [{ open: -item.remaining, dueOn }]
+      : [];
+  });
+
 /** «Bu gün» rows (AN-103): a party's items due today or earlier, capped at its open balance; shared by the summary. */
-function dueRows(rows: ReturnType<typeof balanceRows>, side: 1 | -1) {
+export function dueRows(rows: ReturnType<typeof balanceRows>, side: 1 | -1) {
   const today = todayIso();
   return rows
     .filter((row) => row.amount * side > 0)
@@ -619,6 +628,24 @@ function dueRows(rows: ReturnType<typeof balanceRows>, side: 1 | -1) {
 const PARTY_TYPES: readonly string[] = ['CUSTOMER', 'SUPPLIER', 'LANDOWNER'];
 const partyBalanceRows = (farmIds: string[]) =>
   balanceRows(farmIds).filter((row) => PARTY_TYPES.includes(row.partyType));
+
+/** The credits still owed to the farms, record by record, oldest first (`/balances/nisye`; the nisyə alerts). */
+export function nisyeRows(farmIds: string[]) {
+  const today = todayIso();
+  return partyBalanceRows(farmIds)
+    .filter((row) => row.partyType === 'CUSTOMER' && row.amount > 0)
+    .flatMap((row) =>
+      row.items
+        .filter((item) => (item.kind === 'SALE' || item.kind === 'OPENING') && item.remaining > 0)
+        .map((item) => ({
+          ...receivableCover(item, today),
+          partyId: row.partyId,
+          partyName: row.partyName,
+          farmId: row.farmId,
+        })),
+    )
+    .toSorted((a, b) => a.businessDate.localeCompare(b.businessDate));
+}
 
 /** The monthly employees of the farms with a non-zero balance (the mock books them as ledger parties, AN-126). */
 function employeeBalanceRows(farmIds: string[]) {
@@ -3328,7 +3355,7 @@ const nextMonth = (month: string) => {
  * the monthly staff without the month's record; due on the first pay day number of the month after (the mock's pay
  * day is «1-5», so the 1st); only groups due today or earlier (P:9261). Oldest month first.
  */
-function salaryGroups(farmIds: string[]) {
+export function salaryGroups(farmIds: string[]) {
   const today = todayIso();
   // Oldest month first across farms (P:7921, gate G-8).
   return farmIds
@@ -4128,6 +4155,11 @@ function seasonOfRead(request: Request) {
 /** The model of `mayaOverview` on one season: its (farm, product) row shows exactly that season. */
 const seasonView = (season: MockSeason): MayaViews =>
   new Map([[viewKey(season.farmId, season.productId), season.id]]);
+/** One season's harvest minus sales by variety (`/finance/product-balance`; the sales-over-harvest alert). */
+export const seasonProductBalance = (season: MockSeason) =>
+  productBalance([season.farmId], seasonView(season)).filter(
+    (row) => VARIETIES.find((item) => item.id === row.varietyId)?.productId === season.productId,
+  );
 const mayaSeasonDto = (season: MockSeason) => ({
   id: season.id,
   productId: season.productId,
@@ -4487,7 +4519,7 @@ function linkedShares(
  * (a purchase at its price), linked expenses shared over the lots by weight, then inside a lot by variety weight
  * (R-41); the remainder is the lines minus what sales took (R-40; `lotTake` comes with 17r-4).
  */
-function storageLotCards(farmIds: string[], onlyId?: string) {
+export function storageLotCards(farmIds: string[], onlyId?: string) {
   const today = todayIso();
   const rates = varietyRates(farmIds);
   const lots = db.storageLots.filter(
@@ -4650,7 +4682,7 @@ const SHIP_REMINDER_DAYS = 30;
  * reminder stay live. A lot sale costs its lots at their sort maya (F2-01); the season is the crop season of the earliest
  * live lot or the sale (P:12511). No tara line: the backend's shipment figures exclude tara (owner Q453 b).
  */
-function shipmentCards(farmIds: string[]) {
+export function shipmentCards(farmIds: string[]) {
   const today = todayIso();
   const rates = varietyRates(farmIds);
   const weightOf = (id: string) => {
@@ -6397,12 +6429,9 @@ export const financeHandlers = [
     if (denied) return denied;
     const season = seasonOfRead(request);
     if (!season) return apiError(404, 'NOT_FOUND', 'Season not found');
-    const varieties = productBalance([season.farmId], seasonView(season)).filter(
-      (row) => VARIETIES.find((item) => item.id === row.varietyId)?.productId === season.productId,
-    );
     return ok({
       season: mayaSeasonDto(season),
-      varieties: varieties.map((row) => ({
+      varieties: seasonProductBalance(season).map((row) => ({
         varietyId: row.varietyId,
         harvestGram: row.harvestedGram,
         soldGram: row.soldGram,
@@ -7008,21 +7037,7 @@ export const financeHandlers = [
     if (denied) return denied;
     const scoped = farmsOf(request);
     if (!scoped) return outOfScope();
-    const today = todayIso();
-    const rows = partyBalanceRows(scoped.map((farm) => farm.id))
-      .filter((row) => row.partyType === 'CUSTOMER' && row.amount > 0)
-      .flatMap((row) =>
-        row.items
-          .filter((item) => (item.kind === 'SALE' || item.kind === 'OPENING') && item.remaining > 0)
-          .map((item) => ({
-            ...receivableCover(item, today),
-            partyId: row.partyId,
-            partyName: row.partyName,
-            farmId: row.farmId,
-          })),
-      )
-      .toSorted((a, b) => a.businessDate.localeCompare(b.businessDate));
-    return pageOfRows(rows, params(request));
+    return pageOfRows(nisyeRows(scoped.map((farm) => farm.id)), params(request));
   }),
 
   // openapi `GET /v1/finance/payroll-today` (T-8.3d, BW8j2): the crews' wages due by today, one group a farm and
@@ -7043,11 +7058,7 @@ export const financeHandlers = [
       const categoryId = category?.schedule ? crew.partyId : null;
       const key = `${crew.farmId}|${categoryId ?? ''}`;
       const group = groups.get(key) ?? { farmId: crew.farmId, categoryId, due: [] };
-      for (const item of crew.items) {
-        const dueOn = item.dueDate ?? item.businessDate;
-        if (item.kind === 'WAGE' && item.remaining < 0 && dueOn <= today)
-          group.due.push({ open: -item.remaining, dueOn });
-      }
+      group.due.push(...wageDue(crew, today));
       if (group.due.length > 0) groups.set(key, group);
     }
     const wages = [...groups.values()]

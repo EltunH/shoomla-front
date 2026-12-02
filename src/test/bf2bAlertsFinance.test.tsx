@@ -1,9 +1,12 @@
 import { screen, waitFor } from '@testing-library/react';
 import i18n from 'i18next';
+import { alertTarget } from '@/features/alerts/alertRoutes';
 import { wordsOf } from '@/features/alerts/alertText';
 import type { Alert } from '@/features/alerts/schemas';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
-import { USERS } from '@/mocks/fixtures';
+import { addDaysIso } from '@/features/field-work';
+import { todayIso } from '@/features/plantings';
+import { FARM_SETTINGS, USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
@@ -248,7 +251,23 @@ describe('BF2b on the screen', () => {
     return renderApp(MODULE_PATHS.alerts);
   }
 
+  /** A delegate's unseen lock move on Quba Bağı (Z-20): the row is derived from it (BF gate G-13). */
+  function lockNotice() {
+    const lockDate = addDaysIso(todayIso(), -10);
+    FARM_SETTINGS.f1 = {
+      ...FARM_SETTINGS.f1!,
+      lockDate,
+      lockNotice: {
+        byUserId: USERS.find((user) => user.email === 'muhasib@shoomla.az')!.id,
+        at: `${todayIso()}T09:30:00.000Z`,
+        oldDate: null,
+        newDate: lockDate,
+      },
+    };
+  }
+
   test('B-12: the lock notice is the Sahib’s only (openapi:54385)', async () => {
+    lockNotice();
     const codes = async (email: string) => {
       const user = USERS.find((item) => item.email === email)!;
       const response = await fetch(`${env.apiBaseUrl}/v1/alerts?farmId=f1&limit=100`, {
@@ -264,51 +283,62 @@ describe('BF2b on the screen', () => {
 
   test('B-4: the salary row opens the month’s salary dialog over the alerts page', async () => {
     const { user, router } = open();
-    await user.click(await screen.findByRole('button', { name: /maaşları hazırdır/ }));
+    // One row per pending month (BF gate G-13): the oldest first.
+    await user.click((await screen.findAllByRole('button', { name: /maaşları hazırdır/ }))[0]!);
     expect(await screen.findByRole('dialog', { name: /maaşları$/ })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(MODULE_PATHS.alerts);
   });
 
   test('B-13: the lock row opens Maliyyə with the lock dialog', async () => {
+    lockNotice();
     const { user, router } = open();
     await user.click(await screen.findByRole('button', { name: /dövr kilidini dəyişdi/ }));
     expect(await screen.findByRole('dialog', { name: 'Dövr kilidi' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(MODULE_PATHS.finance);
   });
 
+  // The rows are derived from the seed (BF gate G-13): AgroKimya and the crews late, Aaf Meyvə's nisyə late, three loads
+  // past 30 days on Quba Bağı; Şamaxı's Mədrəsə sold beyond its harvest.
   test.each([
-    [/— ödəniş gecikib 92 gün/, '/finance?tab=cash&section=payable'],
-    [/— nisyə gecikib/, '/finance?tab=cash&section=receivable'],
-    [/Maya NATAMAMDIR — qiymətsiz/, '/finance?tab=cost-price'],
-    [/satış yığımı üstələyir/, '/finance?tab=income'],
-    [/gündür açıqdır \(hədd 14 gün\)/, '/finance?tab=shipments'],
-  ])('B-7: %s opens %s', async (name, target) => {
-    const { user, router } = open();
+    [/— ödəniş gecikib \d+ gün/, '/finance?tab=cash&section=payable', 'f1'],
+    [/— nisyə gecikib/, '/finance?tab=cash&section=receivable', 'f1'],
+    [/satış yığımı üstələyir/, '/finance?tab=income', 'f2'],
+    [/gündür açıqdır \(hədd 30 gün\)/, '/finance?tab=shipments', 'f1'],
+  ])('B-7: %s opens %s', async (name, target, farm) => {
+    const { user, router } = open('sahib@shoomla.az', farm);
     // The «Maliyyə» rows fit on the first page of 20.
     await user.click(await screen.findByRole('button', { name: /^Maliyyə · \d+$/ }));
-    await user.click(await screen.findByRole('button', { name }));
+    await user.click((await screen.findAllByRole('button', { name }))[0]!);
     await waitFor(() =>
       expect(`${router.state.location.pathname}${router.state.location.search}`).toBe(target),
     );
   });
 
+  test('B-7: the maya row opens Maya (no seed state: the mock keeps no unpriced use, BF gate G-13)', () => {
+    expect(alertTarget(row('maya_incomplete'))).toEqual({
+      kind: 'path',
+      to: '/finance?tab=cost-price',
+    });
+  });
+
   test('B-11: one shipment row opens its card on Göndərmələr; a lot row opens the lot card (P:14714, P:14716-14721)', async () => {
     const { user, router } = open();
     await user.click(await screen.findByRole('button', { name: /^Maliyyə · \d+$/ }));
-    await user.click(await screen.findByRole('button', { name: /^GS-001 — 40 gündür açıqdır/ }));
+    await user.click(await screen.findByRole('button', { name: /^GS-001 — \d+ gündür açıqdır/ }));
     expect(await screen.findByRole('dialog', { name: /GS-001/ })).toBeInTheDocument();
     expect(router.state.location.search).toBe('?tab=shipments');
     await router.navigate(MODULE_PATHS.alerts);
     await user.click(await screen.findByRole('button', { name: /^Maliyyə · \d+$/ }));
-    await user.click(await screen.findByRole('button', { name: /^LT-002 — 75 gündür açıqdır/ }));
-    expect(await screen.findByRole('dialog', { name: 'LT-002 · Alma' })).toBeInTheDocument();
+    // LT-001 is past its 90 days (the seed's lot card); LT-002 is not past its 60.
+    await user.click(await screen.findByRole('button', { name: /^LT-001 — \d+ gündür açıqdır/ }));
+    expect(await screen.findByRole('dialog', { name: 'LT-001 · Alma' })).toBeInTheDocument();
     expect(router.state.location.search).toBe('?tab=storage-lots');
   });
 
   test('B-5: under «Bütün bağlar» the salary row names its farm', async () => {
     open('sahib@shoomla.az', 'all');
     expect(
-      await screen.findByRole('button', { name: /maaşları hazırdır .* · Quba Bağı/ }),
+      (await screen.findAllByRole('button', { name: /maaşları hazırdır .* · Quba Bağı/ }))[0],
     ).toBeInTheDocument();
   });
 });
