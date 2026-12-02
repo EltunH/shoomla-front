@@ -246,6 +246,58 @@ export function importCapRefusal(csv: string) {
     : null;
 }
 
+/** The «Bütün bağlar» export's last column (owner Q645 a). */
+const FARM_COLUMN = 'Bağ';
+
+/**
+ * BR-96, BR-99, BR-101, BR-103 (owner Q651 a, Q658 a): a catalogue import takes the «Bağ» column of a «Bütün bağlar»
+ * export after the template's columns. A row whose «Bağ» names another of the caller's orchards (name key, Z-18) is
+ * skipped OTHER_FARM, unchecked; an empty cell is the picked orchard's; a name no orchard has is a row error on «Bağ».
+ * The kept records go on without the column, so the planner reads the template as before; a file without the column
+ * passes as it is. A line with another cell count than the header is `IM-format`.
+ */
+export function farmScopedRecords(
+  records: { line: number; cells: string[] }[],
+  width: number,
+  farmId: string,
+  farms: readonly { id: string; name: string }[],
+):
+  | { refusal: ReturnType<typeof importFormat> }
+  | {
+      records: { line: number; cells: string[] }[];
+      other: { line: number; name: string; reason: 'OTHER_FARM' }[];
+      errors: { line: number; column: string; message: string }[];
+    } {
+  const head = records[0]?.cells.map((cell) => cell.trim()) ?? [];
+  if (head.length !== width + 1 || head.at(-1) !== FARM_COLUMN) {
+    return { records, other: [], errors: [] };
+  }
+  const kept: { line: number; cells: string[] }[] = [];
+  const other: { line: number; name: string; reason: 'OTHER_FARM' }[] = [];
+  const errors: { line: number; column: string; message: string }[] = [];
+  for (const [index, record] of records.entries()) {
+    const cells = record.cells.slice(0, width);
+    const farmName = record.cells.at(-1)?.trim() ?? '';
+    if (record.cells.every((cell) => cell.trim() === '')) continue;
+    if (record.cells.length !== head.length) {
+      return {
+        refusal: importFormat(
+          record.line,
+          `The line has ${record.cells.length} cells; the header has ${head.length}`,
+        ),
+      };
+    }
+    const farm = farms.find((item) => nameKey(item.name) === nameKey(farmName));
+    if (index > 0 && farmName !== '' && !farm) {
+      errors.push({ line: record.line, column: FARM_COLUMN, message: 'No farm has this name' });
+    }
+    if (index > 0 && farm && farm.id !== farmId) {
+      other.push({ line: record.line, name: cells[0]?.trim() ?? '', reason: 'OTHER_FARM' });
+    } else kept.push({ line: record.line, cells });
+  }
+  return { records: kept, other, errors };
+}
+
 /**
  * The party import as the backend runs it (BE:src/modules/imports/services/party-import.service.ts): the template
  * header exactly, else 422 `IM-format`; every row checked first (a name; each text at most 200; the customers' «Növ»

@@ -3,7 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { isApiError } from '@/shared/api';
 import { checkImportCaps, importCapKey } from '@/shared/lib/importCaps';
 import { ImportModal, toast, type ImportDryRun, type ImportRowInput } from '@/shared/ui';
-import { isImportNumber, nameKey } from '../importConfig';
+import {
+  CATALOG_FARM_COLUMN,
+  CATALOG_FARM_FIELD,
+  CATALOG_FARM_SYNONYMS,
+  isImportNumber,
+  nameKey,
+} from '../importConfig';
 import { materialImportRefusalSchema, NAME_MAX, NAME_MIN } from '../schemas';
 
 /** A refused line: its errors as one text, the app's words by the column the backend blames. */
@@ -41,7 +47,7 @@ export type CatalogImportProps<F extends string> = {
   importCatalog: (
     body: { farmId: string; csv: string; dryRun: boolean },
     signal?: AbortSignal,
-  ) => Promise<{ created: number; skipped: readonly { line: number }[] }>;
+  ) => Promise<{ created: number; skipped: readonly { line: number; reason: string }[] }>;
   /** The reads the new rows reach. */
   invalidates: readonly QueryKey[];
   info: string;
@@ -85,6 +91,8 @@ export function CatalogImportDialog<F extends string>({
     column: string | undefined,
     message: string,
   ) => {
+    // A «Bağ» naming no orchard of the organisation (owner Q658 a).
+    if (column === CATALOG_FARM_COLUMN) return t('registry.importRule.FARM_UNKNOWN');
     const field = column ? columns[column] : undefined;
     if (!field) return column ? t('registry.importRowError', { column, message }) : message;
     const value = values[field] ?? '';
@@ -113,7 +121,7 @@ export function CatalogImportDialog<F extends string>({
     const listed = rows.map((row, index) => {
       const line = index + 2;
       const values = Object.fromEntries(
-        fields.map((field) => [field, String(row[field] ?? '').trim()]),
+        [...fields, CATALOG_FARM_FIELD].map((field) => [field, String(row[field] ?? '').trim()]),
       );
       const texts = (answer.refusal?.errors ?? [])
         .filter((item) => item.line === line)
@@ -121,7 +129,9 @@ export function CatalogImportDialog<F extends string>({
       const error: RowError | null = texts.length
         ? { code: 'IM-rows', value: [...new Set(texts)].join('; ') }
         : null;
-      const skipped = (answer.result ?? answer.refusal).skipped.some((item) => item.line === line);
+      const skipped = (answer.result ?? answer.refusal).skipped.find((item) => item.line === line);
+      // A row of another orchard is passed over unchecked (owner Q651 a): DƏYİŞİKSİZ with its reason.
+      const otherFarm = !error && skipped?.reason === 'OTHER_FARM';
       // A number shows as the stored figure would read (P:9488 «2,5» → «2.5»); a refused cell as typed in its text.
       const shown = Object.fromEntries(
         Object.entries(values).map(([field, value]) => [
@@ -136,32 +146,51 @@ export function CatalogImportDialog<F extends string>({
         line: row.line,
         status: error ? 'ERROR' : skipped ? 'UNCHANGED' : 'NEW',
         error,
+        note: otherFarm ? t('registry.importSkip.OTHER_FARM') : null,
         values: shown,
       } as const;
     });
     const count = (status: string) => listed.filter((row) => row.status === status).length;
+    const other = listed.filter((row) => row.note).length;
     return {
       rows: listed,
-      // All or nothing (owner Q160 b): the listed rows are counted only when the backend refused them.
+      // All or nothing (owner Q160 b): the listed rows are counted only when the backend refused them; another
+      // orchard's rows are counted apart («başqa bağ — N», Q651 a).
       counts: answer.result
         ? {
             new: answer.result.created,
-            unchanged: answer.result.skipped.length,
+            unchanged: answer.result.skipped.length - other,
             error: 0,
             writable: answer.result.created,
+            other,
           }
-        : { new: count('NEW'), unchanged: count('UNCHANGED'), error: count('ERROR'), writable: 0 },
+        : {
+            new: count('NEW'),
+            unchanged: count('UNCHANGED') - other,
+            error: count('ERROR'),
+            writable: 0,
+            other,
+          },
     } satisfies ImportDryRun<RowError>;
   };
 
   return (
     <ImportModal
       title={title}
-      fields={fields.map((field) => ({
-        key: field,
-        label: label(field),
-        synonyms: synonyms[field],
-      }))}
+      fields={[
+        ...fields.map((field) => ({
+          key: field,
+          label: label(field),
+          synonyms: synonyms[field],
+        })),
+        // The «Bütün bağlar» export's «Bağ» column (owner Q645 a, Q651 a): only by its header.
+        {
+          key: CATALOG_FARM_FIELD,
+          label: t('registry.importFarm'),
+          synonyms: CATALOG_FARM_SYNONYMS,
+          headerOnly: true,
+        },
+      ]}
       template={template}
       dryRunKey={dryRunKey}
       dryRun={dryRun}

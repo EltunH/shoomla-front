@@ -713,8 +713,10 @@
       "note": "Qeyd"
     },
     "importRowError": "«{{column}}»: {{message}}",
+    "importFarm": "Bağ",
     "importSkip": {
-      "REPEATED": "faylda təkrar"
+      "REPEATED": "faylda təkrar",
+      "OTHER_FARM": "başqa bağ"
     },
     "importRule": {
       "NAME_SHORT": "ad boş və ya çox qısadır",
@@ -722,7 +724,8 @@
       "PHONE_INVALID": "telefon düzgün deyil: {{value}}",
       "NAME_TAKEN": "bu ad başqa tərəfdə var",
       "NAME_REPEATED": "faylda təkrar ad",
-      "NOV_INVALID": "«Növ» yalnız Fiziki və ya Hüquqi ola bilər: {{value}}"
+      "NOV_INVALID": "«Növ» yalnız Fiziki və ya Hüquqi ola bilər: {{value}}",
+      "FARM_UNKNOWN": "bu bağ tapılmadı"
     },
     "importFormat": "Fayl şablona uyğun deyil — sətir {{line}}",
     "importTooLarge": "Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin",
@@ -4146,7 +4149,7 @@
       "payableEmpty": "Seçilmiş bağda açıq verəcək yoxdur.",
       "payLate": "ödəniş gecikib {{count}} gün",
       "scheduleChip": "{{period}} · növbəti {{date}}",
-      "lastPayment": "son ödəniş {{date}}",
+      "lastMovement": "son hərəkət {{date}}",
       "salaryChip": "Maaş · təsdiq gözləyir",
       "salarySub": "hesaba düşməyib — əvvəl təsdiq",
       "approve": "Təsdiqlə",
@@ -5607,6 +5610,7 @@
     "preview": "ÖNİZLƏMƏ",
     "previewLabel": "Önizləmə",
     "counts": "{{new}} yeni · {{unchanged}} dəyişiksiz (ötürülür) · {{error}} xəta",
+    "countsOther": " · başqa bağ — {{other}}",
     "dryRunError": "Yoxlama alınmadı: {{message}}",
     "status": {
       "NEW": "YENİ",

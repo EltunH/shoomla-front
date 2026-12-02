@@ -1576,9 +1576,10 @@ const PLANTING_SEASONS: Record<string, SeasonSeed[]> = {
   ],
   e2: [{ year: 2025, done: true, t: 1.2, income: 150_000, margin: 61_000 }],
   // Şamaxı Bağı Bayanşirə: three seasons and no work entries, so its delete shows the seasons note (P:6935-6937; the
-  // owner data has the same case, gate A3-PR D G-3). Mock figures.
+  // owner data has the same case, gate A3-PR D G-3). Mock figures; 2024 a loss, so the red «Mənfəət» is reachable
+  // (owner Q385 a, FX5d-4: the owner data has no number margin).
   e9: [
-    { year: 2024, done: true, t: 2.4, income: 250_000, margin: 104_000 },
+    { year: 2024, done: true, t: 2.4, income: 250_000, margin: -150_000 },
     { year: 2025, done: true, t: 2.2, income: 230_000, margin: null },
     { year: 2026, done: false, t: 0, income: null, margin: null },
   ],

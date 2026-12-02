@@ -18,7 +18,7 @@ import { nameKey } from '../names';
 import { unitTexts } from '../units';
 import { csvText, formulaSafe } from './exports';
 import { importUnit } from './materialsCatalog';
-import { csvRecords, importCapRefusal } from './parties';
+import { csvRecords, farmScopedRecords, importCapRefusal } from './parties';
 
 // Mock of «Reyestr › Əməliyyatlar» as openapi `/v1/task-types` at 82533ed (BW8b4): DTOs `TaskTypeResponseDTO`,
 // `CreateTaskTypeRequestDTO`, `UpdateTaskTypeRequestDTO`. `GET /v1/task-types` stays the one task-type list: field work
@@ -331,11 +331,18 @@ const heldTask = (farmId: string, name: string) =>
  * observation task as the BR-29 PUT), all broken rows under 422 `IM-rows`; then a task the orchard holds is skipped
  * EXISTS (owner Q160 b: never filled, its norm too). A new row is a GENERAL task with no material need (P:9544).
  */
-function planTaskImport({ farmId, csv }: z.infer<typeof importSchema>) {
+function planTaskImport(
+  { farmId, csv }: z.infer<typeof importSchema>,
+  farms: readonly { id: string; name: string }[],
+) {
   const capped = importCapRefusal(csv);
   if (capped) return { refusal: capped };
-  const records = csvRecords(csv.startsWith('﻿') ? csv.slice(1) : csv);
-  if (!records) return { refusal: importFormat(1, 'A quoted cell is never closed') };
+  const parsed = csvRecords(csv.startsWith('﻿') ? csv.slice(1) : csv);
+  if (!parsed) return { refusal: importFormat(1, 'A quoted cell is never closed') };
+  // Owner Q651 a: the «Bağ» column of a «Bütün bağlar» file; another orchard's rows skipped OTHER_FARM.
+  const scope = farmScopedRecords(parsed, IMPORT_HEADER.length, farmId, farms);
+  if ('refusal' in scope) return scope;
+  const { records } = scope;
   if (records[0]?.cells.map((cell) => cell.trim()).join(';') !== IMPORT_HEADER.join(';')) {
     return {
       refusal: importFormat(
@@ -344,7 +351,7 @@ function planTaskImport({ farmId, csv }: z.infer<typeof importSchema>) {
       ),
     };
   }
-  const errors: { line: number; column: string; message: string }[] = [];
+  const errors: { line: number; column: string; message: string }[] = [...scope.errors];
   const rows: { line: number; name: string; unit: string | null; normMilli: number | null }[] = [];
   const seen = new Set<string>();
   for (const record of records.slice(1)) {
@@ -380,7 +387,9 @@ function planTaskImport({ farmId, csv }: z.infer<typeof importSchema>) {
     }
     rows.push({ line, name, unit, normMilli });
   }
-  const skipped: { line: number; name: string; reason: 'EXISTS' }[] = [];
+  const skipped: { line: number; name: string; reason: 'EXISTS' | 'OTHER_FARM' }[] = [
+    ...scope.other,
+  ];
   const fresh = rows.filter((row) => {
     const exists = heldTask(farmId, row.name) !== undefined;
     if (exists) skipped.push({ line: row.line, name: row.name, reason: 'EXISTS' });
@@ -453,7 +462,7 @@ export const taskTypesHandlers = [
     if (denied) return denied;
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     if (!holdsFarm(request, body.data.farmId)) return apiError(404, 'NOT_FOUND', 'Farm not found');
-    const plan = planTaskImport(body.data);
+    const plan = planTaskImport(body.data, userFromRequest(request)?.farms ?? []);
     if ('refusal' in plan) return plan.refusal;
     const { fresh, skipped } = plan;
     const dryRun = body.data.dryRun === true;

@@ -61,7 +61,15 @@ function SeasonCard({ season }: { season: PlantingSeason }) {
       </p>
       <p className="flex justify-between gap-1.5 text-[11px]">
         <span className="text-subtle">{t('plantings.history.margin')}</span>
-        <span className="font-semibold text-brand-700 tnum">{margin}</span>
+        {/* A negative margin is red, as F-9 (owner Q385 a, OQ-4 a; the prototype keeps it green, P:1179). */}
+        <span
+          className={cn(
+            'font-semibold tnum',
+            (season.marginQepik ?? 0) < 0 ? 'text-danger' : 'text-brand-700',
+          )}
+        >
+          {margin}
+        </span>
       </p>
     </div>
   );

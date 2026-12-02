@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { apiAllPages, apiRequest, farmScopeQuery, isApiError, queryRoots } from '@/shared/api';
-import { partyExportFileSchema, partyImportResultSchema, taskTypeRowSchema } from '../schemas';
+import { catalogImportResultSchema, partyExportFileSchema, taskTypeRowSchema } from '../schemas';
 import { orderTaskTypes, taskTypeName } from '../systemLabels';
 import type { TaskTypeFields, TaskTypeRow } from '../types';
 import { catalogApi, useInvalidateCatalog } from './catalogApi';
@@ -53,7 +53,7 @@ export const tasksSource = {
  */
 export const taskFileApi = {
   importCatalog: (body: { farmId: string; csv: string; dryRun: boolean }, signal?: AbortSignal) =>
-    apiRequest('/imports/task-types', partyImportResultSchema, {
+    apiRequest('/imports/task-types', catalogImportResultSchema, {
       method: 'POST',
       body,
       ...(signal ? { signal } : {}),

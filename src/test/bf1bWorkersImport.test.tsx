@@ -137,6 +137,8 @@ test('W-3, W-4, W-6, B-1, B-2 (Q164 a): the modal, the owner template file, the 
     'Kateqoriya adı *=Sütun 1 — Kateqoriya adı',
     'Kişi ₼/gün=Sütun 2 — Kişi ₼/gün',
     'Qadın ₼/gün=Sütun 3 — Qadın ₼/gün',
+    // FX5d (owner Q651 a): the «Bütün bağlar» file's «Bağ» column; the template has none.
+    'Bağ=— yoxdur',
   ]);
 });
 

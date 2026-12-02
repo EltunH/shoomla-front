@@ -146,6 +146,8 @@ test('T-3 .. T-6, B-1, B-2 (Q164 a, G-1): the modal titled by the prototype `lbl
     'Ad *=Sütun 1 — Ad',
     'Vahid=Sütun 2 — Vahid',
     'Norma (adambaşı/gün)=Sütun 3 — Norma (adambaşı/',
+    // FX5d (owner Q651 a): the «Bütün bağlar» file's «Bağ» column; the template has none.
+    'Bağ=— yoxdur',
   ]);
 });
 

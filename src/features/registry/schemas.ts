@@ -92,11 +92,27 @@ export const importRefusalSchema = z.object({
 });
 
 /**
+ * NOT IN BACKEND YET (BR-96, BR-99, BR-101, BR-103; owner Q651 a): a catalogue import's answer, `ImportResultDTO` with one
+ * more skip reason: OTHER_FARM, a line whose «Bağ» names another orchard of the organisation.
+ */
+export const catalogImportResultSchema = z.object({
+  dryRun: z.boolean(),
+  created: z.number().int(),
+  skipped: z.array(
+    z.object({
+      line: z.number().int(),
+      name: z.string(),
+      reason: z.enum(['EXISTS', 'REPEATED', 'OTHER_FARM']),
+    }),
+  ),
+});
+
+/**
  * NOT IN BACKEND YET (BR-96): the 422 `IM-rows` of the materials import also names the lines a held name skips, so a
- * refused file lists them DƏYİŞİKSİZ.
+ * refused file lists them DƏYİŞİKSİZ; with their reason (OTHER_FARM: owner Q651 a).
  */
 export const materialImportRefusalSchema = importRefusalSchema.extend({
-  skipped: z.array(z.object({ line: z.number().int() })).default([]),
+  skipped: z.array(z.object({ line: z.number().int(), reason: z.string().optional() })).default([]),
 });
 
 /**

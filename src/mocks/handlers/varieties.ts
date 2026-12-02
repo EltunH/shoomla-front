@@ -14,10 +14,10 @@ import {
   type VarietyRecord,
 } from '../plantings';
 import { apiError, ok, paged } from '../respond';
-import { askedFarmId, guard, heldFarmsOf, holdsFarm } from '../session';
+import { askedFarmId, guard, heldFarmsOf, holdsFarm, userFromRequest } from '../session';
 import { nameKey } from '../names';
 import { csvText, formulaSafe } from './exports';
-import { csvRecords, importCapRefusal } from './parties';
+import { csvRecords, farmScopedRecords, importCapRefusal } from './parties';
 
 // Mock of «Reyestr › Sortlar» as openapi `/v1/varieties` at 82533ed (BW8b3): DTOs `VarietyResponseDTO`,
 // `CreateVarietyRequestDTO`, `UpdateVarietyRequestDTO`. `GET /v1/varieties` is the one variety list: the registry tab and
@@ -269,11 +269,18 @@ const heldSort = (farmId: string, productId: string, name: string) =>
  * product of the farm, «Yetişmə» Q642 a, «Saxlama» Q643 a), all broken rows under 422 `IM-rows`; then a sort the product
  * holds is skipped EXISTS (owner Q160 b: never filled). A new row is a user sort with the palette colour of its name.
  */
-function planVarietyImport({ farmId, csv }: z.infer<typeof importSchema>) {
+function planVarietyImport(
+  { farmId, csv }: z.infer<typeof importSchema>,
+  farms: readonly { id: string; name: string }[],
+) {
   const capped = importCapRefusal(csv);
   if (capped) return { refusal: capped };
-  const records = csvRecords(csv.startsWith('﻿') ? csv.slice(1) : csv);
-  if (!records) return { refusal: importFormat(1, 'A quoted cell is never closed') };
+  const parsed = csvRecords(csv.startsWith('﻿') ? csv.slice(1) : csv);
+  if (!parsed) return { refusal: importFormat(1, 'A quoted cell is never closed') };
+  // Owner Q651 a: the «Bağ» column of a «Bütün bağlar» file; another orchard's rows skipped OTHER_FARM.
+  const scope = farmScopedRecords(parsed, IMPORT_HEADER.length, farmId, farms);
+  if ('refusal' in scope) return scope;
+  const { records } = scope;
   if (records[0]?.cells.map((cell) => cell.trim()).join(';') !== IMPORT_HEADER.join(';')) {
     return {
       refusal: importFormat(
@@ -282,7 +289,7 @@ function planVarietyImport({ farmId, csv }: z.infer<typeof importSchema>) {
       ),
     };
   }
-  const errors: { line: number; column: string; message: string }[] = [];
+  const errors: { line: number; column: string; message: string }[] = [...scope.errors];
   const rows: {
     line: number;
     name: string;
@@ -332,7 +339,9 @@ function planVarietyImport({ farmId, csv }: z.infer<typeof importSchema>) {
     }
     rows.push({ line, name, productId: product.id, ripening: season, ...storage });
   }
-  const skipped: { line: number; name: string; reason: 'EXISTS' }[] = [];
+  const skipped: { line: number; name: string; reason: 'EXISTS' | 'OTHER_FARM' }[] = [
+    ...scope.other,
+  ];
   const fresh = rows.filter((row) => {
     const exists = heldSort(farmId, row.productId, row.name) !== undefined;
     if (exists) skipped.push({ line: row.line, name: row.name, reason: 'EXISTS' });
@@ -399,7 +408,7 @@ export const varietiesHandlers = [
     if (denied) return denied;
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     if (!holdsFarm(request, body.data.farmId)) return apiError(404, 'NOT_FOUND', 'Farm not found');
-    const plan = planVarietyImport(body.data);
+    const plan = planVarietyImport(body.data, userFromRequest(request)?.farms ?? []);
     if ('refusal' in plan) return plan.refusal;
     const { fresh, skipped } = plan;
     const dryRun = body.data.dryRun === true;

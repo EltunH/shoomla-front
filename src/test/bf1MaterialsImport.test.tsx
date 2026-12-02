@@ -112,6 +112,8 @@ test('M-3, M-4, M-6, B-1 (Q164 a): the modal, the owner template file, the six f
     'PHI (gün)=Sütun 4 — PHI (gün)',
     'Doza norması=Sütun 5 — Doza norması',
     'Doza vahidi=Sütun 6 — Doza vahidi',
+    // FX5d (owner Q651 a): the «Bütün bağlar» file's «Bağ» column; the template has none.
+    'Bağ=— yoxdur',
   ]);
 });
 

@@ -15,7 +15,13 @@ import { Switch } from './Switch';
 import { Textarea } from './Textarea';
 import { toast } from './toast';
 
-export type ImportField = { key: string; label: string; synonyms: readonly string[] };
+export type ImportField = {
+  key: string;
+  label: string;
+  synonyms: readonly string[];
+  /** Mapped automatically only by its header, never by its place in a file without one (the «Bağ» column, Q651 a). */
+  headerOnly?: boolean;
+};
 export type ImportRowStatus = 'NEW' | 'UNCHANGED' | 'ERROR';
 export type ImportRowError = { code: string; value: string };
 /** A mapped body row for the backend: its file line and one cell per field key ('' when unmapped). */
@@ -33,7 +39,8 @@ export type ImportDryRun<E extends ImportRowError = ImportRowError> = {
     note?: string | null;
     values: Record<string, string>;
   }[];
-  counts: { new: number; unchanged: number; error: number; writable: number };
+  /** `other`: rows of another orchard, passed over (owner Q651 a); shown when above 0. */
+  counts: { new: number; unchanged: number; error: number; writable: number; other?: number };
 };
 
 type ImportModalProps<E extends ImportRowError> = {
@@ -104,7 +111,7 @@ export function ImportModal<E extends ImportRowError>({
     autoMapColumns(
       fields.map((field) => field.synonyms),
       table,
-    );
+    ).map((column, index) => (fields[index]?.headerOnly && !table.header ? -1 : column));
   const finePointer = window.matchMedia('(pointer: fine)').matches;
   const hasRows = table.body.length > 0;
 
@@ -320,6 +327,8 @@ export function ImportModal<E extends ImportRowError>({
               {shown && (
                 <span className="tnum text-badge font-semibold text-ink-2">
                   {t('importModal.counts', shown.counts)}
+                  {!!shown.counts.other &&
+                    t('importModal.countsOther', { other: shown.counts.other })}
                 </span>
               )}
             </div>

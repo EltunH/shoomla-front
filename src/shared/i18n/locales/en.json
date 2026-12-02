@@ -713,8 +713,10 @@
       "note": "Note"
     },
     "importRowError": "«{{column}}»: {{message}}",
+    "importFarm": "Orchard",
     "importSkip": {
-      "REPEATED": "repeated in the file"
+      "REPEATED": "repeated in the file",
+      "OTHER_FARM": "another orchard"
     },
     "importRule": {
       "NAME_SHORT": "name empty or too short",
@@ -722,7 +724,8 @@
       "PHONE_INVALID": "phone is not valid: {{value}}",
       "NAME_TAKEN": "this name belongs to another party",
       "NAME_REPEATED": "name repeated in the file",
-      "NOV_INVALID": "«Type» can only be Fiziki or Hüquqi: {{value}}"
+      "NOV_INVALID": "«Type» can only be Fiziki or Hüquqi: {{value}}",
+      "FARM_UNKNOWN": "no such orchard"
     },
     "importFormat": "The file is not the template — line {{line}}",
     "importTooLarge": "The file is too large (over 100 KB) — split it and import the parts one by one",
@@ -4146,7 +4149,7 @@
       "payableEmpty": "No open payables on the selected farm.",
       "payLate": "payment {{count}} days late",
       "scheduleChip": "{{period}} · next {{date}}",
-      "lastPayment": "last payment {{date}}",
+      "lastMovement": "last movement {{date}}",
       "salaryChip": "Salary · awaiting approval",
       "salarySub": "not booked yet — approve first",
       "approve": "Approve",
@@ -5607,6 +5610,7 @@
     "preview": "PREVIEW",
     "previewLabel": "Preview",
     "counts": "{{new}} new · {{unchanged}} unchanged (skipped) · {{error}} errors",
+    "countsOther": " · another orchard — {{other}}",
     "dryRunError": "The check failed: {{message}}",
     "status": {
       "NEW": "NEW",

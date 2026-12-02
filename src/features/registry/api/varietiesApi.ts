@@ -1,8 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { apiAllPages, apiRequest, farmScopeQuery, queryRoots } from '@/shared/api';
 import {
+  catalogImportResultSchema,
   partyExportFileSchema,
-  partyImportResultSchema,
   productRowSchema,
   varietyRowSchema,
   varietyUsageSchema,
@@ -63,7 +63,7 @@ export const varietiesSource = {
  */
 export const varietyFileApi = {
   importCatalog: (body: { farmId: string; csv: string; dryRun: boolean }, signal?: AbortSignal) =>
-    apiRequest('/imports/varieties', partyImportResultSchema, {
+    apiRequest('/imports/varieties', catalogImportResultSchema, {
       method: 'POST',
       body,
       ...(signal ? { signal } : {}),

@@ -143,6 +143,8 @@ test('S-3 .. S-6, B-1, B-2 (Q164 a): the modal, the owner template file, the fou
     'Məhsul *=Sütun 2 — Məhsul',
     'Yetişmə=Sütun 3 — Yetişmə',
     'Saxlama=Sütun 4 — Saxlama',
+    // FX5d (owner Q651 a): the «Bütün bağlar» file's «Bağ» column; the template has none.
+    'Bağ=— yoxdur',
   ]);
 });
 

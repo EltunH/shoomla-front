@@ -1,0 +1,100 @@
+(lock wait 0 s)
+M1 season cards (year label=value colour): ["2024 Mənfəət=−1 500 ₼ rgb(220, 38, 38)","2025 Mənfəət=— maya qeydi yoxdur rgb(21, 128, 61)","2026 Mənfəət=gözlənilir rgb(21, 128, 61)"]
+M1 overflow: 0
+M1 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+M2 season cards: ["2024 Mənfəət=4 100 ₼ rgb(21, 128, 61)","2025 Mənfəət=— maya qeydi yoxdur rgb(21, 128, 61)","2026 Mənfəət=gözlənilir rgb(21, 128, 61)","2025 Mənfəət=610 ₼ rgb(21, 128, 61)"]
+M2 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+K1 row texts: ["son hərəkət 06.10.2026","son hərəkət —","son hərəkət 15.09.2026","son hərəkət 25.10.2026","son hərəkət 19.10.2026","son hərəkət 21.10.2026"]
+K1 «son ödəniş» count: 0
+K1 overflow: 0
+K1 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+K2 row texts: ["Quba Bağı · son hərəkət 06.10.2026","Quba Bağı · son hərəkət —","Quba Bağı · son hərəkət 15.09.2026","Quba Bağı · son hərəkət 25.10.2026","Quba Bağı · son hərəkət 19.10.2026","Quba Bağı · son hərəkət 21.10.2026","Şamaxı Bağı · son hərəkət 25.10.2026"]
+K2 «son ödəniş» count: 0
+K2 overflow: 0
+K2 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+I-workers export header: "Kateqoriya adı";"Kişi ₼/gün";"Qadın ₼/gün";"Mənbə";"Status";"Bağ"
+I-workers export rows: 9
+I-workers Quba Bağı mapping: ["Kateqoriya adı *=Sütun 1 — Kateqoriya adı","Kişi ₼/gün=Sütun 2 — Kişi ₼/gün","Qadın ₼/gün=Sütun 3 — Qadın ₼/gün","Bağ=Sütun 6 — Bağ"]
+I-workers Quba Bağı counts: 0 yeni · 5 dəyişiksiz (ötürülür) · 0 xəta · başqa bağ — 4
+I-workers Quba Bağı save: Yaz — 0 qeyd disabled=true
+I-workers Quba Bağı rows (9): ["2 DƏYİŞİKSİZ Həmyəlidən gələnlər · 25 · 20 · Quba Bağı","3 DƏYİŞİKSİZ Qonaqkənddən · 25 · Quba Bağı","4 DƏYİŞİKSİZ Göylərdən · 30 · Quba Bağı","5 DƏYİŞİKSİZ Alətli işçi · 35 · Quba Bağı","6 DƏYİŞİKSİZ Yığım fəhləsi · 25 · 25 · Quba Bağı","7 DƏYİŞİKSİZ Həmyəlidən gələnlər · 25 · 20 · Şamaxı Bağı — başqa bağ","8 DƏYİŞİKSİZ Qonaqkənddən · 25 · Şamaxı Bağı — başqa bağ","9 DƏYİŞİKSİZ Göylərdən · 30 · Şamaxı Bağı — başqa bağ","10 DƏYİŞİKSİZ Alətli işçi · 35 · Şamaxı Bağı — başqa bağ"]
+I-workers Quba Bağı «başqa bağ» rows: 4
+I-workers Quba Bağı overflow: 0
+I-workers Quba Bağı console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+I-workers Şamaxı Bağı mapping: ["Kateqoriya adı *=Sütun 1 — Kateqoriya adı","Kişi ₼/gün=Sütun 2 — Kişi ₼/gün","Qadın ₼/gün=Sütun 3 — Qadın ₼/gün","Bağ=Sütun 6 — Bağ"]
+I-workers Şamaxı Bağı counts: 0 yeni · 4 dəyişiksiz (ötürülür) · 0 xəta · başqa bağ — 5
+I-workers Şamaxı Bağı save: Yaz — 0 qeyd disabled=true
+I-workers Şamaxı Bağı rows (9): ["2 DƏYİŞİKSİZ Həmyəlidən gələnlər · 25 · 20 · Quba Bağı — başqa bağ","3 DƏYİŞİKSİZ Qonaqkənddən · 25 · Quba Bağı — başqa bağ","4 DƏYİŞİKSİZ Göylərdən · 30 · Quba Bağı — başqa bağ","5 DƏYİŞİKSİZ Alətli işçi · 35 · Quba Bağı — başqa bağ","6 DƏYİŞİKSİZ Yığım fəhləsi · 25 · 25 · Quba Bağı — başqa bağ","7 DƏYİŞİKSİZ Həmyəlidən gələnlər · 25 · 20 · Şamaxı Bağı","8 DƏYİŞİKSİZ Qonaqkənddən · 25 · Şamaxı Bağı","9 DƏYİŞİKSİZ Göylərdən · 30 · Şamaxı Bağı","10 DƏYİŞİKSİZ Alətli işçi · 35 · Şamaxı Bağı"]
+I-workers Şamaxı Bağı «başqa bağ» rows: 5
+I-workers Şamaxı Bağı overflow: 0
+I-workers Şamaxı Bağı console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+I-materials export header: "Ad";"Vahid";"Min qalıq";"PHI (gün)";"Doza norması";"Doza vahidi";"Mənbə";"Status";"Bağ"
+I-materials export rows: 21
+I-materials Quba Bağı mapping: ["Ad *=Sütun 1 — Ad","Vahid=Sütun 2 — Vahid","Min qalıq=Sütun 3 — Min qalıq","PHI (gün)=Sütun 4 — PHI (gün)","Doza norması=Sütun 5 — Doza norması","Doza vahidi=Sütun 6 — Doza vahidi","Bağ=Sütun 9 — Bağ"]
+I-materials Quba Bağı counts: 0 yeni · 13 dəyişiksiz (ötürülür) · 0 xəta · başqa bağ — 8
+I-materials Quba Bağı save: Yaz — 0 qeyd disabled=true
+I-materials Quba Bağı rows (21): ["2 DƏYİŞİKSİZ Parsinka (stolba) · ədəd · Quba Bağı","3 DƏYİŞİKSİZ Anker · ədəd · Quba Bağı","4 DƏYİŞİKSİZ Məftil · metr · Quba Bağı","5 DƏYİŞİKSİZ Tros · metr · Quba Bağı","6 DƏYİŞİKSİZ Suvarma şlanqı · metr · Quba Bağı","7 DƏYİŞİKSİZ Gripler · ədəd · Quba Bağı","8 DƏYİŞİKSİZ Ana xətt turba (160-lıq) · metr · Quba Bağı","9 DƏYİŞİKSİZ Topaz 100 EC · L · 14 · 40 · ml/100L · Quba Bağı","10 DƏYİŞİKSİZ Bordo qarışığı · kq · 3 · kq/ha · Quba Bağı","11 DƏYİŞİKSİZ Karbamid · kq · Quba Bağı","12 DƏYİŞİKSİZ Alma tingi (M9) · ədəd · Quba Bağı","13 DƏYİŞİKSİZ Əlcək · ədəd · 10 · Quba Bağı"]
+I-materials Quba Bağı «başqa bağ» rows: 8
+I-materials Quba Bağı overflow: 0
+I-materials Quba Bağı console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+I-materials Şamaxı Bağı mapping: ["Ad *=Sütun 1 — Ad","Vahid=Sütun 2 — Vahid","Min qalıq=Sütun 3 — Min qalıq","PHI (gün)=Sütun 4 — PHI (gün)","Doza norması=Sütun 5 — Doza norması","Doza vahidi=Sütun 6 — Doza vahidi","Bağ=Sütun 9 — Bağ"]
+I-materials Şamaxı Bağı counts: 0 yeni · 8 dəyişiksiz (ötürülür) · 0 xəta · başqa bağ — 13
+I-materials Şamaxı Bağı save: Yaz — 0 qeyd disabled=true
+I-materials Şamaxı Bağı rows (21): ["2 DƏYİŞİKSİZ Parsinka (stolba) · ədəd · Quba Bağı — başqa bağ","3 DƏYİŞİKSİZ Anker · ədəd · Quba Bağı — başqa bağ","4 DƏYİŞİKSİZ Məftil · metr · Quba Bağı — başqa bağ","5 DƏYİŞİKSİZ Tros · metr · Quba Bağı — başqa bağ","6 DƏYİŞİKSİZ Suvarma şlanqı · metr · Quba Bağı — başqa bağ","7 DƏYİŞİKSİZ Gripler · ədəd · Quba Bağı — başqa bağ","8 DƏYİŞİKSİZ Ana xətt turba (160-lıq) · metr · Quba Bağı — başqa bağ","9 DƏYİŞİKSİZ Topaz 100 EC · L · 14 · 40 · ml/100L · Quba Bağı — başqa bağ","10 DƏYİŞİKSİZ Bordo qarışığı · kq · 3 · kq/ha · Quba Bağı — başqa bağ","11 DƏYİŞİKSİZ Karbamid · kq · Quba Bağı — başqa bağ","12 DƏYİŞİKSİZ Alma tingi (M9) · ədəd · Quba Bağı — başqa bağ","13 DƏYİŞİKSİZ Əlcək · ədəd · 10 · Quba Bağı — başqa bağ"]
+I-materials Şamaxı Bağı «başqa bağ» rows: 13
+I-materials Şamaxı Bağı overflow: 0
+I-materials Şamaxı Bağı console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+I-varieties export header: "Sort adı";"Məhsul";"Yetişmə";"Saxlama";"Mənbə";"Status";"Bağ"
+I-varieties export rows: 12
+I-varieties Quba Bağı mapping: ["Sort adı *=Sütun 1 — Sort adı","Məhsul *=Sütun 2 — Məhsul","Yetişmə=Sütun 3 — Yetişmə","Saxlama=Sütun 4 — Saxlama","Bağ=Sütun 7 — Bağ"]
+I-varieties Quba Bağı counts: 0 yeni · 9 dəyişiksiz (ötürülür) · 0 xəta · başqa bağ — 3
+I-varieties Quba Bağı save: Yaz — 0 qeyd disabled=true
+I-varieties Quba Bağı rows (12): ["2 DƏYİŞİKSİZ Golden Delicious · Alma · Payız · 6-8 · Quba Bağı","3 DƏYİŞİKSİZ Fuji · Alma · Payız · 7-9 · Quba Bağı","4 DƏYİŞİKSİZ Gala · Alma · Yay sonu · 4-6 · Quba Bağı","5 DƏYİŞİKSİZ Rozblov · Alma · Payız · Quba Bağı","6 DƏYİŞİKSİZ Cresthaven · Şaftalı · Yay sonu · Quba Bağı","7 DƏYİŞİKSİZ Redhaven · Şaftalı · Yay · Quba Bağı","8 DƏYİŞİKSİZ Elegant Lady · Şaftalı · Yay sonu · Quba Bağı","9 DƏYİŞİKSİZ Konfrans · Armud · Payız · 4-6 · Quba Bağı","10 DƏYİŞİKSİZ Gülöyşə · Nar · Payız · 2-4 · Quba Bağı","11 DƏYİŞİKSİZ Golden Delicious · Alma · Payız · 6-8 · Şamaxı Bağı — başqa bağ","12 DƏYİŞİKSİZ Mədrəsə · Üzüm · Payız · Şamaxı Bağı — başqa bağ","13 DƏYİŞİKSİZ Bayanşirə · Üzüm · Payız · Şamaxı Bağı — başqa bağ"]
+I-varieties Quba Bağı «başqa bağ» rows: 3
+I-varieties Quba Bağı overflow: 0
+I-varieties Quba Bağı console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+I-varieties Şamaxı Bağı mapping: ["Sort adı *=Sütun 1 — Sort adı","Məhsul *=Sütun 2 — Məhsul","Yetişmə=Sütun 3 — Yetişmə","Saxlama=Sütun 4 — Saxlama","Bağ=Sütun 7 — Bağ"]
+I-varieties Şamaxı Bağı counts: 0 yeni · 3 dəyişiksiz (ötürülür) · 0 xəta · başqa bağ — 9
+I-varieties Şamaxı Bağı save: Yaz — 0 qeyd disabled=true
+I-varieties Şamaxı Bağı rows (12): ["2 DƏYİŞİKSİZ Golden Delicious · Alma · Payız · 6-8 · Quba Bağı — başqa bağ","3 DƏYİŞİKSİZ Fuji · Alma · Payız · 7-9 · Quba Bağı — başqa bağ","4 DƏYİŞİKSİZ Gala · Alma · Yay sonu · 4-6 · Quba Bağı — başqa bağ","5 DƏYİŞİKSİZ Rozblov · Alma · Payız · Quba Bağı — başqa bağ","6 DƏYİŞİKSİZ Cresthaven · Şaftalı · Yay sonu · Quba Bağı — başqa bağ","7 DƏYİŞİKSİZ Redhaven · Şaftalı · Yay · Quba Bağı — başqa bağ","8 DƏYİŞİKSİZ Elegant Lady · Şaftalı · Yay sonu · Quba Bağı — başqa bağ","9 DƏYİŞİKSİZ Konfrans · Armud · Payız · 4-6 · Quba Bağı — başqa bağ","10 DƏYİŞİKSİZ Gülöyşə · Nar · Payız · 2-4 · Quba Bağı — başqa bağ","11 DƏYİŞİKSİZ Golden Delicious · Alma · Payız · 6-8 · Şamaxı Bağı","12 DƏYİŞİKSİZ Mədrəsə · Üzüm · Payız · Şamaxı Bağı","13 DƏYİŞİKSİZ Bayanşirə · Üzüm · Payız · Şamaxı Bağı"]
+I-varieties Şamaxı Bağı «başqa bağ» rows: 9
+I-varieties Şamaxı Bağı overflow: 0
+I-varieties Şamaxı Bağı console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+I-tasks export header: "Ad";"Vahid";"Norma (adambaşı/gün)";"Mənbə";"Status";"Bağ"
+I-tasks export rows: 24
+I-tasks Quba Bağı mapping: ["Ad *=Sütun 1 — Ad","Vahid=Sütun 2 — Vahid","Norma (adambaşı/gün)=Sütun 3 — Norma (adambaşı/","Bağ=Sütun 6 — Bağ"]
+I-tasks Quba Bağı counts: 0 yeni · 12 dəyişiksiz (ötürülür) · 0 xəta · başqa bağ — 12
+I-tasks Quba Bağı save: Yaz — 0 qeyd disabled=true
+I-tasks Quba Bağı rows (24): ["2 DƏYİŞİKSİZ Dərmanlama · cərgə · Quba Bağı","3 DƏYİŞİKSİZ Suvarma · cərgə · Quba Bağı","4 DƏYİŞİKSİZ Fertiqasiya · cərgə · Quba Bağı","5 DƏYİŞİKSİZ Budama · cərgə · Quba Bağı","6 DƏYİŞİKSİZ Gübrələmə · cərgə · Quba Bağı","7 DƏYİŞİKSİZ Parsinka basdırma · əd · Quba Bağı","8 DƏYİŞİKSİZ İplə bağlama · metr · Quba Bağı","9 DƏYİŞİKSİZ Ot biçini · cərgə · Quba Bağı","10 DƏYİŞİKSİZ Məhsul yığımı · kq · Quba Bağı","11 DƏYİŞİKSİZ Scouting · müşahidə (kəmiyyətsiz) · Quba Bağı","12 DƏYİŞİKSİZ Kölgələmə toru · metr · 400 · Quba Bağı","13 DƏYİŞİKSİZ Baxış işi · müşahidə (kəmiyyətsiz) · Quba Bağı"]
+I-tasks Quba Bağı «başqa bağ» rows: 12
+I-tasks Quba Bağı overflow: 0
+I-tasks Quba Bağı console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+I-tasks Şamaxı Bağı mapping: ["Ad *=Sütun 1 — Ad","Vahid=Sütun 2 — Vahid","Norma (adambaşı/gün)=Sütun 3 — Norma (adambaşı/","Bağ=Sütun 6 — Bağ"]
+I-tasks Şamaxı Bağı counts: 0 yeni · 12 dəyişiksiz (ötürülür) · 0 xəta · başqa bağ — 12
+I-tasks Şamaxı Bağı save: Yaz — 0 qeyd disabled=true
+I-tasks Şamaxı Bağı rows (24): ["2 DƏYİŞİKSİZ Dərmanlama · cərgə · Quba Bağı — başqa bağ","3 DƏYİŞİKSİZ Suvarma · cərgə · Quba Bağı — başqa bağ","4 DƏYİŞİKSİZ Fertiqasiya · cərgə · Quba Bağı — başqa bağ","5 DƏYİŞİKSİZ Budama · cərgə · Quba Bağı — başqa bağ","6 DƏYİŞİKSİZ Gübrələmə · cərgə · Quba Bağı — başqa bağ","7 DƏYİŞİKSİZ Parsinka basdırma · əd · Quba Bağı — başqa bağ","8 DƏYİŞİKSİZ İplə bağlama · metr · Quba Bağı — başqa bağ","9 DƏYİŞİKSİZ Ot biçini · cərgə · Quba Bağı — başqa bağ","10 DƏYİŞİKSİZ Məhsul yığımı · kq · Quba Bağı — başqa bağ","11 DƏYİŞİKSİZ Scouting · müşahidə (kəmiyyətsiz) · Quba Bağı — başqa bağ","12 DƏYİŞİKSİZ Kölgələmə toru · metr · 400 · Quba Bağı — başqa bağ","13 DƏYİŞİKSİZ Baxış işi · müşahidə (kəmiyyətsiz) · Quba Bağı — başqa bağ"]
+I-tasks Şamaxı Bağı «başqa bağ» rows: 12
+I-tasks Şamaxı Bağı overflow: 0
+I-tasks Şamaxı Bağı console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+W1 counts: 0 yeni · 5 dəyişiksiz (ötürülür) · 1 xəta · başqa bağ — 4
+W1 save: Yaz — 0 qeyd disabled=true
+W1 rows (10): ["2 DƏYİŞİKSİZ Həmyəlidən gələnlər · 25 · 20 · Quba Bağı","3 DƏYİŞİKSİZ Qonaqkənddən · 25 · Quba Bağı","4 DƏYİŞİKSİZ Göylərdən · 30 · Quba Bağı","5 DƏYİŞİKSİZ Alətli işçi · 35 · Quba Bağı","6 DƏYİŞİKSİZ Yığım fəhləsi · 25 · 25 · Quba Bağı","7 DƏYİŞİKSİZ Həmyəlidən gələnlər · 25 · 20 · Şamaxı Bağı — başqa bağ","8 DƏYİŞİKSİZ Qonaqkənddən · 25 · Şamaxı Bağı — başqa bağ","9 DƏYİŞİKSİZ Göylərdən · 30 · Şamaxı Bağı — başqa bağ","10 XƏTA Alətli işçi · 35 · Şamaxı Bağı\"Budama FX — bu bağ tapılmadı; faylda təkrar ad","11 DƏYİŞİKSİZ Şamaxı FX · 30 · Şamaxı Bağı — başqa bağ"]
+W1 «başqa bağ» rows: 4
+W1 D-8 write: the workers round trip into Quba Bağı with a new Quba row FAILED: TimeoutError: locator.click: Timeout 30000ms exceeded.
+E1 mapping: ["Kateqoriya adı *=Sütun 1 — Kateqoriya adı","Kişi ₼/gün=Sütun 2 — Kişi ₼/gün","Qadın ₼/gün=Sütun 3 — Qadın ₼/gün","Bağ=Sütun 4 — Bağ"]
+E1 counts: 2 yeni · 0 dəyişiksiz (ötürülür) · 2 xəta
+E1 save: Yaz — 0 qeyd disabled=true
+E1 rows (4): ["2 YENİ Boş FX · 30","3 YENİ Kiçik FX · 30 · QUBA BAĞI","4 XƏTA Qəbələ FX · 30 · Qəbələ Bağı — bu bağ tapılmadı","5 XƏTA Boş FX · 31 · Quba Bağı — faylda təkrar ad"]
+E1 «başqa bağ» rows: 0
+E1 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
+N1 template counts: 1 yeni · 0 dəyişiksiz (ötürülür) · 0 xəta
+N1 template save: Yaz — 1 qeyd disabled=false
+N1 template rows (1): ["2 YENİ Budama ustası · 35 · 30"]
+N1 template «başqa bağ» rows: 0
+N1 template mapping: ["Kateqoriya adı *=Sütun 1 — Kateqoriya adı","Kişi ₼/gün=Sütun 2 — Kişi ₼/gün","Qadın ₼/gün=Sütun 3 — Qadın ₼/gün","Bağ=— yoxdur"]
+N1 Bağ unmapped counts: 0 yeni · 5 dəyişiksiz (ötürülür) · 4 xəta
+N1 Bağ unmapped save: Yaz — 0 qeyd disabled=true
+N1 Bağ unmapped rows (9): ["2 DƏYİŞİKSİZ Həmyəlidən gələnlər · 25 · 20","3 DƏYİŞİKSİZ Qonaqkənddən · 25","4 DƏYİŞİKSİZ Göylərdən · 30","5 DƏYİŞİKSİZ Alətli işçi · 35","6 DƏYİŞİKSİZ Yığım fəhləsi · 25 · 25","7 XƏTA Həmyəlidən gələnlər · 25 · 20 — faylda təkrar ad","8 XƏTA Qonaqkənddən · 25 — faylda təkrar ad","9 XƏTA Göylərdən · 30 — faylda təkrar ad","10 XƏTA Alətli işçi · 35 — faylda təkrar ad"]
+N1 Bağ unmapped «başqa bağ» rows: 0
+N1 header off mapping: ["Kateqoriya adı *=Sütun 1","Kişi ₼/gün=Sütun 2","Qadın ₼/gün=Sütun 3","Bağ=— yoxdur"]
+N1 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]

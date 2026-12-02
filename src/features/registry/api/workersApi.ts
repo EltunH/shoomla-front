@@ -1,7 +1,7 @@
 import { apiAllPages, apiRequest, farmScopeQuery, queryRoots } from '@/shared/api';
 import {
+  catalogImportResultSchema,
   partyExportFileSchema,
-  partyImportResultSchema,
   workerCategoryRowSchema,
 } from '../schemas';
 import type { WorkerCategoryFields, WorkerCategoryRow } from '../types';
@@ -34,7 +34,7 @@ export const workersSource = {
  */
 export const workerCategoryFileApi = {
   importCatalog: (body: { farmId: string; csv: string; dryRun: boolean }, signal?: AbortSignal) =>
-    apiRequest('/imports/worker-categories', partyImportResultSchema, {
+    apiRequest('/imports/worker-categories', catalogImportResultSchema, {
       method: 'POST',
       body,
       ...(signal ? { signal } : {}),

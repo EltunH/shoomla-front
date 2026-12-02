@@ -161,7 +161,8 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
                 )}
                 <span>
                   {farmId === null && `${row.farmName} · `}
-                  {t('finance.balances.lastPayment', {
+                  {/* The date is the last movement, not the last payment (owner Q646 a; P:2153 «son ödəniş»). */}
+                  {t('finance.balances.lastMovement', {
                     date: row.lastMovementDate ? formatDate(row.lastMovementDate) : '—',
                   })}
                 </span>

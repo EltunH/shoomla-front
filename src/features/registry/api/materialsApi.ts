@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiRequest, farmScopeQuery, queryRoots } from '@/shared/api';
 import {
+  catalogImportResultSchema,
   materialPreviewSchema,
   materialRowSchema,
   partyExportFileSchema,
-  partyImportResultSchema,
 } from '../schemas';
 import { materialName, orderMaterials } from '../systemLabels';
 import type { MaterialCategory, MaterialFields, MaterialRow } from '../types';
@@ -46,7 +46,7 @@ export const materialsSource = {
  */
 export const materialFileApi = {
   importCatalog: (body: { farmId: string; csv: string; dryRun: boolean }, signal?: AbortSignal) =>
-    apiRequest('/imports/materials', partyImportResultSchema, {
+    apiRequest('/imports/materials', catalogImportResultSchema, {
       method: 'POST',
       body,
       ...(signal ? { signal } : {}),

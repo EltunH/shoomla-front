@@ -136,14 +136,29 @@ export const isImportNumber = (cell: string) => {
   return cell !== '' && Number.isFinite(value) && value >= 0;
 };
 
-/** The mapped rows as a catalogue template CSV (BR-96, BR-99): the header, then one line per row in order. */
+/**
+ * The «Bağ» column of a «Bütün bağlar» catalogue export (owner Q645 a), read back by the import (Q651 a, Q658 a): a
+ * mapping field of every catalogue import, sent after the template's columns; the backend picks the orchard's rows.
+ */
+export const CATALOG_FARM_FIELD = 'farm';
+export const CATALOG_FARM_COLUMN = 'Bağ';
+export const CATALOG_FARM_SYNONYMS = ['bağ', 'bag', 'farm'] as const;
+
+/**
+ * The mapped rows as a catalogue template CSV (BR-96, BR-99, BR-101, BR-103): the header, then one line per row in
+ * order; the «Bağ» column last when a row has a cell in it (Q651 a), else the template alone.
+ */
 const catalogImportCsv =
   (header: readonly string[], fields: readonly string[]) =>
-  (rows: readonly Record<string, string | number>[]) =>
-    [
-      header.join(';'),
-      ...rows.map((row) => fields.map((field) => csvCell(String(row[field] ?? ''))).join(';')),
+  (rows: readonly Record<string, string | number>[]) => {
+    const sent = rows.some((row) => String(row[CATALOG_FARM_FIELD] ?? '').trim())
+      ? [...fields, CATALOG_FARM_FIELD]
+      : fields;
+    return [
+      [...header, ...(sent === fields ? [] : [CATALOG_FARM_COLUMN])].join(';'),
+      ...rows.map((row) => sent.map((field) => csvCell(String(row[field] ?? ''))).join(';')),
     ].join('\n');
+  };
 
 export const materialImportCsv = catalogImportCsv(MATERIAL_IMPORT_HEADER, MATERIAL_IMPORT_FIELDS);
 
