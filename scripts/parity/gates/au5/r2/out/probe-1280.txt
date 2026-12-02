@@ -1,0 +1,27 @@
+(lock wait 0 s)
+A Quba → Şamaxı kvartal: Üzüm bağı · 1-ci parsel | Şamaxı Bağı · parsel
+  farm / path: ["Şamaxı Bağı","/orchards/f2k1"]
+  /v1 requests after the click: ["GET /v1/farm-settings?farmId=f2","GET /v1/farm-settings?farmId=f2","GET /v1/auth/me","GET /v1/parcels/f2k1?farmId=f2","GET /v1/plantings?farmId=f2&page=1&limit=100","GET /v1/parcels/f2k1?farmId=f2","GET /v1/plantings?farmId=f2&page=1&limit=100","GET /v1/products?farmId=f2&limit=100","GET /v1/parcels/f2k1/tenure?farmId=f2","GET /v1/parcels/f2k1/tenure?farmId=f2","GET /v1/varieties?farmId=f2&page=1&limit=100","GET /v1/parcels/f2k1/lease-schedule?farmId=f2","GET /v1/irrigation/parcels/f2k1/season-water?farmId=f2","GET /v1/parcels/f2k1/row-list?farmId=f2","GET /v1/parcels/f2k1/field-records?page=1&limit=100","GET /v1/parcels/f2k1/timeline?farmId=f2&group=ALL&page=1&limit=15","GET /v1/lakes?farmId=f2&page=1&limit=100","GET /v1/varieties?farmId=f2&page=1&limit=100","GET /v1/parcels/f2k1/lease-schedule?farmId=f2","GET /v1/irrigation/parcels/f2k1/season-water?farmId=f2","GET /v1/parcels/f2k1/row-list?farmId=f2","GET /v1/parcels/f2k1/field-records?page=1&limit=100","GET /v1/parcels/f2k1/timeline?farmId=f2&group=ALL&page=1&limit=15","GET /v1/lakes?farmId=f2&page=1&limit=100"]
+  4xx after the click: []
+  main: Bağlar & Torpaq Bağlar, parsel siyahısı və sahələr Filtr İxrac Parsel əlavə et Şamaxı Bağı › Üzüm bağı › 1-ci parsel 1-ci parsel · Üzüm Əkmə qeyd et Redaktə Sil
+B «Bütün bağlar» → Şamaxı kvartal: Üzüm bağı · 1-ci parsel | Şamaxı Bağı · parsel
+  farm / path: ["Şamaxı Bağı","/orchards/f2k1"]
+  /v1 requests after the click: ["GET /v1/auth/me"]
+  4xx after the click: []
+  main: Bağlar & Torpaq Bağlar, parsel siyahısı və sahələr Filtr İxrac Parsel əlavə et Şamaxı Bağı › Üzüm bağı › 1-ci parsel 1-ci parsel · Üzüm Əkmə qeyd et Redaktə Sil
+C Şamaxı → Şamaxı kvartal: Üzüm bağı · 1-ci parsel | Şamaxı Bağı · parsel
+  farm / path: ["Şamaxı Bağı","/orchards/f2k1"]
+  /v1 requests after the click: []
+  4xx after the click: []
+  main: Bağlar & Torpaq Bağlar, parsel siyahısı və sahələr Filtr İxrac Parsel əlavə et Şamaxı Bağı › Üzüm bağı › 1-ci parsel 1-ci parsel · Üzüm Əkmə qeyd et Redaktə Sil
+D farm / path: ["Quba Bağı","/orchards/f2k1"]
+  /v1 requests: ["GET /v1/parcels/f2k1?farmId=f1","GET /v1/parcels/f2k1?farmId=f1"]
+  4xx: ["404 GET /v1/parcels/f2k1 NOT_FOUND"]
+  main: Bağlar & Torpaq Bağlar, kvartal siyahısı və sahələr Filtr İxrac Kvartal əlavə et TERMİNOLOGİYA Kvartal Seksiya Bağ 1 Kvartal 4 Ümumi sahə 11,1 ha Ümumi ağac 15 
+E Anbar boxes on arrival: ["material, yer və ya qiymətə görə axtar… = «»"]
+E Anbar boxes after «Bordo»: ["material, yer və ya qiymətə görə axtar… = «Bordo»"]
+E click: Topaz 100 EC | Şamaxı Bağı · Anbarda · 1 L · Şamaxı Bağı anbarı
+  farm / path / open rows: ["Şamaxı Bağı","/materials",["Topaz 100 EC | 1 L"]]
+  Anbar boxes after: ["material, yer və ya qiymətə görə axtar… = «»"]
+F teskilat «Bütün bağlar» → Sezon kvartal: Alma bağı · 1-ci kvartal | Sezon Bağı · kvartal
+  farm / path: ["Sezon Bağı","/orchards/f4k1"]

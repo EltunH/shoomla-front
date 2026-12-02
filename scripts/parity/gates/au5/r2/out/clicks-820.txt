@@ -1,0 +1,38 @@
+(lock wait 0 s)
+start farm: Quba Bağı
+MATERIAL Anbar box before: ["material, yer və ya qiymətə görə axtar… = «Bordo»"]
+MATERIAL Quba → Şamaxı «Topaz» row: Topaz 100 EC | Şamaxı Bağı · Anbarda · 1 L · Şamaxı Bağı anbarı
+  farm / path / box: ["Şamaxı Bağı","/materials",""]
+  open rows: ["Topaz 100 EC | 1 L"]
+  Anbar boxes after: ["material, yer və ya qiymətə görə axtar… = «»"]
+PLANTING Əkmələr boxes before: [["Axtar: kvartal, sort… = «»"],["Axtar: kvartal, sort… = «xyz»"]]
+PLANTING Quba → Şamaxı row: ["Go","Golden — Alma | Şamaxı Bağı · 1-ci parsel · əkmə"]
+  farm / path: ["Şamaxı Bağı","/plantings"]
+  Əkmələr boxes after: ["Axtar: parsel, sort… = «Golden»"]
+  main shows the sort: true
+WORK Quba → Şamaxı row: ["Sİ-013","Sİ-013 · Budama | Şamaxı Bağı · Üzüm bağı · 1-ci parsel · 27.10.2026 · gözləyir"]
+  farm / path / dialog: ["Şamaxı Bağı","/field-work","Sİ-013 · 27.10.2026 · Budama gözləyir Üzüm bağı · 1-ci parsel Səhər: plan 5 cərgə Axşam: fakt — KİM — tapşırıq"]
+  dialog names the docNo: true
+FINANCE Maliyyə boxes before: ["axtar: məhsul, müştəri, partiya, məbləğ… = «Aaf»"]
+FINANCE Quba → Şamaxı row: ["GS-0","GS-003 · Gənclik Şərab MMC | Şamaxı Bağı · Gəlir · 3 000 ₼"]
+  farm / path: ["Şamaxı Bağı","/finance?tab=income"]
+  Maliyyə boxes after: ["axtar: məhsul, müştəri, partiya, məbləğ… = «»"]
+  main shows GS-003: true
+PARTY Quba → Şamaxı row: ["bakı","Bakı Marketləri ASC · Şamaxı Bağı | Müştəri · Reyestr"]
+  farm / path: ["Şamaxı Bağı","/registry/customers"]
+  main shows «Bakı Marketləri ASC»: true
+PARCEL Quba → Şamaxı row: ["1-ci","Üzüm bağı · 1-ci parsel | Şamaxı Bağı · parsel"]
+  farm / path: ["Şamaxı Bağı","/orchards/f2k1"]
+ALL «Bütün bağlar» → Quba «Topaz» row: Topaz 100 EC | Quba Bağı · Anbarda · 7,50 L · Quba Bağı anbarı
+  farm / path / open rows: ["Quba Bağı","/materials",["Topaz 100 EC | 7,50 L"]]
+SAME Quba → Quba «Sİ-015»: Sİ-015 · Budama | Quba Bağı · Alma bağı · 1-ci kvartal · 27.10.2026 · gözləyir
+  farm / path / dialog: ["Quba Bağı","/field-work","Sİ-015 · 27.10.2026 · Budama gözləyir Alma bağı · 1-ci kvartal İŞƏ GÖRƏ ÖDƏNİŞ Ağac başı qiymət 0,20 ₼ hər ağa"]
+ENTER Quba → Şamaxı «Topaz»: farm / path / open rows: ["Şamaxı Bağı","/materials",["Topaz 100 EC | 1 L"]]
+BACK: farm / path: ["Şamaxı Bağı","/"]
+sahib console errors / 4xx: [["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 404 (Not Found)"],["401 POST /v1/auth/refresh UNAUTHORIZED","404 GET /v1/parcels/f2k1 NOT_FOUND"]]
+teskilat start farm: Sezon Bağı
+teskilat Sezon → Böyük Bağ kvartal row: ["1-ci","Alma bağı · 1-ci parsel | Böyük Bağ · parsel"]
+  farm / path: ["Böyük Bağ","/orchards/f5k1"]
+teskilat «Bütün bağlar» → Sezon planting row: ["Go","Golden — Alma | Sezon Bağı · 1-ci kvartal · əkmə"]
+  farm / path / boxes: ["Sezon Bağı","/plantings",["Axtar: kvartal, sort… = «Golden»"]]
+teskilat console errors / 4xx: [["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 404 (Not Found)"],["401 POST /v1/auth/refresh UNAUTHORIZED","404 GET /v1/parcels/f5k1 NOT_FOUND"]]

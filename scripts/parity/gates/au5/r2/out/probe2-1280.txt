@@ -1,0 +1,13 @@
+(lock wait 0 s)
+Şamaxı /orchards/f2k1 → Quba «Topaz» MATERIAL: clicked
+  path: /materials
+  requests after the click: ["GET /v1/auth/me","GET /v1/parcels/f2k1?farmId=f1","GET /v1/plantings?farmId=f1&page=1&limit=100","GET /v1/farms/f1","GET /v1/parcels?farmId=f1&page=1&limit=100","GET /v1/parcels/groups?farmId=f1","GET /v1/products?farmId=f1&limit=100","GET /v1/lakes?farmId=f1&page=1&limit=100"]
+  4xx: ["404 GET /v1/parcels/f2k1 NOT_FOUND"]
+  console errors: ["Failed to load resource: the server responded with a status of 404 (Not Found)"]
+  toasts: []
+Şamaxı /orchards/f2k1 → Quba «Sİ-015» WORK: clicked
+  path: /field-work
+  requests after the click: ["GET /v1/auth/me","GET /v1/parcels/f2k1?farmId=f1","GET /v1/task-types?farmId=f1&page=1&limit=100","GET /v1/units?page=1&limit=100","GET /v1/worker-categories?farmId=f1&page=1&limit=100","GET /v1/employees?farmId=f1&page=1&limit=100","GET /v1/varieties?farmId=f1&page=1&limit=100","GET /v1/task-types?farmId=f1&page=1&limit=100"]
+  4xx: ["404 GET /v1/parcels/f2k1 NOT_FOUND"]
+  console errors: ["Failed to load resource: the server responded with a status of 404 (Not Found)"]
+  toasts: []

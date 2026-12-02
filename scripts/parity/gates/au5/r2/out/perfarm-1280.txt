@@ -1,0 +1,14 @@
+(lock wait 0 s)
+Şamaxı Mühasib money before: true
+Şamaxı Mühasib money after: false
+Reyestr «Görmür» buttons: 1
+Reyestr «Görmür» pressed: true
+muhasib «GS-0» hits: ["FINANCE@f1 amount=45000","FINANCE@f1 amount=40000","FINANCE@f2 amount=null","FINANCE@f1 amount=150000","FINANCE@f1 amount=96000","FINANCE@f1 amount=21000","FINANCE@f1 amount=18000"]
+muhasib «GS-0» rows: ["GS-007 · Fermer Kooperativi Quba Bağı · Gəlir · 450 ₼","GS-005 · Bakı Marketləri ASC Quba Bağı · Gəlir · 400 ₼","GS-003 · Gənclik Şərab MMC Şamaxı Bağı · Gəlir · —","GS-002 · Aaf Meyvə MMC Quba Bağı · Gəlir · 1 500 ₼","GS-001 · Bakı Marketləri ASC Quba Bağı · Gəlir · 960 ₼","GS-004 Quba Bağı · Gəlir · 210 ₼","GS-006 · Bakı Marketləri ASC Quba Bağı · Gəlir · 180 ₼"]
+muhasib «bakı» hits: ["FINANCE@f1 amount=40000","FINANCE@f1 amount=96000","FINANCE@f1 amount=18000","PARTY@f1"]
+muhasib «bakı» rows: ["GS-005 · Bakı Marketləri ASC Quba Bağı · Gəlir · 400 ₼","GS-001 · Bakı Marketləri ASC Quba Bağı · Gəlir · 960 ₼","GS-006 · Bakı Marketləri ASC Quba Bağı · Gəlir · 180 ₼","Bakı Marketləri ASC · Quba Bağı Müştəri · Reyestr"]
+muhasib «Aaf» hits: ["FINANCE@f1 amount=150000","PARTY@f1"]
+muhasib «Aaf» rows: ["GS-002 · Aaf Meyvə MMC Quba Bağı · Gəlir · 1 500 ₼","Aaf Meyvə MMC · Quba Bağı Müştəri · Reyestr"]
+muhasib «KS-» hits: ["FINANCE@f1 amount=30000","FINANCE@f1 amount=20000","FINANCE@f1 amount=50000","FINANCE@f1 amount=100000","FINANCE@f2 amount=null","FINANCE@f2 amount=null","FINANCE@f1 amount=1812450"]
+muhasib «KS-» rows: ["KS-007 Quba Bağı · Kassa · 300 ₼","KS-006 Quba Bağı · Kassa · 200 ₼","KS-005 Quba Bağı · Kassa · 500 ₼","KS-004 Quba Bağı · Kassa · 1 000 ₼","KS-003 Şamaxı Bağı · Kassa · —","KS-002 Şamaxı Bağı · Kassa · —","KS-001 Quba Bağı · Kassa · 18 124,50 ₼"]
+console errors / 4xx: [["Failed to load resource: the server responded with a status of 401 (Unauthorized)"],["401 POST /v1/auth/refresh UNAUTHORIZED"]]
