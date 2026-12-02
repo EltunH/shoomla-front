@@ -1,0 +1,28 @@
+(lock wait 0 s)
+-- sale void
+GS no details target: GS-006 — ləğv et
+GS no details: callout / button / toasts / dialogs: ["Bu gəlirin pulu artıq xərclənib: Quba Bağı kassasında ləğv üçün pul çatmır — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin. | 812x52 rgb(254, 242, 242) rgb(185, 28, 28)",{"disabled":true,"busy":null,"spin":false,"text":"Ləğv et"},[],1]
+GS balance 10000 target: GS-006 — ləğv et
+GS balance 10000: callout / button / toasts / dialogs: ["Bu gəlirin pulu artıq xərclənib: Quba Bağı kassasında qalıq 100 ₼, gəlir isə 180 ₼ — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin. | 812x52 rgb(254, 242, 242) rgb(185, 28, 28)",{"disabled":true,"busy":null,"spin":false,"text":"Ləğv et"},[],1]
+GS balance 2500 farm f2 target: GS-006 — ləğv et
+GS balance 2500 farm f2: callout / button / toasts / dialogs: ["Bu gəlirin pulu artıq xərclənib: Quba Bağı kassasında qalıq 25 ₼, gəlir isə 180 ₼ — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin. | 812x52 rgb(254, 242, 242) rgb(185, 28, 28)",{"disabled":true,"busy":null,"spin":false,"text":"Ləğv et"},[],1]
+GS balance "25" target: GS-006 — ləğv et
+GS balance "25": callout / button / toasts / dialogs: ["Bu gəlirin pulu artıq xərclənib: Quba Bağı kassasında ləğv üçün pul çatmır — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin. | 812x52 rgb(254, 242, 242) rgb(185, 28, 28)",{"disabled":true,"busy":null,"spin":false,"text":"Ləğv et"},[],1]
+-- expense void
+MS no details target: MS-001 — ləğv et
+MS no details: callout / button / toasts / dialogs: ["Bu gəlirin pulu artıq xərclənib: Quba Bağı kassasında ləğv üçün pul çatmır — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin. | 812x52 rgb(254, 242, 242) rgb(185, 28, 28)",{"disabled":true,"busy":null,"spin":false,"text":"Ləğv et"},[],1]
+-- kassa operation void
+KS no details target: KS-006 əməliyyatını ləğv et
+KS no details: callout / button / toasts / dialogs: ["Bu əməliyyatın pulu artıq xərclənib: Quba Bağı kassasında ləğv üçün pul çatmır — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin. | 812x52 rgb(254, 242, 242) rgb(185, 28, 28)",{"disabled":true,"busy":null,"spin":false,"text":"Ləğv et"},[],1]
+KS balance 10000 target: KS-006 əməliyyatını ləğv et
+KS balance 10000: callout / button / toasts / dialogs: ["Bu əməliyyatın pulu artıq xərclənib: Quba Bağı kassasında qalıq 100 ₼, əməliyyat isə 200 ₼ — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin. | 812x52 rgb(254, 242, 242) rgb(185, 28, 28)",{"disabled":true,"busy":null,"spin":false,"text":"Ləğv et"},[],1]
+KS balance 2500 farm f2 target: KS-006 əməliyyatını ləğv et
+KS balance 2500 farm f2: callout / button / toasts / dialogs: ["Bu əməliyyatın pulu artıq xərclənib: Şamaxı Bağı kassasında qalıq 25 ₼, əməliyyat isə 200 ₼ — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin. | 812x52 rgb(254, 242, 242) rgb(185, 28, 28)",{"disabled":true,"busy":null,"spin":false,"text":"Ləğv et"},[],1]
+KS balance "25" target: KS-006 əməliyyatını ləğv et
+KS balance "25": callout / button / toasts / dialogs: ["Bu əməliyyatın pulu artıq xərclənib: Quba Bağı kassasında ləğv üçün pul çatmır — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin. | 812x52 rgb(254, 242, 242) rgb(185, 28, 28)",{"disabled":true,"busy":null,"spin":false,"text":"Ləğv et"},[],1]
+-- payment void
+payment no details target: ÖD-003 ödənişini ləğv et
+payment no details: callout / button / toasts / dialogs: ["Bu ödənişin pulu artıq xərclənib: Quba Bağı kassasında ləğv üçün pul çatmır — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin. | 812x52 rgb(254, 242, 242) rgb(185, 28, 28)",{"disabled":true,"busy":null,"spin":false,"text":"Ləğv et"},[],1]
+payment balance 3000 target: ÖD-003 ödənişini ləğv et
+payment balance 3000: callout / button / toasts / dialogs: ["Bu ödənişin pulu artıq xərclənib: Quba Bağı kassasında qalıq 30 ₼, ödəniş isə 10 ₼ — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin. | 812x52 rgb(254, 242, 242) rgb(185, 28, 28)",{"disabled":true,"busy":null,"spin":false,"text":"Ləğv et"},[],1]
+overflow: 0

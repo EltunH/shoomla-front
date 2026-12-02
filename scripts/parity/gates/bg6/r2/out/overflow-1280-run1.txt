@@ -1,0 +1,14 @@
+(lock wait 135 s)
+Gəlir before: {"overflow":0,"over":[]}
+-- sale, note one word
+drawer with the note (one word): {"overflow":0,"over":[]}
+toasts (one word): ["✓","GS-008 — gəlir qeyd olundu","×"]
+Gəlir after (one word): {"overflow":0,"over":[]}
+record detail (one word): {"overflow":0,"over":["DD.text-end text-body font-semibold text-in right 1771 «aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa»"]}
+Kassa after (one word): {"overflow":0,"over":["TABLE.w-full min-w-[520px] border-collapse right 2129 «TARİX\tTƏSVİR\tKASSA\tMƏDAXİL\tMƏX»","THEAD. right 2129 «TARİX\tTƏSVİR\tKASSA\tMƏDAXİL\tMƏX»","TR.bg-canvas right 2129 «TARİX\tTƏSVİR\tKASSA\tMƏDAXİL\tMƏX»"]}
+-- sale, note words
+drawer with the note (words): {"overflow":0,"over":[]}
+toasts (words): ["✓","GS-009 — gəlir qeyd olundu","×"]
+Gəlir after (words): {"overflow":0,"over":[]}
+record detail (words): {"overflow":0,"over":[]}
+Kassa after (words): {"overflow":0,"over":["TABLE.w-full min-w-[520px] border-collapse right 2129 «TARİX\tTƏSVİR\tKASSA\tMƏDAXİL\tMƏX»","THEAD. right 2129 «TARİX\tTƏSVİR\tKASSA\tMƏDAXİL\tMƏX»","TR.bg-canvas right 2129 «TARİX\tTƏSVİR\tKASSA\tMƏDAXİL\tMƏX»"]}
