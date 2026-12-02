@@ -82,7 +82,11 @@ on capex purchase, G-27 shipReminderDays, G-36 two maya figures for one 3,2 t). 
 bug and risk in `1fc4bee` .. `5976f67` (G-25 tara scope, G-31, G-18, G-23, G-24 opening = «Sayım» + BR-86, G-9, G-1
 Q398 b + Q613, Q612 b + G-27, G-10, G-11, G-5, G-34; G-6 min-stock alert planned as BG-follow on the `/alerts` page,
 contract already has `belowMinimum`); full suite 4052 green; nits left G-2, G-7, G-19, G-21, G-28, G-29, G-33.
-Fix agent F6 (BG6) running. NEXT: BG5 round 2 and BG6 round 2 after F6, closeouts, e2e by hand, push, wiki ingest.
+Fix agent F6 (BG6, 55 min) closed every
+bug, risk and q in `f88e123` .. `9e585c7` (G-18 + G-20 mock scope, G-19 banner, G-24..26 limits, G-28 + BR-87 /
+BR-88, G-34 lots from `/finance/lots`, G-1 + G-35 widths, G-27 Q614 b; Q615, Q616 default a); full suite 4103 green;
+app bundle 706.5 / 710 KB gzip. F6 leads for round 2: PHI reason without a preview (422 + generic toast); the G-18
+empty-farmIds pattern in plantings / materials / farmSettings mocks. BG5 round 2 and BG6 round 2 running. NEXT: closeouts, e2e by hand, push, wiki ingest.
 NEXT (older): BG3 round 2 with BG5 round 1, then BG6 round 1; e2e by hand before them.
 
 **Session 2026-12-01 (7).** BG1b round 1 report `3e8f355`. Fix agent F1 (61 min) closed BG1b G-1, G-2, G-7, G-12,
