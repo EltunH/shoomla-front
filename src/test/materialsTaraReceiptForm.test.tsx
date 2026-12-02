@@ -120,11 +120,11 @@ test('I-5, I-6, I-9, I-13, I-15: a kind change keeps the fields; qayit holders, 
   const { user } = await openTara();
   const form = await openForm(user);
   await setQty(user, form, '2');
-  await user.type(form.getByRole('spinbutton', { name: /^Depozit/ }), '5');
+  await user.type(form.getByRole('textbox', { name: /^Depozit/ }), '5');
   await user.type(form.getByRole('textbox', { name: 'Qeyd' }), 'x1');
   await user.selectOptions(form.getByRole('combobox', { name: 'Qəbz növü' }), 'satis');
   expect(qty(form)).toHaveValue(2);
-  expect(form.getByRole('spinbutton', { name: /^Depozit/ })).toHaveValue(5);
+  expect(form.getByRole('textbox', { name: /^Depozit/ })).toHaveValue('5');
   expect(form.getByRole('textbox', { name: 'Qeyd' })).toHaveValue('x1');
   await user.selectOptions(form.getByRole('combobox', { name: 'Qəbz növü' }), 'qayit');
   expect(form.getByRole('combobox', { name: /^Haradan/ })).toHaveValue('');
@@ -134,7 +134,7 @@ test('I-5, I-6, I-9, I-13, I-15: a kind change keeps the fields; qayit holders, 
   expect(await options(user, form, /^Haradan/)).toEqual(['Bakı Marketləri ASC']);
   await pick(user, form, /^Haradan/, 'Bakı Marketləri ASC');
   await waitFor(() => expect(balanceText(form)).toBe('Bakı Marketləri ASC — tərəfdə: 35 ədəd'));
-  const deposit = form.getByRole('spinbutton', { name: /^Depozit qaytarıldı/ });
+  const deposit = form.getByRole('textbox', { name: /^Depozit qaytarıldı/ });
   expect(plain(form.getByText(/^Depozit qaytarıldı/).textContent)).toBe(
     'Depozit qaytarıldı (₼) — bu tərəfdə açıq: 90 ₼',
   );
@@ -368,13 +368,13 @@ test('G-6 (owner Q89 a): a place in another farm switches the type to its same-n
 test('G-7 (owner Q90 a): a hidden deposit counts as empty', async () => {
   const { user } = await openTara();
   const form = await openForm(user);
-  await user.type(form.getByRole('spinbutton', { name: /^Depozit/ }), '5');
+  await user.type(form.getByRole('textbox', { name: /^Depozit/ }), '5');
   await user.selectOptions(form.getByRole('combobox', { name: 'Qəbz növü' }), 'qayit');
   await user.selectOptions(form.getByRole('combobox', { name: /^Tara növü/ }), 'tt-f1-bim');
   await setQty(user, form, '1');
   await pick(user, form, /^Haradan/, 'Aaf Meyvə MMC');
   await waitFor(() => expect(save(form)).toBeEnabled());
-  expect(form.queryByRole('spinbutton', { name: /^Depozit/ })).toBeNull();
+  expect(form.queryByRole('textbox', { name: /^Depozit/ })).toBeNull();
   await user.click(save(form));
   expect(await screen.findByText('TA-035 yazıldı')).toBeVisible();
   expect(db.taraMoves.find((item) => item.id === 'TA-035')?.depozit).toBeNull();
@@ -401,7 +401,7 @@ test('G-17: a «Haradan» party without an open deposit never shows the hidden d
   await user.selectOptions(form.getByRole('combobox', { name: /^Tara növü/ }), 'tt-f1-bim');
   await setQty(user, form, '1');
   await pick(user, form, /^Haradan/, 'Bakı Marketləri ASC');
-  const deposit = await form.findByRole('spinbutton', { name: /^Depozit qaytarıldı/ });
+  const deposit = await form.findByRole('textbox', { name: /^Depozit qaytarıldı/ });
   await user.type(deposit, '50');
   // BW3b (owner Q467 a): the kassa person of the deposit paid back.
   await pick(user, form, /^Ödəyən/, 'Elşən Quliyev');

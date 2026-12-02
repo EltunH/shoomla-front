@@ -3632,6 +3632,8 @@
         "depositReceiver": "Qəbul edən",
         "depositPayer": "Ödəyən",
         "depositKassaShort": "Kassada qalıq {{amount}} — bu depoziti qaytarmaq olmaz, kassa mənfiyə düşə bilməz (R-01).",
+        "depositKassaShortNoFigure": "Kassada bu depoziti qaytarmağa qalıq çatmır — kassa mənfiyə düşə bilməz (R-01).",
+        "depositOverServer": "Bu, tərəfdəki açıq depozitdən çoxdur — qaytarma yazıla bilməz.",
         "note": "Qeyd",
         "lossNote": "İtki səbəbi",
         "notePlaceholder": "məs. Quba çeşidləmə partiyası №3",

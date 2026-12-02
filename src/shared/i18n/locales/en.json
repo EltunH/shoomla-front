@@ -3632,6 +3632,8 @@
         "depositReceiver": "Received by",
         "depositPayer": "Paid by",
         "depositKassaShort": "The cash box holds {{amount}} — this deposit cannot be paid back, the cash box cannot go below zero (R-01).",
+        "depositKassaShortNoFigure": "The cash box cannot pay this deposit back — it cannot go below zero (R-01).",
+        "depositOverServer": "This is over the party's open deposit — the return cannot be written.",
         "note": "Note",
         "lossNote": "Loss reason",
         "notePlaceholder": "e.g. Quba sorting batch No3",

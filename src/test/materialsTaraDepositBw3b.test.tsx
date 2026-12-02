@@ -8,8 +8,10 @@ import { cashbookVoidOf } from '@/features/finance/cashbook';
 import { taraApi } from '@/features/materials/api/taraApi';
 import { todayIso } from '@/features/plantings';
 import { db } from '@/mocks/db';
+import { issueSession } from '@/mocks/session';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
+import { formatMoney } from '@/shared/lib/format';
 import { renderApp, signInAs } from './renderApp';
 import { recordRequests, slowDoubleClick } from './requests';
 import { server } from './server';
@@ -41,7 +43,8 @@ async function openForm(email = 'sahib@shoomla.az') {
 type Form = Awaited<ReturnType<typeof openForm>>['form'];
 const errorText = (form: Form) => plain(form.queryByRole('alert')?.textContent);
 const save = (form: Form) => form.getByRole('button', { name: 'Qəbzi yaz' });
-const deposit = (form: Form) => form.getByRole('spinbutton', { name: /^Depozit/ });
+// Owner Q612 b: a text field taking «,» and «.» as the decimal separator.
+const deposit = (form: Form) => form.getByRole('textbox', { name: /^Depozit/ });
 async function pick(user: UserEvent, form: Form, label: RegExp, option: string) {
   const box = form.getByRole('combobox', { name: label });
   await user.click(box);
@@ -64,7 +67,7 @@ async function fillReturn(user: UserEvent, form: Form) {
   await user.selectOptions(form.getByRole('combobox', { name: 'Qəbz növü' }), 'qayit');
   await user.type(form.getByRole('spinbutton', { name: /^Say/ }), '1');
   await pick(user, form, /^Haradan/, PARTY);
-  await form.findByRole('spinbutton', { name: /^Depozit qaytarıldı/ });
+  await form.findByRole('textbox', { name: /^Depozit qaytarıldı/ });
 }
 const kassa = async () => (await financeApi.cash()).find((box) => box.farmId === 'f1')!.balance;
 const depositRows = async () =>
@@ -160,6 +163,37 @@ test('T-19 edge: a decimal deposit 12.5 books 12,50 ₼', async () => {
   expect((await depositRows())[0]).toMatchObject({ direction: 'IN', amount: 1250 });
 });
 
+// Owner Q612 b (gate BG5 G-30): «12,5» is 12,50 ₼, never 125 ₼; text that is no number is a field error, nothing sent.
+test('Q612: a decimal comma «12,5» books 12,50 ₼', async () => {
+  const { user, form } = await openForm();
+  const before = await kassa();
+  await fillShip(user, form);
+  await user.type(deposit(form), '12,5');
+  expect(deposit(form)).toHaveValue('12,5');
+  await pick(user, form, /^Qəbul edən/, 'Elşən Quliyev');
+  await waitFor(() => expect(save(form)).toBeEnabled());
+  await user.click(save(form));
+  expect(await screen.findByText('TA-035 yazıldı')).toBeVisible();
+  expect(db.taraMoves.find((move) => move.id === 'TA-035')).toMatchObject({ depozit: 1250 });
+  expect(await kassa()).toBe(before + 1250);
+});
+
+test('Q612: «abc», «-3» and «1,2,3» show the number error under the field and keep the save off', async () => {
+  const { user, form } = await openForm();
+  await fillShip(user, form);
+  for (const text of ['abc', '-3', '1,2,3']) {
+    await user.clear(deposit(form));
+    await user.type(deposit(form), text);
+    expect(await form.findByText(t('validation.positiveNumber'))).toBeVisible();
+    expect(deposit(form)).toHaveAttribute('aria-invalid', 'true');
+    expect(form.queryByRole('combobox', { name: /^Qəbul edən/ })).toBeNull();
+    expect(save(form)).toBeDisabled();
+  }
+  await user.clear(deposit(form));
+  expect(form.queryByText(t('validation.positiveNumber'))).toBeNull();
+  await waitFor(() => expect(save(form)).toBeEnabled());
+});
+
 test('T-20: qayıt with 10 ₼ paid back: «Ödəyən» from the kassa-out persons, the kassa pays 10 ₼, open deposit 80 ₼', async () => {
   const { user, form } = await openForm();
   const before = await kassa();
@@ -240,11 +274,89 @@ test('T-22: 10 ₼ paid back when the kassa holds 5 ₼: the R-01 refusal under 
   expect(await kassa()).toBe(0);
 });
 
+// Gate BG5 G-27: the deposit refusals as BR-50 asks them («422 with a rule»): each names its own reason under the field.
+const refuseReturn = (status: number, error: Record<string, unknown>) =>
+  server.use(
+    http.post(`${env.apiBaseUrl}/v1/tara-moves/returns`, () =>
+      HttpResponse.json({ error: { message: 'refused', requestId: 'r', ...error } }, { status }),
+    ),
+  );
+async function returnWithDeposit(user: UserEvent, form: Form) {
+  await fillReturn(user, form);
+  await user.type(deposit(form), '10');
+  await pick(user, form, /^Ödəyən/, 'Elşən Quliyev');
+  await waitFor(() => expect(save(form)).toBeEnabled());
+  await user.click(save(form));
+}
+
+test('G-27: 422 3.7.5-tara-deposit (over the open deposit) names the open figure under the field, not «depozitsiz yazın»', async () => {
+  refuseReturn(422, {
+    code: 'VALIDATION',
+    rule: '3.7.5-tara-deposit',
+    details: { field: 'depositQepik', openDeposit: 500 },
+  });
+  const { user, form } = await openForm();
+  await returnWithDeposit(user, form);
+  await waitFor(() =>
+    expect(plain(screen.getByRole('dialog', { name: 'Tara qəbzi' }).textContent)).toContain(
+      plain(t('materials.tara.move.errors.depositOver', { amount: formatMoney(500) })),
+    ),
+  );
+  expect(deposit(form)).toHaveAttribute('aria-invalid', 'true');
+  expect(screen.queryByText(t('materials.tara.move.refused.deposit'))).toBeNull();
+  expect(save(form)).toBeDisabled();
+});
+
+test('G-27: the same rule without a figure still names the reason', async () => {
+  refuseReturn(422, {
+    code: 'VALIDATION',
+    rule: '3.7.5-tara-deposit',
+    details: { field: 'depositQepik' },
+  });
+  const { user, form } = await openForm();
+  await returnWithDeposit(user, form);
+  expect(await form.findByText(t('materials.tara.move.depositOverServer'))).toBeVisible();
+  expect(save(form)).toBeDisabled();
+});
+
+test('G-27: 409 OVERDRAFT without `details` is the kassa refusal under the field, without a figure', async () => {
+  refuseReturn(409, { code: 'OVERDRAFT', rule: 'R-01' });
+  const { user, form } = await openForm();
+  await returnWithDeposit(user, form);
+  expect(await form.findByText(t('materials.tara.move.depositKassaShortNoFigure'))).toBeVisible();
+  expect(screen.queryByText('Xəta baş verdi. Yenidən cəhd edin.')).toBeNull();
+  expect(save(form)).toBeDisabled();
+});
+
+test('G-27: the mock refuses a return over the open deposit with 422 3.7.5-tara-deposit and the open figure', async () => {
+  const answer = await fetch(`${env.apiBaseUrl}/v1/tara-moves/returns`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${issueSession('u-owner').accessToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      clientUuid: crypto.randomUUID(),
+      farmId: 'f1',
+      partyId: 'pty-c-01',
+      typeId: 'tt-f1-box',
+      quantityMilli: 1000,
+      businessDate: todayIso(),
+      depositQepik: 20_000,
+      depositPersonId: 'emp-f1-1',
+    }),
+  });
+  expect(answer.status).toBe(422);
+  const body = (await answer.json()) as { error: { rule?: string; details?: unknown } };
+  expect(body.error.rule).toBe('3.7.5-tara-deposit');
+  expect(body.error.details).toMatchObject({ field: 'depositQepik', openDeposit: 9000 });
+});
+
 test('T-23: menecer@ writes the receipt without the deposit field (no finance write)', async () => {
   const { user, form } = await openForm('menecer@shoomla.az');
   const before = db.cashOperations.length;
   await fillShip(user, form);
-  expect(form.queryByRole('spinbutton', { name: /^Depozit/ })).toBeNull();
+  expect(form.queryByRole('textbox', { name: /^Depozit/ })).toBeNull();
   expect(form.queryByText(HINT)).toBeNull();
   await waitFor(() => expect(save(form)).toBeEnabled());
   await user.click(save(form));
@@ -259,7 +371,7 @@ test('T-23 edge: menecer@ on a return from a party with an open deposit sees no 
   await user.type(form.getByRole('spinbutton', { name: /^Say/ }), '1');
   await pick(user, form, /^Haradan/, PARTY);
   await waitFor(() => expect(save(form)).toBeEnabled());
-  expect(form.queryByRole('spinbutton', { name: /^Depozit/ })).toBeNull();
+  expect(form.queryByRole('textbox', { name: /^Depozit/ })).toBeNull();
 });
 
 test('T-23 backend: a deposit from a role without finance write is refused 403; a person without the kassa permission 403 R-53 (BW8c4)', async () => {
@@ -323,7 +435,7 @@ test('T-19 edge: a failed save keeps the form with its deposit and person, books
   await user.click(save(form));
   await waitFor(() => expect(save(form)).not.toHaveAttribute('aria-busy'));
   expect(screen.getByRole('dialog', { name: 'Tara qəbzi' })).toBeVisible();
-  expect(deposit(form)).toHaveValue(20);
+  expect(deposit(form)).toHaveValue('20');
   expect(form.getByRole('combobox', { name: /^Qəbul edən/ })).toHaveValue('Elşən Quliyev');
   expect(db.taraMoves).toHaveLength(34);
   expect(await kassa()).toBe(before);

@@ -1,9 +1,16 @@
+import type { TFunction } from 'i18next';
 import { AlertCircle, Receipt } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useAccess, useWriteErrorText } from '@/features/farm-scope';
-import { MILLI, QEPIK_PER_MANAT, toScaled, useEmployeesQuery } from '@/features/field-work';
+import {
+  isDecimal,
+  MILLI,
+  QEPIK_PER_MANAT,
+  toScaled,
+  useEmployeesQuery,
+} from '@/features/field-work';
 import { financePermissions, type TaraIncomeState } from '@/features/finance';
 import { todayIso } from '@/features/plantings';
 import { isApiError } from '@/shared/api';
@@ -125,11 +132,17 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
   const depositSent = depositShownFor(form.kind, lastAnswer, canMoney)
     ? positive(form.deposit, QEPIK_PER_MANAT) || null
     : null;
+  // A text field taking «,» and «.» (owner Q612 b): typed text that is no number is the field's error, nothing is sent.
+  const isDepositInvalid =
+    depositShownFor(form.kind, lastAnswer, canMoney) &&
+    form.deposit.trim() !== '' &&
+    !isDecimal(form.deposit);
   const depositFarm = kassaFarmOf(form.from, form.to, homeLoc);
-  // The backend's R-01 refusal of a deposit paid back (owner Q467 c) stays under the field for that figure and kassa.
-  const [kassaShort, setKassaShort] = useState<{ key: string; balance: number } | null>(null);
+  // The backend's refusal of a deposit (BR-50: over the open deposit, or R-01 the kassa cannot pay it back, owner Q467 c)
+  // stays under the field for that figure and kassa (gate BG5 G-27).
+  const [depositRefused, setDepositRefused] = useState<{ key: string; text: string } | null>(null);
   const shortKey = `${String(depositSent)}|${depositFarm}|${form.kind}`;
-  const shortBalance = kassaShort?.key === shortKey ? kassaShort.balance : null;
+  const depositRefusedText = depositRefused?.key === shortKey ? depositRefused.text : null;
   /** A place pick; a new kassa farm offers other persons, so the picked one goes. */
   const setPlace = (patch: { from?: string; to?: string }, extra: Partial<FormState> = {}) =>
     set({
@@ -240,7 +253,8 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
     !!data &&
     isFresh &&
     error === null &&
-    shortBalance === null &&
+    depositRefusedText === null &&
+    !isDepositInvalid &&
     refused?.key !== serverKey &&
     (keepsLinkedType || data.types.some((type) => type.id === form.typeId));
   // A holder list without a place hides «Haradan» (P:6230); the kind decides at once, the list comes with the answer and
@@ -336,16 +350,9 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
             });
             return;
           }
-          // R-01 (owner Q467 c): the kassa cannot pay this deposit back; the field shows the backend's balance.
-          const details =
-            isApiError(failure) && failure.code === 'OVERDRAFT' ? failure.details : null;
-          if (
-            typeof details === 'object' &&
-            details !== null &&
-            'balance' in details &&
-            typeof details.balance === 'number'
-          ) {
-            setKassaShort({ key: shortKey, balance: details.balance });
+          const deposit = depositSent === null ? null : depositRefusal(failure, t);
+          if (deposit) {
+            setDepositRefused({ key: shortKey, text: deposit });
             return;
           }
           toast.error(writeErrorText(failure));
@@ -562,13 +569,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
             <DepositField
               form={form}
               data={data}
-              error={
-                shortBalance === null
-                  ? null
-                  : t('materials.tara.move.depositKassaShort', {
-                      amount: formatMoney(shortBalance),
-                    })
-              }
+              error={isDepositInvalid ? t('validation.positiveNumber') : depositRefusedText}
               onChange={(deposit) => set({ deposit })}
             />
           )}
@@ -679,7 +680,8 @@ function BalanceLine({ data }: { data: TaraMovePreview }) {
 
 /**
  * «Depozit alındı / qaytarıldı» (P:6239-6243, P:11777-11779) with its hint: the deposit is kassa money (owner Q460 a,
- * BR-50; overrides the P:6242 «yalnız izlənir» hint). `error`: the backend's R-01 refusal (owner Q467 c).
+ * BR-50; overrides the P:6242 «yalnız izlənir» hint). `error`: a typed text that is no number (owner Q612 b), else the
+ * backend's R-01 refusal (owner Q467 c).
  */
 function DepositField({
   form,
@@ -709,8 +711,9 @@ function DepositField({
           <Input
             {...control}
             aria-describedby={[control['aria-describedby'], hintId].filter(Boolean).join(' ')}
-            type="number"
-            min={0}
+            // Text, so «12,5» stays 12,5 (a number input drops the comma: 125 ₼; owner Q612 b).
+            type="text"
+            inputMode="decimal"
             className={cn(CONTROL, 'tnum')}
             placeholder="0"
             value={form.deposit}
@@ -800,6 +803,34 @@ function refusedField(failure: unknown): 'qty' | 'date' | 'type' | null {
   if (failure.code === 'STOCK_INSUFFICIENT') return 'qty';
   if (failure.rule === '3.7.5-tara-backdate') return 'date';
   if (failure.rule === '3.7.5-tara-inactive') return 'type';
+  return null;
+}
+
+/**
+ * The text of a backend refusal of the deposit (BR-50 «422 with a rule», gate BG5 G-27): over the party's open deposit
+ * (`3.7.5-tara-deposit`, its `details.openDeposit` when sent), or the kassa cannot pay it back (R-01 / OVERDRAFT, its
+ * `details.balance` when sent). null for any other refusal.
+ */
+function depositRefusal(failure: unknown, t: TFunction): string | null {
+  if (!isApiError(failure)) return null;
+  const details = (failure.details ?? {}) as Record<string, unknown>;
+  const figure = (key: string) => {
+    const value = details[key];
+    return typeof value === 'number' ? value : null;
+  };
+  if (failure.rule === '3.7.5-tara-deposit') {
+    const open = figure('openDeposit');
+    if (open === null) return t('materials.tara.move.depositOverServer');
+    return open > 0
+      ? t('materials.tara.move.errors.depositOver', { amount: formatMoney(open) })
+      : t('materials.tara.move.errors.depositNone');
+  }
+  if (failure.code === 'OVERDRAFT' || failure.rule === 'R-01') {
+    const balance = figure('balance');
+    return balance === null
+      ? t('materials.tara.move.depositKassaShortNoFigure')
+      : t('materials.tara.move.depositKassaShort', { amount: formatMoney(balance) });
+  }
   return null;
 }
 

@@ -274,7 +274,11 @@ null}]` (sent only when roles differ; `role` + scope stay for the common case); 
   entry (ship and sale: cash in, return: cash out; text «Tara depoziti — {docNo} · {party}»; in
   `GET /v1/accounts/cashbook` a row with `what: TARA_DEPOSIT`, `docNo` the TA- number, `description` the party, as the
   frontend mock answers since BW8j1). A return over the party's open deposit, or a kassa that cannot pay it, → 422 with a
-  rule. The open deposit per party is readable (a field on the party tara balance, or a read).
+  rule. The open deposit per party is readable (a field on the party tara balance, or a read). The app reads (gate BG5
+  G-27, 2026-12-02): over the open deposit → `rule: "3.7.5-tara-deposit"`, `details {field: "depositQepik",
+openDeposit}` (qəpik); the kassa → `code: OVERDRAFT` or `rule: "R-01"`, `details {balance}` (qəpik) as on the other
+  kassa refusals. Without the figure the field still names the reason; a refusal without the rule reads as «the deposit
+  keys are not taken yet».
 - **Done when:** ship with 50 ₼ deposit → kassa +50; return of 60 ₼ against 50 open → 422; nothing written on a refusal.
 
 #### BR-73 — Beh on a credit material purchase

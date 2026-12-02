@@ -501,7 +501,7 @@ describe('H6-10 .. H6-13: deposit, another farm, refusals', () => {
     const { user } = await openTara();
     const form = await openForm(user);
     await ship(user, form, '1');
-    await user.type(form.getByRole('spinbutton', { name: /^Depozit/ }), '20');
+    await user.type(form.getByRole('textbox', { name: /^Depozit/ }), '20');
     await pick(user, form, /^Qəbul edən/, 'Elşən Quliyev');
     await write(user, form);
     expect(await screen.findByText('TA-035 yazıldı')).toBeVisible();
@@ -519,7 +519,7 @@ describe('H6-10 .. H6-13: deposit, another farm, refusals', () => {
     const form = await openForm(user, 'qayit');
     await pick(user, form, /^Haradan/, BAKI);
     await user.type(qtyBox(form), '1');
-    await user.type(await form.findByRole('spinbutton', { name: /^Depozit qaytarıldı/ }), '10');
+    await user.type(await form.findByRole('textbox', { name: /^Depozit qaytarıldı/ }), '10');
     await pick(user, form, /^Ödəyən/, 'Elşən Quliyev');
     await write(user, form);
     expect(await screen.findByText('TA-035 yazıldı')).toBeVisible();
@@ -532,7 +532,7 @@ describe('H6-10 .. H6-13: deposit, another farm, refusals', () => {
     const { user } = await openTara();
     const form = await openForm(user);
     await ship(user, form, '1');
-    await user.type(form.getByRole('spinbutton', { name: /^Depozit/ }), '20');
+    await user.type(form.getByRole('textbox', { name: /^Depozit/ }), '20');
     await pick(user, form, /^Qəbul edən/, 'Elşən Quliyev');
     await write(user, form);
     expect(await screen.findByText(t('materials.tara.move.refused.deposit'))).toBeVisible();
@@ -853,7 +853,7 @@ describe('H6-18: roles', () => {
     const { user } = await openTara('menecer@shoomla.az');
     const form = await openForm(user);
     await ship(user, form, '1');
-    expect(form.queryByRole('spinbutton', { name: /^Depozit/ })).toBeNull();
+    expect(form.queryByRole('textbox', { name: /^Depozit/ })).toBeNull();
     await write(user, form);
     expect(await screen.findByText('TA-035 yazıldı')).toBeVisible();
     const [body] = await ships.all();

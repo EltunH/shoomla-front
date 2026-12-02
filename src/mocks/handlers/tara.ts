@@ -1283,9 +1283,11 @@ async function partyMove(request: Request, kind: 'gonder' | 'satis' | 'qayit') {
         party,
         FARMS.map((farm) => farm.id),
       );
+      // BR-50 «422 with a rule» (gate BG5 G-27): the rule and the open deposit, so the form names the real reason.
       if (deposit > open) {
         return apiError(422, 'VALIDATION', 'The deposit paid back is over the open deposit', {
-          details: { field: 'depositQepik' },
+          rule: '3.7.5-tara-deposit',
+          details: { field: 'depositQepik', openDeposit: open },
         });
       }
       const kassaFarm = depositKassaOf(body);
