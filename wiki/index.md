@@ -10,7 +10,15 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-12-02): BX4 done — the one file for the owner is `docs/backend/FINAL-2026-12.md` (read twice by
+**Latest (2026-12-02, stop point at owner request): group BF fully built, not pushed (16 local commits after
+`f10b4934`, last `fc532303`).** BF2a..d alerts `/alerts` + bell (`49e98f81` .. `2dc3fda1`), BF1 materials catalogue
+import / export (`244ec01e`), BF3 Q631 a party-less credit tara purchase + supplier written once later (`1bd5b971`);
+app bundle limit raised to 727.6 KB in its own commits; BR-90 .. BR-98, AN-326 .. AN-330, new Q640 (default a).
+NEXT: full test suite + one `npm run e2e` by hand, then the BF group gate `docs/inventory/gates/bf-group.md` (all six
+BF inventories in one brief, two rounds max, closeout), push, wiki ingest; then Q250 a remainder (import / export of
+day-labour categories, sorts, operation types). Details in repo `progress.md` «RESUME HERE».
+
+**Earlier (2026-12-02): BX4 done — the one file for the owner is `docs/backend/FINAL-2026-12.md` (read twice by
 a fresh backend developer: `FINAL-2026-12.review.md` 108 blocking / 78 minor, `review2.md` 35 blocking / 153 minor,
 both answered; coverage 158 / 158). AU5 header global search closed (round 2 pass `4eba44ab`); FF1 / FF2 frontend
 fixes closed (gate `ff-frontend-fixes` round 1 and 2 fail, closeout `e935776b` `Result: closed`); pushed `e935776b`
