@@ -3417,11 +3417,13 @@ test('F10 mock: paidNow is capped by the salary, the kassa refuses more than it 
   configureApiAuth(createSessionBridge(() => undefined));
   const row = { employeeId: 'emp-f1-1', amount: 80_000, isPaid: true };
   const capped = await financeApi.salaryPreview({
+    farmId: 'f1',
     month: salaryMonth,
     rows: [{ ...row, paidNow: 90_000 }],
   });
   expect(capped.rows[0]).toMatchObject({ paidNow: 80_000, maxPaidNow: 80_000, isOver: true });
   const owed = await financeApi.salaryPreview({
+    farmId: 'f1',
     month: salaryMonth,
     rows: [{ ...row, isPaid: false, paidNow: null }],
   });
@@ -3494,6 +3496,7 @@ test('F10 mock: an employee advance lowers what may leave the kassa, readers get
     clientUuid: crypto.randomUUID(),
   });
   const answer = await financeApi.salaryPreview({
+    farmId: 'f1',
     month,
     rows: [{ employeeId: 'emp-f1-1', amount: 80_000, isPaid: true, paidNow: null }],
   });

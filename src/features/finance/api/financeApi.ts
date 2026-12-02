@@ -536,9 +536,10 @@ export const financeApi = {
       z.object({ writeOffRemoved: z.boolean() }),
       { method: 'POST', body: { farmId, reason } },
     ),
-  /** An own-harvest lot's card (pending BR-59). */
-  storageLot: (id: string, signal?: AbortSignal) =>
+  /** An own-harvest lot's card (pending BR-59) on the list row's farm, as the purchase card (FF-g-4). */
+  storageLot: (id: string, farmId: string, signal?: AbortSignal) =>
     apiRequest(`/finance/storage-lots/${encodeURIComponent(id)}`, storageLotCardSchema, {
+      query: { farmId },
       ...signalOption(signal),
     }),
   /**
@@ -1189,11 +1190,14 @@ export const financeApi = {
       query: farmScopeQuery(farmId) satisfies ApiQuery<'/v1/finance/events/{id}', 'get'>,
       ...signalOption(signal),
     }),
-  /** AN-108 (inferred): 423 R-52 on the old or new date, 422 rule `date-after-payment`; answers the detail. */
-  setBusinessDate: (id: string, businessDate: string) =>
+  /**
+   * AN-108 (inferred): 423 R-52 on the old or new date, 422 rule `date-after-payment`; answers the detail. The record's
+   * farm goes with it, as every finance write (D-j2, FF-g-6).
+   */
+  setBusinessDate: (id: string, farmId: string, businessDate: string) =>
     apiRequest(`/finance/events/${encodeURIComponent(id)}/business-date`, expenseDetailSchema, {
       method: 'PATCH',
-      body: { businessDate },
+      body: { farmId, businessDate },
     }),
   /** Pending `POST /v1/finance/salaries/preview` (BR-08, AN-126): a 404 shows «—» and the booking still goes (D-j1). */
   salaryPreview: (body: SalaryPreviewRequest, signal?: AbortSignal) =>

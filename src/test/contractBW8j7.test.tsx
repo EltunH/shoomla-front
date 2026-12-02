@@ -318,6 +318,14 @@ describe('BW8j7 the booking', () => {
     ]);
   });
 
+  // FINAL-2026-12 FF-g-2 (docs/inventory/drafts/ff-frontend-fixes.md FF-g2): the preview names the dialog's farm.
+  test('FF-g-2: the salaries preview body carries the dialog farm', async () => {
+    const previews = sent('POST', /\/v1\/finance\/salaries\/preview$/);
+    await openSalary();
+    await waitFor(() => expect(previews.length).toBeGreaterThan(0));
+    for (const call of previews) expect(await bodyOf(call)).toMatchObject({ farmId: 'f1' });
+  });
+
   test('J7-9: with the preview the paid part is the backend figure; a typed part is sent as typed', async () => {
     signInAs('sahib@shoomla.az');
     configureApiAuth(createSessionBridge(() => undefined));

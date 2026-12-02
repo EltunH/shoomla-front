@@ -434,6 +434,23 @@ describe('BW8j5 forecast', () => {
     expectPending(/BR-08/, 'POST /v1/finance/maya/forecast/preview');
   });
 
+  // FINAL-2026-12 FF-g-3 (docs/inventory/drafts/ff-frontend-fixes.md FF-g3): the preview names the row's season.
+  test('FF-g-3: the forecast preview body carries the kvartal farm and season, as the save', async () => {
+    const previews = sent('POST', /\/v1\/finance\/maya\/forecast\/preview$/);
+    const { user } = await openForecast();
+    await user.type(
+      await screen.findByRole('textbox', { name: t('finance.maya.fc.tons', { parcel: K1 }) }),
+      '7',
+    );
+    await waitFor(() => expect(previews.length).toBeGreaterThan(0));
+    expect(await previews.at(-1)!.body).toMatchObject({
+      farmId: 'f1',
+      seasonId: 'sz-f1-alma',
+      parcelId: 'f1k1',
+      expectedGram: 7_000_000,
+    });
+  });
+
   test('J5-19 Manager: no write, the mock refuses (403 FORBIDDEN_SCOPE)', async () => {
     await openForecast('menecer@shoomla.az');
     expect(

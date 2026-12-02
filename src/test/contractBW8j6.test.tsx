@@ -557,6 +557,18 @@ describe('BW8j6 storage lots', () => {
     expect(db.storageLots.find((item) => item.id === lot.id)?.status).toBe('CLOSED');
   });
 
+  // FINAL-2026-12 FF-g-4 (docs/inventory/drafts/ff-frontend-fixes.md FF-g4): the own lot card names the lot's farm.
+  test('FF-g-4: the own storage-lot card is read with the row farm `?farmId`', async () => {
+    const ownReads = sent('GET', /\/v1\/finance\/storage-lots\/[^/]+$/);
+    const view = await openLots();
+    await view.user.click(
+      screen.getByRole('button', { name: t('finance.lots.openOf', { docNo: 'LT-001' }) }),
+    );
+    await screen.findByRole('dialog', { name: /^LT-001 · / });
+    await waitFor(() => expect(ownReads.length).toBeGreaterThan(0));
+    expect(ownReads[0]!.url.searchParams.get('farmId')).toBe('f1');
+  });
+
   test('J6-16', async () => {
     expectPending(/BR-59/, 'GET /v1/finance/storage-lots/{id}');
     const lot = await buyLot();

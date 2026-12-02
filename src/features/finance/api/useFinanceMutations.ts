@@ -279,8 +279,15 @@ export function useSetBusinessDateMutation() {
   const refresh = useFinanceRefresh();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, businessDate }: { id: string; businessDate: string }) =>
-      financeApi.setBusinessDate(id, businessDate),
+    mutationFn: ({
+      id,
+      farmId,
+      businessDate,
+    }: {
+      id: string;
+      farmId: string;
+      businessDate: string;
+    }) => financeApi.setBusinessDate(id, farmId, businessDate),
     // The answer is the detail: the open dialog shows the new date before the refetch lands.
     onSuccess: (detail, { id }) => queryClient.setQueryData(financeKeys.expenseDetail(id), detail),
     onSettled: (_data, error, { id }) =>

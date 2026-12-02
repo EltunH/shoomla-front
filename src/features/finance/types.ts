@@ -519,10 +519,19 @@ export type MayaParcel = Omit<MayaOverview['parcels'][number], 'harvestGram' | '
   isPoolOnly: boolean;
 };
 /** Preview of unsaved tons and price; `price` in qəpik per kq. */
-export type MayaForecastRequest = { parcelId: string; expectedGram: number; price: number | null };
+export type MayaForecastRequest = {
+  /** The kvartal's farm and its product's open season there, as the save (FF-g-3). */
+  farmId: string;
+  seasonId: string;
+  parcelId: string;
+  expectedGram: number;
+  price: number | null;
+};
 export type SalaryRow = z.infer<typeof salaryRowSchema>;
 export type SalaryPreview = z.infer<typeof salaryPreviewSchema>;
 export type SalaryPreviewRequest = {
+  /** The dialog's farm, as the booking (FF-g-2). */
+  farmId: string;
   month: string;
   rows: { employeeId: string; amount: number; isPaid: boolean; paidNow: number | null }[];
 };

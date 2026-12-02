@@ -56,6 +56,8 @@ export function ForecastCells({
   const priceQepik = (price && !isPriceBad && toScaled(price, QEPIK_PER_MANAT)) || null;
 
   const { debounced, isCurrent } = useDebouncedBody({
+    farmId: parcel.farmId,
+    seasonId: parcel.seasonId,
     parcelId: parcel.parcelId,
     expectedGram,
     price: priceQepik,

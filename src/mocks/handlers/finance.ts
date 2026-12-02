@@ -803,7 +803,8 @@ const paymentPreviewBody = z.object({
 // openapi `VoidFinanceRequestDTO` / `VoidPurchaseRequestDTO` / the cancels: reason maxLength 200 (owner Q572 a).
 const voidBody = z.object({ farmId: z.string(), reason: z.string().max(200) });
 const voidReasonFits = (reason: string) => reason.trim().length >= 3 && reason.trim().length <= 200;
-const businessDateBody = z.object({ businessDate: z.iso.date() });
+/** The record's farm (FF-g-6, D-j2) and the new date. */
+const businessDateBody = z.object({ farmId: z.string().optional(), businessDate: z.iso.date() });
 
 type Payee = { id: string; kind: Payment['partyKind']; farmId: string };
 
@@ -1683,6 +1684,8 @@ function saleData(sale: z.infer<typeof saleBody>): IncomeData {
   };
 }
 const salaryPreviewBody = z.object({
+  /** The dialog's farm (FF-g-2); its monthly employees only. */
+  farmId: z.string().optional(),
   month: z.string(),
   rows: z.array(
     z.object({
@@ -1732,6 +1735,9 @@ type SalaryBooking = {
   }[];
 };
 const forecastBody = z.object({
+  /** The kvartal's farm and season, as the save (FF-g-3). */
+  farmId: z.string().optional(),
+  seasonId: z.string().optional(),
   parcelId: z.string(),
   expectedGram: z.number().int().positive().nullable(),
   price: z.number().int().positive().nullable(),
@@ -5784,6 +5790,10 @@ export const financeHandlers = [
     if (!row) return apiError(404, 'NOT_FOUND', 'No such record');
     const body = businessDateBody.safeParse(await request.json());
     if (!body.success) return fieldError('businessDate');
+    // A record of another farm than the one named is not found (FF-g-6).
+    if (body.data.farmId !== undefined && body.data.farmId !== row.farmId) {
+      return apiError(404, 'NOT_FOUND', 'No such record');
+    }
     const limits = dateFixOf(row);
     if (!limits) {
       return apiError(422, 'VALIDATION', 'This record takes no date fix', { rule: 'no-date-fix' });
@@ -6403,12 +6413,9 @@ export const financeHandlers = [
     if (!scoped) return outOfScope();
     const body = salaryPreviewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    return ok(
-      salaryPreview(
-        scoped.map((farm) => farm.id),
-        body.data,
-      ),
-    );
+    const { farmId } = body.data;
+    if (farmId !== undefined && !scoped.some((farm) => farm.id === farmId)) return outOfScope();
+    return ok(salaryPreview(farmId ? [farmId] : scoped.map((farm) => farm.id), body.data));
   }),
   // openapi `POST /v1/finance/salaries/calculate` (BW8j7, BE salary.service.ts book): one `MW-` per row on the month's
   // last day (today for the month under way, with `earlyReason`); `paidNow` leaves today as a payment naming it. The

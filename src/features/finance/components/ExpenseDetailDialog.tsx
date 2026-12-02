@@ -271,7 +271,7 @@ function DateFix({
   const submit = () => {
     if (!isDirty || refusal) return;
     return mutation.mutateAsync(
-      { id: data.id, businessDate: draft },
+      { id: data.id, farmId: data.farmId, businessDate: draft },
       {
         onSuccess: (detail) => {
           setDraft(null);

@@ -119,7 +119,9 @@ export function SalaryDialog({
   };
 
   const picked = rows.filter((row) => !row.booked && draftOf(row).isOn);
+  // The dialog's farm, as the booking (FF-g-2).
   const body = {
+    farmId,
     month,
     rows: picked.flatMap((row) => {
       const draft = draftOf(row);

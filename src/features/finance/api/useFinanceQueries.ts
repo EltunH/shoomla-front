@@ -329,7 +329,9 @@ export function useStorageLotQuery(lot: Pick<StorageLotRow, 'id' | 'farmId' | 'i
   });
   const own = useQuery({
     queryKey: financeKeys.storageLot(lot.id),
-    queryFn: lot.isPurchase ? skipToken : ({ signal }) => financeApi.storageLot(lot.id, signal),
+    queryFn: lot.isPurchase
+      ? skipToken
+      : ({ signal }) => financeApi.storageLot(lot.id, lot.farmId, signal),
   });
   if (!lot.isPurchase) return own;
   return { ...purchase, data: purchase.data && named(purchase.data) };

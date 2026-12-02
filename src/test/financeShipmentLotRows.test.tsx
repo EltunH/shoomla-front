@@ -189,7 +189,7 @@ test('G-5: a lot row is valued at the unrounded lot maya (P:12487)', async () =>
   );
   const sale = await sell([{ lotId: 'lot-002', quantityGram: 499_000 }], 499_000);
   const card = await financeApi.shipmentCard(sale.id, 'f1');
-  const lots = await financeApi.storageLot('lot-002');
+  const lots = await financeApi.storageLot('lot-002', 'f1');
   const golden = lots.varietyRows.find((row) => row.varietyName === 'Golden')!;
   const exact = Math.round((499_000 * golden.amount!) / golden.quantityGram);
   expect(Math.round((499_000 * golden.costPerKgE4!) / 100_000)).not.toBe(exact);
