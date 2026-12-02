@@ -1,0 +1,18 @@
+(lock wait 0 s)
+T setup: tt-f1-4d9bef4f-bc35-4d41-a4e8-7de86c64e678 IRRIGATION
+T GENERAL group error: Qrup dəyişmir: bu növdə su saatı yazılmış tamamlanmış iş var. Başqa qrup lazımdırsa, yeni iş növü yaradın.
+T GENERAL toasts: []
+T GENERAL dialogs: 1
+T GENERAL save enabled: true
+T CHEMICAL group error: Qrup dəyişmir: bu növdə su saatı yazılmış tamamlanmış iş var. Başqa qrup lazımdırsa, yeni iş növü yaradın.
+T CHEMICAL toasts: []
+T CHEMICAL dialogs: 1
+T CHEMICAL save enabled: true
+T patches (2 double clicks): 2
+T /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED","422 PATCH /v1/task-types/tt-f1-4d9bef4f-bc35-4d41-a4e8-7de86c64e678 VALIDATION 3.10.5-water-facts","422 PATCH /v1/task-types/tt-f1-4d9bef4f-bc35-4d41-a4e8-7de86c64e678 VALIDATION 3.10.5-water-facts"]
+T overflow: 0
+T error box: error 234,437 812x15 in dialog x 200..1080
+T A-3 error after change: null
+T A-3 toast: ["✓","FX5a su növü yeniləndi","×"]
+T A-3 dialogs: 0
+T console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]

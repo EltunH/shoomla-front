@@ -24,6 +24,26 @@ const OWNER_ONLY = ['OWNER'] as const;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 /** `AUTH_INVITE_RESEND_INTERVAL_SECONDS` of the backend's `.env.example` (provisional). */
 const RESEND_INTERVAL_MS = 300_000;
+/** OWNER_MAIL_LIMIT (openapi POST /v1/users, reset-password, resend-invite): account mails per organisation, 24 h. */
+const MAIL_LIMIT = 100;
+const MAIL_WINDOW_MS = 86_400_000;
+
+/**
+ * One account mail of the organisation, called as the last check before the write: past the cap of the rolling 24 hours
+ * 429 RATE_LIMITED 3.2.5-mail-limit (nothing written), else the mail is counted and null returned.
+ */
+function mailRefused(orgId: string) {
+  const since = Date.now() - MAIL_WINDOW_MS;
+  const sent = (db.ownerMails.get(orgId) ?? []).filter((at) => at > since);
+  db.ownerMails.set(orgId, sent);
+  if (sent.length >= MAIL_LIMIT) {
+    return apiError(429, 'RATE_LIMITED', 'The account mail limit of 24 hours is reached', {
+      rule: '3.2.5-mail-limit',
+    });
+  }
+  sent.push(Date.now());
+  return null;
+}
 
 const scopeSchema = z.object({ allFarms: z.boolean(), farmIds: z.array(z.string()).optional() });
 /** A role per scope farm (group RE4, owner Q486 a; AN-312, pending BR-11): sent only when the roles differ. */
@@ -342,6 +362,9 @@ export const usersHandlers = [
       });
     }
     if (nameTaken(request, name)) return fieldError('name', '3.2.5-name', 'Name exists');
+    // At the cap no account is created (openapi POST /v1/users).
+    const capped = mailRefused(metaOf(caller.id).orgId);
+    if (capped) return capped;
     const created: MockUser = {
       id: `u-${crypto.randomUUID()}`,
       name,
@@ -440,8 +463,11 @@ export const usersHandlers = [
     return ok(view(user));
   }),
   // A link only, answered with the row; never to a deactivated account (BE user.service.ts:229-330). The invite again:
-  // refused once accepted (422 3.2.4-9) and inside the resend interval (429 RATE_LIMITED).
-  action('reset-password', (user, meta) => (meta.active ? ok(view(user)) : inactiveLink())),
+  // refused once accepted (422 3.2.4-9) and inside the resend interval (429 RATE_LIMITED). Each is an account mail
+  // (429 3.2.5-mail-limit at the cap).
+  action('reset-password', (user, meta) =>
+    meta.active ? (mailRefused(meta.orgId) ?? ok(view(user))) : inactiveLink(),
+  ),
   action('resend-invite', (user, meta) => {
     if (!meta.active) return inactiveLink();
     if (!meta.invitePending) {
@@ -453,6 +479,8 @@ export const usersHandlers = [
     if (sentAt !== null && Date.now() - sentAt < RESEND_INTERVAL_MS) {
       return apiError(429, 'RATE_LIMITED', 'An invitation was sent recently', { rule: '3.2.4-9' });
     }
+    const capped = mailRefused(meta.orgId);
+    if (capped) return capped;
     meta.inviteSentAt = new Date().toISOString();
     return ok(view(user));
   }),

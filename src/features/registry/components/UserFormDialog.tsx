@@ -91,6 +91,8 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
     else if (error.code === 'VALIDATION' && error.field === 'email')
       setErrors({ email: t('registry.users.form.emailError') });
     else if (error.rule === '3.2.5-name') setErrors({ name: t('registry.users.form.nameTaken') });
+    // The organisation's account mails of 24 hours are used up (openapi:24389, owner Q653 a): no account created.
+    else if (error.rule === '3.2.5-mail-limit') toast.error(t('registry.users.errors.mailLimit'));
     // A backend without the note (BR-71) refuses the key by name (DTO whitelist, BE app.module.ts:51-57).
     else if (error.code === 'VALIDATION' && error.field === 'note')
       setErrors({ note: t('registry.users.form.noteRefused') });
@@ -303,8 +305,13 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
   );
 }
 
-/** A link refused by its rule (BE user.service.ts:249-291): the invite accepted, the account deactivated. */
+/**
+ * A link refused by its rule (BE user.service.ts:249-291): the invite accepted, the account deactivated; the 24-hour
+ * account mail limit (openapi:25501, :25612, owner Q653 a).
+ */
 function actionErrorKey(error: unknown) {
+  if (isApiError(error) && error.rule === '3.2.5-mail-limit')
+    return 'registry.users.errors.mailLimit';
   if (isApiError(error) && error.code === 'VALIDATION') {
     if (error.rule === '3.2.4-9') return 'registry.users.errors.inviteAccepted';
     if (error.rule === '3.2.5-inactive') return 'registry.users.errors.inactive';

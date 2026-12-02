@@ -469,7 +469,8 @@
       },
       "errors": {
         "inviteAccepted": "The invite has already been accepted — the account set its own password.",
-        "inactive": "No link is sent to a deactivated account."
+        "inactive": "No link is sent to a deactivated account.",
+        "mailLimit": "Today's mail limit is reached (100 in 24 hours: invitations, resent invitations, password links). Try again a little later."
       },
       "activeHint": "Active — switching off closes the sign-in (the account is not deleted)",
       "inactiveHint": "The account is inactive — sign-in is closed; click → activate",
@@ -1169,7 +1170,8 @@
           "norm": "Norm — per person/day (for this orchard)",
           "normPlaceholder": "e.g. 400 — when empty, the median of recent work is used",
           "unitLocked": "The unit cannot change: this task type has completed work (old facts, norm and pay are in this unit). Create a new task type if another unit is needed.",
-          "workGroupError": "Not with this group: a chemical task needs material, water and chemical tasks need a unit."
+          "workGroupError": "Not with this group: a chemical task needs material, water and chemical tasks need a unit.",
+          "waterFacts": "The group cannot change: this task type has completed work with water hours. Create a new task type if another group is needed."
         },
         "duplicate": "A task type named «{{name}}» already exists — no new one was created.",
         "renameDuplicate": "A task type with this name already exists — the name was not changed.",

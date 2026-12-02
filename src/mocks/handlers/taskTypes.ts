@@ -92,6 +92,13 @@ const linesOf = (ids: readonly string[]) =>
 const completedOf = (row: TaskTypeRecord) =>
   linesOf([row.id]).filter((entry) => entry.status === 'COMPLETED' || entry.status === 'PARTIAL')
     .length;
+/** Completed work of the type that carries water hours (openapi `UpdateTaskTypeRequestDTO.workGroup`). */
+const hasWaterFacts = (row: TaskTypeRecord) =>
+  linesOf([row.id]).some(
+    (entry) =>
+      (entry.status === 'COMPLETED' || entry.status === 'PARTIAL') &&
+      (entry.water?.hoursMilli ?? 0) > 0,
+  );
 
 /**
  * The row as openapi `TaskTypeResponseDTO`: a base row by its English name, the unit by id, the effective material need
@@ -563,6 +570,11 @@ export const taskTypesHandlers = [
       // «Refused while completed work counts its facts in the unit» (openapi, W8 review M-b).
       if (completedOf(current) > 0) return ruleError('3.10.5-unit', 'unitId');
       unitText = unit.text;
+    }
+    // «WATER → another group is refused while completed work of the type carries water hours … moving into WATER is
+    // free» (openapi UpdateTaskTypeRequestDTO.workGroup).
+    if (storedGroup === 'WATER' && group !== 'WATER' && hasWaterFacts(current)) {
+      return ruleError('3.10.5-water-facts', 'workGroup');
     }
     const effective = current.group === 'SPRAY_FERT' || current.needsMaterial;
     const refused = workGroupError(

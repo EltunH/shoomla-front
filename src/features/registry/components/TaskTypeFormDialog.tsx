@@ -138,6 +138,11 @@ export function TaskTypeFormDialog({
       setUnitError(t('registry.catalog.tasks.form.unitLocked'));
       return;
     }
+    // Out of WATER while completed work carries water hours (openapi:35218, owner Q652 a).
+    if (refusal?.rule === '3.10.5-water-facts') {
+      setGroupError(t('registry.catalog.tasks.form.waterFacts'));
+      return;
+    }
     if (refusal?.rule === '3.10.5-work-group') {
       const text = t('registry.catalog.tasks.form.workGroupError');
       if (refusal.field === 'needsMaterial') setMaterialError(text);

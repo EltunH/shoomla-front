@@ -158,6 +158,8 @@ export const db = {
   tokens: new Map<string, string>(),
   /** Idempotency: POST clientUuid -> created record id. */
   createdByClient: new Map<string, string>(),
+  /** Account mails (invite, resent invite, reset link) per organisation id, their send times (OWNER_MAIL_LIMIT). */
+  ownerMails: new Map<string, number[]>(),
   /**
    * Soft-deleted catalogue rows by id (R-33, `deleted_at`; owner B3): they stay in their store, switched off, so the
    * records keep their id and name; the registry lists, the duplicate checks and the writes skip them.
@@ -321,6 +323,7 @@ export function resetMockDb() {
   db.writeOffDeleted.clear();
   db.tokens.clear();
   db.createdByClient.clear();
+  db.ownerMails.clear();
   db.deleted.clear();
   db.fieldMaterials = seedFieldMaterials();
   db.taraTypes = seedTaraTypes();
