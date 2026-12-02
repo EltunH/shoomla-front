@@ -4143,3 +4143,51 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
 - Default: a
 - Built: a (BF1, mock; BR-96 / BR-97)
 - Cavab:
+
+### Q641 - Günəmuzd importunda boş «Kişi ₼/gün»
+
+- Mənbə: `docs/questions/bf1x.md` Q641; `docs/inventory/drafts/bf1b-workers-categories-import.md` W-10, W-11.
+- Kontekst: prototip qiymətsiz və yalnız qadın qiymətli kateqoriyanı yazır (P:9531; canlı «Tarifsiz BF», «Yalnız qadın
+  BF»); app formu və backend günəmuzd kateqoriyasında kişi qiymətini tələb edir (`CreateWorkerCategoryRequestDTO.rate`).
+- a) boş «Kişi ₼/gün» XƏTA (formdakı kimi); b) prototip kimi qiymətsiz yazılır, backend-ə tələb.
+- Tövsiyəm: a [Ehtimal]. Default: a
+- Built: a (planned, BF1b)
+- Cavab:
+
+### Q642 - Sort importunda «Yetişmə» mətni
+
+- Mənbə: `docs/questions/bf1x.md` Q642; `bf1c-varieties-import.md` S-14.
+- Kontekst: prototipdə sərbəst mətn («Sentyabr» saxlanır, P:9540); app-də üç fəsil (Q234 b); şablonunuzda ay adı var.
+- a) fəsil və ya ay adı, ay → fəsil (İyun, İyul → Yay; Avqust → Yay sonu; Sentyabr .. Noyabr → Payız), başqası XƏTA;
+  b) yalnız fəsil; c) tanınmayan səssiz atılır.
+- Tövsiyəm: a; cədvəl mənim təklifimdir [Təxmin edirəm]. Default: a
+- Built: a (planned, BF1c)
+- Cavab:
+
+### Q643 - Sort importunda «Saxlama» mətni
+
+- Mənbə: `docs/questions/bf1x.md` Q643; `bf1c-varieties-import.md` S-15.
+- Kontekst: prototipdə sərbəst mətn («5 ay», P:9540); app-də iki tam ay, ikisi və ya heç biri (Q234 b).
+- a) «5» / «5 ay» → 5-5, «4-6» / «4-6 ay» → 4-6, başqası XƏTA; b) yalnız «a-b».
+- Tövsiyəm: a [Ehtimal]. Default: a
+- Built: a (planned, BF1c)
+- Cavab:
+
+### Q644 - Əməliyyat importunda boş «Vahid»
+
+- Mənbə: `docs/questions/bf1x.md` Q644; `bf1d-operation-types-import.md` T-11.
+- Kontekst: prototipdə boş vahid «cərgə» olur (P:9544, canlı); backend-də vahidsiz əməliyyat müşahidə işidir.
+- a) boş → «cərgə», «müşahidə (kəmiyyətsiz)» mətni → müşahidə işi; b) boş → müşahidə işi.
+- Tövsiyəm: a [Ehtimal]. Default: a
+- Built: a (planned, BF1d)
+- Cavab:
+
+### Q645 - «Bütün bağlar»da günəmuzd, sort və əməliyyat ixracı
+
+- Mənbə: `docs/questions/bf1x.md` Q645.
+- Kontekst: dəyərlər bağa görə fərqlənir; prototip bağ sütunu olmadan bütün bağların sətirlərini verir, norma birinci
+  bağınkıdır (P:14313); app siyahısı hər bağın sətrini «Bağ» ilə göstərir (Q313 a).
+- a) hər bağın sətri ayrıca, sonda «Bağ» sütunu; b) ad bir dəfə, fərqli dəyər boş; c) prototip kimi.
+- Tövsiyəm: a [Ehtimal]; a seçilsə BR-97 (material ixracı) da dəyişir. Default: a
+- Built: a (planned, BF1b / BF1c / BF1d)
+- Cavab:
