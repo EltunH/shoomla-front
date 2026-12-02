@@ -96,10 +96,13 @@ export function VoidExpenseDialog({
             return;
           }
           // A sale whose load the Sahib closed (OQ2 §49 Y9): reopened first (409 `3.8.5-shipment`).
-          const isShipmentClosed = isApiError(error) && error.rule === SHIPMENT_CLOSED;
-          toast.error(
-            isShipmentClosed ? t('finance.voidExpense.shipmentClosed') : writeErrorText(error),
-          );
+          // Its tara moved since (owner Q628 a / Q630 a: 409 STOCK_INSUFFICIENT on `taraLines`): the return comes first.
+          const own =
+            isApiError(error) &&
+            (error.rule === SHIPMENT_CLOSED
+              ? 'shipmentClosed'
+              : error.field === 'taraLines' && 'taraMoved');
+          toast.error(own ? t(`finance.voidExpense.${own}`) : writeErrorText(error));
           // A second void (409 STALE_UPDATE) has nothing left to do here.
           if (isApiError(error) && error.code === 'STALE_UPDATE') onClose();
         },

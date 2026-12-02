@@ -7551,7 +7551,7 @@ export const financeHandlers = [
           reason: 'Lot yekunlaşdı — satılmamış qalıq',
           materialId: null,
           machineId: null,
-          // Pending BR-59 (FF-g-5): its own journal source, so no × (only the reopen removes it).
+          // Pending BR-59 (FF-g-5): its own journal source; cancelled like a record by hand (gate G-1).
           source: 'LOT_REMAINDER',
           lotId: lot.id,
           createdByName: user?.name ?? null,

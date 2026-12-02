@@ -110,6 +110,8 @@ export function LossVoidDialog({
           <Input
             value={reason}
             onChange={(event) => setReason(event.target.value)}
+            // BR-42 reason 5 .. 200 (FF gate G-2): a longer one never reaches the backend.
+            maxLength={200}
             placeholder={t('plantings.lossVoid.placeholder')}
             // P:6704: border #fecaca, radius 9, padding 10px 12px, 13px, min-height 44.
             className="rounded-control border-danger-border px-3 py-[10px] text-[13px]"

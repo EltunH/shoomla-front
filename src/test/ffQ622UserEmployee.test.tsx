@@ -75,3 +75,26 @@ test('Q622 a: the edit shows the stored link and «— bağlı deyil» clears it
   expect(body).toMatchObject({ employeeId: null });
   await waitFor(() => expect(ACCOUNTS['u-elsen']?.employeeId).toBeNull());
 });
+
+// FF gate G-4 (BR-71 «absent = unchanged»): an edit that leaves «İşçi» as it opened sends no `employeeId`, so a person
+// switched off meanwhile does not refuse a name change.
+test('Q622 a: an edit that leaves «İşçi» untouched sends no `employeeId`; the link stays', async () => {
+  const patches = bodiesOf('PATCH', /\/v1\/users\/u-elsen$/);
+  const { user, table } = await openUsers();
+  const row = within(table)
+    .getAllByRole('row')
+    .find((tr) => tr.querySelector('td p')?.textContent === 'Elşən Quliyev')!;
+  await user.click(within(row).getByRole('button', { name: /Redaktə/ }));
+  const dialog = within(await screen.findByRole('dialog', { name: 'Redaktə — istifadəçi' }));
+  await waitFor(() =>
+    expect(dialog.getByLabelText(/^İşçi/, { selector: 'select' })).toHaveValue('emp-f1-1'),
+  );
+  await user.click(dialog.getByRole('button', { name: /Yadda saxla/ }));
+  const [body] = await waitFor(async () => {
+    const all = await patches();
+    expect(all).toHaveLength(1);
+    return all;
+  });
+  expect(body).not.toHaveProperty('employeeId');
+  await waitFor(() => expect(ACCOUNTS['u-elsen']?.employeeId).toBe('emp-f1-1'));
+});

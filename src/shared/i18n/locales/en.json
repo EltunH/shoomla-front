@@ -5201,6 +5201,7 @@
       "spent": "This income's cash is already spent: the {{farm}} cash box holds {{balance}}, the income is {{amount}} — voiding would take the cash box below zero. Bring money with an inter-farm transfer first, then void.",
       "spentNoFigure": "This income's cash is already spent: the {{farm}} cash box cannot cover the void — voiding would take the cash box below zero. Bring money with an inter-farm transfer first, then void.",
       "shipmentClosed": "The shipment is closed — the sale cannot be voided. The owner reopens it on the shipment card first.",
+      "taraMoved": "The sale's tara was already returned — the sale cannot be voided. Correct the tara return first.",
       "taraStale": {
         "title": "The count balance is out of date",
         "ok": "Understood",

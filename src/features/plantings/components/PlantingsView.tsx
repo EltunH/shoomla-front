@@ -329,7 +329,16 @@ function useMergedGroups(farms: Farm[], search: string) {
         const productName = productNames.get(parcel.productId) ?? parcel.productName ?? '—';
         const names = (plantings[farmIndex]?.data ?? [])
           .filter((planting) => planting.parcelId === parcel.id)
-          .map((planting) => planting.varietyName ?? varietyNames.get(planting.varietyId) ?? '');
+          // The label the row shows: a system sort by its key (FF-b-4, gate G-6).
+          .map((planting) =>
+            varietyChipName(
+              {
+                name: planting.varietyName ?? varietyNames.get(planting.varietyId) ?? '',
+                systemKey: planting.varietySystemKey,
+              },
+              t,
+            ),
+          );
         const varieties = names.length
           ? [...new Set(names)].join(' · ')
           : t('plantings.list.noPlanting');

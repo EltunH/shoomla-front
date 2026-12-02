@@ -103,8 +103,9 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
     // The note only with text; an edit that empties a stored note clears it (BR-71).
     const noteText = note.trim();
     const noteField = noteText ? { note: noteText } : row?.note ? { note: null } : {};
-    // The same for the person: picked, or `null` when an edit takes a stored link away.
-    const personField = employeeId ? { employeeId } : row?.employee ? { employeeId: null } : {};
+    // The person only when changed: picked, or `null` when an edit takes a stored link away (BR-71 absent = unchanged).
+    const personField =
+      employeeId === (row?.employee?.id ?? '') ? {} : { employeeId: employeeId || null };
     // `farmRoles` only when the farms' roles differ; `role` is then the first farm's (AN-312). A created role goes out as
     // its base `role` + `customRoleId` (`roleFields`, backend `cdf4568`).
     const fields = allFarms

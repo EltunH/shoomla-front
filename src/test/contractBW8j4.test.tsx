@@ -968,6 +968,23 @@ describe('BW8j4 voids and the date fix', () => {
     expect(await screen.findByText(t('finance.voidExpense.shipmentClosed'))).toBeVisible();
   });
 
+  // FF gate G-3 (owner Q628 a / Q630 a): a sale whose tara moved since is refused (409 STOCK_INSUFFICIENT on
+  // `taraLines`); the toast says to fix the tara return first, not to retry.
+  test('FF G-3: a sale void refused for its tara says so', async () => {
+    const view = await openTab('income', () => screen.findByText(t('finance.income.summaryTitle')));
+    server.use(
+      http.post(
+        `${v1}/finance/events/:id/cancel`,
+        () =>
+          refuse(409, 'STOCK_INSUFFICIENT', { details: { field: 'taraLines', moveId: 'TA-001' } }),
+        { once: true },
+      ),
+    );
+    await voidRow(view, 'GS-001', 'income');
+    expect(await screen.findByText(t('finance.voidExpense.taraMoved'))).toBeVisible();
+    expect(screen.queryByText(t('common.errors.generic'))).toBeNull();
+  });
+
   test('J4-20', async () => {
     const writes = bodiesOf('POST', /\/v1\/finance\/events$/);
     const view = await expenseDrawer();

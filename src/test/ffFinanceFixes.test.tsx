@@ -1,6 +1,6 @@
 // FINAL-2026-12 «Frontend fixes before handoff», finance items FF-f-1 .. FF-f-4, FF-g-1 .. FF-g-6
 // (docs/inventory/drafts/ff-frontend-fixes.md part 2).
-import { cleanup, screen, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { partyDuesSchema } from '@/features/finance/schemas';
@@ -87,8 +87,9 @@ describe('FF-f-4 «Bu gün» party dues are registry parties only (owner Q596 b)
 });
 
 describe('FF-g-5 a lot remainder Ziyan row has its own journal source', () => {
-  test('closing LT-001 writes a `LOT_REMAINDER` row: the journal lists it by its text, with no ×', async () => {
+  test('closing LT-001 writes a `LOT_REMAINDER` row: listed by its text with its time and the × (gate G-1)', async () => {
     const journals = answersOf(/\/v1\/finance\/damage-journal$/);
+    const cancels = bodiesOf('POST', /\/v1\/finance\/damage-entries\/[^/]+\/cancel$/);
     signInAs('sahib@shoomla.az');
     const lots = renderApp(`${MODULE_PATHS.finance}?tab=storage-lots`);
     await lots.user.click(
@@ -104,18 +105,33 @@ describe('FF-g-5 a lot remainder Ziyan row has its own journal source', () => {
     cleanup();
 
     signInAs('sahib@shoomla.az');
-    renderApp(`${MODULE_PATHS.finance}?tab=write-offs`);
+    const { user } = renderApp(`${MODULE_PATHS.finance}?tab=write-offs`);
     const object = await screen.findByText(/^Lot qalığı — LT-001 /);
     expect(object).toBeVisible();
-    expect(
-      screen.queryByRole('button', {
-        name: t('finance.writeOffs.deleteOf', { object: object.textContent }),
-      }),
-    ).toBeNull();
     const rows = (await journals.at(-1)) as { data: { source: string; reason: string | null }[] };
     expect(
       rows.data.filter((row) => row.reason === 'Lot yekunlaşdı — satılmamış qalıq'),
     ).toMatchObject([{ source: 'LOT_REMAINDER' }]);
+    // P:12448 `when`, P:13734 `timeStr`: the row's «HH:MM» under its date.
+    const row = within(object.parentElement?.parentElement as HTMLElement);
+    expect(row.getByText(/^\d{2}:\d{2}$/)).toBeVisible();
+    // P:13730-13733 `isTree:false`, P:13760 `canDel`, P:2045-2046: the × and the cancel any record by hand takes.
+    await user.click(
+      row.getByRole('button', {
+        name: t('finance.writeOffs.deleteOf', { object: object.textContent }),
+      }),
+    );
+    const dialog = within(
+      await screen.findByRole('dialog', { name: t('finance.writeOffs.deleteTitle') }),
+    );
+    await user.type(
+      dialog.getByRole('textbox', { name: t('finance.writeOffs.cancelReason') }),
+      'səhv bağlanıb',
+    );
+    await user.click(dialog.getByRole('button', { name: t('finance.writeOffs.delete') }));
+    expect(await screen.findByText(t('finance.writeOffs.deleted'))).toBeVisible();
+    expect(await cancels()).toEqual([{ farmId: 'f1', reason: 'səhv bağlanıb' }]);
+    await waitFor(() => expect(screen.queryByText(/^Lot qalığı — LT-001 /)).toBeNull());
   });
 });
 

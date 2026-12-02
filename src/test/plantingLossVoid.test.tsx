@@ -193,3 +193,18 @@ test('S4 RB-22: the void «Ləğv et» greys with a spinner while it runs; one D
   expect(await screen.findByText(v('done'))).toBeInTheDocument();
   expect(deletes).toHaveLength(1);
 });
+
+// FF gate G-2: the mock (FF-c-4, BR-42) takes a reason of 5 .. 200; the field stops at 200, so a long one still voids.
+test('FF G-2: a pasted 250-character reason stops at 200 and the void goes through', async () => {
+  const deletes = recordRequests('DELETE', '/losses/');
+  const rendered = await openHistory();
+  const dialog = await openVoid(rendered);
+  const field = reason(dialog) as HTMLInputElement;
+  await rendered.user.click(field);
+  await rendered.user.paste('a'.repeat(250));
+  expect(field.maxLength).toBe(200);
+  expect(field.value).toHaveLength(200);
+  await rendered.user.click(submit(dialog));
+  expect(await screen.findByText(v('done'))).toBeInTheDocument();
+  expect(deletes).toHaveLength(1);
+});
