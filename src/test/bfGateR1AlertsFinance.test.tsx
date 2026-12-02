@@ -380,6 +380,17 @@ describe('G-9: the bell count follows a solved cause', () => {
     expect(client.getQueryState(key)?.isInvalidated).toBe(true);
   });
 
+  test('gate BF G-22: the logout (an «auth» mutation) does not re-read the alerts with the ended session', async () => {
+    const client = createQueryClient();
+    const key = ['alerts', 'summary', { farmId: 'f1', belowNormDays: null, seen: false }];
+    client.setQueryData(key, { total: 41 });
+    await client
+      .getMutationCache()
+      .build(client, { mutationKey: ['auth', 'logout'], mutationFn: () => Promise.resolve() })
+      .execute(undefined);
+    expect(client.getQueryState(key)?.isInvalidated).toBe(false);
+  });
+
   test('booking the oldest pending salary month drops its row and `/alerts/summary` total by one', async () => {
     const pending = await get<{ month: string }[]>('/finance/salaries/pending?farmId=f1&limit=100');
     const month = pending[0]!.month;

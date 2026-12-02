@@ -212,6 +212,33 @@ describe('G-17: PHI, re-entry and wash windows from the completed sprays (P:1468
   });
 });
 
+describe('gate BF G-23: an archived kvartal keeps its field and lease signals, not «cərgə sortsuz» (vault 3.13 #15, #22)', () => {
+  test('a spray on a kvartal archived later still raises its four windows', async () => {
+    spray(today());
+    db.parcels.find((item) => item.id === 'f1k3')!.status = 'ARCHIVED';
+    expect(of(await alerts(), ...WINDOWS).map((row) => row.parcelId)).toEqual([
+      'f1k3',
+      'f1k3',
+      'f1k3',
+      'f1k3',
+    ]);
+  });
+
+  test('an archived kvartal keeps its lease row and drops its «cərgə sortsuz» row', async () => {
+    const lease = of(await alerts('f2'), 'lease_expired', 'lease_expiring')[0]!;
+    expect(lease).toBeDefined();
+    const rows = Object.keys(unplanted(await alerts('f2')));
+    expect(rows.length).toBeGreaterThan(0);
+    const parcels = new Set([lease.parcelId as string, rows[0]!]);
+    for (const parcel of db.parcels.filter((item) => parcels.has(item.id))) {
+      parcel.status = 'ARCHIVED';
+    }
+    const after = await alerts('f2');
+    expect(of(after, lease.code).map((row) => row.parcelId)).toContain(lease.parcelId);
+    expect(unplanted(after)[rows[0]!]).toBeUndefined();
+  });
+});
+
 describe('G-18: a dose row only while the work’s season is open (P:14677-14678)', () => {
   test('closing the f1 Alma season drops Sİ-019 «doza kənarı» and the summary count', async () => {
     const dose = async () => of(await alerts(), 'dose_deviation').map((row) => row.docNo);

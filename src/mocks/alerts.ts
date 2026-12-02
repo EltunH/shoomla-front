@@ -476,10 +476,13 @@ function stockAlerts(farmId: string): MockAlert[] {
     );
 }
 
-/** Leases past their end (RED) or within the farm's warning days (P:14751-14757, AN-272). */
+/**
+ * Leases past their end (RED) or within the farm's warning days (P:14751-14757, AN-272); an archived kvartal keeps its
+ * lease (vault 3.13 #22, gate BF G-23).
+ */
 function leaseAlerts(farmId: string): MockAlert[] {
   return db.parcels
-    .filter((parcel) => parcel.farmId === farmId && parcel.status === 'ACTIVE')
+    .filter((parcel) => parcel.farmId === farmId)
     .flatMap((parcel) => {
       const card = tenureCard(parcel.id);
       if (card.banner === null) return [];
@@ -564,12 +567,13 @@ const WAITS: [AlertCode, Parameters<typeof latestWait>[1]][] = [
 /**
  * Per kvartal and kind, the latest wait of its completed / partial sprays still running after today (P:14680-14698;
  * no wash wait on drip / canal water, P:14694). `phi_sold` has no row: it names the sales a LATE spray found already
- * taken from a harvest (`soldSales`, vault 3.06 W4-6), and the mock flags a harvest only at its own «Tamamla».
+ * taken from a harvest (`soldSales`, vault 3.06 W4-6), and the mock flags a harvest only at its own «Tamamla». An
+ * archived kvartal keeps its field signals (vault 3.13 #22, gate BF G-23); only «cərgə sortsuz» is ACTIVE only (#15).
  */
 function sprayAlerts(farmId: string): MockAlert[] {
   const today = dayOf();
   return db.parcels
-    .filter((parcel) => parcel.farmId === farmId && parcel.status === 'ACTIVE')
+    .filter((parcel) => parcel.farmId === farmId)
     .flatMap((parcel) =>
       WAITS.flatMap(([code, daysOf]) => {
         if (code === 'wash_window' && parcel.irrigation && NO_WASH.has(parcel.irrigation)) {

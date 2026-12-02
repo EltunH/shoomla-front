@@ -20,10 +20,14 @@ export function createQueryClient() {
   };
   const client: QueryClient = new QueryClient({
     queryCache: new QueryCache({ onError }),
-    // A solved cause drops its alert at once, as the prototype derives them on render (P:14765, BF gate G-9).
+    // A solved cause drops its alert at once, as the prototype derives them on render (P:14765, BF gate G-9). Not after
+    // an «auth» mutation: the logout would re-read with the ended session before it clears the cache (BF gate G-22).
     mutationCache: new MutationCache({
       onError,
-      onSuccess: () => void client.invalidateQueries({ queryKey: queryRoots.alerts }),
+      onSuccess: (_data, _variables, _context, mutation) => {
+        if (mutation.options.mutationKey?.[0] === queryRoots.auth[0]) return;
+        void client.invalidateQueries({ queryKey: queryRoots.alerts });
+      },
     }),
     defaultOptions: {
       queries: { retry: shouldRetry, staleTime: STALE_MS, refetchOnWindowFocus: false },
