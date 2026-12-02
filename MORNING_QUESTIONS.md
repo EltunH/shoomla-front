@@ -4038,3 +4038,19 @@ Handoff.md:203`); Q572 a maliyyə qeydləri və səbəbləri üçün 200 seçib 
 - Tövsiyəm: a (tara qaydası mənfi qalığa heç yerdə icazə vermir; b səssiz yarımçıq geri alma yaradır) [Ehtimal].
   Default: a. Built: a.
 - Cavab:
+
+## BX4 backend sənədinin ikinci oxusu — 2026-12-02
+
+### Q631 - Təchizatçısız nisyə tara alışının borcu harada durur və necə ödənir
+
+- Kontekst: Q593 a (default) ilə «Təchizatçı» nisyədə də istəyə bağlıdır (backend sənədi OD-e-1, BR-77). Mock belə
+  alışı yazır: Sərmayə hadisəsi `payment: OWED`, `partyId` null (`src/mocks/handlers/tara.ts:1550-1559`). Bu borc heç
+  bir tərəfin balansına düşmür və heç bir ödəniş yolu onu ödəyə bilmir: `POST /v1/payments` və onun önbaxışı canlı tərəf
+  və ya işçi kateqoriyası istəyir (`src/mocks/handlers/finance.ts:879-892` `payeeOf`). Adi xərc yazısı isə tərəfsiz
+  nisyəni rədd edir (`src/mocks/handlers/finance.ts:1934`). Backend bu gün tara alışında nisyəyə təchizatçı tələb edir
+  (`api/openapi.json:13264` «credit names its supplier»). Sənəd bu müddətdə qurulanı yazır (c).
+- a) borc yalnız hadisənin üzərində qalır («veriləcək»); sonra hadisəyə təchizatçı yazılanda adi təchizatçı borcu olur
+  və adi ödənişlə bağlanır (backend hadisəyə `partyId` yazmaq yolu verir); b) tərəfsiz borc ödəniş qəbzində hadisənin
+  özü göstərilərək ödənir (tərəfsiz ödəniş yolu); c) indiki kimi: hadisə «veriləcək» qalır, onu ödəyən yol yoxdur.
+- Tövsiyəm: a (borc itmir, sonradan sahibinə bağlanır, mövcud ödəniş yolu dəyişmir) [Ehtimal]. Default: a. Built: c.
+- Cavab:
