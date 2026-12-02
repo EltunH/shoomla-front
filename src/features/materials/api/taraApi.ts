@@ -16,6 +16,7 @@ import {
   apiPage,
   apiRequest,
   farmScopeQuery,
+  hiddenMoneySchema,
   isApiError,
   type ApiBody,
   type ApiQuery,
@@ -334,11 +335,11 @@ export const countedOf = (row: TaraMoveRow) =>
  * `GET /v1/tara/receipts/{id}` (pending BR-55): «Tara qəbzi — {docNo}» (P:11590-11609), by the move id: the row plus
  * who wrote it, the value at the type price and the «qaldı» income link.
  */
-const receiptDetailSchema = moveRowSchema.extend({
+export const receiptDetailSchema = moveRowSchema.extend({
   /** |qty| × the type's price, qepik; null without a price or money (a count: the difference). */
-  value: z.number().int().nullable(),
+  value: hiddenMoneySchema,
   /** `qaldi` with a value: its income record, `docNo` null when none was written (satış has none, owner Q453 b). */
-  moneyRecord: z.object({ docNo: z.string().nullable() }).nullable(),
+  moneyRecord: z.object({ docNo: z.string().nullable() }).nullable().default(null),
   who: z.string().nullable(),
 });
 export type TaraReceiptDetail = z.infer<typeof receiptDetailSchema>;

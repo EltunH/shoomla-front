@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { hiddenMoneySchema } from '@/shared/api';
 
 // AN-25 / BR-89 (inferred, mocked in src/mocks/handlers/search.ts): `GET /v1/search?q=` answers at most 8 hits over
 // every farm of the caller's scope, whatever the header farm (owner Q433 c), in the prototype's source order (kvartals,
@@ -65,7 +66,7 @@ export const searchHitSchema = z.discriminatedUnion('kind', [
     categoryName: z.string().nullable(),
     entryKind: z.enum(['INCOME', 'EXPENSE', 'CAPEX', 'CASH']),
     /** Qepik; null without «Pul məbləğlərini görür» on the record's farm (R-63, owner Q488 a). */
-    amount: z.number().int().nullable(),
+    amount: hiddenMoneySchema,
   }),
   z.object({
     kind: z.literal('PARTY'),

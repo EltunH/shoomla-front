@@ -141,7 +141,7 @@ export const parcelFieldRecordSchema = z.object({
   toRow: z.number().int().nullable(),
   location: z.string(),
   /** The full qty × the stored price; null without a price or money. */
-  lossValue: z.number().int().nullable(),
+  lossValue: money.default(null),
 });
 
 /**

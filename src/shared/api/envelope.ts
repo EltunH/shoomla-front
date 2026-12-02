@@ -13,6 +13,12 @@ export const pageMetaSchema = z.object({
 
 export type PageMeta = z.infer<typeof pageMetaSchema>;
 
+/**
+ * Qepik the caller may not read: the backend leaves the key out (FINAL-2026-12 «Money read», item 1), the mock sends
+ * null; both reach the screen as null («—»).
+ */
+export const hiddenMoneySchema = z.number().int().nullable().default(null);
+
 export type Page<T> = {
   items: T[];
   meta: PageMeta;

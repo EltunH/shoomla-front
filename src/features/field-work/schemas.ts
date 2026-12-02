@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { ApiSchemas } from '@/shared/api/contract';
+import { hiddenMoneySchema } from '@/shared/api/envelope';
 import { VALIDATION_KEYS } from '@/shared/i18n';
 import { headsOf } from './format';
 
@@ -187,9 +188,9 @@ export const crewLineSchema = z.object({
   headcount: z.number().int(),
   gender: genderSchema.nullable(),
   /** Qepik per day; null when masked. */
-  rate: z.number().int().nullable(),
+  rate: hiddenMoneySchema,
   /** Headcount × rate of this line, qepik; null when masked (prototype line total P:5205, AN-58). */
-  total: z.number().int().nullable(),
+  total: hiddenMoneySchema,
 });
 
 /** A parcel or the line's rows in the task's unit × 1000 (AN-54). */
@@ -332,7 +333,7 @@ const entryExtras = {
       z.object({
         docNo: z.string(),
         kind: z.enum(['WAGE', 'DRIVER']),
-        amount: z.number().int().nullable(),
+        amount: hiddenMoneySchema,
         party: z.string().nullable(),
         paid: z.boolean(),
         paidByName: z.string().nullable(),
@@ -349,9 +350,9 @@ const entryExtras = {
   driverPay: z
     .object({
       mode: driverPayModeSchema,
-      rate: z.number().int().nullable(),
+      rate: hiddenMoneySchema,
       hoursMilli: z.number().int().nullable(),
-      amount: z.number().int().nullable(),
+      amount: hiddenMoneySchema,
       financeDocNo: z.string().nullable(),
     })
     .nullable()
@@ -392,7 +393,7 @@ const workEntryRowShape = {
   paidByUser: z.boolean(),
   completedAt: z.string().nullable(),
   /** Null only for the Agronomist on the mock (its reads are the BR-14 extra; Q120 a). */
-  wageShare: z.number().int().nullable(),
+  wageShare: hiddenMoneySchema,
   machineId: z.string().nullable(),
   implementId: z.string().nullable(),
   driverId: z.string().nullable(),
@@ -451,14 +452,14 @@ const workerLineSchema = z.object({
   employeeId: z.string().nullable(),
   headcount: z.number().int(),
   gender: genderSchema.nullable(),
-  rate: z.number().int().nullable(),
+  rate: hiddenMoneySchema,
 });
 
 /** openapi `WorkEntryDetailResponseDTO`: the row plus the plan size, the wage total, the crew lines and the lines. */
 const workEntryDetailSchema = z.object({
   ...workEntryRowShape,
   planSize: z.number().int(),
-  wageTotal: z.number().int().nullable(),
+  wageTotal: hiddenMoneySchema,
   workers: z.array(workerLineSchema),
   attendeeIds: z.array(z.string()),
   harvest: z.array(harvestLineSchema),
@@ -699,11 +700,11 @@ export const planPreviewSchema = z.object({
     })
     .nullable()
     .optional(),
-  wageTotal: z.number().int().nullable(),
+  wageTotal: hiddenMoneySchema,
   /** Per parcel line, in request order (largest remainder, S6:73). */
-  shares: z.array(z.number().int()).nullable(),
+  shares: z.array(z.number().int()).nullable().default(null),
   /** Per daily worker line, in request order: headcount × rate (P:5205, AN-58). */
-  lineTotals: z.array(z.number().int()).nullable(),
+  lineTotals: z.array(z.number().int()).nullable().default(null),
   /**
    * Pending lines of the farm already using a picked machine or implement (R-58 warning, never a block; AN-65): per
    * unit the first 3 lines and how many more (P:13978-13981).
@@ -816,9 +817,9 @@ export const completePreviewSchema = z.object({
       payQuantityMilli: z.number().int(),
       /** What the fact pays for (fact or trees), to compare with the per-worker sum. */
       factQuantityMilli: z.number().int(),
-      amount: z.number().int().nullable(),
+      amount: hiddenMoneySchema,
       headcount: z.number().int(),
-      perHead: z.number().int().nullable(),
+      perHead: hiddenMoneySchema,
       /** Rows -> trees for a tree-paid task measured in rows. */
       trees: z
         .object({
@@ -831,7 +832,8 @@ export const completePreviewSchema = z.object({
           rowsOutside: z.boolean(),
         })
         .nullable(),
-      rowAmounts: z.array(z.number().int().nullable()),
+      /** Left out when the money is hidden: read as no row amounts. */
+      rowAmounts: z.array(z.number().int().nullable()).default([]),
       /** The per-worker rows add up to something else than the fact. */
       mismatch: z.boolean(),
       /** Work was done but the pay comes to 0. */
@@ -860,9 +862,9 @@ export const completePreviewSchema = z.object({
   driverPay: z
     .object({
       mode: driverPayModeSchema,
-      rate: z.number().int().nullable(),
+      rate: hiddenMoneySchema,
       hoursMilli: z.number().int().nullable(),
-      amount: z.number().int().nullable(),
+      amount: hiddenMoneySchema,
       dayAlreadyCharged: z.boolean(),
     })
     .nullable(),
