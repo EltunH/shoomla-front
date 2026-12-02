@@ -112,7 +112,7 @@ const balanceRowSchema = z.object({
 }) satisfies z.ZodType<ApiSchemas['TaraBalanceResponseDTO']>;
 export type TaraBalanceRow = z.infer<typeof balanceRowSchema>;
 
-/** One place of the balance block: the rows of one store or party, in the order the backend sent them. */
+/** One place of the balance block: the rows of one store or party (display order: `groupTaraPlaces`). */
 export type TaraPlace = {
   /** The store `f:{farmId}` or the party's id. */
   key: string;
@@ -140,7 +140,7 @@ export type TaraPlace = {
 };
 
 /**
- * The flat rows grouped by place in the order sent (a display grouping, cmp M7; no figure is added up). The store of a
+ * The flat rows grouped by place (a display grouping, cmp M7; no figure is shown that the backend did not send). The store of a
  * `farmId=all` answer names its farm by the BR-05 extra, else the asked farm; units by the type's unit short.
  */
 export function groupTaraPlaces(
@@ -177,8 +177,29 @@ export function groupTaraPlaces(
     });
     places.set(key, place);
   }
-  return [...places.values()];
+  // Display order (P:11536-11538, P:11550; gate BG5 G-23): the stores as sent, then the parties by their total, largest
+  // first (the backend's `placeTotalMilli`; without it the sent quantities order them, never shown); items by quantity.
+  const orderOf = (place: TaraPlace) =>
+    place.totalMilli ?? place.items.reduce((sum, item) => sum + item.qtyMilli, 0);
+  return [...places.values()]
+    .map((place) => ({ ...place, items: place.items.toSorted((a, b) => b.qtyMilli - a.qtyMilli) }))
+    .toSorted((a, b) =>
+      a.kind !== b.kind
+        ? a.kind === 'FARM'
+          ? -1
+          : 1
+        : a.kind === 'PARTY'
+          ? orderOf(b) - orderOf(a)
+          : 0,
+    );
 }
+
+/** «harada nə qədər» order (P:11497-11498): the stores first, then by quantity, largest first. */
+export const byPlaceQty = (rows: TaraBalanceRow[]) =>
+  rows.toSorted(
+    (a, b) =>
+      Number(a.partyId !== null) - Number(b.partyId !== null) || b.balanceMilli - a.balanceMilli,
+  );
 
 /**
  * `GET /v1/tara/transfers?farmId` (pending BR-55): «Bağlararası köçürmə» (P:11469-11479) — the net per farm pair and

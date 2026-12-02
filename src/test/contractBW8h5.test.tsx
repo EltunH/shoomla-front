@@ -166,16 +166,16 @@ const stubMoves = (rows: MoveDto[]) =>
   server.use(http.get(`${v1}/tara-moves`, ({ request }) => paged(rows, request)));
 
 describe('H5-1 .. H5-5: «Balans — kimdə nə var»', () => {
-  test('H5-1: GET /v1/tara/balances?farmId=f1 (every page); the places in the order sent, the store first', async () => {
+  test('H5-1: GET /v1/tara/balances?farmId=f1 (every page); the store first, the parties by total (BG5 G-23)', async () => {
     const reads = recordRequests('GET', /\/v1\/tara\/balances$/);
     await openTara();
     expect(await placeTexts()).toEqual([
       expect.stringMatching(/^Quba Bağıbağ684 ədəd · 3 növ$/),
-      expect.stringMatching(/^Aaf Meyvə MMCtərəf20 gündür kənarda5 ədəd · 1 növ$/),
       expect.stringMatching(
         /^Bakı Marketləri ASCtərəf\d+ gündür kənarda · açıq depozit 90 ₼35 ədəd · 1 növ$/,
       ),
       expect.stringMatching(/^Fermer Kooperativitərəf\d+ gündür kənarda8 ədəd · 1 növ$/),
+      expect.stringMatching(/^Aaf Meyvə MMCtərəf20 gündür kənarda5 ədəd · 1 növ$/),
     ]);
     expect(queryOf(reads[0]!)).toEqual({ farmId: 'f1', page: '1', limit: '100' });
   });
@@ -239,13 +239,13 @@ describe('H5-1 .. H5-5: «Balans — kimdə nə var»', () => {
     expect(screen.queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
   });
 
-  test('H5-2 .. H5-4: bare DTO rows: grouped as sent, the place total «—», no age, amber or deposit', async () => {
+  test('H5-2 .. H5-4: bare DTO rows: the parties by their sent quantity, the place total «—», no age, amber or deposit', async () => {
     bareBalances();
     const { user } = await openTara();
     expect(await placeTexts()).toEqual([
       'Quba Bağıbağ— ədəd · 2 növ',
-      'Aaf Meyvə MMCtərəf— ədəd · 1 növ',
       'Bakı Marketləri ASCtərəf— ədəd · 1 növ',
+      'Aaf Meyvə MMCtərəf— ədəd · 1 növ',
     ]);
     const block = await balance();
     for (const button of block.getAllByRole('button', { name: /tərəf/ }))

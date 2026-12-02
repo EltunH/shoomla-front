@@ -48,10 +48,10 @@ test('I-1 .. I-3, I-7 .. I-9: the block, its sums, rows in order with tags, ages
   expect(plain(card.getByText(/^Bizdə /).textContent)).toBe('Bizdə 684 · Kənarda 48 — 3 tərəfdə');
   await card.findAllByRole('listitem');
   const list = await placeRows();
-  // BW8h5: the places in the backend's order (by type name, the store first, then the parties by name; H5-1).
+  // The stores first, then the parties by their total, largest first (P:11536-11538, gate BG5 G-23; the backend sends
+  // the parties by name).
   expect(list.map(text)).toEqual([
     expect.stringMatching(/^Quba Bağıbağ.*684 ədəd · 3 növ$/),
-    expect.stringMatching(/^Aaf Meyvə MMCtərəf20 gündür kənarda5 ədəd · 1 növ$/),
     expect.stringMatching(
       new RegExp(
         `^Bakı Marketləri ASCtərəf${daysSince('2026-08-05')} gündür kənarda · açıq depozit 90 ₼35 ədəd · 1 növ$`,
@@ -62,10 +62,11 @@ test('I-1 .. I-3, I-7 .. I-9: the block, its sums, rows in order with tags, ages
         `^Fermer Kooperativitərəf${daysSince('2026-08-12')} gündür kənarda8 ədəd · 1 növ$`,
       ),
     ),
+    expect.stringMatching(/^Aaf Meyvə MMCtərəf20 gündür kənarda5 ədəd · 1 növ$/),
   ]);
   // Over 30 days: the warn background; 20 days: none (P:11567).
-  expect(within(list[2]!).getByRole('button')).toHaveClass('bg-warning-faint');
-  expect(within(list[1]!).getByRole('button')).not.toHaveClass('bg-warning-faint');
+  expect(within(list[1]!).getByRole('button')).toHaveClass('bg-warning-faint');
+  expect(within(list[3]!).getByRole('button')).not.toHaveClass('bg-warning-faint');
 });
 
 test('I-4 .. I-6: the type filter and the place search narrow the rows, not the sums', async () => {
@@ -153,6 +154,48 @@ test('I-14: a type row opens «harada nə qədər»; a type at zero shows the ow
     'cəmi 0 əd · 1 yer — Quba Bağı-nın tarası',
   );
   expect(zero.getAllByRole('listitem').map(text)).toEqual(['Quba Bağıbağ0 əd']);
+});
+
+// Gate BG5 G-23: the place detail items and the «harada» rows by quantity, the stores first (P:11550, P:11497-11498).
+test('F-23: the place detail lists its types by quantity; «harada» the store first, then the places by quantity', async () => {
+  const url = `${env.apiBaseUrl}/v1/tara/balances`;
+  const row = (partyId: string | null, partyName: string | null, typeId: string, qty: number) => ({
+    typeId,
+    typeName: typeId === 'tt-f1-box' ? 'Plastik yeşik' : 'Bim',
+    unitId: 'unit-piece',
+    partyId,
+    partyName,
+    balanceMilli: qty * 1000,
+  });
+  server.use(
+    http.get(url, ({ request }) => {
+      const typeId = new URL(request.url).searchParams.get('typeId');
+      const rows = typeId
+        ? [row(null, null, typeId, 2), row('p-a', 'Aaf', typeId, 5), row('p-b', 'Bakı', typeId, 35)]
+        : [
+            row(null, null, 'tt-f1-bim', 1),
+            row(null, null, 'tt-f1-box', 40),
+            row('p-a', 'Aaf', 'tt-f1-bim', 5),
+          ];
+      return HttpResponse.json({
+        data: rows,
+        meta: { page: 1, limit: 100, total: rows.length, totalCapped: false },
+      });
+    }),
+  );
+  const { user } = await openTara();
+  await user.click(await (await balance()).findByRole('button', { name: /^Quba Bağı/ }));
+  const detail = within(await screen.findByRole('dialog', { name: /Quba Bağı/ }));
+  expect(detail.getAllByRole('listitem').map(text)).toEqual(['Plastik yeşik40 əd', 'Bim1 əd']);
+  await user.click(detail.getByRole('button', { name: 'Bağla' }));
+  const types = within(screen.getByRole('heading', { name: /^Tara növləri/ }).closest('section')!);
+  await user.click(await types.findByRole('button', { name: /^Plastik yeşik/ }));
+  const where = within(
+    await screen.findByRole('dialog', { name: 'Plastik yeşik — harada nə qədər' }),
+  );
+  expect(
+    where.getAllByRole('listitem').map((item) => text(item).replace(/tərəf.*?(\d+ əd)$/, '$1')),
+  ).toEqual(['Quba Bağıbağ2 əd', 'Bakı35 əd', 'Aaf5 əd']);
 });
 
 test('I-16: «Bütün bağlar» names the owning farms and the «harada» sum reads «bütün bağlar»', async () => {

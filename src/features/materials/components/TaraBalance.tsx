@@ -7,6 +7,7 @@ import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { Button, ErrorState, ListSkeleton, Modal } from '@/shared/ui';
 import {
+  byPlaceQty,
   groupTaraPlaces,
   useTaraBalancesQuery,
   useTaraPlacesQuery,
@@ -405,7 +406,8 @@ export function TaraBalanceBlock({
 }
 
 /**
- * «{type} — harada nə qədər» (P:3534-3557, Modals map §1): the balance rows of the type as sent (`typeId`); the total is
+ * «{type} — harada nə qədər» (P:3534-3557, Modals map §1): the balance rows of the type (`typeId`), the stores first,
+ * then by quantity (P:11497-11498, gate BG5 G-23); the total is
  * the type row's (BR-55), «—» without it.
  */
 export function TaraTypePlacesDialog({
@@ -431,19 +433,22 @@ export function TaraTypePlacesDialog({
     !!farmRows.data?.some((row) => row.partyId === null) &&
     !read.data?.some((row) => row.partyId === null);
   const rows: TaraBalanceRow[] | undefined =
-    read.data && storeAtZero
-      ? [
-          {
-            typeId: type.id,
-            typeName: type.name,
-            unitId: type.unitId,
-            partyId: null,
-            partyName: null,
-            balanceMilli: 0,
-          },
-          ...read.data,
-        ]
-      : read.data;
+    read.data &&
+    byPlaceQty(
+      storeAtZero
+        ? [
+            {
+              typeId: type.id,
+              typeName: type.name,
+              unitId: type.unitId,
+              partyId: null,
+              partyName: null,
+              balanceMilli: 0,
+            },
+            ...read.data,
+          ]
+        : read.data,
+    );
   return (
     <Modal
       open
