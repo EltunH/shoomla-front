@@ -139,7 +139,8 @@ export function WriteOffDetailDialog({ row, onClose }: { row: WriteOffRow; onClo
       t('finance.writeOffs.detail.source'),
       row.fromParcelName
         ? t('finance.writeOffs.sources.FIELD', { parcel: row.fromParcelName })
-        : t(`finance.writeOffs.sources.${row.source}`),
+        : // A lot remainder reads as the prototype's «Əl qeydi» line (P:13797: no tree, count or stock move).
+          t(`finance.writeOffs.sources.${row.source === 'LOT_REMAINDER' ? 'MANUAL' : row.source}`),
     ],
   ];
   return (

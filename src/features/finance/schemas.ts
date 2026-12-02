@@ -162,7 +162,11 @@ export const manualWriteOffCategorySchema = writeOffCategorySchema.exclude([
   'STOCKTAKE',
 ]);
 
-/** Where a Ziyan row lives (openapi `DamageSource`); with `id` the row's key. */
+/**
+ * Where a Ziyan row lives (openapi `DamageSource`); with `id` the row's key. Pending BR-59 (FF-g-5): `LOT_REMAINDER`, the
+ * row a lot's closing writes for its unsold remainder (R-42).
+ */
+type PendingDamageSource = ApiSchemas['DamageSource'] | 'LOT_REMAINDER';
 export const damageSourceSchema = z.enum([
   'TREE_LOSS',
   'DISPOSAL',
@@ -171,7 +175,9 @@ export const damageSourceSchema = z.enum([
   'SEASON_NO_HARVEST',
   'TARA_LOSS',
   'TARA_COUNT',
-]) satisfies z.ZodType<ApiSchemas['DamageSource']>;
+  'LOT_REMAINDER',
+]) satisfies z.ZodType<PendingDamageSource>;
+type WithPendingSource<T> = Omit<T, 'source'> & { source: PendingDamageSource };
 
 /** `GET /v1/finance/damage-journal` row: ids only, no names and no farm (AN-192); the screen names them (D-j3). */
 export const damageJournalRowSchema = z.object({
@@ -200,7 +206,7 @@ export const damageJournalRowSchema = z.object({
   lossReasonId: z.string().nullable(),
   lossReasonSystemKey: z.string().nullable(),
   taraTypeId: z.string().nullable(),
-}) satisfies z.ZodType<ApiSchemas['DamageJournalRowResponseDTO']>;
+}) satisfies z.ZodType<WithPendingSource<ApiSchemas['DamageJournalRowResponseDTO']>>;
 
 /** `GET /v1/finance/damage-journal/summary`: one row per category × source (the chips, owner Q569 a). */
 export const damageSummarySchema = z.object({
@@ -210,7 +216,7 @@ export const damageSummarySchema = z.object({
   valuedCount: z.number().int(),
   valueTotal: z.number().int(),
   trees: z.number().int(),
-}) satisfies z.ZodType<ApiSchemas['DamageJournalSummaryResponseDTO']>;
+}) satisfies z.ZodType<WithPendingSource<ApiSchemas['DamageJournalSummaryResponseDTO']>>;
 
 /**
  * `GET /v1/parcels/{id}/field-materials` (AN-87 field state read, inferred): the kvartal's material «sahədə», one row per

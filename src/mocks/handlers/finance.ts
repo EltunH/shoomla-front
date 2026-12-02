@@ -1084,7 +1084,8 @@ function interFarmPairs() {
   }
   return pairs.sort((x, y) => y.amount - x.amount);
 }
-type DamageSource = ApiSchemas['DamageSource'];
+/** openapi `DamageSource` and the pending BR-59 `LOT_REMAINDER` (FF-g-5). */
+type DamageSource = ApiSchemas['DamageSource'] | 'LOT_REMAINDER';
 type DamageCategory = ApiSchemas['DamageJournalCategory'];
 /**
  * (mock) One Ziyan row with the texts the export file writes (AN-115) and the ids `GET /v1/finance/damage-journal`
@@ -1239,7 +1240,10 @@ function writeOffRows(farmIds: string[]): DamageRow[] {
             ? `${item.fieldMaterial} — ${blockText(item.parcelId)}`
             : `${named ?? item.description}${item.parcelId ? ` — ${blockText(item.parcelId)}` : ''}`,
         description: named && item.description !== named ? item.description : null,
-        wireDescription: source === 'MANUAL' ? item.description : (item.fieldMaterial ?? null),
+        wireDescription:
+          source === 'MANUAL' || source === 'LOT_REMAINDER'
+            ? item.description
+            : (item.fieldMaterial ?? null),
         reason: item.reason,
         wireReason: item.reason,
         createdByName: item.createdByName,
@@ -1267,7 +1271,9 @@ function writeOffRows(farmIds: string[]): DamageRow[] {
 }
 
 /** openapi `DamageJournalRowResponseDTO`: ids only, no names and no farm (AN-192). */
-const damageRowDto = (row: DamageRow): ApiSchemas['DamageJournalRowResponseDTO'] => ({
+const damageRowDto = (
+  row: DamageRow,
+): Omit<ApiSchemas['DamageJournalRowResponseDTO'], 'source'> & { source: DamageSource } => ({
   source: row.source,
   category: row.category,
   id: row.id,
@@ -7264,7 +7270,10 @@ export const financeHandlers = [
     const rows = filterWriteOffs(writeOffRows(scoped.map((farm) => farm.id)), window).map(
       damageRowDto,
     );
-    const groups = new Map<string, ApiSchemas['DamageJournalSummaryResponseDTO']>();
+    const groups = new Map<
+      string,
+      Omit<ApiSchemas['DamageJournalSummaryResponseDTO'], 'source'> & { source: DamageSource }
+    >();
     for (const row of rows) {
       const key = `${row.category}|${row.source}`;
       const group = groups.get(key) ?? {
@@ -7521,6 +7530,8 @@ export const financeHandlers = [
           reason: 'Lot yekunlaşdı — satılmamış qalıq',
           materialId: null,
           machineId: null,
+          // Pending BR-59 (FF-g-5): its own journal source, so no × (only the reopen removes it).
+          source: 'LOT_REMAINDER',
           lotId: lot.id,
           createdByName: user?.name ?? null,
           createdAt: now,

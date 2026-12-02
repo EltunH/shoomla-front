@@ -1,6 +1,6 @@
 // FINAL-2026-12 «Frontend fixes before handoff», finance items FF-f-1 .. FF-f-4, FF-g-1 .. FF-g-6
 // (docs/inventory/drafts/ff-frontend-fixes.md part 2).
-import { screen, within } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
 import { partyDuesSchema } from '@/features/finance/schemas';
@@ -27,6 +27,19 @@ function bodiesOf(method: string, pathEnd: RegExp) {
     server.events.removeListener('request:start', on);
   });
   return () => Promise.all(seen);
+}
+/** The JSON answers of every GET to a path ending so, from now to the end of the test. */
+function answersOf(pathEnd: RegExp) {
+  const seen: Promise<unknown>[] = [];
+  const on = ({ request, response }: { request: Request; response: Response }) => {
+    if (request.method === 'GET' && pathEnd.test(new URL(request.url).pathname))
+      seen.push(response.clone().json());
+  };
+  server.events.on('response:mocked', on);
+  onTestFinished(() => {
+    server.events.removeListener('response:mocked', on);
+  });
+  return seen;
 }
 
 describe('FF-f-2 the Ziyan value write names its row by source and id', () => {
@@ -70,6 +83,39 @@ describe('FF-f-4 «Bu gün» party dues are registry parties only (owner Q596 b)
       expect(partyDuesSchema.safeParse(due(type)).success).toBe(true);
     for (const type of ['WORKER', 'EMPLOYEE'])
       expect(partyDuesSchema.safeParse(due(type)).success).toBe(false);
+  });
+});
+
+describe('FF-g-5 a lot remainder Ziyan row has its own journal source', () => {
+  test('closing LT-001 writes a `LOT_REMAINDER` row: the journal lists it by its text, with no ×', async () => {
+    const journals = answersOf(/\/v1\/finance\/damage-journal$/);
+    signInAs('sahib@shoomla.az');
+    const lots = renderApp(`${MODULE_PATHS.finance}?tab=storage-lots`);
+    await lots.user.click(
+      await screen.findByRole('button', { name: t('finance.lots.openOf', { docNo: 'LT-001' }) }),
+    );
+    const card = within(await screen.findByRole('dialog', { name: /^LT-001 · / }));
+    await lots.user.click(await card.findByRole('button', { name: t('finance.lots.close') }));
+    const ask = within(await screen.findByRole('dialog', { name: t('finance.lots.closeTitle') }));
+    await lots.user.click(ask.getByRole('button', { name: t('finance.lots.close') }));
+    expect(
+      await screen.findByText(t('finance.lots.closedLeft', { docNo: 'LT-001' })),
+    ).toBeVisible();
+    cleanup();
+
+    signInAs('sahib@shoomla.az');
+    renderApp(`${MODULE_PATHS.finance}?tab=write-offs`);
+    const object = await screen.findByText(/^Lot qalığı — LT-001 /);
+    expect(object).toBeVisible();
+    expect(
+      screen.queryByRole('button', {
+        name: t('finance.writeOffs.deleteOf', { object: object.textContent }),
+      }),
+    ).toBeNull();
+    const rows = (await journals.at(-1)) as { data: { source: string; reason: string | null }[] };
+    expect(
+      rows.data.filter((row) => row.reason === 'Lot yekunlaşdı — satılmamış qalıq'),
+    ).toMatchObject([{ source: 'LOT_REMAINDER' }]);
   });
 });
 

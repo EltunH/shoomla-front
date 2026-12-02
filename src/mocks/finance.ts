@@ -122,8 +122,11 @@ export type ManualWriteOff = {
   machineId: string | null;
   /** The unit of a record by hand by id (openapi `unitId`, BW8j8); older rows keep only the text. */
   unitId?: string | null;
-  /** A tara move's row (Anbar › Tara): its journal source and type (openapi `TARA_LOSS`, `TARA_COUNT`). */
-  source?: 'TARA_LOSS' | 'TARA_COUNT';
+  /**
+   * A tara move's row (Anbar › Tara): its journal source and type (openapi `TARA_LOSS`, `TARA_COUNT`); a lot's closing
+   * remainder `LOT_REMAINDER` (pending BR-59, FF-g-5).
+   */
+  source?: 'TARA_LOSS' | 'TARA_COUNT' | 'LOT_REMAINDER';
   taraTypeId?: string;
   /** The lot whose closing wrote this remainder row (R-42, P:12278); its reopening removes it. */
   lotId?: string;
