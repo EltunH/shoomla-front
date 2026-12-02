@@ -34,6 +34,7 @@ export function ExpenseDetailDialog({
 }) {
   const { t } = useTranslation();
   const detail = useExpenseDetailQuery(row.id, row.farmId);
+  const { canWrite: canFixDate } = useFinancePermissions();
   const data = detail.data;
   const title = data ?? row;
 
@@ -42,8 +43,8 @@ export function ExpenseDetailDialog({
       open
       onOpenChange={(open) => !open && onClose()}
       width="record"
-      // Five or more children in the prototype card: 880px from 960px up.
-      grows
+      // Five or more children in the prototype card (title, lines, buttons + two blocks): 880px from 960px up.
+      grows={data !== undefined && blockCount(data, canFixDate) >= 2}
       variant="list"
       icon={
         <span className="flex size-[34px] flex-none items-center justify-center rounded-control bg-caution-tint">
@@ -70,11 +71,28 @@ export function ExpenseDetailDialog({
   );
 }
 
+const isDebtOf = (data: ExpenseDetail) =>
+  data.state === 'OWED' || data.state === 'PARTIAL' || data.state === 'SETTLED';
+
+/**
+ * The blocks `DetailBody` shows under the lines (P:3454-3510): the date fix box or the no-edit note, the crew, the load
+ * card, the payments, the FIFO note. The prototype card widens with five children (P:59), so with two of them (BG6 G-1:
+ * salary MS-111 700×523, wage MS-021 880).
+ */
+const blockCount = (data: ExpenseDetail, canFixDate: boolean) =>
+  [
+    data.dateFix ? canFixDate : true,
+    data.workers.length > 0,
+    data.isShipment,
+    data.payments.length > 0 || Boolean(data.generalPaid),
+    isDebtOf(data),
+  ].filter(Boolean).length;
+
 function DetailBody({ data }: { data: ExpenseDetail }) {
   const { t } = useTranslation();
   // «Bütün bağlar» is view only (Q372 a, OQ-2 c): the hook turns the write off there.
   const { canWrite: canFixDate } = useFinancePermissions();
-  const isDebt = data.state === 'OWED' || data.state === 'PARTIAL' || data.state === 'SETTLED';
+  const isDebt = isDebtOf(data);
   const isPaid = data.state === 'PAID';
   const lines: [string, ReactNode][] = [
     [t('finance.expenseDetail.party'), data.partyName ?? '—'],

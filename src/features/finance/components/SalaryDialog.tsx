@@ -273,6 +273,8 @@ export function SalaryDialog({
       // P:4050: no outside click, no Escape.
       dismissible={false}
       width="list"
+      // More than five children in the prototype card: 880px from 960px up (P:4050 + P:59; live 880×765, BG6 G-35).
+      grows
       title={title || t('finance.salary.titleFallback')}
       headerAction={
         <input

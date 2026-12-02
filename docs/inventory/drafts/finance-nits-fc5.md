@@ -14,7 +14,7 @@ Maps: `wiki/prototype/Finance Income Logic.md` (margin card), `Finance Salary Lo
 Logic.md` §5 (`:103-104`), `Finance Ziyan Dialogs Logic.md:79`, `Finance Ziyan Logic.md` §8 (`:178-179`). Prototype
 lines re-read 2026-11-19 (two map lines are off by one against the file: salary info is P:4058, map says P:4059; the
 early text is P:17027, map says P:17026).
-Gate: docs/inventory/gates/finance-fc.md
+Gate: docs/inventory/gates/bg6-finance.md
 
 ## Live runs (2026-11-19)
 
@@ -56,24 +56,25 @@ new FC5 prototype script (every row is a fixed text, a fixed colour or a width t
 
 ## Behaviour table (tests red first)
 
-| row  | input / action                                        | prototype / owner result               | P:line            |
-| ---- | ----------------------------------------------------- | -------------------------------------- | ----------------- |
-| B-1  | margin −892 286,50                                    | red (OQ-4 a)                           | P:1453, OQ-4 a    |
-| B-2  | margin 0                                              | green                                  | P:1453            |
-| B-3  | margin 1 665,39                                       | green                                  | P:1453, A-1       |
-| B-4  | margin missing (no maya)                              | the app's existing «—» / uncosted note | `IncomeCards.tsx` |
-| B-5  | salary dialog «ⓘ necə işləyir» open                   | the full five-clause text              | P:4058            |
-| B-6  | salary month = this month, a row ticked               | «Noyabr 2026 hələ bitməyib — …»        | P:17027           |
-| B-7  | salary month = a past month                           | no early box                           | P:17027           |
-| B-8  | salary month = a future month                         | early box with that month's name       | P:17027           |
-| B-9  | void movement with reason «Səhv yazılıb»              | «LƏĞV EDİLİB — Səhv yazılıb»           | P:9391            |
-| B-10 | void movement with no reason                          | «LƏĞV EDİLİB»                          | P:9391            |
-| B-11 | Maya line detail at 1280 / 960 / 959 / 390            | 880 / 880 / 520 cap / 350              | P:59, P:38        |
-| B-12 | Ziyan category Məhsul / Digər                         | journal-only note                      | P:16918           |
-| B-13 | Ziyan category Material / Texnika / İnfrastruktur     | no journal-only note                   | P:16918           |
-| B-14 | Ziyan tab header                                      | «İxrac», «Yeni»                        | P:16758           |
-| B-15 | Ziyan header «Yeni» for Baxış                         | hidden (write only)                    | P:16791           |
-| B-16 | Məsrəf / Sərmayə status filters, Sərmayə empty search | per Q376 / Q377 / Q378                 | P:9136, P:10947   |
+| row  | input / action                                            | prototype / owner result                         | P:line            |
+| ---- | --------------------------------------------------------- | ------------------------------------------------ | ----------------- |
+| B-1  | margin −892 286,50                                        | red (OQ-4 a)                                     | P:1453, OQ-4 a    |
+| B-2  | margin 0                                                  | green                                            | P:1453            |
+| B-3  | margin 1 665,39                                           | green                                            | P:1453, A-1       |
+| B-4  | margin missing (no maya)                                  | the app's existing «—» / uncosted note           | `IncomeCards.tsx` |
+| B-5  | salary dialog «ⓘ necə işləyir» open                       | the full five-clause text                        | P:4058            |
+| B-6  | salary month = this month, a row ticked                   | «Noyabr 2026 hələ bitməyib — …»                  | P:17027           |
+| B-7  | salary month = a past month                               | no early box                                     | P:17027           |
+| B-8  | salary month = a future month                             | early box with that month's name                 | P:17027           |
+| B-9  | void movement with reason «Səhv yazılıb»                  | «LƏĞV EDİLİB — Səhv yazılıb»                     | P:9391            |
+| B-10 | void movement with no reason                              | «LƏĞV EDİLİB»                                    | P:9391            |
+| B-11 | Maya line detail at 1280 / 960 / 959 / 390                | 880 / 880 / 520 cap / 350                        | P:59, P:38        |
+| B-12 | Ziyan category Məhsul / Digər                             | journal-only note                                | P:16918           |
+| B-13 | Ziyan category Material / Texnika / İnfrastruktur         | no journal-only note                             | P:16918           |
+| B-14 | Ziyan tab header                                          | «İxrac», «Yeni»                                  | P:16758           |
+| B-15 | Ziyan header «Yeni» for Baxış                             | hidden (write only)                              | P:16791           |
+| B-16 | Məsrəf / Sərmayə status filters, Sərmayə empty search     | per Q376 / Q377 / Q378                           | P:9136, P:10947   |
+| B-17 | «Maaş hesabla» modal at 1280 / 960 / 959 / 390 (BG6 G-35) | 880 / 880 / 640 / full width (gate live 880×765) | P:4050, P:59      |
 
 ## Open questions (in `docs/questions/finance-fc.md`)
 
