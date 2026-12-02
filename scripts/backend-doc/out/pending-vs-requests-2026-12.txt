@@ -1,0 +1,417 @@
+# Pending items of src/mocks/contractDrift.ts: 152
+# by kind: route 92, body 37, query 22, required 1, limit 0
+# by BR: (no BR) 4, BR-06 2, BR-07 2, BR-08 22, BR-09 3, BR-10 3, BR-11 2, BR-12 1, BR-25 12, BR-29 1, BR-30 5, BR-33 3, BR-34 1, BR-35 1, BR-36 1, BR-37 1, BR-39 11, BR-41 8, BR-49 1, BR-50 6, BR-51 1, BR-53 1, BR-55 4, BR-56 1, BR-57 2, BR-58 1, BR-59 8, BR-60 3, BR-61 1, BR-62 4, BR-62a 1, BR-63 8, BR-64 7, BR-65 2, BR-66 2, BR-67 2, BR-68 1, BR-71 2, BR-73 1, BR-77 2, BR-78 2, BR-81 7, BR-83 1, BR-89 1
+
+required GET /v1/finance/income-summary [seasonId]  BR-64
+         openapi: operation at openapi.json:20007, key seasonId required
+query    GET /v1/finance/maya/categories [q]  BR-64
+         openapi: operation at openapi.json:19391, key q undeclared
+query    GET /v1/finance/maya/categories [type]  BR-64
+         openapi: operation at openapi.json:19391, key type undeclared
+query    GET /v1/finance/maya/explain [categoryId]  BR-64
+         openapi: operation at openapi.json:19526, key categoryId undeclared
+query    GET /v1/finance/maya/explain [q]  BR-64
+         openapi: operation at openapi.json:19526, key q undeclared
+query    GET /v1/finance/maya/explain [type]  BR-64
+         openapi: operation at openapi.json:19526, key type undeclared
+route    GET /v1/finance/maya/overview  BR-64
+         openapi: absent (as expected)
+route    GET /v1/search  BR-89
+         openapi: absent (as expected)
+route    GET /v1/task-types/{id}/delete-impact  BR-25
+         openapi: absent (as expected)
+query    GET /v1/finance/damage-journal [q]  BR-66
+         openapi: operation at openapi.json:15170, key q undeclared
+route    POST /v1/finance/write-offs  BR-41
+         openapi: absent (as expected)
+route    POST /v1/finance/write-offs/preview  BR-08
+         openapi: absent (as expected)
+route    PUT /v1/finance/write-offs/{id}/value  BR-66
+         openapi: absent (as expected)
+route    POST /v1/finance/maya/forecast/preview  BR-08
+         openapi: absent (as expected)
+route    PUT /v1/task-types/{id}/norm  BR-29
+         openapi: absent (as expected)
+route    GET /v1/worker-categories/{id}/delete-impact  BR-25
+         openapi: absent (as expected)
+route    GET /v1/units/{id}/delete-impact  BR-25
+         openapi: absent (as expected)
+route    GET /v1/units/{id}/usage  BR-25 BR-30
+         openapi: absent (as expected)
+route    DELETE /v1/product-categories/{id}  BR-33
+         openapi: absent (as expected)
+route    GET /v1/loss-reasons/{id}/delete-impact  BR-25
+         openapi: absent (as expected)
+route    GET /v1/product-categories/{id}/delete-impact  BR-25 BR-33
+         openapi: absent (as expected)
+route    GET /v1/products/{id}/delete-impact  BR-25
+         openapi: absent (as expected)
+route    GET /v1/products/{id}/usage  BR-30
+         openapi: absent (as expected)
+route    PATCH /v1/product-categories/{id}  BR-33
+         openapi: absent (as expected)
+route    GET /v1/fin-categories/{id}/delete-impact  BR-25
+         openapi: absent (as expected)
+route    GET /v1/fin-categories/{id}/usage  BR-30
+         openapi: absent (as expected)
+route    GET /v1/varieties/{id}/delete-impact  BR-25
+         openapi: absent (as expected)
+route    GET /v1/varieties/{id}/usage  BR-30
+         openapi: absent (as expected)
+route    PUT /v1/varieties/{id}/color  BR-34
+         openapi: absent (as expected)
+route    GET /v1/materials/catalog/{id}/delete-impact  BR-25
+         openapi: absent (as expected)
+route    POST /v1/materials/catalog/preview  BR-08
+         openapi: absent (as expected)
+query    GET /v1/parties/export [type]  BR-09
+         openapi: operation absent from openapi
+route    GET /v1/parties/{id}/delete-impact  BR-25
+         openapi: absent (as expected)
+route    GET /v1/parties/{id}/summary  BR-30
+         openapi: absent (as expected)
+route    GET /v1/employees/{id}/delete-impact  BR-25
+         openapi: absent (as expected)
+route    POST /v1/farm-settings/lock-date/preview  BR-08
+         openapi: absent (as expected)
+body     PATCH /v1/farm-settings [terminologyL2]  BR-06
+         openapi: operation at openapi.json:7420, key terminologyL2 undeclared
+body     PATCH /v1/farm-settings [terminologyL3]  BR-06
+         openapi: operation at openapi.json:7420, key terminologyL3 undeclared
+body     PATCH /v1/farm-settings [defaultStartPoint]  BR-07
+         openapi: operation at openapi.json:7420, key defaultStartPoint undeclared
+body     PATCH /v1/farm-settings [defaultRowSpacingCm]  BR-07
+         openapi: operation at openapi.json:7420, key defaultRowSpacingCm undeclared
+body     PATCH /v1/farm-settings [taraWarnDays]  (no BR)
+         openapi: operation at openapi.json:7420, key taraWarnDays undeclared
+body     PATCH /v1/farm-settings [lotWarnDays]  (no BR)
+         openapi: operation at openapi.json:7420, key lotWarnDays undeclared
+body     PATCH /v1/farm-settings [belowNormWindowDays]  (no BR)
+         openapi: operation at openapi.json:7420, key belowNormWindowDays undeclared
+query    GET /v1/roles [farmId]  BR-10
+         openapi: operation at openapi.json:25721, key farmId undeclared
+query    GET /v1/irrigation/journal [q]  BR-81
+         openapi: operation at openapi.json:27882, key q undeclared
+query    GET /v1/irrigation/journal/summary [q]  BR-81
+         openapi: operation at openapi.json:28070, key q undeclared
+query    GET /v1/irrigation/plans [q]  BR-81
+         openapi: operation at openapi.json:28459, key q undeclared
+body     POST /v1/lakes [sources]  BR-81
+         openapi: operation at openapi.json:1040, key sources undeclared
+body     PATCH /v1/lakes/{id} [sources]  BR-81
+         openapi: operation at openapi.json:1287, key sources undeclared
+body     POST /v1/lakes [parcelIds]  BR-81
+         openapi: operation at openapi.json:1040, key parcelIds undeclared
+body     PATCH /v1/lakes/{id} [parcelIds]  BR-81
+         openapi: operation at openapi.json:1287, key parcelIds undeclared
+route    PUT /v1/roles/{id}/modules/{id}  BR-10
+         openapi: absent (as expected)
+route    PUT /v1/roles/{id}/modules/{id}/toggles/{id}  BR-10
+         openapi: absent (as expected)
+route    POST /v1/roles/copy  BR-12
+         openapi: absent (as expected)
+body     POST /v1/users [farmRoles]  BR-11
+         openapi: operation at openapi.json:24243, key farmRoles undeclared
+body     PATCH /v1/users/{id} [farmRoles]  BR-11
+         openapi: operation at openapi.json:24865, key farmRoles undeclared
+body     POST /v1/users [note]  BR-71
+         openapi: operation at openapi.json:24243, key note undeclared
+body     PATCH /v1/users/{id} [note]  BR-71
+         openapi: operation at openapi.json:24865, key note undeclared
+query    GET /v1/parcels/variety-finder [variety]  BR-39
+         openapi: operation absent from openapi
+route    GET /v1/parcels/{id}/row-list  BR-39
+         openapi: absent (as expected)
+route    GET /v1/parcels/{id}/rows/{id}  BR-39
+         openapi: absent (as expected)
+route    GET /v1/parcels/{id}/timeline  BR-39
+         openapi: absent (as expected)
+route    GET /v1/parcels/{id}/field-materials  BR-41
+         openapi: absent (as expected)
+route    GET /v1/parcels/{id}/field-records  BR-41
+         openapi: absent (as expected)
+route    GET /v1/parcels/{id}/rows/{id}/materials  BR-41
+         openapi: absent (as expected)
+route    GET /v1/parcels/{id}/links  BR-35
+         openapi: absent (as expected)
+route    POST /v1/parcels/preview  BR-08
+         openapi: absent (as expected)
+body     PATCH /v1/parcels/{id} [archiveReason]  BR-37
+         openapi: operation at openapi.json:1853, key archiveReason undeclared
+route    POST /v1/parcels/{id}/trellis  BR-41
+         openapi: absent (as expected)
+query    GET /v1/plantings/parcel-summary [limit]  BR-39
+         openapi: operation absent from openapi
+query    GET /v1/plantings/parcel-summary [page]  BR-39
+         openapi: operation absent from openapi
+route    GET /v1/plantings/{id}/seasons  BR-39
+         openapi: absent (as expected)
+route    GET /v1/plantings/{id}/delete-check  BR-36
+         openapi: absent (as expected)
+route    POST /v1/plantings/preview  BR-08
+         openapi: absent (as expected)
+route    GET /v1/plantings/{id}/losses/{id}/replant-check  BR-39
+         openapi: absent (as expected)
+route    GET /v1/plantings/{id}/row-trees  BR-39
+         openapi: absent (as expected)
+route    PUT /v1/farms/{id}/varieties/{id}/harvest-window  BR-39
+         openapi: absent (as expected)
+route    GET /v1/seasons/{id}/close-checks  BR-08
+         openapi: absent (as expected)
+route    GET /v1/seasons/{id}/status  BR-39
+         openapi: absent (as expected)
+route    POST /v1/work-entries/preview  BR-08
+         openapi: absent (as expected)
+route    POST /v1/work-entries/{id}/complete-preview  BR-08
+         openapi: absent (as expected)
+body     POST /v1/work-entries/{id}/complete [agronomyReason]  (no BR)
+         openapi: operation at openapi.json:29849, key agronomyReason undeclared
+route    POST /v1/imports/work-entries  BR-49
+         openapi: absent (as expected)
+route    GET /v1/materials/field  BR-41
+         openapi: absent (as expected)
+route    GET /v1/materials/stock-summary  BR-56
+         openapi: absent (as expected)
+route    POST /v1/materials/field/{id}/return  BR-41
+         openapi: absent (as expected)
+route    POST /v1/materials/field/{id}/write-off  BR-41
+         openapi: absent (as expected)
+body     POST /v1/purchases [advance]  BR-73
+         openapi: operation at openapi.json:11059, key advance undeclared
+route    POST /v1/purchases/preview  BR-08
+         openapi: absent (as expected)
+route    POST /v1/stocktakes/preview  BR-08
+         openapi: absent (as expected)
+route    POST /v1/stock-transfers  BR-57
+         openapi: absent (as expected)
+route    POST /v1/stock-transfers/preview  BR-08 BR-57
+         openapi: absent (as expected)
+route    POST /v1/tara/types/preview  BR-08
+         openapi: absent (as expected)
+query    GET /v1/tara-moves [q]  BR-55
+         openapi: operation at openapi.json:13096, key q undeclared
+route    GET /v1/tara/receipts/{id}  BR-55
+         openapi: absent (as expected)
+route    GET /v1/tara/summary  BR-55
+         openapi: absent (as expected)
+route    GET /v1/tara/transfers  BR-55
+         openapi: absent (as expected)
+route    POST /v1/tara/counts/preview  BR-08
+         openapi: absent (as expected)
+route    POST /v1/tara/receipts  BR-51
+         openapi: absent (as expected)
+route    POST /v1/tara/receipts/preview  BR-08
+         openapi: absent (as expected)
+body     POST /v1/tara-moves/ships [depositQepik]  BR-50
+         openapi: operation at openapi.json:13383, key depositQepik undeclared
+body     POST /v1/tara-moves/ships [depositPersonId]  BR-50
+         openapi: operation at openapi.json:13383, key depositPersonId undeclared
+body     POST /v1/tara-moves/sales [depositQepik]  BR-50
+         openapi: operation at openapi.json:13625, key depositQepik undeclared
+body     POST /v1/tara-moves/sales [depositPersonId]  BR-50
+         openapi: operation at openapi.json:13625, key depositPersonId undeclared
+body     POST /v1/tara-moves/returns [depositQepik]  BR-50
+         openapi: operation at openapi.json:13504, key depositQepik undeclared
+body     POST /v1/tara-moves/returns [depositPersonId]  BR-50
+         openapi: operation at openapi.json:13504, key depositPersonId undeclared
+body     POST /v1/tara-moves/returns [toFarmId]  BR-83
+         openapi: operation at openapi.json:13504, key toFarmId undeclared
+body     POST /v1/tara-moves/purchases [totalQepik]  BR-77
+         openapi: operation at openapi.json:13262, key totalQepik undeclared
+body     POST /v1/tara-moves/purchases [noMoneyRecord]  BR-77
+         openapi: operation at openapi.json:13262, key noMoneyRecord undeclared
+query    GET /v1/accounts/cashbook [kind]  BR-63
+         openapi: operation at openapi.json:16450, key kind undeclared
+route    GET /v1/accounts/cashbook/summary  BR-63
+         openapi: absent (as expected)
+route    GET /v1/balances/today  BR-62
+         openapi: absent (as expected)
+route    GET /v1/balances/wages/categories  BR-78
+         openapi: absent (as expected)
+route    GET /v1/exports  BR-09
+         openapi: absent (as expected)
+route    GET /v1/exports/preview  BR-09
+         openapi: absent (as expected)
+route    GET /v1/finance/capex-summary  BR-62
+         openapi: absent (as expected)
+query    GET /v1/finance/events [channel]  BR-63
+         openapi: operation at openapi.json:15835, key channel undeclared
+query    GET /v1/finance/events [group]  BR-63
+         openapi: operation at openapi.json:15835, key group undeclared
+query    GET /v1/finance/events [order]  BR-63
+         openapi: operation at openapi.json:15835, key order undeclared
+query    GET /v1/finance/events [q]  BR-63
+         openapi: operation at openapi.json:15835, key q undeclared
+query    GET /v1/finance/events [sort]  BR-63
+         openapi: operation at openapi.json:15835, key sort undeclared
+query    GET /v1/finance/events [state]  BR-63
+         openapi: operation at openapi.json:15835, key state undeclared
+route    GET /v1/finance/shipments  BR-61
+         openapi: absent (as expected)
+route    GET /v1/finance/storage-lots  BR-59
+         openapi: absent (as expected)
+route    GET /v1/finance/storage-lots/options  BR-59
+         openapi: absent (as expected)
+route    GET /v1/finance/storage-lots/{id}  BR-59
+         openapi: absent (as expected)
+route    GET /v1/finance/summary  BR-62
+         openapi: absent (as expected)
+route    GET /v1/finance/other-income  BR-65
+         openapi: absent (as expected)
+route    GET /v1/inter-farm  BR-62
+         openapi: absent (as expected)
+route    PATCH /v1/finance/events/{id}/business-date  BR-58
+         openapi: absent (as expected)
+route    POST /v1/cash-counts/preview  BR-08
+         openapi: absent (as expected)
+route    POST /v1/cash-counts/{id}/void  BR-68
+         openapi: absent (as expected)
+body     POST /v1/cash-operations [debt]  BR-62a
+         openapi: operation at openapi.json:14385, key debt undeclared
+route    POST /v1/cash-operations/preview  BR-08
+         openapi: absent (as expected)
+body     POST /v1/finance/events [lotIds]  BR-60
+         openapi: operation at openapi.json:15835, key lotIds undeclared
+body     POST /v1/finance/events [objectGroup]  BR-60
+         openapi: operation at openapi.json:15835, key objectGroup undeclared
+body     POST /v1/finance/events [shipmentIds]  BR-60
+         openapi: operation at openapi.json:15835, key shipmentIds undeclared
+route    POST /v1/finance/events/preview  BR-08
+         openapi: absent (as expected)
+body     POST /v1/finance/lots [location]  BR-59
+         openapi: operation at openapi.json:18882, key location undeclared
+body     POST /v1/finance/lots [warnDays]  BR-59
+         openapi: operation at openapi.json:18882, key warnDays undeclared
+route    POST /v1/finance/other-income  BR-65
+         openapi: absent (as expected)
+route    POST /v1/finance/salaries/preview  BR-08
+         openapi: absent (as expected)
+body     POST /v1/finance/sales [advance]  BR-67
+         openapi: operation at openapi.json:18287, key advance undeclared
+body     POST /v1/finance/sales [shipReminderDays]  BR-67
+         openapi: operation at openapi.json:18287, key shipReminderDays undeclared
+body     POST /v1/finance/sales [taraLines]  BR-53
+         openapi: operation at openapi.json:18287, key taraLines undeclared
+route    POST /v1/finance/sales/preview  BR-08
+         openapi: absent (as expected)
+route    POST /v1/finance/storage-lots  BR-59
+         openapi: absent (as expected)
+route    POST /v1/finance/storage-lots/preview  BR-08
+         openapi: absent (as expected)
+route    POST /v1/finance/storage-lots/{id}/close  BR-59
+         openapi: absent (as expected)
+route    POST /v1/finance/storage-lots/{id}/reopen  BR-59
+         openapi: absent (as expected)
+route    POST /v1/payments/preview  BR-08
+         openapi: absent (as expected)
+body     POST /v1/payments/wages [categoryId]  BR-78
+         openapi: operation at openapi.json:16897, key categoryId undeclared
+
+# Stale entries (backend already has them): 0
+# Mocked routes absent from openapi and not in contractDrift: 4
+  GET /v1/balances/summary                                     src/mocks/handlers/finance.ts
+  GET /v1/farms/rollup                                         src/mocks/handlers/land.ts
+  GET /v1/parcels/groups                                       src/mocks/handlers/land.ts
+  GET /v1/plantings/kpis                                       src/mocks/handlers/plantings.ts
+# Mocked routes with a code-built segment, not checked: 0
+
+# Coverage of docs/backend/REQUESTS-2026-12.md (contractDrift entries + mocked routes above): 57 / 156
+  not covered: GET /v1/finance/maya/categories [q]
+  not covered: GET /v1/finance/maya/categories [type]
+  not covered: GET /v1/task-types/{id}/delete-impact
+  not covered: POST /v1/finance/write-offs/preview
+  not covered: POST /v1/finance/maya/forecast/preview
+  not covered: GET /v1/worker-categories/{id}/delete-impact
+  not covered: GET /v1/units/{id}/delete-impact
+  not covered: GET /v1/varieties/{id}/delete-impact
+  not covered: GET /v1/materials/catalog/{id}/delete-impact
+  not covered: POST /v1/materials/catalog/preview
+  not covered: GET /v1/parties/export [type]
+  not covered: GET /v1/parties/{id}/delete-impact
+  not covered: GET /v1/parties/{id}/summary
+  not covered: GET /v1/employees/{id}/delete-impact
+  not covered: POST /v1/farm-settings/lock-date/preview
+  not covered: PATCH /v1/farm-settings [terminologyL2]
+  not covered: PATCH /v1/farm-settings [terminologyL3]
+  not covered: PATCH /v1/farm-settings [defaultStartPoint]
+  not covered: PATCH /v1/farm-settings [defaultRowSpacingCm]
+  not covered: PATCH /v1/farm-settings [taraWarnDays]
+  not covered: PATCH /v1/farm-settings [lotWarnDays]
+  not covered: PATCH /v1/farm-settings [belowNormWindowDays]
+  not covered: GET /v1/irrigation/journal/summary [q]
+  not covered: POST /v1/lakes [sources]
+  not covered: PATCH /v1/lakes/{id} [sources]
+  not covered: POST /v1/lakes [parcelIds]
+  not covered: PATCH /v1/lakes/{id} [parcelIds]
+  not covered: PUT /v1/roles/{id}/modules/{id}
+  not covered: PUT /v1/roles/{id}/modules/{id}/toggles/{id}
+  not covered: POST /v1/users [farmRoles]
+  not covered: PATCH /v1/users/{id} [farmRoles]
+  not covered: POST /v1/users [note]
+  not covered: PATCH /v1/users/{id} [note]
+  not covered: GET /v1/parcels/variety-finder [variety]
+  not covered: GET /v1/parcels/{id}/row-list
+  not covered: GET /v1/parcels/{id}/rows/{id}
+  not covered: GET /v1/parcels/{id}/timeline
+  not covered: GET /v1/parcels/{id}/field-materials
+  not covered: GET /v1/parcels/{id}/field-records
+  not covered: GET /v1/parcels/{id}/rows/{id}/materials
+  not covered: POST /v1/parcels/preview
+  not covered: PATCH /v1/parcels/{id} [archiveReason]
+  not covered: POST /v1/parcels/{id}/trellis
+  not covered: GET /v1/plantings/parcel-summary [limit]
+  not covered: GET /v1/plantings/parcel-summary [page]
+  not covered: GET /v1/plantings/{id}/seasons
+  not covered: POST /v1/plantings/preview
+  not covered: PUT /v1/farms/{id}/varieties/{id}/harvest-window
+  not covered: GET /v1/seasons/{id}/close-checks
+  not covered: GET /v1/seasons/{id}/status
+  not covered: POST /v1/work-entries/preview
+  not covered: POST /v1/work-entries/{id}/complete-preview
+  not covered: POST /v1/work-entries/{id}/complete [agronomyReason]
+  not covered: GET /v1/materials/field
+  not covered: GET /v1/materials/stock-summary
+  not covered: POST /v1/materials/field/{id}/return
+  not covered: POST /v1/materials/field/{id}/write-off
+  not covered: POST /v1/purchases [advance]
+  not covered: POST /v1/purchases/preview
+  not covered: POST /v1/stocktakes/preview
+  not covered: POST /v1/stock-transfers/preview
+  not covered: POST /v1/tara/types/preview
+  not covered: GET /v1/tara-moves [q]
+  not covered: GET /v1/tara/receipts/{id}
+  not covered: GET /v1/tara/transfers
+  not covered: POST /v1/tara/counts/preview
+  not covered: POST /v1/tara/receipts
+  not covered: POST /v1/tara/receipts/preview
+  not covered: POST /v1/tara-moves/sales [depositQepik]
+  not covered: POST /v1/tara-moves/sales [depositPersonId]
+  not covered: POST /v1/tara-moves/returns [depositQepik]
+  not covered: POST /v1/tara-moves/returns [depositPersonId]
+  not covered: POST /v1/tara-moves/purchases [totalQepik]
+  not covered: POST /v1/tara-moves/purchases [noMoneyRecord]
+  not covered: GET /v1/finance/storage-lots/options
+  not covered: GET /v1/finance/storage-lots/{id}
+  not covered: POST /v1/cash-counts/preview
+  not covered: POST /v1/cash-operations [debt]
+  not covered: POST /v1/cash-operations/preview
+  not covered: POST /v1/finance/events [lotIds]
+  not covered: POST /v1/finance/events [objectGroup]
+  not covered: POST /v1/finance/events [shipmentIds]
+  not covered: POST /v1/finance/events/preview
+  not covered: POST /v1/finance/other-income
+  not covered: POST /v1/finance/salaries/preview
+  not covered: POST /v1/finance/sales [advance]
+  not covered: POST /v1/finance/sales [shipReminderDays]
+  not covered: POST /v1/finance/sales [taraLines]
+  not covered: POST /v1/finance/sales/preview
+  not covered: POST /v1/finance/storage-lots
+  not covered: POST /v1/finance/storage-lots/preview
+  not covered: POST /v1/finance/storage-lots/{id}/close
+  not covered: POST /v1/finance/storage-lots/{id}/reopen
+  not covered: POST /v1/payments/preview
+  not covered: POST /v1/payments/wages [categoryId]
+  not covered: GET /v1/balances/summary
+  not covered: GET /v1/farms/rollup
+  not covered: GET /v1/parcels/groups
+  not covered: GET /v1/plantings/kpis
