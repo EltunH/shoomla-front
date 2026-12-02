@@ -3898,6 +3898,7 @@ suallardır, orada qeyd əlavə olunub); qalan on OD aşağıdadır.
 - Tövsiyəm: b (Q120 a-nın səbəbi pul oxuması idi, Q488 a ilə onu düymə idarə edir; Sahib düyməni açıb rəqəmi
   görməməsi çaşdırır) [Ehtimal]. Default: b (boş «Cavab:» Tövsiyəmi qəbul edir). Built: a (`fieldWork.ts:498`);
   b frontend düzəlişlərində (FF2) qurulur.
+- Built: b (cbb4971c, FF2 2026-12-02): Aqronomun günəmuzd rəqəmləri onun pul düyməsinə bağlıdır.
 - Cavab:
 
 ### Q621 - Tətbiqi ingiliscə işlədən istifadəçinin ixrac faylının dili
@@ -3924,6 +3925,7 @@ suallardır, orada qeyd əlavə olunub); qalan on OD aşağıdadır.
   c) backend öz qaydası ilə bağlayır (məs. eyni e-poçt), ekran yoxdur.
 - Tövsiyəm: a (hesabı yaradan Sahib adamı özü seçir, heç nə təxmin olunmur; c e-poçtu olmayan işçini bağlamır)
   [Ehtimal]. Default: a. Built: heç biri (yalnız oxuma; bağı yazan ekran yoxdur).
+- Built: a (49827884, FF2 2026-12-02): istifadəçi formasında «İşçi» seçimi, `employeeId` göndərilir (BR-71).
 - Cavab:
 
 ### Q623 - Tərəfin qeydi və ünvanı nə qədər uzun ola bilər
@@ -4007,6 +4009,7 @@ Handoff.md:203`); Q572 a maliyyə qeydləri və səbəbləri üçün 200 seçib 
   qəbzlə düzəldilir.
 - Tövsiyəm: a (Q453 b / Q564 b «bir sənəd»; ləğv olunmuş satışın tarası müştəridə qalsa qalıq yanlış görünür)
   [Ehtimal]. Default: a (qurulan b Q564 b-nin «bir sənəd» qaydası ilə ziddir). Built: b (mock).
+- Built: a (752842ac, FF2 2026-12-02): satışın ləğvi onun TA- hərəkətlərini geri alır; qalıq mənfiyə düşəcəksə 409.
 - Cavab:
 
 ### Q629 - Heç bir qeydi adlandırmayan ödəniş ən köhnə açıq qeyddən əvvəlki tarixlə yazıla bilərmi
