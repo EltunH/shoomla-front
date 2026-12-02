@@ -617,6 +617,21 @@ test('F2-17: a 404 delete check keeps «Sil» disabled with the «tezliklə» hi
   expect(screen.getByRole('dialog', { name: del('title') })).toBeInTheDocument();
 });
 
+// FINAL-2026-12 FF-c-3 (docs/inventory/drafts/ff-frontend-fixes.md FF-c3): only a 404 is «no route yet»; a 422 of the
+// route (a bad `farmId`) is a real refusal and says so.
+test('FF-c-3: a 422 delete check shows its error, not the «tezliklə» hint; «Sil» stays off', async () => {
+  server.use(
+    http.get(`${v1}/plantings/:id/delete-check`, () =>
+      apiError(422, 'VALIDATION', 'farmId must be a UUID'),
+    ),
+  );
+  const { dialog } = await openDelete('f2k2', 'Üzüm · 2-ci parsel', /Bayanşirə/, 'f2');
+  expect(await within(dialog).findByText(t('common.errors.generic'))).toBeInTheDocument();
+  // Grey and blocked (aria-disabled, P:13565), not the «tezliklə» button.
+  expect(confirm(dialog)).toHaveAttribute('aria-disabled', 'true');
+  expect(confirm(dialog).closest('[title]')).toBeNull();
+});
+
 test('F2-18: a confirmed delete sends `?farmId` and the mock answers 200 with the row; the planting goes', async () => {
   const direct = await send('/plantings/e10?farmId=f1', { method: 'DELETE' });
   expect(direct.status).toBe(422); // Cresthaven has work entries: the mock keeps its AN-39 guard (extra).

@@ -6,7 +6,6 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { cn } from '@/shared/lib/cn';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, ComingSoon, Modal, Skeleton, toast } from '@/shared/ui';
-import { isNoRoute } from '../api/plantingsApi';
 import { useDeleteCheckQuery } from '../api/usePlantingQueries';
 import { useDeletePlantingMutation } from '../api/usePlantingMutations';
 import type { Planting } from '../types';
@@ -51,7 +50,8 @@ export function DeletePlantingDialog({
   const lockedUntil = useRef(0);
   const entries = check.data?.workEntries ?? [];
   const isBlocked = !check.isSuccess || entries.length > 0;
-  const noCheck = check.isError && isNoRoute(check.error);
+  // Only a 404 is «no route yet» (Q530 b); a 422 of the route is a real refusal and shows its text (FF-c-3).
+  const noCheck = isApiError(check.error) && check.error.status === 404;
   const writeErrorText = useWriteErrorText();
   const hasSeasons = entries.length === 0 && (check.data?.seasonCount ?? 0) > 0;
   const docs =
