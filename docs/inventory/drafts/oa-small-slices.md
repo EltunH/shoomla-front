@@ -32,7 +32,7 @@ response extra needs no drift entry: `contractGuard.ts` checks request query / b
 | S6-9  | the mock stock row (sahib@ and operator@)                             | the DTO keys + `hasBatches` + `category` (operator: no `valueInStock`)                | Q585 b (mock = the backend to come)               |
 | S6-10 | a line with an unknown category value (not one of the three)          | the stock read fails like any shape error (error state with retry), no silent guess   | `stockRowSchema` enum; BW8h1 H1-2 error state     |
 | S6-11 | baxis@ / muhasib@ / menecer@ «Gübrə-dərman»                           | as the Sahib (they read the catalogue); covered by S6-4 logic, live run checks baxis@ | Q585 b                                            |
-| S6-12 | en, operator@, «Fertiliser-chemical» card label                       | the same rows as az (data does not depend on the UI language)                         | repo rule «data never depends on the UI language» |
+| S6-12 | en, operator@, «Fertilisers & chemicals» card label                   | the same rows as az (data does not depend on the UI language)                         | repo rule «data never depends on the UI language» |
 | S6-13 | phone 390, operator@, the cards                                       | the cards filter the same; no page overflow                                           | live run `oa6-app.mjs`                            |
 | S6-14 | the stock read fails (500)                                            | error state with retry (unchanged, BW8h1 H1-2)                                        | BW8h1 H1-2                                        |
 | S6-15 | aqronom@                                                              | no Materiallar (unchanged, BW8h1 H1-14)                                               | BW8h1 H1-14                                       |
@@ -49,6 +49,16 @@ response extra needs no drift entry: `contractGuard.ts` checks request query / b
 - Live: `scripts/parity/s3-bw/oa6-app.mjs`, `out/oa6-app-{1280,390}.txt`: the Operator's cards list the same rows as
   the Sahib's and the Viewer's (İnventar: Parsinka; Gübrə-dərman: Topaz, Bordo, Karbamid; Ting: Alma tingi), no
   overflow; the only /v1 >= 400 is the Operator's known catalogue 403 (and its console line), unchanged by OA6.
+
+### OA6 - BG5 fix round 1 (gate `docs/inventory/gates/bg5-materials-tara.md` G-4, G-5)
+
+| #     | input / action                     | expected                                                                                   | source                     |
+| ----- | ---------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------- |
+| S6-7b | a stock line with `category: null` | read as no category: the catalogue join decides (Topaz under Gübrə-dərman), no error state | G-5; BR-56 (absent = none) |
+
+Test `oa6StockCategory.test.tsx` «S6-7b (G-5)»: red on `.optional()` (the whole tab an error state), green with
+`.nullish()` (`schemas.ts:84-88`). S6-10 (an unknown value fails the read) is unchanged. G-4: S6-12 names the en label
+«Fertilisers & chemicals».
 
 ## OA9 - the system unit «dəst» (owner Q496 re-decided a, BR-74)
 

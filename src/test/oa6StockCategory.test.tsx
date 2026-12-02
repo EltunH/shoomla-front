@@ -129,6 +129,15 @@ describe('OA6: the cards filter by the stock line category (Q585 b)', () => {
     expect(listed(TOPAZ)).toBe(false);
   });
 
+  // Gate BG5 G-5: a null category is no category (the catalogue decides), not a failed Anbar tab.
+  test('S6-7b (G-5): a line category null reads as none: the catalogue join decides, the tab renders', async () => {
+    serveStock([{ ...stockDto({}), category: null }]);
+    const { user } = await openStock('sahib@shoomla.az');
+    await user.click(card('AGROCHEMICAL'));
+    expect(listed(TOPAZ)).toBe(true);
+    expect(screen.queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
+  });
+
   test('S6-8: no line category and no catalogue: «Hamısı» only', async () => {
     serveStock([stockDto({})]);
     forbidCatalog();
