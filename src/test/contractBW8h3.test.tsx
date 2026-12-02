@@ -583,6 +583,57 @@ describe('H3-10 .. H3-16: the opening stock import', () => {
     expect(saveButton(dialog)).toBeDisabled();
   });
 
+  // Gate BG5 G-11 (bw8h-materials-tara.md §15 F-11): a write refused after a clean dry run (the data changed) lists the
+  // lines it blamed, as the dry run does, and «Yaz» goes grey; a 423 marks every line with the lock text.
+  const refuseWrite = (status: number, error: Record<string, unknown>) =>
+    server.use(
+      http.post(`${v1}/imports/opening-stock`, async ({ request }) => {
+        const body = (await request.clone().json()) as { dryRun: boolean };
+        if (body.dryRun) return undefined;
+        return HttpResponse.json(
+          { error: { message: 'refused', requestId: 'r', ...error } },
+          { status },
+        );
+      }),
+    );
+
+  test('F-11: «Yaz» refused 422 IM-rows shows the blamed line XƏTA, «Yaz — 0 qeyd» grey, the refusal toast', async () => {
+    refuseWrite(422, {
+      code: 'VALIDATION',
+      rule: 'IM-rows',
+      details: { errors: [{ line: 3, column: 'Miqdar', message: 'quantity' }] },
+    });
+    const { dialog, paste, user } = await openImport();
+    paste(`${HEAD}\nParsinka (stolba);10;7;\nAnker;9;1`);
+    await counts(dialog, countsText(2, 0, 0));
+    await waitFor(() => expect(saveButton(dialog)).toBeEnabled());
+    await user.click(saveButton(dialog));
+    expect(await screen.findByText(t('materials.import.writeRefused'))).toBeVisible();
+    await counts(dialog, countsText(1, 0, 1));
+    expect(rows(dialog)).toContain(
+      `3 XƏTA Anker · 9 · 1 — ${t('materials.import.errors.QTY_NOT_POSITIVE')}`,
+    );
+    expect(saveButton(dialog)).toBeDisabled();
+    expect(screen.getByRole('dialog')).toBeVisible();
+  });
+
+  test('F-11: «Yaz» refused 423 marks every line with the lock text and names the locked farm', async () => {
+    refuseWrite(423, {
+      code: 'LOCKED',
+      rule: 'R-52',
+      details: { farmId: 'f1', lockDate: todayIso() },
+    });
+    const { dialog, paste, user } = await openImport();
+    paste(`${HEAD}\nAnker;2`);
+    await counts(dialog, countsText(1, 0, 0));
+    await waitFor(() => expect(saveButton(dialog)).toBeEnabled());
+    await user.click(saveButton(dialog));
+    await counts(dialog, countsText(0, 0, 1));
+    expect(rows(dialog)).toEqual([`2 XƏTA Anker · 2 — ${t('materials.import.errors.LOCKED')}`]);
+    expect(await screen.findByText(/Quba Bağı/)).toBeVisible();
+    expect(saveButton(dialog)).toBeDisabled();
+  });
+
   test('H3-15: «Yaz» sends the same body with dryRun false; the toast counts the answer; the stock re-reads', async () => {
     const posts = bodiesOf('POST', /\/v1\/imports\/opening-stock$/);
     const stockReads = recordRequests('GET', /\/v1\/materials\/stock$/);

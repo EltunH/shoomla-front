@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useWriteErrorText } from '@/features/farm-scope';
 import { fromScaled, MILLI, QEPIK_PER_MANAT } from '@/features/field-work';
 import { isApiError } from '@/shared/api';
 import { ImportModal, toast, type ImportDryRun, type ImportRowInput } from '@/shared/ui';
@@ -34,7 +36,15 @@ function refusalOf(error: unknown, rule: 'IM-rows' | 'IM-format') {
  */
 export function StockImportDialog({ farmId, onClose }: StockImportDialogProps) {
   const { t } = useTranslation();
+  const writeErrorText = useWriteErrorText();
   const write = useImportStockMutation(farmId);
+  // A write refused after a clean dry run (the data changed meanwhile, gate BG5 G-11): the modal reads the dry run again
+  // at once, and for that same file the preview lists the write's own verdict (a ref: the refetch runs before a render).
+  const refusedWrite = useRef<{
+    csv: string;
+    errors: ReturnType<typeof refusalOf>;
+    locked: boolean;
+  } | null>(null);
   // A row with no mapped cell is a blank line to the backend (skipped unread), so it is not sent.
   const filled = (rows: readonly ImportRowInput[]) =>
     rows.filter((row) => STOCK_IMPORT_FIELDS.some((field) => String(row[field] ?? '').trim()));
@@ -64,20 +74,23 @@ export function StockImportDialog({ farmId, onClose }: StockImportDialogProps) {
 
   const dryRun = async (input: ImportRowInput[], signal: AbortSignal) => {
     const rows = filled(input);
-    const answer = await materialsApi
-      .importOpeningStock({ farmId, csv: stockImportCsv(rows), dryRun: true }, signal)
-      .then(
-        (result) => ({ result, errors: null, locked: false }),
-        (error: unknown) => {
-          // Today in the closed period (R-52): every batch would be dated today, so every row is refused.
-          if (isApiError(error) && error.code === 'LOCKED') {
-            return { result: null, errors: null, locked: true };
-          }
-          const errors = refusalOf(error, 'IM-rows');
-          if (!errors) throw error;
-          return { result: null, errors, locked: false };
-        },
-      );
+    const csv = stockImportCsv(rows);
+    const refused = refusedWrite.current?.csv === csv ? refusedWrite.current : null;
+    refusedWrite.current = refused;
+    const answer = refused
+      ? { result: null, errors: refused.errors, locked: refused.locked }
+      : await materialsApi.importOpeningStock({ farmId, csv, dryRun: true }, signal).then(
+          (result) => ({ result, errors: null, locked: false }),
+          (error: unknown) => {
+            // Today in the closed period (R-52): every batch would be dated today, so every row is refused.
+            if (isApiError(error) && error.code === 'LOCKED') {
+              return { result: null, errors: null, locked: true };
+            }
+            const errors = refusalOf(error, 'IM-rows');
+            if (!errors) throw error;
+            return { result: null, errors, locked: false };
+          },
+        );
     // The backend's line N is the sent row N - 2 (the header is line 1).
     const listed = rows.map((row, index) => {
       const line = index + 2;
@@ -138,22 +151,33 @@ export function StockImportDialog({ farmId, onClose }: StockImportDialogProps) {
       failureText={(error) => {
         const format = refusalOf(error, 'IM-format');
         if (format) return t('registry.importFormat', { line: format[0]?.line ?? 1 });
+        // A refused write: its lines are listed in the preview; the lock names its farm as the other dialogs do.
+        if (refusalOf(error, 'IM-rows')) return t('materials.import.writeRefused');
+        if (isApiError(error) && error.code === 'LOCKED') return writeErrorText(error);
         // Over the body limit (400) or the csv's 102 400 characters (422 on `csv`).
         return isApiError(error) &&
           (error.code === 'BAD_REQUEST' || (error.code === 'VALIDATION' && error.field === 'csv'))
           ? t('registry.importTooLarge')
           : null;
       }}
-      save={(rows) =>
-        write.mutateAsync(stockImportCsv(filled(rows))).then((result) =>
-          toast.success(
-            t('materials.import.done', {
-              created: result.created,
-              skipped: result.skipped.length,
-            }),
-          ),
-        )
-      }
+      save={(rows) => {
+        const csv = stockImportCsv(filled(rows));
+        return write.mutateAsync(csv).then(
+          (result) =>
+            toast.success(
+              t('materials.import.done', {
+                created: result.created,
+                skipped: result.skipped.length,
+              }),
+            ),
+          (error: unknown) => {
+            const locked = isApiError(error) && error.code === 'LOCKED';
+            const errors = refusalOf(error, 'IM-rows');
+            if (locked || errors) refusedWrite.current = { csv, errors, locked };
+            throw error;
+          },
+        );
+      }}
       info={t('materials.import.info')}
       onClose={onClose}
     />

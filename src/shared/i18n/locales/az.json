@@ -3197,6 +3197,7 @@
         "REPEATED": "faylda təkrar"
       },
       "done": "İmport: {{created}} yeni, {{skipped}} ötürüldü",
+      "writeRefused": "Heç nə yazılmadı: bu arada məlumat dəyişib — XƏTA sətirlərini düzəldin.",
       "info": "Hər sətir anbara bir partiya kimi düşür (aktiv bağ). Kassa, borc və məsrəf YARANMIR — «Köhnə qeyd» alışı ilə eyni. Material əvvəlcə Reyestr → Materiallar-da olmalıdır. Qiymət boşdursa partiya qiymətsiz qalır (maya üçün sonra «Toplu qiymət ver»). Əvvəl import olunmuş eyni material, miqdar və qiymət ötürülür. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin."
     },
     "purchase": "Alış",
