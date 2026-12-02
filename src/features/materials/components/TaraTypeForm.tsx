@@ -5,6 +5,7 @@ import { useCurrentUser } from '@/features/auth';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { MILLI, toScaled } from '@/features/field-work';
 import {
+  systemFirst,
   unitName,
   unitOption,
   unitsSource,
@@ -28,6 +29,8 @@ import {
 const CONTROL = 'px-3 py-[10px] text-[13.5px]';
 /** «+ Yeni vahid əlavə et…» (`__new`, P:11714). */
 const NEW_UNIT = '__new';
+/** The tara units of the prototype, in its order: ədəd, dəst, kq, litr, metr (P:11714). */
+const TARA_UNIT_KEYS: readonly string[] = ['PIECE', 'SET', 'KILOGRAM', 'LITRE', 'METRE'];
 const QEPIK = 100;
 /** openapi `lifeYears` 1 .. 50. */
 const LIFE_MAX = 50;
@@ -75,8 +78,16 @@ export function TaraTypeForm({ farmId, farmName, type, onClose }: Props) {
   const preview = useTaraTypePreviewQuery({ farmId, typeId: type?.id ?? null, ...typed.debounced });
   const data = preview.data;
   const isFresh = isFreshAnswer(preview, typed.isCurrent);
-  // Active units, system then user; an edited type keeps its own unit (P:11714).
-  const listed = (units.data ?? []).filter((item) => item.active || item.id === type?.unitId);
+  // The five tara units in the prototype's order, then the user's own active units; an edited type keeps its own unit
+  // (P:11714 `['ədəd','dəst','kq','litr','metr', ...regUnitNames]`, gate BG5 G-18).
+  const listed = systemFirst(
+    (units.data ?? []).filter(
+      (item) =>
+        (item.active && (item.systemKey === null || TARA_UNIT_KEYS.includes(item.systemKey))) ||
+        item.id === type?.unitId,
+    ),
+    TARA_UNIT_KEYS,
+  );
   const unit =
     picked ?? listed.find((item) => item.systemKey === 'PIECE')?.id ?? listed[0]?.id ?? '';
   const isNewUnit = unit === NEW_UNIT;

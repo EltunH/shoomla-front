@@ -73,17 +73,13 @@ test('I-1, I-3, I-7, I-12: «Tara növü» opens the empty new form; Escape keep
       .getAllByRole('option')
       .map((o) => o.textContent),
   ).toEqual([
-    // One unit catalogue (Q204 a, 3.10-registry.md:18, :73): the active «Vahidlər» rows by id (BW8h4), system then
-    // user, a system unit by its short (owner Q346 b); «dəst» is the last system unit (OA9, owner Q496 a).
+    // One unit catalogue (Q204 a, 3.10-registry.md:18, :73) by id (BW8h4): the five tara units in the prototype's
+    // order, then the active user units (P:11714, gate BG5 G-18); a system unit by its short (owner Q346 b).
     'əd',
-    'metr',
+    'dəst',
     'kq',
     'L',
-    'cərgə',
-    'ha',
-    't',
-    '₼',
-    'dəst',
+    'metr',
     'test',
     'QA-Qutu',
     'QA-S Ağac',
@@ -259,6 +255,42 @@ test('I-7 (owner Q95 a): a new unit equal to a listed one except for case takes 
   expect(db.units).toHaveLength(units);
   // No opening stock, no receipt.
   expect(db.taraMoves.some((move) => move.typeId === db.taraTypes.at(-1)!.id)).toBe(false);
+});
+
+// Gate BG5 G-18 (bw8h-materials-tara.md §15 F-18): «Vahid» lists the five tara units in the prototype's order, then the
+// user's own registry units (P:11714 `['ədəd','dəst','kq','litr','metr', ...regUnitNames]`), never ha / t / ₼ / cərgə.
+test('F-18: «Vahid» lists ədəd, dəst, kq, litr, metr, then the user units and «+ Yeni vahid»', async () => {
+  const { user } = await openTara();
+  const form = await openNew(user);
+  const options = within(form.getByRole('combobox', { name: 'Vahid' }))
+    .getAllByRole('option')
+    .map((option) => option.textContent);
+  const short = (key: 'PIECE' | 'SET' | 'KILOGRAM' | 'LITRE' | 'METRE') =>
+    t(`registry.system.units.${key}.short`);
+  expect(options).toEqual([
+    short('PIECE'),
+    short('SET'),
+    short('KILOGRAM'),
+    short('LITRE'),
+    short('METRE'),
+    'test',
+    'QA-Qutu',
+    'QA-S Ağac',
+    'QA-S Yeşik',
+    'cüt',
+    t('materials.tara.typeForm.unitNew'),
+  ]);
+});
+
+test('F-18: an edited type measured in a unit outside the list keeps its own unit', async () => {
+  const ton = db.units.find((unit) => unit.systemKey === 'TON')!;
+  db.taraTypes = db.taraTypes.map((type) =>
+    type.name === 'Taxta palet' && type.farmId === 'f1' ? { ...type, unit: 't' } : type,
+  );
+  const { user } = await openTara();
+  const form = await openEdit(user, 'Taxta palet');
+  const unit = form.getByRole('combobox', { name: 'Vahid' });
+  expect(unit).toHaveValue(ton.id);
 });
 
 test('I-2, I-5, I-6, I-10, I-14: edit Plastik yeşik — current values, no opening stock, own name allowed, no similar check', async () => {
