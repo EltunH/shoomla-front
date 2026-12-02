@@ -1,0 +1,34 @@
+(lock wait 0 s)
+K before: {"button":"Verəcək — kənar 10 425 ₼","boxPak":["Box Pak MMC Təchizatçı son ödəniş 15.09.2026 1 200 ₼"],"dash":[]}
+W toast: ["✓","TA-035 yazıldı · TA-035 sərmayəyə düşdü (nisyə → verəcək)","×"]
+W doc: TA-035
+R row: Tara — Plastik yeşik TA-035 02.12.2026 — Tara alışı — 3 ədəd (TA-035) · TA-035 veriləcək 9 ₼
+D box: 20,20 350x860
+D all lines: ["TA-035 · Tara — Plastik yeşik","Tərəf","—","Yaranma tarixi","02.12.2026 · Elçin Şəfa","Qeydin məbləği","9 ₼","Status","veriləcək","Qeyd","Tara alışı — 3 ədəd (TA-035)","Tapşırıq verən","Elşən Quliyev","Ödənilib","0 ₼","QALIQ","9 ₼","TƏCHİZATÇI YAZ","Təchizatçı","Təchizatçını yaz","Nisyə alış təchizatçısız yazılıb — borc bu qeydin üzərində «veriləcək» qalır. Təchizatçı bir dəfə yazılır, sonra dəyişmir: borc onun «Verəcək» qalığına düşür və «Ödə» ilə ödənir.","TARİXİ DÜZƏLT","Məbləğ və kateqoriya dəyişmir, tərəf yalnız yuxarıda bir dəfə yazılır — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın).","Qeyd seçilmədən edilən ödənişlər («Ödə» zolaqdan / Balanslardan) tərəfin borclarını KÖHNƏDƏN YENİYƏ növbə ilə bağlayır — ona görə pay bu qeydə də düşə bilir. Bu sətirdəki «Ödə» isə məhz bu qeydi bağlayır.","Bağla"]
+D hints (p): ["Nisyə alış təchizatçısız yazılıb — borc bu qeydin üzərində «veriləcək» qalır. Təchizatçı bir dəfə yazılır, sonra dəyişmir: borc onun «Verəcək» qalığına düşür və «Ödə» ilə ödənir.","Məbləğ və kateqoriya dəyişmir, tərəf yalnız yuxarıda bir dəfə yazılır — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın).","Qeyd seçilmədən edilən ödənişlər («Ödə» zolaqdan / Balanslardan) tərəfin borclarını KÖHNƏDƏN YENİYƏ növbə ilə bağlayır — ona görə pay bu qeydə də düşə bilir. Bu sətirdəki «Ödə» isə məhz bu qeydi bağlayır."]
+D save disabled / cursor before pick: [true,"not-allowed"]
+D writes after click on disabled: []
+D options for zzz: []
+D empty / add texts: 
+D options for box: ["Box Pak MMC"]
+D save hover bg / cursor: ["rgb(22, 163, 74)","pointer"]
+D detail GET: GET /v1/finance/events/ev-ta-TA-035?farmId=f1
+D busy right after dblclick: [true,"true"]
+D toast: ["✓","Box Pak MMC bu qeydə yazıldı — borc onun «Verəcək» qalığındadır","×"]
+D writes: ["PATCH /v1/finance/events/ev-ta-TA-035/party {\"farmId\":\"f1\",\"updatedAt\":\"2026-12-02T14:38:39.315Z\",\"partyId\":\"pty-s-03\"}"]
+D all lines after: ["TA-035 · Tara — Plastik yeşik","Tərəf","Box Pak MMC","Yaranma tarixi","02.12.2026 · Elçin Şəfa","Qeydin məbləği","9 ₼","Status","veriləcək","Qeyd","Tara alışı — 3 ədəd (TA-035)","Tapşırıq verən","Elşən Quliyev","Ödənilib","0 ₼","QALIQ","9 ₼","TARİXİ DÜZƏLT","Məbləğ, tərəf və kateqoriya dəyişmir — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın).","Qeyd seçilmədən edilən ödənişlər («Ödə» zolaqdan / Balanslardan) tərəfin borclarını KÖHNƏDƏN YENİYƏ növbə ilə bağlayır — ona görə pay bu qeydə də düşə bilir. Bu sətirdəki «Ödə» isə məhz bu qeydi bağlayır.","Bağla"]
+D picker after: 0
+D overflow: 0
+D fresh detail partyFix / partyName / state / remaining / updatedAt: [false,"Box Pak MMC","OWED",900,"2026-12-02T14:38:46.380Z"]
+D second write answer: 422 {"error":{"code":"VALIDATION","message":"This record takes no party","requestId":"mock-77966c4d-7fca-453b-809f-c4bd1e441fd4","rule":"party-fix"}}
+R row after: Tara — Plastik yeşik TA-035 02.12.2026 Box Pak MMC Box Pak MMC · Tara alışı — 3 ədəd (TA-035) · TA-035 veriləcək 9 ₼ Ödə
+K after: {"button":"Verəcək — kənar 10 434 ₼","boxPak":["Box Pak MMC Təchizatçı son ödəniş 02.12.2026 1 209 ₼"],"dash":[]}
+S Sahib: write, detail hints, edge set, save, second write, Kassa FAILED: Error: page.evaluate: TypeError: Failed to fetch |     at window.fetch (<anonymous>:29:12) |     at eval (eval at evaluate (:370:30), <anonymous>:2:23)
+W toast: ["✓","TA-035 yazıldı · TA-035 sərmayəyə düşdü (nisyə → verəcək)","×"]
+X archived notice: ["Bu bağ arxivdədir — yalnız baxış. Burada yalnız hesablaşma yazılır: ödənişlər, kassa əməliyyatları, ləğvlər, maaş hesabl"]
+X all lines: ["TA-035 · Tara — Plastik yeşik","Tərəf","—","Yaranma tarixi","02.12.2026 · Elçin Şəfa","Qeydin məbləği","9 ₼","Status","veriləcək","Qeyd","Tara alışı — 3 ədəd (TA-035)","Tapşırıq verən","Elşən Quliyev","Ödənilib","0 ₼","QALIQ","9 ₼","TƏCHİZATÇI YAZ","Təchizatçı","Təchizatçını yaz","Nisyə alış təchizatçısız yazılıb — borc bu qeydin üzərində «veriləcək» qalır. Təchizatçı bir dəfə yazılır, sonra dəyişmir: borc onun «Verəcək» qalığına düşür və «Ödə» ilə ödənir.","Bu qeyd redaktə olunmur (avto-yaranan tara qeydi) — yalnız təchizatçı yuxarıda bir dəfə yazılır.","Qeyd seçilmədən edilən ödənişlər («Ödə» zolaqdan / Balanslardan) tərəfin borclarını KÖHNƏDƏN YENİYƏ növbə ilə bağlayır — ona görə pay bu qeydə də düşə bilir. Bu sətirdəki «Ödə» isə məhz bu qeydi bağlayır.","Bağla"]
+X picker: 1
+X toast: ["✓","Box Pak MMC bu qeydə yazıldı — borc onun «Verəcək» qalığındadır","×"]
+X writes: ["PATCH /v1/finance/events/ev-ta-TA-035/party {\"farmId\":\"f1\",\"updatedAt\":\"2026-12-02T14:38:56.597Z\",\"partyId\":\"pty-s-03\"}"]
+X lines after: ["TA-035 · Tara — Plastik yeşik","Tərəf","Box Pak MMC","Yaranma tarixi","02.12.2026 · Elçin Şəfa","Qeydin məbləği","9 ₼","Status","veriləcək","Qeyd","Tara alışı — 3 ədəd (TA-035)","Tapşırıq verən","Elşən Quliyev","Ödənilib","0 ₼","QALIQ","9 ₼","Bu qeyd redaktə olunmur: avto-yaranan (iş haqqı · yanacaq · tara), ləğv edilmiş və demo qeydlər mənbədən idarə olunur.","Qeyd seçilmədən edilən ödənişlər («Ödə» zolaqdan / Balanslardan) tərəfin borclarını KÖHNƏDƏN YENİYƏ növbə ilə bağlayır — ona görə pay bu qeydə də düşə bilir. Bu sətirdəki «Ödə» isə məhz bu qeydi bağlayır.","Bağla"]
+X row after: Tara — Plastik yeşik TA-035 02.12.2026 Box Pak MMC Box Pak MMC · Tara alışı — 3 ədəd (TA-035) · TA-035 veriləcək 9 ₼ Ödə

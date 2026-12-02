@@ -1,6 +1,7 @@
 # Inventory: alerts - «Anbar», «Texnika» and «Aqronom» alert kinds (group BF, slice BF2d)
 
-Status: draft (built 2026-12-02; the group gate `docs/inventory/gates/bf-group.md` is pending)
+Status: draft (built 2026-12-02; group gate `docs/inventory/gates/bf-group.md` closed 2026-12-02 by round 2 and
+`docs/inventory/gates/bf-group.closeout.md`)
 Scope: group BF, BF2: the title, sub, icon, severity and click of the stock, tara, machinery, fuel and agronomy alerts;
 the frame is BF2a. Owns gate BG5 G-6 (the min-stock alert, `task_plan.md` «BG5» BG-follow; row F-6 in
 `docs/inventory/drafts/bw8h-materials-tara.md` §15).

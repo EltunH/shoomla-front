@@ -932,7 +932,12 @@ inventories first, one question file `docs/questions/bf.md`, build without stops
   pending (`1bd5b971`, budget `715edf81` app 727.5 KB; 16 rows: 7 built, 6 api-need, 1 deferred, 2 n-a; Q631 a, Q639 a
   built; BR-98, AN-330; tests bf3TaraCreditParty 9; live `scripts/parity/bf/bf3-tara-credit-app.mjs`)
 - Questions: `docs/questions/bf.md` Q632 .. Q639 (also in `MORNING_QUESTIONS.md`), built on «Default».
-- Group gate, push, wiki ingest. Status: pending
+- Group gate, push, wiki ingest. Status: gate closed 2026-12-02 (`docs/inventory/gates/bf-group.md` round 1 32 min
+  4 bug / 6 risk, round 2 20 min 0 bug / 2 risk, closeout `bf-group.closeout.md`; fixes `64c8c2eb`, `85e9eee8`,
+  `79385f95`, `eb39c89c`, `10242f6d`; owner Q646 .. Q648, Q649 withdrawn: vault 3.13 #15 / #22); push and wiki ingest
+  in progress
+- BF1x Q250 a rest: worker categories, varieties, task types import / export (drafts `bf1b..d-*.md`, questions
+  `docs/questions/bf1x.md` Q641 .. Q645, `bdbe9fdf`). Status: pending (build after the BF push and ingest)
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

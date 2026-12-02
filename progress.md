@@ -53,6 +53,14 @@
 
 ## RESUME HERE (next session)
 
+**BF group gate CLOSED (2026-12-02).** Round 2 (18:24-18:44, 20 min, worker-deep): every round 1 fix holds; new G-22
+(risk: logout sent one alerts read with the ended session, from the G-9 rule) and G-23 (risk: spray and lease alerts
+dropped archived kvartals, against vault 3.13 #22) closed with fix + test `10242f6d` (3 tests red then green; 29 files
+/ 597 tests of alerts / lease / logout green); closeout `docs/inventory/gates/bf-group.closeout.md`; Q649 withdrawn
+(the vault decides). Gate wall time: round 1 32 min + round 2 20 min. Nits left listed: G-1 .. G-3, G-6 .. G-8,
+G-10 .. G-12, G-14, G-21, G-24 .. G-26 (inventory text: «live» claims, D-2, S-13 line, N3 a cite). Bundle app 727.9 /
+727.9 KB, mock 317.1 / 320. NEXT: push (pre-push = full verify + e2e), wiki ingest, then build bf1b..d.
+
 **BF gate round 1 done, fixes in progress (2026-12-02).** Round 1 `c2e87905` (16:39-17:10, 32 min, three
 worker-medium checkers): Overall fail, 4 bug / 6 risk / 11 nit / 3 q. Root cause: `src/mocks/alerts.ts` served fixed
 demo rows for kinds whose data the mock keeps. Fixes: G-4 detail hints `64c8c2eb` (budget `114ddab1`, app 727.8 /

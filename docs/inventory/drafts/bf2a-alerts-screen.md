@@ -1,6 +1,7 @@
 # Inventory: alerts - Xəbərdarlıqlar screen frame and the bell (group BF, slice BF2a)
 
-Status: draft (built 2026-12-02; the group gate `docs/inventory/gates/bf-group.md` is pending)
+Status: draft (built 2026-12-02; group gate `docs/inventory/gates/bf-group.md` closed 2026-12-02 by round 2 and
+`docs/inventory/gates/bf-group.closeout.md`)
 Scope: group BF (`task_plan.md` «Phase BF», BF2): the `/alerts` screen (was `ModulePlaceholderPage`) and the header
 bell count, read from `GET /v1/alerts` and `GET /v1/alerts/summary`. This slice is the frame: page head, chips, period
 row, seen toggle, empty states, list card, row frame, row click routing, paging, roles, money gate, bell. The texts of

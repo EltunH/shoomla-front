@@ -1,6 +1,7 @@
 # Inventory: finance - a credit tara purchase without a supplier (group BF, slice BF3, Q631 a)
 
-Status: draft (built 2026-12-02; the group gate `docs/inventory/gates/bf-group.md` is pending)
+Status: draft (built 2026-12-02; group gate `docs/inventory/gates/bf-group.md` closed 2026-12-02 by round 2 and
+`docs/inventory/gates/bf-group.closeout.md`)
 Scope: group BF (`task_plan.md` «Phase BF», BF3): owner default Q631 a (`MORNING_QUESTIONS.md:4045-4057`,
 `docs/questions/open-2026-11-23.md:3958`, «Default: a … Built: c»): the debt of a credit tara purchase written without
 a supplier stays on its Sərmayə event («veriləcək»); when a supplier is written on the event later, it becomes a normal

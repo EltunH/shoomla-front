@@ -4243,6 +4243,11 @@ Cavab:
 
 ### Q649 - Arxivdəki kvartal üçün xəbərdarlıqlar («N cərgə sortsuz», PHI, icarə)
 
+GERİ GÖTÜRÜLDÜ (2026-12-02, gate BF round 2 G-23): cavabı backend vault verir, sahib sualı deyil.
+`sources/uploads/agri/texniki-hesabat/03-modullar/3.13-alerts.md` #15: «cərgə sortsuz» yalnız ACTIVE kvartal; #22:
+arxivdəki kvartal sahə siqnallarını (norma, doza, plan, PHI) və icarəsini saxlayır. App indi belədir (`10242f6d`).
+Aşağıdakı mətn tarixçə üçün qalır.
+
 Mənbə: gate BF round 1 düzəlişi (G-15), `src/mocks/alerts.ts` `rowsAlerts` / `sprayAlerts` / `leaseAlerts`
 
 - Kontekst: prototip «N cərgə sortsuz», çiləmə pəncərələri və icarə xəbərdarlıqlarında arxivdəki kvartalları

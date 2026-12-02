@@ -1,0 +1,10 @@
+(lock wait 0 s)
+b teskilat bell: 39
+b teskilat reads: ["GET /v1/alerts/summary?farmId=f4&belowNormDays=7"]
+b teskilat Sezon Bağı: {"bell":"39","reads":[]}
+b teskilat Bütün bağlar: {"bell":"82","reads":["GET /v1/alerts/summary?farmId=all"]}
+b after logout path: http://localhost:5173/login
+b summary reads in 70 s after logout: ["GET /v1/alerts/summary?farmId=all"]
+b yeni bell, first 1.2 s: ["no bell","(no badge)","(no badge)","(no badge)","(no badge)","(no badge)","(no badge)","(no badge)","(no badge)","(no badge)","(no badge)","(no badge)"]
+b yeni bell settled: (no badge)
+b yeni reads: ["GET /v1/alerts/summary?farmId=f3&belowNormDays=7"]

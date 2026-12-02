@@ -1,6 +1,7 @@
 # Inventory: registry - Materiallar header «İmport» / «İxrac» (group BF, slice BF1)
 
-Status: draft (built 2026-12-02; the group gate `docs/inventory/gates/bf-group.md` is pending)
+Status: draft (built 2026-12-02; group gate `docs/inventory/gates/bf-group.md` closed 2026-12-02 by round 2 and
+`docs/inventory/gates/bf-group.closeout.md`)
 Scope: group BF (`task_plan.md` «Phase BF», BF1): the registry import and export of the materials catalogue, deferred by
 RC6 I-40 (`docs/inventory/drafts/registry-catalog-materials-rc6.md:162`) onto Q250 a (`docs/questions/open-2026-11-23.md:1882-1896`,
 «RC qrupunun sonrakı slice-ı … backend yolu gələndən sonra») and left without a home (gate BG1a G-19,

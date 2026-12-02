@@ -1,6 +1,7 @@
 # Inventory: alerts - «Sahə», «Suvarma» and «Torpaq» alert kinds (group BF, slice BF2c)
 
-Status: draft (built 2026-12-02; the group gate `docs/inventory/gates/bf-group.md` is pending)
+Status: draft (built 2026-12-02; group gate `docs/inventory/gates/bf-group.md` closed 2026-12-02 by round 2 and
+`docs/inventory/gates/bf-group.closeout.md`)
 Scope: group BF, BF2: the title, sub, icon, severity and click of the field-work, irrigation and land alerts, worded by
 the app from `AlertResponseDTO`; the frame is BF2a. Owns gate BG4 G-3 / I-133 (the three irrigation alerts; the end
 dialog promises «ona bildiriş gedir», `task_plan.md` «BG4» BG-follow).

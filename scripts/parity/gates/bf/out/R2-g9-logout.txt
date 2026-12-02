@@ -1,0 +1,5 @@
+(lock wait 0 s)
+L bell before: 36
+L path: http://localhost:5173/login
+L fetch log after the click: ["POST /v1/auth/logout","GET /v1/alerts/summary?farmId=f1&belowNormDays=7"]
+L network after the click: [{"t":36,"m":"POST","p":"/v1/auth/logout","auth":false},{"t":42,"res":204,"p":"/v1/auth/logout"},{"t":45,"m":"GET","p":"/v1/alerts/summary?farmId=f1&belowNormDays=7","auth":true}]
