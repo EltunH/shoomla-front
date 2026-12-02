@@ -365,8 +365,8 @@ export const TARA_MOVE_KINDS = [
 export type TaraMoveKind = (typeof TARA_MOVE_KINDS)[number];
 
 export type TaraMoveDraft = {
-  /** The active farm; null = «Bütün bağlar». */
-  farmId: string | null;
+  /** The active farm: a receipt is written in one farm only («Bütün bağlar» is view only, owner OQ-2 c). */
+  farmId: string;
   kind: TaraMoveKind;
   typeId: string;
   /** 0 when the typed figure is not a positive number (`nn`, P:11630). */
@@ -447,8 +447,7 @@ export type TaraMoveMoney = {
   assignedById: string;
   paidById: string | null;
 };
-export type CreateTaraMoveRequest = Omit<TaraMoveDraft, 'farmId'> & {
-  farmId: string | null;
+export type CreateTaraMoveRequest = TaraMoveDraft & {
   date: string;
   note: string;
   /** alış: the type's price (qepik), the purchase's `unitPrice`; null without one. */
@@ -501,7 +500,7 @@ const partyOfPlace = (place: string | null) => (place?.startsWith('p:') ? place.
  * return is the active farm's, owner Q91 a), the party by id, `note` as `reason`; null for «qaldı» (pending BR-51).
  */
 function moveWire(body: CreateTaraMoveRequest, clientUuid: string): MoveWire | null {
-  const home = body.farmId ?? '';
+  const home = body.farmId;
   const base = {
     clientUuid,
     typeId: body.typeId,
@@ -628,7 +627,8 @@ const countPreviewSchema = z.object({
 });
 export type TaraCountPreview = z.infer<typeof countPreviewSchema>;
 export type TaraCountDraft = {
-  farmId: string | null;
+  /** The active farm (the count opens on one farm only). */
+  farmId: string;
   location: string;
   typeId: string;
   /** null while «İndi neçə var?» is empty; a negative figure is sent as 0 (`nn`, P:11806). */
@@ -769,7 +769,7 @@ export const taraApi = {
     const party = partyOfPlace(location);
     const body: ApiBody<'/v1/tara-moves/counts', 'post'> = {
       clientUuid,
-      farmId: farmOfPlace(location) ?? farmId ?? '',
+      farmId: farmOfPlace(location) ?? farmId,
       typeId,
       countedMilli: totalMilli,
       ...(party ? { partyId: party } : {}),
@@ -927,7 +927,7 @@ export function useTaraMoveFallback(
   enabled: boolean,
 ): TaraMovePreview | undefined {
   const { farms } = useCurrentUser();
-  const home = draft.farmId ?? '';
+  const home = draft.farmId;
   // `_locFarm` (P:11448): a side's farm, else the active one; qayıt keeps the active farm's types (owner Q91 a).
   const typeFarm =
     draft.kind === 'qayit' ? home : (farmOfPlace(draft.from) ?? farmOfPlace(draft.to) ?? home);
@@ -1060,7 +1060,7 @@ export function useTaraCountFallback(
   enabled: boolean,
 ): TaraCountPreview | undefined {
   const { farms } = useCurrentUser();
-  const home = draft.farmId ?? '';
+  const home = draft.farmId;
   const typeFarm = farmOfPlace(draft.location) ?? home;
   const types = useTaraTypesQuery(typeFarm, enabled);
   const parties = useQuery({ ...partyNamesQuery(home), enabled: enabled && !!home });

@@ -91,8 +91,8 @@ const kassaFarmOf = (from: string, to: string, homeLoc: string) =>
   ([from, to].find((loc) => loc.startsWith('f:')) ?? homeLoc).slice(2);
 
 type Props = {
-  /** The active farm; null = «Bütün bağlar». */
-  farmId: string | null;
+  /** The active farm (a receipt is written in one farm only, owner OQ-2 c). */
+  farmId: string;
   /** `_actFarmLoc` (P:11463): the active farm (a receipt needs one farm, owner OQ-2 c). */
   homeLoc: string;
   prefill: TaraMovePrefill;

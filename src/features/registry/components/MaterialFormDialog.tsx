@@ -136,7 +136,8 @@ export function MaterialFormDialog({
   const isPrep = category === 'AGROCHEMICAL';
   const trimmed = name.trim();
   const preview = useMaterialPreview(
-    { farmId, name: trimmed, category },
+    // Asked only on one farm (`enabled` below), so `''` is never sent (FF-e-5).
+    { farmId: farmId ?? '', name: trimmed, category },
     row === null && farmId !== null && category === 'INVENTORY' && trimmed.length >= NAME_MIN,
   );
   const similar = row === null && category === 'INVENTORY' ? preview.data?.similarTara : null;

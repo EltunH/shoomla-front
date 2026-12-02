@@ -39,7 +39,7 @@ export const materialsSource = {
  * failed read shows nothing, owner Q494 a); off while `enabled` is false.
  */
 export function useMaterialPreview(
-  draft: { farmId: string | null; name: string; category: MaterialCategory },
+  draft: { farmId: string; name: string; category: MaterialCategory },
   enabled: boolean,
 ) {
   return useQuery({

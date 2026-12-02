@@ -113,7 +113,10 @@ export type TransferPreviewRequest = {
   fromFarmId: string;
   materialId: string;
   quantityMilli: number;
-  /** The split is FIFO over what the sending farm held on that day. */
+  /**
+   * The record's date only: the split is FIFO over the sender's live «Anbarda» batches now, as the save splits them
+   * (BR-57 Rules, R-34; mock `src/mocks/materials.ts`, FF-e-6).
+   */
   businessDate: string;
 };
 

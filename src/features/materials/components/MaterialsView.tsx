@@ -276,7 +276,7 @@ export function MaterialsView() {
       {isImportOpen && farmId && (
         <StockImportDialog farmId={farmId} onClose={() => setIsImportOpen(false)} />
       )}
-      {receipt && (
+      {receipt && farmId && (
         <TaraReceiptForm
           // A new opener starts a fresh form.
           key={JSON.stringify(receipt)}
