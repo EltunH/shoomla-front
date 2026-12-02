@@ -265,7 +265,7 @@ const updateBody = z.object({
   archiveReason: z.string().optional(),
 });
 /** POST /parcels/{id}/trellis (BR-41, owner Q526 a; frontend path): wizard step 4 after the create. */
-const trellisWriteBody = trellisBody.extend({ farmId: z.string() });
+const trellisWriteBody = trellisBody.extend({ clientUuid: z.string(), farmId: z.string() });
 
 const ruleError = (rule: string, message: string) => apiError(422, 'VALIDATION', message, { rule });
 
@@ -875,9 +875,18 @@ export const landHandlers = [
     if (denied) return denied;
     const body = trellisWriteBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const { farmId, ...trellis } = body.data;
+    const { clientUuid, farmId, ...trellis } = body.data;
     const parcel = findParcel(params.id, farmId);
     if (!parcel) return apiError(404, 'NOT_FOUND', 'Parcel not found');
+    // The same `clientUuid` answers the records its first call wrote (BR-41).
+    const written = db.createdByClient.get(clientUuid);
+    if (written !== undefined) {
+      const ids = written.split(',');
+      return ok(
+        db.fieldMaterials.filter((item) => ids.includes(item.id)),
+        201,
+      );
+    }
     const groups = parcel.rowGroups.map((group) => ({
       ...group,
       treesPerRow: group.treesPerRow ?? null,
@@ -898,6 +907,7 @@ export const landHandlers = [
       ...record,
     }));
     db.fieldMaterials.push(...records);
+    db.createdByClient.set(clientUuid, records.map((record) => record.id).join(','));
     return ok(records, 201);
   }),
 

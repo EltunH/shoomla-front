@@ -41,6 +41,8 @@ export function useSaveParcel(farmId: string, parcel: Parcel | null, tenure: Par
   const updateTenure = useUpdateTenureMutation(farmId);
   const [latest, setLatest] = useState({ parcel, tenure });
   const [clientUuid] = useState(() => crypto.randomUUID());
+  // Step 4's own retry key, one per open wizard (BR-41, FF-e-2).
+  const [trellisUuid] = useState(() => crypto.randomUUID());
 
   const save = async (
     values: ParcelFormValues,
@@ -68,7 +70,7 @@ export function useSaveParcel(farmId: string, parcel: Parcel | null, tenure: Par
       try {
         await writeTrellis.mutateAsync({
           parcelId: created.id,
-          body: { farmId, ...toTrellisRequest(trellis) },
+          body: { clientUuid: trellisUuid, farmId, ...toTrellisRequest(trellis) },
         });
         return { ok: true, parcel: created };
       } catch {

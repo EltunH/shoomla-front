@@ -111,7 +111,7 @@ export type CreateParcelRequest = Omit<CreateParcelBody, 'rowGroups'> & {
  * POST /v1/parcels/{id}/trellis: wizard step 4 as its own write after the create (owner Q526 a). NOT IN BACKEND YET
  * (BR-41, AN-128): a frontend path the mock serves; the backend's create takes no step 4.
  */
-export type TrellisWriteRequest = TrellisRequest & { farmId: string };
+export type TrellisWriteRequest = TrellisRequest & { farmId: string; clientUuid: string };
 
 /** One row interval of a material line; quantities in unit × 1000. */
 export type TrellisInterval = {

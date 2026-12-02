@@ -280,6 +280,7 @@ describe('E3-1 .. E3-7 the create', () => {
     expect(trellis[0]!.url.pathname).toBe(`/v1/parcels/${created.id}/trellis`);
     expect(keysOf(await trellis[0]!.body)).toEqual([
       'cablesPerRow',
+      'clientUuid',
       'custom',
       'farmId',
       'lines',
@@ -287,6 +288,20 @@ describe('E3-1 .. E3-7 the create', () => {
     ]);
     await waitFor(() =>
       expect(db.fieldMaterials.filter((item) => item.parcelId === created.id)).toHaveLength(6),
+    );
+  });
+
+  // FINAL-2026-12 FF-e-2 (docs/inventory/drafts/ff-frontend-fixes.md FF-e2): one trellis retry key per open wizard.
+  test('FF-e-2: the trellis write carries its own uuid `clientUuid`', async () => {
+    const posts = requests('POST', '/v1/parcels');
+    const trellis = requests('POST', /^\/v1\/parcels\/[^/]+\/trellis$/);
+    const { user, drawer } = await startCreate('20', '150');
+    await finishCreate(user, drawer);
+    await waitFor(() => expect(trellis).toHaveLength(1));
+    const first = (await trellis[0]!.body) as { clientUuid?: unknown };
+    expect(first.clientUuid).toMatch(/^[0-9a-f-]{36}$/);
+    expect(first.clientUuid).not.toBe(
+      ((await posts[0]!.body) as { clientUuid: string }).clientUuid,
     );
   });
 
