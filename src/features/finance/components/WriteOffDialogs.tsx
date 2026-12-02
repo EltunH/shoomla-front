@@ -41,7 +41,7 @@ export function WriteOffValueDialog({ row, onClose }: { row: WriteOffRow; onClos
   const submit = () => {
     if (!canSave) return;
     return save.mutateAsync(
-      { id: row.id, value: next },
+      { id: row.id, source: row.source, value: next },
       {
         onSuccess: () => {
           toast.success(

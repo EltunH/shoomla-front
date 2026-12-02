@@ -109,6 +109,7 @@ import type {
   CashbookFilters,
   CashOperationPreviewRequest,
   CashOperationRequest,
+  DamageSource,
   OpeningBalanceCancel,
   OpeningBalanceRequest,
   ExpenseFilters,
@@ -618,11 +619,14 @@ export const financeApi = {
           : '/finance/write-offs',
       { method: 'POST', body: request.body },
     ),
-  /** Pending BR-66 (AN-110): a value written later on any journal row; null clears it. */
-  setWriteOffValue: (id: string, value: number | null) =>
+  /**
+   * Pending BR-66 (AN-110): a value written later on any journal row; null clears it. The row is named by its key
+   * (`source`, `id`), as the journal sends it (FF-f-2).
+   */
+  setWriteOffValue: (id: string, source: DamageSource, value: number | null) =>
     apiCommand(`/finance/write-offs/${encodeURIComponent(id)}/value`, {
       method: 'PUT',
-      body: { value },
+      body: { value, source },
     }),
   /** openapi `POST /v1/finance/damage-entries/{id}/cancel`: a record by hand leaves the journal (the audit keeps it). */
   cancelWriteOff: (id: string, body: DamageCancel) =>

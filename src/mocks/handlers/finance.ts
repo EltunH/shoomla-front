@@ -7892,11 +7892,20 @@ export const financeHandlers = [
     const scoped = heldFarmsOf(request);
     if (!scoped) return outOfScope();
     const body = z
-      .object({ value: z.number().int().min(1).max(100_000_000_000).nullable() })
+      .object({
+        value: z.number().int().min(1).max(100_000_000_000).nullable(),
+        // BR-66 proposal (FF-f-2): when sent, the row is matched by (`source`, `id`).
+        source: z.string().optional(),
+      })
       .safeParse(await request.json());
     if (!body.success) return fieldError('value');
     const id = String(path.id);
-    if (!writeOffRows(scoped.map((farm) => farm.id)).some((row) => row.id === id)) {
+    const { source } = body.data;
+    if (
+      !writeOffRows(scoped.map((farm) => farm.id)).some(
+        (row) => row.id === id && (source === undefined || row.source === source),
+      )
+    ) {
       return apiError(404, 'NOT_FOUND', 'No such Ziyan row');
     }
     if (body.data.value === null) db.writeOffValues.delete(id);
