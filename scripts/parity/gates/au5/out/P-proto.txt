@@ -1,0 +1,13 @@
+(lock wait 0 s)
+S 1280: {"box":"421,13 255x34","font":"13.5px","color":"rgb(15, 23, 42)"}
+G list vs box: {"box":[421,255],"list":[422,253,340]}
+H hovered row bg: rgb(248, 250, 252)
+K ArrowUp + Tab: {"open":true,"value":"Sİ-0"}
+A «Ting»: ["Ting (alma)","Anbarda · 920 ədəd · Quba anbarı","Ting (üzüm)","Anbarda · 800 ədəd · Şamaxı anbarı","Ting (armud)","Anbarda · 300 ədəd · Quba anbarı","Ting (şaftalı)","Anbarda · 150 ədəd · Quba anbarı","Ting (nar)","Anbarda · 0 ədəd · Quba anbarı","QA-S Ting Alma M9","Anbarda · 80 ədəd · QA-SEZON anbarı","Sİ-081 · Scouting","Şaftalı bağı · 1-ci kvartal · 03.05.2026 · tamamlandı","Sİ-064 · Scouting","Alma bağı · 1-ci kvartal · 23.09.2026 · yarımçıq"]
+A «1-ci kvartal»: ["Alma bağı · 1-ci kvartal","Quba Bağı · kvartal","Şaftalı bağı · 1-ci kvartal","Quba Bağı · kvartal","Üzüm bağı · 1-ci kvartal","Şamaxı Bağı · kvartal","Alma bağı · 1-ci kvartal","QA-Bağ · kvartal","Nar bağı · 1-ci kvartal","Quba Bağı · kvartal","Alma bağı · 1-ci kvartal","QA-SEZON · kvartal","Armud bağı · 1-ci kvartal","QA-SEZON · kvartal","Gilas bağı · 1-ci kvartal","QA-SEZON · kvartal"]
+A «Marketləri»: ["GS-027 · Bakı Marketləri ASC","Gəlir · 10 ₼","GS-009 · Bakı Marketləri ASC","Gəlir · 20 ₼","GS-005 · Bakı Marketləri ASC","Gəlir · 1 ₼","Bakı Marketləri ASC","Müştəri · Reyestr"]
+A «GS-01»: ["GS-019 · QA-Müştəri","Gəlir · 100 ₼","GS-018 · QA-Müştəri","Gəlir · 150 ₼","GS-017 · QA-Müştəri","Gəlir · 300 ₼","GS-016 · Aaf Meyvə MMC","Gəlir · 600 ₼","GS-015 · Gənclik Şərab MMC","Gəlir · 1 350 ₼","GS-014 · Aaf Meyvə MMC","Gəlir · 750 ₼","GS-013 · Fermer dostu","Gəlir · 3 000 ₼","GS-012 · Şərab Zavodu №2","Gəlir · 100 ₼"]
+A «Sİ-00»: ["Nəticə tapılmadı"]
+S 820: {"box":"421,13 230x34","font":"13.5px","color":"rgb(15, 23, 42)"}
+S 819: hidden or absent
+S 390: hidden or absent
