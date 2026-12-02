@@ -3847,3 +3847,32 @@ harvests` ilə (`api/openapi.json:43390-43394`). Sizin Q600 a bu halı açıq h�
 - Tövsiyəm: b (frontend məntiqi əvvəl: backend-in öz imtinası istifadəçiyə nə yazmalı olduğunu deyir; indi istifadəçi
   satışı yaza bilmir) [Ehtimal]. Default: a. Built: a (Q600 a, dəyişiklik yoxdur).
 - Cavab:
+
+## AU5 ümumi axtarış — 2026-12-02
+
+### Q618 - Axtarış sorğusu alınmayanda siyahıda nə görünsün
+
+- Kontekst: prototipdə axtarış yerli məlumatdan gedir, sorğu yoxdur, alınmama halı da yoxdur (P:14328-14344). App-də
+  nəticələr backend-dən gəlir (`GET /v1/search`, BR-89; backend-də hələ yoxdur, real backend 404 qaytaracaq).
+  İnventardakı plan «siyahıda yeni heç nə, bildiriş yoxdur» idi (`docs/inventory/drafts/shell-global-search-au5.md`
+  B-14); onda istifadəçi heç nə görmür və axtarışın işləmədiyini bilmir.
+- a) siyahı açılır, içində boz kiçik «Axtarış alınmadı» sətri (12px, «Nəticə tapılmadı» kimi), bildiriş yoxdur;
+  b) siyahı açılmır, heç nə görünmür (inventardakı plan);
+  c) qırmızı bildiriş (toast) «Xəta baş verdi».
+- Tövsiyəm: a (yazı əməliyyatı deyil, bildiriş artıqdır; amma səssiz qalmaq «nəticə yoxdur» kimi oxunur) [Subyektiv].
+  Default: a. Built: a (`src/features/search/components/GlobalSearch.tsx`, test B-14).
+- Cavab:
+
+### Q619 - Material nəticəsi «Bütün bağlar»da və klikdə Anbarın filtrləri
+
+- Kontekst: prototip material nəticələrini ad + vəziyyət üzrə birləşdirir: «Bütün bağlar»da iki bağın eyni adlı
+  materialı bir sətir olur, miqdar cəmlənir, yerlər iki anbarı göstərir (P:14332-14338). App-in Anbar ekranı isə
+  «Bütün bağlar»da hər bağın materialını ayrıca sətir göstərir (AN-92); nəticə o sətri açmalıdır. Klikdə prototip yalnız
+  vəziyyət filtrini qoyur və sətri açır (P:14337; canlı `scripts/parity/au5/out/au5-proto-clicks-1280.txt` M); əvvəldən
+  kateqoriya filtri, axtarış mətni və ya Tara tabı açıq qalıbsa, açılan sətir ekranda görünmür.
+- a) nəticə Anbar ekranının sətri kimi: hər bağın materialı ayrıca; klik Anbar tabını açır, kateqoriya, texnika və
+  axtarış filtrlərini təmizləyir, vəziyyəti seçir və sətri açır;
+  b) prototip kimi bağlar üzrə birləşmiş nəticə; klik yalnız vəziyyət filtrini qoyur.
+- Tövsiyəm: a (klik həmişə tapılan sətri göstərir; birləşmiş nəticənin açacağı tək sətir yoxdur) [Ehtimal].
+  Default: a. Built: a (`src/mocks/handlers/materials.ts` `materialSearchRows`, `openStockRow`).
+- Cavab:

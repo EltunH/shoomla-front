@@ -1,0 +1,2 @@
+(lock wait 0 s)
+S box: hidden or absent

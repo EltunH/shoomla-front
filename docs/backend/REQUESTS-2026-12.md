@@ -391,6 +391,32 @@ lastMovementDate, schedule {period, nextDue}, openCount}`; and a crew's detail b
 - **BR-20 Operator sees the driver pay amount.** Now: `driverWage` left out without Finance read
   (`work-entry-response.dto.ts:341-346`). Request: send `driverWage` (amount, not rate) to the Operator (Q27 b). Done
   when: Operator reads a completed line with `driverWage`.
+- **BR-89 Header search (replaces the BR-72 line; AN-25).** Now: no search route at `cdf4568`; the app's header box
+  calls it since AU5 (2026-12-02, owner rule «frontend logic first»), mocked in `src/mocks/handlers/search.ts`; a refusal
+  shows «Axtarış alınmadı» in the list. Request: `GET /v1/search?q=&farmId=` (`farmId` a farm or `all`, BR-05).
+  - `q`: trimmed, at least 2 characters, else 422 `VALIDATION` `{field: 'q'}` (the app never sends less). Match: the
+    text contains `q` after folding case and the letters İ / I / ı → i and ə → e (owner Q434 a, as the name rule Q9 a):
+    «BAKI» finds «Bakı», «aaf meyve» finds «Aaf Meyvə».
+  - Answer: `data: SearchHit[]`, at most 8, in this source order (prototype P:14330-14342), then each source's own list
+    order: kvartals, plantings, materials, work entries, finance records, customers, suppliers. Matched text per kind:
+    kvartal «{product} bağı · {label} {farm}» (label with the farm's term, BR-06), planting «{variety} {product}», material
+    its name, work entry «{docNo} {task type} {block}», finance «{docNo} {party} {category or sale product}», party its
+    name.
+  - Hit shapes (the app words the rows; each has `kind`, `id`, `farmId`):
+    `PARCEL {farmName, productName|null, parcelPosition|null}`;
+    `PLANTING {farmName, productName|null, parcelPosition|null, varietyName}`;
+    `MATERIAL {name, state: IN_FIELD|IN_STOCK|UNUSABLE, quantityMilli, unit, places: string[]}` (one per row of the
+    Anbar screen: `id` = the material for IN_STOCK / UNUSABLE, the merged field row for IN_FIELD; trees left out; places
+    distinct: the field places, «{farm} anbarı» for a store batch, the record text of an unusable line);
+    `WORK {docNo, taskTypeName, parcel: {productName|null, position|null}|null, businessDate, status}`;
+    `FINANCE {docNo|null, partyName|null, what|null, entryKind: INCOME|EXPENSE|CAPEX|CASH, amount|null}` (void records
+    included; `what` the category or the sale's product);
+    `PARTY {farmName, name, partyType: CUSTOMER|SUPPLIER}` (a party belongs to one farm; «Bütün bağlar» names it).
+  - Scope: the asked farm, or every farm the caller holds under `all`; a farm outside the scope 403 `FORBIDDEN_SCOPE`.
+    Each kind only from the farms where the caller's role reads its module (LAND, PLANTINGS, MATERIALS, FIELD_WORK,
+    FINANCE, REGISTRY; owner Q432 a, AN-12): the Operator gets materials and work entries only, the Agronomist kvartals
+    and work entries. `amount` only where «Pul məbləğlərini görür» is on for the record's farm, else null (R-63, Q488 a).
+  - Done when: the mock's tests pass against the backend (`src/test/au5GlobalSearch.test.tsx`, «mock GET /v1/search»).
 
 ### Registry
 
@@ -610,7 +636,7 @@ partyTotal}]}`, the registry parties' debts due today or earlier for «Verəcəy
   (BR-05; today 422, `CatalogueFarmQueryDTO` `@IsUUID`). «Baxır» includes export (Müzakirə 1f) on the code defaults
   too: the Agronomist's Land READ_ONLY (`rbac-matrix.ts:265`) has no EXPORT, so his kvartal file is 403
   (`effective-permissions.ts` gives read + export only to a stored VIEW level).
-- **BR-72 Global search.** A search read across modules (AN-25).
+- **BR-72 Global search.** A search read across modules (AN-25); the full request is BR-89 in P2 (2026-12-02).
 
 ### Registry
 
@@ -801,4 +827,5 @@ description, quantityMilli, unit?, value?, reason}` (FIFO from the field records
 | BR-86                                               | P3       |                                                                    |
 | BR-87                                               | P3       |                                                                    |
 | BR-88                                               | P3       |                                                                    |
+| BR-89                                               | P2       |                                                                    |
 | BR-01, BR-03, BR-31, BR-46c, BR-69, NEW-1 (confirm) | done     |                                                                    |
