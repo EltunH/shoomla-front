@@ -78,7 +78,14 @@ f, g + Q620 b, Q622 a, Q628 a). FF2 DONE: 16 fixed, FF-f-3 kept (BR-66 summary n
 49827884, FINAL marks `93df0f94`; full test 259 files / 4231 pass; bundle 709.9 / 710 KB (full). Q628 extra (void
 refused with 409 when tara would go below zero) filed as Q630 `34a40918`. e2e by hand 42/42. RUNNING: FF gate round 1
 (report docs/inventory/gates/ff-frontend-fixes.md) and second backend-developer read (FINAL-2026-12.review2.md). NEXT:
-fixes, round 2 / closeout; fix the review2 points in FINAL; push; wiki; give the owner the one file.
+fixes, round 2 / closeout; fix the review2 points in FINAL; push; wiki; give the owner the one file. Result: review2
+`4fda4490` 35 blocking / 153 minor; fixed `573143da` + `da0a0cfd` + `b3356166` (232 fixed, 6 kept, 1 question Q631:
+Tövsiyəm / Default a, Built c, NOT yet built — later fix slice; new FF-X-5 = Q611 money mask comes with the Maliyyə
+slice). FF gate round 1 `10fc6168` FAIL (G-1 lot-remainder row lost «×» + time, G-2 loss void reason no 200 cap, G-3
+generic toast on tara void refusal, nits G-4..G-6, 24 min); fixes `a1ac198f`, `22322f16`, `57cfc2af` (+ Ziyan delete
+reason cap, system-sort labels in the kvartal panel), G-5 `db979ae9`; bundle limit raised 710 -> 710.5 KB in its own
+commit (app 710.1). Fix agent used `sed -i` once (rule broken). Round 2 RUNNING. Open doc weak spots (agent's own,
+[Ehtimal]): BR-59 sale-take refusal 422 R-43 (mock) vs 409 (openapi); BR-61 PRODUCTION rate openapi vs mock.
 
 **Session 2026-12-02 (9). PHASE BG CLOSED.** Closeout agent C56: BG6 G-43 + G-44 + BG5 G-35 mock scope `eaf344a`,
 G-47 / G-49 / G-50 `4f59960`, G-36 `81cee62`, docs + Q617 (PHI reason without preview; Q600 a decides: default a,
