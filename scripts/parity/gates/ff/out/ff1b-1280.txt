@@ -1,0 +1,7 @@
+(lock wait 0 s)
+FF-1b controls: ["SELECT _r_e_ = f1 [f1]","SELECT _r_k_ =  [,mc-f1-mtz82]","SELECT _r_l_ =  [,mc-f1-sprayer]","SELECT _r_g_ = u-op [u-op,emp-f1-1,emp-f1-2,emp-f1-3,emp-f1-4]","INPUT _r_a_-who-54e6fa2d-21de-4c2f-aa25-db47d47bfdc9 = Həmyəlidən gələnlər []","INPUT _r_a_-kv-20255e16-63b2-47f1-9f10-23717d2095e2 = Alma bağı · 1-ci kvartal []","INPUT _r_a_-task-20255e16-63b2-47f1-9f10-23717d2095e2 =  []","INPUT _r_a_-kv-24a19dfc-8d40-4c6e-a0fe-a5c24ab8bbc1 =  []","INPUT _r_a_-task-24a19dfc-8d40-4c6e-a0fe-a5c24ab8bbc1 =  []"]
+FF-1b kvartal comboboxes: 2
+FF-1b options: ["Alma bağı · 1-ci kvartal","Alma bağı · 2-ci kvartal","Alma bağı · 3-cü kvartal","Şaftalı bağı · 1-ci kvartal"]
+FF-1b split note: Eyni briqada 2 kvartal üzrə işləyir — günəmuzd haqqı onlar arasında bərabər bölünür (hər kvartal üzrə ≈ 50 ₼). Hər kvartal jurnalda ayrıca sətir olur.
+FF-1b footer: Günəmuzd haqqı · 4 nəfər 100 ₼
+FF-1b last preview: ["POST /v1/work-entries/preview {\"farmId\":\"f1\",\"businessDate\":\"2026-12-02\",\"responsibleId\":\"u-op\",\"payMode\":\"DAILY\",\"workers\":[{\"categoryId\":\"wc-f1-hemyeli\",\"headcount\":4,\"gender\":\"MALE\"}],\"staffIds\":[],\"entries\":[{\"parcelId\":\"f1k1\"},{\"parcelId\":\"f1k2\"}]}"]

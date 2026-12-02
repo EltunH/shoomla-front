@@ -1,0 +1,15 @@
+G5 proto lot row: {"lotShown":false,"xInLotRow":[],"xOnPage":10}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByText(/Lot qalığı — LT-901/).first()[22m
+
+    at C:\Users\user\Desktop\Shoomla Front\scripts\parity\gates\ff\g5-proto.mjs:58:52 {
+  log: [ '  - waiting for getByText(/Lot qalığı — LT-901/).first()' ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.0

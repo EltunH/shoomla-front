@@ -1,0 +1,20 @@
+(lock wait 0 s)
+FF-1a footer: Günəmuzd haqqı · 4 nəfər 100 ₼
+FF-1b add buttons: 1
+FF-1b note: — hər kvartal: əməliyyat + plan
+FF-1b footer: Günəmuzd haqqı · 4 nəfər 100 ₼
+FF-1 preview bodies: ["POST /v1/work-entries/preview {\"farmId\":\"f1\",\"businessDate\":\"2026-12-02\",\"responsibleId\":\"u-op\",\"payMode\":\"DAILY\",\"workers\":[{\"categoryId\":\"wc-f1-hemyeli\",\"headcount\":4,\"gender\":\"MALE\"}],\"staffIds\":[],\"entries\":[{\"parcelId\":\"f1k1\"},{}]}"]
+FF-1 overflow: 0
+FF-3 Sİ-010 row: 25.10.2026 Sİ-010 Budama Alma bağı · 3-cü kvartal Həmyəlidən gələnlər + Göylərdən · 5 nəfər 5 cərgə 5 cərgə tamamlandı
+FF-3 error states: 0
+FF-b4 az Konfrans hits: 2
+FF-b4 az Conference hits: 0
+RELOAD (run void): http://localhost:5173/orchards
+FF-b4 en text: ["Apple · Conference, Mənim sortum","Apple · Conference, Mənim sortum"]
+FF-b4 overflow: 0
+FF-b5 /registry/staff Elşən Quliyev: Balans 0 ₼
+FF-b5 /registry/workers Həmyəlidən gələnlər: Balans −465 ₼ — veriləcək
+FF-b5 /registry/workers Qonaqkənddən: Balans −100 ₼ — veriləcək
+Q628 void button: GS-006 — ləğv et
+Q628 toast: ["!","Xəta baş verdi. Yenidən cəhd edin.","×"]
+Q628 dialog after: Maliyyə qeydini ləğv et? GS-006 · Gəlir · 180 ₼ Qeyd jurnalda üstüxətli qalır (kağız dəftər prinsipi); kassa və balans təsiri avtomatik geri qayıdır. İmtina Ləğ

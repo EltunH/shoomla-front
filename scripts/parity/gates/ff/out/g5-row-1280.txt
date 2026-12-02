@@ -1,0 +1,5 @@
+(lock wait 0 s)
+row: {"text":"Dekabr 2026 — 02.12.2026 Məhsul Lot qalığı — LT-001 Alma (Golden 300 kq) Lot yekunlaşdı — satılmamış qalıq · Elçin Şəfa 300 kq 85,35 ₼","buttons":["Lot qalığı — LT-001 Alma (Golden 300 kq) — ətraflı","85,35 ₼"]}
+row: {"text":"İyul 2026 — 22.07.2026 Ağac itkisi Fuji — Alma bağı · 1-ci kvartal · cərgə 60–62 Quruma 150 ağac ₼ dəyər","buttons":["Fuji — Alma bağı · 1-ci kvartal · cərgə 60–62 — ətraflı","₼ dəyər"]}
+row: {"text":"20.04.2026 Material Parsinka (stolba) Yolda qırıldı · anbardan yararsıza köçürülüb 35 əd ₼ dəyər qiymətsiz","buttons":["Parsinka (stolba) — ətraflı","₼ dəyər"]}
+row: {"text":"02.04.2026 Ağac itkisi Rozblov — Alma bağı · 1-ci kvartal · cərgə 10 Şaxta / dolu 20 ağac ₼ dəyər","buttons":["Rozblov — Alma bağı · 1-ci kvartal · cərgə 10 — ətraflı","₼ dəyər"]}
