@@ -811,8 +811,12 @@ export const completePreviewSchema = z.object({
   /** Piece pay of the line (AN-53); null for day-wage lines. Money is null when masked. */
   piece: z
     .object({
-      unit: pieceUnitSchema,
-      rate: z.number().int().nullable(),
+      // Every backend shape says TASK / TREE; the app's own word for a task unit is WORK, as on the rows (FF-d-2).
+      unit: z
+        .enum(['TASK', 'TREE'])
+        .transform((unit) => (unit === 'TASK' ? ('WORK' as const) : ('TREE' as const))),
+      /** ₼ × 10⁴ per unit: a fraction of a qepik is possible (350 = 3,5 qepik); null when masked (FF-d-1). */
+      rateE4: hiddenMoneySchema,
       /** Units paid, × 1000 (fact, trees, or the sum of the per-worker rows). */
       payQuantityMilli: z.number().int(),
       /** What the fact pays for (fact or trees), to compare with the per-worker sum. */

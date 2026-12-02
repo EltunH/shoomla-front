@@ -40,6 +40,8 @@ export type WorkEntry = z.infer<typeof workEntrySchema>;
 export type WorkStatus = z.infer<typeof workStatusSchema>;
 export type PlanPreview = z.infer<typeof planPreviewSchema>;
 export type CompletePreview = z.infer<typeof completePreviewSchema>;
+/** The complete preview as the backend sends it (before the app's words, e.g. a piece unit TASK; the mock builds it). */
+export type CompletePreviewDto = z.input<typeof completePreviewSchema>;
 export type PlanFormValues = z.infer<typeof planFormSchema>;
 export type CompleteFormValues = z.infer<typeof completeFormSchema>;
 export type CancelFormValues = z.infer<typeof cancelFormSchema>;

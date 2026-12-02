@@ -1173,10 +1173,10 @@ function pieceOf(entry: WorkEntry, factMilli: number | undefined, body: PieceKey
     ? result
     : {
         ...result,
-        rate: null,
+        rateE4: null,
         amount: null,
         perHead: null,
-        rowAmounts: result.rowAmounts.map(() => null),
+        rowAmounts: (result.rowAmounts ?? []).map(() => null),
       };
 }
 
@@ -1676,8 +1676,14 @@ export const fieldWorkHandlers = [
   http.post(`${v1}/work-entries/preview`, async ({ request }) => {
     const denied = await guard(request, PLANNERS);
     if (denied) return denied;
-    // The plan body (BW8g2) on this mock-only route (`pending`, BR-08).
-    const parsed = planBody.safeParse(await request.json());
+    // The plan body (BW8g2) on this mock-only route (`pending`, BR-08); a line's unset parcel / task may be '' or left
+    // out (FF-d-3), the save never gets either.
+    const raw = (await request.json()) as { entries?: Record<string, unknown>[] };
+    for (const entry of raw.entries ?? []) {
+      entry.parcelId ??= '';
+      entry.taskTypeId ??= '';
+    }
+    const parsed = planBody.safeParse(raw);
     if (!parsed.success) return apiError(422, 'VALIDATION', z.prettifyError(parsed.error));
     const plan = planOf(parsed.data, request);
     const { total, lineTotals, shares } = wageOf(plan);

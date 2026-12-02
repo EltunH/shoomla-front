@@ -23,6 +23,7 @@ export type {
   AttendanceDay,
   AttendanceReport,
   CompletePreview,
+  CompletePreviewDto,
   CrewLine,
   DoseRow,
   DoseUnit,

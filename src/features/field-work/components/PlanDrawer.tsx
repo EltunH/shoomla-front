@@ -381,8 +381,11 @@ export function PlanDrawer({ farmId: entryFarmId, onClose }: PlanDrawerProps) {
     isPreviewable || hasUnit || hasTaskLine
       ? toRequest(farmId, previewValues, canSetRate, lookups.taskType, false)
       : null;
-  // Debounce the serialised body: a fresh object every render would restart the timer forever.
-  const previewJson = JSON.stringify(previewRequest);
+  // Debounce the serialised body: a fresh object every render would restart the timer forever. A line's unset parcel
+  // or task is left out, not sent as '' (FF-d-3; the save validates the form first).
+  const previewJson = JSON.stringify(previewRequest, (key, value: unknown) =>
+    (key === 'parcelId' || key === 'taskTypeId') && value === '' ? undefined : value,
+  );
   const debouncedJson = useDebouncedValue(previewJson, 300);
   const preview = usePlanPreviewQuery(
     useMemo(() => JSON.parse(debouncedJson) as PlanRequest | null, [debouncedJson]),

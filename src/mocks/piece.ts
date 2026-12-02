@@ -1,4 +1,4 @@
-import type { CompletePreview } from '@/features/field-work';
+import type { CompletePreviewDto } from '@/features/field-work';
 import type { WorkEntryRecord as WorkEntry } from './fieldWork';
 
 // «İşə görə» piece pay as the backend would compute it (prototype N4, P:14777-14800, AN-53), for the mock only.
@@ -43,7 +43,7 @@ export function piecePay(
   factMilli: number,
   parcel: { rowCount: number; treeCount: number } | undefined,
   body: PieceBody | undefined,
-): NonNullable<CompletePreview['piece']> {
+): NonNullable<CompletePreviewDto['piece']> {
   const unit = entry.pieceUnit ?? 'WORK';
   const rate = entry.pieceRate ?? 0;
   const trees = unit === 'TREE' && parcel ? treesOf(factMilli, parcel, body?.rowRanges) : null;
@@ -58,8 +58,9 @@ export function piecePay(
   const headcount =
     entry.crew.reduce((sum, line) => sum + line.headcount, 0) + entry.staffIds.length;
   return {
-    unit,
-    rate,
+    // The backend's words: TASK / TREE and the rate × 100 as `rateE4` (FF-d-1, FF-d-2).
+    unit: unit === 'TREE' ? 'TREE' : 'TASK',
+    rateE4: Math.round(rate * 100),
     payQuantityMilli,
     factQuantityMilli: factPay,
     amount,

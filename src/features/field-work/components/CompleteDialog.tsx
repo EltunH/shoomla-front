@@ -325,8 +325,9 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
   });
   // Fertigation has no tank: the dose goes by hectare only (P:4758).
   const hasTank = !isFert;
-  const solutionMilli = hasTank && isDecimal(solution) ? toScaled(solution, MILLI) : undefined;
-  const tankCount = hasTank && /^\d+$/.test(tanks.trim()) ? Number(tanks.trim()) : undefined;
+  // 0 is «not given»: the completion takes a minimum of 1 (openapi:53215-53225, FF-d-4), so the key is left out.
+  const solutionMilli = (hasTank && isDecimal(solution) && toScaled(solution, MILLI)) || undefined;
+  const tankCount = (hasTank && /^\d+$/.test(tanks.trim()) && Number(tanks.trim())) || undefined;
   const factPart = isObservation
     ? null
     : isHarvest
@@ -1646,11 +1647,11 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
             </div>
             {!isEach && piece && (
               <p className="text-compact leading-normal text-ink-2 tnum">
-                {piece.rate === null || piece.amount === null
+                {piece.rateE4 === null || piece.amount === null
                   ? pieceQuantity(piece.payQuantityMilli)
                   : t(trees ? 'fieldWork.piece.crewLineTrees' : 'fieldWork.piece.crewLine', {
                       quantity: pieceQuantity(piece.payQuantityMilli),
-                      rate: formatRate(piece.rate),
+                      rate: formatRate(piece.rateE4 / 100),
                       amount: formatMoney(piece.amount),
                     }) +
                     (piece.perHead !== null
