@@ -70,9 +70,12 @@ decisions needed» (14, OD-X-1 = Q611) and «Frontend fixes before handoff» (39
 (docs agent) and FF1 (frontend fixes X, a, b, c, d). Questions `9bb3fa3`: Q620 .. Q629 (OD-a-1 = Q578, OD-e-1 = Q593, OD-X-1 = Q611 reused); `30a595c` aligned
 Default with Tövsiyəm for Q620 (b), Q621 (a), Q623 (a). Defaults NOT yet built, add to FF2: Q620 b (Aqronom day-wage
 figures follow the money toggle, mock fieldWork.ts:498), Q622 a (user form picks the linked İşçilər person), Q628 a
-(sale void reverses its TA- moves, mock finance.ts:5932-5943). NEXT: FF2 (e, f, g + those three); a parity gate
-for the FF fixes; second
-backend-developer read of FINAL; push; wiki; give the owner the one file.
+(sale void reverses its TA- moves, mock finance.ts:5932-5943). FF1 DONE (21 fixed, 3 kept with evidence: FF-a-2 no
+CSRF in the contract, FF-b-6 prototype rule, part of FF-X-4 BR-41 / BR-39 carry no parts): commits 9a730a13 ..
+f821fb7e, FINAL marks `58d037c4`, live run `ed97d0ed`; full test 253 files / 4207 pass; bundle 709.6 / 710 KB. Table
+`docs/inventory/drafts/ff-frontend-fixes.md`. FF1 broke the edit rule (sed -i twice, node -e once). FF2 RUNNING (FF-e,
+f, g + Q620 b, Q622 a, Q628 a). NEXT: e2e by hand; one parity gate for FF1 + FF2; second backend-developer read of
+FINAL; push; wiki; give the owner the one file.
 
 **Session 2026-12-02 (9). PHASE BG CLOSED.** Closeout agent C56: BG6 G-43 + G-44 + BG5 G-35 mock scope `eaf344a`,
 G-47 / G-49 / G-50 `4f59960`, G-36 `81cee62`, docs + Q617 (PHI reason without preview; Q600 a decides: default a,
