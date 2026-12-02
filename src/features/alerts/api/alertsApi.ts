@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFarmSettingsFullQuery } from '@/features/farm-scope';
-import { apiPage, apiRequest, farmScopeQuery, signalOption } from '@/shared/api';
+import { apiPage, apiRequest, farmScopeQuery, queryRoots, signalOption } from '@/shared/api';
 import { alertSchema, alertSummarySchema, seenAnswerSchema, type AlertCategory } from '../schemas';
 
 /** The backend's default page (openapi:31720; owner Q636 a: pages of 20 with «Daha çox göstər»). */
@@ -25,7 +25,7 @@ const queryOf = ({ farmId, belowNormDays, category, seen }: AlertsAsk) => ({
 });
 
 export const alertKeys = {
-  all: ['alerts'] as const,
+  all: queryRoots.alerts,
   list: (ask: AlertsAsk) => [...alertKeys.all, 'list', ask] as const,
   summary: (ask: Omit<AlertsAsk, 'category'>) => [...alertKeys.all, 'summary', ask] as const,
 };

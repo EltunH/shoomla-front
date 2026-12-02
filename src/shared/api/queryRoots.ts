@@ -5,6 +5,8 @@
 export const queryRoots = {
   /** The signed-in user (`/me`) and its permissions: read again after any 403 (group RE5, owner Q492 a). */
   auth: ['auth'],
+  /** The alerts are derived from every module's data (P:14765): any write reads them again (BF gate G-9). */
+  alerts: ['alerts'],
   land: ['land'],
   plantings: ['plantings'],
   fieldWork: ['field-work'],

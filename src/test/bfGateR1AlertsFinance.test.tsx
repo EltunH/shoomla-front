@@ -6,6 +6,7 @@ import { EMPLOYEES } from '@/mocks/fieldWork';
 import { FARM_SETTINGS, USERS } from '@/mocks/fixtures';
 import { issueSession } from '@/mocks/session';
 import { ACCOUNTS } from '@/mocks/users';
+import { createQueryClient } from '@/shared/api/queryClient';
 import { env } from '@/shared/config/env';
 
 // BF gate round 1, G-13 and G-9 (docs/inventory/gates/bf-group.md «bf2b-alerts-finance.md»): every «Maliyyə» alert is
@@ -367,6 +368,18 @@ describe('G-13: the «Maliyyə» alerts equal the module reads', () => {
 });
 
 describe('G-9: the bell count follows a solved cause', () => {
+  test('a successful write marks every alert read stale, so the bell and the list read the derived rows again', async () => {
+    // Live B-stale (fix run): the booking dropped the row in the mock, but the app kept the 30 s fresh list and bell.
+    const client = createQueryClient();
+    const key = ['alerts', 'summary', { farmId: 'f1', belowNormDays: null, seen: false }];
+    client.setQueryData(key, { total: 41 });
+    await client
+      .getMutationCache()
+      .build(client, { mutationFn: () => Promise.resolve('booked') })
+      .execute(undefined);
+    expect(client.getQueryState(key)?.isInvalidated).toBe(true);
+  });
+
   test('booking the oldest pending salary month drops its row and `/alerts/summary` total by one', async () => {
     const pending = await get<{ month: string }[]>('/finance/salaries/pending?farmId=f1&limit=100');
     const month = pending[0]!.month;
