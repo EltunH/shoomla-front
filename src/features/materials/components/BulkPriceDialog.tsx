@@ -47,9 +47,9 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
   const nameOf = (batch: MaterialBatch) =>
     stockRow(batch)?.materialName ?? batch.materialName ?? '—';
   const unitOf = (batch: MaterialBatch) => stockRow(batch)?.unit ?? batch.unit ?? '';
-  // The record's place as the backend sends it (P:11947, AN-277), else the orchard's store (Q171 a).
-  const placeOf = (batch: MaterialBatch) =>
-    batch.place ?? t('materials.stock.storePlace', { farm: farmName });
+  // The record's place (P:11947, AN-277): every batch sits in the orchard's store (Q171 a), built in the app language
+  // (FF-X-4), not the backend's Azerbaijani `place`.
+  const storePlace = t('materials.stock.storePlace', { farm: farmName });
 
   const lockText = (batch: MaterialBatch) =>
     batch.lockedBy ? `${batch.lockedBy.docNo} · ${formatDate(batch.lockedBy.date)}` : null;
@@ -155,7 +155,7 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
                 <div className="truncate text-[12.5px] font-semibold text-ink">{nameOf(batch)}</div>
                 <div className="tnum text-[11px] text-subtle">
                   {t('materials.bulkPrice.meta', {
-                    place: placeOf(batch),
+                    place: storePlace,
                     qty:
                       batch.inStockMilli > 0
                         ? rawQuantity(batch.inStockMilli, unit)
@@ -172,7 +172,7 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
                 aria-label={t('materials.bulkPrice.priceOf', {
                   name: nameOf(batch),
                   // An opening batch has no document (BW8h1): its place, as the old `docNo` text.
-                  docNo: batch.docNo ?? placeOf(batch),
+                  docNo: batch.docNo ?? storePlace,
                 })}
                 value={prices[batch.id] ?? ''}
                 onChange={(event) =>

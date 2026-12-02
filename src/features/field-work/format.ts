@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { formatRowRanges } from '@/features/plantings';
 import { formatNumber, formatUpTo } from '@/shared/lib/format';
 import { ROW_RANGE } from './schemas';
@@ -138,3 +139,35 @@ export const STATUS_TONE: Record<WorkStatus, 'success' | 'danger' | 'pending'> =
   PARTIAL: 'pending',
   CANCELLED: 'danger',
 };
+
+/**
+ * The crew of a line as the prototype's `w.crew` (P:14185): one name «{name} {n} nəfər», several «{A} + {B} · {n} nəfər»
+ * (each name once, the monthly staff after the categories), a category with no stored name «İşçi»; empty without a crew,
+ * «—» when the read carries no crew lines.
+ * Built from `crew[]`, `staffIds` and the stored `names` (BR-22, BR-48) in the app language (FF-X-4, FF-d-5); an imported
+ * line keeps its file's text when sent, else its `importedCrew` (BR-49).
+ */
+export function crewTextOf(
+  entry: Pick<WorkEntry, 'crew' | 'staffIds' | 'names' | 'crewText' | 'imported' | 'importedCrew'>,
+  t: TFunction,
+): string {
+  if (entry.imported) {
+    if (entry.crewText) return entry.crewText;
+    const crew = entry.importedCrew;
+    return crew ? t('fieldWork.crewOne', { name: crew.name, count: crew.headcount }) : '';
+  }
+  // A read without the crew lines (no BR-48 `crew`, no detail workers) cannot name it.
+  const crew = entry.crew;
+  if (crew === null) return '—';
+  if (crew.length + entry.staffIds.length === 0) return '';
+  const names = [
+    ...new Set([
+      ...crew.map((line) => entry.names[line.categoryId] ?? t('fieldWork.crewWorker')),
+      ...entry.staffIds.flatMap((id) => entry.names[id] ?? []),
+    ]),
+  ];
+  const count = crew.reduce((sum, line) => sum + line.headcount, 0) + entry.staffIds.length;
+  return names.length <= 1
+    ? t('fieldWork.crewOne', { name: names[0] ?? t('fieldWork.crewWorker'), count })
+    : t('fieldWork.crewMany', { names: names.join(' + '), count });
+}

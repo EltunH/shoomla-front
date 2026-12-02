@@ -34,6 +34,7 @@ import {
   useStockBatchesQuery,
 } from '../api/useFieldWorkQueries';
 import {
+  crewTextOf,
   formatRate,
   formatRows,
   GRAM_PER_KG,
@@ -1024,7 +1025,7 @@ function CompleteForm({ farmId, entry, lookups, canSetWage, onClose }: CompleteD
     // The line's stored name (R-25, owner Q249 a), else the list's; the rules of the form by id.
     lookups.taskName(entry),
     lookups.parcelName(entry.parcelId, entry.parcelNo),
-    entry.crewText ?? '—',
+    crewTextOf(entry, t),
   ].join(' · ');
   // Hourly and daily drivers are paid by the hour / day, not as monthly attendees (P:14616).
   const attendeeChoices = lookups.employees.filter(

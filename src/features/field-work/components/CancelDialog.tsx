@@ -9,6 +9,7 @@ import { useFieldError, VALIDATION_KEYS } from '@/shared/i18n';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Field, Input, Modal, toast } from '@/shared/ui';
 import { useCancelMutation } from '../api/useFieldWorkMutations';
+import { crewTextOf } from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import { cancelFormSchema, REASON_MAX } from '../schemas';
 import type { CancelFormValues, WorkEntry } from '../types';
@@ -99,7 +100,7 @@ export function CancelDialog({ farmId, entry, lookups, onClose }: CancelDialogPr
     entry.docNo,
     lookups.taskName(entry),
     lookups.parcelName(entry.parcelId, entry.parcelNo),
-    entry.crewText,
+    crewTextOf(entry, t),
   ]
     .filter(Boolean)
     .join(' · ');

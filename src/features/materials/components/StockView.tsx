@@ -257,8 +257,8 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
         // The late price (the BR-56 extra) when sent, else the batch's own; «—» unpriced.
         price: priceText(batch.effectivePrice ?? batch.unitPrice, material.unit),
         qty: formatQuantity(batch.inStockMilli, material.unit),
-        // The search reads the record's place too, «{orchard} anbarı» (P:10282, AN-277).
-        ...(batch.place ? { match: batch.place } : {}),
+        // The search reads the record's place too, «{orchard} anbarı» (P:10282, AN-277), in the app language (FF-X-4).
+        match: storePlace(material),
       }));
   // P:2996-2998, P:13866: a move's place is its reason and its price the unit price; a Ziyan line names its source
   // and has no price (AN-166). One row per line as the backend returns it (owner Q40 a, gate G-2).

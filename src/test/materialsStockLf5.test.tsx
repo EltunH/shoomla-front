@@ -146,7 +146,7 @@ describe('bulk price meta (M-17, AN-277)', () => {
     expect(metas.every((meta) => meta.startsWith('Quba Bağı anbarı · '))).toBe(true);
   });
 
-  test('K-1: another place from the backend is shown as sent (no frontend «{bağ} anbarı»)', async () => {
+  test('K-1, FF-X-4: a place text the backend sends is not printed: the app builds «{bağ} anbarı»', async () => {
     signInAs('sahib@shoomla.az');
     configureApiAuth(createSessionBridge(() => undefined));
     const batches = await materialsApi.batches('f1', { unpriced: true });
@@ -170,6 +170,6 @@ describe('bulk price meta (M-17, AN-277)', () => {
       .getAllByRole('listitem')
       .map((item) => plain(item.querySelector('.tnum')?.textContent));
     expect(metas.length).toBe(batches.length);
-    expect(metas.every((meta) => meta.startsWith('Nar · 1-ci kvartal · '))).toBe(true);
+    expect(metas.every((meta) => meta.startsWith('Quba Bağı anbarı · '))).toBe(true);
   });
 });

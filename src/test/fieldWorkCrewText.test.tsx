@@ -52,6 +52,8 @@ test('I-3: the search matches the stored text', async () => {
 test('I-4, I-5: the complete and cancel dialogs end their meta line with the stored text', async () => {
   const entry = db.workEntries.find((item) => item.docNo === 'Sİ-015')!;
   entry.staffIds = ['emp-f1-1'];
+  // The record stores the names it points at (R-25, BR-22); the app builds the crew text from them (FF-X-4).
+  entry.names = { ...entry.names, 'emp-f1-1': 'Elşən Quliyev' };
   const { user } = await openJournal();
   await user.click(
     within(rowOf('Sİ-015')).getByRole('button', {

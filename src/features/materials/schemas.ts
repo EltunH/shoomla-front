@@ -224,11 +224,6 @@ export const materialBatchSchema = z.object({
   effectivePrice: money,
   isSeedling: z.boolean().optional(),
   /**
-   * AN-277: the record's place as the prototype writes it, «{orchard} anbarı» for a store batch (P:10282 `loc`): the
-   * bulk-price meta line (P:4028, P:11947) and the stock search read it.
-   */
-  place: z.string().optional(),
-  /**
    * AN-88: the work entry that spent this unpriced batch in a locked period (R-52); a late price for it is refused (423).
    */
   lockedBy: z.object({ docNo: z.string(), date: z.string() }).nullish(),

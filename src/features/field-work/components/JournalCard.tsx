@@ -19,7 +19,14 @@ import { formatDate, formatMoney, formatQuantity } from '@/shared/lib/format';
 import { Badge, ErrorState, ListSkeleton } from '@/shared/ui';
 import { useJournalQuery, useJournalTotalQuery } from '../api/useFieldWorkQueries';
 import { factSearchText, factText } from '../fact';
-import { formatFigure, formatRate, formatRows, signedPct, STATUS_TONE } from '../format';
+import {
+  crewTextOf,
+  formatFigure,
+  formatRate,
+  formatRows,
+  signedPct,
+  STATUS_TONE,
+} from '../format';
 import type { FieldWorkLookups } from '../hooks/useFieldWorkLookups';
 import { useLakeName } from '../hooks/useLakeChoice';
 import { useMaterialName } from '../hooks/useMaterialName';
@@ -150,7 +157,7 @@ export function JournalCard({
         entry.docNo,
         rowLookups(entry).taskName(entry),
         rowLookups(entry).parcelName(entry.parcelId, entry.parcelNo),
-        entry.crewText ?? '',
+        crewTextOf(entry, t),
         entry.planText,
         factSearchText(entry, factOf(entry)),
       ]
@@ -386,8 +393,8 @@ export function JournalCard({
                         )}
                       </td>
                       <td className="px-2 py-[10px] align-top text-label text-ink-3">
-                        {/* The stored crew text (AN-190, BR-48 extra); a backend row has none: «—». */}
-                        {entry.crewText ?? '—'}
+                        {/* The crew text built from the line's crew (AN-190, FF-X-4); '' without a crew. */}
+                        {crewTextOf(entry, t)}
                         <WageLines entry={entry} workUnit={lookups.taskUnitLabel(entry)} />
                       </td>
                       <td className="px-2 py-[10px] align-top text-label text-ink-3">
