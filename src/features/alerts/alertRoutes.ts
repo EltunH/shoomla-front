@@ -90,7 +90,8 @@ export function alertTarget(row: Alert): AlertTarget | null {
     case 'irrigation_due_today':
     case 'irrigation_overdue':
     case 'irrigation_plan_ended_by_other':
-      return path(MODULE_PATHS.irrigation, { irrigationTab: 'schedule' });
+      // «Suvarma & Göllər» › «Suvarma qrafiki» (P:14688 `irTab:'qrafik'`), the view's own `?tab=` link.
+      return path(`${MODULE_PATHS.irrigation}?tab=schedule`);
     case 'stock_below_min':
       return path(MODULE_PATHS.materials, {
         stockRow: { state: 'IN_STOCK', rowId: row.materialId ?? '' },

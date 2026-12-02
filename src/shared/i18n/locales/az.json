@@ -5637,6 +5637,65 @@
       "lot_ready_to_close": {
         "title": "{{doc}} — qalıq 0, yekunlaşdırmaq olar",
         "sub": "{{product}} tam satılıb, lot isə açıq qalıb — avto-bağlama yoxdur, Sahib «Yekunlaşdır» bassın"
+      },
+      "attendance_unassigned_today": {
+        "title": "Davamiyyət: {{n}} işçi bu gün heç bir işə təyin olunmayıb",
+        "sub": "{{names}} — gəlib işarələnib, amma bu günün heç bir iş faktında (Tamamlada) adı yoxdur"
+      },
+      "attendance_pending": {
+        "title": "Təsdiq gözləyən davamiyyət: {{n}} qeyd (keçmiş günə yazılıb)",
+        "sub": "{{date}} — {{who}} — Davamiyyət tabelində tarixi seçib «Təsdiqlə» (yalnız Sahib)"
+      },
+      "norma_below": {
+        "title": "{{head}} — norma altı",
+        "sub": "{{parcel}} · {{date}} · səbəb: {{reason}}"
+      },
+      "dose_deviation": {
+        "title": "{{head}} — doza kənarı",
+        "sub": "{{parcel}} · {{date}} · {{lines}} · səbəb: {{reason}}"
+      },
+      "plan_overdue": {
+        "title": "{{head}} — plan tarixi keçib, tamamlanmayıb",
+        "sub": "{{parcel}} · {{date}} — Tamamla və ya ləğv et"
+      },
+      "phi_window": {
+        "title": "{{parcel}} — PHI pəncərəsi aktivdir",
+        "sub": "«{{material}}» — təhlükəsiz yığım {{date}}-dən (MRL/ixrac riski)"
+      },
+      "phi_sold": {
+        "title": "{{doc}} — PHI müddətində yığılmış məhsul satılıb",
+        "sub": "{{parcel}} · {{date}}"
+      },
+      "windows": {
+        "reiTitle": "{{parcel}} — sahəyə çıxış məhduddur ({{label}})",
+        "washTitle": "{{parcel}} — suvarma gözləməsi ({{label}})",
+        "sub": "«{{material}}» vurulub — {{label}} {{date}}-dən təhlükəsizdir",
+        "rei_hand_window": "əl işləri",
+        "rei_machine_window": "maşınla işlər",
+        "wash_window": "yağış tipli suvarma"
+      },
+      "irrigation_due_today": {
+        "title": "{{parcel}} — bu gün suvarma günüdür"
+      },
+      "irrigation_overdue": {
+        "title": "{{parcel}} — suvarma gecikib",
+        "sub": "{{date}} suvarma günü idi · {{rule}}"
+      },
+      "irrigation_plan_ended_by_other": {
+        "title": "{{parcel}} — suvarma qrafikinizi {{who}} sonlandırdı",
+        "sub": "səbəb: {{reason}}"
+      },
+      "lease_expired": {
+        "title": "{{parcel}} — icarə müqaviləsinin vaxtı keçib",
+        "sub": "bitmə: {{date}} — yenilənməlidir"
+      },
+      "lease_expiring": {
+        "title": "{{parcel}} — icarənin bitməsinə {{days}} gün qalır",
+        "sub": "bitmə: {{date}}"
+      },
+      "rows_unplanted": {
+        "title": "{{parcel}} — {{n}} cərgə sortsuz",
+        "sub": "əkməni qeyd edin (boş cərgə aqro-plana düşmür)"
       }
     }
   }

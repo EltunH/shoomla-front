@@ -29,6 +29,10 @@ type Tab = 'journal' | 'attendance';
 
 /** The navigation state of a header search work hit (`features/search`, AU5). */
 const arrivalSchema = z.object({ openEntry: z.object({ id: z.string(), farmId: z.string() }) });
+/** The navigation state of an attendance alert (`features/alerts`, BF2c): its day, or null for today. */
+const attendanceArrivalSchema = z.object({
+  openAttendance: z.object({ farmId: z.string(), day: z.string().nullable() }),
+});
 
 /**
  * A line's detail, read by id (`GET /v1/work-entries/{id}`): from the attendance sheet, which knows only the id, and
@@ -376,6 +380,22 @@ export function FieldWorkView() {
   const journalView = view ?? defaultJournalView();
   const tab: Tab = journalView.tab;
   const setTab = (next: Tab) => setJournalView({ tab: next });
+  // An attendance alert arrives with its day (`fwTab:'davamiyyet', attDate`, P:14672-14673; group BF, BF2c): the
+  // attendance tab on that day and its month, read once.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const attendanceArrival = attendanceArrivalSchema.safeParse(location.state).data;
+  const attendanceDay = attendanceArrival ? attendanceArrival.openAttendance.day : undefined;
+  useEffect(() => {
+    if (attendanceDay === undefined) return;
+    setJournalView({
+      tab: 'attendance',
+      ...(attendanceDay === null
+        ? {}
+        : { attendance: { day: attendanceDay, month: attendanceDay.slice(0, 7) } }),
+    });
+    void navigate({ search: location.search }, { replace: true, state: null });
+  }, [attendanceDay, location.search, navigate, setJournalView]);
   const canPlan = permissions.canPlan;
   // On an archived farm the shell's notice gives the reason (owner decision 6a), not the role.
   const isViewOnly =

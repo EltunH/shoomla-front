@@ -1,8 +1,15 @@
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { useTerm } from '@/features/farm-scope';
+import { planRuleText } from '@/features/irrigation';
 import { parcelLabelOf } from '@/features/land';
-import { formatDate, formatDateTime, formatKg, formatMoney } from '@/shared/lib/format';
+import {
+  formatDate,
+  formatDateLong,
+  formatDateTime,
+  formatKg,
+  formatMoney,
+} from '@/shared/lib/format';
 import type { Alert } from './schemas';
 
 // The words of a row (map `Alerts Logic.md` §3.1): display only. Every figure, date difference and amount is the
@@ -182,8 +189,123 @@ function financeWords(row: Alert, { t, farmName, showFarm }: Context): AlertWord
   }
 }
 
+/** The work row's head «{Sİ-n} · {type}» (P:14676-14679). */
+const workHead = (row: Alert) => `${text(row.docNo)} · ${text(row.taskName)}`;
+
+function fieldWords(row: Alert, { t, parcel }: Context): AlertWords | null {
+  const material = text(row.materialName);
+  const rule = () =>
+    row.everyDays == null || row.hoursMilli == null
+      ? DASH
+      : planRuleText(t, { everyDays: row.everyDays, hoursMilli: row.hoursMilli });
+  switch (row.code) {
+    case 'attendance_unassigned_today':
+      return {
+        title: t('alerts.kinds.attendance_unassigned_today.title', {
+          n: whole(row.names?.length ?? row.employeeIds?.length),
+        }),
+        sub: t('alerts.kinds.attendance_unassigned_today.sub', {
+          names: row.names?.join(', ') || DASH,
+        }),
+      };
+    case 'attendance_pending':
+      return {
+        title: t('alerts.kinds.attendance_pending.title', { n: whole(row.count) }),
+        sub: t('alerts.kinds.attendance_pending.sub', {
+          date: day(row.businessDate),
+          who: text(row.userName),
+        }),
+      };
+    case 'norma_below':
+      return {
+        title: t('alerts.kinds.norma_below.title', { head: workHead(row) }),
+        sub: t('alerts.kinds.norma_below.sub', {
+          parcel,
+          date: day(row.businessDate),
+          reason: row.reason || DASH,
+        }),
+      };
+    case 'dose_deviation':
+      return {
+        title: t('alerts.kinds.dose_deviation.title', { head: workHead(row) }),
+        sub: t('alerts.kinds.dose_deviation.sub', {
+          parcel,
+          date: day(row.businessDate),
+          // «{material} ±{pct}%» (P:14678).
+          lines:
+            row.doseLines
+              ?.map((line) => `${line.materialName} ${line.pct > 0 ? '+' : ''}${String(line.pct)}%`)
+              .join(', ') || DASH,
+          reason: row.reason || DASH,
+        }),
+      };
+    case 'plan_overdue':
+      return {
+        title: t('alerts.kinds.plan_overdue.title', { head: workHead(row) }),
+        sub: t('alerts.kinds.plan_overdue.sub', { parcel, date: day(row.businessDate) }),
+      };
+    case 'phi_window':
+      return {
+        title: t('alerts.kinds.phi_window.title', { parcel }),
+        sub: t('alerts.kinds.phi_window.sub', { material, date: day(row.safeOn) }),
+      };
+    case 'phi_sold':
+      return {
+        title: t('alerts.kinds.phi_sold.title', { doc: text(row.docNo) }),
+        sub: t('alerts.kinds.phi_sold.sub', { parcel, date: day(row.businessDate) }),
+      };
+    case 'rei_hand_window':
+    case 'rei_machine_window':
+    case 'wash_window': {
+      const label = t(`alerts.kinds.windows.${row.code}`);
+      return {
+        title: t(
+          row.code === 'wash_window'
+            ? 'alerts.kinds.windows.washTitle'
+            : 'alerts.kinds.windows.reiTitle',
+          { parcel, label },
+        ),
+        sub: t('alerts.kinds.windows.sub', { material, label, date: day(row.safeOn) }),
+      };
+    }
+    case 'irrigation_due_today':
+      return { title: t('alerts.kinds.irrigation_due_today.title', { parcel }), sub: rule() };
+    case 'irrigation_overdue':
+      return {
+        title: t('alerts.kinds.irrigation_overdue.title', { parcel }),
+        sub: t('alerts.kinds.irrigation_overdue.sub', {
+          date: day(row.businessDate),
+          rule: rule(),
+        }),
+      };
+    case 'irrigation_plan_ended_by_other':
+      return {
+        title: t('alerts.kinds.irrigation_plan_ended_by_other.title', {
+          parcel,
+          who: text(row.userName),
+        }),
+        sub: t('alerts.kinds.irrigation_plan_ended_by_other.sub', { reason: row.reason || DASH }),
+      };
+    case 'lease_expired':
+    case 'lease_expiring':
+      return {
+        title: t(`alerts.kinds.${row.code}.title`, { parcel, days: whole(row.remainingDays) }),
+        sub: t(`alerts.kinds.${row.code}.sub`, {
+          date: row.leaseEnd ? formatDateLong(row.leaseEnd) : DASH,
+        }),
+      };
+    case 'rows_unplanted':
+      return {
+        title: t('alerts.kinds.rows_unplanted.title', { parcel, n: whole(row.rowsUnplanted) }),
+        sub: t('alerts.kinds.rows_unplanted.sub'),
+      };
+    default:
+      return null;
+  }
+}
+
 export function wordsOf(row: Alert, context: Context): AlertWords {
-  return financeWords(row, context) ?? { title: DASH, sub: '' };
+  return financeWords(row, context) ?? fieldWords(row, context) ?? { title: DASH, sub: '' };
 }
 
 /** The row's words with its farm's term and name. */

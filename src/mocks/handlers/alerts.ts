@@ -47,7 +47,7 @@ function planAlerts(farmId: string, userId: string): MockAlert[] {
       if (plan.status === 'ENDED') {
         const isOther =
           plan.createdById === userId && plan.endedById !== null && plan.endedById !== userId;
-        return isOther && plan.endedOn !== null && daysBetween(plan.endedOn, today) < ENDED_DAYS
+        return isOther && plan.endedOn !== null && daysBetween(plan.endedOn, today) <= ENDED_DAYS
           ? [
               mockAlert('irrigation_plan_ended_by_other', 'IRRIGATION', 'AMBER', farmId, plan.id, {
                 ...base,

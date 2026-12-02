@@ -5637,6 +5637,65 @@
       "lot_ready_to_close": {
         "title": "{{doc}} — nothing left, can be closed",
         "sub": "{{product}} is sold out, but the lot is still open — no auto close, the Owner presses «Close»"
+      },
+      "attendance_unassigned_today": {
+        "title": "Attendance: {{n}} workers have no work today",
+        "sub": "{{names}} — marked present, but not named on any work fact of today (Complete)"
+      },
+      "attendance_pending": {
+        "title": "Attendance awaiting approval: {{n}} entries (written for a past day)",
+        "sub": "{{date}} — {{who}} — pick the date on the attendance sheet and «Approve» (Owner only)"
+      },
+      "norma_below": {
+        "title": "{{head}} — below norm",
+        "sub": "{{parcel}} · {{date}} · reason: {{reason}}"
+      },
+      "dose_deviation": {
+        "title": "{{head}} — off the dose",
+        "sub": "{{parcel}} · {{date}} · {{lines}} · reason: {{reason}}"
+      },
+      "plan_overdue": {
+        "title": "{{head}} — plan date passed, not completed",
+        "sub": "{{parcel}} · {{date}} — Complete or cancel"
+      },
+      "phi_window": {
+        "title": "{{parcel}} — PHI window active",
+        "sub": "«{{material}}» — safe to harvest from {{date}} (MRL/export risk)"
+      },
+      "phi_sold": {
+        "title": "{{doc}} — produce harvested within the PHI was sold",
+        "sub": "{{parcel}} · {{date}}"
+      },
+      "windows": {
+        "reiTitle": "{{parcel}} — field entry restricted ({{label}})",
+        "washTitle": "{{parcel}} — irrigation wait ({{label}})",
+        "sub": "«{{material}}» applied — {{label}} safe from {{date}}",
+        "rei_hand_window": "hand work",
+        "rei_machine_window": "machine work",
+        "wash_window": "rain-type irrigation"
+      },
+      "irrigation_due_today": {
+        "title": "{{parcel}} — irrigation day today"
+      },
+      "irrigation_overdue": {
+        "title": "{{parcel}} — irrigation late",
+        "sub": "{{date}} was the irrigation day · {{rule}}"
+      },
+      "irrigation_plan_ended_by_other": {
+        "title": "{{parcel}} — {{who}} ended your irrigation schedule",
+        "sub": "reason: {{reason}}"
+      },
+      "lease_expired": {
+        "title": "{{parcel}} — the lease has expired",
+        "sub": "end: {{date}} — must be renewed"
+      },
+      "lease_expiring": {
+        "title": "{{parcel}} — {{days}} days left on the lease",
+        "sub": "end: {{date}}"
+      },
+      "rows_unplanted": {
+        "title": "{{parcel}} — {{n}} rows without a variety",
+        "sub": "record the planting (an empty row is not in the agro plan)"
       }
     }
   }

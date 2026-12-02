@@ -1,0 +1,23 @@
+(lock wait 0 s)
+K Sahə 1 «Davamiyyət: 2 işçi bu gün heç bir işə təyin olunmayıb»: {"path":"/field-work","dialog":null,"h1":"Sahə işləri"}
+K Sahə 2 «Təsdiq gözləyən davamiyyət: 2 qeyd (keçmiş günə yazılıb)»: {"path":"/field-work","dialog":null,"h1":"Sahə işləri"}
+K Sahə 3 «Sİ-019 · Dərmanlama — doza kənarı»: {"path":"/field-work","dialog":"Sİ-019 · 21.10.2026 · Dərmanlama tamamlandı Alma bağı · 3-cü","h1":"Sahə işləri"}
+K Sahə 4 «Sİ-011 · Budama — plan tarixi keçib, tamamlanmayıb»: {"path":"/field-work","dialog":"Sİ-011 · 26.10.2026 · Budama gözləyir Şaftalı bağı · 1-ci kv","h1":"Sahə işləri"}
+K Sahə 5 «Sİ-012 · Məhsul yığımı — plan tarixi keçib, tamamlanmayıb»: {"path":"/field-work","dialog":"Sİ-012 · 27.10.2026 · Məhsul yığımı gözləyir Alma bağı · 2-c","h1":"Sahə işləri"}
+K Sahə 6 «Sİ-014 · Dərmanlama — plan tarixi keçib, tamamlanmayıb»: {"path":"/field-work","dialog":"Sİ-014 · 27.10.2026 · Dərmanlama gözləyir Alma bağı · 3-cü k","h1":"Sahə işləri"}
+K Sahə 7 «Sİ-015 · Budama — plan tarixi keçib, tamamlanmayıb»: {"path":"/field-work","dialog":"Sİ-015 · 27.10.2026 · Budama gözləyir Alma bağı · 1-ci kvart","h1":"Sahə işləri"}
+K Sahə 8 «Sİ-016 · Suvarma — plan tarixi keçib, tamamlanmayıb»: {"path":"/field-work","dialog":"Sİ-016 · 26.10.2026 · Suvarma gözləyir Alma bağı · 1-ci kvar","h1":"Sahə işləri"}
+K Sahə 9 «Sİ-024 · Məhsul yığımı — plan tarixi keçib, tamamlanmayıb»: {"path":"/field-work","dialog":"Sİ-024 · 24.10.2026 · Məhsul yığımı gözləyir Alma bağı · 1-c","h1":"Sahə işləri"}
+K Sahə 10 «Sİ-025 · Budama — plan tarixi keçib, tamamlanmayıb»: {"path":"/field-work","dialog":"Sİ-025 · 20.12.2025 · Budama gözləyir Alma bağı · 1-ci kvart","h1":"Sahə işləri"}
+K Sahə 11 «Sİ-026 · Məhsul yığımı — plan tarixi keçib, tamamlanmayıb»: {"path":"/field-work","dialog":"Sİ-026 · 26.10.2026 · Məhsul yığımı gözləyir Alma bağı · 3-c","h1":"Sahə işləri"}
+K Sahə 12 «Sİ-028 · Budama — plan tarixi keçib, tamamlanmayıb»: {"path":"/field-work","dialog":"Sİ-028 · 24.10.2026 · Budama gözləyir Alma bağı · 3-cü kvart","h1":"Sahə işləri"}
+K Sahə 13 «Sİ-029 · Suvarma — plan tarixi keçib, tamamlanmayıb»: {"path":"/field-work","dialog":"Sİ-029 · 21.10.2026 · Suvarma gözləyir Alma bağı · 3-cü kvar","h1":"Sahə işləri"}
+K Sahə 14 «Sİ-031 · Dərmanlama — plan tarixi keçib, tamamlanmayıb»: {"path":"/field-work","dialog":"Sİ-031 · 26.10.2026 · Dərmanlama gözləyir Alma bağı · 2-ci k","h1":"Sahə işləri"}
+K Sahə 15 «Alma bağı · 1-ci kvartal — PHI pəncərəsi aktivdir»: {"path":"/field-work","dialog":null,"h1":"Sahə işləri"}
+K Sahə 16 «GS-002 — PHI müddətində yığılmış məhsul satılıb»: {"path":"/field-work","dialog":null,"h1":"Sahə işləri"}
+K Sahə 17 «Alma bağı · 1-ci kvartal — sahəyə çıxış məhduddur (əl işləri)»: {"path":"/field-work","dialog":null,"h1":"Sahə işləri"}
+K Sahə 18 «Alma bağı · 2-ci kvartal — suvarma gözləməsi (yağış tipli suvarma)»: {"path":"/field-work","dialog":null,"h1":"Sahə işləri"}
+K Torpaq 1 «Alma bağı · 3-cü kvartal — icarə müqaviləsinin vaxtı keçib»: {"path":"/orchards/f1k3","dialog":null,"h1":"Bağlar & Torpaq"}
+K Torpaq 2 «Şaftalı bağı · 1-ci kvartal — 14 cərgə sortsuz»: {"path":"/orchards/f1k4","dialog":null,"h1":"Bağlar & Torpaq"}
+K Suvarma 1 «Alma bağı · 1-ci kvartal — bu gün suvarma günüdür»: {"path":"/irrigation?tab=schedule","dialog":null,"h1":"Suvarma & Göllər"}
+K Suvarma 2 «Alma bağı · 2-ci kvartal — suvarma gecikib»: {"path":"/irrigation?tab=schedule","dialog":null,"h1":"Suvarma & Göllər"}
