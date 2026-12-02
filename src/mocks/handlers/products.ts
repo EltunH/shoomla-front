@@ -58,15 +58,11 @@ const nextStamp = (current: string) =>
 const tooShort = (name: string) =>
   name.length < 2 ? apiError(422, 'VALIDATION', 'Name too short') : null;
 // A product name clash is 422 rule 3.10.5-unique (openapi); the backend sends no `details` yet (BR-26), the mock keeps
-// the row as a BR-pending extra. A category rename (BR-33, not in the backend) keeps the mock's 409 DUPLICATE.
+// the row as a BR-pending extra. A category rename (BR-33, not in the backend) answers the same (FF-b-1).
 const duplicateError = (existing: { name: string; active: boolean }) =>
   apiError(422, 'VALIDATION', 'Name exists', {
     rule: '3.10.5-unique',
     details: { field: 'name', existing: { name: existing.name, active: existing.active } },
-  });
-const categoryDuplicateError = (existing: { name: string }) =>
-  apiError(409, 'DUPLICATE', 'Name exists', {
-    details: { field: 'name', existing: { name: existing.name, active: true } },
   });
 /** A category or unit that is not a live, active row of the farm (openapi rule 3.10.5-fk, `details.field`). */
 const notOfFarm = (field: string) =>
@@ -360,7 +356,7 @@ export const productsHandlers = [
     const bad = tooShort(name);
     if (bad) return bad;
     const existing = categoryMatch(current.farmId, name, current.id);
-    if (existing) return categoryDuplicateError(existing);
+    if (existing) return duplicateError({ name: existing.name, active: true });
     const next = { ...current, name, updatedAt: nextStamp(current.updatedAt) };
     db.productCategories = db.productCategories.map((item) => (item.id === next.id ? next : item));
     return ok(categoryView(next));

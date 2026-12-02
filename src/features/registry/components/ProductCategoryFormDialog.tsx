@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelectedFarm } from '@/features/farm-scope';
-import { errorMessageKey, isApiError } from '@/shared/api';
+import { errorMessageKey } from '@/shared/api';
 import { Field, Input, toast } from '@/shared/ui';
 import { useCreateCatalogRow, useUpdateCatalogRow } from '../api/catalogApi';
 import { productCategoriesSource, useProductCategoriesQuery } from '../api/productsApi';
 import { NAME_MAX, catalogDuplicateSchema } from '../schemas';
 import { productCategoryName, systemLabelClash } from '../systemLabels';
 import type { ProductCategory } from '../types';
+import { isUniqueClash } from '../uniqueClash';
 import { CatalogFormModal } from './CatalogFormModal';
 
 const NAME_MIN = 2;
@@ -59,16 +60,14 @@ export function ProductCategoryFormDialog({
     onClose();
   };
 
+  // A name clash is the catalogues' 422 `3.10.5-unique` (FF-b-1); without `details` the typed name.
   const handleError = (error: unknown) => {
-    const existing =
-      isApiError(error) && error.code === 'DUPLICATE'
-        ? catalogDuplicateSchema.safeParse(error.details).data?.existing
-        : undefined;
-    if (!existing) {
+    if (!isUniqueClash(error)) {
       toast.error(t(errorMessageKey(error)));
       return;
     }
-    setNameError(t('registry.catalog.renameDuplicate', { name: existing.name }));
+    const existing = catalogDuplicateSchema.safeParse(error.details).data?.existing;
+    setNameError(t('registry.catalog.renameDuplicate', { name: existing?.name ?? name.trim() }));
   };
 
   const submit = () => {

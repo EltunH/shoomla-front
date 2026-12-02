@@ -513,6 +513,41 @@ describe('BW8b2 product categories', () => {
     await waitFor(() => expect(confirm).toBeEnabled());
     expect(within(dialog).queryByRole('button', { name: t('common.actions.retry') })).toBeNull();
   });
+
+  // FINAL-2026-12 FF-b-1 (docs/inventory/drafts/ff-frontend-fixes.md FF-b1): a category rename's name clash is the
+  // catalogues' 422 `3.10.5-unique`, read under the field like every other catalogue.
+  test('FF-b-1: a rename onto a taken name is 422 3.10.5-unique and shows under the field', async () => {
+    const created = await send('sahib@shoomla.az', 'POST', '/product-categories', {
+      clientUuid: crypto.randomUUID(),
+      farmId: 'f1',
+      name: 'Tropik',
+    });
+    expect(created.status).toBe(201);
+    const { user } = await openProducts();
+    await user.click(
+      within(chipStrip()).getByRole('button', {
+        name: t('registry.catalog.products.chips.renameLabel', { name: 'Sirf test ucun' }),
+      }),
+    );
+    const form = await screen.findByRole('dialog', {
+      name: t('registry.catalog.editTitle.prodcat'),
+    });
+    const answers = recordAnswers('PATCH', '/v1/product-categories/');
+    const field = within(form).getByLabelText(/Ad/);
+    await user.clear(field);
+    await user.type(field, 'tropik');
+    await user.click(within(form).getByRole('button', { name: t('common.actions.save') }));
+    expect(
+      await within(form).findByText(t('registry.catalog.renameDuplicate', { name: 'Tropik' })),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(answers[0]?.json).not.toBeNull());
+    const { error } = answers[0]!.json as { error: { code: string; rule?: string } };
+    expect([answers[0]!.status, error.code, error.rule]).toEqual([
+      422,
+      'VALIDATION',
+      '3.10.5-unique',
+    ]);
+  });
 });
 
 describe('BW8b2 products', () => {
