@@ -746,6 +746,19 @@
       },
       "info": "Dublikat qaydası: bu bağda eyni adlı material varsa sətir ötürülür, mövcud qeyd dəyişmir. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin."
     },
+    "workerImport": {
+      "fields": {
+        "name": "Kateqoriya adı *",
+        "rate": "Kişi ₼/gün",
+        "rateF": "Qadın ₼/gün"
+      },
+      "errors": {
+        "RATE_EMPTY": "«{{label}}» boşdur",
+        "RATE_RANGE": "«{{label}}» 0-dan böyük, ən çox 1 000 000 olmalıdır: {{value}}",
+        "NAME_STAFF": "bu ad İşçilər siyahısında var"
+      },
+      "info": "Dublikat qaydası: bu bağda eyni adlı kateqoriya varsa sətir ötürülür, mövcud qeyd dəyişmir. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin."
+    },
     "related": {
       "title": "Əlaqəli qeydlər — canlı",
       "sales": "Satışlar",

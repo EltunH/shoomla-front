@@ -4151,7 +4151,7 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
   BF»); app formu və backend günəmuzd kateqoriyasında kişi qiymətini tələb edir (`CreateWorkerCategoryRequestDTO.rate`).
 - a) boş «Kişi ₼/gün» XƏTA (formdakı kimi); b) prototip kimi qiymətsiz yazılır, backend-ə tələb.
 - Tövsiyəm: a [Ehtimal]. Default: a
-- Built: a (planned, BF1b)
+- Built: a (BF1b, BR-99)
 - Cavab:
 
 ### Q642 - Sort importunda «Yetişmə» mətni
@@ -4189,7 +4189,7 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
   bağınkıdır (P:14313); app siyahısı hər bağın sətrini «Bağ» ilə göstərir (Q313 a).
 - a) hər bağın sətri ayrıca, sonda «Bağ» sütunu; b) ad bir dəfə, fərqli dəyər boş; c) prototip kimi.
 - Tövsiyəm: a [Ehtimal]; a seçilsə BR-97 (material ixracı) da dəyişir. Default: a
-- Built: a (planned, BF1b / BF1c / BF1d)
+- Built: a (BF1b günəmuzd, BR-100; BF1c / BF1d planned)
 - Cavab:
 
 ### Q646 - Kassada «son ödəniş» əslində son hərəkətin tarixidir
@@ -4259,5 +4259,21 @@ Mənbə: gate BF round 1 düzəlişi (G-15), `src/mocks/alerts.ts` `rowsAlerts` 
 - Tövsiyəm: a [Ehtimal].
 - Default: a
 - Built: a
+
+Cavab:
+
+### Q650 - Günəmuzd importunda işçinin adı ilə eyni kateqoriya adı
+
+Mənbə: `docs/questions/bf1x.md` Q650; BF1b qurulanda çıxdı (inventar
+`docs/inventory/drafts/bf1b-workers-categories-import.md` W-8)
+
+- Kontekst: kateqoriya və işçi adları bağda bir ad sahəsidir (Q318 a): formda işçinin adı ilə kateqoriya yaradılmır
+  (backend 422 `3.10.5-unique`, mock `src/mocks/handlers/workerCategories.ts` `clashOf`). Prototipin importu işçiləri
+  yoxlamır. Faylda «Elşən Quliyev;30;» kimi Quba Bağının işçisinin adı olan sətir gələrsə nə olsun?
+- a) XƏTA «bu ad İşçilər siyahısında var» (tərəf importundakı «bu ad başqa tərəfdə var» kimi; ya hamısı, ya heç biri).
+- b) DƏYİŞİKSİZ (ötürülür, kateqoriya yaranmır, qalan sətirlər yazılır).
+- Tövsiyəm: a (b-də istifadəçi kateqoriyanın yarandığını düşünür, amma yaranmır) [Ehtimal].
+- Default: a
+- Built: a (BF1b, BR-99)
 
 Cavab:

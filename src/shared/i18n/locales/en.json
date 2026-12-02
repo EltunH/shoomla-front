@@ -746,6 +746,19 @@
       },
       "info": "Duplicate rule: a row whose name already exists on this orchard is skipped and the existing material does not change. All or nothing: if even one row is an ERROR, nothing is written — fix the file first."
     },
+    "workerImport": {
+      "fields": {
+        "name": "Category name *",
+        "rate": "Men ₼/day",
+        "rateF": "Women ₼/day"
+      },
+      "errors": {
+        "RATE_EMPTY": "«{{label}}» is empty",
+        "RATE_RANGE": "«{{label}}» must be above 0 and at most 1 000 000: {{value}}",
+        "NAME_STAFF": "this name belongs to a person in Staff"
+      },
+      "info": "Duplicate rule: a row whose name already exists on this orchard is skipped and the existing category does not change. All or nothing: if even one row is an ERROR, nothing is written — fix the file first."
+    },
     "related": {
       "title": "Related records — live",
       "sales": "Sales",

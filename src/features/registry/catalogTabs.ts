@@ -14,6 +14,7 @@ import { LossReasonFormDialog } from './components/LossReasonFormDialog';
 import { MaterialDetail } from './components/MaterialDetail';
 import { MaterialFormDialog } from './components/MaterialFormDialog';
 import { MaterialImportDialog } from './components/MaterialImportDialog';
+import { WorkerImportDialog } from './components/WorkerImportDialog';
 import { ProductCategoryChips } from './components/ProductCategoryChips';
 import { ProductDetail } from './components/ProductDetail';
 import { ProductFormDialog } from './components/ProductFormDialog';
@@ -34,7 +35,7 @@ import { VarietyFormDialog } from './components/VarietyFormDialog';
 import { WorkerBanner } from './components/WorkerBanner';
 import { StaffTabForm, WorkersTabForm } from './components/WorkerForms';
 import { WorkerDetail } from './components/WorkerDetail';
-import { workersSource } from './api/workersApi';
+import { workerCategoryFileApi, workersSource } from './api/workersApi';
 import { workerFemaleText, workerKindText, workerRateText, workerScheduleText } from './workerText';
 import {
   categoryChipKey,
@@ -389,6 +390,8 @@ export const workersTab: CatalogTab<WorkerCategoryRow, WorkerCategoryFields> = {
   ],
   Banner: WorkerBanner,
   detail: { Body: WorkerDetail, baseHint: () => '', wide: true },
+  // BF1b (owner Q250 a): «İmport» / «İxrac» on BR-99 / BR-100.
+  file: { Import: WorkerImportDialog, exportFile: workerCategoryFileApi.exportFile },
   Form: WorkersTabForm,
 };
 

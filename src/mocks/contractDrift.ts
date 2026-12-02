@@ -605,6 +605,18 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'the Materiallar catalogue file «İxrac» (BF1, owner Q250 a, Q131 b, AN-9); a refusal toasts and saves nothing: BR-97',
   },
   {
+    op: 'POST /v1/imports/worker-categories',
+    kind: 'route',
+    slice: 'pending',
+    note: 'the Günəmuzd kateqoriyaları catalogue import on the owner template (BF1b, owner Q250 a, Q160 b, Q641 a, Q650 a): a dry run per row, the write all or nothing; a refused dry run shows its error in the modal and nothing is written: BR-99',
+  },
+  {
+    op: 'GET /v1/worker-categories/export',
+    kind: 'route',
+    slice: 'pending',
+    note: 'the Günəmuzd kateqoriyaları catalogue file «İxrac» (BF1b, owner Q250 a, Q131 b, Q645 a, AN-9); a refusal toasts and saves nothing: BR-100',
+  },
+  {
     op: 'POST /v1/imports/work-entries',
     kind: 'route',
     slice: 'pending',

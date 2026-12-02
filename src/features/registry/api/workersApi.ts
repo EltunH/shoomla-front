@@ -1,5 +1,9 @@
-import { apiAllPages, farmScopeQuery, queryRoots } from '@/shared/api';
-import { workerCategoryRowSchema } from '../schemas';
+import { apiAllPages, apiRequest, farmScopeQuery, queryRoots } from '@/shared/api';
+import {
+  partyExportFileSchema,
+  partyImportResultSchema,
+  workerCategoryRowSchema,
+} from '../schemas';
 import type { WorkerCategoryFields, WorkerCategoryRow } from '../types';
 import { catalogApi } from './catalogApi';
 
@@ -22,3 +26,21 @@ export const workersSource = {
       apiAllPages('/worker-categories', workerCategoryRowSchema, farmScopeQuery(farmId), signal),
   },
 } as const;
+
+/**
+ * BF1b (owner Q250 a): the catalogue file routes, NOT IN BACKEND YET. `POST /v1/imports/worker-categories` (BR-99, the
+ * materials import's shape: `dryRun` checks every row and writes nothing, a write is all or nothing, owner Q160 b) and
+ * `GET /v1/worker-categories/export` (BR-100, AN-9: the file the backend builds; `farmId` null = «Bütün bağlar»).
+ */
+export const workerCategoryFileApi = {
+  importCatalog: (body: { farmId: string; csv: string; dryRun: boolean }, signal?: AbortSignal) =>
+    apiRequest('/imports/worker-categories', partyImportResultSchema, {
+      method: 'POST',
+      body,
+      ...(signal ? { signal } : {}),
+    }),
+  exportFile: (farmId: string | null) =>
+    apiRequest('/worker-categories/export', partyExportFileSchema, {
+      query: farmScopeQuery(farmId),
+    }),
+};

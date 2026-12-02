@@ -62,7 +62,7 @@ export const partyImportCsv = (rows: readonly Record<string, string | number>[])
   ].join('\n');
 
 /** The backend's name key (case and İ / I / ı folded, Z-18; mock `names.ts`). */
-const nameKey = (name: string) => name.trim().replace(/[İIı]/g, 'i').toLowerCase();
+export const nameKey = (name: string) => name.trim().replace(/[İIı]/g, 'i').toLowerCase();
 const PHONE_TEXT = /^[+\d\s()-]+$/;
 /** The customer «Növ» values, any case and İ/I/ı (P:9491; the backend's `legalForm`, BR-28). */
 const LEGAL_FORMS = ['fiziki', 'hüquqi'];
@@ -130,19 +130,46 @@ export const MATERIAL_IMPORT_HEADER = [
   'Doza vahidi',
 ] as const;
 
-/** The mapped rows as the backend's template CSV (BR-96): the header, then one line per row in order. */
-export const materialImportCsv = (rows: readonly Record<string, string | number>[]) =>
-  [
-    MATERIAL_IMPORT_HEADER.join(';'),
-    ...rows.map((row) =>
-      MATERIAL_IMPORT_FIELDS.map((field) => csvCell(String(row[field] ?? ''))).join(';'),
-    ),
-  ].join('\n');
+/** A number cell of at least 0 as the prototype reads it (P:9488 `_pnum`: «2,5» = 2.5). */
+export const isImportNumber = (cell: string) => {
+  const value = Number(cell.replace(',', '.'));
+  return cell !== '' && Number.isFinite(value) && value >= 0;
+};
+
+/** The mapped rows as a catalogue template CSV (BR-96, BR-99): the header, then one line per row in order. */
+const catalogImportCsv =
+  (header: readonly string[], fields: readonly string[]) =>
+  (rows: readonly Record<string, string | number>[]) =>
+    [
+      header.join(';'),
+      ...rows.map((row) => fields.map((field) => csvCell(String(row[field] ?? ''))).join(';')),
+    ].join('\n');
+
+export const materialImportCsv = catalogImportCsv(MATERIAL_IMPORT_HEADER, MATERIAL_IMPORT_FIELDS);
 
 /** «Nümunə şablon (CSV)» (owner Q164 a): the owner's own file as it is. */
 export const MATERIAL_IMPORT_TEMPLATE = {
   fileName: 'import-sablon-materials.csv',
   content: `${BOM}${MATERIAL_IMPORT_HEADER.join(';')}\r\nBordo qarışığı;litr;20;14;300;ml/100L\r\nDamcı borusu 16mm;metr;500;;;\r\n`,
+};
+
+/** The worker categories import (BF1b, owner Q250 a; `_impCfg.workers` P:9413, synonyms P:9409). */
+export const WORKER_IMPORT_SYNONYMS = {
+  name: PARTY_IMPORT_SYNONYMS.name,
+  rate: ['kişi', 'kisi', 'qiymət', 'qiymet', 'rate', 'günlük', 'gunluk'],
+  rateF: ['qadın', 'qadin', 'ratef'],
+} as const;
+
+export type WorkerImportField = keyof typeof WORKER_IMPORT_SYNONYMS;
+export const WORKER_IMPORT_FIELDS = Object.keys(WORKER_IMPORT_SYNONYMS) as WorkerImportField[];
+// The backend's template header (BR-99): the owner's file `sources/import-sablonlar/3-gunemuzd-kateqoriyalari.csv`.
+export const WORKER_IMPORT_HEADER = ['Kateqoriya adı', 'Kişi ₼/gün', 'Qadın ₼/gün'] as const;
+export const workerImportCsv = catalogImportCsv(WORKER_IMPORT_HEADER, WORKER_IMPORT_FIELDS);
+
+/** «Nümunə şablon (CSV)» (owner Q164 a): the owner's own file as it is. */
+export const WORKER_IMPORT_TEMPLATE = {
+  fileName: 'import-sablon-workers.csv',
+  content: `${BOM}${WORKER_IMPORT_HEADER.join(';')}\r\nBudama ustası;35;30\r\nYığım fəhləsi;25;25\r\n`,
 };
 
 /**

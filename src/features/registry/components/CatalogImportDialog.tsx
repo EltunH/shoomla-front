@@ -1,0 +1,182 @@
+import { useQueryClient, type QueryKey } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { isApiError } from '@/shared/api';
+import { ImportModal, toast, type ImportDryRun, type ImportRowInput } from '@/shared/ui';
+import { isImportNumber, nameKey } from '../importConfig';
+import { materialImportRefusalSchema, NAME_MAX, NAME_MIN } from '../schemas';
+
+/** A refused line: its errors as one text, the app's words by the column the backend blames. */
+type RowError = { code: string; value: string };
+
+/** The `details` of a 422 `IM-rows` / `IM-format` (errors, skipped lines), or null for any other failure. */
+function refusalOf(error: unknown, rule: 'IM-rows' | 'IM-format') {
+  if (!isApiError(error) || error.rule !== rule) return null;
+  const parsed = materialImportRefusalSchema.safeParse(error.details);
+  return parsed.success ? parsed.data : null;
+}
+
+export type CatalogImportProps<F extends string> = {
+  farmId: string;
+  onClose: () => void;
+  title: string;
+  /** Not under the catalogue key: the save's invalidation must not run the dry run again while the modal closes. */
+  dryRunKey: readonly unknown[];
+  /** The fields in mapping order, `name` first. */
+  fields: readonly F[];
+  label: (field: F) => string;
+  synonyms: Record<F, readonly string[]>;
+  template: { fileName: string; content: string };
+  /** Their preview cell shows «2,5» as «2.5» (P:9488). */
+  numberFields: readonly F[];
+  /** The template column of each field, as the backend names it in an error. */
+  columns: Record<string, F>;
+  /** The app's text for a refused cell of a field other than the name. */
+  cellText: (field: Exclude<F, 'name'>, value: string) => string;
+  /** The name text when no earlier line holds it (a name another list of the orchard holds); else «faylda təkrar ad». */
+  takenText?: string;
+  toCsv: (rows: readonly ImportRowInput[]) => string;
+  importCatalog: (
+    body: { farmId: string; csv: string; dryRun: boolean },
+    signal?: AbortSignal,
+  ) => Promise<{ created: number; skipped: readonly { line: number }[] }>;
+  /** The reads the new rows reach. */
+  invalidates: readonly QueryKey[];
+  info: string;
+};
+
+/**
+ * A registry catalogue import (BF1, BF1b; owner Q250 a; map wiki/prototype/Registry Import Logic.md §3): the shared
+ * import modal on the catalogue's import route: the mapped rows go as the backend's template CSV; its answer is listed
+ * per line: a skipped line DƏYİŞİKSİZ (a name the orchard holds, never filled: owner Q160 b), a line of the 422 `IM-rows`
+ * XƏTA with the app's text for the column it blames (owner Q542 b), the rest YENİ. All or nothing (Q160 b).
+ */
+export function CatalogImportDialog<F extends string>({
+  farmId,
+  onClose,
+  title,
+  dryRunKey,
+  fields,
+  label,
+  synonyms,
+  template,
+  numberFields,
+  columns,
+  cellText,
+  takenText,
+  toCsv,
+  importCatalog,
+  invalidates,
+  info,
+}: CatalogImportProps<F>) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  // A row with no mapped cell is a blank line to the backend (skipped unread), so it is not sent.
+  const filled = (rows: readonly ImportRowInput[]) =>
+    rows.filter((row) => fields.some((field) => String(row[field] ?? '').trim()));
+
+  /** The app's text for a cell the backend refused (by its column; the name text by its length and earlier lines). */
+  const columnText = (
+    values: Record<string, string>,
+    earlier: readonly string[],
+    column: string | undefined,
+    message: string,
+  ) => {
+    const field = column ? columns[column] : undefined;
+    if (!field) return column ? t('registry.importRowError', { column, message }) : message;
+    const value = values[field] ?? '';
+    if (field !== 'name') return cellText(field as Exclude<F, 'name'>, value);
+    if (value.length < NAME_MIN) return t('registry.importRule.NAME_SHORT');
+    if (value.length > NAME_MAX) return t('registry.importRule.NAME_LONG');
+    const repeated = earlier.some((name) => nameKey(name) === nameKey(value));
+    return repeated || !takenText ? t('registry.importRule.NAME_REPEATED') : takenText;
+  };
+
+  const dryRun = async (input: ImportRowInput[], signal: AbortSignal) => {
+    const rows = filled(input);
+    const answer = await importCatalog({ farmId, csv: toCsv(rows), dryRun: true }, signal).then(
+      (result) => ({ result, refusal: null }),
+      (error: unknown) => {
+        const refusal = refusalOf(error, 'IM-rows');
+        if (!refusal) throw error;
+        return { result: null, refusal };
+      },
+    );
+    const names = rows.map((row) => String(row['name'] ?? '').trim());
+    // The backend's line N is the sent row N - 2 (the header is line 1).
+    const listed = rows.map((row, index) => {
+      const line = index + 2;
+      const values = Object.fromEntries(
+        fields.map((field) => [field, String(row[field] ?? '').trim()]),
+      );
+      const texts = (answer.refusal?.errors ?? [])
+        .filter((item) => item.line === line)
+        .map((item) => columnText(values, names.slice(0, index), item.column, item.message));
+      const error: RowError | null = texts.length
+        ? { code: 'IM-rows', value: [...new Set(texts)].join('; ') }
+        : null;
+      const skipped = (answer.result ?? answer.refusal).skipped.some((item) => item.line === line);
+      // A number shows as the stored figure would read (P:9488 «2,5» → «2.5»); a refused cell as typed in its text.
+      const shown = Object.fromEntries(
+        Object.entries(values).map(([field, value]) => [
+          field,
+          numberFields.includes(field as F) && isImportNumber(value)
+            ? value.replace(',', '.')
+            : value,
+        ]),
+      );
+      return {
+        line: row.line,
+        status: error ? 'ERROR' : skipped ? 'UNCHANGED' : 'NEW',
+        error,
+        values: shown,
+      } as const;
+    });
+    const count = (status: string) => listed.filter((row) => row.status === status).length;
+    return {
+      rows: listed,
+      // All or nothing (owner Q160 b): the listed rows are counted only when the backend refused them.
+      counts: answer.result
+        ? {
+            new: answer.result.created,
+            unchanged: answer.result.skipped.length,
+            error: 0,
+            writable: answer.result.created,
+          }
+        : { new: count('NEW'), unchanged: count('UNCHANGED'), error: count('ERROR'), writable: 0 },
+    } satisfies ImportDryRun<RowError>;
+  };
+
+  return (
+    <ImportModal
+      title={title}
+      fields={fields.map((field) => ({
+        key: field,
+        label: label(field),
+        synonyms: synonyms[field],
+      }))}
+      template={template}
+      dryRunKey={dryRunKey}
+      dryRun={dryRun}
+      errorText={(error) => error.value}
+      failureText={(error) => {
+        const format = refusalOf(error, 'IM-format');
+        if (format) return t('registry.importFormat', { line: format.errors[0]?.line ?? 1 });
+        return isApiError(error) && error.code === 'BAD_REQUEST'
+          ? t('registry.importTooLarge')
+          : null;
+      }}
+      save={(rows) =>
+        importCatalog({ farmId, csv: toCsv(filled(rows)), dryRun: false }).then(async (result) => {
+          await Promise.all(
+            invalidates.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+          );
+          toast.success(
+            t('registry.importDone', { created: result.created, skipped: result.skipped.length }),
+          );
+        })
+      }
+      info={info}
+      onClose={onClose}
+    />
+  );
+}

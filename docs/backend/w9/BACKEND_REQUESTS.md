@@ -1004,6 +1004,32 @@ party-less state in `expenseRows`).
 
 - Owner decision: Q631 a, Q639 a (`docs/questions/open-2026-11-23.md`, `docs/questions/bf.md`).
 
+### BR-99 Worker categories catalogue import
+
+`POST /v1/imports/worker-categories` `{farmId, csv, dryRun}`, the shape of BR-96 (`ImportResultDTO`, 422 `IM-format` /
+`IM-rows` with `skipped`), the catalogue writers of one farm (Sahib, Menecer; 403 `FORBIDDEN_SCOPE` otherwise). The
+template header is the owner's file `Kateqoriya adı;Kişi ₼/gün;Qadın ₼/gün`
+(`sources/import-sablonlar/3-gunemuzd-kateqoriyalari.csv`). Every row is checked first, all broken rows under 422
+`IM-rows` with their `column`: a name of 2 .. 120 characters (the form's), a name an earlier line holds, a name a live
+person (employee) of the farm holds (one name space, rule 3.10.5-unique), «Kişi ₼/gün» required (rule 3.10.5-rate, the
+form's rule) and a number («22,5» = 22.5 ₼) of 0.01 .. 1 000 000 ₼, «Qadın ₼/gün» empty or a number up to the same
+limit (0 = no women's rate). A name a live category of the farm holds (on or off) is skipped `EXISTS` and never filled; a
+write is all or nothing. A new row is `payType` DAILY, rates in qəpik, `paySchedule` null (the farm's general one).
+Mock: `src/mocks/handlers/workerCategories.ts` `planWorkerImport`.
+
+- Owner decision: Q250 a, Q160 b, Q542 b, Q641 a, Q650 a (`MORNING_QUESTIONS.md`, `docs/questions/bf1x.md`).
+
+### BR-100 Worker categories catalogue export
+
+`GET /v1/worker-categories/export?farmId=` answers `{fileName, content, rowCount}` like BR-97:
+`agri-reyestr-workers-{YYYY-MM-DD}.csv`, BOM, every cell quoted, «;», CRLF; the import header + «Mənbə» («əlavə»: every
+category is the farm's own) + «Status» («aktiv» / «deaktiv»); rates in manat with «.» decimals, values > 0 only, and
+empty for a caller without money read (as the list leaves the rate keys out); formula-like cells guarded (AN-195).
+`farmId=all` («Bütün bağlar») gives each farm's own rows with a last column «Bağ» (the farm's name), as the list shows
+them. Every reader of the catalogue.
+
+- Owner decision: Q250 a, Q131 b, Q645 a.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1025,94 +1051,96 @@ them without the backend.
 
 ## Index
 
-| BR    | title                                           | owner decision                     |
-| ----- | ----------------------------------------------- | ---------------------------------- |
-| BR-01 | Rotate the committed secrets (priority)         | Q445 a                             |
-| BR-02 | Refresh token in an httpOnly cookie             | Q444 a                             |
-| BR-03 | Password-set page: confirm the contract         | Q457 a                             |
-| BR-04 | Deactivated account refusal after the password  | OQ-7 a                             |
-| BR-05 | `farmId=all` on every read                      | Q446 a, OQ-2 c, Q47 b              |
-| BR-06 | Per-farm terminology in farm settings           | Q455-2, Q128, Q132 b               |
-| BR-07 | Farm settings: wizard defaults                  | vault spec                         |
-| BR-08 | Calculation previews for every form             | Q455-4, Q455 note, AN-96           |
-| BR-09 | Exports, «Baxır» includes export, R-63          | Q455-7, Müzakirə 1f, Q132 b        |
-| BR-10 | Role editor: per farm, editable, custom roles   | Q447, Q448, Q458 b, Müzakirə 1a-1d |
-| BR-11 | A user's role is set per farm                   | Müzakirə 1b                        |
-| BR-12 | New farm: default matrix, copy from a farm      | Müzakirə 1e, Q448                  |
-| BR-13 | The caller's effective permissions              | Q455-5, Z-13                       |
-| BR-14 | Default: Aqronom reads land and field work      | Z-24                               |
-| BR-15 | Default: attendance reads                       | Z-23 b, Z-24, Q121 a               |
-| BR-16 | Default: Menecer resolves a PHI harvest         | Q37 b, Q455-9                      |
-| BR-17 | Default: Operator cancels a pending plan        | Q461 a                             |
-| BR-18 | Default: Operator does not change the day rate  | Q456 b, Z-13                       |
-| BR-19 | Default: Operator does not plan piece pay       | Q24                                |
-| BR-20 | Operator sees the driver pay amount             | Q27 b                              |
-| BR-21 | Units: one list for the organisation            | Z-19 b, Q455-6                     |
-| BR-22 | Records keep their written name                 | Q450 a, Q276 b                     |
-| BR-23 | Keep: name key and similar-name warning         | Q451 b, Z-18                       |
-| BR-24 | Keep: system rows in English with `systemKey`   | Q449 a                             |
-| BR-25 | Delete impact (B3) for catalogues and parties   | Q455-8, B3                         |
-| BR-26 | Duplicate answer carries the existing row       | Q422 a, Q319 a                     |
-| BR-27 | Landowner import                                | Q165 b                             |
-| BR-28 | Customer import: «Növ» to `legalForm`           | Q167 a                             |
-| BR-29 | Hand norm per farm, task-type figures           | vault spec                         |
-| BR-30 | Registry row figures                            | Q455 note                          |
-| BR-31 | FERTIGATION task type locked                    | Q239 a                             |
-| BR-32 | One name space for staff and categories         | Q304 a, Q318 a                     |
-| BR-33 | Product category rename                         | Q223 a                             |
-| BR-34 | Varieties: cross-product name, ripening, colour | Q232 a, Q234 a                     |
-| BR-35 | PRIORITY: kvartal with records is archived      | §46, Q455-1                        |
-| BR-36 | PRIORITY: planting with records is archived     | §46, Q455-1, OQ-14 a               |
-| BR-37 | Archive: reason required, who and when          | Q459 a                             |
-| BR-38 | Pai (share lease): fee and pay schedule         | OQ-8 a, Q455-9                     |
-| BR-39 | Land reads and figures not built                | Q394 b, Q455 note                  |
-| BR-40 | Row group length left empty: derive it          | vault spec                         |
-| BR-41 | Trellis step and the IN_FIELD stock state       | vault spec                         |
-| BR-42 | Void a wrong loss with a reason                 | prototype (AN-38)                  |
-| BR-43 | Work line keeps its task name                   | Q455-3, Q249 a, Q450 a             |
-| BR-44 | Journal filters                                 | prototype (AN-50, AN-72, AN-150)   |
-| BR-45 | Fertigation: hours, lake, fertiliser            | Z-25 b, Q455-12                    |
-| BR-46 | «Suvarma & Göllər» as its own module            | Z-25 b, Y-01, Q455-12              |
-| BR-47 | Attendance and the monthly tabel                | Q395 a, AN-60                      |
-| BR-48 | Work-line fields still missing                  | Q455 note                          |
-| BR-49 | Journal import of old records                   | Q160 b                             |
-| BR-50 | Tara deposit, booked to the kassa               | Q460 a                             |
-| BR-51 | Tara «qaldı» goes to Gəlir                      | Q455-10                            |
-| BR-52 | Tara age and the «qayıtmır» signal              | Q455-10                            |
-| BR-53 | Sale and tara in one document                   | Q455-10, Q453 b                    |
-| BR-54 | Keep: no automatic tara expense                 | Q453 b, Z-07 b                     |
-| BR-55 | Tara reads and figures                          | Q455 note                          |
-| BR-56 | Materials figures and fields                    | Q399 a, Q455 note                  |
-| BR-57 | Stock transfer between farms (R-34)             | vault spec                         |
-| BR-58 | Change the date of a money record               | Q455-7                             |
-| BR-59 | Own-harvest storage lot (N8)                    | Q455-11                            |
-| BR-60 | Expense lines: object group and links           | vault spec                         |
-| BR-61 | Shipments: list, figures, links                 | Y-09, vault spec                   |
-| BR-62 | Summaries, «Bu gün», kassa totals               | Q455 note                          |
-| BR-63 | Finance lists: filters and names                | open API needs                     |
-| BR-64 | Maya: overview, filters, carry                  | Y-04, Q455 note                    |
-| BR-65 | Other income                                    | vault spec                         |
-| BR-66 | Ziyan: value later, MATERIAL category           | open API needs                     |
-| BR-67 | Sale: beh and reminder at create                | open API needs                     |
-| BR-68 | Cash count void                                 | none named                         |
-| BR-69 | Monthly salary drafts                           | Y-02                               |
-| BR-70 | Keep: the salary cost date                      | Q454 b, Z-02 a                     |
-| BR-71 | Users list fields                               | open API needs                     |
-| BR-72 | Global search                                   | none named                         |
-| BR-73 | Beh on a credit material purchase               | Q548 (2026-11-30)                  |
-| BR-74 | System unit «dəst»                              | Q496 (2026-11-30)                  |
-| BR-75 | Variety changed on this farm                    | Q229 a, Q499                       |
-| BR-76 | Party import: prototype row rules               | Z-17 b, Q542                       |
-| BR-77 | Tara purchase: total, no money record           | Q3, Q544                           |
-| BR-78 | Crew wage payment by category                   | Q556 (2026-11-30)                  |
-| BR-79 | Split expense: backend sums the lines           | Q561 (2026-11-30)                  |
-| BR-80 | Registry items filed only in drafts             | Q495, Q508, Q509                   |
-| BR-90 | Alerts: «Görüldü» per user                      | Q632 a                             |
-| BR-91 | Alerts: no FINANCE row without money read       | P:14656, Q611 a                    |
-| BR-92 | Alerts: the farm's own below-norm window        | Q635 a                             |
-| BR-93 | Alerts: today's wage pay day                    | rule of 2026-11-30                 |
-| BR-94 | Alerts: storage lots                            | rule of 2026-11-30, BR-59          |
-| BR-95 | Alerts: tara held too long                      | rule of 2026-11-30, BR-52          |
-| BR-96 | Materials catalogue import                      | Q250 a, Q160 b, Q637 a, Q640 a     |
-| BR-97 | Materials catalogue export                      | Q250 a, Q131 b, Q640 a             |
-| BR-98 | Credit record without a party: party once       | Q631 a, Q639 a                     |
+| BR     | title                                           | owner decision                     |
+| ------ | ----------------------------------------------- | ---------------------------------- |
+| BR-01  | Rotate the committed secrets (priority)         | Q445 a                             |
+| BR-02  | Refresh token in an httpOnly cookie             | Q444 a                             |
+| BR-03  | Password-set page: confirm the contract         | Q457 a                             |
+| BR-04  | Deactivated account refusal after the password  | OQ-7 a                             |
+| BR-05  | `farmId=all` on every read                      | Q446 a, OQ-2 c, Q47 b              |
+| BR-06  | Per-farm terminology in farm settings           | Q455-2, Q128, Q132 b               |
+| BR-07  | Farm settings: wizard defaults                  | vault spec                         |
+| BR-08  | Calculation previews for every form             | Q455-4, Q455 note, AN-96           |
+| BR-09  | Exports, «Baxır» includes export, R-63          | Q455-7, Müzakirə 1f, Q132 b        |
+| BR-10  | Role editor: per farm, editable, custom roles   | Q447, Q448, Q458 b, Müzakirə 1a-1d |
+| BR-11  | A user's role is set per farm                   | Müzakirə 1b                        |
+| BR-12  | New farm: default matrix, copy from a farm      | Müzakirə 1e, Q448                  |
+| BR-13  | The caller's effective permissions              | Q455-5, Z-13                       |
+| BR-14  | Default: Aqronom reads land and field work      | Z-24                               |
+| BR-15  | Default: attendance reads                       | Z-23 b, Z-24, Q121 a               |
+| BR-16  | Default: Menecer resolves a PHI harvest         | Q37 b, Q455-9                      |
+| BR-17  | Default: Operator cancels a pending plan        | Q461 a                             |
+| BR-18  | Default: Operator does not change the day rate  | Q456 b, Z-13                       |
+| BR-19  | Default: Operator does not plan piece pay       | Q24                                |
+| BR-20  | Operator sees the driver pay amount             | Q27 b                              |
+| BR-21  | Units: one list for the organisation            | Z-19 b, Q455-6                     |
+| BR-22  | Records keep their written name                 | Q450 a, Q276 b                     |
+| BR-23  | Keep: name key and similar-name warning         | Q451 b, Z-18                       |
+| BR-24  | Keep: system rows in English with `systemKey`   | Q449 a                             |
+| BR-25  | Delete impact (B3) for catalogues and parties   | Q455-8, B3                         |
+| BR-26  | Duplicate answer carries the existing row       | Q422 a, Q319 a                     |
+| BR-27  | Landowner import                                | Q165 b                             |
+| BR-28  | Customer import: «Növ» to `legalForm`           | Q167 a                             |
+| BR-29  | Hand norm per farm, task-type figures           | vault spec                         |
+| BR-30  | Registry row figures                            | Q455 note                          |
+| BR-31  | FERTIGATION task type locked                    | Q239 a                             |
+| BR-32  | One name space for staff and categories         | Q304 a, Q318 a                     |
+| BR-33  | Product category rename                         | Q223 a                             |
+| BR-34  | Varieties: cross-product name, ripening, colour | Q232 a, Q234 a                     |
+| BR-35  | PRIORITY: kvartal with records is archived      | §46, Q455-1                        |
+| BR-36  | PRIORITY: planting with records is archived     | §46, Q455-1, OQ-14 a               |
+| BR-37  | Archive: reason required, who and when          | Q459 a                             |
+| BR-38  | Pai (share lease): fee and pay schedule         | OQ-8 a, Q455-9                     |
+| BR-39  | Land reads and figures not built                | Q394 b, Q455 note                  |
+| BR-40  | Row group length left empty: derive it          | vault spec                         |
+| BR-41  | Trellis step and the IN_FIELD stock state       | vault spec                         |
+| BR-42  | Void a wrong loss with a reason                 | prototype (AN-38)                  |
+| BR-43  | Work line keeps its task name                   | Q455-3, Q249 a, Q450 a             |
+| BR-44  | Journal filters                                 | prototype (AN-50, AN-72, AN-150)   |
+| BR-45  | Fertigation: hours, lake, fertiliser            | Z-25 b, Q455-12                    |
+| BR-46  | «Suvarma & Göllər» as its own module            | Z-25 b, Y-01, Q455-12              |
+| BR-47  | Attendance and the monthly tabel                | Q395 a, AN-60                      |
+| BR-48  | Work-line fields still missing                  | Q455 note                          |
+| BR-49  | Journal import of old records                   | Q160 b                             |
+| BR-50  | Tara deposit, booked to the kassa               | Q460 a                             |
+| BR-51  | Tara «qaldı» goes to Gəlir                      | Q455-10                            |
+| BR-52  | Tara age and the «qayıtmır» signal              | Q455-10                            |
+| BR-53  | Sale and tara in one document                   | Q455-10, Q453 b                    |
+| BR-54  | Keep: no automatic tara expense                 | Q453 b, Z-07 b                     |
+| BR-55  | Tara reads and figures                          | Q455 note                          |
+| BR-56  | Materials figures and fields                    | Q399 a, Q455 note                  |
+| BR-57  | Stock transfer between farms (R-34)             | vault spec                         |
+| BR-58  | Change the date of a money record               | Q455-7                             |
+| BR-59  | Own-harvest storage lot (N8)                    | Q455-11                            |
+| BR-60  | Expense lines: object group and links           | vault spec                         |
+| BR-61  | Shipments: list, figures, links                 | Y-09, vault spec                   |
+| BR-62  | Summaries, «Bu gün», kassa totals               | Q455 note                          |
+| BR-63  | Finance lists: filters and names                | open API needs                     |
+| BR-64  | Maya: overview, filters, carry                  | Y-04, Q455 note                    |
+| BR-65  | Other income                                    | vault spec                         |
+| BR-66  | Ziyan: value later, MATERIAL category           | open API needs                     |
+| BR-67  | Sale: beh and reminder at create                | open API needs                     |
+| BR-68  | Cash count void                                 | none named                         |
+| BR-69  | Monthly salary drafts                           | Y-02                               |
+| BR-70  | Keep: the salary cost date                      | Q454 b, Z-02 a                     |
+| BR-71  | Users list fields                               | open API needs                     |
+| BR-72  | Global search                                   | none named                         |
+| BR-73  | Beh on a credit material purchase               | Q548 (2026-11-30)                  |
+| BR-74  | System unit «dəst»                              | Q496 (2026-11-30)                  |
+| BR-75  | Variety changed on this farm                    | Q229 a, Q499                       |
+| BR-76  | Party import: prototype row rules               | Z-17 b, Q542                       |
+| BR-77  | Tara purchase: total, no money record           | Q3, Q544                           |
+| BR-78  | Crew wage payment by category                   | Q556 (2026-11-30)                  |
+| BR-79  | Split expense: backend sums the lines           | Q561 (2026-11-30)                  |
+| BR-80  | Registry items filed only in drafts             | Q495, Q508, Q509                   |
+| BR-90  | Alerts: «Görüldü» per user                      | Q632 a                             |
+| BR-91  | Alerts: no FINANCE row without money read       | P:14656, Q611 a                    |
+| BR-92  | Alerts: the farm's own below-norm window        | Q635 a                             |
+| BR-93  | Alerts: today's wage pay day                    | rule of 2026-11-30                 |
+| BR-94  | Alerts: storage lots                            | rule of 2026-11-30, BR-59          |
+| BR-95  | Alerts: tara held too long                      | rule of 2026-11-30, BR-52          |
+| BR-96  | Materials catalogue import                      | Q250 a, Q160 b, Q637 a, Q640 a     |
+| BR-97  | Materials catalogue export                      | Q250 a, Q131 b, Q640 a             |
+| BR-98  | Credit record without a party: party once       | Q631 a, Q639 a                     |
+| BR-99  | Worker categories catalogue import              | Q250 a, Q160 b, Q641 a, Q650 a     |
+| BR-100 | Worker categories catalogue export              | Q250 a, Q131 b, Q645 a             |

@@ -14,6 +14,8 @@ import {
 import { apiError, ok, paged } from '../respond';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
 import { categoryBalance } from './finance';
+import { csvText, formulaSafe } from './exports';
+import { csvRecords } from './parties';
 import { nameKey } from '../names';
 
 // Mock of `/v1/worker-categories` as openapi at 82533ed (BW8b4: DTOs `WorkerCategoryResponseDTO`,
@@ -204,7 +206,171 @@ function ratesOf(rate: number | null | undefined, rateFemale: number | null | un
   return { rate, rateFemale: rateFemale ?? null };
 }
 
+// BR-99 (BF1b, owner Q250 a): the catalogue import on the template CSV of the owner's file (Q164 a,
+// `sources/import-sablonlar/3-gunemuzd-kateqoriyalari.csv`), the materials import's shape (BR-96).
+const IMPORT_HEADER = ['Kateqoriya adı', 'Kişi ₼/gün', 'Qadın ₼/gün'] as const;
+/** The form's name limit (owner Q542 b: `NAME_MAX` 120). */
+const IMPORT_NAME_MAX = 120;
+/** The contract's rate limit, qepik (`CreateWorkerCategoryRequestDTO.rate` 1 .. 100 000 000). */
+const RATE_MAX = 100_000_000;
+const importSchema = z.object({
+  farmId: z.string().min(1),
+  csv: z.string(),
+  dryRun: z.boolean().optional(),
+});
+const importFormat = (line: number, message: string) =>
+  apiError(422, 'VALIDATION', message, {
+    rule: 'IM-format',
+    details: { errors: [{ line, message }] },
+  });
+/** A manat cell in qepik (P:9488 `_pnum`: «22,5» = 2250): empty = null; not a number or below 0 = NaN. */
+const importQepik = (cell: string) => {
+  if (cell === '') return null;
+  const value = Number(cell.replace(',', '.'));
+  return Number.isFinite(value) && value >= 0 ? Math.round(value * 100) : Number.NaN;
+};
+
+/**
+ * BR-99: every row checked first (name 2 .. 120, a name an earlier line holds, a name a person of the orchard holds
+ * (owner Q318 a one name space, Q650 a), the men's rate required and 0.01 .. 1 000 000 ₼ (Q641 a, rule 3.10.5-rate),
+ * the women's rate a number up to the same limit, 0 = none), all broken rows under 422 `IM-rows`; then a name a live
+ * category of the orchard holds (on or off) is skipped EXISTS (owner Q160 b: never filled). A new row is DAILY on the
+ * farm's general schedule (P:9531).
+ */
+function planWorkerImport({ farmId, csv }: z.infer<typeof importSchema>) {
+  const records = csvRecords(csv.startsWith('﻿') ? csv.slice(1) : csv);
+  if (!records) return { refusal: importFormat(1, 'A quoted cell is never closed') };
+  if (records[0]?.cells.map((cell) => cell.trim()).join(';') !== IMPORT_HEADER.join(';')) {
+    return {
+      refusal: importFormat(
+        1,
+        `The first line must be the template’s header: ${IMPORT_HEADER.join(';')}`,
+      ),
+    };
+  }
+  const errors: { line: number; column: string; message: string }[] = [];
+  const rows: { line: number; name: string; rate: number; rateFemale: number | null }[] = [];
+  const seen = new Set<string>();
+  for (const record of records.slice(1)) {
+    if (record.cells.every((cell) => cell.trim() === '')) continue;
+    if (record.cells.length !== IMPORT_HEADER.length) {
+      return {
+        refusal: importFormat(
+          record.line,
+          `The line has ${record.cells.length} cells; the template has ${IMPORT_HEADER.length}`,
+        ),
+      };
+    }
+    const { line } = record;
+    const [name = '', rateText = '', femaleText = ''] = record.cells.map((cell) => cell.trim());
+    const refuse = (column: string, message: string) => errors.push({ line, column, message });
+    const clash = clashOf(farmId, name);
+    if (name.length < 2) refuse('Kateqoriya adı', 'A category has a name of at least 2 characters');
+    else if (name.length > IMPORT_NAME_MAX) {
+      refuse('Kateqoriya adı', `At most ${IMPORT_NAME_MAX} characters`);
+    } else if (seen.has(nameKey(name)))
+      refuse('Kateqoriya adı', 'An earlier line has the same name');
+    else if (clash?.kind === 'PERSON')
+      refuse('Kateqoriya adı', 'A person of the farm has this name');
+    seen.add(nameKey(name));
+    const rate = importQepik(rateText);
+    const rateFemale = importQepik(femaleText);
+    if (rate === null) refuse('Kişi ₼/gün', 'Required for a day-paid category (3.10.5-rate)');
+    else if (Number.isNaN(rate)) refuse('Kişi ₼/gün', 'Not a number of at least 0');
+    else if (rate < 1 || rate > RATE_MAX) refuse('Kişi ₼/gün', 'Rate must be 0.01 .. 1 000 000');
+    if (Number.isNaN(rateFemale)) refuse('Qadın ₼/gün', 'Not a number of at least 0');
+    else if (rateFemale !== null && rateFemale > RATE_MAX) {
+      refuse('Qadın ₼/gün', 'Rate must be 0.01 .. 1 000 000');
+    }
+    if (errors.some((error) => error.line === line) || rate === null) continue;
+    rows.push({ line, name, rate, rateFemale: rateFemale || null });
+  }
+  const skipped: { line: number; name: string; reason: 'EXISTS' }[] = [];
+  const fresh = rows.filter((row) => {
+    const exists = clashOf(farmId, row.name)?.kind === 'CATEGORY';
+    if (exists) skipped.push({ line: row.line, name: row.name, reason: 'EXISTS' });
+    return !exists;
+  });
+  // A refused file names its skipped lines too (BR-99), so the preview shows a held name DƏYİŞİKSİZ, not YENİ.
+  if (errors.length) {
+    return {
+      refusal: apiError(
+        422,
+        'VALIDATION',
+        `${errors.length} row(s) break a rule; nothing was written`,
+        { rule: 'IM-rows', details: { errors, skipped } },
+      ),
+    };
+  }
+  return { fresh, skipped };
+}
+
+/** A qepik figure as the file writes it: manat, «.» decimals, values > 0 only. */
+const fileManat = (qepik: number | null) => (qepik ? String(qepik / 100) : '');
+
 export const workerCategoriesHandlers = [
+  // BR-100 (`_regExGo` P:14298-14300, P:14317-14318): the import template's columns + «Mənbə» («əlavə»: every row is
+  // the orchard's own) + «Status»; the rates only to a finance reader (as the list); `farmId=all` = «Bütün bağlar»: each
+  // orchard's own rows with «Bağ» last (owner Q645 a, Q313 a). A read: every reader of the catalogue (owner Q131 b).
+  http.get(`${v1}/worker-categories/export`, async ({ request }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const farms = heldFarmsOf(request);
+    if (!farms) return apiError(404, 'NOT_FOUND', 'Farm not found');
+    const allFarms = askedFarmId(request) === null;
+    const money = seesMoney(request);
+    const body = farms.flatMap((farm) =>
+      WORKER_CATEGORIES.filter((row) => row.farmId === farm.id && isLive(row)).map((row) => [
+        row.name,
+        money ? fileManat(row.rate) : '',
+        money ? fileManat(row.rateFemale) : '',
+        'əlavə',
+        row.active ? 'aktiv' : 'deaktiv',
+        ...(allFarms ? [farm.name] : []),
+      ]),
+    );
+    const head = [...IMPORT_HEADER, 'Mənbə', 'Status', ...(allFarms ? ['Bağ'] : [])];
+    return ok({
+      fileName: `agri-reyestr-workers-${todayIso()}.csv`,
+      content: csvText([head, ...body].map((line) => line.map(formulaSafe))),
+      rowCount: body.length,
+    });
+  }),
+
+  // BR-99: a dry run reports, a write is all or nothing (owner Q160 b); the catalogue writers of one orchard.
+  http.post(`${v1}/imports/worker-categories`, async ({ request }) => {
+    const body = importSchema.safeParse(await request.json());
+    const denied = await guard(request, WRITERS, {
+      module: 'registry',
+      ...(body.data ? { farmId: body.data.farmId } : {}),
+    });
+    if (denied) return denied;
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    if (!holdsFarm(request, body.data.farmId)) return apiError(404, 'NOT_FOUND', 'Farm not found');
+    const plan = planWorkerImport(body.data);
+    if ('refusal' in plan) return plan.refusal;
+    const { fresh, skipped } = plan;
+    const dryRun = body.data.dryRun === true;
+    if (dryRun || !fresh.length) return ok({ dryRun, created: fresh.length, skipped });
+    const now = new Date().toISOString();
+    for (const row of fresh) {
+      WORKER_CATEGORIES.push({
+        id: `wc-${body.data.farmId}-${crypto.randomUUID()}`,
+        createdAt: now,
+        farmId: body.data.farmId,
+        name: row.name,
+        kind: 'DAILY',
+        rate: row.rate,
+        rateFemale: row.rateFemale,
+        active: true,
+        systemKey: null,
+        schedule: null,
+        updatedAt: now,
+      });
+    }
+    return ok({ dryRun: false, created: fresh.length, skipped });
+  }),
+
   // The orchard's categories in registry order; no `farmId` = every held orchard («Bütün bağlar», AN-5); the crew
   // pickers read the same rows (`active`, `kind`); a deleted one is not listed, records keep its name (Q450 a).
   http.get(`${v1}/worker-categories`, async ({ request }) => {

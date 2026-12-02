@@ -18,7 +18,7 @@ fayllarınızdır (Q164 a); ad uzunluğu formdakı kimi (Q542 b); əməliyyat im
 XƏTA (Q637 a kimi); norma boş və ya 0-dan böyük (Q236 a); sortun məhsulu bağın aktiv məhsulu olmalıdır (kontrakt, prototip
 «naməlum məhsul»); təkrar ad qaydası formdakı kimi (AN-11).
 
-Cəmi: 5 sual (Q641 .. Q645).
+Cəmi: 6 sual (Q641 .. Q645; Q650 BF1b qurulanda əlavə olundu).
 
 ---
 
@@ -36,7 +36,7 @@ Mənbə: `docs/inventory/drafts/bf1b-workers-categories-import.md` W-10, W-11
 - Tövsiyəm: a (qiymətsiz günəmuzd kateqoriyası ilə davamiyyətdə əmək haqqı hesablanmır; form və backend eyni qaydadadır,
   import ondan yan keçməməlidir) [Ehtimal].
 - Default: a
-- Built: a (planned, BF1b; BR-new-BF1x-1)
+- Built: a (BF1b; BR-99)
 
 Cavab:
 
@@ -107,6 +107,21 @@ T-20, T-22
 - Tövsiyəm: a (fayl ekrandakı siyahıdır; c başqa bağın normasını bu bağınkı kimi göstərir) [Ehtimal]. Qeyd: a seçilsə,
   material ixracı da eyni qaydaya keçirilməlidir (BR-97 dəyişir).
 - Default: a
-- Built: a (planned, BF1b / BF1c / BF1d; BR-new-BF1x-2, -4, -6)
+- Built: a (BF1b; BR-100) · planned BF1c / BF1d (BR-new-BF1x-4, -6)
+
+Cavab:
+
+### Q650 - Günəmuzd importunda işçinin adı ilə eyni kateqoriya adı
+
+Mənbə: BF1b qurulanda çıxdı; `docs/inventory/drafts/bf1b-workers-categories-import.md` W-8
+
+- Kontekst: kateqoriya və işçi adları bağda bir ad sahəsidir (Q318 a): formda işçinin adı ilə kateqoriya yaradılmır
+  (backend 422 `3.10.5-unique`, mock `src/mocks/handlers/workerCategories.ts` `clashOf`). Prototipin importu işçiləri
+  yoxlamır. Faylda «Elşən Quliyev;30;» kimi Quba Bağının işçisinin adı olan sətir gələrsə nə olsun?
+- a) XƏTA «bu ad İşçilər siyahısında var» (tərəf importundakı «bu ad başqa tərəfdə var» kimi; ya hamısı, ya heç biri).
+- b) DƏYİŞİKSİZ (ötürülür, kateqoriya yaranmır, qalan sətirlər yazılır).
+- Tövsiyəm: a (b-də istifadəçi kateqoriyanın yarandığını düşünür, amma yaranmır) [Ehtimal].
+- Default: a
+- Built: a (BF1b; BR-99)
 
 Cavab:
