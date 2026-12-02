@@ -789,6 +789,8 @@ const paymentPreviewBody = z.object({
   farmId: z.string(),
   partyId: z.string().optional(),
   categoryId: z.string().optional(),
+  /** A monthly employee (FF-g-1), as `POST /v1/payments/employees` names it. */
+  employeeId: z.string().optional(),
   direction: z.enum(['IN', 'OUT']),
   amount: z.number().int().optional(),
   targets: z.array(z.string()).default([]),
@@ -7120,9 +7122,18 @@ export const financeHandlers = [
     if (denied) return denied;
     const body = paymentPreviewBody.safeParse(await request.json());
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
-    const { farmId, partyId, categoryId, direction, amount, targets, recordId } = body.data;
+    const { farmId, partyId, categoryId, employeeId, direction, amount, targets, recordId } =
+      body.data;
     if (!inUserScope(request, farmId)) return outOfScope();
-    const payee = payeeOf(farmId, partyId, categoryId);
+    // A monthly employee: the mock books it as a ledger party under its own id (`ensureEmployeeParty`).
+    const person = employeeId
+      ? EMPLOYEES.find((item) => item.id === employeeId && item.farmId === farmId)
+      : undefined;
+    if (employeeId && !person) return fieldError('employeeId', '3.9.5-payee');
+    if (person) ensureEmployeeParty(person);
+    const payee = person
+      ? ({ id: person.id, kind: 'PARTY', farmId } as const)
+      : payeeOf(farmId, partyId, categoryId);
     if (!payee) return fieldError(categoryId ? 'categoryId' : 'partyId', '3.9.5-payee');
     return ok(previewOf(payee, direction, amount, targets, recordId));
   }),

@@ -89,7 +89,12 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
 
   const previewBody: PaymentPreviewRequest = {
     farmId: payee.farmId,
-    ...(isWage ? { categoryId: payee.partyId } : { partyId: payee.partyId }),
+    // A crew by its category, a monthly employee by `employeeId` (as its save, FF-g-1), else a registry party.
+    ...(isWage
+      ? { categoryId: payee.partyId }
+      : isEmployee
+        ? { employeeId: payee.partyId }
+        : { partyId: payee.partyId }),
     direction: payee.direction,
     ...(isMoney(values.amount) ? { amount: toQepik(values.amount) } : {}),
     targets: selected,

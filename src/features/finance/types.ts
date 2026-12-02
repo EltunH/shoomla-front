@@ -121,8 +121,10 @@ export type PaymentPayee = {
 /** `POST /v1/payments/preview` body (AN-96): a wage debt names its category instead of a party. */
 export type PaymentPreviewRequest = {
   farmId: string;
+  /** One of: a registry party, a crew (day-labour category), a monthly employee (FF-g-1). */
   partyId?: string;
   categoryId?: string;
+  employeeId?: string;
   direction: PaymentDirection;
   amount?: number;
   targets: string[];

@@ -734,6 +734,29 @@ describe('BW8j2 payments', () => {
     expect(await screen.findByText(t('finance.payment.errors.overEmployee'))).toBeVisible();
   });
 
+  // FINAL-2026-12 FF-g-1 (docs/inventory/drafts/ff-frontend-fixes.md FF-g1): a monthly employee is no registry party.
+  test('FF-g-1: the preview names a monthly employee as `employeeId`, never `partyId`', async () => {
+    const previews = bodiesOf('POST', /\/v1\/payments\/preview$/);
+    balances([], []);
+    crews([]);
+    employees([
+      { employeeId: 'emp-f1-3', name: 'Elnur', surname: 'Məmmədov', active: true, balance: 40_000 },
+    ]);
+    const { user, section } = await openSection('payableExternal');
+    await user.click(
+      await section.findByRole('button', {
+        name: t('finance.payment.titleOut', { party: 'Elnur Məmmədov' }),
+      }),
+    );
+    await payDialog(t('finance.payment.titleOut', { party: 'Elnur Məmmədov' }));
+    await waitFor(() => expect(previews.count()).toBeGreaterThan(0));
+    for (const body of await previews.all()) {
+      expect(body).toMatchObject({ employeeId: 'emp-f1-3', farmId: 'f1', direction: 'OUT' });
+      expect(body).not.toHaveProperty('partyId');
+      expect(body).not.toHaveProperty('categoryId');
+    }
+  });
+
   test('J2-13', async () => {
     expectPending(/BR-08/, 'POST /v1/payments/preview');
     server.use(http.post(`${v1}/payments/preview`, () => refuse(404, 'NOT_FOUND')));
