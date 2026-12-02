@@ -3,7 +3,9 @@
 import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
+import { financeApi } from '@/features/finance/api/financeApi';
 import { partyDuesSchema } from '@/features/finance/schemas';
+import { db } from '@/mocks/db';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { formatMoney } from '@/shared/lib/format';
@@ -132,6 +134,35 @@ describe('FF-g-5 a lot remainder Ziyan row has its own journal source', () => {
     expect(await screen.findByText(t('finance.writeOffs.deleted'))).toBeVisible();
     expect(await cancels()).toEqual([{ farmId: 'f1', reason: 'səhv bağlanıb' }]);
     await waitFor(() => expect(screen.queryByText(/^Lot qalığı — LT-001 /)).toBeNull());
+  });
+
+  // Gate G-7: the × took the row out (P:13888), so the reopen finds no auto row (P:12461-12464 `zyGone` false).
+  test('a reopen after the remainder row was cancelled says only «yenidən açıldı» (gate G-7)', async () => {
+    signInAs('sahib@shoomla.az');
+    const { user } = renderApp(`${MODULE_PATHS.finance}?tab=storage-lots`);
+    await user.click(
+      await screen.findByRole('button', { name: t('finance.lots.openOf', { docNo: 'LT-001' }) }),
+    );
+    const card = within(await screen.findByRole('dialog', { name: /^LT-001 · / }));
+    await user.click(await card.findByRole('button', { name: t('finance.lots.close') }));
+    const ask = within(await screen.findByRole('dialog', { name: t('finance.lots.closeTitle') }));
+    await user.click(ask.getByRole('button', { name: t('finance.lots.close') }));
+    expect(
+      await screen.findByText(t('finance.lots.closedLeft', { docNo: 'LT-001' })),
+    ).toBeVisible();
+    const row = db.writeOffs.find((item) => item.lotId === 'lot-001')!;
+    await financeApi.cancelWriteOff(row.id, { farmId: 'f1', reason: 'səhv bağlanıb' });
+
+    await user.click(await card.findByRole('button', { name: t('finance.lots.reopen') }));
+    const reopen = within(
+      await screen.findByRole('dialog', { name: t('finance.lots.reopenTitle') }),
+    );
+    await user.type(reopen.getByLabelText(/^Səbəb/), 'gec faktura');
+    await user.click(reopen.getByRole('button', { name: t('finance.lots.reopenConfirm') }));
+    expect(
+      await screen.findByText(t('finance.lots.reopenedPlain', { docNo: 'LT-001' })),
+    ).toBeVisible();
+    expect(screen.queryByText(t('finance.lots.reopened', { docNo: 'LT-001' }))).toBeNull();
   });
 });
 

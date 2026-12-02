@@ -7586,9 +7586,12 @@ export const financeHandlers = [
       ...lot.reopened,
       { at: new Date().toISOString(), byName: userFromRequest(request)?.name ?? null, reason },
     ];
-    const before = db.writeOffs.length;
+    // Only a live remainder row counts: one the × already cancelled is out of the journal (P:13888, P:12461-12464).
+    const removed = db.writeOffs.some(
+      (item) => item.lotId === lot.id && !db.writeOffDeleted.has(item.id),
+    );
     db.writeOffs = db.writeOffs.filter((item) => item.lotId !== lot.id);
-    return ok({ writeOffRemoved: db.writeOffs.length < before });
+    return ok({ writeOffRemoved: removed });
   }),
 
   // AN-111 (inferred path): a lot's card (P:4250-4323).
