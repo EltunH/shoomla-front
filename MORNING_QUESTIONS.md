@@ -4055,3 +4055,73 @@ Handoff.md:203`); Q572 a maliyyə qeydləri və səbəbləri üçün 200 seçib 
   özü göstərilərək ödənir (tərəfsiz ödəniş yolu); c) indiki kimi: hadisə «veriləcək» qalır, onu ödəyən yol yoxdur.
 - Tövsiyəm: a (borc itmir, sonradan sahibinə bağlanır, mövcud ödəniş yolu dəyişmir) [Ehtimal]. Default: a. Built: c.
 - Cavab:
+
+## BF qrupu (Xəbərdarlıqlar, material importu, Q631) — 2026-12-02
+
+Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» ilə qurur.
+
+### Q632 - Xəbərdarlıqda «Görüldü» düyməsi: indi qurulsunmu, kimin üçündür
+
+- Kontekst: prototipdə hər sətirdə «Görüldü» / «Geri qaytar» və ««Görüldü» olanlar: N — göstər» var (P:14765-14784);
+  siyahı hamı üçün birdir (P:14768-14771). Backend-də görülmə yoxdur (vault 3.13.10.6 №18); Z-12 «Görüldü sonra»;
+  2026-11-30 qaydası: sağlam frontend funksiyası qalır, backend-ə tələb yazılır.
+- a) indi, hər istifadəçinin öz siyahısı (backend tələbi); b) indi, təşkilat üçün bir siyahı (prototip); c) sonra.
+- Tövsiyəm: a [Ehtimal]. Default: a. Built: —
+- Cavab:
+
+### Q633 - Suvarma siqnalları üçün kateqoriya çipi
+
+- Kontekst: çiplər sabitdir, «Göllər» həmişə 0, suvarma siqnalları («Suvarma», P:14688) heç bir çipə düşmür
+  (P:14774; canlı qa-aqronom). Backend kateqoriyası `IRRIGATION` (`api/openapi.json:31737`).
+- a) «Göllər» yerinə «Suvarma · N»; b) prototip kimi.
+- Tövsiyəm: a [Ehtimal]. Default: a. Built: —
+- Cavab:
+
+### Q634 - «Aqronom» çipi və onun iki siqnalı
+
+- Kontekst: «tövsiyə gecikib», «nəticə qiymətləndirilməyib» (P:14699-14700); app-də Aqronomluq yoxdur, backend-də
+  kod, kateqoriya və marşrut yoxdur.
+- a) Aqronomluq modulu ilə birlikdə; b) indi backend tələbi + mock data; c) çip indi 0 ilə.
+- Tövsiyəm: a [Ehtimal]. Default: a. Built: —
+- Cavab:
+
+### Q635 - Norma-altı dövrü: kim dəyişir və «Bütün bağlar»da hansı dövr
+
+- Kontekst: dövr düymələri Tənzimləmələrdəki pəncərə ilə bir açardır (P:14764, P:10022); backend-də bağ ayarı
+  `belowNormWindowDays` (BR-07), siyahı tək `belowNormDays` alır.
+- a) bağın ayarı: Sahib dəyişir, başqaları görür; «Bütün bağlar»da hər bağ öz ayarı ilə (backend tələbi); b) hər
+  istifadəçinin öz ekran seçimi.
+- Tövsiyəm: a [Ehtimal]. Default: a. Built: —
+- Cavab:
+
+### Q636 - Xəbərdarlıq siyahısı səhifələnsinmi
+
+- Kontekst: prototip bir siyahıdır (canlı 98 sətir); backend `limit` ≤ 100, standart 20.
+- a) 20-lik səhifələr; b) bir uzun siyahı (app 100-lük səhifələri birləşdirir).
+- Tövsiyəm: a [Ehtimal]. Default: a. Built: —
+- Cavab:
+
+### Q637 - Material importunda «Vahid» və «Doza vahidi» mətni
+
+- Kontekst: prototipdə sərbəst mətndir, boş «ədəd» / «ml/100L» (P:9503, P:9536); app-də vahid bağın Vahidlər
+  kataloqundandır, doza vahidi dörd dəyərdən biri.
+- a) tanınmayan vahid / doza vahidi XƏTA («vahid tanınmadı: «X» — əvvəl Reyestr → Vahidlər»), boş = «ədəd» /
+  «ml/100L»; b) tanınmayan vahid kataloqa əlavə olunur.
+- Tövsiyəm: a [Ehtimal]. Default: a. Built: —
+- Cavab:
+
+### Q638 - Material importunda «PHI (gün)» sütunu avtomatik tanınmır
+
+- Kontekst: prototip başlıqda «I»-ni «ı» edir (P:9441), «PHI (gün)» tanınmır; canlı: şablonunuzun PHI 14-ü itir.
+- a) app «PHI (gün)»-ü tanıyır; b) prototip kimi, əl ilə seçilir.
+- Tövsiyəm: a [Əminəm]. Default: a. Built: —
+- Cavab:
+
+### Q639 - Təchizatçısız nisyə tara alışına təchizatçı sonra harada və necə yazılır
+
+- Kontekst: Q631 a; prototipdə tərəf dəyişmir (P:16104), belə alış canlı «ödənilib» görünür (heç kim ödəməyib); backend-də
+  hadisəyə tərəf yazan marşrut yoxdur (`api/openapi.json:16134`).
+- a) qeydin detalında bir dəfə «Təchizatçı» seçimi (tərəfsiz, ödənişsiz «veriləcək» qeyddə; Sahib, Mühasib; «Bütün
+  bağlar»da yox); b) a + sətirdə «Təchizatçı seç» düyməsi; c) ödəniş olana qədər hər zaman dəyişə bilər.
+- Tövsiyəm: a [Ehtimal]. Default: a. Built: —
+- Cavab:

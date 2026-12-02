@@ -904,7 +904,30 @@ builder runs the point-5 edge set and one `npm run e2e` by hand.
     Status: pending
 - BG6 Finance: FC1 .. FC5, BW7, BW8j1 .. j9, OA8 (task norm is registry — move to BG1 if the gate prefers).
 - Then: push, wiki ingest, BX4 (the final backend document).
-  Status: pending
+  Status: complete (AU5 closed `4eba44a`; BX4 `docs/backend/FINAL-2026-12.md`; FF fixes gate closed `e935776b`; pushed)
+
+## Phase BF - BG-follow group (2026-12-02, group run order)
+
+The pending BG-follow items above plus one unbuilt owner default, run as one group (owner rule 2026-11-14): map and
+inventories first, one question file `docs/questions/bf.md`, build without stops, one group gate, one push.
+
+- BF0 Prototype logic map `wiki/prototype/Alerts Logic.md` (the Xəbərdarlıqlar feed `_alAdd`, P:14660-14720 range;
+  no map yet, Phase M rule: no build without a map). Status: complete (`2187153a`; 36 alert kinds A1-A36, live
+  `scripts/parity/bf/bf0*.mjs`)
+- BF1 Materials catalogue import / export (Q250 a, RC6 I-40, gate BG1a G-19). Status: inventory ready
+  (`docs/inventory/drafts/bf1-materials-import.md`, 19 rows; questions Q637, Q638). Plan note: the same Q250 a slice
+  also owes the Günəmuzd kateqoriyaları (WL-4), Sortlar (V-2, Q233 b) and Əməliyyat növləri (I-53) import / export;
+  no BF slice holds them yet.
+- BF2 Alerts feed `/alerts` (today `ModulePlaceholderPage`) with `GET /v1/alerts`: min-stock `stock_below_min` (BG5
+  G-6), irrigation `irrigation_due_today` / `irrigation_overdue` / `irrigation_plan_ended_by_other` (BG4 G-3, I-133),
+  and every other prototype alert kind the map lists. Status: inventory ready (split: `bf2a-alerts-screen.md` 20 rows,
+  `bf2b-alerts-finance.md` 15, `bf2c-alerts-field-land.md` 15, `bf2d-alerts-stock-machinery.md` 12; questions Q632 ..
+  Q636)
+- BF3 Q631 a: a credit tara purchase without supplier keeps its debt on the event; naming a supplier later turns it
+  into a normal supplier debt (built today: c). Status: inventory ready (`bf3-q631-tara-credit.md`, 16 rows; question
+  Q639)
+- Questions: `docs/questions/bf.md` Q632 .. Q639 (also in `MORNING_QUESTIONS.md`), built on «Default».
+- Group gate, push, wiki ingest. Status: pending
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

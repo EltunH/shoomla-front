@@ -53,6 +53,15 @@
 
 ## RESUME HERE (next session)
 
+**Group BF prepared (2026-12-02).** BF0 map `wiki/prototype/Alerts Logic.md` done (`2187153a`, 36 alert kinds,
+live `scripts/parity/bf/`). Inventories in `docs/inventory/drafts/`: `bf1-materials-import.md` (19 rows),
+`bf2a-alerts-screen.md` (20), `bf2b-alerts-finance.md` (15), `bf2c-alerts-field-land.md` (15),
+`bf2d-alerts-stock-machinery.md` (12), `bf3-q631-tara-credit.md` (16). Owner questions `docs/questions/bf.md` Q632 ..
+Q639 (also in `MORNING_QUESTIONS.md`), build on «Default». NEXT: build BF1, BF2a-d, BF3 in order (tests red first),
+then one group gate `docs/inventory/gates/bf-group.md`, one push, wiki ingest. Planned new AN / BR ids in the drafts
+(`AN-new-BF2-n`, `BR-new-BF1-n`, `BR-new-BF2-n`, `BR-new-BF3-1`) get real numbers when filed (next free AN-326, BR-90).
+Open plan point: Q250 a also owes the workers, varieties and tasks catalogue import / export (no BF slice).
+
 **Session 2026-12-02 (10).** Wiki ingest `b90a9e8` (BG3 closed by round 2 pass, no closeout file). AU5 built
 `f4b5101` + `8641465` (bundle 709.1 / 710 KB), e2e 42/42, gate round 1 `f2f00b2` (19 min): G-1 bug — built on Q433 a,
 the owner file has Q433 Tövsiyəm / Default c with a blank answer, so c (always every farm in scope); G-2 risk BR-89
