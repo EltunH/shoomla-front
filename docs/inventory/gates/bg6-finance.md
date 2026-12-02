@@ -306,7 +306,7 @@ Not verified: J9-14 / J9-15 on the kvartal `apiFile` path (measured on `/exports
 
 ## Wall time
 
-Gate agent 02:29 - 04:15 (about 1 h 46 min). Six checkers ran in parallel (62 to 94 min each). Printed lock waits:
+Gate agent 02:29 - 04:10 (about 1 h 41 min, to the report commit). Six checkers ran in parallel (62 to 94 min each). Printed lock waits:
 A 1 794 s, B 1 664 s, C 1 266 s, D 2 059 s, E 3 447 s, F 2 325 s, orchestrator smoke 30 s (12 585 s in all); about
 9 500 s more went to runs killed at the 595-600 s timeout while still waiting for the lock (A 3, B 3, C 2, D 3, F 2
 runs), which printed nothing. The two machine locks, shared with the BG5 gate, were the main cost.
