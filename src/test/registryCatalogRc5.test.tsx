@@ -95,13 +95,13 @@ describe('step 1: nav, route, banner', () => {
     );
   });
 
-  test('I-1, I-2, I-53 (Q250 a): title, «Reyestr · 12 qeyd», primary «Yeni əməliyyat», no import / export yet', async () => {
+  test('I-1, I-2, I-53 (Q250 a, built in BF1d): title, «Reyestr · 12 qeyd», primary «Yeni əməliyyat», import / export', async () => {
     await openTasks();
     expect(screen.getByRole('heading', { name: 'Əməliyyatlar' })).toBeInTheDocument();
     expect(await screen.findByText(t('registry.subtitle', { count: 12 }))).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Yeni əməliyyat' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: t('registry.import') })).toBeNull();
-    expect(screen.queryByRole('button', { name: t('registry.export') })).toBeNull();
+    expect(screen.getByRole('button', { name: t('registry.import') })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: t('registry.export') })).toBeInTheDocument();
   });
 
   test('I-1: the phone «Bölmə» select lists «tasks» after «varieties»', async () => {

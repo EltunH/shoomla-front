@@ -1060,6 +1060,36 @@ planting picks a catalogue sort by id. `farmId=all` («Bütün bağlar») gives 
 
 - Owner decision: Q250 a, Q233 b, Q131 b, Q645 a.
 
+### BR-103 Task types catalogue import
+
+`POST /v1/imports/task-types` `{farmId, csv, dryRun}`, the shape of BR-96 (`ImportResultDTO`, 422 `IM-format` /
+`IM-rows` with `skipped`), the catalogue writers of one farm (Sahib, Menecer; 403 `FORBIDDEN_SCOPE` otherwise). The
+template header is the owner's file `Ad;Vahid;Norma (adambaşı/gün)` (`sources/import-sablonlar/6-emeliyyat-novleri.csv`).
+Every row is checked first, all broken rows under 422 `IM-rows` with their `column`: a name of 2 .. 120 characters (the
+form's), a name an earlier line holds (case and İ / I / ı folded), «Vahid» naming a live, active unit by its name or
+short, any case (the `unitId` rule of `CreateTaskTypeRequestDTO`, 3.10.5-fk; the BR-96 unit rule), an empty «Vahid» the
+«cərgə» (ROW) unit and the text «müşahidə (kəmiyyətsiz)» an observation task with no unit (Q644 a), «Norma (adambaşı/gün)»
+empty or a number above 0 with «,» or «.» (Q236 a, the BR-29 rule), no norm on an observation task (as the BR-29
+`PUT`). A task the farm holds (on or off; a base task by its stored name or its shown label) is skipped `EXISTS` and
+never filled, its norm too (Q160 b); a write is all or nothing. A new row is a user task of the farm, `workGroup`
+GENERAL, `needsMaterial` false, and its norm is written in the same transaction as that farm's hand norm (BR-29
+`normMilli`). Mock: `src/mocks/handlers/taskTypes.ts` `planTaskImport`.
+
+- Owner decision: Q250 a, Q160 b, Q236 a, Q542 b, Q640 a, Q644 a, Q637 a as the precedent (`MORNING_QUESTIONS.md`,
+  `docs/questions/bf1x.md`).
+
+### BR-104 Task types catalogue export
+
+`GET /v1/task-types/export?farmId=` answers `{fileName, content, rowCount}` like BR-97:
+`agri-reyestr-tasks-{YYYY-MM-DD}.csv`, BOM, every cell quoted, «;», CRLF; the import header + «Mənbə» («baza» for a
+base task, «əlavə» for the farm's own) + «Status» («aktiv» / «deaktiv»), in the list order, the locked rows too, no
+legacy fertigation row (AN-143). A base task by its shown label; «Vahid» the unit's shown short, «müşahidə
+(kəmiyyətsiz)» for an observation task (so the file reads back in, Q644 a); «Norma» the farm's own hand norm (BR-29),
+«.» decimals, empty without one; formula-like cells guarded (AN-195). `farmId=all` («Bütün bağlar») gives each farm's
+own rows and norm with a last column «Bağ» (the farm's name). Every reader of the catalogue.
+
+- Owner decision: Q250 a, Q131 b, Q645 a.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1176,3 +1206,5 @@ them without the backend.
 | BR-100 | Worker categories catalogue export              | Q250 a, Q131 b, Q645 a             |
 | BR-101 | Varieties catalogue import                      | Q250 a, Q233 b, Q160 b, Q642 a     |
 | BR-102 | Varieties catalogue export                      | Q250 a, Q233 b, Q131 b, Q645 a     |
+| BR-103 | Task types catalogue import                     | Q250 a, Q160 b, Q236 a, Q644 a     |
+| BR-104 | Task types catalogue export                     | Q250 a, Q131 b, Q645 a             |

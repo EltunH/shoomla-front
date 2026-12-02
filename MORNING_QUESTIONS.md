@@ -4179,7 +4179,7 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
 - Kontekst: prototipdə boş vahid «cərgə» olur (P:9544, canlı); backend-də vahidsiz əməliyyat müşahidə işidir.
 - a) boş → «cərgə», «müşahidə (kəmiyyətsiz)» mətni → müşahidə işi; b) boş → müşahidə işi.
 - Tövsiyəm: a [Ehtimal]. Default: a
-- Built: a (planned, BF1d)
+- Built: a (BF1d, BR-103)
 - Cavab:
 
 ### Q645 - «Bütün bağlar»da günəmuzd, sort və əməliyyat ixracı
@@ -4189,7 +4189,7 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
   bağınkıdır (P:14313); app siyahısı hər bağın sətrini «Bağ» ilə göstərir (Q313 a).
 - a) hər bağın sətri ayrıca, sonda «Bağ» sütunu; b) ad bir dəfə, fərqli dəyər boş; c) prototip kimi.
 - Tövsiyəm: a [Ehtimal]; a seçilsə BR-97 (material ixracı) da dəyişir. Default: a
-- Built: a (BF1b günəmuzd, BR-100; BF1c sort, BR-102; BF1d planned)
+- Built: a (BF1b günəmuzd, BR-100; BF1c sort, BR-102; BF1d əməliyyat, BR-104)
 - Cavab:
 
 ### Q646 - Kassada «son ödəniş» əslində son hərəkətin tarixidir

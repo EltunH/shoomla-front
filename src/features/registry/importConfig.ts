@@ -192,6 +192,25 @@ export const VARIETY_IMPORT_TEMPLATE = {
   content: `${BOM}${VARIETY_IMPORT_HEADER.join(';')}\r\nQala alması;Alma;Sentyabr;5 ay\r\nNar Göyçay;Nar;Oktyabr;3 ay\r\n`,
 };
 
+/** The task types import (BF1d, owner Q250 a; `_impCfg.tasks` P:9416, synonyms P:9409). */
+export const TASK_IMPORT_SYNONYMS = {
+  name: PARTY_IMPORT_SYNONYMS.name,
+  unit: MATERIAL_IMPORT_SYNONYMS.unit,
+  norm: ['norma', 'adambaşı', 'adambasi'],
+} as const;
+
+export type TaskImportField = keyof typeof TASK_IMPORT_SYNONYMS;
+export const TASK_IMPORT_FIELDS = Object.keys(TASK_IMPORT_SYNONYMS) as TaskImportField[];
+// The backend's template header (BR-103): the owner's file `sources/import-sablonlar/6-emeliyyat-novleri.csv`.
+export const TASK_IMPORT_HEADER = ['Ad', 'Vahid', 'Norma (adambaşı/gün)'] as const;
+export const taskImportCsv = catalogImportCsv(TASK_IMPORT_HEADER, TASK_IMPORT_FIELDS);
+
+/** «Nümunə şablon (CSV)» (owner Q164 a): the owner's own file as it is («ağac» is no unit of the seed: Q637 a). */
+export const TASK_IMPORT_TEMPLATE = {
+  fileName: 'import-sablon-tasks.csv',
+  content: `${BOM}${TASK_IMPORT_HEADER.join(';')}\r\nKöklərin açılması;cərgə;8\r\nQış budaması;ağac;40\r\n`,
+};
+
 /**
  * «Nümunə şablon (CSV)» files (owner Q164 a): the owner's own `sources/import-sablonlar/1-techizatcilar.csv` as it is;
  * `2-musteriler.csv` with valid «Növ» values, its «Pərakəndə» / «Topdan» are not import kinds (owner Q167 a); the

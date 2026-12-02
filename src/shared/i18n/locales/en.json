@@ -774,6 +774,17 @@
       },
       "info": "Duplicate rule: a row whose product already has a variety of that name on this orchard (a base variety too) is skipped and the existing record does not change. All or nothing: if even one row is an ERROR, nothing is written — fix the file first."
     },
+    "taskImport": {
+      "fields": {
+        "name": "Name *",
+        "unit": "Unit",
+        "norm": "Norm (per person/day)"
+      },
+      "errors": {
+        "NORM_OBSERVATION": "an observation task has no norm — leave «Norm» empty"
+      },
+      "info": "Duplicate rule: a row whose name a task of this orchard already has (a base task too) is skipped and the existing record and its norm do not change. An empty «Unit» counts as row. All or nothing: if even one row is an ERROR, nothing is written — fix the file first."
+    },
     "related": {
       "title": "Related records — live",
       "sales": "Sales",

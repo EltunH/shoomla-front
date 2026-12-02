@@ -87,7 +87,7 @@ Mənbə: `docs/inventory/drafts/bf1d-operation-types-import.md` T-11, B-9
 - Tövsiyəm: a (boş xana adətən unudulmuş vahiddir, müşahidə işi isə norma və kəmiyyət itirir; ixracın öz mətni ayrıca
   tanınır) [Ehtimal].
 - Default: a
-- Built: a (planned, BF1d; BR-new-BF1x-5)
+- Built: a (BF1d; BR-103)
 
 Cavab:
 
@@ -107,7 +107,7 @@ T-20, T-22
 - Tövsiyəm: a (fayl ekrandakı siyahıdır; c başqa bağın normasını bu bağınkı kimi göstərir) [Ehtimal]. Qeyd: a seçilsə,
   material ixracı da eyni qaydaya keçirilməlidir (BR-97 dəyişir).
 - Default: a
-- Built: a (BF1b; BR-100) · BF1c (BR-102) · planned BF1d (BR-new-BF1x-6)
+- Built: a (BF1b; BR-100) · BF1c (BR-102) · BF1d (BR-104)
 
 Cavab:
 

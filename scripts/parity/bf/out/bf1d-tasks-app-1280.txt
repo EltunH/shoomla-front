@@ -1,0 +1,130 @@
+(lock wait 0 s)
+H buttons: ["İmport|CSV faylından və ya Excel-dən yapışdırmaqla gətir","İxrac|Bu tabın siyahısını CSV çıxar — sütunlar import şablonu ilə uyğundur","Yeni əməliyyat|","ƏMƏLİYYAT|"]
+H overflow: 0
+R muhasib@shoomla.az: ["İxrac|Bu tabın siyahısını CSV çıxar — sütunlar import şablonu ilə uyğundur","ƏMƏLİYYAT|","QRUP|","VAHİD|"]
+R muhasib@shoomla.az E file: agri-reyestr-tasks-2026-12-02.csv
+R muhasib@shoomla.az E bom: true
+R muhasib@shoomla.az E line: ﻿"Ad";"Vahid";"Norma (adambaşı/gün)";"Mənbə";"Status"
+R muhasib@shoomla.az E line: "Dərmanlama";"cərgə";"";"baza";"aktiv"
+R muhasib@shoomla.az E line: "Suvarma";"cərgə";"";"baza";"aktiv"
+R muhasib@shoomla.az E line: "Fertiqasiya";"cərgə";"";"baza";"aktiv"
+R muhasib@shoomla.az E line: "Budama";"cərgə";"";"baza";"aktiv"
+R muhasib@shoomla.az E line: "Gübrələmə";"cərgə";"";"baza";"aktiv"
+R muhasib@shoomla.az E line: "Parsinka basdırma";"əd";"";"baza";"aktiv"
+R muhasib@shoomla.az E line: "İplə bağlama";"metr";"";"baza";"aktiv"
+R muhasib@shoomla.az E line: "Ot biçini";"cərgə";"";"baza";"aktiv"
+R muhasib@shoomla.az E line: "Məhsul yığımı";"kq";"";"baza";"aktiv"
+R muhasib@shoomla.az E line: "Scouting";"müşahidə (kəmiyyətsiz)";"";"baza";"aktiv"
+R muhasib@shoomla.az E line: "Kölgələmə toru";"metr";"400";"əlavə";"aktiv"
+R muhasib@shoomla.az E line: "Baxış işi";"müşahidə (kəmiyyətsiz)";"";"əlavə";"aktiv"
+R muhasib@shoomla.az E toast: ["✓","CSV yükləndi — import formatı ilə uyğundur","×"]
+R baxis@shoomla.az: ["İxrac|Bu tabın siyahısını CSV çıxar — sütunlar import şablonu ilə uyğundur","ƏMƏLİYYAT|","QRUP|","VAHİD|"]
+R baxis@shoomla.az E file: agri-reyestr-tasks-2026-12-02.csv
+R baxis@shoomla.az E bom: true
+R baxis@shoomla.az E line: ﻿"Ad";"Vahid";"Norma (adambaşı/gün)";"Mənbə";"Status"
+R baxis@shoomla.az E line: "Dərmanlama";"cərgə";"";"baza";"aktiv"
+R baxis@shoomla.az E line: "Suvarma";"cərgə";"";"baza";"aktiv"
+R baxis@shoomla.az E line: "Fertiqasiya";"cərgə";"";"baza";"aktiv"
+R baxis@shoomla.az E line: "Budama";"cərgə";"";"baza";"aktiv"
+R baxis@shoomla.az E line: "Gübrələmə";"cərgə";"";"baza";"aktiv"
+R baxis@shoomla.az E line: "Parsinka basdırma";"əd";"";"baza";"aktiv"
+R baxis@shoomla.az E line: "İplə bağlama";"metr";"";"baza";"aktiv"
+R baxis@shoomla.az E line: "Ot biçini";"cərgə";"";"baza";"aktiv"
+R baxis@shoomla.az E line: "Məhsul yığımı";"kq";"";"baza";"aktiv"
+R baxis@shoomla.az E line: "Scouting";"müşahidə (kəmiyyətsiz)";"";"baza";"aktiv"
+R baxis@shoomla.az E line: "Kölgələmə toru";"metr";"400";"əlavə";"aktiv"
+R baxis@shoomla.az E line: "Baxış işi";"müşahidə (kəmiyyətsiz)";"";"əlavə";"aktiv"
+R baxis@shoomla.az E toast: ["✓","CSV yükləndi — import formatı ilə uyğundur","×"]
+A buttons: ["İxrac|Bu tabın siyahısını CSV çıxar — sütunlar import şablonu ilə uyğundur","ƏMƏLİYYAT|","QRUP|","VAHİD|"]
+AE file: agri-reyestr-tasks-2026-12-02.csv
+AE bom: true
+AE line: ﻿"Ad";"Vahid";"Norma (adambaşı/gün)";"Mənbə";"Status";"Bağ"
+AE line: "Dərmanlama";"cərgə";"";"baza";"aktiv";"Quba Bağı"
+AE line: "Suvarma";"cərgə";"";"baza";"aktiv";"Quba Bağı"
+AE line: "Fertiqasiya";"cərgə";"";"baza";"aktiv";"Quba Bağı"
+AE line: "Budama";"cərgə";"";"baza";"aktiv";"Quba Bağı"
+AE line: "Gübrələmə";"cərgə";"";"baza";"aktiv";"Quba Bağı"
+AE line: "Parsinka basdırma";"əd";"";"baza";"aktiv";"Quba Bağı"
+AE line: "İplə bağlama";"metr";"";"baza";"aktiv";"Quba Bağı"
+AE line: "Ot biçini";"cərgə";"";"baza";"aktiv";"Quba Bağı"
+AE line: "Məhsul yığımı";"kq";"";"baza";"aktiv";"Quba Bağı"
+AE line: "Scouting";"müşahidə (kəmiyyətsiz)";"";"baza";"aktiv";"Quba Bağı"
+AE line: "Kölgələmə toru";"metr";"400";"əlavə";"aktiv";"Quba Bağı"
+AE line: "Baxış işi";"müşahidə (kəmiyyətsiz)";"";"əlavə";"aktiv";"Quba Bağı"
+AE line: "Dərmanlama";"cərgə";"25";"baza";"aktiv";"Şamaxı Bağı"
+AE line: "Suvarma";"cərgə";"";"baza";"aktiv";"Şamaxı Bağı"
+AE line: "Fertiqasiya";"cərgə";"";"baza";"aktiv";"Şamaxı Bağı"
+AE line: "Budama";"cərgə";"";"baza";"aktiv";"Şamaxı Bağı"
+AE line: "Gübrələmə";"cərgə";"";"baza";"aktiv";"Şamaxı Bağı"
+AE line: "Parsinka basdırma";"əd";"150";"baza";"aktiv";"Şamaxı Bağı"
+AE line: "İplə bağlama";"metr";"";"baza";"aktiv";"Şamaxı Bağı"
+AE line: "Ot biçini";"cərgə";"";"baza";"aktiv";"Şamaxı Bağı"
+AE line: "Məhsul yığımı";"kq";"";"baza";"aktiv";"Şamaxı Bağı"
+AE line: "Scouting";"müşahidə (kəmiyyətsiz)";"";"baza";"aktiv";"Şamaxı Bağı"
+AE line: "Tor çəkmə";"metr";"400";"əlavə";"aktiv";"Şamaxı Bağı"
+AE line: "Torpaq yumşaltma";"ha";"1.5";"əlavə";"aktiv";"Şamaxı Bağı"
+AE toast: ["✓","CSV yükləndi — import formatı ilə uyğundur","×"]
+T empty box: 280,256 720x388
+T empty save: Yaz — 0 qeyd disabled=true
+T file: import-sablon-tasks.csv
+T same as owner file: true
+I mapping: ["Ad *=Sütun 1 — Ad","Vahid=Sütun 2 — Vahid","Norma (adambaşı/gün)=Sütun 3 — Norma (adambaşı/"]
+I counts: 3 yeni · 0 dəyişiksiz (ötürülür) · 10 xəta
+I row: 2 YENİ Köklərin açılması · cərgə · 8
+I row: 3 XƏTA Qış budaması · ağac · 40 — vahid tanınmadı: «ağac» — əvvəl Reyestr → Vahidlər
+I row: 4 XƏTA X · cərgə — ad boş və ya çox qısadır
+I row: 5 XƏTA Qış budaması · ağac · 5 — faylda təkrar ad; vahid tanınmadı: «ağac» — əvvəl Reyestr → Vahidlər
+I row: 6 XƏTA Hərf BF · ağac · abc — vahid tanınmadı: «ağac» — əvvəl Reyestr → Vahidlər; «Norma (adambaşı/gün)» rəqəm deyil: abc
+I row: 7 XƏTA Mənfi BF · ağac · -2 — vahid tanınmadı: «ağac» — əvvəl Reyestr → Vahidlər; «Norma (adambaşı/gün)» rəqəm deyil: -2
+I row: 8 YENİ Vahidsiz BF · 3
+I row: 9 XƏTA Qutu BF · qutu · 1.5 — vahid tanınmadı: «qutu» — əvvəl Reyestr → Vahidlər
+I row: 10 XƏTA Normasız BF · ağac — vahid tanınmadı: «ağac» — əvvəl Reyestr → Vahidlər
+I row: 12 XƏTA UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU — vahid tanınmadı: «ağac» — əvvəl Reyestr → Vahidlər
+I row: 13 XƏTA Dərmanlama · ağac · 9 — vahid tanınmadı: «ağac» — əvvəl Reyestr → Vahidlər
+I row: 14 XƏTA Sıfır BF · cərgə · 0 — Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5).
+I row: 15 YENİ Müşahidə BF · müşahidə (kəmiyyətsiz)
+I save: Yaz — 0 qeyd disabled=true
+I info: Dublikat qaydası: bu bağda eyni adlı əməliyyat varsa (baza əməliyyatı da) sətir ötürülür, mövcud qeyd və norması dəyişmir. Boş «Vahid» cərgə sayılır. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin.
+I box: 200,102 880x696
+I overflow: 0
+I after Escape dialogs: 0
+W counts: 5 yeni · 0 dəyişiksiz (ötürülür) · 0 xəta
+W row: 2 YENİ Köklərin açılması · cərgə · 8
+W row: 3 YENİ Vahidsiz BF · 3
+W row: 4 YENİ Kəsr BF · metr · 1.5
+W row: 5 YENİ Normasız BF · cərgə
+W row: 6 YENİ Müşahidə BF · müşahidə (kəmiyyətsiz)
+W save: Yaz — 5 qeyd disabled=false
+W toast: ["✓","İmport: 5 yeni, 0 ötürüldü","×"]
+W dialogs: 0
+W writes: 1
+W list Köklərin açılması: Köklərin açılması Adi iş cərgə Tələb olunmur  | norm input [8]
+W list Vahidsiz BF: Vahidsiz BF Adi iş cərgə Tələb olunmur  | norm input [3]
+W list Kəsr BF: Kəsr BF Adi iş metr Tələb olunmur  | norm input [1,5]
+W list Normasız BF: Normasız BF Adi iş cərgə Tələb olunmur  | norm input []
+W list Müşahidə BF: Müşahidə BF Adi iş müşahidə (kəmiyyətsiz) Tələb olunmur — müşahidə işi (kəmiyyətsiz)  | norm input [-]
+U counts: 0 yeni · 2 dəyişiksiz (ötürülür) · 0 xəta
+U row: 2 DƏYİŞİKSİZ Normasız BF · cərgə · 12
+U row: 3 DƏYİŞİKSİZ Köklərin açılması · cərgə · 8
+U save: Yaz — 0 qeyd disabled=true
+E after write file: agri-reyestr-tasks-2026-12-02.csv
+E after write bom: true
+E after write line: ﻿"Ad";"Vahid";"Norma (adambaşı/gün)";"Mənbə";"Status"
+E after write line: "Dərmanlama";"cərgə";"";"baza";"aktiv"
+E after write line: "Suvarma";"cərgə";"";"baza";"aktiv"
+E after write line: "Fertiqasiya";"cərgə";"";"baza";"aktiv"
+E after write line: "Budama";"cərgə";"";"baza";"aktiv"
+E after write line: "Gübrələmə";"cərgə";"";"baza";"aktiv"
+E after write line: "Parsinka basdırma";"əd";"";"baza";"aktiv"
+E after write line: "İplə bağlama";"metr";"";"baza";"aktiv"
+E after write line: "Ot biçini";"cərgə";"";"baza";"aktiv"
+E after write line: "Məhsul yığımı";"kq";"";"baza";"aktiv"
+E after write line: "Scouting";"müşahidə (kəmiyyətsiz)";"";"baza";"aktiv"
+E after write line: "Kölgələmə toru";"metr";"400";"əlavə";"aktiv"
+E after write line: "Baxış işi";"müşahidə (kəmiyyətsiz)";"";"əlavə";"aktiv"
+E after write line: "Köklərin açılması";"cərgə";"8";"əlavə";"aktiv"
+E after write line: "Vahidsiz BF";"cərgə";"3";"əlavə";"aktiv"
+E after write line: "Kəsr BF";"metr";"1.5";"əlavə";"aktiv"
+E after write line: "Normasız BF";"cərgə";"";"əlavə";"aktiv"
+E after write line: "Müşahidə BF";"müşahidə (kəmiyyətsiz)";"";"əlavə";"aktiv"
+E after write toast: ["✓","CSV yükləndi — import formatı ilə uyğundur","×"]

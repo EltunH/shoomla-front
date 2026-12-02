@@ -1,6 +1,8 @@
+import i18n from 'i18next';
 import { http } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
+import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
 import { db, isLive, listed, softDelete } from '../db';
 import {
@@ -14,6 +16,9 @@ import { apiError, ok, paged } from '../respond';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
 import { nameKey } from '../names';
 import { unitTexts } from '../units';
+import { csvText, formulaSafe } from './exports';
+import { importUnit } from './materialsCatalog';
+import { csvRecords } from './parties';
 
 // Mock of «Reyestr › Əməliyyatlar» as openapi `/v1/task-types` at 82533ed (BW8b4): DTOs `TaskTypeResponseDTO`,
 // `CreateTaskTypeRequestDTO`, `UpdateTaskTypeRequestDTO`. `GET /v1/task-types` stays the one task-type list: field work
@@ -225,7 +230,232 @@ function workGroupError(
 const findTask = (request: Request, id: unknown) =>
   TASK_TYPES.find((item) => item.id === id && isLive(item) && holdsFarm(request, item.farmId));
 
+/** A new user task row of the orchard (the POST's and the import's, BR-103). */
+function addTask(
+  farmId: string,
+  name: string,
+  unit: string | null,
+  needsMaterial: boolean,
+  group: WorkGroup,
+) {
+  const now = new Date().toISOString();
+  const created: TaskTypeRecord = {
+    id: `tt-${farmId}-${crypto.randomUUID()}`,
+    createdAt: now,
+    farmId,
+    name,
+    unit,
+    needsMaterial,
+    systemKey: null,
+    group: RECORD_GROUP[group],
+    active: true,
+    updatedAt: now,
+    norm: null,
+  };
+  TASK_TYPES.push(created);
+  return created;
+}
+
+/** BR-29: the orchard's hand norm of one row, × 1000 (the PUT's and the import's). */
+const writeNorm = (row: TaskTypeRecord, normMilli: number | null) =>
+  Object.assign(row, {
+    norm: normMilli === null ? null : normMilli / 1000,
+    updatedAt: nextStamp(row.updatedAt),
+  });
+
+// BR-103 (BF1d, owner Q250 a): the catalogue import on the template CSV of the owner's file (Q164 a,
+// `sources/import-sablonlar/6-emeliyyat-novleri.csv`), the materials import's shape (BR-96).
+const IMPORT_HEADER = ['Ad', 'Vahid', 'Norma (adambaşı/gün)'] as const;
+/** The form's name limit (owner Q542 b: `NAME_MAX` 120). */
+const IMPORT_NAME_MAX = 120;
+const importSchema = z.object({
+  farmId: z.string().min(1),
+  csv: z.string(),
+  dryRun: z.boolean().optional(),
+});
+const importFormat = (line: number, message: string) =>
+  apiError(422, 'VALIDATION', message, {
+    rule: 'IM-format',
+    details: { errors: [{ line, message }] },
+  });
+/** «Norma (adambaşı/gün)» (P:9488 «1,5» = 1.5): empty = no norm; else the BR-29 rule (owner Q236 a) or undefined. */
+const importNorm = (text: string) => {
+  if (text === '') return null;
+  const milli = normSchema.shape.normMilli.safeParse(
+    Math.round(Number(text.replace(',', '.')) * 1000),
+  );
+  return milli.success ? milli.data : undefined;
+};
+/**
+ * «Vahid» (owner Q644 a): the export's «müşahidə (kəmiyyətsiz)» = an observation task (no unit); empty = «cərgə»
+ * (P:9544); else an active unit by its name or short (the materials import's rule, Q637 a precedent). Its stored text,
+ * or undefined.
+ */
+const importTaskUnit = (text: string) => {
+  if (nameKey(text) === nameKey(i18n.getFixedT('az')('registry.catalog.tasks.observation'))) {
+    return null;
+  }
+  const unit = importUnit(text || 'cərgə');
+  return unit ? unitTexts(unit)[0] : undefined;
+};
+/** The task's shown name (owner Q449 a): a base task by its az label, a user one by its own. */
+const shownTaskName = (row: TaskTypeRecord) =>
+  row.systemKey
+    ? i18n.getFixedT('az')(`registry.system.tasks.${row.systemKey}`, {
+        defaultValue: taskTypeApiName(row),
+      })
+    : row.name;
+/**
+ * A task the orchard holds, on or off (the form's rule `duplicateOf`: the stored name), or a base task by its shown
+ * label (owner Q498 a, Q640 a).
+ */
+const heldTask = (farmId: string, name: string) =>
+  duplicateOf(farmId, name) ??
+  TASK_TYPES.find(
+    (item) =>
+      item.farmId === farmId &&
+      item.systemKey !== null &&
+      isLive(item) &&
+      [item.name, shownTaskName(item)].some((shown) => nameKey(shown) === nameKey(name)),
+  );
+
+/**
+ * BR-103: every row checked first (name 2 .. 120, a name an earlier line holds, the unit, the norm, no norm on an
+ * observation task as the BR-29 PUT), all broken rows under 422 `IM-rows`; then a task the orchard holds is skipped
+ * EXISTS (owner Q160 b: never filled, its norm too). A new row is a GENERAL task with no material need (P:9544).
+ */
+function planTaskImport({ farmId, csv }: z.infer<typeof importSchema>) {
+  const records = csvRecords(csv.startsWith('﻿') ? csv.slice(1) : csv);
+  if (!records) return { refusal: importFormat(1, 'A quoted cell is never closed') };
+  if (records[0]?.cells.map((cell) => cell.trim()).join(';') !== IMPORT_HEADER.join(';')) {
+    return {
+      refusal: importFormat(
+        1,
+        `The first line must be the template’s header: ${IMPORT_HEADER.join(';')}`,
+      ),
+    };
+  }
+  const errors: { line: number; column: string; message: string }[] = [];
+  const rows: { line: number; name: string; unit: string | null; normMilli: number | null }[] = [];
+  const seen = new Set<string>();
+  for (const record of records.slice(1)) {
+    if (record.cells.every((cell) => cell.trim() === '')) continue;
+    if (record.cells.length !== IMPORT_HEADER.length) {
+      return {
+        refusal: importFormat(
+          record.line,
+          `The line has ${record.cells.length} cells; the template has ${IMPORT_HEADER.length}`,
+        ),
+      };
+    }
+    const { line } = record;
+    const [name = '', unitText = '', normText = ''] = record.cells.map((cell) => cell.trim());
+    const refuse = (column: string, message: string) => errors.push({ line, column, message });
+    if (name.length < 2) refuse('Ad', 'A task type has a name of at least 2 characters');
+    else if (name.length > IMPORT_NAME_MAX) refuse('Ad', `At most ${IMPORT_NAME_MAX} characters`);
+    else if (seen.has(nameKey(name))) refuse('Ad', 'An earlier line has the same name');
+    seen.add(nameKey(name));
+    const unit = importTaskUnit(unitText);
+    if (unit === undefined) refuse('Vahid', 'No active unit has this name (3.10.5-fk)');
+    const normMilli = importNorm(normText);
+    if (normMilli === undefined) refuse('Norma (adambaşı/gün)', 'A number above 0 (BR-29)');
+    else if (unit === null && normMilli !== null) {
+      refuse('Norma (adambaşı/gün)', 'An observation task has no norm');
+    }
+    if (
+      errors.some((error) => error.line === line) ||
+      unit === undefined ||
+      normMilli === undefined
+    ) {
+      continue;
+    }
+    rows.push({ line, name, unit, normMilli });
+  }
+  const skipped: { line: number; name: string; reason: 'EXISTS' }[] = [];
+  const fresh = rows.filter((row) => {
+    const exists = heldTask(farmId, row.name) !== undefined;
+    if (exists) skipped.push({ line: row.line, name: row.name, reason: 'EXISTS' });
+    return !exists;
+  });
+  // A refused file names its skipped lines too (BR-103), so the preview shows a held task DƏYİŞİKSİZ, not YENİ.
+  if (errors.length) {
+    return {
+      refusal: apiError(
+        422,
+        'VALIDATION',
+        `${errors.length} row(s) break a rule; nothing was written`,
+        { rule: 'IM-rows', details: { errors, skipped } },
+      ),
+    };
+  }
+  return { fresh, skipped };
+}
+
+/** «Vahid» as the list shows it (`taskUnitText`): the unit's az short, «müşahidə (kəmiyyətsiz)» for no unit. */
+function shownUnit(text: string | null) {
+  const az = i18n.getFixedT('az');
+  if (text === null) return az('registry.catalog.tasks.observation');
+  const unit = db.units.find((item) => unitTexts(item)[0] === text);
+  if (!unit) return text;
+  return unit.systemKey
+    ? az(`registry.system.units.${unit.systemKey}.short`, { defaultValue: unit.shortName })
+    : unit.shortName;
+}
+
 export const taskTypesHandlers = [
+  // BR-104 (`_regExGo` P:14312-14318): the import template's columns + «Mənbə» («baza» / «əlavə») + «Status», in the
+  // list order (no legacy fertigation row, AN-143); a base task by its shown label (owner Q449 a), the unit as the list
+  // shows it, the orchard's own hand norm (BR-29). `farmId=all` = «Bütün bağlar»: each orchard's own rows and norm with
+  // «Bağ» last (owner Q645 a). A read: every reader of the catalogue (owner Q131 b).
+  http.get(`${v1}/task-types/export`, async ({ request }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const farms = heldFarmsOf(request);
+    if (!farms) return apiError(404, 'NOT_FOUND', 'Farm not found');
+    const allFarms = askedFarmId(request) === null;
+    const body = farms.flatMap((farm) =>
+      ordered(
+        TASK_TYPES.filter((row) => row.farmId === farm.id && isLive(row) && !isLegacy(row)),
+      ).map((row) => [
+        shownTaskName(row),
+        shownUnit(row.unit),
+        row.norm === null ? '' : String(row.norm),
+        row.systemKey ? 'baza' : 'əlavə',
+        row.active ? 'aktiv' : 'deaktiv',
+        ...(allFarms ? [farm.name] : []),
+      ]),
+    );
+    const head = [...IMPORT_HEADER, 'Mənbə', 'Status', ...(allFarms ? ['Bağ'] : [])];
+    return ok({
+      fileName: `agri-reyestr-tasks-${todayIso()}.csv`,
+      content: csvText([head, ...body].map((line) => line.map(formulaSafe))),
+      rowCount: body.length,
+    });
+  }),
+
+  // BR-103: a dry run reports, a write is all or nothing (owner Q160 b); the catalogue writers of one orchard. A new
+  // row and its norm are written together (BR-29).
+  http.post(`${v1}/imports/task-types`, async ({ request }) => {
+    const body = importSchema.safeParse(await request.json());
+    const denied = await guard(request, WRITERS, {
+      module: 'registry',
+      ...(body.data ? { farmId: body.data.farmId } : {}),
+    });
+    if (denied) return denied;
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    if (!holdsFarm(request, body.data.farmId)) return apiError(404, 'NOT_FOUND', 'Farm not found');
+    const plan = planTaskImport(body.data);
+    if ('refusal' in plan) return plan.refusal;
+    const { fresh, skipped } = plan;
+    const dryRun = body.data.dryRun === true;
+    if (dryRun || !fresh.length) return ok({ dryRun, created: fresh.length, skipped });
+    for (const row of fresh) {
+      const created = addTask(body.data.farmId, row.name, row.unit, false, 'GENERAL');
+      if (row.normMilli !== null) writeNorm(created, row.normMilli);
+    }
+    return ok({ dryRun: false, created: fresh.length, skipped });
+  }),
+
   // The orchard's task types (field work, registry); `farmId=all` = the registry merge of the held orchards.
   http.get(`${v1}/task-types`, async ({ request }) => {
     const denied = await guard(request, READERS);
@@ -277,21 +507,7 @@ export const taskTypesHandlers = [
     if (refused) return refused;
     const existing = duplicateOf(farmId, name);
     if (existing) return duplicateError(existing);
-    const now = new Date().toISOString();
-    const created: TaskTypeRecord = {
-      id: `tt-${farmId}-${crypto.randomUUID()}`,
-      createdAt: now,
-      farmId,
-      name,
-      unit: unit.text,
-      needsMaterial,
-      systemKey: null,
-      group: RECORD_GROUP[group],
-      active: true,
-      updatedAt: now,
-      norm: null,
-    };
-    TASK_TYPES.push(created);
+    const created = addTask(farmId, name, unit.text, needsMaterial, group);
     db.createdByClient.set(clientUuid, created.id);
     return ok(view(created, request), 201);
   }),
@@ -385,11 +601,7 @@ export const taskTypesHandlers = [
         details: { field: 'normMilli' },
       });
     }
-    const { normMilli } = body.data;
-    Object.assign(current, {
-      norm: normMilli === null ? null : normMilli / 1000,
-      updatedAt: nextStamp(current.updatedAt),
-    });
+    writeNorm(current, body.data.normMilli);
     return ok(view(current, request));
   }),
 

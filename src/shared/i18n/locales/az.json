@@ -774,6 +774,17 @@
       },
       "info": "Dublikat qaydası: bu bağda həmin məhsulun eyni adlı sortu varsa (baza sortu da) sətir ötürülür, mövcud qeyd dəyişmir. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin."
     },
+    "taskImport": {
+      "fields": {
+        "name": "Ad *",
+        "unit": "Vahid",
+        "norm": "Norma (adambaşı/gün)"
+      },
+      "errors": {
+        "NORM_OBSERVATION": "müşahidə işinin norması olmur — «Norma» boş qalmalıdır"
+      },
+      "info": "Dublikat qaydası: bu bağda eyni adlı əməliyyat varsa (baza əməliyyatı da) sətir ötürülür, mövcud qeyd və norması dəyişmir. Boş «Vahid» cərgə sayılır. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin."
+    },
     "related": {
       "title": "Əlaqəli qeydlər — canlı",
       "sales": "Satışlar",

@@ -321,9 +321,9 @@ const importFormat = (line: number, message: string) =>
   });
 /**
  * Owner Q637 a: «Vahid» names an active unit by its name or short (case and İ / I / ı folded; a system unit by its
- * stored az texts too); empty = «ədəd» (P:9536).
+ * stored az texts too); empty = «ədəd» (P:9536). The task import reads its «Vahid» the same way (BR-103).
  */
-const importUnit = (text: string) =>
+export const importUnit = (text: string) =>
   db.units.find(
     (unit) =>
       unit.active &&

@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { apiAllPages, apiRequest, farmScopeQuery, isApiError, queryRoots } from '@/shared/api';
-import { taskTypeRowSchema } from '../schemas';
+import { partyExportFileSchema, partyImportResultSchema, taskTypeRowSchema } from '../schemas';
 import { orderTaskTypes, taskTypeName } from '../systemLabels';
 import type { TaskTypeFields, TaskTypeRow } from '../types';
 import { catalogApi, useInvalidateCatalog } from './catalogApi';
@@ -44,6 +44,23 @@ export const tasksSource = {
       }),
   },
 } as const;
+
+/**
+ * BF1d (owner Q250 a): the catalogue file routes, NOT IN BACKEND YET. `POST /v1/imports/task-types` (BR-103, the
+ * materials import's shape: `dryRun` checks every row and writes nothing, a write is all or nothing, owner Q160 b; a new
+ * row's norm is the orchard's hand norm of BR-29) and `GET /v1/task-types/export` (BR-104, AN-9: the file the backend
+ * builds; `farmId` null = «Bütün bağlar»).
+ */
+export const taskFileApi = {
+  importCatalog: (body: { farmId: string; csv: string; dryRun: boolean }, signal?: AbortSignal) =>
+    apiRequest('/imports/task-types', partyImportResultSchema, {
+      method: 'POST',
+      body,
+      ...(signal ? { signal } : {}),
+    }),
+  exportFile: (farmId: string | null) =>
+    apiRequest('/task-types/export', partyExportFileSchema, { query: farmScopeQuery(farmId) }),
+};
 
 export function useSetTaskNorm() {
   const invalidate = useInvalidateCatalog(tasksSource);

@@ -4,7 +4,7 @@ import { lossReasonsSource } from './api/lossReasonsApi';
 import { materialFileApi, materialsSource } from './api/materialsApi';
 import { productsSource } from './api/productsApi';
 import { staffSource } from './api/staffApi';
-import { tasksSource } from './api/tasksApi';
+import { taskFileApi, tasksSource } from './api/tasksApi';
 import { unitsSource } from './api/unitsApi';
 import { varietiesSource, varietyFileApi } from './api/varietiesApi';
 import { FinCategoryChips } from './components/FinCategoryChips';
@@ -25,6 +25,7 @@ import { StaffStatusCell } from './components/StaffStatusCell';
 import { TaskBanner } from './components/TaskBanner';
 import { TaskMaterialCell } from './components/TaskMaterialCell';
 import { TaskNormCell } from './components/TaskNormCell';
+import { TaskImportDialog } from './components/TaskImportDialog';
 import { TaskTypeDetail } from './components/TaskTypeDetail';
 import { TaskTypeFormDialog } from './components/TaskTypeFormDialog';
 import { UnitDetail } from './components/UnitDetail';
@@ -223,6 +224,8 @@ export const tasksTab: CatalogTab<TaskTypeRow, TaskTypeFields> = {
     baseHint: (t: TFunction) => t('registry.catalog.baseHint.tasks'),
     wide: true,
   },
+  // BF1d (owner Q250 a): «İmport» / «İxrac» on BR-103 / BR-104.
+  file: { Import: TaskImportDialog, exportFile: taskFileApi.exportFile },
   Form: TaskTypeFormDialog,
 };
 
