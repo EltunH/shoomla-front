@@ -561,3 +561,22 @@ pass». For this module:
   plantings (BG1b G-48); the «Silə bilər» toggle of Əkmələr hides «Sil» and the loss void (BG1b G-31).
 - «Bütün bağlar» KPIs count only the user's own orchards (BG6 G-43, mock `heldFarmsOf`).
 - Not verified: whether a harvest booked after a sort's «bitdi» mark belongs to the open season (no rule in the docs).
+
+## Frontend fixes before the backend handoff (FF, 2026-12-02)
+
+Items FF-b-4 and FF-c of `docs/backend/FINAL-2026-12.md` «Frontend fixes before handoff»; table
+`docs/inventory/drafts/ff-frontend-fixes.md`; gate `docs/inventory/gates/ff-frontend-fixes.md` (closeout `Result:
+closed`).
+
+- FF-b-4 system sort names (`8228979e`, gate G-6 `a1ac198f`, `57cfc2af`): a planting written with a system sort's
+  stored English name («Conference») is labelled by `varietySystemKey` («Konfrans») on the plantings list, in the
+  «Bütün bağlar» list search, in the kvartal panel («Sortlar», «Cərgə xəritəsi», «Tarixçə») and in the «İtki / köçür»,
+  «Sil», «Yenidən əkin» and loss void dialogs (`useParcelPlantings.ts` `varietyName(id, stored, systemKey)`); a user
+  sort stays as written; for a system sort the key wins over the stored name (BR-22).
+- FF-c-2 (`e0decce1`): the close checks and the season status take absent cost keys (hidden money) and print «—».
+- FF-c-3 (`0fde5cc8`): a 422 of the planting delete check is a refusal (error text, «Sil» blocked); only a 404 keeps
+  the «tezliklə» button (Q530 b).
+- FF-c-4 (`01e0748a`, mock): the loss void reason is required, 5 .. 200 (422 `details.field: reason`), `lifePercent` is
+  null without a lifespan, close-check `lateSales` count lot-free sales only. Its reader: «İtki qeydi ləğv edilsin?»
+  now stops the reason at 200 (gate G-2, `LossVoidDialog.tsx:114`), before it a long reason ended in the generic
+  toast.

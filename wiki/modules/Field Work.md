@@ -752,3 +752,24 @@ round 2 (44 min) 1 bug / 1 risk / 4 nit, closeout `950367a`, `Result: closed`. F
   row, AN-55 / AN-58, BR-48) (G-18, G-35).
 - Nits left: G-37 (PHI 422 on another field reads the length text), G-39, G-40 (row field errors without
   `aria-describedby`).
+
+## Frontend fixes before the backend handoff (FF, 2026-12-02)
+
+Items FF-X-1, FF-X-3, FF-X-4 and FF-d of `docs/backend/FINAL-2026-12.md` «Frontend fixes before handoff»; table
+`docs/inventory/drafts/ff-frontend-fixes.md`; gate `docs/inventory/gates/ff-frontend-fixes.md` (closeout `Result:
+closed`).
+
+- FF-X-1 (`db6d584a`): the plan preview masks `wageTotal`, `shares`, `lineTotals` only for the Agronomist (the
+  journal's rule); the Operator sees «Günəmuzd haqqı · N nəfər» and the per-kvartal share «(hər kvartal üzrə ≈ … ₼)»
+  (Q540 a). The WAGE finance-record `amount` and `wageDocNo` stay masked by the toggle.
+- Q620 b (`cbb4971c`, mock): the Agronomist's day-wage figures (`wageShare`, `wageTotal`, the crew day rate) follow his
+  «Pul məbləğlərini görür» toggle: hidden («—») while it is off (the default), shown when the Sahib turns it on
+  (OD-X-2).
+- FF-X-3 (`9a730a13`): one helper `hiddenMoneySchema` (`src/shared/api/envelope.ts`) parses an absent or null amount as
+  null («—») in the work line, detail, list, plan and complete previews and the entry.
+- FF-X-4 / FF-d-5 (`61932465`): the journal, the complete and the cancel dialog build the crew text with `crewTextOf`
+  (`src/features/field-work/format.ts`) from `crew[]`, `staffIds` and `names` in the app language («{ad} N nəfər»,
+  «A + B · N nəfər», «İşçi»); the kvartal timeline `crewText` stays as sent (BR-39 has no parts).
+- FF-d-1 .. FF-d-4 (`f821fb7e`): the complete preview parses `piece.rateE4` («0,035 ₼» for 350) and `piece.unit`
+  `TASK` / `TREE` (TASK = the app's WORK); the plan preview leaves an unset `parcelId` / `taskTypeId` out instead of
+  `''`; solution «0» L and tanks «0» are not sent.

@@ -337,3 +337,24 @@ Report `docs/inventory/gates/bg5-materials-tara.md`: round 1 (1 h 47 min, mostly
 - The min-stock alert (G-6) belongs to the Xəbərdarlıqlar feed: it reads `GET /v1/alerts` kind `stock_below_min`, not
   a frontend rule over `belowMinimum` (G-39); `task_plan.md` BG-follow, pending.
 - Nits left: G-7, G-19, G-21, G-28, G-29, G-33.
+
+## Frontend fixes before the backend handoff (FF, 2026-12-02)
+
+Items FF-e and FF-X-4 of `docs/backend/FINAL-2026-12.md` «Frontend fixes before handoff»; table
+`docs/inventory/drafts/ff-frontend-fixes.md`; gate `docs/inventory/gates/ff-frontend-fixes.md` (closeout `Result:
+closed`).
+
+- FF-e-1, FF-e-3, FF-e-4 (`1d433da3`): «Onlarda qaldı» (`POST /v1/tara/receipts` and the other-income `taraMove`)
+  carries the form's `clientUuid` (one per open form) and only the BR-51 keys built by `leftBody`, never the «Qaytar»
+  keys `typeIdTo` / `ret` (the form keeps the link over a kind change, P:11620); the receipt «Qeyd» and the count
+  «Fərqin səbəbi» stop at 200.
+- FF-e-5, FF-e-6 (`c3cb59c1`): tara and catalogue preview bodies type `farmId` as one farm; the transfer preview
+  comment says FIFO over the sender's live «Anbarda» batches.
+- FF-e-7 (`c9d2a1ae`): the opening-stock import reads `matched[]` (BR-82 proposal) and names a matched line by the
+  catalogue spelling («Parsinka (stolba)», «Topaz 100 EC»); without it the typed name stays.
+- FF-X-4 (`61932465`): the bulk-price meta line and the stock search write «{farm} anbarı» / «{farm} store» from the
+  farm; the batch `place` text is no longer read. Field material `places[].location` stays as sent (BR-41 has no parts).
+- Open owner question Q631 (credit tara purchase without a supplier: where the debt sits and how it is paid; OD-e-1):
+  Tövsiyəm / Default a (the debt stays on the event, a supplier written later makes it an ordinary supplier debt),
+  built c (the mock writes the Sərmayə event `payment: OWED`, `partyId` null, and no payment route pays it,
+  `src/mocks/handlers/tara.ts:1550-1559`); a is a later fix slice.

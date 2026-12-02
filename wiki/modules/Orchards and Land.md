@@ -679,3 +679,19 @@ fix holds, so no closeout file. For this module:
   G-48).
 - Nits left: G-2 .. G-8, G-11, G-13, G-18 .. G-21, G-23, G-24, G-28 .. G-31 (G-31: stale line refs in three drafts).
   Not verified: the loss void in a kvartal row card under the toggle.
+
+## Frontend fixes before the backend handoff (FF, 2026-12-02)
+
+Items of `docs/backend/FINAL-2026-12.md` «Frontend fixes before handoff» that touch land; table
+`docs/inventory/drafts/ff-frontend-fixes.md`; gate `docs/inventory/gates/ff-frontend-fixes.md` (closeout `Result:
+closed`).
+
+- FF-X-2 (`b06da05f`): the lease fee and the lease schedule follow «Pul məbləğlərini görür» (was the Finance level), as
+  the kvartal export's «İcarə haqqı» column: without the toggle no `leaseFee` / `leasePay`, the schedule is not asked
+  (403 in the mock) and «İcarə şərtləri» shows the dates only (Q608 a keeps the Aqronom without it by default).
+- FF-c-1 (`32a3a318`): the kvartal archive reason stops at 200 characters.
+- FF-e-2 (`e7bd80b8`): `POST /v1/parcels/{id}/trellis` carries its own `clientUuid`, one per open wizard (BR-41).
+- FF-b-4 (`8228979e`): the land list (table and phone card) labels a system sort by `liveVarietySystemKeys`
+  («Konfrans», not «Conference»); a user sort as written.
+- FF-c-4 (`01e0748a`, mock): DELETE of a kvartal with records answers 409 `STALE_UPDATE` rule `3.3.5-linked` with the
+  counts (BR-35).

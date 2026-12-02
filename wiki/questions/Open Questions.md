@@ -1,6 +1,6 @@
 ---
 type: questions
-updated: 2026-11-05
+updated: 2026-12-02
 tags: [questions]
 ---
 # Open Questions
@@ -231,4 +231,32 @@ sees the driver pay amount, not the rate), Q30 b (water fact from the detail: Sa
 Sahib and Menecer), Q59 a (whole heads), Q67 c (monthly staff by name), N6 a (old-record imports on the mock now).
 Added after the S2 gate: Q70 a (sales without a maya stay out of the margin and are named), Q71 a (Gəlir maya per
 orchard × fruit). The rest as recommended. Source: repo `MORNING_QUESTIONS.md` «Owner answers 2026-11-08», Q70, Q71.
+
+### Q611, Q618 .. Q631 - open on 2026-12-02 (AU5 and the final backend document BX4)
+
+All have an empty «Cavab:» in repo `MORNING_QUESTIONS.md`; Q620 .. Q631 are also in the owner file
+`docs/questions/open-2026-11-23.md` (from line 3769; Q611 is referenced there as OD-X-1, Q618 / Q619 are not in it). The
+owner's rule is that a blank «Cavab:» accepts the «Tövsiyəm», so each is built at its default except where «Built»
+says otherwise. Q620 .. Q629 are the «Owner decisions needed» (OD-…) of `docs/backend/FINAL-2026-12.md`; OD-X-1 = Q611,
+OD-a-1 = Q578, OD-e-1 = Q593 reuse earlier questions.
+
+| Id | Question | Default (= Tövsiyəm) | Built | Pages |
+|---|---|---|---|---|
+| Q611 | Finance amounts for a role whose «Pul məbləğlərini görür» is off (OD-X-1) | a: «—», the backend leaves them out (also Dashboard / Alerts) | b (Finance ≥ Baxır sees every amount); a = FF-X-5, own slice after the answer | [[Finance]], [[Registry]] |
+| Q618 | Header search: a failed answer | a: «Axtarış alınmadı» in the list, no toast | a | [[Auth and Shell]] |
+| Q619 | Header search: material hits under «Bütün bağlar» and the click | a: one row per farm; the click clears the Anbar filters and opens the row | a | [[Auth and Shell]], [[Materials and Stock]] |
+| Q620 | Agronomist's day-wage figures: tied to the role or the money toggle (OD-X-2) | b: the toggle | b (`cbb4971c`) | [[Field Work]] |
+| Q621 | Export file language for an English UI (OD-X-3) | a: always Azerbaijani | a | - |
+| Q622 | How a system user is linked to an İşçilər person (OD-a-2) | a: «İşçi» picker on the user form, `employeeId` | a (`49827884`) | [[Registry]] |
+| Q623 | Party note and address length (OD-b-1) | a: 200 | a | [[Registry]] |
+| Q624 | Planting «Tarixçə»: how a season's harvest, income and margin are shared (OD-c-1) | a: parcel·sort figures by live-tree share | a's view with fixed mock figures; the real backend has no route (c) | [[Plantings and Seasons]] |
+| Q625 | Lake archive / restore / delete right in the per-farm role model (OD-d-1) | b: a right of its own outside the role editor | b (right check; the Operator / Manager defaults not checked) | [[Irrigation]] |
+| Q626 | Crew payment above the open wages (OD-f-1) | a: the excess stays an advance | a (mock) | [[Finance]] |
+| Q627 | One sale part from lots, the rest own crop (OD-g-1) | a: yes | a | [[Finance]] |
+| Q628 | Sale with `taraLines` voided: are its `TA-` moves reversed (OD-g-2) | a: yes, same transaction | a (`752842ac`) | [[Finance]], [[Materials and Stock]] |
+| Q629 | Unnamed payment dated before the payee's oldest open record (OD-g-3) | a: no (`minDate`) | a | [[Finance]] |
+| Q630 | Sale void that would push tara below zero | a: refused (409, «Satışın tarası artıq qaytarılıb …») | a (`a1ac198f` text) | [[Finance]] |
+| Q631 | Credit tara purchase without a supplier: where the debt sits, how it is paid (OD-e-1) | a: the debt stays on the event, a supplier written later makes it an ordinary supplier debt | c (stays «veriləcək», no payment route); a is a later fix slice | [[Materials and Stock]] |
+
+Source: repo `MORNING_QUESTIONS.md:3857-4057`, `docs/backend/FINAL-2026-12.md` «Owner decisions needed» (lines 23-140).
 

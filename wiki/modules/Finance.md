@@ -639,3 +639,34 @@ Report `docs/inventory/gates/bg6-finance.md`: round 1 (1 h 41 min, mostly browse
   Q617 (PHI reason without a preview: Q600 a decides, default a built, Tövsiyəm b).
 - Open: Q611 (Maliyyə amounts with the money toggle off, see [[Registry]]), G-45 (the shared view-only banner box differs
   from P:285-286 in every module; the shared fix waits because `FinanceView.tsx` was held by another session).
+
+## Frontend fixes before the backend handoff (FF, 2026-12-02)
+
+Items FF-f and FF-g of `docs/backend/FINAL-2026-12.md` «Frontend fixes before handoff», behaviour table
+`docs/inventory/drafts/ff-frontend-fixes.md`, gate `docs/inventory/gates/ff-frontend-fixes.md` + `.closeout.md`
+(`Result: closed`).
+
+- FF-f-1 (`1b1a6b42`): the Maya overview schema keeps only the keys a screen reads (`attention`, `unpriced`,
+  `unallocated`, `fruits[]`, `parcels[]`); missing `seasonCount`, `archive`, `forecastSales` no longer fail the parse.
+- FF-f-2 (`9478e6f8`): «₼ dəyər» on a Ziyan row sends `PUT /v1/finance/write-offs/{id}/value {value, source}` (the
+  row's journal key).
+- FF-f-4 (`80be3752`): «Bu gün» party dues take `CUSTOMER` / `SUPPLIER` / `LANDOWNER` only (Q596 b, BR-62).
+- FF-f-3 not changed: the Ziyan stat cards and month figures stay «—» until the BR-66 summary shape is agreed (Q455 a,
+  Q569 a).
+- FF-g-1 (`432d9ebb`): the payments preview names a monthly employee as `employeeId` (a party `partyId`, a crew
+  `categoryId`). FF-g-2 .. FF-g-4, FF-g-6 (`5804a408`): the salaries preview, the Maya forecast preview (with
+  `seasonId`), the own storage-lot card (`?farmId=`) and the business-date fix (`{farmId, businessDate}`) name their farm.
+- FF-g-5 (`f09e99f1`, gate G-1 `a1ac198f`): the Ziyan journal parses `source: LOT_REMAINDER` (pending BR-59). The lot
+  remainder row is a record by hand like a MANUAL one (prototype `userZiyan`, P:13730-13734, P:13760): it shows its
+  «HH:MM» and the ×, which cancels it with a reason (`POST …/damage-entries/{id}/cancel {farmId, reason}`); the detail
+  «Mənbə» reads «Əl qeydi — stok toxunulmayıb» (P:13797). Round 1 had found the × and the time cut without an owner
+  answer (DoD 2). The «Silinsin?» reason stops at 200 (`57cfc2af`, FF-g5b).
+- Lot reopen after that cancel (gate round 2 G-7, `555fb494`): the mock answers `writeOffRemoved: true` only for a live
+  remainder row, so the toast says only «LT-001 yenidən açıldı» (P:13888, P:12461-12464); backend side BR-59 «Reopen
+  answer» (`docs/backend/w9/BACKEND_REQUESTS.md`).
+- Sale void with tara (Q628 a, `752842ac`, mock): the void takes the sale's `TA-` moves back in the same write; when
+  that would leave a place below zero it is refused 409 `STOCK_INSUFFICIENT` `details.field: taraLines` (Q630, default
+  a), and the void dialog says «Satışın tarası artıq qaytarılıb — satış ləğv olunmur. Əvvəl tara qaytarmanı
+  düzəldin.» (gate G-3, `VoidExpenseDialog.tsx:99-105`), not the generic toast.
+- Not built: FF-X-5, the Finance / Dashboard / Alerts amounts hidden without «Pul məbləğlərini görür» (Q611, default
+  a; the app is built b; about 146 fields, 192 type errors in 37 files, own slice after the owner's answer).

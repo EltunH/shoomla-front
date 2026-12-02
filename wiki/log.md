@@ -1727,3 +1727,65 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - Open: AU5 global search (BG2-follow, in build), materials catalogue import (BG1a-follow, Q250 a), irrigation alerts
   and the min-stock alert on `/alerts` (BG-follow, `GET /v1/alerts` kind `stock_below_min`), Q611 money toggle on
   Maliyyə (owner), shared view-only banner style (BG6 G-45). Next: AU5 build + gate, then BX4 final backend document.
+
+## [2026-12-02] build | AU5 header global search closed
+- Built against the mock `f4b51017` + inventory / BR-89 / AN-25 / Q618 / Q619 `8641465d` (app bundle 709.1 / 710 KB,
+  e2e 42 / 42, repo `progress.md` session 10). [[Auth and Shell]] «Global search (AU5)».
+- Gate `docs/inventory/gates/au5-global-search.md`: round 1 `f2f00b2a` (about 20 min) fail: G-1 bug (built on Q433 a;
+  the owner file `docs/questions/open-2026-11-23.md` has Q433 Default / Tövsiyəm c with a blank «Cavab:», so c: every
+  farm of the scope), G-2 risk (BR-89 not enough for a backend developer), 8 nits. Fixes `515787d3`, `6798f877`; round 2
+  `4eba44ab` (about 26 min) «Overall: pass»; nits G-13, G-14 fixed `2a5df3d6`; G-11, G-12 open.
+- Lesson (second time after BG5 G-1 / Q398): a builder reads the owner's answer file for every Q it builds, not only
+  `MORNING_QUESTIONS.md`.
+- Verify: pushed `2a5df3d` (pre-push 4155 unit tests in 247 files, e2e 42).
+
+## [2026-12-02] build | BX4 final backend document and two backend-developer reads
+- Steps 1-2 `d56cc5c0`: `docs/backend/FINAL-2026-12.md` from the code (4264 lines, 120 items; coverage script 156 /
+  156 pending routes / keys). Step 3 `2368ce79`: a fresh backend-developer read with only the document and
+  `api/openapi.json` (`docs/backend/FINAL-2026-12.review.md`): 108 blocking / 78 minor. Step 4 `5496864f`: answers
+  (glossary, money-read rule, BR-10 permission mapping, F formulas and export columns, «Owner decisions needed»,
+  «Frontend fixes before handoff»); owner questions Q620 .. Q629 `9bb3fa33` (Default aligned with Tövsiyəm for Q620,
+  Q621, Q623 in `30a595c6`).
+- Second read `4fda4490` (`docs/backend/FINAL-2026-12.review2.md`, at `34a40918`): 35 blocking / 153 minor, 201
+  citations opened (181 ok, 17 partly, 3 wrong). Fixed in `573143da`, `da0a0cfd`, `b3356166`: 232 fixed, 6 kept, 1 owner
+  question (Q631); coverage 158 / 158 (review2 «Resolution»).
+- The document replaces `docs/backend/REQUESTS-2026-12.md` and `docs/backend/w9/BACKEND_REQUESTS.md` and is the one
+  file for the owner (7339 lines at `e935776b`). [[API Needs]], [[Open Questions]].
+
+## [2026-12-02] build | FF1 and FF2 frontend fixes before the handoff
+- FF1 (FINAL items FF-X, a, b, c, d): 21 fixed, 3 kept with evidence (FF-a-2 no CSRF in the contract, FF-b-6 prototype
+  rule, the part of FF-X-4 whose reads carry no parts); commits `9a730a13` .. `f821fb7e`, FINAL marks `58d037c4`, live
+  run `ed97d0ed`; full test 253 files / 4207 pass; bundle 709.6 / 710 KB. The FF1 agent broke the edit rule (sed -i
+  twice, node -e once).
+- FF2 (items e, f, g and owner defaults Q620 b `cbb4971c`, Q622 a `49827884`, Q628 a `752842ac`): 16 fixed, FF-f-3 kept
+  (BR-66 summary not agreed); commits `1d433da3` .. `49827884`, FINAL marks `93df0f94`; full test 259 files / 4231
+  pass; bundle 709.9 / 710 KB; Q630 filed `34a40918`; e2e by hand 42 / 42.
+- Table `docs/inventory/drafts/ff-frontend-fixes.md`. Pages: [[Field Work]], [[Registry]], [[Orchards and Land]],
+  [[Plantings and Seasons]], [[Materials and Stock]], [[Finance]]; [[Module Status]].
+
+## [2026-12-02] build | FF gate round 1 fail
+- `docs/inventory/gates/ff-frontend-fixes.md` round 1 `10fc6168`: G-1 bug (the lot remainder Ziyan row lost its × and
+  time without an owner answer), G-2 bug (loss void reason has no 200 cap, the mock refuses > 200), G-3 risk (generic
+  toast on a sale void refused for its tara), nits G-4 .. G-6; whole suite 259 files / 4231 pass in the gate.
+- Fixes `a1ac198f` (G-1 .. G-4, G-6), `22322f16` (live runs), `57cfc2af` (Ziyan cancel reason 200, system sort labels
+  in the kvartal panel), G-5 `db979ae9`. The fix agent used `sed -i` once (rule broken).
+
+## [2026-12-02] decision | App bundle limit 710 -> 710.5 KB
+- `bd7c1c98` in its own commit: measured 710.1 KB gzip with the FF gate round 1 leftovers (`bundle-budget.json`
+  `totalGzipKB` 710.5).
+
+## [2026-12-02] build | FF gate round 2 fail and closeout
+- Round 2 `6454024f` (about 12 min): G-1 .. G-6 fixed; new G-7 bug (a reopen after the lot remainder row was cancelled
+  said «… — avto-ziyan silindi»), G-8 nit (Q630 «Kontekst» named the generic toast).
+- Closeout `e935776b`, `Result: closed`: G-7 fixed in `555fb494` (the mock reopen counts live remainder rows only; backend
+  side BR-59 «Reopen answer»), G-8 doc fix.
+
+## [2026-12-02] build | Pushed e935776b
+- `origin/feat/finance-17i` = `e935776b` (`git ls-remote`); pre-push 4239 tests in 259 files, e2e 42 / 42 (repo
+  `progress.md` session 10). BX4 done: the one file for the owner is `docs/backend/FINAL-2026-12.md`.
+- Open: owner answers Q611, Q620 .. Q631; Q631 a not built (built c); BG-follow items (materials catalogue import Q250
+  a, irrigation alerts, min-stock alert on `/alerts`); nits BG6 G-45, AU5 G-11 / G-12.
+
+## [2026-12-02] ingest | AU5, BX4 and FF fixes
+- Module pages [[Auth and Shell]], [[Finance]], [[Materials and Stock]], [[Field Work]], [[Plantings and Seasons]],
+  [[Orchards and Land]], [[Registry]]; [[Module Status]], [[API Needs]], [[Open Questions]], [[index]] «Resume here».

@@ -10,7 +10,18 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-12-02): Phase BG closed — all seven domain gates (BG1a, BG1b, BG2, BG3, BG4, BG5, BG6) closed (BG3 by
+**Latest (2026-12-02): BX4 done — the one file for the owner is `docs/backend/FINAL-2026-12.md` (read twice by
+a fresh backend developer: `FINAL-2026-12.review.md` 108 blocking / 78 minor, `review2.md` 35 blocking / 153 minor,
+both answered; coverage 158 / 158). AU5 header global search closed (round 2 pass `4eba44ab`); FF1 / FF2 frontend
+fixes closed (gate `ff-frontend-fixes` round 1 and 2 fail, closeout `e935776b` `Result: closed`); pushed `e935776b`
+(pre-push 4239 tests in 259 files, e2e 42 / 42); app bundle limit 710 -> 710.5 KB (`bd7c1c98`).** NEXT: the owner
+reads FINAL and answers Q611 and Q620 .. Q631 ([[Open Questions]]); any answer that differs from its default changes
+only the items its OD names. Not yet built defaults: Q631 a (credit tara purchase without a supplier; built c), Q611 a
+(FF-X-5, Finance amounts behind the money toggle; built b). BG-follow items: materials catalogue import (Q250 a),
+irrigation alerts, the min-stock alert on `/alerts`. Nits: BG6 G-45 (shared view-only banner), AU5 G-11 / G-12.
+Details in [[log]] 2026-12-02 and repo `progress.md` «RESUME HERE» session 10.
+
+**Earlier (2026-12-02): Phase BG closed — all seven domain gates (BG1a, BG1b, BG2, BG3, BG4, BG5, BG6) closed (BG3 by
 a round 2 pass, the others by closeouts `Result: closed`, `docs/inventory/gates/bg*.md`); pushed `134f325` (pre-push
 4122 unit tests in 246 files, e2e 42 / 42); owner questions Q607 .. Q617, BR-85 .. BR-88, AN-288, AN-289, AN-325; app
 bundle 706.5 / 710 KB gzip.** NEXT: AU5 global search (BG2-follow, in build: `GET /v1/search`, AN-25) with its fresh

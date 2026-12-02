@@ -326,6 +326,29 @@ Source: `docs/API_NEEDS.md`, `MORNING_QUESTIONS.md`, `docs/design/REGISTRY_SPEC.
   question Q611: default a («—», backend R-63), Built still b (prototype P:7871) because a needs 146 nullable money
   fields (192 type errors in 37 files, probe reverted); exports already follow the toggle. Own slice after the answer.
 
+## Frontend fixes before the backend handoff (FF, 2026-12-02)
+
+Items FF-a and FF-b of `docs/backend/FINAL-2026-12.md` «Frontend fixes before handoff»; table
+`docs/inventory/drafts/ff-frontend-fixes.md`; gate `docs/inventory/gates/ff-frontend-fixes.md` (closeout `Result:
+closed`).
+
+- Users (Q622 a, `49827884`, gate G-4 `a1ac198f`): the user form has «İşçi (istəyə bağlı)»: «— bağlı deyil» then every
+  active İşçilər person of the Sahib's orchards as «{ad soyad} · {bağ}» (the stored one also when switched off). A create
+  sends `employeeId`; an edit opens on the stored link, sends `employeeId: null` to remove it and no `employeeId` key
+  when «İşçi» is left as it opened (BR-71 «absent = unchanged»); the mock answers 422 `field: employeeId` for an unknown
+  or switched-off person (OD-a-2).
+- Roles: «Yeni rol» sends `baseRole: "VIEWER"` only while `GET /v1/roles?farmId=` answers the organisation shape (Q588
+  a), `{clientUuid, name}` once the per-farm rows answer (Q482 a, BR-10b) (FF-a-1, `d4a42e4e`); a per-farm level /
+  toggle write 403 shows the common «no access» text, organisation writes, create and delete keep «Rolları yalnız bütün
+  bağları əhatə edən Sahib dəyişə bilər.» (FF-a-3, `f9d8c6e5`). FF-a-2 not changed: the contract has no CSRF mechanism.
+- Catalogues: a product category rename clash reads 422 `3.10.5-unique` and names `details.existing.name` (FF-b-1,
+  `47c083cf`); a finance category clash names the row's `type` as `details.existing.kind` (FF-b-2, `98c33c7e`); a
+  material delete blocked by stock labels the quantity by the row's own unit (FF-b-3, `add81298`).
+- Staff and crews (FF-b-5, `4ad47db2`): `balance` is read in the backend's sign (positive = the farm owes); the screens
+  still print «−800 ₼ — veriləcək» (P:9862, P:4118).
+- FF-b-6 not changed: the party form phone rule (≤ 20, P:16421-16423) and the import's ≥ 5 digits (P:9492) both follow
+  the prototype.
+
 ## Import and export (group IM, 2026-11-17)
 
 Audit AR-16. Owner answers `docs/questions/import-im.md` Q160 .. Q179 and `MORNING_QUESTIONS.md` Q180 .. Q186 (Q180,

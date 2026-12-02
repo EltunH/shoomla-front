@@ -104,8 +104,9 @@ Source: `src/mocks/fixtures.ts`, repo `CLAUDE.md`, `src/features/auth/permission
 - `AppLayout` = `RequireAuth` around `Shell`: sticky 60px `TopBar`, desktop sidebar (236px, or 64px icon rail when
   collapsed), `<main>` with `Suspense` + `ListSkeleton`, and `MobileNav`.
 - `TopBar` left to right: menu button (phones only) / panel toggle + logo in a fixed 212px block (desktop), square
-  brand mark (phones), `FarmSwitcher`, global search «Axtarış: müştəri, kvartal, sənəd №…» shown disabled inside
-  [[ComingSoon]] and hidden on phones (AN-25, Q17), spacer, language toggle, alerts bell, user chip (initials avatar;
+  brand mark (phones), `FarmSwitcher`, global search «Axtarış: müştəri, kvartal, sənəd №…» (built in AU5 against the
+  mock, hidden below 820 px; see «Global search (AU5)» below; was disabled inside [[ComingSoon]] under Q17), spacer,
+  language toggle, alerts bell, user chip (initials avatar;
   name and role label visible from `xl`; full text in a `title` and for screen readers).
 - Alerts bell: shown only when the role can see `alerts` and is not AGRONOMIST (prototype L16667). The count badge is a
   grey «–» placeholder with title «Tezliklə» until AN-6.
@@ -318,7 +319,8 @@ Source: `src/mocks/session.ts`, `src/mocks/handlers/auth.ts`, `src/mocks/handler
 - Mobile breakpoint 820px from the prototype, not 480px (ADR 0006, `findings.md`).
 - Registry tab list lives in `shared/config/routes.ts`, not in the registry feature, so the sidebar does not pull
   registry code into the eager shell chunk (fix c5e209b; registry is a lazy chunk).
-- Elements without a backend are visible but disabled with «Tezliklə» (owner Q17): global search, bell count.
+- Elements without a backend are visible but disabled with «Tezliklə» (owner Q17): bell count. The global search
+  left this list in AU5 (2026-12-02, Q421 b and the owner rule «frontend logic first»).
 - Not built: «Yeni bağ», user / role management, effective permissions from the API (the password-set page: BW6).
 
 Source: `docs/adr/0004-tokens-in-memory.md`, `docs/adr/0006-breakpoint-820.md`, `MORNING_QUESTIONS.md` (Known risks,
@@ -331,7 +333,7 @@ Q1, Q3, Q17), `findings.md`.
 | desktop / phone preview toggle in the top bar | not shown | prototype-only tooling |
 | «agri» brand tile | Shoomla logo | brief: logo from the export's `brend/` folder |
 | bell with an unread count | grey «–» badge, «Tezliklə» | AN-6 |
-| global search works | disabled input in `ComingSoon` | AN-25, Q17 |
+| global search over the browser's own data | `GET /v1/search?q=` against the mock, every farm of the caller's scope (AU5) | AN-25, BR-89, Q433 c |
 | no MANAGER role | MANAGER sees what OWNER sees | Q3 |
 | 404 / placeholder pages | own pages | prototype builds every module |
 
@@ -340,7 +342,7 @@ Source: `docs/design/VISUAL_DIFF.md`, `src/app/layout/TopBar.tsx`.
 ## Open items
 
 - AN-0 `openapi.json` (field names inferred), AN-1 cookie session on the backend (decided, backend change needed),
-  AN-6 alert count, AN-12 effective permissions, AN-25 global search - [[API Needs]].
+  AN-6 alert count, AN-12 effective permissions, AN-25 global search (route pending, BR-89) - [[API Needs]].
 - Q21 Aqronom / Mühasib access to field work; Aqronom landing module (see Roles) - [[Open Questions]].
 
 Source: `docs/API_NEEDS.md`, `MORNING_QUESTIONS.md`.
@@ -381,3 +383,38 @@ Report `docs/inventory/gates/bg2-auth-shell-settings.md` (round 1 40 min: 1 bug 
   (AN-25) and it is built next as `task_plan.md` BG2-follow (G-4, G-11).
 - Q519 now reads the same updated «Tövsiyəm» b in `MORNING_QUESTIONS.md` and the owner file
   `docs/questions/open-2026-11-23.md` (G-9, G-10). Nits left: G-2, G-3, G-5, G-6.
+
+## Global search (AU5, 2026-12-02)
+
+Built against the mock (`f4b51017`, docs `8641465d`); the disabled `ComingSoon` box of Q17 is gone (Q421 b, owner rule
+«frontend logic first»). Inventory `docs/inventory/drafts/shell-global-search-au5.md`, map
+`wiki/prototype/Shell Logic.md` §4, prototype P:205-219, P:14323-14344, P:8539. Code
+`src/features/search/` (`components/GlobalSearch.tsx`, `searchApi.ts`, `schemas.ts`), mock
+`src/mocks/handlers/search.ts`, tests `src/test/au5GlobalSearch.test.tsx`.
+
+- Request: the trimmed text from 2 characters after a pause sends `GET /v1/search?q=` with no `farmId`; shorter text
+  opens no list. The backend matches (case, İ/I/ı and ə/e folded, Q434 a), orders by the prototype's sources (kvartals,
+  plantings, materials, work entries, finance records, customers, suppliers), cuts at 8 and drops what the caller may
+  not read (AN-25, BR-89). The app only words the rows from the hit fields, cuts `places` to two «+n» (P:14332-14338)
+  and formats money / quantity / date.
+- Scope (Q433 c, gate G-1): every farm of the caller's scope whatever the header farm; each row names its farm
+  (`farmName`); a click on another farm's hit switches the header farm, then opens the screen. Built on Q433 a in
+  `f4b51017`; round 1 found the owner file's Default / Tövsiyəm is c with a blank «Cavab:», so c since `515787d3`.
+- Roles (Q432 a): each kind only from the farms where the role reads its module (Operator materials and work entries,
+  Aqronom kvartals and work entries, Mühasib no work entry and no planting); the finance `amount` only with «Pul
+  məbləğlərini görür» (R-63, Q488 a), else «—».
+- Clicks: party → `/registry/customers`; kvartal → `/orchards/{id}`; sale / capex / kassa → `/finance?tab=…`;
+  planting → `/plantings` with the sort in the list search; material → `/materials` with the group and the row open,
+  the Anbar filters cleared (Q619 a, one row per farm); work entry → `/field-work` with the detail open. The box is
+  emptied after a click.
+- Keys: ArrowDown / ArrowUp mark rows, Enter opens, Escape closes and keeps the text, Tab and an outside click close
+  (OQ-18 / OQ-24). One tinted row at a time (G-4); while the next answer is on its way the old rows are dimmed
+  (`aria-busy`) and not clickable (G-3). A failed answer shows «Axtarış alınmadı» in the list, no toast (Q618 a).
+- Gate `docs/inventory/gates/au5-global-search.md`: round 1 `f2f00b2a` (about 20 min) fail, 1 bug (G-1 scope) / 1 risk
+  (G-2 BR-89 not enough for a backend developer) / 8 nits; fixes `515787d3` and `6798f877` (BR-89 complete, AN-25 on
+  Q433 c), G-6 n-a (AR-27); round 2 `4eba44ab` (about 26 min) «Overall: pass», new nits G-11 .. G-14; G-13, G-14 fixed
+  in `2a5df3d6`. Open nits: G-11 (a hit of another farm clicked on a farm-scoped detail screen lets that screen read
+  once more with the new farm: one 404 in the console, no toast), G-12 (a pointer resting on a row loses its tint while
+  typing).
+- Owner questions Q618, Q619 (built a, blank «Cavab:»). Pushed with `2a5df3d` (pre-push 4155 unit tests in 247 files,
+  e2e 42, repo `progress.md` session 10).

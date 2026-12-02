@@ -1,6 +1,6 @@
 ---
 type: api
-updated: 2026-11-17
+updated: 2026-12-02
 tags: [api, backend, api-needs]
 ---
 # API Needs
@@ -36,7 +36,7 @@ Sources: repo `docs/API_NEEDS.md`; gap codes `G-n` from `docs/design/REGISTRY_SP
 | AN-1 | Refresh token in an httpOnly cookie (owner decision 2026-10-27): login and refresh return only `{ accessToken }` and set `Secure; HttpOnly; SameSite=Lax; Path=/v1/auth`; refresh rotates the cookie (reuse detection); logout clears it, is idempotent and is authorized by the cookie alone (no bearer, so it works with an expired access token); CORS with `Access-Control-Allow-Credentials: true` and an exact origin. Suggestion: refresh without a cookie answers 204 instead of 401, so the first visit logs no error | session must survive a reload without a readable token | 3.01 section 3.1.9, ADR 0004 | cookie emulated in `src/mocks/session.ts` | decided, backend change needed |
 | AN-6 | Unread alert count endpoint (or field on `/auth/me`) | bell badge in the top bar | prototype L16667 | grey «–» placeholder, «tezliklə» (Q17) | open |
 | AN-12 | Effective permissions for the current user (`GET /v1/roles` or on `/auth/me`) | hide write buttons by what the backend will allow instead of a copied matrix | G-17 | static matrix in `permissions.ts` | open |
-| AN-25 | Global search endpoint (parties, parcels, document numbers) | top-bar search «Axtarış: müştəri, kvartal, sənəd №» | prototype top bar, VISUAL_DIFF.md | shown disabled, «tezliklə» (Q17) | open |
+| AN-25 | Global search endpoint (parties, parcels, document numbers): `GET /v1/search?q=` (no `farmId`), at most 8 typed hits `{kind, id, farmId, farmName, …}`, every farm of the caller's scope (Q433 c), per-module role filter (Q432 a), folded match (Q434 a), finance `amount` only with the money toggle; `q` under 2 → 200 `[]`; full shape BR-89 | top-bar search «Axtarış: müştəri, kvartal, sənəd №» | prototype top bar, P:14327-14342 | built against the mock (AU5, 2026-12-02, `src/mocks/handlers/search.ts`); contract drift pending | open |
 
 Consumers: [[Auth and Shell]] (AN-1, AN-6, AN-25), every module (AN-0, AN-12).
 
@@ -277,8 +277,8 @@ Source: repo `docs/API_NEEDS.md` rows AN-78..AN-92, `docs/design/MATERIALS_SPEC.
 
 | Treatment | IDs |
 |---|---|
-| Built against a mocked endpoint or mocked field (works in the mock, needs the backend) | AN-1, AN-2, AN-8, AN-9, AN-11, AN-14, AN-15, AN-16, AN-21, AN-23, AN-24, AN-45..AN-61, AN-127..AN-133 |
-| Shown as «tezliklə» ([[ComingSoon]]) | AN-6, AN-25, AN-29, AN-30, AN-32, AN-36, AN-39, AN-44 |
+| Built against a mocked endpoint or mocked field (works in the mock, needs the backend) | AN-1, AN-2, AN-8, AN-9, AN-11, AN-14, AN-15, AN-16, AN-21, AN-23, AN-24, AN-25, AN-45..AN-61, AN-127..AN-133 |
+| Shown as «tezliklə» ([[ComingSoon]]) | AN-6, AN-29, AN-30, AN-32, AN-36, AN-39, AN-44 |
 | Not shown / not built / generic fallback | AN-3, AN-4, AN-5, AN-17, AN-22, AN-26, AN-27, AN-28, AN-33, AN-34, AN-35, AN-38, AN-40, AN-42, AN-43 |
 | Frontend workaround (label, default, paging, server answer after submit) | AN-0, AN-7, AN-10, AN-12, AN-13, AN-18, AN-19, AN-20, AN-31, AN-37, AN-41 |
 
@@ -455,3 +455,17 @@ skipped, never filled).
   checked, Q196 b), DUPLICATE_IN_FILE; a write adds completed lines with `imported: true`, nullable `parcelId`,
   `importedCrew {name, headcount}` for the detail (G-3), no money; the `fw` export writes «—» for a missing kvartal,
   plan and crew (G-1, G-2).
+
+## 2026-12-02 AU5 global search and the final backend document (BX4)
+
+- AN-25 (AU5): the header search is built against the mock; repo row `docs/API_NEEDS.md:38` rewritten on Q433 c
+  (`6798f877`, gate AU5 G-1 / G-2) and «`q` under 2 → 200 with `[]`» (`2a5df3d6`, gate round 2 G-13). The request
+  for the backend is BR-89 (`docs/backend/REQUESTS-2026-12.md`, now carried in `docs/backend/FINAL-2026-12.md` Part A).
+- BX4: `docs/backend/FINAL-2026-12.md` is the one request document for the backend; it replaces
+  `docs/backend/REQUESTS-2026-12.md` and `docs/backend/w9/BACKEND_REQUESTS.md` (its head «Replaces»), keeps their BR
+  numbers (BR-01 .. BR-89) and cites AN ids as frontend records. Coverage of every pending route and key by
+  `node scripts/backend-doc/pending-coverage.mjs docs/backend/FINAL-2026-12.md`: 158 / 158 (review2 «Resolution»).
+- BR-59 «Reopen answer» (FF gate G-7, `docs/backend/w9/BACKEND_REQUESTS.md`): `writeOffRemoved` is true only when a
+  live lot remainder row was removed; a remainder row already cancelled with the × answers false.
+- No other AN row changed since the Phase BG ingest (`git diff b90a9e80..e935776b -- docs/API_NEEDS.md`: one line,
+  AN-25).
