@@ -1,0 +1,103 @@
+(lock wait 0 s)
+TESK farm: 
+TESK buttons: ["İmport|CSV faylından və ya Excel-dən yapışdırmaqla gətir","İxrac|Bu tabın siyahısını CSV çıxar — sütunlar import şablonu ilə uyğundur","Yeni əməliyyat|"]
+EDGE counts: 7 yeni · 3 dəyişiksiz (ötürülür) · 2 xəta
+EDGE row: 2 YENİ Hərf vahid BF · LİTR · 2
+EDGE row: 3 YENİ Böyük cərgə BF · CƏRGƏ · 2
+EDGE row: 4 XƏTA Müşahidə norma BF · müşahidə (kəmiyyətsiz) · 5 — müşahidə işinin norması olmur — «Norma» boş qalmalıdır
+EDGE row: 5 YENİ Çox kəsr BF · cərgə · 1.2345
+EDGE row: 6 YENİ Çox böyük BF · cərgə · 99999999
+EDGE row: 7 YENİ Ədəd BF · əd
+EDGE row: 8 YENİ Ədəd tam BF · ədəd
+EDGE row: 9 DƏYİŞİKSİZ Spraying · cərgə
+EDGE row: 10 DƏYİŞİKSİZ DƏRMANLAMA · cərgə
+EDGE row: 11 DƏYİŞİKSİZ Scouting
+EDGE row: 12 XƏTA Söndürülmüş vahid BF · Bağlama — vahid tanınmadı: «Bağlama» — əvvəl Reyestr → Vahidlər
+EDGE row: 13 YENİ Qısa ad vahid BF · ağ
+EDGE save: Yaz — 0 qeyd disabled=true
+HDRONLY counts: null
+HDRONLY save: Yaz — 0 qeyd disabled=true
+HDRONLY alert: ["İmport — Əməliyyatlar CSV faylı seçin və ya Excel-dən sütunları kopyalayıb yapışdırın; yazmazdan əvvəl hamısı yoxlanır Nümunə şablon (CSV) İlk sətir başlıqdır Hələ data yoxdur — yapışdırın və ya fayl seçin. Sütun sırası sərbəstdir: başlıqlara görə avto tanınır, «Nümunə şablon» düyməsi hazır CSV verir. Bağla Yaz — 0 qeyd"]
+BLANK counts: null
+BLANK save: Yaz — 0 qeyd disabled=true
+BLANK alert: ["İmport — Əməliyyatlar CSV faylı seçin və ya Excel-dən sütunları kopyalayıb yapışdırın; yazmazdan əvvəl hamısı yoxlanır Nümunə şablon (CSV) İlk sətir başlıqdır Hələ data yoxdur — yapışdırın və ya fayl seçin. Sütun sırası sərbəstdir: başlıqlara görə avto tanınır, «Nümunə şablon» düyməsi hazır CSV verir. Bağla Yaz — 0 qeyd"]
+HDROFF mapping: ["Ad *=Sütun 1","Vahid=Sütun 2","Norma (adambaşı/gün)=Sütun 3"]
+HDROFF counts: 2 yeni · 0 dəyişiksiz (ötürülür) · 1 xəta
+HDROFF row: 1 XƏTA Ad · Vahid · Norma (adambaşı/gün) — vahid tanınmadı: «Vahid» — əvvəl Reyestr → Vahidlər; «Norma (adambaşı/gün)» rəqəm deyil: Norma (adambaşı/gün)
+HDROFF row: 2 YENİ Hərf vahid BF · LİTR · 2
+HDROFF row: 3 YENİ Böyük cərgə BF · CƏRGƏ · 2
+HDROFF save: Yaz — 0 qeyd disabled=true
+REMAP counts: 2 yeni · 0 dəyişiksiz (ötürülür) · 0 xəta
+REMAP row: 2 YENİ LİTR · LİTR · 2
+REMAP row: 3 YENİ CƏRGƏ · CƏRGƏ · 2
+REMAP save: Yaz — 2 qeyd disabled=false
+REMAP box: 200,184 880x531
+OUTSIDE dialogs: 0
+TSV counts: 2 yeni · 0 dəyişiksiz (ötürülür) · 0 xəta
+TSV row: 2 YENİ Hərf vahid BF · LİTR · 2
+TSV row: 3 YENİ Böyük cərgə BF · CƏRGƏ · 2
+TSV save: Yaz — 2 qeyd disabled=false
+FILE counts: 1 yeni · 0 dəyişiksiz (ötürülür) · 1 xəta
+FILE row: 2 YENİ Köklərin açılması · cərgə · 8
+FILE row: 3 XƏTA Qış budaması · ağac · 40 — vahid tanınmadı: «ağac» — əvvəl Reyestr → Vahidlər
+FILE save: Yaz — 0 qeyd disabled=true
+DRY500 counts: null
+DRY500 save: Yaz — 0 qeyd disabled=true
+DRY500 alert: ["rma (adambaşı/ Norma (adambaşı/gün) — yoxdur Sütun 1 — Ad Sütun 2 — Vahid Sütun 3 — Norma (adambaşı/ ÖNİZLƏMƏ Yoxlama alınmadı: Xəta baş verdi. Yenidən cəhd edin. Dublikat qaydası: bu bağda eyni adlı əməliyyat varsa (baza əməliyyatı da) sətir ötürülür, mövcud qeyd və norması dəyişmir. Boş «Vahid» cərgə sayılır. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin. Bağla Yaz — 0 qeyd"]
+DRY422F counts: null
+DRY422F save: Yaz — 0 qeyd disabled=true
+DRY422F alert: ["rma (adambaşı/ Norma (adambaşı/gün) — yoxdur Sütun 1 — Ad Sütun 2 — Vahid Sütun 3 — Norma (adambaşı/ ÖNİZLƏMƏ Yoxlama alınmadı: Fayl şablona uyğun deyil — sətir 3 Dublikat qaydası: bu bağda eyni adlı əməliyyat varsa (baza əməliyyatı da) sətir ötürülür, mövcud qeyd və norması dəyişmir. Boş «Vahid» cərgə sayılır. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin. Bağla Yaz — 0 qeyd"]
+OK counts: 1 yeni · 0 dəyişiksiz (ötürülür) · 0 xəta
+OK row: 2 YENİ Yaxşı BF · cərgə
+OK save: Yaz — 1 qeyd disabled=false
+SAVE500 toast: ["!","Xəta baş verdi. Yenidən cəhd edin.","×"]
+SAVE500 dialogs: 1
+SAVE500 after counts: 1 yeni · 0 dəyişiksiz (ötürülür) · 0 xəta
+SAVE500 after row: 2 YENİ Yaxşı BF · cərgə
+SAVE500 after save: Yaz — 1 qeyd disabled=false
+SAVE409 toast: ["!","Xəta baş verdi. Yenidən cəhd edin.","×"]
+SAVE409 dialogs: 1
+SAVE409 after counts: 1 yeni · 0 dəyişiksiz (ötürülür) · 0 xəta
+SAVE409 after row: 2 YENİ Yaxşı BF · cərgə
+SAVE409 after save: Yaz — 1 qeyd disabled=false
+DBL busy right after: true
+DBL toast: ["!","Xəta baş verdi. Yenidən cəhd edin.","×","!","Xəta baş verdi. Yenidən cəhd edin.","×"]
+DBL writes: 1
+EXPDBL requests: 1
+EXPDBL downloads: 1
+EXP500 toast: ["✓","CSV yükləndi — import formatı ilə uyğundur","×","!","Fayl hazırlanmadı — yenidən cəhd edin.","×"]
+EXP500 downloads: 0
+MANY counts: 300 yeni · 0 dəyişiksiz (ötürülür) · 1 xəta
+MANY listed: 41
+MANY first/last: ["2 YENİ Çox BF 1 · cərgə · 2","151 XƏTA X · cərgə — ad boş və ya çox qısadır"]
+MANY save: Yaz — 0 qeyd disabled=true
+MANY box: 200,102 880x696
+MANY overflow: 0
+RT counts: 0 yeni · 12 dəyişiksiz (ötürülür) · 0 xəta
+RT row: 2 DƏYİŞİKSİZ Dərmanlama · cərgə
+RT row: 3 DƏYİŞİKSİZ Suvarma · cərgə
+RT row: 4 DƏYİŞİKSİZ Fertiqasiya · cərgə
+RT row: 5 DƏYİŞİKSİZ Budama · cərgə
+RT row: 6 DƏYİŞİKSİZ Gübrələmə · cərgə
+RT row: 7 DƏYİŞİKSİZ Parsinka basdırma · əd
+RT row: 8 DƏYİŞİKSİZ İplə bağlama · metr
+RT row: 9 DƏYİŞİKSİZ Ot biçini · cərgə
+RT row: 10 DƏYİŞİKSİZ Məhsul yığımı · kq
+RT row: 11 DƏYİŞİKSİZ Scouting · müşahidə (kəmiyyətsiz)
+RT row: 12 DƏYİŞİKSİZ Kölgələmə toru · metr · 400
+RT row: 13 DƏYİŞİKSİZ Baxış işi · müşahidə (kəmiyyətsiz)
+RT save: Yaz — 0 qeyd disabled=true
+RT2 Şamaxı counts: 0 yeni · 12 dəyişiksiz (ötürülür) · 0 xəta
+RT2 Şamaxı row: 2 DƏYİŞİKSİZ Dərmanlama · cərgə · 25
+RT2 Şamaxı row: 3 DƏYİŞİKSİZ Suvarma · cərgə
+RT2 Şamaxı row: 4 DƏYİŞİKSİZ Fertiqasiya · cərgə
+RT2 Şamaxı row: 5 DƏYİŞİKSİZ Budama · cərgə
+RT2 Şamaxı row: 6 DƏYİŞİKSİZ Gübrələmə · cərgə
+RT2 Şamaxı row: 7 DƏYİŞİKSİZ Parsinka basdırma · əd · 150
+RT2 Şamaxı row: 8 DƏYİŞİKSİZ İplə bağlama · metr
+RT2 Şamaxı row: 9 DƏYİŞİKSİZ Ot biçini · cərgə
+RT2 Şamaxı row: 10 DƏYİŞİKSİZ Məhsul yığımı · kq
+RT2 Şamaxı row: 11 DƏYİŞİKSİZ Scouting · müşahidə (kəmiyyətsiz)
+RT2 Şamaxı row: 12 DƏYİŞİKSİZ Tor çəkmə · metr · 400
+RT2 Şamaxı row: 13 DƏYİŞİKSİZ Torpaq yumşaltma · ha · 1.5
+RT2 Şamaxı save: Yaz — 0 qeyd disabled=true

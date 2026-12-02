@@ -1,0 +1,48 @@
+(lock wait 0 s)
+H head: ["Əməliyyatlar","Reyestr · 11 qeyd","İmport","İxrac"]
+H buttons: ["İmport|CSV faylından və ya Excel-dən yapışdırmaqla gətir","İxrac|Bu tabın siyahısını CSV çıxar — sütunlar import şablonu ilə uyğundur","Yeni əməliyyat|","|Aktivdir","Tələb olunmur|","|Aktivdir"]
+H list: [11,"Dərmanlama Dərman-gübrə cərgə həmişə (dərman-gübrə)","Suvarma Suvarma cərgə Tələb olunmur","Fertiqasiya Suvarma cərgə Tələb olunmur","Budama Adi iş cərgə Tələb olunmur","Gübrələmə Dərman-gübrə cərgə həmişə (dərman-gübrə)","Parsinka basdırma Adi iş ədəd Tələb olunur","İplə bağlama Adi iş metr Tələb olunur","Ot biçini Adi iş cərgə Tələb olunmur"]
+T empty dialog: {"box":"350x542","text":["İmport — Əməliyyat növləri","CSV faylı seçin və ya Excel-dən sütunları kopyalayıb yapışdırın; yazmazdan əvvəl hamısı yoxlanır","Nümunə şablon (CSV)","İlk sətir başlıqdır","Hələ data yoxdur — yapışdırın və ya fayl seçin. Sütun sırası sərbəstdir: başlıqlara görə avto tanınır, «Nümunə şablon» düyməsi hazır CSV verir.","Bağla","Yaz — 0 qeyd"],"inputs":["textarea:textarea=|ph=Excel-dən cədvəli kopyalayıb BURA yapışdırın… (və ya aşağıdan CSV faylı seçin)|max=-1|mode=","input:file=|ph=|max=-1|mode="],"buttons":["Nümunə şablon (CSV)|rgb(255, 255, 255)|pointer","İlk sətir başlıqdır|rgba(0, 0, 0, 0)|pointer","Bağla|rgb(255, 255, 255)|pointer","Yaz — 0 qeyd|rgb(203, 213, 225)|not-allowed"]}
+T file: "import-sablon-tasks.csv"
+T content: "\"﻿Ad;Vahid;Norma (adambaşı/gün)\\n\""
+I held name used: "Dərmanlama"
+I preview: {"box":"350x792","text":["İmport — Əməliyyat növləri","CSV faylı seçin və ya Excel-dən sütunları kopyalayıb yapışdırın; yazmazdan əvvəl hamısı yoxlanır","Nümunə şablon (CSV)","İlk sətir başlıqdır","SÜTUN UYĞUNLAŞDIRMA — avto təklif olunub, səhvdirsə düzəldin","Ad *","— yoxdur","Sütun 1 — Ad","Sütun 2 — Vahid","Sütun 3 — Norma (adambaşı/","Vahid","— yoxdur","Sütun 1 — Ad","Sütun 2 — Vahid","Sütun 3 — Norma (adambaşı/","Norma (adambaşı/gün)","— yoxdur","Sütun 1 — Ad","Sütun 2 — Vahid","Sütun 3 — Norma (adambaşı/","ÖNİZLƏMƏ","5 yeni · 0 yeniləmə · 1 baza (keçilir) · 0 dəyişiksiz · 6 xəta","2","YENİ","Köklərin açılması · cərgə · 8","3","YENİ","Qış budaması · ağac · 40","4","XƏTA","X · cərgə — ad boş və ya çox qısadır","5","XƏTA","Qış budaması · ağac · 5 — faylda təkrar ad","6","XƏTA","Hərf BF · ağac · abc — «Norma (adambaşı/gün)» rəqəm deyil: abc","7","XƏTA","Mənfi BF · ağac · -2 — «Norma (adambaşı/gün)» rəqəm deyil: -2","8","YENİ","Vahidsiz BF · 3","9","YENİ","Qutu BF · qutu · 1.5","10","YENİ","Normasız BF · ağac","11","XƏTA","— ad boş və ya çox qısadır","12","XƏTA","UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU — ad 90 simvoldan uzundur","13","BAZA — keçilir","Dərmanlama · ağac · 9","Dublikat qaydası: mövcud qeydlə eyni adda sətir YALNIZ BOŞ sahələri doldurur (mövcud dəyər əzilmir); baza qeydləri toxunulmur. XƏTA sətirləri yazılmır — qalanlar yazılır.","Bağla","Yaz — 5 qeyd"],"inputs":["textarea:textarea=Ad;Vahid;Norma (adambaşı/gün)\nKöklərin açılması;cərgə;8\nQış budaması;ağac;40\nX;cərgə;\nQış budaması;ağac;5\nHərf BF;ağac;abc\nMənfi BF;ağac;-2\nVahidsiz BF;;3\nQutu BF;qutu;1,5\nNormasız BF;ağac;\n;;\nUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU;ağac;\nDərmanlama;ağac;9|ph=Excel-dən cədvəli kopyalayıb BURA yapışdırın… (və ya aşağıdan CSV faylı seçin)|max=-1|mode=","input:file=|ph=|max=-1|mode=","select:select-one=0|ph=|max=undefined|mode=","select:select-one=1|ph=|max=undefined|mode=","select:select-one=2|ph=|max=undefined|mode="],"buttons":["Nümunə şablon (CSV)|rgb(255, 255, 255)|pointer","İlk sətir başlıqdır|rgba(0, 0, 0, 0)|pointer","Bağla|rgb(255, 255, 255)|pointer","Yaz — 5 qeyd|rgb(22, 163, 74)|pointer"]}
+I header off: ["textarea:textarea=Ad;Vahid;Norma (adambaşı/gün)\nKöklərin açılması;cərgə;8\nQış budaması;ağac;40\nX;cərgə;\nQış budaması;ağac;5\nHərf BF;ağac;abc\nMənfi BF;ağac;-2\nVahidsiz BF;;3\nQutu BF;qutu;1,5\nNormasız BF;ağac;\n;;\nUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU;ağac;\nDərmanlama;ağac;9|ph=Excel-dən cədvəli kopyalayıb BURA yapışdırın… (və ya aşağıdan CSV faylı seçin)|max=-1|mode=","input:file=|ph=|max=-1|mode=","select:select-one=0|ph=|max=undefined|mode=","select:select-one=1|ph=|max=undefined|mode=","select:select-one=2|ph=|max=undefined|mode="]
+I save label: "Yaz — 5 qeyd"
+I after save toasts: ["✓\nİmport: 5 yeni, 0 yeniləndi\n×"]
+I after save dialog: null
+L list after save: ["Köklərin açılması Adi iş cərgə Tələb olunmur","Qış budaması Adi iş ağac Tələb olunmur","Vahidsiz BF Adi iş cərgə Tələb olunmur","Qutu BF Adi iş qutu Tələb olunmur","Normasız BF Adi iş ağac Tələb olunmur"]
+U preview: ["İmport — Əməliyyat növləri","CSV faylı seçin və ya Excel-dən sütunları kopyalayıb yapışdırın; yazmazdan əvvəl hamısı yoxlanır","Nümunə şablon (CSV)","İlk sətir başlıqdır","SÜTUN UYĞUNLAŞDIRMA — avto təklif olunub, səhvdirsə düzəldin","Ad *","— yoxdur","Sütun 1 — Ad","Sütun 2 — Vahid","Sütun 3 — Norma (adambaşı/","Vahid","— yoxdur","Sütun 1 — Ad","Sütun 2 — Vahid","Sütun 3 — Norma (adambaşı/","Norma (adambaşı/gün)","— yoxdur","Sütun 1 — Ad","Sütun 2 — Vahid","Sütun 3 — Norma (adambaşı/","ÖNİZLƏMƏ","0 yeni · 1 yeniləmə · 0 baza (keçilir) · 1 dəyişiksiz · 0 xəta","2","YENİLƏMƏ","Normasız BF · ağac · 12","3","DƏYİŞİKSİZ","Köklərin açılması · cərgə · 8","Dublikat qaydası: mövcud qeydlə eyni adda sətir YALNIZ BOŞ sahələri doldurur (mövcud dəyər əzilmir); baza qeydləri toxunulmur. XƏTA sətirləri yazılmır — qalanlar yazılır.","Bağla","Yaz — 1 qeyd"]
+U save label: "Yaz — 1 qeyd"
+U toasts: ["✓\nİmport: 5 yeni, 0 yeniləndi\n×","✓\nİmport: 0 yeni, 1 yeniləndi\n×"]
+U list: ["Normasız BF Adi iş ağac Tələb olunmur"]
+E file: "agri-reyestr-tasks-2026-12-02.csv"
+E bom: true
+E rows: 17
+E head + first: ["\"Ad\";\"Vahid\";\"Norma (adambaşı/gün)\";\"Mənbə\";\"Status\"","\"Dərmanlama\";\"cərgə\";\"\";\"baza\";\"aktiv\"","\"Suvarma\";\"cərgə\";\"\";\"baza\";\"aktiv\"","\"Fertiqasiya\";\"cərgə\";\"\";\"baza\";\"aktiv\"","\"Fertiqasiya (suvarma+dərman)\";\"cərgə\";\"\";\"baza\";\"aktiv\""]
+E BF / template lines: ["\"Köklərin açılması\";\"cərgə\";\"8\";\"əlavə\";\"aktiv\"","\"Qış budaması\";\"ağac\";\"40\";\"əlavə\";\"aktiv\"","\"Vahidsiz BF\";\"cərgə\";\"3\";\"əlavə\";\"aktiv\"","\"Qutu BF\";\"qutu\";\"1.5\";\"əlavə\";\"aktiv\"","\"Normasız BF\";\"ağac\";\"12\";\"əlavə\";\"aktiv\""]
+E toasts: ["✓\nİmport: 5 yeni, 0 yeniləndi\n×","✓\nİmport: 0 yeni, 1 yeniləndi\n×","✓\nCSV yükləndi — import formatı ilə uyğundur\n×"]
+A buttons: ["İmport","İxrac","Yeni əməliyyat","","Tələb olunmur",""]
+AE file: "agri-reyestr-tasks-2026-12-02.csv"
+AE bom: true
+AE rows: 21
+AE head + first: ["\"Ad\";\"Vahid\";\"Norma (adambaşı/gün)\";\"Mənbə\";\"Status\"","\"Dərmanlama\";\"cərgə\";\"\";\"baza\";\"aktiv\"","\"Suvarma\";\"cərgə\";\"\";\"baza\";\"aktiv\"","\"Fertiqasiya\";\"cərgə\";\"\";\"baza\";\"aktiv\"","\"Fertiqasiya (suvarma+dərman)\";\"cərgə\";\"\";\"baza\";\"aktiv\""]
+AE BF / template lines: ["\"Köklərin açılması\";\"cərgə\";\"8\";\"əlavə\";\"aktiv\"","\"Qış budaması\";\"ağac\";\"40\";\"əlavə\";\"aktiv\"","\"Vahidsiz BF\";\"cərgə\";\"3\";\"əlavə\";\"aktiv\"","\"Qutu BF\";\"qutu\";\"1.5\";\"əlavə\";\"aktiv\"","\"Normasız BF\";\"ağac\";\"12\";\"əlavə\";\"aktiv\""]
+AE toasts: ["✓\nCSV yükləndi — import formatı ilə uyğundur\n×"]
+A preview: ["İmport — Əməliyyat növləri","CSV faylı seçin və ya Excel-dən sütunları kopyalayıb yapışdırın; yazmazdan əvvəl hamısı yoxlanır","Nümunə şablon (CSV)","İlk sətir başlıqdır","SÜTUN UYĞUNLAŞDIRMA — avto təklif olunub, səhvdirsə düzəldin","Ad *","— yoxdur","Sütun 1 — Ad","Sütun 2 — Vahid","Sütun 3 — Norma (adambaşı/","Vahid","— yoxdur","Sütun 1 — Ad","Sütun 2 — Vahid","Sütun 3 — Norma (adambaşı/","Norma (adambaşı/gün)","— yoxdur","Sütun 1 — Ad","Sütun 2 — Vahid","Sütun 3 — Norma (adambaşı/","ÖNİZLƏMƏ","1 yeni · 0 yeniləmə · 0 baza (keçilir) · 0 dəyişiksiz · 0 xəta","2","YENİ","Bütün Test BF","Dublikat qaydası: mövcud qeydlə eyni adda sətir YALNIZ BOŞ sahələri doldurur (mövcud dəyər əzilmir); baza qeydləri toxunulmur. XƏTA sətirləri yazılmır — qalanlar yazılır.","Bağla","Yaz — 1 qeyd"]
+A toasts: ["✓\nCSV yükləndi — import formatı ilə uyğundur\n×","!\nƏvvəl bağ seçin — kataloqlar bağa məxsusdur («Bütün bağlar» yalnız baxışdır).\n×"]
+A dialog still open: true
+R Mühasib test buttons: ["İmport","İxrac"]
+R Mühasib test E file: "agri-reyestr-tasks-2026-12-02.csv"
+R Mühasib test E bom: true
+R Mühasib test E rows: 12
+R Mühasib test E head + first: ["\"Ad\";\"Vahid\";\"Norma (adambaşı/gün)\";\"Mənbə\";\"Status\"","\"Dərmanlama\";\"cərgə\";\"\";\"baza\";\"aktiv\"","\"Suvarma\";\"cərgə\";\"\";\"baza\";\"aktiv\"","\"Fertiqasiya\";\"cərgə\";\"\";\"baza\";\"aktiv\"","\"Fertiqasiya (suvarma+dərman)\";\"cərgə\";\"\";\"baza\";\"aktiv\""]
+R Mühasib test E BF / template lines: []
+R Mühasib test E toasts: ["!\nRolunuz bu modulda YALNIZ BAXIR — dəyişiklik yazılmadı.\n×"]
+V Viewer qa-baxis buttons: ["İmport","İxrac"]
+V Viewer qa-baxis E file: "agri-reyestr-tasks-2026-12-02.csv"
+V Viewer qa-baxis E bom: true
+V Viewer qa-baxis E rows: 14
+V Viewer qa-baxis E head + first: ["\"Ad\";\"Vahid\";\"Norma (adambaşı/gün)\";\"Mənbə\";\"Status\"","\"Dərmanlama\";\"cərgə\";\"25\";\"baza\";\"aktiv\"","\"Suvarma\";\"cərgə\";\"\";\"baza\";\"aktiv\"","\"Fertiqasiya\";\"cərgə\";\"\";\"baza\";\"aktiv\"","\"Fertiqasiya (suvarma+dərman)\";\"cərgə\";\"\";\"baza\";\"aktiv\""]
+V Viewer qa-baxis E BF / template lines: []
+V Viewer qa-baxis E toasts: ["!\nRolunuz bu modulda YALNIZ BAXIR — dəyişiklik yazılmadı.\n×"]

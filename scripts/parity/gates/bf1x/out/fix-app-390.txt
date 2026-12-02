@@ -1,0 +1,13 @@
+(lock wait 0 s)
+TITLE workers name: İmport — Günəmuzd kateqoriyaları
+TITLE workers empty box: 20,179 350x542
+TITLE workers overflow: 0
+TITLE varieties name: İmport — Sortlar
+TITLE varieties empty box: 20,189 350x522
+TITLE varieties overflow: 0
+TITLE tasks name: İmport — Əməliyyat növləri
+TITLE tasks empty box: 20,179 350x542
+TITLE tasks overflow: 0
+TITLE materials name: İmport — Materiallar
+TITLE materials empty box: 20,189 350x522
+TITLE materials overflow: 0

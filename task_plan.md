@@ -881,18 +881,19 @@ builder runs the point-5 edge set and one `npm run e2e` by hand.
 
 - BG1 Registry: RC1 .. RC7, RS1a .. RS4b, AU1, AU2, BW1, BW8b, BW8c (parties / staff part), RE, OA2 / OA3 / OA9 / OA13.
   - BG1a-follow: materials catalogue import (Q250 a). The registry «İmport» / «İxrac» of Materiallar (RC6 I-40,
-    deferred to a later RC slice) had no planned slice (gate BG1a G-19). Status: pending
+    deferred to a later RC slice) had no planned slice (gate BG1a G-19). Status: complete (Phase BF, BF1 `244ec01e`;
+    gate `bf-group` closed 2026-12-02)
 - BG2 Auth, shell, roles, settings, users: AU3, AU4, AU5, BW4, BW6, BW8d, Z-20, FX1, FX3a, FX3b (archived farm), OA11.
   - BG2-follow: AU5 global search (gate BG2 G-4). Not built: the header box is a disabled «Tezliklə» input. Q421
     default b gives AU5 its own later slice; the owner's «frontend logic first» rule (2026-11-30) says build it against
     the mock (`GET /v1/search`, AN-25, inventory `docs/inventory/drafts/shell-global-search-au5.md`) and file a BR.
-    Build after Phase BG, before BX4, so its BR is in the final document. Status: pending
+    Build after Phase BG, before BX4, so its BR is in the final document. Status: complete (AU5 closed `4eba44a`)
 - BG3 Land and plantings: LF1, LF2, land-detail-cells, BW2, BW5, BW8e, BW8f, OA1, plantings-drawer-next.
 - BG4 Field work and irrigation: LF3, LF4, OA4, BW8g, FX2 (water), IR (irrigation-ir).
   - BG-follow: irrigation alerts (I-133). The alerts «… bu gün suvarma günüdür», «… suvarma gecikib», «…
     sonlandırdı» (P:10358-10360, P:2426; backend `irrigation_due_today`, `irrigation_overdue`,
     `irrigation_plan_ended_by_other`) had no owning slice; the end dialog promises «ona bildiriş gedir» (gate BG4 G-3).
-    Status: pending
+    Status: complete (Phase BF, BF2c `27c99c09`; gate `bf-group` closed 2026-12-02)
 - BG5 Materials and tara: LF5, B11e, BW3, BW8h, OA6, OA7.
   - BG-follow: the min-stock alert (gate BG5 G-6). «{material} — anbar qalığı minimumdan aşağı», «{farm}: qalıq {cur}
     {unit} < min {minQ} — alış planla» → Anbar with «Anbarda» (P:14704-14712, map `Materials Stock Logic.md:252`) is an
@@ -901,7 +902,7 @@ builder runs the point-5 edge set and one `npm run e2e` by hand.
     and `minMilli` (`api/openapi.json:31659`, `:53946`, `:54207-54231`); the backend derives it, the feed reads that kind
     and builds the text (no frontend rule over the stock row's `belowMinimum`, gate BG5 G-39); no AN or BR. Built with
     the alerts feed (row F-6 in `bw8h-materials-tara.md` §15).
-    Status: pending
+    Status: complete (Phase BF, BF2d `2dc3fda1`; gate `bf-group` closed 2026-12-02)
 - BG6 Finance: FC1 .. FC5, BW7, BW8j1 .. j9, OA8 (task norm is registry — move to BG1 if the gate prefers).
 - Then: push, wiki ingest, BX4 (the final backend document).
   Status: complete (AU5 closed `4eba44a`; BX4 `docs/backend/FINAL-2026-12.md`; FF fixes gate closed `e935776b`; pushed)
@@ -937,7 +938,10 @@ inventories first, one question file `docs/questions/bf.md`, build without stops
   `79385f95`, `eb39c89c`, `10242f6d`; owner Q646 .. Q648, Q649 withdrawn: vault 3.13 #15 / #22); push and wiki ingest
   in progress
 - BF1x Q250 a rest: worker categories, varieties, task types import / export (drafts `bf1b..d-*.md`, questions
-  `docs/questions/bf1x.md` Q641 .. Q645, `bdbe9fdf`). Status: pending (build after the BF push and ingest)
+  `docs/questions/bf1x.md` Q641 .. Q645, `bdbe9fdf`). Status: built 2026-12-02, group gate round 1 running (BF1b
+  `6634fa36` BR-99 / BR-100, Q650; BF1c `5e8091ca` BR-101 / BR-102; BF1d `cd201df9` BR-103 / BR-104; budget commits
+  `e0deb2fe`, `36efc88b`, `18e200f6`: app 730.2 / mock 320.5 KB; shared `CatalogImportDialog.tsx`; tests 10 + 10 + 10
+  red first; e2e 42 / 42 before round 1; brief `scripts/parity/gates/bf1x/BRIEF.md`, report `bf1x-group.md`)
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

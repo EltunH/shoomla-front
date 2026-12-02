@@ -1,0 +1,56 @@
+(lock wait 0 s)
+H buttons: ["İmport|CSV faylından və ya Excel-dən yapışdırmaqla gətir","İxrac|Bu tabın siyahısını CSV çıxar — sütunlar import şablonu ilə uyğundur","Yeni əməliyyat|","ƏMƏLİYYAT|"]
+H overflow: 0
+A buttons: ["İxrac|Bu tabın siyahısını CSV çıxar — sütunlar import şablonu ilə uyğundur","ƏMƏLİYYAT|","QRUP|","VAHİD|"]
+AE file: agri-reyestr-tasks-2026-12-02.csv
+AE bom: true
+AE line: ﻿"Ad";"Vahid";"Norma (adambaşı/gün)";"Mənbə";"Status";"Bağ"
+AE line: "Dərmanlama";"cərgə";"";"baza";"aktiv";"Quba Bağı"
+AE line: "Suvarma";"cərgə";"";"baza";"aktiv";"Quba Bağı"
+AE line: "Fertiqasiya";"cərgə";"";"baza";"aktiv";"Quba Bağı"
+AE line: "Budama";"cərgə";"";"baza";"aktiv";"Quba Bağı"
+AE line: "Gübrələmə";"cərgə";"";"baza";"aktiv";"Quba Bağı"
+AE line: "Parsinka basdırma";"əd";"";"baza";"aktiv";"Quba Bağı"
+AE line: "İplə bağlama";"metr";"";"baza";"aktiv";"Quba Bağı"
+AE line: "Ot biçini";"cərgə";"";"baza";"aktiv";"Quba Bağı"
+AE line: "Məhsul yığımı";"kq";"";"baza";"aktiv";"Quba Bağı"
+AE line: "Scouting";"müşahidə (kəmiyyətsiz)";"";"baza";"aktiv";"Quba Bağı"
+AE line: "Kölgələmə toru";"metr";"400";"əlavə";"aktiv";"Quba Bağı"
+AE line: "Baxış işi";"müşahidə (kəmiyyətsiz)";"";"əlavə";"aktiv";"Quba Bağı"
+AE line: "Dərmanlama";"cərgə";"25";"baza";"aktiv";"Şamaxı Bağı"
+AE line: "Suvarma";"cərgə";"";"baza";"aktiv";"Şamaxı Bağı"
+AE line: "Fertiqasiya";"cərgə";"";"baza";"aktiv";"Şamaxı Bağı"
+AE line: "Budama";"cərgə";"";"baza";"aktiv";"Şamaxı Bağı"
+AE line: "Gübrələmə";"cərgə";"";"baza";"aktiv";"Şamaxı Bağı"
+AE line: "Parsinka basdırma";"əd";"150";"baza";"aktiv";"Şamaxı Bağı"
+AE line: "İplə bağlama";"metr";"";"baza";"aktiv";"Şamaxı Bağı"
+AE line: "Ot biçini";"cərgə";"";"baza";"aktiv";"Şamaxı Bağı"
+AE line: "Məhsul yığımı";"kq";"";"baza";"aktiv";"Şamaxı Bağı"
+AE line: "Scouting";"müşahidə (kəmiyyətsiz)";"";"baza";"aktiv";"Şamaxı Bağı"
+AE line: "Tor çəkmə";"metr";"400";"əlavə";"aktiv";"Şamaxı Bağı"
+AE line: "Torpaq yumşaltma";"ha";"1.5";"əlavə";"aktiv";"Şamaxı Bağı"
+AE toast: ["✓","CSV yükləndi — import formatı ilə uyğundur","×"]
+T empty box: 20,189 350x522
+T empty save: Yaz — 0 qeyd disabled=true
+T file: import-sablon-tasks.csv
+T same as owner file: true
+I mapping: ["Ad *=Sütun 1 — Ad","Vahid=Sütun 2 — Vahid","Norma (adambaşı/gün)=Sütun 3 — Norma (adambaşı/"]
+I counts: 3 yeni · 0 dəyişiksiz (ötürülür) · 10 xəta
+I row: 2 YENİ Köklərin açılması · cərgə · 8
+I row: 3 XƏTA Qış budaması · ağac · 40 — vahid tanınmadı: «ağac» — əvvəl Reyestr → Vahidlər
+I row: 4 XƏTA X · cərgə — ad boş və ya çox qısadır
+I row: 5 XƏTA Qış budaması · ağac · 5 — faylda təkrar ad; vahid tanınmadı: «ağac» — əvvəl Reyestr → Vahidlər
+I row: 6 XƏTA Hərf BF · ağac · abc — vahid tanınmadı: «ağac» — əvvəl Reyestr → Vahidlər; «Norma (adambaşı/gün)» rəqəm deyil: abc
+I row: 7 XƏTA Mənfi BF · ağac · -2 — vahid tanınmadı: «ağac» — əvvəl Reyestr → Vahidlər; «Norma (adambaşı/gün)» rəqəm deyil: -2
+I row: 8 YENİ Vahidsiz BF · 3
+I row: 9 XƏTA Qutu BF · qutu · 1.5 — vahid tanınmadı: «qutu» — əvvəl Reyestr → Vahidlər
+I row: 10 XƏTA Normasız BF · ağac — vahid tanınmadı: «ağac» — əvvəl Reyestr → Vahidlər
+I row: 12 XƏTA UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU — vahid tanınmadı: «ağac» — əvvəl Reyestr → Vahidlər
+I row: 13 XƏTA Dərmanlama · ağac · 9 — vahid tanınmadı: «ağac» — əvvəl Reyestr → Vahidlər
+I row: 14 XƏTA Sıfır BF · cərgə · 0 — Norma 0-dan böyük rəqəm olmalıdır (məs. 400 və ya 1,5).
+I row: 15 YENİ Müşahidə BF · müşahidə (kəmiyyətsiz)
+I save: Yaz — 0 qeyd disabled=true
+I info: Dublikat qaydası: bu bağda eyni adlı əməliyyat varsa (baza əməliyyatı da) sətir ötürülür, mövcud qeyd və norması dəyişmir. Boş «Vahid» cərgə sayılır. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin.
+I box: 20,54 350x792
+I overflow: 0
+I after Escape dialogs: 0

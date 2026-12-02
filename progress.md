@@ -53,6 +53,16 @@
 
 ## RESUME HERE (next session)
 
+**Group BF1x built, gate round 1 running (2026-12-02).** Q250 a rest: BF1b Günəmuzd kateqoriyaları `6634fa36`
+(BR-99 / BR-100, new Q650 default a: a name of a farm worker is XƏTA), BF1c Sortlar `5e8091ca` (BR-101 / BR-102;
+Q642 month-to-season table is an unsourced proposal, in the mock only), BF1d Əməliyyatlar `cd201df9` (BR-103 /
+BR-104; the owner template row «Qış budaması;ağac;40» is XƏTA until «ağac» is a farm unit, Q637 a precedent). The
+three dialogs are thin configs on the shared `CatalogImportDialog.tsx` (BF1 materials refactored onto it, its 9 tests
+green). Budget commits `e0deb2fe`, `36efc88b`, `18e200f6` (app 730.2, mock 320.5 KB). Tests 10 + 10 + 10 seen red;
+RC4 / RC5 «no import yet» tests updated. e2e 42 / 42 (`scripts/parity/bf/out/e2e-pre-bf1x.txt`). Round 1 = one
+worker-medium on `scripts/parity/gates/bf1x/BRIEF.md`, report `docs/inventory/gates/bf1x-group.md`. task_plan BG-follow
+statuses set complete (built in BF). NEXT: round 1 fixes, round 2, closeout, push, wiki ingest, then the next plan item.
+
 **BF group gate CLOSED (2026-12-02).** Round 2 (18:24-18:44, 20 min, worker-deep): every round 1 fix holds; new G-22
 (risk: logout sent one alerts read with the ended session, from the G-9 rule) and G-23 (risk: spray and lease alerts
 dropped archived kvartals, against vault 3.13 #22) closed with fix + test `10242f6d` (3 tests red then green; 29 files

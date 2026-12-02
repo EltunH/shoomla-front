@@ -1,0 +1,53 @@
+(lock wait 0 s)
+HDRONLY counts: null
+HDRONLY save: Yaz — 0 qeyd disabled=true
+HDRONLY alert: ["İmport — Günəmuzd kateqoriyaları CSV faylı seçin və ya Excel-dən sütunları kopyalayıb yapışdırın; yazmazdan əvvəl hamısı yoxlanır Nümunə şablon (CSV) İlk sətir başlıqdır Hələ data yoxdur — yapışdırın və ya fayl seçin. Sütun sırası sərbəstdir: başlıqlara görə avto tanınır, «Nümunə şablon» düyməsi hazır CSV verir. Bağla Yaz — 0 qeyd"]
+BLANK counts: null
+BLANK save: Yaz — 0 qeyd disabled=true
+BLANK alert: ["İmport — Günəmuzd kateqoriyaları CSV faylı seçin və ya Excel-dən sütunları kopyalayıb yapışdırın; yazmazdan əvvəl hamısı yoxlanır Nümunə şablon (CSV) İlk sətir başlıqdır Hələ data yoxdur — yapışdırın və ya fayl seçin. Sütun sırası sərbəstdir: başlıqlara görə avto tanınır, «Nümunə şablon» düyməsi hazır CSV verir. Bağla Yaz — 0 qeyd"]
+HDROFF mapping: ["Kateqoriya adı *=Sütun 1","Kişi ₼/gün=Sütun 2","Qadın ₼/gün=Sütun 3"]
+HDROFF counts: 1 yeni · 0 dəyişiksiz (ötürülür) · 2 xəta
+HDROFF row: 1 XƏTA Kateqoriya adı · Kişi ₼/gün · Qadın ₼/gün — «Kişi ₼/gün» rəqəm deyil: Kişi ₼/gün; «Qadın ₼/gün» rəqəm deyil: Qadın ₼/gün
+HDROFF row: 2 YENİ Dəqiq BF · 22.555
+HDROFF row: 3 XƏTA Böyük BF · 1000001 — «Kişi ₼/gün» 0-dan böyük, ən çox 1 000 000 olmalıdır: 1000001
+HDROFF save: Yaz — 0 qeyd disabled=true
+REMAP counts: 1 yeni · 0 dəyişiksiz (ötürülür) · 1 xəta
+REMAP row: 2 YENİ 22,555 · 22.555
+REMAP row: 3 XƏTA 1000001 · 1000001 — «Kişi ₼/gün» 0-dan böyük, ən çox 1 000 000 olmalıdır: 1000001
+REMAP save: Yaz — 0 qeyd disabled=true
+REMAP box: 200,184 880x531
+OUTSIDE dialogs: 0
+TSV counts: 1 yeni · 0 dəyişiksiz (ötürülür) · 1 xəta
+TSV row: 2 YENİ Dəqiq BF · 22.555
+TSV row: 3 XƏTA Böyük BF · 1000001 — «Kişi ₼/gün» 0-dan böyük, ən çox 1 000 000 olmalıdır: 1000001
+TSV save: Yaz — 0 qeyd disabled=true
+FILE counts: 1 yeni · 1 dəyişiksiz (ötürülür) · 0 xəta
+FILE row: 2 YENİ Budama ustası · 35 · 30
+FILE row: 3 DƏYİŞİKSİZ Yığım fəhləsi · 25 · 25
+FILE save: Yaz — 1 qeyd disabled=false
+DRY500 counts: null
+DRY500 save: Yaz — 0 qeyd disabled=true
+DRY500 alert: ["r Sütun 1 — Kateqoriya adı Sütun 2 — Kişi ₼/gün Sütun 3 — Qadın ₼/gün Qadın ₼/gün — yoxdur Sütun 1 — Kateqoriya adı Sütun 2 — Kişi ₼/gün Sütun 3 — Qadın ₼/gün ÖNİZLƏMƏ Yoxlama alınmadı: Xəta baş verdi. Yenidən cəhd edin. Dublikat qaydası: bu bağda eyni adlı kateqoriya varsa sətir ötürülür, mövcud qeyd dəyişmir. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin. Bağla Yaz — 0 qeyd"]
+DRY422F counts: null
+DRY422F save: Yaz — 0 qeyd disabled=true
+DRY422F alert: ["r Sütun 1 — Kateqoriya adı Sütun 2 — Kişi ₼/gün Sütun 3 — Qadın ₼/gün Qadın ₼/gün — yoxdur Sütun 1 — Kateqoriya adı Sütun 2 — Kişi ₼/gün Sütun 3 — Qadın ₼/gün ÖNİZLƏMƏ Yoxlama alınmadı: Fayl şablona uyğun deyil — sətir 3 Dublikat qaydası: bu bağda eyni adlı kateqoriya varsa sətir ötürülür, mövcud qeyd dəyişmir. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin. Bağla Yaz — 0 qeyd"]
+OK counts: 1 yeni · 0 dəyişiksiz (ötürülür) · 0 xəta
+OK row: 2 YENİ Yaxşı BF · 10
+OK save: Yaz — 1 qeyd disabled=false
+SAVE500 toast: ["!","Xəta baş verdi. Yenidən cəhd edin.","×"]
+SAVE500 dialogs: 1
+SAVE500 after counts: 1 yeni · 0 dəyişiksiz (ötürülür) · 0 xəta
+SAVE500 after row: 2 YENİ Yaxşı BF · 10
+SAVE500 after save: Yaz — 1 qeyd disabled=false
+SAVE409 toast: ["!","Xəta baş verdi. Yenidən cəhd edin.","×"]
+SAVE409 dialogs: 1
+SAVE409 after counts: 1 yeni · 0 dəyişiksiz (ötürülür) · 0 xəta
+SAVE409 after row: 2 YENİ Yaxşı BF · 10
+SAVE409 after save: Yaz — 1 qeyd disabled=false
+DBL busy right after: true
+DBL toast: ["!","Xəta baş verdi. Yenidən cəhd edin.","×","!","Xəta baş verdi. Yenidən cəhd edin.","×"]
+DBL writes: 1
+EXPDBL requests: 1
+EXPDBL downloads: 1
+EXP500 toast: ["✓","CSV yükləndi — import formatı ilə uyğundur","×","!","Fayl hazırlanmadı — yenidən cəhd edin.","×"]
+EXP500 downloads: 0
