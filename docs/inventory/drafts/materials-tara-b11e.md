@@ -4,6 +4,13 @@ Status: draft (2026-11-11, written while the S3 B11d2 gate ran; rows from the ma
 Prototype: Modals map `wiki/prototype/Materials Tara Modals Logic.md` §5 «Tara sayımı», §6 type form, §7 delete, §8
 «Say balansı köhnə qaldı»; tab map `wiki/prototype/Materials Tara Logic.md` §7 «Bağlararası köçürmə». API: AN-90.
 
+Since then (gate BG5 G-20, 2026-12-02; the plan rows below keep their first wording): both slices are built and were
+checked live in gate BG5 round 1. C-1 is no longer «Tezliklə» (the «Sayım» button opens the count); C-4 follows owner
+Q89 a (a farm change takes the same-name type); D-1's trash also needs Materiallar «Silə bilər» (owner Q580 a); D-2 is
+a card 380 × 269 with a reason of 3+ (owner Q547 a); T-4 asks no reason, the similar warning only (owner Q252 a); T-7
+refuses a life over 50 on save and leaves 0 / empty out (owner Q592 a); T-5 lists the five tara units then the user
+units (gate BG5 G-18); T-11's opening stock reads as a «Sayım» receipt in the journal (gate BG5 G-24).
+
 Proposed split (owner rule «small slices», about 15-20 rows each):
 
 - **B11e1** count + stale balance + delete: rows C-1 .. C-12, S-1 .. S-3, D-1 .. D-3 (18).

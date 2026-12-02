@@ -3453,7 +3453,7 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
   qaytarılması istənir (yeni BR), gələnə qədər a.
 - Tövsiyəm: c (kataloq yazılışı backend-in qərarıdır; frontda onun ad açarını təkrarlamaq iki yerdə fərqli nəticə riski
   yaradır) [Ehtimal]. Default: c.
-- Built: c with its interim a (BW8h3, 2026-12-01; the request is not yet in `docs/backend/REQUESTS-2026-12.md`)
+- Built: c with its interim a (BW8h3, 2026-12-01; the request is filed as BR-82, `docs/backend/REQUESTS-2026-12.md`)
 - Cavab:
 
 ## Materiallar — tara növləri (BW8h4) — 2026-12-01

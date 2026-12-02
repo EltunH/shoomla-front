@@ -593,7 +593,7 @@ export const contractDrift: readonly ContractDrift[] = [
     op: 'POST /v1/stocktakes/preview',
     kind: 'route',
     slice: 'pending',
-    note: 'the difference text of the stocktake dialog (BW8h3, AN-85); a failed or slow preview leaves «—», the reason field follows the equality check (owner Q43 a) and the save goes on (the backend refuses on save, R-12): BR-08',
+    note: 'the difference text of the stocktake dialog (BW8h3, AN-85); a missing route (404) or a slow preview leaves «—», another failure shows the error text in the box, the reason field follows the equality check (owner Q43 a) and the save goes on (the backend refuses on save, R-12): BR-08',
   },
   {
     op: 'POST /v1/stock-transfers',
