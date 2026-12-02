@@ -169,3 +169,52 @@ Mənbə: `docs/inventory/drafts/bf3-q631-tara-credit.md` T-7 .. T-11
 - Built: a (BF3: «TƏCHİZATÇI YAZ» bloku detalda; arxiv bağda da, hesablaşma yazısı kimi, qərar 6a; BR-98)
 
 Cavab:
+
+### Q646 - Kassada «son ödəniş» əslində son hərəkətin tarixidir
+
+Mənbə: gate BF round 1 (`docs/inventory/gates/bf-group.md` bf3 bölməsi, A-q1)
+
+- Kontekst: Kassa balans sətrində «son ödəniş {tarix}» yazılır (P:2153), amma tarix son hərəkətindir (son qeyd və ya
+  ödəniş: prototip P:8325 `lastIso`, backend `lastMovementDate`, `docs/backend/FINAL-2026-12.md:5517`, mock
+  `src/mocks/handlers/finance.ts:473-479`). Ona görə ödəniş olmadan da dəyişir: təchizatçısız nisyə tara qeydinə Box Pak
+  yazılanda «son ödəniş 15.09.2026» → «02.12.2026» oldu (canlı, `scripts/parity/gates/bf/out/A-bf3-SA-1280.txt`).
+- a) mətn «son hərəkət {tarix}» olsun (rəqəm eyni qalır).
+- b) yalnız son ödənişin tarixi göstərilsin (backend-ə yeni sahə lazımdır).
+- c) prototip kimi qalsın.
+- Tövsiyəm: a (yazı rəqəmi düz adlandırır, backend dəyişmir) [Ehtimal].
+- Default: a
+- Built: c (bu gün prototip mətni; a seçilərsə bir mətn dəyişikliyidir)
+
+Cavab:
+
+### Q647 - Arxivdəki bağda təchizatçısız nisyə qeydinə təchizatçı yazmaq
+
+Mənbə: gate BF round 1 (A-q2, inventar T-9)
+
+- Kontekst: Q639 a təchizatçının qeydin detalında bir dəfə yazılmasını deyir, arxiv bağ haqqında heç nə demir. App onu
+  arxiv bağda da icazə verir: qərar 6a arxivdə yalnız hesablaşma yazılarına icazə verir, bu yazı borcu ödənilə bilən
+  edir, ona görə hesablaşma sayıldı (canlı: arxiv qeydi görünür, bir PATCH, «Tərəf Box Pak MMC», sətirdə «Ödə»).
+- a) icazəli qalsın (yoxsa arxiv bağdakı bu borc heç vaxt ödənə bilməz).
+- b) arxivdə yazılmasın; borc «veriləcək» olaraq qalır.
+- Tövsiyəm: a [Ehtimal].
+- Default: a
+- Built: a
+
+Cavab:
+
+### Q648 - Təchizatçısız nisyə borcu Kassa «Verəcək — kənar»da görünsünmü (Q631 konteksti natamam idi)
+
+Mənbə: gate BF round 1 (G-5, A-q3)
+
+- Kontekst: Q631 soruşulanda prototipin Kassada belə borcu göstərmədiyi yazılmışdı; bu yanlış idi. Açılmış siyahıda
+  prototip onu «—» təchizatçı sətri kimi göstərir: «son ödəniş 02.12.2026 · 9 ₼ · Ödə» (P:8325 `r.party||'—'`, canlı
+  `scripts/parity/gates/bf/out/A-bf3-proto.txt`). App Q631 a ilə onu heç bir Kassa siyahısında və cəmində göstərmir,
+  təchizatçı yazılandan sonra onun qalığına düşür.
+- a) Q631 a qalsın (Kassada görünmür, təchizatçı yazılanda adi borc olur).
+- b) a, üstəlik Kassa «Verəcək — kənar»da «Təchizatçısız — 9 ₼» sətri «Ödə»siz görünsün (cəmə daxil).
+- c) prototip kimi: «—» sətri «Ödə» ilə (kimə ödəndiyi bilinmir).
+- Tövsiyəm: b (borc cəmdən itmir, səhv tərəfə ödəniş də yoxdur) [Təxmin edirəm].
+- Default: a
+- Built: a
+
+Cavab:
