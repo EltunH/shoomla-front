@@ -759,6 +759,21 @@
       },
       "info": "Duplicate rule: a row whose name already exists on this orchard is skipped and the existing category does not change. All or nothing: if even one row is an ERROR, nothing is written — fix the file first."
     },
+    "varietyImport": {
+      "fields": {
+        "name": "Variety name *",
+        "product": "Product *",
+        "ripen": "Ripening",
+        "keep": "Storage"
+      },
+      "errors": {
+        "PRODUCT_EMPTY": "product is empty",
+        "PRODUCT_UNKNOWN": "unknown product «{{value}}»",
+        "RIPEN": "ripening not recognised: «{{value}}» — Yay, Yay sonu, Payız or an Azerbaijani month name (İyun – Noyabr)",
+        "KEEP": "storage is not valid: «{{value}}» — whole months (5 or 5 ay) or a range (4-6), the low end not above the high end"
+      },
+      "info": "Duplicate rule: a row whose product already has a variety of that name on this orchard (a base variety too) is skipped and the existing record does not change. All or nothing: if even one row is an ERROR, nothing is written — fix the file first."
+    },
     "related": {
       "title": "Related records — live",
       "sales": "Sales",

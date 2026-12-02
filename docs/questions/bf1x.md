@@ -55,7 +55,7 @@ Mənbə: `docs/inventory/drafts/bf1c-varieties-import.md` S-14
 - Tövsiyəm: a (öz şablonunuz olduğu kimi işləyir; c səssiz data itkisidir). Ay → fəsil cədvəli mənim təklifimdir,
   mənbədə yoxdur: sərhədləri (xüsusən Avqust və İyun) siz təsdiqləyin [Təxmin edirəm].
 - Default: a
-- Built: a (planned, BF1c; BR-new-BF1x-3)
+- Built: a (BF1c; BR-101; the table stays your confirmation)
 
 Cavab:
 
@@ -70,7 +70,7 @@ Mənbə: `docs/inventory/drafts/bf1c-varieties-import.md` S-15
 - b) yalnız «a-b» forması; «5 ay» XƏTA.
 - Tövsiyəm: a (şablonunuz və app-in öz ixracı geri import olunur) [Ehtimal].
 - Default: a
-- Built: a (planned, BF1c; BR-new-BF1x-3)
+- Built: a (BF1c; BR-101)
 
 Cavab:
 
@@ -107,7 +107,7 @@ T-20, T-22
 - Tövsiyəm: a (fayl ekrandakı siyahıdır; c başqa bağın normasını bu bağınkı kimi göstərir) [Ehtimal]. Qeyd: a seçilsə,
   material ixracı da eyni qaydaya keçirilməlidir (BR-97 dəyişir).
 - Default: a
-- Built: a (BF1b; BR-100) · planned BF1c / BF1d (BR-new-BF1x-4, -6)
+- Built: a (BF1b; BR-100) · BF1c (BR-102) · planned BF1d (BR-new-BF1x-6)
 
 Cavab:
 

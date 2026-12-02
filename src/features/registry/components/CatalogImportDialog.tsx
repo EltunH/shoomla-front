@@ -28,6 +28,8 @@ export type CatalogImportProps<F extends string> = {
   template: { fileName: string; content: string };
   /** Their preview cell shows «2,5» as «2.5» (P:9488). */
   numberFields: readonly F[];
+  /** A field's preview cell as the stored row will read (BF1c: a product in its own spelling, P:9513-9514). */
+  display?: Partial<Record<F, (value: string) => string>>;
   /** The template column of each field, as the backend names it in an error. */
   columns: Record<string, F>;
   /** The app's text for a refused cell of a field other than the name. */
@@ -60,6 +62,7 @@ export function CatalogImportDialog<F extends string>({
   synonyms,
   template,
   numberFields,
+  display,
   columns,
   cellText,
   takenText,
@@ -119,9 +122,10 @@ export function CatalogImportDialog<F extends string>({
       const shown = Object.fromEntries(
         Object.entries(values).map(([field, value]) => [
           field,
-          numberFields.includes(field as F) && isImportNumber(value)
-            ? value.replace(',', '.')
-            : value,
+          display?.[field as F]?.(value) ??
+            (numberFields.includes(field as F) && isImportNumber(value)
+              ? value.replace(',', '.')
+              : value),
         ]),
       );
       return {

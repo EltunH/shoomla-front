@@ -1030,6 +1030,36 @@ them. Every reader of the catalogue.
 
 - Owner decision: Q250 a, Q131 b, Q645 a.
 
+### BR-101 Varieties catalogue import
+
+`POST /v1/imports/varieties` `{farmId, csv, dryRun}`, the shape of BR-96 (`ImportResultDTO`, 422 `IM-format` / `IM-rows`
+with `skipped`), the catalogue writers of one farm (Sahib, Menecer; 403 `FORBIDDEN_SCOPE` otherwise). The template
+header is the owner's file `Sort adı;Məhsul;Yetişmə;Saxlama` (`sources/import-sablonlar/5-sortlar.csv`). Every row is
+checked first, all broken rows under 422 `IM-rows` with their `column`: a name of 2 .. 120 characters (the form's), the
+same name and product on an earlier line, «Məhsul» required and naming a live, active product of the farm by its
+stored name or shown label, any case (the `productId` rule of `CreateVarietyRequestDTO`, 3.10.5-fk), «Yetişmə» empty, a
+season by its label («Yay» SUMMER, «Yay sonu» LATE_SUMMER, «Payız» AUTUMN) or a month name (İyun, İyul → SUMMER; Avqust
+→ LATE_SUMMER; Sentyabr, Oktyabr, Noyabr → AUTUMN; this table is the frontend's proposal, not from a source, Q642),
+«Saxlama» empty, «5» / «5 ay» (5-5) or «4-6» / «4-6 ay» (whole months up to 32 767, low <= high, rule 3.10.5-storage).
+A sort the product holds (on or off; a base sort by its stored name, its shown label or its chip) is skipped `EXISTS`
+and never filled; a write is all or nothing. A new row is a user sort of the farm with the colour a new sort gets
+(BR-34). Mock: `src/mocks/handlers/varieties.ts` `planVarietyImport`.
+
+- Owner decision: Q250 a, Q233 b, Q160 b, Q542 b, Q640 a, Q642 a, Q643 a (`MORNING_QUESTIONS.md`,
+  `docs/questions/bf1x.md`).
+
+### BR-102 Varieties catalogue export
+
+`GET /v1/varieties/export?farmId=` answers `{fileName, content, rowCount}` like BR-97:
+`agri-reyestr-varieties-{YYYY-MM-DD}.csv`, BOM, every cell quoted, «;», CRLF; the import header + «Mənbə» («baza» for a
+base sort, «əlavə» for the farm's own) + «Status» («aktiv» / «deaktiv»), in the list order. A base sort carries the
+farm's own ripening and storage; names and products by their shown labels; ripening as its label, storage «{min}-{max}»
+(so the file reads back in, Q643 a); formula-like cells guarded (AN-195). No row for a sort seen only in plantings: a
+planting picks a catalogue sort by id. `farmId=all` («Bütün bağlar») gives each farm's own rows with a last column
+«Bağ» (the farm's name). Every reader of the catalogue.
+
+- Owner decision: Q250 a, Q233 b, Q131 b, Q645 a.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1144,3 +1174,5 @@ them without the backend.
 | BR-98  | Credit record without a party: party once       | Q631 a, Q639 a                     |
 | BR-99  | Worker categories catalogue import              | Q250 a, Q160 b, Q641 a, Q650 a     |
 | BR-100 | Worker categories catalogue export              | Q250 a, Q131 b, Q645 a             |
+| BR-101 | Varieties catalogue import                      | Q250 a, Q233 b, Q160 b, Q642 a     |
+| BR-102 | Varieties catalogue export                      | Q250 a, Q233 b, Q131 b, Q645 a     |

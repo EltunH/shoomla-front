@@ -759,6 +759,21 @@
       },
       "info": "Dublikat qaydası: bu bağda eyni adlı kateqoriya varsa sətir ötürülür, mövcud qeyd dəyişmir. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin."
     },
+    "varietyImport": {
+      "fields": {
+        "name": "Sort adı *",
+        "product": "Məhsul *",
+        "ripen": "Yetişmə",
+        "keep": "Saxlama"
+      },
+      "errors": {
+        "PRODUCT_EMPTY": "məhsul boşdur",
+        "PRODUCT_UNKNOWN": "naməlum məhsul «{{value}}»",
+        "RIPEN": "yetişmə tanınmadı: «{{value}}» — Yay, Yay sonu, Payız və ya ay adı (İyun – Noyabr)",
+        "KEEP": "saxlama düzgün deyil: «{{value}}» — tam ay sayı (5 və ya 5 ay) və ya aralıq (4-6), ən az ən çoxdan böyük olmamalıdır"
+      },
+      "info": "Dublikat qaydası: bu bağda həmin məhsulun eyni adlı sortu varsa (baza sortu da) sətir ötürülür, mövcud qeyd dəyişmir. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin."
+    },
     "related": {
       "title": "Əlaqəli qeydlər — canlı",
       "sales": "Satışlar",

@@ -6,7 +6,7 @@ import { productsSource } from './api/productsApi';
 import { staffSource } from './api/staffApi';
 import { tasksSource } from './api/tasksApi';
 import { unitsSource } from './api/unitsApi';
-import { varietiesSource } from './api/varietiesApi';
+import { varietiesSource, varietyFileApi } from './api/varietiesApi';
 import { FinCategoryChips } from './components/FinCategoryChips';
 import { FinCategoryDetail } from './components/FinCategoryDetail';
 import { FinCategoryFormDialog } from './components/FinCategoryFormDialog';
@@ -32,6 +32,7 @@ import { UnitFormDialog } from './components/UnitFormDialog';
 import { VarietyColorCell } from './components/VarietyColorCell';
 import { VarietyDetail } from './components/VarietyDetail';
 import { VarietyFormDialog } from './components/VarietyFormDialog';
+import { VarietyImportDialog } from './components/VarietyImportDialog';
 import { WorkerBanner } from './components/WorkerBanner';
 import { StaffTabForm, WorkersTabForm } from './components/WorkerForms';
 import { WorkerDetail } from './components/WorkerDetail';
@@ -166,6 +167,8 @@ export const varietiesTab: CatalogTab<VarietyRow, VarietyFields> = {
     Body: VarietyDetail,
     baseHint: (t: TFunction) => t('registry.catalog.baseHint.varieties'),
   },
+  // BF1c (owner Q250 a, Q233 b): «İmport» / «İxrac» on BR-101 / BR-102.
+  file: { Import: VarietyImportDialog, exportFile: varietyFileApi.exportFile },
   Form: VarietyFormDialog,
 };
 

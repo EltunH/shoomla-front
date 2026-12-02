@@ -87,14 +87,14 @@ describe('step 1: nav and route', () => {
     );
   });
 
-  test('V-1, V-2 (Q233 b): title, «Reyestr · 9 qeyd», primary «Yeni sort», no import / export yet', async () => {
+  test('V-1, V-2 (Q233 b, built in BF1c): title, «Reyestr · 9 qeyd», primary «Yeni sort», import / export', async () => {
     signInAs('sahib@shoomla.az');
     renderApp(varietiesPath);
     expect(await screen.findByRole('heading', { name: 'Sortlar' })).toBeInTheDocument();
     expect(await screen.findByText(t('registry.subtitle', { count: 9 }))).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Yeni sort' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: t('registry.import') })).toBeNull();
-    expect(screen.queryByRole('button', { name: t('registry.export') })).toBeNull();
+    expect(screen.getByRole('button', { name: t('registry.import') })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: t('registry.export') })).toBeInTheDocument();
   });
 
   test('V-1: the phone «Bölmə» select lists «varieties» after «products»', async () => {

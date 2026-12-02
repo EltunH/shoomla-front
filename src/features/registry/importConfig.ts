@@ -172,6 +172,26 @@ export const WORKER_IMPORT_TEMPLATE = {
   content: `${BOM}${WORKER_IMPORT_HEADER.join(';')}\r\nBudama ustası;35;30\r\nYığım fəhləsi;25;25\r\n`,
 };
 
+/** The varieties catalogue import (BF1c, owner Q250 a, Q233 b; `_impCfg.varieties` P:9415, synonyms P:9409). */
+export const VARIETY_IMPORT_SYNONYMS = {
+  name: PARTY_IMPORT_SYNONYMS.name,
+  product: ['məhsul', 'mehsul', 'product', 'meyvə', 'meyve'],
+  ripen: ['yetişmə', 'yetisme', 'ripen'],
+  keep: ['saxlama', 'keep'],
+} as const;
+
+export type VarietyImportField = keyof typeof VARIETY_IMPORT_SYNONYMS;
+export const VARIETY_IMPORT_FIELDS = Object.keys(VARIETY_IMPORT_SYNONYMS) as VarietyImportField[];
+// The backend's template header (BR-101): the owner's file `sources/import-sablonlar/5-sortlar.csv`.
+export const VARIETY_IMPORT_HEADER = ['Sort adı', 'Məhsul', 'Yetişmə', 'Saxlama'] as const;
+export const varietyImportCsv = catalogImportCsv(VARIETY_IMPORT_HEADER, VARIETY_IMPORT_FIELDS);
+
+/** «Nümunə şablon (CSV)» (owner Q164 a): the owner's own file as it is (its months and «5 ay»: Q642 a, Q643 a). */
+export const VARIETY_IMPORT_TEMPLATE = {
+  fileName: 'import-sablon-varieties.csv',
+  content: `${BOM}${VARIETY_IMPORT_HEADER.join(';')}\r\nQala alması;Alma;Sentyabr;5 ay\r\nNar Göyçay;Nar;Oktyabr;3 ay\r\n`,
+};
+
 /**
  * «Nümunə şablon (CSV)» files (owner Q164 a): the owner's own `sources/import-sablonlar/1-techizatcilar.csv` as it is;
  * `2-musteriler.csv` with valid «Növ» values, its «Pərakəndə» / «Topdan» are not import kinds (owner Q167 a); the

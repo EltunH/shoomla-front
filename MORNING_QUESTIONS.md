@@ -4161,7 +4161,7 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
 - a) fəsil və ya ay adı, ay → fəsil (İyun, İyul → Yay; Avqust → Yay sonu; Sentyabr .. Noyabr → Payız), başqası XƏTA;
   b) yalnız fəsil; c) tanınmayan səssiz atılır.
 - Tövsiyəm: a; cədvəl mənim təklifimdir [Təxmin edirəm]. Default: a
-- Built: a (planned, BF1c)
+- Built: a (BF1c, BR-101)
 - Cavab:
 
 ### Q643 - Sort importunda «Saxlama» mətni
@@ -4170,7 +4170,7 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
 - Kontekst: prototipdə sərbəst mətn («5 ay», P:9540); app-də iki tam ay, ikisi və ya heç biri (Q234 b).
 - a) «5» / «5 ay» → 5-5, «4-6» / «4-6 ay» → 4-6, başqası XƏTA; b) yalnız «a-b».
 - Tövsiyəm: a [Ehtimal]. Default: a
-- Built: a (planned, BF1c)
+- Built: a (BF1c, BR-101)
 - Cavab:
 
 ### Q644 - Əməliyyat importunda boş «Vahid»
@@ -4189,7 +4189,7 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
   bağınkıdır (P:14313); app siyahısı hər bağın sətrini «Bağ» ilə göstərir (Q313 a).
 - a) hər bağın sətri ayrıca, sonda «Bağ» sütunu; b) ad bir dəfə, fərqli dəyər boş; c) prototip kimi.
 - Tövsiyəm: a [Ehtimal]; a seçilsə BR-97 (material ixracı) da dəyişir. Default: a
-- Built: a (BF1b günəmuzd, BR-100; BF1c / BF1d planned)
+- Built: a (BF1b günəmuzd, BR-100; BF1c sort, BR-102; BF1d planned)
 - Cavab:
 
 ### Q646 - Kassada «son ödəniş» əslində son hərəkətin tarixidir

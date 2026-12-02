@@ -1,0 +1,60 @@
+(lock wait 0 s)
+H buttons: ["İmport|CSV faylından və ya Excel-dən yapışdırmaqla gətir","İxrac|Bu tabın siyahısını CSV çıxar — sütunlar import şablonu ilə uyğundur","Yeni sort|","Golden Delicious\nAlma · Payız · 6-8|"]
+H overflow: 0
+T empty box: 20,189 350x522
+T empty save: Yaz — 0 qeyd disabled=true
+T file: import-sablon-varieties.csv
+T same as owner file: true
+I mapping: ["Sort adı *=Sütun 1 — Sort adı","Məhsul *=Sütun 2 — Məhsul","Yetişmə=Sütun 3 — Yetişmə","Saxlama=Sütun 4 — Saxlama"]
+I counts: 5 yeni · 1 dəyişiksiz (ötürülür) · 6 xəta
+I row: 2 YENİ Qala alması · Alma · Sentyabr · 5 ay
+I row: 3 YENİ Nar Göyçay · Nar · Oktyabr · 3 ay
+I row: 4 XƏTA X · Alma — ad boş və ya çox qısadır
+I row: 5 XƏTA Qala alması · Alma — faylda təkrar ad
+I row: 6 XƏTA Məhsulsuz BF · Yay — məhsul boşdur
+I row: 7 XƏTA Naməlum BF · Banan — naməlum məhsul «Banan»
+I row: 8 YENİ Kiçik hərf BF · Alma · Payız · 4-6
+I row: 9 YENİ Yetişməsiz BF · Alma
+I row: 11 YENİ UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU
+I row: 12 DƏYİŞİKSİZ Golden Delicious · Alma
+I row: 13 XƏTA Ay BF · Alma · xyz — yetişmə tanınmadı: «xyz» — Yay, Yay sonu, Payız və ya ay adı (İyun – Noyabr)
+I row: 14 XƏTA Tərs BF · Alma · 6-4 — saxlama düzgün deyil: «6-4» — tam ay sayı (5 və ya 5 ay) və ya aralıq (4-6), ən az ən çoxdan böyük olmamalıdır
+I save: Yaz — 0 qeyd disabled=true
+I info: Dublikat qaydası: bu bağda həmin məhsulun eyni adlı sortu varsa (baza sortu da) sətir ötürülür, mövcud qeyd dəyişmir. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin.
+I box: 20,54 350x792
+I overflow: 0
+I after Escape dialogs: 0
+W counts: 4 yeni · 0 dəyişiksiz (ötürülür) · 0 xəta
+W row: 2 YENİ Qala alması · Alma · Sentyabr · 5 ay
+W row: 3 YENİ Nar Göyçay · Nar · Oktyabr · 3 ay
+W row: 4 YENİ Kiçik hərf BF · Alma · Payız · 4-6
+W row: 5 YENİ Yetişməsiz BF · Alma
+W save: Yaz — 4 qeyd disabled=false
+W toast: ["✓","İmport: 4 yeni, 0 ötürüldü","×"]
+W dialogs: 0
+W writes: 1
+W list Qala alması: Qala almasıAlmaPayız5-5
+W list Nar Göyçay: Nar GöyçayNarPayız3-3
+W list Kiçik hərf BF: Kiçik hərf BFAlmaPayız4-6
+W list Yetişməsiz BF: Yetişməsiz BFAlma——
+U counts: 0 yeni · 2 dəyişiksiz (ötürülür) · 0 xəta
+U row: 2 DƏYİŞİKSİZ Yetişməsiz BF · Alma · Avqust · 4 ay
+U row: 3 DƏYİŞİKSİZ Kiçik hərf BF · Alma · Payız · 4-6
+U save: Yaz — 0 qeyd disabled=true
+E after write file: agri-reyestr-varieties-2026-12-02.csv
+E after write bom: true
+E after write line: ﻿"Sort adı";"Məhsul";"Yetişmə";"Saxlama";"Mənbə";"Status"
+E after write line: "Golden Delicious";"Alma";"Payız";"6-8";"baza";"aktiv"
+E after write line: "Fuji";"Alma";"Payız";"7-9";"baza";"aktiv"
+E after write line: "Gala";"Alma";"Yay sonu";"4-6";"baza";"aktiv"
+E after write line: "Rozblov";"Alma";"Payız";"";"baza";"aktiv"
+E after write line: "Cresthaven";"Şaftalı";"Yay sonu";"";"baza";"aktiv"
+E after write line: "Redhaven";"Şaftalı";"Yay";"";"baza";"aktiv"
+E after write line: "Elegant Lady";"Şaftalı";"Yay sonu";"";"baza";"aktiv"
+E after write line: "Konfrans";"Armud";"Payız";"4-6";"baza";"aktiv"
+E after write line: "Gülöyşə";"Nar";"Payız";"2-4";"baza";"aktiv"
+E after write line: "Qala alması";"Alma";"Payız";"5-5";"əlavə";"aktiv"
+E after write line: "Nar Göyçay";"Nar";"Payız";"3-3";"əlavə";"aktiv"
+E after write line: "Kiçik hərf BF";"Alma";"Payız";"4-6";"əlavə";"aktiv"
+E after write line: "Yetişməsiz BF";"Alma";"";"";"əlavə";"aktiv"
+E after write toast: ["✓","İmport: 4 yeni, 0 ötürüldü","×","✓","CSV yükləndi — import formatı ilə uyğundur","×"]

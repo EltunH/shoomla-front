@@ -1,6 +1,12 @@
 import { useMutation } from '@tanstack/react-query';
 import { apiAllPages, apiRequest, farmScopeQuery, queryRoots } from '@/shared/api';
-import { productRowSchema, varietyRowSchema, varietyUsageSchema } from '../schemas';
+import {
+  partyExportFileSchema,
+  partyImportResultSchema,
+  productRowSchema,
+  varietyRowSchema,
+  varietyUsageSchema,
+} from '../schemas';
 import { orderVarieties, varietyName } from '../systemLabels';
 import type { VarietyFields, VarietyRow } from '../types';
 import { catalogApi, catalogKeys, useInvalidateCatalog } from './catalogApi';
@@ -49,6 +55,22 @@ export const varietiesSource = {
       apiRequest(`${api.one(id)}/color`, varietyRowSchema, { method: 'PUT', body: { color } }),
   },
 } as const;
+
+/**
+ * BF1c (owner Q250 a, Q233 b): the catalogue file routes, NOT IN BACKEND YET. `POST /v1/imports/varieties` (BR-101, the
+ * materials import's shape: `dryRun` checks every row and writes nothing, a write is all or nothing, owner Q160 b) and
+ * `GET /v1/varieties/export` (BR-102, AN-9: the file the backend builds; `farmId` null = «Bütün bağlar»).
+ */
+export const varietyFileApi = {
+  importCatalog: (body: { farmId: string; csv: string; dryRun: boolean }, signal?: AbortSignal) =>
+    apiRequest('/imports/varieties', partyImportResultSchema, {
+      method: 'POST',
+      body,
+      ...(signal ? { signal } : {}),
+    }),
+  exportFile: (farmId: string | null) =>
+    apiRequest('/varieties/export', partyExportFileSchema, { query: farmScopeQuery(farmId) }),
+};
 
 export function useSetVarietyColor() {
   const invalidate = useInvalidateCatalog(varietiesSource);
