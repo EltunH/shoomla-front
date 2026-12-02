@@ -3210,6 +3210,7 @@
       "priced": "Priced batches: {{count}}",
       "unpricedOut": "Unpriced batches not in the total: {{count}} — complete them with «Bulk price»",
       "records": "Records: {{count}}",
+      "noMatch": "No record matches the search.",
       "recordsOf": "Records: {{count}} · {{description}}",
       "machinesOf": "Machines: {{count}} · {{description}}",
       "categories": {

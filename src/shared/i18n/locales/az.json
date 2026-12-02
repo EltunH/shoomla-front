@@ -3210,6 +3210,7 @@
       "priced": "{{count}} qiymətli partiya",
       "unpricedOut": "{{count}} qiymətsiz partiya cəmə girmir — «Toplu qiymət» ilə tamamla",
       "records": "{{count}} qeyd",
+      "noMatch": "Axtarışa uyğun qeyd yoxdur.",
       "recordsOf": "{{count}} qeyd · {{description}}",
       "machinesOf": "{{count}} maşın · {{description}}",
       "categories": {

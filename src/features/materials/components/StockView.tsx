@@ -352,11 +352,8 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
     });
   // Like the prototype, a search hides the groups it leaves empty (P:10153).
   const shownGroups = query ? groups.filter((group) => group.rows.length > 0) : groups;
-  // While searching, «{n} qeyd» counts the lines shown, and the chip their sum (P:2967-2968, P:2976, P:10307; owner
-  // Q398 a): a count of the rows on the screen, not a business figure. Without a search the summary's counts.
-  const shownLines = (rows: StockMaterialRow[]) =>
-    rows.reduce((sum, row) => sum + row.lines.length, 0);
-  const searchCount = shownGroups.reduce((sum, group) => sum + shownLines(group.rows), 0);
+  // The search chip «N qeyd» and the search-time head counts are the backend's (owner Q398 b, AN-78 / AN-80; gate BG5
+  // G-1): the stock read has no search count yet, so neither shows. Without a search the summary's counts.
   const unpricedCount = figures?.unpricedBatchCount ?? 0;
   // The banner counts the field too (P:11941-11943, AN-172); a backend without it falls back to the strip's count.
   const pricelessCount = figures?.pricelessCount ?? unpricedCount;
@@ -575,14 +572,6 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
               className="min-w-[180px] flex-1 bg-transparent text-body text-ink outline-none placeholder:text-subtle"
             />
             {query && (
-              <span
-                data-testid="stock-search-count"
-                className="flex-none rounded-[7px] bg-brand-100 px-[10px] py-1 text-[11.5px] font-bold text-brand-700 tnum"
-              >
-                {t('materials.stock.records', { count: searchCount })}
-              </span>
-            )}
-            {query && (
               <button
                 type="button"
                 onClick={() => setSearch('')}
@@ -594,7 +583,13 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
             )}
           </div>
 
-          {/* No hit: only the «0 qeyd» chip, no group and no other text (P:10307, owner Q398 a). */}
+          {/* No hit: no group; the prototype's «0 qeyd» chip waits for the backend count (Q398 b), so a text says it
+              (owner Q613 default). */}
+          {query && shownGroups.length === 0 && (
+            <p className="py-5 text-center text-compact text-muted">
+              {t('materials.stock.noMatch')}
+            </p>
+          )}
           {shownGroups.map(({ state, rows }) => {
             const { icon: Icon, accent } = STATES[state];
             return (
@@ -604,7 +599,7 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
                 tileClassName={accent.tile}
                 label={t(`materials.stock.states.${state}.label`)}
                 description={t(`materials.stock.states.${state}.description`)}
-                count={query ? shownLines(rows) : (stateCounts?.[state] ?? null)}
+                count={query ? null : (stateCounts?.[state] ?? null)}
                 rows={rows}
                 renderActions={
                   state === 'IN_STOCK' && canWrite && farmId ? stockActions : undefined

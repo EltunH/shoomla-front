@@ -12,8 +12,8 @@ import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 
 // Group LF, slice LF5 (audit M-10, M-11, M-17; docs/inventory/drafts/materials-stock-leftovers-lf5.md). Owner answers
-// built on their «Tövsiyəm» line: Q398 a (the search chip «N qeyd» and the group counts are the shown lines: the
-// prototype's «{n} qeyd» counts records, P:2967-2968, P:2976, P:10307), Q399 a (a material that has had a batch stays
+// built on their «Tövsiyəm» line: Q398 b (the search chip «N qeyd» and the search-time group counts come from the
+// backend, AN-78 / AN-80; none until then; gate BG5 G-1 rebuilt it from a), Q399 a (a material that has had a batch stays
 // in «Anbarda» at 0 with «Sayım», no spent batch under it; P:10282, P:10301-10302). M-17: the bulk-price meta is the
 // record's place the backend sends (owner answer docs/OWNER_QUESTIONS_2026-11-03.md:446, AN-277).
 
@@ -53,38 +53,24 @@ const shownGroups = () =>
       };
     });
 
-describe('search chip and group counts (Q398 a)', () => {
-  test('S-1 S-2 S-3: «parsinka» shows the chip N = the group counts = the shown lines', async () => {
+// Gate BG5 G-1: the accepted answer is Q398 b (blank «Cavab:», Default b, Tövsiyəm b; open-2026-11-23.md:813-835): the
+// search counts come from the backend (AN-78, AN-80), no chip and no search-time head count until then.
+describe('search chip and group counts (Q398 b)', () => {
+  test('S-1 S-2 S-3 (b): «parsinka» shows the matching rows, no chip, no head count from the shown lines', async () => {
     const { user, search } = await openStock();
     await user.type(search, 'parsinka');
-    await waitFor(() => expect(chip()).not.toBeNull());
-    const groups = shownGroups();
-    expect(groups.length).toBeGreaterThan(0);
-    for (const group of groups) {
-      const lines = group.places.reduce((sum, value) => sum + value, 0);
-      expect(group.count).toBe(`${String(lines)} qeyd`);
-    }
-    const total = groups.reduce((sum, group) => sum + Number(group.count!.split(' ')[0]), 0);
-    expect(plain(chip()!.textContent)).toBe(`${String(total)} qeyd`);
-    expect(total).toBeGreaterThan(0);
-    expect(chip()).toHaveClass(
-      'rounded-[7px]',
-      'bg-brand-100',
-      'px-[10px]',
-      'py-1',
-      'text-[11.5px]',
-      'font-bold',
-      'text-brand-700',
-      'tnum',
-    );
+    await waitFor(() => expect(shownGroups().length).toBeGreaterThan(0));
+    expect(screen.getAllByRole('button', { name: /^Parsinka/ }).length).toBeGreaterThan(0);
+    expect(chip()).toBeNull();
+    for (const group of shownGroups()) expect(group.count).toBeNull();
   });
 
-  test('S-4: no hit leaves only «0 qeyd», no group and no other text (P:10307)', async () => {
+  test('S-4 (b, Q613 default): no hit shows no chip, no group and the no-match text', async () => {
     const { user, search } = await openStock();
     await user.type(search, 'zzz');
-    await waitFor(() => expect(plain(chip()?.textContent)).toBe('0 qeyd'));
+    expect(await screen.findByText(t('materials.stock.noMatch'))).toBeVisible();
     expect(shownGroups()).toEqual([]);
-    expect(screen.queryByText('Axtarışa uyğun material tapılmadı.')).not.toBeInTheDocument();
+    expect(chip()).toBeNull();
   });
 
   test('S-5: only spaces is no query: no chip, no «Təmizlə», the summary counts (P:10226)', async () => {
@@ -100,12 +86,12 @@ describe('search chip and group counts (Q398 a)', () => {
   test('S-7 (AN-277): a place search «anbarı» finds the store records by the batch place', async () => {
     const { user, search } = await openStock();
     await user.type(search, 'anbarı');
-    await waitFor(() => expect(chip()).not.toBeNull());
-    const groups = shownGroups();
-    expect(groups.map((group) => group.label)).toContain(
-      t('materials.stock.states.IN_STOCK.label'),
+    await waitFor(() =>
+      expect(shownGroups().map((group) => group.label)).toContain(
+        t('materials.stock.states.IN_STOCK.label'),
+      ),
     );
-    expect(plain(chip()!.textContent)).not.toBe('0 qeyd');
+    expect(chip()).toBeNull();
   });
 });
 

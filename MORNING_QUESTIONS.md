@@ -3769,3 +3769,15 @@ pieceRowRanges`) bunu yalnız hədəf cərgəsi olmayan sətirdə təxminlə qə
 - Tövsiyəm: b (12,5 → 125 səhvi məbləği 10 dəfə artırır, istifadəçi görməyə bilər) [Ehtimal]. Default: b. Built: a
   (2026-12-02); b BG5 düzəlişlərində qurulur.
 - Cavab:
+
+### Q613 - Anbar axtarışı heç nə tapmayanda (Q398 b ilə)
+
+- Kontekst: prototipdə axtarış heç nə tapmayanda yalnız yaşıl «0 qeyd» çipi qalır, qrup və mətn yoxdur (P:10307,
+  P:2967-2968). Q398-in qəbul olunmuş cavabı b-dir: çip və qrup sayları backend-dən gəlir, gələnə qədər çip yoxdur
+  (`docs/questions/open-2026-11-23.md:813-835`; gate BG5 G-1). Backend-in axtarış sayı hələ yoxdur (AN-78, AN-80), ona
+  görə tapılmayan axtarışda ekranda heç nə qalmır - istifadəçi axtarışın işlədiyini görmür.
+- a) heç nə göstərilmir (Q398 b hərfi mənada); b) çipin yerinə mətn «Axtarışa uyğun qeyd yoxdur.» (app-in başqa
+  siyahılarındakı kimi); c) qrup başlıqları boş, saysız qalır.
+- Tövsiyəm: b (boş ekran xəta kimi görünür; mətn heç bir rəqəm hesablamır) [Subyektiv]. Default: b. Built: b (BG5 F5,
+  2026-12-02, `materials.stock.noMatch`).
+- Cavab:

@@ -667,12 +667,13 @@ describe('H1-14 .. H1-18: roles, other readers, figures, search', () => {
       screen.getByRole('textbox', { name: t('materials.stock.searchLabel') }),
       'anbarı',
     );
+    // Q398 b (gate BG5 G-1): no chip; the match shows by the row itself.
     await waitFor(() =>
-      expect(plain(document.querySelector('[data-testid="stock-search-count"]')?.textContent)).toBe(
-        '2 qeyd',
-      ),
+      expect(
+        groupOf('IN_STOCK').getByRole('button', { name: /^Topaz 100 EC/ }),
+      ).toBeInTheDocument(),
     );
-    expect(groupOf('IN_STOCK').getByRole('button', { name: /^Topaz 100 EC/ })).toBeInTheDocument();
+    expect(document.querySelector('[data-testid="stock-search-count"]')).toBeNull();
   });
 
   test('H1-18: with the mock place extra a purchase batch matches «anbarı» too', async () => {

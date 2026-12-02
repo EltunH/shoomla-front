@@ -357,13 +357,14 @@ test('search filters the loaded rows on the client and hides the groups it empti
   expect(stockGroup.getByRole('button', { name: /Topaz 100 EC/ })).toBeVisible();
   expect(stockGroup.queryByRole('button', { name: /Bordo/ })).not.toBeInTheDocument();
   expect(groupHeading('UNUSABLE')).not.toBeInTheDocument();
-  // While searching the group counts the lines shown: Topaz's two batches (owner Q398 a, LF5).
-  expect(stockGroup.getByText('2 qeyd')).toBeVisible();
+  // While searching no count from the shown lines (owner Q398 b: the backend's, AN-78 / AN-80; gate BG5 G-1).
+  expect(stockGroup.queryByText(/^\d+ qeyd$/)).not.toBeInTheDocument();
 
   await user.clear(search);
   await user.type(search, 'xyz-yoxdur');
-  // No hit: only the chip «0 qeyd» (P:10307, Q398 a).
-  expect(screen.getByTestId('stock-search-count')).toHaveTextContent('0 qeyd');
+  // No hit: no chip, the no-match text (Q613 default).
+  expect(screen.queryByTestId('stock-search-count')).not.toBeInTheDocument();
+  expect(screen.getByText(t('materials.stock.noMatch'))).toBeVisible();
   expect(groupHeading('IN_STOCK')).not.toBeInTheDocument();
 
   await user.click(screen.getByRole('button', { name: t('common.actions.clear') }));
