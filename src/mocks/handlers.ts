@@ -15,6 +15,7 @@ import { partiesHandlers } from './handlers/parties';
 import { plantingsHandlers } from './handlers/plantings';
 import { productsHandlers } from './handlers/products';
 import { rolesHandlers } from './handlers/roles';
+import { searchHandlers } from './handlers/search';
 import { taraHandlers } from './handlers/tara';
 import { taskTypesHandlers } from './handlers/taskTypes';
 import { workerCategoriesHandlers } from './handlers/workerCategories';
@@ -51,4 +52,5 @@ export const handlers = [
   ...materialsHandlers,
   ...taraHandlers,
   ...financeHandlers,
+  ...searchHandlers,
 ];

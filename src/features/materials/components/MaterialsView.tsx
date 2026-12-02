@@ -2,6 +2,7 @@ import { ClipboardCheck, FileInput, FileOutput, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { z } from 'zod';
 import { isArchived } from '@/features/auth';
 import { ExportDrawer } from '@/features/exports';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
@@ -18,7 +19,15 @@ import { TaraCountForm } from './TaraCountForm';
 import { TaraReceiptForm, type TaraMovePrefill } from './TaraReceiptForm';
 import { TaraTypeForm } from './TaraTypeForm';
 import { TaraView } from './TaraView';
-import { useStockViewStore } from '../store/useStockViewStore';
+import { openStockRow, useStockViewStore } from '../store/useStockViewStore';
+
+/** The navigation state of a header search material hit (`features/search`, AU5). */
+const stockRowSchema = z.object({
+  stockRow: z.object({
+    state: z.enum(['IN_FIELD', 'IN_STOCK', 'UNUSABLE']),
+    rowId: z.string(),
+  }),
+});
 
 /** Segment button of «Anbar» / «Tara» (P:2855-2865, style P:11288). */
 const segmentClasses = (isOn: boolean) =>
@@ -106,6 +115,16 @@ export function MaterialsView() {
   useEffect(() => {
     if (hasCountState) void navigate({ search: location.search }, { replace: true, state: null });
   }, [hasCountState, location.search, navigate]);
+  // A header search material hit (`features/search`, AU5) lands with its row: the Anbar tab on the row's state with the
+  // row open (P:14337), read once.
+  const hit = stockRowSchema.safeParse(location.state).data?.stockRow;
+  const hitState = hit?.state ?? null;
+  const hitRow = hit?.rowId ?? null;
+  useEffect(() => {
+    if (!hitState || !hitRow) return;
+    openStockRow(hitState, hitRow);
+    void navigate({ search: location.search }, { replace: true, state: null });
+  }, [hitState, hitRow, location.search, navigate]);
 
   return (
     <>

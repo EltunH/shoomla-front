@@ -77,6 +77,12 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'the Maya overview: farm × fruit sale price and margin, kvartal totals, attention, archive and forecast lines (BW8j5, owner Q565 re-decided a, AN-123, AN-173; a 404 shows «—»): BR-64',
   },
   {
+    op: 'GET /v1/search',
+    kind: 'route',
+    slice: 'pending',
+    note: 'the header search over kvartals, plantings, materials, work entries, finance records and parties, 8 hits by the caller’s modules, money and farm scope (AU5, AN-25, owner Q432 a .. Q434 a, rule «frontend logic first»): BR-89',
+  },
+  {
     op: 'GET /v1/task-types/{id}/delete-impact',
     kind: 'route',
     slice: 'pending',

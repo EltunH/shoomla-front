@@ -577,6 +577,63 @@ function fieldGroups(farmIds: string[]) {
   return [...groups.values()];
 }
 
+/**
+ * BR-89 (AN-25, mocked): the Anbar rows the header search reads, one per row of the screen (P:14332-14338: the
+ * prototype groups by name and state, the app's screen lists a material per farm, AN-92), trees left out (`tree-`).
+ * Places: a field row's kvartal places, a store batch «{bağ} anbarı» (AN-277), an unusable line its record text.
+ */
+export function materialSearchRows(farms: readonly { id: string; name: string }[]) {
+  const farmIds = farms.map((farm) => farm.id);
+  const storeOf = (farmId: string) =>
+    `${farms.find((farm) => farm.id === farmId)?.name ?? ''} anbarı`;
+  const field = fieldGroups(farmIds)
+    .filter((row) => !row.places.some((place) => place.recordId.startsWith('tree-')))
+    .map((row) => ({
+      id: row.id,
+      farmId: row.farmId,
+      name: row.name,
+      state: 'IN_FIELD' as const,
+      quantityMilli: row.quantityMilli,
+      unit: row.unit,
+      places: [...new Set(row.places.map((place) => place.location))],
+    }));
+  const store = farmIds.flatMap((farmId) =>
+    stockRows(farmId, db.stockBatches).flatMap((row) => {
+      const base = { id: row.materialId, farmId, name: row.materialName, unit: row.unit };
+      const unusable = db.disposals
+        .filter((item) => item.farmId === farmId && item.materialId === row.materialId)
+        .map((item) =>
+          item.origin === 'WRITE_OFF'
+            ? `Ziyan — ${item.reason} · ${formatDate(item.businessDate)} · ${item.parcelName ? `sahə: ${item.parcelName}` : 'anbar'}`
+            : item.reason,
+        );
+      return [
+        ...(row.hasBatches
+          ? [
+              {
+                ...base,
+                state: 'IN_STOCK' as const,
+                quantityMilli: row.inStockMilli,
+                places: [storeOf(farmId)],
+              },
+            ]
+          : []),
+        ...(row.unusableMilli > 0
+          ? [
+              {
+                ...base,
+                state: 'UNUSABLE' as const,
+                quantityMilli: row.unusableMilli,
+                places: [...new Set(unusable)],
+              },
+            ]
+          : []),
+      ];
+    }),
+  );
+  return [...field, ...store];
+}
+
 const STATE_LABELS = {
   IN_FIELD: 'Sahədə işlək',
   IN_STOCK: 'Anbarda',

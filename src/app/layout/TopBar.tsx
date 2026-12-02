@@ -1,10 +1,11 @@
-import { Bell, PanelLeft, Search } from 'lucide-react';
+import { Bell, PanelLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { canSee, roleIn, roleLabelOf, useCurrentUser } from '@/features/auth';
-import { FarmSwitcher, termVars, useAccess, useTerm } from '@/features/farm-scope';
+import { FarmSwitcher, useAccess } from '@/features/farm-scope';
+import { GlobalSearch } from '@/features/search';
 import { MODULE_PATHS } from '@/shared/config/routes';
-import { ComingSoon, IconButton, LanguageToggle, Logo } from '@/shared/ui';
+import { IconButton, LanguageToggle, Logo } from '@/shared/ui';
 import { useNavStore } from './useNavStore';
 
 function initials(name: string) {
@@ -22,8 +23,6 @@ export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const user = useCurrentUser();
   const access = useAccess();
   const roleLabel = roleLabelOf(user, t);
-  // The selected orchard's term, the base one under «Bütün bağlar» (owner Q128, Q137 a).
-  const terms = termVars(useTerm());
   const isCollapsed = useNavStore((state) => state.isCollapsed);
   const toggleCollapsed = useNavStore((state) => state.toggleCollapsed);
 
@@ -52,19 +51,7 @@ export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
         <Logo variant="mark" className="size-[30px]" />
       </Link>
       <FarmSwitcher />
-      {/* Global search needs a search endpoint (AN-25); shown disabled per owner answer Q17. Hidden on phones (L8417). */}
-      <ComingSoon className="hidden max-w-[340px] flex-1 md:flex">
-        <label className="flex flex-1 items-center gap-[9px] rounded-control border border-border bg-canvas px-3 py-2">
-          <Search aria-hidden className="size-4 text-subtle" />
-          <input
-            type="search"
-            disabled
-            placeholder={t('shell.globalSearch', terms)}
-            aria-label={t('shell.globalSearch', terms)}
-            className="min-w-0 flex-1 bg-transparent text-control text-ink outline-none placeholder:text-subtle"
-          />
-        </label>
-      </ComingSoon>
+      <GlobalSearch />
       <div className="flex-1" />
       <LanguageToggle />
       {/* Alert count needs an endpoint (docs/API_NEEDS.md AN-6); hidden for Operator and Agronomist (L16667). */}

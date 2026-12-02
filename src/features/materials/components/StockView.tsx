@@ -185,6 +185,7 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
     machine,
     stateFilter,
     search,
+    opened,
     set: setView,
   } = useStockViewStore(useShallow((state) => state));
   const setCategory = (next: MaterialCategory | null) => setView({ category: next });
@@ -594,7 +595,9 @@ export function StockView({ farmId, seesMoney, canWrite }: StockViewProps) {
             const { icon: Icon, accent } = STATES[state];
             return (
               <StockGroup
-                key={state}
+                // A header search hit opens its row: a new hit is a new group (P:14337).
+                key={`${state}|${String(opened?.seq ?? 0)}`}
+                initialOpen={opened?.rowId}
                 icon={<Icon aria-hidden className="size-[18px]" />}
                 tileClassName={accent.tile}
                 label={t(`materials.stock.states.${state}.label`)}

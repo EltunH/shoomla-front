@@ -104,7 +104,11 @@ test('I-2, I-3, I-10: the card filters to the group; Gübrə-dərman hides it; t
   await user.click(
     screen.getByRole('button', { name: new RegExp(t('materials.stock.states.IN_FIELD.label')) }),
   );
-  await user.type(screen.getByRole('searchbox'), 'Məftil');
+  // The Anbar search by its name: the header box was a disabled `searchbox` until AU5 and took this typing unseen.
+  await user.type(
+    screen.getByRole('textbox', { name: t('materials.stock.searchLabel') }),
+    'Məftil',
+  );
   expect(fieldGroup().getByRole('button', { name: /^Məftil/ })).toBeVisible();
 });
 

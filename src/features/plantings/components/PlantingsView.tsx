@@ -3,7 +3,8 @@ import { useQueries } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { productName, varietyChipName } from '@/features/registry';
-import { useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { z } from 'zod';
 import { isArchived, levelIn } from '@/features/auth';
 import {
   allParcelsQueryOptions,
@@ -470,8 +471,24 @@ function AllFarmsPlantings({ farms, expanded }: { farms: Farm[]; expanded: Expan
 }
 
 /** «Əkmələr & Mövsümlər» screen (PLANTINGS_SPEC section 8.1) for the selected orchard or all of them. */
+/** The navigation state of a header search planting hit (`features/search`, AU5). */
+const arrivalSchema = z.object({ plantSearch: z.string() });
+
+/** A header search planting hit: «Kvartallar» searched by its sort (`plantSearch:e.sort`, P:14331), read once. */
+function useSearchArrival() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const sort = arrivalSchema.safeParse(location.state).data?.plantSearch ?? null;
+  useEffect(() => {
+    if (sort === null) return;
+    usePlantSearchStore.getState().setSearch(sort);
+    void navigate({ search: location.search }, { replace: true, state: null });
+  }, [sort, location.search, navigate]);
+}
+
 export function PlantingsView() {
   const { t } = useTranslation();
+  useSearchArrival();
   const access = useAccess();
   const { farm, farmId, farms } = useSelectedFarm();
   const { canWrite: roleCanWrite, canManageSeasons } = plantingPermissions(access);

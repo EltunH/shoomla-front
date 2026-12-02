@@ -45,6 +45,8 @@ type StockGroupProps = {
   renderActions?: ((row: StockMaterialRow) => ReactNode) | undefined;
   /** «anbara qaytar» / «ziyan yaz» on an orphan place (writers, P:2996); absent = the pills are not shown. */
   onOrphan?: ((orphan: FieldOrphan, action: 'RETURN' | 'WRITE_OFF') => void) | undefined;
+  /** The row a header search hit opened (P:14337), open at mount. */
+  initialOpen?: string | undefined;
 };
 
 /** One state group «Anbarda» / «Yararsız» (P:2931-2964): material rows that open to their batch or disposal lines. */
@@ -57,9 +59,10 @@ export function StockGroup({
   rows,
   renderActions,
   onOrphan,
+  initialOpen,
 }: StockGroupProps) {
   const { t } = useTranslation();
-  const [open, toggle] = useToggleSet();
+  const [open, toggle] = useToggleSet(initialOpen ? [initialOpen] : []);
 
   return (
     <Card className="mb-4">

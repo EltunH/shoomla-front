@@ -5421,6 +5421,40 @@ function csvNote(row: ExpenseMockRow) {
 }
 
 /**
+ * BR-89 (AN-25, mocked): the finance records the header search reads (`this.finList()`, P:14340): Gəlir, Məsrəf, Sərmayə
+ * and Kassa rows of the farms, void ones too, newest first. `what` is the category, or the product of a sale.
+ */
+export function financeSearchRows(farmIds: string[]) {
+  const records = expenseRows(farmIds).map((row) => ({
+    id: row.id,
+    farmId: row.farmId,
+    docNo: row.docNo,
+    partyName: row.partyName,
+    what: row.kind === 'INCOME' ? (saleRow(row).product ?? row.categoryName) : row.categoryName,
+    entryKind: row.kind,
+    amount: row.amount,
+    businessDate: row.businessDate,
+  }));
+  const cash = db.cashOperations
+    .filter((op) => farmIds.includes(op.farmId))
+    .map((op) => ({
+      id: op.id,
+      farmId: op.farmId,
+      docNo: op.docNo,
+      partyName: op.counterparty,
+      what: null,
+      entryKind: 'CASH' as const,
+      amount: Math.abs(op.amount),
+      businessDate: op.businessDate,
+    }));
+  return [...records, ...cash].toSorted(
+    (a, b) =>
+      b.businessDate.localeCompare(a.businessDate) ||
+      (b.docNo ?? '').localeCompare(a.docNo ?? '', 'az', { numeric: true }),
+  );
+}
+
+/**
  * `fin` (P:14265-14278): every finance record of the farms incl. void (Gəlir, Məsrəf, Sərmayə, Kassa, Anbar transferi),
  * every purchase «Anbar alışı · {type}», every payment receipt incl. void «Ödəniş — alınan / verilən»; newest first.
  */

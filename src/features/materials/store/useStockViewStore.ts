@@ -15,6 +15,8 @@ type StockView = {
   stateFilter: StockState | null;
   /** Search text (`matQ`, P:10226). */
   search: string;
+  /** The row a header search hit opened (`expandedMat`, P:14337); `seq` counts the hits, so each one opens its row. */
+  opened: { rowId: string; seq: number } | null;
   /** Tara balance place search and type filter (`taraMatQ`, `taraMatT`, P:11534-11535). */
   taraSearch: string;
   taraTypeId: string;
@@ -40,6 +42,7 @@ const EMPTY: StockView = {
   machine: null,
   stateFilter: null,
   search: '',
+  opened: null,
   taraSearch: '',
   taraTypeId: '',
   journal: { q: '', kind: '', typeId: '', from: '', to: '', limit: 30 },
@@ -54,6 +57,22 @@ const EMPTY: StockView = {
 export const useStockViewStore = create<StockView & { set: (patch: Partial<StockView>) => void }>()(
   (set) => ({ ...EMPTY, set: (patch) => set(patch) }),
 );
+
+/**
+ * A header search hit (P:14337): the Anbar tab filtered to the row's state with the row open. The prototype sets only
+ * the state filter; the category, machine and search filters are cleared too, so the row is on screen.
+ */
+export function openStockRow(state: StockState, rowId: string) {
+  const { opened, set } = useStockViewStore.getState();
+  set({
+    tab: 'stock',
+    category: null,
+    machine: null,
+    search: '',
+    stateFilter: state,
+    opened: { rowId, seq: (opened?.seq ?? 0) + 1 },
+  });
+}
 
 // A session that ends clears it, like the journal view (owner Q66 b).
 useSessionStore.subscribe((state, previous) => {

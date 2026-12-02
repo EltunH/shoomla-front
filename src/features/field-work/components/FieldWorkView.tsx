@@ -1,6 +1,8 @@
 import { FileInput, FileOutput, Plus } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation, useNavigate } from 'react-router';
+import { z } from 'zod';
 import { accessOf, isArchived, levelIn, useCurrentUser } from '@/features/auth';
 import { ExportDrawer } from '@/features/exports';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
@@ -24,6 +26,9 @@ import { PlanDrawer } from './PlanDrawer';
 
 type Permissions = ReturnType<typeof fieldWorkPermissions>;
 type Tab = 'journal' | 'attendance';
+
+/** The navigation state of a header search work hit (`features/search`, AU5). */
+const arrivalSchema = z.object({ openEntry: z.object({ id: z.string(), farmId: z.string() }) });
 
 /**
  * A line's detail, read by id (`GET /v1/work-entries/{id}`): from the attendance sheet, which knows only the id, and
@@ -242,7 +247,21 @@ function FieldWorkBody({
   const [detailOf, setDetailOf] = useState<WorkEntry | null>(null);
   const [completeOf, setCompleteOf] = useState<WorkEntry | null>(null);
   const [cancelOf, setCancelOf] = useState<WorkEntry | null>(null);
-  const [detailOfId, setDetailId] = useState<{ id: string; farmId: string } | null>(null);
+  // A header search hit arrives with its entry (`detailId`, P:14339): the detail opens once per navigation.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const arrival = arrivalSchema.safeParse(location.state).data?.openEntry ?? null;
+  const [detailOfId, setDetailId] = useState<{ id: string; farmId: string } | null>(arrival);
+  const [seenKey, setSeenKey] = useState(location.key);
+  if (seenKey !== location.key) {
+    setSeenKey(location.key);
+    if (arrival) setDetailId(arrival);
+  }
+  // Read once: a reload or Back does not open it again.
+  const hasArrival = arrival !== null;
+  useEffect(() => {
+    if (hasArrival) void navigate({ search: location.search }, { replace: true, state: null });
+  }, [hasArrival, location.search, navigate]);
 
   return (
     <>

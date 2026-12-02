@@ -172,7 +172,24 @@
     "collapseNav": "Collapse the menu",
     "expandNav": "Expand the menu",
     "registrySections": "Registry sections",
-    "globalSearch": "Search: customer, {{Term}}, document no.…"
+    "globalSearch": "Search: customer, {{Term}}, document no.…",
+    "search": {
+      "results": "Search results",
+      "empty": "No results",
+      "failed": "The search failed",
+      "planting": "{{variety}} — {{product}}",
+      "plantingSub": "{{farm}} · {{parcel}} · planting",
+      "kinds": {
+        "INCOME": "Income",
+        "EXPENSE": "Expense",
+        "CAPEX": "Capex",
+        "CASH": "Cash"
+      },
+      "party": {
+        "CUSTOMER": "Customer · Registry",
+        "SUPPLIER": "Supplier · Registry"
+      }
+    }
   },
   "registry": {
     "kassa": {

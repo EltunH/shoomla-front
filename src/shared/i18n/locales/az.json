@@ -172,7 +172,24 @@
     "collapseNav": "Menyunu yığ",
     "expandNav": "Menyunu aç",
     "registrySections": "Reyestr bölmələri",
-    "globalSearch": "Axtarış: müştəri, {{term}}, sənəd №…"
+    "globalSearch": "Axtarış: müştəri, {{term}}, sənəd №…",
+    "search": {
+      "results": "Axtarış nəticələri",
+      "empty": "Nəticə tapılmadı",
+      "failed": "Axtarış alınmadı",
+      "planting": "{{variety}} — {{product}}",
+      "plantingSub": "{{farm}} · {{parcel}} · əkmə",
+      "kinds": {
+        "INCOME": "Gəlir",
+        "EXPENSE": "Məsrəf",
+        "CAPEX": "Sərmayə",
+        "CASH": "Kassa"
+      },
+      "party": {
+        "CUSTOMER": "Müştəri · Reyestr",
+        "SUPPLIER": "Təchizatçı · Reyestr"
+      }
+    }
   },
   "registry": {
     "kassa": {
