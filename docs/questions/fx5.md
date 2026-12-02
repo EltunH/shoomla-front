@@ -35,7 +35,7 @@ Mənbə: `docs/inventory/drafts/fx5a-error-mappings.md` FX5a-1
 - b) eyni mətn toast kimi.
 - Tövsiyəm: a (vahid xətası da sahənin altındadır, eyni dil) [Ehtimal].
 - Default: a
-- Built: yox (ümumi xəta)
+- Built: a (FX5a, `TaskTypeFormDialog.tsx:142`)
 
 Cavab:
 
@@ -52,7 +52,7 @@ Mənbə: `fx5a-error-mappings.md` FX5a-7 .. FX5a-9
 - b) ümumi 429 mətni qalsın.
 - Tövsiyəm: a (istifadəçi niyə alınmadığını və nə vaxt alınacağını bilir) [Ehtimal].
 - Default: a
-- Built: b (ümumi mətn)
+- Built: a (FX5a, `UserFormDialog.tsx:95`, `:313`)
 
 Cavab:
 

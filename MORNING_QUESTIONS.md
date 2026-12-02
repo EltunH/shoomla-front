@@ -4313,7 +4313,7 @@ Mənbə: `docs/inventory/drafts/fx5a-error-mappings.md` FX5a-1
 - b) eyni mətn toast kimi.
 - Tövsiyəm: a [Ehtimal].
 - Default: a
-- Built: yox (ümumi xəta)
+- Built: a (FX5a, `TaskTypeFormDialog.tsx:142`)
 
 Cavab:
 
@@ -4329,7 +4329,7 @@ Mənbə: `fx5a-error-mappings.md` FX5a-7 .. FX5a-9
 - b) ümumi 429 mətni qalsın.
 - Tövsiyəm: a [Ehtimal].
 - Default: a
-- Built: b
+- Built: a (FX5a, `UserFormDialog.tsx:95`, `:313`)
 
 Cavab:
 

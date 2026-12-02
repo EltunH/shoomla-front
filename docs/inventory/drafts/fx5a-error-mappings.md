@@ -1,6 +1,6 @@
 # Inventory: registry - task-type WATER facts (422) and the user mail limit (429) (group FX5, slice FX5a)
 
-Status: draft (inventory 2026-12-02, not built)
+Status: built (2026-12-02, slice FX5a; parity gate pending)
 Gate: docs/inventory/gates/fx5-group.md
 Scope: group FX5 (`task_plan.md` «Phase FX5», FX5a): `docs/backend/main-2026-11/FRONTEND_FIXES.md:134` (P2 task type
 out of WATER, source `bx1-c-registry-land-finance.md:80` C 2.5) and `:81` (P2 user mail limit and scope, source
@@ -36,22 +36,22 @@ App today:
 
 Element rows: 14.
 
-| id      | element                                                                                                       | prototype / contract                      | status (planned) | ref (planned)                                                                             |
-| ------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------- |
-| FX5a-1  | Task-type edit: group WATER → GENERAL / CHEMICAL refused 422 `3.10.5-water-facts`: the text under «Qrup»      | openapi:35218; text Q652 (no P:line)      | to-build         | `TaskTypeFormDialog.tsx:141` (beside the work-group branch), `setGroupError`              |
-| FX5a-2  | The dialog stays open, nothing saved, the busy button comes back                                              | openapi:35218 «refused»                   | to-build         | `TaskTypeFormDialog.tsx:131`                                                              |
-| FX5a-3  | Changing the group again clears the error (as the other field errors)                                         | app pattern `TaskTypeFormDialog.tsx:322`  | built            | `TaskTypeFormDialog.tsx:322` (`setGroupError(undefined)` on change)                       |
-| FX5a-4  | Moving into WATER stays free                                                                                  | openapi:35218 «moving into WATER is free» | built            | no front check exists (grep); mock keeps it free                                          |
-| FX5a-5  | Mock: PATCH refuses WATER → other while a COMPLETED / PARTIAL line of the type has water hours (DoD 5)        | openapi:35218                             | to-build         | `src/mocks/handlers/taskTypes.ts:560` (next to `3.10.5-unit`), field `workGroup`          |
-| FX5a-6  | Seed / test reach: a WATER type with a completed line carrying `waterHoursMilli`                              | DoD 5                                     | to-build         | test pushes the line (the seed's irrigation lines: check before adding a row)             |
-| FX5a-7  | «Yeni istifadəçi» create refused 429 `3.2.5-mail-limit`: its own text, nothing created, the dialog stays open | openapi:24389; text Q653                  | to-build         | `UserFormDialog.tsx:86-98` `handleError`                                                  |
-| FX5a-8  | «Reset linki göndər» refused 429 `3.2.5-mail-limit`: its own text                                             | openapi:25501; text Q653                  | to-build         | `UserFormDialog.tsx:307-313` `actionErrorKey`                                             |
-| FX5a-9  | «Dəvəti yenidən göndər» refused 429 `3.2.5-mail-limit`: its own text                                          | openapi:25612; text Q653                  | to-build         | `UserFormDialog.tsx:307-313`                                                              |
-| FX5a-10 | Reset inside its link interval 429 `3.2.4-link-interval`: keeps the generic 429 text                          | openapi:25501                             | built            | `src/shared/api/errorMessage.ts:12`                                                       |
-| FX5a-11 | Resend inside the interval 429 (mock rule `3.2.4-9`): keeps the generic 429 text                              | openapi:25612                             | built            | `UserFormDialog.tsx:307-313`; `src/mocks/handlers/users.ts:454`                           |
-| FX5a-12 | Mock: an organisation mail counter, 100 per rolling 24 h over create / resend / reset (DoD 5)                 | openapi:24389, :25501, :25612             | to-build         | `src/mocks/handlers/users.ts` (one counter; a test sets it near the cap)                  |
-| FX5a-13 | 403 for a Sahib whose scope covers some farms only (scope of every farm, or a farm past its own)              | openapi:24389 (audit F-04)                | n-a              | today's scope rules decide; the generic 403 text (`errorMessage.ts:7`); not verified live |
-| FX5a-14 | i18n: the two new texts in `az.json` and `en.json`, `npm run i18n:check`                                      | CLAUDE.md non-negotiable                  | to-build         | `src/shared/i18n/locales/az.json`, `en.json`                                              |
+| id      | element                                                                                                       | prototype / contract                      | status | ref                                                                                                                                              |
+| ------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| FX5a-1  | Task-type edit: group WATER → GENERAL / CHEMICAL refused 422 `3.10.5-water-facts`: the text under «Qrup»      | openapi:35218; text Q652 (no P:line)      | built  | `TaskTypeFormDialog.tsx:141-145` (`setGroupError`, key `registry.catalog.tasks.form.waterFacts`); test A-1; live T GENERAL / CHEMICAL            |
+| FX5a-2  | The dialog stays open, nothing saved, the busy button comes back                                              | openapi:35218 «refused»                   | built  | `TaskTypeFormDialog.tsx:131-154` (`handleError` returns, no close); test A-1; live «dialogs: 1», «save enabled: true»                            |
+| FX5a-3  | Changing the group again clears the error (as the other field errors)                                         | app pattern `TaskTypeFormDialog.tsx:327`  | built  | `TaskTypeFormDialog.tsx:327` (`setGroupError(undefined)` on change); test A-1 (A-3 part); live T A-3                                             |
+| FX5a-4  | Moving into WATER stays free                                                                                  | openapi:35218 «moving into WATER is free» | built  | no front check (grep); mock checks only out of WATER (`taskTypes.ts:576`); test A-5                                                              |
+| FX5a-5  | Mock: PATCH refuses WATER → other while a COMPLETED / PARTIAL line of the type has water hours (DoD 5)        | openapi:35218                             | built  | `src/mocks/handlers/taskTypes.ts:96-101` (`hasWaterFacts`), `:574-578` (after `3.10.5-unit`), field `workGroup`; tests A-1 / A-2, A-4 / A-6, A-7 |
+| FX5a-6  | Seed / test reach: a WATER type with a completed line carrying `waterHoursMilli`                              | DoD 5                                     | built  | the seed's WATER types are base rows (`3.10.5-system` first); the test and the live run add a user type and push one line (`typeWithLine`)       |
+| FX5a-7  | «Yeni istifadəçi» create refused 429 `3.2.5-mail-limit`: its own text, nothing created, the dialog stays open | openapi:24389; text Q653                  | built  | `UserFormDialog.tsx:94-95` (`handleError`, error toast); test A-9; live U A-9                                                                    |
+| FX5a-8  | «Reset linki göndər» refused 429 `3.2.5-mail-limit`: its own text                                             | openapi:25501; text Q653                  | built  | `UserFormDialog.tsx:313-314` (`actionErrorKey`); test A-10; live U A-10, U A-13                                                                  |
+| FX5a-9  | «Dəvəti yenidən göndər» refused 429 `3.2.5-mail-limit`: its own text                                          | openapi:25612; text Q653                  | built  | `UserFormDialog.tsx:313-314`; test A-11; live U A-11                                                                                             |
+| FX5a-10 | Reset inside its link interval 429 `3.2.4-link-interval`: keeps the generic 429 text                          | openapi:25501                             | built  | `src/shared/api/errorMessage.ts:12`; test A-12 (answer stubbed: the mock has no reset interval, see Build result)                                |
+| FX5a-11 | Resend inside the interval 429 (mock rule `3.2.4-9`): keeps the generic 429 text                              | openapi:25612                             | built  | `UserFormDialog.tsx:313-322`; `src/mocks/handlers/users.ts:480`; `contractBW8d4` D4-17                                                           |
+| FX5a-12 | Mock: an organisation mail counter, 100 per rolling 24 h over create / resend / reset (DoD 5)                 | openapi:24389, :25501, :25612             | built  | `src/mocks/db.ts` `ownerMails`; `src/mocks/handlers/users.ts:26-46` (`mailRefused`), `:366`, `:469`, `:482`; tests A-9, A-13, rolling window     |
+| FX5a-13 | 403 for a Sahib whose scope covers some farms only (scope of every farm, or a farm past its own)              | openapi:24389 (audit F-04)                | n-a    | today's scope rules decide; the generic 403 text (`errorMessage.ts:7`); not verified live                                                        |
+| FX5a-14 | i18n: the two new texts in `az.json` and `en.json`, `npm run i18n:check`                                      | CLAUDE.md non-negotiable                  | built  | `az.json:473`, `:1174`, `en.json` same keys; `npm run i18n:check` «en: ok (4742 keys, parity with az)»                                           |
 
 ## Behaviour table
 
@@ -84,3 +84,23 @@ Element rows: 14.
 - Whether the real backend checks water-facts before or after the unit rule when both break (A-7).
 - The 403 of a partial-scope Sahib on create (FX5a-13): read from openapi only.
 - Whether the backend counts a refused create (A-9) toward the 100 (openapi: «nothing written»).
+
+## Build result
+
+Built 2026-12-02 (slice FX5a). Rows: 13 built, 1 n-a (FX5a-13). Owner Q652 a, Q653 a built on their «Default».
+
+- Tests: `src/test/fx5aErrorMappings.test.tsx`, 14 tests. Seen red first: 8 of 14 (A-1, A-1 / A-2 mock, A-8, A-9, A-13,
+  rolling window, A-10, A-11); the 6 green from the start are rows already built (A-4 / A-6, A-5, A-7, A-12, A-14,
+  A-15). After the code 14 / 14 green. The 17 test files that read the changed code (task types, users) 358 / 358 green.
+- Live run `scripts/parity/fx5/fx5a-app.mjs` at 1280 and 390, outputs `scripts/parity/fx5/out/fx5a-app-1280.txt`,
+  `fx5a-app-390.txt`, `fx5a-app-1280-T.txt` (the task step again after the create toast is gone). Every refusal is the
+  page mock's own answer (`/v1>=400` lines: 422 `3.10.5-water-facts`, 429 `3.2.5-mail-limit`); the type's completed
+  water line and the mail count are set through the page's own mock modules. Double click on «Yadda saxla» and «Əlavə
+  et»: one request each. The group error sits inside the dialog at 390 (error 44..346 in dialog 20..370); no page
+  overflow.
+- Mock order (assumption, A-7): the unit rule answers before the water rule when both break; the mail cap is the last
+  check before the write (a refused create counts no mail; only a sent mail counts). The real backend's order is not
+  verified (see «Not verified»).
+- Left as it was: the mock's resend interval answers rule `3.2.4-9` (FX5a-11), the contract's reset interval
+  `3.2.4-link-interval` is not in the mock (FX5a-10 shows the generic 429 text either way; test A-12 stubs the answer).
+- No new AN / BR: both rules are in the contract.
