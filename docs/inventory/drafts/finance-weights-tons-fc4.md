@@ -16,7 +16,7 @@ P:12428 (lot card «İstehsal» detail), P:12445 (close dialog remainder), Shipm
 use `Math.round(q)` kq»). Every call site of `qtyKgStr` (18) listed on 2026-11-19 by grep.
 Maps: `wiki/prototype/Finance Lots Logic.md` §1 (`qtyKgStr`), §2, §3; `Finance Lots Dialogs Logic.md` (sum);
 `Finance Shipments Logic.md` §1 (`:30`), §2 (`:80`), §4 (chips `:228`); `Finance Expense Drawer Logic.md` (`:78`, `:87`).
-Gate: docs/inventory/gates/finance-fc.md
+Gate: docs/inventory/gates/bg6-finance.md
 API: none new (weights come as grams, the format is the frontend's, `src/shared/lib/format.ts:81-83`).
 
 Draft convention as `finance-date-fix-fc1.md`; here every changed cell is `built` after the slice, so the draft rows are
@@ -101,22 +101,22 @@ up to two kq decimals (`qtyKgStr` P:8212), the default stays whole kq. The lot a
 `formatKgExact` (three decimals) leaves the lot screens and stays in the Gəlir drawer stock line and lot block.
 Mock seed: LT-002 Golden 1 500 kq (was 500 kq, `src/mocks/finance.ts`), so a lot reaches tons (Definition of done 5).
 
-| id   | final | note                                                                                                                       |
-| ---- | ----- | -------------------------------------------------------------------------------------------------------------------------- |
-| W-1  | built | `StorageLotsView.tsx` İlkin: LT-002 «1,5 t», LT-001 «300 kq»                                                               |
-| W-2  | built | Qalıq: LT-002 «1,5 t»; a 2,5 kq sale leaves LT-001 «297,5 kq» (G-18, now on LT-001)                                        |
-| W-3  | built | `StorageLotDialog.tsx` «satılıb 0 kq / 1,5 t»                                                                              |
-| W-4  | built | «QALIQ» value «1,5 t»                                                                                                      |
-| W-5  | built | sort table stays «1 500 kq» (grouped, app rule)                                                                            |
-| W-6  | built | «İstehsal — Golden» detail «1 500 kq × 0,4064 ₼/kq — canlı sort-maya» stays kq (`costLineRow` keeps `formatKg`)            |
-| W-7  | built | close remainder stays kq (unchanged code)                                                                                  |
-| W-8  | built | `StorageLotForm.tsx` «Cəmi»: 2,5 → «2,5 kq», 999,994 → «999,99 kq», 1000 → «1 t», 1234,567 → «1,23 t», 999999 → «1 000 t»  |
-| W-9  | built | «sərbəst …» stays kq (unchanged code)                                                                                      |
-| W-10 | built | `ShipmentsView.tsx` «Çəki»: GS-002 «2 t», GS-001 «1,2 t», GS-004 «300 kq»                                                  |
-| W-11 | built | load card rows «2 000 kq × …» stay kq                                                                                      |
-| W-12 | built | chips `ShipmentLinks.tsx` «GS-002 · 25.09.2026 · Aaf Meyvə MMC · 2 t», `LotLinks.tsx` «LT-002 · 05.10.2026 · Alma · 1,5 t» |
-| W-13 | built | unit tests B-1 .. B-9 on `formatWeight(…, { exactKg: true })`                                                              |
-| W-14 | built | readers: every other `formatWeight` caller passes no option (grep below); unit test of the default                         |
+| id   | final | note                                                                                                                                                         |
+| ---- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| W-1  | built | `StorageLotsView.tsx` İlkin: LT-002 «1,5 t», LT-001 «300 kq»                                                                                                 |
+| W-2  | built | Qalıq: LT-002 «1,5 t»; a 2,5 kq sale leaves LT-001 «297,5 kq» (G-18, now on LT-001)                                                                          |
+| W-3  | built | `StorageLotDialog.tsx` «satılıb 0 kq / 1,5 t»                                                                                                                |
+| W-4  | built | «QALIQ» value «1,5 t»                                                                                                                                        |
+| W-5  | built | sort table stays «1 500 kq» (grouped, app rule)                                                                                                              |
+| W-6  | built | «İstehsal — Golden» detail «1 500 kq × 0,2845 ₼/kq — canlı sort-maya» (0,4064 before seed 78e37adc; gate BG6 G-15) stays kq (`costLineRow` keeps `formatKg`) |
+| W-7  | built | close remainder stays kq (unchanged code)                                                                                                                    |
+| W-8  | built | `StorageLotForm.tsx` «Cəmi»: 2,5 → «2,5 kq», 999,994 → «999,99 kq», 1000 → «1 t», 1234,567 → «1,23 t», 999999 → «1 000 t»                                    |
+| W-9  | built | «sərbəst …» stays kq (unchanged code)                                                                                                                        |
+| W-10 | built | `ShipmentsView.tsx` «Çəki»: GS-002 «2 t», GS-001 «1,2 t», GS-004 «300 kq»                                                                                    |
+| W-11 | built | load card rows «2 000 kq × …» stay kq                                                                                                                        |
+| W-12 | built | chips `ShipmentLinks.tsx` «GS-002 · 25.09.2026 · Aaf Meyvə MMC · 2 t», `LotLinks.tsx` «LT-002 · 05.10.2026 · Alma · 1,5 t»                                   |
+| W-13 | built | unit tests B-1 .. B-9 on `formatWeight(…, { exactKg: true })`                                                                                                |
+| W-14 | built | readers: every other `formatWeight` caller passes no option (grep below); unit test of the default                                                           |
 
 Readers checked (grep of `formatWeight(` on 2026-11-19): `src/features/field-work/fact.ts:7`, `:38`;
 `IncomeDrawer.tsx:406-407`; `MovementDialog.tsx:18`; `NisyeDetailDialog.tsx:87`, `:102`; `PartyBalanceDialog.tsx:106`;

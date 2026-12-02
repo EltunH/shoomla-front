@@ -3656,8 +3656,8 @@ Mənbə: `docs/backend/REQUESTS-2026-12.md`, `docs/backend/main-2026-11/`. Sahib
 
 ### Q605 - Ziyan jurnalında anbar silinməsi, sahə materialı və tara sətirlərinin «×» düyməsi
 
-- Kontekst: prototipdə «×» əl qeydindən başqa anbardan yararsıza köçürülən material sətrində də var idi (P:13715:
-  «Silmək stoku GERİ QAYTARMIR»); köhnə mock tara itkisi / tara sayım əskiyi və sahə materialı sətirlərini də silirdi.
+- Kontekst: prototipdə «×» əl qeydindən başqa anbardan yararsıza köçürülən material sətrində də var idi (P:13885:
+  «Silmək stoku GERİ QAYTARMIR»; gate BG6 G-41 düzəlişi, əvvəl P:13715 yazılmışdı); köhnə mock tara itkisi / tara sayım əskiyi və sahə materialı sətirlərini də silirdi.
   Backend-də yalnız əl qeydi ləğv olunur (`POST /v1/finance/damage-entries/{id}/cancel {farmId, reason}`); anbar
   silinməsi «redaktə və ya silinmir — səhv sayımla düzəlir» (openapi `POST /v1/stock-disposals`), ağac itkisi Əkmələrdə,
   tara sətri tara hərəkətinin ləğvi ilə gedir. BW8j8 «×»-u yalnız əl qeydində saxlayıb (qaralama J8-13), ləğv səbəb

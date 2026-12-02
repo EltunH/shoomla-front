@@ -16,7 +16,7 @@ Prototype: P:274-276, P:17127-17129 (header button, initial type), P:5732-5737 (
 `_exRows0` fin / maya / mayaiz / audit, `_exNames`, `exHint`, `exDownload`). Re-read 2026-11-19.
 Maps: `wiki/prototype/Finance Tabs Logic.md` §3 «Finance CSV»; `Finance Maya Explain Logic.md` §6; `Field Work Journal
 Logic.md` §7 (drawer).
-Gate: docs/inventory/gates/finance-fc.md
+Gate: docs/inventory/gates/bg6-finance.md
 API: AN-115 (`docs/API_NEEDS.md:128`), AN-174 (`:187`).
 
 Draft convention as `finance-date-fix-fc1.md`.
@@ -72,24 +72,24 @@ App today (`out/fc-app-today-1280.txt`): initial `fin` on Gəlir / Məsrəf, `ma
 
 ## Behaviour table (tests red first)
 
-| row  | input / action                                             | prototype result                                            | P:line             |
-| ---- | ---------------------------------------------------------- | ----------------------------------------------------------- | ------------------ |
-| B-1  | «İxrac» on Gəlir / Kassa / Lotlar                          | `fin` preselected, hint with the farm and count             | P:17129, X-1       |
-| B-2  | «İxrac» on Maya                                            | `maya` preselected                                          | P:17129, X-1       |
-| B-3  | switch to `mayaiz`                                         | hint 134 sətir                                              | P:14279, X-2       |
-| B-4  | «İxrac et» `fin`                                           | file 168 rows, toast, drawer closed                         | P:14280-14284, X-3 |
-| B-5  | «İxrac et» `maya` / `mayaiz`                               | files 6 / 134 rows                                          | X-3                |
-| B-6  | `audit`                                                    | app: need text AN-174, button disabled                      | E-12               |
-| B-7  | «Bütün bağlar» `fin`                                       | «bütün bağlar · 284 sətir», Bağ per row                     | X-4                |
-| B-8  | «Bütün bağlar» `maya` / `mayaiz`                           | merged rows, no Bağ                                         | X-4 (Q374)         |
-| B-9  | Mühasib                                                    | all types, file                                             | X-5                |
-| B-10 | Baxış                                                      | prototype: file + refusal toast; app: file + «CSV yükləndi» | X-5, E-11          |
-| B-11 | Operator / Aqronom                                         | no money types (no Maliyyə)                                 | P:14231, X-5       |
-| B-12 | a farm with no finance rows (Test Bağı, `yeni@`)           | «· 0 sətir»; file with the head only                        | P:14279 (n-a live) |
-| B-13 | failed count / file                                        | app: ErrorState / error toast, drawer stays                 | E-14               |
-| B-14 | double click «İxrac et»                                    | app: one file                                               | E-15               |
-| B-15 | Escape / outside click                                     | drawer stays (Escape measured; outside click: check)        | X-1                |
-| B-16 | a value starting with «=», «+», «-», «@» (a party or note) | app: leading «'» (AN-195, Q169 a)                           | `exports.ts:95`    |
+| row  | input / action                                             | prototype result                                                                                                     | P:line             |
+| ---- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| B-1  | «İxrac» on Gəlir / Kassa / Lotlar                          | `fin` preselected, hint with the farm and count                                                                      | P:17129, X-1       |
+| B-2  | «İxrac» on Maya                                            | `maya` preselected                                                                                                   | P:17129, X-1       |
+| B-3  | switch to `mayaiz`                                         | hint 134 sətir                                                                                                       | P:14279, X-2       |
+| B-4  | «İxrac et» `fin`                                           | file 168 rows, toast, drawer closed                                                                                  | P:14280-14284, X-3 |
+| B-5  | «İxrac et» `maya` / `mayaiz`                               | files 6 / 134 rows                                                                                                   | X-3                |
+| B-6  | `audit`                                                    | app: need text AN-174, button disabled                                                                               | E-12               |
+| B-7  | «Bütün bağlar» `fin`                                       | «bütün bağlar · 284 sətir», Bağ per row                                                                              | X-4                |
+| B-8  | «Bütün bağlar» `maya` / `mayaiz`                           | merged rows, no Bağ                                                                                                  | X-4 (Q374)         |
+| B-9  | Mühasib                                                    | all types, file                                                                                                      | X-5                |
+| B-10 | Baxış                                                      | prototype: file + refusal toast; app: file + «CSV yükləndi»                                                          | X-5, E-11          |
+| B-11 | Operator / Aqronom                                         | no money types (no Maliyyə)                                                                                          | P:14231, X-5       |
+| B-12 | a farm with no finance rows (Test Bağı, `yeni@`)           | «· 0 sətir»; file with the head only                                                                                 | P:14279 (n-a live) |
+| B-13 | failed count / file                                        | count: «— sətir», the file still goes (Q606 a, BW8j9 D-j1); file: error toast, drawer stays                          | E-14, Q606 a       |
+| B-14 | double click «İxrac et»                                    | app: one file                                                                                                        | E-15               |
+| B-15 | Escape / outside click                                     | Escape: drawer stays (both sides); outside click: the app closes it (app rule OQ-18 / OQ-24; the prototype keeps it) | X-1, OQ-18, OQ-24  |
+| B-16 | a value starting with «=», «+», «-», «@» (a party or note) | app: leading «'» (AN-195, Q169 a)                                                                                    | `exports.ts:95`    |
 
 ## Mock seed needs
 

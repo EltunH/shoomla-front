@@ -117,7 +117,8 @@ null` (re-seen red with the old condition put back). Green from the start (guard
 B-9, B-15, B-16.
 
 Live (`node scripts/parity/s3-fc/fc5-app.mjs {1280|390|960|959}`, `scripts/parity/s3-fc/out/fc5-app-*.txt`): margin
-«1 665,39 ₼» rgb(240,253,244) / rgb(21,128,61), after the loss sale «−36 228,61 ₼» rgb(254,242,242) / rgb(220,38,38);
+«1 665,39 ₼» rgb(240,253,244) / rgb(21,128,61), after the loss sale «−36 228,61 ₼» rgb(254,242,242) / rgb(220,38,38)
+(after seed 78e37adc the gate BG6 measured «1 976,54 ₼» and «−26 193,96 ₼», G-16);
 info and early texts as above, past month no box; line detail 880 × 483 (1280, 960), 520 × 478 (959), 350 × 551 (390);
 Ziyan header «İxrac», «Yeni»; note on PRODUCE / OTHER only; Baxış no «Yeni»; status lists unchanged.
 
