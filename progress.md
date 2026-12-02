@@ -53,6 +53,18 @@
 
 ## RESUME HERE (next session)
 
+**Session 2026-12-02 (10).** Wiki ingest `b90a9e8` (BG3 closed by round 2 pass, no closeout file). AU5 built
+`f4b5101` + `8641465` (bundle 709.1 / 710 KB), e2e 42/42, gate round 1 `f2f00b2` (19 min): G-1 bug — built on Q433 a,
+the owner file has Q433 Tövsiyəm / Default c with a blank answer, so c (always every farm in scope); G-2 risk BR-89
+incomplete; 8 nits. AU5 fix agent running. Lesson (second time after BG5 G-1 / Q398): builders must read the owner's
+answer file `docs/questions/open-2026-11-23.md` for every Q they build, not only MORNING_QUESTIONS.md. BX4 steps 1-2
+`d56cc5c` (docs/backend/FINAL-2026-12.md, 4264 lines, 120 items; coverage script 156 / 156 pending routes / keys;
+the commit also swept in the AU5 draft via lint-staged — harmless). BX4 open points that are APP gaps, to fix after
+BX4: tara receipt POST sends no `clientUuid` (BR-51); complete-preview `piece.rate` parsed as integer qəpik; BR-42
+5 vs 3 characters; field-work previews send half-filled bodies; BR-10b `baseRole: VIEWER`; no CSRF token (BR-02).
+BX4 step 3 (fresh backend-developer read, skips BR-89) running. NEXT: AU5 round 2 + closeout; BR-89 resync into
+FINAL; BX4 step 4 fixes; push; wiki; give the owner the one file.
+
 **Session 2026-12-02 (9). PHASE BG CLOSED.** Closeout agent C56: BG6 G-43 + G-44 + BG5 G-35 mock scope `eaf344a`,
 G-47 / G-49 / G-50 `4f59960`, G-36 `81cee62`, docs + Q617 (PHI reason without preview; Q600 a decides: default a,
 Tövsiyəm b) `f4d7e3c`, closeouts BG5 + BG6 `134f325` (both `Result: closed`). Left: BG6 G-45 shared banner style
