@@ -245,10 +245,16 @@ export const TARA_KINDS = [
 ] as const;
 export type TaraKind = (typeof TARA_KINDS)[number];
 
-/** The journal's kinds: the form's kinds and the type's opening stock (the backend's OPENING, «İlkin qalıq»). */
-export const JOURNAL_KINDS = [...TARA_KINDS, 'ilkin'] as const;
-export type JournalKind = (typeof JOURNAL_KINDS)[number];
-/** The backend kind of each journal kind (D-h6); «qaldı» has none yet: `LEFT` is the pending kind of BR-51. */
+/**
+ * The journal's kinds: the form's 8 kinds (P:3111-3113). The type's opening stock (the backend's OPENING) is a count
+ * receipt, as the prototype writes it (P:11732 `kind:'sayim', ilkin:1`; gate BG5 G-24): its chip and filter are «Sayım».
+ */
+export const JOURNAL_KINDS = TARA_KINDS;
+export type JournalKind = TaraKind;
+/**
+ * The backend kind of each journal kind (D-h6); «qaldı» has none yet: `LEFT` is the pending kind of BR-51. The «Sayım»
+ * filter sends COUNT and lists the opening stock too (pending BR-86).
+ */
 const WIRE_KIND = {
   alis: 'PURCHASE',
   satis: 'SALE',
@@ -258,12 +264,12 @@ const WIRE_KIND = {
   itki: 'LOSS',
   kocur: 'TRANSFER',
   sayim: 'COUNT',
-  ilkin: 'OPENING',
 } as const satisfies Record<JournalKind, ApiSchemas['TaraMoveKind'] | 'LEFT'>;
-type WireKind = (typeof WIRE_KIND)[JournalKind];
-const KIND_OF_WIRE = Object.fromEntries(
-  Object.entries(WIRE_KIND).map(([kind, wire]) => [wire, kind]),
-) as Record<WireKind, JournalKind>;
+type WireKind = (typeof WIRE_KIND)[JournalKind] | 'OPENING';
+const KIND_OF_WIRE = {
+  ...Object.fromEntries(Object.entries(WIRE_KIND).map(([kind, wire]) => [wire, kind])),
+  OPENING: 'sayim',
+} as Record<WireKind, JournalKind>;
 
 /** openapi `TaraMoveResponseDTO` (BW8h5): every key, so a renamed or dropped backend key fails the typecheck. */
 const moveDtoShape = {
@@ -317,6 +323,12 @@ const moveRowSchema = z.object({
 export type TaraMoveRow = z.infer<typeof moveRowSchema>;
 /** The journal kind of a row (its chip and the form's kind keys). */
 export const journalKindOf = (row: TaraMoveRow) => KIND_OF_WIRE[row.kind];
+/**
+ * The counted figure of a count row; an opening stock counts its own quantity (the type starts at nothing: P:11732
+ * `total: init`, «5 (+5)»), unless the backend sends `countedMilli` (pending BR-86). null reads «—».
+ */
+export const countedOf = (row: TaraMoveRow) =>
+  row.countedMilli ?? (row.kind === 'OPENING' ? row.quantityMilli : null);
 
 /**
  * `GET /v1/tara/receipts/{id}` (pending BR-55): «Tara qəbzi — {docNo}» (P:11590-11609), by the move id: the row plus

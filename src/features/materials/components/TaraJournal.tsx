@@ -10,6 +10,7 @@ import { cn } from '@/shared/lib/cn';
 import { formatDate, formatDateTime, formatMoney } from '@/shared/lib/format';
 import { Button, ErrorState, ListSkeleton, Modal } from '@/shared/ui';
 import {
+  countedOf,
   JOURNAL_KINDS,
   JOURNAL_PAGE,
   journalKindOf,
@@ -23,7 +24,7 @@ import {
 import { taraQty, taraRaw } from '../format';
 import { useStockViewStore } from '../store/useStockViewStore';
 
-/** Kind chip colours (`_tkCol`, P:11485); the opening stock as a count. */
+/** Kind chip colours (`_tkCol`, P:11485); the opening stock is a count. */
 const KIND_TONE: Record<JournalKind, string> = {
   alis: 'text-info',
   gonder: 'text-warning',
@@ -33,7 +34,6 @@ const KIND_TONE: Record<JournalKind, string> = {
   itki: 'text-danger',
   kocur: 'text-info',
   sayim: 'text-ink-3',
-  ilkin: 'text-ink-3',
 };
 const FIELD = 'rounded-lg border border-border bg-surface text-label text-ink-2';
 
@@ -91,11 +91,13 @@ function useRowTexts(farmId: string | null, rows: TaraMoveRow[]) {
 }
 
 /** «{total} ({+delta / delta})» for a count, else «{qty} {unit}» (P:11587). */
-const qtyText = (row: TaraMoveRow, unit: string) =>
-  journalKindOf(row) === 'sayim'
+const qtyText = (row: TaraMoveRow, unit: string) => {
+  const counted = countedOf(row);
+  return journalKindOf(row) === 'sayim'
     ? // No counted figure reads «—» (P:11587, gate B11c G-13).
-      `${row.countedMilli === null ? '—' : taraRaw(row.countedMilli)} (${signedRaw(row.quantityMilli)})`
+      `${counted === null ? '—' : taraRaw(counted)} (${signedRaw(row.quantityMilli)})`
     : taraQty(row.quantityMilli, unit);
+};
 
 /**
  * «Tara qəbzi — {docNo}» (P:6427-6447, Modals map §3): the pending detail by the move id (BR-55); its 404 shows the row
@@ -133,9 +135,9 @@ function ReceiptDialog({
             ? ([
                 [
                   t('materials.tara.receipt.counted'),
-                  data.countedMilli === null
+                  countedOf(data) === null
                     ? `— ${text.unit}`
-                    : taraQty(data.countedMilli, text.unit),
+                    : taraQty(countedOf(data) ?? 0, text.unit),
                 ],
                 [t('materials.tara.receipt.difference'), signed(data.quantityMilli, text.unit)],
               ] as [string, string][])

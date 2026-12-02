@@ -373,15 +373,32 @@ describe('H5-9 .. H5-17: «Qəbz jurnalı»', () => {
     expect(old).toHaveLength(0);
   });
 
-  test('H5-9: the number shown is docNo (not the id); OPENING reads «İlkin qalıq»', async () => {
+  // Gate BG5 G-24: the prototype's opening stock is a count receipt «Sayım · {type} · 5 (+5)» (P:11732, P:11587).
+  test('H5-9 (G-24): the number shown is docNo; OPENING reads as a count «Sayım», «10 (+10)», its detail fakt / fərq', async () => {
     stubMoves([
-      move({ kind: 'OPENING', partyId: null, quantityMilli: 10_000, docNo: 'TA-901' }),
+      move({
+        id: '0b0e2c7e-0000-4000-8000-000000000002',
+        kind: 'OPENING',
+        partyId: null,
+        quantityMilli: 10_000,
+        docNo: 'TA-901',
+      }),
       move({}),
     ]);
-    await openTara();
+    const { user } = await openTara();
     expect(await docNos()).toEqual(['TA-901', 'TA-900']);
-    expect(cells(await rowOf('TA-901'))[2]).toBe('İlkin qalıq');
+    expect(cells(await rowOf('TA-901')).slice(2, 5)).toEqual([
+      'Sayım',
+      'Plastik yeşik',
+      '10 (+10)',
+    ]);
     expect(cells(await rowOf('TA-900'))[2]).toBe('Göndərmə');
+    await user.click(await rowOf('TA-901'));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Tara qəbzi — TA-901' }));
+    const items = (await dialog.findAllByRole('listitem')).map((item) => plain(item.textContent));
+    expect(items).toContain('Qəbz növüSayım');
+    expect(items).toContain('Sayım — fakt10 əd');
+    expect(items).toContain('Sayım — fərq+10 əd');
   });
 
   test('H5-9: the mock answers TaraMoveResponseDTO rows; money keys only for a money role', async () => {
@@ -447,14 +464,52 @@ describe('H5-9 .. H5-17: «Qəbz jurnalı»', () => {
       expect(queryOf(url)).toEqual({ farmId: 'f1', page: '1', limit: '30' });
   });
 
-  test('H5-10: «İlkin qalıq» in the kind filter sends kind=OPENING', async () => {
+  // Gate BG5 G-24: 8 kinds (P:3111-3113); «Sayım» sends kind=COUNT and lists the opening stock too (P:11586; pending
+  // BR-86: the backend's COUNT filter takes OPENING).
+  test('H5-10 (G-24): the kind filter has the 8 kinds; «Sayım» sends kind=COUNT and lists an opening receipt', async () => {
+    db.taraMoves = [
+      ...db.taraMoves,
+      {
+        id: 'TA-950',
+        kind: 'sayim' as const,
+        opening: true,
+        typeId: 'tt-f1-box',
+        qtyMilli: 5000,
+        totalMilli: 5000,
+        date: '2026-11-25',
+        from: 'f:f1',
+        to: null,
+        depozit: null,
+        note: 'İlkin qalıq',
+        who: 'Elçin Şəfa',
+        createdAt: '2026-11-25T08:00:00.000Z',
+      },
+    ];
     const reads = recordRequests('GET', /\/v1\/tara-moves$/);
     const { user } = await openTara();
     const box = await journal();
     await journalRows();
-    await user.selectOptions(box.getByRole('combobox', { name: 'Növ — hamısı' }), 'ilkin');
-    expect(await box.findByText('Filtrə uyğun qəbz tapılmadı.')).toBeVisible();
-    expect(reads.map((url) => queryOf(url).kind)).toContain('OPENING');
+    const kinds = box.getByRole('combobox', { name: 'Növ — hamısı' });
+    expect(
+      within(kinds)
+        .getAllByRole('option')
+        .map((option) => option.textContent),
+    ).toEqual([
+      'Növ — hamısı',
+      'Alış',
+      'Satışla çıxış',
+      'Göndərmə',
+      'Qayıtma',
+      'Onlarda qaldı',
+      'İtki',
+      'Köçürmə',
+      'Sayım',
+    ]);
+    await user.selectOptions(kinds, 'sayim');
+    await waitFor(async () => expect(await docNos()).toContain('TA-950'));
+    expect(await docNos()).toContain('TA-011');
+    expect(reads.map((url) => queryOf(url).kind)).toContain('COUNT');
+    expect(reads.map((url) => queryOf(url).kind)).not.toContain('OPENING');
   });
 
   test('H5-11: «Daha çox göstər» twice → page=2 then page=3, appended; limit stays 30', async () => {

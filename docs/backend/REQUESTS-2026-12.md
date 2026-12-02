@@ -652,6 +652,18 @@ description, quantityMilli, unit?, value?, reason}` (FIFO from the field records
 - **Request:** each answered line carries `materialId` and the catalogue `materialName` it matched (dry run and save).
 - **Done when:** a line typed «topaz 100 ec» answers `materialName: "Topaz 100 EC"` with its id.
 
+#### BR-86 — Tara journal: the opening stock is a count
+
+- **Why:** the prototype writes a new type's opening stock as a count receipt («Sayım · Yeni gate yeşiyi · 5 (+5)», P:11732
+  `kind:'sayim', ilkin:1`) and its «Sayım» kind filter lists it; the filter has 8 kinds (P:3111-3113, P:11586). Gate BG5
+  G-24: the app shows OPENING as «Sayım» since 2026-12-02.
+- **Now:** `GET /v1/tara-moves?kind=COUNT` leaves the OPENING rows out (`TaraMoveKind` has both; `kind` takes one), and
+  an OPENING row's `countedMilli` is not documented (the app shows its `quantityMilli` as the counted figure when null).
+- **Request:** `kind=COUNT` also lists OPENING rows (or `kind` accepts a list); an OPENING row carries
+  `countedMilli = quantityMilli` (the type starts at nothing).
+- **Done when:** a type created with `openingMilli: 5000`, then `GET /v1/tara-moves?farmId&kind=COUNT` lists its OPENING
+  row with `quantityMilli: 5000, countedMilli: 5000`.
+
 - **BR-51 Tara «onlarda qaldı».** A `TaraMoveKind` that books tara left with the party as income: party balance and income record in one transaction (Q455 item 10). The app's mock lists such a move in `GET /v1/tara-moves` with the pending kind `LEFT` (BW8h5).
 - **BR-53 Sale and tara in one document.** `CreateSaleRequestDTO` accepts tara lines (`taraLines`), written with the sale (Q453 b). Sent inside the sale since BW8j4 (`[{typeId, quantityMilli, returns}]`, owner Q564 b): a sale with tara is refused (422) until then.
 - **BR-57 Stock transfer between farms (R-34).** `POST /v1/stock-transfers` (requested by / handed over by, FIFO lines,
@@ -770,4 +782,5 @@ description, quantityMilli, unit?, value?, reason}` (FIFO from the field records
 | BR-81                                               | P2       |                                                                    |
 | BR-82                                               | P3       |                                                                    |
 | BR-85                                               | P2       |                                                                    |
+| BR-86                                               | P3       |                                                                    |
 | BR-01, BR-03, BR-31, BR-46c, BR-69, NEW-1 (confirm) | done     |                                                                    |

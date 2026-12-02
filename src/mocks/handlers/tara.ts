@@ -429,7 +429,8 @@ function moveRows(request: Request, farmIds: string[], money: boolean) {
           ? sides.some((farm) => farmIds.includes(farm))
           : receiptFarms(move).some((farm) => scope.includes(farm));
       })
-      .filter((move) => !kind || wireKind(move) === kind)
+      // Pending BR-86: «Sayım» (COUNT) lists the opening stock too, a count receipt in the prototype (P:11586, P:11732).
+      .filter((move) => !kind || wireKind(move) === kind || (kind === 'COUNT' && !!move.opening))
       .filter((move) => !typeId || move.typeId === typeId || move.typeIdTo === typeId)
       .filter((move) => (!from || move.date >= from) && (!to || move.date <= to))
       .filter((move) => {
