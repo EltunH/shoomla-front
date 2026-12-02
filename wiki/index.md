@@ -10,7 +10,18 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-12-02, stop point at owner request): group BF fully built, not pushed (16 local commits after
+**Latest (2026-12-02): group BF closed — gate `docs/inventory/gates/bf-group.md` round 1 `c2e87905` fail (4 bug / 6
+risk), round 2 0 bug / 2 risk (G-22, G-23 fixed `10242f6d`), closeout `c94b79fe` `Result: closed`; pushed
+`f10b4934..c94b79fe` (pre-push full suite 267 files / 4348 tests, e2e 42 / 42; the first push attempt hit the known
+load flake `contractBW8j6` J6-5, green alone).**
+New module page [[Alerts]] (`/alerts` + bell, 36 kinds, six Texnika kinds a fixed mock residual, Q17); materials
+catalogue import / export in [[Registry]]; party-less credit tara supplier in [[Finance]]. Open owner questions Q632 ..
+Q648 (defaults built, Q649 withdrawn) and Q641 .. Q645 in [[Open Questions]]; BR-90 .. BR-98, AN-326 .. AN-330.
+NEXT: build BF1x in group run order: bf1b Günəmuzd kateqoriyaları, bf1c Sortlar, bf1d
+Əməliyyatlar import / export (drafts `docs/inventory/drafts/bf1b..d-*.md`, questions `docs/questions/bf1x.md` on
+«Default»), tests red first, one group gate, one push, wiki ingest. Details in [[log]] and repo `progress.md`.
+
+**Earlier (2026-12-02, stop point at owner request): group BF fully built, not pushed (16 local commits after
 `f10b4934`, last `fc532303`).** BF2a..d alerts `/alerts` + bell (`49e98f81` .. `2dc3fda1`), BF1 materials catalogue
 import / export (`244ec01e`), BF3 Q631 a party-less credit tara purchase + supplier written once later (`1bd5b971`);
 app bundle limit raised to 727.6 KB in its own commits; BR-90 .. BR-98, AN-326 .. AN-330, new Q640 (default a).
@@ -315,6 +326,7 @@ Open owner questions: Q56 / OQ-35 (sort modal dates for a role that cannot write
 - [[Field Work]] - journal, plan, complete (materials, dose, piece pay, full size, machinery, water, gates), cancel, detail, attendance; done.
 - [[Irrigation]] - «Suvarma & Göllər»: Jurnal (logs, cancel), Qrafik (schedules, end / delete / repeat), Göllər (cards, form, archive / delete); built 2026-12-01 (IR1 .. IR3).
 - [[Finance]] - kassa, cashbook, payments, Məsrəf, Sərmayə, Gəlir, Maya, salary, period lock; Ziyan, Göndərmələr, Saxlama lotları (mocked); 17a-17q, 17r-1..17r-3b done, 17r-4 next.
+- [[Alerts]] - «Xəbərdarlıqlar» `/alerts` and the header bell: chips, period row, «Görüldü» per user, paging, 36 kinds worded from `GET /v1/alerts`; built 2026-12-02 (BF2a .. BF2d), gate closed.
 - [[Materials and Stock]] - stock states, batches, purchase, stocktake, price, transfer, tara; stock views, purchase drawer, roles, bulk price, stocktake, transfer, beh done; 16h next.
 
 ## Prototype logic maps

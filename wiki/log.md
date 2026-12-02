@@ -1789,3 +1789,22 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 ## [2026-12-02] ingest | AU5, BX4 and FF fixes
 - Module pages [[Auth and Shell]], [[Finance]], [[Materials and Stock]], [[Field Work]], [[Plantings and Seasons]],
   [[Orchards and Land]], [[Registry]]; [[Module Status]], [[API Needs]], [[Open Questions]], [[index]] «Resume here».
+
+## [2026-12-02] ingest | group BF (alerts, materials import, tara credit) gate closed
+- Built (group run order, `git log f10b4934..c94b79fe`): BF0 map [[Alerts Logic]] `2187153a`; inventories and Q632 ..
+  Q639 `d6aa9dd5`; BF2a .. BF2d alerts `/alerts` + bell `49e98f81`, `9549348b`, `27c99c09`, `2dc3fda1`; BF1 materials
+  catalogue import / export `244ec01e`; BF3 Q631 a party-less credit tara record takes its supplier once `1bd5b971`;
+  bundle raises in their own commits (`057a3ede` .. `114ddab1`, app 727.9 / 727.9 KB, mock 317.1 / 320 KB).
+- Gate `docs/inventory/gates/bf-group.md`: round 1 `c2e87905` (32 min, three worker-medium checkers) fail 4 bug / 6
+  risk / 11 nit, root cause the mock's fixed demo alert rows; fixes `64c8c2eb` (G-4), `85e9eee8` + `79385f95` (G-13,
+  G-9), `f16b1285` (G-5, Q646 .. Q648), `eb39c89c` (G-15 .. G-20). Round 2 (20 min, worker-deep) 0 bug / 2 risk:
+  G-22 (logout re-read the alerts with the ended session) and G-23 (archived kvartal alerts, vault 3.13 #15 / #22)
+  fixed in `10242f6d`; closeout `c94b79fe` `Result: closed`; Q649 withdrawn. Rule: any successful write marks the alerts
+  stale, except auth mutations (`queryClient.ts`). Six Texnika kinds stay a fixed mock residual (Q17, G-21).
+- Checks: closeout 29 files / 597 tests (alerts, lease, logout, query client) and BF fix suites 89 / 89 green; full
+  suite by hand before round 1 265 files / 4313, e2e 42 / 42 (repo `progress.md`). Push: `f10b4934..c94b79fe`
+  (pre-push full suite 267 / 4348, e2e 42 / 42; first attempt hit the known load flake `contractBW8j6` J6-5, green
+  alone).
+- BR-90 .. BR-98, AN-326 .. AN-330; open owner questions Q632 .. Q648 (defaults built), Q641 .. Q645 (BF1x).
+- Pages: new [[Alerts]]; [[Registry]], [[Finance]], [[Materials and Stock]], [[Module Status]], [[API Needs]],
+  [[Open Questions]], [[index]] «Resume here». Next: BF1x (bf1b worker categories, bf1c varieties, bf1d task types).

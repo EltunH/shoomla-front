@@ -59,7 +59,11 @@ dropped archived kvartals, against vault 3.13 #22) closed with fix + test `10242
 / 597 tests of alerts / lease / logout green); closeout `docs/inventory/gates/bf-group.closeout.md`; Q649 withdrawn
 (the vault decides). Gate wall time: round 1 32 min + round 2 20 min. Nits left listed: G-1 .. G-3, G-6 .. G-8,
 G-10 .. G-12, G-14, G-21, G-24 .. G-26 (inventory text: «live» claims, D-2, S-13 line, N3 a cite). Bundle app 727.9 /
-727.9 KB, mock 317.1 / 320. NEXT: push (pre-push = full verify + e2e), wiki ingest, then build bf1b..d.
+727.9 KB, mock 317.1 / 320. Pushed `f10b4934..c94b79fe` (pre-push 267 files / 4348 tests, e2e 42 / 42). Flake: the
+first push failed on `contractBW8j6` J6-5 («Xatırlatma: 45 gün» toast past its 5 s wait under the pre-push load, the
+same spot as 2026-12-01; green alone, green on the retry): watch it, the G-9 rule adds one alerts read per write. Wiki
+ingest: new `wiki/modules/Alerts.md`, Registry / Finance / Materials, Module Status, API Needs, Open Questions, log,
+index. NEXT: build BF1x (bf1b worker categories, bf1c varieties, bf1d task types import / export) in group run order.
 
 **BF gate round 1 done, fixes in progress (2026-12-02).** Round 1 `c2e87905` (16:39-17:10, 32 min, three
 worker-medium checkers): Overall fail, 4 bug / 6 risk / 11 nit / 3 q. Root cause: `src/mocks/alerts.ts` served fixed

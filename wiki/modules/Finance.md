@@ -670,3 +670,29 @@ Items FF-f and FF-g of `docs/backend/FINAL-2026-12.md` «Frontend fixes before h
   düzəldin.» (gate G-3, `VoidExpenseDialog.tsx:99-105`), not the generic toast.
 - Not built: FF-X-5, the Finance / Dashboard / Alerts amounts hidden without «Pul məbləğlərini görür» (Q611, default
   a; the app is built b; about 146 fields, 192 type errors in 37 files, own slice after the owner's answer).
+
+## Party-less credit tara purchase: supplier written later (BF3, group BF, 2026-12-02)
+
+Owner Q631 a (OD-e-1) and Q639 a. Inventory `docs/inventory/drafts/bf3-q631-tara-credit.md` (16 rows: 7 built, 6
+api-need, 1 deferred T-15, 2 n-a); gate `docs/inventory/gates/bf-group.md` section bf3 + closeout. Same feature from the
+tara side: [[Materials and Stock]].
+
+- `1bd5b971` (budget `715edf81`): a credit («Nisyə») tara purchase written without a supplier was shown «ödənilib»
+  (the mock FIFO counted it closed; the old «Built: c» of Q631 was wrong). Now its Sərmayə record is «veriləcək», party
+  «—», remaining = the amount, no «Ödə». The record detail («Ətraflı bax», `ExpenseDetailDialog.tsx`) has a block
+  «TƏCHİZATÇI YAZ» (button «Təchizatçını yaz»; Q639 a named it «Yadda saxla», gate nit G-7): a pick among the farm's
+  customers and suppliers, written once by `PATCH /v1/finance/events/{id}/party {farmId, updatedAt, partyId}` (BR-98,
+  AN-330; `partyFix` on the detail read). Sahib and Mühasib only, not under «Bütün bağlar»; an archived farm takes it as
+  a settlement write (decision 6a, Q647 a). After the write the record is an ordinary debt of that supplier (balance,
+  FIFO, «Ödə — {party}», alerts). Tests `bf3TaraCreditParty.test.tsx` (9 red first); live
+  `scripts/parity/bf/bf3-tara-credit-app.mjs` (Kassa «Verəcək — kənar» 10 425 → 10 434 ₼ after the pick).
+- Gate G-4 (`64c8c2eb`): the detail no longer says the party never changes while it takes one. With the block open the
+  date-fix note reads «Məbləğ və kateqoriya dəyişmir, tərəf yalnız yuxarıda bir dəfə yazılır …»; on an archived farm
+  «Bu qeyd redaktə olunmur (avto-yaranan tara qeydi) — yalnız təchizatçı yuxarıda bir dəfə yazılır.»; after the write
+  the old texts («Məbləğ, tərəf və kateqoriya dəyişmir …», P:16104) return.
+- Gate G-5 (`f16b1285`): the inventory had claimed the prototype Kassa does not show such a debt; live it lists a «—»
+  Təchizatçı row «son ödəniş 02.12.2026 · 9 ₼ · Ödə» (P:8325). Hence owner questions Q646 (the Kassa «son ödəniş» date
+  is really the last movement: default a «son hərəkət», built c), Q647 (archived farm: default a, built a), Q648
+  (show the party-less debt in «Verəcək — kənar»: default a = not shown, Tövsiyəm b, built a). See [[Open Questions]].
+- Nits left: G-6 (empty search shows no «nothing found»), G-7, G-8 (archived-farm notice does not list the supplier
+  write).

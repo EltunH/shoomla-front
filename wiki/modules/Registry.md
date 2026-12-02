@@ -298,8 +298,8 @@ The other registry tabs are built (groups RC / RS, then BW8b .. BW8d, see «Back
 Günəmuzd kateqoriyaları, Məhsullar, Sortlar, Əməliyyatlar, Materiallar, Vahidlər, İtki səbəbləri, Maliyyə
 kateqoriyaları, Sistem girişi & Rollar, Tənzimləmələr. Gate BG1a (2026-12-01, round 1,
 `docs/inventory/gates/bg1a-registry-catalogues.md`) checked the catalogue tabs live. Their prototype columns, forms and
-backend gaps are in `REGISTRY_SPEC.md` section 5. Not built: the materials catalogue «İmport» / «İxrac» (Q250 a, plan
-item «BG1a-follow» in `task_plan.md` Phase BG).
+backend gaps are in `REGISTRY_SPEC.md` section 5. The materials catalogue «İmport» / «İxrac» is built (BF1, see
+below); the day-labour categories, varieties and task types import / export are not built yet (BF1x, next).
 
 Source: `docs/API_NEEDS.md`, `MORNING_QUESTIONS.md`, `docs/design/REGISTRY_SPEC.md` section 5.
 
@@ -348,6 +348,30 @@ closed`).
   still print «−800 ₼ — veriləcək» (P:9862, P:4118).
 - FF-b-6 not changed: the party form phone rule (≤ 20, P:16421-16423) and the import's ≥ 5 digits (P:9492) both follow
   the prototype.
+
+## Materials catalogue import and export (BF1, group BF, 2026-12-02)
+
+Owner Q250 a (RC6 I-40, gate BG1a G-19). Inventory `docs/inventory/drafts/bf1-materials-import.md` (19 rows: 12 built,
+5 api-need, 1 deferred M-10 Q160 b, 1 n-a M-17 Q162 a); map [[Registry Import Logic]]; gate `docs/inventory/gates/bf-group.md`
+section bf1: `Result: pass` (nits G-1 .. G-3 on row texts only).
+
+- `244ec01e` (budget `680e12b5`): Reyestr › Materiallar header «İmport» / «İxrac» with the shared [[ImportModal]] on the
+  owner template `Ad;Vahid;Min qalıq;PHI (gün);Doza norması;Doza vahidi` (`sources/import-sablonlar/4-materiallar.csv`).
+  «İmport» only for a catalogue writer of one farm (Sahib, Menecer, teskilat@; not Mühasib, Baxış, Aqronom, «Bütün
+  bağlar», an archived farm: Q161 b, Q162 a); «İxrac» for every reader (Q131 b).
+- Rows: all or nothing (Q160 b), a name the farm holds is DƏYİŞİKSİZ and never filled (also a base row by its az label,
+  Q640 a); name 2 .. 120 (Q168 a; Q542 b «as the form»); «Vahid» an active unit by name or short, empty = piece, else
+  XƏTA (Q637 a); «Doza vahidi» ml/100L, g/100L, L/ha, kq/ha (empty with a dose = ml/100L); the header «PHI (gün)» is
+  recognised («phı» synonym, Q638 a, the prototype loses it).
+- Mock routes `POST /v1/imports/materials` (BR-96, `src/mocks/handlers/materialsCatalog.ts` `planMaterialImport`) and
+  `GET /v1/materials/catalog/export` (BR-97: `agri-reyestr-materials-{YYYY-MM-DD}.csv`, BOM, quoted, «;», CRLF, «Mənbə»
+  «baza» / «əlavə», «Status»; «Bütün bağlar» a name once); AN-9.
+- Tests `src/test/bf1MaterialsImport.test.tsx` (9 red first, +2 red-green later); live
+  `scripts/parity/bf/bf1-materials-import-app.mjs` 1280 / 390.
+
+Next, BF1x (Q250 a / Q233 b rest, not built): drafts `docs/inventory/drafts/bf1b-workers-categories-import.md` (23 rows,
+Günəmuzd kateqoriyaları), `bf1c-varieties-import.md` (22, Sortlar), `bf1d-operation-types-import.md` (22,
+Əməliyyatlar), `bdbe9fdf`; owner questions `docs/questions/bf1x.md` Q641 .. Q645 (defaults a, see [[Open Questions]]).
 
 ## Import and export (group IM, 2026-11-17)
 

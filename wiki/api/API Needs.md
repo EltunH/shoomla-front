@@ -34,7 +34,7 @@ Sources: repo `docs/API_NEEDS.md`; gap codes `G-n` from `docs/design/REGISTRY_SP
 |---|---|---|---|---|---|
 | AN-0 | `openapi.json` (OpenAPI 3.1) from the backend repo, plus a dev API URL | types must be generated, not hand-written; field names in `schemas.ts` are inferred from DB column docs | prompt 0.4 | Zod schemas per feature | open |
 | AN-1 | Refresh token in an httpOnly cookie (owner decision 2026-10-27): login and refresh return only `{ accessToken }` and set `Secure; HttpOnly; SameSite=Lax; Path=/v1/auth`; refresh rotates the cookie (reuse detection); logout clears it, is idempotent and is authorized by the cookie alone (no bearer, so it works with an expired access token); CORS with `Access-Control-Allow-Credentials: true` and an exact origin. Suggestion: refresh without a cookie answers 204 instead of 401, so the first visit logs no error | session must survive a reload without a readable token | 3.01 section 3.1.9, ADR 0004 | cookie emulated in `src/mocks/session.ts` | decided, backend change needed |
-| AN-6 | Unread alert count endpoint (or field on `/auth/me`) | bell badge in the top bar | prototype L16667 | grey «–» placeholder, «tezliklə» (Q17) | open |
+| AN-6 | Unread alert count endpoint (or field on `/auth/me`) | bell badge in the top bar | P:226-229, P:16879 (the repo cite «L16667» is stale, gate BF G-11) | answered by the contract (BF2a `49e98f81`, 2026-12-02): the bell reads `GET /v1/alerts/summary` `total` (openapi:31831) of the header farm, polled every 60 s; no longer a placeholder ([[Alerts]]) | open in the repo file (status not updated, gate BF nit G-11) |
 | AN-12 | Effective permissions for the current user (`GET /v1/roles` or on `/auth/me`) | hide write buttons by what the backend will allow instead of a copied matrix | G-17 | static matrix in `permissions.ts` | open |
 | AN-25 | Global search endpoint (parties, parcels, document numbers): `GET /v1/search?q=` (no `farmId`), at most 8 typed hits `{kind, id, farmId, farmName, …}`, every farm of the caller's scope (Q433 c), per-module role filter (Q432 a), folded match (Q434 a), finance `amount` only with the money toggle; `q` under 2 → 200 `[]`; full shape BR-89 | top-bar search «Axtarış: müştəri, kvartal, sənəd №» | prototype top bar, P:14327-14342 | built against the mock (AU5, 2026-12-02, `src/mocks/handlers/search.ts`); contract drift pending | open |
 
@@ -50,7 +50,7 @@ Consumers: [[Auth and Shell]] (AN-1, AN-6, AN-25), every module (AN-0, AN-12).
 | AN-5 | Organisation-wide party list: `GET /v1/parties` without `farmId` = every orchard of the user, rows labelled «Name · Orchard», search also on the orchard name | «Bütün bağlar» merged read-only list | G-10 | built on the mock (S3 RP3) | open |
 | AN-7 | `sort` parameter on list endpoints | column sorting across pages (client sort would only sort the loaded page) | G-11 | fixed name order | open |
 | AN-8 | Which columns `q` searches (name, phone, taxId, note, category, address?) | search placeholder promises "this list" | G-12 | mock searches all six | open |
-| AN-9 | Registry CSV export (file response) and import with dry run | import / export toolbar | G-14, G-15 | import mocked as AN-197 / AN-198 (IM1b), export as AN-199 (IM2) | open |
+| AN-9 | Registry CSV export (file response) and import with dry run | import / export toolbar | G-14, G-15 | import mocked as AN-197 / AN-198 (IM1b), export as AN-199 (IM2); Materiallar catalogue import / export mocked (BF1, BR-96, BR-97) | open |
 | AN-10 | Text limits: name 120, address / taxId / note unlimited (owner 19.10) vs backend 200 for every text | form `maxLength` and backend 422 disagree | G-18, G-19 | frontend uses name 120 | open |
 | AN-11 | Name uniqueness scope and normalisation: owner says unique per orchard across all party types with diacritics folded; backend is per (orchard, type) with only `İIı` folding | duplicate warning must match the backend's answer | G-1, G-2 | mock follows the owner rule | decided (owner rule), backend change needed |
 
@@ -277,8 +277,8 @@ Source: repo `docs/API_NEEDS.md` rows AN-78..AN-92, `docs/design/MATERIALS_SPEC.
 
 | Treatment | IDs |
 |---|---|
-| Built against a mocked endpoint or mocked field (works in the mock, needs the backend) | AN-1, AN-2, AN-8, AN-9, AN-11, AN-14, AN-15, AN-16, AN-21, AN-23, AN-24, AN-25, AN-45..AN-61, AN-127..AN-133 |
-| Shown as «tezliklə» ([[ComingSoon]]) | AN-6, AN-29, AN-30, AN-32, AN-36, AN-39, AN-44 |
+| Built against a mocked endpoint or mocked field (works in the mock, needs the backend) | AN-1, AN-2, AN-6 (contract route, since BF2a), AN-8, AN-9, AN-11, AN-14, AN-15, AN-16, AN-21, AN-23, AN-24, AN-25, AN-45..AN-61, AN-127..AN-133 |
+| Shown as «tezliklə» ([[ComingSoon]]) | AN-29, AN-30, AN-32, AN-36, AN-39, AN-44 |
 | Not shown / not built / generic fallback | AN-3, AN-4, AN-5, AN-17, AN-22, AN-26, AN-27, AN-28, AN-33, AN-34, AN-35, AN-38, AN-40, AN-42, AN-43 |
 | Frontend workaround (label, default, paging, server answer after submit) | AN-0, AN-7, AN-10, AN-12, AN-13, AN-18, AN-19, AN-20, AN-31, AN-37, AN-41 |
 
@@ -469,3 +469,32 @@ skipped, never filled).
   live lot remainder row was removed; a remainder row already cancelled with the × answers false.
 - No other AN row changed since the Phase BG ingest (`git diff b90a9e80..e935776b -- docs/API_NEEDS.md`: one line,
   AN-25).
+
+## 2026-12-02 group BF: alerts, materials import, party-less tara credit
+
+Repo rows `docs/API_NEEDS.md:19` (AN-6), `:22` (AN-9), `:335-338` (AN-326 .. AN-329), `:340` (AN-330); all `open`.
+Module pages [[Alerts]], [[Registry]], [[Finance]], [[Materials and Stock]].
+
+| ID | Need | Mocked as |
+|---|---|---|
+| AN-6 | Bell count | answered by `GET /v1/alerts/summary` `total`, polled 60 s (BF2a); repo status still `open`, prototype cite stale (gate BF nit G-11) |
+| AN-9 | Registry import / export | now also the Materiallar catalogue (BF1): mock `POST /v1/imports/materials`, `GET /v1/materials/catalog/export` |
+| AN-326 | Names on `AlertResponseDTO`: `partyName`, `userName`, `materialName` + `unitName`, `machineName`, `tankName`, `varietyName`, `productName` + `parcelPosition`, `taskName`, `names[]` | optional fields in `src/features/alerts/schemas.ts`; the mock joins them (`withNames`); absent = «—» |
+| AN-327 | Finance figures on alert rows: `balance` (A9), `count` + `names` (A10), `harvestedGram` / `soldGram` (A13), `ageDays` / `thresholdDays` / `productName` (shipments, lots), `ageDays` (tara), `leftGram` / `place` / `lotId` / `isPurchase` (lots) | optional fields, mock |
+| AN-328 | Field figures: `taskName`, `reason`, `doseLines[]`, `count` + `userId` on attendance_pending, `everyDays`; summary `belowNormRows` | optional fields, mock derives them; without `belowNormRows` the period row shows with «Sahə» |
+| AN-329 | Machinery figures: `dueDate` (inspection), `diffMilli`, `pctE1`, `tolPct`, `lossAmount` (null without money read), count `docNo`, `lphMilli` | optional fields, mock fixed rows (Texnika not built, Q17) |
+| AN-330 | A credit record without a party: OWED with `remaining` = amount, `partyFix` on `GET /v1/finance/events/{id}`, `PATCH /v1/finance/events/{id}/party {farmId, updatedAt, partyId}` (Q631 a, Q639 a) | mock `src/mocks/handlers/finance.ts` (BF3) |
+
+Backend requests filed in `docs/backend/w9/BACKEND_REQUESTS.md` (index rows `:1110-1118`):
+
+- BR-90 alerts «Görüldü» per user: `seenKey` per row, `seen` query on the list and summary, `PUT /v1/alerts/seen
+  {farmId, key, seen}` (Q632 a).
+- BR-91 no FINANCE alert and no money figure without money read, also in the summary counts (P:14656, Q611 a).
+- BR-92 `belowNormDays` absent = each farm's own `belowNormWindowDays` (Q635 a).
+- BR-93 `wage_payday_today` (P:14664). BR-94 `lot_open_long`, `lot_maya_incomplete`, `lot_ready_to_close`
+  (P:14716-14721). BR-95 `tara_out_long` (P:14739-14750).
+- BR-96 `POST /v1/imports/materials` (party import shape, all or nothing, Q637 a, Q640 a). BR-97 `GET
+  /v1/materials/catalog/export`.
+- BR-98 the party-less credit record: its debt, then its party once (Q631 a, Q639 a).
+- The BR-14 contradiction (openapi:31661 AGRONOMIST 403 on `/v1/alerts` against rbac-matrix read) is noted under
+  BR-14; the app lets the Aqronom read.

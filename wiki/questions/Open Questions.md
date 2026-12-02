@@ -256,7 +256,45 @@ OD-a-1 = Q578, OD-e-1 = Q593 reuse earlier questions.
 | Q628 | Sale with `taraLines` voided: are its `TA-` moves reversed (OD-g-2) | a: yes, same transaction | a (`752842ac`) | [[Finance]], [[Materials and Stock]] |
 | Q629 | Unnamed payment dated before the payee's oldest open record (OD-g-3) | a: no (`minDate`) | a | [[Finance]] |
 | Q630 | Sale void that would push tara below zero | a: refused (409, «Satışın tarası artıq qaytarılıb …») | a (`a1ac198f` text) | [[Finance]] |
-| Q631 | Credit tara purchase without a supplier: where the debt sits, how it is paid (OD-e-1) | a: the debt stays on the event, a supplier written later makes it an ordinary supplier debt | c (stays «veriləcək», no payment route); a is a later fix slice | [[Materials and Stock]] |
+| Q631 | Credit tara purchase without a supplier: where the debt sits, how it is paid (OD-e-1) | a: the debt stays on the event, a supplier written later makes it an ordinary supplier debt | a (BF3 `1bd5b971`, 2026-12-02; the earlier «built c» was wrong: the app showed «ödənilib») | [[Finance]], [[Materials and Stock]] |
 
 Source: repo `MORNING_QUESTIONS.md:3857-4057`, `docs/backend/FINAL-2026-12.md` «Owner decisions needed» (lines 23-140).
+
+### Q632 .. Q649 - group BF, open on 2026-12-02
+
+Owner file `docs/questions/bf.md` (Q632 .. Q639 also in `MORNING_QUESTIONS.md`); every «Cavab:» empty, so each is
+built at its «Default». Note Q648: Default a, Tövsiyəm b.
+
+| Id | Question | Default | Built | Pages |
+|---|---|---|---|---|
+| Q632 | Alerts «Görüldü»: now, and for whom | a: now, per user (BR-90) | a | [[Alerts]] |
+| Q633 | Chip for the irrigation alerts | a: «Suvarma · N» instead of «Göllər» | a | [[Alerts]] |
+| Q634 | «Aqronom» chip and its two alerts | a: with the Aqronomluq module; no chip now | a | [[Alerts]] |
+| Q635 | Below-norm period: who changes it, «Bütün bağlar» | a: the farm's setting, Sahib writes, each farm its own (BR-92) | a | [[Alerts]], [[Registry]] |
+| Q636 | Alert list paging | a: pages of 20 | a | [[Alerts]] |
+| Q637 | Material import «Vahid» / «Doza vahidi» text | a: an active unit of the farm, else XƏTA; four dose units | a | [[Registry]] |
+| Q638 | Material import «PHI (gün)» column not auto-mapped | a: the app recognises it | a | [[Registry]] |
+| Q639 | Where the supplier of a party-less credit tara purchase is written later | a: once, in the Sərmayə record detail, Sahib / Mühasib | a (button «Təchizatçını yaz») | [[Finance]] |
+| Q646 | Kassa «son ödəniş» is really the last movement date | a: text «son hərəkət {tarix}» | c (prototype text) | [[Finance]] |
+| Q647 | Supplier write on a party-less record of an archived farm | a: allowed (settlement write) | a | [[Finance]] |
+| Q648 | Show the party-less credit debt in Kassa «Verəcək — kənar» | a: not shown (Q631 a); Tövsiyəm b: a «Təchizatçısız» row without «Ödə», in the total | a | [[Finance]] |
+
+Q649 (alerts for an archived kvartal) is withdrawn (gate BF round 2 G-23): the backend vault decides it,
+`sources/uploads/agri/texniki-hesabat/03-modullar/3.13-alerts.md` #15 («cərgə sortsuz» only for an ACTIVE kvartal) and
+#22 (an archived kvartal keeps its field signals and lease); built so in `10242f6d` ([[Alerts]]).
+
+Q640 («Material ixracında baza materialların adı», base material names in the export and import file; default a,
+built a) is in `MORNING_QUESTIONS.md:4133` only.
+
+### Q641 .. Q645 - group BF1x, open on 2026-12-02 (not built yet)
+
+Owner file `docs/questions/bf1x.md`; the builder does not wait, each is built on «Default» in BF1x.
+
+| Id | Question | Default | Pages |
+|---|---|---|---|
+| Q641 | Day-labour import: empty «Kişi ₼/gün» | a: XƏTA «Kişi ₼/gün boşdur» (as the form); women's rate may be empty | [[Registry]] |
+| Q642 | Variety import «Yetişmə» text | a: season name or month name (İyun, İyul → Yay; Avqust → Yay sonu; Sentyabr .. Noyabr → Payız; the table is a proposal), else XƏTA | [[Registry]] |
+| Q643 | Variety import «Saxlama» text | a: «5» / «5 ay» → 5-5, «4-6» → 4-6, empty → none, else XƏTA | [[Registry]] |
+| Q644 | Task type import: empty «Vahid» | a: the farm's «cərgə» unit; «müşahidə (kəmiyyətsiz)» → observation task | [[Registry]] |
+| Q645 | «Bütün bağlar» export of these catalogues | a: one row per farm with a «Bağ» column (material export BR-97 would follow) | [[Registry]] |
 

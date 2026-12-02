@@ -335,7 +335,7 @@ Report `docs/inventory/gates/bg5-materials-tara.md`: round 1 (1 h 47 min, mostly
   the types and shows «Qalıq dəyəri: —.» with its text (G-31).
 - Mock scope: the tara reads, type farm names and open deposits use the user's own orchards (G-25, G-35, `eaf344a`).
 - The min-stock alert (G-6) belongs to the Xəbərdarlıqlar feed: it reads `GET /v1/alerts` kind `stock_below_min`, not
-  a frontend rule over `belowMinimum` (G-39); `task_plan.md` BG-follow, pending.
+  a frontend rule over `belowMinimum` (G-39); built in BF2d `2dc3fda1` (2026-12-02), see [[Alerts]].
 - Nits left: G-7, G-19, G-21, G-28, G-29, G-33.
 
 ## Frontend fixes before the backend handoff (FF, 2026-12-02)
@@ -357,4 +357,13 @@ closed`).
 - Open owner question Q631 (credit tara purchase without a supplier: where the debt sits and how it is paid; OD-e-1):
   Tövsiyəm / Default a (the debt stays on the event, a supplier written later makes it an ordinary supplier debt),
   built c (the mock writes the Sərmayə event `payment: OWED`, `partyId` null, and no payment route pays it,
-  `src/mocks/handlers/tara.ts:1550-1559`); a is a later fix slice.
+  `src/mocks/handlers/tara.ts:1550-1559`); a is a later fix slice. Superseded 2026-12-02 by BF3 below.
+
+## Party-less credit tara purchase (BF3, group BF, 2026-12-02)
+
+Q631 a / Q639 a built in `1bd5b971` (budget `715edf81`): the tara receipt form still sends «Nisyə» without a supplier
+(«Təchizatçı (istəyə bağlı)», Q593 a, `TaraMoneyBlock.tsx`); the Sərmayə record it makes now stays «veriləcək» with
+remaining = the amount (it was shown «ödənilib»), and its detail takes the supplier once later («TƏCHİZATÇI YAZ»,
+`PATCH /v1/finance/events/{id}/party`, BR-98, AN-330), after which it is that supplier's ordinary debt. Gate G-4 note
+texts, owner questions Q646 .. Q648 and the details: [[Finance]] «Party-less credit tara purchase». The «tara N gündür
+kənarda» alert now comes from the tara balances (gate G-19, [[Alerts]]).
