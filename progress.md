@@ -74,8 +74,11 @@ figures follow the money toggle, mock fieldWork.ts:498), Q622 a (user form picks
 CSRF in the contract, FF-b-6 prototype rule, part of FF-X-4 BR-41 / BR-39 carry no parts): commits 9a730a13 ..
 f821fb7e, FINAL marks `58d037c4`, live run `ed97d0ed`; full test 253 files / 4207 pass; bundle 709.6 / 710 KB. Table
 `docs/inventory/drafts/ff-frontend-fixes.md`. FF1 broke the edit rule (sed -i twice, node -e once). FF2 RUNNING (FF-e,
-f, g + Q620 b, Q622 a, Q628 a). NEXT: e2e by hand; one parity gate for FF1 + FF2; second backend-developer read of
-FINAL; push; wiki; give the owner the one file.
+f, g + Q620 b, Q622 a, Q628 a). FF2 DONE: 16 fixed, FF-f-3 kept (BR-66 summary not agreed); commits 1d433da3 ..
+49827884, FINAL marks `93df0f94`; full test 259 files / 4231 pass; bundle 709.9 / 710 KB (full). Q628 extra (void
+refused with 409 when tara would go below zero) filed as Q630 `34a40918`. e2e by hand 42/42. RUNNING: FF gate round 1
+(report docs/inventory/gates/ff-frontend-fixes.md) and second backend-developer read (FINAL-2026-12.review2.md). NEXT:
+fixes, round 2 / closeout; fix the review2 points in FINAL; push; wiki; give the owner the one file.
 
 **Session 2026-12-02 (9). PHASE BG CLOSED.** Closeout agent C56: BG6 G-43 + G-44 + BG5 G-35 mock scope `eaf344a`,
 G-47 / G-49 / G-50 `4f59960`, G-36 `81cee62`, docs + Q617 (PHI reason without preview; Q600 a decides: default a,
