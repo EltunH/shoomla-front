@@ -120,6 +120,18 @@ test('plan drawer shows the previewed day wage and creates a pending line', asyn
   expect(row.getByText(t('fieldWork.status.PENDING'))).toBeInTheDocument();
 });
 
+test('FF-X-1: the Operator sees the plan preview day wage, as in the journal (owner Q540 a)', async () => {
+  const { user } = await openJournal('operator@shoomla.az');
+  await user.click(screen.getByRole('button', { name: t('fieldWork.add') }));
+  const drawer = await screen.findByRole('dialog', { name: t('fieldWork.plan.title') });
+  // The footer total: 4 × 25 ₼ from the preview, without the money toggle. The line total sits with the rate input,
+  // which needs «Günlük haqqı dəyişə bilər» (Q456 b), so the Operator has none.
+  await waitFor(() => expect(within(drawer).getAllByText('100 ₼')).toHaveLength(1));
+  expect(
+    within(drawer).getByText(t('fieldWork.plan.wageFooter', { heads: 4 })),
+  ).toBeInTheDocument();
+});
+
 test('completing a harvest shows the backend total and closes the line', async () => {
   const { user } = await openJournal('sahib@shoomla.az');
   await user.click(

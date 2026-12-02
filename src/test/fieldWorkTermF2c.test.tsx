@@ -126,11 +126,13 @@ test('Şamaxı («Parsel»): I-1 .. I-10 name «parsel», no «kvartal» word in
   expect(`${drawer.textContent} ${attributes.join(' ')}`).not.toMatch(/kvartal/i);
 });
 
-test('I-9: a role without money reads the note without the share', async () => {
+test('I-9: the Operator without the money toggle reads the share too (owner Q540 a, FF-X-1)', async () => {
   const { user, drawer } = await openDrawer('f1', 'operator@shoomla.az');
   await user.click(await within(drawer).findByRole('button', { name: 'Kvartal əlavə et' }));
-  expect(plain((await within(drawer).findByText(/^Eyni briqada/)).textContent)).toBe(
-    'Eyni briqada 2 kvartal üzrə işləyir — günəmuzd haqqı onlar arasında bərabər bölünür. Hər kvartal jurnalda ayrıca sətir olur.',
+  await waitFor(() =>
+    expect(plain(within(drawer).getByText(/^Eyni briqada/).textContent)).toMatch(
+      /^Eyni briqada 2 kvartal üzrə işləyir — günəmuzd haqqı onlar arasında bərabər bölünür \(hər kvartal üzrə ≈ [\d,]+ ₼\)\. Hər kvartal jurnalda ayrıca sətir olur\.$/,
+    ),
   );
 });
 

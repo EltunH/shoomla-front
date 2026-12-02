@@ -267,9 +267,10 @@ export function PlanDrawer({ farmId: entryFarmId, onClose }: PlanDrawerProps) {
   const user = useCurrentUser();
   const { farms } = user;
   const access = useAccess();
-  // The drawer's own orchard decides (group RE5): line totals and the day wage only with «Pul məbləğlərini görür» (PF
-  // F-12, R-63); the day workers' rate and the piece pay only with «Günlük haqqı dəyişə bilər» (Q456 b, 3.6.4-rate).
-  const { seesMoney, canSetRate } = fieldWorkPermissions(accessOf(user, farmId));
+  // The drawer's own orchard decides (group RE5): the day workers' rate and the piece pay only with «Günlük haqqı dəyişə
+  // bilər» (Q456 b, 3.6.4-rate). Line totals and the day wage follow the journal: shown as the preview sends them, the
+  // Operator's too (owner Q540 a, FF-X-1).
+  const { canSetRate } = fieldWorkPermissions(accessOf(user, farmId));
   // «+ Yeni əməliyyat növü…» only for the roles that write task types (3.10-registry.md:54; owner Q277 b).
   const canAddTask = catalogPermissions(access).canWrite;
   // «+ Yeni işçi/kateqoriya…» only for the roles that write day-labour categories (3.10-registry.md:52; Q277 b, Q319 a).
@@ -1221,11 +1222,9 @@ export function PlanDrawer({ farmId: entryFarmId, onClose }: PlanDrawerProps) {
                   {t('fieldWork.plan.atCompletion')}
                 </span>
               ) : (
-                seesMoney && (
-                  <span className="text-[17px] font-bold text-brand-700 tnum">
-                    {figures?.wageTotal == null ? '—' : formatMoney(figures.wageTotal)}
-                  </span>
-                )
+                <span className="text-[17px] font-bold text-brand-700 tnum">
+                  {figures?.wageTotal == null ? '—' : formatMoney(figures.wageTotal)}
+                </span>
               )}
             </div>
           </section>
@@ -1445,7 +1444,7 @@ export function PlanDrawer({ farmId: entryFarmId, onClose }: PlanDrawerProps) {
                 <span>
                   <Trans
                     i18nKey={
-                      seesMoney && shares?.[0] !== undefined
+                      shares?.[0] !== undefined
                         ? 'fieldWork.plan.multiParcelShare'
                         : 'fieldWork.plan.multiParcel'
                     }

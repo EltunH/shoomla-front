@@ -1681,15 +1681,16 @@ export const fieldWorkHandlers = [
     if (!parsed.success) return apiError(422, 'VALIDATION', z.prettifyError(parsed.error));
     const plan = planOf(parsed.data, request);
     const { total, lineTotals, shares } = wageOf(plan);
-    const money = seesMoney(request);
+    // The journal's rule (`served`): the day wage goes to the Operator too, the Agronomist's is masked (Q540 a, FF-X-1).
+    const hidesWage = roleOf(request) === 'AGRONOMIST';
     const units = [
       ...new Set(plan.entries.flatMap((line) => [line.machineId ?? '', line.implementId ?? ''])),
     ].filter(Boolean);
     return ok({
       headcount: plan.workers.reduce((sum, line) => sum + line.headcount, 0) + plan.staffIds.length,
-      wageTotal: money ? total : null,
-      shares: money ? shares : null,
-      lineTotals: money ? lineTotals : null,
+      wageTotal: hidesWage ? null : total,
+      shares: hidesWage ? null : shares,
+      lineTotals: hidesWage ? null : lineTotals,
       machineBusy: machineBusy(plan.farmId, units, db.workEntries),
       // FW-12 (AN-52 extension): the day-over of the plan's day (P:7523-7529).
       dayOver: attendanceGate(plan).dayOver,
