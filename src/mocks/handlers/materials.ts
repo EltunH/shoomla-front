@@ -848,7 +848,20 @@ function planOpeningStock(farmId: string, csv: string) {
     if (reason) skipped.push({ line: row.line, name: row.name, reason });
     return reason === null;
   });
-  return { fresh, skipped };
+  // BR-82 (owner Q591 c): every line's catalogue material, written or skipped, as the catalogue spells it.
+  const matched = resolved.flatMap(({ line, material }) =>
+    material
+      ? [
+          {
+            line,
+            materialId: material.id,
+            materialName: materialApiName(material),
+            systemKey: material.systemKey ?? null,
+          },
+        ]
+      : [],
+  );
+  return { fresh, skipped, matched };
 }
 
 export const materialsHandlers = [
@@ -1634,9 +1647,10 @@ export const materialsHandlers = [
     if (!holdsFarm(request, farmId)) return apiError(404, 'NOT_FOUND', 'Farm not found');
     const plan = planOpeningStock(farmId, csv);
     if ('refusal' in plan) return plan.refusal;
-    const { fresh, skipped } = plan;
+    const { fresh, skipped, matched } = plan;
     const dryRun = body.data.dryRun === true;
-    if (dryRun || fresh.length === 0) return ok({ dryRun, created: fresh.length, skipped });
+    if (dryRun || fresh.length === 0)
+      return ok({ dryRun, created: fresh.length, skipped, matched });
     const farm = userFromRequest(request)?.farms.find((item) => item.id === farmId);
     const created = fresh.flatMap((write): BatchRow[] => {
       const { material } = write;
@@ -1671,6 +1685,6 @@ export const materialsHandlers = [
       at === -1
         ? [...db.stockBatches, ...created]
         : [...db.stockBatches.slice(0, at), ...created, ...db.stockBatches.slice(at)];
-    return ok({ dryRun: false, created: created.length, skipped });
+    return ok({ dryRun: false, created: created.length, skipped, matched });
   }),
 ];

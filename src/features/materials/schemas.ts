@@ -505,7 +505,7 @@ export const stocktakeFormSchema = (systemMilli: number) =>
  * the ones it would write) and the lines skipped, a material / quantity / price an opening batch already carries
  * (EXISTS) or an earlier line holds (REPEATED). Lines count in the CSV sent, the header is line 1.
  */
-export const stockImportResultSchema: z.ZodType<ApiSchemas['ImportResultDTO']> = z.object({
+export const stockImportResultSchema = z.object({
   dryRun: z.boolean(),
   created: z.number().int(),
   skipped: z.array(
@@ -515,7 +515,21 @@ export const stockImportResultSchema: z.ZodType<ApiSchemas['ImportResultDTO']> =
       reason: z.enum(['EXISTS', 'REPEATED']),
     }),
   ),
-});
+  /**
+   * Pending BR-82 (owner Q591 c): the catalogue material each line matched, so the preview names it as the catalogue
+   * spells it; absent today, then the line shows the name as typed (FF-e-7).
+   */
+  matched: z
+    .array(
+      z.object({
+        line: z.number().int(),
+        materialId: z.string(),
+        materialName: z.string(),
+        systemKey: z.string().nullable(),
+      }),
+    )
+    .default([]),
+}) satisfies z.ZodType<ApiSchemas['ImportResultDTO']>;
 
 /**
  * `details` of the import's 422: `IM-rows` lists every broken row (the column to blame, the reason in English until

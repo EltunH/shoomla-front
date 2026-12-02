@@ -588,7 +588,8 @@ describe('H3-10 .. H3-16: the opening stock import', () => {
     await counts(dialog, countsText(1, 1, 0));
     expect(rows(dialog)).toEqual([
       '2 YENİ Anker · 2',
-      `3 DƏYİŞİKSİZ anker · 2 · 0 — ${t('materials.import.skip.REPEATED')}`,
+      // FF-e-7: a skipped line is named by its matched catalogue material too (BR-82, owner Q591 c).
+      `3 DƏYİŞİKSİZ Anker · 2 · 0 — ${t('materials.import.skip.REPEATED')}`,
     ]);
   });
 

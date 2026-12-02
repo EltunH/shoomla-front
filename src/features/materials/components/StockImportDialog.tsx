@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWriteErrorText } from '@/features/farm-scope';
 import { fromScaled, MILLI, QEPIK_PER_MANAT } from '@/features/field-work';
+import { materialName } from '@/features/registry';
 import { isApiError } from '@/shared/api';
 import { ImportModal, toast, type ImportDryRun, type ImportRowInput } from '@/shared/ui';
 import { materialKeys, materialsApi } from '../api/materialsApi';
@@ -32,7 +33,8 @@ function refusalOf(error: unknown, rule: 'IM-rows' | 'IM-format') {
  * `POST /v1/imports/opening-stock`: the mapped rows go as the backend's template CSV (numbers rounded per owner Q187 a);
  * its answer is listed per line: a skipped line DƏYİŞİKSİZ (an earlier line's «faylda təkrar»), a line of the 422
  * `IM-rows` XƏTA with the app's text for the column it blames, every line XƏTA on a 423 (today in the closed period), the
- * rest YENİ. All or nothing (owner Q160 b).
+ * rest YENİ. All or nothing (owner Q160 b). A line is named by the catalogue material the backend matched (pending
+ * BR-82 `matched`, owner Q591 c), else as typed.
  */
 export function StockImportDialog({ farmId, onClose }: StockImportDialogProps) {
   const { t } = useTranslation();
@@ -98,8 +100,12 @@ export function StockImportDialog({ farmId, onClose }: StockImportDialogProps) {
       // The preview writes a number as the stock keeps it, raw like the prototype (owner Q188 a), else as typed.
       const raw = (scaled: number | null, typed: string, scale: number) =>
         scaled === null ? typed : fromScaled(scaled, scale).replace(',', '.');
+      // The catalogue material the backend matched names the line (BR-82, owner Q591 c); else the name as typed.
+      const matched = answer.result?.matched.find((item) => item.line === line);
       const values = {
-        material: cells.material,
+        material: matched
+          ? materialName({ systemKey: matched.systemKey, name: matched.materialName }, t)
+          : cells.material,
         qty: raw(cells.qtyMilli, cells.qty, MILLI),
         price: raw(cells.priceQepik, cells.price, QEPIK_PER_MANAT),
         note: cells.note,

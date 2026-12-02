@@ -6,7 +6,8 @@
 // template), Q171 a (no date, place «{orchard} anbarı», first in FIFO), Q172 a (on the Tara segment too). The mock
 // (MSW) is the backend: every refusal, skip, count and stock effect comes from it. BW8h3: the rows go to
 // `POST /v1/imports/opening-stock` as the template CSV; a broken file is one 422 `IM-rows` (a line repeated in it is then
-// not reported), a repeated line of a clean file is skipped «faylda təkrar»; the preview shows the names as typed.
+// not reported), a repeated line of a clean file is skipped «faylda təkrar»; the preview shows the names as typed, a
+// clean file's lines by the catalogue material the backend matched (BR-82, FF-e-7).
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http } from 'msw';
@@ -293,7 +294,8 @@ test('I-19, B-45 (gate IM G-4): the «Dövr kilidi» open items count an unprice
     dryRun: false,
     csv: `${HEAD}\nAnker;3,5;;gate`,
   });
-  expect(await written.json()).toEqual({ data: { dryRun: false, created: 1, skipped: [] } });
+  // FF-e-7: the answer also lists the matched materials (BR-82 `matched`).
+  expect(await written.json()).toMatchObject({ data: { dryRun: false, created: 1, skipped: [] } });
   // `_lkNoPr` P:16125 counts it (live `out/proto-lock-count.txt` P0 → P2); undated and first in FIFO (Q171 a), it is
   // inside any closed period (AN-200).
   expect(await unpriced('2026-10-31')).toBe(before + 1);
@@ -327,7 +329,8 @@ test('B-46 (gate IM G-4, live K1): the lock dialog opened again after an import 
     dryRun: false,
     csv: `${HEAD}\nAnker;3,5;;gate`,
   });
-  expect(await written.json()).toEqual({ data: { dryRun: false, created: 1, skipped: [] } });
+  // FF-e-7: the answer also lists the matched materials (BR-82 `matched`).
+  expect(await written.json()).toMatchObject({ data: { dryRun: false, created: 1, skipped: [] } });
   const n = Number(/(\d+) qiymətsiz/.exec(before)?.[1]);
   expect(await openItems()).toContain(`${String(n + 1)} qiymətsiz material partiyası`);
 });
@@ -438,7 +441,8 @@ test('I-15, B-23, B-44: rows imported before are DƏYİŞİKSİZ (note aside, pr
     dryRun: false,
     csv: `${HEAD}\nParsinka (stolba);10;7;köhnə dəftər\nAnker;3,5;;`,
   });
-  expect(await first.json()).toEqual({ data: { dryRun: false, created: 2, skipped: [] } });
+  // FF-e-7: the answer also lists the matched materials (BR-82 `matched`).
+  expect(await first.json()).toMatchObject({ data: { dryRun: false, created: 2, skipped: [] } });
   const { dialog, paste } = await openImport();
   paste(`${HEAD}\nParsinka (stolba);10;7;başqa\nAnker;3.5;0\nAnker;3.5;1\nParsinka (stolba);10`);
   await counts(dialog, '2 yeni · 2 dəyişiksiz (ötürülür) · 0 xəta');
@@ -456,11 +460,21 @@ test('I-15, B-23, B-44: rows imported before are DƏYİŞİKSİZ (note aside, pr
     dryRun: false,
     csv: `${HEAD}\nParsinka (stolba);10;7;`,
   });
+  // FF-e-7: a skipped line is in `matched` too (BR-82).
   expect(await again.json()).toEqual({
     data: {
       dryRun: false,
       created: 0,
       skipped: [{ line: 2, name: 'Parsinka (stolba)', reason: 'EXISTS' }],
+      matched: [
+        {
+          line: 2,
+          materialId: 'mat-f1-post',
+          // A base material: its stored English name and key; the app names it in the UI language.
+          materialName: 'Trellis post',
+          systemKey: 'TRELLIS_POST',
+        },
+      ],
     },
   });
 });
