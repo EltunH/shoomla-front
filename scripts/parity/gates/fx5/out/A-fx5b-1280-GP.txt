@@ -1,0 +1,21 @@
+(lock wait 0 s)
+G edit row: Redaktə et: Həmyəlidən gələnlər
+G edit kişi=1000000,01 qadın=: ["1000000,01",false,"Ən çox 1 000 000 ₼",null]
+G edit kişi=1000000 qadın=1000000,01: ["1000000",false,null,"Ən çox 1 000 000 ₼"]
+G edit kişi=abc qadın=: ["",false,null,null]
+G edit kişi=99999999999999999999 qadın=: ["99999999999999999999",false,"Ən çox 1 000 000 ₼",null]
+G edit kişi=1000000,004 qadın=: ["1000000,004",true,null,null]
+G create 1 000 000 toast: ["✓","Yadda saxlanıldı","×"]
+G create posts: ["POST /v1/worker-categories {\"farmId\":\"f1\",\"payType\":\"DAILY\",\"name\":\"Gate milyon\",\"rate\":100000000,\"rateFemale\":100000000,\"paySchedule\":null,\"clientUuid\":\"cfeec0"]
+G create listed: 2
+G overflow: 0
+G /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+P 3.0.9-2 toast: ["!","Bu qiymət sistemin saxlaya biləcəyindən böyükdür","×"]
+P posts after dblclick: 1
+P dialogs: 1
+P price kept: 3000000000
+P overflow: 0
+P 500 toast: ["!","Bu qiymət sistemin saxlaya biləcəyindən böyükdür","×"]
+P 5 ₼ toast: ["!","Xəta baş verdi. Yenidən cəhd edin.","×"]
+P 5 ₼ posts: 1
+P /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED","422 POST /v1/price-overrides VALIDATION 3.0.9-2"]

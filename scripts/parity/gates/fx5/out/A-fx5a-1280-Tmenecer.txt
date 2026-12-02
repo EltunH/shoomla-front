@@ -1,0 +1,36 @@
+(lock wait 0 s)
+T menecer setup facts: tt-f1-96b579b4-4c1c-4405-83a7-f330b65c5e93 IRRIGATION f1 line COMPLETED
+T menecer setup partial: tt-f1-f64501d5-fae0-4a1f-b111-55d4634a8566 IRRIGATION f1 line PARTIAL
+T menecer setup empty: tt-f1-3e5f3c9b-d145-4c1a-9df0-7e5f31a4c674 IRRIGATION f1 line none
+T menecer setup pending: tt-f1-f6fcbd93-9b47-41eb-8d4c-5a8aa2566205 IRRIGATION f1 line PENDING
+T menecer setup general: tt-f1-1bd20338-d338-43df-8ceb-969ab56cf3b4 GENERAL f1 line none
+T menecer GENERAL group error: Qrup dəyişmir: bu növdə su saatı yazılmış tamamlanmış iş var. Başqa qrup lazımdırsa, yeni iş növü yaradın.
+T menecer GENERAL toasts: []
+T menecer GENERAL dialogs: 1
+T menecer GENERAL save enabled: true
+T menecer GENERAL aria-invalid: true
+T menecer CHEMICAL group error: Qrup dəyişmir: bu növdə su saatı yazılmış tamamlanmış iş var. Başqa qrup lazımdırsa, yeni iş növü yaradın.
+T menecer CHEMICAL toasts: []
+T menecer CHEMICAL dialogs: 1
+T menecer CHEMICAL save enabled: true
+T menecer CHEMICAL aria-invalid: true
+T menecer patches after 2 dblclicks: 2
+T menecer error box: error x 234..1046 y 437 h 15; dialog x 200..1080
+T menecer overflow: 0
+T menecer A-3 error after change: null
+T menecer Escape dialogs: 0
+T menecer stored groups after refusals: ["A su faktlı=IRRIGATION","A su qismən=IRRIGATION","A su boş=IRRIGATION","A su gözləyən=IRRIGATION","A adi iş=GENERAL"]
+T menecer PARTIAL group error: Qrup dəyişmir: bu növdə su saatı yazılmış tamamlanmış iş var. Başqa qrup lazımdırsa, yeni iş növü yaradın.
+T menecer A-4 toast: ["✓","A su boş yeniləndi","×"]
+T menecer A-4 dialogs: 0
+T menecer A-6 toast: ["✓","A su gözləyən yeniləndi","×"]
+T menecer A-6 dialogs: 0
+T menecer A-5 toast: ["✓","A adi iş yeniləndi","×"]
+T menecer A-5 dialogs: 0
+T menecer A-7 unit picked: unit-piece|əd|false
+T menecer A-7 unit error: Vahid dəyişdirilmir: bu növdə tamamlanmış iş var (köhnə faktlar, norma və haqq bu vahiddədir). Başqa vahid lazımdırsa, yeni iş növü yaradın.
+T menecer A-7 group error: null
+T menecer 500 toast: ["!","Xəta baş verdi. Yenidən cəhd edin.","×"]
+T menecer 500 group error: null
+T menecer /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED","422 PATCH /v1/task-types/tt-f1-96b579b4-4c1c-4405-83a7-f330b65c5e93 VALIDATION 3.10.5-water-facts","422 PATCH /v1/task-types/tt-f1-96b579b4-4c1c-4405-83a7-f330b65c5e93 VALIDATION 3.10.5-water-facts","422 PATCH /v1/task-types/tt-f1-f64501d5-fae0-4a1f-b111-55d4634a8566 VALIDATION 3.10.5-water-facts","422 PATCH /v1/task-types/tt-f1-96b579b4-4c1c-4405-83a7-f330b65c5e93 VALIDATION 3.10.5-unit"]
+T menecer console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]

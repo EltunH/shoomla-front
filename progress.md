@@ -53,6 +53,17 @@
 
 ## RESUME HERE (next session)
 
+**Group FX5 built, gate round 1 running (2026-12-02).** Drafts `bbc2a2c1` (Q652 .. Q658, all Default a). FX5a error
+mappings `0bbc64b8` `c6356647` `7276e9f5` (422 water-facts under «Qrup», 429 mail-limit; mock rules; 14 tests, 8 red
+first). FX5b caps `5d779ca9` `a0d20071` (shared `src/shared/lib/importCaps.ts` rows then characters before sending;
+worker rate max; late price `3.0.9-2` on an ASSUMED mock range, AN-331 / BR-105; 20 tests, 18 red first). FX5c
+`cfe46cb3` `2be2a799` `2f67a91a` (geometry `3.4.5-amount` and pending-salary from the BX1 review, BR-106 / AN-332; loss
+key per kind; 17 tests, 12 red first). FX5d `e996b1ff` `040902e7` `7fdc49f9` (Q385 a red negative margin, Q646 a «son
+hərəkət», Q651 a + Q658 a «Bağ» column read by the backend side, shared mock helper `farmScopedRecords`, AN-333; 9
+tests, 8 red first). Budget now app 731.5, mock 321.2 KB (each raise its own commit). e2e 42 / 42
+(`scripts/parity/fx5/out/e2e-pre-gate.txt`). Round 1: two worker-medium checkers on `scripts/parity/gates/fx5/BRIEF.md`
+(A: fx5a + fx5b, B: fx5c + fx5d), sections joined into `docs/inventory/gates/fx5-group.md`.
+
 **Group BF1x CLOSED (2026-12-02).** Gate `docs/inventory/gates/bf1x-group.md`: round 1 (20:15-20:49, 34 min,
 worker-medium) 1 bug (task types modal title) / 4 risk (audit lines not asked of the backend; materials export not on
 Q645 a) / 5 nit; fixes by one worker-deep `fa6021af`, `a599bf9f`, `09a0e523`, `39a66bda`, `d9f5b40a` (tests red then

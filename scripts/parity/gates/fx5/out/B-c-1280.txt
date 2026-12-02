@@ -1,0 +1,88 @@
+(lock wait 68 s)
+C1 PATCH count: 1
+C1 /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED","422 PATCH /v1/parcels/f1k2 VALIDATION 3.4.5-amount"]
+C1 active step: 2Cərgələr
+C1 Q656 text count: 1
+C1 Q656 text box: {"x":340,"y":162,"width":634.75,"height":18.75}
+C1 lease text count: 0
+C1 invalid inputs: []
+C1 toasts: []
+C1 overflow: 0
+C1 saved rowSpacingCm: 220
+C1 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","[api] Response of /parcels/preview does not match the contract [Object]","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","[api] Response of /parcels/preview does not match the contract [Object]"]
+C2 active step: 1Yer
+C2 Q656 text count: 1
+C2 Q656 text box: {"x":774,"y":353.75,"width":458,"height":30}
+C2 lease text count: 0
+C2 invalid inputs: ["_r_12_"]
+C2 toasts: []
+C2 overflow: 0
+C2 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+C3 active step: 3Seksiya
+C3 Q656 text count: 1
+C3 Q656 text box: {"x":304,"y":534.1875,"width":928,"height":15}
+C3 lease text count: 0
+C3 invalid inputs: ["section-gap"]
+C3 toasts: []
+C3 overflow: 0
+C3 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+C4 active step: 3Seksiya
+C4 Q656 text count: 0
+C4 Q656 text box: null
+C4 lease text count: 0
+C4 invalid inputs: []
+C4 toasts: []
+C4 overflow: 0
+C4 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+C5 active step: 3Seksiya
+C5 Q656 text count: 1
+C5 Q656 text box: {"x":340,"y":162,"width":634.75,"height":18.75}
+C5 lease text count: 0
+C5 invalid inputs: []
+C5 toasts: []
+C5 overflow: 0
+C5 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+C6 active step: 1Yer
+C6 Q656 text count: 0
+C6 Q656 text box: null
+C6 lease text count: 1
+C6 invalid inputs: ["_r_1b_"]
+C6 toasts: []
+C6 overflow: 0
+C6 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+C7 PATCH count: 1
+C7 active step: 1Yer
+C7 Q656 text count: 1
+C7 Q656 text box: {"x":304,"y":353.75,"width":458,"height":30}
+C7 lease text count: 0
+C7 invalid inputs: ["_r_11_"]
+C7 toasts: []
+C7 overflow: 0
+L1 first toast: ["!","Server müvəqqəti məşğuldur — bir az sonra yenidən cəhd edin.","×"]
+L1 move keys: ["066fe1ba-50a2-4e25-96a3-cdd5c18ca362","066fe1ba-50a2-4e25-96a3-cdd5c18ca362"]
+L1 same key: true
+L1 moves added: 1
+L1 dialogs open: 0
+L1 /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+L1 overflow: 0
+L2 dialogs after Escape: 0
+L2 keys: ["f13621c9-5352-45fc-9597-4bc9546462be","cd7c6e82-d531-48c1-9bfb-23eb5c57eaca"]
+L2 keys differ: true
+L3 toast: ["✓","Yadda saxlanıldı","×"]
+L3 POST count: 1
+L3 losses added: 1
+L3 /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+L4 toast: ["!","Xəta baş verdi. Yenidən cəhd edin.","×"]
+L4 dialogs open: 1
+L4 field errors: 0
+S0 mock: Quba staff owed / balance list FAILED: Error: page.evaluate: TypeError: Failed to resolve module specifier 'undefined'
+S1 toast: ["!","Bu işçinin ödənilməmiş maaş ayı var — bu dəyişikliyi yalnız maaşı görən rol (Sahib, Mühasib) edə bilər.","×"]
+S1 DELETE count: 1
+S1 /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED","403 DELETE /v1/employees/emp-f1-1 FORBIDDEN_SCOPE 3.10.5-pending-salary"]
+S1 deleted in mock: false
+S1 dialogs open: 1
+S1 row still listed: 0
+S1 overflow: 0
+S1 dialogs after Escape: 1
+S1 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 403 (Forbidden)"]
+S2 plain 403 toast: ["!","Bu əməliyyat üçün icazəniz yoxdur.","×"]

@@ -1,0 +1,9 @@
+(lock wait 0 s)
+RELOAD (run void): http://localhost:5173/
+M2 en cards: ["2024 Profit=−1 500 ₼ rgb(220, 38, 38) w=1002","2025 Profit=— no cost record rgb(21, 128, 61) w=1221","2026 Profit=expected rgb(21, 128, 61) w=1002"]
+RELOAD (run void): http://localhost:5173/
+K3 Sahib en section button: Payable — external
+10 425 ₼
+K3 Sahib en texts: ["last movement 06.10.2026","last movement —","last movement 15.09.2026","last movement 25.10.2026","last movement 19.10.2026","last movement 21.10.2026"]
+K3 Sahib en overflow: 0
+K3 Sahib en console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
