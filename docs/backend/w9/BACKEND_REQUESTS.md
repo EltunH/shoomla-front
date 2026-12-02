@@ -701,6 +701,10 @@ remainder to Ziyan, and the expense `lotLinks` (AN-111).
 
 - Owner decision: Q455 item 11; vault `3.08-finance.md:180`, `:186` (N8, R-40 .. R-45).
 - Source: `cmp-finance.md:67` row 20; `recheck-2026-11-19.md:107`.
+- Reopen answer (FF gate G-7, 2026-12-02): `writeOffRemoved` is true only when a live remainder row was removed. A
+  remainder row the user already cancelled with the × (`POST /v1/finance/damage-entries/{id}/cancel`) is out of the
+  journal, so the reopen answers false and the app says only «{docNo} yenidən açıldı» (prototype P:13888,
+  P:12461-12464 `zyGone`; mock `src/mocks/handlers/finance.ts:7589-7594`).
 
 ### BR-60 Expense lines: object group and links
 

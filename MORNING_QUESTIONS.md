@@ -4031,7 +4031,8 @@ Handoff.md:203`); Q572 a maliyyə qeydləri və səbəbləri üçün 200 seçib 
 - Kontekst: Q628 a qurulub (`752842ac`): tara sətri olan satış ləğv olunanda onun TA- hərəkətləri geri alınır. Builder
   öz əlavəsi ilə bir hal da qurub: geri alma hansısa yerin qalığını mənfiyə salacaqsa (məsələn müştəri yeşikləri artıq
   qaytarıb), mock ləğvi 409 `STOCK_INSUFFICIENT` `field: taraLines` ilə rədd edir (`src/mocks/handlers/finance.ts:5969`);
-  app ümumi xəta toast-u göstərir. Əsası BR-53 tara qaydası «mənfi yazı BLOK»
+  app «Satışın tarası artıq qaytarılıb — satış ləğv olunmur. Əvvəl tara qaytarmanı düzəldin.» toast-unu göstərir
+  (`a1ac198f`, gate G-3). Əsası BR-53 tara qaydası «mənfi yazı BLOK»
   (`uploads/agri/texniki-hesabat/03-modullar/3.07-materials.md:248`); bu hal üçün sizin ayrıca cavabınız yoxdur.
 - a) rədd: ləğv olunmur, əvvəl tara qaytarma düzəldilməlidir (indiki); b) ləğv olunur, pul geri alınır, tara hərəkətləri
   yalnız qalıq çatan qədər geri alınır, qalanı ayrıca düzəliş kimi qeyd olunur.
