@@ -9,6 +9,8 @@ import {
   formatDateTime,
   formatKg,
   formatMoney,
+  formatQuantity,
+  formatUpTo,
 } from '@/shared/lib/format';
 import type { Alert } from './schemas';
 
@@ -304,8 +306,102 @@ function fieldWords(row: Alert, { t, parcel }: Context): AlertWords | null {
   }
 }
 
+/** A thousandths figure (hours, litres) as the prototype prints it: its own decimals, up to two. */
+const milli = (value: number | null | undefined) =>
+  value == null ? DASH : formatUpTo(value / 1000, 2);
+
+function stockMachineWords(row: Alert, { t, farmName }: Context): AlertWords | null {
+  const machine = text(row.machineName);
+  const tank = text(row.tankName);
+  switch (row.code) {
+    case 'stock_below_min':
+      return {
+        title: t('alerts.kinds.stock_below_min.title', { material: text(row.materialName) }),
+        sub: t('alerts.kinds.stock_below_min.sub', {
+          farm: farmName || DASH,
+          left:
+            row.inStockMilli == null
+              ? DASH
+              : formatQuantity(row.inStockMilli, row.unitName ?? null),
+          min: milli(row.minMilli),
+        }),
+      };
+    case 'tara_out_long':
+      return {
+        title: t('alerts.kinds.tara_out_long.title', {
+          party: text(row.partyName),
+          days: whole(row.ageDays),
+        }),
+        sub: t('alerts.kinds.tara_out_long.sub', { items: row.names?.join(', ') || DASH }),
+      };
+    case 'machine_service_due':
+      return {
+        title: t('alerts.kinds.machine_service_due.title', { machine }),
+        sub: t('alerts.kinds.machine_service_due.sub', {
+          target: milli(row.targetMilli),
+          current: milli(row.counterMilli),
+        }),
+      };
+    case 'machine_inspection_due': {
+      // Negative once past: RED (openapi:54278, P:14737-14738).
+      const isPast = (row.inspectionDays ?? 0) < 0;
+      const key = isPast ? 'past' : 'near';
+      return {
+        title: t(`alerts.kinds.machine_inspection_due.${key}Title`, { machine }),
+        sub: t(`alerts.kinds.machine_inspection_due.${key}Sub`, {
+          date: day(row.dueDate),
+          days: row.inspectionDays == null ? DASH : String(Math.abs(row.inspectionDays)),
+        }),
+      };
+    }
+    case 'fuel_tank_low':
+      return {
+        title: t('alerts.kinds.fuel_tank_low.title', { tank }),
+        sub: t('alerts.kinds.fuel_tank_low.sub', {
+          left: milli(row.leftMilli),
+          min: milli(row.minMilli),
+        }),
+      };
+    case 'fuel_count_shortage_streak':
+    case 'fuel_recount_due':
+      return {
+        title: t(`alerts.kinds.${row.code}.title`, { tank }),
+        sub: t(`alerts.kinds.${row.code}.sub`),
+      };
+    case 'fuel_count_variance':
+      return {
+        title: t('alerts.kinds.fuel_count_variance.title', {
+          tank,
+          diff: milli(row.diffMilli),
+          pct: row.pctE1 == null ? DASH : formatUpTo(row.pctE1 / 10, 1),
+        }),
+        // The loss value only with money read (P:14731; the backend leaves it out, Q611 a).
+        sub: t(
+          row.lossAmount == null
+            ? 'alerts.kinds.fuel_count_variance.sub'
+            : 'alerts.kinds.fuel_count_variance.subLoss',
+          { tol: whole(row.tolPct), sum: money(row.lossAmount), doc: text(row.docNo) },
+        ),
+      };
+    case 'fuel_norm_exceeded':
+      return {
+        title: t('alerts.kinds.fuel_norm_exceeded.title', { machine }),
+        sub: t('alerts.kinds.fuel_norm_exceeded.sub', {
+          lph: milli(row.lphMilli),
+          norm: milli(row.normMilli),
+        }),
+      };
+    default:
+      return null;
+  }
+}
+
 export function wordsOf(row: Alert, context: Context): AlertWords {
-  return financeWords(row, context) ?? fieldWords(row, context) ?? { title: DASH, sub: '' };
+  return (
+    financeWords(row, context) ??
+    fieldWords(row, context) ??
+    stockMachineWords(row, context) ?? { title: DASH, sub: '' }
+  );
 }
 
 /** The row's words with its farm's term and name. */

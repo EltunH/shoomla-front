@@ -5696,6 +5696,45 @@
       "rows_unplanted": {
         "title": "{{parcel}} — {{n}} rows without a variety",
         "sub": "record the planting (an empty row is not in the agro plan)"
+      },
+      "stock_below_min": {
+        "title": "{{material}} — stock below the minimum",
+        "sub": "{{farm}}: left {{left}} < min {{min}} — plan a purchase"
+      },
+      "tara_out_long": {
+        "title": "{{party}} — tara out for {{days}} days",
+        "sub": "{{items}} — write a return or a «left with them» receipt"
+      },
+      "machine_service_due": {
+        "title": "{{machine}} — SERVICE DUE",
+        "sub": "SERVICE DUE — target {{target}} h, now {{current}} h"
+      },
+      "machine_inspection_due": {
+        "pastTitle": "{{machine}} — inspection/insurance EXPIRED",
+        "pastSub": "{{date}} — ended {{days}} days ago",
+        "nearTitle": "{{machine}} — inspection/insurance due soon",
+        "nearSub": "{{date}} — {{days}} days left"
+      },
+      "fuel_tank_low": {
+        "title": "{{tank}} — fuel below the minimum",
+        "sub": "left {{left}} L · limit {{min}} L — plan a purchase"
+      },
+      "fuel_count_shortage_streak": {
+        "title": "{{tank}} — 2+ counts in a row come out SHORT",
+        "sub": "check for loss/theft/calibration — a repeated shortage is a serious signal"
+      },
+      "fuel_count_variance": {
+        "title": "{{tank}} — count difference {{diff}} L ({{pct}}%)",
+        "sub": "tolerance {{tol}}% — {{doc}}",
+        "subLoss": "tolerance {{tol}}% · loss value {{sum}} — {{doc}}"
+      },
+      "fuel_norm_exceeded": {
+        "title": "{{machine}} — fuel use above the norm",
+        "sub": "{{lph}} L/engine-hour · norm {{norm}} L/engine-hour (issues linked to work entries)"
+      },
+      "fuel_recount_due": {
+        "title": "{{tank}} — must be counted again",
+        "sub": "the purchase the count counted was voided — write a new count"
       }
     }
   }

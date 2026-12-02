@@ -5696,6 +5696,45 @@
       "rows_unplanted": {
         "title": "{{parcel}} — {{n}} cərgə sortsuz",
         "sub": "əkməni qeyd edin (boş cərgə aqro-plana düşmür)"
+      },
+      "stock_below_min": {
+        "title": "{{material}} — anbar qalığı minimumdan aşağı",
+        "sub": "{{farm}}: qalıq {{left}} < min {{min}} — alış planla"
+      },
+      "tara_out_long": {
+        "title": "{{party}} — tara {{days}} gündür kənarda",
+        "sub": "{{items}} — qaytarma və ya «onlarda qaldı» qəbzi yazın"
+      },
+      "machine_service_due": {
+        "title": "{{machine}} — BAXIM VAXTIDIR",
+        "sub": "BAXIM VAXTIDIR — hədəf {{target}} h, cari {{current}} h"
+      },
+      "machine_inspection_due": {
+        "pastTitle": "{{machine}} — müayinə/sığorta VAXTI KEÇİB",
+        "pastSub": "{{date}} — {{days}} gün əvvəl bitib",
+        "nearTitle": "{{machine}} — müayinə/sığorta vaxtı yaxınlaşır",
+        "nearSub": "{{date}} — {{days}} gün qalıb"
+      },
+      "fuel_tank_low": {
+        "title": "{{tank}} — yanacaq minimum həddən aşağıdır",
+        "sub": "qalıq {{left}} L · hədd {{min}} L — alış planlaşdırın"
+      },
+      "fuel_count_shortage_streak": {
+        "title": "{{tank}} — 2+ ardıcıl sayım ƏSKİK çıxır",
+        "sub": "itki/oğurluq/kalibr araşdırın — təkrarlanan əskik ciddi siqnaldır"
+      },
+      "fuel_count_variance": {
+        "title": "{{tank}} — sayım fərqi {{diff}} L ({{pct}}%)",
+        "sub": "tolerans {{tol}}% — {{doc}}",
+        "subLoss": "tolerans {{tol}}% · itki dəyəri {{sum}} — {{doc}}"
+      },
+      "fuel_norm_exceeded": {
+        "title": "{{machine}} — yanacaq sərfi normadan yuxarı",
+        "sub": "{{lph}} L/m-saat · norma {{norm}} L/m-saat (iş qeydinə bağlı verilmələr)"
+      },
+      "fuel_recount_due": {
+        "title": "{{tank}} — yenidən sayılmalıdır",
+        "sub": "sayımın saydığı alış ləğv olunub — yeni sayım yazın"
       }
     }
   }

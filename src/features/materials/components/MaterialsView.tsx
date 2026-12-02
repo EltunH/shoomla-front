@@ -125,6 +125,13 @@ export function MaterialsView() {
     openStockRow(hitState, hitRow);
     void navigate({ search: location.search }, { replace: true, state: null });
   }, [hitState, hitRow, location.search, navigate]);
+  // The alerts' tara row lands on the Tara tab (`matTab:'tara'`, P:14750; group BF, BF2d), read once.
+  const taraAsked = (location.state as { materialsTab?: string } | null)?.materialsTab === 'tara';
+  useEffect(() => {
+    if (!taraAsked) return;
+    setView({ tab: 'tara' });
+    void navigate({ search: location.search }, { replace: true, state: null });
+  }, [taraAsked, location.search, navigate, setView]);
 
   return (
     <>
