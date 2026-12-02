@@ -897,8 +897,10 @@ builder runs the point-5 edge set and one `npm run e2e` by hand.
   - BG-follow: the min-stock alert (gate BG5 G-6). «{material} — anbar qalığı minimumdan aşağı», «{farm}: qalıq {cur}
     {unit} < min {minQ} — alış planla» → Anbar with «Anbarda» (P:14704-14712, map `Materials Stock Logic.md:252`) is an
     entry of the Xəbərdarlıqlar feed (`_alAdd`), whose screen is still `ModulePlaceholderPage` (`/alerts`). The data is
-    on the contract: `GET /v1/materials/stock` rows carry `belowMinimum` (R-31), `minQuantityMilli`, `inStockMilli`,
-    `unitId`, `farmName`; no AN or BR. Built with the alerts feed (row F-6 in `bw8h-materials-tara.md` §15).
+    on the contract as the feed's own alert: `GET /v1/alerts` kind `stock_below_min` with the material, `inStockMilli`
+    and `minMilli` (`api/openapi.json:31659`, `:53946`, `:54207-54231`); the backend derives it, the feed reads that kind
+    and builds the text (no frontend rule over the stock row's `belowMinimum`, gate BG5 G-39); no AN or BR. Built with
+    the alerts feed (row F-6 in `bw8h-materials-tara.md` §15).
     Status: pending
 - BG6 Finance: FC1 .. FC5, BW7, BW8j1 .. j9, OA8 (task norm is registry — move to BG1 if the gate prefers).
 - Then: push, wiki ingest, BX4 (the final backend document).

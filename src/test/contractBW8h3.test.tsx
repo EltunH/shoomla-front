@@ -287,6 +287,43 @@ describe('H3-1 .. H3-7: the stocktake', () => {
     expect(topazSystem()).toBe(6_000);
   });
 
+  // Closeout BG5 G-36: the backend wrote the count, the answer was lost, the re-read makes the same form «Uyğundur»;
+  // sending it again unchanged keeps the key (count and reason as typed), so the backend answers the first stocktake.
+  test('F-36: the unchanged form sent again after a written-but-lost answer keeps its key', async () => {
+    const posts = bodiesOf('POST', /\/v1\/stocktakes$/);
+    let calls = 0;
+    server.use(
+      http.post(`${v1}/stocktakes`, () => {
+        calls += 1;
+        if (calls > 1) return undefined;
+        // The backend wrote 6,5 L (7,5 → 6,5), then the answer was lost.
+        let left = 1_000;
+        db.stockBatches = db.stockBatches.map((batch) => {
+          if (batch.materialId !== 'mat-f1-topaz' || left === 0) return batch;
+          const take = Math.min(left, batch.inStockMilli);
+          left -= take;
+          return { ...batch, inStockMilli: batch.inStockMilli - take };
+        });
+        return HttpResponse.json({ error: { code: 'INTERNAL', message: 'lost' } }, { status: 500 });
+      }),
+    );
+    const { dialog, save, count } = await openStocktake();
+    await count('6,5', 'dağılıb');
+    await waitFor(() => expect(save).toBeEnabled());
+    fireEvent.click(save);
+    await waitFor(() => expect(calls).toBe(1));
+    await waitFor(() =>
+      expect(
+        dialog.getByRole('group', { name: t('materials.stocktake.system') }),
+      ).toHaveTextContent(/^6,5/),
+    );
+    await waitFor(() => expect(save).toBeEnabled());
+    fireEvent.click(save);
+    await waitFor(() => expect(calls).toBe(2));
+    const [one, two] = await posts.all();
+    expect(two?.clientUuid).toBe(one?.clientUuid);
+  });
+
   test('H3-4: a 409 STALE_UPDATE keeps the dialog, re-reads and shows the new system figure', async () => {
     const { dialog, save, count } = await openStocktake();
     await count('7', 'səhv sayılıb');

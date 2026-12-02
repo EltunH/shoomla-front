@@ -120,7 +120,9 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
   const submit = () => {
     if (!isComplete) return;
     setStaleFor(null);
-    const typedKey = `${String(countedMilli)}|${differs ? reason.trim() : ''}`;
+    // The count and the reason as typed, not whether they differ: a re-read after a written-but-lost answer turns the
+    // same form «Uyğundur», and its retry must keep the key (gate BG5 G-36).
+    const typedKey = `${String(countedMilli)}|${reason.trim()}`;
     const clientUuid = keys.get(typedKey) ?? crypto.randomUUID();
     keys.set(typedKey, clientUuid);
     return save.mutateAsync(
@@ -154,7 +156,7 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
       open
       // A pending save keeps the modal: its answer (toast, field errors) needs it mounted.
       onOpenChange={(open) => !open && !inFlight.pending && onClose()}
-      // Escape and an outside click keep it, as the prototype (gate BG5 G-34); «İmtina» and × close it.
+      // Escape and an outside click keep it, as the prototype (gate BG5 G-34); «İmtina» closes it (a confirm modal has no ×, G-38).
       dismissible={false}
       width="narrow"
       grows
