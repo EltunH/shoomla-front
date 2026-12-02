@@ -57,14 +57,16 @@ export function usePriceOverridesMutation(farmId: string) {
 
 /**
  * A stocktake moves stock (FIFO shortage, surplus to the oldest batch): the farm's reads and the «Bütün bağlar» total
- * change. Also after a 409 `STALE_UPDATE`: the stock moved since it was read, the modal needs the live figure.
+ * change. Also after a 409 `STALE_UPDATE`: the stock moved since it was read, the modal needs the live figure; and after
+ * a lost answer (5xx or none): the count may have been written, so «Sistemdə» is read again (gate BG5 G-10).
  */
 export function useStocktakeMutation(farmId: string) {
   const refreshAfter = useFarmRefresh(farmId);
   return useMutation({
     mutationFn: (body: Omit<StocktakeRequest, 'farmId'>) =>
       materialsApi.createStocktake({ ...body, farmId }),
-    onSettled: (_data, error) => refreshAfter(error, 409),
+    onSettled: (_data, error) =>
+      refreshAfter(error && (!isApiError(error) || error.status >= 500) ? null : error, 409),
   });
 }
 

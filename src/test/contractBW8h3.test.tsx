@@ -245,6 +245,48 @@ describe('H3-1 .. H3-7: the stocktake', () => {
     expect(topazSystem()).toBe(6_000);
   });
 
+  // Gate BG5 G-10 (bw8h-materials-tara.md §15 F-10): the retry key belongs to the typed count, not to the open dialog;
+  // a lost answer (500 after the write) re-reads «Sistemdə».
+  test('F-10: after a lost answer «Sistemdə» is read again; a changed count is a new stocktake with a new key', async () => {
+    const posts = bodiesOf('POST', /\/v1\/stocktakes$/);
+    let calls = 0;
+    server.use(
+      http.post(`${v1}/stocktakes`, () => {
+        calls += 1;
+        if (calls > 1) return undefined;
+        // The backend wrote 6,5 L, then the answer was lost.
+        let left = 1_000;
+        db.stockBatches = db.stockBatches.map((batch) => {
+          if (batch.materialId !== 'mat-f1-topaz' || left === 0) return batch;
+          const take = Math.min(left, batch.inStockMilli);
+          left -= take;
+          return { ...batch, inStockMilli: batch.inStockMilli - take };
+        });
+        return HttpResponse.json({ error: { code: 'INTERNAL', message: 'lost' } }, { status: 500 });
+      }),
+    );
+    const { dialog, save, count, counted, user } = await openStocktake();
+    await count('6,5', 'dağılıb');
+    await waitFor(() => expect(save).toBeEnabled());
+    fireEvent.click(save);
+    await waitFor(() => expect(calls).toBe(1));
+    // «Sistemdə» follows the re-read stock (7,5 → 6,5 L).
+    await waitFor(() =>
+      expect(
+        dialog.getByRole('group', { name: t('materials.stocktake.system') }),
+      ).toHaveTextContent(/^6,5/),
+    );
+    await user.clear(counted);
+    await user.type(counted, '6');
+    await waitFor(() => expect(save).toBeEnabled());
+    fireEvent.click(save);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    const [one, two] = await posts.all();
+    expect(two?.clientUuid).not.toBe(one?.clientUuid);
+    expect(two?.lines).toMatchObject([{ countedMilli: 6_000, systemMilli: 6_500 }]);
+    expect(topazSystem()).toBe(6_000);
+  });
+
   test('H3-4: a 409 STALE_UPDATE keeps the dialog, re-reads and shows the new system figure', async () => {
     const { dialog, save, count } = await openStocktake();
     await count('7', 'səhv sayılıb');

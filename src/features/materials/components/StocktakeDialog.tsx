@@ -42,8 +42,9 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
   const { t } = useTranslation();
   const writeErrorText = useWriteErrorText();
   const save = useStocktakeMutation(farmId);
-  // One per open dialog: a save sent again after a lost answer returns the stocktake it recorded.
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  // One per typed count and reason: the same form sent again after a lost answer returns the stocktake it recorded; a
+  // changed count is a new stocktake (gate BG5 G-10). Not keyed on «Sistemdə»: its re-read must not make a retry new.
+  const [keys] = useState(() => new Map<string, string>());
   const systemId = useId();
   const [counted, setCounted] = useState('');
   const [reason, setReason] = useState('');
@@ -119,6 +120,9 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
   const submit = () => {
     if (!isComplete) return;
     setStaleFor(null);
+    const typedKey = `${String(countedMilli)}|${differs ? reason.trim() : ''}`;
+    const clientUuid = keys.get(typedKey) ?? crypto.randomUUID();
+    keys.set(typedKey, clientUuid);
     return save.mutateAsync(
       {
         clientUuid,
