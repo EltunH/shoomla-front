@@ -159,6 +159,7 @@
       "limit": "Your orchard limit is reached — contact Shoomla for another orchard."
     },
     "alerts": "Alerts",
+    "alertsCount": "Alerts: {{n}} active",
     "switchLanguage": "Change language",
     "otherLanguage": "AZ",
     "roles": {
@@ -5538,5 +5539,36 @@
       "UNCHANGED": "UNCHANGED",
       "ERROR": "ERROR"
     }
+  },
+  "alerts": {
+    "subtitle": "Active signals from every module — click a row to open its page",
+    "all": "All",
+    "categories": {
+      "FINANCE": "Finance",
+      "FIELD": "Field",
+      "LAND": "Land",
+      "STOCK": "Stock",
+      "MACHINERY": "Machinery",
+      "IRRIGATION": "Irrigation"
+    },
+    "chip": "{{label}} · {{n}}",
+    "chipsLabel": "Category",
+    "period": {
+      "label": "Below-norm signal period ",
+      "hint": "— affects below-norm signals only",
+      "toast": "Below-norm period: {{label}}"
+    },
+    "seenToggle": "«Seen»: {{n}} — show",
+    "backToActive": "← Back to active signals",
+    "empty": "No active alerts — everything is in order",
+    "emptyCategory": "No active signal in this category",
+    "headActive": "{{n}} active signals",
+    "headSeen": "{{n}} «seen» signals",
+    "headHint": "— click a row to open its page · solved ones disappear by themselves",
+    "list": "Signals",
+    "seen": "Seen",
+    "unsee": "Restore",
+    "farmSub": "{{farm}} · {{sub}}",
+    "parcel": "{{product}} orchard · {{label}}"
   }
 }

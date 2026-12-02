@@ -231,6 +231,10 @@ RBAC_PENDING, `rbac-matrix.ts:241-248`). Employees and the Reyestr tabs stay clo
 - Owner decision: Z-24 (`OWNER-QERARLAR-2.md:316`; list `DIZAYN-UYGUNSUZLUQLAR-2026-11-03.md:206`).
 - Source: `cmp-core.md:32` row 20; `cmp-land.md:48` row 28; `cmp-fieldwork.md:62` F22; `cmp-registry.md:63` row 29;
   `recheck-2026-11-19.md:72`, `:79`, `:87`, `:94`.
+- Contradiction (group BF, 2026-12-02): `api/openapi.json:31661` still says «the agronomist and the operator are 403» on
+  `GET /v1/alerts`, while `rbac-matrix.ts` gives AGRONOMIST `ALERTS` read (`docs/backend/FINAL-2026-12.md:842`). The app
+  expects the Aqronom to read `/v1/alerts` and `/summary` without FINANCE rows (prototype P:7866, P:14656; BR-91); please
+  fix the openapi text, or tell us if the 403 is the rule.
 
 ### BR-15 Default: attendance reads
 
@@ -905,6 +909,59 @@ There is no global search read (AN-25).
 - Owner decision: none named.
 - Source: `cmp-core.md:82`.
 
+### BR-90 Alerts: «Görüldü» per user
+
+The «Xəbərdarlıqlar» rows have «Görüldü» / «Geri qaytar» and a «Görüldü olanlar» view (P:14765-14784). The owner chose a
+per-user mark (Q632 a): one person's «seen» never hides a row from another. Please add a stable `seenKey` on each alert
+row (the kind, the farm and its target, no figures, so «gecikib 31 gün» and «32 gün» are one key, P:14767), a `seen`
+query on `GET /v1/alerts` and `/summary` (`false` default: the unseen rows and counts; `true`: the seen ones), and
+`PUT /v1/alerts/seen {farmId, key, seen}` for the caller (frontend path). A mark whose alert is gone is dropped, so a
+cause that comes back later is unseen again (P:14771).
+
+- Owner decision: Q632 a (`docs/questions/bf.md`); was Z-12 «later» (`OWNER-QERARLAR-2.md:304`), rule of 2026-11-30.
+
+### BR-91 Alerts: no FINANCE row without money read
+
+A role without «Pul məbləğlərini görür» gets no alert of the FINANCE category at all, in the list and in every count of
+`/summary` (P:14656: the prototype drops the whole row, not only its amount), and no money figure on the other rows
+(the fuel loss value, P:14731; Q611 a).
+
+- Owner decision: prototype rule (P:14656); Q611 a for the amounts.
+
+### BR-92 Alerts: the farm's own below-norm window
+
+`belowNormDays` absent: each farm counts its below-norm rows over its own `belowNormWindowDays` (BR-07), so «Bütün
+bağlar» reads every farm by its own setting; today the default 7 applies. The Sahib sets the window from the alerts
+screen or Tənzimləmələr (one key, P:10022, P:14764); the others see it.
+
+- Owner decision: Q635 a.
+
+### BR-93 Alerts: today's wage pay day
+
+The prototype alert «BU GÜN işçi ödəniş günüdür ({names})» / «bu gün ödəniləcək: {sum} · {n} kateqoriya/briqada»
+(P:14664, from today's wage rows P:9255-9265) has no code. Please add `wage_payday_today` (FINANCE, AMBER) with
+`businessDate`, `count` (categories / brigades), `amountOpen` and the payee names (AN-326 `names`); the figures already
+exist on `GET /v1/finance/payroll-today` (vault `3.13-alerts.md:208`).
+
+- Owner decision: rule of 2026-11-30 (a prototype feature the backend lacks stays).
+
+### BR-94 Alerts: storage lots
+
+Three prototype alerts on own-harvest lots have no code (P:14716-14721): `lot_open_long` (open longer than the lot's
+warning days: `ageDays`, `thresholdDays`, product, remainder `leftGram`, `place`), `lot_maya_incomplete` (costs on the
+lot, no production cost yet: `amountOpen`), `lot_ready_to_close` (remainder 0, the lot still open). All FINANCE, AMBER,
+with `lotId` and the lot's `docNo`.
+
+- Owner decision: rule of 2026-11-30; lots BR-59.
+
+### BR-95 Alerts: tara held too long
+
+The prototype alert «{party} — tara {N} gündür kənarda» (P:14739-14750) has no code. Please add `tara_out_long` (STOCK,
+AMBER) per party holding the farm's tara longer than `taraWarnDays`: `partyId`, `ageDays` of the oldest batch and the
+lines «{qty} {type}» (AN-326 `names`); the age already exists on the tara balance (BR-52).
+
+- Owner decision: rule of 2026-11-30; BR-52.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1008,3 +1065,9 @@ them without the backend.
 | BR-78 | Crew wage payment by category                   | Q556 (2026-11-30)                  |
 | BR-79 | Split expense: backend sums the lines           | Q561 (2026-11-30)                  |
 | BR-80 | Registry items filed only in drafts             | Q495, Q508, Q509                   |
+| BR-90 | Alerts: «Görüldü» per user                      | Q632 a                             |
+| BR-91 | Alerts: no FINANCE row without money read       | P:14656, Q611 a                    |
+| BR-92 | Alerts: the farm's own below-norm window        | Q635 a                             |
+| BR-93 | Alerts: today's wage pay day                    | rule of 2026-11-30                 |
+| BR-94 | Alerts: storage lots                            | rule of 2026-11-30, BR-59          |
+| BR-95 | Alerts: tara held too long                      | rule of 2026-11-30, BR-52          |

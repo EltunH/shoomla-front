@@ -1,8 +1,9 @@
 import { Bell, PanelLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { useAlertBellCount } from '@/features/alerts';
 import { canSee, roleIn, roleLabelOf, useCurrentUser } from '@/features/auth';
-import { FarmSwitcher, useAccess } from '@/features/farm-scope';
+import { FarmSwitcher, useAccess, useSelectedFarm } from '@/features/farm-scope';
 import { GlobalSearch } from '@/features/search';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { IconButton, LanguageToggle, Logo } from '@/shared/ui';
@@ -25,6 +26,9 @@ export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const roleLabel = roleLabelOf(user, t);
   const isCollapsed = useNavStore((state) => state.isCollapsed);
   const toggleCollapsed = useNavStore((state) => state.toggleCollapsed);
+  const { farmId } = useSelectedFarm();
+  const hasBell = canSee(access, 'alerts') && roleIn(access) !== 'AGRONOMIST';
+  const bellCount = useAlertBellCount(farmId, hasBell);
 
   return (
     <header className="sticky top-0 z-30 flex h-[60px] items-center gap-1.5 border-b border-border bg-surface px-3 md:gap-4 md:px-[30px]">
@@ -54,22 +58,23 @@ export function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
       <GlobalSearch />
       <div className="flex-1" />
       <LanguageToggle />
-      {/* Alert count needs an endpoint (docs/API_NEEDS.md AN-6); hidden for Operator and Agronomist (L16667). */}
-      {canSee(access, 'alerts') && roleIn(access) !== 'AGRONOMIST' && (
+      {/* Hidden for Operator and Agronomist (L16667); the unseen count of the header farm (P:226-229, P:16879). */}
+      {hasBell && (
         <Link
           to={MODULE_PATHS.alerts}
-          aria-label={t('shell.alerts')}
+          aria-label={bellCount ? t('shell.alertsCount', { n: bellCount }) : t('shell.alerts')}
           className="relative flex size-9 items-center justify-center rounded-control border border-border bg-surface text-ink-3 hover:bg-canvas"
         >
           <Bell aria-hidden className="size-[18px]" />
-          {/* Count placeholder until AN-6 delivers the number (owner answer Q17). */}
-          <span
-            aria-hidden
-            title={t('common.soon')}
-            className="absolute -top-[3px] -end-[3px] flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-surface bg-disabled px-[3px] text-[10px] font-bold text-white"
-          >
-            –
-          </span>
+          {/* No «99+» cap, as the prototype (P:16879). */}
+          {bellCount !== null && bellCount > 0 && (
+            <span
+              aria-hidden
+              className="absolute -top-[3px] -end-[3px] flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-surface bg-notify px-[3px] text-[10px] font-bold text-white"
+            >
+              {bellCount}
+            </span>
+          )}
         </Link>
       )}
       {/* The 6px start padding is the prototype's (P:230): the bell sits 22px before the avatar. */}

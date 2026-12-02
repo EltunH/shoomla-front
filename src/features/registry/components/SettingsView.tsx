@@ -18,7 +18,6 @@ import { canWriteSettings } from '../permissions';
 import { RegistrySectionSelect } from './RegistrySectionSelect';
 import { SalaryStartRow } from './SalaryStartRow';
 import {
-  OptionSegment,
   OptionSetting,
   SettingHint,
   SettingRow,
@@ -387,16 +386,13 @@ function SettingsSections({
           ) : data.belowNormWindowDays == null ? (
             notStored
           ) : canWrite ? (
-            // Q339 b, Q17: the below-norm window waits for Xəbərdarlıqlar (no reader yet).
-            <ComingSoon>
-              <OptionSegment
-                label={windowRow.label}
-                options={windowOptions}
-                value={data.belowNormWindowDays}
-                disabled
-                onPick={() => undefined}
-              />
-            </ComingSoon>
+            // Q339 b: live since Xəbərdarlıqlar reads it (group BF, BF2a; the period chips there write the same key).
+            <OptionSetting
+              label={windowRow.label}
+              options={windowOptions}
+              value={data.belowNormWindowDays}
+              onSave={(next) => save({ belowNormWindowDays: next })}
+            />
           ) : (
             <SettingText>
               {windowOptions.find((option) => option.value === data.belowNormWindowDays)?.label ??

@@ -1,0 +1,88 @@
+(lock wait 0 s)
+S head: 44 aktiv siqnal
+S subtitle: Xəbərdarlıqlar Bütün modullardan aktiv siqnallar — sətrə klik aid səhifəyə aparır
+S bell: 44
+S bell box: {"w":36,"h":36,"badge":"rgb(239, 68, 68)"}
+S chips: ["Hamısı · 44 [on]","Maliyyə · 14","Sahə · 18","Torpaq · 2","Anbar · 1","Texnika · 7","Suvarma · 2"]
+S rows: 20
+S row 1: {"title":"—","cat":"Maliyyə","icon":"rgb(254, 242, 242)","box":"982x63"}
+S row 2: {"title":"—","cat":"Maliyyə","icon":"rgb(254, 242, 242)","box":"982x63"}
+S row 3: {"title":"—","cat":"Maliyyə","icon":"rgb(254, 242, 242)","box":"982x63"}
+S row 4: {"title":"—","cat":"Maliyyə","icon":"rgb(254, 242, 242)","box":"982x63"}
+S row 5: {"title":"—","cat":"Texnika","icon":"rgb(254, 242, 242)","box":"982x63"}
+S row 6: {"title":"—","cat":"Texnika","icon":"rgb(254, 242, 242)","box":"982x63"}
+S row 7: {"title":"—","cat":"Torpaq","icon":"rgb(254, 242, 242)","box":"982x63"}
+S row 8: {"title":"—","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+S row 9: {"title":"—","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+S row 10: {"title":"—","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+S row 11: {"title":"—","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+S row 12: {"title":"—","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+S row 13: {"title":"—","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+S row 14: {"title":"—","cat":"Sahə","icon":"rgb(255, 251, 235)","box":"982x63"}
+S row 15: {"title":"—","cat":"Sahə","icon":"rgb(255, 251, 235)","box":"982x63"}
+S row 16: {"title":"—","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+S row 17: {"title":"—","cat":"Sahə","icon":"rgb(255, 251, 235)","box":"982x63"}
+S row 18: {"title":"—","cat":"Sahə","icon":"rgb(255, 251, 235)","box":"982x63"}
+S row 19: {"title":"—","cat":"Sahə","icon":"rgb(255, 251, 235)","box":"982x63"}
+S row 20: {"title":"—","cat":"Sahə","icon":"rgb(255, 251, 235)","box":"982x63"}
+S more: 1
+S reads: ["GET /v1/alerts/summary?farmId=f1&belowNormDays=7","GET /v1/alerts/summary?farmId=f1&belowNormDays=7&seen=true","GET /v1/alerts?farmId=f1&belowNormDays=7&page=1&limit=20","GET /v1/alerts/summary?farmId=f1&belowNormDays=7&seen=true","GET /v1/alerts?farmId=f1&belowNormDays=7&page=1&limit=20"]
+S overflow: 0
+C Texnika rows: ["—","—","—","—","—","—","—"]
+C second click: ["Hamısı · 44 [on]","Maliyyə · 14","Sahə · 18","Torpaq · 2","Anbar · 1","Texnika · 7","Suvarma · 2"]
+C period row: Norma-altı siqnalların dövrü — yalnız norma-altı siqnallara təsir edir: Bu gün Son 7 gün Son 30 gün Hamısı
+C period toast: ["✓","Norma-altı dövrü: Hamısı","×"]
+C chips after Hamısı: ["Hamısı · 47","Maliyyə · 14","Sahə · 21 [on]","Torpaq · 2","Anbar · 1","Texnika · 7","Suvarma · 2"]
+C chips after 7: ["Hamısı · 44","Maliyyə · 14","Sahə · 18 [on]","Torpaq · 2","Anbar · 1","Texnika · 7","Suvarma · 2"]
+C reads: ["GET /v1/farm-settings?farmId=f1","GET /v1/farm-settings?farmId=f1","GET /v1/alerts/summary?farmId=f1&belowNormDays=0","GET /v1/alerts/summary?farmId=f1&belowNormDays=0&seen=true","GET /v1/alerts?farmId=f1&belowNormDays=0&category=FIELD&page=1&limit=20","GET /v1/alerts/summary?farmId=f1&belowNormDays=7","GET /v1/alerts/summary?farmId=f1&belowNormDays=7&seen=true","GET /v1/alerts?farmId=f1&belowNormDays=7&category=FIELD&page=1&limit=20"]
+G first: — MALİYYƏ Görüldü
+G after: {"head":"43 aktiv siqnal","bell":"43","path":"/alerts"}
+G seen view: {"head":"1 «görüldü» siqnal","chips":["Hamısı · 1 [on]","Maliyyə · 1","Sahə · 0","Torpaq · 0","Anbar · 0","Texnika · 0","Suvarma · 0"],"rows":["—"]}
+G seen opacity: 0.55
+G after restore: Xəbərdarlıqlar Bütün modullardan aktiv siqnallar — sətrə klik aid səhifəyə aparır Hamısı · 0 Maliyyə · 0 Sahə · 0 Torpaq · 0 Anbar · 0 Texnika · 0 Suvarma · 0 ← Aktiv siqnallara qayıt Bu kateqoriyada aktiv siqnal yoxdur
+A head: 48 aktiv siqnal
+A bell: 48
+A chips: ["Hamısı · 48 [on]","Maliyyə · 15","Sahə · 19","Torpaq · 3","Anbar · 2","Texnika · 7","Suvarma · 2"]
+A row 1: {"title":"—","cat":"Maliyyə","icon":"rgb(254, 242, 242)","box":"982x63"}
+A row 2: {"title":"—","sub":"Quba Bağı · —","cat":"Maliyyə","icon":"rgb(254, 242, 242)","box":"982x63"}
+A row 3: {"title":"—","sub":"Quba Bağı · —","cat":"Maliyyə","icon":"rgb(254, 242, 242)","box":"982x63"}
+A row 4: {"title":"—","sub":"Quba Bağı · —","cat":"Maliyyə","icon":"rgb(254, 242, 242)","box":"982x63"}
+A row 5: {"title":"—","sub":"Quba Bağı · —","cat":"Texnika","icon":"rgb(254, 242, 242)","box":"982x63"}
+A row 6: {"title":"—","sub":"Quba Bağı · —","cat":"Texnika","icon":"rgb(254, 242, 242)","box":"982x63"}
+A row 7: {"title":"—","sub":"Quba Bağı · —","cat":"Torpaq","icon":"rgb(254, 242, 242)","box":"982x63"}
+A row 8: {"title":"—","sub":"Quba Bağı · —","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+A row 9: {"title":"—","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+A row 10: {"title":"—","sub":"Quba Bağı · —","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+A row 11: {"title":"—","sub":"Quba Bağı · —","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+A row 12: {"title":"—","sub":"Quba Bağı · —","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+A row 13: {"title":"—","sub":"Quba Bağı · —","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+A row 14: {"title":"—","sub":"Quba Bağı · —","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+A row 15: {"title":"—","sub":"Quba Bağı · —","cat":"Sahə","icon":"rgb(255, 251, 235)","box":"982x63"}
+A row 16: {"title":"—","sub":"Quba Bağı · —","cat":"Sahə","icon":"rgb(255, 251, 235)","box":"982x63"}
+A row 17: {"title":"—","cat":"Maliyyə","icon":"rgb(255, 251, 235)","box":"982x63"}
+A row 18: {"title":"—","sub":"Quba Bağı · —","cat":"Sahə","icon":"rgb(255, 251, 235)","box":"982x63"}
+A row 19: {"title":"—","sub":"Quba Bağı · —","cat":"Sahə","icon":"rgb(255, 251, 235)","box":"982x63"}
+A row 20: {"title":"—","sub":"Quba Bağı · —","cat":"Sahə","icon":"rgb(255, 251, 235)","box":"982x63"}
+E main: Xəbərdarlıqlar Bütün modullardan aktiv siqnallar — sətrə klik aid səhifəyə aparır Hamısı · 0 Maliyyə · 0 Sahə · 0 Torpaq · 0 Anbar · 0 Texnika · 0 Suvarma · 0 Aktiv xəbərdarlıq yoxdur — hər şey qaydasındadır
+E bell: 
+Q aqronom path: /alerts
+Q aqronom bell: no bell
+Q aqronom nav: 1
+Q aqronom head: 30 aktiv siqnal
+Q aqronom chips: ["Hamısı · 30 [on]","Maliyyə · 0","Sahə · 18","Torpaq · 2","Anbar · 1","Texnika · 7","Suvarma · 2"]
+Q aqronom cats: ["Texnika","Torpaq","Sahə","Suvarma"]
+M muhasib path: /alerts
+M muhasib bell: 43
+M muhasib nav: 1
+M muhasib head: 43 aktiv siqnal
+M muhasib chips: ["Hamısı · 43 [on]","Maliyyə · 13","Sahə · 18","Torpaq · 2","Anbar · 1","Texnika · 7","Suvarma · 2"]
+M muhasib cats: ["Maliyyə","Texnika","Torpaq","Sahə"]
+B baxis path: /alerts
+B baxis bell: 43
+B baxis nav: 1
+B baxis head: 43 aktiv siqnal
+B baxis chips: ["Hamısı · 43 [on]","Maliyyə · 13","Sahə · 18","Torpaq · 2","Anbar · 1","Texnika · 7","Suvarma · 2"]
+B baxis cats: ["Maliyyə","Texnika","Torpaq","Sahə"]
+R operator path: /field-work
+R operator bell: no bell
+R operator nav: 0

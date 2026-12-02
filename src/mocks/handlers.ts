@@ -1,4 +1,5 @@
 import { contractGuard } from './contractGuard';
+import { alertsHandlers } from './handlers/alerts';
 import { authHandlers } from './handlers/auth';
 import { exportHandlers } from './handlers/exports';
 import { farmSettingsHandlers } from './handlers/farmSettings';
@@ -53,4 +54,5 @@ export const handlers = [
   ...taraHandlers,
   ...financeHandlers,
   ...searchHandlers,
+  ...alertsHandlers,
 ];

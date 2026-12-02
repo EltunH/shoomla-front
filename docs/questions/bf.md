@@ -39,7 +39,7 @@ Mənbə: `docs/inventory/drafts/bf2a-alerts-screen.md` S-5, S-18
 - Tövsiyəm: a (2026-11-30 qaydası Z-12-dən sonradır; «gördüm» hər insanın öz diqqətidir: Sahibin görməsi Mühasibin
   işini gizlətməməlidir) [Ehtimal].
 - Default: a
-- Built: —
+- Built: a (BF2a: `PUT /v1/alerts/seen`, `seen` view, BR-90; the mock keeps the marks per user)
 
 Cavab:
 
@@ -56,7 +56,7 @@ Mənbə: `docs/inventory/drafts/bf2a-alerts-screen.md` S-2, S-19
 - b) prototip kimi: «Göllər · 0», suvarma yalnız «Hamısı»da.
 - Tövsiyəm: a (prototipdə bu səhvdir: süzgəc öz siqnalını tapmır, 0 göstərən çip yanıldır) [Ehtimal].
 - Default: a
-- Built: —
+- Built: a (BF2a: chips «Hamısı, Maliyyə, Sahə, Torpaq, Anbar, Texnika, Suvarma»)
 
 Cavab:
 
@@ -73,7 +73,7 @@ Mənbə: `docs/inventory/drafts/bf2d-alerts-stock-machinery.md` D-10, D-11
 - c) çip indi 0 ilə göstərilir.
 - Tövsiyəm: a (datası yaradılmayan siqnal üçün mock icad etmək olmaz; 0 göstərən çip yanıldır) [Ehtimal].
 - Default: a
-- Built: —
+- Built: a (BF2a: no «Aqronom» chip, the two agronomy alerts wait for the Aqronomluq module)
 
 Cavab:
 
@@ -94,7 +94,8 @@ Mənbə: `docs/inventory/drafts/bf2a-alerts-screen.md` S-4
   standart dəyəridir.
 - Tövsiyəm: a (prototip bir açar işlədir, backend onu bağ ayarı edib; Tənzimləmələrdəki sətir də elə canlanır) [Ehtimal].
 - Default: a
-- Built: —
+- Built: a (BF2a: the Sahib's pick writes the farm's `belowNormWindowDays`, the Tənzimləmələr row is live; others and
+  «Bütün bağlar» read only, BR-92)
 
 Cavab:
 
@@ -109,7 +110,7 @@ Mənbə: `docs/inventory/drafts/bf2a-alerts-screen.md` S-11
 - b) bir uzun siyahı: app səhifələri 100-lük oxuyub birləşdirir.
 - Tövsiyəm: a (backend standartı, app-in digər siyahıları kimi; 98 sətir telefonda çox uzundur) [Ehtimal].
 - Default: a
-- Built: —
+- Built: a (BF2a: pages of 20 with «Daha çox göstər»; the head and the bell show the total)
 
 Cavab:
 

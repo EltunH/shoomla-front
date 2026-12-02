@@ -172,6 +172,8 @@ export const db = {
   units: seedUnits(),
   /** «Reyestr › Məhsullar» product categories, per orchard (owner Q223 b, BW8b2); the products are `PRODUCTS`. */
   productCategories: seedProductCategories(),
+  /** «Görüldü» alert keys per user id, with the day of the mark (BR-90, owner Q632 a); the seed has none. */
+  alertSeen: new Map<string, Map<string, string>>(),
 };
 
 export type FieldMaterial = {
@@ -330,6 +332,7 @@ export function resetMockDb() {
   resetFinanceCategories();
   resetProducts();
   db.productCategories = seedProductCategories();
+  db.alertSeen.clear();
   Object.assign(FARM_SETTINGS, seedFarmSettings());
   resetUsers();
   resetAccounts();

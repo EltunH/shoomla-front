@@ -4066,7 +4066,7 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
   siyahı hamı üçün birdir (P:14768-14771). Backend-də görülmə yoxdur (vault 3.13.10.6 №18); Z-12 «Görüldü sonra»;
   2026-11-30 qaydası: sağlam frontend funksiyası qalır, backend-ə tələb yazılır.
 - a) indi, hər istifadəçinin öz siyahısı (backend tələbi); b) indi, təşkilat üçün bir siyahı (prototip); c) sonra.
-- Tövsiyəm: a [Ehtimal]. Default: a. Built: —
+- Tövsiyəm: a [Ehtimal]. Default: a. Built: a (BF2a, BR-90)
 - Cavab:
 
 ### Q633 - Suvarma siqnalları üçün kateqoriya çipi
@@ -4074,7 +4074,7 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
 - Kontekst: çiplər sabitdir, «Göllər» həmişə 0, suvarma siqnalları («Suvarma», P:14688) heç bir çipə düşmür
   (P:14774; canlı qa-aqronom). Backend kateqoriyası `IRRIGATION` (`api/openapi.json:31737`).
 - a) «Göllər» yerinə «Suvarma · N»; b) prototip kimi.
-- Tövsiyəm: a [Ehtimal]. Default: a. Built: —
+- Tövsiyəm: a [Ehtimal]. Default: a. Built: a (BF2a)
 - Cavab:
 
 ### Q634 - «Aqronom» çipi və onun iki siqnalı
@@ -4082,7 +4082,7 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
 - Kontekst: «tövsiyə gecikib», «nəticə qiymətləndirilməyib» (P:14699-14700); app-də Aqronomluq yoxdur, backend-də
   kod, kateqoriya və marşrut yoxdur.
 - a) Aqronomluq modulu ilə birlikdə; b) indi backend tələbi + mock data; c) çip indi 0 ilə.
-- Tövsiyəm: a [Ehtimal]. Default: a. Built: —
+- Tövsiyəm: a [Ehtimal]. Default: a. Built: a (BF2a)
 - Cavab:
 
 ### Q635 - Norma-altı dövrü: kim dəyişir və «Bütün bağlar»da hansı dövr
@@ -4091,14 +4091,14 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
   `belowNormWindowDays` (BR-07), siyahı tək `belowNormDays` alır.
 - a) bağın ayarı: Sahib dəyişir, başqaları görür; «Bütün bağlar»da hər bağ öz ayarı ilə (backend tələbi); b) hər
   istifadəçinin öz ekran seçimi.
-- Tövsiyəm: a [Ehtimal]. Default: a. Built: —
+- Tövsiyəm: a [Ehtimal]. Default: a. Built: a (BF2a, BR-92)
 - Cavab:
 
 ### Q636 - Xəbərdarlıq siyahısı səhifələnsinmi
 
 - Kontekst: prototip bir siyahıdır (canlı 98 sətir); backend `limit` ≤ 100, standart 20.
 - a) 20-lik səhifələr; b) bir uzun siyahı (app 100-lük səhifələri birləşdirir).
-- Tövsiyəm: a [Ehtimal]. Default: a. Built: —
+- Tövsiyəm: a [Ehtimal]. Default: a. Built: a (BF2a)
 - Cavab:
 
 ### Q637 - Material importunda «Vahid» və «Doza vahidi» mətni

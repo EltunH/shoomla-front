@@ -224,7 +224,7 @@ const plusDays = (iso: string, days: number) =>
 const FINISHED = ['ENDED', 'EXPIRED'];
 
 /** `irrigation_plan_states` on the farm's today: the state, the next watering day, the missed day without water. */
-function stateOf(plan: IrrigationPlanRecord, day: string) {
+export function stateOf(plan: IrrigationPlanRecord, day: string) {
   const watered = (from: string, to: string) =>
     factsOf([plan.farmId]).some(
       (fact) =>
@@ -278,7 +278,7 @@ function planAnswer(plan: IrrigationPlanRecord) {
   return { ...row, ...stateOf(plan, today()) };
 }
 
-const isLiveParcel = (parcelId: string) =>
+export const isLiveParcel = (parcelId: string) =>
   db.parcels.some((parcel) => parcel.id === parcelId && parcel.status === 'ACTIVE');
 
 /** The words the mock's `q` searches on a schedule (P:10342: kvartal, note, creator, end reason). */

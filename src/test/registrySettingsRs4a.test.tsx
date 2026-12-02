@@ -244,18 +244,16 @@ describe('RS4a number rows (S-6 .. S-11, Q337 a, Q338 a)', () => {
     );
   });
 
-  test('fuel and window are shown disabled «tezliklə» (Q339 b)', async () => {
+  test('fuel is shown disabled «tezliklə»; the window is live since Xəbərdarlıqlar reads it (Q339 b, BF2a)', async () => {
     await openSettings();
     expect(field('Yanacaq sayım toleransı (%)')).toHaveProperty('disabled', true);
     expect(field('Yanacaq sayım toleransı (%)')).toHaveProperty('value', '2');
     const window = screen.getByRole('group', { name: 'Norma-altı siqnal pəncərəsi' });
-    expect(within(window).getByRole('button', { name: 'Son 7 gün' })).toHaveProperty(
-      'disabled',
-      true,
-    );
     expect(
       within(window).getByRole('button', { name: 'Son 7 gün' }).getAttribute('aria-pressed'),
     ).toBe('true');
+    fireEvent.click(within(window).getByRole('button', { name: 'Son 30 gün' }));
+    await waitFor(() => expect(FARM_SETTINGS.f1?.belowNormWindowDays).toBe(30));
   });
 });
 

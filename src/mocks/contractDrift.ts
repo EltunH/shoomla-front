@@ -29,6 +29,26 @@ export type ContractDrift = {
 export const contractDrift: readonly ContractDrift[] = [
   // pending: frontend routes the backend does not have yet; the app shows «—» on their 404 (owner Q494 a)
   {
+    op: 'GET /v1/alerts',
+    key: 'seen',
+    kind: 'query',
+    slice: 'pending',
+    note: 'the «Görüldü» view of the alerts, per user (BF2a, owner Q632 a): BR-90',
+  },
+  {
+    op: 'GET /v1/alerts/summary',
+    key: 'seen',
+    kind: 'query',
+    slice: 'pending',
+    note: 'the counts of the «Görüldü» view and the toggle (BF2a, owner Q632 a): BR-90',
+  },
+  {
+    op: 'PUT /v1/alerts/seen',
+    kind: 'route',
+    slice: 'pending',
+    note: 'mark one alert seen for the caller or take the mark back (BF2a, owner Q632 a): BR-90',
+  },
+  {
     op: 'GET /v1/finance/income-summary',
     key: 'seasonId',
     kind: 'required',
