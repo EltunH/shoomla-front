@@ -45,6 +45,12 @@ try {
     await x.click();
     const d = dialog(p);
     show('G-1 dialog', clean(await d.innerText()).slice(0, 220));
+    // Round 1 leftover: the cancel reason stops at 200 (mock 3 .. 200).
+    await d.getByRole('textbox').fill('səhv bağlanıb '.repeat(20));
+    show('G-1 reason maxlength / length', [
+      await d.getByRole('textbox').getAttribute('maxlength'),
+      (await d.getByRole('textbox').inputValue()).length,
+    ]);
     await d.getByRole('textbox').fill('səhv bağlanıb');
     await clearLog(p);
     await d.getByRole('button', { name: 'Sil' }).last().click();

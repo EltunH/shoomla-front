@@ -188,7 +188,7 @@ function OrchardPlantings({
           farmId={farmId}
           planting={lossFor}
           parcel={selected}
-          varietyName={data.varietyName(lossFor.varietyId, lossFor.varietyName)}
+          varietyName={data.plantingName(lossFor)}
           // Archived parcels take no new trees (P:13615, backend R-f).
           moveTargets={data.parcels.filter(
             (parcel) => parcel.id !== selected.id && parcel.status === 'ACTIVE',
@@ -201,7 +201,7 @@ function OrchardPlantings({
           farmId={farmId}
           farmName={farmName}
           planting={deleteFor}
-          varietyName={data.varietyName(deleteFor.varietyId, deleteFor.varietyName)}
+          varietyName={data.plantingName(deleteFor)}
           parcelName={t('plantings.deleteDialog.parcel', {
             product: productName(selected.productId, selected.productName),
             label: parcelLabel(selected),
@@ -213,7 +213,7 @@ function OrchardPlantings({
         <ReplantDialog
           farmId={farmId}
           loss={replantFor}
-          varietyName={data.varietyName(replantPlanting.varietyId, replantPlanting.varietyName)}
+          varietyName={data.plantingName(replantPlanting)}
           parcelName={t('plantings.drawer.parcelOption', {
             product: productName(selected.productId, selected.productName),
             label: parcelLabel(selected),
@@ -225,7 +225,7 @@ function OrchardPlantings({
         <LossVoidDialog
           farmId={farmId}
           loss={voidFor}
-          varietyName={data.varietyName(voidPlanting?.varietyId ?? '', voidPlanting?.varietyName)}
+          varietyName={data.plantingName(voidPlanting)}
           onClose={() => setVoidFor(null)}
         />
       )}

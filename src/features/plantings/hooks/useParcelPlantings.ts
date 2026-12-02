@@ -28,15 +28,25 @@ export function usePlantingsByParcel(farmId: string) {
       );
   }
   const queries = [plantingsQuery, varietiesQuery];
+  /**
+   * The name stored on the record (`stored`: a planting's, a work line's), else the one the orchard's plantings stored
+   * for the sort, else the list (live and switched-off rows), else «—». A stored name with its system key (a planting's
+   * `varietySystemKey`) reads as the sort's label (FF-b-4).
+   */
+  const varietyName = (varietyId: string, stored?: string | null, systemKey?: string | null) =>
+    (stored && varietyChipName({ name: stored, systemKey }, t)) ??
+    plantedNames.get(varietyId) ??
+    varieties.get(varietyId)?.name ??
+    '—';
 
   return {
     plantingsOf: (parcelId: string) => byParcel.get(parcelId) ?? [],
-    /**
-     * The name stored on the record (`stored`: a planting's, a work line's), else the one the orchard's plantings
-     * stored for the sort, else the list (live and switched-off rows), else «—».
-     */
-    varietyName: (varietyId: string, stored?: string | null) =>
-      stored ?? plantedNames.get(varietyId) ?? varieties.get(varietyId)?.name ?? '—',
+    varietyName,
+    /** A planting's sort by its stored name and key (the dialogs). */
+    plantingName: (planting: Planting | undefined) =>
+      planting
+        ? varietyName(planting.varietyId, planting.varietyName, planting.varietySystemKey)
+        : '—',
     /** Variety colour (AN-40); grey like the prototype's «boş» when the backend has none. */
     varietyColor: (varietyId: string) => varieties.get(varietyId)?.color ?? 'var(--color-disabled)',
     isPending: queries.some((query) => query.isPending),

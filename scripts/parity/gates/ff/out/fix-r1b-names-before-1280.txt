@@ -1,0 +1,10 @@
+(lock wait 0 s)
+panel varieties: {"Conference":3,"Konfrans":0}
+panel rowMap: {"Conference":3,"Konfrans":0}
+panel history: {"Conference":3,"Konfrans":0}
+list row f1k1: 1-ci kvartal Konfrans · Konfrans · Konfrans 3,88 ha 5 710 ağac məhsuldar 4 t
+loss dialog: {"Conference":1,"Konfrans":0}
+delete dialog: {"Conference":1,"Konfrans":0}
+replant dialog: {"Conference":1,"Konfrans":0}
+void dialog: {"Conference":1,"Konfrans":0}
+overflow: 0

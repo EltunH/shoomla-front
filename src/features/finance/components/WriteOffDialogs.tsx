@@ -254,6 +254,8 @@ export function WriteOffDeleteDialog({
         rows={2}
         value={reason}
         onChange={(event) => setReason(event.target.value)}
+        // The cancel takes 3 .. 200 (FF gate round 1): a longer reason never reaches the backend.
+        maxLength={200}
         aria-label={t('finance.writeOffs.cancelReason')}
         placeholder={t('finance.writeOffs.cancelReasonPlaceholder')}
         className="mb-2 rounded-control px-3 py-[10px] text-body"

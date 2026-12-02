@@ -154,7 +154,7 @@ export function PlantingHistory({
 }: {
   farmId: string;
   plantings: Planting[];
-  varietyName: (varietyId: string, stored?: string | null) => string;
+  varietyName: (varietyId: string, stored?: string | null, systemKey?: string | null) => string;
   onReplant: ReplantHandler;
   /** The trash icon of an open loss: the void dialog (P:723). */
   onVoid: ReplantHandler;
@@ -198,7 +198,7 @@ export function PlantingHistory({
             <li key={planting.id} className="flex flex-col gap-2">
               <p className="flex flex-wrap items-center gap-2">
                 <span className="text-body font-bold">
-                  {varietyName(planting.varietyId, planting.varietyName)}
+                  {varietyName(planting.varietyId, planting.varietyName, planting.varietySystemKey)}
                 </span>
                 {badge && (
                   <span className="rounded-md bg-danger-soft px-[7px] py-px text-caption font-bold text-danger-strong tnum">

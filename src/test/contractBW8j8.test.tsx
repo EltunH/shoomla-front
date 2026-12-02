@@ -648,6 +648,31 @@ describe('BW8j8 Ziyan writes', () => {
     ).toBeVisible();
   });
 
+  // FF gate round 1 leftover: the cancel reason is 3 .. 200 (mock `damage-entries/:id/cancel`); the field stops at 200.
+  test('J8-12 FF: a pasted 250-character cancel reason stops at 200 and the cancel goes through', async () => {
+    manualRecord();
+    const cancels = sent('POST', /\/v1\/finance\/damage-entries\/[^/]+\/cancel$/);
+    const { user } = await openJournal();
+    await user.click(
+      await screen.findByRole('button', {
+        name: t('finance.writeOffs.deleteOf', { object: 'Dolu vurdu' }),
+      }),
+    );
+    const dialog = within(
+      await screen.findByRole('dialog', { name: t('finance.writeOffs.deleteTitle') }),
+    );
+    const field = dialog.getByRole<HTMLTextAreaElement>('textbox', {
+      name: t('finance.writeOffs.cancelReason'),
+    });
+    await user.click(field);
+    await user.paste('a'.repeat(250));
+    expect(field.maxLength).toBe(200);
+    expect(field.value).toHaveLength(200);
+    await user.click(dialog.getByRole('button', { name: t('finance.writeOffs.delete') }));
+    expect(await screen.findByText(t('finance.writeOffs.deleted'))).toBeVisible();
+    expect(cancels).toHaveLength(1);
+  });
+
   test('J8-12 archived: the × stays on an archived farm (a settlement write, F09-1)', async () => {
     const farm = FARMS.find((item) => item.id === 'f2')!;
     farm.status = 'ARCHIVED';
