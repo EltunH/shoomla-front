@@ -3237,7 +3237,7 @@ function writeSaleTara(request: Request, data: IncomeData, sale: FinanceEvent) {
   (data.taraLines ?? []).forEach((line) => {
     const type = db.taraTypes.find((item) => item.id === line.typeId);
     if (!type) return;
-    writeTaraMove(request, {
+    const { id } = writeTaraMove(request, {
       farmId: sale.farmId,
       kind: line.returns ? 'gonder' : 'satis',
       typeId: type.id,
@@ -3248,6 +3248,9 @@ function writeSaleTara(request: Request, data: IncomeData, sale: FinanceEvent) {
       date: sale.businessDate,
       note: `Satış yükü ilə — ${sale.docNo}${line.returns ? '' : ' · qayıtmır'}`,
     });
+    db.taraMoves = db.taraMoves.map((move) =>
+      move.id === id ? { ...move, saleId: sale.id } : move,
+    );
   });
 }
 
@@ -5951,6 +5954,24 @@ export const financeHandlers = [
     if (covered > 0 && isHeld) return paymentBlock(covered);
     if (isLocked(event.farmId, event.businessDate))
       return locked([event.farmId], event.businessDate);
+    // Owner Q628 a: a sale and its tara are one document (BR-53): the void takes its TA- moves back in the same write,
+    // refused when that would leave a place below zero (the tara «mənfi yazı BLOK», 3.07-materials.md:248), e.g. the
+    // customer already gave the boxes back.
+    const kept = db.taraMoves.filter((move) => move.saleId !== event.id);
+    if (kept.length < db.taraMoves.length) {
+      const calc = taraCalc(kept, db.taraTypes);
+      const short = db.taraMoves
+        .filter((move) => move.saleId === event.id)
+        .find((move) =>
+          [move.from, move.to].some((place) => place && calc.balanceOf(place, move.typeId) < 0),
+        );
+      if (short) {
+        return apiError(409, 'STOCK_INSUFFICIENT', 'The sale tara has moved since', {
+          details: { field: 'taraLines', moveId: short.id },
+        });
+      }
+    }
+    db.taraMoves = kept;
     db.financeEvents = db.financeEvents.map((item) =>
       item.id === event.id
         ? { ...item, status: 'VOID' as const, voidReason: body.data.reason.trim() }

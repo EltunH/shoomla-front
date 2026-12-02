@@ -5,6 +5,7 @@ import { financeApi } from '@/features/finance/api/financeApi';
 import { taraApi } from '@/features/materials/api/taraApi';
 import { db } from '@/mocks/db';
 import { nextFinanceDocNo } from '@/mocks/financeDocNo';
+import { taraCalc } from '@/mocks/tara';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
 import { recordRequests, slowDoubleClick } from './requests';
@@ -137,6 +138,58 @@ test('T-5, T-8: one save on a double click: TA gonder + TA satis, no «Qablaşd�
   expect(db.financeEvents.some((item) => (item.note ?? '').startsWith('Export tarası'))).toBe(
     false,
   );
+});
+
+// Owner Q628 a (FINAL OD-g-2; docs/inventory/drafts/ff-frontend-fixes.md Q628): the sale and its tara are one document.
+test('Q628 a: voiding a sale with tara lines takes its TA- moves back; the farm balance is as before', async () => {
+  const { counts, save, taraOn, fillSale } = await openDrawer();
+  const moves = db.taraMoves.length;
+  const box = () => taraApi.balances('f1', 'tt-f1-box');
+  const before = await box();
+  await fillSale();
+  await taraOn();
+  setCount(counts()[0]!, '2');
+  await waitFor(() => expect(save()).toBeEnabled());
+  fireEvent.click(save());
+  expect(await screen.findByText('GS-007 — gəlir qeyd olundu')).toBeVisible();
+  expect(db.taraMoves).toHaveLength(moves + 1);
+  const sale = db.financeEvents.find((item) => item.docNo === 'GS-007')!;
+  await financeApi.cancelEvent(sale.id, { farmId: 'f1', reason: 'səhv satış' });
+  expect(db.taraMoves).toHaveLength(moves);
+  expect(await box()).toEqual(before);
+});
+
+test('Q628 a: a void whose take-back would leave the customer below zero is refused (tara «mənfi yazı BLOK»)', async () => {
+  const { counts, save, taraOn, fillSale } = await openDrawer();
+  await fillSale();
+  await taraOn();
+  setCount(counts()[0]!, '2');
+  await waitFor(() => expect(save()).toBeEnabled());
+  fireEvent.click(save());
+  expect(await screen.findByText('GS-007 — gəlir qeyd olundu')).toBeVisible();
+  // The customer gives every box back afterwards (35 held + the sale's 2).
+  const BAKI = 'p:Bakı Marketləri ASC' as const;
+  const held = taraCalc(db.taraMoves, db.taraTypes).balanceOf(BAKI, 'tt-f1-box');
+  db.taraMoves = [
+    ...db.taraMoves,
+    {
+      ...db.taraMoves.at(-1)!,
+      id: 'TA-099',
+      kind: 'qayit',
+      qtyMilli: held,
+      from: BAKI,
+      to: 'f:f1',
+      note: '',
+      saleId: undefined,
+    },
+  ];
+  const moves = db.taraMoves.length;
+  const sale = db.financeEvents.find((item) => item.docNo === 'GS-007')!;
+  await expect(
+    financeApi.cancelEvent(sale.id, { farmId: 'f1', reason: 'səhv satış' }),
+  ).rejects.toMatchObject({ status: 409, code: 'STOCK_INSUFFICIENT' });
+  expect(db.taraMoves).toHaveLength(moves);
+  expect(db.financeEvents.find((item) => item.id === sale.id)?.status).not.toBe('VOID');
 });
 
 test('T-6, T-7: after a sale with non-returning tara the maya and the load card carry no tara expense', async () => {

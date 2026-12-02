@@ -48,6 +48,8 @@ export type TaraMove = {
   note: string;
   /** A transfer back (journal «Qaytarma»). */
   ret?: boolean;
+  /** The sale whose tara line wrote it (BR-53): the sale's void takes it back in the same write (owner Q628 a). */
+  saleId?: string;
   /** The type's opening stock (a `sayim` in the store): the backend's OPENING kind (BW8h5). */
   opening?: boolean;
   who: string;
