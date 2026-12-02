@@ -914,8 +914,10 @@ inventories first, one question file `docs/questions/bf.md`, build without stops
 - BF0 Prototype logic map `wiki/prototype/Alerts Logic.md` (the Xəbərdarlıqlar feed `_alAdd`, P:14660-14720 range;
   no map yet, Phase M rule: no build without a map). Status: complete (`2187153a`; 36 alert kinds A1-A36, live
   `scripts/parity/bf/bf0*.mjs`)
-- BF1 Materials catalogue import / export (Q250 a, RC6 I-40, gate BG1a G-19). Status: inventory ready
-  (`docs/inventory/drafts/bf1-materials-import.md`, 19 rows; questions Q637, Q638). Plan note: the same Q250 a slice
+- BF1 Materials catalogue import / export (Q250 a, RC6 I-40, gate BG1a G-19). Status: built 2026-12-02, group gate
+  pending (`244ec01e`, budget `680e12b5` app 726.7 KB; 19 rows: 12 built, 5 api-need, 1 deferred, 1 n-a; Q637 a, Q638 a
+  built; new Q640 a built (base names in the file); BR-96, BR-97, AN-9; tests bf1MaterialsImport 9; live
+  `scripts/parity/bf/bf1-materials-import-app.mjs`). Plan note: the same Q250 a slice
   also owes the Günəmuzd kateqoriyaları (WL-4), Sortlar (V-2, Q233 b) and Əməliyyat növləri (I-53) import / export;
   no BF slice holds them yet.
 - BF2 Alerts feed `/alerts` (today `ModulePlaceholderPage`) with `GET /v1/alerts`: min-stock `stock_below_min` (BG5
@@ -926,8 +928,9 @@ inventories first, one question file `docs/questions/bf.md`, build without stops
   BR-90 .. BR-95, AN-326 .. AN-329, the BR-14 openapi contradiction; tests bf2a 19, bf2b 18, bf2c 11, bf2d 8; live
   `scripts/parity/bf/bf2-alerts-app.mjs`, out `bf2*-app-*.txt`)
 - BF3 Q631 a: a credit tara purchase without supplier keeps its debt on the event; naming a supplier later turns it
-  into a normal supplier debt (built today: c). Status: inventory ready (`bf3-q631-tara-credit.md`, 16 rows; question
-  Q639)
+  into a normal supplier debt (was believed c; the app showed «ödənilib»). Status: built 2026-12-02, group gate
+  pending (`1bd5b971`, budget `715edf81` app 727.5 KB; 16 rows: 7 built, 6 api-need, 1 deferred, 2 n-a; Q631 a, Q639 a
+  built; BR-98, AN-330; tests bf3TaraCreditParty 9; live `scripts/parity/bf/bf3-tara-credit-app.mjs`)
 - Questions: `docs/questions/bf.md` Q632 .. Q639 (also in `MORNING_QUESTIONS.md`), built on «Default».
 - Group gate, push, wiki ingest. Status: pending
 

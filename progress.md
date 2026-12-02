@@ -53,6 +53,19 @@
 
 ## RESUME HERE (next session)
 
+**BF1 + BF3 built (2026-12-02). GROUP BF FULLY BUILT; NEXT: one `npm run e2e` by hand, then the group gate
+`docs/inventory/gates/bf-group.md` (all six BF inventories in one brief), one push, wiki ingest.** BF1 Materiallar
+«İmport» / «İxrac» `244ec01e` (budget `680e12b5`, app 726.7 KB): shared import modal on the owner template, mock routes
+`POST /v1/imports/materials` (BR-96) and `GET /v1/materials/catalog/export` (BR-97); Q637 a, Q638 a built; new Q640
+(base material names in the file) default a built; tests bf1 9 (9 red first, +2 later red-green), live 1280 / 390.
+BF3 Q631 a / Q639 a `1bd5b971` (budget `715edf81`, app 727.5 KB): the «Built: c» of Q631 was wrong, the app showed a
+party-less credit record «ödənilib» (mock FIFO counted it closed); now «veriləcək», remaining = amount, and the detail's
+«TƏCHİZATÇI YAZ» writes the supplier once (`PATCH /v1/finance/events/{id}/party`, BR-98, AN-330); tests bf3 9 (9 red
+first), live 1280 / 390 (Kassa «Verəcək — kənar» +9 ₼ after the pick). Touched suites green (registry 34 files / 518,
+finance+tara 66 / 1019); the full suite not run by hand. Side effect: a failed lint-staged run (a partially staged
+EOL-only `src/mocks/session.ts`) reset the seven EOL-only working files to their committed CRLF copies (content
+unchanged). `docs/process/PARITY_GATE.md` has someone else's uncommitted edit (not touched).
+
 **BF2 built (2026-12-02, alerts `/alerts` + bell).** Commits BF2a `49e98f81`, BF2b `9549348b`, BF2c `27c99c09`, BF2d
 `2dc3fda1`, budget raises `057a3ede` `9e2e559d` `4a8d5252` `4f893f04` (app 724.8 / 724.9 KB, entry 63.5). Not pushed, no
 e2e, no gate yet. Inventories `docs/inventory/drafts/bf2a..d-*.md` carry the end statuses (built / api-need / deferred
