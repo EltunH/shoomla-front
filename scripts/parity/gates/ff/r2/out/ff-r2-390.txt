@@ -1,0 +1,80 @@
+(lock wait 0 s)
+G-1 row: {"text":"Dekabr 2026 — 02.12.2026 13:21 Məhsul Lot qalığı — LT-001 Alma (Golden 300 kq) Lot yekunlaşdı — satılmamış qalıq · Elçin Şəfa 300 kq 85,35 ₼","buttons":["Lot qalığı — LT-001 Alma (Golden 300 kq) — ətraflı","85,35 ₼","Lot qalığı — LT-001 Alma (Golden 300 kq) — sil"]}
+G-1 row: {"text":"İyul 2026 — 22.07.2026 Ağac itkisi Fuji — Alma bağı · 1-ci kvartal · cərgə 60–62 Quruma 150 ağac ₼ dəyər","buttons":["Fuji — Alma bağı · 1-ci kvartal · cərgə 60–62 — ətraflı","₼ dəyər"]}
+G-1 row: {"text":"20.04.2026 Material Parsinka (stolba) Yolda qırıldı · anbardan yararsıza köçürülüb 35 əd ₼ dəyər qiymətsiz","buttons":["Parsinka (stolba) — ətraflı","₼ dəyər"]}
+G-1 row: {"text":"02.04.2026 Ağac itkisi Rozblov — Alma bağı · 1-ci kvartal · cərgə 10 Şaxta / dolu 20 ağac ₼ dəyər","buttons":["Rozblov — Alma bağı · 1-ci kvartal · cərgə 10 — ətraflı","₼ dəyər"]}
+G-1 row text: 02.12.2026 13:21 Məhsul Lot qalığı — LT-001 Alma (Golden 300 kq) Lot yekunlaşdı — satılmamış qalıq · Elçin Şəfa 300 kq 85,35 ₼
+G-1 HH:MM in row: true
+G-1 × count: 1
+G-1 × title: Qeydi sil (surəti auditdə qalır)
+G-1 × box: {"w":24,"h":24}
+G-1 detail: Ziyan qeydi — detal Məhsul TARİX 02.12.2026 · saat 13:21 KATEQORİYA Məhsul NƏ İTİB / ZƏDƏLƏNİB Lot qalığı — LT-001 Alma (Golden 300 kq) MİQDAR 300 kq DƏYƏR 85,35 ₼ SƏBƏB Lot yekunlaşdı — satılmamış qalıq YAZAN Elçin Şəfa MƏNBƏ Əl qeydi — stok toxunulmayıb Bağl
+G-1 dialog: Silinsin? Məhsul · Lot qalığı — LT-001 Alma (Golden 300 kq) — ziyan jurnalından silinəcək. Sahə-sahə surəti audit jurnalında qalır — lazım olsa bərpa etmək mümkündür. Ləğv et Sil
+G-1 reason maxlength / length after 250: ["200",200]
+G-1 «Sil» disabled with 2 chars: true
+G-1 toast: ["✓","LT-001 yekunlaşdı — qalıq Ziyan jurnalına düşdü","×"]
+G-1 cancel calls: ["POST /v1/finance/damage-entries/wo-lot-001-1796203305028/cancel {\"farmId\":\"f1\",\"reason\":\"səhv bağlanıb\"}"]
+G-1 row left: 0
+G-1 overflow: 0
+G-1 reopen button: 1
+G-1 reopen toasts: ["✓","LT-001 yenidən açıldı — avto-ziyan silindi","×"]
+G-1 reopen calls: ["POST /v1/finance/storage-lots/lot-001/reopen {\"farmId\":\"f1\",\"reason\":\"yenidən baxılır\"}"]
+G-1 operator × buttons: 0
+G-1 operator rows: []
+G-1 muhasib × buttons: 0
+G-1 muhasib rows: [["Fuji — Alma bağı · 1-ci kvartal · cərgə 60–62 — ətraflı","₼ dəyər"],["Parsinka (stolba) — ətraflı","₼ dəyər"],["Rozblov — Alma bağı · 1-ci kvartal · cərgə 10 — ətraflı","₼ dəyər"]]
+G-1 aqronom × buttons: 0
+G-1 aqronom rows: []
+G-2 maxlength / length after 255: ["200",200]
+G-2 toast: ["✓","Yadda saxlanıldı","×"]
+G-2 DELETE: ["DELETE /v1/plantings/e2/losses/ls-e2-1?farmId=f1 {\"reason\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]
+G-2 dialog open after: false
+G-2 overflow: 0
+G-3 tara void button: GS-006 — ləğv et
+G-3 tara toast: ["!","Satışın tarası artıq qaytarılıb — satış ləğv olunmur. Əvvəl tara qaytarmanı düzəldin.","×"]
+G-3 tara dialog open after: true
+G-3 tara overflow: 0
+RELOAD (run void): http://localhost:5173/
+G-3 tara en void button: GS-006 — void
+G-3 tara en toast: ["!","The sale's tara was already returned — the sale cannot be voided. Correct the tara return first.","×"]
+G-3 tara en dialog open after: true
+G-3 tara en overflow: 0
+G-3 shipment void button: GS-006 — ləğv et
+G-3 shipment toast: ["!","Göndərmə bağlıdır — satış ləğv olunmur. Əvvəl Sahib göndərmə kartında onu yenidən açmalıdır.","×"]
+G-3 shipment dialog open after: false
+G-3 shipment overflow: 0
+G-3 no field void button: GS-006 — ləğv et
+G-3 no field toast: ["!","Xəta baş verdi. Yenidən cəhd edin.","×"]
+G-3 no field dialog open after: true
+G-3 no field overflow: 0
+G-3 stale void button: GS-006 — ləğv et
+G-3 stale toast: ["!","Qeyd başqa istifadəçi tərəfindən dəyişdirilib — siyahını yeniləyib yenidən cəhd edin.","×"]
+G-3 stale dialog open after: false
+G-3 stale overflow: 0
+G-4 untouched: {"before":"emp-f1-1","patch":[{"hasKey":false}],"toast":["✓","Elşən Quliyev yeniləndi","×"]}
+G-4 another person: {"before":"emp-f1-1","patch":[{"hasKey":true,"employeeId":"emp-f1-2"}],"toast":["✓","Elşən Quliyev yeniləndi","×","✓","Elşən Quliyev yeniləndi","×"]}
+G-4 back untouched: {"before":"emp-f1-2","patch":[{"hasKey":false}],"toast":["✓","Elşən Quliyev yeniləndi","×","✓","Elşən Quliyev yeniləndi","×"]}
+G-4 unlinked: {"before":"emp-f1-2","patch":[{"hasKey":true,"employeeId":null}],"toast":["✓","Elşən Quliyev yeniləndi","×","✓","Elşən Quliyev yeniləndi","×"]}
+G-4 untouched unlinked: {"before":"","patch":[{"hasKey":false}],"toast":["✓","Elşən Quliyev yeniləndi","×","✓","Elşən Quliyev yeniləndi","×"]}
+G-4 overflow: 0
+G-6 az empty search: {"groups":["QUBA BAĞI · ALMA","ŞAMAXI BAĞI · ALMA","QUBA BAĞI · ŞAFTALI","ŞAMAXI BAĞI · ÜZÜM"],"Konfrans":3,"Conference":0}
+G-6 az «Konfrans»: {"groups":["QUBA BAĞI · ALMA"],"Konfrans":3,"Conference":0}
+G-6 az «Conference»: {"groups":[],"Konfrans":0,"Conference":0}
+G-6 az overflow: 0
+RELOAD (run void): http://localhost:5173/plantings
+G-6 en empty search: {"groups":["QUBA BAĞI · APPLE","ŞAMAXI BAĞI · APPLE","ŞAMAXI BAĞI · GRAPE","QUBA BAĞI · PEACH"],"Konfrans":0,"Conference":3}
+G-6 en «Konfrans»: {"groups":[],"Konfrans":0,"Conference":0}
+G-6 en «Conference»: {"groups":["QUBA BAĞI · APPLE"],"Konfrans":0,"Conference":3}
+G-6 en overflow: 0
+names panel varieties: {"Conference":0,"Konfrans":2,"user":1}
+names panel rowMap: {"Conference":0,"Konfrans":2,"user":1}
+names panel history: {"Conference":0,"Konfrans":2,"user":1}
+names loss dialog: {"Conference":0,"Konfrans":1,"user":0}
+names delete dialog: {"Conference":0,"Konfrans":1,"user":0}
+names replant dialog: {"Conference":0,"Konfrans":0,"user":1}
+names void dialog: {"Conference":0,"Konfrans":0,"user":1}
+names panel overflow: 0
+names plantings list f1k1: 1-ci kvartal Konfrans · Mənim sortum · Konfrans 3,88 ha 5 710 ağac məhsuldar 4 t
+names field-work page: {"Conference":0,"Konfrans":0,"user":0}
+names land page: {"Conference":0,"Konfrans":0,"user":0}
+names land overflow: 0
