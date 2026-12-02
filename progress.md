@@ -86,7 +86,11 @@ Fix agent F6 (BG6, 55 min) closed every
 bug, risk and q in `f88e123` .. `9e585c7` (G-18 + G-20 mock scope, G-19 banner, G-24..26 limits, G-28 + BR-87 /
 BR-88, G-34 lots from `/finance/lots`, G-1 + G-35 widths, G-27 Q614 b; Q615, Q616 default a); full suite 4103 green;
 app bundle 706.5 / 710 KB gzip. F6 leads for round 2: PHI reason without a preview (422 + generic toast); the G-18
-empty-farmIds pattern in plantings / materials / farmSettings mocks. BG5 round 2 and BG6 round 2 running. NEXT: closeouts, e2e by hand, push, wiki ingest.
+empty-farmIds pattern in plantings / materials / farmSettings mocks. BG5 round 2 and BG6 round 2 running. BG5 round 2 `58cccfe` (30 min): every
+round 1 fix holds; new G-35 risk (tara mock `farmName` tara.ts:20, :67, :100 and open-deposit sum :619-623,
+:1282-1285 still read demo FARMS: teskilat@ row shows an empty farm name), nits G-36 (F-10 «same key» claim), G-37
+(LF5 S-4 quotes a text that does not exist), G-38 (no × on confirm modals), G-39 (G-6 plan must read `GET /v1/alerts`
+kind `stock_below_min`, openapi :53946). Closeout agent after BG6 round 2. NEXT: closeouts, e2e by hand, push, wiki ingest.
 NEXT (older): BG3 round 2 with BG5 round 1, then BG6 round 1; e2e by hand before them.
 
 **Session 2026-12-01 (7).** BG1b round 1 report `3e8f355`. Fix agent F1 (61 min) closed BG1b G-1, G-2, G-7, G-12,
