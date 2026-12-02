@@ -67,7 +67,11 @@ A, E, F, G not ready). AU5 fixes `515787d` + `6798f87` (Q433 c), round 2 PASS `4
 PUSHED `2a5df3d` (4155 unit / 247 files, e2e 42). BX4 step 4 `5496864` (6958 lines, 124 items, coverage 156 / 156,
 glossary, money-read rule, BR-10 permission mapping, F formulas and export columns, 52 proposals; sections «Owner
 decisions needed» (14, OD-X-1 = Q611) and «Frontend fixes before handoff» (39)). Running: owner questions Q620..
-(docs agent) and FF1 (frontend fixes X, a, b, c, d). NEXT: FF2 (e, f, g); a parity gate for the FF fixes; second
+(docs agent) and FF1 (frontend fixes X, a, b, c, d). Questions `9bb3fa3`: Q620 .. Q629 (OD-a-1 = Q578, OD-e-1 = Q593, OD-X-1 = Q611 reused); `30a595c` aligned
+Default with Tövsiyəm for Q620 (b), Q621 (a), Q623 (a). Defaults NOT yet built, add to FF2: Q620 b (Aqronom day-wage
+figures follow the money toggle, mock fieldWork.ts:498), Q622 a (user form picks the linked İşçilər person), Q628 a
+(sale void reverses its TA- moves, mock finance.ts:5932-5943). NEXT: FF2 (e, f, g + those three); a parity gate
+for the FF fixes; second
 backend-developer read of FINAL; push; wiki; give the owner the one file.
 
 **Session 2026-12-02 (9). PHASE BG CLOSED.** Closeout agent C56: BG6 G-43 + G-44 + BG5 G-35 mock scope `eaf344a`,
