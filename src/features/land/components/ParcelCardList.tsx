@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { ROUTES } from '@/shared/config/routes';
 import { formatNumber } from '@/shared/lib/format';
-import { areaHaRaw } from '../format';
+import { areaHaRaw, liveSortsText } from '../format';
 import { useParcelLabel } from '../hooks/useParcelLabel';
 import { useProductName } from '../hooks/useProductName';
 import type { PagedGroup } from '../parcelGroups';
@@ -27,7 +27,7 @@ function CardBody({ parcel, productName }: { parcel: Parcel; productName: string
           <span className="block text-input font-bold text-ink">{label}</span>
           {/* «{fruit} · {live sorts}» (P:836, AN-41). */}
           <span className="block truncate text-badge text-muted">
-            {productName} · {parcel.liveVarieties?.length ? parcel.liveVarieties.join(', ') : '—'}
+            {productName} · {liveSortsText(parcel, t)}
           </span>
         </span>
         <ChevronRight aria-hidden className="size-[18px] shrink-0 text-subtle" />

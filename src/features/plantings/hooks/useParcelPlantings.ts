@@ -1,4 +1,6 @@
 import { skipToken, useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { varietyChipName } from '@/features/registry';
 import { plantingKeys, plantingsApi } from '../api/plantingsApi';
 import { usePlantingsQuery, useVarietiesQuery } from '../api/usePlantingQueries';
 import type { Planting } from '../types';
@@ -6,6 +8,7 @@ import { useActiveParcels, useArchivedParcels } from './useActiveParcels';
 
 /** Plantings of the orchard grouped by parcel, with variety names, joined by id (no arithmetic). */
 export function usePlantingsByParcel(farmId: string) {
+  const { t } = useTranslation();
   const plantingsQuery = usePlantingsQuery(farmId);
   const varietiesQuery = useVarietiesQuery(farmId);
 
@@ -14,11 +17,15 @@ export function usePlantingsByParcel(farmId: string) {
     byParcel.set(planting.parcelId, [...(byParcel.get(planting.parcelId) ?? []), planting]);
   }
   const varieties = new Map((varietiesQuery.data ?? []).map((item) => [item.id, item]));
-  // The name the orchard's plantings stored for each sort (R-25, AN-280): a deleted sort is no longer listed.
+  // The name the orchard's plantings stored for each sort (R-25, AN-280): a deleted sort is no longer listed. A system
+  // sort by its label in the app language (BR-22 `varietySystemKey`, FF-b-4).
   const plantedNames = new Map<string, string>();
   for (const planting of plantingsQuery.data ?? []) {
     if (planting.varietyName && !plantedNames.has(planting.varietyId))
-      plantedNames.set(planting.varietyId, planting.varietyName);
+      plantedNames.set(
+        planting.varietyId,
+        varietyChipName({ name: planting.varietyName, systemKey: planting.varietySystemKey }, t),
+      );
   }
   const queries = [plantingsQuery, varietiesQuery];
 

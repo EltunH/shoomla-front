@@ -939,6 +939,8 @@ export function withCounts(record: PlantingRecord, parcel: Parcel, losses: LossR
     ...record,
     farmId: parcel.farmId,
     productId: parcel.productId,
+    // BR-22: the written sort's system key (FF-b-4).
+    varietySystemKey: VARIETIES.find((item) => item.id === record.varietyId)?.systemKey ?? null,
     replantOfLossId: record.replantOfLossId ?? null,
     rowRanges: record.rowRanges.map((range) => ({
       fromRow: range.fromRow,
@@ -984,9 +986,11 @@ export function parcelVarietyOverlay(
   parcel: Parcel,
   records: PlantingRecord[],
   losses: LossRecord[],
-): Pick<Parcel, 'liveVarieties' | 'varietyBand'> {
+): Pick<Parcel, 'liveVarieties' | 'liveVarietySystemKeys' | 'varietyBand'> {
   const rowColors: (string | null)[] = Array.from({ length: parcel.rowCount }, () => null);
   const names: string[] = [];
+  // BR-22: the system key of each written name (FF-b-4).
+  const keys: (string | null)[] = [];
   for (const record of records.filter((item) => item.parcelId === parcel.id)) {
     const sort = VARIETIES.find((item) => item.id === record.varietyId);
     for (const row of rowsOf(record.rowRanges)) {
@@ -994,7 +998,10 @@ export function parcelVarietyOverlay(
     }
     const live = withCounts(record, parcel, losses).liveCount > 0;
     const name = writtenSortOf(record);
-    if (name && live && !names.includes(name)) names.push(name);
+    if (name && live && !names.includes(name)) {
+      names.push(name);
+      keys.push(sort?.systemKey ?? null);
+    }
   }
   const band: NonNullable<Parcel['varietyBand']> = [];
   rowColors.forEach((color, index) => {
@@ -1002,7 +1009,7 @@ export function parcelVarietyOverlay(
     if (last && last.color === color) last.toRow = index + 1;
     else band.push({ fromRow: index + 1, toRow: index + 1, color });
   });
-  return { liveVarieties: names, varietyBand: band };
+  return { liveVarieties: names, liveVarietySystemKeys: keys, varietyBand: band };
 }
 
 /**

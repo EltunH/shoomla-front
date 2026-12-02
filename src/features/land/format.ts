@@ -1,4 +1,20 @@
+import type { TFunction } from 'i18next';
+import { varietyChipName } from '@/features/registry';
 import { formatNumber } from '@/shared/lib/format';
+import type { Parcel } from './types';
+
+/**
+ * The live sorts of a kvartal (AN-41, P:10595): a system sort by its label in the app language (BR-22
+ * `liveVarietySystemKeys`, FF-b-4), a user sort as written; «—» with none.
+ */
+export const liveSortsText = (parcel: Parcel, t: TFunction) =>
+  parcel.liveVarieties?.length
+    ? parcel.liveVarieties
+        .map((name, index) =>
+          varietyChipName({ name, systemKey: parcel.liveVarietySystemKeys?.[index] }, t),
+        )
+        .join(', ')
+    : '—';
 
 /**
  * Parcel area in hectares as the prototype's ledger row and phone card print it: raw `toFixed(1)`, a dot and no

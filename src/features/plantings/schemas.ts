@@ -38,6 +38,7 @@ export const rowRangeSchema = z.object({
  */
 type PlantingExtras = {
   varietyName?: string | null | undefined;
+  varietySystemKey?: string | null | undefined;
   movedCount?: number | undefined;
   lossOnlyCount?: number | undefined;
   currentAge: number | null;
@@ -81,6 +82,8 @@ const plantingShape = {
   lostCount: z.number().int(),
   liveCount: z.number().int(),
   varietyName: z.string().nullable().optional(),
+  /** BR-22: the written sort's system key, null for a user sort (FF-b-4). */
+  varietySystemKey: z.string().nullable().optional(),
   movedCount: z.number().int().optional(),
   lossOnlyCount: z.number().int().optional(),
   currentAge: z.number().int().nullable().default(null),

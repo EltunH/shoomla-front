@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { useTerm } from '@/features/farm-scope';
 import { ROUTES } from '@/shared/config/routes';
 import { formatNumber } from '@/shared/lib/format';
-import { areaHaRaw } from '../format';
+import { areaHaRaw, liveSortsText } from '../format';
 import { useParcelLabel } from '../hooks/useParcelLabel';
 import { useProductName } from '../hooks/useProductName';
 import type { PagedGroup } from '../parcelGroups';
@@ -99,7 +99,7 @@ function OrchardRows({ section, isFirst, onMore }: OrchardRowsProps) {
                   <span className="text-subtle">
                     {productName(parcel.productId, parcel.productName)} ·
                   </span>{' '}
-                  {parcel.liveVarieties?.length ? parcel.liveVarieties.join(', ') : '—'}
+                  {liveSortsText(parcel, t)}
                 </span>
                 <VarietyBand runs={parcel.varietyBand} className="mt-[5px] h-[7px]" />
               </span>

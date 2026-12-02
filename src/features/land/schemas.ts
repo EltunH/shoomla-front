@@ -68,6 +68,8 @@ export const parcelSchema = z.object({
    * record order (creation order; owner Q101 open, default a), each once (prototype `kvSortsL`, P:10595). (inferred)
    */
   liveVarieties: z.array(z.string()).optional(),
+  /** BR-22: the system key of each `liveVarieties` name (same order), null for a user sort (FF-b-4). */
+  liveVarietySystemKeys: z.array(z.string().nullable()).optional(),
   /**
    * NOT IN BACKEND YET (docs/API_NEEDS.md AN-19, AN-40): list only, the variety band: runs of rows of one sort colour in
    * row order, `color` null = no planting (P:10869-10871). (inferred)
