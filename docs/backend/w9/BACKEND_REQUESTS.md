@@ -973,9 +973,15 @@ a name an earlier line holds, a number cell («2,5» = 2.5) that is not a number
 the piece unit), «Doza vahidi» one of ml/100L, g/100L (q/100L), L/ha, kq/ha (kg/ha) or the enum key. The 422 also lists
 `skipped` (the lines a held name skips), so a refused file still shows them unchanged. A name the farm holds (a base row
 by its stored name or its shown az label) is skipped `EXISTS` and never filled; a write is all or nothing. PHI or a dose
+above 0 makes a preparation; a dose without its unit is ML_PER_100L; 0 is no value. Mock:
+`src/mocks/handlers/materialsCatalog.ts` `planMaterialImport`.
 
-> 0 makes a preparation; a dose without its unit is ML_PER_100L; 0 is no value. Mock:
-> `src/mocks/handlers/materialsCatalog.ts` `planMaterialImport`.
+Audit (P:9562, as the party import AN-198): a write (`dryRun: false`) adds one audit line: the caller, module
+«Reyestr», action `import`, the diff «{label} — CSV/paste: {created} yeni · {skipped} dəyişiksiz» where {label} is the
+catalogue's name as the prototype writes it (`_impCfg[tab].lbl`, P:9413-9416), here «Materiallar». The prototype's
+diff also counts «yeniləndi», «baza-keçildi» and «xəta»; under Q160 b a write fills nothing, takes a base row as held
+and has no error row, so those are always 0 and left out (the frontend's proposal). A dry run and a refused write
+(422) add none. The same line for BR-99, BR-101 and BR-103 with their label. The mock writes no audit (no audit route).
 
 - Owner decision: Q250 a, Q160 b, Q542 b, Q637 a, Q640 a (`MORNING_QUESTIONS.md`, `docs/questions/bf.md`).
 
@@ -987,6 +993,11 @@ by its stored name or its shown az label) is skipped `EXISTS` and never filled; 
 and unit; formula-like cells guarded (AN-195). `farmId=all` («Bütün bağlar») gives each farm's own rows with a last
 column «Bağ» (the farm's name), as BR-100, BR-102 and BR-104 (Q645 a; was «every farm of the caller, a name once»).
 Every reader of the catalogue.
+
+Audit (P:14321, as the party export AN-199): every answered export adds one audit line: the caller, module «Reyestr»,
+action `ixrac`, the diff «— → {fileName} ({rowCount} sətir) — {label}», {label} the catalogue's prototype name
+(P:9413-9416), here «Materiallar». The same line for BR-100, BR-102 and BR-104 with their label. The mock writes no
+audit.
 
 - Owner decision: Q250 a, Q131 b, Q640 a, Q645 a.
 
@@ -1016,7 +1027,8 @@ person (employee) of the farm holds (one name space, rule 3.10.5-unique), «Kiş
 form's rule) and a number («22,5» = 22.5 ₼) of 0.01 .. 1 000 000 ₼, «Qadın ₼/gün» empty or a number up to the same
 limit (0 = no women's rate). A name a live category of the farm holds (on or off) is skipped `EXISTS` and never filled; a
 write is all or nothing. A new row is `payType` DAILY, rates in qəpik, `paySchedule` null (the farm's general one).
-Mock: `src/mocks/handlers/workerCategories.ts` `planWorkerImport`.
+Mock: `src/mocks/handlers/workerCategories.ts` `planWorkerImport`. Audit: the BR-96 import line (P:9562) with the label
+«Günəmuzd kateqoriyaları» (P:9413): «Günəmuzd kateqoriyaları — CSV/paste: {created} yeni · {skipped} dəyişiksiz».
 
 - Owner decision: Q250 a, Q160 b, Q542 b, Q641 a, Q650 a (`MORNING_QUESTIONS.md`, `docs/questions/bf1x.md`).
 
@@ -1027,7 +1039,8 @@ Mock: `src/mocks/handlers/workerCategories.ts` `planWorkerImport`.
 category is the farm's own) + «Status» («aktiv» / «deaktiv»); rates in manat with «.» decimals, values > 0 only, and
 empty for a caller without money read (as the list leaves the rate keys out); formula-like cells guarded (AN-195).
 `farmId=all` («Bütün bağlar») gives each farm's own rows with a last column «Bağ» (the farm's name), as the list shows
-them. Every reader of the catalogue.
+them. Every reader of the catalogue. Audit: the BR-97 export line (P:14321) with the label «Günəmuzd kateqoriyaları»:
+«— → {fileName} ({rowCount} sətir) — Günəmuzd kateqoriyaları».
 
 - Owner decision: Q250 a, Q131 b, Q645 a.
 
@@ -1044,7 +1057,8 @@ season by its label («Yay» SUMMER, «Yay sonu» LATE_SUMMER, «Payız» AUTUMN
 «Saxlama» empty, «5» / «5 ay» (5-5) or «4-6» / «4-6 ay» (whole months up to 32 767, low <= high, rule 3.10.5-storage).
 A sort the product holds (on or off; a base sort by its stored name, its shown label or its chip) is skipped `EXISTS`
 and never filled; a write is all or nothing. A new row is a user sort of the farm with the colour a new sort gets
-(BR-34). Mock: `src/mocks/handlers/varieties.ts` `planVarietyImport`.
+(BR-34). Mock: `src/mocks/handlers/varieties.ts` `planVarietyImport`. Audit: the BR-96 import line (P:9562) with the
+label «Sortlar» (P:9415): «Sortlar — CSV/paste: {created} yeni · {skipped} dəyişiksiz».
 
 - Owner decision: Q250 a, Q233 b, Q160 b, Q542 b, Q640 a, Q642 a, Q643 a (`MORNING_QUESTIONS.md`,
   `docs/questions/bf1x.md`).
@@ -1057,7 +1071,8 @@ base sort, «əlavə» for the farm's own) + «Status» («aktiv» / «deaktiv»
 farm's own ripening and storage; names and products by their shown labels; ripening as its label, storage «{min}-{max}»
 (so the file reads back in, Q643 a); formula-like cells guarded (AN-195). No row for a sort seen only in plantings: a
 planting picks a catalogue sort by id. `farmId=all` («Bütün bağlar») gives each farm's own rows with a last column
-«Bağ» (the farm's name). Every reader of the catalogue.
+«Bağ» (the farm's name). Every reader of the catalogue. Audit: the BR-97 export line (P:14321) with the label
+«Sortlar»: «— → {fileName} ({rowCount} sətir) — Sortlar».
 
 - Owner decision: Q250 a, Q233 b, Q131 b, Q645 a.
 
@@ -1074,7 +1089,9 @@ empty or a number above 0 with «,» or «.» (Q236 a, the BR-29 rule), no norm 
 `PUT`). A task the farm holds (on or off; a base task by its stored name or its shown label) is skipped `EXISTS` and
 never filled, its norm too (Q160 b); a write is all or nothing. A new row is a user task of the farm, `workGroup`
 GENERAL, `needsMaterial` false, and its norm is written in the same transaction as that farm's hand norm (BR-29
-`normMilli`). Mock: `src/mocks/handlers/taskTypes.ts` `planTaskImport`.
+`normMilli`). Mock: `src/mocks/handlers/taskTypes.ts` `planTaskImport`. Audit: the BR-96 import line (P:9562) with the
+label «Əməliyyat növləri» (P:9416; the tab reads «Əməliyyatlar»): «Əməliyyat növləri — CSV/paste: {created} yeni ·
+{skipped} dəyişiksiz».
 
 - Owner decision: Q250 a, Q160 b, Q236 a, Q542 b, Q640 a, Q644 a, Q637 a as the precedent (`MORNING_QUESTIONS.md`,
   `docs/questions/bf1x.md`).
@@ -1087,7 +1104,8 @@ base task, «əlavə» for the farm's own) + «Status» («aktiv» / «deaktiv»
 legacy fertigation row (AN-143). A base task by its shown label; «Vahid» the unit's shown short, «müşahidə
 (kəmiyyətsiz)» for an observation task (so the file reads back in, Q644 a); «Norma» the farm's own hand norm (BR-29),
 «.» decimals, empty without one; formula-like cells guarded (AN-195). `farmId=all` («Bütün bağlar») gives each farm's
-own rows and norm with a last column «Bağ» (the farm's name). Every reader of the catalogue.
+own rows and norm with a last column «Bağ» (the farm's name). Every reader of the catalogue. Audit: the BR-97 export
+line (P:14321) with the label «Əməliyyat növləri»: «— → {fileName} ({rowCount} sətir) — Əməliyyat növləri».
 
 - Owner decision: Q250 a, Q131 b, Q645 a.
 

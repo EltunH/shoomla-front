@@ -41,7 +41,7 @@ kateqoriyaları WL-4 (`docs/inventory/drafts/registry-workers-list-rs2a.md:130`)
 (`docs/inventory/drafts/registry-catalog-varieties-rc4.md:208`, Q233 b), Əməliyyat növləri I-53
 (`docs/inventory/drafts/registry-catalog-tasks-rc5.md:281`, Q250 a).
 
-Element rows: 20.
+Element rows: 22.
 
 | id   | element                                                                                                                                                                                                                | prototype                                                                                       | status (planned) | ref (planned)                                       | now                                                                                                                                                                                                                                    |
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -65,6 +65,8 @@ Element rows: 20.
 | M-18 | Export file `agri-reyestr-materials-{YYYY-MM-DD}.csv`: BOM, cells quoted, «;», CRLF; head «Ad;Vahid;Min qalıq;PHI (gün);Doza norması;Doza vahidi;Mənbə;Status»; values > 0 only; «baza» / «əlavə»; «aktiv» / «deaktiv» | P:14301-14303, P:14317-14318; live E                                                            | api-need         | AN-9, BR-97                                         | the backend's file (as `/parties/export`, `partiesApi.ts:100`); no «baza» rows (backend starts empty)                                                                                                                                  |
 | M-19 | Export toast «CSV yükləndi — import formatı ilə uyğundur»                                                                                                                                                              | P:14320-14321; live E                                                                           | built            | src/features/registry/components/PartiesView.tsx:54 | the party export's success toast, for every reader                                                                                                                                                                                     |
 | M-20 | Export under «Bütün bağlar»: every name once, no farm column (live 14 lines, gate BF1x `out/bf1-materials-app-1280.txt`)                                                                                               | P:14301-14303 (`_catRows`), P:14317-14318                                                       | api-need         | AN-9, BR-97; Q645 a                                 | each orchard's own rows with «Bağ» last, as the three BF1x exports (Q645 a: «material ixracı da eyni qaydaya keçirilməlidir»; gate BF1x G-3)                                                                                           |
+| M-21 | Import audit line: module «Reyestr», action `import`, diff «Materiallar — CSV/paste: {yeni} yeni · {yen} yeniləndi · {baza} baza-keçildi · {eyni} dəyişiksiz · {xeta} xəta»                                            | P:9562 (`impC.lbl`, P:9414)                                                                     | api-need         | AN-9, BR-96                                         | the backend writes it on a write, as the party import (IM1b I-18, AN-198); the app has no audit screen for it, the mock writes none; counts «{created} yeni · {skipped} dəyişiksiz» (Q160 b: the others are always 0); gate BF1x G-2   |
+| M-22 | Export audit line: module «Reyestr», action `ixrac`, diff «— → {file} ({rows} sətir) — Materiallar»                                                                                                                    | P:14321 (`_impCfg[tb].lbl`)                                                                     | api-need         | AN-9, BR-97                                         | the backend writes it on every export, as the party export (IM2 I-17, AN-199); the mock writes none; gate BF1x G-2                                                                                                                     |
 
 ## Behaviour table
 
@@ -107,6 +109,9 @@ Element rows: 20.
 - Gate BF1x G-3 (2026-12-02): Q645 a (Default, `docs/questions/bf1x.md`) moves this export too: M-20 added (api-need,
   BR-97 changed), the mock `materialExportRows` gives each orchard its own rows with «Bağ» last; test «M-20, B-19» seen
   red (no «Bağ» column), then green.
+- Gate BF1x G-2 (2026-12-02): the import and export audit lines (P:9562, P:14321) added as M-21, M-22 (api-need, AN-9;
+  BR-96 / BR-97 now ask for them). Docs only: the mock has no audit store (the party import and export write none
+  either, IM1b I-18, IM2 I-17).
 
 ## Not verified
 
