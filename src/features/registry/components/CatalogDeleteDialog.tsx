@@ -6,7 +6,8 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { formatMoney, formatQuantity } from '@/shared/lib/format';
 import { Callout, ConfirmDialog, ErrorState, Skeleton, toast } from '@/shared/ui';
 import { catalogKeys, useDeleteCatalogRow, type CatalogSource } from '../api/catalogApi';
-import type { CatalogRow } from '../types';
+import { unitShort } from '../systemLabels';
+import type { CatalogRow, Unit } from '../types';
 
 /** The amount of a 422 `3.10.5-balance` refusal on confirm (no impact read, or a payment since): BW8c3 C3-13. */
 const refusedBalance = (error: unknown) =>
@@ -55,6 +56,10 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
   const blocked = impact.data?.blocked === true || refused !== null;
   const noImpact = isApiError(impact.error) && impact.error.status === 404;
   const balance = refused ?? impact.data?.balance;
+  // A material's stock in its own unit (the row's joined `unitId`), a system unit in the app language; `stock.unit` is
+  // the stored short (FF-b-3).
+  const rowUnit = (row as { unit?: Unit | null }).unit;
+  const stockUnit = rowUnit ? unitShort(rowUnit, t) : undefined;
 
   const handleConfirm = () =>
     remove.mutateAsync(row, {
@@ -107,7 +112,7 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
             />
           ) : impact.data?.stock ? (
             t('registry.catalog.blocked.materialStock', {
-              qty: formatQuantity(impact.data.stock.milli, impact.data.stock.unit),
+              qty: formatQuantity(impact.data.stock.milli, stockUnit ?? impact.data.stock.unit),
             })
           ) : (
             t('registry.catalog.blocked.materialSeedling')

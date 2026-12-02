@@ -783,6 +783,27 @@ describe('BW8b5 material catalogue', () => {
     expect(options).not.toContain('Anker');
   });
 
+  // FINAL-2026-12 FF-b-3 (docs/inventory/drafts/ff-frontend-fixes.md FF-b3): `stock.unit` is the unit's stored short;
+  // the dialog labels the stock by the material's own unit, a system unit in the app language.
+  test('FF-b-3: the stock block labels the quantity by the material row unit, not the stored short', async () => {
+    server.use(
+      http.get(`${v1}/materials/catalog/:id/delete-impact`, () =>
+        HttpResponse.json({
+          data: { linkedCount: 0, blocked: true, stock: { milli: 4_000, unit: 'litres' } },
+        }),
+      ),
+    );
+    const form = await openEdit('Topaz 100 EC');
+    await form.user.click(
+      within(form.dialog).getByRole('button', { name: t('common.actions.delete') }),
+    );
+    const confirm = await screen.findByRole('dialog', { name: t('registry.delete.title') });
+    // Topaz is measured in the system litre: «L» from the app's label, not the sent «litres».
+    expect(
+      await within(confirm).findByText(t('registry.catalog.blocked.materialStock', { qty: '4 L' })),
+    ).toBeInTheDocument();
+  });
+
   test('B5-14 (Q494 a): Topaz (stock left), no impact route: the plain confirm, DELETE ?farmId=f1 → 422 3.7.5-stock → error toast', async () => {
     server.use(
       http.get(`${v1}/materials/catalog/:id/delete-impact`, () =>
