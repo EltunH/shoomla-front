@@ -51,8 +51,9 @@ export function StaffStatusCell({ row }: { row: StaffRow }) {
             setLeftError(t('registry.catalog.staff.leave.error'));
             return;
           }
+          // Owner Q657 a: its own text.
           if (!active && isApiError(error) && error.rule === '3.10.5-pending-salary') {
-            setLeftError(t(errorMessageKey(error)));
+            setLeftError(t('registry.catalog.staff.pendingSalary'));
             return;
           }
           toast.error(t(errorMessageKey(error)));

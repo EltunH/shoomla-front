@@ -16,7 +16,7 @@ import {
   toggleOnRequest,
   userFromRequest,
 } from '../session';
-import { employeeBalance } from './finance';
+import { employeeBalance, isOwedSalary } from './finance';
 import { nameKey } from '../names';
 
 // Mock of `/v1/employees` (S3 RS1, AN-245 .. AN-249), planned on the «Tövsiyəm» line of owner Q301 .. Q311 and the
@@ -377,6 +377,16 @@ export const employeesHandlers = [
     const farmId = new URL(request.url).searchParams.get('farmId');
     if (!current || current.farmId !== farmId) {
       return apiError(404, 'NOT_FOUND', 'Employee not found');
+    }
+    // A role without the salary cell deletes no employee still owed a month (bx1-c:84, BE employee.service.ts delete,
+    // 1a5a53e9; not in openapi on this route, BR-106); the salary toggle stands for the cell as on the PATCH above.
+    if (
+      !toggleOnRequest(request, 'registry.SET_SALARY', [current.farmId]) &&
+      isOwedSalary(current)
+    ) {
+      return apiError(403, 'FORBIDDEN_SCOPE', 'The employee is owed salary months', {
+        rule: '3.10.5-pending-salary',
+      });
     }
     const balance = employeeBalance(current);
     if (balance !== 0) {

@@ -1204,6 +1204,7 @@
         "left": "Left · {{date}}",
         "activeHint": "Active — switching off takes them out of the pickers, history and balance stay",
         "inactiveHint": "Inactive — not shown in the pickers; click → activate",
+        "pendingSalary": "This employee has an unpaid salary month — only a role that sees salaries (Owner, Accountant) can make this change.",
         "leave": {
           "label": "Leaving date — empty = today",
           "text": "The person stays in the salary list of the month they leave and drops out of the pickers the next day; history and balance stay. Activating them again clears the date.",
@@ -1790,6 +1791,7 @@
       "owner": "This landowner is no longer active — choose another one.",
       "shareLeaseMoney": "The server does not take a fee and a pay schedule for a «Share lease» yet — leave the fee empty for now.",
       "leaseAmount": "This amount is larger than the system can hold — lower the fee or the contract area.",
+      "geometryAmount": "With this size the yearly lease amount gets larger than the system can hold — lower the size or the lease fee.",
       "position": "This place no longer exists — choose the place again.",
       "lake": "This lake is no longer active — choose another one.",
       "rowLengthRequired": "The server does not take a row group without a length yet — type a length for every group for now."

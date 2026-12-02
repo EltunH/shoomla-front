@@ -932,9 +932,18 @@ export const plantingsHandlers = [
     const found = findPlanting(params.id, farmId);
     const card = cardOf(String(params.id), farmId);
     if (!found || !card) return apiError(404, 'NOT_FOUND', 'Planting not found');
-    // The same `clientUuid` again answers the loss it recorded.
-    const earlier = db.losses.find((loss) => loss.id === db.createdByClient.get(clientUuid));
-    if (earlier) return ok(lossDto(earlier), 201);
+    // The same `clientUuid` again answers the loss it recorded; a key another loss row used (another planting's loss, a
+    // move's, a deleted one) is 409 DUPLICATE (openapi :8933; BE planting.service.ts:122-130, bx1-c:81).
+    const usedId = db.createdByClient.get(clientUuid);
+    const earlier = db.losses.find((loss) => loss.id === usedId);
+    if (earlier && earlier.plantingId === card.id && earlier.movedToPlantingId === null) {
+      return ok(lossDto(earlier), 201);
+    }
+    if (usedId?.startsWith('ls-')) {
+      return apiError(409, 'DUPLICATE', 'clientUuid was used by another record', {
+        details: { field: 'clientUuid' },
+      });
+    }
     const violation = lossViolation(found, card.liveCount, fields, fields.lossDate);
     if (violation) return violation;
     // The farm's reason by its id; a written one reuses the reason with the same folded name, on or off (owner Q211 a:

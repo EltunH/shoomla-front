@@ -24,7 +24,9 @@ const v1 = `${env.apiBaseUrl}/v1`;
 // BG1b G-37: nothing opens the settings to another role (Q578 a), so the note promises no such path.
 const READ_ONLY = 'Tənzimləmələri yalnız Sahib yazır. Dəyişiklik lazımdırsa Sahibə müraciət edin.';
 const SALARY_HINT = 'Maaşı və ödəniş gününü Sahib və ya Mühasib dəyişir.';
-const FORBIDDEN = 'Bu əməliyyat üçün icazəniz yoxdur.';
+// FX5c owner Q657 a: the 403 `3.10.5-pending-salary` on a date field has its own text.
+const PENDING_SALARY =
+  'Bu işçinin ödənilməmiş maaş ayı var — bu dəyişikliyi yalnız maaşı görən rol (Sahib, Mühasib) edə bilər.';
 
 async function api(email: string, path: string, init: RequestInit = {}) {
   const user = USERS.find((item) => item.email === email)!;
@@ -268,7 +270,7 @@ describe('BW4 back-dated days (Q470 a: sent, the refusal on the field)', () => {
     const dialog = await screen.findByRole('dialog', { name: '«Rauf Hüseynov» deaktiv edilsin?' });
     await user.type(within(dialog).getByLabelText(/^İşdən çıxma tarixi/), '2026-10-20');
     await user.click(within(dialog).getByRole('button', { name: 'Deaktiv et' }));
-    expect(await within(dialog).findByText(FORBIDDEN)).toBeTruthy();
+    expect(await within(dialog).findByText(PENDING_SALARY)).toBeTruthy();
     expect(person('emp-f1-2')).toMatchObject({ active: true, leftOn: null });
   });
 
@@ -287,7 +289,7 @@ describe('BW4 back-dated days (Q470 a: sent, the refusal on the field)', () => {
     await user.click(save());
     const field = hiredOn()!;
     await waitFor(() =>
-      expect(document.getElementById(`${field.id}-error`)?.textContent).toBe(FORBIDDEN),
+      expect(document.getElementById(`${field.id}-error`)?.textContent).toBe(PENDING_SALARY),
     );
     expect(person('emp-f1-1').hiredOn).toBeNull();
   });

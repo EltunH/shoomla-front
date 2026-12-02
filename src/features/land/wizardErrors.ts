@@ -61,6 +61,15 @@ function isFormField(field: string | undefined): field is keyof ParcelFormValues
 const formFieldOf = (field: string | undefined) =>
   field === 'contractAreaM2' ? 'leaseArea' : field;
 
+/** The size fields a parcel PATCH re-checks the contract's yearly sum on (bx1-c:79), as the wizard calls them. */
+const GEOMETRY_FIELDS = new Map<string, keyof ParcelFormValues>([
+  ['rowGroups', 'rowGroups'],
+  ['rowSpacingCm', 'rowSpacing'],
+  ['treeSpacingCm', 'treeSpacing'],
+  ['sectionLengthsCm', 'sections'],
+  ['sectionGapCm', 'sectionGap'],
+]);
+
 /**
  * The tenure refusals (`parcel-tenure.helper.ts`, `tenure.service.ts`): each on its field with the app's own text. A
  * share lease's fee or pay (3.4.4-1, owner OQ-8 a / Q523 a, BR-38) is shown under the fee; a fee or contract area past
@@ -116,6 +125,15 @@ export function wizardErrorOf(error: unknown): WizardError {
   // the backend (BR-40) is what it can refuse there.
   if (error.rule === undefined && error.field === 'rowGroups') {
     return { kind: 'step', step: 1, messageKey: 'land.errors.rowLengthRequired' };
+  }
+  // A size change past the contract's yearly sum (bx1-c:79): the owner's Q656 a text on that size field, on its step;
+  // the groups and the sections have no message of their own, so the step's callout says it (as R-29, 3.3.5-sections).
+  const size = error.rule === '3.4.5-amount' ? GEOMETRY_FIELDS.get(error.field ?? '') : undefined;
+  if (size) {
+    const step = FIELD_STEP.get(size) ?? 0;
+    return size === 'rowGroups' || size === 'sections'
+      ? { kind: 'step', step, messageKey: 'land.errors.geometryAmount' }
+      : { kind: 'field', step, field: size, messageKey: 'land.errors.geometryAmount' };
   }
   const tenure = tenureErrorOf(error);
   if (tenure) return tenure;

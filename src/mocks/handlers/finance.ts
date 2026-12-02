@@ -3389,6 +3389,12 @@ export function salaryGroups(farmIds: string[]) {
 export const pendingSalaryMonths = (farmId: string) =>
   salaryGroups([farmId]).map((group) => group.month);
 
+/** A monthly employee still owed a pending month's salary (its row in a pending month has no record; bx1-c:84). */
+export const isOwedSalary = (person: { id: string; farmId: string }) =>
+  pendingSalaryMonths(person.farmId).some((month) =>
+    salaryRows([person.farmId], month).some((row) => row.employeeId === person.id && !row.record),
+  );
+
 /** The salary rows of F10 (S8:215); the employee is a party of the ledger from the first salary on. */
 function salaryRows(farmIds: string[], month: string) {
   const balances = balanceRows(farmIds);

@@ -86,7 +86,8 @@ const LEASE_FIELDS = [
  * every other tenure names its landowner (3.4.5-owner), the start is on or before the end (3.4.5-period), and a newly
  * chosen landowner is a live, active LANDOWNER of the farm (3.10.5-fk; one kept from `before` is not checked again).
  * The backend refuses a share lease's fee and pay too (3.4.4-1); owner OQ-8 a / Q523 a keep them, so the mock accepts
- * them (BR-38). 3.4.5-amount (a contract's yearly sum past 2^53 − 1 qəpik) cannot happen with the mock's areas.
+ * them (BR-38). 3.4.5-amount (a contract's yearly sum past 2^53 − 1 qəpik) cannot happen here with the mock's areas; a
+ * geometry PATCH can reach it (`geometryAmountViolation`).
  */
 export function tenureViolation(next: Segment, farmId: string, before: Segment = OWNED) {
   if (next.tenure === 'OWNED') {
@@ -161,6 +162,36 @@ export function tenureCard(
     banner,
     updatedAt: stored?.updatedAt ?? null,
   };
+}
+
+/** The parcel PATCH's size keys, in the order the refusal names the first one sent (bx1-c:79). */
+const GEOMETRY_FIELDS = [
+  'rowGroups',
+  'rowSpacingCm',
+  'treeSpacingCm',
+  'sectionLengthsCm',
+  'sectionGapCm',
+] as const;
+
+/**
+ * bx1-c:79 (BE parcel.service.ts:290-298, 055e8ede; not in openapi on this route, BR-106): a parcel PATCH that sends a
+ * size re-checks the contract's yearly sum on the new area; past 2^53 − 1 qəpik it is 422 3.4.5-amount naming the
+ * first size field sent. The mock's contract is the parcel's own lease (the schedule's amount).
+ */
+export function geometryAmountViolation(
+  parcelId: string,
+  areaM2: number,
+  sent: Partial<Record<(typeof GEOMETRY_FIELDS)[number], unknown>>,
+) {
+  const field = GEOMETRY_FIELDS.find((key) => sent[key] !== undefined);
+  if (!field) return null;
+  const { annualAmount } = leaseSchedule({ ...tenureCard(parcelId), areaM2 });
+  if (annualAmount === null || Number.isSafeInteger(annualAmount)) return null;
+  return fieldError(
+    field,
+    'The contract’s yearly amount would pass what can be held',
+    '3.4.5-amount',
+  );
 }
 
 /** A calendar day `months` later, its day cut to the month's last, always from the anchor (BE `addMonths`). */

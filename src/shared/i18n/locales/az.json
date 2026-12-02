@@ -1204,6 +1204,7 @@
         "left": "İşdən çıxıb · {{date}}",
         "activeHint": "Aktivdir — söndürsən seçimlərdən çıxar, tarixçə və balans qalar",
         "inactiveHint": "Deaktivdir — seçim siyahılarında görünmür; klik → aktivləşdir",
+        "pendingSalary": "Bu işçinin ödənilməmiş maaş ayı var — bu dəyişikliyi yalnız maaşı görən rol (Sahib, Mühasib) edə bilər.",
         "leave": {
           "label": "İşdən çıxma tarixi — boş = bu gün",
           "text": "İşçi çıxdığı ay maaş siyahısında qalır, ertəsi gündən seçimlərdə görünmür; tarixçə və balans qalır. Yenidən aktiv etsəniz tarix silinir.",
@@ -1790,6 +1791,7 @@
       "owner": "Bu torpaq sahibi artıq aktiv deyil — başqasını seçin.",
       "shareLeaseMoney": "Server hələ «İcarə (pai)» üçün haqq və ödəniş qrafikini qəbul etmir — hələlik haqqı boş saxlayın.",
       "leaseAmount": "Bu məbləğ sistemin saxlaya biləcəyindən böyükdür — haqqı və ya müqavilə sahəsini azaldın.",
+      "geometryAmount": "Bu ölçü ilə illik icarə məbləği sistemin saxlaya biləcəyindən böyük olur — ölçünü və ya icarə haqqını azaldın.",
       "position": "Bu yer artıq yoxdur — yeri yenidən seçin.",
       "lake": "Bu göl artıq aktiv deyil — başqasını seçin.",
       "rowLengthRequired": "Server hələ uzunluğu boş cərgə qrupunu qəbul etmir — hələlik hər qrupa uzunluq yazın."

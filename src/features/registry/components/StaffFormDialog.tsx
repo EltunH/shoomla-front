@@ -213,14 +213,15 @@ export function StaffFormDialog({
       setLeftError(t('registry.catalog.staff.leave.error'));
       return;
     }
-    // A back-dated hire or leave day of the Manager (the backend names no field: the changed day carries it).
+    // A back-dated hire or leave day of the Manager (the backend names no field: the changed day carries it), with the
+    // owner's Q657 a text.
     if (isApiError(error) && error.rule === '3.10.5-pending-salary' && row) {
       if (hiredOn !== (row.hiredOn ?? '')) {
-        setHireError(t(errorMessageKey(error)));
+        setHireError(t('registry.catalog.staff.pendingSalary'));
         return;
       }
       if (hasLeftOn && leftOn !== (row.leftOn ?? '')) {
-        setLeftError(t(errorMessageKey(error)));
+        setLeftError(t('registry.catalog.staff.pendingSalary'));
         return;
       }
     }

@@ -68,7 +68,8 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
         onClose();
       },
       // A material with stock left (rule 3.7.5-stock) or a driver still named (3.10.5-driver) when no impact told it
-      // before (BR-25, owner Q494 a); an open balance shows in the dialog.
+      // before (BR-25, owner Q494 a), an employee owed a salary month deleted by a role without the salary cell (bx1-c:84,
+      // owner Q657 a); an open balance shows in the dialog.
       onError: (error) => {
         if (refusedBalance(error) !== null) return;
         toast.error(
@@ -76,7 +77,9 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
             ? t('registry.catalog.blocked.materialStockRefused')
             : isApiError(error) && error.rule === '3.10.5-driver'
               ? t('registry.catalog.blocked.driverRefused')
-              : t(errorMessageKey(error)),
+              : isApiError(error) && error.rule === '3.10.5-pending-salary'
+                ? t('registry.catalog.staff.pendingSalary')
+                : t(errorMessageKey(error)),
         );
       },
     });

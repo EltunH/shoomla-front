@@ -37,7 +37,13 @@ import {
 } from '../plantings';
 import { apiError, ok, page } from '../respond';
 import { askedFarmId, deleteRefusal, guard, userFromRequest } from '../session';
-import { segmentOf, tenureBodySchema, tenureCard, tenureViolation } from '../tenure';
+import {
+  geometryAmountViolation,
+  segmentOf,
+  tenureBodySchema,
+  tenureCard,
+  tenureViolation,
+} from '../tenure';
 import { parcelTimeline } from '../timeline';
 import { ACCOUNTS, orgUsers } from '../users';
 import { nameKey } from '../names';
@@ -1030,6 +1036,8 @@ export const landHandlers = [
     };
     const violation = parcelRuleViolation(merged);
     if (violation) return ruleError(violation, `Rule ${violation} violated`);
+    const amount = geometryAmountViolation(current.id, withFigures(merged).areaM2, body.data);
+    if (amount) return amount;
     // R-19: an edit that reaches its plantings is refused with the impact until the clips are confirmed; a block never
     // is (BE parcel-impact.service.ts).
     const impact = parcelImpact(

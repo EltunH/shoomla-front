@@ -79,8 +79,9 @@ export function LossDialog({
   });
   // '' = the catalogue's first reason, once it has loaded.
   const [reasonChoice, setReasonChoice] = useState('');
-  // The retry key of this open dialog (openapi `clientUuid`): a lost answer's retry returns the loss or move it made.
-  const [clientUuid] = useState(() => crypto.randomUUID());
+  // The retry keys of this open dialog (openapi `clientUuid`), one per record kind: a lost answer's retry returns the
+  // loss or move it made; a loss's key on a move (or a move's on a loss) is another record's, 409 DUPLICATE (:8933).
+  const [clientUuids] = useState(() => ({ LOSS: crypto.randomUUID(), MOVE: crypto.randomUUID() }));
   const [mode, qtyText, lossDate, typedReason, rowsText, targetParcelId, targetRows] = useWatch({
     control: form.control,
     name: ['mode', 'qty', 'lossDate', 'reason', 'rows', 'targetParcelId', 'targetRows'],
@@ -191,7 +192,7 @@ export function LossDialog({
     if (!isOk) return;
     const rows = spanOf(data.rows);
     const common = {
-      clientUuid,
+      clientUuid: clientUuids[data.mode],
       qty: Number(data.qty),
       // Both ends or neither: a loss without rows leaves them out (openapi optional, not nullable).
       ...(rows ? { fromRow: rows.fromRow, toRow: rows.toRow } : {}),
