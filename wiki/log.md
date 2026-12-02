@@ -1,6 +1,6 @@
 ---
 type: log
-updated: 2026-11-20
+updated: 2026-12-02
 tags: [log]
 ---
 # Log
@@ -1707,3 +1707,23 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   closeouts `950367a`; land.test RB-12 / RB-13 flake held with `holdRequests` (`a576215`); the inventory guard judges a
   group report by its last «Overall:» line (`6790c46`). Verify: pre-commit verify:fast each commit, e2e 42 by hand.
   Next: BG1b + BG2 round 1 running, then BG3, BG5, BG6, push, BX4.
+
+## [2026-12-02] build | Phase BG closed
+- All seven domain gates over the BW-era work are closed (reports and closeouts `docs/inventory/gates/bg*.md`): BG1a
+  registry catalogues and BG4 field work / irrigation (closeout `950367a`), BG1b registry people / roles / settings
+  (round 1 10 bug / 12 risk, round 2 32 min, closeout `59908e2`), BG2 auth / shell / settings (round 2 18 min, closeout
+  `a4d6b60`), BG3 land / plantings (round 2 `3303f0b` «Overall: pass», 46 min, no closeout), BG5 materials / tara and
+  BG6 finance (round 1 1 h 47 min / 1 h 41 min, round 2 32 / about 50 min, closeouts `134f325`). Module pages:
+  [[Registry]], [[Auth and Shell]], [[Orchards and Land]], [[Plantings and Seasons]], [[Field Work]], [[Irrigation]],
+  [[Materials and Stock]], [[Finance]]; [[Module Status]].
+- Owner questions filed: Q607 .. Q617 (all built at their default except Q611, built b until the answer). Backend:
+  BR-85 .. BR-88 (`docs/backend/REQUESTS-2026-12.md`), AN-288, AN-289, AN-325 (`docs/API_NEEDS.md`).
+- Method (repo `findings.md` 2026-12-02): Playwright `page.route` does not stub requests the MSW service worker
+  answers; failed-request rows use the fetch-wrapper helpers (`scripts/parity/gates/bg5/{A/h.mjs, B/blib.mjs,
+  C/fail.mjs, D/stub.mjs}`) or the page's own `worker.use`; older scripts that stubbed MSW calls with `page.route`
+  count as not verified.
+- Verify: pushed `134f325` to `origin/feat/finance-17i`; pre-push 4122 unit tests in 246 files, e2e 42 / 42. App bundle
+  706.5 / 710 KB gzip.
+- Open: AU5 global search (BG2-follow, in build), materials catalogue import (BG1a-follow, Q250 a), irrigation alerts
+  and the min-stock alert on `/alerts` (BG-follow, `GET /v1/alerts` kind `stock_below_min`), Q611 money toggle on
+  Maliyyə (owner), shared view-only banner style (BG6 G-45). Next: AU5 build + gate, then BX4 final backend document.

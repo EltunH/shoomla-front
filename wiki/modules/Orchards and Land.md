@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-11-15
+updated: 2026-12-02
 tags: [module, land, tenure, parcels]
 ---
 # Orchards and Land (Bağlar & Torpaq)
@@ -663,3 +663,19 @@ above (L-10) is superseded. Commit `23e173c`; tests `src/test/landSubicareBw5.te
 - BW8e2 (2026-11-21): the tenure card and the lease schedule follow openapi (`ParcelTenureResponseDTO`, `LeaseScheduleResponseDTO`): the «Mülkiyyət» cell names the landowner from the card's `ownerName` (no `/parties` read; a switched-off landowner is still named; the Aqronom's landowner read in the mock is gone), the annual part and the amber box read the backend's `areaBasis`, `contractAreaM2` / `areaM2` and `contractAreaDiff`; the write sends `contractAreaM2` (an empty or «0» area is none) with `farmId` in the body, also nested in the create; a pai keeps its fee and pay (Q523 a, BR-38) and sends no pay without a fee (Q581); the tenure refusals land on their field with the app's text (owner, period, pai money, amount). An edit of the lease terms alone was not saved before (the wizard read a stale `dirtyFields`); fixed. Draft `docs/inventory/drafts/bw8e-land-tenure.md` «BW8e2 built».
 - BW8e3 (2026-11-21): the kvartal writes follow openapi (`CreateParcelRequestDTO`, `UpdateParcelRequestDTO`, DELETE 200 with the row): the create leaves every empty optional key out (none is nullable) and keeps one `clientUuid` per open wizard; step 4 is its own write `POST /parcels/{id}/trellis` after the create (Q526 a, BR-41; its failure keeps the kvartal and says the material was not written); the edit's impact is the backend's 423 R-19 `{blocks, clips}`: clips listed with the rows each planting loses and keeps, one «Razıyam» sends `applyImpact: true`; any block (another fruit, a section planting whose section goes, a cut on a planting with a loss) is listed under «Bu dəyişiklik saxlanıla bilməz» with no confirm (Q525 a, owner §12 B7; the section select is gone, the re-target is AN-292); a failed `/links` read opens the archive form only (Q524 a, §46); a 422 `3.3.5-fuel` toasts the fuel documents; the archive still sends its reason (Q523 a, BR-37); a failed preview leaves the wizard usable with «—» figures. Draft `docs/inventory/drafts/bw8e-land-tenure.md` «BW8e3 built».
 - BW8e4 (2026-11-21): the lakes follow openapi (`LakeResponseDTO`, every page): the create wizard offers only the active lakes (`active=true`, R-25), the edit reads every lake and still names the switched-off lake the kvartal holds; the lakes card is unchanged; the other modules' routes (`/lakes/options`, `/field-materials`, `/field-records`, `/rows/{n}/materials`) stay called as `pending` and the bearing-year write is BW8f's; a 404 of `/lakes/options` still holds the irrigation completion (Q582 a, BW8g decides); the BW8e group is done (no `BW8e` drift entry left).
+
+## Gate BG3 (Phase BG, 2026-12-01 .. 2026-12-02)
+
+Report `docs/inventory/gates/bg3-land-plantings.md` (with [[Plantings and Seasons]]): round 1 (49 min) 2 bug / 9 risk /
+18 nit / 1 q; round 2 (`3303f0b`, 46 min, about 25 of them waiting on the machine browser locks) «Overall: pass», every
+fix holds, so no closeout file. For this module:
+
+- The Aqronom gets no lease money on the kvartal (backend `cdf4568`, FX2-19; only the contract dates, no
+  `lease-schedule` read); the money part is `deferred` to owner question Q608 (default a, built a).
+- The TERMİNOLOGİYA toggle is the Sahib's only (`canWriteSettings`, Q340 b); the «Subicarə» counterparty «İcarəyə
+  verən» (OA1, Q472 b) is in the BW5 inventory rows.
+- With the «Silə bilər» toggle of Bağlar & Torpaq off, a Menecer sees no «Sil» on kvartals and the mock answers 403
+  (BG1b G-31); a user sort renamed after planting still reads its written name on land rows and the sort finder (BG1b
+  G-48).
+- Nits left: G-2 .. G-8, G-11, G-13, G-18 .. G-21, G-23, G-24, G-28 .. G-31 (G-31: stale line refs in three drafts).
+  Not verified: the loss void in a kvartal row card under the toggle.

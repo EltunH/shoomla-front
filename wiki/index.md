@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-11-17
+updated: 2026-12-02
 tags: [index]
 ---
 # Shoomla Frontend wiki
@@ -10,6 +10,15 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
+**Latest (2026-12-02): Phase BG closed — all seven domain gates (BG1a, BG1b, BG2, BG3, BG4, BG5, BG6) closed (BG3 by
+a round 2 pass, the others by closeouts `Result: closed`, `docs/inventory/gates/bg*.md`); pushed `134f325` (pre-push
+4122 unit tests in 246 files, e2e 42 / 42); owner questions Q607 .. Q617, BR-85 .. BR-88, AN-288, AN-289, AN-325; app
+bundle 706.5 / 710 KB gzip.** NEXT: AU5 global search (BG2-follow, in build: `GET /v1/search`, AN-25) with its fresh
+parity gate (two rounds max) and closeout, push, wiki; then BX4 (final backend document). After BX4 unless it needs
+them: materials catalogue import (Q250 a), irrigation alerts and the min-stock alert on `/alerts`; waiting on the
+owner: Q611; nit: shared view-only banner style (BG6 G-45). Details in [[log]] 2026-12-02 and repo `progress.md`
+«RESUME HERE».
+
 **Latest (2026-12-01, session 5): gates BG1a (registry catalogues) and BG4 (field work + irrigation) closed after
 round 2 and closeout (`950367a`); BG1b (registry people / roles / settings) and BG2 (auth, shell, settings) round 1
 running.** NEXT: their fixes, round 2, closeouts; then BG3, BG5, BG6; push; wiki ingest; BX4 (final backend

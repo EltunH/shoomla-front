@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-11-06
+updated: 2026-12-02
 tags: [module, plantings, seasons]
 ---
 > **A3-PR V (2026-11-07): loss void (PL-25).** Inventory `docs/inventory/plantings-loss-void.md` (gate 2 rounds +
@@ -545,3 +545,19 @@ current name). Tests `src/test/plantingsLandNamesBw2b.test.tsx`.
 - BW8f2 (2026-11-21): the planting create / edit / delete follow openapi: a create leaves out `sectionIndex` and `lifespanYears` (no null keys), `treesPerRow` only when counted; an edit sends `sectionIndex: null` for whole rows and keeps a cleared lifespan (P:13481); R-15 is read from the spans (`same`, `needCount`, `carveRefused`), the `3.5.5-*` refusals by rule, a NEW shortage without the count unless the mock's `shortage` (AN-294); a range override refused by the backend gives the AN-137 toast (Q529 c); the preview and the delete check stay called (`pending`, BR-08 / BR-36), a 404 check keeps «Sil» «tezliklə» (Q530 b); DELETE 200 with the row. Commit `5b8826e1`; tests `src/test/contractBW8f2.test.tsx`; draft `docs/inventory/drafts/bw8f-plantings.md` «BW8f2 built».
 - BW8f3 (2026-11-21): tree losses, moves, replant, «yeri doldurulub» and the void follow openapi: one `clientUuid` per open dialog, a picked reason by `lossReasonId` (the picker's value is the row id), a typed one by `reason`; refusals by rule on their fields (`3.5.5-loss-qty` `liveCount` / `room`, `3.5.5-loss-date`, `3.5.5-loss-rows`, `3.10.5-fk` «Bu səbəb söndürülüb …» (Q272), `3.5.5-move`, `3.5.5-replant` `free` / `lossQty`, `3.5.5-replant-date`), `3.5.5-loss-filled` → toast, close, refetch; the void is `DELETE ?farmId` with the reason in the body (Q531 a); the row-trees and replant-check reads stay called (`pending`, BR-39) and their 404 leaves «—» with the form usable; the replant / void dialogs name a system reason by its row (draft «BW8f3 built»).
 - BW8f4 (2026-11-21): seasons follow openapi `SeasonResponseDTO`: the «yığım bitdi» marks come from the season's `harvestDone` and are written by `POST /v1/seasons/{id}/varieties/{varietyId}/harvest-done` / `harvest-reopen` (`PUT …/done` gone); the bearing years come from `GET /v1/seasons/{id}/parcels` and are written by `PATCH /v1/seasons/{id}/parcels/{parcelId}` with the row's `updatedAt` (`PUT /parcels/{id}/maturity` gone, owner Q535 a); the windows, «hazır N / M» and the young cost stay on the pending status read (BR-39; its 404 leaves no window and «açıq», owner Q534 a), the close checks read stays pending (BR-08, Q533 a) and a 422 R-07a-checks names the backend's four checks in the close dialog; a 409 on a mark or a year refreshes; a closed season without who / when shows «—». Draft `docs/inventory/drafts/bw8f-plantings.md` «BW8f4 built».
+
+## Gate BG3 (Phase BG, 2026-12-01 .. 2026-12-02)
+
+Shared with [[Orchards and Land]]: report `docs/inventory/gates/bg3-land-plantings.md`, round 2 (`3303f0b`) «Overall:
+pass». For this module:
+
+- «Sezonu bağla» (G-25, `d6a5503`): a 404 or 422 of the close checks read shows a grey «—» line, no alert, the reason box
+  and save gate unchanged; a 500 shows the alert «Xəta baş verdi. Yenidən cəhd edin.»; one POST on a double click.
+- One harvest figure per season (G-26, seed `78e37ad`): the mock harvest entries Sİ-035 (f1k3 Golden 1,5 t) and Sİ-036
+  (f1k4 Redhaven 4 t) make Əkmələr («Bu sezon yığım 10 t»), Sezonlar, «Sezonu bağla», Maya, Gəlir and Sahə işləri read
+  the same totals; test `harvestSeedParity`.
+- Names: `useProductName` reads the live list name first, then the stored one, then «—» (G-9 / G-10, Q463 b), which
+  supersedes «the record's name first» in «Names on the record» above; a renamed user sort keeps its written name on
+  plantings (BG1b G-48); the «Silə bilər» toggle of Əkmələr hides «Sil» and the loss void (BG1b G-31).
+- «Bütün bağlar» KPIs count only the user's own orchards (BG6 G-43, mock `heldFarmsOf`).
+- Not verified: whether a harvest booked after a sort's «bitdi» mark belongs to the open season (no rule in the docs).

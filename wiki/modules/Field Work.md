@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-11-17
+updated: 2026-12-02
 tags: [module, field-work, attendance]
 ---
 # Field Work
@@ -734,3 +734,21 @@ listed, the pickers filter `active`). Tests `src/test/fieldWorkNamesBw2a.test.ts
 - BW8g3 (2026-11-21): the completion follows openapi (`CompleteWorkEntryRequestDTO`, 200 the detail): «Tamamla» reads the line's detail by id first, so the attendees, the wage step and the piece heads come from its `workers`; the piece pay as `pieceSplit` / `pieceRowRanges` / `pieceTrees`, `reiReason`; no fertigation tick or key (owner Q537 a) and no `water` key (Q538 a: the fact goes by `PUT …/water` after the 200, a refusal leaves the line completed with «Su yazılmayıb»); the refusals by the backend rule and its details (`3.6.5-piece-amount`, R-56 under «Fakt», the piece fields, R-62 / R-30 / R-36 / R-07g gates naming the materials, safe day and varieties, R-26 per field, `3.6.5-crew` on an attendee, 403 R-53 and 409 HARD_CAP_RETRO under «Ödəyən»); PHI never blocks (Z-11 b, the 423 block mode gone); the preview still called (`pending`, BR-08), the agronomy reason a `pending` mock key (Q541 b). Commit `8920ac16`; tests `src/test/contractBW8g3.test.tsx`; draft `docs/inventory/drafts/bw8g-field-work-attendance.md` «BW8g3 built».
 - BW8g4 (2026-11-22): the PHI lot is marked by `POST …/phi-resolution {farmId, reason}` and taken back by `POST …/phi-reopen {farmId}` (the PUT / DELETE are gone); a 422 R-30 (no flag) toasts «Bu iş qeydində PHI xəbərdarlığı yoxdur», a 409 toasts and the line is read again; the marker is «me» by `resolvedBy`, else the name extra, else «—»; a harvest flagged by several preparations lists one line each (name, sprayed day, PHI days, safe day), the reason once. The machine options are paged and joined with `GET /v1/machine-types` (a system type's label by `systemKey`, 13 labels from P:11140; also the Ziyan picker), the fuel tanks paged with `leftMilli`. The water write (`PUT …/water`) and the journal import stay called (`pending` BR-45, BR-49); the completer's first water fact stays on the mock (Q538 a / Q30 b). `GET /lakes/options` leaves out an archived lake (the line keeps its name); a failed lake read no longer holds «Tamamla» back: the line completes and the water write is skipped with «Su faktı yazılmadı» (owner Q584 a, was Q582 a). Drift BW8g 5 → 1 (only the attendance `status`, BW8g5). Tests `src/test/contractBW8g4.test.tsx`; draft «BW8g4 built».
 - BW8g5 (2026-11-22): the attendance days parse `AttendanceDayResponseDTO` (the writer, the approver's name and the record names are mock extras: «—» without them, the approver «me» by `approvedBy`; AN-298, AN-299); the days waiting for the Sahib are one every-page read of the orchard's days without `status` or dates, kept by the row's status (D-g2, BR-47); the write leaves out an empty note and a missing gender, `updatedAt` only on a rewrite; 422 `3.6.4-14` is the window error on the day, 422 `3.6.4-14-crew` «Bu kateqoriya və cins artıq başqa sətirdədir» on the named line; a crew line without a gender says «cins seçilməyib», one whose category is gone keeps its stored name or «—». The tabel parses `AttendanceResponseDTO` (staff days / lines, head-days, `earned` only with the finance read, the day's staff and crews at work); came, unassigned, idle / over, the staff calendar and the line list are BR-47 extras (`dayMarks`, `lines`): absent, not shown or «—»; a staff row's name / position / «Sürücü» from the employees list. Drift BW8g 1 → 0 (group end state). Tests `src/test/contractBW8g5.test.tsx`; draft «BW8g5 built».
+
+## Gate BG4 (Phase BG, 2026-12-01)
+
+Report `docs/inventory/gates/bg4-field-work-irrigation.md` (with [[Irrigation]]): round 1 4 bug / 4 risk / 26 nit,
+round 2 (44 min) 1 bug / 1 risk / 4 nit, closeout `950367a`, `Result: closed`. For this module:
+
+- The detail «TEXNİKA» row and the «Tamamla» motor-hours label name the machine (G-15, `useMachineName`, from
+  `/v1/machines/options`; a role without that read or a retired machine still reads «—», nit G-39, AN-62).
+- Plan rows refuse a token that is no row («0», «0-5», «abc») with «Cərgə nömrəsi və ya aralıq yazın — məs. 61 və ya
+  60-68»; «05» is row 5 (G-16, G-36, `schemas.ts` `ROW_RANGE`, `format.ts` `parseRowList`).
+- «Tamamla» piece rows never block: an unreadable token only warns («… anlaşılmadı …» / «bu kvartal üzrə N cərgə var —
+  «0»») and the POST goes without `pieceRowRanges`, completed by the estimate as P:14967-14978 (G-36, owner question
+  Q607, default a built).
+- Cancel and PHI reasons stop at 200 characters; a 422 on `reason` is the field error, not a toast (G-17).
+- A list DTO row with `wageShare` 0 and no crew data shows no wage line («Aylıq maaşlı» waits for the crew on the list
+  row, AN-55 / AN-58, BR-48) (G-18, G-35).
+- Nits left: G-37 (PHI 422 on another field reads the length text), G-39, G-40 (row field errors without
+  `aria-describedby`).

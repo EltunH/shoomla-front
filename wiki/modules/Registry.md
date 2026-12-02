@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-01
+updated: 2026-12-02
 tags: [module, registry, parties]
 ---
 # Registry (Reyestr - master data)
@@ -302,6 +302,29 @@ backend gaps are in `REGISTRY_SPEC.md` section 5. Not built: the materials catal
 item «BG1a-follow» in `task_plan.md` Phase BG).
 
 Source: `docs/API_NEEDS.md`, `MORNING_QUESTIONS.md`, `docs/design/REGISTRY_SPEC.md` section 5.
+
+## Gates BG1a and BG1b (Phase BG, 2026-12-01 .. 2026-12-02)
+
+- BG1a catalogues (report `docs/inventory/gates/bg1a-registry-catalogues.md`, closeout `.closeout.md`, `950367a`):
+  round 1 4 bug / 12 risk / 22 nit, round 2 (44 min) 0 bug / 2 risk / 5 nit, `Result: closed`. Fixes: a unit name that
+  equals a system unit is the field error (G-1, `systemLabels.ts` `unitLabelClash`); the Ziyan picker shares the units
+  cache (G-2); Vahidlər writes only for an Owner of every orchard (G-3); a look-alike finance category in the quick add
+  shows «Oxşar ad var: …» with «Mövcudu seç» / «Yenisini yaz» and writes nothing until a choice (G-23), a hand pick
+  clears that note (G-39, `useQuickFinCategory.ts` `clear`); task norm placeholders from the other orchard / «Bütün
+  bağlar» (G-15, G-16). Nits left: G-40, G-42 .. G-45.
+- BG1b people, roles, settings, parties (report `bg1b-registry-people.md`, closeout `59908e2`): round 1 10 bug / 12
+  risk / 35 nit (1 h 47 min), round 2 (32 min) 0 bug / 1 risk / 1 nit, `Result: closed`. Fixes: the employee delete
+  warning counts every record naming the person (G-1); «Bütün bağlar» day-labour categories get a «Bağ» column (G-12,
+  Q609 a); the women's rate is optional («.» keeps «Əlavə et» on, G-14, G-59); a user is saved only with an orchard and
+  its role (G-19); last sign-in column (G-20); the kassa refusal of an inactive user says why (G-21); «Yeni rol» /
+  «Rolu sil» only for a writer of every farm (G-30); the «Silə bilər» toggles now gate the deletes of land, plantings,
+  materials and finance (G-31, mock 403 `deleteRefusal`), so the RE5 note «change nothing yet (Q580)» no longer holds;
+  settings PATCHes go one at a time with the latest token (G-36); party import counts a refused file and an in-file
+  repeated name is XƏTA (G-49, G-50, Q610 a); AN-288 (`partyName` on opening balances), AN-289 (stable `code` on import
+  row errors), BR-85 (party search columns, `docs/backend/REQUESTS-2026-12.md`).
+- G-58 (an Operator at Maliyyə «Baxır» with «Pul məbləğlərini görür» off still sees the Maliyyə amounts) is owner
+  question Q611: default a («—», backend R-63), Built still b (prototype P:7871) because a needs 146 nullable money
+  fields (192 type errors in 37 files, probe reverted); exports already follow the toggle. Own slice after the answer.
 
 ## Import and export (group IM, 2026-11-17)
 

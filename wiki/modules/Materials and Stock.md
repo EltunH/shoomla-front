@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-01
+updated: 2026-12-02
 tags: [module, materials, stock]
 ---
 # Materials and Stock
@@ -315,3 +315,25 @@ Commit `1fe106c` (budget `9786da9`, 904 KB); tests `src/test/materialsTaraDeposi
 - BW8h4 (2026-12-01): the tara types read `GET /v1/tara-types` (`TaraTypeResponseDTO`; the unit by its short from `unitId`, so a piece reads «əd»; the counts «bağda / kənarda» and the row total are BR-55 extras, «—» without them, no app sum); the type form takes the units from «Reyestr › Vahidlər» by id, a «+ Yeni vahid» is written first (`POST /v1/units`, Q495 a; hidden for a writer who does not cover every farm; «ƏDƏD» takes the listed unit, Q95 a), sends `CreateTaraTypeRequestDTO` with one `clientUuid` per open form, no `similarReason` (a similar inventory material is a warning only, Q252 a), life 1 .. 50 (empty or 0 left out, Q592); the edit and «Aktiv» are a `PATCH` with `updatedAt` (409 toast and re-read); the delete asks a reason (Q547 a) and sends `?farmId&reason` (422 `3.7.5-tara-type-used` → the «qəbzlər var» toast); refusals on their fields (`3.10.5-unique` «Ad», `3.7.5-unit` «Vahid», `3.7.5-tara-opening` «İlkin qalıq»); the type preview stays called (`pending` BR-08). Drift BW8h 15 → 9. Tests `src/test/contractBW8h4.test.tsx`; draft «BW8h4 built».
 - BW8h5 (2026-12-01): the tara balance reads `GET /v1/tara/balances` (paged flat `TaraBalanceResponseDTO` rows, grouped by place in the order sent: the store first, then the parties by name; the place total, ages, batches, deposit and owning farms are BR-55 / BR-52 / BR-50 / BR-05 row extras, «—» or nothing without them; the sums «Bizdə · Kənarda» come from the pending summary, a 404 reads «—» and the block still renders); «harada nə qədər» is the same read with `typeId` (the total from the type row; the own store shows at 0 as P:11497); the inter-farm block stays on its pending route (a 404 hides it); the journal reads `GET /v1/tara-moves` in pages of 30 (enum kinds mapped to the app's kind keys, OPENING «İlkin qalıq», `docNo` shown, names joined: farms from the session, parties by the BR-55 name or the farm's parties, types by id), the counter's total from `farmId=all&limit=1`, the search sends `q` (owner Q546 b, `pending` BR-55; the real backend's refusal by name shows «Mətnlə axtarış hələ serverdə yoxdur …»); the receipt detail stays pending by the move id (a 404 shows the row with «—» for the writer and value). Units of these readers follow `unitId` («əd»). Drift BW8h 9 → 4. Tests `src/test/contractBW8h5.test.tsx`; draft «BW8h5 built».
 - BW8h6 (2026-12-01): every tara receipt kind writes its own `POST /v1/tara-moves/{ships,sales,returns,losses,transfers,purchases}` and the count `POST /v1/tara-moves/counts` (one `clientUuid` per open form, the party by id: places are `p:{partyId}`, the answer's `docNo` in the toast); «Onlarda qaldı» stays on the pending `POST /tara/receipts` (BR-51) and both previews stay pending (BR-08). The deposit rides on the ship / sale / return (owner Q543 a, `pending` BR-50), a party's return into another farm sends `toFarmId` (Q549 a, new BR-83), the «Alış» form is unchanged (Q544 b: the type's price `unitPrice`, a typed total `totalQepik`, the switch off or the Menecer `noMoneyRecord`, `pending` BR-77; the Sərmayə event shares the TA- number); a real backend's refusal of a pending key by name says which feature waits. The backend's 409 STOCK_INSUFFICIENT shows under «Say» without a number, 3.7.5-tara-backdate under «Tarix», 3.7.5-tara-inactive under «Tara növü»; the count's 3.7.5-tara-count-same reads «Fərq yoxdur — qəbz yazılmadı.», R-12 sits under the reason. A preview 404 switches either form to the backend lists (owner Q545 a): types, farms, the farm's parties, the holders and «var» from `GET /v1/tara/balances?typeId`; figures «—», save open. Drift BW8h 4 → 0 (group closed). Tests `src/test/contractBW8h6.test.tsx`; draft «BW8h6 built».
+
+## Gate BG5 (Phase BG, 2026-12-02)
+
+Report `docs/inventory/gates/bg5-materials-tara.md`: round 1 (1 h 47 min, mostly browser-lock waits) 7 bug / 4 risk /
+22 nit / 1 q; round 2 (32 min) every fix holds, new G-35 risk and four nits; closeout (`134f325`) `Result: closed`.
+
+- Anbar search (G-1, Q398 b): no «N qeyd» count and no group counts until the backend sends them; a search with no hit
+  shows «Axtarışa uyğun qeyd yoxdur.» (`materials.stock.noMatch`, owner question Q613, default b built).
+- The purchase drawer keeps the last picks after a close: material and persons per farm, «Tip» and «Ödəniş» always;
+  amount, price, supplier and date reset (G-9, P:16648).
+- Stocktake: one key per count and reason as typed, so a retry after a written-but-lost answer sends the same key
+  (G-10, G-36); import «Yaz» refusals (422 IM-rows, 423 lock) name the line and keep the modal (G-11); stocktake,
+  transfer and bulk price stay open on Escape / outside click, only «İmtina» closes the confirm modals (G-34, G-38).
+- Tara: the type form «Vahid» lists piece-like units only, no ha / t / ₼ / cərgə (G-18); places and «harada» follow the prototype order
+  (G-23); a new type's opening stock is a «Sayım» receipt in the journal (G-24, BR-86 asks the backend's `kind=COUNT`
+  to include OPENING); the deposit field is text and takes «12,5» as 12,50 ₼ (owner question Q612, default b built)
+  and its refusals name the reason (G-27); with the sale preview failed, the Gəlir tara block still reads
+  the types and shows «Qalıq dəyəri: —.» with its text (G-31).
+- Mock scope: the tara reads, type farm names and open deposits use the user's own orchards (G-25, G-35, `eaf344a`).
+- The min-stock alert (G-6) belongs to the Xəbərdarlıqlar feed: it reads `GET /v1/alerts` kind `stock_below_min`, not
+  a frontend rule over `belowMinimum` (G-39); `task_plan.md` BG-follow, pending.
+- Nits left: G-7, G-19, G-21, G-28, G-29, G-33.

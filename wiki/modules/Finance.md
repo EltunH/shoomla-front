@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-11-15
+updated: 2026-12-02
 tags: [module, finance, kassa]
 ---
 # Finance
@@ -619,3 +619,23 @@ The journal reads `GET /v1/finance/damage-journal` every page (ids only; the tex
 ## Exports on the backend contract (BW8j9, 2026-12-01)
 
 The kvartal list is the backend's CSV `GET /v1/parcels/export?farmId` (`farmId=all` under «Bütün bağlar», BR-05), read by `apiFile` (`shared/api/apiClient.ts`: bearer, one refresh-and-retry on 401, the error envelope on 4xx; the bytes saved as sent, BOM kept, under the `Content-Disposition` name); every other type stays on the pending `/exports?type=` (the tabel sheet owner Q571 b) and every row count on the pending `/exports/preview` (Q606 a: a refused count shows «— sətir», «İxrac et» still downloads); the type list per role unchanged (Q131 b); BR-09. Draft «BW8j9 built» in `docs/inventory/drafts/bw8j-finance-exports.md`.
+
+## Gate BG6 (Phase BG, 2026-12-02)
+
+Report `docs/inventory/gates/bg6-finance.md`: round 1 (1 h 41 min, mostly browser-lock waits) 6 bug / 4 risk / 29 nit /
+3 q; round 2 (about 50 min) every fix holds, new G-43 bug, G-46 q, nits; closeout (`134f325`) `Result: closed`.
+
+- Mock scope: «Bütün bağlar» and every read count only the orchards the user holds (`heldFarmsOf` / `holdsFarm`); a
+  farm not held answers 403 FORBIDDEN_SCOPE; no 403 right after sign-in for bos@ / teskilat@ (G-18, G-20, G-43, G-44).
+- A role with no finance write (Baxış) sees `common.readOnlyRole` on every tab (G-19, P:285-286).
+- Void reasons, payment and sale notes stop at 200 letters (Q572 a; BR-88 asks the backend to lift or confirm 200);
+  a 422 on the field shows under it, a short refused text reads «Mətn qəbul olunmadı — yoxlayıb dəyişin» (G-24 .. G-26,
+  G-50).
+- 409 OVERDRAFT names the kassa balance when `details.balance` comes, else the same text without it (G-28, BR-87).
+- With the sales preview down the sale reads `/finance/lots` for the own-or-lot choice (G-34).
+- Widths: the record detail grows to 880 by its blocks, a viewer gets the no-edit note in place of the date box (G-1,
+  G-47); the salary modal 880 from 960 px (G-35); a long unbroken note wraps (G-49).
+- Owner questions: Q614 b built (`shipReminderDays` only when the field is changed), Q615 a and Q616 a (no change),
+  Q617 (PHI reason without a preview: Q600 a decides, default a built, Tövsiyəm b).
+- Open: Q611 (Maliyyə amounts with the money toggle off, see [[Registry]]), G-45 (the shared view-only banner box differs
+  from P:285-286 in every module; the shared fix waits because `FinanceView.tsx` was held by another session).

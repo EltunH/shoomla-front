@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-01
+updated: 2026-12-02
 tags: [module, irrigation, lakes]
 ---
 # Irrigation («Suvarma & Göllər»)
@@ -37,4 +37,19 @@ Sources: prototype map [[Irrigation Logic]] (67 elements), inventory `docs/inven
 - Restore of an archived lake asks for confirmation (owner rule), the prototype restores in one click.
 - Other users' names show «—» until AN-299.
 
-No parity gate yet: the module joins the BW group gate.
+## Gate BG4 (Phase BG, 2026-12-01)
+
+Report `docs/inventory/gates/bg4-field-work-irrigation.md` (with [[Field Work]]), closeout `950367a`, `Result: closed`;
+the irrigation inventory passed round 2.
+
+- Lake dialog (G-1): an unchanged saved lake shows the backend's volume («= 12 000 m³»), other dimensions «= — m³»
+  (the figure is the backend's, AN-324, BR-81), an empty field the hint.
+- «Sil / Arxiv» and «Geri qaytar» follow the `irrigation.VOID_LAKES` cell: a Menecer or Operator granted VOID gets
+  them, the Sahib always (G-2, Q590 IQ-13).
+- The tab, the Qrafik segment, the search and the dates are kept across navigation (`useIrrigationViewStore`); a
+  reload opens Qrafik, `?tab=journal` opens Jurnal (G-4).
+- Journal rows name the responsible person and the task type as written (gate BG3 G-12; AN-325 asks
+  `responsibleName` / `taskTypeName` on `IrrigationJournalRowDTO`).
+- Open: the irrigation alerts («… bu gün suvarma günüdür», «… suvarma gecikib», «… sonlandırdı», I-133) have no owning
+  slice yet (`task_plan.md` BG-follow, pending; backend kinds `irrigation_due_today`, `irrigation_overdue`,
+  `irrigation_plan_ended_by_other`).

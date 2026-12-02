@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-11-13
+updated: 2026-12-02
 tags: [module, auth, shell, farm-scope, routing]
 ---
 # Auth and Shell
@@ -364,3 +364,20 @@ Related: [[Registry]], [[Orchards and Land]], [[Field]], [[Data States]], [[Comi
 
 - 2026-10-30: `RequireAuth` remembers the whole asked address (`pathname + search + hash`), so a shared link such as
   `/finance?tab=cash` opens that tab after sign-in (test in `src/test/auth.test.tsx`).
+
+## Gate BG2 (Phase BG, 2026-12-02)
+
+Report `docs/inventory/gates/bg2-auth-shell-settings.md` (round 1 40 min: 1 bug / 3 risk / 5 nit; round 2 `379e9ff`,
+18 min), closeout `a4d6b60`, `Result: closed`.
+
+- «Yeni bağ» name check (G-1, `452c42c`): a look-alike («Quba Bagi» beside «Quba Bağı») shows the amber note «Oxşar ad
+  var: «Quba Bağı». Eyni şeydirsə, mövcudu istifadə edin.» and is created (Q435 a); the same name under the backend key
+  (case and İ/I/ı only, «QUBA BAĞI») is the 422 «Bu adda bağ artıq var.» under the field (Q451 b); the key is per
+  organisation. The fold lives in `src/shared/lib/nameKeys.ts`, shared with `SearchSelect` and
+  `systemLabels.looksLike` (`7dd433b`); AN-155 names the backend key and `?similarTo=`.
+- Archived farm (G-7, G-8, `5c70c14`): the salary start row is text without a month input, the mock refuses
+  farm-settings writes there with 422 F09-1, and the settings page shows the shell's archived notice, not the role note.
+- AU5 global search: the header box is still the disabled «Tezliklə» input; its inventory rows are `deferred` Q421
+  (AN-25) and it is built next as `task_plan.md` BG2-follow (G-4, G-11).
+- Q519 now reads the same updated «Tövsiyəm» b in `MORNING_QUESTIONS.md` and the owner file
+  `docs/questions/open-2026-11-23.md` (G-9, G-10). Nits left: G-2, G-3, G-5, G-6.
