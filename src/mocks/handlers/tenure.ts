@@ -1,6 +1,6 @@
 import { http } from 'msw';
 import { z } from 'zod';
-import type { Role } from '@/features/auth';
+import { toggleOn, type Role } from '@/features/auth';
 import { env } from '@/shared/config/env';
 import { db } from '../db';
 import { apiError, ok } from '../respond';
@@ -32,12 +32,12 @@ function parcelOf(id: unknown, farmId: string | null) {
 const farmIdOf = askedFarmId;
 
 /**
- * Tenure money reaches only a role that reads finance on the farm (backend `cdf4568` `seesMoney` = FINANCE READ, C 2.1):
- * the Aqronom by default, or a role the Sahib lowered.
+ * Tenure money reaches only a role with «Pul məbləğlərini görür» on the farm, as the kvartal export's «İcarə haqqı»
+ * (FINAL-2026-12 «Money read», FF-X-2; Q488 a): not the Aqronom by default (Q608 a).
  */
 function readsFinance(request: Request, farmId: string) {
   const user = accountFromRequest(request);
-  return user !== null && accessOn(user, farmId).modules.finance !== 'none';
+  return user !== null && toggleOn(accessOn(user, farmId), 'finance.SEE_MONEY');
 }
 
 /** The card as the caller may read it: without `leaseFee` / `leasePay` for a role without the finance read. */

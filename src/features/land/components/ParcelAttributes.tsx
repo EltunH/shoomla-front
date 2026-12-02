@@ -2,7 +2,7 @@ import { CalendarClock, StickyNote } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { accessOf, canSee, useCurrentUser } from '@/features/auth';
+import { accessOf, allowsToggle, canSee, useCurrentUser } from '@/features/auth';
 import { termVars, useAccess, useTerm } from '@/features/farm-scope';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import {
@@ -71,9 +71,9 @@ const haUpTo2 = (areaM2: number) => formatUpTo(areaM2 / 10_000, 2);
 
 function LeaseTerms({ parcel, tenure }: { parcel: Parcel; tenure: ParcelTenure }) {
   const { t } = useTranslation();
-  // The schedule is money only: read by a role that reads finance on the parcel's orchard (C 2.1; the backend refuses
-  // it 403 otherwise and journals the denial).
-  const readsFinance = canSee(accessOf(useCurrentUser(), parcel.farmId), 'finance');
+  // The schedule is money only: read with «Pul məbləğlərini görür» on the parcel's orchard (FF-X-2, Q488 a; the backend
+  // refuses it 403 otherwise and journals the denial).
+  const readsFinance = allowsToggle(accessOf(useCurrentUser(), parcel.farmId), 'finance.SEE_MONEY');
   const schedule = useLeaseScheduleQuery(parcel.farmId, parcel.id, readsFinance).data;
   const parts = [
     // The fee with its own decimals (`String(leaseFee)`, P:10689), grouped in the app's number format. Absent = hidden

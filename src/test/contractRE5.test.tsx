@@ -403,3 +403,40 @@ describe('RE5-17 the app reads the permissions again (owner Q492 a)', () => {
     expect(await screen.findByText(t('common.readOnlyRole'))).toBeInTheDocument();
   });
 });
+
+// FINAL-2026-12 FF-X-2 (docs/inventory/drafts/ff-frontend-fixes.md FF-2): the lease fee, the pay and the schedule are
+// money read = the «Pul məbləğlərini görür» toggle (head «Money read», Q488 a), as the kvartal export; Q608 a keeps
+// the Aqronom without it by default.
+describe('FF-X-2 tenure money follows the money toggle', () => {
+  const lease = async () =>
+    (await screen.findByText('İcarə şərtləri', { selector: 'dt' })).nextElementSibling!;
+
+  test('the Aqronom with the toggle on reads the fee and the schedule', async () => {
+    await setToggle('f1', 'AGRONOMIST', 'finance.SEE_MONEY', true);
+    const tenure = await send('aqronom@shoomla.az', 'GET', '/parcels/f1k2/tenure?farmId=f1');
+    expect(tenure.data).toHaveProperty('leaseFee');
+    const schedule = await send(
+      'aqronom@shoomla.az',
+      'GET',
+      '/parcels/f1k2/lease-schedule?farmId=f1',
+    );
+    expect(schedule.status).toBe(200);
+    open('aqronom@shoomla.az', ROUTES.parcel('f1k2'));
+    await waitFor(async () =>
+      expect(await lease()).toHaveTextContent(/^120 ₼\/ha\/il · illik ≈ 475 ₼/),
+    );
+  });
+
+  test('the Mühasib with the toggle off gets no fee keys and reads no schedule', async () => {
+    await setToggle('f1', 'ACCOUNTANT', 'finance.SEE_MONEY', false);
+    const tenure = await send(MUHASIB, 'GET', '/parcels/f1k2/tenure?farmId=f1');
+    expect(tenure.data).not.toHaveProperty('leaseFee');
+    expect(tenure.data).not.toHaveProperty('leasePay');
+    const schedule = await send(MUHASIB, 'GET', '/parcels/f1k2/lease-schedule?farmId=f1');
+    expect([schedule.status, schedule.error?.code]).toEqual([403, 'FORBIDDEN_SCOPE']);
+    const reads = recordRequests('GET', /\/lease-schedule$/);
+    open(MUHASIB, ROUTES.parcel('f1k2'));
+    await waitFor(async () => expect(await lease()).toHaveTextContent(/^müqavilə: /));
+    expect(reads).toEqual([]);
+  });
+});
