@@ -31,6 +31,7 @@ import {
 } from '@/shared/ui';
 import { useCreatePurchaseMutation } from '../api/useMaterialsMutations';
 import { useCatalogQuery, usePurchasePreviewQuery } from '../api/useMaterialsQueries';
+import { useStockViewStore } from '../store/useStockViewStore';
 import { isPrice, isQuantity, purchaseFormSchema } from '../schemas';
 import type { PurchaseFormValues, PurchasePreviewRequest, PurchaseRequest } from '../types';
 
@@ -155,18 +156,21 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
   // The 409 text belongs to the form it answered: any change that reaches the preview hides it.
   const [formError, setFormError] = useState<{ text: string; previewJson: string } | null>(null);
   const today = todayIso();
+  const [kept] = useState(() => useStockViewStore.getState().purchase);
+  const here = kept?.farmId === farmId ? kept : null;
 
   const form = useForm<PurchaseFormValues>({
     resolver: zodResolver(purchaseFormSchema),
-    // Prototype defaults «Sərmayə» + «Nağd», date today (P:6883, P:16440).
+    // Prototype defaults «Sərmayə» + «Nağd», date today (P:6883, P:16440); a reopen keeps the last material, Tip,
+    // Ödəniş and persons (P:16648, gate BG5 G-9), the material and persons only on their farm.
     defaultValues: {
-      materialId: '',
+      materialId: here?.materialId ?? '',
       quantity: '',
       price: '',
-      kind: 'CAPEX',
-      pay: 'CASH',
-      assignedById: '',
-      paidById: '',
+      kind: kept?.kind ?? 'CAPEX',
+      pay: kept?.pay ?? 'CASH',
+      assignedById: here?.assignedById ?? '',
+      paidById: here?.paidById ?? '',
       partyId: '',
       dueDate: '',
       advance: '',
@@ -174,6 +178,14 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
     },
   });
   const values = useWatch({ control: form.control }) as PurchaseFormValues;
+  // Every way out keeps what P:16648 keeps for the next open.
+  const close = () => {
+    const { materialId, kind, pay, assignedById, paidById } = form.getValues();
+    useStockViewStore
+      .getState()
+      .set({ purchase: { farmId, materialId, kind, pay, assignedById, paidById } });
+    onClose();
+  };
   const errors = form.formState.errors;
   const isRetro = values.pay === 'RETRO';
   const isCredit = values.pay === 'CREDIT';
@@ -256,7 +268,7 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
                 })
               : t('materials.purchaseForm.created', { docNo: purchase.docNo }),
           );
-          onClose();
+          close();
         },
         onError: handleError,
       },
@@ -286,13 +298,13 @@ export function PurchaseDrawer({ farmId, onClose }: PurchaseDrawerProps) {
     <Drawer
       open
       // A pending save keeps the drawer: its answer (toast, field errors) needs it mounted.
-      onOpenChange={(open) => !open && !isBusy && onClose()}
+      onOpenChange={(open) => !open && !isBusy && close()}
       width="wide"
       title={t('materials.purchaseForm.title')}
       description={t('materials.purchaseForm.subtitle')}
       footer={
         <>
-          <Button variant="secondary" size="lg" onClick={onClose} disabled={isBusy}>
+          <Button variant="secondary" size="lg" onClick={close} disabled={isBusy}>
             {t('common.actions.cancel')}
           </Button>
           <Button

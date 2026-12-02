@@ -66,6 +66,7 @@ afterEach(() => {
     taraSearch: '',
     taraTypeId: '',
     journal: { q: '', kind: '', typeId: '', from: '', to: '', limit: 30 },
+    purchase: null,
   });
   usePlantingDraftStore.setState({ draft: null });
   useSortFinderStore.setState({ open: false, variety: null });

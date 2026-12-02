@@ -20,6 +20,18 @@ type StockView = {
   taraTypeId: string;
   /** Tara journal filters and page size (`taraQ`, `taraFK`, `taraFT`, `taraD1`, `taraD2`, `taraLim`, P:11575-11584). */
   journal: { q: string; kind: string; typeId: string; from: string; to: string; limit: number };
+  /**
+   * The purchase drawer's last material, Tip, Ödəniş and persons (P:16648 keeps them on every open, gate BG5 G-9); the
+   * material and persons belong to their farm.
+   */
+  purchase: {
+    farmId: string;
+    materialId: string;
+    kind: 'CAPEX' | 'EXPENSE';
+    pay: 'CASH' | 'BANK_TRANSFER' | 'CREDIT' | 'RETRO';
+    assignedById: string;
+    paidById: string;
+  } | null;
 };
 
 const EMPTY: StockView = {
@@ -31,6 +43,7 @@ const EMPTY: StockView = {
   taraSearch: '',
   taraTypeId: '',
   journal: { q: '', kind: '', typeId: '', from: '', to: '', limit: 30 },
+  purchase: null,
 };
 
 /**

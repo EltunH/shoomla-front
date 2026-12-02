@@ -163,6 +163,31 @@ async function fillUrea(form: PurchaseForm, pay: 'CASH' | 'BANK_TRANSFER' | 'CRE
   else await pick('materials.purchaseForm.paidBy', 'Rauf Hüseynov');
 }
 
+// Gate BG5 G-9 (bw8h-materials-tara.md §15 F-9): every open keeps the last material, Tip, Ödəniş and persons and resets
+// only the quantity, price, supplier, beh, due date and the date (P:16648 `matForm:{...s.matForm, qty:'', price:'',
+// party:'', beh:'', dueDate:'', date:tIso}`; map `Materials Purchase Drawer Logic.md` §2).
+test('F-9: a reopened purchase drawer keeps material, Tip, Ödəniş and persons; the rest starts empty', async () => {
+  const form = await openPurchase();
+  await fillUrea(form, 'CREDIT');
+  await form.user.click(form.drawer.getByRole('button', { name: t('common.actions.cancel') }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  await form.user.click(screen.getByRole('button', { name: t('materials.purchase') }));
+  const drawer = within(
+    await screen.findByRole('dialog', { name: t('materials.purchaseForm.title') }),
+  );
+  const field = (key: ParseKeys) => drawer.getByLabelText(new RegExp(`^${escapeRegExp(t(key))}`));
+  await waitFor(() => expect(field('materials.purchaseForm.material')).toHaveValue('Karbamid'));
+  expect(field('materials.purchaseForm.kind')).toHaveValue('EXPENSE');
+  expect(field('materials.purchaseForm.pay')).toHaveValue('CREDIT');
+  expect(field('materials.purchaseForm.quantity')).toHaveValue('');
+  expect(field('materials.purchaseForm.price')).toHaveValue('');
+  // Persons and the supplier show once money moves (a price typed).
+  await form.user.type(field('materials.purchaseForm.price'), '2');
+  expect(field('materials.purchaseForm.assignedBy')).toHaveValue('Elşən Quliyev');
+  expect(field('materials.purchaseForm.supplier')).toHaveValue('');
+  expect(field('materials.purchaseForm.date')).toHaveValue(todayIso());
+});
+
 describe('H2-1 .. H2-4: the purchase body and answer', () => {
   test('H2-1: a cash purchase sends exactly the DTO keys; the DTO answer parses; the toast names the docNo', async () => {
     const posts = bodiesOf('POST', /\/v1\/purchases$/);
