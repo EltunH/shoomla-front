@@ -217,6 +217,35 @@ const importFormat = (line: number, message: string) =>
     details: { errors: [{ line, message }] },
   });
 
+/** The backend's request body cap on an import (`IMPORT_BODY_MAX`): over it 400 BAD_REQUEST, else null. */
+export const importBodyTooLarge = (text: string) =>
+  new TextEncoder().encode(text).length > IMPORT_BODY_MAX
+    ? apiError(400, 'BAD_REQUEST', 'The request body is over the 100 KB limit')
+    : null;
+
+const IMPORT_CSV_MAX = 102_400;
+const IMPORT_ROWS_MAX = 20_000;
+/**
+ * The CSV import caps (openapi `ImportRequestDTO` / `PartyImportRequestDTO` `csv` maxLength 102 400 → 422 VALIDATION on
+ * `csv`; «at most 20000 data rows (422 IM-format)» naming the first line over, :30862; FX5b): a refusal, else null.
+ */
+export function importCapRefusal(csv: string) {
+  if (csv.length > IMPORT_CSV_MAX) {
+    return apiError(422, 'VALIDATION', 'Validation failed', {
+      details: [
+        { field: 'csv', constraints: ['csv must be shorter than or equal to 102400 characters'] },
+      ],
+    });
+  }
+  const records = csvRecords(csv.startsWith('﻿') ? csv.slice(1) : csv) ?? [];
+  const over = records.slice(1).filter((record) => record.cells.some((cell) => cell.trim()))[
+    IMPORT_ROWS_MAX
+  ];
+  return over
+    ? importFormat(over.line, `The file has more than ${String(IMPORT_ROWS_MAX)} rows`)
+    : null;
+}
+
 /**
  * The party import as the backend runs it (BE:src/modules/imports/services/party-import.service.ts): the template
  * header exactly, else 422 `IM-format`; every row checked first (a name; each text at most 200; the customers' «Növ»
@@ -224,6 +253,8 @@ const importFormat = (line: number, message: string) =>
  * is skipped EXISTS and a name an earlier line holds REPEATED (BE `splitFresh`), on the backend name key (Z-18).
  */
 function planImport({ farmId, csv, partyType }: z.infer<typeof importSchema>) {
+  const capped = importCapRefusal(csv);
+  if (capped) return { refusal: capped };
   const records = csvRecords(csv.startsWith('\uFEFF') ? csv.slice(1) : csv);
   if (!records) return { refusal: importFormat(1, 'A quoted cell is never closed') };
   if (records[0]?.cells.map((cell) => cell.trim()).join(';') !== IMPORT_HEADER.join(';')) {
@@ -527,9 +558,8 @@ export const partiesHandlers = [
   // openapi `POST /v1/imports/parties`: a dry run reports, a write is all or nothing (owner Q160 b).
   http.post(importUrl, async ({ request }) => {
     const text = await request.text();
-    if (new TextEncoder().encode(text).length > IMPORT_BODY_MAX) {
-      return apiError(400, 'BAD_REQUEST', 'The request body is over the 100 KB limit');
-    }
+    const tooLarge = importBodyTooLarge(text);
+    if (tooLarge) return tooLarge;
     const body = importSchema.safeParse(JSON.parse(text || 'null'));
     const denied = await guard(request, WRITERS, { farmId: body.data?.farmId });
     if (denied) return denied;

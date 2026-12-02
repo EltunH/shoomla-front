@@ -712,6 +712,8 @@ const importBody = z.object({
 });
 const IMPORT_CSV_MAX = 102_400;
 const IMPORT_ROWS_MAX = 20_000;
+/** The backend's cap of a summed amount, qəpik (`SUMMED_AMOUNT_MAX`, openapi `amount` / `value` ≤ 100 000 000 000). */
+const SUMMED_AMOUNT_MAX = 100_000_000_000;
 /** The template header (BE:src/modules/imports/imports.constant.ts:40). */
 const OPENING_HEADER = ['Material', 'Miqdar', 'Qiymət (₼/vahid)', 'Qeyd'] as const;
 
@@ -1313,6 +1315,14 @@ export const materialsHandlers = [
         return fieldError('batchId', '3.10.5-fk');
       }
       if (!batch.unpriced || item.unitPrice <= 0) return fieldError('unitPrice');
+      // 3.0.9-2 (bx1-c:83, BE f64ca209): a retro price held to the line range. (mock) The range is not in openapi
+      // (AN-331, BR-105): the mock refuses a batch line valued over SUMMED_AMOUNT_MAX (100 000 000 000 qəpik).
+      if (lineValue(batch.inStockMilli, item.unitPrice) > SUMMED_AMOUNT_MAX) {
+        return apiError(422, 'VALIDATION', 'The price is out of the line range', {
+          rule: '3.0.9-2',
+          details: { field: 'unitPrice' },
+        });
+      }
     }
     const named = items.map((item) => db.stockBatches.find((row) => row.id === item.batchId));
     const locked = items.filter((_item, index) => named[index]?.lockedBy);

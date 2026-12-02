@@ -15,7 +15,7 @@ import { apiError, ok, paged } from '../respond';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
 import { categoryBalance } from './finance';
 import { csvText, formulaSafe } from './exports';
-import { csvRecords } from './parties';
+import { csvRecords, importCapRefusal } from './parties';
 import { nameKey } from '../names';
 
 // Mock of `/v1/worker-categories` as openapi at 82533ed (BW8b4: DTOs `WorkerCategoryResponseDTO`,
@@ -197,11 +197,18 @@ const findCategory = (request: Request, id: unknown) =>
     (item) => item.id === id && isLive(item) && holdsFarm(request, item.farmId),
   );
 
-/** Rates: rate > 0, rateF > 0 or none (3.10-registry.md:91; openapi rule 3.10.5-rate). */
+/**
+ * Rates: rate > 0, rateF > 0 or none (3.10-registry.md:91; openapi rule 3.10.5-rate); neither above `RATE_MAX`
+ * (openapi `maximum` 100 000 000, a DTO 422 VALIDATION on the field; FX5b-14).
+ */
 function ratesOf(rate: number | null | undefined, rateFemale: number | null | undefined) {
   if (!rate || rate <= 0) return fieldError('rate', 'Rate must be > 0');
+  if (rate > RATE_MAX) return fieldError('rate', 'Rate must not be greater than 100000000');
   if (rateFemale !== null && rateFemale !== undefined && rateFemale <= 0) {
     return fieldError('rateFemale', 'Rate must be > 0');
+  }
+  if ((rateFemale ?? 0) > RATE_MAX) {
+    return fieldError('rateFemale', 'Rate must not be greater than 100000000');
   }
   return { rate, rateFemale: rateFemale ?? null };
 }
@@ -238,6 +245,8 @@ const importQepik = (cell: string) => {
  * farm's general schedule (P:9531).
  */
 function planWorkerImport({ farmId, csv }: z.infer<typeof importSchema>) {
+  const capped = importCapRefusal(csv);
+  if (capped) return { refusal: capped };
   const records = csvRecords(csv.startsWith('﻿') ? csv.slice(1) : csv);
   if (!records) return { refusal: importFormat(1, 'A quoted cell is never closed') };
   if (records[0]?.cells.map((cell) => cell.trim()).join(';') !== IMPORT_HEADER.join(';')) {

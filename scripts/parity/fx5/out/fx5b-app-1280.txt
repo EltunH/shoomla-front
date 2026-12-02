@@ -1,0 +1,79 @@
+(lock wait 0 s)
+I1 failure: Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin
+I1 posts: 0
+I1 save enabled: false
+I1 overflow: 0
+I1 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+I2 failure: Yoxlama alınmadı: Faylda 20 000-dən çox sətir var — hissələrə bölüb ayrı-ayrı import edin
+I2 posts: 0
+I2 save enabled: false
+I2 overflow: 0
+I2 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+I3 failure: Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin
+I3 posts: 0
+I3 save enabled: false
+I3 overflow: 0
+I3 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+I4 failure: null
+I4 posts: 1
+I4 save enabled: true
+I4 overflow: 0
+I4 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+I5 failure: Yoxlama alınmadı: Faylda 20 000-dən çox sətir var — hissələrə bölüb ayrı-ayrı import edin
+I5 posts: 0
+I5 save enabled: false
+I5 overflow: 0
+I5 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+I6 failure: Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin
+I6 posts: 0
+I6 save enabled: false
+I6 overflow: 0
+I6 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+I7 failure: Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin
+I7 posts: 1
+I7 save enabled: false
+I7 overflow: 0
+I7 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 400 (Bad Request)"]
+G B-10 1000000 save enabled: true
+G B-10 1000000 kişi error: null
+G B-10 1000000 qadın error: null
+G B-10 1000000 kişi aria-invalid: false
+G B-11 1000000,01 save enabled: false
+G B-11 1000000,01 kişi error: Ən çox 1 000 000 ₼
+G B-11 1000000,01 qadın error: null
+G B-11 1000000,01 kişi aria-invalid: true
+G B-12 qadın 1000001 save enabled: false
+G B-12 qadın 1000001 kişi error: null
+G B-12 qadın 1000001 qadın error: Ən çox 1 000 000 ₼
+G B-12 qadın 1000001 kişi aria-invalid: false
+G B-13 qadın 0 save enabled: true
+G B-13 qadın 0 kişi error: null
+G B-13 qadın 0 qadın error: null
+G B-13 qadın 0 kişi aria-invalid: false
+G B-13 qadın . save enabled: true
+G B-13 qadın . kişi error: null
+G B-13 qadın . qadın error: null
+G B-13 qadın . kişi aria-invalid: false
+G B-13 kişi empty save enabled: false
+G B-13 kişi empty kişi error: null
+G B-13 kişi empty qadın error: null
+G B-13 kişi empty kişi aria-invalid: false
+G B-13 kişi 0 save enabled: false
+G B-13 kişi 0 kişi error: null
+G B-13 kişi 0 qadın error: null
+G B-13 kişi 0 kişi aria-invalid: false
+G B-11 again save enabled: false
+G B-11 again kişi error: Ən çox 1 000 000 ₼
+G B-11 again qadın error: null
+G B-11 again kişi aria-invalid: true
+G error box: error 234,469 812x15 in dialog x 200..1080
+G overflow: 0
+G posts: 0
+G console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+P toast: ["!","Bu qiymət sistemin saxlaya biləcəyindən böyükdür","×"]
+P dialogs: 1
+P posts: 1
+P save enabled: true
+P overflow: 0
+P /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED","422 POST /v1/price-overrides VALIDATION 3.0.9-2"]
+P console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]

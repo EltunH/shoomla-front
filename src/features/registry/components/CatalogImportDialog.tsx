@@ -1,6 +1,7 @@
 import { useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { isApiError } from '@/shared/api';
+import { checkImportCaps, importCapKey } from '@/shared/lib/importCaps';
 import { ImportModal, toast, type ImportDryRun, type ImportRowInput } from '@/shared/ui';
 import { isImportNumber, nameKey } from '../importConfig';
 import { materialImportRefusalSchema, NAME_MAX, NAME_MIN } from '../schemas';
@@ -96,7 +97,10 @@ export function CatalogImportDialog<F extends string>({
 
   const dryRun = async (input: ImportRowInput[], signal: AbortSignal) => {
     const rows = filled(input);
-    const answer = await importCatalog({ farmId, csv: toCsv(rows), dryRun: true }, signal).then(
+    const csv = toCsv(rows);
+    // Over the backend's size caps nothing is sent (owner Q654 a); «Yaz» sends only rows this check passed.
+    checkImportCaps(csv, rows.length);
+    const answer = await importCatalog({ farmId, csv, dryRun: true }, signal).then(
       (result) => ({ result, refusal: null }),
       (error: unknown) => {
         const refusal = refusalOf(error, 'IM-rows');
@@ -163,11 +167,10 @@ export function CatalogImportDialog<F extends string>({
       dryRun={dryRun}
       errorText={(error) => error.value}
       failureText={(error) => {
+        const cap = importCapKey(error);
+        if (cap) return t(cap);
         const format = refusalOf(error, 'IM-format');
-        if (format) return t('registry.importFormat', { line: format.errors[0]?.line ?? 1 });
-        return isApiError(error) && error.code === 'BAD_REQUEST'
-          ? t('registry.importTooLarge')
-          : null;
+        return format ? t('registry.importFormat', { line: format.errors[0]?.line ?? 1 }) : null;
       }}
       save={(rows) =>
         importCatalog({ farmId, csv: toCsv(filled(rows)), dryRun: false }).then(async (result) => {

@@ -28,6 +28,9 @@ const isNumber = (value: string) => /^(\d+[.,]?\d*|[.,]\d+)$/.test(value);
 const amountOf = (value: string) => Number(value.replace(',', '.'));
 const isAmount = (value: string) => isNumber(value) && amountOf(value) > 0;
 const toQepik = (value: string) => Math.round(amountOf(value) * QEPIK);
+/** The contract's rate cap, qəpik (openapi `rate` / `rateFemale` maximum 100 000 000 = 1 000 000 ₼, owner Q655 a). */
+const RATE_MAX = 100_000_000;
+const isOverCap = (value: string) => isAmount(value) && toQepik(value) > RATE_MAX;
 const fromQepik = (value: number | null) => (value ? String(value / QEPIK) : '');
 /** The device's day, `YYYY-MM-DD`: the first pay day's prefill (resolved Q315 a); the backend judges by the orchard's day. */
 const today = () => {
@@ -110,7 +113,9 @@ export function WorkerCategoryFormDialog({
     targetFarm !== null &&
     isAmount(rate) &&
     // The women's rate is optional and never blocks the save (P:16428): «0» or «.» saves the category without one
-    // (P:16553 `rtF>0`; BG1b G-59).
+    // (P:16553 `rtF>0`; BG1b G-59). Neither rate passes the contract's cap (owner Q655 a).
+    !isOverCap(rate) &&
+    !isOverCap(rateFemale) &&
     (mode !== 'EVERY_N' || (isEveryDays(everyDays) && !startEmpty)) &&
     (mode !== 'WEEKDAYS' || weekdays.length > 0);
 
@@ -189,7 +194,12 @@ export function WorkerCategoryFormDialog({
     onChange: (value: string) => void,
     required: boolean,
   ) => (
-    <Field label={label} required={required} showOptional={!required}>
+    <Field
+      label={label}
+      required={required}
+      showOptional={!required}
+      error={isOverCap(value) ? f('rateMax') : undefined}
+    >
       {(control) => (
         <Input
           {...control}

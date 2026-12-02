@@ -4,6 +4,7 @@ import { useWriteErrorText } from '@/features/farm-scope';
 import { fromScaled, MILLI, QEPIK_PER_MANAT } from '@/features/field-work';
 import { materialName } from '@/features/registry';
 import { isApiError } from '@/shared/api';
+import { checkImportCaps, importCapKey } from '@/shared/lib/importCaps';
 import { ImportModal, toast, type ImportDryRun, type ImportRowInput } from '@/shared/ui';
 import { materialKeys, materialsApi } from '../api/materialsApi';
 import { useImportStockMutation } from '../api/useMaterialsMutations';
@@ -77,6 +78,8 @@ export function StockImportDialog({ farmId, onClose }: StockImportDialogProps) {
   const dryRun = async (input: ImportRowInput[], signal: AbortSignal) => {
     const rows = filled(input);
     const csv = stockImportCsv(rows);
+    // Over the backend's size caps nothing is sent (owner Q654 a); «Yaz» sends only rows this check passed.
+    checkImportCaps(csv, rows.length);
     const refused = refusedWrite.current?.csv === csv ? refusedWrite.current : null;
     refusedWrite.current = refused;
     const answer = refused
@@ -155,16 +158,14 @@ export function StockImportDialog({ farmId, onClose }: StockImportDialogProps) {
       dryRun={dryRun}
       errorText={(error) => error.value}
       failureText={(error) => {
+        // Over the body limit (400), the csv's 102 400 characters (422 on `csv`) or the row cap (IM-format).
+        const cap = importCapKey(error);
+        if (cap) return t(cap);
         const format = refusalOf(error, 'IM-format');
         if (format) return t('registry.importFormat', { line: format[0]?.line ?? 1 });
         // A refused write: its lines are listed in the preview; the lock names its farm as the other dialogs do.
         if (refusalOf(error, 'IM-rows')) return t('materials.import.writeRefused');
-        if (isApiError(error) && error.code === 'LOCKED') return writeErrorText(error);
-        // Over the body limit (400) or the csv's 102 400 characters (422 on `csv`).
-        return isApiError(error) &&
-          (error.code === 'BAD_REQUEST' || (error.code === 'VALIDATION' && error.field === 'csv'))
-          ? t('registry.importTooLarge')
-          : null;
+        return isApiError(error) && error.code === 'LOCKED' ? writeErrorText(error) : null;
       }}
       save={(rows) => {
         const csv = stockImportCsv(filled(rows));

@@ -103,6 +103,12 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
             setLateReason((current) => current ?? { text: '' });
             return;
           }
+          // 3.0.9-2: a price past what the line can hold (bx1-c:83; the range is not in openapi, AN-331); the dialog
+          // stays open (owner Q655 a).
+          if (isApiError(error) && error.rule === '3.0.9-2') {
+            toast.error(t('materials.bulkPrice.priceTooBig'));
+            return;
+          }
           toast.error(t(errorMessageKey(error)));
         },
       },

@@ -18,7 +18,7 @@ import { nameKey } from '../names';
 import { unitTexts } from '../units';
 import { csvText, formulaSafe } from './exports';
 import { importUnit } from './materialsCatalog';
-import { csvRecords } from './parties';
+import { csvRecords, importCapRefusal } from './parties';
 
 // Mock of «Reyestr › Əməliyyatlar» as openapi `/v1/task-types` at 82533ed (BW8b4): DTOs `TaskTypeResponseDTO`,
 // `CreateTaskTypeRequestDTO`, `UpdateTaskTypeRequestDTO`. `GET /v1/task-types` stays the one task-type list: field work
@@ -332,6 +332,8 @@ const heldTask = (farmId: string, name: string) =>
  * EXISTS (owner Q160 b: never filled, its norm too). A new row is a GENERAL task with no material need (P:9544).
  */
 function planTaskImport({ farmId, csv }: z.infer<typeof importSchema>) {
+  const capped = importCapRefusal(csv);
+  if (capped) return { refusal: capped };
   const records = csvRecords(csv.startsWith('﻿') ? csv.slice(1) : csv);
   if (!records) return { refusal: importFormat(1, 'A quoted cell is never closed') };
   if (records[0]?.cells.map((cell) => cell.trim()).join(';') !== IMPORT_HEADER.join(';')) {

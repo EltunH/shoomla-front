@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { termVars, useTerm } from '@/features/farm-scope';
+import { importCapKey } from '@/shared/lib/importCaps';
 import { ImportModal, toast } from '@/shared/ui';
 import { fieldWorkApi, fieldWorkKeys } from '../api/fieldWorkApi';
 import { useImportJournalMutation } from '../api/useFieldWorkMutations';
@@ -37,6 +38,11 @@ export function JournalImportDialog({ farmId, onClose }: JournalImportDialogProp
       errorText={(error) =>
         t(`fieldWork.import.errors.${error.code}`, { value: error.value, ...terms })
       }
+      // The rows go as JSON, not a CSV (AN-201): of the size caps only the 400 body over 100 KB applies.
+      failureText={(error) => {
+        const cap = importCapKey(error);
+        return cap ? t(cap) : null;
+      }}
       save={(rows) =>
         write
           .mutateAsync({ rows })

@@ -17,7 +17,7 @@ import { apiError, ok, paged } from '../respond';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm } from '../session';
 import { nameKey } from '../names';
 import { csvText, formulaSafe } from './exports';
-import { csvRecords } from './parties';
+import { csvRecords, importCapRefusal } from './parties';
 
 // Mock of «Reyestr › Sortlar» as openapi `/v1/varieties` at 82533ed (BW8b3): DTOs `VarietyResponseDTO`,
 // `CreateVarietyRequestDTO`, `UpdateVarietyRequestDTO`. `GET /v1/varieties` is the one variety list: the registry tab and
@@ -270,6 +270,8 @@ const heldSort = (farmId: string, productId: string, name: string) =>
  * holds is skipped EXISTS (owner Q160 b: never filled). A new row is a user sort with the palette colour of its name.
  */
 function planVarietyImport({ farmId, csv }: z.infer<typeof importSchema>) {
+  const capped = importCapRefusal(csv);
+  if (capped) return { refusal: capped };
   const records = csvRecords(csv.startsWith('﻿') ? csv.slice(1) : csv);
   if (!records) return { refusal: importFormat(1, 'A quoted cell is never closed') };
   if (records[0]?.cells.map((cell) => cell.trim()).join(';') !== IMPORT_HEADER.join(';')) {

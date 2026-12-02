@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { isApiError } from '@/shared/api';
+import { checkImportCaps, importCapKey } from '@/shared/lib/importCaps';
 import { nameKey } from '@/shared/lib/nameKeys';
 import { ImportModal, toast, type ImportDryRun, type ImportRowInput } from '@/shared/ui';
 import { partiesApi, partyKeys } from '../api/partiesApi';
@@ -52,6 +53,8 @@ export function PartyImportDialog({ type, farmId, onClose }: PartyImportDialogPr
 
   const dryRun = async (input: ImportRowInput[], signal: AbortSignal) => {
     const rows = filled(input);
+    // Over the backend's size caps nothing is sent (owner Q654 a); «Yaz» sends only rows this check passed.
+    checkImportCaps(partyImportCsv(rows), rows.length);
     const [answer, parties] = await Promise.all([
       partiesApi.importParties(body(rows, true), signal).then(
         (result) => ({ result, errors: null }),
@@ -137,12 +140,11 @@ export function PartyImportDialog({ type, farmId, onClose }: PartyImportDialogPr
       dryRun={dryRun}
       errorText={(error) => error.value}
       failureText={(error) => {
+        // The size caps: the 400 body (cmp-core #30), the 422 on `csv`, the row cap's IM-format.
+        const cap = importCapKey(error);
+        if (cap) return t(cap);
         const format = refusalOf(error, 'IM-format');
-        if (format) return t('registry.importFormat', { line: format[0]?.line ?? 1 });
-        // The backend's only 400: a request body over 100 KB (cmp-core #30).
-        return isApiError(error) && error.code === 'BAD_REQUEST'
-          ? t('registry.importTooLarge')
-          : null;
+        return format ? t('registry.importFormat', { line: format[0]?.line ?? 1 }) : null;
       }}
       save={(rows) =>
         write.mutateAsync(body(filled(rows), false)).then((result) =>

@@ -726,6 +726,7 @@
     },
     "importFormat": "Fayl şablona uyğun deyil — sətir {{line}}",
     "importTooLarge": "Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin",
+    "importTooManyRows": "Faylda 20 000-dən çox sətir var — hissələrə bölüb ayrı-ayrı import edin",
     "importDone": "İmport: {{created}} yeni, {{skipped}} ötürüldü",
     "importInfo": "Dublikat qaydası: bu bağda eyni adlı tərəf varsa sətir ötürülür, mövcud qeyd dəyişmir. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin.",
     "export": "İxrac",
@@ -1308,6 +1309,7 @@
           "ratePlaceholder": "məs. 25",
           "rateFemale": "Günəmuzd qiyməti — qadın (₼/gün)",
           "rateFemalePlaceholder": "boşsa kişi qiyməti işlədilir",
+          "rateMax": "Ən çox 1 000 000 ₼",
           "schedule": "Ödəniş qrafiki",
           "scheduleMode": {
             "GENERAL": "Ümumi qrafik (Tənzimləmələr)",
@@ -3462,6 +3464,7 @@
       "saved": "{{count}} qeydə qiymət verildi",
       "lockedError": "Dövr bağlıdır — {{list}} bağlı dövrdə sərf olunub; qiymət o dövrün mayasını dəyişərdi. Əvvəl kilidi açın, qiyməti yazın, sonra yenidən bağlayın. Heç nə yazılmadı.",
       "lockedNow": "Dövr bağlıdır — partiyalardan biri bağlı dövrdə sərf olunub; heç nə yazılmadı. Siyahı yeniləndi.",
+      "priceTooBig": "Bu qiymət sistemin saxlaya biləcəyindən böyükdür",
       "lateReason": "Gecikmə səbəbi",
       "lateReasonHint": "Partiyalardan biri bağlanmış mövsümdə işlənib — qiymət o mövsümün mayasını dəyişir; səbəbi yazın (ən azı 3 simvol). Heç nə yazılmadı."
     },

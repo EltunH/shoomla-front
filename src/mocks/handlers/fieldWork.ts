@@ -49,6 +49,7 @@ import {
   userFromRequest,
 } from '../session';
 import { importNumber } from './materials';
+import { importBodyTooLarge } from './parties';
 import { nextFinanceDocNo } from '../financeDocNo';
 
 // Mock of /v1/work-entries and the field-work catalogues following backend 3.06 / PLAN-field-work, plus the prototype
@@ -2541,9 +2542,13 @@ export const fieldWorkHandlers = [
   // NOT IN BACKEND YET (AN-201): the journal import «köhnə qeyd». A dry run answers per row; a write re-runs the rules
   // and is all or nothing; each new row is a completed line with no plan, money, stock or attendance (P:9547-9557).
   http.post(`${v1}/imports/work-entries`, async ({ request }) => {
+    // The backend's body cap comes before any rule (FX5b-8): the rows go as JSON, so the CSV caps do not apply.
+    const text = await request.text();
+    const tooLarge = importBodyTooLarge(text);
+    if (tooLarge) return tooLarge;
     const denied = await guard(request, PLANNERS);
     if (denied) return denied;
-    const body = importBody.safeParse(await request.json());
+    const body = importBody.safeParse(JSON.parse(text || 'null'));
     if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
     const { farmId } = body.data;
     if (!holdsFarm(request, farmId)) return apiError(404, 'NOT_FOUND', 'Farm not found');

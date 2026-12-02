@@ -12,7 +12,7 @@ import { askedFarmId, guard, heldFarmsOf, holdsFarm } from '../session';
 import { nameKey } from '../names';
 import { unitTexts } from '../units';
 import { csvText, formulaSafe } from './exports';
-import { csvRecords } from './parties';
+import { csvRecords, importCapRefusal } from './parties';
 import { isSimilar } from './tara';
 
 // Mock of «Reyestr › Materiallar» as openapi `/v1/materials/catalog` at 82533ed (BW8b5): DTOs `MaterialResponseDTO`,
@@ -339,6 +339,8 @@ export const importUnit = (text: string) =>
  * its unit is ml/100L; 0 is no value (P:9503, P:9536).
  */
 function planMaterialImport({ farmId, csv }: z.infer<typeof importSchema>) {
+  const capped = importCapRefusal(csv);
+  if (capped) return { refusal: capped };
   const records = csvRecords(csv.startsWith('﻿') ? csv.slice(1) : csv);
   if (!records) return { refusal: importFormat(1, 'A quoted cell is never closed') };
   if (records[0]?.cells.map((cell) => cell.trim()).join(';') !== IMPORT_HEADER.join(';')) {

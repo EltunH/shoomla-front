@@ -726,6 +726,7 @@
     },
     "importFormat": "The file is not the template — line {{line}}",
     "importTooLarge": "The file is too large (over 100 KB) — split it and import the parts one by one",
+    "importTooManyRows": "The file has more than 20 000 rows — split it and import the parts one by one",
     "importDone": "Import: {{created}} new, {{skipped}} skipped",
     "importInfo": "Duplicate rule: a row whose name already exists on this orchard is skipped and the existing record does not change. All or nothing: if even one row is an ERROR, nothing is written — fix the file first.",
     "export": "Export",
@@ -1308,6 +1309,7 @@
           "ratePlaceholder": "e.g. 25",
           "rateFemale": "Day rate — women (₼/day)",
           "rateFemalePlaceholder": "empty = the men's rate",
+          "rateMax": "At most 1 000 000 ₼",
           "schedule": "Pay schedule",
           "scheduleMode": {
             "GENERAL": "General schedule (Settings)",
@@ -3462,6 +3464,7 @@
       "saved": "Prices given to {{count}} records",
       "lockedError": "The period is closed — {{list}} were used in a closed period; a price would change that period's cost. Unlock it, enter the price, then close it again. Nothing was saved.",
       "lockedNow": "The period is closed — one of the batches was used in a closed period; nothing was saved. The list was refreshed.",
+      "priceTooBig": "This price is larger than the system can store",
       "lateReason": "Reason for the late price",
       "lateReasonHint": "One of the batches was used in a closed season — the price changes that season's cost; say why (at least 3 characters). Nothing was saved."
     },
