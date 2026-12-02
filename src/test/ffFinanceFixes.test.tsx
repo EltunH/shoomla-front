@@ -3,6 +3,7 @@
 import { screen, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
+import { partyDuesSchema } from '@/features/finance/schemas';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { formatMoney } from '@/shared/lib/format';
@@ -46,6 +47,29 @@ describe('FF-f-2 the Ziyan value write names its row by source and id', () => {
     await user.click(dialog.getByRole('button', { name: t('finance.writeOffs.save') }));
     expect(await screen.findByText(t('finance.writeOffs.valueSaved'))).toBeVisible();
     expect(await bodies()).toEqual([{ value: 4_550, source: 'TREE_LOSS' }]);
+  });
+});
+
+describe('FF-f-4 «Bu gün» party dues are registry parties only (owner Q596 b)', () => {
+  const due = (partyType: string) => ({
+    payables: [
+      {
+        partyId: 'pty-s-01',
+        partyName: 'Aqro MMC',
+        partyType,
+        farmId: 'f1',
+        amount: 100,
+        overdueDays: 0,
+        openCount: 1,
+        partyTotal: 100,
+      },
+    ],
+  });
+  test('CUSTOMER / SUPPLIER / LANDOWNER parse; WORKER / EMPLOYEE are not this read', () => {
+    for (const type of ['CUSTOMER', 'SUPPLIER', 'LANDOWNER'])
+      expect(partyDuesSchema.safeParse(due(type)).success).toBe(true);
+    for (const type of ['WORKER', 'EMPLOYEE'])
+      expect(partyDuesSchema.safeParse(due(type)).success).toBe(false);
   });
 });
 

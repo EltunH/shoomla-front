@@ -556,7 +556,8 @@ export const partyDuesSchema = z.object({
     z.object({
       partyId: z.string(),
       partyName: z.string(),
-      partyType: balancePartyTypeSchema,
+      /** Registry parties only (owner Q596 b, FF-f-4): the wages and salaries due have their own reads. */
+      partyType: balancePartyTypeSchema.extract(['CUSTOMER', 'SUPPLIER', 'LANDOWNER']),
       farmId: z.string(),
       amount: z.number().int(),
       /** 0 = due today. */
