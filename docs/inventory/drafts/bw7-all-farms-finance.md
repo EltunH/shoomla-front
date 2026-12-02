@@ -257,3 +257,15 @@ at 1280, 362×60 at 390, above the tab strip, eye icon, the same box and styles 
 (the shared `Callout`: padding 10px 13px, 1px #f1f5f9, #f8fafc, radius 10, 12.5px #64748b); menecer@, muhasib@,
 sahib@ none; sahib@ «Bütün bağlar» the writers notice only; overflow 0. The shared `Callout` differs from P:286 (9px
 12px, #e2e8f0, #475569) in every module alike: not changed here.
+
+## BG6 closeout (gate round 2 `bg6-finance.md` «## Round 2», closeout agent C56, 2026-12-02)
+
+Tests seen red on the round 2 code, green after.
+
+| #    | input / action                                                                                                                                                                                              | expected result                                                                                                                                                                                                                                            | source                                                    | test                                           |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------- |
+| A-43 | bos@ / teskilat@ «Bütün bağlar» › Əkmələr KPI cards (`GET /v1/plantings/kpis?farmId=all`, G-43)                                                                                                             | the user's own orchards (`heldFarmsOf`, as f88e123e): bos@ every KPI 0, teskilat@ Sezon + Böyük (the sum of its two farm answers); sahib@ unchanged                                                                                                        | DoD 5; `src/mocks/fixtures.ts:108-109`; A-24              | `bg56CloseoutScope.test.ts` «G-43: …» (3)      |
+| A-44 | bos@ / teskilat@ with their own token ask for Quba: `plantings/kpis?farmId=f1`, `farm-settings?farmId=f1`, PATCH `farm-settings` f1, `parcels/f1k4/field-records`, `stock-transfers/preview` from f1 (G-44) | 403 `FORBIDDEN_SCOPE` (the parcel route keeps its 404 «No such parcel» for a kvartal outside the scope); the user's own farm still 200. The materials writes (`outOfScope`, the price override batch check) and every farm-settings route read `holdsFarm` | DoD 5; the backend's only 403 code (`session.ts` `guard`) | `bg56CloseoutScope.test.ts` «G-44: …» (10 + 1) |
+
+Live (`scripts/parity/gates/closeout/bg56/g43-scope.mjs`, outputs `out/g43-*.txt`): see the closeout
+`docs/inventory/gates/bg6-finance.closeout.md`.

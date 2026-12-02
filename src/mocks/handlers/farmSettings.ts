@@ -6,7 +6,7 @@ import { env } from '@/shared/config/env';
 import { db } from '../db';
 import { FARM_SETTINGS, SETTING_DEFAULTS, settingOf, USERS, type SettingKey } from '../fixtures';
 import { apiError, ok } from '../respond';
-import { askedFarmId, guard, toggleOnRequest, userFromRequest } from '../session';
+import { askedFarmId, guard, holdsFarm, toggleOnRequest, userFromRequest } from '../session';
 import { ACCOUNTS } from '../users';
 import { pendingSalaryMonths } from './finance';
 
@@ -216,17 +216,17 @@ function openCounts(farmId: string, lockDate: string | null) {
   };
 }
 
-const inScope = (request: Request, farmId: string) => {
-  const scope = userFromRequest(request)?.farmIds ?? [];
-  return scope.length === 0 || scope.includes(farmId);
-};
+/** The orchards the user holds, not every demo farm for an empty `farmIds` (gate BG6 G-44). */
+const inScope = holdsFarm;
 
 export const farmSettingsHandlers = [
   http.get(`${env.apiBaseUrl}/v1/farm-settings`, ({ request }) => {
     if (!userFromRequest(request)) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
     const farmId = askedFarmId(request) ?? '';
     const settings = settingsResponse(farmId, userFromRequest(request)?.role);
-    return settings ? ok(settings) : apiError(404, 'NOT_FOUND', 'Farm not found');
+    if (!settings) return apiError(404, 'NOT_FOUND', 'Farm not found');
+    if (!inScope(request, farmId)) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm out of scope');
+    return ok(settings);
   }),
 
   // 3.16:58, :89-94: the Sahib only by default (owner Q340 b, BW4; the backend PATCH is owner only, AN-271),

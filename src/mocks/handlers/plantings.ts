@@ -34,11 +34,18 @@ import {
   varietyNameOf,
   withCounts,
 } from '../plantings';
-import { FARMS, PRODUCTS } from '../fixtures';
+import { PRODUCTS } from '../fixtures';
 import { lossReasonText } from '../lossReasons';
 import { MATERIALS } from '../materials';
 import { apiError, noContent, ok, page } from '../respond';
-import { askedFarmId, deleteRefusal, guard, guardFinanceRead, userFromRequest } from '../session';
+import {
+  askedFarmId,
+  deleteRefusal,
+  guard,
+  guardFinanceRead,
+  heldFarmsOf,
+  userFromRequest,
+} from '../session';
 import { isLocked, locked } from './finance';
 import { lossReasonByText } from './lossReasons';
 
@@ -588,18 +595,14 @@ export const plantingsHandlers = [
     return paged(rows, request);
   }),
 
-  // KPI cards (AN-29, AN-30): one farm, or every farm of the user's scope without `farmId` («Bütün bağlar»).
+  // KPI cards (AN-29, AN-30): one farm, or every farm the user holds without `farmId` («Bütün bağlar»; an Owner over
+  // the whole organisation holds its `farms`, not every demo farm: gate BG6 G-43 / G-44).
   http.get(`${v1}/plantings/kpis`, async ({ request }) => {
     const denied = await guard(request, READERS);
     if (denied) return denied;
-    const farmId = farmIdOf(request);
-    const scope = userFromRequest(request)?.farmIds ?? [];
-    const inScope = (id: string) => scope.length === 0 || scope.includes(id);
-    if (farmId && !inScope(farmId)) {
-      return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
-    }
-    const farmIds = farmId ? [farmId] : FARMS.map((farm) => farm.id).filter(inScope);
-    return ok(plantingKpis(farmIds.map(farmSummary)));
+    const farms = heldFarmsOf(request);
+    if (!farms) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
+    return ok(plantingKpis(farms.map((farm) => farmSummary(farm.id))));
   }),
 
   // Before `/plantings/:id`, which would take «parcel-summary» as an id.

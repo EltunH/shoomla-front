@@ -191,8 +191,7 @@ export function farmsOf(request: Request) {
 /** A kvartal of any orchard the user holds (the season orchards f4 / f5 too, which `FARMS` leaves out). */
 function parcelInScope(request: Request, parcelId: unknown) {
   const parcel = db.parcels.find((item) => item.id === parcelId);
-  const scope = userFromRequest(request)?.farmIds ?? [];
-  return parcel && (scope.length === 0 || scope.includes(parcel.farmId)) ? parcel : null;
+  return parcel && holdsFarm(request, parcel.farmId) ? parcel : null;
 }
 
 export function paged(rows: unknown[], request: Request) {
@@ -212,10 +211,9 @@ const fieldError = (field: string, rule?: string) =>
 const isCashOut = (body: Partial<PurchaseBody>) =>
   !body.retro && (body.payMethod === 'CASH' || body.payMethod === 'BANK_TRANSFER');
 
-const outOfScope = (request: Request, farmIds: string[]) => {
-  const scope = userFromRequest(request)?.farmIds ?? [];
-  return scope.length > 0 && farmIds.some((id) => !scope.includes(id));
-};
+/** A farm the user does not hold (an empty `farmIds` = its own orchards, not every demo farm: gate BG6 G-44). */
+const outOfScope = (request: Request, farmIds: string[]) =>
+  farmIds.some((id) => !holdsFarm(request, id));
 const scopeError = () => apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
 
 /** Every line names a catalogue material of the farm (422 `3.10.5-fk`). */
@@ -1235,18 +1233,13 @@ export const materialsHandlers = [
     if (lateReason !== undefined && (lateReason.trim().length < 3 || lateReason.length > 200)) {
       return fieldError('lateReason');
     }
-    const scope = userFromRequest(request)?.farmIds ?? [];
     // One override per batch (PMt:43).
     if (new Set(items.map((item) => item.batchId)).size !== items.length) {
       return fieldError('batchId');
     }
     for (const item of items) {
       const batch = db.stockBatches.find((row) => row.id === item.batchId);
-      if (
-        !batch ||
-        batch.farmId !== farmId ||
-        (scope.length > 0 && !scope.includes(batch.farmId))
-      ) {
+      if (!batch || batch.farmId !== farmId || !holdsFarm(request, batch.farmId)) {
         return fieldError('batchId', '3.10.5-fk');
       }
       if (!batch.unpriced || item.unitPrice <= 0) return fieldError('unitPrice');

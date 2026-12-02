@@ -1,0 +1,153 @@
+(lock wait 0 s)
+===== bos@shoomla.az @ 1280
+RELOAD: http://localhost:5173/finance
+RELOAD: http://localhost:5173/finance
+after sign-in 4xx: []
+after sign-in console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+all income: {"text":" | Satış xülasəsi (təsdiqlənmiş) | Satış gəliri | 0 ₼ | Miqdar | 0 t | Orta qiymət | — | − | Maya dəyəri | — | = | Xalis marja | — | Canlı maya üçün hələ yığım/xərc qeydi yoxdur — maya sezon xərcləri ÷ yığım çəkisindən ç","rows":0,"demo":[],"overflow":0}
+all income 4xx: []
+all opex: {"text":" | Ümumi məsrəf | 0 ₼ | 2026 il · işçilik, dərman, gübrə, yanacaq, su | 2026 | Bütün illər | Aylıq maaşlar | Aylıq maaşlı işçi hələ yoxdur — «İşçi əlavə et» ilə yaradın; qeydlər Reyestr → İşçilər tabında saxlanır. | Stat","rows":0,"demo":[],"overflow":0}
+all opex 4xx: []
+all cash: {"text":" | Bu gün | 0 ₼ / 0 ₼ | verəcəyik 0 · alacağıq 0 | Alacaq — kənar | 0 ₼ | Alacaq — bağlararası | 0 ₼ | Verəcək — kənar | 0 ₼ | Verəcək — bağlararası | 0 ₼ | Verəcəyik — bu gün | 0 ₼ | Ödəniş günü bu gün olan və ya keçmiş","rows":0,"demo":[],"overflow":0}
+all cash 4xx: []
+all cost-price: {"text":" | Maya dəyəri — canlı, sezon üzrə | Bütün sezonlar cari · 0 (bağ · məhsul) | Sezonları idarə et | Hələ sezon daxilində kvartal üzrə xərc və ya yığım faktı yoxdur. Axın: Məsrəf qeydində kvartal bölgüsü → Sahə işlərində «","rows":0,"demo":[],"overflow":0}
+all cost-price 4xx: []
+all capex: {"text":" | İlkin sərmayə | yazılmayıb | bütün bağların cəmi — dəyişmək üçün yuxarıdan bağ seçin | Qeyd olunan sərmayə | 0 ₼ | qeyd olunan qoyuluşlar: ağac, dirək, məftil, suvarma… | Niyə ayrılır? | Sərmayə bir dəfə qoyulur (cape","rows":0,"demo":[],"overflow":0}
+all capex 4xx: []
+all shipments: {"text":" | Göndərmələr — partiya mayası | Göndərmə | 0 | Gəlir | 0 ₼ | Net mənfəət | — | Açıq · 0 | Sonlandırılmış · 0 | Hamısı · 0 | Bütün sezonlar | SƏNƏD\tALICI\tMƏHSUL\tÇƏKİ\tGƏLİR\tTAM MAYA\tNET MƏNFƏƏT | Hələ göndərmə yoxdur — m","rows":0,"demo":[],"overflow":0}
+all shipments 4xx: []
+all storage-lots: {"text":" | Hamısı | Açıq | Yekun | 0 lot · 0 açıq | Lot = SATIŞSIZ göndərilən məhsul partiyası (soyuducu, kənar anbar və ya elə bağda). Logistika · soyuducu haqqı · çeşidləmə · tara xərcləri GƏLİR YAZMADAN lota yığılır; satış lo","rows":0,"demo":[],"overflow":0}
+all storage-lots 4xx: []
+all write-offs: {"text":" | ÜMUMİ ZİYAN DƏYƏRİ | — | AĞAC İTKİSİ | — | QEYDLƏR | — | Ziyan MƏSRƏF DEYİL — maya dəyərinə və mənfəət hesabına girmir, ayrıca uçotdur (pul onsuz da alışda çıxıb — ikinci dəfə xərc yazılsa, ikiqat sayılar). Ağac itkil","rows":0,"demo":[],"overflow":0}
+all write-offs 4xx: []
+Test Bağı income: {"text":"Maliyyə | Yerli / İxrac satış və məhsul gəliri | İxrac | Yeni gəlir | Gəlir | Məsrəf | Kassa | Maya | Daha çox ▾ | Dövr kilidi | Satış xülasəsi (təsdiqlənmiş) | Satış gəliri | 0 ₼ | Miqdar | 0 t | Orta qiymət | — | − | M","rows":0,"demo":[],"overflow":0}
+Test Bağı income 4xx: []
+Test Bağı opex: {"text":"Maliyyə | İllik təkrarlanan işlətmə xərci + maya dəyəri | İxrac | Yeni məsrəf | Gəlir | Məsrəf | Kassa | Maya | Daha çox ▾ | Dövr kilidi | Ümumi məsrəf | 0 ₼ | 2026 il · işçilik, dərman, gübrə, yanacaq, su | 2026 | Bütün","rows":0,"demo":[],"overflow":0}
+Test Bağı opex 4xx: []
+Test Bağı cash: {"text":"Maliyyə | Kassa, alacaq/verəcək, nisyə və sahibkar çıxışı | İxrac | Kassa əməliyyatı | Gəlir | Məsrəf | Kassa | Maya | Daha çox ▾ | Dövr kilidi | Bu gün | 0 ₼ / 0 ₼ | verəcəyik 0 · alacağıq 0 | Alacaq — kənar | 0 ₼ | Ala","rows":0,"demo":[],"overflow":0}
+Test Bağı cash 4xx: []
+Test Bağı cost-price: {"text":"Maliyyə | Sezon xərcləri ÷ yığım çəkisi — qeyd-qeyd izahatla | İxrac | Gəlir | Məsrəf | Kassa | Maya | Daha çox ▾ | Dövr kilidi | Maya dəyəri — canlı, sezon üzrə | Bütün sezonlar cari · 0 (bağ · məhsul) | Sezonları idarə","rows":0,"demo":[],"overflow":0}
+Test Bağı cost-price 4xx: []
+Test Bağı capex: {"text":"Maliyyə | Bağa qoyulan birdəfəlik investisiya (capex) | İxrac | Sərmayə əlavə et | Gəlir | Məsrəf | Kassa | Maya | Sərmayə | Daha çox ▾ | Dövr kilidi | İlkin sərmayə | Dəyiş | yazılmayıb | bağa indiyədək qoyulmuş pul — k","rows":0,"demo":[],"overflow":0}
+Test Bağı capex 4xx: []
+Test Bağı shipments: {"text":"Maliyyə | İxrac | Yeni satış (göndərmə) | Gəlir | Məsrəf | Kassa | Maya | Göndərmələr | Daha çox ▾ | Dövr kilidi | Göndərmələr — partiya mayası | Göndərmə | 0 | Gəlir | 0 ₼ | Net mənfəət | — | Açıq · 0 | Sonlandırılmış ·","rows":0,"demo":[],"overflow":0}
+Test Bağı shipments 4xx: []
+Test Bağı storage-lots: {"text":"Maliyyə | İxrac | Yeni lot | Gəlir | Məsrəf | Kassa | Maya | Saxlama lotları | Daha çox ▾ | Dövr kilidi | Hamısı | Açıq | Yekun | 0 lot · 0 açıq | Lot = SATIŞSIZ göndərilən məhsul partiyası (soyuducu, kənar anbar və ya e","rows":0,"demo":[],"overflow":0}
+Test Bağı storage-lots 4xx: []
+Test Bağı write-offs: {"text":"Maliyyə | İxrac | Yeni | Gəlir | Məsrəf | Kassa | Maya | Ziyan | Daha çox ▾ | Dövr kilidi | ÜMUMİ ZİYAN DƏYƏRİ | — | AĞAC İTKİSİ | — | QEYDLƏR | — | Ziyan MƏSRƏF DEYİL — maya dəyərinə və mənfəət hesabına girmir, ayrıca u","rows":0,"demo":[],"overflow":0}
+Test Bağı write-offs 4xx: []
+Test Bağı «Yeni məsrəf» dialog: Yeni məsrəf Kvartal bölgüsü maya dəyərinə gedir; «veriləcək» təchizatçı borcu yaradır Bağ Test Bağı Tarix * Kateqoriya * — Reyestrdən × Tərəf — «veriləcək»də məcburi Xərcin əhatəsi Ümumi bağ xərci Kva
+Test Bağı «Yeni məsrəf» 4xx: []
+console errors (finance): []
+all /plantings: {"text":"Əkmələr & Mövsümlər | Çoxillik əkmələr və illik məhsul mövsümləri | Əkili sahə | 0,0 ha | 0 kvartal | Ağac | 0 | 0 sort | Bu sezon yığım | — | mayaya girən | Kvartal siyahısı | Kvartal və ya sort axtar | Kvartal tapılmad","rows":0,"demo":[],"overflow":0}
+all /plantings 4xx: []
+all /plantings /v1/plantings/kpis: ["?farmId=all {\"data\":{\"plantedAreaM2\":0,\"plantedParcelCount\":0,\"liveTrees\":0,\"varietyCount\":0,\"harvestMatureGram\":0,\"harvestYoungGram\":0}}"]
+all /materials: {"text":" | İnventar | 0 qeyd · Alət, ehtiyat hissə, trellis, suvarma | — | Gübrə-dərman | 0 qeyd · Gübrə, pestisid, herbisid (PHI) | — | Ting | 0 qeyd · Əkin materialı | — | Texnika | 0 maşın · Özügedən — reyestrə keçid | 0 ₼ | ","rows":0,"demo":[],"overflow":0}
+all /materials 4xx: []
+all /orchards: {"text":" | TERMİNOLOGİYA | Bağ seçin — hər bağın öz dəyəri | Bağ | 0 | Kvartal | 0 | Ümumi sahə | 0,0 ha | Ümumi ağac | 0 | Mülkiyyət / İcarə | Mülkiyyət 0% · İcarə 100% | KVARTAL | MEYVƏ · SORT | MÜLKİYYƏT | CƏRGƏ | SAHƏ (HA) |","rows":0,"demo":[],"overflow":0}
+all /orchards 4xx: []
+all /registry/config: {"text":"Tənzimləmələr | Reyestr · Sistem | Bağ & Torpaq defaultları | Kvartal başlanğıc nöqtəsi | Yeni kvartal formasına avto düşür; mövcud kvartal qeydlərinə toxunmur. | Bağ seçin — hər bağın öz dəyəri | Cərgə arası məsafə (m) ","rows":0,"demo":[],"overflow":0}
+all /registry/config 4xx: []
+direct reads: {"/v1/plantings/kpis":"422 {\"error\":{\"code\":\"VALIDATION\",\"message\":\"Validation failed\",\"requestId\":\"mock-1cdd6bce-d66b-45ad-9d61-47d27e127698\",\"details\":[{\"field\":\"farmId\",\"constraints\":[\"farmId should not be empty\"]}]}}","/v1/plantings/kpis?farmId=f1":"403 {\"error\":{\"code\":\"FORBIDDEN_SCOPE\",\"message\":\"Farm outside the user scope\",\"requestId\":\"mock-46c0e5e8-6ede-4b79-847b-5b9ba3ae7ab6\"}}","/v1/parcels/f1k4/field-records":"404 {\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"No such parcel\",\"requestId\":\"mock-6a22a170-c1e1-4d9e-8fe7-97ae4ba736e3\"}}","/v1/farm-settings?farmId=f1":"403 {\"error\":{\"code\":\"FORBIDDEN_SCOPE\",\"message\":\"Farm out of scope\",\"requestId\":\"mock-5d4ed94a-ae6f-473d-a82a-04c4e9d8da5a\"}}","/v1/finance/events?farmId=f1&kind=EXPENSE&page=1&limit=5":"403 {\"error\":{\"code\":\"FORBIDDEN_SCOPE\",\"message\":\"Farm outside the user scope\",\"requestId\":\"mock-b603659b-03e3-408d-a5ca-110f549e0c79\"}}","/v1/finance/events?farmId=all&kind=EXPENSE&page=1&limit=5":"200 {\"data\":[],\"meta\":{\"page\":1,\"limit\":5,\"total\":0,\"totalCapped\":false,\"matchedTotal\":0,\"scopeTotal\":0,\"groupTotal\":0}}"}
+console errors (end): ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 403 (Forbidden)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 403 (Forbidden)","Failed to load resource: the server responded with a status of 403 (Forbidden)"]
+===== teskilat@shoomla.az @ 1280
+RELOAD: http://localhost:5173/finance
+after sign-in 4xx: []
+after sign-in console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+all income: {"text":" | Satış xülasəsi (təsdiqlənmiş) | Satış gəliri | 0 ₼ | Miqdar | 0 t | Orta qiymət | — | − | Maya dəyəri | — | = | Xalis marja | — | Canlı maya üçün hələ yığım/xərc qeydi yoxdur — maya sezon xərcləri ÷ yığım çəkisindən ç","rows":0,"demo":[],"overflow":0}
+all income 4xx: []
+all opex: {"text":" | Ümumi məsrəf | 0 ₼ | 2026 il · işçilik, dərman, gübrə, yanacaq, su | 2026 | Bütün illər | Aylıq maaşlar | Aylıq maaşlı işçi hələ yoxdur — «İşçi əlavə et» ilə yaradın; qeydlər Reyestr → İşçilər tabında saxlanır. | Stat","rows":0,"demo":[],"overflow":0}
+all opex 4xx: []
+all cash: {"text":" | Bu gün | 0 ₼ / 0 ₼ | verəcəyik 0 · alacağıq 0 | Alacaq — kənar | 0 ₼ | Alacaq — bağlararası | 0 ₼ | Verəcək — kənar | 0 ₼ | Verəcək — bağlararası | 0 ₼ | Verəcəyik — bu gün | 0 ₼ | Ödəniş günü bu gün olan və ya keçmiş","rows":0,"demo":[],"overflow":0}
+all cash 4xx: []
+all cost-price: {"text":" | Maya dəyəri — canlı, sezon üzrə | Bütün sezonlar cari · 0 (bağ · məhsul) | Sezonları idarə et | Hələ sezon daxilində kvartal üzrə xərc və ya yığım faktı yoxdur. Axın: Məsrəf qeydində kvartal bölgüsü → Sahə işlərində «","rows":0,"demo":[],"overflow":0}
+all cost-price 4xx: []
+all capex: {"text":" | İlkin sərmayə | yazılmayıb | bütün bağların cəmi — dəyişmək üçün yuxarıdan bağ seçin | Qeyd olunan sərmayə | 0 ₼ | qeyd olunan qoyuluşlar: ağac, dirək, məftil, suvarma… | Niyə ayrılır? | Sərmayə bir dəfə qoyulur (cape","rows":0,"demo":[],"overflow":0}
+all capex 4xx: []
+all shipments: {"text":" | Göndərmələr — partiya mayası | Göndərmə | 0 | Gəlir | 0 ₼ | Net mənfəət | — | Açıq · 0 | Sonlandırılmış · 0 | Hamısı · 0 | Bütün sezonlar | SƏNƏD\tALICI\tMƏHSUL\tÇƏKİ\tGƏLİR\tTAM MAYA\tNET MƏNFƏƏT | Hələ göndərmə yoxdur — m","rows":0,"demo":[],"overflow":0}
+all shipments 4xx: []
+all storage-lots: {"text":" | Hamısı | Açıq | Yekun | 0 lot · 0 açıq | Lot = SATIŞSIZ göndərilən məhsul partiyası (soyuducu, kənar anbar və ya elə bağda). Logistika · soyuducu haqqı · çeşidləmə · tara xərcləri GƏLİR YAZMADAN lota yığılır; satış lo","rows":0,"demo":[],"overflow":0}
+all storage-lots 4xx: []
+all write-offs: {"text":" | ÜMUMİ ZİYAN DƏYƏRİ | — | AĞAC İTKİSİ | — | QEYDLƏR | — | Ziyan MƏSRƏF DEYİL — maya dəyərinə və mənfəət hesabına girmir, ayrıca uçotdur (pul onsuz da alışda çıxıb — ikinci dəfə xərc yazılsa, ikiqat sayılar). Ağac itkil","rows":0,"demo":[],"overflow":0}
+all write-offs 4xx: []
+Sezon Bağı income: {"text":"Maliyyə | Yerli / İxrac satış və məhsul gəliri | İxrac | Yeni gəlir | Gəlir | Məsrəf | Kassa | Maya | Daha çox ▾ | Dövr kilidi | Satış xülasəsi (təsdiqlənmiş) | Satış gəliri | 0 ₼ | Miqdar | 0 t | Orta qiymət | — | − | M","rows":0,"demo":[],"overflow":0}
+Sezon Bağı income 4xx: []
+Sezon Bağı opex: {"text":"Maliyyə | İllik təkrarlanan işlətmə xərci + maya dəyəri | İxrac | Yeni məsrəf | Gəlir | Məsrəf | Kassa | Maya | Daha çox ▾ | Dövr kilidi | Ümumi məsrəf | 0 ₼ | 2026 il · işçilik, dərman, gübrə, yanacaq, su | 2026 | Bütün","rows":0,"demo":[],"overflow":0}
+Sezon Bağı opex 4xx: []
+Sezon Bağı cash: {"text":"Maliyyə | Kassa, alacaq/verəcək, nisyə və sahibkar çıxışı | İxrac | Kassa əməliyyatı | Gəlir | Məsrəf | Kassa | Maya | Daha çox ▾ | Dövr kilidi | Bu gün | 0 ₼ / 0 ₼ | verəcəyik 0 · alacağıq 0 | Alacaq — kənar | 0 ₼ | Ala","rows":0,"demo":[],"overflow":0}
+Sezon Bağı cash 4xx: []
+Sezon Bağı cost-price: {"text":"Maliyyə | Sezon xərcləri ÷ yığım çəkisi — qeyd-qeyd izahatla | İxrac | Gəlir | Məsrəf | Kassa | Maya | Daha çox ▾ | Dövr kilidi | Maya dəyəri — canlı, sezon üzrə | Bütün sezonlar cari · 0 (bağ · məhsul) | Sezonları idarə","rows":0,"demo":[],"overflow":0}
+Sezon Bağı cost-price 4xx: []
+Sezon Bağı capex: {"text":"Maliyyə | Bağa qoyulan birdəfəlik investisiya (capex) | İxrac | Sərmayə əlavə et | Gəlir | Məsrəf | Kassa | Maya | Sərmayə | Daha çox ▾ | Dövr kilidi | İlkin sərmayə | Dəyiş | yazılmayıb | bağa indiyədək qoyulmuş pul — k","rows":0,"demo":[],"overflow":0}
+Sezon Bağı capex 4xx: []
+Sezon Bağı shipments: {"text":"Maliyyə | İxrac | Yeni satış (göndərmə) | Gəlir | Məsrəf | Kassa | Maya | Göndərmələr | Daha çox ▾ | Dövr kilidi | Göndərmələr — partiya mayası | Göndərmə | 0 | Gəlir | 0 ₼ | Net mənfəət | — | Açıq · 0 | Sonlandırılmış ·","rows":0,"demo":[],"overflow":0}
+Sezon Bağı shipments 4xx: []
+Sezon Bağı storage-lots: {"text":"Maliyyə | İxrac | Yeni lot | Gəlir | Məsrəf | Kassa | Maya | Saxlama lotları | Daha çox ▾ | Dövr kilidi | Hamısı | Açıq | Yekun | 0 lot · 0 açıq | Lot = SATIŞSIZ göndərilən məhsul partiyası (soyuducu, kənar anbar və ya e","rows":0,"demo":[],"overflow":0}
+Sezon Bağı storage-lots 4xx: []
+Sezon Bağı write-offs: {"text":"Maliyyə | İxrac | Yeni | Gəlir | Məsrəf | Kassa | Maya | Ziyan | Daha çox ▾ | Dövr kilidi | ÜMUMİ ZİYAN DƏYƏRİ | — | AĞAC İTKİSİ | — | QEYDLƏR | — | Ziyan MƏSRƏF DEYİL — maya dəyərinə və mənfəət hesabına girmir, ayrıca u","rows":0,"demo":[],"overflow":0}
+Sezon Bağı write-offs 4xx: []
+Sezon Bağı «Yeni məsrəf» dialog: Yeni məsrəf Kvartal bölgüsü maya dəyərinə gedir; «veriləcək» təchizatçı borcu yaradır Bağ Sezon Bağı Böyük Bağ Tarix * Kateqoriya * — Reyestrdən × Tərəf — «veriləcək»də məcburi Xərcin əhatəsi Ümumi ba
+Sezon Bağı «Yeni məsrəf» 4xx: []
+console errors (finance): []
+all /plantings: {"text":"Əkmələr & Mövsümlər | Çoxillik əkmələr və illik məhsul mövsümləri | Əkili sahə | 1,6 ha | 2 kvartal | Ağac | 516 | 2 sort | Bu sezon yığım | — | mayaya girən | Kvartal siyahısı | Kvartal və ya sort axtar | SEZON BAĞI · A","rows":0,"demo":[],"overflow":0}
+all /plantings 4xx: []
+all /plantings /v1/plantings/kpis: ["?farmId=all {\"data\":{\"plantedAreaM2\":16000,\"plantedParcelCount\":2,\"liveTrees\":516,\"varietyCount\":2,\"harvestMatureGram\":0,\"harvestYoungGram\":0}}"]
+all /materials: {"text":" | İnventar | 2 qeyd · Alət, ehtiyat hissə, trellis, suvarma | — | Gübrə-dərman | 1 qeyd · Gübrə, pestisid, herbisid (PHI) | — | Ting | 0 qeyd · Əkin materialı | — | Texnika | 0 maşın · Özügedən — reyestrə keçid | 0 ₼ | ","rows":0,"demo":[],"overflow":0}
+all /materials 4xx: []
+all /orchards: {"text":" | TERMİNOLOGİYA | Bağ seçin — hər bağın öz dəyəri | Bağ | 2 | Kvartal | 81 | Ümumi sahə | 64,8 ha | Ümumi ağac | 516 | Mülkiyyət / İcarə | Mülkiyyət 100% · İcarə 0% | KVARTAL | MEYVƏ · SORT | MÜLKİYYƏT | CƏRGƏ | SAHƏ (H","rows":0,"demo":[],"overflow":0}
+all /orchards 4xx: []
+all /registry/config: {"text":"Tənzimləmələr | Reyestr · Sistem | Bağ & Torpaq defaultları | Kvartal başlanğıc nöqtəsi | Yeni kvartal formasına avto düşür; mövcud kvartal qeydlərinə toxunmur. | Bağ seçin — hər bağın öz dəyəri | Cərgə arası məsafə (m) ","rows":0,"demo":[],"overflow":0}
+all /registry/config 4xx: []
+direct reads: {"/v1/plantings/kpis":"422 {\"error\":{\"code\":\"VALIDATION\",\"message\":\"Validation failed\",\"requestId\":\"mock-5803c582-ea29-4aab-b5a7-802829a5c7a1\",\"details\":[{\"field\":\"farmId\",\"constraints\":[\"farmId should not be empty\"]}]}}","/v1/plantings/kpis?farmId=f1":"403 {\"error\":{\"code\":\"FORBIDDEN_SCOPE\",\"message\":\"Farm outside the user scope\",\"requestId\":\"mock-2a1ea9c4-d368-4442-b8ff-bbb2e4a160ca\"}}","/v1/parcels/f1k4/field-records":"404 {\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"No such parcel\",\"requestId\":\"mock-c8bbd373-eaab-426e-9ecd-ace7bb73cd4b\"}}","/v1/farm-settings?farmId=f1":"403 {\"error\":{\"code\":\"FORBIDDEN_SCOPE\",\"message\":\"Farm out of scope\",\"requestId\":\"mock-70397023-a325-4e36-b73a-dd5fdb5e4563\"}}","/v1/finance/events?farmId=f1&kind=EXPENSE&page=1&limit=5":"403 {\"error\":{\"code\":\"FORBIDDEN_SCOPE\",\"message\":\"Farm outside the user scope\",\"requestId\":\"mock-a50c5d3f-bcb0-4356-be8b-d9ddcd39ebbc\"}}","/v1/finance/events?farmId=all&kind=EXPENSE&page=1&limit=5":"200 {\"data\":[],\"meta\":{\"page\":1,\"limit\":5,\"total\":0,\"totalCapped\":false,\"matchedTotal\":0,\"scopeTotal\":0,\"groupTotal\":0}}"}
+console errors (end): ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 403 (Forbidden)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 403 (Forbidden)","Failed to load resource: the server responded with a status of 403 (Forbidden)"]
+===== sahib@shoomla.az @ 1280
+RELOAD: http://localhost:5173/finance
+after sign-in 4xx: []
+after sign-in console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+all income: {"text":" | Satış xülasəsi (təsdiqlənmiş) | Satış gəliri | 6 120 ₼ | Miqdar | 8,5 t | Orta qiymət | 0,72 ₼/kq | − | Maya dəyəri | 933,46 ₼ | = | Xalis marja | 1 976,54 ₼ | Canlı maya: Quba Bağı · Alma 0,2917 ₼/kq · satılan 3,2 t ","rows":10,"demo":["Quba","Şamaxı","Bakı Marketləri"],"overflow":0}
+all income 4xx: []
+all opex: {"text":" | Ümumi məsrəf | 4 491,50 ₼ | 2026 il · işçilik, dərman, gübrə, yanacaq, su | 2026 | 2025 | Bütün illər | Aylıq maaşlar | 4 aylıq işçi · 2026-12: 0 hesablanıb, 4 qalır | Maaş hesabla | Veriləcəklər | Ödənilməmiş borclar","rows":20,"demo":["AgroKimya","Quba","Box Pak","Elşən Quliyev"],"overflow":0}
+all opex 4xx: []
+all cash: {"text":" | Bu gün | 945 ₼ / 4 300 ₼ | verəcəyik 5 · alacağıq 2 | Alacaq — kənar | 35 700 ₼ | Alacaq — bağlararası | 1 000 ₼ | Verəcək — kənar | 10 485 ₼ | Verəcək — bağlararası | 1 000 ₼ | Verəcəyik — bu gün | 945 ₼ | Ödəniş gün","rows":22,"demo":["Quba","Şamaxı","AgroKimya","Elşən Quliyev","Bakı Marketləri"],"overflow":0}
+all cash 4xx: []
+all cost-price: {"text":" | Maya dəyəri — canlı, sezon üzrə | Bütün sezonlar cari · 4 (bağ · məhsul) | Sezonları idarə et | Maya hesabında diqqət tələb edən 1 məqam | Göstər | Bağ üzrə meyvə mayası — sortlar üçün meyvəyə klikləyin | MEYVƏ / SORT","rows":0,"demo":["Quba","Şamaxı","Elşən Quliyev","Box Pak"],"overflow":0}
+all cost-price 4xx: []
+all capex: {"text":" | İlkin sərmayə | yazılmayıb | bütün bağların cəmi — dəyişmək üçün yuxarıdan bağ seçin | Qeyd olunan sərmayə | 8 620 ₼ | qeyd olunan qoyuluşlar: ağac, dirək, məftil, suvarma… | Niyə ayrılır? | Sərmayə bir dəfə qoyulur (","rows":5,"demo":[],"overflow":0}
+all capex 4xx: []
+all shipments: {"text":" | Göndərmələr — partiya mayası | Göndərmə | 4 | Gəlir | 5 670 ₼ | Net mənfəət | +1 229,60 ₼ | 2 tam-mayalı · 2 natamam | Açıq · 4 | Sonlandırılmış · 0 | Hamısı · 4 | Bütün sezonlar | Sezon 2026 | SƏNƏD\tALICI\tMƏHSUL\tÇƏKİ","rows":4,"demo":["Bakı Marketləri"],"overflow":0}
+all shipments 4xx: []
+all storage-lots: {"text":" | Hamısı | Açıq | Yekun | 2 lot · 2 açıq | Lot = SATIŞSIZ göndərilən məhsul partiyası (soyuducu, kənar anbar və ya elə bağda). Logistika · soyuducu haqqı · çeşidləmə · tara xərcləri GƏLİR YAZMADAN lota yığılır; satış lo","rows":2,"demo":["Quba"],"overflow":0}
+all storage-lots 4xx: []
+all write-offs: {"text":" | ÜMUMİ ZİYAN DƏYƏRİ | — | AĞAC İTKİSİ | — | QEYDLƏR | — | Ziyan MƏSRƏF DEYİL — maya dəyərinə və mənfəət hesabına girmir, ayrıca uçotdur (pul onsuz da alışda çıxıb — ikinci dəfə xərc yazılsa, ikiqat sayılar). Ağac itkil","rows":0,"demo":[],"overflow":0}
+all write-offs 4xx: []
+Quba Bağı income: {"text":"Maliyyə | Yerli / İxrac satış və məhsul gəliri | İxrac | Yeni gəlir | Gəlir | Məsrəf | Kassa | Maya | Daha çox ▾ | Dövr kilidi | Satış xülasəsi (təsdiqlənmiş) | Satış gəliri | 3 120 ₼ | Miqdar | 3,5 t | Orta qiymət | 0,8","rows":8,"demo":["Bakı Marketləri","Quba"],"overflow":0}
+Quba Bağı income 4xx: []
+Quba Bağı opex: {"text":"Maliyyə | İllik təkrarlanan işlətmə xərci + maya dəyəri | İxrac | Yeni məsrəf | Gəlir | Məsrəf | Kassa | Maya | Daha çox ▾ | Dövr kilidi | Ümumi məsrəf | 4 381,50 ₼ | 2026 il · işçilik, dərman, gübrə, yanacaq, su | 2026 ","rows":20,"demo":["Quba","AgroKimya","Box Pak","Elşən Quliyev"],"overflow":0}
+Quba Bağı opex 4xx: []
+Quba Bağı cash: {"text":"Maliyyə | Kassa, alacaq/verəcək, nisyə və sahibkar çıxışı | İxrac | Kassa əməliyyatı | Gəlir | Məsrəf | Kassa | Maya | Daha çox ▾ | Dövr kilidi | Bu gün | 885 ₼ / 1 300 ₼ | verəcəyik 4 · alacağıq 1 | Alacaq — kənar | 20 ","rows":17,"demo":["AgroKimya","Quba","Elşən Quliyev","Bakı Marketləri","Şamaxı"],"overflow":0}
+Quba Bağı cash 4xx: []
+Quba Bağı cost-price: {"text":"Maliyyə | Sezon xərcləri ÷ yığım çəkisi — qeyd-qeyd izahatla | İxrac | Gəlir | Məsrəf | Kassa | Maya | Daha çox ▾ | Dövr kilidi | Maya dəyəri — canlı, sezon üzrə | Bütün sezonlar cari · 2 (bağ · məhsul) | Sezonları idarə","rows":0,"demo":["Elşən Quliyev","Box Pak"],"overflow":0}
+Quba Bağı cost-price 4xx: []
+Quba Bağı capex: {"text":"Maliyyə | Bağa qoyulan birdəfəlik investisiya (capex) | İxrac | Sərmayə əlavə et | Gəlir | Məsrəf | Kassa | Maya | Sərmayə | Daha çox ▾ | Dövr kilidi | İlkin sərmayə | Dəyiş | yazılmayıb | bağa indiyədək qoyulmuş pul — k","rows":3,"demo":[],"overflow":0}
+Quba Bağı capex 4xx: []
+Quba Bağı shipments: {"text":"Maliyyə | İxrac | Yeni satış (göndərmə) | Gəlir | Məsrəf | Kassa | Maya | Göndərmələr | Daha çox ▾ | Dövr kilidi | Göndərmələr — partiya mayası | Göndərmə | 3 | Gəlir | 2 670 ₼ | Net mənfəət | +1 229,60 ₼ | 2 tam-mayalı ","rows":3,"demo":["Bakı Marketləri"],"overflow":0}
+Quba Bağı shipments 4xx: []
+Quba Bağı storage-lots: {"text":"Maliyyə | İxrac | Yeni lot | Gəlir | Məsrəf | Kassa | Maya | Saxlama lotları | Daha çox ▾ | Dövr kilidi | Hamısı | Açıq | Yekun | 2 lot · 2 açıq | Lot = SATIŞSIZ göndərilən məhsul partiyası (soyuducu, kənar anbar və ya e","rows":2,"demo":["Quba"],"overflow":0}
+Quba Bağı storage-lots 4xx: []
+Quba Bağı write-offs: {"text":"Maliyyə | İxrac | Yeni | Gəlir | Məsrəf | Kassa | Maya | Ziyan | Daha çox ▾ | Dövr kilidi | ÜMUMİ ZİYAN DƏYƏRİ | — | AĞAC İTKİSİ | — | QEYDLƏR | — | Ziyan MƏSRƏF DEYİL — maya dəyərinə və mənfəət hesabına girmir, ayrıca u","rows":0,"demo":[],"overflow":0}
+Quba Bağı write-offs 4xx: []
+Quba Bağı «Yeni məsrəf» dialog: Yeni məsrəf Kvartal bölgüsü maya dəyərinə gedir; «veriləcək» təchizatçı borcu yaradır Bağ Quba Bağı Şamaxı Bağı Tarix * Kateqoriya * — Reyestrdən × Tərəf — «veriləcək»də məcburi Xərcin əhatəsi Ümumi b
+Quba Bağı «Yeni məsrəf» 4xx: []
+console errors (finance): []
+all /plantings: {"text":"Əkmələr & Mövsümlər | Çoxillik əkmələr və illik məhsul mövsümləri | Əkili sahə | 20,1 ha | 7 kvartal | Ağac | 41 868 | 8 sort | Bu sezon yığım | 10 t | mayaya girən · +170 kq cavan | Quba Bağı · Alma · 01.01.2026 → açıq ","rows":0,"demo":["Quba","Şamaxı"],"overflow":0}
+all /plantings 4xx: []
+all /plantings /v1/plantings/kpis: ["?farmId=all {\"data\":{\"plantedAreaM2\":200980,\"plantedParcelCount\":7,\"liveTrees\":41868,\"varietyCount\":8,\"harvestMatureGram\":10000000,\"harvestYoungGram\":170000}}"]
+all /materials: {"text":" | İnventar | 23 qeyd · Alət, ehtiyat hissə, trellis, suvarma | 2 652 ₼ | Gübrə-dərman | 5 qeyd · Gübrə, pestisid, herbisid (PHI) | 517,50 ₼ | Ting | 1 qeyd · Əkin materialı | 600 ₼ | Texnika | 2 maşın · Özügedən — reyes","rows":0,"demo":["Quba","Şamaxı"],"overflow":0}
+all /materials 4xx: []
+all /orchards: {"text":" | TERMİNOLOGİYA | Bağ seçin — hər bağın öz dəyəri | Bağ | 2 | Kvartal | 8 | Ümumi sahə | 20,7 ha | Ümumi ağac | 41 868 | Mülkiyyət / İcarə | Mülkiyyət 36% · İcarə 64% | KVARTAL | MEYVƏ · SORT | MÜLKİYYƏT | CƏRGƏ | SAHƏ ","rows":0,"demo":["Quba","Şamaxı"],"overflow":0}
+all /orchards 4xx: []
+all /registry/config: {"text":"Tənzimləmələr | Reyestr · Sistem | Bağ & Torpaq defaultları | Kvartal başlanğıc nöqtəsi | Yeni kvartal formasına avto düşür; mövcud kvartal qeydlərinə toxunmur. | Bağ seçin — hər bağın öz dəyəri | Cərgə arası məsafə (m) ","rows":0,"demo":[],"overflow":0}
+all /registry/config 4xx: []
+direct reads: {"/v1/plantings/kpis":"422 {\"error\":{\"code\":\"VALIDATION\",\"message\":\"Validation failed\",\"requestId\":\"mock-8d3d5d90-369f-4259-89a3-bde8c87ed59d\",\"details\":[{\"field\":\"farmId\",\"constraints\":[\"farmId should not be empty\"]}]}}","/v1/plantings/kpis?farmId=f1":"200 {\"data\":{\"plantedAreaM2\":111200,\"plantedParcelCount\":4,\"liveTrees\":15446,\"varietyCount\":6,\"harvestMatureGram\":10000000,\"harvestYoungGram\":120000}}","/v1/parcels/f1k4/field-records":"200 {\"data\":[],\"meta\":{\"page\":1,\"limit\":20,\"total\":0,\"totalCapped\":false}}","/v1/farm-settings?farmId=f1":"200 {\"data\":{\"farmId\":\"f1\",\"timezone\":\"Asia/Baku\",\"normPct\":20,\"dosePct\":20,\"fuelTolPct\":2,\"leaseWarnDays\":180,\"lockDate\":null,\"salaryStartMonth\":\"2026-10\",\"wagePayPeriod\":\"WEEKLY\",\"wagePayWeekday\":5,\"upd","/v1/finance/events?farmId=f1&kind=EXPENSE&page=1&limit=5":"200 {\"data\":[{\"id\":\"we-4\",\"createdAt\":\"2026-09-24T08:00:00.000Z\",\"updatedAt\":\"2026-09-24T08:00:00.000Z\",\"farmId\":\"f1\",\"docNo\":\"MS-029\",\"kind\":\"EXPENSE\",\"businessDate\":\"2026-10-25\",\"categoryId\":\"fc-f1-labo","/v1/finance/events?farmId=all&kind=EXPENSE&page=1&limit=5":"200 {\"data\":[{\"id\":\"we-4\",\"createdAt\":\"2026-09-24T08:00:00.000Z\",\"updatedAt\":\"2026-09-24T08:00:00.000Z\",\"farmId\":\"f1\",\"docNo\":\"MS-029\",\"kind\":\"EXPENSE\",\"businessDate\":\"2026-10-25\",\"categoryId\":\"fc-f1-labo"}
+console errors (end): ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
+script seconds: 132

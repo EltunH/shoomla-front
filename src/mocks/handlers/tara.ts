@@ -5,7 +5,7 @@ import { env } from '@/shared/config/env';
 import { db } from '../db';
 import { FINANCE_CATEGORIES, type FinanceEvent } from '../finance';
 import { EMPLOYEES } from '../fieldWork';
-import { FARMS, settingOf, STAMP } from '../fixtures';
+import { settingOf, STAMP, USERS } from '../fixtures';
 import { apiError, noCashGrant, ok } from '../respond';
 import { askedFarmId, deleteRefusal, guard, seesMoney, userFromRequest } from '../session';
 import { isLocked, kassaOf, locked, WRITERS as FINANCE_WRITERS } from './finance';
@@ -17,7 +17,12 @@ import { farmsOf, paged, READERS, WRITERS } from './materials';
 // NOT IN BACKEND YET (AN-90, inferred paths and names): the Tara tab (S3 B11, owner Q49 a). Every figure comes from
 // `taraCalc` here, never from the app.
 const v1 = `${env.apiBaseUrl}/v1`;
-const farmName = (farmId: string) => FARMS.find((farm) => farm.id === farmId)?.name ?? '';
+/**
+ * An orchard's name from the accounts' own orchards (as `land.ts` / `parties.ts`): FARMS holds only the demo farms, so
+ * the season and «Test Bağı» orchards had none (gate BG5 G-35). The rows that ask are already scoped by `scopeOf`.
+ */
+const farmName = (farmId: string) =>
+  USERS.flatMap((user) => user.farms).find((farm) => farm.id === farmId)?.name ?? '';
 
 /** The unit row a type's stored text names (mock `units.ts` `unitTexts`): the backend's `unitId`. */
 const unitIdOf = (text: string) =>
@@ -615,13 +620,8 @@ function movePreview(input: Draft, request: Request) {
     };
   })();
   const value = found?.price ? Math.round((qty * found.price) / 1000) : 0;
-  // `TC.dep[party]` (P:11628): the party's open deposit over every farm.
-  const openDeposit = draft.from?.startsWith('p:')
-    ? calc.depositAt(
-        draft.from,
-        FARMS.map((farm) => farm.id),
-      )
-    : null;
+  // `TC.dep[party]` (P:11628): the party's open deposit over every farm the user holds (gate BG5 G-35).
+  const openDeposit = draft.from?.startsWith('p:') ? calc.depositAt(draft.from, scope) : null;
   // qaldı with a value (S3 B11d2): the Gəlir drawer prefill — the next number and the party. satış: none (owner Q453 b).
   const moneyLink =
     value > 0 && draft.kind === 'qaldi'
@@ -1279,10 +1279,7 @@ async function partyMove(request: Request, kind: 'gonder' | 'satis' | 'qayit') {
     const person = depositPersonRefusal(body);
     if (person) return person;
     if (!isDepositTaken(kind)) {
-      const open = taraCalc(db.taraMoves, db.taraTypes).depositAt(
-        party,
-        FARMS.map((farm) => farm.id),
-      );
+      const open = taraCalc(db.taraMoves, db.taraTypes).depositAt(party, scopeOf(request));
       // BR-50 «422 with a rule» (gate BG5 G-27): the rule and the open deposit, so the form names the real reason.
       if (deposit > open) {
         return apiError(422, 'VALIDATION', 'The deposit paid back is over the open deposit', {
