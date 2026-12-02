@@ -5180,11 +5180,13 @@
       },
       "editTitle": "TARİXİ DÜZƏLT",
       "editHint": "Məbləğ, tərəf və kateqoriya dəyişmir — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın).",
+      "editHintPartyFix": "Məbləğ və kateqoriya dəyişmir, tərəf yalnız yuxarıda bir dəfə yazılır — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın).",
       "editSave": "Tarixi saxla",
       "editLocked": "Dövr bağlıdır ({{date}} və əvvəli) — bağlı dövrə aid tarix dəyişilmir.",
       "editAfterPayment": "Yeni tarix bu qeydə bağlı ödənişdən ({{date}}) gec ola bilməz — borc ödənişdən sonra yarana bilməz.",
       "editDone": "Tarix yeniləndi: {{date}}",
       "noEdit": "Bu qeyd redaktə olunmur: avto-yaranan (iş haqqı · yanacaq · tara), ləğv edilmiş və demo qeydlər mənbədən idarə olunur.",
+      "noEditPartyFix": "Bu qeyd redaktə olunmur (avto-yaranan tara qeydi) — yalnız təchizatçı yuxarıda bir dəfə yazılır.",
       "partyFix": {
         "title": "TƏCHİZATÇI YAZ",
         "label": "Təchizatçı",

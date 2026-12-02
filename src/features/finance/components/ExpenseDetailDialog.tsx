@@ -94,6 +94,7 @@ function DetailBody({ data }: { data: ExpenseDetail }) {
   const { canWrite: canFixDate, canSettle } = useFinancePermissions();
   const isDebt = isDebtOf(data);
   const isPaid = data.state === 'PAID';
+  const partyOpen = Boolean(data.partyFix && data.updatedAt && canSettle);
   const lines: [string, ReactNode][] = [
     [t('finance.expenseDetail.party'), data.partyName ?? '—'],
     // «{dmy}[ · {who}]» (P:16054, audit M-11).
@@ -144,16 +145,15 @@ function DetailBody({ data }: { data: ExpenseDetail }) {
         ))}
       </dl>
       {/* Sahib and Mühasib, an archived farm too (a settlement write, decision 6a), not under «Bütün bağlar» (Q639 a). */}
-      {data.partyFix && data.updatedAt && canSettle && (
-        <PartyFix data={data} updatedAt={data.updatedAt} />
-      )}
+      {partyOpen && data.updatedAt && <PartyFix data={data} updatedAt={data.updatedAt} />}
       {data.dateFix && canFixDate ? (
         // Writers only, and not under «Bütün bağlar» (owner Q372 a, OQ-2 c); the backend refuses the rest. Everyone
         // else gets the no-edit note: the prototype card always has one of the two (P:16090-16091, BG6 G-47).
-        <DateFix data={data} limits={data.dateFix} />
+        <DateFix data={data} limits={data.dateFix} partyOpen={partyOpen} />
       ) : (
         <p className="mt-3 text-caption leading-normal text-subtle">
-          {t('finance.expenseDetail.noEdit')}
+          {/* With the supplier block open the note names that one write (gate BF G-4). */}
+          {t(partyOpen ? 'finance.expenseDetail.noEditPartyFix' : 'finance.expenseDetail.noEdit')}
         </p>
       )}
       {data.workers.length > 0 && (
@@ -241,9 +241,12 @@ function DetailBody({ data }: { data: ExpenseDetail }) {
 function DateFix({
   data,
   limits,
+  partyOpen,
 }: {
   data: ExpenseDetail;
   limits: NonNullable<ExpenseDetail['dateFix']>;
+  /** The supplier block above is open: the note must not say the party never changes (gate BF G-4). */
+  partyOpen: boolean;
 }) {
   const { t } = useTranslation();
   const writeErrorText = useWriteErrorText();
@@ -319,7 +322,7 @@ function DateFix({
         </p>
       )}
       <p className="mt-[7px] text-caption leading-normal text-subtle">
-        {t('finance.expenseDetail.editHint')}
+        {t(partyOpen ? 'finance.expenseDetail.editHintPartyFix' : 'finance.expenseDetail.editHint')}
       </p>
     </div>
   );

@@ -18,7 +18,7 @@ import { http } from 'msw';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { db } from '@/mocks/db';
 import { event } from '@/mocks/finance';
-import { FARM_SETTINGS } from '@/mocks/fixtures';
+import { FARM_SETTINGS, FARMS } from '@/mocks/fixtures';
 import { apiError } from '@/mocks/respond';
 import { env } from '@/shared/config/env';
 import { MODULE_PATHS } from '@/shared/config/routes';
@@ -139,6 +139,26 @@ test('T-10, T-11, B-4, B-6, B-14: a double click writes once; the detail names t
   } finally {
     server.events.removeListener('request:start', onRequest);
   }
+});
+
+test('gate BF G-4: with the supplier block open the date note and the no-edit note do not say the party never changes', async () => {
+  const { dialog } = await openDetail();
+  expect(dialog.queryByText(t('finance.expenseDetail.editHint'))).toBeNull();
+  expect(dialog.getByText(t('finance.expenseDetail.editHintPartyFix'))).toBeVisible();
+});
+
+test('gate BF G-4: on an archived farm the no-edit note names the supplier write', async () => {
+  // An archived farm (decision 6a): no date fix, so the no-edit note; it names the one write the block allows.
+  const farm = FARMS.find((item) => item.id === 'f1')!;
+  farm.status = 'ARCHIVED';
+  onTestFinished(() => {
+    farm.status = 'ACTIVE';
+  });
+  useFarmScopeStore.setState({ selection: 'f1' });
+  const archived = await openDetail();
+  expect(picker(archived.dialog)).toBeVisible();
+  expect(archived.dialog.queryByText(t('finance.expenseDetail.noEdit'))).toBeNull();
+  expect(archived.dialog.getByText(t('finance.expenseDetail.noEditPartyFix'))).toBeVisible();
 });
 
 test('T-9, B-11, B-12 (Q639 a): Mühasib writes it; no picker for the Viewer or in «Bütün bağlar»', async () => {
