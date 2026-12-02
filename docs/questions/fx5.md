@@ -110,7 +110,8 @@ Mənbə: `fx5c-geometry-loss-salary.md` FX5c-1 .. FX5c-5
 - b) icarə addımına keçib haqqın altında köhnə icarə mətni.
 - Tövsiyəm: a (dəyişən sahə odur, istifadəçi səbəbi orada görür) [Ehtimal].
 - Default: a
-- Built: yox (yanlış mətn və ya ümumi xəta)
+- Built: a (FX5c, `wizardErrors.ts:131-136`): cərgə arası, ağac arası, seksiya arası sahənin altında; cərgə qrupları və
+  seksiyalar öz addımının qırmızı qutusunda. Mock həmişə göndərilən ilk ölçü açarını (`rowGroups`) adlandırır: BR-106
 
 Cavab:
 
@@ -127,7 +128,8 @@ Mənbə: `fx5c-geometry-loss-salary.md` FX5c-13
 - b) ümumi mətn qalsın.
 - Tövsiyəm: a (kimə müraciət etməli olduğunu deyir) [Ehtimal].
 - Default: a
-- Built: b
+- Built: a (FX5c): silmə `CatalogDeleteDialog.tsx:81`, redaktədə tarix sahələri `StaffFormDialog.tsx:220`, `:224`,
+  status `StaffStatusCell.tsx:56`; maaş məbləği / ödəniş günü dəyişikliyi ümumi mətndə qalır (səbəb borclu ay deyil)
 
 Cavab:
 

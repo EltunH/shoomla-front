@@ -1122,6 +1122,29 @@ and tara forms show the generic error instead of the owner's text, and the mock'
 
 - Owner decision: Q655 a.
 
+### BR-106 Geometry amount and delete pending-salary refusals named in the contract
+
+Two refusals exist only in the BX1 read of the backend code, not on their openapi routes:
+
+- `PATCH /v1/parcels/{id}`: a change of `rowGroups`, `rowSpacingCm`, `treeSpacingCm`, `sectionLengthsCm` or
+  `sectionGapCm` re-checks the contract's yearly sum, 422 `3.4.5-amount` with `details.field` = «the first geometry
+  field» (BE 055e8ede, `parcel.service.ts:290-298`, `docs/backend/main-2026-11/bx1-c-registry-land-finance.md:79`);
+  openapi names `3.4.5-amount` only on the tenure and the fee (`api/openapi.json:21995`, `:33906`, `:46717`).
+- `DELETE /v1/employees/{id}`: a role that does not read salaries deleting an employee still owed a month, 403
+  `FORBIDDEN_SCOPE` `3.10.5-pending-salary` (BE 1a5a53e9, `employee.service.ts`, bx1-c:84); the openapi delete
+  (`api/openapi.json:6573`) names only 422 `3.10.5-balance`.
+
+Write both in the route descriptions as the PATCH's `salary` field does (`api/openapi.json:36057`): status, `code`,
+`rule`, `details.field`, and for the parcel which field is named. The edit wizard always sends all five size keys
+(`src/features/land/parcelFields.ts:44-66`), so «the first sent» would always name `rowGroups` (the rows step) even when
+the user changed the row spacing; please name the first CHANGED size field. Until then the app maps all five
+(`src/features/land/wizardErrors.ts`) and the mock names the first one sent in the order above
+(`src/mocks/tenure.ts` `geometryAmountViolation`); the mock's delete rule reads «owed a month» as a row of a pending
+salary month without its record (`src/mocks/handlers/finance.ts` `isOwedSalary`) and «does not read salaries» as the
+«Maaşı dəyişə bilər» toggle, as on the PATCH (AN-332).
+
+- Owner decisions: Q656 a, Q657 a.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1241,3 +1264,4 @@ them without the backend.
 | BR-103 | Task types catalogue import                     | Q250 a, Q160 b, Q236 a, Q644 a     |
 | BR-104 | Task types catalogue export                     | Q250 a, Q131 b, Q645 a             |
 | BR-105 | Amount caps named in the contract               | Q655 a                             |
+| BR-106 | Geometry amount and delete salary refusals      | Q656 a, Q657 a                     |

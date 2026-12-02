@@ -1,6 +1,6 @@
 # Inventory: geometry 422, loss retry keys, employee delete 403 (group FX5, slice FX5c)
 
-Status: draft (inventory 2026-12-02, not built)
+Status: draft (inventory 2026-12-02; built 2026-12-02, «Build result» below; gate pending)
 Gate: docs/inventory/gates/fx5-group.md
 Scope: group FX5 (`task_plan.md` «Phase FX5», FX5c): `docs/backend/main-2026-11/FRONTEND_FIXES.md:131` (P2 geometry 422,
 source `bx1-c-registry-land-finance.md:79` C 2.4), `:135` (P2 loss `clientUuid`, `bx1-c:81` C 2.6), `:142` (P2 employee
@@ -43,23 +43,23 @@ App today:
 
 Element rows: 15.
 
-| id      | element                                                                                                                        | prototype / contract             | status (planned) | ref (planned)                                                                              |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------- | ---------------- | ------------------------------------------------------------------------------------------ |
-| FX5c-1  | 422 `3.4.5-amount` on `rowSpacingCm` → Q656 text under «Cərgə arası» (step 1)                                                  | bx1-c:79; Q656                   | to-build         | `wizardErrors.ts:61-62` (`formFieldOf`: wire → form name), `:84`                           |
-| FX5c-2  | on `treeSpacingCm` → under «Ağac arası» (step 1)                                                                               | bx1-c:79                         | to-build         | same                                                                                       |
-| FX5c-3  | on `rowGroups` → under the row groups (step 2), Q656 text, not the lease text                                                  | bx1-c:79                         | to-build         | `wizardErrors.ts:84`                                                                       |
-| FX5c-4  | on `sectionLengthsCm` → under the sections (step 3)                                                                            | bx1-c:79                         | to-build         | `formFieldOf` → `sections`                                                                 |
-| FX5c-5  | on `sectionGapCm` → under the section gap (step 3)                                                                             | bx1-c:79                         | to-build         | `formFieldOf` → `sectionGap`                                                               |
-| FX5c-6  | on `leaseFee` / `contractAreaM2` → the lease text (unchanged)                                                                  | openapi:21995                    | built            | `wizardErrors.ts:84`, `:61-62`                                                             |
-| FX5c-7  | a DTO refusal of the groups (no rule, `rowGroups`) → «row length required» (unchanged)                                         | BE app.module.ts:51-57 (comment) | built            | `wizardErrors.ts:117-119`                                                                  |
-| FX5c-8  | the wizard jumps to the step of the named field                                                                                | LAND_SPEC 4.4 (comment)          | built            | `ParcelWizard.tsx:164-171`                                                                 |
-| FX5c-9  | Loss dialog: one retry key per record kind (loss, move), each fixed while the dialog is open                                   | openapi:8933, :9054              | to-build         | `LossDialog.tsx:82-83`, `:194`                                                             |
-| FX5c-10 | A lost-answer retry of the same kind returns the same record (no duplicate loss / move)                                        | openapi:8933, :9054              | built            | key kept per dialog (`LossDialog.tsx:83`); mock `plantings.ts:936-937`                     |
-| FX5c-11 | Mock: a loss with a key a move (or another planting's loss) used → 409 DUPLICATE `details.field clientUuid`                    | openapi:8933                     | to-build         | `src/mocks/handlers/plantings.ts:936`                                                      |
-| FX5c-12 | 409 DUPLICATE on the loss: a text, the dialog stays                                                                            | openapi:8933                     | to-build         | `LossDialog.tsx:176-188` (generic text is enough after FX5c-9; Q-free)                     |
-| FX5c-13 | Employee delete refused 403 `3.10.5-pending-salary`: the dialog shows why (same words as edit / status)                        | bx1-c:84                         | built            | `CatalogDeleteDialog.tsx:79` (toast `common.errors.forbidden`, az.json:37); own text: Q657 |
-| FX5c-14 | Mock: the employee delete refuses 403 `3.10.5-pending-salary` for a role without the salary cell while months are owed (DoD 5) | bx1-c:84                         | to-build         | `src/mocks/handlers/employees.ts` (delete), reuse the PATCH test `:323-336`                |
-| FX5c-15 | Only custom roles hit it: the default deleters (Sahib, Mühasib) read salaries                                                  | bx1-c:84                         | n-a              | no default role reaches it; a custom role without `registry.SET_SALARY` does (test)        |
+| id      | element                                                                                                                        | prototype / contract             | status (planned) | ref (planned)                                                                                                                |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| FX5c-1  | 422 `3.4.5-amount` on `rowSpacingCm` → Q656 text under «Cərgə arası» (step 1)                                                  | bx1-c:79; Q656                   | built            | `wizardErrors.ts:65-71` (`GEOMETRY_FIELDS`: wire → form name), `:131-136`; az.json `land.errors.geometryAmount`              |
+| FX5c-2  | on `treeSpacingCm` → under «Ağac arası» (step 1)                                                                               | bx1-c:79                         | built            | same                                                                                                                         |
+| FX5c-3  | on `rowGroups` → under the row groups (step 2), Q656 text, not the lease text                                                  | bx1-c:79                         | built            | `wizardErrors.ts:134-135`: the step 2 callout (the groups have no message slot, as R-29)                                     |
+| FX5c-4  | on `sectionLengthsCm` → under the sections (step 3)                                                                            | bx1-c:79                         | built            | `wizardErrors.ts:134-135`: the step 3 callout (as 3.3.5-sections)                                                            |
+| FX5c-5  | on `sectionGapCm` → under the section gap (step 3)                                                                             | bx1-c:79                         | built            | `wizardErrors.ts:136`; `StepSections.tsx:143-146`                                                                            |
+| FX5c-6  | on `leaseFee` / `contractAreaM2` → the lease text (unchanged)                                                                  | openapi:21995                    | built            | `wizardErrors.ts:93`, `:61-62` (line moved by FX5c)                                                                          |
+| FX5c-7  | a DTO refusal of the groups (no rule, `rowGroups`) → «row length required» (unchanged)                                         | BE app.module.ts:51-57 (comment) | built            | `wizardErrors.ts:126-128` (line moved by FX5c)                                                                               |
+| FX5c-8  | the wizard jumps to the step of the named field                                                                                | LAND_SPEC 4.4 (comment)          | built            | `ParcelWizard.tsx:164-171`                                                                                                   |
+| FX5c-9  | Loss dialog: one retry key per record kind (loss, move), each fixed while the dialog is open                                   | openapi:8933, :9054              | built            | `LossDialog.tsx:84`, `:195`                                                                                                  |
+| FX5c-10 | A lost-answer retry of the same kind returns the same record (no duplicate loss / move)                                        | openapi:8933, :9054              | built            | key kept per dialog and kind (`LossDialog.tsx:84`); mock `plantings.ts:937-941`                                              |
+| FX5c-11 | Mock: a loss with a key a move (or another planting's loss) used → 409 DUPLICATE `details.field clientUuid`                    | openapi:8933                     | built            | `src/mocks/handlers/plantings.ts:935-946`                                                                                    |
+| FX5c-12 | 409 DUPLICATE on the loss: a text, the dialog stays                                                                            | openapi:8933                     | built            | `LossDialog.tsx:177-189` (the generic text; the dialog closes only on success)                                               |
+| FX5c-13 | Employee delete refused 403 `3.10.5-pending-salary`: the dialog shows why (same words as edit / status)                        | bx1-c:84                         | built            | `CatalogDeleteDialog.tsx:80-81` (Q657 a own text; edit / status `StaffFormDialog.tsx:220`, `:224`, `StaffStatusCell.tsx:56`) |
+| FX5c-14 | Mock: the employee delete refuses 403 `3.10.5-pending-salary` for a role without the salary cell while months are owed (DoD 5) | bx1-c:84                         | built            | `src/mocks/handlers/employees.ts:381-390`, `finance.ts:3393` (`isOwedSalary`)                                                |
+| FX5c-15 | Only custom roles hit it: the default deleters (Sahib, Mühasib) read salaries                                                  | bx1-c:84                         | n-a              | no default role reaches it; a custom role without `registry.SET_SALARY` does (test)                                          |
 
 ## Behaviour table
 
@@ -94,3 +94,31 @@ Element rows: 15.
 - Whether the edit wizard sends unchanged geometry fields on a tenure-only edit (if it does, a fee change could come back
   on `rowGroups`): read `useSaveParcel` before building.
 - Which field the backend names when a geometry change and a fee change come together.
+
+## Build result
+
+Built 2026-12-02 (FX5c). End status of every row: FX5c-1 .. FX5c-5, FX5c-9, FX5c-11, FX5c-12, FX5c-14 built (table refs);
+FX5c-6, FX5c-7, FX5c-8, FX5c-10 built before (refs re-checked, lines moved); FX5c-13 built with the owner's Q657 a text
+(Default a, no answer yet); FX5c-15 n-a (no default deleter lacks the salary cell; a role with «Maaşı dəyişə bilər»
+off reaches it, tested with the Mühasib's toggle off).
+
+- Answered «Not verified» 2: the edit always sends all five size keys in the PATCH (`useSaveParcel.ts:83-87`,
+  `parcelFields.ts:44-66`); the fee goes in its own tenure PATCH, so a fee change is never named on a size field.
+  Which size field the backend names stays open: the mock names the first one sent in the bx1-c order, which is always
+  `rowGroups` (step 2 callout), so FX5c-1, -2, -4, -5 are reachable only by a stub; AN-332, BR-106 ask the contract to
+  name the first changed field.
+- Mock rules (DoD 5): `src/mocks/tenure.ts` `geometryAmountViolation` (the parcel's own lease schedule amount on the new
+  area past 2^53 − 1), called from the parcel PATCH (`land.ts:1039`); loss 409 DUPLICATE (`plantings.ts:935-946`);
+  employee delete 403 (`employees.ts:381-390`, `finance.ts:3393` `isOwedSalary`). The Q657 a text is not used for a
+  salary amount / pay day change by the Manager (its reason is not an owed month): that stays the generic 403 toast.
+- Tests: `src/test/fx5cGeometryLossSalary.test.tsx` 17 tests, 12 seen red before the code (the 5 green ones are the
+  rows already built: C-4/C-5, C-6, the 409 text, C-13, C-14), all green after; `registryManagerBw4.test.tsx` M-15 ×2
+  moved to the Q657 a text; the 53 test files that read the changed code: 979 green.
+- Live run (`scripts/parity/fx5/fx5c-app.mjs`, outputs `out/fx5c-app-1280.txt`, `out/fx5c-app-390.txt`, the staff steps
+  at both widths in `out/fx5c-app-*-S.txt` after the 390 card locator fix): G1 mock 422 on `rowGroups` → step 2 with the
+  Q656 text, nothing saved; G2 .. G5 stubbed field placements (row spacing field error step 1, sections callout step 3,
+  fee → lease text, no field → generic toast); L1 loss and move keys differ; L2 the loss retry keeps its key, one loss;
+  L3 409 → generic toast, the dialog stays; S1 Mühasib (toggle off) → 403 with the Q657 a toast, not deleted; S2 the
+  Sahib deletes; S3 the Menecer's past leave day → Q657 a text under the date. Overflow 0 everywhere.
+- Difference left (not this slice): the mock `/parcels/preview` answer for a 1 000 000 000 000 m row spacing fails the
+  app's contract check («Response of /parcels/preview does not match the contract», G1 console); the save itself works.

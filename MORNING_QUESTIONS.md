@@ -4377,7 +4377,7 @@ Mənbə: `fx5c-geometry-loss-salary.md` FX5c-1 .. FX5c-5
 - b) icarə addımında haqqın altında köhnə icarə mətni.
 - Tövsiyəm: a [Ehtimal].
 - Default: a
-- Built: yox
+- Built: a (FX5c, `wizardErrors.ts:131-136`; cərgə qrupları və seksiyalar addımın qutusunda; BR-106)
 
 Cavab:
 
@@ -4391,7 +4391,7 @@ Mənbə: `fx5c-geometry-loss-salary.md` FX5c-13
 - b) ümumi mətn qalsın.
 - Tövsiyəm: a [Ehtimal].
 - Default: a
-- Built: b
+- Built: a (FX5c: silmə, redaktədə tarix sahələri, status; maaş məbləği dəyişikliyi ümumi mətndə)
 
 Cavab:
 
