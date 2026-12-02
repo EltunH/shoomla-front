@@ -73,8 +73,13 @@ P:11714; G-23 tara sort orders P:11536-11538; G-24 journal «İlkin qalıq» kin
 `scopeOf` falls back to f1/f2: teskilat@ / bos@ 403; G-31 failed sale preview drops the «Qayıtmır» line), 4 risk (G-6
 min-stock alert no row, G-10 stocktake clientUuid replay, G-11 import «Yaz» refusal generic, G-27 deposit refusal
 reason), 22 nit, q G-30 filed as Q612 (default b: deposit text input with «,»). Method finding (findings.md): Playwright
-`page.route` does not stub MSW-served /v1 calls; use the fetch-wrapper helpers. BG6 round 1 running; BG5 fix agent
-after it (src lock). NEXT: BG3 round 2 with BG5 round 1, then BG6 round 1; e2e by hand before them.
+`page.route` does not stub MSW-served /v1 calls; use the fetch-wrapper helpers. BG6 round 1 `790b00a` + `d7b80b9` (1 h 41 min): 6 bug (G-18
+finance mock `farmsOf` treats empty farmIds as every farm: bos@ / teskilat@ see the Sahib's money; G-19 no read-only
+banner for «Baxır» P:285-286; G-24 / G-25 / G-26 Q572 a 200-character limit missing in void, payment, sale; G-34 J6-17
+lot options only from the pending sales/preview), 4 risk (G-1 record detail width, G-20 403s right after sign-in for
+bos@ / teskilat@, G-28 OVERDRAFT text needs `details.balance`, G-35 salary modal 640 vs 880), 3 q (G-21 Menecer ×
+on capex purchase, G-27 shipReminderDays, G-36 two maya figures for one 3,2 t). Fix agent F5 (BG5) running; BG6 fix
+agent after it (both touch IncomeDrawer and mock handlers). NEXT: BG3 round 2 with BG5 round 1, then BG6 round 1; e2e by hand before them.
 
 **Session 2026-12-01 (7).** BG1b round 1 report `3e8f355`. Fix agent F1 (61 min) closed BG1b G-1, G-2, G-7, G-12,
 G-14, G-18, G-19, G-20, G-21, G-28, G-29, G-30, G-31, G-36, G-37, G-41 (= BG2 G-7) and BG2 G-8 in `5c70c14` ..
