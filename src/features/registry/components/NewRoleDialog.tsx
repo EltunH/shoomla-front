@@ -16,7 +16,7 @@ const NAME_MAX = 120;
  * until the Sahib opens its modules (P:16592). Escape and an outside click keep the form (live L-6 N4). With a mouse the
  * field takes the focus; a touch screen opens no keyboard (owner Q96 b, as TaraTypeForm).
  */
-export function NewRoleDialog({ onClose }: { onClose: () => void }) {
+export function NewRoleDialog({ withBase, onClose }: { withBase: boolean; onClose: () => void }) {
   const { t } = useTranslation();
   const create = useCreateRole();
   const [name, setName] = useState('');
@@ -24,16 +24,19 @@ export function NewRoleDialog({ onClose }: { onClose: () => void }) {
   const finePointer = window.matchMedia('(pointer: fine)').matches;
   const submit = () => {
     const typed = name.trim();
-    return create.mutateAsync(typed, {
-      onSuccess: () => {
-        toast.success(t('registry.roles.saved'));
-        onClose();
+    return create.mutateAsync(
+      { name: typed, withBase },
+      {
+        onSuccess: () => {
+          toast.success(t('registry.roles.saved'));
+          onClose();
+        },
+        onError: (failure) =>
+          isApiError(failure) && failure.rule === '3.10.5-unique'
+            ? setError(t('registry.roles.duplicate', { name: typed }))
+            : toast.error(roleErrorText(failure, t)),
       },
-      onError: (failure) =>
-        isApiError(failure) && failure.rule === '3.10.5-unique'
-          ? setError(t('registry.roles.duplicate', { name: typed }))
-          : toast.error(roleErrorText(failure, t)),
-    });
+    );
   };
   return (
     <CatalogFormModal

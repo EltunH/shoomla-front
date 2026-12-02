@@ -190,7 +190,13 @@ export function RoleMatrixCard() {
           onClose={() => setEditing(null)}
         />
       )}
-      {creating && <NewRoleDialog onClose={() => setCreating(false)} />}
+      {creating && (
+        // Today's organisation rows need a base role; the per-farm rows (BR-10a) start a role at «Görmür» (FF-a-1).
+        <NewRoleDialog
+          withBase={query.data?.some((row) => row.mode === 'org') ?? true}
+          onClose={() => setCreating(false)}
+        />
+      )}
       {farm && copying && (
         <CopyRolesDialog
           farm={farm}

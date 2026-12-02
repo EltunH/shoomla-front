@@ -389,11 +389,12 @@ describe('FX3a created roles (FX3a-16 .. FX3a-22)', () => {
     expect(screen.queryByRole('dialog', { name: 'Yeni rol' })).toBeNull();
   });
 
-  test('FX3a-16 (farm): the same body; the new column «·» everywhere (BR-10b)', async () => {
+  test('FX3a-16 (farm), FF-a-1: no `baseRole` once the per-farm rows answer; the new column «·» everywhere (BR-10b)', async () => {
     const bodies = createBodies();
     const { table } = await createInForm('QA Rol');
     expect(await screen.findByText(SAVED)).toBeTruthy();
-    expect(bodies[0]).toMatchObject({ name: 'QA Rol', baseRole: 'VIEWER' });
+    expect(Object.keys(bodies[0]!).sort()).toEqual(['clientUuid', 'name']);
+    expect(bodies[0]).toMatchObject({ name: 'QA Rol' });
     await waitFor(() => expect(headers(table).at(-1)).toContain('QA Rol'));
     expect(column(table, 6)).toEqual(Array.from({ length: 12 }, () => '·'));
   });

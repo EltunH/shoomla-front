@@ -200,22 +200,25 @@ export const invalidateCustomRoles = (queryClient: ReturnType<typeof useQueryCli
 
 /**
  * «Yeni rol» `POST /v1/custom-roles` `{clientUuid, name, baseRole}` → the role's row (P:16591-16592; FX3a, openapi
- * `CreateCustomRoleRequestDTO`): one `clientUuid` per open form, sent again by a retry; `baseRole` is Q588's default
- * (required by today's backend; BR-10b asks it optional with a «Görmür» start, Q482 a). A name the organisation has is
+ * `CreateCustomRoleRequestDTO`): one `clientUuid` per open form, sent again by a retry. `baseRole` is Q588's default
+ * while the roles read answers the organisation shape (today's backend requires it); once the per-farm rows answer
+ * (BR-10a) it is left out, so the role starts at «Görmür» (BR-10b, Q482 a; FF-a-1). A name the organisation has is
  * 422 `3.10.5-unique`, the 21st role 422 `3.2.5-role-limit`.
  */
 export function useCreateRole() {
   const uuid = useClientUuid();
   const invalidate = useInvalidateRoles();
   return useMutation({
-    mutationFn: (name: string) =>
+    mutationFn: ({ name, withBase }: { name: string; withBase: boolean }) =>
       apiRequest('/custom-roles', orgRowSchema, {
         method: 'POST',
-        body: {
-          clientUuid: uuid.take(),
-          name,
-          baseRole: CUSTOM_ROLE_BASE,
-        } satisfies ApiBody<'/v1/custom-roles', 'post'>,
+        body: withBase
+          ? ({
+              clientUuid: uuid.take(),
+              name,
+              baseRole: CUSTOM_ROLE_BASE,
+            } satisfies ApiBody<'/v1/custom-roles', 'post'>)
+          : { clientUuid: uuid.take(), name },
       }),
     onSuccess: () => {
       uuid.done();

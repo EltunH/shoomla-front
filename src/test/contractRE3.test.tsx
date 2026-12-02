@@ -201,10 +201,10 @@ describe('RE3 «Yeni rol» form (RE3-1 .. RE3-9)', () => {
     const release = holdRequests('post', '/v1/custom-roles');
     fireEvent.click(save);
     await waitFor(() => expect(bodies).toHaveLength(1));
-    // FX3a: `baseRole` is required by today's backend; the app sends Q588's default.
-    expect(Object.keys(bodies[0]!).sort()).toEqual(['baseRole', 'clientUuid', 'name']);
+    // FF-a-1: the per-farm rows answer (BR-10a), so the create leaves `baseRole` out: «Görmür» (Q482 a, BR-10b); the
+    // organisation shape of today's backend still gets Q588's default (fx3aRoleEditorContract FX3a-16 org).
+    expect(Object.keys(bodies[0]!).sort()).toEqual(['clientUuid', 'name']);
     expect(bodies[0]!.name).toBe('QA Rol');
-    expect(bodies[0]!.baseRole).toBe('VIEWER');
     expect(save.disabled).toBe(true);
     expect(save.getAttribute('aria-busy')).toBe('true');
     release();
