@@ -1,0 +1,21 @@
+(lock wait 68 s)
+switcher: Quba Bağı
+Quba Bu gün: []
+Quba payable: ["Ödə ¦ Kamran Əliyev ¦ İşçi ¦ son ödəniş — ¦ 1 600 ₼"]
+Quba payable row: none
+Quba receivable: []
+Quba receivable row: none
+Quba staff: ["İcazə yoxdur ¦ Kamran Əliyev\tSürücü · Kişi · Quba Bağı\t40 ₼/gün\tgünəmuzd (iş qeydindən) ¦ İcazə yoxdur"]
+Quba staff detail: Kamran Əliyev | Vəzifə | Sürücü | Cinsiyyət | Kişi | Bağ | Quba Bağı | Ödəniş | 40 ₼/gün | Ödəniş günləri | günəmuzd — iş qeydindən | ƏLAQƏLİ QEYDLƏR — CANLI | İş qeydləri | 1 qeyd | Balans | −1 600 ₼ — veriləcək | Sil | Redaktə et
+Quba staff delete: Silinsin? | Kamran Əliyev — İşçilər siyahısından silinəcək. | Açıq balans var: −1 600 ₼ — borc bağlanmamış qeyd silinmir. Əvvəl Kassa & Balanslarda hesabı bağlayın, sonra silin. Hələlik yalnız status açarı ilə deaktiv edə bilərsiniz. | Silinən qeydin surəti Audit jurnalına yazılır. Qeydi saxlayıb seçimlərdən çıxarmaq üçün silmək əvəzinə status açarı ilə deaktiv edin. | Ləğv et | Sil
+Quba parties: []
+Quba parties search Kamran: Müştərilər | Reyestr · 0 qeyd | İmport | İxrac | Yeni müştəri | Təmizlə | Axtarışa uyğun qeyd yoxdur.
+All Bu gün: []
+All payable: ["6 390 ₼ ¦ Kamran Əliyev ¦ İşçi ¦ Quba Bağı · son ödəniş — ¦ 1 600 ₼"]
+All payable row: none
+All receivable: []
+All receivable row: none
+answers: ["/v1/balances/employees?farmId=f1&page=1&limit=100 :: {\"employeeId\":\"emp-f1-4\",\"name\":\"Kamran\",\"surname\":\"Əliyev\",\"active\":true,\"balance\":160000,\"farmId\":\"f1\"}","/v1/employees?farmId=f1&page=1&limit=100 :: {\"id\":\"emp-f1-4\",\"createdAt\":\"2026-09-24T08:00:00.000Z\",\"updatedAt\":\"2026-10-01T08:00:00.000Z\",\"farmId\":\"f1\",\"name\":\"Kamran\",\"surname\":\"Əliyev\",\"position\":null,\"salary\":null,\"dayRate\":4000,\"hourRate\":null,\"payModeSince\":null,\"isDriver\":true,\"payMode\":\"DAILY\",\"payday\":null,\"gender\":\"MALE\",\"active\":tr","/v1/balances/employees?farmId=all&page=1&limit=100 :: {\"employeeId\":\"emp-f1-4\",\"name\":\"Kamran\",\"surname\":\"Əliyev\",\"active\":true,\"balance\":160000,\"farmId\":\"f1\"}"]
+kamran /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+kamran console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+script seconds: 87

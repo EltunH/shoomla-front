@@ -1,0 +1,33 @@
+(lock wait 8 s)
+baxis url after sign-in: http://localhost:5173/finance?tab=opex
+baxis url: http://localhost:5173/finance?tab=opex
+baxis nav Maliyyə: 1
+baxis first row: MS-029 — ətraflı bax
+baxis MS-029: {"title":"MS-029 · Əmək","box":null,"noEdit":null}
+baxis /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+baxis console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+menecer url after sign-in: http://localhost:5173/finance?tab=opex
+menecer url: http://localhost:5173/finance?tab=opex
+menecer nav Maliyyə: 1
+menecer first row: MS-029 — ətraflı bax
+menecer MS-029: {"title":"MS-029 · Əmək","box":null,"noEdit":null}
+menecer /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+menecer console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+operator url after sign-in: http://localhost:5173/field-work
+operator url: http://localhost:5173/field-work
+operator nav Maliyyə: 0
+operator FAILED: TimeoutError: locator.innerText: Timeout 30000ms exceeded.
+operator /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+operator console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+teskilat url after sign-in: http://localhost:5173/finance?tab=opex
+teskilat url: http://localhost:5173/finance?tab=opex
+teskilat nav Maliyyə: 1
+teskilat FAILED: TimeoutError: locator.innerText: Timeout 30000ms exceeded.
+teskilat /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+teskilat console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+D-18 390 dialog: 20,128 350x644
+D-18 390 box at open: {"box":"302x134","boxCss":"rgb(248, 250, 252) | border 1px rgb(241, 245, 249) | r 10px | pad 11px 13px | mt 12px","title":"11px/700 rgb(148, 163, 184) ls 0.33px mb 7px","input":"136x35 12.5px border rgb(226, 232, 240) r 9px pad 8px 10px bg rgb(255, 255, 255) color rgb(15, 23, 42) value=2026-09-15 disabled=false","button":null,"gap":null,"red":null,"hint":"10.5px rgb(148, 163, 184) mt 7px lh 15.75px «Məbləğ, tərəf və kateqoriya dəyişmir — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın).»"}
+D-18 390 dirty: {"box":"302x134","boxCss":"rgb(248, 250, 252) | border 1px rgb(241, 245, 249) | r 10px | pad 11px 13px | mt 12px","title":"11px/700 rgb(148, 163, 184) ls 0.33px mb 7px","input":"136x35 12.5px border rgb(226, 232, 240) r 9px pad 8px 10px bg rgb(255, 255, 255) color rgb(15, 23, 42) value=2026-09-20 disabled=false","button":"97x33 12.5px/700 pad 9px 14px r 9px bg rgb(22, 163, 74) color rgb(255, 255, 255) cursor pointer disabled=false busy=null svg=0","gap":9,"red":null,"hint":"10.5px rgb(148, 163, 184) mt 7px lh 15.75px «Məbləğ, tərəf və kateqoriya dəyişmir — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın).»"}
+390 overflow: 0
+390 /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+390 console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

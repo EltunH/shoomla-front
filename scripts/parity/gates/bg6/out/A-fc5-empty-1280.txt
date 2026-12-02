@@ -1,0 +1,24 @@
+(lock wait 0 s)
+opex inputs: ["Axtarış: müştəri, kvartal, sənəd №…","axtar: tərəf, sənəd №, təsvir, məbləğ…","date","date"]
+opex rows before: 20
+opex input value: zzzzqq
+opex rows after: 0
+opex url: http://localhost:5173/finance?tab=opex
+opex «yoxdur» lines: ["Bu filtrə uyğun qeyd yoxdur"]
+opex empty text: 12.5px rgb(100, 116, 139) visible=true
+capex inputs: ["Axtarış: müştəri, kvartal, sənəd №…","axtar: kateqoriya, tərəf, sənəd №, məbləğ…","date","date"]
+capex rows before: 3
+capex input value: zzzzqq
+capex rows after: 0
+capex url: http://localhost:5173/finance?tab=capex
+capex «yoxdur» lines: ["Bu filtrə uyğun qeyd yoxdur"]
+capex empty text: 12.5px rgb(100, 116, 139) visible=true
+income inputs: ["Axtarış: müştəri, kvartal, sənəd №…","axtar: məhsul, müştəri, partiya, məbləğ…","date","date"]
+income rows before: 8
+income input value: zzzzqq
+income rows after: 3
+income url: http://localhost:5173/finance?tab=income
+income «yoxdur» lines: ["0,3 t satışın (Armud) mayası yoxdur — maya dəyərinə və marjaya daxil deyil.","Bu filtrə uyğun qeyd yoxdur"]
+income empty text: 12.5px rgb(100, 116, 139) visible=true
+empty /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+empty console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

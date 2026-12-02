@@ -1,0 +1,28 @@
+(lock wait 281 s)
+muhasib url / «Yeni gəlir»: {"url":"http://localhost:5173/finance","count":1,"main":"Maliyyə Yerli / İxrac satış və məhsul gəliri İxrac Yeni gəlir Gəlir Məsrəf Kassa Maya Daha çox ▾ Dövr kilidi Satış xülasəsi (təsdiqlənmiş) Satış gəliri 3 120 ₼ "}
+muhasib tara: {"farm":"Quba Bağı","switch":"true track 36x20 bg rgb(22, 163, 74) c rgb(51, 65, 85) 12.5px/600","amber":["«Qayıdır» → adi göndərmə (geri gözlənilir). «Qayıtmır» (export yeşiyi) → tara satışla gedir; qalıq dəyəri amortizasiya ilə mayaya düşür, xərc qeydi yazılmır, kassaya toxunmur. ~ 714x32 bg rgba(0, 0, 0, 0) c rgb(148, 163, 184) 10.5px/400"],"rows":[["Plastik yeşik",["Plastik yeşik","Taxta palet","Bim"],"anbarda: 43"]]}
+muhasib /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+muhasib console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+menecer url / «Yeni gəlir»: {"url":"http://localhost:5173/finance","count":0,"main":"Maliyyə Yerli / İxrac satış və məhsul gəliri İxrac Gəlir Məsrəf Kassa Maya Daha çox ▾ Dövr kilidi Satış xülasəsi (təsdiqlənmiş) Satış gəliri 3 120 ₼ Miqdar 3,5 "}
+menecer /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+menecer console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+aqronom url / «Yeni gəlir»: {"url":"http://localhost:5173/orchards","count":0,"main":"Bağlar & Torpaq Bağlar, kvartal siyahısı və sahələr Filtr İxrac Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə mür"}
+aqronom /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+aqronom console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+operator url / «Yeni gəlir»: {"url":"http://localhost:5173/field-work","count":0,"main":"Sahə işləri İşçi + briqadir plan→fakt; tamamlanan iş aqronomik jurnala düşür İmport İxrac Yeni iş qeydi Jurnal Davamiyyət tabeli Sahə işləri jurnalı — briqadir "}
+operator /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+operator console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+baxis url / «Yeni gəlir»: {"url":"http://localhost:5173/finance","count":0,"main":"Maliyyə Yerli / İxrac satış və məhsul gəliri İxrac Gəlir Məsrəf Kassa Maya Daha çox ▾ Dövr kilidi Satış xülasəsi (təsdiqlənmiş) Satış gəliri 3 120 ₼ Miqdar 3,5 "}
+baxis /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+baxis console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+yeni url / «Yeni gəlir»: {"url":"http://localhost:5173/finance","count":1,"main":"Maliyyə Yerli / İxrac satış və məhsul gəliri İxrac Yeni gəlir Gəlir Məsrəf Kassa Maya Daha çox ▾ Dövr kilidi Satış xülasəsi (təsdiqlənmiş) Satış gəliri 0 ₼ Miqd"}
+yeni tara: {"farm":"Test Bağı","switch":"true track 36x20 bg rgb(22, 163, 74) c rgb(51, 65, 85) 12.5px/600","amber":["Tara növü yoxdur — əvvəl Materiallar & Anbar → Tara → «+ Tara növü». ~ 714x15 bg rgba(0, 0, 0, 0) c rgb(180, 83, 9) 11.5px/600","«Qayıdır» → adi göndərmə (geri gözlənilir). «Qayıtmır» (export yeşiyi) → tara satışla gedir; qalıq dəyəri amortizasiya ilə mayaya düşür, xərc qeydi yazılmır, kassaya toxunmur. ~ 714x32 bg rgba(0, 0, 0, 0) c rgb(148, 163, 184) 10.5px/400"],"rows":[["",[],""]]}
+yeni /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+yeni console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+teskilat url / «Yeni gəlir»: {"url":"http://localhost:5173/finance","count":1,"main":"Maliyyə Yerli / İxrac satış və məhsul gəliri İxrac Yeni gəlir Gəlir Məsrəf Kassa Maya Daha çox ▾ Dövr kilidi Satış xülasəsi (təsdiqlənmiş) Satış gəliri 0 ₼ Miqd"}
+teskilat tara: {"farm":"Sezon Bağı","switch":"true track 36x20 bg rgb(22, 163, 74) c rgb(51, 65, 85) 12.5px/600","amber":["Tara növü yoxdur — əvvəl Materiallar & Anbar → Tara → «+ Tara növü». ~ 714x15 bg rgba(0, 0, 0, 0) c rgb(180, 83, 9) 11.5px/600","«Qayıdır» → adi göndərmə (geri gözlənilir). «Qayıtmır» (export yeşiyi) → tara satışla gedir; qalıq dəyəri amortizasiya ilə mayaya düşür, xərc qeydi yazılmır, kassaya toxunmur. ~ 714x32 bg rgba(0, 0, 0, 0) c rgb(148, 163, 184) 10.5px/400"],"rows":[["",[],""]]}
+teskilat /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+teskilat console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+sahib-all url / «Yeni gəlir»: {"url":"http://localhost:5173/finance","count":0,"main":"Maliyyə Yerli / İxrac satış və məhsul gəliri İxrac Gəlir Məsrəf Kassa Maya Daha çox ▾ Dövr kilidi Bütün bağlar seçilib — bütün bağların cəmi, yalnız baxış. Gəli"}
+sahib-all /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+sahib-all console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

@@ -1,0 +1,8 @@
+(lock wait 2 s)
+url: http://localhost:5173/finance?tab=opex
+switcher: Sezon Bağı
+body: Sezon Bağı | Tezliklə | EN | – | FA | Fidan Abbasova | Sahib | Fidan Abbasova, Sahib | İdarə paneli | Bağlar & Torpaq | Əkmələr & Mövsümlər | Sahə işləri | Materiallar & Anbar | Maliyyə | Aqronomluq | Suvarma & Göllər | Texnika | Reyestr | Xəbərdarlıqlar | Audit jurnalı | Çıxış | Maliyyə | İllik təkrarlanan işlətmə xərci + maya dəyəri | İxrac | Yeni məsrəf | Gəlir | Məsrəf | Kassa | Maya | Daha çox ▾ | Dövr kilidi | Ümumi məsrəf | 0 ₼ | 2026 il · işçilik, dərman, gübrə, yanacaq, su | 2026 | Bütün illər | Aylıq maaşlar | Aylıq maaşlı işçi hələ yoxdur — «İşçi əlavə et» ilə yaradın; qeydlər Reyes
+inputs: ["Axtarış: müştəri, kvartal, sənəd №…","axtar: tərəf, sənəd №, təsvir, məbləğ…","date","date"]
+detail openers: 0
+teskilat /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+teskilat console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

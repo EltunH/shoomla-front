@@ -1,0 +1,8 @@
+999.99 kq: proto qtyKgStr «999,99 kq», proto lot sum «Cəmi: 999,99 kq», app «999,99 kq»
+999.994 kq: proto qtyKgStr «999,99 kq», proto lot sum «Cəmi: 999,99 kq», app «999,99 kq»
+999.995 kq: proto qtyKgStr «1000 kq», proto lot sum «Cəmi: 1 t», app «1.000 kq»
+999.999 kq: proto qtyKgStr «1000 kq», proto lot sum «Cəmi: 1 t», app «1.000 kq»
+1000 kq: proto qtyKgStr «1 t», proto lot sum «Cəmi: 1 t», app «1 t»
+1000.004 kq: proto qtyKgStr «1 t», proto lot sum «Cəmi: 1 t», app «1 t»
+1234.567 kq: proto qtyKgStr «1,23 t», proto lot sum «Cəmi: 1,23 t», app «1,23 t»
+999999 kq: proto qtyKgStr «1000 t», proto lot sum «Cəmi: 1000 t», app «1.000 t»

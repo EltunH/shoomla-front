@@ -1,0 +1,15 @@
+(lock wait 26 s)
+P-0 off: {"box":{"box":"744x47","rows":[],"msgs":[],"scrollWidth":1280},"save":"rgb(22, 163, 74)"}
+P-1 on: {"box":{"box":"744x170","rows":[{"type":"Plastik yeşik","value":"tt1786611740292","opts":["Plastik yeşik","Taxta palet","Bim","dwadsaw"],"qty":"","bal":"anbarda: 20","row":"714x35"}],"msgs":["«Qayıdır» → adi göndərmə (geri gözlənilir). «Qayıtmır» (export yeşiyi) → dəyəri avto Məsrə|rgb(148, 163, 184)|10.5px"],"scrollWidth":1280},"save":"rgb(203, 213, 225)"}
+P-2 focus+Tab: {"msgs":["«Qayıdır» → adi göndərmə (geri gözlənilir). «Qayıtmır» (export yeşiyi) → dəyəri avto Məsrə|rgb(148, 163, 184)|10.5px"],"save":"rgb(203, 213, 225)"}
+P-3 qty «0»: {"msgs":[],"save":"rgb(203, 213, 225)"}
+P-3 qty «2.5»: {"msgs":[],"save":"rgb(22, 163, 74)"}
+P-3 qty «20»: {"msgs":[],"save":"rgb(22, 163, 74)"}
+P-3 qty «20.004»: {"msgs":[],"save":"rgb(22, 163, 74)"}
+P-3 qty «21»: {"msgs":["Anbarda bu qədər yoxdur.|rgb(220, 38, 38)|11px"],"save":"rgb(203, 213, 225)"}
+P-4 Qayıtmır 2.5: ["Dəyəri mayaya yazılacaq: 7,50 ₼ (Qablaşdırma · kassa hərəkətsiz — pul alışda çıxıb)|rgb(180, 83, 9)|10.5px"]
+P-5 same type 15 + 15 of 20: {"rows":[["Plastik yeşik","15","anbarda: 20"],["Plastik yeşik","15","anbarda: 20"]],"msgs":[],"save":"rgb(22, 163, 74)"}
+P-6 farm options: ["Quba Bağı","Şamaxı Bağı","Test","QA-Bağ","qa-bağ","QA-SEZON","QA-SEZON-2"]
+P-6 after farm Şamaxı: {"rows":[{"type":"dwadsaw","value":"tt1790236019744_f2","opts":["dwadsaw"],"qty":"5","bal":"anbarda: 0","row":"714x35"}],"msgs":["Anbarda bu qədər yoxdur.|rgb(220, 38, 38)|11px"],"save":"rgb(203, 213, 225)"}
+P-7 layout: {"box":"744x170","rows":[{"type":"Plastik yeşik","value":"tt1786611740292","opts":["Plastik yeşik","Taxta palet","Bim","dwadsaw"],"qty":"5","bal":"anbarda: 20","row":"714x35"}],"msgs":["«Qayıdır» → adi göndərmə (geri gözlənilir). «Qayıtmır» (export yeşiyi) → dəyəri avto Məsrə|rgb(148, 163, 184)|10.5px"],"scrollWidth":1280}
+P-8 Escape keeps the drawer: true

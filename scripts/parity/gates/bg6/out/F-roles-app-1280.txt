@@ -1,0 +1,95 @@
+(lock wait 52 s)
+==== muhasib url http://localhost:5173/finance?tab=cost-price
+-- muhasib Maya
+maya head: Maliyyə Sezon xərcləri ÷ yığım çəkisi — qeyd-qeyd izahatla İxrac Gəlir Məsrəf Kassa Maya Daha çox ▾ Dövr kilidi Maya dəyəri — canlı, sezon üzrə Bütün sezonlar cari · 2 (bağ · məhsul) Maya hesabında diqqət tələb edən 1 məqam Göstər Bağ üzrə meyvə maya
+forecast toggle 1 inputs 4 first disabled false
+-- muhasib Göndərmələr
+GS-002 row 1
+card buttons ["","+ Xərc əlavə et","Bağla"]
+reminder 1 false
+-- muhasib lots
+Yeni lot 1
+lot card buttons ["","+ Xərc əlavə et","Bağla"]
+-- muhasib Məsrəf
+banner Aylıq maaşlar 2 aylıq işçi · 2026-12: 0 hesablanıb, 2 qalır Maaş hesabla Maaş hesabla 1
+-- muhasib Ziyan
+Yeni 1 × 0 ₼ dəyər 3
+ziyan head: Maliyyə İxrac Yeni Gəlir Məsrəf Kassa Maya Ziyan Daha çox ▾ Dövr kilidi ÜMUMİ ZİYAN DƏYƏRİ — AĞAC İTKİSİ — QEYDLƏR — Ziyan MƏSRƏF DEYİL — maya dəyərinə və mənfəət hesabına girmir, ayrıca uçotdur (pul onsuz da alışda çıxıb — ikinci dəfə xərc yazılsa, ikiqat sayılar). Ağac itkiləri və sayım əskikləri 
+muhasib reqs: ["POST /v1/auth/refresh","POST /v1/auth/login","GET /v1/auth/me","GET /v1/farm-settings?farmId=f1","GET /v1/seasons?farmId=f1&page=1&limit=100","GET /v1/products?farmId=f1&limit=100","GET /v1/finance/maya/overview?farmId=f1","GET /v1/varieties?farmId=f1&page=1&limit=100","GET /v1/parcels?farmId=f1&page=1&limit=100","GET /v1/finance/maya?farmId=f1&seasonId=sz-f1-alma","GET /v1/finance/maya?farmId=f1&seasonId=sz-f1-saftali","GET /v1/finance/maya/forecast?farmId=f1&seasonId=sz-f1-alma","GET /v1/finance/maya/forecast?farmId=f1&seasonId=sz-f1-saftali","GET /v1/finance/maya/explain?farmId=f1&seasonId=sz-f1-alma&page=1&limit=100","GET /v1/finance/maya/categories?farmId=f1&seasonId=sz-f1-alma","GET /v1/fin-categories?farmId=f1&page=1&limit=100","GET /v1/parties?farmId=f1&page=1&limit=100","GET /v1/employees?farmId=f1&page=1&limit=100","GET /v1/users/cash-persons?farmId=f1&direction=OUT&page=1&limit=100","GET /v1/users/cash-persons?farmId=f1&direction=IN&page=1&limit=100","GET /v1/finance/shipments?farmId=f1&status=OPEN&limit=20","GET /v1/finance/events/ev-gs-002?farmId=f1","GET /v1/finance/sales/ev-gs-002/card?farmId=f1","GET /v1/finance/lots?farmId=f1&page=1&limit=100","GET /v1/finance/storage-lots?farmId=f1","GET /v1/finance/storage-lots/lot-002","GET /v1/finance/summary?farmId=f1&kind=EXPENSE&year=2026","GET /v1/finance/salaries?farmId=f1&month=2026-12&page=1&limit=100","GET /v1/balances?farmId=f1&side=PAYABLE&page=1&limit=100","GET /v1/balances/employees?farmId=f1&page=1&limit=100","GET /v1/balances/wages/categories?farmId=f1","GET /v1/fin-categories?farmId=f1&type=EXPENSE&active=true&page=1&limit=100","GET /v1/finance/events?farmId=f1&kind=EXPENSE&group=PAYABLE&page=1&limit=100","GET /v1/finance/events?farmId=f1&kind=EXPENSE&group=REST&page=1&limit=100","GET /v1/finance/damage-journal?farmId=f1&page=1&limit=100","GET /v1/finance/damage-journal/summary?farmId=f1","GET /v1/materials/stock?farmId=f1&page=1&limit=100","GET /v1/units?page=1&limit=100","GET /v1/materials/catalog?farmId=f1&page=1&limit=100"]
+muhasib writes: ["POST /v1/auth/refresh ","POST /v1/auth/login {\"email\":\"muhasib@shoomla.az\",\"password\":\"demo1234\",\"rememberMe\":true}"]
+muhasib bad: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+muhasib console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+==== menecer url http://localhost:5173/finance?tab=cost-price
+-- menecer Maya
+maya head: Maliyyə Sezon xərcləri ÷ yığım çəkisi — qeyd-qeyd izahatla İxrac Gəlir Məsrəf Kassa Maya Daha çox ▾ Dövr kilidi Maya dəyəri — canlı, sezon üzrə Bütün sezonlar cari · 2 (bağ · məhsul) Sezonları idarə et Maya hesabında diqqət tələb edən 1 məqam Göstər 
+forecast toggle 1 inputs 4 first disabled true
+-- menecer Göndərmələr
+GS-002 row 1
+card buttons ["","Bağla"]
+reminder 1 true
+-- menecer lots
+Yeni lot 0
+lot card buttons ["","Bağla"]
+-- menecer Məsrəf
+banner Aylıq maaşlar — aylıq işçi · 2026-12: — hesablanıb, — qalır Maaş hesabla 0
+-- menecer Ziyan
+Yeni 0 × 0 ₼ dəyər 0
+ziyan head: Maliyyə İxrac Gəlir Məsrəf Kassa Maya Ziyan Daha çox ▾ Dövr kilidi ÜMUMİ ZİYAN DƏYƏRİ — AĞAC İTKİSİ — QEYDLƏR — Ziyan MƏSRƏF DEYİL — maya dəyərinə və mənfəət hesabına girmir, ayrıca uçotdur (pul onsuz da alışda çıxıb — ikinci dəfə xərc yazılsa, ikiqat sayılar). Ağac itkiləri və sayım əskikləri buray
+menecer reqs: ["POST /v1/auth/refresh","POST /v1/auth/login","GET /v1/auth/me","GET /v1/farm-settings?farmId=f1","GET /v1/seasons?farmId=f1&page=1&limit=100","GET /v1/products?farmId=f1&limit=100","GET /v1/finance/maya/overview?farmId=f1","GET /v1/varieties?farmId=f1&page=1&limit=100","GET /v1/parcels?farmId=f1&page=1&limit=100","GET /v1/finance/maya?farmId=f1&seasonId=sz-f1-alma","GET /v1/finance/maya?farmId=f1&seasonId=sz-f1-saftali","GET /v1/finance/maya/forecast?farmId=f1&seasonId=sz-f1-alma","GET /v1/finance/maya/forecast?farmId=f1&seasonId=sz-f1-saftali","GET /v1/finance/maya/explain?farmId=f1&seasonId=sz-f1-alma&page=1&limit=100","GET /v1/finance/maya/categories?farmId=f1&seasonId=sz-f1-alma","GET /v1/fin-categories?farmId=f1&page=1&limit=100","GET /v1/parties?farmId=f1&page=1&limit=100","GET /v1/employees?farmId=f1&page=1&limit=100","GET /v1/users/cash-persons?farmId=f1&direction=OUT&page=1&limit=100","GET /v1/users/cash-persons?farmId=f1&direction=IN&page=1&limit=100","GET /v1/finance/shipments?farmId=f1&status=OPEN&limit=20","GET /v1/finance/events/ev-gs-002?farmId=f1","GET /v1/finance/sales/ev-gs-002/card?farmId=f1","GET /v1/finance/lots?farmId=f1&page=1&limit=100","GET /v1/finance/storage-lots?farmId=f1","GET /v1/finance/storage-lots/lot-002","GET /v1/finance/summary?farmId=f1&kind=EXPENSE&year=2026","GET /v1/balances?farmId=f1&side=PAYABLE&page=1&limit=100","GET /v1/balances/employees?farmId=f1&page=1&limit=100","GET /v1/balances/wages/categories?farmId=f1","GET /v1/fin-categories?farmId=f1&type=EXPENSE&active=true&page=1&limit=100","GET /v1/finance/events?farmId=f1&kind=EXPENSE&page=1&limit=100","GET /v1/finance/damage-journal?farmId=f1&page=1&limit=100","GET /v1/finance/damage-journal/summary?farmId=f1","GET /v1/materials/stock?farmId=f1&page=1&limit=100","GET /v1/units?page=1&limit=100","GET /v1/materials/catalog?farmId=f1&page=1&limit=100"]
+menecer writes: ["POST /v1/auth/refresh ","POST /v1/auth/login {\"email\":\"menecer@shoomla.az\",\"password\":\"demo1234\",\"rememberMe\":true}"]
+menecer bad: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+menecer console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+==== baxis url http://localhost:5173/finance?tab=cost-price
+-- baxis Maya
+maya head: Maliyyə Sezon xərcləri ÷ yığım çəkisi — qeyd-qeyd izahatla İxrac Gəlir Məsrəf Kassa Maya Daha çox ▾ Dövr kilidi Maya dəyəri — canlı, sezon üzrə Bütün sezonlar cari · 2 (bağ · məhsul) Sezonları idarə et Maya hesabında diqqət tələb edən 1 məqam Göstər 
+forecast toggle 1 inputs 4 first disabled true
+-- baxis Göndərmələr
+GS-002 row 1
+card buttons ["","Bağla"]
+reminder 1 true
+-- baxis lots
+Yeni lot 0
+lot card buttons ["","Bağla"]
+-- baxis Məsrəf
+banner Aylıq maaşlar — aylıq işçi · 2026-12: — hesablanıb, — qalır Maaş hesabla 0
+-- baxis Ziyan
+Yeni 0 × 0 ₼ dəyər 0
+ziyan head: Maliyyə İxrac Gəlir Məsrəf Kassa Maya Ziyan Daha çox ▾ Dövr kilidi ÜMUMİ ZİYAN DƏYƏRİ — AĞAC İTKİSİ — QEYDLƏR — Ziyan MƏSRƏF DEYİL — maya dəyərinə və mənfəət hesabına girmir, ayrıca uçotdur (pul onsuz da alışda çıxıb — ikinci dəfə xərc yazılsa, ikiqat sayılar). Ağac itkiləri və sayım əskikləri buray
+baxis reqs: ["POST /v1/auth/refresh","POST /v1/auth/login","GET /v1/auth/me","GET /v1/farm-settings?farmId=f1","GET /v1/seasons?farmId=f1&page=1&limit=100","GET /v1/products?farmId=f1&limit=100","GET /v1/finance/maya/overview?farmId=f1","GET /v1/varieties?farmId=f1&page=1&limit=100","GET /v1/parcels?farmId=f1&page=1&limit=100","GET /v1/finance/maya?farmId=f1&seasonId=sz-f1-alma","GET /v1/finance/maya?farmId=f1&seasonId=sz-f1-saftali","GET /v1/finance/maya/forecast?farmId=f1&seasonId=sz-f1-alma","GET /v1/finance/maya/forecast?farmId=f1&seasonId=sz-f1-saftali","GET /v1/finance/maya/explain?farmId=f1&seasonId=sz-f1-alma&page=1&limit=100","GET /v1/finance/maya/categories?farmId=f1&seasonId=sz-f1-alma","GET /v1/fin-categories?farmId=f1&page=1&limit=100","GET /v1/parties?farmId=f1&page=1&limit=100","GET /v1/employees?farmId=f1&page=1&limit=100","GET /v1/users/cash-persons?farmId=f1&direction=OUT&page=1&limit=100","GET /v1/users/cash-persons?farmId=f1&direction=IN&page=1&limit=100","GET /v1/finance/shipments?farmId=f1&status=OPEN&limit=20","GET /v1/finance/events/ev-gs-002?farmId=f1","GET /v1/finance/sales/ev-gs-002/card?farmId=f1","GET /v1/finance/lots?farmId=f1&page=1&limit=100","GET /v1/finance/storage-lots?farmId=f1","GET /v1/finance/storage-lots/lot-002","GET /v1/finance/summary?farmId=f1&kind=EXPENSE&year=2026","GET /v1/balances?farmId=f1&side=PAYABLE&page=1&limit=100","GET /v1/balances/employees?farmId=f1&page=1&limit=100","GET /v1/balances/wages/categories?farmId=f1","GET /v1/fin-categories?farmId=f1&type=EXPENSE&active=true&page=1&limit=100","GET /v1/finance/events?farmId=f1&kind=EXPENSE&page=1&limit=100","GET /v1/finance/damage-journal?farmId=f1&page=1&limit=100","GET /v1/finance/damage-journal/summary?farmId=f1","GET /v1/materials/stock?farmId=f1&page=1&limit=100","GET /v1/units?page=1&limit=100","GET /v1/materials/catalog?farmId=f1&page=1&limit=100"]
+baxis writes: ["POST /v1/auth/refresh ","POST /v1/auth/login {\"email\":\"baxis@shoomla.az\",\"password\":\"demo1234\",\"rememberMe\":true}"]
+baxis bad: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+baxis console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+==== teskilat url http://localhost:5173/finance?tab=cost-price
+-- teskilat Maya
+maya head: Maliyyə Sezon xərcləri ÷ yığım çəkisi — qeyd-qeyd izahatla İxrac Gəlir Məsrəf Kassa Maya Daha çox ▾ Dövr kilidi Maya dəyəri — canlı, sezon üzrə Bütün sezonlar cari · 0 (bağ · məhsul) Sezonları idarə et Hələ sezon daxilində kvartal üzrə xərc və ya yığ
+forecast toggle 0 inputs 0 first disabled -
+-- teskilat Göndərmələr
+GS-002 row 0
+-- teskilat lots
+Yeni lot 1
+-- teskilat Məsrəf
+banner Aylıq maaşlar Aylıq maaşlı işçi hələ yoxdur — «İşçi əlavə et» ilə yaradın; qeydlər Reyestr → İşçilər tabında saxlanır. İşçi əlavə et Maaş hesabla 0
+-- teskilat Ziyan
+Yeni 1 × 0 ₼ dəyər 1
+ziyan head: Maliyyə İxrac Yeni Gəlir Məsrəf Kassa Maya Ziyan Daha çox ▾ Dövr kilidi ÜMUMİ ZİYAN DƏYƏRİ — AĞAC İTKİSİ — QEYDLƏR — Ziyan MƏSRƏF DEYİL — maya dəyərinə və mənfəət hesabına girmir, ayrıca uçotdur (pul onsuz da alışda çıxıb — ikinci dəfə xərc yazılsa, ikiqat sayılar). Ağac itkiləri və sayım əskikləri 
+teskilat reqs: ["POST /v1/auth/refresh","POST /v1/auth/login","GET /v1/auth/me","GET /v1/farm-settings?farmId=f4","GET /v1/seasons?farmId=f4&page=1&limit=100","GET /v1/products?farmId=f4&limit=100","GET /v1/finance/maya/overview?farmId=f4","GET /v1/varieties?farmId=f4&page=1&limit=100","GET /v1/parcels?farmId=f4&page=1&limit=100","GET /v1/fin-categories?farmId=f4&page=1&limit=100","GET /v1/parties?farmId=f4&page=1&limit=100","GET /v1/employees?farmId=f4&page=1&limit=100","GET /v1/users/cash-persons?farmId=f4&direction=OUT&page=1&limit=100","GET /v1/users/cash-persons?farmId=f4&direction=IN&page=1&limit=100","GET /v1/fin-categories?farmId=f5&page=1&limit=100","GET /v1/parties?farmId=f5&page=1&limit=100","GET /v1/employees?farmId=f5&page=1&limit=100","GET /v1/users/cash-persons?farmId=f5&direction=OUT&page=1&limit=100","GET /v1/users/cash-persons?farmId=f5&direction=IN&page=1&limit=100","GET /v1/varieties?farmId=f5&page=1&limit=100","GET /v1/finance/shipments?farmId=f4&status=OPEN&limit=20","GET /v1/finance/lots?farmId=f4&page=1&limit=100","GET /v1/finance/storage-lots?farmId=f4","GET /v1/finance/summary?farmId=f4&kind=EXPENSE&year=2026","GET /v1/finance/salaries?farmId=f4&month=2026-12&page=1&limit=100","GET /v1/balances?farmId=f4&side=PAYABLE&page=1&limit=100","GET /v1/balances/employees?farmId=f4&page=1&limit=100","GET /v1/balances/wages/categories?farmId=f4","GET /v1/fin-categories?farmId=f4&type=EXPENSE&active=true&page=1&limit=100","GET /v1/finance/events?farmId=f4&kind=EXPENSE&group=PAYABLE&page=1&limit=100","GET /v1/finance/events?farmId=f4&kind=EXPENSE&group=REST&page=1&limit=100","GET /v1/finance/damage-journal?farmId=f4&page=1&limit=100","GET /v1/finance/damage-journal/summary?farmId=f4"]
+teskilat writes: ["POST /v1/auth/refresh ","POST /v1/auth/login {\"email\":\"teskilat@shoomla.az\",\"password\":\"demo1234\",\"rememberMe\":true}"]
+teskilat bad: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+teskilat console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+==== aqronom url http://localhost:5173/orchards
+-- aqronom Maya
+maya head: Bağlar & Torpaq Bağlar, kvartal siyahısı və sahələr Filtr İxrac Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin. TERMİNOLOGİYA Kvartal Seksiya Bağ 1 Kvartal 4 Ümumi sahə 11,1 ha Ümumi ağac 15
+forecast toggle 0 inputs 0 first disabled -
+-- aqronom Göndərmələr
+GS-002 row 0
+-- aqronom lots
+Yeni lot 0
+-- aqronom Məsrəf
+banner NONE Maaş hesabla 0
+-- aqronom Ziyan
+Yeni 0 × 0 ₼ dəyər 0
+ziyan head: Bağlar & Torpaq Bağlar, kvartal siyahısı və sahələr Filtr İxrac Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin. TERMİNOLOGİYA Kvartal Seksiya Bağ 1 Kvartal 4 Ümumi sahə 11,1 ha Ümumi ağac 15 446 Mülkiyyət / İcarə Mülkiyyət 48% · İcarə 52% K
+aqronom reqs: ["POST /v1/auth/refresh","POST /v1/auth/login","GET /v1/auth/me","GET /v1/farm-settings?farmId=f1","GET /v1/farms/f1","GET /v1/parcels?farmId=f1&page=1&limit=100","GET /v1/parcels/groups?farmId=f1","GET /v1/products?farmId=f1&limit=100","GET /v1/lakes?farmId=f1&page=1&limit=100"]
+aqronom writes: ["POST /v1/auth/refresh ","POST /v1/auth/login {\"email\":\"aqronom@shoomla.az\",\"password\":\"demo1234\",\"rememberMe\":true}"]
+aqronom bad: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+aqronom console: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

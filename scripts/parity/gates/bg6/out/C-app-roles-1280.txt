@@ -1,0 +1,39 @@
+(lock wait 263 s)
+Operator Maliyyə: Baxır: "clicked"
+Mühasib Maliyyə: Pul məbləğlərini görür: "false"
+operator-baxir-nomoney İxrac buttons on /finance: 1
+operator-baxir-nomoney main head: Maliyyə | İllik təkrarlanan işlətmə xərci + maya dəyəri | İxrac | Gəlir | Məsrəf | Kassa | Maya | Daha çox ▾ | Dövr kilidi | Ümumi məsrəf | 4 381,50 ₼ | 2026 il
+operator-baxir-nomoney options: ["ziyan","fw","anbar","cilame","tabel"]
+operator-baxir-nomoney initial: {"value":"ziyan","hint":"Ziyan jurnalı (filtrə tabe) — Quba Bağı (yuxarıda seçilmiş bağ) · 3 sətir. «İxrac et» faylı yükləyir."}
+operator-baxir-nomoney ziyan file: {"name":"agri-ziyan-2026-12-02.csv","head":"Tarix;Kateqoriya;Nə itib;Təsvir;Miqdar;Səbəb;Yazan;Mənbə","rows":3,"first":["22.07.2026;Ağac itkisi;Fuji — Alma bağı · 1-ci kvartal · cərgə 60–62;;150 ağac;Quruma;;ağac itkisi (D-11)","20.04.2026;Material;Parsinka (stolba);;35 ədəd;Yolda qırıldı;;anbardan"],"toasts":["✓","CSV yükləndi — Excel-də açılır","×"]}
+operator-baxir-nomoney direct fin farmId=f1: {"ok":false,"status":403,"code":"FORBIDDEN_SCOPE","message":"Not allowed on this farm"}
+operator-baxir-nomoney direct maya farmId=f1: {"ok":false,"status":403,"code":"FORBIDDEN_SCOPE","message":"Not allowed on this farm"}
+operator-baxir-nomoney direct mayaiz farmId=f1: {"ok":false,"status":403,"code":"FORBIDDEN_SCOPE","message":"Not allowed on this farm"}
+operator-baxir-nomoney direct audit farmId=f1: {"ok":false,"status":403,"code":"FORBIDDEN_SCOPE","message":"Not allowed on this farm"}
+operator-baxir-nomoney direct fin farmId=all: {"ok":false,"status":403,"code":"FORBIDDEN_SCOPE","message":"Not allowed on this farm"}
+operator-baxir-nomoney direct ziyan farmId=all: {"ok":true,"fileName":"agri-ziyan-2026-12-02.csv","head":"\"Tarix\";\"Kateqoriya\";\"Nə itib\";\"Təsvir\";\"Miqdar\";\"Səbəb\";\"Yazan\";\"Mənbə\"","rows":3,"bags":null}
+muhasib farms in switcher: Quba Bağı
+muhasib-nomoney-quba İxrac buttons on /finance: 1
+muhasib-nomoney-quba main head: Maliyyə | İllik təkrarlanan işlətmə xərci + maya dəyəri | İxrac | Yeni məsrəf | Gəlir | Məsrəf | Kassa | Maya | Daha çox ▾ | Dövr kilidi | Ümumi məsrəf | 4 381,
+muhasib-nomoney-quba options: ["ziyan","anbar","kvartal"]
+muhasib-nomoney-quba initial: {"value":"ziyan","hint":"Ziyan jurnalı (filtrə tabe) — Quba Bağı (yuxarıda seçilmiş bağ) · 3 sətir. «İxrac et» faylı yükləyir."}
+muhasib-nomoney-quba ziyan file: {"name":"agri-ziyan-2026-12-02.csv","head":"Tarix;Kateqoriya;Nə itib;Təsvir;Miqdar;Səbəb;Yazan;Mənbə","rows":3,"first":["22.07.2026;Ağac itkisi;Fuji — Alma bağı · 1-ci kvartal · cərgə 60–62;;150 ağac;Quruma;;ağac itkisi (D-11)","20.04.2026;Material;Parsinka (stolba);;35 ədəd;Yolda qırıldı;;anbardan"],"toasts":["✓","CSV yükləndi — Excel-də açılır","×"]}
+muhasib-nomoney-quba direct fin farmId=f1: {"ok":false,"status":403,"code":"FORBIDDEN_SCOPE","message":"Not allowed on this farm"}
+muhasib-nomoney-quba direct maya farmId=f1: {"ok":false,"status":403,"code":"FORBIDDEN_SCOPE","message":"Not allowed on this farm"}
+muhasib-nomoney-quba direct mayaiz farmId=f1: {"ok":false,"status":403,"code":"FORBIDDEN_SCOPE","message":"Not allowed on this farm"}
+muhasib-nomoney-quba direct audit farmId=f1: {"ok":false,"status":403,"code":"FORBIDDEN_SCOPE","message":"Not allowed on this farm"}
+muhasib-nomoney-quba direct fin farmId=all: {"ok":true,"fileName":"agri-maliyye-2026-12-02.csv","head":"\"Sənəd\";\"Növ\";\"Tarix\";\"Bağ\";\"Kateqoriya/Məhsul\";\"Tərəf\";\"Məbləğ (₼)\";\"Ödəniş\";\"Status\";\"Qeyd\"","rows":7,"bags":["Şamaxı Bağı"]}
+muhasib-nomoney-quba direct ziyan farmId=all: {"ok":true,"fileName":"agri-ziyan-2026-12-02.csv","head":"\"Tarix\";\"Kateqoriya\";\"Nə itib\";\"Təsvir\";\"Miqdar\";\"Səbəb\";\"Yazan\";\"Mənbə\"","rows":4,"bags":null}
+muhasib-all options: ["ziyan","anbar","kvartal"]
+baxis options: ["ziyan","fin","fw","maya","mayaiz","audit","anbar","cilame","kvartal","tabel"]
+E-11 baxis fin file: {"name":"agri-maliyye-2026-12-02.csv","saved":"C:/Users/user/AppData/Local/Temp/claude/df43b7be18aff3ee/da177271-5282-467e-b095-8a154007f6de/scratchpad/bg6/C/files/roles1280-baxis-agri-maliyye-2026-12-02.csv","bom":true,"allQuoted":true,"lfOnly":false,"trailingNewline":false,"rows":52,"head":"Sənəd;Növ;Tarix;Bağ;Kateqoriya/Məhsul;Tərəf;Məbləğ (₼);Ödəniş;Status;Qeyd","first":["MS-029;Məsrəf;25.10.2026;Quba Bağı;Əmək;Həmyəlidən gələnlər + Göylərdən · 5 nəfər;67,50;veriləcək;aktiv;Avto — Sİ-009 Budama (Alma bağı · 1-ci kvartal)"],"toasts":["✓","CSV yükləndi — Excel-də açılır","×"],"drawerOpen":false}
+aqronom İxrac on /finance: 1
+aqronom /finance main: Bağlar & Torpaq | Bağlar, kvartal siyahısı və sahələr | Filtr | İxrac | Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sa
+aqronom field-work options: ["fw","cilame","kvartal","tabel"]
+aqronom direct fin: {"ok":false,"status":403,"code":"FORBIDDEN_SCOPE","message":"Not allowed on this farm"}
+aqronom direct maya: {"ok":false,"status":403,"code":"FORBIDDEN_SCOPE","message":"Not allowed on this farm"}
+aqronom direct mayaiz: {"ok":false,"status":403,"code":"FORBIDDEN_SCOPE","message":"Not allowed on this farm"}
+aqronom direct audit: {"ok":false,"status":403,"code":"FORBIDDEN_SCOPE","message":"Not allowed on this farm"}
+B-12 yeni fin: {"hint":"Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa) — Test Bağı (yuxarıda seçilmiş bağ) · 0 sətir. «İxrac et» faylı yükləyir.","name":"agri-maliyye-2026-12-02.csv","rows":0,"head":"Sənəd;Növ;Tarix;Bağ;Kateqoriya/Məhsul;Tərəf;Məbləğ (₼);Ödəniş;Status;Qeyd","toasts":["✓","CSV yükləndi — Excel-də açılır","×"]}
+B-12 yeni maya: {"hint":"Maya dəyəri cədvəli — Test Bağı (yuxarıda seçilmiş bağ) · 0 sətir. «İxrac et» faylı yükləyir.","name":"agri-maya-deyeri-2026-12-02.csv","rows":0,"head":"Kvartal;Sort;Yığım;Hədəfli xərc;Ortaq pay;Cəmi;Maya","toasts":["✓","CSV yükləndi — Excel-də açılır","×","✓","CSV yükləndi — Excel-də açılır","×"]}
+B-12 yeni mayaiz: {"hint":"Maya izahatı (qeyd-qeyd) — Test Bağı (yuxarıda seçilmiş bağ) · 0 sətir. «İxrac et» faylı yükləyir.","name":"agri-maya-izahat-2026-12-02.csv","rows":0,"head":"Tarix;Sənəd;Kvartal;Sort;Tip;Təsvir;Tərəf;Verən/Ödəyən;Pay (₼);Qeydin cəmi","toasts":["✓","CSV yükləndi — Excel-də açılır","×"]}

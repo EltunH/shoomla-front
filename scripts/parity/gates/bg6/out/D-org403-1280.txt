@@ -1,0 +1,20 @@
+(lock wait 94 s)
+bos@shoomla.az farm: Test Bağı
+RELOAD (run void): http://localhost:5173/finance?tab=opex
+bos@shoomla.az 4xx after reload on opex: []
+bos@shoomla.az drawer: Yeni məsrəf | Kvartal bölgüsü maya dəyərinə gedir; «veriləcək» təchizatçı borcu yaradır | Bağ | Test Bağı | Tarix * | Kateqoriya * — Reyestrdən | × | Tərəf — «veriləcək»də məcburi | Xərcin əhatəsi | Ümumi bağ xərci | Kvartal üzrə bölgü | Kvartal üzrə yazılan xərc sort mayasına gedir; kommunal, aylıq işçi kimi ümumi xərclər bağ səviyyəsində qalır. | Məbləğ (₼) * | Ödəniş | Ödənildi | Veriləcək (borc) | Köhnə qeyd | Kassa — bağa bağlıdır | Test Bağı kassası · qalıq 0 ₼ | Tapşırıq verən * | Ödəyən * | Sistemə yazan: Orxan Vəliyev (profildən — iz). «Ödəyən» yalnız pul çıxanda; «veriləcək»də ödəyən sonra ÖD qəbzində yazılır. | Qeyd (istəyə görə) | Ləğv et | Məsrəfi qeyd et
+bos@shoomla.az drawer selects: ["_r_8_: 1 options"]
+bos@shoomla.az 4xx in drawer: []
+teskilat@shoomla.az farm: Sezon Bağı
+RELOAD (run void): http://localhost:5173/finance?tab=opex
+teskilat@shoomla.az 4xx after reload on opex: []
+teskilat@shoomla.az drawer: Yeni məsrəf | Kvartal bölgüsü maya dəyərinə gedir; «veriləcək» təchizatçı borcu yaradır | Bağ | Sezon Bağı | Böyük Bağ | Tarix * | Kateqoriya * — Reyestrdən | × | Tərəf — «veriləcək»də məcburi | Xərcin əhatəsi | Ümumi bağ xərci | Kvartal üzrə bölgü | Kvartal üzrə yazılan xərc sort mayasına gedir; kommunal, aylıq işçi kimi ümumi xərclər bağ səviyyəsində qalır. | Məbləğ (₼) * | Ödəniş | Ödənildi | Veriləcək (borc) | Köhnə qeyd | Kassa — bağa bağlıdır | Sezon Bağı kassası · qalıq 0 ₼ | Tapşırıq verən * | Ödəyən * | Sistemə yazan: Fidan Abbasova (profildən — iz). «Ödəyən» yalnız pul çıxanda; «veriləcək»də ödəyən sonra ÖD qəbzində yazılır. | Qeyd (istəyə görə) | Ləğv et | Məsrəfi qeyd et
+teskilat@shoomla.az drawer selects: ["_r_8_: 2 options"]
+teskilat@shoomla.az 4xx in drawer: []
+sahib@shoomla.az farm: Quba Bağı
+RELOAD (run void): http://localhost:5173/finance?tab=opex
+sahib@shoomla.az 4xx after reload on opex: []
+sahib@shoomla.az drawer: Yeni məsrəf | Kvartal bölgüsü maya dəyərinə gedir; «veriləcək» təchizatçı borcu yaradır | Bağ | Quba Bağı | Şamaxı Bağı | Tarix * | Kateqoriya * — Reyestrdən | × | Tərəf — «veriləcək»də məcburi | Xərcin əhatəsi | Ümumi bağ xərci | Kvartal üzrə bölgü | Kvartal üzrə yazılan xərc sort mayasına gedir; kommunal, aylıq işçi kimi ümumi xərclər bağ səviyyəsində qalır. | Məbləğ (₼) * | Lota bağla — saxlama lotunun mayasına (istəyə bağlı; göndərmə bağlantısı ilə birgə OLMAZ) | + lota bağla… | LT-002 · 05.10.2026 · Alma · Quba Bağı — öz | LT-001 · 20.07.2026 · Alma · Quba Soyuducu MMC — kənar | Ödəniş | Ödənildi | Veriləcək (borc) | Köhnə qeyd | Kassa — bağa bağlıdır | Quba Bağı kassası · qalıq 13 440 
+sahib@shoomla.az drawer selects: ["_r_8_: 2 options","_r_k_: 3 options","_r_l_: 3 options"]
+sahib@shoomla.az 4xx in drawer: []
+script seconds: 117

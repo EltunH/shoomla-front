@@ -1,0 +1,23 @@
+(lock wait 187 s)
+== width 1280 ==
+-- J3-5 state select
+state options: [["2026","2026"],["2025","2025"],["all","Bütün illər"]]
+state 2026 rows: 20
+state 2025 rows: 20
+state all rows: 20
+J3-5 state select FAILED: TimeoutError: locator.selectOption: Timeout 30000ms exceeded.
+-- J3-7 category select, J3-8 dates
+category options: [["","Status — hamısı"],["OWED","veriləcək"],["PARTIAL","qismən"],["PAID","ödənilib"],["VOID","ləğv"],["RETRO","köhnə qeyd"]]
+from label count: 1
+category / dates calls: ["GET /v1/finance/events ?farmId=f1&kind=EXPENSE&group=PAYABLE&state=OWED&page=1&limit=100","GET /v1/finance/events ?farmId=f1&kind=EXPENSE&group=REST&state=OWED&page=1&limit=100","GET /v1/finance/events ?farmId=f1&kind=EXPENSE&group=PAYABLE&page=1&limit=100","GET /v1/finance/events ?farmId=f1&kind=EXPENSE&group=REST&page=1&limit=100","GET /v1/finance/events ?farmId=f1&kind=EXPENSE&group=PAYABLE&from=2026-09-01&page=1&limit=100","GET /v1/finance/events ?farmId=f1&kind=EXPENSE&group=REST&from=2026-09-01&page=1&limit=100"]
+filters /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+filters console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+-- J3-17 nisyə detail from Alacaq
+item: GS-002 · 25.09.2026
+gecikib 12 gün
+Alma — Golden · GS-002 · 2 t
+1 300 ₼
+nisyə detail: GS-002 · açıq nisyə Nisyə satış — qeyd-qeyd izlənir, «Ödəniş al» məhz bu qeydi bağlayır 1 300 ₼ qalıq Müştəri Aaf Meyvə MMC Bağ / kassa Quba Bağı kassası Satış tarixi 25.09.2026 Məhsul Alma — Golden — 2 t × 0,75 ₼/kq Ümumi məbləğ 1 500 ₼ Beh (satış anında) 200 ₼ — ÖD-001 QALIQ — ödənilməli 1 300 ₼ Gözlənilən ödəniş 20.11.2026 — gecikib 12 gün Yaradan Elçin Şəfa · 24.09.2026 12:00 BU QEYDİN ÖDƏNİŞ 
+nisye calls: ["GET /v1/balances/nisye ?farmId=f1&page=1&limit=100","GET /v1/balances/today ?farmId=f1","GET /v1/balances/summary ?farmId=f1","GET /v1/balances/employees ?farmId=f1&page=1&limit=100","GET /v1/balances/wages/categories ?farmId=f1","GET /v1/balances/pty-c-02 ?farmId=f1","GET /v1/finance/events/ev-gs-002 ?farmId=f1"]
+nisye /v1>=400: []
+nisye console errors: []

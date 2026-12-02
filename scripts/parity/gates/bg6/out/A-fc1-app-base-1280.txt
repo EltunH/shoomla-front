@@ -1,0 +1,22 @@
+(lock wait 396 s)
+B-1 dialog: 200,150 880x599
+B-1 box at open: {"box":"812x102","boxCss":"rgb(248, 250, 252) | border 1px rgb(241, 245, 249) | r 10px | pad 11px 13px | mt 12px","title":"11px/700 rgb(148, 163, 184) ls 0.33px mb 7px","input":"136x35 12.5px border rgb(226, 232, 240) r 9px pad 8px 10px bg rgb(255, 255, 255) color rgb(15, 23, 42) value=2026-09-15 disabled=false","button":null,"gap":null,"red":null,"hint":"10.5px rgb(148, 163, 184) mt 7px lh 15.75px «Məbləğ, tərəf və kateqoriya dəyişmir — səhv qeyd üçün «Ləğv et» + yenidən yarat (ödəniş-FIFO zənciri pozulmasın).»"}
+B-1 date line: ["15.09.2026 · Elçin Şəfa"]
+overflow: 0
+B-22 focus + Tab button: null
+B-2 same date 2026-09-15: {"input":"136x35 12.5px border rgb(226, 232, 240) r 9px pad 8px 10px bg rgb(255, 255, 255) color rgb(15, 23, 42) value=2026-09-15 disabled=false","button":null,"gap":null,"red":null}
+B-3 empty: {"input":"136x35 12.5px border rgb(226, 232, 240) r 9px pad 8px 10px bg rgb(255, 255, 255) color rgb(15, 23, 42) value= disabled=false","button":null,"gap":null,"red":null}
+B-4 later 2026-09-20: {"input":"136x35 12.5px border rgb(226, 232, 240) r 9px pad 8px 10px bg rgb(255, 255, 255) color rgb(15, 23, 42) value=2026-09-20 disabled=false","button":"97x33 12.5px/700 pad 9px 14px r 9px bg rgb(22, 163, 74) color rgb(255, 255, 255) cursor pointer disabled=false busy=null svg=0","gap":9,"red":null}
+B-6 earlier 2026-09-01: {"input":"136x35 12.5px border rgb(226, 232, 240) r 9px pad 8px 10px bg rgb(255, 255, 255) color rgb(15, 23, 42) value=2026-09-01 disabled=false","button":"97x33 12.5px/700 pad 9px 14px r 9px bg rgb(22, 163, 74) color rgb(255, 255, 255) cursor pointer disabled=false busy=null svg=0","gap":9,"red":null}
+B-7 2099-01-01: {"input":"136x35 12.5px border rgb(226, 232, 240) r 9px pad 8px 10px bg rgb(255, 255, 255) color rgb(15, 23, 42) value=2099-01-01 disabled=false","button":"97x33 12.5px/700 pad 9px 14px r 9px bg rgb(22, 163, 74) color rgb(255, 255, 255) cursor pointer disabled=false busy=null svg=0","gap":9,"red":null}
+invalid 2026-02-30 FAILED: Error: locator.fill: Error: Malformed value
+B-15 dialogs after outside click: 0
+B-16 reopen: 136x35 12.5px border rgb(226, 232, 240) r 9px pad 8px 10px bg rgb(255, 255, 255) color rgb(15, 23, 42) value=2026-09-15 disabled=false
+B-15 dialogs after Escape: 0
+B-17 MS-006: {"box":null,"noEdit":{"text":"Bu qeyd redaktə olunmur: avto-yaranan (iş haqqı · yanacaq · tara), ləğv edilmiş və demo qeydlər mənbədən idarə olunur.","font":"10.5px","color":"rgb(148, 163, 184)","mt":"12px"}}
+B-17 MS-006 state: ["Status","ləğv edilib","Bu qeyd redaktə olunmur: avto-yaranan (iş haqqı · yanacaq · tara), ləğv edilmiş və demo qeydlər mənbədən idarə olunur."]
+purchase rows: 5
+B-17 purchase title: MA-002 · Material alışı
+B-17 purchase: {"box":null,"noEdit":{"text":"Bu qeyd redaktə olunmur: avto-yaranan (iş haqqı · yanacaq · tara), ləğv edilmiş və demo qeydlər mənbədən idarə olunur.","font":"10.5px","color":"rgb(148, 163, 184)","mt":"12px"}}
+app /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+app console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

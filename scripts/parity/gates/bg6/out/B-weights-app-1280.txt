@@ -1,0 +1,32 @@
+(lock wait 227 s)
+form title: ["Yeni saxlama lotu","satışsız göndəriş — hər göndəriş AYRICA lotdur, mal qarışmır (R-40)"]
+W-8 «0»: {"sum":null,"free":"sərbəst: 1 000 kq"}
+W-8 «2,5»: {"sum":"Cəmi: 2,5 kq","free":"sərbəst: 1 000 kq"}
+W-8 «999»: {"sum":"Cəmi: 999 kq","free":"sərbəst: 1 000 kq"}
+W-8 «999,99»: {"sum":"Cəmi: 999,99 kq","free":"sərbəst: 1 000 kq"}
+W-8 «999,994»: {"sum":"Cəmi: 999,99 kq","free":"sərbəst: 1 000 kq"}
+W-8 «999,995»: {"sum":"Cəmi: 1 000 kq","free":"sərbəst: 1 000 kq"}
+W-8 «1000»: {"sum":"Cəmi: 1 t","free":"sərbəst: 1 000 kq"}
+W-8 «1000,004»: {"sum":"Cəmi: 1 t","free":"sərbəst: 1 000 kq — yazdığın 1 000 kq SƏRBƏST QALIQDAN ÇOXDUR (yığılıb − satılıb − digər açıq lotlar). Qeydə mane olmur — yığım faktını yoxla."}
+W-8 «1234,567»: {"sum":"Cəmi: 1,23 t","free":"sərbəst: 1 000 kq — yazdığın 1 235 kq SƏRBƏST QALIQDAN ÇOXDUR (yığılıb − satılıb − digər açıq lotlar). Qeydə mane olmur — yığım faktını yoxla."}
+W-8 «999999»: {"sum":"Cəmi: 1 000 t","free":"sərbəst: 1 000 kq — yazdığın 999 999 kq SƏRBƏST QALIQDAN ÇOXDUR (yığılıb − satılıb − digər açıq lotlar). Qeydə mane olmur — yığım faktını yoxla."}
+W-8 overflow: 0
+W-8 buttons: ["Öz yığımı","Alış (ticarət malı)","×","Sort sətri","Öz yerimizdə","Kənar tərəfdə","İmtina","Lotu yarat"]
+W-8 save toasts: ["✓ LT-003 yaradıldı ×"]
+W-8 dialog still open: ["CƏM MAYA","1 maddə","328 ₼","0,3280","QALIQ","satılıb 0 kq / 999,99 kq","999,99 kq","CANLI hesabdır — istehsal mayası sort-mayadan, xərclər bağlandıqca kart yenilənir (möhür yox). Lot xərci sort-mayaya GİRMİR (R-41 — ikiqat sayılmır). Satış lotdan götürəndə maya satışın partiya kartına keçir.","Yekunlaşdır","Bağla"]
+W-1 Fuji lot rows: ["LT-003 02.12.2026 Alma — Fuji Quba Bağı — öz 999,99 kq 999,99 kq 328 ₼ 0,3280 0 gün açıq"]
+form /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+form console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+form writes: ["POST /v1/finance/storage-lots {\"clientUuid\":\"4468d004-303a-4bde-8f6b-22272eabce0d\",\"farmId\":\"f1\",\"businessDate\":\"2026-12-02\",\"productId\":\"prd-f1-alma\",\"lines\":[{\"varietyId\":\"var-f1-fuji\",\"quantityGram\":999990}],\"location\":{\"kind\":\"OWN\"},\"warnDays\":90}"]
+W-1/2 LT-002: ["LT-002","05.10.2026","Alma — Golden","Quba Bağı — öz","1,5 t","1,5 t","426,75 ₼","0,2845","58 gün","açıq"]
+W-1/2 LT-001: ["LT-001","20.07.2026","Alma — Golden","Quba Soyuducu MMC — kənar","300 kq","300 kq","85,35 ₼","0,2845","135 gün","açıq"]
+W-1 overflow: 0
+W-3..6 card lines: ["SORT-SORT QALIQ — satış lotdan götürdükcə azalır","QALIQ","1 500 kq","0 kq","1 500 kq","1 500 kq × 0,2845 ₼/kq — canlı sort-maya","QALIQ","satılıb 0 kq / 1,5 t","1,5 t"]
+W-3 card overflow: 0
+W-10 GS-002: ["GS-002 · 25.09.2026 68 gündür açıqdır · hədd 30","Aaf Meyvə MMC","Alma — Golden","2 t","1 500 ₼","769 ₼","+731 ₼ marja 48,7%"]
+W-10 GS-001: ["GS-001 · 20.09.2026 73 gündür açıqdır · hədd 30","Bakı Marketləri ASC","Alma — Golden","1,2 t","960 ₼","461,40 ₼","+498,60 ₼ marja 51,9%"]
+W-10 GS-004: ["GS-004 · 10.08.2026 114 gündür açıqdır · hədd 30","—","Armud","300 kq","210 ₼","—","— maya natamam"]
+W-10 overflow: 0
+W-11 GS-002 card: ["QALIQ","2 000 kq × 0,2845 ₼/kq — canlı sort-maya","CƏM MAYA","2 000 kq × 0,75 ₼/kq","NET MƏNFƏƏT","marja 48,7%"]
+screens /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+screens console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

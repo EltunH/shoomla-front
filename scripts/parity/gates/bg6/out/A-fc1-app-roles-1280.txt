@@ -1,0 +1,35 @@
+(lock wait 488 s)
+sahib url: http://localhost:5173/finance?tab=opex
+sahib first row: MS-002 — ətraflı bax
+sahib MS-002: {"box":"812x102","input":"value=2026-09-15 disabled=false"}
+B-18 MS-021: {"title":"MS-021 · Əmək","dialog":"200,102 880x696","box":"812x102","input":"value=2026-10-01 disabled=false"}
+B-18 salary row: none found by «maaş»
+B-18 GS-001: {"title":"GS-001 · Alma — Golden","box":"812x102","input":"value=2026-09-20 disabled=false"}
+B-21 sahib «Bütün bağlar» MS-002: {"box":null,"noEdit":null}
+sahib /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+sahib console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+muhasib url: http://localhost:5173/finance?tab=opex
+muhasib first row: MS-002 — ətraflı bax
+muhasib MS-002: {"box":"812x102","input":"value=2026-09-15 disabled=false"}
+B-19 muhasib toasts: ["✓ Tarix yeniləndi: 12.09.2026 ×"]
+B-19 muhasib date line: ["12.09.2026 · Elçin Şəfa"]
+muhasib /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+muhasib console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+baxis url: http://localhost:5173/finance?tab=opex
+baxis first row: MS-029 — ətraflı bax
+baxis MS-002: {"box":null,"noEdit":null}
+baxis /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+baxis console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+menecer url: http://localhost:5173/finance?tab=opex
+menecer first row: MS-029 — ətraflı bax
+menecer MS-002: {"box":null,"noEdit":null}
+menecer /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+menecer console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+operator url: http://localhost:5173/field-work
+operator FAILED: TimeoutError: locator.innerText: Timeout 30000ms exceeded.
+operator /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+operator console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+aqronom url: http://localhost:5173/orchards
+aqronom main: Bağlar & Torpaq | Bağlar, kvartal siyahısı və sahələr | Filtr | İxrac | Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin. | TERMİNOLOGİYA | Kv
+aqronom /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+aqronom console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

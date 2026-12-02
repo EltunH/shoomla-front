@@ -1,0 +1,47 @@
+(lock wait 92 s)
+E-1 Gəlir initial: {"value":"fin","hint":"Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa) — Quba Bağı (yuxarıda seçilmiş bağ) · 45 sətir. «İxrac et» faylı yükləyir."}
+E-1 Məsrəf initial: {"value":"fin","hint":"Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa) — Quba Bağı (yuxarıda seçilmiş bağ) · 45 sətir. «İxrac et» faylı yükləyir."}
+E-1 Kassa initial: {"value":"fin","hint":"Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa) — Quba Bağı (yuxarıda seçilmiş bağ) · 45 sətir. «İxrac et» faylı yükləyir."}
+E-1 Maya initial: {"value":"maya","hint":"Maya dəyəri cədvəli — Quba Bağı (yuxarıda seçilmiş bağ) · 4 sətir. «İxrac et» faylı yükləyir."}
+E-1 Sərmayə initial: {"value":"fin","hint":"Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa) — Quba Bağı (yuxarıda seçilmiş bağ) · 45 sətir. «İxrac et» faylı yükləyir."}
+E-1 Göndərmələr initial: {"value":"fin","hint":"Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa) — Quba Bağı (yuxarıda seçilmiş bağ) · 45 sətir. «İxrac et» faylı yükləyir."}
+E-1 Saxlama lotları initial: {"value":"fin","hint":"Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa) — Quba Bağı (yuxarıda seçilmiş bağ) · 45 sətir. «İxrac et» faylı yükləyir."}
+E-1 Ziyan initial: {"value":"ziyan","hint":"Ziyan jurnalı (filtrə tabe) — Quba Bağı (yuxarıda seçilmiş bağ) · 3 sətir. «İxrac et» faylı yükləyir."}
+E-3 options: ["ziyan","fin","fw","maya","mayaiz","audit","anbar","cilame","kvartal","tabel"]
+E-2 drawer box: 720,0 560x900
+E-2 drawer text: Hesabat ixracı | Sistem mövcud datadan hesabatı özü çıxarır | Hesabat tipi | Ziyan jurnalı (filtrə tabe) | Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa) | Sahə işləri jurnalı | Maya dəyəri cədvəli | Maya izahatı (qeyd-qeyd) | Audit jurnalı | Anbar balansı (materiallar + istinad bayrağı) | Çiləmə jurnalı (dərman/gübrə işləri — sertifikasiya) | Kvartal siyahısı (sahə, ağac, sort, torpaq sahibi, icarə) | Davamiyyət tabeli (seçilmiş ay) | Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa) — Quba Bağı (yuxarıda seçilmiş bağ) · 45 sətir. «İxrac et» faylı yükləyir. | Fayl CSV UTF-8 (BOM) formatındadır — Excel birbaşa açır. Native .xlsx generasiyası backend mərhələsindədir. | Ləğv et | İxrac et
+E-2 overflow: 0
+E-2 hint style: 12px / rgb(71, 85, 105) / rgb(248, 250, 252) / rgb(226, 232, 240) / 10px / 10px 13px / 18.6px
+B-15 Escape keeps it: true
+B-15 outside click keeps it: false
+E-2 Tab order from the select: ["Ləğv et","İxrac et","Bağla","Ziyan jurnalı (filtrə tabe)\nMa"]
+E-16 hint maya: {"hint":"Maya dəyəri cədvəli — Quba Bağı (yuxarıda seçilmiş bağ) · 4 sətir. «İxrac et» faylı yükləyir.","disabled":false}
+E-16 hint mayaiz: {"hint":"Maya izahatı (qeyd-qeyd) — Quba Bağı (yuxarıda seçilmiş bağ) · 36 sətir. «İxrac et» faylı yükləyir.","disabled":false}
+E-16 hint audit: {"hint":"Bu hesabat tipi hələ qurulmayıb — backend ixracı gözlənilir (AN-174).","disabled":true}
+E-16 hint ziyan: {"hint":"Ziyan jurnalı (filtrə tabe) — Quba Bağı (yuxarıda seçilmiş bağ) · 3 sətir. «İxrac et» faylı yükləyir.","disabled":false}
+E-16 hint fin: {"hint":"Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa) — Quba Bağı (yuxarıda seçilmiş bağ) · 45 sətir. «İxrac et» faylı yükləyir.","disabled":false}
+E-16 hint maya: {"hint":"Maya dəyəri cədvəli — Quba Bağı (yuxarıda seçilmiş bağ) · 4 sətir. «İxrac et» faylı yükləyir.","disabled":false}
+E-16 hint fin: {"hint":"Maliyyə qeydləri (Gəlir/Məsrəf/Sərmayə/Kassa) — Quba Bağı (yuxarıda seçilmiş bağ) · 45 sətir. «İxrac et» faylı yükləyir.","disabled":false}
+E-9 fin file: {"name":"agri-maliyye-2026-12-02.csv","saved":"C:/Users/user/AppData/Local/Temp/claude/df43b7be18aff3ee/da177271-5282-467e-b095-8a154007f6de/scratchpad/bg6/C/files/app1280-agri-maliyye-2026-12-02.csv","bom":true,"allQuoted":true,"lfOnly":false,"trailingNewline":false,"rows":45,"head":"Sənəd;Növ;Tarix;Bağ;Kateqoriya/Məhsul;Tərəf;Məbləğ (₼);Ödəniş;Status;Qeyd","first":["MS-029;Məsrəf;25.10.2026;Quba Bağı;Əmək;Həmyəlidən gələnlər + Göylərdən · 5 nəfər;67,50;veriləcək;aktiv;Avto — Sİ-009 Budama (Alma bağı · 1-ci kvartal)","MS-030;Məsrəf;25.10.2026;Quba Bağı;Əmək;Həmyəlidən gələnlər + Göylərdən · 5 nəfər;67,50;veriləcək;aktiv;Avto — Sİ-010 Budama (Alma bağı · 3-cü kvartal)"],"toasts":["✓","CSV yükləndi — Excel-də açılır","×"],"drawerOpen":false}
+E-9 fin hint count = file rows: true
+E-6 fin Növ: ["Məsrəf","Anbar alışı · Məsrəf","Gəlir","Ödəniş — verilən","Ödəniş — alınan","Sərmayə","Kassa","Anbar alışı · Sərmayə"]
+E-6 fin Ödəniş: ["veriləcək","ödənildi","ödənilib","—","qismən (qalıq 250)","nisyə","köhnə qeyd"]
+E-6 fin Status: ["aktiv","ləğv"]
+E-6 fin Bağ: ["Quba Bağı"]
+E-6 fin amounts sample: ["67,50","67,50","80","70","200","52","50","50","50","24","450","5"]
+E-6 fin amounts with a dot / space / non-number: []
+B-16 fin cells starting with an apostrophe: []
+E-5 fin newest first: true
+E-5 fin date range: ["2025-08-15","2026-10-25"]
+E-6 fin purchase / payment rows: ["MA-006;Anbar alışı · Məsrəf;12.10.2026;Quba Bağı;Karbamid;;24;ödənildi;ləğv;20 kq × 1,20 ₼","ÖD-004;Ödəniş — verilən;07.10.2026;Quba Bağı;ümumi (köhnədən yeniyə);AgroKimya MMC;5;—;ləğv;","ÖD-003;Ödəniş — verilən;06.10.2026;Quba Bağı;qeyd MA-002;AgroKimya MMC;10;—;aktiv;Beh — alış avansı","MA-002;Anbar alışı · Məsrəf;05.10.2026;Quba Bağı;Topaz 100 EC;AgroKimya MMC;260;qismən (qalıq 250);aktiv;5 L × 52 ₼","ÖD-002;Ödəniş — alınan;02.10.2026;Quba Bağı;ümumi (köhnədən yeniyə);Bakı Marketləri ASC;300;—;aktiv;","ÖD-001;Ödəniş — alınan;26.09.2026;Quba Bağı;qeyd GS-002;Aaf Meyvə MMC;200;—;aktiv;Beh — satış avansı"]
+E-6 fin void rows: ["MS-061;Məsrəf;18.10.2026","MA-006;Anbar alışı · Məsrəf;12.10.2026","ÖD-004;Ödəniş — verilən;07.10.2026","GS-005;Gəlir;02.10.2026","MS-006;Məsrəf;15.09.2026","KS-007;Kassa;01.08.2026"]
+E-9 maya file: {"name":"agri-maya-deyeri-2026-12-02.csv","saved":"C:/Users/user/AppData/Local/Temp/claude/df43b7be18aff3ee/da177271-5282-467e-b095-8a154007f6de/scratchpad/bg6/C/files/app1280-agri-maya-deyeri-2026-12-02.csv","bom":true,"allQuoted":true,"lfOnly":false,"trailingNewline":false,"rows":4,"head":"Kvartal;Sort;Yığım;Hədəfli xərc;Ortaq pay;Cəmi;Maya","first":["Alma bağı · Kvartal 1;Golden;3 000 kq;0 ₼;984 ₼;896 ₼ · −88 ₼ növbəti sezona;0,2986 ₼/kq","Alma bağı · Kvartal 1;Fuji;1 000 kq;0 ₼;328 ₼;328 ₼;0,3280 ₼/kq"],"toasts":["✓","CSV yükləndi — Excel-də açılır","×","✓","CSV yükləndi — Excel-də açılır","×"],"drawerOpen":false}
+E-9 maya hint count = file rows: true
+E-7/8 maya rows 1..5: ["Alma bağı · Kvartal 1;Golden;3 000 kq;0 ₼;984 ₼;896 ₼ · −88 ₼ növbəti sezona;0,2986 ₼/kq","Alma bağı · Kvartal 1;Fuji;1 000 kq;0 ₼;328 ₼;328 ₼;0,3280 ₼/kq","Alma bağı · Kvartal 3;Golden;2 000 kq;0 ₼;664 ₼;527 ₼ · −138 ₼ növbəti sezona;0,2633 ₼/kq","Şaftalı bağı · Kvartal 1;Redhaven;4 000 kq;0 ₼;600 ₼;175 ₼ · −425 ₼ növbəti sezona;0,0437 ₼/kq"]
+E-9 mayaiz file: {"name":"agri-maya-izahat-2026-12-02.csv","saved":"C:/Users/user/AppData/Local/Temp/claude/df43b7be18aff3ee/da177271-5282-467e-b095-8a154007f6de/scratchpad/bg6/C/files/app1280-agri-maya-izahat-2026-12-02.csv","bom":true,"allQuoted":true,"lfOnly":false,"trailingNewline":false,"rows":36,"head":"Tarix;Sənəd;Kvartal;Sort;Tip;Təsvir;Tərəf;Verən/Ödəyən;Pay (₼);Qeydin cəmi","first":["25.10.2026;MS-030;Alma bağı · Kvartal 3;Golden;ortaq — çəki payı;Əmək (avto — iş haqqı);Həmyəlidən gələnlər + Göylərdən · 5 nəfər;verən: Elşən Quliyev;67,5;67,50 ₼","25.10.2026;MS-029;Alma bağı · Kvartal 1;Golden;ortaq — çəki payı 75%;Əmək (avto — iş haqqı);Həmyəlidən gələnlər + Göylərdən · 5 nəfər;verən: Elşən Quliyev;50,63;67,50 ₼"],"toasts":["✓","CSV yükləndi — Excel-də açılır","×"],"drawerOpen":false}
+E-9 mayaiz hint count = file rows: true
+E-7/8 mayaiz rows 1..5: ["25.10.2026;MS-030;Alma bağı · Kvartal 3;Golden;ortaq — çəki payı;Əmək (avto — iş haqqı);Həmyəlidən gələnlər + Göylərdən · 5 nəfər;verən: Elşən Quliyev;67,5;67,50 ₼","25.10.2026;MS-029;Alma bağı · Kvartal 1;Golden;ortaq — çəki payı 75%;Əmək (avto — iş haqqı);Həmyəlidən gələnlər + Göylərdən · 5 nəfər;verən: Elşən Quliyev;50,63;67,50 ₼","25.10.2026;MS-029;Alma bağı · Kvartal 1;Fuji;ortaq — çəki payı 25%;Əmək (avto — iş haqqı);Həmyəlidən gələnlər + Göylərdən · 5 nəfər;verən: Elşən Quliyev;16,87;67,50 ₼","23.10.2026;MS-047;Alma bağı · Kvartal 3;Golden;ortaq — çəki payı;Əmək (avto — iş haqqı);Həmyəlidən gələnlər 4 nəfər;verən: Elşən Quliyev;80;80 ₼","21.10.2026;MS-039;Alma bağı · Kvartal 3;Golden;ortaq — çəki payı;Əmək (avto — iş haqqı);Alətli işçi 2 nəfər;verən: Elşən Quliyev;70;70 ₼"]
+E-8 mayaiz Pay sample: ["67,5","50,63","16,87","80","70","39","13","150","50","37,5","12,5","50","50","50"]
+E-8 mayaiz Tip: ["ortaq — çəki payı","ortaq — çəki payı 75%","ortaq — çəki payı 25%","ümumi bağ — çəki payı 26,2%","ümumi bağ — çəki payı 8,7%","ümumi bağ — çəki payı 16,5%","ümumi bağ — çəki payı 12,9%"]
+app /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+app console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

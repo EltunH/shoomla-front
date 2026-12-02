@@ -1,0 +1,61 @@
+(lock wait 466 s)
+== width 1280 ==
+-- J4-1 / J4-6 / J4-20 expense edge set
+amount «» save / errors: [true,["*","*","*","*","*"]]
+amount «0» save / errors: [true,["*","*","*","*","*"]]
+amount «abc» save / errors: [true,["*","*","*","*","*"]]
+amount «1,234» save / errors: [true,["*","*","*","*","*"]]
+amount «0,5» save / errors: [false,["*","*","*","*","*"]]
+drawer text (preview 404): Yeni məsrəf Kvartal bölgüsü maya dəyərinə gedir; «veriləcək» təchizatçı borcu yaradır Bağ Quba Bağı Şamaxı Bağı Tarix * Kateqoriya * — Reyestrdən × Tərəf — «veriləcək»də məcburi Xərcin əhatəsi Ümumi bağ xərci Kvartal üzrə bölgü Kvartal üzrə yazılan xərc sort mayasına gedir; kommunal, aylıq işçi kimi ümumi xərclər bağ səviyyəsində qalır. Məbləğ (₼) * Lota bağla — saxlama lotunun mayasına (istəyə bağlı; göndərmə bağlantısı ilə birgə OLMAZ) + lota bağla… LT-002 · 05.10.2026 · Alma · Quba Bağı — öz LT-001 · 20.07.2026 · Alma · Quba Soyuducu MMC — kənar Ödəniş Ödənildi Veriləcək (borc) Köhnə qeyd Kassa — bağa bağlıdır Quba Bağı kassası · qalıq — Tapşırıq verən * × Ödəyən * × Sistemə yazan: Elçin Şəfa (profildən — iz). «Ödəyən» yalnız pul çıxanda; «veriləcək»də ödəyən sonra ÖD qəbzində yazılır. Texnika — yanacaq/təmir xərcini texnikaya bağla (istəyə bağlı) — texnikaya bağlı deyil Belarus MTZ-8
+500 toasts / open / save: [["!","Xəta baş verdi. Yenidən cəhd edin.","×"],1,{"disabled":false,"busy":null,"spin":false,"text":"Məsrəfi qeyd et"}]
+422 R-07f errors / open: [["*","*","*","*","*","*","Tarix bağlı sezona düşür — Qeyd sahəsində səbəb yazın."],1]
+J4-1 / J4-6 / J4-20 expense edge set FAILED: TimeoutError: locator.dblclick: Timeout 30000ms exceeded.
+-- J4-2 / J4-3 split rows, preview 404
+rows «15-1» error: true
+rows «a» error: true
+rows «0-3» error: true
+rows «1-15, 20» error: false
+CƏMİ (preview 404): CƏMİ —
+save: {"disabled":false,"busy":null,"spin":false,"text":"Məsrəfi qeyd et"}
+toasts: ["✓","MS-062 — məsrəf qeyd olundu","×"]
+split calls: ["POST /v1/finance/events {\"kind\":\"EXPENSE\",\"farmId\":\"f1\",\"businessDate\":\"2026-12-02\",\"categoryId\":\"fc-f1-operations\",\"payment\":\"PAID\",\"clientUuid\":\"30cbcba2-561c-4ced-a260-980741063d7d\",\"lines\":[{\"parcelId\":\"f1k2\",\"amount\":3000,\"rowRanges\":[{\"fromRow\":1,\"toRow\":15},{\"fromRow\":20,\"toRow\":20}]},{\"parcelId\":\"f1k3\",\"amount\":2000}],\"assignedById\":\"emp-f1-1\",\"paidById\":\"emp-f1-2\"}"]
+split /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED","404 POST /v1/finance/events/preview NOT_FOUND","404 POST /v1/finance/events/preview NOT_FOUND","404 POST /v1/finance/events/preview NOT_FOUND","404 POST /v1/finance/events/preview NOT_FOUND","500 POST /v1/finance/events INTERNAL","422 POST /v1/finance/events VALIDATION R-07f","404 POST /v1/finance/events/preview NOT_FOUND","404 POST /v1/finance/events/preview NOT_FOUND","404 POST /v1/finance/events/preview NOT_FOUND","404 POST /v1/finance/events/preview NOT_FOUND","404 POST /v1/finance/events/preview NOT_FOUND","404 POST /v1/finance/events/preview NOT_FOUND","404 POST /v1/finance/events/preview NOT_FOUND","404 POST /v1/finance/events/preview NOT_FOUND"]
+split console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 500 (Internal Server Error)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)"]
+-- J4-7 / J4-15 local cash sale, preview 404, note 250 (Q572)
+note 250: length / save / errors: [250,false,["*","*","*","*","*","*"]]
+amount line: Məbləğ —
+toasts / open: [["!","Xəta baş verdi. Yenidən cəhd edin.","×"],1]
+local sale calls: ["POST /v1/finance/sales {\"clientUuid\":\"f672b2de-2a2b-42dc-b40b-f47222b838e3\",\"farmId\":\"f1\",\"businessDate\":\"2026-12-02\",\"payment\":\"PAID\",\"partyId\":\"pty-c-01\",\"varietyId\":\"var-f1-fuji\",\"quantityGram\":10000,\"price\":200,\"saleType\":\"LOCAL\",\"receivedById\":\"emp-f1-1\",\"note\":\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\",\"shipReminderDays\":30}"]
+local sale /v1>=400: ["404 POST /v1/finance/sales/preview NOT_FOUND","404 POST /v1/finance/sales/preview NOT_FOUND","404 POST /v1/finance/sales/preview NOT_FOUND","422 POST /v1/finance/sales VALIDATION"]
+local sale console errors: ["Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
+-- J4-9 / J4-10 export on credit, past due, no preview (Q600 a)
+due reason field visible: 1
+due text: ["Ödəniş tarixi keçib (28.11.2026) — köhnə nisyə kimi yazılır və dərhal «gecikib — gün» alacaq siqnalına düşür. Səbəb yazın (məs. dəftərdən köçürmə)."]
+save (no country): {"disabled":true,"busy":null,"spin":false,"text":"Gəliri qeyd et"}
+no country errors: ["*","*","*","*","*","*","İxrac kanalında təyinat MƏCBURİDİR (R-44) — boş qala bilməz.","*"]
+toasts / open / errors: [["✓","GS-008 — gəlir qeyd olundu","×"],0,[]]
+export credit calls: ["POST /v1/finance/sales {\"clientUuid\":\"dbaccef1-272a-4963-abb3-103843fcc3d0\",\"farmId\":\"f1\",\"businessDate\":\"2026-11-21\",\"payment\":\"OWED\",\"partyId\":\"pty-c-01\",\"varietyId\":\"var-f1-fuji\",\"quantityGram\":10000,\"price\":200,\"saleType\":\"EXPORT\",\"destCountry\":\"Rusiya\",\"destMarket\":\"Moskva\",\"dueDate\":\"2026-11-28\",\"dueLateReason\":\"dəftərdən köçürmə\",\"shipReminderDays\":30}"]
+export credit /v1>=400: ["404 POST /v1/finance/sales/preview NOT_FOUND","404 POST /v1/finance/sales/preview NOT_FOUND","404 POST /v1/finance/sales/preview NOT_FOUND","404 POST /v1/finance/sales/preview NOT_FOUND","404 POST /v1/finance/sales/preview NOT_FOUND","404 POST /v1/finance/sales/preview NOT_FOUND"]
+export credit console errors: ["Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 404 (Not Found)"]
+-- J4-16 other income 404
+toasts / open: [["!","«Xidmət / Digər gəlir» hələ backend-də yazılmır — qeyd saxlanmadı.","×"],1]
+other income calls: ["POST /v1/finance/other-income {\"farmId\":\"f1\",\"businessDate\":\"2026-12-02\",\"payment\":\"PAID\",\"amount\":8000,\"categoryId\":\"fc-f1-services\",\"partyId\":\"pty-c-01\",\"clientUuid\":\"84af0ea5-cfd7-4765-abd4-8406cdc25e99\",\"receivedById\":\"emp-f1-1\"}"]
+other income /v1>=400: ["404 POST /v1/finance/other-income NOT_FOUND"]
+other income console errors: ["Failed to load resource: the server responded with a status of 404 (Not Found)"]
+-- J4-19 sale void 409 OVERDRAFT, 409 3.8.5-shipment
+sale × : GS-006 — ləğv et
+OVERDRAFT  toasts / dialog: [["!","«Xidmət / Digər gəlir» hələ backend-də yazılmır — qeyd saxlanmadı.","×","!","Xəta baş verdi. Yenidən cəhd edin.","×"],"Maliyyə qeydini ləğv et? GS-006 · Gəlir · 180 ₼ Qeyd jurnalda üstüxətli qalır (kağız dəftər prinsipi); kassa və balans təsiri avtomatik geri qayıdır. İmtina Ləğv et"]
+STALE_UPDATE 3.8.5-shipment toasts / dialog: [["!","Xəta baş verdi. Yenidən cəhd edin.","×","!","Göndərmə bağlıdır — satış ləğv olunmur. Əvvəl Sahib göndərmə kartında onu yenidən açmalıdır.","×"],"closed"]
+sale void calls: ["POST /v1/finance/events/ev-gs-006/cancel {\"farmId\":\"f1\",\"reason\":\"canlı yoxlama\"}"]
+sale void /v1>=400: ["409 POST /v1/finance/events/ev-gs-006/cancel OVERDRAFT","409 POST /v1/finance/events/ev-gs-006/cancel STALE_UPDATE 3.8.5-shipment"]
+sale void console errors: ["Failed to load resource: the server responded with a status of 409 (Conflict)","Failed to load resource: the server responded with a status of 409 (Conflict)"]
+-- J4-17 void the new expense and a purchase
+MS-0 × : MS-002 — ləğv et
+MS-0 toasts: ["✓","MS-002 ləğv olundu","×"]
+MA-001 × : MA-001 — ləğv et
+MA-001 toasts: ["✓","MA-001 ləğv olundu","×"]
+voids calls: ["POST /v1/finance/events/ev-ms-002/cancel {\"farmId\":\"f1\",\"reason\":\"canlı yoxlama\"}","POST /v1/purchases/pu-bt-3/void {\"farmId\":\"f1\",\"reason\":\"canlı yoxlama\"}"]
+voids /v1>=400: []
+voids console errors: []
+-- J4-18 date fix: 404, then the mock
+J4-18 date fix: 404, then the mock FAILED: TimeoutError: locator.fill: Timeout 30000ms exceeded.

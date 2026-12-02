@@ -1,0 +1,37 @@
+(lock wait 241 s)
+== width 1280 ==
+-- P kassa drawer mexaric
+journal doc numbers before: []
+taps list: ["Elçin Şəfa","Rəşad Hüseynov","Zaur Əliyev","Test Testov"]
+payer list: ["Elçin Şəfa","+ Yeni işçi əlavə et… (tam forma)"]
+amount «» value / save: ["","Əməliyyatı qeyd et rgb(203, 213, 225) rgb(255, 255, 255) not-allowed"]
+amount «0» value / save: ["0","Əməliyyatı qeyd et rgb(203, 213, 225) rgb(255, 255, 255) not-allowed"]
+amount «0.5» value / save: ["0.5","Əməliyyatı qeyd et rgb(203, 213, 225) rgb(255, 255, 255) not-allowed"]
+amount «-5» value / save: ["-5","Əməliyyatı qeyd et rgb(203, 213, 225) rgb(255, 255, 255) not-allowed"]
+amount «1.234» value / save: ["1.234","Əməliyyatı qeyd et rgb(203, 213, 225) rgb(255, 255, 255) not-allowed"]
+note error (empty): ["Məxaric üçün səbəb qeydi məcburidir — xərcdirsə, Məsrəf modulunda yazın."]
+complete save: "Əməliyyatı qeyd et rgb(22, 163, 74) rgb(255, 255, 255) pointer"
+Escape keeps drawer: true
+save label: "Əməliyyatı qeyd et"
+toasts: ["✓\nYadda saxlanıldı\n×"]
+drawer open after: false
+journal doc numbers after: []
+-- P count double click
+counted «0»: {"text":["Əskik: −5 185 ₼"],"save":"Sayımı qeyd et rgb(203, 213, 225) rgb(255, 255, 255) not-allowed"}
+counted «0,555»: {"text":["Əskik: −5 184,44 ₼"],"save":"Sayımı qeyd et rgb(203, 213, 225) rgb(255, 255, 255) not-allowed"}
+counted «1 234,50»: {"text":["Əskik: −3 950,50 ₼"],"save":"Sayımı qeyd et rgb(203, 213, 225) rgb(255, 255, 255) not-allowed"}
+reason 201 value length / save: [201,"Sayımı qeyd et rgb(22, 163, 74) rgb(255, 255, 255) pointer"]
+toasts: ["✓\nSayım qeyd edildi — qalıq 1 234,50 ₼-a düzəldi\n×"]
+count rows: ["Kassa sayımı — əskik çıxdı · sayılan 1 234,50 ₼ — sayım fərqi · KS-023\tQuba Bağı\t\t−3 950,50 ₼","Kassa sayımı — əskik çıxdı · sayılan 6 800 ₼ — Test ucundur · KS-018\tQuba Bağı\t\t−0,50 ₼"]
+-- P supplier payment
+dialog: ["Ödə — Bakı Marketləri ASC","Qalıq borcunuz: 52 399 ₼ — qismən ödəniş mümkündür; ödəniş tərəfin köhnə borcundan başlayaraq bağlanır.","Məbləğ (₼) *","Kassa — aktiv bağa bağlıdır","Quba Bağı · qalıq 5 185 ₼","Ödənişi tapşıran *","×","Ödəyən *","×","Sistemə yazan: Elçin Şəfa (profildən — iz). Ödənişi tapşıran qeydin tapşırıq verənindən fərqli ola bilər (öhdəlik təsdiqi ≠ ödəniş təsdiqi).","Quba Bağı kassasında qalıq 5 185 ₼ — bundan artıq ödəmək olmaz.","Tarix *","Qeyd","İmtina","Ödənişi qeyd et"]
+inputs: ["number=52399|","text=Elçin Şəfa|işçi axtar…","text=Elçin Şəfa|işçi axtar…","date=2026-12-02|","text=|istəyə görə"]
+amount «» save: "Ödənişi qeyd et rgb(203, 213, 225) rgb(255, 255, 255) pointer"
+amount «0» save: "Ödənişi qeyd et rgb(203, 213, 225) rgb(255, 255, 255) pointer"
+amount «0.5» save: "Ödənişi qeyd et rgb(22, 163, 74) rgb(255, 255, 255) pointer"
+-- P payment void reason
+ÖD × count: 1
+KS × count: 1
+reason len 2 value / buttons: [2,["İmtina rgb(255, 255, 255) rgb(51, 65, 85) pointer","Ləğv et rgb(203, 213, 225) rgb(255, 255, 255) not-allowed"]]
+reason len 3 value / buttons: [3,["İmtina rgb(255, 255, 255) rgb(51, 65, 85) pointer","Ləğv et rgb(220, 38, 38) rgb(255, 255, 255) pointer"]]
+reason len 201 value / buttons: [201,["İmtina rgb(255, 255, 255) rgb(51, 65, 85) pointer","Ləğv et rgb(220, 38, 38) rgb(255, 255, 255) pointer"]]
