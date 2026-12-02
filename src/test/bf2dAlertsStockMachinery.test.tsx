@@ -227,7 +227,10 @@ describe('BF2d feed and clicks', () => {
     useStockViewStore.getState().set({ tab: 'stock' });
     const { user, router } = open();
     await user.click(await screen.findByRole('button', { name: /^Anbar · \d+$/ }));
-    await user.click(await screen.findByRole('button', { name: /tara 111 gündür kənarda/ }));
+    // The parties the tara balances flag (BF gate G-19: derived, two on f1).
+    await user.click(
+      (await screen.findAllByRole('button', { name: /tara \d+ gündür kənarda/ }))[0]!,
+    );
     await waitFor(() => expect(router.state.location.pathname).toBe(MODULE_PATHS.materials));
     await waitFor(() => expect(useStockViewStore.getState().tab).toBe('tara'));
   });

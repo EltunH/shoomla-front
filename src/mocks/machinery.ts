@@ -96,12 +96,14 @@ export const MACHINES: {
   },
 ];
 
-type Tank = { id: string; farmId: string; name: string };
+/** `minMilli`: the tank's minimum (prototype `t.minL`, P:14725), litres × 1000; absent = none. */
+type Tank = { id: string; farmId: string; name: string; minMilli?: number };
 
-// f1 «Əsas çən» (P:11161) and a second tank (mock) for the tank select; f2 has none (no-tank note).
+// f1 «Əsas çən» (P:11161) and a second tank (mock) for the tank select; f2 has none (no-tank note). The 100 L minimum
+// of the second tank is the mock's (the former fixed demo alert's figure).
 const TANKS: Tank[] = [
   { id: 'tk-f1-main', farmId: 'f1', name: 'Əsas çən' },
-  { id: 'tk-f1-reserve', farmId: 'f1', name: 'Ehtiyat çən' },
+  { id: 'tk-f1-reserve', farmId: 'f1', name: 'Ehtiyat çən', minMilli: 100_000 },
 ];
 
 /** Purchases in FIFO order, litres × 1000 at qepik per litre: P:3719-3720 and golden P1 / P2 (PM:380-381). */

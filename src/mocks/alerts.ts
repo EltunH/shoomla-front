@@ -1,3 +1,4 @@
+import { attendanceReport } from './attendance';
 import { db, isLive } from './db';
 import { EMPLOYEES } from './fieldWork';
 import { FARM_SETTINGS, settingOf, USERS } from './fixtures';
@@ -12,15 +13,20 @@ import {
   wageDue,
   wageRows,
 } from './handlers/finance';
-import { MACHINES, tankOf } from './machinery';
+import { partyOf, placeFigures } from './handlers/tara';
+import { MACHINES, tankOf, tankOptions } from './machinery';
 import { materialOf, stockRows } from './materials';
-import { VARIETIES } from './plantings';
+import { latestWait, NO_WASH, washDays } from './phi';
+import { parcelRowList, VARIETIES } from './plantings';
+import { seasonAt } from './seasonGates';
 import { tenureCard } from './tenure';
 
 // The «Xəbərdarlıqlar» feed of the mock backend (group BF, BF2; `GET /v1/alerts`, openapi:31659): derived on read, never
-// stored, so a solved cause drops its row by itself. The kinds whose module data the mock keeps are derived from it the
-// way the backend does: min stock, irrigation schedules, leases, work rows, and every «Maliyyə» kind from the helpers the
-// finance reads use (BF gate G-13); the others are a fixed demo set per farm with days counted from today.
+// stored, so a solved cause drops its row by itself. Every kind whose module data the mock keeps is derived from the
+// helpers its module reads use (BF gate G-13, G-15 .. G-20): «Maliyyə», attendance, work rows, spray windows, irrigation
+// schedules, leases, empty rows, min stock, tara at parties, tank balances. Only the Texnika kinds whose data the mock
+// does not keep (machine counters, inspection dates, fuel counts and norms: Texnika is not built, Q17; gate G-21) are a
+// fixed demo set per farm with days counted from today.
 // Mock extras beyond `AlertResponseDTO`: the names the row needs (AN-326), the figures of the texts (AN-327 .. AN-329),
 // `seenKey` (BR-90) and the codes the contract lacks (BR-93 .. BR-95).
 
@@ -160,50 +166,17 @@ const DAY_MS = 86_400_000;
 const daysBetween = (from: string, to: string) =>
   Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
 
-const userIdOf = (email: string) => USERS.find((user) => user.email === email)?.id ?? null;
-
-/** The fixed demo kinds per farm (the ones whose module data the mock does not keep). */
+/**
+ * The fixed demo kinds per farm: only the Texnika ones whose data the mock does not keep (machine counters, inspection
+ * dates, fuel counts and norms; Texnika is not built, Q17), an accepted residual until it is (BF gate G-21).
+ */
 function demoAlerts(farmId: string): MockAlert[] {
   if (farmId === 'f1') {
     return [
-      alert('attendance_unassigned_today', 'FIELD', 'AMBER', 'f1', 'today', {
-        businessDate: dayOf(),
-        employeeIds: ['emp-f1-1', 'emp-f1-2'],
-      }),
-      alert('attendance_pending', 'FIELD', 'AMBER', 'f1', dayOf(-3), {
-        businessDate: dayOf(-3),
-        count: 2,
-        userId: userIdOf('menecer@shoomla.az'),
-      }),
-      alert('phi_window', 'FIELD', 'AMBER', 'f1', 'f1k1', {
-        parcelId: 'f1k1',
-        safeOn: dayOf(5),
-        materialId: 'mat-f1-topaz',
-      }),
-      alert('phi_sold', 'FIELD', 'AMBER', 'f1', 'GS-002', {
-        docNo: 'GS-002',
-        businessDate: dayOf(-4),
-        parcelId: 'f1k1',
-      }),
-      alert('rei_hand_window', 'FIELD', 'AMBER', 'f1', 'f1k1', {
-        parcelId: 'f1k1',
-        safeOn: dayOf(2),
-        materialId: 'mat-f1-topaz',
-      }),
-      alert('wash_window', 'FIELD', 'AMBER', 'f1', 'f1k2', {
-        parcelId: 'f1k2',
-        safeOn: dayOf(1),
-        materialId: 'mat-f1-copper',
-      }),
       alert('machine_service_due', 'MACHINERY', 'AMBER', 'f1', 'mc-f1-mtz82', {
         machineId: 'mc-f1-mtz82',
         counterMilli: 1_250_000,
         targetMilli: 1_200_000,
-      }),
-      alert('fuel_tank_low', 'MACHINERY', 'AMBER', 'f1', 'tk-f1-reserve', {
-        tankId: 'tk-f1-reserve',
-        leftMilli: 40_000,
-        minMilli: 100_000,
       }),
       alert('fuel_count_shortage_streak', 'MACHINERY', 'RED', 'f1', 'tk-f1-main', {
         tankId: 'tk-f1-main',
@@ -240,15 +213,6 @@ function demoAlerts(farmId: string): MockAlert[] {
         machineId: 'mc-f1-sprayer',
         inspectionDays: -12,
         dueDate: dayOf(-12),
-      }),
-      alert('tara_out_long', 'STOCK', 'AMBER', 'f1', 'pty-c-01', {
-        partyId: 'pty-c-01',
-        ageDays: 111,
-        names: ['20 Plastik yeşik'],
-      }),
-      alert('rows_unplanted', 'LAND', 'AMBER', 'f1', 'f1k4', {
-        parcelId: 'f1k4',
-        rowsUnplanted: 14,
       }),
     ];
   }
@@ -532,9 +496,139 @@ function leaseAlerts(farmId: string): MockAlert[] {
     });
 }
 
+/** Kvartals with rows no planting touches (P:14758-14759): the rows card's `emptyRowCount` (`/parcels/:id/row-list`). */
+function rowsAlerts(farmId: string): MockAlert[] {
+  return db.parcels
+    .filter((parcel) => parcel.farmId === farmId && parcel.status === 'ACTIVE')
+    .flatMap((parcel) => {
+      const empty = parcelRowList(parcel, db.plantings, db.losses).emptyRowCount;
+      return empty > 0
+        ? [
+            alert('rows_unplanted', 'LAND', 'AMBER', farmId, parcel.id, {
+              parcelId: parcel.id,
+              rowsUnplanted: empty,
+            }),
+          ]
+        : [];
+    });
+}
+
+/**
+ * The attendance rows: today's staff that no completed work of today has (P:14648-14650, the sheet's
+ * `unassignedStaffIds`), and the records waiting for the Sahib, the oldest day first (P:14605, P:14673).
+ */
+function attendanceAlerts(farmId: string): MockAlert[] {
+  const today = dayOf();
+  const rows: MockAlert[] = [];
+  const sheet = attendanceReport(
+    [farmId],
+    today.slice(0, 7),
+    db.workEntries,
+    db.attendanceDays,
+    false,
+  );
+  const idle = sheet.days.find((item) => item.date === today)?.unassignedStaffIds ?? [];
+  if (idle.length > 0) {
+    rows.push(
+      alert('attendance_unassigned_today', 'FIELD', 'AMBER', farmId, 'today', {
+        businessDate: today,
+        employeeIds: idle,
+      }),
+    );
+  }
+  const pending = db.attendanceDays
+    .filter((item) => item.farmId === farmId && item.status === 'PENDING')
+    .toSorted((a, b) => a.day.localeCompare(b.day));
+  const first = pending[0];
+  if (first) {
+    rows.push(
+      alert('attendance_pending', 'FIELD', 'AMBER', farmId, 'pending', {
+        businessDate: first.day,
+        count: pending.length,
+        // The mock's record keeps its writer by name only (AN-298): the user of that name.
+        userId: USERS.find((user) => user.name === first.updatedByName)?.id ?? null,
+      }),
+    );
+  }
+  return rows;
+}
+
+/** The waits after a spray, per kind: the preparation's catalogue days (P:14680-14698, `phi.ts`). */
+const WAITS: [AlertCode, Parameters<typeof latestWait>[1]][] = [
+  ['phi_window', (material) => material.phiDays],
+  ['rei_hand_window', (material) => material.reEntryHandDays],
+  ['rei_machine_window', (material) => material.reEntryMachineDays],
+  ['wash_window', washDays],
+];
+
+/**
+ * Per kvartal and kind, the latest wait of its completed / partial sprays still running after today (P:14680-14698;
+ * no wash wait on drip / canal water, P:14694). `phi_sold` has no row: it names the sales a LATE spray found already
+ * taken from a harvest (`soldSales`, vault 3.06 W4-6), and the mock flags a harvest only at its own «Tamamla».
+ */
+function sprayAlerts(farmId: string): MockAlert[] {
+  const today = dayOf();
+  return db.parcels
+    .filter((parcel) => parcel.farmId === farmId && parcel.status === 'ACTIVE')
+    .flatMap((parcel) =>
+      WAITS.flatMap(([code, daysOf]) => {
+        if (code === 'wash_window' && parcel.irrigation && NO_WASH.has(parcel.irrigation)) {
+          return [];
+        }
+        const line = { farmId, parcelId: parcel.id, businessDate: today, taskTypeId: '' };
+        const worst = latestWait({ ...line, machineId: null }, daysOf);
+        return worst
+          ? [
+              alert(code, 'FIELD', 'AMBER', farmId, parcel.id, {
+                parcelId: parcel.id,
+                safeOn: worst.wait.safeFrom,
+                materialId: worst.material.id,
+              }),
+            ]
+          : [];
+      }),
+    );
+}
+
+/** Parties holding the farm's tara past its warning days (P:14739-14750): the places the Tara balance read flags. */
+function taraAlerts(farmId: string): MockAlert[] {
+  return [...placeFigures([farmId]).values()]
+    .filter((place) => place.isParty && place.isWarn)
+    .map((place) => {
+      const party = partyOf(place.loc, farmId);
+      return alert('tara_out_long', 'STOCK', 'AMBER', farmId, party.id, {
+        partyId: party.id,
+        partyName: party.name,
+        ageDays: place.ageDays,
+        names: place.items
+          .filter((item) => item.qtyMilli > 4)
+          .map(
+            (item) =>
+              `${String(item.qtyMilli / 1000)} ${db.taraTypes.find((type) => type.id === item.typeId)?.name ?? ''}`,
+          ),
+      });
+    });
+}
+
+/** Tanks under their minimum (P:14725): the balance of the tank read `/fuel-tanks/options`. */
+function fuelAlerts(farmId: string): MockAlert[] {
+  return tankOptions(farmId, db.fuelIssues).flatMap((tank) => {
+    const min = tankOf(tank.id, farmId)?.minMilli ?? 0;
+    return min > 0 && tank.leftMilli < min
+      ? [
+          alert('fuel_tank_low', 'MACHINERY', 'AMBER', farmId, tank.id, {
+            tankId: tank.id,
+            leftMilli: tank.leftMilli,
+            minMilli: min,
+          }),
+        ]
+      : [];
+  });
+}
+
 /**
  * The work rows (P:14675-14679): below the norm inside the window (`belowNormDays`, else the farm's own window, BR-92),
- * off the dose label (not windowed; the mock does not close seasons), and plans past their day not done.
+ * off the dose label while the season of its day is open (not windowed), and plans past their day not done.
  */
 function workAlerts(farmId: string, windowDays: number): MockAlert[] {
   const today = dayOf();
@@ -558,7 +652,11 @@ function workAlerts(farmId: string, windowDays: number): MockAlert[] {
           }),
         );
       }
-      if (entry.doseDeviation && entry.status !== 'PENDING') {
+      if (
+        entry.doseDeviation &&
+        entry.status !== 'PENDING' &&
+        seasonAt(entry)?.status !== 'CLOSED'
+      ) {
         rows.push(
           alert('dose_deviation', 'FIELD', 'AMBER', farmId, entry.id, {
             ...base,
@@ -641,10 +739,15 @@ export function alertsOf(
   const rows = farmIds.flatMap((farmId) => [
     ...financeAlerts(farmId).filter((row) => row.code !== 'period_lock_changed' || ownerOn(farmId)),
     ...demoAlerts(farmId),
+    ...attendanceAlerts(farmId),
     ...workAlerts(farmId, windowOf(farmId, asked)),
+    ...sprayAlerts(farmId),
     ...plans(farmId, userId),
     ...stockAlerts(farmId),
+    ...taraAlerts(farmId),
+    ...fuelAlerts(farmId),
     ...leaseAlerts(farmId),
+    ...rowsAlerts(farmId),
   ]);
   const rank = (row: MockAlert) =>
     (row.severity === 'RED' ? 0 : 1000) + ALERT_ORDER.indexOf(row.code);

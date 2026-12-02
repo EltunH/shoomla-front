@@ -21,7 +21,7 @@ const addDays = (iso: string, days: number) =>
   new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 
 /** The latest wait still running on the line's day, and the preparation it comes from. */
-function latestWait(line: Line, daysOf: (material: Material) => number | undefined) {
+export function latestWait(line: Line, daysOf: (material: Material) => number | undefined) {
   let worst: { wait: Wait; material: Material } | null = null;
   for (const spray of db.workEntries) {
     if (
@@ -61,7 +61,10 @@ export function phiOf(entry: WorkEntry): CompletePreview['phi'] {
 }
 
 /** Drip and canal water do not wash the leaves (prototype P:14845: damla / damcı / kanal / arx). */
-const NO_WASH = new Set(['DRIP', 'CANAL']);
+export const NO_WASH = new Set(['DRIP', 'CANAL']);
+/** The wash wait in whole days, at least 1 (P:14696). */
+export const washDays = (material: Material) =>
+  material.washHours ? Math.max(1, Math.ceil(material.washHours / 24)) : undefined;
 
 /**
  * Re-entry after a spray (AN-74, Q33, Q36): irrigation checks the wash hours (as whole days, at least 1), any other
@@ -84,9 +87,7 @@ export function reEntryOf(line: Line, atPlan = false): CompletePreview['reEntry'
   if (task.group === 'IRRIGATION') {
     const parcel = db.parcels.find((item) => item.id === line.parcelId);
     if (atPlan || !parcel?.irrigation || NO_WASH.has(parcel.irrigation)) return null;
-    const worst = latestWait(line, (material) =>
-      material.washHours ? Math.max(1, Math.ceil(material.washHours / 24)) : undefined,
-    );
+    const worst = latestWait(line, washDays);
     return worst && { ...worst.wait, kind: 'WASH', hours: worst.material.washHours ?? null };
   }
   const kind = line.machineId ? 'MACHINE' : 'HAND';

@@ -105,7 +105,7 @@ const labelOf = (loc: TaraLocation) =>
   loc.startsWith('f:') ? farmName(loc.slice(2)) : loc.slice(2);
 
 /** The registry party a tara place `p:{name}` names in the type's farm (switched-off ones too), else a stand-in id. */
-const partyOf = (loc: TaraLocation, farmId: string) => {
+export const partyOf = (loc: TaraLocation, farmId: string) => {
   const name = loc.slice(2);
   const party = db.parties.find((item) => item.farmId === farmId && item.name === name);
   return { id: party?.id ?? `party:${name}`, name };
@@ -133,7 +133,7 @@ const formLoc = (loc: TaraLocation, farmId: string) =>
  * types (the party age: the oldest in-scope batch, else the last send; the FIFO batches) and the place figures the app
  * shows but does not compute: the total, the oldest age, the warning (`cfgTaraDays`), the open deposit, the owning farms.
  */
-function placeFigures(farmIds: string[]) {
+export function placeFigures(farmIds: string[]) {
   const calc = taraCalc(db.taraMoves, db.taraTypes);
   const types = db.taraTypes.filter((type) => farmIds.includes(type.farmId));
   const days = taraDays(farmIds);

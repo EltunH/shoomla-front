@@ -14,7 +14,7 @@ const inWindow = (window: { from: string; to: string }, monthDay: string) =>
     : monthDay >= window.from || monthDay <= window.to;
 
 /** The season of the parcel's product that holds the work date (P:7179-7180). */
-function seasonAt(entry: WorkEntry) {
+export function seasonAt(entry: WorkEntry) {
   const parcel = db.parcels.find((item) => item.id === entry.parcelId);
   if (!parcel) return undefined;
   const day = entry.businessDate;

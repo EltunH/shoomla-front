@@ -275,7 +275,8 @@ describe('BF2c feed and clicks', () => {
     await user.click(await screen.findByRole('button', { name: /^Təsdiq gözləyən davamiyyət/ }));
     await waitFor(() => expect(router.state.location.pathname).toBe(MODULE_PATHS.fieldWork));
     await waitFor(() => expect(useJournalViewStore.getState().view?.tab).toBe('attendance'));
-    expect(useJournalViewStore.getState().view?.attendance.day).toBe(addDaysIso(todayIso(), -3));
+    // The mock's only PENDING record (BF gate G-16: derived from the attendance records).
+    expect(useJournalViewStore.getState().view?.attendance.day).toBe('2026-10-26');
   });
 
   test('B-8: an irrigation row opens «Suvarma qrafiki» even when the journal tab was last open', async () => {
