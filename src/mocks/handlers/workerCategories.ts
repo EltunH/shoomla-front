@@ -15,7 +15,7 @@ import { apiError, ok, paged } from '../respond';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm, seesMoney, userFromRequest } from '../session';
 import { categoryBalance } from './finance';
 import { csvText, formulaSafe } from './exports';
-import { csvRecords, farmScopedRecords, importCapRefusal } from './parties';
+import { csvRecords, farmScopedRecords, importBodyTooLarge, importCapRefusal } from './parties';
 import { nameKey } from '../names';
 
 // Mock of `/v1/worker-categories` as openapi at 82533ed (BW8b4: DTOs `WorkerCategoryResponseDTO`,
@@ -357,7 +357,10 @@ export const workerCategoriesHandlers = [
 
   // BR-99: a dry run reports, a write is all or nothing (owner Q160 b); the catalogue writers of one orchard.
   http.post(`${v1}/imports/worker-categories`, async ({ request }) => {
-    const body = importSchema.safeParse(await request.json());
+    const text = await request.text();
+    const tooLarge = importBodyTooLarge(text);
+    if (tooLarge) return tooLarge;
+    const body = importSchema.safeParse(JSON.parse(text || 'null'));
     const denied = await guard(request, WRITERS, {
       module: 'registry',
       ...(body.data ? { farmId: body.data.farmId } : {}),

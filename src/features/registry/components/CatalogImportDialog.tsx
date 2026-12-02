@@ -107,7 +107,7 @@ export function CatalogImportDialog<F extends string>({
     const rows = filled(input);
     const csv = toCsv(rows);
     // Over the backend's size caps nothing is sent (owner Q654 a); «Yaz» sends only rows this check passed.
-    checkImportCaps(csv, rows.length);
+    checkImportCaps({ farmId, csv, dryRun: false }, rows.length);
     const answer = await importCatalog({ farmId, csv, dryRun: true }, signal).then(
       (result) => ({ result, refusal: null }),
       (error: unknown) => {

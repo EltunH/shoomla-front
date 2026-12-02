@@ -54,7 +54,7 @@ export function PartyImportDialog({ type, farmId, onClose }: PartyImportDialogPr
   const dryRun = async (input: ImportRowInput[], signal: AbortSignal) => {
     const rows = filled(input);
     // Over the backend's size caps nothing is sent (owner Q654 a); «Yaz» sends only rows this check passed.
-    checkImportCaps(partyImportCsv(rows), rows.length);
+    checkImportCaps(body(rows, false), rows.length);
     const [answer, parties] = await Promise.all([
       partiesApi.importParties(body(rows, true), signal).then(
         (result) => ({ result, errors: null }),

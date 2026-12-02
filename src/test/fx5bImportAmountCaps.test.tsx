@@ -74,9 +74,12 @@ const lines = (count: number, line: (index: number) => string) =>
   Array.from({ length: count }, (_, index) => line(index)).join('\n');
 
 describe('the shared cap check (B-1 .. B-4, B-6 .. B-9)', () => {
+  // The write's body (dryRun false: one byte more than the dry run's).
+  const bodyOf = (csv: string) => ({ farmId: 'f1', csv, dryRun: false });
+  const OVERHEAD = JSON.stringify(bodyOf('')).length;
   const capOf = (csv: string, rows: number) => {
     try {
-      checkImportCaps(csv, rows);
+      checkImportCaps(bodyOf(csv), rows);
       return null;
     } catch (error) {
       return error instanceof ImportCapError ? error.cap : 'other';
@@ -85,9 +88,16 @@ describe('the shared cap check (B-1 .. B-4, B-6 .. B-9)', () => {
   const refusal = (init: Partial<ConstructorParameters<typeof ApiError>[0]>) =>
     new ApiError({ status: 422, code: 'VALIDATION', message: 'x', ...init });
 
-  test('B-1 .. B-4: 102 400 characters and 20 000 rows pass; one more is refused, the rows first', () => {
-    expect(capOf('x'.repeat(102_400), 1)).toBeNull();
+  test('B-1 .. B-4: a JSON body of 100 KB (UTF-8 bytes) and 20 000 rows pass; one more is refused, the rows first', () => {
+    expect(capOf('x'.repeat(102_400 - OVERHEAD), 1)).toBeNull();
+    expect(capOf('x'.repeat(102_401 - OVERHEAD), 1)).toBe('size');
+    // 102 400 characters: the body is over 100 KB (gate FX5 G-4), as is one more character.
+    expect(capOf('x'.repeat(102_400), 1)).toBe('size');
     expect(capOf('x'.repeat(102_401), 1)).toBe('size');
+    // Under 102 400 characters, over 100 KB: «ə» is 2 UTF-8 bytes, a line break 2 bytes JSON-escaped.
+    expect(capOf('ə'.repeat(51_200), 1)).toBe('size');
+    expect(capOf('a\n'.repeat(34_200), 1)).toBe('size');
+    expect(capOf('ə'.repeat(Math.floor((102_400 - OVERHEAD) / 2)), 1)).toBeNull();
     expect(capOf('x', 20_000)).toBeNull();
     expect(capOf('x', 20_001)).toBe('rows');
     expect(capOf('x'.repeat(200_000), 20_001)).toBe('rows');
@@ -143,6 +153,25 @@ describe('the CSV dialogs before sending (FX5b-1, FX5b-2; Q654 a)', () => {
     expect(await failure(dryRunText(TOO_MANY_ROWS))).toBeVisible();
     expect(posts).toHaveLength(0);
   });
+
+  // Gate FX5 G-4: about 55 000 characters, about 110 000 UTF-8 bytes of JSON body (2-byte «ə», escaped line breaks).
+  const wide = (line: string) => lines(1_300, () => `${'ə'.repeat(40)}${line}`);
+  test.each([
+    ['parties', ROUTES.registryTab('customers'), `Ad\n${wide('')}`],
+    ['worker-categories', ROUTES.registryTab('workers'), `${WORKERS_HEAD}\n${wide(';5')}`],
+    ['opening-stock', MODULE_PATHS.materials, `Material;Miqdar\n${wide(';1')}`],
+  ])(
+    'B-1: /imports/%s: a CSV under 102 400 characters whose body is over 100 KB is stopped before sending',
+    async (route, path, csv) => {
+      expect(csv.length).toBeLessThan(102_400);
+      expect(new TextEncoder().encode(JSON.stringify(csv)).length).toBeGreaterThan(102_400);
+      const posts = countRequests('POST', new RegExp(`/v1/imports/${route}$`));
+      const { paste, failure } = await openImport(path);
+      paste(csv);
+      expect(await failure(dryRunText(TOO_LARGE))).toBeVisible();
+      expect(posts).toHaveLength(0);
+    },
+  );
 
   test('FX5b-1: the opening stock import holds the size cap before sending', async () => {
     const posts = countRequests('POST', /\/v1\/imports\/opening-stock$/);
@@ -226,15 +255,14 @@ describe('the mock holds the caps (FX5b-10, DoD 5)', () => {
   };
 
   test.each(Object.keys(HEADS))(
-    '/imports/%s: over 102 400 characters 422 on `csv`; 20 001 rows 422 IM-format at line 20 002',
+    '/imports/%s: a body over 100 KB 400 BAD_REQUEST (also under 102 400 characters); 20 001 rows 422 IM-format at line 20 002',
     async (route) => {
-      const long = await send('POST', `/imports/${route}`, {
-        farmId: 'f1',
-        csv: 'x'.repeat(102_401),
-        dryRun: true,
-      });
-      expect(long.status).toBe(422);
-      expect(long.error).toMatchObject({ code: 'VALIDATION', details: [{ field: 'csv' }] });
+      // The body cap comes before the 422 on `csv` (gate FX5 G-4), as on /imports/parties.
+      for (const csv of ['x'.repeat(102_401), `${HEADS[route]!}\n${'ə'.repeat(51_201)}`]) {
+        const large = await send('POST', `/imports/${route}`, { farmId: 'f1', csv, dryRun: true });
+        expect(large.status).toBe(400);
+        expect(large.error).toMatchObject({ code: 'BAD_REQUEST' });
+      }
       const many = await send('POST', `/imports/${route}`, {
         farmId: 'f1',
         csv: `${HEADS[route]!}\n${lines(20_001, () => 'x')}`,

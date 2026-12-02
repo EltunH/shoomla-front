@@ -12,7 +12,7 @@ import { askedFarmId, guard, heldFarmsOf, holdsFarm, userFromRequest } from '../
 import { nameKey } from '../names';
 import { unitTexts } from '../units';
 import { csvText, formulaSafe } from './exports';
-import { csvRecords, farmScopedRecords, importCapRefusal } from './parties';
+import { csvRecords, farmScopedRecords, importBodyTooLarge, importCapRefusal } from './parties';
 import { isSimilar } from './tara';
 
 // Mock of «Reyestr › Materiallar» as openapi `/v1/materials/catalog` at 82533ed (BW8b5): DTOs `MaterialResponseDTO`,
@@ -498,7 +498,10 @@ export const materialsCatalogHandlers = [
 
   // BR-96: a dry run reports, a write is all or nothing (owner Q160 b); the catalogue writers of one orchard.
   http.post(`${v1}/imports/materials`, async ({ request }) => {
-    const body = importSchema.safeParse(await request.json());
+    const text = await request.text();
+    const tooLarge = importBodyTooLarge(text);
+    if (tooLarge) return tooLarge;
+    const body = importSchema.safeParse(JSON.parse(text || 'null'));
     const denied = await guard(request, WRITERS, {
       module: 'materials',
       ...(body.data ? { farmId: body.data.farmId } : {}),

@@ -79,7 +79,7 @@ export function StockImportDialog({ farmId, onClose }: StockImportDialogProps) {
     const rows = filled(input);
     const csv = stockImportCsv(rows);
     // Over the backend's size caps nothing is sent (owner Q654 a); «Yaz» sends only rows this check passed.
-    checkImportCaps(csv, rows.length);
+    checkImportCaps({ farmId, csv, dryRun: false }, rows.length);
     const refused = refusedWrite.current?.csv === csv ? refusedWrite.current : null;
     refusedWrite.current = refused;
     const answer = refused

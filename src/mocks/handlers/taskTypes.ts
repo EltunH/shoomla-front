@@ -18,7 +18,7 @@ import { nameKey } from '../names';
 import { unitTexts } from '../units';
 import { csvText, formulaSafe } from './exports';
 import { importUnit } from './materialsCatalog';
-import { csvRecords, farmScopedRecords, importCapRefusal } from './parties';
+import { csvRecords, farmScopedRecords, importBodyTooLarge, importCapRefusal } from './parties';
 
 // Mock of «Reyestr › Əməliyyatlar» as openapi `/v1/task-types` at 82533ed (BW8b4): DTOs `TaskTypeResponseDTO`,
 // `CreateTaskTypeRequestDTO`, `UpdateTaskTypeRequestDTO`. `GET /v1/task-types` stays the one task-type list: field work
@@ -454,7 +454,10 @@ export const taskTypesHandlers = [
   // BR-103: a dry run reports, a write is all or nothing (owner Q160 b); the catalogue writers of one orchard. A new
   // row and its norm are written together (BR-29).
   http.post(`${v1}/imports/task-types`, async ({ request }) => {
-    const body = importSchema.safeParse(await request.json());
+    const text = await request.text();
+    const tooLarge = importBodyTooLarge(text);
+    if (tooLarge) return tooLarge;
+    const body = importSchema.safeParse(JSON.parse(text || 'null'));
     const denied = await guard(request, WRITERS, {
       module: 'registry',
       ...(body.data ? { farmId: body.data.farmId } : {}),

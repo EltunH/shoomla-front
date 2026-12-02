@@ -3,10 +3,12 @@ import { isApiError } from '@/shared/api';
 
 /**
  * The backend's import caps (api/openapi.json:53676, :53709 `csv` maxLength 102 400 → 422 VALIDATION; «at most 20000
- * data rows (422 IM-format)», the first line over named, :30862). A body over 100 KB is its 400 BAD_REQUEST.
+ * data rows (422 IM-format)», the first line over named, :30862). A request body over 100 KB (UTF-8 bytes) is its 400
+ * BAD_REQUEST, before the `csv` rule (the mock's `importBodyTooLarge`; BE all-exceptions.filter.ts:64-71).
  */
 export const IMPORT_CSV_MAX = 102_400;
 export const IMPORT_ROWS_MAX = 20_000;
+export const IMPORT_BODY_MAX = 100 * 1024;
 
 /** A file the backend would refuse for its size, found before it is sent (owner Q654 a). */
 export class ImportCapError extends Error {
@@ -18,11 +20,16 @@ export class ImportCapError extends Error {
 
 /**
  * Before a CSV import is sent (owner Q654 a): more than 20 000 data rows first (the more exact text: a template row is
- * at least 6 characters, so 20 001 rows are over the size too), then more than 102 400 characters.
+ * at least 6 characters, so 20 001 rows are over the size too), then more than 102 400 characters in `csv`, then the
+ * JSON body over 100 KB as the backend measures it (UTF-8 bytes: «ə» is 2, a JSON-escaped line break 2; gate FX5 G-4).
+ * `body` is the write's body, one byte over the dry run's (`dryRun: false`).
  */
-export function checkImportCaps(csv: string, rows: number) {
+export function checkImportCaps(body: { csv: string; [field: string]: unknown }, rows: number) {
   if (rows > IMPORT_ROWS_MAX) throw new ImportCapError('rows');
-  if (csv.length > IMPORT_CSV_MAX) throw new ImportCapError('size');
+  if (body.csv.length > IMPORT_CSV_MAX) throw new ImportCapError('size');
+  if (new TextEncoder().encode(JSON.stringify(body)).length > IMPORT_BODY_MAX) {
+    throw new ImportCapError('size');
+  }
 }
 
 const formatLines = z.object({ errors: z.array(z.object({ line: z.number() })).min(1) });

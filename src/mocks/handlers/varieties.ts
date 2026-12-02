@@ -17,7 +17,7 @@ import { apiError, ok, paged } from '../respond';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm, userFromRequest } from '../session';
 import { nameKey } from '../names';
 import { csvText, formulaSafe } from './exports';
-import { csvRecords, farmScopedRecords, importCapRefusal } from './parties';
+import { csvRecords, farmScopedRecords, importBodyTooLarge, importCapRefusal } from './parties';
 
 // Mock of «Reyestr › Sortlar» as openapi `/v1/varieties` at 82533ed (BW8b3): DTOs `VarietyResponseDTO`,
 // `CreateVarietyRequestDTO`, `UpdateVarietyRequestDTO`. `GET /v1/varieties` is the one variety list: the registry tab and
@@ -400,7 +400,10 @@ export const varietiesHandlers = [
 
   // BR-101: a dry run reports, a write is all or nothing (owner Q160 b); the catalogue writers of one orchard.
   http.post(`${v1}/imports/varieties`, async ({ request }) => {
-    const body = importSchema.safeParse(await request.json());
+    const text = await request.text();
+    const tooLarge = importBodyTooLarge(text);
+    if (tooLarge) return tooLarge;
+    const body = importSchema.safeParse(JSON.parse(text || 'null'));
     const denied = await guard(request, WRITERS, {
       module: 'registry',
       ...(body.data ? { farmId: body.data.farmId } : {}),
