@@ -53,6 +53,15 @@
 
 ## RESUME HERE (next session)
 
+**Session 2026-12-02 (9). PHASE BG CLOSED.** Closeout agent C56: BG6 G-43 + G-44 + BG5 G-35 mock scope `eaf344a`,
+G-47 / G-49 / G-50 `4f59960`, G-36 `81cee62`, docs + Q617 (PHI reason without preview; Q600 a decides: default a,
+Tövsiyəm b) `f4d7e3c`, closeouts BG5 + BG6 `134f325` (both `Result: closed`). Left: BG6 G-45 shared banner style
+(FinanceView.tsx is an EOL-only file), unlisted nits. PUSHED `134f325` (pre-push 4122 unit / 246 files + e2e 42).
+Running: wiki ingest (docs) and AU5 global search build (BG2-follow, BR-89 for `GET /v1/search`). NEXT: AU5 fresh
+parity gate (2 rounds max) + closeout, push, wiki; then BX4 final backend document (task 5 of the work prompt);
+BG-follow items (materials import Q250 a, irrigation alerts, min-stock alert on /alerts) after BX4 unless BX4 needs
+them.
+
 **Session 2026-12-02 (8).** BG2 CLOSED: round 2 `379e9ff` (16.5 min; G-1, G-4, G-7, G-8 fixed; G-9 open + G-10 Q519
 differs between the two question files + nit G-11), closeout `a4d6b60` (doc fixes; owner answer file Q519 now carries
 the updated «Tövsiyəm» b). BG1b round 2 `6d0bd0e` + `bcd5d93` (32 min): 21 of 22 fixed; G-58 risk (Operator at
