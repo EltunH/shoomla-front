@@ -140,6 +140,6 @@ Mənbə: gate BF1x round 2 G-11 (`docs/inventory/gates/bf1x-group.md`)
 - c) belə qalsın (təkrar ad xətası).
 - Tövsiyəm: a (öz ixrac faylı geri yüklənə bilir, heç nə itmir) [Ehtimal].
 - Default: a
-- Built: c (bu gün); a növbəti qrupda (FX5) qurulacaq
+- Built: a (FX5d, `CatalogImportDialog.tsx`, `importConfig.ts` `catalogImportCsv`; mock `farmScopedRecords`; AN-333)
 
 Cavab:

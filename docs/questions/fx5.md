@@ -145,6 +145,6 @@ Mənbə: `fx5d-owner-defaults.md` FX5d-13, FX5d-14
 - c) boş xana da XƏTA.
 - Tövsiyəm: a (səhv yazılmış bağ adı sükutla atılmır) [Ehtimal].
 - Default: a
-- Built: yox (FX5d-də qurulacaq)
+- Built: a (FX5d, mock `src/mocks/handlers/parties.ts` `farmScopedRecords`; mətn `registry.importRule.FARM_UNKNOWN`)
 
 Cavab:

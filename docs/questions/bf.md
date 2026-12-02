@@ -183,7 +183,7 @@ Mənbə: gate BF round 1 (`docs/inventory/gates/bf-group.md` bf3 bölməsi, A-q1
 - c) prototip kimi qalsın.
 - Tövsiyəm: a (yazı rəqəmi düz adlandırır, backend dəyişmir) [Ehtimal].
 - Default: a
-- Built: c (bu gün prototip mətni; a seçilərsə bir mətn dəyişikliyidir)
+- Built: a (FX5d, `PayablesSection.tsx:164-165`, açar `finance.balances.lastMovement`)
 
 Cavab:
 

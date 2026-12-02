@@ -1773,6 +1773,7 @@ proto|app [width]`).
   the app (`src/features/plantings/components/PlantingHistory.tsx:63`), a negative value too, the same slip as F-9.
   The mock's seasons have no negative margin, so it is not reachable today. Not built. Choices: a) red when negative,
   as F-9 (one class on the figure); b) keep it green as the prototype. Default: a.
+- Built: a (FX5d, `PlantingHistory.tsx:65-72`; mock season e9 2024 margin −1 500 ₼ reaches it)
 - Cavab:
 
 ### Q402 - LF2: where «tutum ≈N» sits in the ledger row
@@ -4205,7 +4206,7 @@ Mənbə: gate BF round 1 (`docs/inventory/gates/bf-group.md` bf3 bölməsi, A-q1
 - c) prototip kimi qalsın.
 - Tövsiyəm: a (yazı rəqəmi düz adlandırır, backend dəyişmir) [Ehtimal].
 - Default: a
-- Built: c (bu gün prototip mətni; a seçilərsə bir mətn dəyişikliyidir)
+- Built: a (FX5d, `PayablesSection.tsx:164-165`, açar `finance.balances.lastMovement`)
 
 Cavab:
 
@@ -4292,7 +4293,7 @@ Mənbə: gate BF1x round 2 G-11 (`docs/inventory/gates/bf1x-group.md`)
 - c) belə qalsın (təkrar ad xətası).
 - Tövsiyəm: a (öz ixrac faylı geri yüklənə bilir, heç nə itmir) [Ehtimal].
 - Default: a
-- Built: c (bu gün); a növbəti qrupda (FX5) qurulacaq
+- Built: a (FX5d, `CatalogImportDialog.tsx`, `importConfig.ts` `catalogImportCsv`; mock `farmScopedRecords`; AN-333)
 
 Cavab:
 
@@ -4406,6 +4407,6 @@ Mənbə: `fx5d-owner-defaults.md` FX5d-13, FX5d-14
 - c) boş xana da XƏTA.
 - Tövsiyəm: a [Ehtimal].
 - Default: a
-- Built: yox
+- Built: a (FX5d, mock `src/mocks/handlers/parties.ts` `farmScopedRecords`; mətn `registry.importRule.FARM_UNKNOWN`)
 
 Cavab:
