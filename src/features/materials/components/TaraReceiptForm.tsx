@@ -32,6 +32,7 @@ import {
 } from '@/shared/ui';
 import {
   isMissingRoute,
+  leftBody,
   TARA_MOVE_KINDS,
   useCreateTaraMove,
   useTaraMoveFallback,
@@ -306,7 +307,7 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
             party: link.party,
             amount: data.value ?? 0,
             note: t('materials.tara.money.incomeNote', { ...noteValues, id: link.nextId }),
-            move: body,
+            move: leftBody(body, clientUuid),
           },
         } satisfies TaraIncomeState,
       });
@@ -617,6 +618,8 @@ export function TaraReceiptForm({ farmId, homeLoc, prefill, onClose }: Props) {
                 {...control}
                 className={CONTROL}
                 placeholder={t('materials.tara.move.notePlaceholder')}
+                // openapi tara-moves `reason` maxLength 200 (FF-e-4).
+                maxLength={200}
                 value={form.note}
                 onChange={(event) => set({ note: event.target.value })}
               />

@@ -283,6 +283,8 @@ export function TaraCountForm({ farmId, homeLoc, typeId: firstType, onClose }: P
                     {...control}
                     className={CONTROL}
                     placeholder={t('materials.tara.count.reasonPlaceholder')}
+                    // openapi `CreateTaraCountRequestDTO.reason` maxLength 200 (FF-e-4).
+                    maxLength={200}
                     value={reason}
                     onChange={(event) => {
                       setReason(event.target.value);

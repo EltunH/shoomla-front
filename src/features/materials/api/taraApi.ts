@@ -597,6 +597,24 @@ function moveWire(body: CreateTaraMoveRequest, clientUuid: string): MoveWire | n
 }
 
 /**
+ * «Onlarda qaldı» on the pending `POST /v1/tara/receipts` (BR-51), also the other-income `taraMove` (BR-65): its own keys
+ * only, so a kept «Qaytar» link (P:11620 keeps it over a kind change) or a purchase key never goes with it.
+ */
+export const leftBody = (body: CreateTaraMoveRequest, clientUuid: string) => ({
+  clientUuid,
+  farmId: body.farmId,
+  kind: body.kind,
+  typeId: body.typeId,
+  qtyMilli: body.qtyMilli,
+  date: body.date,
+  from: body.from,
+  to: body.to,
+  depositQepik: body.depositQepik,
+  ...(body.depositPersonId ? { depositPersonId: body.depositPersonId } : {}),
+  note: body.note,
+});
+
+/**
  * `POST /v1/tara/counts/preview` (AN-90, inferred): «Tara sayımı» for a draft (P:11804-11808) — the places (the user's
  * farms, then the registry parties), the active types of the place's farm (a party → the active farm's), the physical
  * balance and the difference to the typed total (null without one; 0 within 0.004).
@@ -727,7 +745,7 @@ export const taraApi = {
     if (!wire) {
       const created = await apiRequest('/tara/receipts', createdMoveSchema, {
         method: 'POST',
-        body,
+        body: leftBody(body, clientUuid),
       });
       return { docNo: created.id, isLoss: created.lossRecorded };
     }
