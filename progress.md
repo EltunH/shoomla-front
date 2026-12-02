@@ -53,6 +53,13 @@
 
 ## RESUME HERE (next session)
 
+**BF2 built (2026-12-02, alerts `/alerts` + bell).** Commits BF2a `49e98f81`, BF2b `9549348b`, BF2c `27c99c09`, BF2d
+`2dc3fda1`, budget raises `057a3ede` `9e2e559d` `4a8d5252` `4f893f04` (app 724.8 / 724.9 KB, entry 63.5). Not pushed, no
+e2e, no gate yet. Inventories `docs/inventory/drafts/bf2a..d-*.md` carry the end statuses (built / api-need / deferred
+Q634). Filed BR-90 .. BR-95 (`docs/backend/w9/BACKEND_REQUESTS.md`), AN-326 .. AN-329, BR-14 contradiction note (also
+FINAL-2026-12.md:842). The bell now reads `/alerts/summary` on every page (polled 60 s): the full suite was not run by
+hand (slice rule); run it with the group gate. NEXT: BF1 / BF3 if not built, then the group gate.
+
 **Group BF prepared (2026-12-02).** BF0 map `wiki/prototype/Alerts Logic.md` done (`2187153a`, 36 alert kinds,
 live `scripts/parity/bf/`). Inventories in `docs/inventory/drafts/`: `bf1-materials-import.md` (19 rows),
 `bf2a-alerts-screen.md` (20), `bf2b-alerts-finance.md` (15), `bf2c-alerts-field-land.md` (15),

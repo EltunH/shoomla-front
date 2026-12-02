@@ -920,9 +920,11 @@ inventories first, one question file `docs/questions/bf.md`, build without stops
   no BF slice holds them yet.
 - BF2 Alerts feed `/alerts` (today `ModulePlaceholderPage`) with `GET /v1/alerts`: min-stock `stock_below_min` (BG5
   G-6), irrigation `irrigation_due_today` / `irrigation_overdue` / `irrigation_plan_ended_by_other` (BG4 G-3, I-133),
-  and every other prototype alert kind the map lists. Status: inventory ready (split: `bf2a-alerts-screen.md` 20 rows,
-  `bf2b-alerts-finance.md` 15, `bf2c-alerts-field-land.md` 15, `bf2d-alerts-stock-machinery.md` 12; questions Q632 ..
-  Q636)
+  and every other prototype alert kind the map lists. Status: built 2026-12-02, group gate pending (BF2a `49e98f81`,
+  BF2b `9549348b`, BF2c `27c99c09`, BF2d `2dc3fda1`; budget raises in their own commits `057a3ede`, `9e2e559d`,
+  `4a8d5252`, `4f893f04`: app 710.1 → 724.8 KB, the screen a lazy chunk; Q632 .. Q636 built on «Default»; filed
+  BR-90 .. BR-95, AN-326 .. AN-329, the BR-14 openapi contradiction; tests bf2a 19, bf2b 18, bf2c 11, bf2d 8; live
+  `scripts/parity/bf/bf2-alerts-app.mjs`, out `bf2*-app-*.txt`)
 - BF3 Q631 a: a credit tara purchase without supplier keeps its debt on the event; naming a supplier later turns it
   into a normal supplier debt (built today: c). Status: inventory ready (`bf3-q631-tara-credit.md`, 16 rows; question
   Q639)
