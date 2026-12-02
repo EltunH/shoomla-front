@@ -1,0 +1,17 @@
+(lock wait 0 s)
+-- void reason (MS-001)
+void 422: error / dialogs / toasts / button: ["Mətn qəbul olunmadı — yoxlayıb dəyişin | 12px rgb(220, 38, 38) | role=alert",1,[],{"disabled":true,"busy":null,"spin":false,"text":"Ləğv et"}]
+void 422 writes: ["POST /v1/finance/events/ev-ms-001/cancel {\"farmId\":\"f1\",\"reason\":\"qeyd mətni\"}"]
+void after retyping: error / button: [null,{"disabled":false,"busy":null,"spin":false,"text":"Ləğv et"}]
+void 201 (length text stays): error / button: ["Ən çox 200 simvol yazın | 12px rgb(220, 38, 38) | role=alert",{"disabled":true,"busy":null,"spin":false,"text":"Ləğv et"}]
+void overflow: 0
+-- supplier payment note (AgroKimya)
+supplier 422: error / dialogs / toasts / button: ["Mətn qəbul olunmadı — yoxlayıb dəyişin | 12px rgb(185, 28, 28) | role=alert",1,[],{"disabled":false,"busy":null,"spin":false,"text":"Ödənişi qeyd et"}]
+supplier 422 writes: ["POST /v1/payments {\"clientUuid\":\"f49d82f7-0fd7-4c0f-b635-4c8ad0766990\",\"farmId\":\"f1\",\"busi"]
+supplier after retyping: error / button: [null,{"disabled":false,"busy":null,"spin":false,"text":"Ödənişi qeyd et"}]
+supplier overflow: 0
+-- sale note (Fuji 10 kq × 2 ₼)
+sale 422: error / dialogs / toasts / button: ["Mətn qəbul olunmadı — yoxlayıb dəyişin | 12px rgb(185, 28, 28) | role=alert",1,[],{"disabled":false,"busy":null,"spin":false,"text":"Gəliri qeyd et"}]
+sale 422 writes: ["POST /v1/finance/sales {\"clientUuid\":\"a3ba97ee-78d6-4c40-be49-1bd07fc417fd\",\"farmId\":\"f1\","]
+sale after retyping: error / button: [null,{"disabled":false,"busy":null,"spin":false,"text":"Gəliri qeyd et"}]
+sale overflow: 0

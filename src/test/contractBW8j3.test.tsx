@@ -439,6 +439,32 @@ describe('BW8j3 Sərmayə, Gəlir', () => {
     expectPending(/BR-65/, 'GET /v1/finance/other-income');
   });
 
+  // Closeout BG6 G-49: a 200-letter note without spaces wraps inside the card (overflow-wrap: anywhere), so the 390
+  // page does not scroll sideways (gate r2 measured 935 px).
+  test('J3-14 G-49: a long unbroken note wraps inside the card', async () => {
+    const note = 'x'.repeat(200);
+    server.use(
+      http.get(`${v1}/finance/other-income`, () =>
+        pageOf(
+          [
+            dto({
+              id: 'ev-oi',
+              docNo: 'GS-950',
+              kind: 'INCOME',
+              categoryId: 'fc-f1-services',
+              amount: 30_000,
+              note,
+            }),
+          ],
+          { groupTotal: 30_000 },
+        ),
+      ),
+    );
+    openTab('income', 'baxis@shoomla.az');
+    const title = await screen.findByRole('heading', { name: t('finance.income.otherTitle') });
+    expect(within(title.closest('section')!).getByText(note)).toHaveClass('wrap-anywhere');
+  });
+
   test('J3-14 missing', async () => {
     server.use(http.get(`${v1}/finance/other-income`, missing));
     openTab('income', 'baxis@shoomla.az');

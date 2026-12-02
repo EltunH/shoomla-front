@@ -72,7 +72,8 @@
     "rowSpan": "Cərgə nömrəsi və ya aralıq yazın — məs. 61 və ya 60-68",
     "passwordTooShort": "Ən azı 8 simvol yazın",
     "passwordMismatch": "Parollar uyğun gəlmir",
-    "textTooLong": "Ən çox 200 simvol yazın"
+    "textTooLong": "Ən çox 200 simvol yazın",
+    "textRefused": "Mətn qəbul olunmadı — yoxlayıb dəyişin"
   },
   "auth": {
     "brandHeadline": "Bağ və üzümlüyü tək sistemdə idarə edin.",

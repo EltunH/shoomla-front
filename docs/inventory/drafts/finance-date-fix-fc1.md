@@ -183,3 +183,14 @@ Left: Escape closes the dialog (owner OQ-18, app rule); the grey button is disab
 Maya explain «Tarix» checked by the mock test (MS-060 driver record), not found in the three Maya explain lines opened
 live (not verified live); the shipment card and the period lock dialog's open-works check not opened after a date fix
 (not verified live).
+
+## BG6 closeout (gate round 2 G-47, closeout agent C56, 2026-12-02)
+
+| #        | input / action                                                     | expected result                                                                                                                                                                 | source                           | test                                                                                               |
+| -------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------- |
+| B-20/G47 | Baxış / Menecer open MS-001 / MS-002 (a record that has `dateFix`) | no box (Q372 a) and the no-edit text in its place: the prototype card always has one of the two (`fdCanEdit` / `fdNoEdit`); MS-002 (a debt) 880 wide for every role, MS-001 700 | P:16090-16091, P:3454-3469, P:59 | `financeDateFixFc1.test.tsx` «B-20 (Q372 a; BG6 G-47): …»; `bg6FixDialogWidths.test.tsx` «G-47: …» |
+| B-21/G47 | «Bütün bağlar» opens the same record                               | no box (OQ-2 c) and the no-edit text                                                                                                                                            | P:16090-16091; OQ-2 c            | `financeDateFixFc1.test.tsx` «B-21 (Q372 a, OQ-2 c; BG6 G-47): …»                                  |
+
+The B-20 / B-21 rows above («box») and the earlier «Baxış, Menecer and «Bütün bağlar» no box» line keep the plan as
+written; Q372 a removed the box, G-47 adds the no-edit text (no owner answer covered the note for viewers; the
+prototype shows one of the two).

@@ -1,0 +1,14 @@
+(lock wait 0 s)
+Gəlir before: {"overflow":0,"escaping":[]}
+-- other income, note words
+toasts (words): ["✓","GS-008 — gəlir qeyd olundu","×"]
+Gəlir after (words): {"overflow":0,"escaping":[]}
+Kassa after (words): {"overflow":0,"escaping":[]}
+-- other income, note one word
+toasts (one word): ["✓","GS-009 — gəlir qeyd olundu","×"]
+Gəlir after (one word): {"overflow":0,"escaping":[]}
+Kassa after (one word): {"overflow":0,"escaping":[]}
+-- sale, note one word
+toasts (sale): ["✓","GS-010 — gəlir qeyd olundu","×"]
+Gəlir after (sale): {"overflow":0,"escaping":[]}
+record detail (sale): {"overflow":0,"escaping":[]}

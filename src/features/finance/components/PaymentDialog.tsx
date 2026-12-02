@@ -161,7 +161,7 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
               : field === 'amount'
                 ? t('validation.positiveNumber')
                 : field === 'note'
-                  ? t('validation.textTooLong')
+                  ? t(isNoteLong ? 'validation.textTooLong' : 'validation.textRefused')
                   : t('validation.required');
       setErrors({ [field]: message });
       return;

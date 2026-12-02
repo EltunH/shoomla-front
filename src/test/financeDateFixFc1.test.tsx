@@ -259,19 +259,22 @@ test('B-19: Mühasib has the box', async () => {
   expect(dateInput(dialog)).toBeEnabled();
 });
 
-test('B-20 (Q372 a): Baxış and Menecer have no box and no no-edit text', async () => {
+// Closeout BG6 G-47: the prototype card always has the box or the no-edit note (P:16090-16091), so a role without
+// the box gets the note.
+test('B-20 (Q372 a; BG6 G-47): Baxış and Menecer have no box but the no-edit text', async () => {
   for (const email of ['baxis@shoomla.az', 'menecer@shoomla.az']) {
     const { dialog } = await openDetail(email);
     expect(dialog.queryByText(t('finance.expenseDetail.editTitle'))).toBeNull();
-    expect(dialog.queryByText(t('finance.expenseDetail.noEdit'))).toBeNull();
+    expect(dialog.getByText(t('finance.expenseDetail.noEdit'))).toBeVisible();
     cleanup();
   }
 });
 
-test('B-21 (Q372 a, OQ-2 c): «Bütün bağlar» shows no box', async () => {
+test('B-21 (Q372 a, OQ-2 c; BG6 G-47): «Bütün bağlar» shows no box but the no-edit text', async () => {
   useFarmScopeStore.setState({ selection: ALL_FARMS });
   const { dialog } = await openDetail();
   expect(dialog.queryByText(t('finance.expenseDetail.editTitle'))).toBeNull();
+  expect(dialog.getByText(t('finance.expenseDetail.noEdit'))).toBeVisible();
 });
 
 // The mock's rules (AN-108 extension): the backend decides; these pin what the frontend relies on.

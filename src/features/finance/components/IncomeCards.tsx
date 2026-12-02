@@ -399,7 +399,10 @@ export function OtherIncomeCard({ farmId }: { farmId: string | null }) {
                 <X aria-hidden className="size-3 text-danger" />
               </button>
             )}
-            {row.note && <span className="basis-full text-badge text-subtle">{row.note}</span>}
+            {/* A long word wraps here, not past the 390 page (BG6 G-49). */}
+            {row.note && (
+              <span className="basis-full text-badge text-subtle wrap-anywhere">{row.note}</span>
+            )}
           </div>
         );
       })}

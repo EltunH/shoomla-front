@@ -34,7 +34,6 @@ export function ExpenseDetailDialog({
 }) {
   const { t } = useTranslation();
   const detail = useExpenseDetailQuery(row.id, row.farmId);
-  const { canWrite: canFixDate } = useFinancePermissions();
   const data = detail.data;
   const title = data ?? row;
 
@@ -44,7 +43,7 @@ export function ExpenseDetailDialog({
       onOpenChange={(open) => !open && onClose()}
       width="record"
       // Five or more children in the prototype card (title, lines, buttons + two blocks): 880px from 960px up.
-      grows={data !== undefined && blockCount(data, canFixDate) >= 2}
+      grows={data !== undefined && blockCount(data) >= 2}
       variant="list"
       icon={
         <span className="flex size-[34px] flex-none items-center justify-center rounded-control bg-caution-tint">
@@ -77,11 +76,11 @@ const isDebtOf = (data: ExpenseDetail) =>
 /**
  * The blocks `DetailBody` shows under the lines (P:3454-3510): the date fix box or the no-edit note, the crew, the load
  * card, the payments, the FIFO note. The prototype card widens with five children (P:59), so with two of them (BG6 G-1:
- * salary MS-111 700×523, wage MS-021 880).
+ * salary MS-111 700×523, wage MS-021 880). The box or the note always shows (BG6 G-47), so one block for every role.
  */
-const blockCount = (data: ExpenseDetail, canFixDate: boolean) =>
+const blockCount = (data: ExpenseDetail) =>
   [
-    data.dateFix ? canFixDate : true,
+    true,
     data.workers.length > 0,
     data.isShipment,
     data.payments.length > 0 || Boolean(data.generalPaid),
@@ -143,9 +142,10 @@ function DetailBody({ data }: { data: ExpenseDetail }) {
           </div>
         ))}
       </dl>
-      {data.dateFix ? (
-        // Writers only, and not under «Bütün bağlar» (owner Q372 a, OQ-2 c); the backend refuses the rest.
-        canFixDate && <DateFix data={data} limits={data.dateFix} />
+      {data.dateFix && canFixDate ? (
+        // Writers only, and not under «Bütün bağlar» (owner Q372 a, OQ-2 c); the backend refuses the rest. Everyone
+        // else gets the no-edit note: the prototype card always has one of the two (P:16090-16091, BG6 G-47).
+        <DateFix data={data} limits={data.dateFix} />
       ) : (
         <p className="mt-3 text-caption leading-normal text-subtle">
           {t('finance.expenseDetail.noEdit')}

@@ -1,0 +1,30 @@
+(lock wait 0 s)
+-- sahib@shoomla.az Quba Bağı MS-001
+sahib@shoomla.az Quba Bağı MS-001: {"early":"MS-001 · Kommunal | 700x522 | [\"TARİXİ DÜZƏLT\",\"Məbləğ, tərəf və kateqoriya \"]","loaded":"MS-001 · Kommunal | 700x522 | [\"TARİXİ DÜZƏLT\",\"Məbləğ, tərəf və kateqoriya \"]"}
+-- sahib@shoomla.az Quba Bağı MS-002
+sahib@shoomla.az Quba Bağı MS-002: {"early":"MS-002 · Qablaşdırma | 880x599 | [\"TARİXİ DÜZƏLT\",\"Məbləğ, tərəf və kateqoriya \",\"Qeyd seçilmədən edilən ödəni\"]","loaded":"MS-002 · Qablaşdırma | 880x599 | [\"TARİXİ DÜZƏLT\",\"Məbləğ, tərəf və kateqoriya \",\"Qeyd seçilmədən edilən ödəni\"]"}
+-- sahib@shoomla.az Quba Bağı MS-021
+sahib@shoomla.az Quba Bağı MS-021: {"early":"MS-021 · Əmək | 880x696 | [\"TARİXİ DÜZƏLT\",\"Məbləğ, tərəf və kateqoriya \",\"TƏRƏFİN AÇILIŞI — hansı briq\",\"Qeyd seçilmədən edilən ödəni\"]","loaded":"MS-021 · Əmək | 880x696 | [\"TARİXİ DÜZƏLT\",\"Məbləğ, tərəf və kateqoriya \",\"TƏRƏFİN AÇILIŞI — hansı briq\",\"Qeyd seçilmədən edilən ödəni\"]"}
+-- sahib@shoomla.az Quba Bağı GS-002
+sahib@shoomla.az Quba Bağı GS-002: {"early":"GS-002 · Alma — Golden | 880x860 | [\"TARİXİ DÜZƏLT\",\"Məbləğ, tərəf və kateqoriya \",\"PARTİYA KARTI — yükün tam ma\",\"CANLI hesabdır — sezon xərcl\",\"BU QEYDİN ÖDƏNİŞLƏRİ\",\"Qeyd seçilmədən edilən ödəni\"]","loaded":"GS-002 · Alma — Golden | 880x860 | [\"TARİXİ DÜZƏLT\",\"Məbləğ, tərəf və kateqoriya \",\"PARTİYA KARTI — yükün tam ma\",\"CANLI hesabdır — sezon xərcl\",\"BU QEYDİN ÖDƏNİŞLƏRİ\",\"Qeyd seçilmədən edilən ödəni\"]"}
+-- salary
+salary modal: Dekabr 2026 maaşları | 880x628 | ["Quba Bağı · məsrəf (Əmək)","Dekabr 2026 hələ bitməyib — "]
+sahib@shoomla.az Quba Bağı overflow: 0
+-- sahib@shoomla.az Bütün bağlar MS-001
+sahib@shoomla.az Bütün bağlar MS-001: {"early":"MS-001 · Kommunal | 700x436 | [\"Bu qeyd redaktə olunmur: avt\"]","loaded":"MS-001 · Kommunal | 700x436 | [\"Bu qeyd redaktə olunmur: avt\"]"}
+-- sahib@shoomla.az Bütün bağlar MS-002
+sahib@shoomla.az Bütün bağlar MS-002: {"early":"MS-002 · Qablaşdırma | 880x513 | [\"Bu qeyd redaktə olunmur: avt\",\"Qeyd seçilmədən edilən ödəni\"]","loaded":"MS-002 · Qablaşdırma | 880x513 | [\"Bu qeyd redaktə olunmur: avt\",\"Qeyd seçilmədən edilən ödəni\"]"}
+-- sahib@shoomla.az Bütün bağlar MS-021
+sahib@shoomla.az Bütün bağlar MS-021: {"early":"MS-021 · Əmək | 880x610 | [\"Bu qeyd redaktə olunmur: avt\",\"TƏRƏFİN AÇILIŞI — hansı briq\",\"Qeyd seçilmədən edilən ödəni\"]","loaded":"MS-021 · Əmək | 880x610 | [\"Bu qeyd redaktə olunmur: avt\",\"TƏRƏFİN AÇILIŞI — hansı briq\",\"Qeyd seçilmədən edilən ödəni\"]"}
+-- sahib@shoomla.az Bütün bağlar GS-002
+sahib@shoomla.az Bütün bağlar GS-002: {"early":"GS-002 · Alma — Golden | 880x860 | [\"Bu qeyd redaktə olunmur: avt\",\"PARTİYA KARTI — yükün tam ma\",\"CANLI hesabdır — sezon xərcl\",\"BU QEYDİN ÖDƏNİŞLƏRİ\",\"Qeyd seçilmədən edilən ödəni\"]","loaded":"GS-002 · Alma — Golden | 880x860 | [\"Bu qeyd redaktə olunmur: avt\",\"PARTİYA KARTI — yükün tam ma\",\"CANLI hesabdır — sezon xərcl\",\"BU QEYDİN ÖDƏNİŞLƏRİ\",\"Qeyd seçilmədən edilən ödəni\"]"}
+sahib@shoomla.az Bütün bağlar overflow: 0
+-- baxis@shoomla.az Quba Bağı MS-001
+baxis@shoomla.az Quba Bağı MS-001: {"early":"MS-001 · Kommunal | 700x436 | [\"Bu qeyd redaktə olunmur: avt\"]","loaded":"MS-001 · Kommunal | 700x436 | [\"Bu qeyd redaktə olunmur: avt\"]"}
+-- baxis@shoomla.az Quba Bağı MS-002
+baxis@shoomla.az Quba Bağı MS-002: {"early":"MS-002 · Qablaşdırma | 880x513 | [\"Bu qeyd redaktə olunmur: avt\",\"Qeyd seçilmədən edilən ödəni\"]","loaded":"MS-002 · Qablaşdırma | 880x513 | [\"Bu qeyd redaktə olunmur: avt\",\"Qeyd seçilmədən edilən ödəni\"]"}
+-- baxis@shoomla.az Quba Bağı MS-021
+baxis@shoomla.az Quba Bağı MS-021: {"early":"MS-021 · Əmək | 880x610 | [\"Bu qeyd redaktə olunmur: avt\",\"TƏRƏFİN AÇILIŞI — hansı briq\",\"Qeyd seçilmədən edilən ödəni\"]","loaded":"MS-021 · Əmək | 880x610 | [\"Bu qeyd redaktə olunmur: avt\",\"TƏRƏFİN AÇILIŞI — hansı briq\",\"Qeyd seçilmədən edilən ödəni\"]"}
+-- baxis@shoomla.az Quba Bağı GS-002
+baxis@shoomla.az Quba Bağı GS-002: {"early":"GS-002 · Alma — Golden | 880x860 | [\"Bu qeyd redaktə olunmur: avt\",\"PARTİYA KARTI — yükün tam ma\",\"CANLI hesabdır — sezon xərcl\",\"BU QEYDİN ÖDƏNİŞLƏRİ\",\"Qeyd seçilmədən edilən ödəni\"]","loaded":"GS-002 · Alma — Golden | 880x860 | [\"Bu qeyd redaktə olunmur: avt\",\"PARTİYA KARTI — yükün tam ma\",\"CANLI hesabdır — sezon xərcl\",\"BU QEYDİN ÖDƏNİŞLƏRİ\",\"Qeyd seçilmədən edilən ödəni\"]"}
+baxis@shoomla.az Quba Bağı overflow: 0

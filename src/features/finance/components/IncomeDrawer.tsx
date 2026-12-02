@@ -499,7 +499,7 @@ export function IncomeDrawer({
                     : field === 'dueReason'
                       ? t('finance.incomeForm.errors.dueReason')
                       : field === 'note'
-                        ? t('validation.textTooLong')
+                        ? t(isNoteLong ? 'validation.textTooLong' : 'validation.textRefused')
                         : t('validation.required');
       setErrors({ [field]: message });
       return;

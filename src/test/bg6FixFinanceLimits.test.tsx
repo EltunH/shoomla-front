@@ -18,6 +18,8 @@ vi.setConfig({ testTimeout: 40_000 });
 const t = i18n.t.bind(i18n);
 const v1 = `${env.apiBaseUrl}/v1`;
 const TOO_LONG = t('validation.textTooLong');
+// Closeout BG6 G-50: a 422 on a text within the limits gets the plain field refusal, not the 200-letter text.
+const REFUSED = t('validation.textRefused');
 const startsWith = (text: string) => (name: string) => name.startsWith(text);
 type Scope = BoundFunctions<typeof queries>;
 type View = ReturnType<typeof renderApp>;
@@ -78,14 +80,15 @@ describe('G-24 the record void reason (Q572 a)', () => {
     expect(cancels()).toBe(1);
   });
 
-  test('a 422 on `reason` names the field and keeps the dialog', async () => {
+  test('a 422 on `reason` names the field and keeps the dialog (G-50: no length text for a short reason)', async () => {
     server.use(
       http.post(`${v1}/finance/events/:id/cancel`, () => refuseField('reason'), { once: true }),
     );
     const { view, dialog, reason, confirm } = await openVoid('MS-001');
     await paste(view, reason, 'səhv yazılıb');
     await view.user.click(confirm);
-    expect(await dialog.findByText(t('validation.textTooLong'))).toBeVisible();
+    expect(await dialog.findByText(REFUSED)).toBeVisible();
+    expect(dialog.queryByText(TOO_LONG)).toBeNull();
     expect(screen.getByRole('dialog', { name: t('finance.voidPayment.title') })).toBeVisible();
     expect(screen.queryByText(t('common.errors.generic'))).toBeNull();
   });
@@ -153,12 +156,13 @@ describe('G-25 the payment note (Q572 a)', () => {
     await waitFor(() => expect(writes()).toBe(1));
   });
 
-  test('a 422 on `note` names the field', async () => {
+  test('a 422 on `note` names the field (G-50: no length text for a short note)', async () => {
     server.use(http.post(`${v1}/payments`, () => refuseField('note'), { once: true }));
     const { view, dialog, note, save } = await openPay();
     await paste(view, note, 'qeyd');
     await view.user.click(save);
-    expect(await dialog.findByText(TOO_LONG)).toBeVisible();
+    expect(await dialog.findByText(REFUSED)).toBeVisible();
+    expect(dialog.queryByText(TOO_LONG)).toBeNull();
     expect(screen.queryByText(t('common.errors.generic'))).toBeNull();
   });
 });
@@ -200,12 +204,13 @@ describe('G-26 the sale note (Q572 a)', () => {
     await waitFor(() => expect(writes()).toBe(1));
   });
 
-  test('a 422 on `note` names the field, no generic toast', async () => {
+  test('a 422 on `note` names the field, no generic toast (G-50: no length text for a short note)', async () => {
     server.use(http.post(`${v1}/finance/sales`, () => refuseField('note'), { once: true }));
     const { view, drawer, note, save } = await openSale();
     await paste(view, note, 'qeyd');
     await view.user.click(save);
-    expect(await drawer.findByText(TOO_LONG)).toBeVisible();
+    expect(await drawer.findByText(REFUSED)).toBeVisible();
+    expect(drawer.queryByText(TOO_LONG)).toBeNull();
     expect(screen.queryByText(t('common.errors.generic'))).toBeNull();
   });
 });

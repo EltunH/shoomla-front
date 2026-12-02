@@ -170,10 +170,14 @@ export function VoidExpenseDialog({
         />
         {(isTooLong || isRefused) && (
           <p role="alert" className="text-label text-danger">
+            {/* The length text only for a length refusal; another 422 on `reason` says only that it was refused
+                (BG6 G-50). */}
             {t(
-              isRefused && trimmed.length < MIN_REASON
-                ? 'validation.reasonTooShort'
-                : 'validation.textTooLong',
+              isTooLong
+                ? 'validation.textTooLong'
+                : trimmed.length < MIN_REASON
+                  ? 'validation.reasonTooShort'
+                  : 'validation.textRefused',
             )}
           </p>
         )}

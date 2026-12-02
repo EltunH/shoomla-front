@@ -13,8 +13,8 @@ const t = i18n.t.bind(i18n);
 /** The Modal's `grows` width (`src/shared/ui/Modal.tsx` GROWS). */
 const GROWS = 'lg:w-[min(880px,92vw)]';
 
-async function openDetail(docNo: string) {
-  signInAs('sahib@shoomla.az');
+async function openDetail(docNo: string, email = 'sahib@shoomla.az') {
+  signInAs(email);
   const view = renderApp(`${MODULE_PATHS.finance}?tab=opex`);
   await screen.findByRole('heading', { name: t('finance.expenses.allGroup') });
   await view.user.type(
@@ -40,6 +40,12 @@ test('G-1: a record with one block (paid, the date fix box only) stays 700', asy
 test('G-1: a record with two or more blocks (a debt: date fix box and the FIFO note) grows to 880', async () => {
   const dialog = await openDetail('MS-002');
   expect(within(dialog).getByText(t('finance.expenseDetail.fifoNote'))).toBeVisible();
+  expect(dialog.className).toContain(GROWS);
+});
+
+test('G-47: Baxış gets the no-edit note in place of the box, so the debt record MS-002 grows to 880 too', async () => {
+  const dialog = await openDetail('MS-002', 'baxis@shoomla.az');
+  expect(within(dialog).getByText(t('finance.expenseDetail.noEdit'))).toBeVisible();
   expect(dialog.className).toContain(GROWS);
 });
 
