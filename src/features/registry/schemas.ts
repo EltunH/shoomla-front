@@ -491,12 +491,15 @@ export const finCategoryUsageSchema = z.object({
   amount: z.number().int(),
 });
 
-/** 409 DUPLICATE of a finance category write: the existing row (vault 3.10-registry.md:93, any tip). */
+/**
+ * 422 `3.10.5-unique` of a finance category write: the existing row (vault 3.10-registry.md:93, any tip); `kind` is the
+ * row's `type` (FF-b-2: the backend has no SYSTEM type).
+ */
 export const finCategoryDuplicateSchema = z.object({
   existing: z.object({
     id: z.string(),
     name: z.string(),
-    kind: z.enum(['INCOME', 'EXPENSE', 'CAPEX', 'CHANNEL', 'SYSTEM']),
+    kind: z.enum(['INCOME', 'EXPENSE', 'CAPEX', 'CHANNEL']),
     active: z.boolean(),
   }),
 });

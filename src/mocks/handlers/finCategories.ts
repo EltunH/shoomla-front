@@ -137,7 +137,8 @@ const duplicateError = (existing: FinanceCategoryRecord) =>
       existing: {
         id: existing.id,
         name: existing.name,
-        kind: existing.kind,
+        // The row's `type`, as `view` answers it (a SYSTEM row is an expense; FF-b-2).
+        kind: view(existing).type,
         active: existing.active,
       },
     },
