@@ -4025,3 +4025,16 @@ Handoff.md:203`); Q572 a maliyyə qeydləri və səbəbləri üçün 200 seçib 
 - Tövsiyəm: a (prototip qaydası; adsız ödəniş ən köhnə borcları bağlayır (`api/openapi.json:42471` «the rest goes to
   the oldest debts»), ondan əvvəlki tarix hələ olmayan borcu ödəmiş olur) [Ehtimal]. Default: a. Built: a.
 - Cavab:
+
+### Q630 - Satışın ləğvi tara qalığını mənfiyə salacaqsa, ləğv rədd olunsunmu
+
+- Kontekst: Q628 a qurulub (`752842ac`): tara sətri olan satış ləğv olunanda onun TA- hərəkətləri geri alınır. Builder
+  öz əlavəsi ilə bir hal da qurub: geri alma hansısa yerin qalığını mənfiyə salacaqsa (məsələn müştəri yeşikləri artıq
+  qaytarıb), mock ləğvi 409 `STOCK_INSUFFICIENT` `field: taraLines` ilə rədd edir (`src/mocks/handlers/finance.ts:5969`);
+  app ümumi xəta toast-u göstərir. Əsası BR-53 tara qaydası «mənfi yazı BLOK»
+  (`uploads/agri/texniki-hesabat/03-modullar/3.07-materials.md:248`); bu hal üçün sizin ayrıca cavabınız yoxdur.
+- a) rədd: ləğv olunmur, əvvəl tara qaytarma düzəldilməlidir (indiki); b) ləğv olunur, pul geri alınır, tara hərəkətləri
+  yalnız qalıq çatan qədər geri alınır, qalanı ayrıca düzəliş kimi qeyd olunur.
+- Tövsiyəm: a (tara qaydası mənfi qalığa heç yerdə icazə vermir; b səssiz yarımçıq geri alma yaradır) [Ehtimal].
+  Default: a. Built: a.
+- Cavab:
