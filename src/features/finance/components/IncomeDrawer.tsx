@@ -186,6 +186,7 @@ export function IncomeDrawer({
   const [destMarket, setDestMarket] = useState('');
   const [payment, setPayment] = useState<IncomePayment>('PAID');
   const [shipDays, setShipDays] = useState('30');
+  const [isShipDaysSet, setIsShipDaysSet] = useState(false);
   const [dueDate, setDueDate] = useState('');
   const [dueReason, setDueReason] = useState('');
   const [advance, setAdvance] = useState('');
@@ -547,10 +548,16 @@ export function IncomeDrawer({
             .map((line) => ({ lotId: line.lotId, quantityGram: lineGram(line.qty) })),
         }
       : {}),
-    shipReminderDays: Math.max(
-      1,
-      Math.round(Number(shipDays.replace(',', '.')) || DEFAULT_SHIP_DAYS),
-    ),
+    // Only a reminder the user set (Q614 default b, BG6 G-27; as Q594 b): the key is pending (BR-67), so an untouched
+    // field keeps every sale off it.
+    ...(isShipDaysSet
+      ? {
+          shipReminderDays: Math.max(
+            1,
+            Math.round(Number(shipDays.replace(',', '.')) || DEFAULT_SHIP_DAYS),
+          ),
+        }
+      : {}),
     ...(isTaraOn
       ? {
           taraLines: shownTara.map((line) => ({
@@ -1062,7 +1069,10 @@ export function IncomeDrawer({
               <Input
                 {...control}
                 value={shipDays}
-                onChange={(event) => setShipDays(event.target.value)}
+                onChange={(event) => {
+                  setShipDays(event.target.value);
+                  setIsShipDaysSet(true);
+                }}
                 inputMode="numeric"
                 placeholder="30"
                 className={cn(FORM_INPUT, 'min-h-11 tnum')}

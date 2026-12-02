@@ -458,7 +458,7 @@ describe('BW8j4 sales', () => {
         'payment',
         'partyId',
         'receivedById',
-        'shipReminderDays',
+        // Q614 default b (BG6 G-27): the reminder only when the user set it (J4-13), as Q594 b did for `debt`.
       ].toSorted(),
     );
     expect(body).toMatchObject({

@@ -3784,3 +3784,45 @@ pieceRowRanges`) bunu yalnız hədəf cərgəsi olmayan sətirdə təxminlə qə
 - Tövsiyəm: b (boş ekran xəta kimi görünür; mətn heç bir rəqəm hesablamır) [Subyektiv]. Default: b. Built: b (BG5 F5,
   2026-12-02, `materials.stock.noMatch`).
 - Cavab:
+
+## BG6 maliyyə gate-i, round 1 — 2026-12-02
+
+### Q614 - Satışda `shipReminderDays` hər satışda, yoxsa yalnız xatırlatma yazılanda
+
+- Kontekst: Q563 b ilə göndərmə xatırlatması satış sorğusunun içində gedir (BR-67, backend-də hələ yoxdur). İndi hər
+  satışda, nağd yerli satışda da, `shipReminderDays: 30` gedir (gate BG6 G-27, `scripts/parity/gates/bg6/out/E-j4-1280.txt`).
+  Backend tanımadığı açarı olan sorğunu bütünlüklə 422 ilə rədd edir (`BE:src/app.module.ts:119-124`, Q494 a): BR-67
+  gələnə qədər real backend-də heç bir satış yazılmaz. Q594 b eyni halı `debt` üçün belə həll edib.
+- a) indiki kimi: `shipReminderDays` hər satışda gedir;
+  b) yalnız istifadəçi «Xatırlatma (gün)» sahəsini dəyişəndə gedir; toxunulmayıbsa açar sorğuda yoxdur.
+- Tövsiyəm: b (xatırlatmasız satış bu gün real backend-də yazılır, xatırlatmalı satış BR-67-ni gözləyir; Q594 b kimi)
+  [Ehtimal]. Default: b. Built: b (BG6 fix round 1, 2026-12-02): sahəyə toxunulmayıbsa açar getmir; mock açarsız satışda
+  30 günü özü götürür (load card əvvəlki kimi).
+- Cavab:
+
+### Q615 - Menecer Sərmayədə alışın × ləğvini görsünmü
+
+- Kontekst: Menecer Sərmayə tabında alış sətirlərində (MA-004, MA-007) × görür və «Maliyyə qeydini ləğv et? … Ləğv et»
+  açılır (gate BG6 G-21, `scripts/parity/gates/bg6/out/D-toggle-1280.txt`). Bu hüquq Materiallardan gəlir (Tam +
+  «Silə bilər», `ExpenseTable.tsx:182` `canVoidPurchase`); AC-7 isə deyir ki, Menecer maaşdan başqa maliyyə qeydi yazmır.
+  Prototipdə Menecer rolu yoxdur (`wiki/prototype/Finance Tabs Logic.md` §4), bu hal üçün sizin cavabınız yoxdur.
+- a) qalsın: alışın ləğvi Materiallar yazısıdır, Materiallarda edə bildiyini Maliyyədə də edir;
+  b) Maliyyədə yazma hüququ olmayan rol üçün alışın × gizlənsin (ləğv yalnız Materiallardan).
+- Tövsiyəm: a (eyni alışı Materiallarda onsuz da ləğv edə bilir; iki yerdə fərqli qayda çaşdırar) [Subyektiv].
+  Default: a. Built: a (indiki kimi, dəyişiklik yoxdur).
+- Cavab:
+
+### Q616 - «Satış xülasəsi»ndə eyni 3,2 t üçün iki maya
+
+- Kontekst: Gəlir tabının başlığı satılan çəkiyə bağın bütün sortlarının qarışıq mayasını tətbiq edir (prototip
+  P:12701-12705: `liveMayaBlendN` = bağın sort xərcləri ÷ yığım çəkisi): Alma 0,2917 ₼/kq × 3,2 t = «Maya dəyəri
+  933,46 ₼», «Xalis marja 1 976,54 ₼». Q601 a ilə əlavə olunan mövsüm üzrə sort cədvəli eyni ekranda Golden-in öz
+  mayasını götürür: 0,2845 × 3,2 t = «satılanın mayası 910,26 ₼» (gate BG6 G-36, `out/F-maya-app-1280.txt` J5-10). İkisi
+  də backend oxumalarıdır (`/finance/income-summary?farmId` — BR-64, və mövsüm üzrə oxuma); mock-da uyğunsuzluq yoxdur,
+  tərif fərqidir: biri meyvə üzrə qarışıq, biri sort üzrə maya. Frontend-də hesab yoxdur.
+- a) ikisi də qalsın, başlıq prototip kimi qarışıq maya ilə;
+  b) başlıqdakı maya = backend-in sortların `costOfSold` cəmi (sort cədvəli ilə eyni rəqəm; BR-64-ə əlavə);
+  c) başlıqda «orta maya ilə» qeydi yazılsın, rəqəmlər qalsın.
+- Tövsiyəm: b (eyni ekranda eyni satış üçün iki maya istifadəçini çaşdırır; sort mayası daha dəqiqdir) [Ehtimal].
+  Default: a (prototip P:12705, indiki kimi). Built: a (dəyişiklik yoxdur).
+- Cavab:
