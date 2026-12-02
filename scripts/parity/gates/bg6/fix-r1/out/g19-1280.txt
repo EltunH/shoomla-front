@@ -1,0 +1,49 @@
+(lock wait 0 s)
+baxis@shoomla.az Quba Bağı income: {"banner":{"box":"984x41","pad":"10px 13px","border":"1px rgb(241, 245, 249)","bg":"rgb(248, 250, 252)","radius":"10px","font":"12.5px rgb(100, 116, 139)","icon":true,"aboveTabs":true},"notice":false,"overflow":0}
+baxis@shoomla.az Quba Bağı opex: {"banner":{"box":"984x41","pad":"10px 13px","border":"1px rgb(241, 245, 249)","bg":"rgb(248, 250, 252)","radius":"10px","font":"12.5px rgb(100, 116, 139)","icon":true,"aboveTabs":true},"notice":false,"overflow":0}
+baxis@shoomla.az Quba Bağı cash: {"banner":{"box":"984x41","pad":"10px 13px","border":"1px rgb(241, 245, 249)","bg":"rgb(248, 250, 252)","radius":"10px","font":"12.5px rgb(100, 116, 139)","icon":true,"aboveTabs":true},"notice":false,"overflow":0}
+baxis@shoomla.az Quba Bağı cost-price: {"banner":{"box":"984x41","pad":"10px 13px","border":"1px rgb(241, 245, 249)","bg":"rgb(248, 250, 252)","radius":"10px","font":"12.5px rgb(100, 116, 139)","icon":true,"aboveTabs":true},"notice":false,"overflow":0}
+baxis@shoomla.az Quba Bağı capex: {"banner":{"box":"984x41","pad":"10px 13px","border":"1px rgb(241, 245, 249)","bg":"rgb(248, 250, 252)","radius":"10px","font":"12.5px rgb(100, 116, 139)","icon":true,"aboveTabs":true},"notice":false,"overflow":0}
+baxis@shoomla.az Quba Bağı shipments: {"banner":{"box":"984x41","pad":"10px 13px","border":"1px rgb(241, 245, 249)","bg":"rgb(248, 250, 252)","radius":"10px","font":"12.5px rgb(100, 116, 139)","icon":true,"aboveTabs":true},"notice":false,"overflow":0}
+baxis@shoomla.az Quba Bağı storage-lots: {"banner":{"box":"984x41","pad":"10px 13px","border":"1px rgb(241, 245, 249)","bg":"rgb(248, 250, 252)","radius":"10px","font":"12.5px rgb(100, 116, 139)","icon":true,"aboveTabs":true},"notice":false,"overflow":0}
+baxis@shoomla.az Quba Bağı write-offs: {"banner":{"box":"984x41","pad":"10px 13px","border":"1px rgb(241, 245, 249)","bg":"rgb(248, 250, 252)","radius":"10px","font":"12.5px rgb(100, 116, 139)","icon":true,"aboveTabs":true},"notice":false,"overflow":0}
+baxis@shoomla.az «Bütün bağlar» income: {"banner":{"box":"984x41","pad":"10px 13px","border":"1px rgb(241, 245, 249)","bg":"rgb(248, 250, 252)","radius":"10px","font":"12.5px rgb(100, 116, 139)","icon":true,"aboveTabs":true},"notice":false,"overflow":0}
+baxis@shoomla.az Materiallar (reference): {"banner":{"box":"984x41","pad":"10px 13px","border":"1px rgb(241, 245, 249)","bg":"rgb(248, 250, 252)","radius":"10px","font":"12.5px rgb(100, 116, 139)","icon":true,"aboveTabs":"no tabs"},"notice":false,"overflow":0}
+sezonbaxis@shoomla.az Sezon Bağı income: {"banner":{"box":"984x41","pad":"10px 13px","border":"1px rgb(241, 245, 249)","bg":"rgb(248, 250, 252)","radius":"10px","font":"12.5px rgb(100, 116, 139)","icon":true,"aboveTabs":true},"notice":false,"overflow":0}
+sezonbaxis@shoomla.az Sezon Bağı opex: {"banner":{"box":"984x41","pad":"10px 13px","border":"1px rgb(241, 245, 249)","bg":"rgb(248, 250, 252)","radius":"10px","font":"12.5px rgb(100, 116, 139)","icon":true,"aboveTabs":true},"notice":false,"overflow":0}
+sezonbaxis@shoomla.az Sezon Bağı cash: {"banner":{"box":"984x41","pad":"10px 13px","border":"1px rgb(241, 245, 249)","bg":"rgb(248, 250, 252)","radius":"10px","font":"12.5px rgb(100, 116, 139)","icon":true,"aboveTabs":true},"notice":false,"overflow":0}
+sezonbaxis@shoomla.az Sezon Bağı cost-price: {"banner":{"box":"984x41","pad":"10px 13px","border":"1px rgb(241, 245, 249)","bg":"rgb(248, 250, 252)","radius":"10px","font":"12.5px rgb(100, 116, 139)","icon":true,"aboveTabs":true},"notice":false,"overflow":0}
+sezonbaxis@shoomla.az Sezon Bağı capex: {"banner":{"box":"984x41","pad":"10px 13px","border":"1px rgb(241, 245, 249)","bg":"rgb(248, 250, 252)","radius":"10px","font":"12.5px rgb(100, 116, 139)","icon":true,"aboveTabs":true},"notice":false,"overflow":0}
+sezonbaxis@shoomla.az Sezon Bağı shipments: {"banner":{"box":"984x41","pad":"10px 13px","border":"1px rgb(241, 245, 249)","bg":"rgb(248, 250, 252)","radius":"10px","font":"12.5px rgb(100, 116, 139)","icon":true,"aboveTabs":true},"notice":false,"overflow":0}
+sezonbaxis@shoomla.az Sezon Bağı storage-lots: {"banner":{"box":"984x41","pad":"10px 13px","border":"1px rgb(241, 245, 249)","bg":"rgb(248, 250, 252)","radius":"10px","font":"12.5px rgb(100, 116, 139)","icon":true,"aboveTabs":true},"notice":false,"overflow":0}
+sezonbaxis@shoomla.az Sezon Bağı write-offs: {"banner":{"box":"984x41","pad":"10px 13px","border":"1px rgb(241, 245, 249)","bg":"rgb(248, 250, 252)","radius":"10px","font":"12.5px rgb(100, 116, 139)","icon":true,"aboveTabs":true},"notice":false,"overflow":0}
+sezonbaxis@shoomla.az Materiallar (reference): {"banner":{"box":"984x41","pad":"10px 13px","border":"1px rgb(241, 245, 249)","bg":"rgb(248, 250, 252)","radius":"10px","font":"12.5px rgb(100, 116, 139)","icon":true,"aboveTabs":"no tabs"},"notice":false,"overflow":0}
+menecer@shoomla.az Quba Bağı income: {"banner":null,"notice":false,"overflow":0}
+menecer@shoomla.az Quba Bağı opex: {"banner":null,"notice":false,"overflow":0}
+menecer@shoomla.az Quba Bağı cash: {"banner":null,"notice":false,"overflow":0}
+menecer@shoomla.az Quba Bağı cost-price: {"banner":null,"notice":false,"overflow":0}
+menecer@shoomla.az Quba Bağı capex: {"banner":null,"notice":false,"overflow":0}
+menecer@shoomla.az Quba Bağı shipments: {"banner":null,"notice":false,"overflow":0}
+menecer@shoomla.az Quba Bağı storage-lots: {"banner":null,"notice":false,"overflow":0}
+menecer@shoomla.az Quba Bağı write-offs: {"banner":null,"notice":false,"overflow":0}
+menecer@shoomla.az Materiallar (reference): {"banner":null,"notice":false,"overflow":0}
+muhasib@shoomla.az Quba Bağı income: {"banner":null,"notice":false,"overflow":0}
+muhasib@shoomla.az Quba Bağı opex: {"banner":null,"notice":false,"overflow":0}
+muhasib@shoomla.az Quba Bağı cash: {"banner":null,"notice":false,"overflow":0}
+muhasib@shoomla.az Quba Bağı cost-price: {"banner":null,"notice":false,"overflow":0}
+muhasib@shoomla.az Quba Bağı capex: {"banner":null,"notice":false,"overflow":0}
+muhasib@shoomla.az Quba Bağı shipments: {"banner":null,"notice":false,"overflow":0}
+muhasib@shoomla.az Quba Bağı storage-lots: {"banner":null,"notice":false,"overflow":0}
+muhasib@shoomla.az Quba Bağı write-offs: {"banner":null,"notice":false,"overflow":0}
+muhasib@shoomla.az Materiallar (reference): {"banner":{"box":"984x41","pad":"10px 13px","border":"1px rgb(241, 245, 249)","bg":"rgb(248, 250, 252)","radius":"10px","font":"12.5px rgb(100, 116, 139)","icon":true,"aboveTabs":"no tabs"},"notice":false,"overflow":0}
+sahib@shoomla.az Quba Bağı income: {"banner":null,"notice":false,"overflow":0}
+sahib@shoomla.az Quba Bağı opex: {"banner":null,"notice":false,"overflow":0}
+sahib@shoomla.az Quba Bağı cash: {"banner":null,"notice":false,"overflow":0}
+sahib@shoomla.az Quba Bağı cost-price: {"banner":null,"notice":false,"overflow":0}
+sahib@shoomla.az Quba Bağı capex: {"banner":null,"notice":false,"overflow":0}
+sahib@shoomla.az Quba Bağı shipments: {"banner":null,"notice":false,"overflow":0}
+sahib@shoomla.az Quba Bağı storage-lots: {"banner":null,"notice":false,"overflow":0}
+sahib@shoomla.az Quba Bağı write-offs: {"banner":null,"notice":false,"overflow":0}
+sahib@shoomla.az «Bütün bağlar» income: {"banner":null,"notice":true,"overflow":0}
+sahib@shoomla.az Materiallar (reference): {"banner":null,"notice":false,"overflow":0}
+script seconds: 83

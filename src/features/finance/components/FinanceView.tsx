@@ -2,7 +2,7 @@ import { FileOutput, Plus } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { allowsToggle, useCurrentUser } from '@/features/auth';
+import { allowsToggle, isArchived, useCurrentUser } from '@/features/auth';
 import { useAccess, useFarmLockDates, useSelectedFarm } from '@/features/farm-scope';
 import { farmScopeQuery } from '@/shared/api';
 import { formatDate } from '@/shared/lib/format';
@@ -98,7 +98,11 @@ export function FinanceView() {
   // «Bütün bağlar» is view only (OQ-2 c, BW7): every write here, in the tabs and in the cards needs one orchard.
   const permissions = useFinancePermissions();
   // Not in the prototype (it writes there, P:16623-16645): why a finance writer finds no write (Q478 a; as Materiallar).
-  const isAllFarmsWriter = farmId === null && financePermissions(access).canWrite;
+  const roleRights = financePermissions(access);
+  const isAllFarmsWriter = farmId === null && roleRights.canWrite;
+  // P:285-286, P:16791 `roBannerHas`: a role that writes nothing here (the Menecer pays wages, AC-7); on an archived
+  // farm the shell's notice gives the reason (owner decision 6a), as in the other modules (BG6 G-19).
+  const isViewOnly = !roleRights.canWrite && !roleRights.canPayWages && !isArchived(access);
   const [params, setParams] = useSearchParams();
   const tab = toFinanceTab(params.get('tab'));
   const primary = PRIMARY[tab];
@@ -266,6 +270,7 @@ export function FinanceView() {
           </>
         }
       />
+      {isViewOnly && <Callout className="mb-[14px]">{t('common.readOnlyRole')}</Callout>}
       <FinanceTabs
         tab={tab}
         onSelect={(next) => setParams(next === 'income' ? {} : { tab: next }, { replace: true })}

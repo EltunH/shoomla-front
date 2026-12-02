@@ -612,7 +612,8 @@ Deviations:
 - RE5-D5 Money follows «Pul məbləğlərini görür» (Q488 a): the prototype's Operator with Maliyyə «Baxır» sees money (E5,
   P:7871), the app's does not until the toggle is on.
 - RE5-D6 The app's Maliyyə has no read-only banner for a «Baxır» role (pre-existing, every view role today); the
-  prototype shows it (E4).
+  prototype shows it (E4). Closed 2026-12-02 (BG6 G-19): `FinanceView.tsx` shows `common.readOnlyRole` to a role
+  with no finance write (`bw7-all-farms-finance.md` A-26).
 - RE5-D7 RE5-5's draft cites «Q-RE-9 default a»; Q-RE-9 is the lock delegate (Q489). The rule built is the row's text
   (a module in the nav when one covered farm shows it; writes off under «Bütün bağlar»). A per-farm user cannot pick
   «Bütün bağlar» (`farmRoles` only with picked farms, Q486 a), so the case is an all-farms role whose levels differ per

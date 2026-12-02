@@ -196,7 +196,8 @@ bağlar» opens the drawer on a concrete farm with its types». Other finance te
   «Yekunlaşdır», the lock dialog's date and «Saxla»); «Dəyiş» (W-17) and «+ İlkin qalıq» (W-11) already hidden, «Maaş
   hesabla» disabled (W-12); menecer@ had 4 + 9 wage «Ödə». As the draft says.
 - Corrections: A-20 «role banner» is not there: Maliyyə shows no read-only callout to baxis@ on any farm (before and
-  after; the prototype has `roBannerHas`, P:16791). Pre-existing, not part of BW7, left as found.
+  after; the prototype has `roBannerHas`, P:16791). Pre-existing, not part of BW7, left as found. Built 2026-12-02
+  (BG6 G-19, row A-26).
 
 ## Build (BW7, 2026-11-19)
 
@@ -240,12 +241,19 @@ drawer-term cases (now Şamaxı screen with Quba picked), `financeWeightsTonsFc4
 
 ## BG6 fix round 1 (2026-12-02, gate `docs/inventory/gates/bg6-finance.md`)
 
-| #    | input / action                                                                                                         | expected result                                                                                                                                                                                                                        | source                                                                     | test                                                            |
-| ---- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| A-24 | bos@ / teskilat@ (Owner over the organisation, empty `farmIds`), «Bütün bağlar», every finance list and summary (G-18) | only the user's own orchards (`user.farms`): bos@ every list empty and every KPI 0 ₼ / «—» (A-21 reachable), teskilat@ only Sezon / Böyük rows; a demo farm asked by id 403 `FORBIDDEN_SCOPE`; sahib@ keeps Quba + Şamaxı              | `src/mocks/fixtures.ts:108-109` (an empty `farmIds` = the `farms` listed)  | `bg6FixFinanceScope.test.ts` (24)                               |
-| A-25 | the same users open a record / load / lot from a list under «Bütün bağlar» (G-20)                                      | no read of a farm they do not hold, so no 403 on `fin-categories` / `employees` / `users/cash-persons`. Root cause: the G-18 leak listed Quba records (MS-002), whose detail read Quba's lookups (`?farmId=f1`); not the sign-in order | gate `out/D-allfarms-bos-1280.txt` reads list (`…?farmId=f1` after MS-002) | A-24 test; live `scripts/parity/gates/bg6/fix-r1/g18-scope.mjs` |
+| #    | input / action                                                                                                         | expected result                                                                                                                                                                                                                        | source                                                                           | test                                                            |
+| ---- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| A-24 | bos@ / teskilat@ (Owner over the organisation, empty `farmIds`), «Bütün bağlar», every finance list and summary (G-18) | only the user's own orchards (`user.farms`): bos@ every list empty and every KPI 0 ₼ / «—» (A-21 reachable), teskilat@ only Sezon / Böyük rows; a demo farm asked by id 403 `FORBIDDEN_SCOPE`; sahib@ keeps Quba + Şamaxı              | `src/mocks/fixtures.ts:108-109` (an empty `farmIds` = the `farms` listed)        | `bg6FixFinanceScope.test.ts` (24)                               |
+| A-25 | the same users open a record / load / lot from a list under «Bütün bağlar» (G-20)                                      | no read of a farm they do not hold, so no 403 on `fin-categories` / `employees` / `users/cash-persons`. Root cause: the G-18 leak listed Quba records (MS-002), whose detail read Quba's lookups (`?farmId=f1`); not the sign-in order | gate `out/D-allfarms-bos-1280.txt` reads list (`…?farmId=f1` after MS-002)       | A-24 test; live `scripts/parity/gates/bg6/fix-r1/g18-scope.mjs` |
+| A-26 | baxis@ (Quba, «Bütün bağlar»), sezonbaxis@ (Sezon), any role with no finance write, every tab (G-19; A-20 corrected)   | the view-only banner `common.readOnlyRole` under the header, above the tab strip; no writers notice. None for sahib@, muhasib@, menecer@ (wage payments, AC-7); none on an archived farm (the shell's notice, 6a)                      | P:285-286, P:16791 `roBannerHas: !_cwCur && !isExportView && view!=='dashboard'` | `bg6FixFinanceBanner.test.tsx` (12)                             |
 
 Live (`fix-r1/g18-scope.mjs`, 2026-12-02): bos@ and teskilat@ at 1280 and 390, every tab «Satış gəliri 0 ₼», «Ümumi
 məsrəf 0 ₼», «Bu gün 0 ₼ / 0 ₼», «Göndərmə 0», «0 lot», no table row, no detail / card to open, no /v1 answer ≥ 400,
 no read with `farmId=f1` / `f2`, overflow 0; sahib@ «Bütün bağlar» unchanged («Satış gəliri 6 120 ₼», «Ümumi məsrəf
 4 491,50 ₼», «Bu gün 945 ₼ / 4 300 ₼», «Gəlir 5 670 ₼»). Outputs `scripts/parity/gates/bg6/fix-r1/out/g18-*.txt`.
+
+Live A-26 (`fix-r1/g19-banner.mjs`): baxis@ Quba and «Bütün bağlar», sezonbaxis@ Sezon, all 8 tabs: the banner 984×41
+at 1280, 362×60 at 390, above the tab strip, eye icon, the same box and styles as Materiallar's banner for that user
+(the shared `Callout`: padding 10px 13px, 1px #f1f5f9, #f8fafc, radius 10, 12.5px #64748b); menecer@, muhasib@,
+sahib@ none; sahib@ «Bütün bağlar» the writers notice only; overflow 0. The shared `Callout` differs from P:286 (9px
+12px, #e2e8f0, #475569) in every module alike: not changed here.
