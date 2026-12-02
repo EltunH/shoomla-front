@@ -10,8 +10,8 @@ import { FARM_SETTINGS, PRODUCTS } from '../fixtures';
 import { VARIETIES } from '../plantings';
 import { apiError, ok } from '../respond';
 import { accessOn } from '../roles';
-import { accountFromRequest, guard, heldFarmsOf } from '../session';
-import { financeSearchRows, outOfScope } from './finance';
+import { accountFromRequest, guard, userFromRequest } from '../session';
+import { financeSearchRows } from './finance';
 import { materialSearchRows } from './materials';
 
 const v1 = `${env.apiBaseUrl}/v1`;
@@ -45,22 +45,19 @@ function parcelText(farmId: string, position: number | null) {
 /**
  * NOT IN BACKEND YET (AN-25, BR-89): the header search. Every hit kind is read only on the farms where the caller's role
  * sees its module (owner Q432 a, replacing the prototype's fixed rule P:14329), finance amounts only with «Pul
- * məbləğlərini görür» there (R-63). The farm is the asked one, every held farm under «Bütün bağlar» (owner Q433 a; the
- * prototype reads materials by the active farm only, P:7521). Source order, cap and the matched text of each kind as the
- * prototype (P:14329-14342).
+ * məbləğlərini görür» there (R-63). Every farm of the caller's scope, each hit with its farm's name (owner Q433 c, vault
+ * 3.16-cross-cutting.md:64; the prototype reads materials by the active farm only, P:7521). Source order, cap and the
+ * matched text of each kind as the prototype (P:14329-14342).
  */
 export const searchHandlers = [
   http.get(`${v1}/search`, async ({ request }) => {
     const denied = await guard(request, roleSchema.options);
     if (denied) return denied;
     const q = fold((new URL(request.url).searchParams.get('q') ?? '').trim());
-    if (q.length < Q_MIN) {
-      return apiError(422, 'VALIDATION', 'q must be at least 2 characters', {
-        details: { field: 'q' },
-      });
-    }
-    const farms = heldFarmsOf(request);
-    if (!farms) return outOfScope();
+    // Under 2 characters no hit, not 422 (vault 3.16-cross-cutting.md:77, the prototype's `gqHas`).
+    if (q.length < Q_MIN) return ok([]);
+    // Every farm of the caller's scope, whatever farm the header shows (owner Q433 c): the route takes no `farmId`.
+    const farms = userFromRequest(request)?.farms ?? [];
     const user = accountFromRequest(request);
     if (!user) return apiError(401, 'UNAUTHORIZED', 'Not signed in');
     const reading = (module: ModuleId) =>
@@ -112,7 +109,7 @@ export const searchHandlers = [
     const materialFarms = reading('materials');
     for (const row of materialSearchRows(farms.filter((farm) => materialFarms.includes(farm.id)))) {
       if (!has(row.name)) continue;
-      hits.push({ kind: 'MATERIAL', ...row });
+      hits.push({ kind: 'MATERIAL', ...row, farmName: nameOf(row.farmId) });
     }
 
     // Work entries «{Sİ-n} {növ} {blok}» (P:14339), newest first as the journal.
@@ -137,6 +134,7 @@ export const searchHandlers = [
         kind: 'WORK',
         id: entry.id,
         farmId: entry.farmId,
+        farmName: nameOf(entry.farmId),
         docNo: entry.docNo,
         taskTypeName: entry.taskName,
         parcel: entry.parcelId === null ? null : { productName, position },
@@ -154,9 +152,10 @@ export const searchHandlers = [
         kind: 'FINANCE',
         id: row.id,
         farmId: row.farmId,
+        farmName: nameOf(row.farmId),
         docNo: row.docNo,
         partyName: row.partyName,
-        what: row.what,
+        categoryName: row.categoryName,
         entryKind: row.entryKind,
         amount: money ? row.amount : null,
       });

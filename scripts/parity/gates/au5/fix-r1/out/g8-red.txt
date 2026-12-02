@@ -1,0 +1,3 @@
+     × B-3b: a sale without a party reads its number alone, as `r.party||r.cat` (P:14340; G-8) 568ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 32 skipped (33)

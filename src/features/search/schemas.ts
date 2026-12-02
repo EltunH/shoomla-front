@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
-// AN-25 / BR-89 (inferred, mocked in src/mocks/handlers/search.ts): `GET /v1/search?q=&farmId=` answers at most 8 hits
-// in the prototype's source order (kvartals, plantings, materials, work entries, finance records, parties; P:14330-14342).
-// The backend matches, ranks, cuts and drops what the caller may not read; each hit carries the record's own fields and
-// the app words the row (P:14330-14342).
+// AN-25 / BR-89 (inferred, mocked in src/mocks/handlers/search.ts): `GET /v1/search?q=` answers at most 8 hits over
+// every farm of the caller's scope, whatever the header farm (owner Q433 c), in the prototype's source order (kvartals,
+// plantings, materials, work entries, finance records, parties; P:14330-14342). The backend matches, ranks, cuts and drops
+// what the caller may not read; each hit carries the record's own fields and its farm's name, and the app words the row.
 
 const parcel = {
   farmId: z.string(),
@@ -26,6 +26,7 @@ export const searchHitSchema = z.discriminatedUnion('kind', [
     /** The row id of the Anbar screen: the material for «Anbarda» / «Yararsız», the merged field row for «Sahədə». */
     id: z.string(),
     farmId: z.string(),
+    farmName: z.string(),
     name: z.string(),
     state: z.enum(['IN_FIELD', 'IN_STOCK', 'UNUSABLE']),
     quantityMilli: z.number().int(),
@@ -37,6 +38,7 @@ export const searchHitSchema = z.discriminatedUnion('kind', [
     kind: z.literal('WORK'),
     id: z.string(),
     farmId: z.string(),
+    farmName: z.string(),
     docNo: z.string(),
     taskTypeName: z.string(),
     /** The line's kvartal; null = an imported line without one («—», P:9552). */
@@ -53,10 +55,14 @@ export const searchHitSchema = z.discriminatedUnion('kind', [
     kind: z.literal('FINANCE'),
     id: z.string(),
     farmId: z.string(),
+    farmName: z.string(),
     docNo: z.string().nullable(),
     partyName: z.string().nullable(),
-    /** The category, or the product of a sale (`r.cat || r.product`, P:14340). */
-    what: z.string().nullable(),
+    /**
+     * The category; null on a product sale. The row reads `r.party || r.cat` (P:14340), so a sale without a party shows
+     * its number alone; the backend still matches the sale's product (`r.cat || r.product`).
+     */
+    categoryName: z.string().nullable(),
     entryKind: z.enum(['INCOME', 'EXPENSE', 'CAPEX', 'CASH']),
     /** Qepik; null without «Pul məbləğlərini görür» on the record's farm (R-63, owner Q488 a). */
     amount: z.number().int().nullable(),

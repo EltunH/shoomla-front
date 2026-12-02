@@ -24,7 +24,7 @@ const MUHASIB = 'muhasib@shoomla.az';
 const AQRONOM = 'aqronom@shoomla.az';
 const plain = (text: string) => text.replace(/ /g, ' ');
 
-type Hit = { kind: string; amount?: number | null };
+type Hit = { kind: string; farmId: string; farmName?: string; amount?: number | null };
 async function ask(email: string, query: string) {
   const user = USERS.find((item) => item.email === email)!;
   const response = await fetch(`${SEARCH}?${query}`, {
@@ -77,57 +77,55 @@ beforeEach(() => {
 });
 
 describe('mock GET /v1/search (BR-89)', () => {
-  test('B-1: under 2 trimmed characters the backend refuses (422)', async () => {
-    expect((await ask(SAHIB, 'q=G&farmId=f1')).status).toBe(422);
-    expect((await ask(SAHIB, 'q=%20g%20&farmId=f1')).error?.code).toBe('VALIDATION');
+  test('B-1: under 2 trimmed characters the backend answers no hit (vault 3.16-cross-cutting.md:77)', async () => {
+    expect(await ask(SAHIB, 'q=G')).toEqual({ status: 200, hits: [], error: undefined });
+    expect(await ask(SAHIB, 'q=%20g%20')).toEqual({ status: 200, hits: [], error: undefined });
   });
 
   test('B-5: at most 8 hits', async () => {
-    const { hits } = await ask(SAHIB, 'q=S%C4%B0-0&farmId=f1');
+    const { hits } = await ask(SAHIB, 'q=S%C4%B0-0');
     expect(hits).toHaveLength(8);
     expect(hits.every((hit) => hit.kind === 'WORK')).toBe(true);
   });
 
   test('B-4: case and ə / ı fold (owner Q434 a): «BAKI» = «bakı», «aaf meyve» finds «Aaf Meyvə»', async () => {
-    const lower = await ask(SAHIB, 'q=bak%C4%B1&farmId=f1');
-    const upper = await ask(SAHIB, 'q=BAKI&farmId=f1');
+    const lower = await ask(SAHIB, 'q=bak%C4%B1');
+    const upper = await ask(SAHIB, 'q=BAKI');
     expect(lower.hits.length).toBeGreaterThan(0);
     expect(upper.hits).toEqual(lower.hits);
-    expect((await ask(SAHIB, 'q=aaf%20meyve&farmId=f1')).hits).toContainEqual(
+    expect((await ask(SAHIB, 'q=aaf%20meyve')).hits).toContainEqual(
       expect.objectContaining({ kind: 'PARTY', name: 'Aaf Meyvə MMC' }),
     );
   });
 
   test('B-9 / B-10 / B-11: a role gets hits of the modules it reads only (owner Q432 a)', async () => {
-    expect((await ask(OPERATOR, 'q=bak%C4%B1&farmId=f1')).hits).toEqual([]);
-    const operator = await ask(OPERATOR, 'q=Bordo&farmId=f1');
+    expect((await ask(OPERATOR, 'q=bak%C4%B1')).hits).toEqual([]);
+    const operator = await ask(OPERATOR, 'q=Bordo');
     expect(operator.hits.map((hit) => hit.kind)).toEqual(['MATERIAL']);
     // The Mühasib has no Sahə işləri or Əkmələr (DEFAULT_LEVELS); the prototype gave it work entries (au5 R).
-    expect((await ask(MUHASIB, 'q=S%C4%B0-0&farmId=f1')).hits).toEqual([]);
-    expect((await ask(MUHASIB, 'q=Go&farmId=f1')).hits.map((hit) => hit.kind)).not.toContain(
-      'PLANTING',
-    );
-    const kinds = new Set((await ask(AQRONOM, 'q=1-ci&farmId=f1')).hits.map((hit) => hit.kind));
+    expect((await ask(MUHASIB, 'q=S%C4%B0-0')).hits).toEqual([]);
+    expect((await ask(MUHASIB, 'q=Go')).hits.map((hit) => hit.kind)).not.toContain('PLANTING');
+    const kinds = new Set((await ask(AQRONOM, 'q=1-ci')).hits.map((hit) => hit.kind));
     expect([...kinds].every((kind) => kind === 'PARCEL' || kind === 'WORK')).toBe(true);
   });
 
-  test('B-12: a farm outside the scope is 403; «Bütün bağlar» covers only held farms', async () => {
-    const refused = await ask('sezonbaxis@shoomla.az', 'q=Go&farmId=f1');
-    expect(refused.status).toBe(403);
-    expect(refused.error?.code).toBe('FORBIDDEN_SCOPE');
-    const sezon = await ask('sezon@shoomla.az', 'q=Go&farmId=all');
+  test('B-12: every farm of the caller’s scope, each hit with its farm’s name (owner Q433 c)', async () => {
+    const sahib = await ask(SAHIB, 'q=Topaz');
+    expect(sahib.hits.map((hit) => hit.farmId)).toEqual(expect.arrayContaining(['f1', 'f2']));
+    expect(sahib.hits.every((hit) => typeof hit.farmName === 'string' && hit.farmName)).toBe(true);
+    const sezon = await ask('sezonbaxis@shoomla.az', 'q=Go');
     expect(sezon.hits.length).toBeGreaterThan(0);
-    expect(sezon.hits.every((hit) => (hit as { farmId?: string }).farmId === 'f4')).toBe(true);
+    expect(sezon.hits.every((hit) => hit.farmId === 'f4' || hit.farmId === 'f5')).toBe(true);
   });
 
   test('B-15: finance amounts only with «Pul məbləğlərini görür» (R-63)', async () => {
     await sahibPut('/roles/OPERATOR/modules/finance', { role: 'OPERATOR', level: 'VIEW' });
-    const { hits } = await ask(OPERATOR, 'q=GS-0&farmId=f1');
+    const { hits } = await ask(OPERATOR, 'q=GS-0');
     expect(hits.length).toBeGreaterThan(0);
     expect(hits.every((hit) => hit.kind === 'FINANCE' && hit.amount === null)).toBe(true);
-    expect(
-      (await ask(SAHIB, 'q=GS-0&farmId=f1')).hits.every((hit) => typeof hit.amount === 'number'),
-    ).toBe(true);
+    expect((await ask(SAHIB, 'q=GS-0')).hits.every((hit) => typeof hit.amount === 'number')).toBe(
+      true,
+    );
   });
 });
 
@@ -153,14 +151,15 @@ describe('header search box', () => {
     expect(input).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('B-3: «bakı» lists the backend hits worded as the prototype rows', async () => {
+  test('B-3: «bakı» lists the backend hits worded as the prototype rows, each with its farm', async () => {
     await search('bakı');
     const root = await list();
     expect(rows(root)).toEqual([
-      'GS-005 · Bakı Marketləri ASC | Gəlir · 400 ₼',
-      'GS-001 · Bakı Marketləri ASC | Gəlir · 960 ₼',
-      'GS-006 · Bakı Marketləri ASC | Gəlir · 180 ₼',
-      'Bakı Marketləri ASC | Müştəri · Reyestr',
+      'GS-005 · Bakı Marketləri ASC | Quba Bağı · Gəlir · 400 ₼',
+      'GS-001 · Bakı Marketləri ASC | Quba Bağı · Gəlir · 960 ₼',
+      'GS-006 · Bakı Marketləri ASC | Quba Bağı · Gəlir · 180 ₼',
+      'Bakı Marketləri ASC · Quba Bağı | Müştəri · Reyestr',
+      'Bakı Marketləri ASC · Şamaxı Bağı | Müştəri · Reyestr',
     ]);
   });
 
@@ -171,16 +170,16 @@ describe('header search box', () => {
     await view.user.type(view.input, 'Parsinka');
     await waitFor(async () =>
       expect(rows(await list())).toEqual([
-        'Parsinka (stolba) | Anbarda · 1 465 ədəd · Quba Bağı anbarı',
-        'Parsinka (stolba) | Yararsız · 35 ədəd · Yolda qırıldı',
-        'MA-004 · Parsinka (stolba) — anbar alışı | Sərmayə · 0 ₼',
+        'Parsinka (stolba) | Quba Bağı · Anbarda · 1 465 ədəd · Quba Bağı anbarı',
+        'Parsinka (stolba) | Quba Bağı · Yararsız · 35 ədəd · Yolda qırıldı',
+        'MA-004 · Parsinka (stolba) — anbar alışı | Quba Bağı · Sərmayə · 0 ₼',
       ]),
     );
     await view.user.clear(view.input);
     await view.user.type(view.input, 'Sİ-015');
     await waitFor(async () =>
       expect(rows(await list())).toEqual([
-        'Sİ-015 · Budama | Alma bağı · 1-ci kvartal · 27.10.2026 · gözləyir',
+        'Sİ-015 · Budama | Quba Bağı · Alma bağı · 1-ci kvartal · 27.10.2026 · gözləyir',
       ]),
     );
   });
@@ -206,6 +205,11 @@ describe('header search box', () => {
     );
   });
 
+  test('B-3b: a sale without a party reads its number alone, as `r.party||r.cat` (P:14340; G-8)', async () => {
+    await search('GS-004');
+    expect(rows(await list())).toEqual(['GS-004 | Quba Bağı · Gəlir · 210 ₼']);
+  });
+
   test('B-13: no hit shows «Nəticə tapılmadı»', async () => {
     await search('zzzz');
     expect(await screen.findByText('Nəticə tapılmadı')).toBeInTheDocument();
@@ -217,7 +221,19 @@ describe('header search box', () => {
     await search('bakı');
     await list();
     expect(requests.map((url) => new URL(url).searchParams.get('q'))).toEqual(['bakı']);
-    expect(new URL(requests[0]!).searchParams.get('farmId')).toBe('f1');
+    // The scope is the caller's, not the header farm (owner Q433 c).
+    expect(new URL(requests[0]!).searchParams.has('farmId')).toBe(false);
+  });
+
+  test('B-12: on one farm the hits of every held farm, each naming its farm (owner Q433 c)', async () => {
+    await search('Topaz', SAHIB, 'f2');
+    await waitFor(async () => {
+      const found = rows(await list()).filter((row) => row.startsWith('Topaz 100 EC |'));
+      expect(found).toEqual([
+        expect.stringMatching(/^Topaz 100 EC \| Quba Bağı · Anbarda · /),
+        expect.stringMatching(/^Topaz 100 EC \| Şamaxı Bağı · Anbarda · /),
+      ]);
+    });
   });
 
   test('B-20: the last text wins over a slower earlier answer', async () => {
@@ -231,11 +247,28 @@ describe('header search box', () => {
     await view.user.clear(view.input);
     await view.user.type(view.input, 'bakı');
     await waitFor(async () =>
-      expect(rows(await list())).toContain('Bakı Marketləri ASC | Müştəri · Reyestr'),
+      expect(rows(await list())).toContain('Bakı Marketləri ASC · Quba Bağı | Müştəri · Reyestr'),
     );
     await act(() => delay(900));
-    expect(rows(await list())).toContain('Bakı Marketləri ASC | Müştəri · Reyestr');
+    expect(rows(await list())).toContain('Bakı Marketləri ASC · Quba Bağı | Müştəri · Reyestr');
     expect(rows(await list()).join()).not.toMatch(/Bordo/);
+  });
+
+  test('B-22: while the next text waits, the previous rows are marked loading and do not open (G-3)', async () => {
+    server.use(
+      http.get(SEARCH, async ({ request }) => {
+        if (new URL(request.url).searchParams.get('q') === 'bakıx') await delay(900);
+      }),
+    );
+    const view = await search('bakı');
+    const root = await list();
+    await view.user.type(view.input, 'x');
+    expect(root).toHaveAttribute('aria-busy', 'true');
+    await view.user.click(within(root).getAllByRole('option')[0]!);
+    expect(view.router.state.location.pathname).toBe(MODULE_PATHS.dashboard);
+    expect(view.input).toHaveValue('bakıx');
+    expect(await screen.findByText('Nəticə tapılmadı', {}, { timeout: 2000 })).toBeInTheDocument();
+    expect(await list()).not.toHaveAttribute('aria-busy');
   });
 
   test('B-14: a failed request shows «Axtarış alınmadı», no toast', async () => {
@@ -248,7 +281,7 @@ describe('header search box', () => {
   test('B-15: without money the finance row shows «—»', async () => {
     await sahibPut('/roles/OPERATOR/modules/finance', { role: 'OPERATOR', level: 'VIEW' });
     await search('GS-005', OPERATOR);
-    expect(rows(await list())).toEqual(['GS-005 · Bakı Marketləri ASC | Gəlir · —']);
+    expect(rows(await list())).toEqual(['GS-005 · Bakı Marketləri ASC | Quba Bağı · Gəlir · —']);
   });
 
   test('B-9: the Operator finds no party or sale', async () => {
@@ -271,13 +304,42 @@ describe('header search box', () => {
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
     await view.user.click(view.input);
     await list();
-    // Four rows: the fourth arrow marks the party, a fifth stays on it.
-    await view.user.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{Enter}');
+    // Five rows: the fifth arrow marks the last party, a sixth stays on it.
+    await view.user.keyboard(
+      '{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{Enter}',
+    );
     await waitFor(() =>
       expect(view.router.state.location.pathname).toBe(`${MODULE_PATHS.registry}/customers`),
     );
     expect(view.input).toHaveValue('');
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+
+  test('B-7b: ArrowUp with no row marked marks the last row (G-5)', async () => {
+    const view = await search('bakı');
+    const options = within(await list()).getAllByRole('option');
+    await view.user.keyboard('{ArrowUp}');
+    expect(view.input).toHaveAttribute('aria-activedescendant', options.at(-1)!.id);
+  });
+
+  test('B-7c: the pointer and the arrows share one mark, one tinted row (G-4)', async () => {
+    const view = await search('bakı');
+    const options = within(await list()).getAllByRole('option');
+    await view.user.keyboard('{ArrowDown}');
+    await view.user.hover(options[2]!);
+    const selected = () =>
+      options.flatMap((option, index) =>
+        option.getAttribute('aria-selected') === 'true' ? [index] : [],
+      );
+    expect(selected()).toEqual([2]);
+    expect(view.input).toHaveAttribute('aria-activedescendant', options[2]!.id);
+    await view.user.keyboard('{ArrowDown}');
+    expect(selected()).toEqual([3]);
+    await view.user.unhover(options[2]!);
+    expect(selected()).toEqual([3]);
+    await view.user.hover(options[1]!);
+    await view.user.unhover(options[1]!);
+    expect(selected()).toEqual([]);
   });
 });
 
@@ -335,6 +397,14 @@ describe('hit clicks (B-8)', () => {
     expect(
       await screen.findByRole('button', { name: /Bordo qarışığı/, expanded: true }),
     ).toBeInTheDocument();
+  });
+
+  test('a hit of another farm switches the header farm to it (owner Q433 c)', async () => {
+    const view = await pick('Sİ-013', /Sİ-013/);
+    await waitFor(() => expect(view.router.state.location.pathname).toBe(MODULE_PATHS.fieldWork));
+    expect(useFarmScopeStore.getState().selection).toBe('f2');
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getAllByText(/Sİ-013/).length).toBeGreaterThan(0);
   });
 
   test('a work entry opens Sahə işləri with its detail', async () => {

@@ -5422,19 +5422,24 @@ function csvNote(row: ExpenseMockRow) {
 
 /**
  * BR-89 (AN-25, mocked): the finance records the header search reads (`this.finList()`, P:14340): Gəlir, Məsrəf, Sərmayə
- * and Kassa rows of the farms, void ones too, newest first. `what` is the category, or the product of a sale.
+ * and Kassa rows of the farms, void ones too, newest first. `what` (matched) is the category, or the product of a sale;
+ * `categoryName` (shown, P:14340 `r.party || r.cat`) is the category, null on a product sale.
  */
 export function financeSearchRows(farmIds: string[]) {
-  const records = expenseRows(farmIds).map((row) => ({
-    id: row.id,
-    farmId: row.farmId,
-    docNo: row.docNo,
-    partyName: row.partyName,
-    what: row.kind === 'INCOME' ? (saleRow(row).product ?? row.categoryName) : row.categoryName,
-    entryKind: row.kind,
-    amount: row.amount,
-    businessDate: row.businessDate,
-  }));
+  const records = expenseRows(farmIds).map((row) => {
+    const product = row.kind === 'INCOME' ? saleRow(row).product : null;
+    return {
+      id: row.id,
+      farmId: row.farmId,
+      docNo: row.docNo,
+      partyName: row.partyName,
+      what: product ?? row.categoryName,
+      categoryName: product ? null : row.categoryName,
+      entryKind: row.kind,
+      amount: row.amount,
+      businessDate: row.businessDate,
+    };
+  });
   const cash = db.cashOperations
     .filter((op) => farmIds.includes(op.farmId))
     .map((op) => ({
@@ -5443,6 +5448,7 @@ export function financeSearchRows(farmIds: string[]) {
       docNo: op.docNo,
       partyName: op.counterparty,
       what: null,
+      categoryName: null,
       entryKind: 'CASH' as const,
       amount: Math.abs(op.amount),
       businessDate: op.businessDate,

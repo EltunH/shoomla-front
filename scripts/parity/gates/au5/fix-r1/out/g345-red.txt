@@ -1,0 +1,8 @@
+     × B-22: while the next text waits, the previous rows are marked loading and do not open (G-3) 649ms
+     × B-7b: ArrowUp with no row marked marks the last row (G-5) 422ms
+     × B-7c: the pointer and the arrows share one mark, one tinted row (G-4) 483ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+Error: [2mexpect([22m[31melement[39m[2m).toHaveAttribute([22m[32m[32m"aria-busy"[32m[39m[2m, [22m[32m[32m"true"[32m[39m[2m) // element.getAttribute("aria-busy") === "true"[22m
+Error: [2mexpect([22m[31melement[39m[2m).toHaveAttribute([22m[32m[32m"aria-activedescendant"[32m[39m[2m, [22m[32m[32m"_r_8_-4"[32m[39m[2m) // element.getAttribute("aria-activedescendant") === "_r_8_-4"[22m
+AssertionError: expected [ +0 ] to deeply equal [ 2 ]
+      Tests  3 failed | 29 skipped (32)

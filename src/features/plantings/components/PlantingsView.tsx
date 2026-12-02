@@ -470,7 +470,6 @@ function AllFarmsPlantings({ farms, expanded }: { farms: Farm[]; expanded: Expan
   );
 }
 
-/** «Əkmələr & Mövsümlər» screen (PLANTINGS_SPEC section 8.1) for the selected orchard or all of them. */
 /** The navigation state of a header search planting hit (`features/search`, AU5). */
 const arrivalSchema = z.object({ plantSearch: z.string() });
 
@@ -486,6 +485,7 @@ function useSearchArrival() {
   }, [sort, location.search, navigate]);
 }
 
+/** «Əkmələr & Mövsümlər» screen (PLANTINGS_SPEC section 8.1) for the selected orchard or all of them. */
 export function PlantingsView() {
   const { t } = useTranslation();
   useSearchArrival();

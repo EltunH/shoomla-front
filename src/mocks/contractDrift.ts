@@ -80,7 +80,7 @@ export const contractDrift: readonly ContractDrift[] = [
     op: 'GET /v1/search',
     kind: 'route',
     slice: 'pending',
-    note: 'the header search over kvartals, plantings, materials, work entries, finance records and parties, 8 hits by the caller’s modules, money and farm scope (AU5, AN-25, owner Q432 a .. Q434 a, rule «frontend logic first»): BR-89',
+    note: 'the header search over kvartals, plantings, materials, work entries, finance records and parties, 8 hits by the caller’s modules and money, every farm of the caller’s scope with each hit’s farm name, no farmId (AU5, AN-25, owner Q432 a, Q433 c, Q434 a, rule «frontend logic first»): BR-89',
   },
   {
     op: 'GET /v1/task-types/{id}/delete-impact',
