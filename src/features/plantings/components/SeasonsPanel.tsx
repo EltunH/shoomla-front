@@ -211,7 +211,7 @@ function ParcelMaturity({
     ? status.youngCount > 0
       ? t('plantings.season.parcels.young', {
           count: status.youngCount,
-          cost: formatManat(status.youngCostQepik),
+          cost: status.youngCostQepik === null ? '—' : formatManat(status.youngCostQepik),
         })
       : t('plantings.season.parcels.allMature')
     : rows.some((row) => row.young)

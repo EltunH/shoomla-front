@@ -60,14 +60,14 @@ function useCheckRows(checks: CloseChecks | undefined, endOn: string, farmId: st
         ? t('plantings.closeDialog.checks.harvestOk', {
             weight: formatWeight(harvest.harvestGram),
             noHarvest:
-              harvest.noHarvestCostQepik > 0
+              harvest.noHarvestCostQepik !== null && harvest.noHarvestCostQepik > 0
                 ? t('plantings.closeDialog.checks.noHarvestCost', {
                     cost: formatManat(harvest.noHarvestCostQepik),
                     ...terms,
                   })
                 : '',
           })
-        : harvest.seasonCostQepik > 0
+        : harvest.seasonCostQepik !== null && harvest.seasonCostQepik > 0
           ? t('plantings.closeDialog.checks.harvestNoneCost', {
               cost: formatManat(harvest.seasonCostQepik),
             })
@@ -118,7 +118,10 @@ function useCheckRows(checks: CloseChecks | undefined, endOn: string, farmId: st
       ? [
           {
             ok: true,
-            text: t('plantings.closeDialog.checks.carry', { cost: formatManat(carry.costQepik) }),
+            text: t('plantings.closeDialog.checks.carry', {
+              // A hidden amount is left out (FF-c-2): «—».
+              cost: carry.costQepik === null ? '—' : formatManat(carry.costQepik),
+            }),
           },
         ]
       : []),

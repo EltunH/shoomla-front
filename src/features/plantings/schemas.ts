@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { ApiSchemas } from '@/shared/api';
+import { hiddenMoneySchema, type ApiSchemas } from '@/shared/api';
 import { VALIDATION_KEYS } from '@/shared/i18n';
 
 // Contract for /v1/plantings, /v1/seasons, /v1/varieties (backend 3.05 + PLAN-plantings; docs/design/PLANTINGS_SPEC.md
@@ -358,13 +358,13 @@ export const seasonStatusDetailSchema = z.object({
   parcels: z.array(
     z.object({
       parcelId: z.string(),
-      /** Cost capitalised on a young parcel this season, qepik. */
-      youngCostQepik: z.number().int(),
+      /** Cost capitalised on a young parcel this season, qepik; null when hidden («Money read», FF-c-2). */
+      youngCostQepik: hiddenMoneySchema,
       youngHarvestGram: z.number().int(),
     }),
   ),
   youngCount: z.number().int(),
-  youngCostQepik: z.number().int(),
+  youngCostQepik: hiddenMoneySchema,
 });
 
 /**
@@ -376,9 +376,9 @@ export const closeChecksSchema = z.object({
   harvest: z.object({
     ok: z.boolean(),
     harvestGram: z.number().int(),
-    /** Season cost on parcels with no harvest (stays out of the maya). */
-    noHarvestCostQepik: z.number().int(),
-    seasonCostQepik: z.number().int(),
+    /** Season cost on parcels with no harvest (stays out of the maya); null when hidden (FF-c-2). */
+    noHarvestCostQepik: hiddenMoneySchema,
+    seasonCostQepik: hiddenMoneySchema,
   }),
   varieties: z.object({ ok: z.boolean(), unfinished: z.array(z.string()) }),
   openWork: z.object({
@@ -407,7 +407,7 @@ export const closeChecksSchema = z.object({
     ),
   }),
   /** R-07g cost moved to the next season; null when none. */
-  carry: z.object({ costQepik: z.number().int() }).nullable(),
+  carry: z.object({ costQepik: hiddenMoneySchema }).nullable(),
   denominator: z.object({
     ok: z.boolean(),
     harvestGram: z.number().int(),

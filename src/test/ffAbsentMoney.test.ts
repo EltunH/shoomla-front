@@ -9,6 +9,7 @@ import {
 } from '@/features/field-work/schemas';
 import { receiptDetailSchema } from '@/features/materials/api/taraApi';
 import { parcelFieldRecordSchema } from '@/features/materials/schemas';
+import { closeChecksSchema, seasonStatusDetailSchema } from '@/features/plantings/schemas';
 import { searchHitSchema } from '@/features/search/schemas';
 
 // FINAL-2026-12 FF-X-3 (docs/inventory/drafts/ff-frontend-fixes.md FF-3): the backend leaves a hidden money key out
@@ -30,6 +31,7 @@ const financeRecord = shapeOf(element(unwrap(row.financeRecords)));
 const crew = shapeOf(crewLineSchema);
 const worker = shapeOf(element(detail.workers));
 const financeHit = searchHitSchema.options.find((option) => option.shape.kind.value === 'FINANCE');
+const closeHarvest = shapeOf(closeChecksSchema).harvest;
 
 const cases: [string, z.ZodType | undefined, unknown][] = [
   ['work line wageShare', row.wageShare, null],
@@ -52,6 +54,20 @@ const cases: [string, z.ZodType | undefined, unknown][] = [
   ['tara receipt value', shapeOf(receiptDetailSchema).value, null],
   ['tara receipt moneyRecord', shapeOf(receiptDetailSchema).moneyRecord, null],
   ['search FINANCE hit amount', financeHit && shapeOf(financeHit).amount, null],
+  // FF-c-2: the season status and the close checks.
+  ['season status youngCostQepik', shapeOf(seasonStatusDetailSchema).youngCostQepik, null],
+  [
+    'season status parcels[].youngCostQepik',
+    shapeOf(element(shapeOf(seasonStatusDetailSchema).parcels)).youngCostQepik,
+    null,
+  ],
+  ['close checks harvest.noHarvestCostQepik', shapeOf(closeHarvest).noHarvestCostQepik, null],
+  ['close checks harvest.seasonCostQepik', shapeOf(closeHarvest).seasonCostQepik, null],
+  [
+    'close checks carry.costQepik',
+    shapeOf(unwrap(shapeOf(closeChecksSchema).carry)).costQepik,
+    null,
+  ],
 ];
 
 describe('FF-X-3 an absent money key parses as hidden', () => {

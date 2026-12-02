@@ -477,6 +477,29 @@ describe('F4-13 .. F4-17 close and reopen', () => {
     expect(queryOf(reads[0]!.url)).toEqual(expect.objectContaining({ farmId: 'f1' }));
   });
 
+  // FINAL-2026-12 FF-c-2 (docs/inventory/drafts/ff-frontend-fixes.md FF-c2): a hidden amount is left out («Money
+  // read»); the checks still read and show, the amounts as «—» or not named.
+  test('FF-c-2: close checks without the money keys still show the six rows; the carry cost «—»', async () => {
+    server.use(
+      http.get(`${v1}/seasons/:id/close-checks`, () =>
+        HttpResponse.json({
+          data: {
+            harvest: { ok: false, harvestGram: 0 },
+            varieties: { ok: true, unfinished: [] },
+            openWork: { ok: true, count: 0, entries: [] },
+            lateSales: { ok: true, count: 0, sales: [] },
+            carry: {},
+            denominator: { ok: true, harvestGram: 15_000, saleGram: 0 },
+          },
+        }),
+      ),
+    );
+    const { dialog } = await openClose();
+    await waitFor(() => expect(within(dialog).getAllByRole('listitem')).toHaveLength(6));
+    expect(within(dialog).getByText(c('checks.harvestNone'))).toBeInTheDocument();
+    expect(within(dialog).getByText(c('checks.carry', { cost: '—' }))).toBeInTheDocument();
+  });
+
   test('F4-14 the checks read answers 404: the reason box shows, the save after 3 letters posts `{endOn, farmId, reason}`', async () => {
     server.use(http.get(`${v1}/seasons/:id/close-checks`, notFound));
     const closes = sent('POST', /\/v1\/seasons\/sz-f1-alma\/close$/);
