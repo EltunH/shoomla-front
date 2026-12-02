@@ -4295,3 +4295,116 @@ Mənbə: gate BF1x round 2 G-11 (`docs/inventory/gates/bf1x-group.md`)
 - Built: c (bu gün); a növbəti qrupda (FX5) qurulacaq
 
 Cavab:
+
+## FX5 qrupu (müqavilənin qalan xəta mətnləri, hədlər, Q385 / Q646 / Q651) — 2026-12-02
+
+Tam kontekst: `docs/questions/fx5.md` (eyni nömrələr). Builder «Default» ilə qurur.
+
+### Q652 - Su saatı olan iş növünü «Suvarma» qrupundan çıxarmaq
+
+Mənbə: `docs/inventory/drafts/fx5a-error-mappings.md` FX5a-1
+
+- Kontekst: backend «Suvarma» qrupundakı iş növünü başqa qrupa keçirməyə icazə vermir, əgər onun tamamlanmış işində su
+  saatı yazılıbsa (422 `3.10.5-water-facts`, `api/openapi.json:35218`); «Suvarma»ya keçmək sərbəstdir. App bu gün ümumi
+  «Xəta baş verdi. Yenidən cəhd edin.» göstərir. Prototipdə qrup dəyişməsi yoxlanmır (P:16510), amma eyni məntiqli vahid
+  bloku var (P:16506; app-də `unitLocked`, az.json:1171).
+- a) «Qrup» sahəsinin altında: «Qrup dəyişmir: bu növdə su saatı yazılmış tamamlanmış iş var. Başqa qrup lazımdırsa,
+  yeni iş növü yaradın.»
+- b) eyni mətn toast kimi.
+- Tövsiyəm: a [Ehtimal].
+- Default: a
+- Built: yox (ümumi xəta)
+
+Cavab:
+
+### Q653 - Gündəlik məktub limiti (100 / 24 saat)
+
+Mənbə: `fx5a-error-mappings.md` FX5a-7 .. FX5a-9
+
+- Kontekst: dəvət, təkrar dəvət və şifrə linki məktubları 24 saatda 100 ilə məhduddur; keçəndə 429 `3.2.5-mail-limit`,
+  heç nə yazılmır (`api/openapi.json:24389`, `:25501`, `:25612`). App hər 429 üçün «Çox sayda cəhd — bir az sonra yenidən
+  yoxlayın.» deyir (az.json:43).
+- a) öz mətni: «Bu gün üçün məktub limiti doldu (24 saatda 100: dəvət, təkrar dəvət, şifrə linki). Bir az sonra yenidən
+  cəhd edin.»
+- b) ümumi 429 mətni qalsın.
+- Tövsiyəm: a [Ehtimal].
+- Default: a
+- Built: b
+
+Cavab:
+
+### Q654 - İmport faylının həddi: göndərmədən əvvəl yoxlama və mətnlər
+
+Mənbə: `fx5b-import-amount-caps.md` FX5b-1 .. FX5b-9
+
+- Kontekst: backend import CSV-sini ən çox 102 400 simvol və 20 000 sətir qəbul edir (`api/openapi.json:30862`,
+  `:53676`). App əvvəlcədən yoxlamır; sətir həddi «Fayl şablona uyğun deyil — sətir 20002» kimi görünür.
+- a) altı CSV importunda göndərmədən əvvəl yoxlama: simvol həddi → «Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb
+  ayrı-ayrı import edin»; sətir həddi → «Faylda 20 000-dən çox sətir var — hissələrə bölüb ayrı-ayrı import edin»; backend
+  cavabı da eyni mətnlərə.
+- b) yalnız backend cavabı mətnlərə bağlansın.
+- Tövsiyəm: a [Ehtimal].
+- Default: a
+- Built: yalnız qalıq importunda cavab mətni
+
+Cavab:
+
+### Q655 - Məbləğ hədləri: Günəmuzd qiyməti, alış və tara məbləği, gec qiymət
+
+Mənbə: `fx5b-import-amount-caps.md` FX5b-12 .. FX5b-17
+
+- Kontekst: Günəmuzd qiyməti ən çox 1 000 000 ₼ (`api/openapi.json:35566`, `:35580`), form yoxlamır. Alış / tara
+  məbləğinin həddi və gec qiymətin 422 `3.0.9-2`-si yalnız BX1 oxusunda var (`bx1-c-registry-land-finance.md:83`),
+  openapi-də qayda adı yoxdur (yoxlanmayıb).
+- a) Günəmuzd: həddi keçəndə «Yaz» bağlı, sahənin altında «Ən çox 1 000 000 ₼»; alış / tara rədd olunanda «Məbləğ çox
+  böyükdür — miqdarı və ya qiyməti azaldın»; gec qiymətdə «Bu qiymət sistemin saxlaya biləcəyindən böyükdür».
+- b) yalnız backend rədd edəndə mətn.
+- Tövsiyəm: a [Ehtimal].
+- Default: a
+- Built: yox
+
+Cavab:
+
+### Q656 - Kvartal ölçüsü dəyişəndə illik icarə məbləği həddi keçir
+
+Mənbə: `fx5c-geometry-loss-salary.md` FX5c-1 .. FX5c-5
+
+- Kontekst: ölçü dəyişəndə backend müqavilənin illik cəmini yoxlayır, 422 `3.4.5-amount` birinci ölçü sahəsini adlandırır
+  (`bx1-c-registry-land-finance.md:79`). App ya icarə mətnini cərgə qruplarının altında, ya ümumi xətanı göstərir.
+- a) adlanan ölçü sahəsinin altında: «Bu ölçü ilə illik icarə məbləği sistemin saxlaya biləcəyindən böyük olur — ölçünü
+  və ya icarə haqqını azaldın.»
+- b) icarə addımında haqqın altında köhnə icarə mətni.
+- Tövsiyəm: a [Ehtimal].
+- Default: a
+- Built: yox
+
+Cavab:
+
+### Q657 - Maaş borcu olan işçi: «icazəniz yoxdur» əvəzinə öz mətn
+
+Mənbə: `fx5c-geometry-loss-salary.md` FX5c-13
+
+- Kontekst: maaşa baxa bilməyən xüsusi rol maaş ayı borclu işçini silə və maaş sahələrini dəyişə bilmir (403
+  `3.10.5-pending-salary`); app üç yerdə də (silmə, redaktə, status) «Bu əməliyyat üçün icazəniz yoxdur.» göstərir.
+- a) öz mətn: «Bu işçinin ödənilməmiş maaş ayı var — bu dəyişikliyi yalnız maaşı görən rol (Sahib, Mühasib) edə bilər.»
+- b) ümumi mətn qalsın.
+- Tövsiyəm: a [Ehtimal].
+- Default: a
+- Built: b
+
+Cavab:
+
+### Q658 - «Bağ» sütununda boş və ya tanınmayan bağ adı
+
+Mənbə: `fx5d-owner-defaults.md` FX5d-13, FX5d-14
+
+- Kontekst: Q651 a ilə kataloq importu «Bağ» sütununu oxuyur. Boş xana və təşkilatda olmayan bağ adı (səhv yazılış)
+  haqqında Q651 heç nə demir.
+- a) boş = seçilmiş bağın sətri; tanınmayan ad = XƏTA «bu bağ tapılmadı» (ya hamısı, ya heç biri).
+- b) boş = seçilmiş bağ; tanınmayan ad da «başqa bağ» kimi ötürülür.
+- c) boş xana da XƏTA.
+- Tövsiyəm: a [Ehtimal].
+- Default: a
+- Built: yox
+
+Cavab:
