@@ -485,7 +485,8 @@ function belowNormServed(entry: StoredWorkEntry) {
  * finance records (AN-162), the fertigation flag (BR-45), the agronomy diff (AN-75), the import
  * marks (BR-49) and the row's orchard (BR-05). Money keys are left out for a role without the finance read (the
  * openapi list); the wage share, the crew total and the day rate go to the Operator too (owner §30 Q2 = b, Q540 a)
- * and only the Agronomist's are masked (Q120 a, its reads are the BR-14 extra). The mock-internal `voidedWage` stays
+ * and only the Agronomist's are masked (Q120 a, its reads are the BR-14 extra) while his money toggle is off (Q620 b,
+ * off by default, Q608 a). The mock-internal `voidedWage` stays
  * out.
  */
 const served = (
@@ -495,7 +496,8 @@ const served = (
   detail = true,
 ) => {
   const money = seesMoney(request);
-  const hidesWage = roleOf(request) === 'AGRONOMIST';
+  // Owner Q620 b: the Agronomist's day wage follows his money toggle (off by default), not his role.
+  const hidesWage = roleOf(request) === 'AGRONOMIST' && !money;
   const financeRecords = (links.get(entry.id) ?? []).map((record) =>
     // A wage amount is money; the driver's pay amount is shown to every role (owner Q27 b).
     money || record.kind !== 'WAGE' ? record : { ...record, amount: null },
@@ -1687,8 +1689,9 @@ export const fieldWorkHandlers = [
     if (!parsed.success) return apiError(422, 'VALIDATION', z.prettifyError(parsed.error));
     const plan = planOf(parsed.data, request);
     const { total, lineTotals, shares } = wageOf(plan);
-    // The journal's rule (`served`): the day wage goes to the Operator too, the Agronomist's is masked (Q540 a, FF-X-1).
-    const hidesWage = roleOf(request) === 'AGRONOMIST';
+    // The journal's rule (`served`): the day wage goes to the Operator too (Q540 a, FF-X-1), the Agronomist's follows his
+    // money toggle (Q620 b; he is no planner today, so this branch waits for a per-farm role that may plan).
+    const hidesWage = roleOf(request) === 'AGRONOMIST' && !seesMoney(request);
     const units = [
       ...new Set(plan.entries.flatMap((line) => [line.machineId ?? '', line.implementId ?? ''])),
     ].filter(Boolean);
