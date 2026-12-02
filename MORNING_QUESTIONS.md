@@ -3814,9 +3814,12 @@ pieceRowRanges`) bunu yalnız hədəf cərgəsi olmayan sətirdə təxminlə qə
 
 ### Q616 - «Satış xülasəsi»ndə eyni 3,2 t üçün iki maya
 
-- Kontekst: Gəlir tabının başlığı satılan çəkiyə bağın bütün sortlarının qarışıq mayasını tətbiq edir (prototip
-  P:12701-12705: `liveMayaBlendN` = bağın sort xərcləri ÷ yığım çəkisi): Alma 0,2917 ₼/kq × 3,2 t = «Maya dəyəri
-  933,46 ₼», «Xalis marja 1 976,54 ₼». Q601 a ilə əlavə olunan mövsüm üzrə sort cədvəli eyni ekranda Golden-in öz
+- Kontekst: Gəlir tabının başlığı satılan çəkiyə bağ × meyvə üzrə orta mayanı tətbiq edir (sizin Q54 a, Q71 a;
+  `sources/wiki/Decisions.md:26`, `:32`; mock `handlers/finance.ts:6166-6193`): Alma 0,2917 ₼/kq × 3,2 t = «Maya dəyəri
+  933,46 ₼», «Xalis marja 1 976,54 ₼». Prototip burada başqa rəqəm götürür: `liveMayaBlendN` bağın BÜTÜN sortlarını
+  (meyvəsindən asılı olmayaraq) toplayır (P:12701-12702, `_farmSort` + `farmMatch`), bu seed-də Redhaven də daxil
+  (Quba f1k4, 4 000 kq · 175 ₼); mənim hesabım, prototipdə işlədilməyib: (1 750 + 175) ÷ 10 000 kq = 0,1925 ₼/kq
+  (gate BG6 G-48). Yəni indiki başlıq «prototip kimi» deyil, Q54 a / Q71 a qaydasıdır. Q601 a ilə əlavə olunan mövsüm üzrə sort cədvəli eyni ekranda Golden-in öz
   mayasını götürür: 0,2845 × 3,2 t = «satılanın mayası 910,26 ₼» (gate BG6 G-36, `out/F-maya-app-1280.txt` J5-10). İkisi
   də backend oxumalarıdır (`/finance/income-summary?farmId` — BR-64, və mövsüm üzrə oxuma); mock-da uyğunsuzluq yoxdur,
   tərif fərqidir: biri meyvə üzrə qarışıq, biri sort üzrə maya. Frontend-də hesab yoxdur.
@@ -3824,5 +3827,23 @@ pieceRowRanges`) bunu yalnız hədəf cərgəsi olmayan sətirdə təxminlə qə
   b) başlıqdakı maya = backend-in sortların `costOfSold` cəmi (sort cədvəli ilə eyni rəqəm; BR-64-ə əlavə);
   c) başlıqda «orta maya ilə» qeydi yazılsın, rəqəmlər qalsın.
 - Tövsiyəm: b (eyni ekranda eyni satış üçün iki maya istifadəçini çaşdırır; sort mayası daha dəqiqdir) [Ehtimal].
-  Default: a (prototip P:12705, indiki kimi). Built: a (dəyişiklik yoxdur).
+  Default: a (indiki kimi: başlıqda Q54 a / Q71 a üzrə bağ × meyvə orta mayası; prototipin bütün sortlar qarışığı
+  deyil). Built: a (dəyişiklik yoxdur).
+- Cavab:
+
+### Q617 - Önbaxış olmadan PHI partiyalı sortun satışı: 422 `phiReason` gələndə nə görünsün
+
+- Kontekst: «Yeni gəlir» formunda PHI səbəb qutusu («PHI POZULMUŞ YIĞIM …», prototip P:5790-5809, canlı FIFO-dan) yalnız
+  satış önbaxışının cavabından çıxır (`/finance/sales/preview` `pending`, BR-08). Real backend-də önbaxış yoxdur (404).
+  Gate BG6 round 2 G-46 (`scripts/parity/gates/bg6/r2/out/sale-1280-run1.txt`, `sale-390.txt` «D» / «D2»): Golden
+  50 kq, saxla aktivdir, sorğuda `phiReason` yoxdur, backend 422 `{field: phiReason}` qaytarır, proqram yalnız «Xəta baş
+  verdi. Yenidən cəhd edin.» bildirişini göstərir, səbəb qutusu açılmır; təkrar cəhd eyni cür alınmır. Önbaxış olanda
+  qutu görünür və səbəb yazılana qədər saxla bağlıdır. openapi `phiReason` 5..200, 422 R-30 `details.fromGram / toGram /
+harvests` ilə (`api/openapi.json:43390-43394`). Sizin Q600 a bu halı açıq həll edib: «PHI yalnız önbaxışla qalır
+  (partiya və təhlükəsiz gün backend rəqəmidir), 422-si bildirişlə» (`MORNING_QUESTIONS.md:3593-3595`).
+- a) Q600 a kimi qalsın: PHI yalnız önbaxışla, backend-in 422-si bildirişlə.
+- b) 422 `phiReason` gələndə PHI səbəb qutusu sahənin altında açılsın (aralıq 422-nin `details`-indən, yoxdursa sadə
+  mətn), istifadəçi səbəbi yazıb `phiReason` ilə yenidən göndərsin (Q600 a-nın `dueLateReason` üçün etdiyi kimi).
+- Tövsiyəm: b (frontend məntiqi əvvəl: backend-in öz imtinası istifadəçiyə nə yazmalı olduğunu deyir; indi istifadəçi
+  satışı yaza bilmir) [Ehtimal]. Default: a. Built: a (Q600 a, dəyişiklik yoxdur).
 - Cavab:

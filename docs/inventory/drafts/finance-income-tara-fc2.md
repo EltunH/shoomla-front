@@ -114,7 +114,9 @@ kənarda», the receipt journal and receipt detail «Pul qeydi» («Mayaya yazı
 age, tara amortisation in Maya (satis takes FIFO), Məsrəf list (the auto row, «köhnə qeyd», no «Ödə»), Kassa (no
 movement), the sale's partiya card «Göndərmə xərci», Maya (gsLinks cost stays out of the sort maya, `3.08-finance.md:179`),
 the void of the auto expense (opens «Say balansı köhnə qaldı», built: `src/mocks/handlers/finance.ts:4109`), the void of
-the sale (receipts stay; not verified in the prototype, see below).
+the sale (receipts stay; not verified in the prototype, see below). Superseded (gate BG6 G-6): the auto «Qablaşdırma»
+expense is not built (T-17 `deferred` Q453 b; BW3a removed it), so its Məsrəf row, «Göndərmə xərci» line and void are not
+readers any more.
 
 ## Proposed API need (extend AN-122 / AN-90 when built)
 
@@ -187,7 +189,9 @@ GS-008 köhnə qeyd 15 ₼», no «Ödə»; Kassa no MS-062 row (the sale's own 
 Qablaşdırma»; Tara balances Quba 681, Bakı 37 (+2), types «Plastik yeşik bağda 41 · kənarda 37», «Taxta palet bağda 10 ·
 kənarda 8»; journal TA-036 «Satışla çıxış … Satış yükü ilə — GS-008 · qayıtmır», TA-035 «Göndərmə …»; receipt detail
 TA-036 «Dəyər 15 ₼», «Pul qeydi Mayaya yazılıb — MS-062»; the void of MS-062 → «Say balansı köhnə qaldı … TA-036»; the
-void of GS-008 → the receipts stay (the prototype case not verified).
+void of GS-008 → the receipts stay (the prototype case not verified). This run predates BW3a (owner Q453 b): MS-062 and
+its readers are gone; the gate BG6 round 1 measured no «Export tarası» / GS-008 Məsrəf row (`out/B-tara-save-1280.txt`
+R-3), as T-17 `deferred` Q453 b says (gate G-6).
 
 Left: Escape closes the drawer (owner OQ-18); the 390 row wraps (Q382); the Məsrəf row text of a load-linked expense
 is the generic «Ümumi bağ xərci — …», not the prototype «Göndərmə xərci — GS · satışın partiya kartına düşür» (Q383,

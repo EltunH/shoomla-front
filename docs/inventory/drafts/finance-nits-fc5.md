@@ -22,7 +22,7 @@ Prototype: the maps' own live checks (2026-11-07 / 2026-11-08, cited per row) pl
 new FC5 prototype script (every row is a fixed text, a fixed colour or a width the maps measured). App:
 `node scripts/parity/s3-fc/fc-app-today.mjs 1280` / `390`, `out/fc-app-today-*.txt`.
 
-- A-1 F-9: Gəlir «Xalis marja 1 665,39 ₼», box #f0fdf4, figure #15803d (`IncomeCards.tsx:103-108`); the mock's Quba margin
+- A-1 F-9: Gəlir «Xalis marja 1 665,39 ₼» (1 976,54 ₼ after seed 78e37adc, gate BG6 G-16), box #f0fdf4, figure #15803d (`IncomeCards.tsx:103-108`); the mock's Quba margin
   is positive, so the negative state is not reachable today.
 - A-2 F-13 / F-14: salary dialog «Noyabr 2026 maaşları», early box «Bu ay hələ bitməyib — …» (`SalaryDialog.tsx:279-282`,
   az `finance.salary.early` `az.json:4094`); info `az.json:4092`.
@@ -60,7 +60,7 @@ new FC5 prototype script (every row is a fixed text, a fixed colour or a width t
 | ---- | --------------------------------------------------------- | ------------------------------------------------ | ----------------- |
 | B-1  | margin −892 286,50                                        | red (OQ-4 a)                                     | P:1453, OQ-4 a    |
 | B-2  | margin 0                                                  | green                                            | P:1453            |
-| B-3  | margin 1 665,39                                           | green                                            | P:1453, A-1       |
+| B-3  | margin 1 976,54 (was 1 665,39 before seed 78e37adc)       | green                                            | P:1453, A-1       |
 | B-4  | margin missing (no maya)                                  | the app's existing «—» / uncosted note           | `IncomeCards.tsx` |
 | B-5  | salary dialog «ⓘ necə işləyir» open                       | the full five-clause text                        | P:4058            |
 | B-6  | salary month = this month, a row ticked                   | «Noyabr 2026 hələ bitməyib — …»                  | P:17027           |
