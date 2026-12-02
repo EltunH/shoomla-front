@@ -100,7 +100,12 @@ export function scopeFarmsOf(
  * `role` is then the first farm's (AN-312); the rights per farm come from `/me` `permissions` (RE5, AN-314). `note`:
  * the user note, `null` clears it (AN-261, pending BR-71, owner Q519 b).
  */
-type WithExtras = { farmRoles?: FarmRole[]; note?: string | null };
+type WithExtras = {
+  farmRoles?: FarmRole[];
+  note?: string | null;
+  /** The linked İşçilər person (owner Q622 a, pending BR-71); `null` takes the link away. */
+  employeeId?: string | null;
+};
 type CreateBody = ApiBody<'/v1/users', 'post'> & WithExtras;
 type UpdateBody = ApiBody<'/v1/users/{id}', 'patch'> & WithExtras;
 

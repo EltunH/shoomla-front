@@ -45,6 +45,7 @@ const createSchema = z.object({
   scope: scopeSchema,
   farmRoles: farmRolesSchema,
   note: noteSchema,
+  employeeId: z.string().nullable().optional(),
 });
 const updateSchema = z.object({
   updatedAt: z.string(),
@@ -54,6 +55,8 @@ const updateSchema = z.object({
   scope: scopeSchema.optional(),
   farmRoles: farmRolesSchema,
   note: noteSchema,
+  /** The linked İşçilər person (owner Q622 a, pending BR-71): a live employee; `null` takes the link away. */
+  employeeId: z.string().nullable().optional(),
 });
 
 const fieldError = (field: string, rule: string, message: string) =>
@@ -94,6 +97,9 @@ const employeeOf = (id: string | null) => {
   const person = EMPLOYEES.find((item) => item.id === id && isLive(item));
   return person ? { id: person.id, farmId: person.farmId } : null;
 };
+/** A sent `employeeId` that names no live İşçilər person (owner Q622 a, BR-71 proposal): 422 on the field. */
+const badEmployee = (id: string | null | undefined) =>
+  id && !employeeOf(id) ? invalid('employeeId', 'employeeId must name a live employee') : null;
 
 /**
  * openapi `UserResponseDTO` (`farmIds` only without «Bütün bağlar»; a created role as its base `role` + `customRoleId`)
@@ -327,7 +333,7 @@ export const usersHandlers = [
     if (scope instanceof Response) return scope;
     const farmRoles = farmRolesOf(request, body.data.farmRoles, scope.farmIds);
     if (farmRoles instanceof Response) return farmRoles;
-    const longNote = noteTooLong(body.data.note);
+    const longNote = noteTooLong(body.data.note) ?? badEmployee(body.data.employeeId);
     if (longNote) return longNote;
     // Global uniqueness, the existing account not named, no field (BE user.service.ts:178-183).
     if (USERS.some((user) => user.email === email)) {
@@ -350,7 +356,7 @@ export const usersHandlers = [
       active: true,
       invitePending: true,
       lockedUntil: null,
-      employeeId: null,
+      employeeId: body.data.employeeId ?? null,
       note: body.data.note ?? null,
       periodLockDelegate: false,
       cash: {},
@@ -395,7 +401,7 @@ export const usersHandlers = [
     if (scope instanceof Response) return scope;
     const farmRoles = farmRolesOf(request, body.data.farmRoles, scope.farmIds);
     if (farmRoles instanceof Response) return farmRoles;
-    const longNote = noteTooLong(body.data.note);
+    const longNote = noteTooLong(body.data.note) ?? badEmployee(body.data.employeeId);
     if (longNote) return longNote;
     if (nameTaken(request, name, user.id)) return fieldError('name', '3.2.5-name', 'Name exists');
     // A write naming a role, a scope or farm roles sets them anew; a name-only edit keeps the farm roles.
@@ -406,6 +412,7 @@ export const usersHandlers = [
         : { role: user.role, farmRoles: user.farmRoles };
     Object.assign(user, { name, ...roles, ...scope });
     if (body.data.note !== undefined) meta.note = body.data.note;
+    if (body.data.employeeId !== undefined) meta.employeeId = body.data.employeeId;
     meta.updatedAt = nextStamp(meta.updatedAt);
     return ok(view(user));
   }),

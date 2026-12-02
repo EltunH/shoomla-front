@@ -495,6 +495,8 @@
         "scope": "Orchard scope",
         "note": "Note",
         "notePlaceholder": "free note",
+        "employee": "Staff person",
+        "employeeNone": "— not linked",
         "noteRefused": "The server does not accept a user note yet — leave the note empty for now.",
         "emailError": "The e-mail is not valid — it is the sign-in key, e.g. name@agroshefa.az",
         "emailTaken": "An account cannot be created with this e-mail — enter another e-mail.",

@@ -404,6 +404,20 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'the user note, ≤ 500 characters; null clears it (OA11, owner Q519 b / Q353 a, AN-261): BR-71',
   },
   {
+    op: 'POST /v1/users',
+    key: 'employeeId',
+    kind: 'body',
+    slice: 'pending',
+    note: 'the linked İşçilər person, sent when picked (owner Q622 a, Q326 a, AN-262): BR-71',
+  },
+  {
+    op: 'PATCH /v1/users/{id}',
+    key: 'employeeId',
+    kind: 'body',
+    slice: 'pending',
+    note: 'the linked İşçilər person; null takes the link away (owner Q622 a, Q326 a, AN-262): BR-71',
+  },
+  {
     op: 'GET /v1/parcels/{id}',
     key: 'variety',
     kind: 'query',

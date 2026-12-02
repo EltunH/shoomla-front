@@ -5,7 +5,9 @@ import { errorMessageKey, isApiError } from '@/shared/api';
 import { formatDateTime } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Checkbox, Field, Input, Select, Textarea, toast } from '@/shared/ui';
+import { useCatalogListQuery } from '../api/catalogApi';
 import { useCustomRolesQuery } from '../api/rolesApi';
+import { staffSource } from '../api/staffApi';
 import {
   useCreateUser,
   useUpdateUser,
@@ -61,6 +63,9 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
       : {},
   );
   const [note, setNote] = useState(row?.note ?? '');
+  // The linked İşçilər person (owner Q622 a, Q326 a; pending BR-71): the backend keeps `employeeId` on the account.
+  const staff = useCatalogListQuery(staffSource, null);
+  const [employeeId, setEmployeeId] = useState(row?.employee?.id ?? '');
   const [errors, setErrors] = useState<FieldErrors>({});
   // The picked farms in the session's order, each with its role.
   const picked = farms
@@ -98,6 +103,8 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
     // The note only with text; an edit that empties a stored note clears it (BR-71).
     const noteText = note.trim();
     const noteField = noteText ? { note: noteText } : row?.note ? { note: null } : {};
+    // The same for the person: picked, or `null` when an edit takes a stored link away.
+    const personField = employeeId ? { employeeId } : row?.employee ? { employeeId: null } : {};
     // `farmRoles` only when the farms' roles differ; `role` is then the first farm's (AN-312). A created role goes out as
     // its base `role` + `customRoleId` (`roleFields`, backend `cdf4568`).
     const fields = allFarms
@@ -112,7 +119,7 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
         };
     if (row) {
       return update.mutateAsync(
-        { id: row.id, body: { ...fields, ...noteField, updatedAt: row.updatedAt } },
+        { id: row.id, body: { ...fields, ...noteField, ...personField, updatedAt: row.updatedAt } },
         {
           onSuccess: (saved) => {
             toast.success(t('registry.toast.updated', { name: saved.name }));
@@ -128,7 +135,7 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
       return undefined;
     }
     return create.mutateAsync(
-      { ...fields, ...noteField, email: login },
+      { ...fields, ...noteField, ...personField, email: login },
       {
         onSuccess: (saved) => {
           toast.success(
@@ -257,6 +264,24 @@ export function UserFormDialog({ row, onClose }: { row: UserRow | null; onClose:
             )}
           </Field>
         ))}
+      <Field label={t('registry.users.form.employee')} showOptional>
+        {(control) => (
+          <Select
+            {...control}
+            value={employeeId}
+            onChange={(event) => setEmployeeId(event.target.value)}
+          >
+            <option value="">{t('registry.users.form.employeeNone')}</option>
+            {staff.data
+              ?.filter((person) => person.active || person.id === employeeId)
+              .map((person) => (
+                <option key={person.id} value={person.id}>
+                  {`${person.name} · ${farms.find((farm) => farm.id === person.farmId)?.name ?? '—'}`}
+                </option>
+              ))}
+          </Select>
+        )}
+      </Field>
       <Field label={t('registry.users.form.note')} showOptional error={errors.note}>
         {(control) => (
           <Textarea
