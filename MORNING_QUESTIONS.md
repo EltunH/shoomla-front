@@ -4346,7 +4346,9 @@ Mənbə: `fx5b-import-amount-caps.md` FX5b-1 .. FX5b-9
 - b) yalnız backend cavabı mətnlərə bağlansın.
 - Tövsiyəm: a [Ehtimal].
 - Default: a
-- Built: a (FX5b, `src/shared/lib/importCaps.ts:23`, `:34`; altı CSV dialoqu və jurnalın 400-ü)
+- Built: a (FX5b, `src/shared/lib/importCaps.ts:27`, `:41`; altı CSV dialoqu və jurnalın 400-ü; gate FX5 G-4:
+  göndərmədən əvvəl həm 102 400 simvol, həm də göndəriləcək JSON gövdəsinin UTF-8 baytı 100 KB ilə yoxlanır, çünki
+  backend-in 400-ü 102 400 simvoldan əvvəl gəlir: «ə» 2 bayt, sətir sonu JSON-da 2 bayt)
 
 Cavab:
 

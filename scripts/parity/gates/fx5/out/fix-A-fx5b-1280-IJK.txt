@@ -1,0 +1,37 @@
+(lock wait 0 s)
+I varieties 102401: {"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","posts":0,"csvLen":null,"bodyBytes":null,"save":"Yaz — 0 qeyd","saveOn":false}
+I varieties 102401 answers>=400: []
+I varieties 102401 overflow: 0
+I varieties 102401 Escape dialogs: 0
+I tasks 102401: {"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","posts":0,"csvLen":null,"bodyBytes":null,"save":"Yaz — 0 qeyd","saveOn":false}
+I tasks 102401 answers>=400: []
+I tasks 102401 overflow: 0
+I tasks 102401 Escape dialogs: 0
+I materials 102401: {"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","posts":0,"csvLen":null,"bodyBytes":null,"save":"Yaz — 0 qeyd","saveOn":false}
+I materials 102401 answers>=400: []
+I materials 102401 overflow: 0
+I materials 102401 Escape dialogs: 0
+I stock rows 20001: {"failure":"Yoxlama alınmadı: Faylda 20 000-dən çox sətir var — hissələrə bölüb ayrı-ayrı import edin","posts":0,"csvLen":null,"bodyBytes":null,"save":"Yaz — 0 qeyd","saveOn":false}
+I stock rows 20001 answers>=400: []
+I stock rows 20001 overflow: 0
+I stock rows 20001 Escape dialogs: 0
+J party csv=102400: {"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","posts":0,"csvLen":null,"bodyBytes":null,"save":"Yaz — 0 qeyd","saveOn":false}
+J party csv=102400 answers>=400: []
+J party csv=102400 overflow: 0
+J party csv=102400 Escape dialogs: 0
+J party csv=102401: {"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","posts":0,"csvLen":null,"bodyBytes":null,"save":"Yaz — 0 qeyd","saveOn":false}
+J party csv=102401 answers>=400: []
+J party csv=102401 overflow: 0
+J party csv=102401 Escape dialogs: 0
+J party 12000 rows: {"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","posts":0,"csvLen":null,"bodyBytes":null,"save":"Yaz — 0 qeyd","saveOn":false}
+J party 12000 rows answers>=400: []
+J party 12000 rows overflow: 0
+J party 12000 rows Escape dialogs: 0
+K tasks 20000 rows: {"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","posts":0,"csvLen":null,"bodyBytes":null,"save":"Yaz — 0 qeyd","saveOn":false}
+K tasks 20000 rows answers>=400: []
+K tasks 20000 rows overflow: 0
+K tasks 20000 rows Escape dialogs: 0
+K tasks 20001 rows: {"failure":"Yoxlama alınmadı: Faylda 20 000-dən çox sətir var — hissələrə bölüb ayrı-ayrı import edin","posts":0,"csvLen":null,"bodyBytes":null,"save":"Yaz — 0 qeyd","saveOn":false}
+K tasks 20001 rows answers>=400: []
+K tasks 20001 rows overflow: 0
+K tasks 20001 rows Escape dialogs: 0

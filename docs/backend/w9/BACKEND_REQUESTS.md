@@ -983,7 +983,10 @@ empty cell = the line is checked and written as above; another farm = the line i
 `OTHER_FARM` in `skipped` (`{line, name, reason: 'OTHER_FARM'}`, in the 200 answer and in the 422's `skipped`); a name
 no farm of the organisation has = a row error on `column: 'Bağ'` (all or nothing). Without the column the template is
 read as today. `ImportResultDTO.skipped[].reason` gains `OTHER_FARM` (AN-333). The same for BR-99, BR-101 and BR-103.
-Mock: `src/mocks/handlers/parties.ts` `farmScopedRecords`, used by the four catalogue planners.
+Mock: `src/mocks/handlers/parties.ts` `farmScopedRecords`, used by the four catalogue planners. The backend reads the
+names against the organisation's farms; the mock reads them against the caller's farms (`userFromRequest(request)?.farms`
+in the four import routes), which is the same for every demo writer (the Sahib and the Menecer hold all farms): a writer
+scoped to some farms of a multi-farm organisation is not reachable on the mock (gate FX5 G-10).
 
 Audit (P:9562, as the party import AN-198): a write (`dryRun: false`) adds one audit line: the caller, module
 «Reyestr», action `import`, the diff «{label} — CSV/paste: {created} yeni · {skipped} dəyişiksiz» where {label} is the
