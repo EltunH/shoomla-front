@@ -1,0 +1,69 @@
+(lock wait 0 s)
+customers 390 small dry run: {"posts":["parties 200 bytes=114 dryRun=true csvChars=46"],"failure":null,"save":["Yaz — 1 qeyd",true]}
+customers 390 small toast: ["✓","İmport: 1 yeni, 0 ötürüldü","×"]
+customers 390 small write: ["parties 200 bytes=115 dryRun=false"]
+customers 390 small dialogs after write: 0
+customers 390 calib: {"posts":["parties 200 bytes=301 dryRun=true csvChars=236"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+customers 390 exact (write body = dry run + 1 = 102400): {"posts":["parties 422 bytes=102399 dryRun=true csvChars=102334"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+customers 390 exact overflow: 0
+customers 390 exact+1: {"posts":[],"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+customers 390 ə exact (chars 51149): {"posts":["parties 422 bytes=102399 dryRun=true csvChars=51185"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+customers 390 ə exact+1: {"posts":[],"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+customers 390 rows 20001: {"posts":[],"failure":"Yoxlama alınmadı: Faylda 20 000-dən çox sətir var — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+customers 390 overflow: 0
+customers 390 Escape dialogs: 0
+customers 390 /v1>=400: ["422 POST /v1/imports/parties VALIDATION IM-rows","422 POST /v1/imports/parties VALIDATION IM-rows"]
+suppliers 390 small dry run: {"posts":["parties 200 bytes=117 dryRun=true csvChars=49"],"failure":null,"save":["Yaz — 1 qeyd",true]}
+suppliers 390 small toast: ["✓","İmport: 1 yeni, 0 ötürüldü","×"]
+suppliers 390 small write: ["parties 200 bytes=118 dryRun=false"]
+suppliers 390 small dialogs after write: 0
+suppliers 390 calib: {"posts":["parties 200 bytes=301 dryRun=true csvChars=236"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+suppliers 390 exact (write body = dry run + 1 = 102400): {"posts":["parties 422 bytes=102399 dryRun=true csvChars=102334"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+suppliers 390 exact overflow: 0
+suppliers 390 exact+1: {"posts":[],"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+suppliers 390 ə exact (chars 51149): {"posts":["parties 422 bytes=102399 dryRun=true csvChars=51185"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+suppliers 390 ə exact+1: {"posts":[],"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+suppliers 390 rows 20001: {"posts":[],"failure":"Yoxlama alınmadı: Faylda 20 000-dən çox sətir var — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+suppliers 390 overflow: 0
+suppliers 390 Escape dialogs: 0
+suppliers 390 /v1>=400: ["422 POST /v1/imports/parties VALIDATION IM-rows","422 POST /v1/imports/parties VALIDATION IM-rows"]
+landowners 390 small dry run: {"posts":["parties 200 bytes=118 dryRun=true csvChars=52"],"failure":null,"save":["Yaz — 1 qeyd",true]}
+landowners 390 small toast: ["✓","İmport: 1 yeni, 0 ötürüldü","×"]
+landowners 390 small write: ["parties 200 bytes=119 dryRun=false"]
+landowners 390 small dialogs after write: 0
+landowners 390 calib: {"posts":["parties 200 bytes=302 dryRun=true csvChars=236"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+landowners 390 exact (write body = dry run + 1 = 102400): {"posts":["parties 422 bytes=102399 dryRun=true csvChars=102333"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+landowners 390 exact overflow: 0
+landowners 390 exact+1: {"posts":[],"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+landowners 390 ə exact (chars 51149): {"posts":["parties 422 bytes=102399 dryRun=true csvChars=51185"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+landowners 390 ə exact+1: {"posts":[],"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+landowners 390 rows 20001: {"posts":[],"failure":"Yoxlama alınmadı: Faylda 20 000-dən çox sətir var — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+landowners 390 overflow: 0
+landowners 390 Escape dialogs: 0
+landowners 390 /v1>=400: ["422 POST /v1/imports/parties VALIDATION IM-rows","422 POST /v1/imports/parties VALIDATION IM-rows"]
+stock 390 small dry run: {"posts":["opening-stock 200 bytes=92 dryRun=true csvChars=50"],"failure":null,"save":["Yaz — 1 qeyd",true]}
+stock 390 small toast: ["✓","İmport: 1 yeni, 0 ötürüldü","×"]
+stock 390 small write: ["opening-stock 200 bytes=93 dryRun=false"]
+stock 390 small dialogs after write: 0
+stock 390 calib: {"posts":["opening-stock 422 bytes=284 dryRun=true csvChars=242"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+stock 390 exact (write body = dry run + 1 = 102400): {"posts":["opening-stock 422 bytes=102399 dryRun=true csvChars=102357"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+stock 390 exact overflow: 0
+stock 390 exact+1: {"posts":[],"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+stock 390 ə exact (chars 51158): {"posts":["opening-stock 422 bytes=102399 dryRun=true csvChars=51200"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+stock 390 ə exact+1: {"posts":[],"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+stock 390 rows 20001: {"posts":[],"failure":"Yoxlama alınmadı: Faylda 20 000-dən çox sətir var — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+stock 390 overflow: 0
+stock 390 Escape dialogs: 0
+stock 390 /v1>=400: ["422 POST /v1/imports/opening-stock VALIDATION IM-rows","422 POST /v1/imports/opening-stock VALIDATION IM-rows","422 POST /v1/imports/opening-stock VALIDATION IM-rows"]
+M mock: materials body=102400 chars(csv)=51182 -> 401 UNAUTHORIZED
+M mock: materials body=102401 chars(csv)=51183 -> 400 BAD_REQUEST
+M mock: worker-categories body=102400 chars(csv)=51182 -> 401 UNAUTHORIZED
+M mock: worker-categories body=102401 chars(csv)=51183 -> 400 BAD_REQUEST
+M mock: varieties body=102400 chars(csv)=51182 -> 401 UNAUTHORIZED
+M mock: varieties body=102401 chars(csv)=51183 -> 400 BAD_REQUEST
+M mock: task-types body=102400 chars(csv)=51182 -> 401 UNAUTHORIZED
+M mock: task-types body=102401 chars(csv)=51183 -> 400 BAD_REQUEST
+M journal small: {"posts":["work-entries 200 bytes=181 dryRun=true csvChars=null"],"failure":null,"save":["Yaz — 1 qeyd",true]}
+M journal large: {"posts":["work-entries 400 bytes=267734 dryRun=true csvChars=null"],"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+M journal overflow: 0
+M /v1>=400: ["401 POST /v1/imports/materials UNAUTHORIZED","400 POST /v1/imports/materials BAD_REQUEST","401 POST /v1/imports/worker-categories UNAUTHORIZED","400 POST /v1/imports/worker-categories BAD_REQUEST","401 POST /v1/imports/varieties UNAUTHORIZED","400 POST /v1/imports/varieties BAD_REQUEST","401 POST /v1/imports/task-types UNAUTHORIZED","400 POST /v1/imports/task-types BAD_REQUEST","400 POST /v1/imports/work-entries BAD_REQUEST"]

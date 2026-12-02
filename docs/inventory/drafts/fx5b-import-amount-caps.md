@@ -1,6 +1,7 @@
 # Inventory: import caps and amount caps (group FX5, slice FX5b)
 
-Status: built (2026-12-02, slice FX5b; parity gate pending)
+Status: draft (built 2026-12-02; group gate `docs/inventory/gates/fx5-group.md` passed 2026-12-03 in round 2;
+nits G-7 .. G-9, G-12, G-13 listed)
 Gate: docs/inventory/gates/fx5-group.md
 Scope: group FX5 (`task_plan.md` «Phase FX5», FX5b): `docs/backend/main-2026-11/FRONTEND_FIXES.md:137` (P2 import
 caps, source `bx1-c-registry-land-finance.md:82` C 2.7) and `:139` (P2 amount caps, source `bx1-c:83` C 2.8).

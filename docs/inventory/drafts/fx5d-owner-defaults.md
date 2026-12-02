@@ -1,6 +1,7 @@
 # Inventory: owner defaults Q385 a, Q646 a, Q651 a (group FX5, slice FX5d)
 
-Status: draft (inventory 2026-12-02; built 2026-12-02, «Build result» below; gate pending)
+Status: draft (built 2026-12-02; group gate `docs/inventory/gates/fx5-group.md` passed 2026-12-03 in round 2;
+nits G-7 .. G-9, G-12, G-13 listed)
 Gate: docs/inventory/gates/fx5-group.md
 Scope: group FX5 (`task_plan.md` «Phase FX5», FX5d): three owner defaults the app builds differently today.
 

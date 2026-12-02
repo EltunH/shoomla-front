@@ -53,6 +53,19 @@
 
 ## RESUME HERE (next session)
 
+**Group FX5 CLOSED (2026-12-03). NEXT SESSION STARTS HERE.** Gate `docs/inventory/gates/fx5-group.md`: round 1
+(23:05-23:35, two worker-medium) fail on one risk G-4 (the 102 400-character check let through bodies the 100 KB
+body cap refuses; catalogue mocks had no body cap), 10 nits; fix `24f14398` (UTF-8 byte check of the JSON body before
+sending in `src/shared/lib/importCaps.ts`, 400 body cap in the four catalogue mocks; 8 tests red then green) and docs
+`bed1e66d`; round 2 (23:46-00:11, worker-deep) pass, 0 bug / 0 risk, nits G-7 .. G-9, G-12 (a 6 018-row Günəmuzd
+write waits 90 s on the list refresh), G-13 open. Budget app 731.5 / 731.5, mock 321.2 / 321.2 KB (at the limit).
+Push and wiki ingest of FX5: see the next line of this entry once done. Open for the owner: Q611 (money hiding, waits
+for the answer), Q641 .. Q658 (all built on Default a), Q646 .. Q648, Q651. Not built yet and needing a Phase M map
+first: Dashboard (`/`, owner export re-copy into `sources/` first), Audit log (`/audit`), Aqronomluq. Small leftovers:
+opening-stock mock has no 400 body cap (frontend stops it first); `/parcels/preview` contract warning at a 1e12 m row
+spacing (gate FX5 G-9); BF / BF1x / FX5 nits listed in their reports. `docs/process/PARITY_GATE.md` still has the
+owner's uncommitted edit (round 1 worker-medium, round 2 worker-deep): not committed by Claude.
+
 **Group FX5 built, gate round 1 running (2026-12-02).** Drafts `bbc2a2c1` (Q652 .. Q658, all Default a). FX5a error
 mappings `0bbc64b8` `c6356647` `7276e9f5` (422 water-facts under «Qrup», 429 mail-limit; mock rules; 14 tests, 8 red
 first). FX5b caps `5d779ca9` `a0d20071` (shared `src/shared/lib/importCaps.ts` rows then characters before sending;

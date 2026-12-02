@@ -1,6 +1,7 @@
 # Inventory: geometry 422, loss retry keys, employee delete 403 (group FX5, slice FX5c)
 
-Status: draft (inventory 2026-12-02; built 2026-12-02, «Build result» below; gate pending)
+Status: draft (built 2026-12-02; group gate `docs/inventory/gates/fx5-group.md` passed 2026-12-03 in round 2;
+nits G-7 .. G-9, G-12, G-13 listed)
 Gate: docs/inventory/gates/fx5-group.md
 Scope: group FX5 (`task_plan.md` «Phase FX5», FX5c): `docs/backend/main-2026-11/FRONTEND_FIXES.md:131` (P2 geometry 422,
 source `bx1-c-registry-land-finance.md:79` C 2.4), `:135` (P2 loss `clientUuid`, `bx1-c:81` C 2.6), `:142` (P2 employee

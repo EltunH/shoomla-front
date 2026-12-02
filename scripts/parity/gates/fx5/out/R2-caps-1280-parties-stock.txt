@@ -1,0 +1,43 @@
+(lock wait 0 s)
+suppliers 1280 small dry run: {"posts":["parties 200 bytes=117 dryRun=true csvChars=49"],"failure":null,"save":["Yaz — 1 qeyd",true]}
+suppliers 1280 small toast: ["✓","İmport: 1 yeni, 0 ötürüldü","×"]
+suppliers 1280 small write: ["parties 200 bytes=118 dryRun=false"]
+suppliers 1280 small dialogs after write: 0
+suppliers 1280 calib: {"posts":["parties 200 bytes=301 dryRun=true csvChars=236"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+suppliers 1280 exact (write body = dry run + 1 = 102400): {"posts":["parties 422 bytes=102399 dryRun=true csvChars=102334"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+suppliers 1280 exact overflow: 0
+suppliers 1280 exact+1: {"posts":[],"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+suppliers 1280 ə exact (chars 51149): {"posts":["parties 422 bytes=102399 dryRun=true csvChars=51185"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+suppliers 1280 ə exact+1: {"posts":[],"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+suppliers 1280 rows 20001: {"posts":[],"failure":"Yoxlama alınmadı: Faylda 20 000-dən çox sətir var — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+suppliers 1280 overflow: 0
+suppliers 1280 Escape dialogs: 0
+suppliers 1280 /v1>=400: ["422 POST /v1/imports/parties VALIDATION IM-rows","422 POST /v1/imports/parties VALIDATION IM-rows"]
+landowners 1280 small dry run: {"posts":["parties 200 bytes=118 dryRun=true csvChars=52"],"failure":null,"save":["Yaz — 1 qeyd",true]}
+landowners 1280 small toast: ["✓","İmport: 1 yeni, 0 ötürüldü","×"]
+landowners 1280 small write: ["parties 200 bytes=119 dryRun=false"]
+landowners 1280 small dialogs after write: 0
+landowners 1280 calib: {"posts":["parties 200 bytes=302 dryRun=true csvChars=236"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+landowners 1280 exact (write body = dry run + 1 = 102400): {"posts":["parties 422 bytes=102399 dryRun=true csvChars=102333"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+landowners 1280 exact overflow: 0
+landowners 1280 exact+1: {"posts":[],"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+landowners 1280 ə exact (chars 51149): {"posts":["parties 422 bytes=102399 dryRun=true csvChars=51185"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+landowners 1280 ə exact+1: {"posts":[],"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+landowners 1280 rows 20001: {"posts":[],"failure":"Yoxlama alınmadı: Faylda 20 000-dən çox sətir var — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+landowners 1280 overflow: 0
+landowners 1280 Escape dialogs: 0
+landowners 1280 /v1>=400: ["422 POST /v1/imports/parties VALIDATION IM-rows","422 POST /v1/imports/parties VALIDATION IM-rows"]
+stock 1280 small dry run: {"posts":["opening-stock 200 bytes=92 dryRun=true csvChars=50"],"failure":null,"save":["Yaz — 1 qeyd",true]}
+stock 1280 small toast: ["✓","İmport: 1 yeni, 0 ötürüldü","×"]
+stock 1280 small write: ["opening-stock 200 bytes=93 dryRun=false"]
+stock 1280 small dialogs after write: 0
+stock 1280 calib: {"posts":["opening-stock 422 bytes=284 dryRun=true csvChars=242"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+stock 1280 exact (write body = dry run + 1 = 102400): {"posts":["opening-stock 422 bytes=102399 dryRun=true csvChars=102357"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+stock 1280 exact overflow: 0
+stock 1280 exact+1: {"posts":[],"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+stock 1280 ə exact (chars 51158): {"posts":["opening-stock 422 bytes=102399 dryRun=true csvChars=51200"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+stock 1280 ə exact+1: {"posts":[],"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+stock 1280 rows 20001: {"posts":[],"failure":"Yoxlama alınmadı: Faylda 20 000-dən çox sətir var — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+stock 1280 overflow: 0
+stock 1280 Escape dialogs: 0
+stock 1280 /v1>=400: ["422 POST /v1/imports/opening-stock VALIDATION IM-rows","422 POST /v1/imports/opening-stock VALIDATION IM-rows","422 POST /v1/imports/opening-stock VALIDATION IM-rows"]

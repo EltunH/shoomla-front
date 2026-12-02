@@ -1,0 +1,11 @@
+(lock wait 0 s)
+X workers 1280 calib: {"b0":51084,"b1":51101,"c":17,"n":6018,"bn":102390,"extra":9}
+X workers 1280 exact dry run: {"posts":["worker-categories 200 bytes=102399 dryRun=true csvChars=90316"],"failure":null,"save":["Yaz — 6018 qeyd",true]}
+X workers 1280 ms from Yaz to the dialog closed: 40703
+X workers 1280 last requests: ["GET /v1/worker-categories?farmId=f1&page=9&limit=100","GET /v1/worker-categories?farmId=f1&page=10&limit=100","GET /v1/worker-categories?farmId=f1&page=11&limit=100","GET /v1/worker-categories?farmId=f1&page=12&limit=100","GET /v1/worker-categories?farmId=f1&page=13&limit=100","GET /v1/worker-categories?farmId=f1&page=14&limit=100"]
+X workers 1280 Yaz button: ["Yaz — 6018 qeyd",false]
+X workers 1280 page answers (ms): 3
+X workers 1280 toast: []
+X workers 1280 dialogs after write / last row listed: [1,0]
+X workers 1280 write: ["worker-categories 200 bytes=102400 dryRun=false"]
+X workers 1280 /v1>=400: []

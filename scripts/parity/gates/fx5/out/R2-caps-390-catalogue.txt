@@ -1,0 +1,57 @@
+(lock wait 0 s)
+materials 390 small dry run: {"posts":["materials 200 bytes=114 dryRun=true csvChars=72"],"failure":null,"save":["Yaz — 1 qeyd",true]}
+materials 390 small toast: ["✓","İmport: 1 yeni, 0 ötürüldü","×"]
+materials 390 small write: ["materials 200 bytes=115 dryRun=false"]
+materials 390 small dialogs after write: 0
+materials 390 calib: {"posts":["materials 422 bytes=303 dryRun=true csvChars=261"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+materials 390 exact (write body = dry run + 1 = 102400): {"posts":["materials 422 bytes=102399 dryRun=true csvChars=102357"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+materials 390 exact overflow: 0
+materials 390 exact+1: {"posts":[],"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+materials 390 ə exact (chars 51148): {"posts":["materials 422 bytes=102399 dryRun=true csvChars=51209"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+materials 390 ə exact+1: {"posts":[],"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+materials 390 rows 20001: {"posts":[],"failure":"Yoxlama alınmadı: Faylda 20 000-dən çox sətir var — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+materials 390 overflow: 0
+materials 390 Escape dialogs: 0
+materials 390 /v1>=400: ["422 POST /v1/imports/materials VALIDATION IM-rows","422 POST /v1/imports/materials VALIDATION IM-rows","422 POST /v1/imports/materials VALIDATION IM-rows"]
+workers 390 small dry run: {"posts":["worker-categories 200 bytes=103 dryRun=true csvChars=55"],"failure":null,"save":["Yaz — 1 qeyd",true]}
+workers 390 small toast: ["✓","İmport: 1 yeni, 0 ötürüldü","×"]
+workers 390 small write: ["worker-categories 200 bytes=104 dryRun=false"]
+workers 390 small dialogs after write: 0
+workers 390 calib: {"posts":["worker-categories 422 bytes=290 dryRun=true csvChars=242"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+workers 390 exact (write body = dry run + 1 = 102400): {"posts":["worker-categories 422 bytes=102399 dryRun=true csvChars=102351"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+workers 390 exact overflow: 0
+workers 390 exact+1: {"posts":[],"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+workers 390 ə exact (chars 51155): {"posts":["worker-categories 422 bytes=102399 dryRun=true csvChars=51197"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+workers 390 ə exact+1: {"posts":[],"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+workers 390 rows 20001: {"posts":[],"failure":"Yoxlama alınmadı: Faylda 20 000-dən çox sətir var — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+workers 390 overflow: 0
+workers 390 Escape dialogs: 0
+workers 390 /v1>=400: ["422 POST /v1/imports/worker-categories VALIDATION IM-rows","422 POST /v1/imports/worker-categories VALIDATION IM-rows","422 POST /v1/imports/worker-categories VALIDATION IM-rows"]
+varieties 390 small dry run: {"posts":["varieties 200 bytes=89 dryRun=true csvChars=46"],"failure":null,"save":["Yaz — 1 qeyd",true]}
+varieties 390 small toast: ["✓","İmport: 1 yeni, 0 ötürüldü","×"]
+varieties 390 small write: ["varieties 200 bytes=90 dryRun=false"]
+varieties 390 small dialogs after write: 0
+varieties 390 calib: {"posts":["varieties 422 bytes=282 dryRun=true csvChars=239"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+varieties 390 exact (write body = dry run + 1 = 102400): {"posts":["varieties 422 bytes=102399 dryRun=true csvChars=102356"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+varieties 390 exact overflow: 0
+varieties 390 exact+1: {"posts":[],"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+varieties 390 ə exact (chars 51159): {"posts":["varieties 422 bytes=102399 dryRun=true csvChars=51198"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+varieties 390 ə exact+1: {"posts":[],"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+varieties 390 rows 20001: {"posts":[],"failure":"Yoxlama alınmadı: Faylda 20 000-dən çox sətir var — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+varieties 390 overflow: 0
+varieties 390 Escape dialogs: 0
+varieties 390 /v1>=400: ["422 POST /v1/imports/varieties VALIDATION IM-rows","422 POST /v1/imports/varieties VALIDATION IM-rows","422 POST /v1/imports/varieties VALIDATION IM-rows"]
+tasks 390 small dry run: {"posts":["task-types 200 bytes=94 dryRun=true csvChars=47"],"failure":null,"save":["Yaz — 1 qeyd",true]}
+tasks 390 small toast: ["✓","İmport: 1 yeni, 0 ötürüldü","×"]
+tasks 390 small write: ["task-types 200 bytes=95 dryRun=false"]
+tasks 390 small dialogs after write: 0
+tasks 390 calib: {"posts":["task-types 422 bytes=281 dryRun=true csvChars=237"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+tasks 390 exact (write body = dry run + 1 = 102400): {"posts":["task-types 422 bytes=102399 dryRun=true csvChars=102355"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+tasks 390 exact overflow: 0
+tasks 390 exact+1: {"posts":[],"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+tasks 390 ə exact (chars 51159): {"posts":["task-types 422 bytes=102399 dryRun=true csvChars=51196"],"failure":null,"save":["Yaz — 0 qeyd",false]}
+tasks 390 ə exact+1: {"posts":[],"failure":"Yoxlama alınmadı: Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+tasks 390 rows 20001: {"posts":[],"failure":"Yoxlama alınmadı: Faylda 20 000-dən çox sətir var — hissələrə bölüb ayrı-ayrı import edin","save":["Yaz — 0 qeyd",false]}
+tasks 390 overflow: 0
+tasks 390 Escape dialogs: 0
+tasks 390 /v1>=400: ["422 POST /v1/imports/task-types VALIDATION IM-rows","422 POST /v1/imports/task-types VALIDATION IM-rows","422 POST /v1/imports/task-types VALIDATION IM-rows"]

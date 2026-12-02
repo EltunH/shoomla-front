@@ -952,14 +952,13 @@ bounds of FRONTEND_FIXES» (`docs/backend/main-2026-11/FRONTEND_FIXES.md:81`, `:
 `:142`, unchecked) plus owner defaults built differently. Not in this group: Q611 / FF-X-5 (waits for the owner),
 Dashboard and Audit log (need a Phase M map first; the Dashboard also the newest owner export in `sources/`).
 
-- FX5a 422 `3.10.5-water-facts` (task-type form) and 429 `3.2.5-mail-limit` (user create / resend / reset). Status:
-  pending
-- FX5b import caps (≤ 102 400 characters, ≤ 20 000 rows) checked before sending; the amount caps. Status: pending
+- FX5a 422 `3.10.5-water-facts` (task-type form) and 429 `3.2.5-mail-limit` (user create / resend / reset). Status: complete 2026-12-03
+- FX5b import caps (≤ 102 400 characters, ≤ 20 000 rows) checked before sending; the amount caps. Status: complete 2026-12-03
 - FX5c geometry 422 `3.4.5-amount`, the loss `clientUuid` per record kind, employee delete `3.10.5-pending-salary`
-  (check what `land/wizardErrors.ts` and `StaffStatusCell.tsx` already cover). Status: pending
+  (check what `land/wizardErrors.ts` and `StaffStatusCell.tsx` already cover). Status: complete 2026-12-03
 - FX5d owner defaults: Q385 a (negative «Mənfəət» red, `PlantingHistory.tsx:64`), Q646 a («son hərəkət»), Q651 a
-  (a «Bütün bağlar» catalogue export imports back into one orchard). Status: pending
-- Inventories, one question file `docs/questions/fx5.md`, build, one group gate, push, wiki ingest. Status: pending
+  (a «Bütün bağlar» catalogue export imports back into one orchard). Status: complete 2026-12-03
+- Inventories, one question file `docs/questions/fx5.md`, build, one group gate, push, wiki ingest. Status: complete 2026-12-03
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 
