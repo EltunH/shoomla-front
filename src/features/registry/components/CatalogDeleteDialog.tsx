@@ -107,7 +107,8 @@ export function CatalogDeleteDialog<R extends CatalogRow, F>({
           {refused !== null || balance ? (
             <Trans
               i18nKey="registry.delete.blocked"
-              values={{ amount: formatMoney(balance ?? 0) }}
+              // The backend's sign, positive = owed (FF-b-5), printed as the ledger: «−800 ₼» (P:4118).
+              values={{ amount: formatMoney(0 - (balance ?? 0)) }}
               components={{ strong: <strong /> }}
             />
           ) : impact.data?.stock ? (

@@ -24,6 +24,39 @@ async function send(email: string, method: string, path: string, body?: unknown)
   return { status: response.status, data: json.data, error: json.error };
 }
 
+describe('FF-b-5 staff and day-labour balances carry the backend sign (positive = the farm owes)', () => {
+  test('a booked salary not paid: the employee row and its delete refusal say +80 000', async () => {
+    const booked = await send('sahib@shoomla.az', 'POST', '/finance/salaries/calculate', {
+      clientUuid: crypto.randomUUID(),
+      farmId: 'f1',
+      month: '2026-10',
+      assignedById: 'emp-f1-1',
+      rows: [{ employeeId: 'emp-f1-2', amount: 80_000, note: 'test məbləği' }],
+    });
+    expect(booked.status).toBe(201);
+    const rows = (await send('sahib@shoomla.az', 'GET', '/employees?farmId=f1')).data as {
+      id: string;
+      balance: number | null;
+    }[];
+    expect(rows.find((row) => row.id === 'emp-f1-2')?.balance).toBe(80_000);
+    const refused = await send('sahib@shoomla.az', 'DELETE', '/employees/emp-f1-2?farmId=f1');
+    expect([refused.status, refused.error?.rule, refused.error?.details]).toEqual([
+      422,
+      '3.10.5-balance',
+      { balance: 80_000 },
+    ]);
+  });
+
+  test('an unpaid day-wage category is positive', async () => {
+    const rows = (await send('sahib@shoomla.az', 'GET', '/worker-categories?farmId=f1')).data as {
+      balance?: number | null;
+    }[];
+    const open = rows.filter((row) => (row.balance ?? 0) !== 0);
+    expect(open.length).toBeGreaterThan(0);
+    expect(open.every((row) => row.balance! > 0)).toBe(true);
+  });
+});
+
 describe('FF-b-2 finance category clash names the row by its type', () => {
   test('a clash with the system «Monthly salary» row: 422 3.10.5-unique, `existing.kind` EXPENSE', async () => {
     const answer = await send('sahib@shoomla.az', 'POST', '/fin-categories', {

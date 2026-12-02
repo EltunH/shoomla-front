@@ -252,7 +252,8 @@ describe('RS2a delete (B3)', () => {
     expect(owed).toBeTruthy();
     const { user, detail } = await openDetail(owed!.name);
     expect(detailRows(detail).at(-1)).toBe(
-      `Balans | ${m(owed!.balance!)}${owed!.balance! < 0 ? ' — veriləcək' : ''}`,
+      // The backend's sign, positive = owed (FF-b-5), printed as the ledger (P:9899).
+      `Balans | ${m(-owed!.balance!)}${owed!.balance! > 0 ? ' — veriləcək' : ''}`,
     );
     await user.click(within(detail).getByRole('button', { name: 'Sil' }));
     const dialog = await screen.findByRole('dialog', { name: 'Silinsin?' });

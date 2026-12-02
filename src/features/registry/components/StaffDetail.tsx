@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useSelectedFarm } from '@/features/farm-scope';
-import { formatDate, formatMoney } from '@/shared/lib/format';
-import { staffPayText } from '../staffText';
+import { formatDate } from '@/shared/lib/format';
+import { balanceText, staffPayText } from '../staffText';
 import type { StaffRow } from '../types';
 import { CatalogDetailRow, CatalogRelations } from './CatalogDetailDialog';
 
@@ -54,12 +54,7 @@ export function StaffDetail({ row }: { row: StaffRow }) {
           },
           {
             label: t('registry.catalog.staff.detail.balance'),
-            value:
-              balance === undefined || balance === null
-                ? '—'
-                : balance < 0
-                  ? t('registry.catalog.staff.detail.balanceOwed', { amount: formatMoney(balance) })
-                  : formatMoney(balance),
+            value: balance === undefined || balance === null ? '—' : balanceText(balance, t),
           },
         ]}
       />

@@ -26,6 +26,15 @@ export function staffPayText(row: StaffRow, t: TFunction) {
     : '—';
 }
 
+/**
+ * «Balans» of a person or a day-labour category: the backend's sign, positive = the orchard owes (openapi:42908, BR-78;
+ * FF-b-5), printed as the prototype prints the ledger, «−800 ₼ — veriləcək» (P:9862); an advance as a plus.
+ */
+export const balanceText = (balance: number, t: TFunction) =>
+  balance > 0
+    ? t('registry.catalog.staff.detail.balanceOwed', { amount: formatMoney(-balance) })
+    : formatMoney(0 - balance);
+
 /** «Ödəniş qrafiki»: hourly / daily from the work entry, else the pay days or «—». */
 export const staffScheduleText = (row: StaffRow, t: TFunction) =>
   row.payMode === 'MONTHLY'

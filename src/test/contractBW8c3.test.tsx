@@ -558,7 +558,8 @@ describe('BW8c3 detail and delete', () => {
               code: 'VALIDATION',
               message: 'Open balance',
               rule: '3.10.5-balance',
-              details: { balance: -80_000 },
+              // The backend's sign: positive = the orchard owes (FF-b-5); shown as the ledger's −80 000.
+              details: { balance: 80_000 },
             },
           },
           { status: 422 },

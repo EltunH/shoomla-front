@@ -3459,18 +3459,19 @@ function salaryPreview(farmIds: string[], data: z.infer<typeof salaryPreviewBody
 }
 
 /**
- * An employee's balance in their orchard (`employee_balances`, 3.10-registry.md:158; AN-245): negative = the orchard
- * owes them (salary «veriləcək»), positive = an advance they hold; 0 until the first salary record.
+ * An employee's balance in their orchard (`employee_balances`, 3.10-registry.md:158; AN-245) in the backend's sign
+ * (openapi:42908, FF-b-5): positive = the orchard owes them (salary «veriləcək»), negative = an advance they hold; 0
+ * until the first salary record. The ledger rows carry the party sign, hence the flip.
  */
 export const employeeBalance = (person: { id: string; farmId: string }) =>
-  balanceRows([person.farmId]).find((row) => row.partyId === person.id)?.amount ?? 0;
+  0 - (balanceRows([person.farmId]).find((row) => row.partyId === person.id)?.amount ?? 0);
 
 /**
- * A day-labour category's wage balance in its orchard (S3 RS2, AN-256): negative = completed day-wage lines not yet paid
- * («veriləcək»); a non-zero balance blocks the delete (B3).
+ * A day-labour category's wage balance in its orchard (S3 RS2, AN-256), the same sign (BR-78): positive = completed
+ * day-wage lines not yet paid («veriləcək»); a non-zero balance blocks the delete (B3).
  */
 export const categoryBalance = (category: { id: string; farmId: string }) =>
-  balanceRows([category.farmId]).find((row) => row.partyId === category.id)?.amount ?? 0;
+  0 - (balanceRows([category.farmId]).find((row) => row.partyId === category.id)?.amount ?? 0);
 
 /** The employee as a ledger party. The registry has no such type: the cast stays in the mock (AN-126). */
 function ensureEmployeeParty(person: (typeof EMPLOYEES)[number]) {
