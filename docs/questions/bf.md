@@ -218,3 +218,19 @@ Mənbə: gate BF round 1 (G-5, A-q3)
 - Built: a
 
 Cavab:
+
+### Q649 - Arxivdəki kvartal üçün xəbərdarlıqlar («N cərgə sortsuz», PHI, icarə)
+
+Mənbə: gate BF round 1 düzəlişi (G-15), `src/mocks/alerts.ts` `rowsAlerts` / `sprayAlerts` / `leaseAlerts`
+
+- Kontekst: prototip «N cərgə sortsuz», çiləmə pəncərələri və icarə xəbərdarlıqlarında arxivdəki kvartalları
+  çıxarmır (P:14751-14759; `wiki/prototype/Land Tenure Archive Logic.md:52`), kliklə siyahını açır. App yalnız aktiv
+  kvartallara xəbərdarlıq verir (icarə sətirləri artıq belə idi), klik kvartal səhifəsini açır. Nümunə: «Böyük Bağ»
+  44 kvartaldan 43 sətir (arxivdəki f5k44 yox).
+- a) yalnız aktiv kvartallar (arxivdəki kvartalda iş görülmür, xəbərdarlıq səs-küydür).
+- b) prototip kimi arxivdəki kvartallar da.
+- Tövsiyəm: a [Ehtimal].
+- Default: a
+- Built: a
+
+Cavab:

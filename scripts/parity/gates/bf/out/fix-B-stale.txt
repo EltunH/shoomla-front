@@ -1,0 +1,41 @@
+(lock wait 0 s)
+today (browser): Wed Dec 02 2026 17:36:47 GMT+0400 (Azerbaijan Standard Time)
+1 alerts read: /v1/alerts?farmId=f1&belowNormDays=7&page=1&limit=20
+1 finance 1: {"code":"salary_pending","party":null,"due":"2026-11-01","late":31,"open":160000,"month":"2026-10","count":2}
+1 finance 2: {"code":"salary_pending","party":null,"due":"2026-12-01","late":1,"open":160000,"month":"2026-11","count":2}
+1 finance 3: {"code":"debt_overdue_out","party":"Həmyəlidən gələnlər","due":"2026-10-02","late":61,"open":46500,"month":null,"count":null}
+1 finance 4: {"code":"debt_overdue_out","party":"AgroKimya MMC","due":"2026-11-15","late":17,"open":639000,"month":null,"count":null}
+1 finance 5: {"code":"debt_overdue_out","party":"Qonaqkənddən","due":"2026-10-25","late":38,"open":10000,"month":null,"count":null}
+1 finance 6: {"code":"debt_overdue_out","party":"Alətli işçi","due":"2026-10-23","late":40,"open":7000,"month":null,"count":null}
+1 finance 7: {"code":"debt_overdue_in","party":"Aaf Meyvə MMC","due":"2026-11-20","late":12,"open":800000,"month":null,"count":null}
+2 read /v1/finance/payroll-today?farmId=f1: {"data":{"wages":[{"farmId":"f1","scheduleCategoryId":null,"schedule":{"period":"WEEKLY","weekday":5},"count":9,"open":53500,"oldestDueOn":"2026-10-02","overdueDays":61,"today":false},{"farmId":"f1","scheduleCategoryId":"wc-f1-qonaqkend","schedule":{"weekdays":[1,5]},"count":2,"open":10000,"oldestDueOn":"2026-10-25","overdueDays":38,"today":false}],"wagesMore":false,"employees":[],"employeesMore":false,"totals":{"wages":63500,"wageCount":11,"employees":0,"employeeCount":0}}}
+2 read /v1/balances/nisye?farmId=f1&page=1&limit=100: {"data":[{"kind":"OPENING","id":"op-pty-c-01-f1","docNo":null,"businessDate":"2026-01-01","amount":1240000,"covered":30000,"open":1210000,"ageDays":335,"bucket":"AGE_OVER_90","dueDate":null,"overdueDays":null,"dueToday":false,"partyId":"pty-c-01","partyName":"Bakı Marketləri ASC","farmId":"f1"},{"kind":"OPENING","id":"op-pty-c-02-f1","docNo":null,"businessDate":"2026-01-01","amount":670000,"covered":0,"open":670000,"ageDays":335,"bucket":"AGE_OVER_90","dueDate":null,"overdueDays":null,"dueToday":false,"partyId":"pty-c-02","partyName":"Aaf Meyvə MMC","farmId":"f1"},{"kind":"EVENT","id":"ev-gs-002","docNo":"GS-002","businessDate":"2026-09-25","amount":150000,"covered":20000,"open":130000,"ageDays":68,"bucket":"AGE_61_90","dueDate":"2026-11-20","overdueDays":12,"dueToday":false,"partyId":"pty-c-02","partyName":"Aaf Meyvə MMC","farmId":"f1"}],"meta":{"page":1,"limit":100,"total":3,"totalCapped":false}}
+2 read /v1/finance/salaries/pending?farmId=f1&dueOnly=true&page=1&limit=100: {"data":[{"farmId":"f1","month":"2026-10","employeeCount":2,"amount":160000,"dueOn":"2026-11-01","overdueDays":31},{"farmId":"f1","month":"2026-11","employeeCount":2,"amount":160000,"dueOn":"2026-12-01","overdueDays":1}],"meta":{"page":1,"limit":100,"total":2,"totalCapped":false}}
+2 read /v1/balances/today?farmId=f1: {"data":{"payables":[{"partyId":"pty-s-01","partyName":"AgroKimya MMC","partyType":"SUPPLIER","farmId":"f1","amount":25000,"overdueDays":17,"openCount":1,"partyTotal":639000}]}}
+2 read /v1/balances/summary?farmId=f1: {"data":{"today":{"payable":88500,"receivable":130000,"payableCount":4,"receivableCount":1},"receivableExternal":2010000,"payableExternal":1042500,"receivableInterFarm":100000,"payableInterFarm":0,"receivableAging":[{"bucket":"AGE_0_30","amount":0},{"bucket":"AGE_31_60","amount":0},{"bucket":"AGE_61_90","amount":0},{"bucket":"AGE_OVER_90","amount":2010000}]}}
+2 lock chip text: ac Kassa əməliyyatı Gəlir Məsrəf Kassa Maya Daha çox ▾ Dövr kilidi Bu gün 885 ₼ / 1 300 ₼ verəcəyik 4 · alacağıq 1 Alacaq — kənar 20 100 ₼ Alacaq
+3 dialog: Oktyabr 2026 maaşları | Quba Bağı · məsrəf (Əmək) | ⓘ necə işləyir | Elşən Quliyev | Briqadir · ödəniş: 1-5 | Ödənildi | Veriləcək | qismən ödə › | Rauf Hüseynov | Bağban · ödəniş: 1-5 | Ödənildi | Veriləcək | qismən ödə › | + İşçi əlavə et (aylıq maaşlı) | Tapşırıq verən * | Ödəyən * | 2 işçi · 1 600 ₼ | Quba Bağı kassası qalıq 13 440 ₼ | İmtina | Təsdiqlə
+3 text inputs: 2
+3 pick 0: Elşən Quliyev
+3 pick 1: Elşən Quliyev
+3 toast: ["✓","2 maaş qeydi yaradıldı (2026-10) · ödənişlər ÖD-005, ÖD-006","×"]
+3 dialog after confirm: closed
+3 salaries pending after: {"data":[{"farmId":"f1","month":"2026-11","employeeCount":2,"amount":160000,"dueOn":"2026-12-01","overdueDays":1}],"meta":{"page":1,"limit":100,"total":1,"totalCapped":false}}
+3 alerts after booking: [{"code":"salary_pending","party":null,"due":"2026-12-01","late":1,"open":160000,"month":"2026-11","count":2}]
+3 bell: 40
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('main ul[aria-label="Siqnallar"] > li').filter({ hasText: 'dövr kilidini dəyişdi' }).first().locator('button').first()[22m
+
+    at C:\Users\user\Desktop\Shoomla Front\scripts\parity\gates\bf\B-stale.mjs:95:141 {
+  log: [
+    `  - waiting for locator('main ul[aria-label="Siqnallar"] > li').filter({ hasText: 'dövr kilidini dəyişdi' }).first().locator('button').first()`
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.0

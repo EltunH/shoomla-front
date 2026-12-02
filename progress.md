@@ -53,7 +53,16 @@
 
 ## RESUME HERE (next session)
 
-**BF group gate round 1 running (2026-12-02, started 16:38).** Full suite by hand green: 265 files / 4313 tests
+**BF gate round 1 done, fixes in progress (2026-12-02).** Round 1 `c2e87905` (16:39-17:10, 32 min, three
+worker-medium checkers): Overall fail, 4 bug / 6 risk / 11 nit / 3 q. Root cause: `src/mocks/alerts.ts` served fixed
+demo rows for kinds whose data the mock keeps. Fixes: G-4 detail hints `64c8c2eb` (budget `114ddab1`, app 727.8 /
+727.9 KB; tests bf3 «gate BF G-4» x2 red then green); G-13 + G-9 finance alerts derived from the mock ledger and alerts
+marked stale after any write `85e9eee8` `79385f95` (worker-deep; bfGateR1AlertsFinance 13 tests red then green; full
+suite 266 / 4328); G-5 BF3 Kassa claim + owner Q646 .. Q648 `f16b1285`; G-15 .. G-20 (rows, attendance, PHI, season,
+tara, fuel tank) with a second worker-deep (running). Round 2 brief ready `scripts/parity/gates/bf/BRIEF-R2.md`
+(worker-deep, fixes only); its section goes verbatim under the round 1 report. bf1b..d drafts `bdbe9fdf` (Q641 .. Q645).
+
+**BF group gate round 1 (2026-12-02, started 16:38).** Full suite by hand green: 265 files / 4313 tests
 (`scripts/parity/bf/out/full-test.txt`); `npm run e2e` 42 / 42 (`scripts/parity/bf/out/e2e-pre-gate.txt`). Round 1 =
 three worker-medium checkers on the common brief `scripts/parity/gates/bf/BRIEF.md` (A: bf1 + bf3, B: bf2a + bf2b,
 C: bf2c + bf2d), sections in `scripts/parity/gates/bf/out/section-{A,B,C}.md`, to be joined verbatim into
