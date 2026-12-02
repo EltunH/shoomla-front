@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-02
+updated: 2026-12-03
 tags: [module, finance, kassa]
 ---
 # Finance
@@ -692,7 +692,20 @@ tara side: [[Materials and Stock]].
   the old texts («Məbləğ, tərəf və kateqoriya dəyişmir …», P:16104) return.
 - Gate G-5 (`f16b1285`): the inventory had claimed the prototype Kassa does not show such a debt; live it lists a «—»
   Təchizatçı row «son ödəniş 02.12.2026 · 9 ₼ · Ödə» (P:8325). Hence owner questions Q646 (the Kassa «son ödəniş» date
-  is really the last movement: default a «son hərəkət», built c), Q647 (archived farm: default a, built a), Q648
+  is really the last movement: default a «son hərəkət», built a in FX5d, see below), Q647 (archived farm: default a, built a), Q648
   (show the party-less debt in «Verəcək — kənar»: default a = not shown, Tövsiyəm b, built a). See [[Open Questions]].
 - Nits left: G-6 (empty search shows no «nothing found»), G-7, G-8 (archived-farm notice does not list the supplier
   write).
+
+## Kassa «son hərəkət» (FX5d, group FX5, 2026-12-02)
+
+Owner Q646 a (`docs/questions/bf.md`, built on Default). Inventory `docs/inventory/drafts/fx5d-owner-defaults.md` FX5d-5
+.. FX5d-8; gate `docs/inventory/gates/fx5-group.md` (round 2 pass). Commit `040902e7`.
+
+- The Kassa «Verəcək — kənar» row now reads «son hərəkət {tarix}» in place of the prototype's «son ödəniş {tarix}»
+  (P:2153): the date was always the last movement (record or payment; prototype P:8325 `lastIso`, backend
+  `lastMovementDate`), so the figure is unchanged (`PayablesSection.tsx:164-167`, key `finance.balances.lastMovement`,
+  az + en; `lastPayment` removed). Under «Bütün bağlar» the orchard prefix stays («{bağ} · son hərəkət …»). The Alacaq
+  row and the balance dialog keep their «son hərəkət» texts (`ReceivablesSection.tsx:151`, `PartyBalanceDialog.tsx:87-88`,
+  `:151-152`).
+- Late price (Materials bulk price, FX5b, Q655 a): see [[Materials and Stock]] «Contract leftovers (FX5)».

@@ -1,6 +1,6 @@
 ---
 type: questions
-updated: 2026-12-02
+updated: 2026-12-03
 tags: [questions]
 ---
 # Open Questions
@@ -275,7 +275,7 @@ built at its «Default». Note Q648: Default a, Tövsiyəm b.
 | Q637 | Material import «Vahid» / «Doza vahidi» text | a: an active unit of the farm, else XƏTA; four dose units | a | [[Registry]] |
 | Q638 | Material import «PHI (gün)» column not auto-mapped | a: the app recognises it | a | [[Registry]] |
 | Q639 | Where the supplier of a party-less credit tara purchase is written later | a: once, in the Sərmayə record detail, Sahib / Mühasib | a (button «Təchizatçını yaz») | [[Finance]] |
-| Q646 | Kassa «son ödəniş» is really the last movement date | a: text «son hərəkət {tarix}» | c (prototype text) | [[Finance]] |
+| Q646 | Kassa «son ödəniş» is really the last movement date | a: text «son hərəkət {tarix}» | a (FX5d `040902e7`, 2026-12-02; was c, the prototype text) | [[Finance]] |
 | Q647 | Supplier write on a party-less record of an archived farm | a: allowed (settlement write) | a | [[Finance]] |
 | Q648 | Show the party-less credit debt in Kassa «Verəcək — kənar» | a: not shown (Q631 a); Tövsiyəm b: a «Təchizatçısız» row without «Ödə», in the total | a | [[Finance]] |
 
@@ -299,5 +299,22 @@ Owner file `docs/questions/bf1x.md`; every «Cavab:» empty, so each is built on
 | Q644 | Task type import: empty «Vahid» | a: the farm's «cərgə» unit; «müşahidə (kəmiyyətsiz)» → observation task | a (BF1d, BR-103) | [[Registry]] |
 | Q645 | «Bütün bağlar» export of these catalogues | a: one row per farm with a last «Bağ» column; import does not read it | a on all four tabs (BR-100, BR-102, BR-104; materials BR-97 moved in `a599bf9f`, gate G-3) | [[Registry]] |
 | Q650 | Day-labour import: a category name equal to an İşçilər person's name | a: XƏTA «bu ad İşçilər siyahısında var» (one name space, Q318 a) | a (BF1b, BR-99) | [[Registry]] |
-| Q651 | A «Bütün bağlar» export file imported back into one orchard (gate round 2 G-11: every shared name is XƏTA «faylda təkrar ad», 0 written) | a: import recognises «Bağ», skips other orchards' rows («başqa bağ — N»); b: refuse the whole file; c: leave as is | c today; a to be built in FX5 | [[Registry]] |
+| Q651 | A «Bütün bağlar» export file imported back into one orchard (gate round 2 G-11: every shared name is XƏTA «faylda təkrar ad», 0 written) | a: import recognises «Bağ», skips other orchards' rows («başqa bağ — N»); b: refuse the whole file; c: leave as is | a (FX5d `040902e7`, AN-333, BR-96; was c); the Q645 «import does not read it» no longer holds | [[Registry]] |
+
+### Q652 .. Q658 and Q385 - group FX5, open on 2026-12-03
+
+Owner file `docs/questions/fx5.md` (Q652 .. Q658); every «Cavab:» empty, so each is built on «Default» a (group FX5,
+gate `docs/inventory/gates/fx5-group.md` round 2 pass). Q385 is in `MORNING_QUESTIONS.md` (FC5, 2026-11-19), built a
+in FX5d. Q646 and Q651 (tables above) were built a in the same group.
+
+| Id | Question | Default | Built | Pages |
+|---|---|---|---|---|
+| Q385 | A negative «Mənfəət» on the Əkmə season card (prototype always green `#15803d`, P:1179) | a: red when negative, as F-9 | a (FX5d, `PlantingHistory.tsx:65-72`; mock season e9 2024 −1 500 ₼) | [[Plantings and Seasons]] |
+| Q652 | Task type with water hours moved out of «Suvarma» (422 `3.10.5-water-facts`) | a: own text under «Qrup» | a (FX5a, `TaskTypeFormDialog.tsx:142`) | [[Registry]] |
+| Q653 | Daily mail limit 100 / 24 h (429 `3.2.5-mail-limit`) | a: own text, toast, dialog stays | a (FX5a, `UserFormDialog.tsx:95`, `:313`) | [[Registry]] |
+| Q654 | Import file caps checked before sending | a: rows, characters and body bytes checked before sending, the same texts on a backend refusal | a (FX5b `src/shared/lib/importCaps.ts`; gate G-4 added the UTF-8 body byte check, `24f14398`) | [[Registry]], [[Materials and Stock]], [[Field Work]] |
+| Q655 | Amount caps: day-labour rate, purchase / tara amount, late price | a: rate ≤ 1 000 000 ₼ in the form; own texts on the backend refusals | a for the rate and the late price; purchase / tara api-need (AN-331, BR-105) | [[Registry]], [[Materials and Stock]] |
+| Q656 | Kvartal size change pushes the yearly lease amount past the cap (422 `3.4.5-amount`) | a: own text under the named size field on its step | a (FX5c, `wizardErrors.ts:131-136`; BR-106) | [[Orchards and Land]] |
+| Q657 | Employee with an owed salary month: own text instead of «icazəniz yoxdur» (403 `3.10.5-pending-salary`) | a: own text on delete, edit dates, status | a (FX5c; gate nit G-8: the text names roles, the rule is the «Maaşı dəyişə bilər» toggle) | [[Registry]] |
+| Q658 | «Bağ» cell empty or naming an unknown orchard | a: empty = the picked orchard; unknown = XƏTA «bu bağ tapılmadı», all or nothing | a (FX5d, mock `farmScopedRecords`) | [[Registry]] |
 

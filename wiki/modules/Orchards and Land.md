@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-02
+updated: 2026-12-03
 tags: [module, land, tenure, parcels]
 ---
 # Orchards and Land (Bağlar & Torpaq)
@@ -695,3 +695,23 @@ closed`).
   («Konfrans», not «Conference»); a user sort as written.
 - FF-c-4 (`01e0748a`, mock): DELETE of a kvartal with records answers 409 `STALE_UPDATE` rule `3.3.5-linked` with the
   counts (BR-35).
+
+## Geometry amount refusal (FX5c, group FX5, 2026-12-02)
+
+Inventory `docs/inventory/drafts/fx5c-geometry-loss-salary.md` FX5c-1 .. FX5c-8; owner Q656 a (`docs/questions/fx5.md`,
+built on Default); gate `docs/inventory/gates/fx5-group.md` (round 2 pass). Commit `2be2a799`.
+
+- A kvartal edit that changes `rowGroups`, `rowSpacingCm`, `treeSpacingCm`, `sectionLengthsCm` or `sectionGapCm`
+  makes the backend re-check the contract's yearly lease sum; past the cap it answers 422 `3.4.5-amount` naming a size
+  field (only in the BX1 read `docs/backend/main-2026-11/bx1-c-registry-land-finance.md:79`, not on the openapi route).
+  The wizard jumps to that field's step and shows «Bu ölçü ilə illik icarə məbləği sistemin saxlaya biləcəyindən böyük
+  olur — ölçünü və ya icarə haqqını azaldın.»: under «Cərgə arası», «Ağac arası» (step 1) or the section gap (step 3);
+  in the step callout for row groups (step 2) and section lengths (step 3); no toast, nothing saved
+  (`src/features/land/wizardErrors.ts:131-136`). A refusal naming `contractAreaM2` keeps the old lease text.
+- The edit always sends all five size keys (`useSaveParcel.ts:83-87`, `parcelFields.ts:44-66`), so «the first sent»
+  is always `rowGroups`; BR-106 / AN-332 ask the backend to name the first CHANGED field. The mock
+  (`src/mocks/tenure.ts` `geometryAmountViolation`, called from the parcel PATCH `land.ts:1039`) names the first sent,
+  so the other four placements are reached only by stubs (tests, gate).
+- Open nits: G-7 (a refusal naming `sectionGapCm` on a parcel without sections jumps to step 3 and shows nothing: the
+  gap input exists only in the sections branch, `StepSections.tsx:131-146`); G-9 (the mock `/parcels/preview` answer
+  for a 1e12 m row spacing fails the app's contract check in the console; the save itself works).

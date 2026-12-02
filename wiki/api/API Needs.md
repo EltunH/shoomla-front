@@ -1,6 +1,6 @@
 ---
 type: api
-updated: 2026-12-02
+updated: 2026-12-03
 tags: [api, backend, api-needs]
 ---
 # API Needs
@@ -520,3 +520,23 @@ Backend requests in `docs/backend/w9/BACKEND_REQUESTS.md` (sections `:965-1110`,
 - BR-103 `POST /v1/imports/task-types` (Q644 a; norm = the farm's hand norm, BR-29); BR-104 `GET /v1/task-types/export`.
 - Each import: audit «{label} — CSV/paste: {created} yeni · {skipped} dəyişiksiz»; each export: «— → {fileName}
   ({rowCount} sətir) — {label}»; labels «Materiallar», «Günəmuzd kateqoriyaları», «Sortlar», «Əməliyyat növləri».
+
+## 2026-12-03 group FX5: contract leftovers and owner defaults
+
+Repo rows `docs/API_NEEDS.md:341` (AN-332), `:342` (AN-331), `:343` (AN-333); all `open`. Module pages [[Registry]],
+[[Orchards and Land]], [[Materials and Stock]].
+
+| ID | Need | Mocked as |
+|---|---|---|
+| AN-331 | Amount caps the contract does not name: rule, `details.field` and cap of a material purchase (`POST /v1/purchases`) or tara purchase (`POST /v1/tara-moves/purchases`) past SUMMED_AMOUNT_MAX; the range the late price 422 `3.0.9-2` holds (`POST /v1/price-overrides`) | purchase / tara: nothing built, the generic error stays (FX5b-15 / -16); late price: `src/mocks/handlers/materials.ts` price-overrides on an ASSUMED range, the app shows «Bu qiymət sistemin saxlaya biləcəyindən böyükdür» |
+| AN-332 | Two refusals not named on their routes: the parcel PATCH 422 `3.4.5-amount` on a size field (first sent or first changed) and the employee delete 403 `3.10.5-pending-salary` (which role, which owed month) | `src/mocks/tenure.ts` `geometryAmountViolation` names the first size key sent (always `rowGroups`); `src/mocks/handlers/employees.ts` delete with `finance.ts` `isOwedSalary` and the «Maaşı dəyişə bilər» toggle |
+| AN-333 | The «Bağ» column on the four catalogue imports: another farm's line skipped with `skipped[].reason` `OTHER_FARM`, an empty cell the picked farm, an unknown farm name a row error on `column: 'Bağ'` | `src/mocks/handlers/parties.ts` `farmScopedRecords` in the four planners; app schema `catalogImportResultSchema` (openapi `ImportResultDTO` has no `OTHER_FARM`) |
+
+Backend requests in `docs/backend/w9/BACKEND_REQUESTS.md`:
+
+- BR-105 (`:1129`) amount caps named in the contract: status, `code`, `rule`, `details.field`, cap in qəpik of the
+  purchase / tara refusal, and what the `3.0.9-2` line range is measured on (Q655 a).
+- BR-106 (`:1142`) the geometry `3.4.5-amount` and delete `3.10.5-pending-salary` refusals in the route descriptions;
+  the edit wizard always sends all five size keys, so please name the first CHANGED size field (Q656 a, Q657 a).
+- BR-96 (`:965`) gains the «Bağ» rule (Q651 a, Q658 a; BR-99, BR-101, BR-103 point to it). The backend reads the names
+  against the organisation's farms; the mock against the caller's farms, the same for every demo writer (gate FX5 G-10).

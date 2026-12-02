@@ -1,6 +1,6 @@
 ---
 type: component
-updated: 2026-11-17
+updated: 2026-12-03
 tags: [component, import, modal]
 ---
 # ImportModal
@@ -26,6 +26,24 @@ import ([[Registry]]), the opening stock import `anb` ([[Materials and Stock]]) 
 - Save through [[useInFlight]]; Escape, an outside click and «Bağla» are blocked while it runs; the modal stays 400 ms
   after the click so the second click of a double click cannot reach the page. Escape and an outside click close it
   otherwise (owner OQ-18 / OQ-24; the prototype keeps it open). Every open starts empty with the switch on (P:17126).
+
+## Import caps (group FX5, 2026-12-02)
+- `src/shared/lib/importCaps.ts` (owner Q654 a, FX5b `a0d20071`, gate FX5 G-4 `24f14398`): `checkImportCaps(body,
+  rows)` throws `ImportCapError` before a CSV dry run is sent when the file has more than 20 000 data rows, more than
+  102 400 characters in `csv`, or a JSON write body (`dryRun: false`) over 100 KB in UTF-8 bytes («ə» is 2 bytes, a
+  JSON-escaped line break 2), since the backend's 400 body cap answers before its 422 `csv` rule. `importCapKey(error)`
+  gives `registry.importTooManyRows` or `registry.importTooLarge` for the helper's own error, a 400 BAD_REQUEST, a 422
+  VALIDATION on `csv`, or an IM-format error naming a line past 20 001; null otherwise.
+- Callers: `CatalogImportDialog.tsx` (the four catalogue imports, [[Registry]]), `PartyImportDialog.tsx`,
+  `StockImportDialog.tsx` ([[Materials and Stock]]); the journal import ([[Field Work]], JSON rows) only maps the
+  answer. Mock: the 400 body cap `importBodyTooLarge` (`src/mocks/handlers/parties.ts`) first on the party, catalogue
+  and journal import routes; the opening-stock mock has none (the frontend stops it first).
+
+## «Bağ» column (group FX5, owner Q651 a)
+- `ImportField.headerOnly`: the field is mapped automatically only by its header, never by its place in a file without
+  one (the «Bağ» column of the catalogue imports).
+- The counts line adds «· başqa bağ — {other}» (`importModal.countsOther`) when the dry run counts other orchards'
+  rows (FX5d `040902e7`).
 
 ## Props
 `title`, `fields` (`{key, label, synonyms}` in mapping order), `template` (`{fileName, content}`), `dryRunKey` (query

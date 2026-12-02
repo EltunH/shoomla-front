@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-02
+updated: 2026-12-03
 tags: [module, plantings, seasons]
 ---
 > **A3-PR V (2026-11-07): loss void (PL-25).** Inventory `docs/inventory/plantings-loss-void.md` (gate 2 rounds +
@@ -580,3 +580,21 @@ closed`).
   null without a lifespan, close-check `lateSales` count lot-free sales only. Its reader: «İtki qeydi ləğv edilsin?»
   now stops the reason at 200 (gate G-2, `LossVoidDialog.tsx:114`), before it a long reason ended in the generic
   toast.
+
+## Loss retry keys and a red negative margin (group FX5, 2026-12-02)
+
+Inventories `docs/inventory/drafts/fx5c-geometry-loss-salary.md` (FX5c-9 .. FX5c-12) and `fx5d-owner-defaults.md`
+(FX5d-1 .. FX5d-4); gate `docs/inventory/gates/fx5-group.md` (round 2 pass). Commits `2be2a799` (FX5c), `040902e7`
+(FX5d).
+
+- Loss dialog keys (FX5c): one `clientUuid` per record kind (loss, move), each fixed while the dialog is open
+  (`LossDialog.tsx:84`, `:195`), so a lost-answer retry returns the same record and a loss never reuses a move's key.
+  Closing and reopening the dialog gives new keys. A 409 DUPLICATE shows the generic «Xəta baş verdi. Yenidən cəhd
+  edin.», the dialog stays (`LossDialog.tsx:177-189`). Mock: a loss whose key another loss row used (a move, another
+  planting) answers 409 DUPLICATE `details.field clientUuid`; a same-planting earlier loss with the key is replayed 201
+  (`src/mocks/handlers/plantings.ts:935-946`).
+- Season card «Mənfəət» (FX5d, owner Q385 a): a negative value is red (`--color-danger` #dc2626) like the Gəlir «Xalis
+  marja» (F-9); 0 and positive stay green `#15803d` (P:1179) (`PlantingHistory.tsx:65-72`). The prototype is always
+  green; the owner's data has no negative margin. Mock reach: Şamaxı e9 2024 margin −1 500 ₼
+  (`src/mocks/plantings.ts:1582`, was 1 040 ₼). Gate measured «Mənfəət −1 500 ₼» rgb(220, 38, 38) for Menecer and Viewer
+  at 1280 / 390 and in English.

@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-12-02
+updated: 2026-12-03
 tags: [index]
 ---
 # Shoomla Frontend wiki
@@ -10,7 +10,21 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-12-02): group BF1x closed and pushed — gate `docs/inventory/gates/bf1x-group.md` round 1 (34 min) fail
+**Latest (2026-12-03): group FX5 closed and pushed — gate `docs/inventory/gates/fx5-group.md` round 1 (two
+worker-medium, 30 min) fail on one risk G-4 (import body over 100 KB in UTF-8 bytes), fix `24f14398` + docs
+`bed1e66d`, round 2 pass 0 bug / 0 risk (`a77b4b91`); pushed `e84fbe6c..a77b4b91` (pre-push 274 files / 4442 tests,
+e2e 42 / 42).**
+Water-facts 422 and mail-limit 429 texts, import caps before sending (shared `src/shared/lib/importCaps.ts`), Günəmuzd
+rate cap, «Bağ» column read back on the four catalogue imports, pending-salary 403 text in [[Registry]]; geometry
+`3.4.5-amount` in [[Orchards and Land]]; loss keys and red negative «Mənfəət» in [[Plantings and Seasons]]; Kassa «son
+hərəkət» in [[Finance]]; stock import caps and the late price `3.0.9-2` in [[Materials and Stock]]; journal import 400
+in [[Field Work]]. AN-331 .. AN-333, BR-105, BR-106, BR-96 «Bağ» rule ([[API Needs]]). Owner questions Q652 .. Q658,
+Q385, Q646, Q651 built on Default a ([[Open Questions]]).
+NEXT: pick the next group: owner answers (Q611 waits for the owner), or a Phase M logic map for the Dashboard (`/`,
+re-copy the newest owner export into `sources/` first), Audit log (`/audit`) or Aqronomluq before any build. Open nits:
+FX5 G-7 .. G-9, G-12, G-13 and the BF / BF1x nits. Details in [[log]] 2026-12-03 and repo `progress.md` «RESUME HERE».
+
+**Earlier (2026-12-02): group BF1x closed and pushed — gate `docs/inventory/gates/bf1x-group.md` round 1 (34 min) fail
 1 bug / 4 risk / 5 nit, fixes `fa6021af` `a599bf9f` `09a0e523` `39a66bda` `d9f5b40a`, round 2 (6 min) pass, 4 nits
 (`4f7f6833`); pushed `24359ada..4f7f6833` (pre-push 270 files / 4379 tests, e2e 42 / 42).**
 Day-labour categories, varieties and task types «İmport» / «İxrac» on the shared `CatalogImportDialog.tsx` in

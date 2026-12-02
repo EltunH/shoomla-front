@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-02
+updated: 2026-12-03
 tags: [module, field-work, attendance]
 ---
 # Field Work
@@ -773,3 +773,14 @@ closed`).
 - FF-d-1 .. FF-d-4 (`f821fb7e`): the complete preview parses `piece.rateE4` («0,035 ₼» for 350) and `piece.unit`
   `TASK` / `TREE` (TASK = the app's WORK); the plan preview leaves an unset `parcelId` / `taskTypeId` out instead of
   `''`; solution «0» L and tanks «0» are not sent.
+
+## Journal import size refusal (FX5b, group FX5, 2026-12-02)
+
+Inventory `docs/inventory/drafts/fx5b-import-amount-caps.md` (owner Q654 a); gate `docs/inventory/gates/fx5-group.md`
+(round 2 pass). Commit `a0d20071`.
+
+- The journal import `fwj` sends JSON rows (AN-201), not a CSV, so nothing is checked before sending; the backend's 400
+  body cap (over 100 KB) now reads «Fayl çox böyükdür (100 KB-dan çox) — hissələrə bölüb ayrı-ayrı import edin» through
+  the shared `importCapKey` (`src/shared/lib/importCaps.ts`, see [[ImportModal]] «Import caps»). The mock journal route
+  holds the 400 body cap (`src/mocks/handlers/fieldWork.ts`). Gate round 2: a 267 734-byte paste is sent and its 400
+  reads the too-large text; a small paste 200.

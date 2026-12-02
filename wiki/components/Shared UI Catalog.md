@@ -1,6 +1,6 @@
 ---
 type: component
-updated: 2026-11-17
+updated: 2026-12-03
 tags: [component, catalog, shared]
 ---
 # Shared UI Catalog
@@ -54,6 +54,7 @@ ConfirmDialog, ComingSoon).
 | `cn(...inputs)` (`@/shared/lib/cn`) | clsx + tailwind-merge that knows the custom text and radius tokens; merge every `className` with it | [[Code Conventions]] section 12 |
 | `formatNumber`, `formatMoney`, `formatKg`, `formatPerKg`, `formatHectares`, `formatMetres`, `formatDate`, `formatDateLong`, `formatOrdinalAz` (`@/shared/lib/format`) | az-AZ display of backend integers (qepik, gram, m², cm, dates) | [[Format Helpers]] |
 | `readImportTable`, `autoMapColumns`, `sheetToText` (`@/shared/lib/importTable`) | import text / sheet parse and the prototype's column auto map (group IM) | [[ImportModal]] |
+| `checkImportCaps(body, rows)`, `importCapKey(error)`, `ImportCapError`, `IMPORT_ROWS_MAX` 20 000, `IMPORT_CSV_MAX` 102 400, `IMPORT_BODY_MAX` 100 × 1024 (`@/shared/lib/importCaps`) | the backend's import caps checked before a CSV import is sent (rows, then characters, then UTF-8 bytes of the JSON write body) and the text key of every size refusal, before or after sending (owner Q654 a, FX5b, gate FX5 G-4) | [[ImportModal]] |
 
 ## `@/shared/hooks/*` (no barrel)
 

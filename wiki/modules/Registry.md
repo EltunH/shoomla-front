@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-02
+updated: 2026-12-03
 tags: [module, registry, parties]
 ---
 # Registry (Reyestr - master data)
@@ -404,21 +404,75 @@ Commits `git log 24359ada..4f7f6833`.
   (BR-29). The modal title is the prototype `lbl` «İmport — Əməliyyat növləri» (P:9416; gate G-1, `fa6021af`), not the
   tab label.
 - «Bütün bağlar» export (Q645 a, all four tabs): each orchard's own rows (and norm) with «Bağ» as the last column, as
-  the list shows them; import does not read that column (offered as the last «Sütun N — Bağ», mapped to nothing).
+  the list shows them. Until FX5 import did not read that column; since FX5d (Q651 a) it does, see the FX5 section below.
 - Audit lines asked of the backend (gate G-2 .. G-5, `09a0e523`; inventory rows W-24 / W-25, S-23 / S-24, T-23 / T-24,
   M-21 / M-22, api-need AN-9): import «{label} — CSV/paste: {created} yeni · {skipped} dəyişiksiz» (P:9562; the
   prototype's five counts are in the element column), export «— → {fileName} ({rowCount} sətir) — {label}» (P:14321);
   labels «Materiallar», «Günəmuzd kateqoriyaları», «Sortlar», «Əməliyyat növləri» (P:9413-9416). The mock writes none.
 - Open: Q651 (gate round 2 G-11): a «Bütün bağlar» file picked back into one orchard fails on every tab, the second
   orchard's same names are XƏTA «faylda təkrar ad» and all or nothing writes 0, while the export toast says «import
-  formatı ilə uyğundur». Default a (import recognises «Bağ» and skips other orchards' rows), built c today, to build in
-  FX5. Nits left: G-9 (a switched-off product reads «naməlum məhsul»), G-10 (no upper bound on the norm, as the hand
+  formatı ilə uyğundur». Default a (import recognises «Bağ» and skips other orchards' rows), built a in FX5d
+  (`040902e7`). Nits left: G-9 (a switched-off product reads «naməlum məhsul»), G-10 (no upper bound on the norm, as the hand
   input), G-12 (stale text in W-9 and M-20), G-8 second half.
 - Gate: round 1 (20:15-20:49, 34 min, one worker-medium) fail 1 bug / 4 risk / 5 nit; fixes `fa6021af` (G-1),
   `a599bf9f` (G-3), `09a0e523` (G-2, G-4, G-5), `39a66bda` (G-6 .. G-8), live check `d9f5b40a`; round 2 (21:03-21:09,
   6 min, worker-deep) pass, 0 bug / 0 risk / 4 nit (`4f7f6833`).
 - Tests `src/test/bf1bWorkersImport.test.tsx`, `bf1cVarietiesImport.test.tsx`, `bf1dTaskTypesImport.test.tsx` (10 + 10 +
   10 seen red first); RC4 / RC5 «no import yet» tests updated.
+
+## Contract leftovers and owner defaults (group FX5, 2026-12-02 .. 2026-12-03)
+
+Repo `task_plan.md` «Phase FX5» (the P2 mappings and bounds of `docs/backend/main-2026-11/FRONTEND_FIXES.md` plus owner
+defaults). Inventories `docs/inventory/drafts/fx5a-error-mappings.md`, `fx5b-import-amount-caps.md`,
+`fx5c-geometry-loss-salary.md`, `fx5d-owner-defaults.md`; owner questions `docs/questions/fx5.md` Q652 .. Q658 (all
+built on Default a, see [[Open Questions]]); gate `docs/inventory/gates/fx5-group.md`. Commits `git log
+e84fbe6c..a77b4b91`; budget raises in their own commits (`0bbc64b8`, `5d779ca9`, `cfe46cb3`, `e996b1ff`; app 731.5 /
+731.5, mock 321.2 / 321.2 KB, repo `progress.md`).
+
+- Task types (FX5a `c6356647`, Q652 a): a WATER («Suvarma») type with a completed (or PARTIAL) line carrying water hours
+  cannot move to another group: 422 `3.10.5-water-facts` (`api/openapi.json:35218`) shows «Qrup dəyişmir: bu növdə su
+  saatı yazılmış tamamlanmış iş var. Başqa qrup lazımdırsa, yeni iş növü yaradın.» under «Qrup» (`aria-invalid`), no
+  toast, the dialog stays (`TaskTypeFormDialog.tsx:141-145`, key `registry.catalog.tasks.form.waterFacts`). Moving to
+  WATER is free. When the unit and the group break together the mock answers the unit rule first (`3.10.5-unit`);
+  the real backend's order is not verified. Mock `src/mocks/handlers/taskTypes.ts`.
+- Users (FX5a, Q653 a): the organisation's account mails (invite, resend, reset link) are capped at 100 per rolling
+  24 h; 429 `3.2.5-mail-limit` (`api/openapi.json:24389`, `:25501`, `:25612`) toasts «Bu gün üçün məktub limiti doldu
+  (24 saatda 100: dəvət, təkrar dəvət, şifrə linki). Bir az sonra yenidən cəhd edin.», nothing created, the dialog
+  keeps its fields (`UserFormDialog.tsx:94-95`, `:313-314`). The link intervals (`3.2.4-link-interval`, mock resend
+  `3.2.4-9`) keep the generic 429 text. Mock counter `src/mocks/db.ts` `ownerMails`, `users.ts` `mailRefused` (a refused
+  create counts no mail). FX5a-13 n-a: only the Sahib reaches the users screen and the Sahib is organisation-wide.
+- Imports (FX5b `a0d20071`, gate G-4 `24f14398`, Q654 a): the four catalogue imports and the party import check the
+  backend's caps before sending with the shared `src/shared/lib/importCaps.ts` (rows > 20 000 → «Faylda 20 000-dən çox
+  sətir var — hissələrə bölüb ayrı-ayrı import edin»; > 102 400 characters or a JSON write body > 100 KB in UTF-8 bytes
+  → «Fayl çox böyükdür (100 KB-dan çox) …»), 0 requests, «Yaz — 0 qeyd» off; the same texts on a backend 400 / 422 /
+  IM-format past line 20 001. See [[ImportModal]] «Import caps». The four catalogue mocks now answer the 400 body cap
+  first, as parties and the journal (G-4).
+- Günəmuzd rates (FX5b, Q655 a): «Kişi ₼/gün» and «Qadın ₼/gün» above 1 000 000 ₼ (100 000 000 qəpik,
+  `api/openapi.json:35566`, `:35580`) turn save off with «Ən çox 1 000 000 ₼» under the field
+  (`WorkerCategoryFormDialog.tsx:117-118`, `:201`); the mock create / patch refuse a rate above it (422 VALIDATION).
+- Staff (FX5c `2be2a799`, Q657 a): 403 `FORBIDDEN_SCOPE` `3.10.5-pending-salary` (an employee still owed a salary month,
+  a role without «Maaşı dəyişə bilər») shows «Bu işçinin ödənilməmiş maaş ayı var — bu dəyişikliyi yalnız maaşı görən rol
+  (Sahib, Mühasib) edə bilər.» on delete (`CatalogDeleteDialog.tsx:80-81`, the «Silinsin?» dialog stays), under the
+  edit dates (`StaffFormDialog.tsx:220`, `:224`) and on the status cell (`StaffStatusCell.tsx:56`); a salary amount /
+  pay day refusal keeps the generic 403. Mock `employees.ts:381-390` with `finance.ts` `isOwedSalary`. The rule is only
+  in the BX1 read of the backend, not openapi: BR-106, AN-332. Gate nit G-8: the text names roles while the rule is the
+  toggle (for the owner with Q657).
+- «Bağ» column (FX5d `040902e7`, Q651 a, Q658 a): a «Bütün bağlar» catalogue export imports back into one orchard. The
+  dialog sends every row with the «Bağ» cell last (`importConfig.ts` `catalogImportCsv`, only when a row has a cell);
+  the backend decides: another orchard's line skipped with reason `OTHER_FARM` (listed DƏYİŞİKSİZ «— başqa bağ»,
+  counts «… · başqa bağ — N»), an empty cell = the picked orchard, an unknown name XƏTA «bu bağ tapılmadı» (all or
+  nothing). «Bağ» is mapped only by its header (`ImportField.headerOnly`). The write toast keeps the backend's
+  `skipped` total (other orchards' lines included). Mock helper `src/mocks/handlers/parties.ts` `farmScopedRecords` in
+  the four planners; app schema `catalogImportResultSchema` (AN-333; BR-96 holds the rule, BR-99 / BR-101 / BR-103 point
+  to it). The mock folds names against the caller's farms, the backend the organisation's (gate G-10, stated in BR-96).
+- Tests (seen red first per the inventories' «Build result»): `src/test/fx5aErrorMappings.test.tsx` 14 (8 red),
+  `fx5bImportAmountCaps.test.tsx` 20 + 3 for G-4 (18 red, then 8 of 23 red for G-4), `fx5cGeometryLossSalary.test.tsx`
+  17 (12 red), `fx5dOwnerDefaults.test.tsx` 9 (8 red); `registryManagerBw4.test.tsx` M-15 moved to the Q657 a text.
+- Gate: round 1 (2026-12-02 23:05-23:35, two worker-medium) fail on one risk G-4 (a 102 400-character party CSV passed
+  the character check but its body, 102 465 bytes, hit the 100 KB 400) and 10 nits; fixes `24f14398`, docs `bed1e66d`;
+  round 2 (23:46-00:11, worker-deep per `progress.md`; the report header says worker-medium) pass, 0 bug / 0 risk
+  (`a77b4b91`). Open nits: G-7 (`sectionGapCm` named on a parcel without sections shows nothing), G-8, G-9, G-12 (a
+  6 018-row Günəmuzd write waits about 90 s on the paged list refresh before its toast), G-13 (ref drift FX5b-3).
 
 ## Import and export (group IM, 2026-11-17)
 

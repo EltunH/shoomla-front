@@ -1,6 +1,6 @@
 ---
 type: log
-updated: 2026-12-02
+updated: 2026-12-03
 tags: [log]
 ---
 # Log
@@ -1827,3 +1827,26 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
   half.
 - Pages: [[Registry]], [[Module Status]], [[API Needs]], [[Open Questions]], [[index]] «Resume here». Next: group FX5
   (repo `task_plan.md` «Phase FX5»: inventories being drafted, then build).
+
+## [2026-12-03] ingest | group FX5 (contract leftovers, owner defaults) gate passed
+- Built (group run order, `git log e84fbe6c..a77b4b91`): drafts and Q652 .. Q658 `bbc2a2c1`; FX5a 422
+  `3.10.5-water-facts` under «Qrup» and 429 `3.2.5-mail-limit` on users `c6356647` (Q652 a, Q653 a; 14 tests, 8 red
+  first); FX5b import caps before sending in the shared `src/shared/lib/importCaps.ts`, Günəmuzd rate ≤ 1 000 000 ₼,
+  late price `3.0.9-2` on an assumed mock range `a0d20071` (Q654 a, Q655 a, AN-331, BR-105; 20 tests, 18 red first);
+  FX5c geometry 422 `3.4.5-amount` on the size field's step, loss `clientUuid` per record kind, employee delete 403
+  `3.10.5-pending-salary` `2be2a799` (Q656 a, Q657 a, AN-332, BR-106; 17 tests, 12 red first); FX5d red negative
+  «Mənfəət» (Q385 a), Kassa «son hərəkət» (Q646 a), «Bağ» column read back on the catalogue imports (Q651 a, Q658 a,
+  AN-333, BR-96) `040902e7` (9 tests, 8 red first); budget raises in their own commits `0bbc64b8`, `5d779ca9`,
+  `cfe46cb3`, `e996b1ff` (app 731.5 / 731.5, mock 321.2 / 321.2 KB, at the limit).
+- Gate `docs/inventory/gates/fx5-group.md`: round 1 `b5a0136f` (2026-12-02 23:05-23:35, two worker-medium) fail 0 bug /
+  1 risk / 10 nit: G-4 (a 102 400-character party CSV passed the character check, its 102 465-byte body hit the 100 KB
+  400; the catalogue mocks had no body cap); fix `24f14398` (UTF-8 byte check of the JSON write body, 400 body cap in
+  the four catalogue mocks; 8 of 23 tests red then green) and docs `bed1e66d` (G-1 .. G-3, G-5, G-6, G-10, G-11).
+  Round 2 (23:46-00:11) pass, 0 bug / 0 risk (`a77b4b91`); open nits G-7, G-8, G-9, G-12, G-13.
+- Push: `e84fbe6c..a77b4b91` (pre-push 274 files / 4442 tests, e2e 42 / 42, `scripts/parity/fx5/out/push-fx5.txt`).
+- Owner questions Q652 .. Q658, Q385, Q646, Q651 built on Default a, «Cavab:» empty. Left: Q611 (waits for the owner);
+  the opening-stock mock has no 400 body cap; `/parcels/preview` contract warning at a 1e12 m row spacing (G-9);
+  `docs/process/PARITY_GATE.md` owner edit uncommitted (not Claude's).
+- Pages: [[Registry]], [[Orchards and Land]], [[Plantings and Seasons]], [[Finance]], [[Materials and Stock]],
+  [[Field Work]], [[ImportModal]], [[Shared UI Catalog]], [[Module Status]], [[API Needs]], [[Open Questions]],
+  [[index]] «Resume here».

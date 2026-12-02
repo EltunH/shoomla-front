@@ -1,6 +1,6 @@
 ---
 type: module
-updated: 2026-12-02
+updated: 2026-12-03
 tags: [module, materials, stock]
 ---
 # Materials and Stock
@@ -367,3 +367,23 @@ remaining = the amount (it was shown «ödənilib»), and its detail takes the s
 `PATCH /v1/finance/events/{id}/party`, BR-98, AN-330), after which it is that supplier's ordinary debt. Gate G-4 note
 texts, owner questions Q646 .. Q648 and the details: [[Finance]] «Party-less credit tara purchase». The «tara N gündür
 kənarda» alert now comes from the tara balances (gate G-19, [[Alerts]]).
+
+## Contract leftovers (FX5b, group FX5, 2026-12-02)
+
+Inventory `docs/inventory/drafts/fx5b-import-amount-caps.md`; owner Q654 a, Q655 a (`docs/questions/fx5.md`, built on
+Default); gate `docs/inventory/gates/fx5-group.md` (round 1 risk G-4 fixed in `24f14398`, round 2 pass). Commit
+`a0d20071`.
+
+- Opening stock import `anb`: `StockImportDialog.tsx:82` checks the caps before the dry run is sent with the shared
+  `src/shared/lib/importCaps.ts` (more than 20 000 rows → «Faylda 20 000-dən çox sətir var …»; more than 102 400
+  characters or a write body over 100 KB in UTF-8 bytes → «Fayl çox böyükdür (100 KB-dan çox) …»), 0 requests, «Yaz —
+  0 qeyd» off; see [[ImportModal]] «Import caps». The path is `/imports/opening-stock` (`materialsApi.ts:193`). The
+  opening-stock mock has no 400 body cap (the frontend stops such a file first; gate round 2 accepted).
+- Late price (bulk price, `POST /v1/price-overrides`): 422 `3.0.9-2` toasts «Bu qiymət sistemin saxlaya biləcəyindən
+  böyükdür», the dialog stays with the price kept (`BulkPriceDialog.tsx:106-111`, key `materials.bulkPrice.priceTooBig`).
+  The rule exists only in the BX1 read (`bx1-c-registry-land-finance.md:83`); the mock range is an ASSUMPTION
+  (`src/mocks/handlers/materials.ts:1318-1325`), and if the real range has a lower bound the «böyükdür» text would be
+  wrong for a too-small price (AN-331, BR-105).
+- Material and tara purchase amount past SUMMED_AMOUNT_MAX: api-need (FX5b-15 / -16, AN-331, BR-105): openapi names no
+  rule, field or cap, so the generic error stays and the owner's text «Məbləğ çox böyükdür — miqdarı və ya qiyməti
+  azaldın» is not built.
