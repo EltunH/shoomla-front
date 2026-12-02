@@ -89,16 +89,11 @@ const payeeName = (payment: Pick<Payment, 'partyId' | 'partyKind'>) =>
     : (partyName(payment.partyId) ?? '');
 
 /**
- * The farms a read covers: the asked one, or every farm of the user's scope («Bütün bağlar», AN-117); null = a farm
- * outside the scope (403 `FORBIDDEN_SCOPE`).
+ * The farms a read covers: the asked one, or every farm the user holds («Bütün bağlar», AN-117; an Owner over the whole
+ * organisation holds its `farms`, not every demo farm: BG6 G-18); null = a farm outside the scope (403
+ * `FORBIDDEN_SCOPE`).
  */
-function farmsOf(request: Request) {
-  const farmId = askedFarmId(request);
-  const scope = userFromRequest(request)?.farmIds ?? [];
-  const inScope = (id: string) => scope.length === 0 || scope.includes(id);
-  if (farmId) return inScope(farmId) ? FARMS.filter((farm) => farm.id === farmId) : null;
-  return FARMS.filter((farm) => inScope(farm.id));
-}
+const farmsOf = heldFarmsOf;
 const outOfScope = () => apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
 /** R-26 persons: an active employee of one of the farms (S9:91). */
 const isEmployee = (id: string | null | undefined, farmIds: string[]) =>
@@ -815,10 +810,7 @@ const fieldError = (field: string, rule?: string) =>
     ...(rule ? { rule } : {}),
   });
 
-const inUserScope = (request: Request, farmId: string) => {
-  const scope = userFromRequest(request)?.farmIds ?? [];
-  return scope.length === 0 || scope.includes(farmId);
-};
+const inUserScope = holdsFarm;
 
 /** R-52: a money write on or before the farm's lock date answers 423. */
 export const isLocked = (farmId: string, date: string) => {

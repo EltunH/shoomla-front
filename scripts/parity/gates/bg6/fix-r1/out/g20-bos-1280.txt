@@ -1,0 +1,14 @@
+(lock wait 0 s)
+after sign-in 4xx: []
+after sign-in registry reads: ["200 GET /v1/fin-categories?farmId=f3&page=1&limit=100","200 GET /v1/employees?farmId=f3&page=1&limit=100","200 GET /v1/users/cash-persons?farmId=f3&direction=OUT&page=1&limit=100","200 GET /v1/users/cash-persons?farmId=f3&direction=IN&page=1&limit=100"]
+after «Bütün bağlar» 4xx: []
+all income 4xx: []
+all opex 4xx: []
+all cash 4xx: []
+all cost-price 4xx: []
+all capex 4xx: []
+all shipments 4xx: []
+all storage-lots 4xx: []
+all write-offs 4xx: []
+registry reads (all): ["200 GET /v1/fin-categories?farmId=f3&page=1&limit=100","200 GET /v1/employees?farmId=f3&page=1&limit=100","200 GET /v1/users/cash-persons?farmId=f3&direction=OUT&page=1&limit=100","200 GET /v1/users/cash-persons?farmId=f3&direction=IN&page=1&limit=100","200 GET /v1/balances/employees?farmId=all&page=1&limit=100","200 GET /v1/fin-categories?farmId=f3&type=EXPENSE&active=true&page=1&limit=100","200 GET /v1/fin-categories?farmId=f3&type=CAPEX&active=true&page=1&limit=100"]
+script seconds: 19

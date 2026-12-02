@@ -237,3 +237,15 @@ Older tests moved to the new rule, same intent: `financeIncomeTaraFc2` B-21, `fi
 bağlar» part, `openLoad` on the load's orchard), `financeRequestButtons` RB-45, `financeTermF2f` I-12 and the two
 drawer-term cases (now Şamaxı screen with Quba picked), `financeWeightsTonsFc4` W-12, `materialsTaraCount` I-18 (the
 `taraCount` entry reached through the history).
+
+## BG6 fix round 1 (2026-12-02, gate `docs/inventory/gates/bg6-finance.md`)
+
+| #    | input / action                                                                                                         | expected result                                                                                                                                                                                                                        | source                                                                     | test                                                            |
+| ---- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| A-24 | bos@ / teskilat@ (Owner over the organisation, empty `farmIds`), «Bütün bağlar», every finance list and summary (G-18) | only the user's own orchards (`user.farms`): bos@ every list empty and every KPI 0 ₼ / «—» (A-21 reachable), teskilat@ only Sezon / Böyük rows; a demo farm asked by id 403 `FORBIDDEN_SCOPE`; sahib@ keeps Quba + Şamaxı              | `src/mocks/fixtures.ts:108-109` (an empty `farmIds` = the `farms` listed)  | `bg6FixFinanceScope.test.ts` (24)                               |
+| A-25 | the same users open a record / load / lot from a list under «Bütün bağlar» (G-20)                                      | no read of a farm they do not hold, so no 403 on `fin-categories` / `employees` / `users/cash-persons`. Root cause: the G-18 leak listed Quba records (MS-002), whose detail read Quba's lookups (`?farmId=f1`); not the sign-in order | gate `out/D-allfarms-bos-1280.txt` reads list (`…?farmId=f1` after MS-002) | A-24 test; live `scripts/parity/gates/bg6/fix-r1/g18-scope.mjs` |
+
+Live (`fix-r1/g18-scope.mjs`, 2026-12-02): bos@ and teskilat@ at 1280 and 390, every tab «Satış gəliri 0 ₼», «Ümumi
+məsrəf 0 ₼», «Bu gün 0 ₼ / 0 ₼», «Göndərmə 0», «0 lot», no table row, no detail / card to open, no /v1 answer ≥ 400,
+no read with `farmId=f1` / `f2`, overflow 0; sahib@ «Bütün bağlar» unchanged («Satış gəliri 6 120 ₼», «Ümumi məsrəf
+4 491,50 ₼», «Bu gün 945 ₼ / 4 300 ₼», «Gəlir 5 670 ₼»). Outputs `scripts/parity/gates/bg6/fix-r1/out/g18-*.txt`.

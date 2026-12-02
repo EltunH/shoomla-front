@@ -1,0 +1,23 @@
+(lock wait 0 s)
+income: {"text":" | Satış xülasəsi (təsdiqlənmiş) | Satış gəliri | 0 ₼ | Miqdar | 0 t | Orta qiymət | — | − | Maya dəyəri | — | = | Xalis marja | — | Canlı maya üçün hələ yığım/xərc qeydi yoxdur — maya sezon xərcləri ÷ yığım çəkisindən çıxır (Məsrəf → Maya paneli). | Ziyan — b","rows":0,"overflow":0}
+income 4xx: []
+opex: {"text":" | Ümumi məsrəf | 0 ₼ | 2026 il · işçilik, dərman, gübrə, yanacaq, su | 2026 | Bütün illər | Aylıq maaşlar | Aylıq maaşlı işçi hələ yoxdur — «İşçi əlavə et» ilə yaradın; qeydlər Reyestr → İşçilər tabında saxlanır. | Status — hamısı | veriləcək | qismən | ödəni","rows":0,"overflow":0}
+opex 4xx: []
+cash: {"text":" | Bu gün | 0 ₼ / 0 ₼ | verəcəyik 0 · alacağıq 0 | Alacaq — kənar | 0 ₼ | Alacaq — bağlararası | 0 ₼ | Verəcək — kənar | 0 ₼ | Verəcək — bağlararası | 0 ₼ | Verəcəyik — bu gün | 0 ₼ | Ödəniş günü bu gün olan və ya keçmiş açıq borclar: işçi/briqada (kateqoriyan","rows":0,"overflow":0}
+cash 4xx: []
+cost-price: {"text":" | Maya dəyəri — canlı, sezon üzrə | Bütün sezonlar cari · 0 (bağ · məhsul) | Sezonları idarə et | Hələ sezon daxilində kvartal üzrə xərc və ya yığım faktı yoxdur. Axın: Məsrəf qeydində kvartal bölgüsü → Sahə işlərində «Məhsul yığımı» tamamlananda sort bölgüsü","rows":0,"overflow":0}
+cost-price 4xx: []
+capex: {"text":" | İlkin sərmayə | yazılmayıb | bütün bağların cəmi — dəyişmək üçün yuxarıdan bağ seçin | Qeyd olunan sərmayə | 0 ₼ | qeyd olunan qoyuluşlar: ağac, dirək, məftil, suvarma… | Niyə ayrılır? | Sərmayə bir dəfə qoyulur (capex). Məsrəf hər il təkrarlanır və maya də","rows":0,"overflow":0}
+capex 4xx: []
+shipments: {"text":" | Göndərmələr — partiya mayası | Göndərmə | 0 | Gəlir | 0 ₼ | Net mənfəət | — | Açıq · 0 | Sonlandırılmış · 0 | Hamısı · 0 | Bütün sezonlar | SƏNƏD\tALICI\tMƏHSUL\tÇƏKİ\tGƏLİR\tTAM MAYA\tNET MƏNFƏƏT | Hələ göndərmə yoxdur — məhsul satışı (Gəlir) yazılanda burada av","rows":0,"overflow":0}
+shipments 4xx: []
+storage-lots: {"text":" | Hamısı | Açıq | Yekun | 0 lot · 0 açıq | Lot = SATIŞSIZ göndərilən məhsul partiyası (soyuducu, kənar anbar və ya elə bağda). Logistika · soyuducu haqqı · çeşidləmə · tara xərcləri GƏLİR YAZMADAN lota yığılır; satış lotdan götürəndə maya satışa keçir. «Yekun","rows":0,"overflow":0}
+storage-lots 4xx: []
+write-offs: {"text":" | ÜMUMİ ZİYAN DƏYƏRİ | — | AĞAC İTKİSİ | — | QEYDLƏR | — | Ziyan MƏSRƏF DEYİL — maya dəyərinə və mənfəət hesabına girmir, ayrıca uçotdur (pul onsuz da alışda çıxıb — ikinci dəfə xərc yazılsa, ikiqat sayılar). Ağac itkiləri və sayım əskikləri buraya avtomatik ","rows":0,"overflow":0}
+write-offs 4xx: []
+opex detail: no row
+load card: no row
+lot card: no row
+4xx after details: []
+reads of farms f1 / f2: []
+script seconds: 20
