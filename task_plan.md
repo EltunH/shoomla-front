@@ -938,10 +938,28 @@ inventories first, one question file `docs/questions/bf.md`, build without stops
   `79385f95`, `eb39c89c`, `10242f6d`; owner Q646 .. Q648, Q649 withdrawn: vault 3.13 #15 / #22); push and wiki ingest
   in progress
 - BF1x Q250 a rest: worker categories, varieties, task types import / export (drafts `bf1b..d-*.md`, questions
-  `docs/questions/bf1x.md` Q641 .. Q645, `bdbe9fdf`). Status: built 2026-12-02, group gate round 1 running (BF1b
+  `docs/questions/bf1x.md` Q641 .. Q645, `bdbe9fdf`). Status: complete 2026-12-02 (gate `bf1x-group.md`: round 1
+  34 min 1 bug / 4 risk, fixes `fa6021af` `a599bf9f` `09a0e523` `39a66bda` `d9f5b40a`, round 2 6 min pass; nit G-11 →
+  owner Q651, built in FX5). Was: built, group gate round 1 running (BF1b
   `6634fa36` BR-99 / BR-100, Q650; BF1c `5e8091ca` BR-101 / BR-102; BF1d `cd201df9` BR-103 / BR-104; budget commits
   `e0deb2fe`, `36efc88b`, `18e200f6`: app 730.2 / mock 320.5 KB; shared `CatalogImportDialog.tsx`; tests 10 + 10 + 10
   red first; e2e 42 / 42 before round 1; brief `scripts/parity/gates/bf1x/BRIEF.md`, report `bf1x-group.md`)
+
+## Phase FX5 - Contract leftovers and owner defaults (2026-12-02, group run order)
+
+Picked after BF1x from a read of every open item (no plan item followed BF1x): the FX4 remainder «the P2 mappings and
+bounds of FRONTEND_FIXES» (`docs/backend/main-2026-11/FRONTEND_FIXES.md:81`, `:131`, `:134`, `:135`, `:137`, `:139`,
+`:142`, unchecked) plus owner defaults built differently. Not in this group: Q611 / FF-X-5 (waits for the owner),
+Dashboard and Audit log (need a Phase M map first; the Dashboard also the newest owner export in `sources/`).
+
+- FX5a 422 `3.10.5-water-facts` (task-type form) and 429 `3.2.5-mail-limit` (user create / resend / reset). Status:
+  pending
+- FX5b import caps (≤ 102 400 characters, ≤ 20 000 rows) checked before sending; the amount caps. Status: pending
+- FX5c geometry 422 `3.4.5-amount`, the loss `clientUuid` per record kind, employee delete `3.10.5-pending-salary`
+  (check what `land/wizardErrors.ts` and `StaffStatusCell.tsx` already cover). Status: pending
+- FX5d owner defaults: Q385 a (negative «Mənfəət» red, `PlantingHistory.tsx:64`), Q646 a («son hərəkət»), Q651 a
+  (a «Bütün bağlar» catalogue export imports back into one orchard). Status: pending
+- Inventories, one question file `docs/questions/fx5.md`, build, one group gate, push, wiki ingest. Status: pending
 
 ## Phase M - Prototype logic maps for every remaining screen (owner 2026-11-06)
 

@@ -1,6 +1,7 @@
 # Inventory: registry - Günəmuzd kateqoriyaları header «İmport» / «İxrac» (group BF, slice BF1b)
 
-Status: draft (built 2026-12-02; group gate `docs/inventory/gates/bf1x-group.md` not run yet)
+Status: draft (built 2026-12-02; group gate `docs/inventory/gates/bf1x-group.md` passed 2026-12-02 in round 2;
+nits G-9 .. G-12 listed, G-11 → owner Q651)
 Scope: the rest of owner answer Q250 a (`docs/questions/open-2026-11-23.md:1882-1898`; same topic as Q233 b, `:1742-1761`):
 the registry import and export of the worker categories catalogue, deferred by RS2a WL-4
 (`docs/inventory/drafts/registry-workers-list-rs2a.md:130`, `:243`) and named as owed by the BF1 plan note

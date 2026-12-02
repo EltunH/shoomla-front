@@ -1,0 +1,17 @@
+(lock wait 0 s)
+TITLE materials 390: İmport — Materiallar | h=40 lines=40
+TITLE materials 390 empty box: 20,189 350x522
+TITLE materials 390 overflow: 0
+TITLE workers 390: İmport — Günəmuzd kateqoriyaları | h=60 lines=60
+TITLE workers 390 empty box: 20,179 350x542
+TITLE workers 390 overflow: 0
+TITLE varieties 390: İmport — Sortlar | h=40 lines=40
+TITLE varieties 390 empty box: 20,189 350x522
+TITLE varieties 390 overflow: 0
+TITLE tasks 390: İmport — Əməliyyat növləri | h=60 lines=60
+TITLE tasks 390 empty box: 20,179 350x542
+TITLE tasks 390 overflow: 0
+EN tasks title: Import — Operation types | h=60 lines=60
+EN tasks box: 20,179 350x542
+EN workers title: Import — Day-labour categories | h=60 lines=60
+EN workers box: 20,179 350x542

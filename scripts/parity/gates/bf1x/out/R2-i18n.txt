@@ -1,0 +1,3 @@
+> node scripts/check-i18n.mjs
+
+en: ok (4740 keys, parity with az)

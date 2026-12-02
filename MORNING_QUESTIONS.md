@@ -4277,3 +4277,21 @@ Mənbə: `docs/questions/bf1x.md` Q650; BF1b qurulanda çıxdı (inventar
 - Built: a (BF1b, BR-99)
 
 Cavab:
+
+### Q651 - «Bütün bağlar» ixrac faylını bir bağa geri yükləmək
+
+Mənbə: gate BF1x round 2 G-11 (`docs/inventory/gates/bf1x-group.md`)
+
+- Kontekst: Q645 a ilə «Bütün bağlar» ixracında hər bağın sətri ayrıca, sonda «Bağ» sütunu var. Bu faylı bir bağa
+  geri yükləyəndə ikinci bağın eyni adları «faylda təkrar ad» XƏTA verir, «hamısı ya heç biri» (Q160 b) ilə 0 qeyd
+  yazılır, «Yaz — 0 qeyd» bağlı qalır (dörd tabın hamısında: Materiallar, Günəmuzd, Sortlar, Əməliyyatlar). Prototipdə
+  ad faylda bir dəfə yazılır (P:7642-7643), geri yükləmə işləyir. İxrac toast-ı isə «import formatı ilə uyğundur» deyir.
+- a) import «Bağ» sütununu tanısın: başqa bağın sətirləri ötürülür (sayda «başqa bağ — N» kimi görünür), yalnız seçilmiş
+  bağın sətirləri yoxlanır və yazılır.
+- b) «Bağ» sütunu olan fayl tam rədd olunsun: «Bu fayl bütün bağların ixracıdır — bir bağın faylını yükləyin».
+- c) belə qalsın (təkrar ad xətası).
+- Tövsiyəm: a (öz ixrac faylı geri yüklənə bilir, heç nə itmir) [Ehtimal].
+- Default: a
+- Built: c (bu gün); a növbəti qrupda (FX5) qurulacaq
+
+Cavab:

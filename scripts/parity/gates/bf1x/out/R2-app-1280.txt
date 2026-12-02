@@ -1,0 +1,127 @@
+(lock wait 0 s)
+TITLE materials 1280: İmport — Materiallar | h=20 lines=20
+TITLE materials 1280 empty box: 280,256 720x388
+TITLE materials 1280 overflow: 0
+TITLE workers 1280: İmport — Günəmuzd kateqoriyaları | h=20 lines=20
+TITLE workers 1280 empty box: 280,256 720x388
+TITLE workers 1280 overflow: 0
+TITLE varieties 1280: İmport — Sortlar | h=20 lines=20
+TITLE varieties 1280 empty box: 280,256 720x388
+TITLE varieties 1280 overflow: 0
+TITLE tasks 1280: İmport — Əməliyyat növləri | h=20 lines=20
+TITLE tasks 1280 empty box: 280,256 720x388
+TITLE tasks 1280 overflow: 0
+EN tasks title: Import — Operation types | h=20 lines=20
+EN tasks box: 280,256 720x388
+EN workers title: Import — Day-labour categories | h=20 lines=20
+EN workers box: 280,256 720x388
+ALL sahib@shoomla.az materials file: agri-reyestr-materials-2026-12-02.csv lines=22 bom=true
+ALL sahib@shoomla.az materials head: ﻿"Ad";"Vahid";"Min qalıq";"PHI (gün)";"Doza norması";"Doza vahidi";"Mənbə";"Status";"Bağ"
+ALL sahib@shoomla.az materials rows per farm: {"\"Quba Bağı\"":13,"\"Şamaxı Bağı\"":8}
+ALL sahib@shoomla.az materials line: ﻿"Ad";"Vahid";"Min qalıq";"PHI (gün)";"Doza norması";"Doza vahidi";"Mənbə";"Status";"Bağ"
+ALL sahib@shoomla.az materials line: "Parsinka (stolba)";"ədəd";"";"";"";"";"baza";"aktiv";"Quba Bağı"
+ALL sahib@shoomla.az materials line: "Anker";"ədəd";"";"";"";"";"baza";"aktiv";"Quba Bağı"
+ALL sahib@shoomla.az materials line: "Məftil";"metr";"";"";"";"";"baza";"aktiv";"Quba Bağı"
+ALL sahib@shoomla.az materials line: "Tros";"metr";"";"";"";"";"baza";"aktiv";"Quba Bağı"
+ALL sahib@shoomla.az materials line: "Suvarma şlanqı";"metr";"";"";"";"";"baza";"aktiv";"Quba Bağı"
+ALL sahib@shoomla.az materials line: "Gripler";"ədəd";"";"";"";"";"baza";"aktiv";"Quba Bağı"
+ALL sahib@shoomla.az materials line: "Ana xətt turba (160-lıq)";"metr";"";"";"";"";"baza";"aktiv";"Quba Bağı"
+ALL sahib@shoomla.az materials line: "Topaz 100 EC";"L";"";"14";"40";"ml/100L";"əlavə";"aktiv";"Quba Bağı"
+ALL sahib@shoomla.az materials line: "Bordo qarışığı";"kq";"";"";"3";"kq/ha";"əlavə";"aktiv";"Quba Bağı"
+ALL sahib@shoomla.az materials line: "Karbamid";"kq";"";"";"";"";"əlavə";"aktiv";"Quba Bağı"
+ALL sahib@shoomla.az materials line: "Alma tingi (M9)";"ədəd";"";"";"";"";"əlavə";"aktiv";"Quba Bağı"
+ALL sahib@shoomla.az materials line: "Əlcək";"ədəd";"10";"";"";"";"əlavə";"aktiv";"Quba Bağı"
+ALL sahib@shoomla.az materials line: "Mis kuporosu";"kq";"";"";"";"";"əlavə";"deaktiv";"Quba Bağı"
+ALL sahib@shoomla.az materials line: "Parsinka (stolba)";"ədəd";"";"";"";"";"baza";"aktiv";"Şamaxı Bağı"
+ALL sahib@shoomla.az materials line: "Anker";"ədəd";"";"";"";"";"baza";"aktiv";"Şamaxı Bağı"
+ALL sahib@shoomla.az materials line: "Məftil";"metr";"";"";"";"";"baza";"aktiv";"Şamaxı Bağı"
+ALL sahib@shoomla.az materials line: "Tros";"metr";"";"";"";"";"baza";"aktiv";"Şamaxı Bağı"
+ALL sahib@shoomla.az materials line: "Suvarma şlanqı";"metr";"";"";"";"";"baza";"aktiv";"Şamaxı Bağı"
+ALL sahib@shoomla.az materials line: "Gripler";"ədəd";"";"";"";"";"baza";"aktiv";"Şamaxı Bağı"
+ALL sahib@shoomla.az materials line: "Ana xətt turba (160-lıq)";"metr";"";"";"";"";"baza";"aktiv";"Şamaxı Bağı"
+ALL sahib@shoomla.az materials line: "Topaz 100 EC";"L";"2";"14";"40";"ml/100L";"əlavə";"aktiv";"Şamaxı Bağı"
+ALL sahib@shoomla.az materials toast: ["✓","CSV yükləndi — import formatı ilə uyğundur","×"]
+ALL sahib@shoomla.az workers file: agri-reyestr-workers-2026-12-02.csv lines=10 bom=true
+ALL sahib@shoomla.az workers head: ﻿"Kateqoriya adı";"Kişi ₼/gün";"Qadın ₼/gün";"Mənbə";"Status";"Bağ"
+ALL sahib@shoomla.az workers rows per farm: {"\"Quba Bağı\"":5,"\"Şamaxı Bağı\"":4}
+ALL sahib@shoomla.az workers toast: ["✓","CSV yükləndi — import formatı ilə uyğundur","×"]
+ALL sahib@shoomla.az varieties file: agri-reyestr-varieties-2026-12-02.csv lines=13 bom=true
+ALL sahib@shoomla.az varieties head: ﻿"Sort adı";"Məhsul";"Yetişmə";"Saxlama";"Mənbə";"Status";"Bağ"
+ALL sahib@shoomla.az varieties rows per farm: {"\"Quba Bağı\"":9,"\"Şamaxı Bağı\"":3}
+ALL sahib@shoomla.az varieties toast: ["✓","CSV yükləndi — import formatı ilə uyğundur","×"]
+ALL sahib@shoomla.az tasks file: agri-reyestr-tasks-2026-12-02.csv lines=25 bom=true
+ALL sahib@shoomla.az tasks head: ﻿"Ad";"Vahid";"Norma (adambaşı/gün)";"Mənbə";"Status";"Bağ"
+ALL sahib@shoomla.az tasks rows per farm: {"\"Quba Bağı\"":12,"\"Şamaxı Bağı\"":12}
+ALL sahib@shoomla.az tasks toast: ["✓","CSV yükləndi — import formatı ilə uyğundur","×"]
+ALL teskilat@shoomla.az materials file: agri-reyestr-materials-2026-12-02.csv lines=16 bom=true
+ALL teskilat@shoomla.az materials head: ﻿"Ad";"Vahid";"Min qalıq";"PHI (gün)";"Doza norması";"Doza vahidi";"Mənbə";"Status";"Bağ"
+ALL teskilat@shoomla.az materials rows per farm: {"\"Sezon Bağı\"":8,"\"Böyük Bağ\"":7}
+ALL teskilat@shoomla.az materials line: ﻿"Ad";"Vahid";"Min qalıq";"PHI (gün)";"Doza norması";"Doza vahidi";"Mənbə";"Status";"Bağ"
+ALL teskilat@shoomla.az materials line: "Parsinka (stolba)";"ədəd";"";"";"";"";"baza";"aktiv";"Sezon Bağı"
+ALL teskilat@shoomla.az materials line: "Anker";"ədəd";"";"";"";"";"baza";"aktiv";"Sezon Bağı"
+ALL teskilat@shoomla.az materials line: "Məftil";"metr";"";"";"";"";"baza";"aktiv";"Sezon Bağı"
+ALL teskilat@shoomla.az materials line: "Tros";"metr";"";"";"";"";"baza";"aktiv";"Sezon Bağı"
+ALL teskilat@shoomla.az materials line: "Suvarma şlanqı";"metr";"";"";"";"";"baza";"aktiv";"Sezon Bağı"
+ALL teskilat@shoomla.az materials line: "Gripler";"ədəd";"";"";"";"";"baza";"aktiv";"Sezon Bağı"
+ALL teskilat@shoomla.az materials line: "Ana xətt turba (160-lıq)";"metr";"";"";"";"";"baza";"aktiv";"Sezon Bağı"
+ALL teskilat@shoomla.az materials line: "Karbamid";"kq";"";"";"";"";"əlavə";"aktiv";"Sezon Bağı"
+ALL teskilat@shoomla.az materials line: "Parsinka (stolba)";"ədəd";"";"";"";"";"baza";"aktiv";"Böyük Bağ"
+ALL teskilat@shoomla.az materials line: "Anker";"ədəd";"";"";"";"";"baza";"aktiv";"Böyük Bağ"
+ALL teskilat@shoomla.az materials line: "Məftil";"metr";"";"";"";"";"baza";"aktiv";"Böyük Bağ"
+ALL teskilat@shoomla.az materials line: "Tros";"metr";"";"";"";"";"baza";"aktiv";"Böyük Bağ"
+ALL teskilat@shoomla.az materials line: "Suvarma şlanqı";"metr";"";"";"";"";"baza";"aktiv";"Böyük Bağ"
+ALL teskilat@shoomla.az materials line: "Gripler";"ədəd";"";"";"";"";"baza";"aktiv";"Böyük Bağ"
+ALL teskilat@shoomla.az materials line: "Ana xətt turba (160-lıq)";"metr";"";"";"";"";"baza";"aktiv";"Böyük Bağ"
+ALL teskilat@shoomla.az materials toast: ["✓","CSV yükləndi — import formatı ilə uyğundur","×"]
+ALL bos@shoomla.az materials file: agri-reyestr-materials-2026-12-02.csv lines=8 bom=true
+ALL bos@shoomla.az materials head: ﻿"Ad";"Vahid";"Min qalıq";"PHI (gün)";"Doza norması";"Doza vahidi";"Mənbə";"Status";"Bağ"
+ALL bos@shoomla.az materials rows per farm: {"\"Test Bağı\"":7}
+ALL bos@shoomla.az materials line: ﻿"Ad";"Vahid";"Min qalıq";"PHI (gün)";"Doza norması";"Doza vahidi";"Mənbə";"Status";"Bağ"
+ALL bos@shoomla.az materials line: "Parsinka (stolba)";"ədəd";"";"";"";"";"baza";"aktiv";"Test Bağı"
+ALL bos@shoomla.az materials line: "Anker";"ədəd";"";"";"";"";"baza";"aktiv";"Test Bağı"
+ALL bos@shoomla.az materials line: "Məftil";"metr";"";"";"";"";"baza";"aktiv";"Test Bağı"
+ALL bos@shoomla.az materials line: "Tros";"metr";"";"";"";"";"baza";"aktiv";"Test Bağı"
+ALL bos@shoomla.az materials line: "Suvarma şlanqı";"metr";"";"";"";"";"baza";"aktiv";"Test Bağı"
+ALL bos@shoomla.az materials line: "Gripler";"ədəd";"";"";"";"";"baza";"aktiv";"Test Bağı"
+ALL bos@shoomla.az materials line: "Ana xətt turba (160-lıq)";"metr";"";"";"";"";"baza";"aktiv";"Test Bağı"
+ALL bos@shoomla.az materials toast: ["✓","CSV yükləndi — import formatı ilə uyğundur","×"]
+ONE sahib@shoomla.az default file: agri-reyestr-materials-2026-12-02.csv lines=14
+ONE sahib@shoomla.az default line: ﻿"Ad";"Vahid";"Min qalıq";"PHI (gün)";"Doza norması";"Doza vahidi";"Mənbə";"Status"
+ONE sahib@shoomla.az default line: "Parsinka (stolba)";"ədəd";"";"";"";"";"baza";"aktiv"
+ONE sahib@shoomla.az default line: "Anker";"ədəd";"";"";"";"";"baza";"aktiv"
+ONE sahib@shoomla.az default line: "Məftil";"metr";"";"";"";"";"baza";"aktiv"
+ONE sahib@shoomla.az default line: "Tros";"metr";"";"";"";"";"baza";"aktiv"
+ONE sahib@shoomla.az default line: "Suvarma şlanqı";"metr";"";"";"";"";"baza";"aktiv"
+ONE sahib@shoomla.az default line: "Gripler";"ədəd";"";"";"";"";"baza";"aktiv"
+ONE sahib@shoomla.az default line: "Ana xətt turba (160-lıq)";"metr";"";"";"";"";"baza";"aktiv"
+ONE sahib@shoomla.az default line: "Topaz 100 EC";"L";"";"14";"40";"ml/100L";"əlavə";"aktiv"
+ONE sahib@shoomla.az default line: "Bordo qarışığı";"kq";"";"";"3";"kq/ha";"əlavə";"aktiv"
+ONE sahib@shoomla.az default line: "Karbamid";"kq";"";"";"";"";"əlavə";"aktiv"
+ONE sahib@shoomla.az default line: "Alma tingi (M9)";"ədəd";"";"";"";"";"əlavə";"aktiv"
+ONE sahib@shoomla.az default line: "Əlcək";"ədəd";"10";"";"";"";"əlavə";"aktiv"
+ONE sahib@shoomla.az default line: "Mis kuporosu";"kq";"";"";"";"";"əlavə";"deaktiv"
+ONE sahib@shoomla.az Şamaxı Bağı file: agri-reyestr-materials-2026-12-02.csv lines=9
+ONE sahib@shoomla.az Şamaxı Bağı line: ﻿"Ad";"Vahid";"Min qalıq";"PHI (gün)";"Doza norması";"Doza vahidi";"Mənbə";"Status"
+ONE sahib@shoomla.az Şamaxı Bağı line: "Parsinka (stolba)";"ədəd";"";"";"";"";"baza";"aktiv"
+ONE sahib@shoomla.az Şamaxı Bağı line: "Anker";"ədəd";"";"";"";"";"baza";"aktiv"
+ONE sahib@shoomla.az Şamaxı Bağı line: "Məftil";"metr";"";"";"";"";"baza";"aktiv"
+ONE sahib@shoomla.az Şamaxı Bağı line: "Tros";"metr";"";"";"";"";"baza";"aktiv"
+ONE sahib@shoomla.az Şamaxı Bağı line: "Suvarma şlanqı";"metr";"";"";"";"";"baza";"aktiv"
+ONE sahib@shoomla.az Şamaxı Bağı line: "Gripler";"ədəd";"";"";"";"";"baza";"aktiv"
+ONE sahib@shoomla.az Şamaxı Bağı line: "Ana xətt turba (160-lıq)";"metr";"";"";"";"";"baza";"aktiv"
+ONE sahib@shoomla.az Şamaxı Bağı line: "Topaz 100 EC";"L";"2";"14";"40";"ml/100L";"əlavə";"aktiv"
+ONE baxis@shoomla.az default file: agri-reyestr-materials-2026-12-02.csv lines=14
+ONE baxis@shoomla.az default line: ﻿"Ad";"Vahid";"Min qalıq";"PHI (gün)";"Doza norması";"Doza vahidi";"Mənbə";"Status"
+ONE baxis@shoomla.az default line: "Parsinka (stolba)";"ədəd";"";"";"";"";"baza";"aktiv"
+ONE baxis@shoomla.az default line: "Anker";"ədəd";"";"";"";"";"baza";"aktiv"
+ONE baxis@shoomla.az default line: "Məftil";"metr";"";"";"";"";"baza";"aktiv"
+ONE baxis@shoomla.az default line: "Tros";"metr";"";"";"";"";"baza";"aktiv"
+ONE baxis@shoomla.az default line: "Suvarma şlanqı";"metr";"";"";"";"";"baza";"aktiv"
+ONE baxis@shoomla.az default line: "Gripler";"ədəd";"";"";"";"";"baza";"aktiv"
+ONE baxis@shoomla.az default line: "Ana xətt turba (160-lıq)";"metr";"";"";"";"";"baza";"aktiv"
+ONE baxis@shoomla.az default line: "Topaz 100 EC";"L";"";"14";"40";"ml/100L";"əlavə";"aktiv"
+ONE baxis@shoomla.az default line: "Bordo qarışığı";"kq";"";"";"3";"kq/ha";"əlavə";"aktiv"
+ONE baxis@shoomla.az default line: "Karbamid";"kq";"";"";"";"";"əlavə";"aktiv"
+ONE baxis@shoomla.az default line: "Alma tingi (M9)";"ədəd";"";"";"";"";"əlavə";"aktiv"
+ONE baxis@shoomla.az default line: "Əlcək";"ədəd";"10";"";"";"";"əlavə";"aktiv"
+ONE baxis@shoomla.az default line: "Mis kuporosu";"kq";"";"";"";"";"əlavə";"deaktiv"

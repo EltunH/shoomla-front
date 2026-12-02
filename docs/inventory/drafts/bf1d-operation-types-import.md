@@ -1,6 +1,7 @@
 # Inventory: registry - Əməliyyatlar (Əməliyyat növləri) header «İmport» / «İxrac» (group BF, slice BF1d)
 
-Status: draft (built 2026-12-02; group gate `docs/inventory/gates/bf1x-group.md` not run yet)
+Status: draft (built 2026-12-02; group gate `docs/inventory/gates/bf1x-group.md` passed 2026-12-02 in round 2;
+nits G-9 .. G-12 listed, G-11 → owner Q651)
 Scope: owner answer Q250 a (`docs/questions/open-2026-11-23.md:1882-1898`): the registry import and export of the task
 types catalogue, deferred by RC5 I-53 (`docs/inventory/drafts/registry-catalog-tasks-rc5.md:281`) and named as owed by
 the BF1 plan note (`task_plan.md:917-922`). Model: BF1 materials (`docs/inventory/drafts/bf1-materials-import.md`).

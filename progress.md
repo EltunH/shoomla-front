@@ -53,6 +53,13 @@
 
 ## RESUME HERE (next session)
 
+**Group BF1x CLOSED (2026-12-02).** Gate `docs/inventory/gates/bf1x-group.md`: round 1 (20:15-20:49, 34 min,
+worker-medium) 1 bug (task types modal title) / 4 risk (audit lines not asked of the backend; materials export not on
+Q645 a) / 5 nit; fixes by one worker-deep `fa6021af`, `a599bf9f`, `09a0e523`, `39a66bda`, `d9f5b40a` (tests red then
+green; 15 files / 230 tests); round 2 (21:03-21:09, 6 min, worker-deep) pass, 4 nits (G-9 .. G-12). G-11 (a «Bütün
+bağlar» export does not import back into one orchard) → owner Q651, default a, to build in FX5. NEXT: push, wiki
+ingest, then group FX5 (task_plan «Phase FX5»: P2 error mappings and bounds, Q385 a, Q646 a, Q651 a).
+
 **Group BF1x built, gate round 1 running (2026-12-02).** Q250 a rest: BF1b Günəmuzd kateqoriyaları `6634fa36`
 (BR-99 / BR-100, new Q650 default a: a name of a farm worker is XƏTA), BF1c Sortlar `5e8091ca` (BR-101 / BR-102;
 Q642 month-to-season table is an unsourced proposal, in the mock only), BF1d Əməliyyatlar `cd201df9` (BR-103 /

@@ -1,6 +1,7 @@
 # Inventory: registry - Sortlar header «İmport» / «İxrac» (group BF, slice BF1c)
 
-Status: draft (built 2026-12-02; group gate `docs/inventory/gates/bf1x-group.md` not run yet)
+Status: draft (built 2026-12-02; group gate `docs/inventory/gates/bf1x-group.md` passed 2026-12-02 in round 2;
+nits G-9 .. G-12 listed, G-11 → owner Q651)
 Scope: owner answer Q233 b (`docs/questions/open-2026-11-23.md:1742-1761`, «sonra ayrıca slice (Q250 ilə birlikdə)») and
 Q250 a (`:1882-1898`): the registry import and export of the varieties catalogue, deferred by RC4 V-2
 (`docs/inventory/drafts/registry-catalog-varieties-rc4.md:208`) and named as owed by the BF1 plan note
