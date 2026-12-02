@@ -113,6 +113,8 @@ export function BulkPriceDialog({ farmId, onClose }: BulkPriceDialogProps) {
     <Modal
       open
       onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      // Escape and an outside click keep it, as the prototype (gate BG5 G-34); «Ləğv et» and × close it.
+      dismissible={false}
       width="large"
       variant="list"
       title={t('materials.bulkPrice.title')}

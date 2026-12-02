@@ -154,6 +154,8 @@ export function StocktakeDialog({ farmId, row, onClose }: StocktakeDialogProps) 
       open
       // A pending save keeps the modal: its answer (toast, field errors) needs it mounted.
       onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      // Escape and an outside click keep it, as the prototype (gate BG5 G-34); «İmtina» and × close it.
+      dismissible={false}
       width="narrow"
       grows
       variant="confirm"

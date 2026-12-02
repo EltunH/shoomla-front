@@ -172,6 +172,8 @@ export function TransferDialog({ farmId, material, onClose }: TransferDialogProp
     <Modal
       open
       onOpenChange={(open) => !open && !inFlight.pending && onClose()}
+      // Escape and an outside click keep it, as the prototype (gate BG5 G-34); «İmtina» and × close it.
+      dismissible={false}
       // The prototype card has ≥ 5 children, so its `:has(> *:nth-child(5))` rule widens it to 880px (P:59).
       width="wide"
       variant="confirm"
