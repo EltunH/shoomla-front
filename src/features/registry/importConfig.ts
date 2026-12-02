@@ -102,6 +102,50 @@ export function partyImportRule(
 }
 
 /**
+ * The materials catalogue import (BF1, owner Q250 a; `_impCfg.materials` P:9414, synonyms P:9409): «phı» too, because
+ * the header fold turns «PHI (gün)» into «phı (gün)» (owner Q638 a: the owner's template maps its PHI column).
+ */
+export const MATERIAL_IMPORT_SYNONYMS = {
+  name: PARTY_IMPORT_SYNONYMS.name,
+  unit: ['vahid', 'unit', 'ölçü', 'olcu'],
+  minQ: ['min'],
+  phi: ['phi', 'phı', 'gözləmə', 'gozleme'],
+  dozaN: ['doza norması', 'doza normasi', 'dozan'],
+  dozaU: ['doza vahidi', 'dozau'],
+} as const;
+
+export type MaterialImportField = keyof typeof MATERIAL_IMPORT_SYNONYMS;
+export const MATERIAL_IMPORT_FIELDS = Object.keys(
+  MATERIAL_IMPORT_SYNONYMS,
+) as MaterialImportField[];
+/** The number fields (P:9414 `num`): their preview cell shows «2,5» as «2.5» (P:9488). */
+export const MATERIAL_NUMBER_FIELDS: readonly MaterialImportField[] = ['minQ', 'phi', 'dozaN'];
+// The backend's template header (BR-96): the owner's file `sources/import-sablonlar/4-materiallar.csv`.
+export const MATERIAL_IMPORT_HEADER = [
+  'Ad',
+  'Vahid',
+  'Min qalıq',
+  'PHI (gün)',
+  'Doza norması',
+  'Doza vahidi',
+] as const;
+
+/** The mapped rows as the backend's template CSV (BR-96): the header, then one line per row in order. */
+export const materialImportCsv = (rows: readonly Record<string, string | number>[]) =>
+  [
+    MATERIAL_IMPORT_HEADER.join(';'),
+    ...rows.map((row) =>
+      MATERIAL_IMPORT_FIELDS.map((field) => csvCell(String(row[field] ?? ''))).join(';'),
+    ),
+  ].join('\n');
+
+/** «Nümunə şablon (CSV)» (owner Q164 a): the owner's own file as it is. */
+export const MATERIAL_IMPORT_TEMPLATE = {
+  fileName: 'import-sablon-materials.csv',
+  content: `${BOM}${MATERIAL_IMPORT_HEADER.join(';')}\r\nBordo qarışığı;litr;20;14;300;ml/100L\r\nDamcı borusu 16mm;metr;500;;;\r\n`,
+};
+
+/**
  * «Nümunə şablon (CSV)» files (owner Q164 a): the owner's own `sources/import-sablonlar/1-techizatcilar.csv` as it is;
  * `2-musteriler.csv` with valid «Növ» values, its «Pərakəndə» / «Topdan» are not import kinds (owner Q167 a); the
  * landowner import has no owner file, so its template is the header line of its fields, as the prototype's (P:9572).

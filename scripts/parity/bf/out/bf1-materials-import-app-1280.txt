@@ -1,0 +1,50 @@
+(lock wait 0 s)
+H buttons: ["İmport|CSV faylından və ya Excel-dən yapışdırmaqla gətir","İxrac|Bu tabın siyahısını CSV çıxar — sütunlar import şablonu ilə uyğundur","Yeni material|","MATERİAL|"]
+H overflow: 0
+R muhasib@shoomla.az: ["İxrac|Bu tabın siyahısını CSV çıxar — sütunlar import şablonu ilə uyğundur","MATERİAL|","VAHİD|","SƏVİYYƏ|"]
+R baxis@shoomla.az: ["İxrac|Bu tabın siyahısını CSV çıxar — sütunlar import şablonu ilə uyğundur","MATERİAL|","VAHİD|","SƏVİYYƏ|"]
+A buttons: ["İxrac|Bu tabın siyahısını CSV çıxar — sütunlar import şablonu ilə uyğundur","MATERİAL|","VAHİD|","SƏVİYYƏ|"]
+I empty box: 280,256 720x388
+I empty save: Yaz — 0 qeyd disabled=true
+I mapping: ["Ad *=Sütun 1 — Ad","Vahid=Sütun 2 — Vahid","Min qalıq=Sütun 3 — Min qalıq","PHI (gün)=Sütun 4 — PHI (gün)","Doza norması=Sütun 5 — Doza norması","Doza vahidi=Sütun 6 — Doza vahidi"]
+I counts: 4 yeni · 2 dəyişiksiz (ötürülür) · 4 xəta
+I row: 2 DƏYİŞİKSİZ Bordo qarışığı · litr · 20 · 14 · 300 · ml/100L
+I row: 3 YENİ Damcı borusu 16mm · metr · 500
+I row: 4 XƏTA X · ədəd — ad boş və ya çox qısadır
+I row: 5 XƏTA Bordo qarışığı · litr · 5 — faylda təkrar ad
+I row: 6 XƏTA Yeni Dərman BF · qutu · abc — «Min qalıq» rəqəm deyil: abc; vahid tanınmadı: «qutu» — əvvəl Reyestr → Vahidlər
+I row: 7 XƏTA Mənfi BF · ədəd · -3 — «Min qalıq» rəqəm deyil: -3
+I row: 8 YENİ Onluq BF · kq · 2.5 · 7 · 1.5 · g/100L
+I row: 9 YENİ Vahidsiz BF
+I row: 10 YENİ UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU
+I row: 11 DƏYİŞİKSİZ karbamid · kq · 10
+I save: Yaz — 0 qeyd disabled=true
+I box: 200,84 880x732
+I overflow: 0
+I after Escape dialogs: 0
+W counts: 1 yeni · 1 dəyişiksiz (ötürülür) · 0 xəta
+W row: 2 DƏYİŞİKSİZ Bordo qarışığı · litr · 20 · 14 · 300 · ml/100L
+W row: 3 YENİ Damcı borusu 16mm · metr · 500
+W save: Yaz — 1 qeyd disabled=false
+W toast: ["✓","İmport: 1 yeni, 1 ötürüldü","×"]
+W dialogs: 0
+W writes: 1
+W list has row: 2
+E file: agri-reyestr-materials-2026-12-02.csv
+E line: ﻿"Ad";"Vahid";"Min qalıq";"PHI (gün)";"Doza norması";"Doza vahidi";"Mənbə";"Status"
+E line: "Trellis post";"ədəd";"";"";"";"";"baza";"aktiv"
+E line: "Anchor";"ədəd";"";"";"";"";"baza";"aktiv"
+E line: "Wire";"metr";"";"";"";"";"baza";"aktiv"
+E line: "Cable";"metr";"";"";"";"";"baza";"aktiv"
+E line: "Irrigation hose";"metr";"";"";"";"";"baza";"aktiv"
+E line: "Gripple";"ədəd";"";"";"";"";"baza";"aktiv"
+E line: "Main line pipe (160 mm)";"metr";"";"";"";"";"baza";"aktiv"
+E line: "Topaz 100 EC";"L";"";"14";"40";"ml/100L";"əlavə";"aktiv"
+E line: "Bordo qarışığı";"kq";"";"";"3";"kq/ha";"əlavə";"aktiv"
+E line: "Karbamid";"kq";"";"";"";"";"əlavə";"aktiv"
+E line: "Alma tingi (M9)";"ədəd";"";"";"";"";"əlavə";"aktiv"
+E line: "Əlcək";"ədəd";"10";"";"";"";"əlavə";"aktiv"
+E line: "Mis kuporosu";"kq";"";"";"";"";"əlavə";"deaktiv"
+E toast: ["✓","CSV yükləndi — import formatı ilə uyğundur","×"]
+X file: agri-reyestr-materials-2026-12-02.csv
+X lines: 14

@@ -1,10 +1,12 @@
-import { Plus } from 'lucide-react';
+import { FileInput, FileOutput, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { isArchived, settling, useCurrentUser } from '@/features/auth';
 import { useAccess, useSelectedFarm } from '@/features/farm-scope';
-import { Button, Callout, Card, PageHeader, SearchInput } from '@/shared/ui';
+import { saveText } from '@/shared/lib/saveText';
+import { useInFlight } from '@/shared/lib/useInFlight';
+import { Button, Callout, Card, PageHeader, SearchInput, toast } from '@/shared/ui';
 import { useCatalogListQuery } from '../api/catalogApi';
 import { catalogPermissions } from '../permissions';
 import type { CatalogRow, CatalogTab, StatusMode } from '../types';
@@ -65,6 +67,18 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
   const statusMode = writeMode === 'none' && tab.statusForReaders ? 'text' : writeMode;
   const total = keeps ? query.data?.filter(keeps).length : query.data?.length;
   const label = t(`registry.catalog.tabs.${tab.segment}`);
+  const { file } = tab;
+  const [isImportOpen, setIsImportOpen] = useState(false);
+  const exporting = useInFlight();
+  // The backend builds the file (BR-97); the client saves it and toasts (P:14317-14321). One request at a time.
+  const exportList = (exportFile: NonNullable<typeof file>['exportFile']) =>
+    exportFile(farm?.id ?? null).then(
+      (made) => {
+        saveText(made.fileName, made.content);
+        toast.success(t('registry.exportDone'));
+      },
+      () => toast.error(t('exports.failed')),
+    );
 
   return (
     <>
@@ -72,12 +86,38 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
         title={label}
         {...(total === undefined ? {} : { subtitle: t('registry.subtitle', { count: total }) })}
         actions={
-          canWrite && (
-            <Button size="page" onClick={() => setDialog({ kind: 'create' })}>
-              <Plus aria-hidden className="size-[15px]" />
-              {t(`registry.catalog.primary.${tab.segment}`)}
-            </Button>
-          )
+          <>
+            {/* «İmport» only where the catalogue is written (owner Q161 b, Q162 a); «İxrac» is a read for every reader
+                and «Bütün bağlar» (Q131 b), as on the party tabs (PartiesView). */}
+            {file && canWrite && (
+              <Button
+                variant="secondary"
+                title={t('registry.importTitle')}
+                onClick={() => setIsImportOpen(true)}
+              >
+                <FileInput aria-hidden className="size-[15px]" />
+                {t('registry.import')}
+              </Button>
+            )}
+            {file && (
+              <Button
+                variant="secondary"
+                className="max-md:flex-none!"
+                title={t('registry.exportTitle')}
+                onClick={() => exporting.run(() => exportList(file.exportFile))}
+                loading={exporting.pending}
+              >
+                <FileOutput aria-hidden className="size-[15px]" />
+                {t('registry.export')}
+              </Button>
+            )}
+            {canWrite && (
+              <Button size="page" onClick={() => setDialog({ kind: 'create' })}>
+                <Plus aria-hidden className="size-[15px]" />
+                {t(`registry.catalog.primary.${tab.segment}`)}
+              </Button>
+            )}
+          </>
         }
       />
       <RegistrySectionSelect segment={tab.segment} />
@@ -147,6 +187,9 @@ export function CatalogView<R extends CatalogRow, F>({ tab }: { tab: CatalogTab<
       )}
       {dialog.kind === 'delete' && (
         <CatalogDeleteDialog tab={tab} row={dialog.row} label={label} onClose={close} />
+      )}
+      {file && isImportOpen && farm && (
+        <file.Import farmId={farm.id} onClose={() => setIsImportOpen(false)} />
       )}
     </>
   );

@@ -962,6 +962,33 @@ lines «{qty} {type}» (AN-326 `names`); the age already exists on the tara bala
 
 - Owner decision: rule of 2026-11-30; BR-52.
 
+### BR-96 Materials catalogue import
+
+`POST /v1/imports/materials` `{farmId, csv, dryRun}`, the party import's shape (`ImportResultDTO`, 422 `IM-format` /
+`IM-rows`), the catalogue writers of one farm (403 `FORBIDDEN_SCOPE` otherwise). The template header is the owner's
+file `Ad;Vahid;Min qalıq;PHI (gün);Doza norması;Doza vahidi` (`sources/import-sablonlar/4-materiallar.csv`). Every row
+is checked first, all broken rows under 422 `IM-rows` with their `column`: a name of 2 .. 120 characters (the form's),
+a name an earlier line holds, a number cell («2,5» = 2.5) that is not a number or below 0, PHI whole days 0 .. 3650,
+«Vahid» an active unit by its name or short (case and İ / I / ı folded; a system unit also by its az texts; empty =
+the piece unit), «Doza vahidi» one of ml/100L, g/100L (q/100L), L/ha, kq/ha (kg/ha) or the enum key. The 422 also lists
+`skipped` (the lines a held name skips), so a refused file still shows them unchanged. A name the farm holds (a base row
+by its stored name or its shown az label) is skipped `EXISTS` and never filled; a write is all or nothing. PHI or a dose
+
+> 0 makes a preparation; a dose without its unit is ML_PER_100L; 0 is no value. Mock:
+> `src/mocks/handlers/materialsCatalog.ts` `planMaterialImport`.
+
+- Owner decision: Q250 a, Q160 b, Q542 b, Q637 a, Q640 a (`MORNING_QUESTIONS.md`, `docs/questions/bf.md`).
+
+### BR-97 Materials catalogue export
+
+`GET /v1/materials/catalog/export?farmId=` (`all` = every farm of the caller, a name once) answers
+`{fileName, content, rowCount}` like the party export (AN-199): `agri-reyestr-materials-{YYYY-MM-DD}.csv`, BOM, every
+cell quoted, «;», CRLF; the import header + «Mənbə» («baza» / «əlavə») + «Status» («aktiv» / «deaktiv»); values > 0
+only; a base row only its name (the az label the screen shows) and unit; formula-like cells guarded (AN-195). Every
+reader of the catalogue.
+
+- Owner decision: Q250 a, Q131 b, Q640 a.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1071,3 +1098,5 @@ them without the backend.
 | BR-93 | Alerts: today's wage pay day                    | rule of 2026-11-30                 |
 | BR-94 | Alerts: storage lots                            | rule of 2026-11-30, BR-59          |
 | BR-95 | Alerts: tara held too long                      | rule of 2026-11-30, BR-52          |
+| BR-96 | Materials catalogue import                      | Q250 a, Q160 b, Q637 a, Q640 a     |
+| BR-97 | Materials catalogue export                      | Q250 a, Q131 b, Q640 a             |

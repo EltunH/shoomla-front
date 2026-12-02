@@ -130,7 +130,7 @@ Mənbə: `docs/inventory/drafts/bf1-materials-import.md` M-12, M-13
 - Tövsiyəm: a (anbar ilkin qalığı importu da kataloqda olmayan materialı XƏTA edir, P:9479; b səhv yazılmış vahidlə
   kataloqu zibilləyir) [Ehtimal].
 - Default: a
-- Built: —
+- Built: a (BF1: doza vahidi «ml/100L», «g/100L» / «q/100L», «L/ha», «kq/ha» / «kg/ha», hərf fərqsiz; BR-96)
 
 Cavab:
 
@@ -146,7 +146,7 @@ Mənbə: `docs/inventory/drafts/bf1-materials-import.md` M-5
 - b) prototip kimi: avtomatik tanınmır, istifadəçi əl ilə seçir.
 - Tövsiyəm: a (öz şablonunun sütununu itirmək səhvdir; PHI yığım təhlükəsizliyi üçündür) [Əminəm].
 - Default: a
-- Built: —
+- Built: a (BF1: «phı» sinonimi, `src/features/registry/importConfig.ts`)
 
 Cavab:
 

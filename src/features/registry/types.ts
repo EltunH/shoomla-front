@@ -274,6 +274,14 @@ export type CatalogTab<R extends CatalogRow, F> = {
     /** A body of five or more rows keeps the 880 card for a read role too (tasks, P:4229). */
     wide?: boolean;
   };
+  /**
+   * The header «İmport» / «İxrac» (materials, BF1 owner Q250 a; P:271-276): the import modal of one orchard and the
+   * backend's list file (`farmId` null = «Bütün bağlar»). None = neither button.
+   */
+  file?: {
+    Import: ComponentType<{ farmId: string; onClose: () => void }>;
+    exportFile: (farmId: string | null) => Promise<{ fileName: string; content: string }>;
+  };
   /** The add / edit modal; `onDelete` only when opened from the row pencil (P:9725, P:16758). */
   Form: ComponentType<{
     row: R | null;

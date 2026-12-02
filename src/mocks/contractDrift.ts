@@ -587,6 +587,18 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'the reason for a spray that differs from the agronomist’s recommendation, asked only when the mock preview names the difference (BW8g3, owner Q541 b, Z-28); the real backend has no preview and no recommendation data, so the gate never opens there and the key is never sent: AN-75 (owner data first, no BR)',
   },
   {
+    op: 'POST /v1/imports/materials',
+    kind: 'route',
+    slice: 'pending',
+    note: 'the Materiallar catalogue import on the owner template (BF1, owner Q250 a, Q160 b, Q637 a): a dry run per row, the write all or nothing; a refused dry run shows its error in the modal and nothing is written: BR-96',
+  },
+  {
+    op: 'GET /v1/materials/catalog/export',
+    kind: 'route',
+    slice: 'pending',
+    note: 'the Materiallar catalogue file «İxrac» (BF1, owner Q250 a, Q131 b, AN-9); a refusal toasts and saves nothing: BR-97',
+  },
+  {
     op: 'POST /v1/imports/work-entries',
     kind: 'route',
     slice: 'pending',

@@ -730,6 +730,22 @@
     "export": "İxrac",
     "exportTitle": "Bu tabın siyahısını CSV çıxar — sütunlar import şablonu ilə uyğundur",
     "exportDone": "CSV yükləndi — import formatı ilə uyğundur",
+    "materialImport": {
+      "fields": {
+        "unit": "Vahid",
+        "minQ": "Min qalıq",
+        "phi": "PHI (gün)",
+        "dozaN": "Doza norması",
+        "dozaU": "Doza vahidi"
+      },
+      "errors": {
+        "NUMBER": "«{{label}}» rəqəm deyil: {{value}}",
+        "PHI_WHOLE": "«{{label}}» 0 – 3650 arası tam gün olmalıdır: {{value}}",
+        "UNIT": "vahid tanınmadı: «{{value}}» — əvvəl Reyestr → Vahidlər",
+        "DOSE_UNIT": "doza vahidi tanınmadı: «{{value}}» — ml/100L, g/100L, L/ha və ya kq/ha"
+      },
+      "info": "Dublikat qaydası: bu bağda eyni adlı material varsa sətir ötürülür, mövcud qeyd dəyişmir. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin."
+    },
     "related": {
       "title": "Əlaqəli qeydlər — canlı",
       "sales": "Satışlar",

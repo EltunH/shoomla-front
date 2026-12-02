@@ -92,6 +92,14 @@ export const importRefusalSchema = z.object({
 });
 
 /**
+ * NOT IN BACKEND YET (BR-96): the 422 `IM-rows` of the materials import also names the lines a held name skips, so a
+ * refused file lists them DƏYİŞİKSİZ.
+ */
+export const materialImportRefusalSchema = importRefusalSchema.extend({
+  skipped: z.array(z.object({ line: z.number().int() })).default([]),
+});
+
+/**
  * NOT IN BACKEND YET (AN-199): the party list file of one tab, built by the backend (name, BOM, quoting, columns,
  * «Mənbə», «Status»), the shape of the export drawer's files (AN-115).
  */

@@ -1,6 +1,7 @@
 import { http } from 'msw';
 import { z } from 'zod';
 import type { Role } from '@/features/auth';
+import { todayIso } from '@/features/plantings';
 import { env } from '@/shared/config/env';
 import { db, isLive, listed, softDelete } from '../db';
 import { PRODUCTS, STAMP } from '../fixtures';
@@ -10,6 +11,8 @@ import { apiError, ok, paged } from '../respond';
 import { askedFarmId, guard, heldFarmsOf, holdsFarm } from '../session';
 import { nameKey } from '../names';
 import { unitTexts } from '../units';
+import { csvText, formulaSafe } from './exports';
+import { csvRecords } from './parties';
 import { isSimilar } from './tara';
 
 // Mock of «Reyestr › Materiallar» as openapi `/v1/materials/catalog` at 82533ed (BW8b5): DTOs `MaterialResponseDTO`,
@@ -272,7 +275,248 @@ const seedlingPlanted = (material: MaterialSeed) =>
     );
   });
 
+// BR-96 (BF1, owner Q250 a): the catalogue import on the template CSV of the owner's file (Q164 a,
+// `sources/import-sablonlar/4-materiallar.csv`), the party import's shape (`ImportResultDTO`, 422 `IM-rows` / `IM-format`).
+const IMPORT_HEADER = [
+  'Ad',
+  'Vahid',
+  'Min qalıq',
+  'PHI (gün)',
+  'Doza norması',
+  'Doza vahidi',
+] as const;
+/** The form's name limit (owner Q542 b: the import keeps the form's rule, `NAME_MAX` 120). */
+const IMPORT_NAME_MAX = 120;
+const importSchema = z.object({
+  farmId: z.string().min(1),
+  csv: z.string(),
+  dryRun: z.boolean().optional(),
+});
+/** «Doza vahidi» texts (owner Q637 a: these four, any case; the enum keys too), folded with the name key. */
+const DOSE_UNITS = new Map<string, z.infer<typeof doseUnitSchema>>([
+  ['ml/100l', 'ML_PER_100L'],
+  ['g/100l', 'G_PER_100L'],
+  ['q/100l', 'G_PER_100L'],
+  ['l/ha', 'L_PER_HA'],
+  ['kq/ha', 'KG_PER_HA'],
+  ['kg/ha', 'KG_PER_HA'],
+  ...doseUnitSchema.options.map((key) => [nameKey(key), key] as const),
+]);
+const DOSE_TEXTS = {
+  ML_PER_100L: 'ml/100L',
+  G_PER_100L: 'g/100L',
+  L_PER_HA: 'L/ha',
+  KG_PER_HA: 'kq/ha',
+} as const;
+/** A number cell (P:9488 `_pnum`): «2,5» = 2.5; empty = null; not a number or below 0 = NaN. */
+const importNumber = (cell: string) => {
+  if (cell === '') return null;
+  const value = Number(cell.replace(',', '.'));
+  return Number.isFinite(value) && value >= 0 ? value : Number.NaN;
+};
+const importFormat = (line: number, message: string) =>
+  apiError(422, 'VALIDATION', message, {
+    rule: 'IM-format',
+    details: { errors: [{ line, message }] },
+  });
+/**
+ * Owner Q637 a: «Vahid» names an active unit by its name or short (case and İ / I / ı folded; a system unit by its
+ * stored az texts too); empty = «ədəd» (P:9536).
+ */
+const importUnit = (text: string) =>
+  db.units.find(
+    (unit) =>
+      unit.active &&
+      [unit.name, unit.shortName, ...unitTexts(unit)].some(
+        (name) => nameKey(name) === nameKey(text || 'ədəd'),
+      ),
+  );
+
+/**
+ * BR-96: every row checked first (name 2 .. 120, a name an earlier line holds, numbers, PHI whole days 0 .. 3650, the
+ * unit, the dose unit; owner Q542 b, Q637 a, P:9485-9488), all broken rows under 422 `IM-rows`; then a name the
+ * orchard holds is skipped EXISTS (owner Q160 b: never filled). PHI or a dose > 0 makes a preparation; a dose without
+ * its unit is ml/100L; 0 is no value (P:9503, P:9536).
+ */
+function planMaterialImport({ farmId, csv }: z.infer<typeof importSchema>) {
+  const records = csvRecords(csv.startsWith('﻿') ? csv.slice(1) : csv);
+  if (!records) return { refusal: importFormat(1, 'A quoted cell is never closed') };
+  if (records[0]?.cells.map((cell) => cell.trim()).join(';') !== IMPORT_HEADER.join(';')) {
+    return {
+      refusal: importFormat(
+        1,
+        `The first line must be the template’s header: ${IMPORT_HEADER.join(';')}`,
+      ),
+    };
+  }
+  const errors: { line: number; column: string; message: string }[] = [];
+  const rows: { line: number; name: string; unit: string; next: Next }[] = [];
+  const seen = new Set<string>();
+  for (const record of records.slice(1)) {
+    if (record.cells.every((cell) => cell.trim() === '')) continue;
+    if (record.cells.length !== IMPORT_HEADER.length) {
+      return {
+        refusal: importFormat(
+          record.line,
+          `The line has ${record.cells.length} cells; the template has ${IMPORT_HEADER.length}`,
+        ),
+      };
+    }
+    const { line } = record;
+    const [name = '', unitText = '', minText = '', phiText = '', doseText = '', doseUnitText = ''] =
+      record.cells.map((cell) => cell.trim());
+    const refuse = (column: string, message: string) => errors.push({ line, column, message });
+    if (name.length < 2) refuse('Ad', 'A material has a name of at least 2 characters');
+    else if (name.length > IMPORT_NAME_MAX) refuse('Ad', `At most ${IMPORT_NAME_MAX} characters`);
+    else if (seen.has(nameKey(name))) refuse('Ad', 'An earlier line has the same name');
+    seen.add(nameKey(name));
+    const [min = null, phi = null, dose = null] = [minText, phiText, doseText].map(importNumber);
+    if (Number.isNaN(min)) refuse('Min qalıq', 'Not a number of at least 0');
+    if (Number.isNaN(phi)) refuse('PHI (gün)', 'Not a number of at least 0');
+    else if (phi !== null && (!Number.isInteger(phi) || phi > 3650)) {
+      refuse('PHI (gün)', 'Whole days 0 .. 3650');
+    }
+    if (Number.isNaN(dose)) refuse('Doza norması', 'Not a number of at least 0');
+    const unit = importUnit(unitText);
+    if (!unit) refuse('Vahid', 'No active unit has this name');
+    const doseUnit = doseUnitText ? DOSE_UNITS.get(nameKey(doseUnitText)) : undefined;
+    if (doseUnitText && !doseUnit) refuse('Doza vahidi', 'Not one of ml/100L, g/100L, L/ha, kq/ha');
+    if (errors.some((error) => error.line === line) || !unit) continue;
+    const positive = (value: number | null) => (value !== null && value > 0 ? value : null);
+    const doseNorm = positive(dose);
+    const phiDays = positive(phi);
+    rows.push({
+      line,
+      name,
+      unit: unitTexts(unit)[0],
+      next: {
+        name,
+        unitId: unit.id,
+        minQuantityMilli: positive(min) === null ? null : Math.round((min ?? 0) * 1000),
+        isPreparation: phiDays !== null || doseNorm !== null,
+        phiDays,
+        activeIngredient: null,
+        doseNormMilli: doseNorm === null ? null : Math.round(doseNorm * 1000),
+        doseUnit: doseNorm === null ? null : (doseUnit ?? 'ML_PER_100L'),
+        reiHandDays: null,
+        reiMachineDays: null,
+        washHours: null,
+        seedlingProductId: null,
+        active: true,
+      },
+    });
+  }
+  const skipped: { line: number; name: string; reason: 'EXISTS' }[] = [];
+  // A base row is held by its stored name and by the name the screen and the file show (owner Q640 a).
+  const held = (name: string) =>
+    duplicateOf(farmId, name) !== undefined ||
+    MATERIALS.some(
+      (item) =>
+        item.farmId === farmId &&
+        item.systemKey !== undefined &&
+        isLive(item) &&
+        nameKey(item.name) === nameKey(name),
+    );
+  const fresh = rows.filter((row) => {
+    const exists = held(row.name);
+    if (exists) skipped.push({ line: row.line, name: row.name, reason: 'EXISTS' });
+    return !exists;
+  });
+  // A refused file names its skipped lines too (BR-96), so the preview shows a held name DƏYİŞİKSİZ, not YENİ.
+  if (errors.length) {
+    return {
+      refusal: apiError(
+        422,
+        'VALIDATION',
+        `${errors.length} row(s) break a rule; nothing was written`,
+        { rule: 'IM-rows', details: { errors, skipped } },
+      ),
+    };
+  }
+  return { fresh, skipped };
+}
+
+/** A thousandths figure as the file writes it: values > 0 only (P:14303), «.» decimals. */
+const fileNumber = (milli: number | null | undefined) => (milli ? String(milli / 1000) : '');
+
+/**
+ * BR-97 (`_regExGo` P:14301-14303, P:14317-14318): the catalogue of the orchards in scope (a «Bütün bağlar» name once),
+ * the import template's columns + «Mənbə» «baza» / «əlavə» + «Status»; a base row only its name (the shown az label,
+ * owner Q640 a) and unit.
+ */
+function materialExportRows(farmIds: readonly string[]) {
+  const rows = ordered(MATERIALS.filter((item) => farmIds.includes(item.farmId) && isLive(item)));
+  const byName = new Map<string, MaterialSeed>();
+  for (const row of rows) {
+    const seen = byName.get(row.name);
+    if (!seen || (seen.active === false && row.active !== false)) byName.set(row.name, row);
+  }
+  const body = [...byName.values()].map((row) => {
+    const base = row.systemKey !== undefined;
+    // The name the screen shows (owner Q640 a): a base row's az label, which the mock record keeps as its `name`.
+    return [
+      row.name,
+      row.unit,
+      ...(base
+        ? ['', '', '', '']
+        : [
+            fileNumber(row.minStockMilli),
+            row.phiDays ? String(row.phiDays) : '',
+            fileNumber(row.dose?.normMilli),
+            row.dose ? DOSE_TEXTS[row.dose.unit] : '',
+          ]),
+      base ? 'baza' : 'əlavə',
+      row.active === false ? 'deaktiv' : 'aktiv',
+    ];
+  });
+  return [[...IMPORT_HEADER, 'Mənbə', 'Status'], ...body].map((line) => line.map(formulaSafe));
+}
+
 export const materialsCatalogHandlers = [
+  // BR-97: the catalogue file; `farmId=all` = «Bütün bağlar». A read: every reader of the catalogue (owner Q131 b).
+  http.get(`${v1}/materials/catalog/export`, async ({ request }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const farms = heldFarmsOf(request);
+    if (!farms) return apiError(404, 'NOT_FOUND', 'Farm not found');
+    const rows = materialExportRows(farms.map((farm) => farm.id));
+    return ok({
+      fileName: `agri-reyestr-materials-${todayIso()}.csv`,
+      content: csvText(rows),
+      rowCount: rows.length - 1,
+    });
+  }),
+
+  // BR-96: a dry run reports, a write is all or nothing (owner Q160 b); the catalogue writers of one orchard.
+  http.post(`${v1}/imports/materials`, async ({ request }) => {
+    const body = importSchema.safeParse(await request.json());
+    const denied = await guard(request, WRITERS, {
+      module: 'materials',
+      ...(body.data ? { farmId: body.data.farmId } : {}),
+    });
+    if (denied) return denied;
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    if (!holdsFarm(request, body.data.farmId)) return apiError(404, 'NOT_FOUND', 'Farm not found');
+    const plan = planMaterialImport(body.data);
+    if ('refusal' in plan) return plan.refusal;
+    const { fresh, skipped } = plan;
+    const dryRun = body.data.dryRun === true;
+    if (dryRun || !fresh.length) return ok({ dryRun, created: fresh.length, skipped });
+    const now = new Date().toISOString();
+    for (const row of fresh) {
+      MATERIALS.push({
+        id: `mat-${body.data.farmId}-${crypto.randomUUID()}`,
+        farmId: body.data.farmId,
+        name: row.name,
+        unit: row.unit,
+        createdAt: now,
+        updatedAt: now,
+        ...recordOf(row.next),
+      });
+    }
+    return ok({ dryRun: false, created: fresh.length, skipped });
+  }),
+
   // The orchard's materials (purchase drawer: PMt:47; registry); `farmId=all` = the registry merge.
   http.get(`${v1}/materials/catalog`, async ({ request }) => {
     const denied = await guard(request, READERS);

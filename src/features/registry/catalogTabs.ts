@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import { finCategoriesSource } from './api/finCategoriesApi';
 import { lossReasonsSource } from './api/lossReasonsApi';
-import { materialsSource } from './api/materialsApi';
+import { materialFileApi, materialsSource } from './api/materialsApi';
 import { productsSource } from './api/productsApi';
 import { staffSource } from './api/staffApi';
 import { tasksSource } from './api/tasksApi';
@@ -13,6 +13,7 @@ import { FinCategoryFormDialog } from './components/FinCategoryFormDialog';
 import { LossReasonFormDialog } from './components/LossReasonFormDialog';
 import { MaterialDetail } from './components/MaterialDetail';
 import { MaterialFormDialog } from './components/MaterialFormDialog';
+import { MaterialImportDialog } from './components/MaterialImportDialog';
 import { ProductCategoryChips } from './components/ProductCategoryChips';
 import { ProductDetail } from './components/ProductDetail';
 import { ProductFormDialog } from './components/ProductFormDialog';
@@ -262,6 +263,7 @@ export const materialsTab: CatalogTab<MaterialRow, MaterialFields> = {
     baseHint: (t: TFunction) => t('registry.catalog.baseHint.materials'),
     wide: true,
   },
+  file: { Import: MaterialImportDialog, exportFile: materialFileApi.exportFile },
   Form: MaterialFormDialog,
 };
 

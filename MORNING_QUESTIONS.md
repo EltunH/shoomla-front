@@ -4107,14 +4107,15 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
   kataloqundandır, doza vahidi dörd dəyərdən biri.
 - a) tanınmayan vahid / doza vahidi XƏTA («vahid tanınmadı: «X» — əvvəl Reyestr → Vahidlər»), boş = «ədəd» /
   «ml/100L»; b) tanınmayan vahid kataloqa əlavə olunur.
-- Tövsiyəm: a [Ehtimal]. Default: a. Built: —
+- Tövsiyəm: a [Ehtimal]. Default: a. Built: a (BF1; doza vahidi «ml/100L», «g/100L» / «q/100L», «L/ha», «kq/ha» /
+  «kg/ha», hərf fərqsiz; BR-96)
 - Cavab:
 
 ### Q638 - Material importunda «PHI (gün)» sütunu avtomatik tanınmır
 
 - Kontekst: prototip başlıqda «I»-ni «ı» edir (P:9441), «PHI (gün)» tanınmır; canlı: şablonunuzun PHI 14-ü itir.
 - a) app «PHI (gün)»-ü tanıyır; b) prototip kimi, əl ilə seçilir.
-- Tövsiyəm: a [Əminəm]. Default: a. Built: —
+- Tövsiyəm: a [Əminəm]. Default: a. Built: a (BF1: «phı» sinonimi)
 - Cavab:
 
 ### Q639 - Təchizatçısız nisyə tara alışına təchizatçı sonra harada və necə yazılır
@@ -4124,4 +4125,18 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
 - a) qeydin detalında bir dəfə «Təchizatçı» seçimi (tərəfsiz, ödənişsiz «veriləcək» qeyddə; Sahib, Mühasib; «Bütün
   bağlar»da yox); b) a + sətirdə «Təchizatçı seç» düyməsi; c) ödəniş olana qədər hər zaman dəyişə bilər.
 - Tövsiyəm: a [Ehtimal]. Default: a. Built: —
+- Cavab:
+
+### Q640 - Material ixracında baza materialların adı
+
+- Mənbə: BF1 canlı run `scripts/parity/bf/out/bf1-materials-import-app-1280.txt` («E line»), prototip
+  `bf1-materials-import-proto-1280.txt`.
+- Kontekst: baza materiallar backend-də ingiliscə saxlanılır (`systemKey` ilə, BR-24), ekranda isə azərbaycanca
+  göstərilir («Parsinka (stolba)»). Prototip ixrac faylına azərbaycanca ad yazır. Baza sətirlər importda ötürülür; a
+  ilə backend importda baza materialı azərbaycanca adı ilə də tanımalıdır (yoxsa eyni adlı yeni material yaranar).
+- a) faylda ekrandakı ad (azərbaycanca); backend importda baza materialı həm saxlanılan, həm göstərilən adla tanıyır.
+- b) faylda saxlanılan ad (ingiliscə), backend-də əlavə tanıma lazım deyil.
+- Tövsiyəm: a (fayl istifadəçinin gördüyü siyahıdır, prototip də belədir) [Ehtimal].
+- Default: a
+- Built: a (BF1, mock; BR-96 / BR-97)
 - Cavab:

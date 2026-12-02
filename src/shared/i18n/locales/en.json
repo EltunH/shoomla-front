@@ -730,6 +730,22 @@
     "export": "Export",
     "exportTitle": "Export this tab's list as CSV — the columns match the import template",
     "exportDone": "CSV downloaded — it matches the import format",
+    "materialImport": {
+      "fields": {
+        "unit": "Unit",
+        "minQ": "Min stock",
+        "phi": "PHI (days)",
+        "dozaN": "Dose norm",
+        "dozaU": "Dose unit"
+      },
+      "errors": {
+        "NUMBER": "«{{label}}» is not a number: {{value}}",
+        "PHI_WHOLE": "«{{label}}» must be whole days from 0 to 3650: {{value}}",
+        "UNIT": "unit not recognised: «{{value}}» — add it first in Registry → Units",
+        "DOSE_UNIT": "dose unit not recognised: «{{value}}» — ml/100L, g/100L, L/ha or kg/ha"
+      },
+      "info": "Duplicate rule: a row whose name already exists on this orchard is skipped and the existing material does not change. All or nothing: if even one row is an ERROR, nothing is written — fix the file first."
+    },
     "related": {
       "title": "Related records — live",
       "sales": "Sales",

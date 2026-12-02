@@ -1,6 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { apiRequest, queryRoots } from '@/shared/api';
-import { materialPreviewSchema, materialRowSchema } from '../schemas';
+import { apiRequest, farmScopeQuery, queryRoots } from '@/shared/api';
+import {
+  materialPreviewSchema,
+  materialRowSchema,
+  partyExportFileSchema,
+  partyImportResultSchema,
+} from '../schemas';
 import { materialName, orderMaterials } from '../systemLabels';
 import type { MaterialCategory, MaterialFields, MaterialRow } from '../types';
 import { catalogApi, catalogKeys } from './catalogApi';
@@ -33,6 +38,24 @@ export const materialsSource = {
     },
   },
 } as const;
+
+/**
+ * BF1 (owner Q250 a): the catalogue file routes, NOT IN BACKEND YET. `POST /v1/imports/materials` (BR-96, the party
+ * import's shape: `dryRun` checks every row and writes nothing, a write is all or nothing, owner Q160 b) and
+ * `GET /v1/materials/catalog/export` (BR-97, AN-9: the file the backend builds; `farmId` null = «Bütün bağlar»).
+ */
+export const materialFileApi = {
+  importCatalog: (body: { farmId: string; csv: string; dryRun: boolean }, signal?: AbortSignal) =>
+    apiRequest('/imports/materials', partyImportResultSchema, {
+      method: 'POST',
+      body,
+      ...(signal ? { signal } : {}),
+    }),
+  exportFile: (farmId: string | null) =>
+    apiRequest('/materials/catalog/export', partyExportFileSchema, {
+      query: farmScopeQuery(farmId),
+    }),
+};
 
 /**
  * The tara type a new inventory name looks like (owner Q252 a: a warning, no reason; not in the backend yet, BR-08: a
