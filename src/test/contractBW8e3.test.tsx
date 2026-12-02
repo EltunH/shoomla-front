@@ -660,6 +660,27 @@ describe('E3-14 .. E3-19 delete, archive, restore, rights', () => {
     ).toBeInTheDocument();
   });
 
+  // FINAL-2026-12 FF-c-1 (docs/inventory/drafts/ff-frontend-fixes.md FF-c1): `archiveReason` is 3 .. 200 (BR-37, the
+  // lake archive's rule); the field stops at 200, so a longer reason never reaches the backend.
+  test('FF-c-1: the archive reason takes at most 200 characters', async () => {
+    const patches = requests('PATCH', '/v1/parcels/f1k2');
+    const { user } = openParcel('f1k2');
+    await user.click(await screen.findByRole('button', { name: t('land.detail.delete') }));
+    const dialog = await screen.findByRole('dialog', {
+      name: t('land.archive.title', BASE_TERMS),
+    });
+    const field = within(dialog).getByRole<HTMLTextAreaElement>('textbox');
+    await user.click(field);
+    await user.paste('a'.repeat(250));
+    expect(field.maxLength).toBe(200);
+    expect(field.value).toHaveLength(200);
+    await user.click(within(dialog).getByRole('button', { name: t('land.archive.confirm') }));
+    await waitFor(() => expect(patches).toHaveLength(1));
+    expect(
+      ((await patches[0]!.body) as { archiveReason: string }).archiveReason.length,
+    ).toBeLessThanOrEqual(200);
+  });
+
   test('E3-17 a real refusal of the archive: the error toast, nothing archived', async () => {
     server.use(
       http.patch(`${v1}/parcels/:id`, () =>

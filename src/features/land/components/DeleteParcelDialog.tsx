@@ -190,6 +190,8 @@ export function DeleteParcelDialog({
           <Textarea
             id={reasonId}
             rows={2}
+            // `archiveReason` 3 .. 200 (BR-37, the lake archive's rule; FF-c-1).
+            maxLength={200}
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             placeholder={t('land.archive.placeholder')}
