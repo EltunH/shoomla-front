@@ -62,8 +62,13 @@ answer file `docs/questions/open-2026-11-23.md` for every Q they build, not only
 the commit also swept in the AU5 draft via lint-staged — harmless). BX4 open points that are APP gaps, to fix after
 BX4: tara receipt POST sends no `clientUuid` (BR-51); complete-preview `piece.rate` parsed as integer qəpik; BR-42
 5 vs 3 characters; field-work previews send half-filled bodies; BR-10b `baseRole: VIEWER`; no CSRF token (BR-02).
-BX4 step 3 (fresh backend-developer read, skips BR-89) running. NEXT: AU5 round 2 + closeout; BR-89 resync into
-FINAL; BX4 step 4 fixes; push; wiki; give the owner the one file.
+BX4 step 3 (fresh backend-developer read, skips BR-89) running. Result: step 3 `2368ce7` (108 blocking / 78 minor;
+A, E, F, G not ready). AU5 fixes `515787d` + `6798f87` (Q433 c), round 2 PASS `4eba44a`, nits `2a5df3d`; AU5 closed.
+PUSHED `2a5df3d` (4155 unit / 247 files, e2e 42). BX4 step 4 `5496864` (6958 lines, 124 items, coverage 156 / 156,
+glossary, money-read rule, BR-10 permission mapping, F formulas and export columns, 52 proposals; sections «Owner
+decisions needed» (14, OD-X-1 = Q611) and «Frontend fixes before handoff» (39)). Running: owner questions Q620..
+(docs agent) and FF1 (frontend fixes X, a, b, c, d). NEXT: FF2 (e, f, g); a parity gate for the FF fixes; second
+backend-developer read of FINAL; push; wiki; give the owner the one file.
 
 **Session 2026-12-02 (9). PHASE BG CLOSED.** Closeout agent C56: BG6 G-43 + G-44 + BG5 G-35 mock scope `eaf344a`,
 G-47 / G-49 / G-50 `4f59960`, G-36 `81cee62`, docs + Q617 (PHI reason without preview; Q600 a decides: default a,
