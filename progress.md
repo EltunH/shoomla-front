@@ -84,7 +84,12 @@ Tövsiyəm / Default a, Built c, NOT yet built — later fix slice; new FF-X-5 =
 slice). FF gate round 1 `10fc6168` FAIL (G-1 lot-remainder row lost «×» + time, G-2 loss void reason no 200 cap, G-3
 generic toast on tara void refusal, nits G-4..G-6, 24 min); fixes `a1ac198f`, `22322f16`, `57cfc2af` (+ Ziyan delete
 reason cap, system-sort labels in the kvartal panel), G-5 `db979ae9`; bundle limit raised 710 -> 710.5 KB in its own
-commit (app 710.1). Fix agent used `sed -i` once (rule broken). Round 2 RUNNING. Open doc weak spots (agent's own,
+commit (app 710.1). Fix agent used `sed -i` once (rule broken). Round 2 `6454024f` FAIL (G-1..G-6 confirmed fixed;
+new G-7 bug: reopen after a cancelled remainder row said «avto-ziyan silindi»; G-8 nit Q630 text; 11 min); closeout
+`e935776b` + G-7 fix (mock reopen counts live rows only, BR-59 «Reopen answer»), `Result: closed`. PUSHED `e935776b`
+(pre-push 4239 tests / 259 files, e2e 42/42). BX4 DONE: the one file for the owner is `docs/backend/FINAL-2026-12.md`
+(coverage 158 / 158). Wiki ingest running. NEXT after it: owner answers Q611, Q620..Q631; build Q631 a later; BG-follow
+items. Open doc weak spots (agent's own,
 [Ehtimal]): BR-59 sale-take refusal 422 R-43 (mock) vs 409 (openapi); BR-61 PRODUCTION rate openapi vs mock.
 
 **Session 2026-12-02 (9). PHASE BG CLOSED.** Closeout agent C56: BG6 G-43 + G-44 + BG5 G-35 mock scope `eaf344a`,
