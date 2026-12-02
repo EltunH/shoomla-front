@@ -71,7 +71,7 @@ Mənbə: `fx5b-import-amount-caps.md` FX5b-1 .. FX5b-9
 - b) yalnız backend cavabı mətnlərə bağlansın (əvvəlcədən yoxlama yox).
 - Tövsiyəm: a (sorğu getmədən deyilir; backend yoxlaması yenə qalır) [Ehtimal].
 - Default: a
-- Built: yalnız qalıq importunda cavab mətni
+- Built: a (FX5b, `src/shared/lib/importCaps.ts:23`, `:34`; altı CSV dialoqu və jurnalın 400-ü)
 
 Cavab:
 
@@ -92,7 +92,8 @@ Mənbə: `fx5b-import-amount-caps.md` FX5b-12 .. FX5b-17
 - Tövsiyəm: a (Günəmuzd həddi müqavilədə dəqiq yazılıb; alış həddi yalnız cavabdan oxunur, çünki məbləği backend
   hesablayır) [Ehtimal].
 - Default: a
-- Built: yox (ümumi xəta)
+- Built: a (FX5b): Günəmuzd `WorkerCategoryFormDialog.tsx:117`, `:201`; gec qiymət `BulkPriceDialog.tsx:108`; alış / tara
+  məbləği api-need AN-331, BR-105 (qayda adı openapi-də yoxdur, ümumi xəta qalır)
 
 Cavab:
 

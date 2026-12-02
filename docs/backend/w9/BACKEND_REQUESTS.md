@@ -1109,6 +1109,19 @@ line (P:14321) with the label «Əməliyyat növləri»: «— → {fileName} ({
 
 - Owner decision: Q250 a, Q131 b, Q645 a.
 
+### BR-105 Amount caps named in the contract
+
+The backend caps a material purchase (`POST /v1/purchases`) and a tara purchase (`POST /v1/tara-moves/purchases`) at
+SUMMED_AMOUNT_MAX (BE cbdaf899, 36549ef3) and holds a late price (`POST /v1/price-overrides`) to the line range with
+422 `3.0.9-2` (BE f64ca209), per the BX1 read `docs/backend/main-2026-11/bx1-c-registry-land-finance.md:83`; openapi
+names none of them on these routes. Write in each route's description and DTO: the status, `code`, `rule`,
+`details.field` and the cap value (in qəpik) of the amount refusal, and the range `3.0.9-2` holds (what «line range»
+is measured on), as the worker-category `rate` maximum is written (`api/openapi.json:35566`). Until then the purchase
+and tara forms show the generic error instead of the owner's text, and the mock's `3.0.9-2` range is an assumption
+(AN-331, `src/mocks/handlers/materials.ts` price-overrides).
+
+- Owner decision: Q655 a.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1227,3 +1240,4 @@ them without the backend.
 | BR-102 | Varieties catalogue export                      | Q250 a, Q233 b, Q131 b, Q645 a     |
 | BR-103 | Task types catalogue import                     | Q250 a, Q160 b, Q236 a, Q644 a     |
 | BR-104 | Task types catalogue export                     | Q250 a, Q131 b, Q645 a             |
+| BR-105 | Amount caps named in the contract               | Q655 a                             |
