@@ -2,13 +2,13 @@ import { screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { createSessionBridge } from '@/features/auth';
 import { useMayaSeasonViewStore } from '@/features/finance';
-import { financeApi } from '@/features/finance/api/financeApi';
 import { configureApiAuth } from '@/shared/api';
 import { db } from '@/mocks/db';
 import { event } from '@/mocks/finance';
 import { setHarvestDone } from '@/mocks/plantings';
 import { MODULE_PATHS } from '@/shared/config/routes';
 import { renderApp, signInAs } from './renderApp';
+import { mockMayaOverview } from './mayaFixtures';
 import { recordRequests } from './requests';
 
 // S3 B7 behaviour table (docs/inventory/drafts/finance-maya-carry-archive.md, map wiki/prototype/Finance Maya Logic.md
@@ -59,7 +59,7 @@ function harvest2025() {
   });
 }
 const parcel = async (id: string, seasons: string[] = []) => {
-  const row = (await financeApi.mayaOverview('f1', seasons)).parcels.find(
+  const row = (await mockMayaOverview('f1', seasons)).parcels.find(
     (item) => item.name.endsWith(`Kvartal ${id.slice(-1)}`) && item.name.startsWith('Alma'),
   );
   if (!row) throw new Error(`no maya row ${id}`);
@@ -118,7 +118,7 @@ test('I-2: the field pool after the date goes in by harvest weight; a harvest wa
 
 test('I-6, I-7: the fruit and its sorts are net of the carry-out', async () => {
   asSahib();
-  const overview = await financeApi.mayaOverview('f1');
+  const overview = await mockMayaOverview('f1');
   const alma = overview.fruits.find((item) => item.productName === 'Alma');
   const rows = overview.parcels.filter((item) => item.name.startsWith('Alma'));
   const net = rows.flatMap((item) => item.varieties).reduce((sum, item) => sum + item.total, 0);
@@ -137,12 +137,12 @@ test('I-1: the sort table shows «{total} · −{carry} növbəti sezona»', asy
 
 test('I-15, I-16, I-18, I-22: the backend answers the views in scope; a viewed row counts its closed season', async () => {
   asSahib();
-  const current = await financeApi.mayaOverview('f1');
+  const current = await mockMayaOverview('f1');
   expect(current.archive).toEqual([]);
   expect(current.seasonCount).toBe(2);
 
   harvest2025();
-  const viewed = await financeApi.mayaOverview('f1', [CLOSED]);
+  const viewed = await mockMayaOverview('f1', [CLOSED]);
   expect(viewed.archive).toEqual([
     {
       seasonId: CLOSED,
@@ -162,12 +162,12 @@ test('I-15, I-16, I-18, I-22: the backend answers the views in scope; a viewed r
   );
 
   // Another orchard in scope: no chip, nothing changes; «Bütün bağlar» keeps it.
-  expect((await financeApi.mayaOverview('f2', [CLOSED])).archive).toEqual([]);
-  const all = await financeApi.mayaOverview(null, [CLOSED]);
+  expect((await mockMayaOverview('f2', [CLOSED])).archive).toEqual([]);
+  const all = await mockMayaOverview(null, [CLOSED]);
   expect(all.archive).toHaveLength(1);
-  expect(all.seasonCount).toBe((await financeApi.mayaOverview(null)).seasonCount - 1);
+  expect(all.seasonCount).toBe((await mockMayaOverview(null)).seasonCount - 1);
   // An open season is not an archive view.
-  expect((await financeApi.mayaOverview('f1', [OPEN])).archive).toEqual([]);
+  expect((await mockMayaOverview('f1', [OPEN])).archive).toEqual([]);
 });
 
 test('I-12, I-14, I-16, I-17: «Mayaya bax» opens the closed season; «Cari sezona qayıt» brings the current one back', async () => {
@@ -301,7 +301,7 @@ test('G-1: the sort modal of such a row shows «—» too (P:14482)', async () =
 
 test('G-4: «Məxrəc» compares the harvest and the sales of the season each row shows (P:14392-14398)', async () => {
   asSahib();
-  const before = (await financeApi.mayaOverview('f1')).attention.denominator;
+  const before = (await mockMayaOverview('f1')).attention.denominator;
   harvest2025();
   const sale = db.financeEvents.find((item) => item.docNo === 'GS-002');
   if (!sale) throw new Error('no GS-002');
@@ -313,10 +313,10 @@ test('G-4: «Məxrəc» compares the harvest and the sales of the season each ro
     quantityGram: 18_000_000,
   });
   // The open season: the 2025 sale and harvest are out.
-  expect((await financeApi.mayaOverview('f1')).attention.denominator).toEqual(before);
+  expect((await mockMayaOverview('f1')).attention.denominator).toEqual(before);
   // The 2025 apple view beside the open peach season: 18 t sold over 2 t (apple 2025) + 4 t (the seeded Redhaven,
   // gate BG3 G-26) harvested.
-  expect((await financeApi.mayaOverview('f1', [CLOSED])).attention.denominator).toEqual({
+  expect((await mockMayaOverview('f1', [CLOSED])).attention.denominator).toEqual({
     harvestedGram: 6_000_000,
     soldGram: 18_000_000,
     ratio: 3,

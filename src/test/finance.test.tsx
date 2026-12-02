@@ -29,7 +29,7 @@ import { renderApp, signInAs } from './renderApp';
 import { server } from './server';
 import { BASE_TERMS } from './terms';
 import { explainRecords } from './mayaRecords';
-import { mayaHandlers, sharePage } from './mayaFixtures';
+import { mayaHandlers, mockMayaOverview, sharePage } from './mayaFixtures';
 
 /** A record list as the app reads it (BW8j3: pages of 100 of `GET /v1/finance/events`, the rows with the mock's extras). */
 const expensesOf = (
@@ -2685,20 +2685,20 @@ test('Maya shows the backend figures: fruit average first, varieties and kvartal
 test('Maya mock: fruit and variety rows come from the records; a void expense stays out', async () => {
   signInAs('sahib@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
-  const before = await financeApi.mayaOverview('f1');
+  const before = await mockMayaOverview('f1');
   expect(before.fruits.length).toBeGreaterThan(0);
   expect(before.parcels.every((row) => row.name.includes('Kvartal'))).toBe(true);
   const total = (data: typeof before) => data.parcels.reduce((sum, row) => sum + row.cost, 0);
   const live = db.financeEvents.find((item) => item.docNo === 'MS-001');
   if (!live) throw new Error('No MS-001');
   await financeApi.cancelEvent(live.id, { farmId: 'f1', reason: 'səhv qeyd' });
-  expect(total(await financeApi.mayaOverview('f1'))).toBeLessThan(total(before));
+  expect(total(await mockMayaOverview('f1'))).toBeLessThan(total(before));
 });
 
 test('Maya mock: the fruit average is the variety cost over their harvest, and the Gəlir note agrees', async () => {
   signInAs('sahib@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
-  const { fruits } = await financeApi.mayaOverview('f1');
+  const { fruits } = await mockMayaOverview('f1');
   const alma = fruits.find((fruit) => fruit.productName === 'Alma');
   if (!alma) throw new Error('No Alma');
   expect(alma.cost).toBe(alma.varieties.reduce((sum, row) => sum + row.cost, 0));
@@ -2872,7 +2872,7 @@ test('Q54 a + Q70 a: the live maya per fruit; the maya of sold and the margin co
 
   seedPeachHarvestAndSale();
   const two = await financeApi.incomeSummary('f1');
-  const fruits = (await financeApi.mayaOverview('f1')).fruits;
+  const fruits = (await mockMayaOverview('f1')).fruits;
   const peach = fruits.find((fruit) => fruit.productName === 'Şaftalı')!;
   const apple = fruits.find((fruit) => fruit.productName === 'Alma')!;
   // The seeded Redhaven 4 t (Sİ-036) and the test's 2 t.
@@ -2947,7 +2947,7 @@ test('Q71 a: under «Bütün bağlar» one clause per orchard × fruit', async (
   signInAs('sahib@shoomla.az');
   configureApiAuth(createSessionBridge(() => undefined));
   const all = await financeApi.incomeSummary(null);
-  const fruits = (await financeApi.mayaOverview(null)).fruits;
+  const fruits = (await mockMayaOverview(null)).fruits;
   const quba = fruits.find((fruit) => fruit.productName === 'Alma' && fruit.key.startsWith('f1|'))!;
   expect(all.costPerKgByFruit).toContainEqual({
     farmName: quba.farmName,
@@ -3132,7 +3132,7 @@ test('Maya mock: Xərc-izahat foots to the qəpik, and a variety figure equals t
   const season = await financeApi.seasonMaya('f1', 'sz-f1-alma');
   const variety = season.varieties.find((row) => row.harvestGram > 0);
   if (!variety) throw new Error('No variety with harvest');
-  const { fruits } = await financeApi.mayaOverview('f1');
+  const { fruits } = await mockMayaOverview('f1');
   const table = fruits
     .flatMap((fruit) => fruit.varieties)
     .find((row) => row.id === variety.varietyId);

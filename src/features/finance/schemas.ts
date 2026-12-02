@@ -1334,24 +1334,10 @@ export const mayaForecastFiguresSchema = z.object({
 
 /**
  * `GET /v1/finance/maya/overview?farmId`: the Maya tab of the farm scope, current seasons. NOT IN BACKEND YET in this
- * shape (AN-123, built on `/finance/maya`, S8:208), (inferred). Cost and margin are ₼/kq × 10⁴, `salePrice` qəpik per kq. `deviationPercent`
- * is set only past ±20% of the fruit average (owner 2026-10-19).
+ * shape (AN-123, built on `/finance/maya`, S8:208), (inferred). Margin and the maya range are ₼/kq × 10⁴, `salePrice` qəpik
+ * per kq.
  */
 export const mayaOverviewSchema = z.object({
-  /** The orchard · product rows still on their open season (P:12092). */
-  seasonCount: z.number().int(),
-  /** The rows shown on a closed season, in row order (AN-173, P:12086-12088). */
-  archive: z
-    .array(
-      z.object({
-        seasonId: z.string(),
-        farmName: z.string(),
-        productName: z.string(),
-        startOn: z.string(),
-        endOn: z.string().nullable(),
-      }),
-    )
-    .default([]),
   /** The block over the tables (P:1539-1555), AN-125. `denominator` is the one of the income summary (P:14231). */
   attention: z.object({
     denominator: z
@@ -1374,73 +1360,35 @@ export const mayaOverviewSchema = z.object({
   }),
   /** Material uses with no purchase price: the maya is incomplete (P:11995). */
   unpriced: z.object({ count: z.number().int(), samples: z.array(z.string()) }).nullable(),
-  /** Expected revenue against real sales, farm × product (P:12081). */
-  forecastSales: z.array(
-    z.object({
-      farmName: z.string(),
-      productName: z.string(),
-      expected: z.number().int(),
-      actual: z.number().int(),
-      percent: z.number().int(),
-    }),
-  ),
+  /**
+   * Only the keys the screen reads (FF-f-1): the fruit and kvartal rows themselves come from `GET /v1/finance/maya`
+   * (`CostPriceView.tsx`); the overview adds the sale price and margin of a farm × product (`key` = `{farmId}|{productId}`)
+   * and of its sorts.
+   */
   fruits: z.array(
     z.object({
       key: z.string(),
-      farmName: z.string(),
-      productName: z.string(),
-      harvestGram: z.number().int(),
-      cost: z.number().int(),
-      costPerKgE4: z.number().int().nullable(),
       salePrice: z.number().int().nullable(),
       marginE4: z.number().int().nullable(),
       varieties: z.array(
         z.object({
           id: z.string(),
-          name: z.string(),
-          harvestGram: z.number().int(),
-          cost: z.number().int(),
-          costPerKgE4: z.number().int().nullable(),
           salePrice: z.number().int().nullable(),
           marginE4: z.number().int().nullable(),
-          deviationPercent: z.number().int().nullable(),
         }),
       ),
     }),
   ),
+  /** A kvartal's name, net totals and maya range (net of `deferred`, P:12179, P:12207, P:12276). */
   parcels: z.array(
     z.object({
       parcelId: z.string(),
-      /** The row's orchard: its texts name that orchard's term (owner Q147 b). AN-192 (inferred). */
-      farmId: z.string(),
       name: z.string(),
-      productName: z.string(),
-      varietiesText: z.string(),
       harvestGram: z.number().int(),
       cost: z.number().int(),
       costMinE4: z.number().int().nullable(),
       costMaxE4: z.number().int().nullable(),
       unassignedHarvestGram: z.number().int(),
-      forecast: mayaForecastFiguresSchema
-        .extend({ expectedGram: z.number().int(), price: z.number().int().nullable() })
-        .nullable(),
-      varieties: z.array(
-        z.object({
-          id: z.string(),
-          name: z.string(),
-          harvestGram: z.number().int(),
-          direct: z.number().int(),
-          share: z.number().int(),
-          /**
-           * Net of `deferred` (direct + share − deferred, P:12176-12178); the kvartal `cost`, its maya range and the fruit
-           * card figures are net too (P:12179, P:12207, P:12276), the Xərc-izahat stays gross (P:12682-12683).
-           */
-          total: z.number().int(),
-          /** R-07g: cost carried to the next season (AN-135 on the Maya overview, inferred); 0 when none. */
-          deferred: z.number().int().default(0),
-          costPerKgE4: z.number().int().nullable(),
-        }),
-      ),
     }),
   ),
   /** Whole-farm cost with no harvest to share it over yet (P:12522). */

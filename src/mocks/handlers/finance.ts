@@ -3657,6 +3657,9 @@ const parcelHarvest = (parcelId: string, views: MayaViews) => {
   return byVariety;
 };
 
+/** The whole mock answer (the app parses only the keys it reads, FF-f-1); tests read the mock's model through it. */
+export type MockMayaOverview = ReturnType<typeof mayaOverview>;
+
 /**
  * AN-123 (inferred): the cost model of `CreateMayaFunctions` (S8:206) in small: a line on a variety is direct cost, a
  * kvartal line is shared over its varieties by harvest weight, a whole-farm record over the kvartals by area.

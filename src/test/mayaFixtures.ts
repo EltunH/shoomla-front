@@ -1,8 +1,27 @@
 import { http, HttpResponse } from 'msw';
+import { z } from 'zod';
 import { db } from '@/mocks/db';
 import { FARMS, PRODUCTS } from '@/mocks/fixtures';
+import type { MockMayaOverview } from '@/mocks/handlers/finance';
 import { VARIETIES } from '@/mocks/plantings';
+import { apiRequest, farmScopeQuery } from '@/shared/api';
 import { env } from '@/shared/config/env';
+
+/**
+ * The mock's whole Maya overview answer, as the signed-in user, unparsed: the app reads only some keys of it (FF-f-1),
+ * the tests check the mock's model on all of them.
+ */
+export const mockMayaOverview = (farmId: string | null, seasons: readonly string[] = []) =>
+  apiRequest(
+    '/finance/maya/overview',
+    z.custom<MockMayaOverview>(() => true),
+    {
+      query: {
+        ...farmScopeQuery(farmId),
+        ...(seasons.length ? { season: seasons.join(',') } : {}),
+      },
+    },
+  );
 
 // BW8j5 test adapter: the Maya fixtures written for the overview (`/finance/maya/overview`, now pending BR-64) and the
 // grouped Xərc-izahat are also served as the openapi reads the screen builds its blocks from (owner Q565 / Q566

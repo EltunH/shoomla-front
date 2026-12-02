@@ -46,6 +46,7 @@ import type {
   capexSummarySchema,
   incomePreviewSchema,
   salaryPreviewSchema,
+  mayaForecastFiguresSchema,
   mayaLineTypeSchema,
   mayaOverviewSchema,
   mayaShareMetaSchema,
@@ -458,20 +459,60 @@ export type MayaOverview = z.infer<typeof mayaOverviewSchema>;
  * A farm × fruit row: one season's `fruit` and `varieties` (owner Q565 re-decided a); the sale price and margin are the
  * pending overview's (BR-64), null with `saleKnown` false when it did not answer.
  */
-export type MayaFruit = MayaOverview['fruits'][number] & {
+export type MayaFruit = {
+  key: string;
   seasonId: string;
   farmId: string;
-  saleKnown: boolean;
+  farmName: string;
+  productName: string;
+  harvestGram: number;
+  cost: number;
   costPerKgE4: number | null;
+  salePrice: number | null;
+  marginE4: number | null;
+  saleKnown: boolean;
+  varieties: {
+    id: string;
+    name: string;
+    harvestGram: number;
+    cost: number;
+    costPerKgE4: number | null;
+    salePrice: number | null;
+    marginE4: number | null;
+    /** Set only past ±20 % of the fruit average (owner 2026-10-19). */
+    deviationPercent: number | null;
+  }[];
 };
 /**
  * A kvartal row: the season's cells of that kvartal (`lines`); its totals and range are the pending overview's
  * (BR-64), null when it did not answer; the forecast is `GET /v1/finance/maya/forecast`'s.
  */
 export type MayaParcel = Omit<MayaOverview['parcels'][number], 'harvestGram' | 'cost'> & {
+  /** The row's orchard: its texts name that orchard's term (owner Q147 b). */
+  farmId: string;
   seasonId: string;
+  productName: string;
+  varietiesText: string;
   harvestGram: number | null;
   cost: number | null;
+  forecast:
+    | (z.infer<typeof mayaForecastFiguresSchema> & { expectedGram: number; price: number | null })
+    | null;
+  varieties: {
+    id: string;
+    name: string;
+    harvestGram: number;
+    direct: number;
+    share: number;
+    /**
+     * Net of `deferred` (direct + share − deferred, P:12176-12178); the kvartal `cost`, its maya range and the fruit card
+     * figures are net too (P:12179, P:12207, P:12276), the Xərc-izahat stays gross (P:12682-12683).
+     */
+    total: number;
+    /** R-07g: cost carried to the next season; 0 when none. */
+    deferred: number;
+    costPerKgE4: number | null;
+  }[];
   /** Cost on it and no harvest yet («məhsulsuz»): only cells without a variety. */
   isPoolOnly: boolean;
 };
