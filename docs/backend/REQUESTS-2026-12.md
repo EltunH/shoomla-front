@@ -393,30 +393,80 @@ lastMovementDate, schedule {period, nextDue}, openCount}`; and a crew's detail b
   when: Operator reads a completed line with `driverWage`.
 - **BR-89 Header search (replaces the BR-72 line; AN-25).** Now: no search route at `cdf4568`; the app's header box
   calls it since AU5 (2026-12-02, owner rule «frontend logic first»), mocked in `src/mocks/handlers/search.ts`; a refusal
-  shows «Axtarış alınmadı» in the list. Request: `GET /v1/search?q=&farmId=` (`farmId` a farm or `all`, BR-05).
-  - `q`: trimmed, at least 2 characters, else 422 `VALIDATION` `{field: 'q'}` (the app never sends less). Match: the
-    text contains `q` after folding case and the letters İ / I / ı → i and ə → e (owner Q434 a, as the name rule Q9 a):
-    «BAKI» finds «Bakı», «aaf meyve» finds «Aaf Meyvə».
-  - Answer: `data: SearchHit[]`, at most 8, in this source order (prototype P:14330-14342), then each source's own list
-    order: kvartals, plantings, materials, work entries, finance records, customers, suppliers. Matched text per kind:
-    kvartal «{product} bağı · {label} {farm}» (label with the farm's term, BR-06), planting «{variety} {product}», material
-    its name, work entry «{docNo} {task type} {block}», finance «{docNo} {party} {category or sale product}», party its
-    name.
-  - Hit shapes (the app words the rows; each has `kind`, `id`, `farmId`):
-    `PARCEL {farmName, productName|null, parcelPosition|null}`;
-    `PLANTING {farmName, productName|null, parcelPosition|null, varietyName}`;
+  shows «Axtarış alınmadı» in the list. Request: `GET /v1/search?q=` (no `farmId`: the scope is the caller's, below).
+  - **Replaces the vault contract of this route** (`3.16-cross-cutting.md:41`, `:47`, `:64`, `:77`); where they differ,
+    this request wins and the app follows it:
+    - Answer shape: typed hits (below), not `{icon, label, sub, hədəf(view+filter)}` (`:41`). Reason: the vault's own
+      rule 9 keeps every UI text and the farm's term (L2 «kvartal» / «parsel») in the client, the server sends canonical
+      fields (`:61`); the app words the rows from the fields and derives the target from `kind`, `id`, `farmId`.
+    - Roles: the footnotes ¹ «Aqronomda qlobal axtarış GİZLİDİR» and ² Operator «Sahə işləri + Materiallar» only
+      (`:47`, the prototype's fixed rule P:14329) are replaced by the module rule below: the owner made every role's
+      rights per farm customisable (Q447, `docs/questions/backend-w9.md:147` «sahib her bagda isdediyi rola isdediyi
+      icazeni vere biler»; role editor 1a / 1b, `:414-422`), so a fixed role list can not follow them (Q432 a, resolved
+      by that answer, `docs/questions/OPEN-2026-11-19.md:1751`). With the default rights the result is close to the
+      footnotes: the Operator gets materials and work entries, the Agronomist kvartals and work entries (he reads
+      Bağlar & Torpaq and Sahə işləri; ¹ would give him nothing).
+    - Farm scope: as `:64` («istifadəçinin scope-undakı bütün bağlar üzrə (activeFarm UX filtrindən asılı deyil — hit
+      klik activeFarm-ı dəyişir)»), owner Q433 c (`docs/questions/open-2026-11-23.md:3579-3600`, Default and «Tövsiyəm»
+      c, an empty «Cavab:» = accepted, `:10`).
+    - `q` under 2 characters: `200` with `data: []`, as `:77` (the app never sends it).
+  - `q`: trimmed. Match: the record's text contains `q` after folding case and the letters İ / I / ı → i and ə → e
+    (owner Q434 a, as the name rule Q9 a): «BAKI» finds «Bakı», «aaf meyve» finds «Aaf Meyvə». Matched text per kind
+    (prototype P:14330-14342): kvartal «{product} bağı · {label} {farm name}» (label with the farm's term, BR-06),
+    planting «{variety} {product}», material its name, work entry «{docNo} {task type} {block}» (block «{product} bağı ·
+    {label}»), finance record «{docNo} {party} {category, or the product of a sale}», customer / supplier its name.
+  - Scope: every farm of the caller's scope (org guard, then the farm scope; `farmId` is not read). Each kind only from
+    those farms where the caller's role on that farm reads its module: kvartals LAND, plantings PLANTINGS, materials
+    MATERIALS, work entries FIELD_WORK, finance records FINANCE, parties REGISTRY (level «Baxır» or «Tam»; AN-12).
+    `amount` only where «Pul məbləğlərini görür» is on for the record's farm, else null (R-63, Q488 a). No 403: a caller
+    who reads nothing gets `data: []`.
+  - Answer: `data: SearchHit[]`, at most 8: the sources in this order, each source's matches in its own order, cut after
+    the 8th hit overall:
+    1. kvartals, in creation order (oldest first; the prototype's `this.kvartals` insertion order, P:14330);
+    2. plantings, in creation order (`this.ekmeler`, P:14331);
+    3. materials: first the «Sahədə işlək» rows (one per farm and material name, in the order that group of the Anbar
+       screen lists them), then farm by farm (in the order of the caller's farm list, `/auth/me` `farms`) each
+       catalogue material in the Anbar screen's order: its «Anbarda» row (a material that ever had a batch, also at 0,
+       AN-276) and then its «Yararsız» row (only when the unusable quantity is above 0);
+    4. work entries, newest first: `createdAt` descending, then `docNo` descending by its number («Sİ-015» before
+       «Sİ-014»);
+    5. finance records (Gəlir, Məsrəf, Sərmayə, Kassa operations together), newest first: `businessDate` descending,
+       then `docNo` descending by its number;
+    6. customers, then suppliers, each in creation order.
+  - Left out / kept: a soft-deleted kvartal, planting or party (`deleted_at` set) is left out; trees («tree-» records)
+    are not materials here; a cancelled work entry is kept (status CANCELLED); a void finance record is kept (the
+    prototype's `finList()` is every record, P:8205).
+  - Hit shapes (each has `kind`, `id`, `farmId`, `farmName`; the app words the rows and names the farm in each, Q433 c):
+    `PARCEL {productName|null, parcelPosition|null}`;
+    `PLANTING {productName|null, parcelPosition|null, varietyName}`;
     `MATERIAL {name, state: IN_FIELD|IN_STOCK|UNUSABLE, quantityMilli, unit, places: string[]}` (one per row of the
-    Anbar screen: `id` = the material for IN_STOCK / UNUSABLE, the merged field row for IN_FIELD; trees left out; places
-    distinct: the field places, «{farm} anbarı» for a store batch, the record text of an unusable line);
+    Anbar screen: `id` = the material for IN_STOCK / UNUSABLE, the merged field row for IN_FIELD; places distinct, in
+    record order: the field places, «{farm name} anbarı» for a store batch, the record text of an unusable line);
     `WORK {docNo, taskTypeName, parcel: {productName|null, position|null}|null, businessDate, status}`;
-    `FINANCE {docNo|null, partyName|null, what|null, entryKind: INCOME|EXPENSE|CAPEX|CASH, amount|null}` (void records
-    included; `what` the category or the sale's product);
-    `PARTY {farmName, name, partyType: CUSTOMER|SUPPLIER}` (a party belongs to one farm; «Bütün bağlar» names it).
-  - Scope: the asked farm, or every farm the caller holds under `all`; a farm outside the scope 403 `FORBIDDEN_SCOPE`.
-    Each kind only from the farms where the caller's role reads its module (LAND, PLANTINGS, MATERIALS, FIELD_WORK,
-    FINANCE, REGISTRY; owner Q432 a, AN-12): the Operator gets materials and work entries only, the Agronomist kvartals
-    and work entries. `amount` only where «Pul məbləğlərini görür» is on for the record's farm, else null (R-63, Q488 a).
-  - Done when: the mock's tests pass against the backend (`src/test/au5GlobalSearch.test.tsx`, «mock GET /v1/search»).
+    `FINANCE {docNo|null, partyName|null, categoryName|null, entryKind: INCOME|EXPENSE|CAPEX|CASH, amount|null}`
+    (`categoryName` the category, null on a product sale: the row reads `r.party || r.cat`, P:14340, so a sale without
+    a party shows its number alone; the product is matched, not sent);
+    `PARTY {name, partyType: CUSTOMER|SUPPLIER}` (a party belongs to one farm: the same name on two farms is two hits).
+  - Done when (each against a backend with that data, any header farm, the request without `farmId`):
+    1. Owner holding «Quba Bağı» and «Şamaxı Bağı», «Topaz 100 EC» in stock on both: `GET /v1/search?q=topaz` →
+       `200`, `data` = two `MATERIAL` hits `{state: IN_STOCK, farmName: 'Quba Bağı', places: ['Quba Bağı anbarı']}`,
+       then the same for Şamaxı; `?q=TOPAZ` gives the same answer.
+    2. A customer «Aaf Meyvə MMC»: `?q=aaf%20meyve` → a `PARTY` hit `{name: 'Aaf Meyvə MMC', partyType: CUSTOMER}`;
+       «Bakı Marketləri ASC» on both farms: `?q=BAKI` → two `PARTY` hits, one per farm, after every finance hit.
+    3. `?q=G` and `?q=%20g%20` → `200`, `data: []`.
+    4. Twelve work entries «Sİ-001» .. «Sİ-012», created one after another: `?q=S%C4%B0-0` → exactly 8 `WORK` hits,
+       «Sİ-012» first, «Sİ-005» last.
+    5. A text that matches a kvartal and a sale (`?q=alma` with an «Alma» kvartal and a sale of «Alma»): the `PARCEL`
+       hits come before the `FINANCE` hit.
+    6. Operator with the default rights: `?q=bakı` → `data: []`; materials and work entries still found. Agronomist
+       with the default rights: only `PARCEL` and `WORK` hits. A Mühasib without Sahə işləri: no `WORK` hit.
+    7. The Operator raised to Maliyyə «Baxır» with «Pul məbləğlərini görür» off: `?q=GS-0` → `FINANCE` hits with
+       `amount: null`; the Owner gets numbers.
+    8. A Baxış whose scope is one farm: no hit with another `farmId`.
+    9. A soft-deleted customer is not found; a cancelled work entry is found with `status: CANCELLED`; a void sale is
+       found.
+    10. A sale of «Armud» without a party: `?q=armud` finds it as `FINANCE {partyName: null, categoryName: null}`; an
+        expense of category «Qablaşdırma» comes with `categoryName: 'Qablaşdırma'`.
 
 ### Registry
 
