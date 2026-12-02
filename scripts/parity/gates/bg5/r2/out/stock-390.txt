@@ -1,0 +1,69 @@
+(lock wait 56 s)
+== width 390 ==
+G-1 cards before: ["İnventar 15","Gübrə-dərman 4","Gübrə, pestisid, herbisid (PHI) 467","Ting 1"]
+G-1 «parsinka»: {"barCounts":[],"chip":0,"heads":["Anbarda Alınıb, hələ sahəyə çıxmayıb","Yararsız Qırılıb / korlanıb"],"rows":0,"noMatch":null,"clear":1}
+G-1 «anbarı»: {"barCounts":[],"chip":0,"heads":["Anbarda Alınıb, hələ sahəyə çıxmayıb"],"rows":0,"noMatch":null,"clear":1}
+G-1 «zzz»: {"barCounts":[],"chip":0,"heads":[],"rows":0,"noMatch":{"box":"14,933 362x55","cls":"py-5 text-center text-compact text-muted"},"clear":1}
+G-1 «   »: {"barCounts":[],"chip":0,"heads":["Sahədə işlək Sahəyə qoyulub, istifadədədir 13 qeyd","Anbarda Alınıb, hələ sahəyə çıxmayıb 6 qeyd","Yararsız Qırılıb / korlanıb 1 qeyd"],"rows":0,"noMatch":null,"clear":0}
+G-1 « parsinka »: {"barCounts":[],"chip":0,"heads":["Anbarda Alınıb, hələ sahəyə çıxmayıb","Yararsız Qırılıb / korlanıb"],"rows":0,"noMatch":null,"clear":1}
+G-1 cards while searching: ["İnventar 15","Gübrə-dərman 4","Gübrə, pestisid, herbisid (PHI) 467","Ting 1"]
+G-1 after «Təmizlə»: {"value":"","heads":["Sahədə işlək Sahəyə qoyulub, istifadədədir 13 qeyd","Anbarda Alınıb, hələ sahəyə çıxmayıb 6 qeyd","Yararsız Qırılıb / korlanıb 1 qeyd"]}
+G-1 overflow: 0
+G-1 Şamaxı «Anker»: {"barCounts":[],"heads":["Anbarda Alınıb, hələ sahəyə çıxmayıb"],"rows":[],"noMatch":0}
+G-1 «Bütün bağlar» «parsinka»: {"barCounts":[],"heads":["Anbarda Alınıb, hələ sahəyə çıxmayıb","Yararsız Qırılıb / korlanıb"],"rows":[]}
+G-34 stocktake: {"afterEscape":1,"afterOutside":1,"afterX":"no ×","afterButton":0}
+G-34 transfer: {"afterEscape":1,"afterOutside":1,"afterX":"no ×","afterButton":0}
+G-34 bulk price: {"afterEscape":1,"afterOutside":1,"afterX":0,"afterButton":0}
+G-34 import modal after Escape (count of dialogs): 0
+G-10 Sistemdə at open: 7,5 L
+G-10 lost answer toast: ["! Xəta baş verdi. Yenidən cəhd edin. ×"]
+G-10 stock re-reads after the 500: 1
+G-10 Sistemdə after the 500: 6,5 L
+G-10 difference after the 500: Uyğundur — düzəliş yoxdur Sayım pula toxunmur — material alışda onsuz da yazılıb; bu yalnız fiziki qalığı düzəldir
+G-10 reason field after change: 1
+G-10 reason value kept: dağılıb
+G-10 second save toast: ["✓ Əskik yazıldı — anbar azaldı, Ziyan jurnalına düşdü ×"]
+G-10 POSTs: [{"key":"e974e282","lines":[{"materialId":"mat-f1-topaz","countedMilli":6500,"systemMilli":7500,"reason":"dağılıb"}]},{"key":"f0d4f052","lines":[{"materialId":"mat-f1-topaz","countedMilli":6000,"systemMilli":6500,"reason":"dağılıb"}]}]
+G-10 Topaz row after: Topaz 100 EC 2 yer Transfer Sayım 6 L
+G-10b Sistemdə at open: 6 L
+G-10b lost answer toast: []
+G-10b Sistemdə after the 500: 5,5 L
+G-10b difference shown: Uyğundur — düzəliş yoxdur Sayım pula toxunmur — material alışda onsuz da yazılıb; bu yalnız fiziki qalığı düzəldir
+G-10b save enabled: true
+G-10b retry toast: ["✓ Sayım uyğundur — düzəliş yoxdur ×"]
+G-10b POSTs: [{"key":"df324e07","lines":[{"materialId":"mat-f1-topaz","countedMilli":5500,"systemMilli":6000,"reason":"itib"}]},{"key":"80f034ba","lines":[{"materialId":"mat-f1-topaz","countedMilli":5500,"systemMilli":5500}]}]
+G-10b dialog open: 0
+G-10b Topaz row after: Topaz 100 EC 2 yer Transfer Sayım 5,50 L
+G-9 first open: ["Material — Reyestrdən=","Miqdar *=","Alış qiyməti (₼)=","Tip=CAPEX","Ödəniş=CASH","Təchizatçı — nisyədə məc=","Tarix *=2026-12-02"]
+G-9 closed by outside click: false
+G-9 reopen (outside click): ["Material — Reyestrdən=Karbamid","Miqdar *=","Alış qiyməti (₼)=","Tip=EXPENSE","Ödəniş=BANK_TRANSFER","Təchizatçı — nisyədə məc=","Tarix *=2026-12-02"]
+G-9 reopen persons (price typed): ["Material — Reyestrdən=Karbamid","Miqdar *=","Alış qiyməti (₼)=2","Tip=EXPENSE","Ödəniş=BANK_TRANSFER","Tapşırıq verən *=Elşən Quliyev","Ödəyən *=Rauf Hüseynov","Təchizatçı — nisyədə məc=","Tarix *=2026-12-02"]
+G-9 other farm (Şamaxı): ["Material — Reyestrdən=","Miqdar *=","Alış qiyməti (₼)=","Tip=EXPENSE","Ödəniş=BANK_TRANSFER","Təchizatçı — nisyədə məc=","Tarix *=2026-12-02"]
+G-9 back on Quba (Şamaxı close was last): ["Material — Reyestrdən=","Miqdar *=","Alış qiyməti (₼)=","Tip=EXPENSE","Ödəniş=BANK_TRANSFER","Təchizatçı — nisyədə məc=","Tarix *=2026-12-02"]
+G-9 save toast: ["✓ Alış yazıldı — MA-010 ×"]
+G-9 reopen after save: ["Material — Reyestrdən=Topaz 100 EC","Miqdar *=","Alış qiyməti (₼)=","Tip=EXPENSE","Ödəniş=CASH","Təchizatçı — nisyədə məc=","Tarix *=2026-12-02"]
+G-9 overflow: 0
+G-11 422 IM-rows before: {"yaz":"Yaz — 2 qeyd","disabled":false}
+G-11 422 IM-rows toast: ["! Heç nə yazılmadı: bu arada məlumat dəyişib — XƏTA sətirlərini düzəldin. ×"]
+G-11 422 IM-rows rows: ["2 YENİ Parsinka (stolba) · 10 · 7","3 XƏTA Anker · 9 · 1 — miqdar 0-dan böyük olmalıdır"]
+G-11 422 IM-rows after: {"yaz":"Yaz — 0 qeyd","disabled":true,"open":1}
+G-11 422 IM-rows writes: ["write"]
+G-11 422 IM-rows edited file: {"rows":["2 YENİ Parsinka (stolba) · 10 · 7","3 YENİ Anker · 9 · 1","4 YENİ Karbamid · 2 · 1"],"yaz":"Yaz — 3 qeyd","disabled":false,"dryRuns":1}
+G-11 422 IM-rows same file again: {"rows":["2 YENİ Parsinka (stolba) · 10 · 7","3 YENİ Anker · 9 · 1"],"yaz":"Yaz — 2 qeyd","dryRuns":1}
+G-11 422 IM-rows reopen same file: 
+G-11 422 IM-rows after reopen: {"rows":["2 YENİ Parsinka (stolba) · 10 · 7","3 YENİ Anker · 9 · 1"],"yaz":"Yaz — 2 qeyd"}
+G-11 423 LOCKED before: {"yaz":"Yaz — 2 qeyd","disabled":false}
+G-11 423 LOCKED toast: ["! Dövr bağlıdır (Quba Bağı): 02.12.2026 və əvvəli kilidlidir. Yalnız Sahib Maliyyədəki kilid çipindən aça bilər. ×"]
+G-11 423 LOCKED rows: ["2 XƏTA Parsinka (stolba) · 10 · 7 — bu günün tarixi bağlı dövrdədir","3 XƏTA Anker · 9 · 1 — bu günün tarixi bağlı dövrdədir"]
+G-11 423 LOCKED after: {"yaz":"Yaz — 0 qeyd","disabled":true,"open":1}
+G-11 423 LOCKED writes: ["write"]
+G-11 423 LOCKED edited file: {"rows":["2 YENİ Parsinka (stolba) · 10 · 7","3 YENİ Anker · 9 · 1","4 YENİ Karbamid · 2 · 1"],"yaz":"Yaz — 3 qeyd","disabled":false,"dryRuns":1}
+G-11 423 LOCKED same file again: {"rows":["2 YENİ Parsinka (stolba) · 10 · 7","3 YENİ Anker · 9 · 1"],"yaz":"Yaz — 2 qeyd","dryRuns":1}
+G-11 423 LOCKED reopen same file: 
+G-11 423 LOCKED after reopen: {"rows":["2 YENİ Parsinka (stolba) · 10 · 7","3 YENİ Anker · 9 · 1"],"yaz":"Yaz — 2 qeyd"}
+G-5 null: {"retry":0,"heads":["Sahədə işlək Sahəyə qoyulub, istifadədədir 13 qeyd","Anbarda Alınıb, hələ sahəyə çıxmayıb 7 qeyd","Yararsız Qırılıb / korlanıb 1 qeyd"],"cards":["İnventar 15","Gübrə-dərman 5","Gübrə, pestisid, herbisid (PHI) 372","Ting 1"]}
+G-5 one null: {"retry":0,"heads":["Sahədə işlək Sahəyə qoyulub, istifadədədir 13 qeyd","Anbarda Alınıb, hələ sahəyə çıxmayıb 7 qeyd","Yararsız Qırılıb / korlanıb 1 qeyd"],"cards":["İnventar 15","Gübrə-dərman 5","Gübrə, pestisid, herbisid (PHI) 372","Ting 1"]}
+G-5 FOO: {"retry":1,"heads":[],"cards":null}
+end /v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+end console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)","[api] Response of /materials/stock does not match the contract [Object]"]
+(run 148 s)

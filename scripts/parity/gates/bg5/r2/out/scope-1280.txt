@@ -1,0 +1,42 @@
+(lock wait 96 s)
+== width 1280 ==
+teskilat Sezon Bağı Anbar heads: ["Sahədə işlək Sahəyə qoyulub, istifadədədir 2 qeyd","Anbarda Alınıb, hələ sahəyə çıxmayıb 1 qeyd","Yararsız Qırılıb / korlanıb 0 qeyd"]
+teskilat Sezon Bağı Tara: {"journal":{"counter":"0 / 0 qəbz","error":false,"docs":[]},"balance":null}
+teskilat Böyük Bağ Anbar heads: ["Sahədə işlək Sahəyə qoyulub, istifadədədir 0 qeyd","Anbarda Alınıb, hələ sahəyə çıxmayıb 0 qeyd","Yararsız Qırılıb / korlanıb 0 qeyd"]
+teskilat Böyük Bağ Tara: {"journal":{"counter":"0 / 0 qəbz","error":false,"docs":[]},"balance":null}
+teskilat Bütün bağlar Anbar heads: ["Sahədə işlək Sahəyə qoyulub, istifadədədir 2 qeyd","Anbarda Alınıb, hələ sahəyə çıxmayıb 1 qeyd","Yararsız Qırılıb / korlanıb 0 qeyd"]
+teskilat Bütün bağlar Tara: {"journal":{"counter":"0 / 0 qəbz","error":false,"docs":[]},"balance":null}
+teskilat Sezon journal first row: TA-035 02.12.2026 Sayım R2 sezon yeşiyi 3 (+3) Sezon Bağı → — — İlkin qalıq
+teskilat Sezon types: Tara növləri · Sezon Bağı Hər bağın öz növü və qiyməti — qiymət itki/maya hesabına gedir AD SAYI QİYMƏT R2 sezon yeşiyi 3 əd bağda 3 · kənarda 0 2 ₼ Aktiv
+teskilat Sezon balance: Balans — kimdə nə var yer sətrinə klik → ətraflı + qaytarma Bizdə 3 · Kənarda 0 Növ — hamısı R2 sezon yeşiyi Sezon Bağı bağ 3 ədəd · 1 növ
+teskilat all types: Tara növləri · bütün bağlar Hər bağın öz növü və qiyməti — qiymət itki/maya hesabına gedir AD SAYI QİYMƏT R2 sezon yeşiyi · 3 əd bağda 3 · kənarda 0 2 ₼ Aktiv
+teskilat all journal first row: TA-035 02.12.2026 Sayım R2 sezon yeşiyi 3 (+3) Sezon Bağı → — — İlkin qalıq
+teskilat all balance: Balans — kimdə nə var yer sətrinə klik → ətraflı + qaytarma Bizdə 3 · Kənarda 0 Növ — hamısı R2 sezon yeşiyi Sezon Bağı bağ 3 ədəd · 1 növ
+teskilat materials/tara reads >= 400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+teskilat tara-moves reads: ["GET /v1/tara-moves?farmId=f4","GET /v1/tara-moves?farmId=all","GET /v1/tara-moves?farmId=f5"]
+teskilat /finance capex: {"ma":[],"ta":[],"error":false,"reads":34}
+teskilat /finance opex: {"ma":[],"ta":[],"error":false,"reads":18}
+teskilat /finance cash: {"ma":[],"ta":[],"error":false,"reads":16}
+teskilat all reads >= 400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+bos Test Bağı Anbar heads: ["Sahədə işlək Sahəyə qoyulub, istifadədədir 0 qeyd","Anbarda Alınıb, hələ sahəyə çıxmayıb 0 qeyd","Yararsız Qırılıb / korlanıb 0 qeyd"]
+bos Test Bağı Tara: {"journal":{"counter":"0 / 0 qəbz","error":false,"docs":[]},"balance":null}
+bos Bütün bağlar Anbar heads: ["Sahədə işlək Sahəyə qoyulub, istifadədədir 0 qeyd","Anbarda Alınıb, hələ sahəyə çıxmayıb 0 qeyd","Yararsız Qırılıb / korlanıb 0 qeyd"]
+bos Bütün bağlar Tara: {"journal":{"counter":"0 / 0 qəbz","error":false,"docs":[]},"balance":null}
+bos materials/tara reads >= 400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+bos tara-moves reads: ["GET /v1/tara-moves?farmId=f3","GET /v1/tara-moves?farmId=all"]
+bos /finance capex: {"ma":[],"ta":[],"error":false,"reads":20}
+bos /finance opex: {"ma":[],"ta":[],"error":false,"reads":16}
+bos /finance cash: {"ma":[],"ta":[],"error":false,"reads":16}
+bos all reads >= 400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+sahib Quba Bağı Anbar heads: ["Sahədə işlək Sahəyə qoyulub, istifadədədir 13 qeyd","Anbarda Alınıb, hələ sahəyə çıxmayıb 6 qeyd","Yararsız Qırılıb / korlanıb 1 qeyd"]
+sahib Quba Bağı Tara: {"journal":{"counter":"20 / 34 qəbz","error":false,"docs":["TA-015","TA-020","TA-019","TA-018","TA-017","TA-016","TA-014","TA-034","TA-033","TA-013","TA-012","TA-011"]},"balance":"Balans — kimdə nə var yer sətrinə klik → ətraflı + qaytarma Bizdə 684 · Kənarda 48 — 3 tərəfdə Növ — hamısı Plastik yeşik Taxta palet Bim Quba Bağı bağ 684 ədəd"}
+sahib Bütün bağlar Anbar heads: ["Sahədə işlək Sahəyə qoyulub, istifadədədir 19 qeyd","Anbarda Alınıb, hələ sahəyə çıxmayıb 8 qeyd","Yararsız Qırılıb / korlanıb 2 qeyd"]
+sahib Bütün bağlar Tara: {"journal":{"counter":"30 / 34 qəbz","error":false,"docs":["TA-015","TA-020","TA-019","TA-018","TA-017","TA-016","TA-014","TA-034","TA-033","TA-013","TA-012","TA-011"]},"balance":"Balans — kimdə nə var yer sətrinə klik → ətraflı + qaytarma Bizdə 739 · Kənarda 48 — 3 tərəfdə Növ — hamısı Plastik yeşik Taxta palet Bim Plastik yeşik Bim Quba"}
+sahib materials/tara reads >= 400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+sahib tara-moves reads: ["GET /v1/tara-moves?farmId=f1","GET /v1/tara-moves?farmId=all"]
+sahib köçürmə «Hara» options: ["Çeşidləməyə / kənara göndərmə","Geri qayıtma","Satışla çıxış (alıcıya)","Yeni tara alışı","Onlarda qaldı / satıldı","İtki / zədə","Bağlar arası köçürmə","Plastik yeşik · 3 ₼","Taxta palet · 15 ₼","Bim · 1 ₼","Quba Bağı","Şamaxı Bağı"]
+sahib /finance capex: {"ma":["MA-004","MA-007"],"ta":[],"error":false,"reads":20}
+sahib /finance opex: {"ma":["MA-002","MA-006","MA-003","MA-001"],"ta":[],"error":false,"reads":16}
+sahib /finance cash: {"ma":["MA-001","MA-008","MA-007"],"ta":[],"error":false,"reads":16}
+sahib all reads >= 400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+(run 170 s)
