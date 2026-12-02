@@ -775,6 +775,7 @@
       "info": "Duplicate rule: a row whose product already has a variety of that name on this orchard (a base variety too) is skipped and the existing record does not change. All or nothing: if even one row is an ERROR, nothing is written — fix the file first."
     },
     "taskImport": {
+      "list": "Operation types",
       "fields": {
         "name": "Name *",
         "unit": "Unit",

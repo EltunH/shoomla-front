@@ -133,9 +133,10 @@ test('T-1, T-2, B-15, B-16 (Q161 b, Q162 a, Q131 b): «İmport» for the catalog
   expect(screen.queryByRole('button', { name: 'İmport' })).toBeNull();
 });
 
-test('T-3 .. T-6, B-1, B-2 (Q164 a): the modal, the owner template file, the three fields', async () => {
+test('T-3 .. T-6, B-1, B-2 (Q164 a, G-1): the modal titled by the prototype `lbl`, the owner template file, the three fields', async () => {
   const { dialog, paste, user } = await openImport();
-  expect(dialog).toHaveAccessibleName('İmport — Əməliyyatlar');
+  // P:9416 `lbl` «Əməliyyat növləri», not the tab label «Əməliyyatlar» (gate BF1x G-1).
+  expect(dialog).toHaveAccessibleName('İmport — Əməliyyat növləri');
   expect(saveButton(dialog)).toBeDisabled();
   await user.click(within(dialog).getByRole('button', { name: 'Nümunə şablon (CSV)' }));
   expect(saved.map((file) => file.name)).toEqual(['import-sablon-tasks.csv']);

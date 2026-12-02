@@ -775,6 +775,7 @@
       "info": "Dublikat qaydası: bu bağda həmin məhsulun eyni adlı sortu varsa (baza sortu da) sətir ötürülür, mövcud qeyd dəyişmir. Ya hamısı, ya heç biri: bir XƏTA sətri olsa belə heç nə yazılmır — əvvəl faylı düzəldin."
     },
     "taskImport": {
+      "list": "Əməliyyat növləri",
       "fields": {
         "name": "Ad *",
         "unit": "Vahid",
