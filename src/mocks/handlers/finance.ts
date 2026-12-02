@@ -805,6 +805,20 @@ const voidBody = z.object({ farmId: z.string(), reason: z.string().max(200) });
 const voidReasonFits = (reason: string) => reason.trim().length >= 3 && reason.trim().length <= 200;
 /** The record's farm (FF-g-6, D-j2) and the new date. */
 const businessDateBody = z.object({ farmId: z.string().optional(), businessDate: z.iso.date() });
+const partyFixBody = z.object({ farmId: z.string(), updatedAt: z.string(), partyId: z.string() });
+
+/**
+ * BR-98 (owner Q631 a, Q639 a): a typed-in credit record written without a party (a tara purchase, Q593 a) that no
+ * payment names takes its party once; a salary names its employee instead.
+ */
+const takesParty = (event: FinanceEvent | undefined) =>
+  event !== undefined &&
+  event.status === 'CONFIRMED' &&
+  event.payment === 'OWED' &&
+  event.kind !== 'INCOME' &&
+  event.partyId === null &&
+  !event.docNo.startsWith('MW-') &&
+  !db.payments.some((payment) => payment.status !== 'VOID' && payment.targets.includes(event.id));
 
 type Payee = { id: string; kind: Payment['partyKind']; farmId: string };
 
@@ -2335,7 +2349,11 @@ function expenseRows(farmIds: string[]): ExpenseMockRow[] {
             ? settled('RETRO')
             : item.payment === 'PAID'
               ? settled('PAID')
-              : owedState(item.id, item.amount)),
+              : // A credit record without a party (a tara purchase, Q593 a) is in no party's FIFO: its whole debt stays
+                // on it, «veriləcək», until a party is written (owner Q631 a, BR-98); a salary names its employee.
+                item.partyId === null && !item.docNo.startsWith('MW-')
+                ? { state: 'OWED' as const, remaining: item.amount, partyOwed: null }
+                : owedState(item.id, item.amount)),
         voidReason: item.voidReason,
         createdAt: item.createdAt,
       };
@@ -2680,7 +2698,7 @@ function eventDto(row: ExpenseMockRow) {
   return {
     id: row.id,
     createdAt: row.createdAt,
-    updatedAt: row.createdAt,
+    updatedAt: event?.updatedAt ?? row.createdAt,
     farmId: row.farmId,
     docNo: row.docNo ?? '',
     kind: row.kind,
@@ -5343,6 +5361,8 @@ function detailOf(request: Request, id: string) {
         ? Math.round((event.amount * 1000) / event.quantityGram)
         : null,
     destination: event?.isExport && event.dest ? event.dest : null,
+    // BR-98: the record takes its party once (owner Q631 a, Q639 a).
+    partyFix: takesParty(event),
     // «Lotdan götürülüb» (P:12782, AN-111): the lots the sale took.
     lotTakes: (event?.lotTake ?? []).map((take) => ({
       docNo: db.storageLots.find((lot) => lot.id === take.lotId)?.docNo ?? '',
@@ -5824,6 +5844,45 @@ export const financeHandlers = [
       );
     }
     return detailOf(request, row.id);
+  }),
+  // BR-98 (owner Q631 a, Q639 a): the party of a credit record written without one, once. The record's farm (404 for
+  // another), its stamp (409), the rule (422 `party-fix`), its date under R-52 (423), a live, active customer or
+  // supplier of the farm (422 3.10.5-fk on `partyId`). A settlement write: an archived farm takes it (decision 6a).
+  http.patch(`${v1}/finance/events/:id/party`, async ({ request, params: path }) => {
+    const body = partyFixBody.safeParse(await request.json());
+    const denied = await guard(request, WRITERS, {
+      module: 'finance',
+      ...(body.data ? { farmId: body.data.farmId } : {}),
+    });
+    if (denied) return denied;
+    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    const event = db.financeEvents.find((item) => item.id === path.id);
+    if (!event || event.farmId !== body.data.farmId || !inUserScope(request, event.farmId)) {
+      return apiError(404, 'NOT_FOUND', 'No such record');
+    }
+    if ((event.updatedAt ?? event.createdAt) !== body.data.updatedAt) {
+      return apiError(409, 'STALE_UPDATE', 'The record was changed by someone else');
+    }
+    if (!takesParty(event)) {
+      return apiError(422, 'VALIDATION', 'This record takes no party', { rule: 'party-fix' });
+    }
+    if (isLocked(event.farmId, event.businessDate))
+      return locked([event.farmId], event.businessDate);
+    const party = db.parties.find(
+      (item) =>
+        item.id === body.data.partyId &&
+        item.farmId === event.farmId &&
+        item.active &&
+        (item.type === 'SUPPLIER' || item.type === 'CUSTOMER'),
+    );
+    if (!party) return fieldError('partyId', '3.10.5-fk');
+    const updatedAt = new Date(
+      Math.max(Date.now(), Date.parse(event.updatedAt ?? event.createdAt) + 1),
+    ).toISOString();
+    db.financeEvents = db.financeEvents.map((item) =>
+      item.id === event.id ? { ...item, partyId: party.id, updatedAt } : item,
+    );
+    return detailOf(request, event.id);
   }),
   // AN-96 (inferred path): the line Σ, the kassa and overdraft, the late-season gate and the line row checks.
   http.post(`${v1}/finance/events/preview`, async ({ request }) => {

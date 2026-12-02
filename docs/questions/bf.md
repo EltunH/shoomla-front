@@ -166,6 +166,6 @@ Mənbə: `docs/inventory/drafts/bf3-q631-tara-credit.md` T-7 .. T-11
 - c) tərəf hər zaman dəyişə bilər (ödəniş olmayana qədər).
 - Tövsiyəm: a (bir yer, bir dəfə: borc zənciri pozulmur; detal onsuz da qeydin düzəliş yeridir) [Ehtimal].
 - Default: a
-- Built: —
+- Built: a (BF3: «TƏCHİZATÇI YAZ» bloku detalda; arxiv bağda da, hesablaşma yazısı kimi, qərar 6a; BR-98)
 
 Cavab:

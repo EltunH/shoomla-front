@@ -235,5 +235,7 @@ export function recordDetail(
     workers: raw.workers ?? [],
     workSource: raw.workSource ?? null,
     dateFix: raw.dateFix ?? null,
+    updatedAt: raw.updatedAt ?? null,
+    partyFix: raw.partyFix === true,
   };
 }

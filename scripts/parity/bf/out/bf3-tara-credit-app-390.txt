@@ -1,0 +1,26 @@
+(lock wait 0 s)
+K before: {"button":"Verəcək — kənar 10 425 ₼","boxPak":["Box Pak MMC Təchizatçı son ödəniş 15.09.2026 1 200 ₼"]}
+W toast: ["✓","TA-035 yazıldı · TA-035 sərmayəyə düşdü (nisyə → verəcək)","×"]
+W doc: TA-035
+R row: Tara — Plastik yeşik TA-035 02.12.2026 — Tara alışı — 3 ədəd (TA-035) · TA-035 veriləcək 9 ₼
+R row buttons: ["|TA-035 — ətraflı bax","|TA-035 — ləğv et"]
+D box: 20,20 350x860
+D lines: ["Tərəf —","Yaranma tarixi 02.12.2026 · Elçin Şəfa","Qeydin məbləği 9 ₼","Status veriləcək","Qeyd Tara alışı — 3 ədəd (TA-035)","Tapşırıq verən Elşən Quliyev","Ödənilib 0 ₼","QALIQ 9 ₼"]
+D block: TƏCHİZATÇI YAZ
+D save disabled before pick: true
+D options: ["Aaf Meyvə MMC","AgroKimya MMC","Araz Market ASC","Bakı Marketləri ASC","Box Pak MMC","Yara Azerbaijan"]
+D toast: ["✓","Box Pak MMC bu qeydə yazıldı — borc onun «Verəcək» qalığındadır","×"]
+D writes: ["PATCH /v1/finance/events/ev-ta-TA-035/party {\"farmId\":\"f1\",\"updatedAt\":\"2026-12-02T12:02:09.306Z\",\"partyId\":\"pty-s-03\"}"]
+D lines after: ["Tərəf Box Pak MMC","Yaranma tarixi 02.12.2026 · Elçin Şəfa","Qeydin məbləği 9 ₼","Status veriləcək","Qeyd Tara alışı — 3 ədəd (TA-035)","Tapşırıq verən Elşən Quliyev","Ödənilib 0 ₼","QALIQ 9 ₼"]
+D picker after: 0
+D overflow: 0
+R row after: Tara — Plastik yeşik TA-035 02.12.2026 Box Pak MMC Box Pak MMC · Tara alışı — 3 ədəd (TA-035) · TA-035 veriləcək 9 ₼ Ödə
+R row buttons after: ["Ödə|Ödə — Box Pak MMC","|TA-035 — ətraflı bax","|TA-035 — ləğv et"]
+K after: {"button":"Verəcək — kənar 10 434 ₼","boxPak":["Box Pak MMC Təchizatçı son ödəniş 02.12.2026 1 209 ₼"]}
+W toast: ["✓","TA-035 yazıldı · TA-035 sərmayəyə düşdü (nisyə → verəcək)","×"]
+E dialogs: 0
+E writes: []
+W toast: ["✓","TA-035 yazıldı · TA-035 sərmayəyə düşdü (nisyə → verəcək)","×"]
+A lines: ["Tərəf —","Yaranma tarixi 02.12.2026 · Elçin Şəfa","Qeydin məbləği 9 ₼","Status veriləcək","Qeyd Tara alışı — 3 ədəd (TA-035)","Tapşırıq verən Elşən Quliyev","Ödənilib 0 ₼","QALIQ 9 ₼"]
+A picker: 0
+A block: 0

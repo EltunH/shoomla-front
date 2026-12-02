@@ -3,11 +3,12 @@ import type { TFunction } from 'i18next';
 import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWriteErrorText } from '@/features/farm-scope';
+import { PartyFormDialog, usePartyPickerQuery } from '@/features/registry';
 import { isApiError } from '@/shared/api';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
-import { Button, ErrorState, ListSkeleton, Modal, toast } from '@/shared/ui';
-import { useSetBusinessDateMutation } from '../api/useFinanceMutations';
+import { Button, ErrorState, Field, ListSkeleton, Modal, SearchSelect, toast } from '@/shared/ui';
+import { useSetBusinessDateMutation, useSetPartyMutation } from '../api/useFinanceMutations';
 import { useExpenseDetailQuery } from '../api/useFinanceQueries';
 import { useFinancePermissions } from '../permissions';
 import { moneyText } from '../records';
@@ -90,7 +91,7 @@ const blockCount = (data: ExpenseDetail) =>
 function DetailBody({ data }: { data: ExpenseDetail }) {
   const { t } = useTranslation();
   // «Bütün bağlar» is view only (Q372 a, OQ-2 c): the hook turns the write off there.
-  const { canWrite: canFixDate } = useFinancePermissions();
+  const { canWrite: canFixDate, canSettle } = useFinancePermissions();
   const isDebt = isDebtOf(data);
   const isPaid = data.state === 'PAID';
   const lines: [string, ReactNode][] = [
@@ -142,6 +143,10 @@ function DetailBody({ data }: { data: ExpenseDetail }) {
           </div>
         ))}
       </dl>
+      {/* Sahib and Mühasib, an archived farm too (a settlement write, decision 6a), not under «Bütün bağlar» (Q639 a). */}
+      {data.partyFix && data.updatedAt && canSettle && (
+        <PartyFix data={data} updatedAt={data.updatedAt} />
+      )}
       {data.dateFix && canFixDate ? (
         // Writers only, and not under «Bütün bağlar» (owner Q372 a, OQ-2 c); the backend refuses the rest. Everyone
         // else gets the no-edit note: the prototype card always has one of the two (P:16090-16091, BG6 G-47).
@@ -316,6 +321,99 @@ function DateFix({
       <p className="mt-[7px] text-caption leading-normal text-subtle">
         {t('finance.expenseDetail.editHint')}
       </p>
+    </div>
+  );
+}
+
+/**
+ * «TƏCHİZATÇI YAZ» (owner Q631 a, Q639 a; no prototype element, P:16104 keeps the party): a credit record written
+ * without a party takes one, once, from the farm's active customers and suppliers by name (the tara form's list,
+ * `_taraParties` P:11457-11461) or a new supplier; the backend decides the rest (`partyFix`, BR-98) and moves the debt
+ * into the party's balance.
+ */
+function PartyFix({ data, updatedAt }: { data: ExpenseDetail; updatedAt: string }) {
+  const { t } = useTranslation();
+  const writeErrorText = useWriteErrorText();
+  const mutation = useSetPartyMutation();
+  const inFlight = useInFlight();
+  const [partyId, setPartyId] = useState('');
+  const [isNotLive, setIsNotLive] = useState(false);
+  const [isAddingParty, setIsAddingParty] = useState(false);
+  const suppliers = usePartyPickerQuery(data.farmId, 'SUPPLIER');
+  const customers = usePartyPickerQuery(data.farmId, 'CUSTOMER');
+  const byName = new Map(
+    [...(customers.data ?? []), ...(suppliers.data ?? [])].map((party) => [party.name, party.id]),
+  );
+  const options = [...byName]
+    .toSorted(([a], [b]) => a.localeCompare(b, 'az'))
+    .map(([name, id]) => ({ value: id, label: name }));
+  const choose = (id: string) => {
+    setPartyId(id);
+    setIsNotLive(false);
+  };
+  // The promise, not the mutate callbacks: a saved record takes no party any more, so this block unmounts first.
+  const submit = () =>
+    mutation.mutateAsync({ id: data.id, farmId: data.farmId, updatedAt, partyId }).then(
+      (detail) =>
+        toast.success(t('finance.expenseDetail.partyFix.done', { name: detail.partyName ?? '' })),
+      (error: unknown) => {
+        if (isApiError(error) && error.rule === '3.10.5-fk') setIsNotLive(true);
+        else toast.error(writeErrorText(error));
+      },
+    );
+
+  return (
+    <div className={BLOCK}>
+      <div className={BLOCK_TITLE}>{t('finance.expenseDetail.partyFix.title')}</div>
+      <div className="flex flex-wrap items-end gap-[9px]">
+        <div className="min-w-[220px] flex-1">
+          <Field
+            label={t('finance.expenseDetail.partyFix.label')}
+            size="compact"
+            error={isNotLive ? t('finance.expenseDetail.partyFix.notLive') : undefined}
+          >
+            {(control) => (
+              <SearchSelect
+                {...control}
+                compact
+                inputClassName="px-[11px] py-[9px] text-[13.5px]"
+                options={options}
+                value={partyId}
+                onChange={choose}
+                placeholder={t('finance.expenseDetail.partyFix.placeholder')}
+                emptyText={t('materials.tara.move.noPlace')}
+                add={{
+                  fullLabel: t('materials.tara.money.addSupplier'),
+                  onFull: () => setIsAddingParty(true),
+                }}
+              />
+            )}
+          </Field>
+        </div>
+        <Button
+          className="px-[14px] py-[9px] text-compact font-bold"
+          onClick={() => inFlight.run(submit)}
+          disabled={partyId === ''}
+          loading={inFlight.pending}
+        >
+          {t('finance.expenseDetail.partyFix.save')}
+        </Button>
+      </div>
+      <p className="mt-[7px] text-caption leading-normal text-subtle">
+        {t('finance.expenseDetail.partyFix.hint')}
+      </p>
+      {isAddingParty && (
+        <PartyFormDialog
+          open
+          onOpenChange={setIsAddingParty}
+          type="SUPPLIER"
+          farmId={data.farmId}
+          party={null}
+          canDelete={false}
+          onDelete={() => undefined}
+          onSaved={(party) => choose(party.id)}
+        />
+      )}
     </div>
   );
 }

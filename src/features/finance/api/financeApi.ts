@@ -1199,6 +1199,15 @@ export const financeApi = {
       method: 'PATCH',
       body: { farmId, businessDate },
     }),
+  /**
+   * BR-98 (owner Q631 a, Q639 a): the party of a credit record written without one, once; 409 `STALE_UPDATE`, 422
+   * `party-fix` / `3.10.5-fk` on `partyId`, 423 R-52; answers the detail. The record's farm goes with it (D-j2).
+   */
+  setParty: (id: string, body: { farmId: string; updatedAt: string; partyId: string }) =>
+    apiRequest(`/finance/events/${encodeURIComponent(id)}/party`, expenseDetailSchema, {
+      method: 'PATCH',
+      body,
+    }),
   /** Pending `POST /v1/finance/salaries/preview` (BR-08, AN-126): a 404 shows «—» and the booking still goes (D-j1). */
   salaryPreview: (body: SalaryPreviewRequest, signal?: AbortSignal) =>
     apiRequest('/finance/salaries/preview', salaryPreviewSchema, {

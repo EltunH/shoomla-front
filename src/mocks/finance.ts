@@ -213,6 +213,8 @@ export type FinanceEvent = {
   status: 'CONFIRMED' | 'VOID';
   voidReason: string | null;
   createdAt: string;
+  /** The stamp a write moves (openapi `updatedAt`; the party write's 409 check, BR-98); none = `createdAt`. */
+  updatedAt?: string;
   /** Who wrote it (the sale detail «Yaradan», P:12787); the seed is the Sahib's. */
   createdById?: string | null;
 };

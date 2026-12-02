@@ -298,6 +298,32 @@ export function useSetBusinessDateMutation() {
   });
 }
 
+/**
+ * «Təchizatçını yaz» (BR-98, owner Q639 a): the record joins the party's debts, so every finance read moves (the row's
+ * «Ödə», «Verəcək», the party balances). A refusal refetches the detail (a 409 reads the new stamp).
+ */
+export function useSetPartyMutation() {
+  const refresh = useFinanceRefresh();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      ...body
+    }: {
+      id: string;
+      farmId: string;
+      updatedAt: string;
+      partyId: string;
+    }) => financeApi.setParty(id, body),
+    onSuccess: (detail, { id }) => queryClient.setQueryData(financeKeys.expenseDetail(id), detail),
+    onSettled: (_data, error, { id }) =>
+      Promise.all([
+        refresh(error),
+        error && queryClient.invalidateQueries({ queryKey: financeKeys.expenseDetail(id) }),
+      ]),
+  });
+}
+
 export function useVoidExpenseMutation() {
   const refresh = useFinanceRefresh();
   const queryClient = useQueryClient();

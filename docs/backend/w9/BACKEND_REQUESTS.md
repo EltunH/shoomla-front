@@ -989,6 +989,21 @@ reader of the catalogue.
 
 - Owner decision: Q250 a, Q131 b, Q640 a.
 
+### BR-98 A credit record without a party: its debt, then its party once
+
+A credit tara purchase may be written without a supplier (Q593 a, BR-77). Its Sərmayə record is in no party's FIFO, so
+its whole debt stays on it: state OWED, `remaining` = the amount (the prototype and the old mock showed it «ödənilib»,
+closed by nobody). Please add `PATCH /v1/finance/events/{id}/party` `{farmId, updatedAt, partyId}` and `partyFix:
+boolean` on `GET /v1/finance/events/{id}`: true for a confirmed, typed-in OWED expense / capex with no party that no
+live payment names (a salary names its employee: never). The write needs finance write (Sahib, Mühasib), the record's
+farm (another farm 404), its `updatedAt` (409 `STALE_UPDATE`), the rule (422 `party-fix` once a party is set), its date
+outside the lock (423 R-52), a live, active customer or supplier of the farm (422 `3.10.5-fk` on `partyId`); an archived
+farm takes it (a settlement write, decision 6a). It answers the detail; from then on the record is an ordinary debt of
+the party (its balance, FIFO, «Ödə», alerts). Mock: `src/mocks/handlers/finance.ts` (`takesParty`, the PATCH route, the
+party-less state in `expenseRows`).
+
+- Owner decision: Q631 a, Q639 a (`docs/questions/open-2026-11-23.md`, `docs/questions/bf.md`).
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1100,3 +1115,4 @@ them without the backend.
 | BR-95 | Alerts: tara held too long                      | rule of 2026-11-30, BR-52          |
 | BR-96 | Materials catalogue import                      | Q250 a, Q160 b, Q637 a, Q640 a     |
 | BR-97 | Materials catalogue export                      | Q250 a, Q131 b, Q640 a             |
+| BR-98 | Credit record without a party: party once       | Q631 a, Q639 a                     |

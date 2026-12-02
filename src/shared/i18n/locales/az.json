@@ -5185,6 +5185,15 @@
       "editAfterPayment": "Yeni tarix bu qeydə bağlı ödənişdən ({{date}}) gec ola bilməz — borc ödənişdən sonra yarana bilməz.",
       "editDone": "Tarix yeniləndi: {{date}}",
       "noEdit": "Bu qeyd redaktə olunmur: avto-yaranan (iş haqqı · yanacaq · tara), ləğv edilmiş və demo qeydlər mənbədən idarə olunur.",
+      "partyFix": {
+        "title": "TƏCHİZATÇI YAZ",
+        "label": "Təchizatçı",
+        "placeholder": "təchizatçı axtar…",
+        "save": "Təchizatçını yaz",
+        "hint": "Nisyə alış təchizatçısız yazılıb — borc bu qeydin üzərində «veriləcək» qalır. Təchizatçı bir dəfə yazılır, sonra dəyişmir: borc onun «Verəcək» qalığına düşür və «Ödə» ilə ödənir.",
+        "done": "{{name}} bu qeydə yazıldı — borc onun «Verəcək» qalığındadır",
+        "notLive": "Bu tərəf artıq aktiv deyil — başqasını seçin."
+      },
       "workersTitle": "TƏRƏFİN AÇILIŞI — hansı briqada · neçə nəfər · qiymət",
       "workerCount": "{{name}} — {{count}} nəfər",
       "workerRate": "× {{rate}}/gün",

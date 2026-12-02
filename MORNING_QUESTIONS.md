@@ -4053,7 +4053,9 @@ Handoff.md:203`); Q572 a maliyyə qeydləri və səbəbləri üçün 200 seçib 
 - a) borc yalnız hadisənin üzərində qalır («veriləcək»); sonra hadisəyə təchizatçı yazılanda adi təchizatçı borcu olur
   və adi ödənişlə bağlanır (backend hadisəyə `partyId` yazmaq yolu verir); b) tərəfsiz borc ödəniş qəbzində hadisənin
   özü göstərilərək ödənir (tərəfsiz ödəniş yolu); c) indiki kimi: hadisə «veriləcək» qalır, onu ödəyən yol yoxdur.
-- Tövsiyəm: a (borc itmir, sonradan sahibinə bağlanır, mövcud ödəniş yolu dəyişmir) [Ehtimal]. Default: a. Built: c.
+- Tövsiyəm: a (borc itmir, sonradan sahibinə bağlanır, mövcud ödəniş yolu dəyişmir) [Ehtimal]. Default: a. Built: a
+  (BF3, 2026-12-02: qeyd «veriləcək», qalıq = məbləğ; detalda bir dəfə təchizatçı, Q639 a; BR-98. Əvvəl qurulan c deyil,
+  «ödənilib» idi: mock tərəfsiz borcu heç bir FIFO-da tapmayıb bağlanmış sayırdı).
 - Cavab:
 
 ## BF qrupu (Xəbərdarlıqlar, material importu, Q631) — 2026-12-02
@@ -4124,7 +4126,8 @@ Tam kontekst: `docs/questions/bf.md` (eyni nömrələr). Builder «Default» il�
   hadisəyə tərəf yazan marşrut yoxdur (`api/openapi.json:16134`).
 - a) qeydin detalında bir dəfə «Təchizatçı» seçimi (tərəfsiz, ödənişsiz «veriləcək» qeyddə; Sahib, Mühasib; «Bütün
   bağlar»da yox); b) a + sətirdə «Təchizatçı seç» düyməsi; c) ödəniş olana qədər hər zaman dəyişə bilər.
-- Tövsiyəm: a [Ehtimal]. Default: a. Built: —
+- Tövsiyəm: a [Ehtimal]. Default: a. Built: a (BF3: «TƏCHİZATÇI YAZ» bloku detalda; arxiv bağda da, hesablaşma yazısı
+  kimi, qərar 6a; BR-98)
 - Cavab:
 
 ### Q640 - Material ixracında baza materialların adı

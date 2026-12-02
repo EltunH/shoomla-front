@@ -707,4 +707,8 @@ export type ExpenseDetail = {
   workers: NonNullable<RawDetail['workers']>;
   workSource: RawDetail['workSource'] | null;
   dateFix: RawDetail['dateFix'] | null;
+  /** The party write's stale check (BR-98); null when the backend sends none. */
+  updatedAt: string | null;
+  /** The record takes its party once (BR-98, owner Q631 a, Q639 a). */
+  partyFix: boolean;
 };

@@ -143,6 +143,8 @@ const ARCHIVED_WRITES: readonly (readonly [method: string, path: RegExp])[] = [
   ['POST', /^\/v1\/cash-operations$/],
   ['POST', /^\/v1\/cash-operations\/[^/]+\/cancel$/],
   ['POST', /^\/v1\/finance\/(events|opening-balances|damage-entries)\/[^/]+\/cancel$/],
+  // The party of a credit record written without one (BR-98, owner Q639 a): it settles who is owed.
+  ['PATCH', /^\/v1\/finance\/events\/[^/]+\/party$/],
   ['POST', /^\/v1\/(purchases|fuel-moves)\/[^/]+\/void$/],
   ['POST', /^\/v1\/finance\/salaries\/calculate$/],
   ['POST', /^\/v1\/work-entries\/[^/]+\/cancel$/],

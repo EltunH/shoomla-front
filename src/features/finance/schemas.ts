@@ -1606,6 +1606,13 @@ export const expenseDetailSchema = finEventSchema.extend({
     .object({ lockedThrough: z.string().nullable(), latestAllowed: z.string().nullable() })
     .nullable()
     .optional(),
+  /** openapi `FinEventResponseDTO.updatedAt`: the party write's stale check (BR-98). */
+  updatedAt: z.string().optional(),
+  /**
+   * NOT IN BACKEND YET (BR-98, owner Q631 a, Q639 a): a credit record written without a party that no payment names
+   * takes its party once, `PATCH /v1/finance/events/{id}/party`. Absent = no.
+   */
+  partyFix: z.boolean().optional(),
 });
 
 /**

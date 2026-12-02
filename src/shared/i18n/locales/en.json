@@ -5185,6 +5185,15 @@
       "editAfterPayment": "The new date cannot be later than the payment of this record ({{date}}) — a debt cannot arise after its payment.",
       "editDone": "Date updated: {{date}}",
       "noEdit": "This record is not editable: automatic (wages · fuel · crates), voided and demo records are managed at their source.",
+      "partyFix": {
+        "title": "SET THE SUPPLIER",
+        "label": "Supplier",
+        "placeholder": "search supplier…",
+        "save": "Set the supplier",
+        "hint": "This credit purchase was written without a supplier — its debt stays on this record as «payable». The supplier is set once and never changes: the debt joins its «Payable» balance and is paid with «Pay».",
+        "done": "{{name}} set on this record — the debt is in its «Payable» balance",
+        "notLive": "This party is no longer active — pick another one."
+      },
       "workersTitle": "PARTY BREAKDOWN — which crew · how many · rate",
       "workerCount": "{{name}} — {{count}} people",
       "workerRate": "× {{rate}}/day",
