@@ -1,0 +1,10 @@
+P bell: "shown"
+P open: "Xəbərdarlıqlar"
+P head: "26 aktiv siqnal"
+P rows: 26
+P row 1: {"title":"Oktyabr 2026 maaşları hazırdır — təsdiq gözləyir · 3 işçi · 1 900 ₼","sub":"ödəniş günü 01.11.2026 · gecikib 31 gün — klik: yoxla və təsdiqlə","cat":"MALIYYƏ","box":"360x228"}
+P row 2: {"title":"Noyabr 2026 maaşları hazırdır — təsdiq gözləyir · 2 işçi · 1 400 ₼","sub":"ödəniş günü 01.12.2026 · gecikib 1 gün — klik: yoxla və təsdiqlə","cat":"MALIYYƏ","box":"360x212"}
+P row 3: {"title":"Bəxtiyar Vahabzadə — ödəniş gecikib 92 gün","sub":"verəcək: 1 200 ₼ — sətirdən «Ödə» ilə bağla","cat":"MALIYYƏ","box":"360x196"}
+P row 4: {"title":"Elnur Məmmədov — ödəniş gecikib 92 gün","sub":"verəcək: 1 600 ₼ — sətirdən «Ödə» ilə bağla","cat":"MALIYYƏ","box":"360x196"}
+P overflow: false
+P chips: ["Hamısı · 26@14,169 97x31","Maliyyə · 11@119,169 98x31","Sahə · 3@225,169 79x31","Torpaq · 4@14,208 91x31","Anbar · 4@113,208 85x31","Texnika · 3@207,208 95x31","Göllər · 0@14,247 84x31","Aqronom · 1@106,247 101x31"]

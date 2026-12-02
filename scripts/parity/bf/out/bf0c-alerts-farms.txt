@@ -1,0 +1,6 @@
+F Şamaxı Bağı: {"farm":"Şamaxı Bağı","badge":"2","head":"2 aktiv siqnal","empty":null,"chips":["Hamısı · 2","Maliyyə · 1","Sahə · 0","Torpaq · 1","Anbar · 0","Texnika · 0","Göllər · 0","Aqronom · 0"]}
+F Test: {"farm":"Test","badge":"3","head":"3 aktiv siqnal","empty":null,"chips":["Hamısı · 3","Maliyyə · 2","Sahə · 0","Torpaq · 0","Anbar · 1","Texnika · 0","Göllər · 0","Aqronom · 0"]}
+F QA-Bağ: {"farm":"QA-Bağ","badge":"18","head":"18 aktiv siqnal","empty":null,"chips":["Hamısı · 18","Maliyyə · 13","Sahə · 3","Torpaq · 0","Anbar · 1","Texnika · 1","Göllər · 0","Aqronom · 0"]}
+F qa-bağ: {"farm":"QA-Bağ","badge":"18","head":"18 aktiv siqnal","empty":null,"chips":["Hamısı · 18","Maliyyə · 13","Sahə · 3","Torpaq · 0","Anbar · 1","Texnika · 1","Göllər · 0","Aqronom · 0"]}
+F QA-SEZON: {"farm":"QA-SEZON","badge":"65","head":"65 aktiv siqnal","empty":null,"chips":["Hamısı · 65","Maliyyə · 19","Sahə · 8","Torpaq · 32","Anbar · 1","Texnika · 2","Göllər · 0","Aqronom · 2"]}
+F QA-SEZON-2: {"farm":"QA-SEZON-2","badge":null,"head":null,"empty":{"text":"Aktiv xəbərdarlıq yoxdur — hər şey qaydasındadır","bg":"rgb(240, 253, 244)","border":"rgb(187, 247, 208)"},"chips":["Hamısı · 0","Maliyyə · 0","Sahə · 0","Torpaq · 0","Anbar · 0","Texnika · 0","Göllər · 0","Aqronom · 0"]}

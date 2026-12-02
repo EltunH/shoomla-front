@@ -249,7 +249,7 @@ audit «Hesabat» «ixrac» «— → {file} ({n} sətir)»; toast «CSV yüklə
 | from | P:line | effect |
 |---|---|---|
 | global search | P:14332-14337 | materials (not trees) whose name contains the query, merged by name + state: «{state label} · {qty} {unit} · {first two locs}[ +n]»; click → `view materiallar`, `matFilter` = that state, the row expanded. Operator sees only materials / field-work hits (P:14329) |
-| alert «anbar qalığı minimumdan aşağı» | P:14704-14712 | catalogue `minQ` > 0, per farm sum of USER `anbarda` rows (+ delta): «{name} — anbar qalığı minimumdan aşağı», «{farm}: qalıq {cur} {unit} < min {minQ} — alış planla» → `matFilter 'anbarda'` |
+| alert «anbar qalığı minimumdan aşağı» ([[Alerts Logic]] A23) | P:14704-14712 | catalogue `minQ` > 0, per farm sum of USER `anbarda` rows (+ delta): «{name} — anbar qalığı minimumdan aşağı», «{farm}: qalıq {cur} {unit} < min {minQ} — alış planla» → `matFilter 'anbarda'` |
 | Maya «Yararsız material» line | P:12601 | → `view materiallar` |
 
 ## Live checks
