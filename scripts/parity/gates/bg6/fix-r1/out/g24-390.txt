@@ -1,0 +1,17 @@
+(lock wait 0 s)
+-- G-24 record void reason (MS-001)
+void 201: error / button: ["Ən çox 200 simvol yazın | 12px rgb(220, 38, 38)",{"disabled":true,"busy":null,"spin":false,"text":"Ləğv et"}]
+void 200: errors / button: [[],{"disabled":false,"busy":null,"spin":false,"text":"Ləğv et"}]
+void 422: error / dialog / toasts: ["Ən çox 200 simvol yazın | 12px rgb(220, 38, 38)",1,[]]
+void writes: ["POST /v1/finance/events/ev-ms-001/cancel {\"farmId\":\"f1\",\"reason\":\"qeyd mətni\"}"]
+-- G-25 supplier payment note (AgroKimya)
+payment 201: error / button: ["Ən çox 200 simvol yazın | 12px rgb(185, 28, 28)",{"disabled":true,"busy":null,"spin":false,"text":"Ödənişi qeyd et"}]
+payment 200: errors / button: [["*","*","*","*"],{"disabled":false,"busy":null,"spin":false,"text":"Ödənişi qeyd et"}]
+payment 422: error / dialog / toasts: ["Ən çox 200 simvol yazın | 12px rgb(185, 28, 28)",1,[]]
+payment writes: ["POST /v1/payments {\"clientUuid\":\"62c84321-8d12-492a-8fe3-272a0cd2bc29\",\"farmId\":\"f1\",\"busi"]
+-- G-26 sale note (Fuji 10 kq × 2 ₼)
+sale 201: error / button: ["Ən çox 200 simvol yazın | 12px rgb(185, 28, 28)",{"disabled":true,"busy":null,"spin":false,"text":"Gəliri qeyd et"}]
+sale 200: errors / button: [["*","*","*","*","*","*"],{"disabled":false,"busy":null,"spin":false,"text":"Gəliri qeyd et"}]
+sale 422: error / dialog / toasts: ["Ən çox 200 simvol yazın | 12px rgb(185, 28, 28)",1,[]]
+sale writes: ["POST /v1/finance/sales {\"clientUuid\":\"4f0fece5-5405-4072-8f6c-c810f496f233\",\"farmId\":\"f1\","]
+overflow: 0

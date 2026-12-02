@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router';
 import { useAccess, useWriteErrorText } from '@/features/farm-scope';
 import { materialPermissions } from '@/features/materials';
 import { MODULE_PATHS } from '@/shared/config/routes';
-import { isApiError } from '@/shared/api';
+import { isApiError, isFieldRefusal } from '@/shared/api';
 import { formatMoney } from '@/shared/lib/format';
 import { useInFlight } from '@/shared/lib/useInFlight';
 import { Button, Callout, Modal, Textarea, toast } from '@/shared/ui';
@@ -13,8 +13,12 @@ import { spentKassa } from '../records';
 import { useVoidExpenseMutation } from '../api/useFinanceMutations';
 import type { ExpenseRow } from '../types';
 
-/** The prototype's void reason minimum (`fcReason`, P:16069; backend `…/cancel` ≥ 3). */
+/**
+ * The void reason: 3 .. 200 letters (`fcReason`, P:16069; openapi `VoidFinanceRequestDTO` / `VoidPurchaseRequestDTO`
+ * reason, owner Q572 a; BG6 G-24).
+ */
 const MIN_REASON = 3;
+const MAX_REASON = 200;
 /** The backend's rule of a closed shipment (`BEf:finance.constant.ts:63`): its sale is not voided until reopened. */
 const SHIPMENT_CLOSED = '3.8.5-shipment';
 
@@ -55,7 +59,11 @@ export function VoidExpenseDialog({
   const block: Block | null =
     answered ??
     (row.kind !== 'INCOME' && (row.state === 'PARTIAL' || row.state === 'SETTLED') ? 'PAID' : null);
-  const isComplete = reason.trim().length >= MIN_REASON;
+  const trimmed = reason.trim();
+  // The backend's 422 on `reason` lands on the field (Q572 a); a new reason clears it.
+  const [isRefused, setIsRefused] = useState(false);
+  const isTooLong = trimmed.length > MAX_REASON;
+  const isComplete = trimmed.length >= MIN_REASON && !isTooLong && !isRefused;
   // A record tied to a tara receipt: «Say balansı köhnə qaldı» follows the void (P:16312-16315).
   const [staleOf, setStaleOf] = useState<string | null>(null);
   const isPurchase = row.source === 'PURCHASE';
@@ -65,7 +73,7 @@ export function VoidExpenseDialog({
   const confirm = () => {
     if (!isComplete || block) return;
     return cancel.mutateAsync(
-      { row, reason: reason.trim() },
+      { row, reason: trimmed },
       {
         onSuccess: (record) => {
           toast.success(t('finance.voidExpense.done', { docNo: row.docNo ?? '' }));
@@ -81,6 +89,10 @@ export function VoidExpenseDialog({
           const kassa = spentKassa(error);
           if (kassa !== null) {
             setSpent(kassa.balance);
+            return;
+          }
+          if (isFieldRefusal(error) && error.field === 'reason') {
+            setIsRefused(true);
             return;
           }
           // A sale whose load the Sahib closed (OQ2 §49 Y9): reopened first (409 `3.8.5-shipment`).
@@ -148,11 +160,23 @@ export function VoidExpenseDialog({
         <Textarea
           rows={2}
           value={reason}
-          onChange={(event) => setReason(event.target.value)}
+          onChange={(event) => {
+            setReason(event.target.value);
+            setIsRefused(false);
+          }}
           aria-label={t('finance.voidPayment.reasonLabel')}
           placeholder={t('finance.voidPayment.reason')}
           className="rounded-control px-3 py-[10px] text-body"
         />
+        {(isTooLong || isRefused) && (
+          <p role="alert" className="text-label text-danger">
+            {t(
+              isRefused && trimmed.length < MIN_REASON
+                ? 'validation.reasonTooShort'
+                : 'validation.textTooLong',
+            )}
+          </p>
+        )}
         {covered !== null && covered > 0 && (
           <Callout tone="warning" className="text-label">
             {t('finance.voidExpense.coveredWarn', {

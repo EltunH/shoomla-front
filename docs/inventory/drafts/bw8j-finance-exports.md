@@ -1154,3 +1154,16 @@ to, q`); the prototype has chips (P:9207, `schemas.ts:28-31`). Choices: a) chips
 - e2e specs and the flipping tests were matched by route grep only, not read line by line.
 - `rbac-matrix.ts` Accountant / Viewer line numbers for FINANCE (`:166`, `:335`) were read from a grep of the block;
   the role of each block was inferred from its position.
+
+## 15. BG6 fix round 1 (2026-12-02, gate `docs/inventory/gates/bg6-finance.md`)
+
+| row     | input / action                                                                                         | expected result                                                                                                                                                                                                       | source                                                                                        | test                                    |
+| ------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------- |
+| J-BG6-1 | Məsrəf / Gəlir row × «Ləğv et»: reason 201 letters; 200 letters; a 422 `VALIDATION` on `reason` (G-24) | 201: «Ən çox 200 simvol yazın» under the reason, «Ləğv et» disabled, nothing sent; 200: no error, the void goes; 422: the same field text, dialog kept, no toast. The mock refuses > 200 on every cancel / void route | owner Q572 a; openapi `VoidFinanceRequestDTO` / `VoidPurchaseRequestDTO.reason` maxLength 200 | `bg6FixFinanceLimits.test.tsx` G-24 (3) |
+| J-BG6-2 | supplier «Ödə» «Qeyd»: 201 letters; 200; a 422 on `note` (G-25)                                        | 201: the field error, «Ödənişi qeyd et» disabled; 200: saves; 422: the field error, no generic toast                                                                                                                  | Q572 a; `CreatePaymentRequestDTO.note` maxLength 200                                          | `bg6FixFinanceLimits.test.tsx` G-25 (2) |
+| J-BG6-3 | «Yeni gəlir» sale «Qeyd»: 201 letters; 200; a 422 on `note` (G-26)                                     | 201: the field error, «Gəliri qeyd et» disabled; 200: saves; 422: the field error, no «Xəta baş verdi»                                                                                                                | Q572 a; `CreateSaleRequestDTO.note` maxLength 200                                             | `bg6FixFinanceLimits.test.tsx` G-26 (2) |
+
+Live (`scripts/parity/gates/bg6/fix-r1/g24-limits.mjs`, 422 injected through the page's MSW worker): at 1280 and 390,
+MS-001 void 201 «Ən çox 200 simvol yazın» 12px #dc2626 (as the kassa void), button disabled; 200 enabled; 422 the text,
+dialog open, no toast, one `POST …/ev-ms-001/cancel`; AgroKimya payment note and the Fuji sale note 201 the field error
+12px #b91c1c (the form's field error), save disabled; 200 enabled; 422 the field error, dialog open, no toast; overflow 0. Outputs `scripts/parity/gates/bg6/fix-r1/out/g24-*.txt`.

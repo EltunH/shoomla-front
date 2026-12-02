@@ -92,7 +92,8 @@ type Errors = Partial<
     | 'dest'
     | 'due'
     | 'dueReason'
-    | 'receivedBy',
+    | 'receivedBy'
+    | 'note',
     string
   >
 >;
@@ -110,7 +111,10 @@ const FORM_FIELD: Record<string, keyof Errors> = {
   dueDate: 'due',
   dueLateReason: 'dueReason',
   receivedById: 'receivedBy',
+  note: 'note',
 };
+/** openapi `CreateSaleRequestDTO.note` maxLength 200 (owner Q572 a; BG6 G-26). */
+const MAX_NOTE = 200;
 
 /** The amber PHI text (P:15469): every figure and batch is the backend's. */
 function phiText(phi: NonNullable<IncomePreview['phi']>, isExport: boolean, t: TFunction) {
@@ -326,8 +330,10 @@ export function IncomeDrawer({
     (!isOwed || dueDate !== '') &&
     !isAdvanceInvalid &&
     (!needsReceiver || receivedById !== '');
+  const isNoteLong = note.trim().length > MAX_NOTE;
   const canSave =
     isReady &&
+    !isNoteLong &&
     (!isDueLate || dueReason.trim().length >= MIN_REASON) &&
     (isPreviewMissing ||
       (figures !== undefined &&
@@ -471,7 +477,9 @@ export function IncomeDrawer({
                     ? t('finance.incomeForm.dueBeforeSale')
                     : field === 'dueReason'
                       ? t('finance.incomeForm.errors.dueReason')
-                      : t('validation.required');
+                      : field === 'note'
+                        ? t('validation.textTooLong')
+                        : t('validation.required');
       setErrors({ [field]: message });
       return;
     }
@@ -1332,12 +1340,16 @@ export function IncomeDrawer({
           label={t('finance.expenseForm.note')}
           labelNote={t('finance.expenseForm.noteHint')}
           size="compact"
+          error={errors.note ?? (isNoteLong ? t('validation.textTooLong') : undefined)}
         >
           {(control) => (
             <Input
               {...control}
               value={note}
-              onChange={(event) => setNote(event.target.value)}
+              onChange={(event) => {
+                setNote(event.target.value);
+                touch();
+              }}
               placeholder={t('finance.incomeForm.notePlaceholder')}
               className={FORM_INPUT}
             />

@@ -3130,7 +3130,10 @@ slice-lar bu tövsiyələrlə qurulacaq.
 - Kontekst: səbəblər və ödəniş / satış qeydləri backend-də ən çox 200 simvoldur (openapi; cmp-finance sətir 27, `:74`);
   R-64 (Handoff:203) isə «limitsiz» deyir (BW8j qaralaması).
 - a) formalar 200-də dayanır, sahə xətası ilə, üstəgəl BR; b) limit yoxdur, backend-in 422 cavabı göstərilir.
-- Tövsiyəm: a (Q509 a presedenti). Built: hələ yox.
+- Tövsiyəm: a (Q509 a presedenti). Built: a (BG6 fix round 1, 2026-12-02; G-24 / G-25 / G-26): qeydin ləğv
+  səbəbi, ödəniş qeydi və satış qeydi 200-dən uzun olanda sahə xətası «Ən çox 200 simvol yazın», düymə bağlı, sorğu
+  getmir; backend-in həmin sahəyə 422-si sahənin altında yazılır. Kassa ləğvi və sayım əvvəldən belə idi. BR-88
+  (`docs/backend/REQUESTS-2026-12.md`): R-64 «limitsiz» ilə 200 arasındakı fərq.
 - Cavab:
 
 ### Q573 - Aqronomun «Sahə işləri» ekranında vahidlər (AU-units)

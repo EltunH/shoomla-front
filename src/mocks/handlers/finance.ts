@@ -798,7 +798,8 @@ const paymentPreviewBody = z.object({
  * `VoidFinanceRequestDTO` of the kassa voids (BW8j1, D-j2): the row's farm (a transfer's either farm; another farm 404)
  * and a reason of 3 .. 200.
  */
-const voidBody = z.object({ farmId: z.string(), reason: z.string() });
+// openapi `VoidFinanceRequestDTO` / `VoidPurchaseRequestDTO` / the cancels: reason maxLength 200 (owner Q572 a).
+const voidBody = z.object({ farmId: z.string(), reason: z.string().max(200) });
 const voidReasonFits = (reason: string) => reason.trim().length >= 3 && reason.trim().length <= 200;
 const businessDateBody = z.object({ businessDate: z.iso.date() });
 

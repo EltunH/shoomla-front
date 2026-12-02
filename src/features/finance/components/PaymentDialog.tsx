@@ -39,7 +39,9 @@ const FORM_FIELD: Record<string, keyof PaymentFormValues> = {
   assignedById: 'assignedById',
   paidById: 'executedById',
   receivedById: 'executedById',
+  note: 'note',
 };
+const MAX_NOTE = 200;
 
 /**
  * F5 «Ödə — {tərəf}» / «Ödəniş al — {tərəf}» (FINANCE_SPEC 3.5, P:3219-3270, logic P:15752-15790, P:16049-16058).
@@ -125,9 +127,12 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
   // An order check of two dates, not a figure: B10 is also the backend's 422.
   const isDateEarly = minDate !== null && values.date !== '' && values.date < minDate;
   const overdraft = figures?.overdraft ?? null;
+  // openapi `note` maxLength 200 (owner Q572 a; BG6 G-25).
+  const isNoteLong = values.note.trim().length > MAX_NOTE;
   const isComplete =
     paymentFormSchema.safeParse({ ...values, executedById }).success &&
-    (!isOut || values.assignedById !== '');
+    (!isOut || values.assignedById !== '') &&
+    !isNoteLong;
   const farmName = user.farms.find((farm) => farm.id === payee.farmId)?.name ?? '';
 
   const toggle = (id: string) => {
@@ -155,7 +160,9 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
               ? t('finance.payment.errors.futureDate')
               : field === 'amount'
                 ? t('validation.positiveNumber')
-                : t('validation.required');
+                : field === 'note'
+                  ? t('validation.textTooLong')
+                  : t('validation.required');
       setErrors({ [field]: message });
       return;
     }
@@ -487,7 +494,11 @@ export function PaymentDialog({ payee, onClose }: { payee: PaymentPayee; onClose
               />
             )}
           </Field>
-          <Field label={t('finance.payment.note')} size="compact">
+          <Field
+            label={t('finance.payment.note')}
+            size="compact"
+            error={errors.note ?? (isNoteLong ? t('validation.textTooLong') : undefined)}
+          >
             {(control) => (
               <Input
                 {...control}
