@@ -3896,7 +3896,8 @@ suallardır, orada qeyd əlavə olunub); qalan on OD aşağıdadır.
   (`src/mocks/handlers/fieldWork.ts:497-498` `hidesWage` = rol `AGRONOMIST`).
 - a) Aqronomdan həmişə gizli (rola bağlı, indiki); b) Aqronomun pul düyməsi bağlı olanda gizli, Sahib açanda görünür.
 - Tövsiyəm: b (Q120 a-nın səbəbi pul oxuması idi, Q488 a ilə onu düymə idarə edir; Sahib düyməni açıb rəqəmi
-  görməməsi çaşdırır) [Ehtimal]. Default: a. Built: a (`fieldWork.ts:498`).
+  görməməsi çaşdırır) [Ehtimal]. Default: b (boş «Cavab:» Tövsiyəmi qəbul edir). Built: a (`fieldWork.ts:498`);
+  b frontend düzəlişlərində (FF2) qurulur.
 - Cavab:
 
 ### Q621 - Tətbiqi ingiliscə işlədən istifadəçinin ixrac faylının dili
@@ -3908,8 +3909,8 @@ suallardır, orada qeyd əlavə olunub); qalan on OD aşağıdadır.
   Bu barədə sizin qərarınız yoxdur (`MORNING_QUESTIONS.md`, `findings.md`, `docs/questions/*.md`-də ixrac + ingilis
   axtarışı: 0 nəticə, 2026-12-02).
 - a) həmişə Azərbaycanca (indiki); b) istifadəçinin dili (sorğu dili göndərir, backend faylı o dildə yazır).
-- Tövsiyəm: b (ekranı ingiliscə oxuyan adam faylı da oxuya bilməlidir; dil sorğuda bir açardır) [Subyektiv].
-  Default: a. Built: a.
+- Tövsiyəm: a (sizin qaydanız: data UI dilindən asılı deyil; fayl data kimi bir dildə qalır, başqa dildə
+  oxumaq lazım olsa ayrıca seçim kimi sonra əlavə olunar) [Ehtimal]. Default: a. Built: a.
 - Cavab:
 
 ### Q622 - Sistem istifadəçisi İşçilər-dəki adama necə bağlanır
@@ -3934,8 +3935,8 @@ suallardır, orada qeyd əlavə olunub); qalan on OD aşağıdadır.
 Handoff.md:203`); Q572 a maliyyə qeydləri və səbəbləri üçün 200 seçib (`MORNING_QUESTIONS.md:3128-3136`).
 - a) 200 qalır (backend sənədində BR-80-in 3-cü hissəsi götürülür, app dəyişmir); b) daha böyük sabit hədd, rəqəmi
   siz deyirsiniz; c) limitsiz.
-- Tövsiyəm: b (Q509 a daha uzun mətn istəyib; sabit hədd backend-i çox böyük mətndən qoruyur; rəqəm sizindir)
-  [Subyektiv]. Default: a. Built: a.
+- Tövsiyəm: a (200 indi qurulub və işləyir; daha böyük hədd istəsəniz «Cavab: b, N simvol» yazın, Q509 a daha uzun
+  mətn istəyib) [Subyektiv]. Default: a. Built: a.
 - Cavab:
 
 ### Q624 - Əkmənin «Tarixçə»sində mövsümün məhsulu, gəliri və marjası necə bölünür
