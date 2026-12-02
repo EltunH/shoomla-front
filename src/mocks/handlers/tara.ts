@@ -340,11 +340,8 @@ const receiptFarms = (move: TaraMove) => {
     ? sides
     : [db.taraTypes.find((type) => type.id === move.typeId)?.farmId ?? ''];
 };
-/** Every farm the user may read (an empty scope = the whole organisation). */
-const scopeOf = (request: Request) => {
-  const scope = userFromRequest(request)?.farmIds ?? [];
-  return scope.length ? scope : FARMS.map((farm) => farm.id);
-};
+/** Every farm the user may read: the orchards it holds (an empty `farmIds` = its organisation's, gate BG5 G-25). */
+const scopeOf = (request: Request) => userFromRequest(request)?.farms.map((farm) => farm.id) ?? [];
 
 /** The backend kind of a stored receipt (D-h6); «qaldı» has none yet: `LEFT` is the pending kind of BR-51. */
 const WIRE_KIND = {
@@ -540,7 +537,7 @@ function movePreview(input: Draft, request: Request) {
   const draft = { ...input, from: storeLoc(input.from), to: storeLoc(input.to) };
   // `_actFarmLoc` (P:11463): the active farm; the app writes a receipt in one farm only (owner OQ-2 c).
   const homeFarm = draft.farmId ?? scope[0] ?? 'f1';
-  const farms = FARMS.filter((farm) => scope.includes(farm.id)).map((farm) => ({
+  const farms = (userFromRequest(request)?.farms ?? []).map((farm) => ({
     value: `f:${farm.id}`,
     label: farm.name,
   }));
@@ -932,7 +929,7 @@ function countPreview(input: z.infer<typeof countDraft>, request: Request) {
   const scope = scopeOf(request);
   const draft = { ...input, location: storeLoc(input.location) ?? 'f:' };
   const homeFarm = draft.farmId ?? scope[0] ?? 'f1';
-  const farms = FARMS.filter((farm) => scope.includes(farm.id)).map((farm) => ({
+  const farms = (userFromRequest(request)?.farms ?? []).map((farm) => ({
     value: `f:${farm.id}`,
     label: farm.name,
     kind: 'FARM' as const,

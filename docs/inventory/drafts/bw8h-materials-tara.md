@@ -1036,3 +1036,11 @@ Logic.md`, `Materials Purchase Drawer Logic.md`, `Materials Stock Dialogs Logic.
 - `bw8g-field-work-attendance.md` (being written) was not read; D-h5 may be claimed there too.
 - `e2e/materials.spec.ts` was not read line by line; `src/mocks/tara.ts` and `src/mocks/materials.ts` seeds were not
   checked for an opening batch, a stocktake batch, a spent batch or an R-07f batch (DoD 5 may need seed rows).
+
+## 15. BG5 fix round 1 (gate `docs/inventory/gates/bg5-materials-tara.md`)
+
+Behaviour rows of the round 1 fixes (fix agent F5, 2026-12-02). F-n = gate finding G-n. Tests seen red before the code.
+
+| row  | input / action                                                                                   | expected                                                                                                                                   | source                                                                                            | test                      |
+| ---- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- | ------------------------- |
+| F-25 | teskilat@ on «Sezon Bağı» / bos@ on «Test Bağı» opens Tara (`GET /v1/tara-moves?farmId=f4 / f3`) | 200, journal of its own farm; «Bütün bağlar» of bos@ lists no receipt of the demo organisation; f1 for teskilat@ still 403 FORBIDDEN_SCOPE | DoD 5; the backend scopes by organisation; other mocks read `user.farms` (`fieldWork.ts:368-371`) | `bg5FixTaraScope.test.ts` |
