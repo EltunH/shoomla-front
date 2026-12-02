@@ -943,7 +943,11 @@ export const landHandlers = [
     }
     const links = parcelLinks(parcel);
     if (Object.values(links).some((count) => count > 0)) {
-      return apiError(409, 'LOCKED', 'The parcel has linked records', { details: links });
+      // A state race: the proposed 409 `STALE_UPDATE` rule `3.3.5-linked` (FINAL BR-35; FF-c-4).
+      return apiError(409, 'STALE_UPDATE', 'The parcel has linked records', {
+        rule: '3.3.5-linked',
+        details: links,
+      });
     }
     db.parcels = db.parcels.filter((item) => item.id !== parcel.id);
     db.fieldMaterials = db.fieldMaterials.filter((item) => item.parcelId !== parcel.id);

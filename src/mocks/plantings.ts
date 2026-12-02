@@ -929,7 +929,8 @@ export function withCounts(record: PlantingRecord, parcel: Parcel, losses: LossR
   const movedCount = sum(own.filter((loss) => loss.movedToPlantingId !== null));
   const rows = rowsOf(record.rowRanges);
   const currentAge = thisYear() - Number(record.plantDate.slice(0, 4));
-  const lifespan = record.lifespanYears ?? record.lifespanDefault ?? 25;
+  // `lifespanYears` or the product's standard; null without one (FINAL BR-39 `lifePercent`; FF-c-4).
+  const lifespan = record.lifespanYears ?? record.lifespanDefault ?? null;
   // Row length × row spacing, cm²; 10 000 cm² = 1 m².
   const areaCm2 = rows.reduce(
     (total, row) => total + lengthInRow(parcel, row, record.sectionIndex) * parcel.rowSpacingCm,
@@ -954,7 +955,7 @@ export function withCounts(record: PlantingRecord, parcel: Parcel, losses: LossR
     liveCount: treeCount - lostCount,
     currentAge,
     lifeStage: lifeStageOf(currentAge),
-    lifePercent: Math.min(100, Math.round((currentAge / lifespan) * 100)),
+    lifePercent: lifespan ? Math.min(100, Math.round((currentAge / lifespan) * 100)) : null,
     areaM2: Math.round(areaCm2 / 10_000),
     rowsCount: rows.length,
   };

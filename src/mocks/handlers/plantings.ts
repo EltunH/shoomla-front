@@ -180,9 +180,8 @@ const replantBody = z.object({
 const farmBody = z.object({ farmId: z.string() });
 const closeBody = farmBody.extend({ endOn: z.string(), reason: z.string().optional() });
 const reopenBody = farmBody.extend({ reason: z.string().trim().min(3) });
-// The void reason (AN-38, BR-42, owner Q531 a): the backend reads no body; the mock keeps the prototype's 5 letters
-// when one is sent.
-const voidLossBody = z.object({ reason: z.string().trim().min(5).optional() });
+// The void reason (AN-38, BR-42, owner Q531 a): required, trimmed 5 .. 200 (FINAL BR-42; FF-c-4).
+const voidLossBody = z.object({ reason: z.string().trim().min(5).max(200) });
 const monthDay = z
   .string()
   .regex(/^\d{2}-\d{2}$/)
@@ -506,7 +505,10 @@ function closeChecks(season: SeasonRecord, farmId: string, endOn: string | null)
       (event.quantityGram ?? 0) > 0 &&
       (event.product ?? '').startsWith(productName),
   );
-  const late = endOn ? sales.filter((event) => event.businessDate > endOn) : [];
+  // Late sales are the lot-free ones (no storage lot taken), as BR-08 close-checks `lateSales` says (FF-c-4).
+  const late = endOn
+    ? sales.filter((event) => event.businessDate > endOn && !event.lotTake?.length)
+    : [];
   const saleGram = sales
     .filter((event) => event.businessDate >= season.startOn)
     .reduce((total, event) => total + (event.quantityGram ?? 0), 0);
@@ -1180,7 +1182,10 @@ export const plantingsHandlers = [
     if (off) return off;
     const text = await request.text();
     const body = voidLossBody.safeParse(text ? JSON.parse(text) : {});
-    if (!body.success) return apiError(422, 'VALIDATION', z.prettifyError(body.error));
+    if (!body.success)
+      return apiError(422, 'VALIDATION', z.prettifyError(body.error), {
+        details: { field: 'reason' },
+      });
     const found = findLoss(params.id, params.lossId, farmIdOf(request) ?? '');
     if (!found) return apiError(404, 'NOT_FOUND', 'Loss not found');
     const movedTo = found.loss.movedToPlantingId;
