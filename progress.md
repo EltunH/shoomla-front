@@ -90,7 +90,11 @@ empty-farmIds pattern in plantings / materials / farmSettings mocks. BG5 round 2
 round 1 fix holds; new G-35 risk (tara mock `farmName` tara.ts:20, :67, :100 and open-deposit sum :619-623,
 :1282-1285 still read demo FARMS: teskilat@ row shows an empty farm name), nits G-36 (F-10 «same key» claim), G-37
 (LF5 S-4 quotes a text that does not exist), G-38 (no × on confirm modals), G-39 (G-6 plan must read `GET /v1/alerts`
-kind `stock_below_min`, openapi :53946). Closeout agent after BG6 round 2. NEXT: closeouts, e2e by hand, push, wiki ingest.
+kind `stock_below_min`, openapi :53946). Closeout agent after BG6 round 2. BG6 round 2 `5924cc8` (44 min): every
+round 1 fix holds; new G-43 bug (plantings mock `kpis?farmId=all` gives bos@ / teskilat@ the Sahib's KPIs,
+plantings.ts:596-601), nits G-44 (same pattern on direct requests), G-45 banner style, G-47 MS-002 width for Baxış,
+G-48 Q616 context, G-49 long note overflow at 390, G-50 422 length text; q G-46 PHI reason without a preview (Q600).
+Closeout agent C56 running for both (fixes + both closeout files). NEXT: closeouts, e2e by hand, push, wiki ingest.
 NEXT (older): BG3 round 2 with BG5 round 1, then BG6 round 1; e2e by hand before them.
 
 **Session 2026-12-01 (7).** BG1b round 1 report `3e8f355`. Fix agent F1 (61 min) closed BG1b G-1, G-2, G-7, G-12,
