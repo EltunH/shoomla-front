@@ -1,0 +1,66 @@
+(lock wait 0 s)
+H sahib@shoomla.az: ["İmport|93x34@922,98","İxrac|83x34@1026,98","Yeni material|131x34@1119,98","MATERİAL|62x14@287,223"]
+H overflow sahib@shoomla.az: 0
+H muhasib@shoomla.az: ["İxrac|83x34@1167,98","MATERİAL|62x14@287,278","VAHİD|38x14@663,278","SƏVİYYƏ|56x14@822,278"]
+H overflow muhasib@shoomla.az: 0
+H baxis@shoomla.az: ["İxrac|83x34@1167,98","MATERİAL|62x14@287,278","VAHİD|38x14@663,278","SƏVİYYƏ|56x14@822,278"]
+H overflow baxis@shoomla.az: 0
+H menecer@shoomla.az: ["İmport|93x34@922,98","İxrac|83x34@1026,98","Yeni material|131x34@1119,98","MATERİAL|62x14@287,223"]
+H overflow menecer@shoomla.az: 0
+H aqronom@shoomla.az: ["Filtr|74x34@1083,98","İxrac|83x34@1167,98"]
+H overflow aqronom@shoomla.az: 0
+H sahib@shoomla.az Bütün bağlar: ["İxrac|83x34@1167,98","MATERİAL|62x14@287,275","VAHİD|38x14@606,275","SƏVİYYƏ|56x14@740,275"]
+H overflow sahib@shoomla.az: 0
+H teskilat@shoomla.az: ["İmport|93x34@922,98","İxrac|83x34@1026,98","Yeni material|131x34@1119,98","MATERİAL|62x14@287,223"]
+H overflow teskilat@shoomla.az: 0
+H sezonbaxis@shoomla.az: ["İxrac|83x34@1167,98","MATERİAL|62x14@287,278","VAHİD|38x14@663,278","SƏVİYYƏ|56x14@822,278"]
+H overflow sezonbaxis@shoomla.az: 0
+Z archived header: ["İxrac|83x34@1167,153","MATERİAL|62x14@287,278","VAHİD|38x14@606,278","SƏVİYYƏ|56x14@740,278"]
+T dialog lines: ["İmport — Materiallar","CSV faylı seçin və ya Excel-dən sütunları kopyalayıb yapışdırın; yazmazdan əvvəl hamısı yoxlanır","Nümunə şablon (CSV)","İlk sətir başlıqdır","Hələ data yoxdur — yapışdırın və ya fayl seçin. Sütun sırası sərbəstdir: başlıqlara görə avto tanınır, «Nümunə şablon» düyməsi hazır CSV verir.","Bağla","Yaz — 0 qeyd"]
+T template: ["import-sablon-materials.csv","\"﻿Ad;Vahid;Min qalıq;PHI (gün);Doza norması;Doza vahidi\\r\\nBordo qarışığı;litr;20;14;300;ml/100L\\r\\nDamcı borusu 16mm;metr;500;;;\\r\\n\""]
+T counts: 5 yeni · 2 dəyişiksiz (ötürülür) · 4 xəta
+T row: 2 YENİ Yeni Dərman A · litr · 0 · 14 · 300 · ml/100L
+T row: 3 YENİ Yeni Dərman A2 · LİTR · 5
+T row: 4 YENİ ab · ədəd
+T row: 5 XƏTA a · ədəd — ad boş və ya çox qısadır
+T row: 6 XƏTA ədəd — ad boş və ya çox qısadır
+T row: 7 XƏTA Doza XYZ · litr · 5 · xyz — doza vahidi tanınmadı: «xyz» — ml/100L, g/100L, L/ha və ya kq/ha
+T row: 8 YENİ Min boşluq · kq · 7
+T row: 9 DƏYİŞİKSİZ Parsinka (stolba) · ədəd
+T row: 10 DƏYİŞİKSİZ Trellis post · ədəd
+T row: 11 YENİ UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU
+T row: 12 XƏTA VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV — ad 120 simvoldan uzundur
+T save: Yaz — 0 qeyd disabled=true
+T box / overflow: ["200,84 880x732",0]
+T switch: [0,"n/a"]
+T empty again: [null,"Yaz — 0 qeyd disabled=true"]
+T dialogs after outside click: 0
+W preview: {"counts":"1 yeni · 0 dəyişiksiz (ötürülür) · 0 xəta","rows":["2 YENİ Gate A Mat · litr · 3 · 14 · 300 · ml/100L"],"save":"Yaz — 1 qeyd disabled=false"}
+W busy after dblclick: [true,"true"]
+W toast: ["✓","İmport: 1 yeni, 0 ötürüldü","×"]
+W writes: ["POST /v1/imports/materials {\"farmId\":\"f1\",\"csv\":\"Ad;Vahid;Min qalıq;PHI (gün);Doza norması;Doza vahidi\\nGate A Mat;litr;3;14;300;ml/100L\",\"dryRun\":false}"]
+W row in list: Gate A Mat	L	istifadəçi əlavəsi	 | 	
+W 500 toast: ["✓","İmport: 1 yeni, 0 ötürüldü","×","!","Xəta baş verdi. Yenidən cəhd edin.","×"]
+W 500 dialogs / save: [1,false]
+E file: agri-reyestr-materials-2026-12-02.csv
+E line: ﻿"Ad";"Vahid";"Min qalıq";"PHI (gün)";"Doza norması";"Doza vahidi";"Mənbə";"Status"
+E line: "Parsinka (stolba)";"ədəd";"";"";"";"";"baza";"aktiv"
+E line: "Anker";"ədəd";"";"";"";"";"baza";"aktiv"
+E line: "Məftil";"metr";"";"";"";"";"baza";"aktiv"
+E line: "Tros";"metr";"";"";"";"";"baza";"aktiv"
+E line: "Suvarma şlanqı";"metr";"";"";"";"";"baza";"aktiv"
+E line: "Gripler";"ədəd";"";"";"";"";"baza";"aktiv"
+E line: "Ana xətt turba (160-lıq)";"metr";"";"";"";"";"baza";"aktiv"
+E line: "Topaz 100 EC";"L";"";"14";"40";"ml/100L";"əlavə";"aktiv"
+E line: "Bordo qarışığı";"kq";"";"";"3";"kq/ha";"əlavə";"aktiv"
+E line: "Karbamid";"kq";"";"";"";"";"əlavə";"aktiv"
+E line: "Alma tingi (M9)";"ədəd";"";"";"";"";"əlavə";"aktiv"
+E line: "Əlcək";"ədəd";"10";"";"";"";"əlavə";"aktiv"
+E line: "Mis kuporosu";"kq";"";"";"";"";"əlavə";"deaktiv"
+E toast: ["✓","CSV yükləndi — import formatı ilə uyğundur","×"]
+E dblclick reads: ["GET /v1/materials/catalog/export?farmId=f1"]
+E 500 toast: ["!","Fayl hazırlanmadı — yenidən cəhd edin.","×"]
+X file / lines: ["agri-reyestr-materials-2026-12-02.csv",14]
+X head: ["﻿\"Ad\";\"Vahid\";\"Min qalıq\";\"PHI (gün)\";\"Doza norması\";\"Doza vahidi\";\"Mənbə\";\"Status\"","\"Parsinka (stolba)\";\"ədəd\";\"\";\"\";\"\";\"\";\"baza\";\"aktiv\"","\"Anker\";\"ədəd\";\"\";\"\";\"\";\"\";\"baza\";\"aktiv\""]
+X request: ["GET /v1/materials/catalog/export?farmId=all"]
+X viewer file / lines: ["agri-reyestr-materials-2026-12-02.csv",14]

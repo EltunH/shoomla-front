@@ -1,0 +1,24 @@
+(lock wait 0 s)
+a dashboard bell: 44
+a dashboard summary reads: ["GET /v1/alerts/summary?farmId=f1&belowNormDays=7"]
+a /finance bell / summary reads: {"bell":"44","reads":[]}
+a /registry/staff bell / summary reads: {"bell":"44","reads":[]}
+a /field-work bell / summary reads: {"bell":"44","reads":[]}
+a /materials bell / summary reads: {"bell":"44","reads":[]}
+a /orchards bell / summary reads: {"bell":"44","reads":[]}
+a /alerts bell / summary reads: {"bell":"44","reads":["GET /v1/alerts/summary?farmId=f1&belowNormDays=7&seen=true","GET /v1/alerts/summary?farmId=f1&belowNormDays=7&seen=true"]}
+a / bell / summary reads: {"bell":"44","reads":[]}
+a idle start: 13s
+a idle +10s summary reads: 0
+a idle +20s summary reads: 0
+a idle +30s summary reads: 0
+a idle +40s summary reads: 0
+a idle +50s summary reads: 1
+a idle +60s summary reads: 1
+a idle +70s summary reads: 1
+a idle reads list: ["GET /v1/alerts/summary?farmId=f1&belowNormDays=7"]
+a switch Şamaxı: {"bell":"4","reads":["GET /v1/alerts/summary?farmId=f2&belowNormDays=7"]}
+a switch back Quba: {"bell":"44","reads":[]}
+a failed: bell: 4
+a failed: toast: []
+a failed: summary reads in 11 s: []

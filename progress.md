@@ -53,6 +53,15 @@
 
 ## RESUME HERE (next session)
 
+**BF group gate round 1 running (2026-12-02, started 16:38).** Full suite by hand green: 265 files / 4313 tests
+(`scripts/parity/bf/out/full-test.txt`); `npm run e2e` 42 / 42 (`scripts/parity/bf/out/e2e-pre-gate.txt`). Round 1 =
+three worker-medium checkers on the common brief `scripts/parity/gates/bf/BRIEF.md` (A: bf1 + bf3, B: bf2a + bf2b,
+C: bf2c + bf2d), sections in `scripts/parity/gates/bf/out/section-{A,B,C}.md`, to be joined verbatim into
+`docs/inventory/gates/bf-group.md`. In parallel a worker-medium drafts the Q250 a remainder inventories
+`docs/inventory/drafts/bf1b..d-*.md` + `docs/questions/bf1x.md`. `docs/process/PARITY_GATE.md` edit still uncommitted
+(not ours; owner to decide). NEXT: round 1 fixes (red/green), round 2 worker-deep on the fixes only, closeout, push,
+wiki ingest, then build bf1b..d.
+
 **BF1 + BF3 built (2026-12-02). GROUP BF FULLY BUILT; NEXT: one `npm run e2e` by hand, then the group gate
 `docs/inventory/gates/bf-group.md` (all six BF inventories in one brief), one push, wiki ingest.** BF1 Materiallar
 «İmport» / «İxrac» `244ec01e` (budget `680e12b5`, app 726.7 KB): shared import modal on the owner template, mock routes

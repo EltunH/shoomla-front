@@ -1,0 +1,16 @@
+(lock wait 86 s)
+row-list f1k4: {"status":200,"emptyRowCount":0,"emptySections":[],"rows":40}
+row-list f2k4: {"status":200,"emptyRowCount":20,"emptySections":[1,2],"rows":20}
+row-list f2k3: {"status":200,"emptyRowCount":0,"emptySections":[],"rows":30}
+row-list f1k1: {"status":200,"emptyRowCount":0,"emptySections":[],"rows":84}
+row-list f1k2: {"status":200,"emptyRowCount":0,"emptySections":[],"rows":60}
+row-list f1k3: {"status":200,"emptyRowCount":0,"emptySections":[],"rows":44}
+feed f1 rows_unplanted: [{"code":"rows_unplanted","parcelId":"f1k4","rowsUnplanted":14,"materialId":null,"inStockMilli":null,"minMilli":null,"partyName":null,"names":null}]
+feed f2 rows_unplanted: []
+tara at party: {"party":"Aaf Meyvə MMC","type":"Bim","balance":5,"ageDays":20,"isWarn":false,"batches":["2026-11-12:1","2026-11-16:1","2026-11-20:1","2026-11-24:1","2026-11-28:1"]}
+tara at party: {"party":"Bakı Marketləri ASC","type":"Plastik yeşik","balance":35,"ageDays":119,"isWarn":true,"batches":["2026-08-05:30","2026-12-02:5"]}
+tara at party: {"party":"Fermer Kooperativi","type":"Taxta palet","balance":8,"ageDays":112,"isWarn":true,"batches":["2026-08-12:8"]}
+feed f1 tara_out_long: [{"code":"tara_out_long","parcelId":null,"rowsUnplanted":null,"materialId":null,"inStockMilli":null,"minMilli":null,"partyName":"Bakı Marketləri ASC","ageDays":111,"names":["20 Plastik yeşik"]}]
+W3 before: [{"code":"stock_below_min","parcelId":null,"rowsUnplanted":null,"materialId":"mat-f2-topaz","inStockMilli":1000,"minMilli":2000,"partyName":null,"names":null}]
+W3 purchase retro +5: {"status":201,"err":null}
+W3 after: []

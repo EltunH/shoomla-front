@@ -1,0 +1,4 @@
+(lock wait 145 s)
+farms: ["f1","f2"]
+farm f1: {"parcels":4,"parcelsWithEmptyRows":0,"sample":[],"feedRowsUnplanted":["f1k4:14"],"feedLeases":["lease_expired:f1k3"],"feedCount":44}
+farm f2: {"parcels":4,"parcelsWithEmptyRows":1,"sample":["f2k4:20"],"feedRowsUnplanted":[],"feedLeases":["lease_expiring:f2k2"],"feedCount":4}

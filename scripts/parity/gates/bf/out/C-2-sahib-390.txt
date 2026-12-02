@@ -1,0 +1,22 @@
+(lock wait 0 s)
+chips: ["Hamısı · 44","Maliyyə · 14","Sahə · 18","Torpaq · 2","Anbar · 1","Texnika · 7","Suvarma · 2"]
+head: Xəbərdarlıqlar Bütün modullardan aktiv siqnallar — sətrə klik aid səhifəyə aparır Hamısı · 44 Maliyyə · 14 Sahə · 18 Torpaq · 2 Anbar · 1 Texnika · 7 Suvarma · 
+overflow: 0
+Torpaq rows: 2
+Torpaq 1 «Alma bağı · 3-cü kvartal — icarə müqaviləsinin vaxtı keçib» | bitmə: 15 Noyabr 2026 — yenilənməlidir: {"path":"/orchards/f1k3","h1":"Bağlar & Torpaq","tabs":[],"pressed":[],"h2":["3-cü kvartal · Alma","Cərgələr → sort","Göllər & Suvarma"],"dialog":null,"inputs":[],"refusal":null}
+Torpaq 2 «Şaftalı bağı · 1-ci kvartal — 14 cərgə sortsuz» | əkməni qeyd edin (boş cərgə aqro-plana düşmür): {"path":"/orchards/f1k4","h1":"Bağlar & Torpaq","tabs":[],"pressed":[],"h2":["1-ci kvartal · Şaftalı","Cərgələr → sort","Göllər & Suvarma"],"dialog":null,"inputs":[],"refusal":null}
+Anbar rows: 1
+Anbar 1 «Bakı Marketləri ASC — tara 111 gündür kənarda» | 20 Plastik yeşik — qaytarma və ya «onlarda qaldı» qəbzi yazın: {"path":"/materials","h1":"Materiallar & Anbar","tabs":[],"pressed":["Tara"],"h2":["Bağlararası köçürmə","BAŞQA BAĞDAN KÖÇÜRÜLÜB — BİZDƏDİR","BİZİM TARA BAŞQA BAĞDADIR","Balans — kimdə nə var"],"dialog":null,"inputs":[],"refusal":null}
+Texnika rows: 7
+Texnika 1 «Əsas çən — 2+ ardıcıl sayım ƏSKİK çıxır» | itki/oğurluq/kalibr araşdırın — təkrarlanan əskik ciddi siqnaldır: {"path":"/machinery","h1":"Texnika","tabs":[],"pressed":[],"h2":[],"dialog":null,"inputs":[],"refusal":null}
+Texnika 2 «Çiləyici — müayinə/sığorta VAXTI KEÇİB» | 20.11.2026 — 12 gün əvvəl bitib: {"path":"/machinery","h1":"Texnika","tabs":[],"pressed":[],"h2":[],"dialog":null,"inputs":[],"refusal":null}
+Texnika 3 «Belarus MTZ-82 — BAXIM VAXTIDIR» | BAXIM VAXTIDIR — hədəf 1 200 h, cari 1 250 h: {"path":"/machinery","h1":"Texnika","tabs":[],"pressed":[],"h2":[],"dialog":null,"inputs":[],"refusal":null}
+Texnika 4 «Ehtiyat çən — yanacaq minimum həddən aşağıdır» | qalıq 40 L · hədd 100 L — alış planlaşdırın: {"path":"/machinery","h1":"Texnika","tabs":[],"pressed":[],"h2":[],"dialog":null,"inputs":[],"refusal":null}
+Texnika 5 «Əsas çən — sayım fərqi −10 L (5,4%)» | tolerans 2% · itki dəyəri 13 ₼ — YN-005: {"path":"/machinery","h1":"Texnika","tabs":[],"pressed":[],"h2":[],"dialog":null,"inputs":[],"refusal":null}
+Texnika 6 «Belarus MTZ-82 — yanacaq sərfi normadan yuxarı» | 9,8 L/m-saat · norma 7,5 L/m-saat (iş qeydinə bağlı verilmələr): {"path":"/machinery","h1":"Texnika","tabs":[],"pressed":[],"h2":[],"dialog":null,"inputs":[],"refusal":null}
+Texnika 7 «Ehtiyat çən — yenidən sayılmalıdır» | sayımın saydığı alış ləğv olunub — yeni sayım yazın: {"path":"/machinery","h1":"Texnika","tabs":[],"pressed":[],"h2":[],"dialog":null,"inputs":[],"refusal":null}
+Suvarma rows: 2
+Suvarma 1 «Alma bağı · 1-ci kvartal — bu gün suvarma günüdür» | hər gün · 2,5 saat: {"path":"/irrigation?tab=schedule","h1":"Suvarma & Göllər","tabs":["Suvarma qrafiki"],"pressed":["Aktiv (3)"],"h2":[],"dialog":null,"inputs":[],"refusal":null}
+Suvarma 2 «Alma bağı · 2-ci kvartal — suvarma gecikib» | 27.11.2026 suvarma günü idi · 7 gündən bir · 6 saat: {"path":"/irrigation?tab=schedule","h1":"Suvarma & Göllər","tabs":["Suvarma qrafiki"],"pressed":["Aktiv (3)"],"h2":[],"dialog":null,"inputs":[],"refusal":null}
+v1>=400: ["401 POST /v1/auth/refresh UNAUTHORIZED"]
+console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

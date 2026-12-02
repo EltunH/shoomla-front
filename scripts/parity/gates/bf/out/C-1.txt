@@ -1,0 +1,48 @@
+(lock wait 102 s)
+token: captured
+F1 count: 47
+F1 1: {"code":"machine_inspection_due","farmId":"f1","severity":"RED","machineName":"Çiləyici"}
+F1 2: {"code":"lease_expired","farmId":"f1","severity":"RED","parcelId":"f1k3"}
+F1 3: {"code":"attendance_unassigned_today","farmId":"f1","severity":"AMBER","businessDate":"2026-12-02","names":["Elşən Quliyev","Rauf Hüseynov"]}
+F1 4: {"code":"attendance_pending","farmId":"f1","severity":"AMBER","businessDate":"2026-11-29","userName":"Tural Quliyev"}
+F1 5: {"code":"phi_window","farmId":"f1","severity":"AMBER","parcelId":"f1k1","materialId":"mat-f1-topaz","materialName":"Topaz 100 EC","safeOn":"2026-12-07"}
+F1 6: {"code":"phi_sold","farmId":"f1","severity":"AMBER","parcelId":"f1k1","businessDate":"2026-11-28","docNo":"GS-002"}
+F1 7: {"code":"irrigation_due_today","farmId":"f1","severity":"AMBER","parcelId":"f1k1","planId":"ip-f1-due","businessDate":"2026-12-02"}
+F1 8: {"code":"irrigation_overdue","farmId":"f1","severity":"AMBER","parcelId":"f1k2","planId":"ip-f1-late","businessDate":"2026-11-27"}
+F1 9: {"code":"rei_hand_window","farmId":"f1","severity":"AMBER","parcelId":"f1k1","materialId":"mat-f1-topaz","materialName":"Topaz 100 EC","safeOn":"2026-12-04"}
+F1 10: {"code":"wash_window","farmId":"f1","severity":"AMBER","parcelId":"f1k2","materialId":"mat-f1-copper","materialName":"Mis kuporosu","safeOn":"2026-12-03"}
+F1 11: {"code":"machine_service_due","farmId":"f1","severity":"AMBER","machineName":"Belarus MTZ-82"}
+F1 12: {"code":"fuel_tank_low","farmId":"f1","severity":"AMBER","leftMilli":40000,"minMilli":100000,"tankName":"Ehtiyat çən"}
+F1 13: {"code":"tara_out_long","farmId":"f1","severity":"AMBER","names":["20 Plastik yeşik"],"partyName":"Bakı Marketləri ASC","ageDays":111}
+F1 14: {"code":"rows_unplanted","farmId":"f1","severity":"AMBER","parcelId":"f1k4","rowsUnplanted":14}
+F2 1: {"code":"stock_below_min","farmId":"f2","severity":"AMBER","minMilli":2000,"inStockMilli":1000,"materialId":"mat-f2-topaz","materialName":"Topaz 100 EC"}
+F2 2: {"code":"lease_expiring","farmId":"f2","severity":"AMBER","parcelId":"f2k2"}
+fuel-tanks/options f1: [{"id":"tk-f1-main","name":"Əsas çən","leftMilli":500000},{"id":"tk-f1-reserve","name":"Ehtiyat çən","leftMilli":1780000}]
+rows f1k4: {"status":200,"keys":["0"],"text":"[{\"fromRow\":1,\"toRow\":40,\"lengthCm\":9000,\"treesPerRow\":23,\"recorded\":false,\"sections\":[]}]"}
+rows f2k4: {"status":200,"keys":["0","1"],"text":"[{\"fromRow\":1,\"toRow\":10,\"lengthCm\":10000,\"treesPerRow\":50,\"recorded\":false,\"sections\":[{\"index\":1,\"lengthCm\":6000,\"trees\":30},{\"index\":2,\"lengthCm\":4000,\"trees\":20}]},{\"fromRow\":11,\"toRow\":20,\"lengthCm\":6000,\"treesPerRow\":30,\"recorded\":false,\"sections\":[{\"index\":1,\"lengthCm\":6000,\"trees\":30}]}]"}
+rows f1k1: {"status":200,"keys":["0"],"text":"[{\"fromRow\":1,\"toRow\":84,\"lengthCm\":21000,\"treesPerRow\":70,\"recorded\":false,\"sections\":[{\"index\":1,\"lengthCm\":10500,\"trees\":35},{\"index\":2,\"lengthCm\":10500,\"trees\":35}]}]"}
+attendance-day f1: {"day":"2026-12-02","status":"CONFIRMED","by":null,"staff":4}
+attendance-day f1: {"day":"2026-10-26","status":"PENDING","by":null,"staff":0}
+attendance-day f1: {"day":"2026-10-25","status":"CONFIRMED","by":null,"staff":1}
+attendance-day f1: {"day":"2026-10-22","status":"CONFIRMED","by":null,"staff":2}
+attendance-day f1: {"day":"2026-10-20","status":"CONFIRMED","by":null,"staff":0}
+attendance-day f1: {"day":"2026-09-12","status":"CONFIRMED","by":null,"staff":0}
+attendance-day f1: {"day":"2026-09-05","status":"CONFIRMED","by":null,"staff":2}
+work-entries/attendance status: 200
+attendance sheet unassigned (excerpt): 0},{"categoryId":"wc-f1-goyler","gender":"MALE","count":20},{"categoryId":"wc-f1-aletli","gender":"MALE","count":20}]},"unassignedStaffIds":["emp-f1-1","emp-f1-2","emp-f1-3","emp-f1-4"],"idle":[{"categoryId":"wc-f1-aletli","came":20,"worked":0,"difference":20},{"categoryId":"wc-f1-goyler","came":20,"worked":0,"differen
+tara/balances f1: [{"typeId":"tt-f1-bim","typeName":"Bim","unitId":"unit-piece","partyId":null,"partyName":null,"balanceMilli":630000,"placeTotalMilli":684000},{"typeId":"tt-f1-bim","typeName":"Bim","unitId":"unit-piece","partyId":"pty-c-02","partyName":"Aaf Meyvə MMC","balanceMilli":5000,"placeTotalMilli":5000,"ageDays":20,"isWarn":false,"batchCount":5,"batches":[{"date":"2026-11-12","qtyMilli":1000,"ageDays":20},{"date":"2026-11-16","qtyMilli":1000,"ageDays":16},{"date":"2026-11-20","qtyMilli":1000,"ageDays":12},{"date":"2026-11-24","qtyMilli":1000,"ageDays":8},{"date":"2026-11-28","qtyMilli":1000,"ageDays":4}],"placeAgeDays":20,"placeAgeTypeCount":1,"placeIsWarn":false,"deposit":null},{"typeId":"tt-f1-box","typeName":"Plastik yeşik","unitId":"unit-piece","partyId":null,"partyName":null,"balanceMilli":43000,"placeTotalMilli":684000},{"typeId":"tt-f1-box","typeName":"Plastik yeşik","unitId":"unit-piece","partyId":"pty-c-01","partyName":"Bakı Marketləri ASC","balanceMilli":35000,"placeTotalMilli":35000,"ageDays":119,"isWarn":true,"batchCount":2,"batches":[{"date":"2026-08-05","qtyMilli":30000,"ageDays":119},{"date":"2026-12-02","qtyMilli":5000,"ageDays":0}],"placeAgeDays":119,"placeAgeTypeCount":1,"placeIsWarn":true,"deposit":9000},{"typeId":"tt-f1-pallet","typeName":"Taxta palet","unitId":"unit-piece","partyId":null,"partyName":null,"balanceMilli":11000,"placeTotalMilli":684000},{"typeId":"tt-f1-pallet","typeName":"Taxta palet","unitId":"unit-piece","partyId":"pty-c-05","partyName":"Fermer Ko
+work-entries f1 last 40 days: 28
+we: {"docNo":"Sİ-014","date":"2026-10-27","parcel":"f1k3","task":"Dərmanlama","status":"PENDING","phi":null,"rei":null}
+we: {"docNo":"Sİ-031","date":"2026-10-26","parcel":"f1k2","task":"Dərmanlama","status":"PENDING","phi":null,"rei":null}
+we: {"docNo":"Sİ-035","date":"2026-10-24","parcel":"f1k3","task":"Məhsul yığımı","status":"COMPLETED","phi":"{\"reason\":\"Yalnız şirəyə gedir, MRL analizi edilib\",\"safeOn\":\"2026-11-04\",\"items\":[{\"materialId\":\"mat-f1-topaz\",\"applied","rei":null}
+we: {"docNo":"Sİ-027","date":"2026-10-23","parcel":"f1k3","task":"Məhsul yığımı","status":"COMPLETED","phi":"{\"reason\":\"Yalnız şirəyə gedir, MRL analizi edilib\",\"safeOn\":\"2026-11-04\",\"items\":[{\"materialId\":\"mat-f1-topaz\",\"applied","rei":null}
+we: {"docNo":"Sİ-019","date":"2026-10-21","parcel":"f1k3","task":"Dərmanlama","status":"COMPLETED","phi":null,"rei":null}
+W1 end ip-f1-due: {"status":200,"err":null}
+W1 end ip-f1-late: {"status":200,"err":null}
+W1 irrigation rows after end: []
+W2 approve 2026-10-26: {"status":200,"err":null}
+W2 attendance rows after approve: [{"code":"attendance_unassigned_today","farmId":"f1","severity":"AMBER","businessDate":"2026-12-02","names":["Elşən Quliyev","Rauf Hüseynov"]},{"code":"attendance_pending","farmId":"f1","severity":"AMBER","businessDate":"2026-11-29","userName":"Tural Quliyev"}]
+W3 purchase mat-f2-topaz {"payMethod":"CASH","unitPrice":1}: {"status":422,"err":"VALIDATION Invalid assignedById"}
+W3 purchase mat-f2-topaz {"payMethod":"CREDIT","unitPrice":1,"partyId":"pty-s-01","dueDate":"2026-12-02"}: {"status":422,"err":"VALIDATION Invalid assignedById"}
+W3 purchase mat-f2-topaz {}: {"status":422,"err":"VALIDATION Invalid payMethod"}
+W3 stock rows f2 after purchase: [{"code":"stock_below_min","farmId":"f2","severity":"AMBER","minMilli":2000,"inStockMilli":1000,"materialId":"mat-f2-topaz","materialName":"Topaz 100 EC"}]
