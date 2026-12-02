@@ -78,8 +78,12 @@ finance mock `farmsOf` treats empty farmIds as every farm: bos@ / teskilat@ see 
 banner for «Baxır» P:285-286; G-24 / G-25 / G-26 Q572 a 200-character limit missing in void, payment, sale; G-34 J6-17
 lot options only from the pending sales/preview), 4 risk (G-1 record detail width, G-20 403s right after sign-in for
 bos@ / teskilat@, G-28 OVERDRAFT text needs `details.balance`, G-35 salary modal 640 vs 880), 3 q (G-21 Menecer ×
-on capex purchase, G-27 shipReminderDays, G-36 two maya figures for one 3,2 t). Fix agent F5 (BG5) running; BG6 fix
-agent after it (both touch IncomeDrawer and mock handlers). NEXT: BG3 round 2 with BG5 round 1, then BG6 round 1; e2e by hand before them.
+on capex purchase, G-27 shipReminderDays, G-36 two maya figures for one 3,2 t). Fix agent F5 (BG5, 60 min) closed every
+bug and risk in `1fc4bee` .. `5976f67` (G-25 tara scope, G-31, G-18, G-23, G-24 opening = «Sayım» + BR-86, G-9, G-1
+Q398 b + Q613, Q612 b + G-27, G-10, G-11, G-5, G-34; G-6 min-stock alert planned as BG-follow on the `/alerts` page,
+contract already has `belowMinimum`); full suite 4052 green; nits left G-2, G-7, G-19, G-21, G-28, G-29, G-33.
+Fix agent F6 (BG6) running. NEXT: BG5 round 2 and BG6 round 2 after F6, closeouts, e2e by hand, push, wiki ingest.
+NEXT (older): BG3 round 2 with BG5 round 1, then BG6 round 1; e2e by hand before them.
 
 **Session 2026-12-01 (7).** BG1b round 1 report `3e8f355`. Fix agent F1 (61 min) closed BG1b G-1, G-2, G-7, G-12,
 G-14, G-18, G-19, G-20, G-21, G-28, G-29, G-30, G-31, G-36, G-37, G-41 (= BG2 G-7) and BG2 G-8 in `5c70c14` ..
