@@ -172,12 +172,14 @@ export function IncomeLotBlock({
                           {t('finance.incomeForm.lots.option', {
                             docNo: item.docNo,
                             date: formatDate(item.businessDate),
-                            place: t(
-                              item.place.kind === 'OWN'
-                                ? 'finance.incomeForm.lots.placeOwn'
-                                : 'finance.incomeForm.lots.placeExternal',
-                              { name: item.place.name },
-                            ),
+                            place: item.place
+                              ? t(
+                                  item.place.kind === 'OWN'
+                                    ? 'finance.incomeForm.lots.placeOwn'
+                                    : 'finance.incomeForm.lots.placeExternal',
+                                  { name: item.place.name },
+                                )
+                              : '—',
                             variety: varietyName,
                             left: formatKgExact(item.remainingGram),
                           })}

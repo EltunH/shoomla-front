@@ -1076,7 +1076,8 @@ export const incomePreviewSchema = z.object({
           lotId: z.string(),
           docNo: z.string(),
           businessDate: z.string(),
-          place: z.object({ kind: z.enum(['OWN', 'EXTERNAL']), name: z.string() }),
+          /** Null = not known (a purchase lot read without its pending `location`, J6-17): «—». */
+          place: z.object({ kind: z.enum(['OWN', 'EXTERNAL']), name: z.string() }).nullable(),
           isPurchase: z.boolean(),
           remainingGram: z.number().int(),
         }),

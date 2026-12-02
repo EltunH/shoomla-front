@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 import { CircleAlert, Plus, Scale, ShieldAlert, TriangleAlert, X } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useCurrentUser } from '@/features/auth';
 import { useWriteErrorText } from '@/features/farm-scope';
@@ -39,6 +39,7 @@ import {
   useIncomePreviewQuery,
   useProductBalanceQuery,
   usePurchaseLotsQuery,
+  useSaleLotsQuery,
 } from '../api/useFinanceQueries';
 import { FORM_INPUT, FORM_LABEL, SEG, SEG_OFF, SEG_ON } from '../formInput';
 import { useQuickParty } from '../hooks/useQuickParty';
@@ -51,7 +52,7 @@ import type {
   SaleRequest,
   TaraIncomePending,
 } from '../types';
-import { isLotOk, lotStateFor, NO_LOTS, type LotState } from '../lotTake';
+import { isLotOk, lotStateFor, NO_LOTS, saleLotsOf, type LotState } from '../lotTake';
 import { IncomeLotBlock } from './IncomeLotBlock';
 import { RetroDateNote } from './MoneyFormNotes';
 
@@ -297,8 +298,27 @@ export function IncomeDrawer({
   const isPreviewMissing = isFresh && preview.isError;
   // The last answer stays while a figure is retyped, but another farm's balance never shows under this name.
   const shown = debounced?.farmId === farmId ? preview.data : undefined;
+  // J6-17 (BG6 G-34): without the preview the purchase lots holding the sort on the sale day, by the contract read; a
+  // grown sort asks own-or-lot, a lot-only sort starts on the first. Own lots need the pending routes (BR-59, BR-08).
+  // The state holds from one settled answer to the next, so a line the lots add (a new body, a new preview) keeps them.
+  const [isLotReadOn, setIsLotReadOn] = useState(false);
+  if (isFresh && preview.isError !== isLotReadOn) setIsLotReadOn(preview.isError);
+  const saleVarietyId =
+    isSale && isLotReadOn && productKey && !isOtherProduct ? (lotVarietyId ?? productKey) : null;
+  const saleLots = useSaleLotsQuery(farmId, saleVarietyId, date);
+  const readLots = useMemo(
+    () => saleLotsOf(saleLots.data, saleVarietyId, lotVarietyId !== null),
+    [saleLots.data, saleVarietyId, lotVarietyId],
+  );
   // Kept for the next render's body (React's «information from previous renders»): a lot-only sort's first line.
-  const answeredLots = shown?.lots ?? null;
+  const answeredLots = shown?.lots ?? readLots;
+  // The read has no checks of the lines: one clear entry per sent line, the backend decides on save (D-j1).
+  const blockLots =
+    shown?.lots ??
+    (readLots && {
+      ...readLots,
+      lines: lotState.lines.filter((line) => line.lotId).map(() => ({ isOver: false })),
+    });
   if (answeredLots !== lastLots) setLastLots(answeredLots);
   const answeredTara = shown?.tara ?? null;
   // A failed answer for this farm keeps the last answered types (gate BG5 G-31): the lines stay, their figures «—».
@@ -335,7 +355,7 @@ export function IncomeDrawer({
     isReady &&
     !isNoteLong &&
     (!isDueLate || dueReason.trim().length >= MIN_REASON) &&
-    (isPreviewMissing ||
+    ((isPreviewMissing && (!isSale || isLotOk(blockLots, lotState, lineGram))) ||
       (figures !== undefined &&
         !figures.dueBeforeSale &&
         !figures.advanceOver &&
@@ -891,9 +911,9 @@ export function IncomeDrawer({
         )}
 
         {/* The PHI box sits between the lot hint and the choice / lot box (P:5790-5809). */}
-        {isSale && shown?.lots ? (
+        {isSale && blockLots ? (
           <IncomeLotBlock
-            lots={shown.lots}
+            lots={blockLots}
             varietyName={varietyNameOf(lotVarietyId ?? productKey)}
             saleGram={gram}
             lineGram={lineGram}

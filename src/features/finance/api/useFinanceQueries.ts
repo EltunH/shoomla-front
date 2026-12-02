@@ -211,6 +211,16 @@ export function usePurchaseLotsQuery(farmId: string | null) {
   });
 }
 
+/** The purchase lots a sale of the sort can take from on that day (J6-17): read only while the sale preview is down. */
+export function useSaleLotsQuery(farmId: string, varietyId: string | null, on: string) {
+  return useQuery({
+    queryKey: [...financeKeys.purchaseLots(farmId), varietyId, on],
+    queryFn: varietyId
+      ? ({ signal }) => financeApi.purchaseLots(farmId, signal, { varietyId, on })
+      : skipToken,
+  });
+}
+
 /** The product names of the farms' catalogues by id (a system product by its label, owner Q449 a). */
 function useProductNames(farmIds: string[]) {
   const { t } = useTranslation();

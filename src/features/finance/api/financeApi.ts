@@ -540,12 +540,22 @@ export const financeApi = {
     apiRequest(`/finance/storage-lots/${encodeURIComponent(id)}`, storageLotCardSchema, {
       ...signalOption(signal),
     }),
-  /** openapi `GET /v1/finance/lots` every page: the purchase lots of the scope (owner Q567 a). */
-  purchaseLots: (farmId: FarmScope, signal?: AbortSignal) =>
+  /**
+   * openapi `GET /v1/finance/lots` every page: the purchase lots of the scope (owner Q567 a); with `varietyId` and `on`
+   * only those holding some of the sort, bought by that day (the sale form's choice, J6-17).
+   */
+  purchaseLots: (
+    farmId: FarmScope,
+    signal?: AbortSignal,
+    sale?: { varietyId: string; on: string },
+  ) =>
     apiAllPages(
       '/finance/lots',
       purchaseLotSchema,
-      farmScopeQuery(farmId) satisfies Pick<ApiQuery<'/v1/finance/lots', 'get'>, 'farmId'>,
+      { ...farmScopeQuery(farmId), ...sale } satisfies Pick<
+        ApiQuery<'/v1/finance/lots', 'get'>,
+        'farmId' | 'varietyId' | 'on'
+      >,
       signal,
     ),
   /** openapi `GET /v1/finance/lots/{id}?farmId`: a purchase lot's card. */
