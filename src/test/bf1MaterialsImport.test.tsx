@@ -263,6 +263,24 @@ test('M-18, M-19, B-16: «İxrac» saves the backend file and toasts', async () 
   expect(lines).toContain('"Mis kuporosu";"kq";"";"";"";"";"əlavə";"deaktiv"');
 });
 
+test('M-20, B-19 (Q645 a, gate BF1x G-3): «Bütün bağlar» gives each orchard its own rows, «Bağ» last, as the other catalogue exports', async () => {
+  useFarmScopeStore.setState({ selection: 'all' });
+  signInAs('sahib@shoomla.az');
+  const view = renderApp(ROUTES.registryTab('materials'));
+  await view.user.click(await screen.findByRole('button', { name: 'İxrac' }));
+  expect(await screen.findByText('CSV yükləndi — import formatı ilə uyğundur')).toBeInTheDocument();
+  const lines = (await saved[0]!.text).split('\r\n');
+  expect(lines[0]).toBe(
+    '﻿"Ad";"Vahid";"Min qalıq";"PHI (gün)";"Doza norması";"Doza vahidi";"Mənbə";"Status";"Bağ"',
+  );
+  // The same base row once per orchard (it was once in the whole file before Q645 a).
+  expect(lines.filter((line) => line.startsWith('"Parsinka (stolba)";'))).toEqual([
+    '"Parsinka (stolba)";"ədəd";"";"";"";"";"baza";"aktiv";"Quba Bağı"',
+    '"Parsinka (stolba)";"ədəd";"";"";"";"";"baza";"aktiv";"Şamaxı Bağı"',
+  ]);
+  expect(lines).toContain('"Əlcək";"ədəd";"10";"";"";"";"əlavə";"aktiv";"Quba Bağı"');
+});
+
 test('B-17: a failed export toasts and saves nothing', async () => {
   server.use(http.get(URL_EXPORT, () => apiError(503, 'UNAVAILABLE', 'down')));
   signInAs('baxis@shoomla.az');

@@ -440,36 +440,34 @@ function planMaterialImport({ farmId, csv }: z.infer<typeof importSchema>) {
 const fileNumber = (milli: number | null | undefined) => (milli ? String(milli / 1000) : '');
 
 /**
- * BR-97 (`_regExGo` P:14301-14303, P:14317-14318): the catalogue of the orchards in scope (a «Bütün bağlar» name once),
- * the import template's columns + «Mənbə» «baza» / «əlavə» + «Status»; a base row only its name (the shown az label,
- * owner Q640 a) and unit.
+ * BR-97 (`_regExGo` P:14301-14303, P:14317-14318): the catalogue of the orchards in scope, the import template's
+ * columns + «Mənbə» «baza» / «əlavə» + «Status»; a base row only its name (the shown az label, owner Q640 a) and unit.
+ * `allFarms` («Bütün bağlar»): each orchard's own rows with «Bağ» last, as the other catalogue exports (owner Q645 a).
  */
-function materialExportRows(farmIds: readonly string[]) {
-  const rows = ordered(MATERIALS.filter((item) => farmIds.includes(item.farmId) && isLive(item)));
-  const byName = new Map<string, MaterialSeed>();
-  for (const row of rows) {
-    const seen = byName.get(row.name);
-    if (!seen || (seen.active === false && row.active !== false)) byName.set(row.name, row);
-  }
-  const body = [...byName.values()].map((row) => {
-    const base = row.systemKey !== undefined;
-    // The name the screen shows (owner Q640 a): a base row's az label, which the mock record keeps as its `name`.
-    return [
-      row.name,
-      row.unit,
-      ...(base
-        ? ['', '', '', '']
-        : [
-            fileNumber(row.minStockMilli),
-            row.phiDays ? String(row.phiDays) : '',
-            fileNumber(row.dose?.normMilli),
-            row.dose ? DOSE_TEXTS[row.dose.unit] : '',
-          ]),
-      base ? 'baza' : 'əlavə',
-      row.active === false ? 'deaktiv' : 'aktiv',
-    ];
-  });
-  return [[...IMPORT_HEADER, 'Mənbə', 'Status'], ...body].map((line) => line.map(formulaSafe));
+function materialExportRows(farms: readonly { id: string; name: string }[], allFarms: boolean) {
+  const body = farms.flatMap((farm) =>
+    ordered(MATERIALS.filter((item) => item.farmId === farm.id && isLive(item))).map((row) => {
+      const base = row.systemKey !== undefined;
+      // The name the screen shows (owner Q640 a): a base row's az label, which the mock record keeps as its `name`.
+      return [
+        row.name,
+        row.unit,
+        ...(base
+          ? ['', '', '', '']
+          : [
+              fileNumber(row.minStockMilli),
+              row.phiDays ? String(row.phiDays) : '',
+              fileNumber(row.dose?.normMilli),
+              row.dose ? DOSE_TEXTS[row.dose.unit] : '',
+            ]),
+        base ? 'baza' : 'əlavə',
+        row.active === false ? 'deaktiv' : 'aktiv',
+        ...(allFarms ? [farm.name] : []),
+      ];
+    }),
+  );
+  const head = [...IMPORT_HEADER, 'Mənbə', 'Status', ...(allFarms ? ['Bağ'] : [])];
+  return [head, ...body].map((line) => line.map(formulaSafe));
 }
 
 export const materialsCatalogHandlers = [
@@ -479,7 +477,7 @@ export const materialsCatalogHandlers = [
     if (denied) return denied;
     const farms = heldFarmsOf(request);
     if (!farms) return apiError(404, 'NOT_FOUND', 'Farm not found');
-    const rows = materialExportRows(farms.map((farm) => farm.id));
+    const rows = materialExportRows(farms, askedFarmId(request) === null);
     return ok({
       fileName: `agri-reyestr-materials-${todayIso()}.csv`,
       content: csvText(rows),

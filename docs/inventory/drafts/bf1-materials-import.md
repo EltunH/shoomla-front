@@ -41,7 +41,7 @@ kateqoriyaları WL-4 (`docs/inventory/drafts/registry-workers-list-rs2a.md:130`)
 (`docs/inventory/drafts/registry-catalog-varieties-rc4.md:208`, Q233 b), Əməliyyat növləri I-53
 (`docs/inventory/drafts/registry-catalog-tasks-rc5.md:281`, Q250 a).
 
-Element rows: 19.
+Element rows: 20.
 
 | id   | element                                                                                                                                                                                                                | prototype                                                                                       | status (planned) | ref (planned)                                       | now                                                                                                                                                                                                                                    |
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -64,6 +64,7 @@ Element rows: 19.
 | M-17 | Save under «Bütün bağlar» → toast «Əvvəl bağ seçin — kataloqlar bağa məxsusdur («Bütün bağlar» yalnız baxışdır).», the modal stays                                                                                     | P:9525; live A                                                                                  | n-a              | Q162 a: the button is hidden under «Bütün bağlar»   |                                                                                                                                                                                                                                        |
 | M-18 | Export file `agri-reyestr-materials-{YYYY-MM-DD}.csv`: BOM, cells quoted, «;», CRLF; head «Ad;Vahid;Min qalıq;PHI (gün);Doza norması;Doza vahidi;Mənbə;Status»; values > 0 only; «baza» / «əlavə»; «aktiv» / «deaktiv» | P:14301-14303, P:14317-14318; live E                                                            | api-need         | AN-9, BR-97                                         | the backend's file (as `/parties/export`, `partiesApi.ts:100`); no «baza» rows (backend starts empty)                                                                                                                                  |
 | M-19 | Export toast «CSV yükləndi — import formatı ilə uyğundur»                                                                                                                                                              | P:14320-14321; live E                                                                           | built            | src/features/registry/components/PartiesView.tsx:54 | the party export's success toast, for every reader                                                                                                                                                                                     |
+| M-20 | Export under «Bütün bağlar»: every name once, no farm column (live 14 lines, gate BF1x `out/bf1-materials-app-1280.txt`)                                                                                               | P:14301-14303 (`_catRows`), P:14317-14318                                                       | api-need         | AN-9, BR-97; Q645 a                                 | each orchard's own rows with «Bağ» last, as the three BF1x exports (Q645 a: «material ixracı da eyni qaydaya keçirilməlidir»; gate BF1x G-3)                                                                                           |
 
 ## Behaviour table
 
@@ -87,6 +88,7 @@ Element rows: 19.
 | B-16 | «İxrac»                                                   | the file downloads, toast «CSV yükləndi — import formatı ilə uyğundur»                           | live E                                  | the backend's file, same toast                              |
 | B-17 | «İxrac» fails                                             | n-a (local)                                                                                      | -                                       | error toast, no file (party export precedent)               |
 | B-18 | 390                                                       | the shared modal at 350 wide                                                                     | IM1a I-20                               | the shared modal (IM1a test)                                |
+| B-19 | «İxrac» under «Bütün bağlar»                              | every name once, no «Bağ»                                                                        | P:14301-14303                           | one row per orchard, «Bağ» last (Q645 a, test M-20)         |
 
 ## Build result (2026-12-02)
 
@@ -102,6 +104,9 @@ Element rows: 19.
   at 1280, 350 wide at 390 on both sides; the same rows XƏTA / YENİ as the prototype except row 10 (91 characters: Q542
   b, the form's 120) and rows 2 / 11 (names the app's Quba Bağı seed holds: DƏYİŞİKSİZ); no page overflow.
 - Q640 filed (`MORNING_QUESTIONS.md`): base material names in the file.
+- Gate BF1x G-3 (2026-12-02): Q645 a (Default, `docs/questions/bf1x.md`) moves this export too: M-20 added (api-need,
+  BR-97 changed), the mock `materialExportRows` gives each orchard its own rows with «Bağ» last; test «M-20, B-19» seen
+  red (no «Bağ» column), then green.
 
 ## Not verified
 

@@ -981,13 +981,14 @@ by its stored name or its shown az label) is skipped `EXISTS` and never filled; 
 
 ### BR-97 Materials catalogue export
 
-`GET /v1/materials/catalog/export?farmId=` (`all` = every farm of the caller, a name once) answers
-`{fileName, content, rowCount}` like the party export (AN-199): `agri-reyestr-materials-{YYYY-MM-DD}.csv`, BOM, every
-cell quoted, «;», CRLF; the import header + «Mənbə» («baza» / «əlavə») + «Status» («aktiv» / «deaktiv»); values > 0
-only; a base row only its name (the az label the screen shows) and unit; formula-like cells guarded (AN-195). Every
-reader of the catalogue.
+`GET /v1/materials/catalog/export?farmId=` answers `{fileName, content, rowCount}` like the party export (AN-199):
+`agri-reyestr-materials-{YYYY-MM-DD}.csv`, BOM, every cell quoted, «;», CRLF; the import header + «Mənbə» («baza» /
+«əlavə») + «Status» («aktiv» / «deaktiv»); values > 0 only; a base row only its name (the az label the screen shows)
+and unit; formula-like cells guarded (AN-195). `farmId=all` («Bütün bağlar») gives each farm's own rows with a last
+column «Bağ» (the farm's name), as BR-100, BR-102 and BR-104 (Q645 a; was «every farm of the caller, a name once»).
+Every reader of the catalogue.
 
-- Owner decision: Q250 a, Q131 b, Q640 a.
+- Owner decision: Q250 a, Q131 b, Q640 a, Q645 a.
 
 ### BR-98 A credit record without a party: its debt, then its party once
 
@@ -1200,7 +1201,7 @@ them without the backend.
 | BR-94  | Alerts: storage lots                            | rule of 2026-11-30, BR-59          |
 | BR-95  | Alerts: tara held too long                      | rule of 2026-11-30, BR-52          |
 | BR-96  | Materials catalogue import                      | Q250 a, Q160 b, Q637 a, Q640 a     |
-| BR-97  | Materials catalogue export                      | Q250 a, Q131 b, Q640 a             |
+| BR-97  | Materials catalogue export                      | Q250 a, Q131 b, Q640 a, Q645 a     |
 | BR-98  | Credit record without a party: party once       | Q631 a, Q639 a                     |
 | BR-99  | Worker categories catalogue import              | Q250 a, Q160 b, Q641 a, Q650 a     |
 | BR-100 | Worker categories catalogue export              | Q250 a, Q131 b, Q645 a             |
