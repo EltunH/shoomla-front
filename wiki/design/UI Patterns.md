@@ -53,7 +53,7 @@ bottom border `#e2e8f0`; desktop `gap 16px, padding 0 30px`, phone `gap 6px, pad
    `chevron-down` 15px; menu 248px wide, radius 11px, `shadow-menu`, rows `9px 11px` with a 7px colour dot. App
    measured: 32px tall on desktop.
 3. Global search (desktop only, max-width 340px, `bg-canvas`, search icon 16px, 13.5px input, placeholder
-   «Axtarış: müştəri, kvartal, sənəd №…»): shown disabled in [[ComingSoon]] (AN-25).
+   «Axtarış: müştəri, kvartal, sənəd №…»): built 2026-12-02 (AU5, `GET /v1/search`, AN-25; was disabled in [[ComingSoon]]).
 4. Spacer, then language toggle: `rounded-lg border px-[11px] py-1.5 text-compact font-bold text-ink-2`; label is
    the **other** language ("EN" while AZ).
 5. Bell: 36px bordered square, `bell` 18px; count badge `-top-[3px] -right-[3px] h-4 min-w-4 rounded-full

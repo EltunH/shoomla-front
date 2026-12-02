@@ -33,7 +33,7 @@ and an sr-only `common.soon` («Tezliklə», coming soon) text.
 - Add a comment naming the API need it waits for, and list it in repo `docs/design/VISUAL_DIFF.md`.
 
 ## Where used
-Top bar global search and bell count ([[Auth and Shell]], `TopBar`), İmport / İxrac ([[Registry]] `PartiesView`,
+Top bar bell count ([[Auth and Shell]], `TopBar`; the global search was built 2026-12-02, AU5), İmport / İxrac ([[Registry]] `PartiesView`,
 [[Field Work]] `FieldWorkView`), «Filtr», terminology toggle, «Bağ» and «Mülkiyyət / İcarə» KPI cards, archive
 «Səbəb» ([[Orchards and Land]]), planting / loss / seasons controls ([[Plantings and Seasons]]: `ParcelPlantingList`,
 `ParcelPlantingPanel`, `PlantingDrawer`, `PlantingKpis`, `SeasonsPanel`, `LossDialog`). Full list with the API need

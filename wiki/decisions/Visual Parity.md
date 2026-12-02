@@ -201,7 +201,7 @@ Source: `C:\Users\user\Desktop\Shoomla Front\docs\design\VISUAL_DIFF.md` «Align
 | Attendance sheet | drivers from machinery lines | not mentioned | 15e |
 | Attendance staff rows | do not wrap, page grows wider | wrap on a phone | prototype overflows with real names |
 
-Shown disabled with «tezliklə» (Q17): top-bar search (AN-25), bell count (AN-6), registry İmport / İxrac (Q11), land
+Shown disabled with «tezliklə» (Q17): top-bar search (AN-25; built 2026-12-02, AU5), bell count (AN-6), registry İmport / İxrac (Q11), land
 «Filtr» (L-35), terminology toggle (L-36), «Bağ» / «Mülkiyyət / İcarə» KPIs (L-31), archive «Səbəb» (L-24, AN-17),
 plantings KPIs (AN-29, AN-30), status chip / yield cells (AN-30, AN-44), «İdarə et ›» seasons panel, «Cərgə
 xəritəsi» (AN-19), planting «Sil» (AN-39, Q18), «Yeni əkin» mode / loss «köçürmə» (AN-32, AN-36), field-work
