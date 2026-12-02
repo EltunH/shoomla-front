@@ -286,15 +286,18 @@ Q649 (alerts for an archived kvartal) is withdrawn (gate BF round 2 G-23): the b
 Q640 («Material ixracında baza materialların adı», base material names in the export and import file; default a,
 built a) is in `MORNING_QUESTIONS.md:4133` only.
 
-### Q641 .. Q645 - group BF1x, open on 2026-12-02 (not built yet)
+### Q641 .. Q645, Q650, Q651 - group BF1x, open on 2026-12-02
 
-Owner file `docs/questions/bf1x.md`; the builder does not wait, each is built on «Default» in BF1x.
+Owner file `docs/questions/bf1x.md`; every «Cavab:» empty, so each is built on «Default» (BF1x, gate
+`docs/inventory/gates/bf1x-group.md` passed), except Q651, built c until FX5.
 
-| Id | Question | Default | Pages |
-|---|---|---|---|
-| Q641 | Day-labour import: empty «Kişi ₼/gün» | a: XƏTA «Kişi ₼/gün boşdur» (as the form); women's rate may be empty | [[Registry]] |
-| Q642 | Variety import «Yetişmə» text | a: season name or month name (İyun, İyul → Yay; Avqust → Yay sonu; Sentyabr .. Noyabr → Payız; the table is a proposal), else XƏTA | [[Registry]] |
-| Q643 | Variety import «Saxlama» text | a: «5» / «5 ay» → 5-5, «4-6» → 4-6, empty → none, else XƏTA | [[Registry]] |
-| Q644 | Task type import: empty «Vahid» | a: the farm's «cərgə» unit; «müşahidə (kəmiyyətsiz)» → observation task | [[Registry]] |
-| Q645 | «Bütün bağlar» export of these catalogues | a: one row per farm with a «Bağ» column (material export BR-97 would follow) | [[Registry]] |
+| Id | Question | Default | Built | Pages |
+|---|---|---|---|---|
+| Q641 | Day-labour import: empty «Kişi ₼/gün» | a: XƏTA «Kişi ₼/gün boşdur» (as the form); women's rate may be empty | a (BF1b, BR-99) | [[Registry]] |
+| Q642 | Variety import «Yetişmə» text | a: season name or month name (İyun, İyul → Yay; Avqust → Yay sonu; Sentyabr .. Noyabr → Payız; the table is a proposal), else XƏTA | a (BF1c, BR-101; the month table awaits the owner's confirmation) | [[Registry]] |
+| Q643 | Variety import «Saxlama» text | a: «5» / «5 ay» → 5-5, «4-6» → 4-6, empty → none, else XƏTA | a (BF1c, BR-101) | [[Registry]] |
+| Q644 | Task type import: empty «Vahid» | a: the farm's «cərgə» unit; «müşahidə (kəmiyyətsiz)» → observation task | a (BF1d, BR-103) | [[Registry]] |
+| Q645 | «Bütün bağlar» export of these catalogues | a: one row per farm with a last «Bağ» column; import does not read it | a on all four tabs (BR-100, BR-102, BR-104; materials BR-97 moved in `a599bf9f`, gate G-3) | [[Registry]] |
+| Q650 | Day-labour import: a category name equal to an İşçilər person's name | a: XƏTA «bu ad İşçilər siyahısında var» (one name space, Q318 a) | a (BF1b, BR-99) | [[Registry]] |
+| Q651 | A «Bütün bağlar» export file imported back into one orchard (gate round 2 G-11: every shared name is XƏTA «faylda təkrar ad», 0 written) | a: import recognises «Bağ», skips other orchards' rows («başqa bağ — N»); b: refuse the whole file; c: leave as is | c today; a to be built in FX5 | [[Registry]] |
 

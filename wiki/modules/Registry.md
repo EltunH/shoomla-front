@@ -298,8 +298,8 @@ The other registry tabs are built (groups RC / RS, then BW8b .. BW8d, see «Back
 Günəmuzd kateqoriyaları, Məhsullar, Sortlar, Əməliyyatlar, Materiallar, Vahidlər, İtki səbəbləri, Maliyyə
 kateqoriyaları, Sistem girişi & Rollar, Tənzimləmələr. Gate BG1a (2026-12-01, round 1,
 `docs/inventory/gates/bg1a-registry-catalogues.md`) checked the catalogue tabs live. Their prototype columns, forms and
-backend gaps are in `REGISTRY_SPEC.md` section 5. The materials catalogue «İmport» / «İxrac» is built (BF1, see
-below); the day-labour categories, varieties and task types import / export are not built yet (BF1x, next).
+backend gaps are in `REGISTRY_SPEC.md` section 5. The catalogue «İmport» / «İxrac» is built on four tabs (BF1
+Materiallar, BF1x Günəmuzd kateqoriyaları, Sortlar, Əməliyyatlar; see the two sections below).
 
 Source: `docs/API_NEEDS.md`, `MORNING_QUESTIONS.md`, `docs/design/REGISTRY_SPEC.md` section 5.
 
@@ -365,13 +365,60 @@ section bf1: `Result: pass` (nits G-1 .. G-3 on row texts only).
   recognised («phı» synonym, Q638 a, the prototype loses it).
 - Mock routes `POST /v1/imports/materials` (BR-96, `src/mocks/handlers/materialsCatalog.ts` `planMaterialImport`) and
   `GET /v1/materials/catalog/export` (BR-97: `agri-reyestr-materials-{YYYY-MM-DD}.csv`, BOM, quoted, «;», CRLF, «Mənbə»
-  «baza» / «əlavə», «Status»; «Bütün bağlar» a name once); AN-9.
-- Tests `src/test/bf1MaterialsImport.test.tsx` (9 red first, +2 red-green later); live
+  «baza» / «əlavə», «Status»); AN-9. «Bütün bağlar» was «a name once» until gate BF1x G-3: since `a599bf9f` each
+  orchard's own rows with a last column «Bağ», as the three BF1x exports (Q645 a; BR-97 and inventory M-20 / B-19
+  changed). Audit lines M-21 / M-22 (api-need, BR-96 / BR-97, below).
+- Tests `src/test/bf1MaterialsImport.test.tsx` (9 red first, +2 red-green later; «M-20, B-19» added in `a599bf9f`); live
   `scripts/parity/bf/bf1-materials-import-app.mjs` 1280 / 390.
 
-Next, BF1x (Q250 a / Q233 b rest, not built): drafts `docs/inventory/drafts/bf1b-workers-categories-import.md` (23 rows,
-Günəmuzd kateqoriyaları), `bf1c-varieties-import.md` (22, Sortlar), `bf1d-operation-types-import.md` (22,
-Əməliyyatlar), `bdbe9fdf`; owner questions `docs/questions/bf1x.md` Q641 .. Q645 (defaults a, see [[Open Questions]]).
+## Catalogue import and export of the other catalogues (BF1x, 2026-12-02)
+
+Owner Q250 a rest (and Q233 b for sorts). Inventories `docs/inventory/drafts/bf1b-workers-categories-import.md` (25
+element rows W-1 .. W-25, Günəmuzd kateqoriyaları), `bf1c-varieties-import.md` (24, S-1 .. S-24, Sortlar),
+`bf1d-operation-types-import.md` (24, T-1 .. T-24, Əməliyyatlar); BF1 materials has 22 (M-1 .. M-22). Owner questions
+`docs/questions/bf1x.md` Q641 .. Q645, Q650, Q651 (see [[Open Questions]]). Gate `docs/inventory/gates/bf1x-group.md`.
+Commits `git log 24359ada..4f7f6833`.
+
+- One shared dialog: `src/features/registry/components/CatalogImportDialog.tsx` (generic `CatalogImportProps<F>`, on
+  [[ImportModal]]); each tab is a thin config: `MaterialImportDialog.tsx` (BF1 refactored onto it, its 9 tests green),
+  `WorkerImportDialog.tsx` (BF1b `6634fa36`), `VarietyImportDialog.tsx` (BF1c `5e8091ca`), `TaskImportDialog.tsx` (BF1d
+  `cd201df9`). Budget raises in their own commits `e0deb2fe`, `36efc88b`, `18e200f6` (app 730.2, mock 320.5 KB at
+  build time, repo `progress.md`).
+- Who: «İmport» for a catalogue writer of one farm (Sahib, Menecer; 403 `FORBIDDEN_SCOPE` otherwise, BR-99 / BR-101 /
+  BR-103), as BF1; «İxrac» for every reader of the catalogue (Q131 b). Every write is all or nothing (Q160 b); a name the
+  farm already holds (on or off, a base row by its stored name or shown label) is DƏYİŞİKSİZ and never filled.
+- Günəmuzd kateqoriyaları (BR-99 import `POST /v1/imports/worker-categories`, BR-100 export `GET
+  /v1/worker-categories/export`; mock `workerCategories.ts` `planWorkerImport`): template `Kateqoriya adı;Kişi ₼/gün;Qadın
+  ₼/gün` (`sources/import-sablonlar/3-gunemuzd-kateqoriyalari.csv`); empty «Kişi ₼/gün» is XƏTA «Kişi ₼/gün boşdur», the
+  women's rate may be empty (Q641 a); a name of a live İşçilər person is XƏTA (one name space, Q318 a / Q650 a); rates
+  0.01 .. 1 000 000 ₼, «22,5» = 22.5, more decimals round to qəpik like the form (gate G-7). New rows `payType` DAILY.
+- Sortlar (BR-101 `POST /v1/imports/varieties`, BR-102 `GET /v1/varieties/export`; mock `varieties.ts`
+  `planVarietyImport`): template `Sort adı;Məhsul;Yetişmə;Saxlama` (`5-sortlar.csv`); «Məhsul» a live active product of
+  the farm; «Yetişmə» a season label or a month name (İyun, İyul → Yay; Avqust → Yay sonu; Sentyabr .. Noyabr → Payız;
+  the table is the frontend's proposal, Q642 a, awaiting the owner); «Saxlama» «5» / «5 ay» → 5-5, «4-6» → 4-6, else
+  XƏTA (Q643 a); the export writes storage «{min}-{max}» so it reads back.
+- Əməliyyatlar (BR-103 `POST /v1/imports/task-types`, BR-104 `GET /v1/task-types/export`; mock `taskTypes.ts`
+  `planTaskImport`): template `Ad;Vahid;Norma (adambaşı/gün)` (`6-emeliyyat-novleri.csv`); empty «Vahid» = the farm's
+  «cərgə» unit, «müşahidə (kəmiyyətsiz)» = observation task (Q644 a); an unknown unit is XƏTA (Q637 a precedent, so the
+  owner template row «Qış budaması;ağac;40» is XƏTA until «ağac» is a farm unit); the norm is the farm's hand norm
+  (BR-29). The modal title is the prototype `lbl` «İmport — Əməliyyat növləri» (P:9416; gate G-1, `fa6021af`), not the
+  tab label.
+- «Bütün bağlar» export (Q645 a, all four tabs): each orchard's own rows (and norm) with «Bağ» as the last column, as
+  the list shows them; import does not read that column (offered as the last «Sütun N — Bağ», mapped to nothing).
+- Audit lines asked of the backend (gate G-2 .. G-5, `09a0e523`; inventory rows W-24 / W-25, S-23 / S-24, T-23 / T-24,
+  M-21 / M-22, api-need AN-9): import «{label} — CSV/paste: {created} yeni · {skipped} dəyişiksiz» (P:9562; the
+  prototype's five counts are in the element column), export «— → {fileName} ({rowCount} sətir) — {label}» (P:14321);
+  labels «Materiallar», «Günəmuzd kateqoriyaları», «Sortlar», «Əməliyyat növləri» (P:9413-9416). The mock writes none.
+- Open: Q651 (gate round 2 G-11): a «Bütün bağlar» file picked back into one orchard fails on every tab, the second
+  orchard's same names are XƏTA «faylda təkrar ad» and all or nothing writes 0, while the export toast says «import
+  formatı ilə uyğundur». Default a (import recognises «Bağ» and skips other orchards' rows), built c today, to build in
+  FX5. Nits left: G-9 (a switched-off product reads «naməlum məhsul»), G-10 (no upper bound on the norm, as the hand
+  input), G-12 (stale text in W-9 and M-20), G-8 second half.
+- Gate: round 1 (20:15-20:49, 34 min, one worker-medium) fail 1 bug / 4 risk / 5 nit; fixes `fa6021af` (G-1),
+  `a599bf9f` (G-3), `09a0e523` (G-2, G-4, G-5), `39a66bda` (G-6 .. G-8), live check `d9f5b40a`; round 2 (21:03-21:09,
+  6 min, worker-deep) pass, 0 bug / 0 risk / 4 nit (`4f7f6833`).
+- Tests `src/test/bf1bWorkersImport.test.tsx`, `bf1cVarietiesImport.test.tsx`, `bf1dTaskTypesImport.test.tsx` (10 + 10 +
+  10 seen red first); RC4 / RC5 «no import yet» tests updated.
 
 ## Import and export (group IM, 2026-11-17)
 

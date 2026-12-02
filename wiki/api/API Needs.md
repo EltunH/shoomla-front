@@ -50,7 +50,7 @@ Consumers: [[Auth and Shell]] (AN-1, AN-6, AN-25), every module (AN-0, AN-12).
 | AN-5 | Organisation-wide party list: `GET /v1/parties` without `farmId` = every orchard of the user, rows labelled «Name · Orchard», search also on the orchard name | «Bütün bağlar» merged read-only list | G-10 | built on the mock (S3 RP3) | open |
 | AN-7 | `sort` parameter on list endpoints | column sorting across pages (client sort would only sort the loaded page) | G-11 | fixed name order | open |
 | AN-8 | Which columns `q` searches (name, phone, taxId, note, category, address?) | search placeholder promises "this list" | G-12 | mock searches all six | open |
-| AN-9 | Registry CSV export (file response) and import with dry run | import / export toolbar | G-14, G-15 | import mocked as AN-197 / AN-198 (IM1b), export as AN-199 (IM2); Materiallar catalogue import / export mocked (BF1, BR-96, BR-97) | open |
+| AN-9 | Registry CSV export (file response) and import with dry run | import / export toolbar | G-14, G-15 | import mocked as AN-197 / AN-198 (IM1b), export as AN-199 (IM2); Materiallar catalogue import / export mocked (BF1, BR-96, BR-97); Günəmuzd kateqoriyaları (BF1b, BR-99, BR-100), Sortlar (BF1c, BR-101, BR-102), Əməliyyatlar (BF1d, BR-103, BR-104) mocked; one audit line per catalogue import write and export asked of the backend, the mock writes none (gate BF1x) | open |
 | AN-10 | Text limits: name 120, address / taxId / note unlimited (owner 19.10) vs backend 200 for every text | form `maxLength` and backend 422 disagree | G-18, G-19 | frontend uses name 120 | open |
 | AN-11 | Name uniqueness scope and normalisation: owner says unique per orchard across all party types with diacritics folded; backend is per (orchard, type) with only `İIı` folding | duplicate warning must match the backend's answer | G-1, G-2 | mock follows the owner rule | decided (owner rule), backend change needed |
 
@@ -498,3 +498,25 @@ Backend requests filed in `docs/backend/w9/BACKEND_REQUESTS.md` (index rows `:11
 - BR-98 the party-less credit record: its debt, then its party once (Q631 a, Q639 a).
 - The BR-14 contradiction (openapi:31661 AGRONOMIST 403 on `/v1/alerts` against rbac-matrix read) is noted under
   BR-14; the app lets the Aqronom read.
+
+## 2026-12-02 group BF1x: catalogue imports and exports
+
+Repo row `docs/API_NEEDS.md:22` (AN-9, `open`): now also the Günəmuzd kateqoriyaları (BF1b), Sortlar (BF1c) and
+Əməliyyatlar (BF1d) catalogue import / export, all mocked, plus «each catalogue import write and export adds one audit
+line «Reyestr · import / ixrac» with the catalogue's prototype label (P:9562, P:14321), as AN-198 / AN-199 for the
+parties; the mock writes none» (gate BF1x G-2, `09a0e523`). Module page [[Registry]].
+
+| ID | Need | Mocked as |
+|---|---|---|
+| AN-9 | Registry import / export, four catalogues and their audit lines | `POST /v1/imports/{materials, worker-categories, varieties, task-types}`, `GET /v1/{materials/catalog, worker-categories, varieties, task-types}/export`; no audit line in the mock |
+
+Backend requests in `docs/backend/w9/BACKEND_REQUESTS.md` (sections `:965-1110`, index rows from `:1221`):
+
+- BR-96 / BR-97 (materials) now carry the audit sentences; BR-97 «Bütün bağlar» changed to each farm's own rows with a
+  last «Bağ» column (Q645 a; was «a name once», `a599bf9f`).
+- BR-99 `POST /v1/imports/worker-categories` (Q641 a, Q650 a); BR-100 `GET /v1/worker-categories/export`.
+- BR-101 `POST /v1/imports/varieties` (Q642 a month table is the frontend's proposal, Q643 a); BR-102 `GET
+  /v1/varieties/export`.
+- BR-103 `POST /v1/imports/task-types` (Q644 a; norm = the farm's hand norm, BR-29); BR-104 `GET /v1/task-types/export`.
+- Each import: audit «{label} — CSV/paste: {created} yeni · {skipped} dəyişiksiz»; each export: «— → {fileName}
+  ({rowCount} sətir) — {label}»; labels «Materiallar», «Günəmuzd kateqoriyaları», «Sortlar», «Əməliyyat növləri».

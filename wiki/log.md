@@ -1808,3 +1808,22 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - BR-90 .. BR-98, AN-326 .. AN-330; open owner questions Q632 .. Q648 (defaults built), Q641 .. Q645 (BF1x).
 - Pages: new [[Alerts]]; [[Registry]], [[Finance]], [[Materials and Stock]], [[Module Status]], [[API Needs]],
   [[Open Questions]], [[index]] «Resume here». Next: BF1x (bf1b worker categories, bf1c varieties, bf1d task types).
+
+## [2026-12-02] ingest | group BF1x (catalogue imports) gate passed
+- Built (group run order, `git log 24359ada..4f7f6833`): BF1b Günəmuzd kateqoriyaları `6634fa36` (BR-99 / BR-100,
+  Q641 a, Q650 a), BF1c Sortlar `5e8091ca` (BR-101 / BR-102, Q642 a, Q643 a), BF1d Əməliyyatlar `cd201df9` (BR-103 /
+  BR-104, Q644 a); all three plus BF1 materials are thin configs on the shared
+  `src/features/registry/components/CatalogImportDialog.tsx`; budget raises in their own commits `e0deb2fe`,
+  `36efc88b`, `18e200f6`. Tests 10 + 10 + 10 seen red first.
+- Gate `docs/inventory/gates/bf1x-group.md`: round 1 (20:15-20:49, 34 min, worker-medium) fail 1 bug / 4 risk / 5 nit:
+  G-1 task types modal title (now «İmport — Əməliyyat növləri», P:9416, `fa6021af`), G-3 materials «Bütün bağlar»
+  export moved to Q645 a (one row per orchard, «Bağ» last, `a599bf9f`), G-2 / G-4 / G-5 import and export audit lines
+  asked of the backend (BR-96 .. BR-104, AN-9, inventory rows W-24 / W-25, S-23 / S-24, T-23 / T-24, M-21 / M-22,
+  `09a0e523`), G-6 .. G-8 inventory refs (`39a66bda`); live check `d9f5b40a`; fixes 15 files / 230 tests green (repo
+  `progress.md`). Round 2 (21:03-21:09, 6 min, worker-deep) pass, 0 bug / 0 risk / 4 nit (`4f7f6833`); nit G-11 (a
+  «Bütün bağlar» file does not import back into one orchard) became owner Q651, default a, to build in FX5.
+- Push: `24359ada..4f7f6833` (pre-push full suite 270 files / 4379 tests, e2e 42 / 42).
+- Owner questions Q641 .. Q645, Q650 built on default a; Q651 open (built c). Nits left: G-9, G-10, G-12, G-8 second
+  half.
+- Pages: [[Registry]], [[Module Status]], [[API Needs]], [[Open Questions]], [[index]] «Resume here». Next: group FX5
+  (repo `task_plan.md` «Phase FX5»: inventories being drafted, then build).

@@ -10,7 +10,18 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-12-02): group BF closed — gate `docs/inventory/gates/bf-group.md` round 1 `c2e87905` fail (4 bug / 6
+**Latest (2026-12-02): group BF1x closed and pushed — gate `docs/inventory/gates/bf1x-group.md` round 1 (34 min) fail
+1 bug / 4 risk / 5 nit, fixes `fa6021af` `a599bf9f` `09a0e523` `39a66bda` `d9f5b40a`, round 2 (6 min) pass, 4 nits
+(`4f7f6833`); pushed `24359ada..4f7f6833` (pre-push 270 files / 4379 tests, e2e 42 / 42).**
+Day-labour categories, varieties and task types «İmport» / «İxrac» on the shared `CatalogImportDialog.tsx` in
+[[Registry]] (BF1b `6634fa36`, BF1c `5e8091ca`, BF1d `cd201df9`); «Bütün bağlar» export one row per orchard with «Bağ»
+last on all four catalogue tabs (Q645 a); audit lines asked of the backend (BR-96 .. BR-104, AN-9). Owner questions
+Q641 .. Q645, Q650 built a; Q651 open (default a, built c) in [[Open Questions]].
+NEXT: group FX5 per repo `task_plan.md` «Phase FX5» (FX5a 422 water-facts / 429 mail-limit, FX5b import caps, FX5c
+geometry / loss `clientUuid` / pending-salary delete, FX5d owner defaults Q385 a, Q646 a, Q651 a): inventories being
+drafted, one question file `docs/questions/fx5.md`, then build, one group gate, push, wiki ingest.
+
+**Earlier (2026-12-02): group BF closed — gate `docs/inventory/gates/bf-group.md` round 1 `c2e87905` fail (4 bug / 6
 risk), round 2 0 bug / 2 risk (G-22, G-23 fixed `10242f6d`), closeout `c94b79fe` `Result: closed`; pushed
 `f10b4934..c94b79fe` (pre-push full suite 267 files / 4348 tests, e2e 42 / 42; the first push attempt hit the known
 load flake `contractBW8j6` J6-5, green alone).**
