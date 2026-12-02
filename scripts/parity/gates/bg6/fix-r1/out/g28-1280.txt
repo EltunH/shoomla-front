@@ -1,0 +1,8 @@
+(lock wait 0 s)
+-- sale void
+sale, no details: callout / button / toasts: ["Bu gəlirin pulu artıq xərclənib: Quba Bağı kassasında ləğv üçün pul çatmır — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin. | 812x52",{"disabled":true,"busy":null,"spin":false,"text":"Ləğv et"},[]]
+sale, balance 10000: callout / button / toasts: ["Bu gəlirin pulu artıq xərclənib: Quba Bağı kassasında qalıq 100 ₼, gəlir isə 180 ₼ — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin. | 812x52",{"disabled":true,"busy":null,"spin":false,"text":"Ləğv et"},[]]
+-- kassa operation void
+KS, no details: callout / button / toasts: ["Bu əməliyyatın pulu artıq xərclənib: Quba Bağı kassasında ləğv üçün pul çatmır — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin. | 812x52",{"disabled":true,"busy":null,"spin":false,"text":"Ləğv et"},[]]
+KS, balance 2500: callout / button / toasts: ["Bu əməliyyatın pulu artıq xərclənib: Quba Bağı kassasında qalıq 25 ₼, əməliyyat isə 200 ₼ — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin. | 812x52",{"disabled":true,"busy":null,"spin":false,"text":"Ləğv et"},[]]
+overflow: 0

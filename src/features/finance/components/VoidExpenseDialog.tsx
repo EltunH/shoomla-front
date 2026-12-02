@@ -53,7 +53,7 @@ export function VoidExpenseDialog({
   const cancel = useVoidExpenseMutation();
   const [reason, setReason] = useState('');
   const [answered, setAnswered] = useState<Block | null>(null);
-  const [spent, setSpent] = useState<number | null>(null);
+  const [spent, setSpent] = useState<ReturnType<typeof spentKassa>>(null);
   // A debt payments already touched cannot go: the payment would stay with nothing to close (P:16077). A sale can: its
   // FIFO share becomes the customer's advance (F-S3), only a named payment answers 423.
   const block: Block | null =
@@ -88,7 +88,7 @@ export function VoidExpenseDialog({
           }
           const kassa = spentKassa(error);
           if (kassa !== null) {
-            setSpent(kassa.balance);
+            setSpent(kassa);
             return;
           }
           if (isFieldRefusal(error) && error.field === 'reason') {
@@ -187,11 +187,13 @@ export function VoidExpenseDialog({
         )}
         {spent !== null && (
           <Callout tone="danger" className="text-label">
-            {t('finance.voidExpense.spent', {
-              farm: row.farmName,
-              balance: formatMoney(spent),
-              amount: formatMoney(row.amount),
-            })}
+            {spent.balance === null
+              ? t('finance.voidExpense.spentNoFigure', { farm: row.farmName })
+              : t('finance.voidExpense.spent', {
+                  farm: row.farmName,
+                  balance: formatMoney(spent.balance),
+                  amount: formatMoney(row.amount),
+                })}
           </Callout>
         )}
         {block && (

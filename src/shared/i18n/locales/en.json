@@ -4375,6 +4375,8 @@
       "reasonLabel": "Void reason",
       "reason": "Void reason (required) — e.g. wrong amount entered",
       "spent": "This payment's cash is already spent: the {{farm}} cash box holds {{balance}}, the payment is {{amount}} — voiding would take the cash box below zero. Bring money with an inter-farm transfer first, then void.",
+      "spentNoFigure": "This payment's cash is already spent: the {{farm}} cash box cannot cover the void — voiding would take the cash box below zero. Bring money with an inter-farm transfer first, then void.",
+      "spentOpNoFigure": "This operation's cash is already spent: the {{farm}} cash box cannot cover the void — voiding would take the cash box below zero. Bring money with an inter-farm transfer first, then void.",
       "confirm": "Void",
       "done": "{{docNo}} voided",
       "payeeGone": "This payment's party was deleted — the payment cannot be voided.",
@@ -5172,6 +5174,7 @@
       "coveredWarn": "Payments (advance / targeted / general) put {{amount}} on this record — voiding turns that amount into an advance for {{party}} (the money is not lost, it shows as an excess on the balance).",
       "partyFallback": "the party",
       "spent": "This income's cash is already spent: the {{farm}} cash box holds {{balance}}, the income is {{amount}} — voiding would take the cash box below zero. Bring money with an inter-farm transfer first, then void.",
+      "spentNoFigure": "This income's cash is already spent: the {{farm}} cash box cannot cover the void — voiding would take the cash box below zero. Bring money with an inter-farm transfer first, then void.",
       "shipmentClosed": "The shipment is closed — the sale cannot be voided. The owner reopens it on the shipment card first.",
       "taraStale": {
         "title": "The count balance is out of date",

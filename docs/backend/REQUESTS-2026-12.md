@@ -700,6 +700,18 @@ description, quantityMilli, unit?, value?, reason}` (FIFO from the field records
   PARTIAL), `remaining` (what the month still owes, its «Ödə — qalıq»), `note` (the note of a changed amount); on a row:
   `previous[{eventId, docNo, month, remaining}]` (earlier months still open, their «Ödə»). Under «Bütün bağlar» the
   banner asks `farmId=all` (BR-05). The dialog figures are `/finance/salaries/preview` (BR-08).
+- **BR-87 Kassa refusals carry the live balance.** A write that would take the kassa below zero answers 409
+  `OVERDRAFT`; openapi defines no `details` for it. On the void of a paid record (Məsrəf / Gəlir row) and of a kassa
+  row (a receipt, a cash operation, a count) the app reads, when sent, `details {balance}` (qəpik, the kassa now) and
+  `details.farmId` (a transfer's other side) and names them: «… {farm} kassasında qalıq {balance}, … {amount} — ləğv
+  kassanı mənfiyə salar …» (`finance.voidExpense.spent`, `finance.voidPayment.spent` / `spentOp`; gate BG6 G-28,
+  J4-19; the tara deposit of BR-50 the same). Without the figure it shows the same refusal without the balance. Done
+  when: voiding a paid 300 ₼ sale on a kassa of 100 ₼ → 409 `OVERDRAFT` with `details.balance: 10000`.
+- **BR-88 Finance reasons and notes longer than 200.** The forms stop at 200 letters (owner Q572 a, as the backend:
+  `VoidFinanceRequestDTO` / `VoidPurchaseRequestDTO` / cancel `reason`, `CreatePaymentRequestDTO.note`,
+  `CreateSaleRequestDTO.note`, `lateReason`, `dueLateReason`, `phiReason` maxLength 200), while the Handoff rule R-64
+  says note and reason texts are unlimited and the server must not cut them. Please lift the 200 limit on those fields
+  or confirm 200 as the rule (then R-64 is changed); the app follows the answer (Q509 / BR-80 precedent).
 
 ## Reply table
 
@@ -787,4 +799,6 @@ description, quantityMilli, unit?, value?, reason}` (FIFO from the field records
 | BR-82                                               | P3       |                                                                    |
 | BR-85                                               | P2       |                                                                    |
 | BR-86                                               | P3       |                                                                    |
+| BR-87                                               | P3       |                                                                    |
+| BR-88                                               | P3       |                                                                    |
 | BR-01, BR-03, BR-31, BR-46c, BR-69, NEW-1 (confirm) | done     |                                                                    |

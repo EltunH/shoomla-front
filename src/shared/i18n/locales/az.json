@@ -4375,6 +4375,8 @@
       "reasonLabel": "Ləğv səbəbi",
       "reason": "Ləğv səbəbi (məcburi) — məs. səhv məbləğ yazıldı",
       "spent": "Bu ödənişin pulu artıq xərclənib: {{farm}} kassasında qalıq {{balance}}, ödəniş isə {{amount}} — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin.",
+      "spentNoFigure": "Bu ödənişin pulu artıq xərclənib: {{farm}} kassasında ləğv üçün pul çatmır — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin.",
+      "spentOpNoFigure": "Bu əməliyyatın pulu artıq xərclənib: {{farm}} kassasında ləğv üçün pul çatmır — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin.",
       "confirm": "Ləğv et",
       "done": "{{docNo}} ləğv olundu",
       "payeeGone": "Bu ödənişin tərəfi silinib — ödəniş ləğv edilə bilməz.",
@@ -5172,6 +5174,7 @@
       "coveredWarn": "Bu qeydə ödənişlərdən (beh / hədəfli / ümumi) {{amount}} pay düşüb — ləğv etsən həmin məbləğ {{party}} üçün avansa çevriləcək (pul itmir, balansda artıq kimi görünəcək).",
       "partyFallback": "tərəf",
       "spent": "Bu gəlirin pulu artıq xərclənib: {{farm}} kassasında qalıq {{balance}}, gəlir isə {{amount}} — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin.",
+      "spentNoFigure": "Bu gəlirin pulu artıq xərclənib: {{farm}} kassasında ləğv üçün pul çatmır — ləğv kassanı mənfiyə salar. Əvvəl bağlararası köçürmə ilə pul gətirin, sonra ləğv edin.",
       "shipmentClosed": "Göndərmə bağlıdır — satış ləğv olunmur. Əvvəl Sahib göndərmə kartında onu yenidən açmalıdır.",
       "taraStale": {
         "title": "Say balansı köhnə qaldı",

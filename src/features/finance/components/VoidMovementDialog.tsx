@@ -53,7 +53,7 @@ export function VoidMovementDialog({
   const cancel =
     target === 'payment' ? cancelPayment : target === 'count' ? voidCount : cancelOperation;
   const [reason, setReason] = useState('');
-  const [spent, setSpent] = useState<{ balance: number; farmId: string | null } | null>(null);
+  const [spent, setSpent] = useState<ReturnType<typeof spentKassa>>(null);
   // A transfer void needs both farms in the user's scope (S9:45, P:16087): a hard block like the prototype.
   const [isOutOfScope, setIsOutOfScope] = useState(false);
   const isIn = row.direction === 'IN';
@@ -180,11 +180,18 @@ export function VoidMovementDialog({
         )}
         {spent !== null && (
           <Callout tone="danger" className="text-label">
-            {t(isOperation ? 'finance.voidPayment.spentOp' : 'finance.voidPayment.spent', {
-              farm: farms.find((farm) => farm.id === spent.farmId)?.name ?? farmName,
-              balance: formatMoney(spent.balance),
-              amount: formatMoney(amount),
-            })}
+            {spent.balance === null
+              ? t(
+                  isOperation
+                    ? 'finance.voidPayment.spentOpNoFigure'
+                    : 'finance.voidPayment.spentNoFigure',
+                  { farm: farms.find((farm) => farm.id === spent.farmId)?.name ?? farmName },
+                )
+              : t(isOperation ? 'finance.voidPayment.spentOp' : 'finance.voidPayment.spent', {
+                  farm: farms.find((farm) => farm.id === spent.farmId)?.name ?? farmName,
+                  balance: formatMoney(spent.balance),
+                  amount: formatMoney(amount),
+                })}
           </Callout>
         )}
       </div>

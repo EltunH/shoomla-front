@@ -79,14 +79,19 @@ export const EMPTY_FILTERS: ExpenseFilters = {
   to: '',
 };
 
-/** The 409 of a void whose cash is spent (P:16078), with the live kassa from its `details`. */
-export function spentKassa(error: unknown): { balance: number; farmId: string | null } | null {
+/**
+ * The 409 of a void whose cash is spent (P:16078), with the live kassa from its `details`; `balance` null when the
+ * answer has no figure (openapi defines no `details`, BR-87; BG6 G-28).
+ */
+export function spentKassa(
+  error: unknown,
+): { balance: number | null; farmId: string | null } | null {
   if (!isApiError(error) || error.code !== 'OVERDRAFT') return null;
-  const { details } = error;
-  if (typeof details !== 'object' || details === null || !('balance' in details)) return null;
-  if (typeof details.balance !== 'number') return null;
+  const details: object = typeof error.details === 'object' && error.details ? error.details : {};
+  const balance =
+    'balance' in details && typeof details.balance === 'number' ? details.balance : null;
   const farmId = 'farmId' in details && typeof details.farmId === 'string' ? details.farmId : null;
-  return { balance: details.balance, farmId };
+  return { balance, farmId };
 }
 
 /** A backend figure, or «—» when the backend does not send it (owner Q455 note). */

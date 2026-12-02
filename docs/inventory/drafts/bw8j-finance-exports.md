@@ -1167,3 +1167,12 @@ Live (`scripts/parity/gates/bg6/fix-r1/g24-limits.mjs`, 422 injected through the
 MS-001 void 201 «Ən çox 200 simvol yazın» 12px #dc2626 (as the kassa void), button disabled; 200 enabled; 422 the text,
 dialog open, no toast, one `POST …/ev-ms-001/cancel`; AgroKimya payment note and the Fuji sale note 201 the field error
 12px #b91c1c (the form's field error), save disabled; 200 enabled; 422 the field error, dialog open, no toast; overflow 0. Outputs `scripts/parity/gates/bg6/fix-r1/out/g24-*.txt`.
+
+| row     | input / action                                                                                             | expected result                                                                                                                                                                                                                                                                         | source                                               | test                               |
+| ------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ---------------------------------- |
+| J-BG6-4 | void of a paid sale / a KS operation / a receipt answered 409 `OVERDRAFT` without `details.balance` (G-28) | the red callout without the figure («… {farm} kassasında ləğv üçün pul çatmır — ləğv kassanı mənfiyə salar …», `spentNoFigure` / `spentOpNoFigure`), «Ləğv et» disabled, no toast; with `details.balance` the figure text as before (J4-19). BR-87 asks for `details {balance, farmId}` | J4-19; P:16078; openapi defines no `details` (BR-87) | `bg6FixOverdraftText.test.tsx` (2) |
+
+Live (`fix-r1/g28-overdraft.mjs`, 409 injected through the page's MSW worker) at 1280 and 390: Gəlir GS void and Kassa KS
+void without `details`: the no-figure text, 812×52 at 1280, 302×82 / 302×97 at 390, button disabled, no toast; with
+`balance` 10000 / 2500: «qalıq 100 ₼, gəlir isə 180 ₼» / «qalıq 25 ₼, əməliyyat isə 200 ₼». Overflow 0. Outputs
+`fix-r1/out/g28-*.txt`.
