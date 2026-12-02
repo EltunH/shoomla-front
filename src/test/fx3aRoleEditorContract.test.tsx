@@ -365,6 +365,23 @@ describe('FX3a organisation shape: the role modal (FX3a-5 .. FX3a-15)', () => {
     expect(await screen.findByText(t('common.errors.generic'))).toBeTruthy();
     expect(pressed(dialog, 'Texnika')).toEqual(['Görmür']);
   });
+
+  // FINAL-2026-12 FF-a-3 (docs/inventory/drafts/ff-frontend-fixes.md FF-a3): a per-farm write needs that farm only, so
+  // its 403 (a farm out of scope, the OWNER row) is the common «no access» text, not «needs every farm».
+  test('FF-a-3: a 403 on a per-farm write shows the common text, not «needs every farm»', async () => {
+    server.use(
+      http.put(`${v1}/roles/:role/modules/:module`, () =>
+        HttpResponse.json(
+          { error: { code: 'FORBIDDEN_SCOPE', message: 'Farm out of scope' } },
+          { status: 403 },
+        ),
+      ),
+    );
+    const { dialog, user } = await openRole('Operator');
+    await user.click(option(dialog, 'Texnika', 'Tam'));
+    expect(await screen.findByText(t('common.errors.forbidden'))).toBeTruthy();
+    expect(screen.queryByText(ALL_FARMS_ONLY)).toBeNull();
+  });
 });
 
 describe('FX3a created roles (FX3a-16 .. FX3a-22)', () => {

@@ -263,13 +263,14 @@ const MODULE_OF_SUBJECT = new Map<string, ModuleId>(
 );
 
 /**
- * The text of a role write's refusal (FX3a, role.service.ts:298-358): 403 = a Sahib without every farm (C10); 422
+ * The text of a role write's refusal (FX3a, role.service.ts:298-358): 403 on an organisation write = a Sahib without
+ * every farm (C10); a per-farm write (`perFarm`) needs that farm only, so its 403 is the common text (FF-a-3); 422
  * `4.3-grant` a level the cell does not allow; `4.3-money` / `4.3-parent` name the module the cell needs
  * (`details.needs`); `3.2.5-role-limit` the 20 roles. Anything else the common text.
  */
-export function roleErrorText(error: unknown, t: TFunction) {
+export function roleErrorText(error: unknown, t: TFunction, perFarm = false) {
   if (isApiError(error)) {
-    if (error.code === 'FORBIDDEN_SCOPE') return t('registry.roles.errors.allFarms');
+    if (error.code === 'FORBIDDEN_SCOPE' && !perFarm) return t('registry.roles.errors.allFarms');
     if (error.rule === '4.3-grant') return t('registry.roles.errors.grant');
     if (error.rule === '3.2.5-role-limit') return t('registry.roles.errors.limit');
     if (error.rule === '4.3-money' || error.rule === '4.3-parent') {

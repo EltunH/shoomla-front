@@ -75,7 +75,7 @@ export function RolePermissionsDialog({
     inFlight.run(() =>
       roleWrite.mutateAsync(write, {
         onSuccess: () => toast.success(t('registry.roles.saved')),
-        onError: (error) => toast.error(roleErrorText(error, t)),
+        onError: (error) => toast.error(roleErrorText(error, t, row.mode === 'farm')),
       }),
     );
   };
