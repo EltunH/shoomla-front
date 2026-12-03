@@ -22,6 +22,52 @@ const WINDOWS = [0, 1, 7, 30];
 const DEFAULT_WINDOW = 7;
 
 export const dashboardHandlers = [
+  // openapi `GET /v1/dashboard/monthly-chart` (DTO `dashboard-chart-response.dto.ts`, service :109-125): the year's
+  // twelve months, each the confirmed INCOME / EXPENSE records dated in it (the same simple sums as the summary's
+  // income and expense in `./finance.ts`), with the running totals from January; every figure null after the current
+  // month; no farm in scope: `year` null and no months.
+  http.get(`${v1}/dashboard/monthly-chart`, async ({ request }) => {
+    const denied = await guard(request, READERS);
+    if (denied) return denied;
+    const scoped = heldFarmsOf(request);
+    if (!scoped) return apiError(403, 'FORBIDDEN_SCOPE', 'Farm outside the user scope');
+    if (scoped.length === 0) return ok({ year: null, months: [] });
+    const farmIds = scoped.map((farm) => farm.id);
+    const today = todayIso();
+    const year = today.slice(0, 4);
+    const currentMonth = Number(today.slice(5, 7));
+    const sumOf = (kind: 'INCOME' | 'EXPENSE', month: string) =>
+      db.financeEvents
+        .filter(
+          (item) =>
+            item.kind === kind &&
+            item.status !== 'VOID' &&
+            farmIds.includes(item.farmId) &&
+            item.businessDate.startsWith(month),
+        )
+        .reduce((sum, item) => sum + item.amount, 0);
+    let cumulativeIncome = 0;
+    let cumulativeExpense = 0;
+    const months = Array.from({ length: 12 }, (_, index) => {
+      const month = `${year}-${String(index + 1).padStart(2, '0')}`;
+      if (index + 1 > currentMonth) {
+        return {
+          month,
+          income: null,
+          expense: null,
+          cumulativeIncome: null,
+          cumulativeExpense: null,
+        };
+      }
+      const income = sumOf('INCOME', month);
+      const expense = sumOf('EXPENSE', month);
+      cumulativeIncome += income;
+      cumulativeExpense += expense;
+      return { month, income, expense, cumulativeIncome, cumulativeExpense };
+    });
+    return ok({ year: Number(year), months });
+  }),
+
   // openapi `GET /v1/dashboard/signals` (DTO `dashboard-signals-response.dto.ts`, service :140-165): the alerts' own
   // debt_overdue_in / norma_below / machine_service_due rows counted, the employees' salaries owed + the open wages,
   // and the month's tabel (every dashboard reader reads the tabel in the default roles: `attendanceMonth` always).

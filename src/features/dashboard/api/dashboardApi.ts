@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { apiRequest, farmScopeQuery, signalOption, type ApiQuery } from '@/shared/api';
 import {
   balanceInterFarmSchema,
+  dashboardChartSchema,
   dashboardSignalsSchema,
   dashboardSummarySchema,
   payrollTodayFlagsSchema,
@@ -15,7 +16,21 @@ export const dashboardKeys = {
     [...dashboardKeys.all, 'signals', farmId, belowNormDays] as const,
   payrollToday: (farmId: string | null) => [...dashboardKeys.all, 'payrollToday', farmId] as const,
   interFarm: (farmId: string | null) => [...dashboardKeys.all, 'interFarm', farmId] as const,
+  chart: (farmId: string | null) => [...dashboardKeys.all, 'chart', farmId] as const,
 };
+
+/** `GET /v1/dashboard/monthly-chart` for the «Gəlir və xərc» card (DS4); read again on each visit, as the summary. */
+export function useDashboardChartQuery(farmId: string | null) {
+  return useQuery({
+    queryKey: dashboardKeys.chart(farmId),
+    queryFn: ({ signal }) =>
+      apiRequest('/dashboard/monthly-chart', dashboardChartSchema, {
+        query: farmScopeQuery(farmId) satisfies ApiQuery<'/v1/dashboard/monthly-chart', 'get'>,
+        ...signalOption(signal),
+      }),
+    staleTime: 0,
+  });
+}
 
 /**
  * The inter-farm debts for the «bağlararası» lines (owner Q665 c) from the pending `GET /v1/balances/summary` (BR-62).

@@ -8,6 +8,7 @@ import { farmScopeQuery } from '@/shared/api';
 import { Button, PageHeader } from '@/shared/ui';
 import { DebtsYearRow } from './DebtsYearRow';
 import { HeroCards } from './HeroCards';
+import { IncomeExpenseChart } from './IncomeExpenseChart';
 import { SignalStrip } from './SignalStrip';
 
 /**
@@ -37,8 +38,12 @@ export function DashboardView() {
       <HeroCards farmId={farmId} />
       <SignalStrip farmId={farmId} />
       <DebtsYearRow farmId={farmId} />
-      {/* DS4: «Gəlir və xərc» chart (map §6). */}
-      {/* DS5: «Bu mövsüm yığım» and «Son əməliyyatlar» (map §7, §8). */}
+      {/* `R.dashRow` (P:8557): margin-top 18, `1.55fr 1fr` gap 18, phone one column. */}
+      <div className="mt-[18px] grid grid-cols-1 gap-[18px] md:grid-cols-[1.55fr_1fr]">
+        <IncomeExpenseChart farmId={farmId} />
+        {/* DS5: «Bu mövsüm yığım» (map §7). */}
+      </div>
+      {/* DS5: «Son əməliyyatlar» (map §8). */}
       {isExportOpen && (
         <ExportDrawer
           // No type asked: the drawer starts at `fin` (P:14232-14233).

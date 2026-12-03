@@ -32,6 +32,33 @@ export const dashboardSummarySchema = z.object({
 
 export type DashboardSummary = z.infer<typeof dashboardSummarySchema>;
 
+/** A month figure of the chart: qəpik, null after the current month («no value, not 0», DTO :3). */
+const monthMoney = money.nullable();
+
+/**
+ * `GET /v1/dashboard/monthly-chart?farmId=<uuid>|all` (openapi:32073, DTO `dashboard-chart-response.dto.ts`): the
+ * «Gəlir və xərc · {il}» card (DS4), January .. December of `year`; `year` null and `months` [] with no farm.
+ * `netToDate` and `crossMonth` are not backend fields yet (AN-340, AN-341, BR-113): the net shows «—» and the cross
+ * mark stays off until the backend sends them.
+ */
+export const dashboardChartSchema = z.object({
+  year: z.number().int().nullable(),
+  months: z.array(
+    z.object({
+      month: z.string(),
+      income: monthMoney,
+      expense: monthMoney,
+      cumulativeIncome: monthMoney,
+      cumulativeExpense: monthMoney,
+    }),
+  ),
+  netToDate: money.optional(),
+  /** 'YYYY-MM': the first month whose cumulative income reaches the expense after a month below it, January excluded. */
+  crossMonth: z.string().nullable().optional(),
+}) satisfies z.ZodType<ApiSchemas['DashboardChartResponseDTO']>;
+
+export type DashboardChart = z.infer<typeof dashboardChartSchema>;
+
 /**
  * The «bağlararası» lines of the debt cards (DS3, owner Q665 c): the inter-farm figures of the pending
  * `GET /v1/balances/summary` (BR-62, AN-104; the Kassa cards' read, `features/finance/schemas.ts`), nothing else of it.

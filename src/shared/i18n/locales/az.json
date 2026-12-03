@@ -243,6 +243,30 @@
       "loss": "Ziyan",
       "lossYear": "Ziyan — {{year}}",
       "lossSub": "mənfəətə/mayaya girmir"
+    },
+    "chart": {
+      "title": "Gəlir və xərc · {{year}}",
+      "sub": "təsdiqlənmiş · ilin əvvəlindən cəm · ₼",
+      "net": "İlin xalisi:",
+      "income": "Gəlir",
+      "expense": "Xərc",
+      "monthly": "aylıq",
+      "cross": "{{month}}: gəlir xərci keçdi",
+      "tip": "{{month}}: xərc {{expense}} · gəlir {{income}}",
+      "months": {
+        "01": "Yan",
+        "02": "Fev",
+        "03": "Mar",
+        "04": "Apr",
+        "05": "May",
+        "06": "İyn",
+        "07": "İyl",
+        "08": "Avq",
+        "09": "Sen",
+        "10": "Okt",
+        "11": "Noy",
+        "12": "Dek"
+      }
     }
   },
   "registry": {

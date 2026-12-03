@@ -243,6 +243,30 @@
       "loss": "Losses",
       "lossYear": "Losses — {{year}}",
       "lossSub": "not in profit / cost price"
+    },
+    "chart": {
+      "title": "Income and expense · {{year}}",
+      "sub": "confirmed · year to date · ₼",
+      "net": "Net for the year:",
+      "income": "Income",
+      "expense": "Expense",
+      "monthly": "monthly",
+      "cross": "{{month}}: income passed expense",
+      "tip": "{{month}}: expense {{expense}} · income {{income}}",
+      "months": {
+        "01": "Jan",
+        "02": "Feb",
+        "03": "Mar",
+        "04": "Apr",
+        "05": "May",
+        "06": "Jun",
+        "07": "Jul",
+        "08": "Aug",
+        "09": "Sep",
+        "10": "Oct",
+        "11": "Nov",
+        "12": "Dec"
+      }
     }
   },
   "registry": {
