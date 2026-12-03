@@ -15,7 +15,7 @@ Mənbələrin cavab verdiyi və sual olmayanlar (qərar kimi tətbiq olunur): ba
 xalisi Mənfəət kartından fərqlənir, −8 562,50 / −8 469,50, P:8223, P:8227: il süzgəci yoxdur; bizdə hər ikisi backend
 rəqəmidir); «Bütün bağlar» yalnız baxış (OQ-2 c); pul gizlətmə Q611-dən asılıdır (cavabsız, FF-X-5).
 
-Cəmi: 10 sual (Q659 .. Q668).
+Cəmi: 15 sual (Q659 .. Q673; Q669 .. Q673 build zamanı çıxıb, default ilə qurulub).
 
 ---
 
@@ -160,5 +160,78 @@ Mənbə: `ds5-harvest-recent.md` DS5-31
 - Tövsiyəm: a [Ehtimal].
 - Default: a
 - Built: a, DS5 2026-12-03 (`33f884cb`): 403 gəlsə «Son əməliyyatlar» kartı görünmür, xəta yoxdur.
+
+Cavab:
+
+### Q669 - Ödəniş günü kartı (S0) backend adları verməyənə qədər
+
+Mənbə: `ds2-signals.md` DS2-5 (build zamanı çıxdı)
+
+- Kontekst: prototip ödəniş günü «BU GÜN işçi ödəniş günüdür» kartında bu günün cəmini, qrup sayını və adları yazır
+  (P:14372). Backend `payroll-today` yalnız qrup üzrə `today` / `open` bayrağı verir: cəm və ad yoxdur (AN-335, BR-108).
+- a) kart ödəniş günü görünür, məbləğ və say «—», adsız.
+- b) BR gələnə qədər kart heç görünmür.
+- Tövsiyəm: a (ödəniş günü siqnalı itmir) [Ehtimal].
+- Default: a
+- Built: a, DS2 (`213cdda3`)
+
+Cavab:
+
+### Q670 - `payroll-today` oxunmayanda siqnal zolağı
+
+Mənbə: `ds2-signals.md` (build zamanı çıxdı)
+
+- Kontekst: zolaq iki sorğu oxuyur (`/dashboard/signals`, `/finance/payroll-today`). İkincisi uğursuz olanda bütün zolaq
+  «Yenidən cəhd et» ilə xəta göstərir; prototipdə xəta halı yoxdur.
+- a) bütün zolaq xəta (indiki).
+- b) yalnız S0 gizlənir, qalan kartlar görünür.
+- Tövsiyəm: a (xəta gizlədilmir) [Ehtimal].
+- Default: a
+- Built: a, DS2 (`213cdda3`)
+
+Cavab:
+
+### Q671 - «Sərmayə (capex)» kartı «İlkin sərmayə» olmadan
+
+Mənbə: `ds3-debts-year-cards.md` DS3-19 (DS3-QB)
+
+- Kontekst: prototip «ilkin {X} + qeydlər {Y}» cəmini göstərir (P:10961-10962, P:10973; canlı Quba «1 370 676 ₼»).
+  Backend dashboard-da yalnız `capexAllYears` (qeydlər) var; ilkin sərmayə ayrı route-dadır və Baxış onu oxuya bilmir
+  (AN-338, BR-111).
+- a) backend-in `capexAllYears`-ı, alt mətn «birdəfəlik investisiya · bütün illər».
+- b) «—».
+- c) kart görünmür.
+- Tövsiyəm: a [Ehtimal].
+- Default: a
+- Built: a, DS3 (`bf8bf454`)
+
+Cavab:
+
+### Q672 - «Ziyan — {il}» kartı backend rəqəmi olmadan
+
+Mənbə: `ds3-debts-year-cards.md` DS3-20 (DS3-QC)
+
+- Kontekst: prototip ilin ziyan dəyərini, qeyd və ağac sayını göstərir (P:10977-10980; canlı Quba «2 567 ₼»). Backend-də
+  il rəqəmi yoxdur (AN-339, BR-112).
+- a) «—», alt mətn «mənfəətə/mayaya girmir».
+- b) «—», alt mətn «bu il qeyd yoxdur».
+- c) kart görünmür.
+- Tövsiyəm: a (b yalan deyə bilər: qeyd ola bilər) [Ehtimal].
+- Default: a
+- Built: a, DS3 (`bf8bf454`)
+
+Cavab:
+
+### Q673 - Çox kiçik məbləğli ildə qrafikin Y oxu
+
+Mənbə: `ds4-income-expense-chart.md` DS4-9 (build zamanı çıxdı)
+
+- Kontekst: Q659 b yalnız tam boş ilə «0» yazır. İlin ən böyük cəmi 0 ilə 1,5 ₼ arasında olanda addım 0,4 ₼ çıxır və
+  ox yenə «0, 0, 1, 1» yazır (eyni yuvarlaqlaşma artefaktı, change file C:160-183).
+- a) belə qalsın.
+- b) kiçik addımda kəsr göstər («0, 0,4, 0,8, 1,2»).
+- Tövsiyəm: b (oxun yalan rəqəmi olmasın) [Ehtimal].
+- Default: a (nadir hal; cavab b olsa ayrıca fix)
+- Built: a, DS4 (`911269b1`)
 
 Cavab:
