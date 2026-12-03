@@ -1,0 +1,22 @@
+R Operator kamran landing: ["Sahə işləri","İşçi + briqadir plan→fakt; tamamlanan iş aqronomik jurnala düşür"]
+R Operator kamran toasts: []
+R Operator kamran nav: ["Sahə işləri","Materiallar & Anbar","Suvarma & Göllər","Çıxış"]
+R Mühasib test landing: ["İdarə paneli","Təşkilat üzrə ümumi göstəricilər"]
+R Mühasib test toasts: []
+R Mühasib test nav: ["İdarə paneli","Bağlar & Torpaq","Maliyyə","Aqronomluq","Texnika","Reyestr","Çıxış"]
+R Mühasib test FAILED: "TimeoutError: locator.click: Timeout 30000ms exceeded."
+R qa-aqronom landing: ["Bağlar & Torpaq","Bağlar, kvartallar və onların sahəsi"]
+R qa-aqronom toasts: ["✓\nBağ əhatəniz «QA-SEZON» ilə məhdudlaşır.\n×"]
+R qa-aqronom nav: ["Bağlar & Torpaq","Sahə işləri","Aqronomluq","Suvarma & Göllər","Xəbərdarlıqlar","Çıxış"]
+R qa-aqronom FAILED: "TimeoutError: locator.click: Timeout 30000ms exceeded."
+R qa-baxis landing: ["İdarə paneli","Təşkilat üzrə ümumi göstəricilər"]
+R qa-baxis toasts: ["✓\nBağ əhatəniz «QA-SEZON» ilə məhdudlaşır.\n×"]
+R qa-baxis nav: ["İdarə paneli","Bağlar & Torpaq","Əkmələr & Mövsümlər","Sahə işləri","Materiallar & Anbar","Maliyyə","Aqronomluq","Suvarma & Göllər","Texnika","Reyestr","Xəbərdarlıqlar","Audit jurnalı","Çıxış"]
+R qa-baxis FAILED: "TimeoutError: locator.click: Timeout 30000ms exceeded."
+R qa-muhasib landing: ["İdarə paneli","Təşkilat üzrə ümumi göstəricilər"]
+R qa-muhasib toasts: ["✓\nBağ əhatəniz «QA-SEZON» ilə məhdudlaşır.\n×"]
+R qa-muhasib nav: ["İdarə paneli","Bağlar & Torpaq","Maliyyə","Aqronomluq","Texnika","Reyestr","Çıxış"]
+R qa-muhasib FAILED: "TimeoutError: locator.click: Timeout 30000ms exceeded."
+R qa-operator landing: ["Sahə işləri","İşçi + briqadir plan→fakt; tamamlanan iş aqronomik jurnala düşür"]
+R qa-operator toasts: ["✓\nBağ əhatəniz «QA-SEZON» ilə məhdudlaşır.\n×"]
+R qa-operator nav: ["Sahə işləri","Materiallar & Anbar","Suvarma & Göllər","Çıxış"]

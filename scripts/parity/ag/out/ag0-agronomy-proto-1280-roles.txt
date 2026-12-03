@@ -1,0 +1,27 @@
+R Operator kamran landing: ["Sahə işləri","İşçi + briqadir plan→fakt; tamamlanan iş aqronomik jurnala düşür"]
+R Operator kamran toasts: []
+R Operator kamran nav: ["Sahə işləri","Materiallar & Anbar","Suvarma & Göllər","Çıxış"]
+R Mühasib test landing: ["İdarə paneli","Təşkilat üzrə ümumi göstəricilər"]
+R Mühasib test toasts: []
+R Mühasib test nav: ["İdarə paneli","Bağlar & Torpaq","Maliyyə","Aqronomluq","Texnika","Reyestr","Çıxış"]
+R Mühasib test view: {"head":["Aqronom tövsiyələri","Açıq: 3 — bağ rəhbəri icra edir: «İş qeydinə çevir» və ya «Görülüb»"],"add":null,"cards":["AQ-003 | ","AQ-004 | ","AQ-005 | ","AQ-006 | ","AQ-001 | ","AQ-002 | "],"feed":["Müşahidə lenti","— skautinq işlərinin son nəticələri","23.09.2026 · Sİ-064 · Alma bağı · 1-ci kvartal","dwadqd","11.08.2026 · Sİ-044 · Şaftalı bağı · 1-ci kvartal","Baxildi xesdelik yoxdur","14.07.2026 · Sİ-037 · Şaftalı bağı · 1-ci kvartal","test ucundur","14.07.2026 · Sİ-036 · Alma bağı · 1-ci kvartal","Parsinka sayildi 125 eded parsinka var","09.07.2026 · Sİ-034 · Alma bağı · 1-ci kvartal","Baxildi her sey qaydasindadir"]}
+R Mühasib test banner: ["Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin.","Aqronom tövsiyələri","Açıq: 3 — bağ rəhbəri icra edir: «İş qeydinə çevir» və ya «Görülüb»"]
+R qa-aqronom landing: ["Bağlar & Torpaq","Bağlar, kvartallar və onların sahəsi"]
+R qa-aqronom toasts: ["✓\nBağ əhatəniz «QA-SEZON» ilə məhdudlaşır.\n×"]
+R qa-aqronom nav: ["Bağlar & Torpaq","Sahə işləri","Aqronomluq","Suvarma & Göllər","Xəbərdarlıqlar","Çıxış"]
+R qa-aqronom view: {"head":["Aqronom tövsiyələri","Açıq: 1 — bağ rəhbəri icra edir: «İş qeydinə çevir» və ya «Görülüb»","1 gecikmiş","+ Tövsiyə yaz"],"add":"119x44|rgb(22, 163, 74)","cards":["AQ-008 | ","AQ-007 | ","AQ-009 | Təsirli oldu, Təkrar lazımdır","AQ-010 | "],"feed":["Müşahidə lenti","— skautinq işlərinin son nəticələri","03.05.2026 · Sİ-081 · Şaftalı bağı · 1-ci kvartal","QA-S Şaftalı: yarpaq qıvrımı 5% ağacda, müalicə tövsiyə olunur"]}
+R qa-aqronom banner: ["Aqronom tövsiyələri","Açıq: 1 — bağ rəhbəri icra edir: «İş qeydinə çevir» və ya «Görülüb»","1 gecikmiş"]
+R qa-aqronom modal farm select: ["select=uf1792578915586 [QA-SEZON]","select= [— kvartal seçin / Albalı bağı · 2-ci kvartal / Albalı bağı · 3-cü kvartal / Albalı bağı · 4-cü kvartal / Albalı bağı · 5-ci kvartal / Alma bağı · 1-ci kvartal / Alma bağı · 2-ci kvartal / Alma bağı · 3-cü kvartal / Alma bağı · 4-cü kvartal / Alma bağı · 5-ci kvartal / Alma bağı · 6-cı kvartal / Alma bağı · 7-ci kvartal / Alma bağı · 8-ci kvartal / Alma bağı · 9-cu kvartal / Alma bağı · 10-cu kvartal / Armud bağı · 1-ci kvartal / Armud bağı · 2-ci kvartal / Armud bağı · 3-cü kvartal / Armud bağı · 4-cü kvartal / Armud bağı · 5-ci kvartal / Armud bağı · 6-cı kvartal / Gilas bağı · 1-ci kvartal / Gilas bağı · 2-ci kvartal / Gilas bağı · 3-cü kvartal / Gilas bağı · 4-cü kvartal / Gilas bağı · 5-ci kvartal / Gilas bağı · 6-cı kvartal / Gilas bağı · 7-ci kvartal / Gilas bağı · 8-ci kvartal / Qoz-fındıq bağı · 1-ci kvartal / Qoz-fındıq bağı · 2-ci kvartal / Qoz-fındıq bağı · 3-cü kvartal / Qoz-fındıq bağı · 4-cü kvartal / Qoz-fındıq bağı · 5-ci kvartal / Şaftalı bağı · 1-ci kvartal / Şaftalı bağı · 2-ci kvartal / Şaftalı bağı · 3-cü kvartal / Şaftalı bağı · 4-cü kvartal / Şaftalı bağı · 5-ci kvartal]"]
+R qa-baxis landing: ["İdarə paneli","Təşkilat üzrə ümumi göstəricilər"]
+R qa-baxis toasts: ["✓\nBağ əhatəniz «QA-SEZON» ilə məhdudlaşır.\n×"]
+R qa-baxis nav: ["İdarə paneli","Bağlar & Torpaq","Əkmələr & Mövsümlər","Sahə işləri","Materiallar & Anbar","Maliyyə","Aqronomluq","Suvarma & Göllər","Texnika","Reyestr","Xəbərdarlıqlar","Audit jurnalı","Çıxış"]
+R qa-baxis view: {"head":["Aqronom tövsiyələri","Açıq: 1 — bağ rəhbəri icra edir: «İş qeydinə çevir» və ya «Görülüb»","1 gecikmiş"],"add":null,"cards":["AQ-008 | ","AQ-007 | ","AQ-009 | ","AQ-010 | "],"feed":["Müşahidə lenti","— skautinq işlərinin son nəticələri","03.05.2026 · Sİ-081 · Şaftalı bağı · 1-ci kvartal","QA-S Şaftalı: yarpaq qıvrımı 5% ağacda, müalicə tövsiyə olunur"]}
+R qa-baxis banner: ["Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin.","Aqronom tövsiyələri","Açıq: 1 — bağ rəhbəri icra edir: «İş qeydinə çevir» və ya «Görülüb»"]
+R qa-muhasib landing: ["İdarə paneli","Təşkilat üzrə ümumi göstəricilər"]
+R qa-muhasib toasts: ["✓\nBağ əhatəniz «QA-SEZON» ilə məhdudlaşır.\n×"]
+R qa-muhasib nav: ["İdarə paneli","Bağlar & Torpaq","Maliyyə","Aqronomluq","Texnika","Reyestr","Çıxış"]
+R qa-muhasib view: {"head":["Aqronom tövsiyələri","Açıq: 1 — bağ rəhbəri icra edir: «İş qeydinə çevir» və ya «Görülüb»","1 gecikmiş"],"add":null,"cards":["AQ-008 | ","AQ-007 | ","AQ-009 | ","AQ-010 | "],"feed":["Müşahidə lenti","— skautinq işlərinin son nəticələri","03.05.2026 · Sİ-081 · Şaftalı bağı · 1-ci kvartal","QA-S Şaftalı: yarpaq qıvrımı 5% ağacda, müalicə tövsiyə olunur"]}
+R qa-muhasib banner: ["Bu modulda rolunuz yalnız baxışdır — yazı düymələri gizlədilib. Dəyişiklik lazımdırsa Sahibə müraciət edin.","Aqronom tövsiyələri","Açıq: 1 — bağ rəhbəri icra edir: «İş qeydinə çevir» və ya «Görülüb»"]
+R qa-operator landing: ["Sahə işləri","İşçi + briqadir plan→fakt; tamamlanan iş aqronomik jurnala düşür"]
+R qa-operator toasts: ["✓\nBağ əhatəniz «QA-SEZON» ilə məhdudlaşır.\n×"]
+R qa-operator nav: ["Sahə işləri","Materiallar & Anbar","Suvarma & Göllər","Çıxış"]
