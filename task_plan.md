@@ -960,6 +960,18 @@ Dashboard and Audit log (need a Phase M map first; the Dashboard also the newest
   (a «Bütün bağlar» catalogue export imports back into one orchard). Status: complete 2026-12-03
 - Inventories, one question file `docs/questions/fx5.md`, build, one group gate, push, wiki ingest. Status: complete 2026-12-03
 
+## Phase BD1 - Backend document 1 (owner 2026-12-03, option C)
+
+Owner: the backend has finished and waits for us, so the backend document goes per finished set of modules, each one
+complete (replaces BX4's «only after everything», 2026-12-01). Document 1 covers every module built today.
+
+- BD1a Merge BR-90 .. BR-117 (`docs/backend/w9/BACKEND_REQUESTS.md`) and AN-326 .. AN-345 into
+  `docs/backend/FINAL-2026-12.md` with exact shapes from the code. Status: pending
+- BD1b Add the real-backend smoke (`scripts/parity/backend/out/smoke.txt`): 13 missing routes, 4 parameter mismatches,
+  the refresh cookie vs body token. Status: pending
+- BD1c One end-to-end read by a fresh agent as a backend developer, fixes, then the file to the owner. Status: pending
+- Document 2 (later): Audit, Aqronomluq, Super Admin when built.
+
 ## Phase DS - Dashboard (İdarə paneli, `/`) (2026-12-03, group run order)
 
 Picked after FX5 (owner 2026-12-03: «Dashboard xəritəsi ilə başla»). No newer owner export than 03.11 exists
