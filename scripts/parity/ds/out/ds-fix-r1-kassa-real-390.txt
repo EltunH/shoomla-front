@@ -1,0 +1,17 @@
+(lock wait 0 s)
+K default S1 value: 40 ₼ · — nəfər/briqada
+K S1 url: /finance?tab=cash&section=payable&type=EMPLOYEE,WORKER
+K S1 list: {"chips":["Hamısı","Təchizatçı","Məbləğ ↓ [on]","Tarix ↓"],"rows":[]}
+K chip İşçi / briqada FAILED: TimeoutError: locator.click: Timeout 30000ms exceeded.
+K chip İşçi FAILED: TimeoutError: locator.click: Timeout 30000ms exceeded.
+K chip Hamısı url: /finance?tab=cash&section=payable
+K chip Hamısı list: {"chips":["Hamısı [on]","Təchizatçı","Məbləğ ↓ [on]","Tarix ↓"],"rows":["DS3 Təchizatçı · Təchizatçı · 800 ₼"]}
+K typed link chips: ["Hamısı","Təchizatçı","Məbləğ ↓ [on]","Tarix ↓"]
+K Alacaq card url: /finance?tab=cash
+K Verəcək card after url: /finance?tab=cash
+K Verəcək card after chips: ["Hamısı [on]","Təchizatçı","Məbləğ ↓ [on]","Tarix ↓"]
+K DS3 Verəcək url: /finance?tab=cash&section=payable
+K DS3 Verəcək chips: ["Hamısı [on]","Təchizatçı","Məbləğ ↓ [on]","Tarix ↓"]
+K overflow: 390/390
+K bad: ["422 POST /v1/auth/refresh","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","404 GET /v1/balances/wages/categories?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","404 GET /v1/balances/wages/categories?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","404 GET /v1/balances/wages/categories?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20","422 GET /v1/balances/summary?farmId=014d4396-037e-499c-b91e-5e6270d42d20"]
+K console errors: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 404 (Not Found)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)","Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]

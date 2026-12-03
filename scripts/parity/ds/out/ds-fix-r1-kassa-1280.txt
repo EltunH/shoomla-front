@@ -1,0 +1,39 @@
+(lock wait 0 s)
+K default S1 value: 2 235 ₼ · — nəfər/briqada
+K S1 url: /finance?tab=cash&section=payable&type=EMPLOYEE,WORKER
+K S1 list: {"chips":["Hamısı","Təchizatçı","İşçi [on]","İşçi / briqada [on]","Məbləğ ↓ [on]","Tarix ↓"],"rows":["Kamran Əliyev · İşçi · 1 600 ₼","Həmyəlidən gələnlər · İşçi / briqada · 465 ₼","Qonaqkənddən · İşçi / briqada · 100 ₼","Alətli işçi · İşçi / briqada · 70 ₼"]}
+K reload url: /finance?tab=cash&section=payable&type=EMPLOYEE,WORKER
+K reload list chips: ["Hamısı","Təchizatçı","İşçi [on]","İşçi / briqada [on]","Məbləğ ↓ [on]","Tarix ↓"]
+K chip İşçi / briqada url: /finance?tab=cash&section=payable
+K chip İşçi / briqada list: {"chips":["Hamısı","Təchizatçı","İşçi","İşçi / briqada [on]","Məbləğ ↓ [on]","Tarix ↓"],"rows":["Həmyəlidən gələnlər · İşçi / briqada · 465 ₼","Qonaqkənddən · İşçi / briqada · 100 ₼","Alətli işçi · İşçi / briqada · 70 ₼"]}
+K chip İşçi url: /finance?tab=cash&section=payable
+K chip İşçi list: {"chips":["Hamısı","Təchizatçı","İşçi [on]","İşçi / briqada","Məbləğ ↓ [on]","Tarix ↓"],"rows":["Kamran Əliyev · İşçi · 1 600 ₼"]}
+K chip Hamısı url: /finance?tab=cash&section=payable
+K chip Hamısı list: {"chips":["Hamısı [on]","Təchizatçı","İşçi","İşçi / briqada","Məbləğ ↓ [on]","Tarix ↓"],"rows":["AgroKimya MMC · Təchizatçı · 6 390 ₼","Kamran Əliyev · İşçi · 1 600 ₼","Box Pak MMC · Təchizatçı · 1 200 ₼","Yara Azerbaijan · Təchizatçı · 600 ₼","Həmyəlidən gələnlər · İşçi / briqada · 465 ₼","Qonaqkənddən · İşçi / briqada · 100 ₼","Alətli işçi · İşçi / briqada · 70 ₼"]}
+K Alacaq card url: /finance?tab=cash
+K Verəcək card after url: /finance?tab=cash
+K Verəcək card after chips: ["Hamısı [on]","Təchizatçı","İşçi","İşçi / briqada","Məbləğ ↓ [on]","Tarix ↓"]
+K DS3 Verəcək url: /finance?tab=cash&section=payable
+K DS3 Verəcək chips: ["Hamısı [on]","Təchizatçı","İşçi","İşçi / briqada","Məbləğ ↓ [on]","Tarix ↓"]
+K overflow: 1280/1280
+K bad: ["401 POST /v1/auth/refresh"]
+K console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+K Bütün bağlar S1 value: 2 295 ₼ · — nəfər/briqada
+K S1 url: /finance?tab=cash&section=payable&type=EMPLOYEE,WORKER
+K S1 list: {"chips":["Hamısı","Təchizatçı","İşçi [on]","İşçi / briqada [on]","Məbləğ ↓ [on]","Tarix ↓"],"rows":["Kamran Əliyev · İşçi · 1 600 ₼","Həmyəlidən gələnlər · İşçi / briqada · 465 ₼","Qonaqkənddən · İşçi / briqada · 100 ₼","Alətli işçi · İşçi / briqada · 70 ₼","Göylərdən · İşçi / briqada · 60 ₼"]}
+K reload url: /finance?tab=cash&section=payable&type=EMPLOYEE,WORKER
+K reload list chips: ["Hamısı","Təchizatçı","İşçi [on]","İşçi / briqada [on]","Məbləğ ↓ [on]","Tarix ↓"]
+K chip İşçi / briqada url: /finance?tab=cash&section=payable
+K chip İşçi / briqada list: {"chips":["Hamısı","Təchizatçı","İşçi","İşçi / briqada [on]","Məbləğ ↓ [on]","Tarix ↓"],"rows":["Həmyəlidən gələnlər · İşçi / briqada · 465 ₼","Qonaqkənddən · İşçi / briqada · 100 ₼","Alətli işçi · İşçi / briqada · 70 ₼","Göylərdən · İşçi / briqada · 60 ₼"]}
+K chip İşçi url: /finance?tab=cash&section=payable
+K chip İşçi list: {"chips":["Hamısı","Təchizatçı","İşçi [on]","İşçi / briqada","Məbləğ ↓ [on]","Tarix ↓"],"rows":["Kamran Əliyev · İşçi · 1 600 ₼"]}
+K chip Hamısı url: /finance?tab=cash&section=payable
+K chip Hamısı list: {"chips":["Hamısı [on]","Təchizatçı","İşçi","İşçi / briqada","Məbləğ ↓ [on]","Tarix ↓"],"rows":["AgroKimya MMC · Təchizatçı · 6 390 ₼","Kamran Əliyev · İşçi · 1 600 ₼","Box Pak MMC · Təchizatçı · 1 200 ₼","Yara Azerbaijan · Təchizatçı · 600 ₼","Həmyəlidən gələnlər · İşçi / briqada · 465 ₼","Qonaqkənddən · İşçi / briqada · 100 ₼","Alətli işçi · İşçi / briqada · 70 ₼","Göylərdən · İşçi / briqada · 60 ₼"]}
+K Alacaq card url: /finance?tab=cash
+K Verəcək card after url: /finance?tab=cash
+K Verəcək card after chips: ["Hamısı [on]","Təchizatçı","İşçi","İşçi / briqada","Məbləğ ↓ [on]","Tarix ↓"]
+K DS3 Verəcək url: /finance?tab=cash&section=payable
+K DS3 Verəcək chips: ["Hamısı [on]","Təchizatçı","İşçi","İşçi / briqada","Məbləğ ↓ [on]","Tarix ↓"]
+K overflow: 1280/1280
+K bad: ["401 POST /v1/auth/refresh"]
+K console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

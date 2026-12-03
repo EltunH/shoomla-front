@@ -1,0 +1,18 @@
+(lock wait 0 s)
+R default yield: []
+R default recent: ["20.11.2026 | Budama | Alma bağı · 1-ci kvartal | yarımçıq","18.11.2026 | Budama | Alma bağı · 1-ci kvartal | ləğv"]
+R Böyük Bağ yield: []
+R Böyük Bağ recent: []
+R overflow: 1280/1280
+R bad: ["401 POST /v1/auth/refresh"]
+R console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+R Bütün bağlar yield: []
+R Bütün bağlar recent: ["20.11.2026 | Budama | Alma bağı · 1-ci kvartal | yarımçıq","18.11.2026 | Budama | Alma bağı · 1-ci kvartal | ləğv"]
+R overflow: 1280/1280
+R bad: ["401 POST /v1/auth/refresh"]
+R console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]
+R default yield: ["Golden 5 000 kq · —","Redhaven 4 000 kq · —","Fuji 1 000 kq · —"]
+R default recent: ["27.10.2026 | Budama | Alma bağı · 1-ci kvartal | gözləyir","27.10.2026 | Dərmanlama | Alma bağı · 3-cü kvartal | gözləyir","27.10.2026 | Məhsul yığımı | Alma bağı · 2-ci kvartal | gözləyir","26.10.2026 | Dərmanlama | Alma bağı · 2-ci kvartal | gözləyir","26.10.2026 | Məhsul yığımı | Alma bağı · 3-cü kvartal | gözləyir"]
+R overflow: 1280/1280
+R bad: ["401 POST /v1/auth/refresh"]
+R console errors: ["Failed to load resource: the server responded with a status of 401 (Unauthorized)"]

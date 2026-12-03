@@ -1291,6 +1291,18 @@ position and `productId` or the product name), so the row keeps its names.
 - Owner decision: R-25 (records keep their names), rule 2026-11-30.
 - Source: `docs/inventory/drafts/ds5-harvest-recent.md` DS5-23, DS5-24.
 
+### BR-117 Dashboard season yield: the sort's name as written
+
+«Bu mövsüm yığım — fakt» names each row by its sort. `GET /v1/dashboard/season-yield`
+(`dashboard-season-yield-response.dto.ts`) carries only `varietyId`. A user sort that plantings hold is soft-deleted,
+never blocked (owner Q230 b, AN-221; `variety.service.ts:165-190`); the list then leaves it out
+(`catalogue.repo.ts:88-90`), there is no read by id, and `includeDeleted` is refused (422). A season's harvest of a sort
+deleted since therefore shows «—». Requested on each item: `varietyName`, the name the harvest line was written with
+(R-25, as AN-280 asks for the planting's `varietyName`). The app already shows it when sent (the live name first).
+
+- Owner decision: Q230 b (soft delete), R-25 (records keep their names), rule 2026-11-30.
+- Source: `docs/inventory/drafts/ds5-harvest-recent.md` DS5-9b (DS gate G-6).
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1421,3 +1433,4 @@ them without the backend.
 | BR-114 | Dashboard chart route text says six months      | none (contract text)               |
 | BR-115 | Dashboard season yield total, shares, name rows | rule 2026-11-30                    |
 | BR-116 | Dashboard recent operations names as written    | R-25, rule 2026-11-30              |
+| BR-117 | Dashboard season yield sort name as written     | Q230 b, R-25, rule 2026-11-30      |
