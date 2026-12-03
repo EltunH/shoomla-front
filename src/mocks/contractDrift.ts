@@ -49,6 +49,20 @@ export const contractDrift: readonly ContractDrift[] = [
     note: 'mark one alert seen for the caller or take the mark back (BF2a, owner Q632 a): BR-90',
   },
   {
+    op: 'GET /v1/audit',
+    key: 'sort',
+    kind: 'query',
+    slice: 'pending',
+    note: 'the four sortable heads of the audit journal, applied before the page cut (LG2, owner Q682 a): BR-120',
+  },
+  {
+    op: 'GET /v1/audit',
+    key: 'dir',
+    kind: 'query',
+    slice: 'pending',
+    note: 'the direction of the audit journal head sort (LG2, owner Q682 a): BR-120',
+  },
+  {
     op: 'GET /v1/finance/income-summary',
     key: 'seasonId',
     kind: 'required',

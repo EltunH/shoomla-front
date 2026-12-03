@@ -17,6 +17,23 @@ const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-](0\d|
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** audit.constant.ts:44. */
 const TOTAL_CAP = 10_000;
+const SORT_KEYS = ['occurredAt', 'actorName', 'sourceModule', 'operation'] as const;
+type SortKey = (typeof SORT_KEYS)[number];
+
+/** repo :76 `ORDER BY occurred_at DESC, id DESC`; a head sort (BR-120) orders by its stored value first, then that. */
+function order(sort: SortKey | null, dir: string | null) {
+  const newest = (a: OrgAuditRow, b: OrgAuditRow) =>
+    Date.parse(b.occurredAt) - Date.parse(a.occurredAt) || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0);
+  if (sort === null) return newest;
+  const sign = dir === 'desc' ? -1 : 1;
+  const value = (row: OrgAuditRow) =>
+    sort === 'occurredAt' ? Date.parse(row.occurredAt) : (row[sort] ?? '');
+  return (a: OrgAuditRow, b: OrgAuditRow) => {
+    const left = value(a);
+    const right = value(b);
+    return (left < right ? -sign : left > right ? sign : 0) || newest(a, b);
+  };
+}
 
 /** The class-validator failures of the query, as the backend's 422 `details` lists them. */
 function invalidFields(params: URLSearchParams) {
@@ -48,6 +65,14 @@ function invalidFields(params: URLSearchParams) {
       'operation must be shorter than or equal to 100 characters',
     ],
   ]);
+  // BR-120 (owner Q682 a): the head sort the backend does not have yet.
+  check('sort', [
+    [
+      !(SORT_KEYS as readonly string[]).includes(params.get('sort') ?? ''),
+      `sort must be one of ${SORT_KEYS.join(', ')}`,
+    ],
+  ]);
+  check('dir', [[!['asc', 'desc'].includes(params.get('dir') ?? ''), 'dir must be asc or desc']]);
   const rejected = params.get('rejected');
   check('rejected', [
     [rejected !== 'true' && rejected !== 'false', 'rejected must be a boolean value'],
@@ -119,12 +144,8 @@ export const auditHandlers = [
       })
       .filter((row) => rejected === null || (row.errorCode !== null) === (rejected === 'true'))
       .filter((row) => q === null || matches(row, q))
-      // repo :76 `ORDER BY occurred_at DESC, id DESC`.
-      .sort(
-        (a, b) =>
-          Date.parse(b.occurredAt) - Date.parse(a.occurredAt) ||
-          (a.id < b.id ? 1 : a.id > b.id ? -1 : 0),
-      );
+      // Before the page cut, as the backend request words it.
+      .sort(order(params.get('sort') as SortKey | null, params.get('dir')));
     const page = Math.max(1, Number(params.get('page') ?? 1));
     const limit = Math.max(1, Number(params.get('limit') ?? 20));
     const start = (page - 1) * limit;

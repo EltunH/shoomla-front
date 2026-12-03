@@ -174,6 +174,22 @@ export function auditRows(): OrgAuditRow[] {
         : [];
     return [planned, ...done, ...cancelled];
   });
+  // An approved attendance day (`attendance_day_approved`, FIELD_WORK_OPERATION): the journal's green badge (P:10181).
+  const attendance = db.attendanceDays.flatMap((day) =>
+    day.status === 'CONFIRMED' && day.approvedAt
+      ? [
+          recordRow(
+            day.farmId,
+            day.approvedAt,
+            actorNamed(day.approvedByName, day.farmId),
+            'field-work',
+            'attendance_day_approved',
+            day.id,
+            [{ field: 'status', old: 'PENDING', new: 'CONFIRMED' }],
+          ),
+        ]
+      : [],
+  );
   const finance = db.financeEvents.flatMap((event) => {
     const author = USERS.find((user) => user.id === event.createdById);
     const actor = author ? actorOf(author) : actorNamed(null, event.farmId);
@@ -243,6 +259,7 @@ export function auditRows(): OrgAuditRow[] {
     ...land,
     ...plantings,
     ...work,
+    ...attendance,
     ...finance,
     ...cash,
     ...parties,

@@ -6,8 +6,15 @@ import { instantOf } from '../window';
 /** The rows the page opens with (P:10178 `_auditLimit` 50). */
 export const AUDIT_PAGE = 50;
 
-/** The shown days of the window (local `YYYY-MM-DD`). The header orchard is not part of it (Q678 a). */
-export type AuditAsk = { from: string; to: string };
+/** The four sortable heads (P:10172-10176); the backend has no sort yet (BR-120, owner Q682 a). */
+export type AuditSortKey = 'actorName' | 'occurredAt' | 'sourceModule' | 'operation';
+export type AuditSort = { key: AuditSortKey; dir: 'asc' | 'desc' };
+
+/**
+ * The shown days of the window (local `YYYY-MM-DD`) and the head sort (none: the backend's newest first). The header
+ * orchard is not part of it (Q678 a).
+ */
+export type AuditAsk = { from: string; to: string; sort: AuditSort | null };
 
 export const auditKeys = {
   all: queryRoots.audit,
@@ -25,6 +32,7 @@ export function useAuditQuery(ask: AuditAsk) {
           to: instantOf(ask.to, 'end'),
           page: 1,
           limit: AUDIT_PAGE,
+          ...(ask.sort && { sort: ask.sort.key, dir: ask.sort.dir }),
         },
         ...signalOption(signal),
       }),

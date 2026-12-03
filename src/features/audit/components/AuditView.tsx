@@ -3,9 +3,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { formatNumber } from '@/shared/lib/format';
-import { Button, ErrorState, Input, ListSkeleton, PageHeader } from '@/shared/ui';
-import { useAuditQuery } from '../api/auditApi';
+import { Button, ErrorState, Input, ListSkeleton, Modal, PageHeader } from '@/shared/ui';
+import { useAuditQuery, type AuditSort, type AuditSortKey } from '../api/auditApi';
+import type { AuditEntry } from '../schemas';
 import { defaultWindow } from '../window';
+import { AuditTable } from './AuditTable';
 
 // The bar's inputs (P:2850-2854): border `#e2e8f0`, radius 8, 12.5px.
 const BAR_CONTROL = 'min-h-0 rounded-[8px] py-[6px] text-compact';
@@ -19,7 +21,16 @@ export function AuditView() {
   const { t } = useTranslation();
   const [range, setRange] = useState(defaultWindow);
   const [search, setSearch] = useState('');
-  const journal = useAuditQuery(range);
+  // The head sort lives in the page: the filters and «× Təmizlə» keep it (LG2-11).
+  const [sort, setSort] = useState<AuditSort | null>(null);
+  const [detail, setDetail] = useState<AuditEntry | null>(null);
+  const journal = useAuditQuery({ ...range, sort });
+  // P:9025-9031: the same key while ascending turns descending, anything else ascending.
+  const sortBy = (key: AuditSortKey) =>
+    setSort((current) => ({
+      key,
+      dir: current?.key === key && current.dir === 'asc' ? 'desc' : 'asc',
+    }));
   const meta = journal.data?.meta;
   const shownCount = journal.data?.items.length ?? 0;
 
@@ -101,8 +112,20 @@ export function AuditView() {
             <CalendarX aria-hidden className="size-8 text-disabled" />
             <p className="text-body font-semibold text-muted">{t('audit.empty')}</p>
           </div>
-        ) : null}
+        ) : (
+          <AuditTable rows={journal.data.items} sort={sort} onSort={sortBy} onOpen={setDetail} />
+        )}
       </section>
+      {/* «Audit qeydinin təfsilatı» (P:446-484): only × closes it (owner Q679 a); its parts are LG4. */}
+      <Modal
+        open={detail !== null}
+        onOpenChange={(open) => {
+          if (!open) setDetail(null);
+        }}
+        title={t('audit.detail.title')}
+        width="wide"
+        dismissible={false}
+      />
     </>
   );
 }
