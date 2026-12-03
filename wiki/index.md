@@ -15,7 +15,8 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 See [[Finance]] «Kassa «Təchizatçısız» line», [[Alerts]] «Alert balance sign», AN-346 / BR-118 ([[API Needs]]), Q674,
 Q675, Q684 ([[Open Questions]]).
 NEXT: group LG (Audit log, `/audit`): map [[Audit Logic]] done, inventories LG1 .. LG4 done
-(`docs/inventory/drafts/lg*.md`), questions `docs/questions/lg.md` Q676 .. Q683; build LG1 .. LG4 one after another
+(`docs/inventory/drafts/lg*.md`), questions `docs/questions/lg.md` Q676 .. Q683; LG1 (route, roles, head, filter bar,
+`/v1/audit` mock) built `5724c829` on 2026-12-03 evening, gate pending; build LG2 .. LG4 one after another
 (brief `scripts/parity/lg/BUILD-BRIEF.md`), then one group gate, push, wiki ingest; the Audit backend requests go to
 backend document 2. Details in [[log]] 2026-12-03 and repo `progress.md` «RESUME HERE».
 

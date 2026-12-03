@@ -53,6 +53,23 @@
 
 ## RESUME HERE (next session)
 
+**Group LG (Audit log) in progress: LG1 built, LG2 next (2026-12-03 ~20:40, owner away two days). NEXT SESSION STARTS
+HERE.** Done: Audit map `511eb6af`; inventories LG1 `d3b9adc3`, LG3 + LG4 `77795d6c` (LG2 in `d3b9adc3`); questions
+`docs/questions/lg.md` Q676 .. Q683 (build on Default; a blank «Cavab:» = «Tövsiyəm», where it differs from «Built» a
+fix slice follows). LG1 built by a worker-deep builder: budget `1d65d72d` (app 745.1, mock 324.8 KB), feature `5724c829`
+(route `/audit`, `src/features/audit/`, mock `GET /v1/audit` in `src/mocks/audit.ts` + `handlers/audit.ts`, sign-in and
+refused-read rows in `db.auditLog`, `queryRoots.audit` invalidated after every write; AN-347 / BR-119 the unfiltered
+total), docs `de78d814`; tests `lg1AuditShell` 9 red then green; live on mock and real backend (`scripts/parity/lg/out/lg1-*`).
+Full vitest after LG1 found RB-8 (`registry.test.tsx`) failing: a timing test broken by the audit import in
+`handlers/auth.ts`; fixed deterministic with `holdRequests` (commit «test(registry): hold the party PATCH …»). Push of
+LG1: `scripts/parity/lg/out/push-lg1.txt` (check «exit 0»; if it failed, run the failed test alone, fix, push again).
+NEXT: (1) LG2 table (`docs/inventory/drafts/lg2-audit-table.md`), LG3 filters + paging (`lg3-audit-filters-paging.md`),
+LG4 detail modal + export (`lg4-audit-detail-export.md`), each by a worker-deep builder on
+`scripts/parity/lg/BUILD-BRIEF.md`, one after another; after each, the full vitest once (LG1 showed a mock change can break
+an unrelated timing test); (2) e2e once, group gate (round 1 worker-medium, round 2 worker-deep; mock and real backend),
+push, wiki ingest; (3) backend document 2 part for Audit (BR-119 and the LG BRs). Servers: mock 5173 and real 5180
+(`npx vite`), API :5000, prototype 8090 were running; restart per `docs/process/REAL_BACKEND.md` if down.
+
 **Group FF CLOSED (2026-12-03 19:20). NEXT SESSION STARTS HERE: group LG build.** FF gate
 `docs/inventory/gates/ff-group.md`: round 1 (18:55-19:10, worker-medium, ~15 min) fail 0 bug / 1 risk (G-1 the line's
 date: «son hərəkət —», AN-346 / BR-118) / 1 nit / 1 q (G-2 → owner Q684); round 2 (19:12-19:16, worker-deep, ~5 min)
