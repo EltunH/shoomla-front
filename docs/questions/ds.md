@@ -56,7 +56,7 @@ Mənbə: `ds5-harvest-recent.md` DS5-28; xəritə §8
 - b) «Hələ sahə işi yoxdur» sətri.
 - Tövsiyəm: a [Ehtimal].
 - Default: a
-- Built: -
+- Built: a, DS5 2026-12-03 (`33f884cb`): iş yoxdursa yalnız cədvəl başlığı, mətn yoxdur.
 
 Cavab:
 
@@ -69,7 +69,7 @@ Mənbə: `ds5-harvest-recent.md` DS5-10; xəritə §7
 - b) «8 035 kq» (app-in rəqəm formatı).
 - Tövsiyəm: b [Ehtimal].
 - Default: b
-- Built: -
+- Built: b, DS5 2026-12-03 (`33f884cb`): sətirdə «8 035 kq» (bir onluq, minlik boşluğu), başlıqda backend cəmi gələndə «19,61 t».
 
 Cavab:
 
@@ -82,7 +82,7 @@ Mənbə: `ds5-harvest-recent.md` DS5-30; xəritə §8
 - b) iş detalını açır.
 - Tövsiyəm: a [Ehtimal].
 - Default: a
-- Built: -
+- Built: a, DS5 2026-12-03 (`33f884cb`): sətir klik etmir, fokus almır.
 
 Cavab:
 
@@ -159,6 +159,6 @@ Mənbə: `ds5-harvest-recent.md` DS5-31
 - c) ümumi xəta.
 - Tövsiyəm: a [Ehtimal].
 - Default: a
-- Built: -
+- Built: a, DS5 2026-12-03 (`33f884cb`): 403 gəlsə «Son əməliyyatlar» kartı görünmür, xəta yoxdur.
 
 Cavab:

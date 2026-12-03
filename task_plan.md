@@ -973,7 +973,7 @@ Picked after FX5 (owner 2026-12-03: «Dashboard xəritəsi ilə başla»). No ne
 - DS2 signal strip S0-S5, card / chip rule, clicks, norm period (map §3). Status: built 2026-12-03, group gate pending (`1a6126d7` budget, `213cdda3`)
 - DS3 Borclar and the four year cards, bar segments, clicks (map §4-§5). Status: built 2026-12-03, group gate pending (`308c9b4f` budget, `bf8bf454`)
 - DS4 «Gəlir və xərc» chart, 05.11 version (map §6, change file C:80-245). Status: built 2026-12-03, group gate pending (`e34076e7` budget, `911269b1`)
-- DS5 «Bu mövsüm yığım» and «Son əməliyyatlar», empty states (map §7-§8). Status: pending
+- DS5 «Bu mövsüm yığım» and «Son əməliyyatlar», empty states (map §7-§8). Status: built 2026-12-03, group gate pending (`18663152` budget, `33f884cb`)
 - Inventories `docs/inventory/drafts/ds1..ds5-*.md` (live prototype + real backend answer per figure), one question
   file `docs/questions/ds.md` (map Q1-Q5 → Q659 .. Q663 plus inventory questions). Status: in_progress
 - Owner rule 2026-12-03: live checks, gate and e2e also against the real local backend (`docs/process/REAL_BACKEND.md`,

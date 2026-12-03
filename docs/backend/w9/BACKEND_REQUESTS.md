@@ -1262,6 +1262,35 @@ the DTO «January … December of the year»). Requested: the route text follows
 - Owner decision: none needed (contract text).
 - Source: `docs/inventory/drafts/ds4-income-expense-chart.md` «API needs».
 
+### BR-115 Dashboard season yield: the total, the shares and one row per variety name
+
+«Bu mövsüm yığım — fakt» (prototype P:397-417, P:8792-8809) shows the season's total in the head («120 kq», «19,61 t»),
+each row's whole-percent share of it («· 46%», a small share «· 0%») and, under «Bütün bağlar», one row per variety name
+over the farms (live: «Golden 8035 kq» summed over two farms while QA-SEZON alone has 7 500 kq). `GET
+/v1/dashboard/season-yield` (`dashboard-season-yield-response.dto.ts`, `maya.repo.ts:102-121`) answers one row per farm
+× season × variety id (variety ids are per farm), with no total and no share: the sum, the division and the merge would
+be frontend arithmetic. Requested on the answer: `totalGram` (int64, the sum of the rows), each row's `sharePct` (whole
+percent of the total, rounded) and, for several farms, rows merged by variety name (grams summed, most grams first;
+ids of the merged rows kept). The app reads `totalGram` and `sharePct` as optional fields
+(`src/features/dashboard/schemas.ts`): until they come the head and the share show «—», and the rows stay per farm ×
+variety (AN-342, AN-343). Local backend 2026-12-03 (`scripts/parity/ds/out/ds5-backend-seed.txt`): Fuji 1 250 000 g
+and Gala 55 500 g on «Demo Bağı», no total, no share.
+
+- Owner decision: rule 2026-11-30 (frontend logic first); the backend calculates everything (CLAUDE.md).
+- Source: `docs/inventory/drafts/ds5-harvest-recent.md` DS5-3, DS5-6, DS5-11.
+
+### BR-116 Dashboard recent operations: the names as written
+
+«Son əməliyyatlar» names each row's task and parcel («Budama», «Alma bağı · 1-ci kvartal»). `GET
+/v1/dashboard/recent-operations` (`dashboard-recent-response.dto.ts`) carries only `taskTypeId` and `parcelId`, so the
+app names them from the farm's task-type list and active parcels: a task type deleted since (R-25) or an archived
+parcel is no longer listed and the row shows «—». Requested on each item, as the journal row has them (AN-325 for the
+irrigation journal): `taskName` (the name the row was written with) and the parcel's label snapshot (`parcelNo` /
+position and `productId` or the product name), so the row keeps its names.
+
+- Owner decision: R-25 (records keep their names), rule 2026-11-30.
+- Source: `docs/inventory/drafts/ds5-harvest-recent.md` DS5-23, DS5-24.
+
 ## Rows not turned into requests
 
 These rows came up but are not requests yet: an owner answer or owner data is still needed, or the frontend can solve
@@ -1390,3 +1419,5 @@ them without the backend.
 | BR-112 | Dashboard «Ziyan — {il}» the year's losses      | rule 2026-11-30, Q455 note         |
 | BR-113 | Dashboard chart net to date and cross month     | rule 2026-11-30                    |
 | BR-114 | Dashboard chart route text says six months      | none (contract text)               |
+| BR-115 | Dashboard season yield total, shares, name rows | rule 2026-11-30                    |
+| BR-116 | Dashboard recent operations names as written    | R-25, rule 2026-11-30              |
