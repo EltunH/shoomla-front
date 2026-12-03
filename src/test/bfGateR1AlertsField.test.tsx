@@ -148,6 +148,8 @@ describe('G-16: the attendance rows from the attendance records (P:14648-14650, 
       attendeeIds: ids,
       belowNorm: null,
       doseDeviation: null,
+      // No owed wage: on f1's pay weekday (Friday, `payDay` 5) a wage line of today adds wage_payday_today.
+      wageStatus: null,
     });
     expect(of(await alerts(), 'attendance_unassigned_today')).toEqual([]);
     expect(await total()).toBe(before - 1);
@@ -164,6 +166,8 @@ function spray(date: string) {
     businessDate: date,
     doseDeviation: null,
     belowNorm: null,
+    // No owed wage: on f1's pay weekday (Friday, `payDay` 5) a wage line of today adds wage_payday_today.
+    wageStatus: null,
   };
   db.workEntries.push(copy);
   return copy;

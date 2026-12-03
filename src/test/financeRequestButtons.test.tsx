@@ -548,7 +548,10 @@ describe('S4 request buttons (finance)', () => {
   test('RB-48: the salary «Təsdiqlə» sends one POST, busy, «İmtina» locked meanwhile', async () => {
     const posts = recordRequests('POST', /\/v1\/finance\/salaries\/calculate$/);
     const { user } = await openExpenses();
-    await user.click(screen.getByRole('button', { name: t('finance.expenses.calculateSalary') }));
+    // The button waits for its own salaries read, not for the «Bütün məsrəflər» list `openExpenses` waits for.
+    await user.click(
+      await screen.findByRole('button', { name: t('finance.expenses.calculateSalary') }),
+    );
     const dialog = within(await screen.findByRole('dialog'));
     const rows = await dialog.findAllByRole('checkbox');
     for (const box of rows.slice(1)) await user.click(box);

@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from 'i18next';
 import { http, HttpResponse } from 'msw';
+import { onTestFinished } from 'vitest';
 import { todayIso } from '@/features/plantings';
 import { useFarmScopeStore } from '@/features/farm-scope/store/useFarmScopeStore';
 import { FARMS, USERS } from '@/mocks/fixtures';
@@ -340,6 +341,12 @@ describe('LG4 export', () => {
   });
 
   test('T10 B4-21: «İxrac et» downloads agri-audit-{day}.csv of the current filter, toasts, closes and the journal gains its own row', async () => {
+    // The seed approves today's attendance at 09:00Z (mocks/attendance.ts:80): before that hour the export's own row
+    // is older than those, so the clock is put after it.
+    vi.useFakeTimers({ now: new Date(`${todayIso()}T12:00:00Z`), toFake: ['Date'] });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const files = recordRequests('GET', '/v1/exports');
     const { user } = open();
     const drawer = await openExport(user);
