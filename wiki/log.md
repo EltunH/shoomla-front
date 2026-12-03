@@ -1889,3 +1889,24 @@ Import trio AR-16 / M-04 / FW-14: five draft inventories + prototype live runs, 
 - Audit log: map [[Audit Logic]] `511eb6af`; inventories LG1 .. LG4 (`d3b9adc3`, `77795d6c`); questions Q676 .. Q683.
 - New AN-346, BR-118; questions Q674, Q675, Q684. Pages: [[Finance]], [[Alerts]], [[API Needs]], [[Open Questions]],
   [[Module Status]], [[index]].
+
+## [2026-12-04] build | group LG (Audit log `/audit`) built and gated, document 2 Audit part, AG prep
+
+- LG1 .. LG4 built 2026-12-03 by worker-deep builders one after another: LG1 `5724c829` (route, roles, head, bar,
+  `/v1/audit` mock), LG2 `aebefe18` (table, code words, change line, head sort), LG3 `630a4759` (search, dates,
+  reversed badge, «× Təmizlə», paging), LG4 `977e3a19` (detail modal, «Audit jurnalı» export); budget commits
+  `1d65d72d`, `bf4853da`, `348eb433`, `1863a52f`. Tests lg1 9, lg2 9, lg3 18, lg4 12, each seen red first. Full vitest
+  after every slice green; e2e before round 1 42 / 42.
+- Gate `docs/inventory/gates/lg-group.md`: round 1 (23:05-23:20, worker-medium) fail 0 bug / 2 risk / 3 nit / 1 q;
+  fixes `705c47ed`, `7c58debb` (G-1 named change line, G-2 card frame, G-4 writer-true mock journal
+  `src/mocks/journal.ts`), `daaef18d`; three fragile tests fixed `5b70ca10`, full vitest 286 files / 4591 tests; round
+  2 (2026-12-04 00:44-00:53, worker-deep) pass `8c8c5213`, nits R2-1 .. R2-4 → Phase LGF4, G-6 = Q685 / Q678 / Q679
+  for the owner.
+- Backend document 2 (`docs/backend/DOC2-2026-12.md`): frame + Part L Audit `d2e36cbb` (BR-119 .. BR-125, AN-353,
+  BR-118 left over), backend-developer read 5 blocking / 14 minor fixed `b29201e2`, document 1 aligned `6e0a00ba`,
+  `cb53955a`. Not sent: waits for Part M Agronomy. Its «Open points» → Phase LGF1 .. LGF3.
+- AG prep: map [[Agronomy Logic]] `80801778`, inventories AG1 .. AG6 (`e84f75a7`, `7357a79e`), questions
+  `docs/questions/ag.md` Q686 .. Q700 (`77974f8b`), scripts and build brief `10bd95d1` / `scripts/parity/ag/BUILD-BRIEF.md`.
+- Push: running at ingest time (`scripts/parity/lg/out/push-lg.txt`, result not yet seen).
+- New AN-347 .. AN-353, BR-119 .. BR-125; questions Q676 .. Q683, Q685, Q686 .. Q700. Pages: [[Audit]] (new),
+  [[Module Status]], [[API Needs]], [[Open Questions]], [[index]].

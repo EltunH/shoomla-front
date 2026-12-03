@@ -1,6 +1,6 @@
 ---
 type: api
-updated: 2026-12-03
+updated: 2026-12-04
 tags: [api, backend, api-needs]
 ---
 # API Needs
@@ -579,3 +579,21 @@ to backend document 2. Module page [[Finance]].
 | ID | Need | Today in the app |
 |---|---|---|
 | AN-346 | `payableNoPartyLastDate` on `GET /v1/balances/summary` for the «Təchizatçısız» line (P:2153, P:8325, Q646 a) | «son hərəkət —» |
+
+## 2026-12-03 group LG: Audit log
+
+Repo rows `docs/API_NEEDS.md:357-363` (AN-347 .. AN-353) and `:187` (AN-174, the export, inferred earlier); backend
+requests BR-119 .. BR-125 (`docs/backend/w9/BACKEND_REQUESTS.md:1318-1400`), sent in backend document 2 Part L
+(`docs/backend/DOC2-2026-12.md`; not sent yet, waits for the Agronomy part). Live probes on backend `cdf45683`
+(`scripts/parity/lg/out/lg*-backend.txt`). Module page [[Audit]].
+
+| ID | BR | Need | Today in the app |
+|---|---|---|---|
+| AN-347 | BR-119 | `meta.totalAll` (+ `totalAllCapped`) on `GET /v1/audit`: the reader's unfiltered total | «{n} / — qeyd» |
+| AN-348 | BR-120 | `sort` (`occurredAt` / `actorName` / `sourceModule` / `operation`) and `dir` on `GET /v1/audit`, before the page cut | sent after a head click (Q682 a); real backend 422, list error (Q685) |
+| AN-349 | BR-121 | finance record kind on `finance` rows (Gəlir, Məsrəf, Sərmayə, Kassa, Maya, Ziyan) | every finance row reads «Maliyyə» |
+| AN-350 | BR-122 | display name of each id in `diff`, as at the write | raw id unless it is one of the reader's orchards (Q681 a) |
+| AN-351 | BR-123 | search by the shown words (document 2: the app sends `qModule` / `qOperation` / `qFrom` / `qTo` codes) | `q` matches codes only (`q=giriş` 0 rows); LGF1 |
+| AN-352 | BR-125 | field catalogue of `diff` (words, unit, kind per field) | known fields worded in the app, the rest raw |
+| AN-353 | - | which failed sign-ins are journalled («⛔ giriş cəhdi», P:16721-16733) | no row: the backend writes none |
+| AN-174 | BR-124 | the «Audit jurnalı» export file and its own `report` row | mocked; real backend 404, drawer stays open |

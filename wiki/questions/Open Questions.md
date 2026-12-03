@@ -1,6 +1,6 @@
 ---
 type: questions
-updated: 2026-12-03
+updated: 2026-12-04
 tags: [questions]
 ---
 # Open Questions
@@ -353,8 +353,28 @@ differs from «Built» (Q674, Q684) a fix slice follows.
 | Q675 | Where the «Təchizatçısız» line sits, which type chips show it | a: last; «Hamısı» and «Təchizatçı» | a (FF1) | [[Finance]] |
 | Q684 | «Bütün bağlar»: one line or one per orchard (P:8317)? | a: one line (Tövsiyəm b) | a (FF1) | [[Finance]] |
 
-### Q676 .. Q683 - group LG (Audit log), open on 2026-12-03
+### Q676 .. Q683, Q685 - group LG (Audit log), open on 2026-12-03
 
-Owner file `docs/questions/lg.md`; not built yet (group LG). Search length and labels (Q676), extra filters (Q677),
-header orchard (Q678), modal close (Q679), page size after sign-out (Q680), raw ids in the change text (Q681), sort on
-today's backend (Q682), module names the sources lack (Q683). Map [[Audit Logic]].
+Owner file `docs/questions/lg.md` (Q685 in `MORNING_QUESTIONS.md`). Built on Default in LG1 .. LG4 (2026-12-03). A
+blank «Cavab:» means the «Tövsiyəm» is accepted; where it differs from «Built» (Q678, Q679, Q685) a fix slice follows
+(gate `lg-group.md` G-6, q for the owner; Q685 first: on the real backend a sort leaves the user stuck).
+
+| Id | Question | Default | Built | Pages |
+|---|---|---|---|---|
+| Q676 | Search: how many characters, by what | a: `q` from 3 letters / digits, hint below; word search asked (BR-123) | a (LG3, AN-351) | [[Audit]] |
+| Q677 | Backend filters the prototype lacks (module, operation, «Rədd») | a: the prototype's set only (dates + search) | - (nothing to build) | [[Audit]] |
+| Q678 | Header orchard narrows the journal? | a: no, the reader's farms (Tövsiyəm b) | a (LG1, LG4 export) | [[Audit]] |
+| Q679 | How the detail modal closes | a: only × (Tövsiyəm b: Escape, outside click) | a (LG4) | [[Audit]] |
+| Q680 | Rows after a sign-out | a: every opening 50 | a (LG3) | [[Audit]] |
+| Q681 | Ids and raw units in the change text | a: name what the app can, rest raw | a (LG4; table and CSV after G-1) | [[Audit]] |
+| Q682 | Column sort on today's backend | a: send `sort` / `dir` now; real backend 422 | a (LG2, BR-120) | [[Audit]] |
+| Q683 | Module names the sources lack | a: `tenure` «Bağlar & Torpaq», `platform` «Shoomla dəstək», unknown grey as sent | a (LG2) | [[Audit]] |
+| Q685 | Heads gone in the list error after a refused sort | a: leave it until BR-120 (Tövsiyəm b: keep heads / reset) | a (LG2 `aebefe18`) | [[Audit]] |
+
+### Q686 .. Q700 - group AG (Agronomy), open on 2026-12-03
+
+Owner file `docs/questions/ag.md` (15 questions; Q686 .. Q693 from the map [[Agronomy Logic]], Q694 .. Q700 from the
+inventories AG1 .. AG6). Not built yet; the builder builds on Default. Topics (`MORNING_QUESTIONS.md` «Q686 .. Q700»):
+structured recommendation, AQ-№, kvartal required (Q688 Default a, Tövsiyəm b), text, evaluation, modal close, search
+scope, «Bütün bağlar», footer text, feed order, search kept in the URL, drugs after an orchard switch, dose check,
+«Başqa» target, «Təkrar» note.

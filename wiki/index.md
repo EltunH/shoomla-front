@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-12-03
+updated: 2026-12-04
 tags: [index]
 ---
 # Shoomla Frontend wiki
@@ -10,7 +10,18 @@ visual parity pass done (Inter + normal line height, all built screens re-measur
 (seasons close / reopen with maya, replant / fill); Field work iteration 1 done, iteration 2: 15a-15d done (attendance, materials + dose, piece pay, full-size fill). Other modules are placeholders. Backend `openapi.json` not available yet. Schema: `CLAUDE.md`.
 
 ## Resume here
-**Latest (2026-12-03 evening): group FF closed — Kassa «Təchizatçısız» line (Q648 b) and the alert balance sign
+**Latest (2026-12-04): group LG (Audit log, `/audit`) built and its group gate passed — LG1 .. LG4 (`5724c829`,
+`aebefe18`, `630a4759`, `977e3a19`), gate `docs/inventory/gates/lg-group.md` round 1 fail 0 bug / 2 risk / 3 nit / 1 q,
+fixes `7c58debb`, round 2 pass `8c8c5213`; backend document 2 Part L Audit written (`d2e36cbb`, `b29201e2`), not sent.**
+New module page [[Audit]]; AN-347 .. AN-353 / BR-119 .. BR-125 ([[API Needs]]); Q676 .. Q683, Q685 built on Default,
+Q678 / Q679 / Q685 have «Tövsiyəm» b ≠ built a, Q685 first ([[Open Questions]]). Agronomy prep done: map
+[[Agronomy Logic]], inventories AG1 .. AG6, questions Q686 .. Q700.
+NEXT: (1) check the push result `scripts/parity/lg/out/push-lg.txt` («exit 0»; it ran during this ingest); (2) Phase LGF
+(`task_plan.md`: LGF1 search words → codes, LGF2 finance kind words / field catalogue / money mask in the mock, LGF3
+«10 000+» and «+», LGF4 gate nits R2-1 .. R2-4); (3) AG1 .. AG6 build on `scripts/parity/ag/BUILD-BRIEF.md`, one group
+gate, then document 2 Part M. Details in [[log]] 2026-12-04 and repo `progress.md` «RESUME HERE».
+
+**Earlier (2026-12-03 evening): group FF closed — Kassa «Təchizatçısız» line (Q648 b) and the alert balance sign
 (FF-h-1), gate `docs/inventory/gates/ff-group.md` round 1 fail (1 risk, 1 q), round 2 pass; DS nits R2-1, R2-2 closed.**
 See [[Finance]] «Kassa «Təchizatçısız» line», [[Alerts]] «Alert balance sign», AN-346 / BR-118 ([[API Needs]]), Q674,
 Q675, Q684 ([[Open Questions]]).
@@ -382,6 +393,7 @@ Open owner questions: Q56 / OQ-35 (sort modal dates for a role that cannot write
 - [[Finance]] - kassa, cashbook, payments, Məsrəf, Sərmayə, Gəlir, Maya, salary, period lock; Ziyan, Göndərmələr, Saxlama lotları (mocked); 17a-17q, 17r-1..17r-3b done, 17r-4 next.
 - [[Alerts]] - «Xəbərdarlıqlar» `/alerts` and the header bell: chips, period row, «Görüldü» per user, paging, 36 kinds worded from `GET /v1/alerts`; built 2026-12-02 (BF2a .. BF2d), gate closed.
 - [[Materials and Stock]] - stock states, batches, purchase, stocktake, price, transfer, tara; stock views, purchase drawer, roles, bulk price, stocktake, transfer, beh done; 16h next.
+- [[Audit]] - «Audit jurnalı» `/audit`: readers, search / dates / paging, table and head sort, change line, detail modal, «Audit jurnalı» export, writer-true mock journal; built 2026-12-03 (LG1 .. LG4), gate passed 2026-12-04; follow-ups Phase LGF.
 
 ## Prototype logic maps
 - [[Planting Drawer Logic]] - planting drawer from «Cərgələr» to the save (P:5019-5128, P:13288-13551): ranges, per-range overrides, parsing, R-15 row classes, banners, strip, date / age, save gate and groups.
