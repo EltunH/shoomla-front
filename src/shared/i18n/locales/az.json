@@ -4239,6 +4239,7 @@
       "rangeUnknown": "Bu aralıqda veriləcək: — (bu cəmi backend hələ vermir)",
       "rangeNote": "— tarix: gözlənilən ödəniş, yoxdursa yaranma; aşağıdakı siyahı (tərəf balansları) dəyişmir",
       "payableEmpty": "Seçilmiş bağda açıq verəcək yoxdur.",
+      "noParty": "Təchizatçısız",
       "payLate": "ödəniş gecikib {{count}} gün",
       "scheduleChip": "{{period}} · növbəti {{date}}",
       "lastMovement": "son hərəkət {{date}}",

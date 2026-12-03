@@ -437,6 +437,8 @@ export const balanceSummarySchema = z.object({
   }),
   receivableExternal: z.number().int(),
   payableExternal: z.number().int(),
+  /** The open party-less credit debt, inside `payableExternal` (owner Q648 b, OD-g-6, BR-98); absent until it ships. */
+  payableNoParty: z.number().int().nonnegative().optional(),
   receivableInterFarm: z.number().int(),
   payableInterFarm: z.number().int(),
   receivableAging: z.array(z.object({ bucket: ageBucketSchema, amount: z.number().int() })),

@@ -114,12 +114,13 @@ function financeWords(row: Alert, { t, farmName, showFarm }: Context): AlertWord
         sub: t(`alerts.kinds.${row.code}.sub`, { sum: money(row.amountOpen) }),
       };
     case 'debt_due_today_in': {
-      // The open nisyə, else the positive balance (P:14670).
-      const isBalance = !row.amountOpen && (row.balance ?? 0) > 0;
+      // The open nisyə, else what the party owes (P:14670): `balance` in the wire sign, negative = the party owes the
+      // farm (AN-327, FF-h-1).
+      const isBalance = !row.amountOpen && (row.balance ?? 0) < 0;
       return {
         title: t('alerts.kinds.debt_due_today_in.title', { party }),
         sub: isBalance
-          ? t('alerts.kinds.debt_due_today_in.subBalance', { sum: money(row.balance) })
+          ? t('alerts.kinds.debt_due_today_in.subBalance', { sum: money(-(row.balance ?? 0)) })
           : t('alerts.kinds.debt_due_today_in.sub', { sum: money(row.amountOpen) }),
       };
     }

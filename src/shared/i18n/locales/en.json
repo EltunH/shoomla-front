@@ -4239,6 +4239,7 @@
       "rangeUnknown": "Payable in this range: — (the backend does not give this sum yet)",
       "rangeNote": "— date: expected payment, else the record date; the list below (party balances) does not change",
       "payableEmpty": "No open payables on the selected farm.",
+      "noParty": "No supplier",
       "payLate": "payment {{count}} days late",
       "scheduleChip": "{{period}} · next {{date}}",
       "lastMovement": "last movement {{date}}",

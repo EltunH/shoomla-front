@@ -5,7 +5,7 @@ import { useSearchParams } from 'react-router';
 import { cn } from '@/shared/lib/cn';
 import { formatDate, formatMoney } from '@/shared/lib/format';
 import { ComingSoon, ErrorState, ListSkeleton } from '@/shared/ui';
-import { useBalancesQuery } from '../api/useFinanceQueries';
+import { useBalanceSummaryQuery, useBalancesQuery } from '../api/useFinanceQueries';
 import { balancePartyTypeSchema } from '../schemas';
 import type { BalancePartyType } from '../types';
 import { LateChip, PayButton, SECTION_CARD, TypeChip } from './BalanceBits';
@@ -15,6 +15,7 @@ const FILTER_CHIP = 'rounded-lg border px-[10px] py-[5px] text-badge font-semibo
 const DATE_INPUT =
   'rounded-lg border border-border bg-surface px-2 py-1 text-badge text-ink-2 pointer-coarse:text-[16px]';
 const SEPARATOR = <span aria-hidden className="mx-0.5 h-[18px] w-px bg-border" />;
+const ROW = 'flex items-center gap-[10px] border-t border-canvas px-[18px] py-[11px]';
 
 /**
  * «Verəcək — kənar tərəflər» (FINANCE_SPEC 2.3 item 4, P:2091-2118, logic P:9088-9103): suppliers, monthly employees
@@ -49,6 +50,11 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
   const [to, setTo] = useState('');
   const list = useBalancesQuery(farmId, { side: 'PAYABLE', types, sort });
   const data = list.data;
+  // Owner Q648 b (OD-g-6): the open party-less credit debt is one line without «Ödə», last, of the prototype's type
+  // «Təchizatçı» (P:8325; Q675 a).
+  const noParty = useBalanceSummaryQuery(farmId).data?.payableNoParty ?? 0;
+  const showNoParty =
+    data !== undefined && noParty > 0 && types.every((item) => item === 'SUPPLIER');
 
   return (
     <section className={SECTION_CARD}>
@@ -145,7 +151,7 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
       )}
       {list.isError && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}
       {list.isPending && <ListSkeleton rows={3} />}
-      {data?.items.length === 0 && (
+      {data?.items.length === 0 && !showNoParty && (
         <p className="px-[18px] py-4 text-compact text-muted">
           {t('finance.balances.payableEmpty')}
         </p>
@@ -155,10 +161,7 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
         aria-busy={list.isPlaceholderData}
       >
         {data?.items.map((row) => (
-          <div
-            key={`${row.partyId}-${row.farmId}`}
-            className="flex items-center gap-[10px] border-t border-canvas px-[18px] py-[11px]"
-          >
+          <div key={`${row.partyId}-${row.farmId}`} data-row className={ROW}>
             <div className="min-w-0 flex-1">
               <div className="text-body font-semibold text-ink">
                 {row.partyName}
@@ -198,6 +201,21 @@ export function PayablesSection({ farmId }: { farmId: string | null }) {
             <PayButton payee={{ ...row, direction: 'OUT', open: row.amount }} />
           </div>
         ))}
+        {showNoParty && (
+          <div data-row className={ROW}>
+            <div className="min-w-0 flex-1">
+              <div className="text-body font-semibold text-ink">
+                {t('finance.balances.noParty')}
+              </div>
+              <div className="mt-0.5 flex flex-wrap items-center gap-[6px] text-[11px] text-subtle">
+                <TypeChip type="SUPPLIER" />
+              </div>
+            </div>
+            <span className="flex-none text-control font-bold text-info tnum">
+              {formatMoney(noParty)}
+            </span>
+          </div>
+        )}
       </div>
     </section>
   );

@@ -6873,6 +6873,12 @@ export const financeHandlers = [
     const interFarm = interFarmOf(scoped.map((farm) => farm.id));
     const sumOf = (pairs: { amount: number }[]) =>
       pairs.reduce((sum, pair) => sum + pair.amount, 0);
+    // OD-g-6 = Q648 b: the open party-less credit debts (BR-98) count in «Verəcək — kənar» and come apart for the line.
+    const noParty = sumOf(
+      db.financeEvents.filter(
+        (item) => scoped.some((farm) => farm.id === item.farmId) && takesParty(item),
+      ),
+    );
     return ok({
       today: {
         payable: duePay.reduce((sum, row) => sum + row.amount, 0),
@@ -6881,7 +6887,8 @@ export const financeHandlers = [
         receivableCount: dueCollect.length,
       },
       receivableExternal: receivables.reduce((sum, item) => sum + item.amount, 0),
-      payableExternal: -payables.reduce((sum, item) => sum + item.amount, 0),
+      payableExternal: noParty - payables.reduce((sum, item) => sum + item.amount, 0),
+      payableNoParty: noParty,
       receivableInterFarm: sumOf(interFarm.receivable),
       payableInterFarm: sumOf(interFarm.payable),
       receivableAging: AGE_BUCKETS.map((bucket) => ({

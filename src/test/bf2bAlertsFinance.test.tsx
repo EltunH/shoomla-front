@@ -153,12 +153,26 @@ describe('BF2b words (wordsOf)', () => {
     expect(words(row('debt_due_today_in', { ...party, amountOpen: 30_000 })).sub).toBe(
       'alacaq: 300 ₼ — müştəriyə xatırlat / «Ödəniş al»',
     );
+    // FF-h-1 (group FF, ff1-kassa-noparty-alert-sign.md B-11 .. B-15): `balance` in the wire sign (AN-327), negative
+    // for a party that owes the farm; the balance branch prints its absolute value (P:14670).
     expect(
-      words(row('debt_due_today_in', { ...party, amountOpen: 0, balance: 1_240_000 })),
+      words(row('debt_due_today_in', { ...party, amountOpen: 0, balance: -1_240_000 })),
     ).toEqual({
       title: 'Bəxtiyar Vahabzadə — BU GÜN ödəniş günüdür (alacaq — nisyə)',
       sub: 'qalıq borc: 12 400 ₼ (balans) — müştəriyə xatırlat / «Ödəniş al»',
     });
+    expect(words(row('debt_due_today_in', { ...party, balance: -50 })).sub).toBe(
+      'qalıq borc: 0,50 ₼ (balans) — müştəriyə xatırlat / «Ödəniş al»',
+    );
+    expect(
+      words(row('debt_due_today_in', { ...party, amountOpen: 0, balance: 1_240_000 })).sub,
+    ).toBe('alacaq: 0 ₼ — müştəriyə xatırlat / «Ödəniş al»');
+    expect(
+      words(row('debt_due_today_in', { ...party, amountOpen: 30_000, balance: -1_240_000 })).sub,
+    ).toBe('alacaq: 300 ₼ — müştəriyə xatırlat / «Ödəniş al»');
+    expect(words(row('debt_due_today_in', { ...party, amountOpen: 0, balance: null })).sub).toBe(
+      'alacaq: 0 ₼ — müştəriyə xatırlat / «Ödəniş al»',
+    );
     // A missing name or amount is «—» (AN-326, AN-327), never a guess.
     expect(words(row('debt_overdue_out', { overdueDays: 3 }))).toEqual({
       title: '— — ödəniş gecikib 3 gün',

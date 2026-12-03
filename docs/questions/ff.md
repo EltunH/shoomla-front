@@ -1,0 +1,48 @@
+# FF qrupu (backend sənədi 1-dən sonra kiçik düzəlişlər) - suallar (2026-12-03)
+
+Qrup FF (`task_plan.md` «Phase FF»): Kassa «Verəcək — kənar»da təchizatçısız nisyə borcu (Q648 b, FF-g-7) və
+xəbərdarlıqda balans işarəsi (FF-h-1). İnventar `docs/inventory/drafts/ff1-kassa-noparty-alert-sign.md`.
+
+Necə cavablamalı:
+
+- «Cavab:» sətrinə hərf (a / b / c) və ya öz sözünüz. Boş qalan sual = «Tövsiyəm» qəbul olunub.
+- Builder cavab gözləmir: hər sual «Default» ilə qurulur; fərqli cavab üçün ayrıca fix slice açılır.
+
+Mənbələrin cavab verdiyi və sual olmayanlar: xəbərdarlıqda balans yalnız mənfi olanda (tərəf bağa borcludur) mütləq
+qiyməti ilə çap olunur (backend kodu `balance.service.ts:175`, FINAL AN-327); real backend bu gün `/balances/summary`
+qaytarmır, ona görə orada sətir görünmür (smoke `:21`).
+
+Cəmi: 2 sual (Q674, Q675).
+
+---
+
+### Q674 - İdarə paneli «Verəcək» təchizatçısız borcu da saysınmı
+
+Mənbə: `ff1-kassa-noparty-alert-sign.md` (Q648 b-nin əhatəsi)
+
+- Kontekst: Q648 b cavabı yalnız Kassa «Verəcək — kənar»ı deyir. Prototipdə İdarə paneli «Verəcək» kartı Kassa ilə
+  eyni sətirləri cəmləyir, «—» sətri də daxil (P:8703 `_supp`, P:8325). Backend-in panel cəmi (`payable.parties`,
+  `dashboard.service.ts:91`) tərəfli balanslardan yığılır, təchizatçısız borcu saymır. Nəticə: b ilə Kassa kartı 9 ₼
+  çox göstərəcək, panel isə yox.
+- a) yalnız Kassa (Q648 b kimi yazılıb); panel olduğu kimi qalır.
+- b) panel «Verəcək» də saysın (backend `payable.parties` və ya yeni `payable.noParty`; sənəd 2-yə BR).
+- Tövsiyəm: b (iki ekranda eyni borc eyni cəm olsun) [Ehtimal].
+- Default: a (app tərəfində dəyişiklik yoxdur; b olsa backend sənədi 2-yə gedir)
+- Built: a
+
+Cavab:
+
+### Q675 - «Təchizatçısız» sətrinin yeri və tip süzgəci
+
+Mənbə: `ff1-kassa-noparty-alert-sign.md` FF1-6, FF1-8
+
+- Kontekst: prototipdə «—» sətri digər sətirlərlə məbləğə görə sıralanır və tipi «Təchizatçı»dır (P:8325, canlı
+  `A-bf3-proto.txt:10`). App-də siyahını backend səhifələyir və sıralayır; «Təchizatçısız» cəmi ayrıca açarla gəlir
+  (`payableNoParty`), siyahının içinə düşmür.
+- a) sətir siyahının sonunda; «Hamısı» və «Təchizatçı» çipində görünür, başqa tip seçiləndə gizlənir.
+- b) sətir siyahının əvvəlində, hər çipdə görünür.
+- Tövsiyəm: a (prototipin tipinə uyğun, sıra backend-in sırasını pozmur) [Ehtimal].
+- Default: a
+- Built: a (FF1)
+
+Cavab:
