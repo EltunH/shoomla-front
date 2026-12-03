@@ -966,10 +966,10 @@ Owner: the backend has finished and waits for us, so the backend document goes p
 complete (replaces BX4's «only after everything», 2026-12-01). Document 1 covers every module built today.
 
 - BD1a Merge BR-90 .. BR-117 (`docs/backend/w9/BACKEND_REQUESTS.md`) and AN-326 .. AN-345 into
-  `docs/backend/FINAL-2026-12.md` with exact shapes from the code. Status: pending
+  `docs/backend/FINAL-2026-12.md` with exact shapes from the code. Status: complete 2026-12-03 (`ceccbccb`)
 - BD1b Add the real-backend smoke (`scripts/parity/backend/out/smoke.txt`): 13 missing routes, 4 parameter mismatches,
-  the refresh cookie vs body token. Status: pending
-- BD1c One end-to-end read by a fresh agent as a backend developer, fixes, then the file to the owner. Status: pending
+  the refresh cookie vs body token. Status: complete 2026-12-03 (`ceccbccb`)
+- BD1c One end-to-end read by a fresh agent as a backend developer, fixes, then the file to the owner. Status: complete 2026-12-03 (read `docs/backend/FINAL-2026-12.review3.md` 3 blocking / 33 minor, fixes `9d82fc8a`); waits for the owner: OD-g-6 = Q648, OD-h-12 backend form, then the owner sends it
 - Document 2 (later): Audit, Aqronomluq, Super Admin when built.
 
 ## Phase DS - Dashboard (İdarə paneli, `/`) (2026-12-03, group run order)

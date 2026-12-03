@@ -21,8 +21,9 @@ yield and «Son əməliyyatlar» (DS1 .. DS5), the `RequireModule` toast on ever
 the real local backend; smoke: dashboard, field work, irrigation, write-offs and the 14 registry tabs work on an empty
 DB, 13 missing routes, 4 refused parameters and the cookie refresh fail. Owner decision option C ([[Decision Log]] §12):
 one complete backend document per finished module set.
-NEXT: (1) backend document 1 to the owner (repo `task_plan.md` «Phase BD1»: BD1a + BD1b done `ceccbccb`, BD1c a
-fresh backend-developer read `docs/backend/FINAL-2026-12.review3.md`, its fixes, then the file to the owner); (2) the
+Backend document 1 ready: `docs/backend/FINAL-2026-12.md` (merge `ceccbccb`, backend-developer read
+`docs/backend/FINAL-2026-12.review3.md` and fixes `9d82fc8a`).
+NEXT: (1) owner answers OD-g-6 = Q648 and the backend form of OD-h-12, then the owner sends document 1; (2) the
 Audit log (`/audit`)
 Phase M logic map before any build. Details in [[log]] 2026-12-03 and repo `progress.md` «RESUME HERE».
 

@@ -53,6 +53,18 @@
 
 ## RESUME HERE (next session)
 
+**Group DS CLOSED and pushed; backend document 1 ready (2026-12-03). NEXT SESSION STARTS HERE.** DS gate round 2
+pass (`7d45b112`), pushed `2691255a..7d45b112` (pre-push 280 files / 4528 tests, e2e 42 / 42); wiki ingest
+`07b57e0b` and docs pushed (`395900cb`). Backend document 1 = `docs/backend/FINAL-2026-12.md` (BD1a + BD1b
+`ceccbccb`: BR-90 .. BR-117, AN-326 .. AN-345, section «Checked against the running backend (2026-12-03)»; BD1c
+backend-developer read `FINAL-2026-12.review3.md` 3 blocking / 33 minor, fixes `9d82fc8a`, 27 minors fixed, 6 moved to
+«Open points»). Waiting for the owner before it is sent: OD-g-6 = Q648 (a built, b recommended) and the backend form
+of OD-h-12 (403 vs 200 without money keys; no Q number yet). New app gap FF-h-1 (alert `balance` sign: print when
+< 0, absolute value; `src/features/alerts/alertText.ts:116-124`). NEXT: (1) owner answers Q648 / OD-h-12, the owner
+sends document 1; (2) Audit log (`/audit`) Phase M map, then group run; (3) FF-h-1 and the DS nits R2-1, R2-2.
+Real backend still running: Docker `shoomla-postgres` :5433, API :5000, app backend mode :5180
+(`docs/process/REAL_BACKEND.md`).
+
 **Phase DS (Dashboard) STARTED (2026-12-03). NEXT SESSION STARTS HERE.** Owner: «Dashboard xəritəsi ilə başla». No
 newer owner export than 03.11 (checked `C:\Users\user\Documents\Projects`), `sources/` stays; the 05.11 chart comes
 from `docs/design/changes/2026-11-05-dashboard-income-expense-chart.md`. DS0 map `wiki/prototype/Dashboard Logic.md`
